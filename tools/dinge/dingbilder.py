@@ -758,6 +758,85 @@ def ruestung(art, r="COMMON"):
     return male(teile + steine(r), striche, saat=87)
 
 
+def kleid(art, r="COMMON"):
+    """Mainz 24.12. (Release-Plan Block B): eigene Bilder der vier Kaufkleider statt der geliehenen, nach dem Katalogtext:
+    Wams gefüttert (Steppnähte) mit breitem Gürtel; Magierjacke lang, dunkel, schräg geschlossen, am Gürtel Beutel und
+    Schriftrolle; Stulpenärmel feines Tuch mit ledernen Stulpen; Weite Ärmel zum Handgelenk hin weit, mit Falten."""
+    teile, striche = [], []
+    leder = stoff(0x5a3c26, 0.22, 131, 14)
+    eisen = stoff(0x8a8682, 0.12, 132, 18)
+    if art == "noble_doublet":
+        form = _rumpf(0.76, 0.40)
+        h = nd.gaussian_filter(aufblasen(form, 0.30) * 0.55, 6) + np.clip(1 - np.abs(UX - 0.5) / 0.3, 0, 1) * 0.02 * S
+        teile.append(Teil(form, h, stoff(0x6a2a2e, 0.16, 133, 16), matt=0.36))
+        for k in range(-6, 12):                       # Steppnähte: Rauten über Brust und Schoß
+            striche.append(strich([(0.10 + k * 0.10, 0.18), (0.10 + k * 0.10 + 0.34, 0.80)], 0.45, 0.45) * form)
+            striche.append(strich([(0.90 - k * 0.10, 0.18), (0.90 - k * 0.10 - 0.34, 0.80)], 0.45, 0.45) * form)
+        kragen = form & (UY < 0.22) & (np.abs(UX - 0.5) < 0.17)
+        teile.append(Teil(kragen, h + 3, stoff(0x4a1c20, 0.14, 134, 12), matt=0.34, linie=0.7))
+        leiste = form & (np.abs(UX - 0.5) < 0.022) & (UY > 0.20) & (UY < 0.56)
+        teile.append(Teil(leiste, h + 3, stoff(0x4a1c20, 0.14, 135, 12), matt=0.34, linie=0.5))
+        for y in (0.27, 0.35, 0.43, 0.51):
+            teile.append(Teil(kreis(0.5, y, 0.017), h + 7, farbe(0x8e8a84), matt=0.36, linie=0.6))
+        guertel = form & (np.abs(UY - 0.615) < 0.05)
+        teile.append(Teil(guertel, h + 6, leder * 0.85, matt=0.32))
+        schnalle = (np.abs(UX - 0.5) < 0.05) & (np.abs(UY - 0.615) < 0.058)
+        teile.append(Teil(schnalle, h + 9, eisen, matt=0.36))
+        dorn = (np.abs(UX - 0.5) < 0.028) & (np.abs(UY - 0.615) < 0.032)
+        teile.append(Teil(dorn, h + 8, leder * 0.6, matt=0.30, linie=0.5))
+    elif art == "mage_jacket":
+        form = _rumpf(0.93, 0.70, 0.07)
+        h = nd.gaussian_filter(aufblasen(form, 0.30) * 0.55, 6) + np.clip(1 - np.abs(UX - 0.5) / 0.3, 0, 1) * 0.02 * S
+        tuch = farbe(0x46546c)[None, None, :] * (0.80 + 0.20 * gestreckt(3, 40, 136))[..., None]
+        teile.append(Teil(form, h, tuch, matt=0.38))
+        ueber = [(0.56, 0.18), (0.42, 0.50), (0.44, 0.93)]          # schräg geschlossen, Kante von der Schulter zum Saum
+        kante = strich(ueber, 2.6, 1.0) > 0.5
+        teile.append(Teil(kante & form, h + 3, farbe(0x262e3e), matt=0.34, linie=0.6))
+        for x in (0.33, 0.60, 0.68):
+            striche.append(strich([(x, 0.60), (x + (x - 0.5) * 0.22, 0.92)], 0.6, 0.55))
+        guertel = form & (np.abs(UY - 0.53) < 0.028)
+        teile.append(Teil(guertel, h + 5, leder * 0.9, matt=0.32))
+        schnalle = (np.abs(UX - 0.44) < 0.028) & (np.abs(UY - 0.53) < 0.036)
+        teile.append(Teil(schnalle, h + 8, eisen, matt=0.36))
+        beutel = ellipse(0.63, 0.615, 0.058, 0.066) | vieleck([(0.585, 0.545), (0.675, 0.545), (0.665, 0.60), (0.595, 0.60)])
+        teile.append(Teil(beutel, aufblasen(beutel, 0.05) + h + 8, leder * 1.05, matt=0.32, linie=0.9))
+        striche.append(strich([(0.59, 0.575), (0.67, 0.575)], 0.6, 0.8))
+        rolle = vieleck([(0.285, 0.50), (0.335, 0.49), (0.365, 0.70), (0.315, 0.71)])
+        teile.append(Teil(rolle, aufblasen(rolle, 0.03) + h + 10, stoff(0xcdbd98, 0.12, 137, 10), matt=0.40, linie=0.9))
+        band = rolle & (np.abs(UY - 0.60) < 0.014)
+        teile.append(Teil(band, aufblasen(rolle, 0.03) + h + 12, farbe(0x7a2a22), matt=0.34, linie=0.4))
+    else:
+        for k, (ox, oy) in enumerate(((0.33, 0.52), (0.66, 0.48))):
+            if art == "cuffed_sleeves":
+                arm = vieleck([(ox - 0.115, oy - 0.36), (ox + 0.115, oy - 0.36), (ox + 0.10, oy + 0.10), (ox - 0.10, oy + 0.10)])
+                ha = aufblasen(arm, 0.10) * 0.8 + k * 8
+                teile.append(Teil(arm, ha, stoff(0x6a2a2e, 0.16, 138, 16), matt=0.36))
+                striche.append(strich([(ox - 0.03, oy - 0.33), (ox - 0.045, oy + 0.02)], 0.6, 0.55))
+                striche.append(strich([(ox + 0.05, oy - 0.30), (ox + 0.04, oy - 0.02)], 0.5, 0.45))
+                stulpe = vieleck([(ox - 0.115, oy + 0.02), (ox + 0.115, oy + 0.02), (ox + 0.13, oy + 0.36), (ox - 0.13, oy + 0.36)])
+                hs = aufblasen(stulpe, 0.10) * 0.8 + k * 8 + 8
+                teile.append(Teil(stulpe, hs, leder, matt=0.32, linie=0.9))
+                for y in (oy + 0.055, oy + 0.325):
+                    rand_ = stulpe & (np.abs(UY - y) < 0.016)
+                    teile.append(Teil(rand_, hs + 3, farbe(0x3a2618), matt=0.32, linie=0.5))
+                striche.append(punkte([(ox - 0.06, y) for y in np.linspace(oy + 0.10, oy + 0.28, 6)], 0.5, 0.8) * stulpe)
+                for y in (oy + 0.13, oy + 0.24):
+                    teile.append(Teil(kreis(ox + 0.065, y, 0.017), hs + 6, farbe(0x8e8a84), matt=0.36, linie=0.6))
+            else:
+                arm = vieleck([(ox - 0.085, oy - 0.36), (ox + 0.085, oy - 0.36), (ox + 0.105, oy - 0.05), (ox + 0.165, oy + 0.30),
+                               (ox + 0.05, oy + 0.37), (ox - 0.07, oy + 0.36), (ox - 0.165, oy + 0.29), (ox - 0.105, oy - 0.05)])
+                ha = aufblasen(arm, 0.12) * 0.8 + k * 8
+                tuch = farbe(0x46546c)[None, None, :] * (0.80 + 0.20 * gestreckt(3, 40, 139))[..., None]
+                teile.append(Teil(arm, ha, tuch, matt=0.38))
+                for dx0, dx1 in ((-0.04, -0.105), (0.0, -0.02), (0.04, 0.09)):
+                    striche.append(strich([(ox + dx0, oy - 0.22), (ox + dx1, oy + 0.31)], 0.8, 0.8))
+                saum = arm & (UY > oy + 0.25) & ~nd.binary_erosion(arm, iterations=int(0.028 * S))
+                teile.append(Teil(saum, ha + 3, farbe(0x262e3e), matt=0.34, linie=0.6))
+                oeffnung = ellipse(ox, oy + 0.335, 0.085, 0.022)
+                teile.append(Teil(oeffnung, ha + 1, farbe(0x12141c), matt=0.26, linie=0.6))
+    return male(teile + steine(r), striche, saat=140)
+
+
 # ------------------------------------------------------------------ Kopf, Hände, Beine (1073)
 
 def _stahl(saat):
@@ -1178,6 +1257,10 @@ TRAENKE = {
     "ding-alchemist_fire": dict(ton=0xf07a18, form="rund", leucht=1.0, docht=True, schnur=False),
     "ding-holy_water": dict(ton=0x8ac8f0, form="schlank", leucht=0.4, sonne=True, schnur=False),
     "ding-spark_potion": dict(ton=0xe8f0ff, form="rund", leucht=1.2),
+    # Mainz 24.12. (Release-Plan Block B): Kampftränke 2.3c. Steinhaut grau wie Stein, gedrungen, fast ohne Schein;
+    # Berserkertrank dunkles Blutrot, schlank, kräftiger Schein (dunkler und schmaler als die runden Heiltränke)
+    "ding-stoneskin_potion": dict(ton=0x7c7870, form="bauchig", leucht=0.12),
+    "ding-berserker_potion": dict(ton=0x4e0c0c, form="schlank", leucht=1.5),
 }
 
 
@@ -1515,10 +1598,10 @@ for _art, _f in (("amulet", schmuck), ("talisman", schmuck), ("holy_symbol", sch
     STUECKE[_art] = (lambda r="COMMON", _a=_art, _f=_f: _f(_a, r))
 for _art in KLINGEN:
     STUECKE[_art] = (lambda r="COMMON", _a=_art: klinge(_a, r))
-# Aachen 15.12. (Chef 19:53/19:58, 92 und 94): neue Kleider aus dem Kaufpaket mit dem Bild des naechsten alten Stuecks, bis eigene da sind
-for _art, _f, _wie in (("noble_doublet", ruestung, "leather"), ("mage_jacket", ruestung, "robe"),
-                       ("cuffed_sleeves", handteil, "bracers"), ("wide_sleeves", handteil, "wraps")):
-    STUECKE[_art] = (lambda r="COMMON", _f=_f, _w=_wie: _f(_w, r))
+# Aachen 15.12. (Chef 19:53/19:58, 92 und 94): neue Kleider aus dem Kaufpaket, zuerst mit dem Bild des naechsten alten Stuecks;
+# Mainz 24.12. (Release-Plan Block B): eigene Bilder
+for _art in ("noble_doublet", "mage_jacket", "cuffed_sleeves", "wide_sleeves"):
+    STUECKE[_art] = (lambda r="COMMON", _a=_art: kleid(_a, r))
 for _art in ("riding_breeches", "scholars_trousers", "pilgrims_trousers"):   # Magdeburg 17.12.: eigene Bilder (Chef 18:32)
     STUECKE[_art] = (lambda r="COMMON", _a=_art: hose(_a, r))
 
