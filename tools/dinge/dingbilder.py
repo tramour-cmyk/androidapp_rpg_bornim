@@ -759,81 +759,72 @@ def ruestung(art, r="COMMON"):
 
 
 def kleid(art, r="COMMON"):
-    """Mainz 24.12. (Release-Plan Block B): eigene Bilder der vier Kaufkleider statt der geliehenen, nach dem Katalogtext:
-    Wams gefüttert (Steppnähte) mit breitem Gürtel; Magierjacke lang, dunkel, schräg geschlossen, am Gürtel Beutel und
-    Schriftrolle; Stulpenärmel feines Tuch mit ledernen Stulpen; Weite Ärmel zum Handgelenk hin weit, mit Falten."""
+    """Mainz 24.12. (Release-Plan Block B): eigene Bilder der vier Kaufkleider statt der geliehenen, nach dem Stück am Helden
+    (Spielbild kleid_bild_86, Mensch, gewöhnlich): Wams dunkel weinrot, ärmellos mit spitzen Schultern, goldene Schnürung mit
+    Spangen, Gürtel mit Goldring, goldener Saum; Magierjacke kurz, fast schwarzblau, hoher Kragen und Kanten in Gold, zwei
+    Spangen, Gürtel; Stulpenärmel dunkler Ärmel mit brauner Lederstulpe und Goldrand; Weite Ärmel dunkel, Unterarm braun gewickelt."""
     teile, striche = [], []
-    leder = stoff(0x5a3c26, 0.22, 131, 14)
-    eisen = stoff(0x8a8682, 0.12, 132, 18)
-    if art == "noble_doublet":
-        form = _rumpf(0.76, 0.40)
+    eisen = stoff(0x9a9892, 0.10, 132, 18)
+    gold = dict(glanz=1.0, matt=0.5, leucht=np.array([26.0, 17, 3]))
+    if art in ("noble_doublet", "mage_jacket"):
+        if art == "noble_doublet":
+            form = vieleck([(0.40, 0.13), (0.45, 0.20), (0.55, 0.20), (0.60, 0.13), (0.87, 0.21), (0.70, 0.31), (0.69, 0.56),
+                            (0.74, 0.82), (0.26, 0.82), (0.31, 0.56), (0.30, 0.31), (0.13, 0.21)])
+            ton, guertel_y = 0x5a2830, 0.60
+        else:
+            form = vieleck([(0.37, 0.05), (0.44, 0.17), (0.56, 0.17), (0.63, 0.05), (0.67, 0.17), (0.81, 0.24), (0.71, 0.35), (0.69, 0.56),
+                            (0.76, 0.86), (0.56, 0.76), (0.44, 0.76), (0.24, 0.86), (0.31, 0.56), (0.29, 0.35), (0.19, 0.24), (0.33, 0.17)])
+            ton, guertel_y = 0x2a3350, 0.60
         h = nd.gaussian_filter(aufblasen(form, 0.30) * 0.55, 6) + np.clip(1 - np.abs(UX - 0.5) / 0.3, 0, 1) * 0.02 * S
-        teile.append(Teil(form, h, stoff(0x6a2a2e, 0.16, 133, 16), matt=0.36))
-        for k in range(-6, 12):                       # Steppnähte: Rauten über Brust und Schoß
-            striche.append(strich([(0.10 + k * 0.10, 0.18), (0.10 + k * 0.10 + 0.34, 0.80)], 0.45, 0.45) * form)
-            striche.append(strich([(0.90 - k * 0.10, 0.18), (0.90 - k * 0.10 - 0.34, 0.80)], 0.45, 0.45) * form)
-        kragen = form & (UY < 0.22) & (np.abs(UX - 0.5) < 0.17)
-        teile.append(Teil(kragen, h + 3, stoff(0x4a1c20, 0.14, 134, 12), matt=0.34, linie=0.7))
-        leiste = form & (np.abs(UX - 0.5) < 0.022) & (UY > 0.20) & (UY < 0.56)
-        teile.append(Teil(leiste, h + 3, stoff(0x4a1c20, 0.14, 135, 12), matt=0.34, linie=0.5))
-        for y in (0.27, 0.35, 0.43, 0.51):
-            teile.append(Teil(kreis(0.5, y, 0.017), h + 7, farbe(0x8e8a84), matt=0.36, linie=0.6))
-        guertel = form & (np.abs(UY - 0.615) < 0.05)
-        teile.append(Teil(guertel, h + 6, leder * 0.85, matt=0.32))
-        schnalle = (np.abs(UX - 0.5) < 0.05) & (np.abs(UY - 0.615) < 0.058)
-        teile.append(Teil(schnalle, h + 9, eisen, matt=0.36))
-        dorn = (np.abs(UX - 0.5) < 0.028) & (np.abs(UY - 0.615) < 0.032)
-        teile.append(Teil(dorn, h + 8, leder * 0.6, matt=0.30, linie=0.5))
-    elif art == "mage_jacket":
-        form = _rumpf(0.93, 0.70, 0.07)
-        h = nd.gaussian_filter(aufblasen(form, 0.30) * 0.55, 6) + np.clip(1 - np.abs(UX - 0.5) / 0.3, 0, 1) * 0.02 * S
-        tuch = farbe(0x46546c)[None, None, :] * (0.80 + 0.20 * gestreckt(3, 40, 136))[..., None]
-        teile.append(Teil(form, h, tuch, matt=0.38))
-        ueber = [(0.56, 0.18), (0.42, 0.50), (0.44, 0.93)]          # schräg geschlossen, Kante von der Schulter zum Saum
-        kante = strich(ueber, 2.6, 1.0) > 0.5
-        teile.append(Teil(kante & form, h + 3, farbe(0x262e3e), matt=0.34, linie=0.6))
-        for x in (0.33, 0.60, 0.68):
-            striche.append(strich([(x, 0.60), (x + (x - 0.5) * 0.22, 0.92)], 0.6, 0.55))
-        guertel = form & (np.abs(UY - 0.53) < 0.028)
-        teile.append(Teil(guertel, h + 5, leder * 0.9, matt=0.32))
-        schnalle = (np.abs(UX - 0.44) < 0.028) & (np.abs(UY - 0.53) < 0.036)
-        teile.append(Teil(schnalle, h + 8, eisen, matt=0.36))
-        beutel = ellipse(0.63, 0.615, 0.058, 0.066) | vieleck([(0.585, 0.545), (0.675, 0.545), (0.665, 0.60), (0.595, 0.60)])
-        teile.append(Teil(beutel, aufblasen(beutel, 0.05) + h + 8, leder * 1.05, matt=0.32, linie=0.9))
-        striche.append(strich([(0.59, 0.575), (0.67, 0.575)], 0.6, 0.8))
-        rolle = vieleck([(0.285, 0.50), (0.335, 0.49), (0.365, 0.70), (0.315, 0.71)])
-        teile.append(Teil(rolle, aufblasen(rolle, 0.03) + h + 10, stoff(0xcdbd98, 0.12, 137, 10), matt=0.40, linie=0.9))
-        band = rolle & (np.abs(UY - 0.60) < 0.014)
-        teile.append(Teil(band, aufblasen(rolle, 0.03) + h + 12, farbe(0x7a2a22), matt=0.34, linie=0.4))
+        teile.append(Teil(form, h, stoff(ton, 0.16, 133, 16), matt=0.38))
+        innen = nd.binary_erosion(form, iterations=int(0.030 * S))
+        saum = form & ~innen & (UY > 0.66)
+        teile.append(Teil(saum, h + 3, _gold(134), linie=0.5, **gold))
+        if art == "noble_doublet":
+            leiste = form & (np.abs(UX - 0.5) < 0.035) & (UY > 0.20) & (UY < 0.55)
+            teile.append(Teil(leiste, h + 3, _gold(135), linie=0.5, **gold))
+            striche.append(strich([(0.5, 0.21), (0.5, 0.54)], 0.6, 0.7))
+            for y in (0.28, 0.36, 0.44, 0.52):
+                sp = vieleck([(0.39, y - 0.012), (0.61, y - 0.012), (0.64, y), (0.61, y + 0.012), (0.39, y + 0.012), (0.36, y)])
+                teile.append(Teil(sp, h + 7, eisen, matt=0.40, linie=0.7))
+        else:
+            kragen = form & ~innen & (UY < 0.26)
+            teile.append(Teil(kragen, h + 4, _gold(135), linie=0.5, **gold))
+            leiste = form & (np.abs(UX - 0.5) < 0.032) & (UY > 0.17) & (UY < 0.76)
+            teile.append(Teil(leiste, h + 3, _gold(136), linie=0.5, **gold))
+            for y in (0.31, 0.43):
+                sp = vieleck([(0.5, y - 0.045), (0.585, y), (0.5, y + 0.045), (0.415, y)])
+                teile.append(Teil(sp, h + 8, eisen, matt=0.40, linie=0.8))
+        guertel = form & (np.abs(UY - guertel_y) < 0.036)
+        teile.append(Teil(guertel, h + 6, stoff(0x4a3626, 0.2, 137, 14), matt=0.32))
+        if art == "noble_doublet":
+            ring = kreis(0.5, guertel_y, 0.062) & ~kreis(0.5, guertel_y, 0.034)
+            teile.append(Teil(ring, h + 10, _gold(138), linie=0.8, **gold))
+        else:
+            schn = vieleck([(0.5, guertel_y - 0.05), (0.60, guertel_y), (0.5, guertel_y + 0.05), (0.40, guertel_y)])
+            teile.append(Teil(schn, h + 10, eisen, matt=0.40, linie=0.8))
     else:
-        for k, (ox, oy) in enumerate(((0.33, 0.52), (0.66, 0.48))):
+        for k, (ox, oy) in enumerate(((0.34, 0.52), (0.65, 0.48))):
+            arm = vieleck([(ox - 0.115, oy - 0.36), (ox + 0.115, oy - 0.36), (ox + 0.10, oy + 0.10), (ox - 0.10, oy + 0.10)])
+            ha = aufblasen(arm, 0.10) * 0.8 + k * 8
+            teile.append(Teil(arm, ha, stoff(0x4a3a36 if art == "cuffed_sleeves" else 0x3c3c46, 0.16, 139, 16), matt=0.40))
+            striche.append(strich([(ox - 0.03, oy - 0.33), (ox - 0.045, oy + 0.02)], 0.6, 0.55))
             if art == "cuffed_sleeves":
-                arm = vieleck([(ox - 0.115, oy - 0.36), (ox + 0.115, oy - 0.36), (ox + 0.10, oy + 0.10), (ox - 0.10, oy + 0.10)])
-                ha = aufblasen(arm, 0.10) * 0.8 + k * 8
-                teile.append(Teil(arm, ha, stoff(0x6a2a2e, 0.16, 138, 16), matt=0.36))
-                striche.append(strich([(ox - 0.03, oy - 0.33), (ox - 0.045, oy + 0.02)], 0.6, 0.55))
-                striche.append(strich([(ox + 0.05, oy - 0.30), (ox + 0.04, oy - 0.02)], 0.5, 0.45))
-                stulpe = vieleck([(ox - 0.115, oy + 0.02), (ox + 0.115, oy + 0.02), (ox + 0.13, oy + 0.36), (ox - 0.13, oy + 0.36)])
+                stulpe = vieleck([(ox - 0.115, oy + 0.02), (ox + 0.115, oy + 0.02), (ox + 0.135, oy + 0.36), (ox - 0.135, oy + 0.36)])
                 hs = aufblasen(stulpe, 0.10) * 0.8 + k * 8 + 8
-                teile.append(Teil(stulpe, hs, leder, matt=0.32, linie=0.9))
-                for y in (oy + 0.055, oy + 0.325):
-                    rand_ = stulpe & (np.abs(UY - y) < 0.016)
-                    teile.append(Teil(rand_, hs + 3, farbe(0x3a2618), matt=0.32, linie=0.5))
-                striche.append(punkte([(ox - 0.06, y) for y in np.linspace(oy + 0.10, oy + 0.28, 6)], 0.5, 0.8) * stulpe)
-                for y in (oy + 0.13, oy + 0.24):
-                    teile.append(Teil(kreis(ox + 0.065, y, 0.017), hs + 6, farbe(0x8e8a84), matt=0.36, linie=0.6))
+                teile.append(Teil(stulpe, hs, stoff(0x7a5230, 0.22, 140, 14), matt=0.34, linie=0.9))
+                oben = stulpe & (UY < oy + 0.06)
+                teile.append(Teil(oben, hs + 3, farbe(0x4a2e1c), matt=0.32, linie=0.5))
+                unten = stulpe & (UY > oy + 0.30)
+                teile.append(Teil(unten, hs + 4, _gold(141), linie=0.6, **gold))
             else:
-                arm = vieleck([(ox - 0.085, oy - 0.36), (ox + 0.085, oy - 0.36), (ox + 0.105, oy - 0.05), (ox + 0.165, oy + 0.30),
-                               (ox + 0.05, oy + 0.37), (ox - 0.07, oy + 0.36), (ox - 0.165, oy + 0.29), (ox - 0.105, oy - 0.05)])
-                ha = aufblasen(arm, 0.12) * 0.8 + k * 8
-                tuch = farbe(0x46546c)[None, None, :] * (0.80 + 0.20 * gestreckt(3, 40, 139))[..., None]
-                teile.append(Teil(arm, ha, tuch, matt=0.38))
-                for dx0, dx1 in ((-0.04, -0.105), (0.0, -0.02), (0.04, 0.09)):
-                    striche.append(strich([(ox + dx0, oy - 0.22), (ox + dx1, oy + 0.31)], 0.8, 0.8))
-                saum = arm & (UY > oy + 0.25) & ~nd.binary_erosion(arm, iterations=int(0.028 * S))
-                teile.append(Teil(saum, ha + 3, farbe(0x262e3e), matt=0.34, linie=0.6))
-                oeffnung = ellipse(ox, oy + 0.335, 0.085, 0.022)
-                teile.append(Teil(oeffnung, ha + 1, farbe(0x12141c), matt=0.26, linie=0.6))
+                wickel = vieleck([(ox - 0.11, oy + 0.0), (ox + 0.11, oy + 0.0), (ox + 0.10, oy + 0.36), (ox - 0.10, oy + 0.36)])
+                hw = aufblasen(wickel, 0.10) * 0.8 + k * 8 + 6
+                binde = farbe(0x86643e)[None, None, :] * (0.62 + 0.38 * (np.sin((UX * 0.5 + UY) * 62) > -0.2))[..., None]
+                teile.append(Teil(wickel, hw, binde, matt=0.38, linie=0.9))
+                for j in range(5):
+                    y = oy + 0.03 + j * 0.075
+                    striche.append(strich([(ox - 0.105, y + 0.03), (ox + 0.105, y - 0.01)], 0.7, 0.75) * wickel)
     return male(teile + steine(r), striche, saat=140)
 
 
