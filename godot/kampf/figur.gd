@@ -634,6 +634,8 @@ func _load_model() -> Node3D:
 						_klinge_entdrehen(sk, anim, fg)
 					else:
 						fg.free()
+				elif sk != null and _ohne_stich() and sk.find_bone("hand_r") >= 0:
+					_klinge_entdrehen(sk, anim, null)
 			return n
 	# noch ohne Modell (Goblin, Spinne …): ein Körper in der Größe, damit der Ablauf sichtbar bleibt
 	var mi := MeshInstance3D.new()
@@ -4685,8 +4687,21 @@ func _hieb_dreh() -> float:
 ## (10) Chef 20.12., 17:11: der Hieb dieses Angriffs. Die Ebene nennt die, deren ganzer Schwung an allen anderen vorbeigeht (ebene.gd
 ## vorstoss „schwung“), das Bild wählt darunter; hält er die Waffe schon zum Hieb oben (ausholen), bleibt es dabei, wenn der frei ist
 var gegner_hieb := "Hieb"
+func _ohne_stich() -> bool:
+	if fighter.monster == null:
+		return false
+	var key := "%s:%s" % [_gob_art(), _gob_kit()]
+	var art := _gob_art()
+	for s: Variant in (_waffen_stopp_regel().get("ohne_stich", []) as Array):
+		var ls := String(s).to_lower()
+		if ls == key or ls == art:
+			return true
+	return false
+
+
 func _gegner_hieb_waehlen(vor_ebene: Dictionary) -> void:
-	var da: Array = (vor_ebene.get("schwung", []) as Array).filter(func(x: Variant) -> bool: return anim != null and anim.has_animation(String(x)))
+	var no_stich := _ohne_stich()
+	var da: Array = (vor_ebene.get("schwung", []) as Array).filter(func(x: Variant) -> bool: return anim != null and anim.has_animation(String(x)) and (not no_stich or String(x) != "Stich"))
 	gegner_hieb = "Hieb" if da.is_empty() or (ausgeholt() and "Hieb" in da) else String(da[randi() % da.size()])
 
 
@@ -7259,6 +7274,7 @@ func _parade_spielen(nm: String, vor_ms: int, k: float) -> void:
 const WAFFEN_STOPP := "res://regeln/waffen_stopp.json"
 static var waffen_stopp_regel: Dictionary = {}
 var _stopp := {}
+var _kontakt_cb: Array[Callable] = []
 
 static func _waffen_stopp_regel() -> Dictionary:
 	if waffen_stopp_regel.is_empty() and FileAccess.file_exists(WAFFEN_STOPP):
@@ -7266,6 +7282,27 @@ static func _waffen_stopp_regel() -> Dictionary:
 		if j is Dictionary:
 			waffen_stopp_regel = j
 	return waffen_stopp_regel
+
+
+func wirkung_bei_kontakt() -> bool:
+	return schlag_name in (_waffen_stopp_regel().get("wirkung_bei_kontakt", []) as Array)
+
+
+func kontakt_rufen(fn: Callable) -> void:
+	if _stopp.is_empty() or (String(_stopp.get("phase", "")) != "suche" and float(_stopp.get("uhr", -1.0)) >= 0.0):
+		fn.call()
+	else:
+		_kontakt_cb.append(fn)
+
+
+func _kontakt_feuern() -> void:
+	if _kontakt_cb.is_empty():
+		return
+	var cbs: Array[Callable] = _kontakt_cb.duplicate()
+	_kontakt_cb.clear()
+	for cb: Callable in cbs:
+		if cb.is_valid():
+			cb.call()
 
 
 ## dieser Angriff kommt in [lands_ms] bei [ziel] an und endet als [anlass] („treffer“, „ruestung“, „schild“, „parade“, „ausweichen“);
@@ -7360,6 +7397,7 @@ func _ziel_weiter() -> void:
 
 ## Ende des Stopps
 func _stopp_ende() -> void:
+	_kontakt_feuern()
 	_ziel_weiter()
 	_stopp = {}
 
@@ -7367,6 +7405,8 @@ func _stopp_ende() -> void:
 func _stopp_bild(dt: float) -> void:
 	var r: Dictionary = _stopp["regel"]
 	_stopp["uhr"] += dt
+	if _stopp["phase"] != "suche" and float(_stopp["uhr"]) >= 0.0:
+		_kontakt_feuern()
 	if down or not is_instance_valid(_stopp["ziel"]) or not lunging():
 		_stopp_ende()
 		return
@@ -7452,6 +7492,8 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 			_stopp["phase"] = "halt"
 			_stopp["rest"] = float(r["halt_s"])
 			_ziel_halt()
+			if float(_stopp["uhr"]) >= 0.0:
+				_kontakt_feuern()
 			if OS.get_environment("MESS") != "":
 				print("STOPP %s %s %s bei %.3f s, %.3f s zum Aufschlag, Abstand %.3f" % [fighter.id, schlag_name, _stopp["anlass"], anim.current_animation_position, _stopp["uhr"], float(_stopp["nah"])])
 			return
@@ -7663,18 +7705,42 @@ func _waffe_kapseln(nur_klinge := false) -> Array:
 
 
 ## Entdreht beim Laden zweihändige Angriffsbewegungen mit Waffenknochen (Faustgriff), deren Unterarm-Roll-Singularität die Schneide
+static func _sk_kette(sk: Skeleton3D, b: int) -> Array:
+	var out := []
+	var k := b
+	while k >= 0:
+		out.push_front(k)
+		k = sk.get_bone_parent(k)
+	return out
+
+
+static func _sk_lage(sk: Skeleton3D, a: Animation, spuren: Dictionary, kette: Array, t: float) -> Transform3D:
+	var g := Transform3D()
+	for b: int in kette:
+		var nm := sk.get_bone_name(b)
+		var r: Transform3D = sk.get_bone_rest(b)
+		var td: int = spuren.get("%s|%d" % [nm, Animation.TYPE_ROTATION_3D], -1)
+		var to: int = spuren.get("%s|%d" % [nm, Animation.TYPE_POSITION_3D], -1)
+		var ts: int = spuren.get("%s|%d" % [nm, Animation.TYPE_SCALE_3D], -1)
+		var q: Quaternion = a.rotation_track_interpolate(td, t) if td >= 0 else r.basis.get_rotation_quaternion()
+		var o: Vector3 = a.position_track_interpolate(to, t) if to >= 0 else r.origin
+		var m: Vector3 = a.scale_track_interpolate(ts, t) if ts >= 0 else r.basis.get_scale()
+		g = g * Transform3D(Basis(q).scaled(m), o)
+	return g
+
+
 ## um > entdreh_ab_grad (regeln/waffen_stopp.json) gegen den Paralleltransport flach oder überkopf dreht. Schaftachse und Griff bleiben
-static func _klinge_entdrehen(sk: Skeleton3D, ap: AnimationPlayer, fg: Node) -> void:
+static func _klinge_entdrehen(sk: Skeleton3D, ap: AnimationPlayer, fg: Variant) -> void:
 	var grenze_grad := float(_waffen_stopp_regel().get("entdreh_ab_grad", 0.0))
-	if grenze_grad <= 0.0 or sk == null or ap == null or fg == null:
+	if grenze_grad <= 0.0 or sk == null or ap == null:
 		return
 	var b_la := sk.find_bone("lowerarm_r")
 	var b_ha := sk.find_bone("hand_r")
 	var b_ua := sk.get_bone_parent(b_la) if b_la >= 0 else -1
-	var b_w: int = fg._waffe
-	if b_la < 0 or b_ha < 0 or b_ua < 0 or b_w < 0:
+	var b_w: int = int(fg._waffe) if fg != null else -1
+	if b_la < 0 or b_ha < 0 or b_ua < 0:
 		return
-	var w_nm := sk.get_bone_name(b_w)
+	var w_nm := sk.get_bone_name(b_w) if b_w >= 0 else "hand_r"
 	var loc_tr := Transform3D.IDENTITY
 	var box := AABB()
 	var gefunden := false
@@ -7698,15 +7764,15 @@ static func _klinge_entdrehen(sk: Skeleton3D, ap: AnimationPlayer, fg: Node) -> 
 			break
 	if not gefunden:
 		return
-	var halt: Transform3D = fg._halt
+	var halt: Transform3D = fg._halt if fg != null else Transform3D.IDENTITY
 	var shaft_ax := box.get_longest_axis_index()
 	var thin_ax := box.get_shortest_axis_index()
 	var edge_ax := 3 - shaft_ax - thin_ax
-	var pa_w := sk.get_bone_parent(b_w)
-	var k_ua: Array = fg._kette(sk, b_ua)
-	var k_la: Array = fg._kette(sk, b_la)
-	var k_ha: Array = fg._kette(sk, b_ha)
-	var k_pa_w: Array = fg._kette(sk, pa_w) if pa_w >= 0 else []
+	var pa_w := sk.get_bone_parent(b_w) if b_w >= 0 else -1
+	var k_ua: Array = _sk_kette(sk, b_ua)
+	var k_la: Array = _sk_kette(sk, b_la)
+	var k_ha: Array = _sk_kette(sk, b_ha)
+	var k_pa_w: Array = _sk_kette(sk, pa_w) if pa_w >= 0 else []
 	for nm_raw in ap.get_animation_list():
 		var nm := String(nm_raw)
 		if nm == "RESET" or nm.begins_with("Tod") or nm in ["Stehen", "Gehen", "Hocke", "Rennen", "Zurück"]:
@@ -7749,7 +7815,7 @@ static func _klinge_entdrehen(sk: Skeleton3D, ap: AnimationPlayer, fg: Node) -> 
 		for k in nkeys:
 			var t := an.track_get_key_time(tr_la, k)
 			times.append(t)
-			var g_ha: Transform3D = fg._lage(sk, an, sp_map, k_ha, t)
+			var g_ha: Transform3D = _sk_lage(sk, an, sp_map, k_ha, t)
 			var gm: Transform3D = g_ha * halt * loc_tr
 			var s := gm.basis[shaft_ax].normalized()
 			var e := gm.basis[edge_ax].normalized()
@@ -7787,9 +7853,9 @@ static func _klinge_entdrehen(sk: Skeleton3D, ap: AnimationPlayer, fg: Node) -> 
 		for k in nkeys:
 			var t := times[k]
 			var rot_s := Basis(shafts[k], deltas[k])
-			var g_ua: Transform3D = fg._lage(sk, an, sp_map, k_ua, t)
-			var g_la: Transform3D = fg._lage(sk, an, sp_map, k_la, t)
-			var g_ha: Transform3D = fg._lage(sk, an, sp_map, k_ha, t)
+			var g_ua: Transform3D = _sk_lage(sk, an, sp_map, k_ua, t)
+			var g_la: Transform3D = _sk_lage(sk, an, sp_map, k_la, t)
+			var g_ha: Transform3D = _sk_lage(sk, an, sp_map, k_ha, t)
 			var q_la_old := an.rotation_track_interpolate(tr_la, t)
 			var d_in_la := (g_la.basis.orthonormalized().inverse() * rot_s * g_la.basis.orthonormalized()).get_rotation_quaternion()
 			var tw_la := Quaternion(0.0, d_in_la.y, 0.0, d_in_la.w)
@@ -7809,7 +7875,7 @@ static func _klinge_entdrehen(sk: Skeleton3D, ap: AnimationPlayer, fg: Node) -> 
 			neue_ha.append(q_ha_new)
 			if tr_wr >= 0 or tr_wp >= 0:
 				var soll: Transform3D = g_ha_new * halt
-				var g_pa: Transform3D = fg._lage(sk, an, sp_map, k_pa_w, t) if pa_w >= 0 else Transform3D.IDENTITY
+				var g_pa: Transform3D = _sk_lage(sk, an, sp_map, k_pa_w, t) if pa_w >= 0 else Transform3D.IDENTITY
 				var lokal: Transform3D = g_pa.affine_inverse() * soll
 				neue_wp.append(lokal.origin)
 				var q_wr := lokal.basis.orthonormalized().get_rotation_quaternion().normalized()
@@ -7834,7 +7900,8 @@ func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.
 	# Geschosse; Biss und Hieb, die treffen, kommen am Schild vorbei an den Körper (Figur._bite_plan, _held_schlag)
 	if art == "fern" and blockt() and not dies and not sturz_vorweg:
 		abwehr(after_ms, art)
-	await get_tree().create_timer(after_ms / 1000.0).timeout
+	if after_ms > 0:
+		await get_tree().create_timer(after_ms / 1000.0).timeout
 	if hurt_at < 0.0:
 		model_rest = model.position - taumel_off - hub_off     # 1036: ohne das Schwanken des Betäubten
 	# 249: wie im alten MARS nur Zittern und Blut; das orange Aufleuchten wirkte als greller Scherenschnitt (Prüfer 26.10.)
