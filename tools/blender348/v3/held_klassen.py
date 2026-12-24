@@ -41,15 +41,13 @@ GESCHLECHTER = {
 }
 if FREI:
     for g in GESCHLECHTER.values(): g['koerper'] = 'Superhero_%s_FullBody' % g['v']
+ROBEN_ORDNER = os.path.join(HIER, 'roben')   # Eigenbau-Roben v8c2 (Magier & Tempel, 5 Voelker x M/W = 20 GLBs)
 # Trachten; {v}: Male/Female. Pruefer 376.1 Lauf 1 (29.10.): unsere Stiefel wie Holzpfloecke, im rechten ein Loch: Stiefel aus den Kauftrachten
 TRACHTEN = {
     'WACHE': {'tracht': 'unsere', 'fuesse': True},   # Kettenhemd, Wappenrock, Umhang (kauf_kleid.py, Chef 27.10., 18:06 „passt“)
-    # Lauf 2: Wizard_Feet schraeg wie Clownsschuhe; Chef 28.10., 23:0x: „trägt keine Robe … Kasperlanzug“: lange Robe aus held3 (trachten.json)
-    # 376.1 Urteil Tracht (Chef 01.11., 20:2x: „Knie durch“): die Waldlaeuferstiefel reichen bis unters Knie und stachen im Gehen 3-5 cm
-    # vorn durch die Robe (pruef_flecken.py, Strahl von vorn: Stiefel vor der Robe auf 0,40-0,48 m). Unter der Robe nur der Fuss: Schaft ab stiefel_bis (m) weg; Pruefer Film 22:18: Schaft mit Schnallen hinten im Gehen durch die Robe, darum 0,18 statt 0,28
-    'ROBE': {'tracht': 'held_wizard', 'fuesse': True, 'stiefel_bis': 0.18},
-    'KLOSTER': {'kleid': '{v}_Knight_Cloth', 'ohne': ['Horns'], 'stahl': False,   # Pruefer Lauf 1: Arme mit STAHL schwarz (Bild 0,20/0,13/0,08)
-                'sonne': 'Body_Cloth', 'entgruen': ['Legs_Armor', 'Feet_Armor', 'Arms']},   # Lauf 1: Handschuhe gruenlich (118/124/109)
+    # Robe v8c2 Eigenbau (Magier & Tempel, ohne Kaufkleidung): 5 Voelker x M/W direkt aus tools/blender348/v3/roben/, Statur/liegend vorgebaut
+    'ROBE': {'eigen_robe': 'magier', 'fuesse': True, 'stiefel_bis': 0.145},
+    'KLOSTER': {'eigen_robe': 'tempel', 'fuesse': True, 'stiefel_bis': 0.145},
     'WALD': {'kleid': '{v}_Ranger'},   # Kapuze (Head_Hood) bleibt als eigenes Netz: Godot zeigt sie je Herkunft
     'BAUER': {'kleid': '{v}_Peasant'},
 }
@@ -563,9 +561,11 @@ def statur(arm, netze, nachbarn=12):
             if rumpf[j]: R[:, 0] *= 0.6
             D[m] += w[m, None] * f[j] * R
         for o, a0, n in teile:
+            kn_sk = 'statur_' + name
+            if o.data.shape_keys and kn_sk in o.data.shape_keys.key_blocks: continue   # Eigenbau-Roben tragen BVH-gepruefte Statur
             if not o.data.shape_keys: o.shape_key_add(name='Basis', from_mix=False)
             Mi = np.array(o.matrix_world.inverted())
-            sk = o.shape_key_add(name='statur_' + name, from_mix=False)
+            sk = o.shape_key_add(name=kn_sk, from_mix=False)
             sk.data.foreach_set('co', ((WW[a0:a0 + n] + D[a0:a0 + n]) @ Mi[:3, :3].T + Mi[:3, 3]).ravel())
         print('STATUR', name, 'groesste Verschiebung %.1f cm' % (100 * float(np.linalg.norm(D, axis=1).max())))
 
@@ -866,17 +866,19 @@ LEIB_KNOCHEN = {'RUMPF': ('spine', 'clavicle'), 'OBERARM': ('upperarm',), 'UNTER
                 'HAND': ('hand', 'thumb', 'index', 'middle', 'ring', 'pinky'), 'BECKEN': ('pelvis', 'root'),
                 'OBERSCHENKEL': ('thigh',), 'UNTERSCHENKEL': ('calf',), 'FUSS': ('foot', 'ball')}
 DECKT_AB = 0.5   # Anteil der Ecken eines Stuecks unter einem Platz, ab dem dieser Platz es deckt
-# Robe (Zauberlehrling): unter dem weiten Rock keine Beine (wie vor 431h, 1090: Haut stach im Gehen durch)
-DECKT_JE = {'ROBE': {'CHEST': ['BECKEN', 'OBERSCHENKEL', 'UNTERSCHENKEL']}}
+# Robe & Klosterschueler: unter dem weiten Rock keine Beine (wie vor 431h, 1090: Haut stach im Gehen durch)
+DECKT_JE = {'ROBE': {'CHEST': ['BECKEN', 'OBERSCHENKEL', 'UNTERSCHENKEL']},
+            'KLOSTER': {'CHEST': ['BECKEN', 'OBERSCHENKEL', 'UNTERSCHENKEL']}}
 LEINEN = np.array((0.40, 0.36, 0.30), dtype=np.float32)   # ungefaerbtes Leinen, abgedunkelt (sRGB des Bildes, mal Helligkeit der Waesche)
 UNTER_ZIEH = 0.012   # m: so weit zieht unter_<PLATZ> die verdeckte Haut ein (Pruefung am Rechner, pruef_flecken)
 UNTER_SUCH = 0.05    # m: Kleidung in dieser Entfernung ueber der Haut verdeckt sie
 
 
 def platz_von(name, k):
-    # Platz eines Kaufnetzes nach seinem Namen (Male_Ranger_Head_Hood, Female_Peasant_Arms, Male_Knight_Cloth_Body_Cloth …)
+    # Platz eines Kaufnetzes oder Eigenbau-Robenteils (Kleid_CHEST*) nach seinem Namen
     n = name.split('.')[0]
     if n.startswith(('Eye', 'Hair', 'Regular', 'Female_Regular', 'Superhero', 'Leib_')) or 'OnlyHead' in n: return None
+    if n.startswith('Kleid_') and '_unter_' not in n: return n[6:].split('_')[0]
     if '_Head_' in n: return 'HEAD'
     if '_Body' in n or 'Pauldron' in n or 'Gorget' in n: return 'CHEST'
     if '_Arms' in n: return 'ARMS'
@@ -1092,20 +1094,8 @@ UMHANG_HINTEN = 0.5   # m: so weit hinter der Ecke darf der Umhang liegen, dann 
 UMHANG_AUF = 0.006    # m: ueber der Haut
 
 
-def umhang_unter(arm, netze, k, plaetze, leiber=()):
-    # 1569 (Chef 17.11., 16:12, t297.18): Trachten ohne eigenen Umhang tragen das Schrankteil UMHANG der Wachtracht; ihre Kleidung
-    # (Guertel, Schulterstueck, Robe) stach hinten durch (Probebild 1569). Formschluessel unter_CLOAK an jedem Kleidungsnetz: Ecken unter
-    # dem Umhang oder bis UMHANG_DURCH davor ruecken hinter ihn (UMHANG_LUFT); Godot setzt ihn, wenn ein fremdes Umhangteil haengt
-    # (Kauf-Cache: bau/klassen-05a39df078a151311245 ist ohne diesen Schluessel gebaut, darum diese Zeile, neue Kennung)
-    t, g = k.rsplit('_', 1)
-    p = os.path.join(ZIEL, 'teil_UMHANG_%s.glb' % g)
-    if not SCHRANK or not os.path.exists(p): print('UMHANG UNTER FEHLT', k, p); return
-    ob = QT.importiere(p)
-    a2 = next((o for o in ob if o.type == 'ARMATURE'), None)
-    vs = (QT.kopf_pos(arm) - QT.kopf_pos(a2)) if a2 and 'Head' in a2.data.bones else Vector()
-    um = [o for o in ob if o.type == 'MESH' and not o.name.startswith('Icosphere')]   # 1569: die Hilfskugel des Kaufpakets (1 m) ist kein Umhang
-    netze_import = [o for o in ob if o.type == 'MESH']
-    QT.an_geruest(ob, arm, vs)
+def umhang_unter_mit(um, netze, k, plaetze, leiber=()):
+    """Formschluessel unter_CLOAK auf allen Kleidungsnetzen in plaetze gegen gegebene Umhang-Netze um."""
     bv = _bvh(um)
     kleid = set(n for p_, ns in plaetze.items() for n in ns)
     bl = _bvh(list(leiber)) if leiber else None
@@ -1138,9 +1128,29 @@ def umhang_unter(arm, netze, k, plaetze, leiber=()):
         if not o.data.shape_keys: o.shape_key_add(name='Basis', from_mix=False)
         B = np.empty(len(W) * 3); o.data.shape_keys.key_blocks['Basis'].data.foreach_get('co', B)
         Mi = np.array(o.matrix_world.inverted())
-        sk = o.shape_key_add(name='unter_CLOAK', from_mix=False)
+        if 'unter_CLOAK' in o.data.shape_keys.key_blocks:
+            sk = o.data.shape_keys.key_blocks['unter_CLOAK']
+        else:
+            sk = o.shape_key_add(name='unter_CLOAK', from_mix=False)
         sk.data.foreach_set('co', (B.reshape(-1, 3) + D @ Mi[:3, :3].T).ravel())
         print('UMHANG UNTER', k, o.name, n, 'Ecken, davon auf den Koerper', n_auf)
+
+
+def umhang_unter(arm, netze, k, plaetze, leiber=()):
+    # 1569 (Chef 17.11., 16:12, t297.18): Trachten ohne eigenen Umhang tragen das Schrankteil UMHANG der Wachtracht; ihre Kleidung
+    # (Guertel, Schulterstueck, Robe) stach hinten durch (Probebild 1569). Formschluessel unter_CLOAK an jedem Kleidungsnetz: Ecken unter
+    # dem Umhang oder bis UMHANG_DURCH davor ruecken hinter ihn (UMHANG_LUFT); Godot setzt ihn, wenn ein fremdes Umhangteil haengt
+    # (Kauf-Cache: bau/klassen-05a39df078a151311245 ist ohne diesen Schluessel gebaut, darum diese Zeile, neue Kennung)
+    t, g = k.rsplit('_', 1)
+    p = os.path.join(ZIEL, 'teil_UMHANG_%s.glb' % g)
+    if not SCHRANK or not os.path.exists(p): print('UMHANG UNTER FEHLT', k, p); return
+    ob = QT.importiere(p)
+    a2 = next((o for o in ob if o.type == 'ARMATURE'), None)
+    vs = (QT.kopf_pos(arm) - QT.kopf_pos(a2)) if a2 and 'Head' in a2.data.bones else Vector()
+    um = [o for o in ob if o.type == 'MESH' and not o.name.startswith('Icosphere')]   # 1569: die Hilfskugel des Kaufpakets (1 m) ist kein Umhang
+    netze_import = [o for o in ob if o.type == 'MESH']
+    QT.an_geruest(ob, arm, vs)
+    umhang_unter_mit(um, netze, k, plaetze, leiber)
     for o in netze_import: bpy.data.objects.remove(o)   # das Geruest des Imports entfernt an_geruest
 
 
@@ -1182,7 +1192,7 @@ SCHRANK_TEILE = {   # Kennung -> (Kauftracht oder Tracht unseres Baus, Netzname 
     'PEASANT_BODY': ('{v}_Peasant', ('_Body',), 'CHEST'),
     'PEASANT_ARMS': ('{v}_Peasant', ('_Arms',), 'ARMS'),
     'PEASANT_LEGS': ('{v}_Peasant', ('_Legs', '_Feet'), 'LEGS'),
-    'CLOTH_BODY': ('{v}_Knight_Cloth', ('_Body_Cloth', '_Acc_Pauldron_Spike'), 'CHEST'),   # Netze heissen <G>_Knight_…
+    'CLOTH_BODY': ('KLOSTER', (), 'CHEST'),
     'CLOTH_ARMS': ('{v}_Knight_Cloth', ('_Arms',), 'ARMS'),
     'KNIGHT_HELM': ('{v}_Knight', ('_Head_Armet',), 'HEAD'),
     'KNIGHT_BODY': ('{v}_Knight', ('_Body_Armor',), 'CHEST'),
@@ -1255,7 +1265,8 @@ def farbfassung(o, tracht, n):
 # Teile, die eine Tracht selbst traegt (dann zeigt sie ihr eigenes Teil, wie Stufe 1); dazu die Startstuecke ihrer Herkuenfte
 EIGEN_TEILE = {'WACHE': ['KETTE', 'UMHANG'], 'ROBE': ['ROBE'], 'KLOSTER': ['CLOTH_BODY', 'CLOTH_ARMS'],
                'WALD': ['RANGER_HOOD', 'RANGER_BODY', 'RANGER_ARMS', 'RANGER_LEGS'], 'BAUER': ['PEASANT_BODY', 'PEASANT_ARMS', 'PEASANT_LEGS']}
-SCHRANK_DECKT = {'ROBE': ['Leib_BECKEN', 'Leib_OBERSCHENKEL', 'Leib_UNTERSCHENKEL']}   # wie DECKT_JE ROBE
+SCHRANK_DECKT = {'ROBE': ['Leib_BECKEN', 'Leib_OBERSCHENKEL', 'Leib_UNTERSCHENKEL'],
+                 'CLOTH_BODY': ['Leib_BECKEN', 'Leib_OBERSCHENKEL', 'Leib_UNTERSCHENKEL']}   # wie DECKT_JE ROBE/KLOSTER
 
 
 def eigen_stuecke(t):
@@ -1263,9 +1274,9 @@ def eigen_stuecke(t):
     # Stuecke, deren Teile alle in EIGEN_TEILE stehen
     wurzel = os.path.dirname(os.path.dirname(HIER))
     try:
-        start = json.load(open(os.path.join(wurzel, 'sim444', 'werte.json')))
+        start = json.load(open(os.path.join(wurzel, 'sim444', 'werte.json'), encoding='utf-8'))
         start = next((v['start'] for v in start.values() if isinstance(v, dict) and 'start' in v and isinstance(v['start'], dict)), {})
-        gs = json.load(open(os.path.join(wurzel, 'gegenstaende', 'gegenstaende.json')))['gegenstaende']
+        gs = json.load(open(os.path.join(wurzel, 'gegenstaende', 'gegenstaende.json'), encoding='utf-8'))['gegenstaende']
     except (OSError, ValueError) as e:
         print('EIGEN FEHLT', e); return []
     aus = set()
@@ -1383,6 +1394,73 @@ def schrank_datei(g):
         v['mb'] = round(os.path.getsize(p) / 1e6, 2); ges += v['mb']
     print('SCHRANK DATEIEN', g, len(info), 'Teile', round(ges, 2), 'MB', {k: v['mb'] for k, v in info.items()})
     return info
+
+
+def stiefel_kuerzen(fm, z_cut):
+    import bmesh
+    for o in fm:
+        bm = bmesh.new(); bm.from_mesh(o.data); mw = o.matrix_world
+        weg = [v for v in bm.verts if (mw @ v.co).z > z_cut]
+        if weg: bmesh.ops.delete(bm, geom=weg, context='VERTS')
+        bm.to_mesh(o.data); bm.free(); o.data.update()
+        print('STIEFEL BIS', round(z_cut, 4), 'm,', len(weg), 'Ecken weg')
+
+
+def robe_netze_laden(robe_kind, volk_kennung, g, arm):
+    """Laedt eine Eigenbau-Robe v8c2 aus ROBEN_ORDNER, bindet sie ans Geruest arm und benennt sie Kleid_CHEST*."""
+    p = os.path.join(ROBEN_ORDNER, '%s_robe_eigen_v8c2_%s_%s.glb' % (robe_kind, volk_kennung, g))
+    if not os.path.exists(p): raise SystemExit('FEHLT %s' % p)
+    ob = QT.importiere(p)
+    ms = [o for o in ob if o.type == 'MESH']
+    QT.an_geruest(ob, arm, Vector())
+    for o in ms:
+        n = o.name.split('.')[0]
+        if 'Robe' in n and 'Ausstattung' not in n:
+            o.name = 'Kleid_CHEST'
+        elif 'Ausstattung' in n:
+            o.name = 'Kleid_CHEST_Ausstattung'
+        for m in o.data.materials:
+            if m and '.' in m.name:
+                base = m.name.split('.')[0]
+                if base.startswith('Mat_') and base not in bpy.data.materials:
+                    m.name = base
+    ms.sort(key=lambda o: o.name)
+    return ms
+
+
+def eigen_robe(k, g, f):
+    """Magier- und Tempel-Eigenbauroben v8c2 auf dem Kaufkoerper des Menschen + Ranger-Stiefel."""
+    G = GESCHLECHTER[g]
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    kn, kp = QT.datei(G['koerper'])
+    if not kp: raise SystemExit('FEHLT %s (gekauft, KAUF=)' % G['koerper'])
+    objs = QT.importiere(kp)
+    arm = next(o for o in objs if o.type == 'ARMATURE'); arm.name = 'Armature'
+    netze = [o for o in objs if o.type == 'MESH']
+    if f.get('fuesse'):
+        fu = G['fuesse']
+        fn, fp = QT.datei(fu)
+        if not fp or (fn != fu and not FREI): raise SystemExit('FEHLT %s (gekauft, KAUF=)' % fu)
+        fo = QT.importiere(fp)
+        fm = [o for o in fo if o.type == 'MESH']
+        QT.an_geruest(fo, arm)
+        if f.get('stiefel_bis', 0.0) > 0: stiefel_kuerzen(fm, f['stiefel_bis'])
+        netze += fm
+    haut, augen, brauen = kopfnetze(netze)
+    if SCHRANK: nur_kopf_flaechen(haut)
+    else: beine_weg(haut)
+    p = KO.merkpunkte(haut, augen)
+    KO.toene_haut(haut, p, (1.0, 1.0, 1.0), 0.0, mat=lambda n: 'Regular' in n)
+    schluessel([haut, augen] + brauen if augen else [haut] + brauen, p, augen)
+    netze += robe_netze_laden(f['eigen_robe'], 'HUMAN', g, arm)
+    QT.KOPIEN.clear()
+    sch = None
+    if SCHRANK: netze, sch = schrank(arm, netze, k, g)
+    statur(arm, netze)
+    schrank_fertig(netze, k, sch)
+    if SCHRANK: teil_ablegen(k, netze, arm)
+    exportiere(os.path.join(ZIEL, 'held_%s.glb' % k), [arm] + netze, farbe=True)
+    return arm, netze
 
 
 def tracht(k, g, f):
@@ -1825,13 +1903,15 @@ for t, f in TRACHTEN.items():
         if NUR_G and g not in NUR_G: continue
         k = '%s_%s' % (t, g)
         fu = GESCHLECHTER[g]['fuesse'] if f.get('fuesse') else ''
-        arm, netze = tracht(k, g, f) if 'kleid' in f else kaempfer(k, g, '' if f['tracht'] == 'unsere' else f['tracht'], fu, f.get('stiefel_bis', 0.0))
-        info['trachten'][k] = {'kleid': (f.get('kleid') or f['tracht']).format(v=GESCHLECHTER[g]['v']), 'geschlecht': g,
-                               'kopf': godot(QT.kopf_pos(arm)), 'dreiecke': dreiecke(netze), 'netze': sorted(o.name for o in netze)}
+        if 'eigen_robe' in f: arm, netze = eigen_robe(k, g, f)
+        elif 'kleid' in f: arm, netze = tracht(k, g, f)
+        else: arm, netze = kaempfer(k, g, '' if f['tracht'] == 'unsere' else f['tracht'], fu, f.get('stiefel_bis', 0.0))
+        info['trachten'][k] = {'kleid': (f.get('kleid') or f.get('eigen_robe') or f['tracht']).format(v=GESCHLECHTER[g]['v']),
+                               'geschlecht': g, 'kopf': godot(QT.kopf_pos(arm)), 'dreiecke': dreiecke(netze), 'netze': sorted(o.name for o in netze)}
         if k in SCHRANK_INFO:
             info['trachten'][k].update(SCHRANK_INFO[k])   # 431h: teile, unter, leib (heldfigur.gd kleide)
             info['trachten'][k]['eigen'] = eigen_stuecke(t)   # 431h Stufe 2: Stuecke, die das eigene Teil zeigt
-            if t == 'ROBE': info['trachten'][k]['rock'] = 'CHEST'   # Beine richten sich nach der Robe (heldfigur.gd kleide)
+            if t in ('ROBE', 'KLOSTER'): info['trachten'][k]['rock'] = 'CHEST'   # Beine richten sich nach der Robe (heldfigur.gd kleide)
         print('TRACHT', k, info['trachten'][k]['dreiecke'], 'Dreiecke', info['trachten'][k]['kleid'], info['trachten'][k].get('eigen'))
 if VOELKER and not FREI:   # 431: nach den Trachten (SCHRANK_INFO), vor Schrank und Haaren (die laden neu)
     import held_voelker as HV
