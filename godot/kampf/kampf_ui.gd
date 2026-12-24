@@ -2477,8 +2477,9 @@ class Pfeil extends Node3D:
 		visible = true
 		# Chef 24.12. (t332.9: „vom Pfeil einlegen über Bogen anheben, Zielen, spannen, schießen“): wer den Pfeil aus dem Köcher
 		# holt (schuss_held.gd pfeil_in_hand), trägt ihn in ganzer Länge mit der Spitze zum Bogen und legt ihn dort auf
-		var ganz: bool = by.schuss != null and by.schuss.has_method("pfeil_in_hand")
-		if ganz and by.schuss.pfeil_in_hand():
+		var sh: Variant = by.get("schuss")     # Figuren ohne Schuss (Tests) haben das Feld nicht
+		var ganz: bool = sh != null and sh.has_method("pfeil_in_hand")
+		if ganz and sh.pfeil_in_hand():
 			koerper.scale = Vector3.ONE
 			_stelle(hand, bogen - hand)
 			return
@@ -2495,7 +2496,8 @@ class Pfeil extends Node3D:
 	## die Sehne von den Spitzen des Bogens zur Zughand (schuss_held.gd sehne_zug: 0 gerade, 1 an der Hand); der Bogen zeigt
 	## solange das Netz ohne seine gerade Sehne
 	func _sehne_ziehen(hand: Vector3) -> void:
-		var zug: float = by.schuss.sehne_zug() if by.schuss != null and by.schuss.has_method("sehne_zug") else 0.0
+		var sh: Variant = by.get("schuss")
+		var zug: float = sh.sehne_zug() if sh != null and sh.has_method("sehne_zug") else 0.0
 		if zug <= 0.0:
 			return
 		if bogen_netz == null:
@@ -2562,7 +2564,8 @@ class Pfeil extends Node3D:
 		# Chef 24.12. (t332.9: er fliegt „am Bogen“ los): wer den ganzen Pfeil auflegt (schuss_held.gd), genau dort, wo er auf der
 		# Sehne liegt. Der Späher (schuss.gd) bleibt bei der gerechneten Stelle am Bogen: sein Pfeil liegt auf der Sehne 26 bis
 		# 48 cm neben dem Bogen (gemessen 24.12.)
-		if phase == "sehne" and visible and by.schuss != null and by.schuss.has_method("pfeil_in_hand"):
+		var sh: Variant = by.get("schuss")
+		if phase == "sehne" and visible and sh != null and sh.has_method("pfeil_in_hand"):
 			von = global_position
 		else:
 			von = bogen if bogen != null else by.position + Vector3.UP * lang

@@ -8,9 +8,11 @@
 # 3 Start: im ersten Bild des Flugs liegt die Nocke höchstens GRENZE_M von ihrer Lage im letzten Bild auf der Sehne.
 # 4 Am Bogen (Chef: er fliegt los, „nämlich am Bogen“): im Bild des Lösens liegt der Griff des Bogens zwischen Nocke und Spitze,
 #   höchstens am_bogen_quer_m neben der Pfeillinie, und die Spitze ragt höchstens ueber_bogen_m über ihn hinaus.
+# 5 Zughand (Chef 24.12., Punkt 4; tools/blender348/v3/zugarm.py): solange der Pfeil fliegt, steigt die Zughand höchstens
+#   zughand_steigt_m über ihre Höhe im Bild des Lösens (die gekaufte Bewegung hob sie 20 cm über den Kopf).
 # Mit BOGEN_WER=spaeher Prüfung 4 für den Goblin-Späher (schuss.gd), Kämpfer gegen Späher: sein Flug startet weiter an der
 # gerechneten Stelle am Bogen (kampf_ui.gd _los), nicht an der Lage auf der Sehne.
-# Grenzen 2 und 4: tests/bogenschuss_332.json.
+# Grenzen 2, 4 und 5: tests/bogenschuss_332.json.
 # Aufruf: im Ordner godot mit --headless --fixed-fps 30 -s res://tests/bogenschuss_332.gd   (Exit 0 = gut)
 extends SceneTree
 
@@ -28,6 +30,8 @@ var regel := {}
 var am_bogen := {}     # Lage im letzten Bild auf der Sehne: quer, laengs, ueber (m)
 var weit_quer := 0.0
 var weit_ueber := 0.0
+var hand_los := INF     # Höhe der Zughand im ersten Bild des Flugs
+var weit_steigt := 0.0
 
 
 func _initialize() -> void:
@@ -174,12 +178,18 @@ func _lauf() -> void:
 					if sprung > GRENZE_M:
 						_falsch("Start des Flugs %.1f cm von der Lage auf der Sehne (höchstens %.0f cm)" % [sprung * 100.0, GRENZE_M * 100.0])
 				_pruefe_am_bogen(pf, fg)
+				hand_los = hand.y
 				if bogen.mesh != ganz:
 					_falsch("Sehne nach dem Lösen nicht wieder am Bogen")
 				nocke_sehne = Vector3.INF
+			elif hand_los < INF:
+				if hand.y - hand_los > float(regel["zughand_steigt_m"]) and weit_steigt <= float(regel["zughand_steigt_m"]):
+					_falsch("die Zughand steigt im Flug des Pfeils %.0f cm über ihre Höhe beim Lösen (höchstens %.0f cm)" % [(hand.y - hand_los) * 100.0, float(regel["zughand_steigt_m"]) * 100.0])
+				weit_steigt = maxf(weit_steigt, hand.y - hand_los)
 			war_phase = pf.phase
 		if lief and not an:
 			fertig += 1
+			hand_los = INF
 			war_phase = ""
 			gipfel = 0.0
 		lief = an
@@ -193,7 +203,7 @@ func _lauf() -> void:
 			_falsch("nichts gemessen: %s" % k)
 	print("BOGENSCHUSS332 Kopfhöhe %.2f m" % kopf)
 	print("BOGENSCHUSS332 %d Schüsse, Bilder mit Pfeil in der Hand %d (Nocke höchstens %.1f cm von der Hand), mit gezogener Sehne %d, Starts %d (höchstens %.1f cm von der Lage auf der Sehne)" % [fertig, gesehen["hand"], weit_hand * 100.0, gesehen["sehne"], gesehen["start"], weit_start * 100.0])
-	print("BOGENSCHUSS332 beim Lösen: Pfeil höchstens %.1f cm neben dem Griff, Spitze höchstens %.0f cm über dem Bogen" % [weit_quer * 100.0, weit_ueber * 100.0])
+	print("BOGENSCHUSS332 beim Lösen: Pfeil höchstens %.1f cm neben dem Griff, Spitze höchstens %.0f cm über dem Bogen; Zughand steigt im Flug höchstens %.0f cm" % [weit_quer * 100.0, weit_ueber * 100.0, weit_steigt * 100.0])
 	print("BOGENSCHUSS332 %s" % ("gut" if fehler == 0 else "FEHLER %d" % fehler))
 	quit(1 if fehler else 0)
 

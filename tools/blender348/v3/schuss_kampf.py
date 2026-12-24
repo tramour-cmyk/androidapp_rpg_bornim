@@ -10,6 +10,7 @@ sys.path.insert(0, HIER)
 sys.path.insert(0, os.path.dirname(HIER))
 import kaufquelle
 import geruest as GE
+import zugarm
 
 KAUF = os.environ.get('KAUF', '')
 ZIEL = os.environ['ZIEL']
@@ -55,6 +56,12 @@ for name, out in fertig:
     else:
         for o in neu: bpy.data.objects.remove(o)
 
+# t332.9 Punkt 4: den Zugarm nach dem Loesen an der Wange halten (zugarm.py); Zeiten aus der Regel des Spiels
+REGEL = os.path.join(HIER, '..', '..', '..', 'godot', 'regeln', 'schuss_held.json')
+for e in json.load(open(REGEL, encoding='utf-8')).get('bewegungen', []):
+    if 'zugarm_halten_bis_s' in e and e.get('name') in bpy.data.actions:
+        n = zugarm.halten(arm, e['name'], e['los_s'], e['zugarm_halten_bis_s'], e['zugarm_senken_s'], e['zugarm_frei_s'])
+        print('SCHUSS ZUGARM', e['name'], n, 'Bilder gehalten und geblendet')
 
 if arm.animation_data: arm.animation_data.action = None
 for pb in arm.pose.bones: pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0)
