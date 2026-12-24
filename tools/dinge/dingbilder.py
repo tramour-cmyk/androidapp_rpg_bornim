@@ -758,6 +758,76 @@ def ruestung(art, r="COMMON"):
     return male(teile + steine(r), striche, saat=87)
 
 
+def kleid(art, r="COMMON"):
+    """Mainz 24.12. (Release-Plan Block B): eigene Bilder der vier Kaufkleider statt der geliehenen, nach dem Stück am Helden
+    (Spielbild kleid_bild_86, Mensch, gewöhnlich): Wams dunkel weinrot, ärmellos mit spitzen Schultern, goldene Schnürung mit
+    Spangen, Gürtel mit Goldring, goldener Saum; Magierjacke kurz, fast schwarzblau, hoher Kragen und Kanten in Gold, zwei
+    Spangen, Gürtel; Stulpenärmel dunkler Ärmel mit brauner Lederstulpe und Goldrand; Weite Ärmel dunkel, Unterarm braun gewickelt."""
+    teile, striche = [], []
+    eisen = stoff(0x9a9892, 0.10, 132, 18)
+    gold = dict(glanz=1.0, matt=0.5, leucht=np.array([26.0, 17, 3]))
+    if art in ("noble_doublet", "mage_jacket"):
+        if art == "noble_doublet":
+            form = vieleck([(0.40, 0.13), (0.45, 0.20), (0.55, 0.20), (0.60, 0.13), (0.87, 0.21), (0.70, 0.31), (0.69, 0.56),
+                            (0.74, 0.82), (0.26, 0.82), (0.31, 0.56), (0.30, 0.31), (0.13, 0.21)])
+            ton, guertel_y = 0x5a2830, 0.60
+        else:
+            form = vieleck([(0.37, 0.05), (0.44, 0.17), (0.56, 0.17), (0.63, 0.05), (0.67, 0.17), (0.81, 0.24), (0.71, 0.35), (0.69, 0.56),
+                            (0.76, 0.86), (0.56, 0.76), (0.44, 0.76), (0.24, 0.86), (0.31, 0.56), (0.29, 0.35), (0.19, 0.24), (0.33, 0.17)])
+            ton, guertel_y = 0x2a3350, 0.60
+        h = nd.gaussian_filter(aufblasen(form, 0.30) * 0.55, 6) + np.clip(1 - np.abs(UX - 0.5) / 0.3, 0, 1) * 0.02 * S
+        teile.append(Teil(form, h, stoff(ton, 0.16, 133, 16), matt=0.38))
+        innen = nd.binary_erosion(form, iterations=int(0.030 * S))
+        saum = form & ~innen & (UY > 0.66)
+        teile.append(Teil(saum, h + 3, _gold(134), linie=0.5, **gold))
+        if art == "noble_doublet":
+            leiste = form & (np.abs(UX - 0.5) < 0.035) & (UY > 0.20) & (UY < 0.55)
+            teile.append(Teil(leiste, h + 3, _gold(135), linie=0.5, **gold))
+            striche.append(strich([(0.5, 0.21), (0.5, 0.54)], 0.6, 0.7))
+            for y in (0.28, 0.36, 0.44, 0.52):
+                sp = vieleck([(0.39, y - 0.012), (0.61, y - 0.012), (0.64, y), (0.61, y + 0.012), (0.39, y + 0.012), (0.36, y)])
+                teile.append(Teil(sp, h + 7, eisen, matt=0.40, linie=0.7))
+        else:
+            kragen = form & ~innen & (UY < 0.26)
+            teile.append(Teil(kragen, h + 4, _gold(135), linie=0.5, **gold))
+            leiste = form & (np.abs(UX - 0.5) < 0.032) & (UY > 0.17) & (UY < 0.76)
+            teile.append(Teil(leiste, h + 3, _gold(136), linie=0.5, **gold))
+            for y in (0.31, 0.43):
+                sp = vieleck([(0.5, y - 0.045), (0.585, y), (0.5, y + 0.045), (0.415, y)])
+                teile.append(Teil(sp, h + 8, eisen, matt=0.40, linie=0.8))
+        guertel = form & (np.abs(UY - guertel_y) < 0.036)
+        teile.append(Teil(guertel, h + 6, stoff(0x4a3626, 0.2, 137, 14), matt=0.32))
+        if art == "noble_doublet":
+            ring = kreis(0.5, guertel_y, 0.062) & ~kreis(0.5, guertel_y, 0.034)
+            teile.append(Teil(ring, h + 10, _gold(138), linie=0.8, **gold))
+        else:
+            schn = vieleck([(0.5, guertel_y - 0.05), (0.60, guertel_y), (0.5, guertel_y + 0.05), (0.40, guertel_y)])
+            teile.append(Teil(schn, h + 10, eisen, matt=0.40, linie=0.8))
+    else:
+        for k, (ox, oy) in enumerate(((0.34, 0.52), (0.65, 0.48))):
+            arm = vieleck([(ox - 0.115, oy - 0.36), (ox + 0.115, oy - 0.36), (ox + 0.10, oy + 0.10), (ox - 0.10, oy + 0.10)])
+            ha = aufblasen(arm, 0.10) * 0.8 + k * 8
+            teile.append(Teil(arm, ha, stoff(0x4a3a36 if art == "cuffed_sleeves" else 0x3c3c46, 0.16, 139, 16), matt=0.40))
+            striche.append(strich([(ox - 0.03, oy - 0.33), (ox - 0.045, oy + 0.02)], 0.6, 0.55))
+            if art == "cuffed_sleeves":
+                stulpe = vieleck([(ox - 0.115, oy + 0.02), (ox + 0.115, oy + 0.02), (ox + 0.135, oy + 0.36), (ox - 0.135, oy + 0.36)])
+                hs = aufblasen(stulpe, 0.10) * 0.8 + k * 8 + 8
+                teile.append(Teil(stulpe, hs, stoff(0x7a5230, 0.22, 140, 14), matt=0.34, linie=0.9))
+                oben = stulpe & (UY < oy + 0.06)
+                teile.append(Teil(oben, hs + 3, farbe(0x4a2e1c), matt=0.32, linie=0.5))
+                unten = stulpe & (UY > oy + 0.30)
+                teile.append(Teil(unten, hs + 4, _gold(141), linie=0.6, **gold))
+            else:
+                wickel = vieleck([(ox - 0.11, oy + 0.0), (ox + 0.11, oy + 0.0), (ox + 0.10, oy + 0.36), (ox - 0.10, oy + 0.36)])
+                hw = aufblasen(wickel, 0.10) * 0.8 + k * 8 + 6
+                binde = farbe(0x86643e)[None, None, :] * (0.62 + 0.38 * (np.sin((UX * 0.5 + UY) * 62) > -0.2))[..., None]
+                teile.append(Teil(wickel, hw, binde, matt=0.38, linie=0.9))
+                for j in range(5):
+                    y = oy + 0.03 + j * 0.075
+                    striche.append(strich([(ox - 0.105, y + 0.03), (ox + 0.105, y - 0.01)], 0.7, 0.75) * wickel)
+    return male(teile + steine(r), striche, saat=140)
+
+
 # ------------------------------------------------------------------ Kopf, Hände, Beine (1073)
 
 def _stahl(saat):
@@ -1178,6 +1248,10 @@ TRAENKE = {
     "ding-alchemist_fire": dict(ton=0xf07a18, form="rund", leucht=1.0, docht=True, schnur=False),
     "ding-holy_water": dict(ton=0x8ac8f0, form="schlank", leucht=0.4, sonne=True, schnur=False),
     "ding-spark_potion": dict(ton=0xe8f0ff, form="rund", leucht=1.2),
+    # Mainz 24.12. (Release-Plan Block B): Kampftränke 2.3c. Steinhaut grau wie Stein, gedrungen, fast ohne Schein;
+    # Berserkertrank dunkles Blutrot, schlank, kräftiger Schein (dunkler und schmaler als die runden Heiltränke)
+    "ding-stoneskin_potion": dict(ton=0x7c7870, form="bauchig", leucht=0.12),
+    "ding-berserker_potion": dict(ton=0x4e0c0c, form="schlank", leucht=1.5),
 }
 
 
@@ -1515,10 +1589,10 @@ for _art, _f in (("amulet", schmuck), ("talisman", schmuck), ("holy_symbol", sch
     STUECKE[_art] = (lambda r="COMMON", _a=_art, _f=_f: _f(_a, r))
 for _art in KLINGEN:
     STUECKE[_art] = (lambda r="COMMON", _a=_art: klinge(_a, r))
-# Aachen 15.12. (Chef 19:53/19:58, 92 und 94): neue Kleider aus dem Kaufpaket mit dem Bild des naechsten alten Stuecks, bis eigene da sind
-for _art, _f, _wie in (("noble_doublet", ruestung, "leather"), ("mage_jacket", ruestung, "robe"),
-                       ("cuffed_sleeves", handteil, "bracers"), ("wide_sleeves", handteil, "wraps")):
-    STUECKE[_art] = (lambda r="COMMON", _f=_f, _w=_wie: _f(_w, r))
+# Aachen 15.12. (Chef 19:53/19:58, 92 und 94): neue Kleider aus dem Kaufpaket, zuerst mit dem Bild des naechsten alten Stuecks;
+# Mainz 24.12. (Release-Plan Block B): eigene Bilder
+for _art in ("noble_doublet", "mage_jacket", "cuffed_sleeves", "wide_sleeves"):
+    STUECKE[_art] = (lambda r="COMMON", _a=_art: kleid(_a, r))
 for _art in ("riding_breeches", "scholars_trousers", "pilgrims_trousers"):   # Magdeburg 17.12.: eigene Bilder (Chef 18:32)
     STUECKE[_art] = (lambda r="COMMON", _a=_art: hose(_a, r))
 
