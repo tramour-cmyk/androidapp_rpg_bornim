@@ -629,7 +629,7 @@ func platz_finden(f: Figur, t: Figur, a: Dictionary) -> Vector2:
 			f.blick = (-d).angle()
 			var ok := trifft(f, a, t) and frei_fuer(f, kapsel(f)) and im_rand(kapsel(f))
 			if ok and _stoesst(f) and not _reicht_hier(f, t):
-				var sx := maxf(float(W().get("vorstoss", {}).get("reicht_m", 0.1)), 0.05)
+				var sx := float(W()["vorstoss"]["reicht_m"])
 				var x := rein - sx
 				while x >= -GLEICH:
 					var px := t.p + d * (hi + maxf(x, 0.0))
