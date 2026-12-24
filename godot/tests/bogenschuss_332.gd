@@ -10,9 +10,10 @@
 #   höchstens am_bogen_quer_m neben der Pfeillinie, und die Spitze ragt höchstens ueber_bogen_m über ihn hinaus.
 # 5 Zughand (Chef 24.12., Punkt 4; tools/blender348/v3/zugarm.py): solange der Pfeil fliegt, steigt die Zughand höchstens
 #   zughand_steigt_m über ihre Höhe im Bild des Lösens (die gekaufte Bewegung hob sie 20 cm über den Kopf).
-# Mit BOGEN_WER=spaeher Prüfung 4 für den Goblin-Späher (schuss.gd), Kämpfer gegen Späher: sein Flug startet weiter an der
-# gerechneten Stelle am Bogen (kampf_ui.gd _los), nicht an der Lage auf der Sehne.
-# Grenzen 2, 4 und 5: tests/bogenschuss_332.json.
+# Mit BOGEN_WER=spaeher für den Goblin-Späher (schuss.gd), Kämpfer gegen Späher: 3 (Start an der Lage auf der Sehne), 4 (am Bogen)
+# und 6: auf der Sehne liegt die Nocke an der Zughand der Schussschicht und der Pfeil höchstens spaeher_sehne_quer_m neben dem
+# Bogen (Chef-Mangel wie beim Helden; gemessen 25.12.: der Pfeil lag 26 bis 48 cm neben dem Bogen und sprang beim Lösen an ihn).
+# Grenzen 2, 4, 5 und 6: tests/bogenschuss_332.json.
 # Aufruf: im Ordner godot mit --headless --fixed-fps 30 -s res://tests/bogenschuss_332.gd   (Exit 0 = gut)
 extends SceneTree
 
@@ -208,12 +209,20 @@ func _lauf() -> void:
 	quit(1 if fehler else 0)
 
 
-## BOGEN_WER=spaeher: Flugstart (3) und Lage am Bogen (4) für den Schützen mit schuss.gd
+## BOGEN_WER=spaeher: Flugstart (3), Lage am Bogen (4) und Lage auf der Sehne (6) für den Schützen mit schuss.gd
 func _spaeher(kf: Variant, fg: Variant) -> void:
 	var n := 0
 	var starts := 0
 	var nocke_sehne := Vector3.INF
 	var war_phase := ""
+	var weit_start := 0.0
+	var weit_sehne := 0.0
+	var bilder_sehne := 0
+	var bogen: Node3D = fg.schuss.get("_bogen")
+	if bogen == null:
+		print("BOGENSCHUSS332 FEHLER: der Späher hat kein Bogennetz an der Hand")
+		quit(1)
+		return
 	while n < BILDER and starts < SCHUESSE:
 		await process_frame
 		n += 1
@@ -224,10 +233,22 @@ func _spaeher(kf: Variant, fg: Variant) -> void:
 		if pf != null:
 			if pf.phase == "sehne" and pf.visible:
 				nocke_sehne = pf.global_position
+				bilder_sehne += 1
+				var r: Vector3 = -pf.global_transform.basis.z.normalized()
+				var v: Vector3 = bogen.global_position - pf.global_position
+				var quer: float = (v - r * v.dot(r)).length()
+				if quer > float(regel["spaeher_sehne_quer_m"]) and weit_sehne <= float(regel["spaeher_sehne_quer_m"]):
+					_falsch("Späher: der Pfeil liegt auf der Sehne %.0f cm neben dem Bogen (höchstens %.0f cm)" % [quer * 100.0, float(regel["spaeher_sehne_quer_m"]) * 100.0])
+				weit_sehne = maxf(weit_sehne, quer)
 			elif pf.phase == "flug" and war_phase != "flug":
 				starts += 1
 				if nocke_sehne == Vector3.INF:
 					_falsch("der Pfeil des Spähers lag vor dem Flug nie auf der Sehne")
+				else:
+					var sprung: float = pf.von.distance_to(nocke_sehne)
+					weit_start = maxf(weit_start, sprung)
+					if sprung > GRENZE_M:
+						_falsch("Späher: Start des Flugs %.1f cm von der Lage auf der Sehne (höchstens %.0f cm)" % [sprung * 100.0, GRENZE_M * 100.0])
 				_pruefe_am_bogen(pf, fg)
 				nocke_sehne = Vector3.INF
 			war_phase = pf.phase
@@ -240,6 +261,6 @@ func _spaeher(kf: Variant, fg: Variant) -> void:
 		kf.go_on()
 	if starts == 0:
 		_falsch("nichts gemessen: kein Schuss des Spähers")
-	print("BOGENSCHUSS332 Späher: %d Schüsse, beim Lösen Pfeil höchstens %.1f cm neben dem Griff, Spitze höchstens %.0f cm über dem Bogen" % [starts, weit_quer * 100.0, weit_ueber * 100.0])
+	print("BOGENSCHUSS332 Späher: %d Schüsse, %d Bilder auf der Sehne (höchstens %.1f cm neben dem Bogen), Start höchstens %.1f cm von der Lage auf der Sehne; beim Lösen Pfeil höchstens %.1f cm neben dem Griff, Spitze höchstens %.0f cm über dem Bogen" % [starts, bilder_sehne, weit_sehne * 100.0, weit_start * 100.0, weit_quer * 100.0, weit_ueber * 100.0])
 	print("BOGENSCHUSS332 %s" % ("gut" if fehler == 0 else "FEHLER %d" % fehler))
 	quit(1 if fehler else 0)

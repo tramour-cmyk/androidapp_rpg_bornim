@@ -2561,11 +2561,9 @@ class Pfeil extends Node3D:
 		var bogen = by.cast_point()
 		var dir: Vector3 = (on.position - by.position) * Vector3(1, 0, 1)
 		dir = dir.normalized() if dir.length() > 0.01 else Vector3.FORWARD
-		# Chef 24.12. (t332.9: er fliegt „am Bogen“ los): wer den ganzen Pfeil auflegt (schuss_held.gd), genau dort, wo er auf der
-		# Sehne liegt. Der Späher (schuss.gd) bleibt bei der gerechneten Stelle am Bogen: sein Pfeil liegt auf der Sehne 26 bis
-		# 48 cm neben dem Bogen (gemessen 24.12.)
-		var sh: Variant = by.get("schuss")
-		if phase == "sehne" and visible and sh != null and sh.has_method("pfeil_in_hand"):
+		# Chef 24.12. (t332.9: er fliegt „am Bogen“ los): genau dort, wo er auf der Sehne liegt, bei Held und Späher. Beim Späher
+		# liegt er dort erst richtig, seit schuss.gd die Hände seiner Schicht merkt (hand_welt, 25.12.)
+		if phase == "sehne" and visible:
 			von = global_position
 		else:
 			von = bogen if bogen != null else by.position + Vector3.UP * lang

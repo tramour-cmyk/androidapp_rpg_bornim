@@ -4,5 +4,7 @@
  "ueber_bogen_m": 0.25,
  "sehne_naehe_m": 0.05,
  "_zughand_steigt_m": "so weit darf die Zughand über ihre Höhe im Bild des Lösens steigen, solange der Pfeil fliegt. Gemessen 25.12.: mit gehaltenem Zugarm 6 cm, die gekaufte Bewegung allein 21 cm.",
- "zughand_steigt_m": 0.08
+ "zughand_steigt_m": 0.08,
+ "_spaeher_sehne_quer_m": "so weit darf der Pfeil des Spähers auf der Sehne neben seinem Bogen liegen. Gemessen 25.12.: 9 cm, seit die Schussschicht ihre Hände merkt (schuss.gd hand_welt); davor 26 bis 48 cm.",
+ "spaeher_sehne_quer_m": 0.15
 }
