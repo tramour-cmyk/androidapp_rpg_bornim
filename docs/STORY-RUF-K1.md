@@ -62,7 +62,7 @@ Wie bei den Pfaden (`STORY-LEHRMEISTER-K1.md`, „Varianten“; 1B: `…nachfrag
 
 ### Anzeige
 
-`[447.4.ruf.stufen]` (Vorschlag) Fremd · Bekannt · Geschätzt · Vertraut / EN: Stranger · Known · Valued · Trusted
+`[447.4.ruf.stufen]` (entschieden: Chef 23.12. über Sokrates, „B, wie in den Daten“) Fremd · Bekannt · Geschätzt · Vertraut / EN: Stranger · Known · Valued · Trusted
 `[447.4.ruf.titel]` Bekannte Personen / EN: Known People
 `[447.4.ruf.auf]` Ruf bei {person} ↑ / EN: Reputation with {person} ↑
 `[447.4.ruf.vorteil.preis]` Günstigere Preise / EN: Better prices
@@ -99,5 +99,5 @@ Wie bei den Pfaden (`STORY-LEHRMEISTER-K1.md`, „Varianten“; 1B: `…nachfrag
 
 ### Offen
 
-- **Rufstufen:** das Nachschlagewerk nennt keine Namen; die vier sind ein Vorschlag von Homer; der Chef urteilt beim Gerätetest.
+- **Rufstufen:** das Nachschlagewerk nennt keine Namen; die vier schlug Homer vor. Entschieden: Chef 23.12. über Sokrates, „B, wie in den Daten“. Die Texte dieses Abschnitts gab der Chef am 24.12. frei (über Bello: „Ja, die passen, die Ruftexte.“).
 - **Borins Auskunft** hilft nicht in einer Quest, sondern bei der Abnutzung (3.5); in Kapitel 1 hat Borin keine zweite Quest, auf die er weisen könnte.

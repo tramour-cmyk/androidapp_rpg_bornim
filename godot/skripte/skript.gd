@@ -53,7 +53,7 @@ func gold(n: int) -> void: befehle.append({"art": "gold", "anzahl": n})
 func zahlen(n: int) -> void: befehle.append({"art": "zahlen", "anzahl": n})   # 1086: Gold weg, ohne Zeile
 # Kampf: der Rest der Szene nur nach einem Sieg; sieg_flagge wird dann gesetzt (Cmd.Fight)
 func fight(monster: String, sieg_flagge: String = "") -> void: befehle.append({"art": "kampf", "monster": monster, "flagge": sieg_flagge})
-func shop(waren: Array, brauen: bool = false) -> void: befehle.append({"art": "laden", "waren": waren, "brauen": brauen})
+func shop(waren: Array, brauen: bool = false, wer := "") -> void: befehle.append({"art": "laden", "waren": waren, "brauen": brauen, "wer": wer})   # wer: Haendler fuer den Ruf (3.3)
 func rest() -> void: befehle.append({"art": "rast"})
 func heal() -> void: befehle.append({"art": "heilen"})
 func ereignis(was: String) -> void: befehle.append({"art": "ereignis", "was": was})   # 1144: Klang und Regung zur nächsten Zeile (spiel.gd ereignis)

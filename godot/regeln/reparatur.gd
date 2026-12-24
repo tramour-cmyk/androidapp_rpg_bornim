@@ -2,8 +2,8 @@ class_name Reparatur
 extends RefCounted
 # 3.5 Reparatur (DESIGN-BRS.md 11; Chef 06.12.): Borin repariert im Gasthaus ueber das Gespraech „Alles reparieren“: angelegte Stuecke
 # und Ausruestung in der Tasche, nichts Magisches (episch, goettlich), auf 100 Punkte; Preis handwerker_anteil des Ladenpreises
-# (beute.gd preis), anteilig, weniger Nachlass je Rufstufe (bis Ruf 3.3 gebaut ist: Fremd). Reparaturset: +set_plus, hoechstens bis
-# set_bis. Zahlen in werte.json „wirtschaft“ „reparatur“.
+# (beute.gd preis), anteilig, weniger Nachlass je Rufstufe (3.3, ansehen.gd). Reparaturset: +set_plus, hoechstens bis
+# set_bis. Zahlen in werte.json „wirtschaft“ „reparatur“ und „ruf“.
 
 static func w() -> Dictionary: return BrsHeld.lade().get("wirtschaft", {}).get("reparatur", {})
 
@@ -21,17 +21,13 @@ static func alle_stuecke(hw: BrsHeld, z: Zustand) -> Array:
 static func braucht(g: Dictionary) -> bool: return Abnutzung.nutzt_ab(g) and Abnutzung.punkte(g) < 100.0
 static func magisch(g: Dictionary) -> bool: return (w().get("nicht_magisch", []) as Array).has(String(g.get("rarity", "COMMON")))
 
-## Rufstufe beim Handwerker; Ruf (3.3) ist nicht gebaut, bis dahin Fremd
-static func rufstufe(_wer: String) -> String: return "Fremd"
-
 ## Preis eines Stuecks auf 100 Punkte (ohne Nachlass, nicht gerundet)
 static func preis_stueck(g: Dictionary) -> float:
 	return float(Beute.preis(g)) * float(w().get("handwerker_anteil", 0.3)) * (100.0 - Abnutzung.punkte(g)) / 100.0
 
-## Preis eines Stuecks beim Handwerker [wer] in Gold, mit Nachlass der Rufstufe, aufgerundet
-static func preis(g: Dictionary, wer := "borin") -> int:
-	var rabatt := float(w().get("ruf_rabatt", {}).get(rufstufe(wer), 0.0))
-	return ceili(preis_stueck(g) * (1.0 - rabatt) - 0.0001)
+## Preis eines Stuecks beim Handwerker [wer] in Gold, mit Nachlass der Rufstufe im Spielstand [z] (3.3), aufgerundet
+static func preis(g: Dictionary, wer := "borin", z: Zustand = null) -> int:
+	return ceili(preis_stueck(g) * (1.0 - Ansehen.rabatt(z, wer)) - 0.0001)
 
 ## Angebot des Handwerkers [wer]: {"stuecke": was er repariert, "preis": Summe der Stueckpreise, "magisch": ob Magisches liegen bleibt}
 static func angebot(hw: BrsHeld, z: Zustand, wer := "borin") -> Dictionary:
@@ -44,7 +40,7 @@ static func angebot(hw: BrsHeld, z: Zustand, wer := "borin") -> Dictionary:
 			mag = true
 			continue
 		st.append(g)
-		summe += preis(g, wer)
+		summe += preis(g, wer, z)
 	return {"stuecke": st, "preis": summe, "magisch": mag}
 
 ## „Alles reparieren“: zahlt und setzt alles aus dem Angebot auf 100; false, wenn das Gold nicht reicht (dann bleibt alles)
@@ -57,8 +53,8 @@ static func alles(hw: BrsHeld, z: Zustand, wer := "borin") -> bool:
 
 ## ein Stueck (Chef 07.12. ueber Sokrates 11:28: Einzelreparatur): zahlt und setzt es auf 100; false, wenn das Gold nicht reicht
 static func einzeln(z: Zustand, g: Dictionary, wer := "borin") -> bool:
-	if not braucht(g) or magisch(g) or z.gold < preis(g, wer): return false
-	z.gold -= preis(g, wer)
+	if not braucht(g) or magisch(g) or z.gold < preis(g, wer, z): return false
+	z.gold -= preis(g, wer, z)
 	g.erase("haltbar")
 	return true
 

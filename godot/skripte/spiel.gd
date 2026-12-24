@@ -1325,6 +1325,7 @@ func weiter() -> void:
 				return
 			"nehmen": zustand.weg(String(c["ding"]), int(c["anzahl"]))
 			"zahlen": zustand.gold = maxi(0, zustand.gold - int(c["anzahl"]))   # 1086: Gold geben ohne eigene Zeile (Pim)
+			"kurz": ui.kurz(Sprache.t(c["text"]))   # 3.3: Notiz „Ruf bei {person} ↑“ (Auftraege.abgabe)
 			"gold":
 				zustand.gold += int(c["anzahl"])
 				zeige({"text": Sprache.u("foundGold", [int(c["anzahl"])])})
@@ -1333,7 +1334,7 @@ func weiter() -> void:
 			"heilen": Rast.heilen(zustand, held_werte())
 			"ereignis": ereignis(String(c["was"]))
 			"laden":   # Cmd.OpenShop: Thessa oder Morwen; die Szene geht weiter, wenn der Laden zu ist
-				oeffne_laden(c["waren"], bool(c.get("brauen", false)), bool(c.get("nur_vorraete", false)))
+				oeffne_laden(c["waren"], bool(c.get("brauen", false)), bool(c.get("nur_vorraete", false)), String(c.get("wer", "")))
 				return
 			"kampf":   # 491 Cmd.Fight (Game.startBattle aus der Szene): Sieg setzt die Flagge, die Szene geht weiter; sonst endet sie
 				if Geschichte.kampf_schon_gewonnen(c, zustand): continue   # 1142: ein Kampf, dessen Sieg schon gilt, nie zweimal
@@ -2077,8 +2078,8 @@ func raste(art: String) -> void:
 # Verkaeufliches aus der Tasche verkaufen, die letzten fuenf Verkaeufe zurueckkaufen, bei Morwen brauen; Ausruestung bei Thessa
 # kaufen (Tragbares zuerst, 59.2), ueberall verkaufen (Seltenes zuerst), Gewoehnliches auf einmal.
 # 416.3 (Chef 31.10.): bildschirmfuellend wie alt (ladenschirm.gd, ShopScreen.kt); zu: die Szene geht weiter (Game.advance)
-func oeffne_laden(waren: Array, brauen: bool, nur_vorraete := false) -> void:
-	laden = Laden.new(waren, brauen)
+func oeffne_laden(waren: Array, brauen: bool, nur_vorraete := false, wer := "") -> void:
+	laden = Laden.new(waren, brauen, Ansehen.rabatt(zustand, wer))   # 3.3: Nachlass nach dem Ruf beim Haendler [wer]
 	laden.nur_vorraete = nur_vorraete   # 842: Osric verkauft nur Verbände
 	held.halt()
 	held.richtung = Vector3.ZERO

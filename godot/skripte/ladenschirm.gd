@@ -136,7 +136,7 @@ func kaufen() -> void:
 	if laden.waren.is_empty(): zeile(Sprache.u("nothing"), 14, Stil.DIM)
 	for id_ in laden.waren:
 		var id := String(id_)
-		var p := Laden.kaufpreis(hw, id)
+		var p := Laden.kaufpreis(hw, id, laden.nachlass)
 		var unter := LadenSchirm.kurz(id, hw)   # 582: Kurzangabe wie alt (ShopScreen.kt 244), der Langtext erst im Kasten
 		unter.append(Menue.last_je(id))   # Viktor (Chef 11.12., 06:39)
 		if z.anzahl(id) > 0: unter.append(("Im Besitz: " if de else "Owned: ") + str(z.anzahl(id)))
@@ -202,7 +202,7 @@ static func mit_zeichen(bild: Control, dp: float) -> Control:
 # eigenes Zeichen vor dem Preis, nicht in der Farbe des Namens
 const AUF := Color("2a8a3a")
 func stueck_reihe(g: Dictionary, kauf: bool, matt: bool) -> void:
-	var p := Laden.kaufpreis_von(hw, g) if kauf else Laden.verkaufspreis_von(hw, g)
+	var p := Laden.kaufpreis_von(hw, g, laden.nachlass) if kauf else Laden.verkaufspreis_von(hw, g)
 	var u = Vergleich.von(hw, g).urteil() if hw.kann_tragen(g) else null
 	var bild := Menue.stueck_rahmen(g, 42)
 	if not hw.kann_tragen(g): bild = LadenSchirm.mit_zeichen(bild, 42)
@@ -434,8 +434,8 @@ func braukasten(r: Dictionary, n_: int, alle := false) -> void:
 # ---------------------------------------------------------------- Kaesten
 # 59.5 supplyDialog: Werte, Menge, Besitz vorher → nachher, Gold vorher → nachher; −, +, ×1, ×5, beim Verkauf Alle; der Preis folgt
 func menge(id: String, kauf: bool, n_: int, alle := false) -> void:
-	var stueck_ := Laden.kaufpreis(hw, id) if kauf else Laden.verkaufspreis(hw, id)
-	var most := Laden.kann_kaufen(z, hw, id) if kauf else z.anzahl(id)
+	var stueck_ := Laden.kaufpreis(hw, id, laden.nachlass) if kauf else Laden.verkaufspreis(hw, id)
+	var most := Laden.kann_kaufen(z, hw, id, laden.nachlass) if kauf else z.anzahl(id)
 	var n := clampi(n_, 1, maxi(1, most))
 	var preis := stueck_ * n
 	if Spielstaende.vorlage2:   # 630 (549a Mengenkasten, abgenommen 557 Bild 4): ohne Kasten wie braukasten_c
@@ -479,7 +479,7 @@ func menge(id: String, kauf: bool, n_: int, alle := false) -> void:
 # Besitz und Gold vorher → nachher als kleine Angaben; unten „‹ ABBRECHEN“ links, „KAUFEN ×3 · 36 GOLD ›“ rechts
 func menge_c(id: String, kauf: bool, n: int, most: int, alle := false) -> void:
 	var de := de_()
-	var preis := (Laden.kaufpreis(hw, id) if kauf else Laden.verkaufspreis(hw, id)) * n
+	var preis := (Laden.kaufpreis(hw, id, laden.nachlass) if kauf else Laden.verkaufspreis(hw, id)) * n
 	var schleier := Rueckfrage.schleier(self)
 	schleier.color = Color.BLACK
 	var mitte := Spielstaende.oben()
@@ -548,7 +548,7 @@ func menge_c(id: String, kauf: bool, n: int, most: int, alle := false) -> void:
 # gearDialog: Name, Werte, Gold vorher → nachher, „Kaufen · Preis“ (ohne Gold matt) oder „Verkaufen · Preis“; Seltenes fragt noch einmal
 func stueck(g: Dictionary, kauf: bool) -> void:
 	var de := de_()
-	var p := Laden.kaufpreis_von(hw, g) if kauf else Laden.verkaufspreis_von(hw, g)
+	var p := Laden.kaufpreis_von(hw, g, laden.nachlass) if kauf else Laden.verkaufspreis_von(hw, g)
 	var ok := not kauf or z.gold >= p
 	var zl: Array = stueck_zeilen(g)
 	zl.append(Stil.txt("%s: %d → %d" % [Sprache.u("gold"), z.gold, z.gold - p if kauf else z.gold + p], 15, Stil.DIM if ok else Spielstaende.mangel()))
