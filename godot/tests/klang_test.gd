@@ -360,6 +360,9 @@ func _wald_517(k) -> void:
 	sp.add_child(held)
 	root.add_child(sp)
 	k.spiele_szene("FOREST")
+	# fester Zufall (wie oben z.seed, unten 1750): die Eule kommt je Laut nur jedes dritte Mal (klang.gd leben); mit freiem Zufall blieb
+	# sie selten drei Minuten lang aus, und „forest nachts“ war ohne Fehler im Spiel rot (Mainz 24.12., einmal in 128 Läufen)
+	k._zufall.seed = 517
 	for fall in [["deep_forest", 1.0], ["deep_forest", 0.0], ["forest", 1.0], ["forest", 0.0]]:
 		var karte := _Probekarte.new({"kacheln": {".": {"name": "GRASS"}}, "daten": {"art": "FOREST"}, "breite": 3, "hoehe": 3, "zeilen": ["...", "...", "..."]})
 		karte.id = fall[0]
