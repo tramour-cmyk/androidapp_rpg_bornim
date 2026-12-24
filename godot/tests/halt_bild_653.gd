@@ -2,7 +2,7 @@ extends SceneTree
 # 653 Prüfbild aller Kombinationen: je Körpertyp ein Blatt, darauf jeder Gegenstand des Katalogs mit Modell, angelegt mit der einen
 # Anlegefunktion (Halt.anlegen: Waffe rechte Faust, Schild linker Unterarm), Haltung „Stehen“, von vorn und von der Seite der Hand.
 # Nur mit Fenster: im Ordner godot, xvfb-run, --resolution 360x540, -s res://tests/halt_bild_653.gd -- --aus=<ordner> [--koerper=WACHE_M,…] [--nur=shield,…]
-#   [--art=schild] (nur diese Art) [--hinten=ja] (dritte Ansicht von hinten; 967 Schildbild im Lauf der APK, godot.yml „967 Bild“)
+#   [--weit=1.5] (Kamera zurück, lange Waffen) [--art=schild] (nur diese Art) [--hinten=ja] (dritte Ansicht von hinten; 967 Schildbild im Lauf der APK, godot.yml „967 Bild“)
 # -> <ordner>/653_<Körper>.png, Zeilen „BILD“
 
 var SPALTEN := 4
@@ -45,6 +45,8 @@ func blatt(k: String, ids: Array, aus: String) -> void:
 	dt.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(dt)
 	dt.set_process(false)
+	var weit := float(arg("weit", "1"))   # Block B: lange Waffen (Hellebarde) ganz im Bild, Kamera um diesen Faktor zurück
+	if weit != 1.0 and dt._kam != null: dt._kam.position.z *= weit
 	for i in 10: await process_frame
 	var modell: Node3D = dt.teller.get_child(0) if dt.teller.get_child_count() > 0 else null
 	if modell == null:
