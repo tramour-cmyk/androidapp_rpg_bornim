@@ -132,7 +132,9 @@ func _lauf() -> void:
 				var hat: bool = wer == l
 				print("TIPP %s/%s %s bei %s (Umriss %s): %s" % [kid, l.daten.get("id"), s, ziel.round(), u, wer.daten.get("id") if wer else "niemand"])
 				if s == "neben": pruefe(not hat, "%s/%s: Tipp neben ihren Umriss wählt sie" % [kid, l.daten.get("id")])
-				else: pruefe(hat, "%s/%s: Tipp auf %s trifft nicht sie, sondern %s" % [kid, l.daten.get("id"), s, wer.daten.get("id") if wer else "niemanden"])
+				# Meldung mit Umriss, Tipp und Knoten im Bild: die Prüfzeile im Bau zeigt nur FEHLER-Zeilen (Bauserver 23.12.: Grimmzahn, Krogg, Grak)
+				else: pruefe(hat, "%s/%s: Tipp auf %s trifft nicht sie, sondern %s (Tipp %s, Umriss %s, Knoten im Bild %s, Fangweite %.0f px)" \
+						% [kid, l.daten.get("id"), s, wer.daten.get("id") if wer else "niemanden", ziel.round(), u, cam.unproject_position(l.position).round(), spiel.TIPP_DP * AktionsKnopf.DP])
 				getippt += 1
 				spiel.ziel_person = null
 				spiel.held.setze(vorher, "UP")

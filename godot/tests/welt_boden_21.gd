@@ -69,7 +69,7 @@ func boden(p: Vector3) -> Variant:
 		if q != null and (best == null or q.y > best): best = q.y; treffer = herkunft[nr]
 	return null if best == null else float(best) + hub
 
-# tiefstes Fußgelenk der Figur [Höhe, Lage, Höhe desselben Gelenks in der Ruhelage über dem Knoten des Helden]: das Gelenk liegt über
+# tiefstes Fußgelenk der Figur [Höhe, Lage, Höhe desselben Gelenks in der Ruhelage über dem Knoten des Helden, Name]: das Gelenk liegt über
 # der Sohle, darum zählt der Abstand zum Boden gegen seine Höhe in der Ruhelage (Figur ungedreht auf dem Knoten)
 func fusspunkt(h: Node3D) -> Variant:
 	var sk := _skelett(h)
@@ -78,14 +78,23 @@ func fusspunkt(h: Node3D) -> Variant:
 		var tief = null
 		var lage := Vector3.ZERO
 		var ruh := INF
+		var name := ""
 		for bn in paar:
 			var i := sk.find_bone(bn)
 			if i < 0: continue
 			var p := (sk.global_transform * sk.get_bone_global_pose(i)).origin
-			if tief == null or p.y < tief: tief = p.y; lage = p
+			if tief == null or p.y < tief: tief = p.y; lage = p; name = bn
 			ruh = minf(ruh, (sk.global_transform * sk.get_bone_global_rest(i)).origin.y - h.global_position.y)
-		if tief != null: return [tief, lage, ruh]
+		if tief != null: return [tief, lage, ruh, name]
 	return null
+
+# laufende Bewegung der Figur (AnimationPlayer), für die Meldung
+func _bewegung(n: Node) -> String:
+	if n is AnimationPlayer: return String((n as AnimationPlayer).current_animation)
+	for c in n.get_children():
+		var a := _bewegung(c)
+		if a != "": return a
+	return ""
 
 func _skelett(n: Node) -> Skeleton3D:
 	if n is Skeleton3D: return n
@@ -100,17 +109,21 @@ func miss(spiel, wo: String, ziel: Vector2i) -> void:
 	pruefe(h.kachel == ziel, "%s: Held auf %s statt %s" % [wo, h.kachel, ziel])
 	pruefe(k.begehbar(h.kachel), "%s: Held auf gesperrter Kachel %s" % [wo, h.kachel])
 	var b = boden(h.position)
+	var netz_held: String = treffer.name if b != null else ""
 	if b == null: pruefe(false, "%s: kein Boden unter dem Helden (%s)" % [wo, h.position]); return
 	var d: float = h.position.y - b
 	print("BODEN %s: Knoten %.3f, Boden %.3f, Abstand %+.3f m" % [wo, h.position.y, b, d])
-	pruefe(absf(d) <= LUFT, "%s: Held %+.3f m über dem Boden" % [wo, d])
+	pruefe(absf(d) <= LUFT, "%s: Held %+.3f m über dem Boden (Knoten %.3f, Boden %.3f aus %s)" % [wo, d, h.position.y, b, netz_held])
 	var fp = fusspunkt(h)
 	if fp == null: print("BODEN %s: Figur ohne Fußgelenke, nur der Knoten gemessen" % wo); return
 	var bf = boden(fp[1])
+	var netz_fuss: String = treffer.name if bf != null else netz_held
 	if bf == null: bf = b
 	var df: float = fp[0] - bf - fp[2]
 	print("FUSS %s: tiefstes Fußgelenk %.3f, Boden %.3f, Gelenk in Ruhelage %.3f, Abweichung %+.3f m" % [wo, fp[0], bf, fp[2], df])
-	pruefe(df <= LUFT and df >= -LUFT, "%s: Fuß %+.3f m über dem Boden (schwebt oder steckt)" % [wo, df])
+	# Meldung mit allen Werten: die Prüfzeile im Bau zeigt nur FEHLER-Zeilen (Bauserver 23.12., cave 10/18 ohne Ursache im Protokoll)
+	pruefe(df <= LUFT and df >= -LUFT, "%s: Fuß %+.3f m über dem Boden (schwebt oder steckt; Gelenk %s %.3f bei %s, Ruhelage %.3f, Boden unter dem Fuß %.3f aus %s, unter dem Knoten %.3f aus %s, Bewegung %s)" \
+			% [wo, df, fp[3], fp[0], Vector2(fp[1].x, fp[1].z), fp[2], bf, netz_fuss, b, netz_held, _bewegung(h)])
 
 # Boden unter der Mitte jeder begehbaren Kachel: tiefer als LUFT unter Höhe 0 schwebt der Held dort (rot); höher als LUFT steht dort ein
 # flaches Ding unter fuss_hoehe[0] (Herdplatte, Stein, Wurzel), das nach fuesse.py nicht sperrt: nur gezählt (HOCH), nicht rot
