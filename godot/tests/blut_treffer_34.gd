@@ -21,6 +21,9 @@
 ## BLUT34_GEGENPROBE=ort oder =zeit: der Test verfälscht seine eigene Messung des Bluts, Exit 1.
 ## BLUT34_NUR=GOBLINS,WOLVES schränkt die Gegner ein, BLUT34_OHNE_HELDEN=1 lässt Helden- und Waffenkämpfe weg.
 ## BLUT34_TABELLE=<Datei>: Messtabelle je Angreifer und Schlag als Markdown.
+## BLUT34_STAB=1: nur die Kämpfe aus stab_gegen (Stab gegen Skelett). Erwarteter Fund 24.12., bis er behoben ist, rot: im ersten
+## Bild des Stabschlags liegt der Stab ein Bild lang im Ziel (Griff der Stabschläge sofort, Bewegung überblendet), in einem Teil
+## der Schläge spritzt dort schon Blut. Darum nicht im Grundumfang.
 extends SceneTree
 
 const Probe = preload("res://kampf/probe.gd")
@@ -55,9 +58,14 @@ func _lauf() -> void:
 	var gegner: Array = (T["gegner"] as Array) if not (T["gegner"] as Array).is_empty() else Probe.FOES.keys()
 	if nur != "":
 		gegner = Array(nur.split(","))
+	var nur_stab := OS.get_environment("BLUT34_STAB") != ""
+	if nur_stab:
+		gegner = []
+		for paar: Array in T["stab_gegen"]:
+			await _kampf(String(paar[0]), String(paar[1]), String(paar[2]))
 	for foe: String in gegner:
 		await _kampf("FIGHTER", "", foe)
-	if OS.get_environment("BLUT34_OHNE_HELDEN") == "":
+	if OS.get_environment("BLUT34_OHNE_HELDEN") == "" and not nur_stab:
 		for cls: String in T["helden"]:
 			for foe: String in T["held_gegen"]:
 				if cls != "FIGHTER" or not foe in gegner:

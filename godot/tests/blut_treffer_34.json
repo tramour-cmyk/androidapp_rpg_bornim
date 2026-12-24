@@ -25,6 +25,8 @@
  "waffen": ["dagger", "shortsword", "scimitar", "handaxe", "mace", "spear", "quarterstaff", "rapier", "longsword", "battleaxe", "morningstar", "warhammer", "greatsword", "greataxe", "maul", "halberd", "staff"],
  "zweihaendig": ["quarterstaff", "spear", "greatsword", "greataxe", "maul", "halberd", "staff"],
  "waffen_gegen": ["WOLVES"],
+ "_stab_gegen": "nur mit BLUT34_STAB=1: [Probeheld, Waffe (leer: seine eigene), Gegner]; Stab gegen Skelett, erwarteter Fund (Kopf der .gd)",
+ "stab_gegen": [["CLERIC", "", "SKELETONS"], ["FIGHTER", "quarterstaff", "SKELETONS"]],
  "_gegenprobe": "BLUT34_GEGENPROBE=ort: das gemessene Blut wird um so viele Meter nach oben versetzt; =zeit: um so viele Bilder später gezählt; beides muss rot werden",
  "gegenprobe_m": 0.3,
  "gegenprobe_bilder": 5
