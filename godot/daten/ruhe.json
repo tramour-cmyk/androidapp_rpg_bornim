@@ -84,13 +84,14 @@
 			"arme": "trinken_sitz"
 		},
 		"Wischen": {
-			"_": "W12: Rowena wischt den Tresen vor sich",
+			"_": "W12: Rowena wischt den Tresen vor sich; vor_kachel: nur auf der eigenen Kachel und wenn die Kachel in Blickrichtung so heißt (leute.gd ruhe_hier)",
 			"basis": "Ruhe_Tresen",
 			"arme": "wischen",
 			"schleifen": [
 				1,
 				2
-			]
+			],
+			"vor_kachel": "COUNTER"
 		}
 	},
 	"nacht": {
@@ -160,8 +161,8 @@
 		"sitz_trinken_quer_m": 0.03,
 		"sitz_trinken_ellbogen_quer": 0.8,
 		"wisch_s": 1.4,
-		"wisch_hoch_m": 0.05,
-		"wisch_vor_m": 0.42,
+		"wisch_hoch_m": 0.16,
+		"wisch_vor_m": 0.5,
 		"wisch_tiefe_m": 0.04,
 		"wisch_quer_m": 0.12,
 		"wisch_weite_m": 0.16,

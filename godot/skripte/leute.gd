@@ -367,7 +367,7 @@ func _bau() -> void:
 		monster = true
 		gang = 1.0
 		leib = 0.8
-		position = karte.kachel_pos(kachel)
+		position = platz(kachel)
 		blick = {"UP": PI, "DOWN": 0.0, "LEFT": -PI / 2, "RIGHT": PI / 2}.get(String(daten.get("blick", "DOWN")), 0.0)
 		rotation.y = blick
 		if anim and anim.has_animation("Stehen"): anim.play("Stehen")
@@ -408,10 +408,32 @@ func _bau() -> void:
 		anim.seek(zufall.randf() * 2.0, true)   # nicht alle im selben Atemzug
 	if Gebiet.atem_an(modell, anim, hash(String(daten.get("id", ""))) ^ 4532) == null and daten.has("tier"):   # 453.2: eigener Takt je Person (gebiet.gd)
 		Gebiet.tier_atem_an(modell, hash(String(daten.get("id", ""))) ^ 1167)   # 1167: Dorftiere atmen wie die Tiere im Kampf
-	position = karte.kachel_pos(kachel)
+	position = platz(kachel)
 	blick = {"UP": PI, "DOWN": 0.0, "LEFT": -PI / 2, "RIGHT": PI / 2}.get(String(daten.get("blick", "DOWN")), 0.0)
 	rotation.y = blick
 	setze_sitzen()
+
+# W12 (Bello 24.12.: Rowena stand 86 cm vor der Tresenplatte, Hände und Lappen schwebten davor): Standplatz aus den Daten. Wer in
+# leute.json „steht“ hat (vor_cm), steht auf seiner Kachel der Karte um so viel aus der Kachelmitte in seine Blickrichtung der
+# Karte gerückt (an den Tresen); auf jeder anderen Kachel in der Mitte. Die Kachel bleibt dieselbe (Gespräch, Weg, Blick).
+func platz(k: Vector2i) -> Vector3:
+	var p := karte.kachel_pos(k)
+	if k != Vector2i(int(daten.get("x", -1)), int(daten.get("y", -1))): return p
+	var st: Dictionary = HeldFigur.person_daten(String(daten.get("person", daten.get("id", "")))).get("steht", {})
+	if st.is_empty(): return p
+	var b := float({"UP": PI, "DOWN": 0.0, "LEFT": -PI / 2, "RIGHT": PI / 2}.get(String(daten.get("blick", "DOWN")), 0.0))
+	return p + Vector3(sin(b), 0, cos(b)) * float(st.get("vor_cm", 0)) / 100.0
+
+## W12: Ruhen, die hier gehen: eine Ruhe mit „vor_kachel“ (daten/ruhe.json folgen, Wischen: COUNTER) nur auf der eigenen Kachel
+## der Karte und wenn die Kachel in Blickrichtung der Karte so heißt; sonst wischte sie in der Luft
+func ruhe_hier(liste: Array) -> Array:
+	return liste.filter(func(n):
+		var vk := String(ruhe_daten().get("folgen", {}).get(n, {}).get("vor_kachel", ""))
+		if vk == "": return true
+		if kachel != Vector2i(int(daten.get("x", -1)), int(daten.get("y", -1))): return false
+		var bd: Vector2i = {"UP": Vector2i(0, -1), "DOWN": Vector2i(0, 1), "LEFT": Vector2i(-1, 0), "RIGHT": Vector2i(1, 0)}.get(String(daten.get("blick", "DOWN")), Vector2i(0, 1))
+		var z := karte.zeichen(kachel + bd)
+		return karte.kacheln.has(z) and String(karte.kacheln[z]["name"]) == vk)
 
 # 758 A (Chef 09.11., 20:45, Archiv „758 A“; alt MapFolk.kt 103 sits, WorldScreen.kt 1088 dem Tisch zugewandt): Merkmal „sitzt“ je
 # Person (leute.json: sitz_cm Hoehe des Hockers, zum_tisch_cm aus der Kachelmitte zum Tisch, raum.py setzt Hocker und Krug dorthin).
@@ -555,7 +577,7 @@ func baue_kauf(info_datei: String) -> bool:
 		anim.play("Stehen")
 		anim.seek(zufall.randf() * 2.0, true)
 	Gebiet.atem_an(modell, anim, hash(String(daten.get("id", ""))) ^ 4532)
-	position = karte.kachel_pos(kachel)
+	position = platz(kachel)
 	blick = {"UP": PI, "DOWN": 0.0, "LEFT": -PI / 2, "RIGHT": PI / 2}.get(String(daten.get("blick", "DOWN")), 0.0)
 	rotation.y = blick
 	return true
@@ -776,7 +798,7 @@ func _process(dt: float) -> void:
 				pause = f[0]; ruhe_bis = float(f[1])
 				if ruhe_folge.is_empty(): ruhe_raus = ""
 			else:
-				var r := Gebiet.ruhe_naechste(anim, pause, zufall, ruhe_nacht if nachts() else ruhe_liste)
+				var r := Gebiet.ruhe_naechste(anim, pause, zufall, ruhe_hier(ruhe_nacht if nachts() else ruhe_liste))
 				pause = r[0]; ruhe_bis = float(r[1])
 				folge_an()
 	stehen(dt)
@@ -1303,7 +1325,7 @@ func laufe(dt: float) -> void:
 		ziel = Vector2i(-1, -1)
 		weg.clear()
 		return
-	var zp := karte.kachel_pos(ziel)
+	var zp := platz(ziel)
 	var to := zp - position
 	to.y = 0
 	var tempo := laufe_soll() / karte.schritt(ziel)

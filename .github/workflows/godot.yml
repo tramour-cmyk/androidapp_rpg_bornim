@@ -794,6 +794,7 @@ jobs:
           grep -q " EVADED" $RUNNER_TEMP/ring949_film.log && echo "RING949 Filmuhr gut" || { echo "RING949 Filmuhr FALSCH: kein Ausweichen mit langsamer Uhr"; grep -E "SCRIPT ERROR|Hieb" $RUNNER_TEMP/ring949_film.log | head; exit 1; }
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/ruhe_1007.gd 2>&1 | grep -E "RUHE1007|SCRIPT ERROR"   # 1007 Monster der Karte mit Ruhebewegung, Ruhelaut nur nah
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/schenke_w12.gd 2>&1 | grep -E "^(gut|FEHLER|SCHENKEW12|ohne)|SCRIPT ERROR"   # W12 Borin hebt im Sitzen den Becher, Klang an derselben Ruhe
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/tresen_w12.gd 2>&1 | grep -E "^(gut|FEHLER|TRESENW12|ohne)|SCRIPT ERROR"   # W12 Rowena steht am Tresen, der Lappen liegt beim Wischen auf der Platte
           set -o pipefail; SEEDS=1,2 timeout 300 ~/godot/godot --headless --path . -s res://tests/schalter_1024.gd 2>&1 | grep -E "^(gut|FALSCH)|SCHALTER1024|SCRIPT ERROR"   # 1024 t278.8 Schalter nie unter dem Kasten, auch wenn er im Zug wächst
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/ruhe_977.gd 2>&1 | grep -E "RUHE977|SCRIPT ERROR"   # 977 Grimmzahn mit Ruhebewegung
           set -o pipefail; (cd .. && bash tools/godot/kauf_cache_probe.sh 2> /dev/null | grep -E "^FALSCH|KAUFCACHE854")   # 854 Kennung je Block (ohne Kaufrepo)
