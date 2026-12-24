@@ -18,6 +18,7 @@ class Figur:
 	var id: String
 	var seite: String     # PARTY, FOES
 	var modell: String     # Schlüssel wie kapsel_je_art
+	var kit := ""     # optionaler Kit-Schlüssel wie "Goblin:kappe" für Waffenregeln
 	var p := Vector2.ZERO
 	var blick := 0.0     # Winkel in der Ebene (rad), 0 = +x
 	var k := {}     # r, laenge, achse, vorn
@@ -1137,6 +1138,7 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 	# und für Hiebe, die das nur mit dem Bild ihrer tiefsten Klinge schaffen, Weite, Aufschlag und Versatz („tief“: [Weite, t, seit]).
 	# Reine Zusatzausgabe: Würfel, Weiten und alle anderen Angaben bleiben, wie sie sind; das Bild wählt nur unter diesen Hieben
 	var alle_reicht := []
+	var sauber_reicht := []
 	var tief_alt := {}
 	# (9) 170 (Chef 16.12., 16:37 „169b und 170.“): Hiebe nur gegen niedrige Ziele (arena.vorstoss.hieb.nur_niedrig, der Schlag von
 	# oben mit dem Dolch); reichen sie, nennt die Ebene unter „niedrig“ nur sie
@@ -1144,11 +1146,22 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 	for hn: String in angriffe:
 		if hn in nur_nied and not nied:
 			continue
+		var fkey := f.kit if f.kit != "" else f.modell
+		if hn == "Stich" and _ohne_stich(fkey):
+			continue
 		var a: Dictionary = angriffe[hn]
-		if nied and a.has("tief") and not bool(a.get("biss", false)):
-			nied_t[hn] = float(a["tief"]["t"])
-			a = {"biss": false, "spitze": a["tief"]["spitze"], "leib": a["tief"].get("leib", [])}
 		var biss := bool(a.get("biss", false))
+		var ab_k := 0.0 if biss else _klinge_ab(fkey)
+		var gr_r := _griff_r_von(fkey)
+		var t_main := float(a.get("t", -1.0))
+		if nied and a.has("tief") and not biss:
+			nied_t[hn] = float(a["tief"]["t"])
+			a = {"biss": false, "spitze": a["tief"]["spitze"], "leib": a["tief"].get("leib", []), "t": float(a["tief"]["t"])}
+		elif not biss and ab_k > 0.0 and t_main > 0.0 and (f.form.get("schwung", {}) as Dictionary).has(hn):
+			var gb := _griff_bahn(f.form["schwung"][hn], maxf(0.0, t_main - _griff_vorlauf_s), t_main, ab_k, gr_r)
+			if not gb.is_empty():
+				a = a.duplicate()
+				a["griff_bahn"] = gb
 		var R: Dictionary = V["biss" if biss else "hieb"]
 		var paar := []
 		var gewaehlt := []
@@ -1212,12 +1225,12 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 				if float(e7[1]) <= -float(R["tief"]) + fein + GLEICH:
 					erg = e7
 					seit[hn] = Vector2.from_angle(fb).orthogonal() * sm
-			# 438a Teil 2: reicht auch das nicht und es ist ein Hieb, tritt der Angreifer im Schlag zurück (arena.vorstoss.hieb.rueck_m):
-			# die Weite wird negativ, das Bild fährt sie wie jede andere
+			# 438a Teil 2: reicht auch das nicht (oder klemmt bei w = 0 noch der Griff am Ziel) und es ist ein Hieb, tritt der Angreifer zurück
 			var rueck := 0.0 if biss or daneben or am_platz else float(R.get("rueck_m", 0.0))
-			if rueck > 0.0 and float(erg[1]) > -float(R["tief"]) + fein + GLEICH and not seit.has(hn):
+			var griff_eng: bool = erg.size() > 4 and float(erg[4]) < float(R["luft"]) - GLEICH
+			if rueck > 0.0 and (float(erg[1]) > -float(R["tief"]) + fein + GLEICH or (float(erg[0]) <= GLEICH and griff_eng)) and not seit.has(hn):
 				var e5 := _stoss(f, fb, a, biss, R, lagen[name][0], lagen[name][1], t, kt, tb, false, max_m, fein, false, 0.0, -1.0, rueck)
-				if float(e5[1]) <= -float(R["tief"]) + fein + GLEICH:
+				if float(e5[1]) <= -float(R["tief"]) + fein + GLEICH and (e5.size() <= 4 or float(e5[4]) >= float(R["luft"]) - GLEICH):
 					erg = e5
 			if not daneben and not am_platz and not biss and lagen.has(name) and float(erg[1]) <= -float(R["tief"]) + fein + GLEICH:
 				var lage: Array = lagen[name]
@@ -1240,11 +1253,19 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 			if not daneben and hn != "*":
 				if float(erg[1]) <= -float(R["tief"]) + fein + GLEICH:
 					alle_reicht.append(hn)
+					if erg.size() <= 4 or float(erg[4]) >= float(R["luft"]) - GLEICH:
+						sauber_reicht.append(hn)
 				elif not nied and not biss and (angriffe[hn] as Dictionary).has("tief"):
 					var at: Dictionary = {"biss": false, "spitze": angriffe[hn]["tief"]["spitze"], "leib": angriffe[hn]["tief"].get("leib", [])}
+					if ab_k > 0.0 and (f.form.get("schwung", {}) as Dictionary).has(hn):
+						var t_bis := float(angriffe[hn]["tief"]["t"])
+						var t_von := maxf(0.0, float((angriffe[hn] as Dictionary).get("t", t_bis)) - _griff_vorlauf_s)
+						var gbt := _griff_bahn(f.form["schwung"][hn], t_von, t_bis, ab_k, gr_r)
+						if not gbt.is_empty():
+							at["griff_bahn"] = gbt
 					for sm: float in [0.0] + ([] if am_platz else (V.get("seit_m", []) as Array)):
 						var e6 := _stoss(f, fb, at, false, R, lagen[name][0], lagen[name][1], t, kt, tb, false, max_m, fein, false, sm)
-						if float(e6[1]) <= -float(R["tief"]) + fein + GLEICH:
+						if float(e6[1]) <= -float(R["tief"]) + fein + GLEICH and (e6.size() <= 4 or float(e6[4]) >= float(R["luft"]) - GLEICH):
 							tief_alt[hn] = [snappedf(maxf(float(e6[0]), 0.0), 0.01), float(angriffe[hn]["tief"]["t"]), Vector2.from_angle(fb).orthogonal() * sm]
 							break
 		gewaehlt.append(art_ab)
@@ -1279,7 +1300,7 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 		var vorrang := nied_reicht.filter(func(x: Variant) -> bool: return x in nur_nied)
 		out["niedrig"] = {"reicht": vorrang if not vorrang.is_empty() else nied_reicht, "t": nied_t}
 	if not out.is_empty():
-		out["reicht"] = alle_reicht
+		out["reicht"] = sauber_reicht if not sauber_reicht.is_empty() else alle_reicht
 		if not tief_alt.is_empty():
 			out["tief"] = tief_alt
 	if not frei_seit.is_empty():
@@ -1385,7 +1406,7 @@ static func schild_neigung(halt: Dictionary) -> float:
 func _stoss(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, leib_t: Array, halt: Dictionary, t: Figur, kt: Array, tb: float,
 		daneben: bool, max_m: float, fein: float, mit_waffe := false, seit := 0.0, luft_spitze := -1.0, rueck := 0.0) -> Array:
 	if eilt:     # der Rest des Zugs läuft ohne Bild: auch die laufende Rechnung endet sofort, ihr Ergebnis sieht niemand
-		return [0.0, INF, INF, INF]
+		return [0.0, INF, INF, INF, INF]
 	if diag_an:
 		return _stoss_roh(f, fb, a, biss, R, leib_t, halt, t, kt, tb, daneben, max_m, fein, mit_waffe, seit, luft_spitze, rueck)
 	# 438a Teil 2 (gemessen 13.12.: ein Biss auf den Helden mit Schild rechnete 0,4 bis 0,9 s, dieselben Vorstöße je Angriff zwei-
@@ -1409,19 +1430,76 @@ func _stoss(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, leib_
 	return erg
 
 
+static var _stopp_cfg := {}
 static var _klinge_ab_tab := {}
+static var _griff_r_tab := {}
+static var _ohne_stich_tab := []
 static var _griff_r := 0.0
+static var _griff_vorlauf_s := 0.0
+static var _griff_schritt_s := 0.0
+static func _stopp_laden() -> void:
+	if _stopp_cfg.is_empty() and FileAccess.file_exists("res://regeln/waffen_stopp.json"):
+		var roh: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://regeln/waffen_stopp.json"))
+		if roh is Dictionary:
+			_stopp_cfg = roh
+			_klinge_ab_tab = {}
+			var ka: Dictionary = _stopp_cfg.get("klinge_ab", {})
+			for k: Variant in ka:
+				_klinge_ab_tab[String(k).to_lower()] = ka[k]
+			_griff_r_tab = {}
+			var gr: Dictionary = _stopp_cfg.get("griff_r_je", {})
+			for k: Variant in gr:
+				_griff_r_tab[String(k).to_lower()] = gr[k]
+			_ohne_stich_tab = (_stopp_cfg.get("ohne_stich", []) as Array).map(func(x: Variant) -> String: return String(x).to_lower())
+			_griff_r = float(_stopp_cfg.get("griff_r_m", 0.0))
+			_griff_vorlauf_s = float(_stopp_cfg.get("griff_vorlauf_s", 0.0))
+			_griff_schritt_s = float(_stopp_cfg.get("griff_schritt_s", 0.03))
+
+
 ## Anteil ab Griffmitte bis Spitze (regeln/waffen_stopp.json „klinge_ab“), ab dem die Klinge trifft; der Griff bleibt vor dem Körper
 static func _klinge_ab(key: String) -> float:
-	if _klinge_ab_tab.is_empty() and FileAccess.file_exists("res://regeln/waffen_stopp.json"):
-		var roh: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://regeln/waffen_stopp.json"))
-		if roh is Dictionary and (roh as Dictionary).get("klinge_ab") is Dictionary:
-			_klinge_ab_tab = roh["klinge_ab"]
-			_griff_r = float(roh.get("griff_r_m", 0.0))
+	_stopp_laden()
 	if _klinge_ab_tab.is_empty():
 		return 0.0
-	var teil := key.get_slice(":", key.get_slice_count(":") - 1) if key.contains(":") else key
-	return float(_klinge_ab_tab.get(teil, _klinge_ab_tab.get(key, _klinge_ab_tab.get("*", 0.0))))
+	var lk := key.to_lower()
+	var teil := lk.get_slice(":", lk.get_slice_count(":") - 1) if lk.contains(":") else lk
+	return float(_klinge_ab_tab.get(teil, _klinge_ab_tab.get(lk, _klinge_ab_tab.get("*", 0.0))))
+
+
+## Halbmesser (m) von Griff/Parierstange/Faust der Waffe in der Ebenenplanung
+static func _griff_r_von(key: String) -> float:
+	_stopp_laden()
+	var lk := key.to_lower()
+	var teil := lk.get_slice(":", lk.get_slice_count(":") - 1) if lk.contains(":") else lk
+	return float(_griff_r_tab.get(teil, _griff_r_tab.get(lk, _griff_r_tab.get("*", _griff_r))))
+
+
+## Waffen ohne Stichspitze vorn (regeln/waffen_stopp.json „ohne_stich“): Stich entfällt
+static func _ohne_stich(key: String) -> bool:
+	_stopp_laden()
+	var lk := key.to_lower()
+	var teil := lk.get_slice(":", lk.get_slice_count(":") - 1) if lk.contains(":") else lk
+	return lk in _ohne_stich_tab or teil in _ohne_stich_tab
+
+
+## Griffbahn eines Schwungs im Zeitfenster [t_von, t_bis] als Kapseln mit Halbmesser [gr_r]
+static func _griff_bahn(sw: Dictionary, t_von: float, t_bis: float, ab_k: float, gr_r: float) -> Array:
+	var out := []
+	var letzt := -INF
+	for bild: Array in (sw.get("bahn", []) as Array):
+		var t := float(bild[0])
+		if t < t_von - GLEICH or t > t_bis + GLEICH:
+			continue
+		if t - letzt < _griff_schritt_s and absf(t - t_bis) > _griff_schritt_s:
+			continue
+		letzt = t
+		for c: Array in (bild[1] as Array):
+			var p0: Vector3 = c[0]
+			var p1: Vector3 = c[1]
+			if p0.distance_to(p1) > GLEICH:
+				var pm := p0.lerp(p1, ab_k)
+				out.append([p0.x, p0.y, p0.z, pm.x, pm.y, pm.z, gr_r])
+	return out
 
 
 const STOSS_MERK_MAX := 4000     # Einträge; darüber beginnt die Merkliste neu (Speicher, keine Spielzahl)
@@ -1459,22 +1537,27 @@ func _stoss_roh(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, l
 	# in den Umriss des Ziels; der Leib bleibt wie immer „luft“ vor dem Körper
 	var sp_roh: Array = a["spitze"]
 	var leib_roh: Array = a.get("leib", [])
-	var ab_k := 0.0 if biss else _klinge_ab(f.modell)
+	var fkey := f.kit if f.kit != "" else f.modell
+	var ab_k := 0.0 if biss else _klinge_ab(fkey)
 	if ab_k > 0.0:
 		var kl: Array = []
 		var gr: Array = []
+		var gr_st := _griff_r_von(fkey)
 		for c: Array in sp_roh:
 			var p0 := Vector3(float(c[0]), float(c[1]), float(c[2]))
 			var p1 := Vector3(float(c[3]), float(c[4]), float(c[5]))
 			if p0.distance_to(p1) > GLEICH and float(c[6]) <= GLEICH:
 				var pm := p0.lerp(p1, ab_k)
 				kl.append([pm.x, pm.y, pm.z, p1.x, p1.y, p1.z, c[6]])
-				gr.append([p0.x, p0.y, p0.z, pm.x, pm.y, pm.z, _griff_r])
+				gr.append([p0.x, p0.y, p0.z, pm.x, pm.y, pm.z, gr_st])
 			else:
 				kl.append(c)
 		if not gr.is_empty():
 			sp_roh = kl
 			leib_roh = leib_roh + gr
+		var gb_roh: Array = a.get("griff_bahn", [])
+		if not gb_roh.is_empty():
+			leib_roh = leib_roh + gb_roh
 	var im_umriss := biss and bool(R.get("im_umriss", false))
 	var w := 0.0
 	var best := 0.0
@@ -1537,8 +1620,23 @@ func _stoss_roh(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, l
 				break
 			w -= fein
 	w = maxf(w, 0.0)
+	var lb_w := form_bei(leib_roh, ab + u * w, fb)
 	var sp := form_bei(sp_roh, ab + u * w, fb)
-	return [w, form_luecke(sp, leib_t), form_luecke(sp, schild), form_luecke(sp, waffe)]
+	var eng_w := minf(form_luecke(lb_w, leib_t + hind), form_luecke(sp, hind))
+	if not biss and not daneben and rueck > 0.0 and w <= GLEICH and (eng_w < luft or form_luecke(sp, leib_t) > soll):
+		var wr := -fein
+		while wr >= -rueck - GLEICH:
+			var qr := ab + u * wr
+			var spr := form_bei(sp_roh, qr, fb)
+			if form_luecke(spr, leib_t) > soll:
+				break
+			var lbr := form_bei(leib_roh, qr, fb)
+			var eng_r := minf(form_luecke(lbr, leib_t + hind), form_luecke(spr, hind))
+			if eng_r >= luft and (luft_spitze < 0.0 or form_luecke(spr, schild + waffe) >= luft_spitze) \
+					and frei_fuer(f, kapsel_bei(f, qr, fb), mit_form) and form_luecke(lbr + spr, andere) >= luft:
+				return [wr, form_luecke(spr, leib_t), form_luecke(spr, schild), form_luecke(spr, waffe), eng_r]
+			wr -= fein
+	return [w, form_luecke(sp, leib_t), form_luecke(sp, schild), form_luecke(sp, waffe), eng_w]
 
 
 ## (10) Schwung (Chef 20.12., 17:11: Hiebe, die keinen Kumpel treffen). Bis dahin prüfte die Ebene andere Figuren nur im Bild des Aufschlags;
@@ -1607,7 +1705,8 @@ func _schwung_wahl(f: Figur, t: Figur, fb: float, vs: Dictionary, heran: float, 
 	var tief: Dictionary = vs.get("tief", {})
 	var namen: Array = (vs["niedrig"] as Dictionary)["reicht"] if vs.has("niedrig") else (vs["reicht"] as Array) + tief.keys()
 	if namen.is_empty():
-		namen = (f.form["angriffe"] as Dictionary).keys()
+		var fkey := f.kit if f.kit != "" else f.modell
+		namen = (f.form["angriffe"] as Dictionary).keys().filter(func(hn: String) -> bool: return not (hn == "Stich" and _ohne_stich(fkey)))
 	var andere := []
 	for x: Figur in figuren:
 		if x != f and x != t and not x.fort:
@@ -1636,10 +1735,15 @@ func _schwung_wahl(f: Figur, t: Figur, fb: float, vs: Dictionary, heran: float, 
 	# wenn er noch an den Körper kommt: der erste Versatz, mit dem er frei ist, sonst der mit der größten Lücke, wenn sie größer ist
 	# als ohne Versatz. Das Bild geht den Versatz bei Treffer und Fehlschlag mit („seit“, „seit_immer“)
 	if frei.is_empty():
-		for hn: String in nur_eng:
-			if not hn in namen or not vs.has(hn) or not eng.has(hn):
+		var luft_s := _schwung_regel("luft_m")
+		var eng_kand := nur_eng.filter(func(x: String) -> bool: return x in namen)
+		for hn: String in namen:
+			if not hn in eng_kand:
+				eng_kand.append(hn)
+		var best_gut := [best_l, 0.0, Vector2.ZERO, ""]     # Lücke, Weite, Versatz, Hieb
+		for hn: String in eng_kand:
+			if not vs.has(hn) or not eng.has(hn):
 				continue
-			var gut := [best_l, 0.0, Vector2.ZERO]     # Lücke, Weite, Versatz
 			for sm: float in (W()["vorstoss"]["schwung"].get("eng_seit_m", []) as Array):
 				var w: float = (eng[hn] as Callable).call(sm)
 				if w < 0.0:
@@ -1648,17 +1752,36 @@ func _schwung_wahl(f: Figur, t: Figur, fb: float, vs: Dictionary, heran: float, 
 				var l := INF
 				for vor: Vector2 in [u * w + ab, u * float(vs[hn][1]) + ab]:
 					l = minf(l, schwung_luecke(f, f.p, fb, hn, vor, u * minf(heran, maxf(vor.dot(u), 0.0)), andere))
-				if l > float(gut[0]):
-					gut = [l, w, ab]
-				if l >= _schwung_regel("luft_m"):
-					break
-			if gut[2] != Vector2.ZERO:
-				vs[hn] = [gut[1], vs[hn][1]]
-				if not vs.has("seit"):
-					vs["seit"] = {}
-				vs["seit"][hn] = gut[2]
-				vs["seit_immer"] = [hn]
-				return [hn]
+				if l > float(best_gut[0]):
+					best_gut = [l, w, ab, hn]
+				if l >= luft_s:
+					vs[hn] = [w, vs[hn][1]]
+					if not vs.has("seit"):
+						vs["seit"] = {}
+					vs["seit"][hn] = ab
+					vs["seit_immer"] = [hn]
+					return [hn]
+		if float(best_gut[0]) < luft_s:
+			var fkey := f.kit if f.kit != "" else f.modell
+			for hn: String in (f.form["angriffe"] as Dictionary):
+				if hn in namen or not vs.has(hn) or (hn == "Stich" and _ohne_stich(fkey)):
+					continue
+				var sv: Vector2 = (vs.get("seit", {}) as Dictionary).get(hn, Vector2.ZERO)
+				var l := INF
+				for vor: Vector2 in [u * float(vs[hn][0]) + sv, u * float(vs[hn][1])]:
+					l = minf(l, schwung_luecke(f, f.p, fb, hn, vor, u * minf(heran, maxf(vor.dot(u), 0.0)), andere))
+				if l >= luft_s:
+					return [hn]
+				if l > float(best_gut[0]):
+					best_gut = [l, float(vs[hn][0]), sv, hn]
+		if String(best_gut[3]) != "":
+			var bhn := String(best_gut[3])
+			vs[bhn] = [float(best_gut[1]), vs[bhn][1]]
+			if not vs.has("seit"):
+				vs["seit"] = {}
+			vs["seit"][bhn] = best_gut[2]
+			vs["seit_immer"] = [bhn]
+			return [bhn]
 	var weite: Array = frei.filter(func(x: String) -> bool: return not x in nur_eng)
 	return weite if not weite.is_empty() else (frei if not frei.is_empty() else ([best] if best != "" else []))
 
@@ -1938,6 +2061,8 @@ func _sync() -> void:
 			continue
 		var key := _modell_key(x)
 		var f := neu(x.id, x.side, key, Arena.punkt(mars, x), float(blicke.get(x.id, Arena.start_blick(mars, x))), bau)
+		if x.monster != null:
+			f.kit = Arena.kit_key(x)
 		if x.monster == null and key.ends_with(":longsword") and x.main_weapon() == null:
 			f.angriffe = [W()["angriffsarten"]["Faust"].merged({"name": "Faust"})]
 		f.form = _form_fuer(x) if x.monster == null else Arena.form_figur(x)
