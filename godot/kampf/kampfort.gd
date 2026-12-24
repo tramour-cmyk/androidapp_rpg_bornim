@@ -2382,20 +2382,25 @@ func _play_say(e: Dictionary) -> void:
 	# 438 (Prüfer Film 08:18: Würfelzeile, Schaden und Leiste 0:07,9, der Wolf trifft den Helden erst 0:09,7): Meldung, Würfel,
 	# Lebensleisten und Bedienfeld erst beim Aufschlag (DESIGN-ABNAHME: „Bewegung zuerst, dann eine einzige Textzeile mit Ausgang
 	# und Schaden“); bis dahin zeigt shown die Leben von vorher
+	var akt_kontakt: bool = target != null and actor != null and across and lunge_ms > 0 and fx == null and figures.has(actor) and figures.has(target) \
+			and int(e.hp.get(target, before.get(target, 0))) < int(before.get(target, 0)) and figures[actor].wirkung_bei_kontakt()
+	var zeige_cb: Callable = Callable()
 	var spaeter: bool = lands > 0 and (lunge_ms > 0 or fx != null)
 	if spaeter:
 		var vorher := e.duplicate()
 		vorher.hp = before
 		shown = vorher
 		var sturz: bool = target != null and figures.has(target) and figures[target].sturz_vorweg
-		get_tree().create_timer(lands / 1000.0).timeout.connect(func():
+		zeige_cb = func() -> void:
 			if is_same(shown, vorher):
 				shown = e
 			_zeigen(e)
 			# 438 (Prüfer Film r2: „prallt gegen Ansgar“ 3,7 s nach dem Biss): die Meldung zum Sturz (POUNCED) kommt von den Regeln
 			# erst nach dem Sprungbiss, gespielt, wenn der Wolf daheim ist; der Held fällt aber beim Aufprall. Jetzt steht sie mit dem Biss
 			if sturz:
-				_vorweg("POUNCED", target))
+				_vorweg("POUNCED", target)
+		if not akt_kontakt:
+			get_tree().create_timer(lands / 1000.0).timeout.connect(zeige_cb)
 	else:
 		_zeigen(e)
 	# 399.3: Klang der Meldung wie MarsSound.kt, der Treffer, wenn er im Bild landet (nur mit dem Autoload Klang der Spielfassung)
@@ -2438,8 +2443,18 @@ func _play_say(e: Dictionary) -> void:
 				figures[id].ruckt_vom_biss(lands, figures[actor].global_position, figures[actor])
 			if target == id and art == "nah":
 				figures[actor].waffe_stoppt("treffer", figures[id], lands)
-			figures[id].hurt(lands, e.hp[id] <= 0, (was - e.hp[id]) * 4 >= mx, art,
-					(to_global(figures[actor].angriff_von) if figures[actor].angriff_von != Vector3.INF else figures[actor].global_position) if art != "" else Vector3.INF)     # 2071: das Zittern nie zum Angreifer
+			var von_pos: Vector3 = (to_global(figures[actor].angriff_von) if figures[actor].angriff_von != Vector3.INF else figures[actor].global_position) if art != "" else Vector3.INF     # 2071: das Zittern nie zum Angreifer
+			if akt_kontakt and target == id:
+				if zeige_cb.is_valid():
+					figures[actor].kontakt_rufen(zeige_cb)
+				var ziel_fig: Variant = figures[id]
+				var dies_treffer: bool = e.hp[id] <= 0
+				var schwer_treffer: bool = (was - e.hp[id]) * 4 >= mx
+				figures[actor].kontakt_rufen(func() -> void:
+					if is_instance_valid(ziel_fig):
+						ziel_fig.hurt(0, dies_treffer, schwer_treffer, art, von_pos))
+			else:
+				figures[id].hurt(lands, e.hp[id] <= 0, (was - e.hp[id]) * 4 >= mx, art, von_pos)
 		elif target == id and _missed(e) and _an_deckung(e):
 			# (7) Teil A (Chef 11.12., 10:57: „dann schlage ich ja die Deckung“): der Angriff endet an der Deckung, das Ziel bleibt stehen
 			if OS.get_environment("SCHAU_FEHL") != "":
@@ -2474,7 +2489,7 @@ func _play_say(e: Dictionary) -> void:
 				print("FEHLWURF %s -> %s: Ausweichen, Bild %d + %d ms" % [actor, id, Engine.get_frames_drawn(), lands])
 		elif target == id and across and art == "nah" and figures.has(actor) and bool(e.get("ruestung", false)):     # die Rüstung fängt alles ab: getroffen ohne Schaden, die Waffe hält am Körper
 			figures[actor].waffe_stoppt("ruestung", figures[id], lands)
-	_fx_szene2(e, actor, target, by, tg, across, lands, lunge_ms, fx)
+	_fx_szene2(e, actor, target, by, tg, across, lands, lunge_ms, fx, akt_kontakt)
 	# 249 (wie im alten MARS, SkirmishScreen.kt): beim Aufschlag rückt ein kritischer oder tödlicher Schlag die Szene heran
 	# und ruckt sie in Schlagrichtung; ein Hieb, Biss oder Schuss, der trifft, lässt Blut spritzen, weg vom Schlagenden
 	if target != null and actor != null and e.damage > 0 and figures.has(target) and tg != null:
@@ -2493,7 +2508,7 @@ func _play_say(e: Dictionary) -> void:
 				if TrefferFx.aktiv() and TrefferFx.fuer_anlass("biss") != "" and TrefferFx.szene(TrefferFx.fuer_anlass("biss")) != null:
 					ui.bleeding["ohne_bild"] = true
 				_fx_biss(actor, target, true, bool(e.get("streif", false))))     # endet der Biss am Schild: kein Effekt (der der Parade leuchtet dort golden über die halbe Szene, Probebild 11.12.)
-		get_tree().create_timer(lands / 1000.0).timeout.connect(func():
+		var treffer_fx_cb: Callable = func() -> void:
 			var blutet: bool = wound and not biss
 			if Wucht.jolt_dp(w) > 0.0:
 				# 438 (Prüfer Film 08:18: Kamera zoomt 0:38 ruckartig): kam der Schlag, während der vorige noch heranrückte,
@@ -2503,7 +2518,11 @@ func _play_say(e: Dictionary) -> void:
 				var p0_: Vector2 = cam_p if not hit.is_empty() or rand_z >= 1.0 else rand_p
 				hit = {"by": actor, "on": target, "w": w, "t0": clock_ms, "z0": z0_, "p0": p0_}
 			if blutet:
-				ui.bleed(actor, target, w == Wucht.CRIT or (w == Wucht.KILL and crit), gore, tg.monster.id if tg.monster != null else ""))
+				ui.bleed(actor, target, w == Wucht.CRIT or (w == Wucht.KILL and crit), gore, tg.monster.id if tg.monster != null else "")
+		if akt_kontakt:
+			figures[actor].kontakt_rufen(treffer_fx_cb)
+		else:
+			get_tree().create_timer(lands / 1000.0).timeout.connect(treffer_fx_cb)
 	# 399.2 (Chef 28.10., 16:10: „wenn nur noch zwei Wölfe da sind und die dann in einer Linie stehen, dann läuft der hintere Wolf
 	# durch den vorderen“; umweg_399 Lauf 168): greift einer von hinten an, tauscht er mit dem vorderen den Platz (mars.gd
 	# _leap_forward); beide liefen zugleich auf derselben Linie gegeneinander. Wer Platz macht, geht erst, wenn der Angreifer vorbei ist
@@ -2865,7 +2884,7 @@ const FX_SPUR_VOR_MS := 320     # die Klingenspur zeichnet so lange vor dem Aufs
 const FX_SPUR_NACH_MS := 90     # … und so lange danach
 const FX_LUFTZUG_MS := 450
 
-func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg: Variant, across: bool, lands: int, lunge_ms: int, fx: Variant) -> void:
+func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg: Variant, across: bool, lands: int, lunge_ms: int, fx: Variant, akt_kontakt := false) -> void:
 	if not TrefferFx.aktiv() or actor == null or target == null or not across or not figures.has(actor) or not figures.has(target):
 		return
 	var af: Variant = figures[actor]
@@ -2918,9 +2937,13 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 				print("STREIFER %s -> %s: %d Schaden" % [actor, target, e.damage])
 		if by.monster == null and fx == null:
 			namen.append(TrefferFx.fuer_waffe(gruppe, "treffer"))
-		get_tree().create_timer(wann).timeout.connect(func() -> void:
+		var fx_cb: Callable = func() -> void:
 			for n: String in namen:
-				TrefferFx.zeige(n, self, brust, hoehe, richt))
+				TrefferFx.zeige(n, self, brust, hoehe, richt)
+		if akt_kontakt:
+			af.kontakt_rufen(fx_cb)
+		else:
+			get_tree().create_timer(wann).timeout.connect(fx_cb)
 	elif bool(e.get("ruestung", false)):     # (10) Rüstung fängt ab (Regel 22, Chef 15.12., 13:51): nur Funken an der Rüstung, kein Blut
 		var brust2: Vector3 = ui._aim_point(tf, richt) if fliegt(tf) else tf.position + Vector3.UP * hoehe * 0.55 - richt * ui._girth(tf) * 0.6
 		var funken := TrefferFx.fuer_anlass("streifer")

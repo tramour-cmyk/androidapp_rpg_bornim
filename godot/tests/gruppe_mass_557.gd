@@ -318,7 +318,9 @@ func _menue_reiter() -> void:
 			kasten = kr.tipp_kasten
 		for i in 6: await process_frame
 		if kasten:
-			var ch := KH.finde(kasten.get_child(0), Kartenreiter.wort("chronik"))   # im Kasten, nicht der Kasten selbst
+			var ch: Control = null   # im Kasten (seit 23.12. wie Muster 326), nicht der Kasten selbst
+			for c in kasten.find_children("*", "Control", true, false):
+				if c.has_meta("knopf") and KH.text(c).to_upper() == Kartenreiter.wort("chronik").to_upper(): ch = c
 			pruefe("Menue karte: „In der Chronik“ als Knopf", ch != null and ch.has_meta("knopf"), str(KH.texte(kasten)))
 		for c in m.inhalt.find_children("*", "Control", true, false) + m.fuss_box.find_children("*", "Control", true, false):
 			if not c.is_visible_in_tree() or c is Zeichenknopf or c == kasten: continue

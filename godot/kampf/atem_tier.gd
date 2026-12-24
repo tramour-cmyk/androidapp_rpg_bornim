@@ -136,6 +136,12 @@ static func still_fuer(sk: Skeleton3D) -> Array:
 	return Array(aus_daten(sk).get("still", [])) if sk else []
 
 
+## Tiere atmen nach Anstrengung wie vor 453.2: kein Halten, Abklingen mit ABKLINGEN_S (453.2 gilt nur für Held und Leute unterwegs)
+func _init() -> void:
+	halten_ohne_kampf_s = 0.0
+	abklingen_ohne_kampf_s = ABKLINGEN_S
+
+
 func knochen_setzen(sk: Skeleton3D) -> void:
 	var k := knochen_fuer(sk)
 	if k.is_empty():
