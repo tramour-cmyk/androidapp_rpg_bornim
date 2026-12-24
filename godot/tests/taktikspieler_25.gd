@@ -74,7 +74,24 @@ func _lauf() -> void:
 	spiel = load("res://spiel.tscn").instantiate()
 	root.add_child(spiel)
 	for i in 5: await process_frame
-	await spiel.starte({"platz": 4, "name": "Taktik", "schnell": true, "brs": BrsHeld.neu("Mensch", klasse).als_daten()})
+	# Der Held wird fertig erschaffen, wie es das Spiel verlangt (erschaffung_brs.gd beginne: nur mit fertig()). Der Wanderer verteilt
+	# seine freien Punkte wie in werte.json „herkuenfte“ gerechnet (plus, plus_variante); die freien Startfertigkeiten (Mensch eine,
+	# Wanderer dazu zwei) nach der Schwelle „startwahl“. Vorher trat der Wanderer ohne Punkte und alle ohne die freie Fertigkeit an.
+	var neu := BrsHeld.neu("Mensch", klasse)
+	var hkd: Dictionary = BrsHeld.lade()["herkuenfte"][klasse]
+	if klasse == BrsHeld.WANDERER:
+		for teil: String in ["plus", "plus_variante"]:
+			for g: String in hkd.get(teil, {}):
+				for i in int(hkd[teil][g]): neu.hoch(g)
+	for f: String in T["startwahl"]:
+		var name_ := String(hkd[f.trim_prefix("herkunft:")]) if f.begins_with("herkunft:") else f
+		if neu.kann_waehlen(name_): neu.waehle(name_)
+	if not neu.fertig():
+		print("TAKTIKSPIELER FEHLER: Held %s nicht fertig erschaffen (frei %d, Wahl %s)" % [klasse, neu.frei(), neu.wahl])
+		quit(1)
+		return
+	print("TAKTIKSPIELER Held %s: Wahl %s, verteilt %s" % [klasse, neu.wahl, neu.verteilt])
+	await spiel.starte({"platz": 4, "name": "Taktik", "schnell": true, "brs": neu.als_daten()})
 	for i in 3: await process_frame
 	if not lage.is_empty():
 		await spiel.lage_herstellen(lage)

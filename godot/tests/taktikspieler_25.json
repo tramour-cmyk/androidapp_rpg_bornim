@@ -36,6 +36,8 @@
 	"stufe_vor_grak": 0,
 	"stufe_vor_grimmzahn": 0,
 	"_vorleveln": "Zweite Einstellung (Bello 24.12.): schon vor Grak oder Grimmzahn streifen bis zu dieser Stufe; 0: aus. Die Messreihe setzt sie je Lauf mit --setze=stufe_vor_grak=N.",
+	"startwahl": ["herkunft:waffe", "Ausweichen", "herkunft:ruestung", "Schild"],
+	"_startwahl": "Freie Startfertigkeiten bei der Erschaffung, in dieser Reihenfolge, soweit waehlbar und noch nicht aus der Herkunft: die Fertigkeit der eigenen Waffe, Ausweichen, die der eigenen Ruestung (herkunft:<Feld> liest werte.json herkuenfte). Ein Spieler, der an den Kampf denkt. Der Mensch waehlt eine, der Wanderer drei.",
 	"streifen_karte": "deep_forest",
 	"_streifen": "Wo er streift: unter Stufe 3 vor Krogg und zum Hochleveln (Garrick: Sammel erst ein paar Narben im Tiefen Fluesterwald)."
 }
