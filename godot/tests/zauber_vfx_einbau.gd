@@ -38,13 +38,33 @@ func _sicher_quit(code: int) -> void:
 	quit(code)
 
 
+func _hat_andere_kaufmodelle() -> bool:
+	if OS.get_environment("KAUF") != "":
+		return true
+	var d := DirAccess.open("res://daten")
+	if d == null:
+		return false
+	for fn: String in d.get_files():
+		if not fn.ends_with(".bin") or fn == "zauber-bewegungen.bin":
+			continue
+		if fn.begins_with("held_") or fn in ["kampf-bewegungen.bin", "bewegungen.bin", "stab-bewegungen.bin", "sturz-bewegungen.bin", "schuss-bewegungen.bin", "haare.bin", "haare_w.bin"]:
+			return true
+	return false
+
+
 func _pruefe_modul() -> void:
 	var reg: Dictionary = Figur.zauber_cast_regel()
 	_gut(not reg.is_empty(), "zauber_cast.json geladen")
+	var vreg: Dictionary = VfxZauberSkript.regel()
+	_gut(not vreg.is_empty(), "vfx_zauber.json geladen")
 	for kind: String in ["RAYS", "BURNING_HANDS"]:
 		var zd: Dictionary = Figur.zauber_cast_daten(kind)
-		var ok_keys: bool = zd.has("clip") and zd.has("knochen") and zd.has("t_start_s") and zd.has("t_hold_s") and zd.has("t_end_s") and zd.has("dauer_s") and zd.has("arrive_share")
-		_gut(ok_keys, "%s Schluessel in zauber_cast.json vollstaendig" % kind)
+		_gut(not zd.is_empty() and Figur.zauber_cast_pruefe_eintrag(kind, zd), "%s Schluessel in zauber_cast.json vollstaendig" % kind)
+
+	# Pflichtschluessel-Schutz: fehlender Wert darf keinen stillen Ersatzwert liefern
+	var probe_unvollstaendig: Dictionary = Figur.zauber_cast_daten("RAYS").duplicate(true)
+	probe_unvollstaendig.erase("dauer_s")
+	_gut(not Figur.zauber_cast_pruefe_eintrag("RAYS_PROBE", probe_unvollstaendig, false), "Fehlender Pflichtschluessel 'dauer_s' wird abgewiesen (kein Ersatzwert)")
 
 	var cam := Camera3D.new()
 	root.add_child(cam)
@@ -53,11 +73,14 @@ func _pruefe_modul() -> void:
 
 	var vfx: Node3D = VfxZauberSkript.new()
 	root.add_child(vfx)
-	for spec: Array in [[VfxZauberSkript.Kind.RAYS, "RAYS", 0.75], [VfxZauberSkript.Kind.BURNING_HANDS, "BURNING_HANDS", 0.90]]:
+	for spec: Array in [[VfxZauberSkript.Kind.RAYS, "RAYS"], [VfxZauberSkript.Kind.BURNING_HANDS, "BURNING_HANDS"]]:
 		var vk: int = int(spec[0])
 		var nm: String = str(spec[1])
-		var dur: float = float(spec[2])
-		vfx.setup(vk, Vector3(-1.5, 1.15, 0.0), Vector3(1.5, 0.65, 0.0), 42, dur, 0.22, 0.72, 0.0)
+		var zd: Dictionary = Figur.zauber_cast_daten(nm)
+		var dur: float = float(zd["dauer_s"])
+		var arr_s: float = float(zd["arrive_share"])
+		var fl_end: float = float(zd["flame_end"]) if nm == "BURNING_HANDS" else 0.0
+		vfx.setup(vk, Vector3(-1.5, 1.15, 0.0), Vector3(1.5, 0.65, 0.0), 42, dur, arr_s, fl_end, 0.0)
 		_gut(vfx.draw_call_estimate == 5, "%s draw_call_estimate == 5 (%d)" % [nm, vfx.draw_call_estimate])
 		var shadow_lights := 0
 		var shadow_meshes := 0
@@ -97,8 +120,8 @@ func _pruefe_alle_figuren() -> void:
 
 	var rd: Dictionary = Figur.zauber_cast_daten("RAYS")
 	var bd: Dictionary = Figur.zauber_cast_daten("BURNING_HANDS")
-	var t_hold_2: float = float(rd.get("t_hold_s", 2.9667))
-	var t_hold_5: float = float(bd.get("t_hold_s", 2.275))
+	var t_hold_2: float = float(rd["t_hold_s"])
+	var t_hold_5: float = float(bd["t_hold_s"])
 
 	var ok_alle := true
 	var fehler_text := ""
@@ -174,11 +197,11 @@ func _messe_zauber_im_kampf(kf: Node, caster: Node3D, target: Node3D, kind: Stri
 
 	var ui: Node = kf.ui
 	var zd: Dictionary = Figur.zauber_cast_daten(kind)
-	var knochen: String = String(zd.get("knochen", "hand_r"))
-	var t_start: float = float(zd.get("t_start_s", 0.0))
-	var t_hold: float = float(zd.get("t_hold_s", t_start))
-	var t_end: float = float(zd.get("t_end_s", t_hold))
-	var dauer_s: float = float(zd.get("dauer_s", 0.75))
+	var knochen: String = String(zd["knochen"])
+	var t_start: float = float(zd["t_start_s"])
+	var t_hold: float = float(zd["t_hold_s"])
+	var t_end: float = float(zd["t_end_s"])
+	var dauer_s: float = float(zd["dauer_s"])
 	var pre_ms: float = maxf(t_hold - t_start, 0.0) * 1000.0
 	var total_game_ms: float = (maxf(t_hold - t_start, 0.0) + dauer_s + maxf(t_end - t_hold, 0.0)) * 1000.0
 
@@ -288,14 +311,31 @@ func _lauf() -> void:
 		_sicher_quit(1)
 		return
 
-	if not FileAccess.file_exists(Figur.ZAUBER_BEW) or not wizard.kauf:
-		# Auflage 5: ohne Kaufmodelle sauberer 2D-Rueckfall und sauber ueberspringen
+	var hat_kauf: bool = wizard.kauf or _hat_andere_kaufmodelle()
+	var hat_zauber_bew: bool = FileAccess.file_exists(Figur.ZAUBER_BEW)
+	if hat_kauf and not hat_zauber_bew:
+		_gut(false, "Kaufmodelle vorhanden, aber %s fehlt!" % Figur.ZAUBER_BEW)
+		p.queue_free()
+		_sicher_quit(1)
+		return
+	if hat_kauf and not wizard.kauf:
+		_gut(false, "Kaufmodelle unvollstaendig (wizard.kauf == false trotz anderer Kauf-.bin)")
+		p.queue_free()
+		_sicher_quit(1)
+		return
+	if not hat_kauf:
+		if hat_zauber_bew:
+			_gut(false, "%s vorhanden ohne Kaufmodelle" % Figur.ZAUBER_BEW)
+			p.queue_free()
+			_sicher_quit(1)
+			return
+		# ohne Kaufmodelle sauberer 2D-Rueckfall und sauber ueberspringen
 		_gut(not wizard.kann_zauber_cast("RAYS") and not wizard.kann_zauber_cast("BURNING_HANDS"), "2D-Rueckfall ohne Kaufmodelle aktiv")
 		var sp0: int = kf.ui.spells.size()
 		var los_alt: int = wizard.strike(wolf, {"spell": "RAYS", "roll": null})
 		kf.ui.cast("RAYS", "merc", "wolf1", false, false, float(los_alt))
 		_gut(los_alt == 700 and kf.ui.spells.size() == sp0 + 1 and kf.ui._vfx_zauber.is_empty(), "2D-Rueckfall RAYS malt Tafel (busy=700ms)")
-		print("übersprungen: keine Kaufmodelle / zauber-bewegungen.bin (2D-Rueckfall aktiv)")
+		print("übersprungen: keine Kaufmodelle (2D-Rueckfall aktiv)")
 		p.queue_free()
 		_sicher_quit(1 if fehler else 0)
 		return

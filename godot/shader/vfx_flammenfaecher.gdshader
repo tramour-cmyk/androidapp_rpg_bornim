@@ -68,7 +68,7 @@ void fragment() {
 	float tongue_reach = 0.52 + 0.54 * n + 0.24 * n_fine;
 	float lateral = 1.0 - smoothstep(tongue_reach * 0.35, tongue_reach, edge_dist);
 	float tip_lick = 1.0 - smoothstep(0.54 + 0.42 * n, 1.0, v_u);
-	float base_soft = smoothstep(0.0, 0.07, v_u);
+	float base_soft = smoothstep(0.0, 0.025, v_u);
 
 	float shape = lateral * tip_lick * base_soft * front_mask * back_mask * fade_out;
 	float wisps = smoothstep(0.26, 0.78, n * 0.65 + n_fine * 0.35 + (1.0 - edge_dist) * 0.22);

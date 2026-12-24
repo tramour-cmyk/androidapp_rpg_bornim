@@ -2379,7 +2379,7 @@ func _play_say(e: Dictionary) -> void:
 		if figures[actor].zauber_los_ms >= 0:
 			var zd: Dictionary = Figur.zauber_cast_daten(fx)
 			if not zd.is_empty():
-				arrives_ms = float(zd.get("dauer_s", 0.75)) * float(zd.get("arrive_share", 0.22)) * 1000.0
+				arrives_ms = float(zd["dauer_s"]) * float(zd["arrive_share"]) * 1000.0
 		lands = int(step + los + arrives_ms)
 		if fx == "ARROW":     # Chef 10.12., 21:57: der Klang des Schusses kam vor dem Pfeil; er klingt, wenn der Pfeil die Sehne verlässt
 			pfeil_los = int(step + los)

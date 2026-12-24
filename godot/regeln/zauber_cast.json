@@ -24,7 +24,12 @@
    "arrive_share": 0.22,
    "flame_end": 0.72,
    "seed_vorlauf_s": 0.0,
-   "ausholen_los_s": 0.7
+   "ausholen_los_s": 0.7,
+   "stab_ausweich": {
+    "richtung_lokal": [-0.55, 0.78, 0.28],
+    "max_mass": 1.0,
+    "griff_hoch_m": 0.25
+   }
   }
  }
 }

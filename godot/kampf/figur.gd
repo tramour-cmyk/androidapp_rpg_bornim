@@ -808,6 +808,7 @@ func _feste_faust(sk: Skeleton3D, main: String) -> void:
 			ff.knochen = sk.find_bone((at as BoneAttachment3D).bone_name)
 			ff.welche = welche
 			ff.seite = s_
+			ff.modell = model
 			ff.alt = ff.waffe.transform
 			sk.add_child(ff)
 			return
@@ -4100,10 +4101,10 @@ func strike(other, e: Dictionary) -> int:
 				busy_ms = v_ms + int(schuss.DAUER * 1000.0)
 			elif spell and kann_zauber_cast(String(e.spell)):
 				var zd: Dictionary = zauber_cast_daten(String(e.spell))
-				var t_s: float = float(zd.get("t_start_s", 0.0))
-				var t_h: float = float(zd.get("t_hold_s", t_s))
-				var t_e: float = float(zd.get("t_end_s", t_h))
-				var d_s: float = float(zd.get("dauer_s", 0.75))
+				var t_s: float = float(zd["t_start_s"])
+				var t_h: float = float(zd["t_hold_s"])
+				var t_e: float = float(zd["t_end_s"])
+				var d_s: float = float(zd["dauer_s"])
 				los = roundi(maxf(t_h - t_s, 0.0) * 1000.0)
 				zauber_los_ms = v_ms + los
 				busy_ms = v_ms + roundi((maxf(t_h - t_s, 0.0) + d_s + maxf(t_e - t_h, 0.0)) * 1000.0)
@@ -5334,20 +5335,70 @@ func waffen_punkte() -> Array:
 	return out
 
 
+static var _zauber_cast_fehler_gezeigt: Dictionary = {}
+
+
 static func zauber_cast_regel() -> Dictionary:
-	if _zauber_cast_regel.is_empty() and FileAccess.file_exists(ZAUBER_CAST_REGEL):
+	if _zauber_cast_regel.is_empty():
+		if not FileAccess.file_exists(ZAUBER_CAST_REGEL):
+			_zauber_fehler("datei", "zauber_cast.json fehlt: %s" % ZAUBER_CAST_REGEL)
+			return {}
 		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(ZAUBER_CAST_REGEL))
-		if j is Dictionary:
-			_zauber_cast_regel = j
+		if not (j is Dictionary):
+			_zauber_fehler("parse", "zauber_cast.json ungueltig")
+			return {}
+		var d: Dictionary = j as Dictionary
+		for k: String in ["blende_s", "rueck_blende_s", "zauber"]:
+			if not d.has(k):
+				_zauber_fehler(k, "zauber_cast.json: Pflichtschluessel '%s' fehlt" % k)
+				return {}
+		_zauber_cast_regel = d
 	return _zauber_cast_regel
+
+
+static func _zauber_fehler(schluessel: String, text: String) -> void:
+	if not _zauber_cast_fehler_gezeigt.has(schluessel):
+		_zauber_cast_fehler_gezeigt[schluessel] = true
+		push_error(text)
+		print("FEHLER ", text)
+
+
+static func zauber_cast_pruefe_eintrag(kind: String, zd: Dictionary, melde: bool = true) -> bool:
+	for k: String in ["clip", "knochen", "t_start_s", "t_hold_s", "t_end_s", "dauer_s", "arrive_share"]:
+		if not zd.has(k):
+			if melde:
+				_zauber_fehler("%s:%s" % [kind, k], "zauber_cast.json: Pflichtschluessel '%s' fehlt bei '%s'" % [k, kind])
+			return false
+	if kind == "BURNING_HANDS" and not zd.has("flame_end"):
+		if melde:
+			_zauber_fehler("%s:flame_end" % kind, "zauber_cast.json: Pflichtschluessel 'flame_end' fehlt bei '%s'" % kind)
+		return false
+	if zd.has("stab_ausweich"):
+		var sa: Variant = zd["stab_ausweich"]
+		if not (sa is Dictionary) or not (sa as Dictionary).has("richtung_lokal") or not (sa as Dictionary).has("max_mass") or not (sa as Dictionary).has("griff_hoch_m"):
+			if melde:
+				_zauber_fehler("%s:stab_ausweich" % kind, "zauber_cast.json: 'stab_ausweich' unvollstaendig bei '%s'" % kind)
+			return false
+	return true
 
 
 static func zauber_cast_daten(kind: String) -> Dictionary:
 	if kind == "":
 		return {}
 	var r: Dictionary = zauber_cast_regel()
-	var z: Variant = (r.get("zauber", {}) as Dictionary).get(kind, null)
-	return z as Dictionary if z is Dictionary else {}
+	if r.is_empty():
+		return {}
+	var z_map: Dictionary = r["zauber"] as Dictionary
+	if not z_map.has(kind):
+		return {}
+	var z: Variant = z_map[kind]
+	if not (z is Dictionary):
+		_zauber_fehler("%s:typ" % kind, "zauber_cast.json: Eintrag '%s' ist kein Dictionary" % kind)
+		return {}
+	var zd: Dictionary = z as Dictionary
+	if not zauber_cast_pruefe_eintrag(kind, zd):
+		return {}
+	return zd
 
 
 func kann_zauber_cast(kind: String) -> bool:
@@ -5356,20 +5407,43 @@ func kann_zauber_cast(kind: String) -> bool:
 	var zd: Dictionary = zauber_cast_daten(kind)
 	if zd.is_empty():
 		return false
-	return anim.has_animation(String(zd.get("clip", "")))
+	return anim.has_animation(String(zd["clip"]))
+
+
+func _setze_zauber_stab_ausweich(zd: Dictionary, aktiv: bool) -> void:
+	if model == null:
+		return
+	var sk: Skeleton3D = _find(model, "Skeleton3D") as Skeleton3D
+	if sk == null:
+		return
+	var ff: SkeletonModifier3D = sk.get_node_or_null("FesteFaust") as SkeletonModifier3D
+	if ff == null or String(ff.get("welche")) != "stab":
+		return
+	if aktiv and zd.has("stab_ausweich") and String(zd["knochen"]) == "hand_l":
+		var sa: Dictionary = zd["stab_ausweich"] as Dictionary
+		var rl: Array = sa["richtung_lokal"] as Array
+		ff.set("stab_richtung_lokal", Vector3(float(rl[0]), float(rl[1]), float(rl[2])))
+		ff.set("stab_max_mass", float(sa["max_mass"]))
+		ff.set("stab_griff_hoch_m", float(sa["griff_hoch_m"]))
+	else:
+		ff.set("stab_richtung_lokal", Vector3.ZERO)
+		ff.set("stab_max_mass", 0.0)
+		ff.set("stab_griff_hoch_m", 0.0)
 
 
 func _zauber_cast(other: Node3D, kind: String, delay_s: float = 0.0) -> int:
 	var reg: Dictionary = zauber_cast_regel()
 	var zd: Dictionary = zauber_cast_daten(kind)
-	var clip: String = String(zd.get("clip", ""))
-	var t_start: float = float(zd.get("t_start_s", 0.0))
-	var t_hold: float = float(zd.get("t_hold_s", t_start))
-	var t_end: float = float(zd.get("t_end_s", anim.get_animation(clip).length))
-	var hold_s: float = float(zd.get("dauer_s", 0.75))
+	if reg.is_empty() or zd.is_empty():
+		return 0
+	var clip: String = String(zd["clip"])
+	var t_start: float = float(zd["t_start_s"])
+	var t_hold: float = float(zd["t_hold_s"])
+	var t_end: float = float(zd["t_end_s"])
+	var hold_s: float = float(zd["dauer_s"])
 	var pre_s: float = maxf(t_hold - t_start, 0.0)
 	var post_s: float = maxf(t_end - t_hold, 0.0)
-	var blende_s: float = float(reg.get("blende_s", 0.12))
+	var blende_s: float = float(reg["blende_s"])
 
 	_schnaufen(0.6)
 	if other != null and is_instance_valid(other):
@@ -5385,11 +5459,14 @@ func _zauber_cast(other: Node3D, kind: String, delay_s: float = 0.0) -> int:
 			await get_tree().create_timer(delay_s).timeout
 			if not is_instance_valid(self) or down or seq != _zauber_seq or anim == null:
 				return
+		_setze_zauber_stab_ausweich(zd, true)
 		_play(clip, blende_s)
 		anim.seek(t_start, true)
 		if pre_timer_s > 0.0:
 			await get_tree().create_timer(pre_timer_s).timeout
 		if not is_instance_valid(self) or down or seq != _zauber_seq or anim == null or String(anim.assigned_animation) != clip:
+			if is_instance_valid(self) and seq == _zauber_seq:
+				_setze_zauber_stab_ausweich(zd, false)
 			return
 		anim.seek(t_hold, true)
 		anim.pause()
@@ -5399,12 +5476,17 @@ func _zauber_cast(other: Node3D, kind: String, delay_s: float = 0.0) -> int:
 		if hold_s > 0.0:
 			await get_tree().create_timer(hold_s).timeout
 		if not is_instance_valid(self) or down or seq != _zauber_seq or anim == null or String(anim.assigned_animation) != clip:
+			if is_instance_valid(self) and seq == _zauber_seq:
+				_setze_zauber_stab_ausweich(zd, false)
 			return
 		anim.play()
 		if post_s > 0.0:
 			await get_tree().create_timer(post_s).timeout
 		if not is_instance_valid(self) or down or seq != _zauber_seq:
+			if is_instance_valid(self) and seq == _zauber_seq:
+				_setze_zauber_stab_ausweich(zd, false)
 			return
+		_setze_zauber_stab_ausweich(zd, false)
 		_face()
 		_idle_wenn_frei()
 	ablauf.call()

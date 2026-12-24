@@ -2201,10 +2201,17 @@ func _geschoss_flug(name: String, kind: String, by, on, missed: bool, after_ms: 
 
 
 func _zauber_vfx_flug(kind: String, zd: Dictionary, by: Node3D, on: Node3D, missed: bool, after_ms: float, aw: Node3D = null) -> void:
-	var knochen: String = String(zd.get("knochen", "hand_r"))
-	var dauer_s: float = float(zd.get("dauer_s", 0.75))
-	var arrive_share: float = float(zd.get("arrive_share", 0.22))
-	var flame_end: float = float(zd.get("flame_end", 0.72))
+	for pflicht: String in ["knochen", "dauer_s", "arrive_share"]:
+		if not zd.has(pflicht):
+			push_error("zauber_cast.json: Pflichtschluessel '%s' fehlt fuer %s" % [pflicht, kind])
+			return
+	if kind == "BURNING_HANDS" and not zd.has("flame_end"):
+		push_error("zauber_cast.json: Pflichtschluessel 'flame_end' fehlt fuer BURNING_HANDS")
+		return
+	var knochen: String = String(zd["knochen"])
+	var dauer_s: float = float(zd["dauer_s"])
+	var arrive_share: float = float(zd["arrive_share"])
+	var flame_end: float = float(zd["flame_end"]) if kind == "BURNING_HANDS" else 0.0
 	var seed_v: int = spell_seed * 7919
 	var los := func() -> void:
 		var k: Node = kampfort
@@ -2240,8 +2247,8 @@ func _update_zauber_vfx() -> void:
 		var vfx: Node3D = e.get("node") as Node3D
 		if not is_instance_valid(vfx):
 			continue
-		var dur: float = maxf(float(e.get("dauer_ms", 750.0)), 1.0)
-		var p: float = (k.clock_ms - float(e.get("t0", 0.0))) / dur
+		var dur: float = maxf(float(e["dauer_ms"]), 1.0)
+		var p: float = (k.clock_ms - float(e["t0"])) / dur
 		if p >= 1.0:
 			vfx.queue_free()
 			continue
@@ -2595,7 +2602,8 @@ func _step_aside(kind: String, by, on, after_ms: float, arrives_ms: float) -> fl
 		hold = Zauber.duration(kind) * BH_FLAME / 1000.0
 	if by.kann_zauber_cast(kind):
 		var zd: Dictionary = Figur.zauber_cast_daten(kind)
-		hold = maxf(hold, maxf(float(zd.get("t_hold_s", 0.0)) - float(zd.get("t_start_s", 0.0)), 0.0) + float(zd.get("dauer_s", 0.75)))
+		if not zd.is_empty():
+			hold = maxf(hold, maxf(float(zd["t_hold_s"]) - float(zd["t_start_s"]), 0.0) + float(zd["dauer_s"]))
 	var step_s := maxf(STEP_S, off.length() / STEP_V)
 	if after_ms > 0.0:
 		get_tree().create_timer(after_ms / 1000.0).timeout.connect(func(): by.side_step(off, hold, step_s))
