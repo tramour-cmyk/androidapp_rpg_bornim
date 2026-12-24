@@ -2055,10 +2055,11 @@ func _draw_overlay() -> void:
 
 
 ## 249: ein Treffer, der blutet: [by] schlug [on]; [hurt] wie schwer der Getroffene danach verwundet ist (0..1).
-func bleed(by: String, on: String, crit: bool, hurt: float, monster_id: String) -> void:
+## Auftrag 34: [ort] ist die Stelle am Körper, an der die Klinge ihn berührt (im Kampfort); ohne sie spritzt es von der Brust
+func bleed(by: String, on: String, crit: bool, hurt: float, monster_id: String, ort := Vector3.INF) -> void:
 	var gore: String = {"skeleton": "BONE", "zombie": "ICHOR", "ghoul": "ICHOR", "ochre_jelly": "SLIME"}.get(monster_id, "BLOOD")
 	bleeding = {"by": by, "on": on, "crit": crit, "hurt": clampf(hurt, 0.0, 1.0), "gore": gore,
-		"seed": int(bleeding.get("seed", 0)) + 1, "t0": kampfort.clock_ms}
+		"seed": int(bleeding.get("seed", 0)) + 1, "t0": kampfort.clock_ms, "ort": ort}
 
 
 var _in_row := {}     # Wirkender und Art -> [Start ms, Nummer in Folge]
@@ -3119,6 +3120,8 @@ func _draw_blood() -> void:
 	var base := -25.0 if dx == 0.0 and dy == 0.0 else rad_to_deg(atan2(dy, dx))
 	var unit := tall / 40.0
 	var origin := Vector2(to.x, to.y - tall * 0.55)
+	if bleeding.get("ort", Vector3.INF) != Vector3.INF:
+		origin = k.screen_of(bleeding["ort"])
 	var ground := to.y
 	var cols: Array = GORE[bleeding.gore]
 	var rnd := RandomNumberGenerator.new()
