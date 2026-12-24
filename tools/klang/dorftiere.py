@@ -1,16 +1,51 @@
 """
 Laute der Dorftiere (401, Chef 28.10., 22:0x: „die Geräusche für alle Tiere, die jetzt hier rumstehen, auch mindestens 3“):
 Ziege meckert und rupft Gras, Kaninchen knabbert (das Klopfen ist raus, Chef 29.10., 10:52: „nicht tauglich“). Die Hühner haben
-ihre Laute seit 83c (huehner.py). Alle CC0 (QUELLEN.md, 401).
+ihre Laute seit 83c (huehner.py). Der Dorfhund (Auftrag 23, 24.12.) nutzt Bellen, leiseres Hecheln (180 Hz-Hochpass), Winseln und
+Knurren aus den geprüften CC0-Aufnahmen (ohne Schnüffeln). Alle CC0 (QUELLEN.md, 401).
 
     python3 tools/klang/dorftiere.py <ordner mit den Aufnahmen> <ziel>     # WAV-Proben zum Anhören
-    python3 tools/klang/dorftiere.py <ordner mit den Aufnahmen> --spiel    # nach godot/daten/klang/sfx (goat_*, rabbit_*)
+    python3 tools/klang/dorftiere.py <ordner mit den Aufnahmen> --spiel    # nach godot/daten/klang/sfx (goat_*, rabbit_*, dog_*)
+    python3 tools/klang/dorftiere.py --hund                                # erzeugt dog_*.ogg in godot/daten/klang/sfx per ffmpeg
 
 Aufnahmen (tools/klang/holen.sh): BigSoundBank (Joseph Sardin, CC0) 0279/0280 „Bleating goat #1/#2“, 1380/1381 „Goat #1/#2“,
-0990 „Horse eating grass #2“, 0185 „Rat nibbling“.
+0990 „Horse eating grass #2“, 0185 „Rat nibbling“; Hund (Auftrag 23): ghoul_angriff_2, idle_ghoul_2, wolf_tod_1, idle_wolf_2.
 """
-import sys, os, subprocess, numpy as np
+import sys, os, subprocess
+
+SFX_DIR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "godot", "daten", "klang", "sfx"))
+HUND_QUELLEN = {
+    "dog_bark": ("ghoul_angriff_2.ogg", 1.26, 0.0),
+    "dog_pant": ("idle_ghoul_2.ogg", 1.26, 180.0),
+    "dog_whine": ("wolf_tod_1.ogg", 1.19, 0.0),
+    "dog_growl": ("idle_wolf_2.ogg", 1.20, 0.0),
+}
+
+
+def baue_hund_ogg(sfx=SFX_DIR):
+    for name, (src, tempo, hp_hz) in HUND_QUELLEN.items():
+        q = os.path.join(sfx, src)
+        if not os.path.isfile(q):
+            raise FileNotFoundError(q)
+        flt = [f"asetrate=44100*{tempo}", "aresample=44100"]
+        if hp_hz > 0.0:
+            flt.append(f"highpass=f={hp_hz:g}:poles=2")
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-y", "-i", q, "-af", ",".join(flt),
+             "-ac", "1", "-ar", "44100", "-c:a", "libvorbis", "-q:a", "4",
+             "-map_metadata", "-1", os.path.join(sfx, f"{name}_1.ogg")],
+            check=True,
+        )
+
+
+if len(sys.argv) == 2 and sys.argv[1] == "--hund":
+    baue_hund_ogg()
+    print("Hundelaute nach", SFX_DIR)
+    sys.exit(0)
+
+import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from klang import *
+
 D, OUT = sys.argv[1], sys.argv[2]
 if OUT != "--spiel": os.makedirs(OUT, exist_ok=True)
 L = lambda n: load(os.path.join(D, f"bsb_{n}.mp3"))
@@ -52,13 +87,14 @@ LEISE = {"goat_graze": -30, "rabbit_munch": -32}
 def finish(name, x): return x if name.startswith("cat_") else norm(trim(x, -55), -1.0, LEISE.get(name, -22))
 
 if OUT == "--spiel":
-    sfx = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "godot", "daten", "klang", "sfx")
+    sfx = SFX_DIR
     for name, takes in S.items():
         for i, x in enumerate(takes):
             tmp = os.path.join(sfx, "_tmp.wav"); write(tmp, finish(name, x))
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-ac", "1", "-ar", "44100", "-c:a", "libvorbis", "-q:a", "4",
                             "-map_metadata", "-1", os.path.join(sfx, f"{name}_{i + 1}.ogg")], check=True)
             os.remove(tmp)
+    baue_hund_ogg(sfx)
     print("Tierlaute nach", os.path.normpath(sfx)); sys.exit(0)
 for name, takes in S.items():
     for i, x in enumerate(takes): write(os.path.join(OUT, f"{name}_{i + 1}.wav"), finish(name, x))

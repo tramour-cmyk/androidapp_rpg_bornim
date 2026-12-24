@@ -344,6 +344,66 @@
      ]
     ]
    }
+  },
+  "hund": {
+   "name": {
+    "de": "Hund",
+    "en": "Dog"
+   },
+   "pause": [
+    4.0,
+    9.0
+   ],
+   "fressen": 0.0,
+   "flieht": false,
+   "einzeln": true,
+   "stellen": {
+    "village": [
+     [
+      24,
+      10
+     ],
+     [
+      30,
+      7
+     ],
+     [
+      19,
+      9
+     ]
+    ]
+   },
+   "verhalten": {
+    "schlaf_s": [
+     10.0,
+     16.0
+    ],
+    "sitz_s": [
+     2.5,
+     4.5
+    ],
+    "wedel_s": [
+     2.0,
+     3.5
+    ],
+    "steh_s": [
+     1.5,
+     3.0
+    ],
+    "warte_blockiert_s": 0.5,
+    "schlaf_blick": [
+     0.4,
+     -0.8,
+     0.2
+    ],
+    "wedel_abstand": 2.5,
+    "dauern": {
+     "Aufstehen": 2.5,
+     "Strecken": 2.5,
+     "Hinsetzen": 0.967,
+     "Hinlegen": 2.0
+    }
+   }
   }
  },
  "vorsicht": {
