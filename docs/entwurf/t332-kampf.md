@@ -1,5 +1,5 @@
 # Kampf · Build 332 · Version folgt · Neuer Kampf am Handy · PR folgt
-Kampf · Gemini-Kampf, Rendsburg, Offenbach, Osnabrück, Passau · Bau · Stuttgart · 24.12., 13:10 · APK folgt
+Kampf · Gemini-Kampf, Rendsburg, Offenbach, Osnabrück, Passau · Bau · Stuttgart · 24.12., 12:53 · APK folgt
 
 Auftrag: Chef 24.12., Release-Plan Kapitel 1, Entscheidung 1 („Nummer 1 ja, halte das nach.“ zur Frage „Handy-Testbuild jetzt auf heutigem `main`?“). Chef 23.12. im Chat an Sokrates: „Ja, das können wir so machen und wir können ja da auch dann konkret für mich in einem Testbild einfach Prüfungen vorsehen, damit ich das auch mal sehen kann und spielen kann. Dann sehe ich doch am besten, ob es klappt oder nicht klappt.“ Darum Bewegung hier als Handy-Zeilen: der Chef will sie spielen.
 
