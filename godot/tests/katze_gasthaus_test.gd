@@ -1,7 +1,7 @@
 extends SceneTree
 # Gasthaus-Katze: steht im Gasthaus („inn“) auf begehbarem Boden, wechselt ueber die drei Plaetze
-# aus figuren/katze-info.json (Kamin, Fass, Raummitte), nutzt alle 8 Clips inkl.
-# Sitzen -> Hinlegen -> Schlafen -> Aufstehen -> Strecken -> Gehen + Hinsetzen, nutzt dieselbe
+# aus figuren/katze-info.json (Kamin, Fass, Raummitte), nutzt alle 9 Clips inkl.
+# Sitzen -> Putzen -> Sitzen -> Hinlegen -> Schlafen -> Aufstehen -> Strecken -> Gehen + Hinsetzen, nutzt dieselbe
 # Nacht-Fuellung und Tusche-Kontur wie Dorfbewohner, laeuft nie durch Tisch („Y“), Tresen („K“)
 # oder Unbegehbares, und faellt bei fehlendem Wert in katze-info.json sofort durch.
 # Aufruf: im Ordner godot mit -s res://tests/katze_gasthaus_test.gd
@@ -36,7 +36,7 @@ func _initialize() -> void:
 		for c: String in Gasthausleben.CLIPS:
 			if not g.anim.has_animation(c):
 				alle_clips_da = false
-	pruefe(alle_clips_da, "alle 8 Katzen-Clips vorhanden")
+	pruefe(alle_clips_da, "alle 9 Katzen-Clips vorhanden")
 	pruefe(g.plaetze.size() == 3, "alle 3 Schlafplaetze im Gasthaus begehbar")
 	for p: Vector2i in g.plaetze:
 		var z: String = k.zeichen(p)
@@ -97,19 +97,22 @@ func _initialize() -> void:
 		and gesehene_zustaende.has(Gasthausleben.Zustand.GEHEN)
 		and gesehene_zustaende.has(Gasthausleben.Zustand.HINSETZEN)
 		and gesehene_zustaende.has(Gasthausleben.Zustand.SITZEN)
+		and gesehene_zustaende.has(Gasthausleben.Zustand.PUTZEN)
 		and gesehene_zustaende.has(Gasthausleben.Zustand.HINLEGEN)
 	)
-	pruefe(ablauf_ok, "alle Zustaende inkl. Aufstehen, Strecken, Hinsetzen, Sitzen, Hinlegen, Schlafen durchlaufen")
+	pruefe(ablauf_ok, "alle Zustaende inkl. Aufstehen, Strecken, Hinsetzen, Sitzen, Putzen, Hinlegen, Schlafen durchlaufen")
 	var erwartete_folge := [
 		"%d->%d" % [Gasthausleben.Zustand.SCHLAFEN, Gasthausleben.Zustand.AUFSTEHEN],
 		"%d->%d" % [Gasthausleben.Zustand.AUFSTEHEN, Gasthausleben.Zustand.STRECKEN],
 		"%d->%d" % [Gasthausleben.Zustand.STRECKEN, Gasthausleben.Zustand.GEHEN],
 		"%d->%d" % [Gasthausleben.Zustand.GEHEN, Gasthausleben.Zustand.HINSETZEN],
 		"%d->%d" % [Gasthausleben.Zustand.HINSETZEN, Gasthausleben.Zustand.SITZEN],
+		"%d->%d" % [Gasthausleben.Zustand.SITZEN, Gasthausleben.Zustand.PUTZEN],
+		"%d->%d" % [Gasthausleben.Zustand.PUTZEN, Gasthausleben.Zustand.SITZEN],
 		"%d->%d" % [Gasthausleben.Zustand.SITZEN, Gasthausleben.Zustand.HINLEGEN],
 		"%d->%d" % [Gasthausleben.Zustand.HINLEGEN, Gasthausleben.Zustand.SCHLAFEN],
 	]
-	pruefe(erwartete_folge.all(func(u: String) -> bool: return u in uebergaenge), "Uebergangsfolge Sitzen->Hinlegen->Schlafen->Aufstehen->Strecken->Gehen->Hinsetzen->Sitzen geprueft")
+	pruefe(erwartete_folge.all(func(u: String) -> bool: return u in uebergaenge), "Uebergangsfolge Sitzen->Putzen->Sitzen->Hinlegen->Schlafen->Aufstehen->Strecken->Gehen->Hinsetzen->Sitzen geprueft")
 
 	# Gegenprobe mit Held auf einer typischen Wegkachel (Teppich 4,5): weicht aus ohne Tisch/Tresen zu beruehren.
 	held.position = k.kachel_pos(Vector2i(4, 5))
@@ -127,7 +130,7 @@ func _initialize() -> void:
 	var pflicht_ohne_default := [
 		"gehen_m_je_s", "gehen_faktor", "dreh_rad_je_s", "schritt_blende_s",
 		"nacht_fuellung", "warte_blockiert_s", "atem_seed", "schlaf_s", "sitz_s",
-		"tiefster_punkt_m", "Aufstehen", "Hinlegen", "Hinsetzen", "Strecken"
+		"putz_s", "putz_chance", "tiefster_punkt_m", "Aufstehen", "Hinlegen", "Hinsetzen", "Putzen", "Strecken"
 	]
 	var fehl_abgewiesen := true
 	for schluessel: String in pflicht_ohne_default:

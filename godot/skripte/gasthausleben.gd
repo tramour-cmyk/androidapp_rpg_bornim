@@ -7,16 +7,16 @@ extends Node3D
 
 const DATEI := "res://figuren/gasthaus_katze.glb"
 const INFO_DATEI := "res://figuren/katze-info.json"
-const CLIPS: Array[String] = ["Stehen", "Gehen", "Hinsetzen", "Sitzen", "Hinlegen", "Schlafen", "Aufstehen", "Strecken"]
+const CLIPS: Array[String] = ["Stehen", "Gehen", "Hinsetzen", "Sitzen", "Putzen", "Hinlegen", "Schlafen", "Aufstehen", "Strecken"]
 const SCHLEIFEN: Array[String] = ["Stehen", "Gehen", "Sitzen", "Schlafen"]
-const EINMAL_CLIPS: Array[String] = ["Hinsetzen", "Hinlegen", "Aufstehen", "Strecken"]
+const EINMAL_CLIPS: Array[String] = ["Hinsetzen", "Putzen", "Hinlegen", "Aufstehen", "Strecken"]
 const PFLICHT_FELDER: Array[String] = [
 	"tier", "plaetze", "blick_plaetze", "gehen_m_je_s", "gehen_faktor",
 	"dreh_rad_je_s", "schritt_blende_s", "nacht_fuellung", "warte_blockiert_s",
-	"atem_seed", "schlaf_s", "sitz_s", "tiefster_punkt_m"
+	"atem_seed", "schlaf_s", "sitz_s", "putz_s", "putz_chance", "tiefster_punkt_m"
 ]
 
-enum Zustand { SCHLAFEN, AUFSTEHEN, STRECKEN, STEHEN, GEHEN, HINSETZEN, SITZEN, HINLEGEN }
+enum Zustand { SCHLAFEN, AUFSTEHEN, STRECKEN, STEHEN, GEHEN, HINSETZEN, SITZEN, PUTZEN, HINLEGEN }
 
 var karte: Karte
 var held: Node3D
@@ -45,6 +45,8 @@ var blende_s := 0.0
 var nacht_fuellung := 0.0
 var warte_blockiert_s := 0.0
 var tiefster: Dictionary = {}
+var putz_chance := 0.0
+var _geputzt_hier := false
 var spielt := ""
 
 
@@ -92,7 +94,9 @@ static func pruefe_daten(d: Dictionary) -> Array[String]:
 			fehlt.append(k)
 	if not _ist_zahl(d["atem_seed"]):
 		fehlt.append("atem_seed")
-	for k: String in ["schlaf_s", "sitz_s"]:
+	if not _ist_zahl(d["putz_chance"]) or float(d["putz_chance"]) < 0.0 or float(d["putz_chance"]) > 1.0:
+		fehlt.append("putz_chance")
+	for k: String in ["schlaf_s", "sitz_s", "putz_s"]:
 		var b: Variant = d[k]
 		if not (b is Array) or (b as Array).size() < 2 or not _ist_zahl(b[0]) or not _ist_zahl(b[1]) or float(b[0]) <= 0.0 or float(b[1]) < float(b[0]):
 			fehlt.append(k)
@@ -142,6 +146,7 @@ func _einrichten(daten_ersatz: Variant = null) -> void:
 	blende_s = float(daten["schritt_blende_s"])
 	nacht_fuellung = float(daten["nacht_fuellung"])
 	warte_blockiert_s = float(daten["warte_blockiert_s"])
+	putz_chance = float(daten["putz_chance"])
 	tiefster = daten["tiefster_punkt_m"]
 	var seed_wert: int = int(daten["atem_seed"])
 	zufall.seed = seed_wert
@@ -223,6 +228,7 @@ func _setze_strecken() -> void:
 
 func _setze_hinsetzen() -> void:
 	zustand = Zustand.HINSETZEN
+	_geputzt_hier = false
 	uhr = _clip_laenge("Hinsetzen")
 	_spiele("Hinsetzen", 1.0)
 
@@ -231,6 +237,14 @@ func _setze_sitzen() -> void:
 	zustand = Zustand.SITZEN
 	uhr = _dauer_bereich("sitz_s")
 	_spiele("Sitzen", 1.0)
+
+
+func _setze_putzen() -> void:
+	zustand = Zustand.PUTZEN
+	_geputzt_hier = true
+	var dauer: float = _dauer_bereich("putz_s")
+	uhr = dauer
+	_spiele("Putzen", _clip_laenge("Putzen") / dauer)
 
 
 func _setze_hinlegen() -> void:
@@ -335,7 +349,15 @@ func schritt(dt: float) -> void:
 			rotation.y = Leute.drehe(rotation.y, _blick_fuer(platz_idx), dreh_rad_je_s * dt)
 			uhr -= dt
 			if uhr <= 0.0:
-				_setze_hinlegen()
+				if not _geputzt_hier and zufall.randf() < putz_chance:
+					_setze_putzen()
+				else:
+					_setze_hinlegen()
+		Zustand.PUTZEN:
+			rotation.y = Leute.drehe(rotation.y, _blick_fuer(platz_idx), dreh_rad_je_s * dt)
+			uhr -= dt
+			if uhr <= 0.0:
+				_setze_sitzen()
 		Zustand.HINLEGEN:
 			rotation.y = Leute.drehe(rotation.y, _blick_fuer(platz_idx), dreh_rad_je_s * dt)
 			uhr -= dt
