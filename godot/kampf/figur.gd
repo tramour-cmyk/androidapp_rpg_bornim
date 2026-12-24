@@ -2323,6 +2323,9 @@ func _face_sanft() -> void:
 	_face(Vector3.ZERO, true)
 	var dw := wrapf(rotation.y - r0, -PI, PI)
 	rotation.y = r0
+	var nach_ebene := _ebene_passt(gegner_ruhe())
+	if nach_ebene and _ist_ebene_gesperrt():
+		dreh_gesperrt_bild = Engine.get_process_frames()
 	# 2199 (Chef 02.12., 21:37: „Drehen mit Schritten“; Weg aus 2179, Leute.WENDE_AB): unter DREH_RUHE bleibt der Rumpf stehen, nur
 	# der Hals blickt (neck.want); vorher drehte er dort ohne Tritte mit 40°/s, unter 0,5° in einem Bild
 	if absf(rad_to_deg(dw)) < DREH_RUHE and halt == null and not _hat_kopf():
@@ -2337,9 +2340,6 @@ func _face_sanft() -> void:
 	# Konrad 14.12. (wolf_mess_438 „Wolf in Wolf“, am Rechner gemessen: Lage wie die Ebene, Blick bis 8° daneben, das Heck des Wolfs
 	# im Nachbarn): ein Gegner mit Blick der Ebene dreht in Ruhe ganz dorthin, mit Tritten, ohne eigene Prüfung des Bilds; die Ebene
 	# hat die Drehung geprüft (blicke_jetzt). Chef 11.12., 08:26/08:28: „Die Ebene rechnet, das 3D-Bild zeigt nur“
-	var nach_ebene := _ebene_passt(gegner_ruhe())
-	if nach_ebene and _ist_ebene_gesperrt():
-		dreh_gesperrt_bild = Engine.get_process_frames()
 	if absf(rad_to_deg(dw)) >= (1.0 if nach_ebene else DREH_RUHE):
 		# 438 (wolf_mess_438: Wolf 3 drehte in Ruhe 82° zu seinem Ziel und schwenkte den Rumpf in den Anlauf von Wolf 1): nur, wenn
 		# der Rumpf dabei frei bleibt, auch gegen die Bahnen der Laufenden; sonst blickt nur der Hals (neck.want)
