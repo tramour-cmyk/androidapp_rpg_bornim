@@ -14,6 +14,7 @@ G = os.path.join(REPO, 'godot')
 LISTE = os.path.join(G, 'tests', 'logik.txt')
 GODOT = os.path.expanduser('~/godot/godot')
 ZEIT = 120  # je Test höchstens (die langsamsten der Liste brauchen etwa 40 s)
+EINZELN = {'ansage_946', 'dreh_2065', 'brs_kampf_478'}  # Langläufer einzeln (volle CPU, Grenzen unverändert)
 
 
 def liste():
@@ -104,8 +105,10 @@ def main():
     vorbereiten()
     vor = set(os.listdir(G))
     ablage = tempfile.mkdtemp(prefix='logik-ablage-')
+    parallel = [n for n in namen if n not in EINZELN]
+    einzeln = [n for n in namen if n in EINZELN]
     with ThreadPoolExecutor(os.cpu_count() or 2) as ex:
-        res = list(ex.map(lambda n: lauf(n, befehle[n], ablage), namen))
+        res = list(ex.map(lambda n: lauf(n, befehle[n], ablage), parallel))
     # Unter Last nebeneinander kann ein zeitkritischer Test kippen (13.11.: eingebung_840 zweimal im ersten Lauf nach dem
     # Klonen); rote einmal allein wiederholen, grün allein heißt „wackelig“ (genannt, nicht rot; auf dem Bauserver laufen sie einzeln)
     rot = []
@@ -117,6 +120,8 @@ def main():
             print('WACKELIG %s (nebeneinander Exit %s, allein grün)' % (r[0], r[1]))
         else:
             rot.append(r2)
+    einzeln_res = [lauf(n, befehle[n], ablage) for n in einzeln]
+    rot.extend(r for r in einzeln_res if r[1] != 0)
     for f in set(os.listdir(G)) - vor:  # Protokolle der Testzeilen (tee x.log) nicht im Arbeitsordner lassen
         if f.endswith('.log'):
             os.remove(os.path.join(G, f))
@@ -126,7 +131,8 @@ def main():
     for name, rc, s, out in gemeldet + rot:
         print('%s %s (Exit %s, %.0f s):' % ('MELDET' if name in meldend else 'ROT', name, rc, s))
         print('\n'.join('    ' + z for z in out.strip().splitlines()[-12:]))
-    print('LOGIK %d gut, %d rot, %d meldend rot (%.0f s)' % (len(res) - len(rot) - len(gemeldet), len(rot), len(gemeldet),
+    gesamt = len(res) + len(einzeln_res)
+    print('LOGIK %d gut, %d rot, %d meldend rot (%.0f s)' % (gesamt - len(rot) - len(gemeldet), len(rot), len(gemeldet),
                                                           time.time() - t0))
     sys.exit(1 if rot else 0)
 
