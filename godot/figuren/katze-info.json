@@ -1,0 +1,90 @@
+{
+ "rot": {
+  "fps": 30,
+  "fell": "rot",
+  "dreiecke": 6152,
+  "knochen": 27,
+  "quelle": "Rote Gasthaus-Katze R4c (Eigenbau, 5 Clips, Schlafen neu + Augen zu)",
+  "hoehe_m": 0.345,
+  "laenge_m": 0.64,
+  "breite_m": 0.141,
+  "gehen_m_je_s": 0.25,
+  "karte": "inn",
+  "plaetze": [
+   [5, 2],
+   [1, 4],
+   [6, 3]
+  ],
+  "blick_plaetze": [
+   -2.4,
+   0.8,
+   2.2
+  ],
+  "schlaf_s": [
+   10.0,
+   16.0
+  ],
+  "sitz_s": [
+   2.0,
+   3.5
+  ],
+  "wach_s": [
+   0.6,
+   1.2
+  ],
+  "gehen_faktor": 1.4,
+  "dreh_rad_je_s": 3.0,
+  "warte_blockiert_s": 0.4,
+  "atem_seed": 70,
+  "nacht_fuellung": 0.42,
+  "schritt_blende_s": 0.2,
+  "tiefster_punkt_m": {
+   "Stehen": -0.0,
+   "Gehen": -0.0,
+   "Sitzen": -0.0,
+   "Schlafen": -0.0001,
+   "Strecken": -0.0
+  },
+  "bewegungen": [
+   "Gehen",
+   "Schlafen",
+   "Sitzen",
+   "Stehen",
+   "Strecken"
+  ],
+  "Stehen": 3.0,
+  "Gehen": 0.8,
+  "Sitzen": 3.0,
+  "Schlafen": 4.0,
+  "Strecken": 3.0,
+  "weg": {
+   "Gehen": [
+    [0.0, 0.0],
+    [0.0, 0.0083],
+    [0.0, 0.0167],
+    [0.0, 0.025],
+    [0.0, 0.0333],
+    [0.0, 0.0417],
+    [0.0, 0.05],
+    [0.0, 0.0583],
+    [0.0, 0.0667],
+    [0.0, 0.075],
+    [0.0, 0.0833],
+    [0.0, 0.0917],
+    [0.0, 0.1],
+    [0.0, 0.1083],
+    [0.0, 0.1167],
+    [0.0, 0.125],
+    [0.0, 0.1333],
+    [0.0, 0.1417],
+    [0.0, 0.15],
+    [0.0, 0.1583],
+    [0.0, 0.1667],
+    [0.0, 0.175],
+    [0.0, 0.1833],
+    [0.0, 0.1917],
+    [0.0, 0.2]
+   ]
+  }
+ }
+}

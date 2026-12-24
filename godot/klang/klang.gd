@@ -1102,6 +1102,7 @@ const TIERLAUT := {
 	# 591: das fliehende Kaninchen huscht hoerbar durchs Gras (Schritt im Gras, hoch); Klopfen bleibt raus
 	"kaninchen": {"fressen": ["rabbit_munch", 0.2, 2500.0, 4000.0],
 		"held": [["step_grass", 0.7, 1.7], ["step_grass", 0.65, 1.9, 0.12], ["step_grass", 0.6, 1.8, 0.24], ["step_grass", 0.5, 2.0, 0.36]]},
+	# "katze": im Bestand (godot/daten/klang/sfx, tools/klang, Kaufmodelle) existiert kein CC0-Katzenlaut; nichts aus dem Netz geholt. Sobald CC0-Aufnahmen vorliegen, hier eintragen und _katze in figuren.json freischalten.
 }
 var _tiere := {}                         # Tier (Knoten) -> {pause, nah, fressen_ms, ruf_ms}
 var _tiere_suche := 0.0
