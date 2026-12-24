@@ -1129,12 +1129,17 @@ static func _anlegen(ecken: PackedVector3Array, feld: Dictionary, hoch: Vector3,
 			var p := t * ecken[i]
 			var k := Vector2i(floori(p.x / 0.015), floori(p.y / 0.015))
 			var l := INF
-			for dx in [-1, 0, 1]:
-				for dy in [-1, 0, 1]:
-					var z = feld.get(k + Vector2i(dx, dy))
-					if z == null: continue
-					for zz in z:
-						if zz > p.z: l = minf(l, zz - p.z)
+			var z0 = feld.get(k)
+			if z0 != null:
+				for zz in z0:
+					if zz > p.z: l = minf(l, zz - p.z)
+			if l == INF:
+				for dx in [-1, 0, 1]:
+					for dy in [-1, 0, 1]:
+						var z = feld.get(k + Vector2i(dx, dy))
+						if z == null: continue
+						for zz in z:
+							if zz > p.z: l = minf(l, zz - p.z)
 			luft[i] = l; min_l = minf(min_l, l)
 		if min_l == INF: continue
 		var schub := min_l - ANLIEGEN
@@ -1159,8 +1164,8 @@ static func _anlegen(ecken: PackedVector3Array, feld: Dictionary, hoch: Vector3,
 # in der Ebene der äußerste Punkt des Körpers mit Kleidung (Ruhelage, ohne Arme) und GURT_LUFT darüber; am Knochen spine_03 wie Köcher
 # und Bogen. gurt_punkte gibt die Mittellinie (für den Test gurt_531)
 const GURT_BREIT := 0.038
-const GURT_LUFT := 0.012
-const GURT_SCHULTER := 0.13   # 531.2: 0,085 lief über den Ausschnitt des Kleids (3 cm Luft über der Haut)
+const GURT_LUFT := 0.020
+const GURT_SCHULTER := 0.115  # 531.2: 0,085 lief über den Ausschnitt des Kleids (3 cm Luft über der Haut); 0,13 an Ärmelkappe (2,2 cm)
 const GURT_UNTEN := 0.28   # 531.2: rechte Seite über der Hüfte; mit 0,34 lief der Riemen unten durch den abstehenden Rock (schweben_531)
 static func gurt_punkte(pts: PackedVector3Array, hals_y: float, unten_y: float, breite := 0.21, drunter := 0.2) -> Array:
 	var koerper := PackedVector3Array()
@@ -1267,7 +1272,7 @@ static func gurt_huelle(pts: PackedVector3Array, hals_y: float, unten_y: float, 
 	for q in schnitt:
 		if q.y > hals_y + 0.1 or q.y < b.y - 0.1: continue
 		var v := q - c
-		if absf(v.dot(n)) > 0.015: continue
+		if absf(v.dot(n)) > 0.025: continue
 		flach.append(Vector2(v.dot(u), v.z))
 	if flach.size() < 8: return [[], n]
 	# Umriss: je Grad um die Mitte der äußerste Punkt (Lücken linear dazwischen); dann straff: eine Ecke, die weniger als MULDE hinter der
@@ -1295,8 +1300,8 @@ static func gurt_huelle(pts: PackedVector3Array, hals_y: float, unten_y: float, 
 	for i in FELDER:
 		var wi := (i + 0.5) / FELDER * TAU
 		poly.append(mz + Vector2(cos(wi), sin(wi)) * float(r[i]))
-	const MULDE := 0.008
-	for runde in 40:
+	const MULDE := 0.045
+	for runde in 160:
 		var raus := false
 		var rest := []
 		var kk := poly.size()
@@ -1357,12 +1362,16 @@ static func ruecken_gurt(m: Node3D, sk: Skeleton3D, bi: int, brust: Transform3D,
 	var kinv := ks.affine_inverse()
 	var k := linie.size()
 	var rumpf := ks * (lagen[maxi(sk.find_bone("spine_02"), 0)] as Transform3D).origin
-	var mitte_ring := Vector3.ZERO
-	for q in linie: mitte_ring += q
-	mitte_ring /= maxf(1.0, linie.size())
+	var min_z_je_y := {}
+	for q in koerper:
+		if absf(q.x) < 0.14 and q.z > -0.14:
+			var yb := roundi(q.y / 0.04)
+			min_z_je_y[yb] = minf(float(min_z_je_y.get(yb, INF)), q.z)
 	for i in k:
 		var p0: Vector3 = linie[i]; var p1: Vector3 = linie[(i + 1) % k]
-		if p0.z < float(ruecken.call(p0.y)) + 0.12 or p1.z < float(ruecken.call(p1.y)) + 0.12: continue   # hinten liegen Köcher und Umhang darüber
+		var z_cut0: float = maxf(float(ruecken.call(p0.y)), float(min_z_je_y.get(roundi(p0.y / 0.04), -9.0)))
+		var z_cut1: float = maxf(float(ruecken.call(p1.y)), float(min_z_je_y.get(roundi(p1.y / 0.04), -9.0)))
+		if p0.z < z_cut0 + 0.12 or p1.z < z_cut1 + 0.12: continue   # hinten liegen Köcher und Umhang darüber
 		# 531.2: der Riemen liegt flach am Körper: Fläche nach außen von der Rumpfachse (waagrecht, über der Schulter nach oben), Breite quer
 		# dazu; mit der Breite quer zur Ebene stand er an den Flanken wie eine Flosse ab
 		# Fläche des Körpers: Mittel aus der Normale des Umrisses in der Ebene (über der Schulter nach oben, vorn nach vorn) und waagrecht
@@ -1370,7 +1379,7 @@ static func ruecken_gurt(m: Node3D, sk: Skeleton3D, bi: int, brust: Transform3D,
 		var pm := (p0 + p1) * 0.5
 		var tang := (p1 - p0).normalized()
 		var im_umriss := n.cross(tang).normalized()
-		if im_umriss.dot(pm - mitte_ring) < 0.0: im_umriss = -im_umriss
+		if im_umriss.dot(pm - rumpf) < 0.0: im_umriss = -im_umriss
 		var waag := Vector3(pm.x - rumpf.x, 0.0, pm.z - rumpf.z).normalized()
 		var aussen := (im_umriss + waag * 0.6).normalized()
 		var quer := (p1 - p0).cross(aussen).normalized()
