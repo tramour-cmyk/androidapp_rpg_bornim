@@ -29,6 +29,7 @@ arena_15892
 ebene_2188
 schwung_2012
 treffer_koerper_438a
+waffen_reichweite_33
 abstand_2170_code
 nahziel_15896
 ansage_1603

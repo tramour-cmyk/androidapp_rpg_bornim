@@ -623,10 +623,21 @@ func platz_finden(f: Figur, t: Figur, a: Dictionary) -> Vector2:
 					lo = m
 				else:
 					hi = m
-			var p := t.p + d * (hi + _hinein(f, t, a, d, hi))
+			var rein := _hinein(f, t, a, d, hi)
+			var p := t.p + d * (hi + rein)
 			f.p = p
 			f.blick = (-d).angle()
 			var ok := trifft(f, a, t) and frei_fuer(f, kapsel(f)) and im_rand(kapsel(f))
+			if ok and _stoesst(f) and not _reicht_hier(f, t):
+				var sx := float(W()["vorstoss"]["reicht_m"])
+				var x := rein - sx
+				while x >= -GLEICH:
+					var px := t.p + d * (hi + maxf(x, 0.0))
+					f.p = px
+					if trifft(f, a, t) and frei_fuer(f, kapsel(f)) and im_rand(kapsel(f)) and _reicht_hier(f, t):
+						p = px
+						break
+					x -= sx
 			f.p = alt_p
 			f.blick = alt_b
 			if ok:
@@ -730,7 +741,7 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 	# (9) 169 B: Held, Gefährten und (Chef 17.12., 22:09 „198, ja.“) Gegner gehen weiter an ihren Platz, solange von hier kein Hieb
 	# den Körper erreicht (_reicht_hier)
 	while rest > 0 and (not trifft(f, a, t) or (bis_platz and f.p.distance_to(platz) > 0.5 * float(W()["schritt_m"]))
-			or (platz != Vector2.INF and f.p.distance_to(platz) > 0.5 * float(W()["schritt_m"]) and not _reicht_hier(f, t))):
+			or (platz != Vector2.INF and f.p.distance_to(platz) > GLEICH and not _reicht_hier(f, t))):
 		# Schritt 3: steht ein Hindernis oder eine Wand auf der Geraden zum Platz, geht er den kürzesten freien Weg darum herum
 		# (Regelseite 5: „kürzester freier Weg“); auf dem Umweg darf ein Schritt vom Ziel wegführen
 		var zw := _umweg(f, ziel, t)
@@ -1595,7 +1606,6 @@ func _stoss_roh(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, l
 			if form_luecke(spr, leib_t) <= soll:
 				if frei_fuer(f, kapsel_bei(f, qr, fb), mit_form) and form_luecke(form_bei(leib_roh, qr, fb) + spr, andere) >= luft and form_luecke(spr, hind) >= luft:
 					return [wr, form_luecke(spr, leib_t), form_luecke(spr, schild), form_luecke(spr, waffe)]
-				break
 			wr -= fein
 	if not da:
 		w = best
