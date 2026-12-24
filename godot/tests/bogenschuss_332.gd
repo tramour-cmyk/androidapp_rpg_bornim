@@ -6,8 +6,9 @@
 #   gerade Sehne), danach wieder das ganze Netz.
 #   Die gezeichnete Sehne reicht dabei von den Spitzen des Bogens bis an die Zughand (sehne_naehe_m).
 # 3 Start: im ersten Bild des Flugs liegt die Nocke höchstens GRENZE_M von ihrer Lage im letzten Bild auf der Sehne.
-# 4 Am Bogen (Chef: er fliegt los, „nämlich am Bogen“): im Bild des Lösens liegt der Griff des Bogens zwischen Nocke und Spitze,
-#   höchstens am_bogen_quer_m neben der Pfeillinie, und die Spitze ragt höchstens ueber_bogen_m über ihn hinaus.
+# 4 Am Bogen (Chef: er fliegt los, „nämlich am Bogen“): auf der Sehne und im ersten Bild des Flugs liegt der Griff des Bogens
+#   höchstens am_bogen_quer_m neben der Linie des Pfeils; beim Start liegt er zwischen Nocke und Spitze, und die Spitze ragt
+#   höchstens ueber_bogen_m über ihn hinaus.
 # 5 Zughand (Chef 24.12., Punkt 4; tools/blender348/v3/zugarm.py): solange der Pfeil fliegt, steigt die Zughand höchstens
 #   zughand_steigt_m über ihre Höhe im Bild des Lösens (die gekaufte Bewegung hob sie 20 cm über den Kopf).
 # Mit BOGEN_WER=spaeher für den Goblin-Späher (schuss.gd), Kämpfer gegen Späher: 3 (Start an der Lage auf der Sehne), 4 (am Bogen)
@@ -31,6 +32,7 @@ var regel := {}
 var am_bogen := {}     # Lage im letzten Bild auf der Sehne: quer, laengs, ueber (m)
 var weit_quer := 0.0
 var weit_ueber := 0.0
+var weit_sehne := 0.0
 var hand_los := INF     # Höhe der Zughand im ersten Bild des Flugs
 var weit_steigt := 0.0
 
@@ -44,19 +46,22 @@ func _falsch(text: String) -> void:
 	print("FEHLER %s" % text)
 
 
-## Prüfung 4 im ersten Bild des Flugs von [pf]: Lage des Bogengriffs von [fg] zum Start des Flugs (Nocke pf.von, Richtung zum
-## Ende der Bahn): quer zur Pfeillinie, längs ab der Nocke, Überstand der Spitze (m)
-func _pruefe_am_bogen(pf: Variant, fg: Variant) -> void:
-	var r: Vector3 = (pf.ende - pf.von).normalized()
-	var v: Vector3 = fg.cast_point() - pf.von
-	var laengs: float = v.dot(r)
-	am_bogen = {"quer": (v - r * laengs).length(), "laengs": laengs, "ueber": pf.lang - laengs}     # im Flug ist pf.lang die ganze Länge (kampf_ui.gd _los)
+## Prüfung 4 im ersten Bild des Flugs von [pf]: Lage des Bogengriffs von [fg] zum fliegenden Pfeil. quer: Abstand des Griffs von
+## der Linie des Pfeils, wie er in diesem Bild liegt; längs ab dem Start (pf.von) in der Richtung, in der er losgeflogen ist;
+## Überstand der Spitze über den Griff beim Start (m)
+func _pruefe_am_bogen(pf: Variant, fg: Variant, grenze: float) -> void:
+	var r: Vector3 = -pf.global_transform.basis.z.normalized()
+	var v: Vector3 = fg.cast_point() - pf.global_position
+	var weg: Vector3 = pf.global_position - pf.von
+	var r0: Vector3 = weg.normalized() if weg.length() > 0.001 else r
+	var laengs: float = (fg.cast_point() - pf.von).dot(r0)
+	am_bogen = {"quer": (v - r * v.dot(r)).length(), "laengs": laengs, "ueber": pf.lang - laengs}     # im Flug ist pf.lang die ganze Länge (kampf_ui.gd _los)
 	weit_quer = maxf(weit_quer, float(am_bogen["quer"]))
 	weit_ueber = maxf(weit_ueber, float(am_bogen["ueber"]))
 	if float(am_bogen["laengs"]) <= 0.0 or float(am_bogen["ueber"]) < 0.0:
 		_falsch("beim Lösen liegt der Bogen nicht zwischen Nocke und Spitze (Griff %.0f cm vor der Nocke, Spitze %.0f cm über dem Griff)" % [float(am_bogen["laengs"]) * 100.0, float(am_bogen["ueber"]) * 100.0])
-	if float(am_bogen["quer"]) > float(regel["am_bogen_quer_m"]):
-		_falsch("beim Lösen liegt der Pfeil %.1f cm neben dem Griff des Bogens (höchstens %.0f cm)" % [float(am_bogen["quer"]) * 100.0, float(regel["am_bogen_quer_m"]) * 100.0])
+	if float(am_bogen["quer"]) > grenze:
+		_falsch("beim Lösen liegt der Pfeil %.1f cm neben dem Griff des Bogens (höchstens %.0f cm)" % [float(am_bogen["quer"]) * 100.0, grenze * 100.0])
 	if float(am_bogen["ueber"]) > float(regel["ueber_bogen_m"]):
 		_falsch("beim Lösen ragt die Spitze %.0f cm über den Bogen (höchstens %.0f cm)" % [float(am_bogen["ueber"]) * 100.0, float(regel["ueber_bogen_m"]) * 100.0])
 
@@ -169,6 +174,13 @@ func _lauf() -> void:
 					_falsch("Sehne schon gezogen bei %.2f s, vor dem Auflegen (%.2f s)" % [sh.t, sh.sehne])
 				if pf.phase == "sehne" and pf.visible:
 					nocke_sehne = pf.global_position
+					if sh.t >= sh.sehne + sh.zieht:     # 4 schon auf der Sehne: der Pfeil liegt am Griff des Bogens
+						var rs: Vector3 = -pf.global_transform.basis.z.normalized()
+						var vs: Vector3 = fg.cast_point() - pf.global_position
+						var qs: float = (vs - rs * vs.dot(rs)).length()
+						if qs > float(regel["am_bogen_quer_m"]) and weit_sehne <= float(regel["am_bogen_quer_m"]):
+							_falsch("der Pfeil liegt auf der Sehne %.1f cm neben dem Griff des Bogens (höchstens %.0f cm)" % [qs * 100.0, float(regel["am_bogen_quer_m"]) * 100.0])
+						weit_sehne = maxf(weit_sehne, qs)
 			elif war_phase != "flug":
 				gesehen["start"] += 1
 				if nocke_sehne == Vector3.INF:
@@ -178,7 +190,7 @@ func _lauf() -> void:
 					weit_start = maxf(weit_start, sprung)
 					if sprung > GRENZE_M:
 						_falsch("Start des Flugs %.1f cm von der Lage auf der Sehne (höchstens %.0f cm)" % [sprung * 100.0, GRENZE_M * 100.0])
-				_pruefe_am_bogen(pf, fg)
+				_pruefe_am_bogen(pf, fg, float(regel["am_bogen_quer_m"]))
 				hand_los = hand.y
 				if bogen.mesh != ganz:
 					_falsch("Sehne nach dem Lösen nicht wieder am Bogen")
@@ -204,6 +216,7 @@ func _lauf() -> void:
 			_falsch("nichts gemessen: %s" % k)
 	print("BOGENSCHUSS332 Kopfhöhe %.2f m" % kopf)
 	print("BOGENSCHUSS332 %d Schüsse, Bilder mit Pfeil in der Hand %d (Nocke höchstens %.1f cm von der Hand), mit gezogener Sehne %d, Starts %d (höchstens %.1f cm von der Lage auf der Sehne)" % [fertig, gesehen["hand"], weit_hand * 100.0, gesehen["sehne"], gesehen["start"], weit_start * 100.0])
+	print("BOGENSCHUSS332 auf der Sehne: Pfeil höchstens %.1f cm neben dem Griff" % (weit_sehne * 100.0))
 	print("BOGENSCHUSS332 beim Lösen: Pfeil höchstens %.1f cm neben dem Griff, Spitze höchstens %.0f cm über dem Bogen; Zughand steigt im Flug höchstens %.0f cm" % [weit_quer * 100.0, weit_ueber * 100.0, weit_steigt * 100.0])
 	print("BOGENSCHUSS332 %s" % ("gut" if fehler == 0 else "FEHLER %d" % fehler))
 	quit(1 if fehler else 0)
@@ -216,7 +229,6 @@ func _spaeher(kf: Variant, fg: Variant) -> void:
 	var nocke_sehne := Vector3.INF
 	var war_phase := ""
 	var weit_start := 0.0
-	var weit_sehne := 0.0
 	var bilder_sehne := 0
 	var bogen: Node3D = fg.schuss.get("_bogen")
 	if bogen == null:
@@ -249,7 +261,7 @@ func _spaeher(kf: Variant, fg: Variant) -> void:
 					weit_start = maxf(weit_start, sprung)
 					if sprung > GRENZE_M:
 						_falsch("Späher: Start des Flugs %.1f cm von der Lage auf der Sehne (höchstens %.0f cm)" % [sprung * 100.0, GRENZE_M * 100.0])
-				_pruefe_am_bogen(pf, fg)
+				_pruefe_am_bogen(pf, fg, float(regel["spaeher_sehne_quer_m"]))
 				nocke_sehne = Vector3.INF
 			war_phase = pf.phase
 		else:

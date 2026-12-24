@@ -1,6 +1,6 @@
 {
- "_": "Grenzen für tests/bogenschuss_332.gd. am_bogen_quer_m: so weit darf der Pfeil im Bild des Lösens neben dem Griff des Bogens liegen. ueber_bogen_m: so weit darf die Spitze dann über den Griff ragen. sehne_naehe_m: so nah muss die gezeichnete Sehne an Zughand und Bogenspitzen reichen. Gemessen 24.12.: Held 18 bis 22 cm neben dem Griff (schwankt von Lauf zu Lauf) (der Pfeil zielt auf den Gegner, die gekaufte Bewegung hält den Bogen 9 bis 14 Grad daneben), Spitze 17 cm darüber; Späher 2 cm und 16 cm; Sehne im schnellen Zug bis 3 cm hinter der Hand. am_bogen_quer_m hält den heutigen Stand fest, nicht das Ziel.",
- "am_bogen_quer_m": 0.3,
+ "_": "Grenzen für tests/bogenschuss_332.gd. am_bogen_quer_m: so weit darf der Pfeil im Bild des Lösens neben dem Griff des Bogens liegen. ueber_bogen_m: so weit darf die Spitze dann über den Griff ragen. sehne_naehe_m: so nah muss die gezeichnete Sehne an Zughand und Bogenspitzen reichen. Gemessen 25.12.: Held auf der Sehne 3,8 cm, beim Lösen 3,0 cm neben dem Griff, seit der Pfeil durch den Griff liegt und der Flug überblendet (davor 18 bis 22 cm); Spitze 14 cm über dem Bogen; Sehne im schnellen Zug bis 3 cm hinter der Hand. Für den Späher gilt beim Lösen spaeher_sehne_quer_m.",
+ "am_bogen_quer_m": 0.06,
  "ueber_bogen_m": 0.25,
  "sehne_naehe_m": 0.05,
  "_zughand_steigt_m": "so weit darf die Zughand über ihre Höhe im Bild des Lösens steigen, solange der Pfeil fliegt. Gemessen 25.12.: mit gehaltenem Zugarm 6 cm, die gekaufte Bewegung allein 21 cm.",
