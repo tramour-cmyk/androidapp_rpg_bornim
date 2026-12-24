@@ -201,5 +201,18 @@
     "SCHAUER": 0.35,
     "REGEN": 1.0,
     "GEWITTER": 1.4
+  },
+  "von_selbst": {
+    "_": "W3 Regen von selbst im normalen Spiel (Release-Plan Block A; alt Game.tickClock: jede volle Spielstunde, wenn es trocken ist, mit Chance 1 zu 9 Regen für 60 bis 180 Spielminuten). eins_zu: Chance 1 zu so vielen je voller Stunde; dauer_min: Spielminuten von bis; arten: Gewicht je Art",
+    "eins_zu": 9,
+    "dauer_min": [
+      60,
+      180
+    ],
+    "arten": {
+      "SCHAUER": 3,
+      "REGEN": 2,
+      "GEWITTER": 1
+    }
   }
 }
