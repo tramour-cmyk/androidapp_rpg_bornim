@@ -26,58 +26,58 @@ Nachschlagen (969, Chef 11.11., 15:49): jede Zahl des Bornimer Rollenspielsystem
 ## kerbe
 
 - **Herkunft der Zahlen:** 930.6 (DESIGN-GLUT.md 3-5, Bauplan 10 Stufe 1): Kerbensystem, Regelkern regeln/kerbe.gd hinter dem Schalter an (false: alter Kampf bis zur Abnahme; ersetzt: an, im ganzen Spiel seit Testbuild 313, abgenommen Chef 09.12., 12:14, PROJEKTPLAN 2.3 „Kerben am Gerät“); Zahlen aus der Rechnung tools/sim444/glut2.py (930.5, nachgerechnet Sokrates 14.11., 20:45), alles A bis zum Test des Chefs
-- **Gelesen von:** `regeln/ebene.gd`, `regeln/kerbe.gd`, `skripte/menue.gd`, `tests/abstand_2170_code.gd`, `tests/funke_kampf.gd`, `tests/kerbe_rechnung_930.gd`, `tests/kerbe_regeln.gd`, `tests/menue_test.gd`
+- **Gelesen von:** `regeln/ebene.gd`, `regeln/kerbe.gd`, `skripte/menue.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `an` | ja | – | `regeln/kerbe.gd`, `skripte/menue.gd`, +2 |
-| `held` | 3 | – | `regeln/kerbe.gd`, `skripte/menue.gd`, +3 |
-| `gegner` | 2 | Regel 17, 21 (glut2.py planen, gegner_zug): wer lauert (Kobold, solange der Held nicht nah ist, einen Zug; Grak und Kobold mit uebrigen Kerben nach dem Schlag); Wahl der Ansage je Art in Anteilen; Spaeher bleibt weit; Prankenhieb (Krogg, 3 Kerben, Ring, Wehr hilft nicht, schleudert auf fern, danach offen); Netz (Spinne aus fern, Ring, Treffer zieht heran und nimmt eine Kerbe); Schamane heilt um schamane_heilung, sammelt Kraft (naechster Schlag eines anderen gross) | `regeln/kerbe.gd`, `tests/abstand_2170_code.gd` |
-| `boss` | 3 | – | `regeln/kerbe.gd`, `tests/abstand_2170_code.gd` |
+| `an` | ja | – | `regeln/kerbe.gd`, `skripte/menue.gd` |
+| `held` | 3 | – | `regeln/kerbe.gd`, `skripte/menue.gd` |
+| `gegner` | 2 | Regel 17, 21 (glut2.py planen, gegner_zug): wer lauert (Kobold, solange der Held nicht nah ist, einen Zug; Grak und Kobold mit uebrigen Kerben nach dem Schlag); Wahl der Ansage je Art in Anteilen; Spaeher bleibt weit; Prankenhieb (Krogg, 3 Kerben, Ring, Wehr hilft nicht, schleudert auf fern, danach offen); Netz (Spinne aus fern, Ring, Treffer zieht heran und nimmt eine Kerbe); Schamane heilt um schamane_heilung, sammelt Kraft (naechster Schlag eines anderen gross) | `regeln/kerbe.gd` |
+| `boss` | 3 | – | `regeln/kerbe.gd` |
 | `mindestens` | 1 | – | `regeln/kerbe.gd` |
 | `schritt` | 1 | – | `regeln/kerbe.gd` |
-| `schuss_felder` | 2 | – | `regeln/kerbe.gd`, `tests/bild_kerbe_2152.gd`, +1 |
+| `schuss_felder` | 2 | – | `regeln/kerbe.gd` |
 | `loesen` | 1 | – | `regeln/kerbe.gd` |
-| `tun` | 1 | – | `regeln/kerbe.gd`, `tests/kerbe_regeln.gd` |
+| `tun` | 1 | – | `regeln/kerbe.gd` |
 | `tun_schwer` | 2 | – | `regeln/kerbe.gd` |
-| `trank` | 1 | – | `regeln/kerbe.gd`, `tests/funke_kampf.gd` |
+| `trank` | 1 | – | `regeln/kerbe.gd` |
 | `kraft_schoepfen` | 1 | – | `regeln/kerbe.gd` |
 | `fliehen` | 3 | – | `regeln/kerbe.gd` |
 | `schwer` | Glutstrahlen, Flammenfächer, Glutkugel, Wuchtschlag, Schädelstoß, Durchschlag, Zwei auf einmal, Schildstoß | – | `regeln/kerbe.gd` |
 | `vertiefen` | 0,25 | Regel 7: je uebrige Kerbe im Tun dieses Zugs Schaden mal (1 + vertiefen); 930.5: 15 % zu schwach, 25 % am ausgeglichensten | `regeln/kerbe.gd` |
 | `antwort_anteil` | 0,5 | Regel 7, 8: Gegenschlag und Wachschuss mit antwort_anteil des Schadens, nie kritisch, voll ab antwort_voll_ab der Waffenfertigkeit (Geselle); Wehr je Kerbe ein Schlag mit wehr_ungunst, gegen grosse Schlaege der Ring langsamer (Fenster mal wehr_ring_faktor, A) | `regeln/kerbe.gd` |
 | `antwort_voll_ab` | 25 | – | `regeln/kerbe.gd` |
-| `wehr_ungunst` | -25 | – | `regeln/kerbe.gd`, `tests/kerbe_rechnung_930.gd` |
+| `wehr_ungunst` | -25 | – | `regeln/kerbe.gd` |
 | `wehr_ring_faktor` | 1,5 | – | `regeln/kerbe.gd` |
-| `offen_faktor` | 1,25 | 1366 (1288b A, Chef 16.11.): wer in Gegenschlag steht, wenn ein grosser Schlag kommt, steht offen: Gunst fuer den Schlag (wie ungunst, umgekehrt), Schaden mal offen_faktor; Wehr gegen kleine Schlaege nur wehr_klein_anteil von wehr_ungunst (15 statt 25 Punkte) | `regeln/kerbe.gd`, `tests/kerbe_rechnung_930.gd` |
-| `wehr_klein_anteil` | 0,6 | – | `regeln/kerbe.gd`, `tests/kerbe_rechnung_930.gd` |
+| `offen_faktor` | 1,25 | 1366 (1288b A, Chef 16.11.): wer in Gegenschlag steht, wenn ein grosser Schlag kommt, steht offen: Gunst fuer den Schlag (wie ungunst, umgekehrt), Schaden mal offen_faktor; Wehr gegen kleine Schlaege nur wehr_klein_anteil von wehr_ungunst (15 statt 25 Punkte) | `regeln/kerbe.gd` |
+| `wehr_klein_anteil` | 0,6 | – | `regeln/kerbe.gd` |
 | `gross_kosten` | 2 | Regel 2, 3, 6, 10, 11, 13: je weiteres Feld, Loesen aus nah, Tun, schweres Tun (festes Vertiefen ohne Schadensplus), Trank, Kraft schoepfen, Fliehen (alle Kerben) | `regeln/kerbe.gd` |
-| `gross_faktor` | 1,6 | – | `regeln/kerbe.gd`, `tests/kerbe_rechnung_930.gd` |
+| `gross_faktor` | 1,6 | – | `regeln/kerbe.gd` |
 | `ringe_je_gegnerzug` | 2 | Regel 9, 16: grosser Schlag kostet gross_kosten und kommt mit Ring, Schaden mal gross_faktor; hoechstens ringe_je_gegnerzug Ringe je Gegnerzug, weitere ohne Ring | `regeln/kerbe.gd` |
 | `taumeln_anteil` | 0,2 | Regel 19 (1352a A, Chef 16.11.): verliert ein Gegner seit seiner Ansage eines grossen Schlags diesen Anteil seines Lebens (jeder Schaden), geht der Schlag ins Leere | `regeln/kerbe.gd` |
 | `gold_ab_stufe` | 4 | Regel 12: ab Heldenstufe, einmal je Kampf, nach perfektem Ring oder Leben unter dem Anteil; vierte Kerbe im naechsten Zug | `regeln/kerbe.gd` |
 | `gold_unter_leben` | 0,5 | – | `regeln/kerbe.gd` |
-| `ungunst` | -25 | Fledermaus flattert (Tun des Helden mit Ungunst, Antworten ohne); nach dem Prankenhieb ist Krogg offen (naechstes Tun mit Gunst): 25 Punkte wie Umreissen | `regeln/kerbe.gd`, `tests/kerbe_rechnung_930.gd` |
+| `ungunst` | -25 | Fledermaus flattert (Tun des Helden mit Ungunst, Antworten ohne); nach dem Prankenhieb ist Krogg offen (naechstes Tun mit Gunst): 25 Punkte wie Umreissen | `regeln/kerbe.gd` |
 | `lauern_arten` | Kobold, Grak | – | `regeln/kerbe.gd` |
 | `anspringen_arten` | Wolf, Grimmzahn | Chef 08.12., 22:50 (4A; DESIGN-AKTIONSPUNKTE 340): der grosse Schlag dieser Arten heisst Anspringen und reisst um (merkmale umreissen: eine Kerbe weniger, naechster Angriff Ungunst); glut2.py kennt es nicht | `regeln/kerbe.gd` |
-| `atemlos_minus` | 1 | Chef 08.12., 22:50 (1A): wer atemlos in den Kampf rennt, beginnt den ersten Zug mit so vielen Kerben weniger (alt Initiative -25); A, bis 444 misst | `regeln/kerbe.gd`, `tests/kerbe_regeln.gd` |
+| `atemlos_minus` | 1 | Chef 08.12., 22:50 (1A): wer atemlos in den Kampf rennt, beginnt den ersten Zug mit so vielen Kerben weniger (alt Initiative -25); A, bis 444 misst | `regeln/kerbe.gd` |
 
 - **haushalt:** Regel 1, 15: Kerben je Zug Held, gewoehnlicher Gegner, Boss; nie unter mindestens (Umreissen, Netz nehmen je eine)
 - **arena:** 2152, abgeleitet, vorläufig bis zum Testbuild Kampf (Sokrates 01.12., 03:10 auf 2152-Ü5): ein Feld (freier Schritt, weiteres Feld je Kerbe, Lösen, Netz, Absetzen) ist eine Abstandsstufe in Metern der Arena, Länge = Lücke vom Stellplatz bis nah (Held allein gegen Vierbeiner vorn allein, arena.gd), im Code aus der Geometrie berechnet (kerbe.gd feld_m), keine freie Zahl; Schussweite (Wachschuss, Grenze fern/weit) = nah + schuss_felder Felder; Wachschuss je Kerbe ein Schuss vor jedem Feld in Schussweite
 
 ### kerbe.frei
 
-Gelesen in: `regeln/ebene.gd`, `regeln/kerbe.gd`, +1
+Gelesen in: `regeln/ebene.gd`, `regeln/kerbe.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `schnell` | 2 | – | `regeln/kerbe.gd` |
-| `normal` | 1 | – | `regeln/ebene.gd`, `regeln/kerbe.gd`, +2 |
+| `normal` | 1 | – | `regeln/ebene.gd`, `regeln/kerbe.gd`, +1 |
 | `langsam` | 0 | – | `regeln/kerbe.gd` |
 
 ### kerbe.held_tempo
 
-Gelesen in: `regeln/kerbe.gd`, `tests/kerbe_rechnung_930.gd`
+Gelesen in: `regeln/kerbe.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -86,28 +86,28 @@ Gelesen in: `regeln/kerbe.gd`, `tests/kerbe_rechnung_930.gd`
 
 ### kerbe.tempo_gegner
 
-Gelesen in: `regeln/ebene.gd`, `regeln/kerbe.gd`, +2
+Gelesen in: `regeln/ebene.gd`, `regeln/kerbe.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `Riesenratte` | schnell | – | – |
-| `Kobold` | normal | – | `regeln/kerbe.gd`, `tests/kerbe_rechnung_930.gd` |
+| `Kobold` | normal | – | `regeln/kerbe.gd` |
 | `Riesenegel` | schnell | – | – |
-| `Wolf` | schnell | – | `tests/abstand_2170_code.gd` |
+| `Wolf` | schnell | – | – |
 | `Wildschwein` | schnell | – | – |
 | `Riesen-Hundertfüßer` | normal | – | – |
 | `Goblin` | normal | – | – |
-| `Goblin-Späher` | normal | – | `regeln/kerbe.gd`, `tests/kerbe_rechnung_930.gd` |
-| `Skelett` | normal | – | `tests/kerbe_rechnung_930.gd` |
-| `Wiedergänger` | langsam | – | `tests/kerbe_rechnung_930.gd` |
-| `Riesenfledermaus` | schnell | – | `regeln/kerbe.gd`, `tests/kerbe_rechnung_930.gd` |
+| `Goblin-Späher` | normal | – | `regeln/kerbe.gd` |
+| `Skelett` | normal | – | – |
+| `Wiedergänger` | langsam | – | – |
+| `Riesenfledermaus` | schnell | – | `regeln/kerbe.gd` |
 | `Goblin-Schamane` | normal | – | `regeln/kerbe.gd` |
-| `Riesenspinne` | normal | – | `regeln/kerbe.gd`, `tests/kerbe_rechnung_930.gd` |
+| `Riesenspinne` | normal | – | `regeln/kerbe.gd` |
 | `Grabhund` | normal | – | – |
 | `Säureschnecke` | langsam | – | – |
-| `Krogg` | normal | – | `regeln/kerbe.gd`, `tests/kerbe_rechnung_930.gd` |
-| `Grimmzahn` | schnell | – | `regeln/kerbe.gd`, `tests/kerbe_rechnung_930.gd` |
-| `Grak` | normal | – | `regeln/kerbe.gd`, `tests/kerbe_rechnung_930.gd` |
+| `Krogg` | normal | – | `regeln/kerbe.gd` |
+| `Grimmzahn` | schnell | – | `regeln/kerbe.gd` |
+| `Grak` | normal | – | `regeln/kerbe.gd` |
 
 ### kerbe.lesen
 
@@ -118,10 +118,10 @@ Gelesen in: `regeln/kerbe.gd`
 | `basis` | 2 | – | `regeln/kerbe.gd` |
 | `teiler` | 4 | – | `regeln/kerbe.gd` |
 | `spaehen_teiler` | 5 | – | `regeln/kerbe.gd` |
-| `geselle` | 25 | – | `regeln/kerbe.gd`, `tests/kerbe_rechnung_930.gd` |
+| `geselle` | 25 | – | `regeln/kerbe.gd` |
 | `geselle_plus` | 1 | – | `regeln/kerbe.gd` |
 | `mindestens_boss` | 1 | – | `regeln/kerbe.gd` |
-| `groesse_ab` | 1 | – | `regeln/kerbe.gd`, `tests/kerbe_rechnung_930.gd` |
+| `groesse_ab` | 1 | – | `regeln/kerbe.gd` |
 | `gegenwert_sonst` | 3 | – | `regeln/kerbe.gd` |
 
 | Eintrag | Riesenratte | Wolf | Jungwolf | Wildschwein | Riesen-Hundertfüßer | Riesenspinne | Riesenfledermaus | Riesenegel | Goblin | Goblin-Späher | Goblin-Schamane | Kobold | Skelett | Wiedergänger | Grabhund | Säureschnecke | Krogg | Grimmzahn | Grak |
@@ -130,7 +130,7 @@ Gelesen in: `regeln/kerbe.gd`
 
 ### kerbe.taeuschen
 
-Gelesen in: `regeln/kerbe.gd`, `tests/kerbe_rechnung_930.gd`
+Gelesen in: `regeln/kerbe.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -139,14 +139,14 @@ Gelesen in: `regeln/kerbe.gd`, `tests/kerbe_rechnung_930.gd`
 
 ### kerbe.plan
 
-Gelesen in: `regeln/kerbe.gd`, `tests/kerbe_regeln.gd`
+Gelesen in: `regeln/kerbe.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `gross_nah` | 0,35 | – | `regeln/kerbe.gd` |
 | `gross_nah_halb` | 0,5 | – | `regeln/kerbe.gd` |
 | `gross_fern` | 0,4 | – | `regeln/kerbe.gd` |
-| `prankenhieb` | 0,5 | – | `regeln/kerbe.gd`, `tests/kerbe_regeln.gd` |
+| `prankenhieb` | 0,5 | – | `regeln/kerbe.gd` |
 | `prankenhieb_kosten` | 3 | – | `regeln/kerbe.gd` |
 | `schamane_heilen` | 0,6 | – | `regeln/kerbe.gd` |
 | `schamane_heilen_unter` | 0,6 | – | `regeln/kerbe.gd` |
@@ -156,19 +156,17 @@ Gelesen in: `regeln/kerbe.gd`, `tests/kerbe_regeln.gd`
 
 ### kerbe.rechnung
 
-Gelesen in: `tests/kerbe_rechnung_930.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `ring` | 0,2, 0,5, 0,3 | – | `tests/kerbe_rechnung_930.gd`, `tests/kerbe_regeln.gd` |
-| `ring_wehr` | 0,45, 0,45, 0,1 | – | `tests/kerbe_rechnung_930.gd` |
+| `ring` | 0,2, 0,5, 0,3 | – | – |
+| `ring_wehr` | 0,45, 0,45, 0,1 | – | – |
 
 ## held
 
 - **Regel** (`DESIGN-BRS.md` „2. Der Held“): Abgeleitet: Leben aus Zähigkeit und Stufe, Ausdauer aus Zähigkeit, Wille und Stufe, je Stufe langsamer steigend als das Leben (930 Frage 10, Chef 11.11., 14:45; Zahlen Jerry mit 444), Mana aus Wille (10 + 5 × Wille)
 - **Regel** (`DESIGN-BRS.md` „4. Heldenstufe und Erfahrung“): Leben des Helden – 10 + 5 × Stufe + 2 × Zähigkeit
 - **Herkunft der Zahlen:** N 2 und 4; Startwert Fertigkeit 10 (N 2); Punkte 18 (Entscheidung 64), 21 (Vorschlag 422 a)
-- **Gelesen von:** `regeln/arena.gd`, `regeln/brs.gd`, `regeln/brs_fertigkeit.gd`, `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, `regeln/mars.gd`, `skripte/menue.gd`, `tests/brs_470.gd`, `tests/brs_blatt_870.gd`, `tests/brs_held_870.gd`, `tests/handlungen_870.gd`, `tests/kerbe_regeln.gd`, `tools/sim444/sim.py`
+- **Gelesen von:** `regeln/arena.gd`, `regeln/brs.gd`, `regeln/brs_fertigkeit.gd`, `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, `regeln/mars.gd`, `skripte/menue.gd`, `tools/sim444/sim.py`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -176,13 +174,13 @@ Gelesen in: `tests/kerbe_rechnung_930.gd`
 | `grundwert_max` | 8 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
 | `punkte_frei` | 6 | – | – |
 | `punkte_frei_variante` | 9 | – | – |
-| `startfertigkeit` | 10 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +1, Sim. |
-| `leben_basis` | 10 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +2, Sim. |
-| `leben_je_stufe` | 5 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +2, Sim. |
-| `leben_je_zaehigkeit` | 2 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +3, Sim. |
-| `mana_basis` | 10 | – | `regeln/brs_held.gd`, `regeln/mars.gd`, +3, Sim. |
-| `mana_je_wille` | 5 | – | `regeln/brs_held.gd`, `regeln/mars.gd`, +4, Sim. |
-| `mana_nach_sieg_je_wille` | 0,5 | 1411 A (Chef 16.11., 19:32): nach jedem gewonnenen Kampf Mana + Wille x 0,5, aufgerundet, hoechstens bis zum Hoechstwert (1478) | `regeln/brs_held.gd`, `tests/mana_1478.gd`, Sim. |
+| `startfertigkeit` | 10 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
+| `leben_basis` | 10 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
+| `leben_je_stufe` | 5 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
+| `leben_je_zaehigkeit` | 2 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +1, Sim. |
+| `mana_basis` | 10 | – | `regeln/brs_held.gd`, `regeln/mars.gd`, Sim. |
+| `mana_je_wille` | 5 | – | `regeln/brs_held.gd`, `regeln/mars.gd`, +1, Sim. |
+| `mana_nach_sieg_je_wille` | 0,5 | 1411 A (Chef 16.11., 19:32): nach jedem gewonnenen Kampf Mana + Wille x 0,5, aufgerundet, hoechstens bis zum Hoechstwert (1478) | `regeln/brs_held.gd`, Sim. |
 | `kapitelgrenze` | 6 | – | `regeln/brs.gd`, Sim. |
 | `rangdecken_kapitel` | 24, 49 | Kapitel 1: Anfaenger bis 24, Bewaehrungsprobe, dann Geselle bis 49 (N 3, N 5 Tabelle 'Kapitel als Takt') | `regeln/brs_fertigkeit.gd`, Sim. |
 
@@ -191,7 +189,7 @@ Gelesen in: `tests/kerbe_rechnung_930.gd`
 - **Regel** (`DESIGN-BRS.md` „Entwurf A zur Entscheidung: Rechenmodelle für den Kampf“): Gemeinsam ist allen: Schaden = (Waffe + Grundwert + Fertigkeit) × Faktor − Rüstung, kleine Streuung.
 - **Regel** (`DESIGN-BRS.md` „4. Heldenstufe und Erfahrung“): Wahrnehmung – Trefferchance im Fernkampf + 1 Prozentpunkt je Punkt
 - **Herkunft der Zahlen:** Modell D (N Entwurf A) und N 4; Streuung und Erstschlag A
-- **Gelesen von:** `regeln/brs.gd`, `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, `regeln/kerbe.gd`, `regeln/mars.gd`, `skripte/menue.gd`, `tests/bild_kerbe_2152.gd`, `tests/brs_held_870.gd`, `tests/kerbe_930.gd`, `tests/kerbe_arena_2152.gd`, `tests/kerbe_bedienung_9307.gd`, `tests/kerbe_regeln.gd`, `tests/mana_1478.gd`, `tests/zurueck_raum.gd`, `tests/zustaende_870.gd`, `tools/sim444/sim.py`, `tools/sim444/handlungen.py`
+- **Gelesen von:** `regeln/brs.gd`, `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, `regeln/kerbe.gd`, `regeln/mars.gd`, `skripte/menue.gd`, `tools/sim444/sim.py`, `tools/sim444/handlungen.py`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -199,21 +197,21 @@ Gelesen in: `tests/kerbe_rechnung_930.gd`
 | `trefferchance_je_punkt` | 0,5 | – | `regeln/brs.gd`, `regeln/mars.gd`, Sim. |
 | `trefferchance_min` | 5 | – | `regeln/brs.gd`, Sim. |
 | `trefferchance_max` | 95 | – | `regeln/brs.gd`, Sim. |
-| `stufenfaktor_je_stufe` | 0,1 | – | `regeln/brs.gd`, `tests/zustaende_870.gd`, Sim. |
-| `fertigkeit_im_schaden_je_punkt` | 0,01 | – | `regeln/brs.gd`, `regeln/brs_held.gd`, +1, Sim. |
-| `ruestungsfertigkeit_im_abzug_je_punkt` | 0,01 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +2, Sim. |
-| `abzug_deckel` | 0,5 | 481.2 A (Chef 15.11., 12:44): Rüstung und Schild ziehen höchstens diesen Anteil eines Treffers ab, für Helden und Gegner | `regeln/brs.gd`, `tests/brs_kampf_478.gd`, Sim. |
+| `stufenfaktor_je_stufe` | 0,1 | – | `regeln/brs.gd`, Sim. |
+| `fertigkeit_im_schaden_je_punkt` | 0,01 | – | `regeln/brs.gd`, `regeln/brs_held.gd`, Sim. |
+| `ruestungsfertigkeit_im_abzug_je_punkt` | 0,01 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +1, Sim. |
+| `abzug_deckel` | 0,5 | 481.2 A (Chef 15.11., 12:44): Rüstung und Schild ziehen höchstens diesen Anteil eines Treffers ab, für Helden und Gegner | `regeln/brs.gd`, Sim. |
 | `ruestung_faengt_ganz` | ja | (10) Chef 15.12., 13:51 „67. Ich folge deinem Rat. Also A und der kritische Treffer schlägt zu.“; 13:52 „Rüstung fängt ab, wenn der Rüstungswert höher ist als der Schadenswert“: ist der Abzug höher als der Schaden, 0 Schaden (der Deckel gilt dann nicht), außer beim kritischen Treffer (docs/regeln/kampf-ebene-nachtraege.md 22) | `regeln/brs.gd`, Sim. |
 | `glueckstreffer_anteil` | 0,01 | – | `regeln/brs.gd`, `regeln/brs_kampf.gd`, Sim. |
 | `kritisch_faktor` | 1,5 | 952 D (Chef 11.11., 20:03): kritisch in Prozent = zweiter Grundwert x Fertigkeit / 50, nie der Grundwert des Schadens; welcher Grundwert: 'kritisch' je Waffengruppe und Schule (null = nie kritisch) | `regeln/brs.gd`, `regeln/mars.gd`, Sim. |
-| `kritisch_je_punkt` | 1 | – | `regeln/brs_held.gd`, `tests/brs_held_870.gd`, Sim. |
-| `kritisch_fertigkeit_teiler` | 50 | – | `regeln/brs_held.gd`, `tests/brs_held_870.gd`, Sim. |
+| `kritisch_je_punkt` | 1 | – | `regeln/brs_held.gd`, Sim. |
+| `kritisch_fertigkeit_teiler` | 50 | – | `regeln/brs_held.gd`, Sim. |
 | `ausweichen_je_gewandtheit` | 2 | – | `regeln/brs_kampf.gd`, `skripte/menue.gd`, Sim. |
 | `fernkampf_treffer_je_wahrnehmung` | 1 | – | `regeln/kerbe.gd`, `regeln/mars.gd`, +1, Sim. |
 | `parieren_anteil_waffenfertigkeit` | 0,5 | – | `regeln/brs_kampf.gd`, Sim. |
 | `parade_anteil_gegner` | 0,5 | – | `regeln/mars.gd` |
 | `parade_gegner` | goblin, kobold, hobgoblin_captain, bugbear, skeleton, goblin_shaman | (10) 2b (Chef 15.12., 13:48 Frage 65; 17.12., 10:21 „für die Parade brauche ich natürlich die Waffen … eine Alternative zum Ausweichen … im Ergebnis werde ich nicht getroffen“): Gegner mit Nahkampfwaffe parieren den knappen Teil (Anteil) eines Fehlschlags, sonst weichen sie aus; nur Abwehrbild, Trefferchance gleich (wie Regel 23) | `regeln/mars.gd` |
-| `streuung` | 0,2 | A: Schaden x gleichverteilt 0,8 bis 1,2 ('kleine Streuung') | `regeln/brs.gd`, `regeln/mars.gd`, +1, Sim. |
+| `streuung` | 0,2 | A: Schaden x gleichverteilt 0,8 bis 1,2 ('kleine Streuung') | `regeln/brs.gd`, `regeln/mars.gd`, Sim. |
 | `held_schlaegt_zuerst` | ja | – | – |
 | `schaden_runden` | ja | – | `regeln/brs.gd`, Sim. |
 | `leicht_ab` | 4 | 870.6 (LISTE-UMZUG-BRS.md 5: leichter Gegner nach Stufenunterschied statt Herausforderungsgrad): ab so vielen Heldenstufen ueber dem staerksten Gegner (kein Boss) ist der Kampf leicht; der Held verliert dann nur die Haelfte, ab 'leicht_null_ab' nichts (alt EASY_GAP 4, 7, 10 nach CR, A) | `regeln/mars.gd` |
@@ -230,27 +228,27 @@ Gelesen in: `tests/kerbe_rechnung_930.gd`
 
 - **Regel** (`DESIGN-BRS.md` „7. Kampf“): (5) Proben als Prozent wie die Trefferchance: Initiative und Flucht nach Gewandtheit, Abwehrprobe mit Zähigkeit (Gift, Krankheit), Wille (Furcht, Zauber), Gewandtheit (Flächen)
 - **Herkunft der Zahlen:** 870.5 (870a 5 A, DESIGN-BRS.md 7): Proben als Prozent wie die Trefferchance; alle Zahlen vorlaeufig (A, Jerry), die Simulation kennt sie noch nicht; Werte-Vorlage an den Chef vor B1
-- **Gelesen von:** `regeln/mars.gd`, `skripte/geschichte.gd`, `tests/durchbruch_5a.gd`, `tests/pim_verband_842.gd`, `tools/sim444/sim.py`
+- **Gelesen von:** `regeln/mars.gd`, `skripte/geschichte.gd`, `tools/sim444/sim.py`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `basis` | 50 | – | `regeln/mars.gd`, `tests/durchbruch_5a.gd` |
-| `je_punkt` | 5 | – | `regeln/brs_held.gd`, `regeln/mars.gd`, +1 |
-| `je_stufe` | 5 | – | `regeln/mars.gd`, `skripte/geschichte.gd`, +2, Sim. |
-| `min` | 5 | – | `regeln/mars.gd`, `skripte/geschichte.gd`, +2, Sim. |
-| `max` | 95 | – | `regeln/mars.gd`, `skripte/geschichte.gd`, +2, Sim. |
-| `gegner_grundwert` | 5 | – | `regeln/mars.gd`, `tests/durchbruch_5a.gd` |
+| `basis` | 50 | – | `regeln/mars.gd` |
+| `je_punkt` | 5 | – | `regeln/brs_held.gd`, `regeln/mars.gd` |
+| `je_stufe` | 5 | – | `regeln/mars.gd`, `skripte/geschichte.gd`, Sim. |
+| `min` | 5 | – | `regeln/mars.gd`, `skripte/geschichte.gd`, Sim. |
+| `max` | 95 | – | `regeln/mars.gd`, `skripte/geschichte.gd`, Sim. |
+| `gegner_grundwert` | 5 | – | `regeln/mars.gd` |
 | `abwehr_mitte` | 11 | Abwehrprobe gegen einen Zustand mit Zaehigkeit (Gift, Betaeubung, Blindheit), Wille oder Gewandtheit gegen den staerksten stehenden Gegner; je Punkt Schwere des alten Rettungswurfs ueber abwehr_mitte ein Grundwertpunkt mehr dagegen | `regeln/mars.gd` |
 | `initiative_streuung` | 100 | Reihenfolge nach je_punkt x Gewandtheit + je_stufe x Stufe + Zufall 0 bis initiative_streuung; ausser Atem minus initiative_atemlos | `regeln/mars.gd` |
 | `initiative_atemlos` | 25 | – | `regeln/mars.gd` |
 | `einschuechtern_basis` | 5 | – | `regeln/mars.gd` |
 | `einschuechtern_je_punkt` | 1 | – | `regeln/mars.gd` |
-| `ueberreden_basis` | 5 | – | `tests/pim_verband_842.gd` |
-| `ueberreden_je_punkt` | 1 | – | `tests/pim_verband_842.gd` |
+| `ueberreden_basis` | 5 | – | – |
+| `ueberreden_je_punkt` | 1 | – | – |
 | `tiere_beruhigen_basis` | 5 | – | Sim. |
 | `tiere_beruhigen_je_punkt` | 1 | – | Sim. |
 | `handeln_basis` | 5 | – | – |
-| `handeln_je_punkt` | 1 | – | `skripte/laden.gd`, `tests/laden_test.gd`, +1 |
+| `handeln_je_punkt` | 1 | – | `skripte/laden.gd` |
 
 - **formel:** Chance = basis + je_punkt x (eigener Grundwert - Grundwert dagegen) + je_stufe x (eigene Stufe - Stufe dagegen), begrenzt auf min bis max; Gegner ohne Grundwerte zaehlen mit gegner_grundwert
 - **flucht:** Gewandtheit des Helden gegen die des schnellsten stehenden Gegners (Stufe dazu); betrunken mit Ungunst (merkmale umreissen)
@@ -264,12 +262,12 @@ Gelesen in: `tests/kerbe_rechnung_930.gd`
 ## gegenwirkung
 
 - **Herkunft der Zahlen:** 870.5 (870a 8 A, LISTE-BESTIARIUM.md): das falsche Mittel staerkt oder kostet, nie toedlich; Zahlen A (Jerry), Werte-Vorlage an den Chef vor B1; Simulation kennt sie noch nicht
-- **Gelesen von:** `regeln/mars.gd`, `tests/kerbe_regeln.gd`
+- **Gelesen von:** `regeln/mars.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `rasend_schaden` | 1,5 | – | `regeln/mars.gd`, `tests/kerbe_regeln.gd` |
-| `blut_schaden` | 1,5 | – | `regeln/mars.gd`, `tests/kerbe_regeln.gd` |
+| `rasend_schaden` | 1,5 | – | `regeln/mars.gd` |
+| `blut_schaden` | 1,5 | – | `regeln/mars.gd` |
 | `teilen_leben` | 0,5 | – | `regeln/mars.gd` |
 
 ## erfahrung
@@ -299,7 +297,7 @@ Gelesen in: `tests/kerbe_rechnung_930.gd`
 
 - **Regel** (`DESIGN-BRS.md` „Wie Fertigkeiten wachsen“): Grundwert je Fertigkeit (1255 A): Kraft: Einhänder, Zweihänder, Stangenwaffen, Stumpfe Waffen, Faustkampf, Einschüchtern, Bergbau, Schmieden · Gewandtheit: Dolche, Wurfwaffen, Bogen, Ausweichen, Schleichen, Schlösser knacken, Fallen entschärfen, Schneidern · Zähigkeit: Leichte, Mittlere, Schwere Rüstung, Schild · …
 - **Herkunft der Zahlen:** N 3 'Wie Fertigkeiten wachsen'; alle Zahlen A
-- **Gelesen von:** `regeln/brs_fertigkeit.gd`, `regeln/brs_held.gd`, `tests/gegenstaende_870.gd`, `tests/tragen_644a.gd`, `tools/sim444/sim.py`
+- **Gelesen von:** `regeln/brs_fertigkeit.gd`, `regeln/brs_held.gd`, `tools/sim444/sim.py`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -311,7 +309,7 @@ Gelesen in: `tests/kerbe_rechnung_930.gd`
 | `leicht_max` | 1,5 | – | `regeln/brs_fertigkeit.gd`, Sim. |
 | `puffer_uebung` | 15 | an der Rangdecke werden bis zu 15 Uebung gemerkt | `regeln/brs_fertigkeit.gd`, Sim. |
 | `probe_siege` | 3 | Bewaehrungsprobe: 3 Siege gegen Gegner mindestens der eigenen Stufe, in denen die Fertigkeit benutzt wurde | `regeln/brs_fertigkeit.gd`, Sim. |
-| `grundwert_schwellen` | 15, 25, 50, 75, 100 | 644a.1 B (Chef 14.11., 22:03, ersetzt 644a F grundwert_punkte 10): ein Grundwert steigt um 1, sobald die beste Fertigkeit an ihm den Wert 15, 25, 50, 75, 100 erreicht (Wert, nicht Gewinn; hoechstens +5; nur die beste je Grundwert); grundwert_von nach DESIGN-BRS.md Abschnitt 3 (1255 A), Schneidern (975a A, 1460) | `regeln/brs_held.gd`, `tests/gegenstaende_870.gd`, +1 |
+| `grundwert_schwellen` | 15, 25, 50, 75, 100 | 644a.1 B (Chef 14.11., 22:03, ersetzt 644a F grundwert_punkte 10): ein Grundwert steigt um 1, sobald die beste Fertigkeit an ihm den Wert 15, 25, 50, 75, 100 erreicht (Wert, nicht Gewinn; hoechstens +5; nur die beste je Grundwert); grundwert_von nach DESIGN-BRS.md Abschnitt 3 (1255 A), Schneidern (975a A, 1460) | `regeln/brs_held.gd` |
 
 | Eintrag | Einhänder | Zweihänder | Stangenwaffen | Stumpfe Waffen | Faustkampf | Einschüchtern | Bergbau | Schmieden | Dolche | Wurfwaffen | Bogen | Ausweichen | Schleichen | Schlösser knacken | Fallen entschärfen | Schneidern | Leichte Rüstung | Mittlere Rüstung | Schwere Rüstung | Schild | Evokation | Illusion | Beschwörung | Handeln | Alchemie | Kochen | Runenkunde | Heilkunde | Heilmagie | Schutzmagie | Überreden | Tiere beruhigen | Armbrust | Spähen | Kräutersammeln | Angeln | Jagd |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -321,7 +319,7 @@ Gelesen in: `tests/kerbe_rechnung_930.gd`
 
 - **Regel** (`DESIGN-BRS.md` „4. Heldenstufe und Erfahrung“): Grundschaden der Waffe – Faustkampf 2, Dolch und Wurfwaffe 4, Einhänder, Stumpfe Waffe und Bogen 6, Stangenwaffe und Armbrust 8, Zweihänder 10
 - **Herkunft der Zahlen:** N 4: Grundschaden und Grundwert; Klingen fuer Schleim-Widerstand A
-- **Gelesen von:** `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, `regeln/kerbe.gd`, `regeln/mars.gd`, `skripte/beute.gd`, `skripte/menue.gd`, `tests/brs_held_870.gd`, `tests/fx_623.gd`, `tests/gegenstand_524.gd`, `tools/sim444/sim.py`, `tools/sim444/handlungen.py`
+- **Gelesen von:** `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, `regeln/kerbe.gd`, `regeln/mars.gd`, `skripte/beute.gd`, `skripte/menue.gd`, `tools/sim444/sim.py`, `tools/sim444/handlungen.py`
 
 | Eintrag | schaden | grundwert | art | typ | kritisch |
 |---|---|---|---|---|---|
@@ -338,7 +336,7 @@ Gelesen in: `tests/kerbe_rechnung_930.gd`
 ## schulen
 
 - **Herkunft der Zahlen:** 952 D (Chef 11.11., 20:03): Grundwert des Zauberschadens (Heilung: Wille) und des kritischen Treffers je Schule; Mana bleibt Wille
-- **Gelesen von:** `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, `tests/brs_held_870.gd`, `tools/sim444/sim.py`
+- **Gelesen von:** `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, `tools/sim444/sim.py`
 
 | Eintrag | grundwert | kritisch |
 |---|---|---|
@@ -352,7 +350,7 @@ Gelesen in: `tests/kerbe_rechnung_930.gd`
 
 - **Regel** (`DESIGN-BRS.md` „4. Heldenstufe und Erfahrung“): Zauber – Schaden wie Waffe mit Grundschaden des Zaubers, Fertigkeit = Schule
 - **Herkunft der Zahlen:** N 4: Zauber wie Waffe, Grundwert nach der Schule (schulen, 952 D), Fertigkeit = Schule; Grundschaden, Kosten, Heilung A
-- **Gelesen von:** `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, `regeln/kerbe.gd`, `regeln/mars.gd`, `tests/handlungen_870.gd`, `tests/kerbe_regeln.gd`, `tests/testmenue_555.gd`, `tools/sim444/sim.py`, `tools/sim444/handlungen.py`
+- **Gelesen von:** `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, `regeln/kerbe.gd`, `regeln/mars.gd`, `tools/sim444/sim.py`, `tools/sim444/handlungen.py`
 
 - **neu:** 870.3 (870a 3 A, Namen STORY-BRS-KOENNEN.md [870.14.zauber.*]): Zahlen A, gemessen mit 444 Teil 7; 'ab' = Fertigkeitswert der Schule; 'ziele': eins, reihe (vordere oder gewaehlte Reihe), drei (drei Strahlen, je ein Ziel)
 
@@ -366,25 +364,25 @@ Gelesen in: `tests/kerbe_rechnung_930.gd`
 
 ### zauber.Wundsegen
 
-Gelesen in: `regeln/kerbe.gd`, `regeln/mars.gd`, +1, Sim.
+Gelesen in: `regeln/kerbe.gd`, `regeln/mars.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `schule` | Heilmagie | – | `regeln/brs_held.gd`, `regeln/kerbe.gd`, +1, Sim. |
-| `heilung` | 6 | Heilung = (6 + Wille) x (1 + Heilmagie / 100), wenn Leben unter der Haelfte | `regeln/mars.gd`, `tests/handlungen_870.gd`, Sim. |
-| `kosten` | 5 | – | `regeln/kerbe.gd`, `regeln/mars.gd`, +1, Sim. |
+| `heilung` | 6 | Heilung = (6 + Wille) x (1 + Heilmagie / 100), wenn Leben unter der Haelfte | `regeln/mars.gd`, Sim. |
+| `kosten` | 5 | – | `regeln/kerbe.gd`, `regeln/mars.gd`, Sim. |
 | `heilen_unter` | 0,5 | – | `regeln/kerbe.gd`, Sim. |
 | `je_kampf` | 2 | – | `regeln/mars.gd`, Sim. |
 
 ### zauber.Bannschild
 
-Gelesen in: `regeln/kerbe.gd`, `regeln/mars.gd`, +1, Sim.
+Gelesen in: `regeln/kerbe.gd`, `regeln/mars.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `schule` | Schutzmagie | – | `regeln/brs_held.gd`, `regeln/kerbe.gd`, +1, Sim. |
-| `ruestung` | 2 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +4, Sim. |
-| `kosten` | 4 | – | `regeln/kerbe.gd`, `regeln/mars.gd`, +1, Sim. |
+| `ruestung` | 2 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +2, Sim. |
+| `kosten` | 4 | – | `regeln/kerbe.gd`, `regeln/mars.gd`, Sim. |
 
 - **bannschild:** A: einmal je Kampf in Runde 1, Ruestung +2, Abzug mit Schutzmagie als Fertigkeit
 
@@ -396,9 +394,9 @@ Gelesen in: `regeln/mars.gd`, Sim.
 |---|---|---|---|
 | `schule` | Evokation | – | `regeln/brs_held.gd`, `regeln/kerbe.gd`, +1, Sim. |
 | `schaden` | 5 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +2, Sim. |
-| `kosten` | 3 | – | `regeln/kerbe.gd`, `regeln/mars.gd`, +1, Sim. |
-| `art` | zauber | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +4, Sim. |
-| `typ` | – | – | `regeln/kerbe.gd`, `regeln/mars.gd`, +1, Sim. |
+| `kosten` | 3 | – | `regeln/kerbe.gd`, `regeln/mars.gd`, Sim. |
+| `art` | zauber | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +2, Sim. |
+| `typ` | – | – | `regeln/kerbe.gd`, `regeln/mars.gd`, Sim. |
 | `ab` | 10 | – | `regeln/brs_held.gd`, `regeln/mars.gd` |
 | `ziele` | eins | – | `regeln/kerbe.gd` |
 
@@ -411,22 +409,22 @@ Gelesen in: `regeln/mars.gd`, Sim.
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `schule` | Schutzmagie | – | `regeln/brs_held.gd`, `regeln/kerbe.gd`, +1, Sim. |
-| `ruestung` | 2 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +4, Sim. |
-| `kosten` | 5 | – | `regeln/kerbe.gd`, `regeln/mars.gd`, +1, Sim. |
+| `ruestung` | 2 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +2, Sim. |
+| `kosten` | 5 | – | `regeln/kerbe.gd`, `regeln/mars.gd`, Sim. |
 | `ab` | 25 | – | `regeln/brs_held.gd`, `regeln/mars.gd` |
 
 - **arkanhaut:** A: bis Kampfende Ruestung +2 (mit Schutzmagie wie Bannschild), zusammen mit Bannschild
 
 ### zauber.Beistand
 
-Gelesen in: `regeln/mars.gd`, `tests/handlungen_870.gd`, +1, Sim.
+Gelesen in: `regeln/mars.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `schule` | Heilmagie | – | `regeln/brs_held.gd`, `regeln/kerbe.gd`, +1, Sim. |
-| `treffer` | 25 | – | `regeln/brs_kampf.gd`, `regeln/kerbe.gd`, +3, Sim. |
+| `treffer` | 25 | – | `regeln/brs_kampf.gd`, `regeln/kerbe.gd`, +1, Sim. |
 | `runden` | 4 | – | `regeln/mars.gd`, Sim. |
-| `kosten` | 4 | – | `regeln/kerbe.gd`, `regeln/mars.gd`, +1, Sim. |
+| `kosten` | 4 | – | `regeln/kerbe.gd`, `regeln/mars.gd`, Sim. |
 | `ab` | 25 | – | `regeln/brs_held.gd`, `regeln/mars.gd` |
 
 - **beistand:** A: eigene Trefferchance +25 Prozentpunkte fuer 4 Runden
@@ -435,29 +433,29 @@ Gelesen in: `regeln/mars.gd`, `tests/handlungen_870.gd`, +1, Sim.
 
 - **Regel** (`DESIGN-BRS.md` „7. Kampf“): (3) Kampfhandlungen hängen an Fertigkeiten: für alle Kraft schöpfen (einmal je Kampf, Leben zurück)
 - **Herkunft der Zahlen:** 870.3 (870a 3 A, DESIGN-BRS.md 7): Kampfhandlungen haengen an Fertigkeiten, frei ab Rang Geselle ('ab' 25 = erste Rangdecke + 1, held rangdecken_kapitel); Kraft schoepfen fuer alle; Namen STORY-BRS-KOENNEN.md [870.14.hand.*]; alle Zahlen A, gemessen mit 444 Teil 7, dann Chef
-- **Gelesen von:** `regeln/brs_held.gd`, `regeln/mars.gd`, `tests/handlungen_870.gd`, `tools/sim444/handlungen.py`
+- **Gelesen von:** `regeln/brs_held.gd`, `regeln/mars.gd`, `tools/sim444/handlungen.py`
 
 ### handlungen.Wuchtschlag
 
-Gelesen in: `regeln/mars.gd`, `tests/handlungen_870.gd`, Sim.
+Gelesen in: `regeln/mars.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `fertigkeit` | Zweihänder | – | `regeln/brs_held.gd`, `regeln/mars.gd`, Sim. |
 | `ab` | 25 | – | `regeln/brs_held.gd`, `regeln/mars.gd` |
-| `schaden_faktor` | 1,5 | – | `regeln/mars.gd`, `tests/handlungen_870.gd`, Sim. |
-| `treffer` | -15 | – | `regeln/mars.gd`, `tests/handlungen_870.gd`, Sim. |
+| `schaden_faktor` | 1,5 | – | `regeln/mars.gd`, Sim. |
+| `treffer` | -15 | – | `regeln/mars.gd`, Sim. |
 
 ### handlungen.Schädelstoß
 
-Gelesen in: `regeln/mars.gd`, `tests/handlungen_870.gd`, Sim.
+Gelesen in: `regeln/mars.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `fertigkeit` | Stumpfe Waffen | – | `regeln/brs_held.gd`, `regeln/mars.gd`, Sim. |
 | `ab` | 25 | – | `regeln/brs_held.gd`, `regeln/mars.gd` |
-| `treffer` | -10 | – | `regeln/mars.gd`, `tests/handlungen_870.gd`, Sim. |
-| `betaeubt_chance` | 0,3 | – | `regeln/mars.gd`, `tests/handlungen_870.gd`, Sim. |
+| `treffer` | -10 | – | `regeln/mars.gd`, Sim. |
+| `betaeubt_chance` | 0,3 | – | `regeln/mars.gd`, Sim. |
 | `betaeubt_zuege` | 1 | – | `regeln/mars.gd`, Sim. |
 
 ### handlungen.Durchschlag
@@ -472,18 +470,18 @@ Gelesen in: `regeln/mars.gd`, Sim.
 
 ### handlungen.Zwei auf einmal
 
-Gelesen in: `regeln/mars.gd`, `tests/handlungen_870.gd`, Sim.
+Gelesen in: `regeln/mars.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `fertigkeit` | Wurfwaffen | – | `regeln/brs_held.gd`, `regeln/mars.gd`, Sim. |
 | `ab` | 25 | – | `regeln/brs_held.gd`, `regeln/mars.gd` |
-| `wuerfe` | 2 | – | `regeln/mars.gd`, `tests/handlungen_870.gd`, Sim. |
-| `schaden_faktor` | 0,6 | – | `regeln/mars.gd`, `tests/handlungen_870.gd`, Sim. |
+| `wuerfe` | 2 | – | `regeln/mars.gd`, Sim. |
+| `schaden_faktor` | 0,6 | – | `regeln/mars.gd`, Sim. |
 
 ### handlungen.Kraft schöpfen
 
-Gelesen in: `regeln/mars.gd`, `tests/handlungen_870.gd`, Sim.
+Gelesen in: `regeln/mars.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -491,7 +489,7 @@ Gelesen in: `regeln/mars.gd`, `tests/handlungen_870.gd`, Sim.
 | `alle` | ja | – | `regeln/brs_held.gd`, `regeln/mars.gd`, Sim. |
 | `ab` | 0 | – | `regeln/brs_held.gd`, `regeln/mars.gd` |
 | `je_kampf` | 1 | – | `regeln/mars.gd`, Sim. |
-| `heilung_anteil` | 0,25 | – | `regeln/mars.gd`, `tests/handlungen_870.gd`, Sim. |
+| `heilung_anteil` | 0,25 | – | `regeln/mars.gd`, Sim. |
 | `unter` | 0,5 | – | `regeln/mars.gd`, Sim. |
 
 - **kraft:** einmal je Kampf, ganzer Zug: Leben + 25 % des Hoechstwerts, wenn unter der Haelfte
@@ -504,19 +502,19 @@ Gelesen in: `regeln/mars.gd`, Sim.
 |---|---|---|---|
 | `fertigkeit` | Einhänder | – | `regeln/brs_held.gd`, `regeln/mars.gd`, Sim. |
 | `ab` | 25 | – | `regeln/brs_held.gd`, `regeln/mars.gd` |
-| `naechster_treffer` | 30 | – | `regeln/mars.gd`, `tests/handlungen_870.gd`, Sim. |
+| `naechster_treffer` | 30 | – | `regeln/mars.gd`, Sim. |
 
 - **finte:** ganzer Zug ohne Schaden, der naechste Schlag +30 Prozentpunkte
 
 ### handlungen.Stich aus dem Hinterhalt
 
-Gelesen in: `regeln/mars.gd`, `tests/handlungen_870.gd`, Sim.
+Gelesen in: `regeln/mars.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `fertigkeit` | Dolche | – | `regeln/brs_held.gd`, `regeln/mars.gd`, Sim. |
 | `ab` | 25 | – | `regeln/brs_held.gd`, `regeln/mars.gd` |
-| `schaden_faktor` | 1,5 | – | `regeln/mars.gd`, `tests/handlungen_870.gd`, Sim. |
+| `schaden_faktor` | 1,5 | – | `regeln/mars.gd`, Sim. |
 | `nur_erster` | ja | – | – |
 
 - **hinterhalt:** der erste eigene Schlag im Kampf (oder gegen einen Ueberraschten) x 1,5
@@ -529,7 +527,7 @@ Gelesen in: `regeln/mars.gd`, Sim.
 |---|---|---|---|
 | `fertigkeit` | Stangenwaffen | – | `regeln/brs_held.gd`, `regeln/mars.gd`, Sim. |
 | `ab` | 25 | – | `regeln/brs_held.gd`, `regeln/mars.gd` |
-| `treffer` | -10 | – | `regeln/mars.gd`, `tests/handlungen_870.gd`, Sim. |
+| `treffer` | -10 | – | `regeln/mars.gd`, Sim. |
 | `gegenstoss_faktor` | 0,5 | – | `regeln/mars.gd`, Sim. |
 
 - **abstand:** Schlag mit -10 Prozentpunkten, dazu Haltung bis zum naechsten Zug: wer den Helden im Nahkampf angreift, laeuft zuerst in die Spitze (Schlag x 0,5)
@@ -564,7 +562,7 @@ Gelesen in: `regeln/mars.gd`, Sim.
 |---|---|---|---|
 | `fertigkeit` | Bogen | – | `regeln/brs_held.gd`, `regeln/mars.gd`, Sim. |
 | `ab` | 25 | – | `regeln/brs_held.gd`, `regeln/mars.gd` |
-| `naechster_treffer` | 30 | – | `regeln/mars.gd`, `tests/handlungen_870.gd`, Sim. |
+| `naechster_treffer` | 30 | – | `regeln/mars.gd`, Sim. |
 
 - **ruhig:** Vorform von Zielschuss (Scharfschuetze): ganzer Zug, der naechste Schuss +30 Prozentpunkte
 
@@ -577,16 +575,16 @@ Gelesen in: Sim.
 | `fertigkeit` | – | – | `regeln/brs_held.gd`, `regeln/mars.gd`, Sim. |
 | `ab` | 0 | – | `regeln/brs_held.gd`, `regeln/mars.gd` |
 | `abwehr` | 15 | Haltung bis zum naechsten Zug: Abwehr +15, eigener Treffer -15 (alte 'Kampfstil Verteidigung'; Homer: nur wenn behalten); 444 Teil 7: ohne Wirkung, darum nicht frei (kein 'alle'), Chef entscheidet | `regeln/brs_held.gd`, `regeln/mars.gd`, Sim. |
-| `treffer` | -15 | – | `regeln/mars.gd`, `tests/handlungen_870.gd`, Sim. |
+| `treffer` | -15 | – | `regeln/mars.gd`, Sim. |
 
 ## ruestungen
 
 - **Herkunft der Zahlen:** A: Ruestungswerte nicht im Nachschlagewerk; Beispiel Modell D rechnet mit 2 und 3
-- **Gelesen von:** `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, `skripte/kampfuebung.gd`, `tests/brs_held_870.gd`, `tools/sim444/sim.py`
+- **Gelesen von:** `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, `skripte/kampfuebung.gd`, `tools/sim444/sim.py`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `schild_wert` | 2 | A: Abzug = Ruestung x (1 + Ruestungsfertigkeit/100) + Schildwert x (1 + Schild/100) | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +1, Sim. |
+| `schild_wert` | 2 | A: Abzug = Ruestung x (1 + Ruestungsfertigkeit/100) + Schildwert x (1 + Schild/100) | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
 
 | Eintrag | wert | fertigkeit |
 |---|---|---|
@@ -599,7 +597,7 @@ Gelesen in: Sim.
 
 - **Regel** (`DESIGN-BRS.md` „2. Der Held“): Klosterschüler – Heilmagie, Heilkunde, Kräutersammeln – Heiler, Paladin
 - **Herkunft der Zahlen:** Startfertigkeiten N 2; Punkteverteilung, Waffe, Ruestung A (die Herkunft verteilt die Punkte vor, N 2)
-- **Gelesen von:** `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, `tests/brs_470.gd`, `tests/brs_held_870.gd`, `tests/held_kampf_403.gd`, `tests/kraeutersammeln_875.gd`, `tests/schild_406.gd`, `tests/taktikspieler_25.gd`, `tools/sim444/sim.py`, `tools/sim444/handlungen.py`
+- **Gelesen von:** `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, `tools/sim444/sim.py`, `tools/sim444/handlungen.py`
 
 | Eintrag | fertigkeiten | plus | plus_variante | waffe | ruestung | schild | zauber |
 |---|---|---|---|---|---|---|---|
@@ -611,35 +609,35 @@ Gelesen in: Sim.
 
 ### herkuenfte.Zauberlehrling
 
-Gelesen in: `regeln/brs_kampf.gd`, `tests/brs_held_870.gd`, Sim.
+Gelesen in: `regeln/brs_kampf.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `fertigkeiten` | Evokation, Schutzmagie | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +2, Sim. |
-| `waffe` | Stumpfe Waffen | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +1, Sim. |
-| `ruestung` | keine | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +1, Sim. |
-| `schild` | nein | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +2, Sim. |
+| `fertigkeiten` | Evokation, Schutzmagie | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
+| `waffe` | Stumpfe Waffen | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
+| `ruestung` | keine | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
+| `schild` | nein | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
 | `zauber` | Bannschild, Funkenpfeil | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
 
 - **1066:** 1050a A (Chef 12.11., 20:02): Verstand 3, Wille 3 statt Wille 5, Verstand 1
 
 #### herkuenfte.Zauberlehrling.plus
 
-Gelesen in: `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +3, Sim.
+Gelesen in: `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `verstand` | 3 | – | `regeln/brs_held.gd`, `tests/brs_470.gd`, +1, Sim. |
-| `wille` | 3 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +2, Sim. |
+| `verstand` | 3 | – | `regeln/brs_held.gd`, Sim. |
+| `wille` | 3 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
 
 #### herkuenfte.Zauberlehrling.plus_variante
 
-Gelesen in: `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +2, Sim.
+Gelesen in: `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `zaehigkeit` | 2 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +2, Sim. |
-| `gewandtheit` | 1 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +2, Sim. |
+| `zaehigkeit` | 2 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
+| `gewandtheit` | 1 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
 
 ### herkuenfte.Schmiedelehrling
 
@@ -647,10 +645,10 @@ Gelesen in: Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `fertigkeiten` | Schmieden, Bergbau, Stumpfe Waffen | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +2, Sim. |
-| `waffe` | Stumpfe Waffen | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +1, Sim. |
-| `ruestung` | Leichte Rüstung | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +1, Sim. |
-| `schild` | nein | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +2, Sim. |
+| `fertigkeiten` | Schmieden, Bergbau, Stumpfe Waffen | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
+| `waffe` | Stumpfe Waffen | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
+| `ruestung` | Leichte Rüstung | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
+| `schild` | nein | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
 | `zauber` | – | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
 
 - **959:** 461c (3), DESIGN-BRS 2: Stumpfe Waffen gehoert zur Herkunft
@@ -662,40 +660,40 @@ Gelesen in: Sim.
 
 ### herkuenfte.Wanderer
 
-Gelesen in: `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +4, Sim.
+Gelesen in: `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `fertigkeiten` | Einhänder, Ausweichen | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +2, Sim. |
-| `waffe` | Einhänder | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +1, Sim. |
-| `ruestung` | Leichte Rüstung | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +1, Sim. |
-| `schild` | nein | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +2, Sim. |
+| `fertigkeiten` | Einhänder, Ausweichen | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
+| `waffe` | Einhänder | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
+| `ruestung` | Leichte Rüstung | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
+| `schild` | nein | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
 | `zauber` | – | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
 
 - **wanderer:** A: der Wanderer waehlt selbst; gerechnet ist ein Kampfbau (Schwert, Ausweichen)
 
 #### herkuenfte.Wanderer.plus
 
-Gelesen in: `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +3, Sim.
+Gelesen in: `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `kraft` | 4 | – | `regeln/brs_held.gd`, `tests/brs_470.gd`, +1, Sim. |
-| `zaehigkeit` | 2 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +2, Sim. |
+| `kraft` | 4 | – | `regeln/brs_held.gd`, Sim. |
+| `zaehigkeit` | 2 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
 
 #### herkuenfte.Wanderer.plus_variante
 
-Gelesen in: `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +2, Sim.
+Gelesen in: `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `gewandtheit` | 2 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +2, Sim. |
-| `wahrnehmung` | 1 | – | `regeln/brs_held.gd`, `tests/brs_470.gd`, +1, Sim. |
+| `gewandtheit` | 2 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
+| `wahrnehmung` | 1 | – | `regeln/brs_held.gd`, Sim. |
 
 ## arena
 
 - **Herkunft der Zahlen:** 1589.2 (DESIGN-GEGNER.md 1, 1a, 3; regeln/arena.gd): Punkte in Metern aus den Stellplaetzen (kampfort.gd _stand); Umriss als Kreis und Reichweite des Nahangriffs aus figur.gd (348.7: HERO_R 0,3, HERO_REACH 0,75; body_r: Vierbeiner 0,45 m wie der Wolf, 1,1 m lang); Umriss und Reichweite je Art fehlen (Frage 1589.2), bis dahin Mensch und Vierbeiner, Gegner ohne eigene Reichweite
-- **Gelesen von:** `regeln/arena.gd`, `tests/abstand_2170_code.gd`, `tests/katalog_kampf_2188.gd`
+- **Gelesen von:** `regeln/arena.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -708,17 +706,17 @@ Gelesen in: `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +2, Sim.
 | `fern_nah_ungunst` | -25 | 1a: Fernwaffe, waehrend ein Gegner nah steht; Vorschlag die uebliche Ungunst, Endwert 1589.6 (444) | `regeln/arena.gd` |
 | `rudel_besiegt` | 0,5 | – | `regeln/arena.gd` |
 | `allein_leben` | 0,25 | – | `regeln/arena.gd` |
-| `schritt_m` | 0,7 | 2170 Stufe 1: godot/tests/abstand_2170.gd mit Kaufmodellen, Ausgabe tools/sim444/abstand_2170_mess.txt (01.12.), GANG held:FIGHTER:longsword „schritt“ (Weg je Gehschleife / 2). Als Regel offen: Frage 2170 (Schrittlänge). Regel: 0,7 m (Regelseite 2188, Chef 02.12., 13:14, Abschnitt 4) | `kampf/vorschau.gd`, `regeln/arena.gd`, +13 |
-| `kerbe_weg_schritte` | 3 | 2170 Stufe 2: Schritte je Kerbe für den Weg (Kerbensystem an), jede Kerbe außer einer (Rechnung Stufe 1); Name nach LISTE-GLOSSAR.md (Kerbe, nicht Glut) | `kampf/vorschau.gd`, `regeln/arena.gd`, +6 |
+| `schritt_m` | 0,7 | 2170 Stufe 1: godot/tests/abstand_2170.gd mit Kaufmodellen, Ausgabe tools/sim444/abstand_2170_mess.txt (01.12.), GANG held:FIGHTER:longsword „schritt“ (Weg je Gehschleife / 2). Als Regel offen: Frage 2170 (Schrittlänge). Regel: 0,7 m (Regelseite 2188, Chef 02.12., 13:14, Abschnitt 4) | `kampf/vorschau.gd`, `regeln/arena.gd`, +3 |
+| `kerbe_weg_schritte` | 3 | 2170 Stufe 2: Schritte je Kerbe für den Weg (Kerbensystem an), jede Kerbe außer einer (Rechnung Stufe 1); Name nach LISTE-GLOSSAR.md (Kerbe, nicht Glut) | `kampf/vorschau.gd`, `regeln/arena.gd`, +1 |
 | `reichweite_wert` | treffer | 2170 Stufe 2: welcher Wert aus reichweite_je_angriff als Reichweite gilt, treffer (Spitze im Trefferbild) oder stand (Stand im Spiel beim Aufschlag); fehlt er, gilt der andere. OFFEN, Frage 2170 (f); Film in beiden Fassungen | – |
 | `reichweite_art_offen` | Grabhund, Riesen-Hundertfüßer, Riesenegel, Riesenfledermaus, Riesenspinne, Wiedergänger:hemd, Wiedergänger:kette, Wiedergänger:lumpen, Wildschwein | – | – |
-| `rand_m` | 14, 10 | Rechteck Breite × Tiefe in m um die Mitte; Chef 06.12. („Ja zu 1 bis 3“, DESIGN-GEGNER 11a „Arena, Start und Schussweiten“): Standard 14 × 10 m für alle Kampforte, enge Orte (Höhle, Gasthaus) später eigener kleinerer Rand; alt Regelseite 2188, Chef 02.12., 13:14: vorläufig 10 × 8 | `tests/katalog_kampf_2188.gd` |
+| `rand_m` | 14, 10 | Rechteck Breite × Tiefe in m um die Mitte; Chef 06.12. („Ja zu 1 bis 3“, DESIGN-GEGNER 11a „Arena, Start und Schussweiten“): Standard 14 × 10 m für alle Kampforte, enge Orte (Höhle, Gasthaus) später eigener kleinerer Rand; alt Regelseite 2188, Chef 02.12., 13:14: vorläufig 10 × 8 | – |
 | `flieger` | Riesenfledermaus | (7) Teil A, Chef 14.12., 22:13 (Frage 42 D: Schützt Deckung gegen Flieger wie Fledermäuse? „nein, schützt nicht“): gegen diese Arten gibt ein Hindernis keine Deckung (ebene.gd fliegt). Welche Arten sonst fliegen, ist offen (docs/regeln/offen.md A 11). | – |
-| `schuss_ueber_m` | 0,2 | Regelseite 2188, Chef 02.12., 13:14, Abschnitt 6: ein Schuss geht über eine Figur, die mindestens so viel kleiner ist als der Schütze (m) | `regeln/ebene.gd`, `tests/katalog_kampf_2188.gd` |
-| `sicht_grad` | 120 | Regelseite 2188, Chef 02.12., 13:14, Abschnitt 2: Sichtfeld in Grad um die Blickrichtung, für alle gleich (Startwert); kopf_drehen_grad kommt dazu und kostet eine Handlung (Regel später) | `tests/katalog_kampf_2188.gd` |
-| `kopf_drehen_grad` | 90 | – | `tests/katalog_kampf_2188.gd` |
-| `frau_faktor` | 0,93 | – | `tests/katalog_kampf_2188.gd` |
-| `absetzen_schritte` | 2 | Chef 05.12., 13:59: 2 Schritte (damit am Handy eine Lücke zu sehen ist). So viele Schritte geht, wer sich nach dem Angriff absetzt, rückwärts oder schräg rückwärts (Arena.SCHRAEG_GRAD), Blick zum Gegner; nie Untote, nie Krogg (Arena.setzt_ab) | `regeln/ebene.gd`, `tests/ebene_2188.gd` |
+| `schuss_ueber_m` | 0,2 | Regelseite 2188, Chef 02.12., 13:14, Abschnitt 6: ein Schuss geht über eine Figur, die mindestens so viel kleiner ist als der Schütze (m) | `regeln/ebene.gd` |
+| `sicht_grad` | 120 | Regelseite 2188, Chef 02.12., 13:14, Abschnitt 2: Sichtfeld in Grad um die Blickrichtung, für alle gleich (Startwert); kopf_drehen_grad kommt dazu und kostet eine Handlung (Regel später) | – |
+| `kopf_drehen_grad` | 90 | – | – |
+| `frau_faktor` | 0,93 | – | – |
+| `absetzen_schritte` | 2 | Chef 05.12., 13:59: 2 Schritte (damit am Handy eine Lücke zu sehen ist). So viele Schritte geht, wer sich nach dem Angriff absetzt, rückwärts oder schräg rückwärts (Arena.SCHRAEG_GRAD), Blick zum Gegner; nie Untote, nie Krogg (Arena.setzt_ab) | `regeln/ebene.gd` |
 | `klemme_zurueck_schritte` | 1 | Osnabrück (Chef 17.12., 18:30 „193. A und B“, B: „Wenn er festsitzt, darf er einen Schritt zurück und neu ansetzen“): so viele Schritte tritt ein Gegner beim Heranrücken zurück, wenn kein Schritt zum Ziel und kein Umweg frei ist (ebene.gd _klemme_zurueck), je Heranrücken | `regeln/ebene.gd` |
 | `loesen_schritte` | 1 | Vorschlag 2188.2, Leitung entscheidet (Regelseite 4): so viele Schritte geht, wer sich aus dem Nahkampf löst (ohne Flucht), Blick zum Gegner | – |
 | `ausholen_ohne_messung` | 0,3, 0,38 | – | `regeln/arena.gd` |
@@ -737,7 +735,7 @@ Gelesen in: `regeln/arena.gd`
 | `Goblin:helm` | 0,225, 0,258 | – | – |
 | `Goblin:kappe` | 0,292, 0,325 | – | – |
 | `Goblin:leder` | 0, 0 | – | – |
-| `Kobold:fell` | 0, 0 | – | `tests/katalog_kampf_2188.gd` |
+| `Kobold:fell` | 0, 0 | – | – |
 | `Kobold:kappe` | 0,167, 0,208 | – | – |
 | `Kobold:schild` | 0,183, 0,217 | – | – |
 
@@ -750,8 +748,8 @@ Gelesen in: `regeln/arena.gd`
 | `Goblin:helm` | (0,08, -0,06, 0,88, 0,12, 0,14, 0,88, 0,1), (0,12, 0,12, 0,89, 0,2, 0,34, 0,66, 0,09), (0,2, 0,33, 0,68, 0,54, 0,29, 0,35, 0,16), (0,04, -0,11, 0,88, -0,14, -0,15, 0,95, 0,11), (-0,14, -0,14, 0,95, -0,36, -0,18, 0,73, 0,1), (-0,36, -0,16, 0,74, -0,42, -0,47, 0,35, 0,22) | – | – |
 | `Goblin:kappe` | (0,17, -0,03, 0,66, 0,18, 0,13, 0,71, 0,11), (0,18, 0,13, 0,7, 0,13, 0,22, 0,44, 0,09), (0,13, 0,21, 0,46, 0,12, 0,3, 0,01, 0,19), (0,16, -0,08, 0,66, 0,08, -0,19, 0,78, 0,1), (0,08, -0,19, 0,76, -0,06, -0,28, 0,55, 0,1), (-0,06, -0,28, 0,56, 0,09, -0,26, 0,18, 0,21) | – | – |
 | `Goblin:leder` | (0,11, -0,06, 0,9, 0,12, 0,15, 0,92, 0,1), (0,13, 0,14, 0,92, 0,39, 0,13, 0,75, 0,09), (0,39, 0,13, 0,77, 0,4, -0,33, 0,72, 0,17), (0,08, -0,11, 0,9, -0,12, -0,17, 0,92, 0,09), (-0,11, -0,17, 0,92, -0,24, -0,17, 0,64, 0,1), (-0,25, -0,17, 0,65, -0,08, -0,32, 0,24, 0,19) | – | – |
-| `Grak` | (0,06, 0,01, 1,95, -0,02, 0,26, 1,91, 0,11), (-0,01, 0,25, 1,91, 0,07, 0,33, 1,57, 0,08), (0,07, 0,32, 1,59, 0,22, 0,13, 1,37, 0,08), (0,04, -0,08, 1,95, -0,18, -0,23, 1,92, 0,1), (-0,17, -0,23, 1,92, 0, -0,44, 1,7, 0,08), (0, -0,44, 1,71, 0,25, -0,23, 1,77, 0,08) | – | `tests/katalog_kampf_2188.gd` |
-| `Kobold:fell` | (0,13, -0,03, 0,58, 0,14, 0,09, 0,65, 0,13), (0,14, 0,09, 0,62, 0,11, 0,15, 0,44, 0,1), (0,11, 0,14, 0,47, 0,1, 0,21, 0,16, 0,17), (0,12, -0,06, 0,59, 0,06, -0,15, 0,69, 0,12), (0,07, -0,15, 0,66, -0,01, -0,21, 0,51, 0,11), (-0,02, -0,21, 0,54, 0,07, -0,19, 0,28, 0,16) | – | `tests/katalog_kampf_2188.gd` |
+| `Grak` | (0,06, 0,01, 1,95, -0,02, 0,26, 1,91, 0,11), (-0,01, 0,25, 1,91, 0,07, 0,33, 1,57, 0,08), (0,07, 0,32, 1,59, 0,22, 0,13, 1,37, 0,08), (0,04, -0,08, 1,95, -0,18, -0,23, 1,92, 0,1), (-0,17, -0,23, 1,92, 0, -0,44, 1,7, 0,08), (0, -0,44, 1,71, 0,25, -0,23, 1,77, 0,08) | – | – |
+| `Kobold:fell` | (0,13, -0,03, 0,58, 0,14, 0,09, 0,65, 0,13), (0,14, 0,09, 0,62, 0,11, 0,15, 0,44, 0,1), (0,11, 0,14, 0,47, 0,1, 0,21, 0,16, 0,17), (0,12, -0,06, 0,59, 0,06, -0,15, 0,69, 0,12), (0,07, -0,15, 0,66, -0,01, -0,21, 0,51, 0,11), (-0,02, -0,21, 0,54, 0,07, -0,19, 0,28, 0,16) | – | – |
 | `Kobold:kappe` | (0,04, -0,04, 0,65, 0,07, 0,1, 0,64, 0,09), (0,07, 0,08, 0,65, 0,11, 0,21, 0,53, 0,08), (0,11, 0,2, 0,54, 0,35, 0,17, 0,32, 0,14), (0,02, -0,07, 0,65, -0,1, -0,09, 0,69, 0,1), (-0,1, -0,09, 0,69, -0,22, -0,13, 0,57, 0,09), (-0,22, -0,12, 0,58, -0,25, -0,32, 0,4, 0,15) | – | – |
 | `Kobold:schild` | (0,04, -0,02, 0,72, 0,05, 0,14, 0,71, 0,09), (0,06, 0,14, 0,71, 0,24, 0,13, 0,6, 0,08), (0,24, 0,13, 0,6, 0,24, -0,2, 0,58, 0,14), (0,02, -0,06, 0,72, -0,14, -0,11, 0,71, 0,09), (-0,14, -0,11, 0,71, -0,24, -0,11, 0,52, 0,08), (-0,24, -0,11, 0,53, -0,11, -0,22, 0,24, 0,16) | – | – |
 
@@ -761,13 +759,13 @@ Gelesen in: `regeln/arena.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `schnell` | 6 | – | `tests/katalog_kampf_2188.gd` |
-| `normal` | 3 | – | `tests/abstand_2170_code.gd`, `tests/katalog_kampf_2188.gd` |
-| `langsam` | 0 | – | `tests/katalog_kampf_2188.gd` |
+| `schnell` | 6 | – | – |
+| `normal` | 3 | – | – |
+| `langsam` | 0 | – | – |
 
 ### arena.kapsel_je_art
 
-Gelesen in: `regeln/arena.gd`, `tests/abstand_2170_code.gd`, +1
+Gelesen in: `regeln/arena.gd`
 
 | Eintrag | r | laenge | achse | vorn |
 |---|---|---|---|---|
@@ -807,47 +805,47 @@ Gelesen in: `regeln/arena.gd`, `tests/abstand_2170_code.gd`, +1
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Riesenratte` | 0,06 | – | `tests/katalog_kampf_2188.gd` |
-| `Kobold` | 0,89 | – | `regeln/arena.gd`, `tests/katalog_kampf_2188.gd` |
-| `Riesenegel` | -0,04 | – | `tests/katalog_kampf_2188.gd` |
-| `Wolf` | 0,39 | – | `tests/abstand_2170_code.gd`, `tests/katalog_kampf_2188.gd` |
-| `Wildschwein` | -0,05 | – | `tests/katalog_kampf_2188.gd` |
-| `Riesen-Hundertfüßer` | -1,07 | – | `tests/katalog_kampf_2188.gd` |
-| `Goblin` | 1,03 | – | `regeln/arena.gd`, `tests/katalog_kampf_2188.gd` |
-| `Goblin-Späher` | – | – | `tests/katalog_kampf_2188.gd` |
-| `Skelett` | 1,38 | – | `tests/katalog_kampf_2188.gd` |
-| `Wiedergänger` | 0,61 | – | `tests/katalog_kampf_2188.gd` |
-| `Riesenfledermaus` | -0,11 | – | `tests/katalog_kampf_2188.gd` |
-| `Goblin-Schamane` | 0,3 | – | `tests/katalog_kampf_2188.gd` |
-| `Riesenspinne` | 0,15 | – | `tests/katalog_kampf_2188.gd` |
-| `Grabhund` | -0,04 | – | `tests/katalog_kampf_2188.gd` |
-| `Säureschnecke` | 0,39 | – | `tests/katalog_kampf_2188.gd` |
-| `Krogg` | 2,11 | – | `tests/katalog_kampf_2188.gd` |
-| `Grimmzahn` | 0,65 | – | `tests/katalog_kampf_2188.gd` |
-| `Grak` | 1,55 | – | `tests/katalog_kampf_2188.gd` |
+| `Riesenratte` | 0,06 | – | – |
+| `Kobold` | 0,89 | – | `regeln/arena.gd` |
+| `Riesenegel` | -0,04 | – | – |
+| `Wolf` | 0,39 | – | – |
+| `Wildschwein` | -0,05 | – | – |
+| `Riesen-Hundertfüßer` | -1,07 | – | – |
+| `Goblin` | 1,03 | – | `regeln/arena.gd` |
+| `Goblin-Späher` | – | – | – |
+| `Skelett` | 1,38 | – | – |
+| `Wiedergänger` | 0,61 | – | – |
+| `Riesenfledermaus` | -0,11 | – | – |
+| `Goblin-Schamane` | 0,3 | – | – |
+| `Riesenspinne` | 0,15 | – | – |
+| `Grabhund` | -0,04 | – | – |
+| `Säureschnecke` | 0,39 | – | – |
+| `Krogg` | 2,11 | – | – |
+| `Grimmzahn` | 0,65 | – | – |
+| `Grak` | 1,55 | – | – |
 
 ### arena.reichweite_art_quelle
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Riesenratte` | Biss Trefferbild | – | `tests/katalog_kampf_2188.gd` |
-| `Kobold` | Hieb Trefferbild | – | `regeln/arena.gd`, `tests/katalog_kampf_2188.gd` |
-| `Riesenegel` | Biss Stand beim Aufschlag (keine Kopfknochen) | – | `tests/katalog_kampf_2188.gd` |
-| `Wolf` | Biss Trefferbild | – | `tests/abstand_2170_code.gd`, `tests/katalog_kampf_2188.gd` |
-| `Wildschwein` | Hauer Trefferbild | – | `tests/katalog_kampf_2188.gd` |
-| `Riesen-Hundertfüßer` | Biss Trefferbild | – | `tests/katalog_kampf_2188.gd` |
-| `Goblin` | Hieb Trefferbild | – | `regeln/arena.gd`, `tests/katalog_kampf_2188.gd` |
-| `Goblin-Späher` | kein Nahangriff | – | `tests/katalog_kampf_2188.gd` |
-| `Skelett` | Median der Kits schild, schwert, speer (Hieb Trefferbild) | – | `tests/katalog_kampf_2188.gd` |
-| `Wiedergänger` | Median der Kits hemd, kette, lumpen (Hieb Trefferbild) | – | `tests/katalog_kampf_2188.gd` |
-| `Riesenfledermaus` | Biss Trefferbild | – | `tests/katalog_kampf_2188.gd` |
-| `Goblin-Schamane` | Hieb Trefferbild | – | `tests/katalog_kampf_2188.gd` |
-| `Riesenspinne` | Biss Stand beim Aufschlag (keine Kopfknochen) | – | `tests/katalog_kampf_2188.gd` |
-| `Grabhund` | Biss Trefferbild | – | `tests/katalog_kampf_2188.gd` |
-| `Säureschnecke` | Biss Trefferbild | – | `tests/katalog_kampf_2188.gd` |
-| `Krogg` | Hieb Trefferbild | – | `tests/katalog_kampf_2188.gd` |
-| `Grimmzahn` | Biss Trefferbild | – | `tests/katalog_kampf_2188.gd` |
-| `Grak` | Hieb Trefferbild | – | `tests/katalog_kampf_2188.gd` |
+| `Riesenratte` | Biss Trefferbild | – | – |
+| `Kobold` | Hieb Trefferbild | – | `regeln/arena.gd` |
+| `Riesenegel` | Biss Stand beim Aufschlag (keine Kopfknochen) | – | – |
+| `Wolf` | Biss Trefferbild | – | – |
+| `Wildschwein` | Hauer Trefferbild | – | – |
+| `Riesen-Hundertfüßer` | Biss Trefferbild | – | – |
+| `Goblin` | Hieb Trefferbild | – | `regeln/arena.gd` |
+| `Goblin-Späher` | kein Nahangriff | – | – |
+| `Skelett` | Median der Kits schild, schwert, speer (Hieb Trefferbild) | – | – |
+| `Wiedergänger` | Median der Kits hemd, kette, lumpen (Hieb Trefferbild) | – | – |
+| `Riesenfledermaus` | Biss Trefferbild | – | – |
+| `Goblin-Schamane` | Hieb Trefferbild | – | – |
+| `Riesenspinne` | Biss Stand beim Aufschlag (keine Kopfknochen) | – | – |
+| `Grabhund` | Biss Trefferbild | – | – |
+| `Säureschnecke` | Biss Trefferbild | – | – |
+| `Krogg` | Hieb Trefferbild | – | – |
+| `Grimmzahn` | Biss Trefferbild | – | – |
+| `Grak` | Hieb Trefferbild | – | – |
 
 ### arena.gang_je_art
 
@@ -889,32 +887,30 @@ Gelesen in: `regeln/arena.gd`, `tests/abstand_2170_code.gd`, +1
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Riesenratte` | 2,58 | – | `tests/katalog_kampf_2188.gd` |
-| `Wolf` | 2,25 | – | `tests/abstand_2170_code.gd`, `tests/katalog_kampf_2188.gd` |
-| `Grimmzahn` | 1,42 | – | `tests/katalog_kampf_2188.gd` |
-| `Riesenspinne` | 2,4 | – | `tests/katalog_kampf_2188.gd` |
-| `Goblin-Späher` | 5,14 | – | `tests/katalog_kampf_2188.gd` |
-| `Goblin` | 5,19 | – | `regeln/arena.gd`, `tests/katalog_kampf_2188.gd` |
-| `Kobold` | 5,31 | – | `regeln/arena.gd`, `tests/katalog_kampf_2188.gd` |
-| `Goblin-Schamane` | 5,14 | – | `tests/katalog_kampf_2188.gd` |
-| `Wildschwein` | 2,75 | – | `tests/katalog_kampf_2188.gd` |
-| `Riesen-Hundertfüßer` | 2,84 | – | `tests/katalog_kampf_2188.gd` |
-| `Riesenegel` | 2,27 | – | `tests/katalog_kampf_2188.gd` |
-| `Säureschnecke` | 1,38 | – | `tests/katalog_kampf_2188.gd` |
-| `Riesenfledermaus` | 3,04 | – | `tests/katalog_kampf_2188.gd` |
-| `Skelett` | 3,36 | – | `tests/katalog_kampf_2188.gd` |
-| `Wiedergänger` | 2,72 | – | `tests/katalog_kampf_2188.gd` |
-| `Grabhund` | 2,56 | – | `tests/katalog_kampf_2188.gd` |
-| `Krogg` | 3,15 | – | `tests/katalog_kampf_2188.gd` |
-| `Grak` | 3,18 | – | `tests/katalog_kampf_2188.gd` |
+| `Riesenratte` | 2,58 | – | – |
+| `Wolf` | 2,25 | – | – |
+| `Grimmzahn` | 1,42 | – | – |
+| `Riesenspinne` | 2,4 | – | – |
+| `Goblin-Späher` | 5,14 | – | – |
+| `Goblin` | 5,19 | – | `regeln/arena.gd` |
+| `Kobold` | 5,31 | – | `regeln/arena.gd` |
+| `Goblin-Schamane` | 5,14 | – | – |
+| `Wildschwein` | 2,75 | – | – |
+| `Riesen-Hundertfüßer` | 2,84 | – | – |
+| `Riesenegel` | 2,27 | – | – |
+| `Säureschnecke` | 1,38 | – | – |
+| `Riesenfledermaus` | 3,04 | – | – |
+| `Skelett` | 3,36 | – | – |
+| `Wiedergänger` | 2,72 | – | – |
+| `Grabhund` | 2,56 | – | – |
+| `Krogg` | 3,15 | – | – |
+| `Grak` | 3,18 | – | – |
 
 ### arena.schussweite_je
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `shortbow` | 18 | – | `tests/katalog_kampf_2188.gd` |
+| `shortbow` | 18 | – | – |
 | `goblin_archer` | 18 | – | – |
 | `giant_spider_netz` | 6 | – | – |
 | `goblin_shaman` | 18 | – | – |
@@ -928,7 +924,7 @@ Gelesen in: `tests/katalog_kampf_2188.gd`
 
 ### arena.angriffsarten
 
-Gelesen in: `regeln/arena.gd`, `tests/katalog_kampf_2188.gd`
+Gelesen in: `regeln/arena.gd`
 
 | Eintrag | laenge | reichweite | form | von | bis | treffer |
 |---|---|---|---|---|---|---|
@@ -945,21 +941,19 @@ Gelesen in: `regeln/arena.gd`, `tests/katalog_kampf_2188.gd`
 
 ### arena.weg_ohne_kerben_schritte
 
-Gelesen in: `regeln/arena.gd`, `tests/katalog_kampf_2188.gd`
+Gelesen in: `regeln/arena.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `schnell` | 9 | – | `tests/katalog_kampf_2188.gd` |
-| `normal` | 6 | – | `tests/abstand_2170_code.gd`, `tests/katalog_kampf_2188.gd` |
-| `langsam` | 3 | – | `tests/katalog_kampf_2188.gd` |
+| `schnell` | 9 | – | – |
+| `normal` | 6 | – | – |
+| `langsam` | 3 | – | – |
 
 ### arena.hoehe_volk
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Mensch` | 1,75 | – | `tests/katalog_kampf_2188.gd` |
+| `Mensch` | 1,75 | – | – |
 | `Elf` | 1,72 | – | – |
 | `Zwerg` | 1,35 | – | – |
 | `Hügelvolk` | 1,05 | – | – |
@@ -967,319 +961,261 @@ Gelesen in: `tests/katalog_kampf_2188.gd`
 
 ### arena.angriffe_je_art
 
-Gelesen in: `regeln/arena.gd`, `tests/katalog_kampf_2188.gd`
+Gelesen in: `regeln/arena.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `held:FIGHTER:longsword` | Schwerthieb, Stich | – | `tests/abstand_2170_code.gd`, `tests/katalog_kampf_2188.gd` |
-| `soeldner:CLERIC:quarterstaff` | Stab | – | `tests/katalog_kampf_2188.gd` |
-| `Riesenratte` | Biss | – | `tests/katalog_kampf_2188.gd` |
-| `held:WIZARD:quarterstaff` | Stab | – | `tests/katalog_kampf_2188.gd` |
+| `held:FIGHTER:longsword` | Schwerthieb, Stich | – | – |
+| `soeldner:CLERIC:quarterstaff` | Stab | – | – |
+| `Riesenratte` | Biss | – | – |
+| `held:WIZARD:quarterstaff` | Stab | – | – |
 | `soeldner:ROGUE:shortbow` | – | – | – |
 | `held:ROGUE:shortbow` | – | – | – |
-| `soeldner:WIZARD:quarterstaff` | Stab | – | `tests/katalog_kampf_2188.gd` |
-| `held:CLERIC:quarterstaff` | Stab | – | `tests/katalog_kampf_2188.gd` |
-| `soeldner:FIGHTER:longsword` | Schwerthieb, Stich | – | `tests/katalog_kampf_2188.gd` |
-| `held:ROGUE:dagger` | Dolch | – | `tests/katalog_kampf_2188.gd` |
-| `Wolf` | Biss | – | `tests/abstand_2170_code.gd`, `tests/katalog_kampf_2188.gd` |
-| `Grimmzahn` | Biss | – | `tests/katalog_kampf_2188.gd` |
-| `Riesenspinne` | Biss | – | `tests/katalog_kampf_2188.gd` |
-| `Goblin` | Schwerthieb | – | `regeln/arena.gd`, `tests/katalog_kampf_2188.gd` |
-| `Goblin-Späher` | – | – | `tests/katalog_kampf_2188.gd` |
-| `Kobold` | Speer | – | `regeln/arena.gd`, `tests/katalog_kampf_2188.gd` |
-| `Goblin-Schamane` | Stab | – | `tests/katalog_kampf_2188.gd` |
-| `Wildschwein` | Hauer | – | `tests/katalog_kampf_2188.gd` |
-| `Riesen-Hundertfüßer` | Biss | – | `tests/katalog_kampf_2188.gd` |
-| `Riesenegel` | Biss | – | `tests/katalog_kampf_2188.gd` |
-| `Säureschnecke` | Biss | – | `tests/katalog_kampf_2188.gd` |
-| `Riesenfledermaus` | Biss | – | `tests/katalog_kampf_2188.gd` |
-| `Skelett:schwert` | Schwerthieb | – | `tests/katalog_kampf_2188.gd` |
-| `Skelett:schild` | Schwerthieb | – | `tests/katalog_kampf_2188.gd` |
-| `Skelett:speer` | Speer | – | `tests/katalog_kampf_2188.gd` |
-| `Wiedergänger:lumpen` | Klaue | – | `tests/katalog_kampf_2188.gd` |
-| `Wiedergänger:hemd` | Klaue | – | `tests/katalog_kampf_2188.gd` |
-| `Wiedergänger:kette` | Klaue | – | `tests/katalog_kampf_2188.gd` |
-| `Grabhund` | Biss | – | `tests/katalog_kampf_2188.gd` |
-| `Krogg` | große Waffe | – | `tests/katalog_kampf_2188.gd` |
-| `Grak` | große Waffe | – | `tests/katalog_kampf_2188.gd` |
-| `Kobold:fell` | Dolch | – | `tests/katalog_kampf_2188.gd` |
-| `Skelett` | Schwerthieb | – | `tests/katalog_kampf_2188.gd` |
-| `Wiedergänger` | Klaue | – | `tests/katalog_kampf_2188.gd` |
+| `soeldner:WIZARD:quarterstaff` | Stab | – | – |
+| `held:CLERIC:quarterstaff` | Stab | – | – |
+| `soeldner:FIGHTER:longsword` | Schwerthieb, Stich | – | – |
+| `held:ROGUE:dagger` | Dolch | – | – |
+| `Wolf` | Biss | – | – |
+| `Grimmzahn` | Biss | – | – |
+| `Riesenspinne` | Biss | – | – |
+| `Goblin` | Schwerthieb | – | `regeln/arena.gd` |
+| `Goblin-Späher` | – | – | – |
+| `Kobold` | Speer | – | `regeln/arena.gd` |
+| `Goblin-Schamane` | Stab | – | – |
+| `Wildschwein` | Hauer | – | – |
+| `Riesen-Hundertfüßer` | Biss | – | – |
+| `Riesenegel` | Biss | – | – |
+| `Säureschnecke` | Biss | – | – |
+| `Riesenfledermaus` | Biss | – | – |
+| `Skelett:schwert` | Schwerthieb | – | – |
+| `Skelett:schild` | Schwerthieb | – | – |
+| `Skelett:speer` | Speer | – | – |
+| `Wiedergänger:lumpen` | Klaue | – | – |
+| `Wiedergänger:hemd` | Klaue | – | – |
+| `Wiedergänger:kette` | Klaue | – | – |
+| `Grabhund` | Biss | – | – |
+| `Krogg` | große Waffe | – | – |
+| `Grak` | große Waffe | – | – |
+| `Kobold:fell` | Dolch | – | – |
+| `Skelett` | Schwerthieb | – | – |
+| `Wiedergänger` | Klaue | – | – |
 
 ### arena.hoehe_je_art
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Riesenratte` | 0,55 | – | `tests/katalog_kampf_2188.gd` |
-| `Wolf` | 1,55 | – | `tests/abstand_2170_code.gd`, `tests/katalog_kampf_2188.gd` |
-| `Grimmzahn` | 2,45 | – | `tests/katalog_kampf_2188.gd` |
-| `Riesenspinne` | 0,45 | – | `tests/katalog_kampf_2188.gd` |
-| `Goblin` | 1,45 | – | `regeln/arena.gd`, `tests/katalog_kampf_2188.gd` |
-| `Goblin-Späher` | 1,4 | – | `tests/katalog_kampf_2188.gd` |
-| `Kobold` | 1 | – | `regeln/arena.gd`, `tests/katalog_kampf_2188.gd` |
-| `Goblin-Schamane` | 1,35 | – | `tests/katalog_kampf_2188.gd` |
-| `Wildschwein` | 0,95 | – | `tests/katalog_kampf_2188.gd` |
-| `Riesen-Hundertfüßer` | 0,35 | – | `tests/katalog_kampf_2188.gd` |
-| `Riesenegel` | 0,3 | – | `tests/katalog_kampf_2188.gd` |
-| `Säureschnecke` | 0,7 | – | `tests/katalog_kampf_2188.gd` |
-| `Riesenfledermaus` | 0,95 | – | `tests/katalog_kampf_2188.gd` |
-| `Skelett:schwert` | 2,35 | – | `tests/katalog_kampf_2188.gd` |
-| `Skelett:schild` | 2,3 | – | `tests/katalog_kampf_2188.gd` |
-| `Skelett:speer` | 2,4 | – | `tests/katalog_kampf_2188.gd` |
-| `Wiedergänger:lumpen` | 2,15 | – | `tests/katalog_kampf_2188.gd` |
-| `Wiedergänger:hemd` | 2,1 | – | `tests/katalog_kampf_2188.gd` |
-| `Wiedergänger:kette` | 2,05 | – | `tests/katalog_kampf_2188.gd` |
-| `Grabhund` | 1,35 | – | `tests/katalog_kampf_2188.gd` |
-| `Krogg` | 2,75 | – | `tests/katalog_kampf_2188.gd` |
-| `Grak` | 2,4 | – | `tests/katalog_kampf_2188.gd` |
+| `Riesenratte` | 0,55 | – | – |
+| `Wolf` | 1,55 | – | – |
+| `Grimmzahn` | 2,45 | – | – |
+| `Riesenspinne` | 0,45 | – | – |
+| `Goblin` | 1,45 | – | `regeln/arena.gd` |
+| `Goblin-Späher` | 1,4 | – | – |
+| `Kobold` | 1 | – | `regeln/arena.gd` |
+| `Goblin-Schamane` | 1,35 | – | – |
+| `Wildschwein` | 0,95 | – | – |
+| `Riesen-Hundertfüßer` | 0,35 | – | – |
+| `Riesenegel` | 0,3 | – | – |
+| `Säureschnecke` | 0,7 | – | – |
+| `Riesenfledermaus` | 0,95 | – | – |
+| `Skelett:schwert` | 2,35 | – | – |
+| `Skelett:schild` | 2,3 | – | – |
+| `Skelett:speer` | 2,4 | – | – |
+| `Wiedergänger:lumpen` | 2,15 | – | – |
+| `Wiedergänger:hemd` | 2,1 | – | – |
+| `Wiedergänger:kette` | 2,05 | – | – |
+| `Grabhund` | 1,35 | – | – |
+| `Krogg` | 2,75 | – | – |
+| `Grak` | 2,4 | – | – |
 
 ### arena.reichweite_je_figur
 
-Gelesen in: `regeln/arena.gd`, `tests/katalog_kampf_2188.gd`
+Gelesen in: `regeln/arena.gd`
 
 #### arena.reichweite_je_figur.held:FIGHTER:longsword
 
-Gelesen in: `tests/abstand_2170_code.gd`, `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Schwerthieb` | 0,6 | – | `tests/katalog_kampf_2188.gd` |
-| `Stich` | 0,8 | – | `tests/katalog_kampf_2188.gd` |
+| `Schwerthieb` | 0,6 | – | – |
+| `Stich` | 0,8 | – | – |
 
 #### arena.reichweite_je_figur.soeldner:CLERIC:quarterstaff
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Stab` | 0,77 | – | `tests/katalog_kampf_2188.gd` |
+| `Stab` | 0,77 | – | – |
 
 #### arena.reichweite_je_figur.Riesenratte
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Biss` | 0 | – | `tests/katalog_kampf_2188.gd` |
+| `Biss` | 0 | – | – |
 
 #### arena.reichweite_je_figur.held:WIZARD:quarterstaff
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Stab` | 0,69 | – | `tests/katalog_kampf_2188.gd` |
+| `Stab` | 0,69 | – | – |
 
 #### arena.reichweite_je_figur.soeldner:WIZARD:quarterstaff
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Stab` | 0,69 | – | `tests/katalog_kampf_2188.gd` |
+| `Stab` | 0,69 | – | – |
 
 #### arena.reichweite_je_figur.held:CLERIC:quarterstaff
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Stab` | 0,77 | – | `tests/katalog_kampf_2188.gd` |
+| `Stab` | 0,77 | – | – |
 
 #### arena.reichweite_je_figur.soeldner:FIGHTER:longsword
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Schwerthieb` | 0,6 | – | `tests/katalog_kampf_2188.gd` |
-| `Stich` | 0,8 | – | `tests/katalog_kampf_2188.gd` |
+| `Schwerthieb` | 0,6 | – | – |
+| `Stich` | 0,8 | – | – |
 
 #### arena.reichweite_je_figur.held:ROGUE:dagger
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Dolch` | 0,5 | – | `tests/katalog_kampf_2188.gd` |
+| `Dolch` | 0,5 | – | – |
 
 #### arena.reichweite_je_figur.Wolf
 
-Gelesen in: `tests/abstand_2170_code.gd`, `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Biss` | 0,18 | – | `tests/katalog_kampf_2188.gd` |
+| `Biss` | 0,18 | – | – |
 
 #### arena.reichweite_je_figur.Grimmzahn
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Biss` | 0,31 | – | `tests/katalog_kampf_2188.gd` |
+| `Biss` | 0,31 | – | – |
 
 #### arena.reichweite_je_figur.Riesenspinne
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Biss` | 0 | – | `tests/katalog_kampf_2188.gd` |
+| `Biss` | 0 | – | – |
 
 #### arena.reichweite_je_figur.Goblin
 
-Gelesen in: `regeln/arena.gd`, `tests/katalog_kampf_2188.gd`
+Gelesen in: `regeln/arena.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Schwerthieb` | 0,4 | – | `tests/katalog_kampf_2188.gd` |
+| `Schwerthieb` | 0,4 | – | – |
 
 #### arena.reichweite_je_figur.Kobold
 
-Gelesen in: `regeln/arena.gd`, `tests/katalog_kampf_2188.gd`
+Gelesen in: `regeln/arena.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Speer` | 0,8 | – | `tests/katalog_kampf_2188.gd` |
+| `Speer` | 0,8 | – | – |
 
 #### arena.reichweite_je_figur.Goblin-Schamane
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Stab` | 0,89 | – | `tests/katalog_kampf_2188.gd` |
+| `Stab` | 0,89 | – | – |
 
 #### arena.reichweite_je_figur.Wildschwein
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Hauer` | 0 | – | `tests/katalog_kampf_2188.gd` |
+| `Hauer` | 0 | – | – |
 
 #### arena.reichweite_je_figur.Riesen-Hundertfüßer
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Biss` | 0 | – | `tests/katalog_kampf_2188.gd` |
+| `Biss` | 0 | – | – |
 
 #### arena.reichweite_je_figur.Riesenegel
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Biss` | 0 | – | `tests/katalog_kampf_2188.gd` |
+| `Biss` | 0 | – | – |
 
 #### arena.reichweite_je_figur.Säureschnecke
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Biss` | 0,07 | – | `tests/katalog_kampf_2188.gd` |
+| `Biss` | 0,07 | – | – |
 
 #### arena.reichweite_je_figur.Riesenfledermaus
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Biss` | 0 | – | `tests/katalog_kampf_2188.gd` |
+| `Biss` | 0 | – | – |
 
 #### arena.reichweite_je_figur.Skelett
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Schwerthieb` | 1,29 | – | `tests/katalog_kampf_2188.gd` |
+| `Schwerthieb` | 1,29 | – | – |
 
 #### arena.reichweite_je_figur.Skelett:schild
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Schwerthieb` | 1,26 | – | `tests/katalog_kampf_2188.gd` |
+| `Schwerthieb` | 1,26 | – | – |
 
 #### arena.reichweite_je_figur.Skelett:schwert
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Schwerthieb` | 1,31 | – | `tests/katalog_kampf_2188.gd` |
+| `Schwerthieb` | 1,31 | – | – |
 
 #### arena.reichweite_je_figur.Skelett:speer
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Speer` | 1,45 | – | `tests/katalog_kampf_2188.gd` |
+| `Speer` | 1,45 | – | – |
 
 #### arena.reichweite_je_figur.Wiedergänger
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Klaue` | 1,12 | – | `tests/katalog_kampf_2188.gd` |
+| `Klaue` | 1,12 | – | – |
 
 #### arena.reichweite_je_figur.Wiedergänger:hemd
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Klaue` | 1,12 | – | `tests/katalog_kampf_2188.gd` |
+| `Klaue` | 1,12 | – | – |
 
 #### arena.reichweite_je_figur.Wiedergänger:kette
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Klaue` | 1,08 | – | `tests/katalog_kampf_2188.gd` |
+| `Klaue` | 1,08 | – | – |
 
 #### arena.reichweite_je_figur.Wiedergänger:lumpen
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Klaue` | 1,16 | – | `tests/katalog_kampf_2188.gd` |
+| `Klaue` | 1,16 | – | – |
 
 #### arena.reichweite_je_figur.Grabhund
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Biss` | 0,1 | – | `tests/katalog_kampf_2188.gd` |
+| `Biss` | 0,1 | – | – |
 
 #### arena.reichweite_je_figur.Krogg
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `große Waffe` | 1,91 | – | `tests/katalog_kampf_2188.gd` |
+| `große Waffe` | 1,91 | – | – |
 
 #### arena.reichweite_je_figur.Grak
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `große Waffe` | 1,67 | – | `tests/katalog_kampf_2188.gd` |
+| `große Waffe` | 1,67 | – | – |
 
 ### arena.kit_je_nr
 
@@ -1287,16 +1223,16 @@ Gelesen in: `regeln/arena.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Goblin` | leder, kappe, helm | – | `regeln/arena.gd`, `tests/katalog_kampf_2188.gd` |
-| `Kobold` | kappe, schild, fell | – | `regeln/arena.gd`, `tests/katalog_kampf_2188.gd` |
+| `Goblin` | leder, kappe, helm | – | `regeln/arena.gd` |
+| `Kobold` | kappe, schild, fell | – | `regeln/arena.gd` |
 
 ### arena.kit_wie
 
-Gelesen in: `regeln/arena.gd`, `tests/katalog_kampf_2188.gd`
+Gelesen in: `regeln/arena.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Kobold:fell` | Kobold | – | `tests/katalog_kampf_2188.gd` |
+| `Kobold:fell` | Kobold | – | – |
 
 ### arena.start_je_platz
 
@@ -1332,16 +1268,14 @@ Gelesen in: `regeln/arena.gd`
 
 ### arena.fern_je_art
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `soeldner:ROGUE:shortbow` | shortbow | – | – |
 | `held:ROGUE:shortbow` | shortbow | – | – |
-| `Riesenspinne` | giant_spider_netz | – | `tests/katalog_kampf_2188.gd` |
-| `Goblin-Späher` | goblin_archer | – | `tests/katalog_kampf_2188.gd` |
-| `Goblin-Schamane` | goblin_shaman | – | `tests/katalog_kampf_2188.gd` |
-| `Säureschnecke` | ochre_jelly_saeure | – | `tests/katalog_kampf_2188.gd` |
+| `Riesenspinne` | giant_spider_netz | – | – |
+| `Goblin-Späher` | goblin_archer | – | – |
+| `Goblin-Schamane` | goblin_shaman | – | – |
+| `Säureschnecke` | ochre_jelly_saeure | – | – |
 
 ### arena.ausholen_gebaut
 
@@ -1349,7 +1283,7 @@ Gelesen in: `regeln/arena.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Grak` | 0,3, 0,38 | – | `tests/katalog_kampf_2188.gd` |
+| `Grak` | 0,3, 0,38 | – | – |
 
 ### arena.groesse
 
@@ -1404,8 +1338,6 @@ Gelesen in: `regeln/arena.gd`
 
 #### arena.schild_naehe_je_art.Grak
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Eintrag | Hieb |
 |---|---|
 | held:FIGHTER:longsword | SS_BlockHeavy1 0,15; SS_BlockHeavy2 0,04; SS_BlockLight 0,02; SS_BlockMedium1 0,05; SS_BlockMedium2 0,05; SS_ParryHigh1 0; SS_ParryHigh2 0,08; SS_ParryLeft 0,01; SS_ParryRight 0,37 |
@@ -1435,8 +1367,6 @@ Gelesen in: `regeln/arena.gd`
 
 #### arena.reichweite_je_angriff.held:FIGHTER:longsword
 
-Gelesen in: `tests/abstand_2170_code.gd`, `tests/katalog_kampf_2188.gd`
-
 | Eintrag | treffer | weiteste |
 |---|---|---|
 | Hieb | 0,87 | 0,94 |
@@ -1446,8 +1376,6 @@ Gelesen in: `tests/abstand_2170_code.gd`, `tests/katalog_kampf_2188.gd`
 | SS_SwordAttack3 | -0,13 | 0,92 |
 
 #### arena.reichweite_je_angriff.soeldner:CLERIC:quarterstaff
-
-Gelesen in: `tests/katalog_kampf_2188.gd`
 
 | Eintrag | treffer | weiteste |
 |---|---|---|
@@ -1459,16 +1387,12 @@ Gelesen in: `tests/katalog_kampf_2188.gd`
 
 #### arena.reichweite_je_angriff.Riesenratte
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Eintrag | treffer | weiteste | stand |
 |---|---|---|---|
 | Biss | 0,06 | 0,06 | 0,11 |
 | Sprungbiss | 0,09 | 0,09 | 0,14 |
 
 #### arena.reichweite_je_angriff.held:WIZARD:quarterstaff
-
-Gelesen in: `tests/katalog_kampf_2188.gd`
 
 | Eintrag | treffer | weiteste |
 |---|---|---|
@@ -1500,8 +1424,6 @@ Gelesen in: `tests/katalog_kampf_2188.gd`
 
 #### arena.reichweite_je_angriff.soeldner:WIZARD:quarterstaff
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Eintrag | treffer | weiteste |
 |---|---|---|
 | Hieb | 0,62 | 0,9 |
@@ -1511,8 +1433,6 @@ Gelesen in: `tests/katalog_kampf_2188.gd`
 | SS_SwordAttack3 | 0,08 | 1,02 |
 
 #### arena.reichweite_je_angriff.held:CLERIC:quarterstaff
-
-Gelesen in: `tests/katalog_kampf_2188.gd`
 
 | Eintrag | treffer | weiteste |
 |---|---|---|
@@ -1524,8 +1444,6 @@ Gelesen in: `tests/katalog_kampf_2188.gd`
 
 #### arena.reichweite_je_angriff.soeldner:FIGHTER:longsword
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Eintrag | treffer | weiteste |
 |---|---|---|
 | Hieb | 0,87 | 0,94 |
@@ -1535,8 +1453,6 @@ Gelesen in: `tests/katalog_kampf_2188.gd`
 | SS_SwordAttack3 | -0,13 | 0,92 |
 
 #### arena.reichweite_je_angriff.held:ROGUE:dagger
-
-Gelesen in: `tests/katalog_kampf_2188.gd`
 
 | Eintrag | treffer | weiteste |
 |---|---|---|
@@ -1548,23 +1464,17 @@ Gelesen in: `tests/katalog_kampf_2188.gd`
 
 #### arena.reichweite_je_angriff.Wolf
 
-Gelesen in: `tests/abstand_2170_code.gd`, `tests/katalog_kampf_2188.gd`
-
 | Eintrag | treffer | weiteste | stand |
 |---|---|---|---|
 | Biss | 0,39 | 0,4 | 0,3 |
 
 #### arena.reichweite_je_angriff.Grimmzahn
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Eintrag | treffer | weiteste | stand |
 |---|---|---|---|
 | Biss | 0,65 | 0,67 | 0,48 |
 
 #### arena.reichweite_je_angriff.Riesenspinne
-
-Gelesen in: `tests/katalog_kampf_2188.gd`
 
 | Eintrag | stand |
 |---|---|
@@ -1574,7 +1484,7 @@ Gelesen in: `tests/katalog_kampf_2188.gd`
 
 #### arena.reichweite_je_angriff.Goblin
 
-Gelesen in: `regeln/arena.gd`, `tests/katalog_kampf_2188.gd`
+Gelesen in: `regeln/arena.gd`
 
 | Eintrag | treffer | weiteste | stand |
 |---|---|---|---|
@@ -1582,7 +1492,7 @@ Gelesen in: `regeln/arena.gd`, `tests/katalog_kampf_2188.gd`
 
 #### arena.reichweite_je_angriff.Kobold
 
-Gelesen in: `regeln/arena.gd`, `tests/katalog_kampf_2188.gd`
+Gelesen in: `regeln/arena.gd`
 
 | Eintrag | treffer | weiteste | stand |
 |---|---|---|---|
@@ -1590,15 +1500,11 @@ Gelesen in: `regeln/arena.gd`, `tests/katalog_kampf_2188.gd`
 
 #### arena.reichweite_je_angriff.Goblin-Schamane
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Eintrag | treffer | weiteste | stand |
 |---|---|---|---|
 | Hieb | 0,3 | 0,49 | -0,21 |
 
 #### arena.reichweite_je_angriff.Wildschwein
-
-Gelesen in: `tests/katalog_kampf_2188.gd`
 
 | Eintrag | treffer | weiteste | stand |
 |---|---|---|---|
@@ -1606,15 +1512,11 @@ Gelesen in: `tests/katalog_kampf_2188.gd`
 
 #### arena.reichweite_je_angriff.Riesen-Hundertfüßer
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Eintrag | treffer | weiteste | stand |
 |---|---|---|---|
 | Biss | -1,07 | 0,01 | -0,28 |
 
 #### arena.reichweite_je_angriff.Riesenegel
-
-Gelesen in: `tests/katalog_kampf_2188.gd`
 
 | Eintrag | stand |
 |---|---|
@@ -1622,15 +1524,11 @@ Gelesen in: `tests/katalog_kampf_2188.gd`
 
 #### arena.reichweite_je_angriff.Säureschnecke
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Eintrag | treffer | weiteste | stand |
 |---|---|---|---|
 | Biss | 0,39 | 0,43 | 0,45 |
 
 #### arena.reichweite_je_angriff.Riesenfledermaus
-
-Gelesen in: `tests/katalog_kampf_2188.gd`
 
 | Eintrag | treffer | weiteste | stand |
 |---|---|---|---|
@@ -1638,15 +1536,11 @@ Gelesen in: `tests/katalog_kampf_2188.gd`
 
 #### arena.reichweite_je_angriff.Skelett:schwert
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Eintrag | treffer | weiteste | stand |
 |---|---|---|---|
 | Hieb | 1,38 | 1,39 | 1,29 |
 
 #### arena.reichweite_je_angriff.Skelett:schild
-
-Gelesen in: `tests/katalog_kampf_2188.gd`
 
 | Eintrag | treffer | weiteste | stand |
 |---|---|---|---|
@@ -1654,15 +1548,11 @@ Gelesen in: `tests/katalog_kampf_2188.gd`
 
 #### arena.reichweite_je_angriff.Skelett:speer
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Eintrag | treffer | weiteste | stand |
 |---|---|---|---|
 | Hieb | 1,49 | 1,5 | 1,38 |
 
 #### arena.reichweite_je_angriff.Wiedergänger:lumpen
-
-Gelesen in: `tests/katalog_kampf_2188.gd`
 
 | Eintrag | treffer | weiteste | stand |
 |---|---|---|---|
@@ -1670,23 +1560,17 @@ Gelesen in: `tests/katalog_kampf_2188.gd`
 
 #### arena.reichweite_je_angriff.Wiedergänger:hemd
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Eintrag | treffer | weiteste | stand |
 |---|---|---|---|
 | Hieb | 0,61 | 1,39 | 1,5 |
 
 #### arena.reichweite_je_angriff.Wiedergänger:kette
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Eintrag | treffer | weiteste | stand |
 |---|---|---|---|
 | Hieb | 0,59 | 1,35 | 1,45 |
 
 #### arena.reichweite_je_angriff.Grabhund
-
-Gelesen in: `tests/katalog_kampf_2188.gd`
 
 | Eintrag | treffer | weiteste | stand |
 |---|---|---|---|
@@ -1695,15 +1579,11 @@ Gelesen in: `tests/katalog_kampf_2188.gd`
 
 #### arena.reichweite_je_angriff.Krogg
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Eintrag | treffer | weiteste | stand |
 |---|---|---|---|
 | Hieb | 2,11 | 2,11 | 1,86 |
 
 #### arena.reichweite_je_angriff.Grak
-
-Gelesen in: `tests/katalog_kampf_2188.gd`
 
 | Eintrag | treffer | weiteste | stand |
 |---|---|---|---|
@@ -1757,7 +1637,7 @@ Gelesen in: `regeln/arena.gd`
 
 #### arena.form_je_art.Goblin
 
-Gelesen in: `regeln/arena.gd`, `tests/katalog_kampf_2188.gd`
+Gelesen in: `regeln/arena.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -1771,8 +1651,6 @@ Gelesen in: `regeln/arena.gd`, `tests/katalog_kampf_2188.gd`
 
 #### arena.form_je_art.Goblin-Schamane
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `haltung` | Stehen | – | – |
@@ -1785,8 +1663,6 @@ Gelesen in: `tests/katalog_kampf_2188.gd`
 
 #### arena.form_je_art.Goblin-Späher
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `haltung` | Stehen | – | – |
@@ -1798,8 +1674,6 @@ Gelesen in: `tests/katalog_kampf_2188.gd`
 | kampf |  | – | – |
 
 #### arena.form_je_art.Grabhund
-
-Gelesen in: `tests/katalog_kampf_2188.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -1824,8 +1698,6 @@ Gelesen in: `regeln/arena.gd`
 
 #### arena.form_je_art.Grak
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `haltung` | Stehen | – | – |
@@ -1837,8 +1709,6 @@ Gelesen in: `tests/katalog_kampf_2188.gd`
 | kampf |  | – | – |
 
 #### arena.form_je_art.Grimmzahn
-
-Gelesen in: `tests/katalog_kampf_2188.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -1852,7 +1722,7 @@ Gelesen in: `tests/katalog_kampf_2188.gd`
 
 #### arena.form_je_art.Kobold
 
-Gelesen in: `regeln/arena.gd`, `tests/katalog_kampf_2188.gd`
+Gelesen in: `regeln/arena.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -1865,8 +1735,6 @@ Gelesen in: `regeln/arena.gd`, `tests/katalog_kampf_2188.gd`
 | kampf |  | – | – |
 
 #### arena.form_je_art.Krogg
-
-Gelesen in: `tests/katalog_kampf_2188.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -1891,8 +1759,6 @@ Gelesen in: `regeln/arena.gd`
 
 #### arena.form_je_art.Riesen-Hundertfüßer
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `haltung` | Stehen | – | – |
@@ -1904,8 +1770,6 @@ Gelesen in: `tests/katalog_kampf_2188.gd`
 | kampf |  | – | – |
 
 #### arena.form_je_art.Riesenegel
-
-Gelesen in: `tests/katalog_kampf_2188.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -1919,8 +1783,6 @@ Gelesen in: `tests/katalog_kampf_2188.gd`
 
 #### arena.form_je_art.Riesenfledermaus
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `haltung` | Stehen | – | – |
@@ -1932,8 +1794,6 @@ Gelesen in: `tests/katalog_kampf_2188.gd`
 | kampf |  | – | – |
 
 #### arena.form_je_art.Riesenratte
-
-Gelesen in: `tests/katalog_kampf_2188.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -1957,8 +1817,6 @@ Gelesen in: `regeln/arena.gd`
 | `waffe` | – | – | – |
 
 #### arena.form_je_art.Riesenspinne
-
-Gelesen in: `tests/katalog_kampf_2188.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -1984,8 +1842,6 @@ Gelesen in: `regeln/arena.gd`
 
 #### arena.form_je_art.Skelett:schild
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `glieder` | (-0,05, 0,05, 1,21, -0,06, 0,07, 0,61, 0,11), (-0,06, -0,17, 1,21, -0,05, -0,19, 0,61, 0,11), (-0,06, 0,07, 0,61, -0,11, 0,09, 0,14, 0,08), (-0,05, -0,19, 0,61, -0,09, -0,2, 0,14, 0,08) | – | – |
@@ -1998,8 +1854,6 @@ Gelesen in: `tests/katalog_kampf_2188.gd`
 | kampf |  | – | – |
 
 #### arena.form_je_art.Skelett:schwert
-
-Gelesen in: `tests/katalog_kampf_2188.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -2014,8 +1868,6 @@ Gelesen in: `tests/katalog_kampf_2188.gd`
 
 #### arena.form_je_art.Skelett:speer
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `glieder` | (-0,05, 0,14, 1,26, -0,06, 0,16, 0,63, 0,11), (-0,06, -0,09, 1,26, -0,05, -0,1, 0,63, 0,11), (-0,06, 0,16, 0,63, -0,12, 0,18, 0,14, 0,08), (-0,05, -0,1, 0,63, -0,09, -0,11, 0,14, 0,08) | – | – |
@@ -2029,8 +1881,6 @@ Gelesen in: `tests/katalog_kampf_2188.gd`
 
 #### arena.form_je_art.Säureschnecke
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `haltung` | Stehen | – | – |
@@ -2042,8 +1892,6 @@ Gelesen in: `tests/katalog_kampf_2188.gd`
 | kampf |  | – | – |
 
 #### arena.form_je_art.Wiedergänger:hemd
-
-Gelesen in: `tests/katalog_kampf_2188.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -2058,8 +1906,6 @@ Gelesen in: `tests/katalog_kampf_2188.gd`
 
 #### arena.form_je_art.Wiedergänger:kette
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `glieder` | (-0,16, 0,11, 1,1, 0,18, 0,24, 0,65, 0,11), (-0,21, -0,08, 1,1, -0,16, -0,31, 0,57, 0,11), (0,18, 0,24, 0,65, 0,07, 0,28, 0,12, 0,08), (-0,16, -0,31, 0,57, -0,42, -0,18, 0,12, 0,08) | – | – |
@@ -2072,8 +1918,6 @@ Gelesen in: `tests/katalog_kampf_2188.gd`
 | kampf |  | – | – |
 
 #### arena.form_je_art.Wiedergänger:lumpen
-
-Gelesen in: `tests/katalog_kampf_2188.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -2088,8 +1932,6 @@ Gelesen in: `tests/katalog_kampf_2188.gd`
 
 #### arena.form_je_art.Wildschwein
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `haltung` | Stehen | – | – |
@@ -2102,8 +1944,6 @@ Gelesen in: `tests/katalog_kampf_2188.gd`
 
 #### arena.form_je_art.Wolf
 
-Gelesen in: `tests/abstand_2170_code.gd`, `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `haltung` | Stehen | – | – |
@@ -2115,8 +1955,6 @@ Gelesen in: `tests/abstand_2170_code.gd`, `tests/katalog_kampf_2188.gd`
 | kampf |  | – | – |
 
 #### arena.form_je_art.held:FIGHTER:longsword
-
-Gelesen in: `tests/abstand_2170_code.gd`, `tests/katalog_kampf_2188.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -2159,8 +1997,6 @@ Gelesen in: `regeln/arena.gd`
 | SS_ParryRight | (0,21, 0,12, 0,54, 0,08, 0,26, 0,12, 0,06), (-0,09, -0,15, 0,55, -0,25, -0,24, 0,13, 0,06), (-0,07, -0,21, 1,19, -0,2, -0,16, 0,98, 0,06), (-0,2, -0,16, 0,98, -0,15, -0,38, 1,06, 0,05) | (0,09, 0,13, 0,91, 0,1, -0,06, 1,23, 0,17), (0,1, -0,06, 1,23, 0,06, -0,22, 1,36, 0,14), (0,06, -0,22, 1,36, 0,06, -0,29, 1,41, 0,08), (0,06, -0,29, 1,51, 0,06, -0,29, 1,51, 0,11), (0,14, 0,2, 0,96, 0,21, 0,12, 0,54, 0,08), (0,05, 0,05, 0,91, -0,09, -0,15, 0,55, 0,08) | (0,28, -0,38, 0,74, 0,46, -0,64, 1,24, 0,07), (0,55, -0,66, 0,85, 0,18, -0,36, 1,14, 0,07), (0,47, -0,52, 0,59, 0,27, -0,49, 1,39, 0,07), (0,09, -0,23, 0,88, 0,64, -0,79, 1,1, 0,07) | 0,4 | glieder (0,21, 0,12, 0,54, 0,08, 0,26, 0,12, 0,06), (-0,09, -0,15, 0,55, -0,25, -0,24, 0,13, 0,06), (-0,07, -0,21, 1,19, -0,2, -0,16, 0,98, 0,06), (-0,2, -0,16, 0,98, -0,15, -0,38, 0,9, 0,05); waffe (-0,06, -0,38, 0,82, -0,26, -0,95, 0,37, 0,03) | (-0,08, -0,47, 1,1, -0,16, -0,36, 1,84, 0,03) |
 
 #### arena.form_je_art.held:ROGUE:dagger
-
-Gelesen in: `tests/katalog_kampf_2188.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -2212,8 +2048,6 @@ Gelesen in: `regeln/arena.gd`
 
 #### arena.form_je_art.held:WIZARD:quarterstaff
 
-Gelesen in: `tests/katalog_kampf_2188.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `glieder` | (0,23, 0,15, 0,54, 0,12, 0,17, 0,1, 0,06), (0,09, -0,17, 0,48, -0,15, -0,18, 0,09, 0,06), (-0,09, -0,22, 1,38, -0,01, -0,3, 1,15, 0,06), (-0,01, -0,3, 1,15, 0,23, -0,28, 1,12, 0,05), (0,04, 0,2, 1,37, 0,27, 0,29, 1,31, 0,06), (0,27, 0,29, 1,31, 0,29, 0,22, 1,08, 0,05) | – | – |
@@ -2236,13 +2070,13 @@ Gelesen in: `regeln/arena.gd`
 ## merkmale
 
 - **Herkunft der Zahlen:** 427.1 (Jerry 02.11.): aus dem alten Spiel umgerechnet (core Packs.kt, Battle.kt, Monsters.kt), A; 1 Punkt W20 = 5 % = 10 Punkte Angriff (trefferchance_je_punkt 0,5)
-- **Gelesen von:** `regeln/brs.gd`, `regeln/brs_kampf.gd`, `regeln/kerbe.gd`, `regeln/lohn.gd`, `regeln/mars.gd`, `tests/abzug_161.gd`, `tests/merkmale_1488.gd`, `tools/sim444/sim.py`, `tools/sim444/handlungen.py`
+- **Gelesen von:** `regeln/brs.gd`, `regeln/brs_kampf.gd`, `regeln/kerbe.gd`, `regeln/lohn.gd`, `regeln/mars.gd`, `tools/sim444/sim.py`, `tools/sim444/handlungen.py`
 
 ### merkmale.exemplar
 
 Herkunft: 1488 (1411b A, Chef 16.11., 20:59; Werte wie Rechnung 1411.1, merkmale_1411.py): je Exemplar hoechstens ein Merkmal, Bosse fest, Säureschnecke ohne; klein (geringer Schaden) nur das Leben der Tiermerkmale (Annahme 1488)
 
-Gelesen in: `regeln/mars.gd`, `tests/merkmale_1488.gd`, Sim.
+Gelesen in: `regeln/mars.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -2263,8 +2097,6 @@ Gelesen in: `regeln/mars.gd`, Sim.
 | merkmale | leben 0,85; angriff 0,9; abwehr 1,1 | leben 0,9; angriff 0,9 | leben 1,15; schaden 1,15 | leben 0,7 |
 
 #### merkmale.exemplar.gruppen.klein
-
-Gelesen in: `tests/merkmale_1488.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -2288,7 +2120,7 @@ Gelesen in: `regeln/brs_kampf.gd`, `regeln/kerbe.gd`, Sim.
 
 ### merkmale.rudel
 
-Gelesen in: `regeln/brs.gd`, `regeln/brs_kampf.gd`, +4, Sim.
+Gelesen in: `regeln/brs.gd`, `regeln/brs_kampf.gd`, +3, Sim.
 
 - **info:** A: Begleiter stehen hinter dem Anfuehrer, jeder greift je Runde nach ihm mit 'chance' an, nicht angreifbar (angreifbar: false; Jungwolf im Spiel angreifbar), fliehen, wenn er faellt (wie im alten Spiel). Angriff = Anfuehrer + angriff_verschiebung, Schaden = Anfuehrer x schaden_anteil
 
@@ -2354,13 +2186,13 @@ Gelesen in: `regeln/kerbe.gd`, `regeln/mars.gd`, Sim.
 - **Regel** (`DESIGN-BRS.md` „10. Herstellen und Sammeln“): Fleisch, Fell, Knochen, Sehnen, Zähne – erlegte Tiere – Jagd (Zerlegen nach dem Sieg; ohne Jagd weniger und schlechtere Teile, nie nichts)
 - **Regel** (`DESIGN-BRS.md` „11. Ausrüstung: Seltenheit, Abnutzung und Reparatur“): am Kampfende verliert jedes angelegte Stück, das laut Katalog abnutzt, 4 Punkte × Stufenfaktor (stärkster Gegner) × Güte (Schlecht 1,5, Normal 1, Gut 0,75, Meisterhaft 0,5): Normal gegen gleich Starke Beschädigt nach 13, Defekt nach 25 Kämpfen.
 - **Herkunft der Zahlen:** Stufe 3 (447.3): N 8 Tiere beruhigen, N 10 Zerlegen, N 11 Abnutzung und Reparatur; Gold, Beute, Preise, Startausruestung aus der alten Fassung (Monsters.kt, Items.kt, Rules.kt; Katalog 458 'alt'); alles Uebrige A
-- **Gelesen von:** `regeln/abnutzung.gd`, `regeln/ansehen.gd`, `regeln/reparatur.gd`, `skripte/spiel.gd`, `tests/startwerte_543.gd`, `tools/sim444/sim.py`
+- **Gelesen von:** `regeln/abnutzung.gd`, `regeln/ansehen.gd`, `regeln/reparatur.gd`, `skripte/spiel.gd`, `tools/sim444/sim.py`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `punkte_variante` | ja | gerechnet mit 21 Punkten (Entscheidung 77), also den Herkuenften mit plus_variante | Sim. |
-| `startgold` | 20 | alt: 15 bis 25 Gold, 1 bis 3 Heiltraenke je Klasse; hier Mittel | `skripte/spiel.gd`, `tests/startwerte_543.gd`, Sim. |
-| `start_heiltraenke` | 2 | – | `skripte/spiel.gd`, `tests/startwerte_543.gd`, Sim. |
+| `startgold` | 20 | alt: 15 bis 25 Gold, 1 bis 3 Heiltraenke je Klasse; hier Mittel | `skripte/spiel.gd`, Sim. |
+| `start_heiltraenke` | 2 | – | `skripte/spiel.gd`, Sim. |
 | `verkauf_anteil` | 0,5 | alt: Haendler zahlt den halben Ladenpreis (Game.kt sellPrice) | Sim. |
 | `dorf_alle_kaempfe` | 8 | A: der Held geht alle 8 Kaempfe ins Dorf, frueher, sobald ein Stueck 'Beschaedigt' ist (Warnung, N 11); dort verkaufen, reparieren, Traenke kaufen | Sim. |
 
@@ -2618,12 +2450,12 @@ Gelesen in: Sim.
 | `grundwerte` | kraft, gewandtheit, zaehigkeit, verstand, wille, wahrnehmung | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd` |
 | `start` | 1 | – | `regeln/brs_held.gd` |
 | `punkte` | 21 | E 77: jeder Grundwert beginnt bei 1, 21 Punkte, danach jeder zwischen 3 und 8 (12 gebunden, 9 frei) | `regeln/brs_held.gd` |
-| `volk_max` | 9 | E 78: das Volk hebt bis 9; 933 A (Chef 11.11., 13:07): senkt bis 2 (vorher nie unter 3) | `regeln/brs_held.gd`, `tests/brs_470.gd` |
-| `volk_min` | 2 | – | `regeln/brs_held.gd`, `tests/brs_470.gd` |
+| `volk_max` | 9 | E 78: das Volk hebt bis 9; 933 A (Chef 11.11., 13:07): senkt bis 2 (vorher nie unter 3) | `regeln/brs_held.gd` |
+| `volk_min` | 2 | – | `regeln/brs_held.gd` |
 | `wanderer_fertigkeiten` | 2 | – | `regeln/brs_held.gd` |
 | `nicht_waehlbar` | Bergbau, Illusion, Beschwörung | 984.1 (Chef 11.11., 20:12 „984 A“): Illusion und Beschwörung in Kapitel 1 nicht zur Wahl wie Bergbau (461c) | `regeln/brs_held.gd`, `skripte/menue.gd` |
 | `verborgen` | Bergbau | 461c: Bergbau zeigt sich erst ab Kapitel 2; die übrigen nicht wählbaren stehen bei der Erschaffung matt da (984.1, Fund t278.38) | `regeln/brs_held.gd` |
-| `ohne_wirkung` | Hügelvolk, Wurfwaffen, Schleichen, Schlösser knacken, Fallen entschärfen, Illusion, Beschwörung, Tiere beruhigen, Bergbau, Angeln, Jagd, Schmieden, Schneidern, Runenkunde | Release-Plan Block C (Chef: markieren, nicht sperren): was in Kapitel 1 nichts bewirkt und in der Erschaffung den Satz [954.1.spaeter] trägt; vorher im Code (erschaffung_brs.gd OHNE_WIRKUNG). Am Code belegt 24.12.: keine Stelle liest den Wert dieser Fertigkeiten, zu Wurfwaffen gehört keine Waffe, Illusion und Beschwörung haben keinen Zauber. Aus der alten Liste entfallen, weil sie wirken: Überreden (Probe bei Pim), Einschüchtern (Späher verjagen), Heilkunde (Verband), Spähen (Gegner lesen). Neu: Bergbau | `skripte/erschaffung_brs.gd`, `tests/ohne_wirkung_k1.gd` |
+| `ohne_wirkung` | Hügelvolk, Wurfwaffen, Schleichen, Schlösser knacken, Fallen entschärfen, Illusion, Beschwörung, Tiere beruhigen, Bergbau, Angeln, Jagd, Schmieden, Schneidern, Runenkunde | Release-Plan Block C (Chef: markieren, nicht sperren): was in Kapitel 1 nichts bewirkt und in der Erschaffung den Satz [954.1.spaeter] trägt; vorher im Code (erschaffung_brs.gd OHNE_WIRKUNG). Am Code belegt 24.12.: keine Stelle liest den Wert dieser Fertigkeiten, zu Wurfwaffen gehört keine Waffe, Illusion und Beschwörung haben keinen Zauber. Aus der alten Liste entfallen, weil sie wirken: Überreden (Probe bei Pim), Einschüchtern (Späher verjagen), Heilkunde (Verband), Spähen (Gegner lesen). Neu: Bergbau | `skripte/erschaffung_brs.gd` |
 
 ### erschaffung.voelker
 
@@ -2659,13 +2491,13 @@ Gelesen in: `regeln/brs_fertigkeit.gd`, `regeln/brs_held.gd`, +1
 ## absichten
 
 - **Herkunft der Zahlen:** 1049 (Sokrates 12.11.): was jede Art im MARS ansagt, als Tabelle statt Zweigen in mars.gd _pick_intent; je Eintrag [Absicht, Anzahl im Los, Bedingung]; gewuerfelt nur bei mehr als einer Absicht; Stand gleich dem Code vor 1049 (Test absicht_1049); Namen neuer Absichten von Homer (1057)
-- **Gelesen von:** `regeln/kerbe.gd`, `regeln/mars.gd`, `tests/bild_1603.gd`
+- **Gelesen von:** `regeln/kerbe.gd`, `regeln/mars.gd`
 
 - **bedingungen:** netz (1589.2, DESIGN-GEGNER.md 4 Rollenwechsel): die Spinne ist in der Rolle Fernkampf, ihr Ziel steht weder nah noch im Netz (arena.gd rolle_jetzt); rudel: zwei Woelfe stehen, keiner kreist schon, der Held hat gewaehlt, angreifbar; reihe: ein Gegner deckt einen anderen; nicht_versteckt: der Spaeher steht nicht im Schatten; ruf: Grak hat noch keinen gerufen und es ist ein Platz frei; halbes_leben: unter der Haelfte des Lebens
 
 ### absichten.je_art
 
-Gelesen in: `regeln/kerbe.gd`, `regeln/mars.gd`, +1
+Gelesen in: `regeln/kerbe.gd`, `regeln/mars.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -2680,13 +2512,13 @@ Gelesen in: `regeln/kerbe.gd`, `regeln/mars.gd`, +1
 | `goblin` | (slash, 2), (flank, 1, reihe) | – | `regeln/mars.gd` |
 | `goblin_shaman` | goblin | – | `regeln/mars.gd` |
 | `hobgoblin_captain` | (heavy, 2), (breakthrough, 1, reihe), (call, 1, ruf), (gather, 1, halbes_leben) | – | `regeln/mars.gd` |
-| `bugbear` | (morningstar, 2), (paw, 1) | – | `regeln/mars.gd`, `tests/bild_1603.gd` |
-| `boar` | (tusks, 1) | – | `regeln/mars.gd`, `tests/bild_1603.gd` |
-| `giant_centipede` | (poison_claws, 1) | – | `tests/bild_1603.gd` |
-| `stirge` | (sucker, 1) | – | `regeln/mars.gd`, `tests/bild_1603.gd` |
-| `ochre_jelly` | (tongue, 1) | – | `regeln/mars.gd`, `tests/bild_1603.gd` |
-| `kobold` | (stab, 1) | – | `regeln/mars.gd`, `tests/bild_1603.gd` |
-| `skeleton` | (stab, 1) | – | `tests/bild_1603.gd` |
+| `bugbear` | (morningstar, 2), (paw, 1) | – | `regeln/mars.gd` |
+| `boar` | (tusks, 1) | – | `regeln/mars.gd` |
+| `giant_centipede` | (poison_claws, 1) | – | – |
+| `stirge` | (sucker, 1) | – | `regeln/mars.gd` |
+| `ochre_jelly` | (tongue, 1) | – | `regeln/mars.gd` |
+| `kobold` | (stab, 1) | – | `regeln/mars.gd` |
+| `skeleton` | (stab, 1) | – | – |
 
 - **1603:** 1603 (Fund Perikles 17.11.): Grundangriffe je Art nach Homer 1057, Kroggs Prankenhieb [1069.ansage.prankenhieb] im Los 2 : 1 wie Wolf, Goblin, Grak; Kobold und Skelett stechen wirklich; _sonst seitdem leer
 
@@ -2704,13 +2536,13 @@ Gelesen in: `regeln/kerbe.gd`
 | `giant_bat` | bite | – | `regeln/mars.gd` |
 | `ghoul` | bite | – | – |
 | `zombie` | claw | – | `regeln/mars.gd` |
-| `bugbear` | morningstar | – | `regeln/mars.gd`, `tests/bild_1603.gd` |
-| `boar` | tusks | – | `regeln/mars.gd`, `tests/bild_1603.gd` |
-| `giant_centipede` | poison_claws | – | `tests/bild_1603.gd` |
-| `stirge` | sucker | – | `regeln/mars.gd`, `tests/bild_1603.gd` |
-| `ochre_jelly` | tongue | – | `regeln/mars.gd`, `tests/bild_1603.gd` |
-| `kobold` | stab | – | `regeln/mars.gd`, `tests/bild_1603.gd` |
-| `skeleton` | stab | – | `tests/bild_1603.gd` |
+| `bugbear` | morningstar | – | `regeln/mars.gd` |
+| `boar` | tusks | – | `regeln/mars.gd` |
+| `giant_centipede` | poison_claws | – | – |
+| `stirge` | sucker | – | `regeln/mars.gd` |
+| `ochre_jelly` | tongue | – | `regeln/mars.gd` |
+| `kobold` | stab | – | `regeln/mars.gd` |
+| `skeleton` | stab | – | – |
 
 ## rast_1046
 
@@ -2732,13 +2564,13 @@ Gelesen in: `regeln/kerbe.gd`
 ## kampftraenke
 
 - **Herkunft der Zahlen:** 481.1 (Jerry 02.11.): Vorschlag Sokrates (Zu 481, Chat 18:58): Kampftraenke mit Preis, je ein Zug, Wirkung nach Kraeuterkunde statt Sperre; seit 876 (857a A, Chef 10.11.) nach Alchemie; Chef 18:55 'zwei Runden unverwundbar'. Alle Zahlen A
-- **Gelesen von:** `regeln/mars.gd`, `tests/kampftraenke_23c.gd`, `tools/sim444/sim.py`
+- **Gelesen von:** `regeln/mars.gd`, `tools/sim444/sim.py`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `wirkung_grund` | 0,5 | A: Wirkung = 0,5 + 0,05 x Alchemie (857a A), hoechstens 2: ohne Alchemie 0,5 (halbe Wirkung statt Gift), Startwert 10 = 1, Decke Kapitel 1 (24) = 1,7, ab 30 = 2 | `regeln/mars.gd`, `tests/kampftraenke_23c.gd`, Sim. |
-| `wirkung_je_alchemie` | 0,05 | – | `regeln/mars.gd`, `tests/kampftraenke_23c.gd`, Sim. |
-| `wirkung_max` | 2 | – | `regeln/mars.gd`, `tests/kampftraenke_23c.gd`, Sim. |
+| `wirkung_grund` | 0,5 | A: Wirkung = 0,5 + 0,05 x Alchemie (857a A), hoechstens 2: ohne Alchemie 0,5 (halbe Wirkung statt Gift), Startwert 10 = 1, Decke Kapitel 1 (24) = 1,7, ab 30 = 2 | `regeln/mars.gd`, Sim. |
+| `wirkung_je_alchemie` | 0,05 | – | `regeln/mars.gd`, Sim. |
+| `wirkung_max` | 2 | – | `regeln/mars.gd`, Sim. |
 | `heiltraenke` | 2 | – | Sim. |
 | `proben_alchemie` | 10, 24, 30 | – | Sim. |
 | `alchemie_decke` | 24 | Spalte 'Alch. 24': wer mit Alchemie beginnt, hat sie bis zur Decke von Kapitel 1 geuebt (Sammeln ist nicht gerechnet) | Sim. |
@@ -2749,8 +2581,8 @@ Gelesen in: Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Steinhaut` | 1 | – | `regeln/mars.gd`, `tests/kampftraenke_23c.gd`, Sim. |
-| `Berserkertrank` | 1 | – | `regeln/mars.gd`, `tests/kampftraenke_23c.gd`, Sim. |
+| `Steinhaut` | 1 | – | `regeln/mars.gd`, Sim. |
+| `Berserkertrank` | 1 | – | `regeln/mars.gd`, Sim. |
 | `Alchemistenfeuer` | 2 | – | Sim. |
 
 ### kampftraenke.proben
@@ -2765,23 +2597,23 @@ Gelesen in: `regeln/mars.gd`, Sim.
 
 ### kampftraenke.Steinhaut
 
-Gelesen in: `regeln/mars.gd`, `tests/kampftraenke_23c.gd`, Sim.
+Gelesen in: `regeln/mars.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `runden` | 2 | – | `regeln/mars.gd`, `tests/kampftraenke_23c.gd`, Sim. |
-| `schutz` | 0,5 | – | `regeln/mars.gd`, `tests/kampftraenke_23c.gd`, Sim. |
+| `runden` | 2 | – | `regeln/mars.gd`, Sim. |
+| `schutz` | 0,5 | – | `regeln/mars.gd`, Sim. |
 
 - **steinhaut:** A: zwei Runden kommt Schaden x (1 - 0,5 x Wirkung) an; Wirkung 2 = unverwundbar (Chef 18:55)
 
 ### kampftraenke.Berserkertrank
 
-Gelesen in: `regeln/mars.gd`, `tests/kampftraenke_23c.gd`, Sim.
+Gelesen in: `regeln/mars.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `runden` | 3 | – | `regeln/mars.gd`, `tests/kampftraenke_23c.gd`, Sim. |
-| `schaden_plus` | 0,5 | – | `regeln/mars.gd`, `tests/kampftraenke_23c.gd`, Sim. |
+| `runden` | 3 | – | `regeln/mars.gd`, Sim. |
+| `schaden_plus` | 0,5 | – | `regeln/mars.gd`, Sim. |
 
 - **berserker:** A: drei Runden Waffenschaden x (1 + 0,5 x Wirkung); nicht fuer Zauber
 
@@ -2811,21 +2643,21 @@ Gelesen in: Sim.
 ## welt
 
 - **Herkunft der Zahlen:** 870.4 (Tom 11.11., LISTE-UMZUG-BRS.md Schritt 4): die Welt nach dem BRS statt nach dem SRD (Heldwerte entfallen). Alle Zahlen A als Uebergang, so gewaehlt, dass sich wenig aendert (Leben nach BRS sind auf Stufe 1 etwa doppelt so gross wie die alten TP); Vorentscheid Sokrates erbeten (783 W5), Messung 444, Vorlage an den Chef vor B1
-- **Gelesen von:** `regeln/brs_held.gd`, `regeln/mars.gd`, `tests/brs_held_870.gd`, `tests/kerbe_regeln.gd`, `tests/zustaende_870.gd`, `tools/sim444/sim.py`
+- **Gelesen von:** `regeln/brs_held.gd`, `regeln/mars.gd`, `tools/sim444/sim.py`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `essen_je_kochen` | 0,2 | A: eine Mahlzeit heilt dazu 0,2 Leben je Punkt Kochen (alt: Modifikator Konstitution) | `skripte/laden.gd`, `tests/regeln_390.gd` |
-| `handeln_je_punkt` | 0,002 | A: kaufen je Punkt Handeln 0,2 % billiger, verkaufen 0,2 % teurer (Handeln 100: 20 %, wie alt hoechstens Charisma +4); Ruf spaeter | `skripte/laden.gd`, `tests/laden_test.gd`, +1 |
-| `brauen_je_alchemie` | 0,01 | A: Chance auf einen Trank mehr bei Morwens Sud je Punkt Alchemie 1 % (alt 10 % je Punkt Mod(INT)) | `skripte/laden.gd`, `tests/regeln_390.gd` |
-| `kraut_je_kraeutersammeln` | 0,01 | A: Chance auf ein Kraut mehr: 1 % je Punkt Kraeutersammeln (875) und 5 % je Punkt Wahrnehmung ueber 3, darunter 5 % weniger (933: Volk senkt bis 2; alt 15 % je Punkt Mod(WEI)) | `skripte/laden.gd`, `tests/regeln_390.gd` |
-| `kraut_je_wahrnehmung` | 0,05 | – | `skripte/laden.gd`, `tests/regeln_390.gd` |
+| `essen_je_kochen` | 0,2 | A: eine Mahlzeit heilt dazu 0,2 Leben je Punkt Kochen (alt: Modifikator Konstitution) | `skripte/laden.gd` |
+| `handeln_je_punkt` | 0,002 | A: kaufen je Punkt Handeln 0,2 % billiger, verkaufen 0,2 % teurer (Handeln 100: 20 %, wie alt hoechstens Charisma +4); Ruf spaeter | `skripte/laden.gd` |
+| `brauen_je_alchemie` | 0,01 | A: Chance auf einen Trank mehr bei Morwens Sud je Punkt Alchemie 1 % (alt 10 % je Punkt Mod(INT)) | `skripte/laden.gd` |
+| `kraut_je_kraeutersammeln` | 0,01 | A: Chance auf ein Kraut mehr: 1 % je Punkt Kraeutersammeln (875) und 5 % je Punkt Wahrnehmung ueber 3, darunter 5 % weniger (933: Volk senkt bis 2; alt 15 % je Punkt Mod(WEI)) | `skripte/laden.gd` |
+| `kraut_je_wahrnehmung` | 0,05 | – | `skripte/laden.gd` |
 | `kraut_wahrnehmung_ab` | 3 | – | `skripte/laden.gd` |
-| `bemerken_felder` | 4 | – | `regeln/brs_held.gd`, `tests/regeln_390.gd` |
+| `bemerken_felder` | 4 | – | `regeln/brs_held.gd` |
 | `bemerken_je_gewandtheit` | 0,2 | – | `regeln/brs_held.gd` |
 | `bemerken_min` | 2 | – | `regeln/brs_held.gd` |
-| `hinterhalt_je_wahrnehmung` | 0,075 | – | `regeln/brs_held.gd`, `tests/regeln_390.gd` |
-| `hinterhalt_min` | 0,4 | – | `regeln/brs_held.gd`, `tests/regeln_390.gd` |
+| `hinterhalt_je_wahrnehmung` | 0,075 | – | `regeln/brs_held.gd` |
+| `hinterhalt_min` | 0,4 | – | `regeln/brs_held.gd` |
 | `sinne_ab` | 3 | A: Monster bemerken den Helden aus bemerken_felder, je Punkt Gewandtheit ueber sinne_ab ein Fuenftelfeld spaeter (abgerundet, Gewandtheit 8: ein Feld), mindestens bemerken_min (alt je zwei Punkte Mod(GES) ein Feld); Hinterhalt je Punkt Wahrnehmung ueber sinne_ab 7,5 % seltener, hoechstens bis 40 %; unter sinne_ab (Volk senkt bis 2, 933) je Punkt 7,5 % haeufiger, Bemerken bleibt durch das Abrunden gleich (alt 15 % je Punkt Mod(WEI)) | `regeln/brs_held.gd`, `skripte/nebel.gd` |
 | `wissen_verstand_ab` | 6 | 870d Vorentscheid Sokrates (11.11., 02:00): Schwaechen und Staerken der Gegner vorher sehen ab Verstand 6 (alt INT 12) | `regeln/brs_held.gd`, `regeln/mars.gd`, +1 |
 | `wissen_siege_min` | 1 | Gedaechtnis je Held (Chef 10.12., 13:23: angewandt, wirksam und Kampf gewonnen; Karte 13:27 Variante 1 Verstand): eine Schwaeche oder Staerke einer Gegnerart ist gelernt nach (wissen_verstand_ab - Verstand) gewonnenen Kaempfen, in denen sie wirkte, mindestens wissen_siege_min (Verstand 5: 1, 4: 2, 3: 3); Staerken und Treffer der Gefaehrten zaehlen mit, Verstand unter 3 rechnet weiter (2: 4); der Ziel-Tipp zeigt nur Bekanntes, ohne ? (Chef 13:35 Ja zu 1, 2, 3, 4; 13:53); Flaggen im Spielstand | `regeln/mars.gd`, `skripte/bestiarium.gd` |
@@ -2833,11 +2665,11 @@ Gelesen in: Sim.
 
 ### welt.heilung
 
-Gelesen in: `regeln/mars.gd`, `tests/brs_held_870.gd`, +1, Sim.
+Gelesen in: `regeln/mars.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `potion` | 14 | – | `tests/brs_held_870.gd`, `tests/kerbe_regeln.gd`, +1, Sim. |
+| `potion` | 14 | – | Sim. |
 | `greater_potion` | 28 | – | Sim. |
 | `superior_potion` | 56 | – | – |
 | `remedy` | 5 | – | – |
@@ -2870,62 +2702,62 @@ Gelesen in: `regeln/brs_held.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `forest` | Wald | – | `tests/brs_held_870.gd` |
+| `forest` | Wald | – | – |
 | `deep_forest` | Tiefer Wald | – | – |
 | `cave` | Höhle | – | – |
 
 ### welt.start
 
-Gelesen in: `regeln/brs_held.gd`, `tests/brs_held_870.gd`, +1
+Gelesen in: `regeln/brs_held.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Wachsoldat` | longsword, chain_shirt, round_shield, wraps, boots, cloak | – | `tests/brs_held_870.gd`, `tests/kerbe_regeln.gd`, Sim. |
+| `Wachsoldat` | longsword, chain_shirt, round_shield, wraps, boots, cloak | – | Sim. |
 | `Jägerkind` | shortbow, leather, hood, gloves, boots | – | – |
-| `Zauberlehrling` | quarterstaff, robe, leggings | – | `tests/brs_held_870.gd` |
+| `Zauberlehrling` | quarterstaff, robe, leggings | – | – |
 | `Klosterschüler` | quarterstaff, novice_habit, wraps, leggings | – | – |
 | `Kräutersammler` | dagger, forager_shirt, wraps, leggings | – | Sim. |
 | `Schmiedelehrling` | quarterstaff, smith_shirt, wraps, leggings | – | Sim. |
 | `Herumtreiber` | dagger, leather, gloves, boots | – | – |
-| `Wanderer` | shortsword, wayfarer_shirt, wraps, leggings | – | `regeln/brs_held.gd`, `tests/brs_held_870.gd` |
+| `Wanderer` | shortsword, wayfarer_shirt, wraps, leggings | – | `regeln/brs_held.gd` |
 
 ## zustaende
 
 - **Herkunft der Zahlen:** 870.6 (Zu 870.6 von Tom 11.11., 02:13; Sokrates 20:05): was im Kampf noch in Wuerfeln der alten Fassung rechnete (Gift, Brand, Blutung, Schwaechung, Saettigung, Sammeln des Schamanen, Untotenzaehigkeit) nach dem BRS, ohne Massstab der alten Trefferpunkte. Alle Zahlen A, bis 444 sie misst (dann Chef)
-- **Gelesen von:** `regeln/mars.gd`, `tests/kerbe_regeln.gd`, `tests/zustaende_870.gd`
+- **Gelesen von:** `regeln/mars.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `sammeln_anteil` | 0,28 | A: Grak heilt sich beim Sammeln um diesen Anteil seines vollen Lebens (alt 2W10 gegen 6W10+6 Trefferpunkte, im Mittel 11 von 39 = 28 %; 0,5 nahm 444 bis 11 Punkte bei Stufe 5, 870.6 Tuffy 11.11.) | `regeln/kerbe.gd`, `regeln/mars.gd`, +1 |
+| `sammeln_anteil` | 0,28 | A: Grak heilt sich beim Sammeln um diesen Anteil seines vollen Lebens (alt 2W10 gegen 6W10+6 Trefferpunkte, im Mittel 11 von 39 = 28 %; 0,5 nahm 444 bis 11 Punkte bei Stufe 5, 870.6 Tuffy 11.11.) | `regeln/kerbe.gd`, `regeln/mars.gd` |
 
 ### zustaende.schaden_anteil
 
-Gelesen in: `regeln/mars.gd`, `tests/kerbe_regeln.gd`, +1
+Gelesen in: `regeln/mars.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `POISON` | 0,08 | – | `regeln/mars.gd`, `tests/kerbe_regeln.gd`, +1 |
-| `BURN` | 0,1 | – | `regeln/mars.gd`, `tests/kerbe_regeln.gd`, +1 |
-| `BLEED` | 0,06 | – | `regeln/mars.gd`, `tests/kerbe_regeln.gd`, +1 |
+| `POISON` | 0,08 | – | `regeln/mars.gd` |
+| `BURN` | 0,1 | – | `regeln/mars.gd` |
+| `BLEED` | 0,06 | – | `regeln/mars.gd` |
 
 ### zustaende.treffer
 
-Gelesen in: `regeln/mars.gd`, `tests/kerbe_regeln.gd`, +1
+Gelesen in: `regeln/mars.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `SLOW` | -10 | – | `regeln/mars.gd`, `tests/kerbe_regeln.gd` |
-| `WEAK` | -10 | – | `regeln/mars.gd`, `tests/kerbe_regeln.gd`, +1 |
-| `satt` | 5 | – | `regeln/mars.gd`, `tests/kerbe_regeln.gd`, +1 |
+| `SLOW` | -10 | – | `regeln/mars.gd` |
+| `WEAK` | -10 | – | `regeln/mars.gd` |
+| `satt` | 5 | – | `regeln/mars.gd` |
 
 ### zustaende.schaden_faktor
 
-Gelesen in: `regeln/mars.gd`, `tests/kerbe_regeln.gd`, +1
+Gelesen in: `regeln/mars.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `WEAK` | 0,8 | – | `regeln/mars.gd`, `tests/kerbe_regeln.gd`, +1 |
-| `satt` | 1,1 | – | `regeln/mars.gd`, `tests/kerbe_regeln.gd`, +1 |
+| `WEAK` | 0,8 | – | `regeln/mars.gd` |
+| `satt` | 1,1 | – | `regeln/mars.gd` |
 
 ### zustaende.untot_zaeh
 
@@ -2940,7 +2772,7 @@ Gelesen in: `regeln/mars.gd`
 
 - **Regel** (`DESIGN-BRS.md` „11. Ausrüstung: Seltenheit, Abnutzung und Reparatur“): Seltenheitsdecke je Kapitel (644 C2): in Kapitel 1 als Beute höchstens ungewöhnlich, Bosse und besondere Funde höchstens selten
 - **Herkunft der Zahlen:** 870.6 (N 11, 870a 6 A, 644 B und C): was beim Fund gewuerfelt wird (godot/skripte/beute.gd). Seltenheiten, Gewichte, Decken, Mindeststufen, Preisfaktoren: Startwerte der alten Fassung (Loot.kt, beute.gd); Guete, Werte und Deckel der Zusatzeigenschaften, Gewichtung nach Fertigkeiten: A, bis 444 sie misst (dann Chef)
-- **Gelesen von:** `regeln/brs_held.gd`, `skripte/beute.gd`, `tests/gegenstaende_870.gd`, `tests/obergrenze_701.gd`
+- **Gelesen von:** `regeln/brs_held.gd`, `skripte/beute.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -2950,7 +2782,7 @@ Gelesen in: `regeln/mars.gd`
 | `beute_chance` | 0,38 | Chance, dass ein gewoehnlicher Gegner ein Stueck fallen laesst (Loot.drops); Bosse eins der Decke 'besonders' ab selten und 0 bis 2 weitere, Elite eins ab ungewoehnlich | `skripte/beute.gd` |
 | `preis_grund_plus` | 10 | – | `skripte/beute.gd` |
 | `preis_je_stufe` | 0,2 | – | `skripte/beute.gd` |
-| `guete` | Normal, Gut, Meisterhaft | A: Guete beim Fund (gewoehnliche Beute, Bosse und besondere Funde); in Kapitel 1 als gewoehnliche Beute hoechstens Gut; Haendler verkaufen Normal; Einzelstuecke fest. Alt 'plus' (+1 ab selten) geht in Guete auf (870a 6 A) | `regeln/brs_held.gd`, `skripte/beute.gd`, +1 |
+| `guete` | Normal, Gut, Meisterhaft | A: Guete beim Fund (gewoehnliche Beute, Bosse und besondere Funde); in Kapitel 1 als gewoehnliche Beute hoechstens Gut; Haendler verkaufen Normal; Einzelstuecke fest. Alt 'plus' (+1 ab selten) geht in Guete auf (870a 6 A) | `regeln/brs_held.gd`, `skripte/beute.gd` |
 | `guete_faktor` | 1, 1,15, 1,3 | A: Faktor auf den Grundschaden der Waffe und den Schutzwert von Ruestung und Schild (N 11 'hebt die Werte der Grundform') | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +1 |
 | `guete_preis` | 1, 1,5, 2,5 | – | `skripte/beute.gd` |
 | `guete_gewicht_beute` | 85, 12, 3 | – | `skripte/beute.gd` |
@@ -2972,11 +2804,11 @@ Gelesen in: `skripte/beute.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `COMMON` | 0 | – | `regeln/brs_held.gd`, `skripte/beute.gd`, +1 |
-| `UNCOMMON` | 1 | – | `skripte/beute.gd`, `tests/gegenstaende_870.gd` |
-| `RARE` | 2 | – | `skripte/beute.gd`, `tests/gegenstaende_870.gd`, +1 |
+| `COMMON` | 0 | – | `regeln/brs_held.gd`, `skripte/beute.gd` |
+| `UNCOMMON` | 1 | – | `skripte/beute.gd` |
+| `RARE` | 2 | – | `skripte/beute.gd` |
 | `VERY_RARE` | 3 | – | `skripte/beute.gd` |
-| `EPIC` | 4 | – | `skripte/beute.gd`, `tests/gegenstaende_870.gd` |
+| `EPIC` | 4 | – | `skripte/beute.gd` |
 | `DIVINE` | 5 | – | `skripte/beute.gd` |
 
 ### gegenstaende.gewicht
@@ -2985,11 +2817,11 @@ Gelesen in: `regeln/brs_held.gd`, `skripte/beute.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `COMMON` | 560 | – | `regeln/brs_held.gd`, `skripte/beute.gd`, +1 |
-| `UNCOMMON` | 270 | – | `skripte/beute.gd`, `tests/gegenstaende_870.gd` |
-| `RARE` | 115 | – | `skripte/beute.gd`, `tests/gegenstaende_870.gd`, +1 |
+| `COMMON` | 560 | – | `regeln/brs_held.gd`, `skripte/beute.gd` |
+| `UNCOMMON` | 270 | – | `skripte/beute.gd` |
+| `RARE` | 115 | – | `skripte/beute.gd` |
 | `VERY_RARE` | 40 | – | `skripte/beute.gd` |
-| `EPIC` | 12 | – | `skripte/beute.gd`, `tests/gegenstaende_870.gd` |
+| `EPIC` | 12 | – | `skripte/beute.gd` |
 | `DIVINE` | 3 | – | `skripte/beute.gd` |
 
 ### gegenstaende.mindeststufe
@@ -2998,7 +2830,7 @@ Gelesen in: `skripte/beute.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `EPIC` | 3 | – | `skripte/beute.gd`, `tests/gegenstaende_870.gd` |
+| `EPIC` | 3 | – | `skripte/beute.gd` |
 | `DIVINE` | 5 | – | `skripte/beute.gd` |
 
 ### gegenstaende.decke_beute
@@ -3030,74 +2862,74 @@ Gelesen in: `skripte/beute.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `COMMON` | 1 | – | `regeln/brs_held.gd`, `skripte/beute.gd`, +1 |
-| `UNCOMMON` | 3 | – | `skripte/beute.gd`, `tests/gegenstaende_870.gd` |
-| `RARE` | 8 | – | `skripte/beute.gd`, `tests/gegenstaende_870.gd`, +1 |
+| `COMMON` | 1 | – | `regeln/brs_held.gd`, `skripte/beute.gd` |
+| `UNCOMMON` | 3 | – | `skripte/beute.gd` |
+| `RARE` | 8 | – | `skripte/beute.gd` |
 | `VERY_RARE` | 20 | – | `skripte/beute.gd` |
-| `EPIC` | 50 | – | `skripte/beute.gd`, `tests/gegenstaende_870.gd` |
+| `EPIC` | 50 | – | `skripte/beute.gd` |
 | `DIVINE` | 150 | – | `skripte/beute.gd` |
 
 ### gegenstaende.zusatz
 
-Gelesen in: `regeln/brs_held.gd`, `skripte/beute.gd`, +1
+Gelesen in: `regeln/brs_held.gd`, `skripte/beute.gd`
 
 #### gegenstaende.zusatz.STR
 
-Gelesen in: `regeln/brs_held.gd`, `tests/gegenstaende_870.gd`, +1
+Gelesen in: `regeln/brs_held.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `wert` | 1 | – | `regeln/brs_held.gd`, `skripte/beute.gd` |
-| `grundwert` | kraft | – | `regeln/brs_held.gd`, `skripte/beute.gd`, +1 |
+| `grundwert` | kraft | – | `regeln/brs_held.gd`, `skripte/beute.gd` |
 
 #### gegenstaende.zusatz.DEX
 
-Gelesen in: `regeln/brs_held.gd`, `tests/gegenstaende_870.gd`, +1
+Gelesen in: `regeln/brs_held.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `wert` | 1 | – | `regeln/brs_held.gd`, `skripte/beute.gd` |
-| `grundwert` | gewandtheit | – | `regeln/brs_held.gd`, `skripte/beute.gd`, +1 |
+| `grundwert` | gewandtheit | – | `regeln/brs_held.gd`, `skripte/beute.gd` |
 
 #### gegenstaende.zusatz.CON
 
-Gelesen in: `regeln/brs_held.gd`, `tests/gegenstaende_870.gd`, +1
+Gelesen in: `regeln/brs_held.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `wert` | 1 | – | `regeln/brs_held.gd`, `skripte/beute.gd` |
-| `grundwert` | zaehigkeit | – | `regeln/brs_held.gd`, `skripte/beute.gd`, +1 |
+| `grundwert` | zaehigkeit | – | `regeln/brs_held.gd`, `skripte/beute.gd` |
 
 #### gegenstaende.zusatz.INT
 
-Gelesen in: `regeln/brs_held.gd`, `tests/gegenstaende_870.gd`, +1
+Gelesen in: `regeln/brs_held.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `wert` | 1 | – | `regeln/brs_held.gd`, `skripte/beute.gd` |
-| `grundwert` | verstand | – | `regeln/brs_held.gd`, `skripte/beute.gd`, +1 |
+| `grundwert` | verstand | – | `regeln/brs_held.gd`, `skripte/beute.gd` |
 
 #### gegenstaende.zusatz.WIS
 
-Gelesen in: `regeln/brs_held.gd`, `tests/gegenstaende_870.gd`, +1
+Gelesen in: `regeln/brs_held.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `wert` | 1 | – | `regeln/brs_held.gd`, `skripte/beute.gd` |
-| `grundwert` | wahrnehmung | – | `regeln/brs_held.gd`, `skripte/beute.gd`, +1 |
+| `grundwert` | wahrnehmung | – | `regeln/brs_held.gd`, `skripte/beute.gd` |
 
 #### gegenstaende.zusatz.CHA
 
-Gelesen in: `regeln/brs_held.gd`, `tests/gegenstaende_870.gd`, +1
+Gelesen in: `regeln/brs_held.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `wert` | 1 | – | `regeln/brs_held.gd`, `skripte/beute.gd` |
-| `grundwert` | wille | – | `regeln/brs_held.gd`, `skripte/beute.gd`, +1 |
+| `grundwert` | wille | – | `regeln/brs_held.gd`, `skripte/beute.gd` |
 
 #### gegenstaende.zusatz.AC
 
-Gelesen in: `regeln/brs_held.gd`, `tests/gegenstaende_870.gd`, +1
+Gelesen in: `regeln/brs_held.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -3107,7 +2939,7 @@ Gelesen in: `regeln/brs_held.gd`, `tests/gegenstaende_870.gd`, +1
 
 #### gegenstaende.zusatz.HP
 
-Gelesen in: `regeln/brs_held.gd`, `tests/gegenstaende_870.gd`
+Gelesen in: `regeln/brs_held.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -3115,7 +2947,7 @@ Gelesen in: `regeln/brs_held.gd`, `tests/gegenstaende_870.gd`
 
 #### gegenstaende.zusatz.SP
 
-Gelesen in: `regeln/brs_held.gd`, `tests/gegenstaende_870.gd`
+Gelesen in: `regeln/brs_held.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -3123,7 +2955,7 @@ Gelesen in: `regeln/brs_held.gd`, `tests/gegenstaende_870.gd`
 
 #### gegenstaende.zusatz.CRIT
 
-Gelesen in: `regeln/brs_held.gd`, `skripte/beute.gd`, +1
+Gelesen in: `regeln/brs_held.gd`, `skripte/beute.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -3132,7 +2964,7 @@ Gelesen in: `regeln/brs_held.gd`, `skripte/beute.gd`, +1
 
 #### gegenstaende.zusatz.SPELL
 
-Gelesen in: `regeln/brs_held.gd`, `skripte/beute.gd`, +1
+Gelesen in: `regeln/brs_held.gd`, `skripte/beute.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -3141,7 +2973,7 @@ Gelesen in: `regeln/brs_held.gd`, `skripte/beute.gd`, +1
 
 #### gegenstaende.zusatz.TENACITY
 
-Gelesen in: `regeln/brs_held.gd`, `skripte/beute.gd`, +1
+Gelesen in: `regeln/brs_held.gd`, `skripte/beute.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -3150,7 +2982,7 @@ Gelesen in: `regeln/brs_held.gd`, `skripte/beute.gd`, +1
 
 #### gegenstaende.zusatz.SKILL
 
-Gelesen in: `regeln/brs_held.gd`, `skripte/beute.gd`, +1
+Gelesen in: `regeln/brs_held.gd`, `skripte/beute.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -3160,7 +2992,7 @@ Gelesen in: `regeln/brs_held.gd`, `skripte/beute.gd`, +1
 
 ### gegenstaende.deckel
 
-Gelesen in: `regeln/brs_held.gd`, `tests/obergrenze_701.gd`
+Gelesen in: `regeln/brs_held.gd`
 
 ### gegenstaende.erlaubt
 
@@ -3191,7 +3023,7 @@ Gelesen in: `skripte/beute.gd`
 | `grund` | 25 | – | `regeln/tragkraft.gd` |
 | `je_kraft` | 5 | – | `regeln/tragkraft.gd` |
 | `nimmersatt` | 25 | – | `regeln/tragkraft.gd` |
-| `nimmersatt_id` | bottomless_bag | – | `regeln/tragkraft.gd`, `skripte/ladenschirm.gd`, +1 |
+| `nimmersatt_id` | bottomless_bag | – | `regeln/tragkraft.gd`, `skripte/ladenschirm.gd` |
 | `tempo_min` | 0,5 | – | `regeln/tragkraft.gd`, `skripte/held.gd` |
 | `gang` | schwer | Chef 10.12., 06:12 (Rennen unter Last wie Zeitlupe): wie er ueber der Grenze laeuft (held.gd last_art). heute: wie bisher; tempo: Bewegung nach dem wahren Tempo (unter der Rennschwelle ohne Last geht er); schwer: wie tempo, dazu bei tempo_min um beuge_grad vorgebeugt, Atem sichtbar (atem_last) und hoerbar (keuchen_pegel): Abstand keuchen_s von, bis; nach keuchen_folge Zuegen Pause keuchen_pause_s von, bis; deckel: die Last deckelt nur das Hoechsttempo (Rennen x Grenze / Last), Gehen bleibt. Chef 10.12., 07:33: bei Last nehmen wir B (schwer) | `regeln/tragkraft.gd` |
 | `beuge_grad` | 16 | – | `skripte/held.gd` |
@@ -3270,7 +3102,7 @@ Gelesen in: `regeln/tragkraft.gd`
 ## sammeln_haltung
 
 - **Herkunft der Zahlen:** Mainz 23.12. (Bello 21:50; Chef: beim Sammeln ist die Hand nicht am Ding; Messung tests/sammeln_hand_568.gd, Gemini korrektur/): je Volk und Bewegung (daten/sammeln.json) Schritte fuer heldfigur.gd beuge_daempfen (art kippen: fuss_kippen, knochen Fuss -> Spitze, der Fuss kippt im Knoechel, bis die Spitze nicht tiefer als min_m gegenueber dem ersten Bild liegt): die Drehung der Knochen weicht nur k-mal so weit vom ersten Bild ab, k so gross wie moeglich, bis messen (hand: tiefste Fingerspitze rechts ueber dem Boden; fuss: Fussspitzen gegenueber dem ersten Bild) nirgends unter min_m liegt. proben_je_s, teilungen: Messung und Suche von k. pruefung: Grenzen des Tests fuer alle zehn Koerper (Fuss: der Halbling tritt mit der Kaufbewegung 4,9 cm hinein, so bleibt er; hand_am_kraut_m: Greifmitte waagrecht vom Kraut im Moment hand_s, das Kraut ist 38 cm breit)
-- **Gelesen von:** `skripte/heldfigur.gd`, `tests/sammeln_hand_568.gd`
+- **Gelesen von:** `skripte/heldfigur.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -3283,7 +3115,7 @@ Gelesen in: `regeln/tragkraft.gd`
 
 ### sammeln_haltung.DWARF
 
-Gelesen in: `skripte/heldfigur.gd`, `tests/sammeln_hand_568.gd`
+Gelesen in: `skripte/heldfigur.gd`
 
 ## absicht_zusatz
 
@@ -3633,7 +3465,7 @@ Gelesen in: `kampf/treffer_fx.gd`
 ## monster
 
 - **Herkunft der Zahlen:** B 'Werte 2.0' (427, Chef 02.11., 18:54; Krogg, Grimmzahn vorlaeufig bis 427.1); art nah/fern/zauber und Schwaechen A nach B-Spalte 'Angriff' und Hinweis Schwaechen +-50 %
-- **Gelesen von:** `regeln/brs.gd`, `tests/abstand_2170_code.gd`, `tools/sim444/sim.py`, `tools/sim444/handlungen.py`
+- **Gelesen von:** `regeln/brs.gd`, `tools/sim444/sim.py`, `tools/sim444/handlungen.py`
 
 - **schwaeche:** 870.5 (870a 8 A, LISTE-BESTIARIUM.md): Schwaeche x1,5, Staerke x0,5, immun 0 je Schadensart (schnitt, stich, wucht, feuer, gift, saeure, licht); Waffen tragen ihre Art (Dolche, Speere, Boegen stechen, Schwerter schneiden, Stumpfes und Faust wucht), A
 - **denkweise:** 1589.2 (DESIGN-GEGNER.md 2, 4, Tabelle 9; 1589.1 A, Chef 17.11., 22:33): denkweise Instinkt, List, Stur, Plan; rolle nah, fern, rudel, zauber, boss, zwei Rollen in der Reihenfolge des Wechsels (Riesenspinne: Netz, dann Biss); rudel_ab: ab so vielen Stehenden der Art die zweite Rolle (Riesenratte, Tabelle 9 'Nahkampf, zu dritt Rudel', [428.ratte] 'zu dritt dreist'); gelesen von regeln/arena.gd
@@ -3675,13 +3507,13 @@ Gelesen in: Sim.
 | `wachsamkeit` | 90 | – | – |
 | `art` | nah | – | `regeln/brs.gd`, Sim. |
 | `gebiet` | Höhle | – | `regeln/brs.gd` |
-| `boss` | ja | – | `regeln/brs.gd`, `tests/abstand_2170_code.gd`, Sim. |
+| `boss` | ja | – | `regeln/brs.gd`, Sim. |
 
 ## kennungen
 
 - **Regel** (`DESIGN-BRS.md` „12. Namen“): Stirge, Ockergallerte, Grottenschrat (Krogg), Hobgoblin (Grak) – Riesenegel, Säureschnecke, Bärenschrat, Goblin-Hauptmann (Zwischennamen Blutflügler, Ockerschleim entfallen; 348.12c A, 1473 [1473.namen])
 - **Herkunft der Zahlen:** 870.3 (649a Schritt 1): Kennung im Spiel -> Art (Zeile in 'monster'), Anzeigename (DESIGN-BRS.md 12, STORY-BRS-OBERFLAECHE.md [870.15.namen.monster]), Gruppe; interne Kennungen bleiben. Modell und Bewegung: Figurenkatalog 649.2. 1385 (649b A Build 1): die übrigen Felder spiegeln Listen im Code (kartengruppe, jaeger, lauerer, ruhe, sitz: streuner.gd GRUPPE, JAEGER, LAUERER, RUHE_KARTE, SITZ_KARTE; vierbeiner, felle, kopf, schatten, groesse_modell: figur.gd VIERBEINER, ERSATZ_FELLE, ERSATZ_KOPF, ERSATZ_SCHATTEN, ART_GROESSE; groesse_kampfort: kampfort.gd ART_SIZE); der Code liest sie noch nicht (Build 2), tools/figurenpruefung.py hält beide gleich
-- **Gelesen von:** `regeln/brs.gd`, `regeln/tabellen.gd`, `tests/abzug_161.gd`, `tests/brs_473.gd`, `tests/figurenkatalog_442.gd`, `tests/fx_623.gd`, `tests/karten_regeln.gd`, `tests/spur_1753.gd`
+- **Gelesen von:** `regeln/brs.gd`, `regeln/tabellen.gd`
 
 | Eintrag | art | de | en | gruppe | kartengruppe | ruhe | vierbeiner | felle | kopf | schatten | groesse_modell | groesse_kampfort | jaeger | sitz | lauerer |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -3707,7 +3539,7 @@ Gelesen in: Sim.
 ## monsterregeln
 
 - **Herkunft der Zahlen:** 870.6 (LISTE-UMZUG-BRS.md 3: tabellen.json geloescht): was das Spiel je Kennung ausser den Werten (monster) braucht: Sonderregel im Kampf (MARS), Schadensart des Angriffs (Schnitt blutet, Wucht betaeubt bei kritisch), Gift im Verhaeltnis zum ueblichen (alt 1W4 gegen 1W6), immun gegen Zustaende, Gold nur, wo 'wirtschaft' 'beute' keins nennt (Bosse; Wurf gleichverteilt min bis max), Beute als Kennung der Dinge mit Chance (alt Monsters.kt; Spinnseide 870.6, A). Tierteile bleiben Beute, bis es Zerlegen im Spiel gibt; 'einzelstueck' [[Kennung, Chance]]: Einzelstueck dieser Gegnerart als Beute (633, alt Monsters.kt loot; beute.gd kampfbeute)
-- **Gelesen von:** `regeln/tabellen.gd`, `tests/abzug_161.gd`
+- **Gelesen von:** `regeln/tabellen.gd`
 
 | Eintrag | sonder | typ | gift | immun |
 |---|---|---|---|---|

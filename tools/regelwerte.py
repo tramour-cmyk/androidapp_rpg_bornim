@@ -21,7 +21,9 @@ WURZEL = Path(__file__).resolve().parent.parent
 DATEI = WURZEL / "tools/sim444/werte.json"
 REGELN = WURZEL / "docs/DESIGN-BRS.md"
 LISTE = WURZEL / "docs/LISTE-REGELWERTE.md"
-CODE = [p for p in sorted((WURZEL / "godot").rglob("*.gd")) if "/tests/" not in str(p)]
+# Pfade als Text mit „/“ sortieren und filtern: mit str(p) blieben unter Windows („\\“) die Tests drin, und Path sortiert dort
+# ohne Gross/Klein; die Seite muss am Rechner und auf dem Bauserver gleich herauskommen (Lauf 51686767766 rot, 25.12.)
+CODE = [p for p in sorted((WURZEL / "godot").rglob("*.gd"), key=lambda p: p.as_posix()) if "/tests/" not in p.as_posix()]
 SIM = [WURZEL / "tools/sim444/sim.py", WURZEL / "tools/sim444/handlungen.py"]
 
 
@@ -298,6 +300,12 @@ def main():
         alt = LISTE.read_text(encoding="utf-8") if LISTE.exists() else ""
         if alt != neu:
             print("regelwerte.py: docs/LISTE-REGELWERTE.md passt nicht zu werte.json oder zum Code; python3 tools/regelwerte.py laufen lassen")
+            a, n = alt.splitlines(), neu.splitlines()     # die ersten Abweichungen zeigen (Ist = Seite im Repo, Soll = neu gerechnet)
+            ab = [i for i in range(max(len(a), len(n))) if (a[i] if i < len(a) else None) != (n[i] if i < len(n) else None)]
+            print(f"  Zeilen: Ist {len(a)}, Soll {len(n)}; abweichend {len(ab)}")
+            for i in ab[:5]:
+                print(f"  Zeile {i + 1} Ist:  {(a[i] if i < len(a) else '(fehlt)')[:200]}")
+                print(f"  Zeile {i + 1} Soll: {(n[i] if i < len(n) else '(fehlt)')[:200]}")
             sys.exit(1)
         print("regelwerte.py: Seite aktuell")
         return
