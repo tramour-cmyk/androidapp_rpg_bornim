@@ -25,3 +25,9 @@ static func stufe(z: Zustand, wer: String) -> String: return stufe_zu(punkte(z, 
 
 ## Nachlass beim Kaufen bei [wer] (0 bis 1)
 static func rabatt(z: Zustand, wer: String) -> float: return float(w().get("rabatt", {}).get(stufe(z, wer), 0.0))
+
+## ab der zweiten Stufe: Ruf-Gruss, Preissatz, Auskunft (STORY-RUF-K1.md „Ruf (3.3)“)
+static func bekannt(z: Zustand, wer: String) -> bool: return stufe(z, wer) != stufe_zu(0)
+
+## steigt die Stufe bei [wer], wenn jetzt ein Auftrag dazukommt? (Meldung „Ruf bei {person} ↑“)
+static func steigt(z: Zustand, wer: String) -> bool: return stufe_zu(punkte(z, wer) + int(w().get("je_auftrag", 1))) != stufe(z, wer)

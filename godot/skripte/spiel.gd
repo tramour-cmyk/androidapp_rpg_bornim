@@ -1256,6 +1256,7 @@ func weiter() -> void:
 				return
 			"nehmen": zustand.weg(String(c["ding"]), int(c["anzahl"]))
 			"zahlen": zustand.gold = maxi(0, zustand.gold - int(c["anzahl"]))   # 1086: Gold geben ohne eigene Zeile (Pim)
+			"kurz": ui.kurz(Sprache.t(c["text"]))   # 3.3: Notiz „Ruf bei {person} ↑“ (Auftraege.abgabe)
 			"gold":
 				zustand.gold += int(c["anzahl"])
 				zeige({"text": Sprache.u("foundGold", [int(c["anzahl"])])})
