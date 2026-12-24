@@ -4879,7 +4879,8 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 			if ausgeholt() and nm_a in ["Hieb2", "Hieb3", "Stich"]:     # (10) er hielt die Waffe zum Hieb oben, schlägt aber enger zu
 				ausholer.weicht()
 				schlag_kommt = false
-			_play(nm_a, 0.08))
+			var bl_s: Dictionary = _waffen_stopp_regel().get("schlag_blende_s", {})
+			_play(nm_a, float(bl_s.get(nm_a, bl_s.get("*", 0.0)))))
 	if schritte:
 		tween.tween_interval(bl)
 		bl += t_hin_s + float(_ebene_weg(von + vor, gy, [von], true, gy)[0])
@@ -7304,15 +7305,38 @@ static func _waffen_stopp_regel() -> Dictionary:
 	return waffen_stopp_regel
 
 
+## Zucken, Zahl und Ruck eines Nahtreffers kommen mit der Berührung statt zur Soll-Zeit (kontakt_rufen): für jeden Hieb mit einer
+## Waffe im Bild, deren Halt gesucht wird (Chef 24.12. zu 332.5: „Timing Treffer mit Blut“; gemessen: Langschwert von oben gegen die
+## Ratte, Zucken und Zahl 17 Bilder nach der Berührung). Ohne Waffe im Bild (Biss, Klaue, Faust) und im Sprung bleibt die Soll-Zeit
 func wirkung_bei_kontakt() -> bool:
-	return schlag_name in (_waffen_stopp_regel().get("wirkung_bei_kontakt", []) as Array)
+	return not letzter_sprung and not _ohne_waffe() and anim != null and not (_waffen_stopp_regel().get("kontakt", {}) as Dictionary).is_empty() \
+			and not (_waffe_kapseln(true).is_empty() and _neben_kapseln().is_empty())
 
 
+## Hiebe, die nicht mit der Waffe in der Hand treffen (waffen_stopp.json „ohne_waffe“: Kroggs Prankenhieb mit der freien Pranke, der
+## Morgenstern bleibt in der Faust): für sie gibt es keine Berührung einer Waffe, Blut, Zucken und Zahl bleiben beim Soll-Aufschlag
+func _ohne_waffe() -> bool:
+	return schlag_name in (_waffen_stopp_regel().get("ohne_waffe", []) as Array)
+
+
+## Hiebe, deren Klinge erst im späten Schwung trifft (waffen_stopp.json „spaeter_schwung“): sie warten mit dem Blut ohne Berührung
+func _spaeter_schwung() -> bool:
+	return schlag_name in (_waffen_stopp_regel().get("spaeter_schwung", []) as Array)
+
+
+## [fn] wird in dem Bild gerufen, in dem das Blut dieses Treffers spritzt (_blut_feuern): bei der ersten Berührung einer Waffe mit
+## dem Körper, auch vor dem Soll-Aufschlag; steht die Waffe am Halt, ohne dass das Bild eine Berührung zeigt, zum Soll-Aufschlag;
+## sonst mit dem Blut ohne Berührung (_blut_vorbei), spätestens am Ende des Schlags. Ohne Waffenhalt oder nach der Berührung sofort
 func kontakt_rufen(fn: Callable) -> void:
-	if _stopp.is_empty() or (String(_stopp.get("phase", "")) != "suche" and float(_stopp.get("uhr", -1.0)) >= 0.0):
+	if _stopp.is_empty() or not (_stopp["blut"] as Dictionary).is_empty():
 		fn.call()
 	else:
 		_kontakt_cb.append(fn)
+
+
+## dieser Treffer hat Rufer, die auf die Berührung warten: das Blut (blut_rufen) oder Zucken, Zahl und Ruck (kontakt_rufen)
+func _beruehrung_gefragt() -> bool:
+	return not _blut_cb.is_empty() or not _kontakt_cb.is_empty()
 
 
 ## Auftrag 34 (Chef 24.12. zu Testbuild 332.1: „Der hat mich dann irgendwie getroffen, aber das Blut kam erst später. … grundsätzlich,
@@ -7322,7 +7346,7 @@ func kontakt_rufen(fn: Callable) -> void:
 ## je Waffe einmal im Schwung und einmal am Waffenhalt. Findet sich keine Berührung, einmal an der Stelle des Körpers, der die Klinge um den Aufschlag am nächsten
 ## kam, sobald sie sich wieder entfernt oder die Frist abläuft; ist sie zu weit weg, Vector3.INF (der Aufrufer nimmt die Brust). Zahlen: regeln/waffen_stopp.json „blut“. false: kein Treffer mit Waffe im Bild, der Aufrufer zeigt das Blut wie bisher
 func blut_rufen(fn: Callable, ziel: Variant) -> bool:
-	if _stopp.is_empty() or String(_stopp["anlass"]) != "treffer" or not is_same(_stopp["ziel"], ziel) \
+	if _stopp.is_empty() or String(_stopp["anlass"]) != "treffer" or not is_same(_stopp["ziel"], ziel) or _ohne_waffe() \
 			or (_waffen_stopp_regel().get("blut", {}) as Dictionary).is_empty() or (_waffe_kapseln(true).is_empty() and _neben_kapseln().is_empty()):
 		return false
 	_blut_cb.append(fn)
@@ -7330,7 +7354,7 @@ func blut_rufen(fn: Callable, ziel: Variant) -> bool:
 
 
 func _blut_feuern(gruppe: String, stelle: Vector3) -> void:
-	if _blut_cb.is_empty() or _stopp.is_empty() or (_stopp["blut"] as Dictionary).has(gruppe):
+	if not _beruehrung_gefragt() or _stopp.is_empty() or (_stopp["blut"] as Dictionary).has(gruppe):
 		return
 	_stopp["blut"][gruppe] = true
 	if OS.get_environment("MESS") != "":
@@ -7338,11 +7362,12 @@ func _blut_feuern(gruppe: String, stelle: Vector3) -> void:
 	for cb: Callable in _blut_cb.duplicate():
 		if cb.is_valid():
 			cb.call(stelle)
+	_kontakt_feuern()     # Zucken, Zahl und Ruck im selben Bild wie das Blut
 
 
 ## ohne Berührung: einmal an der Stelle des Körpers, der die Klinge um den Aufschlag am nächsten kam (_blut_bild), sonst INF
 func _blut_ohne_kontakt() -> void:
-	if _blut_cb.is_empty() or _stopp.is_empty() or not (_stopp["blut"] as Dictionary).is_empty():
+	if not _beruehrung_gefragt() or _stopp.is_empty() or not (_stopp["blut"] as Dictionary).is_empty():
 		return
 	var weit: float = float((_waffen_stopp_regel().get("blut", {}) as Dictionary).get("an_klinge_bis_m", 0.0))
 	_blut_feuern("ohne", _stopp["blut_eng_stelle"] if float(_stopp["blut_eng"]) <= weit else Vector3.INF)
@@ -7352,7 +7377,7 @@ func _blut_ohne_kontakt() -> void:
 ## Waffenhalt sie anhält (erster Schwung eines Doppelhiebs, Nebenhand), spritzt es dort; der Schlag läuft weiter. Dazu das Blut
 ## ohne Berührung (_blut_ohne_kontakt), wenn die Klinge knapp vorbeigeht oder fern bleibt
 func _blut_bild(dt: float) -> void:
-	if _blut_cb.is_empty():
+	if not _beruehrung_gefragt():
 		return
 	var b: Dictionary = _waffen_stopp_regel().get("blut", {})
 	var r: Dictionary = _stopp["regel"]
@@ -7404,13 +7429,49 @@ func _blut_bild(dt: float) -> void:
 ## nach der Suche eines Bilds, wenn der Waffenhalt die Klinge nicht angehalten hat: entfernt sie sich nach dem Soll-Aufschlag wieder,
 ## ohne zu berühren, oder läuft die Frist ab, spritzt es an der engsten Stelle (_blut_ohne_kontakt)
 func _blut_vorbei() -> void:
-	if _blut_cb.is_empty() or _stopp.is_empty() or _stopp["phase"] != "suche" or float(_stopp["uhr"]) < 0.0:
+	if not _beruehrung_gefragt() or _stopp.is_empty() or _stopp["phase"] != "suche" or float(_stopp["uhr"]) < 0.0:
 		return
 	var b: Dictionary = _waffen_stopp_regel().get("blut", {})
 	var fern: float = _stopp["blut_fern"]
 	var knapp_vorbei: bool = fern != INF and float(_stopp["blut_eng"]) <= float(b["an_klinge_bis_m"]) and fern > float(_stopp["blut_eng"]) + float(b["vorbei_m"])
-	if knapp_vorbei or (float(_stopp["uhr"]) >= float(b["wartet_s"]) and not bool(_stopp["blut_naeher"]) and not wirkung_bei_kontakt()):
+	# ein später Schwung wartet auch, wenn die Klinge erst knapp vorbeigeht (gemessen 24.12., Dolch SS_SwordAttack1 gegen den Goblin:
+	# erster Schwung 0,06 s nach dem Soll-Aufschlag knapp vorbei, Berührung 0,5 s später)
+	if not _spaeter_schwung() and (knapp_vorbei or (float(_stopp["uhr"]) >= float(b["wartet_s"]) and not bool(_stopp["blut_naeher"]))):
+		# kommt die Berührung nach der Bewegung des Schlags erst noch, wartet es darauf (gemessen 24.12., Krogg schlägt nach einer
+		# Parade: Soll-Aufschlag 7 Bilder vor der Berührung, die Keule hob sich da noch); bleibt sie dann aus, spritzt es ohne sie
+		if not _stopp.has("kommt_t"):
+			_stopp["kommt_t"] = _beruehrung_kommt(float(b["voraus_schritt_s"]), float(b["beruehrt_m"]))
+		if float(_stopp["kommt_t"]) >= 0.0 and anim.current_animation_position <= float(_stopp["kommt_t"]) + float(b["voraus_schritt_s"]):
+			return
 		_blut_ohne_kontakt()
+
+
+## Zeit in der Bewegung des Schlags (s), zu der die Hauptwaffe den Körper des Ziels noch berührt (näher als [nah_m]), wenn der Schlag
+## weiterläuft und Ziel und Vorstoß bleiben, wo sie sind; -1: nicht mehr. Der Schlag wird dazu in Schritten von [schritt_s] voraus
+## gestellt und gemessen (wie _stopp_suche), danach steht alles wie vorher
+func _beruehrung_kommt(schritt_s: float, nah_m: float) -> float:
+	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
+	if sk == null or schritt_s <= 0.0 or String(anim.current_animation) != schlag_name:
+		return -1.0
+	var leib: Array = _stopp["ziel"].koerper()
+	var t0: float = anim.current_animation_position
+	var ende: float = anim.get_animation(schlag_name).length
+	var s_alt := _schichten_sichern(sk)
+	var kommt := -1.0
+	_in_schichten += 1
+	var t := t0 + schritt_s
+	while t <= ende:
+		anim.seek(t, true, true)
+		_schichten_rufe_neu += 1
+		_schichten_anwenden(sk)
+		if float(_stopp_stelle(_waffe_kapseln(true), leib)[0]) <= nah_m:
+			kommt = t
+			break
+		t += schritt_s
+	anim.seek(t0, true, true)
+	_schichten_zurueck(sk, s_alt)
+	_in_schichten -= 1
+	return kommt
 
 
 ## Waffe der Nebenhand eines Gegners (Netz „Nebenhand“, Goblin mit Helm) als Strecken [a, b, r] ab der wirksamen Klinge; sie hält den
@@ -7563,12 +7624,14 @@ func _stopp_ende() -> void:
 func _stopp_bild(dt: float) -> void:
 	var r: Dictionary = _stopp["regel"]
 	_stopp["uhr"] += dt
-	if _stopp["phase"] != "suche" and float(_stopp["uhr"]) >= 0.0:
-		_kontakt_feuern()
 	if down or not is_instance_valid(_stopp["ziel"]) or not lunging():
 		_stopp_ende()
 		return
 	_blut_bild(dt)
+	# steht die Waffe am Halt, ohne dass das Bild eine Berührung zeigt: Blut, Zucken und Zahl zum Soll-Aufschlag, frühestens im Bild
+	# nach dem Halt und nach _blut_bild (gemessen 24.12., Goblin Hieb3: die Berührung im Schwung kommt ein Bild nach dem Halt)
+	if _stopp["phase"] != "suche" and float(_stopp["uhr"]) >= 0.0:
+		_blut_ohne_kontakt()
 	if _stopp["phase"] == "suche":
 		if _stopp["uhr"] > float(r["bis_s"]):
 			_stopp_ende()
@@ -7587,8 +7650,8 @@ func _stopp_bild(dt: float) -> void:
 		_stopp_ende()     # der Angriff ist zu Ende oder etwas anderes löst ihn ab
 		return
 	_stopp["rest"] -= dt
-	# gehalten wird mindestens bis zum Aufschlag: erst dann zuckt das Ziel
-	if _stopp["phase"] == "halt" and (_stopp["rest"] > 0.0 or _stopp["uhr"] < 0.0):
+	# gehalten wird mindestens bis zum Aufschlag, solange das Ziel noch nicht gezuckt hat (kontakt_rufen: es zuckt mit der Berührung)
+	if _stopp["phase"] == "halt" and (_stopp["rest"] > 0.0 or (_stopp["uhr"] < 0.0 and (_stopp["blut"] as Dictionary).is_empty())):
 		_ziel_halt()
 		_stopp_frei(r)
 		return
@@ -7656,13 +7719,11 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 			# das Ziel voraus; gemessen 24.12.: bei Fledermaus und Egel steht die Klinge im Bild bis 0,21 m vor dem Körper). Zeigt das
 			# Bild keine Berührung, spritzt es erst, wenn eine kommt (_blut_bild), sonst am Ende des Schlags (_blut_ohne_kontakt).
 			# Steckt die Klinge seit dem ersten Schwung noch im Körper (blut_frei), ist es dieselbe Berührung
-			if not _blut_cb.is_empty() and bool(_stopp["blut_frei"].get("haupt", true)):
+			if _beruehrung_gefragt() and bool(_stopp["blut_frei"].get("haupt", true)):
 				var im_bild: Array = _stopp_stelle(_waffe_kapseln(true), _stopp["ziel"].koerper())
 				if float(im_bild[0]) <= float((_waffen_stopp_regel().get("blut", {}) as Dictionary).get("beruehrt_m", 0.0)):
 					_stopp["blut_frei"]["haupt"] = false
 					_blut_feuern("haupt", im_bild[1])
-			if float(_stopp["uhr"]) >= 0.0:
-				_kontakt_feuern()
 			if OS.get_environment("MESS") != "":
 				print("STOPP %s %s %s bei %.3f s, %.3f s zum Aufschlag, Abstand %.3f" % [fighter.id, schlag_name, _stopp["anlass"], anim.current_animation_position, _stopp["uhr"], float(_stopp["nah"])])
 			return

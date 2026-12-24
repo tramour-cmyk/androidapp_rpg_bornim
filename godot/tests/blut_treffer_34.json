@@ -25,9 +25,13 @@
  "waffen": ["dagger", "shortsword", "scimitar", "handaxe", "mace", "spear", "quarterstaff", "rapier", "longsword", "battleaxe", "morningstar", "warhammer", "greatsword", "greataxe", "maul", "halberd", "staff"],
  "zweihaendig": ["quarterstaff", "spear", "greatsword", "greataxe", "maul", "halberd", "staff"],
  "waffen_gegen": ["WOLVES"],
- "_stab_gegen": "nur mit BLUT34_STAB=1: [Probeheld, Waffe (leer: seine eigene), Gegner]; Stab gegen Skelett, erwarteter Fund (Kopf der .gd)",
+ "_stab_gegen": "[Probeheld, Waffe (leer: seine eigene), Gegner]; Stab gegen Skelett (Fund 24.12., Kopf der .gd); BLUT34_STAB=1 fährt nur diese",
  "stab_gegen": [["CLERIC", "", "SKELETONS"], ["FIGHTER", "quarterstaff", "SKELETONS"]],
- "_gegenprobe": "BLUT34_GEGENPROBE=ort: das gemessene Blut wird um so viele Meter nach oben versetzt; =zeit: um so viele Bilder später gezählt; beides muss rot werden",
+ "_wirkung_max_bilder": "so viele Bilder dürfen das Zucken des Getroffenen und die Zahl vor oder nach der ersten Berührung der Klinge kommen (Bello 24.12.: höchstens 1 Bild)",
+ "wirkung_max_bilder": 1,
+ "_reihe": "nur mit BLUT34_REIHE=1: jede dieser Waffen in der Hand des Probehelden FIGHTER gegen jeden dieser Gegner (Bello 24.12.: Ratte, Goblin, Wolf, Skelett je mit Schwert, Dolch, Stab, Axt; die Handaxt ist die einzige Axt mit Modell am Helden)",
+ "reihe": {"waffen": ["longsword", "dagger", "quarterstaff", "handaxe"], "gegen": ["RATS", "GOBLINS", "WOLVES", "SKELETONS"]},
+ "_gegenprobe": "BLUT34_GEGENPROBE=ort: das gemessene Blut wird um so viele Meter nach oben versetzt; =zeit: um so viele Bilder später gezählt; =wirkung: Zucken und Zahl um so viele Bilder später gezählt; jedes muss rot werden",
  "gegenprobe_m": 0.3,
  "gegenprobe_bilder": 5
 }
