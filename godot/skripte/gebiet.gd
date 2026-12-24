@@ -1092,6 +1092,11 @@ func baue_feuer(at: Vector3) -> void:
 	rauch.append(r)
 	feuer.append({"licht": o, "flammen": fl, "rauch": r, "basis": 1.0})
 
+## Mainz 23.12.: wo das Kraut der Kachel t steht (etwas versetzt), auch ohne sein Netz (spiel.gd sammel_stand)
+func kraut_lage(t: Vector2i) -> Vector3:
+	var h := hash(t)
+	return karte.kachel_pos(t) + Vector3(((h & 255) / 255.0 - 0.5) * 0.4, 0.0, (((h >> 8) & 255) / 255.0 - 0.5) * 0.4)
+
 ## die Heilkraeuter von heute (spiel.gd kraut_da): je Kachel ein Kraut, etwas versetzt und gedreht; gepflueckte verschwinden
 func zeige_kraeuter(da: Array[Vector2i]) -> void:
 	for t in kraeuter.keys():
@@ -1103,7 +1108,7 @@ func zeige_kraeuter(da: Array[Vector2i]) -> void:
 		if kraeuter.has(t): continue
 		var m := kraut_netz.duplicate() as MeshInstance3D
 		var h := hash(t)
-		m.position = karte.kachel_pos(t) + Vector3(((h & 255) / 255.0 - 0.5) * 0.4, 0.0, (((h >> 8) & 255) / 255.0 - 0.5) * 0.4)
+		m.position = kraut_lage(t)
 		m.rotation.y = ((h >> 16) & 255) / 255.0 * TAU
 		add_child(m)
 		kraeuter[t] = m

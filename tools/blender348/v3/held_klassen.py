@@ -1584,7 +1584,8 @@ BEWEGUNGEN = [('Stehen', 'Idle_Loop'), ('Gehen', 'Walk_Loop'), ('Rennen', 'Jog_F
               # Kaufbewegung (Spell_Double_Idle, Idle_Torch, Fixing_Kneeling am Bild verworfen), sondern Arme ueber Stehen und Hocken (feuerhaende.gd)
               ('Hocken_rein', 'Crouch_Enter'), ('Hocken_raus', 'Crouch_Exit')]
 # 4.3 Leute am Markt (Chef 07.12., 21:0x): Gesten aus der UAL2 (gleiches Geruest), Namen fuer karten.json taetigkeiten
-UAL2_ALLTAG = [('Arme_Verschraenkt', 'Idle_FoldArms'), ('Ja_Nicken', 'Yes'), ('Kopf_Nein', 'Idle_No')]
+# Mainz 23.12. (Chef: „die Blitzbewegungen“, beide Pflückbewegungen aus Geminis Filmen): Pfluecken zum Sammeln (godot/daten/sammeln.json)
+UAL2_ALLTAG = [('Arme_Verschraenkt', 'Idle_FoldArms'), ('Ja_Nicken', 'Yes'), ('Kopf_Nein', 'Idle_No'), ('Pfluecken', 'Farm_Harvest')]
 # 1040.1 (Chef 13.11., 15:58, t283: „alle wie auf dem Drehteller“; vierter Anlauf): die Leute stehen seit 475 auf dem Kaufkoerper
 # (heldfigur.gd person), dort fehlten Drehen_L/R ganz, leute.gd wende_von fand keine und drehte stetig (Lauf 427: wende_4168
 # „echte Figur nicht geprueft“). Wie geruest.py 416.8: die Bewegung aus UAL1.glb (Wurzel steht, die Fuesse treten), die Drehung je
