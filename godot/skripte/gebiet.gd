@@ -548,7 +548,7 @@ func nacht(k: float) -> void:
 	for f in falter: (f["n"] as Node3D).visible = k < 0.5
 	if gluehwuermchen: gluehwuermchen.nacht = k
 	if teich: teich.nacht_k = k
-	if gasthaus: gasthaus.nacht_k = k
+	if gasthaus: gasthaus.nacht(k)
 	for r in rauch: r.color = Color(0.70, 0.68, 0.65, 0.55).lerp(Color(0.31, 0.29, 0.28, 0.5), k)
 
 # Laub vor dem Helden, nach der Tusche (Prioritaet 1, 2 wie Rauch), sonst Tuschering an der Lochkante: erst nur Tiefe (vorderste

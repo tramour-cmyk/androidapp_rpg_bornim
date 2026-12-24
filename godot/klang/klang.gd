@@ -938,8 +938,8 @@ func _ortsklang(dt_ms: float) -> void:
 		if k > 0.0:
 			effekt("drip", tropfen_pegel(minf(feuer / k, FEUER_MAX)) * k)     # Tropfen nach dem Feuer auf Kartenpegel
 		_tropfen_ms = _ort_ms + TROPFEN_MS[0] + _zufall.randf_range(0.0, TROPFEN_MS[1])
-	if ortsart == "OUTSIDE" and k > 0.0:
-		_tierlaute(dt_ms)
+	if ortsart in ["OUTSIDE", "TAVERN"]:
+		_tierlaute(dt_ms, k)
 	_wildlaute(lage)
 	# Einzelklänge: Knarren im Holz der Häuser, ein Gast hustet (PlaceSound.events, gapMs 12–30 s)
 	if _ort_ms >= _ereignis_ms:
@@ -1102,7 +1102,9 @@ const TIERLAUT := {
 	# 591: das fliehende Kaninchen huscht hoerbar durchs Gras (Schritt im Gras, hoch); Klopfen bleibt raus
 	"kaninchen": {"fressen": ["rabbit_munch", 0.2, 2500.0, 4000.0],
 		"held": [["step_grass", 0.7, 1.7], ["step_grass", 0.65, 1.9, 0.12], ["step_grass", 0.6, 1.8, 0.24], ["step_grass", 0.5, 2.0, 0.36]]},
-	# "katze": im Bestand (godot/daten/klang/sfx, tools/klang, Kaufmodelle) existiert kein CC0-Katzenlaut; nichts aus dem Netz geholt. Sobald CC0-Aufnahmen vorliegen, hier eintragen und _katze in figuren.json freischalten.
+	# 28 (Chef 24.12., 12:23: Katzenlaute abgenommen): Schnurren als Schleife im Schlaf und beim Sitzen nahe am Helden,
+	# Maunzen beim Aufwachen, seltenes Miauen im Wachen; Pegel hier in den Daten
+	"katze": {"schlaf": ["cat_purr", 0.28], "aufwachen": ["cat_wake", 0.32], "ruf": ["cat_meow", 0.35, 35000.0, 75000.0]},
 }
 var _tiere := {}                         # Tier (Knoten) -> {pause, nah, fressen_ms, ruf_ms}
 var _tiere_suche := 0.0
@@ -1125,7 +1127,8 @@ static func tier_pegel(d: float, hoechst: float) -> float:
 	return hoechst * t * t * (3.0 - 2.0 * t)
 
 
-func _tierlaute(dt_ms: float) -> void:
+func _tierlaute(dt_ms: float, k := -1.0) -> void:
+	var faktor: float = _ort_k if k < 0.0 else k
 	_tiere_suche -= dt_ms
 	if _tiere_suche <= 0.0 or _tiere.keys().any(func(n): return not is_instance_valid(n)):
 		_tiere_suche = 2000.0
@@ -1134,21 +1137,35 @@ func _tierlaute(dt_ms: float) -> void:
 			var d = n.get("daten")
 			if d is Dictionary and TIERLAUT.has(String(d.get("tier", ""))):
 				neu[n] = _tiere.get(n, {"pause": String(n.get("pause")), "nah": true, "fressen_ms": 0.0,
-					"ruf_ms": _zufall.randf_range(3000.0, 30000.0)})
+					"ruf_ms": _zufall.randf_range(3000.0, 30000.0), "schleife": "tier_%d" % n.get_instance_id()})
+		for alt_n in _tiere:
+			if not neu.has(alt_n):
+				var sk_alt: String = String(_tiere[alt_n].get("schleife", ""))
+				if sk_alt != "" and _schleifen.has(sk_alt):
+					_schleife(sk_alt, "", 0.0, 1.0, dt_ms, FADE_MS)
 		_tiere = neu
 	for n in _tiere:
-		if not is_instance_valid(n) or not (n.visible if _ort_k < 1.0 else n.is_visible_in_tree()):     # 1750: im Kampf ruht die Welt unsichtbar, das Tier bleibt da
-			continue
 		var st: Dictionary = _tiere[n]
+		var sk_key: String = String(st.get("schleife", ""))
+		if not is_instance_valid(n):
+			if sk_key != "" and _schleifen.has(sk_key):
+				_schleife(sk_key, "", 0.0, 1.0, dt_ms, FADE_MS)
+			continue
 		var art: Dictionary = TIERLAUT[String(n.daten["tier"])]
+		var sichtbar: bool = n.visible if faktor < 1.0 else n.is_visible_in_tree()
+		if not sichtbar or faktor <= 0.0:
+			if art.has("schlaf") and _schleifen.has(sk_key):
+				var sl0: Array = art.schlaf
+				_schleife(sk_key, String(sl0[0]), 0.0, float(sl0[1]), dt_ms, FADE_MS)
+			continue
 		var d: float = Vector2(n.position.x - _held.position.x, n.position.z - _held.position.z).length() / 1.16     # Karte.TS
 		# 591: Huhn und Kaninchen fliehen schon vor der Nachbarkachel; der Laut kommt mit dem Losrennen (MapHen fled, HenSound)
 		var nah: bool = n.nah_am_held(n.kachel) or n.get("flucht") == true   # 603: Probetier ohne flucht (null)
-		if nah and not st.nah:
+		if nah and not st.nah and art.has("held"):
 			for l in art.held:
 				var nach: float = float(l[3]) if l.size() > 3 else 0.0
-				if nach > 0.0: get_tree().create_timer(nach).timeout.connect(effekt.bind(l[0], tier_pegel(d, l[1]) * _ort_k, float(l[2])))
-				else: effekt(l[0], tier_pegel(d, l[1]) * _ort_k, float(l[2]) if l.size() > 2 else 1.0)
+				if nach > 0.0: get_tree().create_timer(nach).timeout.connect(effekt.bind(l[0], tier_pegel(d, l[1]) * faktor, float(l[2])))
+				else: effekt(l[0], tier_pegel(d, l[1]) * faktor, float(l[2]) if l.size() > 2 else 1.0)
 		st.nah = nah
 		var pause := String(n.pause)
 		if pause != st.pause:
@@ -1156,19 +1173,27 @@ func _tierlaute(dt_ms: float) -> void:
 			if pause == "Fressen":
 				st.fressen_ms = 300.0
 				if art.has("anfang") and _zufall.randf() < 0.5:     # HenSound: jeder zweite Anfang mit Glucksen
-					effekt(art.anfang[0], tier_pegel(d, art.anfang[1]) * _ort_k)
-		if pause == "Fressen" and n.get("ziel") is Vector2i and n.ziel.x < 0:
+					effekt(art.anfang[0], tier_pegel(d, art.anfang[1]) * faktor)
+			elif pause == "Aufstehen" and art.has("aufwachen"):
+				var aw: Array = art.aufwachen
+				effekt(aw[0], tier_pegel(d, float(aw[1])) * faktor)
+		if art.has("schlaf"):
+			var sl: Array = art.schlaf
+			var schnurrt: bool = pause == "Schlafen" or (pause == "Sitzen" and nah)
+			var soll := tier_pegel(d, float(sl[1])) * faktor if schnurrt else 0.0
+			_schleife(sk_key, String(sl[0]), soll, float(sl[1]), dt_ms, FADE_MS)
+		if art.has("fressen") and pause == "Fressen" and n.get("ziel") is Vector2i and n.ziel.x < 0:
 			st.fressen_ms -= dt_ms
 			if st.fressen_ms <= 0.0:
 				var f: Array = art.fressen
-				effekt(f[0], tier_pegel(d, f[1]) * _ort_k)
+				effekt(f[0], tier_pegel(d, f[1]) * faktor)
 				st.fressen_ms = _zufall.randf_range(f[2], f[3])
 		if art.has("ruf"):
 			st.ruf_ms -= dt_ms
 			if st.ruf_ms <= 0.0:
 				var r: Array = art.ruf
-				if pause != "Fressen" or r[0] != art.get("anfang", [""])[0]:
-					effekt(r[0], tier_pegel(d, r[1]) * _ort_k)
+				if not pause in ["Schlafen", "Hinlegen", "Aufstehen"] and (pause != "Fressen" or r[0] != art.get("anfang", [""])[0]):
+					effekt(r[0], tier_pegel(d, r[1]) * faktor)
 				st.ruf_ms = _zufall.randf_range(r[2], r[3])
 
 

@@ -1,7 +1,9 @@
 extends SceneTree
 # Gasthaus-Katze: steht im Gasthaus („inn“) auf begehbarem Boden, wechselt ueber die drei Plaetze
-# aus figuren/katze-info.json (Kamin, Fass, Raummitte), streckt sich vor dem Losgehen und laeuft
-# dabei nie durch Tisch („Y“), Tresen („K“) oder andere unbegehbare Kacheln.
+# aus figuren/katze-info.json (Kamin, Fass, Raummitte), nutzt alle 8 Clips inkl.
+# Sitzen -> Hinlegen -> Schlafen -> Aufstehen -> Strecken -> Gehen + Hinsetzen, nutzt dieselbe
+# Nacht-Fuellung und Tusche-Kontur wie Dorfbewohner, laeuft nie durch Tisch („Y“), Tresen („K“)
+# oder Unbegehbares, und faellt bei fehlendem Wert in katze-info.json sofort durch.
 # Aufruf: im Ordner godot mit -s res://tests/katze_gasthaus_test.gd
 
 var fehler := 0
@@ -17,6 +19,7 @@ func _initialize() -> void:
 	var k: Karte = Karte.lade("inn")
 	var daten: Dictionary = Gasthausleben.lade_daten()
 	pruefe(not daten.is_empty(), "katze-info.json geladen")
+	pruefe(Gasthausleben.pruefe_daten(daten).is_empty(), "katze-info.json vollstaendig ohne fehlende Werte")
 	var soll_plaetze: Array = daten.get("plaetze", [])
 	pruefe(soll_plaetze.size() == 3, "drei Schlafplaetze in den Daten: %d" % soll_plaetze.size())
 
@@ -26,18 +29,42 @@ func _initialize() -> void:
 	root.add_child(g)
 	g.set_process(false)
 
-	pruefe(g.modell != null, "Katzenmodell gasthaus_katze_r4c.glb geladen")
-	pruefe(g.anim != null and g.anim.has_animation("Schlafen") and g.anim.has_animation("Strecken") and g.anim.has_animation("Gehen") and g.anim.has_animation("Sitzen") and g.anim.has_animation("Stehen"), "alle 5 Katzen-Clips vorhanden")
+	pruefe(g.daten_ok, "Gasthausleben hat alle Daten sauber uebernommen")
+	pruefe(g.modell != null, "Katzenmodell gasthaus_katze.glb geladen")
+	var alle_clips_da: bool = g.anim != null
+	if alle_clips_da:
+		for c: String in Gasthausleben.CLIPS:
+			if not g.anim.has_animation(c):
+				alle_clips_da = false
+	pruefe(alle_clips_da, "alle 8 Katzen-Clips vorhanden")
 	pruefe(g.plaetze.size() == 3, "alle 3 Schlafplaetze im Gasthaus begehbar")
 	for p: Vector2i in g.plaetze:
 		var z: String = k.zeichen(p)
 		pruefe(k.begehbar(p) and z != "Y" and z != "K", "Platz %s begehbar (%s)" % [p, z])
+
+	# Sichtbarkeit im Gasthaus: Nacht-Fuellung (wie leute.gd 0.42 * (1 - k)) und Tusche-Schablone 2 sofort gesetzt
+	var fuell_tag_ok: bool = not g.mats.is_empty()
+	var tusche_ok: bool = not g.mats.is_empty()
+	for m: ShaderMaterial in g.mats:
+		if not is_equal_approx(float(m.get_shader_parameter("fill")), float(daten["nacht_fuellung"])):
+			fuell_tag_ok = false
+		if not m.shader.code.contains("stencil_mode write, compare_always, 2;"):
+			tusche_ok = false
+	g.nacht(1.0)
+	var fuell_nacht_ok: bool = not g.mats.is_empty()
+	for m: ShaderMaterial in g.mats:
+		if not is_equal_approx(float(m.get_shader_parameter("fill")), 0.0):
+			fuell_nacht_ok = false
+	g.nacht(0.0)
+	pruefe(fuell_tag_ok and fuell_nacht_ok and tusche_ok, "Nacht-Fuellung (Tag/Nacht) und Tusche-Kontur (Schablone 2) wie Dorfbewohner")
 
 	pruefe(g.zustand == Gasthausleben.Zustand.SCHLAFEN, "startet schlafend am ersten Platz %s" % g.kachel)
 	pruefe(g.kachel == g.plaetze[0], "Startplatz ist Kamin %s" % g.plaetze[0])
 
 	var besuchte_plaetze: Dictionary = {g.kachel: true}
 	var gesehene_zustaende: Dictionary = {g.zustand: true}
+	var uebergaenge: Array[String] = []
+	var letzter_z: int = g.zustand
 	var unzulaessig: Array = []
 	var spruenge := 0
 	var vorher: Vector3 = g.position
@@ -47,6 +74,9 @@ func _initialize() -> void:
 	for _i: int in 4800:
 		g.schritt(0.05)
 		gesehene_zustaende[g.zustand] = true
+		if g.zustand != letzter_z:
+			uebergaenge.append("%d->%d" % [letzter_z, g.zustand])
+			letzter_z = g.zustand
 		var pos_k: Vector2i = k.pos_kachel(g.position)
 		var zch: String = k.zeichen(pos_k)
 		if not k.begehbar(pos_k) or zch == "Y" or zch == "K":
@@ -60,7 +90,26 @@ func _initialize() -> void:
 	pruefe(unzulaessig.is_empty(), "Katze betritt nie Tisch, Tresen oder Unbegehbares (Verstoesse: %d)" % unzulaessig.size())
 	pruefe(spruenge == 0, "keine Teleport-Spruenge (%d)" % spruenge)
 	pruefe(besuchte_plaetze.size() == 3, "alle 3 Schlafplaetze besucht: %s" % [besuchte_plaetze.keys()])
-	pruefe(gesehene_zustaende.has(Gasthausleben.Zustand.STRECKEN) and gesehene_zustaende.has(Gasthausleben.Zustand.GEHEN) and gesehene_zustaende.has(Gasthausleben.Zustand.SITZEN), "Zustaende Strecken, Gehen, Sitzen durchlaufen")
+	var ablauf_ok: bool = (
+		gesehene_zustaende.has(Gasthausleben.Zustand.SCHLAFEN)
+		and gesehene_zustaende.has(Gasthausleben.Zustand.AUFSTEHEN)
+		and gesehene_zustaende.has(Gasthausleben.Zustand.STRECKEN)
+		and gesehene_zustaende.has(Gasthausleben.Zustand.GEHEN)
+		and gesehene_zustaende.has(Gasthausleben.Zustand.HINSETZEN)
+		and gesehene_zustaende.has(Gasthausleben.Zustand.SITZEN)
+		and gesehene_zustaende.has(Gasthausleben.Zustand.HINLEGEN)
+	)
+	pruefe(ablauf_ok, "alle Zustaende inkl. Aufstehen, Strecken, Hinsetzen, Sitzen, Hinlegen, Schlafen durchlaufen")
+	var erwartete_folge := [
+		"%d->%d" % [Gasthausleben.Zustand.SCHLAFEN, Gasthausleben.Zustand.AUFSTEHEN],
+		"%d->%d" % [Gasthausleben.Zustand.AUFSTEHEN, Gasthausleben.Zustand.STRECKEN],
+		"%d->%d" % [Gasthausleben.Zustand.STRECKEN, Gasthausleben.Zustand.GEHEN],
+		"%d->%d" % [Gasthausleben.Zustand.GEHEN, Gasthausleben.Zustand.HINSETZEN],
+		"%d->%d" % [Gasthausleben.Zustand.HINSETZEN, Gasthausleben.Zustand.SITZEN],
+		"%d->%d" % [Gasthausleben.Zustand.SITZEN, Gasthausleben.Zustand.HINLEGEN],
+		"%d->%d" % [Gasthausleben.Zustand.HINLEGEN, Gasthausleben.Zustand.SCHLAFEN],
+	]
+	pruefe(erwartete_folge.all(func(u: String) -> bool: return u in uebergaenge), "Uebergangsfolge Sitzen->Hinlegen->Schlafen->Aufstehen->Strecken->Gehen->Hinsetzen->Sitzen geprueft")
 
 	# Gegenprobe mit Held auf einer typischen Wegkachel (Teppich 4,5): weicht aus ohne Tisch/Tresen zu beruehren.
 	held.position = k.kachel_pos(Vector2i(4, 5))
@@ -73,6 +122,23 @@ func _initialize() -> void:
 		if pos_k2 == Vector2i(4, 5):
 			held_beruehrt += 1
 	pruefe(unzulaessig.is_empty() and held_beruehrt == 0, "weicht stehendem Helden aus ohne Unbegehbares zu betreten (Held %d, unzulaessig %d)" % [held_beruehrt, unzulaessig.size()])
+
+	# Gegenprobe fehlender Zahlen in katze-info.json: fehlt irgendein Wert, muss Gasthausleben ablehnen.
+	var pflicht_ohne_default := [
+		"gehen_m_je_s", "gehen_faktor", "dreh_rad_je_s", "schritt_blende_s",
+		"nacht_fuellung", "warte_blockiert_s", "atem_seed", "schlaf_s", "sitz_s",
+		"tiefster_punkt_m", "Aufstehen", "Hinlegen", "Hinsetzen", "Strecken"
+	]
+	var fehl_abgewiesen := true
+	for schluessel: String in pflicht_ohne_default:
+		var kaputt: Dictionary = daten.duplicate(true)
+		kaputt.erase(schluessel)
+		if not (Gasthausleben.pruefe_daten(kaputt).size() > 0):
+			fehl_abgewiesen = false
+			break
+	var bad: Gasthausleben = Gasthausleben.baue(k, held, {"tier": "katze"})
+	pruefe(fehl_abgewiesen and not bad.daten_ok and bad.plaetze.is_empty(), "fehlender Wert in katze-info.json wird abgewiesen (keine Vorgabewerte im Code)")
+	bad.free()
 
 	print("KATZEGASTHAUS %s, %d Fehler" % ["gut" if fehler == 0 else "FALSCH", fehler])
 	g.queue_free()

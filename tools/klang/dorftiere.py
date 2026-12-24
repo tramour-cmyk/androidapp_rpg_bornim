@@ -31,8 +31,25 @@ S["goat_graze"] = [rupf(1.62, 2.90, 1), rupf(3.20, 4.20, 2), rupf(5.18, 6.35, 3)
 nib = L("0185")
 def knabber(a, b, seed): return yard(lowpass(win(nib, a, b, 0.02, 0.10), 3500, 2), 5000, 0.08, seed)
 S["rabbit_munch"] = [knabber(9.45, 11.95, 1), knabber(24.75, 26.70, 2), knabber(29.45, 30.15, 3)]
+# Gasthaus-Katze (Auftrag 28, Chef 24.12.2026): Schnurren-Schleife, 3 Miauen, leises Aufwachen (alle CC0 1.0)
+def purr_loop(x, dur=4.40, xfade=0.15):
+    xf = int(xfade * SR); n = int(dur * SR)
+    y = highpass(lowpass(x[:n + xf].copy(), 3500, 2), 60, 2)
+    head = y[:n].copy(); tail = y[n:n + xf]
+    t = np.linspace(0, np.pi / 2, xf)
+    head[:xf] = head[:xf] * np.sin(t) + tail * np.cos(t)
+    return norm(head, -5.4, -23.0)
+def miau_clean(x, a=0.0, b=None, fi=0.015, fo=0.05, hp=120, lp=None, rms=-18.0, peak=-3.0):
+    y = trim(highpass(cut(x, a, b, fi, fo), hp, 2), -50)
+    if lp: y = lowpass(y, lp, 2)
+    return norm(y, peak, rms)
+S["cat_purr"] = [purr_loop(load(os.path.join(D, "fs_449926.mp3")))]
+S["cat_meow"] = [miau_clean(L("1476"), rms=-17.9, peak=-3.0),
+                 miau_clean(load(os.path.join(D, "cat_mewfood.wav")), 0.45, 0.92, rms=-17.2, peak=-3.0),
+                 miau_clean(L("1478"), rms=-19.0, peak=-4.0)]
+S["cat_wake"] = [miau_clean(load(os.path.join(D, "cat_mewpurr.wav")), fi=0.025, fo=0.08, hp=90, lp=4500, rms=-25.5, peak=-12.6)]
 LEISE = {"goat_graze": -30, "rabbit_munch": -32}
-def finish(name, x): return norm(trim(x, -55), -1.0, LEISE.get(name, -22))
+def finish(name, x): return x if name.startswith("cat_") else norm(trim(x, -55), -1.0, LEISE.get(name, -22))
 
 if OUT == "--spiel":
     sfx = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "godot", "daten", "klang", "sfx")

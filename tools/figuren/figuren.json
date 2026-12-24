@@ -250,8 +250,8 @@
   }
  },
  "dorftiere": {
-  "_quelle": "je Tier: name {de, en}; nur freigegebene Texte. 161 Schritt 3 (Salzwedel 17.12., früher leute.gd DORFTIERE, TIERPAUSE, FLIEHEN): pause [von, bis] s zwischen zwei Schritten und fressen (Anteil Fressen statt Stehen; Hühner picken oft, das Rind grast lange); flieht: rennt vor dem Helden weg (591, Chef 05.11., Build 266: „Hühner und Kaninchen sollten grundsätzlich weglaufen“); stellen {Karte: [[x, y]]}: feste Plätze (Chef 28.10., 16:12: Rind vorerst ganz weg, südlich des Flusses eine Ziege statt drei, abseits von Brücke und Weg; Kaninchen am Westrand und am Nordufer); Hühner stehen an jedem Heuballen (leute.gd dorftiere()). Hinweis Gasthaus-Katze (_katze): Eigenbau in godot/figuren/gasthaus_katze_r4c.glb + katze-info.json (Modul gasthausleben.gd); erst aktiv unter dorftiere, sobald ein CC0-Katzenlaut im Bestand liegt (figurenkatalog_442.gd verlangt klangdateien je dorftiere-Eintrag).",
-  "_katze": {
+  "_quelle": "je Tier: name {de, en}; nur freigegebene Texte. 161 Schritt 3 (Salzwedel 17.12., früher leute.gd DORFTIERE, TIERPAUSE, FLIEHEN): pause [von, bis] s zwischen zwei Schritten und fressen (Anteil Fressen statt Stehen; Hühner picken oft, das Rind grast lange); flieht: rennt vor dem Helden weg (591, Chef 05.11., Build 266: „Hühner und Kaninchen sollten grundsätzlich weglaufen“); stellen {Karte: [[x, y]]}: feste Plätze (Chef 28.10., 16:12: Rind vorerst ganz weg, südlich des Flusses eine Ziege statt drei, abseits von Brücke und Weg; Kaninchen am Westrand und am Nordufer); Hühner stehen an jedem Heuballen (leute.gd dorftiere()). Gasthaus-Katze (katze): Eigenbau in godot/figuren/gasthaus_katze.glb + katze-info.json (Modul gasthausleben.gd), CC0-1.0-Katzenlaute seit Auftrag 28 (24.12.).",
+  "katze": {
    "name": {
     "de": "Katze",
     "en": "Cat"
@@ -623,6 +623,10 @@
    "rost": {
     "de": "Rost",
     "en": "Rust"
+   },
+   "rot": {
+    "de": "Rot",
+    "en": "Ginger"
    },
    "schild": {
     "de": "Schild",
