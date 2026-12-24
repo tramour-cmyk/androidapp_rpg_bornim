@@ -7274,6 +7274,7 @@ func _parade_spielen(nm: String, vor_ms: int, k: float) -> void:
 const WAFFEN_STOPP := "res://regeln/waffen_stopp.json"
 static var waffen_stopp_regel: Dictionary = {}
 var _stopp := {}
+var _kontakt_cb: Array[Callable] = []
 
 static func _waffen_stopp_regel() -> Dictionary:
 	if waffen_stopp_regel.is_empty() and FileAccess.file_exists(WAFFEN_STOPP):
@@ -7281,6 +7282,27 @@ static func _waffen_stopp_regel() -> Dictionary:
 		if j is Dictionary:
 			waffen_stopp_regel = j
 	return waffen_stopp_regel
+
+
+func wirkung_bei_kontakt() -> bool:
+	return schlag_name in (_waffen_stopp_regel().get("wirkung_bei_kontakt", []) as Array)
+
+
+func kontakt_rufen(fn: Callable) -> void:
+	if _stopp.is_empty() or (String(_stopp.get("phase", "")) != "suche" and float(_stopp.get("uhr", -1.0)) >= 0.0):
+		fn.call()
+	else:
+		_kontakt_cb.append(fn)
+
+
+func _kontakt_feuern() -> void:
+	if _kontakt_cb.is_empty():
+		return
+	var cbs: Array[Callable] = _kontakt_cb.duplicate()
+	_kontakt_cb.clear()
+	for cb: Callable in cbs:
+		if cb.is_valid():
+			cb.call()
 
 
 ## dieser Angriff kommt in [lands_ms] bei [ziel] an und endet als [anlass] („treffer“, „ruestung“, „schild“, „parade“, „ausweichen“);
@@ -7375,6 +7397,7 @@ func _ziel_weiter() -> void:
 
 ## Ende des Stopps
 func _stopp_ende() -> void:
+	_kontakt_feuern()
 	_ziel_weiter()
 	_stopp = {}
 
@@ -7382,6 +7405,8 @@ func _stopp_ende() -> void:
 func _stopp_bild(dt: float) -> void:
 	var r: Dictionary = _stopp["regel"]
 	_stopp["uhr"] += dt
+	if _stopp["phase"] != "suche" and float(_stopp["uhr"]) >= 0.0:
+		_kontakt_feuern()
 	if down or not is_instance_valid(_stopp["ziel"]) or not lunging():
 		_stopp_ende()
 		return
@@ -7467,6 +7492,8 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 			_stopp["phase"] = "halt"
 			_stopp["rest"] = float(r["halt_s"])
 			_ziel_halt()
+			if float(_stopp["uhr"]) >= 0.0:
+				_kontakt_feuern()
 			if OS.get_environment("MESS") != "":
 				print("STOPP %s %s %s bei %.3f s, %.3f s zum Aufschlag, Abstand %.3f" % [fighter.id, schlag_name, _stopp["anlass"], anim.current_animation_position, _stopp["uhr"], float(_stopp["nah"])])
 			return
@@ -7873,7 +7900,8 @@ func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.
 	# Geschosse; Biss und Hieb, die treffen, kommen am Schild vorbei an den Körper (Figur._bite_plan, _held_schlag)
 	if art == "fern" and blockt() and not dies and not sturz_vorweg:
 		abwehr(after_ms, art)
-	await get_tree().create_timer(after_ms / 1000.0).timeout
+	if after_ms > 0:
+		await get_tree().create_timer(after_ms / 1000.0).timeout
 	if hurt_at < 0.0:
 		model_rest = model.position - taumel_off - hub_off     # 1036: ohne das Schwanken des Betäubten
 	# 249: wie im alten MARS nur Zittern und Blut; das orange Aufleuchten wirkte als greller Scherenschnitt (Prüfer 26.10.)

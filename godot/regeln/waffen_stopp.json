@@ -19,5 +19,7 @@
  "entdreh_ab_grad": 90.0,
  "_cache_pruefen": "Abstandsschwellen (m) für den Vergleich des Schichten-Zwischenspeichers gegen frische Rechnung in figur.gd _cache_pruefen_merke",
  "cache_pruefen": {"warn_m": 0.001, "fehler_m": 0.02},
+ "_wirkung_bei_kontakt": "Hiebe, deren Klinge nach dem ersten Vorstoß noch im späten Schwung treffen (kontakt.bis_s): Trefferwirkung (hurt, Blut, Kameraruck, Anzeige) feuert beim gemessenen Kontakt statt schon zum Soll-Aufschlag",
+ "wirkung_bei_kontakt": ["SS_SwordAttack1"],
  "kontakt": {"ab_s": -0.18, "bis_s": 0.75, "beruehrt_m": 0.0, "knapp_m": 0.07, "schritte": 6, "halt_s": 0.1, "frei_schritt_s": 0.005, "frei_s": 0.2, "tempo": 0.6, "zurueck_s": 0.25}
 }
