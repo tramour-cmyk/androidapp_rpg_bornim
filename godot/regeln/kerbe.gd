@@ -128,7 +128,7 @@ static func lesestufe(b: Dictionary, art: String, boss: bool) -> int:
 
 ## der Kampf (mars.gd, Schalter kerbe an); schwach gehalten, weil der Kampf diesen Kern hält (sonst bliebe beides im Speicher)
 var _m: WeakRef
-var m:
+var m: Variant:
 	get:
 		return _m.get_ref()
 var react := Callable()
@@ -147,26 +147,26 @@ var _wartet: Array = []
 var spur: Array = []
 
 
-func _init(kampf) -> void:
+func _init(kampf: Variant) -> void:
 	_m = weakref(kampf)
 	max_runden = int(Brs.lade().get("lauf", {}).get("max_runden", 60))
 
 
 func gruppe() -> Array:
-	return m.all.filter(func(f): return f.side == "PARTY" and f.standing())
+	return m.all.filter(func(f: Variant) -> bool: return f.side == "PARTY" and f.standing())
 
 
 func gegner() -> Array:
-	return m.all.filter(func(f): return f.side == "FOES" and f.standing())
+	return m.all.filter(func(f: Variant) -> bool: return f.side == "FOES" and f.standing())
 
 
-func _held():
+func _held() -> Variant:
 	var g := gruppe()
 	return g[0] if not g.is_empty() else null
 
 
 ## Art eines Gegners nach werte.json (Kennung -> Art); Begleiter nach ihrem Körper (Jungwolf, Leibwache: Wolf)
-static func art_von(f) -> String:
+static func art_von(f: Variant) -> String:
 	if f.monster == null:
 		return ""
 	if f.monster.has("rudel"):
@@ -264,10 +264,10 @@ func stelle(g: RefCounted, stufe: int, f: RefCounted = null) -> void:
 	# Offenbach 18.12. (Regel 198, Chef 17.12., 22:09; 18.12., 08:43): nah ist, wen der Schlag der Ebene erreicht; ein Sturer schlägt vom
 	# Platz, darum steht er „nah“ an seinem Angriffsplatz, wenn der näher liegt (der Wiedergänger stand 0,12 m dahinter und war fern)
 	if stufe == NAH and m._ebene_an():
-		var E = m._ebene()
+		var E: Variant = m._ebene()
 		E._sync()
-		var ef = E.finde(g.id)
-		var tf = E.finde(f.id)
+		var ef: Variant = E.finde(g.id)
+		var tf: Variant = E.finde(f.id)
 		if ef != null and tf != null:
 			var ap: float = E.angriffsplatz(ef, tf, false)
 			if ap < r:
@@ -365,9 +365,9 @@ func _auf_fern(x: RefCounted, von: RefCounted) -> void:
 		_gehe(x, m._ebene().loesen(x, von, r))
 		return
 	if m._ebene_an():     # nie über den Rand (brs_kampf_478: die Fledermaus löste sich nach draußen, x 8,5 bei Rand 7, keiner erreichte sie mehr)
-		var E = m._ebene()
+		var E: Variant = m._ebene()
 		E._sync()
-		var ef = E.finde(x.id)
+		var ef: Variant = E.finde(x.id)
 		if ef != null and not E.im_rand(E.kapsel_bei(ef, ziel, ef.blick)):
 			var lo := 0.0
 			var hi := 1.0
