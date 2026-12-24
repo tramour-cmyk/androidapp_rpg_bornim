@@ -350,8 +350,49 @@ jobs:
           for f in $RUNNER_TEMP/klassen/schrank_*.glb; do [ -f "$f" ] || continue; n=$(basename $f .glb); cp $f $D/$n.bin; echo daten/$n.bin >> $D/kauf.txt; done
           # 475 (Chef 03.11., 07:45/07:47): die Leute des Dorfs auf dem Kaufkoerper in ihrer Kleidung (held_klassen.py LEUTE_KAUF), Gesicht
           # je Person waehlt Godot (heldfigur.gd person, leute.json kauf); scheitert eine Person, bleibt ihre alte Figur
-          LEUTE_KAUF=alle OUT=$RUNNER_TEMP/out ZIEL=$RUNNER_TEMP/leutekauf Q=~/cc0 timeout 2400 bl/bin/python -I tools/blender348/v3/held_klassen.py > leutekauf.log 2>&1 || { echo "LEUTE KAUF abgebrochen"; tail -40 leutekauf.log; python3 tools/godot/kauf_cache.py halb klassen "475 LEUTE KAUF abgebrochen"; }   # 1112: dann nicht ablegen
-          grep -E "^LEUTE|^KOPFTEIL|^KOPFSITZ|^KOPFFREI|^WANGE|^FEHLT|^KAUFKLEID OK|^OHNE" leutekauf.log | cut -c1-300 || true
+          # NPC_STUFE4=1 (Chef 23.12., „Ja, beides frei“ an Sokrates): normierte Stufe-4-v2-NPCs aus $KAUF/anhang/stufe1/npc_stufe4_v2/ mit SHA256-Pruefung, sonst Rueckfall
+          if [ "${NPC_STUFE4:-1}" = "1" ] && [ -d "$KAUF/anhang/stufe1/npc_stufe4_v2" ]; then
+            npc_dir="$KAUF/anhang/stufe1/npc_stufe4_v2"
+            [ -f "$npc_dir/aldric.glb" ] || npc_dir="$npc_dir/npc_stufe4_v2"
+            mkdir -p $RUNNER_TEMP/leutekauf && rm -f $RUNNER_TEMP/leutekauf/held_L_*.glb $RUNNER_TEMP/leutekauf/leute-kauf.json
+            python3 - "$npc_dir" "$RUNNER_TEMP/leutekauf" << 'PY'
+          import hashlib, json, os, shutil, sys
+          src, dst = sys.argv[1:3]
+          soll = {
+              "aldric": "c154fc1e83ae5ee0b1cca3e8247dea61321341f77f337916874d509dba0d2333",
+              "borin": "4b870ca464e62e0aab9dfe5d2740db2f5a3cdc7f18e567973a08de8bbc04ce74",
+              "bram": "541bfe8128a20fab0afecd9439b9b005b52d3c2a496f1c70a624f6e9424978fb",
+              "garrick": "1ee55f898323732d5c8d7da64a5b2181e003377df699710ae9d1d624b1f1d7ff",
+              "gwenna": "a1375ca56fa2d6fbaacb31bc5c57b0a44f515c815a25db5b110efcf11cc72e6d",
+              "jorin": "51b3f6ac2d05ca2e96b60c0b4b37d73f679b6db919f626fda0e91fee8d5787cb",
+              "liska": "004afb6b54beafc2b39a61930a4569c342f80e1f307871bc48309c7e80940f29",
+              "lyra": "f0cfb63e119f6d2d88abbd76b7c914975f5663ce30c583d5eb23ee063f8c0a09",
+              "morwen": "1912e488ee54f32653f19bd3d283eda096634dc2b9ba9ad0e6c8f3e0c078827f",
+              "osric": "7c562b431be181e8c05d1901e7f91b2cca35bc7d26c65010ea57057c2e37b13b",
+              "pim": "f209a2a2ca120a5f2a26334900b4ac04597a46510a982e440e69545ed3521ebc",
+              "rowena": "c6a2166076990c324ca0caf83f6c472e5372ed72d34dfeeaa78338577cdac727",
+              "thessa": "7367f65e5002eba422871d24ee10de94eebc94a2698da22348d163a25e252c34",
+          }
+          leute = json.load(open("tools/blender348/v3/leute.json", encoding="utf-8"))
+          tr = {}
+          for nid, exp in sorted(soll.items()):
+              p = os.path.join(src, f"{nid}.glb")
+              if not os.path.isfile(p):
+                  sys.exit(f"NPC_STUFE4 FEHLT: {p}")
+              got = hashlib.sha256(open(p, "rb").read()).hexdigest()
+              if got != exp:
+                  sys.exit(f"NPC_STUFE4 SHA256 MISMATCH {nid}: {got} != {exp}")
+              g = "W" if leute[nid].get("sex") == "w" else "M"
+              mo = f"L_{nid}_{g}"
+              shutil.copy2(p, os.path.join(dst, f"held_{mo}.glb"))
+              tr[mo] = {"kleid": f"leute:{nid}", "geschlecht": g, "fertig": True}
+          json.dump({"trachten": tr}, open(os.path.join(dst, "leute-kauf.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+          print("NPC_STUFE4 OK:", len(tr), "NPCs geladen (SHA256 geprueft)")
+          PY
+          else
+            LEUTE_KAUF=alle OUT=$RUNNER_TEMP/out ZIEL=$RUNNER_TEMP/leutekauf Q=~/cc0 timeout 2400 bl/bin/python -I tools/blender348/v3/held_klassen.py > leutekauf.log 2>&1 || { echo "LEUTE KAUF abgebrochen"; tail -40 leutekauf.log; python3 tools/godot/kauf_cache.py halb klassen "475 LEUTE KAUF abgebrochen"; }   # 1112: dann nicht ablegen
+            grep -E "^LEUTE|^KOPFTEIL|^KOPFSITZ|^KOPFFREI|^WANGE|^FEHLT|^KAUFKLEID OK|^OHNE" leutekauf.log | cut -c1-300 || true
+          fi
           if [ -f $RUNNER_TEMP/leutekauf/leute-kauf.json ]; then
             for f in $RUNNER_TEMP/leutekauf/held_L_*.glb; do [ -f "$f" ] || continue; n=$(basename $f .glb); cp $f $D/$n.bin; echo daten/$n.bin >> $D/kauf.txt; done
             cp $RUNNER_TEMP/leutekauf/leute-kauf.json $D/
@@ -850,6 +891,7 @@ jobs:
           set -o pipefail; timeout 600 ~/godot/godot --headless --fixed-fps 30 --path . -s res://tests/aufschlag_2024.gd 2>&1 | grep -E "^(FEHLER|übersprungen)|AUFSCHLAG2024|SCRIPT ERROR"   # 2024 Held zuckt im Bild des Aufschlags der Pranke (Chef 13:45)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/schuss_601.gd 2>&1 | grep -E "SCHUSS601|SCRIPT ERROR"   # 601 Schussbewegung des Spähers
           set -o pipefail; KLASSE=FIGHTER SOELDNER=FIGHTER GEGNER=GOBLINS SAAT=1 BILDER=1200 timeout 180 ~/godot/godot --headless --path . --fixed-fps 60 -s res://tests/schichten_cache_vergleich.gd 2>&1 | grep -E "CACHE_VERGLEICH|CACHE_DIFF|FEHLER|SCRIPT ERROR"   # Schichten-Cache gegen frisch + SkeletonModifier3D-Liste
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/npc_stufe4_einbau.gd 2>&1 | grep -E "NPC_STUFE4_EINBAU|FEHLER|SCRIPT ERROR"   # normierte Stufe-4-NPCs (fertig: true), ohne Kaufdaten übersprungen
           set -o pipefail; timeout 200 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/einschlag_6011.gd 2>&1 | grep -E "^(FEHLER|EINSCHLAG6011)|SCRIPT ERROR"   # 601.1 Geschoss trifft den Rumpf, wo der Getroffene zuckt (Jerry)
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/am_zug_565.gd 2>&1 | grep -E "^(FEHLER|AMZUG565)|SCRIPT ERROR"   # 565 A Kasten am Zug
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/schirm_833.gd 2>&1 | grep -E "^(FEHLER|SCHIRM833|Gegnerzug)|SCRIPT ERROR"   # 833 Vorschlag A unterer Kampfschirm

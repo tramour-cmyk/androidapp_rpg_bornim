@@ -246,3 +246,4 @@ katze_gasthaus_test
 hund_dorf_test
 kampftraenke_23c
 zauber_vfx_einbau
+npc_stufe4_einbau

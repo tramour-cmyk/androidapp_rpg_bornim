@@ -240,6 +240,7 @@ static func tritte(an: Animation, sk: Skeleton3D, raum: Transform3D) -> Vector2:
 const RUECK := 0.04   # Laeufe 41427986678, 41449210697: mit Unterlagen weg (kauf_kleid UNTER_WEG) Wache Mann 11404 -> 5831, Frau 14284 -> 4788 Flecken
 const NACH := 0.0
 static func baue(w: Dictionary, mats: Array) -> Node3D:
+	var fertig := bool(w.get("fertig", false))
 	var k := String(w.get("herkunft", ""))   # leer (Leute des Dorfs mit „modell“): ohne Beispielkopf
 	var a := aussehen_voll(w.get("aussehen", {}), k, String(w.get("volk", "HUMAN")))
 	var t := tracht({"herkunft": k, "aussehen": a, "modell": w.get("modell", ""), "kapuze": w.get("kapuze", false)})
@@ -250,7 +251,7 @@ static func baue(w: Dictionary, mats: Array) -> Node3D:
 	bilder_vom_menschen(m, String(t["modell"]))   # 431: Volksmodelle ohne eigene Bilder
 	m.name = "Held_" + herkunft(w)
 	m.set_meta("tracht", t["modell"])
-	kapuze(m, t["kapuze"])
+	if not fertig: kapuze(m, t["kapuze"])
 	var kl := kleide(m, w, String(t["modell"]))   # 431h: was in den Plaetzen steht; Kapuze nur mit Stueck auf dem Kopf
 	if kl.has("kapuze"): t["kapuze"] = kl["kapuze"]
 	if kl.has("helm") and String(a.get("helm", "")) == "": a["helm"] = kl["helm"]   # 2029 Teil 2: Gegenstand mit starrem Helm (helmet)
@@ -270,12 +271,13 @@ static func baue(w: Dictionary, mats: Array) -> Node3D:
 		(x as ShaderMaterial).set_shader_parameter("nach", NACH)
 		(x as ShaderMaterial).set_shader_parameter("innen_hell", 1.0)   # 2131: Innenseite der Kleidung in Stofffarbe (toon.gdshader)
 	Messung.teil("Haltung, Stoffe")
-	haare(m, sk, String(t["modell"]), a, mats)
-	Messung.teil("Haare")
-	form(m, String(a["form"]))
-	statur(m, String(a.get("statur", "normal")))
-	toene(m, a, String(w.get("volk", "HUMAN")))
-	Messung.teil("Form, Töne")
+	if not fertig:
+		haare(m, sk, String(t["modell"]), a, mats)
+		Messung.teil("Haare")
+		form(m, String(a["form"]))
+		statur(m, String(a.get("statur", "normal")))
+		toene(m, a, String(w.get("volk", "HUMAN")))
+		Messung.teil("Form, Töne")
 	var f := bewegungen(m, sk, String(w.get("rennen", RENNEN)), String(w.get("waffen_rennen", WAFFEN_RENNEN)))
 	m.set_meta("massstab", f)                 # Figur gegen die Bewegungsdatei (Becken)
 	m.set_meta("gehen_m_je_s", TAKT_GEHEN)   # 416.4: umgetaktet (bewegungen)
@@ -1221,12 +1223,17 @@ static func _anlegen(ecken: PackedVector3Array, feld: Dictionary, hoch: Vector3,
 			var p := t * ecken[i]
 			var k := Vector2i(floori(p.x / 0.015), floori(p.y / 0.015))
 			var l := INF
-			for dx in [-1, 0, 1]:
-				for dy in [-1, 0, 1]:
-					var z = feld.get(k + Vector2i(dx, dy))
-					if z == null: continue
-					for zz in z:
-						if zz > p.z: l = minf(l, zz - p.z)
+			var z0 = feld.get(k)
+			if z0 != null:
+				for zz in z0:
+					if zz > p.z: l = minf(l, zz - p.z)
+			if l == INF:
+				for dx in [-1, 0, 1]:
+					for dy in [-1, 0, 1]:
+						var z = feld.get(k + Vector2i(dx, dy))
+						if z == null: continue
+						for zz in z:
+							if zz > p.z: l = minf(l, zz - p.z)
 			luft[i] = l; min_l = minf(min_l, l)
 		if min_l == INF: continue
 		var schub := min_l - ANLIEGEN
@@ -1251,8 +1258,8 @@ static func _anlegen(ecken: PackedVector3Array, feld: Dictionary, hoch: Vector3,
 # in der Ebene der äußerste Punkt des Körpers mit Kleidung (Ruhelage, ohne Arme) und GURT_LUFT darüber; am Knochen spine_03 wie Köcher
 # und Bogen. gurt_punkte gibt die Mittellinie (für den Test gurt_531)
 const GURT_BREIT := 0.038
-const GURT_LUFT := 0.012
-const GURT_SCHULTER := 0.13   # 531.2: 0,085 lief über den Ausschnitt des Kleids (3 cm Luft über der Haut)
+const GURT_LUFT := 0.020
+const GURT_SCHULTER := 0.115  # 531.2: 0,085 lief über den Ausschnitt des Kleids (3 cm Luft über der Haut); 0,13 an Ärmelkappe (2,2 cm)
 const GURT_UNTEN := 0.28   # 531.2: rechte Seite über der Hüfte; mit 0,34 lief der Riemen unten durch den abstehenden Rock (schweben_531)
 static func gurt_punkte(pts: PackedVector3Array, hals_y: float, unten_y: float, breite := 0.21, drunter := 0.2) -> Array:
 	var koerper := PackedVector3Array()
@@ -1359,7 +1366,7 @@ static func gurt_huelle(pts: PackedVector3Array, hals_y: float, unten_y: float, 
 	for q in schnitt:
 		if q.y > hals_y + 0.1 or q.y < b.y - 0.1: continue
 		var v := q - c
-		if absf(v.dot(n)) > 0.015: continue
+		if absf(v.dot(n)) > 0.025: continue
 		flach.append(Vector2(v.dot(u), v.z))
 	if flach.size() < 8: return [[], n]
 	# Umriss: je Grad um die Mitte der äußerste Punkt (Lücken linear dazwischen); dann straff: eine Ecke, die weniger als MULDE hinter der
@@ -1387,8 +1394,8 @@ static func gurt_huelle(pts: PackedVector3Array, hals_y: float, unten_y: float, 
 	for i in FELDER:
 		var wi := (i + 0.5) / FELDER * TAU
 		poly.append(mz + Vector2(cos(wi), sin(wi)) * float(r[i]))
-	const MULDE := 0.008
-	for runde in 40:
+	const MULDE := 0.045
+	for runde in 160:
 		var raus := false
 		var rest := []
 		var kk := poly.size()
@@ -1449,12 +1456,16 @@ static func ruecken_gurt(m: Node3D, sk: Skeleton3D, bi: int, brust: Transform3D,
 	var kinv := ks.affine_inverse()
 	var k := linie.size()
 	var rumpf := ks * (lagen[maxi(sk.find_bone("spine_02"), 0)] as Transform3D).origin
-	var mitte_ring := Vector3.ZERO
-	for q in linie: mitte_ring += q
-	mitte_ring /= maxf(1.0, linie.size())
+	var min_z_je_y := {}
+	for q in koerper:
+		if absf(q.x) < 0.14 and q.z > -0.14:
+			var yb := roundi(q.y / 0.04)
+			min_z_je_y[yb] = minf(float(min_z_je_y.get(yb, INF)), q.z)
 	for i in k:
 		var p0: Vector3 = linie[i]; var p1: Vector3 = linie[(i + 1) % k]
-		if p0.z < float(ruecken.call(p0.y)) + 0.12 or p1.z < float(ruecken.call(p1.y)) + 0.12: continue   # hinten liegen Köcher und Umhang darüber
+		var z_cut0: float = maxf(float(ruecken.call(p0.y)), float(min_z_je_y.get(roundi(p0.y / 0.04), -9.0)))
+		var z_cut1: float = maxf(float(ruecken.call(p1.y)), float(min_z_je_y.get(roundi(p1.y / 0.04), -9.0)))
+		if p0.z < z_cut0 + 0.12 or p1.z < z_cut1 + 0.12: continue   # hinten liegen Köcher und Umhang darüber
 		# 531.2: der Riemen liegt flach am Körper: Fläche nach außen von der Rumpfachse (waagrecht, über der Schulter nach oben), Breite quer
 		# dazu; mit der Breite quer zur Ebene stand er an den Flanken wie eine Flosse ab
 		# Fläche des Körpers: Mittel aus der Normale des Umrisses in der Ebene (über der Schulter nach oben, vorn nach vorn) und waagrecht
@@ -1462,7 +1473,7 @@ static func ruecken_gurt(m: Node3D, sk: Skeleton3D, bi: int, brust: Transform3D,
 		var pm := (p0 + p1) * 0.5
 		var tang := (p1 - p0).normalized()
 		var im_umriss := n.cross(tang).normalized()
-		if im_umriss.dot(pm - mitte_ring) < 0.0: im_umriss = -im_umriss
+		if im_umriss.dot(pm - rumpf) < 0.0: im_umriss = -im_umriss
 		var waag := Vector3(pm.x - rumpf.x, 0.0, pm.z - rumpf.z).normalized()
 		var aussen := (im_umriss + waag * 0.6).normalized()
 		var quer := (p1 - p0).cross(aussen).normalized()
@@ -2324,6 +2335,7 @@ static func person(id: String, mats: Array) -> Node3D:
 	if mo == "": return null
 	var p := person_daten(id)
 	var ka: Dictionary = p["kauf"]
+	var fertig := bool((leute_kauf.get("trachten", {}).get(mo, {}) as Dictionary).get("fertig", false))
 	lade_info()
 	if not info.has("trachten"): info["trachten"] = {}
 	info["trachten"][mo] = leute_kauf["trachten"][mo]   # haare(): Lage des Kopfs dieses Modells
@@ -2333,13 +2345,14 @@ static func person(id: String, mats: Array) -> Node3D:
 		"geschlecht": g, "statur": String(ka.get("statur", "normal")), "haut_rgb": String(p.get("haut", "D4A27C")),
 		"haar_rgb": String(p.get("haar", "5E3C26"))}
 	if kopf in ["helm", "tuch", "kapuze"]: a["frisur"] = ""   # unter Helm, Kopftuch, Kapuze kein Haar (wie Archiv 376.1)
-	var w := {"herkunft": "", "modell": mo, "kapuze": kopf == "kapuze", "aussehen": a, "volk": "HUMAN",
+	var w := {"herkunft": "", "modell": mo, "kapuze": kopf == "kapuze", "aussehen": a, "volk": "HUMAN", "fertig": fertig,
 		"ausruestung": {"MAIN_HAND": String(p["traegt"])} if String(p.get("traegt", "")) != "" else {}}
 	Messung.teil("Vorlauf")
 	var m := baue(w, mats)
 	if m == null: return null
-	gesicht(m, ka.get("gesicht", {}))
-	Messung.teil("Gesicht")
+	if not fertig:
+		gesicht(m, ka.get("gesicht", {}))
+		Messung.teil("Gesicht")
 	m.name = "Person_" + id
 	m.scale = Vector3.ONE * float(ka.get("groesse", p.get("groesse", 1.0)))
 	var sk := Gebiet.finde(m, "Skeleton3D") as Skeleton3D
@@ -2349,7 +2362,7 @@ static func person(id: String, mats: Array) -> Node3D:
 	h.name = "Haltung"
 	h.gebeugt = float(p.get("gebeugt", 0.0))
 	h.kopf = Vector3(float(kh[0]), float(kh[1]), float(kh[2]))
-	h.kopf_gross = float(ka.get("kopf", 1.0))
+	h.kopf_gross = 1.0 if fertig else float(ka.get("kopf", 1.0))
 	h.dame = id in DAMEN   # 1044
 	h.grund = not h.dame   # 1044 Grundstand
 	h.arme = p.get("arme", {}) if p.get("arme", {}) is Dictionary else {}
