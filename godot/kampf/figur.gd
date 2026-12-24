@@ -462,6 +462,10 @@ const DOLCH_BEW := "res://daten/dolch-bewegungen.bin"
 ## Paderborn 175 C (Chef 17.12., 08:15 „Also 175, beides genau als Abwechslung“): Stab_vor und Stab_sprung (stab_kampf.py, Satz
 ## „2 Handed Melee“), der Stab beidhändig nach vorn, die lange Seite schlägt auf; Griff, Aufschlag und Wechsel in regeln/stab.json
 const STAB_BEW := "res://daten/stab-bewegungen.bin"
+const ZAUBER_BEW := "res://daten/zauber-bewegungen.bin"
+const ZAUBER_CAST_REGEL := "res://regeln/zauber_cast.json"
+static var _zauber_cast_regel: Dictionary = {}
+var _zauber_seq: int = 0
 const STAB_REGEL := "res://regeln/stab.json"
 static var stab_regel: Dictionary = {}
 var stab_waffe: Node3D = null     # der Stab in der rechten Hand des Helden (Kaufkörper), wenn regeln/stab.json da ist
@@ -524,7 +528,7 @@ func _kaufheld() -> Node3D:
 	if anim == null or sk == null:
 		return m
 	if kampf_bew.is_empty():
-		for datei: String in [KAMPF_BEW, STURZ_BEW, SCHUSS_BEW, DOLCH_BEW, STAB_BEW]:     # 438a: Sturz und Aufstehen als eigene Datei (sturz_kampf.py); (7): Schuss
+		for datei: String in [KAMPF_BEW, STURZ_BEW, SCHUSS_BEW, DOLCH_BEW, STAB_BEW, ZAUBER_BEW]:     # 438a: Sturz und Aufstehen als eigene Datei (sturz_kampf.py); (7): Schuss; 22: Zauber
 			if not FileAccess.file_exists(datei):
 				continue
 			var sc := Gebiet.lade_glb(datei)
@@ -4094,6 +4098,15 @@ func strike(other, e: Dictionary) -> int:
 			elif ranged and not spell and schuss != null:
 				los = int(schuss.LOS * 1000.0)
 				busy_ms = v_ms + int(schuss.DAUER * 1000.0)
+			elif spell and kann_zauber_cast(String(e.spell)):
+				var zd: Dictionary = zauber_cast_daten(String(e.spell))
+				var t_s: float = float(zd.get("t_start_s", 0.0))
+				var t_h: float = float(zd.get("t_hold_s", t_s))
+				var t_e: float = float(zd.get("t_end_s", t_h))
+				var d_s: float = float(zd.get("dauer_s", 0.75))
+				los = roundi(maxf(t_h - t_s, 0.0) * 1000.0)
+				zauber_los_ms = v_ms + los
+				busy_ms = v_ms + roundi((maxf(t_h - t_s, 0.0) + d_s + maxf(t_e - t_h, 0.0)) * 1000.0)
 			vordreh_ms = v_ms
 			return v_ms + los
 	if spell and String(e.spell) in WURFMITTEL and anim and anim.has_animation("Hieb"):
@@ -4117,6 +4130,8 @@ func strike(other, e: Dictionary) -> int:
 		busy_ms = int(schuss.DAUER * 1000.0)
 		return int(schuss.LOS * 1000.0)
 	if spell or ranged:
+		if spell and kann_zauber_cast(String(e.spell)):
+			return _zauber_cast(other, String(e.spell))
 		_schnaufen(0.6)
 		_face_klein(other.position - position)
 		_play("Ausholen")
@@ -5317,6 +5332,89 @@ func waffen_punkte() -> Array:
 			for i in 8:
 				out.append((m as MeshInstance3D).global_transform * bb.get_endpoint(i))
 	return out
+
+
+static func zauber_cast_regel() -> Dictionary:
+	if _zauber_cast_regel.is_empty() and FileAccess.file_exists(ZAUBER_CAST_REGEL):
+		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(ZAUBER_CAST_REGEL))
+		if j is Dictionary:
+			_zauber_cast_regel = j
+	return _zauber_cast_regel
+
+
+static func zauber_cast_daten(kind: String) -> Dictionary:
+	if kind == "":
+		return {}
+	var r: Dictionary = zauber_cast_regel()
+	var z: Variant = (r.get("zauber", {}) as Dictionary).get(kind, null)
+	return z as Dictionary if z is Dictionary else {}
+
+
+func kann_zauber_cast(kind: String) -> bool:
+	if not kauf or anim == null:
+		return false
+	var zd: Dictionary = zauber_cast_daten(kind)
+	if zd.is_empty():
+		return false
+	return anim.has_animation(String(zd.get("clip", "")))
+
+
+func _zauber_cast(other: Node3D, kind: String, delay_s: float = 0.0) -> int:
+	var reg: Dictionary = zauber_cast_regel()
+	var zd: Dictionary = zauber_cast_daten(kind)
+	var clip: String = String(zd.get("clip", ""))
+	var t_start: float = float(zd.get("t_start_s", 0.0))
+	var t_hold: float = float(zd.get("t_hold_s", t_start))
+	var t_end: float = float(zd.get("t_end_s", anim.get_animation(clip).length))
+	var hold_s: float = float(zd.get("dauer_s", 0.75))
+	var pre_s: float = maxf(t_hold - t_start, 0.0)
+	var post_s: float = maxf(t_end - t_hold, 0.0)
+	var blende_s: float = float(reg.get("blende_s", 0.12))
+
+	_schnaufen(0.6)
+	if other != null and is_instance_valid(other):
+		_face_klein(other.position - position)
+	_zauber_seq += 1
+	var seq: int = _zauber_seq
+	zauber_los_ms = roundi(pre_s * 1000.0)
+	var pre_timer_s: float = float(zauber_los_ms) / 1000.0
+	busy_ms = maxi(busy_ms if delay_s > 0.0 else 0, roundi((delay_s + pre_timer_s + hold_s + post_s) * 1000.0))
+
+	var ablauf := func() -> void:
+		if delay_s > 0.0:
+			await get_tree().create_timer(delay_s).timeout
+			if not is_instance_valid(self) or down or seq != _zauber_seq or anim == null:
+				return
+		_play(clip, blende_s)
+		anim.seek(t_start, true)
+		if pre_timer_s > 0.0:
+			await get_tree().create_timer(pre_timer_s).timeout
+		if not is_instance_valid(self) or down or seq != _zauber_seq or anim == null or String(anim.assigned_animation) != clip:
+			return
+		anim.seek(t_hold, true)
+		anim.pause()
+		var sk: Skeleton3D = _find(model, "Skeleton3D") as Skeleton3D
+		if sk != null:
+			sk.force_update_all_bone_transforms()
+		if hold_s > 0.0:
+			await get_tree().create_timer(hold_s).timeout
+		if not is_instance_valid(self) or down or seq != _zauber_seq or anim == null or String(anim.assigned_animation) != clip:
+			return
+		anim.play()
+		if post_s > 0.0:
+			await get_tree().create_timer(post_s).timeout
+		if not is_instance_valid(self) or down or seq != _zauber_seq:
+			return
+		_face()
+		_idle_wenn_frei()
+	ablauf.call()
+	return zauber_los_ms
+
+
+func zauber_verzoegern(kind: String, delay_s: float) -> void:
+	if delay_s <= 0.0 or not kann_zauber_cast(kind):
+		return
+	_zauber_cast(angriff_ziel as Node3D, kind, delay_s)
 
 
 func cast_point():

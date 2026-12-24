@@ -9,6 +9,7 @@ extends CanvasLayer
 const Mars = preload("res://regeln/mars.gd")
 const Figur = preload("res://kampf/figur.gd")     # 494: Figur.vier
 const Zauber = preload("res://kampf/zauber.gd")
+const VfxZauberSkript = preload("res://kampf/vfx_zauber.gd")
 const Tafel = preload("res://kampf/tafel.gd")
 const Zustandsbild = preload("res://kampf/zustandsbild.gd")     # 1036: Zustände an der Figur
 const Tips = preload("res://kampf/marstips.gd")
@@ -74,6 +75,7 @@ var dice_on := true
 var bleeding := {}
 ## 348.7 (Rest aus 249): laufende Zauber und Pfeile {kind, by, on, crit, missed, seed, t0}, je Treffer einer (BattleFxLayer)
 var spells: Array = []
+var _vfx_zauber: Array[Dictionary] = []
 var zauber := Zauber.new()
 var kerbe     # 930.7 (kerbbild.gd), nur mit dem Schalter Mars.kerbe tätig
 ## 1036: was die Zustände an den Figuren zeigen (zustandsbild.gd), dazu das Aufflackern je Runde {on, st, seed, t0}
@@ -454,6 +456,7 @@ func _process(_dt: float) -> void:
 		if pz != _planzeilen_alt:
 			_planzeilen_alt = pz
 			log_area.queue_redraw()
+	_update_zauber_vfx()
 
 
 # ---------------------------------------------------------------- the log: only whole lines, newest at the bottom
@@ -2084,7 +2087,14 @@ func cast(kind: String, by: String, on: String, crit: bool, missed: bool, after_
 		return step_ms
 	if (kind in STEP_KINDS or r2) and by != on and k.figures.has(by) and k.figures.has(on):
 		step_ms = _step_aside(kind, k.figures[by], k.figures[on], after_ms, Zauber.arrives(kind))
+	var zd: Dictionary = Figur.zauber_cast_daten(kind)
+	var hat_3d_zauber: bool = not zd.is_empty() and OS.get_environment("FX_AUS") == "" and by != on and k.figures.has(by) and k.figures.has(on) and k.figures[by].kann_zauber_cast(kind)
+	if hat_3d_zauber and step_ms > 0.0:
+		k.figures[by].zauber_verzoegern(kind, step_ms / 1000.0)
 	after_ms += step_ms
+	if hat_3d_zauber:
+		_zauber_vfx_flug(kind, zd, k.figures[by], k.figures[on], missed, after_ms, aw)
+		return step_ms
 	if r2:
 		_arkan_flug(k.figures[by], k.figures[on], missed, after_ms, aw)
 		return step_ms
@@ -2188,6 +2198,57 @@ func _geschoss_flug(name: String, kind: String, by, on, missed: bool, after_ms: 
 		get_tree().create_timer(after_ms / 1000.0).timeout.connect(los)
 	else:
 		los.call()
+
+
+func _zauber_vfx_flug(kind: String, zd: Dictionary, by: Node3D, on: Node3D, missed: bool, after_ms: float, aw: Node3D = null) -> void:
+	var knochen: String = String(zd.get("knochen", "hand_r"))
+	var dauer_s: float = float(zd.get("dauer_s", 0.75))
+	var arrive_share: float = float(zd.get("arrive_share", 0.22))
+	var flame_end: float = float(zd.get("flame_end", 0.72))
+	var seed_v: int = spell_seed * 7919
+	var los := func() -> void:
+		var k: Node = kampfort
+		if not is_instance_valid(k) or not is_instance_valid(by) or not is_instance_valid(on):
+			return
+		var dir: Vector3 = (on.position - by.position) * Vector3(1, 0, 1)
+		dir = dir.normalized() if dir.length() > 0.01 else Vector3.ZERO
+		var hand: Variant = by.hand_welt(knochen)
+		if hand == null:
+			hand = by.cast_point()
+		var von: Vector3 = hand as Vector3 if hand != null else by.position + Vector3.UP * (by.head().y - by.position.y) * START_UP + dir * (_girth(by) + 0.1)
+		var ziel: Vector3 = _miss_point(by, on, true) if missed else _aim_point(on, dir, von)
+		if is_instance_valid(aw):
+			ziel = _abwehr_punkt(aw, von)
+		var vfx: Node3D = VfxZauberSkript.new()
+		var vkind: int = VfxZauberSkript.Kind.RAYS if kind == "RAYS" else VfxZauberSkript.Kind.BURNING_HANDS
+		k.add_child(vfx)
+		vfx.setup(vkind, von, ziel, seed_v, dauer_s, arrive_share, flame_end, by.position.y)
+		vfx.orient_billboards(k.cam)
+		_vfx_zauber.append({"node": vfx, "t0": k.clock_ms, "dauer_ms": dauer_s * 1000.0})
+	if after_ms > 0.0:
+		get_tree().create_timer(after_ms / 1000.0).timeout.connect(los)
+	else:
+		los.call()
+
+
+func _update_zauber_vfx() -> void:
+	if _vfx_zauber.is_empty():
+		return
+	var k: Node = kampfort
+	var aktiv: Array[Dictionary] = []
+	for e: Dictionary in _vfx_zauber:
+		var vfx: Node3D = e.get("node") as Node3D
+		if not is_instance_valid(vfx):
+			continue
+		var dur: float = maxf(float(e.get("dauer_ms", 750.0)), 1.0)
+		var p: float = (k.clock_ms - float(e.get("t0", 0.0))) / dur
+		if p >= 1.0:
+			vfx.queue_free()
+			continue
+		vfx.set_progress(clampf(p, 0.0, 1.0))
+		vfx.orient_billboards(k.cam)
+		aktiv.append(e)
+	_vfx_zauber = aktiv
 
 
 func _arkan_los(by, on, missed: bool, aw: Node3D = null) -> void:
@@ -2532,6 +2593,9 @@ func _step_aside(kind: String, by, on, after_ms: float, arrives_ms: float) -> fl
 	var hold := maxf(arrives_ms, 250.0) / 1000.0 + 0.15
 	if kind == "BURNING_HANDS":     # Prüfer r1: der Kegel hing am Seitenplatz, als er schon zurücktrat; er bleibt, solange er brennt
 		hold = Zauber.duration(kind) * BH_FLAME / 1000.0
+	if by.kann_zauber_cast(kind):
+		var zd: Dictionary = Figur.zauber_cast_daten(kind)
+		hold = maxf(hold, maxf(float(zd.get("t_hold_s", 0.0)) - float(zd.get("t_start_s", 0.0)), 0.0) + float(zd.get("dauer_s", 0.75)))
 	var step_s := maxf(STEP_S, off.length() / STEP_V)
 	if after_ms > 0.0:
 		get_tree().create_timer(after_ms / 1000.0).timeout.connect(func(): by.side_step(off, hold, step_s))

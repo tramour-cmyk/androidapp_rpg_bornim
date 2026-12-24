@@ -2375,7 +2375,12 @@ func _play_say(e: Dictionary) -> void:
 		ui.deckung_ziel = _deckung_welt(e)     # (7) Teil A: der Pfeil endet in der Deckung
 		ui.abwehr_ziel = _fern_abwehr(e, actor, target) if across else null     # Quakenbrück (10): am Schild oder an der Waffe, die abwehrt
 		var step: float = ui.cast(fx, actor, target, _crit(e), _missed(e) or e.cue == "DUCKED", los)
-		lands = int(step + los + Zauber.arrives(fx))
+		var arrives_ms: float = Zauber.arrives(fx)
+		if figures[actor].zauber_los_ms >= 0:
+			var zd: Dictionary = Figur.zauber_cast_daten(fx)
+			if not zd.is_empty():
+				arrives_ms = float(zd.get("dauer_s", 0.75)) * float(zd.get("arrive_share", 0.22)) * 1000.0
+		lands = int(step + los + arrives_ms)
 		if fx == "ARROW":     # Chef 10.12., 21:57: der Klang des Schusses kam vor dem Pfeil; er klingt, wenn der Pfeil die Sehne verlässt
 			pfeil_los = int(step + los)
 		busy_ms = maxi(busy_ms, figures[actor].busy_ms)     # 348.7b: Seitenschritt hin und zurück

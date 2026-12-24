@@ -1,0 +1,30 @@
+{
+ "_quelle": "Auftrag 22 (Chef 24.12., 11:49): Zauberbewegungen aus ANIMSET WIZARD (tools/blender348/v3/zauber_kampf.py -> daten/zauber-bewegungen.bin) in voller Laenge der abgenommenen Probe (magier_baustein_c/v3/cast_timing_messung.json, probe_szene_v3.gd, probe_szene.gd).",
+ "blende_s": 0.12,
+ "rueck_blende_s": 0.15,
+ "zauber": {
+  "RAYS": {
+   "clip": "Wiz_Cast02",
+   "knochen": "hand_r",
+   "t_start_s": 2.1333,
+   "t_hold_s": 2.9667,
+   "t_end_s": 3.8667,
+   "dauer_s": 0.75,
+   "arrive_share": 0.22,
+   "seed_vorlauf_s": 0.0,
+   "ausholen_los_s": 0.7
+  },
+  "BURNING_HANDS": {
+   "clip": "Wiz_Cast05",
+   "knochen": "hand_l",
+   "t_start_s": 2.0,
+   "t_hold_s": 2.275,
+   "t_end_s": 3.25,
+   "dauer_s": 0.9,
+   "arrive_share": 0.22,
+   "flame_end": 0.72,
+   "seed_vorlauf_s": 0.0,
+   "ausholen_los_s": 0.7
+  }
+ }
+}

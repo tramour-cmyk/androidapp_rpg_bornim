@@ -382,6 +382,10 @@ jobs:
           KAUF=${KAUF:-/kein} ZIEL=$RUNNER_TEMP/klassen bl/bin/python -I tools/blender348/v3/stab_kampf.py > stab_kampf.log 2>&1 \
             && cp $RUNNER_TEMP/klassen/stab-bewegungen.glb $D/stab-bewegungen.bin && echo daten/stab-bewegungen.bin >> $D/kauf.txt \
             && grep "^STAB BEWEGUNGEN" stab_kampf.log || { tail -5 stab_kampf.log; echo "STAB BEWEGUNGEN fehlen"; }
+          # Auftrag 22 (Chef 24.12., 11:49): Zauberbewegungen Wiz_Cast02 & Wiz_Cast05 aus ANIMSET WIZARD auf den Helden, gekauft (kauf.txt)
+          KAUF=${KAUF:-/kein} ZIEL=$RUNNER_TEMP/klassen bl/bin/python -I tools/blender348/v3/zauber_kampf.py > zauber_kampf.log 2>&1 \
+            && cp $RUNNER_TEMP/klassen/zauber-bewegungen.glb $D/zauber-bewegungen.bin && echo daten/zauber-bewegungen.bin >> $D/kauf.txt \
+            && grep "^ZAUBER BEWEGUNGEN" zauber_kampf.log || { tail -5 zauber_kampf.log; echo "ZAUBER BEWEGUNGEN fehlen"; }
           ls -l $D/held_*.bin $D/haare.bin $D/haare_w.bin $D/bewegungen.bin $D/kampf-bewegungen.bin
           # 867 (Vorentscheid Sokrates 13.11., 03:14, Vorlage 6 passt): die Haltungen der Menuehelden (zauber385.py aus den gekauften
           # Protofactor-Saetzen auf das Geruest der UAL, wie im Pruefschritt „Hauptmenübild (867)“) ins Spiel, gekauft (kauf.txt)
@@ -896,6 +900,7 @@ jobs:
           set -o pipefail; timeout 60 ~/godot/godot --headless --path . -s res://tests/parade_seite_662.gd 2>&1 | grep -E "PARADE662|FEHLER|SCRIPT ERROR"   # 662 Parade nach der Seite des Angreifers (Jerry)
           set -o pipefail; timeout 60 ~/godot/godot --headless --path . -s res://tests/todesschrei_2963.gd 2>&1 | grep -E "^(ok|FEHLER|Todesschrei 296.3)|SCRIPT ERROR"   # 296.3 Todesschrei auch bei Zauber- und Zustandstod (Jerry)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/arkan_993.gd 2>&1 | grep -E "^(Arkan 993|  |FEHLER|ARKAN993)|SCRIPT ERROR"   # 993 Arkanpfeil aus R2 (Jerry)
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/zauber_vfx_einbau.gd 2>&1 | grep -E "^(gut|FEHLER|übersprungen|ZAUBERVFX)|SCRIPT ERROR"   # 22 Glutstrahlen v3 & Flammenfaecher (Hold, Handknochen, 4 Tempostufen)
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/fx_623.gd 2>&1 | grep -E "^(FX623|FEHLER)|SCRIPT ERROR"   # 623.2 Effekte Szene 2 Wolfskampf aus werte.json fx (Jerry)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/brs_473.gd 2>&1 | grep -E "FALSCH|BRS473|SCRIPT ERROR"   # 473 Monsterwerte BRS wie sim444
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/brs_kampf_478.gd 2>&1 | grep -E "^(ok|FALSCH)|BRS478|SCRIPT ERROR"   # 478 Kampf nach BRS wie sim444
