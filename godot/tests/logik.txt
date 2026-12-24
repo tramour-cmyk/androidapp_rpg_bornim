@@ -42,6 +42,7 @@ ring_597
 rollstand_1030
 licht_539
 schnellstart_1020
+testsperre_622
 untote_506
 kapitelende_537
 zeichen_425

@@ -15,15 +15,23 @@ static var standort := false            # PlaceMeter.on: Karte und Kachel des He
 static var tiere := false               # 991: Tiermodelle um den Helden (Spiel.tiere_an_aus), fuer den Zustand am Zeichen
 static var klang := false               # 636 A (Chef 09.11., 06:55): die letzten Effekte ueber der Welt (klang.gd protokoll_zeilen)
 
+# 622 (Release-Bau, Release-Plan Kapitel 1 Block D): im Release-Bau gibt es keinen Testmodus. Maß ist die Exportvorlage: nur der
+# Export mit --export-release (AAB für den Store) meldet OS.is_debug_build() falsch; Testbuilds (--export-debug) und der Rechner
+# bleiben wie bisher. Gesperrt heißt: test.cfg wird nicht gelesen, siebenmal Tippen schaltet nichts, ist_an() ist immer falsch.
+# Als Variable, damit der Test (tests/testsperre_622.gd) die Sperre am Rechner prüfen kann.
+static var gesperrt := not OS.is_debug_build()
+
 static func lade() -> void:
 	if geladen: return
 	geladen = true
+	if gesperrt: return
 	var c := ConfigFile.new()
 	if c.load(DATEI) != OK: return
 	an = bool(c.get_value("test", "an", false))
 	if an and DisplayServer.get_name() != "headless": _schalter_laden(c)   # Tests ohne Fenster laufen immer mit den Grundwerten
 
 static func umschalten() -> void:
+	if gesperrt: return
 	lade()
 	an = not an
 	var c := ConfigFile.new()
@@ -80,7 +88,7 @@ static func wetter_name() -> String:
 
 static func ist_an() -> bool:
 	lade()
-	return an
+	return an and not gesperrt   # 622: auch wenn ein Aufruf „an“ direkt setzt (spiel.gd pruefliste_bild)
 
 # ---------------------------------------------------------------- Reiter „Test“ (TestTab.kt), soweit die neue Welt es traegt
 # Wie alt in Gruppen: Anzeigen und Messwerte, Held, Welt, Teleport, Probekampf (1034: statt Kampf beschwoeren und MARS-Probekampf), Beute erzeugen. Was in die Welt
