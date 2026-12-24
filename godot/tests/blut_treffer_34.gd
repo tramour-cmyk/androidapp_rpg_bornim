@@ -13,7 +13,8 @@
 ##   Zeit: das erste Blut erscheint höchstens zeit_max_bilder vor oder nach dem ersten Bild, in dem eine Waffe den Körper berührt.
 ##   Wirkung: das Zucken des Getroffenen (figur.hurt_at) und die Zahl (die Anzeige zeigt weniger Leben, kampfort.shown) kommen
 ##         höchstens wirkung_max_bilder vor oder nach dieser ersten Berührung (Chef 24.12. zu 332.5: „Timing Treffer mit Blut“);
-##         ebenso der Klang des Treffers (klang.gd kampf, gehört von einem Lauscher statt des Autoloads Klang).
+##         ebenso der Klang des Treffers (klang.gd kampf, gehört von einem Lauscher statt des Autoloads Klang). Der Hieb eines
+##         Helden klingt dazu im Schwung, mindestens schwung_vor_klang_min_bilder vor dem Klang des Treffers.
 ##   Ort:  jedes Blut sitzt höchstens abstand_max_m von der Klinge einer Waffe, die den Körper in diesem Bild oder dem davor
 ##         berührt (das Blut bleibt an der Wunde, die Klinge geht im Schwung weiter).
 ## Berührt im Bild keine Waffe den Körper (die Regeln sagen Treffer, das Bild nicht), ist das Auskunft: der Waffenhalt ist nicht
@@ -21,7 +22,7 @@
 ## des Körpers, der eine Waffe bis dahin am nächsten kam; kam keine näher als blut.an_klinge_bis_m, sitzt es an der Brust („Klinge fern“).
 ## Umfang und Schwellen: tests/blut_treffer_34.json. Aufruf im Ordner godot (mit den gekauften Effekten und allen Modellen):
 ##   --headless --fixed-fps 30 -s res://tests/blut_treffer_34.gd      Exit 0 = gut
-## BLUT34_GEGENPROBE=ort oder =zeit: der Test verfälscht seine eigene Messung des Bluts, =wirkung: die von Zucken und Zahl, =klang: die des Klangs; Exit 1.
+## BLUT34_GEGENPROBE=ort oder =zeit: der Test verfälscht seine eigene Messung des Bluts, =wirkung: die von Zucken und Zahl, =klang: die des Klangs, =schwung: die des Schwungs; Exit 1.
 ## BLUT34_NUR=GOBLINS,WOLVES schränkt die Gegner ein, BLUT34_OHNE_HELDEN=1 lässt Helden- und Waffenkämpfe weg.
 ## BLUT34_TABELLE=<Datei>: Messtabelle je Angreifer und Schlag als Markdown.
 ## BLUT34_STAB=1: nur die Kämpfe aus stab_gegen (Stab gegen Skelett; Fund 24.12.: im ersten Bild des Stabschlags lag der Stab ein
@@ -63,6 +64,13 @@ class Lauscher extends "res://klang/klang.gd":
 			treffer_ruf = func() -> void:
 				_fuer = wer
 				ruf.call()
+				_fuer = ""
+		if schwung_ruf.is_valid():
+			var ruf2 := schwung_ruf
+			var wer2 := _fuer
+			schwung_ruf = func() -> void:
+				_fuer = wer2
+				ruf2.call()
 				_fuer = ""
 		_fuer = ""
 	func _bald(ms: int, was: Callable) -> void:
@@ -366,6 +374,9 @@ func _auswerten(kampf: String, s: Dictionary) -> void:
 		return
 	var wirkung := {"Zucken": _erstes(zuck.get(String(s["auf"]), []), bilder), "Zahl": _erstes(zahl.get(String(s["auf"]), []), bilder),
 			"Klang": _erstes(klang_bilder.get(String(s["wer"]), []), bilder)}
+	var schwung := _erstes(schwung_bilder.get(String(s["wer"]), []), bilder)
+	if gegenprobe == "schwung" and schwung >= 0:
+		schwung += int(T["gegenprobe_bilder"])
 	if gegenprobe in ["wirkung", "klang"]:
 		for wk: String in wirkung:
 			if int(wirkung[wk]) >= 0 and (wk == "Klang") == (gegenprobe == "klang"):
@@ -450,6 +461,14 @@ func _auswerten(kampf: String, s: Dictionary) -> void:
 				if absi(int(wirkung[wk]) - erst) > int(T["wirkung_max_bilder"]):
 					schlecht = true
 					fehler.append("%s: %s im Bild %d des Schlags, erste Berührung (%s) im Bild %d, %+d Bilder" % [wo, wk, int(wirkung[wk]) - f0, erst_nm, erst - f0, int(wirkung[wk]) - erst])
+			# der Hieb eines Helden klingt im Schwung, bevor er trifft (klang.gd kampf: Schwung der Gruppe)
+			if String(s["art"]).begins_with("Held:") and int(wirkung["Klang"]) >= 0:
+				if schwung < 0:
+					schlecht = true
+					fehler.append("%s: Klang des Schwungs fehlt (Klang des Treffers im Bild %d)" % [wo, int(wirkung["Klang"]) - f0])
+				elif int(wirkung["Klang"]) - schwung < int(T["schwung_vor_klang_min_bilder"]):
+					schlecht = true
+					fehler.append("%s: Klang des Schwungs im Bild %d des Schlags, Klang des Treffers im Bild %d" % [wo, schwung - f0, int(wirkung["Klang"]) - f0])
 	var ab_max := 0.0
 	var fern := false       # ohne Berührung und die Klinge kam nie in die Nähe: das Blut sitzt an der Brust, kein Ort zu messen
 	for b: Array in blut:
@@ -486,7 +505,6 @@ func _auswerten(kampf: String, s: Dictionary) -> void:
 	if schlecht:
 		z["fehler"] += 1
 	if OS.get_environment("BLUT34_SCHAU") != "":
-		var schwung := _erstes(schwung_bilder.get(String(s["wer"]), []), bilder)
 		print("BLUT34 Schlag %s: Berührung Bild %s (%s), engste %.3f m im Bild %d, Blut in den Bildern %s, Zucken %s, Zahl %s, Zeit %+d, Ort %.3f m, Klang %s, Schwung %s%s" % [wo,
 				str(erst - f0) if erst >= 0 else "keine", erst_nm, eng, eng_f - f0, blut.map(func(b: Array) -> int: return int(b[0]) - f0),
 				str(int(wirkung["Zucken"]) - f0) if int(wirkung["Zucken"]) >= 0 else "fehlt", str(int(wirkung["Zahl"]) - f0) if int(wirkung["Zahl"]) >= 0 else "fehlt", dt, ab_max,

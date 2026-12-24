@@ -2411,6 +2411,7 @@ func _play_say(e: Dictionary) -> void:
 	# 399.3: Klang der Meldung wie MarsSound.kt, der Treffer, wenn er im Bild landet (nur mit dem Autoload Klang der Spielfassung)
 	var klang = get_node_or_null("/root/Klang")
 	var klang_cb := Callable()
+	var schwung_cb := Callable()
 	if klang != null and not e.get("klang_vorweg", false):     # 296.3: schon mit der Zeile vorweg gespielt
 		if "pfeil_los_ms" in klang:
 			klang.pfeil_los_ms = pfeil_los
@@ -2419,6 +2420,8 @@ func _play_say(e: Dictionary) -> void:
 		klang.kampf(e, mars, lands if lunge_ms > 0 or fx != null else -1)
 		if "treffer_ruf" in klang:
 			klang_cb = klang.treffer_ruf
+		if "schwung_ruf" in klang:
+			schwung_cb = klang.schwung_ruf
 	for id in e.hp:
 		if not figures.has(id):
 			continue
@@ -2459,6 +2462,8 @@ func _play_say(e: Dictionary) -> void:
 					figures[actor].kontakt_rufen(zeige_cb)
 				if klang_cb.is_valid():
 					figures[actor].kontakt_rufen(klang_cb)
+				if schwung_cb.is_valid():
+					figures[actor].schwung_rufen(schwung_cb)
 				var ziel_fig: Variant = figures[id]
 				var dies_treffer: bool = e.hp[id] <= 0
 				var schwer_treffer: bool = (was - e.hp[id]) * 4 >= mx

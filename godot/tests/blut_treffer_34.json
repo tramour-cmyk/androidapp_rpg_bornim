@@ -29,9 +29,11 @@
  "stab_gegen": [["CLERIC", "", "SKELETONS"], ["FIGHTER", "quarterstaff", "SKELETONS"]],
  "_wirkung_max_bilder": "so viele Bilder dürfen das Zucken des Getroffenen, die Zahl und der Klang des Treffers vor oder nach der ersten Berührung der Klinge kommen (Bello 24.12.: höchstens 1 Bild)",
  "wirkung_max_bilder": 1,
+ "_schwung_vor_klang_min_bilder": "der Hieb eines Helden mit Berührung klingt im Schwung, und zwar mindestens so viele Bilder vor dem Klang des Treffers (Bello 24.12.: ein Hieb ganz ohne Schwungklang fällt auf)",
+ "schwung_vor_klang_min_bilder": 1,
  "_reihe": "nur mit BLUT34_REIHE=1: jede dieser Waffen in der Hand des Probehelden FIGHTER gegen jeden dieser Gegner (Bello 24.12.: Ratte, Goblin, Wolf, Skelett je mit Schwert, Dolch, Stab, Axt; die Handaxt ist die einzige Axt mit Modell am Helden)",
  "reihe": {"waffen": ["longsword", "dagger", "quarterstaff", "handaxe"], "gegen": ["RATS", "GOBLINS", "WOLVES", "SKELETONS"]},
- "_gegenprobe": "BLUT34_GEGENPROBE=ort: das gemessene Blut wird um so viele Meter nach oben versetzt; =zeit: um so viele Bilder später gezählt; =wirkung: Zucken und Zahl um so viele Bilder später gezählt; =klang: der Klang des Treffers ebenso; jedes muss rot werden",
+ "_gegenprobe": "BLUT34_GEGENPROBE=ort: das gemessene Blut wird um so viele Meter nach oben versetzt; =zeit: um so viele Bilder später gezählt; =wirkung: Zucken und Zahl um so viele Bilder später gezählt; =klang: der Klang des Treffers ebenso; =schwung: der Klang des Schwungs ebenso; jedes muss rot werden",
  "gegenprobe_m": 0.3,
  "gegenprobe_bilder": 5
 }

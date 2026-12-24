@@ -1660,6 +1660,8 @@ func _process(_dt: float) -> void:
 		_fuehr_bild(_dt)
 	if not _stopp.is_empty():
 		_stopp_bild(_dt)
+	if _schwung_cb.is_valid():
+		_schwung_bild()
 	if not paws.is_empty():
 		_paw_shadow_update()
 	_schritt_sync(_dt)
@@ -7296,6 +7298,7 @@ static var waffen_stopp_regel: Dictionary = {}
 var _stopp := {}
 var _kontakt_cb: Array[Callable] = []
 var _blut_cb: Array[Callable] = []     # Auftrag 34: Blut an der Stelle und im Bild der Berührung (blut_rufen)
+var _schwung_cb := Callable()          # Klang des Schwungs nach der Bewegung des Schlags (schwung_rufen)
 
 static func _waffen_stopp_regel() -> Dictionary:
 	if waffen_stopp_regel.is_empty() and FileAccess.file_exists(WAFFEN_STOPP):
@@ -7320,6 +7323,24 @@ func _ohne_waffe() -> bool:
 
 
 ## Hiebe, deren Klinge erst im späten Schwung trifft (waffen_stopp.json „spaeter_schwung“): sie warten mit dem Blut ohne Berührung
+## Treffer-Zeit (Bello 24.12.): der Klang des Schwungs für Hiebe, bei denen die Waffe lange vor dem Soll-Aufschlag trifft
+## (waffen_stopp.json „schwung_klang_s“: Zeit in der Bewegung des Schlags). [fn] wird gerufen, wenn der Schlag diese Zeit erreicht;
+## steht der Schlag nicht in den Daten, bleibt es beim Klang vor der Soll-Zeit (klang.gd kampf)
+func schwung_rufen(fn: Callable) -> void:
+	if (_waffen_stopp_regel().get("schwung_klang_s", {}) as Dictionary).has(schlag_name):
+		_schwung_cb = fn
+
+
+func _schwung_bild() -> void:
+	if anim == null or not lunging():
+		_schwung_cb = Callable()
+	elif String(anim.current_animation) == schlag_name \
+			and anim.current_animation_position >= float(_waffen_stopp_regel()["schwung_klang_s"].get(schlag_name, 0.0)):
+		var fn := _schwung_cb
+		_schwung_cb = Callable()
+		fn.call()
+
+
 func _spaeter_schwung() -> bool:
 	return schlag_name in (_waffen_stopp_regel().get("spaeter_schwung", []) as Array)
 
