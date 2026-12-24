@@ -82,7 +82,10 @@ func _alles() -> void:
 	# Dorftiere (401): je Tier mindestens drei Aufnahmen, jede da; leiser mit dem Abstand, ab 6 Kacheln still
 	for tier in KlangS.TIERLAUT:
 		var a: Dictionary = KlangS.TIERLAUT[tier]
-		var ids: Array = [a.fressen[0]] + a.held.map(func(l): return l[0]) + ([a.ruf[0]] if a.has("ruf") else []) + ([a.anfang[0]] if a.has("anfang") else [])
+		var ids: Array = []
+		for key in ["fressen", "ruf", "anfang", "schlaf", "aufwachen"]:
+			if a.has(key): ids.append(a[key][0])
+		if a.has("held"): ids.append_array(a.held.map(func(l): return l[0]))
 		var takes := {}
 		for id in ids:
 			for n in k.liste.get("sfx", []):
@@ -120,6 +123,37 @@ func _alles() -> void:
 	k._ort_k = 1.0
 	k._held = null
 	hof.queue_free()
+	# 28 Katze: Schnurren-Schleife im Schlaf und beim Sitzen nahe am Helden, Maunzen beim Aufwachen
+	var kat_hof := Node3D.new()
+	root.add_child(kat_hof)
+	var kat_held := Node3D.new()
+	kat_hof.add_child(kat_held)
+	var katze := _Probetier.new()
+	katze.daten = {"tier": "katze"}
+	katze.pause = "Schlafen"
+	katze.position = Vector3(2.32, 0, 0)
+	kat_hof.add_child(katze)
+	k._held = kat_held
+	k._tiere_suche = 0.0
+	k._tierlaute(100.0)
+	k._tierlaute(100.0)
+	var sk_kat: String = String(k._tiere[katze].get("schleife", ""))
+	_pruef("Katze schnurrt im Schlaf (Schleife)", k._schleifen.has(sk_kat) and float(k._schleifen[sk_kat].v) > 0.0)
+	var vor_aw: int = k._naechster
+	katze.pause = "Aufstehen"
+	k._tierlaute(100.0)
+	_pruef("Katze maunzt beim Aufwachen", k._naechster - vor_aw == 1 and String(k._effekte[(k._naechster + 7) % 8].stream.resource_path).get_file().begins_with("cat_wake"))
+	katze.pause = "Sitzen"
+	katze.nah = false
+	for _s in 20: k._tierlaute(100.0)
+	_pruef("Katze schnurrt beim Sitzen fern nicht", not k._schleifen.has(sk_kat))
+	katze.nah = true
+	k._tierlaute(100.0)
+	_pruef("Katze schnurrt beim Sitzen nahe am Helden", k._schleifen.has(sk_kat) and float(k._schleifen[sk_kat].v) > 0.0)
+	k._schleife(sk_kat, "cat_purr", 0.0, 1.0, 2000.0, 100.0)
+	k._tiere.clear()
+	k._held = null
+	kat_hof.queue_free()
 	# Kampfklang (MarsSound.kt): synthetische Klänge aus KlangExport.kt, Tabelle, Stimmen
 	_pruef("kampfklang.json", String(k.kampftabelle.get("monster_fx", {}).get("wolf", "")) == "BITE")
 	_pruef("Synthese lädt", k._strom("sfx/hit_slash_1") is AudioStream and k._strom("sfx/swing_heavy_3") is AudioStream)
