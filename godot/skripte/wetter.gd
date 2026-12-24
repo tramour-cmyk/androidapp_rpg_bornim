@@ -86,7 +86,8 @@ static func da() -> bool:
 static func truebe(was: String) -> float:
 	var d := daten()
 	if d.is_empty() or jetzt == null or not jetzt.draussen: return 0.0
-	return float(d["truebe"][was]) * stand
+	var t: Dictionary = d["truebe"]
+	return float(t[was]) * minf(stand, 1.0) + float(t.get("heftig", {}).get(was, 0.0)) * heftig()
 
 ## Pegel der Regenschleife (klang.gd), draußen
 ## 0 bis 1: wie weit der Regen über „Regen“ hinaus zum Gewitter geworden ist (stufen REGEN bis GEWITTER)
