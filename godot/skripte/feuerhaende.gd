@@ -110,6 +110,14 @@ func _process_modification_with_delta(delta: float) -> void:
 			var hg := sk.get_bone_global_pose(_b["Head"])
 			hg.basis = Basis(oben, deg_to_rad(_zahl("spaeh_kopf_grad", 28.0)) * sin(t * TAU / _zahl("spaeh_schwenk_s", 4.0)) * e) * hg.basis
 			sk.set_bone_global_pose(_b["Head"], hg)
+		"ruf_hand":
+			# W6 Geste bei Neuem (alt MapFolk.kt Normalfall „Hand“): die offene Hand neben dem Kopf gehoben, Ellbogen aussen
+			var rk := sk.get_bone_global_pose(_b["Head"]).origin
+			var rq := vorn.cross(oben).normalized()
+			var rz := rk + (oben * _zahl("ruf_hoch_m", 0.1) + vorn * _zahl("ruf_vor_m", 0.15) + rq * _zahl("ruf_quer_m", 0.3)) * m
+			_greife(sk, "r", rz, rq - oben * _zahl("ruf_ellbogen_tief", 0.6), e)
+			if _b["middle_01_r"] >= 0: _richte(sk, _b["hand_r"], _b["middle_01_r"], oben, e)
+			_flach(sk, "r", e)
 		"trinken":
 			var hand := sk.get_bone_global_pose(_b["hand_r"]).origin
 			var kopf := sk.get_bone_global_pose(_b["Head"]).origin

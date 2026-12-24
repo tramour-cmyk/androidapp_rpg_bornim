@@ -120,7 +120,8 @@
 		"spaeh_schwenk_s": 4.0,
 		"spaeh_bogen_m": 0.3,
 		"blende_s_je": {
-			"spaehen": 0.8
+			"spaehen": 0.8,
+			"ruf_hand": 0.35
 		},
 		"aufrichten_grad_je_s": 40,
 		"becher_weg_w": 0.15,
@@ -138,7 +139,11 @@
 		"stock_r_unten_m": 0.016,
 		"glut_r_m": 0.02,
 		"stock_griff_m": 0.08,
-		"becher_unten_anteil": 0.85
+		"becher_unten_anteil": 0.85,
+		"ruf_hoch_m": 0.1,
+		"ruf_vor_m": 0.15,
+		"ruf_quer_m": 0.3,
+		"ruf_ellbogen_tief": 0.6
 	},
 	"tempo": {
 		"Hocken_rein": 0.5,

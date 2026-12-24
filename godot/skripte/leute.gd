@@ -771,6 +771,8 @@ func _process(dt: float) -> void:
 	if feuerhaende:
 		# 11.12.: beim Spaehen die Hand erst an die Stirn, wenn er sich hingedreht hat
 		feuerhaende.pose = arme_pose(pause) if wende == "" and absf(angle_difference(rotation.y, blick)) < WENDE_AB else ""
+		# W6 (alt MapFolk.kt:216-229 „Geste bei Neuem“, Normalfall Hand): solange das Zeichen „!“ steht, hebt sie die rechte Hand
+		if ruf_zeichen and ruf_zeichen.visible: feuerhaende.pose = "ruf_hand"
 		feuerhaende.aufrichten_grad = float(ruhe_daten().get("folgen", {}).get(soll_anim, {}).get("aufrichten_grad", 0.0))
 	# 4.3: wendet sie sich vom Stand weg (Held hinter ihr), steht sie normal statt mit den Haenden in der Luft
 	if not taetig.is_empty() and not taetig.has("runde") and absf(angle_difference(rotation.y, taetig_blick)) > deg_to_rad(float(taetig.get("abwenden_grad", 45))): soll_anim = "Stehen"
