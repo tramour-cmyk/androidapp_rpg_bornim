@@ -28,6 +28,7 @@ BILDER = {
     "tempel": ("tempel.webp", "gross-bornim.webp"),
     "hoehle": ("hoehle.webp", "gross-hoehle.webp"),
     "gasthaus": ("gasthaus.webp", "gross-gasthaus.webp"),
+    "wald": ("wald.webp", "gross-tiefer-wald.webp"),
 }
 
 T = {
@@ -58,8 +59,8 @@ T = {
         "geschichte": "In der Nacht, in der du im Gasthaus von Bornim schläfst, überfallen die Goblins des Blutzahn-Stamms den Tempel. Sie verschleppen Schwester Lyra und rauben das Sonnenamulett, das das Dorf seit hundert Jahren vor der Finsternis schützt. Am Morgen schickt man dich los: durch den Flüsterwald, zur Blutzahnhöhle, bis vor Hauptmann Grak. Was du bei ihm findest, ist erst der Anfang einer Geschichte.",
         "fair": "Und es bleibt ehrlich: keine Werbung, keine Beutekisten, keine Wartezeiten gegen Geld. Grinden darfst du, musst du nie.",
         "galerie": "Aus dem Spiel", "stand": "Bilder aus dem Spiel. Stand: Dezember 2026",
-        "orte": {"banner": "Bornim bei Nacht", "dorf": "Marktplatz in Bornim", "kampf": "Flüsterwald", "zauber": "Tiefer Flüsterwald",
-                 "tempel": "Bornim", "hoehle": "Blutzahnhöhle", "gasthaus": "Gasthaus »Zum Schlafenden Greif«"},
+        "orte": {"banner": "Bornim bei Nacht", "dorf": "Bornim", "kampf": "Flüsterwald", "zauber": "Flüsterwald", "wald": "Tiefer Flüsterwald",
+                 "tempel": "Tempel des Morgenlichts", "hoehle": "Blutzahnhöhle", "gasthaus": "Gasthaus »Zum Schlafenden Greif«"},
         "firma": "Ein Spiel von BornWire TCS", "impressum": ("Impressum", "https://bornwire.de/impressum.html"),
         "datenschutz": ("Datenschutz", "https://bornwire.de/datenschutz.html"), "wischen": "Wischen für mehr",
     },
@@ -90,8 +91,8 @@ T = {
         "geschichte": "On the night you sleep at the inn of Bornim, the goblins of the Bloodfang Tribe raid the temple. They carry off Sister Lyra and steal the Sun Amulet, which has shielded the village from the darkness for a hundred years. In the morning you are sent out: through the Whisperwood, to the Bloodfang Cave, all the way to Captain Grak. What you find on him is only the start of a story.",
         "fair": "And it stays honest: no ads, no loot boxes, no pay-to-skip timers. You may grind, but you never have to.",
         "galerie": "From the game", "stand": "Pictures from the game. As of December 2026",
-        "orte": {"banner": "Bornim at night", "dorf": "Bornim market square", "kampf": "Whisperwood", "zauber": "Deep Whisperwood",
-                 "tempel": "Bornim", "hoehle": "Bloodfang Cave", "gasthaus": "The Sleeping Griffin Inn"},
+        "orte": {"banner": "Bornim at night", "dorf": "Bornim", "kampf": "Whisperwood", "zauber": "Whisperwood", "wald": "Deep Whisperwood",
+                 "tempel": "Temple of the Dawnlight", "hoehle": "Bloodfang Cave", "gasthaus": "The Sleeping Griffin Inn"},
         "firma": "A game by BornWire TCS", "impressum": ("Legal notice", "https://bornwire.de/en/legal.html"),
         "datenschutz": ("Privacy policy", "https://bornwire.de/en/privacy.html"), "wischen": "Swipe for more",
     },
@@ -171,7 +172,7 @@ section > .breit > h2 { color: var(--gold); font-size: 34px; margin-bottom: 26px
 .liste div { padding: 20px 18px 20px 0; border-bottom: 1px solid var(--linie); }
 .liste b { display: block; color: var(--gold); font-size: 22px; font-weight: 600; }
 .liste span { color: #cfc9bc; font-size: 17.5px; }
-.raster { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.raster { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .raster figure { margin: 0; } .raster img { aspect-ratio: 9/10; object-fit: cover; width: 100%; border: 1px solid var(--linie); }
 .raster figcaption, .stand { color: var(--matt); font-size: 16px; margin-top: 6px; }
 @media (max-width: 760px) {
@@ -197,7 +198,7 @@ def seite_a(t):
 <section><div class="breit"><h2>{t["erwartet"]}</h2><div class="drei">{drei}</div></div></section>
 <section><div class="breit sage">{bild(t, "tempel")}<div><h2 style="color:var(--gold);font-size:34px;margin-bottom:16px">{t["geschichte_kopf"]}</h2><p>{t["geschichte"]}</p></div></div></section>
 <section><div class="breit"><h2>{t["wort"]}</h2><div class="liste">{liste}</div><p class="stand" style="margin-top:14px">{t["fair"]}</p></div></section>
-<section><div class="breit"><h2>{t["galerie"]}</h2><div class="raster">{galerie(t, ["dorf", "gasthaus", "kampf", "hoehle"])}</div><p class="stand">{t["stand"]}</p></div></section>
+<section><div class="breit"><h2>{t["galerie"]}</h2><div class="raster">{galerie(t, ["gasthaus", "wald", "hoehle"])}</div><p class="stand">{t["stand"]}</p></div></section>
 {fuss(t)}"""
 
 
@@ -205,7 +206,7 @@ def seite_a(t):
 STIL_B = """
 body { font-size: 20px; }
 .schmal { max-width: 720px; margin: 0 auto; padding: 0 24px; }
-.eid { min-height: calc(100vh - 56px); display: flex; flex-direction: column; justify-content: center; padding: 30px 0 46px;
+.eid { min-height: min(calc(100vh - 56px), 760px); display: flex; flex-direction: column; justify-content: center; padding: 30px 20px 46px;
   background: radial-gradient(ellipse 70% 55% at 50% 100%, #d9772b26 0%, #d9772b00 70%); }
 .eid .wort { font-size: 15px; letter-spacing: 3px; text-transform: uppercase; color: var(--matt); margin-bottom: 14px; }
 .eid .zeilen span { display: block; font-size: 64px; font-weight: 600; line-height: 1.06; color: var(--gold); }
@@ -222,6 +223,8 @@ body { font-size: 20px; }
 .paar { display: grid; grid-template-columns: 5fr 4fr; gap: 44px; align-items: center; max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 .paar.um { grid-template-columns: 4fr 5fr; } .paar.um img { order: 2; }
 .paar img { width: 100%; aspect-ratio: 9/10; object-fit: cover; border: 1px solid var(--linie); }
+.dreier { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+.dreier img { width: 100%; aspect-ratio: 9/10; object-fit: cover; border: 1px solid var(--linie); }
 .strich { width: 120px; height: 1px; background: var(--gold); margin: 70px auto 0; opacity: .6; }
 .tafel { width: 100%; border-collapse: collapse; margin-top: 8px; }
 .tafel td { padding: 12px 0; border-bottom: 1px solid var(--linie); } .tafel td:last-child { text-align: right; color: #cfc9bc; font-size: 18px; }
@@ -229,7 +232,7 @@ body { font-size: 20px; }
 .ende { text-align: center; padding: 70px 0 0; } .ende h2 { font-size: 36px; margin-bottom: 20px; }
 @media (max-width: 760px) {
   .eid .zeilen span { font-size: 42px; } .eid h1 { font-size: 26px; }
-  .paar, .paar.um { grid-template-columns: 1fr; gap: 20px; } .paar.um img { order: 0; }
+  .dreier { grid-template-columns: 1fr; } .paar, .paar.um { grid-template-columns: 1fr; gap: 20px; } .paar.um img { order: 0; }
   .kapitel { padding-top: 50px; } .kapitel h2 { font-size: 32px; }
   .tafel td { display: block; border: 0; padding: 0; } .tafel td:last-child { text-align: left; padding: 0 0 12px; border-bottom: 1px solid var(--linie); } .tafel td:first-child { padding-top: 12px; }
 }
@@ -257,7 +260,7 @@ def seite_b(t):
 <div class="strich"></div>
 <section class="kapitel"><div class="schmal"><div class="nr">{t["wort"]}</div><h2>{" ".join(t["eid"])}</h2>
   <table class="tafel">{tafel}</table><p class="stand" style="text-align:left;margin-top:16px">{t["fair"]}</p></div></section>
-<section class="kapitel"><div class="paar">{bild(t, "hoehle")}{bild(t, "gasthaus")}</div><p class="stand">{t["stand"]}</p></section>
+<section class="kapitel"><div class="dreier">{bild(t, "hoehle")}{bild(t, "gasthaus")}{bild(t, "wald")}</div><p class="stand">{t["stand"]}</p></section>
 <div class="ende schmal"><h2>{t["titel"]}</h2>{store(t)}</div>
 {fuss(t)}"""
 
@@ -300,7 +303,7 @@ STIL_C = """
 def seite_c(t):
     chips = "".join(f"<li>{v[0]}</li>" for v in t["versprechen"])
     karten = "".join(f'<figure>{bild(t, p)}<figcaption><b>{h}</b><span>{s}</span></figcaption></figure>' for p, h, s in t["punkte"])
-    karten += "".join(f'<figure>{bild(t, p)}<figcaption><b>{t["orte"][p]}</b></figcaption></figure>' for p in ["tempel", "hoehle", "gasthaus"])
+    karten += "".join(f'<figure>{bild(t, p)}<figcaption><b>{t["orte"][p]}</b></figcaption></figure>' for p in ["tempel", "hoehle", "gasthaus", "wald"])
     darf = "".join(f'<tr><td>{n}</td><td class="{"ja" if j else "nein"}">{t["ja"] if j else t["nein"]}</td></tr>' for n, j in t["darf"])
     return f"""<div class="leiste"><ul>{chips}</ul></div>
 <div class="plakat">{bild(t, "banner")}<div class="oben">{kopf(t)}</div><div class="text">
