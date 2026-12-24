@@ -113,16 +113,66 @@ static func kapsel_von(key: String) -> Dictionary:
 		"achse": String(ks[0]["achse"]), "vorn": _median(ks.map(func(k: Dictionary) -> float: return float(k["vorn"])))}
 
 
+static var _form_bein: Dictionary = {}
+static var _form_schutz: Mutex = Mutex.new()     # das Bild (figur.gd) und die Regeln fragen aus zwei Fäden
 ## Vorstoß B (Chef 10.12., 06:09): die Körperform des Modells [key] (werte.json arena.form_je_art, gemessen mit tests/mass_2188.gd
-## FORMJ); ein Kit ohne eigene Form wie kit_wie, eine Art ohne Kit das erste Kit; {} ohne Messung
+## FORMJ); ein Kit ohne eigene Form wie kit_wie, eine Art ohne Kit das erste Kit; {} ohne Messung.
+## Steht eine gemessene Zweibeiner-Form (Skelett, Wiedergänger) ohne glieder erst ab Hüft-/Kniehöhe (≥ 0,5 m über Boden), werden
+## aus den beiden tiefsten Beinansätzen senkrechte Unterschenkel bis zum Boden ergänzt, damit tiefe Hiebe (Stab) nicht hindurchgehen
 static func form_von(key: String) -> Dictionary:
 	var je: Dictionary = w().get("form_je_art", {})
 	var k := String(w().get("kit_wie", {}).get(key, key))
+	var ziel_k := ""
 	if je.has(k):
-		return je[k]
-	var ks := je.keys().filter(func(x: String) -> bool: return x.begins_with(k + ":"))
-	ks.sort()
-	return {} if ks.is_empty() else je[ks[0]]
+		ziel_k = k
+	else:
+		var ks: Array = je.keys().filter(func(x: String) -> bool: return x.begins_with(k + ":"))
+		ks.sort()
+		if not ks.is_empty():
+			ziel_k = String(ks[0])
+	if ziel_k == "":
+		return {}
+	return _beine_ergaenzen(ziel_k, je[ziel_k] as Dictionary)
+
+
+static func _beine_ergaenzen(key: String, form: Dictionary) -> Dictionary:
+	if form.is_empty() or not (form.get("glieder", []) as Array).is_empty():
+		return form
+	var koerper: Array = form.get("koerper", [])
+	if koerper.is_empty():
+		return form
+	var min_rand := INF
+	var min_mitte := INF
+	for c: Array in koerper:
+		var r := float(c[6])
+		min_rand = minf(min_rand, minf(float(c[2]), float(c[5])) - r)
+		min_mitte = minf(min_mitte, minf(float(c[2]), float(c[5])))
+	if min_rand < 0.50:
+		return form
+	_form_schutz.lock()
+	if not _form_bein.has(key):
+		var punkte: Array = []
+		for c: Array in koerper:
+			for q: Array in [[float(c[0]), float(c[1]), float(c[2])], [float(c[3]), float(c[4]), float(c[5])]]:
+				if float(q[2]) <= min_mitte + 0.15:
+					punkte.append(q)
+		var links: Array = punkte[0]
+		var rechts: Array = punkte[0]
+		for q: Array in punkte:
+			if float(q[1]) > float(links[1]):
+				links = q
+			if float(q[1]) < float(rechts[1]):
+				rechts = q
+		var glieder: Array = []
+		for q: Array in [links, rechts]:
+			if float(q[2]) > 0.06:
+				glieder.append([q[0], q[1], q[2], q[0], q[1], 0.06, 0.06])
+		var neu: Dictionary = form.duplicate()
+		neu["glieder"] = glieder
+		_form_bein[key] = neu
+	var erg: Dictionary = _form_bein[key]
+	_form_schutz.unlock()
+	return erg
 
 
 ## (10) Chef 20.12., 17:11 (Hiebe, die keinen Kumpel treffen): das Modell eines Gegners mit seiner Ausrüstung („Goblin:helm“), wie das Bild
@@ -143,7 +193,6 @@ static func ausholen_von(key: String) -> Array:
 ## die Form [form] des Modells [key] mit dem gemessenen Schwung seiner Hiebe (arena.schwung_je_art, tests/schwung_mess.gd): „schwung“ je Hieb
 ## {s, bahn}. Hat die Ausrüstung eine eigene Schlagform, gelten ihre Hiebe statt der einen Form der Art. Gemerkt: dasselbe Objekt je Form
 static var _form_schwung := {}
-static var _form_schutz := Mutex.new()     # das Bild (figur.gd) und die Regeln fragen aus zwei Fäden
 static func form_schwung(key: String, form: Dictionary) -> Dictionary:
 	var je: Dictionary = w().get("schwung_je_art", {}).get(key, {})
 	if je.is_empty() or form.is_empty():
