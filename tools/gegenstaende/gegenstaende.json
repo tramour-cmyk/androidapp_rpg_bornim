@@ -1553,10 +1553,10 @@
    "platz": "haupthand",
    "stufe": 2,
    "preis": 25,
-   "netz": null,
+   "netz": "eigenbau_waffe.py rapier",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "Eigenbau Gemini (docs/gemini/waffen, keine Kaufware)",
    "bezug": [
     {
      "weg": "laden",
@@ -1697,10 +1697,10 @@
    "platz": "haupthand",
    "stufe": 2,
    "preis": 15,
-   "netz": null,
+   "netz": "eigenbau_waffe.py warhammer",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "Eigenbau Gemini (docs/gemini/waffen, keine Kaufware)",
    "bezug": [
     {
      "weg": "laden",
@@ -1878,10 +1878,10 @@
    "platz": "beide_haende",
    "stufe": 2,
    "preis": 20,
-   "netz": null,
+   "netz": "eigenbau_waffe.py halberd",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "Eigenbau Gemini (docs/gemini/waffen, keine Kaufware)",
    "bezug": [
     {
      "weg": "laden",

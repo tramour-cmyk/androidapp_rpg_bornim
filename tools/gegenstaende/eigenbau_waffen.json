@@ -1,0 +1,11 @@
+{
+ "_": "Eigenbau-Waffen aus docs/gemini/waffen/modelle (Gemini, keine Kaufware, ohne Farben) für das Spiel: tools/gegenstaende/eigenbau_waffe.py setzt den Griff (Marker Grip_R) in den Ursprung, dreht die Schlagseite nach +X (Modellregel 4 wie tools/blender348/waffen.py: Schaft +Y, Schneide ±X) und gibt jedem Teil eine Eckfarbe. farben: dieselben Töne wie waffen.py (STEEL, EDGE, IRON, BRASS, LEATHER, WOOD). vorn: wohin die Schlagseite im Modell zeigt (gemessen an Blatt, Bahn und Bügel: −Z). teile: Teil des Knotennamens -> Farbe, der erste Treffer gilt.",
+ "quelle": "docs/gemini/waffen/modelle",
+ "farben": {"stahl": "868E98", "schneide": "B4BAC2", "eisen": "4A4C50", "messing": "A8884A", "leder": "3A2A20", "holz": "6A4A2E"},
+ "vorn": [0, 0, -1],
+ "waffen": {
+  "rapier": {"datei": "waffen_rapier.glb", "teile": [["Klinge", "schneide"], ["Griff", "leder"], ["Knauf", "messing"], ["Korb", "eisen"], ["Buegel", "eisen"], ["Parierstange", "eisen"]]},
+  "warhammer": {"datei": "waffen_kriegshammer.glb", "teile": [["Griff", "leder"], ["Schaft", "holz"], ["Schiene", "eisen"], ["Knauf", "eisen"], ["Kopf", "stahl"], ["Bahn", "stahl"], ["Schnabel", "stahl"], ["Spitze", "stahl"]]},
+  "halberd": {"datei": "waffen_hellebarde.glb", "teile": [["Griff", "leder"], ["Schaft", "holz"], ["Schuh", "eisen"], ["Tuelle", "eisen"], ["Blatt", "schneide"], ["Haken", "stahl"], ["Spitze", "stahl"]]}
+ }
+}
