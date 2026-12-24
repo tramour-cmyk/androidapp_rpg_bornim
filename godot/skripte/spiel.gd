@@ -1185,7 +1185,8 @@ func tresen_kachel(a: Vector2i, b: Vector2i) -> Vector2i:
 	return Vector2i(-1, -1)
 
 # angetippt: wessen Bild (Fuesse bis Kopf, 0–1,8 m) dem Finger am naechsten ist (Pruefer: ein Tippen auf den Kopf traf den
-# Boden 1–1,5 m hinter der Figur)
+# Boden 1–1,5 m hinter der Figur). Plan 2.1 (welt_tippen_21, Bauserver 23.12.: Krogg 2,75 m, Grak, Grimmzahn): groessere Figuren bis
+# zu ihrem gezeichneten Scheitel (Leute.kopfhoehe), Menschen und Kleinere wie bisher bis Karte.kopf (karten.json fuss_hoehe[1])
 func person_bei(sp: Vector2) -> Leute:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null: return null
@@ -1194,7 +1195,7 @@ func person_bei(sp: Vector2) -> Leute:
 	for l in leute_liste():
 		if cam.is_position_behind(l.position): continue
 		var a := cam.unproject_position(l.position)
-		var b := cam.unproject_position(l.position + Vector3(0, 1.8, 0))
+		var b := cam.unproject_position(l.position + Vector3(0, maxf(karte.kopf, l.kopfhoehe()), 0))
 		var d := Geometry2D.get_closest_point_to_segment(sp, a, b).distance_to(sp)
 		if d < best_d and spricht_was(l): best_d = d; best = l
 	return best
