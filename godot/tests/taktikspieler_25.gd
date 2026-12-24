@@ -13,15 +13,17 @@ extends "res://tests/zufallsspieler_495.gd"
 # 4. Bogen und Funkenpfeil halten Abstand: lösen und ein Feld zurück, wenn danach noch ein Schuss bleibt.
 # 5. Zwischen den Kämpfen: verwundet zurück ans Lagerfeuer (Langes Ausruhen), vor Krogg, Grak und Grimmzahn ausgeruht
 #    (Garrick: „Ruh dich vorher gut aus!“); Garricks Rat und Morwens Rauch wie der Zufallsspieler; im Laden Heiltränke.
+# 6. Scheitert er an Krogg, Grak oder Grimmzahn, streift er, bis er eine Stufe höher ist, und tritt dann wieder an (Chef 24.12.:
+#    „wenn er merkt, oh, er scheitert an den Bossen …, dann levelt er erst hoch“); eine neue Stufe zählt die Niederlagen neu.
 # Was er nicht tut (offen): eigene Deckung suchen (freies Gehen zu einem Platz), Gefährten, Waffenwechsel.
 # Annahme: ob ein Zauber mehr bringt als die Waffe, rechnet er wie der Autopilot (mars.gd _erwartet_zauber, _erwartet_waffe); der
 # Spieler sieht diese Zahl nicht, er lernt sie durch Probieren.
 # Aufruf im Ordner godot: -s res://tests/taktikspieler_25.gd [-- --saat=N --klasse=<Herkunft> --station=<Name> --stufe=N
-# --ziel=grimmzahn --daten=<andere Schwellen> --sekunden=N]
+# --ziel=grimmzahn --daten=<andere Schwellen> --setze=<Schwelle>=<Wert> --sekunden=N]
 # -> „TAKTIKSPIELER fertig|haengt|Tod …“, je Kampf eine Zeile „TAKTIKSPIELER KAMPF“, am Ende „TAKTIKSPIELER ZEILE“; Exit 0 nur bei „fertig“
 
 const DATEN := "res://tests/taktikspieler_25.json"
-const LANG := 6 * 24 * 60       # Spielminuten insgesamt: wer rastet, braucht mehr Tage als der Zufall (dort 2)
+const LANG := 10 * 24 * 60      # Spielminuten insgesamt: wer rastet und hochlevelt, braucht mehr Tage als der Zufall (dort 2)
 
 var T: Dictionary = {}
 var ziel_grimm := false
@@ -34,6 +36,7 @@ var traenke_gekauft := 0
 var rasten := 0
 var kampf_nr := 0               # Kennung des Kampforts, dessen Beginn notiert ist
 var kampf_leben := 0
+var boss_stufe := 0             # nach einer Niederlage gegen einen Boss: erst mit dieser Stufe tritt er wieder an
 var rast_gewaehlt := false      # eine Rast ist gewählt und läuft (Blende)
 var rast_seit := 0
 const RAST_WARTEN := 5000       # echte Millisekunden, danach gilt die Wahl als verfallen
@@ -56,6 +59,11 @@ func _lauf() -> void:
 		if a.begins_with("--ziel="): ziel_grimm = a.substr(7) == "grimmzahn"
 		if a.begins_with("--daten="): daten = a.substr(8)
 	T = JSON.parse_string(FileAccess.get_file_as_string(daten))
+	for a: String in OS.get_cmdline_user_args():   # --setze=schluessel=wert: eine Schwelle für diesen Lauf anders (Messreihen), Wert wie in der Datei
+		if a.begins_with("--setze="):
+			var kv := a.substr(8).split("=")
+			T[kv[0]] = JSON.parse_string(kv[1])
+			print("TAKTIKSPIELER setzt %s = %s" % [kv[0], kv[1]])
 	zufall.seed = saat
 	seed(saat)
 	var hks: Array = BrsHeld.herkuenfte()
@@ -95,7 +103,7 @@ func _lauf() -> void:
 			tode = 0
 			stationen += 1
 		if z.stufe() > stufe_alt:
-			if stufe_alt > 0: print("TAKTIKSPIELER %d min: Stufe %d" % [int(minuten), z.stufe()]); seit_merker = 0.0
+			if stufe_alt > 0: print("TAKTIKSPIELER %d min: Stufe %d" % [int(minuten), z.stufe()]); seit_merker = 0.0; tode = 0
 			stufe_alt = z.stufe()
 		var zeit_um: bool = Time.get_ticks_msec() > sekunden * 1000
 		if ziel_grimm and z.has(G.GRIMFANG_DEFEATED) and offen() == "nichts": ende = "fertig (Grimmzahn besiegt)"
@@ -104,8 +112,9 @@ func _lauf() -> void:
 		elif z.has(G.CHAPTER1_DONE) and zeit_um: ende = "abgebrochen (Zeit, Kapitelende)"
 		elif z.has(G.CHAPTER1_DONE): await schritt()
 		elif tode >= TODE: ende = "Tod"
-		elif seit_merker > HAENGT and String(plan()[1]) == "streifen": ende = "zu schwach (Streifen ohne Stufe %d)" % G.KROGG_WARN_BELOW
-		elif seit_merker > HAENGT: ende = "haengt"
+		# ein laufender Kampf ist kein Hänger: er endet von selbst (kerbe.gd max_runden), lange Kämpfe brach die erste Reihe sonst mittendrin ab
+		elif seit_merker > HAENGT and not spiel.im_kampf and String(plan()[1]) == "streifen": ende = "zu schwach (Streifen ohne Sieg)"
+		elif seit_merker > HAENGT and not spiel.im_kampf: ende = "haengt"
 		elif minuten > LANG: ende = "zu lang"
 		elif zeit_um: ende = "abgebrochen (Zeit)"
 		else: await schritt()
@@ -151,9 +160,13 @@ func will_warten() -> bool:
 
 func plan() -> Array:
 	var z: Zustand = spiel.zustand
-	if ziel_grimm and not z.has(G.GRIMFANG_DEFEATED): return ["deep_forest", "person", "grimfang"]
-	var p := super.plan()
+	# Chef 24.12.: wer an einem Boss scheitert, levelt erst hoch und tritt dann wieder an
+	if z.stufe() < boss_stufe: return [String(T["streifen_karte"]), "streifen", null]
+	var p := ["deep_forest", "person", "grimfang"] if ziel_grimm and not z.has(G.GRIMFANG_DEFEATED) else super.plan()
 	if String(p[1]) == "streifen": p[0] = String(T["streifen_karte"])   # Garrick: „im Tiefen Flüsterwald“
+	# zweite Einstellung (Bello 24.12.): schon vor Grak oder Grimmzahn bis zu einer Stufe streifen; 0: aus
+	var vor := "stufe_vor_grak" if String(p[1]) in ["stoss", "kachel"] else ("stufe_vor_grimmzahn" if str(p[2]) == "grimfang" else "")
+	if vor != "" and z.stufe() < int(T[vor]): return [String(T["streifen_karte"]), "streifen", null]
 	return p
 
 # ein Blick, eine Eingabe: wie der Zufallsspieler, aber ohne Umwege, mit Laden, Rast und Pflege
@@ -264,6 +277,9 @@ func kaempfe_zug(kf: Variant) -> void:
 		if m.outcome == "WON" and String(plan()[1]) == "streifen": seit_merker = 0.0
 		var bn := boss_name(m)
 		if bn != "" and m.outcome in ["WON", "LOST"]: bosse[bn][0 if m.outcome == "WON" else 1] += 1
+		if bn != "" and m.outcome == "LOST" and int(T["stufen_nach_boss_niederlage"]) > 0:
+			boss_stufe = spiel.zustand.stufe() + int(T["stufen_nach_boss_niederlage"])
+			notiere("hochleveln-bis:%d" % boss_stufe)
 		var wer: Array = m.all.filter(func(x: Variant) -> bool: return x.side == "FOES").map(func(x: Variant) -> String: return String(x.monster.id) if x.monster != null else String(x.id))
 		print("TAKTIKSPIELER KAMPF %d min | %s | %s | Leben %d→%d/%d | Runden %d | Stufe %d" % [int(minuten), ",".join(PackedStringArray(wer)), m.outcome,
 			kampf_leben, held.hp, held.max_hp, int(m.gk.runde) if m.gk != null else 0, spiel.zustand.stufe()])

@@ -31,6 +31,11 @@
 	"gold_rest": 0,
 	"_kauf": "Geht ein Laden auf (Morwen, Thessa), verkauft er Gewoehnliches und kauft Heiltraenke bis zu diesem Vorrat.",
 	"traenke": ["potion", "greater_potion", "superior_potion", "remedy"],
+	"stufen_nach_boss_niederlage": 1,
+	"_hochleveln": "Chef 24.12.: nach einer Niederlage gegen Krogg, Grak oder Grimmzahn streift er, bis er so viele Stufen hoeher ist, und tritt dann wieder an. 0: ohne Hochleveln (erste Reihe).",
+	"stufe_vor_grak": 0,
+	"stufe_vor_grimmzahn": 0,
+	"_vorleveln": "Zweite Einstellung (Bello 24.12.): schon vor Grak oder Grimmzahn streifen bis zu dieser Stufe; 0: aus. Die Messreihe setzt sie je Lauf mit --setze=stufe_vor_grak=N.",
 	"streifen_karte": "deep_forest",
-	"_streifen": "Unter Stufe 3 vor Krogg (Garrick: Sammel erst ein paar Narben im Tiefen Fluesterwald)."
+	"_streifen": "Wo er streift: unter Stufe 3 vor Krogg und zum Hochleveln (Garrick: Sammel erst ein paar Narben im Tiefen Fluesterwald)."
 }
