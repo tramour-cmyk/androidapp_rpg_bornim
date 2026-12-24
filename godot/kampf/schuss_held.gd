@@ -16,6 +16,10 @@ var LOS := 0.7
 var DAUER := 1.2
 ## ab hier (s) liegt der Pfeil an der Zughand
 var auf := 0.0
+## ab hier (s) liegt er auf der Sehne; davor trägt ihn die Zughand vom Köcher zum Bogen
+var sehne := 0.0
+## so lange (s) greift die Hand die Sehne, bis sie an ihr liegt
+var zieht := 0.0
 var figur: Node3D = null
 var bewegung := ""
 var tempo := 1.0
@@ -52,6 +56,8 @@ func einrichten(f: Node3D, ap: AnimationPlayer) -> bool:
 			var l: float = ap.get_animation(bewegung).length
 			LOS = float(e.get("los_s", l * 0.6)) / tempo
 			auf = float(e.get("pfeil_auf_s", 0.0)) / tempo
+			sehne = float(e.get("pfeil_sehne_s", e.get("pfeil_auf_s", 0.0))) / tempo
+			zieht = float(e.get("sehne_zieht_s", 0.0)) / tempo
 			DAUER = float(e.get("ende_s", l)) / tempo
 	set_process(false)
 	return true
@@ -87,7 +93,19 @@ func _process(delta: float) -> void:
 		fertig.emit()
 
 
-## wie schuss.gd: Lage der Hand in der Welt; die Zughand erst, wenn der Pfeil an der Sehne liegt (vorher null: kein Pfeil zu sehen)
+## die Zughand hat den Pfeil aus dem Köcher und trägt ihn zum Bogen (kampf_ui.gd Pfeil: noch nicht auf der Sehne)
+func pfeil_in_hand() -> bool:
+	return t >= auf and t < sehne
+
+
+## wie weit die Sehne zur Zughand gezogen ist: 0 gerade am Bogen, 1 an der Hand (vom Auflegen bis zum Lösen)
+func sehne_zug() -> float:
+	if t < sehne or t >= LOS:
+		return 0.0
+	return 1.0 if zieht <= 0.0 else clampf((t - sehne) / zieht, 0.0, 1.0)
+
+
+## wie schuss.gd: Lage der Hand in der Welt; die Zughand erst, wenn sie den Pfeil hat (vorher null: kein Pfeil zu sehen)
 func hand_welt(sk: Skeleton3D, sd: String) -> Variant:
 	var rechts := sd == "arm_r"
 	if rechts and (t < auf or t < 0.0):

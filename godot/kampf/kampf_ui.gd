@@ -2322,6 +2322,80 @@ func _pfeil_flug(by, on, missed: bool, los_ms: float, auf_ms: float, aw: Node3D 
 	print("601 Pfeil: %s, Spur %s, %s" % [p.koerper.get_meta("quelle"), "R3" if st != null else "ohne", "daneben" if missed else "Treffer"])
 
 
+## Chef 24.12. (t332.9: „… Zielen, spannen, schießen“; die Sehne blieb beim Spannen gerade am Bogen): der Bogen (waffen.py, ein
+## Netz mit Farben je Ecke) ohne seine gerade Sehne, dazu ihre Enden, Dicke und Farbe (im Raum des Netzes). Die Sehne ist die
+## Farbgruppe mit den wenigsten Ecken, die fast über die ganze Länge des Bogens reicht; sonst leer (der Bogen bleibt, wie er ist)
+const SEHNE_ANTEIL := 0.8
+static var _sehnen := {}
+
+static func bogen_ohne_sehne(m: Mesh) -> Dictionary:
+	if m == null or m.get_surface_count() != 1:
+		return {}
+	if _sehnen.has(m):
+		return _sehnen[m]
+	var erg := {}
+	_sehnen[m] = erg
+	var a := m.surface_get_arrays(0)
+	if a[Mesh.ARRAY_COLOR] == null or a[Mesh.ARRAY_INDEX] == null:
+		return erg
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var c: PackedColorArray = a[Mesh.ARRAY_COLOR]
+	var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	if v.is_empty() or c.size() != v.size():
+		return erg
+	var gruppen := {}
+	var bb := AABB(v[0], Vector3.ZERO)
+	for i in v.size():
+		bb = bb.expand(v[i])
+		var k := c[i].to_html(false)
+		if not gruppen.has(k):
+			gruppen[k] = []
+		(gruppen[k] as Array).append(i)
+	var sehne: Array = []
+	for k: String in gruppen:
+		if sehne.is_empty() or (gruppen[k] as Array).size() < sehne.size():
+			sehne = gruppen[k]
+	if gruppen.size() < 2:
+		return erg
+	var achse := bb.get_longest_axis_index()
+	var sb := AABB(v[sehne[0]], Vector3.ZERO)
+	for i: int in sehne:
+		sb = sb.expand(v[i])
+	if sb.size[achse] < bb.size[achse] * SEHNE_ANTEIL or sb.get_longest_axis_index() != achse:
+		return erg
+	var mitte: float = sb.get_center()[achse]
+	var oben := Vector3.ZERO
+	var unten := Vector3.ZERO
+	var no := 0
+	var ist := {}
+	for i: int in sehne:
+		ist[i] = true
+		if v[i][achse] > mitte:
+			oben += v[i]
+			no += 1
+		else:
+			unten += v[i]
+	if no == 0 or no == sehne.size():
+		return erg
+	var rest := PackedInt32Array()
+	for t in range(0, idx.size() - 2, 3):
+		if not (ist.has(idx[t]) and ist.has(idx[t + 1]) and ist.has(idx[t + 2])):
+			rest.append_array([idx[t], idx[t + 1], idx[t + 2]])
+	var a2 := a.duplicate()
+	a2[Mesh.ARRAY_INDEX] = rest
+	var neu := ArrayMesh.new()
+	neu.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a2)
+	neu.surface_set_material(0, m.surface_get_material(0))
+	var quer := sb.size
+	quer[achse] = INF
+	erg["netz"] = neu
+	erg["oben"] = oben / no
+	erg["unten"] = unten / (sehne.size() - no)
+	erg["dick"] = minf(minf(quer.x, quer.y), quer.z) * 0.5
+	erg["farbe"] = c[sehne[0]]
+	return erg
+
+
 class Pfeil extends Node3D:
 	var ui
 	var by
@@ -2343,6 +2417,9 @@ class Pfeil extends Node3D:
 	var steckt := -1.0
 	var phase := "warten"     # warten, sehne, flug, steckt
 	var _skala := -1.0
+	var bogen_netz: MeshInstance3D = null     # der Bogen, solange seine Sehne zur Zughand gezogen ist (bogen_ohne_sehne)
+	var bogen_alt: Mesh = null
+	var sehne_bild: MeshInstance3D = null
 
 	func _process(delta: float) -> void:
 		t += delta
@@ -2390,19 +2467,86 @@ class Pfeil extends Node3D:
 		if hand == null or bogen == null:
 			return
 		visible = true
+		# Chef 24.12. (t332.9: „vom Pfeil einlegen über Bogen anheben, Zielen, spannen, schießen“): wer den Pfeil aus dem Köcher
+		# holt (schuss_held.gd pfeil_in_hand), trägt ihn in ganzer Länge mit der Spitze zum Bogen und legt ihn dort auf
+		var ganz: bool = by.schuss != null and by.schuss.has_method("pfeil_in_hand")
+		if ganz and by.schuss.pfeil_in_hand():
+			koerper.scale = Vector3.ONE
+			_stelle(hand, bogen - hand)
+			return
 		var d: Vector3 = ui._aim_point(on, (on.position - by.position).normalized()) - hand
 		# so lang wie der Auszug: von der Sehne an der Wange bis eine Handbreit über den Bogen hinaus
 		var auszug: float = (bogen - hand).length() * 1.15
-		if auszug > lang * 0.4 and absf(auszug - lang) > 0.01:
+		if ganz:     # ein ganzer Pfeil schrumpft auf der Sehne nicht; er wächst nur, wenn der Auszug länger ist als er
+			koerper.scale = Vector3.ONE * maxf(1.0, auszug / lang)
+		elif auszug > lang * 0.4 and absf(auszug - lang) > 0.01:
 			koerper.scale = Vector3.ONE * (auszug / lang)
 		_stelle(hand, d)
+		_sehne_ziehen(hand)
+
+	## die Sehne von den Spitzen des Bogens zur Zughand (schuss_held.gd sehne_zug: 0 gerade, 1 an der Hand); der Bogen zeigt
+	## solange das Netz ohne seine gerade Sehne
+	func _sehne_ziehen(hand: Vector3) -> void:
+		var zug: float = by.schuss.sehne_zug() if by.schuss != null and by.schuss.has_method("sehne_zug") else 0.0
+		if zug <= 0.0:
+			return
+		if bogen_netz == null:
+			var w: Node = by.model.find_child("Waffe", true, false) if by.model != null else null
+			var netze: Array = w.find_children("*", "MeshInstance3D", true, false) if w != null else []
+			if netze.is_empty() or ui.bogen_ohne_sehne((netze[0] as MeshInstance3D).mesh).is_empty():
+				return
+			bogen_netz = netze[0]
+			bogen_alt = bogen_netz.mesh
+			bogen_netz.mesh = ui.bogen_ohne_sehne(bogen_alt)["netz"]
+			sehne_bild = MeshInstance3D.new()
+			sehne_bild.mesh = ImmediateMesh.new()
+			sehne_bild.material_override = bogen_netz.get_active_material(0)
+			bogen_netz.add_child(sehne_bild)
+		if not is_instance_valid(bogen_netz) or not is_instance_valid(sehne_bild):
+			return
+		var s: Dictionary = ui.bogen_ohne_sehne(bogen_alt)
+		var oben: Vector3 = s["oben"]
+		var unten: Vector3 = s["unten"]
+		var p: Vector3 = ((oben + unten) * 0.5).lerp(bogen_netz.to_local(hand), zug)
+		var im := sehne_bild.mesh as ImmediateMesh
+		im.clear_surfaces()
+		im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+		for st: Array in [[oben, p], [p, unten]]:
+			var r: Vector3 = (st[1] - st[0]).normalized()
+			var u: Vector3 = r.cross(Vector3.RIGHT if absf(r.dot(Vector3.RIGHT)) < 0.9 else Vector3.UP).normalized() * float(s["dick"])
+			var q: Vector3 = r.cross(u)
+			var ecken := [u + q, u - q, -u - q, -u + q]
+			for i in 4:
+				var e0: Vector3 = ecken[i]
+				var e1: Vector3 = ecken[(i + 1) % 4]
+				for pt: Vector3 in [st[0] + e0, st[1] + e0, st[1] + e1, st[0] + e0, st[1] + e1, st[0] + e1]:
+					im.surface_set_normal((e0 + e1).normalized())
+					im.surface_set_color(s["farbe"])
+					im.surface_add_vertex(pt)
+		im.surface_end()
+
+	## die Sehne schnellt zurück: der Bogen zeigt wieder sein ganzes Netz
+	func _sehne_los() -> void:
+		if is_instance_valid(bogen_netz) and bogen_alt != null:
+			bogen_netz.mesh = bogen_alt
+		if is_instance_valid(sehne_bild):
+			sehne_bild.queue_free()
+		bogen_netz = null
+		sehne_bild = null
+
+	func _exit_tree() -> void:
+		_sehne_los()
 
 	func _los() -> void:
+		_sehne_los()
 		var bogen = by.cast_point()
 		var dir: Vector3 = (on.position - by.position) * Vector3(1, 0, 1)
 		dir = dir.normalized() if dir.length() > 0.01 else Vector3.FORWARD
-		von = bogen if bogen != null else by.position + Vector3.UP * lang
-		von -= dir * lang * koerper.scale.x * 0.85     # die Nocke an der Sehne, die Spitze knapp vor dem Bogen
+		if phase == "sehne" and visible:     # Chef 24.12. (t332.9: er fliegt „am Bogen“ los): genau dort, wo er auf der Sehne liegt
+			von = global_position
+		else:
+			von = bogen if bogen != null else by.position + Vector3.UP * lang
+			von -= dir * lang * koerper.scale.x * 0.85     # die Nocke an der Sehne, die Spitze knapp vor dem Bogen
 		# (7) Teil A (Chef 15.12., 09:46: „der Pfeil geht in den Boden und definitiv nicht in die Fledermaus“): beim Flieger der
 		# genaue Punkt am Rumpf (figur.gd treffpunkt_fern), nicht die geschätzte Brusthöhe über dem Boden
 		var ort: Variant = ui.get("kampfort")     # ohne Kampfort (Pfeil allein): wie bisher
