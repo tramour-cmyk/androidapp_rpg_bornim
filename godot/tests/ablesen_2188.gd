@@ -36,6 +36,18 @@
 ## Punkt in mars.arena_punkte ist der, den die Ebene zuletzt hielt (nie aus dem Bild); Seed 1 je Probekampf zweimal: gleiche Punkte.
 ## Aufruf: im Ordner godot mit --fixed-fps 30 -s res://tests/ablesen_2188.gd (Exit 0 = gut). ABLESEN_GEGENPROBE=1: im ersten
 ## Kampf wird nach dem ersten Zug der Held 0,3 m versetzt, Exit 1. ABLESEN_FOES=WOLVES,RUDEL und ABLESEN_SEEDS=1,2 schränken ein.
+##
+## Kassel 24.12. (Auftrag Bello 16:44; rot bei BATS und KROGG ohne Abstandsverstoß, zwei Fehler des Tests, Belege
+## C:\Bornim\ergebnisse\taktikspieler\ablesen-2188.md):
+## (a) Der Autopilot wurde erst vier Bilder nach _start gesetzt. Die Regeln rechnen dann schon im Faden (kampfort._run); je nach
+##     Rechenzeit sah die erste Ansage den Helden noch als Spieler (Meldung RING_ERSTER, Ring) oder nicht, und der Kampf lief
+##     anders (KROGG Seed 1: 63 gegen 65 Meldungen, Punkte verschieden). Jetzt gleich nach _start, vor dem Einhängen des Kampforts
+##     (probe.gd: add_child verzögert), also vor dem ersten Schritt der Regeln.
+## (b) Ein Kampf, der an DAUER_BILDER endet, kommt je nach Rechenzeit des Fadens verschieden weit (BATS Seed 1: 137 gegen 142
+##     Meldungen, die gemeinsamen 137 gleich). Verglichen wird dann bis zur kürzeren Spur; endeten beide Läufe von selbst, wie bisher
+##     die ganze Spur samt Länge. Der Merker ebene._reicht_merk bleibt im zweiten Lauf mit Absicht gefüllt: gleiche Saat muss auch
+##     dann gleiche Punkte geben.
+## ABLESEN_GEGENPROBE=spur: im zweiten Lauf von Seed 1 wird eine Meldung in der Mitte der Spur verfälscht, Exit 1.
 extends SceneTree
 
 const Probe = preload("res://kampf/probe.gd")
@@ -56,7 +68,9 @@ var groesster := [0.0, ""]
 var pruef_punkte := 0   # wie oft mars.arena_punkte gegen die Ebene geprüft
 var bewegt := 0        # wie oft ein Punkt der Ebene sich mit einer Meldung änderte
 var weg_m := 0.0
-var gegenprobe := OS.get_environment("ABLESEN_GEGENPROBE") != ""
+var gegenprobe := not OS.get_environment("ABLESEN_GEGENPROBE") in ["", "spur"]
+var gegen_spur := OS.get_environment("ABLESEN_GEGENPROBE") == "spur"
+var bildgrenze := false       # der letzte Kampf lief noch, als DAUER_BILDER erreicht war
 var luecke_max := [0, ""]     # längste Spanne ohne neue Meldung (Bilder), wo
 var lang := []                # Kämpfe, die nach DAUER_BILDER noch laufen (Auskunft, 2188.6 Kampfdauer)
 
@@ -76,14 +90,25 @@ func _run() -> void:
 		seeds = Array(OS.get_environment("ABLESEN_SEEDS").split(",")).map(func(x: String) -> int: return int(x))
 	for foe in foes:
 		var erst := ""
+		var erst_grenze := false
 		for s in seeds + ([1] if 1 in seeds else []):
 			var spur: String = await _kampf(foe, s, seeds.find(s) if erst == "" or s != 1 else 0)
 			if s == 1 and erst == "":
 				erst = spur
+				erst_grenze = bildgrenze
 			elif s == 1:
-				if spur != erst:
+				var a := erst.split("\n")
+				var b := spur.split("\n")
+				if gegen_spur:
+					b[b.size() >> 1] += " verfälscht"
+					print("ABLESEN2188 Gegenprobe: Meldung %d der zweiten Spur verfälscht" % (b.size() >> 1))
+				# (b) an der Bildgrenze abgeschnitten: bis zur kürzeren Spur, nie ohne gemeinsame Meldung
+				var g := mini(a.size(), b.size()) if erst_grenze or bildgrenze else maxi(a.size(), b.size())
+				var gleich := erst != "" and spur != "" and a.slice(0, g) == b.slice(0, g)
+				if not gleich:
 					fehler.append("%s Seed 1: zweiter Lauf andere Punkte" % foe)
-				print("ABLESEN2188 %s Seed 1 zweimal: %s" % [foe, "gleiche Punkte" if spur == erst else "ANDERE Punkte"])
+				print("ABLESEN2188 %s Seed 1 zweimal: %s%s" % [foe, "gleiche Punkte" if gleich else "ANDERE Punkte",
+						" (Bildgrenze: %d und %d Meldungen, verglichen %d)" % [a.size(), b.size(), g] if erst_grenze or bildgrenze else ""])
 	for f in fehler.slice(0, 20):
 		print("FEHLER " + f)
 	print("ABLESEN2188 Auskunft: nach %d Bildern noch im Gang (Kampfdauer, 2188.6): %d %s; längste Spanne ohne Meldung %.1f s (%s), hängend ab %.0f s" % [DAUER_BILDER, lang.size(), ", ".join(lang), float(luecke_max[0]) / 30.0, luecke_max[1], HAENGT_BILDER / 30.0])
@@ -102,18 +127,19 @@ func _kampf(foe: String, s: int, k: int) -> String:
 	root.add_child(p)
 	await process_frame
 	p._start(s)
-	for i in 4:
-		await process_frame
 	var kf = p.fight
 	if kf == null:
 		fehler.append("%s Seed %d: kein Kampf" % [foe, s])
 		p.queue_free()
 		return ""
-	kaempfe += 1
+	# (a) vor dem ersten Schritt der Regeln: der Kampfort hängt erst am Ende dieses Bilds im Baum (probe.gd _start)
 	for id in ["hero", "merc"]:     # beide wie der Söldner (auch wo der Autopilot gesperrt ist: Boss, wenig Leben)
 		if kf.mars.find(id) != null:
 			kf.mars.find(id).auto = true
 	kf.mars.set_autopilot(true)
+	for i in 4:
+		await process_frame
+	kaempfe += 1
 	if not kf.busy:
 		kf.go_on()
 	var spur := []
@@ -182,6 +208,7 @@ func _kampf(foe: String, s: int, k: int) -> String:
 	if OS.get_environment("ABLESEN_SCHAU") != "" and kf.mars.ebene != null and "protokoll" in kf.mars.ebene:
 		print("\n".join(kf.mars.ebene.protokoll))
 	print("ABLESEN2188 %s Seed %d (Held %s, Söldner %s): %s nach %d Zügen, %d Bildern" % [foe, s, p.hero_cls, p.merc_cls, kf.mars.outcome, zug, n])
+	bildgrenze = kf.mars.outcome == "ONGOING"
 	if kf.mars.outcome == "ONGOING":
 		# Chef 07.12., 17:10: ein Kampf, der noch läuft, ist Auskunft (Kampfdauer, 2188.6); ein hängender (seit HAENGT_BILDER keine neue
 		# Meldung) bleibt Fehler
