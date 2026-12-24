@@ -2,7 +2,7 @@ extends SceneTree
 # Plan 2.1 (Stufe 2, „Tippen trifft, was gezeichnet ist“; Auftrag Offenbach 23.12., Wort des Chefs über Sokrates: „Ja, Offenbach darf
 # die Welt-Tests bauen.“): ohne Bild, im ganzen Spiel (spiel.tscn). In jedem Ort mit Leuten, die etwas sagen (spiel.gd spricht_was),
 # echte Tipps wie am Handy (ScreenTouch über root.push_input, Steuerung -> spiel.gd _tippen) auf das gezeichnete Bild jeder Person:
-# Mitte, Kopf und Füße ihres Umrisses im Bild (Hüllquader aller ihrer Netze, auf den Schirm gerechnet). Der Held steht dafür ein paar
+# Mitte, Kopf und Füße ihres Umrisses im Bild (umriss), mit Skelett je auf den nächsten Knochen gesetzt (stelle). Der Held steht dafür ein paar
 # Kacheln entfernt (die Kamera steht danach still, ein offener Text ist weitergeschaltet), damit der Tipp sie anwählt (ziel_person)
 # und nicht gleich anspricht. Geprüft wird, wer etwas zu sagen hat (Geschichte.gespraech) und zur Stunde da ist (vormittags). Dazu je Person ein Tipp deutlich neben ihren
 # Umriss (weiter als spiel.gd TIPP_DP vom Rand): der darf sie nicht treffen.
@@ -31,22 +31,47 @@ func _netze(n: Node, aus: Array) -> void:
 	if n is VisualInstance3D and n is GeometryInstance3D and (n as Node3D).is_visible_in_tree(): aus.append(n)
 	for c in n.get_children(): _netze(c, aus)
 
-# Umriss der Person im Bild: Rechteck um die Bildpunkte der Ecken der Hüllquader ihrer Netze; leeres Rect ohne Netz
+# Umriss der Person im Bild: Rechteck um das, was jetzt gezeichnet ist. Mit Skelett die Knochen in der jetzigen Haltung, denn der
+# Hüllquader eines Netzes mit Skelett ist der in Ruhe (Bauserver 24.12., Lauf 51572624873: Krogg, Leib in T-Haltung 3,65 m breit, der
+# Tipp auf die Füße lag unter ihnen); ohne Skelett die Ecken der Hüllquader ihrer Netze, flache nicht (Bodenschatten, Grimmzahn 3,5 m
+# lang: der Tipp auf die Füße lag im Gras vor ihm). Leeres Rect ohne beides
 func umriss(l: Node3D, cam: Camera3D) -> Rect2:
-	var netze := []
-	_netze(l, netze)
+	var punkte := knochen(l)
+	if punkte.is_empty():
+		var netze := []
+		_netze(l, netze)
+		for v in netze:
+			var bb: AABB = (v as VisualInstance3D).get_aabb()
+			if is_zero_approx(bb.size.y): continue
+			for i in 8: punkte.append((v as Node3D).global_transform * bb.get_endpoint(i))
 	var r := Rect2()
 	var leer := true
-	for v in netze:
-		var bb: AABB = (v as VisualInstance3D).get_aabb()
-		var x: Transform3D = (v as Node3D).global_transform
-		for i in 8:
-			var p := x * bb.get_endpoint(i)
-			if cam.is_position_behind(p): continue
-			var s := cam.unproject_position(p)
-			if leer: r = Rect2(s, Vector2.ZERO); leer = false
-			else: r = r.expand(s)
+	for p in punkte:
+		if cam.is_position_behind(p): continue
+		var s := cam.unproject_position(p)
+		if leer: r = Rect2(s, Vector2.ZERO); leer = false
+		else: r = r.expand(s)
 	return r
+
+# Knochen der Person in der jetzigen Haltung (Welt); leer ohne sichtbares Skelett
+func knochen(l: Node3D) -> Array:
+	var punkte := []
+	for s in l.find_children("*", "Skeleton3D", true, false):
+		var sk := s as Skeleton3D
+		if not sk.is_visible_in_tree(): continue
+		for b in sk.get_bone_count(): punkte.append(sk.global_transform * sk.get_bone_global_pose(b).origin)
+	return punkte
+
+# Tipp-Stelle auf dem gezeichneten Leib: mit Skelett der Knochen, der der Stelle im Umriss im Bild am nächsten liegt (Bauserver 24.12.:
+# Grimmzahn ist lang, über der Mitte seines Umrisses ist oben Luft, Kopf und Schwanz liegen an den Rändern); ohne Skelett die Stelle selbst
+func stelle(l: Node3D, cam: Camera3D, ziel: Vector2) -> Vector2:
+	var best := ziel
+	var best_d := INF
+	for p in knochen(l):
+		if cam.is_position_behind(p): continue
+		var s := cam.unproject_position(p)
+		if s.distance_to(ziel) < best_d: best_d = s.distance_to(ziel); best = s
+	return best
 
 func tipp(p: Vector2) -> void:
 	for an in [true, false]:
@@ -124,6 +149,7 @@ func _lauf() -> void:
 				if s == "neben":
 					ziel.x = u.end.x + rand_px
 					if ziel.x > root.get_viewport().get_visible_rect().end.x: ziel.x = u.position.x - rand_px
+				else: ziel = stelle(l, cam, ziel)
 				spiel.ziel_person = null
 				spiel.held.weg.clear()
 				var vorher: Vector2i = spiel.held.kachel
