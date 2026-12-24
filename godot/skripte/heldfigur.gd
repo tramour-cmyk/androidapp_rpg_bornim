@@ -727,10 +727,8 @@ static func teil_an(m: Node3D, sz: Node3D, netze: Array, frei := false) -> void:
 		mi.skeleton = NodePath("..")
 	if frei: sz.free()
 
-# 2045 (Chef 26.11., 00:06): MakeHuman-Kleidung als Schrankteil (tools/blender348/v3/kleid_mh.py, 2031; suits02 donitz_monk_robe +
-# donitz_monk_robe_hood, Donitz, CC0), fest je Gegenstand: Gegenstand -> Kennung. Fehlt die Datei des Geschlechts, bleibt das bisherige
-# Teil (Held laedt weiter).
-const MH_GEGENSTAND := {"novice_habit": "MH_KUTTE"}
+# 2045 (Chef 26.11., 00:06): MakeHuman-Kleidung als Schrankteil (abgelost durch Tempel-Robe v8c2 als KLOSTER/CLOTH_BODY).
+const MH_GEGENSTAND := {}
 const MH_SCHRANK := {
 	"MH_KUTTE": {"platz": "CHEST", "netze": ["Teil_MH_KUTTE", "Teil_MH_KUTTE_R"], "unter_weg": {"CLOAK": ["Teil_MH_KUTTE_R"]},
 		"datei": "res://figuren/mh_kutte_%s.glb", "kapuze": true, "deckt": ["ARMS", "LEGS"],

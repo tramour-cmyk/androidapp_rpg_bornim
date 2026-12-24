@@ -52,7 +52,7 @@ def _G(probe, namen):
     # Blender (Z oben) -> Godot (Y oben): C = (x, z, -y); G_godot = C G C^-1
     C = mathutils.Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))
     V = [v.co.copy() for v in probe.data.vertices]
-    aus = {}
+    aus, blender_mats = {}, {}
     for i, n in enumerate(namen):
         q0, qx, qy, qz = V[4 * i:4 * i + 4]
         p0 = mathutils.Vector(probe['alt'][3 * i:3 * i + 3])
@@ -61,9 +61,36 @@ def _G(probe, namen):
             d = (q - q0) / PROBE_S
             for r in range(3): L[r][j] = d[r]
         G = L.to_4x4(); G.translation = q0 - L @ p0
+        blender_mats[n] = G
         Gg = C @ G @ C.inverted()
         aus[n] = [round(Gg[r][c], 5) for r in range(3) for c in range(4)]
-    return aus
+    return aus, blender_mats
+
+
+def _robe_unter_umhang(arm, netze, alle, k, g, Gb, hk):
+    """unter_CLOAK fuer die vorab eingepassten Volksroben gegen das G-verformte Umhang-Schrankteil berechnen."""
+    p = os.path.join(hk.ZIEL, 'teil_UMHANG_%s.glb' % g)
+    if not os.path.exists(p): return
+    ob = QT.importiere(p)
+    um = [o for o in ob if o.type == 'MESH' and not o.name.startswith('Icosphere')]
+    im_all = [o for o in ob if o.type == 'MESH']
+    QT.an_geruest(ob, arm, mathutils.Vector())
+    for o in um:
+        gn = {vg.index: vg.name for vg in o.vertex_groups}
+        mw = o.matrix_world; mwi = mw.inverted()
+        for v in o.data.vertices:
+            w = mw @ v.co
+            neu = mathutils.Vector((0, 0, 0)); ws = 0.0
+            for grp in v.groups:
+                M = Gb.get(gn.get(grp.group, ''))
+                if M is not None and grp.weight > 0:
+                    neu += (M @ w) * grp.weight; ws += grp.weight
+            if ws > 0: v.co = mwi @ (neu / ws)
+        o.data.update()
+    sch = hk.SCHRANK_INFO.get(k)
+    leiber = [o for o in alle if o.name.startswith('Leib_') and o.name in bpy.data.objects]
+    if sch: hk.umhang_unter_mit(um, netze, k, sch['teile'], leiber)
+    for o in im_all: bpy.data.objects.remove(o, do_unlink=True)
 
 
 def _ohren_mit_schluesseln(haut, augen, art):
@@ -144,6 +171,11 @@ def _ohne_bilder(objs, namen):
 def _vorbereiten(volk, p, frau, hk):
     arm, netze, alle = VT.laden(p)
     MENSCH_MAT.clear(); MENSCH_MAT.update(m.name for o in alle for m in o.data.materials if m)
+    if os.path.basename(p).startswith(('held_ROBE_', 'held_KLOSTER_')):
+        # Vorab-Roben des Menschen erst beim Volk neu einhaengen: gestreckter Menschenrock verfalscht sonst sohles/knochen_formen
+        for o in [o for o in list(alle) if o.name.split('.')[0].startswith('Kleid_CHEST')]:
+            if o in netze: netze.remove(o)
+            alle.remove(o); bpy.data.objects.remove(o, do_unlink=True)
     VT.starr(netze)
     probe, namen = _probe(arm)
     probe['alt'] = [c for v in list(probe.data.vertices)[::4] for c in v.co]
@@ -249,13 +281,28 @@ def baue(volk, k, g, e, hk, ziel):
         if s_ziel: e['schulter'] = min(max(e['schulter'] * (s_ziel / (m['schulter'] * f)), 0.5), 2.2)
         VO.arm_stellen(e, m, a_soll)
     VO.auf_groesse(arm, alle, m['h'], m['sohle_figur'], h_soll)
-    G = _G(probe[0], namen)
+    G, Gb = _G(probe[0], namen)
     for x in probe: alle.remove(x); bpy.data.objects.remove(x)
+    t_name = k.rsplit('_', 1)[0]
+    if t_name in ('ROBE', 'KLOSTER'):
+        z_p = (arm.matrix_world @ arm.data.bones['pelvis'].head_local).z
+        z_p_hum = 0.9491 if g == 'M' else 0.9320
+        z_cut = {'M': 0.086, 'W': 0.068}[g] if volk == 'zwerg' else 0.145 * (z_p / z_p_hum)
+        hk.stiefel_kuerzen([o for o in netze if 'Feet' in o.name or 'Boots' in o.name], z_cut)
+        for o in [o for o in list(alle) if o.name.split('.')[0].startswith('Kleid_CHEST')]:
+            if o in netze: netze.remove(o)
+            alle.remove(o); bpy.data.objects.remove(o, do_unlink=True)
+        for m in list(bpy.data.materials):
+            if m.users == 0: bpy.data.materials.remove(m)
+        ms = hk.robe_netze_laden('magier' if t_name == 'ROBE' else 'tempel', KENNUNG[volk], g, arm)
+        netze += ms; alle += ms
     m2 = VT.messen(arm, netze)
     n_sitz = VT.sitz(netze, volk == 'ork')
     hb = None
     if volk == 'ork':
         netze, alle, hb = _ork_koerper(arm, netze, alle, k, g, hk)
+    if t_name in ('ROBE', 'KLOSTER') and hk.SCHRANK:
+        _robe_unter_umhang(arm, netze, alle, k, g, Gb, hk)
     alle = [o for o in alle if o.name in bpy.data.objects]
     for o in alle:
         mw = o.matrix_world.copy(); o.parent = arm; o.matrix_world = mw
