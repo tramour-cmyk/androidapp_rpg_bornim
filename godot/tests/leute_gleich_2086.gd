@@ -65,13 +65,16 @@ func _abdruck(m: Node3D, verstellen := false) -> Dictionary:
 	var d := {}
 	var ap := m.get_node_or_null("AnimationPlayer") as AnimationPlayer
 	if ap:
+		var f32 := PackedFloat32Array([0.0])   # Animation.duplicate() quantisiert Key-Zeiten auf float32; beide Seiten gleich runden
 		for n in ap.get_animation_list():
 			var an := ap.get_animation(n)
 			var s := PackedStringArray([str(an.length), str(an.loop_mode)])
 			for k in an.get_meta_list(): s.append("%s=%s" % [k, an.get_meta(k)])
 			for t in an.get_track_count():
 				s.append("%s %d %d" % [an.track_get_path(t), an.track_get_type(t), an.track_get_key_count(t)])
-				for i in an.track_get_key_count(t): s.append("%.5f %s" % [an.track_get_key_time(t, i), an.track_get_key_value(t, i)])
+				for i in an.track_get_key_count(t):
+					f32[0] = an.track_get_key_time(t, i)
+					s.append("%.5f %s" % [f32[0], an.track_get_key_value(t, i)])
 			d["bew " + n] = "|".join(s).md5_text()
 	var rx := RegEx.create_from_string("@[A-Za-z0-9]+@[0-9]+")   # Namen, die Godot selbst vergibt (zählen je Lauf weiter)
 	var erster := true
