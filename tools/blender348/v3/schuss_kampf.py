@@ -21,6 +21,14 @@ BEW = {
     'Schuss_spannen': 'DrawBow',
     'Schuss_anfang': 'ShootArrowStart',
     'Schuss_ende': 'ShootArrowEnd',
+    # Ruhe mit Bogen (Chef zu Build 332: die Grundhaltung mit Bogen „sieht nicht nach Schütze aus“; bisher Kampfstehen, die Haltung
+    # für Klinge und Schild). Nur im Bau; welche das Spiel wann spielt, wählt figur.gd _idle
+    'Bogen_ruhe': 'IdleBreatheBow',
+    'Bogen_umsehen': 'IdleLookAroundBow',
+    'Bogen_ruhe_pfeil': 'IdleBreatheBowLoaded',
+    'Bogen_zielen': 'IdleBowAiming',
+    'Bogen_heben': 'IdleBowToIdleBowAiming',
+    'Bogen_heben_pfeil': 'IdleBowLoadedToIdleBowAiming',
 }
 if os.environ.get('BEW'): BEW = {k: v for k, v in BEW.items() if k in os.environ['BEW'].split(',')}
 
