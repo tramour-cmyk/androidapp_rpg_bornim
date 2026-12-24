@@ -465,6 +465,26 @@ func sitzen(dt: float) -> void:
 	if zugewandt_bis > 0 and not zu: zugewandt_bis = 0
 	kopf_dreher.ziel = held.global_position + Vector3(0, 1.5, 0) if held and (s or zu) else Vector3.INF
 	if anim.current_animation != "Sitzen": anim.play("Sitzen", 0.3)
+	# W12 (Release-Plan Block A; Chef 23.12., 11:17: Borin soll eine Trinkbewegung bekommen): wer sitzt, zieht ab und zu seine
+	# Sitz-Ruhe (daten/ruhe.json „sitz_ruhe“ je Person: ruhe, pause_s von bis, dauer_s), die Arme macht feuerhaende.gd ueber
+	# „Sitzen“; schaut der Held her oder spricht er, laesst er es. Der Klang haengt an pause (klang.gd _leute_klang)
+	var sr: Dictionary = ruhe_daten().get("sitz_ruhe", {}).get(String(daten.get("person", daten.get("id", ""))), {})
+	if sr.is_empty(): return
+	if s or zu:
+		pause = "Stehen"
+		ruhe_bis = -1.0
+	else:
+		var ps: Array = sr["pause_s"]
+		if ruhe_bis < 0.0: ruhe_bis = zufall.randf_range(float(ps[0]), float(ps[1]))
+		ruhe_bis -= dt
+		if ruhe_bis <= 0.0:
+			if pause == "Stehen":
+				pause = String(sr["ruhe"])
+				ruhe_bis = float(sr["dauer_s"])
+			else:
+				pause = "Stehen"
+				ruhe_bis = -1.0
+	if feuerhaende: feuerhaende.pose = arme_pose(pause)
 
 ## 758: dreht nur Hals und Kopf zum Ziel (hoechstens 70 Grad zur Seite), weich hin und zurueck; Vector3.INF: geradeaus
 class KopfDreher extends SkeletonModifier3D:

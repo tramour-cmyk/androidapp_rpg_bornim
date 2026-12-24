@@ -1,9 +1,10 @@
 {
-	"_": "4.6 Umweltklang je Ort (Vorgang 598, Auftrag Erfurt 22.12.): nur Klänge, die schon in daten/klang liegen, an das, was man sieht (docs/DESIGN-STIL.md „Ortsklang nur von dem, was da ist“, „Klang zur Bewegung“, Chef 06.11.: „Geräusche in Schänke müssen in Sync mit Animationen sein“). bewegung: je Ortsart und Ruhebewegung einer sichtbaren Person [Klang, Pegel ganz nah, Tempo, nach s] wie karten.json „taetigkeiten“ „klang“ (klang.gd laut_bei); suche_ms: so oft werden die Leute des Orts neu gesucht. Borin trinkt (Ruhe_Trinken, ende_s 1,75 in ruhe.json) und stellt den Becher ab, sein Tisch steht daneben. fackel: Knistern der Fackeln (Wandkacheln) wie das Feuer, um Wände herum gemessen bis zur Kachel vor der Fackel, leiser als ein Lagerfeuer. becken: Tropfen fallen in das stehende Wasser, öfter und etwas lauter als die Tropfen der übrigen Höhle (alle 4 bis 10 s), nach Abstand zum Helden wie die Dorftiere; dazu bleiben die Tropfen der ganzen Höhle.",
+	"_": "4.6 Umweltklang je Ort (Vorgang 598, Auftrag Erfurt 22.12.): nur Klänge, die schon in daten/klang liegen, an das, was man sieht (docs/DESIGN-STIL.md „Ortsklang nur von dem, was da ist“, „Klang zur Bewegung“, Chef 06.11.: „Geräusche in Schänke müssen in Sync mit Animationen sein“). bewegung: je Ortsart und Ruhebewegung einer sichtbaren Person [Klang, Pegel ganz nah, Tempo, nach s] wie karten.json „taetigkeiten“ „klang“ (klang.gd laut_bei); suche_ms: so oft werden die Leute des Orts neu gesucht. Borin trinkt (Ruhe_Trinken, ende_s 1,75 in ruhe.json) und stellt den Becher ab, sein Tisch steht daneben. W12: Sitz_Trinken (Borin hebt im Sitzen den Becher, Klang beim Absetzen). fackel: Knistern der Fackeln (Wandkacheln) wie das Feuer, um Wände herum gemessen bis zur Kachel vor der Fackel, leiser als ein Lagerfeuer. becken: Tropfen fallen in das stehende Wasser, öfter und etwas lauter als die Tropfen der übrigen Höhle (alle 4 bis 10 s), nach Abstand zum Helden wie die Dorftiere; dazu bleiben die Tropfen der ganzen Höhle.",
 	"suche_ms": 2000.0,
 	"bewegung": {
 		"TAVERN": {
-			"Ruhe_Trinken": [["cup", 0.5, 1.0, 1.5]]
+			"Ruhe_Trinken": [["cup", 0.5, 1.0, 1.5]],
+			"Sitz_Trinken": [["cup", 0.5, 1.0, 2.9]]
 		}
 	},
 	"fackel": {
