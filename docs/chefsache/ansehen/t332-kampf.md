@@ -1,5 +1,6 @@
-# Kampf · Build 332 · Version folgt · Neuer Kampf am Handy · PR folgt
-Kampf · Gemini-Kampf, Rendsburg, Offenbach, Osnabrück, Passau · Bau · Stuttgart · 24.12., 12:53 · APK folgt
+# Kampf · Build 332 · 0.348.955 · Neuer Kampf am Handy · ohne PR (Bau von main)
+Kampf · Gemini-Kampf, Rendsburg, Offenbach, Osnabrück, Passau · Bau · Stuttgart · 24.12., 14:05 · [APK](https://github.com/tramour-cmyk/androidapp_rpg_bornim/actions/runs/51580090047/artifacts/17766213221) · Datei bornim-build-332-0.348.955.apk
+Rot, bekannt, nicht melden: dreh_1072, dreh_2065, blick_2179 – Gegner drehen sich manchmal nicht ganz zum Ziel; hieb_844 – der Stab des Schamanen in der Robe taucht beim Hieb 0,10 m in den Boden; wolf_mess_438, punkte_2147, ausholen_1000 – messen nur, sperren nicht; menue_test – Abbruch nach 300 s. Alles in Arbeit bei Gemini. Lauf 51580090047; die Tests von Teil 1 werden nach einem Netzabbruch beim Laden der Kaufmodelle wiederholt, die APK ist davon unberührt.
 
 Gegengelesen: Bello (vormals Sokrates), 24.12., 12:55, an fb3ab6749a; Auflage 332.7 einheitlicher Gegnername.
 
