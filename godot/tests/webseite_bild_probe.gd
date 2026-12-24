@@ -187,6 +187,40 @@ func mehr(v: Dictionary, nacht: float) -> void:
 		e.glow_strength = 1.0
 		e.glow_bloom = 0.0
 		e.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
+	if v.has("lampen_nah"):   # der Renderer mobile rechnet je Netz nur 8 Punktlichter: nur die nächsten zur Kamera bleiben an
+		var kp: Vector3 = spiel.kamera.global_position
+		var ls: Array = Array(spiel.gebiet.lampen)
+		ls.sort_custom(func(x, y): return x.global_position.distance_to(kp) < y.global_position.distance_to(kp))
+		for i in ls.size():
+			if i >= int(v["lampen_nah"]): ls[i].visible = false
+			else: ls[i].visible = true
+		print("LAMPEN ", ls.size(), " nah: ", ls.slice(0, 4).map(func(o): return [o.global_position, snappedf(o.global_position.distance_to(kp), 0.1), o.light_energy, o.omni_range]))
+	if v.has("suche"):   # Befund: welche Netze liegen am Punkt, auf welcher Schicht, mit welchem Material
+		var sp: Array = v["suche"]
+		var p3 := Vector3(float(sp[0]), float(sp[1]), float(sp[2]))
+		for mi in spiel.find_children("*", "MeshInstance3D", true, false):
+			var bb: AABB = (mi as MeshInstance3D).global_transform * (mi as MeshInstance3D).get_aabb()
+			if bb.grow(0.3).has_point(p3) and bb.size.length() < float(sp[3]):
+				var mm = (mi as MeshInstance3D).get_active_material(0)
+				print("STEGSUCHE ", mi.get_path(), " schicht ", (mi as MeshInstance3D).layers, " groesse ", bb.size, " mat ", mm, " ", (mm.shader.resource_path if mm is ShaderMaterial else ""))
+	if v.has("lampe_test"):   # Befund: die nächste Laterne überstark und rot, zeigt, was ihr Licht erreicht
+		var kp2: Vector3 = spiel.kamera.global_position
+		var nl: OmniLight3D = null
+		for o in spiel.gebiet.lampen:
+			if nl == null or o.global_position.distance_to(kp2) < nl.global_position.distance_to(kp2): nl = o
+		nl.light_color = Color(1, 0, 0)
+		nl.light_energy = float(v["lampe_test"])
+		nl.omni_range = 10.0
+		nl.shadow_enabled = bool(v.get("laterne_schatten", false))
+		if v.has("lampe_modus"): nl.omni_shadow_mode = int(v["lampe_modus"])   # 0 Doppelparabel, 1 Würfel
+		print("LAMPETEST schatten ", nl.shadow_enabled, " modus ", nl.omni_shadow_mode, " atlas ", spiel.get_viewport().positional_shadow_atlas_size, " viewport ", spiel.get_viewport().get_path())
+		print("LAMPETEST ", nl.global_position, " maske ", nl.light_cull_mask, " sichtbar ", nl.is_visible_in_tree(), " eltern ", nl.get_parent().get_path())
+	if v.has("laterne_modus"):   # nur als Beleg: 1 = Würfelschatten
+		for o in spiel.gebiet.lampen: o.omni_shadow_mode = int(v["laterne_modus"])
+	if v.has("laterne_tiefer"):   # nur als Beleg: Licht unter das Gehäuse der Laterne gesetzt, dann sperrt das Gehäuse den Schatten nicht
+		for o in spiel.gebiet.lampen:
+			if not o.has_meta("y0"): o.set_meta("y0", o.position.y)
+			o.position.y = float(o.get_meta("y0")) - float(v["laterne_tiefer"])
 	if v.has("hof"):   # warmer Schein um jede Laterne (das Spiel zeigt ihn von oben als Lichtinsel am Boden)
 		var h: Array = v["hof"]
 		for o in spiel.gebiet.lampen: hof(o.global_position, float(h[0]), float(h[1]), o.light_color)
@@ -201,6 +235,11 @@ func mehr(v: Dictionary, nacht: float) -> void:
 			l.position = Vector3((float(w[0]) + 0.5) * Karte.TS, l.position.y, (float(w[1]) + 0.5) * Karte.TS)
 			l.rotation.y = deg_to_rad(float(w[2]))
 			l.visible = true
+			if l.anim: print("BEWEGUNGEN ", id, " ", l.anim.get_animation_list())
+			if w.size() > 3 and l.anim and l.anim.has_animation(String(w[3])):   # Bewegung des Bewohners an einer Stelle anhalten: [.., Name, Sekunde]
+				l.anim.play(String(w[3]))
+				l.anim.seek(float(w[4]) if w.size() > 4 else 0.0, true)
+				l.anim.pause()
 	if v.has("dunst"):
 		var d: Array = v["dunst"]
 		e.fog_enabled = true
