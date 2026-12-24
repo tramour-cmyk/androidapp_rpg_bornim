@@ -112,6 +112,8 @@ func _kampf(cls: String, waffe: String, foe: String) -> void:
 	kf.mars.set_autopilot(true)
 	for i in 6:
 		await process_frame
+	# gleichlaufend: die Uhr des Kampfs zählt Bilder statt echter Zeit (die Anzeige gibt es erst, wenn der Kampfort im Baum hängt)
+	kf.ui.uhr = func() -> int: return int(Engine.get_process_frames() * 1000.0 / float(T["bilder_je_s"]))
 	if not kf.busy:
 		kf.go_on()
 	var blut_pfad: String = TrefferFx.szene(TrefferFx.fuer_anlass("treffer")).resource_path
@@ -121,6 +123,12 @@ func _kampf(cls: String, waffe: String, foe: String) -> void:
 	var blut_n := 0     # Blut-Effekte dieses Kampfs, davon keinem Schlag zugeordnet
 	var blut_frei := 0
 	for bild in range(1, int(T["bilder_je_kampf"]) + 1):
+		# gleichlaufend: rechnen die Regeln im Hintergrund und das Bild hat alles gezeigt, steht das Bild, bis die nächste Meldung da
+		# ist; sonst liefe es je nach Last des Rechners verschieden viele Bilder weiter (Vorbild tests/dreh_2065.gd)
+		var bis := Time.get_ticks_msec() + int(T["rechnen_max_ms"])
+		while kf.busy and not kf.ring_open and not kf.playing and kf.beats.is_empty() and kf.worker != null and kf.worker.is_alive() \
+				and Time.get_ticks_msec() < bis:
+			OS.delay_msec(1)
 		await process_frame
 		if kf.ring_open:
 			kf._answer_ring("NONE")

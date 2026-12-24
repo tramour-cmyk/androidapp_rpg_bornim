@@ -9,6 +9,8 @@
  "schwung_m_s": 6.0,
  "_ohne_schlag": "Bewegungen, die kein Nahtreffer sind, obwohl eine Waffe im Bild ist: der Schamane zaubert mit dem Stab in der Hand",
  "ohne_schlag": ["Zauber", "Zauber2"],
+ "_rechnen": "so lange wartet das Bild höchstens auf die Regeln im Hintergrund, damit jeder Lauf dieselben Bilder zeigt",
+ "rechnen_max_ms": 60000,
  "_kampf": "je Kampf so viele Bilder; alle haben so viel Leben, damit keiner fällt; so viele Bilder nach dem Ende eines Schlags zählt spätes Blut noch zu ihm",
  "bilder_je_kampf": 1500,
  "leben": 2000,
