@@ -82,6 +82,15 @@
 			"_": "W12: Borin hebt im Sitzen den Becher (leute.gd sitzen, sitz_ruhe)",
 			"basis": "Sitzen",
 			"arme": "trinken_sitz"
+		},
+		"Wischen": {
+			"_": "W12: Rowena wischt den Tresen vor sich",
+			"basis": "Ruhe_Tresen",
+			"arme": "wischen",
+			"schleifen": [
+				1,
+				2
+			]
 		}
 	},
 	"nacht": {
@@ -126,7 +135,8 @@
 		"spaeh_bogen_m": 0.3,
 		"blende_s_je": {
 			"spaehen": 0.8,
-			"trinken_sitz": 0.9
+			"trinken_sitz": 0.9,
+			"wischen": 0.6
 		},
 		"aufrichten_grad_je_s": 40,
 		"becher_weg_w": 0.15,
@@ -148,7 +158,21 @@
 		"sitz_trinken_tief_m": 0.1,
 		"sitz_trinken_vor_m": 0.2,
 		"sitz_trinken_quer_m": 0.03,
-		"sitz_trinken_ellbogen_quer": 0.8
+		"sitz_trinken_ellbogen_quer": 0.8,
+		"wisch_s": 1.4,
+		"wisch_hoch_m": 0.05,
+		"wisch_vor_m": 0.42,
+		"wisch_tiefe_m": 0.04,
+		"wisch_quer_m": 0.12,
+		"wisch_weite_m": 0.16,
+		"wisch_ellbogen_ab": 0.4,
+		"lappen_m": [
+			0.2,
+			0.012,
+			0.16
+		],
+		"lappen_farbe": "8a8270",
+		"lappen_unter_m": 0.03
 	},
 	"tempo": {
 		"Hocken_rein": 0.5,
