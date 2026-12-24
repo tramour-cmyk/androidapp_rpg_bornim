@@ -7338,7 +7338,7 @@ func _blut_bild(dt: float) -> void:
 	var b: Dictionary = _waffen_stopp_regel().get("blut", {})
 	var r: Dictionary = _stopp["regel"]
 	var im_schlag: bool = String(anim.current_animation) == schlag_name and dt > 0.0
-	var jetzt := {"haupt": _waffe_kapseln(true) if im_schlag and _stopp["phase"] == "suche" else [], "neben": _neben_kapseln() if im_schlag else []}
+	var jetzt := {"haupt": _waffe_kapseln(true) if im_schlag else [], "neben": _neben_kapseln() if im_schlag else []}
 	var alt: Dictionary = _stopp["blut_alt"]
 	var gang: Vector3 = global_position - (_stopp["blut_ort"] as Vector3)
 	_stopp["blut_alt"] = jetzt
@@ -7363,28 +7363,34 @@ func _blut_bild(dt: float) -> void:
 		var m: Array = _stopp_stelle(w, leib)
 		if float(m[0]) > float(b["beruehrt_m"]):
 			_stopp["blut_frei"][gruppe] = true
-		elif tempo_w >= float(b["tempo_m_s"]):     # je Waffe einmal im Schwung; die Hauptwaffe noch einmal, wo der Waffenhalt sie anhält
+		# je Waffe einmal im Schwung; die Hauptwaffe noch einmal, wo der Waffenhalt sie anhält (steht sie seitdem am Körper, ist es
+		# dieselbe Berührung)
+		elif tempo_w >= float(b["tempo_m_s"]) and bool(_stopp["blut_frei"].get(gruppe, true)):
 			_stopp["blut_frei"][gruppe] = false
 			_blut_feuern(gruppe + "_schwung", m[1])
-	# ohne Berührung: die engste Stelle der Hauptwaffe um den Aufschlag merken (ab kontakt.ab_s, das Ausholen zählt nicht). Entfernt sie
-	# sich nach dem Soll-Aufschlag wieder, ohne zu berühren, oder läuft die Frist ab, spritzt es an dieser Stelle
-	var uhr: float = _stopp["uhr"]
-	if _stopp["phase"] != "suche" or uhr < float(r["ab_s"]):
+	# ohne Berührung: die engste Stelle der Hauptwaffe um den Aufschlag merken (ab kontakt.ab_s, das Ausholen zählt nicht)
+	if float(_stopp["uhr"]) < float(r["ab_s"]) or (jetzt["haupt"] as Array).is_empty():
+		_stopp["blut_naeher"] = false
 		return
-	var fern := INF
-	var naeher := false     # die Klinge kommt noch näher: der Aufschlag steht noch aus (Krogg: bis 0,24 s nach dem Soll-Aufschlag)
-	if not (jetzt["haupt"] as Array).is_empty():
-		if leib.is_empty():
-			leib = _stopp["ziel"].koerper()
-		var e: Array = _stopp_stelle(jetzt["haupt"], leib)
-		fern = e[0]
-		naeher = fern < float(_stopp["blut_fern"])
-		_stopp["blut_fern"] = fern
-		if fern < float(_stopp["blut_eng"]):
-			_stopp["blut_eng"] = fern
-			_stopp["blut_eng_stelle"] = e[1]
+	if leib.is_empty():
+		leib = _stopp["ziel"].koerper()
+	var e: Array = _stopp_stelle(jetzt["haupt"], leib)
+	_stopp["blut_naeher"] = float(e[0]) < float(_stopp["blut_fern"])     # die Klinge kommt noch näher: der Aufschlag steht noch aus (Krogg: bis 0,24 s nach dem Soll-Aufschlag)
+	_stopp["blut_fern"] = e[0]
+	if float(e[0]) < float(_stopp["blut_eng"]):
+		_stopp["blut_eng"] = e[0]
+		_stopp["blut_eng_stelle"] = e[1]
+
+
+## nach der Suche eines Bilds, wenn der Waffenhalt die Klinge nicht angehalten hat: entfernt sie sich nach dem Soll-Aufschlag wieder,
+## ohne zu berühren, oder läuft die Frist ab, spritzt es an der engsten Stelle (_blut_ohne_kontakt)
+func _blut_vorbei() -> void:
+	if _blut_cb.is_empty() or _stopp.is_empty() or _stopp["phase"] != "suche" or float(_stopp["uhr"]) < 0.0:
+		return
+	var b: Dictionary = _waffen_stopp_regel().get("blut", {})
+	var fern: float = _stopp["blut_fern"]
 	var knapp_vorbei: bool = fern != INF and float(_stopp["blut_eng"]) <= float(b["an_klinge_bis_m"]) and fern > float(_stopp["blut_eng"]) + float(b["vorbei_m"])
-	if uhr >= 0.0 and (knapp_vorbei or (uhr >= float(b["wartet_s"]) and not naeher and not wirkung_bei_kontakt())):
+	if knapp_vorbei or (float(_stopp["uhr"]) >= float(b["wartet_s"]) and not bool(_stopp["blut_naeher"]) and not wirkung_bei_kontakt()):
 		_blut_ohne_kontakt()
 
 
@@ -7444,7 +7450,7 @@ func waffe_stoppt(anlass: String, ziel: Variant, lands_ms: int) -> void:
 	if r.is_empty() or anim == null:
 		return
 	_stopp = {"regel": r, "ziel": ziel, "anlass": anlass, "phase": "suche", "uhr": -lands_ms / 1000.0, "rest": 0.0, "alt": [], "ort": position,
-			"nah": INF, "nah_t": 0.0, "ziel_halt": "", "blut": {}, "blut_alt": {}, "blut_frei": {}, "blut_weg": {}, "blut_ort": global_position, "blut_eng": INF, "blut_eng_stelle": Vector3.INF, "blut_fern": INF}
+			"nah": INF, "nah_t": 0.0, "ziel_halt": "", "blut": {}, "blut_alt": {}, "blut_frei": {}, "blut_weg": {}, "blut_ort": global_position, "blut_eng": INF, "blut_eng_stelle": Vector3.INF, "blut_fern": INF, "blut_naeher": false}
 	if anlass == "schild":
 		ziel.schild_fuehren(self, lands_ms)
 
@@ -7549,6 +7555,7 @@ func _stopp_bild(dt: float) -> void:
 			_stopp_ende()
 		elif _stopp["uhr"] >= float(r["ab_s"]) and String(anim.current_animation) == schlag_name:
 			_stopp_suche(dt, r)
+			_blut_vorbei()
 		else:
 			# bis die Suche beginnt, den Ort je Bild mitführen und das Ziel ohne Bewegung ansetzen: die Suche rechnet Vorstoß und Ziel
 			# aus dem Unterschied zum Bild davor weiter. Mit dem Ort vom Beginn des Schlags stand die Waffe im ersten Bild der Suche
@@ -7607,9 +7614,7 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 		for j in (n if i > 0 else 0):     # zwischen zwei gemessenen Stellungen geradlinig
 			var g := float(j + 1) / n
 			var f := (i - 1 + g) / n
-			var w_jetzt := _stopp_zwischen(vorher, waffe, g, gang_v * f)
-			var z_jetzt := _stopp_zwischen(wogegen, _stopp_weiter(alt, wogegen), f)
-			var nah := _stopp_luecke(w_jetzt, z_jetzt, ob[1])
+			var nah := _stopp_luecke(_stopp_zwischen(vorher, waffe, g, gang_v * f), _stopp_zwischen(wogegen, _stopp_weiter(alt, wogegen), f), ob[1])
 			var t := minf(t0 + lang * f, ende)
 			var vorbei: bool = _stopp["anlass"] != "ausweichen" and nah > float(_stopp["nah"]) and float(_stopp["nah"]) <= float(r["knapp_m"])
 			if nah > float(r["beruehrt_m"]) and not vorbei:
@@ -7628,10 +7633,15 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 			_stopp["phase"] = "halt"
 			_stopp["rest"] = float(r["halt_s"])
 			_ziel_halt()
-			# Auftrag 34: das Blut hier und jetzt, auch vor dem Soll-Aufschlag; steckt die Klinge seit dem ersten Schwung noch im
-			# Körper (blut_frei), ist es dieselbe Berührung
+			# Auftrag 34: das Blut hier und jetzt, auch vor dem Soll-Aufschlag, an der Klinge, wie das Bild sie zeigt (die Suche rechnet
+			# das Ziel voraus; gemessen 24.12.: bei Fledermaus und Egel steht die Klinge im Bild bis 0,21 m vor dem Körper). Zeigt das
+			# Bild keine Berührung, spritzt es erst, wenn eine kommt (_blut_bild), sonst am Ende des Schlags (_blut_ohne_kontakt).
+			# Steckt die Klinge seit dem ersten Schwung noch im Körper (blut_frei), ist es dieselbe Berührung
 			if not _blut_cb.is_empty() and bool(_stopp["blut_frei"].get("haupt", true)):
-				_blut_feuern("haupt", _stopp_stelle(w_jetzt, z_jetzt)[1])
+				var im_bild: Array = _stopp_stelle(_waffe_kapseln(true), _stopp["ziel"].koerper())
+				if float(im_bild[0]) <= float((_waffen_stopp_regel().get("blut", {}) as Dictionary).get("beruehrt_m", 0.0)):
+					_stopp["blut_frei"]["haupt"] = false
+					_blut_feuern("haupt", im_bild[1])
 			if float(_stopp["uhr"]) >= 0.0:
 				_kontakt_feuern()
 			if OS.get_environment("MESS") != "":
