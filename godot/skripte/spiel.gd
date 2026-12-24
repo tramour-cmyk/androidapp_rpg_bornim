@@ -63,6 +63,7 @@ func _ready() -> void:
 	add_child(licht)
 	wetter = Wetter.new()
 	add_child(wetter)
+	Wetter.von_selbst = Wetter.im_spiel(OS.get_cmdline_user_args(), DisplayServer.get_name())   # W3: im normalen Spiel regnet es von selbst
 	kamera = Kamera.new()
 	add_child(kamera)
 	ui = Steuerung.new()
@@ -1576,8 +1577,8 @@ func test_tat(was: String, mit: Array) -> void:
 		"bodenleben":   # Wilhelm (Chef 11.12., 11:02): Waldstreu, Moos, Streu, Krähen und Laub der Gebietskarten, gleich am Ort
 			BodenLeben.weiter()
 			if gebiet: BodenLeben.neu(gebiet)
-		"wetter":   # W3 (Quelle 10.12.): aus, Regen, Gewitter; kommt und geht weich
-			Wetter.art = ((int(Wetter.art) + 1) % Wetter.Art.size()) as Wetter.Art
+		"wetter":   # W3 (Quelle 10.12.): von selbst, aus, Schauer, Regen, Gewitter; kommt und geht weich
+			Wetter.weiter()
 			if wetter: wetter.blitz_in = minf(wetter.blitz_in, 2.0)   # nach dem Umschalten bald ein Blitz
 		"kampfeffekte":   # 806: Lichtschächte im Kampfort, ab dem nächsten Kampf (Bodennebel seit Test 277 aus)
 			KampfEffekte.an = not KampfEffekte.an
@@ -2203,6 +2204,7 @@ func _process(dt: float) -> void:
 			if karte.tuer(s) or zeichen_lesbar(s) or rast_kachel(s) != "" or kiste(s) != {}: ui.biete_an.callv(angebot(held.kachel))
 			else: _stoesst(s)
 	if rast_ort == "" and laden == null: zustand.uhr(dt)   # 390: in Rast und Laden steht die Uhr; die Rast stellt sie selbst weiter
+	Wetter.uhr(zustand.minuten, wetter.rng)   # W3: Regen von selbst nach der Spieluhr
 	licht_nach_uhr()
 	# 490: Monster ziehen, solange der Held frei unterwegs ist (Mode.Explore); Kraeuter wachsen bei Sonnenaufgang nach
 	if herde and not im_kampf and not ui.spricht() and rast_ort == "" and laden == null and not brett_offen and not get_tree().paused: herde.schritt(dt)
