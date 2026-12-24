@@ -59,7 +59,7 @@ Lyra sagt, Graks Leute haben Gefangene ins Moor gebracht. Wenn nur einer aus Bor
 
 `[41.garrick.mit.3]`
 
-Du kennst die Klinge, ich kenne die Wälder. Frag nicht lange. Ich komme mit.
+Du warst in der Höhle, ich kenne die Wälder. Frag nicht lange. Ich komme mit.
 
 `[41.garrick.mit.hinweis]` (Meldung danach) Jäger Garrick kommt mit.
 

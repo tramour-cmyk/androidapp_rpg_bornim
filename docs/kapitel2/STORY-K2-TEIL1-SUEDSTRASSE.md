@@ -106,9 +106,9 @@ EN: You're going south. Thought so.
 DE: Lyra sagt, Graks Leute haben Gefangene ins Moor gebracht. Wenn nur einer aus Bornim dabei ist, will ich da sein, wenn man ihn findet.
 EN: Lyra says Grak's men took prisoners into the moor. If even one of them is from Bornim, I want to be there when he's found.
 
-`[41.garrick.mit.3]` — Bestand
-DE: Du kennst die Klinge, ich kenne die Wälder. Frag nicht lange. Ich komme mit.
-EN: You know the blade, I know the woods. Don't ask. I'm coming along.
+`[41.garrick.mit.3]` — Bestand, geändert (Chef 24.12., über Bello: eine Fassung für alle Helden; vorher „Du kennst die Klinge, …“, das passt nicht zu einem Helden ohne Klinge)
+DE: Du warst in der Höhle, ich kenne die Wälder. Frag nicht lange. Ich komme mit.
+EN: You were in the cave, I know the woods. Don't ask. I'm coming along.
 
 `[41.garrick.mit.hinweis]` (Meldung) — Bestand
 DE: Jäger Garrick kommt mit.
