@@ -28,6 +28,13 @@ func _lauf() -> void:
 	pruefe(spiel.karte.id == "forest" and spiel.kampf == null and not spiel.im_kampf, "im Wald (Gebietskarte), kein Kampf: %s" % spiel.karte.id)
 	pruefe(spiel.karte.begehbar(spiel.held.kachel), "Held auf begehbarem Feld %s" % spiel.held.kachel)
 	pruefe(spiel.gebiet.find_child("Dorf_Netz", true, false) != null, "Waldnetz geladen")
+	# Rostock 24.12. (Build 332, Wald am A56): Kleines liegt in einem eigenen Netz und wirft keinen Schatten; das Waldnetz wirft weiter
+	var klein: Node = spiel.gebiet.find_child("Dorf_Klein", true, false)
+	var klein_zellen: Array = klein.find_children("Dorf_Klein_Z*", "MeshInstance3D", true, false) if klein else []
+	pruefe(not klein_zellen.is_empty(), "Netz des Kleinen (Dorf_Klein) in Zellen geladen")
+	pruefe(klein_zellen.all(func(z): return z.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF), "Kleines wirft keinen Schatten")
+	pruefe(spiel.gebiet.find_child("Dorf_Netz", true, false).find_children("Dorf_Netz_Z*", "MeshInstance3D", true, false).all(
+		func(z): return z.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON), "Waldnetz wirft Schatten")
 	# Garrick
 	var garrick = null
 	for l in spiel.leute.get_children():
