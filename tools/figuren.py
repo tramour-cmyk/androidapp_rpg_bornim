@@ -425,7 +425,7 @@ KLANG_GD = WURZEL / "godot/klang/klang.gd"
 ARENA_MASSE = {"hoehe": "hoehe_je_art", "kapsel": "kapsel_je_art", "angriffe": "angriffe_je_art", "reichweite": "reichweite_je_figur",
                "fernangriff": "fern_je_art", "gang": "gang_je_art", "startabstand": "startabstand"}
 # leute.json je Person (Prüfer G 11.12.: ein neuer oder umbenannter Schlüssel bricht laut ab)
-KOERPER = ["sex", "kind", "alt", "groesse", "statur", "bauch", "gang", "geh", "ruhe", "kopfhaltung", "arme", "gebeugt", "sitzt", "traegt"]
+KOERPER = ["sex", "kind", "alt", "groesse", "statur", "bauch", "gang", "geh", "ruhe", "kopfhaltung", "arme", "gebeugt", "sitzt", "steht", "traegt"]
 KLEIDUNG = ["kopf", "hemd", "sleeve", "rock", "pants", "umhang", "umhang_lang", "schuerze", "tabard", "latz", "schal", "tuch", "haut", "haar",
             "haar_unter", "frisur", "zopf", "bart", "bartlang", "reif", "sonne"]
 KAUFKOPF = ["kauf", "gesicht", "kopfform", "lang"]
