@@ -4230,6 +4230,15 @@
     "en": "Stoneskin"
    },
    "art": "trank",
+   "ding": {
+    "folge": 27,
+    "art": "POTION"
+   },
+   "kampftasche": {
+    "folge": 8,
+    "art": "trinken",
+    "regel": "Steinhaut"
+   },
    "platz": null,
    "stufe": 1,
    "preis": 40,
@@ -4251,6 +4260,15 @@
     "en": "Berserker Draught"
    },
    "art": "trank",
+   "ding": {
+    "folge": 28,
+    "art": "POTION"
+   },
+   "kampftasche": {
+    "folge": 9,
+    "art": "trinken",
+    "regel": "Berserkertrank"
+   },
    "platz": null,
    "stufe": 1,
    "preis": 40,
