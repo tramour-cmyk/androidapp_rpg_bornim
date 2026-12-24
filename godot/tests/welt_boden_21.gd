@@ -13,11 +13,17 @@ extends SceneTree
 # Grenzen: geprüft sind Knoten und Gelenke gegen die Netze des Orts. Ob die gezeichneten Sohlen aufliegen, zeigt erst der Bau mit
 # Kaufmodellen auf dem Bauserver (Figur aus held.bin oder Kaufkörper, je nach Daten). Braucht godot/daten wie im Bau (Orte, Leute,
 # Held); ohne gebaute Orte „ohne Bau-Daten“ und Ende 0. Aufruf im Ordner godot: --headless -s res://tests/welt_boden_21.gd
-# Maßgeblich ist die Zeile WELTBODEN21. GEGENPROBE=1 rechnet den Boden um GEGENPROBE_HUB tiefer (der Held schwebt dann überall: muss rot werden).
+# Reliefboden (Bello 24.12. nach Bauserver 51572624873, cave 10/18; Relief bestellt vom Chef 08.12., 4.3): steht der Fuß auf dem Boden
+# einer Höhle (Netze RELIEF_NETZ, wie gebiet.gd), darf er so tief stecken, wie das Relief bestellt ist (hoehle.json boden: relief_cm plus
+# steine_cm) plus die Ruhelage des Gelenks; Dinge, Herd, Dorfnetze und alle Orte ohne Relief behalten LUFT.
+# Auskunft, nicht sperrend: der Held auf jeder begehbaren Kachel jedes Orts (Zeilen „WELTBODEN21 AUSKUNFT“, Summe „WELTBODEN21 Auskunft“).
+# Maßgeblich ist die Zeile WELTBODEN21 … Fehler. GEGENPROBE=1 rechnet den Boden um GEGENPROBE_HUB tiefer (der Held schwebt dann überall: muss rot werden).
 const LUFT := 0.03     # m, Testwert (Bericht Offenbach 23.12.): gemessen 0,000 (Knoten) und höchstens 0,011 (Fußgelenk) über dem Boden;
                        # 0,03 ist die Höhe des Gelenks ball in der Ruhelage über der Sohle, mehr als das darüber oder darunter ist rot
 const STEHEN := 30     # Bilder nach dem Eintritt, bis die Bewegung „Stehen“ sicher läuft
 const GEGENPROBE_HUB := 0.1
+const RELIEF_NETZ := "Grund_"   # Boden der Höhle (hoehle.py, gebiet.gd fels „grund“)
+const RELIEF_DATEN := "res://../tools/blender348/v3/hoehle.json"
 
 var fehler := 0
 var tris := PackedVector3Array()      # Dreiecke des Orts, je drei Punkte, Weltlage
@@ -26,14 +32,21 @@ var herkunft := []                    # je Dreieck sein Netz (für die Meldung)
 var treffer: Node = null
 var grenze_oben := 0.0
 var hub := 0.0
+var relief := 0.0                     # m: bestelltes Relief des Bodens im jetzigen Ort (0 ohne Relief)
+var sperrend := true                  # falsch: Auskunft über alle Kacheln, zählt nicht als Fehler
+var auskunft := 0
+var alle_netze := false               # Auskunft: auch Netze, die der Nebel noch verbirgt
+var raster_netze := []                # Netze, aus denen das Raster gebaut ist
 
 func _initialize() -> void: _lauf.call_deferred()
 
 func pruefe(ok: bool, was: String) -> void:
-	if not ok: fehler += 1; print("FEHLER ", was)
+	if ok: return
+	if sperrend: fehler += 1; print("FEHLER ", was)
+	else: auskunft += 1; print("WELTBODEN21 AUSKUNFT ", was)
 
 func _netze(n: Node, aus: Array) -> void:
-	if n is MeshInstance3D and (n as MeshInstance3D).mesh != null and (n as MeshInstance3D).is_visible_in_tree(): aus.append(n)
+	if n is MeshInstance3D and (n as MeshInstance3D).mesh != null and (alle_netze or (n as MeshInstance3D).is_visible_in_tree()): aus.append(n)
 	for c in n.get_children(): _netze(c, aus)
 
 func baue_raster(g: Node) -> void:
@@ -42,6 +55,7 @@ func baue_raster(g: Node) -> void:
 	herkunft = []
 	var netze := []
 	_netze(g, netze)
+	raster_netze = netze
 	for mi in netze:
 		var f: PackedVector3Array = (mi as MeshInstance3D).mesh.get_faces()
 		var x: Transform3D = (mi as MeshInstance3D).global_transform
@@ -58,6 +72,12 @@ func baue_raster(g: Node) -> void:
 					var key := Vector2i(kx, kz)
 					if not raster.has(key): raster[key] = []
 					raster[key].append(nr)
+
+# Raster neu, wenn der Ort Netze nachgeladen oder freigegeben hat (Wald, Dorf: Stücke um den Helden)
+func raster_frisch(g: Node) -> void:
+	var netze := []
+	_netze(g, netze)
+	if netze != raster_netze or raster_netze.any(func(m): return not is_instance_valid(m)): baue_raster(g)
 
 # höchste Fläche unter grenze_oben an (x, z); null ohne Fläche
 func boden(p: Vector3) -> Variant:
@@ -120,9 +140,10 @@ func miss(spiel, wo: String, ziel: Vector2i) -> void:
 	var netz_fuss: String = treffer.name if bf != null else netz_held
 	if bf == null: bf = b
 	var df: float = fp[0] - bf - fp[2]
+	var tief: float = maxf(LUFT, relief + fp[2]) if netz_fuss.begins_with(RELIEF_NETZ) else LUFT   # Reliefboden: bestelltes Relief plus Ruhelage
 	print("FUSS %s: tiefstes Fußgelenk %.3f, Boden %.3f, Gelenk in Ruhelage %.3f, Abweichung %+.3f m" % [wo, fp[0], bf, fp[2], df])
 	# Meldung mit allen Werten: die Prüfzeile im Bau zeigt nur FEHLER-Zeilen (Bauserver 23.12., cave 10/18 ohne Ursache im Protokoll)
-	pruefe(df <= LUFT and df >= -LUFT, "%s: Fuß %+.3f m über dem Boden (schwebt oder steckt; Gelenk %s %.3f bei %s, Ruhelage %.3f, Boden unter dem Fuß %.3f aus %s, unter dem Knoten %.3f aus %s, Bewegung %s)" \
+	pruefe(df <= LUFT and df >= -tief, "%s: Fuß %+.3f m über dem Boden (schwebt oder steckt; Gelenk %s %.3f bei %s, Ruhelage %.3f, Boden unter dem Fuß %.3f aus %s, unter dem Knoten %.3f aus %s, Bewegung %s)" \
 			% [wo, df, fp[3], fp[0], Vector2(fp[1].x, fp[1].z), fp[2], bf, netz_fuss, b, netz_held, _bewegung(h)])
 
 # Boden unter der Mitte jeder begehbaren Kachel: tiefer als LUFT unter Höhe 0 schwebt der Held dort (rot); höher als LUFT steht dort ein
@@ -158,9 +179,13 @@ func _lauf() -> void:
 	var alle: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/karten.json"))
 	grenze_oben = float(alle["fuss_hoehe"][0])
 	if OS.get_environment("GEGENPROBE") == "1": hub = -GEGENPROBE_HUB
+	var rd = JSON.parse_string(FileAccess.get_file_as_string(RELIEF_DATEN)) if FileAccess.file_exists(RELIEF_DATEN) else null
+	var relief_hoehle: float = (float(rd["boden"]["relief_cm"]) + float(rd["boden"]["steine_cm"])) / 100.0 if rd is Dictionary else 0.0
+	print("RELIEF Höhle %.3f m (%s)" % [relief_hoehle, RELIEF_DATEN])
 	var spiel = load("res://spiel.tscn").instantiate()
 	root.add_child(spiel)
 	for i in STEHEN: await process_frame
+	relief = relief_hoehle if spiel.gebiet.info.get("hoehle", false) else 0.0
 	baue_raster(spiel.gebiet)
 	miss(spiel, "Start %s" % spiel.karte.id, spiel.held.kachel)
 	# Eingänge: Ziel jedes Ausgangs jeder Karte (je Ort und Kachel einmal)
@@ -176,6 +201,7 @@ func _lauf() -> void:
 		if not alle["karten"].has(e[0]): continue
 		spiel.betrete(e[0], e[1], e[2])
 		await process_frame
+		relief = relief_hoehle if spiel.gebiet.info.get("hoehle", false) else 0.0
 		if not orte.has(e[0]):
 			baue_raster(spiel.gebiet)
 			pruefe_kacheln(spiel.karte)
@@ -187,5 +213,27 @@ func _lauf() -> void:
 		miss(spiel, "%s %s nach %d Bildern" % [e[0], e[1], STEHEN], e[1])
 	for kid in alle["karten"]:
 		pruefe(orte.has(kid), "Ort %s hat keinen Eingang, nicht gemessen" % kid)
+	# Auskunft (Bello 24.12.): der Held auf jeder begehbaren Kachel jedes Orts, nicht sperrend
+	sperrend = false
+	alle_netze = true
+	var kacheln := 0
+	for kid in orte:
+		var e0: Array = eingaenge.values().filter(func(e): return e[0] == kid)[0]
+		spiel.betrete(kid, e0[1], e0[2])
+		for i in STEHEN: await process_frame
+		relief = relief_hoehle if spiel.gebiet.info.get("hoehle", false) else 0.0
+		baue_raster(spiel.gebiet)
+		var k: Karte = spiel.karte
+		for z in k.hoehe:
+			for x in k.breite:
+				var t := Vector2i(x, z)
+				if not k.begehbar(t) or spiel.leute_liste().any(func(l): return l.kachel == t): continue
+				spiel.held.setze(t, "DOWN")
+				for i in 4: await process_frame
+				raster_frisch(spiel.gebiet)
+				miss(spiel, "%s %s" % [kid, t], t)
+				kacheln += 1
+	sperrend = true
+	print("WELTBODEN21 Auskunft: %d Funde auf %d begehbaren Kacheln (nicht sperrend)" % [auskunft, kacheln])
 	print("WELTBODEN21 %d Fehler in %d Orten, %d Eingängen" % [fehler, orte.size(), eingaenge.size()])
 	quit(1 if fehler else 0)
