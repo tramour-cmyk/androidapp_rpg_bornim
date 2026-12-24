@@ -44,6 +44,7 @@ var schlagbaum := {}                   # Anstossen am Schlagbaum (Game.barrier),
 var fuesse_karte := {}                 # Vector2i -> PackedVector2Array: belegte Zellen (Karte „fuesse“, gemessen)
 var zelle := TS                        # m: Seite einer Zelle der Fuesse (TS / fuss_raster)
 var leib := 0.0                        # m: so weit bleibt die Koerpermitte vom Fuss eines Dings (karten.json „leib“)
+var kopf := 0.0                        # m: Kopfhoehe eines Menschen (karten.json fuss_hoehe[1], fuesse.py KOPF); Tippen auf Leute (spiel.gd person_bei)
 
 # flaggen: der Spielstand (Zustand.flaggen, geteilt), vor dem Wegnetz, damit offene Schlagbaeume und Tore darin begehbar sind
 static func lade(karte_id: String, flaggen_: Dictionary = {}) -> Karte:
@@ -54,6 +55,7 @@ static func lade(karte_id: String, flaggen_: Dictionary = {}) -> Karte:
 	k.kacheln = alle["kacheln"]
 	k.gehen = float(alle["gehen"]); k.laufen = float(alle["laufen"]); k.busch_schritt = float(alle["busch_schritt"])
 	k.schlagbaum = alle["schlagbaum"]
+	k.kopf = float(alle["fuss_hoehe"][1])
 	k.daten = alle["karten"][karte_id]
 	for id in alle["karten"]: namen[id] = alle["karten"][id]["name"]
 	tagesablauf = alle.get("tagesablauf", {})

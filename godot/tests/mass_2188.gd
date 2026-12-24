@@ -361,6 +361,11 @@ const KOERPER_AB := 0.075
 ## (er liegt hinter dem Schild). Knochen und Dicke wie figur.gd MENSCH_KAPSELN
 const GLIEDER := [["calf_l", "foot_l", 0.06], ["calf_r", "foot_r", 0.06], ["upperarm_r", "lowerarm_r", 0.06], ["lowerarm_r", "hand_r", 0.05]]
 const GLIEDER_OHNE_SCHILD := [["upperarm_l", "lowerarm_l", 0.06], ["lowerarm_l", "hand_l", 0.05]]
+const BEINE_SONST := {
+	"skeleton": [["SkeletonKnight_ L Thigh", "SkeletonKnight_ L Calf", 0.08], ["SkeletonKnight_ R Thigh", "SkeletonKnight_ R Calf", 0.08],
+		["SkeletonKnight_ L Calf", "SkeletonKnight_ L Foot", 0.06], ["SkeletonKnight_ R Calf", "SkeletonKnight_ R Foot", 0.06]],
+	"zombie": [["thigh_l", "calf_l", 0.08], ["thigh_r", "calf_r", 0.08], ["calf_l", "foot_l", 0.06], ["calf_r", "foot_r", 0.06]],
+}
 const MAUL_SEIT := 0.15     # so weit seitlich der Mitte zählt das Netz als Maul (Messvorschrift, aufschlag_438a.gd)
 
 
@@ -386,13 +391,16 @@ func _maul(o, hn: String, t: float) -> Array:
 func _glieder(o) -> Array:
 	var out := []
 	var sk := o._find(o.model, "Skeleton3D") as Skeleton3D
-	if sk == null or o.fighter.monster != null:
+	if sk == null:
 		return out
-	for c: Array in GLIEDER + ([] if o._ss() else GLIEDER_OHNE_SCHILD):
+	var s: float = absf(o.model.global_transform.basis.get_scale().x) if o.fighter.monster != null else 1.0
+	var liste: Array = GLIEDER + ([] if o._ss() else GLIEDER_OHNE_SCHILD) if o.fighter.monster == null \
+			else BEINE_SONST.get(String(o.fighter.monster.get("id", "")), [])
+	for c: Array in liste:
 		var i0 := sk.find_bone(c[0])
 		var i1 := sk.find_bone(c[1])
 		if i0 >= 0 and i1 >= 0:
-			out.append([sk.global_transform * sk.get_bone_global_pose(i0).origin, sk.global_transform * sk.get_bone_global_pose(i1).origin, float(c[2])])
+			out.append([sk.global_transform * sk.get_bone_global_pose(i0).origin, sk.global_transform * sk.get_bone_global_pose(i1).origin, float(c[2]) * s])
 	return out
 const BISS_BAHN_BILDER := 8.0
 const GANG_BILDER := 4     # 438a Teil 2: so viele Bilder des Gangs zählen mit ihrer Schnauze zur Spitze des Bisses
@@ -488,8 +496,9 @@ func _formj(art: String, o, halt: String) -> void:
 	var s: float = absf(o.model.global_transform.basis.get_scale().x) if o.fighter.monster != null else 1.0
 	var form := {"haltung": halt, "koerper": lok.call(_ziel(o, key, s), inv),
 		"kampf": {"schild": lok.call(o.schild_kapseln(), inv), "waffe": lok.call(o.klingen_kapseln() + o.stab_kapseln(), inv)}, "angriffe": {}}
-	if o.fighter.monster == null and not _glieder(o).is_empty():
-		form["glieder"] = lok.call(_glieder(o), inv)
+	var gl_ := _glieder(o)
+	if not gl_.is_empty():
+		form["glieder"] = lok.call(gl_, inv)
 	# 438a Teil 2 (Sokrates 12.12., 22:08: die gesenkte Klinge auch in der Ebene führen): wer die Klinge gegen Größere senkt
 	# (kampf/klinge_tief.gd, regeln/klinge.json), bekommt je Haltung zusätzlich „tief“: Waffe und Glieder mit gesenkter Klinge
 	var tief_an: bool = o.fighter.monster == null and o.get("klinge_tief") != null and o._in_hand() != null \

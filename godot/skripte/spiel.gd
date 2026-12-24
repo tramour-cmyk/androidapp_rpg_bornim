@@ -63,6 +63,7 @@ func _ready() -> void:
 	add_child(licht)
 	wetter = Wetter.new()
 	add_child(wetter)
+	Wetter.von_selbst = Wetter.im_spiel(OS.get_cmdline_user_args(), DisplayServer.get_name())   # W3: im normalen Spiel regnet es von selbst
 	kamera = Kamera.new()
 	add_child(kamera)
 	ui = Steuerung.new()
@@ -1254,7 +1255,8 @@ func tresen_kachel(a: Vector2i, b: Vector2i) -> Vector2i:
 	return Vector2i(-1, -1)
 
 # angetippt: wessen Bild (Fuesse bis Kopf, 0–1,8 m) dem Finger am naechsten ist (Pruefer: ein Tippen auf den Kopf traf den
-# Boden 1–1,5 m hinter der Figur)
+# Boden 1–1,5 m hinter der Figur). Plan 2.1 (welt_tippen_21, Bauserver 23.12.: Krogg 2,75 m, Grak, Grimmzahn): groessere Figuren bis
+# zu ihrem gezeichneten Scheitel (Leute.kopfhoehe), Menschen und Kleinere wie bisher bis Karte.kopf (karten.json fuss_hoehe[1])
 func person_bei(sp: Vector2) -> Leute:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null: return null
@@ -1263,8 +1265,14 @@ func person_bei(sp: Vector2) -> Leute:
 	for l in leute_liste():
 		if cam.is_position_behind(l.position): continue
 		var a := cam.unproject_position(l.position)
-		var b := cam.unproject_position(l.position + Vector3(0, 1.8, 0))
+		var b := cam.unproject_position(l.position + Vector3(0, maxf(karte.kopf, l.kopfhoehe()), 0))
 		var d := Geometry2D.get_closest_point_to_segment(sp, a, b).distance_to(sp)
+		# Plan 2.1 (welt_tippen_21, Bauserver 24.12.): ein Monster der Geschichte (Grimmzahn) ist lang und steht nicht über seinem Knoten,
+		# darum zählt bei ihm auch jede Kapsel seines Leibs in der jetzigen Haltung (kampf/figur.gd kapseln)
+		if l.monster and l.modell.has_method("kapseln"):
+			for c in l.modell.kapseln():
+				if cam.is_position_behind(c[0]) or cam.is_position_behind(c[1]): continue
+				d = minf(d, Geometry2D.get_closest_point_to_segment(sp, cam.unproject_position(c[0]), cam.unproject_position(c[1])).distance_to(sp))
 		if d < best_d and spricht_was(l): best_d = d; best = l
 	return best
 
@@ -1569,8 +1577,8 @@ func test_tat(was: String, mit: Array) -> void:
 		"bodenleben":   # Wilhelm (Chef 11.12., 11:02): Waldstreu, Moos, Streu, Krähen und Laub der Gebietskarten, gleich am Ort
 			BodenLeben.weiter()
 			if gebiet: BodenLeben.neu(gebiet)
-		"wetter":   # W3 (Quelle 10.12.): aus, Regen, Gewitter; kommt und geht weich
-			Wetter.art = ((int(Wetter.art) + 1) % Wetter.Art.size()) as Wetter.Art
+		"wetter":   # W3 (Quelle 10.12.): von selbst, aus, Schauer, Regen, Gewitter; kommt und geht weich
+			Wetter.weiter()
 			if wetter: wetter.blitz_in = minf(wetter.blitz_in, 2.0)   # nach dem Umschalten bald ein Blitz
 		"kampfeffekte":   # 806: Lichtschächte im Kampfort, ab dem nächsten Kampf (Bodennebel seit Test 277 aus)
 			KampfEffekte.an = not KampfEffekte.an
@@ -2196,6 +2204,7 @@ func _process(dt: float) -> void:
 			if karte.tuer(s) or zeichen_lesbar(s) or rast_kachel(s) != "" or kiste(s) != {}: ui.biete_an.callv(angebot(held.kachel))
 			else: _stoesst(s)
 	if rast_ort == "" and laden == null: zustand.uhr(dt)   # 390: in Rast und Laden steht die Uhr; die Rast stellt sie selbst weiter
+	Wetter.uhr(zustand.minuten, wetter.rng)   # W3: Regen von selbst nach der Spieluhr
 	licht_nach_uhr()
 	# 490: Monster ziehen, solange der Held frei unterwegs ist (Mode.Explore); Kraeuter wachsen bei Sonnenaufgang nach
 	if herde and not im_kampf and not ui.spricht() and rast_ort == "" and laden == null and not brett_offen and not get_tree().paused: herde.schritt(dt)

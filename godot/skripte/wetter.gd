@@ -10,6 +10,8 @@ extends Node3D
 # die Spuren bleiben. Signatur: der Blitz steht im Bild (am oberen Rand) und sein Licht kommt von ihm; Regen, Spritzer und Ringe
 # werden nachts so dunkel wie die Nacht, nie heller ohne Quelle. Zahlen in daten/wetter.json.
 # Erst ein Schalter im Testmodus („Wetter“: aus, Regen, Gewitter), damit die Bildrate am A56 gemessen werden kann.
+# W3 „Wetter im normalen Spiel“ (Release-Plan Kapitel 1, Block A; Chef 24.12. über Bello): im normalen Spiel regnet es von selbst
+# (von_selbst, uhr), Regel wie alt Game.tickClock, Zahlen in daten/wetter.json „von_selbst“; der Testschalter stellt es von Hand.
 
 const DATEN := "res://daten/wetter.json"
 const WFX := "res://addons/weather_fx/"
@@ -20,7 +22,10 @@ const SPUR_SHADER := "res://shader/spuren.gdshader"
 # Schauer oder es wird halt heftig, aber nicht … von einer Sekunde auf die andere Vollregen“: Stufen in daten/wetter.json „stufen“,
 # jeder Wechsel gleitet in „ein_s“ / „aus_s“ je ganzer Stärke
 enum Art { AUS, SCHAUER, REGEN, GEWITTER }
-static var art := Art.AUS                 # Testschalter (testmodus.gd „Wetter“), nicht gespeichert
+static var art := Art.AUS                 # was es gerade soll: von selbst (uhr) oder vom Testschalter (weiter), nicht gespeichert
+static var von_selbst := false            # W3: es regnet von selbst; spiel.gd stellt es im normalen Spiel an (im_spiel)
+static var rest_min := 0                  # wie viele Spielminuten der Regen von selbst noch dauert (alt Game.rainLeft)
+static var _minute := -1                  # Spieluhr beim letzten Ruf von uhr
 static var stand := 0.0                   # wie stark es gerade regnet, 0 bis 1 (alt Game.rainLevel), für Klang und Licht
 static var jetzt: Wetter = null
 static var _d := {}
@@ -81,7 +86,8 @@ static func da() -> bool:
 static func truebe(was: String) -> float:
 	var d := daten()
 	if d.is_empty() or jetzt == null or not jetzt.draussen: return 0.0
-	return float(d["truebe"][was]) * stand
+	var t: Dictionary = d["truebe"]
+	return float(t[was]) * minf(stand, 1.0) + float(t.get("heftig", {}).get(was, 0.0)) * heftig()
 
 ## Pegel der Regenschleife (klang.gd), draußen
 ## 0 bis 1: wie weit der Regen über „Regen“ hinaus zum Gewitter geworden ist (stufen REGEN bis GEWITTER)
@@ -102,6 +108,48 @@ static func regen_pegel() -> float:
 static func regen_hoechst() -> float:
 	var d := daten()
 	return 0.0 if d.is_empty() else float(d["klang"]["regen"]) * float(d["stufen"]["GEWITTER"])
+
+## W3: ob das Wetter von selbst läuft: im normalen Spiel, nicht in Probeläufen am Rechner (Bilder, Filme, Tests ohne Fenster), wie
+## spiel.gd das Hauptmenü entscheidet; so bleibt es in allen Tests und Bildläufen klar, bis sie selbst Wetter stellen
+static func im_spiel(args: PackedStringArray, anzeige: String) -> bool:
+	return args.is_empty() and anzeige != "headless"
+
+## W3 Regen von selbst (alt Game.tickClock): spiel.gd ruft es nach der Spieluhr (minuten des Tages). Der Regen dauert rest_min
+## Spielminuten, auch über Rast und Schlaf hinweg (die Uhr springt, die Zeit vergeht); zu jeder vollen Stunde, wenn es trocken ist,
+## fängt es mit Chance 1 zu eins_zu an: Dauer aus dauer_min, Art nach den Gewichten in arten. Kommen und Gehen bleibt weich (_process).
+static func uhr(minuten: int, r: RandomNumberGenerator) -> void:
+	var vor := _minute
+	_minute = minuten
+	var d: Dictionary = daten().get("von_selbst", {})
+	if not von_selbst or d.is_empty() or vor < 0 or vor == minuten: return
+	var vergangen := posmod(minuten - vor, 24 * 60)
+	if rest_min > 0:
+		rest_min = maxi(rest_min - vergangen, 0)
+		if rest_min == 0: art = Art.AUS
+	if vergangen != 1 or minuten % 60 != 0 or rest_min > 0 or r.randi_range(1, int(d["eins_zu"])) != 1: return
+	var dm: Array = d["dauer_min"]
+	rest_min = r.randi_range(int(dm[0]), int(dm[1]))
+	var arten: Dictionary = d["arten"]
+	var summe := 0.0
+	for a in arten: summe += float(arten[a])
+	var wurf := r.randf() * summe
+	for a in arten:
+		wurf -= float(arten[a])
+		if wurf < 0.0 or a == arten.keys()[-1]:
+			art = Art[a]
+			break
+
+## W3 Testschalter „Wetter“ (spiel.gd test_tat), reihum: von selbst, klar, Schauer, Regen, Gewitter; von Hand gestellt bleibt es so
+static func weiter() -> void:
+	rest_min = 0
+	if von_selbst:
+		von_selbst = false
+		art = Art.AUS
+	elif int(art) == Art.size() - 1:
+		von_selbst = true
+		art = Art.AUS
+	else:
+		art = (int(art) + 1) as Art
 
 ## für R8 lightning.gd und splash.gd
 func get_camera() -> Camera3D:

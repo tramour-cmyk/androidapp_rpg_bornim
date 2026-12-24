@@ -250,7 +250,35 @@
   }
  },
  "dorftiere": {
-  "_quelle": "je Tier: name {de, en}; nur freigegebene Texte. 161 Schritt 3 (Salzwedel 17.12., früher leute.gd DORFTIERE, TIERPAUSE, FLIEHEN): pause [von, bis] s zwischen zwei Schritten und fressen (Anteil Fressen statt Stehen; Hühner picken oft, das Rind grast lange); flieht: rennt vor dem Helden weg (591, Chef 05.11., Build 266: „Hühner und Kaninchen sollten grundsätzlich weglaufen“); stellen {Karte: [[x, y]]}: feste Plätze (Chef 28.10., 16:12: Rind vorerst ganz weg, südlich des Flusses eine Ziege statt drei, abseits von Brücke und Weg; Kaninchen am Westrand und am Nordufer); Hühner stehen an jedem Heuballen (leute.gd dorftiere())",
+  "_quelle": "je Tier: name {de, en}; nur freigegebene Texte. 161 Schritt 3 (Salzwedel 17.12., früher leute.gd DORFTIERE, TIERPAUSE, FLIEHEN): pause [von, bis] s zwischen zwei Schritten und fressen (Anteil Fressen statt Stehen; Hühner picken oft, das Rind grast lange); flieht: rennt vor dem Helden weg (591, Chef 05.11., Build 266: „Hühner und Kaninchen sollten grundsätzlich weglaufen“); stellen {Karte: [[x, y]]}: feste Plätze (Chef 28.10., 16:12: Rind vorerst ganz weg, südlich des Flusses eine Ziege statt drei, abseits von Brücke und Weg; Kaninchen am Westrand und am Nordufer); Hühner stehen an jedem Heuballen (leute.gd dorftiere()). Gasthaus-Katze (katze): Eigenbau in godot/figuren/gasthaus_katze.glb + katze-info.json (Modul gasthausleben.gd), CC0-1.0-Katzenlaute seit Auftrag 28 (24.12.).",
+  "katze": {
+   "name": {
+    "de": "Katze",
+    "en": "Cat"
+   },
+   "pause": [
+    10.0,
+    16.0
+   ],
+   "fressen": 0.0,
+   "flieht": false,
+   "stellen": {
+    "inn": [
+     [
+      5,
+      2
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      6,
+      3
+     ]
+    ]
+   }
+  },
   "huhn": {
    "name": {
     "de": "Huhn",
@@ -315,6 +343,66 @@
       24
      ]
     ]
+   }
+  },
+  "hund": {
+   "name": {
+    "de": "Hund",
+    "en": "Dog"
+   },
+   "pause": [
+    4.0,
+    9.0
+   ],
+   "fressen": 0.0,
+   "flieht": false,
+   "einzeln": true,
+   "stellen": {
+    "village": [
+     [
+      24,
+      10
+     ],
+     [
+      30,
+      7
+     ],
+     [
+      19,
+      9
+     ]
+    ]
+   },
+   "verhalten": {
+    "schlaf_s": [
+     10.0,
+     16.0
+    ],
+    "sitz_s": [
+     2.5,
+     4.5
+    ],
+    "wedel_s": [
+     2.0,
+     3.5
+    ],
+    "steh_s": [
+     1.5,
+     3.0
+    ],
+    "warte_blockiert_s": 0.5,
+    "schlaf_blick": [
+     0.4,
+     -0.8,
+     0.2
+    ],
+    "wedel_abstand": 2.5,
+    "dauern": {
+     "Aufstehen": 2.5,
+     "Strecken": 2.5,
+     "Hinsetzen": 0.967,
+     "Hinlegen": 2.0
+    }
    }
   }
  },
@@ -595,6 +683,10 @@
    "rost": {
     "de": "Rost",
     "en": "Rust"
+   },
+   "rot": {
+    "de": "Rot",
+    "en": "Ginger"
    },
    "schild": {
     "de": "Schild",

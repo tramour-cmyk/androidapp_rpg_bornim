@@ -77,6 +77,21 @@
 			"dreh_rad_je_s": 0.45,
 			"dreh_tempo_min": 0.4,
 			"zurueck_nach_s": 1.0
+		},
+		"Sitz_Trinken": {
+			"_": "W12: Borin hebt im Sitzen den Becher (leute.gd sitzen, sitz_ruhe)",
+			"basis": "Sitzen",
+			"arme": "trinken_sitz"
+		},
+		"Wischen": {
+			"_": "W12: Rowena wischt den Tresen vor sich; vor_kachel: nur auf der eigenen Kachel und wenn die Kachel in Blickrichtung so heißt (leute.gd ruhe_hier)",
+			"basis": "Ruhe_Tresen",
+			"arme": "wischen",
+			"schleifen": [
+				1,
+				2
+			],
+			"vor_kachel": "COUNTER"
 		}
 	},
 	"nacht": {
@@ -121,6 +136,8 @@
 		"spaeh_bogen_m": 0.3,
 		"blende_s_je": {
 			"spaehen": 0.8,
+			"trinken_sitz": 0.9,
+			"wischen": 0.6,
 			"ruf_hand": 0.35
 		},
 		"aufrichten_grad_je_s": 40,
@@ -140,6 +157,24 @@
 		"glut_r_m": 0.02,
 		"stock_griff_m": 0.08,
 		"becher_unten_anteil": 0.85,
+		"sitz_trinken_tief_m": 0.1,
+		"sitz_trinken_vor_m": 0.2,
+		"sitz_trinken_quer_m": 0.03,
+		"sitz_trinken_ellbogen_quer": 0.8,
+		"wisch_s": 1.4,
+		"wisch_hoch_m": 0.16,
+		"wisch_vor_m": 0.5,
+		"wisch_tiefe_m": 0.04,
+		"wisch_quer_m": 0.12,
+		"wisch_weite_m": 0.16,
+		"wisch_ellbogen_ab": 0.4,
+		"lappen_m": [
+			0.2,
+			0.012,
+			0.16
+		],
+		"lappen_farbe": "8a8270",
+		"lappen_unter_m": 0.03,
 		"ruf_hoch_m": 0.1,
 		"ruf_vor_m": 0.15,
 		"ruf_quer_m": 0.3,
@@ -156,5 +191,16 @@
 	},
 	"blende_je": {
 		"Ruhe_Trinken": 0.8
+	},
+	"sitz_ruhe": {
+		"_": "W12: wer sitzt, zieht ab und zu diese Ruhe: pause_s Sekunden dazwischen von bis, dauer_s wie lange",
+		"borin": {
+			"ruhe": "Sitz_Trinken",
+			"pause_s": [
+				6.0,
+				12.0
+			],
+			"dauer_s": 3.2
+		}
 	}
 }
