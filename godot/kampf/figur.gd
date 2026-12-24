@@ -7436,42 +7436,61 @@ func _blut_vorbei() -> void:
 	var knapp_vorbei: bool = fern != INF and float(_stopp["blut_eng"]) <= float(b["an_klinge_bis_m"]) and fern > float(_stopp["blut_eng"]) + float(b["vorbei_m"])
 	# ein später Schwung wartet auch, wenn die Klinge erst knapp vorbeigeht (gemessen 24.12., Dolch SS_SwordAttack1 gegen den Goblin:
 	# erster Schwung 0,06 s nach dem Soll-Aufschlag knapp vorbei, Berührung 0,5 s später)
-	if not _spaeter_schwung() and (knapp_vorbei or (float(_stopp["uhr"]) >= float(b["wartet_s"]) and not bool(_stopp["blut_naeher"]))):
-		# kommt die Berührung nach der Bewegung des Schlags erst noch, wartet es darauf (gemessen 24.12., Krogg schlägt nach einer
-		# Parade: Soll-Aufschlag 7 Bilder vor der Berührung, die Keule hob sich da noch); bleibt sie dann aus, spritzt es ohne sie
-		if not _stopp.has("kommt_t"):
-			_stopp["kommt_t"] = _beruehrung_kommt(float(b["voraus_schritt_s"]), float(b["beruehrt_m"]))
-		if float(_stopp["kommt_t"]) >= 0.0 and anim.current_animation_position <= float(_stopp["kommt_t"]) + float(b["voraus_schritt_s"]):
+	if _spaeter_schwung() or not (knapp_vorbei or not bool(_stopp["blut_naeher"])):
+		return
+	# kommt die Berührung nach der Bewegung des Schlags erst noch, wartet es darauf (gemessen 24.12., Krogg schlägt nach einer
+	# Parade: Soll-Aufschlag 7 Bilder vor der Berührung, die Keule hob sich da noch); bleibt sie dann aus, spritzt es ohne sie.
+	# Die Vorausmessung läuft ab dem Soll-Aufschlag über mehrere Bilder (_voraus_messen), bis dahin fällt keine Entscheidung
+	var fertig := _voraus_messen(b)
+	if not (knapp_vorbei or float(_stopp["uhr"]) >= float(b["wartet_s"])):
+		return
+	if float(_stopp["kommt_t"]) >= 0.0:
+		if anim.current_animation_position <= float(_stopp["kommt_t"]) + float(b["voraus_schritt_s"]):
 			return
-		_blut_ohne_kontakt()
+	elif not fertig:
+		return
+	_blut_ohne_kontakt()
 
 
-## Zeit in der Bewegung des Schlags (s), zu der die Hauptwaffe den Körper des Ziels noch berührt (näher als [nah_m]), wenn der Schlag
-## weiterläuft und Ziel und Vorstoß bleiben, wo sie sind; -1: nicht mehr. Der Schlag wird dazu in Schritten von [schritt_s] voraus
-## gestellt und gemessen (wie _stopp_suche), danach steht alles wie vorher
-func _beruehrung_kommt(schritt_s: float, nah_m: float) -> float:
+## Misst voraus, ob die Hauptwaffe den Körper des Ziels noch berührt (näher als blut.beruehrt_m), wenn der Schlag weiterläuft und
+## Ziel und Vorstoß bleiben, wo sie sind: der Schlag wird in Schritten von blut.voraus_schritt_s voraus gestellt und gemessen (wie
+## _stopp_suche), danach steht alles wie vorher. Je Bild höchstens blut.voraus_schritte_je_bild Schritte (Rechenzeit, gemessen
+## 24.12.: 0,1 bis 0,35 ms je Schritt am Rechner), bis blut.voraus_s nach dem ersten Aufruf. _stopp["kommt_t"]: Zeit in der Bewegung,
+## zu der sie berührt, sonst -1. Gibt true, wenn die Messung fertig ist
+func _voraus_messen(b: Dictionary) -> bool:
+	if not _stopp.has("kommt_t"):
+		_stopp["kommt_t"] = -1.0
+		_stopp["voraus_t"] = anim.current_animation_position
+		_stopp["voraus_bis"] = anim.current_animation_position + float(b["voraus_s"])
+	if float(_stopp["kommt_t"]) >= 0.0:
+		return true
+	var schritt_s: float = b["voraus_schritt_s"]
 	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
 	if sk == null or schritt_s <= 0.0 or String(anim.current_animation) != schlag_name:
-		return -1.0
-	var leib: Array = _stopp["ziel"].koerper()
+		return true
+	var bis: float = minf(float(_stopp["voraus_bis"]), anim.get_animation(schlag_name).length)
 	var t0: float = anim.current_animation_position
-	var ende: float = anim.get_animation(schlag_name).length
+	var t: float = maxf(float(_stopp["voraus_t"]), t0) + schritt_s
+	if t > bis:
+		return true
+	var leib: Array = _stopp["ziel"].koerper()
 	var s_alt := _schichten_sichern(sk)
-	var kommt := -1.0
 	_in_schichten += 1
-	var t := t0 + schritt_s
-	while t <= ende:
+	for i in int(b["voraus_schritte_je_bild"]):
+		if t > bis:
+			break
 		anim.seek(t, true, true)
 		_schichten_rufe_neu += 1
 		_schichten_anwenden(sk)
-		if float(_stopp_stelle(_waffe_kapseln(true), leib)[0]) <= nah_m:
-			kommt = t
+		if float(_stopp_stelle(_waffe_kapseln(true), leib)[0]) <= float(b["beruehrt_m"]):
+			_stopp["kommt_t"] = t
 			break
 		t += schritt_s
+	_stopp["voraus_t"] = t - schritt_s
 	anim.seek(t0, true, true)
 	_schichten_zurueck(sk, s_alt)
 	_in_schichten -= 1
-	return kommt
+	return float(_stopp["kommt_t"]) >= 0.0 or t > bis
 
 
 ## Waffe der Nebenhand eines Gegners (Netz „Nebenhand“, Goblin mit Helm) als Strecken [a, b, r] ab der wirksamen Klinge; sie hält den
