@@ -1,6 +1,8 @@
 # Kampf · Build 332 · Version folgt · Neuer Kampf am Handy · PR folgt
 Kampf · Gemini-Kampf, Rendsburg, Offenbach, Osnabrück, Passau · Bau · Stuttgart · 24.12., 12:53 · APK folgt
 
+Gegengelesen: Bello (vormals Sokrates), 24.12., 12:55, an fb3ab6749a; Auflage 332.7 einheitlicher Gegnername.
+
 Auftrag: Chef 24.12., Release-Plan Kapitel 1, Entscheidung 1 („Nummer 1 ja, halte das nach.“ zur Frage „Handy-Testbuild jetzt auf heutigem `main`?“). Chef 23.12. im Chat an Sokrates: „Ja, das können wir so machen und wir können ja da auch dann konkret für mich in einem Testbild einfach Prüfungen vorsehen, damit ich das auch mal sehen kann und spielen kann. Dann sehe ich doch am besten, ob es klappt oder nicht klappt.“ Darum Bewegung hier als Handy-Zeilen: der Chef will sie spielen.
 
 Testbuild = `main` und nur diese Prüfliste dazu. Die Liste prüft nur den Kampf; Menüs, Laden-Leiste, Thessas Platz, Dorfnebel, Tempelbilder und Englisch sind am Bild abgenommen und kein Prüfpunkt.
@@ -15,7 +17,7 @@ Ein Weg: über Build 331 installieren; im Reiter „Test“ zuerst „Bildrate�
 | 332.4 | Kampf | 2.3 (10) | Handy | Zeile 332.4 → „Lage herstellen“ (Grak, Lichtung); Grak zuschlagen lassen | Graks Axtkopf trifft dort, wo man es sieht | Axt geht sichtbar vorbei und trifft trotzdem, oder umgekehrt |
 | 332.5 | Kampf | 2.3 | Handy | Zeile 332.5 → „Lage herstellen“ (Ratten, Lichtung, Langschwert); zuschlagen | Gegen flache Gegner schlägt der Held von oben und trifft | Hieb geht über die Ratte hinweg |
 | 332.6 | Kampf | 2.3 (10) | Handy | Zeile 332.6 → „Lage herstellen“ (Schamanen, Lichtung); die Schamanen angreifen lassen | Der Schamane zaubert statt mit dem Stab zu schlagen; der Feuerbolzen kommt aus der Stabspitze | Stabschlag aus der Ferne; Bolzen entsteht in der Luft |
-| 332.7 | Kampf | 2.3 (10) | Handy | Zeile 332.7 → „Lage herstellen“ (drei Wiedergänger, Höhle); zuschlagen | Das Skelett hebt die Klinge und fängt den Schlag | Skelett steht starr; Schlag geht durch die Klinge |
+| 332.7 | Kampf | 2.3 (10) | Handy | Zeile 332.7 → „Lage herstellen“ (drei Wiedergänger, Höhle); zuschlagen | Der Wiedergänger hebt die Klinge und fängt den Schlag | Wiedergänger steht starr; Schlag geht durch die Klinge |
 | 332.8 | Kampf | 2.3 (10) | Handy | Zeile 332.8 → „Lage herstellen“ (Krogg, Halle); Krogg zuschlagen lassen | Krogg trifft im Hinschlag, nicht erst beim Zurückziehen | Treffer kommt sichtbar zu spät |
 | 332.9 | Kampf | 2.3 (7) | Handy | Zeile 332.9 → „Lage herstellen“ (Wölfe, Lichtung, Kurzbogen); schießen | Rückläufer 331.15: Der Held hält den Bogen richtig, Sehne zum Schützen | Sehne zeigt vom Körper weg |
 | 332.10 | Kampf | 2.3 | Handy | Zeile 332.10 → „Lage herstellen“ (Wölfe, Felsen); drei Runden abwarten | Fund aus 331: Auch der hintere Wolf findet einen Weg und greift an; steht ein Wolf zu nah, tritt er sichtbar einen Schritt zurück | Ein Wolf tippelt hinter dem Rudel auf der Stelle |
