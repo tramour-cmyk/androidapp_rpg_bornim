@@ -8,6 +8,8 @@ extends SkeletonModifier3D
 #   spaehen:  die rechte Hand flach vor der Stirn, Ellbogen hoch und aussen; der Kopf schwenkt darunter (alt PEER)
 #   stochern: der rechte Arm stoesst einen Stock in die Glut vor ihm, kurz und wiederholt (alt STOKE, Stock wie dort)
 #   trinken:  ueber Ruhe_Trinken ein Becher in der rechten Hand, der Kopf neigt sich zurueck, wenn die Hand am Mund ist
+#   trinken_sitz: W12 (Release-Plan Block A; Chef 23.12., 11:17: Borin soll eine Trinkbewegung bekommen): ueber Sitzen hebt die
+#             rechte Hand den Becher an den Mund, der Kopf neigt sich zurueck, dann sinkt die Hand wieder
 # 11.12. Bildpruefer: Richtungen allein zeigten „ins Leere“ und „Hand an der Nase“; jetzt Zielpunkte mit Ellbogen (zwei Knochen).
 # Zahlen in daten/ruhe.json „arme“.
 
@@ -59,11 +61,11 @@ func _process_modification_with_delta(delta: float) -> void:
 	var gross := smoothstep(0.2, 1.0, w)   # Stock und Becher wachsen mit der Pose aus der Hand und schwinden mit ihr (Bildpruefer: „plötzlich da“)
 	if stock: stock.visible = _zeige == "stochern" and gross > 0.02
 	# der Becher waechst beim Greifen aus der Hand, beim Wegstecken bleibt er gross, bis die Hand am Guertel ist (Sokrates 11:12)
-	var becher_k := gross if pose == "trinken" else (1.0 if w > _zahl("becher_weg_w", 0.15) else 0.0)
+	var becher_k := gross if pose in ["trinken", "trinken_sitz"] else (1.0 if w > _zahl("becher_weg_w", 0.15) else 0.0)
 	if _zeige == "trinken_hand":   # die Flasche kommt am Guertel in die Hand und verschwindet dort wieder
 		zug_t += maxf(delta, 0.0)
 		becher_k = smoothstep(tz("links_greif_s", 0.3), tz("links_greif_s", 0.3) + 0.15, zug_t) * (1.0 - smoothstep(tz("links_weg_s", 2.8), tz("links_weg_s", 2.8) + 0.15, zug_t))
-	if becher: becher.visible = _zeige in ["trinken", "trinken_hand"] and becher_k > 0.02
+	if becher: becher.visible = _zeige in ["trinken", "trinken_hand", "trinken_sitz"] and becher_k > 0.02
 	if _b.is_empty():
 		for n in ["upperarm_r", "lowerarm_r", "hand_r", "upperarm_l", "lowerarm_l", "hand_l", "Head", "spine_02", "spine_03", "pelvis"]:
 			_b[n] = sk.find_bone(n)
@@ -120,6 +122,17 @@ func _process_modification_with_delta(delta: float) -> void:
 			hg.basis = Basis(quer, deg_to_rad(_zahl("trinken_kopf_grad", 18.0)) * nah) * hg.basis
 			sk.set_bone_global_pose(_b["Head"], hg)
 			_becher(sk, (kopf - hand).normalized(), nah, becher_k)
+		"trinken_sitz":
+			var kopf := sk.get_bone_global_pose(_b["Head"]).origin
+			var ziel := kopf + (oben * -_zahl("sitz_trinken_tief_m", 0.1) + vorn * _zahl("sitz_trinken_vor_m", 0.2) + quer * _zahl("sitz_trinken_quer_m", 0.03)) * m
+			_greife(sk, "r", ziel, -oben + quer * _zahl("sitz_trinken_ellbogen_quer", 0.8), e)
+			var hand := sk.get_bone_global_pose(_b["hand_r"]).origin
+			var soll_nah := clampf((_zahl("trinken_nah_m", 0.40) - (hand - kopf).length() / m) / _zahl("trinken_nah_spanne_m", 0.12), 0.0, 1.0) * e
+			_nah = move_toward(_nah, soll_nah, delta / _zahl("trinken_kopf_s", 0.6))
+			var hg := sk.get_bone_global_pose(_b["Head"])
+			hg.basis = Basis(quer, deg_to_rad(_zahl("trinken_kopf_grad", 18.0)) * _nah) * hg.basis
+			sk.set_bone_global_pose(_b["Head"], hg)
+			_becher(sk, (kopf - hand).normalized(), _nah, becher_k)
 		"trinken_hand":
 			# Chef 14.12., 22:09 („liegt nicht am Mund an … Handhaltung … wenn der Kopf nach hinten geht, muss die Flasche mit dem Arm
 			# mitgehen“): die gekaufte Bewegung Drink (Ruhe_Trinken) fuehrt Hand und Kopf; die Flasche sitzt fest in der rechten Hand
