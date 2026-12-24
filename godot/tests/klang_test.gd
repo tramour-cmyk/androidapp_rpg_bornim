@@ -546,6 +546,22 @@ class _Probetier extends Node3D:
 		return nah
 
 
+## [n] Schritte der Tierlaute zu 100 ms; gibt die dabei gestarteten Laute als [Datei, Pegel] in ihrer Folge. Gelesen wird nach jedem
+## Schritt aus dem Ring der Effektspieler: über ein ganzes Fenster gelesen, sah der Test bei genau so vielen Lauten, wie der Ring
+## Spieler hat, nichts (Zeiger wieder am Anfang; Mainz 24.12., in 80 Läufen dreimal „knurrt nachts: []“)
+func _hund_schritte(k, n: int) -> Array:
+	var aus: Array = []
+	for _i in n:
+		var idx: int = k._naechster
+		k._tierlaute(100.0)
+		while idx != k._naechster:
+			var p = k._effekte[idx]
+			idx = (idx + 1) % k._effekte.size()
+			if p.stream:
+				aus.append([String(p.stream.resource_path).get_file(), db_to_linear(p.volume_db)])
+	return aus
+
+
 func _hund_23(k) -> void:
 	# 23 (Chef-Urteil 24.12.): Bellen als Ruf & bei Annäherung, Hecheln leise (17,9 dB unter Nah-Bellen),
 	# Winseln selten, Knurren nur nachts oder wenn Held im Hörbereich rennt (kein Schnüffeln).
@@ -588,67 +604,38 @@ func _hund_23(k) -> void:
 	k._tiere_suche = 0.0
 	k.protokoll.clear()
 	k._tierlaute(100.0)
-	var vorher: int = k._naechster
 	# Stehen am Tag -> Hecheln (dog_pant), kein Knurren
-	for _i in 120:
-		k._tierlaute(100.0)
-	var tag_laute: Array = []
+	var tag: Array = _hund_schritte(k, 120)
+	var tag_laute: Array = tag.map(func(l): return l[0])
 	var hechel_pegel := 0.0
-	var idx := vorher
-	while idx != k._naechster:
-		var p = k._effekte[idx]
-		idx = (idx + 1) % k._effekte.size()
-		if p.stream:
-			var fn := String(p.stream.resource_path).get_file()
-			tag_laute.append(fn)
-			if fn.begins_with("dog_pant"):
-				hechel_pegel = db_to_linear(p.volume_db)
+	for l in tag:
+		if String(l[0]).begins_with("dog_pant"):
+			hechel_pegel = float(l[1])
 	_pruef("23 Hund Stehen am Tag hechelt ohne Knurren",
 		tag_laute.any(func(f): return f.begins_with("dog_pant")) and not tag_laute.any(func(f): return f.begins_with("dog_growl")),
 		str(tag_laute))
-	# Held geht nah -> Bellen (dog_bark) lauter als Hecheln
-	vorher = k._naechster
+	# Held geht nah -> Bellen (dog_bark) lauter als Hecheln; fällt der seltene Ruf (leiser) in denselben Schritt, zählt das lauteste
+	# Bellen: das bei Annäherung (ohne es bliebe nur der Ruf, und die Prüfung wäre rot)
 	hund.nah = true
-	k._tierlaute(100.0)
+	var nah: Array = _hund_schritte(k, 1)
+	var nah_laute: Array = nah.map(func(l): return l[0])
 	var nah_pegel := 0.0
-	var nah_laute: Array = []
-	idx = vorher
-	while idx != k._naechster:
-		var p = k._effekte[idx]
-		idx = (idx + 1) % k._effekte.size()
-		if p.stream:
-			var fn := String(p.stream.resource_path).get_file()
-			nah_laute.append(fn)
-			if fn.begins_with("dog_bark"):
-				nah_pegel = db_to_linear(p.volume_db)
+	for l in nah:
+		if String(l[0]).begins_with("dog_bark"):
+			nah_pegel = maxf(nah_pegel, float(l[1]))
 	_pruef("23 Hund bellt nah und Hecheln deutlich leiser",
 		nah_laute.has("dog_bark_1.ogg") and hechel_pegel > 0.0 and nah_pegel > hechel_pegel * 3.0,
 		"hechel=%.3f bark=%.3f %s" % [hechel_pegel, nah_pegel, nah_laute])
 	# Held rennt am Tag -> Knurren (dog_growl)
-	vorher = k._naechster
 	ap.play("Rennen")
 	ap.advance(0.0)
-	k._tierlaute(100.0)
-	var renn_laute: Array = []
-	idx = vorher
-	while idx != k._naechster:
-		var p = k._effekte[idx]
-		idx = (idx + 1) % k._effekte.size()
-		if p.stream: renn_laute.append(String(p.stream.resource_path).get_file())
+	var renn_laute: Array = _hund_schritte(k, 1).map(func(l): return l[0])
 	_pruef("23 Hund knurrt wenn Held rennt", renn_laute.has("dog_growl_1.ogg"), str(renn_laute))
 	# Nacht -> Knurren (dog_growl) auch wenn Held steht
 	ap.play("Stehen")
 	ap.advance(0.0)
 	lk.set("nacht", 1.0)
-	vorher = k._naechster
-	for _i in 300:
-		k._tierlaute(100.0)
-	var nacht_laute: Array = []
-	idx = vorher
-	while idx != k._naechster:
-		var p = k._effekte[idx]
-		idx = (idx + 1) % k._effekte.size()
-		if p.stream: nacht_laute.append(String(p.stream.resource_path).get_file())
+	var nacht_laute: Array = _hund_schritte(k, 300).map(func(l): return l[0])
 	_pruef("23 Hund knurrt nachts", nacht_laute.has("dog_growl_1.ogg"), str(nacht_laute))
 	k._held = held_alt
 	k._tiere.clear()
