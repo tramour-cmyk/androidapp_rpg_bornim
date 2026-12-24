@@ -11,6 +11,9 @@
 ## im Bild davor) oder seitdem dort steht.
 ## Für jeden Nahtreffer, nach dem Blut spritzt (Effekt fx.anlass.treffer; der Tierbiss hat keine Waffe und zählt nicht):
 ##   Zeit: das erste Blut erscheint höchstens zeit_max_bilder vor oder nach dem ersten Bild, in dem eine Waffe den Körper berührt.
+##   Wirkung: das Zucken des Getroffenen (figur.hurt_at) und die Zahl (die Anzeige zeigt weniger Leben, kampfort.shown) kommen
+##         höchstens wirkung_max_bilder vor oder nach dieser ersten Berührung (Chef 24.12. zu 332.5: „Timing Treffer mit Blut“);
+##         ebenso der Klang des Treffers (klang.gd kampf, gehört von einem Lauscher statt des Autoloads Klang).
 ##   Ort:  jedes Blut sitzt höchstens abstand_max_m von der Klinge einer Waffe, die den Körper in diesem Bild oder dem davor
 ##         berührt (das Blut bleibt an der Wunde, die Klinge geht im Schwung weiter).
 ## Berührt im Bild keine Waffe den Körper (die Regeln sagen Treffer, das Bild nicht), ist das Auskunft: der Waffenhalt ist nicht
@@ -18,9 +21,12 @@
 ## des Körpers, der eine Waffe bis dahin am nächsten kam; kam keine näher als blut.an_klinge_bis_m, sitzt es an der Brust („Klinge fern“).
 ## Umfang und Schwellen: tests/blut_treffer_34.json. Aufruf im Ordner godot (mit den gekauften Effekten und allen Modellen):
 ##   --headless --fixed-fps 30 -s res://tests/blut_treffer_34.gd      Exit 0 = gut
-## BLUT34_GEGENPROBE=ort oder =zeit: der Test verfälscht seine eigene Messung des Bluts, Exit 1.
+## BLUT34_GEGENPROBE=ort oder =zeit: der Test verfälscht seine eigene Messung des Bluts, =wirkung: die von Zucken und Zahl, =klang: die des Klangs; Exit 1.
 ## BLUT34_NUR=GOBLINS,WOLVES schränkt die Gegner ein, BLUT34_OHNE_HELDEN=1 lässt Helden- und Waffenkämpfe weg.
 ## BLUT34_TABELLE=<Datei>: Messtabelle je Angreifer und Schlag als Markdown.
+## BLUT34_STAB=1: nur die Kämpfe aus stab_gegen (Stab gegen Skelett; Fund 24.12.: im ersten Bild des Stabschlags lag der Stab ein
+## Bild lang im Ziel). Sie gehören zum Grundumfang.
+## BLUT34_REIHE=1: nur die Reihe aus reihe (jede Waffe gegen jeden Gegner), mit BLUT34_NUR auf einzelne Gegner beschränkt.
 extends SceneTree
 
 const Probe = preload("res://kampf/probe.gd")
@@ -36,6 +42,40 @@ var tabelle := {}        # "Angreifer Schlag" -> {n, dt: [], ab: [], ohne: n, fe
 var schlaege := 0
 var ohne_beruehrung := 0
 var gegenprobe := OS.get_environment("BLUT34_GEGENPROBE")
+var zuck := {}           # je Kampf: Figur -> Bilder, in denen sie zu zucken beginnt
+var zahl := {}           # je Kampf: Figur -> Bilder, in denen die Anzeige weniger Leben für sie zeigt
+var klang_bilder := {}   # je Kampf: Angreifer -> Bilder, in denen der Klang seines Treffers beginnt
+var schwung_bilder := {} # je Kampf: Angreifer -> Bilder, in denen der Schwung seiner Waffe klingt (Auskunft)
+var lauscher := Lauscher.new()
+
+
+## hört statt des Autoloads Klang mit (wie tests/kampfklang_939.gd), rechnet aber wie das Spiel (klang/klang.gd kampf)
+## und merkt sich zu jedem Klang den Angreifer der Meldung, die ihn bestellt hat
+class Lauscher extends "res://klang/klang.gd":
+	var gehoert: Array = []     # [Klang, Angreifer]
+	var _fuer := ""
+	func kampf(e: Dictionary, mars, treffer_ms := -1) -> void:
+		_fuer = String(e.actor) if e.actor != null else ""
+		super.kampf(e, mars, treffer_ms)
+		if treffer_ruf.is_valid():
+			var ruf := treffer_ruf
+			var wer := _fuer
+			treffer_ruf = func() -> void:
+				_fuer = wer
+				ruf.call()
+				_fuer = ""
+		_fuer = ""
+	func _bald(ms: int, was: Callable) -> void:
+		var wer := _fuer
+		super._bald(ms, func() -> void:
+			var alt := _fuer
+			_fuer = wer
+			was.call()
+			_fuer = alt)
+	func effekt(id: String, _pegel := 0.8, _tempo := 1.0, _nr := -1) -> void:
+		gehoert.append([id, _fuer])
+	func stimme(_id: String, _ruf: String, _elite := false, _pegel := 0.8) -> void:
+		pass
 
 
 func _initialize() -> void:
@@ -51,13 +91,32 @@ func _lauf() -> void:
 		print("FEHLER BLUT34 ohne den Effekt fx.anlass.treffer ist nichts zu messen (gekaufte Effekte fehlen)")
 		quit(1)
 		return
+	var alt := root.get_node_or_null("Klang")
+	if alt != null:
+		root.remove_child(alt)
+		alt.queue_free()
+	lauscher.name = "Klang"
+	root.add_child(lauscher)
 	var nur := OS.get_environment("BLUT34_NUR")
 	var gegner: Array = (T["gegner"] as Array) if not (T["gegner"] as Array).is_empty() else Probe.FOES.keys()
 	if nur != "":
 		gegner = Array(nur.split(","))
+	var nur_stab := OS.get_environment("BLUT34_STAB") != ""
+	var nur_reihe := OS.get_environment("BLUT34_REIHE") != ""
+	if nur_reihe:
+		for w: String in T["reihe"]["waffen"]:
+			for foe: String in T["reihe"]["gegen"]:
+				if nur == "" or foe in gegner:
+					await _kampf("FIGHTER", w, foe)
+		gegner = []
+	if nur_stab:
+		gegner = []
+	if nur_stab or (nur == "" and not nur_reihe):
+		for paar: Array in T["stab_gegen"]:
+			await _kampf(String(paar[0]), String(paar[1]), String(paar[2]))
 	for foe: String in gegner:
 		await _kampf("FIGHTER", "", foe)
-	if OS.get_environment("BLUT34_OHNE_HELDEN") == "":
+	if OS.get_environment("BLUT34_OHNE_HELDEN") == "" and not nur_stab and not nur_reihe:
 		for cls: String in T["helden"]:
 			for foe: String in T["held_gegen"]:
 				if cls != "FIGHTER" or not foe in gegner:
@@ -122,6 +181,16 @@ func _kampf(cls: String, waffe: String, foe: String) -> void:
 	var n_vor := schlaege
 	var blut_n := 0     # Blut-Effekte dieses Kampfs, davon keinem Schlag zugeordnet
 	var blut_frei := 0
+	zuck = {}
+	zahl = {}
+	klang_bilder = {}
+	schwung_bilder = {}
+	lauscher.gehoert.clear()
+	# Klänge eines Treffers: die der Tabelle fx_klang und der kritische (klang.gd _fx_klang)
+	var treffer_klaenge: Array = (lauscher.kampftabelle.get("fx_klang", {}) as Dictionary).values()
+	treffer_klaenge.append(lauscher._fx_klang("SLASH", true))
+	var zuck_alt := {}
+	var leben_alt := {}
 	for bild in range(1, int(T["bilder_je_kampf"]) + 1):
 		# gleichlaufend: rechnen die Regeln im Hintergrund und das Bild hat alles gezeigt, steht das Bild, bis die nächste Meldung da
 		# ist; sonst liefe es je nach Last des Rechners verschieden viele Bilder weiter (Vorbild tests/dreh_2065.gd)
@@ -137,6 +206,28 @@ func _kampf(cls: String, waffe: String, foe: String) -> void:
 				kf.go_on()
 		if kf.mars.outcome != "ONGOING":
 			break
+		for id: String in kf.figures:
+			var hz := float(kf.figures[id].hurt_at)
+			if hz >= 0.0 and hz != float(zuck_alt.get(id, -1.0)):
+				if not zuck.has(id):
+					zuck[id] = []
+				zuck[id].append(bild)
+			zuck_alt[id] = hz
+		var sh: Variant = kf.shown
+		if sh is Dictionary and sh.get("hp") is Dictionary:
+			for id: Variant in sh["hp"]:
+				if leben_alt.has(id) and int(sh["hp"][id]) < int(leben_alt[id]):
+					if not zahl.has(String(id)):
+						zahl[String(id)] = []
+					zahl[String(id)].append(bild)
+				leben_alt[id] = int(sh["hp"][id])
+		for kl: Array in lauscher.gehoert:
+			var wohin: Dictionary = klang_bilder if kl[0] in treffer_klaenge else schwung_bilder
+			if kl[0] in treffer_klaenge or String(kl[0]).begins_with("swing"):
+				if not wohin.has(kl[1]):
+					wohin[kl[1]] = []
+				wohin[kl[1]].append(bild)
+		lauscher.gehoert.clear()
 		var neu: Array[Vector3] = []
 		for ch: Node in kf.get_children():
 			if ch is Node3D and String(ch.scene_file_path) == blut_pfad and not bekannt.has(ch.get_instance_id()):
@@ -273,6 +364,12 @@ func _auswerten(kampf: String, s: Dictionary) -> void:
 	if bilder.is_empty():
 		ungemessen[schluessel] = int(ungemessen.get(schluessel, 0)) + 1
 		return
+	var wirkung := {"Zucken": _erstes(zuck.get(String(s["auf"]), []), bilder), "Zahl": _erstes(zahl.get(String(s["auf"]), []), bilder),
+			"Klang": _erstes(klang_bilder.get(String(s["wer"]), []), bilder)}
+	if gegenprobe in ["wirkung", "klang"]:
+		for wk: String in wirkung:
+			if int(wirkung[wk]) >= 0 and (wk == "Klang") == (gegenprobe == "klang"):
+				wirkung[wk] = int(wirkung[wk]) + int(T["gegenprobe_bilder"])
 	if gegenprobe == "ort":
 		for b: Array in blut:
 			b[1] += Vector3.UP * float(T["gegenprobe_m"])
@@ -327,7 +424,7 @@ func _auswerten(kampf: String, s: Dictionary) -> void:
 	schlaege += 1
 	var f0: int = fs[0]
 	if not tabelle.has(schluessel):
-		tabelle[schluessel] = {"n": 0, "dt": [], "ab": [], "ohne": 0, "fehler": 0, "erst": {}}
+		tabelle[schluessel] = {"n": 0, "dt": [], "ab": [], "ohne": 0, "fehler": 0, "erst": {}, "Zucken": [], "Zahl": [], "Klang": []}
 	var z: Dictionary = tabelle[schluessel]
 	z["n"] += 1
 	var wo := "%s, %s -> %s, Schlag ab Bild %d" % [kampf, schluessel, auf, f0]
@@ -343,6 +440,16 @@ func _auswerten(kampf: String, s: Dictionary) -> void:
 		if absi(dt) > int(T["zeit_max_bilder"]):
 			schlecht = true
 			fehler.append("%s: Zeit: Blut im Bild %d des Schlags, erste Berührung (%s) im Bild %d, %+d Bilder" % [wo, int(blut[0][0]) - f0, erst_nm, erst - f0, dt])
+		if String(s["auf"]) == auf:     # die Anzeige nennt den Getroffenen: Zucken und Zahl gegen die erste Berührung
+			for wk: String in wirkung:
+				if int(wirkung[wk]) < 0:
+					schlecht = true
+					fehler.append("%s: %s fehlt (erste Berührung im Bild %d)" % [wo, wk, erst - f0])
+					continue
+				z[wk].append(int(wirkung[wk]) - erst)
+				if absi(int(wirkung[wk]) - erst) > int(T["wirkung_max_bilder"]):
+					schlecht = true
+					fehler.append("%s: %s im Bild %d des Schlags, erste Berührung (%s) im Bild %d, %+d Bilder" % [wo, wk, int(wirkung[wk]) - f0, erst_nm, erst - f0, int(wirkung[wk]) - erst])
 	var ab_max := 0.0
 	var fern := false       # ohne Berührung und die Klinge kam nie in die Nähe: das Blut sitzt an der Brust, kein Ort zu messen
 	for b: Array in blut:
@@ -379,8 +486,12 @@ func _auswerten(kampf: String, s: Dictionary) -> void:
 	if schlecht:
 		z["fehler"] += 1
 	if OS.get_environment("BLUT34_SCHAU") != "":
-		print("BLUT34 Schlag %s: Berührung Bild %s (%s), engste %.3f m im Bild %d, Blut in den Bildern %s, Zeit %+d, Ort %.3f m%s" % [wo,
-				str(erst - f0) if erst >= 0 else "keine", erst_nm, eng, eng_f - f0, blut.map(func(b: Array) -> int: return int(b[0]) - f0), dt, ab_max, " FEHLER" if schlecht else ""])
+		var schwung := _erstes(schwung_bilder.get(String(s["wer"]), []), bilder)
+		print("BLUT34 Schlag %s: Berührung Bild %s (%s), engste %.3f m im Bild %d, Blut in den Bildern %s, Zucken %s, Zahl %s, Zeit %+d, Ort %.3f m, Klang %s, Schwung %s%s" % [wo,
+				str(erst - f0) if erst >= 0 else "keine", erst_nm, eng, eng_f - f0, blut.map(func(b: Array) -> int: return int(b[0]) - f0),
+				str(int(wirkung["Zucken"]) - f0) if int(wirkung["Zucken"]) >= 0 else "fehlt", str(int(wirkung["Zahl"]) - f0) if int(wirkung["Zahl"]) >= 0 else "fehlt", dt, ab_max,
+				str(int(wirkung["Klang"]) - f0) if int(wirkung["Klang"]) >= 0 else "fehlt",
+				str(schwung - f0) if schwung >= 0 else "keiner", " FEHLER" if schlecht else ""])
 		if OS.get_environment("BLUT34_SCHAU") == "2":
 			var zl := ""
 			for f: int in fs:
@@ -389,8 +500,16 @@ func _auswerten(kampf: String, s: Dictionary) -> void:
 			print("BLUT34   Abstand je Bild (%s):%s" % ["/".join(((bilder[fs[0]] as Dictionary).get(auf, {}) as Dictionary).keys()), zl])
 
 
+## das erste Bild aus [liste], das in die Bilder dieses Schlags fällt, sonst -1
+func _erstes(liste: Array, bilder: Dictionary) -> int:
+	for b: int in liste:
+		if bilder.has(b):
+			return b
+	return -1
+
+
 func _tabelle_schreiben() -> void:
-	var zeilen: Array[String] = ["| Angreifer und Schlag | Schläge mit Blut | erste Berührung durch | Blut gegen Berührung (Bilder) | Blut bis Klinge (m) | ohne Berührung | davon Klinge fern | Verstöße |", "|---|---|---|---|---|---|---|---|"]
+	var zeilen: Array[String] = ["| Angreifer und Schlag | Schläge mit Blut | erste Berührung durch | Blut gegen Berührung (Bilder) | Zucken gegen Berührung | Zahl gegen Berührung | Klang gegen Berührung | Blut bis Klinge (m) | ohne Berührung | davon Klinge fern | Verstöße |", "|---|---|---|---|---|---|---|---|---|---|---|"]
 	var ks: Array = tabelle.keys()
 	ks.sort()
 	for k: String in ks:
@@ -398,8 +517,13 @@ func _tabelle_schreiben() -> void:
 		var dt: Array = z["dt"]
 		var ab: Array = z["ab"]
 		var wer: Array = (z["erst"] as Dictionary).keys().map(func(nm: String) -> String: return "%s %d" % [nm, int(z["erst"][nm])])
-		zeilen.append("| %s | %d | %s | %s | %.2f bis %.2f | %d | %d | %d |" % [k, int(z["n"]), ", ".join(wer) if not wer.is_empty() else "–",
-				"%+d bis %+d" % [dt.min(), dt.max()] if not dt.is_empty() else "–", float(ab.min()), float(ab.max()), int(z["ohne"]), int(z.get("fern", 0)), int(z["fehler"])])
+		var zu: Array = z["Zucken"]
+		var za: Array = z["Zahl"]
+		var kl: Array = z["Klang"]
+		zeilen.append("| %s | %d | %s | %s | %s | %s | %s | %.2f bis %.2f | %d | %d | %d |" % [k, int(z["n"]), ", ".join(wer) if not wer.is_empty() else "–",
+				"%+d bis %+d" % [dt.min(), dt.max()] if not dt.is_empty() else "–", "%+d bis %+d" % [zu.min(), zu.max()] if not zu.is_empty() else "–",
+				"%+d bis %+d" % [za.min(), za.max()] if not za.is_empty() else "–",
+				"%+d bis %+d" % [kl.min(), kl.max()] if not kl.is_empty() else "–", float(ab.min()), float(ab.max()), int(z["ohne"]), int(z.get("fern", 0)), int(z["fehler"])])
 	for zl in zeilen:
 		print("BLUT34 TAB " + zl)
 	var ziel := OS.get_environment("BLUT34_TABELLE")

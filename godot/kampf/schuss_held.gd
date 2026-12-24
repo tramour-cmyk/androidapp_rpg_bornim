@@ -21,6 +21,11 @@ var bewegung := ""
 var tempo := 1.0
 var vor := 0.0
 var t := -1.0
+## wie schuss.gd, damit der Schichten-Schlüssel der Figur sie lesen kann (figur.gd _schichten_schluessel; ohne sie warf er in jedem
+## Bild mit Bogen einen Skriptfehler, gemessen 24.12.: 1227 in einem Testlauf). Dieses Stück rechnet keine Knochen: sie bleiben, wie sie sind
+var active := false
+var _wartet := false
+var ziel := Vector3.ZERO
 
 
 static func lade() -> Dictionary:

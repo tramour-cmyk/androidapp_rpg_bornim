@@ -508,10 +508,18 @@ var _tod_gerufen := {}                   # 296.3: Gegner (id), deren Todesschrei
 ## Schwung und Schrei halten den alten Abstand dazu; -1: wie alt
 ## wann der Pfeil dieser Meldung die Sehne verlässt (ms ab jetzt; kampfort.gd setzt es vor kampf(), sonst 0)
 var pfeil_los_ms := 0
+## Treffer-Zeit (Chef 24.12. zu 332.5 „Timing Treffer“): setzt kampfort.gd das vor kampf(), spielt kampf() Klang und Schrei eines
+## Nahtreffers nicht zur Soll-Zeit, sondern legt beides in treffer_ruf; der Kampfort ruft das im Bild, in dem die Waffe berührt
+## (figur.gd kontakt_rufen), wie Blut, Zucken und Zahl. Kam die Berührung vor dem Schwung, entfällt der Schwung
+var treffer_wartet := false
+var treffer_ruf := Callable()
 
 func kampf(e: Dictionary, mars, treffer_ms := -1) -> void:
 	var pfeil_ab := pfeil_los_ms     # Chef 10.12., 21:57: der Schuss klingt mit dem Abflug des Pfeils, nicht vorher
 	pfeil_los_ms = 0
+	var wartet := treffer_wartet
+	treffer_wartet = false
+	treffer_ruf = Callable()
 	var by = mars.find(e.actor) if e.actor != null else null
 	var tg = mars.find(e.target) if e.target != null else null
 	if _tod_kampf != mars:
@@ -564,11 +572,21 @@ func kampf(e: Dictionary, mars, treffer_ms := -1) -> void:
 	var art := _angriff(by)
 	var ausfall := art != "ARROW"
 	var landet := (treffer_ms if treffer_ms >= 0 else LANDS_MS) if ausfall else pfeil_ab
+	var getroffen := [false]
 	if by.side == "PARTY" and ausfall:
 		var w = by.weapon()
 		var schwer: bool = w != null and (bool(w.get("two", false)) or String(w.get("id", "")) in SCHWER)
-		_bald(maxi(0, landet - LANDS_MS), func(): effekt("swing_heavy" if schwer else "swing"))
-	if e.damage > 0:
+		_bald(maxi(0, landet - LANDS_MS), func(): if not getroffen[0]: effekt("swing_heavy" if schwer else "swing"))
+	if e.damage > 0 and wartet and ausfall:
+		var faellt: bool = tg.monster != null and int(e.hp.get(tg.id, 1)) <= 0
+		if faellt:
+			_tod_gerufen[tg.id] = true
+		treffer_ruf = func() -> void:
+			getroffen[0] = true
+			effekt(_fx_klang(art, krit))
+			if tg.monster != null:
+				_bald(CRY_MS - LANDS_MS, func(): stimme(art_von(tg.monster), "tod" if faellt else "schmerz", _elite(tg)))
+	elif e.damage > 0:
 		_bald(landet, func(): effekt(_fx_klang(art, krit)))
 		if tg.monster != null:
 			var stirbt: bool = int(e.hp.get(tg.id, 1)) <= 0
