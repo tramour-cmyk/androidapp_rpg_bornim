@@ -68,9 +68,9 @@ class Lauscher extends "res://klang/klang.gd":
 		if schwung_ruf.is_valid():
 			var ruf2 := schwung_ruf
 			var wer2 := _fuer
-			schwung_ruf = func() -> void:
+			schwung_ruf = func(dazu: bool) -> void:
 				_fuer = wer2
-				ruf2.call()
+				ruf2.call(dazu)
 				_fuer = ""
 		_fuer = ""
 	func _bald(ms: int, was: Callable) -> void:
@@ -509,7 +509,8 @@ func _auswerten(kampf: String, s: Dictionary) -> void:
 				str(erst - f0) if erst >= 0 else "keine", erst_nm, eng, eng_f - f0, blut.map(func(b: Array) -> int: return int(b[0]) - f0),
 				str(int(wirkung["Zucken"]) - f0) if int(wirkung["Zucken"]) >= 0 else "fehlt", str(int(wirkung["Zahl"]) - f0) if int(wirkung["Zahl"]) >= 0 else "fehlt", dt, ab_max,
 				str(int(wirkung["Klang"]) - f0) if int(wirkung["Klang"]) >= 0 else "fehlt",
-				str(schwung - f0) if schwung >= 0 else "keiner", " FEHLER" if schlecht else ""])
+				str((schwung_bilder.get(String(s["wer"]), []) as Array).filter(func(b: int) -> bool: return bilder.has(b)).map(func(b: int) -> int: return b - f0)) if schwung >= 0 else "keiner",
+				" FEHLER" if schlecht else ""])
 		if OS.get_environment("BLUT34_SCHAU") == "2":
 			var zl := ""
 			for f: int in fs:
