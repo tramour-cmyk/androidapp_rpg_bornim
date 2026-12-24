@@ -482,8 +482,10 @@ func _log(handlung: String, f: Figur, zusatz := "") -> void:
 ## 2.3 (Chef 09.12., 17:56): der Blick jeder Figur jetzt (mars.gd _say schreibt ihn in die Meldung). Alle (seit Schritt 4 auch die Gegner) schauen in
 ## Ruhe zum nächsten stehenden Feind, Gegner mit Ansage zu deren Ziel (zuwende_ziel) (2179; vorher wählte das Bild: figur.gd _partei_blick); ihr Blick in den Regeln (Figur.blick: Weg,
 ## Angriff) bleibt davon frei, sonst kostete die Drehung zurück zum Weg Schritte (testmenue_555, kerbe_arena_2152 Regel 17)
+var blicke_gesperrt: Array[String] = []     # 1072: Gegner, deren Blick nach Regel 438 nicht frei zum Ziel gedreht werden konnte
 func blicke_jetzt(uebernehmen := false) -> Dictionary:
 	var b := {}
+	blicke_gesperrt.clear()
 	_liste_schutz.lock()
 	for f: Figur in figuren:
 		b[f.id] = f.blick
@@ -496,6 +498,7 @@ func blicke_jetzt(uebernehmen := false) -> Dictionary:
 			# Schritt 4 (Sokrates 14.12., 15:58: „Drehprüfung in die Ebene“): ein Gegner dreht in Ruhe nur so weit, wie sein Körper
 			# frei bleibt (Figuren, Hindernisse, Rand); vorher prüfte das Bild (figur.gd _face_sanft) und hielt ihn ohne Ebene fest
 			if f.seite != "PARTY" and not stellung_frei(f, f.p, b[f.id]):
+				blicke_gesperrt.append(f.id)
 				var bt := f.blick
 				for n in range(1, 9):
 					var bn := lerp_angle(f.blick, float(b[f.id]), n / 8.0)
