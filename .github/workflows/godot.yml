@@ -453,7 +453,7 @@ jobs:
       # Huhn, Rind, Ziege, Kaninchen (Leute.dorftiere stellt sie auf), Frosch (509, teichleben.gd am Waldteich); ohne Kauf (KAUF_TOKEN) keine Dorftiere
       - name: Dorftiere bauen (387, gekauft)
         run: |
-          [ -n "$(find $KAUF -name '*_Rig.fbx' 2>/dev/null | head -1)" ] || { echo "ohne Kauf keine Dorftiere"; exit 0; }
+          [ -n "$(find $KAUF \( -name '*_Rig.fbx' -o -name 'dorfhund_r5b.glb' \) 2>/dev/null | head -1)" ] || { echo "ohne Kauf keine Dorftiere"; exit 0; }
           S=tools/blender348
           if [ ! -f $S/kauftier.py ]; then
             git fetch -q --depth 1 origin claude/jerry-348-kampf
@@ -468,6 +468,18 @@ jobs:
           D=godot/daten/dorftiere; mkdir -p $D
           for f in $RUNNER_TEMP/dorftiere/kauf_*.glb; do [ -f "$f" ] && cp $f $D/$(basename $f .glb).bin; done
           cp $RUNNER_TEMP/dorftiere/kauf_*-info.json $D/ 2>/dev/null || true
+          # Dorfhund R5b (abgenommen 24.12., Auftrag 16): direkt aus dem Kaufrepo ($KAUF/anhang/stufe1/) mit SHA-256-Prüfung
+          HUND_GLB=$(find "${KAUF:-/kein}/anhang/stufe1" -maxdepth 3 -type f -name 'dorfhund_r5b.glb' 2>/dev/null | head -1)
+          HUND_INFO=$(find "${KAUF:-/kein}/anhang/stufe1" -maxdepth 3 -type f -name 'kauf_hund-info.json' 2>/dev/null | head -1)
+          if [ -n "$HUND_GLB" ] && [ -n "$HUND_INFO" ]; then
+            echo "1fd260b27d137917c80ae4ccc66d78b2f6a4a5be940723c15c700ad5594c730c  $HUND_GLB" | sha256sum -c -
+            echo "e4f0d0e1ff95bdb1ac0964887738d061d114f5b867710a83cffdb88352352c54  $HUND_INFO" | sha256sum -c -
+            cp "$HUND_GLB" "$D/kauf_hund-braun.bin"
+            cp "$HUND_INFO" "$D/kauf_hund-info.json"
+            echo "Dorfhund R5b übernommen: $(stat -c %s "$D/kauf_hund-braun.bin") B"
+          else
+            echo "Dorfhund R5b: nicht im Kaufrepo (stufe1)"
+          fi
           ls -l $D
           # 348.12i: gekauft, also nur verschluesselt ins APK
           (cd godot && ls daten/dorftiere/*.bin 2>/dev/null >> daten/kauf.txt) || true
@@ -889,6 +901,7 @@ jobs:
           # 1286 Strahlprobe verlassen: nach „Zurück“ kein Fehler der Probe (Lauf 510: data.tree null, create_timer auf null, Kampfort frei)
           nebenher strahl_zurueck_1286 'set -o pipefail; timeout 180 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/strahl_zurueck_1286.gd 2>&1 | tee sz1286.log | grep -E "ZURUECK1286|SCRIPT ERROR|ERROR: .*(null|freed|previously)|at: .*strahlprobe" | cut -c1-300; ! grep -qE "at: .*strahlprobe|data.tree. is null" sz1286.log'
           timeout 120 ~/godot/godot --headless --path . -s res://tests/klang_test.gd 2>&1 | grep -E "^(gut|FALSCH)|KLANG|SCRIPT ERROR"   # 399.3
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/hund_dorf_test.gd 2>&1 | grep -E "^(gut|FALSCH|FEHLER)|HUNDDORF|SCRIPT ERROR"   # Dorfhund R5b: 3 Dorfplätze, Zustände, Wegfindung
           set -o pipefail; timeout 60 ~/godot/godot --headless --path . -s res://tests/spur_1753.gd 2>&1 | grep -E "^FALSCH|SPUR1753|SCRIPT ERROR"   # 1753 Streicherspur nur bei Jägern, Wald und Höhle
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/klang_994.gd 2>&1 | grep -E "^FALSCH|KLANG994|SCRIPT ERROR"   # 994 kein stummer Tierlaut, Wiederholung als eine Zeile
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/bossmusik_46.gd 2>&1 | grep -E "^(ok|FALSCH)|BOSSMUSIK46|SCRIPT ERROR"   # 4.6 Bossmusik: Grimmzahn BOSS, Rudel BATTLE (Erfurt)

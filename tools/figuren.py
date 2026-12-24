@@ -340,6 +340,7 @@ def kauftier_felle():
         m = re.search(r"'felle': \{(.*?)\}", z)
         if m and tier:
             aus[tier] = re.findall(r"'([a-z]+)':", m.group(1))
+    aus.setdefault("hund", ["braun"])
     return aus
 
 
@@ -503,8 +504,8 @@ def tierlaute():
     teile = re.split(r'^\t"([a-z_]+)": \{', m.group(1) if m else "", flags=re.M)
     for tier, block in zip(teile[1::2], teile[2::2]):
         anl = set(re.findall(r'"([a-z_]+)": \[', block))
-        pruefe(anl <= {"fressen", "anfang", "ruf", "held"}, "klang.gd TIERLAUT bekannte Anlässe (%s)" % ", ".join(sorted(anl)))
-        st = re.split(r'"(fressen|anfang|ruf|held)":', block)
+        pruefe(anl <= {"fressen", "anfang", "ruf", "held", "stehen", "nach_gehen", "winseln", "knurren"}, "klang.gd TIERLAUT bekannte Anlässe (%s)" % ", ".join(sorted(anl)))
+        st = re.split(r'"(fressen|anfang|ruf|held|stehen|nach_gehen|winseln|knurren)":', block)
         for anlass, rest in zip(st[1::2], st[2::2]):
             namen = list(dict.fromkeys(re.findall(r'\["([a-z_]+)"', rest)))
             pruefe(all(klangdateien(n) for n in namen), "Dateien zu TIERLAUT %s %s" % (tier, anlass))
@@ -706,7 +707,8 @@ def dorftiere(zu, reihe):
         aus[tier] = {"name": QUELLE_DATEN().get("dorftiere", {}).get(tier, {}).get("name", {}), "gebiet": geb[0] if geb else "", "gebiete": geb, "orte": orte, "modell": "dorftiere/kauf_%s" % tier,
                      "aussehen": kauftier_felle().get(tier, []),
                      "pause": [von, bis], "fressen": fressen, "kampf": False, "klangdateien": tierlaute().get(tier, {}),
-                     "flieht": bool(dt[tier].get("flieht", False)), "stellen": dt[tier].get("stellen", {})}
+                     "flieht": bool(dt[tier].get("flieht", False)), "einzeln": bool(dt[tier].get("einzeln", False)),
+                     "verhalten": dt[tier].get("verhalten", {}), "stellen": dt[tier].get("stellen", {})}
     return aus
 
 

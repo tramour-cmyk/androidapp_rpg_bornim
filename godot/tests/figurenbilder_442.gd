@@ -12,7 +12,7 @@ var platz_von := {}     # --platz=borin:3:2: Figur fuers Bild auf diese Kachel s
 var blick := {}     # --blick=borin:40:0,liska:0:15: Kamera um die Figur drehen und von oben neigen (Grad), am Vordergrund vorbei
 var auge := false     # --auge: Leute auf Augenhoehe (Chef 11.12., 09:26), sonst Spielkamera schraeg von oben
 var spiel: Node
-const TIERHOEHE := {"huhn": 0.6, "kaninchen": 0.5, "ziege": 1.4}     # m, nur fuer den Bildausschnitt
+const TIERHOEHE := {"huhn": 0.6, "kaninchen": 0.5, "ziege": 1.4, "hund": 0.7}     # m, nur fuer den Bildausschnitt
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():

@@ -327,6 +327,17 @@ BigSoundBank, Urheber Joseph Sardin, CC0 1.0 („CC0 (public domain): Free and r
 | 0990 | Horse eating grass #2 | Grasrupfen 1–3 (höher, dunkler) | https://bigsoundbank.com/horse-eating-grass-2-s0990.html |
 | 0185 | Rat nibbling | Knabbern 1–3 (dunkler) | https://bigsoundbank.com/rat-nibbling-s0185.html |
 
+### Dorfhund (Auftrag 23, 24.12.2026, im Spiel: `dog_bark_1`, `dog_pant_1`, `dog_whine_1`, `dog_growl_1`)
+
+Abgeleitet aus den bereits oben geprüften CC0-1.0-Aufnahmen über `tools/klang/dorftiere.py --hund` (kein Schnüffeln):
+
+| Klang im Spiel | Grundlage (`sfx/`) | Bearbeitung | Quelle (CC0 1.0) |
+|---|---|---|---|
+| `dog_bark_1` | `ghoul_angriff_2` (Freesound 619045, `mrrap4food`) | Tempo `+26 %` (`1.26`) | https://freesound.org/people/mrrap4food/sounds/619045/ |
+| `dog_pant_1` | `idle_ghoul_2` (Freesound 476032, `Sheyvan`) | Tempo `+26 %` (`1.26`), Hochpass `180 Hz` | https://freesound.org/people/Sheyvan/sounds/476032/ |
+| `dog_whine_1` | `wolf_tod_1` (`Sad Dog`, `pauliuw`) | Tempo `+19 %` (`1.19`) | https://opengameart.org/content/dog-sounds |
+| `dog_growl_1` | `idle_wolf_2` (`dog-grumble`, `qubodup`) | Tempo `+20 %` (`1.20`) | https://opengameart.org/content/dog-snarl-grunt-grumble |
+
 ## 402 Herzschlag beim Hinterhalt (28.10., im Spiel: `heartbeat_strong_1`, seit 31.10. 2b als Paare)
 
 Aus den Aufnahmen von `heartbeat` (24.8, oben): bart „Heartbeat sounds“ (heartbeat_slow_0.wav) und qubodup „Heartbeat single sound“ (heartbeat.mp3_.flac), OpenGameArt, CC0 1.0 (Quellseiten geprüft 28.10.2026). Rezept `tools/klang/herzschlag.py`: drei Schläge (Fassung 1 und 3 als Doppelschlag bumm-bumm), tiefer, Brust voller, leicht angezerrt, schneller werdend; seit 29.10. mit Mittelschicht (derselbe Schlag hart angezerrt, 200–1400 Hz), damit er im Handylautsprecher hörbar ist (Chef 23:0x „völlig unauffällig“). Seit 29.10. (Chef 10:52: „Da nehmen wir die Fassung 2“) im Spiel nur Fassung 2 (`heartbeat_strong_1`). Ultraschall verworfen (Chef 11:2x); Hörprobe Fassung 2 tiefer und dumpfer (2a, 2b), aus derselben Aufnahme. Seit 31.10. (Chef 21:07: „Fassung 2b … Bubum. Bubum.“) im Spiel 2b als Paare: Lub und Dub einzeln aus heartbeat_slow_0 geschnitten, drei Paare in der Blende.
