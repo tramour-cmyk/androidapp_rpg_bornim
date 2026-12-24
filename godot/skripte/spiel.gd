@@ -449,7 +449,8 @@ func _betritt(t: Vector2i) -> void:
 	# auf dem Auslöser vor Graks Halle, hängte sich ein zweites grak_talk an die laufende Szene. Kein Auslöser im Kampf oder in
 	# einer laufenden Szene
 	if Geschichte.ausloeser_frei(ui.spricht(), im_kampf, szene.is_empty()): spiele(Geschichte.ausloeser(karte.id, t, zustand))
-	pfluecke(t)   # 490 Game.pickHerbs
+	# Mainz 23.12. (Chef 10.12.: „nicht einfach durch Rüberrennen Sachen eingesammelt … ein aktiver Akt“): kein Pflücken mehr beim
+	# Betreten, nur mit dem Knopf (angebot GATHER, sammle)
 	if herde and not im_kampf and not ui.spricht(): herde.betreten(t)   # 490 respawnRoamers, Ueberfall im hohen Gras
 
 # was der Held von t aus mit dem Knopf tun kann: Ausgang unter ihm, Tuer daneben (zuerst die vor ihm), Schild daneben
@@ -457,7 +458,7 @@ func vor_ihm(t: Vector2i) -> Vector2i:
 	if not karte.ausgang(t).is_empty(): return t
 	var vorn := Vector2i(roundi(sin(held.rotation.y)), roundi(cos(held.rotation.y)))
 	for d in [vorn] + NACHBARN:
-		if karte.tuer(t + d) or zeichen_lesbar(t + d) or brett(t + d) or rast_kachel(t + d) != "" or kiste(t + d) != {} or ansehbar(t + d) or fund(t + d) or gitter_zu(t + d): return t + d
+		if karte.tuer(t + d) or zeichen_lesbar(t + d) or brett(t + d) or rast_kachel(t + d) != "" or kiste(t + d) != {} or ansehbar(t + d) or fund(t + d) or gitter_zu(t + d) or kraut_da(t + d): return t + d
 	return Vector2i(-1, -1)
 
 # wie Navigation.actionAt: Ausgang und Tuer (auch verschlossen) ENTER, Schild READ; dazu actionPlace: wohin, wenn offen
@@ -467,10 +468,12 @@ func angebot(t: Vector2i) -> Array:
 	var pv := person_vorn() if karte.ausgang(t).is_empty() else [null, false]
 	if pv[0] and pv[1]: return ["TALK", ""]
 	var z := vor_ihm(t)
-	if z.x < 0: return ["TALK", ""] if pv[0] else ["", ""]
+	# Mainz 23.12.: ein Kraut unter dem Helden sammelt der Knopf, wenn vor ihm nichts ist (vor einer Person ausserhalb des Faechers)
+	if z.x < 0: return ["GATHER", ""] if kraut_da(t) else (["TALK", ""] if pv[0] else ["", ""])
 	if zeichen_lesbar(z) or brett(z): return ["READ", ""]
 	if kiste(z) != {}: return ["OPEN", ""]   # 490 Tile.CHEST (Navigation: OPEN)
 	if fund(z): return ["LOOK", ""]   # 542 Jobs.findAt: Jorins Fetzen am Steinkreis
+	if kraut_da(z): return ["GATHER", ""]   # Mainz 23.12.: Heilkraut vor ihm (Zeichen Korb, aktionsknopf.gd)
 	if gitter_zu(z): return ["UNLOCK", ""]   # 492 Tile.GATE (Navigation: UNLOCK), bis gate_open
 	var rk := rast_kachel(z)
 	if rk != "": return ["REST" if rk in ["feuer", "zimmer"] else "LOOK", ""]
@@ -486,8 +489,12 @@ func _aktion() -> void:
 		return
 	var pv := person_vorn() if karte.ausgang(held.kachel).is_empty() else [null, false]
 	var z := vor_ihm(held.kachel)
-	if pv[0] and (pv[1] or z.x < 0):
+	var unter := z.x < 0 and kraut_da(held.kachel)   # Mainz 23.12.: Kraut unter dem Helden (wie angebot)
+	if pv[0] and (pv[1] or (z.x < 0 and not unter)):
 		sprich(pv[0])
+		return
+	if unter:
+		sammle(held.kachel)
 		return
 	if z.x < 0: return
 	if z != held.kachel: held.drehe_zu(atan2(float(z.x - held.kachel.x), float(z.y - held.kachel.y)))   # 2199: mit Schritten
@@ -499,6 +506,9 @@ func _aktion() -> void:
 		return
 	if fund(z):
 		spiele(Auftraege.fund_bei(zustand, karte.id, karte.zeichen(z)))
+		return
+	if kraut_da(z):
+		sammle(z)
 		return
 	if kiste(z) != {}:
 		oeffne_kiste(kiste(z))
@@ -1085,7 +1095,8 @@ func oeffne_kiste(k: Dictionary) -> void:
 	spiele(bef)
 
 # ---------------------------------------------------------------- 490 Heilkraeuter (Game.herbAt, pickHerbs): auf Blumenwiesen der Wildnis,
-# auf der Haelfte der Blumenkacheln, je Tag andere; wer darueber geht, pflueckt sie; sie wachsen bei Sonnenaufgang (6:30) nach
+# auf der Haelfte der Blumenkacheln, je Tag andere; gepflueckt mit dem Knopf (Mainz 23.12., sammle), nicht mehr im Darueberlaufen;
+# sie wachsen bei Sonnenaufgang (6:30) nach
 const SONNENAUFGANG := 6 * 60 + 30   # Game.SUNRISE_MIN
 
 func kraut_heute() -> int: return zustand.tag if zustand.minuten >= SONNENAUFGANG else zustand.tag - 1
@@ -1130,6 +1141,64 @@ func pfluecke(t: Vector2i) -> void:
 	var auf := zustand.fert_notiz()
 	ui.kurz(Sprache.t({"de": "Du pflückst Heilkräuter (+%d)." % n, "en": "You pick healing herbs (+%d)." % n}) + ("\n" + auf if auf != "" else ""))
 	kraeuter_neu()
+
+# Mainz 23.12. (Plan 3.4, 568 A; Chef 23.12.: „ist ein aktiver Ack … das Sammeln-Icon“): Sammeln mit dem Knopf. Der Held spielt
+# eine Bewegung der Art (daten/sammeln.json, abwechselnd), gutgeschrieben wird, wenn die Hand am Ding ist; geht er vorher los, bleibt das Kraut.
+# Ohne die Bewegung (ohne Kaufmodelle) sofort
+static var _sammeln := {}
+static func sammel_daten() -> Dictionary:
+	if _sammeln.is_empty() and FileAccess.file_exists("res://daten/sammeln.json"):
+		var j = JSON.parse_string(FileAccess.get_file_as_string("res://daten/sammeln.json"))
+		if j is Dictionary: _sammeln = j
+	return _sammeln
+
+# Chef 23.12. („nicht immer die gleiche Bewegung“): aus der Liste der Art die naechste nach dem Zug, die der Held hat; {} ohne
+static func sammel_wahl(liste: Array, hat: Callable, zug: int) -> Dictionary:
+	var da := liste.filter(func(b): return hat.call(String(b.get("name", ""))))
+	return {} if da.is_empty() else da[posmod(zug, da.size())]
+
+var sammel_zug := 0
+var sammel_hin := false   # geht zum Kraut (sammel_stand)
+
+func sammle(t: Vector2i) -> void:
+	if held.sammelt() or sammel_hin: return   # schon dabei: genau einmal
+	var liste: Array = sammel_daten().get("arten", {}).get("kraut", {}).get("bewegungen", [])
+	var b := sammel_wahl(liste, held.hat_bewegung, sammel_zug)
+	sammel_zug += 1
+	if not await sammel_stand(t, String(b.get("name", "")), float(b.get("hand_s", 0.0))): return   # unterwegs abgebrochen
+	var dauer := held.sammle(String(b.get("name", "")), float(sammel_daten().get("ueberblendung_s", 0.0)))
+	if dauer > 0.0:
+		await get_tree().create_timer(minf(float(b.get("hand_s", 0.0)), dauer)).timeout
+		if not is_instance_valid(held) or not held.sammelt(): return   # losgegangen: nichts gesammelt
+	pfluecke(t)
+	_steht_auf(held.kachel)   # der Knopf zeigt, was jetzt geht
+
+# Mainz 23.12. (Bello 21:50: die Hand soll am Kraut sein, nicht eine Handbreit daneben): das Kraut steht irgendwo auf seiner Kachel
+# (gebiet.gd kraut_lage), die Hand greift je Volk und Bewegung woanders hin (held.gd hand_bei). Der Held geht dorthin, von wo seine
+# Hand im Moment hand_s am Kraut ist, und dreht sich zum Kraut; ab stand_ab_m (sammeln.json) Abstand, wenn die Stelle frei ist.
+# false, wenn er unterwegs anders gelenkt wurde (dann nichts gesammelt)
+func sammel_stand(t: Vector2i, n: String, s: float) -> bool:
+	var o := held.hand_bei(n, s)
+	if o == Vector3.INF: return true   # ohne Kaufmodell: wie bisher
+	var ziel: Vector3 = held.get_parent().to_local(gebiet.to_global(gebiet.kraut_lage(t))) if gebiet else karte.kachel_pos(t)
+	var zu := Vector3(ziel.x - held.position.x, 0.0, ziel.z - held.position.z)
+	var yaw := atan2(zu.x, zu.z) if zu.length() > 0.0 else held.rotation.y
+	var stand: Vector3 = ziel - Vector3(o.x, 0.0, o.z).rotated(Vector3.UP, yaw)
+	stand.y = held.position.y
+	var ab := float(sammel_daten().get("stand_ab_m", 0.0))
+	if Vector2(stand.x - held.position.x, stand.z - held.position.z).length() > ab and held.frei(stand):
+		sammel_hin = true
+		held.weg.clear()
+		held.weg.append(stand)
+		while is_instance_valid(held) and held.weg.size() > 0: await get_tree().process_frame
+		sammel_hin = false
+		if not is_instance_valid(held) or Vector2(stand.x - held.position.x, stand.z - held.position.z).length() > ab: return false
+	held.drehe_zu(yaw)
+	while is_instance_valid(held) and held.wende != "": await get_tree().process_frame
+	if not is_instance_valid(held): return false
+	if absf(angle_difference(held.rotation.y, yaw)) > 0.0:   # kleine Wende ohne Schritte: der Körper mit, in der Überblendung
+		create_tween().tween_property(held, "rotation:y", held.rotation.y + angle_difference(held.rotation.y, yaw), float(sammel_daten().get("ueberblendung_s", 0.0)))
+	return true
 
 func abblenden(ziel: float) -> void:
 	klang("verhuelle", [ziel > 0.5])   # 399.3 (Jerry): in der Schwarzblende schweigen die Effekte, Musik erst danach (Hush.kt)
@@ -1256,6 +1325,7 @@ func weiter() -> void:
 				return
 			"nehmen": zustand.weg(String(c["ding"]), int(c["anzahl"]))
 			"zahlen": zustand.gold = maxi(0, zustand.gold - int(c["anzahl"]))   # 1086: Gold geben ohne eigene Zeile (Pim)
+			"kurz": ui.kurz(Sprache.t(c["text"]))   # 3.3: Notiz „Ruf bei {person} ↑“ (Auftraege.abgabe)
 			"gold":
 				zustand.gold += int(c["anzahl"])
 				zeige({"text": Sprache.u("foundGold", [int(c["anzahl"])])})
@@ -1264,7 +1334,7 @@ func weiter() -> void:
 			"heilen": Rast.heilen(zustand, held_werte())
 			"ereignis": ereignis(String(c["was"]))
 			"laden":   # Cmd.OpenShop: Thessa oder Morwen; die Szene geht weiter, wenn der Laden zu ist
-				oeffne_laden(c["waren"], bool(c.get("brauen", false)), bool(c.get("nur_vorraete", false)))
+				oeffne_laden(c["waren"], bool(c.get("brauen", false)), bool(c.get("nur_vorraete", false)), String(c.get("wer", "")))
 				return
 			"kampf":   # 491 Cmd.Fight (Game.startBattle aus der Szene): Sieg setzt die Flagge, die Szene geht weiter; sonst endet sie
 				if Geschichte.kampf_schon_gewonnen(c, zustand): continue   # 1142: ein Kampf, dessen Sieg schon gilt, nie zweimal
@@ -2008,8 +2078,8 @@ func raste(art: String) -> void:
 # Verkaeufliches aus der Tasche verkaufen, die letzten fuenf Verkaeufe zurueckkaufen, bei Morwen brauen; Ausruestung bei Thessa
 # kaufen (Tragbares zuerst, 59.2), ueberall verkaufen (Seltenes zuerst), Gewoehnliches auf einmal.
 # 416.3 (Chef 31.10.): bildschirmfuellend wie alt (ladenschirm.gd, ShopScreen.kt); zu: die Szene geht weiter (Game.advance)
-func oeffne_laden(waren: Array, brauen: bool, nur_vorraete := false) -> void:
-	laden = Laden.new(waren, brauen)
+func oeffne_laden(waren: Array, brauen: bool, nur_vorraete := false, wer := "") -> void:
+	laden = Laden.new(waren, brauen, Ansehen.rabatt(zustand, wer))   # 3.3: Nachlass nach dem Ruf beim Haendler [wer]
 	laden.nur_vorraete = nur_vorraete   # 842: Osric verkauft nur Verbände
 	held.halt()
 	held.richtung = Vector3.ZERO

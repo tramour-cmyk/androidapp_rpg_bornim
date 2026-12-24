@@ -149,6 +149,7 @@ klang_994
 staub_990
 brs_held_870
 kraeutersammeln_875
+sammeln_568
 gluehwuermchen_514
 brs_472
 textkasten_583
@@ -232,6 +233,8 @@ bank_1674
 tragkraft_29
 abnutzung_35
 reparatur_35
+ruf_33
+ruf_texte_33
 markt_saetze_43
 uvkugel_wache
 bossmusik_46

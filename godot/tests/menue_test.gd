@@ -249,12 +249,14 @@ func _lauf() -> void:
 		await process_frame; await process_frame
 		kr = m.inhalt.get_child(0)
 		if kr.gezeigt != "inn" or not (kr.flaeche is Kartenreiter.Kartenblatt) or (kr.flaeche as Kartenreiter.Kartenblatt).tex == null: fehler += 1; print("FEHLER Grundriss Schenke: ", kr.gezeigt)
-		var hoch: Array = kr.find_children("*", "Button", true, false).filter(func(b): return b.text.contains("↑"))
-		hoch[0].pressed.emit()
+		var hoch := KH.finde(kr, "↑", true)
+		if hoch == null: fehler += 1; print("FEHLER Knopf ↑ zur Gebietskarte fehlt")
+		else: KH.tippe(hoch)
 		await process_frame
 		if kr.gezeigt != "village": fehler += 1; print("FEHLER nicht zurueck im Dorf")
-		hoch = kr.find_children("*", "Button", true, false).filter(func(b): return b.text.contains("↑"))
-		hoch[0].pressed.emit()
+		hoch = KH.finde(kr, "↑", true)
+		if hoch == null: fehler += 1; print("FEHLER Knopf ↑ zur Landkarte fehlt")
+		else: KH.tippe(hoch)
 		await process_frame; await process_frame
 		if not kr.uebersicht or (kr.flaeche as Kartenreiter.Landblatt).tex == null: fehler += 1; print("FEHLER Landkarte")
 		if (kr.flaeche as Kartenreiter.Landblatt).hier() != "village": fehler += 1; print("FEHLER Landkarte: Held nicht im Dorf")

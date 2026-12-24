@@ -57,6 +57,20 @@ const garrick := {"de": "Jäger Garrick", "en": "Hunter Garrick"}
 const krogg := {"de": "Krogg", "en": "Krogg"}
 const grak := {"de": "Grak", "en": "Grak"}
 const morwen := {"de": "Kräuterfrau Morwen", "en": "Morwen the Herbalist"}
+## 3.3 Ruf-Texte, Wortlaut aus docs/STORY-RUF-K1.md „Ruf (3.3)“ (Chef 24.12. ueber Bello: „Ja, die passen, die Ruftexte.“): je Person
+## gruss und preis in drei Wortlauten [de, en] ([447.4.ruf.<person>.gruss|preis], Varianten 504), auskunft einmal ([…auskunft]); die
+## Bedingung der Auskunft steht in ruf_auskunft_gilt
+const RUF_AUF := {"de": "Ruf bei {person} ↑", "en": "Reputation with {person} ↑"}   # [447.4.ruf.auf]
+const RUF := {
+	"thessa": {"gruss": [["Ah, {name}! Meine liebste Kundschaft.", "Ah, {name}! My favourite customer."], ["Da ist ja {name}. Für dich hab ich immer etwas zurückgelegt.", "There's {name}. I always keep something back for you."], ["Komm rein, komm rein. Liska muss nicht wissen, dass du hier bist.", "Come in, come in. Liska needn't know you're here."]], "preis": [["Für dich mach ich's billiger. Sag's nicht weiter.", "For you I'll make it cheaper. Don't spread it around."], ["Dir mach ich einen Freundschaftspreis. Nur dir.", "A friend's price for you. Only for you."], ["Für dich ein bisschen weniger. Erzähl's bloß nicht am Brunnen.", "A little less for you. Just don't tell them at the well."]], "auskunft": ["Gwennas Mann trug ihren Ring, als die Goblins ihn holten. Was sie rauben, landet in ihren Truhen; eine steht im Südwesten ihrer Höhle, heißt es. Wenn er auftaucht: Gwenna zahlt mehr als ich.", "Gwenna's husband wore her ring when the goblins took him. Whatever they steal ends up in their chests; there's one in the southwest of their cave, they say. If it turns up: Gwenna will pay more than I would."]},   # Auskunft: Gwennas Ring angenommen, nicht abgegeben
+	"borin": {"gruss": [["Hrmpf. Da bist du ja. Der Stuhl ist frei.", "Hrmph. There you are. The chair's free."], ["Wieder da? Setz dich, wenn du willst.", "Back again? Sit down, if you like."], ["Na. Ein bekanntes Gesicht. Was hast du kaputt gemacht?", "Well. A familiar face. What have you broken?"]], "preis": [["Für dich flick ich's für weniger. Erzähl's nicht in der ganzen Schänke.", "For you I'll mend it for less. Don't tell the whole inn."], ["Hrmpf. Für dich weniger. Weil du dein Zeug nicht ganz verkommen lässt.", "Hrmph. Less for you. Because you don't let your gear go completely to ruin."], ["Gib her. Für dich mach ich's billiger; du bringst mir wenigstens was zu tun.", "Hand it over. Cheaper for you; at least you bring me work."]], "auskunft": ["Lass dein Zeug nicht so weit kommen, dass es gar nicht mehr taugt. Was defekt ist, wirkt nicht. Bring's mir vorher.", "Don't let your gear get to where it's no good at all. What's broken does nothing. Bring it to me before that happens."]},   # Auskunft: ein Stück Ausrüstung Beschädigt
+	"gwenna": {"gruss": [["Du bist es. Bleib einen Moment, wenn du willst.", "It's you. Stay a moment, if you like."], ["Ach, {name}. Schön, dass du vorbeischaust.", "Oh, {name}. Good of you to stop by."], ["Du kommst gerade recht. Hier ist es so still geworden.", "You've come at just the right time. It's grown so quiet here."]], "auskunft": ["Nachts am Fluss sehe ich manchmal Licht zwischen den Bäumen, dort, wo die alten Steine stehen. Goblins machen da kein Feuer.", "At night by the river I sometimes see a light among the trees, where the old stones stand. Goblins don't light fires there."]},   # Auskunft: Feuer am Steinkreis offen
+	"morwen": {"gruss": [["Du schon wieder. Gut. Das Feuer kennt dich.", "You again. Good. The fire knows you."], ["Ich hab dich schon im Unterholz gehört. Setz dich.", "I heard you coming through the undergrowth. Sit."], ["Ah. Du. Das Wasser kocht gerade.", "Ah. You. The water's just boiling."]], "preis": [["Für dich weniger. Frag nicht, warum.", "Less, for you. Don't ask why."], ["Für dich ein paar Münzen weniger. Der Wald mag dich.", "A few coins less for you. The forest likes you."], ["Wer mir Kräuter bringt, zahlt bei mir nicht wie ein Fremder.", "Whoever brings me herbs doesn't pay like a stranger here."]], "auskunft": ["Grimmzahn geht nie allein. Zwei aus seinem Rudel halten ihm den Rücken.", "Grimfang never goes alone. Two of his pack guard his back."]},   # Auskunft: Grimmzahn lebt
+	"jorin": {"gruss": [["{name}. Du kommst und gehst, wie du willst; das hast du dir verdient.", "{name}. You come and go as you please; you've earned that."], ["{name}. Alles ruhig am Schlagbaum, seit du hier bist.", "{name}. All quiet at the barrier since you've been around."], ["Ah, du. Geh nur durch.", "Ah, you. Go on through."]], "auskunft": ["Grak ruft seine Leute, wenn es eng wird. Fäll ihn, bevor sie kommen.", "Grak calls his men when things get tight. Bring him down before they come."]},   # Auskunft: Grak lebt
+}
+## Marken der ueblichen Begruessung, deren erste Zeile ab der zweiten Stufe der Ruf-Gruss ersetzt
+const RUF_GRUSS_STATT := {"thessa": ["504.thessa.gruss"], "borin": ["504.borin"], "gwenna": ["504.gwenna.vor", "504.gwenna.danach"],
+	"morwen": ["504.morwen.wieder", "504.morwen.wieder.danach"], "jorin": ["504.jorin.vor", "504.jorin.offen", "504.jorin.danach"]}
 const HERBALIST_HERBS := {"de": "Auf den bunten Blumenwiesen im Wald wachsen Heilkräuter – achte auf die hellgrünen Pflanzen und lauf einfach darüber. Was du pflückst, wächst am nächsten Tag nach. Bring sie mir, dann braue ich dir Tränke für ein paar Münzen. Fledermausflügel und Spinnendrüsen nehme ich auch.", "en": "Healing herbs grow in the colorful flower meadows of the forest – look for the light green plants and just walk over them. What you pick grows back the next day. Bring them to me and I'll brew you potions for a few coins. I'll take bat wings and spider glands too."}
 ## 161 Schritt 1: Ladenvorräte (früher Konstanten *_STOCK) stehen im Gegenstandskatalog „bezug“ (Katalog.laden)
 const CHAPTER_END_TEXT := {"de": "Bornim feiert bis tief in die Nacht. Das Sonnenamulett ist zurück in Bornim, und Schwester Lyra ist in Sicherheit.\n\nDoch der Brief mit dem grauen Siegel lässt dich nicht los. Wer ist der Graue Prophet? Und was ist der Tag der Asche?\n\nENDE VON KAPITEL 1\n\nDu kannst weiterspielen, Monster jagen und deinen Helden verbessern.", "en": "Bornim celebrates late into the night. The Sun Amulet is back in Bornim, and Sister Lyra is safe.\n\nBut the letter with the gray seal won't leave your mind. Who is the Gray Prophet? And what is the Day of Ashes?\n\nEND OF CHAPTER 1\n\nYou can keep playing, hunt monsters and improve your hero."}
@@ -118,7 +132,7 @@ static func gespraech(id: String, s: Zustand) -> Array:
 			k.knopf(BORIN_REP["antwort"], [{"art": "reparatur", "wer": "borin"}])   # 3.5: Borin repariert am Tisch
 		"thessa":
 			k.variante(s, "504.thessa.gruss", thessa, [["Willkommen in Thessas Kramladen! Was darf's sein?", "Welcome to Thessa's General Store! What can I get you?"]])
-			k.shop(Katalog.laden("Thessa"))
+			k.shop(Katalog.laden("Thessa"), false, "thessa")
 			k.variante(s, "504.thessa.abschied", thessa, [["Komm bald wieder!", "Come again soon!"]])
 		"aldric":
 			elder_talk(k, s)
@@ -167,17 +181,17 @@ static func gespraech(id: String, s: Zustand) -> Array:
 				k.flag(HERBALIST_MET)
 				smoke_against_krogg(k, s)
 				k.variante(s, "504.morwen.kraeuter", morwen, [[HERBALIST_HERBS["de"], HERBALIST_HERBS["en"]]])
-				k.shop(Katalog.laden("Morwen"), true)
+				k.shop(Katalog.laden("Morwen"), true, "morwen")
 			elif wants_smoke(s):
 				smoke_against_krogg(k, s)
 				k.variante(s, "504.morwen.kraeuter", morwen, [[HERBALIST_HERBS["de"], HERBALIST_HERBS["en"]]])
-				k.shop(Katalog.laden("Morwen"), true)
+				k.shop(Katalog.laden("Morwen"), true, "morwen")
 			else:
 				if smoke_due(s): smoke_again(k, s)   # 1160, 427.2a: vor ihrem üblichen Gruß
 				if s.has(GRIMFANG_DEFEATED): k.variante(s, "504.morwen.wieder.danach", morwen, [["Ohne Grimmzahn ist der Wald ruhiger geworden. Brauchst du Tränke?", "The woods are quieter without Grimfang. Need potions?"]])
 				else: k.variante(s, "504.morwen.wieder", morwen, [["Brauchst du Tränke? Für Grimmzahn wirst du sie brauchen.", "Need potions? You'll need them for Grimfang."]])
 				k.variante(s, "504.morwen.kraeuter", morwen, [[HERBALIST_HERBS["de"], HERBALIST_HERBS["en"]]])
-				k.shop(Katalog.laden("Morwen"), true)
+				k.shop(Katalog.laden("Morwen"), true, "morwen")
 		"grimfang":
 			k.variante(s, "504.grimmzahn", {}, [["Ein gewaltiger Wolf mit narbigem Fell tritt aus dem Schatten. Seine Augen glühen rot.", "A huge wolf with a scarred coat steps out of the shadows. Its eyes glow red."]])
 			k.fight("dire_wolf", GRIMFANG_DEFEATED)
@@ -209,7 +223,66 @@ static func gespraech(id: String, s: Zustand) -> Array:
 				k.say(lyra, "Das Morgenlicht vergisst niemanden, der ihm dient.", "The Dawnlight forgets no one who serves it.")
 				k.heal()
 				k.flag(LYRA_RESCUED)
+	return ruf_einbauen(id, s, k.befehle)   # 3.3 Ruf-Gruss, Auskunft, Preissatz
+
+## 3.3: Flagge, dass [wer] seine Ruf-Auskunft gegeben hat (einmal)
+static func ruf_auskunft_flagge(wer: String) -> String: return "ruf_%s_auskunft" % wer
+
+## 3.3: wer spricht die Ruf-Saetze von [wer] (Name wie in den Gespraechen)
+static func ruf_wer(wer: String) -> Dictionary:
+	match wer:
+		"thessa": return thessa
+		"borin": return borin
+		"gwenna": return gwenna
+		"morwen": return morwen
+		"jorin": return jorin
+	return {}
+
+## 3.3: Meldung „Ruf bei {person} ↑“ fuer [wer]
+static func ruf_auf(wer: String) -> Dictionary:
+	var n := ruf_wer(wer)
+	return {"de": String(RUF_AUF["de"]).replace("{person}", String(n.get("de", ""))), "en": String(RUF_AUF["en"]).replace("{person}", String(n.get("en", "")))}
+
+## 3.3: Ruf-Satz [art] (gruss, preis) von [wer] als Befehle, einer der drei Wortlaute (Skript.variante_eigen)
+static func ruf_zeilen(s: Zustand, wer: String, art: String) -> Array:
+	var k := Skript.new()
+	k.variante_eigen(s, "447.4.ruf.%s.%s" % [wer, art], ruf_wer(wer), (RUF[wer][art] as Array).map(func(t: Array) -> Array: return [t]))
 	return k.befehle
+
+## 3.3: gilt die Bedingung der Auskunft von [wer] (STORY-RUF-K1.md, in Klammern vor dem Satz); Borin braucht die Ausruestung [hw]
+static func ruf_auskunft_gilt(wer: String, s: Zustand, hw: BrsHeld = null) -> bool:
+	match wer:
+		"thessa": return Auftraege.angenommen(s, Auftraege.von("ring"))   # Gwennas Ring angenommen, nicht abgegeben
+		"gwenna": return not Auftraege.erledigt(s, Auftraege.von("stones"))   # Feuer am Steinkreis offen
+		"morwen": return not s.has(GRIMFANG_DEFEATED)   # Grimmzahn lebt
+		"jorin": return not s.has(GRAK_DEFEATED)   # Grak lebt
+		"borin":   # ein Stueck Ausruestung Beschaedigt
+			var b := Abnutzung.STUFEN.find("Beschädigt")
+			return hw != null and Reparatur.alle_stuecke(hw, s).any(func(g: Dictionary) -> bool: return Abnutzung.nutzt_ab(g) and Abnutzung.stufe(g) == b)
+	return false
+
+## 3.3: die Auskunft von [wer] als Befehle, ab der zweiten Stufe einmal, solange ihre Bedingung gilt; sonst []
+static func ruf_auskunft(s: Zustand, wer: String, hw: BrsHeld = null) -> Array:
+	if not RUF.has(wer) or not Ansehen.bekannt(s, wer) or s.has(ruf_auskunft_flagge(wer)) or not ruf_auskunft_gilt(wer, s, hw): return []
+	var t: Array = RUF[wer]["auskunft"]
+	return [{"art": "sagen", "wer": ruf_wer(wer), "text": {"de": String(t[0]), "en": String(t[1])}, "marke": "447.4.ruf.%s.auskunft" % wer},
+		{"art": "flagge", "flagge": ruf_auskunft_flagge(wer)}]
+
+## 3.3: ab der zweiten Stufe bei [id] ersetzt der Ruf-Gruss die erste Zeile der ueblichen Begruessung, danach die Auskunft;
+## der Preissatz steht vor dem Laden. Unter der ersten Stufe bleibt das Gespraech, wie es ist
+static func ruf_einbauen(id: String, s: Zustand, bef: Array) -> Array:
+	if not RUF.has(id) or not Ansehen.bekannt(s, id): return bef
+	var r := bef
+	for i in r.size():
+		if String(r[i]["art"]) == "sagen" and String(r[i].get("marke", "")) in RUF_GRUSS_STATT[id]:
+			r = r.slice(0, i) + ruf_zeilen(s, id, "gruss") + ruf_auskunft(s, id) + r.slice(i + 1)
+			break
+	if (RUF[id] as Dictionary).has("preis"):
+		for i in r.size():
+			if String(r[i]["art"]) == "laden" and String(r[i].get("wer", "")) == id:
+				r = r.slice(0, i) + ruf_zeilen(s, id, "preis") + r.slice(i)
+				break
+	return r
 
 # [139.rowena.fleisch] vor der Theke, wenn der Held rohes Fleisch traegt
 static func counter(k: Skript, s: Zustand) -> void:
@@ -627,7 +700,9 @@ static func reparatur_befehle(hw: BrsHeld, s: Zustand, wer := "borin") -> Array:
 		borin_sagt(k, s, "magisch" if bool(a["magisch"]) else "nichts")
 		return k.befehle
 	borin_sagt(k, s, "angebot", int(a["preis"]))
+	if RUF.has(wer) and Ansehen.bekannt(s, wer): k.befehle.append_array(ruf_zeilen(s, wer, "preis"))   # 3.3 Preissatz beim Oeffnen
 	if bool(a["magisch"]): borin_sagt(k, s, "magisch")
+	k.befehle.append_array(ruf_auskunft(s, wer, hw))   # 3.3 Auskunft bei Beschaedigtem
 	k.befehle.append({"art": "reparatur_liste", "wer": wer})
 	return k.befehle
 
@@ -637,7 +712,7 @@ static func nach_liste_befehle(repariert: bool, hw: BrsHeld, s: Zustand, wer := 
 	if repariert: borin_sagt(k, s, "fertig")
 	else:
 		var a := Reparatur.angebot(hw, s, wer)
-		if not (a["stuecke"] as Array).is_empty() and (a["stuecke"] as Array).all(func(g: Dictionary) -> bool: return s.gold < Reparatur.preis(g, wer)):
+		if not (a["stuecke"] as Array).is_empty() and (a["stuecke"] as Array).all(func(g: Dictionary) -> bool: return s.gold < Reparatur.preis(g, wer, s)):
 			borin_sagt(k, s, "gold")
 	# Chef 07.12., 19:57: danach erscheinen Borins Knoepfe wieder, das Gespraech laeuft weiter (unter Borins Zeile; ohne Zeile endet es)
 	if not k.befehle.is_empty(): k.knopf(BORIN_REP["antwort"], [{"art": "reparatur", "wer": wer}])

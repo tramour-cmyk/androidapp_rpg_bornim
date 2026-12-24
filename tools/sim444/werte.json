@@ -517,12 +517,20 @@
       "_je_kampf": "3.5 (Chef 06.12.: Ja zu Vorschlag 21:56 mit 4 Punkten): am Kampfende verliert jedes angelegte Stueck, das laut Katalog (Spalte zustand) abnutzt, je_kampf x Stufenfaktor (Gegnerstufe = staerkster Gegner) x guete; Warnung beim Wechsel nach Beschaedigt und unter warnung_unter; im Spiel gilt je_kampf, die Werte je Treffer rechnet nur sim.py"
     },
 
+    "ruf": {
+      "_quelle": "3.3 Ruf je Person (DESIGN-BRS.md 9; Regel fortschritt-und-handwerk.md 3); godot/regeln/ansehen.gd",
+      "stufen": ["Fremd", "Bekannt", "Geschätzt", "Vertraut"],
+      "_stufen": "Chef 23.12. (ueber Sokrates): „B, wie in den Daten“",
+      "je_auftrag": 1,
+      "_je_auftrag": "Chef 23.12. (ueber Sokrates, „Nummer 4. Ja.“): jeder abgegebene Auftrag hebt die Stufe bei seinem Geber um eins",
+      "rabatt": {"Fremd": 0.0, "Bekannt": 0.1, "Geschätzt": 0.2, "Vertraut": 0.3},
+      "_rabatt": "3.5 (Chef 06.12.): Nachlass beim Handwerker je Rufstufe; 3.3 (Chef 23.12., „Nummer 4. Ja.“): derselbe beim Kaufen bei Thessa und Morwen, Verkaufen bleibt"
+    },
+
     "reparatur": {
       "_quelle": "N 11: beim Handwerker gegen Gold (Ruf nicht gerechnet), selbst mit Material und Rang; Zahlen A",
       "handwerker_anteil": 0.3,
       "_handwerker": "von 0 auf 100 kostet 30 % des Ladenpreises (beute.gd preis), anteilig (Chef 06.12.: Borin 30 %, vorher 0,5)",
-      "ruf_rabatt": {"Fremd": 0.0, "Bekannt": 0.1, "Geschätzt": 0.2, "Vertraut": 0.3},
-      "_ruf_rabatt": "3.5 (Chef 06.12.): Nachlass beim Handwerker je Rufstufe; bis Ruf (3.3) gebaut ist, gilt Fremd",
       "nicht_magisch": ["EPIC", "DIVINE"],
       "_nicht_magisch": "3.5 (Chef 06.12.): Borin repariert nichts Magisches (episch, goettlich)",
       "set_plus": 25,
@@ -813,6 +821,18 @@
     "_DWARF": "Chef 10.12., 07:33 (kleinere Schritte, also grundsaetzlich nicht so schnell) und 07:38 (zwischen B und C: Kannst du entscheiden, an Sokrates); Sokrates: B = gemach",
     "HALFLING": {"wahl": "gemach", "heute": {}, "gemach": {"tempo": 0.8}},
     "_HALFLING": "Chef 10.12., 07:33 (der Halbling sollte theoretisch dann auch nicht so schnell sein wie ein Mensch): Film heute gegen gemach, Chef Daumen hoch auf Telegram 10.12., 07:52 (Nachricht 5507)"
+  },
+  "sammeln_haltung": {
+    "_quelle": "Mainz 23.12. (Bello 21:50; Chef: beim Sammeln ist die Hand nicht am Ding; Messung tests/sammeln_hand_568.gd, Gemini korrektur/): je Volk und Bewegung (daten/sammeln.json) Schritte fuer heldfigur.gd beuge_daempfen (art kippen: fuss_kippen, knochen Fuss -> Spitze, der Fuss kippt im Knoechel, bis die Spitze nicht tiefer als min_m gegenueber dem ersten Bild liegt): die Drehung der Knochen weicht nur k-mal so weit vom ersten Bild ab, k so gross wie moeglich, bis messen (hand: tiefste Fingerspitze rechts ueber dem Boden; fuss: Fussspitzen gegenueber dem ersten Bild) nirgends unter min_m liegt. proben_je_s, teilungen: Messung und Suche von k. pruefung: Grenzen des Tests fuer alle zehn Koerper (Fuss: der Halbling tritt mit der Kaufbewegung 4,9 cm hinein, so bleibt er; hand_am_kraut_m: Greifmitte waagrecht vom Kraut im Moment hand_s, das Kraut ist 38 cm breit)",
+    "proben_je_s": 30,
+    "teilungen": 12,
+    "pruefung": {"hand_ueber_boden_m": 0.0, "fuss_unter_stehen_m": 0.05, "hand_am_kraut_m": 0.08},
+    "DWARF": {
+      "Pfluecken": [{"knochen": ["spine_01", "spine_02", "spine_03", "clavicle_r", "upperarm_r", "lowerarm_r", "hand_r"], "messen": "hand", "min_m": 0.06}],
+      "Aufheben": [{"art": "kippen", "knochen": {"foot_l": "ball_leaf_l", "foot_r": "ball_leaf_r"}, "min_m": -0.03},
+                   {"knochen": ["spine_01", "spine_02", "spine_03", "clavicle_r", "upperarm_r", "lowerarm_r", "hand_r"], "messen": "hand", "min_m": 0.01}]
+    },
+    "_DWARF": "Pfluecken: Hand vorher 17 cm im Boden, Ziel wie der Halbling (6-7 cm); Aufheben: Fussspitze vorher 7-10 cm im Boden, Hand bis 0,5 cm"
   },
   "absicht_zusatz": {"heavy": 0.82, "paw": 0.3, "_paw": "1603 C (Sokrates 24.11., 00:07): Zusatz 0,3, Maß Ringannahme halb gut, Grenze 10 Punkte (tools/sim444/rechnung_1603_ergebnis.md)", "breakthrough": 0.41, "venom": 0.93, "aim": 0.64, "_quelle": "870.6: Zusatzschaden einer Absicht als Anteil am Schaden des Gegners (alt Wuerfel der Absicht durch Schaden des Monsters: Grak 2W6 bzw. 1W6 zu 1W10+3, Spinne 2W6 zu 1W8+3, Spaeher 1W6 zu 1W6+2)"},
   "fx": {

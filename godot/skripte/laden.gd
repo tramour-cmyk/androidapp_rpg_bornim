@@ -13,7 +13,8 @@ extends RefCounted
 static func _wl() -> Dictionary: return BrsHeld.welt()
 static func kauf_faktor(hw: BrsHeld) -> float: return 1.0 - float(_wl().get("handeln_je_punkt", 0.002)) * hw.fertigkeit("Handeln")
 static func verkauf_faktor(hw: BrsHeld) -> float: return 1.0 + float(_wl().get("handeln_je_punkt", 0.002)) * hw.fertigkeit("Handeln")
-static func buy_price(hw: BrsHeld, base: int) -> int: return maxi(1, roundi(base * kauf_faktor(hw)))
+## [nachlass]: Ruf beim Haendler (3.3, Ansehen.rabatt), 0 bis 1, nur beim Kaufen
+static func buy_price(hw: BrsHeld, base: int, nachlass_ := 0.0) -> int: return maxi(1, roundi(base * kauf_faktor(hw) * (1.0 - nachlass_)))
 static func sell_price(hw: BrsHeld, base: int) -> int: return maxi(1, roundi(base * verkauf_faktor(hw)))
 ## Chance auf einen Trank mehr bei Morwens Sud (Alchemie)
 static func brau_chance(hw: BrsHeld) -> float: return float(_wl().get("brauen_je_alchemie", 0.01)) * hw.fertigkeit("Alchemie")
@@ -56,10 +57,12 @@ var waren: Array = []                  # Kennungen der Dinge im Angebot (Katalog
 var brauen := false                    # Morwen braut (Mode.Shop.brewing)
 var nur_vorraete := false              # 842: nur Vorraete kaufen, keine Ausruestung, kein Verkauf (Osric, Verband)
 var rueckkauf: Array = []              # {ding, anzahl, preis}, neueste zuerst (Game.buyback)
+var nachlass := 0.0                    # 3.3: Nachlass beim Kaufen nach dem Ruf beim Haendler (Ansehen.rabatt), Verkaufen bleibt
 
-func _init(waren_: Array = [], brauen_: bool = false) -> void:
+func _init(waren_: Array = [], brauen_: bool = false, nachlass_ := 0.0) -> void:
 	waren = waren_.duplicate()
 	brauen = brauen_
+	nachlass = nachlass_
 
 static func ding(id: String) -> Dictionary:
 	Sprache.lade()
@@ -68,9 +71,9 @@ static func ding(id: String) -> Dictionary:
 static func name(id: String) -> String: return Sprache.t(ding(id).get("name", id))
 static func preis(id: String) -> int: return Katalog.preis(id)
 static func verkaeuflich(id: String) -> bool: return String(ding(id).get("art", "")) != "KEY" and preis(id) > 0
-static func kaufpreis(hw: BrsHeld, id: String) -> int: return buy_price(hw, preis(id))
+static func kaufpreis(hw: BrsHeld, id: String, nachlass_ := 0.0) -> int: return buy_price(hw, preis(id), nachlass_)
 static func verkaufspreis(hw: BrsHeld, id: String) -> int: return sell_price(hw, preis(id) / 2)
-static func kann_kaufen(z: Zustand, hw: BrsHeld, id: String) -> int: return z.gold / kaufpreis(hw, id)
+static func kann_kaufen(z: Zustand, hw: BrsHeld, id: String, nachlass_ := 0.0) -> int: return z.gold / kaufpreis(hw, id, nachlass_)
 
 static func mit_anzahl(id: String, n: int) -> String: return name(id) + (" ×%d" % n if n > 1 else "")
 
@@ -80,7 +83,7 @@ static func verkauft_name(s: Dictionary) -> String:
 
 # Game.buy
 func kaufe(z: Zustand, hw: BrsHeld, id: String, n: int = 1) -> String:
-	var p := kaufpreis(hw, id) * n
+	var p := kaufpreis(hw, id, nachlass) * n
 	if n < 1: return Sprache.u("nothing")
 	if z.gold < p: return Sprache.u("notEnoughGold")
 	z.gold -= p
@@ -119,14 +122,14 @@ static func ware(z: Zustand, hw: BrsHeld) -> Array:
 	var satz := z.siege / 8
 	return Beute.ladenware(hw, z.siege).filter(func(g): return Beute.stueck_an(g)).filter(func(g): return String(g["base"]) == "torch" or not z.laden_verkauft.has("%d:%d" % [satz, int(g["uid"])]))
 
-static func kaufpreis_von(hw: BrsHeld, g: Dictionary) -> int: return buy_price(hw, Beute.preis(g))
+static func kaufpreis_von(hw: BrsHeld, g: Dictionary, nachlass_ := 0.0) -> int: return buy_price(hw, Beute.preis(g), nachlass_)
 static func verkaufspreis_von(hw: BrsHeld, g: Dictionary) -> int: return sell_price(hw, maxi(1, Beute.preis(g) / 4))
 # 458.2a: Einzelstuecke haben im Katalog Preis 0 und bleiben beim Helden
 static func ausruestung_verkaeuflich(g: Dictionary) -> bool: return g.get("unique") == null or Katalog.verkaeuflich(String(g["unique"]))
 
 # Game.buyGear: in die Tasche, mit neuer Kennung
 func kaufe_ausruestung(z: Zustand, hw: BrsHeld, g: Dictionary) -> String:
-	var p := kaufpreis_von(hw, g)
+	var p := kaufpreis_von(hw, g, nachlass)
 	if z.gold < p: return Sprache.u("notEnoughGold")
 	z.gold -= p
 	if String(g["base"]) != "torch": z.laden_verkauft["%d:%d" % [z.siege / 8, int(g["uid"])]] = true
