@@ -327,6 +327,7 @@ class Fighter:
 	var mana_vorher := -1
 	var schutz := 0.0
 	var beistand := 0
+	var trank := {}     # 2.3c: wirkende Kampftränke (Steinhaut, Berserkertrank): Regel aus werte.json „kampftraenke“ -> {runden, wirkung}
 	var bann_genutzt := false
 	var wund_genutzt := 0     # 1292 A: so oft hat er in diesem Kampf Wundsegen gesprochen oder als Gebet geheilt
 	var naechster := 0.0
@@ -1041,7 +1042,7 @@ func guardable(f: Fighter) -> Array:
 ## Was sich trinken lässt (Heiltränke, Kräutertrank; tabellen.json „kind“ POTION); 532: Wurfmittel wirft man (935).
 func drinkable() -> Array:
 	return potions.keys().filter(func(k): return potions[k] > 0 and String(items.get(k, {}).get("kind", "POTION")) == "POTION" \
-			and (not bool(items.get(k, {}).get("licht", false)) or all.any(func(t): return t.side == "PARTY" and t.standing() and drink_helps(k, t))))     # Leuchtfunke nur, solange keiner brennt
+			and (not (bool(items.get(k, {}).get("licht", false)) or not _trank_dauer(k).is_empty()) or all.any(func(t): return t.side == "PARTY" and t.standing() and drink_helps(k, t))))     # Leuchtfunke nur, solange keiner brennt; 2.3c: Steinhaut, Berserkertrank nur, solange sie nicht wirken
 
 
 ## 532, 935: die Tasche im Kampf, alles, was sich jetzt benutzen lässt (trinken, werfen)
@@ -1068,6 +1069,8 @@ func throw_targets(item: String) -> Array:
 func drink_helps(item: String, t: Fighter) -> bool:
 	if bool(items.get(item, {}).get("licht", false)):     # Leuchtfunke: nur der Held, nur ohne brennenden Funken (wie menue.gd sparkAlready)
 		return t.id == "hero" and t == current() and t.hero != null and not bool(t.hero.get("funke", false))     # nur selbst (sparkDrunk „Du trinkst“)
+	if not _trank_dauer(item).is_empty():     # 2.3c: nur wer am Zug ist („deine Haut“, „schlägst du“), nicht doppelt (sim.py)
+		return t == current() and not t.trank.has(String(items[item].brs))
 	return t.hp < t.max_hp or (bool(items.get(item, {}).get("cures", false)) and t.status.keys().any(func(k): return k != "DRUNK"))
 
 
@@ -1556,6 +1559,8 @@ func _perform(f: Fighter, o: Array) -> void:
 	f.cover_from = []
 	if not haltung_bleibt:     # der Tausch vorweg im Kerbenweg ist kein eigener Zug (kerbe.gd tausch_vorweg, handeln)
 		_haltungen_enden(f)
+	if not (kerbe and gk != null):     # 2.3c: ohne Kerben beginnt der Zug hier (mit Kerben: kerbe.gd zug_beginnen)
+		_traenke_zaehlen(f)
 	match o[0]:
 		"wait":
 			_say(fmt(pick("MSG72_WAITS"), lang, [f.name(lang)]), f.id)
@@ -1997,6 +2002,14 @@ func _drink(f: Fighter, item: String, t: Fighter) -> void:
 		Sprache.lade()
 		_say(String(Sprache.texte.get("benutzen", {}).get("sparkDrunk", {}).get(["de", "en"][lang], "")), f.id, t.id, 0, null, false, false, "DRINK")
 		return
+	# 2.3c (Chefwort 187): Steinhaut und Berserkertrank wirken „runden“ eigene Züge lang, Wirkung nach Alchemie des Trinkers (sim.py);
+	# die Meldung ist der Text des Tranks aus dem Gegenstandskatalog (kein neuer Spieltext)
+	var dauer := _trank_dauer(item)
+	if not dauer.is_empty():
+		t.trank[String(def.brs)] = {"runden": int(dauer.runden), "wirkung": _trank_wirkung(f)}
+		Sprache.lade()
+		_say(String(Sprache.texte.get("dinge", {}).get(item, {}).get("info", {}).get(["de", "en"][lang], "")), f.id, t.id, 0, null, false, false, "DRINK")
+		return
 	# 532 (alt Battle.useItem: curable vor dem Heilen): der Kräutertrank nimmt alle Zustände, nur der Rausch bleibt bis zur Rast
 	var heilt: bool = bool(def.get("cures", false)) and t.status.keys().any(func(k): return k != "DRUNK")
 	if heilt:
@@ -2015,6 +2028,41 @@ func _drink(f: Fighter, item: String, t: Fighter) -> void:
 		_say(fmt(MSG532_CURED, lang, [t.name(lang)]), f.id, t.id, 0, null, false, false, "STATUS")
 
 
+## 2.3c: Wirkung eines Kampftranks nach Alchemie dessen, der ihn trinkt oder wirft (werte.json „kampftraenke“, wie sim.py wirkung)
+func _trank_wirkung(f: Fighter) -> float:
+	var kt: Dictionary = BrsKampf.w().get("kampftraenke", {})
+	var alch := float(f.b.get("fert", {}).get("Alchemie", 0)) if f.b is Dictionary else 0.0
+	return clampf(float(kt.get("wirkung_grund", 1.0)) + float(kt.get("wirkung_je_alchemie", 0.0)) * alch, 0.0, float(kt.get("wirkung_max", 2.0)))
+
+
+## 2.3c: die Regel eines Tranks, der Runden lang wirkt (werte.json „kampftraenke“ mit „runden“: Steinhaut, Berserkertrank); sonst leer
+func _trank_dauer(item: String) -> Dictionary:
+	var d: Dictionary = BrsKampf.w().get("kampftraenke", {}).get(String(items.get(item, {}).get("brs", "")), {})
+	return d if d.has("runden") else {}
+
+
+## 2.3c: Steinhaut: von [n] Schaden eines Treffers auf [t] kommt × (1 − schutz × Wirkung) an (sim.py auf_held, nach der Rüstung)
+func steinhaut_schaden(t: Fighter, n: int) -> int:
+	if not t.trank.has("Steinhaut"):
+		return n
+	return roundi(n * maxf(0.0, 1.0 - float(BrsKampf.w()["kampftraenke"]["Steinhaut"]["schutz"]) * float(t.trank["Steinhaut"].wirkung)))
+
+
+## 2.3c: Berserkertrank: Faktor auf den Grundschaden der Waffe von [f], nicht für Zauber (sim.py: grund × (1 + schaden_plus × Wirkung))
+func berserker_faktor(f: Fighter) -> float:
+	if not f.trank.has("Berserkertrank"):
+		return 1.0
+	return 1.0 + float(BrsKampf.w()["kampftraenke"]["Berserkertrank"]["schaden_plus"]) * float(f.trank["Berserkertrank"].wirkung)
+
+
+## 2.3c: zu Beginn des eigenen Zugs zählt jeder wirkende Trank eine Runde herunter (kerbe.gd zug_beginnen; ohne Kerben _perform)
+func _traenke_zaehlen(f: Fighter) -> void:
+	for regel in f.trank.keys():
+		f.trank[regel].runden = int(f.trank[regel].runden) - 1
+		if int(f.trank[regel].runden) <= 0:
+			f.trank.erase(regel)
+
+
 ## 935 (alt Battle.useItem BOMB; gegenstaende.json: „ein Wurfgeschoss, das immer trifft“): der Wurf trifft immer; Schaden nach dem
 ## BRS aus werte.json „kampftraenke“ (Grundschaden × Wirkung nach Alchemie des Werfers, Schwäche nach der Schadensart, Rüstung
 ## ab), Gegenwirkung wie bei Zaubern (Wölfe fliehen vor Feuer, 915); Alchemistenfeuer setzt zwei Züge in Brand. Fliegt sichtbar wie
@@ -2028,8 +2076,7 @@ func _throw(f: Fighter, item: String, t: Fighter) -> void:
 	var d: Dictionary = kt.get(String(def.get("brs", "")), {})
 	# 935: Wirkung nach Alchemie wie in der Simulation 444 (sim.py wirkung, 857a A, 876); „Kräuterkunde“ gibt es seit 875 nicht mehr,
 	# so blieb jeder Wurf bei der halben Wirkung (wirkung_grund 0,5)
-	var alch := float(f.b.get("fert", {}).get("Alchemie", 0)) if f.b is Dictionary else 0.0
-	var wirkung := clampf(float(kt.get("wirkung_grund", 1.0)) + float(kt.get("wirkung_je_alchemie", 0.0)) * alch, 0.0, float(kt.get("wirkung_max", 2.0)))
+	var wirkung := _trank_wirkung(f)
 	var info := ["BRS", 0, 0, 100.0, true, 0, false, false]
 	var typ = d.get("typ")
 	var schw := _schwaeche(f, t, typ, info)
@@ -2404,6 +2451,7 @@ func _strike(foe: Fighter, t: Fighter, intent: Dictionary, re: String, cover := 
 	dmg = int(dmg * SHARE[re])
 	if dmg > 0:     # 478: kein Mindestschaden (Modell D: ein Kratzer kann 0 sein)
 		dmg = roundi(dmg * _schaden_faktor(foe))     # 870.6: Schwächung als Faktor
+	dmg = steinhaut_schaden(t, dmg)     # 2.3c
 	if intent.id == "venom":
 		_say(fmt(pick("MSG130_VENOMHITS"), lang, [foe.name(lang), t.name(lang)]), foe.id, t.id, 0, null, false, false, "VENOM")
 	# 1305 (Chef 15.11., 17:18; reihe_1305 Seed 7): ein Treffer ohne Schaden (Modell D, 478) blieb ohne Meldung; der hintere Wolf
@@ -3177,7 +3225,7 @@ func _brs_waffe(f: Fighter, t: Fighter, advantage: bool, cover: bool, with_weapo
 	bonus += float(mod.get("treffer", 0.0)) + f.naechster + _beistand(f)     # 870.5: Kampfhandlung, Finte, Ruhige Hand, Beistand
 	f.naechster = 0.0
 	f.geschlagen = true
-	grund *= float(mod.get("schaden", 1.0))
+	grund *= float(mod.get("schaden", 1.0)) * berserker_faktor(f)     # 2.3c: Berserkertrank
 	var e := BrsKampf.schlag(dice, float(f.b.fert.get(gruppe, 0)), float(t.b.abwehr), grund, float(int(f.b.stufe) - int(t.b.stufe)),
 			float(t.b.ruestung) * float(mod.get("ruestung", 1.0)), bonus + groesse_bonus(f, t), BrsKampf.krit_prozent(f.b.werte, gruppe, float(f.b.fert.get(gruppe, 0)))
 			+ float(f.b.get("zusatz", {}).get("krit", 0)))     # 870.6: kritisch der Zusatzeigenschaften

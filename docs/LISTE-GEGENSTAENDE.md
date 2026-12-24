@@ -134,8 +134,8 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `remedy` | Kräutertrank | – | 1 | 20 | – | Laden Thessa; Laden Morwen; Herstellen Morwen (2× Heilkräuter, 2 Gold) | – |
 | `stamina_potion` | Ausdauertrank | – | 1 | 25 | – | Laden Thessa; Laden Morwen | – |
 | `spark_potion` | Leuchtfunke | – | 1 | 25 | – | Laden Thessa | – |
-| `stoneskin_potion` | Steinhaut | – | 1 | 40 | – | – | – |
-| `berserker_potion` | Berserkertrank | – | 1 | 40 | – | – | – |
+| `stoneskin_potion` | Steinhaut | – | 1 | 40 | – | Laden Morwen | – |
+| `berserker_potion` | Berserkertrank | – | 1 | 40 | – | Laden Morwen | – |
 
 ### Wurfgeschosse (2)
 
@@ -194,7 +194,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 ### Laden
 
 - **Thessa:** Kapuze, Stirnreif, Lederkappe, Helm, Topfhelm, Robe, Lederrüstung, Nietenleder, Wams, Magierjacke, Kettenhemd, Schuppenpanzer, Brustplatte, Halbplatte, Kettenpanzer, Schienenpanzer, Plattenpanzer, Armwickel, Stulpenärmel, Weite Ärmel, Lederhandschuhe, Armschienen, Panzerhandschuhe, Beinkleider, Reithose, Gelehrtenhose, Pilgerhose, Lederstiefel, Kettenbeinlinge, Beinschienen, Umhang, Mantel, Dolch, Kurzschwert, Krummsäbel, Handbeil, Streitkolben, Speer, Kampfstab, Rapier, Langschwert, Streitaxt, Morgenstern, Kriegshammer, Zauberstab, Zweihänder, Großaxt, Zweihandhammer, Hellebarde, Magierstab, Kurzbogen, Langbogen, Armbrust, Amulett, Talisman, Ring, Siegelring, Schild, Rundschild, Turmschild, Fackel, Zauberkugel, Foliant, Heiligensymbol, Heiltrank, Großer Heiltrank, Kostbarer Heiltrank, Kräutertrank, Verband, Ausdauertrank, Leuchtfunke, Brandflasche, Weihwasser, Reparaturset
-- **Morwen:** Heiltrank, Großer Heiltrank, Kräutertrank, Ausdauertrank, Weihwasser
+- **Morwen:** Heiltrank, Großer Heiltrank, Kräutertrank, Ausdauertrank, Weihwasser, Steinhaut, Berserkertrank
 - **Osric:** Verband
 
 ### Beute

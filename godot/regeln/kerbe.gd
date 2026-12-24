@@ -485,6 +485,7 @@ func zug_beginnen(f) -> bool:
 	f.gl.haltung = ""
 	f.gl.haltung_plan = ""
 	f.gl.trank_genommen = false
+	m._traenke_zaehlen(f)     # 2.3c: Steinhaut, Berserkertrank zählen die eigenen Züge
 	f.gl.gewechselt = false
 	f.moved = false     # 1275: Tausch je Zug neu (der alte Kampf setzte das in _advance)
 	zaehler.zuege += 1
@@ -1576,6 +1577,7 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 		var wd := _waffe(f)
 		var gw = wd.get("grundwert")
 		grund = float(wd["schaden"]) * (1.0 if wd.zweite else float(f.b.get("waffe_faktor", 1.0))) + (float(f.b.werte.get(gw, 0)) if gw != null else 0.0)     # 870.6: Güte
+		grund *= m.berserker_faktor(f)     # 2.3c: Berserkertrank, nur die Waffe
 		typ = wd.get("typ")
 		f.naechster = 0.0
 		f.geschlagen = true     # Stich aus dem Hinterhalt nur als erster eigener Schlag
@@ -1719,7 +1721,7 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 		var sch := Brs.schaden_roh(float(g.b.schaden), float(g.b.angriff), float(int(g.b.stufe) - int(t.b.stufe)), zg, 1.0, zs) * faktor * anteil
 		sch *= m._gegenwirkung_schaden(g, t)     # 870.5 wie alt: rasend, Blutflügler gegen Blutende
 		sch *= m._schaden_faktor(g)     # wie alt (Mars._strike): Schwächung als Faktor
-		var n := int(Brs.endschaden(sch, BrsKampf.held_abzug(t.b, not t.drawn) + t.schutz))
+		var n: int = m.steinhaut_schaden(t, int(Brs.endschaden(sch, BrsKampf.held_abzug(t.b, not t.drawn) + t.schutz)))     # 2.3c: Steinhaut
 		m._hurt(t, n, g.id, m.treffer_zeile(g, t, n), info, true)
 		# Sonderregel beim Treffer wie alt (Mars._foe_wounds): Gift, Blendung, Blutung, Lähmung; der Überfall betäubt nach Regel 4 (gegner_zug)
 		if m.statuses and m.outcome == "ONGOING" and t.standing() and g.monster != null and str(g.monster.get("special", "")) != "SURPRISE_ATTACK":
