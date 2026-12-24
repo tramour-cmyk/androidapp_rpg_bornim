@@ -2508,8 +2508,16 @@ func _play_say(e: Dictionary) -> void:
 				if TrefferFx.aktiv() and TrefferFx.fuer_anlass("biss") != "" and TrefferFx.szene(TrefferFx.fuer_anlass("biss")) != null:
 					ui.bleeding["ohne_bild"] = true
 				_fx_biss(actor, target, true, bool(e.get("streif", false))))     # endet der Biss am Schild: kein Effekt (der der Parade leuchtet dort golden über die halbe Szene, Probebild 11.12.)
+		# Auftrag 34: das gemalte Blut wie der Effekt an der Stelle und im Bild der Berührung (figur.gd blut_rufen), einmal je Treffer
+		var blut_mal := [0]
+		var blut_cb: Callable = func(stelle := Vector3.INF) -> void:
+			if blut_mal[0] == 0:
+				ui.bleed(actor, target, w == Wucht.CRIT or (w == Wucht.KILL and crit), gore, tg.monster.id if tg.monster != null else "",
+						to_local(stelle) if stelle != Vector3.INF else Vector3.INF)
+			blut_mal[0] += 1
+		var blut_an_klinge: bool = wound and not biss and lunge_ms > 0 and across and figures.has(actor) and figures[actor].blut_rufen(blut_cb, figures[target])
 		var treffer_fx_cb: Callable = func() -> void:
-			var blutet: bool = wound and not biss
+			var blutet: bool = wound and not biss and not blut_an_klinge
 			if Wucht.jolt_dp(w) > 0.0:
 				# 438 (Prüfer Film 08:18: Kamera zoomt 0:38 ruckartig): kam der Schlag, während der vorige noch heranrückte,
 				# sprang die Linse auf Grundstellung und von dort neu heran; jetzt beginnt er, wo die Linse gerade steht
@@ -2937,10 +2945,20 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 				print("STREIFER %s -> %s: %d Schaden" % [actor, target, e.damage])
 		if by.monster == null and fx == null:
 			namen.append(TrefferFx.fuer_waffe(gruppe, "treffer"))
-		var fx_cb: Callable = func() -> void:
+		# Auftrag 34 (Chef 24.12.: „sollte das Blut halt da kommen, wo man getroffen wird“): trifft eine Waffe im Bild, sitzt der Effekt an
+		# der Stelle, an der die Klinge den Körper berührt, und kommt in dem Bild (figur.gd blut_rufen); die Brust nur als Rückfall.
+		# Berührt nach der ersten eine zweite Waffe (Nebenhand, dann Hauptwaffe), dort noch einmal nur das Blut
+		var blut_name := TrefferFx.fuer_anlass("treffer")
+		var mal := [0]
+		var fx_cb: Callable = func(stelle := Vector3.INF) -> void:
+			var ort: Vector3 = to_local(stelle) if stelle != Vector3.INF else brust
 			for n: String in namen:
-				TrefferFx.zeige(n, self, brust, hoehe, richt)
-		if akt_kontakt:
+				if mal[0] == 0 or n == blut_name:
+					TrefferFx.zeige(n, self, ort, hoehe, richt)
+			mal[0] += 1
+		if lunge_ms > 0 and fx == null and not _ist_biss(actor, target, lunge_ms, fx) and af.blut_rufen(fx_cb, tf):
+			pass
+		elif akt_kontakt:
 			af.kontakt_rufen(fx_cb)
 		else:
 			get_tree().create_timer(wann).timeout.connect(fx_cb)

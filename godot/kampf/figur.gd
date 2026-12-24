@@ -7275,6 +7275,7 @@ const WAFFEN_STOPP := "res://regeln/waffen_stopp.json"
 static var waffen_stopp_regel: Dictionary = {}
 var _stopp := {}
 var _kontakt_cb: Array[Callable] = []
+var _blut_cb: Array[Callable] = []     # Auftrag 34: Blut an der Stelle und im Bild der Berührung (blut_rufen)
 
 static func _waffen_stopp_regel() -> Dictionary:
 	if waffen_stopp_regel.is_empty() and FileAccess.file_exists(WAFFEN_STOPP):
@@ -7295,6 +7296,136 @@ func kontakt_rufen(fn: Callable) -> void:
 		_kontakt_cb.append(fn)
 
 
+## Auftrag 34 (Chef 24.12. zu Testbuild 332.1: „Der hat mich dann irgendwie getroffen, aber das Blut kam erst später. … grundsätzlich,
+## glaube ich, sollte das Blut halt da kommen, wo man getroffen wird.“): [fn] (Stelle in der Welt) wird gerufen, sobald eine Waffe
+## dieses Treffers den Körper des Ziels berührt, auch vor dem Soll-Aufschlag: dort, wo der Waffenhalt die Hauptwaffe anhält, und
+## schon vorher, wo Hauptwaffe oder Nebenhand ihn im Schwung erreichen (erster Schwung eines Doppelhiebs; der Schlag läuft weiter);
+## je Waffe einmal im Schwung und einmal am Waffenhalt. Findet sich keine Berührung, einmal an der Stelle des Körpers, der die Klinge um den Aufschlag am nächsten
+## kam, sobald sie sich wieder entfernt oder die Frist abläuft; ist sie zu weit weg, Vector3.INF (der Aufrufer nimmt die Brust). Zahlen: regeln/waffen_stopp.json „blut“. false: kein Treffer mit Waffe im Bild, der Aufrufer zeigt das Blut wie bisher
+func blut_rufen(fn: Callable, ziel: Variant) -> bool:
+	if _stopp.is_empty() or String(_stopp["anlass"]) != "treffer" or not is_same(_stopp["ziel"], ziel) \
+			or (_waffen_stopp_regel().get("blut", {}) as Dictionary).is_empty() or (_waffe_kapseln(true).is_empty() and _neben_kapseln().is_empty()):
+		return false
+	_blut_cb.append(fn)
+	return true
+
+
+func _blut_feuern(gruppe: String, stelle: Vector3) -> void:
+	if _blut_cb.is_empty() or _stopp.is_empty() or (_stopp["blut"] as Dictionary).has(gruppe):
+		return
+	_stopp["blut"][gruppe] = true
+	if OS.get_environment("MESS") != "":
+		print("BLUT %s %s %s, %.3f s zum Aufschlag, Stelle %s" % [fighter.id, schlag_name, gruppe, float(_stopp["uhr"]), stelle])
+	for cb: Callable in _blut_cb.duplicate():
+		if cb.is_valid():
+			cb.call(stelle)
+
+
+## ohne Berührung: einmal an der Stelle des Körpers, der die Klinge um den Aufschlag am nächsten kam (_blut_bild), sonst INF
+func _blut_ohne_kontakt() -> void:
+	if _blut_cb.is_empty() or _stopp.is_empty() or not (_stopp["blut"] as Dictionary).is_empty():
+		return
+	var weit: float = float((_waffen_stopp_regel().get("blut", {}) as Dictionary).get("an_klinge_bis_m", 0.0))
+	_blut_feuern("ohne", _stopp["blut_eng_stelle"] if float(_stopp["blut_eng"]) <= weit else Vector3.INF)
+
+
+## je Bild eines Treffers mit Blut, solange die Bewegung des Schlags läuft: berührt eine Klinge den Körper im Schwung, bevor der
+## Waffenhalt sie anhält (erster Schwung eines Doppelhiebs, Nebenhand), spritzt es dort; der Schlag läuft weiter. Dazu das Blut
+## ohne Berührung (_blut_ohne_kontakt), wenn die Klinge knapp vorbeigeht oder fern bleibt
+func _blut_bild(dt: float) -> void:
+	if _blut_cb.is_empty():
+		return
+	var b: Dictionary = _waffen_stopp_regel().get("blut", {})
+	var r: Dictionary = _stopp["regel"]
+	var im_schlag: bool = String(anim.current_animation) == schlag_name and dt > 0.0
+	var jetzt := {"haupt": _waffe_kapseln(true) if im_schlag and _stopp["phase"] == "suche" else [], "neben": _neben_kapseln() if im_schlag else []}
+	var alt: Dictionary = _stopp["blut_alt"]
+	var gang: Vector3 = global_position - (_stopp["blut_ort"] as Vector3)
+	_stopp["blut_alt"] = jetzt
+	_stopp["blut_ort"] = global_position
+	var leib: Array = []
+	for gruppe: String in jetzt:
+		var w: Array = jetzt[gruppe]
+		var w_alt: Array = alt.get(gruppe, [])
+		if w.is_empty() or w_alt.size() != w.size():
+			continue
+		# nur im Schwung: ruht die Klinge nah am Gegner oder trägt ihn nur der Vorstoß heran, ist das kein Treffer
+		var weg := 0.0
+		for i in w.size():
+			weg = maxf(weg, maxf(((w[i][0] as Vector3) - (w_alt[i][0] as Vector3) - gang).length(), ((w[i][1] as Vector3) - (w_alt[i][1] as Vector3) - gang).length()))
+		if leib.is_empty():
+			leib = _stopp["ziel"].koerper()
+		# gemessen wird die Stellung im Bild, nicht der Weg dazwischen: eine Klinge dreht sich im Schwung bis 2 m je Bild, die gerade
+		# Verbindung zweier Stellungen ginge durch Körper, die sie nie berührt (gemessen 24.12.: Goblin mit Helm, Hieb)
+		# das Tempo dieses oder des Bilds davor: viele Schwünge bewegen die Klinge nur jedes zweite Bild
+		var tempo_w: float = maxf(weg, float(_stopp["blut_weg"].get(gruppe, 0.0))) / dt
+		_stopp["blut_weg"][gruppe] = weg
+		var m: Array = _stopp_stelle(w, leib)
+		if float(m[0]) > float(b["beruehrt_m"]):
+			_stopp["blut_frei"][gruppe] = true
+		elif tempo_w >= float(b["tempo_m_s"]):     # je Waffe einmal im Schwung; die Hauptwaffe noch einmal, wo der Waffenhalt sie anhält
+			_stopp["blut_frei"][gruppe] = false
+			_blut_feuern(gruppe + "_schwung", m[1])
+	# ohne Berührung: die engste Stelle der Hauptwaffe um den Aufschlag merken (ab kontakt.ab_s, das Ausholen zählt nicht). Entfernt sie
+	# sich nach dem Soll-Aufschlag wieder, ohne zu berühren, oder läuft die Frist ab, spritzt es an dieser Stelle
+	var uhr: float = _stopp["uhr"]
+	if _stopp["phase"] != "suche" or uhr < float(r["ab_s"]):
+		return
+	var fern := INF
+	var naeher := false     # die Klinge kommt noch näher: der Aufschlag steht noch aus (Krogg: bis 0,24 s nach dem Soll-Aufschlag)
+	if not (jetzt["haupt"] as Array).is_empty():
+		if leib.is_empty():
+			leib = _stopp["ziel"].koerper()
+		var e: Array = _stopp_stelle(jetzt["haupt"], leib)
+		fern = e[0]
+		naeher = fern < float(_stopp["blut_fern"])
+		_stopp["blut_fern"] = fern
+		if fern < float(_stopp["blut_eng"]):
+			_stopp["blut_eng"] = fern
+			_stopp["blut_eng_stelle"] = e[1]
+	var knapp_vorbei: bool = fern != INF and float(_stopp["blut_eng"]) <= float(b["an_klinge_bis_m"]) and fern > float(_stopp["blut_eng"]) + float(b["vorbei_m"])
+	if uhr >= 0.0 and (knapp_vorbei or (uhr >= float(b["wartet_s"]) and not naeher and not wirkung_bei_kontakt())):
+		_blut_ohne_kontakt()
+
+
+## Waffe der Nebenhand eines Gegners (Netz „Nebenhand“, Goblin mit Helm) als Strecken [a, b, r] ab der wirksamen Klinge; sie hält den
+## Schlag nicht an (_waffe_kapseln kennt sie darum nicht), zählt aber für das Blut
+func _neben_kapseln() -> Array:
+	if fighter.monster == null or model == null:
+		return []
+	var sk := _find(model, "Skeleton3D") as Skeleton3D
+	if sk == null:
+		return []
+	return _mit_schichten(func() -> Array:
+		var out: Array = []
+		for at: Variant in find_children("*", "BoneAttachment3D", true, false):
+			for mm: Variant in at.find_children("Nebenhand*", "MeshInstance3D", true, false):
+				if mm.visible:
+					var rel: Transform3D = at.global_transform.affine_inverse() * mm.global_transform
+					var tr: Transform3D = sk.global_transform * sk.get_bone_global_pose(at.bone_idx) * rel
+					var sc := absf(tr.basis.get_scale().x)
+					for s_k: Array in _mesh_strecken(mm, _klinge_ab("nebenhand")):
+						out.append([tr * (s_k[0] as Vector3), tr * (s_k[1] as Vector3), float(s_k[2]) * sc])
+		return out
+	, "waffe_neben")
+
+
+## [kleinster Abstand (m) der Waffe zum Körper [leib], Stelle an der Oberfläche des Körpers, der sie am nächsten ist; steckt die
+## Klinge schon im Körper, die Stelle an der Klinge]
+static func _stopp_stelle(waffe: Array, leib: Array) -> Array:
+	var nah := INF
+	var stelle := Vector3.INF
+	for w: Array in waffe:
+		for k: Array in leib:
+			var pq: PackedVector3Array = Geometry3D.get_closest_points_between_segments(w[0], w[1], k[0], k[1])
+			var d := pq[0].distance_to(pq[1]) - float(w[2]) - float(k[2])
+			if d < nah:
+				nah = d
+				var weg: Vector3 = pq[0] - pq[1]
+				stelle = pq[0] if d < 0.0 else pq[1] + (weg.normalized() * float(k[2]) if weg.length() > 0.0 else Vector3.ZERO)
+	return [nah, stelle]
+
+
 func _kontakt_feuern() -> void:
 	if _kontakt_cb.is_empty():
 		return
@@ -7313,7 +7444,7 @@ func waffe_stoppt(anlass: String, ziel: Variant, lands_ms: int) -> void:
 	if r.is_empty() or anim == null:
 		return
 	_stopp = {"regel": r, "ziel": ziel, "anlass": anlass, "phase": "suche", "uhr": -lands_ms / 1000.0, "rest": 0.0, "alt": [], "ort": position,
-			"nah": INF, "nah_t": 0.0, "ziel_halt": ""}
+			"nah": INF, "nah_t": 0.0, "ziel_halt": "", "blut": {}, "blut_alt": {}, "blut_frei": {}, "blut_weg": {}, "blut_ort": global_position, "blut_eng": INF, "blut_eng_stelle": Vector3.INF, "blut_fern": INF}
 	if anlass == "schild":
 		ziel.schild_fuehren(self, lands_ms)
 
@@ -7397,6 +7528,8 @@ func _ziel_weiter() -> void:
 
 ## Ende des Stopps
 func _stopp_ende() -> void:
+	_blut_ohne_kontakt()
+	_blut_cb.clear()
 	_kontakt_feuern()
 	_ziel_weiter()
 	_stopp = {}
@@ -7410,6 +7543,7 @@ func _stopp_bild(dt: float) -> void:
 	if down or not is_instance_valid(_stopp["ziel"]) or not lunging():
 		_stopp_ende()
 		return
+	_blut_bild(dt)
 	if _stopp["phase"] == "suche":
 		if _stopp["uhr"] > float(r["bis_s"]):
 			_stopp_ende()
@@ -7473,7 +7607,9 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 		for j in (n if i > 0 else 0):     # zwischen zwei gemessenen Stellungen geradlinig
 			var g := float(j + 1) / n
 			var f := (i - 1 + g) / n
-			var nah := _stopp_luecke(_stopp_zwischen(vorher, waffe, g, gang_v * f), _stopp_zwischen(wogegen, _stopp_weiter(alt, wogegen), f), ob[1])
+			var w_jetzt := _stopp_zwischen(vorher, waffe, g, gang_v * f)
+			var z_jetzt := _stopp_zwischen(wogegen, _stopp_weiter(alt, wogegen), f)
+			var nah := _stopp_luecke(w_jetzt, z_jetzt, ob[1])
 			var t := minf(t0 + lang * f, ende)
 			var vorbei: bool = _stopp["anlass"] != "ausweichen" and nah > float(_stopp["nah"]) and float(_stopp["nah"]) <= float(r["knapp_m"])
 			if nah > float(r["beruehrt_m"]) and not vorbei:
@@ -7492,6 +7628,10 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 			_stopp["phase"] = "halt"
 			_stopp["rest"] = float(r["halt_s"])
 			_ziel_halt()
+			# Auftrag 34: das Blut hier und jetzt, auch vor dem Soll-Aufschlag; steckt die Klinge seit dem ersten Schwung noch im
+			# Körper (blut_frei), ist es dieselbe Berührung
+			if not _blut_cb.is_empty() and bool(_stopp["blut_frei"].get("haupt", true)):
+				_blut_feuern("haupt", _stopp_stelle(w_jetzt, z_jetzt)[1])
 			if float(_stopp["uhr"]) >= 0.0:
 				_kontakt_feuern()
 			if OS.get_environment("MESS") != "":
