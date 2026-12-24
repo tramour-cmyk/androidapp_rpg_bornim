@@ -149,5 +149,23 @@ func _lauf() -> void:
 	var unverwundbar := _treffer(13, "Steinhaut", float(kt["wirkung_max"]))
 	pruefe("Steinhaut bei höchster Wirkung: Schaden × (1 − schutz × wirkung_max)", unverwundbar <= roundi(t_ohne * maxf(0.0, 1.0 - float(stein["schutz"]) * float(kt["wirkung_max"]))) + SCHLAEGE, true)
 
+	# 7. Bezug (Chefwort 187, Chef 17.12., 15:06 „4 ja“: Morwen verkauft beide): im Vorrat bei Morwen, Kauf zum Katalogpreis
+	Sprache.lade()
+	var morwen: Array = Katalog.laden("Morwen")
+	var laden := Laden.new(morwen, true)
+	var hw := BrsHeld.fuer_spiel("Thora", "Mensch", "Wachsoldat", Zustand.new().neue_uid)
+	for id in [STEIN, BERS]:
+		pruefe("%s bei Morwen im Vorrat" % id, morwen.has(id), true)
+		pruefe("%s nicht bei Thessa oder Osric" % id, Katalog.laden("Thessa").has(id) or Katalog.laden("Osric").has(id), false)
+		var preis: int = Laden.kaufpreis(hw, id)
+		pruefe("%s hat einen Preis" % id, Katalog.preis(id) > 0 and preis > 0, true)
+		var z := Zustand.new()
+		z.gold = preis - 1
+		laden.kaufe(z, hw, id)
+		pruefe("%s: ein Gold zu wenig, kein Kauf" % id, [z.anzahl(id), z.gold], [0, preis - 1])
+		z.gold = preis
+		laden.kaufe(z, hw, id)
+		pruefe("%s: gekauft, Gold weg, Trank in der Tasche" % id, [z.anzahl(id), z.gold], [1, 0])
+
 	print("TRAENKE23C %d Fehler" % f)
 	quit(f)
