@@ -791,7 +791,6 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	var env_alt := umgebung.map(func(we): return we.environment)
 	# 399.2a (Chef 14:19 „a“): Wolf mit 1–2 Jungwölfen wie im alten Spiel
 	klang("verhuelle", [true])   # 402 (Jerry): unter der Blende vor dem Kampf schweigt alles; sie bringt den Klang des Kampfbeginns
-	klang("spiele_szene", ["BATTLE"])   # 399.3 (Jerry): Kampfmusik wie alt (300 ms), nach der Blende
 	# 399.2 (Jerry 3b9fb3116): Ausruestung als Beute nach einem Sieg wie Battle.finishWin (Loot.drops, einmal je Kampf). 644a A: in der
 	# Stufe des staerksten besiegten Gegners, hoechstens Heldenstufe + 1 (statt der Gebietsstufe, 543); 633: mit Boss Bossbeute und sein
 	# Einzelstueck (Beute.kampfbeute). [m]: der MARS des Kampfs (kampfort.gd _done)
@@ -840,6 +839,10 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	var zeit := tageszeit() if probe.is_empty() or String(pa["zeit"]) == "" else String(pa["zeit"])   # 1020.2 B: Tageszeit nach Wahl
 	var grafik_satz := Grafik.ladepunkt(get_tree(), Sprache.aktiv() == "de")   # 698: der Kampfort ist ein Ladepunkt
 	var gestartet: bool = aufruf.starte(gegner, hw, soeldner, ort, zeit, zustand.anzahl("potion") if probe.is_empty() else 2, -1, -1, -1, beute, lage)
+	# 399.3 (Jerry): Kampfmusik wie alt (300 ms), nach der Blende. 4.6 (Erfurt, Chef 22.12.: „folgt der Empfehlung“): mit einem Boss
+	# die Bossmusik (klang.gd kampfmusik); den MARS mit den Gegnern baut aufruf.starte ohne await, also im selben Bild wie bisher
+	if gestartet and aufruf.kampf != null and aufruf.kampf.mars != null: klang("kampfmusik", [aufruf.kampf.mars])
+	else: klang("spiele_szene", ["BATTLE"])
 	# 1020.2 B: nach dem Probekampf „Nochmal“ mit derselben Wahl (Kampfort.again_fn, wie kampf/probe.gd) und „Zurück zum Testmenü“
 	if gestartet and not probe.is_empty() and aufruf.kampf != null:
 		aufruf.kampf.again_fn = func(): aufruf._fertig("AGAIN")

@@ -62,6 +62,16 @@ func _lauf() -> void:
 		KH.tippe(loesch)
 		await process_frame
 		pruefe(not z.funke, "nach Löschen ist der Funke aus")
+	# Gotha 23.12. (Leitfaden 618): ein Gegenstandsblatt ohne Wahl (Questding) bleibt Fenster und hat „‹ ZURÜCK“, nicht „‹ SCHLIESSEN“
+	z.dazu("gwenna_ring", 1)
+	m.frage_ding("gwenna_ring")
+	await process_frame
+	var blatt: Node = m.find_child("Fenster", true, false)
+	pruefe(blatt != null, "Questding: Gegenstandsblatt als Fenster")
+	if blatt:
+		pruefe(KH.finde(blatt, Sprache.u("back")) != null and KH.finde(blatt, Sprache.u("close")) == null, "Questding: „‹ ZURÜCK“ statt „‹ SCHLIESSEN“: %s" % [KH.texte(blatt)])
+		Zurueck.taste(self)
+		await process_frame
 	# Wechselschirm: Haupthand zeigt beide Waffen als Zeilen; Kopf: 870.4 die Kappe darf jeder tragen
 	m.reiter = "ausruestung"
 	m.baue()

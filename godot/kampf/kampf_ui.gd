@@ -226,8 +226,12 @@ func _ready() -> void:
 	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tip.visible = false
 	tip.add_theme_color_override("font_color", TEXT)
-	tip.add_theme_font_size_override("font_size", sp(14))
-	tip.add_theme_stylebox_override("normal", _box(Color.BLACK, GOLD, 8, 6, 1.0))
+	# Erklärtext wie Muster 326 (Chef 23.12.: „Alle Pop-up-Erklärtexte machen wir wie A. Einheitlich.“; ersetzt 833 A „ohne Goldrand“):
+	# Grund, Rand und Schrift wie Menue.erklaer_kasten; Lage und die 6 s bleiben
+	tip.add_theme_font_override("font", Stil.variante(0.0))
+	tip.add_theme_font_size_override("font_size", int(round(14 * Stil.SP)))
+	tip.add_theme_constant_override("line_spacing", int(round(2 * Stil.SP)))
+	tip.add_theme_stylebox_override("normal", Menue.erklaer_grund())
 	# 785.15 (alt SkirmishScreen.kt 1354–1358 clickable { tip = null }): ein Tipp auf das Erklärfenster schließt es
 	tip.mouse_filter = Control.MOUSE_FILTER_STOP
 	tip.gui_input.connect(func(ev: InputEvent) -> void:
@@ -742,9 +746,7 @@ func _stil_833() -> void:
 	zier_833.visible = a and not ende     # eine Zierlinie je Schirm: am Ende steht sie unter dem Titel
 	for l in linie_833:
 		l.visible = a
-	# 833 A (Chef 12.11., 07:32): das kleine Erklärfenster und der ganze Bericht ohne Goldrand (549a)
-	if tip:
-		tip.add_theme_stylebox_override("normal", _box(Color.BLACK, Color(0, 0, 0, 0) if a else GOLD, 8 if not a else 10, 6 if not a else 8, 1.0))
+	# 833 A (Chef 12.11., 07:32): der ganze Bericht ohne Goldrand (549a); das kleine Erklärfenster seit 23.12. wie Muster 326 (oben)
 	if full_log:
 		full_log.add_theme_stylebox_override("panel", _box(Color.BLACK, Color(0, 0, 0, 0) if a else GOLD, 0 if a else 10, 0 if a else 10, 1.0))
 
