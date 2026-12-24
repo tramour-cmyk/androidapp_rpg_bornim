@@ -95,9 +95,9 @@ func _lauf() -> void:
 	pruefe("Steinhaut getrunken: verbraucht, wirkt", [int(m.potions[STEIN]), int(held.trank.get("Steinhaut", {}).get("runden", 0))], [1, int(stein["runden"])])
 	pruefe("Steinhaut: Schaden × (1 − schutz × Wirkung)", m.steinhaut_schaden(held, 1000), roundi(1000 * soll_stein))
 	pruefe("Steinhaut: nicht doppelt", [m.drink_helps(STEIN, held), m.drinkable().has(STEIN)], [false, false])
-	Sprache.lade()
-	var text: String = String(Sprache.texte.get("dinge", {}).get(STEIN, {}).get("info", {}).get("de", ""))
-	pruefe("Meldung: Text aus dem Katalog", text != "" and bericht.any(func(e): return e.cue == "DRINK" and e.text == text), true)
+	# Teil 2 (Bello 24.12., 22:37): statt des Katalogtexts Homers Kampfsatz (mars_texte.gd TRANK_TRINKT), als Stichwort DRINK
+	var text: String = Mars.fmt(Mars.X.TRANK_TRINKT["Steinhaut"], 0, [held.name(0), String(m.items[STEIN].de)])
+	pruefe("Meldung: Kampfsatz beim Trinken", bericht.any(func(e): return e.cue == "DRINK" and e.text == text), true)
 
 	# 3. herunterzählen: je eigenem Zugbeginn eine Runde, danach ohne Wirkung und wieder trinkbar
 	for i in int(stein["runden"]) - 1:
@@ -166,6 +166,42 @@ func _lauf() -> void:
 		z.gold = preis
 		laden.kaufe(z, hw, id)
 		pruefe("%s: gekauft, Gold weg, Trank in der Tasche" % id, [z.anzahl(id), z.gold], [1, 0])
+
+	# 8. Teil 2: Kampfsatz beim Trinken, Anzeige „noch n Runden“ im Stand (Mars._statuses), Meldung beim Auslaufen genau einmal
+	for paar in [[STEIN, "Steinhaut"], [BERS, "Berserkertrank"]]:
+		var ding: String = paar[0]
+		var regel: String = paar[1]
+		var runden := int(kt[regel]["runden"])
+		var m8 = _kampf(8, {ding: 1})
+		var h8 = m8.find("hero")
+		_gegner(m8)
+		h8.max_hp = 100000
+		h8.hp = 100000
+		var merke := func(_t, _x):
+			return "NONE"
+		var alle: Array = []
+		alle.append_array((m8.act(["drink", ding, "hero"], merke) as Array).map(func(e): return String(e.text)))
+		var name_de: String = m8.items[ding].de
+		var trinkt: String = Mars.fmt(Mars.X.TRANK_TRINKT[regel], 0, [h8.name(0), name_de])
+		var endet: String = Mars.fmt(Mars.X.TRANK_ENDET[regel], 0, [h8.name(0)])
+		pruefe("%s: Kampfsatz beim Trinken" % regel, alle.has(trinkt), true)
+		pruefe("%s: Anzeige nach dem Trinken %d Runden" % [regel, runden], int(m8._statuses().get("hero", {}).get(regel, 0)), runden)
+		pruefe("%s: kein Zustand (f.status leer)" % regel, h8.status.is_empty(), true)
+		pruefe("%s: Schild aus den Daten" % regel, [Mars.status_zeile(regel)[1], Mars.ist_trank(regel), Mars.ist_trank("POISON")], [kt[regel]["kurz"], true, false])
+		var gesehen := [runden]
+		alle.append_array((m8.act(["wait"], merke) as Array).map(func(e): return String(e.text)))
+		for zug in runden + 1:
+			for i in 40:
+				if m8.outcome != "ONGOING" or m8.current() == h8: break
+				alle.append_array((m8.proceed(merke) as Array).map(func(e): return String(e.text)))
+			if m8.outcome != "ONGOING": break
+			gesehen.append(int(m8._statuses().get("hero", {}).get(regel, 0)))
+			alle.append_array((m8.act(["wait"], merke) as Array).map(func(e): return String(e.text)))
+		var soll := []
+		for n in range(runden, -1, -1): soll.append(n)
+		pruefe("%s: Anzeige zählt je eigenem Zug herunter" % regel, gesehen.slice(0, soll.size()), soll)
+		pruefe("%s: Meldung beim Auslaufen genau einmal" % regel, alle.count(endet), 1)
+		pruefe("%s: danach nicht mehr im Stand" % regel, m8._statuses().get("hero", {}).has(regel), false)
 
 	print("TRAENKE23C %d Fehler" % f)
 	quit(f)

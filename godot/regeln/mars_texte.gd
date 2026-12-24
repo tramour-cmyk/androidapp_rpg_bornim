@@ -47,6 +47,15 @@ const MSG72_DODGES = ["{0} entgeht dem Zauber.", "{0} escapes the spell."]
 const MSG72_HEALS = ["{0} heilt {1}: +{2} Leben.", "{0} heals {1}: +{2} Life."]
 const MSG72_HEALSSELF = ["{0} heilt sich: +{1} Leben.", "{0} heals: +{1} Life."]
 const MSG72_DRINKS = ["{0} trinkt ({1}): +{2} Leben.", "{0} drinks a {1}: +{2} Life."]
+# 2.3c Teil 2 (Homer 24.12., traenke-kampfsaetze.md; Bello 24.12., 22:37): Kampfsätze je Trankregel, {0} wer trinkt, {1} der Trank
+const TRANK_TRINKT = {
+	"Steinhaut": ["{0} trinkt ({1}): Die Haut wird grau und hart wie Stein.", "{0} drinks a {1}: the skin turns gray and hard as stone."],     # [k1r.trank.steinhaut.trinkt]
+	"Berserkertrank": ["{0} trinkt ({1}): Das Blut kocht, und die Waffe wird leicht.", "{0} drinks a {1}: the blood boils, and the weapon grows light."],     # [k1r.trank.berserker.trinkt]
+}
+const TRANK_ENDET = {
+	"Steinhaut": ["Die Steinhaut von {0} reißt auf und fällt ab.", "The stoneskin on {0} cracks and falls away."],     # [k1r.trank.steinhaut.endet]
+	"Berserkertrank": ["Die Raserei verlässt {0}. Zurück bleibt ein Geschmack von Eisen.", "The frenzy leaves {0}. A taste of iron remains."],     # [k1r.trank.berserker.endet]
+}
 const MSG72_GIVES = ["{0} reicht {1} einen Trank ({2}): +{3} Leben.", "{0} hands {1} a {2}: +{3} Life."]
 const MSG72_NOSP = ["Nicht genug Mana.", "Not enough mana."]     # [870.14.nosp]
 const MSG72_NOTARGET = ["Kein Ziel in Sicht.", "No target in sight."]

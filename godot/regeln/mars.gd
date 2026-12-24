@@ -2003,12 +2003,16 @@ func _drink(f: Fighter, item: String, t: Fighter) -> void:
 		_say(String(Sprache.texte.get("benutzen", {}).get("sparkDrunk", {}).get(["de", "en"][lang], "")), f.id, t.id, 0, null, false, false, "DRINK")
 		return
 	# 2.3c (Chefwort 187): Steinhaut und Berserkertrank wirken „runden“ eigene Züge lang, Wirkung nach Alchemie des Trinkers (sim.py);
-	# die Meldung ist der Text des Tranks aus dem Gegenstandskatalog (kein neuer Spieltext)
+	# Teil 2: die Meldung ist Homers Kampfsatz je Regel (mars_texte.gd TRANK_TRINKT); ohne Satz wie zuvor der Text aus dem Katalog
 	var dauer := _trank_dauer(item)
 	if not dauer.is_empty():
-		t.trank[String(def.brs)] = {"runden": int(dauer.runden), "wirkung": _trank_wirkung(f)}
+		var regel := String(def.brs)
+		t.trank[regel] = {"runden": int(dauer.runden), "wirkung": _trank_wirkung(f), "ding": item}
 		Sprache.lade()
-		_say(String(Sprache.texte.get("dinge", {}).get(item, {}).get("info", {}).get(["de", "en"][lang], "")), f.id, t.id, 0, null, false, false, "DRINK")
+		var satz := String(Sprache.texte.get("dinge", {}).get(item, {}).get("info", {}).get(["de", "en"][lang], ""))
+		if X.TRANK_TRINKT.has(regel):
+			satz = fmt(X.TRANK_TRINKT[regel], lang, [f.name(lang), [def.de, def.en][lang]])
+		_say(satz, f.id, t.id, 0, null, false, false, "DRINK")
 		return
 	# 532 (alt Battle.useItem: curable vor dem Heilen): der Kräutertrank nimmt alle Zustände, nur der Rausch bleibt bis zur Rast
 	var heilt: bool = bool(def.get("cures", false)) and t.status.keys().any(func(k): return k != "DRUNK")
@@ -2061,6 +2065,23 @@ func _traenke_zaehlen(f: Fighter) -> void:
 		f.trank[regel].runden = int(f.trank[regel].runden) - 1
 		if int(f.trank[regel].runden) <= 0:
 			f.trank.erase(regel)
+			if X.TRANK_ENDET.has(regel):     # Teil 2: das Auslaufen wird gemeldet, wie bei Zuständen (ST_ENDS)
+				_say(fmt(X.TRANK_ENDET[regel], lang, [f.name(lang)]), null, f.id)
+
+
+## 2.3c Teil 2: Zeile eines Schilds unter der Figur wie in STATUS ([[Name de, en], [Kurzwort de, en], Farbe]); für einen wirkenden
+## Trank (Schlüssel = Regel aus werte.json „kampftraenke“) aus den Daten: Kurzwort und Farbe dort, der Name ist der Schlüssel
+static func status_zeile(st: String) -> Array:
+	if STATUS.has(st):
+		return STATUS[st]
+	var d: Dictionary = BrsKampf.w().get("kampftraenke", {}).get(st, {})
+	var kurz: Array = d.get("kurz", [st, st])
+	return [[st, String(kurz[1])], kurz, Color(String(d.get("farbe", "ffffff")))]
+
+
+## 2.3c Teil 2: ist [st] ein wirkender Trank und kein Zustand (kein Zustandsbild an der Figur, keine Zustandsregel)
+static func ist_trank(st: String) -> bool:
+	return not STATUS.has(st) and BrsKampf.w().get("kampftraenke", {}).has(st)
 
 
 ## 935 (alt Battle.useItem BOMB; gegenstaende.json: „ein Wurfgeschoss, das immer trifft“): der Wurf trifft immer; Schaden nach dem
@@ -3095,6 +3116,10 @@ func _statuses() -> Dictionary:
 	for f in all:
 		if not f.status.is_empty():
 			out[f.id] = f.status.duplicate()
+		for regel in f.trank:     # 2.3c Teil 2: wirkende Tränke mit den restlichen eigenen Zügen, nur für die Anzeige (nicht in f.status)
+			if not out.has(f.id):
+				out[f.id] = {}
+			out[f.id][regel] = int(f.trank[regel].runden)
 	return out
 
 

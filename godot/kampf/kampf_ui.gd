@@ -1738,6 +1738,8 @@ func _status_tip(p: Vector2) -> String:
 	for e in status_rects:
 		if (e[0] as Rect2).grow(4 * dp).has_point(p):
 			var st: String = e[1]
+			if Mars.ist_trank(st):     # 2.3c Teil 2: ein wirkender Trank erklärt sich mit seinem Kurzwort
+				return String(Mars.status_zeile(st)[0][lang])
 			return "%s: %s" % [Mars.STATUS[st][0][lang], Mars.STATUS_DESC.get(st, ["", ""])[lang]]
 	return ""
 
@@ -2833,7 +2835,7 @@ func _draw_zustaende() -> void:
 			continue
 		var paket := {}
 		for st in st_of[id]:
-			if _paket_an(String(id), String(st), fig, aktiv):
+			if Mars.ist_trank(String(st)) or _paket_an(String(id), String(st), fig, aktiv):     # 2.3c Teil 2: Tränke haben kein Zustandsbild
 				paket[st] = true
 		if paket.size() == (st_of[id] as Dictionary).size():
 			continue
@@ -3203,9 +3205,10 @@ func _status_chips(id) -> Array:
 	var width := -gap
 	for st in st_of[id]:
 		var left: int = st_of[id][st]
-		var label: String = Mars.STATUS[st][1][lang] + ("" if left >= Mars.LASTING else " %d" % left)
+		var zeile: Array = Mars.status_zeile(st)     # 2.3c Teil 2: auch wirkende Tränke (Steinhaut, Berserkertrank)
+		var label: String = zeile[1][lang] + ("" if left >= Mars.LASTING else " %d" % left)
 		var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 10 * dp
-		chips.append([label, w, Mars.STATUS[st][2], st])
+		chips.append([label, w, zeile[2], st])
 		width += w + gap
 	return [chips, width, fs * 1.3 + 2 * dp]
 
