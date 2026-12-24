@@ -436,6 +436,8 @@ static func male(n: Node, g: Gebiet = null, mark := 0, aus: Array = []) -> void:
 		var mi := n as MeshInstance3D
 		var nm := String(mi.name)
 		var zk := zell_basis(nm) if g else ""
+		# Rostock 24.12. (Build 332, Wald am A56): Kleines (dorf.py klein_teilen, tools/blender348/v3/schatten.json) wirft keinen Schatten
+		if zk == "Dorf_Klein" or nm == "Dorf_Klein": mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for i in mi.mesh.get_surface_count():
 			var src := mi.mesh.surface_get_material(i)
 			var zs := (zk + "|" + String(src.resource_name if src else "")) if zk != "" else ""
