@@ -71,7 +71,7 @@ const FERT := {"Einhänder": "One-handed", "Zweihänder": "Two-handed", "Stangen
 
 # 954 (Chef 11.11., 13:55 „1 ja“; Saetze Homer STORY-BRS-ERSCHAFFUNG.md, wortgetreu): Gedrueckthalten auf Grundwert, Volk, Herkunft
 # oder Fertigkeit zeigt Name und einen Satz im Fenster des Systemmenues (Menue.erklaer_kasten). Wirkt etwas in Kapitel 1 noch nicht
-# (Bauregel 954.1, Chef 15:15 „954a D nach Abschluss Umzug“), folgt [954.1.spaeter]; die Liste OHNE_WIRKUNG ist die von Homer (11.11.)
+# (Bauregel 954.1, Chef 15:15 „954a D nach Abschluss Umzug“), folgt [954.1.spaeter]; die Liste ohne Wirkung (ohne_wirkung) war die von Homer (11.11.)
 const SPAETER := {"de": "In diesem Kapitel wirkt das noch nicht.", "en": "This has no effect yet in this chapter."}   # [954.1.spaeter]
 const ERKLAER := {
 	"wert": {   # [954.1.wert.…]
@@ -154,14 +154,14 @@ const ERKLAER := {
 }
 # ohne Wirkung im Spiel (STORY-BRS-ERSCHAFFUNG.md „Mit Wirkung im Umzugszweig … Ohne“; Glückskind nur im alten klassisch.gd). 1017 (Homer 1015):
 # Verstand wirkt (Evokationsschaden) und steht nicht mehr hier; der Satz zum Wissen kommt erst mit 960 (kennt_schwaechen im Spiel)
-const OHNE_WIRKUNG := ["Hügelvolk", "Wurfwaffen", "Schleichen", "Spähen", "Schlösser knacken", "Fallen entschärfen", "Illusion",
-	"Beschwörung", "Tiere beruhigen", "Überreden", "Einschüchtern", "Angeln", "Jagd", "Schmieden", "Schneidern", "Runenkunde", "Heilkunde"]
+## Release-Plan Block C: die Liste steht in den Daten (werte.json „erschaffung“ „ohne_wirkung“), am Code belegt 24.12.
+static func ohne_wirkung() -> Array: return BrsHeld.e().get("ohne_wirkung", [])
 
 ## 954: der Satz zum Gedrueckthalten ([art] wert, volk, herkunft, fert), mit [954.1.spaeter], wo es noch nicht wirkt; "" ohne Satz
 static func erklaerung(art: String, k: String) -> String:
 	var d = (ERKLAER.get(art, {}) as Dictionary).get(k, null)
-	if d == null: return ""
-	return tx(d) + (" " + tx(SPAETER) if OHNE_WIRKUNG.has(k) else "")
+	if d == null: return tx(SPAETER) if ohne_wirkung().has(k) else ""   # Bergbau: kein eigener Satz, nur die Markierung
+	return tx(d) + (" " + tx(SPAETER) if ohne_wirkung().has(k) else "")
 
 var name_ := ""
 var b := BrsHeld.neu("Mensch", "Wachsoldat")   # 470: der Held nach BRS; Vorgabe die erste Herkunft der Liste
