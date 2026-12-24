@@ -1065,6 +1065,7 @@ jobs:
           set -o pipefail; timeout 180 ~/godot/godot --headless --path . -s res://tests/kasten_860.gd 2>&1 | grep -E "FEHLER|KASTEN860|SCRIPT ERROR"   # 860 Chronik und Kartenfilter ohne Kasten
           set -o pipefail; timeout 200 ~/godot/godot --headless --path . -s res://tests/schnellstart_1020.gd 2>&1 | grep -E "FEHLER|SCHNELLSTART1020|SCRIPT ERROR"   # 1020.1 A Schnellstart, Lage merken/zurück
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/testsperre_622.gd 2>&1 | grep -E "FEHLER|TESTSPERRE622|SCRIPT ERROR"   # 622 Release-Bau: kein Testmodus, Debug wie bisher
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/blutstufe_vorgabe.gd 2>&1 | grep -E "FEHLER|BLUTSTUFE|SCRIPT ERROR"   # Altersfreigabe (Chef 24.12.): Blutstufe beim ersten Start „Dezent“, Wahl des Spielers bleibt
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/fortsetzen_1021.gd 2>&1 | grep -E "FEHLER|FORTSETZEN1021|SCRIPT ERROR"   # 1021 nach Ende im Hintergrund gleich weiter
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/pipelineablage_test.gd 2>&1 | tee pipelineablage.log | grep -E "FEHLER|PIPELINEABLAGE|SCRIPT ERROR"; grep -q "^PIPELINEABLAGE 0 Fehler" pipelineablage.log   # Samuel: Pipeline-Ablage heilen (Godot #124983)
           timeout 120 ~/godot/godot --headless --path . -s res://tests/testmenue_470.gd 2>&1 | grep -E "FEHLER|TESTMENUE470"   # 470a B: Erschaffung BRS nur im Testmenue

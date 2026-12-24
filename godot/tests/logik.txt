@@ -43,6 +43,7 @@ rollstand_1030
 licht_539
 schnellstart_1020
 testsperre_622
+blutstufe_vorgabe
 untote_506
 kapitelende_537
 zeichen_425
