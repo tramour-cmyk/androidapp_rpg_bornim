@@ -1274,7 +1274,7 @@ func _face(dir := Vector3.ZERO, sofort := false) -> void:
 	var gg = gegner_ruhe() if dir == Vector3.ZERO else null
 	# Schritt 4 (Chef 14.12., 15:00 „Nein, das Bild, die Ebene berechnet das. Die Ebene hat doch auch eine Ausrichtung“): ein Gegner
 	# steht in Ruhe zum Blick der Ebene (ebene.gd blicke_jetzt), nicht halb seitlich und nicht zu einem Ziel, das das Bild wählt
-	var ebene_ruhe: bool = fighter.monster != null and dir == Vector3.ZERO and not is_nan(ebene_blick) and not flieht
+	var ebene_ruhe: bool = dir == Vector3.ZERO and _ebene_passt(gg)
 	if ebene_ruhe:
 		d = Vector3(sin(ebene_blick), 0.0, cos(ebene_blick))
 		gg = null
@@ -1292,7 +1292,7 @@ func _face(dir := Vector3.ZERO, sofort := false) -> void:
 			d = zu.normalized()
 	# Wölfe in Ruhe halb seitlich wie im alten Bild: von vorn verkürzt las sich der Rumpf als Buckel ohne Hals (Prüfer Runde 10)
 	var look := 0.0
-	if dir == Vector3.ZERO and vier(fighter) and not ebene_ruhe:
+	if dir == Vector3.ZERO and vier(fighter) and (is_nan(ebene_blick) or flieht):
 		var turn: float = float(OS.get_environment("WOLFDREH")) if OS.has_environment("WOLFDREH") else WOLF_TURN
 		# dreh_1072 (Lauf 47347345086: Wolf mit Ansage, aber ohne aim, stand 12° halb seitlich, mit Nachdrehen bis 31° neben dem
 		# Helden): ohne aim gilt der Gegner in Ruhe (gegner_ruhe) als Ziel
@@ -1670,9 +1670,9 @@ func _process(_dt: float) -> void:
 	var stoesst := _nachbar_stoesst()
 	if stoesst and fighter.monster != null:
 		dreh_gesperrt_bild = Engine.get_process_frames()     # Regel 438: die Drehung stieße an den, der vorbeistößt (dreh_1072)
-	if (aim != null or gegner_ruhe() != null) and neck and not down and not (tween and tween.is_running()) and not bedroht() and not stoesst:
+	if (aim != null or gegner_ruhe() != null) and (neck != null or fighter.monster != null) and not down and not (tween and tween.is_running()) and not bedroht() and not stoesst:
 		# 2065: ohne Ansage zum nächsten Feind, nach und nach wie in Ruhe (_face_sanft), nie in einem Bild
-		if halt != null or TURN_DPS_ART.has(art()) or aim == null:     # 595: die Schnecke dreht langsam, nie in einem Bild
+		if halt != null or TURN_DPS_ART.has(art()) or aim == null or fighter.monster != null:     # 595: die Schnecke dreht langsam, nie in einem Bild
 			_face_sanft()
 		else:
 			_face()
@@ -2337,7 +2337,9 @@ func _face_sanft() -> void:
 	# Konrad 14.12. (wolf_mess_438 „Wolf in Wolf“, am Rechner gemessen: Lage wie die Ebene, Blick bis 8° daneben, das Heck des Wolfs
 	# im Nachbarn): ein Gegner mit Blick der Ebene dreht in Ruhe ganz dorthin, mit Tritten, ohne eigene Prüfung des Bilds; die Ebene
 	# hat die Drehung geprüft (blicke_jetzt). Chef 11.12., 08:26/08:28: „Die Ebene rechnet, das 3D-Bild zeigt nur“
-	var nach_ebene := fighter.monster != null and not is_nan(ebene_blick) and not flieht
+	var nach_ebene := _ebene_passt(gegner_ruhe())
+	if nach_ebene and _ist_ebene_gesperrt():
+		dreh_gesperrt_bild = Engine.get_process_frames()
 	if absf(rad_to_deg(dw)) >= (1.0 if nach_ebene else DREH_RUHE):
 		# 438 (wolf_mess_438: Wolf 3 drehte in Ruhe 82° zu seinem Ziel und schwenkte den Rumpf in den Anlauf von Wolf 1): nur, wenn
 		# der Rumpf dabei frei bleibt, auch gegen die Bahnen der Laufenden; sonst blickt nur der Hals (neck.want)
@@ -4326,6 +4328,23 @@ func drehen_nach(w: Array, wer: Variant) -> void:
 
 var _ebene_nachher: Array = []     # 2188.4 Sichtung: Drehungen, die kamen, während die Figur noch ging (spielen danach)
 var ebene_blick := NAN     # 2.3: Blick der Ebene als Drehung um Y; dorthin steht der Rumpf der Gruppe in Ruhe
+var ebene_gesperrt := false     # 1072: Ebene hat die Drehung in Ruhe nach Regel 438 begrenzt
+var ebene_gesperrt_ort := Vector3.INF
+var ebene_gesperrt_gen := -1
+
+
+func _ist_ebene_gesperrt() -> bool:
+	return ebene_gesperrt and ebene_gesperrt_gen == dreh_gen and ebene_gesperrt_ort.distance_to(position) < 0.05
+
+
+func _ebene_passt(gg: Variant) -> bool:
+	if fighter.monster == null or is_nan(ebene_blick) or flieht:
+		return false
+	if not _ist_ebene_gesperrt() and gg != null and is_instance_valid(gg):
+		var zg := Vector3(gg.position.x - position.x, 0.0, gg.position.z - position.z)
+		if zg.length() > 0.01 and absf(angle_difference(ebene_blick, atan2(zg.x, zg.z))) >= deg_to_rad(2.0):
+			return false     # 1072: Ziel in 3D läuft noch oder steht anders als im späteren Ebenen-Schnappschuss
+	return true
 
 
 func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := false) -> int:

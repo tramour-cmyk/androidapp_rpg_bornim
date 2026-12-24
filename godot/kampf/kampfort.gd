@@ -2134,9 +2134,14 @@ func _process(_dt: float) -> void:
 
 ## 2.3 (Chef 09.12., 17:56): wohin die Gruppe nach dieser Meldung schaut, steht in der Meldung (ebene.gd); das Bild dreht dorthin
 func _blicke_setzen(e: Dictionary) -> void:
+	var gesperrt: Array = e.get("blicke_gesperrt", [])
 	for id: Variant in e.get("blicke", {}):
 		if figures.has(id):     # (5a, Chef 14.12., 15:00 „die Ebene berechnet das“): auch die Gegner (Schritt 4)
-			figures[id].ebene_blick = ebene_yaw(float(e.blicke[id]))
+			var fig: Figur = figures[id]
+			fig.ebene_blick = ebene_yaw(float(e.blicke[id]))
+			fig.ebene_gesperrt = String(id) in gesperrt
+			fig.ebene_gesperrt_ort = fig.position
+			fig.ebene_gesperrt_gen = fig.dreh_gen
 
 
 ## 322.5 (Chef 14.12., 20:14 „322.5, ja“ zum Rat: kein eigenes Warnschild, dafür lauert er sichtbar): wer lauert (KERBE_LAUERT), holt
@@ -2318,8 +2323,8 @@ func _play_say(e: Dictionary) -> void:
 	# 438a (Chef 11.12., 06:16: „Grimmzahn beißt irgendwo hin … Dann fällt der Held um“; sturz_kampf_438a: unter den Kerben-Regeln ist
 	# der Schlag, der umreißt, kein Sprung, der Held fiel erst mit der Meldung danach, 0,7 s nach dem Biss, als der Wolf schon
 	# zurückwich): er fällt beim Aufschlag jedes Angriffs, nach dem die Regeln ihn umreißen (POUNCED steht an), nicht nur beim Sprung
-	var wirft: bool = lunge_ms > 0 and actor != null and target != null and _kommt("POUNCED", target)
-	if lunge_ms > 0 and actor != null and target != null and (figures[actor].letzter_sprung or wirft) and e.damage > 0 \
+	var wirft: bool = lunge_ms > 0 and actor != null and target != null and _kommt("POUNCED", String(target), String(actor))
+	if lunge_ms > 0 and actor != null and target != null and (figures[actor].letzter_sprung and e.damage > 0 or wirft) \
 			and e.hp.get(target, 1) > 0 and figures.has(target):
 		var opfer = figures[target]
 		opfer.sturz_vorweg = true
@@ -2397,8 +2402,8 @@ func _play_say(e: Dictionary) -> void:
 			_zeigen(e)
 			# 438 (Prüfer Film r2: „prallt gegen Ansgar“ 3,7 s nach dem Biss): die Meldung zum Sturz (POUNCED) kommt von den Regeln
 			# erst nach dem Sprungbiss, gespielt, wenn der Wolf daheim ist; der Held fällt aber beim Aufprall. Jetzt steht sie mit dem Biss
-			if sturz:
-				_vorweg("POUNCED", target)
+			if sturz and actor != null:
+				_vorweg("POUNCED", String(target), String(actor))
 		if not akt_kontakt:
 			get_tree().create_timer(lands / 1000.0).timeout.connect(zeige_cb)
 	else:
@@ -2487,8 +2492,15 @@ func _play_say(e: Dictionary) -> void:
 				figures[actor].waffe_stoppt("ausweichen", figures[id], lands)
 			if OS.get_environment("SCHAU_FEHL") != "":
 				print("FEHLWURF %s -> %s: Ausweichen, Bild %d + %d ms" % [actor, id, Engine.get_frames_drawn(), lands])
-		elif target == id and across and art == "nah" and figures.has(actor) and bool(e.get("ruestung", false)):     # die Rüstung fängt alles ab: getroffen ohne Schaden, die Waffe hält am Körper
-			figures[actor].waffe_stoppt("ruestung", figures[id], lands)
+		elif target == id and across and art in ["nah", "sprung"] and figures.has(actor) and bool(e.get("ruestung", false)):     # die Rüstung fängt alles ab: getroffen ohne Schaden, die Waffe hält am Körper, der Getroffene wehrt/ruckt wie beim Treffer
+			var wt: Array = figures[actor].ebene_wehr
+			if wt.size() >= 2 and String(wt[0]) != "" and e.hp[id] > 0 and figures[id].blockt():
+				figures[id].wehr_gegen = figures[actor]
+				figures[id].abwehr(lands, art, Vector3.INF, false, false, String(wt[0]), figures[actor].vorstoss_ab_ms)
+			if figures[id].fighter.monster == null and _ist_biss(actor, target, lunge_ms, fx):
+				figures[id].ruckt_vom_biss(lands, figures[actor].global_position, figures[actor])
+			if art == "nah":
+				figures[actor].waffe_stoppt("ruestung", figures[id], lands)
 	_fx_szene2(e, actor, target, by, tg, across, lands, lunge_ms, fx, akt_kontakt)
 	# 249 (wie im alten MARS, SkirmishScreen.kt): beim Aufschlag rückt ein kritischer oder tödlicher Schlag die Szene heran
 	# und ruckt sie in Schlagrichtung; ein Hieb, Biss oder Schuss, der trifft, lässt Blut spritzen, weg vom Schlagenden
@@ -2776,21 +2788,21 @@ func _blut_bei_kontakt(actor: Variant, target: Variant, lands_ms: int, blut: Cal
 		sonst.call()
 
 
-func _kommt(cue: String, target: String) -> bool:
+func _kommt(cue: String, target: String, actor_id := "") -> bool:
 	var ja: bool = false
 	beats_lock.lock()
 	for b: Dictionary in beats:
-		if b.has("say") and b.say.get("cue") == cue and b.say.get("target") == target:
+		if b.has("say") and b.say.get("cue") == cue and b.say.get("target") == target and (actor_id == "" or String(b.say.get("actor", "")) == actor_id):
 			ja = true
 			break
 	beats_lock.unlock()
 	return ja
 
 
-func _vorweg(cue: String, target: String) -> void:
+func _vorweg(cue: String, target: String, actor_id := "") -> void:
 	beats_lock.lock()
 	for b in beats:
-		if b.has("say") and b.say.get("cue") == cue and b.say.get("target") == target and not b.say.get("vorweg", false):
+		if b.has("say") and b.say.get("cue") == cue and b.say.get("target") == target and (actor_id == "" or String(b.say.get("actor", "")) == actor_id) and not b.say.get("vorweg", false):
 			b.say["vorweg"] = true
 			ui.log_line(b.say.text)
 			break
