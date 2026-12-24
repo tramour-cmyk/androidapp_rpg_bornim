@@ -1878,10 +1878,10 @@
    "platz": "beide_haende",
    "stufe": 2,
    "preis": 20,
-   "netz": "eigenbau_waffe.py halberd",
+   "netz": null,
    "material": null,
    "zeichen": null,
-   "modell": "Eigenbau Gemini (docs/gemini/waffen, keine Kaufware)",
+   "modell": null,
    "bezug": [
     {
      "weg": "laden",

@@ -658,7 +658,7 @@ jobs:
           # 397: Held mit Pro-Ruhe ist ein Kaufmodell; dann steht daten/held.bin in daten/kauf.txt (Modelle bauen oder geholt mit figur)
           if grep -qx daten/held.bin godot/daten/kauf.txt; then grep -qx kampf/daten/held.bin $D/kauf.txt || echo kampf/daten/held.bin >> $D/kauf.txt; fi
           echo "Held im Kampfort: $(stat -c %s $D/held.bin) Bytes, $(grep -cx kampf/daten/held.bin $D/kauf.txt) Zeile in kampf/daten/kauf.txt"
-      # Release-Plan Block B: Rapier, Kriegshammer, Hellebarde aus Geminis Eigenbau (docs/gemini/waffen, keine Kaufware, darum nicht in
+      # Release-Plan Block B: Rapier und Kriegshammer aus Geminis Eigenbau (Hellebarde zurückgehalten, eigenbau_waffen.json) (docs/gemini/waffen, keine Kaufware, darum nicht in
       # kauf.txt), für Welt und Kampf; außerhalb der Blöcke wie der Held im Kampfort, ohne Blender (tools/gegenstaende/eigenbau_waffe.py)
       - name: Eigenbau-Waffen (Block B)
         run: python3 tools/gegenstaende/eigenbau_waffe.py godot/daten/waffen godot/kampf/daten
