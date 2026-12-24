@@ -34,5 +34,21 @@ func _initialize() -> void:
 	pruefe(Menue.verband_heilung(BrsHeld.neu("Mensch", "Klosterschüler")) > Menue.verband_heilung(BrsHeld.neu("Mensch", "Wachsoldat")), "Heilkunde hebt die Heilung des Verbands")
 	var kerbe = load("res://regeln/kerbe.gd")
 	pruefe(float(kerbe.lesewert({"fert": {"Spähen": 40}, "werte": {}})[0]) > float(kerbe.lesewert({"fert": {}, "werte": {}})[0]), "Spähen hebt den Lesewert")
+	_herkunft.call_deferred()
+
+# die Fertigkeiten der Herkunft stehen einzeln zum Gedrückthalten da: Bergbau (Schmiedelehrling) zeigt so seine Markierung
+func _herkunft() -> void:
+	var w := ErschaffungBrs.new()
+	root.add_child(w)
+	for i in 6: await process_frame
+	w.herkunft_waehlen("Schmiedelehrling")
+	for i in 6: await process_frame
+	for f in w.b.herkunft_fertigkeiten():
+		var da := false
+		for l in w.find_children("*", "Label", true, false):
+			var t := (l as Label).text
+			if (t == ErschaffungBrs.fert_name(String(f)) or t == ErschaffungBrs.fert_name(String(f)) + ", ") and (l as Label).mouse_filter != Control.MOUSE_FILTER_IGNORE and (l as Label).gui_input.get_connections().size() > 0: da = true
+		pruefe(da, "Herkunft: %s ist nicht zum Gedrückthalten" % f)
+	pruefe(w.b.herkunft_fertigkeiten().has("Bergbau"), "Schmiedelehrling ohne Bergbau")
 	print("OHNEWIRKUNGK1 %d Fehler" % fehler)
 	quit(1 if fehler > 0 else 0)

@@ -59,4 +59,18 @@ func _lauf() -> void:
 	var h := feld(w, Sprache.t(ErschaffungBrs.HERKUNFT["Schmiedelehrling"]))
 	if h != null: w.rolle.ensure_control_visible(h)
 	await bild("4_schmiedelehrling_bergbau")
+	# die Fertigkeiten der Herkunft sind einzeln zum Gedrückthalten: Bergbau zeigt seine Markierung
+	var bg: Label = null
+	for l in w.find_children("*", "Label", true, false):
+		if (l as Label).text.begins_with(ErschaffungBrs.fert_name("Bergbau")) and (l as Label).mouse_filter != Control.MOUSE_FILTER_IGNORE: bg = l
+	if bg == null:
+		print("FALSCH Bergbau nicht haltbar")
+	else:
+		w.rolle.ensure_control_visible(bg)
+		await warte(4)
+		maus(bg.get_global_rect().get_center(), true)
+		await create_timer(Zeichenknopf.HALTEN + 0.3).timeout
+		maus(bg.get_global_rect().get_center(), false)
+		await bild("5_bergbau_gehalten")
+		w.schliesse_erklaerung()
 	quit(0)

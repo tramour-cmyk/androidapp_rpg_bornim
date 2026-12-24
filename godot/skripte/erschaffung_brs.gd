@@ -292,7 +292,17 @@ func baue() -> void:
 	if b.herkunft != BrsHeld.WANDERER:
 		hk.add_child(txt(sw(tx(T["herkunft_text"])), 13.5, Spielstaende.ANGABE))
 		hk.add_child(luecke(4))
-		hk.add_child(txt(", ".join(PackedStringArray(b.herkunft_fertigkeiten().map(func(f): return fert_name(String(f))))), 15, Stil.TEXT, true))
+		# Block C (Chef 24.12.: markieren): je Fertigkeit ein Wort zum Gedrückthalten wie die Grundwerte (954), so zeigt sich auch Bergbau
+		var hf := b.herkunft_fertigkeiten()
+		var fl := HFlowContainer.new()
+		fl.add_theme_constant_override("h_separation", 0)
+		for i in hf.size():
+			var l := txt(fert_name(String(hf[i])) + ("" if i == hf.size() - 1 else ", "), 15, Stil.TEXT, true)
+			l.autowrap_mode = TextServer.AUTOWRAP_OFF
+			l.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			haltbar(l, fert_name(String(hf[i])), erklaerung("fert", String(hf[i])))
+			fl.add_child(l)
+		hk.add_child(fl)
 	if HERKUNFT.has(b.herkunft): hk.add_child(txt(sw(tx(HERKUNFT[b.herkunft]["satz"])), 15, Stil.GOLD))
 	inhalt.add_child(hk)
 	inhalt.add_child(Spielstaende.linie())
