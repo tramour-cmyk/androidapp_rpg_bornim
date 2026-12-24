@@ -44,6 +44,26 @@ static func start() -> void:
 	beim_start = befund()
 
 
+## Rostock 24.12. (Technikbericht Build 332, A56: Ablage beim Start und danach zu lang): Godot speichert die Ablage jedes Mal neu, wenn
+## sie um ein Stück gewachsen ist, also auch lange nach dem Betreten; einmal heilen reicht nicht. Der Zeitgeber sieht alle „wieder_s“
+## (daten/pipelineablage.json) nach und kürzt, was zu lang ist (heile schreibt nur dann). Dazu heilt spiel.gd bei Pause und nach jedem Kampf.
+const DATEN := "res://daten/pipelineablage.json"
+
+static func wieder_s() -> float:
+	var j = JSON.parse_string(FileAccess.get_file_as_string(DATEN)) if FileAccess.file_exists(DATEN) else null
+	return float(j.get("wieder_s", 0.0)) if j is Dictionary else 0.0
+
+static func wache(eltern: Node) -> Timer:
+	var s := wieder_s()
+	if s <= 0.0: return null
+	var t := Timer.new()
+	t.wait_time = s
+	t.autostart = true
+	t.timeout.connect(heile)
+	eltern.add_child(t)
+	return t
+
+
 ## kürzt jede zu lange Ablage auf Kopf plus angegebene Länge; gibt die Zahl der gekürzten zurück
 static func heile() -> int:
 	var n := 0

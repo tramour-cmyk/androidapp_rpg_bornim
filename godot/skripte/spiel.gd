@@ -51,6 +51,7 @@ static func film_ohne_ziel(user_args: PackedStringArray, film_pfad: String) -> b
 
 func _ready() -> void:
 	PipelineAblage.start()   # Samuel: Befund der Pipeline-Ablage für die Feedback-Zeile (pipelineablage.gd)
+	if not OS.get_cmdline_user_args().size(): PipelineAblage.wache(self)   # Rostock 24.12.: wiederholt heilen, solange das Spiel läuft
 	# 492 (Diogenes 04.11., 14:0x: „HP/XP“, „Day 1“, „Bloodfang Cave“ in den Vergleichsbildern): Bildlaeufe am Bauserver laufen mit
 	# englischem Gebietsschema; Bilder fuer den Chef immer deutsch, ausser --sprache=en
 	var bildlauf := false
@@ -304,8 +305,6 @@ func betrete(id: String, t: Vector2i, blick: String) -> void:
 	if grafik_satz != "": ui.kurz(grafik_satz)   # 698: Automatisch hat gesenkt, einmal unten am Rand
 	Messung.schritt("Herde, Nebel, Klang, Rest")
 	Vorlader.betreten_fertig()
-	# Samuel: wenn die Pipelines des Orts gebaut sind, die Ablage heilen, falls Android das Spiel später ohne Pause beendet
-	if not OS.get_cmdline_user_args().size(): get_tree().create_timer(15.0).timeout.connect(PipelineAblage.heile)
 	Messung.geladen(id, (Time.get_ticks_usec() - t0) / 1000.0)
 
 func speichere() -> void:
@@ -901,6 +900,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 		if kampf and kampf.cam: kampf.cam.make_current()
 	while erg["ende"] == "": await get_tree().process_frame
 	kampf = null
+	if not OS.get_cmdline_user_args().size(): PipelineAblage.heile()   # Rostock 24.12.: im Kampf entstehen neue Pipelines
 	if kampf_mess: kampf_mess.get_parent().visible = false
 	for k in umgebung.size(): umgebung[k].environment = env_alt[k]
 	kamera.make_current()
