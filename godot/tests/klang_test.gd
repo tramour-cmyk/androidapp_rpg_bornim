@@ -82,7 +82,13 @@ func _alles() -> void:
 	# Dorftiere (401): je Tier mindestens drei Aufnahmen, jede da; leiser mit dem Abstand, ab 6 Kacheln still
 	for tier in KlangS.TIERLAUT:
 		var a: Dictionary = KlangS.TIERLAUT[tier]
-		var ids: Array = [a.fressen[0]] + a.held.map(func(l): return l[0]) + ([a.ruf[0]] if a.has("ruf") else []) + ([a.anfang[0]] if a.has("anfang") else [])
+		var ids: Array = []
+		for anl in ["fressen", "anfang", "ruf", "schlaf", "aufwachen", "stehen", "nach_gehen", "winseln", "knurren"]:
+			if a.has(anl) and not ids.has(a[anl][0]):
+				ids.append(a[anl][0])
+		for l in a.get("held", []):
+			if not ids.has(l[0]):
+				ids.append(l[0])
 		var takes := {}
 		for id in ids:
 			for n in k.liste.get("sfx", []):
@@ -120,6 +126,38 @@ func _alles() -> void:
 	k._ort_k = 1.0
 	k._held = null
 	hof.queue_free()
+	# 28 Katze: Schnurren-Schleife im Schlaf und beim Sitzen nahe am Helden, Maunzen beim Aufwachen
+	var kat_hof := Node3D.new()
+	root.add_child(kat_hof)
+	var kat_held := Node3D.new()
+	kat_hof.add_child(kat_held)
+	var katze := _Probetier.new()
+	katze.daten = {"tier": "katze"}
+	katze.pause = "Schlafen"
+	katze.position = Vector3(2.32, 0, 0)
+	kat_hof.add_child(katze)
+	k._held = kat_held
+	k._tiere_suche = 0.0
+	k._tierlaute(100.0)
+	k._tierlaute(100.0)
+	var sk_kat: String = String(k._tiere[katze].get("schleife", ""))
+	_pruef("Katze schnurrt im Schlaf (Schleife)", k._schleifen.has(sk_kat) and float(k._schleifen[sk_kat].v) > 0.0)
+	var vor_aw: int = k._naechster
+	katze.pause = "Aufstehen"
+	k._tierlaute(100.0)
+	_pruef("Katze maunzt beim Aufwachen", k._naechster - vor_aw == 1 and String(k._effekte[(k._naechster + 7) % 8].stream.resource_path).get_file().begins_with("cat_wake"))
+	katze.pause = "Sitzen"
+	katze.nah = false
+	for _s in 20: k._tierlaute(100.0)
+	_pruef("Katze schnurrt beim Sitzen fern nicht", not k._schleifen.has(sk_kat))
+	katze.nah = true
+	k._tierlaute(100.0)
+	_pruef("Katze schnurrt beim Sitzen nahe am Helden", k._schleifen.has(sk_kat) and float(k._schleifen[sk_kat].v) > 0.0)
+	k._schleife(sk_kat, "cat_purr", 0.0, 1.0, 2000.0, 100.0)
+	k._tiere.clear()
+	k._held = null
+	kat_hof.queue_free()
+	_hund_23(k)
 	# Kampfklang (MarsSound.kt): synthetische Klänge aus KlangExport.kt, Tabelle, Stimmen
 	_pruef("kampfklang.json", String(k.kampftabelle.get("monster_fx", {}).get("wolf", "")) == "BITE")
 	_pruef("Synthese lädt", k._strom("sfx/hit_slash_1") is AudioStream and k._strom("sfx/swing_heavy_3") is AudioStream)
@@ -322,6 +360,9 @@ func _wald_517(k) -> void:
 	sp.add_child(held)
 	root.add_child(sp)
 	k.spiele_szene("FOREST")
+	# fester Zufall (wie oben z.seed, unten 1750): die Eule kommt je Laut nur jedes dritte Mal (klang.gd leben); mit freiem Zufall blieb
+	# sie selten drei Minuten lang aus, und „forest nachts“ war ohne Fehler im Spiel rot (Mainz 24.12., einmal in 128 Läufen)
+	k._zufall.seed = 517
 	for fall in [["deep_forest", 1.0], ["deep_forest", 0.0], ["forest", 1.0], ["forest", 0.0]]:
 		var karte := _Probekarte.new({"kacheln": {".": {"name": "GRASS"}}, "daten": {"art": "FOREST"}, "breite": 3, "hoehe": 3, "zeilen": ["...", "...", "..."]})
 		karte.id = fall[0]
@@ -506,3 +547,99 @@ class _Probetier extends Node3D:
 
 	func nah_am_held(_t: Vector2i) -> bool:
 		return nah
+
+
+## [n] Schritte der Tierlaute zu 100 ms; gibt die dabei gestarteten Laute als [Datei, Pegel] in ihrer Folge. Gelesen wird nach jedem
+## Schritt aus dem Ring der Effektspieler: über ein ganzes Fenster gelesen, sah der Test bei genau so vielen Lauten, wie der Ring
+## Spieler hat, nichts (Zeiger wieder am Anfang; Mainz 24.12., in 80 Läufen dreimal „knurrt nachts: []“)
+func _hund_schritte(k, n: int) -> Array:
+	var aus: Array = []
+	for _i in n:
+		var idx: int = k._naechster
+		k._tierlaute(100.0)
+		while idx != k._naechster:
+			var p = k._effekte[idx]
+			idx = (idx + 1) % k._effekte.size()
+			if p.stream:
+				aus.append([String(p.stream.resource_path).get_file(), db_to_linear(p.volume_db)])
+	return aus
+
+
+func _hund_23(k) -> void:
+	# 23 (Chef-Urteil 24.12.): Bellen als Ruf & bei Annäherung, Hecheln leise (17,9 dB unter Nah-Bellen),
+	# Winseln selten, Knurren nur nachts oder wenn Held im Hörbereich rennt (kein Schnüffeln).
+	var welt := Node3D.new()
+	var wsp := GDScript.new()
+	wsp.source_code = "extends Node3D\nvar licht\n"
+	wsp.reload()
+	welt.set_script(wsp)
+	var lk := Node.new()
+	var lsk := GDScript.new()
+	lsk.source_code = "extends Node\nvar nacht := 0.0\n"
+	lsk.reload()
+	lk.set_script(lsk)
+	welt.set("licht", lk)
+	root.add_child(welt)
+	var held := Node3D.new()
+	var hsk := GDScript.new()
+	hsk.source_code = "extends Node3D\nvar anim: AnimationPlayer\n"
+	hsk.reload()
+	held.set_script(hsk)
+	var ap := AnimationPlayer.new()
+	var lib := AnimationLibrary.new()
+	for nm in ["Stehen", "Rennen"]:
+		var an := Animation.new()
+		an.length = 1.0
+		lib.add_animation(nm, an)
+	ap.add_animation_library("", lib)
+	held.add_child(ap)
+	held.set("anim", ap)
+	ap.play("Stehen")
+	welt.add_child(held)
+	var hund := _Probetier.new()
+	hund.daten = {"tier": "hund"}
+	hund.pause = "Stehen"
+	hund.position = Vector3(2.32, 0, 0)
+	welt.add_child(hund)
+	var held_alt = k._held
+	k._held = held
+	k._tiere.clear()
+	k._tiere_suche = 0.0
+	k.protokoll.clear()
+	k._tierlaute(100.0)
+	# Stehen am Tag -> Hecheln (dog_pant), kein Knurren
+	var tag: Array = _hund_schritte(k, 120)
+	var tag_laute: Array = tag.map(func(l): return l[0])
+	var hechel_pegel := 0.0
+	for l in tag:
+		if String(l[0]).begins_with("dog_pant"):
+			hechel_pegel = float(l[1])
+	_pruef("23 Hund Stehen am Tag hechelt ohne Knurren",
+		tag_laute.any(func(f): return f.begins_with("dog_pant")) and not tag_laute.any(func(f): return f.begins_with("dog_growl")),
+		str(tag_laute))
+	# Held geht nah -> Bellen (dog_bark) lauter als Hecheln; fällt der seltene Ruf (leiser) in denselben Schritt, zählt das lauteste
+	# Bellen: das bei Annäherung (ohne es bliebe nur der Ruf, und die Prüfung wäre rot)
+	hund.nah = true
+	var nah: Array = _hund_schritte(k, 1)
+	var nah_laute: Array = nah.map(func(l): return l[0])
+	var nah_pegel := 0.0
+	for l in nah:
+		if String(l[0]).begins_with("dog_bark"):
+			nah_pegel = maxf(nah_pegel, float(l[1]))
+	_pruef("23 Hund bellt nah und Hecheln deutlich leiser",
+		nah_laute.has("dog_bark_1.ogg") and hechel_pegel > 0.0 and nah_pegel > hechel_pegel * 3.0,
+		"hechel=%.3f bark=%.3f %s" % [hechel_pegel, nah_pegel, nah_laute])
+	# Held rennt am Tag -> Knurren (dog_growl)
+	ap.play("Rennen")
+	ap.advance(0.0)
+	var renn_laute: Array = _hund_schritte(k, 1).map(func(l): return l[0])
+	_pruef("23 Hund knurrt wenn Held rennt", renn_laute.has("dog_growl_1.ogg"), str(renn_laute))
+	# Nacht -> Knurren (dog_growl) auch wenn Held steht
+	ap.play("Stehen")
+	ap.advance(0.0)
+	lk.set("nacht", 1.0)
+	var nacht_laute: Array = _hund_schritte(k, 300).map(func(l): return l[0])
+	_pruef("23 Hund knurrt nachts", nacht_laute.has("dog_growl_1.ogg"), str(nacht_laute))
+	k._held = held_alt
+	k._tiere.clear()
+	welt.queue_free()

@@ -156,14 +156,22 @@ static func halterung(sk: Skeleton3D, platz: String, koerper := "") -> Dictionar
 ## 967 (halt_653 am Rechner, Kaufstand 11.11.: Finger der linken Faust in der Haltung „Stehen“ bis 1,4 cm im Brett, je Körper
 ## verschieden): der Schild um so viel nach außen, wie die Finger hineinreichen, und 2 mm Luft
 const KORREKTUR := {
-	"KLOSTER_M": {"unterarm_l": [0.0, 0.0, 0.016, 0.0]}, "KLOSTER_W": {"unterarm_l": [0.0, 0.0, 0.003, 0.0]},
+	"KLOSTER_M": {"unterarm_l": [0.0, 0.0, 0.025, 0.0]}, "KLOSTER_W": {"unterarm_l": [0.0, 0.0, 0.011, 0.0]},
 	"WALD_M": {"unterarm_l": [0.0, 0.0, 0.003, 0.0]}, "WALD_W": {"unterarm_l": [0.0, 0.0, 0.005, 0.0]},
 	# 431 (halt_653 am Rechner, Kaufstand 24.11., Volkskörper held_voelker.py): wie 967, tiefste Ecke von Unterarm und Hand im Brett und 2 mm
-	"DWARF_BAUER_W": {"unterarm_l": [0.0, 0.0, 0.017, 0.0]}, "DWARF_KLOSTER_M": {"unterarm_l": [0.0, 0.0, 0.036, 0.0]}, "DWARF_KLOSTER_W": {"unterarm_l": [0.0, 0.0, 0.018, 0.0]},
-	"DWARF_ROBE_M": {"unterarm_l": [0.0, 0.0, 0.007, 0.0]}, "DWARF_WACHE_M": {"unterarm_l": [0.0, 0.0, 0.050, 0.0]}, "DWARF_WACHE_W": {"unterarm_l": [0.0, 0.0, 0.030, 0.0]},   # Zwergenarme kürzer (Chef 09.12., 21:33): Lauf 48403541098 maß 0,9 und 0,2 cm im Brett (DWARF_BAUER_W 0,8 cm), dazu 2 mm
-	"DWARF_WALD_M": {"unterarm_l": [0.0, 0.0, 0.018, 0.0]}, "DWARF_WALD_W": {"unterarm_l": [0.0, 0.0, 0.021, 0.0]}, "ELF_KLOSTER_M": {"unterarm_l": [0.0, 0.0, 0.005, 0.0]},
-	"HALFLING_KLOSTER_W": {"unterarm_l": [0.0, 0.0, 0.009, 0.0]}, "HALF_ORC_BAUER_W": {"unterarm_l": [0.0, 0.0, 0.010, 0.0]}, "HALF_ORC_KLOSTER_M": {"unterarm_l": [0.0, 0.0, 0.027, 0.0]},
-	"HALF_ORC_KLOSTER_W": {"unterarm_l": [0.0, 0.0, 0.012, 0.0]}, "HALF_ORC_WALD_M": {"unterarm_l": [0.0, 0.0, 0.010, 0.0]}, "HALF_ORC_WALD_W": {"unterarm_l": [0.0, 0.0, 0.015, 0.0]},
+	"DWARF_BAUER_W": {"unterarm_l": [0.0, 0.0, 0.017, 0.0]}, "DWARF_KLOSTER_M": {"unterarm_l": [0.0, 0.0, 0.055, 0.0]}, "DWARF_KLOSTER_W": {"unterarm_l": [0.0, 0.0, 0.031, 0.0]},
+	"DWARF_ROBE_M": {"unterarm_l": [0.0, 0.0, 0.055, 0.0]}, "DWARF_WACHE_M": {"unterarm_l": [0.0, 0.0, 0.050, 0.0]}, "DWARF_WACHE_W": {"unterarm_l": [0.0, 0.0, 0.030, 0.0]},   # Zwergenarme kürzer (Chef 09.12., 21:33): Lauf 48403541098 maß 0,9 und 0,2 cm im Brett (DWARF_BAUER_W 0,8 cm), dazu 2 mm
+	"DWARF_WALD_M": {"unterarm_l": [0.0, 0.0, 0.018, 0.0]}, "DWARF_WALD_W": {"unterarm_l": [0.0, 0.0, 0.021, 0.0]}, "ELF_KLOSTER_M": {"unterarm_l": [0.0, 0.0, 0.011, 0.0]},
+	"HALFLING_KLOSTER_W": {"unterarm_l": [0.0, 0.0, 0.016, 0.0]}, "HALF_ORC_BAUER_W": {"unterarm_l": [0.0, 0.0, 0.010, 0.0]}, "HALF_ORC_KLOSTER_M": {"unterarm_l": [0.0, 0.0, 0.037, 0.0]},
+	"HALF_ORC_KLOSTER_W": {"unterarm_l": [0.0, 0.0, 0.017, 0.0]}, "HALF_ORC_WALD_M": {"unterarm_l": [0.0, 0.0, 0.010, 0.0]}, "HALF_ORC_WALD_W": {"unterarm_l": [0.0, 0.0, 0.015, 0.0]},
+	# Rostock 24.12. (Lauf 51613585839, halt_653 am Rechner auf dem Kaufstand mit den Roben aus 40207bfb27): die neuen Roben (Netz Kleid_CHEST)
+	# reichen weiter ins Brett als die alten, bei 14 Körpern der Ärmel am Unterarm (bis 4,5 cm), bei den vier Halblingen der Saum am
+	# unteren Schildrand (bis 1,3 cm); Leib und Hand stecken nicht darin. Wie 967: tiefste Ecke (auf mm aufgerundet) und 2 mm Luft, bei
+	# schon vorhandener Korrektur dazu. Robe und Kloster je Körper gleich. Geändert oben: KLOSTER_M/W, DWARF_KLOSTER_M/W, DWARF_ROBE_M,
+	# ELF_KLOSTER_M, HALFLING_KLOSTER_W, HALF_ORC_KLOSTER_M/W; neu:
+	"ROBE_M": {"unterarm_l": [0.0, 0.0, 0.025, 0.0]}, "ROBE_W": {"unterarm_l": [0.0, 0.0, 0.011, 0.0]}, "ELF_ROBE_M": {"unterarm_l": [0.0, 0.0, 0.011, 0.0]},
+	"DWARF_ROBE_W": {"unterarm_l": [0.0, 0.0, 0.031, 0.0]}, "HALFLING_ROBE_M": {"unterarm_l": [0.0, 0.0, 0.013, 0.0]}, "HALFLING_KLOSTER_M": {"unterarm_l": [0.0, 0.0, 0.013, 0.0]},
+	"HALFLING_ROBE_W": {"unterarm_l": [0.0, 0.0, 0.016, 0.0]}, "HALF_ORC_ROBE_M": {"unterarm_l": [0.0, 0.0, 0.037, 0.0]}, "HALF_ORC_ROBE_W": {"unterarm_l": [0.0, 0.0, 0.017, 0.0]},
 }
 
 # ---------------------------------------------------------------- die eine Anlegefunktion

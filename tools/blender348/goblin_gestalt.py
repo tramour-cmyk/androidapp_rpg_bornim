@@ -174,7 +174,7 @@ def srgb(h):
 def finde(name, in_pfad=''):
     for wurzel in (KAUF, CC0):
         for wo, _, fs in sorted(os.walk(wurzel)):
-            if name in fs and in_pfad in wo: return os.path.join(wo, name)
+            if name in fs and in_pfad.replace('/', os.sep) in wo: return os.path.join(wo, name)
     raise SystemExit('fehlt im Bestand: ' + name)
 
 
@@ -930,8 +930,9 @@ if KITS['l'] == 'shortbow' and os.environ.get('SEHNE') == '1':
 # Schwert am aufrechten Mann gemacht; der Speer ist länger, der Kobold kürzer und dicker. Gemessen wie figur.gd (_hieb_bahn, koerper):
 # die Waffe als Strecke längs ihrer längsten Achse, der Körper als Kapseln von Gelenk zu Gelenk (Dicke nach dem Namen), ohne Arme
 # und Hände. Wo die Waffe anstößt, dreht das Handgelenk sie so wenig wie nötig weg (über die Bilder geglättet).
-TIER_DICKE = (('Tongue', .015), ('Jaw', .04), ('Ear', .02), ('Tail', .04), ('pfote', .04), ('Knee', .04), ('Ankle', .035), ('Leg', .05),
-              ('Spine', .16), ('ROOT', .16), ('Neck', .11), ('kopf', .1), ('hals', .11), ('Head', .08))
+TIER_DICKE = (('tongue', .015), ('jaw', .04), ('ear', .02), ('tail', .04), ('pfote', .04), ('knee', .04), ('ankle', .035), ('leg', .05),
+              ('spine', .16), ('root', .16), ('neck', .11), ('kopf', .1), ('hals', .11), ('head', .08),
+              ('thumb', .012), ('index', .012), ('middle', .012), ('ring', .012), ('pinky', .012), ('finger', .012), ('ball', .035), ('leaf', .012))
 ZIEL_DICKE = (('spine', .15), ('chest', .14), ('belly', .14), ('waist', .13), ('pelvis', .15), ('body', .15), ('torso', .15),
               ('abdomen', .15), ('thorax', .12), ('neck', .08), ('head', .1), ('thigh', .08), ('upperarm', .06), ('upl', .05), ('upr', .05))
 FINGER = ('thumb', 'index', 'middle', 'ring', 'pinky')
@@ -941,22 +942,91 @@ def spielname(n):     # Finger heißen im Spiel „hand_…“: figur.gd nimmt A
     return 'hand_' + n if n.split('_')[0] in FINGER else n
 
 
-def kapseln_spiel():
+def kapseln_spiel():     # exakt wie figur.gd kapseln()/koerper() ohne Arme und Finger (_arm_oder_finger)
     out = []
     for b_ in ARM.data.bones:
         if b_.parent is None: continue
-        n = spielname(b_.name); r = next((d for k, d in TIER_DICKE if k in n), .05)
-        if r <= .051: r = next((d for k, d in ZIEL_DICKE if k in n.lower()), r)
-        if r < .03 or 'arm' in n.lower() or 'hand' in n.lower(): continue
+        nl = spielname(b_.name).lower()
+        if 'arm' in nl or 'hand' in nl or any(f in nl for f in FINGER): continue
+        r = next((d for k, d in TIER_DICKE if k in nl), .05)
+        if r <= .051: r = next((d for k, d in ZIEL_DICKE if k in nl), r)
+        if r < .03: continue
         out.append((b_.name, b_.parent.name, r))
     return out
 
 
+def waffen_kapseln(obj):     # exakt wie figur.gd _mesh_strecken (samt Radien von Schaft und breitem Kopf/Ornament)
+    pts = np.array([list(v.co) for v in obj.data.vertices], float)
+    if len(pts) == 0:
+        return []
+    mn = pts.min(0); mx = pts.max(0); sp = mx - mn
+    kurz, breit, ax = [int(i) for i in np.argsort(sp)]
+    y_min, y_max = float(mn[ax]), float(mx[ax]); span = max(y_max - y_min, 0.001)
+    nb = 10; bins = [[np.inf, -np.inf, np.inf, -np.inf, 0] for _ in range(nb)]
+    for v in pts:
+        bi = min(max(int((v[ax] - y_min) / span * nb), 0), nb - 1)
+        b = bins[bi]
+        b[0] = min(b[0], float(v[breit])); b[1] = max(b[1], float(v[breit]))
+        b[2] = min(b[2], float(v[kurz])); b[3] = max(b[3], float(v[kurz])); b[4] += 1
+    def mk(bx0, by0, bz0, bx1, by1, bz1, r):
+        a = np.zeros(3); b = np.zeros(3)
+        a[breit], a[ax], a[kurz] = bx0, by0, bz0
+        b[breit], b[ax], b[kurz] = bx1, by1, bz1
+        return (Vector(a), Vector(b), float(r))
+    out = []
+    max_w = float(sp[breit]); blatt_ab = 0.06
+    if max_w <= 0.12:
+        prev = None
+        for s_i in range(4):
+            yf = y_min + span * s_i / 3.0
+            b = bins[min(max(int((yf - y_min) / span * nb), 0), nb - 1)]
+            if b[4] == 0: continue
+            cur = [0.5 * (b[0] + b[1]), yf, 0.5 * (b[2] + b[3])]
+            r = min(max(0.5 * (b[1] - b[0]), 0.008), 0.035)
+            if prev is not None: out.append(mk(prev[0], prev[1], prev[2], cur[0], cur[1], cur[2], r))
+            prev = cur
+    else:
+        zm = 0.5 * float(mn[kurz] + mx[kurz]); schaft_r = 0.02
+        out.append(mk(0.0, y_min, zm, 0.0, y_max, zm, schaft_r))
+        kopf = []; peak_x, peak_y = -np.inf, y_min; dorn_x, dorn_y = np.inf, y_min
+        for i, b in enumerate(bins):
+            if b[4] == 0: continue
+            yc = y_min + span * (i + 0.5) / nb
+            if b[1] > blatt_ab:
+                kopf.append((b[1], yc, min(max(0.25 * (b[3] - b[2]), 0.005), 0.015)))
+                if b[1] > peak_x: peak_x, peak_y = b[1], yc
+            if b[0] < -blatt_ab and b[0] < dorn_x:
+                dorn_x, dorn_y = b[0], yc
+        for i in range(len(kopf) - 1):
+            p0, p1 = kopf[i], kopf[i + 1]
+            out.append(mk(p0[0], p0[1], zm, p1[0], p1[1], zm, max(p0[2], p1[2])))
+        if peak_x > blatt_ab: out.append(mk(schaft_r, peak_y, zm, peak_x, peak_y, zm, 0.01))
+        if dorn_x < -blatt_ab: out.append(mk(-schaft_r, dorn_y, zm, dorn_x, dorn_y, zm, 0.008))
+    if not out:
+        out.append(mk(0.0, y_min, 0.0, 0.0, y_max, 0.0, 0.015))
+    return out
+
+
+# Stab des Schamanen: Ursprung des Netzes an die Spitze (figur.gd cast_point lässt den Zauber am Ursprung des Netzes „Waffe“ los),
+# VOR waffen_kapseln/WAFFE FREI setzen, damit _mesh_strecken in Godot exakt dieselben lokalen Koordinaten sieht
+if KITS['l'] == 'staff-schamane':
+    ARM.animation_data.action = BEWEGT['Stehen'][0]; sc.frame_set(0); bpy.context.view_layer.update()
+    _wp = [WL.matrix_world @ v.co for v in WL.data.vertices]; _top = max(p.z for p in _wp)
+    _sp = [v.co for v, p in zip(WL.data.vertices, _wp) if p.z > _top - 0.03]
+    _m = sum(_sp, Vector()) / len(_sp)
+    _mw = WL.matrix_world.copy()
+    WL.data.transform(Matrix.Translation(-_m)); WL.data.update()
+    WL.matrix_world = _mw @ Matrix.Translation(_m)
+    bpy.context.view_layer.update()
+    print('STAB Ursprung an der Spitze: %.2f m über dem Boden' % WL.matrix_world.translation.z)
+
 KAPS = kapseln_spiel()
-_bb = np.array([list(c) for c in (WR or WL).bound_box]); _ax = int(np.argmax(_bb.max(0) - _bb.min(0)))
+WOBJ = WR or WL
+WKAPS = waffen_kapseln(WOBJ) if WOBJ else []
+_bb = np.array([list(c) for c in WOBJ.bound_box]); _ax = int(np.argmax(_bb.max(0) - _bb.min(0)))
 _m = (_bb.max(0) + _bb.min(0)) / 2; _e0 = _m.copy(); _e1 = _m.copy(); _e0[_ax] = _bb[:, _ax].min(); _e1[_ax] = _bb[:, _ax].max()
 W_ENDEN = (Vector(_e0), Vector(_e1))
-RAND_B, RAND_K = (0.06, 0.008) if WR else (0.03, 0.05)     # der Stab des Schamanen steht auf dem Boden     # Abstand zum Boden und zum Körper, den die Korrektur lässt (m)
+RAND_B, RAND_K = (0.06, 0.008) if WR else (0.035, 0.025)     # Stab des Schamanen samt Kopf-/Schaft-Radius über Boden und vor Körper
 
 
 def strecken_abstand(p1, q1, p2, q2):
@@ -975,11 +1045,22 @@ def strecken_abstand(p1, q1, p2, q2):
     return float(np.linalg.norm(p1 + d1 * s_ - p2 - d2 * t))
 
 
-def waffe_frei(a, b, kaps, koerper=True):     # kleinster Überstand: Boden und Körper (>= 0 heißt frei)
-    frei = min(a[2], b[2]) - RAND_B
-    if koerper:
-        for p, q, r in kaps: frei = min(frei, strecken_abstand(a, b, p, q) - r - RAND_K)
+def waffe_frei(wsegs, kaps, koerper=True):     # kleinster Überstand über alle Waffenkapseln [a, b, wr]: Boden und Körper (>= 0 heißt frei)
+    frei = INF = 999.0
+    for a, b, wr in wsegs:
+        frei = min(frei, min(a[2], b[2]) - wr - RAND_B)
+        if koerper:
+            for p, q, r in kaps: frei = min(frei, strecken_abstand(a, b, p, q) - wr - r - RAND_K)
     return frei
+
+
+def waffen_drehen(wsegs, hw, R):
+    return [(hw + R @ (a - hw), hw + R @ (b - hw), wr) for a, b, wr in wsegs]
+
+
+def waffen_welt(obj):
+    Mw = obj.matrix_world
+    return [(np.array(Mw @ p), np.array(Mw @ q), wr) for p, q, wr in WKAPS]
 
 
 def dreh(achse, w):
@@ -992,44 +1073,121 @@ for z_, (a_, n_) in (BEWEGT.items() if WR else ([('Hieb', BEWEGT['Hieb'])] if KI
     koerper_ = z_.startswith('Hieb') or z_ == 'Abwehr'
     ARM.animation_data.action = a_
     lage = []; wahl = []
+    M0s = []
     for f in range(n_ + 1):
         sc.frame_set(f); bpy.context.view_layer.update()
-        hw = np.array((ARM.matrix_world @ PB[WH].matrix).translation)
-        a = np.array((WR or WL).matrix_world @ W_ENDEN[0]); b = np.array((WR or WL).matrix_world @ W_ENDEN[1])
+        M0s.append((ARM.matrix_world @ PB[WH].matrix).copy())
+        hw = np.array(M0s[-1].translation)
+        a = np.array(WOBJ.matrix_world @ W_ENDEN[0]); b = np.array(WOBJ.matrix_world @ W_ENDEN[1])
+        wsegs = waffen_welt(WOBJ)
         kaps = [(np.array(ARM.matrix_world @ PB[p_].head), np.array(ARM.matrix_world @ PB[c_].head), r) for c_, p_, r in KAPS]
         d = (b - a) / np.linalg.norm(b - a); u = np.cross(d, (0, 0, 1.0))
         u = u / np.linalg.norm(u) if np.linalg.norm(u) > 1e-4 else np.array((1.0, 0, 0)); v = np.cross(d, u)
-        lage.append((hw, a, b, kaps, u, v))
+        lage.append((hw, wsegs, kaps, u, v))
         if os.environ.get('WAFFE_LOG') and koerper_:
-            eng = sorted((strecken_abstand(a, b, p, q) - r, KAPS[i][0], strecken_abstand(hw, hw, p, q) - r) for i, (p, q, r) in enumerate(kaps))[:2]
+            eng = sorted((min(strecken_abstand(wa, wb, p, q) - wr - r for wa, wb, wr in wsegs), KAPS[i][0]) for i, (p, q, r) in enumerate(kaps))[:2]
+            bz = min(min(wa[2], wb[2]) - wr for wa, wb, wr in wsegs)
             print('  KN %s %d: %s' % (z_, f, ' '.join('%s z %.3f' % (n, (ARM.matrix_world @ PB[n].matrix).translation.z) for n in ('root', 'pelvis', 'foot_r', 'foot_l', 'hand_r', 'Head'))))
-            print('  WL %s %d: Boden %.3f, eng %s a %s b %s' % (z_, f, min(a[2], b[2]), [(round(e[0], 3), e[1], round(e[2], 3)) for e in eng], np.round(a, 2), np.round(b, 2)))
+            print('  WL %s %d: Boden %.3f, eng %s a %s b %s' % (z_, f, bz, [(round(e[0], 3), e[1]) for e in eng], np.round(a, 2), np.round(b, 2)))
         gef = (0, 0)
-        if waffe_frei(a, b, kaps, koerper_) < 0:
+        if waffe_frei(wsegs, kaps, koerper_) < 0:
             gef = None
             for i, j in _gitter[1:]:
                 R = dreh(u, math.radians(5 * i)) @ dreh(v, math.radians(5 * j))
-                if waffe_frei(hw + R @ (a - hw), hw + R @ (b - hw), kaps, koerper_) >= 0: gef = (i, j); break
+                if waffe_frei(waffen_drehen(wsegs, hw, R), kaps, koerper_) >= 0: gef = (i, j); break
         wahl.append(gef)
     if all(w == (0, 0) for w in wahl): continue
+    # Alte gebrochene Takt-Kurven des Handknochens entfernen und nur ganze Bilder (0..n_) schreiben, weil export_scene.gltf auf ganze
+    # Bilder (24 FPS) abtastet und Zwischenbilder bei 0.25 verwirft
+    _dp = 'pose.bones["%s"].rotation_quaternion' % WH
+    for la in a_.layers:
+        for st in la.strips:
+            for cb in st.channelbags:
+                for fc in [fc for fc in cb.fcurves if fc.data_path == _dp]: cb.fcurves.remove(fc)
     fest = sum(w is None for w in wahl)
     roh = np.array([w if w is not None else (0, 0) for w in wahl], float) * 5
     gl = np.array([roh[max(0, i - 2):i + 3].mean(0) for i in range(len(roh))])
-    rest = 0
+    rest = 0; prev_q = None
     for f in range(n_ + 1):
-        hw, a, b, kaps, u, v = lage[f]
+        hw, wsegs, kaps, u, v = lage[f]
         w = gl[f]
         R = dreh(u, math.radians(w[0])) @ dreh(v, math.radians(w[1]))
-        if wahl[f] is not None and waffe_frei(hw + R @ (a - hw), hw + R @ (b - hw), kaps, koerper_) < 0:
+        if wahl[f] is not None and waffe_frei(waffen_drehen(wsegs, hw, R), kaps, koerper_) < 0:
             w = roh[f]; R = dreh(u, math.radians(w[0])) @ dreh(v, math.radians(w[1]))
-        if abs(w[0]) + abs(w[1]) < 0.01: continue
         sc.frame_set(f); bpy.context.view_layer.update()
-        pb = PB[WH]; M0 = ARM.matrix_world @ pb.matrix
-        Mn = Matrix.Translation(Vector(hw)) @ Matrix(R).to_4x4() @ Matrix.Translation(-Vector(hw)) @ M0
-        pb.matrix = ARM.matrix_world.inverted() @ Mn; bpy.context.view_layer.update()
+        pb = PB[WH]
+        Mn = Matrix.Translation(Vector(hw)) @ Matrix(R).to_4x4() @ Matrix.Translation(-Vector(hw)) @ M0s[f]
+        pb.matrix = ARM.matrix_world.inverted() @ Mn
+        if prev_q is not None and pb.rotation_quaternion.dot(prev_q) < 0: pb.rotation_quaternion.negate()
+        prev_q = pb.rotation_quaternion.copy()
         pb.keyframe_insert('rotation_quaternion', frame=f)
-        a2 = np.array((WR or WL).matrix_world @ W_ENDEN[0]); b2 = np.array((WR or WL).matrix_world @ W_ENDEN[1])
-        if waffe_frei(a2, b2, kaps, koerper_) < -0.002: rest += 1
+        bpy.context.view_layer.update()
+    _fcs = sorted([fc for la in a_.layers for st in la.strips for cb in st.channelbags for fc in cb.fcurves if fc.data_path == _dp], key=lambda c: c.array_index)
+    for fc in _fcs:
+        for kp in fc.keyframe_points: kp.interpolation = 'LINEAR'
+    sc.frame_set(0); bpy.context.view_layer.update()
+    _m_wrel = (ARM.matrix_world @ PB[WH].matrix).inverted() @ WOBJ.matrix_world
+    _qs = [Quaternion([_fcs[c].keyframe_points[fi].co.y for c in range(4)]) for fi in range(n_ + 1)]
+    _sub = {}
+    for stp in range(n_ * 4 + 1):
+        hf = stp * 0.25
+        sc.frame_set(int(hf), subframe=hf - int(hf)); bpy.context.view_layer.update()
+        _mh = ARM.matrix_world @ PB[WH].matrix
+        _qr = PB[WH].rotation_quaternion.to_matrix().to_4x4().inverted()
+        _kaps = [(np.array(ARM.matrix_world @ PB[p_].head), np.array(ARM.matrix_world @ PB[c_].head), r) for c_, p_, r in KAPS]
+        _sub[stp] = (_mh @ _qr, _kaps)
+    def _span_fast(fa, fb):
+        m_f = 999.0
+        for stp in range(fa * 4, fb * 4 + 1):
+            fi0 = min(stp // 4, n_); s = (stp % 4) * 0.25
+            if s == 0.0 or fi0 >= n_:
+                qi = _qs[fi0]
+            else:
+                qi = _qs[fi0].slerp(_qs[fi0 + 1], s)
+            _mp, _kaps = _sub[stp]
+            Mw = _mp @ qi.to_matrix().to_4x4() @ _m_wrel
+            wsegs = [(np.array(Mw @ p), np.array(Mw @ q), wr) for p, q, wr in WKAPS]
+            fr = waffe_frei(wsegs, _kaps, koerper_)
+            if fr < m_f: m_f = fr
+        return m_f
+    # Zwischenbilder in 0.25-Schritten nur über die ganzen Schlüsselbilder beheben (kein Versinken zwischen 24-FPS-Schlüsselbildern)
+    for _ in range(4):
+        if _span_fast(0, n_) >= -0.002: break
+        for step in range(n_ * 4 + 1):
+            if step % 4 == 0: continue
+            if _span_fast(step // 4, min(n_, step // 4 + 1)) >= -0.002: continue
+            hf = step * 0.25
+            for fi in sorted({int(round(hf)), int(hf), min(n_, int(hf) + 1)}, key=lambda k: abs(k - hf)):
+                fa, fb = max(0, fi - 1), min(n_, fi + 1)
+                q0 = _qs[fi].copy()
+                hw, wsegs, kaps, u, v = lage[fi]
+                best_fr, best_q = _span_fast(fa, fb), q0
+                _mp_fi = _sub[fi * 4][0]
+                for i, j in _gitter[1:]:
+                    R = dreh(u, math.radians(5 * i)) @ dreh(v, math.radians(5 * j))
+                    if waffe_frei(waffen_drehen(wsegs, hw, R), kaps, koerper_) < 0: continue
+                    Mn = Matrix.Translation(Vector(hw)) @ Matrix(R).to_4x4() @ Matrix.Translation(-Vector(hw)) @ M0s[fi]
+                    qn = (_mp_fi.inverted() @ Mn).to_quaternion()
+                    ref = _qs[fi - 1] if fi > 0 else (_qs[1] if n_ > 0 else qn)
+                    if qn.dot(ref) < 0: qn = -qn
+                    _qs[fi] = qn
+                    fr = _span_fast(fa, fb)
+                    if fr >= 0:
+                        best_fr, best_q = fr, qn; break
+                    if fr > best_fr:
+                        best_fr, best_q = fr, qn
+                _qs[fi] = best_q
+                if best_fr >= -0.002: break
+    for fi in range(n_ + 1):
+        for c in range(4):
+            _fcs[c].keyframe_points[fi].co.y = _qs[fi][c]
+            _fcs[c].update()
+    for step in range(n_ * 4 + 1):
+        hf = step * 0.25
+        sc.frame_set(int(hf), subframe=hf - int(hf)); bpy.context.view_layer.update()
+        kaps = [(np.array(ARM.matrix_world @ PB[p_].head), np.array(ARM.matrix_world @ PB[c_].head), r) for c_, p_, r in KAPS]
+        if waffe_frei(waffen_welt(WOBJ), kaps, koerper_) < -0.002:
+            rest += 1
     print('WAFFE FREI %s: %d von %d Bildern gedreht (bis %.0f Grad), %d ohne Lösung, %d danach noch im Weg' % (
         z_, int((np.abs(roh).sum(1) > 0).sum()), n_ + 1, float(np.abs(roh).max()), fest, rest))
 
@@ -1061,17 +1219,6 @@ HIEB = [round(math.hypot(best[2].x, best[2].y), 3), round(best[1] / FPS, 3), rou
 print('HIEB Spitze %.2f m vor dem Ursprung nach %.2f s, %.2f m hoch' % (HIEB[0], HIEB[1], HIEB[3]))
 ARM.animation_data.action = BEWEGT['Stehen'][0]
 sc.frame_set(0); bpy.context.view_layer.update()
-# Stab des Schamanen: Ursprung des Netzes an die Spitze (figur.gd cast_point lässt den Zauber am Ursprung des Netzes „Waffe“ los;
-# mit dem Ursprung am Fuß flöge er vom Boden ab, Prüfer 10.12.)
-if KITS['l'] == 'staff-schamane':
-    _wp = [WL.matrix_world @ v.co for v in WL.data.vertices]; _top = max(p.z for p in _wp)
-    _sp = [v.co for v, p in zip(WL.data.vertices, _wp) if p.z > _top - 0.03]
-    _m = sum(_sp, Vector()) / len(_sp)
-    _mw = WL.matrix_world.copy()
-    WL.data.transform(Matrix.Translation(-_m)); WL.data.update()
-    WL.matrix_world = _mw @ Matrix.Translation(_m)
-    bpy.context.view_layer.update()
-    print('STAB Ursprung an der Spitze: %.2f m über dem Boden' % WL.matrix_world.translation.z)
 
 # ---------------------------------------------------------------- (8) Ausgabe
 drei = 0
@@ -1096,5 +1243,6 @@ bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, '%s-%s.glb' % (ART, KIT)), 
                           export_animation_mode='ACTIONS', export_skins=True, export_apply=False, export_yup=True,
                           export_image_format='AUTO', export_vertex_color='ACTIVE', export_all_vertex_colors=False)
 if os.environ.get('BLEND'): bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, '%s-%s.blend' % (ART, KIT)))
-json.dump(info, open(os.path.join(OUT, '%s-%s-info.json' % (ART, KIT)), 'w'), indent=1, ensure_ascii=False)
+with open(os.path.join(OUT, '%s-%s-info.json' % (ART, KIT)), 'w', encoding='utf-8') as _f:
+    json.dump(info, _f, indent=1, ensure_ascii=False)
 print('FERTIG', KIT, json.dumps({k: v for k, v in info.items() if k != 'weg'}, ensure_ascii=False))

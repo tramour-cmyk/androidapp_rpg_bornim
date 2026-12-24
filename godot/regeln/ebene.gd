@@ -482,8 +482,10 @@ func _log(handlung: String, f: Figur, zusatz := "") -> void:
 ## 2.3 (Chef 09.12., 17:56): der Blick jeder Figur jetzt (mars.gd _say schreibt ihn in die Meldung). Alle (seit Schritt 4 auch die Gegner) schauen in
 ## Ruhe zum nächsten stehenden Feind, Gegner mit Ansage zu deren Ziel (zuwende_ziel) (2179; vorher wählte das Bild: figur.gd _partei_blick); ihr Blick in den Regeln (Figur.blick: Weg,
 ## Angriff) bleibt davon frei, sonst kostete die Drehung zurück zum Weg Schritte (testmenue_555, kerbe_arena_2152 Regel 17)
+var blicke_gesperrt: Array[String] = []     # 1072: Gegner, deren Blick nach Regel 438 nicht frei zum Ziel gedreht werden konnte
 func blicke_jetzt(uebernehmen := false) -> Dictionary:
 	var b := {}
+	blicke_gesperrt.clear()
 	_liste_schutz.lock()
 	for f: Figur in figuren:
 		b[f.id] = f.blick
@@ -496,6 +498,7 @@ func blicke_jetzt(uebernehmen := false) -> Dictionary:
 			# Schritt 4 (Sokrates 14.12., 15:58: „Drehprüfung in die Ebene“): ein Gegner dreht in Ruhe nur so weit, wie sein Körper
 			# frei bleibt (Figuren, Hindernisse, Rand); vorher prüfte das Bild (figur.gd _face_sanft) und hielt ihn ohne Ebene fest
 			if f.seite != "PARTY" and not stellung_frei(f, f.p, b[f.id]):
+				blicke_gesperrt.append(f.id)
 				var bt := f.blick
 				for n in range(1, 9):
 					var bn := lerp_angle(f.blick, float(b[f.id]), n / 8.0)
@@ -623,10 +626,21 @@ func platz_finden(f: Figur, t: Figur, a: Dictionary) -> Vector2:
 					lo = m
 				else:
 					hi = m
-			var p := t.p + d * (hi + _hinein(f, t, a, d, hi))
+			var rein := _hinein(f, t, a, d, hi)
+			var p := t.p + d * (hi + rein)
 			f.p = p
 			f.blick = (-d).angle()
 			var ok := trifft(f, a, t) and frei_fuer(f, kapsel(f)) and im_rand(kapsel(f))
+			if ok and _stoesst(f) and not _reicht_hier(f, t):
+				var sx := float(W()["vorstoss"]["reicht_m"])
+				var x := rein - sx
+				while x >= -GLEICH:
+					var px := t.p + d * (hi + maxf(x, 0.0))
+					f.p = px
+					if trifft(f, a, t) and frei_fuer(f, kapsel(f)) and im_rand(kapsel(f)) and _reicht_hier(f, t):
+						p = px
+						break
+					x -= sx
 			f.p = alt_p
 			f.blick = alt_b
 			if ok:
@@ -730,7 +744,7 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 	# (9) 169 B: Held, Gefährten und (Chef 17.12., 22:09 „198, ja.“) Gegner gehen weiter an ihren Platz, solange von hier kein Hieb
 	# den Körper erreicht (_reicht_hier)
 	while rest > 0 and (not trifft(f, a, t) or (bis_platz and f.p.distance_to(platz) > 0.5 * float(W()["schritt_m"]))
-			or (platz != Vector2.INF and f.p.distance_to(platz) > 0.5 * float(W()["schritt_m"]) and not _reicht_hier(f, t))):
+			or (platz != Vector2.INF and f.p.distance_to(platz) > GLEICH and not _reicht_hier(f, t))):
 		# Schritt 3: steht ein Hindernis oder eine Wand auf der Geraden zum Platz, geht er den kürzesten freien Weg darum herum
 		# (Regelseite 5: „kürzester freier Weg“); auf dem Umweg darf ein Schritt vom Ziel wegführen
 		var zw := _umweg(f, ziel, t)
@@ -1595,7 +1609,6 @@ func _stoss_roh(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, l
 			if form_luecke(spr, leib_t) <= soll:
 				if frei_fuer(f, kapsel_bei(f, qr, fb), mit_form) and form_luecke(form_bei(leib_roh, qr, fb) + spr, andere) >= luft and form_luecke(spr, hind) >= luft:
 					return [wr, form_luecke(spr, leib_t), form_luecke(spr, schild), form_luecke(spr, waffe)]
-				break
 			wr -= fein
 	if not da:
 		w = best

@@ -29,12 +29,14 @@ arena_15892
 ebene_2188
 schwung_2012
 treffer_koerper_438a
+waffen_reichweite_33
 abstand_2170_code
 nahziel_15896
 ansage_1603
 merkmale_1488
 krogg_494
 erklaerung_954
+ohne_wirkung_k1
 wende_4168
 skelett_506
 menue_breite_581
@@ -240,3 +242,6 @@ uvkugel_wache
 bossmusik_46
 englisch_49
 schichten_cache_vergleich
+katze_gasthaus_test
+hund_dorf_test
+kampftraenke_23c

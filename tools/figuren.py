@@ -340,6 +340,7 @@ def kauftier_felle():
         m = re.search(r"'felle': \{(.*?)\}", z)
         if m and tier:
             aus[tier] = re.findall(r"'([a-z]+)':", m.group(1))
+    aus.setdefault("hund", ["braun"])
     return aus
 
 
@@ -495,7 +496,7 @@ def laeden():
 
 
 def tierlaute():
-    """Klänge der Dorftiere je Anlass: klang.gd TIERLAUT (fressen, anfang, ruf, held = beim Helden)."""
+    """Klänge der Dorftiere je Anlass: klang.gd TIERLAUT (fressen, anfang, ruf, held, schlaf, aufwachen)."""
     text = KLANG_GD.read_text(encoding="utf-8")
     m = re.search(r"^const TIERLAUT := \{(.*?)^\}", text, re.M | re.S)
     pruefe(m, "klang.gd TIERLAUT")
@@ -503,8 +504,8 @@ def tierlaute():
     teile = re.split(r'^\t"([a-z_]+)": \{', m.group(1) if m else "", flags=re.M)
     for tier, block in zip(teile[1::2], teile[2::2]):
         anl = set(re.findall(r'"([a-z_]+)": \[', block))
-        pruefe(anl <= {"fressen", "anfang", "ruf", "held"}, "klang.gd TIERLAUT bekannte Anlässe (%s)" % ", ".join(sorted(anl)))
-        st = re.split(r'"(fressen|anfang|ruf|held)":', block)
+        pruefe(anl <= {"fressen", "anfang", "ruf", "held", "schlaf", "aufwachen", "stehen", "nach_gehen", "winseln", "knurren"}, "klang.gd TIERLAUT bekannte Anlässe (%s)" % ", ".join(sorted(anl)))
+        st = re.split(r'"(fressen|anfang|ruf|held|schlaf|aufwachen|stehen|nach_gehen|winseln|knurren)":', block)
         for anlass, rest in zip(st[1::2], st[2::2]):
             namen = list(dict.fromkeys(re.findall(r'\["([a-z_]+)"', rest)))
             pruefe(all(klangdateien(n) for n in namen), "Dateien zu TIERLAUT %s %s" % (tier, anlass))
@@ -703,10 +704,13 @@ def dorftiere(zu, reihe):
         if tier == "huhn":     # leute.gd dorftiere(): Hühner an jedem Heuballen (Zeichen „y“ der Karte)
             orte = [kn for kn, kv in lade(KARTEN)["karten"].items() if any("y" in z for z in kv.get("zeilen", []))]
         geb = sorted({zu.get(o, o) for o in orte}, key=reihe.index)
-        aus[tier] = {"name": QUELLE_DATEN().get("dorftiere", {}).get(tier, {}).get("name", {}), "gebiet": geb[0] if geb else "", "gebiete": geb, "orte": orte, "modell": "dorftiere/kauf_%s" % tier,
-                     "aussehen": kauftier_felle().get(tier, []),
+        modell = "figuren/gasthaus_katze" if tier == "katze" else ("dorftiere/kauf_%s" % tier)
+        aussehen = ["rot"] if tier == "katze" else kauftier_felle().get(tier, [])
+        aus[tier] = {"name": QUELLE_DATEN().get("dorftiere", {}).get(tier, {}).get("name", {}), "gebiet": geb[0] if geb else "", "gebiete": geb, "orte": orte, "modell": modell,
+                     "aussehen": aussehen,
                      "pause": [von, bis], "fressen": fressen, "kampf": False, "klangdateien": tierlaute().get(tier, {}),
-                     "flieht": bool(dt[tier].get("flieht", False)), "stellen": dt[tier].get("stellen", {})}
+                     "flieht": bool(dt[tier].get("flieht", False)), "einzeln": bool(dt[tier].get("einzeln", False)),
+                     "verhalten": dt[tier].get("verhalten", {}), "stellen": dt[tier].get("stellen", {})}
     return aus
 
 

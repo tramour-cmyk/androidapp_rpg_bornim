@@ -106,3 +106,7 @@ for p in 404/404920_5965692 619/619045_781461 829/829986_16968183 733/733320_135
 done
 # Schuss des Bogens (arrow_1–3, Chef 11.12.2026): Longbow Release 1, saturdaysoundguy, CC0
 f=fs_394178.mp3; [ -s "$f" ] || { curl -sSfL -m 120 -A "Mozilla/5.0" -o "$f" "https://cdn.freesound.org/previews/394/394178_7280678-hq.mp3"; sleep 3; }
+# 28 Gasthaus-Katze (Chef 24.12.2026, CC0 1.0): Schnurren (Freesound 449926), Miauen 1 & 3 (BigSoundBank 1476, 1478), Miauen 2 & Aufwachen (OpenGameArt Cat Purr & Meow)
+f=fs_449926.mp3; [ -s "$f" ] || { curl -sSfL -m 120 -A "Mozilla/5.0" -o "$f" "https://cdn.freesound.org/previews/449/449926_1227830-hq.mp3"; sleep 3; }
+for n in 1476 1478; do get "https://bigsoundbank.com/UPLOAD/mp3/$n.mp3" "bsb_$n.mp3"; done
+for f in cat_mewfood.wav cat_mewpurr.wav; do get "$O/$f" "$f"; done
