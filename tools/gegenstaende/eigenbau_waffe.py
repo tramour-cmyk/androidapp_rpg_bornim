@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Eigenbau-Waffen (docs/gemini/waffen/modelle) für das Spiel umsetzen, ohne Blender.
 
-Geminis Modelle haben keine Farben, die Schlagseite zeigt nach -Z und der Griff liegt nicht immer im Ursprung. Das Spiel
-erwartet Modellregel 4 wie tools/blender348/waffen.py: Griff im Ursprung, Schaft +Y, Schneide +X, Farben als Eckfarben
-(skripte/halt.gd messen, shader/toon.gdshader). Dieses Werkzeug hängt alle Knoten unter einen Knoten mit Drehung und Versatz
-und legt je Teil eine Eckfarbe an. Was welche Farbe bekommt, steht in eigenbau_waffen.json.
+Das Spiel erwartet Modellregel 4 wie tools/blender348/waffen.py: Griff im Ursprung, Schaft +Y, Schneide +X (skripte/halt.gd
+messen, shader/toon.gdshader). Dieses Werkzeug hängt alle Knoten unter einen Knoten mit Drehung und Versatz (vorn und Marker
+Grip_R). Modelle ohne Farben (erste Lieferung) bekommen je Teil eine Eckfarbe (teile, farben in eigenbau_waffen.json); die
+nachgebesserten Modelle (Stufe 2, 25.12.) bringen ein Bild mit und bleiben, wie sie sind.
 
 Aufruf: python3 tools/gegenstaende/eigenbau_waffe.py <Zielordner> [<Zielordner> ...]  ->  <Zielordner>/<Kennung>.bin
 """
@@ -43,9 +43,9 @@ def setze_um(kennung):
     w = REGEL["waffen"][kennung]
     j, daten = lies(WURZEL / REGEL["quelle"] / w["datei"])
     knoten = j["nodes"]
-    # 1. Eckfarbe je Teil
+    # 1. Eckfarbe je Teil (nur Modelle ohne eigenes Bild)
     for k in knoten:
-        if "mesh" not in k: continue
+        if "mesh" not in k or "teile" not in w: continue   # ohne teile: das Modell bringt sein Bild mit (Stufe 2, Gemini 25.12.)
         ton = next((f for teil, f in w["teile"] if teil in k["name"]), None)
         assert ton, "%s: Teil %s ohne Farbe in eigenbau_waffen.json" % (kennung, k["name"])
         farbe = linear(REGEL["farben"][ton]) + [1.0]

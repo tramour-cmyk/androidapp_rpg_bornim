@@ -400,14 +400,13 @@ func _tippen(sp: Vector2) -> void:
 	if p == null: return
 	var b := karte.pos_kachel(p)
 	if karte.begehbar(b):
-		if not held.geh_zu(p): Bedienung.ruettle()   # 399.1 Ruetteln: kein Weg dorthin (WorldScreen route == null)
+		held.geh_zu(p)
 		return
 	# Tuer, gesperrter Ausgang, Schild, Schlagbaum: davor stellen, dann Knopf oder Text
 	if not (karte.tuer(b) or not karte.sperrt(b).is_empty() or zeichen_lesbar(b) or brett(b) or karte.zeichen(b) in ["z", "L"] or kiste(b) != {}):   # 492 Gitter
-		Bedienung.ruettle()
 		return
 	var ziel := naechster_nachbar(b)
-	if ziel.x < 0: Bedienung.ruettle(); return
+	if ziel.x < 0: return
 	ziel_stoss = b
 	held.geh_zu(karte.kachel_pos(ziel))
 
