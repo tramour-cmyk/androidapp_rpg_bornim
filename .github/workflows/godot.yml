@@ -1417,7 +1417,10 @@ jobs:
         run: |
           set -e
           K=$RUNNER_TEMP/release.jks
+          trap 'rm -f $K' EXIT
           echo "$SIGNING_KEYSTORE_B64" | base64 -d > $K
+          # Probe-Bau (Chef 25.12.): leere Gradle-Ablage nur für diesen Bau, damit die Liste unten genau zeigt, was aus dem Netz kam
+          export GRADLE_USER_HOME=$RUNNER_TEMP/gradle-release
           keytool -list -keystore $K -storepass:env SIGNING_PASSWORD -alias "$RELEASE_ALIAS" | grep -i "SHA-256\|SHA256" || { echo "::error::Release-Bau 622: Schlüssel lässt sich mit Passwort und Alias „$RELEASE_ALIAS“ nicht lesen. Kein AAB."; rm -f $K; exit 1; }
           CODE=$((GITHUB_RUN_NUMBER + CODE_SOCKEL)); NAME="$RELEASE_FASSUNG.$GITHUB_RUN_NUMBER"
           sed -i "s/^version\/code=.*/version\/code=$CODE/; s/^version\/name=.*/version\/name=\"$NAME\"/" godot/export_presets.cfg
@@ -1445,6 +1448,26 @@ jobs:
           [ "$ABIS" = "/lib/arm64-v8a/" ] || { echo "::error::Release-Bau 622: andere Architekturen als arm64-v8a im AAB ($ABIS)"; exit 1; }
           jarsigner -verify $A | grep -q "jar verified" || { echo "::error::Release-Bau 622: AAB nicht signiert"; exit 1; }
           keytool -printcert -jarfile $A | grep -i "SHA256\|SHA-256\|Owner\|Eigent" || true
+          # Probe-Bau (Chef 25.12.): Belege am AAB. Das Manifest im AAB ist Protobuf, Kennung und Berechtigungen stehen darin als Text;
+          # Versionscode, Fassung und SDK-Stufen aus dem zusammengeführten Manifest des Gradle-Baus, aus dem das AAB entstand.
+          unzip -p $A base/manifest/AndroidManifest.xml | strings > $RUNNER_TEMP/manifest.txt
+          KENN=$(grep -oE "de\.bornim\.[a-z.]+" $RUNNER_TEMP/manifest.txt | sort -u | tr '\n' ' ')
+          echo "622 Kennung im AAB: $KENN"
+          [ "$KENN" = "de.bornim.game " ] || { echo "::error::Release-Bau 622: Kennung im AAB ist nicht de.bornim.game ($KENN)"; exit 1; }
+          echo "622 Berechtigungen im AAB: $(grep -oE "android\.permission\.[A-Z_]+" $RUNNER_TEMP/manifest.txt | sort -u | tr '\n' ' ')(Ende)"
+          echo "622 debuggable im AAB: $(grep -c debuggable $RUNNER_TEMP/manifest.txt || true) Fundstellen"
+          for MF in $(find android/build/build/intermediates -name AndroidManifest.xml -path "*anifest*" 2>/dev/null | grep -i release | head -3); do
+            echo "622 Manifest $MF:"; grep -oE "(package|android:versionCode|android:versionName|android:minSdkVersion|android:targetSdkVersion|android:debuggable)=\"[^\"]*\"|<uses-permission[^>]*>|<uses-feature[^>]*>" $MF | sort -u
+          done
+          echo "622 Größe des AAB: $(stat -c %s $A) Byte; Bibliotheken: $(unzip -Z1 $A | grep "/lib/" | tr '\n' ' ')"
+          # Was aus dem Netz kam (für docs/RECHTE.md): Gradle selbst und die Bibliotheken dieses Baus
+          echo "622 Netz, Gradle: $(ls $GRADLE_USER_HOME/wrapper/dists 2>/dev/null | tr '\n' ' ')"
+          grep -iE "^(Downloading|Installing|Download )|services\.gradle\.org" $RUNNER_TEMP/release.log | sort -u | head -40 || true
+          echo "622 Netz, Bibliotheken (Gruppe:Name:Version):"
+          find $GRADLE_USER_HOME/caches/modules-2/files-2.1 -mindepth 3 -maxdepth 3 -type d 2>/dev/null | sed "s|.*/files-2.1/||; s|/|:|g" | sort
+          grep -E "^(distributionUrl)|agp|kotlin|compileSdk|minSdk|targetSdk|buildTools|ndkVersion" android/build/gradle/wrapper/gradle-wrapper.properties android/build/config.gradle 2>/dev/null | cut -c1-200 || true
+          # installierbare APK aus dem AAB: nur mit bundletool; aus dem Netz holt dieser Lauf es nicht (Chefwort deckt den Gradle-Bau)
+          echo "622 bundletool am Bauserver: $(command -v bundletool || ls ~/bundletool*.jar $ANDROID_HOME/cmdline-tools/*/lib/bundletool*.jar 2>/dev/null | head -1 || true) (leer = nicht da, keine APK abgeleitet)"
           F="$GITHUB_WORKSPACE/bornim-release-$NAME.aab"; cp $A "$F"
           echo "AAB_DATEI=$F" >> $GITHUB_ENV
           echo "622: AAB $F, Versionscode $CODE, Fassung $NAME"
