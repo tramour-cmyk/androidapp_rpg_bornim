@@ -1,5 +1,14 @@
 {
 	"_": "Ansagen der Gegner im Kampf (kampf_ui.gd _draw_intents, 536 t270.10). Ist der Platz über dem eigenen Kopf belegt, steigt die Ansage um stufe_dp, höchstens stufen mal, dann erst neben den Kopf. Vorher 26 dp × 3: eine Stufe war kürzer als die Ansage hoch (rund 33 dp), über einer anderen Ansage half erst die zweite (52 dp). Halbe Stufe legt sie dicht darüber, Höchsthöhe bleibt 78 dp (Wolfgang 14.12., abstand_536).",
 	"stufe_dp": 13,
-	"stufen": 6
+	"stufen": 6,
+	"randmarke_": "Kampfkamera im eigenen Zug (Chef 25.12., 10:21): wer außerhalb des Bilds steht, trägt statt der Ansage eine Marke am Bildrand in seiner Richtung (kampf_ui.gd _rand_marken_setzen). rand_dp Abstand zum Bildrand, pfeil_dp Länge des Pfeils, pfeil_schlank seine halbe Breite als Anteil der halben Länge, luecke_dp Abstand zwischen zwei Marken; liegt die Marke auf einer Figur oder einer anderen Marke, rückt sie am Rand entlang um ihre Höhe, höchstens stufen Schritte je Richtung.",
+	"randmarke": {
+		"an": true,
+		"rand_dp": 4,
+		"pfeil_dp": 10,
+		"pfeil_schlank": 0.8,
+		"luecke_dp": 2,
+		"stufen": 8
+	}
 }
