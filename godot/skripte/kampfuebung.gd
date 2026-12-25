@@ -70,6 +70,8 @@ static func benutzt(e: Dictionary, b: Dictionary, lage: Dictionary) -> Array:
 		return []
 	if e.get("actor") == "hero" and e.get("target") != null and e.get("target") != "hero":
 		if not (schaden > 0 or (wurf and bool(roll[4]))): return []
+		if e.has("zauber"):     # Zauber, den der Kerbenkampf selbst rechnet (Funkenpfeil): die Meldung trägt seine Kennung statt des Bilds
+			return [str(BrsKampf.w()["zauber"][Mars.ZAUBER[str(e["zauber"])]]["schule"])]
 		if spell != null: return [schule_von(str(spell))] if schule_von(str(spell)) != "" else []
 		return [str(lage["waffe"])]
 	if e.get("target") == "hero" and bool(lage.get("feind", false)):

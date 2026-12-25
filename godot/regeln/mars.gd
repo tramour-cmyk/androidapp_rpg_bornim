@@ -494,6 +494,7 @@ const MSG1601_GRAK := ["Die Goblins sehen ihren Hauptmann fallen und laufen.", "
 var chosen := false
 var called := 0
 var casting = null
+var zauber_treffer := ""     # Kennung des Zaubers, dessen Treffer gerade gemeldet wird (kerbe.gd _schlag: dort ist casting schon weg); "" sonst
 # 1333 (aus 1215, 930 Regel 5): wie der laufende Schlag trifft, fuer das Sterben mit Physik (kampf/ragdoll.gd STOSS): „schwer“ bei
 # Wuchtschlag, Schaedelstoss, Durchschlag und Zweihaender oder stumpfer Waffe, „schild“ beim Schildstoss; steht in der Meldung („wucht“)
 var wucht := ""
@@ -3047,6 +3048,8 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 	}
 	if hinterhalt_jetzt:
 		e["hinterhalt"] = true
+	if zauber_treffer != "":     # kampfuebung.gd: der Treffer übt die Schule des Zaubers, nicht die Waffe
+		e["zauber"] = zauber_treffer
 	if cue == "DRINK" and trank_jetzt != "":     # Samuel 14.12.: welcher Trank (das Bild zeigt die Flasche in seiner Farbe)
 		e["item"] = trank_jetzt
 	# 438a, F10 (Chef 13.12., 12:20: kein „daneben“): ein Fehlwurf gegen einen Helden nennt seinen Ausgang (fehl_art): Ausweichen,
