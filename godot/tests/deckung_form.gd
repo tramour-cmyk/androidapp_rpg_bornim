@@ -2,8 +2,15 @@
 # _deckung_in) rechnete auf der Linie Punkt zu Punkt. Grimmzahn ist 2,61 m lang: sein Kopf stand 0,70 m frei vor dem Helden, sein
 # Punkt hinter dem Stamm. Volle Deckung, 0 % Trefferchance, 60 Runden lang. Jetzt geht die Linie zum nächsten Punkt der Form.
 #  1. Gemessene Lage: Held und Grimmzahn nah, der Stamm deckt Grimmzahn nicht mehr, die Trefferchance ist über 0.
-#  2. Stamm wirklich zwischen den Figuren: die Deckung bleibt voll, die Trefferchance 0 (Chef 11.12., 10:57).
-# Gegenprobe: DECKUNG_FORM_GEGENPROBE=1 rechnet wie früher zum Punkt des Ziels (ebene.gd deckung_zur_form), der Test muss rot sein.
+#     Auch die Gegenrichtung (Freigabe Gemini 25.12.): die Linie geht von der Form des Angreifers aus, Grimmzahns Biss auf den
+#     Helden ist in dieser Lage nicht mehr gedeckt.
+#  2. Stamm wirklich zwischen den Figuren: die Deckung bleibt voll, die Trefferchance 0 (Chef 11.12., 10:57), in beiden
+#     Richtungen, mit dem Wolf und mit dem langen Grimmzahn.
+#  3. Die Deckung hängt nicht vom Blick ab, den der Angreifer vorher hat (Bello 25.12.): gemessene Stellung eines Zaubers, dessen
+#     Linie den Stamm streift; mit drei Blicken des Helden dieselbe Deckung.
+# Gegenprobe: DECKUNG_FORM_GEGENPROBE=1 rechnet wie früher zum Punkt des Ziels (ebene.gd deckung_zur_form), =2 nur wie zuvor vom
+# Punkt des Angreifers (deckung_von_form), =3 mit dem Blick, den der Angreifer gerade hat (deckung_blick_zum_ziel); der Test muss
+# jedes Mal rot sein.
 # Run: godot --headless --path godot -s res://tests/deckung_form.gd   (Exit 0 = alles gut)
 extends SceneTree
 
@@ -21,6 +28,10 @@ const WAFFE := "quarterstaff"     # der gemessene Held trug den Stab (Form held:
 const LAGE := {"hero": [Vector2(-6.078751, -1.982008), -18.0], "g0": [Vector2(-3.95, -0.10), 187.0]}
 const SEITE := Vector2(-5.696068, -1.058129)     # gemessen: ein Feld zur Seite, zum Vergleich in der Ausgabe
 # Stamm wirklich dazwischen: Held westlich, Wolf östlich des Stamms (-4,83, -1,38), auf einer Linie, Kopf zum Helden
+# gemessene Stellung eines Zaubers (behebung/deckmess2.txt): die Linie vom Helden zu Grimmzahns Kopf streift den Stamm
+const STREIF_HELD := Vector2(-6.023112, -2.153099)
+const STREIF_ZIEL := [Vector2(-2.439466, 2.199406), -129.0]
+const STREIF_BLICKE := [72.0, -90.0, 180.0]
 const DAHINTER := {"hero": [Vector2(-6.2, -1.38), 0.0], "g0": [Vector2(-2.0, -1.38), 180.0]}
 
 var tab: Dictionary
@@ -32,13 +43,17 @@ var gut := 0
 
 func _initialize() -> void:
 	Ebene.deckung_zur_form = OS.get_environment("DECKUNG_FORM_GEGENPROBE") != "1"
+	Ebene.deckung_von_form = OS.get_environment("DECKUNG_FORM_GEGENPROBE") != "2"
+	Ebene.deckung_blick_zum_ziel = OS.get_environment("DECKUNG_FORM_GEGENPROBE") != "3"
 	tab = Tabellen.lade()
 	for s in tab.skills:
 		skills[s.id] = s
 	for mo in tab.monsters:
 		monsters[mo.id] = mo
 	_gemessen()
-	_dahinter()
+	_dahinter("wolf")
+	_dahinter("dire_wolf")
+	_blick()
 	print("DECKUNGFORM %d gut, %d falsch" % [gut, fehler])
 	quit(1 if fehler > 0 else 0)
 
@@ -113,12 +128,14 @@ func _gemessen() -> void:
 	ok("Lage wie gemessen", wie == LAGE.size() and e.nah(h, g), "%d von %d Figuren am Punkt der Messung, Grimmzahn ist für den Helden nah: %s" % [wie, LAGE.size(), e.nah(h, g)])
 	ok("Kopf frei, keine Deckung", d.is_empty(), "Deckung des Helden auf Grimmzahn: %s" % [d])
 	ok("Trefferchance über 0", int(v["chance"]) > 0 and not bool(v["deckung"]), "am Platz %d %%, ein Feld zur Seite %d %% (dort war sie schon früher frei)" % [int(v["chance"]), int(vs["chance"])])
+	var biss: Dictionary = e.deckung(g, h)
+	ok("Biss nicht gedeckt", e.nah(g, h) and biss.is_empty(), "Deckung von Grimmzahn auf den Helden: %s" % [biss])
 
 
 ## 2. der Stamm wirklich dazwischen
-func _dahinter() -> void:
+func _dahinter(art: String) -> void:
 	var h := _figur("hero", Vector2i(Mars.FRONT, 0))
-	var m := _kampf(h, ["wolf"], DAHINTER, ORT_FALL)
+	var m := _kampf(h, [art], DAHINTER, ORT_FALL)
 	m.gk.zug_beginnen(h)
 	var e: Ebene = m._ebene()
 	var g: Variant = m.by_id("g0")
@@ -128,5 +145,20 @@ func _dahinter() -> void:
 	var d: Dictionary = e.deckung(h, g)
 	var v: Dictionary = m.gk.treffer_vorschau(h, g, Kerbe.WAFFE)
 	var r: Dictionary = e.deckung(g, h)
-	ok("Stamm dazwischen deckt", not d.is_empty() and bool(d.get("voll", false)) and int(v["chance"]) == 0, "Deckung %s, Trefferchance %d %%" % [d.get("name", "keine"), int(v["chance"])])
-	ok("auch in der Gegenrichtung", not r.is_empty() and bool(r.get("voll", false)), "Deckung des Wolfs auf den Helden: %s" % [r.get("name", "keine")])
+	ok("Stamm dazwischen deckt (%s)" % art, not d.is_empty() and bool(d.get("voll", false)) and int(v["chance"]) == 0, "Deckung %s, Trefferchance %d %%" % [d.get("name", "keine"), int(v["chance"])])
+	ok("auch in der Gegenrichtung (%s)" % art, not r.is_empty() and bool(r.get("voll", false)), "Deckung des Gegners auf den Helden: %s" % [r.get("name", "keine")])
+
+
+## 3. dieselbe Stellung, drei Blicke des Angreifers: dieselbe Deckung
+func _blick() -> void:
+	var erg := []
+	for b: float in STREIF_BLICKE:
+		var h := _figur("hero", Vector2i(Mars.FRONT, 0))
+		var m := _kampf(h, ["dire_wolf"], {"hero": [STREIF_HELD, b], "g0": STREIF_ZIEL}, ORT_FALL)
+		m.gk.zug_beginnen(h)
+		var e: Ebene = m._ebene()
+		e._sync()
+		var d: Dictionary = e.deckung(h, m.by_id("g0"))
+		erg.append("keine" if d.is_empty() else ("voll" if bool(d["voll"]) else "teil"))
+		print("  Blick %.0f°: Form des Helden %s, Deckung %s" % [b, e.kapsel(e.finde("hero")), erg[erg.size() - 1]])
+	ok("Deckung ohne Blick", erg.all(func(x: String) -> bool: return x == erg[0]), "Blicke %s: Deckung %s" % [STREIF_BLICKE, erg])
