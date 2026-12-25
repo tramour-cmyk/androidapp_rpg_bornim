@@ -344,7 +344,7 @@ T["de"].update({
     "vorzuege": [("Dreh dir die Welt zurecht", "Mit zwei Fingern drehst du die Ansicht und holst sie heran oder rückst sie weg, im Dorf wie im Kampf."),
                  ("Der Boden merkt sich dich", "Regen zieht von selbst auf. Im nassen Boden bleiben deine Fußspuren."),
                  ("Das Dorf lebt nach der Uhr", "Pim, Bram, Gwenna und Liska haben ihren Tagesablauf: Zu jeder Stunde triffst du sie woanders.")],
-    "saetze_d": {"kampf": "Der Gegner zeigt, was er vorhat: Der Wolf duckt sich zum Sprung, der Hauptmann holt aus. Du antwortest mit Angriff oder Abwehr. Verfehlt dich ein Schlag, siehst du, wie: Du weichst aus, fängst ihn mit dem Schild oder parierst mit der Klinge.",
+    "saetze_d": {"kampf": "Der Gegner zeigt, was er vorhat, bevor er zuschlägt. Du antwortest mit Angriff oder Abwehr. Verfehlt dich ein Schlag, siehst du, wie: Du weichst aus, fängst ihn mit dem Schild oder parierst mit der Klinge.",
                  "zauber": "Keine Klasse zu Beginn: Was du benutzt, wird besser. Gespielt wird nach eigenen Regeln, dem Bornimer Rollenspielsystem."},
     "wort_satz": "Sechs Zusagen, die du nachprüfen kannst.",
     "schluss": "Bornim wartet.",
@@ -356,7 +356,7 @@ T["en"].update({
     "vorzuege": [("Turn the world your way", "With two fingers you turn the view and pull it close or push it back, in the village and in combat."),
                  ("The ground remembers you", "Rain rolls in on its own. Wet ground keeps your footprints."),
                  ("The village lives by the clock", "Pim, Bram, Gwenna and Liska follow their daily round: every hour you meet them somewhere else.")],
-    "saetze_d": {"kampf": "Your foe shows what he intends: the wolf crouches to leap, the captain draws back his arm. You answer with attack or defence. When a blow misses you, you see how: you dodge, catch it on your shield or parry with your blade.",
+    "saetze_d": {"kampf": "Your foe shows what he intends before he strikes. You answer with attack or defence. When a blow misses you, you see how: you dodge, catch it on your shield or parry with your blade.",
                  "zauber": "No class at the start: what you use gets better. The game runs on rules of its own, the Bornim Roleplaying System."},
     "wort_satz": "Six promises you can check for yourself.",
     "schluss": "Bornim is waiting.",
@@ -479,7 +479,7 @@ def seite_d(t):
 <div class="zusagen"><ul>{chips}</ul></div></div>
 <section><div class="weit"><div class="titel"><h2>{t["erwartet"]}</h2></div><div class="buehne">{buehne}</div></div></section>
 <div class="flaeche"><div class="weit"><div class="titel"><h2>{t["vorzuege_kopf"]}</h2></div><div class="kacheln">{kacheln}</div></div></div>
-<section><div class="weit sage-d">{bild(t, "tempel")}<div><h2>{t["geschichte_kopf"]}</h2><p>{t["geschichte"]}</p></div></div></section>
+<section><div class="weit sage-d">{bild(t, "tempel").replace("tempel.webp", "tempel-bild2.webp")}<div><h2>{t["geschichte_kopf"]}</h2><p>{t["geschichte"]}</p></div></div></section>
 {film_ton(t)}
 <section><div class="weit"><div class="titel"><h2>{t["wort"]}</h2><p>{t["wort_satz"]}</p></div><div class="wort-d">
   <div><div class="liste-d">{liste}</div><p class="klein">{t["fair"]}</p></div>
@@ -513,6 +513,7 @@ def main():
             for f in ("regen.mp4",) + (("film-ton.mp4", "film-ton.webp") if FILM_TON else ()):
                 shutil.copy(NEU / f, o / "bilder")
             shutil.copy(NEU / "zauber-nacht.webp", o / "bilder")
+            shutil.copy(NEU / "tempel-bild2.webp", o / "bilder")   # Tempelbild 2, Fassung A (Chef 25.12. abgenommen)
             # Firmenzeichen ohne den dunklen Kasten dahinter (über dem Nachthimmel wirkte er wie aufgeklebt)
             svg = (ALT / "quer-dunkel.svg").read_text(encoding="utf-8")
             (o / "bilder" / "quer-dunkel.svg").write_text(re.sub(r'<rect width="444" height="100"[^>]*/>', "", svg), encoding="utf-8")
