@@ -1597,11 +1597,17 @@ func _ist_stichwaffe() -> bool:
 	return w != null and String(w.get("type")) == "PIERCING" and String(w.get("id")) != "dagger"
 
 ## Kampfstehen ohne Schild (Chef 20.12.): eine Klinge, die andere Hand leer; in Kampfstehen hielte der linke Arm einen unsichtbaren Schild
+## Prüft die geführte Waffe direkt (_in_hand statt _waffe_id), damit Einhand-/Stichwahl auch ohne Kaufmodell-.bin (z. B. Kerntest/Linux) greift
 func _einhand_ohne_schild() -> bool:
 	if not kauf or fighter.monster != null or anim == null or not anim.has_animation("P1_IdleCombat") or _schild() != "":
 		return false
-	var l := parade_liste(Vector3.INF)     # dieselbe Wahl nach der Waffe wie bei der Parade: P1_ = eine Hand
-	return not l.is_empty() and String(l[0]).begins_with("P1_")
+	var w: Variant = _in_hand()
+	var main: String = "" if w == null or w.get("id") == null else String(w.get("id"))
+	if main == "" or Tragen.art_von(main) == "bogen" or main in Tragen.GANG_BOGEN:
+		return false
+	if Tragen.art_von(main) == "stab" or Tragen.gang_von(main, false) == "axt":
+		return false
+	return anim.has_animation("P1_Blocked") or anim.has_animation("P1_IdleBlock")
 
 
 ## 406: Gehen, Rennen, rückwärts gehen mit Schild, wenn der Satz da ist
