@@ -33,10 +33,10 @@ BILDER = {
     "rowena": ("rowena.webp", "gross-gasthaus.webp"),
 }
 
-# Ein Handgriff: Mit False (oder Aufruf mit --ohne-ruetteln) entfällt die Zeile „Rütteln“ in der Tafel, sonst ändert sich nichts.
-RUETTELN = "--ohne-ruetteln" not in sys.argv
-# Film mit Ton zum Antippen (Entwurf D): aus, solange kein Film ohne Musik da ist (Lizenzbeleg der Musik fehlt). Datei: bilder/film-ton.mp4, Standbild film-ton.webp.
-FILM_TON = False
+# Ein Handgriff: Nur mit --mit-ruetteln steht die Zeile „Rütteln“ in der Tafel (Chef 25.12., 13:38: das Rütteln kommt aus dem Spiel).
+RUETTELN = "--mit-ruetteln" in sys.argv
+# Film mit Ton zum Antippen (Entwurf D). Datei: bilder/film-ton.mp4, Standbild film-ton.webp. Musik im Spiel: CC0 laut tools/klang/QUELLEN.md.
+FILM_TON = True
 
 
 def darf_zeilen(t):
@@ -348,7 +348,7 @@ T["de"].update({
                  ("Blut nach deinem Maß", "Aus, dezent oder deutlich: Du stellst es ein.")],
     "wort_satz": "Sechs Zusagen, die du nachprüfen kannst.",
     "schluss": "Bornim wartet.",
-    "film_kopf": "Hör hin", "film": "Tippe auf den Film: Du hörst die Klänge aus dem Spiel.",
+    "film_kopf": "Hör hin", "film": "Ein Gewitter zieht über Bornim. Tippe auf den Film: Du hörst den Ton aus dem Spiel.",
 })
 T["en"].update({
     "orte_d": {"regen": "Rain over Bornim", "rowena": "Rowena at the bar"},
@@ -362,7 +362,7 @@ T["en"].update({
                  ("Blood as you like it", "Off, subtle or clear: you choose.")],
     "wort_satz": "Six promises you can check for yourself.",
     "schluss": "Bornim is waiting.",
-    "film_kopf": "Listen", "film": "Tap the film: you hear the sounds from the game.",
+    "film_kopf": "Listen", "film": "A thunderstorm rolls over Bornim. Tap the film: you hear the sound from the game.",
 })
 for _t in T.values():
     _t["orte"].update(_t["orte_d"])
