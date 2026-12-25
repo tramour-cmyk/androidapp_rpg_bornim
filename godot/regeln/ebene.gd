@@ -2468,6 +2468,25 @@ func _ziel_punkt(von: Vector2, t: Figur) -> Vector2:
 	return Geometry2D.get_closest_point_to_segment(von, k[0], k[1])
 
 
+## nur für die Gegenprobe des Kerntests tests/deckung_form.gd: aus rechnet die Deckung wie zuvor vom Punkt des Angreifers (im Spiel immer an)
+static var deckung_von_form := true
+## nur für dieselbe Gegenprobe: aus nimmt die Form des Angreifers mit dem Blick, den er gerade hat (im Spiel immer an)
+static var deckung_blick_zum_ziel := true
+
+
+## die Linie der Deckung [von, zu]: die zwei Punkte der Formen von Angreifer [f] und Ziel [t], die einander am nächsten liegen.
+## Bello 25.12., Freigabe Gemini (Gegenrichtung zu _ziel_punkt): Grimmzahns Biss in Lage 2 kam von seinem Punkt hinter dem Stamm,
+## sein Kopf stand frei vor dem Helden. Die Form des Angreifers gilt, als blicke er zum Ziel (er dreht sich für den Angriff
+## dorthin): die Deckung hängt nur von den Stellungen ab, nicht davon, wohin er vorher blickte
+func _deckung_linie(f: Figur, t: Figur) -> Array:
+	if not deckung_zur_form or not deckung_von_form:
+		return [f.p, _ziel_punkt(f.p, t)]
+	var kf := kapsel_bei(f, f.p, (t.p - f.p).angle()) if deckung_blick_zum_ziel and f.p.distance_to(t.p) > GLEICH else kapsel(f)
+	var kt := kapsel(t)
+	var pp := Geometry2D.get_closest_points_between_segments(kf[0], kf[1], kt[0], kt[1])
+	return [pp[0], pp[1]]
+
+
 func _deckung_in(x: RefCounted, ziel: RefCounted) -> Dictionary:
 	if x == null or ziel == null or hindernisse.is_empty():
 		return {}
@@ -2478,9 +2497,11 @@ func _deckung_in(x: RefCounted, ziel: RefCounted) -> Dictionary:
 		return {}
 	var bestes := {}
 	var ueber := _ueber(f, t)
-	var zp := _ziel_punkt(f.p, t)
+	var linie := _deckung_linie(f, t)
+	var fp: Vector2 = linie[0]
+	var zp: Vector2 = linie[1]
 	for h: Dictionary in hindernisse:
-		if bool(h.get("deckung", false)) and float(h.get("hoehe", 0.0)) >= ueber and _auf_linie(f.p, zp, h) and float(h.get("hoehe", 0.0)) > float(bestes.get("hoehe", 0.0)):
+		if bool(h.get("deckung", false)) and float(h.get("hoehe", 0.0)) >= ueber and _auf_linie(fp, zp, h) and float(h.get("hoehe", 0.0)) > float(bestes.get("hoehe", 0.0)):
 			bestes = h
 	if bestes.is_empty():
 		return {}
@@ -2492,10 +2513,10 @@ func _deckung_in(x: RefCounted, ziel: RefCounted) -> Dictionary:
 	if float(G.get("wirkung", 0.0)) != 0.0 and frei > 0.0:
 		punkte = float(G["wirkung"]) * log(frei / maxf(sicht, float(G["flaeche_min"]))) / log(2.0)
 	# wo die Linie die Deckung erreicht: in kleinen Schritten vom Angreifer zum Ziel
-	var punkt := f.p.lerp(zp, 0.5)
-	var n := maxi(int(ceil(f.p.distance_to(zp) / 0.05)), 1)
+	var punkt := fp.lerp(zp, 0.5)
+	var n := maxi(int(ceil(fp.distance_to(zp) / 0.05)), 1)
 	for i: int in n + 1:
-		var q := f.p.lerp(zp, float(i) / float(n))
+		var q := fp.lerp(zp, float(i) / float(n))
 		if _auf_linie(q, q, bestes):
 			punkt = q
 			break
