@@ -125,7 +125,7 @@ func _schenke() -> void:
 	spiel.betrete("inn", Vector2i(6, 3), "RIGHT")
 	await create_timer(2.5).timeout
 	_ui_weg()
-	_stelle(Vector2i(6, 3), "RIGHT", 0.0)   # Borin sitzt seit 25.12. auf 7/3 (karten.json): der Held auf der freien Kachel 6/3 neben ihm, Blick wie zuvor
+	_stelle(Vector2i(6, 3), "RIGHT", 0.0)   # Borin sitzt seit 25.12. auf 7/3 (karten.json): der Held auf der freien Kachel 6/3 neben ihm, Blick nach rechts, Borin sitzt vor ihm
 	var borin = _person("borin")
 	var trinke := func():
 		get_tree_timer(1.0).timeout.connect(func():

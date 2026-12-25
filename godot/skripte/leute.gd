@@ -493,7 +493,7 @@ func setze_sitzen() -> void:
 	sk.add_child(kopf_dreher)
 
 func sitzen(dt: float) -> void:
-	# Vorlage an den Chef (Auftrag Bello 25.12., noch ohne Abnahme): wer sitzt und eine Sitz-Ruhe hat, schaut erst her, wenn der Held so nah steht wie in
+	# Chef 25.12., 17:00 (👍 auf Telegram, Nachricht 6124 „Frage zu Borin im Gasthaus“): wer sitzt und eine Sitz-Ruhe hat, schaut erst her, wenn der Held so nah steht wie in
 	# daten/ruhe.json „sitz_ruhe“ je Person „schaut_kacheln“ (sonst trinkt er fast nie im Bild); ohne den Wert wie alle
 	var sr: Dictionary = ruhe_daten().get("sitz_ruhe", {}).get(String(daten.get("person", daten.get("id", ""))), {})
 	var s := schaut_her(dt, int(sr.get("schaut_kacheln", SCHAUT_KACHELN)))
