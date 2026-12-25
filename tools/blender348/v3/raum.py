@@ -643,21 +643,29 @@ def theke(c, r):
     for i, cc in enumerate(range(c0, c1 + 1)):
         p = Vector((tx(cc) + TS / 2, yc - 4, 105))
         w = hsh(cc, r, 2) % 3
+        # Chef 25.12. (Testbuild 333: Rowena „wischt … durch dort stehende Kerzen durch“): wer hinter dem Tresen steht (leute.json
+        # „steht“, tresen_frei), hat vor sich einen freien Streifen ueber die ganze Plattentiefe (aus der Sicht des Spielers liegt
+        # auch die Gastseite vor seinen Haenden): Leuchter links aussen, Stumpf rechts neben ihn, das linke Stueck Geschirr
+        # entfaellt, das rechte ein wenig weiter rechts
+        frei = STEHT_FREI.get((cc, r - 1), False)
+        def v(x, y, was):
+            if not frei: return Vector((x, y, 0))
+            return Vector({'leuchter': (-47, 16), 'stumpf': (53, 22), 'rechts': (x + 8, min(y, -2))}[was] + (0,))
         if LADEN:   # alt shopTop: Waage mit Muenzen, Kontobuch mit Feder, Tuchballen mit Schere; je Feld ein Kerzenstumpf
             [lambda: (waage(P, p + Vector((-6, -12, 0))), stelle(P, 'Coin_Pile', p + Vector((42, -20, 0)), 20)),
              lambda: (stelle(P, 'Book_5', p + Vector((-16, 0, 0)), 15), stelle(P, 'Scroll_2', p + Vector((18, 8, 0)), 70)),
              lambda: (tuchballen(P, p + Vector((-12, 4, 0)), hsh(cc, r, 5)), stelle(P, 'Pouch_Large', p + Vector((24, -2, 0)), -30))][w]()
         else:
-            [lambda: (stelle(P, 'Mug', p + Vector((-20, 0, 0)), 30), stelle(P, 'Mug', p + Vector((14, 8, 0)), 160)),
-             lambda: (stelle(P, 'Bottle_1', p + Vector((-16, 6, 0)), 0), stelle(P, 'Mug', p + Vector((18, -4, 0)), 80)),
-             lambda: (stelle(P, 'SmallBottles_1', p + Vector((-10, 8, 0)), 10), stelle(P, 'Table_Plate', p + Vector((18, -2, 0)), 0, 0.8))][w]()
+            [lambda: (frei or stelle(P, 'Mug', p + Vector((-20, 0, 0)), 30), stelle(P, 'Mug', p + v(14, 8, 'rechts'), 160)),
+             lambda: (frei or stelle(P, 'Bottle_1', p + Vector((-16, 6, 0)), 0), stelle(P, 'Mug', p + v(18, -4, 'rechts'), 80)),
+             lambda: (frei or stelle(P, 'SmallBottles_1', p + Vector((-10, 8, 0)), 10), stelle(P, 'Table_Plate', p + v(18, -2, 'rechts'), 0, 0.8))][w]()
         # alt counter: auf jedem Feld eine Kerze (Pruefer Lauf 1: alt etwa sechs, neu eine), dazu ein Stumpf; Licht je Feld wie
         # MapLight COUNTER
         if LADEN:   # Pruefer Lauf 2: Kerze steckte in der Waage; Kerzen hinten, Waage und Ware vorn
             f = leuchter(P, p + Vector((32, 20, 0)), 0); g = stumpf(P, p + Vector((-34, 24, 0)), 6 + hsh(cc, r, 9) % 6)
         else:
-            f = leuchter(P, p + Vector((30 if i % 2 else -30, 16, 0)), 0)
-            g = stumpf(P, p + Vector((-4, 20, 0)), 6 + hsh(cc, r, 9) % 6)
+            f = leuchter(P, p + v(30 if i % 2 else -30, 16, 'leuchter'), 0)
+            g = stumpf(P, p + v(-4, 20, 'stumpf'), 6 + hsh(cc, r, 9) % 6)
         kerze_licht(p + Vector((0, 0, 40)), 1.5 if herd_naehe else 2.4, 0.5 if herd_naehe else 0.45, [f, g])
 
 def tisch(c, r):
@@ -990,13 +998,14 @@ def weihwasser(c, r):
 
 MOEBEL = {'K': theke, 'Y': tisch, 'n': bank, 'B': bett, 'Q': regal, 'U': gestell, 'J': kram, 'b': fass, 'u': kisten, 'a': truhe,
           's': lehnstuhl, 'd': pult, 'V': wandtuch, 'A': altar, 'N': kerzen, '&': weihwasser}
+LEUTE = json.load(open(ROOT + '/tools/blender348/v3/leute.json'))
+STEHT_FREI = {(int(n['x']), int(n['y'])): LEUTE.get(n['id'], LEUTE.get(n.get('aussehen', ''), {})).get('steht', {}).get('tresen_frei', False) for n in K.get('leute', [])}
 for r in range(NR):
     for c in range(NC):
         z = ch(c, r)
         if z in MOEBEL: MOEBEL[z](c, r)
 # 758 A (Chef 09.11., 20:45): wer in leute.json „sitzt“, bekommt auf seiner Kachel einen Hocker in seiner Sitzhoehe, zum Tisch vor ihm
 # geschoben, und einen Krug auf die Tischkante vor sich (alt MapFolk.kt 103 sits, 162-206 Krug); leute.gd setzt die Figur darauf
-LEUTE = json.load(open(ROOT + '/tools/blender348/v3/leute.json'))
 for n in K.get('leute', []):
     st = LEUTE.get(n['id'], LEUTE.get(n.get('aussehen', ''), {})).get('sitzt')
     if not st: continue
