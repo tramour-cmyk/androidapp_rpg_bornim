@@ -341,13 +341,14 @@ T["de"].update({
     "orte_d": {"regen": "Regen über Bornim", "rowena": "Rowena am Tresen"},
     "handy": "Bilder aus dem Spiel, hochkant wie auf dem Handy",
     "vorzuege_kopf": "Was dieses Spiel anders macht",
-    "ansicht": ("Dreh dir die Welt zurecht", "Mit zwei Fingern drehst du die Ansicht und holst sie heran oder rückst sie weg, im Dorf wie im Kampf."),
-    "vorzuege": [("Du weißt vorher, wie gut du triffst", "Vor dem Schlag zeigt dir das Spiel deine Trefferchance in Prozent."),
+    "vorzuege": [("Dreh dir die Welt zurecht", "Mit zwei Fingern drehst du die Ansicht und holst sie heran oder rückst sie weg, im Dorf wie im Kampf."),
                  ("Der Kampfplatz von oben", "Die Draufsicht zeigt Figuren, Hindernisse und Ausgänge, und wohin du kommst, bevor du gehst."),
                  ("Wetter, das von selbst kommt", "Regen und Gewitter ziehen auf. Im nassen Boden bleiben deine Fußspuren."),
                  ("Musik für Tag und Nacht", "Dorf und Wald klingen nachts anders als am Tag."),
                  ("Ein Bestiarium, das mitwächst", "Es zeigt nur, was du selbst gesehen hast."),
                  ("Blut nach deinem Maß", "Aus, dezent oder deutlich: Du stellst es ein.")],
+    "saetze_d": {"kampf": "Der Gegner zeigt, was er vorhat: Der Wolf duckt sich zum Sprung, der Hauptmann holt aus. Du antwortest mit Angriff oder Abwehr. Verfehlt dich ein Schlag, siehst du, wie: Du weichst aus, fängst ihn mit dem Schild oder parierst mit der Klinge.",
+                 "zauber": "Keine Klasse zu Beginn: Was du benutzt, wird besser. Gespielt wird nach eigenen Regeln, dem Bornimer Rollenspielsystem."},
     "wort_satz": "Sechs Zusagen, die du nachprüfen kannst.",
     "schluss": "Bornim wartet.",
     "film_kopf": "Hör hin", "film": "Abend in Bornim: Der Held geht vom Markt zur Brücke. Tippe auf den Film: Du hörst seine Schritte, die Musik und den Fluss, so wie im Spiel.",
@@ -356,13 +357,14 @@ T["en"].update({
     "orte_d": {"regen": "Rain over Bornim", "rowena": "Rowena at the bar"},
     "handy": "Pictures from the game, upright as on your phone",
     "vorzuege_kopf": "What sets this game apart",
-    "ansicht": ("Turn the world your way", "With two fingers you turn the view and pull it close or push it back, in the village and in combat."),
-    "vorzuege": [("You know your odds before you strike", "Before the blow, the game shows your chance to hit in percent."),
+    "vorzuege": [("Turn the world your way", "With two fingers you turn the view and pull it close or push it back, in the village and in combat."),
                  ("The battlefield from above", "The top view shows figures, obstacles and exits, and where you will get to before you move."),
                  ("Weather that comes on its own", "Rain and thunderstorms roll in. Wet ground keeps your footprints."),
                  ("Music for day and night", "Village and forest sound different at night."),
                  ("A bestiary that grows with you", "It shows only what you have seen yourself."),
                  ("Blood as you like it", "Off, subtle or clear: you choose.")],
+    "saetze_d": {"kampf": "Your foe shows what he intends: the wolf crouches to leap, the captain draws back his arm. You answer with attack or defence. When a blow misses you, you see how: you dodge, catch it on your shield or parry with your blade.",
+                 "zauber": "No class at the start: what you use gets better. The game runs on rules of its own, the Bornim Roleplaying System."},
     "wort_satz": "Six promises you can check for yourself.",
     "schluss": "Bornim is waiting.",
     "film_kopf": "Listen", "film": "Evening in Bornim: the hero walks from the market to the bridge. Tap the film: you hear his steps, the music and the river, just as in the game.",
@@ -371,7 +373,7 @@ for _t in T.values():
     _t["orte"].update(_t["orte_d"])
     # „Nachts reicht der Blick nur so weit wie das Licht“ ist am Code nicht belegt: in D weggelassen (Satz gestrichen, nichts umgeschrieben)
     _p = _t["punkte"][0]
-    _t["punkte_d"] = [(_p[0], _p[1], _p[2].split(" Nachts ")[0].split(" At night ")[0])] + _t["punkte"][1:]
+    _t["punkte_d"] = [(_p[0], _p[1], _p[2].split(" Nachts ")[0].split(" At night ")[0])] + [(a, b, _t["saetze_d"].get(a, c)) for a, b, c in _t["punkte"][1:]]
 
 STIL_D = """
 .weit { max-width: 1280px; margin: 0 auto; padding: 0 40px; }
@@ -384,7 +386,7 @@ STIL_D = """
 .kicker { color: var(--gold); font-size: 15px; letter-spacing: 4px; text-transform: uppercase; font-weight: 600; }
 .kopf-d h1 { font-size: clamp(60px, 5.6vw, 104px); color: var(--gold); margin: 10px 0 0; letter-spacing: .5px; text-shadow: 0 3px 30px #000; }
 .kopf-d h2 { font-size: clamp(23px, 1.9vw, 32px); font-weight: 400; margin: 0 0 12px; }
-.kopf-d p { font-size: clamp(20px, 1.55vw, 25px); max-width: 780px; margin: 0 auto 20px; text-shadow: 0 1px 12px #000; }
+.kopf-d p { font-size: clamp(20px, 1.55vw, 25px); max-width: 780px; margin: 0 auto 20px; text-shadow: 0 1px 12px #000; text-wrap: balance; }
 .bald { display: inline-flex; align-items: center; gap: 12px; border: 1px solid var(--gold); color: var(--gold); font-weight: 600; font-size: 20px; padding: 12px 26px; border-radius: 4px; background: #080a10a6; }
 .bald::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--glut); box-shadow: 0 0 10px var(--glut); }
 .alter-d { display: block; margin-top: 12px; color: var(--matt); font-size: 16px; }
@@ -399,8 +401,8 @@ section { padding: 110px 0 0; }
 .titel::after { content: ""; display: block; width: 84px; height: 1px; background: var(--gold); opacity: .55; margin: 20px auto 0; }
 .spalten { display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px; }
 .spalten > div { text-align: center; }
-.geraet { position: relative; width: min(100%, 310px); margin: 0 auto; border: 9px solid #1b1e28; border-bottom: 0; border-radius: 40px 40px 0 0; background: #000; overflow: hidden; box-shadow: 0 0 0 1px #33384a; -webkit-mask-image: linear-gradient(180deg, #000 78%, #0000 100%); mask-image: linear-gradient(180deg, #000 78%, #0000 100%); }
-.geraet::before { content: ""; position: absolute; top: 9px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #1b1e28; z-index: 2; }
+.geraet { position: relative; width: min(100%, 310px); margin: 0 auto; border: 9px solid #1b1e28; border-bottom: 0; border-radius: 40px 40px 0 0; background: #000; padding-top: 22px; overflow: hidden; box-shadow: 0 0 0 1px #33384a; -webkit-mask-image: linear-gradient(180deg, #000 78%, #0000 100%); mask-image: linear-gradient(180deg, #000 78%, #0000 100%); }
+.geraet::before { content: ""; position: absolute; top: 7px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #1b1e28; z-index: 2; }
 .geraet img, .geraet video { display: block; width: 100%; aspect-ratio: 108/127; object-fit: cover; }
 .spalten h3 { font-size: 29px; margin: 6px 0 10px; }
 .spalten p { color: #cfc9bc; font-size: 19.5px; max-width: 360px; margin: 0 auto; }
@@ -410,8 +412,6 @@ section { padding: 110px 0 0; }
 .kacheln b { display: block; position: relative; padding-left: 26px; color: var(--text); font-size: 25px; font-weight: 600; line-height: 1.25; margin-bottom: 4px; }
 .kacheln b::before { content: "◆"; color: var(--gold); font-size: 12px; position: absolute; left: 0; top: 9px; }
 .kacheln span { color: #bdb7aa; font-size: 19px; display: block; padding-left: 26px; }
-.kacheln .vorn { grid-column: 1 / -1; border-top: 0; padding: 0 0 34px; text-align: center; } .kacheln .vorn b { font-size: 34px; color: var(--gold); padding-left: 0; } .kacheln .vorn b::before { content: none; }
-.kacheln .vorn span { font-size: 22px; padding: 0; text-wrap: balance; color: #cfc9bc; max-width: 760px; margin: 0 auto; }
 .sage-d { display: grid; grid-template-columns: 5fr 6fr; gap: 72px; align-items: center; }
 .sage-d img { width: 100%; aspect-ratio: 1/1; object-fit: cover; object-position: 50% 62%; border: 1px solid var(--linie); }
 .sage-d h2 { color: var(--gold); font-size: clamp(38px, 3.2vw, 52px); margin-bottom: 20px; }
@@ -444,12 +444,12 @@ section { padding: 110px 0 0; }
 }
 @media (max-width: 900px) {
   .weit { padding: 0 20px; } .kopf-d .kopf { padding: 0 20px; }
-  .kopf-d { height: auto; min-height: 100svh; max-height: none; } .kopf-d > img { height: 56%; object-position: 60% 50%; }
-  .kopf-d .mitte { padding: 210px 18px 22px; } .kopf-d h1 { font-size: 46px; } .kopf-d h2 { font-size: 21px; } .kopf-d p { font-size: 19px; }
+  .kopf-d { height: auto; min-height: 100svh; max-height: none; } .kopf-d > img { height: 330px; object-position: 60% 50%; -webkit-mask-image: linear-gradient(180deg, #000 86%, #0000 100%); mask-image: linear-gradient(180deg, #000 86%, #0000 100%); }
+  .kopf-d::after { display: none; } .kopf-d .mitte { padding: 344px 18px 22px; } .kopf-d h1 { font-size: 46px; } .kopf-d h2 { font-size: 21px; } .kopf-d p { font-size: 19px; }
   .zusagen ul { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; padding: 12px 20px; } .zusagen li { font-size: 15.5px; }
   section { padding-top: 64px; } .titel { margin-bottom: 34px; } .titel h2, .sage-d h2 { font-size: 32px; }
   .spalten, .kacheln, .sage-d, .wort-d, .liste-d, .film-d { grid-template-columns: 1fr; gap: 0; } .film-d { gap: 26px; text-align: center; } .film-d p { margin: 0 auto; font-size: 19.5px; } .spalten { gap: 48px; } .sage-d, .wort-d { gap: 30px; }
-  .flaeche { margin-top: 64px; padding: 60px 0 54px; } .kacheln .vorn { padding-bottom: 22px; } .kacheln .vorn b { font-size: 27px; } .kacheln .vorn span { font-size: 19px; } .sage-d p { font-size: 20px; }
+  .flaeche { margin-top: 64px; padding: 60px 0 54px; } .sage-d p { font-size: 20px; }
   .streifen-d { margin-top: 64px; } .streifen-d img { height: auto; aspect-ratio: 4/5; } .streifen-d figcaption { padding: 0 20px; }
   .raster-d { grid-template-columns: 1fr 1fr; gap: 12px; } .schluss-d { padding-top: 76px; } .tafel-d { padding: 22px 20px; }
 }
@@ -484,8 +484,7 @@ def seite_d(t):
     spalten = ""
     for i, (p, h, s) in enumerate(t["punkte_d"]):
         spalten += f'<div><div class="geraet">{film if i == 0 else bild(t, p)}</div><h3>{h}</h3><p>{s}</p></div>'
-    kacheln = f'<div class="vorn"><b>{t["ansicht"][0]}</b><span>{t["ansicht"][1]}</span></div>'
-    kacheln += "".join(f"<div><b>{a}</b><span>{b}</span></div>" for a, b in t["vorzuege"])
+    kacheln = "".join(f"<div><b>{a}</b><span>{b}</span></div>" for a, b in t["vorzuege"])
     liste = "".join(f"<div><b>{a}</b><span>{b}</span></div>" for a, b in t["versprechen"])
     darf = darf_zeilen(t)
     return f"""<div class="kopf-d">{bild(t, "banner").replace(' loading="lazy"', "")}{kopf(t).replace("breit kopf", "kopf")}
