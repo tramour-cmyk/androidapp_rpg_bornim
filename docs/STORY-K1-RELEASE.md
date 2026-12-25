@@ -171,9 +171,9 @@ EN: Three, and all your fingers still on. From today you're Lightfingers. From m
 ### Was nicht ohne neue Regel geht (Fragen, nicht im Text festgelegt)
 
 1. **Zeitpunkt und Titel:** Probe am Ende von Geselle (49) in Kapitel 1 und eine Titelzeile zwischen Anwärter und Eingeweihter gibt es in der Regel noch nicht (NW 5 kennt Anwärter, Eingeweihter, Titel, hoher Titel). Die fünf Titel sind neue Namen.
-2. **Thessa:** Schlösser knacken, Fallen entschärfen und Spähen stehen in `erschaffung_brs.gd:157` (`OHNE_WIRKUNG`) als in Kapitel 1 wirkungslos; verschlossene Truhen ohne Schlüssel und Fallen gibt es dafür noch nicht. Ohne sie kann Thessa weder einladen noch prüfen. Ihre Probe braucht 2.8 (Truhen) mit Schloss und Falle.
+2. **Thessa:** Schlösser knacken und Fallen entschärfen stehen in `tools/sim444/werte.json` („erschaffung“ „ohne_wirkung“) als in Kapitel 1 wirkungslos; verschlossene Truhen ohne Schlüssel und Fallen gibt es dafür noch nicht. Spähen wirkt (Gegner lesen; berichtigt 25.12. nach `origin/main` `fd31762bf3`), reicht aber allein nicht: Die Einladung verlangt zwei Kernfertigkeiten bei Geselle. Ohne Schloss und Falle kann Thessa weder einladen noch prüfen. Ihre Probe braucht 2.8 (Truhen) mit Schloss und Falle.
 3. **Garrick:** Der Waldläufer hat die Kernfertigkeit Tiere beruhigen, die in 1.0 ruht (3.6). Die Probe verlangt darum nur Bogen (und Jagd beim Zerlegen danach); die Einladung kommt dann nur über Bogen und Jagd. Dazu passt Garricks Hinweis `[447.4.garrick.waldlaeufer.hinweis]` („Sprich mit ihm, bevor du den Bogen spannst“) in 1.0 nicht mehr; er ist hier nicht geändert.
-4. **Osric:** Die Probe prüft Heil- und Schutzmagie; Heilkunde (Verband, nur außerhalb des Kampfs) passt nicht in „drei Kämpfe“ und bleibt draußen. Heilkunde steht dazu in `OHNE_WIRKUNG`, obwohl der Verband laut NW 6 nach Heilkunde heilt.
+4. **Osric:** Die Probe prüft Heil- und Schutzmagie; Heilkunde (Verband, nur außerhalb des Kampfs) passt nicht in „drei Kämpfe“ und bleibt draußen. Heilkunde wirkt über den Verband und steht nicht mehr in der Liste ohne Wirkung (berichtigt 25.12.).
 5. **Mehrere Fertigkeiten in einem Kampf** (Jorin, Morwen, Osric): Die vorhandene Probe zählt je Fertigkeit; „beides im selben Kampf“ wäre eine kleine neue Bedingung. Ohne sie lauten die Aufgaben „… mit Schild oder schwerer Rüstung“ usw.; der Text davor bleibt.
 
 ## 4. Store-Text für Google Play
@@ -187,7 +187,7 @@ EN (70): A dark role-playing game in chapters. Chapter 1 free, offline, no ads.
 `[k1r.store.lang]` (Beschreibung)
 In der Nacht, in der du im Gasthaus von Bornim schläfst, überfallen Goblins den Tempel. Sie verschleppen Schwester Lyra und rauben das Sonnenamulett, das das Dorf seit hundert Jahren schützt. Am Morgen schickt man dich los: durch den Flüsterwald, zur Blutzahnhöhle, bis vor Hauptmann Grak. Was du bei ihm findest, ist erst der Anfang.
 
-Chroniken von Bornim ist ein Fantasy-Rollenspiel in Kapiteln, düster und für Erwachsene erzählt. Wölfe jagen im Rudel, Goblins legen Hinterhalte, und im Wald bleibt man besser auf dem Weg. Licht kommt von Fackeln, Fenstern und Feuern; man hört, was da ist: Wind, Schritte, das Dorf bei der Arbeit.
+Chroniken von Bornim ist ein Fantasy-Rollenspiel in Kapiteln, düster und für Erwachsene erzählt. Wölfe jagen im Rudel, im hohen Gras wartet der Hinterhalt, und im Wald bleibt man besser auf dem Weg. Licht kommt von Fackeln, Fenstern und Feuern; man hört, was da ist: Wind, Schritte, das Dorf bei der Arbeit.
 
 Du wirst, was du tust. Es gibt keine Klassen. Deine Fertigkeiten wachsen, wenn du sie benutzt, und wer sie übt, den spricht ein Lehrmeister an.
 
@@ -205,7 +205,7 @@ Weitere Kapitel folgen. Dein Held und dein Spielstand gehen mit.
 EN:
 On the night you sleep at the inn of Bornim, goblins raid the temple. They carry off Sister Lyra and steal the Sun Amulet that has shielded the village for a hundred years. In the morning you are sent out: through the Whisperwood, to the Bloodfang Cave, all the way to Captain Grak. What you find on him is only the beginning.
 
-Chronicles of Bornim is a fantasy role-playing game told in chapters, dark and written for adults. Wolves hunt in packs, goblins lay ambushes, and in the woods you had better stay on the path. Light comes from torches, windows and fires; you hear what is there: wind, footsteps, the village at work.
+Chronicles of Bornim is a fantasy role-playing game told in chapters, dark and written for adults. Wolves hunt in packs, an ambush waits in the tall grass, and in the woods you had better stay on the path. Light comes from torches, windows and fires; you hear what is there: wind, footsteps, the village at work.
 
 You become what you do. There are no classes. Your skills grow as you use them, and whoever practices them will be approached by a mentor.
 
