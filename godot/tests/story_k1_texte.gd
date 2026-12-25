@@ -45,6 +45,18 @@ func _initialize() -> void:
 	pruefe(text(g, "en").contains("I wear the ring on a cord now."), "Gwenna englisch")
 	pruefe(text(Geschichte.gespraech("gwenna", stand(ende)), "de").contains("Grak ist tot, sagen sie."), "Gwenna nach dem Kapitelende: Grak ist tot")
 	pruefe(not text(Geschichte.gespraech("gwenna", stand(ende + ["job_ring", "job_ring_done"])), "de").contains(ring), "Gwenna nach dem Kapitelende: keine Ring-Zeile")
+	# Nachtrag 2 (Chef 25.12., Daumen 454514207): wer geholfen hat, hört nach dem Kapitelende erst den Ruf-Gruß, dann die übliche Zeile
+	var gn := text(Geschichte.gespraech("gwenna", stand(ende + ["job_ring", "job_ring_done"])), "de")
+	pruefe(gn.begins_with("Du bist es. Bleib einen Moment, wenn du willst.") and gn.ends_with("Aber es kommt kein anderer mehr so ums Leben."), "Gwenna bekannt, nach dem Kapitelende: Gruß, dann übliche Zeile (%s)" % gn)
+	var jn := text(Geschichte.gespraech("jorin", stand(ende + ["job_stones", "job_stones_done"])), "de")
+	pruefe(jn.begins_with("{name}. Du kommst und gehst, wie du willst; das hast du dir verdient.") and jn.contains("Ich trau der Stille nicht."), "Jorin bekannt, nach dem Kapitelende: Gruß, dann übliche Zeile (%s)" % jn)
+	var jv := text(Geschichte.gespraech("jorin", stand([Geschichte.QUEST_STARTED, Geschichte.BARRIER_OPEN, "job_stones", "job_stones_done"])), "de")
+	pruefe(jv.contains("Du kommst und gehst, wie du willst") and not jv.contains("Der Älteste hat mir Bescheid gegeben."), "Jorin bekannt, vor dem Kapitelende: Gruß ersetzt weiter die erste Zeile (%s)" % jv)
+	# Nachtrag 1 (Chef 25.12., Daumen 454514206): Wortlaute 2 und 3 ohne Jubel, aus der erzeugten Variantendatei
+	for q in [["504.rowena.held", 0, "Setz dich, {name}. Das erste Bier zahle ich. Die Leute sagen Held zu dir. Ich sag: Du bist wiedergekommen.", "Sit down, {name}. The first beer's on me. People call you a hero. I say: you came back."],
+			["504.bram.danach", 1, "Mein Vater hat nie einen Goblin gesehen. Ich hätt's auch gern dabei belassen.", "My father never saw a goblin. I'd have liked to keep it that way."],
+			["504.liska.danach", 0, "Sag, {name}: Stimmt es, dass Grak zwei Köpfe größer war als du? Am Brunnen wächst er jeden Tag.", "Tell me, {name}: is it true Grak was two heads taller than you? At the well he grows every day."]]:
+		pruefe(Varianten.V[q[0]]["v"][q[1]], "%s Wortlaut %d" % [q[0], int(q[1]) + 2], [[q[2], q[3]]])
 	for p in [["jorin", "Ich trau der Stille nicht.", "I don't trust the quiet."], ["bram", "mit der Axt neben dem Bett", "with the axe beside the bed"],
 			["liska", "Die Hälfte davon stimmt nicht", "Half of it isn't true"], ["rowena", "Ob es was zu feiern gibt", "Whether there's anything to celebrate"]]:
 		var b := Geschichte.gespraech(String(p[0]), stand(ende))

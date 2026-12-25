@@ -46,7 +46,7 @@ Vorschlag Homer, 03.11.; Vorgang 504 (Chef 03.11., 07:52: „Mindestens 3 … Le
 `[504.bram.danach]`
 1. „Die Goblins sind fort. Ich schlaf trotzdem mit der Axt neben dem Bett.“ (Chef 25.12.; Wortlaut und Englisch in `STORY-K1-RELEASE.md` Abschnitt 1)
 2. Die Goblins sind fort, die Wölfe nicht. Aber die kenne ich wenigstens. — EN: The goblins are gone, the wolves aren't. But at least I know those.
-3. Ein Held auf meinem Acker. Mein Vater hätte mir das nie geglaubt. — EN: A hero in my field. My father would never have believed it.
+3. Mein Vater hat nie einen Goblin gesehen. Ich hätt's auch gern dabei belassen. — EN: My father never saw a goblin. I'd have liked to keep it that way.
 
 `[504.liska.vor]`
 1. bisher: „Bei dem Wetter trocknet die Wäsche im Nu … / Auf dem Markt am Brunnen …“
@@ -55,7 +55,7 @@ Vorschlag Homer, 03.11.; Vorgang 504 (Chef 03.11., 07:52: „Mindestens 3 … Le
 
 `[504.liska.danach]`
 1. „Ganz Bornim spricht von dir. Die Hälfte davon stimmt nicht, und die andere Hälfte will keiner glauben.“ (Chef 25.12.; Wortlaut und Englisch in `STORY-K1-RELEASE.md` Abschnitt 1)
-2. Erzähl, {name}! Stimmt es, dass Grak zwei Köpfe größer war als du? — EN: Tell me, {name}! Is it true Grak was two heads taller than you?
+2. Sag, {name}: Stimmt es, dass Grak zwei Köpfe größer war als du? Am Brunnen wächst er jeden Tag. — EN: Tell me, {name}: is it true Grak was two heads taller than you? At the well he grows every day.
 3. Die Leute reden nur noch von dir. Und ein paar flüstern, die Goblins kommen wieder. — EN: People talk of nothing but you. And a few whisper that the goblins will come back.
 
 `[504.gwenna.vor]`
@@ -85,7 +85,7 @@ Vorschlag Homer, 03.11.; Vorgang 504 (Chef 03.11., 07:52: „Mindestens 3 … Le
 
 `[504.rowena.held]`
 1. „Dein Bier geht heute aufs Haus, {name}. Trink. Ob es was zu feiern gibt, weiß ich noch nicht.“ (Chef 25.12.; Wortlaut und Englisch in `STORY-K1-RELEASE.md` Abschnitt 1)
-2. Der Held von Bornim! Setz dich, das erste Bier zahle ich. — EN: The hero of Bornim! Sit down, the first beer's on me.
+2. Setz dich, {name}. Das erste Bier zahle ich. Die Leute sagen Held zu dir. Ich sag: Du bist wiedergekommen. — EN: Sit down, {name}. The first beer's on me. People call you a hero. I say: you came back.
 3. Seit du zurück bist, ist der Greif jeden Abend voll. Dein Bier geht aufs Haus, {name}. — EN: Since you came back, the Griffin is full every night. Your beer's on the house, {name}.
 
 `[504.rowena.fleisch]` (`[139.rowena.fleisch]`, Held trägt rohes Fleisch)

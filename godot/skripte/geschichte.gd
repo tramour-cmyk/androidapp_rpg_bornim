@@ -71,6 +71,8 @@ const RUF := {
 ## Marken der ueblichen Begruessung, deren erste Zeile ab der zweiten Stufe der Ruf-Gruss ersetzt
 const RUF_GRUSS_STATT := {"thessa": ["504.thessa.gruss"], "borin": ["504.borin"], "gwenna": ["504.gwenna.vor", "504.gwenna.danach"],
 	"morwen": ["504.morwen.wieder", "504.morwen.wieder.danach"], "jorin": ["504.jorin.vor", "504.jorin.offen", "504.jorin.danach"]}
+## Nach dem Kapitelende steht der Ruf-Gruss vor diesen Zeilen und ersetzt sie nicht (Chef 25.12., Daumen 454514207)
+const RUF_GRUSS_DAVOR := ["504.gwenna.danach", "504.jorin.danach"]
 const HERBALIST_HERBS := {"de": "Auf den Blumenwiesen im Wald wachsen Heilkräuter – achte auf die hellgrünen Pflanzen und nimm mit, was du findest. Bis zum nächsten Tag ist es nachgewachsen. Bring sie mir, dann braue ich dir Tränke für ein paar Münzen. Fledermausflügel und Spinnendrüsen nehme ich auch.", "en": "Healing herbs grow in the flower meadows of the forest – look for the light green plants and take what you find. By the next day it will have grown back. Bring them to me and I'll brew you potions for a few coins. I'll take bat wings and spider glands too."}
 ## 161 Schritt 1: Ladenvorräte (früher Konstanten *_STOCK) stehen im Gegenstandskatalog „bezug“ (Katalog.laden)
 const ALDRIC_AUGE := ["Ein graues Auge … wie auf dem Fetzen, den Jorin mir vom Steinkreis brachte. Dann war er schon hier, ganz nah bei Bornim.", "A gray eye… like the one on the rag Jorin brought me from the standing stones. Then he was already here, right on Bornim's doorstep."]   # [41.aldric.auge]
@@ -272,14 +274,14 @@ static func ruf_auskunft(s: Zustand, wer: String, hw: BrsHeld = null) -> Array:
 	return [{"art": "sagen", "wer": ruf_wer(wer), "text": {"de": String(t[0]), "en": String(t[1])}, "marke": "447.4.ruf.%s.auskunft" % wer},
 		{"art": "flagge", "flagge": ruf_auskunft_flagge(wer)}]
 
-## 3.3: ab der zweiten Stufe bei [id] ersetzt der Ruf-Gruss die erste Zeile der ueblichen Begruessung, danach die Auskunft;
+## 3.3: ab der zweiten Stufe bei [id] ersetzt der Ruf-Gruss die erste Zeile der ueblichen Begruessung (Ausnahme RUF_GRUSS_DAVOR), danach die Auskunft;
 ## der Preissatz steht vor dem Laden. Unter der ersten Stufe bleibt das Gespraech, wie es ist
 static func ruf_einbauen(id: String, s: Zustand, bef: Array) -> Array:
 	if not RUF.has(id) or not Ansehen.bekannt(s, id): return bef
 	var r := bef
 	for i in r.size():
 		if String(r[i]["art"]) == "sagen" and String(r[i].get("marke", "")) in RUF_GRUSS_STATT[id]:
-			r = r.slice(0, i) + ruf_zeilen(s, id, "gruss") + ruf_auskunft(s, id) + r.slice(i + 1)
+			r = r.slice(0, i) + ruf_zeilen(s, id, "gruss") + ruf_auskunft(s, id) + r.slice(i if String(r[i]["marke"]) in RUF_GRUSS_DAVOR else i + 1)
 			break
 	if (RUF[id] as Dictionary).has("preis"):
 		for i in r.size():

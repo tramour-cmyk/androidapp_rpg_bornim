@@ -148,8 +148,8 @@ const V := {
 			],
 			[
 				[
-					"Ein Held auf meinem Acker. Mein Vater hätte mir das nie geglaubt.",
-					"A hero in my field. My father would never have believed it."
+					"Mein Vater hat nie einen Goblin gesehen. Ich hätt's auch gern dabei belassen.",
+					"My father never saw a goblin. I'd have liked to keep it that way."
 				]
 			]
 		]
@@ -184,8 +184,8 @@ const V := {
 		"v": [
 			[
 				[
-					"Erzähl, {name}! Stimmt es, dass Grak zwei Köpfe größer war als du?",
-					"Tell me, {name}! Is it true Grak was two heads taller than you?"
+					"Sag, {name}: Stimmt es, dass Grak zwei Köpfe größer war als du? Am Brunnen wächst er jeden Tag.",
+					"Tell me, {name}: is it true Grak was two heads taller than you? At the well he grows every day."
 				]
 			],
 			[
@@ -286,8 +286,8 @@ const V := {
 		"v": [
 			[
 				[
-					"Der Held von Bornim! Setz dich, das erste Bier zahle ich.",
-					"The hero of Bornim! Sit down, the first beer's on me."
+					"Setz dich, {name}. Das erste Bier zahle ich. Die Leute sagen Held zu dir. Ich sag: Du bist wiedergekommen.",
+					"Sit down, {name}. The first beer's on me. People call you a hero. I say: you came back."
 				]
 			],
 			[
