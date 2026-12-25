@@ -1,0 +1,158 @@
+CHRONIKEN VON BORNIM – TEXTE FÜR RELEASE 1.0 (KAPITEL 1)
+Lesefassung, nur Deutsch. Story-Profil, 24.12.
+Quelle mit Englisch und Schlüsseln: docs/STORY-K1-RELEASE.md auf dem Zweig claude/story-k1-release.
+Nichts davon steht schon im Spiel.
+
+
+WAS DU ENTSCHEIDEN MUSST
+
+1. Satz am Kapitelende: Variante A, B oder C (unten, Teil 2). Empfehlung: A.
+
+2. Lehrmeister-Probe, Zeitpunkt: Die Einladung kommt erst, wenn zwei Fertigkeiten schon Geselle sind. Eine Probe „zum Gesellen“ danach ginge ins Leere. Vorschlag: Die Probe kommt am Ende von Geselle (49); danach gibt es den Titel, die Weihe bleibt in Kapitel 2. Das ist eine neue Regel. Ja oder anders?
+
+3. Titel und Bonus: fünf neue Titel (Schildträger, Fährtenleser, Rufer, Lichtträger, Langfinger). Vorschlag: kein Zahlenbonus, sondern Titel plus ein Stück als Lohn (wie Jorins Kopfschutz) und die Erfahrung einer bestandenen Probe. Passen die Namen, und soll es ein Stück geben? Warum die Namen:
+   – Schildträger (Jorin): Er steht selbst Tag und Nacht am Schlagbaum, und sein Wächter hält, damit die anderen leben.
+   – Fährtenleser (Garrick): Er ist Jäger und liest Spuren; sein Lob kommt nicht von ihm selbst, sondern aus dem Dorf.
+   – Rufer (Morwen): Sie greift ihren eigenen Satz aus der Einladung auf („Du rufst, und es kommt“).
+   – Lichtträger (Osric): Er dient dem Morgenlicht im Tempel, und das Licht ist sein Wort für alles.
+   – Langfinger (Thessa): Ein Schimpfwort, das sie als Lob meint; so spricht sie, die nie fragt, woher etwas kommt.
+
+4. Thessa: Schlösser knacken, Fallen entschärfen und Spähen wirken in Kapitel 1 heute nicht; verschlossene Truhen und Fallen gibt es dafür noch nicht. Ohne sie kann Thessa weder einladen noch prüfen. Soll ihr Pfad mit den Truhen (Plan 2.8) Schloss und Falle bekommen, oder ruht Thessas Pfad bis Kapitel 2? Empfehlung: Ihr Pfad ruht bis Kapitel 2, außer die Truhen aus Plan 2.8 bekommen ohnehin ein Schloss; dann reicht für die Probe das Schloss, und die Falle kommt später.
+
+5. Garrick: Tiere beruhigen ruht in 1.0. Seine Probe verlangt darum nur den Bogen, und die Einladung käme nur über Bogen und Jagd. Einverstanden? Sein vorhandener Hinweis („Sprich mit ihm, bevor du den Bogen spannst“) passt dann in 1.0 nicht mehr.
+
+6. Erschaffung: schon entschieden (Leitplanke des Release-Plans): nur markieren, nicht sperren. Es gilt der zweite Satz in Teil 5.
+
+So geschrieben, Einspruch möglich:
+– Der Held kennt Lyra nicht; er ist in jeder Herkunft ein Fremder auf der Durchreise.
+– Aldrics Zeile zum Auge kommt nur, wenn Jorins Auftrag am Steinkreis abgegeben ist.
+– Osrics Probe prüft Heil- und Schutzmagie, nicht Heilkunde (der Verband gilt nur außerhalb des Kampfs).
+– Im Store-Text steht „Das Spiel sammelt nichts über dich“; das muss zum Datenschutz-Formular von Google Play passen.
+
+
+TEIL 1: STORY-KORREKTUREN
+
+1a. Aldric erkennt das Auge
+Bisher sagt Aldric beim Brief nur: „Und was ist das für ein Brief? … Ein graues Auge als Siegel.“ Das bleibt. Danach neu, wenn Jorins Auftrag abgegeben ist (diese Zeile liegt seit Oktober als Text vor, fehlt aber im Spiel):
+
+Aldric: Ein graues Auge … wie auf dem Fetzen, den Jorin mir vom Steinkreis brachte. Dann war er schon hier, ganz nah bei Bornim.
+
+1b. Gwenna trauert
+Vor dem Kapitelende, beim ersten Hören.
+Bisher: Früher konnte man nachts in Ruhe fischen. Jetzt heulen die Wölfe bis zum Morgengrauen.
+Neu: Früher konnte man nachts in Ruhe fischen. Jetzt liegt das Boot meines Mannes am Ufer, und die Wölfe heulen bis zum Morgengrauen.
+
+Neu, sobald der Held ihr den Ring gebracht hat:
+Gwenna: Ich trag den Ring jetzt an einer Schnur. An meiner Hand ist er mir zu kalt.
+
+Nach dem Kapitelende (diese Zeile liegt schon als Text vor):
+Bisher: Der Held von Bornim! Ich hab's ja immer gewusst.
+Neu: Grak ist tot, sagen sie. Das bringt mir meinen Mann nicht zurück. Aber es kommt kein anderer mehr so ums Leben.
+
+1c. Lyras Begrüßung
+Bisher: Du hast Grak besiegt! Ich bin Lyra, Priesterin des Morgenlichts.
+Neu: Du hast Grak besiegt … Dich kenne ich nicht. Ich bin Lyra, Priesterin im Tempel des Morgenlichts in Bornim.
+
+Dazu Rowena am ersten Morgen (liegt schon als Text vor, fehlt im Spiel):
+Bisher: Na, endlich wach, {name}? Du hast geschlafen wie ein Stein.
+Neu: Na, endlich wach, {name}? Für einen, der nur eine Nacht bleiben wollte, hast du geschlafen wie ein Stein.
+
+1d. Ton am Kapitelende
+Rowena
+Bisher: Für den Helden von Bornim geht das Bier heute aufs Haus!
+Neu: Dein Bier geht heute aufs Haus, {name}. Trink. Ob es was zu feiern gibt, weiß ich noch nicht.
+
+Liska
+Bisher: Ganz Bornim spricht von dir! Ich habe gehört, du hast Grak mit bloßen Händen besiegt.
+Neu: Ganz Bornim spricht von dir. Die Hälfte davon stimmt nicht, und die andere Hälfte will keiner glauben.
+
+Bauer Bram
+Bisher: Seit die Goblins fort sind, schlafen sogar meine Hühner wieder ruhig.
+Neu: Die Goblins sind fort. Ich schlaf trotzdem mit der Axt neben dem Bett.
+
+Wache Jorin
+Bisher: Seit du Grak besiegt hast, schlafe ich wieder ruhig. Danke, {name}!
+Neu: Grak ist tot, und der Nordweg ist still. Ich trau der Stille nicht. Danke trotzdem, {name}.
+
+
+TEIL 2: SATZ AM KAPITELENDE
+
+Ersetzt den letzten Absatz der Schlusstafel. Bisher: „Du kannst weiterspielen, Monster jagen und deinen Helden verbessern.“
+
+A (Empfehlung): Du kannst weiterspielen. Dein Held und dein Spielstand gehen mit in Kapitel 2, wenn sich der Weg nach Süden öffnet.
+
+B: Der Weg nach Süden ist noch verschlossen. Wenn er sich öffnet, gehst du ihn weiter: derselbe Held, derselbe Spielstand.
+
+C: Was du bist und was du trägst, nimmst du mit. Kapitel 2 beginnt dort, wo du jetzt stehst.
+
+
+TEIL 3: LEHRMEISTER
+
+Einladung, Hinweise und Grenze liegen für alle fünf schon vor (Vorgang 447.4, von dir am 03.11. entschieden) und sind hier nicht neu geschrieben. Neu ist nur die Bewährungsprobe: was der Lehrmeister davor sagt, die Aufgabe, was er danach sagt, und der Titel.
+
+Wache Jorin, Wächter
+Davor: Weiter bringt dich hier keiner, aber eins will ich noch sehen. Drei Kämpfe gegen welche, die so stark sind wie du. Schild am Arm, schweres Eisen am Leib. Dann reden wir.
+Aufgabe: Gewinne drei Kämpfe gegen Gegner deiner Stufe, mit Schild und schwerer Rüstung.
+Danach: Du hast gehalten. Mehr verlang ich hier nicht. Am Schlagbaum nennen sie dich ab heute Schildträger.
+Titel: Schildträger
+
+Jäger Garrick, Waldläufer
+Davor: Eins noch, bevor ich dich weiterziehen lass. Drei Tiere, die so stark sind wie du. Mit dem Bogen, nicht mit dem Messer.
+Aufgabe: Erlege drei Tiere deiner Stufe mit dem Bogen.
+Danach: Drei, und alle mit dem Bogen. Im Dorf sagen sie jetzt Fährtenleser zu dir. Ich hab's ihnen erzählt.
+Titel: Fährtenleser
+
+Kräuterfrau Morwen, Magier
+Davor: Du rufst, und es kommt. Jetzt zeig mir, dass es auch bleibt. Drei Kämpfe gegen welche, die dir gewachsen sind, und beide Künste in jedem. Das Eisen lässt du hier.
+Aufgabe: Gewinne drei Kämpfe gegen Gegner deiner Stufe und wirke in jedem Zauber aus zwei Schulen.
+Danach: Na also. Es kam, und es blieb. Wer so ruft, heißt bei mir Rufer. Sag es keinem im Dorf.
+Titel: Rufer
+
+Bruder Osric, Heiler
+Davor: Bevor ich dich weiterschicke, will ich sehen, ob du hältst, was du gelernt hast. Drei Kämpfe gegen welche, die dir gewachsen sind. Schütze dich, bevor sie treffen, und heile, wenn sie getroffen haben.
+Aufgabe: Gewinne drei Kämpfe gegen Gegner deiner Stufe und wirke in jedem Heil- und Schutzmagie.
+Danach: Du bist jedes Mal zurückgekommen. Mehr verlangt das Licht nicht von einem Anfang. Von heute an bist du Lichtträger.
+Titel: Lichtträger
+
+Thessa, Schatzjäger
+Davor: Jedes Schloss im Dorf kriegst du auf, sagst du. Beweis es mir. Drei verschlossene Truhen, kein Schlüssel, und keine Falle, die dich erwischt.
+Aufgabe: Öffne drei verschlossene Truhen ohne Schlüssel, ohne eine Falle auszulösen.
+Danach: Drei, und alle Finger noch dran. Ab heute bist du Langfinger. Bei mir ist das ein Lob.
+Titel: Langfinger
+
+Zeilen im Spiel: „Jorins Bewährungsprobe“ (Kopf im Heldenblatt), „Bewährungsprobe bestanden: Wächter.“, „Titel: Schildträger“.
+
+
+TEIL 4: STORE-TEXT FÜR GOOGLE PLAY
+
+Kurzbeschreibung (77 von 80 Zeichen):
+Düsteres Rollenspiel in Kapiteln. Kapitel 1 kostenlos, offline, ohne Werbung.
+
+Beschreibung:
+In der Nacht, in der du im Gasthaus von Bornim schläfst, überfallen Goblins den Tempel. Sie verschleppen Schwester Lyra und rauben das Sonnenamulett, das das Dorf seit hundert Jahren schützt. Am Morgen schickt man dich los: durch den Flüsterwald, zur Blutzahnhöhle, bis vor Hauptmann Grak. Was du bei ihm findest, ist erst der Anfang.
+
+Chroniken von Bornim ist ein Fantasy-Rollenspiel in Kapiteln, düster und für Erwachsene erzählt. Wölfe jagen im Rudel, Goblins legen Hinterhalte, und im Wald bleibt man besser auf dem Weg. Licht kommt von Fackeln, Fenstern und Feuern; man hört, was da ist: Wind, Schritte, das Dorf bei der Arbeit.
+
+Du wirst, was du tust. Es gibt keine Klassen. Deine Fertigkeiten wachsen, wenn du sie benutzt, und wer sie übt, den spricht ein Lehrmeister an.
+
+Gekämpft wird Zug um Zug auf einem Kampfplatz mit Deckung, Abstand und Vorschau. Jeder Zug ist eine Wahl, und das Tempo stellst du selbst ein. Wie viel Blut du siehst, auch.
+
+Was wir versprechen:
+• Kapitel 1 ist kostenlos, von Anfang bis Ende.
+• Das Spiel läuft ohne Netz.
+• Keine Werbung, keine Beutekisten, keine Wartezeiten gegen Geld.
+• Nichts zu kaufen, was dich stärker macht.
+• Keine Datenfallen: Das Spiel sammelt nichts über dich.
+
+Weitere Kapitel folgen. Dein Held und dein Spielstand gehen mit.
+
+
+TEIL 5: ERSCHAFFUNG
+
+Für Bergbau, Angeln, Runenkunde, Illusion und Beschwörung.
+
+Überschrift der Gruppe: Später auf deiner Reise
+
+Satz zur Fertigkeit (sie bleibt wählbar): Das brauchst du erst jenseits von Bornim. Hier wirkt es noch nicht.
+
+Neu für Bergbau (hatte noch keinen Satz): Erz aus dem Fels schlagen, für Schmied und Runen.
