@@ -4691,7 +4691,7 @@ func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float, ya
 					# unter 1° im Gehen auf einmal, im letzten Bild nichts mehr
 					var zy := atan2(q.x - vor.x, q.z - vor.z)
 					var dw_g := angle_difference(rotation.y, zy)
-					rotation.y = zy if absf(dw_g) < deg_to_rad(1.0) else rotation.y + clampf(dw_g * 0.25, -deg_to_rad(18.0), deg_to_rad(18.0))
+					rotation.y = zy if absf(dw_g) < deg_to_rad(1.0) else rotation.y + (clampf(dw_g * 0.25, -deg_to_rad(18.0), deg_to_rad(18.0)) if fighter.monster == null else dw_g * 0.25)
 				break
 			s -= l
 			p = q
