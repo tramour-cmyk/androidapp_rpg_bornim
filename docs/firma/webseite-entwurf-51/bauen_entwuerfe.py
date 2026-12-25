@@ -424,6 +424,9 @@ section { padding: 110px 0 0; }
 .film-d { display: grid; grid-template-columns: 5fr 6fr; gap: 72px; align-items: center; }
 .film-d .geraet { width: min(100%, 380px); -webkit-mask-image: none; mask-image: none; border-bottom: 9px solid #1b1e28; border-radius: 40px; }
 .film-d h2 { color: var(--gold); font-size: clamp(38px, 3.2vw, 52px); margin-bottom: 16px; } .film-d p { font-size: 22px; color: #cfc9bc; max-width: 520px; }
+.streifen-d { margin: 110px 0 0; position: relative; }
+.streifen-d img { width: 100%; height: min(78vh, 760px); object-fit: cover; -webkit-mask-image: linear-gradient(180deg, #0000 0%, #000 14%, #000 84%, #0000 100%); mask-image: linear-gradient(180deg, #0000 0%, #000 14%, #000 84%, #0000 100%); }
+.streifen-d figcaption { max-width: 1280px; margin: 0 auto; padding: 0 40px; color: var(--matt); font-size: 16px; text-align: right; }
 .raster-d { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
 .raster-d figure { margin: 0; } .raster-d img { width: 100%; aspect-ratio: 4/5; object-fit: cover; object-position: 50% 100%; border: 1px solid var(--linie); }
 .raster-d figcaption { color: var(--matt); font-size: 16px; margin-top: 8px; }
@@ -442,6 +445,7 @@ section { padding: 110px 0 0; }
   section { padding-top: 64px; } .titel { margin-bottom: 34px; } .titel h2, .sage-d h2 { font-size: 32px; }
   .spalten, .kacheln, .sage-d, .wort-d, .liste-d, .film-d { grid-template-columns: 1fr; gap: 0; } .film-d { gap: 26px; text-align: center; } .film-d p { margin: 0 auto; font-size: 19.5px; } .spalten { gap: 48px; } .sage-d, .wort-d { gap: 30px; }
   .flaeche { margin-top: 64px; padding: 60px 0 54px; } .sage-d p { font-size: 20px; }
+  .streifen-d { margin-top: 64px; } .streifen-d img { height: auto; aspect-ratio: 4/5; } .streifen-d figcaption { padding: 0 20px; }
   .raster-d { grid-template-columns: 1fr 1fr; gap: 12px; } .schluss-d { padding-top: 76px; } .tafel-d { padding: 22px 20px; }
 }
 """
@@ -456,6 +460,16 @@ def film_ton(t):
         return ""
     return (f'<section><div class="weit film-d"><div class="geraet"><video controls playsinline preload="none" poster="bilder/film-ton.webp">'
             f'<source src="bilder/film-ton.mp4" type="video/mp4"></video></div><div><h2>{t["film_kopf"]}</h2><p>{t["film"]}</p></div></div></section>')
+
+
+# Platz für das Zauberbild aus dem Nachtkampf (Chef 25.12.): erscheint erst, wenn bilder/zauber-nacht.webp da ist.
+# Die Bildzeile kommt aus t["orte"]["zauber-nacht"]; solange der Ort nicht feststeht, steht keine Zeile da.
+def zauber_streifen(t):
+    if not (NEU / "zauber-nacht.webp").exists():
+        return ""
+    ort = t["orte"].get("zauber-nacht", "")
+    zeile = f"<figcaption>{ort}</figcaption>" if ort else ""
+    return f'<figure class="streifen-d"><img src="bilder/zauber-nacht.webp" alt="{ort}" loading="lazy">{zeile}</figure>'
 
 
 def seite_d(t):
@@ -480,6 +494,7 @@ def seite_d(t):
   <div><div class="liste-d">{liste}</div><p class="klein">{t["fair"]}</p></div>
   <div class="tafel-d"><h3>{t["darf_kopf"]}</h3><table class="darf">{darf}</table><p class="klein">{t["beweis"]}</p></div>
 </div></div></section>
+{zauber_streifen(t)}
 <section><div class="weit"><div class="titel"><h2>{t["galerie"]}</h2><p>{t["stand"]}</p></div><div class="raster-d">{galerie(t, ["rowena", "wald", "hoehle", "gasthaus"])}</div></div></section>
 <div class="schluss-d"><h2>{t["titel"]}</h2><p>{t["schluss"]}</p>{bald(t)}<span class="alter-d">{t["alter"]}</span></div>
 {fuss(t).replace('class="breit"', 'class="weit"')}"""
@@ -507,6 +522,8 @@ def main():
         if k == "d":
             for f in ("regen.mp4",) + (("film-ton.mp4", "film-ton.webp") if FILM_TON else ()):
                 shutil.copy(NEU / f, o / "bilder")
+            if (NEU / "zauber-nacht.webp").exists():
+                shutil.copy(NEU / "zauber-nacht.webp", o / "bilder")
         for f in ("alegreya_regular.ttf", "alegreya_semibold.ttf", "OFL-Alegreya.txt"):
             shutil.copy(SCHRIFT / f, o / "schrift")
         for lang, t in T.items():
