@@ -1428,6 +1428,83 @@ func _fokus_ziel(d: Dictionary, sc: Vector2) -> Array:
 	return [z, c]
 
 
+## Kampfkamera im eigenen Zug (Chef 25.12., 10:21, Daumen auf „Kampfkamera im eigenen Zug, links heute, rechts Vorschau“): ist der
+## Spieler dran (kein Fokus), rahmt die Linse den Kern statt der ganzen Arena: Held, Gefährten und alle Gegner; draußen bleiben darf
+## nur, wer die Rolle draussen_rolle hat und mehr als kern_m weiter weg steht als der nächste Gegner. Der Kernkasten (Kapseln mit
+## Dicke, Fuß, Scheitel) füllt höchstens rahmen_breite der Szene, seine Oberkante liegt unter Namensleiste und Ansage, seine
+## Unterkante über „unten“. Nie weiter als die Grundstellung. Zahlen: daten/kampfkamera.json „eigen“. Gibt [Zoom, Mitte Nahebene].
+var kern_z := 1.0     # Zoom der Kern-Rahmung über der Grundstellung
+var kern_draussen: Array = []     # Kennungen, die die Kern-Rahmung draußen lässt (Tests: sie dürfen im eigenen Zug über den Rand ragen)
+var weit_z := 1.0     # Ziel-Zoom, wenn die Kamera weit steht (Kern-Rahmung mal Kneifen des Spielers)
+var _kern: Array = []
+
+func _eigen_ziel(d: Dictionary, sc: Vector2) -> Array:
+	var e: Dictionary = d.get("eigen", {})
+	var sp: Dictionary = d.get("spieler", {})
+	var held: Figur = figures.get("hero")
+	if not bool(e.get("an", false)) or held == null or not held.visible or held.dead_at >= 0:
+		kern_z = 1.0
+		kern_draussen = []
+		_kern = []
+		return [spieler_z, sc]
+	# die Rahmung gilt weiter, solange die neu gerechnete um weniger als ruhe_anteil abweicht (Zoom, Mitte in Szenenbreiten): wer auf
+	# der Stelle atmet oder sich umsieht, bewegt die Linse nicht
+	var neu := _kern_rechnen(e, held, sc)
+	var ruhe: float = float(e.get("ruhe_anteil", 0.0))
+	var breite: float = scene_rect().size.x * base_size / get_viewport().get_visible_rect().size.y
+	if _kern.is_empty() or neu[2] != _kern[2] or absf(float(neu[0]) / float(_kern[0]) - 1.0) > ruhe or (neu[1] as Vector2).distance_to(_kern[1]) > ruhe * breite:
+		_kern = neu
+	kern_z = float(_kern[0])
+	kern_draussen = _kern[2]
+	var z := clampf(kern_z * spieler_z, float(sp.get("zoom_min", 0.8)), maxf(float(sp.get("zoom_max", 2.0)), kern_z))
+	return [z, _kern[1]]
+
+
+func _kern_rechnen(e: Dictionary, held: Figur, sc: Vector2) -> Array:
+	var d_nah := INF
+	for fig: Figur in figures.values():
+		if fig.visible and fig.dead_at < 0 and fig.fighter.side != "PARTY":
+			d_nah = minf(d_nah, Vector2(fig.position.x - held.position.x, fig.position.z - held.position.z).length())
+	var vs := get_viewport().get_visible_rect().size
+	var per := base_size / vs.y
+	var mn := Vector2(INF, INF)
+	var mx := Vector2(-INF, -INF)
+	var raus: Array = []
+	var zahl := 0
+	for id: Variant in figures:
+		var fig: Figur = figures[id]
+		if not fig.visible or fig.dead_at >= 0:
+			continue
+		zahl += 1
+		var ab: float = Vector2(fig.position.x - held.position.x, fig.position.z - held.position.z).length()
+		if fig.fighter.side != "PARTY" and ab > d_nah + float(e.get("kern_m", INF)) and Arena.rollen(fig.fighter).has(String(e.get("draussen_rolle", ""))):
+			raus.append(id)
+			continue
+		var qs: Array = [_near_of(fig.position), _near_of(Vector3(fig.position.x, fig.head().y, fig.position.z))]
+		for kp: Array in fig.kapseln():
+			for q: Vector3 in [kp[0], kp[1]]:
+				var nq := _near_of(q)
+				# Dicke im Maß des Bildrands (m_per_dp, wie _rand_kamera und rand_2071), so wie die abgenommene Vorschau gemessen hat
+				var rr: float = float(kp[2]) / m_per_dp(q) * (vs.x / 412.0) * per
+				qs.append(nq - Vector2(rr, rr))
+				qs.append(nq + Vector2(rr, rr))
+		for q2: Vector2 in qs:
+			mn = mn.min(q2)
+			mx = mx.max(q2)
+	var sz := scene_rect().size * per
+	var box := (mx - mn).max(Vector2(0.0001, 0.0001))
+	# Platz oben (dp am Schirm): Namensleiste, ab leiste_zwei_ab Figuren zweizeilig, und die Ansage mit Balken über dem obersten Scheitel
+	var leiste: float = float(e.get("leiste_zwei_dp", 0.0)) if zahl >= int(e.get("leiste_zwei_ab", 99)) else float(e.get("leiste_dp", 0.0))
+	var oben: float = (leiste + float(e.get("ansage_dp", 0.0))) * (vs.x / 412.0) * per
+	var z_frei := maxf(minf(float(e.get("rahmen_breite", 1.0)) * sz.x / box.x, (float(e.get("unten", 1.0)) * sz.y - oben) / box.y), 1.0)
+	# stehen alle dicht beieinander, bleibt die Linse bei zoom_max (nicht näher als die abgenommene Vorschau); der Kasten rückt dann
+	# um die halbe frei gewordene Höhe tiefer
+	var z := minf(z_frei, maxf(float(e.get("zoom_max", INF)), 1.0))
+	oben += box.y * (z_frei - z) / 2.0
+	# waagerecht mittig, die Oberkante des Kastens genau unter dem Platz oben (auf der Nahebene liegt oben bei größerem y)
+	return [z, Vector2((mn.x + mx.x) / 2.0, mx.y - (sz.y / 2.0 - oben) / z) if z > 1.0 else sc, raus]
+
+
 func _fokus_kamera(dt: float) -> void:
 	if cam == null:
 		return
@@ -1463,7 +1540,8 @@ func _fokus_kamera(dt: float) -> void:
 		_g_dreh = dreh_ziel
 		_vg_dreh = 0.0
 	_drehen_anwenden()
-	var ziel: Array = [spieler_z if an else 1.0, sc]
+	var ziel: Array = _eigen_ziel(d, sc) if an else [1.0, sc]
+	weit_z = float(ziel[0])
 	if an and not fokus.is_empty() and not verhuellt:
 		ziel = _fokus_ziel(nah, sc)
 	var tau: float = float(nah.get("hin_s", 0.35) if not fokus.is_empty() else nah.get("zurueck_s", 0.6))
@@ -1487,9 +1565,9 @@ func _fokus_kamera(dt: float) -> void:
 	var ry := _feder(fokus_c.y, cz.y, _v_c.y, tau, dt)
 	fokus_c = Vector2(rx[0], ry[0])
 	_v_c = Vector2(rx[1], ry[1])
-	if fokus.is_empty() and absf(fokus_z - float(ziel[0])) < 0.002 * float(ziel[0]) and absf(_v_z) < 0.01:
+	if fokus.is_empty() and absf(fokus_z - float(ziel[0])) < 0.002 * float(ziel[0]) and absf(_v_z) < 0.01 and fokus_c.distance_to(ziel[1]) < per:
 		fokus_z = float(ziel[0])
-		fokus_c = sc
+		fokus_c = ziel[1]
 		_v_z = 0.0
 		_v_c = Vector2.ZERO
 		_g_z = fokus_z
@@ -1613,12 +1691,13 @@ func kamera_drehen(grad: float) -> void:
 
 func kamera_kneifen(faktor: float) -> void:
 	var sp: Dictionary = kamera_daten().get("spieler", {})
-	spieler_z = clampf(spieler_z * faktor, float(sp.get("zoom_min", 0.8)), float(sp.get("zoom_max", 2.0)))
+	# die Grenzen gelten für den Zoom über der Grundstellung, also samt der Kern-Rahmung des eigenen Zugs (kern_z)
+	spieler_z = clampf(spieler_z * faktor, float(sp.get("zoom_min", 0.8)) / kern_z, maxf(float(sp.get("zoom_max", 2.0)) / kern_z, 1.0))
 
 
 ## steht die Kamera still (kein Heranfahren, kein Drehen)? Für Tests und Filme, die erst dann tippen
 func kamera_ruht() -> bool:
-	return fokus.is_empty() and is_equal_approx(dreh_jetzt, dreh_spieler) and is_equal_approx(fokus_z, spieler_z if bool(kamera_daten().get("an", true)) else 1.0)
+	return fokus.is_empty() and is_equal_approx(dreh_jetzt, dreh_spieler) and is_equal_approx(fokus_z, weit_z if bool(kamera_daten().get("an", true)) else 1.0)
 
 
 ## Wo [q] (Welt) auf der Nahebene der Kamera liegt, in deren Maß (wie frustum_offset).

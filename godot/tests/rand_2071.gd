@@ -87,6 +87,10 @@ func _kampf(foe: String) -> void:
 				continue
 			if not nah.is_empty() and not nah.has(key):
 				continue
+			# Chef 25.12., 10:21 (Kampfkamera im eigenen Zug): steht sie weit, darf draußen sein, wen die Kern-Rahmung draußen lässt
+			# (kampfort.kern_draussen: Rolle fern, weit hinter dem nächsten Gegner); alle anderen zählen wie bisher
+			if nah.is_empty() and (kf.get("kern_draussen") as Array).has(key):
+				continue
 			ids[String(f.fighter.id)] = true
 			var r := 0.0
 			for c in f.kapseln():

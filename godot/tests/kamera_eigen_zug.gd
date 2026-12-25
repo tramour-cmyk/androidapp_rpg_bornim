@@ -1,0 +1,188 @@
+# Kampfkamera im eigenen Zug (Chef 25.12., 10:21, Daumen auf „Kampfkamera im eigenen Zug, links heute, rechts Vorschau“): ist der
+# Spieler dran und die Kamera ruht, prüft der Test die Kameralage gegen daten/kampfkamera.json „eigen“. Je Probekampf (Held FIGHTER,
+# Gefährtin CLERIC, Saat 7, 1080 × 2340, wie die abgenommene Vorschau):
+# (1) draußen gelassen ist genau, wer die Rolle draussen_rolle hat und mehr als kern_m hinter dem nächsten Gegner steht
+#     (hier im Test aus Plätzen und Figurenkatalog nachgerechnet); bei SCOUT muss das der Späher sein, bei GRIMM niemand;
+# (2) der Kasten um alle anderen Figuren (Kapseln mit Dicke, Fuß, Scheitel, am Schirm; die Dicke im Maß des Bildrands wie rand_2071,
+#     mit der Linse vergrößert) ist höchstens rahmen_breite der Szene breit, beginnt nicht über dem Platz oben (Namensleiste und
+#     Ansage) und endet nicht unter „unten“;
+# (3) die Linse steht so nah, wie die Daten erlauben: der Kasten stößt an die Breite oder füllt die Höhe; seine Oberkante liegt am
+#     Platz oben, seine Mitte waagerecht in der Bildmitte; der Zoom ist der aus dem Kasten der Grundstellung gerechnete;
+# (4) der Zoom der Linse ist Kern-Rahmung mal Kneifen des Spielers, und der Held ist um diesen Faktor höher als in der Grundstellung;
+# (6) Obergrenze: mit kleinerem zoom_max bleibt die Linse genau dort und der Kasten im Bild (mittig nur, soweit der Ausschnitt der
+#     Grundstellung reicht: die Linse verlässt ihn nie, sonst endet die Kulisse);
+# (5) Gegenprobe: mit „an“ = false steht die Grundstellung, der Held ist kleiner und (3) gilt nicht mehr.
+# Zeilen „KAMERAEIGEN …“, Exit 1 bei Fehler. Aufruf im Ordner godot: --headless --fixed-fps 30 -s res://tests/kamera_eigen_zug.gd
+# (KAMPF=SCOUT,GRIMM nur diese)
+extends SceneTree
+
+const Probe = preload("res://kampf/probe.gd")
+const Arena = preload("res://regeln/arena.gd")
+const Kampfort = preload("res://kampf/kampfort.gd")
+const KAEMPFE := {"SCOUT": ["scout"], "SPIDER": null, "GRIMM": [], "KROGG": []}     # erwartet draußen; null = nur nachrechnen
+const TOL_PX := 3.0     # dazu kommt ruhe_anteil der Szenenbreite aus den Daten (Atmen und Wiegen zwischen Rechnung der Linse und Messung)
+var fehler := 0
+var geprueft := 0
+
+
+func _initialize() -> void:
+	_lauf.call_deferred()
+
+
+func _pruef(ok: bool, was: String) -> void:
+	print("KAMERAEIGEN %s %s" % ["gut" if ok else "FEHLER", was])
+	if not ok:
+		fehler += 1
+
+
+func _kasten(kf: Variant, f: Variant, z: float) -> Rect2:
+	var sr: Rect2 = kf.scene_rect()
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for k: Array in f.kapseln():
+		for q: Vector3 in [k[0], k[1]]:
+			var sp: Vector2 = kf.screen_of(q)
+			var r: float = float(k[2]) / kf.m_per_dp(q) * (sr.size.x / 412.0) * z
+			lo = lo.min(sp - Vector2(r, r))
+			hi = hi.max(sp + Vector2(r, r))
+	for q2: Vector3 in [f.position, Vector3(f.position.x, f.head().y, f.position.z)]:
+		var sp2: Vector2 = kf.screen_of(q2)
+		lo = lo.min(sp2)
+		hi = hi.max(sp2)
+	return Rect2(lo, hi - lo)
+
+
+func _hoehe(kf: Variant, f: Variant) -> float:
+	return absf(kf.screen_of(Vector3(f.position.x, f.head().y, f.position.z)).y - kf.screen_of(f.position).y)
+
+
+func _ruhe(kf: Variant) -> bool:
+	var n := 0
+	var still := 0
+	while n < 30 * 120 and still < 20:
+		await process_frame
+		n += 1
+		var ruhig: bool = not kf.verhuellt and kf.spieler_dran() and kf.kamera_ruht() and kf.hit.is_empty() and not bool(kf.kamera_faehrt)
+		still = still + 1 if ruhig else 0
+	return still >= 20
+
+
+func _kampf(name: String, erwartet: Variant) -> void:
+	var p: Variant = Probe.new()
+	p.hero_cls = "FIGHTER"
+	p.merc_cls = "CLERIC"
+	p.foe = name
+	root.add_child(p)
+	await process_frame
+	p._start(7)
+	for i in 25:
+		await process_frame
+	var kf: Variant = p.fight
+	if kf == null or not await _ruhe(kf):
+		_pruef(false, "%s: der Spieler kommt nicht ruhig an den Zug" % name)
+		p.queue_free()
+		return
+	var e: Dictionary = Kampfort.kamera_daten().get("eigen", {})
+	var held: Variant = kf.figures["hero"]
+	var sr: Rect2 = kf.scene_rect()
+	var u: float = sr.size.x / 412.0
+	var tol: float = TOL_PX + float(e.get("ruhe_anteil")) * sr.size.x
+	# (1) wer draußen sein darf, hier nachgerechnet
+	var d_nah := INF
+	var zahl := 0
+	for key: Variant in kf.figures:
+		var f: Variant = kf.figures[key]
+		if not f.visible or f.dead_at >= 0:
+			continue
+		zahl += 1
+		if f.fighter.side != "PARTY":
+			d_nah = minf(d_nah, Vector2(f.position.x - held.position.x, f.position.z - held.position.z).length())
+	var soll: Array = []
+	var box := Rect2()
+	var erster := true
+	for key: Variant in kf.figures:
+		var f: Variant = kf.figures[key]
+		if not f.visible or f.dead_at >= 0:
+			continue
+		var ab: float = Vector2(f.position.x - held.position.x, f.position.z - held.position.z).length()
+		if f.fighter.side != "PARTY" and ab > d_nah + float(e.get("kern_m")) and Arena.rollen(f.fighter).has(String(e.get("draussen_rolle"))):
+			soll.append(key)
+			continue
+		var b := _kasten(kf, f, float(kf.fokus_z))
+		box = b if erster else box.merge(b)
+		erster = false
+	_pruef(kf.kern_draussen == soll and (erwartet == null or soll == erwartet), "%s (1) draußen %s, nachgerechnet %s, erwartet %s (nächster Gegner %.1f m, Grenze +%.1f m)" % [name,
+		str(kf.kern_draussen), str(soll), str(erwartet), d_nah, float(e.get("kern_m"))])
+	# (2) der Kernkasten hält die Grenzen der Daten
+	var leiste: float = float(e.get("leiste_zwei_dp")) if zahl >= int(e.get("leiste_zwei_ab")) else float(e.get("leiste_dp"))
+	var oben: float = (leiste + float(e.get("ansage_dp"))) * u
+	var breit: float = float(e.get("rahmen_breite")) * sr.size.x
+	var unten: float = float(e.get("unten")) * sr.size.y
+	_pruef(box.size.x <= breit + tol and box.position.y >= oben - tol and box.end.y <= unten + tol,
+		"%s (2) Kernkasten %.0f px breit (höchstens %.0f), oben %.0f (ab %.0f), unten %.0f (bis %.0f)" % [name, box.size.x, breit, box.position.y, oben, box.end.y, unten])
+	# (3) so nah wie erlaubt, Oberkante am Platz oben, waagerecht mittig
+	var eng: bool = absf(box.size.x - breit) <= tol or absf(box.size.y - (unten - oben)) <= tol
+	var lage: bool = absf(box.position.y - oben) <= tol and absf(box.get_center().x - sr.size.x / 2.0) <= tol
+	_pruef(float(kf.kern_z) > 1.0 and float(kf.kern_z) <= float(e.get("zoom_max")) and eng and lage, "%s (3) Kern-Rahmung %.3f: Kasten %.0f × %.0f px in %.0f × %.0f, Oberkante %.0f (Soll %.0f), Mitte %.0f (Soll %.0f)" % [name,
+		float(kf.kern_z), box.size.x, box.size.y, breit, unten - oben, box.position.y, oben, box.get_center().x, sr.size.x / 2.0])
+	# (4) Zoom der Linse und Heldenhöhe
+	var z: float = float(kf.kern_z)
+	var h_neu := _hoehe(kf, held)
+	_pruef(is_equal_approx(float(kf.fokus_z), z * float(kf.spieler_z)), "%s (4) Linse %.3f = Kern %.3f × Spieler %.2f" % [name, float(kf.fokus_z), z, float(kf.spieler_z)])
+	# (6) Obergrenze: zoom_max in der Mitte zwischen Grundstellung und der freien Rahmung
+	var zmax_alt: float = float(e.get("zoom_max"))
+	var zmax: float = (1.0 + z) / 2.0
+	(Kampfort._kk as Dictionary)["eigen"]["zoom_max"] = zmax
+	var ruht6: bool = await _ruhe(kf)
+	var box6 := Rect2()
+	erster = true
+	for key: Variant in kf.figures:
+		var f: Variant = kf.figures[key]
+		if f.visible and f.dead_at < 0 and not soll.has(key):
+			var b6 := _kasten(kf, f, float(kf.fokus_z))
+			box6 = b6 if erster else box6.merge(b6)
+			erster = false
+	(Kampfort._kk as Dictionary)["eigen"]["zoom_max"] = zmax_alt
+	_pruef(ruht6 and is_equal_approx(float(kf.kern_z), zmax) and is_equal_approx(float(kf.fokus_z), zmax) and box6.size.x <= breit + tol and box6.position.y >= oben - tol
+		and box6.end.y <= unten + tol and box6.position.x >= -tol and box6.end.x <= sr.size.x + tol, "%s (6) Obergrenze %.3f: Linse %.3f, Kasten %.0f × %.0f px, oben %.0f, unten %.0f, links %.0f, rechts %.0f" % [name,
+		zmax, float(kf.fokus_z), box6.size.x, box6.size.y, box6.position.y, box6.end.y, box6.position.x, box6.end.x])
+	# (5) Gegenprobe: ohne Kern-Rahmung
+	(Kampfort._kk as Dictionary)["eigen"]["an"] = false
+	var ruht: bool = await _ruhe(kf)
+	var h_alt := _hoehe(kf, held)
+	var box2 := Rect2()
+	erster = true
+	for key: Variant in kf.figures:
+		var f: Variant = kf.figures[key]
+		if f.visible and f.dead_at < 0 and not soll.has(key):
+			var b2 := _kasten(kf, f, 1.0)
+			box2 = b2 if erster else box2.merge(b2)
+			erster = false
+	var eng2: bool = absf(box2.size.x - breit) <= tol or absf(box2.size.y - (unten - oben)) <= tol
+	(Kampfort._kk as Dictionary)["eigen"]["an"] = true
+	var z_soll: float = maxf(minf(breit / box2.size.x, (unten - oben) / box2.size.y), 1.0)
+	# Spielraum: ruhe_anteil für die Linse (sie hält ihre Rahmung so lange) und noch einmal so viel für das Wiegen bis zur Messung
+	_pruef(absf(z / z_soll - 1.0) <= 2.0 * float(e.get("ruhe_anteil")), "%s (3) Kern-Rahmung %.3f, aus dem Kasten der Grundstellung gerechnet %.3f" % [name, z, z_soll])
+	_pruef(ruht and is_equal_approx(float(kf.kern_z), 1.0) and kf.kern_draussen.is_empty() and not eng2,
+		"%s (5) Gegenprobe ohne Kern: Rahmung %.3f, Kasten %.0f × %.0f px, nicht an der Grenze" % [name, float(kf.kern_z), box2.size.x, box2.size.y])
+	_pruef(absf(h_neu - h_alt * z) <= 0.01 * h_neu and h_neu > h_alt, "%s (4) Held %.0f px, Grundstellung %.0f px, Faktor %.3f (Kern %.3f)" % [name, h_neu, h_alt, h_neu / h_alt, z])
+	geprueft += 1
+	p.queue_free()
+	for i in 5:
+		await process_frame
+
+
+func _lauf() -> void:
+	DisplayServer.window_set_size(Vector2i(1080, 2340))
+	root.size = Vector2i(1080, 2340)
+	await process_frame
+	var nur := OS.get_environment("KAMPF")
+	OS.set_environment("EROEFFNUNG", "HERO_FIRST")     # der Held ist zuerst dran: ruhender Zug ohne Schlag davor
+	for name: String in KAEMPFE:
+		if nur != "" and not nur.split(",").has(name):
+			continue
+		await _kampf(name, KAEMPFE[name])
+	if geprueft == 0:
+		_pruef(false, "kein Kampf geprüft")
+	print("KAMERAEIGEN %s (%d Kämpfe, %d Fehler)" % ["gut" if fehler == 0 else "FEHLER", geprueft, fehler])
+	quit(1 if fehler > 0 else 0)
