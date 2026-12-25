@@ -96,7 +96,7 @@ func _initialize() -> void:
 		pruefe(not code.contains(alt), "geschichte.gd ohne „%s“" % alt)
 	for neu in ["Sein Haus liegt am Südende des Dorfplatzes, auf unserer Seite. Geh zu ihm!", "Im hohen Gras lauern Wölfe und Schlimmeres.", "wer lange ruht, steht heil wieder auf",
 			"nimm mit, was du findest. Bis zum nächsten Tag ist es nachgewachsen.", "Kapitel 2 folgt.\"", "Grak ist tot? Gut. Aber … wo ist Lyra?", "Die Wunden schließen sich, und die Kraft kehrt zurück.",
-			"Brat es am Lagerfeuer. Dann bringt es dich wieder auf die Beine.", "Kapitel 1 ist abgeschlossen. Der Wald und die Höhle stehen dir weiter offen.", "Und Thessa hat im Kramladen, was man im Wald braucht."]:
+			"Brat es am Lagerfeuer. Dann bringt es dich wieder auf die Beine.", "Kapitel 1 ist abgeschlossen. Der Wald und die Höhle stehen dir weiter offen.", "Und Thessa hat im Kramladen, was man im Wald braucht.", "And at her general store, Thessa has what you need for the woods."]:
 		pruefe(code.contains(neu), "geschichte.gd mit „%s“" % neu)
 	var grimm := ""
 	for c in Sprache.texte.get("chronik", []):

@@ -327,7 +327,7 @@ Drei deutsche Kleinigkeiten:
 
 `[504.aldric.unterwegs]` Wortlaut 1, zweite Sprechblase
 Wenn du verletzt bist, geh zu Bruder Osric in den Tempel. Und Thessa hat im Kramladen, was man im Wald braucht.
-EN: If you're hurt, go to Brother Osric at the temple. And Thessa has what you need in the woods at her general store.
+EN: If you're hurt, go to Brother Osric at the temple. And at her general store, Thessa has what you need for the woods.
 
 `texte.json` `rast.roasted`
 Du brätst {0}× Fleisch über dem Feuer. Fett tropft in die Glut.

@@ -622,7 +622,7 @@ static func elder_talk(k: Skript, s: Zustand) -> void:
 	elif s.has(GRAK_DEFEATED):
 		k.variante(s, "504.aldric.ohne.lyra", aldric, [["Grak ist tot? Gut. Aber … wo ist Lyra? Hast du sie in der Höhle nicht gefunden?", "Grak is dead? Good. But… where is Lyra? Didn't you find her in the cave?"]])
 	else:
-		k.variante(s, "504.aldric.unterwegs", aldric, [["Die Blutzahnhöhle liegt am Nordende des Flüsterwalds. Sei vorsichtig, {name}.", "The Bloodfang Cave lies at the northern end of the Whisperwood. Be careful, {name}."], ["Wenn du verletzt bist, geh zu Bruder Osric in den Tempel. Und Thessa hat im Kramladen, was man im Wald braucht.", "If you're hurt, go to Brother Osric at the temple. And Thessa has what you need in the woods at her general store."]])
+		k.variante(s, "504.aldric.unterwegs", aldric, [["Die Blutzahnhöhle liegt am Nordende des Flüsterwalds. Sei vorsichtig, {name}.", "The Bloodfang Cave lies at the northern end of the Whisperwood. Be careful, {name}."], ["Wenn du verletzt bist, geh zu Bruder Osric in den Tempel. Und Thessa hat im Kramladen, was man im Wald braucht.", "If you're hurt, go to Brother Osric at the temple. And at her general store, Thessa has what you need for the woods."]])
 
 static func grak_talk(k: Skript, s: Zustand) -> void:
 	k.variante(s, "504.grak", grak, [["Ein Menschlein? In MEINER Halle?", "A little human? In MY hall?"], ["Der Prophet zahlt in Gold für jede Seele, die ich ihm bringe. Die Priesterin gehört schon ihm.", "The Prophet pays in gold for every soul I bring him. The priestess already belongs to him."], ["Und du wirst die nächste sein!", "And you'll be next!"]])
