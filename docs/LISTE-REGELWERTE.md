@@ -154,6 +154,14 @@ Gelesen in: `regeln/kerbe.gd`
 | `schamane_heilung` | 8 | – | `regeln/kerbe.gd` |
 | `spaeher_weit` | ja | – | `regeln/kerbe.gd` |
 
+### kerbe.vorschlag
+
+Gelesen in: `regeln/kerbe.gd`
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `ausweich_richtungen` | 16 | – | `regeln/kerbe.gd` |
+
 ### kerbe.rechnung
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
