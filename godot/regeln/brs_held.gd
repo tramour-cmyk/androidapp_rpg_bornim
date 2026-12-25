@@ -37,7 +37,7 @@ var ausruestung := {}              # Platz -> Gear
 ## Zweite Waffe des Kampfes (Chef 25.12., Daumen auf „B“: der Spieler wählt sie im Ausrüstungsbild, jede Art erlaubt): ein eigener
 ## Platz neben der Ausrüstung, null = keine. Sie gibt keine Boni (steht nicht in [ausruestung]); im Kampf: aufruf.gd ersatzwaffe
 const ZWEITE := "ZWEITE"
-var zweite = null
+var zweite: Variant = null
 var kapitel := 1                   # begrenzt die Boni der Ausruestung (Hero.chapter)
 var geuebt := {}                   # Fertigkeit -> Wert, wie er sie seither geuebt hat (Zustand.fert „werte“)
 
