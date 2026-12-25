@@ -3,15 +3,21 @@ extends SceneTree
 # unter die Bäume zurück“; Bello 24.12.: Unterstand Bäume). Regeln in skripte/leute.gd (unterstand_pruefe, unterstand_platz,
 # unterstand_schritt), Zahlen in daten/wetter.json „unterstand“.
 # Prüft im Dorf, Held weit weg: trocken bleibt jedes Huhn an seinem Platz, auch bei einer Regenstärke zwischen bis_stand und
-# ab_stand; bei Regen läuft jedes rennend auf eine eigene freie Tierkachel neben einem Baum und bleibt dort, auch wenn der Regen
+# ab_stand; bei Regen läuft jedes rennend auf eine eigene freie Tierkachel unter der Krone eines Baums aus den Daten (höchstens
+# krone_kacheln vom Stamm), die Hühner eines Baums stehen dicht beieinander und still (Stehen, kein Picken), auch wenn der Regen
 # auf einen Wert zwischen bis_stand und ab_stand nachlässt; hört er auf, geht jedes zurück in seinen Streifen. Jedes Bild: kein
-# Huhn steht auf Gesperrtem oder außerhalb des Tierbodens (keine Wand, kein Zaun, kein Wasser), keines auf der Kachel eines anderen.
+# Huhn steht auf Gesperrtem oder außerhalb des Tierbodens (keine Wand, kein Zaun, kein Wasser), keines kommt einem anderen näher
+# als DURCH_M (liefe durch ihn hindurch).
 # Gegenprobe (am Rechner): ohne den Ruf unterstand_pruefe in leute.gd _process wird der Test rot.
 # Ausgabe „HUEHNERREGENW3 n Fehler“, Ende 1 bei Fehlern.
 #   ~/godot/godot --headless --path . -s res://tests/huehner_regen_w3.gd
 
 const SCHNELL := 8.0                   # die Uhr des Tests läuft so viel schneller
 const GANG_OHNE_MODELL := 0.25        # m/s, nur am Rechner ohne Kaufmodelle
+# so nah (m, Körpermitten) kommt kein Huhn einem anderen oder einem Bewohner: darunter liefe es durch ihn hindurch. Die Gleichheit
+# der Kachel taugt als Maß nicht: wer schräg tritt, streift die Ecke der Nachbarkachel (gemessen 1,2 m Abstand)
+const DURCH_M := 0.35
+var naechster := INF
 const HELD := Vector2i(28, 28)         # Dorf, vier Kacheln westlich des Heus
 var spiel
 var fehler := 0
@@ -35,7 +41,12 @@ func bild(regen: float) -> void:
 	for h in huehner():
 		if not Leute.tierboden(k, h.kachel): verstoesse.append("%s auf %s (%s)" % [h.daten["id"], h.kachel, k.zeichen(h.kachel)])
 		for l in spiel.leute.get_children():
-			if l is Leute and l != h and l.da and not l.drinnen and l.kachel == h.kachel: verstoesse.append("%s und %s auf %s" % [h.daten["id"], l.daten["id"], h.kachel])
+			if not (l is Leute) or l == h or not l.da or l.drinnen: continue
+			var m := Vector2(h.position.x - l.position.x, h.position.z - l.position.z).length()
+			naechster = minf(naechster, m)
+			if m < DURCH_M:
+				verstoesse.append("%s (Kachel %s, Ziel %s) und %s (Kachel %s, Ziel %s) nur %.2f m auseinander bei Regen %.2f" % [h.daten["id"], h.kachel, h.ziel,
+					l.daten["id"], l.kachel, l.ziel, m, regen])
 
 ## läuft, bis fertig() wahr ist, höchstens s Sekunden der Testuhr; gibt die verbrauchten Sekunden zurück, -1: nicht fertig
 func warte(regen: float, s: float, fertig: Callable) -> float:
@@ -45,13 +56,14 @@ func warte(regen: float, s: float, fertig: Callable) -> float:
 		if fertig.call(): return (Time.get_ticks_msec() - ab) * 0.001 * SCHNELL
 	return -1.0
 
-func baeume_um(k: Karte, t: Vector2i, art: String) -> int:
-	var n := 0
-	for dy in range(-1, 2):
-		for dx in range(-1, 2):
-			var z := k.zeichen(t + Vector2i(dx, dy))
-			if k.kacheln.has(z) and String(k.kacheln[z]["name"]) == art: n += 1
-	return n
+## der Baum aus den Daten (wetter.json unterstand.baeume), der t am nächsten ist: [Kachel, Abstand in Kacheln]
+func baum_bei(u: Dictionary, k: Karte, t: Vector2i) -> Array:
+	var best := [Vector2i(-1, -1), INF]
+	for b in u.get("baeume", {}).get(k.id, []):
+		var bk := Vector2i(int(b[0]), int(b[1]))
+		var d := Vector2(t - bk).length()
+		if d < float(best[1]): best = [bk, d]
+	return best
 
 func _lauf() -> void:
 	var leer := not DirAccess.dir_exists_absolute("res://daten/dorftiere")
@@ -106,11 +118,22 @@ func _lauf() -> void:
 		return alle.all(func(h): return h.unter and h.kachel == h.heim and h.ziel.x < 0)
 	var t := await warte(voll, 60.0, da)
 	pruefe(t >= 0.0, "Regen: alle Hühner stehen am Unterstand (nach %.1f s)" % t)
+	var krone := float(u["krone_kacheln"])
+	var gruppen := {}                   # Baum -> Hühner darunter
 	for h in alle:
-		print("HUEHNERREGENW3 %s: Platz %s -> Unterstand %s, %d Kacheln %s ringsum, steht auf %s%s" % [h.daten["id"], platz[h][0], h.heim,
-			baeume_um(k, h.heim, art), art, h.kachel, "" if t >= 0.0 else " (unter %s, Ziel %s, wartet %.1f s, Flucht %s, zu sehen %s)" % [h.unter,
+		var b := baum_bei(u, k, h.heim)
+		if not gruppen.has(b[0]): gruppen[b[0]] = []
+		gruppen[b[0]].append(h)
+		print("HUEHNERREGENW3 %s: Platz %s -> Unterstand %s, %.2f Kacheln vom Baum %s (%s), steht auf %s%s" % [h.daten["id"], platz[h][0], h.heim,
+			b[1], b[0], k.zeichen(b[0]), h.kachel, "" if t >= 0.0 else " (unter %s, Ziel %s, wartet %.1f s, Flucht %s, zu sehen %s)" % [h.unter,
 			h.ziel, h.warte, h.flucht, h.visible]])
-	pruefe(alle.all(func(h): return h.unter and baeume_um(k, h.heim, art) > 0), "Regen: jeder Unterstand liegt neben einem Baum (%s)" % art)
+	pruefe(alle.all(func(h): return h.unter and float(baum_bei(u, k, h.heim)[1]) <= krone), "Regen: jeder Unterstand liegt unter der Krone eines Baums aus den Daten (höchstens %.1f Kacheln vom Stamm)" % krone)
+	pruefe(gruppen.keys().all(func(b): return k.kacheln.has(k.zeichen(b)) and String(k.kacheln[k.zeichen(b)]["name"]) == art), "Daten: jeder genannte Baum ist eine Kachel der Art %s" % art)
+	var dicht := true
+	for b in gruppen:
+		for h in gruppen[b]:
+			if gruppen[b].size() > 1 and not gruppen[b].any(func(o): return o != h and maxi(absi(o.heim.x - h.heim.x), absi(o.heim.y - h.heim.y)) <= 1): dicht = false
+	pruefe(dicht, "Regen: die Hühner eines Baums stehen dicht beieinander (jedes hat einen Nachbarn auf der Nachbarkachel): %s" % [gruppen.keys().map(func(b): return "%s: %d" % [b, gruppen[b].size()])])
 	pruefe(alle.all(func(h): return Leute.tierboden(k, h.heim)), "Regen: jeder Unterstand ist freier Tierboden")
 	var eigene := {}
 	for h in alle: eigene[h.heim] = true
@@ -119,9 +142,15 @@ func _lauf() -> void:
 	pruefe(not gewechselt.is_empty(), "Regen: Hühner haben den Platz gewechselt: %d von %d" % [gewechselt.size(), alle.size()])
 	pruefe(gewechselt.all(func(h): return rannte.has(h)), "Regen: wer den Platz wechselt, rennt dorthin (%d)" % rannte.size())
 
-	# 3. es regnet weiter, dann lässt es nach bis zwischen bis_stand und ab_stand: sie bleiben
-	await warte(voll, 8.0, func(): return false)
+	# 3. es regnet weiter, dann lässt es nach bis zwischen bis_stand und ab_stand: sie bleiben, still und ohne Picken
+	var pickt := {}
+	await warte(voll, 3.0, func(): return false)   # wer eben ankam, hört auf zu picken
+	await warte(voll, 8.0, func():
+		for h in alle:
+			if h.pause != "Stehen": pickt[h.daten["id"]] = h.pause
+		return false)
 	pruefe(alle.all(func(h): return h.unter and h.kachel == h.heim), "Regen hält an: alle bleiben am Unterstand")
+	pruefe(pickt.is_empty(), "Regen hält an: alle stehen still (Stehen), keines pickt: %s" % pickt)
 	await warte(zwischen, 6.0, func(): return false)
 	pruefe(alle.all(func(h): return h.unter and h.kachel == h.heim), "Regen lässt nach auf %.2f (über bis_stand %.2f): alle bleiben" % [zwischen, bis])
 
@@ -132,7 +161,7 @@ func _lauf() -> void:
 	pruefe(alle.all(func(h): return not h.unter_eile), "Regen vorbei: keines rennt mehr")
 
 	# 5. unterwegs nie auf Gesperrtem und nie auf der Kachel eines anderen
-	pruefe(verstoesse.is_empty(), "kein Huhn auf Wand, Zaun, Wasser, Weg oder der Kachel eines anderen: %d Verstöße %s" % [verstoesse.size(), verstoesse.slice(0, 3)])
+	pruefe(verstoesse.is_empty(), "kein Huhn auf Wand, Zaun, Wasser oder Weg und keines durch einen anderen hindurch (nächster Abstand %.2f m, Grenze %.2f m): %d Verstöße %s" % [naechster, DURCH_M, verstoesse.size(), verstoesse.slice(0, 3)])
 	Engine.time_scale = 1.0
 	Wetter.stand = 0.0
 	print("HUEHNERREGENW3 %d Fehler" % fehler)

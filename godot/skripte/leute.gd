@@ -184,8 +184,9 @@ const WACHSAM := 2.5                   # s (MapHen: WARY 2500 ms)
 const FLUCHT_TEMPO := 1.3              # Rennen etwas schneller als gebacken
 var flucht := false                    # rennt gerade vor dem Helden weg (klang.gd: Gackern, Flügel)
 # W3 Hühner im Regen (Release-Plan Block A; Altquelle LISTE-ABGLEICH-ALT Zeile 49, MapHen.kt: „bei Regen … ziehen sie sich unter die
-# Bäume zurück“; Bello 24.12.: Unterstand Bäume): regnet es stark genug, verlegt das Huhn seinen Platz (heim) auf eine freie
-# Tierkachel neben einem Baum und rennt dorthin, bleibt dort, bis der Regen endet, und geht dann zurück. Vor dem Helden flieht es
+# Bäume zurück“; Bello 24.12.: Unterstand Bäume; 25.12.: unter die Krone, dicht beieinander, still): regnet es stark genug, verlegt
+# das Huhn seinen Platz (heim) auf eine freie Tierkachel unter der Krone, so nah am Stamm wie möglich, rennt dorthin, steht dort
+# still, bis der Regen endet, und geht dann zurück. Vor dem Helden flieht es
 # weiter wie sonst (591), nur um den Unterstand. Regeln und Zahlen in daten/wetter.json „unterstand“
 var unter := false                     # steht oder läuft zum Unterstand; heim ist der Platz am Baum
 var unter_heim := Vector2i.ZERO        # sein Platz im Trockenen (heim vor dem Regen)
@@ -1205,10 +1206,10 @@ func unterstand_pruefe(dt: float) -> void:
 		unter_zurueck = true
 	warte = zufall.randf_range(float(z[0]), float(z[1]))
 
-## W3: steht auf t ein anderer (auch im Nebel) oder hat ein anderer dort seinen Unterstand?
+## W3: steht auf t ein anderer (auch im Nebel)? Ein nur vergebener, noch leerer Unterstand ist kein Hindernis
 func unterstand_besetzt(t: Vector2i) -> bool:
 	for l in get_parent().get_children():
-		if l is Leute and l != self and l.da and not l.drinnen and ((l.kachel == t and l.ziel.x < 0) or (l.unter and l.heim == t)): return true
+		if l is Leute and l != self and l.da and not l.drinnen and l.kachel == t and l.ziel.x < 0: return true
 	return false
 
 ## W3: Kacheln, die das Tier von a aus über Tierboden in höchstens weit Schritten erreicht, um jeden herum, der steht (um_andere):
@@ -1226,27 +1227,40 @@ func tier_feld(a: Vector2i, weit: int, um_andere := true) -> Dictionary:
 			offen.append(n)
 	return feld
 
-## W3: der Platz am Unterstand: erreichbare Tierkachel mit den meisten Kacheln der Art u.kachel ringsum, bei Gleichstand die
-## nächste; nicht der Platz eines anderen. (-1, -1), wenn es in Reichweite keinen gibt
-func unterstand_platz(u: Dictionary) -> Vector2i:
-	var art := String(u["kachel"])
-	var feld := tier_feld(kachel, int(u["weit_kacheln"]))
-	var best := Vector2i(-1, -1)
-	var best_n := 0
-	for t in feld:
-		var n := 0
-		for dy in range(-1, 2):
-			for dx in range(-1, 2):
+## W3: so weit (Kacheln) ist t vom nächsten Unterstand: von den Bäumen, die daten/wetter.json für diesen Ort nennt (der Spieler
+## sieht die Gruppe dort aus der Grundansicht), sonst von der nächsten Kachel der Art u.kachel; INF: keiner unter der Krone
+func unterstand_weit(u: Dictionary, t: Vector2i) -> float:
+	var krone := float(u["krone_kacheln"])
+	var best := INF
+	var liste: Array = u.get("baeume", {}).get(karte.id, [])
+	if not liste.is_empty():
+		for b in liste: best = minf(best, Vector2(t - Vector2i(int(b[0]), int(b[1]))).length())
+	else:
+		var art := String(u["kachel"])
+		var r := int(ceilf(krone))
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
 				var z := karte.zeichen(t + Vector2i(dx, dy))
-				if karte.kacheln.has(z) and String(karte.kacheln[z]["name"]) == art: n += 1
-		if n == 0 or n < best_n or (n == best_n and int(feld[t][0]) >= int(feld[best][0])): continue
+				if karte.kacheln.has(z) and String(karte.kacheln[z]["name"]) == art: best = minf(best, Vector2(dx, dy).length())
+	return best if best <= krone else INF
+
+## W3: der Platz am Unterstand: erreichbare freie Tierkachel unter der Krone, so nah am Stamm wie möglich (so stehen die Hühner
+## dicht beieinander), bei Gleichstand die nächste; nicht der Platz eines anderen. (-1, -1), wenn es in Reichweite keinen gibt
+func unterstand_platz(u: Dictionary) -> Vector2i:
+	# ohne Umweg um die anderen: unter der Krone ist es eng, wer vorn steht, rückt auf (unterstand_schritt tauscht die Plätze)
+	var feld := tier_feld(kachel, int(u["weit_kacheln"]), false)
+	var best := Vector2i(-1, -1)
+	var best_w := INF
+	for t in feld:
+		var w := unterstand_weit(u, t)
+		if w == INF or w > best_w or (w == best_w and int(feld[t][0]) >= int(feld[best][0])): continue
 		var vergeben := false
 		for l in get_parent().get_children():
 			# auch wer im Nebel nicht zu sehen ist: sonst stünden drei Hühner auf einer Kachel, wenn der Held hinkommt
 			if l is Leute and l != self and l.da and not l.drinnen and (l.heim == t or (l.kachel == t and l.unterstand_regeln().is_empty())): vergeben = true
 		if vergeben: continue
 		best = t
-		best_n = n
+		best_w = w
 	return best
 
 ## W3: ein Schritt über Tierboden auf dem kürzesten Weg nach heim; true, solange das Tier noch unterwegs ist
@@ -1264,8 +1278,12 @@ func unterstand_schritt() -> bool:
 		# Unterstand steht, den Platz tauschen (es rückt auf, dieses nimmt seinen); sonst ein neuer Platz, der zu erreichen ist
 		warte = float(u["pruef_s"])
 		if not unter:
-			# auf dem Rückweg versperrt: in seinem Streifen ist es daheim, sonst wartet es
-			if absi(kachel.x - heim.x) + absi(kachel.y - heim.y) <= streifen_n: unter_zurueck = false
+			# auf dem Rückweg versperrt: es wartet, bis die vor ihm den Gang frei machen; kehrt sonst keiner mehr zurück, ist es in
+			# seinem Streifen daheim
+			var andere := false
+			for l in get_parent().get_children():
+				if l is Leute and l != self and l.unter_zurueck: andere = true
+			if not andere and absi(kachel.x - heim.x) + absi(kachel.y - heim.y) <= streifen_n: unter_zurueck = false
 			return true
 		var offen := tier_feld(heim, int(u["weg_kacheln"]), false)
 		var t := kachel
@@ -1293,6 +1311,13 @@ func unterstand_schritt() -> bool:
 
 func streife() -> void:
 	if unterstand_schritt(): return   # W3
+	if unter:
+		# W3: am Unterstand steht es still und pickt nicht, bis der Regen endet (eine Sitzhaltung hat das Huhn nicht)
+		warte = float(unterstand_regeln()["pruef_s"])
+		if pause != "Stehen":
+			pause = "Stehen"
+			ruhe_bis = -1.0
+		return
 	warte = zufall.randf_range(1.5, 4.0)
 	if daten.has("tier"):
 		var tp: Array = TIERPAUSE.get(String(daten["tier"]), [1.5, 4.0, 0.5])
