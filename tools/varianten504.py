@@ -54,5 +54,5 @@ zeilen = ['class_name Varianten',
           '# STORY-VARIANTEN-K1.md und -K1-WALD.md, ERZEUGT von tools/varianten504.py; nicht von Hand ändern. „w“: nur Wiederholung',
           '# (Wortlaut 1 nur beim ersten Mal); „v“: Wortlaute ab 2 bzw. W1–W3, je Wortlaut Sprechblasen [de, en].',
           'const V := ' + json.dumps(alle, ensure_ascii=False, indent='\t').replace('\n', '\n')]
-open(ZIEL, 'w', encoding='utf-8').write('\n'.join(zeilen) + '\n')
-print('VARIANTEN', len(alle), 'Marken,', sum(len(d['v']) for d in alle.values()), 'Wortlaute ->', os.path.relpath(ZIEL))
+open(ZIEL, 'w', encoding='utf-8', newline='\n').write('\n'.join(zeilen) + '\n')
+print('VARIANTEN', len(alle), 'Marken,', sum(len(d['v']) for d in alle.values()), 'Wortlaute ->', os.path.relpath(ZIEL).replace(os.sep, '/'))
