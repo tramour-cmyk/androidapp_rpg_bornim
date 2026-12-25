@@ -68,13 +68,13 @@
     ]
    },
    "umgebung": 0.22,
-   "mond_kraft": 0.9,
+   "mond_kraft": 1.6,
    "mond_schatten": true,
    "fenster_kraft": 2.5,
    "fenster_reich": 1.6,
-   "laterne_kraft": 9.0,
-   "laterne_reich": 6.5,
-   "laterne_abfall": 0.6,
+   "laterne_kraft": 7.0,
+   "laterne_reich": 4.4,
+   "laterne_abfall": 1.0,
    "laterne_schatten": false,
    "belichtung": 1.05,
    "hof": [
