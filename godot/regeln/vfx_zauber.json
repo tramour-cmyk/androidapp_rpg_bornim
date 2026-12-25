@@ -178,6 +178,16 @@
    {"roll_deg": -56.0, "hw_mul": 0.70, "y_off": 0.15, "lw": 0.68},
    {"roll_deg": 4.0,   "hw_mul": 1.06, "y_off": 0.17, "lw": 0.92}
   ],
+  "shader": {
+   "farbe_kern": [1.05, 0.74, 0.26],
+   "farbe_mantel": [1.0, 0.26, 0.02],
+   "farbe_saum": [0.62, 0.06, 0.0],
+   "kern_breite": 0.34,
+   "kern_deckung": 0.22,
+   "saum_ab": 0.42,
+   "staerke": 1.38,
+   "deckung": 1.0
+  },
   "bodenlicht": {
    "y_off_m": 0.025,
    "u_segs": 10,

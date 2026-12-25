@@ -452,6 +452,15 @@ func _build_burning_hands(rng: RandomNumberGenerator, reg: Dictionary) -> void:
 	_mat_main.shader = SH_FAN
 	_mat_main.set_shader_parameter("arrive_share", arrive_share)
 	_mat_main.set_shader_parameter("flame_end", flame_end)
+	# Glutfarben und Deckung des Faecher-Shaders aus der Wertedatei (keine Zahl doppelt im Shader)
+	var sh_cfg: Dictionary = cfg["shader"] as Dictionary
+	for sk: String in sh_cfg:
+		var sv: Variant = sh_cfg[sk]
+		if sv is Array:
+			var sc: Color = _color3(sv as Array)
+			_mat_main.set_shader_parameter(sk, Vector3(sc.r, sc.g, sc.b))
+		else:
+			_mat_main.set_shader_parameter(sk, float(sv))
 	_mesh_main = MeshInstance3D.new()
 	_mesh_main.mesh = st.commit()
 	_mesh_main.material_override = _mat_main
