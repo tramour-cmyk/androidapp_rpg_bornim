@@ -1008,8 +1008,12 @@ for n in K.get('leute', []):
     stelle(P, 'Stool', p, 0, (0.9, 0.9, st['sitz_cm'] / ms.z))
     tc, tr = c + int(d.x), r - int(d.y)
     if ch(tc, tr) == 'Y':   # Krug auf der Platte, eine Handbreit hinter der Kante zu ihm
+        # Chef 25.12. (Testbuild 333: vor ihm ein Krug, in der Hand erschien ein zweiter): der Krug ist ein eigenes Netz Klein_Krug_<id>,
+        # das Spiel hebt genau ihn (feuerhaende.gd trinken_sitz); leute.json sitzt krug_cm [vor, quer]: von der Kante in den Tisch,
+        # quer zu seiner Linken (negativ: zur Rechten, wo die Trinkhand hinreicht)
         rand = mitte(tc, tr) - d * (TS / 2 - 7)
-        stelle(P, 'Mug', rand + d * 16 + Vector((-d.y, d.x, 0)) * 8 + Vector((0, 0, 76.0)), 200)
+        kv, kq = st.get('krug_cm', (16, 8))
+        stelle(part('Klein_Krug_' + n['id']), 'Mug', rand + d * kv + Vector((-d.y, d.x, 0)) * kq + Vector((0, 0, 76.0)), 200)
     if n['id'] == 'borin':   # sein Hammer an der Tischkante (alt 55.2), neben dem Hocker zum Tisch hin
         q0 = p + d * 30 + Vector((-d.y, d.x, 0)) * 30; q1 = p + d * 38 + Vector((-d.y, d.x, 0)) * 6 + Vector((0, 0, 70))
         zylinder(P, q0, 2.5, (q1 - q0).length, 6, lambda p_, n_: sc(DUNKEL, 0.9), 'holz', achse=q1 - q0)

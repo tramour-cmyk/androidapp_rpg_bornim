@@ -491,6 +491,7 @@ func setze_sitzen() -> void:
 	kopf_dreher = KopfDreher.new()
 	kopf_dreher.vor = vor
 	sk.add_child(kopf_dreher)
+	if feuerhaende: feuerhaende.krug_name = "Klein_Krug_" + String(daten.get("id", ""))   # sein Krug auf dem Tisch (raum.py)
 
 func sitzen(dt: float) -> void:
 	# Chef 25.12., 17:00 (👍 auf Telegram, Nachricht 6124 „Frage zu Borin im Gasthaus“): wer sitzt und eine Sitz-Ruhe hat, schaut erst her, wenn der Held so nah steht wie in
