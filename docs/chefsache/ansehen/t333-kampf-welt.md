@@ -1,5 +1,6 @@
-# Kampf und Welt · Build 333 · Version folgt · Rückläufer aus 332, neue Waffen, Gasthaus, Dorf, Wald, Regen · PR folgt
-Kampf und Welt · Gemini-Kampf, Offenbach, Rostock, Kassel, Stuttgart · Bau · Stuttgart · 25.12., 12:51 · APK folgt
+# Kampf und Welt · Build 333 · 0.348.998 · Rückläufer aus 332, neue Waffen, Gasthaus, Dorf, Wald, Regen · ohne PR (Bau von main)
+Kampf und Welt · Gemini-Kampf, Offenbach, Rostock, Kassel, Stuttgart · Bau · Stuttgart · 25.12., 14:14 · [APK](https://github.com/tramour-cmyk/androidapp_rpg_bornim/actions/runs/51780837610/artifacts/17846433721) · Datei bornim-build-333-0.348.998.apk
+Rot, bekannt, nicht melden: dreh_1072, dreh_2065, blick_2179 – Gegner drehen sich manchmal nicht ganz zum Ziel; wolf_mess_438, ausholen_1000 – messen nur, sperren nicht. Wackelig (neben anderen Tests rot, allein grün): schild_406, stehen_973, tausch_2071. Sonst alles grün. Lauf 51780837610.
 
 Gegengelesen: Bello, 25.12., an 3ca473f39c; Auflage: Hinweis zur Waffenform in 333.2, 333.5 und 333.6.
 
