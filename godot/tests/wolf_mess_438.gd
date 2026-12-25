@@ -111,6 +111,7 @@ func _run() -> void:
 			print("kein Kampf")
 			quit(1)
 			return
+		kf.ui.uhr = func() -> int: return int(Engine.get_process_frames() * 1000.0 / 30.0)     # feste Bild-Uhr wie dreh_1072/dreh_2065 (kampfort.gd:2059)
 		kf.mars.find("merc").auto = true
 		kf.mars.set_autopilot(true)
 		if not kf.busy:
