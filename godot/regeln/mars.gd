@@ -330,7 +330,7 @@ class Fighter:
 	var trank := {}     # 2.3c: wirkende Kampftränke (Steinhaut, Berserkertrank): Regel aus werte.json „kampftraenke“ -> {runden, wirkung}
 	var bann_genutzt := false
 	var wund_genutzt := 0     # 1292 A: so oft hat er in diesem Kampf Wundsegen gesprochen oder als Gebet geheilt
-	var gewirkt := {}     # Zauber und Kampfhandlungen dieses Kampfs: Kennung -> wie oft (kampfuebung.gd: Übung ohne Meldung mit Wurf)
+	var gewirkt := {}     # Zauber ohne Wurf, die in diesem Kampf gewirkt haben: Kennung -> wie oft (kampfuebung.gd: Übung der Schule)
 	var naechster := 0.0
 	var abstand := false
 	var schildwall := false
@@ -1636,7 +1636,6 @@ func _again(f: Fighter, t: Fighter, weapon: bool):
 
 func _use_skill(f: Fighter, s: String, t) -> void:
 	var sk: Dictionary = skills[s]
-	f.gewirkt[s] = int(f.gewirkt.get(s, 0)) + 1
 	match sk.cost:
 		"SPELL_POINTS":
 			f.sp -= int(sk.amount)
@@ -1685,6 +1684,8 @@ func _brs_wirke(f: Fighter, s: String, t) -> void:
 			var streu: float = (1.0 - st) + 2.0 * st * float(dice.randf()) if st > 0.0 and dice != null else 1.0
 			var n := mini(t.max_hp - t.hp, roundi((float(z.heilung) + float(f.b.werte.get("wille", 0))) * (1.0 + fert / 100.0) * streu))
 			t.hp += n
+			if n > 0:     # Übung nur, wenn er heilt
+				f.gewirkt[s] = int(f.gewirkt.get(s, 0)) + 1
 			if f == t:
 				_say(fmt(X.MSG72_HEALSSELF, lang, [f.name(lang), n]), f.id, t.id, 0, null, false, false, "HEAL")
 			else:
@@ -1692,6 +1693,8 @@ func _brs_wirke(f: Fighter, s: String, t) -> void:
 		"Z_HAUT", "Z_BANN":
 			f.schutz += float(z.ruestung) * (1.0 + fert * float(k["ruestungsfertigkeit_im_abzug_je_punkt"]))
 			if s == "Z_BANN":
+				if not f.bann_genutzt:     # Übung nur beim ersten Mal im Kampf (einmal je Kampf, aim_at)
+					f.gewirkt[s] = int(f.gewirkt.get(s, 0)) + 1
 				f.bann_genutzt = true
 		"Z_BEISTAND":
 			f.beistand = int(z.get("runden", 4))

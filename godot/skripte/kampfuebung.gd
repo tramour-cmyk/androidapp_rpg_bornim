@@ -7,13 +7,20 @@ extends RefCounted
 # Bewaehrungsprobe (BrsFertigkeit.nach_sieg). Uebung je Schlag sichtbar im Kampf uebernimmt Jerry nach t272.
 
 const BrsKampf = preload("res://regeln/brs_kampf.gd")
+const Mars = preload("res://regeln/mars.gd")
 
-## Zauber des MARS (mars.FX) -> Schule des BRS
-const SCHULE := {"FIRE_BOLT": "Evokation", "MISSILES": "Evokation", "RAYS": "Evokation", "FIREBALL": "Evokation",
-	"BURNING_HANDS": "Evokation", "SACRED_FLAME": "Evokation", "HEAL": "Heilmagie", "BLESS": "Schutzmagie"}
+## Schule des Zaubers mit Schaden, dessen Bild [fx] ist (mars.gd ZAUBER_FX), aus werte.json „zauber“; "" ohne einen solchen. Bello
+## 25.12.: vorher stand die Schule hier je Bild, und der Gleißstrahl (Heilmagie, DESIGN-BRS.md) übte Evokation
+static func schule_von(fx: String) -> String:
+	for s: String in Mars.ZAUBER_FX:
+		if String(Mars.ZAUBER_FX[s]) == fx:
+			var z: Dictionary = BrsKampf.w()["zauber"].get(String(Mars.ZAUBER[s]), {})
+			if z.has("schaden"):
+				return str(z["schule"])
+	return ""
 
 ## Zauber ohne Schaden, die beim Wirken ihre Schule üben, wie tools/sim444/sim.py kampf (Bannschild, Wundsegen): einmal je Wirken,
-## mit der Stufe des Gegners. Bello 25.12.: vorher stiegen Heil- und Schutzmagie nie (Heilung hing am Feld „cls“, das das Blatt des
+## mit der Stufe des Gegners, und nur, wenn der Zauber wirkt (mars.gd _brs_wirke: Wundsegen heilt, Bannschild zum ersten Mal). Bello 25.12.: vorher stiegen Heil- und Schutzmagie nie (Heilung hing am Feld „cls“, das das Blatt des
 ## Helden nicht hat; Bannschild meldet im Kampf nichts). Die Schule steht in werte.json „zauber“
 const WIRKEN_UEBT := ["Z_WUND", "Z_BANN"]
 
@@ -62,7 +69,7 @@ static func benutzt(e: Dictionary, b: Dictionary, lage: Dictionary) -> Array:
 		return []
 	if e.get("actor") == "hero" and e.get("target") != null and e.get("target") != "hero":
 		if not (schaden > 0 or (wurf and bool(roll[4]))): return []
-		if spell != null: return [SCHULE[spell]] if SCHULE.has(spell) else []
+		if spell != null: return [schule_von(str(spell))] if schule_von(str(spell)) != "" else []
 		return [str(lage["waffe"])]
 	if e.get("target") == "hero" and bool(lage.get("feind", false)):
 		if schaden > 0:

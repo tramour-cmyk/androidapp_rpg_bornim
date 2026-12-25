@@ -401,7 +401,7 @@ Gelesen in: `regeln/mars.gd`, Sim.
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `schule` | Evokation | – | `regeln/brs_held.gd`, `regeln/kerbe.gd`, +2, Sim. |
-| `schaden` | 5 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +2, Sim. |
+| `schaden` | 5 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +3, Sim. |
 | `kosten` | 3 | – | `regeln/kerbe.gd`, `regeln/mars.gd`, Sim. |
 | `art` | zauber | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +3, Sim. |
 | `typ` | – | – | `regeln/kerbe.gd`, `regeln/mars.gd`, Sim. |

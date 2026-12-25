@@ -5,6 +5,8 @@ extends SceneTree
 # Regel wie tools/sim444/sim.py kampf (Bannschild, Wundsegen): ein gewirkter Zauber ohne Schaden übt seine Schule einmal
 # (werte.json „ueben“ uebung_je_benutzung), mal dem Faktor für die Stufe des Gegners.
 # Der Held ist ein Klosterschüler (Wundsegen); den Bannschild bekommt er für den Test in die Hand, Mana ebenso.
+# Dazu: Übung nur, wenn der Zauber wirkt (Wundsegen bei vollem Leben und ein zweiter Bannschild zählen nicht), und ein Treffer mit
+# dem Gleißstrahl übt Heilmagie (Schule aus werte.json; vorher Evokation nach dem Bild).
 # Aufruf im Ordner godot: --headless -s res://tests/uebung_heil_schutz.gd   (Ende 0 = alles richtig)
 
 const BrsKampf = preload("res://regeln/brs_kampf.gd")
@@ -22,6 +24,11 @@ func pruefe(was: String, gut: bool, wie := "") -> void:
 func _lauf() -> void:
 	Engine.time_scale = 30.0
 	Sprache.setze("de")
+	var treffer := {"actor": "hero", "target": "foe1", "damage": 6, "roll": ["BRS", 30, 0, 60, true], "spell": "SACRED_FLAME", "cue": null}
+	var lage0 := {"waffe": "Stumpfe Waffen", "in_hand": true, "art": "nah", "feind": true}
+	pruefe("Gleißstrahl übt Heilmagie", Kampfuebung.benutzt(treffer, {}, lage0) == ["Heilmagie"], str(Kampfuebung.benutzt(treffer, {}, lage0)))
+	treffer["spell"] = "FIRE_BOLT"
+	pruefe("Funkenpfeil übt Evokation", Kampfuebung.benutzt(treffer, {}, lage0) == ["Evokation"], str(Kampfuebung.benutzt(treffer, {}, lage0)))
 	var spiel: Variant = load("res://spiel.tscn").instantiate()
 	root.add_child(spiel)
 	for i in 5: await process_frame
@@ -48,6 +55,9 @@ func _lauf() -> void:
 	for s: String in ZAUBER: kosten += int(BrsKampf.w()["zauber"][m.ZAUBER[s]]["kosten"])
 	held.max_sp = maxi(held.max_sp, kosten)
 	held.sp = held.max_sp
+	m._brs_wirke(held, "Z_WUND", held)     # bei vollem Leben: heilt nichts, übt nichts
+	pruefe("Wundsegen bei vollem Leben übt nicht", int(held.gewirkt.get("Z_WUND", 0)) == 0, "gezählt %d" % int(held.gewirkt.get("Z_WUND", 0)))
+	held.wund_genutzt = 0
 	held.hp = held.max_hp / 2     # verwundet, damit Wundsegen etwas heilt
 	var offen: Array = ZAUBER.duplicate()
 	var gewirkt := []
@@ -73,6 +83,8 @@ func _lauf() -> void:
 		elif f != null and f.side == "PARTY":
 			var ts: Array = m.targets(f)
 			k.order(["attack", ts[0].id] if not ts.is_empty() else ["wait"])
+	m._brs_wirke(held, "Z_BANN", held)     # zum zweiten Mal im Kampf: übt nicht noch einmal
+	pruefe("zweiter Bannschild übt nicht", int(held.gewirkt.get("Z_BANN", 0)) == 1, "gezählt %d" % int(held.gewirkt.get("Z_BANN", 0)))
 	var ausgang := String(m.outcome)
 	k.finish()
 	while spiel.kampf != null and n < BILDER_HOECHSTENS:
