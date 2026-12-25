@@ -7,7 +7,7 @@ Name, Anschrift und Telefon kommen nie in Git (docs/firma/README.md), sondern be
 GitHub-Secrets BORNWIRE_INHABER, BORNWIRE_ANSCHRIFT (Zeilen mit "|" getrennt) und BORNWIRE_TELEFON (darf fehlen).
 Ohne sie bricht das Bauen ab; mit --entwurf stehen Platzhalter in «…» da (Vorschau).
 """
-import html, os, shutil, sys
+import hashlib, html, os, shutil, sys
 from pathlib import Path
 
 HIER = Path(__file__).resolve().parent
@@ -50,7 +50,7 @@ RAHMEN = """<!doctype html>
 {beschreibung}<link rel="icon" href="{w}bilder/favicon.ico">
 <link rel="apple-touch-icon" href="{w}bilder/zeichen-192.png">
 <link rel="alternate" hreflang="{anderslang}" href="https://bornwire.de/{anders}">
-<link rel="stylesheet" href="{w}stil.css">
+<link rel="stylesheet" href="{w}stil.css?v={stand}">
 </head>
 <body>
 
@@ -101,6 +101,8 @@ def main():
     # Bestätigungsdatei der Google Search Console (142.4): muss dauerhaft oben auf dem Server liegen
     for datei in HIER.glob("google*.html"):
         shutil.copy(datei, ziel / datei.name)
+    # Stand der Gestaltung in der Adresse: ohne ihn nimmt ein Handy nach einer Änderung noch die alte stil.css aus dem Zwischenspeicher
+    stand = hashlib.sha256((HIER / "stil.css").read_bytes()).hexdigest()[:10]
     for datei, lang, titel, quelle, anders, beschreibung in SEITEN:
         w = "../" * datei.count("/")
         inhalt = (HIER / "inhalt" / quelle).read_text(encoding="utf-8")
@@ -122,7 +124,7 @@ def main():
             sys.exit(f"{quelle}: unbekannter Platzhalter")
         fusszeile, impressum, imdatei, datenschutz, dsdatei = FUSS[lang]
         meta = f'<meta name="description" content="{html.escape(beschreibung)}">\n' if beschreibung else ""
-        seite = RAHMEN.format(lang=lang, titel=titel, w=w, anderslang="en" if lang == "de" else "de", beschreibung=meta,
+        seite = RAHMEN.format(lang=lang, titel=titel, w=w, stand=stand, anderslang="en" if lang == "de" else "de", beschreibung=meta,
                               anders=anders.replace("index.html", ""), inhalt=inhalt.rstrip(), fusszeile=fusszeile,
                               impressum=impressum, imdatei=imdatei, datenschutz=datenschutz, dsdatei=dsdatei)
         (ziel / datei).parent.mkdir(parents=True, exist_ok=True)
