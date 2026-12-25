@@ -10,6 +10,7 @@ const Mars = preload("res://regeln/mars.gd")
 const Wuerfel = preload("res://regeln/wuerfel.gd")
 const Kampfort = preload("res://kampf/kampfort.gd")
 const Aufruf = preload("res://kampf/aufruf.gd")
+const Arena = preload("res://regeln/arena.gd")
 
 const DECKUNG := 0.35
 const KOPF_FREI := 0.2      # vom oberen Drittel des hinteren höchstens so viel vom vorderen verdeckt
@@ -89,6 +90,20 @@ func _aufstellung(art: String, name_: String, plaetze: Array) -> void:
 		var fig = kf.figures[foes[i].id]
 		fig.snap_to(kf._spot_pos(fig.fighter, plaetze[i]))
 	await process_frame
+	# Chef 25.12., 10:21 (Kampfkamera im eigenen Zug): die Linse rahmt die umgestellten Figuren neu; gemessen wird, wenn sie steht
+	# (das Bild, das der Spieler in seinem Zug sieht), nicht mitten in der Fahrt
+	var warten := 0
+	while warten < 1800 and (bool(kf.kamera_faehrt) or not kf.kamera_ruht() or warten < 3):
+		await process_frame
+		warten += 1
+	_pruef("%s %s: die Kamera steht" % [art, name_], kf.kamera_ruht() and not bool(kf.kamera_faehrt), "nach %d Bildern" % warten)
+	# draußen darf nur stehen, wen die Kern-Rahmung draußen lässt; hier selbst nachgerechnet (Rolle und Abstand aus den Daten)
+	var eig: Dictionary = Kampfort.kamera_daten().get("eigen", {})
+	var held = kf.figures["hero"]
+	var d_nah := INF
+	for i in foes.size():
+		var fg = kf.figures[foes[i].id]
+		d_nah = minf(d_nah, Vector2(fg.position.x - held.position.x, fg.position.z - held.position.z).length())
 	for i in foes.size():
 		var fig = kf.figures[foes[i].id]
 		var fuss: Vector2 = kf.screen_of(fig.position)
@@ -99,6 +114,13 @@ func _aufstellung(art: String, name_: String, plaetze: Array) -> void:
 		koerper[i] = Rect2(fuss.x - halb, fuss.y - hoch, halb * 2.0, hoch)
 		print("  %s %s %s: Fuß %d,%d Höhe %d" % [art, name_, plaetze[i], fuss.x, fuss.y, hoch])
 		var sr: Rect2 = kf.scene_rect()
+		var ab: float = Vector2(fig.position.x - held.position.x, fig.position.z - held.position.z).length()
+		var darf: bool = bool(eig.get("an", false)) and ab > d_nah + float(eig.get("kern_m", INF)) and Arena.rollen(fig.fighter).has(String(eig.get("draussen_rolle", "")))
+		_pruef("%s %s %s: draußen nur, wer darf" % [art, name_, plaetze[i]], (kf.kern_draussen as Array).has(foes[i].id) == darf, "Kamera %s, nachgerechnet %s (%.1f m, nächster %.1f m)" % [
+			str((kf.kern_draussen as Array).has(foes[i].id)), str(darf), ab, d_nah])
+		if darf:     # ferner Schütze weit hinter dem nächsten Gegner: steht am Rand als Marke (randmarke_ansagen), nicht im Bild
+			print("  %s %s %s: draußen erlaubt (Rolle %s, %.1f m hinter dem nächsten Gegner)" % [art, name_, plaetze[i], String(eig.get("draussen_rolle", "")), ab - d_nah])
+			continue
 		_pruef("%s %s %s im Bild" % [art, name_, plaetze[i]], fuss.x - halb >= 0 and fuss.x + halb <= sr.size.x and fuss.y - hoch >= 0, "%d–%d von %d" % [fuss.x - halb, fuss.x + halb, sr.size.x])
 	# die Gegner nie auf Held oder Söldner (vorn links ein Stück weiter zur Mitte, SOLO_FRONT_B)
 	for hid in ["hero", "merc"]:

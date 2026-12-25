@@ -16,6 +16,9 @@ var alt := Transform3D()     # Stab: Lage der Waffe am Knochen vor der festen Fa
 var abspreiz := 0.0          # Schild (Chef 06.12., 00:1x „A“): Oberarm um so viele Grad nach außen, der Schild frei vom Körper
 var modell: Node3D = null    # Figur (vorn, außen)
 var nur_finger := false      # Schild im Kampf (06.12.): nur die Finger, die Lage hält der Satz „Sword & Shield“
+var stab_richtung_lokal := Vector3.ZERO   # Auftrag 22: Ausweichrichtung fuer Nebenhand-Stab waehrend Einhand-Zauber (aus zauber_cast.json)
+var stab_max_mass := 0.0                  # > 0: begrenzt Massstab (z. B. 1.0 fuer Zwerg-Stab waehrend Zauber)
+var stab_griff_hoch_m := 0.0              # > 0: schiebt Stab in der Faust um m nach oben (Bodenfreiheit)
 
 func _process(_dt: float) -> void:
 	var e := get_parent()
@@ -34,6 +37,10 @@ func _process_modification() -> void:
 		var kb0 := sk.get_bone_global_pose(knochen)
 		soll = (kb0.basis.orthonormalized() * alt.basis.y).normalized()
 		griff_alt = kb0 * alt.origin
+		if stab_richtung_lokal != Vector3.ZERO and modell != null:
+			var mi_s: Transform3D = sk.global_transform.affine_inverse() * modell.global_transform
+			soll = (mi_s.basis * stab_richtung_lokal).normalized()
+			griff_alt += soll * stab_griff_hoch_m
 		var ih := sk.find_bone("hand_" + seite)
 		var a0 := Tragen.faust_waffe(sk, seite, welche).basis.y.normalized()
 		if ih >= 0 and Tragen.faust_daten(welche).size() > 0:
@@ -53,6 +60,10 @@ func _process_modification() -> void:
 	var kb := sk.get_bone_global_pose(knochen)
 	var T := Tragen.bogen_waffe(sk, seite, true) if welche == "bogen" else (Tragen.schild_waffe(sk, seite) if welche == "schild" else Tragen.faust_waffe(sk, seite, welche))
 	if welche == "stab":
+		if stab_max_mass > 0.0:
+			var cur_s: float = T.basis.x.length()
+			if cur_s > stab_max_mass:
+				T.basis = T.basis.orthonormalized() * stab_max_mass
 		var a := T.basis.y.normalized()
 		T.origin += a * a.dot(griff_alt - T.origin)
 		if a.dot(soll) < 0.0: T.basis = T.basis * Basis(Vector3.RIGHT, PI)   # Modell oben bleibt oben (Kopf eines Zauberstabs)

@@ -35,8 +35,12 @@ func _lauf() -> void:
 	pruefe("noch nicht abzugeben", Auftraege.abgabe(z, "thessa"), [])
 	z.dazu("wolf_pelt", 4)
 	var c := Auftraege.abgabe(z, "thessa")
-	pruefe("Abgabe", c.map(func(x): return x["art"]), ["sagen", "sagen", "nehmen", "flagge", "gold", "geben"])
-	pruefe("Abgabe Werte", [c[2]["ding"], c[2]["anzahl"], c[3]["flagge"], c[4]["anzahl"], c[5]["ding"]], ["wolf_pelt", 3, "job_pelts_done", 60, "@gear:UNCOMMON:ARMS"])   # Umhang ruht (Chef 14.12., 22:11): statt des Pelzumhangs ein Stück für die Arme
+	# 3.3: der erste erledigte Auftrag hebt den Ruf bei Thessa, die Zeile steht nach der Flagge und vor dem Lohn
+	var arten: Array = c.map(func(x): return x["art"])
+	pruefe("Abgabe", arten, ["sagen", "sagen", "nehmen", "flagge", "kurz", "gold", "geben"])
+	if arten == ["sagen", "sagen", "nehmen", "flagge", "kurz", "gold", "geben"]:   # nur bei rechter Reihenfolge nach Platz lesen, sonst hängt der Lauf
+		pruefe("Abgabe Ruf wortgleich", Sprache.t(c[4]["text"]), Sprache.t(Geschichte.ruf_auf("thessa")))
+		pruefe("Abgabe Werte", [c[2]["ding"], c[2]["anzahl"], c[3]["flagge"], c[5]["anzahl"], c[6]["ding"]], ["wolf_pelt", 3, "job_pelts_done", 60, "@gear:UNCOMMON:ARMS"])   # Umhang ruht (Chef 14.12., 22:11): statt des Pelzumhangs ein Stück für die Arme
 	pruefe("Dank wortgleich", Sprache.t(c[1]["text"]), "Drei. Gut. Die Felle riechen noch nach Blut – das wäscht sich aus. Hier, dein Lohn. Und das hier hab ich aus dem letzten Winter. Das hält warm.")
 	pruefe("andere nicht", Auftraege.abgabe(z, "borin"), [])
 	# Menue Chronik zeigt den Auftrag mit Stand

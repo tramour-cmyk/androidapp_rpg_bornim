@@ -88,6 +88,8 @@ const WENDE_180 := 2.356                # rad (135 Grad)
 var wende_kurve := {}                   # Name -> PackedFloat32Array, Drehung in rad je Bild (30 Bilder/s) seit Beginn
 var wende := ""                         # laufende Wende
 var wende_start := 0.0                  # rotation.y beim Beginn der Wende
+var tier_platz := 0                      # Dorfhund: Index des aktuellen Platzes in daten.tier_runde
+var tier_ankunft := false                # Dorfhund: wartet am Zielplatz vor dem Hinsetzen
 var monster := false                   # 560 (Jerry): ein Monster der Geschichte (Grimmzahn, aussehen „monster:…“)
 var tritt_bis := 0                      # 1040: bis wann es beim Wenden tritt (Streuner.tritt_bis)
 const MONSTER_SIEHT := 4               # 560: Kacheln, ab denen es sich dem Helden zuwendet (herde.gd Lauerer 9i.2)
@@ -181,6 +183,17 @@ const FLUCHT_LEINE := 4                # Kacheln um heim (MapHen.LEASH)
 const WACHSAM := 2.5                   # s (MapHen: WARY 2500 ms)
 const FLUCHT_TEMPO := 1.3              # Rennen etwas schneller als gebacken
 var flucht := false                    # rennt gerade vor dem Helden weg (klang.gd: Gackern, Flügel)
+# W3 Hühner im Regen (Release-Plan Block A; Altquelle LISTE-ABGLEICH-ALT Zeile 49, MapHen.kt: „bei Regen … ziehen sie sich unter die
+# Bäume zurück“; Bello 24.12.: Unterstand Bäume; 25.12.: unter die Krone, dicht beieinander, still): regnet es stark genug, verlegt
+# das Huhn seinen Platz (heim) auf eine freie Tierkachel unter der Krone, so nah am Stamm wie möglich, rennt dorthin, steht dort
+# still, bis der Regen endet, und geht dann zurück. Vor dem Helden flieht es
+# weiter wie sonst (591), nur um den Unterstand. Regeln und Zahlen in daten/wetter.json „unterstand“
+var unter := false                     # steht oder läuft zum Unterstand; heim ist der Platz am Baum
+var unter_heim := Vector2i.ZERO        # sein Platz im Trockenen (heim vor dem Regen)
+var unter_streifen := 0                # sein Streifen im Trockenen
+var unter_eile := false                # rennt eben zum Unterstand
+var unter_zurueck := false             # geht nach dem Regen zurück auf seinen Platz
+var unter_uhr := 0.0                   # s bis zur nächsten Prüfung des Wetters
 # 1086 (Chef 13.11., 10:22, t282.9: „sagt der Text, er … rennt heim. Fakt ist, er steht ja bei mir“): wer eben heimgeschickt wurde
 # (Leute.daheim wird nicht leer), rennt gleich nach dem Gespraech sichtbar dorthin, ohne sich dem Helden noch zuzuwenden; angekommen
 # (innerhalb des Streifens) bleibt er dort wie 1108. Schneller als der rennende Held (3,68 m/s), damit er vor ihm an der Tuer ist
@@ -213,12 +226,20 @@ static func dorftiere(k: Karte, h: Node3D) -> Array:
 				for d in offen.slice(0, 2):
 					belegt[Vector2i(x, y) + d] = true
 					plaetze.append(["huhn", Vector2i(x, y) + d])
+	var runde_plaetze := {}              # Tier -> Array begehbarer Kacheln fuer einzeln=true (Dorfhund)
 	for p in DORFTIERE.get(k.id, []):
 		var t := Vector2i(int(p[1]), int(p[2]))
 		var boden_ok := Leute.tierboden_gross(k, t) if p[0] in ["rind", "ziege"] else Leute.tierboden(k, t)
 		if felle.has(p[0]) and boden_ok and not belegt.has(t):
-			belegt[t] = true
-			plaetze.append([p[0], t])
+			if bool(FigurenKatalog.figur("dorftiere", String(p[0])).get("einzeln", false)):
+				if not runde_plaetze.has(p[0]):
+					runde_plaetze[p[0]] = []
+					belegt[t] = true
+					plaetze.append([p[0], t])
+				runde_plaetze[p[0]].append([t.x, t.y])
+			else:
+				belegt[t] = true
+				plaetze.append([p[0], t])
 	var zahl := {}
 	for p in plaetze:
 		var tier: String = p[0]
@@ -226,9 +247,13 @@ static func dorftiere(k: Karte, h: Node3D) -> Array:
 		zahl[tier] = i + 1
 		var fell: String = felle[tier][i % felle[tier].size()]
 		var blicke := ["DOWN", "LEFT", "UP", "RIGHT"]
-		r.append(Leute.new(k, {"id": "%s%d" % [tier, i + 1], "x": p[1].x, "y": p[1].y, "blick": blicke[(i + p[1].x) % 4], "streifen": 2,
+		var d := {"id": "%s%d" % [tier, i + 1], "x": p[1].x, "y": p[1].y, "blick": blicke[(i + p[1].x) % 4], "streifen": 2,
 			"tier": tier, "fell": fell, "datei": "res://daten/dorftiere/kauf_%s-%s.bin" % [tier, fell],
-			"info": "res://daten/dorftiere/kauf_%s-info.json" % tier}, h))
+			"info": "res://daten/dorftiere/kauf_%s-info.json" % tier}
+		if runde_plaetze.has(tier):
+			d["tier_runde"] = runde_plaetze[tier]
+			d["tier_verhalten"] = FigurenKatalog.figur("dorftiere", tier).get("verhalten", {})
+		r.append(Leute.new(k, d, h))
 	return r
 
 static func tierboden(k: Karte, t: Vector2i) -> bool:
@@ -367,7 +392,7 @@ func _bau() -> void:
 		monster = true
 		gang = 1.0
 		leib = 0.8
-		position = karte.kachel_pos(kachel)
+		position = platz(kachel)
 		blick = {"UP": PI, "DOWN": 0.0, "LEFT": -PI / 2, "RIGHT": PI / 2}.get(String(daten.get("blick", "DOWN")), 0.0)
 		rotation.y = blick
 		if anim and anim.has_animation("Stehen"): anim.play("Stehen")
@@ -379,8 +404,9 @@ func _bau() -> void:
 	# 2086 (c): Dorftiere gleichen Fells (sechs Hühner in drei Fellen) einmal gelesen, danach Kopie (ModellSpeicher, eigene Bewegungen)
 	modell = ModellSpeicher.kopie(datei) if daten.has("tier") else Gebiet.lade_glb(datei)
 	Messung.teil("Lesen, glTF-Bau (Tier/alt)")
-	add_child(modell)
-	Gebiet.male(modell, null, 2, mats)
+	if modell != null:
+		add_child(modell)
+		Gebiet.male(modell, null, 2, mats)
 	if daten.has("info") and FileAccess.file_exists(String(daten["info"])):
 		# Dorftiere (kauftier.py): je Fell ein Eintrag; Tempo ohne Gleiten aus dem Wurzelweg des Gehens (Weg fuer Tempo 1)
 		var alle: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(String(daten["info"])))
@@ -401,17 +427,42 @@ func _bau() -> void:
 			var g: Array = info.get("bewegungen", {}).get(n, {}).get("gier", [])
 			if g.size() > 1 and absf(float(g[g.size() - 1])) > 30.0:
 				wende_kurve[n] = PackedFloat32Array(g.map(func(x): return deg_to_rad(float(x))))
-	anim = Gebiet.finde(modell, "AnimationPlayer") as AnimationPlayer
-	if anim: Gebiet.bewegungen(anim, ["Gehen", "Rennen", "Stehen", "Fressen", "Stehen_2", "Stehen_3"])   # 591: Rennen der Flucht
-	if anim:
-		anim.play("Stehen")
-		anim.seek(zufall.randf() * 2.0, true)   # nicht alle im selben Atemzug
-	if Gebiet.atem_an(modell, anim, hash(String(daten.get("id", ""))) ^ 4532) == null and daten.has("tier"):   # 453.2: eigener Takt je Person (gebiet.gd)
-		Gebiet.tier_atem_an(modell, hash(String(daten.get("id", ""))) ^ 1167)   # 1167: Dorftiere atmen wie die Tiere im Kampf
-	position = karte.kachel_pos(kachel)
+	if modell != null:
+		anim = Gebiet.finde(modell, "AnimationPlayer") as AnimationPlayer
+		if anim: Gebiet.bewegungen(anim, ["Gehen", "Rennen", "Stehen", "Fressen", "Stehen_2", "Stehen_3", "Sitzen", "Schlafen", "Wedeln"])   # 591: Rennen der Flucht; Dorfhund: Sitzen, Schlafen, Wedeln
+		if anim:
+			anim.play("Stehen")
+			anim.seek(zufall.randf() * 2.0, true)   # nicht alle im selben Atemzug
+		if Gebiet.atem_an(modell, anim, hash(String(daten.get("id", ""))) ^ 4532) == null and daten.has("tier"):   # 453.2: eigener Takt je Person (gebiet.gd)
+			Gebiet.tier_atem_an(modell, hash(String(daten.get("id", ""))) ^ 1167)   # 1167: Dorftiere atmen wie die Tiere im Kampf
+	position = platz(kachel)
 	blick = {"UP": PI, "DOWN": 0.0, "LEFT": -PI / 2, "RIGHT": PI / 2}.get(String(daten.get("blick", "DOWN")), 0.0)
+	if daten.has("tier_runde"):
+		_tier_runde_start()
 	rotation.y = blick
 	setze_sitzen()
+
+# W12 (Bello 24.12.: Rowena stand 86 cm vor der Tresenplatte, Hände und Lappen schwebten davor): Standplatz aus den Daten. Wer in
+# leute.json „steht“ hat (vor_cm), steht auf seiner Kachel der Karte um so viel aus der Kachelmitte in seine Blickrichtung der
+# Karte gerückt (an den Tresen); auf jeder anderen Kachel in der Mitte. Die Kachel bleibt dieselbe (Gespräch, Weg, Blick).
+func platz(k: Vector2i) -> Vector3:
+	var p := karte.kachel_pos(k)
+	if k != Vector2i(int(daten.get("x", -1)), int(daten.get("y", -1))): return p
+	var st: Dictionary = HeldFigur.person_daten(String(daten.get("person", daten.get("id", "")))).get("steht", {})
+	if st.is_empty(): return p
+	var b := float({"UP": PI, "DOWN": 0.0, "LEFT": -PI / 2, "RIGHT": PI / 2}.get(String(daten.get("blick", "DOWN")), 0.0))
+	return p + Vector3(sin(b), 0, cos(b)) * float(st.get("vor_cm", 0)) / 100.0
+
+## W12: Ruhen, die hier gehen: eine Ruhe mit „vor_kachel“ (daten/ruhe.json folgen, Wischen: COUNTER) nur auf der eigenen Kachel
+## der Karte und wenn die Kachel in Blickrichtung der Karte so heißt; sonst wischte sie in der Luft
+func ruhe_hier(liste: Array) -> Array:
+	return liste.filter(func(n):
+		var vk := String(ruhe_daten().get("folgen", {}).get(n, {}).get("vor_kachel", ""))
+		if vk == "": return true
+		if kachel != Vector2i(int(daten.get("x", -1)), int(daten.get("y", -1))): return false
+		var bd: Vector2i = {"UP": Vector2i(0, -1), "DOWN": Vector2i(0, 1), "LEFT": Vector2i(-1, 0), "RIGHT": Vector2i(1, 0)}.get(String(daten.get("blick", "DOWN")), Vector2i(0, 1))
+		var z := karte.zeichen(kachel + bd)
+		return karte.kacheln.has(z) and String(karte.kacheln[z]["name"]) == vk)
 
 # 758 A (Chef 09.11., 20:45, Archiv „758 A“; alt MapFolk.kt 103 sits, WorldScreen.kt 1088 dem Tisch zugewandt): Merkmal „sitzt“ je
 # Person (leute.json: sitz_cm Hoehe des Hockers, zum_tisch_cm aus der Kachelmitte zum Tisch, raum.py setzt Hocker und Krug dorthin).
@@ -447,6 +498,26 @@ func sitzen(dt: float) -> void:
 	if zugewandt_bis > 0 and not zu: zugewandt_bis = 0
 	kopf_dreher.ziel = held.global_position + Vector3(0, 1.5, 0) if held and (s or zu) else Vector3.INF
 	if anim.current_animation != "Sitzen": anim.play("Sitzen", 0.3)
+	# W12 (Release-Plan Block A; Chef 23.12., 11:17: Borin soll eine Trinkbewegung bekommen): wer sitzt, zieht ab und zu seine
+	# Sitz-Ruhe (daten/ruhe.json „sitz_ruhe“ je Person: ruhe, pause_s von bis, dauer_s), die Arme macht feuerhaende.gd ueber
+	# „Sitzen“; schaut der Held her oder spricht er, laesst er es. Der Klang haengt an pause (klang.gd _leute_klang)
+	var sr: Dictionary = ruhe_daten().get("sitz_ruhe", {}).get(String(daten.get("person", daten.get("id", ""))), {})
+	if sr.is_empty(): return
+	if s or zu:
+		pause = "Stehen"
+		ruhe_bis = -1.0
+	else:
+		var ps: Array = sr["pause_s"]
+		if ruhe_bis < 0.0: ruhe_bis = zufall.randf_range(float(ps[0]), float(ps[1]))
+		ruhe_bis -= dt
+		if ruhe_bis <= 0.0:
+			if pause == "Stehen":
+				pause = String(sr["ruhe"])
+				ruhe_bis = float(sr["dauer_s"])
+			else:
+				pause = "Stehen"
+				ruhe_bis = -1.0
+	if feuerhaende: feuerhaende.pose = arme_pose(pause)
 
 ## 758: dreht nur Hals und Kopf zum Ziel (hoechstens 70 Grad zur Seite), weich hin und zurueck; Vector3.INF: geradeaus
 class KopfDreher extends SkeletonModifier3D:
@@ -535,7 +606,7 @@ func baue_kauf(info_datei: String) -> bool:
 		anim.play("Stehen")
 		anim.seek(zufall.randf() * 2.0, true)
 	Gebiet.atem_an(modell, anim, hash(String(daten.get("id", ""))) ^ 4532)
-	position = karte.kachel_pos(kachel)
+	position = platz(kachel)
 	blick = {"UP": PI, "DOWN": 0.0, "LEFT": -PI / 2, "RIGHT": PI / 2}.get(String(daten.get("blick", "DOWN")), 0.0)
 	rotation.y = blick
 	return true
@@ -543,7 +614,7 @@ func baue_kauf(info_datei: String) -> bool:
 func tempo_soll() -> float: return gehen if gehen > 0.0 else gang
 # m/s, die die Figur jetzt anstrebt: Flucht (591), Heimrennen (1086) oder Gehen
 func laufe_soll() -> float:
-	if flucht: return flucht_tempo()
+	if flucht or unter_eile: return flucht_tempo()   # W3: vor dem Regen rennt es wie auf der Flucht
 	if eilt: return eil_m if eil_m > 0.0 else karte.laufen * 1.15
 	if taetig.has("gang") and eil_m > 0.0: return eil_m * float(taetig.get("tempo", 1.0))   # 4.3: mit dem Reifen   # ohne Rennen der Figur etwas schneller als der rennende Held
 	return tempo_soll() * TEMPO
@@ -672,6 +743,9 @@ func weiche(d: Vector2i) -> bool:
 		ziel = h
 		warte = 4.0
 		durch_bis = Time.get_ticks_msec() + DURCH_MS
+		if daten.has("tier_runde"):
+			pause = "Stehen"
+			tier_ankunft = false
 		return true
 	var seiten := [Vector2i(d.y, d.x), Vector2i(-d.y, -d.x)]   # quer zum Weg, in zufaelliger Folge
 	if zufall.randf() < 0.5: seiten.reverse()
@@ -680,6 +754,9 @@ func weiche(d: Vector2i) -> bool:
 		if frei_fuer_mich(n):
 			ziel = n
 			warte = 4.0
+			if daten.has("tier_runde"):
+				pause = "Stehen"
+				tier_ankunft = false
 			return true
 	return false
 
@@ -696,10 +773,12 @@ func nah_am_held(t: Vector2i) -> bool:
 func frei_fuer_mich(t: Vector2i, held_da := false) -> bool:
 	if not karte.begehbar(t) or not karte.ausgang(t).is_empty(): return false
 	# beim Platzwechsel (held_da) darf ein Tier kurz auf den Weg des Helden; zurueck auf seinen Boden streift es von selbst
-	if daten.has("tier") and not held_da and not (Leute.tierboden_gross(karte, t) if leib > 0.7 else Leute.tierboden(karte, t)): return false
+	# Tiere auf fester Dorfrunde (Dorfhund) nutzen auf dem Weg zwischen ihren Plaetzen auch feste Wege
+	if daten.has("tier") and not held_da and not daten.has("tier_runde") and not (Leute.tierboden_gross(karte, t) if leib > 0.7 else Leute.tierboden(karte, t)): return false
 	if t == held_kachel() and not held_da: return false
+	# im Weg ist, wer da und nicht im Haus ist (390), auch im Nebel: visible trägt seit 505 auch die Sicht des Helden
 	for l in get_parent().get_children():
-		if l is Leute and l != self and l.visible and (l.kachel == t or l.ziel == t):
+		if l is Leute and l != self and l.da and not l.drinnen and (l.kachel == t or l.ziel == t):
 			if held_da and l.kachel != t: continue   # 1079, 1325: nur im Schritt dorthin, er plant neu (weiche)
 			# 1383 (Lauf 513, in ziege_4162 nachgestellt): ein Tier, das eben von der Kachel des Helden flieht (Schritt fort), steht dort
 			# nur noch im Aufbruch; es sperrte den Tausch, die Ziege trat voran
@@ -717,6 +796,7 @@ func _process(dt: float) -> void:
 	if ziel.x >= 0 and not flucht and kann_fliehen() and held_abstand() < FLUCHT_NAH:
 		ziel = Vector2i(-1, -1)
 		weg.clear()
+	unterstand_pruefe(dt)   # W3
 	# 977 (Tuffy 744): der Kampfort-Ersatz Streuner.Stub hat keine laufende Uhr, figur._ruhebewegung wartete bei 0 ewig; Grimmzahn
 	# stand darum ohne Ruhebewegung. Die Uhr läuft mit der Spielzeit (vor der Figur, die als Kind danach verarbeitet wird)
 	if monster and modell != null and "kampfort" in modell and modell.kampfort != null:
@@ -747,7 +827,7 @@ func _process(dt: float) -> void:
 				taetig_klang(pause)   # Liska redet weiter
 	# 11.12. (Chef 06:29: Garrick „die ganze Zeit die Hand an seinen Kopf … Nonstop“): seit 1044 kommen Ruhebewegungen ohne „Stehen“
 	# im Namen (Ruhe_Trinken, Ruhe_Greifen, Gesten …); die Bedingung kannte nur „Stehen*“, wer eine davon zog, blieb fuer immer darin
-	elif anim and (pause.begins_with("Stehen") or ruhe_liste.has(pause) or ruhe_nacht.has(pause) or ruhe_teil(pause)):   # 397
+	elif anim and not daten.has("tier_runde") and (pause.begins_with("Stehen") or ruhe_liste.has(pause) or ruhe_nacht.has(pause) or ruhe_teil(pause)):   # 397
 		if ruhe_bis < 0.0: ruhe_bis = anim.get_animation("Stehen").length * zufall.randi_range(2, 4)
 		ruhe_bis -= dt
 		if ruhe_bis <= 0.0:
@@ -756,7 +836,7 @@ func _process(dt: float) -> void:
 				pause = f[0]; ruhe_bis = float(f[1])
 				if ruhe_folge.is_empty(): ruhe_raus = ""
 			else:
-				var r := Gebiet.ruhe_naechste(anim, pause, zufall, ruhe_nacht if nachts() else ruhe_liste)
+				var r := Gebiet.ruhe_naechste(anim, pause, zufall, ruhe_hier(ruhe_nacht if nachts() else ruhe_liste))
 				pause = r[0]; ruhe_bis = float(r[1])
 				folge_an()
 	stehen(dt)
@@ -771,6 +851,8 @@ func _process(dt: float) -> void:
 	if feuerhaende:
 		# 11.12.: beim Spaehen die Hand erst an die Stirn, wenn er sich hingedreht hat
 		feuerhaende.pose = arme_pose(pause) if wende == "" and absf(angle_difference(rotation.y, blick)) < WENDE_AB else ""
+		# W6 (alt MapFolk.kt:216-229 „Geste bei Neuem“, Normalfall Hand): solange das Zeichen „!“ steht, hebt sie die rechte Hand
+		if ruf_zeichen and ruf_zeichen.visible: feuerhaende.pose = "ruf_hand"
 		feuerhaende.aufrichten_grad = float(ruhe_daten().get("folgen", {}).get(soll_anim, {}).get("aufrichten_grad", 0.0))
 	# 4.3: wendet sie sich vom Stand weg (Held hinter ihr), steht sie normal statt mit den Haenden in der Luft
 	if not taetig.is_empty() and not taetig.has("runde") and absf(angle_difference(rotation.y, taetig_blick)) > deg_to_rad(float(taetig.get("abwenden_grad", 45))): soll_anim = "Stehen"
@@ -1019,10 +1101,11 @@ func stehen(dt: float) -> void:
 		gehe_nach(fort_nach)
 		return
 	if tagesplan(): return
-	if nah_am_held(kachel):
+	if not daten.has("tier_runde") and nah_am_held(kachel):
 		warte = 0.8
 		return
 	if taetig.has("runde"): taetig_runde()
+	elif daten.has("tier_runde"): tier_runde_schritt()
 	elif daten.has("runde"): runde()
 	else: streife()
 
@@ -1091,7 +1174,151 @@ func flucht_kachel() -> Vector2i:
 func flucht_tempo() -> float:
 	return (renn_soll if renn > 0.0 else gang * 2.0) * FLUCHT_TEMPO
 
+## W3: die Regeln des Unterstands für diese Figur am Ort (leer: stellt sich nicht unter)
+func unterstand_regeln() -> Dictionary:
+	if not daten.has("tier"): return {}
+	return Wetter.unterstand(String(daten["tier"]), String(karte.daten.get("art", "")))
+
+## W3, jedes Bild: wird der Regen stark genug, den Platz unter einen Baum verlegen; hört er auf, zurück. Gelaufen wird in streife()
+func unterstand_pruefe(dt: float) -> void:
+	unter_uhr -= dt
+	if unter_uhr > 0.0: return
+	var u := unterstand_regeln()
+	if u.is_empty() or drinnen or not da: return
+	unter_uhr = float(u["pruef_s"])
+	var nass := Wetter.stand > float(u["bis_stand"]) if unter else Wetter.stand >= float(u["ab_stand"])
+	if nass == unter: return
+	var z: Array = u["zoegern_s"]
+	if nass:
+		var p := unterstand_platz(u)
+		if p.x < 0: return
+		unter_heim = heim
+		unter_streifen = streifen_n
+		heim = p
+		streifen_n = 0
+		unter = true
+		unter_eile = true
+		unter_zurueck = false
+	else:
+		heim = unter_heim
+		streifen_n = unter_streifen
+		unter = false
+		unter_eile = false
+		unter_zurueck = true
+	warte = zufall.randf_range(float(z[0]), float(z[1]))
+
+## W3: steht auf t ein anderer (auch im Nebel)? Ein nur vergebener, noch leerer Unterstand ist kein Hindernis
+func unterstand_besetzt(t: Vector2i) -> bool:
+	for l in get_parent().get_children():
+		if l is Leute and l != self and l.da and not l.drinnen and l.kachel == t and l.ziel.x < 0: return true
+	return false
+
+## W3: Kacheln, die das Tier von a aus über Tierboden in höchstens weit Schritten erreicht, um jeden herum, der steht (um_andere):
+## {Kachel: [Schritte, Kachel davor]}
+func tier_feld(a: Vector2i, weit: int, um_andere := true) -> Dictionary:
+	var feld := {a: [0, a]}
+	var offen: Array[Vector2i] = [a]
+	while not offen.is_empty():
+		var t: Vector2i = offen.pop_front()
+		if int(feld[t][0]) >= weit: continue
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n: Vector2i = t + d
+			if feld.has(n) or not Leute.tierboden(karte, n) or (um_andere and n != kachel and unterstand_besetzt(n)): continue
+			feld[n] = [int(feld[t][0]) + 1, t]
+			offen.append(n)
+	return feld
+
+## W3: so weit (Kacheln) ist t vom nächsten Unterstand: von den Bäumen, die daten/wetter.json für diesen Ort nennt (der Spieler
+## sieht die Gruppe dort aus der Grundansicht), sonst von der nächsten Kachel der Art u.kachel; INF: keiner unter der Krone
+func unterstand_weit(u: Dictionary, t: Vector2i) -> float:
+	var krone := float(u["krone_kacheln"])
+	var best := INF
+	var liste: Array = u.get("baeume", {}).get(karte.id, [])
+	if not liste.is_empty():
+		for b in liste: best = minf(best, Vector2(t - Vector2i(int(b[0]), int(b[1]))).length())
+	else:
+		var art := String(u["kachel"])
+		var r := int(ceilf(krone))
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				var z := karte.zeichen(t + Vector2i(dx, dy))
+				if karte.kacheln.has(z) and String(karte.kacheln[z]["name"]) == art: best = minf(best, Vector2(dx, dy).length())
+	return best if best <= krone else INF
+
+## W3: der Platz am Unterstand: erreichbare freie Tierkachel unter der Krone, so nah am Stamm wie möglich (so stehen die Hühner
+## dicht beieinander), bei Gleichstand die nächste; nicht der Platz eines anderen. (-1, -1), wenn es in Reichweite keinen gibt
+func unterstand_platz(u: Dictionary) -> Vector2i:
+	# ohne Umweg um die anderen: unter der Krone ist es eng, wer vorn steht, rückt auf (unterstand_schritt tauscht die Plätze)
+	var feld := tier_feld(kachel, int(u["weit_kacheln"]), false)
+	var best := Vector2i(-1, -1)
+	var best_w := INF
+	for t in feld:
+		var w := unterstand_weit(u, t)
+		if w == INF or w > best_w or (w == best_w and int(feld[t][0]) >= int(feld[best][0])): continue
+		var vergeben := false
+		for l in get_parent().get_children():
+			# auch wer im Nebel nicht zu sehen ist: sonst stünden drei Hühner auf einer Kachel, wenn der Held hinkommt
+			if l is Leute and l != self and l.da and not l.drinnen and (l.heim == t or (l.kachel == t and l.unterstand_regeln().is_empty())): vergeben = true
+		if vergeben: continue
+		best = t
+		best_w = w
+	return best
+
+## W3: ein Schritt über Tierboden auf dem kürzesten Weg nach heim; true, solange das Tier noch unterwegs ist
+func unterstand_schritt() -> bool:
+	if not unter and not unter_zurueck: return false
+	if kachel == heim:   # nach dem Regen bis auf seinen Platz, nicht nur in seinen Streifen: die Rückkehr soll man sehen
+		unter_eile = false
+		unter_zurueck = false
+		return false
+	var u := unterstand_regeln()
+	if u.is_empty(): return false
+	var feld := tier_feld(heim, int(u["weg_kacheln"]))
+	if not feld.has(kachel):
+		# kein Weg um die anderen herum (ein Huhn steht im Gang zwischen Heu und Bäumen): mit dem, das auf dem Weg an seinem
+		# Unterstand steht, den Platz tauschen (es rückt auf, dieses nimmt seinen); sonst ein neuer Platz, der zu erreichen ist
+		warte = float(u["pruef_s"])
+		if not unter:
+			# auf dem Rückweg versperrt: es wartet, bis die vor ihm den Gang frei machen; kehrt sonst keiner mehr zurück, ist es in
+			# seinem Streifen daheim
+			var andere := false
+			for l in get_parent().get_children():
+				if l is Leute and l != self and l.unter_zurueck: andere = true
+			if not andere and absi(kachel.x - heim.x) + absi(kachel.y - heim.y) <= streifen_n: unter_zurueck = false
+			return true
+		var offen := tier_feld(heim, int(u["weg_kacheln"]), false)
+		var t := kachel
+		while offen.has(t) and t != heim:
+			t = offen[t][1]
+			for l in get_parent().get_children():
+				if l is Leute and l != self and l.unter and l.heim == t and l.kachel == t and l.ziel.x < 0 and t != heim:
+					l.heim = heim
+					l.unter_eile = true
+					l.warte = 0.0
+					heim = t
+					return true
+		var p := unterstand_platz(u)
+		if p.x >= 0: heim = p
+		return true
+	# frei_fuer_mich lässt durch, wer im Nebel nicht zu sehen ist; hier zählt jeder, der Held kann jederzeit hinsehen
+	var n: Vector2i = feld[kachel][1]
+	var besetzt := false
+	for l in get_parent().get_children():
+		if l is Leute and l != self and l.da and not l.drinnen and (l.kachel == n or l.ziel == n): besetzt = true
+	if not besetzt and frei_fuer_mich(n): ziel = n
+	elif unter_zurueck and n == heim and absi(kachel.x - heim.x) + absi(kachel.y - heim.y) <= streifen_n: unter_zurueck = false   # sein Platz ist besetzt
+	else: warte = float(u["pruef_s"])   # jemand geht eben dort: gleich wieder schauen
+	return true
+
 func streife() -> void:
+	if unterstand_schritt(): return   # W3
+	if unter:
+		# W3: am Unterstand steht es still und pickt nicht, bis der Regen endet (eine Sitzhaltung hat das Huhn nicht)
+		warte = float(unterstand_regeln()["pruef_s"])
+		if pause != "Stehen":
+			pause = "Stehen"
+			ruhe_bis = -1.0
+		return
 	warte = zufall.randf_range(1.5, 4.0)
 	if daten.has("tier"):
 		var tp: Array = TIERPAUSE.get(String(daten["tier"]), [1.5, 4.0, 0.5])
@@ -1242,10 +1469,10 @@ func gehe_nach(p: Vector2i) -> void:
 	blockiert = 0.0
 	ziel = weg.pop_front()
 
-# 1674: steht auf t eine andere sichtbare Person (nicht nur im Schritt dorthin)?
+# 1674: steht auf t eine andere Person (nicht nur im Schritt dorthin)? Wie frei_fuer_mich: da und nicht im Haus, auch im Nebel
 func steht_dort(t: Vector2i) -> bool:
 	for l in get_parent().get_children():
-		if l is Leute and l != self and l.visible and l.kachel == t and l.ziel.x < 0: return true
+		if l is Leute and l != self and l.da and not l.drinnen and l.kachel == t and l.ziel.x < 0: return true
 	return false
 
 # 1086: freie Nachbarkachel, von der der Weg nach p am kuerzesten ist (nicht die des Helden); (-1, -1) ohne
@@ -1274,6 +1501,114 @@ func runde() -> void:
 		return
 	gehe_nach(p)
 
+func _tier_verhalten() -> Dictionary:
+	return daten.get("tier_verhalten", {})
+
+func _tier_zahl(key: String) -> float:
+	var v := _tier_verhalten()
+	if not v.has(key):
+		push_error("leute.gd: tier_verhalten.%s fehlt" % key)
+		return 0.0
+	return float(v[key])
+
+func _tier_bereich(key: String) -> float:
+	var b: Variant = _tier_verhalten().get(key)
+	if not (b is Array and b.size() >= 2):
+		push_error("leute.gd: tier_verhalten.%s fehlt" % key)
+		return 0.0
+	return zufall.randf_range(float(b[0]), float(b[1]))
+
+func _tier_clip_dauer(clip: String) -> float:
+	if anim and anim.has_animation(clip):
+		return anim.get_animation(clip).length
+	var dauern: Dictionary = _tier_verhalten().get("dauern", {})
+	if not dauern.has(clip):
+		push_error("leute.gd: tier_verhalten.dauern.%s fehlt" % clip)
+		return 0.0
+	return float(dauern[clip])
+
+func _tier_blick(idx: int) -> float:
+	var bl: Variant = _tier_verhalten().get("schlaf_blick", [])
+	if bl is Array and idx >= 0 and idx < bl.size():
+		return float(bl[idx])
+	return blick
+
+func _tier_spiele(clip: String, dauer: float) -> void:
+	pause = clip
+	warte = dauer
+	if anim and anim.has_animation(clip):
+		if anim.current_animation == clip:
+			anim.seek(0.0, true)
+		else:
+			anim.play(clip, 0.2)
+
+func _tier_runde_start() -> void:
+	tier_platz = 0
+	tier_ankunft = false
+	blick = _tier_blick(0)
+	_tier_spiele("Schlafen", _tier_bereich("schlaf_s"))
+	if anim and anim.has_animation("Schlafen"):
+		anim.seek(zufall.randf() * anim.current_animation_length, true)
+
+func tier_runde_schritt() -> void:
+	var r: Array = daten.get("tier_runde", [])
+	if r.is_empty():
+		streife()
+		return
+	var wedel_nah: bool = held != null and held_abstand() <= _tier_zahl("wedel_abstand")
+	var p := Vector2i(int(r[tier_platz][0]), int(r[tier_platz][1]))
+	match pause:
+		"Schlafen":
+			_tier_spiele("Aufstehen", _tier_clip_dauer("Aufstehen"))
+		"Aufstehen":
+			_tier_spiele("Strecken", _tier_clip_dauer("Strecken"))
+		"Strecken":
+			if wedel_nah:
+				_tier_spiele("Wedeln", _tier_bereich("wedel_s"))
+			else:
+				_tier_spiele("Stehen", _tier_bereich("steh_s"))
+		"Wedeln", "Stehen":
+			if tier_ankunft and kachel == p:
+				tier_ankunft = false
+				blick = _tier_blick(tier_platz)
+				_tier_spiele("Hinsetzen", _tier_clip_dauer("Hinsetzen"))
+			elif kachel != p:
+				gehe_nach(p)
+				if ziel.x >= 0:
+					pause = "Gehen"
+				else:
+					_tier_spiele("Stehen", _tier_zahl("warte_blockiert_s"))
+			else:
+				tier_platz = (tier_platz + 1) % r.size()
+				var naechst := Vector2i(int(r[tier_platz][0]), int(r[tier_platz][1]))
+				gehe_nach(naechst)
+				if ziel.x >= 0:
+					pause = "Gehen"
+				else:
+					_tier_spiele("Stehen", _tier_zahl("warte_blockiert_s"))
+		"Gehen":
+			if kachel == p:
+				tier_ankunft = true
+				weg.clear()
+				blick = _tier_blick(tier_platz)
+				if wedel_nah:
+					_tier_spiele("Wedeln", _tier_bereich("wedel_s"))
+				else:
+					_tier_spiele("Stehen", _tier_bereich("steh_s"))
+			else:
+				gehe_nach(p)
+				if ziel.x < 0:
+					_tier_spiele("Stehen", _tier_zahl("warte_blockiert_s"))
+		"Hinsetzen":
+			_tier_spiele("Sitzen", _tier_bereich("sitz_s"))
+		"Sitzen":
+			_tier_spiele("Hinlegen", _tier_clip_dauer("Hinlegen"))
+		"Hinlegen":
+			tier_ankunft = false
+			_tier_spiele("Schlafen", _tier_bereich("schlaf_s"))
+		_:
+			_tier_runde_start()
+
 func laufe(dt: float) -> void:
 	wende = ""
 	# 1325 (Lauf 499, 500; in ziege_4162 nachgestellt): steht der Held auf der Kachel, zu der jemand eben unterwegs ist (der Schritt
@@ -1283,7 +1618,7 @@ func laufe(dt: float) -> void:
 		ziel = Vector2i(-1, -1)
 		weg.clear()
 		return
-	var zp := karte.kachel_pos(ziel)
+	var zp := platz(ziel)
 	var to := zp - position
 	to.y = 0
 	var tempo := laufe_soll() / karte.schritt(ziel)
@@ -1308,7 +1643,7 @@ func laufe(dt: float) -> void:
 		# er, sobald er in seinem Streifen steht, nicht erst nach der Pause dort
 		if eilt and absi(kachel.x - heim.x) + absi(kachel.y - heim.y) <= streifen_n: eilt = false
 		# auf der Runde ohne Halt zur naechsten Kachel
-		if daten.has("runde") or taetig.has("runde"): warte = 0.0
+		if daten.has("runde") or daten.has("tier_runde") or taetig.has("runde"): warte = 0.0
 		return
 	var vor := to.normalized() if ab < BOGEN else Vector3(sin(rotation.y), 0.0, cos(rotation.y))
 	var neu := position + vor * s
@@ -1319,7 +1654,7 @@ func laufe(dt: float) -> void:
 	kachel = karte.pos_kachel(position)
 	if anim:
 		# 591: auf der Flucht das Rennen (Huhn, Kaninchen aus kauftier.py), sonst Gehen (mit getragenem Ding geh_anim, 417)
-		var gangart := "Rennen" if flucht and renn > 0.0 and anim.has_animation("Rennen") else geh_anim
+		var gangart := "Rennen" if (flucht or unter_eile) and renn > 0.0 and anim.has_animation("Rennen") else geh_anim
 		var rennt := eilt and eil_m > 0.0 and anim.has_animation("Rennen")   # 1086
 		if rennt: gangart = "Rennen"
 		var t_gang := String(taetig.get("gang", ""))   # 4.3: Pim laeuft mit dem Reifen

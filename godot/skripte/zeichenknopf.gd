@@ -5,7 +5,7 @@ extends Button
 # ein gezeichnetes Zeichen (24 dp, Raster 22, Linie 1,5) oder ein Buchstabe, darunter der Name und in Gold der Wert. Antippen tut
 # den naechsten Schritt (mit Klick), Gedrueckthalten erklaert den Eintrag in einem Fenster ueber dem Menue (Menue.erklaere).
 # Farben (Homer 10:18): gegeben Gold, offen (Erklaerung offen) hell mit 1,5 dp Rand, aus Gold zu 45 % und Rand Veil.rim, das Zeichen
-# dazu durchgestrichen. Arten wie alt (G): SAVE, ABOUT, RULES, MENU, BLOOD, TEMPO, TEXT, MAP, CONTROLS, STICK, HAND, BUZZ, STEPS;
+# dazu durchgestrichen. Arten wie alt (G): SAVE, ABOUT, RULES, MENU, BLOOD, TEMPO, TEXT, MAP, CONTROLS, STICK, HAND, STEPS;
 # RUN ist der Stiefel des Rennknopfs (AktionsKnopf.stiefel), kein eigenes Zeichen.
 
 const DP := AktionsKnopf.DP
@@ -181,14 +181,6 @@ static func glyphe(ci: CanvasItem, g: String, o: Vector2, u: float, c: Color, an
 				ci.draw_arc(P.call(11, 11), 9 * u, a0, a0 + TAU / n / 2, 4, c, 1.0 * u, true)
 		"HAND":   # ein Pfeil zur Seite, wo der Knopf sitzt
 			linie.call(4, 11, 17, 11); zug.call([Vector2(13, 6.5), Vector2(17.5, 11), Vector2(13, 15.5)]); punkt.call(Vector2(17.5, 11), 2)
-		"BUZZ":   # ein Handy mit zwei Wellen
-			var rr := 1.2
-			var e: Array = []
-			for m in [[Vector2(14 - rr, 18.5 - rr), 0.0], [Vector2(8 + rr, 18.5 - rr), 0.5], [Vector2(8 + rr, 3.5 + rr), 1.0], [Vector2(14 - rr, 3.5 + rr), 1.5]]:
-				for i in 5: e.append(m[0] + Vector2.from_angle((m[1] + i / 8.0) * PI) * rr)
-			zug.call(e, true)
-			ci.draw_arc(P.call(6.5, 11), 4 * u, deg_to_rad(120), deg_to_rad(240), 16, c, w, true)
-			ci.draw_arc(P.call(15.5, 11), 4 * u, deg_to_rad(-60), deg_to_rad(60), 16, c, w, true)
 		"GFX":   # 698 Grafik: ein Bild im Rahmen, Berg und Sonne
 			zug.call([Vector2(3, 5), Vector2(19, 5), Vector2(19, 17), Vector2(3, 17)], true)
 			zug.call([Vector2(4.5, 15.5), Vector2(9, 10), Vector2(12, 13), Vector2(14, 11), Vector2(17.5, 15.5)])

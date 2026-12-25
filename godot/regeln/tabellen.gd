@@ -58,6 +58,7 @@ static func items() -> Array:
 			"trinken":
 				it["kind"] = "POTION"
 				it["cures"] = bool(kt.get("heilt_zustaende", false))
+				if kt.has("regel"): it["brs"] = String(kt["regel"])     # 2.3c: Steinhaut, Berserkertrank (werte.json „kampftraenke“ mit „runden“)
 			"licht":     # Chef 14.12., 18:05: Leuchtfunke im Kampf trinken (mars.gd _drink, figur.gd _funke_kampf)
 				it["kind"] = "POTION"
 				it["licht"] = true

@@ -1,5 +1,7 @@
 # Rechensimulation Spielsystem 2.0 (444)
 
+**Stand der Quelle:** Seite zuletzt geändert 01.12.2026 (`4c493f6ca3`); damals `tools/sim444/werte.json` aus `5019463061` (24.11.2026) und `tools/sim444/sim.py` aus `7b673e68c2` (22.11.2026). Datierter Bericht mit Handtext: wird nicht gegen die heutige Quelle geprüft und nicht ganz neu erzeugt.
+
 Tuffy (Team Jerry) für Sokrates. Werkzeug `tools/sim444/sim.py`, alle Zahlen in `tools/sim444/werte.json` (Zweig `claude/tuffy-444-simulation`). Regeln: Nachschlagewerk Modell D und Abschnitt 4, Monster: Bestiarium „Werte 2.0“ (01.11.). Je Fall 1000 Kämpfe; Fortschritt 400 Läufe je Herkunft; Zufallskeim 444. Neu rechnen: `python3 tools/sim444/sim.py --aus docs/LISTE-SIMULATION-444.md`.
 
 ## Befund (Tuffy, 01.11.; nur Zahlen, Einstellen bei Sokrates)

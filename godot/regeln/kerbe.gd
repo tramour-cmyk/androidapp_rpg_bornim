@@ -139,7 +139,7 @@ var ringe := 0
 var zaehler := {"zuege": 0, "gegenschlag": 0, "wachschuss": 0, "wehr": 0, "verstrichen": 0, "vertieft": 0, "gold": 0,
 	"ringe_gekappt": 0, "getaeuscht": 0, "netz": 0, "prankenhieb": 0, "offen": 0, "getaumelt": 0, "netz_verbrannt": 0}
 ## höchstens so viele Runden, dann verloren (werte.json „lauf“ „max_runden“, wie die Rechnung)
-var max_runden := 60
+var max_runden: int
 ## wer in dieser Runde noch am Zug ist (Gruppe)
 var _wartet: Array = []
 ## 2152: Wegstücke {art "weg", wer, von, nach} und Antworten {art gegenschlag | wachschuss | lauern, wer, gegen, held, gegner} in der
@@ -149,7 +149,7 @@ var spur: Array = []
 
 func _init(kampf: Variant) -> void:
 	_m = weakref(kampf)
-	max_runden = int(Brs.lade().get("lauf", {}).get("max_runden", 60))
+	max_runden = int(Brs.lade()["lauf"]["max_runden"])
 
 
 func gruppe() -> Array:
@@ -485,6 +485,7 @@ func zug_beginnen(f) -> bool:
 	f.gl.haltung = ""
 	f.gl.haltung_plan = ""
 	f.gl.trank_genommen = false
+	m._traenke_zaehlen(f)     # 2.3c: Steinhaut, Berserkertrank zählen die eigenen Züge
 	f.gl.gewechselt = false
 	f.moved = false     # 1275: Tausch je Zug neu (der alte Kampf setzte das in _advance)
 	zaehler.zuege += 1
@@ -990,9 +991,87 @@ static func _vor(a_begl: bool, a_hp: int, b_begl: bool, b_hp: int) -> bool:
 	return a_hp < b_hp
 
 
+## nur für die Gegenprobe des Kerntests tests/vorschlag_wirkung.gd: aus gibt den Vorschlag ohne Blick auf die Wirkung (im Spiel immer an)
+static var vorschlag_wirkung := true
+
+
 ## Der Zug, den die Bedienung vorschlägt (ein Tipp auf den Gegner, 7.1) und den der Autopilot spielt; [politik] „N“: alle übrige
-## Kerben ins Tun (Rechnung). Plan: {tun, ziel, loesen, vertiefen, haltung}
+## Kerben ins Tun (Rechnung). Plan: {tun, ziel, loesen, vertiefen, haltung}. Bello 25.12. (Grimmzahn Lage 1 und 2): bewirkt der
+## Zug nach der eigenen Rechnung nichts (kein Schritt beim Heranrücken oder Trefferchance 0), weicht er aus (_ausweichen); sonst
+## bleibt er, wie vorschlag_roh ihn nennt
 func vorschlag(f, politik := "S") -> Dictionary:
+	var p := vorschlag_roh(f, politik)
+	if not vorschlag_wirkung or not wirkungslos(f, p):
+		return p
+	var q := _ausweichen(f, p)
+	return p if q.is_empty() else q
+
+
+## ob der Plan [p] nach der Rechnung nichts bewirkt: ein Angriff mit Trefferchance 0 (volle Deckung) oder ein Heranrücken, das
+## keinen Schritt geht. Züge ohne Gegner als Ziel (Warten, Zauber auf sich) und zu wenig Kerben zählen nicht dazu
+func wirkungslos(f, p: Dictionary) -> bool:
+	var t: Variant = m.by_id(String(p.get("ziel", "")))
+	if t == null or t.side == f.side or not m._ebene_an():
+		return false
+	var r := rechnung(f, p)
+	if r.has("treffer"):
+		return int((r["treffer"] as Dictionary)["chance"]) <= 0
+	if int(r["tun"]) > 0:     # übrige Zauber rechnet der alte Kampf: wirkungslos nur bei voller Deckung
+		return m.ZAUBER.has(String(p.get("tun", WAFFE))) and bool((m._ebene().treffer_lage(f, t)[1] as Dictionary).get("voll", false))
+	if r.get("heran", true) == false or bool(r.get("ohne_tun", false)):
+		var weg: PackedVector2Array = r["pfad"]
+		return weg.is_empty() or weg[weg.size() - 1].distance_to(weg[0]) <= Arena.GLEICH
+	return false
+
+
+## ob [c] ein Zauber ist, der einem Gegner aus der Ferne schadet: nach den Daten (werte.json „zauber“ mit „schaden“) und dem Ziel
+## des Zaubers (Mars.ZAUBER_ZIEL), nicht nach Namen
+func fernzauber(c: String) -> bool:
+	return m.ZAUBER_ZIEL.get(c, "") == "FOE" and (BrsKampf.w()["zauber"].get(String(m.ZAUBER.get(c, "")), {}) as Dictionary).has("schaden")
+
+
+## Ausweg aus dem wirkungslosen Plan [p], in dieser Reihenfolge: ein wirksamer Zauber (gegen Wölfe kein Feuer wie 705a B), ein
+## Platz, von dem der Zug mit Trefferchance über 0 trifft, der Durchbruch; {} ohne Ausweg. Die Plätze liegen in
+## ausweich_richtungen Richtungen (werte.json „kerbe“ „vorschlag“) um den Helden, so weit freie Felder und Kerben reichen
+func _ausweichen(f, p: Dictionary) -> Dictionary:
+	var nl := int(p.get("vertiefen", 0))
+	var t: Variant = m.by_id(String(p["ziel"]))
+	var ziele: Array = [t] + gegner().filter(func(g: RefCounted) -> bool: return g.angreifbar() and g != t)
+	var scheu: bool = f.hp * 2 >= f.max_hp and gegner().any(func(g: RefCounted) -> bool: return g.monster != null and m.art_of(g.monster) == m.WOLF)
+	for c: String in f.zauber:
+		if not fernzauber(c) or m.blocked(f, c) != null or (scheu and m._feuer(c)):
+			continue
+		for g: RefCounted in ziele:
+			var q := {"tun": c, "ziel": g.id, "vertiefen": nl, "haltung": AUTO}
+			if int(rechnung(f, q)["tun"]) > 0 and not wirkungslos(f, q):
+				return q
+	var tun := String(p.get("tun", WAFFE))
+	var von: Vector2 = Arena.punkt(m, f)
+	var n := int(w()["vorschlag"]["ausweich_richtungen"])
+	var weit := int(f.gl.frei) + int(f.gl.kerben) / maxi(1, _i("schritt"))
+	var platz := {}
+	var platz_chance := 0
+	var durch := {}
+	var durch_chance := 0
+	for k: int in range(1, weit + 1):     # nah zuerst: bei gleicher Chance gewinnt der kürzere Weg
+		for i: int in n:
+			var hin := von + Vector2.from_angle(TAU * float(i) / float(n)) * float(k) * feld_ebene_m()
+			var q := {"tun": tun, "ziel": t.id, "hin": hin, "vertiefen": nl, "haltung": AUTO}
+			var r := rechnung(f, q)
+			if bool(r["kein_weg"]):
+				continue
+			if bool(r.get("durchbruch", false)):
+				if int(r["chance"]) > durch_chance:
+					durch_chance = int(r["chance"])
+					durch = {"tun": WARTEN, "hin": hin, "haltung": AUTO}
+			elif bool(r["reicht"]) and r.has("treffer") and int((r["treffer"] as Dictionary)["chance"]) > platz_chance:
+				platz_chance = int((r["treffer"] as Dictionary)["chance"])
+				platz = q
+	return platz if not platz.is_empty() else durch
+
+
+## der Vorschlag ohne Blick auf die Wirkung (Stand vor Bello 25.12.; ihn nennt vorschlag in allen Fällen, in denen der Zug wirkt)
+func vorschlag_roh(f, politik := "S") -> Dictionary:
 	var z: Dictionary = BrsKampf.w()["zauber"]
 	var t = vorschlag_ziel(f)
 	var nl := 99 if politik == "N" else 0
@@ -1576,6 +1655,7 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 		var wd := _waffe(f)
 		var gw = wd.get("grundwert")
 		grund = float(wd["schaden"]) * (1.0 if wd.zweite else float(f.b.get("waffe_faktor", 1.0))) + (float(f.b.werte.get(gw, 0)) if gw != null else 0.0)     # 870.6: Güte
+		grund *= m.berserker_faktor(f)     # 2.3c: Berserkertrank, nur die Waffe
 		typ = wd.get("typ")
 		f.naechster = 0.0
 		f.geschlagen = true     # Stich aus dem Hinterhalt nur als erster eigener Schlag
@@ -1609,7 +1689,9 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 	sch *= m._schaden_faktor(f)     # wie alt: Geschwächt, Sättigung
 	var n := int(Brs.endschaden(sch, float(t.b.ruestung), bool(info[7])))
 	m._vor_treffer(t, typ)     # 870.5: Wiedergänger bleibt nach Feuer oder Licht liegen
+	m.zauber_treffer = tun if tun != WAFFE else ""     # die Meldung trägt den Zauber (Übung der Schule)
 	m._hurt(t, n, f.id, m.treffer_zeile(f, t, n), info, true)
+	m.zauber_treffer = ""
 	if bool(info[7]) and tun == WAFFE:     # wie alt (Mars._brs_waffe): kritisch mit Klinge blutet, mit Wucht betäubt
 		var wf: Variant = f.weapon()
 		m._krit_folgen(f, t, wf if wf != null else f.hero.main)
@@ -1719,7 +1801,7 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 		var sch := Brs.schaden_roh(float(g.b.schaden), float(g.b.angriff), float(int(g.b.stufe) - int(t.b.stufe)), zg, 1.0, zs) * faktor * anteil
 		sch *= m._gegenwirkung_schaden(g, t)     # 870.5 wie alt: rasend, Blutflügler gegen Blutende
 		sch *= m._schaden_faktor(g)     # wie alt (Mars._strike): Schwächung als Faktor
-		var n := int(Brs.endschaden(sch, BrsKampf.held_abzug(t.b, not t.drawn) + t.schutz))
+		var n: int = m.steinhaut_schaden(t, int(Brs.endschaden(sch, BrsKampf.held_abzug(t.b, not t.drawn) + t.schutz)))     # 2.3c: Steinhaut
 		m._hurt(t, n, g.id, m.treffer_zeile(g, t, n), info, true)
 		# Sonderregel beim Treffer wie alt (Mars._foe_wounds): Gift, Blendung, Blutung, Lähmung; der Überfall betäubt nach Regel 4 (gegner_zug)
 		if m.statuses and m.outcome == "ONGOING" and t.standing() and g.monster != null and str(g.monster.get("special", "")) != "SURPRISE_ATTACK":

@@ -7,7 +7,7 @@ const RAND := Color(0.710, 0.604, 0.416)       # Veil.gold 0xB59A6A
 const HELL := Color(0.851, 0.737, 0.510)       # Veil.bright 0xD9BC82
 const DP := 1080.0 / 411.0                     # alt: dp auf einem Handy mit 411 dp Breite
 
-var zeichen := ""                              # ENTER, READ, LOOK, TALK, OPEN (ActionKind); ACT, NEXT, RUN (ActionSign)
+var zeichen := ""                              # ENTER, READ, LOOK, TALK, OPEN (ActionKind); ACT, NEXT, RUN (ActionSign); GATHER (Mainz 23.12.)
 var gedrueckt := false
 var matt := false                              # 399.1 alt dim: Rand Veil.rim, Zeichen Gold zu 45 % (nichts zu tun, Rennen aus)
 
@@ -126,6 +126,17 @@ func _draw() -> void:
 			l.call(7.5, 5.6, 7.5, 11.5, duenn); l.call(16.5, 5.6, 16.5, 11.5, duenn)
 			zug.call([Vector2(10, 10), Vector2(14, 10), Vector2(14, 15), Vector2(10, 15)], true)
 			punkt.call(12, 12.6, 0.9)
+		"GATHER":
+			# Mainz 23.12. (Chef: „Ja, wir nehmen B“, der Korb): Sammeln, ein Korb mit Henkel und Geflecht, ein Kraut ragt heraus
+			zug.call([Vector2(3.5, 14), Vector2(20.5, 14), Vector2(18, 21.5), Vector2(6, 21.5)], true)
+			l.call(5, 17.8, 19, 17.8, duenn)
+			l.call(9.5, 14, 10, 21.5, duenn); l.call(14.5, 14, 14, 21.5, duenn)
+			var henkel: Array = []
+			for k in range(13): henkel.append(Vector2(12 - 7.5 * cos(PI * k / 12.0), 14 - 11.5 * sin(PI * k / 12.0)))
+			zug.call(henkel)
+			zug.call(AktionsKnopf.bogen(Vector2(11, 14), Vector2(10.6, 10.5), Vector2(12, 8)))
+			zug.call(AktionsKnopf.blatt(Vector2(11.2, 10.8), Vector2(16.2, 6.8), 0.34))
+			zug.call(AktionsKnopf.blatt(Vector2(10.9, 11.8), Vector2(7, 8.2), 0.34), false, duenn)
 		"RUN":
 			AktionsKnopf.stiefel(self, o, u, c)
 
@@ -147,3 +158,19 @@ static func stiefel(ci: CanvasItem, o: Vector2, u: float, c: Color) -> void:
 	ci.draw_polyline(q, c, 1.6 * u, true)
 	l.call(10, 6.5, 16, 6.5, 1.1 * u); l.call(9.5, 17, 21.5, 17, 1.1 * u)
 	l.call(2.5, 8, 6.5, 8, 1.6 * u); l.call(1.5, 12, 6.5, 12, 1.6 * u); l.call(2.5, 16, 6, 16, 1.6 * u)
+
+# GATHER: quadratischer Bogen p0 -> p2 ueber p1, Punkte im Raster
+static func bogen(p0: Vector2, p1: Vector2, p2: Vector2) -> Array:
+	var pts: Array = []
+	for i in range(13):
+		var t := i / 12.0
+		pts.append(p0.lerp(p1, t).lerp(p1.lerp(p2, t), t))
+	return pts
+
+# GATHER: ein mandelfoermiges Blatt vom Stiel s zur Spitze t, zwei Boegen; bauch: Breite im Verhaeltnis zur Laenge
+static func blatt(s: Vector2, t: Vector2, bauch: float) -> Array:
+	var m := (s + t) / 2
+	var n := Vector2(-(t.y - s.y), t.x - s.x) * bauch
+	var pts := bogen(s, m + n, t)
+	pts.append_array(bogen(t, m - n, s).slice(1))
+	return pts

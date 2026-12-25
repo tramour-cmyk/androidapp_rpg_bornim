@@ -36,9 +36,6 @@ EN: Which side the action button sits on: right, or left for left-handed players
 `[326.sys.karte]` Wie nah die Karte ist. Näher zeigt weniger Umgebung, dafür größer.
 EN: How close the map is. Nearer shows less around you, but larger.
 
-`[326.sys.ruetteln]` Das Handy zittert kurz, wenn vor dir etwas zu tun ist oder ein Weg nicht geht.
-EN: The phone buzzes briefly when there is something to do ahead of you or a way is blocked.
-
 `[326.sys.schritte]` Die Schritte deines Helden hörbar oder still; alle anderen Geräusche bleiben.
 EN: Your hero's footsteps audible or silent; all other sounds stay.
 

@@ -20,6 +20,23 @@
     "hindernis_hoehe_m": 1.0,
     "grad_je_dp": 0.4
   },
+  "eigen": {
+    "_erklaerung": "Kampfkamera im eigenen Zug (Chef 25.12., 10:21, Daumen auf die Vorschau; Vorlage Stuttgart 24.12.): ist der Spieler dran, rahmt die Linse den Kern statt der ganzen Arena. Kern = Held, Gefährten und alle Gegner; draußen bleiben darf nur, wer die Rolle draussen_rolle hat und mehr als kern_m (Meter) weiter weg steht als der nächste Gegner. Der Kernkasten füllt höchstens rahmen_breite der Szenenbreite und reicht unten höchstens bis zum Anteil unten der Szenenhöhe. Platz oben in dp am Schirm (412 dp Breite): leiste_dp für die einzeilige Namensleiste, leiste_zwei_dp für die zweizeilige ab leiste_zwei_ab Figuren, ansage_dp für die Ansage mit Lebensbalken über dem obersten Scheitel (am Bild gemessen bei 1080 px Breite: 75, 140, 170 px). zoom_max: näher fährt die Linse im eigenen Zug nie, auch wenn alle dicht beieinander stehen (Annahme Stuttgart 25.12.: knapp über dem größten Zoom der abgenommenen Vorschau, 1,56 und 1,46; unter der Nahlinse der Handlungen). ruhe_anteil: die Linse stellt sich erst neu, wenn die gerechnete Rahmung um mehr als diesen Anteil abweicht (Zoom, Mitte in Szenenbreiten); Atmen und Umsehen bewegen sie nicht. an=false: Grundstellung wie vorher.",
+    "an": true,
+    "kern_m": 1.5,
+    "draussen_rolle": "fern",
+    "rahmen_breite": 0.88,
+    "unten": 0.97,
+    "zoom_max": 1.6,
+    "leiste_dp": 28.6,
+    "leiste_zwei_dp": 53.4,
+    "leiste_zwei_ab": 5,
+    "ansage_dp": 64.9,
+    "ruhe_anteil": 0.005,
+    "ohne_kapseln_": "Ersatzfiguren ohne Gerüst (Bau ohne Kaufmodelle, Kerntest) haben keine Kapseln: ihr Körper zählt im Kernkasten mit der halben Breite ohne_kapseln mal Höhe links und rechts vom Fuß, Vierbeiner mit ohne_kapseln_vier (dieselben Anteile, mit denen abstand_567 und die Nahlinse den Körper messen). Mit Kaufmodellen ohne Wirkung.",
+    "ohne_kapseln": 0.45,
+    "ohne_kapseln_vier": 0.8
+  },
   "spieler": {
     "_erklaerung": "Teil 2: Kneifen mit zwei Fingern im Zug des Spielers, Zoom über der Grundstellung (unter 1 = weiter weg).",
     "zoom_min": 0.8,

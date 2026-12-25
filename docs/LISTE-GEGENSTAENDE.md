@@ -2,7 +2,7 @@
 
 Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (458). Ändern nur in der Datendatei, dann das Werkzeug laufen lassen und beides committen. Werte „alt“ stammen aus der alten Fassung (SRD) und gelten nicht für das Bornimer Rollenspielsystem; „–“ heißt noch offen. Wer füllt: Jerry Stufe, Preis, Zustand, Beute (458.2); Tom Netz, Modell, Läden (458.3); Homer Namen und Texte (458.4).
 
-**Stand:** 118 Gegenstände, davon 94 vollständig; Waffen 21, Schilde 3, Rüstung 36, Schmuck 4, Zauberfokus 3, Licht 1, Einzelstücke 15, Tränke 8, Wurfgeschosse 2, Nahrung 1, Rohstoffe 14, Werkzeug 2, Handlungsgegenstände 8.
+**Stand:** 118 Gegenstände, davon 96 vollständig; Waffen 21, Schilde 3, Rüstung 36, Schmuck 4, Zauberfokus 3, Licht 1, Einzelstücke 15, Tränke 8, Wurfgeschosse 2, Nahrung 1, Rohstoffe 14, Werkzeug 2, Handlungsgegenstände 8.
 
 ## Nach Art
 
@@ -17,11 +17,11 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `mace` | Streitkolben | haupthand | 1 | 5 | – | Laden Thessa; Beute | netz, modell |
 | `spear` | Speer | haupthand | 1 | 1 | – | Laden Thessa; Beute | netz, modell |
 | `quarterstaff` | Kampfstab | haupthand | 1 | 1 | unser Netz (waffen.py, Jerry) | Laden Thessa; Beute | – |
-| `rapier` | Rapier | haupthand | 2 | 25 | – | Laden Thessa; Beute | netz, modell |
+| `rapier` | Rapier | haupthand | 2 | 25 | Eigenbau Gemini (docs/gemini/waffen, keine Kaufware) | Laden Thessa; Beute | – |
 | `longsword` | Langschwert | haupthand | 1 | 15 | unser Netz (waffen.py, Jerry) | Laden Thessa; Beute | – |
 | `battleaxe` | Streitaxt | haupthand | 1 | 10 | – | Laden Thessa; Beute | netz, modell |
 | `morningstar` | Morgenstern | haupthand | 3 | 15 | – | Laden Thessa; Beute | netz, modell |
-| `warhammer` | Kriegshammer | haupthand | 2 | 15 | – | Laden Thessa; Beute | netz, modell |
+| `warhammer` | Kriegshammer | haupthand | 2 | 15 | Eigenbau Gemini (docs/gemini/waffen, keine Kaufware) | Laden Thessa; Beute | – |
 | `wand` | Zauberstab | haupthand | 2 | 30 | unser Netz (waffen.py, Jerry) | Laden Thessa; Beute | – |
 | `greatsword` | Zweihänder | beide_haende | 3 | 50 | – | Laden Thessa; Beute | netz, modell |
 | `greataxe` | Großaxt | beide_haende | 3 | 30 | – | Laden Thessa; Beute | netz, modell |
@@ -134,8 +134,8 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `remedy` | Kräutertrank | – | 1 | 20 | – | Laden Thessa; Laden Morwen; Herstellen Morwen (2× Heilkräuter, 2 Gold) | – |
 | `stamina_potion` | Ausdauertrank | – | 1 | 25 | – | Laden Thessa; Laden Morwen | – |
 | `spark_potion` | Leuchtfunke | – | 1 | 25 | – | Laden Thessa | – |
-| `stoneskin_potion` | Steinhaut | – | 1 | 40 | – | – | – |
-| `berserker_potion` | Berserkertrank | – | 1 | 40 | – | – | – |
+| `stoneskin_potion` | Steinhaut | – | 1 | 40 | – | Laden Morwen | – |
+| `berserker_potion` | Berserkertrank | – | 1 | 40 | – | Laden Morwen | – |
 
 ### Wurfgeschosse (2)
 
@@ -194,7 +194,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 ### Laden
 
 - **Thessa:** Kapuze, Stirnreif, Lederkappe, Helm, Topfhelm, Robe, Lederrüstung, Nietenleder, Wams, Magierjacke, Kettenhemd, Schuppenpanzer, Brustplatte, Halbplatte, Kettenpanzer, Schienenpanzer, Plattenpanzer, Armwickel, Stulpenärmel, Weite Ärmel, Lederhandschuhe, Armschienen, Panzerhandschuhe, Beinkleider, Reithose, Gelehrtenhose, Pilgerhose, Lederstiefel, Kettenbeinlinge, Beinschienen, Umhang, Mantel, Dolch, Kurzschwert, Krummsäbel, Handbeil, Streitkolben, Speer, Kampfstab, Rapier, Langschwert, Streitaxt, Morgenstern, Kriegshammer, Zauberstab, Zweihänder, Großaxt, Zweihandhammer, Hellebarde, Magierstab, Kurzbogen, Langbogen, Armbrust, Amulett, Talisman, Ring, Siegelring, Schild, Rundschild, Turmschild, Fackel, Zauberkugel, Foliant, Heiligensymbol, Heiltrank, Großer Heiltrank, Kostbarer Heiltrank, Kräutertrank, Verband, Ausdauertrank, Leuchtfunke, Brandflasche, Weihwasser, Reparaturset
-- **Morwen:** Heiltrank, Großer Heiltrank, Kräutertrank, Ausdauertrank, Weihwasser
+- **Morwen:** Heiltrank, Großer Heiltrank, Kräutertrank, Ausdauertrank, Weihwasser, Steinhaut, Berserkertrank
 - **Osric:** Verband
 
 ### Beute

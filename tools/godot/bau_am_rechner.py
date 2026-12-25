@@ -22,7 +22,7 @@ RT = os.environ.get('RUNNER_TEMP', '/home/user/rt')
 # aus godot.yml („… privat)“: Gras-Kit, Effekte, Beams, Geschosse, Pfeil, Wasser …), in der Reihenfolge des Bauservers. Ausgelassen
 # nur „Gekaufte Modelle (privat)“: das ist kauf_laden.sh mit gh, am Rechner laden() (--laden)
 def privat():
-    steps = yaml.safe_load(open(os.path.join(REPO, '.github/workflows/godot.yml')))['jobs']['apk']['steps']
+    steps = yaml.safe_load(open(os.path.join(REPO, '.github/workflows/godot.yml'), encoding='utf-8'))['jobs']['apk']['steps']
     return [s['name'] for s in steps if 'privat' in s.get('name', '') and 'kauf_laden.sh' not in s.get('run', '')]
 
 SCHRITTE = ['Karten und Texte'] + privat() + ['CC0-Pakete', 'Modelle bauen', 'Held je Klasse', 'Leute bauen', 'Kampfort bauen',
@@ -98,7 +98,7 @@ def umgebung():
     os.symlink(heim, bl)
 
 def schritte(namen):
-    job = yaml.safe_load(open(os.path.join(REPO, '.github/workflows/godot.yml')))['jobs']['apk']
+    job = yaml.safe_load(open(os.path.join(REPO, '.github/workflows/godot.yml'), encoding='utf-8'))['jobs']['apk']
     steps = job['steps']
     env = dict(os.environ, RUNNER_TEMP=RT, GITHUB_WORKSPACE=REPO, KAUF=KAUF, GITHUB_ENV=os.devnull, GODOT='4.7.2')
     # Cäsar 13.12.: Rechenkerne wie auf dem Bauserver (OPENBLAS_* im Job apk), sonst baut der Held je Klasse am Rechner anders

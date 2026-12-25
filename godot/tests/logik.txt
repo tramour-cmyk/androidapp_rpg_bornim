@@ -29,12 +29,14 @@ arena_15892
 ebene_2188
 schwung_2012
 treffer_koerper_438a
+waffen_reichweite_33
 abstand_2170_code
 nahziel_15896
 ansage_1603
 merkmale_1488
 krogg_494
 erklaerung_954
+ohne_wirkung_k1
 wende_4168
 skelett_506
 menue_breite_581
@@ -103,6 +105,7 @@ tritte_560
 blende_594
 tipp_heran
 tipp_platz_3d
+kamera_eigen_zug
 eingebung_840
 ring_785
 bericht_1031
@@ -151,6 +154,7 @@ klang_994
 staub_990
 brs_held_870
 kraeutersammeln_875
+sammeln_568
 gluehwuermchen_514
 brs_472
 textkasten_583
@@ -204,6 +208,9 @@ zurueck_raum
 vorschau_6
 weg_raum
 durchbruch_5a
+weg_rand
+deckung_form
+vorschlag_wirkung
 kampf_lesbar
 kerbe_bedienung_9307
 film_kerbe_9307
@@ -234,8 +241,15 @@ bank_1674
 tragkraft_29
 abnutzung_35
 reparatur_35
+ruf_33
+ruf_texte_33
 markt_saetze_43
 uvkugel_wache
 bossmusik_46
 englisch_49
 schichten_cache_vergleich
+katze_gasthaus_test
+hund_dorf_test
+kampftraenke_23c
+zauber_vfx_einbau
+npc_stufe4_einbau

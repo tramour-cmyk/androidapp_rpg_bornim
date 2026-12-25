@@ -40,7 +40,7 @@ func _init() -> void:
 			var hw := BrsHeld.fuer_spiel("Test", "Mensch", h)
 			# 431h: Robe mit Aermeln (Arme leer); Wachsoldat: Aermel am Kettenhemd, die Armwickel zeigen an seiner Tracht kein eigenes Teil
 			var pflicht := ["CHEST", "LEGS"] if h == "Zauberlehrling" else ["CHEST", "ARMS", "LEGS"]
-			var mit_teil := ["CHEST", "LEGS"] if h in ["Zauberlehrling", "Wachsoldat"] else ["CHEST", "ARMS", "LEGS"]
+			var mit_teil := ["CHEST", "LEGS"] if h in ["Zauberlehrling", "Wachsoldat", "Klosterschüler"] else ["CHEST", "ARMS", "LEGS"]
 			for p in pflicht: pruefe(hw.ausruestung.has(p), "%s: Start ohne %s" % [h, p])
 			var modell := String(HeldFigur.tracht({"herkunft": h, "aussehen": {"geschlecht": g}})["modell"])
 			var teile: Dictionary = info["trachten"].get(modell, {}).get("teile", {})

@@ -14,6 +14,7 @@ G = os.path.join(REPO, 'godot')
 LISTE = os.path.join(G, 'tests', 'logik.txt')
 GODOT = os.path.expanduser('~/godot/godot')
 ZEIT = 120  # je Test höchstens (die langsamsten der Liste brauchen etwa 40 s)
+EINZELN = {'ansage_946', 'dreh_2065', 'brs_kampf_478'}  # Langläufer einzeln (volle CPU, Grenzen unverändert)
 
 
 def liste():
@@ -53,7 +54,7 @@ def vorbereiten():
         sys.exit('LOGIK: Vorbereitung rot (bau_am_rechner.py „Karten und Texte“, „Klang“)\n' + (r.stdout + r.stderr)[-1500:])
     marke = os.path.join(G, '.godot', 'logik-import')
     if os.path.exists(marke):
-        neu = subprocess.run(['find', G, '-path', os.path.join(G, '.godot'), '-prune', '-o', '-newer', marke, '-type', 'f',
+        neu = subprocess.run([shutil.which('find') or 'find', G, '-path', os.path.join(G, '.godot'), '-prune', '-o', '-newer', marke, '-type', 'f',
                               '-not', '-name', '*.log', '-print', '-quit'], capture_output=True, text=True).stdout.strip()
         if not neu:
             return
@@ -70,19 +71,44 @@ def zeit(befehl):
 
 def lauf(name, befehl, ablage):
     d = tempfile.mkdtemp(prefix='logik-')
-    env = dict(os.environ, XDG_DATA_HOME=d, GITHUB_WORKSPACE=ablage)
+    env = dict(os.environ, XDG_DATA_HOME=d, APPDATA=d, GITHUB_WORKSPACE=ablage)   # user:// liegt am Windows-Rechner unter APPDATA
     t = time.time()
     p = subprocess.Popen(['bash', '-c', 'set -o pipefail; ' + befehl], cwd=G, env=env, stdout=subprocess.PIPE,
-                         stderr=subprocess.STDOUT, text=True, start_new_session=True)
+                         stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace', start_new_session=True)
     try:
         out, _ = p.communicate(timeout=zeit(befehl)); rc = p.returncode
     except subprocess.TimeoutExpired:
-        os.killpg(p.pid, signal.SIGKILL); out, _ = p.communicate(); rc = 'Zeit'
+        if os.name == 'nt':   # Windows-Rechner: keine Prozessgruppen. taskkill trifft die Git-Shell, ihre Kinder halten die Leitung
+            subprocess.run(['taskkill', '/F', '/T', '/PID', str(p.pid)], capture_output=True)   # offen, bis ihr eigenes timeout sie beendet
+            try:
+                out, _ = p.communicate(timeout=5)
+            except subprocess.TimeoutExpired:
+                out = ''
+        else:
+            os.killpg(p.pid, signal.SIGKILL); out, _ = p.communicate()
+        rc = 'Zeit'
     shutil.rmtree(d, ignore_errors=True)
     return name, rc, time.time() - t, out
 
 
+# Bello 25.12.: die erzeugten Seiten unter docs/ müssen zu ihrer Quelle passen (dieselben Aufrufe wie godot.yml „Daten pruefen“)
+LISTEN = (['tools/gegenstaende.py', '--pruefen'], ['tools/regelwerte.py', '--pruefen'],
+          ['tools/figuren.py', '--pruefen', 'docs/LISTE-FIGUREN.md'], ['tools/inhalt.py'])
+
+
+def listen():
+    rot = []
+    for b in LISTEN:
+        r = subprocess.run([sys.executable] + b, cwd=REPO, capture_output=True, text=True, encoding='utf-8', errors='replace')
+        if r.returncode != 0:
+            rot.append('%s (Exit %s): %s' % (' '.join(b), r.returncode, (r.stdout + r.stderr).strip().splitlines()[-1:] or ''))
+    if rot:
+        sys.exit('LOGIK: erzeugte Liste passt nicht zur Quelle, neu erzeugen und mit committen:\n    ' + '\n    '.join(rot))
+
+
 def main():
+    for s in (sys.stdout, sys.stderr):
+        s.reconfigure(encoding='utf-8')   # am Windows-Rechner sonst cp1252 (Umlaute der Meldungen)
     if not os.path.isfile(GODOT):
         sys.exit('LOGIK: Godot fehlt (~/godot/godot); tools/setup-session.sh holt es')
     muster = sys.argv[1] if len(sys.argv) > 1 else ''
@@ -100,12 +126,16 @@ def main():
         sys.exit('LOGIK: nicht (sperrend) im Prüfschritt von godot.yml: ' + ', '.join(fehlt))
     if not namen:
         sys.exit('LOGIK: kein Test passt zu „%s“' % muster)
+    if not muster:
+        listen()
     t0 = time.time()
     vorbereiten()
     vor = set(os.listdir(G))
     ablage = tempfile.mkdtemp(prefix='logik-ablage-')
+    parallel = [n for n in namen if n not in EINZELN]
+    einzeln = [n for n in namen if n in EINZELN]
     with ThreadPoolExecutor(os.cpu_count() or 2) as ex:
-        res = list(ex.map(lambda n: lauf(n, befehle[n], ablage), namen))
+        res = list(ex.map(lambda n: lauf(n, befehle[n], ablage), parallel))
     # Unter Last nebeneinander kann ein zeitkritischer Test kippen (13.11.: eingebung_840 zweimal im ersten Lauf nach dem
     # Klonen); rote einmal allein wiederholen, grün allein heißt „wackelig“ (genannt, nicht rot; auf dem Bauserver laufen sie einzeln)
     rot = []
@@ -117,6 +147,8 @@ def main():
             print('WACKELIG %s (nebeneinander Exit %s, allein grün)' % (r[0], r[1]))
         else:
             rot.append(r2)
+    einzeln_res = [lauf(n, befehle[n], ablage) for n in einzeln]
+    rot.extend(r for r in einzeln_res if r[1] != 0)
     for f in set(os.listdir(G)) - vor:  # Protokolle der Testzeilen (tee x.log) nicht im Arbeitsordner lassen
         if f.endswith('.log'):
             os.remove(os.path.join(G, f))
@@ -126,7 +158,8 @@ def main():
     for name, rc, s, out in gemeldet + rot:
         print('%s %s (Exit %s, %.0f s):' % ('MELDET' if name in meldend else 'ROT', name, rc, s))
         print('\n'.join('    ' + z for z in out.strip().splitlines()[-12:]))
-    print('LOGIK %d gut, %d rot, %d meldend rot (%.0f s)' % (len(res) - len(rot) - len(gemeldet), len(rot), len(gemeldet),
+    gesamt = len(res) + len(einzeln_res)
+    print('LOGIK %d gut, %d rot, %d meldend rot (%.0f s)' % (gesamt - len(rot) - len(gemeldet), len(rot), len(gemeldet),
                                                           time.time() - t0))
     sys.exit(1 if rot else 0)
 

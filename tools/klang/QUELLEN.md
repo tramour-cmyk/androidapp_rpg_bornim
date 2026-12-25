@@ -327,6 +327,17 @@ BigSoundBank, Urheber Joseph Sardin, CC0 1.0 („CC0 (public domain): Free and r
 | 0990 | Horse eating grass #2 | Grasrupfen 1–3 (höher, dunkler) | https://bigsoundbank.com/horse-eating-grass-2-s0990.html |
 | 0185 | Rat nibbling | Knabbern 1–3 (dunkler) | https://bigsoundbank.com/rat-nibbling-s0185.html |
 
+### Dorfhund (Auftrag 23, 24.12.2026, im Spiel: `dog_bark_1`, `dog_pant_1`, `dog_whine_1`, `dog_growl_1`)
+
+Abgeleitet aus den bereits oben geprüften CC0-1.0-Aufnahmen über `tools/klang/dorftiere.py --hund` (kein Schnüffeln):
+
+| Klang im Spiel | Grundlage (`sfx/`) | Bearbeitung | Quelle (CC0 1.0) |
+|---|---|---|---|
+| `dog_bark_1` | `ghoul_angriff_2` (Freesound 619045, `mrrap4food`) | Tempo `+26 %` (`1.26`) | https://freesound.org/people/mrrap4food/sounds/619045/ |
+| `dog_pant_1` | `idle_ghoul_2` (Freesound 476032, `Sheyvan`) | Tempo `+26 %` (`1.26`), Hochpass `180 Hz` | https://freesound.org/people/Sheyvan/sounds/476032/ |
+| `dog_whine_1` | `wolf_tod_1` (`Sad Dog`, `pauliuw`) | Tempo `+19 %` (`1.19`) | https://opengameart.org/content/dog-sounds |
+| `dog_growl_1` | `idle_wolf_2` (`dog-grumble`, `qubodup`) | Tempo `+20 %` (`1.20`) | https://opengameart.org/content/dog-snarl-grunt-grumble |
+
 ## 402 Herzschlag beim Hinterhalt (28.10., im Spiel: `heartbeat_strong_1`, seit 31.10. 2b als Paare)
 
 Aus den Aufnahmen von `heartbeat` (24.8, oben): bart „Heartbeat sounds“ (heartbeat_slow_0.wav) und qubodup „Heartbeat single sound“ (heartbeat.mp3_.flac), OpenGameArt, CC0 1.0 (Quellseiten geprüft 28.10.2026). Rezept `tools/klang/herzschlag.py`: drei Schläge (Fassung 1 und 3 als Doppelschlag bumm-bumm), tiefer, Brust voller, leicht angezerrt, schneller werdend; seit 29.10. mit Mittelschicht (derselbe Schlag hart angezerrt, 200–1400 Hz), damit er im Handylautsprecher hörbar ist (Chef 23:0x „völlig unauffällig“). Seit 29.10. (Chef 10:52: „Da nehmen wir die Fassung 2“) im Spiel nur Fassung 2 (`heartbeat_strong_1`). Ultraschall verworfen (Chef 11:2x); Hörprobe Fassung 2 tiefer und dumpfer (2a, 2b), aus derselben Aufnahme. Seit 31.10. (Chef 21:07: „Fassung 2b … Bubum. Bubum.“) im Spiel 2b als Paare: Lub und Dub einzeln aus heartbeat_slow_0 geschnitten, drei Paare in der Blende.
@@ -365,3 +376,15 @@ Chef 08.12. (Hörprobe `docs/entwurf/4.3-hoehle/klang/`): „Also die Hörproben
 |---|---|---|---|
 | `step_puddle_1–3` | 0495 „Steps in the Mud“, Schritte bei 0,12 / 1,26 / 2,52 s, Schlamm unten weg (Hochpass 180 Hz) | Joseph Sardin, BigSoundBank, CC0 | https://bigsoundbank.com/sound-s0495.html |
 | `step_bones_1–3` | 0839 „Feet on Pebbles“ wie `step_rubble`, darunter leise 0596 „Bones cracking #1“ bei 3,88 / 5,52 / 8,92 s | Joseph Sardin, BigSoundBank, CC0 | https://bigsoundbank.com/feet-on-pebbles-s0839.html , https://bigsoundbank.com/sound-s0596.html |
+
+## Auftrag 28: Gasthaus-Katze (24.12., im Spiel: `cat_purr_1`, `cat_meow_1–3`, `cat_wake_1`)
+
+Chef 24.12.2026: „Katzenlaute passen. Abgenommen.“ Alle Aufnahmen strikt **CC0 1.0**, Lizenz auf der jeweiligen Quellseite geprüft am **24.12.2026**; Laden mit `tools/klang/holen.sh`, Schnitt in `tools/klang/dorftiere.py`.
+
+| Klang im Spiel | Aufnahme(n) | Urheber, Paket | Lizenz & Prüfdatum | Quelle |
+|---|---|---|---|---|
+| `cat_purr_1` | 449926 „Cat Purring“ (Vorschau, 4,400 s nahtlose 2-Atemzyklen-Schleife, 60–3500 Hz) | Worldsday, Freesound | CC0 1.0 (geprüft 24.12.2026) | https://freesound.org/people/Worldsday/sounds/449926/ |
+| `cat_meow_1` | 1476 „Little meow of a cat #6“ (0,633 s, HP 120 Hz) | Joseph Sardin, BigSoundBank | CC0 1.0 (geprüft 24.12.2026) | https://bigsoundbank.com/little-meow-of-a-cat-6-s1476.html |
+| `cat_meow_2` | `cat_mewfood.wav` („Cat Purr & Meow“, Schnitt 0,45–0,92 s, 0,470 s, HP 120 Hz) | Kerzoven, OpenGameArt | CC0 1.0 (geprüft 24.12.2026) | https://opengameart.org/content/cat-purr-meow |
+| `cat_meow_3` | 1478 „Little meow of a cat #8“ (0,798 s, HP 120 Hz) | Joseph Sardin, BigSoundBank | CC0 1.0 (geprüft 24.12.2026) | https://bigsoundbank.com/little-meow-of-a-cat-8-s1478.html |
+| `cat_wake_1` | `cat_mewpurr.wav` („Cat Purr & Meow“, 1,097 s, HP 90 Hz / TP 4500 Hz, leise) | Kerzoven, OpenGameArt | CC0 1.0 (geprüft 24.12.2026) | https://opengameart.org/content/cat-purr-meow |

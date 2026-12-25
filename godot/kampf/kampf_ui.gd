@@ -9,9 +9,11 @@ extends CanvasLayer
 const Mars = preload("res://regeln/mars.gd")
 const Figur = preload("res://kampf/figur.gd")     # 494: Figur.vier
 const Zauber = preload("res://kampf/zauber.gd")
+const VfxZauberSkript = preload("res://kampf/vfx_zauber.gd")
 const Tafel = preload("res://kampf/tafel.gd")
 const Zustandsbild = preload("res://kampf/zustandsbild.gd")     # 1036: Zustände an der Figur
 const Tips = preload("res://kampf/marstips.gd")
+const SchussHeld = preload("res://kampf/schuss_held.gd")     # t332.9: Zahlen zur Sehne (regeln/schuss_held.json)
 const Kerbbild = preload("res://kampf/kerbbild.gd")     # 930.7: Bedienung und Kerbmarken des Kerbensystems     # 536: Texte für langes Drücken (MarsTips.kt)
 const HINWEIS_REIHE := "kampf_hinweis_reihe"     # 836: Flagge im Spielstand, der Reihenhinweis ist gezeigt
 const HINWEIS_KERBEN := "kampf_hinweis_kerben"     # Kampf lesbar: die Erklärung der Kerben ist gezeigt
@@ -74,6 +76,7 @@ var dice_on := true
 var bleeding := {}
 ## 348.7 (Rest aus 249): laufende Zauber und Pfeile {kind, by, on, crit, missed, seed, t0}, je Treffer einer (BattleFxLayer)
 var spells: Array = []
+var _vfx_zauber: Array[Dictionary] = []
 var zauber := Zauber.new()
 var kerbe     # 930.7 (kerbbild.gd), nur mit dem Schalter Mars.kerbe tätig
 ## 1036: was die Zustände an den Figuren zeigen (zustandsbild.gd), dazu das Aufflackern je Runde {on, st, seed, t0}
@@ -384,7 +387,7 @@ func _scene_input(ev) -> void:
 	if kerbe != null:
 		kerbe.gedrueckt(p)
 	if kerbe != null and (dice_rect.has_point(p) or karte_rect.has_point(p) or tempo_rect.has_point(p) or lose_rect.has_point(p) \
-			or win_rect.has_point(p) or hilfe_rect.has_point(p)):
+			or win_rect.has_point(p) or hilfe_rect.has_point(p) or _marke_an(p) != ""):
 		kerbe.druck_t0 = 0     # (6) ein Schalter ist kein Tipp in die Szene: das Loslassen stellt keine Vorschau und nimmt keine weg
 	if dice_rect.has_point(p):
 		dice_on = not dice_on
@@ -399,6 +402,10 @@ func _scene_input(ev) -> void:
 		kampfort.test_end(true)
 	elif hilfe_rect.has_point(p):
 		handbuch_zeigen()
+	elif _marke_an(p) != "":
+		# Tipp auf eine Randmarke: die Kamera fährt für diesen Zug auf die Grundstellung auf, dort steht jede Figur im Bild und ist
+		# als Ziel wählbar; der nächste eigene Zug rahmt wieder den Kern (kampfort.kamera_auf_marke)
+		kampfort.kamera_auf_marke()
 	elif not kampfort.ring_open and _status_tip(p) != "":
 		show_tip(_status_tip(p))     # 536: ein Tipp auf ein Zustandsschild erklärt es
 	else:
@@ -454,6 +461,7 @@ func _process(_dt: float) -> void:
 		if pz != _planzeilen_alt:
 			_planzeilen_alt = pz
 			log_area.queue_redraw()
+	_update_zauber_vfx()
 
 
 # ---------------------------------------------------------------- the log: only whole lines, newest at the bottom
@@ -1237,7 +1245,7 @@ func _build_orders() -> void:
 				_button(t("Können", "Abilities"),     # [870.14.knopf.koennen]
 						 not matt and not m.moves(f).is_empty(), func(): _set_pick("skills"), false, false, Tips.SKILLS),
 				_button(t("Tasche", "Bag"), not matt and not m.bag().is_empty() and (not m.kerbe or m.gk == null or f == null or f.gl.is_empty() or m.gk.kann_trinken(f)), func(): _set_pick("bag"), false, false, _kerb_tip("tip.tasche", Tips.BAG) if m.kerbe else Tips.BAG),     # 1266: im Kerbensystem ein Trank je Zug
-				_button(t("Wechsel", "Switch"), not matt and (m.can_swap(f) or m.can_draw(f)), func(): _set_pick("place"), false, false, _kerb_tip("tip.wechsel", Tips.PLACE) if m.kerbe else Tips.PLACE),     # [1267.tip.wechsel]
+				_button(t("Wechsel", "Switch"), not matt and ((m.can_swap(f) and not _allein(f)) or m.can_draw(f)), func(): _set_pick("place"), false, false, _kerb_tip("tip.wechsel", Tips.PLACE) if m.kerbe else Tips.PLACE),     # [1267.tip.wechsel]
 			]
 			var low := [_button(t("Abwehr", "Defend"), not matt, func(): k.order(["wait"]), false, true, Tips.DEFEND)]
 			if m.kerbe:     # 930.7 (DESIGN-GLUT.md 7.5): „Abwehr wird Haltung“: alle Kerben in die gewählte Haltung, ohne Wahl Wehr
@@ -1284,7 +1292,7 @@ func _build_orders() -> void:
 			var items := []
 			var spare = f.spare() if m.can_draw(f) else null
 			for s in Mars.SPOTS:
-				if s.x == f.place.x:
+				if s.x == f.place.x or _allein(f):     # allein gibt es keinen Platzwechsel (Chef 25.12.), nur die Waffe
 					continue
 				var who = null
 				for o in m.fighters():
@@ -1439,7 +1447,7 @@ func _kerb_leiste(f: Variant, matt: bool, reach: Array) -> void:
 		_button(t("Können", "Abilities"), frei and not m.moves(f).is_empty(), func() -> void: _set_pick("skills"), false, true, Tips.SKILLS),
 		_button(t("Tasche", "Bag"), frei and not m.bag().is_empty() and (m.gk == null or f.gl.is_empty() or m.gk.kann_trinken(f)),
 				func() -> void: _set_pick("bag"), false, true, _kerb_tip("tip.tasche", Tips.BAG)),
-		_button(t("Wechsel", "Switch"), frei and (m.can_swap(f) or m.can_draw(f)), func() -> void: _set_pick("place"), false, true,
+		_button(t("Wechsel", "Switch"), frei and ((m.can_swap(f) and not _allein(f)) or m.can_draw(f)), func() -> void: _set_pick("place"), false, true,
 				_kerb_tip("tip.wechsel", Tips.PLACE)),
 	]
 	if not m.all.any(func(x: Variant) -> bool: return x.side == "FOES" and x.boss()):     # 296.2: nie vor einem Boss; (6) erst die Vorschau
@@ -1620,6 +1628,12 @@ func _set_pick(p: String, arg = null) -> void:
 	pick = p
 	pick_arg = arg
 	_build_orders()
+
+
+## Chef 25.12. (Testbuild 333: „ich bin allein. Mit wem soll ich denn da wechseln? … ausblenden oder inaktiv schalten“): wer ohne
+## stehenden Gefährten kämpft, bekommt keinen Platzwechsel angeboten; „Wechsel“ führt dann nur noch zur Zweitwaffe oder ist matt
+func _allein(f: Variant) -> bool:
+	return f == null or not kampfort.mars.fighters().any(func(x: Variant) -> bool: return x != f and x.side == f.side and x.standing())
 
 
 ## [bleibt] (Kampf lesbar E2): an derselben Stelle wie jedes Erklärfenster, aber ohne Uhr; nur ein Tipp schließt es (Chef 08.12.,
@@ -2055,10 +2069,11 @@ func _draw_overlay() -> void:
 
 
 ## 249: ein Treffer, der blutet: [by] schlug [on]; [hurt] wie schwer der Getroffene danach verwundet ist (0..1).
-func bleed(by: String, on: String, crit: bool, hurt: float, monster_id: String) -> void:
+## Auftrag 34: [ort] ist die Stelle am Körper, an der die Klinge ihn berührt (im Kampfort); ohne sie spritzt es von der Brust
+func bleed(by: String, on: String, crit: bool, hurt: float, monster_id: String, ort := Vector3.INF) -> void:
 	var gore: String = {"skeleton": "BONE", "zombie": "ICHOR", "ghoul": "ICHOR", "ochre_jelly": "SLIME"}.get(monster_id, "BLOOD")
 	bleeding = {"by": by, "on": on, "crit": crit, "hurt": clampf(hurt, 0.0, 1.0), "gore": gore,
-		"seed": int(bleeding.get("seed", 0)) + 1, "t0": kampfort.clock_ms}
+		"seed": int(bleeding.get("seed", 0)) + 1, "t0": kampfort.clock_ms, "ort": ort}
 
 
 var _in_row := {}     # Wirkender und Art -> [Start ms, Nummer in Folge]
@@ -2084,7 +2099,14 @@ func cast(kind: String, by: String, on: String, crit: bool, missed: bool, after_
 		return step_ms
 	if (kind in STEP_KINDS or r2) and by != on and k.figures.has(by) and k.figures.has(on):
 		step_ms = _step_aside(kind, k.figures[by], k.figures[on], after_ms, Zauber.arrives(kind))
+	var zd: Dictionary = Figur.zauber_cast_daten(kind)
+	var hat_3d_zauber: bool = not zd.is_empty() and OS.get_environment("FX_AUS") == "" and by != on and k.figures.has(by) and k.figures.has(on) and k.figures[by].kann_zauber_cast(kind)
+	if hat_3d_zauber and step_ms > 0.0:
+		k.figures[by].zauber_verzoegern(kind, step_ms / 1000.0)
 	after_ms += step_ms
+	if hat_3d_zauber:
+		_zauber_vfx_flug(kind, zd, k.figures[by], k.figures[on], missed, after_ms, aw)
+		return step_ms
 	if r2:
 		_arkan_flug(k.figures[by], k.figures[on], missed, after_ms, aw)
 		return step_ms
@@ -2188,6 +2210,64 @@ func _geschoss_flug(name: String, kind: String, by, on, missed: bool, after_ms: 
 		get_tree().create_timer(after_ms / 1000.0).timeout.connect(los)
 	else:
 		los.call()
+
+
+func _zauber_vfx_flug(kind: String, zd: Dictionary, by: Node3D, on: Node3D, missed: bool, after_ms: float, aw: Node3D = null) -> void:
+	for pflicht: String in ["knochen", "dauer_s", "arrive_share"]:
+		if not zd.has(pflicht):
+			push_error("zauber_cast.json: Pflichtschluessel '%s' fehlt fuer %s" % [pflicht, kind])
+			return
+	if kind == "BURNING_HANDS" and not zd.has("flame_end"):
+		push_error("zauber_cast.json: Pflichtschluessel 'flame_end' fehlt fuer BURNING_HANDS")
+		return
+	var knochen: String = String(zd["knochen"])
+	var dauer_s: float = float(zd["dauer_s"])
+	var arrive_share: float = float(zd["arrive_share"])
+	var flame_end: float = float(zd["flame_end"]) if kind == "BURNING_HANDS" else 0.0
+	var seed_v: int = spell_seed * 7919
+	var los := func() -> void:
+		var k: Node = kampfort
+		if not is_instance_valid(k) or not is_instance_valid(by) or not is_instance_valid(on):
+			return
+		var dir: Vector3 = (on.position - by.position) * Vector3(1, 0, 1)
+		dir = dir.normalized() if dir.length() > 0.01 else Vector3.ZERO
+		var hand: Variant = by.hand_welt(knochen)
+		if hand == null:
+			hand = by.cast_point()
+		var von: Vector3 = hand as Vector3 if hand != null else by.position + Vector3.UP * (by.head().y - by.position.y) * START_UP + dir * (_girth(by) + 0.1)
+		var ziel: Vector3 = _miss_point(by, on, true) if missed else _aim_point(on, dir, von)
+		if is_instance_valid(aw):
+			ziel = _abwehr_punkt(aw, von)
+		var vfx: Node3D = VfxZauberSkript.new()
+		var vkind: int = VfxZauberSkript.Kind.RAYS if kind == "RAYS" else VfxZauberSkript.Kind.BURNING_HANDS
+		k.add_child(vfx)
+		vfx.setup(vkind, von, ziel, seed_v, dauer_s, arrive_share, flame_end, by.position.y)
+		vfx.orient_billboards(k.cam)
+		_vfx_zauber.append({"node": vfx, "t0": k.clock_ms, "dauer_ms": dauer_s * 1000.0})
+	if after_ms > 0.0:
+		get_tree().create_timer(after_ms / 1000.0).timeout.connect(los)
+	else:
+		los.call()
+
+
+func _update_zauber_vfx() -> void:
+	if _vfx_zauber.is_empty():
+		return
+	var k: Node = kampfort
+	var aktiv: Array[Dictionary] = []
+	for e: Dictionary in _vfx_zauber:
+		var vfx: Node3D = e.get("node") as Node3D
+		if not is_instance_valid(vfx):
+			continue
+		var dur: float = maxf(float(e["dauer_ms"]), 1.0)
+		var p: float = (k.clock_ms - float(e["t0"])) / dur
+		if p >= 1.0:
+			vfx.queue_free()
+			continue
+		vfx.set_progress(clampf(p, 0.0, 1.0))
+		vfx.orient_billboards(k.cam)
+		aktiv.append(e)
+	_vfx_zauber = aktiv
 
 
 func _arkan_los(by, on, missed: bool, aw: Node3D = null) -> void:
@@ -2294,6 +2374,11 @@ func _pfeil_flug(by, on, missed: bool, los_ms: float, auf_ms: float, aw: Node3D 
 	var h: float = maxf(by.head().y - by.position.y, 0.3)
 	var p := Pfeil.new()
 	p.lang = h * PFEIL_ANTEIL
+	# wer den ganzen Pfeil trägt (schuss_held.gd): so lang wie sein Auszug, nicht wie die feste Kopfhöhe (Hügelvolk: Auszug 0,48 m,
+	# der Pfeil von 0,95 m ragte 47 cm über den Bogen)
+	var sh: Variant = by.get("schuss")
+	if sh != null and sh.has_method("pfeil_lang") and sh.pfeil_lang() > 0.0:
+		p.lang = sh.pfeil_lang()
 	p.koerper = pfeil_koerper(p.lang)
 	p.add_child(p.koerper)
 	p.ui = self
@@ -2321,6 +2406,80 @@ func _pfeil_flug(by, on, missed: bool, los_ms: float, auf_ms: float, aw: Node3D 
 	print("601 Pfeil: %s, Spur %s, %s" % [p.koerper.get_meta("quelle"), "R3" if st != null else "ohne", "daneben" if missed else "Treffer"])
 
 
+## Chef 24.12. (t332.9: „… Zielen, spannen, schießen“; die Sehne blieb beim Spannen gerade am Bogen): der Bogen (waffen.py, ein
+## Netz mit Farben je Ecke) ohne seine gerade Sehne, dazu ihre Enden, Dicke und Farbe (im Raum des Netzes). Die Sehne ist die
+## Farbgruppe mit den wenigsten Ecken, die fast über die ganze Länge des Bogens reicht (regeln/schuss_held.json sehne_anteil);
+## sonst leer (der Bogen bleibt, wie er ist). Das Ergebnis hängt am Netz (Meta), es lebt und geht mit ihm
+const SEHNE_META := "ohne_sehne"
+
+static func bogen_ohne_sehne(m: Mesh) -> Dictionary:
+	if m == null or m.get_surface_count() != 1:
+		return {}
+	if m.has_meta(SEHNE_META):
+		return m.get_meta(SEHNE_META)
+	var erg := {}
+	m.set_meta(SEHNE_META, erg)
+	var a := m.surface_get_arrays(0)
+	if a[Mesh.ARRAY_COLOR] == null or a[Mesh.ARRAY_INDEX] == null:
+		return erg
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var c: PackedColorArray = a[Mesh.ARRAY_COLOR]
+	var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	if v.is_empty() or c.size() != v.size():
+		return erg
+	var gruppen := {}
+	var bb := AABB(v[0], Vector3.ZERO)
+	for i in v.size():
+		bb = bb.expand(v[i])
+		var k := c[i].to_html(false)
+		if not gruppen.has(k):
+			gruppen[k] = []
+		(gruppen[k] as Array).append(i)
+	var sehne: Array = []
+	for k: String in gruppen:
+		if sehne.is_empty() or (gruppen[k] as Array).size() < sehne.size():
+			sehne = gruppen[k]
+	if gruppen.size() < 2:
+		return erg
+	var achse := bb.get_longest_axis_index()
+	var sb := AABB(v[sehne[0]], Vector3.ZERO)
+	for i: int in sehne:
+		sb = sb.expand(v[i])
+	if sb.size[achse] < bb.size[achse] * float(SchussHeld.lade().get("sehne_anteil", 1.0)) or sb.get_longest_axis_index() != achse:
+		return erg
+	var mitte: float = sb.get_center()[achse]
+	var oben := Vector3.ZERO
+	var unten := Vector3.ZERO
+	var no := 0
+	var ist := {}
+	for i: int in sehne:
+		ist[i] = true
+		if v[i][achse] > mitte:
+			oben += v[i]
+			no += 1
+		else:
+			unten += v[i]
+	if no == 0 or no == sehne.size():
+		return erg
+	var rest := PackedInt32Array()
+	for t in range(0, idx.size() - 2, 3):
+		if not (ist.has(idx[t]) and ist.has(idx[t + 1]) and ist.has(idx[t + 2])):
+			rest.append_array([idx[t], idx[t + 1], idx[t + 2]])
+	var a2 := a.duplicate()
+	a2[Mesh.ARRAY_INDEX] = rest
+	var neu := ArrayMesh.new()
+	neu.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a2)
+	neu.surface_set_material(0, m.surface_get_material(0))
+	var quer := sb.size
+	quer[achse] = INF
+	erg["netz"] = neu
+	erg["oben"] = oben / no
+	erg["unten"] = unten / (sehne.size() - no)
+	erg["dick"] = minf(minf(quer.x, quer.y), quer.z) * 0.5
+	erg["farbe"] = c[sehne[0]]
+	return erg
+
+
 class Pfeil extends Node3D:
 	var ui
 	var by
@@ -2342,6 +2501,13 @@ class Pfeil extends Node3D:
 	var steckt := -1.0
 	var phase := "warten"     # warten, sehne, flug, steckt
 	var _skala := -1.0
+	var bogen_netz: MeshInstance3D = null     # der Bogen, solange seine Sehne zur Zughand gezogen ist (bogen_ohne_sehne)
+	var bogen_alt: Mesh = null
+	var sehne_bild: MeshInstance3D = null
+	var sehne_gesucht := false
+	var ab := Vector3.ZERO     # Richtung des Pfeils auf der Sehne im Bild des Lösens (vom Zug durch den Bogengriff)
+	var ab_s := 0.0            # so lange (s) geht der Flug von dieser Richtung in die Bahn zum Ziel über; 0: gleich die Bahn
+	const MIT_SEHNE := "mit_sehne"     # am Netzknoten des Bogens: sein Netz mit Sehne, solange ein Pfeil sie zieht
 
 	func _process(delta: float) -> void:
 		t += delta
@@ -2359,8 +2525,8 @@ class Pfeil extends Node3D:
 				var x := clampf((t - los_s) / flug_s, 0.0, 1.0)
 				if is_instance_valid(abwehr):     # der Schild hebt sich noch, während der Pfeil fliegt
 					ende = _ende_an(ui._abwehr_punkt(abwehr, von))
-				var p := _bahn(x)
-				var q := _bahn(minf(x + 0.02, 1.0)) if x < 0.98 else p + (p - _bahn(x - 0.02))
+				var p := _ort(x)
+				var q := _ort(minf(x + 0.02, 1.0)) if x < 0.98 else p + (p - _ort(x - 0.02))
 				_stelle(p, q - p)
 				if x >= 1.0:
 					_landet()
@@ -2372,6 +2538,14 @@ class Pfeil extends Node3D:
 					_skala = koerper.scale.x
 				if steckt <= 0.0:
 					queue_free()
+
+	## Ort der Nocke im Flug: die Bahn zum Ziel; wer den Pfeil durch den Bogengriff aufgelegt hat (ab, ab_s), fliegt erst in
+	## dieser Richtung am Bogen vorbei und geht in ab_s weich in die Bahn über (Chef 24.12.: er fliegt „am Bogen“ los; ohne das
+	## knickte er im Bild des Lösens 9 bis 14 Grad zum Ziel)
+	func _ort(x: float) -> Vector3:
+		var p := _bahn(x)
+		var w := smoothstep(0.0, 1.0, x * flug_s / minf(ab_s, flug_s)) if ab_s > 0.0 and flug_s > 0.0 else 1.0     # ein kurzer Flug endet trotzdem im Ziel
+		return p if w >= 1.0 else (von + ab * von.distance_to(p)).lerp(p, w)
 
 	func _bahn(x: float) -> Vector3:
 		return von.lerp(ende, x) + Vector3.UP * (4.0 * hub * x * (1.0 - x))
@@ -2389,19 +2563,105 @@ class Pfeil extends Node3D:
 		if hand == null or bogen == null:
 			return
 		visible = true
+		# Chef 24.12. (t332.9: „vom Pfeil einlegen über Bogen anheben, Zielen, spannen, schießen“): wer den Pfeil aus dem Köcher
+		# holt (schuss_held.gd pfeil_in_hand), trägt ihn in ganzer Länge mit der Spitze zum Bogen und legt ihn dort auf
+		var sh: Variant = by.get("schuss")     # Figuren ohne Schuss (Tests) haben das Feld nicht
+		var ganz: bool = sh != null and sh.has_method("pfeil_in_hand")
+		if ganz and sh.pfeil_in_hand():
+			koerper.scale = Vector3.ONE
+			_stelle(hand, bogen - hand)
+			return
 		var d: Vector3 = ui._aim_point(on, (on.position - by.position).normalized()) - hand
+		if ganz:     # Chef 24.12. (er fliegt „am Bogen“ los): der Pfeil liegt am Griff des Bogens, nicht auf der Linie zum Gegner
+			d = bogen - hand     # (die gekaufte Bewegung hält den Bogen 9 bis 14 Grad neben das Ziel, der Pfeil lag 18 bis 22 cm daneben)
 		# so lang wie der Auszug: von der Sehne an der Wange bis eine Handbreit über den Bogen hinaus
 		var auszug: float = (bogen - hand).length() * 1.15
-		if auszug > lang * 0.4 and absf(auszug - lang) > 0.01:
+		if ganz:     # ein ganzer Pfeil schrumpft auf der Sehne nicht; er wächst nur, wenn der Auszug länger ist als er
+			koerper.scale = Vector3.ONE * maxf(1.0, auszug / lang)
+		elif auszug > lang * 0.4 and absf(auszug - lang) > 0.01:
 			koerper.scale = Vector3.ONE * (auszug / lang)
 		_stelle(hand, d)
+		_sehne_ziehen(hand)
+
+	## die Sehne von den Spitzen des Bogens zur Zughand (schuss_held.gd sehne_zug: 0 gerade, 1 an der Hand); der Bogen zeigt
+	## solange das Netz ohne seine gerade Sehne
+	func _sehne_ziehen(hand: Vector3) -> void:
+		var sh: Variant = by.get("schuss")
+		var zug: float = sh.sehne_zug() if sh != null and sh.has_method("sehne_zug") else 0.0
+		if zug <= 0.0:
+			return
+		if bogen_netz == null:
+			if sehne_gesucht:     # ohne erkannte Sehne nicht in jedem Bild neu über das Modell suchen
+				return
+			sehne_gesucht = true
+			var w: Node = by.model.find_child("Waffe", true, false) if by.model != null else null
+			var netze: Array = w.find_children("*", "MeshInstance3D", true, false) if w != null else []
+			if netze.is_empty():
+				return
+			# zieht schon ein anderer Pfeil dieses Schützen die Sehne, ist das Netz mit Sehne an ihm gemerkt
+			var mit: Mesh = netze[0].get_meta(MIT_SEHNE) if netze[0].has_meta(MIT_SEHNE) else (netze[0] as MeshInstance3D).mesh
+			if ui.bogen_ohne_sehne(mit).is_empty():
+				return
+			bogen_netz = netze[0]
+			bogen_alt = mit
+			bogen_netz.set_meta(MIT_SEHNE, mit)
+			bogen_netz.mesh = ui.bogen_ohne_sehne(bogen_alt)["netz"]
+			sehne_bild = MeshInstance3D.new()
+			sehne_bild.mesh = ImmediateMesh.new()
+			sehne_bild.material_override = bogen_netz.get_active_material(0)
+			bogen_netz.add_child(sehne_bild)
+		if not is_instance_valid(bogen_netz) or not is_instance_valid(sehne_bild):
+			return
+		var s: Dictionary = ui.bogen_ohne_sehne(bogen_alt)
+		var oben: Vector3 = s["oben"]
+		var unten: Vector3 = s["unten"]
+		var p: Vector3 = ((oben + unten) * 0.5).lerp(bogen_netz.to_local(hand), zug)
+		var im := sehne_bild.mesh as ImmediateMesh
+		im.clear_surfaces()
+		im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+		for st: Array in [[oben, p], [p, unten]]:
+			var r: Vector3 = (st[1] - st[0]).normalized()
+			var u: Vector3 = r.cross(Vector3.RIGHT if absf(r.dot(Vector3.RIGHT)) < 0.9 else Vector3.UP).normalized() * float(s["dick"])
+			var q: Vector3 = r.cross(u)
+			var ecken := [u + q, u - q, -u - q, -u + q]
+			for i in 4:
+				var e0: Vector3 = ecken[i]
+				var e1: Vector3 = ecken[(i + 1) % 4]
+				for pt: Vector3 in [st[0] + e0, st[1] + e0, st[1] + e1, st[0] + e0, st[1] + e1, st[0] + e1]:
+					im.surface_set_normal((e0 + e1).normalized())
+					im.surface_set_color(s["farbe"])
+					im.surface_add_vertex(pt)
+		im.surface_end()
+
+	## die Sehne schnellt zurück: der Bogen zeigt wieder sein ganzes Netz
+	func _sehne_los() -> void:
+		if is_instance_valid(bogen_netz) and bogen_alt != null:
+			bogen_netz.mesh = bogen_alt
+			bogen_netz.remove_meta(MIT_SEHNE)
+		if is_instance_valid(sehne_bild):
+			sehne_bild.queue_free()
+		bogen_netz = null
+		sehne_bild = null
+
+	func _exit_tree() -> void:
+		_sehne_los()
 
 	func _los() -> void:
+		_sehne_los()
 		var bogen = by.cast_point()
 		var dir: Vector3 = (on.position - by.position) * Vector3(1, 0, 1)
 		dir = dir.normalized() if dir.length() > 0.01 else Vector3.FORWARD
-		von = bogen if bogen != null else by.position + Vector3.UP * lang
-		von -= dir * lang * koerper.scale.x * 0.85     # die Nocke an der Sehne, die Spitze knapp vor dem Bogen
+		# Chef 24.12. (t332.9: er fliegt „am Bogen“ los): genau dort, wo er auf der Sehne liegt, bei Held und Späher. Beim Späher
+		# liegt er dort erst richtig, seit schuss.gd die Hände seiner Schicht merkt (hand_welt, 25.12.)
+		if phase == "sehne" and visible:
+			von = global_position
+			var sh: Variant = by.get("schuss")
+			if sh != null and sh.has_method("pfeil_in_hand"):
+				ab = -global_transform.basis.z.normalized()
+				ab_s = float(SchussHeld.lade().get("flug_blende_s", 0.0))
+		else:
+			von = bogen if bogen != null else by.position + Vector3.UP * lang
+			von -= dir * lang * koerper.scale.x * 0.85     # die Nocke an der Sehne, die Spitze knapp vor dem Bogen
 		# (7) Teil A (Chef 15.12., 09:46: „der Pfeil geht in den Boden und definitiv nicht in die Fledermaus“): beim Flieger der
 		# genaue Punkt am Rumpf (figur.gd treffpunkt_fern), nicht die geschätzte Brusthöhe über dem Boden
 		var ort: Variant = ui.get("kampfort")     # ohne Kampfort (Pfeil allein): wie bisher
@@ -2430,7 +2690,7 @@ class Pfeil extends Node3D:
 		hub = weit * 0.04
 		phase = "flug"
 		visible = true
-		_stelle(von, ende - von)
+		_stelle(von, ab if ab_s > 0.0 else ende - von)
 		if spur != null:
 			spur.clear()
 			spur.emitting = true
@@ -2532,6 +2792,10 @@ func _step_aside(kind: String, by, on, after_ms: float, arrives_ms: float) -> fl
 	var hold := maxf(arrives_ms, 250.0) / 1000.0 + 0.15
 	if kind == "BURNING_HANDS":     # Prüfer r1: der Kegel hing am Seitenplatz, als er schon zurücktrat; er bleibt, solange er brennt
 		hold = Zauber.duration(kind) * BH_FLAME / 1000.0
+	if by.kann_zauber_cast(kind):
+		var zd: Dictionary = Figur.zauber_cast_daten(kind)
+		if not zd.is_empty():
+			hold = maxf(hold, maxf(float(zd["t_hold_s"]) - float(zd["t_start_s"]), 0.0) + float(zd["dauer_s"]))
 	var step_s := maxf(STEP_S, off.length() / STEP_V)
 	if after_ms > 0.0:
 		get_tree().create_timer(after_ms / 1000.0).timeout.connect(func(): by.side_step(off, hold, step_s))
@@ -3119,6 +3383,8 @@ func _draw_blood() -> void:
 	var base := -25.0 if dx == 0.0 and dy == 0.0 else rad_to_deg(atan2(dy, dx))
 	var unit := tall / 40.0
 	var origin := Vector2(to.x, to.y - tall * 0.55)
+	if bleeding.get("ort", Vector3.INF) != Vector3.INF:
+		origin = k.screen_of(bleeding["ort"])
 	var ground := to.y
 	var cols: Array = GORE[bleeding.gore]
 	var rnd := RandomNumberGenerator.new()
@@ -3314,9 +3580,12 @@ func _draw_intents(sr: Rect2) -> void:
 	var m = k.mars
 	var fs := sp(14)
 	var signs := []
+	_rand_marken_setzen(sr)
 	for id in k.shown.intents:
 		# 348.7 (Helfer Lauf 126): wer fällt, sagt nichts mehr an (die Ansage zeigte bis zur Meldung „fällt“ auf leeren Boden)
 		if not k.figures.has(id) or not k.figures[id].visible or k.figures[id].down:
+			continue
+		if rand_marken.has(id):     # wer außerhalb des Bilds steht, trägt statt der Ansage die Marke am Rand
 			continue
 		var fig = k.figures[id]
 		# Kampfkamera nah (Chef 14.12., 13:50): während einer Handlung sagen nur Handelnder und Ziel an; die übrigen stehen oft halb aus
@@ -3389,6 +3658,9 @@ func _draw_intents(sr: Rect2) -> void:
 			for o in placed:
 				if r.intersects(Rect2(o.x, o.y, o.w, o.h).grow(2 * dp)):
 					return true
+			for mid: Variant in rand_marken:     # nie auf einer Marke am Rand
+				if r.intersects((rand_marken[mid] as Rect2).grow(2 * dp)):
+					return true
 			# 536 t270.10 (Chef 08.11., 20:54: beim rechten Jungwolf verdeckte die Ansage den Namen): nie auf einem Namen, auch dem eigenen
 			for nid in name_rects:
 				if r.intersects((name_rects[nid] as Rect2).grow(1 * dp)):
@@ -3456,6 +3728,14 @@ func _draw_intents(sr: Rect2) -> void:
 			while clash.call(Rect2(s.x, yy, s.w, s.h), 0) and yy - step >= oben:
 				yy -= step
 			yy = clampf(yy, oben, maxf(oben, sr.size.y - s.h - 4 * dp))     # 946: nie unter der Zugleiste oder dem Bildrand
+			# Kampfkamera im eigenen Zug (Film 25.12., 7,6 s: zwei Ansagen übereinander in der Ecke oben rechts): ist bis zur Zugleiste
+			# nichts frei, stufenweise nach unten, bis sie auf keiner anderen Ansage, Marke, Leiste oder keinem Namen liegt
+			if clash.call(Rect2(s.x, yy, s.w, s.h), 0):
+				var yu: float = s.y
+				while clash.call(Rect2(s.x, yu, s.w, s.h), 0) and yu + step + s.h <= sr.size.y - 4 * dp:
+					yu += step
+				if not clash.call(Rect2(s.x, yu, s.w, s.h), 0):
+					yy = yu
 			x = s.x
 			y = yy
 			sign_wahl[s.id] = [-1, 0, yy - s.y]
@@ -3474,6 +3754,8 @@ func _draw_intents(sr: Rect2) -> void:
 		placed.append(s)
 	sign_rects.clear()
 	sign_of.clear()
+	for mid: Variant in rand_marken:
+		sign_rects.append(rand_marken[mid])
 	for s in placed:
 		sign_rects.append(Rect2(s.x, s.y, s.w, s.h))
 		sign_of[s.id] = Rect2(s.x, s.y, s.w, s.h)
@@ -3486,11 +3768,117 @@ func _draw_intents(sr: Rect2) -> void:
 
 var signs_placed := []     # 563: die Ansagen dieses Bilds, gesetzt, noch nicht gemalt
 
+## Kampfkamera im eigenen Zug (Chef 25.12., 10:21, Vorschau mit Randmarke): steht die Kamera weit (kein Fokus) und eine Figur
+## außerhalb des Bilds (die Mitte ihres Körpers liegt nicht in der Szene), trägt sie statt der Ansage eine Marke am Bildrand in
+## ihrer Richtung, im Stil der Ansagen: ihr Zeichen (! + » …), ihr Name, der Abstand zum Helden in Metern und ein Pfeil. Je Figur
+## genau eine; Marken überdecken einander nicht, Ansagen weichen ihnen aus. Maße: daten/ansagen.json „randmarke“.
+var rand_marken := {}     # Kennung -> Rect2 der Marke in diesem Bild
+var marken_placed := []
+
+## Kennung der Figur, deren Randmarke der Finger an [p] trifft (Tippfläche um tipp_dp größer als das Schild), sonst leer
+func _marke_an(p: Vector2) -> String:
+	var mehr: float = float((ANSAGEN.get("randmarke", {}) as Dictionary).get("tipp_dp", 0.0)) * dp
+	for id: Variant in rand_marken:
+		if (rand_marken[id] as Rect2).grow(mehr).has_point(p):
+			return String(id)
+	return ""
+
+
+func _rand_marken_setzen(sr: Rect2) -> void:
+	var k: Variant = kampfort
+	rand_marken.clear()
+	marken_placed.clear()
+	var rm: Dictionary = ANSAGEN.get("randmarke", {})
+	if not k.fokus.is_empty() or not bool(rm.get("an", false)):
+		return
+	var fs := sp(14)
+	var rand: float = float(rm.get("rand_dp", 0.0)) * dp
+	var pfeil: float = float(rm.get("pfeil_dp", 0.0)) * dp
+	var luecke: float = float(rm.get("luecke_dp", 0.0)) * dp
+	var h := fs * 1.35 + 4 * dp
+	var oben := oben_frei()
+	var held: Variant = k.figures.get("hero")
+	for id: Variant in k.figures:
+		var fig: Variant = k.figures[id]
+		if not fig.visible or fig.down or fig.dead_at >= 0:
+			continue
+		var mitte: Vector2 = _foot(fig) - Vector2(0.0, _tall(fig) * 0.5)
+		if Rect2(Vector2.ZERO, sr.size).has_point(mitte):
+			continue
+		var mark := ""
+		var border: Color = RIM
+		var tc: Color = TEXT
+		var plan: Variant = k.shown.intents.get(id)
+		if plan != null:
+			var intent: Dictionary = plan[0]
+			match intent.kind:
+				"STRIKE":
+					mark = "!!" if intent.strong else "!"
+				"CALL":
+					mark = "»"
+				"GATHER":
+					mark = "!" if intent.get("effect") == "CIRCLE" else "+"
+				"WAIT":
+					mark = "…"
+			var tg: Variant = k.mars.find(plan[1][0]) if not plan[1].is_empty() else null
+			var fc: Color = _friend_color(tg) if tg != null else GOLD
+			border = WARN if intent.strong else fc
+			tc = fc if tg != null else (WARN if intent.strong else BRIGHT)
+		# der Pfeil zeigt gerade zu dem Bildrand, hinter dem die Figur steht (wie in der Skizze der Vorschau)
+		var nach := Vector2.RIGHT if mitte.x >= sr.size.x else (Vector2.LEFT if mitte.x < 0.0 else (Vector2.UP if mitte.y < 0.0 else Vector2.DOWN))
+		var text: String = (mark + " " if mark != "" else "") + (merkmal_name(fig.fighter) if bool(rm.get("merkmal", false)) else String(fig.fighter.name(lang)))
+		if held != null:
+			text += "  %d m" % roundi(Vector2(fig.position.x - held.position.x, fig.position.z - held.position.z).length())
+		var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 12 * dp + pfeil + 4 * dp
+		var r := Rect2(clampf(mitte.x - w / 2, rand, maxf(rand, sr.size.x - w - rand)), clampf(mitte.y - h / 2, oben, maxf(oben, sr.size.y - h - rand)), w, h)
+		# liegt sie auf einer anderen Marke oder auf einer Figur im Bild, rückt sie am Rand entlang, abwechselnd nach unten und oben,
+		# bis sie frei steht (höchstens stufen Schritte je Richtung)
+		var y0 := r.position.y
+		for i: int in range(0, 2 * int(rm.get("stufen", 0)) + 1):
+			r.position.y = y0 + (h + luecke) * float((i + 1) / 2) * (1.0 if i % 2 == 1 else -1.0)
+			if r.position.y < oben or r.end.y > sr.size.y - rand:
+				continue
+			var frei := true
+			for o: Variant in marken_placed:
+				if r.intersects((o.r as Rect2).grow(luecke)):
+					frei = false
+			for fr: Variant in frei_halten:     # 1024: nie auf einer Anzeige über dem Kampfort (Bildrate im Testmodus)
+				if r.intersects((fr as Rect2).grow(luecke)):
+					frei = false
+			for oid: Variant in k.figures:
+				var o: Variant = k.figures[oid]
+				if oid != id and o.visible and not o.down and o.dead_at < 0:
+					var of := _foot(o)
+					var ot := _tall(o)
+					var half: float = ot * (0.8 if Figur.vier(o.fighter) else 0.45)
+					# samt dem Platz über dem Kopf, an dem ihre Ansage steht (Schild, Leiste, Abstand wie _draw_intents)
+					var kopf: float = 12 * dp + 6 * dp + h + 10 * dp
+					if r.intersects(Rect2(of.x - half, of.y - ot - kopf, half * 2.0, ot + kopf)):
+						frei = false
+			if frei:
+				break
+			if i == 2 * int(rm.get("stufen", 0)):
+				r.position.y = y0
+		rand_marken[id] = r
+		marken_placed.append({"id": id, "r": r, "text": text, "border": border, "tc": tc, "nach": nach, "pfeil": pfeil})
+
+
 ## die gesetzten Ansagen malen: Strich zum Ansagenden, eigene Leiste, Schild mit Zeichen und Namen
 func _paint_signs() -> void:
 	var k = kampfort
 	var m = k.mars
 	var fs := sp(14)
+	for mk: Variant in marken_placed:
+		var mr: Rect2 = mk.r
+		_chip(mr, Color.BLACK, mk.border, 1.0)
+		var links: bool = (mk.nach as Vector2).x < 0.0     # der Pfeil sitzt an der Seite, zu der die Figur steht
+		var tx: float = mr.position.x + 6 * dp + (float(mk.pfeil) + 4 * dp if links else 0.0)
+		overlay.draw_string(font, Vector2(tx, mr.position.y + mr.size.y * 0.74), mk.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, mk.tc)
+		var pm := Vector2(mr.position.x + 6 * dp + float(mk.pfeil) / 2.0 if links else mr.end.x - 6 * dp - float(mk.pfeil) / 2.0, mr.get_center().y)
+		var n: Vector2 = mk.nach
+		var q := Vector2(-n.y, n.x) * float(ANSAGEN.get("randmarke", {}).get("pfeil_schlank", 1.0))     # schlank, damit die Richtung lesbar ist
+		var hp_: float = float(mk.pfeil) / 2.0
+		overlay.draw_colored_polygon(PackedVector2Array([pm + n * hp_, pm - n * hp_ + q * hp_, pm - n * hp_ - q * hp_]), mk.border)
 	for s in signs_placed:
 		var r := Rect2(s.x, s.y, s.w, s.h)
 		# a thin stroke down to the one who announces it, so a sign pushed up still belongs to someone

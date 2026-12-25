@@ -39,7 +39,7 @@ func baue() -> void:
 		if Reparatur.alles(hw, z, wer): repariert = true
 		schliesse()))
 	for g: Dictionary in a["stuecke"]:
-		var p := Reparatur.preis(g, wer)
+		var p := Reparatur.preis(g, wer, z)
 		zeilen.append(ReparaturSchirm.stueck_zeile(g, "%d Gold" % p if de else "%d gold" % p, z.gold >= p, func():
 			if Reparatur.einzeln(z, g, wer): repariert = true
 			baue()))

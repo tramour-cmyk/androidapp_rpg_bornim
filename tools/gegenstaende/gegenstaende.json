@@ -1553,10 +1553,10 @@
    "platz": "haupthand",
    "stufe": 2,
    "preis": 25,
-   "netz": null,
+   "netz": "eigenbau_waffe.py rapier",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "Eigenbau Gemini (docs/gemini/waffen, keine Kaufware)",
    "bezug": [
     {
      "weg": "laden",
@@ -1697,10 +1697,10 @@
    "platz": "haupthand",
    "stufe": 2,
    "preis": 15,
-   "netz": null,
+   "netz": "eigenbau_waffe.py warhammer",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "Eigenbau Gemini (docs/gemini/waffen, keine Kaufware)",
    "bezug": [
     {
      "weg": "laden",
@@ -4230,6 +4230,15 @@
     "en": "Stoneskin"
    },
    "art": "trank",
+   "ding": {
+    "folge": 27,
+    "art": "POTION"
+   },
+   "kampftasche": {
+    "folge": 8,
+    "art": "trinken",
+    "regel": "Steinhaut"
+   },
    "platz": null,
    "stufe": 1,
    "preis": 40,
@@ -4237,7 +4246,12 @@
    "material": null,
    "zeichen": null,
    "modell": null,
-   "bezug": [],
+   "bezug": [
+    {
+     "weg": "laden",
+     "wo": "Morwen"
+    }
+   ],
    "zustand": false,
    "text": {
     "de": "Für zwei Runden wird deine Haut hart wie Stein. Treffer schaden dir weniger. Nur im Kampf.",
@@ -4251,6 +4265,15 @@
     "en": "Berserker Draught"
    },
    "art": "trank",
+   "ding": {
+    "folge": 28,
+    "art": "POTION"
+   },
+   "kampftasche": {
+    "folge": 9,
+    "art": "trinken",
+    "regel": "Berserkertrank"
+   },
    "platz": null,
    "stufe": 1,
    "preis": 40,
@@ -4258,7 +4281,12 @@
    "material": null,
    "zeichen": null,
    "modell": null,
-   "bezug": [],
+   "bezug": [
+    {
+     "weg": "laden",
+     "wo": "Morwen"
+    }
+   ],
    "zustand": false,
    "text": {
     "de": "Drei Runden lang schlägst du mit der Waffe härter zu. Hilft nicht beim Zaubern. Nur im Kampf.",

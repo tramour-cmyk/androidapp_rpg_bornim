@@ -20,6 +20,7 @@
  "kampf/strahlprobe.gd": 27,
  "kampf/tafel.gd": 3,
  "kampf/trittfest.gd": 1,
+ "kampf/vfx_zauber.gd": 0,
  "kampf/zauber.gd": 7,
  "kampf/zustandsbild.gd": 2,
  "regeln/brs.gd": 7,

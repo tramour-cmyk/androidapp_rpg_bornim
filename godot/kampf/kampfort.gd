@@ -1428,6 +1428,88 @@ func _fokus_ziel(d: Dictionary, sc: Vector2) -> Array:
 	return [z, c]
 
 
+## Kampfkamera im eigenen Zug (Chef 25.12., 10:21, Daumen auf „Kampfkamera im eigenen Zug, links heute, rechts Vorschau“): ist der
+## Spieler dran (kein Fokus), rahmt die Linse den Kern statt der ganzen Arena: Held, Gefährten und alle Gegner; draußen bleiben darf
+## nur, wer die Rolle draussen_rolle hat und mehr als kern_m weiter weg steht als der nächste Gegner. Der Kernkasten (Kapseln mit
+## Dicke, Fuß, Scheitel) füllt höchstens rahmen_breite der Szene, seine Oberkante liegt unter Namensleiste und Ansage, seine
+## Unterkante über „unten“. Nie weiter als die Grundstellung. Zahlen: daten/kampfkamera.json „eigen“. Gibt [Zoom, Mitte Nahebene].
+var kern_z := 1.0     # Zoom der Kern-Rahmung über der Grundstellung
+var kern_draussen: Array = []     # Kennungen, die die Kern-Rahmung draußen lässt (Tests: sie dürfen im eigenen Zug über den Rand ragen)
+var weit_z := 1.0     # Ziel-Zoom, wenn die Kamera weit steht (Kern-Rahmung mal Kneifen des Spielers)
+var _kern: Array = []
+
+func _eigen_ziel(d: Dictionary, sc: Vector2) -> Array:
+	var e: Dictionary = d.get("eigen", {})
+	var sp: Dictionary = d.get("spieler", {})
+	var held: Figur = figures.get("hero")
+	if not bool(e.get("an", false)) or held == null or not held.visible or held.dead_at >= 0:
+		kern_z = 1.0
+		kern_draussen = []
+		_kern = []
+		return [spieler_z, sc]
+	# die Rahmung gilt weiter, solange die neu gerechnete um weniger als ruhe_anteil abweicht (Zoom, Mitte in Szenenbreiten): wer auf
+	# der Stelle atmet oder sich umsieht, bewegt die Linse nicht
+	var neu := _kern_rechnen(e, held, sc)
+	var ruhe: float = float(e.get("ruhe_anteil", 0.0))
+	var breite: float = scene_rect().size.x * base_size / get_viewport().get_visible_rect().size.y
+	if _kern.is_empty() or neu[2] != _kern[2] or absf(float(neu[0]) / float(_kern[0]) - 1.0) > ruhe or (neu[1] as Vector2).distance_to(_kern[1]) > ruhe * breite:
+		_kern = neu
+	kern_z = float(_kern[0])
+	kern_draussen = _kern[2]
+	var z := clampf(kern_z * spieler_z, float(sp.get("zoom_min", 0.8)), maxf(float(sp.get("zoom_max", 2.0)), kern_z))
+	return [z, _kern[1]]
+
+
+func _kern_rechnen(e: Dictionary, held: Figur, sc: Vector2) -> Array:
+	var d_nah := INF
+	for fig: Figur in figures.values():
+		if fig.visible and fig.dead_at < 0 and fig.fighter.side != "PARTY":
+			d_nah = minf(d_nah, Vector2(fig.position.x - held.position.x, fig.position.z - held.position.z).length())
+	var vs := get_viewport().get_visible_rect().size
+	var per := base_size / vs.y
+	var mn := Vector2(INF, INF)
+	var mx := Vector2(-INF, -INF)
+	var raus: Array = []
+	var zahl := 0
+	for id: Variant in figures:
+		var fig: Figur = figures[id]
+		if not fig.visible or fig.dead_at >= 0:
+			continue
+		zahl += 1
+		var ab: float = Vector2(fig.position.x - held.position.x, fig.position.z - held.position.z).length()
+		if fig.fighter.side != "PARTY" and ab > d_nah + float(e.get("kern_m", INF)) and Arena.rollen(fig.fighter).has(String(e.get("draussen_rolle", ""))):
+			raus.append(id)
+			continue
+		var qs: Array = [_near_of(fig.position), _near_of(Vector3(fig.position.x, fig.head().y, fig.position.z))]
+		var kaps: Array = fig.kapseln()
+		if kaps.is_empty():     # Ersatzfigur ohne Gerüst (Bau ohne Kaufmodelle): Breite als Anteil der Höhe, wie abstand_567 den Körper misst
+			var halb: float = (qs[1].y - qs[0].y) * float(e.get("ohne_kapseln_vier" if Figur.vier(fig.fighter) else "ohne_kapseln", 0.0))
+			qs.append(qs[0] - Vector2(halb, 0.0))
+			qs.append(qs[0] + Vector2(halb, 0.0))
+		for kp: Array in kaps:
+			for q: Vector3 in [kp[0], kp[1]]:
+				var nq := _near_of(q)
+				# Dicke im Maß des Bildrands (m_per_dp, wie _rand_kamera und rand_2071), so wie die abgenommene Vorschau gemessen hat
+				var rr: float = float(kp[2]) / m_per_dp(q) * (vs.x / 412.0) * per
+				qs.append(nq - Vector2(rr, rr))
+				qs.append(nq + Vector2(rr, rr))
+		for q2: Vector2 in qs:
+			mn = mn.min(q2)
+			mx = mx.max(q2)
+	var sz := scene_rect().size * per
+	var box := (mx - mn).max(Vector2(0.0001, 0.0001))
+	# Platz oben (dp am Schirm): Namensleiste, ab leiste_zwei_ab Figuren zweizeilig, und die Ansage mit Balken über dem obersten Scheitel
+	var leiste: float = float(e.get("leiste_zwei_dp", 0.0)) if zahl >= int(e.get("leiste_zwei_ab", 99)) else float(e.get("leiste_dp", 0.0))
+	var oben: float = (leiste + float(e.get("ansage_dp", 0.0))) * (vs.x / 412.0) * per
+	var z_frei := maxf(minf(float(e.get("rahmen_breite", 1.0)) * sz.x / box.x, (float(e.get("unten", 1.0)) * sz.y - oben) / box.y), 1.0)
+	# stehen alle dicht beieinander, bleibt die Linse bei zoom_max (nicht näher als die abgenommene Vorschau); der Kasten rückt dann
+	# um die halbe frei gewordene Höhe tiefer
+	var z := minf(z_frei, maxf(float(e.get("zoom_max", INF)), 1.0))
+	oben += box.y * (z_frei - z) / 2.0
+	# waagerecht mittig, die Oberkante des Kastens genau unter dem Platz oben (auf der Nahebene liegt oben bei größerem y)
+	return [z, Vector2((mn.x + mx.x) / 2.0, mx.y - (sz.y / 2.0 - oben) / z) if z > 1.0 else sc, raus]
+
+
 func _fokus_kamera(dt: float) -> void:
 	if cam == null:
 		return
@@ -1439,6 +1521,9 @@ func _fokus_kamera(dt: float) -> void:
 	if fokus_c == Vector2.INF:
 		fokus_c = sc
 	var an := bool(d.get("an", true))
+	if not fokus.is_empty() and not is_nan(_vor_marke):     # eine Handlung beginnt: der Tipp auf die Randmarke galt nur für diesen Zug
+		spieler_z = _vor_marke
+		_vor_marke = NAN
 	var nah: Dictionary = d.get("nah", {})
 	var dr: Dictionary = d.get("dreh", {})
 	# Drehung: im Zug des Spielers sein Winkel, bei einer Handlung der gerechnete Blick (Teil 2)
@@ -1463,7 +1548,8 @@ func _fokus_kamera(dt: float) -> void:
 		_g_dreh = dreh_ziel
 		_vg_dreh = 0.0
 	_drehen_anwenden()
-	var ziel: Array = [spieler_z if an else 1.0, sc]
+	var ziel: Array = _eigen_ziel(d, sc) if an else [1.0, sc]
+	weit_z = float(ziel[0])
 	if an and not fokus.is_empty() and not verhuellt:
 		ziel = _fokus_ziel(nah, sc)
 	var tau: float = float(nah.get("hin_s", 0.35) if not fokus.is_empty() else nah.get("zurueck_s", 0.6))
@@ -1487,9 +1573,9 @@ func _fokus_kamera(dt: float) -> void:
 	var ry := _feder(fokus_c.y, cz.y, _v_c.y, tau, dt)
 	fokus_c = Vector2(rx[0], ry[0])
 	_v_c = Vector2(rx[1], ry[1])
-	if fokus.is_empty() and absf(fokus_z - float(ziel[0])) < 0.002 * float(ziel[0]) and absf(_v_z) < 0.01:
+	if fokus.is_empty() and absf(fokus_z - float(ziel[0])) < 0.002 * float(ziel[0]) and absf(_v_z) < 0.01 and fokus_c.distance_to(ziel[1]) < per:
 		fokus_z = float(ziel[0])
-		fokus_c = sc
+		fokus_c = ziel[1]
 		_v_z = 0.0
 		_v_c = Vector2.ZERO
 		_g_z = fokus_z
@@ -1612,13 +1698,25 @@ func kamera_drehen(grad: float) -> void:
 
 
 func kamera_kneifen(faktor: float) -> void:
+	_vor_marke = NAN     # von Hand gekniffen: der Wille des Spielers gilt weiter, nichts wird zurückgestellt
 	var sp: Dictionary = kamera_daten().get("spieler", {})
-	spieler_z = clampf(spieler_z * faktor, float(sp.get("zoom_min", 0.8)), float(sp.get("zoom_max", 2.0)))
+	# die Grenzen gelten für den Zoom über der Grundstellung, also samt der Kern-Rahmung des eigenen Zugs (kern_z)
+	spieler_z = clampf(spieler_z * faktor, float(sp.get("zoom_min", 0.8)) / kern_z, maxf(float(sp.get("zoom_max", 2.0)) / kern_z, 1.0))
+
+
+## Tipp auf eine Randmarke (kampf_ui): die Linse fährt auf die Grundstellung auf, dort steht jede Figur im Bild. Das gilt nur für
+## den laufenden Zug: mit der nächsten Handlung stellt _fokus_kamera den Zoom des Spielers von vorher wieder her, der nächste
+## eigene Zug rahmt wieder den Kern. Kneift der Spieler danach von Hand, bleibt sein Zoom (kamera_kneifen).
+var _vor_marke := NAN
+func kamera_auf_marke() -> void:
+	var vorher := spieler_z if is_nan(_vor_marke) else _vor_marke     # Doppeltipp: der Zoom vor dem ersten Tipp bleibt gemerkt
+	kamera_kneifen(1.0 / maxf(weit_z, 0.0001))
+	_vor_marke = vorher
 
 
 ## steht die Kamera still (kein Heranfahren, kein Drehen)? Für Tests und Filme, die erst dann tippen
 func kamera_ruht() -> bool:
-	return fokus.is_empty() and is_equal_approx(dreh_jetzt, dreh_spieler) and is_equal_approx(fokus_z, spieler_z if bool(kamera_daten().get("an", true)) else 1.0)
+	return fokus.is_empty() and is_equal_approx(dreh_jetzt, dreh_spieler) and is_equal_approx(fokus_z, weit_z if bool(kamera_daten().get("an", true)) else 1.0)
 
 
 ## Wo [q] (Welt) auf der Nahebene der Kamera liegt, in deren Maß (wie frustum_offset).
@@ -2134,9 +2232,14 @@ func _process(_dt: float) -> void:
 
 ## 2.3 (Chef 09.12., 17:56): wohin die Gruppe nach dieser Meldung schaut, steht in der Meldung (ebene.gd); das Bild dreht dorthin
 func _blicke_setzen(e: Dictionary) -> void:
+	var gesperrt: Array = e.get("blicke_gesperrt", [])
 	for id: Variant in e.get("blicke", {}):
 		if figures.has(id):     # (5a, Chef 14.12., 15:00 „die Ebene berechnet das“): auch die Gegner (Schritt 4)
-			figures[id].ebene_blick = ebene_yaw(float(e.blicke[id]))
+			var fig: Figur = figures[id]
+			fig.ebene_blick = ebene_yaw(float(e.blicke[id]))
+			fig.ebene_gesperrt = String(id) in gesperrt
+			fig.ebene_gesperrt_ort = fig.position
+			fig.ebene_gesperrt_gen = fig.dreh_gen
 
 
 ## 322.5 (Chef 14.12., 20:14 „322.5, ja“ zum Rat: kein eigenes Warnschild, dafür lauert er sichtbar): wer lauert (KERBE_LAUERT), holt
@@ -2318,8 +2421,8 @@ func _play_say(e: Dictionary) -> void:
 	# 438a (Chef 11.12., 06:16: „Grimmzahn beißt irgendwo hin … Dann fällt der Held um“; sturz_kampf_438a: unter den Kerben-Regeln ist
 	# der Schlag, der umreißt, kein Sprung, der Held fiel erst mit der Meldung danach, 0,7 s nach dem Biss, als der Wolf schon
 	# zurückwich): er fällt beim Aufschlag jedes Angriffs, nach dem die Regeln ihn umreißen (POUNCED steht an), nicht nur beim Sprung
-	var wirft: bool = lunge_ms > 0 and actor != null and target != null and _kommt("POUNCED", target)
-	if lunge_ms > 0 and actor != null and target != null and (figures[actor].letzter_sprung or wirft) and e.damage > 0 \
+	var wirft: bool = lunge_ms > 0 and actor != null and target != null and _kommt("POUNCED", String(target), String(actor))
+	if lunge_ms > 0 and actor != null and target != null and (figures[actor].letzter_sprung and e.damage > 0 or wirft) \
 			and e.hp.get(target, 1) > 0 and figures.has(target):
 		var opfer = figures[target]
 		opfer.sturz_vorweg = true
@@ -2375,7 +2478,12 @@ func _play_say(e: Dictionary) -> void:
 		ui.deckung_ziel = _deckung_welt(e)     # (7) Teil A: der Pfeil endet in der Deckung
 		ui.abwehr_ziel = _fern_abwehr(e, actor, target) if across else null     # Quakenbrück (10): am Schild oder an der Waffe, die abwehrt
 		var step: float = ui.cast(fx, actor, target, _crit(e), _missed(e) or e.cue == "DUCKED", los)
-		lands = int(step + los + Zauber.arrives(fx))
+		var arrives_ms: float = Zauber.arrives(fx)
+		if figures[actor].zauber_los_ms >= 0:
+			var zd: Dictionary = Figur.zauber_cast_daten(fx)
+			if not zd.is_empty():
+				arrives_ms = float(zd["dauer_s"]) * float(zd["arrive_share"]) * 1000.0
+		lands = int(step + los + arrives_ms)
 		if fx == "ARROW":     # Chef 10.12., 21:57: der Klang des Schusses kam vor dem Pfeil; er klingt, wenn der Pfeil die Sehne verlässt
 			pfeil_los = int(step + los)
 		busy_ms = maxi(busy_ms, figures[actor].busy_ms)     # 348.7b: Seitenschritt hin und zurück
@@ -2397,18 +2505,26 @@ func _play_say(e: Dictionary) -> void:
 			_zeigen(e)
 			# 438 (Prüfer Film r2: „prallt gegen Ansgar“ 3,7 s nach dem Biss): die Meldung zum Sturz (POUNCED) kommt von den Regeln
 			# erst nach dem Sprungbiss, gespielt, wenn der Wolf daheim ist; der Held fällt aber beim Aufprall. Jetzt steht sie mit dem Biss
-			if sturz:
-				_vorweg("POUNCED", target)
+			if sturz and actor != null:
+				_vorweg("POUNCED", String(target), String(actor))
 		if not akt_kontakt:
 			get_tree().create_timer(lands / 1000.0).timeout.connect(zeige_cb)
 	else:
 		_zeigen(e)
 	# 399.3: Klang der Meldung wie MarsSound.kt, der Treffer, wenn er im Bild landet (nur mit dem Autoload Klang der Spielfassung)
 	var klang = get_node_or_null("/root/Klang")
+	var klang_cb := Callable()
+	var schwung_cb := Callable()
 	if klang != null and not e.get("klang_vorweg", false):     # 296.3: schon mit der Zeile vorweg gespielt
 		if "pfeil_los_ms" in klang:
 			klang.pfeil_los_ms = pfeil_los
+		if "treffer_wartet" in klang:     # Treffer-Zeit: der Klang des Treffers kommt mit der Berührung, wie Zucken und Zahl
+			klang.treffer_wartet = akt_kontakt
 		klang.kampf(e, mars, lands if lunge_ms > 0 or fx != null else -1)
+		if "treffer_ruf" in klang:
+			klang_cb = klang.treffer_ruf
+		if "schwung_ruf" in klang:
+			schwung_cb = klang.schwung_ruf
 	for id in e.hp:
 		if not figures.has(id):
 			continue
@@ -2447,6 +2563,10 @@ func _play_say(e: Dictionary) -> void:
 			if akt_kontakt and target == id:
 				if zeige_cb.is_valid():
 					figures[actor].kontakt_rufen(zeige_cb)
+				if klang_cb.is_valid():
+					figures[actor].kontakt_rufen(klang_cb)
+				if schwung_cb.is_valid():
+					figures[actor].schwung_rufen(schwung_cb)
 				var ziel_fig: Variant = figures[id]
 				var dies_treffer: bool = e.hp[id] <= 0
 				var schwer_treffer: bool = (was - e.hp[id]) * 4 >= mx
@@ -2487,8 +2607,15 @@ func _play_say(e: Dictionary) -> void:
 				figures[actor].waffe_stoppt("ausweichen", figures[id], lands)
 			if OS.get_environment("SCHAU_FEHL") != "":
 				print("FEHLWURF %s -> %s: Ausweichen, Bild %d + %d ms" % [actor, id, Engine.get_frames_drawn(), lands])
-		elif target == id and across and art == "nah" and figures.has(actor) and bool(e.get("ruestung", false)):     # die Rüstung fängt alles ab: getroffen ohne Schaden, die Waffe hält am Körper
-			figures[actor].waffe_stoppt("ruestung", figures[id], lands)
+		elif target == id and across and art in ["nah", "sprung"] and figures.has(actor) and bool(e.get("ruestung", false)):     # die Rüstung fängt alles ab: getroffen ohne Schaden, die Waffe hält am Körper, der Getroffene wehrt/ruckt wie beim Treffer
+			var wt: Array = figures[actor].ebene_wehr
+			if wt.size() >= 2 and String(wt[0]) != "" and e.hp[id] > 0 and figures[id].blockt():
+				figures[id].wehr_gegen = figures[actor]
+				figures[id].abwehr(lands, art, Vector3.INF, false, false, String(wt[0]), figures[actor].vorstoss_ab_ms)
+			if figures[id].fighter.monster == null and _ist_biss(actor, target, lunge_ms, fx):
+				figures[id].ruckt_vom_biss(lands, figures[actor].global_position, figures[actor])
+			if art == "nah":
+				figures[actor].waffe_stoppt("ruestung", figures[id], lands)
 	_fx_szene2(e, actor, target, by, tg, across, lands, lunge_ms, fx, akt_kontakt)
 	# 249 (wie im alten MARS, SkirmishScreen.kt): beim Aufschlag rückt ein kritischer oder tödlicher Schlag die Szene heran
 	# und ruckt sie in Schlagrichtung; ein Hieb, Biss oder Schuss, der trifft, lässt Blut spritzen, weg vom Schlagenden
@@ -2508,8 +2635,16 @@ func _play_say(e: Dictionary) -> void:
 				if TrefferFx.aktiv() and TrefferFx.fuer_anlass("biss") != "" and TrefferFx.szene(TrefferFx.fuer_anlass("biss")) != null:
 					ui.bleeding["ohne_bild"] = true
 				_fx_biss(actor, target, true, bool(e.get("streif", false))))     # endet der Biss am Schild: kein Effekt (der der Parade leuchtet dort golden über die halbe Szene, Probebild 11.12.)
+		# Auftrag 34: das gemalte Blut wie der Effekt an der Stelle und im Bild der Berührung (figur.gd blut_rufen), einmal je Treffer
+		var blut_mal := [0]
+		var blut_cb: Callable = func(stelle := Vector3.INF) -> void:
+			if blut_mal[0] == 0:
+				ui.bleed(actor, target, w == Wucht.CRIT or (w == Wucht.KILL and crit), gore, tg.monster.id if tg.monster != null else "",
+						to_local(stelle) if stelle != Vector3.INF else Vector3.INF)
+			blut_mal[0] += 1
+		var blut_an_klinge: bool = wound and not biss and lunge_ms > 0 and across and figures.has(actor) and figures[actor].blut_rufen(blut_cb, figures[target])
 		var treffer_fx_cb: Callable = func() -> void:
-			var blutet: bool = wound and not biss
+			var blutet: bool = wound and not biss and not blut_an_klinge
 			if Wucht.jolt_dp(w) > 0.0:
 				# 438 (Prüfer Film 08:18: Kamera zoomt 0:38 ruckartig): kam der Schlag, während der vorige noch heranrückte,
 				# sprang die Linse auf Grundstellung und von dort neu heran; jetzt beginnt er, wo die Linse gerade steht
@@ -2776,21 +2911,21 @@ func _blut_bei_kontakt(actor: Variant, target: Variant, lands_ms: int, blut: Cal
 		sonst.call()
 
 
-func _kommt(cue: String, target: String) -> bool:
+func _kommt(cue: String, target: String, actor_id := "") -> bool:
 	var ja: bool = false
 	beats_lock.lock()
 	for b: Dictionary in beats:
-		if b.has("say") and b.say.get("cue") == cue and b.say.get("target") == target:
+		if b.has("say") and b.say.get("cue") == cue and b.say.get("target") == target and (actor_id == "" or String(b.say.get("actor", "")) == actor_id):
 			ja = true
 			break
 	beats_lock.unlock()
 	return ja
 
 
-func _vorweg(cue: String, target: String) -> void:
+func _vorweg(cue: String, target: String, actor_id := "") -> void:
 	beats_lock.lock()
 	for b in beats:
-		if b.has("say") and b.say.get("cue") == cue and b.say.get("target") == target and not b.say.get("vorweg", false):
+		if b.has("say") and b.say.get("cue") == cue and b.say.get("target") == target and (actor_id == "" or String(b.say.get("actor", "")) == actor_id) and not b.say.get("vorweg", false):
 			b.say["vorweg"] = true
 			ui.log_line(b.say.text)
 			break
@@ -2937,10 +3072,20 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 				print("STREIFER %s -> %s: %d Schaden" % [actor, target, e.damage])
 		if by.monster == null and fx == null:
 			namen.append(TrefferFx.fuer_waffe(gruppe, "treffer"))
-		var fx_cb: Callable = func() -> void:
+		# Auftrag 34 (Chef 24.12.: „sollte das Blut halt da kommen, wo man getroffen wird“): trifft eine Waffe im Bild, sitzt der Effekt an
+		# der Stelle, an der die Klinge den Körper berührt, und kommt in dem Bild (figur.gd blut_rufen); die Brust nur als Rückfall.
+		# Berührt nach der ersten eine zweite Waffe (Nebenhand, dann Hauptwaffe), dort noch einmal nur das Blut
+		var blut_name := TrefferFx.fuer_anlass("treffer")
+		var mal := [0]
+		var fx_cb: Callable = func(stelle := Vector3.INF) -> void:
+			var ort: Vector3 = to_local(stelle) if stelle != Vector3.INF else brust
 			for n: String in namen:
-				TrefferFx.zeige(n, self, brust, hoehe, richt)
-		if akt_kontakt:
+				if mal[0] == 0 or n == blut_name:
+					TrefferFx.zeige(n, self, ort, hoehe, richt)
+			mal[0] += 1
+		if lunge_ms > 0 and fx == null and not _ist_biss(actor, target, lunge_ms, fx) and af.blut_rufen(fx_cb, tf):
+			pass
+		elif akt_kontakt:
 			af.kontakt_rufen(fx_cb)
 		else:
 			get_tree().create_timer(wann).timeout.connect(fx_cb)

@@ -32,7 +32,7 @@ Wie das zusammenhängt: Kräutersammeln ist eine **Fertigkeit** (Sammeln). Sie g
 
 | Was | Wofür | Stufen | Wovon es abhängt | Abschnitt |
 | --- | --- | --- | --- | --- |
-| Ruf je NPC | Preise, Auskünfte, Lehrstunden, Quests | Fremder, Bekannter, Vertrauter, Freund (Vorschlag) | Quests und Taten für diesen NPC; sinkt bei wenigen Anlässen | 9 |
+| Ruf je NPC | Preise, Auskünfte, Lehrstunden, Quests | Fremd, Bekannt, Geschätzt, Vertraut (Chef 23.12. über Sokrates: „B, wie in den Daten“) | Quests und Taten für diesen NPC; sinkt bei wenigen Anlässen | 9 |
 | Monsterstufe und Gebietsband | wie stark Gegner sind | Monster eine Stufe; ein Gebiet etwa Kapitelgrenze − 5 bis + 2 | fest | 7 |
 | Schlossstufe | wie schwer eine Truhe aufgeht | eine Stufe je Truhe, passend zum Gebiet | fest; Knacken mit dem Ring, Dietriche in Güteklassen | 8 |
 
@@ -176,7 +176,7 @@ Die **Heldenstufe** wächst über Erfahrung. Sie bestimmt Leben, die Stärke im 
 | Erfahrung je Gegner | 10 × Stufe² (Stufe 1: 10, Stufe 2: 40, Stufe 6: 360), Boss × 3; dann Faktor aus Modell D |
 | Erfahrung bis zur nächsten Heldenstufe | 100 × jetzige Stufe (Kapitel 1 bis Stufe 6: zusammen 1500) |
 | Leben des Helden | 10 + 5 × Stufe + 2 × Zähigkeit |
-| Grundschaden der Waffe | Faustkampf 2, Dolch und Wurfwaffe 4, Einhänder, Stumpfe Waffe und Bogen 6, Stangenwaffe und Armbrust 8, Zweihänder 10 |
+| Grundschaden der Waffe | Faustkampf 2, Wurfwaffe 4, Dolch 5 (Chef 25.12., vorher 4), Einhänder, Stumpfe Waffe und Bogen 6, Stangenwaffe und Armbrust 8, Zweihänder 10 |
 | Grundwert im Schaden | Kraft im Nahkampf, Gewandtheit bei Dolch, Bogen und Wurfwaffe, keiner bei der Armbrust |
 | Gewandtheit | Abwehr beim Ausweichen + 2 je Punkt |
 | Kritischer Treffer (anderthalbfach) | Grundwert × Fertigkeit / 50 Prozent; Grundwert: Gewandtheit im Nahkampf, Wahrnehmung bei Dolch, Wurfwaffe, Bogen, Armbrust, Wille bei Evokation, Illusion, Beschwörung; Heil- und Schutzmagie nie (952 D, Chef 11.11., 20:03; heute noch Gewandtheit in Prozent) |
