@@ -90,10 +90,8 @@ func _ready() -> void:
 	aktion_knopf.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	aktion_knopf.position = Vector2(-98, -98) * AktionsKnopf.DP
 	aktion_knopf.visible = false
-	# kurz ruetteln, wenn vor dir etwas zu tun ist (WorldScreen buzz)
 	aktion_knopf.pressed.connect(func():
 		if textfeld.visible: weiter(); return
-		if angebot != "": Bedienung.ruettle()
 		aktion.emit())
 	add_child(aktion_knopf)
 	ort_schild = Label.new()
@@ -637,7 +635,6 @@ func ring(an: bool) -> void:
 	if an == ring_lauf or lauf_an: return
 	ring_lauf = an
 	laufen.emit(an)
-	if unten: Bedienung.ruettle(an)   # 131: kurz beim Anfang und Ende des Rennens (LongPress, TextHandleMove)
 
 var standort := ""                       # 399.1 Testmodus „Standort anzeigen“ (PlaceMeter): Karte und Kachel, von spiel.gd
 

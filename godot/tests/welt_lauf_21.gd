@@ -85,7 +85,7 @@ func tippen(k: Karte, start: Vector2i, rng: RandomNumberGenerator) -> int:
 	for i in ZIELE:
 		var ziel: Vector2i = frei[rng.randi_range(0, frei.size() - 1)]
 		var von: Vector2i = h.kachel
-		if k.weg(von, ziel).is_empty(): continue   # dahin führt kein Weg (abgeschlossener Teil): spiel.gd rüttelt, kein Fehler
+		if k.weg(von, ziel).is_empty(): continue   # dahin führt kein Weg (abgeschlossener Teil): spiel.gd tut dann nichts, kein Fehler
 		h.geh_zu(k.kachel_pos(ziel))
 		var s := 0.0
 		while s < ZIEL_S and h.kachel != ziel:

@@ -256,7 +256,7 @@ BOGEN_GRIFF = 1.5        # cm, Halbmesser (quer) des Holzes am Griff; dick 0,8 d
 BOGEN_GRIFF_LEDER = 1.6  # cm, Halbmesser der Lederwicklung: 3,2 cm
 def build_shortbow(P):
     # Runde 1b (Prüfer 1a: ein Strich ohne Krümmung): stärker gebogen und dicker, damit er sich in Spielgröße als Bogen liest
-    L = 101.0; bend = 0.13 * L; n = 14
+    L = 101.0; bend = 0.233 * L; n = 14   # Gemini 25.12. (Chef 👍 11:39, Telegram 6078): Standhöhe Griffmitte bis Sehne 16,5 cm (vorher 9,2); der Griff bleibt bei x = +1,97 cm (faust_bogen.json)
     # Späher Runde 2b (Prüfer 2a: der Bogen ein gestrichelter Strich vor den Beinen): Wurfarme dicker, Holz etwas heller
     # 4.4.1 Bogen links (Chef 05.12., 20:4x: „Wenn das zwingend erforderlich ist, dann machen wir das so“): der Griff 3,2 cm dick statt
     # gut 6 cm, sonst schließt sich keine Faust (Schwertgriff 2,3, Stab 3,5 cm); die Wurfarme wie vorher, weicher Übergang bis 0,32
@@ -268,7 +268,7 @@ def build_shortbow(P):
     # Späher Runde 3 (Sokrates statt Chef, 362: beide Wurfarme gekrümmt, ohne Streifen; Prüfer 2: oberer Wurfarm gerade, in
     # der Mitte helle Längsstriche): Wurfarme zurückgebogen (die Spitzen wieder nach vorn), rund statt kantig (glatt schattiert)
     def at(t):
-        u = abs(t); x = -bend * 1.25 * u * u + bend * 0.55 * u ** 4 + bend * 0.15
+        u = abs(t); x = -bend * 1.25 * u * u + bend * 0.55 * u ** 4 + 1.9695   # Griff wie vorher (0,13 · 101 · 0,15), faust_bogen.json griff_quer
         return Vector((x * CM, 0, t * L / 2 * CM))
     wood = lin(0x6E4A2C)
     # 4.4.1: Stützstellen auch im Übergang am Griff (gleichmäßig 14 Stücke träfen ihn nicht)
@@ -297,7 +297,7 @@ def build_shortbow(P):
 # ist ein D ohne Rückbiegung: die Wurfarme biegen gleichmäßig, die Spitzen schlank mit Hornkappen. Nur der Bogen: der Held trägt
 # longbow.bin in der Hand (tragen.gd „bogen“), der Köcher ist ein eigenes Modell (quiver) für den Rücken
 def build_longbow(P):
-    L = 140.0; bend = 0.10 * L; n = 16
+    L = 140.0; bend = 0.12 * L; n = 16   # Gemini 25.12. (Chef 👍 11:39, Telegram 6078): Standhöhe Griffmitte bis Sehne 16,8 cm (vorher 14,0)
     # 4.4.1 (wie der Kurzbogen): Griff 3,2 cm statt gut 5 cm, sonst schließt sich keine Faust; Wurfarme wie vorher
     def thick(t):
         u = abs(t); arm = 2.9 - 1.6 * u
@@ -305,7 +305,7 @@ def build_longbow(P):
         if u >= 0.32: return arm
         s = (u - 0.12) / 0.2; return BOGEN_GRIFF + (arm - BOGEN_GRIFF) * s * s * (3 - 2 * s)
     def at(t):
-        u = abs(t); x = -bend * u * u + bend * 0.15
+        u = abs(t); x = -bend * u * u + 2.10   # Griff wie vorher (0,10 · 140 · 0,15)
         return Vector((x * CM, 0, t * L / 2 * CM))
     wood = lin(0x6A4628)
     ts = sorted(set([round(-1.0 + 2.0 * k / n, 4) for k in range(n + 1)] + [v * w for v in (0.12, 0.17, 0.22, 0.27, 0.32) for w in (-1, 1)]))
