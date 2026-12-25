@@ -939,7 +939,7 @@ func aktion_fern(f) -> String:
 func _waffe(f) -> Dictionary:
 	var W := BrsKampf.w()
 	var wf: Variant = f.weapon()
-	var zweite: bool = wf != null and wf != f.main_weapon()     # wie alt (Mars._brs_waffe): die gezogene Zweitwaffe mit ihrer eigenen Gruppe
+	var zweite: bool = f.zweite()     # wie alt (Mars._brs_waffe): die gezogene Zweitwaffe mit ihrer eigenen Gruppe
 	var gr := BrsKampf.waffe_held(f.b, wf if wf != null else f.hero.main, zweite)
 	var wd: Dictionary = W["waffen"].get(gr, W["waffen"]["Faustkampf"]).duplicate()
 	wd.gruppe = gr
@@ -1757,7 +1757,7 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 		bonus -= _f("ungunst")
 		faktor *= _f("offen_faktor")
 	var wt = t.weapon()
-	var tw := BrsKampf.waffe_held(t.b, wt if wt != null else t.hero.main, wt != null and wt != t.main_weapon())
+	var tw := BrsKampf.waffe_held(t.b, wt if wt != null else t.hero.main, t.zweite())
 	var abw: Array = BrsKampf.held_abwehr(t.b, String(g.b.get("art", "nah")), tw, not t.drawn)
 	bonus += _zustand_treffer(g)
 	bonus += m.groesse_bonus(g, t)     # Größe beim Treffen (Chef 10.12., 07:38)

@@ -34,6 +34,10 @@ var stufe := 1                     # Heldenstufe, Spiegel von Zustand.brs_stufe[
 var leben := 0                     # Leben jetzt
 var mana := 0                      # Mana jetzt
 var ausruestung := {}              # Platz -> Gear
+## Zweite Waffe des Kampfes (Chef 25.12., Daumen auf „B“: der Spieler wählt sie im Ausrüstungsbild, jede Art erlaubt): ein eigener
+## Platz neben der Ausrüstung, null = keine. Sie gibt keine Boni (steht nicht in [ausruestung]); im Kampf: aufruf.gd ersatzwaffe
+const ZWEITE := "ZWEITE"
+var zweite = null
 var kapitel := 1                   # begrenzt die Boni der Ausruestung (Hero.chapter)
 var geuebt := {}                   # Fertigkeit -> Wert, wie er sie seither geuebt hat (Zustand.fert „werte“)
 
@@ -617,6 +621,7 @@ static func aus_daten(d: Dictionary) -> BrsHeld:
 func spiel_daten() -> Dictionary:
 	var d := als_daten()
 	d.merge({"name": name, "stufe": stufe, "leben": leben, "mana": mana, "kapitel": kapitel, "ausruestung": ausruestung.duplicate(true)}, true)
+	if zweite != null: d["zweite"] = (zweite as Dictionary).duplicate(true)
 	return d
 
 ## eine Abschrift zum Rechnen (Vergleich), der Held bleibt, wie er ist
@@ -630,6 +635,7 @@ static func aus_spiel_daten(d: Dictionary) -> BrsHeld:
 	b.name = String(d.get("name", b.name))
 	b.stufe = int(d.get("stufe", 1)); b.kapitel = int(d.get("kapitel", 1))
 	for p in d.get("ausruestung", {}): b.ausruestung[String(p)] = d["ausruestung"][p]
+	if d.get("zweite") is Dictionary: b.zweite = d["zweite"]   # alte Stände ohne das Feld: keine zweite Waffe
 	b.leben = int(d.get("leben", b.max_leben())); b.mana = int(d.get("mana", b.max_mana()))
 	b.begrenze()
 	return b
