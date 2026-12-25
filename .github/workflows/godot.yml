@@ -1453,7 +1453,8 @@ jobs:
           unzip -p $A base/manifest/AndroidManifest.xml | strings > $RUNNER_TEMP/manifest.txt
           KENN=$(grep -oE "de\.bornim\.[a-z.]+" $RUNNER_TEMP/manifest.txt | sort -u | tr '\n' ' ')
           echo "622 Kennung im AAB: $KENN"
-          [ "$KENN" = "de.bornim.game " ] || { echo "::error::Release-Bau 622: Kennung im AAB ist nicht de.bornim.game ($KENN)"; exit 1; }
+          # die Bibliotheken hängen eigene Namen an die Kennung (….androidx, ….fileprovider); gefordert: genau de.bornim.game ist dabei, die Testkennung nicht
+          echo "$KENN" | tr ' ' '\n' | grep -qx "de.bornim.game" && ! echo "$KENN" | grep -q "de\.bornim\.game\.godot" || { echo "::error::Release-Bau 622: Kennung im AAB ist nicht de.bornim.game ($KENN)"; exit 1; }
           echo "622 Berechtigungen im AAB: $(grep -oE "android\.permission\.[A-Z_]+" $RUNNER_TEMP/manifest.txt | sort -u | tr '\n' ' ')(Ende)"
           echo "622 debuggable im AAB: $(grep -c debuggable $RUNNER_TEMP/manifest.txt || true) Fundstellen"
           for MF in $(find android/build/build/intermediates -name AndroidManifest.xml -path "*anifest*" 2>/dev/null | grep -i release | head -3); do
