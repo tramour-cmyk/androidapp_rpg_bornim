@@ -332,7 +332,7 @@ Gelesen in: `regeln/kerbe.gd`
 | Eintrag | schaden | grundwert | art | typ | kritisch |
 |---|---|---|---|---|---|
 | Faustkampf | 2 | kraft | nah | wucht | gewandtheit |
-| Dolche | 4 | gewandtheit | nah | stich | wahrnehmung |
+| Dolche | 5 | gewandtheit | nah | stich | wahrnehmung |
 | Wurfwaffen | 4 | gewandtheit | fern | stich | wahrnehmung |
 | Einhänder | 6 | kraft | nah | schnitt | gewandtheit |
 | Stumpfe Waffen | 6 | kraft | nah | wucht | gewandtheit |
