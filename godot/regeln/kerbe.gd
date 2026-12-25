@@ -992,6 +992,7 @@ static func _vor(a_begl: bool, a_hp: int, b_begl: bool, b_hp: int) -> bool:
 
 
 ## nur für die Gegenprobe des Kerntests tests/vorschlag_wirkung.gd: aus gibt den Vorschlag ohne Blick auf die Wirkung (im Spiel immer an)
+static var vorschlag_mana_unvertieft := true     # nur dieselbe Gegenprobe: aus wechselt den Zauber auch in einem Plan, der vertieft
 static var vorschlag_mana := true     # nur Gegenprobe des Tests tests/vorschlag_mana.gd: aus wählt den Zauber wie zuvor
 static var vorschlag_wirkung := true
 
@@ -1011,11 +1012,16 @@ func vorschlag(f, politik := "S") -> Dictionary:
 ## Chef 25.12., 10:2x über Bello („zu den Fragen 6 und 7 bitte so machen“; Fund Zauberlehrling gegen Grak: das Mana ging aus,
 ## danach schlug er mit Stumpfe Waffen 0): schlägt der Vorschlag einen Angriffszauber vor und reicht das Mana damit nach der
 ## erwarteten Wirkung (Mars._erwartet_zauber) nicht für das Leben aller stehenden Gegner, nimmt er unter den Angriffszaubern des
-## Helden mit gleichen Tun-Kosten den mit der höchsten erwarteten Wirkung je Mana. Reicht das Mana, bleibt der Plan wie er ist
+## Helden mit gleichen Tun-Kosten den mit der höchsten erwarteten Wirkung je Mana. Reicht das Mana oder vertieft der Plan,
+## bleibt er wie er ist
 func _zauber_nach_mana(f, p: Dictionary) -> Dictionary:
 	var tun := String(p.get("tun", ""))
 	var t: Variant = m.by_id(String(p.get("ziel", "")))
 	if not vorschlag_mana or t == null or t.side == f.side or not fernzauber(tun):
+		return p
+	# Bello 25.12. (Messung ergebnisse/faktoren/arkan: mit Vertiefen 84 -> 70 % gegen Grak): nur der Funkenpfeil lässt sich
+	# vertiefen (übrige Zauber rechnet der alte Kampf); ein Plan, der vertieft, bleibt deshalb wie er ist
+	if vorschlag_mana_unvertieft and int(p.get("vertiefen", 0)) > 0:
 		return p
 	var kosten := func(c: String) -> int: return maxi(1, int(BrsKampf.w()["zauber"][m.ZAUBER[c]]["kosten"]))
 	var rest := 0

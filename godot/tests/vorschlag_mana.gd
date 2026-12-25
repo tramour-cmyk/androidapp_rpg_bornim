@@ -5,8 +5,10 @@
 #  1. Mana reicht nicht (Grak mit vollem Leben): Arkanpfeil statt Funkenpfeil; die Wirkung je Mana ist beim Arkanpfeil höher.
 #  2. Mana reicht (Grak fast besiegt): der Vorschlag bleibt der Funkenpfeil.
 #  3. Nur Funkenpfeil gelernt: bleibt Funkenpfeil. Ohne Zauber: bleibt die Waffe.
+#  5. Ein Plan, der vertieft (Politik „N“), bleibt beim Funkenpfeil: nur er lässt sich vertiefen (gemessen: mit Arkanpfeil 84 -> 70 %).
 #  4. Gegen Wölfe bei vollem Leben kein Feuer (705a B), auch wenn das Mana knapp ist.
-# Gegenprobe: VORSCHLAG_MANA_GEGENPROBE=1 stellt die Wahl nach dem Mana ab (kerbe.gd vorschlag_mana), der Test muss rot sein.
+# Gegenproben: VORSCHLAG_MANA_GEGENPROBE=1 stellt die Wahl nach dem Mana ab (kerbe.gd vorschlag_mana), =2 lässt sie auch im
+# vertieften Plan wechseln (vorschlag_mana_unvertieft); der Test muss beide Male rot sein.
 # Run: godot --headless --path godot -s res://tests/vorschlag_mana.gd   (Exit 0 = alles gut)
 extends SceneTree
 
@@ -35,6 +37,7 @@ var gut := 0
 
 func _initialize() -> void:
 	Kerbe.vorschlag_mana = OS.get_environment("VORSCHLAG_MANA_GEGENPROBE") != "1"
+	Kerbe.vorschlag_mana_unvertieft = OS.get_environment("VORSCHLAG_MANA_GEGENPROBE") != "2"
 	tab = Tabellen.lade()
 	for s in tab.skills:
 		skills[s.id] = s
@@ -44,6 +47,7 @@ func _initialize() -> void:
 	_reicht()
 	_ohne_wahl()
 	_woelfe()
+	_vertieft()
 	print("VORSCHLAGMANA %d gut, %d falsch" % [gut, fehler])
 	quit(1 if fehler > 0 else 0)
 
@@ -171,3 +175,11 @@ func _woelfe() -> void:
 	var m: Mars = s[0]
 	var p: Dictionary = m.gk.vorschlag(s[1])
 	ok("Wölfe ohne Feuer", not m._feuer(String(p["tun"])), _text(p))
+
+
+## 5. Der Plan vertieft: knappes Mana wie in 1., aber der Funkenpfeil bleibt
+func _vertieft() -> void:
+	var s := _stand(["hobgoblin_captain"], FREI, BEIDE, MANA)
+	var m: Mars = s[0]
+	var p: Dictionary = m.gk.vorschlag(s[1], "N")
+	ok("vertieft bleibt", p == m.gk.vorschlag_roh(s[1], "N") and String(p["tun"]) == "Z_FUNKEN" and int(p["vertiefen"]) > 0, "%s, vertiefen %d" % [_text(p), int(p["vertiefen"])])
