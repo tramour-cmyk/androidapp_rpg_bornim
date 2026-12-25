@@ -18,11 +18,11 @@ Ein Weg: über Build 332 installieren; im Reiter „Test“ zuerst „Bildrate�
 | 333.5 | Kampf | 2.3 | Handy | Zeile 333.5 → „Lage herstellen“ (Goblins, Lichtung, Rapier); zustechen | Der Rapier liegt richtig in der Hand, der Angriff sieht nach Stich aus | Waffe schwebt oder steckt in der Hand; Angriff sieht nach Hieb aus |
 | 333.6 | Kampf | 2.3 | Handy | Zeile 333.6 → „Lage herstellen“ (Goblins, Lichtung, Kriegshammer); zuschlagen | Der Kriegshammer liegt richtig in der Hand, der Schlag trifft mit dem Kopf | Hammer falsch gehalten; Stiel trifft statt Kopf |
 | 333.7 | Kampf | 2.3 | Handy | Zeile 333.7 → „Lage herstellen“ (vor Grimmzahn); ansprechen und den Kampf zu Ende spielen | Der Kampf lässt sich zu Ende spielen, weder Held noch Wolf fahren sich fest | Jemand steht fest und kommt nicht mehr an den anderen heran |
-| 333.8 | Welt | 3.x | Handy | Zeile 333.8 → „Lage herstellen“ (Gasthaus); die rote Katze liegt klein beim Kamin, am Fass oder mitten im Raum, mit zwei Fingern heranholen; ihr zusehen, bis sie sich putzt (sie setzt sich auf, putzt sich nicht jedes Mal, legt sich dann wieder hin) | Rückläufer vom 24.12.: Das Wischen mit der Pfote wirkt auf dem Handy natürlich | Wischen wirkt wie „Gummipfote“ |
+| 333.8 | Welt | 3.x | Handy | Zeile 333.8 → „Lage herstellen“ (Gasthaus); die rote Katze liegt klein beim Kamin, am Fass oder mitten im Raum und ist im dunklen Raum schwer zu erkennen, darum mit zwei Fingern heranholen; ihr bis zu zwei Minuten zusehen, bis sie sich putzt (sie setzt sich auf, putzt sich nicht jedes Mal, legt sich dann wieder hin) | Rückläufer vom 24.12.: Das Wischen mit der Pfote wirkt auf dem Handy natürlich | Wischen wirkt wie „Gummipfote“ |
 | 333.9 | Welt | W12 | Handy | Zeile 333.9 → „Lage herstellen“ (Gasthaus); Rowena hinter dem Tresen und Borin am Tisch rechts ansehen | Rowena steht am Tresen und wischt ihn; Borin hebt im Sitzen den Becher | Rowena steht vor dem Tresen im Raum; Lappen erreicht die Platte nicht; Borin sitzt starr |
-| 333.10 | Welt | 2.1 | Handy | Zeile 333.10 → „Lage herstellen“ (Dorf am Markt, Mittag); durch das Dorf gehen, der Hund läuft östlich vom Markt | Die Dorfbewohner sehen aus wie auf dem abgenommenen Bild; der Hund läuft glaubhaft durchs Dorf | Bewohner mit doppeltem Haar oder falschem Gesicht; Hund gleitet oder ruckt |
+| 333.10 | Welt | 2.1 | Handy | Zeile 333.10 → „Lage herstellen“ (Dorf am Markt, Mittag); die Bewohner ansehen und bis zu zwei Minuten am Markt warten: der Hund kommt erst nach gut einer Minute von rechts ins Bild | Die Dorfbewohner sehen aus wie auf dem abgenommenen Bild; der Hund läuft glaubhaft durchs Dorf | Bewohner mit doppeltem Haar oder falschem Gesicht; Hund gleitet oder ruckt |
 | 333.11 | Technik | 4.1 | Handy | In den Einstellungen die Grafik auf „Automatisch“ stellen; Zeile 333.11 → „Lage herstellen“ (Flüsterwald am Teich, Mittag) mit „Bildrate“ an; den Weg entlang gehen | Das Bild bleibt im Wald ruhig, ohne spürbares Ruckeln | Ruckeln beim Gehen; Bildrate bricht ein |
-| 333.12 | Welt | W3 | Handy | Zeile 333.12 → „Lage herstellen“ (Dorf am Bach neben dem Kornfeld, Mittag); im Reiter „Test“ auf „Wetter“ tippen, bis „Regen“ dasteht; zurück ins Dorf und zusehen, die Hühner picken rechts am Heu | Der Regen setzt langsam ein, das Dorf wird trüber, auf dem Bach sind Ringe zu sehen; die Hühner laufen unter den nächsten Baum, stehen dort dicht beieinander und kommen erst nach dem Regen zurück | Kein Regen; Regen ohne Trübung; Bild ruckelt im Regen; Hühner picken im Regen weiter oder laufen durcheinander hindurch |
+| 333.12 | Welt | W3 | Handy | Zeile 333.12 → „Lage herstellen“ (Dorf am Bach, Mittag; die Hühner picken unten links am Heu); im Reiter „Test“ auf „Wetter“ tippen, bis „Regen“ dasteht; zurück ins Dorf und zusehen | Der Regen setzt langsam ein, das Dorf wird trüber, auf dem Bach sind Ringe zu sehen; die ersten Hühner laufen etwa 8 Sekunden nach Regenbeginn los, nach etwa 20 Sekunden stehen alle dicht beieinander unter dem Laubbaum und kommen erst nach dem Regen zurück | Kein Regen; Regen ohne Trübung; Bild ruckelt im Regen; Hühner picken im Regen weiter oder laufen durcheinander hindurch |
 
 ## Lagen
 
@@ -33,10 +33,10 @@ Ein Weg: über Build 332 installieren; im Reiter „Test“ zuerst „Bildrate�
 - 333.5: probe=GOBLINS kerben kampfort=lichtung waffe=rapier neben=
 - 333.6: probe=GOBLINS kerben kampfort=lichtung waffe=warhammer neben=
 - 333.7: station=Grimmzahn
-- 333.8: ort=inn:5:5:UP
-- 333.9: ort=inn:5:5:UP
+- 333.8: ort=inn:5:5:UP merker=+intro_done
+- 333.9: ort=inn:5:5:UP merker=+intro_done
 - 333.10: ort=village:15:9:DOWN uhr=12:00
 - 333.11: ort=forest:7:18:DOWN uhr=12:00
-- 333.12: ort=village:29:28:RIGHT uhr=12:00
+- 333.12: ort=village:31:24:RIGHT uhr=12:00
 
 ## Ergebnis
