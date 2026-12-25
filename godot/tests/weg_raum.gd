@@ -450,7 +450,8 @@ func _daten() -> void:
 				if a.begins_with("FOES") and b.begins_with("PARTY"):
 					var einzel := Ebene.new(1)
 					einzel.ort_setzen(kennung)
-					var f := einzel.neu(a, "FOES", "Wolf", figs[a])
+					var pa := Vector2(float(start[a][0]), float(start[a][1]))
+					var f := einzel.neu(a, "FOES", "Wolf", figs[a], (mitte - pa).angle())
 					if einzel.weg_zum(f, figs[b]).is_empty():
 						mangel.append("kein Weg %s nach %s" % [a, b])
 		ok("Daten " + kennung, mangel.is_empty(), "Rand %d Ecken, %d Ausgänge, %d Hindernisse; %s" % [e.rand.size(), e.ausgaenge.size(), e.hindernisse.size(),

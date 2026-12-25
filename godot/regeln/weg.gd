@@ -64,19 +64,24 @@ static func _naechster_punkt(q: Vector2, s: Dictionary) -> Vector2:
 
 ## ist die Strecke [a]–[b] für die Breite [r] frei von [sperren] und [waende]? [ab_start]: wer bei [a] schon enger an einer Sperre
 ## steht als [r] (am Gegner, neben dem Gefährten), darf von ihr weg; [bis_ziel]: dasselbe für [b] (Platz am Ziel).
+## [r_wand_start]: >= 0 nennt das Stehen-Maß (Kapsel-Halbmesser) am Startpunkt [a] (Mittelpunkt der Kapsel aus ebene.gd im_rand);
+## liegt [a] mindestens [r_wand_start] - GLEICH von der Wand weg, darf der Weg von ihr weg starten, auch wenn [r] (breite) größer ist.
 ## Für Wände gilt [ab_start] ebenso (Bello 25.12., Grimmzahn am Rand): die Ebene lässt eine Figur nach ihrer Form stehen
 ## (ebene.gd im_rand), ihr Punkt kann darum enger am Rand liegen als [r]; von dort fand die Suche sonst gar keinen Weg, auch
 ## keinen für den Durchbruch. Durch die Wand führt so kein Weg: erlaubt ist nur weg von ihr oder an ihr entlang
-static func frei(a: Vector2, b: Vector2, r: float, sperren: Array, waende: Array, ab_start := false, bis_ziel := false) -> bool:
+static func frei(a: Vector2, b: Vector2, r: float, sperren: Array, waende: Array, ab_start := false, bis_ziel := false, r_wand_start: float = -1.0) -> bool:
 	for w: Array in waende:
 		if strecke_strecke(a, b, w[0], w[1]) >= r - GLEICH:
 			continue
 		var okw := false
-		if ab_start and wand_ab_start and strecke_strecke(a, a, w[0], w[1]) < r - GLEICH:
-			var cw := Geometry2D.get_closest_point_to_segment(a, w[0], w[1])
-			if (b - a).dot(a - cw) >= -GLEICH:     # weg von der Wand
-				var aw := a.move_toward(b, r)
-				okw = aw.distance_to(b) < GLEICH or strecke_strecke(aw, b, w[0], w[1]) >= minf(r, strecke_strecke(aw, aw, w[0], w[1])) - GLEICH
+		if ab_start and (wand_ab_start or r_wand_start >= 0.0):
+			var d_a: float = strecke_strecke(a, a, w[0], w[1])
+			var darf_ab: bool = d_a < r - GLEICH if r_wand_start < 0.0 else d_a >= minf(r, r_wand_start) - GLEICH
+			if darf_ab:
+				var cw := Geometry2D.get_closest_point_to_segment(a, w[0], w[1])
+				if (b - a).dot(a - cw) >= -GLEICH:     # weg von der Wand
+					var aw := a.move_toward(b, r)
+					okw = aw.distance_to(b) < GLEICH or strecke_strecke(aw, b, w[0], w[1]) >= minf(r, strecke_strecke(aw, aw, w[0], w[1])) - GLEICH
 		if not okw:
 			return false
 	for s: Dictionary in sperren:
@@ -160,13 +165,13 @@ static func ausgang_ziele(r: float, rand: PackedVector2Array, ausgaenge: Array) 
 
 ## kürzester freier Weg von [von] zu einem der [ziele]: die Punkte nach [von] bis zum Ziel; leer: kein Weg.
 ## [ziel_draussen]: die Ziele liegen hinter einem Ausgang (nicht im Rand)
-static func suche(von: Vector2, ziele: PackedVector2Array, r: float, rand: PackedVector2Array, sperren: Array, waende: Array, ziel_draussen := false) -> PackedVector2Array:
+static func suche(von: Vector2, ziele: PackedVector2Array, r: float, rand: PackedVector2Array, sperren: Array, waende: Array, ziel_draussen := false, r_wand_start: float = -1.0) -> PackedVector2Array:
 	if ziele.is_empty():
 		return PackedVector2Array()
 	# der häufige Fall zuerst: gerade zum nächsten Ziel
 	var nach := Array(ziele)
 	nach.sort_custom(func(a: Vector2, b: Vector2) -> bool: return von.distance_to(a) < von.distance_to(b))
-	if frei(von, nach[0], r, sperren, waende, true, true):
+	if frei(von, nach[0], r, sperren, waende, true, true, r_wand_start):
 		return PackedVector2Array([nach[0]])
 	var pts := PackedVector2Array([von])
 	pts.append_array(_ecken(r, rand, sperren, waende))
@@ -215,7 +220,7 @@ static func suche(von: Vector2, ziele: PackedVector2Array, r: float, rand: Packe
 			var ng := g[k] + pts[k].distance_to(pts[m])
 			if ng >= g[m] - GLEICH * 0.001:
 				continue
-			if not frei(pts[k], pts[m], r, sperren, waende, k == 0, m >= erstes_ziel):
+			if not frei(pts[k], pts[m], r, sperren, waende, k == 0, m >= erstes_ziel, r_wand_start if k == 0 else -1.0):
 				continue
 			if g[m] == INF:
 				offen.append(m)

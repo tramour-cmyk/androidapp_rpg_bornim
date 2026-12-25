@@ -148,7 +148,7 @@ func _ebene_leer() -> void:
 	var m := _kampf(h, ["wolf"], {"hero": [HELD_P, 0.0], "g0": [Vector2(5, 3), 180.0]}, ORT_LEER)
 	var e: Ebene = m._ebene()
 	var mit := 0
-	var ziele := [Vector2(-6.6, -4.4), Vector2(-6.0, 2.0), Vector2(0, 0)]
+	var ziele := [Vector2(-6.5, -4.4), Vector2(-6.0, 2.0), Vector2(0, 0)]     # -6.5 (0,50 m vom Rand): Langschwert hat breite 0,45 m (-6.6 wäre 0,40 m)
 	for z: Vector2 in ziele:
 		if e.pfad(h, z).size() >= 2:
 			mit += 1

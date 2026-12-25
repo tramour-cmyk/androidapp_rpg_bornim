@@ -168,16 +168,28 @@ func sperren(f: Figur, ohne := [], mit_figuren := true) -> Array:
 	return aus
 
 
+## nur für die Gegenprobe des Kerntests tests/mass_stehen.gd: aus sucht wie früher ab dem Figurenpunkt ohne Kapsel-Wandmaß (im Spiel immer an)
+static var weg_ab_kapsel: bool = true
+
+
+## Wegsuche ab demselben Maß wie im_rand: Kapsel-Mitte mit Kapsel-Halbmesser als Wandmaß am Start; [r] bleibt breite()/umkreis() für Hindernisse und Weg
+func _weg_suche(f: Figur, p: Vector2, ziele: PackedVector2Array, r: float, sp: Array, wd: Array, ziel_draussen: bool = false) -> PackedVector2Array:
+	if not weg_ab_kapsel:
+		return Weg.suche(p, ziele, r, rand, sp, wd, ziel_draussen)
+	var k: Array = kapsel_bei(f, p, f.blick)
+	return Weg.suche(kapsel_mitte(k), ziele, r, rand, sp, wd, ziel_draussen, float(k[2]))
+
+
 ## kürzester freier Weg von [f] nach [ziel] (Punkte nach dem eigenen bis zum Ziel; leer: kein Weg), um Hindernisse und Figuren
 ## außer [ohne]
 func weg_zum(f: Figur, ziel: Vector2, ohne := []) -> PackedVector2Array:
-	return Weg.suche(f.p, PackedVector2Array([ziel]), breite(f), rand, sperren(f, ohne), waende(false))
+	return _weg_suche(f, f.p, PackedVector2Array([ziel]), breite(f), sperren(f, ohne), waende(false))
 
 
 ## kürzester freier Weg von [f] hinaus durch einen Ausgang (letzter Punkt hinter dem Ausgang; leer: kein Weg, Sackgasse)
 func weg_hinaus(f: Figur, weit := false) -> PackedVector2Array:
 	var r := umkreis(f) if weit else breite(f)
-	return Weg.suche(f.p, Weg.ausgang_ziele(r, rand, ausgang_strecken()), r, rand, sperren(f), waende(true), true)
+	return _weg_suche(f, f.p, Weg.ausgang_ziele(r, rand, ausgang_strecken()), r, sperren(f), waende(true), true)
 
 
 ## R3: steht [f] in der Sackgasse (kein freier Weg zu einem Ausgang)? Für die Warnung vor dem Bestätigen (Schritt 4)
@@ -188,7 +200,7 @@ func sackgasse(f: Figur) -> bool:
 ## (6) Draufsicht (Raum und Flucht Schritt 4): [f] stünde an [p] in der Sackgasse? Wie sackgasse, nur vom Geisterplatz aus
 func sackgasse_bei(f: Figur, p: Vector2) -> bool:
 	var r := breite(f)
-	return Weg.suche(p, Weg.ausgang_ziele(r, rand, ausgang_strecken()), r, rand, sperren(f), waende(true), true).is_empty()
+	return _weg_suche(f, p, Weg.ausgang_ziele(r, rand, ausgang_strecken()), r, sperren(f), waende(true), true).is_empty()
 
 
 ## der nächste Punkt zu [f].p, an dem [f] (mit seinem Blick) frei und im Rand steht: der eigene, sonst in Ringen von 0,1 m bis
@@ -217,7 +229,7 @@ func _angebunden(f: Figur, q: Vector2) -> bool:
 	if ort == "":
 		return true
 	var r := breite(f)
-	return not Weg.suche(q, Weg.ausgang_ziele(r, rand, ausgang_strecken()), r, rand, sperren(f, [], false), waende(true), true).is_empty()
+	return not _weg_suche(f, q, Weg.ausgang_ziele(r, rand, ausgang_strecken()), r, sperren(f, [], false), waende(true), true).is_empty()
 
 
 ## Schritt 3: Startaufstellung am vermessenen Kampfort. Wer auf seinem Startplatz (werte.json start_je_platz) in der Kulisse, in der
@@ -343,6 +355,11 @@ static func kapsel(f: Figur) -> Array:
 	return kapsel_bei(f, f.p, f.blick)
 
 
+## Mittelpunkt der Kapsel [a, b, r], mit der im_rand das Stehen prüft (gemeinsames Maß Stehen/Wegsuche)
+static func kapsel_mitte(k: Array) -> Vector2:
+	return ((k[0] as Vector2) + (k[1] as Vector2)) * 0.5
+
+
 ## Konrad 14.12. (wege_15894 BATS „durch“: Held im Bild 163° anders gedreht als sein Blick in den Regeln, sein Umriss mit dem Schild
 ## vorn lag in der Ebene auf der anderen Seite; die Fledermaus stand mit der Körpermitte im gezeigten Umriss): die Kapsel von [x], wie
 ## das Bild sie zeigt (Held und Gefährten zum nächsten Feind, _bild_blick); für den Platz am Ziel (platz_finden, angriffsplatz)
@@ -375,16 +392,17 @@ func frei_fuer(f: Figur, k: Array, ohne := []) -> bool:
 	return true
 
 
-## liegt die Kapsel [k] ganz im Rand?
+## liegt die Kapsel [k] ganz im Rand? Prüft die ganze Kapselstrecke (wie wand_frei), damit auch an einspringenden Ecken
+## die Kapsel-Mitte mindestens k[2] - GLEICH Abstand zur Wand hält
 func im_rand(k: Array) -> bool:
 	for q: Vector2 in [k[0], k[1]]:
 		if not Geometry2D.is_point_in_polygon(q, rand):
 			return false
-		for i in rand.size():
-			var a := rand[i]
-			var b := rand[(i + 1) % rand.size()]
-			if q.distance_to(Geometry2D.get_closest_point_to_segment(q, a, b)) < float(k[2]) - GLEICH:
-				return false
+	for i in rand.size():
+		var a := rand[i]
+		var b := rand[(i + 1) % rand.size()]
+		if Arena.strecke_strecke(k[0], k[1], a, b) < float(k[2]) - GLEICH:
+			return false
 	return true
 
 
@@ -836,7 +854,10 @@ func _klemme_zurueck(f: Figur, t: Figur, ziel: Vector2) -> bool:
 ## der nächste Punkt auf dem Weg von [f] nach [ziel] (am Ziel steht [t]): [ziel] selbst, wenn kein Hindernis und keine Wand auf der
 ## Geraden liegt (dann gilt das Gehen wie bisher, Figuren weicht der Schritt aus) oder kein Weg herumführt
 func _umweg(f: Figur, ziel: Vector2, t: Figur) -> Vector2:
-	if not hat_raum() or Weg.frei(f.p, ziel, breite(f), sperren(f, [], false), waende(false), true, true):
+	var k: Array = kapsel(f)
+	var von: Vector2 = kapsel_mitte(k) if weg_ab_kapsel else f.p
+	var rw: float = float(k[2]) if weg_ab_kapsel else -1.0
+	if not hat_raum() or Weg.frei(von, ziel, breite(f), sperren(f, [], false), waende(false), true, true, rw):
 		return ziel
 	var w := weg_zum(f, ziel, [t])
 	return ziel if w.is_empty() else w[0]
@@ -3158,9 +3179,9 @@ func _flucht_plan_in(f: Figur, hin := Vector2.INF) -> Dictionary:
 		for weit: bool in ([false] if zum else [false, true]):
 			r = umkreis(f) if weit else breite(f)
 			if zum:
-				pfad = Weg.suche(f.p, PackedVector2Array([hin]), r, rand, sperren(f, feinde), waende(false))
+				pfad = _weg_suche(f, f.p, PackedVector2Array([hin]), r, sperren(f, feinde), waende(false))
 			else:
-				pfad = Weg.suche(f.p, Weg.ausgang_ziele(r, rand, ausgang_strecken()), r, rand, sperren(f, feinde), waende(true), true)
+				pfad = _weg_suche(f, f.p, Weg.ausgang_ziele(r, rand, ausgang_strecken()), r, sperren(f, feinde), waende(true), true)
 			if not pfad.is_empty():
 				break
 		if not pfad.is_empty():
