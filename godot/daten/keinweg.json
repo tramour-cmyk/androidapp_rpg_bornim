@@ -1,0 +1,14 @@
+{
+  "_": "Kein Weg (Chef 25.12., Rütteln heraus): Tipp auf eine Stelle, zu der es nicht geht, zeigt am Tipp-Punkt kurz ein mattes graues Kreuz (skripte/keinweg.gd), dazu ein leiser Klang. arm_dp: halbe Länge eines Strichs. breite_dp: Strichbreite. rand_dp: dunkler Rand je Seite wie an den Bodenringen im Kampf (kampf_ui _ringe_bauen). zweiter: der zweite Strich ist etwas kürzer und dünner (Feder, nicht Schablone). deckung: Deckkraft der Farbe Stil.DIM. rand_deckung: Deckkraft des schwarzen Rands. dauer_s: so lange steht das Kreuz, die letzten blende_s verblasst es. ton: Klang aus daten/klang/sfx, ton_nr die Aufnahme (ab 0; Systemklang nur in einer Fassung), pegel wie Klang.effekt; ton leer = still. Ton B (ring_daneben_1) gewählt vom Chef: 👍 25.12., 17:00 auf Bellos Frage zum Ersatz für das Rütteln (Nachricht 6121, Reaktion 454514203); der andere Kandidat war kerbe_verstreichen, Aufnahme 0, Pegel 0.5.",
+  "arm_dp": 16.0,
+  "breite_dp": 3.5,
+  "rand_dp": 1.0,
+  "zweiter": 0.86,
+  "deckung": 0.85,
+  "rand_deckung": 0.5,
+  "dauer_s": 0.6,
+  "blende_s": 0.3,
+  "ton": "ring_daneben",
+  "ton_nr": 0,
+  "pegel": 0.12
+}
