@@ -577,8 +577,17 @@ func _kaufheld() -> Node3D:
 			lib.remove_animation(e[1])
 		lib.add_animation(e[1], an)
 	_angriff_gang(lib)
+	_einhand_stich_klonen(lib)
 	kauf = true
 	return m
+
+
+## Testbuild 333.5: weitere Stich-Varianten (P1_AttackB_tief als tiefer Ausfallstich aus P1_AttackB, P1_Stich_kurz als kurzer Fechtstich aus Stich); ihre Zielhoehen setzt kampf/stoss_hoehe.gd (regeln/stich.json)
+func _einhand_stich_klonen(lib: AnimationLibrary) -> void:
+	if lib.has_animation("P1_AttackB") and not lib.has_animation("P1_AttackB_tief"):
+		lib.add_animation("P1_AttackB_tief", lib.get_animation("P1_AttackB").duplicate(true))
+	if lib.has_animation("Stich") and not lib.has_animation("P1_Stich_kurz"):
+		lib.add_animation("P1_Stich_kurz", lib.get_animation("Stich").duplicate(true))
 
 
 ## 682 (Chef 08.11., 16:22 „wenn der Held jetzt mal flotter hinginge“, 20:50 „als ob ich in die Hose gemacht hätte“: der geduckte
@@ -1453,6 +1462,21 @@ func _atem_an() -> void:
 		klinge_tief.name = "KlingeTief"
 		klinge_tief.regel = klinge_regel
 		sk.add_child(klinge_tief)
+	if stich_regel.is_empty() and FileAccess.file_exists(STICH_REGEL):
+		var sj: Variant = JSON.parse_string(FileAccess.get_file_as_string(STICH_REGEL))
+		if sj is Dictionary:
+			stich_regel = sj
+	if not stich_regel.is_empty():
+		stoss_hoehe = preload("res://kampf/stoss_hoehe.gd").new()
+		stoss_hoehe.name = "StossHoehe"
+		stoss_hoehe.regel = stich_regel
+		stoss_hoehe.anim = anim
+		sk.add_child(stoss_hoehe)
+
+
+const STICH_REGEL := "res://regeln/stich.json"
+static var stich_regel: Dictionary = {}
+var stoss_hoehe: Variant = null
 
 
 const KLINGE_REGEL := "res://regeln/klinge.json"
@@ -1563,7 +1587,14 @@ func _ss() -> bool:
 	return kauf and anim != null and anim.has_animation("SS_IdleCombat") and _schild() != "" and OS.get_environment("OHNE_SS") == ""
 
 
-const EINHAND_HIEBE := ["P1_AttackA", "P1_AttackB", "P1_AttackC"]     # ANIMSET 1 HANDED MELEE WEAPON (held_kampf.py)
+const EINHAND_HIEBE := ["P1_AttackA", "P1_AttackB", "P1_AttackB_tief", "P1_Stich_kurz", "P1_AttackC"]     # ANIMSET 1 HANDED MELEE WEAPON (held_kampf.py) + tiefer/kurzer Stich (333.5)
+const EINHAND_STICHE := ["P1_AttackB", "P1_AttackB_tief", "P1_Stich_kurz"]     # Testbuild 333.5: Stich-Varianten fuer PIERCING / Rapier
+var stich_nr := 0
+
+
+func _ist_stichwaffe() -> bool:
+	var w: Variant = _in_hand()
+	return w != null and String(w.get("type")) == "PIERCING" and String(w.get("id")) != "dagger"
 
 ## Kampfstehen ohne Schild (Chef 20.12.): eine Klinge, die andere Hand leer; in Kampfstehen hielte der linke Arm einen unsichtbaren Schild
 func _einhand_ohne_schild() -> bool:
@@ -4752,10 +4783,19 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 			var hiebe: Array = ["SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3"].filter(func(x: Variant) -> bool: return anim.has_animation(x))
 			if not hiebe.is_empty():
 				nm = hiebe[randi() % hiebe.size()]
-		elif _einhand_ohne_schild():     # Chef 20.12. („Ja, fang an“): die drei gekauften Einhand-Hiebe statt des selbst gebauten „Hieb“
-			var h1: Array = EINHAND_HIEBE.filter(func(x: Variant) -> bool: return anim.has_animation(x))
+		elif _einhand_ohne_schild():     # Chef 20.12. („Ja, fang an“): die gekauften Einhand-Hiebe; Testbuild 333.5: Stichwaffen (PIERCING / Rapier) stechen im Wechsel
+			var ist_st := _ist_stichwaffe()
+			var quelle: Array = EINHAND_STICHE if ist_st else EINHAND_HIEBE
+			var h1: Array = quelle.filter(func(x: Variant) -> bool: return anim.has_animation(x))
+			if h1.is_empty():
+				h1 = EINHAND_HIEBE.filter(func(x: Variant) -> bool: return anim.has_animation(x))
+				ist_st = false
 			if not h1.is_empty():
-				nm = h1[randi() % h1.size()]
+				if ist_st:
+					nm = String(h1[stich_nr % h1.size()])
+					stich_nr += 1
+				else:
+					nm = String(h1[randi() % h1.size()])
 		auf = float(kampf_info.get("kontakt", {}).get(nm, HELD_AUFSCHLAG))
 		# Theo (Chef 14.12., 20:04: gegen bodennahe Gegner „von oben nach unten drauf schlagen“, Held und Gefährten; 595): gegen ein
 		# niedriges Ziel nennt die Ebene die Hiebe, deren Klinge an seinen Körper kommt, und ihren Aufschlag (ebene.gd „niedrig“).
@@ -4775,8 +4815,16 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 			reicht = frei
 		if not reicht.is_empty() and not nm in reicht:
 			var eigene: Array = reicht.filter(func(x: Variant) -> bool: return String(x).begins_with("SS_") == _ss())
+			var ist_st_r := _einhand_ohne_schild() and _ist_stichwaffe()
+			if ist_st_r:
+				var st_eig: Array = eigene.filter(func(x: Variant) -> bool: return String(x) in EINHAND_STICHE)
+				if not st_eig.is_empty():
+					eigene = st_eig
 			var aus: Array = eigene if not eigene.is_empty() else reicht
-			nm = String(aus[randi() % aus.size()])
+			if ist_st_r:
+				nm = String(aus[(stich_nr - 1 if stich_nr > 0 else 0) % aus.size()])
+			else:
+				nm = String(aus[randi() % aus.size()])
 			auf = float(kampf_info.get("kontakt", {}).get(nm, HELD_AUFSCHLAG))     # der Aufschlag des getauschten Hiebs, nicht des gewürfelten
 		if nm in EINHAND_HIEBE:     # Aufschlag im Bild, mit dem die Ebene rechnet (werte.json form_je_art „t“)
 			var fa: Dictionary = (Arena.form_figur(fighter).get("angriffe", {}) as Dictionary).get(nm, {})
@@ -5986,6 +6034,8 @@ func _schichten_schluessel(sk: Skeleton3D) -> Array:
 	var f_act: bool = schild_faust.active if schild_faust != null else false
 	var kt: Variant = klinge_tief
 	var k_st: Array = [bool(kt.active), float(kt.ziel), float(kt.gewicht), bool(kt.im_sturz), String(kt.sturz_lage)] if kt != null else []
+	var sh: Variant = stoss_hoehe
+	var sh_st: Array = [bool(sh.active), cur_nm, float(anim.current_animation_position) if anim != null and (sh.regel.get("profile", {}) as Dictionary).has(cur_nm) else 0.0] if sh != null else []
 	var ao: Variant = ausholer
 	var a_st: Array = [bool(ao.active), bool(ao.an), float(ao.gewicht), float(ao.phase), bool(ao.fest)] if ao != null else []
 	var nk: Variant = neck
@@ -6002,7 +6052,7 @@ func _schichten_schluessel(sk: Skeleton3D) -> Array:
 	var sch_st: Array = [bool(sch_m.active), float(sch_m.t), bool(sch_m._wartet), sch_m.ziel] if sch_m != null else []
 	var m_xf: Transform3D = model.global_transform if model != null else Transform3D.IDENTITY
 	return [sk.get_instance_id(), _pose_ver, _stab_zwei, anim_nm, cur_nm, f_rad, f_ax, f_act,
-		k_st, a_st, n_st, kd_st, at_st, h_st, tr_st, sch_st, sk.global_transform, m_xf]
+		k_st, sh_st, a_st, n_st, kd_st, at_st, h_st, tr_st, sch_st, sk.global_transform, m_xf]
 
 func _mit_schichten(fn: Callable, tag: String = "") -> Variant:
 	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
@@ -6263,6 +6313,10 @@ func _hieb_bahn(hn: String, versatz := 0.0) -> Array:
 	while t <= l + 0.001:
 		anim.seek(t, true)
 		sk.force_update_all_bone_transforms()
+		if stoss_hoehe != null and bool(stoss_hoehe.active):
+			var sh_g: float = stoss_hoehe.gewicht_bei(hn, t)
+			if sh_g >= 0.001:
+				stoss_hoehe.anwenden(sk, hn, sh_g)
 		var kl: Array = []
 		var kp: Array = []
 		var ks: Array = kapseln()

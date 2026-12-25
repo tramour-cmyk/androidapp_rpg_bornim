@@ -1552,7 +1552,7 @@ func _stoss_roh(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, l
 	var sp_roh: Array = a["spitze"]
 	var leib_roh: Array = a.get("leib", [])
 	var fkey := f.kit if f.kit != "" else f.modell
-	var ab_k := 0.0 if biss else _klinge_ab(fkey)
+	var ab_k := 0.0 if biss or bool(a.get("stich", false)) else _klinge_ab(fkey)
 	if ab_k > 0.0:
 		var kl: Array = []
 		var gr: Array = []
@@ -1569,6 +1569,7 @@ func _stoss_roh(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, l
 		if not gr.is_empty():
 			sp_roh = kl
 			leib_roh = leib_roh + gr
+	if not biss:
 		var gb_roh: Array = a.get("griff_bahn", [])
 		if not gb_roh.is_empty():
 			leib_roh = leib_roh + gb_roh
