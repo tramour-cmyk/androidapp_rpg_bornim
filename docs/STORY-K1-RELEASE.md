@@ -184,7 +184,7 @@ Kernversprechen aus dem Plan (Abschnitt 2.1): Kapitel 1 kostenlos, offline, kein
 
 `[k1r.store.kurz]` (höchstens 80 Zeichen; 77)
 Düsteres Rollenspiel in Kapiteln. Kapitel 1 kostenlos, offline, ohne Werbung.
-EN (70): A dark role-playing game in chapters. Chapter 1 free, offline, no ads.
+EN (70): A dark RPG told in chapters. Chapter 1 is free. Offline. No ads.
 
 `[k1r.store.lang]` (Beschreibung)
 In der Nacht, in der du im Gasthaus von Bornim schläfst, überfallen Goblins den Tempel. Sie verschleppen Schwester Lyra und rauben das Sonnenamulett, das das Dorf seit hundert Jahren schützt. Am Morgen schickt man dich los: durch den Flüsterwald, zur Blutzahnhöhle, bis vor Hauptmann Grak. Was du bei ihm findest, ist erst der Anfang.
@@ -205,22 +205,22 @@ Was wir versprechen:
 Weitere Kapitel folgen. Dein Held und dein Spielstand gehen mit.
 
 EN:
-On the night you sleep at the inn of Bornim, goblins raid the temple. They carry off Sister Lyra and steal the Sun Amulet that has shielded the village for a hundred years. In the morning you are sent out: through the Whisperwood, to the Bloodfang Cave, all the way to Captain Grak. What you find on him is only the beginning.
+On the night you sleep at the inn of Bornim, goblins raid the temple. They carry off Sister Lyra and steal the Sun Amulet that has shielded the village for a hundred years. By morning they send you out: through the Whisperwood, into the Bloodfang Cave, all the way to Captain Grak. What you find on him is only the beginning.
 
-Chronicles of Bornim is a fantasy role-playing game told in chapters, dark and written for adults. Wolves hunt in packs, an ambush waits in the tall grass, and in the woods you had better stay on the path. Light comes from torches, windows and fires; you hear what is there: wind, footsteps, the village at work.
+Chronicles of Bornim is a fantasy role-playing game told in chapters, dark and written for adults. Wolves hunt in packs, an ambush waits in the tall grass, and in the woods you would do well to stay on the path. Light comes from torches, windows and fires; you hear what is there: wind, footsteps, the village at work.
 
-You become what you do. There are no classes. Your skills grow as you use them, and whoever practices them will be approached by a mentor.
+You become what you do. There are no classes. Your skills grow as you use them. Practice them, and a mentor will seek you out.
 
-Battles are fought turn by turn on a battlefield with cover, distance and a preview. Every turn is a choice, and you set the pace yourself. How much blood you see, too.
+Battles are fought turn by turn on a battlefield with cover, distance and a preview. Every turn is a choice. You set the pace. You also decide how much blood you see.
 
 What we promise:
 • Chapter 1 is free, from start to finish.
 • The game runs without a connection.
-• No ads, no loot boxes, no timers to pay past.
+• No ads, no loot boxes, no wait timers to buy off.
 • Nothing to buy that makes you stronger.
-• No data traps: the game collects nothing about you.
+• No data harvesting: the game collects nothing about you.
 
-More chapters will follow. Your hero and your saved game come along.
+More chapters will follow. Your hero and your save carry over.
 
 Zu prüfen vor dem Einstellen: „Das Spiel sammelt nichts über dich“ muss zur Datensicherheit im Play-Formular passen (Block E); „ohne Netz“ setzt voraus, dass auch der Kauf späterer Kapitel das Spiel nicht online zwingt. Der Titel „Hauptmann Grak“ folgt den festen Namen (Goblin-Hauptmann / goblin captain).
 
