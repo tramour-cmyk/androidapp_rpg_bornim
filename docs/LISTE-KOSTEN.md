@@ -1,5 +1,7 @@
 # Kosten je Bereich, Tag und Woche (651)
 
+**Stand der Quelle:** `docs/KOSTEN-GEBUCHT.tsv` aus `9a3f9d96eb` (18.12.2026). Datierte Momentaufnahme: wird nicht gegen die heutige Quelle geprüft.
+
 Erzeugt 18.12., 14:36 mit `python3 tools/kostenbericht.py` (nicht von Hand ändern; neu erzeugen). **Schätzung**, keine Rechnung: API-Preis je Sitzung (`KOSTEN-GEBUCHT.tsv`) zu gleichen Teilen auf ihre Commits verteilt; Bereich aus dem Vorgang (feste Liste `tools/bereiche.py`), Tag aus dem Commit. Weg und Grenzen im Kopf des Werkzeugs.
 
 **Gebucht:** 24.298 $ in 2743 Sitzungen · **über Commits zugeordnet:** 23.825 $ (98 %), davon 2.347 $ an Commits ohne Vorgangsnummer (Bereich nach Rolle) · davon 19 Ford-Sitzungen ohne Commit mit Sitzungszeile, 187 $, nach Startdatum auf „Betrieb“ (685) · **ohne Commit:** 103 Sitzungen, 472 $ (keinem Bereich zuzuordnen) · **Spalte „Kosten“ der Liste:** 21.942 $ in 1382 von 2702 Zeilen. Laufende Sitzungen zählen erst, wenn Ford sie beim Neustart bucht: der laufende Tag und die laufende Woche sind zu niedrig.

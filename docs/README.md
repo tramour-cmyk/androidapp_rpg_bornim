@@ -63,6 +63,9 @@ Arbeitslisten; du musst sie nicht lesen.
 - [Testgeräte](LISTE-TESTGERAETE.md): welche Handys getestet werden und wie schnell das Spiel darauf läuft.
 - [Technik gegen fremde Praxis](LISTE-TECHNIK-PRAXIS.md): wie andere Handyspiele rendern und Effekte bauen, was wir davon nutzen, Rangfolge der Vorschläge (1270.5).
 - [Glossar](LISTE-GLOSSAR.md): unsere Begriffe und Abkürzungen von A bis Z.
+- [Kurz-Signatur](KURZ-SIGNATUR.md): Anspruch, Licht, Stil und Richtung des Spiels auf einer halben Seite; Pflichtlektüre für reine Code-, Bau- und Test-Threads (`CLAUDE.md` Regel 3).
+- [Fehleranalyse Treffer](FEHLERANALYSE-TREFFER.md): sechs Schritte, um zu prüfen, warum ein Hieb, Biss oder Schuss nicht trifft; der Reihe nach, keiner wird übersprungen.
+- [Geprüfte alte Zweige](ZWEIGE-GEPRUEFT.md): welche alten Zweige geprüft sind und was beschlossen wurde, damit sie niemand ein zweites Mal prüft oder übernimmt.
 - [Lehrenbuch](LISTE-LEHREN.md): Lehren aus Fehlern je Bereich; nie laden, nur durchsuchen (`vorgang.py lehre suche <Wort>`).
 - Handwerk: [Bauen und Testen](LISTE-BAUEN-TESTEN.md) · [Checkliste Build und Test](LISTE-CHECK-BUILD-TEST.md) · [Prüfen](LISTE-PRUEFUNG.md) · [Auswertung Prüfbögen](LISTE-AUSWERTUNG-PRUEFBOGEN.md) · [Release und Neustart](LISTE-RELEASE-NEUSTART.md) · [Regeltreue](LISTE-REGELTREUE.md).
 
