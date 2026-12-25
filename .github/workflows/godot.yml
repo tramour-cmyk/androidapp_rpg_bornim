@@ -797,7 +797,16 @@ jobs:
           # 431 (Sokrates 24.11., 15:34: App-Zuwachs der Volksmodelle verkleinern): vor dem Verschlüsseln gzip (verschlüsselt packt das APK
           # nicht mehr), Gebiet.entpacke packt nach dem Entschlüsseln aus; am Rechner 170 MB -> 95 MB. 431 A (Chef 24.11., 19:39): auch die
           # Menschenmodelle (held_<TRACHT>_<G>.bin, 83,9 -> 62,8 MB); Figur.lade_bin packt seither ebenso aus
-          for f in godot/daten/held_{ELF,DWARF,HALFLING,HALF_ORC,BAUER,KLOSTER,ROBE,WACHE,WALD}_*.bin; do [ -f "$f" ] && [ "$(head -c 2 "$f" | od -An -tx1 | tr -d ' ')" != 1f8b ] && gzip -n -9 -c "$f" > "$f.gz" && mv "$f.gz" "$f"; done; true
+          # Paketgröße (Bello 25.12., Geminis paketgroesse.md Befund A): nicht nur die 50 Heldenmodelle, sondern alles, was gleich
+          # verschlüsselt wird (kauf.txt); jeder Leser geht über Gebiet.entschluessele und damit über entpacke. Schon gepackte
+          # (1f8b) und schon verschlüsselte (BKV1) bleiben, wie sie sind
+          GV=0; GN=0
+          for f in $(cd godot && cat daten/kauf.txt kampf/daten/kauf.txt 2>/dev/null | sort -u); do f=godot/$f; [ -f "$f" ] || continue
+            GV=$((GV + $(stat -c %s "$f")))
+            case "$(head -c 4 "$f" | od -An -tx1 | tr -d ' ')" in 1f8b*|424b5631) ;; *) gzip -n -9 -c "$f" > "$f.gz" && mv "$f.gz" "$f" ;; esac
+            GN=$((GN + $(stat -c %s "$f")))
+          done
+          echo "GZIP431 Kaufdateien vor dem Verschlüsseln: $GV Byte, gepackt $GN Byte"
           cd godot && cat daten/kauf.txt kampf/daten/kauf.txt 2>/dev/null | sort -u | xargs -r bash ../tools/blender348/verschluesseln.sh $K   # 399.1: auch Jerrys Kampfort
           ls $RUNNER_TEMP/klassen_alt/held_*.glb > /dev/null 2>&1 && bash ../tools/blender348/verschluesseln.sh $K $RUNNER_TEMP/klassen_alt/held_*.glb || true   # 656: Held vorher
       - uses: actions/cache@v4
@@ -1461,6 +1470,9 @@ jobs:
             echo "622 Manifest $MF:"; grep -oE "(package|android:versionCode|android:versionName|android:minSdkVersion|android:targetSdkVersion|android:debuggable)=\"[^\"]*\"|<uses-permission[^>]*>|<uses-feature[^>]*>" $MF | sort -u
           done
           echo "622 Größe des AAB: $(stat -c %s $A) Byte; Bibliotheken: $(unzip -Z1 $A | grep "/lib/" | tr '\n' ' ')"
+          # Paketgröße (Bello 25.12.): je Modul, die zehn größten Ordner, je Dateiendung. Godots Bauvorlage legt die Daten in das
+          # Paket assetPackInstallTime (install-time), das Basis-Modul trägt nur Bibliothek und Code; hier steht der Beleg dazu
+          python3 ../tools/aab_groessen.py $A
           # Was aus dem Netz kam (für docs/RECHTE.md): Gradle selbst und die Bibliotheken dieses Baus
           echo "622 Netz, Gradle: $(ls $GRADLE_USER_HOME/wrapper/dists 2>/dev/null | tr '\n' ' ')"
           grep -iE "^(Downloading|Installing|Download )|services\.gradle\.org" $RUNNER_TEMP/release.log | sort -u | head -40 || true
