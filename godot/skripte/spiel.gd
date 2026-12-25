@@ -17,6 +17,7 @@ var kamera: Kamera
 var licht: Licht
 var wetter: Wetter   # W3/W4 Wetter und Spuren (Quelle 10.12.)
 var ui: Steuerung
+var kein_weg: KeinWeg   # Kreuz am Tipp-Punkt, wenn es dorthin nicht geht (keinweg.gd)
 var blende: ColorRect
 var zeiten: Array = []
 var ziel_stoss := Vector2i(-1, -1)               # angetippter gesperrter Ausgang: beim Ankommen Text zeigen
@@ -74,6 +75,8 @@ func _ready() -> void:
 	blende.set_anchors_preset(Control.PRESET_FULL_RECT)
 	blende.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(blende)
+	kein_weg = KeinWeg.new()
+	ui.add_child(kein_weg)
 	ui.tippen.connect(_tippen)
 	ui.joystick.connect(func(v): if held: held.richtung = kamera.richtung(v))
 	ui.kneifen.connect(func(f, w): kamera.kneifen(f); kamera.drehe(w))
@@ -400,13 +403,14 @@ func _tippen(sp: Vector2) -> void:
 	if p == null: return
 	var b := karte.pos_kachel(p)
 	if karte.begehbar(b):
-		held.geh_zu(p)
+		if not held.geh_zu(p): kein_weg.zeige(sp)   # kein Weg dorthin (WorldScreen route == null)
 		return
 	# Tuer, gesperrter Ausgang, Schild, Schlagbaum: davor stellen, dann Knopf oder Text
 	if not (karte.tuer(b) or not karte.sperrt(b).is_empty() or zeichen_lesbar(b) or brett(b) or karte.zeichen(b) in ["z", "L"] or kiste(b) != {}):   # 492 Gitter
+		kein_weg.zeige(sp)
 		return
 	var ziel := naechster_nachbar(b)
-	if ziel.x < 0: return
+	if ziel.x < 0: kein_weg.zeige(sp); return
 	ziel_stoss = b
 	held.geh_zu(karte.kachel_pos(ziel))
 
