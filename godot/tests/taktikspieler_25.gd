@@ -18,7 +18,11 @@ extends "res://tests/zufallsspieler_495.gd"
 # Was er nicht tut (offen): eigene Deckung suchen (freies Gehen zu einem Platz), Gefährten, Waffenwechsel.
 # Annahme: ob ein Zauber mehr bringt als die Waffe, rechnet er wie der Autopilot (mars.gd _erwartet_zauber, _erwartet_waffe); der
 # Spieler sieht diese Zahl nicht, er lernt sie durch Probieren.
-# Aufruf im Ordner godot: -s res://tests/taktikspieler_25.gd [-- --saat=N --klasse=<Herkunft> --station=<Name> --stufe=N
+# Feste Saat (Bello 25.12., ergebnisse/faktoren/wiederholbarkeit.md: dieselbe Saat gab 16 verschiedene Kämpfe, weil das Spiel jeden
+# Kampf frei würfelt und den Ring nach der echten Uhr wertet): jeder Kampf bekommt seine Würfelsaat aus Lauf-Saat und Kampfnummer
+# (spiel.gd probe_saat), der Ring läuft nach Bildern (kampf_ui.uhr wie tests/punkte_2147.gd); dazu der Aufruf mit --fixed-fps 30.
+# --frei lässt beides weg: die Messart bis 25.12. (frei gewürfelt, Ring nach echter Zeit).
+# Aufruf im Ordner godot: --fixed-fps 30 -s res://tests/taktikspieler_25.gd [-- --saat=N --frei --klasse=<Herkunft> --station=<Name> --stufe=N
 # --ziel=grimmzahn --daten=<andere Schwellen> --setze=<Schwelle>=<Wert> --sekunden=N]
 # -> „TAKTIKSPIELER fertig|haengt|Tod …“, je Kampf eine Zeile „TAKTIKSPIELER KAMPF“, am Ende „TAKTIKSPIELER ZEILE“; Exit 0 nur bei „fertig“
 
@@ -34,6 +38,9 @@ var traenke_alt := -1
 var traenke_verbraucht := 0
 var traenke_gekauft := 0
 var rasten := 0
+const BILDER_JE_S := 30.0       # Schrittzeit des Aufrufs (--fixed-fps 30): die Ring-Uhr zählt Bilder
+var frei := false               # --frei: Kämpfe frei gewürfelt, Ring nach echter Zeit
+var kampf_zaehler := 0          # Kämpfe dieses Laufs, für die Würfelsaat
 var kampf_nr := 0               # Kennung des Kampforts, dessen Beginn notiert ist
 var kampf_leben := 0
 var boss_stufe := 0             # nach einer Niederlage gegen einen Boss: erst mit dieser Stufe tritt er wieder an
@@ -58,6 +65,7 @@ func _lauf() -> void:
 		if a.begins_with("--stufe="): lage["stufe"] = a.substr(8)
 		if a.begins_with("--ziel="): ziel_grimm = a.substr(7) == "grimmzahn"
 		if a.begins_with("--daten="): daten = a.substr(8)
+		if a == "--frei": frei = true
 	T = JSON.parse_string(FileAccess.get_file_as_string(daten))
 	for a: String in OS.get_cmdline_user_args():   # --setze=schluessel=wert: eine Schwelle für diesen Lauf anders (Messreihen), Wert wie in der Datei
 		if a.begins_with("--setze="):
@@ -73,6 +81,10 @@ func _lauf() -> void:
 	if Sprache.aktiv() != "de": Sprache.wechsle()
 	spiel = load("res://spiel.tscn").instantiate()
 	root.add_child(spiel)
+	if not frei:
+		spiel.probe_saat = func() -> int:
+			kampf_zaehler += 1
+			return absi(hash([saat, kampf_zaehler]))
 	for i in 5: await process_frame
 	# Der Held wird fertig erschaffen, wie es das Spiel verlangt (erschaffung_brs.gd beginne: nur mit fertig()). Der Wanderer verteilt
 	# seine freien Punkte wie in werte.json „herkuenfte“ gerechnet (plus, plus_variante); die freien Startfertigkeiten (Mensch eine,
@@ -286,6 +298,7 @@ func kaempfe_zug(kf: Variant) -> void:
 	var held: Variant = m.lead()
 	if kampf_nr != kf.get_instance_id():
 		kampf_nr = kf.get_instance_id()
+		if not frei: kf.ui.uhr = func() -> int: return int(Engine.get_process_frames() * 1000.0 / BILDER_JE_S)
 		kampf_leben = held.hp
 	if m.outcome != "ONGOING":
 		kaempfe[m.outcome if kaempfe.has(m.outcome) else "andere"] += 1
