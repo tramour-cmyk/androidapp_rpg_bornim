@@ -1,0 +1,9 @@
+{
+	"_": "Mainz 23.12. (Plan 3.4, 568 A; Chef 23.12.: Sammeln als aktiver Akt über den Aktionsknopf, Zeichen B der Korb, GATHER; „Journal hat jetzt sogar 2 Bewegungen zum Pflücken geliefert … nicht immer die gleiche Bewegung“): je Art des Sammelbaren eine Liste von Bewegungen des Helden (held.gd sammle), abwechselnd der Reihe nach (spiel.gd sammel_wahl); eine, die im Bau fehlt, wird übersprungen, ohne jede wird sofort gesammelt. hand_s: wann die Hand am Ding ist (Messung Gemini 23.12., C:/Bornim/probe_umhang/sammeln_bewegung/messung.json: Farm_Harvest 0,667 s, PickUp_Kneeling 0,90 bis 0,93 s); erst dann wird gutgeschrieben (spiel.gd sammle). Losgehen bricht ab, dann nichts. ueberblendung_s: in die Bewegung. Pfluecken = UAL2 Farm_Harvest (held_klassen.py UAL2_ALLTAG), Aufheben = UAL1 PickUp_Kneeling.",
+	"ueberblendung_s": 0.2,
+	"stand_ab_m": 0.05,
+	"_stand": "Mainz 23.12. (Bello 21:50: die Hand am Kraut): spiel.gd sammel_stand; der Held geht zur Stelle, von der seine Hand im Moment hand_s am Kraut ist, wenn sie weiter als stand_ab_m weg ist; unterwegs anders gelenkt: nichts gesammelt.",
+	"arten": {
+		"kraut": {"bewegungen": [{"name": "Pfluecken", "hand_s": 0.667}, {"name": "Aufheben", "hand_s": 0.9}]}
+	}
+}

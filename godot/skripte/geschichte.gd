@@ -57,9 +57,27 @@ const garrick := {"de": "Jäger Garrick", "en": "Hunter Garrick"}
 const krogg := {"de": "Krogg", "en": "Krogg"}
 const grak := {"de": "Grak", "en": "Grak"}
 const morwen := {"de": "Kräuterfrau Morwen", "en": "Morwen the Herbalist"}
-const HERBALIST_HERBS := {"de": "Auf den bunten Blumenwiesen im Wald wachsen Heilkräuter – achte auf die hellgrünen Pflanzen und lauf einfach darüber. Was du pflückst, wächst am nächsten Tag nach. Bring sie mir, dann braue ich dir Tränke für ein paar Münzen. Fledermausflügel und Spinnendrüsen nehme ich auch.", "en": "Healing herbs grow in the colorful flower meadows of the forest – look for the light green plants and just walk over them. What you pick grows back the next day. Bring them to me and I'll brew you potions for a few coins. I'll take bat wings and spider glands too."}
+## 3.3 Ruf-Texte, Wortlaut aus docs/STORY-RUF-K1.md „Ruf (3.3)“ (Chef 24.12. ueber Bello: „Ja, die passen, die Ruftexte.“): je Person
+## gruss und preis in drei Wortlauten [de, en] ([447.4.ruf.<person>.gruss|preis], Varianten 504), auskunft einmal ([…auskunft]); die
+## Bedingung der Auskunft steht in ruf_auskunft_gilt
+const RUF_AUF := {"de": "Ruf bei {person} ↑", "en": "Reputation with {person} ↑"}   # [447.4.ruf.auf]
+const RUF := {
+	"thessa": {"gruss": [["Ah, {name}! Meine liebste Kundschaft.", "Ah, {name}! My favourite customer."], ["Da ist ja {name}. Für dich hab ich immer etwas zurückgelegt.", "There's {name}. I always keep something back for you."], ["Komm rein, komm rein. Liska muss nicht wissen, dass du hier bist.", "Come in, come in. Liska needn't know you're here."]], "preis": [["Für dich mach ich's billiger. Sag's nicht weiter.", "For you I'll make it cheaper. Don't spread it around."], ["Dir mach ich einen Freundschaftspreis. Nur dir.", "A friend's price for you. Only for you."], ["Für dich ein bisschen weniger. Erzähl's bloß nicht am Brunnen.", "A little less for you. Just don't tell them at the well."]], "auskunft": ["Gwennas Mann trug ihren Ring, als die Goblins ihn holten. Was sie rauben, landet in ihren Truhen; eine steht im Südwesten ihrer Höhle, heißt es. Wenn er auftaucht: Gwenna zahlt mehr als ich.", "Gwenna's husband wore her ring when the goblins took him. Whatever they steal ends up in their chests; there's one in the southwest of their cave, they say. If it turns up: Gwenna will pay more than I would."]},   # Auskunft: Gwennas Ring angenommen, nicht abgegeben
+	"borin": {"gruss": [["Hrmpf. Da bist du ja. Der Stuhl ist frei.", "Hrmph. There you are. The chair's free."], ["Wieder da? Setz dich, wenn du willst.", "Back again? Sit down, if you like."], ["Na. Ein bekanntes Gesicht. Was hast du kaputt gemacht?", "Well. A familiar face. What have you broken?"]], "preis": [["Für dich flick ich's für weniger. Erzähl's nicht in der ganzen Schänke.", "For you I'll mend it for less. Don't tell the whole inn."], ["Hrmpf. Für dich weniger. Weil du dein Zeug nicht ganz verkommen lässt.", "Hrmph. Less for you. Because you don't let your gear go completely to ruin."], ["Gib her. Für dich mach ich's billiger; du bringst mir wenigstens was zu tun.", "Hand it over. Cheaper for you; at least you bring me work."]], "auskunft": ["Lass dein Zeug nicht so weit kommen, dass es gar nicht mehr taugt. Was defekt ist, wirkt nicht. Bring's mir vorher.", "Don't let your gear get to where it's no good at all. What's broken does nothing. Bring it to me before that happens."]},   # Auskunft: ein Stück Ausrüstung Beschädigt
+	"gwenna": {"gruss": [["Du bist es. Bleib einen Moment, wenn du willst.", "It's you. Stay a moment, if you like."], ["Ach, {name}. Schön, dass du vorbeischaust.", "Oh, {name}. Good of you to stop by."], ["Du kommst gerade recht. Hier ist es so still geworden.", "You've come at just the right time. It's grown so quiet here."]], "auskunft": ["Nachts am Fluss sehe ich manchmal Licht zwischen den Bäumen, dort, wo die alten Steine stehen. Goblins machen da kein Feuer.", "At night by the river I sometimes see a light among the trees, where the old stones stand. Goblins don't light fires there."]},   # Auskunft: Feuer am Steinkreis offen
+	"morwen": {"gruss": [["Du schon wieder. Gut. Das Feuer kennt dich.", "You again. Good. The fire knows you."], ["Ich hab dich schon im Unterholz gehört. Setz dich.", "I heard you coming through the undergrowth. Sit."], ["Ah. Du. Das Wasser kocht gerade.", "Ah. You. The water's just boiling."]], "preis": [["Für dich weniger. Frag nicht, warum.", "Less, for you. Don't ask why."], ["Für dich ein paar Münzen weniger. Der Wald mag dich.", "A few coins less for you. The forest likes you."], ["Wer mir Kräuter bringt, zahlt bei mir nicht wie ein Fremder.", "Whoever brings me herbs doesn't pay like a stranger here."]], "auskunft": ["Grimmzahn geht nie allein. Zwei aus seinem Rudel halten ihm den Rücken.", "Grimfang never goes alone. Two of his pack guard his back."]},   # Auskunft: Grimmzahn lebt
+	"jorin": {"gruss": [["{name}. Du kommst und gehst, wie du willst; das hast du dir verdient.", "{name}. You come and go as you please; you've earned that."], ["{name}. Alles ruhig am Schlagbaum, seit du hier bist.", "{name}. All quiet at the barrier since you've been around."], ["Ah, du. Geh nur durch.", "Ah, you. Go on through."]], "auskunft": ["Grak ruft seine Leute, wenn es eng wird. Fäll ihn, bevor sie kommen.", "Grak calls his men when things get tight. Bring him down before they come."]},   # Auskunft: Grak lebt
+}
+## Marken der ueblichen Begruessung, deren erste Zeile ab der zweiten Stufe der Ruf-Gruss ersetzt
+const RUF_GRUSS_STATT := {"thessa": ["504.thessa.gruss"], "borin": ["504.borin"], "gwenna": ["504.gwenna.vor", "504.gwenna.danach"],
+	"morwen": ["504.morwen.wieder", "504.morwen.wieder.danach"], "jorin": ["504.jorin.vor", "504.jorin.offen", "504.jorin.danach"]}
+## Nach dem Kapitelende steht der Ruf-Gruss vor diesen Zeilen und ersetzt sie nicht (Chef 25.12., Daumen 454514207)
+const RUF_GRUSS_DAVOR := ["504.gwenna.danach", "504.jorin.danach"]
+const HERBALIST_HERBS := {"de": "Auf den Blumenwiesen im Wald wachsen Heilkräuter – achte auf die hellgrünen Pflanzen und nimm mit, was du findest. Bis zum nächsten Tag ist es nachgewachsen. Bring sie mir, dann braue ich dir Tränke für ein paar Münzen. Fledermausflügel und Spinnendrüsen nehme ich auch.", "en": "Healing herbs grow in the flower meadows of the forest – look for the light green plants and take what you find. By the next day it will have grown back. Bring them to me and I'll brew you potions for a few coins. I'll take bat wings and spider glands too."}
 ## 161 Schritt 1: Ladenvorräte (früher Konstanten *_STOCK) stehen im Gegenstandskatalog „bezug“ (Katalog.laden)
-const CHAPTER_END_TEXT := {"de": "Bornim feiert bis tief in die Nacht. Das Sonnenamulett ist zurück in Bornim, und Schwester Lyra ist in Sicherheit.\n\nDoch der Brief mit dem grauen Siegel lässt dich nicht los. Wer ist der Graue Prophet? Und was ist der Tag der Asche?\n\nENDE VON KAPITEL 1\n\nDu kannst weiterspielen, Monster jagen und deinen Helden verbessern.", "en": "Bornim celebrates late into the night. The Sun Amulet is back in Bornim, and Sister Lyra is safe.\n\nBut the letter with the gray seal won't leave your mind. Who is the Gray Prophet? And what is the Day of Ashes?\n\nEND OF CHAPTER 1\n\nYou can keep playing, hunt monsters and improve your hero."}
+const ALDRIC_AUGE := ["Ein graues Auge … wie auf dem Fetzen, den Jorin mir vom Steinkreis brachte. Dann war er schon hier, ganz nah bei Bornim.", "A gray eye… like the one on the rag Jorin brought me from the standing stones. Then he was already here, right on Bornim's doorstep."]   # [41.aldric.auge]
+const GWENNA_RING := ["Ich trag den Ring jetzt an einer Schnur. An meiner Hand ist er mir zu kalt.", "I wear the ring on a cord now. On my hand it feels too cold."]   # [k1r.gwenna.ring]
+const CHAPTER_END_TEXT := {"de": "Bornim feiert bis tief in die Nacht. Das Sonnenamulett ist zurück in Bornim, und Schwester Lyra ist in Sicherheit.\n\nDoch der Brief mit dem grauen Siegel lässt dich nicht los. Wer ist der Graue Prophet? Und was ist der Tag der Asche?\n\nENDE VON KAPITEL 1\n\nDu kannst weiterspielen. Dein Held und dein Spielstand gehen mit in Kapitel 2, wenn sich der Weg nach Süden öffnet.", "en": "Bornim celebrates late into the night. The Sun Amulet is back in Bornim, and Sister Lyra is safe.\n\nBut the letter with the gray seal won't leave your mind. Who is the Gray Prophet? And what is the Day of Ashes?\n\nEND OF CHAPTER 1\n\nYou can keep playing. Your hero and your saved game will carry over into Chapter 2, once the road south opens."}
 
 static func gespraech(id: String, s: Zustand) -> Array:
 	var k := Skript.new()
@@ -71,11 +89,11 @@ static func gespraech(id: String, s: Zustand) -> Array:
 				k.say(jorin, "Der Älteste hat mir Bescheid gegeben. Dann wollen wir mal.", "The Elder told me about you. Well then, let's go.")
 				k.flag(BARRIER_OPEN)
 				k.narrate("Jorin löst das Seil, und der Schlagbaum schwingt knarrend nach oben. Der Weg nach Norden ist frei.", "Jorin releases the rope and the barrier swings up with a creak. The road north is open.")
-				k.say(jorin, "Viel Glück da draußen, {name}! Tipp: Im hohen Gras lauern Monster. Bleib auf dem Weg, wenn du verletzt bist.", "Good luck out there, {name}! Tip: monsters lurk in the tall grass. Stay on the path when you're hurt.")
+				k.say(jorin, "Viel Glück da draußen, {name}. Im hohen Gras lauern Wölfe und Schlimmeres. Bleib auf dem Weg, wenn du verletzt bist.", "Good luck out there, {name}. Wolves and worse lurk in the tall grass. Stay on the path when you're hurt.")
 			elif not s.has(CHAPTER1_DONE):
-				k.variante(s, "504.jorin.offen", jorin, [["Der Älteste hat mir Bescheid gegeben. Viel Glück da draußen, {name}!", "The Elder told me about you. Good luck out there, {name}!"], ["Tipp: Im hohen Gras lauern Monster. Bleib auf dem Weg, wenn du verletzt bist.", "Tip: monsters lurk in the tall grass. Stay on the path when you're hurt."]])
+				k.variante(s, "504.jorin.offen", jorin, [["Der Älteste hat mir Bescheid gegeben. Viel Glück da draußen, {name}!", "The Elder told me about you. Good luck out there, {name}!"], ["Im hohen Gras lauern Wölfe und Schlimmeres. Bleib auf dem Weg, wenn du verletzt bist.", "Wolves and worse lurk in the tall grass. Stay on the path when you're hurt."]])
 			else:
-				k.variante(s, "504.jorin.danach", jorin, [["Seit du Grak besiegt hast, schlafe ich wieder ruhig. Danke, {name}!", "Since you beat Grak, I've been sleeping soundly again. Thanks, {name}!"]])
+				k.variante(s, "504.jorin.danach", jorin, [["Grak ist tot, und der Nordweg ist still. Ich trau der Stille nicht. Danke trotzdem, {name}.", "Grak is dead, and the north road is quiet. I don't trust the quiet. Thanks all the same, {name}."]])
 		"pim":
 			if not s.has(CHAPTER1_DONE) and not pim_daheim(s):
 				k.variante(s, "504.pim.vor", pim, [["Papa sagt, Goblins haben Angst vor Feuer! Stimmt das?", "Dad says goblins are scared of fire! Is that true?"], ["Thessa verkauft Brandflaschen. Damit kann man sogar zaubern, ohne Magier zu sein!", "Thessa sells firebottles. You can do magic with them without even being a wizard!"]])
@@ -86,22 +104,24 @@ static func gespraech(id: String, s: Zustand) -> Array:
 				k.variante(s, "504.pim.danach", pim, [["Wenn ich groß bin, werde ich auch ein Held! Genau wie du!", "When I grow up I'll be a hero too! Just like you!"]])
 		"bram":
 			if not s.has(CHAPTER1_DONE):
-				k.variante(s, "504.bram.vor", bram, [["Das Korn steht gut dieses Jahr. Wenn nur die Wölfe nicht wären – letzte Woche haben sie mir zwei Hühner geholt.", "The grain is doing well this year. If only it weren't for the wolves – last week they took two of my hens."], ["Wenn du im Wald Fleisch erbeutest: Am Lagerfeuer gebraten schmeckt es am besten. Und es macht stark!", "If you get meat in the forest, roast it over a campfire – that's when it tastes best. And it makes you strong!"]])
+				k.variante(s, "504.bram.vor", bram, [["Das Korn steht gut dieses Jahr. Wenn nur die Wölfe nicht wären – letzte Woche haben sie mir zwei Hühner geholt.", "The grain is doing well this year. If only it weren't for the wolves – last week they took two of my hens."], ["Wenn du im Wald Fleisch erbeutest: Brat es am Lagerfeuer. Dann bringt es dich wieder auf die Beine.", "If you get meat in the forest, roast it over a campfire. It will put you back on your feet."]])
 			else:
-				k.variante(s, "504.bram.danach", bram, [["Seit die Goblins fort sind, schlafen sogar meine Hühner wieder ruhig.", "Now that the goblins are gone, even my hens sleep soundly again."]])
+				k.variante(s, "504.bram.danach", bram, [["Die Goblins sind fort. Ich schlaf trotzdem mit der Axt neben dem Bett.", "The goblins are gone. I still sleep with the axe beside the bed."]])
 		"liska":
 			if not s.has(CHAPTER1_DONE):
 				k.variante(s, "504.liska.vor", liska, [["Bei dem Wetter trocknet die Wäsche im Nu. Hast du schon Thessas neue Ware gesehen?", "In this weather the laundry dries in no time. Have you seen Thessa's new goods yet?"], ["Auf dem Markt am Brunnen gibt es frisches Obst. Und die Kräuterstände riechen herrlich.", "There's fresh fruit at the market by the well. And the herb stalls smell wonderful."]])
 			else:
-				k.variante(s, "504.liska.danach", liska, [["Ganz Bornim spricht von dir! Ich habe gehört, du hast Grak mit bloßen Händen besiegt.", "All of Bornim is talking about you! I heard you beat Grak with your bare hands."]])
+				k.variante(s, "504.liska.danach", liska, [["Ganz Bornim spricht von dir. Die Hälfte davon stimmt nicht, und die andere Hälfte will keiner glauben.", "All of Bornim is talking about you. Half of it isn't true, and nobody wants to believe the other half."]])
 		"gwenna":
 			if not s.has(CHAPTER1_DONE):
-				k.variante(s, "504.gwenna.vor", gwenna, [["Früher konnte man nachts in Ruhe fischen. Jetzt heulen die Wölfe bis zum Morgengrauen.", "We used to fish here in peace at night. Now the wolves howl until dawn."]])
+				k.variante(s, "504.gwenna.vor", gwenna, [["Früher konnte man nachts in Ruhe fischen. Jetzt liegt das Boot meines Mannes am Ufer, und die Wölfe heulen bis zum Morgengrauen.", "We used to fish here in peace at night. Now my husband's boat lies on the bank, and the wolves howl until dawn."]])
+				# [k1r.gwenna.ring]: ist der Ring abgegeben, ersetzt der Ruf-Gruß (ruf_einbauen) die Zeile davor; die Ring-Zeile folgt als eigene Zeile
+				if Auftraege.erledigt(s, Auftraege.von("ring")): k.say(gwenna, GWENNA_RING[0], GWENNA_RING[1])
 			else:
-				k.variante(s, "504.gwenna.danach", gwenna, [["Der Held von Bornim! Ich hab's ja immer gewusst.", "The hero of Bornim! I always knew it."]])
+				k.variante(s, "504.gwenna.danach", gwenna, [["Grak ist tot, sagen sie. Das bringt mir meinen Mann nicht zurück. Aber es kommt kein anderer mehr so ums Leben.", "Grak is dead, they say. That won't bring my husband back. But no one else will die the way he did."]])
 		"rowena":
 			if not s.has(QUEST_STARTED):
-				k.variante(s, "504.rowena.vor", rowena, [["Ältester Aldric wartet auf dich. Sein Haus liegt unten links am Dorfplatz.", "Elder Aldric is waiting for you. His house is at the bottom left of the village square."]])
+				k.variante(s, "504.rowena.vor", rowena, [["Ältester Aldric wartet auf dich. Sein Haus liegt am Südende des Dorfplatzes, auf unserer Seite.", "Elder Aldric is waiting for you. His house is at the south end of the village square, on our side."]])
 				counter(k, s)
 			elif not s.has(CHAPTER1_DONE):
 				k.variante(s, "504.rowena.unterwegs", rowena, [["Pass auf dich auf, {name}. Wenn du verletzt bist: Bruder Osric im Tempel heilt jeden, der darum bittet.", "Take care, {name}. If you're hurt, Brother Osric at the temple heals anyone who asks."]])
@@ -111,14 +131,14 @@ static func gespraech(id: String, s: Zustand) -> Array:
 				k.variante(s, "504.rowena.lager", rowena, [["Ein Lager im Süden? Die Fuhrleute meiden die Südstraße seit dem Frühjahr. Jetzt weiß ich vielleicht, warum.", "A camp in the south? The carters have avoided the south road since spring. Now I may know why."]])
 				counter(k, s)
 			else:
-				k.variante(s, "504.rowena.held", rowena, [["Für den Helden von Bornim geht das Bier heute aufs Haus!", "Drinks are on the house for the hero of Bornim tonight!"]])
+				k.variante(s, "504.rowena.held", rowena, [["Dein Bier geht heute aufs Haus, {name}. Trink. Ob es was zu feiern gibt, weiß ich noch nicht.", "Your beer's on the house today, {name}. Drink. Whether there's anything to celebrate, I don't know yet."]])
 				counter(k, s)
 		"borin":
 			k.variante(s, "504.borin", borin, [["Hrmpf. Ein Zwerg weiß so etwas: Skelette hassen Wuchtwaffen!", "Hrmph. A dwarf knows these things: skeletons hate bludgeoning weapons!"], ["Streitkolben, Hammer, sogar ein Stab – das zerschmettert ihre Knochen. Und heiliges Licht verbrennt alles Untote.", "Mace, hammer, even a staff will shatter their bones. And holy light burns all undead."]])
 			k.knopf(BORIN_REP["antwort"], [{"art": "reparatur", "wer": "borin"}])   # 3.5: Borin repariert am Tisch
 		"thessa":
 			k.variante(s, "504.thessa.gruss", thessa, [["Willkommen in Thessas Kramladen! Was darf's sein?", "Welcome to Thessa's General Store! What can I get you?"]])
-			k.shop(Katalog.laden("Thessa"))
+			k.shop(Katalog.laden("Thessa"), false, "thessa")
 			k.variante(s, "504.thessa.abschied", thessa, [["Komm bald wieder!", "Come again soon!"]])
 		"aldric":
 			elder_talk(k, s)
@@ -128,7 +148,7 @@ static func gespraech(id: String, s: Zustand) -> Array:
 			else:
 				k.variante(s, "504.osric.gruss.danach", osric, [["Gesegnet seist du, {name}. Lass mich deine Wunden versorgen.", "Blessings upon you, {name}. Let me tend to your wounds."]])
 			k.rest()
-			k.variante(s, "504.osric.heilung", {}, [["Ein warmes Licht umhüllt dich. Leben und Mana sind wieder voll.", "A warm light surrounds you. Life and mana are full again."]])
+			k.variante(s, "504.osric.heilung", {}, [["Ein warmes Licht umhüllt dich. Die Wunden schließen sich, und die Kraft kehrt zurück.", "A warm light surrounds you. Your wounds close, and your strength returns."]])
 			# 842/1088 (Homer 13.11.): Osric bietet die Verbände an, vor und nach Lyras Rettung, unmittelbar vor „Kaufen ›“
 			k.variante(s, "504.osric.verband", osric, [["Mein Licht reicht nicht bis in den Wald. Aber für den Weg habe ich Verbände.", "My light doesn't reach into the forest. But for the road, I have bandages."]])
 			var laden := Skript.new()   # 842: Verbände kaufen, nur auf den Knopf (Heilen bleibt ein Tippen)
@@ -149,7 +169,7 @@ static func gespraech(id: String, s: Zustand) -> Array:
 			if not s.has(HUNTER_MET):
 				k.say(garrick, "Ein Abenteurer? Setz dich ans Feuer. Ich bin Garrick, Jäger aus Bornim.", "An adventurer? Sit by the fire. I'm Garrick, a hunter from Bornim.")
 				k.say(garrick, "Im hohen Gras lauern Riesenratten, Wölfe und Goblin-Späher. Auf dem Weg bist du sicherer.", "Giant rats, wolves and goblin scouts lurk in the tall grass. You're safer on the path.")
-				k.say(garrick, "An einem Lagerfeuer kannst du rasten; ein Langes Ausruhen heilt dich ganz. Und hier, nimm das.", "You can rest at a campfire; a Long Rest heals you fully. And here, take these.")
+				k.say(garrick, "An einem Lagerfeuer kannst du rasten; wer lange ruht, steht heil wieder auf. Und hier, nimm das.", "You can rest at a campfire; rest long, and you get up whole again. And here, take these.")
 				k.give("potion", 2)
 				k.flag(HUNTER_MET)
 				# D23.2 (Homer 17.10.): the Krogg part follows at once, so a single talk is enough
@@ -167,17 +187,17 @@ static func gespraech(id: String, s: Zustand) -> Array:
 				k.flag(HERBALIST_MET)
 				smoke_against_krogg(k, s)
 				k.variante(s, "504.morwen.kraeuter", morwen, [[HERBALIST_HERBS["de"], HERBALIST_HERBS["en"]]])
-				k.shop(Katalog.laden("Morwen"), true)
+				k.shop(Katalog.laden("Morwen"), true, "morwen")
 			elif wants_smoke(s):
 				smoke_against_krogg(k, s)
 				k.variante(s, "504.morwen.kraeuter", morwen, [[HERBALIST_HERBS["de"], HERBALIST_HERBS["en"]]])
-				k.shop(Katalog.laden("Morwen"), true)
+				k.shop(Katalog.laden("Morwen"), true, "morwen")
 			else:
 				if smoke_due(s): smoke_again(k, s)   # 1160, 427.2a: vor ihrem üblichen Gruß
 				if s.has(GRIMFANG_DEFEATED): k.variante(s, "504.morwen.wieder.danach", morwen, [["Ohne Grimmzahn ist der Wald ruhiger geworden. Brauchst du Tränke?", "The woods are quieter without Grimfang. Need potions?"]])
 				else: k.variante(s, "504.morwen.wieder", morwen, [["Brauchst du Tränke? Für Grimmzahn wirst du sie brauchen.", "Need potions? You'll need them for Grimfang."]])
 				k.variante(s, "504.morwen.kraeuter", morwen, [[HERBALIST_HERBS["de"], HERBALIST_HERBS["en"]]])
-				k.shop(Katalog.laden("Morwen"), true)
+				k.shop(Katalog.laden("Morwen"), true, "morwen")
 		"grimfang":
 			k.variante(s, "504.grimmzahn", {}, [["Ein gewaltiger Wolf mit narbigem Fell tritt aus dem Schatten. Seine Augen glühen rot.", "A huge wolf with a scarred coat steps out of the shadows. Its eyes glow red."]])
 			k.fight("dire_wolf", GRIMFANG_DEFEATED)
@@ -199,7 +219,7 @@ static func gespraech(id: String, s: Zustand) -> Array:
 				if s.anzahl("grak_key") > 0: k.take("grak_key")
 				k.ereignis("ketten")   # 1144: mit der Zeile klirren die Ketten, Lyra reibt die Handgelenke, die Arme sinken
 				k.narrate("Der Schlüssel dreht sich schwer. Die Ketten fallen klirrend zu Boden.", "The key turns stiffly. The chains fall clattering to the floor.")
-				k.say(lyra, "Du hast Grak besiegt! Ich bin Lyra, Priesterin des Morgenlichts.", "You defeated Grak! I'm Lyra, priestess of the Dawnlight.")
+				k.say(lyra, "Du hast Grak besiegt … Dich kenne ich nicht. Ich bin Lyra, Priesterin im Tempel des Morgenlichts in Bornim.", "You defeated Grak… I don't know your face. I'm Lyra, priestess at the Temple of the Dawnlight in Bornim.")
 				k.say(lyra, "Sie wollten mich und das Amulett zu jemandem bringen … zum »Grauen Propheten«.", "They were going to take me and the amulet to someone… to the “Gray Prophet”.")
 				k.say(lyra, "Ich kehre sofort zum Tempel zurück. Bitte bring das Amulett zu Ältestem Aldric!", "I'll return to the temple at once. Please take the amulet to Elder Aldric!")
 				k.say(lyra, "Nimm dieses Weihwasser. Gegen Untote wirkt es Wunder.", "Take this holy water. It works wonders against the undead.")
@@ -209,7 +229,66 @@ static func gespraech(id: String, s: Zustand) -> Array:
 				k.say(lyra, "Das Morgenlicht vergisst niemanden, der ihm dient.", "The Dawnlight forgets no one who serves it.")
 				k.heal()
 				k.flag(LYRA_RESCUED)
+	return ruf_einbauen(id, s, k.befehle)   # 3.3 Ruf-Gruss, Auskunft, Preissatz
+
+## 3.3: Flagge, dass [wer] seine Ruf-Auskunft gegeben hat (einmal)
+static func ruf_auskunft_flagge(wer: String) -> String: return "ruf_%s_auskunft" % wer
+
+## 3.3: wer spricht die Ruf-Saetze von [wer] (Name wie in den Gespraechen)
+static func ruf_wer(wer: String) -> Dictionary:
+	match wer:
+		"thessa": return thessa
+		"borin": return borin
+		"gwenna": return gwenna
+		"morwen": return morwen
+		"jorin": return jorin
+	return {}
+
+## 3.3: Meldung „Ruf bei {person} ↑“ fuer [wer]
+static func ruf_auf(wer: String) -> Dictionary:
+	var n := ruf_wer(wer)
+	return {"de": String(RUF_AUF["de"]).replace("{person}", String(n.get("de", ""))), "en": String(RUF_AUF["en"]).replace("{person}", String(n.get("en", "")))}
+
+## 3.3: Ruf-Satz [art] (gruss, preis) von [wer] als Befehle, einer der drei Wortlaute (Skript.variante_eigen)
+static func ruf_zeilen(s: Zustand, wer: String, art: String) -> Array:
+	var k := Skript.new()
+	k.variante_eigen(s, "447.4.ruf.%s.%s" % [wer, art], ruf_wer(wer), (RUF[wer][art] as Array).map(func(t: Array) -> Array: return [t]))
 	return k.befehle
+
+## 3.3: gilt die Bedingung der Auskunft von [wer] (STORY-RUF-K1.md, in Klammern vor dem Satz); Borin braucht die Ausruestung [hw]
+static func ruf_auskunft_gilt(wer: String, s: Zustand, hw: BrsHeld = null) -> bool:
+	match wer:
+		"thessa": return Auftraege.angenommen(s, Auftraege.von("ring"))   # Gwennas Ring angenommen, nicht abgegeben
+		"gwenna": return not Auftraege.erledigt(s, Auftraege.von("stones"))   # Feuer am Steinkreis offen
+		"morwen": return not s.has(GRIMFANG_DEFEATED)   # Grimmzahn lebt
+		"jorin": return not s.has(GRAK_DEFEATED)   # Grak lebt
+		"borin":   # ein Stueck Ausruestung Beschaedigt
+			var b := Abnutzung.STUFEN.find("Beschädigt")
+			return hw != null and Reparatur.alle_stuecke(hw, s).any(func(g: Dictionary) -> bool: return Abnutzung.nutzt_ab(g) and Abnutzung.stufe(g) == b)
+	return false
+
+## 3.3: die Auskunft von [wer] als Befehle, ab der zweiten Stufe einmal, solange ihre Bedingung gilt; sonst []
+static func ruf_auskunft(s: Zustand, wer: String, hw: BrsHeld = null) -> Array:
+	if not RUF.has(wer) or not Ansehen.bekannt(s, wer) or s.has(ruf_auskunft_flagge(wer)) or not ruf_auskunft_gilt(wer, s, hw): return []
+	var t: Array = RUF[wer]["auskunft"]
+	return [{"art": "sagen", "wer": ruf_wer(wer), "text": {"de": String(t[0]), "en": String(t[1])}, "marke": "447.4.ruf.%s.auskunft" % wer},
+		{"art": "flagge", "flagge": ruf_auskunft_flagge(wer)}]
+
+## 3.3: ab der zweiten Stufe bei [id] ersetzt der Ruf-Gruss die erste Zeile der ueblichen Begruessung (Ausnahme RUF_GRUSS_DAVOR), danach die Auskunft;
+## der Preissatz steht vor dem Laden. Unter der ersten Stufe bleibt das Gespraech, wie es ist
+static func ruf_einbauen(id: String, s: Zustand, bef: Array) -> Array:
+	if not RUF.has(id) or not Ansehen.bekannt(s, id): return bef
+	var r := bef
+	for i in r.size():
+		if String(r[i]["art"]) == "sagen" and String(r[i].get("marke", "")) in RUF_GRUSS_STATT[id]:
+			r = r.slice(0, i) + ruf_zeilen(s, id, "gruss") + ruf_auskunft(s, id) + r.slice(i if String(r[i]["marke"]) in RUF_GRUSS_DAVOR else i + 1)
+			break
+	if (RUF[id] as Dictionary).has("preis"):
+		for i in r.size():
+			if String(r[i]["art"]) == "laden" and String(r[i].get("wer", "")) == id:
+				r = r.slice(0, i) + ruf_zeilen(s, id, "preis") + r.slice(i)
+				break
+	return r
 
 # [139.rowena.fleisch] vor der Theke, wenn der Held rohes Fleisch traegt
 static func counter(k: Skript, s: Zustand) -> void:
@@ -395,12 +474,12 @@ static func ausloeser(karte_id: String, t: Vector2i, s: Zustand) -> Array:
 # Gasthaus beim Betreten (Story.inn onEnter): Rowena weckt den Helden; der Tipp zur Steuerung (280; 663: nur Touch)
 static func intro(k: Skript, s: Zustand) -> void:
 	if s.has(INTRO_DONE): return
-	k.say(rowena, "Na, endlich wach, {name}? Du hast geschlafen wie ein Stein.", "Well, finally awake, {name}? You slept like a log.")
+	k.say(rowena, "Na, endlich wach, {name}? Für einen, der nur eine Nacht bleiben wollte, hast du geschlafen wie ein Stein.", "Awake at last, {name}? For someone who only meant to stay one night, you slept like the dead.")
 	k.say(rowena, "Schlimme Zeiten sind das. Seit Wochen überfallen Goblins die Händler auf der Waldstraße.", "These are dark times. For weeks, goblins have been raiding the merchants on the forest road.")
 	k.say(rowena, "Und letzte Nacht haben sie Schwester Lyra aus dem Tempel verschleppt – und das heilige Sonnenamulett gleich mit!", "And last night they dragged Sister Lyra out of the temple, and took the holy Sun Amulet too!")
-	k.say(rowena, "Ältester Aldric sucht verzweifelt nach Hilfe. Sein Haus liegt unten links am Dorfplatz. Geh zu ihm!", "Elder Aldric is desperate for help. His house is at the bottom left of the village square. Go and see him!")
+	k.say(rowena, "Ältester Aldric sucht verzweifelt nach Hilfe. Sein Haus liegt am Südende des Dorfplatzes, auf unserer Seite. Geh zu ihm!", "Elder Aldric is desperate for help. His house is at the south end of the village square, on our side. Go and see him!")
 	# [280.tipp]
-	k.narrate("Tipp: Zieh den Finger über das Bild, um zu laufen, oder tippe dorthin, wo du hinwillst. Tippe auf Leute und Dinge, um mit ihnen zu sprechen oder sie zu untersuchen. Der Beutel oben öffnet das Menü.", "Tip: drag your finger across the screen to walk, or tap where you want to go. Tap people and things to talk to them or examine them. The bag at the top opens the menu.")
+	k.narrate("Zieh den Finger über das Bild, um zu laufen, oder tippe dorthin, wo du hinwillst. Tippe auf Leute und Dinge, um mit ihnen zu sprechen oder sie zu untersuchen. Der Beutel oben öffnet das Menü.", "Drag your finger across the screen to walk, or tap where you want to go. Tap people and things to talk to them or examine them. The bag at the top opens the menu.")
 	k.flag(INTRO_DONE)
 
 # 540 (Story.southEdge, 67, 68p): was der Held am Suedrand des Dorfs denkt, nach dem Stand der Geschichte; je Abschnitt beim ersten
@@ -409,7 +488,7 @@ static func suedrand(s: Zustand) -> Dictionary:
 	var teil: String; var lang: Dictionary; var kurz: Dictionary
 	if s.has(CAMP_TOLD):
 		teil = "camp"
-		lang = {"de": "Der Weg nach Süden ist noch nicht begehbar. Kapitel 2 folgt mit einem späteren Update.", "en": "The road south is not passable yet. Chapter 2 is coming in a later update."}
+		lang = {"de": "Der Weg nach Süden ist noch nicht begehbar. Kapitel 2 folgt.", "en": "The road south is not passable yet. Chapter 2 will follow."}
 		kurz = lang
 	elif s.has(CHAPTER1_DONE):
 		teil = "after"
@@ -498,7 +577,7 @@ static func ansehen(zeichen: String, t: Vector2i, s: Zustand, nachts: bool, inne
 	return {}
 
 static func ziel(s: Zustand) -> Dictionary:
-	if s.has(CHAPTER1_DONE): return {"de": "Kapitel 1 abgeschlossen! Erkunde die Welt und stärke deinen Helden.", "en": "Chapter 1 complete! Explore the world and strengthen your hero."}
+	if s.has(CHAPTER1_DONE): return {"de": "Kapitel 1 ist abgeschlossen. Der Wald und die Höhle stehen dir weiter offen.", "en": "Chapter 1 is complete. The forest and the cave remain open to you."}
 	if s.has(GRAK_DEFEATED) and s.has(LYRA_RESCUED): return {"de": "Bring das Sonnenamulett zu Ältestem Aldric nach Bornim.", "en": "Bring the Sun Amulet to Elder Aldric in Bornim."}
 	if s.has(GRAK_DEFEATED): return {"de": "Befreie Schwester Lyra in Graks Halle.", "en": "Free Sister Lyra in Grak's hall."}
 	if s.has(GATE_OPEN): return {"de": "Stelle dich Hauptmann Grak hinter dem Gitter.", "en": "Face Captain Grak beyond the gate."}
@@ -506,14 +585,14 @@ static func ziel(s: Zustand) -> Dictionary:
 	if s.has("cave_seen"): return {"de": "Finde den Schlüssel zu Graks Halle. Vielleicht trägt ihn einer seiner Schergen.", "en": "Find the key to Grak's hall. Perhaps one of his henchmen carries it."}
 	if s.has(QUEST_STARTED) and not s.has(BARRIER_OPEN): return {"de": "Lass dir von Wache Jorin den Schlagbaum am Nordweg öffnen.", "en": "Ask Guard Jorin to raise the barrier on the north road."}
 	if s.has(QUEST_STARTED): return {"de": "Durchquere den Flüsterwald nach Norden und finde die Blutzahnhöhle.", "en": "Cross the Whisperwood to the north and find the Bloodfang Cave."}
-	return {"de": "Sprich mit Ältestem Aldric. Sein Haus liegt unten links am Dorfplatz.", "en": "Talk to Elder Aldric. His house is at the bottom left of the village square."}
+	return {"de": "Sprich mit Ältestem Aldric. Sein Haus liegt am Südende des Dorfplatzes, auf der Seite des Gasthauses.", "en": "Talk to Elder Aldric. His house is at the south end of the village square, on the inn's side."}
 
 static func elder_talk(k: Skript, s: Zustand) -> void:
 	if not s.has(QUEST_STARTED):
 		k.say(aldric, "Du bist also {name}. Rowena sagt, du verstehst dich aufs Kämpfen.", "So you're {name}. Rowena tells me you know how to fight.")
 		k.say(aldric, "Der Blutzahn-Stamm haust in einer Höhle am Nordende des Flüsterwalds. Früher waren diese Goblins feige.", "The Bloodfang tribe lives in a cave at the northern end of the Whisperwood. Those goblins used to be cowards.")
 		k.say(aldric, "Doch nun führt sie ein Goblin-Hauptmann namens Grak – grausam und gerissen.", "But now they're led by a goblin captain called Grak, cruel and cunning.")
-		k.say(aldric, "Sie haben Schwester Lyra entführt und das Sonnenamulett gestohlen. Seit hundert Jahren schützt es Bornim vor der Finsternis.", "They kidnapped Sister Lyra and stole the Sun Amulet. For a hundred years it has protected Bornim from the darkness.")
+		k.say(aldric, "Sie haben Schwester Lyra entführt und das Sonnenamulett gestohlen. Seit hundert Jahren schützt es Bornim vor der Finsternis.", "They carried off Sister Lyra and stole the Sun Amulet. For a hundred years it has protected Bornim from the darkness.")
 		k.say(aldric, "Bring beide zurück, und Bornim wird es dir nie vergessen. Nimm dies für die Reise.", "Bring them both back, and Bornim will never forget it. Take this for the road.")
 		k.give("potion", 2)
 		k.gold(50)
@@ -525,9 +604,11 @@ static func elder_talk(k: Skript, s: Zustand) -> void:
 	elif s.has(CHAPTER1_DONE):
 		k.variante(s, "504.aldric.ende", aldric, [["Ruh dich aus, {name}. Der Graue Prophet wird nicht lange warten …", "Rest now, {name}. The Gray Prophet won't wait long…"]])
 	elif s.has(GRAK_DEFEATED) and s.has(LYRA_RESCUED):
-		k.say(aldric, "{name}! Lyra ist zurück, und du bringst das Sonnenamulett! Du hast es tatsächlich geschafft!", "{name}! Lyra is back, and you've brought the Sun Amulet! You actually did it!")
+		k.say(aldric, "{name}! Lyra ist zurück, und du bringst das Sonnenamulett! Du hast es tatsächlich geschafft!", "{name}! Lyra is back, and you've brought the Sun Amulet! You truly did it!")
 		k.take("sun_amulet")
 		k.say(aldric, "Und was ist das für ein Brief? … Ein graues Auge als Siegel.", "And what is this letter? …Sealed with a gray eye.")
+		# [41.aldric.auge]: nur wenn Jorins Auftrag „Feuer am Steinkreis“ abgegeben ist
+		if Auftraege.erledigt(s, Auftraege.von("stones")): k.say(aldric, ALDRIC_AUGE[0], ALDRIC_AUGE[1])
 		k.say(aldric, "»Bringt mir das Amulett und die Priesterin. Der Tag der Asche naht. – Der Graue Prophet«", "“Bring me the amulet and the priestess. The Day of Ashes approaches. – The Gray Prophet”")
 		k.say(aldric, "Der Graue Prophet … ich dachte, das sei nur eine Geschichte, um Kinder zu erschrecken.", "The Gray Prophet… I thought that was just a tale to frighten children.")
 		k.say(aldric, "Wenn er hinter all dem steckt, war Grak erst der Anfang. Nimm diesen Ring. Er hat schon meinem Vater gute Dienste geleistet.", "If he is behind all this, Grak was only the beginning. Take this ring. It served my father well.")
@@ -539,9 +620,9 @@ static func elder_talk(k: Skript, s: Zustand) -> void:
 		k.chapter_end()
 		temple_morning(k, s)
 	elif s.has(GRAK_DEFEATED):
-		k.variante(s, "504.aldric.ohne.lyra", aldric, [["Grak ist besiegt? Wunderbar! Aber … wo ist Lyra? Hast du sie in der Höhle nicht gefunden?", "Grak is defeated? Wonderful! But… where is Lyra? Didn't you find her in the cave?"]])
+		k.variante(s, "504.aldric.ohne.lyra", aldric, [["Grak ist tot? Gut. Aber … wo ist Lyra? Hast du sie in der Höhle nicht gefunden?", "Grak is dead? Good. But… where is Lyra? Didn't you find her in the cave?"]])
 	else:
-		k.variante(s, "504.aldric.unterwegs", aldric, [["Die Blutzahnhöhle liegt am Nordende des Flüsterwalds. Sei vorsichtig, {name}.", "The Bloodfang Cave lies at the northern end of the Whisperwood. Be careful, {name}."], ["Wenn du verletzt bist, geh zu Bruder Osric in den Tempel. Und Thessa verkauft gute Ausrüstung.", "If you're hurt, go to Brother Osric at the temple. And Thessa sells good equipment."]])
+		k.variante(s, "504.aldric.unterwegs", aldric, [["Die Blutzahnhöhle liegt am Nordende des Flüsterwalds. Sei vorsichtig, {name}.", "The Bloodfang Cave lies at the northern end of the Whisperwood. Be careful, {name}."], ["Wenn du verletzt bist, geh zu Bruder Osric in den Tempel. Und Thessa hat im Kramladen, was man im Wald braucht.", "If you're hurt, go to Brother Osric at the temple. And at her general store, Thessa has what you need for the woods."]])
 
 static func grak_talk(k: Skript, s: Zustand) -> void:
 	k.variante(s, "504.grak", grak, [["Ein Menschlein? In MEINER Halle?", "A little human? In MY hall?"], ["Der Prophet zahlt in Gold für jede Seele, die ich ihm bringe. Die Priesterin gehört schon ihm.", "The Prophet pays in gold for every soul I bring him. The priestess already belongs to him."], ["Und du wirst die nächste sein!", "And you'll be next!"]])
@@ -627,7 +708,9 @@ static func reparatur_befehle(hw: BrsHeld, s: Zustand, wer := "borin") -> Array:
 		borin_sagt(k, s, "magisch" if bool(a["magisch"]) else "nichts")
 		return k.befehle
 	borin_sagt(k, s, "angebot", int(a["preis"]))
+	if RUF.has(wer) and Ansehen.bekannt(s, wer): k.befehle.append_array(ruf_zeilen(s, wer, "preis"))   # 3.3 Preissatz beim Oeffnen
 	if bool(a["magisch"]): borin_sagt(k, s, "magisch")
+	k.befehle.append_array(ruf_auskunft(s, wer, hw))   # 3.3 Auskunft bei Beschaedigtem
 	k.befehle.append({"art": "reparatur_liste", "wer": wer})
 	return k.befehle
 
@@ -637,7 +720,7 @@ static func nach_liste_befehle(repariert: bool, hw: BrsHeld, s: Zustand, wer := 
 	if repariert: borin_sagt(k, s, "fertig")
 	else:
 		var a := Reparatur.angebot(hw, s, wer)
-		if not (a["stuecke"] as Array).is_empty() and (a["stuecke"] as Array).all(func(g: Dictionary) -> bool: return s.gold < Reparatur.preis(g, wer)):
+		if not (a["stuecke"] as Array).is_empty() and (a["stuecke"] as Array).all(func(g: Dictionary) -> bool: return s.gold < Reparatur.preis(g, wer, s)):
 			borin_sagt(k, s, "gold")
 	# Chef 07.12., 19:57: danach erscheinen Borins Knoepfe wieder, das Gespraech laeuft weiter (unter Borins Zeile; ohne Zeile endet es)
 	if not k.befehle.is_empty(): k.knopf(BORIN_REP["antwort"], [{"art": "reparatur", "wer": wer}])

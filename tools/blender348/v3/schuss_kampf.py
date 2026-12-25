@@ -10,6 +10,7 @@ sys.path.insert(0, HIER)
 sys.path.insert(0, os.path.dirname(HIER))
 import kaufquelle
 import geruest as GE
+import zugarm
 
 KAUF = os.environ.get('KAUF', '')
 ZIEL = os.environ['ZIEL']
@@ -21,6 +22,14 @@ BEW = {
     'Schuss_spannen': 'DrawBow',
     'Schuss_anfang': 'ShootArrowStart',
     'Schuss_ende': 'ShootArrowEnd',
+    # Ruhe mit Bogen (Chef zu Build 332: die Grundhaltung mit Bogen „sieht nicht nach Schütze aus“; bisher Kampfstehen, die Haltung
+    # für Klinge und Schild). Nur im Bau; welche das Spiel wann spielt, wählt figur.gd _idle
+    'Bogen_ruhe': 'IdleBreatheBow',
+    'Bogen_umsehen': 'IdleLookAroundBow',
+    'Bogen_ruhe_pfeil': 'IdleBreatheBowLoaded',
+    'Bogen_zielen': 'IdleBowAiming',
+    'Bogen_heben': 'IdleBowToIdleBowAiming',
+    'Bogen_heben_pfeil': 'IdleBowLoadedToIdleBowAiming',
 }
 if os.environ.get('BEW'): BEW = {k: v for k, v in BEW.items() if k in os.environ['BEW'].split(',')}
 
@@ -55,6 +64,16 @@ for name, out in fertig:
     else:
         for o in neu: bpy.data.objects.remove(o)
 
+# t332.9 Punkt 4: den Zugarm nach dem Loesen an der Wange halten (zugarm.py); Zeiten aus der Regel des Spiels
+REGEL = os.path.join(HIER, '..', '..', '..', 'godot', 'regeln', 'schuss_held.json')
+for e in json.load(open(REGEL, encoding='utf-8')).get('bewegungen', []):
+    if 'zugarm_halten_bis_s' in e and e.get('name') in bpy.data.actions:
+        n = zugarm.halten(arm, e['name'], e['los_s'], e['zugarm_halten_bis_s'], e['zugarm_senken_s'], e['zugarm_frei_s'])
+        print('SCHUSS ZUGARM', e['name'], n, 'Bilder gehalten und geblendet')
+    if 'kiefer_ab_s' in e and e.get('name') in bpy.data.actions:
+        n = zugarm.anker(arm, e['name'], e['los_s'], e['kiefer_ab_s'], e['kiefer_voll_s'], e['zugarm_halten_bis_s'], e['zugarm_frei_s'],
+                         e['kiefer_vor_m'], e['kiefer_seite_m'], e['kiefer_hoch_m'])
+        print('SCHUSS KIEFER', e['name'], n[0], 'Bilder, Hand %.3f m gerueckt' % n[1])
 
 if arm.animation_data: arm.animation_data.action = None
 for pb in arm.pose.bones: pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0)

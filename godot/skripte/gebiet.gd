@@ -52,6 +52,7 @@ var fenster_lichter: Array[SpotLight3D] = []   # Nachtlicht 15.12.
 var raumlicht: Raumlicht   # 399.5 Grundriss
 var falter: Array = []
 var teich: Teichleben                 # 509 Frösche und Libellen am Waldteich (teichleben.gd)
+var gasthaus: Gasthausleben           # Gasthaus-Katze (gasthausleben.gd)
 var rauch: Array[CPUParticles3D] = []
 var gluehwuermchen: Gluehwuermchen   # 514 wie alt (Fireflies) auf Wiesen, am Wasser, am Waldrand, ueber Feldern
 var zeit := 0.0
@@ -120,6 +121,9 @@ func _ready() -> void:
 		add_child(raumlicht)
 	else: baue_lampen()
 	baue_leben()
+	if karte.id == "inn":   # Gasthaus-Katze (gasthausleben.gd)
+		gasthaus = Gasthausleben.baue(karte, held)
+		add_child(gasthaus)
 	insel_ohne = insel_liste
 	bereit = true
 	effekte_neu()
@@ -432,6 +436,8 @@ static func male(n: Node, g: Gebiet = null, mark := 0, aus: Array = []) -> void:
 		var mi := n as MeshInstance3D
 		var nm := String(mi.name)
 		var zk := zell_basis(nm) if g else ""
+		# Rostock 24.12. (Build 332, Wald am A56): Kleines (dorf.py klein_teilen, tools/blender348/v3/schatten.json) wirft keinen Schatten
+		if zk == "Dorf_Klein" or nm == "Dorf_Klein": mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for i in mi.mesh.get_surface_count():
 			var src := mi.mesh.surface_get_material(i)
 			var zs := (zk + "|" + String(src.resource_name if src else "")) if zk != "" else ""
@@ -544,6 +550,7 @@ func nacht(k: float) -> void:
 	for f in falter: (f["n"] as Node3D).visible = k < 0.5
 	if gluehwuermchen: gluehwuermchen.nacht = k
 	if teich: teich.nacht_k = k
+	if gasthaus: gasthaus.nacht(k)
 	for r in rauch: r.color = Color(0.70, 0.68, 0.65, 0.55).lerp(Color(0.31, 0.29, 0.28, 0.5), k)
 
 # Laub vor dem Helden, nach der Tusche (Prioritaet 1, 2 wie Rauch), sonst Tuschering an der Lochkante: erst nur Tiefe (vorderste
@@ -1042,6 +1049,7 @@ static func punkt_mat(leuchtet: bool) -> StandardMaterial3D:
 func _process(dt: float) -> void:
 	zeit += dt
 	if teich: teich.held = held
+	if gasthaus: gasthaus.held = held
 	blende_gruppen(dt)
 	for m in himmel:
 		if m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED: m.albedo_color.a = strahl_basis * (0.82 + 0.18 * sin(zeit / 1.4))
@@ -1092,6 +1100,11 @@ func baue_feuer(at: Vector3) -> void:
 	rauch.append(r)
 	feuer.append({"licht": o, "flammen": fl, "rauch": r, "basis": 1.0})
 
+## Mainz 23.12.: wo das Kraut der Kachel t steht (etwas versetzt), auch ohne sein Netz (spiel.gd sammel_stand)
+func kraut_lage(t: Vector2i) -> Vector3:
+	var h := hash(t)
+	return karte.kachel_pos(t) + Vector3(((h & 255) / 255.0 - 0.5) * 0.4, 0.0, (((h >> 8) & 255) / 255.0 - 0.5) * 0.4)
+
 ## die Heilkraeuter von heute (spiel.gd kraut_da): je Kachel ein Kraut, etwas versetzt und gedreht; gepflueckte verschwinden
 func zeige_kraeuter(da: Array[Vector2i]) -> void:
 	for t in kraeuter.keys():
@@ -1103,7 +1116,7 @@ func zeige_kraeuter(da: Array[Vector2i]) -> void:
 		if kraeuter.has(t): continue
 		var m := kraut_netz.duplicate() as MeshInstance3D
 		var h := hash(t)
-		m.position = karte.kachel_pos(t) + Vector3(((h & 255) / 255.0 - 0.5) * 0.4, 0.0, (((h >> 8) & 255) / 255.0 - 0.5) * 0.4)
+		m.position = kraut_lage(t)
 		m.rotation.y = ((h >> 16) & 255) / 255.0 * TAU
 		add_child(m)
 		kraeuter[t] = m

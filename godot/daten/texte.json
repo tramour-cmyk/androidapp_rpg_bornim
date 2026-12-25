@@ -17,8 +17,6 @@
     "controlsClassic": {"de":"Steuerung: Steuerkreuz","en":"Controls: D-pad"},
     "actionRight": {"de":"Aktionstaste: rechts","en":"Action button: right"},
     "actionLeft": {"de":"Aktionstaste: links","en":"Action button: left"},
-    "hapticsOn": {"de":"Vibration: An","en":"Vibration: On"},
-    "hapticsOff": {"de":"Vibration: Aus","en":"Vibration: Off"},
     "confirmOn": {"de":"Sicherheitsabfragen: An","en":"Confirmations: On"},
     "confirmOff": {"de":"Sicherheitsabfragen: Aus","en":"Confirmations: Off"},
     "confirmHint": {
@@ -32,11 +30,11 @@
     "about": {"de":"Über das Spiel","en":"About"},
     "back": {"de":"Zurück","en":"Back"},
     "next": {"de":"Weiter","en":"Next"},
-    "start": {"de":"Abenteuer beginnen","en":"Begin adventure"},
+    "start": {"de":"Abenteuer beginnen","en":"Begin your journey"},
     "yourName": {"de":"Name deines Helden","en":"Your hero's name"},
     "chooseRace": {"de":"Wähle dein Volk","en":"Choose your people"},
     "summary": {"de":"Dein Held","en":"Your hero"},
-    "defaultName": {"de":"Alrik","en":"Alric"},
+    "defaultName": {"de":"Falk","en":"Falk"},
     "menu": {"de":"Menü","en":"Menu"},
     "hero": {"de":"Held","en":"Hero"},
     "bag": {"de":"Tasche","en":"Bag"},
@@ -85,7 +83,7 @@
     "foundGold": {"de":"Erhalten: {0} Gold!","en":"Received: {0} gold!"},
     "aboutText": {
       "de": "Ein Fantasy-Rollenspiel in Kapiteln. Erkunde das Dorf Bornim und das Land darum, stelle dich Wölfen, Goblins und Schlimmerem im Kampf Zug um Zug, sammle Beute und schreibe mit deinem Helden die Chroniken von Bornim fort.\n\nDie Regeln sind ein eigenes System, das Bornimer Rollenspielsystem: Du wirst, was du tust.\n\nGeschichte, Orte und Figuren sind eigene Erfindungen. Ein Spiel von BornWire TCS.",
-      "en": "A fantasy role-playing game told in chapters. Explore the village of Bornim and the land around it, face wolves, goblins and worse in turn-based battle, gather loot and continue the Chronicles of Bornim with your hero.\n\nThe rules are a system of our own, the Bornim Roleplaying System: you become what you do.\n\nThe story, places and characters are original. A game by BornWire TCS."
+      "en": "A fantasy role-playing game told in chapters. Explore the village of Bornim and the land around it, face wolves, goblins and worse in turn-based battle, gather loot and write the next pages of the Chronicles of Bornim.\n\nThe rules are a system of our own, the Bornim Roleplaying System: you become what you do.\n\nThe story, places and characters are original. A game by BornWire TCS."
     }
   },
   "rast": {
@@ -158,8 +156,8 @@
     },
     "sparkFaded": {"de":"Dein Funke ist verglommen.","en":"Your spark has faded."},
     "roasted": {
-      "de": "Du brätst {0}× Fleisch über dem Feuer. Es duftet herrlich!",
-      "en": "You roast {0}× meat over the fire. It smells wonderful!"
+      "de": "Du brätst {0}× Fleisch über dem Feuer. Fett tropft in die Glut.",
+      "en": "You roast {0}× meat over the fire. Fat drips into the embers."
     }
   },
   "laden": {
@@ -290,8 +288,8 @@
       "neben": true,
       "titel": {"de":"Grimmzahn","en":"Grimfang"},
       "text": {
-        "de": "Tief im Flüsterwald warnte die Kräuterfrau Morwen vor Grimmzahn, einem Leitwolf, fast zweieinhalb Meter hoch. {name} stellte ihn im Norden des Tiefen Waldes. Seitdem ist es dort ruhiger.",
-        "en": "Deep in the Whisperwood, Morwen the Herbalist warned of Grimfang, a pack leader nearly two and a half metres tall. {name} tracked him down in the north of the Deep Whisperwood. It has been quieter there since."
+        "de": "Tief im Flüsterwald warnte die Kräuterfrau Morwen vor Grimmzahn, einem Leitwolf, groß wie ein Pony. {name} stellte ihn im Norden des Tiefen Waldes. Seitdem ist es dort ruhiger.",
+        "en": "Deep in the Whisperwood, Morwen the Herbalist warned of Grimfang, a pack leader as big as a pony. {name} tracked him down in the north of the Deep Whisperwood. It has been quieter there since."
       }
     },
     {
@@ -655,17 +653,17 @@
     "zurueck_frei": {"de":"Zurück im freien Schritt","en":"Back within your free step","marke":"kl.zurueck_frei"},
     "warnung": {
       "de": "Ein schneller Gegner setzt dir nach und schlägt, mit Ring, außer du stehst in Wehr.",
-      "en": "A fast foe follows and strikes, with a ring, unless you are on Guard.",
+      "en": "A fast foe follows and strikes, and the ring appears, unless you are on Guard.",
       "marke": "kl.warnung (Satz aus 1353.tip.loesen)"
     },
     "erster_kampf": {
       "de": "Jeder Zug gibt dir drei Kerben, drei leere Plätze unten am Rand wie an einem Kerbholz. Was du tust, schlägt eine. Was übrig bleibt, setzt du ein. Willst du selbst planen, tippe unten auf ein Feld des Kerbholzes oder auf deinen Helden: eine Reaktion nimmt alle übrigen Kerben, Vertiefen und Zurück je eine pro Tipp. Jeder Knopf erklärt sich bei langem Druck.",
-      "en": "Each turn gives you three notches, three empty places along the bottom edge, as on a tally stick. Whatever you do cuts one. What is left you put to use. If you want to plan yourself, tap a field of the tally stick below or your hero: a reaction takes all your remaining notches, Deepen and Back one per tap. Every button explains itself when you hold it.",
+      "en": "Each turn gives you three notches: three empty slots along the bottom edge, like a tally stick. Whatever you do cuts one. What is left is yours to spend. To plan the turn yourself, tap a slot on the tally stick or tap your hero: a reaction takes all your remaining notches; Deepen and Back take one per tap. Hold any button to see what it does.",
       "marke": "kl.erster_kampf (geändert 16.12., Chef 16.12., 08:47/08:48 👍 Nr. 5829/5830 (Goslar, Bilder 1/2 alt-neu))"
     },
     "tip.kerben": {
       "de": "Deine Kerben für diesen Zug, drei leere Plätze. Jeder Schlag, Schuss, Zauber oder Trank schlägt eine, ebenso das Lösen aus dem Nahkampf und je {arena.kerbe_weg_schritte} Schritte über deinen freien Schritt hinaus; schwere Kampfhandlungen und große Zauber schlagen zwei. Was übrig bleibt, vertieft deinen Schlag oder wartet in einer Reaktion auf den Gegner. Ungenutzte Kerben verstreichen.",
-      "en": "Your notches for this turn, three empty places. Every blow, shot, spell or potion cuts one, and so do breaking away from close combat and every {arena.kerbe_weg_schritte} steps beyond your free step; heavy combat moves and great spells cut two. What is left deepens your blow or waits in a reaction for the foe. Unused notches lapse.",
+      "en": "Your notches for this turn, three empty slots. Every blow, shot, spell or potion cuts one, and so do breaking away from close combat and every {arena.kerbe_weg_schritte} steps beyond your free step; heavy combat moves and great spells cut two. What is left deepens your blow or waits in a reaction for the foe. Unused notches lapse.",
       "marke": "1267.tip.kerben (geändert, Chef 08.12., 17:17)"
     },
     "tip.ziffern": {
@@ -721,7 +719,7 @@
     },
     "tip.zurueck": {
       "de": "Du löst dich aus dem Nahkampf und trittst zurück. Das Lösen kostet eine Kerbe. Einen neuen freien Schritt gibt es dafür nicht: hast du deinen noch nicht gegangen, trittst du mit ihm zurück; je {arena.kerbe_weg_schritte} Schritte darüber hinaus kosten eine weitere Kerbe. Ein schneller Gegner setzt dir nach und schlägt, mit Ring, außer du stehst in Wehr.",
-      "en": "You break away from close combat and step back. Breaking away costs one notch. It gives you no new free step: if you have not taken yours yet, you step back with it; every {arena.kerbe_weg_schritte} steps beyond cost one more notch. A fast foe follows and strikes, with a ring, unless you are on Guard.",
+      "en": "You break away from close combat and step back. Breaking away costs one notch. It gives you no new free step: if you have not taken yours yet, you step back with it; every {arena.kerbe_weg_schritte} steps beyond cost one more notch. A fast foe follows and strikes, and the ring appears, unless you are on Guard.",
       "marke": "1353.tip.loesen (geändert, Chef 08.12., 17:17); am Zeichen „zurück“"
     },
     "tip.flucht": {

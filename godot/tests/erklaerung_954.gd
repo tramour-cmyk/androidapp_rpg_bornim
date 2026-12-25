@@ -73,7 +73,7 @@ func _lauf() -> void:
 		for x in ErschaffungBrs.ERKLAER[k]:
 			var d: Dictionary = ErschaffungBrs.ERKLAER[k][x]
 			pruefe(String(d.get("de", "")) != "" and String(d.get("en", "")) != "", "%s %s: beide Sprachen" % [k, x])
-	for x in ErschaffungBrs.OHNE_WIRKUNG:
+	for x in ErschaffungBrs.ohne_wirkung():
 		var art := "wert" if BrsHeld.grundwerte().has(x) else ("volk" if BrsHeld.voelker().has(x) else "fert")
 		var s := ErschaffungBrs.erklaerung(art, x)
 		pruefe(s.ends_with(Sprache.t(ErschaffungBrs.SPAETER)), "%s ohne Wirkung endet mit [954.1.spaeter]: %s" % [x, s])

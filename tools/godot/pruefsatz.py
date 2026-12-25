@@ -140,8 +140,10 @@ def lauf(name: str, befehl: str, cwd: str):
     t = time.time()
     p = subprocess.Popen(["bash", "-c", "set -o pipefail; " + befehl], cwd=cwd, env=env, stdout=subprocess.PIPE,
                          stderr=subprocess.STDOUT, text=True, start_new_session=True)
+    m = re.findall(r"\btimeout (\d+)", befehl)
+    grenze = max([1800] + [int(x) + 60 for x in m])
     try:
-        out, _ = p.communicate(timeout=1800); rc = p.returncode
+        out, _ = p.communicate(timeout=grenze); rc = p.returncode
     except subprocess.TimeoutExpired:
         os.killpg(p.pid, signal.SIGKILL); out, _ = p.communicate(); rc = 124
     shutil.rmtree(d, ignore_errors=True)

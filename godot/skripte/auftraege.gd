@@ -53,6 +53,7 @@ static func abgabe(z: Zustand, wer: String) -> Array:
 		if String(j["geber"]) == wer and angenommen(z, j) and z.anzahl(String(j["ding"])) >= int(j["anzahl"]):
 			var c := [{"art": "sagen", "wer": HELD, "text": j["bringen"]}, {"art": "sagen", "wer": j["geber_name"], "text": j["dank"]},
 				{"art": "nehmen", "ding": String(j["ding"]), "anzahl": int(j["anzahl"])}, {"art": "flagge", "flagge": "job_%s_done" % j["id"]}]
+			if Ansehen.steigt(z, wer): c.append({"art": "kurz", "text": Geschichte.ruf_auf(wer)})   # 3.3 [447.4.ruf.auf]
 			if int(j["gold"]) > 0: c.append({"art": "gold", "anzahl": int(j["gold"])})
 			for g in j["gaben"]: c.append({"art": "geben", "ding": String(g["ding"]), "anzahl": int(g["anzahl"])})
 			return c

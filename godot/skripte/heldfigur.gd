@@ -240,6 +240,7 @@ static func tritte(an: Animation, sk: Skeleton3D, raum: Transform3D) -> Vector2:
 const RUECK := 0.04   # Laeufe 41427986678, 41449210697: mit Unterlagen weg (kauf_kleid UNTER_WEG) Wache Mann 11404 -> 5831, Frau 14284 -> 4788 Flecken
 const NACH := 0.0
 static func baue(w: Dictionary, mats: Array) -> Node3D:
+	var fertig := bool(w.get("fertig", false))
 	var k := String(w.get("herkunft", ""))   # leer (Leute des Dorfs mit „modell“): ohne Beispielkopf
 	var a := aussehen_voll(w.get("aussehen", {}), k, String(w.get("volk", "HUMAN")))
 	var t := tracht({"herkunft": k, "aussehen": a, "modell": w.get("modell", ""), "kapuze": w.get("kapuze", false)})
@@ -250,7 +251,7 @@ static func baue(w: Dictionary, mats: Array) -> Node3D:
 	bilder_vom_menschen(m, String(t["modell"]))   # 431: Volksmodelle ohne eigene Bilder
 	m.name = "Held_" + herkunft(w)
 	m.set_meta("tracht", t["modell"])
-	kapuze(m, t["kapuze"])
+	if not fertig: kapuze(m, t["kapuze"])
 	var kl := kleide(m, w, String(t["modell"]))   # 431h: was in den Plaetzen steht; Kapuze nur mit Stueck auf dem Kopf
 	if kl.has("kapuze"): t["kapuze"] = kl["kapuze"]
 	if kl.has("helm") and String(a.get("helm", "")) == "": a["helm"] = kl["helm"]   # 2029 Teil 2: Gegenstand mit starrem Helm (helmet)
@@ -270,12 +271,13 @@ static func baue(w: Dictionary, mats: Array) -> Node3D:
 		(x as ShaderMaterial).set_shader_parameter("nach", NACH)
 		(x as ShaderMaterial).set_shader_parameter("innen_hell", 1.0)   # 2131: Innenseite der Kleidung in Stofffarbe (toon.gdshader)
 	Messung.teil("Haltung, Stoffe")
-	haare(m, sk, String(t["modell"]), a, mats)
-	Messung.teil("Haare")
-	form(m, String(a["form"]))
-	statur(m, String(a.get("statur", "normal")))
-	toene(m, a, String(w.get("volk", "HUMAN")))
-	Messung.teil("Form, Töne")
+	if not fertig:
+		haare(m, sk, String(t["modell"]), a, mats)
+		Messung.teil("Haare")
+		form(m, String(a["form"]))
+		statur(m, String(a.get("statur", "normal")))
+		toene(m, a, String(w.get("volk", "HUMAN")))
+		Messung.teil("Form, Töne")
 	var f := bewegungen(m, sk, String(w.get("rennen", RENNEN)), String(w.get("waffen_rennen", WAFFEN_RENNEN)))
 	m.set_meta("massstab", f)                 # Figur gegen die Bewegungsdatei (Becken)
 	m.set_meta("gehen_m_je_s", TAKT_GEHEN)   # 416.4: umgetaktet (bewegungen)
@@ -380,8 +382,8 @@ static var bew_vorlagen := {}             # Kennung -> [f, AnimationLibrary]
 static func bewegungen(m: Node3D, sk: Skeleton3D, art := RENNEN, waffen_rennen := WAFFEN_RENNEN) -> float:
 	Messung.teil("Bew. Rest")
 	var pfad := String(m.get_path_to(sk)) if sk.is_inside_tree() else str(_pfad(m, sk))
-	var k := "%s|%s|%s|%s|%s|%s|%s" % [skelett_kennung(sk), pfad, im_raum(m, sk), art, waffen_rennen, "--takt_alt" in OS.get_cmdline_user_args(),
-		gang_volk_modell(String(m.get_meta("tracht", "")))]
+	var k := "%s|%s|%s|%s|%s|%s|%s|%s" % [skelett_kennung(sk), pfad, im_raum(m, sk), art, waffen_rennen, "--takt_alt" in OS.get_cmdline_user_args(),
+		gang_volk_modell(String(m.get_meta("tracht", ""))), sammel_haltung_modell(String(m.get_meta("tracht", "")))]
 	var teilen := OS.get_environment("BEWEGUNGEN_TEILEN") != "0"
 	if not teilen or not bew_vorlagen.has(k):
 		var neu := _bewegungen_bau(m, sk, art, waffen_rennen)
@@ -456,8 +458,100 @@ static func schritt_weiten(an: Animation, sk: Skeleton3D, raum: Transform3D, k: 
 		var b := knochen_lage(vor, sp, sk, raum, eltern, t).basis if eltern >= 0 else raum.basis
 		an.track_set_key_value(st, i, (an.track_get_key_value(st, i) as Vector3) + b.inverse() * Vector3(0, h0 - h1, 0))
 
+# Mainz 23.12. (Bello 21:50; Chef: beim Sammeln ist die Hand nicht am Ding): der Zwerg hat kurze Beine und Arme in Menschenlänge, die
+# Rumpfbeuge der Kaufbewegung drückt seine Hand beim Pflücken gut 17 cm in den Boden, beim Aufheben tritt seine Fußspitze 7–10 cm hinein
+# (tests/sammeln_hand_568.gd). Je Volk und Bewegung Schritte in werte.json „sammeln_haltung“ (beuge_daempfen); andere Völker ohne Eintrag
+const SAMMEL_HAND := ["hand_r", "index_01_r", "index_02_r", "index_03_r", "index_04_leaf_r", "middle_01_r", "middle_02_r", "middle_03_r",
+	"middle_04_leaf_r", "ring_01_r", "ring_02_r", "ring_03_r", "ring_04_leaf_r", "pinky_01_r", "pinky_02_r", "pinky_03_r", "pinky_04_leaf_r",
+	"thumb_01_r", "thumb_02_r", "thumb_03_r", "thumb_04_leaf_r"]
+const SAMMEL_FUSS := ["ball_leaf_l", "ball_leaf_r"]
+static func sammel_haltung() -> Dictionary: return BrsHeld.lade().get("sammeln_haltung", {})
+static func sammel_haltung_modell(modell: String) -> Dictionary:
+	var tr: Dictionary = lade_info().get("trachten", {}).get(modell, {})
+	return sammel_haltung().get(String(tr["volk"]), {}) if tr.has("volk") else {}
+
+## Die Drehung der Knochen schritt.knochen weicht nur k-mal so weit vom ersten Bild ab (k so groß wie möglich, 1 = Kaufbewegung), bis
+## schritt.messen (hand: tiefste Fingerspitze rechts über dem Boden; fuss: Fußspitzen gegenüber dem ersten Bild) nirgends unter
+## schritt.min_m liegt. Das erste Bild bleibt, wie es ist (Überblendung aus dem Stehen). Gibt k zurück
+static func beuge_daempfen(an: Animation, sk: Skeleton3D, raum: Transform3D, schritt: Dictionary) -> float:
+	var sp := _spuren(an)
+	var spuren := []   # [Spur, Drehungen der Kaufbewegung]
+	for bn in schritt.get("knochen", []):
+		if not sp.get(String(bn), {}).has("rot"): continue
+		var t: int = sp[String(bn)]["rot"]
+		var w := []
+		for i in an.track_get_key_count(t): w.append(an.track_get_key_value(t, i))
+		spuren.append([t, w])
+	var fuss := String(schritt.get("messen", "")) == "fuss"
+	var punkte := []
+	for bn in (SAMMEL_FUSS if fuss else SAMMEL_HAND):
+		if sk.find_bone(bn) >= 0: punkte.append(sk.find_bone(bn))
+	if spuren.is_empty() or punkte.is_empty(): return 1.0
+	var sh := sammel_haltung()
+	var dt := 1.0 / float(sh.get("proben_je_s", 30))
+	var null_y := {}
+	for b in punkte: null_y[b] = knochen_lage(an, sp, sk, raum, b, 0.0).origin.y if fuss else 0.0
+	var tief := func() -> float:
+		var y := INF
+		var t := 0.0
+		while t <= an.length + dt * 0.5:
+			for b in punkte: y = minf(y, knochen_lage(an, sp, sk, raum, b, minf(t, an.length)).origin.y - float(null_y[b]))
+			t += dt
+		return y
+	var setze := func(k: float) -> void:
+		for s in spuren:
+			var w: Array = s[1]
+			for i in w.size(): an.track_set_key_value(s[0], i, (w[0] as Quaternion).slerp(w[i] as Quaternion, k))
+	var min_m := float(schritt.get("min_m", 0.0))
+	if tief.call() >= min_m: return 1.0
+	var lo := 0.0
+	var hi := 1.0
+	for i in int(sh.get("teilungen", 12)):
+		var k := (lo + hi) * 0.5
+		setze.call(k)
+		if tief.call() >= min_m: lo = k
+		else: hi = k
+	setze.call(lo)
+	return lo
+
+## Je Bild der Spur des Fußes schritt.knochen (Name -> Spitze): liegt die Spitze tiefer als schritt.min_m gegenüber dem ersten Bild,
+## kippt der Fuß im Knöchel um so viel nach oben, dass sie dort liegt (Suche in schritt.teilungen Schritten bis zur halben Drehung).
+## Gibt den größten Winkel zurück (Grad)
+static func fuss_kippen(an: Animation, sk: Skeleton3D, raum: Transform3D, schritt: Dictionary) -> float:
+	var sp := _spuren(an)
+	var groesst := 0.0
+	var paare: Dictionary = schritt.get("knochen", {})
+	for fn in paare:
+		var fb := sk.find_bone(String(fn)); var tb := sk.find_bone(String(paare[fn]))
+		if fb < 0 or tb < 0 or not sp.get(String(fn), {}).has("rot"): continue
+		var tr: int = sp[String(fn)]["rot"]
+		var null_y := knochen_lage(an, sp, sk, raum, tb, 0.0).origin.y
+		var soll := null_y + float(schritt.get("min_m", 0.0))
+		var eltern := sk.get_bone_parent(fb)
+		for i in an.track_get_key_count(tr):
+			var t := an.track_get_key_time(tr, i)
+			var g := knochen_lage(an, sp, sk, raum, fb, t)
+			var spitze := knochen_lage(an, sp, sk, raum, tb, t).origin
+			if spitze.y >= soll: continue
+			var v := spitze - g.origin
+			var achse := v.cross(Vector3.UP)
+			if achse.length() < 1e-6: continue
+			achse = achse.normalized()
+			var lo := 0.0
+			var hi := PI * 0.5
+			for k in int(sammel_haltung().get("teilungen", 12)):
+				var w := (lo + hi) * 0.5
+				if (g.origin + v.rotated(achse, w)).y >= soll: hi = w
+				else: lo = w
+			var pg := knochen_lage(an, sp, sk, raum, eltern, t).basis if eltern >= 0 else raum.basis
+			var neu := (pg.orthonormalized().inverse() * Basis(achse, hi) * g.basis.orthonormalized()).get_rotation_quaternion()
+			an.track_set_key_value(tr, i, neu)
+			groesst = maxf(groesst, rad_to_deg(hi))
+	return groesst
+
 static func _bewegungen_bau(m: Node3D, sk: Skeleton3D, art: String, waffen_rennen: String) -> Array:
 	var weit := float(gang_volk_modell(String(m.get_meta("tracht", ""))).get("weit", 1.0))
+	var sammel := sammel_haltung_modell(String(m.get_meta("tracht", "")))
 	if bew_lib == null:
 		var sc := Gebiet.lade_glb("res://daten/bewegungen.bin")
 		var ap0 := Gebiet.finde(sc, "AnimationPlayer") as AnimationPlayer
@@ -495,6 +589,10 @@ static func _bewegungen_bau(m: Node3D, sk: Skeleton3D, art: String, waffen_renne
 			elif ty == Animation.TYPE_POSITION_3D:
 				for i in an.track_get_key_count(t): an.track_set_key_value(t, i, an.track_get_key_value(t, i) * f)
 		if n in SCHLEIFEN or n.begins_with("Gehen_") or n.begins_with("Rennen_"): an.loop_mode = Animation.LOOP_LINEAR   # 417 Pakete
+		if sammel.has(n):   # Mainz 23.12.: Sammelbewegung des Volkes (beuge_daempfen)
+			var ks := []
+			for s in sammel[n]: ks.append(fuss_kippen(an, sk, im_raum(m, sk), s) if String(s.get("art", "")) == "kippen" else beuge_daempfen(an, sk, im_raum(m, sk), s))
+			an.set_meta("sammel_k", ks)
 		if weit != 1.0 and (n == "Gehen" or n == "Rennen" or n.begins_with("Gehen_") or n.begins_with("Rennen_") or n in RICHTUNG_NEU):
 			schritt_weiten(an, sk, im_raum(m, sk), weit)
 		if n == "Gehen" or n == "Rennen" or n.begins_with("Gehen_") or n.begins_with("Rennen_"):   # 416.4: Tritte fuer Held.wechsel
@@ -727,10 +825,8 @@ static func teil_an(m: Node3D, sz: Node3D, netze: Array, frei := false) -> void:
 		mi.skeleton = NodePath("..")
 	if frei: sz.free()
 
-# 2045 (Chef 26.11., 00:06): MakeHuman-Kleidung als Schrankteil (tools/blender348/v3/kleid_mh.py, 2031; suits02 donitz_monk_robe +
-# donitz_monk_robe_hood, Donitz, CC0), fest je Gegenstand: Gegenstand -> Kennung. Fehlt die Datei des Geschlechts, bleibt das bisherige
-# Teil (Held laedt weiter).
-const MH_GEGENSTAND := {"novice_habit": "MH_KUTTE"}
+# 2045 (Chef 26.11., 00:06): MakeHuman-Kleidung als Schrankteil (abgelost durch Tempel-Robe v8c2 als KLOSTER/CLOTH_BODY).
+const MH_GEGENSTAND := {}
 const MH_SCHRANK := {
 	"MH_KUTTE": {"platz": "CHEST", "netze": ["Teil_MH_KUTTE", "Teil_MH_KUTTE_R"], "unter_weg": {"CLOAK": ["Teil_MH_KUTTE_R"]},
 		"datei": "res://figuren/mh_kutte_%s.glb", "kapuze": true, "deckt": ["ARMS", "LEGS"],
@@ -1127,12 +1223,17 @@ static func _anlegen(ecken: PackedVector3Array, feld: Dictionary, hoch: Vector3,
 			var p := t * ecken[i]
 			var k := Vector2i(floori(p.x / 0.015), floori(p.y / 0.015))
 			var l := INF
-			for dx in [-1, 0, 1]:
-				for dy in [-1, 0, 1]:
-					var z = feld.get(k + Vector2i(dx, dy))
-					if z == null: continue
-					for zz in z:
-						if zz > p.z: l = minf(l, zz - p.z)
+			var z0 = feld.get(k)
+			if z0 != null:
+				for zz in z0:
+					if zz > p.z: l = minf(l, zz - p.z)
+			if l == INF:
+				for dx in [-1, 0, 1]:
+					for dy in [-1, 0, 1]:
+						var z = feld.get(k + Vector2i(dx, dy))
+						if z == null: continue
+						for zz in z:
+							if zz > p.z: l = minf(l, zz - p.z)
 			luft[i] = l; min_l = minf(min_l, l)
 		if min_l == INF: continue
 		var schub := min_l - ANLIEGEN
@@ -1157,8 +1258,8 @@ static func _anlegen(ecken: PackedVector3Array, feld: Dictionary, hoch: Vector3,
 # in der Ebene der äußerste Punkt des Körpers mit Kleidung (Ruhelage, ohne Arme) und GURT_LUFT darüber; am Knochen spine_03 wie Köcher
 # und Bogen. gurt_punkte gibt die Mittellinie (für den Test gurt_531)
 const GURT_BREIT := 0.038
-const GURT_LUFT := 0.012
-const GURT_SCHULTER := 0.13   # 531.2: 0,085 lief über den Ausschnitt des Kleids (3 cm Luft über der Haut)
+const GURT_LUFT := 0.020
+const GURT_SCHULTER := 0.115  # 531.2: 0,085 lief über den Ausschnitt des Kleids (3 cm Luft über der Haut); 0,13 an Ärmelkappe (2,2 cm)
 const GURT_UNTEN := 0.28   # 531.2: rechte Seite über der Hüfte; mit 0,34 lief der Riemen unten durch den abstehenden Rock (schweben_531)
 static func gurt_punkte(pts: PackedVector3Array, hals_y: float, unten_y: float, breite := 0.21, drunter := 0.2) -> Array:
 	var koerper := PackedVector3Array()
@@ -1265,7 +1366,7 @@ static func gurt_huelle(pts: PackedVector3Array, hals_y: float, unten_y: float, 
 	for q in schnitt:
 		if q.y > hals_y + 0.1 or q.y < b.y - 0.1: continue
 		var v := q - c
-		if absf(v.dot(n)) > 0.015: continue
+		if absf(v.dot(n)) > 0.025: continue
 		flach.append(Vector2(v.dot(u), v.z))
 	if flach.size() < 8: return [[], n]
 	# Umriss: je Grad um die Mitte der äußerste Punkt (Lücken linear dazwischen); dann straff: eine Ecke, die weniger als MULDE hinter der
@@ -1293,8 +1394,8 @@ static func gurt_huelle(pts: PackedVector3Array, hals_y: float, unten_y: float, 
 	for i in FELDER:
 		var wi := (i + 0.5) / FELDER * TAU
 		poly.append(mz + Vector2(cos(wi), sin(wi)) * float(r[i]))
-	const MULDE := 0.008
-	for runde in 40:
+	const MULDE := 0.045
+	for runde in 160:
 		var raus := false
 		var rest := []
 		var kk := poly.size()
@@ -1355,12 +1456,16 @@ static func ruecken_gurt(m: Node3D, sk: Skeleton3D, bi: int, brust: Transform3D,
 	var kinv := ks.affine_inverse()
 	var k := linie.size()
 	var rumpf := ks * (lagen[maxi(sk.find_bone("spine_02"), 0)] as Transform3D).origin
-	var mitte_ring := Vector3.ZERO
-	for q in linie: mitte_ring += q
-	mitte_ring /= maxf(1.0, linie.size())
+	var min_z_je_y := {}
+	for q in koerper:
+		if absf(q.x) < 0.14 and q.z > -0.14:
+			var yb := roundi(q.y / 0.04)
+			min_z_je_y[yb] = minf(float(min_z_je_y.get(yb, INF)), q.z)
 	for i in k:
 		var p0: Vector3 = linie[i]; var p1: Vector3 = linie[(i + 1) % k]
-		if p0.z < float(ruecken.call(p0.y)) + 0.12 or p1.z < float(ruecken.call(p1.y)) + 0.12: continue   # hinten liegen Köcher und Umhang darüber
+		var z_cut0: float = maxf(float(ruecken.call(p0.y)), float(min_z_je_y.get(roundi(p0.y / 0.04), -9.0)))
+		var z_cut1: float = maxf(float(ruecken.call(p1.y)), float(min_z_je_y.get(roundi(p1.y / 0.04), -9.0)))
+		if p0.z < z_cut0 + 0.12 or p1.z < z_cut1 + 0.12: continue   # hinten liegen Köcher und Umhang darüber
 		# 531.2: der Riemen liegt flach am Körper: Fläche nach außen von der Rumpfachse (waagrecht, über der Schulter nach oben), Breite quer
 		# dazu; mit der Breite quer zur Ebene stand er an den Flanken wie eine Flosse ab
 		# Fläche des Körpers: Mittel aus der Normale des Umrisses in der Ebene (über der Schulter nach oben, vorn nach vorn) und waagrecht
@@ -1368,7 +1473,7 @@ static func ruecken_gurt(m: Node3D, sk: Skeleton3D, bi: int, brust: Transform3D,
 		var pm := (p0 + p1) * 0.5
 		var tang := (p1 - p0).normalized()
 		var im_umriss := n.cross(tang).normalized()
-		if im_umriss.dot(pm - mitte_ring) < 0.0: im_umriss = -im_umriss
+		if im_umriss.dot(pm - rumpf) < 0.0: im_umriss = -im_umriss
 		var waag := Vector3(pm.x - rumpf.x, 0.0, pm.z - rumpf.z).normalized()
 		var aussen := (im_umriss + waag * 0.6).normalized()
 		var quer := (p1 - p0).cross(aussen).normalized()
@@ -2211,7 +2316,7 @@ const DAMEN := ["lyra"]
 # greifen, trinken. Liska klatschfreudig: reden. Lyra (Damenstand) wie bisher
 # Gwenna weint nur gelegentlich (Sokrates 13.11., 09:48: „nicht in Dauerschleife“): ein Eintrag mehrfach zaehlt mehrfach, bei ihr jede
 # vierte Ruhebewegung, sonst umsehen
-const RUHE_JE := {"aldric": ["Stehen_2", "Gesten"], "rowena": ["Ruhe_Tresen", "Gesten"], "osric": ["Ruhe_Greifen", "Stehen_2"],
+const RUHE_JE := {"aldric": ["Stehen_2", "Gesten"], "rowena": ["Ruhe_Tresen", "Gesten", "Wischen", "Wischen"], "osric": ["Ruhe_Greifen", "Stehen_2"],
 	"jorin": ["Stehen_2"], "thessa": ["Ruhe_Tresen", "Gesten", "Ruhe_Greifen"], "borin": ["Ruhe_Trinken"],
 	"garrick": ["Waermen", "Waermen", "Spaehen", "Stehen_2", "Hocken", "Ruhe_Greifen", "Ruhe_Trinken"], "morwen": ["Ruhe_Greifen"], "gwenna": ["Stehen_2", "Stehen_2", "Stehen_2", "Ruhe_Weinen"],
 	"pim": ["Ruhe_Greifen", "Gesten", "Stehen_2"], "bram": ["Ruhe_Greifen", "Ruhe_Trinken"], "liska": ["Gesten"]}
@@ -2230,6 +2335,7 @@ static func person(id: String, mats: Array) -> Node3D:
 	if mo == "": return null
 	var p := person_daten(id)
 	var ka: Dictionary = p["kauf"]
+	var fertig := bool((leute_kauf.get("trachten", {}).get(mo, {}) as Dictionary).get("fertig", false))
 	lade_info()
 	if not info.has("trachten"): info["trachten"] = {}
 	info["trachten"][mo] = leute_kauf["trachten"][mo]   # haare(): Lage des Kopfs dieses Modells
@@ -2239,13 +2345,14 @@ static func person(id: String, mats: Array) -> Node3D:
 		"geschlecht": g, "statur": String(ka.get("statur", "normal")), "haut_rgb": String(p.get("haut", "D4A27C")),
 		"haar_rgb": String(p.get("haar", "5E3C26"))}
 	if kopf in ["helm", "tuch", "kapuze"]: a["frisur"] = ""   # unter Helm, Kopftuch, Kapuze kein Haar (wie Archiv 376.1)
-	var w := {"herkunft": "", "modell": mo, "kapuze": kopf == "kapuze", "aussehen": a, "volk": "HUMAN",
+	var w := {"herkunft": "", "modell": mo, "kapuze": kopf == "kapuze", "aussehen": a, "volk": "HUMAN", "fertig": fertig,
 		"ausruestung": {"MAIN_HAND": String(p["traegt"])} if String(p.get("traegt", "")) != "" else {}}
 	Messung.teil("Vorlauf")
 	var m := baue(w, mats)
 	if m == null: return null
-	gesicht(m, ka.get("gesicht", {}))
-	Messung.teil("Gesicht")
+	if not fertig:
+		gesicht(m, ka.get("gesicht", {}))
+		Messung.teil("Gesicht")
 	m.name = "Person_" + id
 	m.scale = Vector3.ONE * float(ka.get("groesse", p.get("groesse", 1.0)))
 	var sk := Gebiet.finde(m, "Skeleton3D") as Skeleton3D
@@ -2255,7 +2362,7 @@ static func person(id: String, mats: Array) -> Node3D:
 	h.name = "Haltung"
 	h.gebeugt = float(p.get("gebeugt", 0.0))
 	h.kopf = Vector3(float(kh[0]), float(kh[1]), float(kh[2]))
-	h.kopf_gross = float(ka.get("kopf", 1.0))
+	h.kopf_gross = 1.0 if fertig else float(ka.get("kopf", 1.0))
 	h.dame = id in DAMEN   # 1044
 	h.grund = not h.dame   # 1044 Grundstand
 	h.arme = p.get("arme", {}) if p.get("arme", {}) is Dictionary else {}

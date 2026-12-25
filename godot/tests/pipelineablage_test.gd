@@ -18,6 +18,21 @@ func _initialize() -> void:
 	_pruefe("zu kurz bleibt", FileAccess.get_file_as_bytes(kurz).size(), PipelineAblage.KOPF + 60)
 	_pruefe("fremd bleibt", FileAccess.get_file_as_bytes(fremd).size(), PipelineAblage.KOPF + 120)
 	_pruefe("zweimal: nichts mehr", PipelineAblage.heile(), 0)
+	# Rostock 24.12. (Build 332, A56): Godot schreibt die Ablage später erneut zu lang; der Zeitgeber heilt sie jedes Mal wieder
+	_pruefe("Abstand steht in den Daten", PipelineAblage.wieder_s() > 0.0, true)
+	var t := PipelineAblage.wache(root)
+	_pruefe("Zeitgeber läuft im Abstand der Daten", t != null and t.autostart and is_equal_approx(t.wait_time, PipelineAblage.wieder_s()), true)
+	if t != null:
+		await process_frame   # der Zeitgeber steht erst jetzt im Baum
+		t.wait_time = 0.1     # nur im Test: nicht den Abstand des Spiels abwarten
+		for runde in 2:
+			lang = _datei("pipelines.pruefung.lang.cache", 869, 100, 120)
+			_pruefe("Gegenprobe %d: wieder zu lang" % (runde + 1), FileAccess.get_file_as_bytes(lang).size(), PipelineAblage.KOPF + 120)
+			t.start()
+			await t.timeout
+			_pruefe("Zeitgeber heilt, Runde %d" % (runde + 1), FileAccess.get_file_as_bytes(lang).size(), PipelineAblage.KOPF + 100)
+			_pruefe("Befund gültig, Runde %d" % (runde + 1), PipelineAblage.befund().contains("pipelines.pruefung.lang.cache 0 KB gültig"), true)
+		t.queue_free()
 	for p in [lang, gut, kurz, fremd]: DirAccess.remove_absolute(p)
 	print("PIPELINEABLAGE %d Fehler" % fehler)
 	quit(1 if fehler else 0)

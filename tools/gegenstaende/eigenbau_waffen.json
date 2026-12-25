@@ -1,0 +1,13 @@
+{
+ "_": "Eigenbau-Waffen aus docs/gemini/waffen/modelle (Gemini, keine Kaufware) für das Spiel: tools/gegenstaende/eigenbau_waffe.py setzt den Griff (Marker Grip_R) in den Ursprung und dreht die Schlagseite nach +X (Modellregel 4 wie tools/blender348/waffen.py: Schaft +Y, Schneide ±X). Stand 25.12. (Chef 👍 auf Telegram, 11:38–11:39, Nachrichten 6079 und 6080): Rapier (Fassung A, Klinge 3,6 cm an der Wurzel), Kriegshammer und Hellebarde sind Geminis nachgebesserte Modelle (Stufe 2: ein Netz, ein Bild 512², Griff im Ursprung, Schlagseite +X). vorn: wohin die Schlagseite im Modell zeigt. teile und farben (nur für Modelle ohne Bild, heute keins): Teil des Knotennamens -> Farbe, der erste Treffer gilt.",
+ "quelle": "docs/gemini/waffen/modelle",
+ "vorn": [1, 0, 0],
+ "waffen": {
+  "rapier": {"datei": "waffen_rapier.glb"},
+  "warhammer": {"datei": "waffen_kriegshammer.glb"}
+ },
+ "_zurueckgehalten": "Hellebarde: fertig umsetzbar, aber im Kampf führt der Held sie einhändig (kein Zweihandsatz); bis dahin nicht im Spiel (Bello 24.12.). Zum Einbau den Eintrag nach waffen schieben, Katalog netz/modell füllen, halt_653 --aus, waffen_522 und gang_1632 ergänzen.",
+ "zurueckgehalten": {
+  "halberd": {"datei": "waffen_hellebarde.glb"}
+ }
+}

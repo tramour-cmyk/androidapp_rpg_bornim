@@ -42,6 +42,10 @@ daten/*
 !daten/ansagen.json
 # Samuel 14.12.: Trinkbewegung der Tränke (feuerhaende.gd, held.gd, figur.gd), Zahlen
 !daten/trinken.json
+# Mainz 23.12.: Sammeln über den Aktionsknopf, Bewegung je Art und „Hand am Ding“ (held.gd sammle, spiel.gd sammle), Zahlen
+!daten/sammeln.json
+# Rostock 24.12.: Abstand, in dem die Pipeline-Ablage geheilt wird (pipelineablage.gd), Zahlen
+!daten/pipelineablage.json
 !daten/waldstreu.bild
 !daten/streu_rausch.bild
 !daten/karte-*.bild
@@ -88,3 +92,5 @@ addons/reeboo_trails/
 # 1155 (Tom): R10 Water Shader Kit (REEBOO, gekauft), Lizenz verbietet Weitergabe; im Bau aus bornim-kaufmodelle stufe1 (godot.yml)
 addons/water_kit/
 addons/pfeil_avr/
+# Kein Weg: Kreuz am Tipp-Punkt (Chef 25.12., Rütteln heraus), Zahlen
+!daten/keinweg.json

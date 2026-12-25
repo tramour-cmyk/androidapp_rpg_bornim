@@ -201,7 +201,7 @@ func _lauf() -> void:
 					unterwegs += 1
 				if not (_hoch(sk, "hand_r") > _hoch(sk, "Head")):
 					faust_unten += 1
-		if angesagt >= 0.0 and t - angesagt > 0.1:
+		if angesagt >= 0.0 and t - angesagt > 0.1 and not grak.down and cur != "Tod":
 			if not grak.ausgeholt():
 				ohne_haltung += 1
 			elif grak.ausholer.gewicht > 0.95:

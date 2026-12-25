@@ -2,7 +2,7 @@ class_name Bedienung
 extends RefCounted
 # 399.1 Menue System, Teil „Bedienung“ und „Rückfragen“ wie alt (MenuSigns.kt SystemSigns, GameViewModel prefs): Steuerung nur
 # Wischen (663, Chef 08.11., 15:24: kein Steuerkreuz mehr, nur Touch), Joystick Fein/Normal/Ruhig (StickFeel.runAt), Rennen mit Ring oder Taste, Aktionsknopf rechts oder
-# links, Karte Normal oder Näher (MapZoom), Rütteln, Rückfragen. Vorgaben wie alt; gespeichert in user://bedienung.cfg.
+# links, Karte Normal oder Näher (MapZoom), Rückfragen. Vorgaben wie alt; gespeichert in user://bedienung.cfg.
 
 const DATEI := "user://bedienung.cfg"
 const RING_DP := [76.0, 94.0, 113.0]   # StickFeel.runAt: Fein, Normal, Ruhig
@@ -13,7 +13,6 @@ static var ring := 1                    # stickFeel
 static var lauf_taste := false          # runButton
 static var links := false               # leftHanded
 static var karte_nah := false           # mapNear
-static var ruetteln := true             # haptics
 static var rueckfragen := true          # confirmations
 static var blut := 1                    # bloodLevel: Aus, Dezent, Deutlich (399.2, Jerry: der Kampfort zeigt so viel Blut)
 static var tempo := 1                   # battleTempo: Ruhig, Normal, Schnell (alt nur im klassischen Kampf, BattlePace)
@@ -30,7 +29,6 @@ static func lade() -> void:
 	lauf_taste = bool(c.get_value("bedienung", "lauf_taste", false))
 	links = bool(c.get_value("bedienung", "links", false))
 	karte_nah = bool(c.get_value("bedienung", "karte_nah", false))
-	ruetteln = bool(c.get_value("bedienung", "ruetteln", true))
 	rueckfragen = bool(c.get_value("bedienung", "rueckfragen", true))
 	blut = clampi(int(c.get_value("bedienung", "blut", 1)), 0, 2)
 	tempo = clampi(int(c.get_value("bedienung", "tempo", 1)), 0, 2)
@@ -41,7 +39,7 @@ static func lade() -> void:
 
 static func speichere() -> void:
 	var c := ConfigFile.new()
-	for k in ["ring", "lauf_taste", "links", "karte_nah", "ruetteln", "rueckfragen", "blut", "tempo", "kampftext", "zeichen_gesehen", "fert_gruppen"]:
+	for k in ["ring", "lauf_taste", "links", "karte_nah", "rueckfragen", "blut", "tempo", "kampftext", "zeichen_gesehen", "fert_gruppen"]:
 		c.set_value("bedienung", k, _wert(k))
 	c.save(DATEI)
 
@@ -51,7 +49,6 @@ static func _wert(k: String) -> Variant:
 		"lauf_taste": return lauf_taste
 		"links": return links
 		"karte_nah": return karte_nah
-		"ruetteln": return ruetteln
 		"blut": return blut
 		"tempo": return tempo
 		"kampftext": return kampftext
@@ -72,8 +69,3 @@ static func tempo_faktor() -> float:
 static func ring_dp() -> float:
 	lade()
 	return RING_DP[ring]
-
-# alt HapticFeedbackType: TextHandleMove kurz (etwas vor dir zu tun, Weg geht nicht), LongPress beim Rennen
-static func ruettle(lang := false) -> void:
-	lade()
-	if ruetteln: Input.vibrate_handheld(40 if lang else 15)

@@ -23,9 +23,9 @@ func _lauf() -> void:
 	Sprache.setze("de")
 	Bedienung.lade()
 	var vorher := {}
-	for k in ["ring", "lauf_taste", "links", "karte_nah", "ruetteln", "rueckfragen"]: vorher[k] = Bedienung._wert(k)
+	for k in ["ring", "lauf_taste", "links", "karte_nah", "rueckfragen"]: vorher[k] = Bedienung._wert(k)
 	Bedienung.ring = 1; Bedienung.lauf_taste = false; Bedienung.links = false
-	Bedienung.karte_nah = false; Bedienung.ruetteln = false; Bedienung.rueckfragen = true
+	Bedienung.karte_nah = false; Bedienung.rueckfragen = true
 	var dp := AktionsKnopf.DP
 	var ui := Steuerung.new()
 	root.add_child(ui)
@@ -180,7 +180,6 @@ func _lauf() -> void:
 			"lauf_taste": Bedienung.lauf_taste = vorher[kk]
 			"links": Bedienung.links = vorher[kk]
 			"karte_nah": Bedienung.karte_nah = vorher[kk]
-			"ruetteln": Bedienung.ruetteln = vorher[kk]
 			"rueckfragen": Bedienung.rueckfragen = vorher[kk]
 	Bedienung.speichere()
 	print("BEDIENUNG %d Fehler" % fehler)

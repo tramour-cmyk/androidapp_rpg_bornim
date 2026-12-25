@@ -6,7 +6,7 @@
 # (das Ding kommt dann aus Godot, nicht aus dem Modell). Aufruf nach dem Bau (godot/daten/<datei>.bin):
 #   bl/bin/python -I tools/blender348/v3/fuesse.py village=dorf forest=forest deep_forest=deep_forest cave=cave inn=inn shop=shop elder=elder temple=temple
 # danach python3 tools/karten/karten.py form godot/daten/karten.json (macht das Skript selbst)
-import bpy, json, math, os, subprocess, sys
+import bpy, json, math, os, shutil, subprocess, sys
 import numpy as np
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
@@ -54,5 +54,5 @@ for arg in sys.argv[sys.argv.index('--') + 1 if '--' in sys.argv else 1:]:
         print('FUSS %s %d/%d %s %3d von %d Zellen' % (kid, c, r, zeilen[r][c], z.sum(), N * N))
     karte['fuesse'] = fu
 json.dump(alle, open(KARTEN, 'w', encoding='utf-8'), ensure_ascii=False)
-subprocess.run(['python3', os.path.join(REPO, 'tools', 'karten', 'karten.py'), 'form', KARTEN], check=True)
+subprocess.run([shutil.which('python3') or sys.executable, os.path.join(REPO, 'tools', 'karten', 'karten.py'), 'form', KARTEN], check=True)   # am Windows-Rechner gibt es kein python3
 for l in leer: print('LEER (sperrt ganz, Ding nicht im Modell)', l)

@@ -27,7 +27,7 @@ Inhaltsverzeichnis: jede Zeile sagt in einem Satz, was in der Datei steht und wo
 - [Entscheidungen zum BRS](DESIGN-BRS-ENTSCHEIDUNGEN.md): die Regelfragen E 1–84 bis 11.11. als nummerierte Liste; spätere Regelentscheide stehen im Vorgangsarchiv, Verlauf und alte Ideen in `alt/DESIGN-SPIELSYSTEM-2-0.md`.
 - [Spielerhandbuch](STORY-HANDBUCH-1.md), ein Buch in drei Dateien (Teil [2](STORY-HANDBUCH-2.md), Teil [3](STORY-HANDBUCH-3.md)): die Regeln aus dem BRS so erklärt, wie der Spieler sie liest (Entwurf vom 01.11.; der Kampf darin noch ohne Kerben).
 - [Storyplan](STORY-PLAN.md): Handlung und Figuren je Kapitel; [Kapitel 1](STORY-PLAN-K1.md) zeigt den Stand der alten Handy-Fassung.
-- [Story-Verzeichnis](STORY-REGELN.md): wo jeder Spieltext steht und wie wir ihn schreiben; Kapitel 1 [Handlung](STORY-K1-HANDLUNG.md) und [Welt](STORY-K1-WELT.md), [Texte der Blenden](STORY-BLENDE.md), Gespräche im [Dorf](STORY-VARIANTEN-K1.md) und in [Wald, Höhle, an Türen und bei der Rast](STORY-VARIANTEN-K1-WALD.md).
+- [Story-Verzeichnis](STORY-REGELN.md): wo jeder Spieltext steht und wie wir ihn schreiben; Kapitel 1 [Handlung](STORY-K1-HANDLUNG.md) und [Welt](STORY-K1-WELT.md), [Texte für Release 1.0](STORY-K1-RELEASE.md), [Texte der Blenden](STORY-BLENDE.md), Gespräche im [Dorf](STORY-VARIANTEN-K1.md) und in [Wald, Höhle, an Türen und bei der Rast](STORY-VARIANTEN-K1-WALD.md).
 - Weitere Spieltexte: [Ausrüstung: Tragen, Abnutzung, Reparatur](STORY-AUSRUESTUNG.md), [Kampf, Rast, Zustände](STORY-SPIEL.md), [Menü des Helden](STORY-MENUE.md), [Lehrmeister und Pfade](STORY-LEHRMEISTER-K1.md), [Meisterschaften und Ruf](STORY-RUF-K1.md), [Fertigkeiten ohne Kampf](STORY-K1-FERTIGKEITEN.md), Merkmale je Exemplar für [Tiere](STORY-MERKMALE-TIERE.md) und [Waffenträger](STORY-MERKMALE-WAFFEN.md) (1489).
 - Spieltexte nach dem BRS (aus dem Umzug 870, Quelle für den Bau): [Kampf](STORY-BRS-KAMPF.md), [Kampfhandlungen und Zauber](STORY-BRS-KOENNEN.md), [Held, Truhe, Schwächen](STORY-BRS-HELD.md), [Handbuch im Spiel](STORY-BRS-ANLEITUNG.md), [Oberfläche und Namen](STORY-BRS-OBERFLAECHE.md), [Erklärungen in der Erschaffung](STORY-BRS-ERSCHAFFUNG.md).
 - [Roter Faden](STORY-ROTER-FADEN.md) und [Chronik-Texte Kapitel 1](STORY-CHRONIK-TEXTE-K1.md): die Geschichte über alle Kapitel in Kürze und die Texte der Chronik im Spiel.
@@ -63,6 +63,9 @@ Arbeitslisten; du musst sie nicht lesen.
 - [Testgeräte](LISTE-TESTGERAETE.md): welche Handys getestet werden und wie schnell das Spiel darauf läuft.
 - [Technik gegen fremde Praxis](LISTE-TECHNIK-PRAXIS.md): wie andere Handyspiele rendern und Effekte bauen, was wir davon nutzen, Rangfolge der Vorschläge (1270.5).
 - [Glossar](LISTE-GLOSSAR.md): unsere Begriffe und Abkürzungen von A bis Z.
+- [Kurz-Signatur](KURZ-SIGNATUR.md): Anspruch, Licht, Stil und Richtung des Spiels auf einer halben Seite; Pflichtlektüre für reine Code-, Bau- und Test-Threads (`CLAUDE.md` Regel 3).
+- [Fehleranalyse Treffer](FEHLERANALYSE-TREFFER.md): sechs Schritte, um zu prüfen, warum ein Hieb, Biss oder Schuss nicht trifft; der Reihe nach, keiner wird übersprungen.
+- [Geprüfte alte Zweige](ZWEIGE-GEPRUEFT.md): welche alten Zweige geprüft sind und was beschlossen wurde, damit sie niemand ein zweites Mal prüft oder übernimmt.
 - [Lehrenbuch](LISTE-LEHREN.md): Lehren aus Fehlern je Bereich; nie laden, nur durchsuchen (`vorgang.py lehre suche <Wort>`).
 - Handwerk: [Bauen und Testen](LISTE-BAUEN-TESTEN.md) · [Checkliste Build und Test](LISTE-CHECK-BUILD-TEST.md) · [Prüfen](LISTE-PRUEFUNG.md) · [Auswertung Prüfbögen](LISTE-AUSWERTUNG-PRUEFBOGEN.md) · [Release und Neustart](LISTE-RELEASE-NEUSTART.md) · [Regeltreue](LISTE-REGELTREUE.md).
 

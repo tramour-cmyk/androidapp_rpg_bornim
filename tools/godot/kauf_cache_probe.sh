@@ -136,7 +136,14 @@ cp $R/.github/workflows/godot.yml $T/godot.yml
 sed -i 's|bau goblin.py ART=$a V3=tools/blender348/v3_kampf|bau goblin.py ART=$a|' $R/.github/workflows/godot.yml
 pruefe '$KC eingaben kampf | grep -qx tools/blender348/v3/held3.py && $KC eingaben kampf | grep -qx tools/blender348/v3/rig.py' "1114: goblin.py ohne V3=…/v3_kampf liest v3/held3.py und v3/rig.py"
 cp $T/godot.yml $R/.github/workflows/godot.yml
-pruefe '! $KC eingaben kampf | grep -q "v3/\(held3\|rig\|geruest\|leute\)"' "1114: mit V3=…/v3_kampf nicht"
+pruefe '! $KC eingaben kampf | grep -q "v3/\(held3\|rig\|leute\)"' "1114: mit V3=…/v3_kampf nicht"
+# Rostock 24.12. (Lauf 51602744444 „FALSCH 1114: mit V3=…/v3_kampf nicht“): seit (10), d1d1b8b025, gehört v3/held_kampf.py zu kampf
+# (dazu) und liest v3/geruest.py wirklich („import geruest“). Über goblin.py kommt geruest.py weiter nicht: ohne diesen Import fehlt es
+pruefe '$KC eingaben kampf | grep -qx tools/blender348/v3/geruest.py' "1114: v3/geruest.py gehört über held_kampf.py zu kampf"
+cp $R/tools/blender348/v3/held_kampf.py $T/held_kampf.py
+sed -i '/^import geruest\b/d' $R/tools/blender348/v3/held_kampf.py
+pruefe '! grep -q "^import geruest" $R/tools/blender348/v3/held_kampf.py && ! $KC eingaben kampf | grep -q "v3/geruest"' "1114: ohne den Import in held_kampf.py kein v3/geruest.py (goblin.py bringt es nicht)"
+cp $T/held_kampf.py $R/tools/blender348/v3/held_kampf.py
 
 # 1115: Block leute. waffen.py baut nur leute neu; ein Feld in leute.json, das kein Skript liest, baut nichts neu; eine Person
 # mehr auf einer Karte (karten.json) baut leute neu, eine andere Änderung an karten.json nur dorf; leute.json liegt immer neben den Leuten

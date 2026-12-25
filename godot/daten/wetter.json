@@ -12,7 +12,7 @@
     "dichte": 0.55,
     "tempo": 1.0,
     "laenge": 0.9,
-    "breite": 1.0,
+    "breite": 1.8,
     "wind": [
       1.0,
       0.0,
@@ -25,10 +25,10 @@
       2300.0
     ],
     "farbe": [
-      0.62,
-      0.68,
-      0.78,
-      0.42
+      0.74,
+      0.8,
+      0.9,
+      0.62
     ],
     "feld": 46.0,
     "hoehe": 16.0,
@@ -52,12 +52,12 @@
     "_": "R8 ripples.gdshader, nur ueber Wasser (Maske aus den Kacheln)",
     "dichte": 0.8,
     "takt": 1.3,
-    "groesse": 0.9,
+    "groesse": 1.3,
     "farbe": [
       0.72,
       0.78,
       0.88,
-      0.5
+      0.8
     ],
     "feld": 40.0,
     "wasser": [
@@ -66,10 +66,15 @@
     "hoehe": -0.08
   },
   "truebe": {
-    "_": "graues Tuch wie alt: weniger Sonne, Umgebung blasser",
-    "sonne": 0.6,
-    "umgebung": 0.15,
-    "saettigung": 0.3
+    "_": "graues Tuch wie alt: weniger Sonne, Umgebung blasser. sonne, umgebung, saettigung: Anteil, den voller Regen (Stärke 1) nimmt; heftig: was das Gewitter darüber hinaus nimmt (Stärke über 1 bis stufen.GEWITTER). Bello 24.12.: gewöhnlicher Regen am Mittag darf nicht wie Nacht aussehen, das Gewitter darf finster sein",
+    "sonne": 0.3,
+    "umgebung": 0.1,
+    "saettigung": 0.3,
+    "heftig": {
+      "sonne": 0.5,
+      "umgebung": 0.1,
+      "saettigung": 0.15
+    }
   },
   "gewitter": {
     "_": "R8 lightning.gd: Blitz schlägt hinter dem Helden ein (Ring held_weit bis held_weit+ring Kacheln, ±winkel Grad von der Kamera weg, im Bild, nur auf Gesehenem), Licht der Lampe am Blitz; Donner 1,8 bis 4,2 s danach wie alt; erst ab Regenstärke ab_stand",
@@ -157,6 +162,35 @@
     ],
     "_donner": "Chef 10.12., 22:14: Donner nach Abstand: bis donner_nah_bis Sekunden „thunder_near“ (nah, Anschlag) und helleres Leuchten (staerke_nah), sonst „thunder“ (fern, klarer) und schwächer (staerke_fern)"
   },
+  "unterstand": {
+    "_": "W3 Hühner im Regen (Release-Plan Block A; Altquelle docs/LISTE-ABGLEICH-ALT.md Zeile 49, MapHen.kt: bei Regen ziehen sie sich unter die Bäume zurück; Bello 24.12.: Unterstand Bäume). tiere: wer sich unterstellt; kachel: Art des Unterstands (Name aus karten.json kacheln); baeume: je Ort die Bäume [x, y], unter die sie laufen (Bello 25.12.: so gewählt, dass der Spieler die Gruppe aus der Grundansicht sieht), ohne Eintrag jede Kachel der Art; krone_kacheln: so weit (Kacheln vom Stamm) reicht der Unterstand, der Platz ist die freie Tierkachel, die dem Stamm am nächsten ist; ab_stand: ab dieser Regenstärke laufen sie los; bis_stand: erst darunter kehren sie zurück; weit_kacheln: so weit (Schritte) suchen sie um ihren Platz; weg_kacheln: so weit (Schritte) reicht die Wegsuche dorthin und zurück; zoegern_s: so lange (s, von bis) zögert jedes Tier vor dem Loslaufen und vor der Rückkehr; pruef_s: so oft (s) schaut es nach dem Wetter und, wenn der Weg versperrt ist, wieder nach dem Weg",
+    "tiere": [
+      "huhn"
+    ],
+    "kachel": "TREE",
+    "baeume": {
+      "village": [
+        [
+          35,
+          27
+        ],
+        [
+          12,
+          31
+        ]
+      ]
+    },
+    "krone_kacheln": 2.3,
+    "ab_stand": 0.2,
+    "bis_stand": 0.1,
+    "weit_kacheln": 8,
+    "weg_kacheln": 16,
+    "pruef_s": 0.5,
+    "zoegern_s": [
+      0.2,
+      2.0
+    ]
+  },
   "klang": {
     "_": "wie alt RainSound: nur unter freiem Himmel, hoechstens so laut",
     "regen": 0.22,
@@ -201,5 +235,18 @@
     "SCHAUER": 0.35,
     "REGEN": 1.0,
     "GEWITTER": 1.4
+  },
+  "von_selbst": {
+    "_": "W3 Regen von selbst im normalen Spiel (Release-Plan Block A; alt Game.tickClock: jede volle Spielstunde, wenn es trocken ist, mit Chance 1 zu 9 Regen für 60 bis 180 Spielminuten). eins_zu: Chance 1 zu so vielen je voller Stunde; dauer_min: Spielminuten von bis; arten: Gewicht je Art",
+    "eins_zu": 9,
+    "dauer_min": [
+      60,
+      180
+    ],
+    "arten": {
+      "SCHAUER": 3,
+      "REGEN": 2,
+      "GEWITTER": 1
+    }
   }
 }

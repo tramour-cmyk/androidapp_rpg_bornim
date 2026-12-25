@@ -462,6 +462,10 @@ const DOLCH_BEW := "res://daten/dolch-bewegungen.bin"
 ## Paderborn 175 C (Chef 17.12., 08:15 „Also 175, beides genau als Abwechslung“): Stab_vor und Stab_sprung (stab_kampf.py, Satz
 ## „2 Handed Melee“), der Stab beidhändig nach vorn, die lange Seite schlägt auf; Griff, Aufschlag und Wechsel in regeln/stab.json
 const STAB_BEW := "res://daten/stab-bewegungen.bin"
+const ZAUBER_BEW := "res://daten/zauber-bewegungen.bin"
+const ZAUBER_CAST_REGEL := "res://regeln/zauber_cast.json"
+static var _zauber_cast_regel: Dictionary = {}
+var _zauber_seq: int = 0
 const STAB_REGEL := "res://regeln/stab.json"
 static var stab_regel: Dictionary = {}
 var stab_waffe: Node3D = null     # der Stab in der rechten Hand des Helden (Kaufkörper), wenn regeln/stab.json da ist
@@ -524,7 +528,7 @@ func _kaufheld() -> Node3D:
 	if anim == null or sk == null:
 		return m
 	if kampf_bew.is_empty():
-		for datei: String in [KAMPF_BEW, STURZ_BEW, SCHUSS_BEW, DOLCH_BEW, STAB_BEW]:     # 438a: Sturz und Aufstehen als eigene Datei (sturz_kampf.py); (7): Schuss
+		for datei: String in [KAMPF_BEW, STURZ_BEW, SCHUSS_BEW, DOLCH_BEW, STAB_BEW, ZAUBER_BEW]:     # 438a: Sturz und Aufstehen als eigene Datei (sturz_kampf.py); (7): Schuss; 22: Zauber
 			if not FileAccess.file_exists(datei):
 				continue
 			var sc := Gebiet.lade_glb(datei)
@@ -804,6 +808,7 @@ func _feste_faust(sk: Skeleton3D, main: String) -> void:
 			ff.knochen = sk.find_bone((at as BoneAttachment3D).bone_name)
 			ff.welche = welche
 			ff.seite = s_
+			ff.modell = model
 			ff.alt = ff.waffe.transform
 			sk.add_child(ff)
 			return
@@ -1274,7 +1279,7 @@ func _face(dir := Vector3.ZERO, sofort := false) -> void:
 	var gg = gegner_ruhe() if dir == Vector3.ZERO else null
 	# Schritt 4 (Chef 14.12., 15:00 „Nein, das Bild, die Ebene berechnet das. Die Ebene hat doch auch eine Ausrichtung“): ein Gegner
 	# steht in Ruhe zum Blick der Ebene (ebene.gd blicke_jetzt), nicht halb seitlich und nicht zu einem Ziel, das das Bild wählt
-	var ebene_ruhe: bool = fighter.monster != null and dir == Vector3.ZERO and not is_nan(ebene_blick) and not flieht
+	var ebene_ruhe: bool = dir == Vector3.ZERO and _ebene_passt(gg)
 	if ebene_ruhe:
 		d = Vector3(sin(ebene_blick), 0.0, cos(ebene_blick))
 		gg = null
@@ -1292,7 +1297,7 @@ func _face(dir := Vector3.ZERO, sofort := false) -> void:
 			d = zu.normalized()
 	# Wölfe in Ruhe halb seitlich wie im alten Bild: von vorn verkürzt las sich der Rumpf als Buckel ohne Hals (Prüfer Runde 10)
 	var look := 0.0
-	if dir == Vector3.ZERO and vier(fighter) and not ebene_ruhe:
+	if dir == Vector3.ZERO and vier(fighter) and (is_nan(ebene_blick) or flieht):
 		var turn: float = float(OS.get_environment("WOLFDREH")) if OS.has_environment("WOLFDREH") else WOLF_TURN
 		# dreh_1072 (Lauf 47347345086: Wolf mit Ansage, aber ohne aim, stand 12° halb seitlich, mit Nachdrehen bis 31° neben dem
 		# Helden): ohne aim gilt der Gegner in Ruhe (gegner_ruhe) als Ziel
@@ -1660,6 +1665,8 @@ func _process(_dt: float) -> void:
 		_fuehr_bild(_dt)
 	if not _stopp.is_empty():
 		_stopp_bild(_dt)
+	if _schwung_cb.is_valid():
+		_schwung_bild()
 	if not paws.is_empty():
 		_paw_shadow_update()
 	_schritt_sync(_dt)
@@ -1670,9 +1677,9 @@ func _process(_dt: float) -> void:
 	var stoesst := _nachbar_stoesst()
 	if stoesst and fighter.monster != null:
 		dreh_gesperrt_bild = Engine.get_process_frames()     # Regel 438: die Drehung stieße an den, der vorbeistößt (dreh_1072)
-	if (aim != null or gegner_ruhe() != null) and neck and not down and not (tween and tween.is_running()) and not bedroht() and not stoesst:
+	if (aim != null or gegner_ruhe() != null) and (neck != null or fighter.monster != null) and not down and not (tween and tween.is_running()) and not bedroht() and not stoesst:
 		# 2065: ohne Ansage zum nächsten Feind, nach und nach wie in Ruhe (_face_sanft), nie in einem Bild
-		if halt != null or TURN_DPS_ART.has(art()) or aim == null:     # 595: die Schnecke dreht langsam, nie in einem Bild
+		if halt != null or TURN_DPS_ART.has(art()) or aim == null or fighter.monster != null:     # 595: die Schnecke dreht langsam, nie in einem Bild
 			_face_sanft()
 		else:
 			_face()
@@ -2323,6 +2330,9 @@ func _face_sanft() -> void:
 	_face(Vector3.ZERO, true)
 	var dw := wrapf(rotation.y - r0, -PI, PI)
 	rotation.y = r0
+	var nach_ebene := _ebene_passt(gegner_ruhe())
+	if nach_ebene and _ist_ebene_gesperrt():
+		dreh_gesperrt_bild = Engine.get_process_frames()
 	# 2199 (Chef 02.12., 21:37: „Drehen mit Schritten“; Weg aus 2179, Leute.WENDE_AB): unter DREH_RUHE bleibt der Rumpf stehen, nur
 	# der Hals blickt (neck.want); vorher drehte er dort ohne Tritte mit 40°/s, unter 0,5° in einem Bild
 	if absf(rad_to_deg(dw)) < DREH_RUHE and halt == null and not _hat_kopf():
@@ -2337,7 +2347,6 @@ func _face_sanft() -> void:
 	# Konrad 14.12. (wolf_mess_438 „Wolf in Wolf“, am Rechner gemessen: Lage wie die Ebene, Blick bis 8° daneben, das Heck des Wolfs
 	# im Nachbarn): ein Gegner mit Blick der Ebene dreht in Ruhe ganz dorthin, mit Tritten, ohne eigene Prüfung des Bilds; die Ebene
 	# hat die Drehung geprüft (blicke_jetzt). Chef 11.12., 08:26/08:28: „Die Ebene rechnet, das 3D-Bild zeigt nur“
-	var nach_ebene := fighter.monster != null and not is_nan(ebene_blick) and not flieht
 	if absf(rad_to_deg(dw)) >= (1.0 if nach_ebene else DREH_RUHE):
 		# 438 (wolf_mess_438: Wolf 3 drehte in Ruhe 82° zu seinem Ziel und schwenkte den Rumpf in den Anlauf von Wolf 1): nur, wenn
 		# der Rumpf dabei frei bleibt, auch gegen die Bahnen der Laufenden; sonst blickt nur der Hals (neck.want)
@@ -4094,6 +4103,15 @@ func strike(other, e: Dictionary) -> int:
 			elif ranged and not spell and schuss != null:
 				los = int(schuss.LOS * 1000.0)
 				busy_ms = v_ms + int(schuss.DAUER * 1000.0)
+			elif spell and kann_zauber_cast(String(e.spell)):
+				var zd: Dictionary = zauber_cast_daten(String(e.spell))
+				var t_s: float = float(zd["t_start_s"])
+				var t_h: float = float(zd["t_hold_s"])
+				var t_e: float = float(zd["t_end_s"])
+				var d_s: float = float(zd["dauer_s"])
+				los = roundi(maxf(t_h - t_s, 0.0) * 1000.0)
+				zauber_los_ms = v_ms + los
+				busy_ms = v_ms + roundi((maxf(t_h - t_s, 0.0) + d_s + maxf(t_e - t_h, 0.0)) * 1000.0)
 			vordreh_ms = v_ms
 			return v_ms + los
 	if spell and String(e.spell) in WURFMITTEL and anim and anim.has_animation("Hieb"):
@@ -4117,6 +4135,8 @@ func strike(other, e: Dictionary) -> int:
 		busy_ms = int(schuss.DAUER * 1000.0)
 		return int(schuss.LOS * 1000.0)
 	if spell or ranged:
+		if spell and kann_zauber_cast(String(e.spell)):
+			return _zauber_cast(other, String(e.spell))
 		_schnaufen(0.6)
 		_face_klein(other.position - position)
 		_play("Ausholen")
@@ -4326,6 +4346,23 @@ func drehen_nach(w: Array, wer: Variant) -> void:
 
 var _ebene_nachher: Array = []     # 2188.4 Sichtung: Drehungen, die kamen, während die Figur noch ging (spielen danach)
 var ebene_blick := NAN     # 2.3: Blick der Ebene als Drehung um Y; dorthin steht der Rumpf der Gruppe in Ruhe
+var ebene_gesperrt := false     # 1072: Ebene hat die Drehung in Ruhe nach Regel 438 begrenzt
+var ebene_gesperrt_ort := Vector3.INF
+var ebene_gesperrt_gen := -1
+
+
+func _ist_ebene_gesperrt() -> bool:
+	return ebene_gesperrt and ebene_gesperrt_gen == dreh_gen and ebene_gesperrt_ort.distance_to(position) < 0.05
+
+
+func _ebene_passt(gg: Variant) -> bool:
+	if fighter.monster == null or is_nan(ebene_blick) or flieht:
+		return false
+	if not _ist_ebene_gesperrt() and gg != null and is_instance_valid(gg):
+		var zg := Vector3(gg.position.x - position.x, 0.0, gg.position.z - position.z)
+		if zg.length() > 0.01 and absf(angle_difference(ebene_blick, atan2(zg.x, zg.z))) >= deg_to_rad(2.0):
+			return false     # 1072: Ziel in 3D läuft noch oder steht anders als im späteren Ebenen-Schnappschuss
+	return true
 
 
 func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := false) -> int:
@@ -4860,7 +4897,8 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 			if ausgeholt() and nm_a in ["Hieb2", "Hieb3", "Stich"]:     # (10) er hielt die Waffe zum Hieb oben, schlägt aber enger zu
 				ausholer.weicht()
 				schlag_kommt = false
-			_play(nm_a, 0.08))
+			var bl_s: Dictionary = _waffen_stopp_regel().get("schlag_blende_s", {})
+			_play(nm_a, float(bl_s.get(nm_a, bl_s.get("*", 0.0)))))
 	if schritte:
 		tween.tween_interval(bl)
 		bl += t_hin_s + float(_ebene_weg(von + vor, gy, [von], true, gy)[0])
@@ -5317,6 +5355,170 @@ func waffen_punkte() -> Array:
 			for i in 8:
 				out.append((m as MeshInstance3D).global_transform * bb.get_endpoint(i))
 	return out
+
+
+static var _zauber_cast_fehler_gezeigt: Dictionary = {}
+
+
+static func zauber_cast_regel() -> Dictionary:
+	if _zauber_cast_regel.is_empty():
+		if not FileAccess.file_exists(ZAUBER_CAST_REGEL):
+			_zauber_fehler("datei", "zauber_cast.json fehlt: %s" % ZAUBER_CAST_REGEL)
+			return {}
+		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(ZAUBER_CAST_REGEL))
+		if not (j is Dictionary):
+			_zauber_fehler("parse", "zauber_cast.json ungueltig")
+			return {}
+		var d: Dictionary = j as Dictionary
+		for k: String in ["blende_s", "rueck_blende_s", "zauber"]:
+			if not d.has(k):
+				_zauber_fehler(k, "zauber_cast.json: Pflichtschluessel '%s' fehlt" % k)
+				return {}
+		_zauber_cast_regel = d
+	return _zauber_cast_regel
+
+
+static func _zauber_fehler(schluessel: String, text: String) -> void:
+	if not _zauber_cast_fehler_gezeigt.has(schluessel):
+		_zauber_cast_fehler_gezeigt[schluessel] = true
+		push_error(text)
+		print("FEHLER ", text)
+
+
+static func zauber_cast_pruefe_eintrag(kind: String, zd: Dictionary, melde: bool = true) -> bool:
+	for k: String in ["clip", "knochen", "t_start_s", "t_hold_s", "t_end_s", "dauer_s", "arrive_share"]:
+		if not zd.has(k):
+			if melde:
+				_zauber_fehler("%s:%s" % [kind, k], "zauber_cast.json: Pflichtschluessel '%s' fehlt bei '%s'" % [k, kind])
+			return false
+	if kind == "BURNING_HANDS" and not zd.has("flame_end"):
+		if melde:
+			_zauber_fehler("%s:flame_end" % kind, "zauber_cast.json: Pflichtschluessel 'flame_end' fehlt bei '%s'" % kind)
+		return false
+	if zd.has("stab_ausweich"):
+		var sa: Variant = zd["stab_ausweich"]
+		if not (sa is Dictionary) or not (sa as Dictionary).has("richtung_lokal") or not (sa as Dictionary).has("max_mass") or not (sa as Dictionary).has("griff_hoch_m"):
+			if melde:
+				_zauber_fehler("%s:stab_ausweich" % kind, "zauber_cast.json: 'stab_ausweich' unvollstaendig bei '%s'" % kind)
+			return false
+	return true
+
+
+static func zauber_cast_daten(kind: String) -> Dictionary:
+	if kind == "":
+		return {}
+	var r: Dictionary = zauber_cast_regel()
+	if r.is_empty():
+		return {}
+	var z_map: Dictionary = r["zauber"] as Dictionary
+	if not z_map.has(kind):
+		return {}
+	var z: Variant = z_map[kind]
+	if not (z is Dictionary):
+		_zauber_fehler("%s:typ" % kind, "zauber_cast.json: Eintrag '%s' ist kein Dictionary" % kind)
+		return {}
+	var zd: Dictionary = z as Dictionary
+	if not zauber_cast_pruefe_eintrag(kind, zd):
+		return {}
+	return zd
+
+
+func kann_zauber_cast(kind: String) -> bool:
+	if not kauf or anim == null:
+		return false
+	var zd: Dictionary = zauber_cast_daten(kind)
+	if zd.is_empty():
+		return false
+	return anim.has_animation(String(zd["clip"]))
+
+
+func _setze_zauber_stab_ausweich(zd: Dictionary, aktiv: bool) -> void:
+	if model == null:
+		return
+	var sk: Skeleton3D = _find(model, "Skeleton3D") as Skeleton3D
+	if sk == null:
+		return
+	var ff: SkeletonModifier3D = sk.get_node_or_null("FesteFaust") as SkeletonModifier3D
+	if ff == null or String(ff.get("welche")) != "stab":
+		return
+	if aktiv and zd.has("stab_ausweich") and String(zd["knochen"]) == "hand_l":
+		var sa: Dictionary = zd["stab_ausweich"] as Dictionary
+		var rl: Array = sa["richtung_lokal"] as Array
+		ff.set("stab_richtung_lokal", Vector3(float(rl[0]), float(rl[1]), float(rl[2])))
+		ff.set("stab_max_mass", float(sa["max_mass"]))
+		ff.set("stab_griff_hoch_m", float(sa["griff_hoch_m"]))
+	else:
+		ff.set("stab_richtung_lokal", Vector3.ZERO)
+		ff.set("stab_max_mass", 0.0)
+		ff.set("stab_griff_hoch_m", 0.0)
+
+
+func _zauber_cast(other: Node3D, kind: String, delay_s: float = 0.0) -> int:
+	var reg: Dictionary = zauber_cast_regel()
+	var zd: Dictionary = zauber_cast_daten(kind)
+	if reg.is_empty() or zd.is_empty():
+		return 0
+	var clip: String = String(zd["clip"])
+	var t_start: float = float(zd["t_start_s"])
+	var t_hold: float = float(zd["t_hold_s"])
+	var t_end: float = float(zd["t_end_s"])
+	var hold_s: float = float(zd["dauer_s"])
+	var pre_s: float = maxf(t_hold - t_start, 0.0)
+	var post_s: float = maxf(t_end - t_hold, 0.0)
+	var blende_s: float = float(reg["blende_s"])
+
+	_schnaufen(0.6)
+	if other != null and is_instance_valid(other):
+		_face_klein(other.position - position)
+	_zauber_seq += 1
+	var seq: int = _zauber_seq
+	zauber_los_ms = roundi(pre_s * 1000.0)
+	var pre_timer_s: float = float(zauber_los_ms) / 1000.0
+	busy_ms = maxi(busy_ms if delay_s > 0.0 else 0, roundi((delay_s + pre_timer_s + hold_s + post_s) * 1000.0))
+
+	var ablauf := func() -> void:
+		if delay_s > 0.0:
+			await get_tree().create_timer(delay_s).timeout
+			if not is_instance_valid(self) or down or seq != _zauber_seq or anim == null:
+				return
+		_setze_zauber_stab_ausweich(zd, true)
+		_play(clip, blende_s)
+		anim.seek(t_start, true)
+		if pre_timer_s > 0.0:
+			await get_tree().create_timer(pre_timer_s).timeout
+		if not is_instance_valid(self) or down or seq != _zauber_seq or anim == null or String(anim.assigned_animation) != clip:
+			if is_instance_valid(self) and seq == _zauber_seq:
+				_setze_zauber_stab_ausweich(zd, false)
+			return
+		anim.seek(t_hold, true)
+		anim.pause()
+		var sk: Skeleton3D = _find(model, "Skeleton3D") as Skeleton3D
+		if sk != null:
+			sk.force_update_all_bone_transforms()
+		if hold_s > 0.0:
+			await get_tree().create_timer(hold_s).timeout
+		if not is_instance_valid(self) or down or seq != _zauber_seq or anim == null or String(anim.assigned_animation) != clip:
+			if is_instance_valid(self) and seq == _zauber_seq:
+				_setze_zauber_stab_ausweich(zd, false)
+			return
+		anim.play()
+		if post_s > 0.0:
+			await get_tree().create_timer(post_s).timeout
+		if not is_instance_valid(self) or down or seq != _zauber_seq:
+			if is_instance_valid(self) and seq == _zauber_seq:
+				_setze_zauber_stab_ausweich(zd, false)
+			return
+		_setze_zauber_stab_ausweich(zd, false)
+		_face()
+		_idle_wenn_frei()
+	ablauf.call()
+	return zauber_los_ms
+
+
+func zauber_verzoegern(kind: String, delay_s: float) -> void:
+	if delay_s <= 0.0 or not kann_zauber_cast(kind):
+		return
+	_zauber_cast(angriff_ziel as Node3D, kind, delay_s)
 
 
 func cast_point():
@@ -7275,6 +7477,8 @@ const WAFFEN_STOPP := "res://regeln/waffen_stopp.json"
 static var waffen_stopp_regel: Dictionary = {}
 var _stopp := {}
 var _kontakt_cb: Array[Callable] = []
+var _blut_cb: Array[Callable] = []     # Auftrag 34: Blut an der Stelle und im Bild der Berührung (blut_rufen)
+var _schwung_cb := Callable()          # Klang des Schwungs nach der Bewegung des Schlags (schwung_rufen)
 
 static func _waffen_stopp_regel() -> Dictionary:
 	if waffen_stopp_regel.is_empty() and FileAccess.file_exists(WAFFEN_STOPP):
@@ -7284,15 +7488,249 @@ static func _waffen_stopp_regel() -> Dictionary:
 	return waffen_stopp_regel
 
 
+## Zucken, Zahl und Ruck eines Nahtreffers kommen mit der Berührung statt zur Soll-Zeit (kontakt_rufen): für jeden Hieb mit einer
+## Waffe im Bild, deren Halt gesucht wird (Chef 24.12. zu 332.5: „Timing Treffer mit Blut“; gemessen: Langschwert von oben gegen die
+## Ratte, Zucken und Zahl 17 Bilder nach der Berührung). Ohne Waffe im Bild (Biss, Klaue, Faust) und im Sprung bleibt die Soll-Zeit
 func wirkung_bei_kontakt() -> bool:
-	return schlag_name in (_waffen_stopp_regel().get("wirkung_bei_kontakt", []) as Array)
+	return not letzter_sprung and not _ohne_waffe() and anim != null and not (_waffen_stopp_regel().get("kontakt", {}) as Dictionary).is_empty() \
+			and not (_waffe_kapseln(true).is_empty() and _neben_kapseln().is_empty())
 
 
+## Hiebe, die nicht mit der Waffe in der Hand treffen (waffen_stopp.json „ohne_waffe“: Kroggs Prankenhieb mit der freien Pranke, der
+## Morgenstern bleibt in der Faust): für sie gibt es keine Berührung einer Waffe, Blut, Zucken und Zahl bleiben beim Soll-Aufschlag
+func _ohne_waffe() -> bool:
+	return schlag_name in (_waffen_stopp_regel().get("ohne_waffe", []) as Array)
+
+
+## Hiebe, deren Klinge erst im späten Schwung trifft (waffen_stopp.json „spaeter_schwung“): sie warten mit dem Blut ohne Berührung
+## Treffer-Zeit (Bello 24.12.): der Klang des Schwungs für Hiebe, bei denen die Waffe lange vor dem Soll-Aufschlag trifft
+## (waffen_stopp.json „schwung_klang_s“: Zeit in der Bewegung des Schlags). [fn] wird gerufen, wenn der Schlag diese Zeit erreicht,
+## mit true für Hiebe mit zwei Schwüngen („schwung_klang_dazu“: der Schwung vor der Soll-Zeit klingt danach trotzdem);
+## steht der Schlag nicht in den Daten, bleibt es beim Klang vor der Soll-Zeit (klang.gd kampf)
+func schwung_rufen(fn: Callable) -> void:
+	if (_waffen_stopp_regel().get("schwung_klang_s", {}) as Dictionary).has(schlag_name):
+		_schwung_cb = fn
+
+
+func _schwung_bild() -> void:
+	if anim == null or not lunging():
+		_schwung_cb = Callable()
+	elif String(anim.current_animation) == schlag_name \
+			and anim.current_animation_position >= float(_waffen_stopp_regel()["schwung_klang_s"].get(schlag_name, 0.0)):
+		var fn := _schwung_cb
+		_schwung_cb = Callable()
+		fn.call(schlag_name in (_waffen_stopp_regel().get("schwung_klang_dazu", []) as Array))
+
+
+func _spaeter_schwung() -> bool:
+	return schlag_name in (_waffen_stopp_regel().get("spaeter_schwung", []) as Array)
+
+
+## [fn] wird in dem Bild gerufen, in dem das Blut dieses Treffers spritzt (_blut_feuern): bei der ersten Berührung einer Waffe mit
+## dem Körper, auch vor dem Soll-Aufschlag; steht die Waffe am Halt, ohne dass das Bild eine Berührung zeigt, zum Soll-Aufschlag;
+## sonst mit dem Blut ohne Berührung (_blut_vorbei), spätestens am Ende des Schlags. Ohne Waffenhalt oder nach der Berührung sofort
 func kontakt_rufen(fn: Callable) -> void:
-	if _stopp.is_empty() or (String(_stopp.get("phase", "")) != "suche" and float(_stopp.get("uhr", -1.0)) >= 0.0):
+	if _stopp.is_empty() or not (_stopp["blut"] as Dictionary).is_empty():
 		fn.call()
 	else:
 		_kontakt_cb.append(fn)
+
+
+## dieser Treffer hat Rufer, die auf die Berührung warten: das Blut (blut_rufen) oder Zucken, Zahl und Ruck (kontakt_rufen)
+func _beruehrung_gefragt() -> bool:
+	return not _blut_cb.is_empty() or not _kontakt_cb.is_empty()
+
+
+## Auftrag 34 (Chef 24.12. zu Testbuild 332.1: „Der hat mich dann irgendwie getroffen, aber das Blut kam erst später. … grundsätzlich,
+## glaube ich, sollte das Blut halt da kommen, wo man getroffen wird.“): [fn] (Stelle in der Welt) wird gerufen, sobald eine Waffe
+## dieses Treffers den Körper des Ziels berührt, auch vor dem Soll-Aufschlag: dort, wo der Waffenhalt die Hauptwaffe anhält, und
+## schon vorher, wo Hauptwaffe oder Nebenhand ihn im Schwung erreichen (erster Schwung eines Doppelhiebs; der Schlag läuft weiter);
+## je Waffe einmal im Schwung und einmal am Waffenhalt. Findet sich keine Berührung, einmal an der Stelle des Körpers, der die Klinge um den Aufschlag am nächsten
+## kam, sobald sie sich wieder entfernt oder die Frist abläuft; ist sie zu weit weg, Vector3.INF (der Aufrufer nimmt die Brust). Zahlen: regeln/waffen_stopp.json „blut“. false: kein Treffer mit Waffe im Bild, der Aufrufer zeigt das Blut wie bisher
+func blut_rufen(fn: Callable, ziel: Variant) -> bool:
+	if _stopp.is_empty() or String(_stopp["anlass"]) != "treffer" or not is_same(_stopp["ziel"], ziel) or _ohne_waffe() \
+			or (_waffen_stopp_regel().get("blut", {}) as Dictionary).is_empty() or (_waffe_kapseln(true).is_empty() and _neben_kapseln().is_empty()):
+		return false
+	_blut_cb.append(fn)
+	return true
+
+
+func _blut_feuern(gruppe: String, stelle: Vector3) -> void:
+	if not _beruehrung_gefragt() or _stopp.is_empty() or (_stopp["blut"] as Dictionary).has(gruppe):
+		return
+	_stopp["blut"][gruppe] = true
+	if OS.get_environment("MESS") != "":
+		print("BLUT %s %s %s, %.3f s zum Aufschlag, Stelle %s" % [fighter.id, schlag_name, gruppe, float(_stopp["uhr"]), stelle])
+	for cb: Callable in _blut_cb.duplicate():
+		if cb.is_valid():
+			cb.call(stelle)
+	_kontakt_feuern()     # Zucken, Zahl und Ruck im selben Bild wie das Blut
+
+
+## ohne Berührung: einmal an der Stelle des Körpers, der die Klinge um den Aufschlag am nächsten kam (_blut_bild), sonst INF
+func _blut_ohne_kontakt() -> void:
+	if not _beruehrung_gefragt() or _stopp.is_empty() or not (_stopp["blut"] as Dictionary).is_empty():
+		return
+	var weit: float = float((_waffen_stopp_regel().get("blut", {}) as Dictionary).get("an_klinge_bis_m", 0.0))
+	_blut_feuern("ohne", _stopp["blut_eng_stelle"] if float(_stopp["blut_eng"]) <= weit else Vector3.INF)
+
+
+## je Bild eines Treffers mit Blut, solange die Bewegung des Schlags läuft: berührt eine Klinge den Körper im Schwung, bevor der
+## Waffenhalt sie anhält (erster Schwung eines Doppelhiebs, Nebenhand), spritzt es dort; der Schlag läuft weiter. Dazu das Blut
+## ohne Berührung (_blut_ohne_kontakt), wenn die Klinge knapp vorbeigeht oder fern bleibt
+func _blut_bild(dt: float) -> void:
+	if not _beruehrung_gefragt():
+		return
+	var b: Dictionary = _waffen_stopp_regel().get("blut", {})
+	var r: Dictionary = _stopp["regel"]
+	var im_schlag: bool = String(anim.current_animation) == schlag_name and dt > 0.0
+	var jetzt := {"haupt": _waffe_kapseln(true) if im_schlag else [], "neben": _neben_kapseln() if im_schlag else []}
+	var alt: Dictionary = _stopp["blut_alt"]
+	var gang: Vector3 = global_position - (_stopp["blut_ort"] as Vector3)
+	_stopp["blut_alt"] = jetzt
+	_stopp["blut_ort"] = global_position
+	var leib: Array = []
+	for gruppe: String in jetzt:
+		var w: Array = jetzt[gruppe]
+		var w_alt: Array = alt.get(gruppe, [])
+		if w.is_empty() or w_alt.size() != w.size():
+			continue
+		# nur im Schwung: ruht die Klinge nah am Gegner oder trägt ihn nur der Vorstoß heran, ist das kein Treffer
+		var weg := 0.0
+		for i in w.size():
+			weg = maxf(weg, maxf(((w[i][0] as Vector3) - (w_alt[i][0] as Vector3) - gang).length(), ((w[i][1] as Vector3) - (w_alt[i][1] as Vector3) - gang).length()))
+		if leib.is_empty():
+			leib = _stopp["ziel"].koerper()
+		# gemessen wird die Stellung im Bild, nicht der Weg dazwischen: eine Klinge dreht sich im Schwung bis 2 m je Bild, die gerade
+		# Verbindung zweier Stellungen ginge durch Körper, die sie nie berührt (gemessen 24.12.: Goblin mit Helm, Hieb)
+		# das Tempo dieses oder des Bilds davor: viele Schwünge bewegen die Klinge nur jedes zweite Bild
+		var tempo_w: float = maxf(weg, float(_stopp["blut_weg"].get(gruppe, 0.0))) / dt
+		_stopp["blut_weg"][gruppe] = weg
+		var m: Array = _stopp_stelle(w, leib)
+		if float(m[0]) > float(b["beruehrt_m"]):
+			_stopp["blut_frei"][gruppe] = true
+		# je Waffe einmal im Schwung; die Hauptwaffe noch einmal, wo der Waffenhalt sie anhält (steht sie seitdem am Körper, ist es
+		# dieselbe Berührung)
+		elif tempo_w >= float(b["tempo_m_s"]) and bool(_stopp["blut_frei"].get(gruppe, true)):
+			_stopp["blut_frei"][gruppe] = false
+			_blut_feuern(gruppe + "_schwung", m[1])
+	# ohne Berührung: die engste Stelle der Hauptwaffe um den Aufschlag merken (ab kontakt.ab_s, das Ausholen zählt nicht)
+	if float(_stopp["uhr"]) < float(r["ab_s"]) or (jetzt["haupt"] as Array).is_empty():
+		_stopp["blut_naeher"] = false
+		return
+	if leib.is_empty():
+		leib = _stopp["ziel"].koerper()
+	var e: Array = _stopp_stelle(jetzt["haupt"], leib)
+	_stopp["blut_naeher"] = float(e[0]) < float(_stopp["blut_fern"])     # die Klinge kommt noch näher: der Aufschlag steht noch aus (Krogg: bis 0,24 s nach dem Soll-Aufschlag)
+	_stopp["blut_fern"] = e[0]
+	if float(e[0]) < float(_stopp["blut_eng"]):
+		_stopp["blut_eng"] = e[0]
+		_stopp["blut_eng_stelle"] = e[1]
+
+
+## nach der Suche eines Bilds, wenn der Waffenhalt die Klinge nicht angehalten hat: entfernt sie sich nach dem Soll-Aufschlag wieder,
+## ohne zu berühren, oder läuft die Frist ab, spritzt es an der engsten Stelle (_blut_ohne_kontakt)
+func _blut_vorbei() -> void:
+	if not _beruehrung_gefragt() or _stopp.is_empty() or _stopp["phase"] != "suche" or float(_stopp["uhr"]) < 0.0:
+		return
+	var b: Dictionary = _waffen_stopp_regel().get("blut", {})
+	var fern: float = _stopp["blut_fern"]
+	var knapp_vorbei: bool = fern != INF and float(_stopp["blut_eng"]) <= float(b["an_klinge_bis_m"]) and fern > float(_stopp["blut_eng"]) + float(b["vorbei_m"])
+	# ein später Schwung wartet auch, wenn die Klinge erst knapp vorbeigeht (gemessen 24.12., Dolch SS_SwordAttack1 gegen den Goblin:
+	# erster Schwung 0,06 s nach dem Soll-Aufschlag knapp vorbei, Berührung 0,5 s später)
+	if _spaeter_schwung() or not (knapp_vorbei or not bool(_stopp["blut_naeher"])):
+		return
+	# kommt die Berührung nach der Bewegung des Schlags erst noch, wartet es darauf (gemessen 24.12., Krogg schlägt nach einer
+	# Parade: Soll-Aufschlag 7 Bilder vor der Berührung, die Keule hob sich da noch); bleibt sie dann aus, spritzt es ohne sie.
+	# Die Vorausmessung läuft ab dem Soll-Aufschlag über mehrere Bilder (_voraus_messen), bis dahin fällt keine Entscheidung
+	var fertig := _voraus_messen(b)
+	if not (knapp_vorbei or float(_stopp["uhr"]) >= float(b["wartet_s"])):
+		return
+	if float(_stopp["kommt_t"]) >= 0.0:
+		if anim.current_animation_position <= float(_stopp["kommt_t"]) + float(b["voraus_schritt_s"]):
+			return
+	elif not fertig:
+		return
+	_blut_ohne_kontakt()
+
+
+## Misst voraus, ob die Hauptwaffe den Körper des Ziels noch berührt (näher als blut.beruehrt_m), wenn der Schlag weiterläuft und
+## Ziel und Vorstoß bleiben, wo sie sind: der Schlag wird in Schritten von blut.voraus_schritt_s voraus gestellt und gemessen (wie
+## _stopp_suche), danach steht alles wie vorher. Je Bild höchstens blut.voraus_schritte_je_bild Schritte (Rechenzeit, gemessen
+## 24.12.: 0,1 bis 0,35 ms je Schritt am Rechner), bis blut.voraus_s nach dem ersten Aufruf. _stopp["kommt_t"]: Zeit in der Bewegung,
+## zu der sie berührt, sonst -1. Gibt true, wenn die Messung fertig ist
+func _voraus_messen(b: Dictionary) -> bool:
+	if not _stopp.has("kommt_t"):
+		_stopp["kommt_t"] = -1.0
+		_stopp["voraus_t"] = anim.current_animation_position
+		_stopp["voraus_bis"] = anim.current_animation_position + float(b["voraus_s"])
+	if float(_stopp["kommt_t"]) >= 0.0:
+		return true
+	var schritt_s: float = b["voraus_schritt_s"]
+	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
+	if sk == null or schritt_s <= 0.0 or String(anim.current_animation) != schlag_name:
+		return true
+	var bis: float = minf(float(_stopp["voraus_bis"]), anim.get_animation(schlag_name).length)
+	var t0: float = anim.current_animation_position
+	var t: float = maxf(float(_stopp["voraus_t"]), t0) + schritt_s
+	if t > bis:
+		return true
+	var leib: Array = _stopp["ziel"].koerper()
+	var s_alt := _schichten_sichern(sk)
+	_in_schichten += 1
+	for i in int(b["voraus_schritte_je_bild"]):
+		if t > bis:
+			break
+		anim.seek(t, true, true)
+		_schichten_rufe_neu += 1
+		_schichten_anwenden(sk)
+		if float(_stopp_stelle(_waffe_kapseln(true), leib)[0]) <= float(b["beruehrt_m"]):
+			_stopp["kommt_t"] = t
+			break
+		t += schritt_s
+	_stopp["voraus_t"] = t - schritt_s
+	anim.seek(t0, true, true)
+	_schichten_zurueck(sk, s_alt)
+	_in_schichten -= 1
+	return float(_stopp["kommt_t"]) >= 0.0 or t > bis
+
+
+## Waffe der Nebenhand eines Gegners (Netz „Nebenhand“, Goblin mit Helm) als Strecken [a, b, r] ab der wirksamen Klinge; sie hält den
+## Schlag nicht an (_waffe_kapseln kennt sie darum nicht), zählt aber für das Blut
+func _neben_kapseln() -> Array:
+	if fighter.monster == null or model == null:
+		return []
+	var sk := _find(model, "Skeleton3D") as Skeleton3D
+	if sk == null:
+		return []
+	return _mit_schichten(func() -> Array:
+		var out: Array = []
+		for at: Variant in find_children("*", "BoneAttachment3D", true, false):
+			for mm: Variant in at.find_children("Nebenhand*", "MeshInstance3D", true, false):
+				if mm.visible:
+					var rel: Transform3D = at.global_transform.affine_inverse() * mm.global_transform
+					var tr: Transform3D = sk.global_transform * sk.get_bone_global_pose(at.bone_idx) * rel
+					var sc := absf(tr.basis.get_scale().x)
+					for s_k: Array in _mesh_strecken(mm, _klinge_ab("nebenhand")):
+						out.append([tr * (s_k[0] as Vector3), tr * (s_k[1] as Vector3), float(s_k[2]) * sc])
+		return out
+	, "waffe_neben")
+
+
+## [kleinster Abstand (m) der Waffe zum Körper [leib], Stelle an der Oberfläche des Körpers, der sie am nächsten ist; steckt die
+## Klinge schon im Körper, die Stelle an der Klinge]
+static func _stopp_stelle(waffe: Array, leib: Array) -> Array:
+	var nah := INF
+	var stelle := Vector3.INF
+	for w: Array in waffe:
+		for k: Array in leib:
+			var pq: PackedVector3Array = Geometry3D.get_closest_points_between_segments(w[0], w[1], k[0], k[1])
+			var d := pq[0].distance_to(pq[1]) - float(w[2]) - float(k[2])
+			if d < nah:
+				nah = d
+				var weg: Vector3 = pq[0] - pq[1]
+				stelle = pq[0] if d < 0.0 else pq[1] + (weg.normalized() * float(k[2]) if weg.length() > 0.0 else Vector3.ZERO)
+	return [nah, stelle]
 
 
 func _kontakt_feuern() -> void:
@@ -7313,7 +7751,7 @@ func waffe_stoppt(anlass: String, ziel: Variant, lands_ms: int) -> void:
 	if r.is_empty() or anim == null:
 		return
 	_stopp = {"regel": r, "ziel": ziel, "anlass": anlass, "phase": "suche", "uhr": -lands_ms / 1000.0, "rest": 0.0, "alt": [], "ort": position,
-			"nah": INF, "nah_t": 0.0, "ziel_halt": ""}
+			"nah": INF, "nah_t": 0.0, "ziel_halt": "", "blut": {}, "blut_alt": {}, "blut_frei": {}, "blut_weg": {}, "blut_ort": global_position, "blut_eng": INF, "blut_eng_stelle": Vector3.INF, "blut_fern": INF, "blut_naeher": false}
 	if anlass == "schild":
 		ziel.schild_fuehren(self, lands_ms)
 
@@ -7397,6 +7835,8 @@ func _ziel_weiter() -> void:
 
 ## Ende des Stopps
 func _stopp_ende() -> void:
+	_blut_ohne_kontakt()
+	_blut_cb.clear()
 	_kontakt_feuern()
 	_ziel_weiter()
 	_stopp = {}
@@ -7405,16 +7845,20 @@ func _stopp_ende() -> void:
 func _stopp_bild(dt: float) -> void:
 	var r: Dictionary = _stopp["regel"]
 	_stopp["uhr"] += dt
-	if _stopp["phase"] != "suche" and float(_stopp["uhr"]) >= 0.0:
-		_kontakt_feuern()
 	if down or not is_instance_valid(_stopp["ziel"]) or not lunging():
 		_stopp_ende()
 		return
+	_blut_bild(dt)
+	# steht die Waffe am Halt, ohne dass das Bild eine Berührung zeigt: Blut, Zucken und Zahl zum Soll-Aufschlag, frühestens im Bild
+	# nach dem Halt und nach _blut_bild (gemessen 24.12., Goblin Hieb3: die Berührung im Schwung kommt ein Bild nach dem Halt)
+	if _stopp["phase"] != "suche" and float(_stopp["uhr"]) >= 0.0:
+		_blut_ohne_kontakt()
 	if _stopp["phase"] == "suche":
 		if _stopp["uhr"] > float(r["bis_s"]):
 			_stopp_ende()
 		elif _stopp["uhr"] >= float(r["ab_s"]) and String(anim.current_animation) == schlag_name:
 			_stopp_suche(dt, r)
+			_blut_vorbei()
 		else:
 			# bis die Suche beginnt, den Ort je Bild mitführen und das Ziel ohne Bewegung ansetzen: die Suche rechnet Vorstoß und Ziel
 			# aus dem Unterschied zum Bild davor weiter. Mit dem Ort vom Beginn des Schlags stand die Waffe im ersten Bild der Suche
@@ -7427,8 +7871,8 @@ func _stopp_bild(dt: float) -> void:
 		_stopp_ende()     # der Angriff ist zu Ende oder etwas anderes löst ihn ab
 		return
 	_stopp["rest"] -= dt
-	# gehalten wird mindestens bis zum Aufschlag: erst dann zuckt das Ziel
-	if _stopp["phase"] == "halt" and (_stopp["rest"] > 0.0 or _stopp["uhr"] < 0.0):
+	# gehalten wird mindestens bis zum Aufschlag, solange das Ziel noch nicht gezuckt hat (kontakt_rufen: es zuckt mit der Berührung)
+	if _stopp["phase"] == "halt" and (_stopp["rest"] > 0.0 or (_stopp["uhr"] < 0.0 and (_stopp["blut"] as Dictionary).is_empty())):
 		_ziel_halt()
 		_stopp_frei(r)
 		return
@@ -7492,8 +7936,15 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 			_stopp["phase"] = "halt"
 			_stopp["rest"] = float(r["halt_s"])
 			_ziel_halt()
-			if float(_stopp["uhr"]) >= 0.0:
-				_kontakt_feuern()
+			# Auftrag 34: das Blut hier und jetzt, auch vor dem Soll-Aufschlag, an der Klinge, wie das Bild sie zeigt (die Suche rechnet
+			# das Ziel voraus; gemessen 24.12.: bei Fledermaus und Egel steht die Klinge im Bild bis 0,21 m vor dem Körper). Zeigt das
+			# Bild keine Berührung, spritzt es erst, wenn eine kommt (_blut_bild), sonst am Ende des Schlags (_blut_ohne_kontakt).
+			# Steckt die Klinge seit dem ersten Schwung noch im Körper (blut_frei), ist es dieselbe Berührung
+			if _beruehrung_gefragt() and bool(_stopp["blut_frei"].get("haupt", true)):
+				var im_bild: Array = _stopp_stelle(_waffe_kapseln(true), _stopp["ziel"].koerper())
+				if float(im_bild[0]) <= float((_waffen_stopp_regel().get("blut", {}) as Dictionary).get("beruehrt_m", 0.0)):
+					_stopp["blut_frei"]["haupt"] = false
+					_blut_feuern("haupt", im_bild[1])
 			if OS.get_environment("MESS") != "":
 				print("STOPP %s %s %s bei %.3f s, %.3f s zum Aufschlag, Abstand %.3f" % [fighter.id, schlag_name, _stopp["anlass"], anim.current_animation_position, _stopp["uhr"], float(_stopp["nah"])])
 			return

@@ -2618,7 +2618,46 @@ def build_zellen(P, name):
         o = build(Q, '%s_Z%d_%d' % (name, zx, zy), False); o.parent = leer; out.append(o)
     print('ZELLEN', name, len(out) - 1, 'Zellen,', len(P.F), 'Flaechen')
     return out
-objs = build_zellen(DORF, 'Dorf_Netz') + [build(GLAS, 'Dorf_Glas'), build(WASSER, 'Dorf_Wasser'), build(BODEN, 'Dorf_Boden')]
+# Rostock 24.12. (Build 332, A56 im Wald 19 Bilder/s, knapp die Haelfte der Dreiecke im Schatten-Durchgang): Kleines wirft keinen
+# Schatten. Zusammenhaengende Teile (Ecken am selben Ort gelten als gemeinsam), deren groesste Ausdehnung unter klein_m liegt
+# (schatten.json, je Karte), kommen in ein eigenes Netz „Dorf_Klein“ in Zellen; gebiet.gd schaltet dessen Schattenwurf aus.
+SCHATTEN = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'schatten.json'), encoding='utf-8')).get(KARTE, {})
+def klein_teilen(P, grenze):
+    ort = {}; eltern = list(range(len(P.V)))
+    def wurzel(i):
+        while eltern[i] != i:
+            eltern[i] = eltern[eltern[i]]; i = eltern[i]
+        return i
+    for i, v in enumerate(P.V):                              # Ecken am selben Ort (auf 0,5 mm) verbinden
+        j = ort.setdefault((round(v.x * 20), round(v.y * 20), round(v.z * 20)), i)
+        if j != i: eltern[wurzel(i)] = wurzel(j)
+    for f in P.F:
+        a = wurzel(f[0])
+        for v in f[1:]:
+            b = wurzel(v)
+            if b != a: eltern[b] = a
+    kasten = {}
+    for i, v in enumerate(P.V):
+        k = kasten.setdefault(wurzel(i), [v.x, v.y, v.z, v.x, v.y, v.z])
+        k[0] = min(k[0], v.x); k[1] = min(k[1], v.y); k[2] = min(k[2], v.z); k[3] = max(k[3], v.x); k[4] = max(k[4], v.y); k[5] = max(k[5], v.z)
+    klein = {w for w, k in kasten.items() if max(k[3] - k[0], k[4] - k[1], k[5] - k[2]) < grenze}
+    aus = (Part(), Part()); umb = ({}, {})
+    for n, f in enumerate(P.F):
+        t = 1 if wurzel(f[0]) in klein else 0
+        Q = aus[t]; ix = []
+        for v in f:
+            if v not in umb[t]:
+                umb[t][v] = len(Q.V); Q.V.append(P.V[v]); Q.C.append(P.C[v])
+            ix.append(umb[t][v])
+        if n in P.S: Q.S.add(len(Q.F))
+        Q.F.append(tuple(ix)); Q.UV.append(P.UV[n]); Q.M.append(P.M[n])
+    print('KLEIN', len(aus[1].F), 'von', len(P.F), 'Flaechen ohne Schatten (Teile unter %.2f m)' % (grenze * 0.01))
+    return aus
+if SCHATTEN.get('klein_m'):
+    DORF, KLEIN = klein_teilen(DORF, float(SCHATTEN['klein_m']) * 100.0)
+    objs = build_zellen(DORF, 'Dorf_Netz') + build_zellen(KLEIN, 'Dorf_Klein') + [build(GLAS, 'Dorf_Glas'), build(WASSER, 'Dorf_Wasser'), build(BODEN, 'Dorf_Boden')]
+else:
+    objs = build_zellen(DORF, 'Dorf_Netz') + [build(GLAS, 'Dorf_Glas'), build(WASSER, 'Dorf_Wasser'), build(BODEN, 'Dorf_Boden')]
 for nm, Pe in EIGENE:
     if Pe.F: objs += build_zellen(Pe, nm) if nm.startswith('Randwald_') else [build(Pe, nm)]   # 490 Heilkraut, 530 Schlagbaum
 for nm, Pd, Pg in GRUPPEN:
