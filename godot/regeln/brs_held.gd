@@ -29,7 +29,7 @@ var mensch_frei := ""              # Mensch: Grundwert mit dem freien +1
 var wahl: Array = []               # selbst gewaehlte Startfertigkeiten (Wanderer zwei, Mensch eine mehr)
 
 # ---------------------------------------------------------------- Im Spiel (870.4)
-var name := "Alrik"
+var name := "Falk"
 var stufe := 1                     # Heldenstufe, Spiegel von Zustand.brs_stufe["stufe"] (spiel.gd stufe_abgleichen)
 var leben := 0                     # Leben jetzt
 var mana := 0                      # Mana jetzt
