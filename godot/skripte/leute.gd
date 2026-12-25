@@ -776,8 +776,9 @@ func frei_fuer_mich(t: Vector2i, held_da := false) -> bool:
 	# Tiere auf fester Dorfrunde (Dorfhund) nutzen auf dem Weg zwischen ihren Plaetzen auch feste Wege
 	if daten.has("tier") and not held_da and not daten.has("tier_runde") and not (Leute.tierboden_gross(karte, t) if leib > 0.7 else Leute.tierboden(karte, t)): return false
 	if t == held_kachel() and not held_da: return false
+	# im Weg ist, wer da und nicht im Haus ist (390), auch im Nebel: visible trägt seit 505 auch die Sicht des Helden
 	for l in get_parent().get_children():
-		if l is Leute and l != self and l.visible and (l.kachel == t or l.ziel == t):
+		if l is Leute and l != self and l.da and not l.drinnen and (l.kachel == t or l.ziel == t):
 			if held_da and l.kachel != t: continue   # 1079, 1325: nur im Schritt dorthin, er plant neu (weiche)
 			# 1383 (Lauf 513, in ziege_4162 nachgestellt): ein Tier, das eben von der Kachel des Helden flieht (Schritt fort), steht dort
 			# nur noch im Aufbruch; es sperrte den Tausch, die Ziege trat voran
@@ -1468,10 +1469,10 @@ func gehe_nach(p: Vector2i) -> void:
 	blockiert = 0.0
 	ziel = weg.pop_front()
 
-# 1674: steht auf t eine andere sichtbare Person (nicht nur im Schritt dorthin)?
+# 1674: steht auf t eine andere Person (nicht nur im Schritt dorthin)? Wie frei_fuer_mich: da und nicht im Haus, auch im Nebel
 func steht_dort(t: Vector2i) -> bool:
 	for l in get_parent().get_children():
-		if l is Leute and l != self and l.visible and l.kachel == t and l.ziel.x < 0: return true
+		if l is Leute and l != self and l.da and not l.drinnen and l.kachel == t and l.ziel.x < 0: return true
 	return false
 
 # 1086: freie Nachbarkachel, von der der Weg nach p am kuerzesten ist (nicht die des Helden); (-1, -1) ohne
