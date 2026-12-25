@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Baut drei Entwürfe der Startseite von bornwire.de (Gesamtprojektplan 5.1, Release-Plan Block E) als fertige HTML-Dateien.
+"""Baut vier Entwürfe der Startseite von bornwire.de (Gesamtprojektplan 5.1, Release-Plan Block E) als fertige HTML-Dateien.
 
-Aufruf im Repo: python3 docs/firma/webseite-entwurf-51/bauen_entwuerfe.py <ausgabe>
-Ergebnis: <ausgabe>/entwurf-a|b|c/ mit index.html (Deutsch), en.html (Englisch), bilder/, schrift/.
+Aufruf im Repo: python3 docs/firma/webseite-entwurf-51/bauen_entwuerfe.py <ausgabe> [a b c d]
+Ergebnis: <ausgabe>/entwurf-a|b|c|d/ mit index.html (Deutsch), en.html (Englisch), bilder/, schrift/.
 
 Nur Entwurf: nichts hiervon wird hochgeladen (webseite.yml sieht nur docs/firma/webseite/).
 Versprechen: nur, was am Bau belegt ist (C:/Bornim/ergebnisse/webseite/bericht.md, Tabelle der Versprechen).
@@ -29,6 +29,8 @@ BILDER = {
     "hoehle": ("hoehle.webp", "gross-hoehle.webp"),
     "gasthaus": ("gasthaus.webp", "gross-gasthaus.webp"),
     "wald": ("wald.webp", "gross-tiefer-wald.webp"),
+    "regen": ("regen.webp", "gross-markt.webp"),
+    "rowena": ("rowena.webp", "gross-gasthaus.webp"),
 }
 
 T = {
@@ -38,7 +40,7 @@ T = {
         "satz": "Ein düsteres Rollenspiel für Erwachsene: eigene Geschichte, taktischer Kampf, von Anfang an fürs Handy gebaut.",
         "alter": "Düstere Fantasy mit Blut und Kampf. Von uns empfohlen ab 16 Jahren.",
         "alter_kurz": "Empfohlen ab 16",
-        "store": "Bald bei Google Play", "platzhalter": "Platzhalter: der Store-Eintrag steht noch aus",
+        "store": "Bald bei Google Play",
         "wort": "Unser Wort",
         "versprechen": [("Kapitel 1 kostenlos", "Das ganze erste Kapitel, ohne Kauf."),
                         ("Keine Werbung", "Kein Banner, kein Video, nie."),
@@ -70,7 +72,7 @@ T = {
         "satz": "A dark role-playing game for grown-ups: a story of its own, tactical combat, built for the phone from the start.",
         "alter": "Dark fantasy with blood and battle. We recommend it for ages 16 and up.",
         "alter_kurz": "Recommended 16+",
-        "store": "Coming soon to Google Play", "platzhalter": "Placeholder: the store page is not live yet",
+        "store": "Coming soon to Google Play",
         "wort": "Our word",
         "versprechen": [("Chapter 1 is free", "The whole first chapter, no purchase."),
                         ("No ads", "No banners, no videos, ever."),
@@ -113,7 +115,6 @@ a:hover, a:focus-visible { text-decoration: underline; }
 .kopf img { height: 28px; }
 .kopf .sprache { font-size: 15px; color: var(--matt); } .kopf .sprache b { color: var(--text); font-weight: 600; } .kopf .sprache a { color: var(--matt); }
 .knopf { display: inline-block; background: var(--gold); color: #17110a; font-weight: 600; font-size: 19px; padding: 13px 26px; border-radius: 4px; }
-.hinweis { display: inline-block; margin-top: 10px; font-size: 13.5px; color: var(--matt); border: 1px dashed #5a5346; padding: 2px 8px; border-radius: 3px; }
 .fuss { border-top: 1px solid var(--linie); padding: 26px 0 34px; margin-top: 64px; font-size: 16px; color: var(--matt); }
 .fuss .breit { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; justify-content: space-between; }
 .fuss .r { display: flex; gap: 22px; }
@@ -131,7 +132,7 @@ def fuss(t):
 
 
 def store(t):
-    return f'<div><span class="knopf">{t["store"]}</span><br><span class="hinweis">{t["platzhalter"]}</span></div>'
+    return f'<div><span class="knopf">{t["store"]}</span></div>'
 
 
 def bild(t, platz, klasse=""):
@@ -320,14 +321,160 @@ def seite_c(t):
 {fuss(t)}"""
 
 
-ENTWUERFE = {"a": (STIL_A, seite_a, "A · Versprechen zuerst"), "b": (STIL_B, seite_b, "B · Chronik"), "c": (STIL_C, seite_c, "C · Plakat")}
+# ---------------------------------------------------------------- D: für den Rechner (Grundlage A, Tafel aus C)
+# Vorzüge: nur am Spiel belegt (Fundstellen im Bericht, Nachtrag Entwurf D). Die Zeilen sind Vorschläge des Werbetexters.
+T["de"].update({
+    "orte_d": {"regen": "Regen über Bornim", "rowena": "Rowena am Tresen"},
+    "handy": "Bilder aus dem Spiel, hochkant wie auf dem Handy",
+    "vorzuege_kopf": "Was dieses Spiel anders macht",
+    "vorzuege": [("Kein Würfelglück", "Es wird nicht gewürfelt. Was zählt, sind Stufe, Fertigkeit, Waffe und Grundwerte."),
+                 ("Der Kampfplatz von oben", "Die Draufsicht zeigt Figuren, Hindernisse und Ausgänge, und wohin du kommst, bevor du gehst."),
+                 ("Wetter, das von selbst kommt", "Regen und Gewitter ziehen auf. Im nassen Boden bleiben deine Fußspuren."),
+                 ("Musik für Tag und Nacht", "Dorf und Wald klingen nachts anders als am Tag."),
+                 ("Ein Bestiarium, das mitwächst", "Es zeigt nur, was du selbst gesehen hast."),
+                 ("Blut nach deinem Maß", "Aus, dezent oder deutlich: Du stellst es ein.")],
+    "wort_satz": "Sechs Zusagen, die du nachprüfen kannst.",
+    "schluss": "Bornim wartet.",
+    "film_kopf": "Hör hin", "film": "Ein Gewitter zieht über Bornim. Tippe auf den Film: Regen und Donner sind die Klänge aus dem Spiel.",
+})
+T["en"].update({
+    "orte_d": {"regen": "Rain over Bornim", "rowena": "Rowena at the bar"},
+    "handy": "Pictures from the game, upright as on your phone",
+    "vorzuege_kopf": "What sets this game apart",
+    "vorzuege": [("No luck of the dice", "No dice are rolled. What counts is level, skill, weapon and attributes."),
+                 ("The battlefield from above", "The top view shows figures, obstacles and exits, and where you will get to before you move."),
+                 ("Weather that comes on its own", "Rain and thunderstorms roll in. Wet ground keeps your footprints."),
+                 ("Music for day and night", "Village and forest sound different at night."),
+                 ("A bestiary that grows with you", "It shows only what you have seen yourself."),
+                 ("Blood as you like it", "Off, subtle or clear: you choose.")],
+    "wort_satz": "Six promises you can check for yourself.",
+    "schluss": "Bornim is waiting.",
+    "film_kopf": "Listen", "film": "A thunderstorm rolls over Bornim. Tap the film: rain and thunder are the sounds from the game.",
+})
+for _t in T.values():
+    _t["orte"].update(_t["orte_d"])
+
+STIL_D = """
+.weit { max-width: 1280px; margin: 0 auto; padding: 0 40px; }
+.kopf-d { position: relative; height: 100vh; min-height: 660px; max-height: 1080px; display: flex; flex-direction: column; overflow: hidden; }
+.kopf-d > img { position: absolute; top: 0; left: 0; width: 100%; height: 72%; object-fit: cover; object-position: 55% 50%; -webkit-mask-image: linear-gradient(180deg, #000 62%, #0000 100%); mask-image: linear-gradient(180deg, #000 62%, #0000 100%); }
+.kopf-d::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, #080a1000 30%, #080a1066 44%, #080a1000 62%), linear-gradient(180deg, #080a10b3 0%, #080a1000 16%); }
+.kopf-d .kopf, .kopf-d .mitte, .kopf-d .zusagen { position: relative; z-index: 2; }
+.kopf-d .kopf { width: 100%; max-width: 1280px; padding: 0 40px; }
+.kopf-d .mitte { margin-top: auto; text-align: center; padding: 0 24px 26px; }
+.kicker { color: var(--gold); font-size: 15px; letter-spacing: 4px; text-transform: uppercase; font-weight: 600; }
+.kopf-d h1 { font-size: clamp(60px, 5.6vw, 104px); color: var(--gold); margin: 10px 0 0; letter-spacing: .5px; text-shadow: 0 3px 30px #000; }
+.kopf-d h2 { font-size: clamp(23px, 1.9vw, 32px); font-weight: 400; margin: 0 0 12px; }
+.kopf-d p { font-size: clamp(20px, 1.55vw, 25px); max-width: 780px; margin: 0 auto 20px; text-shadow: 0 1px 12px #000; }
+.bald { display: inline-flex; align-items: center; gap: 12px; border: 1px solid var(--gold); color: var(--gold); font-weight: 600; font-size: 20px; padding: 12px 26px; border-radius: 4px; background: #080a10a6; }
+.bald::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--glut); box-shadow: 0 0 10px var(--glut); }
+.alter-d { display: block; margin-top: 12px; color: var(--matt); font-size: 16px; }
+.zusagen { border-top: 1px solid #262b3899; background: #080a10cc; }
+.zusagen ul { list-style: none; display: flex; justify-content: space-between; gap: 10px 22px; flex-wrap: wrap; padding: 15px 40px; max-width: 1280px; margin: 0 auto; }
+.zusagen li { font-weight: 600; font-size: 18px; white-space: nowrap; }
+.zusagen li::before { content: "◆"; color: var(--gold); font-size: 11px; margin-right: 9px; vertical-align: 2px; }
+section { padding: 110px 0 0; }
+.titel { text-align: center; margin-bottom: 54px; }
+.titel h2 { color: var(--gold); font-size: clamp(38px, 3.2vw, 52px); }
+.titel p { color: var(--matt); font-size: 18px; margin-top: 8px; }
+.titel::after { content: ""; display: block; width: 84px; height: 1px; background: var(--gold); opacity: .55; margin: 20px auto 0; }
+.spalten { display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px; }
+.spalten > div { text-align: center; }
+.geraet { position: relative; width: min(100%, 310px); margin: 0 auto; border: 9px solid #1b1e28; border-bottom: 0; border-radius: 40px 40px 0 0; background: #000; overflow: hidden; box-shadow: 0 0 0 1px #33384a; -webkit-mask-image: linear-gradient(180deg, #000 78%, #0000 100%); mask-image: linear-gradient(180deg, #000 78%, #0000 100%); }
+.geraet::before { content: ""; position: absolute; top: 9px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #1b1e28; z-index: 2; }
+.geraet img, .geraet video { display: block; width: 100%; aspect-ratio: 108/127; object-fit: cover; }
+.spalten h3 { font-size: 29px; margin: 6px 0 10px; }
+.spalten p { color: #cfc9bc; font-size: 19.5px; max-width: 360px; margin: 0 auto; }
+.flaeche { background: var(--blau); border-top: 1px solid var(--linie); border-bottom: 1px solid var(--linie); margin-top: 110px; padding: 96px 0 90px; }
+.kacheln { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 56px; }
+.kacheln div { padding: 26px 0 28px; border-top: 1px solid var(--linie); }
+.kacheln b { display: block; color: var(--text); font-size: 25px; font-weight: 600; margin-bottom: 4px; }
+.kacheln b::before { content: "◆"; color: var(--gold); font-size: 12px; margin-right: 12px; vertical-align: 4px; }
+.kacheln span { color: #bdb7aa; font-size: 19px; display: block; padding-left: 26px; }
+.sage-d { display: grid; grid-template-columns: 5fr 6fr; gap: 72px; align-items: center; }
+.sage-d img { width: 100%; aspect-ratio: 1/1; object-fit: cover; object-position: 50% 62%; border: 1px solid var(--linie); }
+.sage-d h2 { color: var(--gold); font-size: clamp(38px, 3.2vw, 52px); margin-bottom: 20px; }
+.sage-d p { font-size: 23px; line-height: 1.6; }
+.sage-d .alter { font-size: 17px; color: var(--matt); margin-top: 20px; }
+.wort-d { display: grid; grid-template-columns: 6fr 5fr; gap: 72px; align-items: start; }
+.liste-d { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
+.liste-d div { padding: 20px 0; border-top: 1px solid var(--linie); }
+.liste-d b { display: block; color: var(--gold); font-size: 23px; font-weight: 600; } .liste-d span { color: #cfc9bc; font-size: 18px; }
+.tafel-d { border: 1px solid var(--linie); background: var(--blau); padding: 30px 34px 26px; }
+.tafel-d h3 { font-size: 25px; margin-bottom: 12px; }
+.darf { width: 100%; border-collapse: collapse; font-size: 20px; } .darf td { padding: 11px 0; border-bottom: 1px solid var(--linie); }
+.darf td:last-child { text-align: right; font-weight: 600; } .darf .nein { color: var(--gold); } .darf .ja { color: var(--matt); }
+.klein { color: var(--matt); font-size: 16.5px; margin-top: 14px; }
+.film-d { display: grid; grid-template-columns: 5fr 6fr; gap: 72px; align-items: center; }
+.film-d .geraet { width: min(100%, 380px); -webkit-mask-image: none; mask-image: none; border-bottom: 9px solid #1b1e28; border-radius: 40px; }
+.film-d h2 { color: var(--gold); font-size: clamp(38px, 3.2vw, 52px); margin-bottom: 16px; } .film-d p { font-size: 22px; color: #cfc9bc; max-width: 520px; }
+.raster-d { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.raster-d figure { margin: 0; } .raster-d img { width: 100%; aspect-ratio: 4/5; object-fit: cover; border: 1px solid var(--linie); }
+.raster-d figcaption { color: var(--matt); font-size: 16px; margin-top: 8px; }
+.schluss-d { text-align: center; padding: 120px 24px 20px; background: radial-gradient(ellipse 46% 60% at 50% 100%, #d9772b22 0%, #d9772b00 70%); }
+.schluss-d h2 { font-size: clamp(40px, 3.6vw, 60px); color: var(--gold); margin-bottom: 6px; } .schluss-d p { font-size: 21px; margin-bottom: 26px; }
+.fuss { margin-top: 70px; }
+@media (min-width: 901px) and (max-height: 820px) {
+  .kopf-d > img { height: 68%; } .kopf-d h1 { font-size: 58px; margin-top: 6px; } .kopf-d h2 { font-size: 22px; margin-bottom: 8px; }
+  .kopf-d p { font-size: 19px; margin-bottom: 14px; } .bald { font-size: 18px; padding: 9px 22px; } .alter-d { margin-top: 8px; font-size: 15px; } .zusagen ul { padding: 11px 40px; }
+}
+@media (max-width: 900px) {
+  .weit { padding: 0 20px; } .kopf-d .kopf { padding: 0 20px; }
+  .kopf-d { height: auto; min-height: 100svh; max-height: none; } .kopf-d > img { height: 56%; object-position: 60% 50%; }
+  .kopf-d .mitte { padding: 210px 18px 22px; } .kopf-d h1 { font-size: 46px; } .kopf-d h2 { font-size: 21px; } .kopf-d p { font-size: 19px; }
+  .zusagen ul { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; padding: 12px 20px; } .zusagen li { font-size: 15.5px; }
+  section { padding-top: 64px; } .titel { margin-bottom: 34px; } .titel h2, .sage-d h2 { font-size: 32px; }
+  .spalten, .kacheln, .sage-d, .wort-d, .liste-d, .film-d { grid-template-columns: 1fr; gap: 0; } .film-d { gap: 26px; text-align: center; } .film-d p { margin: 0 auto; font-size: 19.5px; } .spalten { gap: 48px; } .sage-d, .wort-d { gap: 30px; }
+  .flaeche { margin-top: 64px; padding: 60px 0 54px; } .sage-d p { font-size: 20px; }
+  .raster-d { grid-template-columns: 1fr 1fr; gap: 12px; } .schluss-d { padding-top: 76px; } .tafel-d { padding: 22px 20px; }
+}
+"""
+
+
+def bald(t):
+    return f'<span class="bald">{t["store"]}</span>'
+
+
+def seite_d(t):
+    chips = "".join(f"<li>{v[0]}</li>" for v in t["versprechen"])
+    film = (f'<video autoplay muted loop playsinline poster="bilder/regen.webp" aria-label="{t["orte"]["regen"]}">'
+            f'<source src="bilder/regen.mp4" type="video/mp4"></video>')
+    spalten = ""
+    for i, (p, h, s) in enumerate(t["punkte"]):
+        spalten += f'<div><div class="geraet">{film if i == 0 else bild(t, p)}</div><h3>{h}</h3><p>{s}</p></div>'
+    kacheln = "".join(f"<div><b>{a}</b><span>{b}</span></div>" for a, b in t["vorzuege"])
+    liste = "".join(f"<div><b>{a}</b><span>{b}</span></div>" for a, b in t["versprechen"])
+    darf = "".join(f'<tr><td>{n}</td><td class="{"ja" if j else "nein"}">{t["ja"] if j else t["nein"]}</td></tr>' for n, j in t["darf"])
+    return f"""<div class="kopf-d">{bild(t, "banner").replace(' loading="lazy"', "")}{kopf(t).replace("breit kopf", "kopf")}
+<div class="mitte"><div class="kicker">{t["kicker"]}</div><h1>{t["titel"]}</h1><h2>{t["kapitel"]}</h2>
+  <p>{t["satz"]}</p>{bald(t)}<span class="alter-d">{t["alter"]}</span></div>
+<div class="zusagen"><ul>{chips}</ul></div></div>
+<section><div class="weit"><div class="titel"><h2>{t["erwartet"]}</h2><p>{t["handy"]}</p></div><div class="spalten">{spalten}</div></div></section>
+<div class="flaeche"><div class="weit"><div class="titel"><h2>{t["vorzuege_kopf"]}</h2></div><div class="kacheln">{kacheln}</div></div></div>
+<section><div class="weit sage-d">{bild(t, "tempel")}<div><h2>{t["geschichte_kopf"]}</h2><p>{t["geschichte"]}</p></div></div></section>
+<section><div class="weit film-d"><div class="geraet"><video controls playsinline preload="none" poster="bilder/gewitter.webp">
+  <source src="bilder/gewitter-ton.mp4" type="video/mp4"></video></div><div><h2>{t["film_kopf"]}</h2><p>{t["film"]}</p></div></div></section>
+<section><div class="weit"><div class="titel"><h2>{t["wort"]}</h2><p>{t["wort_satz"]}</p></div><div class="wort-d">
+  <div><div class="liste-d">{liste}</div><p class="klein">{t["fair"]}</p></div>
+  <div class="tafel-d"><h3>{t["darf_kopf"]}</h3><table class="darf">{darf}</table><p class="klein">{t["beweis"]}</p></div>
+</div></div></section>
+<section><div class="weit"><div class="titel"><h2>{t["galerie"]}</h2><p>{t["stand"]}</p></div><div class="raster-d">{galerie(t, ["rowena", "wald", "hoehle", "gasthaus"])}</div></div></section>
+<div class="schluss-d"><h2>{t["titel"]}</h2><p>{t["schluss"]}</p>{bald(t)}<span class="alter-d">{t["alter"]}</span></div>
+{fuss(t).replace('class="breit"', 'class="weit"')}"""
+
+
+
+ENTWUERFE = {"a": (STIL_A, seite_a, "A · Versprechen zuerst"), "b": (STIL_B, seite_b, "B · Chronik"), "c": (STIL_C, seite_c, "C · Plakat"), "d": (STIL_D, seite_d, "D · für den Rechner")}
 
 
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     ziel = Path(sys.argv[1])
+    nur = sys.argv[2:]
     for k, (stil, seite, _name) in ENTWUERFE.items():
+        if nur and k not in nur:
+            continue
         o = ziel / f"entwurf-{k}"
         (o / "bilder").mkdir(parents=True, exist_ok=True)
         (o / "schrift").mkdir(exist_ok=True)
@@ -335,6 +482,9 @@ def main():
             quelle = NEU / neu if (NEU / neu).exists() else ALT / alt
             shutil.copy(quelle, o / "bilder" / f"{platz}.webp")
         shutil.copy(ALT / "quer-dunkel.svg", o / "bilder")
+        if k == "d":
+            for f in ("regen.mp4", "gewitter-ton.mp4", "gewitter.webp"):
+                shutil.copy(NEU / f, o / "bilder")
         for f in ("alegreya_regular.ttf", "alegreya_semibold.ttf", "OFL-Alegreya.txt"):
             shutil.copy(SCHRIFT / f, o / "schrift")
         for lang, t in T.items():
