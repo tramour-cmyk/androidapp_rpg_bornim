@@ -8,7 +8,7 @@
 # (4) im ersten Zug mit Marke: ein Tipp auf die Marke fährt die Kamera auf, danach steht die Figur im Bild, trägt keine Marke
 #     mehr, der Finger auf ihrer Mitte trifft sie (kerbbild._am_finger) und ein Tipp dort stellt die Vorschau auf sie als Ziel.
 #     Im laufenden Zug bleibt die Linse weit; nach dem Angriff rahmt der nächste eigene Zug wieder den Kern (Linse so nah wie vor
-#     dem Tipp, Zoom des Spielers wie vorher). Im zweiten Kampf kneift der Test nach dem Tipp von Hand: dann bleibt dieser Zoom.
+#     dem Tipp, Zoom des Spielers wie vorher; in SCOUTS auch nach einem Doppeltipp auf die Marke). Im zweiten Kampf kneift der Test nach dem Tipp von Hand: dann bleibt dieser Zoom.
 # In SCOUT und SPIDER muss mindestens einmal eine Marke gestanden haben und getippt worden sein (KAEMPFE). Gegenprobe RANDMARKE_GEGENPROBE=1: Marken aus (daten/ansagen.json
 # „randmarke“ an = false), (1) muss rot sein. Zeilen „RANDMARKE …“, Exit 1 bei Fehler.
 # Aufruf im Ordner godot: --headless --fixed-fps 30 -s res://tests/randmarke_ansagen.gd   (KAMPF=SCOUT nur dieser)
@@ -124,7 +124,12 @@ func _marke_tippen(name: String) -> void:
 	var id: Variant = kf.ui.rand_marken.keys()[0]
 	var z_vor: float = float(kf.fokus_z)
 	var sz_vor: float = float(kf.spieler_z)
-	await _tipp((kf.ui.rand_marken[id] as Rect2).get_center())
+	var marke_p: Vector2 = (kf.ui.rand_marken[id] as Rect2).get_center()
+	await _tipp(marke_p)
+	if name == "SCOUTS":     # Doppeltipp, solange die Kamera noch auffährt: der gemerkte Zoom des Spielers bleibt der vor dem ersten Tipp
+		var noch: bool = kf.ui._marke_an(marke_p) != ""
+		await _tipp(marke_p)
+		_pruef(noch, "%s (4) zweiter Tipp trifft die Marke noch (Doppeltipp)" % name)
 	var ruht: bool = await _bis_ruhe()
 	var z_tipp: float = float(kf.fokus_z)
 	var sz_tipp: float = float(kf.spieler_z)     # nach dem Tipp kleiner als vorher (aufgefahren)

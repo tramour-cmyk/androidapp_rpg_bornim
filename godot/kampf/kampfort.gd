@@ -1709,7 +1709,7 @@ func kamera_kneifen(faktor: float) -> void:
 ## eigene Zug rahmt wieder den Kern. Kneift der Spieler danach von Hand, bleibt sein Zoom (kamera_kneifen).
 var _vor_marke := NAN
 func kamera_auf_marke() -> void:
-	var vorher := spieler_z
+	var vorher := spieler_z if is_nan(_vor_marke) else _vor_marke     # Doppeltipp: der Zoom vor dem ersten Tipp bleibt gemerkt
 	kamera_kneifen(1.0 / maxf(weit_z, 0.0001))
 	_vor_marke = vorher
 
