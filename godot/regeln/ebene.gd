@@ -592,6 +592,34 @@ func schritt(f: Figur, ziel: Vector2, handlung: String, blick_nach: Callable, fl
 			var h := handlung if g == 0.0 else "ausweichen"
 			_log(h, f)
 			return h
+	if not flucht and zu != null:
+		var dir: Vector2 = d.normalized()
+		var lo: float = 0.0
+		var hi: float = len
+		var best_l: float = 0.0
+		var best_q: Vector2 = f.p
+		var best_b: float = f.blick
+		for _i: int in 10:
+			var mid: float = 0.5 * (lo + hi)
+			if mid < 0.002:
+				break
+			var q: Vector2 = f.p + dir * mid
+			var b: float = blick_nach.call(q)
+			var bg: float = (q - f.p).angle()
+			var ok_ab: bool = f.setzt_ab or _feind_abstand(f, q) <= _feind_abstand(f, f.p) + GLEICH
+			var ok_zu: bool = q.distance_to(zu.p) <= f.p.distance_to(zu.p) + GLEICH
+			if ok_ab and ok_zu and stellung_frei(f, q, b, false) and (absf(angle_difference(b, bg)) < deg_to_rad(1.0) or frei_fuer(f, kapsel_bei(f, q, bg))):
+				best_l = mid
+				best_q = q
+				best_b = b
+				lo = mid
+			else:
+				hi = mid
+		if best_l >= 0.002 and best_q.distance_to(f.p) > GLEICH:
+			f.p = best_q
+			f.blick = best_b
+			_log(handlung, f)
+			return handlung
 	return ""
 
 
@@ -622,7 +650,7 @@ func platz_finden(f: Figur, t: Figur, a: Dictionary) -> Vector2:
 			for j in 16:
 				var m := 0.5 * (lo + hi)
 				var k := kapsel_bei(f, t.p + d * m, (-d).angle())
-				if Arena.kapsel_abstand(k, kapsel_gezeigt(t)) < 0.0:
+				if Arena.kapsel_abstand(k, kapsel(t)) < 0.0:
 					lo = m
 				else:
 					hi = m
@@ -669,7 +697,7 @@ func _angriffsplatz_in(f: Figur, t: Figur, mit_absetzen: bool) -> float:
 	var hi := 8.0
 	for j in 16:
 		var m := 0.5 * (lo + hi)
-		if Arena.kapsel_abstand(kapsel_bei(f, t.p + d * m, (-d).angle()), kapsel_gezeigt(t)) < 0.0:
+		if Arena.kapsel_abstand(kapsel_bei(f, t.p + d * m, (-d).angle()), kapsel(t)) < 0.0:
 			lo = m
 		else:
 			hi = m
@@ -722,6 +750,7 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 	var zum := func(q: Vector2) -> float: return (t.p - q).angle()
 	var rest := weg
 	var zurueck_klemme := 0
+	var klemme_von: Vector2 = Vector2.INF
 	var plaetze := PackedVector2Array()
 	var k := drehen(f, zum.call(f.p), false, t)
 	rest -= maxi(k, 0)
@@ -775,14 +804,20 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 				h = schritt(f, zw2, "heranruecken", func(_q: Vector2) -> float: return f.blick, false, zu2)
 		# Osnabrück B (Chef 17.12., 18:30 „193. A und B“): steckt ein Gegner fest (kein Schritt zum Ziel, kein Umweg), tritt er
 		# zurück (höchstens arena.klemme_zurueck_schritte je Heranrücken; Ausnahme von „nie weg vom Ziel“, Chef 06.12. „A“) und setzt neu an
-		if h == "" and f.seite == "FOES" and hat_raum() and zurueck_klemme < int(W()["klemme_zurueck_schritte"]) and _klemme_zurueck(f, t, ziel):
-			h = "zurueck"
-			zurueck_klemme += 1
+		if h == "" and f.seite == "FOES" and hat_raum() and zurueck_klemme < int(W()["klemme_zurueck_schritte"]):
+			var vor_klemme: Vector2 = f.p
+			if _klemme_zurueck(f, t, ziel):
+				h = "zurueck"
+				klemme_von = vor_klemme
+				zurueck_klemme += 1
 		if h == "":
 			_log("wartet", f)
 			break
 		n += 1
 		rest -= 1
+		if h != "zurueck" and klemme_von != Vector2.INF and f.p.distance_to(klemme_von) < 0.05:
+			_log("wartet", f)
+			break
 		if bei_schritt.is_valid() and bool(bei_schritt.call(f, f.p)):
 			_log("unterbrochen", f)
 			break
@@ -801,7 +836,7 @@ func _plaetze(f: Figur, t: Figur, a: Dictionary, ziel: Vector2) -> PackedVector2
 		var hi := 8.0
 		for j in 16:
 			var m := 0.5 * (lo + hi)
-			if Arena.kapsel_abstand(kapsel_bei(f, t.p + d * m, (-d).angle()), kapsel_gezeigt(t)) < 0.0:
+			if Arena.kapsel_abstand(kapsel_bei(f, t.p + d * m, (-d).angle()), kapsel(t)) < 0.0:
 				lo = m
 			else:
 				hi = m
@@ -826,6 +861,8 @@ func _klemme_zurueck(f: Figur, t: Figur, ziel: Vector2) -> bool:
 			if not stellung_frei(f, q, f.blick):
 				continue
 			if mit_weg and Weg.suche(q, PackedVector2Array([ziel]), umkreis(f), rand, sperren(f, [t]), waende(false)).is_empty():
+				continue
+			if not mit_weg and Weg.suche(q, PackedVector2Array([ziel]), breite(f), rand, sperren(f, [t]), waende(false)).is_empty():
 				continue
 			f.p = q
 			_log("zurueck", f, "klemme=ja")

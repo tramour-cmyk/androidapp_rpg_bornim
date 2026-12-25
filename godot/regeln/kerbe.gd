@@ -1849,6 +1849,7 @@ func _fert_von(f, _tun: String) -> String:
 func _heran(g, f, kerbe: int, frei_: int) -> int:
 	if g.gegriffen_von != "":     # 870.5 Griff: kommt nicht vom Fleck
 		return kerbe
+	var besucht: Array[Vector2] = [Arena.punkt(m, g)]
 	while ab(g, f) > NAH and (frei_ > 0 or kerbe > 1):
 		if frei_ > 0:
 			frei_ -= 1
@@ -1856,6 +1857,10 @@ func _heran(g, f, kerbe: int, frei_: int) -> int:
 			kerbe -= _i("schritt")
 		if not _gegner_stueck(g, f):
 			return kerbe
+		var neu_p: Vector2 = Arena.punkt(m, g)
+		if besucht.any(func(q: Vector2) -> bool: return neu_p.distance_to(q) < 0.05):
+			return kerbe
+		besucht.append(neu_p)
 	return kerbe
 
 
