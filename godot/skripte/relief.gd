@@ -41,7 +41,8 @@ static func _bild(name: String) -> ImageTexture:
 	var p := "res://daten/relief/%s.bild" % name
 	var t: ImageTexture = null
 	var img := Image.new()
-	if FileAccess.file_exists(p) and img.load_jpg_from_buffer(FileAccess.get_file_as_bytes(p)) == OK:
+	# 348.12i B: Reliefbilder aus Kaufpaketen liegen verschlüsselt im Bau (relief_bilder.py, daten/kauf.txt); offene gehen durch
+	if FileAccess.file_exists(p) and img.load_jpg_from_buffer(Gebiet.entschluessele(FileAccess.get_file_as_bytes(p), p)) == OK:
 		img.generate_mipmaps()
 		t = ImageTexture.create_from_image(img)
 	_bilder[name] = t
