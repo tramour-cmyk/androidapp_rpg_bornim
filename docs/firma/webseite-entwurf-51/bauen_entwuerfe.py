@@ -35,7 +35,8 @@ BILDER = {
 
 # Ein Handgriff: Nur mit --mit-ruetteln steht die Zeile „Rütteln“ in der Tafel (Chef 25.12., 13:38: das Rütteln kommt aus dem Spiel).
 RUETTELN = "--mit-ruetteln" in sys.argv
-# Film mit Ton zum Antippen (Entwurf D). Datei: bilder/film-ton.mp4, Standbild film-ton.webp. Musik im Spiel: CC0 laut tools/klang/QUELLEN.md.
+# Film mit Ton zum Antippen (Entwurf D). Datei: bilder/film-ton.mp4, Standbild film-ton.webp: Held geht am Abend vom Markt zur Brücke
+# (Chef 25.12.: von vorn, Richtung Fluss). Musik im Film: dorf_kings_feast.ogg, CC0 laut tools/klang/QUELLEN.md.
 FILM_TON = True
 
 
@@ -340,7 +341,8 @@ T["de"].update({
     "orte_d": {"regen": "Regen über Bornim", "rowena": "Rowena am Tresen"},
     "handy": "Bilder aus dem Spiel, hochkant wie auf dem Handy",
     "vorzuege_kopf": "Was dieses Spiel anders macht",
-    "vorzuege": [("Du siehst deine Aussicht", "Vor dem Schlag zeigt die Vorschau deine Trefferchance in Prozent."),
+    "ansicht": ("Dreh dir die Welt zurecht", "Mit zwei Fingern drehst du die Ansicht und holst sie heran oder rückst sie weg, im Dorf wie im Kampf."),
+    "vorzuege": [("Du weißt vorher, wie gut du triffst", "Vor dem Schlag zeigt dir das Spiel deine Trefferchance in Prozent."),
                  ("Der Kampfplatz von oben", "Die Draufsicht zeigt Figuren, Hindernisse und Ausgänge, und wohin du kommst, bevor du gehst."),
                  ("Wetter, das von selbst kommt", "Regen und Gewitter ziehen auf. Im nassen Boden bleiben deine Fußspuren."),
                  ("Musik für Tag und Nacht", "Dorf und Wald klingen nachts anders als am Tag."),
@@ -348,13 +350,14 @@ T["de"].update({
                  ("Blut nach deinem Maß", "Aus, dezent oder deutlich: Du stellst es ein.")],
     "wort_satz": "Sechs Zusagen, die du nachprüfen kannst.",
     "schluss": "Bornim wartet.",
-    "film_kopf": "Hör hin", "film": "Ein Gewitter zieht über Bornim. Tippe auf den Film: Du hörst den Ton aus dem Spiel.",
+    "film_kopf": "Hör hin", "film": "Abend in Bornim: Der Held geht vom Markt zur Brücke. Tippe auf den Film: Du hörst seine Schritte, die Musik und den Fluss, so wie im Spiel.",
 })
 T["en"].update({
     "orte_d": {"regen": "Rain over Bornim", "rowena": "Rowena at the bar"},
     "handy": "Pictures from the game, upright as on your phone",
     "vorzuege_kopf": "What sets this game apart",
-    "vorzuege": [("You see your odds", "Before you strike, the preview shows your chance to hit in percent."),
+    "ansicht": ("Turn the world your way", "With two fingers you turn the view and pull it close or push it back, in the village and in combat."),
+    "vorzuege": [("You know your odds before you strike", "Before the blow, the game shows your chance to hit in percent."),
                  ("The battlefield from above", "The top view shows figures, obstacles and exits, and where you will get to before you move."),
                  ("Weather that comes on its own", "Rain and thunderstorms roll in. Wet ground keeps your footprints."),
                  ("Music for day and night", "Village and forest sound different at night."),
@@ -362,7 +365,7 @@ T["en"].update({
                  ("Blood as you like it", "Off, subtle or clear: you choose.")],
     "wort_satz": "Six promises you can check for yourself.",
     "schluss": "Bornim is waiting.",
-    "film_kopf": "Listen", "film": "A thunderstorm rolls over Bornim. Tap the film: you hear the sound from the game.",
+    "film_kopf": "Listen", "film": "Evening in Bornim: the hero walks from the market to the bridge. Tap the film: you hear his steps, the music and the river, just as in the game.",
 })
 for _t in T.values():
     _t["orte"].update(_t["orte_d"])
@@ -404,9 +407,11 @@ section { padding: 110px 0 0; }
 .flaeche { background: var(--blau); border-top: 1px solid var(--linie); border-bottom: 1px solid var(--linie); margin-top: 110px; padding: 96px 0 90px; }
 .kacheln { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 56px; }
 .kacheln div { padding: 26px 0 28px; border-top: 1px solid var(--linie); }
-.kacheln b { display: block; color: var(--text); font-size: 25px; font-weight: 600; margin-bottom: 4px; }
-.kacheln b::before { content: "◆"; color: var(--gold); font-size: 12px; margin-right: 12px; vertical-align: 4px; }
+.kacheln b { display: block; position: relative; padding-left: 26px; color: var(--text); font-size: 25px; font-weight: 600; line-height: 1.25; margin-bottom: 4px; }
+.kacheln b::before { content: "◆"; color: var(--gold); font-size: 12px; position: absolute; left: 0; top: 9px; }
 .kacheln span { color: #bdb7aa; font-size: 19px; display: block; padding-left: 26px; }
+.kacheln .vorn { grid-column: 1 / -1; border-top: 0; padding: 0 0 34px; text-align: center; } .kacheln .vorn b { font-size: 34px; color: var(--gold); padding-left: 0; } .kacheln .vorn b::before { content: none; }
+.kacheln .vorn span { font-size: 22px; padding: 0; text-wrap: balance; color: #cfc9bc; max-width: 760px; margin: 0 auto; }
 .sage-d { display: grid; grid-template-columns: 5fr 6fr; gap: 72px; align-items: center; }
 .sage-d img { width: 100%; aspect-ratio: 1/1; object-fit: cover; object-position: 50% 62%; border: 1px solid var(--linie); }
 .sage-d h2 { color: var(--gold); font-size: clamp(38px, 3.2vw, 52px); margin-bottom: 20px; }
@@ -444,7 +449,7 @@ section { padding: 110px 0 0; }
   .zusagen ul { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; padding: 12px 20px; } .zusagen li { font-size: 15.5px; }
   section { padding-top: 64px; } .titel { margin-bottom: 34px; } .titel h2, .sage-d h2 { font-size: 32px; }
   .spalten, .kacheln, .sage-d, .wort-d, .liste-d, .film-d { grid-template-columns: 1fr; gap: 0; } .film-d { gap: 26px; text-align: center; } .film-d p { margin: 0 auto; font-size: 19.5px; } .spalten { gap: 48px; } .sage-d, .wort-d { gap: 30px; }
-  .flaeche { margin-top: 64px; padding: 60px 0 54px; } .sage-d p { font-size: 20px; }
+  .flaeche { margin-top: 64px; padding: 60px 0 54px; } .kacheln .vorn { padding-bottom: 22px; } .kacheln .vorn b { font-size: 27px; } .kacheln .vorn span { font-size: 19px; } .sage-d p { font-size: 20px; }
   .streifen-d { margin-top: 64px; } .streifen-d img { height: auto; aspect-ratio: 4/5; } .streifen-d figcaption { padding: 0 20px; }
   .raster-d { grid-template-columns: 1fr 1fr; gap: 12px; } .schluss-d { padding-top: 76px; } .tafel-d { padding: 22px 20px; }
 }
@@ -479,7 +484,8 @@ def seite_d(t):
     spalten = ""
     for i, (p, h, s) in enumerate(t["punkte_d"]):
         spalten += f'<div><div class="geraet">{film if i == 0 else bild(t, p)}</div><h3>{h}</h3><p>{s}</p></div>'
-    kacheln = "".join(f"<div><b>{a}</b><span>{b}</span></div>" for a, b in t["vorzuege"])
+    kacheln = f'<div class="vorn"><b>{t["ansicht"][0]}</b><span>{t["ansicht"][1]}</span></div>'
+    kacheln += "".join(f"<div><b>{a}</b><span>{b}</span></div>" for a, b in t["vorzuege"])
     liste = "".join(f"<div><b>{a}</b><span>{b}</span></div>" for a, b in t["versprechen"])
     darf = darf_zeilen(t)
     return f"""<div class="kopf-d">{bild(t, "banner").replace(' loading="lazy"', "")}{kopf(t).replace("breit kopf", "kopf")}
