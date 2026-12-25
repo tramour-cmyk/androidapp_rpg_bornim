@@ -14,6 +14,9 @@ const LUFT := 0.05        # Rechengenauigkeit: so viel weiter als nötig geht de
 const ECKEN := 8          # Rechengenauigkeit: ein Kreis als Vieleck
 const RASTER := 0.5       # Rechengenauigkeit: Abstand der Zielpunkte auf einem Ausgang in m
 
+## nur für die Gegenprobe des Kerntests tests/weg_rand.gd: aus stellt die Ausnahme für Wände am Start ab (im Spiel immer an)
+static var wand_ab_start := true
+
 
 static func strecke_strecke(a: Vector2, b: Vector2, c: Vector2, d: Vector2) -> float:
 	if a.distance_to(b) > GLEICH and c.distance_to(d) > GLEICH and Geometry2D.segment_intersects_segment(a, b, c, d) != null:
@@ -60,10 +63,21 @@ static func _naechster_punkt(q: Vector2, s: Dictionary) -> Vector2:
 
 
 ## ist die Strecke [a]–[b] für die Breite [r] frei von [sperren] und [waende]? [ab_start]: wer bei [a] schon enger an einer Sperre
-## steht als [r] (am Gegner, neben dem Gefährten), darf von ihr weg; [bis_ziel]: dasselbe für [b] (Platz am Ziel)
+## steht als [r] (am Gegner, neben dem Gefährten), darf von ihr weg; [bis_ziel]: dasselbe für [b] (Platz am Ziel).
+## Für Wände gilt [ab_start] ebenso (Bello 25.12., Grimmzahn am Rand): die Ebene lässt eine Figur nach ihrer Form stehen
+## (ebene.gd im_rand), ihr Punkt kann darum enger am Rand liegen als [r]; von dort fand die Suche sonst gar keinen Weg, auch
+## keinen für den Durchbruch. Durch die Wand führt so kein Weg: erlaubt ist nur weg von ihr oder an ihr entlang
 static func frei(a: Vector2, b: Vector2, r: float, sperren: Array, waende: Array, ab_start := false, bis_ziel := false) -> bool:
 	for w: Array in waende:
-		if strecke_strecke(a, b, w[0], w[1]) < r - GLEICH:
+		if strecke_strecke(a, b, w[0], w[1]) >= r - GLEICH:
+			continue
+		var okw := false
+		if ab_start and wand_ab_start and strecke_strecke(a, a, w[0], w[1]) < r - GLEICH:
+			var cw := Geometry2D.get_closest_point_to_segment(a, w[0], w[1])
+			if (b - a).dot(a - cw) >= -GLEICH:     # weg von der Wand
+				var aw := a.move_toward(b, r)
+				okw = aw.distance_to(b) < GLEICH or strecke_strecke(aw, b, w[0], w[1]) >= minf(r, strecke_strecke(aw, aw, w[0], w[1])) - GLEICH
+		if not okw:
 			return false
 	for s: Dictionary in sperren:
 		if abstand(a, b, s) >= r - GLEICH:
