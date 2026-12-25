@@ -25,7 +25,7 @@ const WENDE_GANZ := 0.95     # (c): so weit muss die Kurve der Wende gelaufen se
 const STEH_DREH_MAX := 0.05  # (d) Grad je Bild in der Grundhaltung ohne Weg
 const RUHE_S := 1.5          # so lange ruht die Figur, bevor gemessen wird (Ende der Drehung)
 const SPIEL_S := 90.0
-const GRUND := ["SS_IdleCombat", "Kampfstehen", "Stehen", "Pro_Sword_Idle"]
+const GRUND := ["SS_IdleCombat", "Kampfstehen", "Stehen", "Pro_Sword_Idle", "Bogen_ruhe"]
 const KAEMPFE := ["WOLVES", "RUDEL", "GRAK", "SPIDER", "SCOUT", "RATS", "BATS", "GRIMM", "GOBLINS", "SCOUTS", "SHAMANS", "KOBOLDS",
 	"BOARS", "CENTIPEDES", "KROGG", "LEECHES", "SLUGS", "SKELETONS", "WIEDERGAENGER3", "GRABHUNDE"]
 
