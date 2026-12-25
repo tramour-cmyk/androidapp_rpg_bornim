@@ -4770,8 +4770,12 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 			var td: Dictionary = {} if daneben else vor_ebene.get("tief", {})
 			reicht = ((vor_ebene.get("reicht", []) as Array) + td.keys()).filter(func(x: Variant) -> bool: return anim != null and anim.has_animation(String(x)))
 		# (10) Chef 20.12., 17:11: von denen nur die, deren Schwung an allen anderen vorbeigeht (ebene.gd „schwung“)
+		# 332.5: „schwung“ mit „reicht“ schneiden statt es zu ersetzen (sonst wird ein nicht-reichender Querhieb wie P1_AttackA gewählt)
 		var frei: Array = (vor_ebene.get("schwung", []) as Array).filter(func(x: Variant) -> bool: return anim != null and anim.has_animation(String(x)))
-		if not frei.is_empty():
+		var geschnitten: Array = reicht.filter(func(x: Variant) -> bool: return x in frei)
+		if not geschnitten.is_empty():
+			reicht = geschnitten
+		elif reicht.is_empty() and not frei.is_empty():
 			reicht = frei
 		if not reicht.is_empty() and not nm in reicht:
 			var eigene: Array = reicht.filter(func(x: Variant) -> bool: return String(x).begins_with("SS_") == _ss())
