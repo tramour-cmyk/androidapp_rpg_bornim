@@ -139,7 +139,7 @@ var ringe := 0
 var zaehler := {"zuege": 0, "gegenschlag": 0, "wachschuss": 0, "wehr": 0, "verstrichen": 0, "vertieft": 0, "gold": 0,
 	"ringe_gekappt": 0, "getaeuscht": 0, "netz": 0, "prankenhieb": 0, "offen": 0, "getaumelt": 0, "netz_verbrannt": 0}
 ## höchstens so viele Runden, dann verloren (werte.json „lauf“ „max_runden“, wie die Rechnung)
-var max_runden := 60
+var max_runden: int
 ## wer in dieser Runde noch am Zug ist (Gruppe)
 var _wartet: Array = []
 ## 2152: Wegstücke {art "weg", wer, von, nach} und Antworten {art gegenschlag | wachschuss | lauern, wer, gegen, held, gegner} in der
@@ -149,7 +149,7 @@ var spur: Array = []
 
 func _init(kampf: Variant) -> void:
 	_m = weakref(kampf)
-	max_runden = int(Brs.lade().get("lauf", {}).get("max_runden", 60))
+	max_runden = int(Brs.lade()["lauf"]["max_runden"])
 
 
 func gruppe() -> Array:

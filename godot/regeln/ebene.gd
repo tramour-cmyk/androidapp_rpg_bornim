@@ -2455,6 +2455,19 @@ func deckung(x: RefCounted, ziel: RefCounted) -> Dictionary:
 	return erg
 
 
+## nur für die Gegenprobe des Kerntests tests/deckung_form.gd: aus rechnet die Deckung wie früher zum Punkt des Ziels (im Spiel immer an)
+static var deckung_zur_form := true
+
+
+## der Punkt der Form von [t], der [von] am nächsten liegt (lange Figuren: der Kopf, nicht die Mitte). Bello 25.12., Grimmzahn
+## Lage 2: sein Kopf stand 0,70 m frei vor dem Helden, sein Punkt hinter dem Stamm; die Linie Punkt zu Punkt gab volle Deckung
+func _ziel_punkt(von: Vector2, t: Figur) -> Vector2:
+	if not deckung_zur_form:
+		return t.p
+	var k := kapsel(t)
+	return Geometry2D.get_closest_point_to_segment(von, k[0], k[1])
+
+
 func _deckung_in(x: RefCounted, ziel: RefCounted) -> Dictionary:
 	if x == null or ziel == null or hindernisse.is_empty():
 		return {}
@@ -2465,8 +2478,9 @@ func _deckung_in(x: RefCounted, ziel: RefCounted) -> Dictionary:
 		return {}
 	var bestes := {}
 	var ueber := _ueber(f, t)
+	var zp := _ziel_punkt(f.p, t)
 	for h: Dictionary in hindernisse:
-		if bool(h.get("deckung", false)) and float(h.get("hoehe", 0.0)) >= ueber and _auf_linie(f.p, t.p, h) and float(h.get("hoehe", 0.0)) > float(bestes.get("hoehe", 0.0)):
+		if bool(h.get("deckung", false)) and float(h.get("hoehe", 0.0)) >= ueber and _auf_linie(f.p, zp, h) and float(h.get("hoehe", 0.0)) > float(bestes.get("hoehe", 0.0)):
 			bestes = h
 	if bestes.is_empty():
 		return {}
@@ -2478,10 +2492,10 @@ func _deckung_in(x: RefCounted, ziel: RefCounted) -> Dictionary:
 	if float(G.get("wirkung", 0.0)) != 0.0 and frei > 0.0:
 		punkte = float(G["wirkung"]) * log(frei / maxf(sicht, float(G["flaeche_min"]))) / log(2.0)
 	# wo die Linie die Deckung erreicht: in kleinen Schritten vom Angreifer zum Ziel
-	var punkt := f.p.lerp(t.p, 0.5)
-	var n := maxi(int(ceil(f.p.distance_to(t.p) / 0.05)), 1)
+	var punkt := f.p.lerp(zp, 0.5)
+	var n := maxi(int(ceil(f.p.distance_to(zp) / 0.05)), 1)
 	for i: int in n + 1:
-		var q := f.p.lerp(t.p, float(i) / float(n))
+		var q := f.p.lerp(zp, float(i) / float(n))
 		if _auf_linie(q, q, bestes):
 			punkt = q
 			break

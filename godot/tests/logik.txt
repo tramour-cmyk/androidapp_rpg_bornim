@@ -205,6 +205,8 @@ zurueck_raum
 vorschau_6
 weg_raum
 durchbruch_5a
+weg_rand
+deckung_form
 kampf_lesbar
 kerbe_bedienung_9307
 film_kerbe_9307
