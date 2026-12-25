@@ -120,12 +120,12 @@ func _lauf() -> void:
 
 
 func _schenke() -> void:
-	# Schenke: Held neben Borin (8,4), Blick zu ihm
+	# Schenke: Held neben Borin (7,3), Blick zu ihm
 	klang.umgebung = {}
-	spiel.betrete("inn", Vector2i(7, 3), "RIGHT")
+	spiel.betrete("inn", Vector2i(6, 3), "RIGHT")
 	await create_timer(2.5).timeout
 	_ui_weg()
-	_stelle(Vector2i(7, 3), "RIGHT", 0.0)   # Blick nach Norden: Borin rechts neben dem Helden (bei 45 Grad stand er vor ihm)
+	_stelle(Vector2i(6, 3), "RIGHT", 0.0)   # Borin sitzt seit 25.12. auf 7/3 (karten.json): der Held auf der freien Kachel 6/3 neben ihm, Blick wie zuvor
 	var borin = _person("borin")
 	var trinke := func():
 		get_tree_timer(1.0).timeout.connect(func():

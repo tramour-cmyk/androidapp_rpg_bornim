@@ -87,6 +87,9 @@ func _lauf() -> void:
 	var ab := func(k: Vector2i) -> int: return maxi(absi(k.x - b.kachel.x), absi(k.y - b.kachel.y))
 	pruefe(ab.call(FERN) > Leute.SCHAUT_KACHELN and ab.call(ZWEI) == 2 and ab.call(ZWEI) > weit and ab.call(NAH) == 1 and ab.call(NAH) <= weit,
 		"Abstände zu Borin auf %s: fern %d, zwei %d, nah %d Kacheln; er schaut ab %d her" % [b.kachel, ab.call(FERN), ab.call(ZWEI), ab.call(NAH), weit])
+	# NAH ist die einzige Kachel, von der man Borin anspricht: dort liegt keine Stelle der Gasthaus-Katze (figuren/katze-info.json)
+	var katze: Array = Gasthausleben.lade_daten().get("plaetze", [])
+	pruefe(not katze.is_empty() and not katze.any(func(p): return Vector2i(int(p[0]), int(p[1])) == NAH), "keine Katzenstelle auf der Ansprech-Kachel %s: %s" % [NAH, katze])
 	# steht der Held zwei Kacheln entfernt, schaut Borin nicht her und trinkt weiter
 	spiel.betrete("inn", ZWEI, "RIGHT")
 	await warte(0.5)
@@ -110,4 +113,5 @@ func _lauf() -> void:
 	await warte(1.0)
 	pruefe(b.pause == "Stehen" and b.feuerhaende.pose == "", "Held daneben: er trinkt nicht (Ruhe %s)" % b.pause)
 	pruefe(b.kopf_dreher.ziel != Vector3.INF, "Held daneben: er schaut her")
+	pruefe(spiel.person_vorn()[0] == b, "Held daneben mit Blick zu ihm: Borin ist ansprechbar")
 	_ende()
