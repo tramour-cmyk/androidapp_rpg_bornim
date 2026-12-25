@@ -55,6 +55,8 @@
     "atemlos_minus": 1,
     "plan": {"gross_nah": 0.35, "gross_nah_halb": 0.5, "gross_fern": 0.4, "prankenhieb": 0.5, "prankenhieb_kosten": 3,
       "schamane_heilen": 0.6, "schamane_heilen_unter": 0.6, "schamane_kraft": 0.35, "schamane_heilung": 8, "spaeher_weit": true},
+    "_vorschlag": "Bello 25.12. (Grimmzahn Lage 1 und 2): bewirkt der vorgeschlagene Zug nichts, sucht der Vorschlag einen Platz oder Durchbruch in so vielen Richtungen um den Helden; A, bis gemessen",
+    "vorschlag": {"ausweich_richtungen": 16},
     "_rechnung": "nur fuer die Rechnung (glut2.py, tests/kerbe_rechnung_930.gd), kein Spielwert: ein mittlerer Spieler am Ring perfekt, gut, daneben; am langsamen Ring der Wehr",
     "rechnung": {"ring": [0.2, 0.5, 0.3], "ring_wehr": [0.45, 0.45, 0.1]}
   },
