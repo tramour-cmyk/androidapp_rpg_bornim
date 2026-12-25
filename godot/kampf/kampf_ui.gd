@@ -3652,7 +3652,7 @@ func _draw_intents(sr: Rect2) -> void:
 			for o in placed:
 				if r.intersects(Rect2(o.x, o.y, o.w, o.h).grow(2 * dp)):
 					return true
-			for mid in rand_marken:     # nie auf einer Marke am Rand
+			for mid: Variant in rand_marken:     # nie auf einer Marke am Rand
 				if r.intersects((rand_marken[mid] as Rect2).grow(2 * dp)):
 					return true
 			# 536 t270.10 (Chef 08.11., 20:54: beim rechten Jungwolf verdeckte die Ansage den Namen): nie auf einem Namen, auch dem eigenen
@@ -3748,7 +3748,7 @@ func _draw_intents(sr: Rect2) -> void:
 		placed.append(s)
 	sign_rects.clear()
 	sign_of.clear()
-	for mid in rand_marken:
+	for mid: Variant in rand_marken:
 		sign_rects.append(rand_marken[mid])
 	for s in placed:
 		sign_rects.append(Rect2(s.x, s.y, s.w, s.h))
@@ -3772,14 +3772,14 @@ var marken_placed := []
 ## Kennung der Figur, deren Randmarke der Finger an [p] trifft (Tippfläche um tipp_dp größer als das Schild), sonst leer
 func _marke_an(p: Vector2) -> String:
 	var mehr: float = float((ANSAGEN.get("randmarke", {}) as Dictionary).get("tipp_dp", 0.0)) * dp
-	for id in rand_marken:
+	for id: Variant in rand_marken:
 		if (rand_marken[id] as Rect2).grow(mehr).has_point(p):
 			return String(id)
 	return ""
 
 
 func _rand_marken_setzen(sr: Rect2) -> void:
-	var k = kampfort
+	var k: Variant = kampfort
 	rand_marken.clear()
 	marken_placed.clear()
 	var rm: Dictionary = ANSAGEN.get("randmarke", {})
@@ -3791,9 +3791,9 @@ func _rand_marken_setzen(sr: Rect2) -> void:
 	var luecke: float = float(rm.get("luecke_dp", 0.0)) * dp
 	var h := fs * 1.35 + 4 * dp
 	var oben := oben_frei()
-	var held = k.figures.get("hero")
-	for id in k.figures:
-		var fig = k.figures[id]
+	var held: Variant = k.figures.get("hero")
+	for id: Variant in k.figures:
+		var fig: Variant = k.figures[id]
 		if not fig.visible or fig.down or fig.dead_at >= 0:
 			continue
 		var mitte: Vector2 = _foot(fig) - Vector2(0.0, _tall(fig) * 0.5)
@@ -3814,7 +3814,7 @@ func _rand_marken_setzen(sr: Rect2) -> void:
 					mark = "!" if intent.get("effect") == "CIRCLE" else "+"
 				"WAIT":
 					mark = "…"
-			var tg = k.mars.find(plan[1][0]) if not plan[1].is_empty() else null
+			var tg: Variant = k.mars.find(plan[1][0]) if not plan[1].is_empty() else null
 			var fc: Color = _friend_color(tg) if tg != null else GOLD
 			border = WARN if intent.strong else fc
 			tc = fc if tg != null else (WARN if intent.strong else BRIGHT)
@@ -3828,19 +3828,19 @@ func _rand_marken_setzen(sr: Rect2) -> void:
 		# liegt sie auf einer anderen Marke oder auf einer Figur im Bild, rückt sie am Rand entlang, abwechselnd nach unten und oben,
 		# bis sie frei steht (höchstens stufen Schritte je Richtung)
 		var y0 := r.position.y
-		for i in range(0, 2 * int(rm.get("stufen", 0)) + 1):
+		for i: int in range(0, 2 * int(rm.get("stufen", 0)) + 1):
 			r.position.y = y0 + (h + luecke) * float((i + 1) / 2) * (1.0 if i % 2 == 1 else -1.0)
 			if r.position.y < oben or r.end.y > sr.size.y - rand:
 				continue
 			var frei := true
-			for o in marken_placed:
+			for o: Variant in marken_placed:
 				if r.intersects((o.r as Rect2).grow(luecke)):
 					frei = false
-			for fr in frei_halten:     # 1024: nie auf einer Anzeige über dem Kampfort (Bildrate im Testmodus)
+			for fr: Variant in frei_halten:     # 1024: nie auf einer Anzeige über dem Kampfort (Bildrate im Testmodus)
 				if r.intersects((fr as Rect2).grow(luecke)):
 					frei = false
-			for oid in k.figures:
-				var o = k.figures[oid]
+			for oid: Variant in k.figures:
+				var o: Variant = k.figures[oid]
 				if oid != id and o.visible and not o.down and o.dead_at < 0:
 					var of := _foot(o)
 					var ot := _tall(o)
@@ -3862,7 +3862,7 @@ func _paint_signs() -> void:
 	var k = kampfort
 	var m = k.mars
 	var fs := sp(14)
-	for mk in marken_placed:
+	for mk: Variant in marken_placed:
 		var mr: Rect2 = mk.r
 		_chip(mr, Color.BLACK, mk.border, 1.0)
 		var links: bool = (mk.nach as Vector2).x < 0.0     # der Pfeil sitzt an der Seite, zu der die Figur steht
