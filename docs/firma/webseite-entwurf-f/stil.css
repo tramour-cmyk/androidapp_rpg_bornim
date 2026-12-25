@@ -521,20 +521,6 @@ dialog.zoom-dialog::backdrop { background: rgba(4, 6, 10, .86); }
   box-shadow: 0 24px 64px rgba(0, 0, 0, .62);
 }
 .film-kasten video { display: block; width: 100%; height: 100%; object-fit: cover; }
-.film-platz {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 0 34px;
-  text-align: center;
-  background: radial-gradient(ellipse 70% 40% at 50% 58%, rgba(217, 119, 43, .12) 0%, rgba(8, 10, 16, 0) 72%);
-}
-.film-platz b { color: var(--gold); font-size: 22px; font-weight: 600; }
-.film-platz span { color: var(--matt); font-size: 16.5px; line-height: 1.45; }
 .doppel-zeile .bild-kasten img.unten { object-position: 50% 100%; }
 
 @media (max-width: 900px) {
