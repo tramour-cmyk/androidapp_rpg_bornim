@@ -184,7 +184,7 @@ Kernversprechen aus dem Plan (Abschnitt 2.1): Kapitel 1 kostenlos, offline, kein
 
 `[k1r.store.kurz]` (höchstens 80 Zeichen; 77)
 Düsteres Rollenspiel in Kapiteln. Kapitel 1 kostenlos, offline, ohne Werbung.
-EN (70): A dark RPG told in chapters. Chapter 1 is free. Offline. No ads.
+EN (64): A dark RPG told in chapters. Chapter 1 is free. Offline. No ads.
 
 `[k1r.store.lang]` (Beschreibung)
 In der Nacht, in der du im Gasthaus von Bornim schläfst, überfallen Goblins den Tempel. Sie verschleppen Schwester Lyra und rauben das Sonnenamulett, das das Dorf seit hundert Jahren schützt. Am Morgen schickt man dich los: durch den Flüsterwald, zur Blutzahnhöhle, bis vor Hauptmann Grak. Was du bei ihm findest, ist erst der Anfang.
