@@ -162,6 +162,35 @@
     ],
     "_donner": "Chef 10.12., 22:14: Donner nach Abstand: bis donner_nah_bis Sekunden „thunder_near“ (nah, Anschlag) und helleres Leuchten (staerke_nah), sonst „thunder“ (fern, klarer) und schwächer (staerke_fern)"
   },
+  "unterstand": {
+    "_": "W3 Hühner im Regen (Release-Plan Block A; Altquelle docs/LISTE-ABGLEICH-ALT.md Zeile 49, MapHen.kt: bei Regen ziehen sie sich unter die Bäume zurück; Bello 24.12.: Unterstand Bäume). tiere: wer sich unterstellt; kachel: Art des Unterstands (Name aus karten.json kacheln); baeume: je Ort die Bäume [x, y], unter die sie laufen (Bello 25.12.: so gewählt, dass der Spieler die Gruppe aus der Grundansicht sieht), ohne Eintrag jede Kachel der Art; krone_kacheln: so weit (Kacheln vom Stamm) reicht der Unterstand, der Platz ist die freie Tierkachel, die dem Stamm am nächsten ist; ab_stand: ab dieser Regenstärke laufen sie los; bis_stand: erst darunter kehren sie zurück; weit_kacheln: so weit (Schritte) suchen sie um ihren Platz; weg_kacheln: so weit (Schritte) reicht die Wegsuche dorthin und zurück; zoegern_s: so lange (s, von bis) zögert jedes Tier vor dem Loslaufen und vor der Rückkehr; pruef_s: so oft (s) schaut es nach dem Wetter und, wenn der Weg versperrt ist, wieder nach dem Weg",
+    "tiere": [
+      "huhn"
+    ],
+    "kachel": "TREE",
+    "baeume": {
+      "village": [
+        [
+          35,
+          27
+        ],
+        [
+          12,
+          31
+        ]
+      ]
+    },
+    "krone_kacheln": 2.3,
+    "ab_stand": 0.2,
+    "bis_stand": 0.1,
+    "weit_kacheln": 8,
+    "weg_kacheln": 16,
+    "pruef_s": 0.5,
+    "zoegern_s": [
+      0.2,
+      2.0
+    ]
+  },
   "klang": {
     "_": "wie alt RainSound: nur unter freiem Himmel, hoechstens so laut",
     "regen": 0.22,
