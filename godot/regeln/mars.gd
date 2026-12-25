@@ -330,6 +330,7 @@ class Fighter:
 	var trank := {}     # 2.3c: wirkende Kampftränke (Steinhaut, Berserkertrank): Regel aus werte.json „kampftraenke“ -> {runden, wirkung}
 	var bann_genutzt := false
 	var wund_genutzt := 0     # 1292 A: so oft hat er in diesem Kampf Wundsegen gesprochen oder als Gebet geheilt
+	var gewirkt := {}     # Zauber und Kampfhandlungen dieses Kampfs: Kennung -> wie oft (kampfuebung.gd: Übung ohne Meldung mit Wurf)
 	var naechster := 0.0
 	var abstand := false
 	var schildwall := false
@@ -1635,6 +1636,7 @@ func _again(f: Fighter, t: Fighter, weapon: bool):
 
 func _use_skill(f: Fighter, s: String, t) -> void:
 	var sk: Dictionary = skills[s]
+	f.gewirkt[s] = int(f.gewirkt.get(s, 0)) + 1
 	match sk.cost:
 		"SPELL_POINTS":
 			f.sp -= int(sk.amount)

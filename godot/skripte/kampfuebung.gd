@@ -12,7 +12,13 @@ const BrsKampf = preload("res://regeln/brs_kampf.gd")
 const SCHULE := {"FIRE_BOLT": "Evokation", "MISSILES": "Evokation", "RAYS": "Evokation", "FIREBALL": "Evokation",
 	"BURNING_HANDS": "Evokation", "SACRED_FLAME": "Evokation", "HEAL": "Heilmagie", "BLESS": "Schutzmagie"}
 
+## Zauber ohne Schaden, die beim Wirken ihre Schule üben, wie tools/sim444/sim.py kampf (Bannschild, Wundsegen): einmal je Wirken,
+## mit der Stufe des Gegners. Bello 25.12.: vorher stiegen Heil- und Schutzmagie nie (Heilung hing am Feld „cls“, das das Blatt des
+## Helden nicht hat; Bannschild meldet im Kampf nichts). Die Schule steht in werte.json „zauber“
+const WIRKEN_UEBT := ["Z_WUND", "Z_BANN"]
+
 var zaehler := {}     # "Fertigkeit|Gegnerstufe" -> Benutzungen
+var gewirkt_gezaehlt := {}     # Zauber aus WIRKEN_UEBT -> wie oft schon gezählt (mars.gd Fighter.gewirkt)
 var gegner_hoechst := 0
 
 ## Eine Meldung (mars._say) mit dem, was in dem Augenblick gilt; [mars] fuer Kaempfer und Waffe in der Hand, [daten] der Held nach BRS
@@ -27,7 +33,13 @@ func hoere(e: Dictionary, mars, daten := {}) -> void:
 	var wt = held.weapon()
 	var lage := {"waffe": BrsKampf.waffe_von(wt if wt != null else held.hero.main), "in_hand": not held.drawn,
 		"art": str(wer.b.get("art", "fern" if wer.ranged() else "nah")) if wer != null and wer.monster != null else "nah",
-		"heiler": str(held.hero.get("cls", "")) == "CLERIC", "feind": wer != null and wer.side == "FOES"}
+		"feind": wer != null and wer.side == "FOES"}
+	for s: String in WIRKEN_UEBT:
+		var neu := int(held.gewirkt.get(s, 0)) - int(gewirkt_gezaehlt.get(s, 0))
+		if neu > 0:
+			gewirkt_gezaehlt[s] = int(held.gewirkt[s])
+			var kw := "%s|%d" % [str(BrsKampf.w()["zauber"][mars.ZAUBER[s]]["schule"]), gegner_hoechst]
+			zaehler[kw] = int(zaehler.get(kw, 0)) + neu
 	var gs := stufe_von(ziel) if wer == held else (stufe_von(wer) if wer != null else 0)
 	for f in benutzt(e, b, lage):
 		var k := "%s|%d" % [f, gs]
@@ -38,7 +50,7 @@ static func stufe_von(f) -> int:
 	var s := Brs.stufe(str(f.monster.id))
 	return s if s > 0 else int(f.monster.get("level", 1))
 
-## Welche Fertigkeiten eine Meldung uebt (ohne Kaempfer, fuer den Test): [b] BrsKampf.held, [lage] {waffe, in_hand, art, heiler, feind}
+## Welche Fertigkeiten eine Meldung uebt (ohne Kaempfer, fuer den Test): [b] BrsKampf.held, [lage] {waffe, in_hand, art, feind}
 static func benutzt(e: Dictionary, b: Dictionary, lage: Dictionary) -> Array:
 	var roll = e.get("roll")
 	var wurf: bool = roll is Array and (roll as Array).size() > 4 and str(roll[0]) in ["ATTACK", "BRS"]
@@ -46,8 +58,8 @@ static func benutzt(e: Dictionary, b: Dictionary, lage: Dictionary) -> Array:
 	var spell = e.get("spell")
 	if str(e.get("cue")) == "INTIMIDATE":     # 841: den Späher verjagen, gelungen oder nicht (Mars._einschuechtern)
 		return ["Einschüchtern"] if e.get("actor") == "hero" else []
-	if str(e.get("cue")) == "HEAL":
-		return ["Heilmagie"] if e.get("actor") == "hero" and bool(lage.get("heiler", false)) and spell == "HEAL" else []
+	if str(e.get("cue")) == "HEAL":     # Wundsegen zählt beim Wirken (hoere, WIRKEN_UEBT), nicht über die Meldung
+		return []
 	if e.get("actor") == "hero" and e.get("target") != null and e.get("target") != "hero":
 		if not (schaden > 0 or (wurf and bool(roll[4]))): return []
 		if spell != null: return [SCHULE[spell]] if SCHULE.has(spell) else []
