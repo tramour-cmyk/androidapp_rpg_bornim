@@ -10,6 +10,7 @@ Grundlage der Seite: Geminis Entwurf E v3 (`3897ced810`), dazu aus Entwurf D Tem
 | … im Dorf wie im Kampf | `godot/kampf/kampf_ui.gd:299–303`, `:348–362`, `godot/kampf/kampfort.gd:1692–1704` | Im Kampf nur im eigenen Zug. |
 | von Anfang an fürs Handy gebaut | `godot/project.godot:34` (hochkant) | |
 | 5 Völker: Mensch, Elf, Zwerg, Hügelvolk, Orkblütiger | `tools/sim444/werte.json:591–595`, `godot/skripte/erschaffung_brs.gd:42–48` | Englische Namen aus `erschaffung_brs.gd:46–47`. |
+| 8 Orte in Kapitel 1, vom Dorf Bornim bis in die Blutzahnhöhle | `godot/daten/karten.json:187`, `:808`, `:860`, `:894`, `:927`, `:970`, `:1264`, `:1640` | Acht Karten, vier davon Innenräume im Dorf. Chef 25.12.: „Alle 8 Orte begehbar“ (über Bello). |
 | Deutsch & Englisch, im Spiel umschaltbar | `godot/skripte/menue.gd:2059–2060`, `godot/skripte/hauptmenue.gd:389` | Mitten im Kampf nicht belegt. |
 | 4 Spielstände, vier Plätze für Helden | `godot/skripte/spielstand.gd:7`, `godot/daten/texte.json:636` | Chef 25.12.: bleibt. |
 | Monster streifen sichtbar durch Wald und Höhle | `godot/skripte/herde.gd:36–54`, `:117–199` | |
