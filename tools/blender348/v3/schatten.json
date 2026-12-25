@@ -1,4 +1,6 @@
 {
 	"_": "Rostock 24.12. (Technikbericht Build 332, A56 im Wald 19 Bilder/s; Bello 23:43 „Weg A“): Kleines wirft keinen Sonnenschatten. klein_m je Karte: zusammenhängende Teile des Weltnetzes, deren größte Ausdehnung darunter liegt (Halme, Blüten, Pilze, lose Zweige), kommen in ein eigenes Netz „Dorf_Klein“; gebiet.gd schaltet dessen Schattenwurf aus. Karten ohne Eintrag bleiben wie sie sind.",
-	"forest": {"klein_m": 0.6}
+	"forest": {"klein_m": 0.6},
+	"_village": "Offenbach 25.12. (Bello: dieselbe Regel im Dorf; Lauf 51780837610: Dorf über dem Grundwert): gleiche Grenze wie im Wald. Am Rechner an der fertigen Dorfdatei nachgestellt (Markt, Brunnen, Bach; Mittag und Abend): Schatten-Durchgang -14 bis -21 % Dreiecke, Bild unter 0,3 % der Punkte anders; die Zeichenaufrufe steigen um 6 bis 8 (eigene Zellen des Kleinen).",
+	"village": {"klein_m": 0.6}
 }
