@@ -358,7 +358,7 @@ Gelesen in: `regeln/kerbe.gd`
 
 - **Regel** (`DESIGN-BRS.md` „4. Heldenstufe und Erfahrung“): Zauber – Schaden wie Waffe mit Grundschaden des Zaubers, Fertigkeit = Schule
 - **Herkunft der Zahlen:** N 4: Zauber wie Waffe, Grundwert nach der Schule (schulen, 952 D), Fertigkeit = Schule; Grundschaden, Kosten, Heilung A
-- **Gelesen von:** `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, `regeln/kerbe.gd`, `regeln/mars.gd`, `tools/sim444/sim.py`, `tools/sim444/handlungen.py`
+- **Gelesen von:** `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, `regeln/kerbe.gd`, `regeln/mars.gd`, `skripte/kampfuebung.gd`, `tools/sim444/sim.py`, `tools/sim444/handlungen.py`
 
 - **neu:** 870.3 (870a 3 A, Namen STORY-BRS-KOENNEN.md [870.14.zauber.*]): Zahlen A, gemessen mit 444 Teil 7; 'ab' = Fertigkeitswert der Schule; 'ziele': eins, reihe (vordere oder gewaehlte Reihe), drei (drei Strahlen, je ein Ziel)
 
@@ -376,7 +376,7 @@ Gelesen in: `regeln/kerbe.gd`, `regeln/mars.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `schule` | Heilmagie | – | `regeln/brs_held.gd`, `regeln/kerbe.gd`, +1, Sim. |
+| `schule` | Heilmagie | – | `regeln/brs_held.gd`, `regeln/kerbe.gd`, +2, Sim. |
 | `heilung` | 6 | Heilung = (6 + Wille) x (1 + Heilmagie / 100), wenn Leben unter der Haelfte | `regeln/mars.gd`, Sim. |
 | `kosten` | 5 | – | `regeln/kerbe.gd`, `regeln/mars.gd`, Sim. |
 | `heilen_unter` | 0,5 | – | `regeln/kerbe.gd`, Sim. |
@@ -388,8 +388,8 @@ Gelesen in: `regeln/kerbe.gd`, `regeln/mars.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `schule` | Schutzmagie | – | `regeln/brs_held.gd`, `regeln/kerbe.gd`, +1, Sim. |
-| `ruestung` | 2 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +2, Sim. |
+| `schule` | Schutzmagie | – | `regeln/brs_held.gd`, `regeln/kerbe.gd`, +2, Sim. |
+| `ruestung` | 2 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +3, Sim. |
 | `kosten` | 4 | – | `regeln/kerbe.gd`, `regeln/mars.gd`, Sim. |
 
 - **bannschild:** A: einmal je Kampf in Runde 1, Ruestung +2, Abzug mit Schutzmagie als Fertigkeit
@@ -400,10 +400,10 @@ Gelesen in: `regeln/mars.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `schule` | Evokation | – | `regeln/brs_held.gd`, `regeln/kerbe.gd`, +1, Sim. |
-| `schaden` | 5 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +2, Sim. |
+| `schule` | Evokation | – | `regeln/brs_held.gd`, `regeln/kerbe.gd`, +2, Sim. |
+| `schaden` | 5 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +3, Sim. |
 | `kosten` | 3 | – | `regeln/kerbe.gd`, `regeln/mars.gd`, Sim. |
-| `art` | zauber | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +2, Sim. |
+| `art` | zauber | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +3, Sim. |
 | `typ` | – | – | `regeln/kerbe.gd`, `regeln/mars.gd`, Sim. |
 | `ab` | 10 | – | `regeln/brs_held.gd`, `regeln/mars.gd` |
 | `ziele` | eins | – | `regeln/kerbe.gd` |
@@ -416,8 +416,8 @@ Gelesen in: `regeln/mars.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `schule` | Schutzmagie | – | `regeln/brs_held.gd`, `regeln/kerbe.gd`, +1, Sim. |
-| `ruestung` | 2 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +2, Sim. |
+| `schule` | Schutzmagie | – | `regeln/brs_held.gd`, `regeln/kerbe.gd`, +2, Sim. |
+| `ruestung` | 2 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +3, Sim. |
 | `kosten` | 5 | – | `regeln/kerbe.gd`, `regeln/mars.gd`, Sim. |
 | `ab` | 25 | – | `regeln/brs_held.gd`, `regeln/mars.gd` |
 
@@ -429,7 +429,7 @@ Gelesen in: `regeln/mars.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `schule` | Heilmagie | – | `regeln/brs_held.gd`, `regeln/kerbe.gd`, +1, Sim. |
+| `schule` | Heilmagie | – | `regeln/brs_held.gd`, `regeln/kerbe.gd`, +2, Sim. |
 | `treffer` | 25 | – | `regeln/brs_kampf.gd`, `regeln/kerbe.gd`, +1, Sim. |
 | `runden` | 4 | – | `regeln/mars.gd`, Sim. |
 | `kosten` | 4 | – | `regeln/kerbe.gd`, `regeln/mars.gd`, Sim. |
