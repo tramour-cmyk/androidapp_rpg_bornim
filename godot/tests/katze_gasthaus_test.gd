@@ -30,7 +30,18 @@ func _initialize() -> void:
 	g.set_process(false)
 
 	pruefe(g.daten_ok, "Gasthausleben hat alle Daten sauber uebernommen")
-	pruefe(g.modell != null, "Katzenmodell gasthaus_katze.glb geladen")
+	pruefe(g.modell != null, "Katzenmodell gasthaus_katze.bin geladen")
+	# Chef 25.12. zu Testbuild 333 („Keine Katze“): das Modell wird als Rohdatei gelesen (modellspeicher.gd lade_neu). Ins Handy-Paket
+	# kommt eine Rohdatei nur, wenn Godot sie nicht importiert (kein glb, gltf: davon bleibt im Paket nur die importierte Szene) und
+	# wenn export_presets.cfg „include_filter“ sie nennt
+	var rel: String = Gasthausleben.DATEI.trim_prefix("res://")
+	var filter := ""
+	for z in FileAccess.get_file_as_string("res://export_presets.cfg").split("\n"):
+		if z.begins_with("include_filter="): filter = z.trim_prefix("include_filter=").strip_edges().trim_prefix("\"").trim_suffix("\"")
+	var im_filter := false
+	for m in filter.split(","):
+		if rel.match(m.strip_edges()): im_filter = true
+	pruefe(not rel.get_extension() in ["glb", "gltf"] and im_filter, "Katzenmodell %s kommt als Rohdatei ins Paket (include_filter: %s)" % [rel, filter])
 	var alle_clips_da: bool = g.anim != null
 	if alle_clips_da:
 		for c: String in Gasthausleben.CLIPS:
