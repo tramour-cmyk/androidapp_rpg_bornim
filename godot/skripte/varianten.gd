@@ -37,8 +37,8 @@ const V := {
 					"The road north is open, {name}. I'll keep watch here until you're back."
 				],
 				[
-					"Tipp: Im hohen Gras lauern Monster. Wer verletzt ist, bleibt auf dem Weg.",
-					"Tip: monsters lurk in the tall grass. If you're hurt, stay on the path."
+					"Im hohen Gras lauern Wölfe und Schlimmeres. Wer verletzt ist, bleibt auf dem Weg.",
+					"Wolves and worse lurk in the tall grass. If you're hurt, stay on the path."
 				]
 			],
 			[
@@ -47,8 +47,8 @@ const V := {
 					"Heading out again? Watch your back in the Whisperwood."
 				],
 				[
-					"Und denk dran: Im hohen Gras lauern Monster. Wenn du verletzt bist, bleib auf dem Weg.",
-					"And remember: monsters lurk in the tall grass. If you're hurt, stay on the path."
+					"Und denk dran: Im hohen Gras lauern Wölfe und Schlimmeres. Wenn du verletzt bist, bleib auf dem Weg.",
+					"And remember: wolves and worse lurk in the tall grass. If you're hurt, stay on the path."
 				]
 			]
 		]
@@ -121,8 +121,8 @@ const V := {
 					"The wolves come right up to the fence now. They never dared before."
 				],
 				[
-					"Erbeutest du im Wald Fleisch, brat es am Lagerfeuer. Nichts macht so stark.",
-					"If you take meat in the woods, roast it over a campfire. Nothing makes you stronger."
+					"Erbeutest du im Wald Fleisch, brat es am Lagerfeuer. Nichts bringt dich schneller wieder auf die Beine.",
+					"If you take meat in the woods, roast it over a campfire. Nothing puts you back on your feet faster."
 				]
 			],
 			[
@@ -235,14 +235,14 @@ const V := {
 		"v": [
 			[
 				[
-					"Was stehst du noch hier? Aldric wartet. Sein Haus liegt unten links am Dorfplatz.",
-					"What are you still standing around for? Aldric is waiting. His house is at the bottom left of the village square."
+					"Was stehst du noch hier? Aldric wartet. Sein Haus liegt am Südende des Dorfplatzes, auf unserer Seite.",
+					"What are you still standing around for? Aldric is waiting. His house is at the south end of the village square, on our side."
 				]
 			],
 			[
 				[
-					"Der Älteste hat schon nach dir gefragt. Unten links am Dorfplatz, {name}.",
-					"The Elder has been asking for you. Bottom left of the village square, {name}."
+					"Der Älteste hat schon nach dir gefragt. Am Südende des Dorfplatzes, {name}, auf unserer Seite.",
+					"The Elder has been asking for you. South end of the village square, {name}, on our side."
 				]
 			]
 		]
@@ -413,14 +413,14 @@ const V := {
 		"v": [
 			[
 				[
-					"Osric murmelt ein Gebet, und Wärme fließt in deine Glieder. Leben und Mana sind wieder voll.",
-					"Osric murmurs a prayer, and warmth flows into your limbs. Life and mana are full again."
+					"Osric murmelt ein Gebet, und Wärme fließt in deine Glieder. Die Wunden schließen sich, und die Kraft kehrt zurück.",
+					"Osric murmurs a prayer, and warmth flows into your limbs. Your wounds close, and your strength returns."
 				]
 			],
 			[
 				[
-					"Der Schmerz ebbt ab, als Osrics Hände über deine Wunden gleiten. Leben und Mana sind wieder voll.",
-					"The pain ebbs as Osric's hands pass over your wounds. Life and mana are full again."
+					"Der Schmerz ebbt ab, als Osrics Hände über deine Wunden gleiten. Die Kraft kehrt zurück.",
+					"The pain ebbs as Osric's hands pass over your wounds. Your strength returns."
 				]
 			]
 		]
@@ -502,8 +502,8 @@ const V := {
 					"Grak still lives, {name}. The Bloodfang Cave lies at the northern end of the Whisperwood."
 				],
 				[
-					"Bruder Osric heilt deine Wunden, und bei Thessa findest du gute Ausrüstung.",
-					"Brother Osric will heal your wounds, and Thessa has good equipment."
+					"Bruder Osric heilt deine Wunden, und Thessa hat im Kramladen, was man im Wald braucht.",
+					"Brother Osric will heal your wounds, and at her general store, Thessa has what you need for the woods."
 				]
 			],
 			[
@@ -523,8 +523,8 @@ const V := {
 		"v": [
 			[
 				[
-					"Grak ist besiegt, gut. Aber ohne Lyra ist nichts gewonnen. Sie muss noch in der Höhle sein.",
-					"Grak is defeated, good. But without Lyra nothing is won. She must still be in the cave."
+					"Grak ist tot, gut. Aber ohne Lyra ist nichts gewonnen. Sie muss noch in der Höhle sein.",
+					"Grak is dead, good. But without Lyra nothing is won. She must still be in the cave."
 				]
 			],
 			[
@@ -718,20 +718,20 @@ const V := {
 		"v": [
 			[
 				[
-					"Die hellgrünen Kräuter auf den Blumenwiesen: lauf einfach drüber, am nächsten Tag wachsen sie nach. Bring sie mir, dazu Fledermausflügel und Spinnendrüsen, dann braue ich dir Tränke für ein paar Münzen.",
-					"The light green herbs in the flower meadows: just walk over them, they grow back the next day. Bring them to me, with bat wings and spider glands, and I'll brew you potions for a few coins."
+					"Die hellgrünen Kräuter auf den Blumenwiesen: Nimm mit, was du findest, am nächsten Tag sind sie nachgewachsen. Bring sie mir, dazu Fledermausflügel und Spinnendrüsen, dann braue ich dir Tränke für ein paar Münzen.",
+					"The light green herbs in the flower meadows: take what you find, by the next day they will have grown back. Bring them to me, with bat wings and spider glands, and I'll brew you potions for a few coins."
 				]
 			],
 			[
 				[
-					"Hast du Kräuter dabei? Die hellgrünen von den Blumenwiesen; du läufst drüber, und morgen sind sie wieder da. Fledermausflügel und Spinnendrüsen nehme ich auch. Für ein paar Münzen braue ich dir Tränke daraus.",
-					"Got any herbs on you? The light green ones from the flower meadows; you walk over them, and tomorrow they're back. I'll take bat wings and spider glands too. For a few coins I'll brew you potions from them."
+					"Hast du Kräuter dabei? Die hellgrünen von den Blumenwiesen; nimm sie mit, morgen sind sie wieder da. Fledermausflügel und Spinnendrüsen nehme ich auch. Für ein paar Münzen braue ich dir Tränke daraus.",
+					"Got any herbs on you? The light green ones from the flower meadows; take them, and tomorrow they're back. I'll take bat wings and spider glands too. For a few coins I'll brew you potions from them."
 				]
 			],
 			[
 				[
-					"Pflück, was hellgrün auf den Blumenwiesen wächst; du musst nur drüberlaufen, es wächst über Nacht nach. Aus Kräutern, Fledermausflügeln und Spinnendrüsen braue ich dir Tränke, für ein paar Münzen.",
-					"Pick whatever grows light green in the flower meadows; you only have to walk over it, it grows back overnight. From herbs, bat wings and spider glands I'll brew you potions, for a few coins."
+					"Pflück, was hellgrün auf den Blumenwiesen wächst; am Morgen ist es wieder da. Aus Kräutern, Fledermausflügeln und Spinnendrüsen braue ich dir Tränke, für ein paar Münzen.",
+					"Pick whatever grows light green in the flower meadows; by morning it's back. From herbs, bat wings and spider glands I'll brew you potions, for a few coins."
 				]
 			]
 		]
