@@ -1688,7 +1688,8 @@ func _brs_wirke(f: Fighter, s: String, t) -> void:
 			else:
 				_say(fmt(X.MSG72_HEALS, lang, [f.name(lang), t.name(lang), n]), f.id, t.id, 0, null, false, false, "HEAL")
 		"Z_HAUT", "Z_BANN":
-			f.schutz += float(z.ruestung) * (1.0 + fert * float(k["ruestungsfertigkeit_im_abzug_je_punkt"]))
+			if s != "Z_BANN" or not f.bann_genutzt:     # Bannschild einmal je Kampf (aim_at): ein zweiter zählt nichts dazu
+				f.schutz += float(z.ruestung) * (1.0 + fert * float(k["ruestungsfertigkeit_im_abzug_je_punkt"]))
 			if s == "Z_BANN":
 				f.bann_genutzt = true
 		"Z_BEISTAND":
