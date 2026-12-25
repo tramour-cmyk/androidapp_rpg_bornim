@@ -64,20 +64,37 @@ static func wache(eltern: Node) -> Timer:
 	return t
 
 
-## kürzt jede zu lange Ablage auf Kopf plus angegebene Länge; gibt die Zahl der gekürzten zurück
+## kürzt jede zu lange Ablage auf Kopf plus angegebene Länge; gibt die Zahl der gekürzten zurück.
+## Rostock 25.12. (Build 333, A56: Ablage 19 Minuten lang „zu lang, verworfen“, trotz Zeitgeber): bis dahin schrieb heile eine
+## Nebendatei „.neu“ und benannte sie mit DirAccess.rename_absolute um. Das geht in Godot 4.7.2 immer über ACCESS_FILESYSTEM
+## (core/io/dir_access.cpp), auf Android also über DirAccessJAndroid und die Java-Schicht, nicht über DirAccessUnix wie alles andere
+## unter user:// (platform/android/os_android.cpp); der Rückgabewert blieb ungenutzt. Jetzt wird die Datei an Ort und Stelle
+## gekürzt (FileAccess.resize, unter user:// FileAccessUnix, ftruncate): keine Nebendatei, kein Umbenennen. Jeder Schritt steht
+## im Protokoll (Zeilen PIPELINEABLAGE), auch ein Fehlschlag.
 static func heile() -> int:
 	var n := 0
+	_reste_weg()
 	for a in ablagen():
 		if int(a[2]) <= KOPF or int(a[1]) <= int(a[2]): continue   # gültig, zu kurz (wird gerade geschrieben) oder fremd
-		var f := FileAccess.open(String(a[0]), FileAccess.READ)
-		if f == null: continue
-		var b := f.get_buffer(int(a[2]))
+		var f := FileAccess.open(String(a[0]), FileAccess.READ_WRITE)
+		if f == null:
+			print("PIPELINEABLAGE FEHLER öffnen %s: %s" % [String(a[0]).get_file(), error_string(FileAccess.get_open_error())])
+			continue
+		var e := f.resize(int(a[2]))
 		f.close()
-		if b.size() != int(a[2]): continue
-		var tmp := String(a[0]) + ".neu"
-		var w := FileAccess.open(tmp, FileAccess.WRITE)
-		if w == null: continue
-		w.store_buffer(b)
-		w.close()
-		if DirAccess.rename_absolute(tmp, String(a[0])) == OK: n += 1
+		if e == OK:
+			n += 1
+			print("PIPELINEABLAGE gekürzt %s: %d auf %d Byte" % [String(a[0]).get_file(), int(a[1]), int(a[2])])
+		else:
+			print("PIPELINEABLAGE FEHLER kürzen %s: %s" % [String(a[0]).get_file(), error_string(e)])
 	return n
+
+
+## räumt Nebendateien „.neu“ der früheren Fassung weg (bleiben liegen, wo das Umbenennen scheiterte)
+static func _reste_weg() -> void:
+	var d := DirAccess.open(ORDNER)
+	if d == null: return
+	for r in d.get_files():
+		if not (r.begins_with("pipelines.") and r.ends_with(".cache.neu")): continue
+		var e := d.remove(r)
+		print("PIPELINEABLAGE Rest %s: %s" % [r, "gelöscht" if e == OK else "FEHLER " + error_string(e)])
