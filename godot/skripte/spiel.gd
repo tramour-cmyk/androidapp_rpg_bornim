@@ -401,7 +401,7 @@ func _tippen(sp: Vector2) -> void:
 			held.geh_zu(karte.kachel_pos(n) if n.x >= 0 else wer.position)
 		return
 	var p = kamera.boden(sp)
-	if p == null: return
+	if p == null: _fehl_tipp(sp, alt); return   # unter dem Tipp liegt kein Boden
 	var b := karte.pos_kachel(p)
 	if karte.begehbar(b):
 		if not held.geh_zu(p): _fehl_tipp(sp, alt)   # kein Weg dorthin (WorldScreen route == null)

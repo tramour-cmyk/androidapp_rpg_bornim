@@ -34,10 +34,22 @@ func suche(spiel, gesperrt: bool) -> Array:
 				return [t, sp]
 	return []
 
+## Baudaten, ohne die im Dorf weder Held noch Leute stehen (frischer Stand ohne Bau, Gemini 25.12. unter Linux: 0 Leute, Fall 2 rot)
+const BAUDATEN := ["res://daten/held.bin", "res://daten/held-info.json", "res://daten/dorf.bin", "res://daten/dorf-info.json"]
+
 func _lauf() -> void:
+	var fehlt := BAUDATEN.filter(func(d): return not FileAccess.file_exists(d))
+	if not fehlt.is_empty():
+		print("KEINWEG Daten fehlen, Test nicht gelaufen (erst bauen): %s" % ", ".join(fehlt))
+		quit(2)
+		return
 	var spiel = load("res://spiel.tscn").instantiate()
 	root.add_child(spiel)
 	for i in 5: await process_frame
+	if spiel.leute.get_child_count() == 0:
+		print("KEINWEG Daten fehlen, Test nicht gelaufen (erst bauen): keine Leute im Dorf")
+		quit(2)
+		return
 	var kw: KeinWeg = spiel.kein_weg
 	ok("Daten gelesen", KeinWeg.zahl("dauer_s") > 0.0 and KeinWeg.zahl("arm_dp") > 0.0, "dauer_s %s" % KeinWeg.zahl("dauer_s"))
 	ok("am Anfang kein Kreuz", not kw.visible and kw.rest == 0.0)
@@ -86,7 +98,7 @@ func _lauf() -> void:
 		var wer = spiel.leute.get_child(0) if spiel.leute.get_child_count() > 0 else null
 		spiel.ziel_person = wer
 		spiel._tippen(zu[1])
-		ok("Fall 2 Wand im Gang zur Person: Ziel bleibt", wer != null and spiel.ziel_person == wer)
+		ok("Fall 2 Wand im Gang zur Person: Ziel bleibt", is_instance_valid(wer) and spiel.ziel_person == wer, "%d Leute" % spiel.leute.get_child_count())
 		ok("Fall 2: Weg bleibt", spiel.held.weg == weg_vor)
 		spiel.ziel_person = null
 		# Fall 3: unterwegs, Tipp auf eine begehbare Kachel ohne Weg dorthin
@@ -101,6 +113,17 @@ func _lauf() -> void:
 			spiel.ziel_stoss = Vector2i(-1, -1)
 		else:
 			ok("Fall 3: Insel auf der Karte", false, "keine begehbare Kachel ohne Weg gefunden")
+		# Fall 4 (Gemini): Tipp, unter dem kein Boden liegt (Blick waagerecht: kamera.boden gibt null), im Gang zur Tür
+		var kam: Kamera = spiel.kamera
+		var lage := kam.global_transform
+		kam.rotation.x = 0.0
+		var mitte: Vector2 = root.get_visible_rect().size * 0.5
+		ok("Fall 4: unter dem Tipp-Punkt liegt kein Boden", kam.boden(mitte) == null and spiel.person_bei(mitte) == null)
+		spiel.ziel_stoss = Vector2i(3, 3)
+		spiel._tippen(mitte)
+		kam.global_transform = lage
+		ok("Fall 4 Tipp ohne Boden: Ziel und Weg bleiben, Kreuz steht", spiel.ziel_stoss == Vector2i(3, 3) and spiel.held.weg == weg_vor and kw.wo == mitte and kw.rest > 0.0, str(spiel.ziel_stoss))
+		spiel.ziel_stoss = Vector2i(-1, -1)
 		# ohne Fehl-Tipp wie bisher: ein neuer gültiger Tipp ersetzt den Gang
 		spiel.ziel_stoss = Vector2i(3, 3)
 		spiel._tippen(frei[1])
