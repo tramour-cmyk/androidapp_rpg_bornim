@@ -450,7 +450,7 @@ static func eigene_haut(fi) -> bool:
 ## Kandidaten „Pro_…“ aus der UAL Pro), übertragen wie HeldFigur.bewegungen. Fehlen die Dateien (Bau ohne Kaufmodelle) oder
 ## steht ALTHELD=1, bleibt der bisherige Held (held.bin).
 const KAMPF_BEW := "res://daten/kampf-bewegungen.bin"
-const KAMPF_SCHLEIFEN := ["Kampfstehen", "P1_IdleCombat", "Pro_Sword_Idle", "SS_IdleCombat", "SS_WalkForward", "SS_RunForward", "SS_WalkBackwards"]
+const KAMPF_SCHLEIFEN := ["Kampfstehen", "P1_IdleCombat", "Pro_Sword_Idle", "SS_IdleCombat", "SS_WalkForward", "SS_RunForward", "SS_WalkBackwards", "Bogen_ruhe", "Bogen_zielen", "Bogen_ruhe_pfeil"]
 ## 406: was held_kampf.py zu den Bewegungen misst (Tempo von Gehen und Rennen, Griff von Schild und Schwert, Aufschlag)
 const KAMPF_INFO := "res://daten/kampf-bewegungen.json"
 ## 438a: Sturz_<lage> und Auf_<lage> des Kaufhelden (sturz_kampf.py), Waffe und Schild schon beim Bau vom Körper freigerechnet
@@ -1399,6 +1399,9 @@ func _play(name: String, blend := 0.15) -> void:
 		# sprang sie mit der kurzen Blende (0,03–0,08 s). Die Paraden P1_ beginnen schon in der neuen Haltung
 		if anim.current_animation == "P1_IdleCombat" and not name.begins_with("P1_"):
 			blend = maxf(blend, float(_parade_gegner_regel().get("held_stand_blende_s", 0.0)))
+		elif anim.current_animation == "Bogen_ruhe" and not name.begins_with("Bogen_") and not name.begins_with("Schuss_"):
+			# Aus der aufrechten Bogen-Ruhe in Kampfstehen-basierte Bewegungen (Treffer, Ausweichen, Sturz) weich überblenden
+			blend = maxf(blend, 0.15)
 		anim.play(name, blend, float(tempo.get(name, 1.0)))
 
 
@@ -1407,7 +1410,7 @@ func _play(name: String, blend := 0.15) -> void:
 ## Ruhebewegung der UAL (Idle_Loop, aus ihr Kampfstehen in kampf.py) atmet selbst zweimal in 2,5 s (Schulter 2,1 cm, Kopf 4°; gemessen
 ## 01.11.), beide Helden im Gleichtakt: in den Ruhebewegungen des Kampfs bleibt darum ihr erstes Bild stehen (_ohne_atem), das auch
 ## Anfang und Ende jeder Kampfbewegung ist, und nur die Schicht atmet.
-const ATEM_RUHE := ["Kampfstehen", "P1_IdleCombat", "Stehen", "SS_IdleCombat"]
+const ATEM_RUHE := ["Kampfstehen", "P1_IdleCombat", "Stehen", "SS_IdleCombat", "Bogen_ruhe"]
 var atem = null
 
 func _atem_an() -> void:
@@ -1581,6 +1584,28 @@ func _gang_ss(nm: String) -> String:
 
 var _schleifen := 0     # 453 r3: wie oft die Grundschleife neu begann (Versatz je Wolf, für Prüfläufe fest)
 
+## Ruhe mit Bogen (Stuttgart 24.12., bericht_ruhe.md): Kaufheld (kein Gegner/Späher) mit geladenem Bogen_ruhe und echtem Bogen in der
+## Hand (ohne Schild, keine Armbrust und nicht ohne Waffenmodell)
+func _bogen_ruhe() -> bool:
+	if not kauf or fighter.monster != null or anim == null or not anim.has_animation("Bogen_ruhe") or _schild() != "":
+		return false
+	var main := _waffe_id()
+	return main != "" and _waffenhand() == "L" and not main.contains("crossbow")
+
+
+## Grundhaltung dieser Figur (gleiche Rangfolge wie _idle; für _drehe_vor und _steht_nach, damit kein Bogen-Träger in SS_IdleCombat fällt)
+func _grund_name() -> String:
+	if _ss():
+		return "SS_IdleCombat"
+	if _einhand_ohne_schild():
+		return "P1_IdleCombat"
+	if _bogen_ruhe():
+		return "Bogen_ruhe"
+	if kauf and anim and anim.has_animation("Kampfstehen") and not _stab():
+		return "Kampfstehen"
+	return "Hocke" if pouncing else "Stehen"
+
+
 func _idle() -> void:
 	if down or liegt_lage != "":
 		return
@@ -1598,6 +1623,9 @@ func _idle() -> void:
 		return
 	if _einhand_ohne_schild():
 		_play("P1_IdleCombat", 0.2)
+		return
+	if _bogen_ruhe():
+		_play("Bogen_ruhe", 0.2)
 		return
 	if kauf and anim and anim.has_animation("Kampfstehen") and not _stab():
 		# 403: die Klinge liegt im Faustloch wie in kampf.py; in Stehen (UAL) zeigte sie waagerecht nach vorn auf Hüfthöhe
@@ -2097,7 +2125,7 @@ func _schritt_sync(dt: float) -> void:
 var wende := ""
 var wende_start := 0.0
 var _wende_kurve = null     # Leute.kauf_wende(anim), einmal je Figur
-const PARTEI_GRUND := ["SS_IdleCombat", "P1_IdleCombat", "Kampfstehen", "Stehen", "Pro_Sword_Idle"]
+const PARTEI_GRUND := ["SS_IdleCombat", "P1_IdleCombat", "Kampfstehen", "Stehen", "Pro_Sword_Idle", "Bogen_ruhe"]
 ## 2179: Grad je Sekunde, mit denen Held und Gefährten zu einer neuen Richtung drehen (Losgehen, Ausholen): bei 30 Bildern/s 12° je Bild
 const PARTEI_DREH_DPS := 360.0
 ## 2179: so schnell dreht die Partei vor dem Losgehen mit der Drehbewegung (Spitze der weichen Wende, drehen_15894: 135°/s)
@@ -2132,10 +2160,14 @@ func _drehe_vor(dir: Vector3, t: float) -> void:
 	anim.play(n, Leute.WENDE_BLEND * (maxf(takt, 1.0) if anim.current_animation == "P1_IdleCombat" else 1.0))
 	anim.seek(0.0, true)
 	anim.speed_scale = takt
-	for g in PARTEI_GRUND:     # 2199: endet die Wende vor dem nächsten Tun, steht er in der Grundhaltung, nicht ohne Bewegung
-		if anim.has_animation(g):
-			anim.queue(g)
-			break
+	var grund_vor := _grund_name()
+	if anim.has_animation(grund_vor):     # 2199: endet die Wende vor dem nächsten Tun, steht er in der eigenen Grundhaltung (nicht pauschal SS_IdleCombat)
+		anim.queue(grund_vor)
+	else:
+		for g in PARTEI_GRUND:
+			if anim.has_animation(g):
+				anim.queue(g)
+				break
 func _wende_da() -> bool:
 	if _wende_kurve == null:
 		_wende_kurve = Leute.kauf_wende(anim) if anim != null else {}
@@ -4128,7 +4160,8 @@ func strike(other, e: Dictionary) -> int:
 		# fliegt beim Lösen (kampf_ui.gd _pfeil_flug)
 		_schnaufen(0.6)
 		_face_klein(other.position - position)
-		_play("Stehen", 0.1)
+		if not (schuss == schuss_held and _bogen_ruhe()):     # Späher (schuss.gd) braucht Stehen; Bogen-Held bleibt bei verzögertem Schuss in Bogen_ruhe
+			_play("Stehen", 0.1)
 		schuss.schiessen(other.position + Vector3.UP * (other.head().y - other.position.y) * 0.7)
 		if not schuss.fertig.is_connected(_schuss_fertig):
 			schuss.fertig.connect(_schuss_fertig)
@@ -9363,7 +9396,8 @@ func _steht_nach(s: float) -> void:
 				atem.tief_glatt = 0.0     # der Atem setzt weich wieder ein (atem.gd TIEF_S)
 				atem.active = true
 				atem.anstrengen(1.0)
-			_play("SS_IdleCombat", float(sturz_regel.get("blende_stand_s", 0.2)))
+			var stand_nm := _grund_name()
+			_play(stand_nm if anim and anim.has_animation(stand_nm) else "SS_IdleCombat", float(sturz_regel.get("blende_stand_s", 0.2)))
 			if platz_nach_liegen != Vector3.INF:
 				glide_to(platz_nach_liegen)
 		platz_nach_liegen = Vector3.INF)
