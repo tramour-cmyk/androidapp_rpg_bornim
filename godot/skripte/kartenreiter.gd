@@ -52,10 +52,10 @@ static func bild(name: String) -> Texture2D:
 # 62g: Handschrift der Ortsnamen auf der Landkarte (Fondamento, OFL; daten/fondamento.ttf, eingecheckt, 870.9)
 static func hand() -> Font:
 	if _hand == null:
-		var roh := FileAccess.get_file_as_bytes("res://daten/fondamento.ttf")
-		if roh.is_empty(): return Stil.schrift()
-		_hand = FontFile.new()
-		_hand.data = roh
+		# Testbuild 333 (Mainz 25.12.): ueber den Import laden wie Alegreya (544); roh gelesen fehlte die Datei im Handy-Paket,
+		# dort liegt nur die importierte Schrift, und die Ortsnamen standen still in der Ersatzschrift
+		_hand = load("res://daten/fondamento.ttf") as FontFile
+		if _hand == null: return Stil.schrift()
 	return _hand
 
 ## 505 (62c, MapInk.render): ein Wald zeigt nur, was der Held gesehen hat (Nebel.lade: Zustand.erkundet je Kachel), der Rest

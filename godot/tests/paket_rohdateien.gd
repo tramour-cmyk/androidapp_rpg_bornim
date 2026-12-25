@@ -7,14 +7,17 @@ extends SceneTree
 # 2. eine Datei, die Godot importiert (IMPORT), liegt im Paket nur importiert: sie darf nicht roh gelesen werden (ROH_LESER),
 #    weder in der Zeile selbst noch ueber den Namen, dem der Pfad in der Zeile zugewiesen wird;
 # 3. jede andere Datei, die keine Godot-Ressource ist (RESSOURCE), kommt nur ueber „include_filter“ ins Paket.
-# Grenzen: Pfade ohne Endung (zusammengesetzt aus Teilen) und Pfade, die erst ueber mehrere Namen zum Leser wandern, sieht der
-# Test nicht.
+# Zwei Grenzen, die der Test nicht sieht:
+# a) zusammengesetzte Pfade: ein Pfad ohne Endung im Text (Ordner und Name erst zur Laufzeit zusammengesetzt) wird uebergangen;
+# b) weitergereichte Namen: der Pfad wandert ueber mehr als einen Namen oder ueber einen Aufruf zum Leser (Regel 2 folgt nur dem
+#    Namen aus der Zeile des Pfads innerhalb derselben Datei).
+# Schliesst die Luecke von schrift_544 (das rohes Lesen einer Schrift aus daten/ erlaubt): Regel 2 gilt in jedem Ordner.
 # Aufruf: im Ordner godot mit -s res://tests/paket_rohdateien.gd
 
 const ORDNER_AUS: Array[String] = ["tests", "probe", "addons", ".godot"]
 const RESSOURCE: Array[String] = ["gd", "tscn", "tres", "res", "scn", "gdshader", "gdshaderinc", "json"]
 const IMPORT: Array[String] = ["glb", "gltf", "fbx", "obj", "png", "jpg", "jpeg", "webp", "svg", "exr", "hdr", "ttf", "otf", "woff", "woff2", "ogg", "wav", "mp3"]
-const ROH_LESER: Array[String] = ["FileAccess.", "append_from_file"]
+const ROH_LESER: Array[String] = ["FileAccess.", "append_from_file", "load_dynamic_font"]
 
 var fehler := 0
 var pfade := 0
