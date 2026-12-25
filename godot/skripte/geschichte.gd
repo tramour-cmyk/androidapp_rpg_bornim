@@ -73,7 +73,9 @@ const RUF_GRUSS_STATT := {"thessa": ["504.thessa.gruss"], "borin": ["504.borin"]
 	"morwen": ["504.morwen.wieder", "504.morwen.wieder.danach"], "jorin": ["504.jorin.vor", "504.jorin.offen", "504.jorin.danach"]}
 const HERBALIST_HERBS := {"de": "Auf den bunten Blumenwiesen im Wald wachsen Heilkräuter – achte auf die hellgrünen Pflanzen und lauf einfach darüber. Was du pflückst, wächst am nächsten Tag nach. Bring sie mir, dann braue ich dir Tränke für ein paar Münzen. Fledermausflügel und Spinnendrüsen nehme ich auch.", "en": "Healing herbs grow in the colorful flower meadows of the forest – look for the light green plants and just walk over them. What you pick grows back the next day. Bring them to me and I'll brew you potions for a few coins. I'll take bat wings and spider glands too."}
 ## 161 Schritt 1: Ladenvorräte (früher Konstanten *_STOCK) stehen im Gegenstandskatalog „bezug“ (Katalog.laden)
-const CHAPTER_END_TEXT := {"de": "Bornim feiert bis tief in die Nacht. Das Sonnenamulett ist zurück in Bornim, und Schwester Lyra ist in Sicherheit.\n\nDoch der Brief mit dem grauen Siegel lässt dich nicht los. Wer ist der Graue Prophet? Und was ist der Tag der Asche?\n\nENDE VON KAPITEL 1\n\nDu kannst weiterspielen, Monster jagen und deinen Helden verbessern.", "en": "Bornim celebrates late into the night. The Sun Amulet is back in Bornim, and Sister Lyra is safe.\n\nBut the letter with the gray seal won't leave your mind. Who is the Gray Prophet? And what is the Day of Ashes?\n\nEND OF CHAPTER 1\n\nYou can keep playing, hunt monsters and improve your hero."}
+const ALDRIC_AUGE := ["Ein graues Auge … wie auf dem Fetzen, den Jorin mir vom Steinkreis brachte. Dann war er schon hier, ganz nah bei Bornim.", "A gray eye… like the one on the rag Jorin brought me from the standing stones. Then he was already here, right on Bornim's doorstep."]   # [41.aldric.auge]
+const GWENNA_RING := ["Ich trag den Ring jetzt an einer Schnur. An meiner Hand ist er mir zu kalt.", "I wear the ring on a cord now. On my hand it feels too cold."]   # [k1r.gwenna.ring]
+const CHAPTER_END_TEXT := {"de": "Bornim feiert bis tief in die Nacht. Das Sonnenamulett ist zurück in Bornim, und Schwester Lyra ist in Sicherheit.\n\nDoch der Brief mit dem grauen Siegel lässt dich nicht los. Wer ist der Graue Prophet? Und was ist der Tag der Asche?\n\nENDE VON KAPITEL 1\n\nDu kannst weiterspielen. Dein Held und dein Spielstand gehen mit in Kapitel 2, wenn sich der Weg nach Süden öffnet.", "en": "Bornim celebrates late into the night. The Sun Amulet is back in Bornim, and Sister Lyra is safe.\n\nBut the letter with the gray seal won't leave your mind. Who is the Gray Prophet? And what is the Day of Ashes?\n\nEND OF CHAPTER 1\n\nYou can keep playing. Your hero and your saved game will carry over into Chapter 2, once the road south opens."}
 
 static func gespraech(id: String, s: Zustand) -> Array:
 	var k := Skript.new()
@@ -89,7 +91,7 @@ static func gespraech(id: String, s: Zustand) -> Array:
 			elif not s.has(CHAPTER1_DONE):
 				k.variante(s, "504.jorin.offen", jorin, [["Der Älteste hat mir Bescheid gegeben. Viel Glück da draußen, {name}!", "The Elder told me about you. Good luck out there, {name}!"], ["Tipp: Im hohen Gras lauern Monster. Bleib auf dem Weg, wenn du verletzt bist.", "Tip: monsters lurk in the tall grass. Stay on the path when you're hurt."]])
 			else:
-				k.variante(s, "504.jorin.danach", jorin, [["Seit du Grak besiegt hast, schlafe ich wieder ruhig. Danke, {name}!", "Since you beat Grak, I've been sleeping soundly again. Thanks, {name}!"]])
+				k.variante(s, "504.jorin.danach", jorin, [["Grak ist tot, und der Nordweg ist still. Ich trau der Stille nicht. Danke trotzdem, {name}.", "Grak is dead, and the north road is quiet. I don't trust the quiet. Thanks all the same, {name}."]])
 		"pim":
 			if not s.has(CHAPTER1_DONE) and not pim_daheim(s):
 				k.variante(s, "504.pim.vor", pim, [["Papa sagt, Goblins haben Angst vor Feuer! Stimmt das?", "Dad says goblins are scared of fire! Is that true?"], ["Thessa verkauft Brandflaschen. Damit kann man sogar zaubern, ohne Magier zu sein!", "Thessa sells firebottles. You can do magic with them without even being a wizard!"]])
@@ -102,17 +104,19 @@ static func gespraech(id: String, s: Zustand) -> Array:
 			if not s.has(CHAPTER1_DONE):
 				k.variante(s, "504.bram.vor", bram, [["Das Korn steht gut dieses Jahr. Wenn nur die Wölfe nicht wären – letzte Woche haben sie mir zwei Hühner geholt.", "The grain is doing well this year. If only it weren't for the wolves – last week they took two of my hens."], ["Wenn du im Wald Fleisch erbeutest: Am Lagerfeuer gebraten schmeckt es am besten. Und es macht stark!", "If you get meat in the forest, roast it over a campfire – that's when it tastes best. And it makes you strong!"]])
 			else:
-				k.variante(s, "504.bram.danach", bram, [["Seit die Goblins fort sind, schlafen sogar meine Hühner wieder ruhig.", "Now that the goblins are gone, even my hens sleep soundly again."]])
+				k.variante(s, "504.bram.danach", bram, [["Die Goblins sind fort. Ich schlaf trotzdem mit der Axt neben dem Bett.", "The goblins are gone. I still sleep with the axe beside the bed."]])
 		"liska":
 			if not s.has(CHAPTER1_DONE):
 				k.variante(s, "504.liska.vor", liska, [["Bei dem Wetter trocknet die Wäsche im Nu. Hast du schon Thessas neue Ware gesehen?", "In this weather the laundry dries in no time. Have you seen Thessa's new goods yet?"], ["Auf dem Markt am Brunnen gibt es frisches Obst. Und die Kräuterstände riechen herrlich.", "There's fresh fruit at the market by the well. And the herb stalls smell wonderful."]])
 			else:
-				k.variante(s, "504.liska.danach", liska, [["Ganz Bornim spricht von dir! Ich habe gehört, du hast Grak mit bloßen Händen besiegt.", "All of Bornim is talking about you! I heard you beat Grak with your bare hands."]])
+				k.variante(s, "504.liska.danach", liska, [["Ganz Bornim spricht von dir. Die Hälfte davon stimmt nicht, und die andere Hälfte will keiner glauben.", "All of Bornim is talking about you. Half of it isn't true, and nobody wants to believe the other half."]])
 		"gwenna":
 			if not s.has(CHAPTER1_DONE):
-				k.variante(s, "504.gwenna.vor", gwenna, [["Früher konnte man nachts in Ruhe fischen. Jetzt heulen die Wölfe bis zum Morgengrauen.", "We used to fish here in peace at night. Now the wolves howl until dawn."]])
+				k.variante(s, "504.gwenna.vor", gwenna, [["Früher konnte man nachts in Ruhe fischen. Jetzt liegt das Boot meines Mannes am Ufer, und die Wölfe heulen bis zum Morgengrauen.", "We used to fish here in peace at night. Now my husband's boat lies on the bank, and the wolves howl until dawn."]])
+				# [k1r.gwenna.ring]: ist der Ring abgegeben, ersetzt der Ruf-Gruß (ruf_einbauen) die Zeile davor; die Ring-Zeile folgt als eigene Zeile
+				if Auftraege.erledigt(s, Auftraege.von("ring")): k.say(gwenna, GWENNA_RING[0], GWENNA_RING[1])
 			else:
-				k.variante(s, "504.gwenna.danach", gwenna, [["Der Held von Bornim! Ich hab's ja immer gewusst.", "The hero of Bornim! I always knew it."]])
+				k.variante(s, "504.gwenna.danach", gwenna, [["Grak ist tot, sagen sie. Das bringt mir meinen Mann nicht zurück. Aber es kommt kein anderer mehr so ums Leben.", "Grak is dead, they say. That won't bring my husband back. But no one else will die the way he did."]])
 		"rowena":
 			if not s.has(QUEST_STARTED):
 				k.variante(s, "504.rowena.vor", rowena, [["Ältester Aldric wartet auf dich. Sein Haus liegt unten links am Dorfplatz.", "Elder Aldric is waiting for you. His house is at the bottom left of the village square."]])
@@ -125,7 +129,7 @@ static func gespraech(id: String, s: Zustand) -> Array:
 				k.variante(s, "504.rowena.lager", rowena, [["Ein Lager im Süden? Die Fuhrleute meiden die Südstraße seit dem Frühjahr. Jetzt weiß ich vielleicht, warum.", "A camp in the south? The carters have avoided the south road since spring. Now I may know why."]])
 				counter(k, s)
 			else:
-				k.variante(s, "504.rowena.held", rowena, [["Für den Helden von Bornim geht das Bier heute aufs Haus!", "Drinks are on the house for the hero of Bornim tonight!"]])
+				k.variante(s, "504.rowena.held", rowena, [["Dein Bier geht heute aufs Haus, {name}. Trink. Ob es was zu feiern gibt, weiß ich noch nicht.", "Your beer's on the house today, {name}. Drink. Whether there's anything to celebrate, I don't know yet."]])
 				counter(k, s)
 		"borin":
 			k.variante(s, "504.borin", borin, [["Hrmpf. Ein Zwerg weiß so etwas: Skelette hassen Wuchtwaffen!", "Hrmph. A dwarf knows these things: skeletons hate bludgeoning weapons!"], ["Streitkolben, Hammer, sogar ein Stab – das zerschmettert ihre Knochen. Und heiliges Licht verbrennt alles Untote.", "Mace, hammer, even a staff will shatter their bones. And holy light burns all undead."]])
@@ -213,7 +217,7 @@ static func gespraech(id: String, s: Zustand) -> Array:
 				if s.anzahl("grak_key") > 0: k.take("grak_key")
 				k.ereignis("ketten")   # 1144: mit der Zeile klirren die Ketten, Lyra reibt die Handgelenke, die Arme sinken
 				k.narrate("Der Schlüssel dreht sich schwer. Die Ketten fallen klirrend zu Boden.", "The key turns stiffly. The chains fall clattering to the floor.")
-				k.say(lyra, "Du hast Grak besiegt! Ich bin Lyra, Priesterin des Morgenlichts.", "You defeated Grak! I'm Lyra, priestess of the Dawnlight.")
+				k.say(lyra, "Du hast Grak besiegt … Dich kenne ich nicht. Ich bin Lyra, Priesterin im Tempel des Morgenlichts in Bornim.", "You defeated Grak… I don't know your face. I'm Lyra, priestess at the Temple of the Dawnlight in Bornim.")
 				k.say(lyra, "Sie wollten mich und das Amulett zu jemandem bringen … zum »Grauen Propheten«.", "They were going to take me and the amulet to someone… to the “Gray Prophet”.")
 				k.say(lyra, "Ich kehre sofort zum Tempel zurück. Bitte bring das Amulett zu Ältestem Aldric!", "I'll return to the temple at once. Please take the amulet to Elder Aldric!")
 				k.say(lyra, "Nimm dieses Weihwasser. Gegen Untote wirkt es Wunder.", "Take this holy water. It works wonders against the undead.")
@@ -468,7 +472,7 @@ static func ausloeser(karte_id: String, t: Vector2i, s: Zustand) -> Array:
 # Gasthaus beim Betreten (Story.inn onEnter): Rowena weckt den Helden; der Tipp zur Steuerung (280; 663: nur Touch)
 static func intro(k: Skript, s: Zustand) -> void:
 	if s.has(INTRO_DONE): return
-	k.say(rowena, "Na, endlich wach, {name}? Du hast geschlafen wie ein Stein.", "Well, finally awake, {name}? You slept like a log.")
+	k.say(rowena, "Na, endlich wach, {name}? Für einen, der nur eine Nacht bleiben wollte, hast du geschlafen wie ein Stein.", "Well, finally awake, {name}? For someone who only meant to stay one night, you slept like a log.")
 	k.say(rowena, "Schlimme Zeiten sind das. Seit Wochen überfallen Goblins die Händler auf der Waldstraße.", "These are dark times. For weeks, goblins have been raiding the merchants on the forest road.")
 	k.say(rowena, "Und letzte Nacht haben sie Schwester Lyra aus dem Tempel verschleppt – und das heilige Sonnenamulett gleich mit!", "And last night they dragged Sister Lyra out of the temple, and took the holy Sun Amulet too!")
 	k.say(rowena, "Ältester Aldric sucht verzweifelt nach Hilfe. Sein Haus liegt unten links am Dorfplatz. Geh zu ihm!", "Elder Aldric is desperate for help. His house is at the bottom left of the village square. Go and see him!")
@@ -601,6 +605,8 @@ static func elder_talk(k: Skript, s: Zustand) -> void:
 		k.say(aldric, "{name}! Lyra ist zurück, und du bringst das Sonnenamulett! Du hast es tatsächlich geschafft!", "{name}! Lyra is back, and you've brought the Sun Amulet! You actually did it!")
 		k.take("sun_amulet")
 		k.say(aldric, "Und was ist das für ein Brief? … Ein graues Auge als Siegel.", "And what is this letter? …Sealed with a gray eye.")
+		# [41.aldric.auge]: nur wenn Jorins Auftrag „Feuer am Steinkreis“ abgegeben ist
+		if Auftraege.erledigt(s, Auftraege.von("stones")): k.say(aldric, ALDRIC_AUGE[0], ALDRIC_AUGE[1])
 		k.say(aldric, "»Bringt mir das Amulett und die Priesterin. Der Tag der Asche naht. – Der Graue Prophet«", "“Bring me the amulet and the priestess. The Day of Ashes approaches. – The Gray Prophet”")
 		k.say(aldric, "Der Graue Prophet … ich dachte, das sei nur eine Geschichte, um Kinder zu erschrecken.", "The Gray Prophet… I thought that was just a tale to frighten children.")
 		k.say(aldric, "Wenn er hinter all dem steckt, war Grak erst der Anfang. Nimm diesen Ring. Er hat schon meinem Vater gute Dienste geleistet.", "If he is behind all this, Grak was only the beginning. Take this ring. It served my father well.")

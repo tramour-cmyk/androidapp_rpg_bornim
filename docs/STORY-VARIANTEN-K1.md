@@ -23,7 +23,7 @@ Vorschlag Homer, 03.11.; Vorgang 504 (Chef 03.11., 07:52: „Mindestens 3 … Le
 3. Wieder hinaus? Pass im Flüsterwald auf deinen Rücken auf. / Und denk dran: Im hohen Gras lauern Monster. Wenn du verletzt bist, bleib auf dem Weg. — EN: Heading out again? Watch your back in the Whisperwood. / And remember: monsters lurk in the tall grass. If you're hurt, stay on the path.
 
 `[504.jorin.danach]` (Kapitel 1 abgeschlossen)
-1. bisher: „Seit du Grak besiegt hast, schlafe ich wieder ruhig …“
+1. „Grak ist tot, und der Nordweg ist still. Ich trau der Stille nicht. Danke trotzdem, {name}.“ (Chef 25.12.; Wortlaut und Englisch in `STORY-K1-RELEASE.md` Abschnitt 1)
 2. Der Nordweg ist ruhig, seit Grak gefallen ist. So ruhig wie lange nicht. — EN: The north road has been quiet since Grak fell. Quieter than it's been in a long time.
 3. Wenn noch einmal etwas aus dem Wald kommt, stehe ich hier. Aber ich bin froh, wenn du dann nicht weit bist, {name}. — EN: If anything comes out of those woods again, I'll be standing right here. But I'll be glad if you're not far off, {name}.
 
@@ -44,7 +44,7 @@ Vorschlag Homer, 03.11.; Vorgang 504 (Chef 03.11., 07:52: „Mindestens 3 … Le
 3. Ich mähe nur noch bei Tag. Nachts gehört der Acker den Wölfen. / Fleisch aus dem Wald brätst du am besten gleich am Lagerfeuer. Dann gibt es dir Kraft. — EN: I only mow by day now. At night the field belongs to the wolves. / Meat from the woods is best roasted right there over a campfire. Then it gives you strength.
 
 `[504.bram.danach]`
-1. bisher: „Seit die Goblins fort sind, schlafen sogar meine Hühner …“
+1. „Die Goblins sind fort. Ich schlaf trotzdem mit der Axt neben dem Bett.“ (Chef 25.12.; Wortlaut und Englisch in `STORY-K1-RELEASE.md` Abschnitt 1)
 2. Die Goblins sind fort, die Wölfe nicht. Aber die kenne ich wenigstens. — EN: The goblins are gone, the wolves aren't. But at least I know those.
 3. Ein Held auf meinem Acker. Mein Vater hätte mir das nie geglaubt. — EN: A hero in my field. My father would never have believed it.
 
@@ -54,17 +54,17 @@ Vorschlag Homer, 03.11.; Vorgang 504 (Chef 03.11., 07:52: „Mindestens 3 … Le
 3. Die Wäsche flattert, die Leute tratschen. Das Übliche. / Wenn du was Frisches brauchst: Obst gibt's am Brunnen. Und Thessa hat neue Ware. — EN: The laundry flaps, people gossip. The usual. / If you need something fresh: there's fruit by the well. And Thessa has new goods.
 
 `[504.liska.danach]`
-1. bisher: „Ganz Bornim spricht von dir! … mit bloßen Händen besiegt.“
+1. „Ganz Bornim spricht von dir. Die Hälfte davon stimmt nicht, und die andere Hälfte will keiner glauben.“ (Chef 25.12.; Wortlaut und Englisch in `STORY-K1-RELEASE.md` Abschnitt 1)
 2. Erzähl, {name}! Stimmt es, dass Grak zwei Köpfe größer war als du? — EN: Tell me, {name}! Is it true Grak was two heads taller than you?
 3. Die Leute reden nur noch von dir. Und ein paar flüstern, die Goblins kommen wieder. — EN: People talk of nothing but you. And a few whisper that the goblins will come back.
 
 `[504.gwenna.vor]`
-1. bisher: „Früher konnte man nachts in Ruhe fischen …“
+1. „Früher konnte man nachts in Ruhe fischen. Jetzt liegt das Boot meines Mannes am Ufer, und die Wölfe heulen bis zum Morgengrauen.“ (Chef 25.12.; Wortlaut und Englisch in `STORY-K1-RELEASE.md` Abschnitt 1)
 2. Heute wieder nichts gefangen. Die Fische sind so still wie das ganze Dorf. — EN: Caught nothing again today. The fish are as quiet as the whole village.
 3. Seit mein Mann fort ist, sitze ich nachts allein am Wasser. Und die Wölfe singen mir was. — EN: Since my husband's been gone, I sit by the water alone at night. And the wolves sing to me.
 
 `[504.gwenna.danach]`
-1. bisher: „Der Held von Bornim! Ich hab's ja immer gewusst.“
+1. „Grak ist tot, sagen sie. Das bringt mir meinen Mann nicht zurück. Aber es kommt kein anderer mehr so ums Leben.“ (Chef 25.12.; Wortlaut und Englisch in `STORY-K1-RELEASE.md` Abschnitt 1)
 2. Du warst in der Höhle, {name}. Erzähl mir nicht, was dort unten war. — EN: You've been in the cave, {name}. Don't tell me what was down there.
 3. Die Nächte sind stiller geworden. Ich fische wieder. — EN: The nights have grown quieter. I'm fishing again.
 
@@ -84,7 +84,7 @@ Vorschlag Homer, 03.11.; Vorgang 504 (Chef 03.11., 07:52: „Mindestens 3 … Le
 3. Wenn du nach Süden gehst, {name}, dann nicht mit leeren Taschen. — EN: If you go south, {name}, don't go with empty pockets.
 
 `[504.rowena.held]`
-1. bisher: „Für den Helden von Bornim geht das Bier heute aufs Haus!“
+1. „Dein Bier geht heute aufs Haus, {name}. Trink. Ob es was zu feiern gibt, weiß ich noch nicht.“ (Chef 25.12.; Wortlaut und Englisch in `STORY-K1-RELEASE.md` Abschnitt 1)
 2. Der Held von Bornim! Setz dich, das erste Bier zahle ich. — EN: The hero of Bornim! Sit down, the first beer's on me.
 3. Seit du zurück bist, ist der Greif jeden Abend voll. Dein Bier geht aufs Haus, {name}. — EN: Since you came back, the Griffin is full every night. Your beer's on the house, {name}.
 

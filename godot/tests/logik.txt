@@ -179,6 +179,7 @@ groesse_520
 kampforte_493
 halt_872
 varianten_504
+story_k1_texte
 wenden_560
 gang_744
 position_518

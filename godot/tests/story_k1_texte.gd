@@ -1,0 +1,56 @@
+# Story Kapitel 1, Texte nach dem Ja des Chefs (25.12., Fragen 1 bis 3 von 11): headless, ohne Daten.
+#  - Aldric nennt den Fetzen vom Steinkreis nur, wenn Jorins Auftrag „Feuer am Steinkreis“ abgegeben ist
+#  - Gwenna spricht vom Ring an der Schnur nur, wenn der Ring abgegeben ist, und nur vor dem Kapitelende; sonst vom Boot ihres Mannes
+#    (mit dem abgegebenen Ring ist der Held bei ihr bekannt: der Ruf-Gruß ersetzt die Zeile davor, die Ring-Zeile folgt ihm)
+#  - die übrigen neuen Wortlaute stehen beim ersten Hören da, deutsch und englisch
+# Run: godot --headless --path godot -s res://tests/story_k1_texte.gd   (Ende 0 = alles richtig)
+extends SceneTree
+
+var fehler := 0
+
+func pruefe(ok: bool, was: String) -> void:
+	print(("ok     " if ok else "FEHLER ") + was)
+	if not ok: fehler += 1
+
+func text(befehle: Array, sprache: String) -> String:
+	var t := PackedStringArray()
+	for c in befehle:
+		if String(c["art"]) == "sagen": t.append(String(c["text"][sprache]))
+	return " / ".join(t)
+
+func stand(flaggen: Array) -> Zustand:
+	var s := Zustand.new()
+	for f in flaggen: s.setze(f)
+	return s
+
+func _initialize() -> void:
+	Sprache.lade()   # Aufträge stehen in texte.json
+	var brief := [Geschichte.QUEST_STARTED, Geschichte.GRAK_DEFEATED, Geschichte.LYRA_RESCUED]
+	var ende := brief + [Geschichte.BARRIER_OPEN, Geschichte.CHAPTER1_DONE]
+	var auge := "wie auf dem Fetzen, den Jorin mir vom Steinkreis brachte"
+	pruefe(not text(Geschichte.gespraech("aldric", stand(brief)), "de").contains(auge), "Aldric ohne Jorins Auftrag: kein Fetzen")
+	pruefe(not text(Geschichte.gespraech("aldric", stand(brief + ["job_stones"])), "de").contains(auge), "Aldric, Auftrag nur angenommen: kein Fetzen")
+	var mit := Geschichte.gespraech("aldric", stand(brief + ["job_stones", "job_stones_done"]))
+	pruefe(text(mit, "de").contains("Ein graues Auge als Siegel. / Ein graues Auge … " + auge), "Aldric, Auftrag abgegeben: Fetzen gleich nach dem Siegel")
+	pruefe(text(mit, "en").contains("from the standing stones"), "Aldric englisch")
+	var ring := "Ich trag den Ring jetzt an einer Schnur."
+	var ring_ganz := "Ich trag den Ring jetzt an einer Schnur. An meiner Hand ist er mir zu kalt."
+	var boot := "Jetzt liegt das Boot meines Mannes am Ufer"
+	pruefe(text(Geschichte.gespraech("gwenna", stand([])), "de").contains(boot), "Gwenna ohne Ring: Boot")
+	pruefe(text(Geschichte.gespraech("gwenna", stand(["job_ring"])), "de").contains(boot), "Gwenna, Ring nur angenommen: Boot")
+	var g := Geschichte.gespraech("gwenna", stand(["job_ring", "job_ring_done"]))
+	var gt := text(g, "de")
+	pruefe(gt.begins_with("Du bist es. Bleib einen Moment, wenn du willst.") and gt.ends_with(ring_ganz) and not gt.contains(boot), "Gwenna, Ring abgegeben: Ruf-Gruß zuerst, Schnur zuletzt, kein Boot (%s)" % gt)
+	pruefe(text(g, "en").contains("I wear the ring on a cord now."), "Gwenna englisch")
+	pruefe(text(Geschichte.gespraech("gwenna", stand(ende)), "de").contains("Grak ist tot, sagen sie."), "Gwenna nach dem Kapitelende: Grak ist tot")
+	pruefe(not text(Geschichte.gespraech("gwenna", stand(ende + ["job_ring", "job_ring_done"])), "de").contains(ring), "Gwenna nach dem Kapitelende: keine Ring-Zeile")
+	for p in [["jorin", "Ich trau der Stille nicht.", "I don't trust the quiet."], ["bram", "mit der Axt neben dem Bett", "with the axe beside the bed"],
+			["liska", "Die Hälfte davon stimmt nicht", "Half of it isn't true"], ["rowena", "Ob es was zu feiern gibt", "Whether there's anything to celebrate"]]:
+		var b := Geschichte.gespraech(String(p[0]), stand(ende))
+		pruefe(text(b, "de").contains(String(p[1])) and text(b, "en").contains(String(p[2])), "%s nach dem Kapitelende" % p[0])
+	var l := Geschichte.gespraech("lyra_cave", stand([Geschichte.QUEST_STARTED, Geschichte.GRAK_DEFEATED]))
+	pruefe(text(l, "de").contains("Dich kenne ich nicht.") and text(l, "en").contains("I don't know your face."), "Lyra in der Höhle")
+	pruefe(String(Geschichte.CHAPTER_END_TEXT["de"]).ends_with("Dein Held und dein Spielstand gehen mit in Kapitel 2, wenn sich der Weg nach Süden öffnet."), "Schlusstafel deutsch")
+	pruefe(String(Geschichte.CHAPTER_END_TEXT["en"]).ends_with("carry over into Chapter 2, once the road south opens."), "Schlusstafel englisch")
+	print("STORYK1TEXTE %d Fehler" % fehler)
+	quit(1 if fehler > 0 else 0)
