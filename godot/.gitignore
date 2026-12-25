@@ -92,3 +92,5 @@ addons/reeboo_trails/
 # 1155 (Tom): R10 Water Shader Kit (REEBOO, gekauft), Lizenz verbietet Weitergabe; im Bau aus bornim-kaufmodelle stufe1 (godot.yml)
 addons/water_kit/
 addons/pfeil_avr/
+# Kein Weg: Kreuz am Tipp-Punkt (Chef 25.12., Rütteln heraus), Zahlen
+!daten/keinweg.json
