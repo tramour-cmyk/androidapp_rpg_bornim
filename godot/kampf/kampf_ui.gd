@@ -403,9 +403,9 @@ func _scene_input(ev) -> void:
 	elif hilfe_rect.has_point(p):
 		handbuch_zeigen()
 	elif _marke_an(p) != "":
-		# Tipp auf eine Randmarke: die Kamera fährt auf die Grundstellung auf (wie das Herauskneifen von Hand, bleibt bis zum
-		# nächsten Kneifen), dort steht jede Figur im Bild und ist als Ziel wählbar
-		kampfort.kamera_kneifen(1.0 / maxf(float(kampfort.weit_z), 0.0001))
+		# Tipp auf eine Randmarke: die Kamera fährt für diesen Zug auf die Grundstellung auf, dort steht jede Figur im Bild und ist
+		# als Ziel wählbar; der nächste eigene Zug rahmt wieder den Kern (kampfort.kamera_auf_marke)
+		kampfort.kamera_auf_marke()
 	elif not kampfort.ring_open and _status_tip(p) != "":
 		show_tip(_status_tip(p))     # 536: ein Tipp auf ein Zustandsschild erklärt es
 	else:

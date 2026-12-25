@@ -7,7 +7,8 @@
 # (3) wer eine Marke trägt, trägt keine Ansage;
 # (4) im ersten Zug mit Marke: ein Tipp auf die Marke fährt die Kamera auf, danach steht die Figur im Bild, trägt keine Marke
 #     mehr, der Finger auf ihrer Mitte trifft sie (kerbbild._am_finger) und ein Tipp dort stellt die Vorschau auf sie als Ziel.
-#     Danach stellt der Test den Zoom des Spielers zurück, damit die weiteren Züge wieder Marken zeigen.
+#     Im laufenden Zug bleibt die Linse weit; nach dem Angriff rahmt der nächste eigene Zug wieder den Kern (Linse so nah wie vor
+#     dem Tipp, Zoom des Spielers wie vorher). Im zweiten Kampf kneift der Test nach dem Tipp von Hand: dann bleibt dieser Zoom.
 # In SCOUT und SPIDER muss mindestens einmal eine Marke gestanden haben und getippt worden sein (KAEMPFE). Gegenprobe RANDMARKE_GEGENPROBE=1: Marken aus (daten/ansagen.json
 # „randmarke“ an = false), (1) muss rot sein. Zeilen „RANDMARKE …“, Exit 1 bei Fehler.
 # Aufruf im Ordner godot: --headless --fixed-fps 30 -s res://tests/randmarke_ansagen.gd   (KAMPF=SCOUT nur dieser)
@@ -15,10 +16,12 @@ extends SceneTree
 
 const Probe = preload("res://kampf/probe.gd")
 const Mars = preload("res://regeln/mars.gd")
+const Kampfort = preload("res://kampf/kampfort.gd")
 # Kampf -> muss eine Marke stehen? Bei SCOUTS (drei Späher) nur mit Kaufmodellen: die breiteren Ersatzfiguren des Kerntests
 # halten die Linse so weit, dass der hintere Späher im Bild bleibt; dort gelten (1) bis (3) ohne die Pflicht zur Marke
 const KAEMPFE := {"SCOUT": true, "SPIDER": true, "SCOUTS": false}
 const ZUEGE := 4
+const HAND := 1.1     # Kneifen von Hand im Test (ein Schritt des Mausrads, kampf_ui._kamera_geste)
 const FPS := 30.0
 var fehler := 0
 var geprueft := 0
@@ -120,8 +123,11 @@ func _bild(name: String, zug: int, stand: Dictionary) -> int:
 func _marke_tippen(name: String) -> void:
 	var id: Variant = kf.ui.rand_marken.keys()[0]
 	var z_vor: float = float(kf.fokus_z)
+	var sz_vor: float = float(kf.spieler_z)
 	await _tipp((kf.ui.rand_marken[id] as Rect2).get_center())
 	var ruht: bool = await _bis_ruhe()
+	var z_tipp: float = float(kf.fokus_z)
+	var sz_tipp: float = float(kf.spieler_z)     # nach dem Tipp kleiner als vorher (aufgefahren)
 	var fig: Variant = kf.figures[id]
 	var mitte: Vector2 = kf.ui._foot(fig) - Vector2(0.0, kf.ui._tall(fig) * 0.5)
 	var im_bild: bool = Rect2(Vector2.ZERO, kf.scene_rect().size).has_point(mitte)
@@ -135,10 +141,29 @@ func _marke_tippen(name: String) -> void:
 	await _warte(10)
 	_pruef(trifft != null and trifft.id == id and K.vs.steht() and String(K.vs.plan.get("ziel", "")) == String(id),
 		"%s (4) %s als Ziel wählbar: Finger trifft %s, Vorschau steht %s, Plan %s" % [name, str(id), str(trifft.id) if trifft != null else "niemanden", str(K.vs.steht()), str(K.vs.plan)])
-	K.vs.leeren()
-	kf.ui.refresh()
-	kf.spieler_z = 1.0     # Zoom des Spielers zurück: die weiteren Züge prüfen wieder mit Marke
-	await _warte(5)
+	# im laufenden Zug bleibt sie weit
+	await _warte(30)
+	# (die Linse wiegt mit den Figuren höchstens um ruhe_anteil; je einmal für Halten und Messen wie in kamera_eigen_zug)
+	var wiegen: float = 2.0 * float((Kampfort.kamera_daten().get("eigen", {}) as Dictionary).get("ruhe_anteil"))
+	_pruef(absf(float(kf.fokus_z) / z_tipp - 1.0) <= wiegen and kf.spieler_dran() and kf.ui.rand_marken.is_empty(),
+		"%s (4) im laufenden Zug bleibt die Linse weit (%.3f, nach dem Tipp %.3f), Marken %s" % [name, float(kf.fokus_z), z_tipp, str(kf.ui.rand_marken.keys())])
+	var hand: bool = name == "SPIDER"
+	if hand:     # der Spieler kneift nach dem Tipp selbst: sein Wille gilt weiter
+		kf.kamera_kneifen(HAND)
+		await _warte(5)
+	var sz_hand: float = float(kf.spieler_z)
+	await _tipp(p)     # zweiter Tipp aufs selbe Ziel: Angriff
+	await _warte(10)
+	if not await _bis_ruhe():
+		_pruef(false, "%s (4) nach dem Angriff kommt kein eigener Zug" % name)
+		return
+	if hand:
+		_pruef(is_equal_approx(float(kf.spieler_z), sz_hand), "%s (4) von Hand gekniffen: Zoom des Spielers bleibt %.3f (jetzt %.3f)" % [name, sz_hand, float(kf.spieler_z)])
+		kf.spieler_z = sz_vor     # Test: zurück, damit die weiteren Züge wieder Marken prüfen
+		await _warte(5)
+	else:
+		_pruef(is_equal_approx(float(kf.spieler_z), sz_vor) and float(kf.spieler_z) > sz_tipp and is_equal_approx(float(kf.fokus_z), float(kf.kern_z) * sz_vor),
+			"%s (4) nächster eigener Zug rahmt wieder den Kern: Linse %.3f (Kern %.3f × Spieler %.2f), Zoom des Spielers vor dem Tipp %.2f" % [name, float(kf.fokus_z), float(kf.kern_z), float(kf.spieler_z), sz_vor])
 
 
 func _kampf(name: String) -> void:

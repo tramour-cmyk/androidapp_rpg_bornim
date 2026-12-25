@@ -1521,6 +1521,9 @@ func _fokus_kamera(dt: float) -> void:
 	if fokus_c == Vector2.INF:
 		fokus_c = sc
 	var an := bool(d.get("an", true))
+	if not fokus.is_empty() and not is_nan(_vor_marke):     # eine Handlung beginnt: der Tipp auf die Randmarke galt nur für diesen Zug
+		spieler_z = _vor_marke
+		_vor_marke = NAN
 	var nah: Dictionary = d.get("nah", {})
 	var dr: Dictionary = d.get("dreh", {})
 	# Drehung: im Zug des Spielers sein Winkel, bei einer Handlung der gerechnete Blick (Teil 2)
@@ -1695,9 +1698,20 @@ func kamera_drehen(grad: float) -> void:
 
 
 func kamera_kneifen(faktor: float) -> void:
+	_vor_marke = NAN     # von Hand gekniffen: der Wille des Spielers gilt weiter, nichts wird zurückgestellt
 	var sp: Dictionary = kamera_daten().get("spieler", {})
 	# die Grenzen gelten für den Zoom über der Grundstellung, also samt der Kern-Rahmung des eigenen Zugs (kern_z)
 	spieler_z = clampf(spieler_z * faktor, float(sp.get("zoom_min", 0.8)) / kern_z, maxf(float(sp.get("zoom_max", 2.0)) / kern_z, 1.0))
+
+
+## Tipp auf eine Randmarke (kampf_ui): die Linse fährt auf die Grundstellung auf, dort steht jede Figur im Bild. Das gilt nur für
+## den laufenden Zug: mit der nächsten Handlung stellt _fokus_kamera den Zoom des Spielers von vorher wieder her, der nächste
+## eigene Zug rahmt wieder den Kern. Kneift der Spieler danach von Hand, bleibt sein Zoom (kamera_kneifen).
+var _vor_marke := NAN
+func kamera_auf_marke() -> void:
+	var vorher := spieler_z
+	kamera_kneifen(1.0 / maxf(weit_z, 0.0001))
+	_vor_marke = vorher
 
 
 ## steht die Kamera still (kein Heranfahren, kein Drehen)? Für Tests und Filme, die erst dann tippen
