@@ -1742,6 +1742,11 @@ func _status_tip(p: Vector2) -> String:
 	for e in status_rects:
 		if (e[0] as Rect2).grow(4 * dp).has_point(p):
 			var st: String = e[1]
+			if st.begins_with(TRANK_SCHILD):     # wirkender Kampftrank: Name und Text des Tranks aus dem Gegenstandskatalog
+				var ding: String = st.trim_prefix(TRANK_SCHILD)
+				var def: Dictionary = kampfort.mars.items.get(ding, {})
+				Sprache.lade()
+				return "%s: %s" % [String(def.get(["de", "en"][lang], "")), String(Sprache.texte.get("dinge", {}).get(ding, {}).get("info", {}).get(["de", "en"][lang], ""))]
 			return "%s: %s" % [Mars.STATUS[st][0][lang], Mars.STATUS_DESC.get(st, ["", ""])[lang]]
 	return ""
 
@@ -3448,19 +3453,42 @@ func _status_clash(r: Rect2, own: String) -> bool:
 func _status_chips(id) -> Array:
 	var k = kampfort
 	var st_of: Dictionary = k.shown.get("status", {})
-	if not st_of.has(id) or (st_of[id] as Dictionary).is_empty():
+	var traenke: Array = _traenke(id)
+	if (not st_of.has(id) or (st_of[id] as Dictionary).is_empty()) and traenke.is_empty():
 		return []
 	var fs := sp(11)
 	var gap := 4 * dp
 	var chips := []
 	var width := -gap
-	for st in st_of[id]:
+	for st in st_of.get(id, {}):
 		var left: int = st_of[id][st]
 		var label: String = Mars.STATUS[st][1][lang] + ("" if left >= Mars.LASTING else " %d" % left)
 		var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 10 * dp
 		chips.append([label, w, Mars.STATUS[st][2], st])
 		width += w + gap
+	for tr: Array in traenke:
+		var w := font.get_string_size(String(tr[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 10 * dp
+		chips.append([tr[0], w, BRIGHT, tr[1]])
+		width += w + gap
 	return [chips, width, fs * 1.3 + 2 * dp]
+
+
+## Chef 25.12. (Testbuild 333, Prüfpunkt 4: „keine Anzeige, wenn ein Effekt wirkt, wie Steinhaut oder Berserkerrank“): die wirkenden
+## Kampftränke von [id] (mars.gd Fighter.trank) als Schilder wie die Zustände: [[„Name Runden“, Kennung des Schilds], …]. Name aus dem
+## Gegenstandskatalog, Runden wie das Regelwerk sie zählt; Farbe BRIGHT („wirksame Boni“, DESIGN-STIL „Farben“)
+const TRANK_SCHILD := "TRANK:"
+func _traenke(id: Variant) -> Array:
+	var k: Variant = kampfort
+	var out: Array = []
+	if not k.figures.has(id) or (k.figures[id].fighter.trank as Dictionary).is_empty():
+		return out
+	var wirkt: Dictionary = k.figures[id].fighter.trank
+	for ding: Variant in k.mars.items:
+		var def: Dictionary = k.mars.items[ding]
+		var regel: String = String(def.get("brs", ""))
+		if wirkt.has(regel):
+			out.append(["%s %d" % [String(def.get(["de", "en"][lang], regel)), int(wirkt[regel].runden)], TRANK_SCHILD + String(ding)])
+	return out
 
 
 ## 296.2: the statuses with the turns left, as in the old fight (StatusChips), under the feet of each who has any;
@@ -3474,7 +3502,11 @@ func _draw_statuses(sr: Rect2) -> void:
 	placed_status.clear()
 	placed_status_of.clear()
 	status_rects.clear()
-	for id in k.shown.get("status", {}):
+	var mit: Array = (k.shown.get("status", {}) as Dictionary).keys()
+	for id: Variant in k.figures:     # auch wer keinen Zustand trägt, aber einen wirkenden Kampftrank
+		if not mit.has(id) and not (k.figures[id].fighter.trank as Dictionary).is_empty():
+			mit.append(id)
+	for id in mit:
 		if not k.figures.has(id):
 			continue
 		var fig = k.figures[id]
