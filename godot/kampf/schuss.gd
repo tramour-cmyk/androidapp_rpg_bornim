@@ -38,6 +38,10 @@ var _wartet := false
 var _r := {}                  # Rolle -> Knochen (int) oder Liste
 var _hand_ende := false       # die Hand am Ende der letzten Armstrecke (Kampfgerüst)
 var _ende := {}               # letzte Armstrecke -> Weg zum Ende im eigenen Raum (Ruhelage)
+## Hände im Raum des Skeletts, wie diese Schicht sie im letzten Bild gestellt hat. Die Schicht gilt nur während der Rechnung des
+## Gerüsts; wer danach von außen fragt (kampf_ui.gd: Pfeil auf der Sehne), bekäme sonst die Hand ohne Schuss (gemessen 25.12.:
+## der Pfeil lag 26 bis 48 cm neben dem Bogen und sprang beim Lösen an den Bogen)
+var _hand_bild := {}
 
 ## Rollen je Gerüst: Wirbel, Hals, Kopf, Arme (Oberarm, Unterarm, letzte Strecke oder Hand)
 const GERUESTE := {
@@ -128,7 +132,7 @@ func hand(sk: Skeleton3D, sd: String) -> Vector3:
 
 ## Hand in der Welt (der Pfeil auf der Sehne liegt an der Zughand)
 func hand_welt(sk: Skeleton3D, sd: String) -> Vector3:
-	return sk.global_transform * hand(sk, sd)
+	return sk.global_transform * (_hand_bild[sd] as Vector3 if _hand_bild.has(sd) else hand(sk, sd))
 
 
 func _process_modification_with_delta(delta: float) -> void:
@@ -142,6 +146,7 @@ func _process_modification_with_delta(delta: float) -> void:
 	if sk == null or t < 0.0 or _r.is_empty():
 		return
 	t += maxf(delta, 0.0)
+	_hand_bild = {}
 	if t >= DAUER:
 		t = -1.0
 		if _bogen != null:
@@ -207,6 +212,7 @@ func _process_modification_with_delta(delta: float) -> void:
 	var hz := bogen.lerp(wange, f) - auf * (breite * NACH * w_nach)
 	var w_arm := maxf(w_bogen * smoothstep(0.0, 0.5, t / ZIEHEN_VON) if t < ZIEHEN_VON else w_bogen, 0.0)
 	_zwei_glieder(sk, hz, -auf + Vector3.UP * 0.5, w_arm)
+	_hand_bild = {"arm_l": hand(sk, "arm_l"), "arm_r": hand(sk, "arm_r")}
 
 
 func _o(sk: Skeleton3D, b: int) -> Vector3:

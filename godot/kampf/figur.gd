@@ -7504,7 +7504,8 @@ func _ohne_waffe() -> bool:
 
 ## Hiebe, deren Klinge erst im späten Schwung trifft (waffen_stopp.json „spaeter_schwung“): sie warten mit dem Blut ohne Berührung
 ## Treffer-Zeit (Bello 24.12.): der Klang des Schwungs für Hiebe, bei denen die Waffe lange vor dem Soll-Aufschlag trifft
-## (waffen_stopp.json „schwung_klang_s“: Zeit in der Bewegung des Schlags). [fn] wird gerufen, wenn der Schlag diese Zeit erreicht;
+## (waffen_stopp.json „schwung_klang_s“: Zeit in der Bewegung des Schlags). [fn] wird gerufen, wenn der Schlag diese Zeit erreicht,
+## mit true für Hiebe mit zwei Schwüngen („schwung_klang_dazu“: der Schwung vor der Soll-Zeit klingt danach trotzdem);
 ## steht der Schlag nicht in den Daten, bleibt es beim Klang vor der Soll-Zeit (klang.gd kampf)
 func schwung_rufen(fn: Callable) -> void:
 	if (_waffen_stopp_regel().get("schwung_klang_s", {}) as Dictionary).has(schlag_name):
@@ -7518,7 +7519,7 @@ func _schwung_bild() -> void:
 			and anim.current_animation_position >= float(_waffen_stopp_regel()["schwung_klang_s"].get(schlag_name, 0.0)):
 		var fn := _schwung_cb
 		_schwung_cb = Callable()
-		fn.call()
+		fn.call(schlag_name in (_waffen_stopp_regel().get("schwung_klang_dazu", []) as Array))
 
 
 func _spaeter_schwung() -> bool:

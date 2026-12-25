@@ -512,7 +512,7 @@ var pfeil_los_ms := 0
 ## Nahtreffers nicht zur Soll-Zeit, sondern legt beides in treffer_ruf; der Kampfort ruft das im Bild, in dem die Waffe berührt
 ## (figur.gd kontakt_rufen), wie Blut, Zucken und Zahl. Der Schwung dazu liegt in schwung_ruf: bei Hieben, deren Soll-Zeit nicht
 ## zur Bewegung passt, ruft ihn die Figur nach der Bewegung des Schlags (figur.gd schwung_rufen, waffen_stopp.json schwung_klang_s),
-## sonst kommt er wie bisher vor der Soll-Zeit. Er klingt einmal und nie nach dem Treffer
+## sonst kommt er wie bisher vor der Soll-Zeit. Er klingt nie nach dem Treffer und einmal je Schwung der Bewegung
 var treffer_wartet := false
 var treffer_ruf := Callable()
 var schwung_ruf := Callable()
@@ -581,11 +581,12 @@ func kampf(e: Dictionary, mars, treffer_ms := -1) -> void:
 	if by.side == "PARTY" and ausfall:
 		var w = by.weapon()
 		var schwer: bool = w != null and (bool(w.get("two", false)) or String(w.get("id", "")) in SCHWER)
-		var schwung := func() -> void:
+		# dazu: ein früher Schwung eines Hiebs mit zwei Schwüngen, der Schwung vor der Soll-Zeit klingt danach trotzdem
+		var schwung := func(dazu: bool) -> void:
 			if not getroffen[0] and not geschwungen[0]:
-				geschwungen[0] = true
+				geschwungen[0] = not dazu
 				effekt("swing_heavy" if schwer else "swing")
-		_bald(maxi(0, landet - LANDS_MS), schwung)
+		_bald(maxi(0, landet - LANDS_MS), schwung.bind(false))
 		if wartet:
 			schwung_ruf = schwung
 	if e.damage > 0 and wartet and ausfall:

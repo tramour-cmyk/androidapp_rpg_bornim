@@ -104,12 +104,16 @@ jobs:
           distribution: temurin
           java-version: 17
       # 1385 (649b A Build 1): Figuren, Gegenstände, Regelwerte im Bau prüfen; rot nur bei neuen Befunden der Figurenprüfung
-      # (Sperrklinke tools/figurenpruefung_bekannt.txt) und Fehlern im Gegenstandskatalog; die Regelwerte-Seite liegt auf main (Hinweis)
+      # (Sperrklinke tools/figurenpruefung_bekannt.txt) und Fehlern im Gegenstandskatalog. Bello 25.12.: die erzeugten Seiten
+      # (Gegenstände, Regelwerte, Figuren) und das Inhaltsverzeichnis sperren jetzt, wenn sie nicht zu ihrer Quelle passen
+      # (dieselben vier Aufrufe fährt der Kerntest, tools/godot/logik.py listen)
       - name: Daten pruefen (1385)
         run: |
           python3 tools/figurenpruefung.py --pruefen
-          python3 tools/gegenstaende.py --daten
-          python3 tools/regelwerte.py --pruefen || echo "::warning::docs/LISTE-REGELWERTE.md veraltet (969): python3 tools/regelwerte.py auf main"
+          python3 tools/gegenstaende.py --pruefen
+          python3 tools/regelwerte.py --pruefen
+          python3 tools/figuren.py --pruefen docs/LISTE-FIGUREN.md
+          python3 tools/inhalt.py
           set -o pipefail; python3 tools/regelcheck.py --namen | tail -3   # 4.8 Frage 6 (Chef 23.12. über Sokrates, nach Frage 1): Namenswächter scharf, rot bei alten SRD-Namen unter godot/ (Fulda 23.12.)
       # 870.9 (870a 7 B, Chef 10.11., 15:25): Karten, Texte, Held, Intro mit Bildern, Kartenblaetter, Bilder der Dinge, Schrift (Fondamento, OFL),
       # Hauptmenuebild und Klang sind seit dem letzten Export aus core (f32a789e6) Godot-Quelle unter godot/daten (eingecheckt,
@@ -890,6 +894,8 @@ jobs:
           set -o pipefail; timeout 600 ~/godot/godot --headless --fixed-fps 30 --path . -s res://tests/stiel_2024.gd 2>&1 | grep -E "^(FEHLER|übersprungen)|STIEL2024|SCRIPT ERROR"   # 2024 Waffe am eigenen Knochen bleibt in der Faust (Krogg, Grak; außer Tod)
           set -o pipefail; timeout 600 ~/godot/godot --headless --fixed-fps 30 --path . -s res://tests/aufschlag_2024.gd 2>&1 | grep -E "^(FEHLER|übersprungen)|AUFSCHLAG2024|SCRIPT ERROR"   # 2024 Held zuckt im Bild des Aufschlags der Pranke (Chef 13:45)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/schuss_601.gd 2>&1 | grep -E "SCHUSS601|SCRIPT ERROR"   # 601 Schussbewegung des Spähers
+          set -o pipefail; timeout 300 ~/godot/godot --headless --fixed-fps 30 --path . -s res://tests/bogenschuss_332.gd 2>&1 | grep -E "^(FEHLER|übersprungen)|BOGENSCHUSS332|SCRIPT ERROR"   # t332.9 Held mit Bogen: Pfeil ab Köchergriff in der Hand, Sehne zur Zughand, Flug startet an der Sehne
+          set -o pipefail; BOGEN_WER=spaeher timeout 300 ~/godot/godot --headless --fixed-fps 30 --path . -s res://tests/bogenschuss_332.gd 2>&1 | grep -E "^(FEHLER|übersprungen)|BOGENSCHUSS332|SCRIPT ERROR"   # t332.9 Goblin-Späher: sein Pfeil fliegt am Bogen los
           set -o pipefail; KLASSE=FIGHTER SOELDNER=FIGHTER GEGNER=GOBLINS SAAT=1 BILDER=1200 timeout 180 ~/godot/godot --headless --path . --fixed-fps 60 -s res://tests/schichten_cache_vergleich.gd 2>&1 | grep -E "CACHE_VERGLEICH|CACHE_DIFF|FEHLER|SCRIPT ERROR"   # Schichten-Cache gegen frisch + SkeletonModifier3D-Liste
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/npc_stufe4_einbau.gd 2>&1 | grep -E "NPC_STUFE4_EINBAU|FEHLER|SCRIPT ERROR"   # normierte Stufe-4-NPCs (fertig: true), ohne Kaufdaten übersprungen
           set -o pipefail; timeout 200 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/einschlag_6011.gd 2>&1 | grep -E "^(FEHLER|EINSCHLAG6011)|SCRIPT ERROR"   # 601.1 Geschoss trifft den Rumpf, wo der Getroffene zuckt (Jerry)

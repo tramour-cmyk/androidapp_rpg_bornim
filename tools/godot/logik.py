@@ -83,6 +83,21 @@ def lauf(name, befehl, ablage):
     return name, rc, time.time() - t, out
 
 
+# Bello 25.12.: die erzeugten Seiten unter docs/ müssen zu ihrer Quelle passen (dieselben Aufrufe wie godot.yml „Daten pruefen“)
+LISTEN = (['tools/gegenstaende.py', '--pruefen'], ['tools/regelwerte.py', '--pruefen'],
+          ['tools/figuren.py', '--pruefen', 'docs/LISTE-FIGUREN.md'], ['tools/inhalt.py'])
+
+
+def listen():
+    rot = []
+    for b in LISTEN:
+        r = subprocess.run([sys.executable] + b, cwd=REPO, capture_output=True, text=True, encoding='utf-8', errors='replace')
+        if r.returncode != 0:
+            rot.append('%s (Exit %s): %s' % (' '.join(b), r.returncode, (r.stdout + r.stderr).strip().splitlines()[-1:] or ''))
+    if rot:
+        sys.exit('LOGIK: erzeugte Liste passt nicht zur Quelle, neu erzeugen und mit committen:\n    ' + '\n    '.join(rot))
+
+
 def main():
     if not os.path.isfile(GODOT):
         sys.exit('LOGIK: Godot fehlt (~/godot/godot); tools/setup-session.sh holt es')
@@ -101,6 +116,8 @@ def main():
         sys.exit('LOGIK: nicht (sperrend) im Prüfschritt von godot.yml: ' + ', '.join(fehlt))
     if not namen:
         sys.exit('LOGIK: kein Test passt zu „%s“' % muster)
+    if not muster:
+        listen()
     t0 = time.time()
     vorbereiten()
     vor = set(os.listdir(G))
