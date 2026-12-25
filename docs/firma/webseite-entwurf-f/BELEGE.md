@@ -1,7 +1,7 @@
 # Entwurf F: Belege der Sachaussagen
 
 Stand: 25.12.2026, gelesen auf `origin/main` (`b1b912c8f0`). Nur gelesen, nicht im Spiel nachgespielt.
-Grundlage der Seite: Geminis Entwurf E v3 (`3897ced810`), dazu aus Entwurf D Tempelbild 2, Dorfleben und Fußspuren.
+Grundlage der Seite: Geminis Entwurf E v3 (`3897ced810`), dazu aus Entwurf D Dorfleben und Fußspuren. Das Tempelbild 2 aus D ist wieder heraus (Chef lehnt es ab, über Bello 25.12.).
 
 | Aussage auf der Seite | Beleg (Datei:Zeile) | Hinweis |
 |---|---|---|
@@ -47,3 +47,14 @@ Grundlage der Seite: Geminis Entwurf E v3 (`3897ced810`), dazu aus Entwurf D Tem
 - „Fackeln, Feuer und Fenster sind das einzige Licht“ und „Tiere hörst du erst, wenn du näher kommst“: nur teilweise belegt, entfallen.
 - Namen „Mira“ und „Elric“ in den Bildunterschriften: Namen der Aufnahme, keine Figuren der Geschichte.
 - Eckpunkte „100 % Offline“ und „Kapitel 1 gratis“: standen schon in der Zusagen-Leiste, ersetzt durch Sprachen und Spielstände.
+
+## Bilder und Film (Nachtrag 25.12.)
+
+| Bild | Unterschrift | Beleg |
+|---|---|---|
+| Film im Teil zur Welt | (keine) | Geminis Aufnahme `kamera_3d_welt_nacht.mp4`; Drehen und Zoomen siehe oben. |
+| Gasthaus | Wirtin Rowena am Tresen im Gasthaus Zum Schlafenden Greif | Geminis Aufnahme `gasthaus_neu.png`; Ort `godot/daten/karten.json:810`, Rowena `godot/daten/texte.json:132`, `:136`. |
+| Tempel | Der Altar im Tempel des Morgenlichts | eigene Aufnahme mit `godot/tests/webseite_bild_probe.gd`, Osric für das Bild aus dem Raum gestellt; Ort `godot/daten/karten.json:929`. |
+| Galerie: Morwens Hütte | Morwens Hütte | Bild aus Entwurf 5.1 (`tiefer_wald_ruine`); Morwen im Tiefen Wald `godot/daten/karten.json:1599`, `godot/daten/texte.json:291`. |
+
+Aus der Seite genommen: Tempelbild 2 (gezeichnet), Standbild mit Borin, Glutstrahlen mit Leisten (dieselbe Szene wie im Kampfteil).
