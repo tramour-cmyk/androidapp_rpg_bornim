@@ -32,7 +32,10 @@
     "leiste_zwei_dp": 53.4,
     "leiste_zwei_ab": 5,
     "ansage_dp": 64.9,
-    "ruhe_anteil": 0.005
+    "ruhe_anteil": 0.005,
+    "ohne_kapseln_": "Ersatzfiguren ohne Gerüst (Bau ohne Kaufmodelle, Kerntest) haben keine Kapseln: ihr Körper zählt im Kernkasten mit der halben Breite ohne_kapseln mal Höhe links und rechts vom Fuß, Vierbeiner mit ohne_kapseln_vier (dieselben Anteile, mit denen abstand_567 und die Nahlinse den Körper messen). Mit Kaufmodellen ohne Wirkung.",
+    "ohne_kapseln": 0.45,
+    "ohne_kapseln_vier": 0.8
   },
   "spieler": {
     "_erklaerung": "Teil 2: Kneifen mit zwei Fingern im Zug des Spielers, Zoom über der Grundstellung (unter 1 = weiter weg).",

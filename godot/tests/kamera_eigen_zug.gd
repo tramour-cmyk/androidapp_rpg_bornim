@@ -7,7 +7,9 @@
 #     mit der Linse vergrößert) ist höchstens rahmen_breite der Szene breit, beginnt nicht über dem Platz oben (Namensleiste und
 #     Ansage) und endet nicht unter „unten“;
 # (3) die Linse steht so nah, wie die Daten erlauben: der Kasten stößt an die Breite oder füllt die Höhe; seine Oberkante liegt am
-#     Platz oben, seine Mitte waagerecht in der Bildmitte; der Zoom ist der aus dem Kasten der Grundstellung gerechnete;
+#     Platz oben, seine Mitte waagerecht in der Bildmitte; der Zoom ist der aus dem Kasten der Grundstellung gerechnete. Läge der
+#     über zoom_max (dicht stehende oder schmale Figuren, etwa die Ersatzfiguren ohne Kaufmodelle), steht die Linse genau auf
+#     zoom_max und der Kasten um die halbe frei gewordene Höhe tiefer; dieselbe Prüfung mit und ohne Kaufmodelle;
 # (4) der Zoom der Linse ist Kern-Rahmung mal Kneifen des Spielers, und der Held ist um diesen Faktor höher als in der Grundstellung;
 # (6) Obergrenze: mit kleinerem zoom_max bleibt die Linse genau dort und der Kasten im Bild (mittig nur, soweit der Ausschnitt der
 #     Grundstellung reicht: die Linse verlässt ihn nie, sonst endet die Kulisse);
@@ -19,6 +21,7 @@ extends SceneTree
 const Probe = preload("res://kampf/probe.gd")
 const Arena = preload("res://regeln/arena.gd")
 const Kampfort = preload("res://kampf/kampfort.gd")
+const Figur = preload("res://kampf/figur.gd")
 const KAEMPFE := {"SCOUT": ["scout"], "SPIDER": null, "GRIMM": [], "KROGG": []}     # erwartet draußen; null = nur nachrechnen
 const TOL_PX := 3.0     # dazu kommt ruhe_anteil der Szenenbreite aus den Daten (Atmen und Wiegen zwischen Rechnung der Linse und Messung)
 var fehler := 0
@@ -49,6 +52,12 @@ func _kasten(kf: Variant, f: Variant, z: float) -> Rect2:
 		var sp2: Vector2 = kf.screen_of(q2)
 		lo = lo.min(sp2)
 		hi = hi.max(sp2)
+	if f.kapseln().is_empty():     # Ersatzfigur ohne Gerüst (ohne Kaufmodelle): Breite als Anteil der Höhe aus den Daten
+		var e: Dictionary = Kampfort.kamera_daten().get("eigen", {})
+		var halb: float = _hoehe(kf, f) * float(e.get("ohne_kapseln_vier" if Figur.vier(f.fighter) else "ohne_kapseln"))
+		var fuss: Vector2 = kf.screen_of(f.position)
+		lo.x = minf(lo.x, fuss.x - halb)
+		hi.x = maxf(hi.x, fuss.x + halb)
 	return Rect2(lo, hi - lo)
 
 
@@ -120,11 +129,29 @@ func _kampf(name: String, erwartet: Variant) -> void:
 	var unten: float = float(e.get("unten")) * sr.size.y
 	_pruef(box.size.x <= breit + tol and box.position.y >= oben - tol and box.end.y <= unten + tol,
 		"%s (2) Kernkasten %.0f px breit (höchstens %.0f), oben %.0f (ab %.0f), unten %.0f (bis %.0f)" % [name, box.size.x, breit, box.position.y, oben, box.end.y, unten])
-	# (3) so nah wie erlaubt, Oberkante am Platz oben, waagerecht mittig
-	var eng: bool = absf(box.size.x - breit) <= tol or absf(box.size.y - (unten - oben)) <= tol
-	var lage: bool = absf(box.position.y - oben) <= tol and absf(box.get_center().x - sr.size.x / 2.0) <= tol
-	_pruef(float(kf.kern_z) > 1.0 and float(kf.kern_z) <= float(e.get("zoom_max")) and eng and lage, "%s (3) Kern-Rahmung %.3f: Kasten %.0f × %.0f px in %.0f × %.0f, Oberkante %.0f (Soll %.0f), Mitte %.0f (Soll %.0f)" % [name,
-		float(kf.kern_z), box.size.x, box.size.y, breit, unten - oben, box.position.y, oben, box.get_center().x, sr.size.x / 2.0])
+	# (3) so nah wie erlaubt, höchstens zoom_max; waagerecht mittig. Frei (unter zoom_max): der Kasten stößt an die Breite oder füllt
+	# die Höhe, seine Oberkante liegt am Platz oben. Gedeckelt (die freie Rahmung läge über zoom_max, etwa ohne Kaufmodelle mit den
+	# schmalen Ersatzfiguren): die Linse steht genau auf zoom_max, der Kasten rückt um die halbe frei gewordene Höhe tiefer
+	var zmax_daten: float = float(e.get("zoom_max"))
+	var z_frei: float = float(kf.kern_z) * minf(breit / box.size.x, (unten - oben) / box.size.y)
+	var gedeckelt: bool = z_frei > zmax_daten * (1.0 + float(e.get("ruhe_anteil")))
+	var oben_soll: float = oben + (box.size.y * (z_frei / float(kf.kern_z) - 1.0) / 2.0 if gedeckelt else 0.0)
+	var eng: bool = is_equal_approx(float(kf.kern_z), zmax_daten) if gedeckelt else (absf(box.size.x - breit) <= tol or absf(box.size.y - (unten - oben)) <= tol)
+	# die Linse verlässt den Ausschnitt der Grundstellung nie (sonst endet die Kulisse): steht sie an dessen Rand (hier wie in
+	# _fokus_kamera nachgerechnet), darf der Kasten in dieser Richtung von der Solllage abweichen, bleibt aber in seinen Grenzen
+	var vs: Vector2 = root.get_visible_rect().size
+	var per: float = float(kf.base_size) / vs.y
+	var sc: Vector2 = Vector2(kf.base_off.x + (sr.size.x / 2.0 - vs.x / 2.0) * per, kf.base_off.y - (sr.size.y / 2.0 - vs.y / 2.0) * per)
+	var off: Vector2 = kf.fokus_c - (sc - kf.base_off) / float(kf.fokus_z)
+	var spiel: Vector2 = Vector2((float(kf.base_size) - float(kf.base_size) / float(kf.fokus_z)) * vs.x / vs.y, float(kf.base_size) - float(kf.base_size) / float(kf.fokus_z)) / 2.0
+	var am_rand_x: bool = absf(off.x - kf.base_off.x) >= spiel.x - per
+	var am_rand_y: bool = absf(off.y - kf.base_off.y) >= spiel.y - per
+	var lage_x: bool = absf(box.get_center().x - sr.size.x / 2.0) <= tol or (am_rand_x and box.position.x >= -tol and box.end.x <= sr.size.x + tol)
+	var lage_y: bool = absf(box.position.y - oben_soll) <= tol or (am_rand_y and box.position.y >= oben - tol and box.end.y <= unten + tol)
+	var lage: bool = lage_x and lage_y
+	_pruef(float(kf.kern_z) > 1.0 and float(kf.kern_z) <= zmax_daten and eng and lage, "%s (3) Kern-Rahmung %.3f (%s, frei wäre %.3f): Kasten %.0f × %.0f px in %.0f × %.0f, Oberkante %.0f (Soll %.0f), Mitte %.0f (Soll %.0f)%s" % [name,
+		float(kf.kern_z), "gedeckelt bei zoom_max" if gedeckelt else "frei", z_frei, box.size.x, box.size.y, breit, unten - oben, box.position.y, oben_soll, box.get_center().x, sr.size.x / 2.0,
+		(", Linse am Rand der Grundstellung" + (" waagerecht" if am_rand_x else "") + (" senkrecht" if am_rand_y else "")) if am_rand_x or am_rand_y else ""])
 	# (4) Zoom der Linse und Heldenhöhe
 	var z: float = float(kf.kern_z)
 	var h_neu := _hoehe(kf, held)
@@ -160,7 +187,7 @@ func _kampf(name: String, erwartet: Variant) -> void:
 			erster = false
 	var eng2: bool = absf(box2.size.x - breit) <= tol or absf(box2.size.y - (unten - oben)) <= tol
 	(Kampfort._kk as Dictionary)["eigen"]["an"] = true
-	var z_soll: float = maxf(minf(breit / box2.size.x, (unten - oben) / box2.size.y), 1.0)
+	var z_soll: float = minf(maxf(minf(breit / box2.size.x, (unten - oben) / box2.size.y), 1.0), zmax_daten)
 	# Spielraum: ruhe_anteil für die Linse (sie hält ihre Rahmung so lange) und noch einmal so viel für das Wiegen bis zur Messung
 	_pruef(absf(z / z_soll - 1.0) <= 2.0 * float(e.get("ruhe_anteil")), "%s (3) Kern-Rahmung %.3f, aus dem Kasten der Grundstellung gerechnet %.3f" % [name, z, z_soll])
 	_pruef(ruht and is_equal_approx(float(kf.kern_z), 1.0) and kf.kern_draussen.is_empty() and not eng2,

@@ -387,7 +387,7 @@ func _scene_input(ev) -> void:
 	if kerbe != null:
 		kerbe.gedrueckt(p)
 	if kerbe != null and (dice_rect.has_point(p) or karte_rect.has_point(p) or tempo_rect.has_point(p) or lose_rect.has_point(p) \
-			or win_rect.has_point(p) or hilfe_rect.has_point(p)):
+			or win_rect.has_point(p) or hilfe_rect.has_point(p) or _marke_an(p) != ""):
 		kerbe.druck_t0 = 0     # (6) ein Schalter ist kein Tipp in die Szene: das Loslassen stellt keine Vorschau und nimmt keine weg
 	if dice_rect.has_point(p):
 		dice_on = not dice_on
@@ -402,6 +402,10 @@ func _scene_input(ev) -> void:
 		kampfort.test_end(true)
 	elif hilfe_rect.has_point(p):
 		handbuch_zeigen()
+	elif _marke_an(p) != "":
+		# Tipp auf eine Randmarke: die Kamera fährt auf die Grundstellung auf (wie das Herauskneifen von Hand, bleibt bis zum
+		# nächsten Kneifen), dort steht jede Figur im Bild und ist als Ziel wählbar
+		kampfort.kamera_kneifen(1.0 / maxf(float(kampfort.weit_z), 0.0001))
 	elif not kampfort.ring_open and _status_tip(p) != "":
 		show_tip(_status_tip(p))     # 536: ein Tipp auf ein Zustandsschild erklärt es
 	else:
@@ -3765,6 +3769,15 @@ var signs_placed := []     # 563: die Ansagen dieses Bilds, gesetzt, noch nicht 
 var rand_marken := {}     # Kennung -> Rect2 der Marke in diesem Bild
 var marken_placed := []
 
+## Kennung der Figur, deren Randmarke der Finger an [p] trifft (Tippfläche um tipp_dp größer als das Schild), sonst leer
+func _marke_an(p: Vector2) -> String:
+	var mehr: float = float((ANSAGEN.get("randmarke", {}) as Dictionary).get("tipp_dp", 0.0)) * dp
+	for id in rand_marken:
+		if (rand_marken[id] as Rect2).grow(mehr).has_point(p):
+			return String(id)
+	return ""
+
+
 func _rand_marken_setzen(sr: Rect2) -> void:
 	var k = kampfort
 	rand_marken.clear()
@@ -3807,7 +3820,7 @@ func _rand_marken_setzen(sr: Rect2) -> void:
 			tc = fc if tg != null else (WARN if intent.strong else BRIGHT)
 		# der Pfeil zeigt gerade zu dem Bildrand, hinter dem die Figur steht (wie in der Skizze der Vorschau)
 		var nach := Vector2.RIGHT if mitte.x >= sr.size.x else (Vector2.LEFT if mitte.x < 0.0 else (Vector2.UP if mitte.y < 0.0 else Vector2.DOWN))
-		var text: String = (mark + " " if mark != "" else "") + merkmal_name(fig.fighter)
+		var text: String = (mark + " " if mark != "" else "") + (merkmal_name(fig.fighter) if bool(rm.get("merkmal", false)) else String(fig.fighter.name(lang)))
 		if held != null:
 			text += "  %d m" % roundi(Vector2(fig.position.x - held.position.x, fig.position.z - held.position.z).length())
 		var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 12 * dp + pfeil + 4 * dp

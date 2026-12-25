@@ -1481,7 +1481,12 @@ func _kern_rechnen(e: Dictionary, held: Figur, sc: Vector2) -> Array:
 			raus.append(id)
 			continue
 		var qs: Array = [_near_of(fig.position), _near_of(Vector3(fig.position.x, fig.head().y, fig.position.z))]
-		for kp: Array in fig.kapseln():
+		var kaps: Array = fig.kapseln()
+		if kaps.is_empty():     # Ersatzfigur ohne Gerüst (Bau ohne Kaufmodelle): Breite als Anteil der Höhe, wie abstand_567 den Körper misst
+			var halb: float = (qs[1].y - qs[0].y) * float(e.get("ohne_kapseln_vier" if Figur.vier(fig.fighter) else "ohne_kapseln", 0.0))
+			qs.append(qs[0] - Vector2(halb, 0.0))
+			qs.append(qs[0] + Vector2(halb, 0.0))
+		for kp: Array in kaps:
 			for q: Vector3 in [kp[0], kp[1]]:
 				var nq := _near_of(q)
 				# Dicke im Maß des Bildrands (m_per_dp, wie _rand_kamera und rand_2071), so wie die abgenommene Vorschau gemessen hat

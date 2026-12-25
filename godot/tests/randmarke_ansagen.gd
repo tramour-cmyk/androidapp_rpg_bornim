@@ -4,15 +4,20 @@
 # (1) für jede Figur außerhalb des Bilds (sichtbar, nicht gefallen, Mitte des Körpers nicht in der Szene) steht genau eine Marke am
 #     Rand (kampf_ui.rand_marken), für keine Figur im Bild eine; die Marke liegt ganz in der Szene;
 # (2) keine zwei Schilder (Ansagen und Marken, kampf_ui.sign_rects) überdecken sich;
-# (3) wer eine Marke trägt, trägt keine Ansage.
-# Je Kampf muss mindestens einmal eine Marke gestanden haben. Gegenprobe RANDMARKE_GEGENPROBE=1: Marken aus (daten/ansagen.json
+# (3) wer eine Marke trägt, trägt keine Ansage;
+# (4) im ersten Zug mit Marke: ein Tipp auf die Marke fährt die Kamera auf, danach steht die Figur im Bild, trägt keine Marke
+#     mehr, der Finger auf ihrer Mitte trifft sie (kerbbild._am_finger) und ein Tipp dort stellt die Vorschau auf sie als Ziel.
+#     Danach stellt der Test den Zoom des Spielers zurück, damit die weiteren Züge wieder Marken zeigen.
+# In SCOUT und SPIDER muss mindestens einmal eine Marke gestanden haben und getippt worden sein (KAEMPFE). Gegenprobe RANDMARKE_GEGENPROBE=1: Marken aus (daten/ansagen.json
 # „randmarke“ an = false), (1) muss rot sein. Zeilen „RANDMARKE …“, Exit 1 bei Fehler.
 # Aufruf im Ordner godot: --headless --fixed-fps 30 -s res://tests/randmarke_ansagen.gd   (KAMPF=SCOUT nur dieser)
 extends SceneTree
 
 const Probe = preload("res://kampf/probe.gd")
 const Mars = preload("res://regeln/mars.gd")
-const KAEMPFE := ["SCOUT", "SPIDER", "SCOUTS"]
+# Kampf -> muss eine Marke stehen? Bei SCOUTS (drei Späher) nur mit Kaufmodellen: die breiteren Ersatzfiguren des Kerntests
+# halten die Linse so weit, dass der hintere Späher im Bild bleibt; dort gelten (1) bis (3) ohne die Pflicht zur Marke
+const KAEMPFE := {"SCOUT": true, "SPIDER": true, "SCOUTS": false}
 const ZUEGE := 4
 const FPS := 30.0
 var fehler := 0
@@ -111,6 +116,31 @@ func _bild(name: String, zug: int, stand: Dictionary) -> int:
 	return ist.size()
 
 
+## (4) Tipp auf die erste Randmarke: Kamera auf, Figur im Bild, ohne Marke, vom Finger getroffen und als Ziel in der Vorschau
+func _marke_tippen(name: String) -> void:
+	var id: Variant = kf.ui.rand_marken.keys()[0]
+	var z_vor: float = float(kf.fokus_z)
+	await _tipp((kf.ui.rand_marken[id] as Rect2).get_center())
+	var ruht: bool = await _bis_ruhe()
+	var fig: Variant = kf.figures[id]
+	var mitte: Vector2 = kf.ui._foot(fig) - Vector2(0.0, kf.ui._tall(fig) * 0.5)
+	var im_bild: bool = Rect2(Vector2.ZERO, kf.scene_rect().size).has_point(mitte)
+	_pruef(ruht and float(kf.fokus_z) < z_vor and im_bild and not kf.ui.rand_marken.has(id),
+		"%s (4) Tipp auf die Marke von %s: Linse %.3f → %.3f, Mitte der Figur %s im Bild %s, Marken danach %s" % [name, str(id), z_vor, float(kf.fokus_z), str(mitte.round()), str(im_bild), str(kf.ui.rand_marken.keys())])
+	var K: Variant = kf.ui.kerbe
+	var ziel: Variant = kf.mars.find(id)
+	var p: Vector2 = K._mitte_mass(ziel)[0]
+	var trifft: Variant = K._am_finger(kf.mars.gk.gegner().filter(func(x: Variant) -> bool: return x.standing()), p)
+	await _tipp(p)
+	await _warte(10)
+	_pruef(trifft != null and trifft.id == id and K.vs.steht() and String(K.vs.plan.get("ziel", "")) == String(id),
+		"%s (4) %s als Ziel wählbar: Finger trifft %s, Vorschau steht %s, Plan %s" % [name, str(id), str(trifft.id) if trifft != null else "niemanden", str(K.vs.steht()), str(K.vs.plan)])
+	K.vs.leeren()
+	kf.ui.refresh()
+	kf.spieler_z = 1.0     # Zoom des Spielers zurück: die weiteren Züge prüfen wieder mit Marke
+	await _warte(5)
+
+
 func _kampf(name: String) -> void:
 	var p: Variant = Probe.new()
 	p.hero_cls = "FIGHTER"
@@ -129,6 +159,7 @@ func _kampf(name: String) -> void:
 	var marken_max := 0
 	var bilder := 0
 	var zuege := 0
+	var marke_getippt := false
 	for zug in ZUEGE:
 		if not await _bis_ruhe():
 			break
@@ -138,6 +169,11 @@ func _kampf(name: String) -> void:
 			await _warte(1)
 			bilder += 1
 			marken_max = maxi(marken_max, _bild(name, zug, stand))
+		if not marke_getippt and not gegenprobe and not kf.ui.rand_marken.is_empty():
+			marke_getippt = true
+			await _marke_tippen(name)
+			if not await _bis_ruhe():
+				break
 		# nächster Gegner im Bild: erster Tipp wählt, zweiter greift an
 		var m: Variant = kf.mars
 		var f: Variant = kf.ui.kerbe.waehlender()
@@ -151,10 +187,12 @@ func _kampf(name: String) -> void:
 		await _tipp(kf.ui.kerbe._mitte_mass(ziele[0])[0])
 		await _warte(10)
 	geprueft += 1
-	_pruef(zuege >= 2 and bilder > 0 and stand.get("marke", 0) == 0 and stand.get("rand", 0) == 0 and marken_max >= 1,
+	_pruef(zuege >= 2 and bilder > 0 and stand.get("marke", 0) == 0 and stand.get("rand", 0) == 0 and (marken_max >= 1 or not bool(KAEMPFE[name])),
 		"%s (1) %d Züge, %d Bilder: Marke fehlt oder zu viel in %d Bildern, nicht ganz im Bild %d, höchstens %d Marken zugleich" % [name, zuege, bilder, stand.get("marke", 0), stand.get("rand", 0), marken_max])
 	_pruef(stand.get("decken", 0) == 0, "%s (2) Schilder überdecken sich in %d Bildern" % [name, stand.get("decken", 0)])
 	_pruef(stand.get("doppelt", 0) == 0, "%s (3) Marke und Ansage zugleich in %d Bildern" % [name, stand.get("doppelt", 0)])
+	if not gegenprobe and bool(KAEMPFE[name]):
+		_pruef(marke_getippt, "%s (4) eine Marke wurde getippt" % name)
 	p.queue_free()
 	kf = null
 	await _warte(5)
