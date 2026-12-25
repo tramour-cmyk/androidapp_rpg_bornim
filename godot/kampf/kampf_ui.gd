@@ -2495,6 +2495,8 @@ class Pfeil extends Node3D:
 	var bogen_alt: Mesh = null
 	var sehne_bild: MeshInstance3D = null
 	var sehne_gesucht := false
+	var ab := Vector3.ZERO     # Richtung des Pfeils auf der Sehne im Bild des Lösens (vom Zug durch den Bogengriff)
+	var ab_s := 0.0            # so lange (s) geht der Flug von dieser Richtung in die Bahn zum Ziel über; 0: gleich die Bahn
 	const MIT_SEHNE := "mit_sehne"     # am Netzknoten des Bogens: sein Netz mit Sehne, solange ein Pfeil sie zieht
 
 	func _process(delta: float) -> void:
@@ -2513,8 +2515,8 @@ class Pfeil extends Node3D:
 				var x := clampf((t - los_s) / flug_s, 0.0, 1.0)
 				if is_instance_valid(abwehr):     # der Schild hebt sich noch, während der Pfeil fliegt
 					ende = _ende_an(ui._abwehr_punkt(abwehr, von))
-				var p := _bahn(x)
-				var q := _bahn(minf(x + 0.02, 1.0)) if x < 0.98 else p + (p - _bahn(x - 0.02))
+				var p := _ort(x)
+				var q := _ort(minf(x + 0.02, 1.0)) if x < 0.98 else p + (p - _ort(x - 0.02))
 				_stelle(p, q - p)
 				if x >= 1.0:
 					_landet()
@@ -2526,6 +2528,14 @@ class Pfeil extends Node3D:
 					_skala = koerper.scale.x
 				if steckt <= 0.0:
 					queue_free()
+
+	## Ort der Nocke im Flug: die Bahn zum Ziel; wer den Pfeil durch den Bogengriff aufgelegt hat (ab, ab_s), fliegt erst in
+	## dieser Richtung am Bogen vorbei und geht in ab_s weich in die Bahn über (Chef 24.12.: er fliegt „am Bogen“ los; ohne das
+	## knickte er im Bild des Lösens 9 bis 14 Grad zum Ziel)
+	func _ort(x: float) -> Vector3:
+		var p := _bahn(x)
+		var w := smoothstep(0.0, 1.0, x * flug_s / minf(ab_s, flug_s)) if ab_s > 0.0 and flug_s > 0.0 else 1.0     # ein kurzer Flug endet trotzdem im Ziel
+		return p if w >= 1.0 else (von + ab * von.distance_to(p)).lerp(p, w)
 
 	func _bahn(x: float) -> Vector3:
 		return von.lerp(ende, x) + Vector3.UP * (4.0 * hub * x * (1.0 - x))
@@ -2552,6 +2562,8 @@ class Pfeil extends Node3D:
 			_stelle(hand, bogen - hand)
 			return
 		var d: Vector3 = ui._aim_point(on, (on.position - by.position).normalized()) - hand
+		if ganz:     # Chef 24.12. (er fliegt „am Bogen“ los): der Pfeil liegt am Griff des Bogens, nicht auf der Linie zum Gegner
+			d = bogen - hand     # (die gekaufte Bewegung hält den Bogen 9 bis 14 Grad neben das Ziel, der Pfeil lag 18 bis 22 cm daneben)
 		# so lang wie der Auszug: von der Sehne an der Wange bis eine Handbreit über den Bogen hinaus
 		var auszug: float = (bogen - hand).length() * 1.15
 		if ganz:     # ein ganzer Pfeil schrumpft auf der Sehne nicht; er wächst nur, wenn der Auszug länger ist als er
@@ -2629,12 +2641,14 @@ class Pfeil extends Node3D:
 		var bogen = by.cast_point()
 		var dir: Vector3 = (on.position - by.position) * Vector3(1, 0, 1)
 		dir = dir.normalized() if dir.length() > 0.01 else Vector3.FORWARD
-		# Chef 24.12. (t332.9: er fliegt „am Bogen“ los): wer den ganzen Pfeil auflegt (schuss_held.gd), genau dort, wo er auf der
-		# Sehne liegt. Der Späher (schuss.gd) bleibt bei der gerechneten Stelle am Bogen: sein Pfeil liegt auf der Sehne 26 bis
-		# 48 cm neben dem Bogen (gemessen 24.12.)
-		var sh: Variant = by.get("schuss")
-		if phase == "sehne" and visible and sh != null and sh.has_method("pfeil_in_hand"):
+		# Chef 24.12. (t332.9: er fliegt „am Bogen“ los): genau dort, wo er auf der Sehne liegt, bei Held und Späher. Beim Späher
+		# liegt er dort erst richtig, seit schuss.gd die Hände seiner Schicht merkt (hand_welt, 25.12.)
+		if phase == "sehne" and visible:
 			von = global_position
+			var sh: Variant = by.get("schuss")
+			if sh != null and sh.has_method("pfeil_in_hand"):
+				ab = -global_transform.basis.z.normalized()
+				ab_s = float(SchussHeld.lade().get("flug_blende_s", 0.0))
 		else:
 			von = bogen if bogen != null else by.position + Vector3.UP * lang
 			von -= dir * lang * koerper.scale.x * 0.85     # die Nocke an der Sehne, die Spitze knapp vor dem Bogen
@@ -2666,7 +2680,7 @@ class Pfeil extends Node3D:
 		hub = weit * 0.04
 		phase = "flug"
 		visible = true
-		_stelle(von, ende - von)
+		_stelle(von, ab if ab_s > 0.0 else ende - von)
 		if spur != null:
 			spur.clear()
 			spur.emitting = true
