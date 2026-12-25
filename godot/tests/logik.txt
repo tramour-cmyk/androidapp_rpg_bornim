@@ -208,6 +208,7 @@ durchbruch_5a
 weg_rand
 deckung_form
 vorschlag_wirkung
+vor_treffer_typ
 kampf_lesbar
 kerbe_bedienung_9307
 film_kerbe_9307
