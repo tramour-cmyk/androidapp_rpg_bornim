@@ -53,7 +53,7 @@ Vorgang 785 (654 A, Chef 09.11., 17:46): jeder Schirm und jede Bedienung der alt
 | Karte | Zielmarke eines Auftrags | MenuScreen:430–438 | kartenreiter:161–199 (nie angelegt) | fehlt | 785.8 |
 | Chronik | Aufträge / Bisher geschehen, Hauptauftrag gold, Nebenaufträge mit Stand und Lohn, Erledigt aufklappbar, Andacht und Ankunft ansehen, gelesen, „Auf der Karte“ | ChronicleTab:44–112 | menue:1868–1937 | da | 860 |
 | System | Version, Ersthinweis „halte gedrückt“, Erklärfenster, „Aus“ gedimmt | MenuSigns:78–177 | menue:1522–1690; zeichenknopf:12–258 | da | 713 |
-| System | Speichern, Sprache, Hauptmenü, Anleitung, Über, Blut, Tempo, Rückfragen, Joystick, Rennen, Aktion, Karte nah, Rütteln, Schritte, Lautstärken, Helligkeit, Schritte und Siege, Gerät | MenuSigns:183–250; SoundSettings:43–74 | menue:1537–1711 | da | – |
+| System | Speichern, Sprache, Hauptmenü, Anleitung, Über, Blut, Tempo, Rückfragen, Joystick, Rennen, Aktion, Karte nah, Schritte, Lautstärken, Helligkeit, Schritte und Siege, Gerät | MenuSigns:183–250; SoundSettings:43–74 | menue:1537–1711 | da | – |
 | System | Kampftext, Steuerung Wischen/Klassisch | MenuSigns:206–219 | – | anders gleich gut (527, 663) | – |
 | System | Zeichen „M“: MARS-Probekampf mit Regelseite | MenuSigns:192; MarsRules:29–143 | nur Testreiter (testmodus:331) | fehlt | 785.9 |
 | Anleitung | Seite mit Titel, Absatzköpfe, Zurück | GuideScreen:40–67 | menue:1730–1767 | da | – |

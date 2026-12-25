@@ -241,7 +241,7 @@ func geh_zu(ziel: Vector3) -> bool:
 	if not karte.begehbar(von): von = kachel   # Paula 10.12.: an der Ecke eines Laternenfusses zaehlt die Kachel davor
 	var ids := karte.weg_eck(von, b)
 	weg.clear()
-	if ids.is_empty(): return false   # 399.1: kein Weg, die Welt ruettelt (WorldScreen route == null)
+	if ids.is_empty(): return false   # 399.1: kein Weg (WorldScreen route == null)
 	for k in range(1, ids.size()): weg.append(karte.kachel_pos(ids[k]))
 	if weg.is_empty(): weg.append(karte.kachel_pos(b))
 	return true
