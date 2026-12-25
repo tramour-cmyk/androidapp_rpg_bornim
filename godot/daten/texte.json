@@ -17,8 +17,6 @@
     "controlsClassic": {"de":"Steuerung: Steuerkreuz","en":"Controls: D-pad"},
     "actionRight": {"de":"Aktionstaste: rechts","en":"Action button: right"},
     "actionLeft": {"de":"Aktionstaste: links","en":"Action button: left"},
-    "hapticsOn": {"de":"Vibration: An","en":"Vibration: On"},
-    "hapticsOff": {"de":"Vibration: Aus","en":"Vibration: Off"},
     "confirmOn": {"de":"Sicherheitsabfragen: An","en":"Confirmations: On"},
     "confirmOff": {"de":"Sicherheitsabfragen: Aus","en":"Confirmations: Off"},
     "confirmHint": {

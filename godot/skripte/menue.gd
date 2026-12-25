@@ -2031,7 +2031,7 @@ func tippe_fach(platz: String) -> void:
 # 425 (Chef 31.10., 21:30 zu Build 143: alte Menues mit Zeichen „super klasse“, neue „viel zu viel Text“) wie alt (MenuSigns.kt
 # SystemSigns, 326): oben die Version, dann vier Gruppen von Zeichen statt Knoepfen mit Saetzen: „Spiel“ (Speichern, Sprache,
 # Hauptmenü; Anleitung, Über), „Kampf“ (Blut, Tempo, Kampftext, Rückfragen), „Bedienung“ (Steuerung, Joystick und Rennen nur beim
-# Wischen, Aktion; Karte, Rütteln, Schritte). Antippen wechselt, Gedrueckthalten erklaert (erklaere_zeichen); Regler fuer Klang und
+# Wischen, Aktion; Karte, Schritte). Antippen wechselt, Gedrueckthalten erklaert (erklaere_zeichen); Regler fuer Klang und
 # Licht bleiben; unten Schritte und Siege, Geraet. Die MARS-Probe (alt „M“) folgt mit ihrem Schirm (Jerry).
 # 698: Erklärung des Zeichens „Grafik“ ([1370.grafik.satz], STORY-MENUE.md)
 const GRAFIK_SATZ := ["Wie viel das Handy zeichnet. Antippen wechselt: Automatisch, Hoch, Mittel, Niedrig. Automatisch geht eine Stufe herunter, wenn es ruckelt, und nie von selbst herauf. Niedrig spart an Schatten, Schärfe und Effekten; Schrift und Tuschelinie bleiben, wie sie sind. Gras und Effekte wechseln erst beim nächsten Ortswechsel oder Kampf.",
@@ -2090,9 +2090,7 @@ func system() -> void:
 		"Which side the action button sits on: right, or left for left-handed players."), spar.call(func(): Bedienung.links = not Bedienung.links), true, "HAND"))
 	zeichenreihe(r1)
 	var r2 := [z_.call(t.call("Karte", "Map"), t.call("Näher", "Close") if Bedienung.karte_nah else "Normal", t.call("Wie nah die Karte ist. Näher zeigt weniger Umgebung, dafür größer.",
-			"Map zoom. Close shows less of your surroundings, but larger."), spar.call(func(): Bedienung.karte_nah = not Bedienung.karte_nah), true, "MAP"),
-		z_.call(t.call("Rütteln", "Haptics"), an.call(Bedienung.ruetteln), t.call("Das Handy zittert kurz, wenn vor dir etwas zu tun ist oder ein Weg nicht geht.",
-			"The phone buzzes briefly when there is something to do ahead of you or a path is blocked."), spar.call(func(): Bedienung.ruetteln = not Bedienung.ruetteln), Bedienung.ruetteln, "BUZZ")]
+			"Map zoom. Close shows less of your surroundings, but larger."), spar.call(func(): Bedienung.karte_nah = not Bedienung.karte_nah), true, "MAP")]
 	var k := get_node_or_null("/root/Klang")   # ueber den Knoten wie spiel.gd klang(): mit -s gibt es den Autoload nicht
 	if k:   # Schritte an oder aus wie alt (vm.toggleSteps); gespeichert mit den Reglern
 		r2.append(z_.call(t.call("Schritte", "Steps"), an.call(k.schritte_an), t.call("Die Schritte deines Helden hörbar oder still; alle anderen Geräusche bleiben.",
