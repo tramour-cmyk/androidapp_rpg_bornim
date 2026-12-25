@@ -8,7 +8,8 @@ extends SceneTree
 
 var fehler := 0
 
-func pruefe(ok: bool, was: String) -> void:
+func pruefe(ok, was: String, soll = true) -> void:
+	ok = typeof(ok) == typeof(soll) and ok == soll
 	print(("ok     " if ok else "FEHLER ") + was)
 	if not ok: fehler += 1
 
@@ -52,8 +53,21 @@ func _initialize() -> void:
 	pruefe(text(l, "de").contains("Dich kenne ich nicht.") and text(l, "en").contains("I don't know your face."), "Lyra in der Höhle")
 	var w := Skript.new()
 	Geschichte.intro(w, Zustand.new())
-	pruefe(text(w.befehle, "de").contains("Für einen, der nur eine Nacht bleiben wollte, hast du geschlafen wie ein Stein.") and text(w.befehle, "en").contains("For someone who only meant to stay one night, you slept like a log."), "Rowenas Weckzeile")
+	pruefe(text(w.befehle, "de").contains("Für einen, der nur eine Nacht bleiben wollte, hast du geschlafen wie ein Stein.") and text(w.befehle, "en").contains("For someone who only meant to stay one night, you slept like the dead."), "Rowenas Weckzeile")
 	pruefe(String(Geschichte.CHAPTER_END_TEXT["de"]).ends_with("Dein Held und dein Spielstand gehen mit in Kapitel 2, wenn sich der Weg nach Süden öffnet."), "Schlusstafel deutsch")
 	pruefe(String(Geschichte.CHAPTER_END_TEXT["en"]).ends_with("carry over into Chapter 2, once the road south opens."), "Schlusstafel englisch")
+	# Fragen 7 bis 10 und Feinschliff (Chef 25.12., Daumen 454514192 bis 454514197): kein Wort des Bildschirms mehr in den Zeilen
+	var code := FileAccess.get_file_as_string("res://skripte/geschichte.gd")
+	for alt in ["unten links", "Tipp:", "Langes Ausruhen", "lauf einfach darüber", "späteren Update", "Wunderbar!", "Leben und Mana sind wieder voll.\", \"A warm", "macht stark", "Kapitel 1 abgeschlossen!", "verkauft gute Ausrüstung"]:
+		pruefe(not code.contains(alt), "geschichte.gd ohne „%s“" % alt)
+	for neu in ["Sein Haus liegt am Südende des Dorfplatzes, auf unserer Seite. Geh zu ihm!", "Im hohen Gras lauern Wölfe und Schlimmeres.", "wer lange ruht, steht heil wieder auf",
+			"nimm mit, was du findest. Bis zum nächsten Tag ist es nachgewachsen.", "Kapitel 2 folgt.\"", "Grak ist tot? Gut. Aber … wo ist Lyra?", "Die Wunden schließen sich, und die Kraft kehrt zurück.",
+			"Brat es am Lagerfeuer. Dann bringt es dich wieder auf die Beine.", "Kapitel 1 ist abgeschlossen. Der Wald und die Höhle stehen dir weiter offen.", "Und Thessa hat im Kramladen, was man im Wald braucht."]:
+		pruefe(code.contains(neu), "geschichte.gd mit „%s“" % neu)
+	var grimm := ""
+	for c in Sprache.texte.get("chronik", []):
+		if String(c.get("text", {}).get("de", "")).contains("Grimmzahn"): grimm = String(c["text"]["de"])
+	pruefe(grimm.contains("einem Leitwolf, groß wie ein Pony.") and not grimm.contains("Meter"), "Chronik: Grimmzahn groß wie ein Pony")
+	pruefe([Sprache.texte["ui"]["defaultName"]["de"], Sprache.texte["ui"]["defaultName"]["en"], Zustand.new().name, BrsHeld.new().name], "Vorschlagsname Falk", ["Falk", "Falk", "Falk", "Falk"])
 	print("STORYK1TEXTE %d Fehler" % fehler)
 	quit(1 if fehler > 0 else 0)

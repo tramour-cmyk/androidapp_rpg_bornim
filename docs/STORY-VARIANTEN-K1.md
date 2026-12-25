@@ -18,7 +18,7 @@ Vorschlag Homer, 03.11.; Vorgang 504 (Chef 03.11., 07:52: „Mindestens 3 … Le
 3. Nein. Nicht ohne das Wort des Ältesten. / Ich habe zu viele in den Flüsterwald gehen sehen, die nicht zurückkamen. — EN: No. Not without the Elder's word. / I've seen too many walk into the Whisperwood and never come back.
 
 `[504.jorin.offen]` (Schlagbaum offen, Kapitel läuft)
-1. bisher: „Der Älteste hat mir Bescheid gegeben. Viel Glück … / Tipp: Im hohen Gras …“
+1. „Der Älteste hat mir Bescheid gegeben. Viel Glück da draußen, {name}!“ / „Im hohen Gras lauern Wölfe und Schlimmeres. Bleib auf dem Weg, wenn du verletzt bist.“ (Chef 25.12.; Wortlaut und Englisch in `STORY-K1-RELEASE.md` Abschnitt 6)
 2. Der Weg nach Norden ist offen, {name}. Ich halte hier Wache, bis du zurück bist. / Tipp: Im hohen Gras lauern Monster. Wer verletzt ist, bleibt auf dem Weg. — EN: The road north is open, {name}. I'll keep watch here until you're back. / Tip: monsters lurk in the tall grass. If you're hurt, stay on the path.
 3. Wieder hinaus? Pass im Flüsterwald auf deinen Rücken auf. / Und denk dran: Im hohen Gras lauern Monster. Wenn du verletzt bist, bleib auf dem Weg. — EN: Heading out again? Watch your back in the Whisperwood. / And remember: monsters lurk in the tall grass. If you're hurt, stay on the path.
 
@@ -39,7 +39,7 @@ Vorschlag Homer, 03.11.; Vorgang 504 (Chef 03.11., 07:52: „Mindestens 3 … Le
 3. Ich hab Grak aus Holz geschnitzt. Heute Abend werfe ich ihn ins Feuer. — EN: I carved Grak out of wood. Tonight I'm throwing him in the fire.
 
 `[504.bram.vor]`
-1. bisher: „Das Korn steht gut dieses Jahr … / Wenn du im Wald Fleisch erbeutest …“
+1. „Das Korn steht gut dieses Jahr …“ (unverändert) / „Wenn du im Wald Fleisch erbeutest: Brat es am Lagerfeuer. Dann bringt es dich wieder auf die Beine.“ (Chef 25.12.; Wortlaut und Englisch in `STORY-K1-RELEASE.md` Abschnitt 6)
 2. Die Wölfe kommen jetzt bis an den Zaun. Früher haben sie sich das nicht getraut. / Erbeutest du im Wald Fleisch, brat es am Lagerfeuer. Nichts macht so stark. — EN: The wolves come right up to the fence now. They never dared before. / If you take meat in the woods, roast it over a campfire. Nothing makes you stronger.
 3. Ich mähe nur noch bei Tag. Nachts gehört der Acker den Wölfen. / Fleisch aus dem Wald brätst du am besten gleich am Lagerfeuer. Dann gibt es dir Kraft. — EN: I only mow by day now. At night the field belongs to the wolves. / Meat from the woods is best roasted right there over a campfire. Then it gives you strength.
 
@@ -69,7 +69,7 @@ Vorschlag Homer, 03.11.; Vorgang 504 (Chef 03.11., 07:52: „Mindestens 3 … Le
 3. Die Nächte sind stiller geworden. Ich fische wieder. — EN: The nights have grown quieter. I'm fishing again.
 
 `[504.rowena.vor]` (vor der Quest; danach Theke)
-1. bisher: „Ältester Aldric wartet auf dich. Sein Haus liegt unten links am Dorfplatz.“
+1. „Ältester Aldric wartet auf dich. Sein Haus liegt am Südende des Dorfplatzes, auf unserer Seite.“ (Chef 25.12.; Wortlaut und Englisch in `STORY-K1-RELEASE.md` Abschnitt 6)
 2. Was stehst du noch hier? Aldric wartet. Sein Haus liegt unten links am Dorfplatz. — EN: What are you still standing around for? Aldric is waiting. His house is at the bottom left of the village square.
 3. Der Älteste hat schon nach dir gefragt. Unten links am Dorfplatz, {name}. — EN: The Elder has been asking for you. Bottom left of the village square, {name}.
 
@@ -109,7 +109,7 @@ Vorschlag Homer, 03.11.; Vorgang 504 (Chef 03.11., 07:52: „Mindestens 3 … Le
 3. Das Morgenlicht weist niemanden ab. Lass mich sehen, was dir fehlt. · Lyra ist zurück, und du hast sie gebracht. Setz dich, {name}. — EN: The Dawnlight turns no one away. Let me see what ails you. · Lyra is back, and you brought her. Sit down, {name}.
 
 `[504.osric.heilung]` (Erzähler)
-1. bisher: „Ein warmes Licht umhüllt dich. Leben und Mana sind wieder voll.“
+1. „Ein warmes Licht umhüllt dich. Die Wunden schließen sich, und die Kraft kehrt zurück.“ (Chef 25.12.; Wortlaut und Englisch in `STORY-K1-RELEASE.md` Abschnitt 6)
 2. Osric murmelt ein Gebet, und Wärme fließt in deine Glieder. Leben und Mana sind wieder voll. — EN: Osric murmurs a prayer, and warmth flows into your limbs. Life and mana are full again.
 3. Der Schmerz ebbt ab, als Osrics Hände über deine Wunden gleiten. Leben und Mana sind wieder voll. — EN: The pain ebbs as Osric's hands pass over your wounds. Life and mana are full again.
 
@@ -129,12 +129,12 @@ Vorschlag Homer, 03.11.; Vorgang 504 (Chef 03.11., 07:52: „Mindestens 3 … Le
 3. Geh zum Ältesten, bitte. Solange das Amulett nicht bei ihm ist, finde ich keine Ruhe. · Das Amulett liegt wieder auf dem Altar. Aber wer es einmal rauben ließ, versucht es wieder. — EN: Go to the Elder, please. Until the amulet is with him, I'll find no rest. · The amulet is back on the altar. But whoever had it stolen once will try again.
 
 `[504.aldric.unterwegs]` (Quest läuft, Grak lebt)
-1. bisher: „Die Blutzahnhöhle liegt am Nordende … / Wenn du verletzt bist, geh zu Bruder Osric …“
+1. „Die Blutzahnhöhle liegt am Nordende …“ (unverändert) / „Wenn du verletzt bist, geh zu Bruder Osric in den Tempel. Und Thessa hat im Kramladen, was man im Wald braucht.“ (Chef 25.12.; Wortlaut und Englisch in `STORY-K1-RELEASE.md` Abschnitt 6)
 2. Grak lebt noch, {name}. Die Blutzahnhöhle liegt am Nordende des Flüsterwalds. / Bruder Osric heilt deine Wunden, und bei Thessa findest du gute Ausrüstung. — EN: Grak still lives, {name}. The Bloodfang Cave lies at the northern end of the Whisperwood. / Brother Osric will heal your wounds, and Thessa has good equipment.
 3. Jeder Tag, den Lyra in dieser Höhle verbringt, ist einer zu viel. / Lass dich bei Osric im Tempel heilen und rüste dich bei Thessa aus. Dann zur Blutzahnhöhle, am Nordende des Flüsterwalds. — EN: Every day Lyra spends in that cave is one too many. / Let Osric heal you at the temple and gear up at Thessa's. Then on to the Bloodfang Cave, at the northern end of the Whisperwood.
 
 `[504.aldric.ohne.lyra]` (Grak besiegt, Lyra nicht befreit)
-1. bisher: „Grak ist besiegt? Wunderbar! Aber … wo ist Lyra? …“
+1. „Grak ist tot? Gut. Aber … wo ist Lyra? Hast du sie in der Höhle nicht gefunden?“ (Chef 25.12.; Wortlaut und Englisch in `STORY-K1-RELEASE.md` Abschnitt 6)
 2. Grak ist besiegt, gut. Aber ohne Lyra ist nichts gewonnen. Sie muss noch in der Höhle sein. — EN: Grak is defeated, good. But without Lyra nothing is won. She must still be in the cave.
 3. Du kommst ohne Lyra zurück? Geh noch einmal in Graks Halle, {name}. Bitte. — EN: You come back without Lyra? Go back to Grak's hall, {name}. Please.
 

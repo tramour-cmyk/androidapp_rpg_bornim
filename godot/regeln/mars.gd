@@ -2003,10 +2003,13 @@ func _drink(f: Fighter, item: String, t: Fighter) -> void:
 		_say(String(Sprache.texte.get("benutzen", {}).get("sparkDrunk", {}).get(["de", "en"][lang], "")), f.id, t.id, 0, null, false, false, "DRINK")
 		return
 	# 2.3c (Chefwort 187): Steinhaut und Berserkertrank wirken „runden“ eigene Züge lang, Wirkung nach Alchemie des Trinkers (sim.py);
-	# die Meldung ist der Text des Tranks aus dem Gegenstandskatalog (kein neuer Spieltext)
+	# die Meldung nennt, wer trinkt (X.MSG23C_TRINKT, Chef 25.12.); ohne Satz zur Regel bleibt der Text des Tranks aus dem Gegenstandskatalog
 	var dauer := _trank_dauer(item)
 	if not dauer.is_empty():
 		t.trank[String(def.brs)] = {"runden": int(dauer.runden), "wirkung": _trank_wirkung(f)}
+		if X.MSG23C_TRINKT.has(String(def.brs)):
+			_say(fmt(X.MSG23C_TRINKT[String(def.brs)], lang, [t.name(lang), [def.de, def.en][lang]]), f.id, t.id, 0, null, false, false, "DRINK")
+			return
 		Sprache.lade()
 		_say(String(Sprache.texte.get("dinge", {}).get(item, {}).get("info", {}).get(["de", "en"][lang], "")), f.id, t.id, 0, null, false, false, "DRINK")
 		return
@@ -2061,6 +2064,8 @@ func _traenke_zaehlen(f: Fighter) -> void:
 		f.trank[regel].runden = int(f.trank[regel].runden) - 1
 		if int(f.trank[regel].runden) <= 0:
 			f.trank.erase(regel)
+			if X.MSG23C_ENDET.has(String(regel)):
+				_say(fmt(X.MSG23C_ENDET[String(regel)], lang, [f.name(lang)]), f.id, f.id, 0, null, false, false, "STATUS")
 
 
 ## 935 (alt Battle.useItem BOMB; gegenstaende.json: „ein Wurfgeschoss, das immer trifft“): der Wurf trifft immer; Schaden nach dem

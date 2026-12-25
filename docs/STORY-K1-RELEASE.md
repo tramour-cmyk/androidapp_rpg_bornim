@@ -2,7 +2,7 @@
 
 Entwurf Story-Profil, 24.12. Auftrag von Bello im Namen des Chefs (Release-Plan Kapitel 1, Fassung v3, Entscheidung 3 vom 24.12.: „klarer Auftrag an das Profil zum Storyschreiben“). Maßstab: `C:\Bornim\ergebnisse\release-plan-k1\RELEASE-PLAN-KAPITEL-1-v3.md` (Abschnitt 2, Block A und C), `DESIGN-LEITBILD.md`, `STORY-ROTER-FADEN.md`, `STORY-PLAN-K1.md`, `STORY-K1-HANDLUNG.md`. Englisch nach `STORY-REGELN.md` (US-Schreibung, „…“ ohne Leerzeichen davor, “…”) und `[423.namen]`.
 
-**Stand 25.12.:** Die Abschnitte 1 und 2 (Fassung a) hat der Chef am 25.12. auf Telegram abgenommen (Daumen 454514186 bis 454514188 auf die Fragen 1 bis 3 von 11); sie stehen im Spiel (`godot/skripte/geschichte.gd`, Test `godot/tests/story_k1_texte.gd`). Abschnitt 3 ist mit den Daumen 454514189 und 454514190 (Fragen 4 und 5) abgenommen, aber noch nicht gebaut. Die Abschnitte 4 und 5 sind Entwurf. Die Zeilenangaben „Alt“ gelten für den Stand vom 24.12.
+**Stand 25.12.:** Die Abschnitte 1 und 2 (Fassung a) hat der Chef am 25.12. auf Telegram abgenommen (Daumen 454514186 bis 454514188 auf die Fragen 1 bis 3 von 11); sie stehen im Spiel (`godot/skripte/geschichte.gd`, Test `godot/tests/story_k1_texte.gd`). Abschnitt 3 ist mit den Daumen 454514189 und 454514190 (Fragen 4 und 5) abgenommen, aber noch nicht gebaut. Abschnitt 4 (Store-Text, Frage 6) ist mit Daumen 454514191 abgenommen; in den Release-Plan übernimmt ihn Bello. Abschnitt 6 (Fragen 7 bis 11 und Feinschliff) ist mit den Daumen 454514192 bis 454514197 abgenommen und steht im Spiel. Abschnitt 5 ist seit dem 24.12. entschieden. Die Zeilenangaben „Alt“ gelten für den Stand vom 24.12.
 
 Bis zum 25.12. stand nichts davon im Spiel. Wo eine Zeile schon als Quelle vorliegt (Bestand), steht sie wortgetreu da und wird nur mit Fundstelle übernommen. Neue Zeilen haben die Marke `k1r.` (Release Kapitel 1). „Alt“ ist der Wortlaut in `godot/skripte/geschichte.gd` auf `main` (Stand 24.12.).
 
@@ -245,3 +245,111 @@ Erz aus dem Fels schlagen, für Schmied und Runen.
 EN: Break ore from the rock, for smithing and runes.
 
 Hinweis: Die Liste `OHNE_WIRKUNG` (`erschaffung_brs.gd:157`) hat 17 Einträge (dazu Wurfwaffen, Schleichen, Spähen, Schlösser knacken, Fallen entschärfen, Tiere beruhigen, Überreden, Einschüchtern, Jagd, Schmieden, Schneidern, Heilkunde, Hügelvolk); der Plan nennt nur die fünf oben. Welche Liste gilt, ist eine Frage an den Bau, kein Text.
+
+## 6. Fragen 7 bis 11 und Feinschliff (abgenommen 25.12.)
+
+Vorgelegt in `C:\Bornim\ergebnisse\story\vorlage-chef-25-12.md` (Blöcke 7 bis 11 und Teil 2). Abnahme: je ein Telegram-👍 des Chefs am 25.12. auf die Bello-Nachrichten 6107 bis 6112 (Reaktionen 454514192 bis 454514197). Der deutsche Wortlaut ist der vorgelegte; die englischen Zeilen sind dazu geschrieben. Alle Zeilen stehen im Spiel; Test `godot/tests/story_k1_texte.gd`, Tränke `godot/tests/kampftraenke_23c.gd`.
+
+### 6a. Sprache der Welt statt Sprache des Bildschirms (Frage 7)
+
+`[k1r.rowena.weg]` (Rowena am ersten Morgen, `geschichte.gd` `intro`)
+Ältester Aldric sucht verzweifelt nach Hilfe. Sein Haus liegt am Südende des Dorfplatzes, auf unserer Seite. Geh zu ihm!
+EN: Elder Aldric is desperate for help. His house is at the south end of the village square, on our side. Go and see him!
+
+`[504.rowena.vor]` Wortlaut 1
+Ältester Aldric wartet auf dich. Sein Haus liegt am Südende des Dorfplatzes, auf unserer Seite.
+EN: Elder Aldric is waiting for you. His house is at the south end of the village square, on our side.
+
+`[k1r.auftrag.aldric]` (Auftragstext; hier spricht nicht Rowena, darum „auf der Seite des Gasthauses“ statt „auf unserer Seite“)
+Sprich mit Ältestem Aldric. Sein Haus liegt am Südende des Dorfplatzes, auf der Seite des Gasthauses.
+EN: Talk to Elder Aldric. His house is at the south end of the village square, on the inn's side.
+
+`[k1r.jorin.glueck]` (Jorin, wenn der Schlagbaum aufgeht)
+Viel Glück da draußen, {name}. Im hohen Gras lauern Wölfe und Schlimmeres. Bleib auf dem Weg, wenn du verletzt bist.
+EN: Good luck out there, {name}. Wolves and worse lurk in the tall grass. Stay on the path when you're hurt.
+
+`[504.jorin.offen]` Wortlaut 1, zweite Sprechblase
+Im hohen Gras lauern Wölfe und Schlimmeres. Bleib auf dem Weg, wenn du verletzt bist.
+EN: Wolves and worse lurk in the tall grass. Stay on the path when you're hurt.
+
+`[k1r.garrick.rast]`
+An einem Lagerfeuer kannst du rasten; wer lange ruht, steht heil wieder auf. Und hier, nimm das.
+EN: You can rest at a campfire; rest long, and you get up whole again. And here, take these.
+
+`[k1r.morwen.kraeuter]` (die ersten zwei Sätze von `HERBALIST_HERBS`; der Rest bleibt)
+Auf den Blumenwiesen im Wald wachsen Heilkräuter – achte auf die hellgrünen Pflanzen und nimm mit, was du findest. Bis zum nächsten Tag ist es nachgewachsen.
+EN: Healing herbs grow in the flower meadows of the forest – look for the light green plants and take what you find. By the next day it will have grown back.
+
+`[k1r.suedtor]`
+Der Weg nach Süden ist noch nicht begehbar. Kapitel 2 folgt.
+EN: The road south is not passable yet. Chapter 2 will follow.
+
+### 6b. Ton ab 16 (Frage 8)
+
+`[504.aldric.ohne.lyra]` Wortlaut 1
+Grak ist tot? Gut. Aber … wo ist Lyra? Hast du sie in der Höhle nicht gefunden?
+EN: Grak is dead? Good. But… where is Lyra? Didn't you find her in the cave?
+
+`[504.osric.heilung]` Wortlaut 1
+Ein warmes Licht umhüllt dich. Die Wunden schließen sich, und die Kraft kehrt zurück.
+EN: A warm light surrounds you. Your wounds close, and your strength returns.
+
+`[504.bram.vor]` Wortlaut 1, zweite Sprechblase
+Wenn du im Wald Fleisch erbeutest: Brat es am Lagerfeuer. Dann bringt es dich wieder auf die Beine.
+EN: If you get meat in the forest, roast it over a campfire. It will put you back on your feet.
+
+`[k1r.auftrag.ende]` (Auftragszeile nach dem Kapitel)
+Kapitel 1 ist abgeschlossen. Der Wald und die Höhle stehen dir weiter offen.
+EN: Chapter 1 is complete. The forest and the cave remain open to you.
+
+### 6c. Grimmzahn in der Chronik (Frage 9)
+
+`godot/daten/texte.json`, `chronik`, Eintrag „grimmzahn“: „… einem Leitwolf, groß wie ein Pony.“ / EN: “… a pack leader as big as a pony.” (vorher „fast zweieinhalb Meter hoch“).
+
+### 6d. Vorschlagsname des Helden (Frage 10, Fassung A)
+
+Falk / EN: Falk. `texte.json` `ui.defaultName`, `godot/regeln/brs_held.gd`, `godot/skripte/zustand.gd` (vorher Alrik / Alric).
+
+### 6e. Kampftränke im Kampfbericht (Frage 11)
+
+`{0}` wer trinkt, `{1}` Name des Tranks. `godot/regeln/mars_texte.gd` `MSG23C_TRINKT`, `MSG23C_ENDET`.
+
+`[k1r.trank.steinhaut]` {0} trinkt ({1}): Die Haut wird grau und hart wie Stein. / EN: {0} drinks a {1}: the skin turns gray and hard as stone.
+`[k1r.trank.steinhaut.ende]` Die Steinhaut von {0} reißt auf und fällt ab. / EN: The stoneskin on {0} cracks and falls away.
+`[k1r.trank.berserker]` {0} trinkt ({1}): Das Blut kocht, und die Waffe wird leicht. / EN: {0} drinks a {1}: the blood boils, and the weapon grows light.
+`[k1r.trank.berserker.ende]` Die Raserei verlässt {0}. Zurück bleibt ein Geschmack von Eisen. / EN: The frenzy leaves {0}. A taste of iron remains.
+
+Der Text aus dem Laden bleibt im Laden und in der Tasche.
+
+### 6f. Feinschliff („zur Kenntnis“, Daumen 454514197)
+
+Drei deutsche Kleinigkeiten:
+
+`[504.aldric.unterwegs]` Wortlaut 1, zweite Sprechblase
+Wenn du verletzt bist, geh zu Bruder Osric in den Tempel. Und Thessa hat im Kramladen, was man im Wald braucht.
+EN: If you're hurt, go to Brother Osric at the temple. And Thessa has what you need in the woods at her general store.
+
+`texte.json` `rast.roasted`
+Du brätst {0}× Fleisch über dem Feuer. Fett tropft in die Glut.
+EN: You roast {0}× meat over the fire. Fat drips into the embers.
+
+Bedienhinweis im Gasthaus (`geschichte.gd` `intro`): ohne das Wort „Tipp:“ am Anfang, sonst unverändert. EN ohne “Tip:”.
+
+Vierzehn englische Stellen, Wortlaut nach `C:\Bornim\ergebnisse\story-k1-release\englisch-stilcheck.md` (A1 bis A3, B1 bis B7, C1 bis C4); das Deutsche bleibt:
+
+| Stelle | Englisch neu |
+| --- | --- |
+| A1 `texte.json` `kerben.erster_kampf` | Each turn gives you three notches: three empty slots along the bottom edge, like a tally stick. Whatever you do cuts one. What is left is yours to spend. To plan the turn yourself, tap a slot on the tally stick or tap your hero: a reaction takes all your remaining notches; Deepen and Back take one per tap. Hold any button to see what it does. |
+| A2 `intro.json`, Intro Satz 5 | Somewhere a bell tolls. You do not hear it. |
+| A3 `intro.json`, Intro Satz 3 | The square is asleep. Only at the temple, torches are moving. Late prayers, you think. |
+| B1 Rowenas Weckzeile | Awake at last, {name}? For someone who only meant to stay one night, you slept like the dead. |
+| B2 Aldric, der Raub | They carried off Sister Lyra and stole the Sun Amulet. |
+| B3 Aldric, die Rückkehr | … You truly did it! |
+| B4 `ui.start` | Begin your journey |
+| B5 `ui.aboutText` | … gather loot and write the next pages of the Chronicles of Bornim. |
+| B6 `kerben.warnung` und derselbe Satz in `kerben.tip.zurueck` | A fast foe follows and strikes, and the ring appears, unless you are on Guard. |
+| B7 `intro.json`, Tempelszene letzter Satz | Bornim breathes again. Only Lyra goes on looking out into the gray. |
+| C1 `kerben.tip.kerben` | Your notches for this turn, three empty slots. … |
+| C2 Kampfblende Hinterhalt | You hear the rustle too late. |
+| C3 Kampfblende Eröffnung | This will come to blows. |
+| C4 Kampfblende Riesenratte | Red eyes, long yellow teeth. |
