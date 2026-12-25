@@ -193,14 +193,15 @@
 		"Ruhe_Trinken": 0.8
 	},
 	"sitz_ruhe": {
-		"_": "W12: wer sitzt, zieht ab und zu diese Ruhe: pause_s Sekunden dazwischen von bis, dauer_s wie lange",
+		"_": "W12: wer sitzt, zieht ab und zu diese Ruhe: pause_s Sekunden dazwischen von bis, dauer_s wie lange; schaut_kacheln: erst wenn der Held so nah steht (Kacheln), haelt er inne und schaut her (ohne den Wert wie alle Leute, leute.gd SCHAUT_KACHELN)",
 		"borin": {
 			"ruhe": "Sitz_Trinken",
 			"pause_s": [
 				6.0,
 				12.0
 			],
-			"dauer_s": 3.2
+			"dauer_s": 3.2,
+			"schaut_kacheln": 1
 		}
 	}
 }
