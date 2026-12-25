@@ -62,6 +62,10 @@ for e in json.load(open(REGEL, encoding='utf-8')).get('bewegungen', []):
     if 'zugarm_halten_bis_s' in e and e.get('name') in bpy.data.actions:
         n = zugarm.halten(arm, e['name'], e['los_s'], e['zugarm_halten_bis_s'], e['zugarm_senken_s'], e['zugarm_frei_s'])
         print('SCHUSS ZUGARM', e['name'], n, 'Bilder gehalten und geblendet')
+    if 'kiefer_ab_s' in e and e.get('name') in bpy.data.actions:
+        n = zugarm.anker(arm, e['name'], e['los_s'], e['kiefer_ab_s'], e['kiefer_voll_s'], e['zugarm_halten_bis_s'], e['zugarm_frei_s'],
+                         e['kiefer_vor_m'], e['kiefer_seite_m'], e['kiefer_hoch_m'])
+        print('SCHUSS KIEFER', e['name'], n[0], 'Bilder, Hand %.3f m gerueckt' % n[1])
 
 if arm.animation_data: arm.animation_data.action = None
 for pb in arm.pose.bones: pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0)
