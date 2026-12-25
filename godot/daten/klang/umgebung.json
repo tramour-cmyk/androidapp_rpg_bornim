@@ -4,7 +4,7 @@
 	"bewegung": {
 		"TAVERN": {
 			"Ruhe_Trinken": [["cup", 0.5, 1.0, 1.5]],
-			"Sitz_Trinken": [["cup", 0.5, 1.0, 2.9]],
+			"Sitz_Trinken": [["cup", 0.5, 1.0, 5.2]],
 			"Wischen": [["wipe", 0.35, 1.0, 0.6]]
 		}
 	},
