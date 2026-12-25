@@ -33,7 +33,8 @@ func _init() -> void:
 	# 348.7b (Chef 28.10., 10:43: „brennende Hände gehen ja auf eine Reihe … da dürften ja auch theoretisch dann mehr getroffen sein“)
 	_row_spell("Z_FAECHER")     # 870.5: Flammenfächer, Glutkugel nach dem BRS
 	_row_spell("Z_GLUT")
-	# 399.2a (Chef 14:19 „Wolf mit 1 bis 2 Jungwölfen“): fällt der Wolf, fliehen die Jungwölfe, der Kampf ist gewonnen
+	# 399.2a / 1589.2 (DESIGN-GEGNER.md 6): fällt der Leitwolf (und ≥ 50 % des Rudels), sagen die angreifbaren Jungwölfe die Flucht an
+	# (arena_an := true, Ausgang bleibt ONGOING) und verlassen den Kampf erst nach ihrem Fluchtzug (_fort), dann gewonnen
 	_pack_flees()
 	# 399.2b (Chef 15:32 „Jungwölfe beißen wie im alten Spiel nur zu 50 % je Runde“)
 	_cub_chance()
@@ -394,19 +395,29 @@ func _pack_flees() -> void:
 	mars.listener = func(e): heard.append(e)
 	mars.start()
 	var wolf = mars.find("wolf1")
-	# die Wölfe tauschen Plätze (Einkreisen), der Wolf steht oft hinten: der Fall direkt, wie ein tödlicher Treffer
+	# die Wölfe tauschen Plätze (Einkreisen), der Wolf steht oft hinten: der Fall direkt, wie ein tödlicher Treffer.
+	# DESIGN-GEGNER.md:89–90 (arena_an := true): angreifbare Jungwölfe fliehen nicht sofort, sondern sagen die Flucht erst über _flucht_ansagen an;
+	# mars.outcome bleibt bis zu ihrem Fluchtzug (_fort) bewusst „ONGOING“.
 	mars._hurt(wolf, wolf.hp, "hero", "Probe: Wolf fällt")
 	var names := foes.map(func(f): return f.name(0))
-	var flohen := heard.filter(func(e): return e.cue == "FOE_FLEES").size()
-	var ok: bool = not wolf.standing() and cubs.all(func(c): return c.fled and c.hp > 0) and flohen == cubs.size() and mars.outcome == "WON"
+	var sofort_geflohen := heard.filter(func(e): return e.cue == "FOE_FLEES").size()
+	var angesagt_ok: bool = mars.arena_an and not wolf.standing() and cubs.all(func(c): return not c.fled and c.hp > 0 and mars._flieht(c) and String(mars.flucht_grund.get(c.id, "")) == "rudel") and sofort_geflohen == 0 and mars.outcome == "ONGOING"
+	var ok := angesagt_ok
+	var flohen := 0
+	if ok:
+		for c in cubs:
+			if not c.fled:
+				mars._fort(c)
+		flohen = heard.filter(func(e): return e.cue == "FOE_FLEES").size()
+		ok = cubs.all(func(c): return c.fled and c.hp > 0) and flohen == cubs.size() and mars.outcome == "WON"
 	if ok:
 		var r: Dictionary = Lohn.reward(mars, {}, Wuerfel.new(1))     # 870.5: BRS, je Jungwolf 0,3 (werte.json)
 		var soll := roundi(Brs.erfahrung(int(hero.level()), "wolf") * (1.0 + 0.3 * cubs.size()))
 		ok = int(r.xp) == soll
 		ok = ok and names[0] == "Leitwolf" and foes[0].name(1) == "Pack leader" and (names[1] == "Jungwolf" if cubs.size() == 1 else names[1] == "Jungwolf 1")
-		print(("gleich" if ok else "FEHLER") + " Rudel: Wolf fällt, %d Jungwölfe fliehen, gewonnen, Erfahrung %d (soll %d), Namen %s" % [cubs.size(), int(r.xp), soll, names])
+		print(("gleich" if ok else "FEHLER") + " Rudel: Wolf fällt, %d Jungwölfe sagen Flucht an (ONGOING) und fliehen im Zug (WON), Erfahrung %d (soll %d), Namen %s" % [cubs.size(), int(r.xp), soll, names])
 	else:
-		print("FEHLER Rudel: Wolf steht %s, geflohen %s, Meldungen %d, Ausgang %s" % [wolf.standing(), cubs.map(func(c): return c.fled), flohen, mars.outcome])
+		print("FEHLER Rudel: arena_an %s, Wolf steht %s, angesagt_ok %s, Flucht-Grund %s, geflohen %s, Meldungen %d/%d, Ausgang %s" % [mars.arena_an, wolf.standing(), angesagt_ok, cubs.map(func(c): return String(mars.flucht_grund.get(c.id, ""))), cubs.map(func(c): return c.fled), sofort_geflohen, flohen, mars.outcome])
 	if not ok:
 		failed += 1
 

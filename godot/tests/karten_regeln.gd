@@ -125,6 +125,7 @@ func _lauf() -> void:
 	dorf()
 	nordreihe()
 	raeume()
+	kartenblatt()
 	wege_aus_dem_dorf()
 	print("KARTENREGELN %d Karten, %d Fehler" % [karten.size(), fehler])
 	quit(1 if fehler else 0)
@@ -215,6 +216,21 @@ func nordreihe() -> void:
 		pruefe(reichweite(k, von, l, y0).has(nach), "Nordreihe: Haus %s, von %s nicht nach %s hinter dem Dach" % [h, von, nach])
 
 # RoomPlanTest: von der Tür aus erreicht man den Weg hinaus (in der Vorderwand) und kann jeden ansprechen, auch über die Theke
+# Mainz 25.12.: das Kartenblatt (daten/kartenblatt.json „leute“, kartenreiter.gd) zeigt jeden im Raum auf der Kachel, auf der er dort
+# in der Karte steht (innen, innen_x, innen_y); Borin war umgesetzt und das Blatt nicht, Thessa stand von Anfang an eine Kachel daneben
+func kartenblatt() -> void:
+	var blatt = JSON.parse_string(FileAccess.get_file_as_string("res://daten/kartenblatt.json"))
+	pruefe(blatt is Dictionary and not blatt.get("leute", []).is_empty(), "kartenblatt.json: keine Leute")
+	if not blatt is Dictionary: return
+	var n := 0
+	for f in blatt.get("leute", []):
+		if not f.has("innen"): continue
+		n += 1
+		var wo := Vector2i(int(f["innen_x"]), int(f["innen_y"]))
+		var steht := leute(Karte.lade(String(f["innen"])))
+		pruefe(String(steht.get(wo, "")) == String(f["id"]), "Kartenblatt: %s in %s auf %s, in der Karte steht dort „%s“" % [f["id"], f["innen"], wo, steht.get(wo, "")])
+	pruefe(n > 0, "Kartenblatt: niemand mit Raum (innen)")
+
 func raeume() -> void:
 	var dorf_k := Karte.lade("village")
 	for id in RAEUME:

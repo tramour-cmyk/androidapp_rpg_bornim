@@ -2,7 +2,8 @@ extends SceneTree
 # W12 Schenken-Sync, Rowena (Bello 24.12.: „Hände, die 30 cm vor der Platte in der Luft wischen und ruhen, sind ein Fehler“): ohne
 # Bild. Rowena steht auf ihrer Kachel an den Tresen gerückt (leute.json „steht“, leute.gd platz) und wischt ihn (daten/ruhe.json
 # folgen.Wischen, Arme feuerhaende.gd „wischen“). Gemessen: Standplatz aus den Daten, Kachel bleibt, der Lappen liegt über die
-# ganze Wischbewegung auf der Platte, sie wischt nur am Tresen, der Klang steht in der Tafel. Nur mit gebauten Leuten (Bauserver).
+# ganze Wischbewegung auf der Platte, im Wischbereich steht nichts (Chef 25.12. zu Testbuild 333: „wischt sie halt durch dort
+# stehende Kerzen durch“), sie wischt nur am Tresen, der Klang steht in der Tafel. Nur mit gebauten Leuten (Bauserver).
 # Aufruf: im Ordner godot mit -s res://tests/tresen_w12.gd -> „TRESENW12 n Fehler“
 const HELD := Vector2i(6, 6)             # weiter weg als Leute.SCHAUT_KACHELN
 # Maße der Theke aus tools/blender348/v3/raum.py theke (m): Platte oben, ihre Kanten aus der Kachelmitte (Wirtin, Gastraum)
@@ -10,6 +11,7 @@ const PLATTE_OBEN := 1.05
 const PLATTE_KANTE := [-0.30, 0.36]
 const AUF := 0.04                        # m: so hoch über der Platte darf die Mitte des Lappens liegen
 const WISCH_S := 3.0                     # so lange wird die Bewegung verfolgt
+const UEBER := 0.01                      # m: was höher über der Platte liegt, steht auf ihr (Kerze, Krug), nicht die Platte selbst
 
 var fehler := 0
 var spiel
@@ -24,6 +26,17 @@ func pruefe(ok: bool, was: String) -> void:
 func _ende() -> void:
 	print("TRESENW12 %d Fehler" % fehler)
 	quit(1 if fehler else 0)
+
+## Kleinkram des Raums (raum.py Netze Klein_…: Kerzen, Krüge) über der Platte im Feld [von, bis] (Welt, x und z): Zahl der Ecken
+## und ihr Bereich als Text
+func kleinkram_im_feld(n: Node, von: Vector2, bis: Vector2, fund: Array) -> void:
+	if n is MeshInstance3D and String(n.name).begins_with("Klein_"):
+		var mi := n as MeshInstance3D
+		for s in mi.mesh.get_surface_count():
+			for p: Vector3 in mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]:
+				var q := mi.global_transform * p
+				if q.y > PLATTE_OBEN + UEBER and q.x > von.x and q.x < bis.x and q.z > von.y and q.z < bis.y: fund.append(q)
+	for c in n.get_children(): kleinkram_im_feld(c, von, bis, fund)
 
 func _lauf() -> void:
 	if HeldFigur.person_modell("rowena") == "":
@@ -68,6 +81,16 @@ func _lauf() -> void:
 		"der Lappen bleibt über der Platte: %.2f bis %.2f m hinter ihrer Kante" % [z0 - tresen.z - float(PLATTE_KANTE[0]), z1 - tresen.z - float(PLATTE_KANTE[0])])
 	pruefe(y0 >= PLATTE_OBEN and y1 <= PLATTE_OBEN + AUF, "der Lappen liegt auf der Platte: %.3f bis %.3f m (Platte %.2f m)" % [y0, y1, PLATTE_OBEN])
 	pruefe(x1 - x0 > 0.15, "er wird hin und her geführt: %.2f m" % (x1 - x0))
+	# im Feld, das der Lappen überstreicht (seine Mitte von bis, dazu seine halbe Größe), steht nichts auf der Platte
+	var halb: Vector3 = (lp.mesh as BoxMesh).size * 0.5
+	var fund: Array = []
+	kleinkram_im_feld(spiel.gebiet, Vector2(x0 - halb.x, z0 - halb.z), Vector2(x1 + halb.x, z1 + halb.z), fund)
+	var wo := ""
+	if not fund.is_empty():
+		var lo: Vector3 = fund[0]; var hi: Vector3 = fund[0]
+		for q: Vector3 in fund: lo = lo.min(q); hi = hi.max(q)
+		wo = ", %d Ecken von Kleinkram darin, x %.2f bis %.2f, z %.2f bis %.2f, bis %.2f m hoch" % [fund.size(), lo.x, hi.x, lo.z, hi.z, hi.y]
+	pruefe(fund.is_empty(), "im Wischbereich (x %.2f bis %.2f, z %.2f bis %.2f) steht nichts auf der Platte%s" % [x0 - halb.x, x1 + halb.x, z0 - halb.z, z1 + halb.z, wo])
 	# woanders wischt sie nicht
 	r.kachel = heim + Vector2i(3, 0)
 	pruefe(not r.ruhe_hier(r.ruhe_liste).has("Wischen"), "auf einer anderen Kachel gehört Wischen nicht zu ihrer Ruhe: %s" % [r.ruhe_hier(r.ruhe_liste)])

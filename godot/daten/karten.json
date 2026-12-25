@@ -836,7 +836,7 @@
       ],
       "leute": [
         {"id":"rowena","x":1,"y":2,"aussehen":"innkeeper","blick":"DOWN","streifen":0},
-        {"id":"borin","x":8,"y":4,"aussehen":"dwarf","blick":"LEFT","streifen":0}
+        {"id":"borin","x":7,"y":3,"aussehen":"dwarf","blick":"DOWN","streifen":0}
       ],
       "kisten": [],
       "schilder": [],

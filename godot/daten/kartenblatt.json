@@ -188,8 +188,8 @@
       "x": 6,
       "y": 5,
       "innen": "inn",
-      "innen_x": 8,
-      "innen_y": 4
+      "innen_x": 7,
+      "innen_y": 3
     },
     {
       "id": "thessa",
@@ -199,7 +199,7 @@
       "x": 28,
       "y": 5,
       "innen": "shop",
-      "innen_x": 4,
+      "innen_x": 5,
       "innen_y": 2
     },
     {
