@@ -70,13 +70,13 @@ func _ready() -> void:
 	add_child(kamera)
 	ui = Steuerung.new()
 	add_child(ui)
+	kein_weg = KeinWeg.new()   # vor der Blende angelegt: liegt unter ihr und dunkelt mit dem Schirm ab
+	ui.add_child(kein_weg)
 	blende = ColorRect.new()
 	blende.color = Color(0, 0, 0, 0)
 	blende.set_anchors_preset(Control.PRESET_FULL_RECT)
 	blende.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(blende)
-	kein_weg = KeinWeg.new()
-	ui.add_child(kein_weg)
 	ui.tippen.connect(_tippen)
 	ui.joystick.connect(func(v): if held: held.richtung = kamera.richtung(v))
 	ui.kneifen.connect(func(f, w): kamera.kneifen(f); kamera.drehe(w))
@@ -388,6 +388,7 @@ const NACHBARN := [Vector2i(0, -1), Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1,
 
 func _tippen(sp: Vector2) -> void:
 	if held == null: return
+	var alt := [ziel_stoss, ziel_person, held.weg.duplicate()]   # für einen Fehl-Tipp (_fehl_tipp)
 	ziel_stoss = Vector2i(-1, -1)
 	ziel_person = null
 	# 390 (Ui.touchHint: "Tippe auf Personen …, um sie direkt anzusprechen"): hin, neben sie, und ansprechen
@@ -403,16 +404,24 @@ func _tippen(sp: Vector2) -> void:
 	if p == null: return
 	var b := karte.pos_kachel(p)
 	if karte.begehbar(b):
-		if not held.geh_zu(p): kein_weg.zeige(sp)   # kein Weg dorthin (WorldScreen route == null)
+		if not held.geh_zu(p): _fehl_tipp(sp, alt)   # kein Weg dorthin (WorldScreen route == null)
 		return
 	# Tuer, gesperrter Ausgang, Schild, Schlagbaum: davor stellen, dann Knopf oder Text
 	if not (karte.tuer(b) or not karte.sperrt(b).is_empty() or zeichen_lesbar(b) or brett(b) or karte.zeichen(b) in ["z", "L"] or kiste(b) != {}):   # 492 Gitter
-		kein_weg.zeige(sp)
+		_fehl_tipp(sp, alt)
 		return
 	var ziel := naechster_nachbar(b)
-	if ziel.x < 0: kein_weg.zeige(sp); return
+	if ziel.x < 0: _fehl_tipp(sp, alt); return
 	ziel_stoss = b
 	held.geh_zu(karte.kachel_pos(ziel))
+
+## Fehl-Tipp (Bello 25.12., Fund Gemini): das Kreuz zeigen; am laufenden Gang ändert sich nichts. [alt] = Ziel an Tür oder Schild,
+## angetippte Person und Weg von vor dem Tipp: der Held läuft weiter zum alten Ziel und löst dort aus wie ohne den Fehl-Tipp.
+func _fehl_tipp(sp: Vector2, alt: Array) -> void:
+	ziel_stoss = alt[0]
+	ziel_person = alt[1]
+	held.weg.assign(alt[2])
+	kein_weg.zeige(sp)
 
 func naechster_nachbar(b: Vector2i) -> Vector2i:
 	var best := Vector2i(-1, -1)

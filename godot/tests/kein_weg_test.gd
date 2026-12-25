@@ -61,5 +61,52 @@ func _lauf() -> void:
 		spiel._tippen(frei[1])
 		ok("Tipp auf begehbare Kachel: kein Kreuz", not kw.visible and kw.rest == 0.0, "Kachel %s" % [frei[0]])
 		ok("Held hat einen Weg", not spiel.held.weg.is_empty(), "%d Schritte" % spiel.held.weg.size())
+
+	# Bello 25.12. (Fund Gemini): ein Fehl-Tipp ändert nichts am laufenden Gang. Drei Fälle, je im Lauf zu einem Ziel.
+	spiel.held.halt()
+	var k: Karte = spiel.karte
+	var h: Vector2i = spiel.held.kachel
+	zu = suche(spiel, true)
+	frei = suche(spiel, false)
+	var insel := Vector2i(-1, -1)   # begehbar, aber vom Helden aus ohne Weg
+	for y in k.hoehe:
+		for x in k.breite:
+			if insel.x < 0 and k.begehbar(Vector2i(x, y)) and k.weg_eck(h, Vector2i(x, y)).is_empty() and Vector2i(x, y) != h: insel = Vector2i(x, y)
+	ok("Lage für die drei Fälle", not zu.is_empty() and not frei.is_empty(), "gesperrt %s, frei %s, Insel %s" % [zu, frei, insel])
+	if not zu.is_empty() and not frei.is_empty():
+		# Fall 1: unterwegs zu einer Tür oder einem Schild (ziel_stoss), Tipp auf eine Wand
+		spiel.held.geh_zu(k.kachel_pos(frei[0]))
+		spiel.ziel_stoss = Vector2i(3, 3)
+		var weg_vor: Array = spiel.held.weg.duplicate()
+		spiel._tippen(zu[1])
+		ok("Fall 1 Wand im Gang zur Tür: Ziel bleibt", spiel.ziel_stoss == Vector2i(3, 3), str(spiel.ziel_stoss))
+		ok("Fall 1: Weg bleibt, Kreuz steht", spiel.held.weg == weg_vor and kw.rest > 0.0)
+		# Fall 2: unterwegs zu einer Person (ziel_person), Tipp auf eine Wand
+		spiel.ziel_stoss = Vector2i(-1, -1)
+		var wer = spiel.leute.get_child(0) if spiel.leute.get_child_count() > 0 else null
+		spiel.ziel_person = wer
+		spiel._tippen(zu[1])
+		ok("Fall 2 Wand im Gang zur Person: Ziel bleibt", wer != null and spiel.ziel_person == wer)
+		ok("Fall 2: Weg bleibt", spiel.held.weg == weg_vor)
+		spiel.ziel_person = null
+		# Fall 3: unterwegs, Tipp auf eine begehbare Kachel ohne Weg dorthin
+		if insel.x >= 0:
+			var sp3: Vector2 = spiel.kamera.unproject_position(k.kachel_pos(insel))
+			var p3 = spiel.kamera.boden(sp3)
+			ok("Fall 3: Tipp-Punkt trifft die Insel", p3 != null and k.pos_kachel(p3) == insel and spiel.person_bei(sp3) == null, str(insel))
+			spiel.ziel_stoss = Vector2i(3, 3)
+			spiel._tippen(sp3)
+			ok("Fall 3 begehbar ohne Weg: Weg bleibt", spiel.held.weg == weg_vor, "%d statt %d Schritte" % [spiel.held.weg.size(), weg_vor.size()])
+			ok("Fall 3: Ziel bleibt, Kreuz steht", spiel.ziel_stoss == Vector2i(3, 3) and kw.rest > 0.0)
+			spiel.ziel_stoss = Vector2i(-1, -1)
+		else:
+			ok("Fall 3: Insel auf der Karte", false, "keine begehbare Kachel ohne Weg gefunden")
+		# ohne Fehl-Tipp wie bisher: ein neuer gültiger Tipp ersetzt den Gang
+		spiel.ziel_stoss = Vector2i(3, 3)
+		spiel._tippen(frei[1])
+		ok("gültiger Tipp ersetzt das alte Ziel", spiel.ziel_stoss == Vector2i(-1, -1))
+		spiel.held.halt()
+	# das Kreuz liegt unter der Blende: ist der Schirm abgedunkelt, ist es auch das Kreuz
+	ok("Kreuz liegt unter der Blende", kw.get_index() < spiel.blende.get_index(), "%d, Blende %d" % [kw.get_index(), spiel.blende.get_index()])
 	print("KEINWEG %d Fehler" % fehler)
 	quit(1 if fehler else 0)
