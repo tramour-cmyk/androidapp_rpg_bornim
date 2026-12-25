@@ -992,6 +992,7 @@ static func _vor(a_begl: bool, a_hp: int, b_begl: bool, b_hp: int) -> bool:
 
 
 ## nur für die Gegenprobe des Kerntests tests/vorschlag_wirkung.gd: aus gibt den Vorschlag ohne Blick auf die Wirkung (im Spiel immer an)
+static var vorschlag_mana := true     # nur Gegenprobe des Tests tests/vorschlag_mana.gd: aus wählt den Zauber wie zuvor
 static var vorschlag_wirkung := true
 
 
@@ -1000,11 +1001,45 @@ static var vorschlag_wirkung := true
 ## Zug nach der eigenen Rechnung nichts (kein Schritt beim Heranrücken oder Trefferchance 0), weicht er aus (_ausweichen); sonst
 ## bleibt er, wie vorschlag_roh ihn nennt
 func vorschlag(f, politik := "S") -> Dictionary:
-	var p := vorschlag_roh(f, politik)
+	var p := _zauber_nach_mana(f, vorschlag_roh(f, politik))
 	if not vorschlag_wirkung or not wirkungslos(f, p):
 		return p
 	var q := _ausweichen(f, p)
 	return p if q.is_empty() else q
+
+
+## Chef 25.12., 10:2x über Bello („zu den Fragen 6 und 7 bitte so machen“; Fund Zauberlehrling gegen Grak: das Mana ging aus,
+## danach schlug er mit Stumpfe Waffen 0): schlägt der Vorschlag einen Angriffszauber vor und reicht das Mana damit nach der
+## erwarteten Wirkung (Mars._erwartet_zauber) nicht für das Leben aller stehenden Gegner, nimmt er unter den Angriffszaubern des
+## Helden mit gleichen Tun-Kosten den mit der höchsten erwarteten Wirkung je Mana. Reicht das Mana, bleibt der Plan wie er ist
+func _zauber_nach_mana(f, p: Dictionary) -> Dictionary:
+	var tun := String(p.get("tun", ""))
+	var t: Variant = m.by_id(String(p.get("ziel", "")))
+	if not vorschlag_mana or t == null or t.side == f.side or not fernzauber(tun):
+		return p
+	var kosten := func(c: String) -> int: return maxi(1, int(BrsKampf.w()["zauber"][m.ZAUBER[c]]["kosten"]))
+	var rest := 0
+	for g: RefCounted in gegner():
+		if g.standing():
+			rest += int(g.hp)
+	if float(int(f.sp) / int(kosten.call(tun))) * m._erwartet_zauber(f, t, tun) >= float(rest):
+		return p
+	var scheu: bool = f.hp * 2 >= f.max_hp and gegner().any(func(g: RefCounted) -> bool: return g.monster != null and m.art_of(g.monster) == m.WOLF)
+	var best := tun
+	var best_w: float = m._erwartet_zauber(f, t, tun) / float(kosten.call(tun))
+	for c: String in f.zauber:
+		if c == tun or not fernzauber(c) or tun_kosten(String(m.ZAUBER[c])) != tun_kosten(String(m.ZAUBER[tun])) \
+				or not c in m.moves(f) or m.blocked(f, c) != null or (scheu and m._feuer(c)):
+			continue
+		var wc: float = m._erwartet_zauber(f, t, c) / float(kosten.call(c))
+		if wc > best_w:
+			best = c
+			best_w = wc
+	if best == tun:
+		return p
+	var q := p.duplicate()
+	q["tun"] = best
+	return q
 
 
 ## ob der Plan [p] nach der Rechnung nichts bewirkt: ein Angriff mit Trefferchance 0 (volle Deckung) oder ein Heranrücken, das
