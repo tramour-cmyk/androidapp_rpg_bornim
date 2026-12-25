@@ -33,6 +33,19 @@ BILDER = {
     "rowena": ("rowena.webp", "gross-gasthaus.webp"),
 }
 
+# Ein Handgriff: Mit False (oder Aufruf mit --ohne-ruetteln) entfällt die Zeile „Rütteln“ in der Tafel, sonst ändert sich nichts.
+RUETTELN = "--ohne-ruetteln" not in sys.argv
+# Film mit Ton zum Antippen (Entwurf D): aus, solange kein Film ohne Musik da ist (Lizenzbeleg der Musik fehlt). Datei: bilder/film-ton.mp4, Standbild film-ton.webp.
+FILM_TON = False
+
+
+def darf_zeilen(t):
+    z = ""
+    for n, j in t["darf"][:None if RUETTELN else -1]:
+        z += f'<tr><td>{n}</td><td class="{"ja" if j else "nein"}">{j if isinstance(j, str) else t["nein"]}</td></tr>'
+    return z
+
+
 T = {
     "de": {
         "lang": "de", "datei": "index.html", "anders": "en.html", "umschalter": '<b>DE</b> | <a href="en.html">EN</a>',
@@ -52,7 +65,7 @@ T = {
         "beweis": "Die App hat keinen Zugang zum Internet und schickt uns keine Daten.",
         "darf_kopf": "Was die App auf deinem Handy darf", "ja": "ja", "nein": "nein",
         "darf": [("Internet", False), ("Standort", False), ("Kamera und Mikrofon", False), ("Kontakte und Dateien", False),
-                 ("Werbe-Kennung", False), ("Rütteln bei Treffern", True)],
+                 ("Werbe-Kennung", False), ("Rütteln", "ja, abschaltbar")],
         "erwartet": "Was dich erwartet",
         "punkte": [("dorf", "Eine Welt voller Details", "Das Gras wiegt sich im Wind, Hühner und Kaninchen laufen vor dir davon, und jedes Tier hört man erst, wenn man näher kommt. Nachts reicht der Blick nur so weit wie das Licht."),
                    ("kampf", "Jeder Kampf ist eine Entscheidung", "Der Gegner zeigt, was er vorhat: Der Wolf duckt sich zum Sprung, der Hauptmann holt aus. Du antwortest mit Angriff oder Abwehr, und im Moment des Schlags weichst du selbst aus, parierst oder hebst den Schild."),
@@ -84,7 +97,7 @@ T = {
         "beweis": "The app has no access to the internet and sends us no data.",
         "darf_kopf": "What the app may do on your phone", "ja": "yes", "nein": "no",
         "darf": [("Internet", False), ("Location", False), ("Camera and microphone", False), ("Contacts and files", False),
-                 ("Advertising ID", False), ("Vibrate on hits", True)],
+                 ("Advertising ID", False), ("Vibration", "yes, can be turned off")],
         "erwartet": "What awaits you",
         "punkte": [("dorf", "A world full of detail", "Grass sways in the wind, chickens and rabbits scatter before you, and you hear each animal only as you come near. At night you see only as far as the light reaches."),
                    ("kampf", "Every fight is a decision", "Your foe shows what he intends: the wolf crouches to leap, the captain draws back his arm. You answer with attack or defence, and at the moment of the blow you dodge, parry or raise your shield yourself."),
@@ -305,7 +318,7 @@ def seite_c(t):
     chips = "".join(f"<li>{v[0]}</li>" for v in t["versprechen"])
     karten = "".join(f'<figure>{bild(t, p)}<figcaption><b>{h}</b><span>{s}</span></figcaption></figure>' for p, h, s in t["punkte"])
     karten += "".join(f'<figure>{bild(t, p)}<figcaption><b>{t["orte"][p]}</b></figcaption></figure>' for p in ["tempel", "hoehle", "gasthaus", "wald"])
-    darf = "".join(f'<tr><td>{n}</td><td class="{"ja" if j else "nein"}">{t["ja"] if j else t["nein"]}</td></tr>' for n, j in t["darf"])
+    darf = darf_zeilen(t)
     return f"""<div class="leiste"><ul>{chips}</ul></div>
 <div class="plakat">{bild(t, "banner")}<div class="oben">{kopf(t)}</div><div class="text">
   <span class="marke">{t["alter_kurz"]}</span><h1>{t["titel"]}</h1><h2>{t["kapitel"]} · {t["kicker"]}</h2>
@@ -327,7 +340,7 @@ T["de"].update({
     "orte_d": {"regen": "Regen über Bornim", "rowena": "Rowena am Tresen"},
     "handy": "Bilder aus dem Spiel, hochkant wie auf dem Handy",
     "vorzuege_kopf": "Was dieses Spiel anders macht",
-    "vorzuege": [("Kein Würfelglück", "Es wird nicht gewürfelt. Was zählt, sind Stufe, Fertigkeit, Waffe und Grundwerte."),
+    "vorzuege": [("Du siehst deine Aussicht", "Vor dem Schlag zeigt die Vorschau deine Trefferchance in Prozent."),
                  ("Der Kampfplatz von oben", "Die Draufsicht zeigt Figuren, Hindernisse und Ausgänge, und wohin du kommst, bevor du gehst."),
                  ("Wetter, das von selbst kommt", "Regen und Gewitter ziehen auf. Im nassen Boden bleiben deine Fußspuren."),
                  ("Musik für Tag und Nacht", "Dorf und Wald klingen nachts anders als am Tag."),
@@ -335,13 +348,13 @@ T["de"].update({
                  ("Blut nach deinem Maß", "Aus, dezent oder deutlich: Du stellst es ein.")],
     "wort_satz": "Sechs Zusagen, die du nachprüfen kannst.",
     "schluss": "Bornim wartet.",
-    "film_kopf": "Hör hin", "film": "Ein Gewitter zieht über Bornim. Tippe auf den Film: Regen und Donner sind die Klänge aus dem Spiel.",
+    "film_kopf": "Hör hin", "film": "Tippe auf den Film: Du hörst die Klänge aus dem Spiel.",
 })
 T["en"].update({
     "orte_d": {"regen": "Rain over Bornim", "rowena": "Rowena at the bar"},
     "handy": "Pictures from the game, upright as on your phone",
     "vorzuege_kopf": "What sets this game apart",
-    "vorzuege": [("No luck of the dice", "No dice are rolled. What counts is level, skill, weapon and attributes."),
+    "vorzuege": [("You see your odds", "Before you strike, the preview shows your chance to hit in percent."),
                  ("The battlefield from above", "The top view shows figures, obstacles and exits, and where you will get to before you move."),
                  ("Weather that comes on its own", "Rain and thunderstorms roll in. Wet ground keeps your footprints."),
                  ("Music for day and night", "Village and forest sound different at night."),
@@ -349,10 +362,13 @@ T["en"].update({
                  ("Blood as you like it", "Off, subtle or clear: you choose.")],
     "wort_satz": "Six promises you can check for yourself.",
     "schluss": "Bornim is waiting.",
-    "film_kopf": "Listen", "film": "A thunderstorm rolls over Bornim. Tap the film: rain and thunder are the sounds from the game.",
+    "film_kopf": "Listen", "film": "Tap the film: you hear the sounds from the game.",
 })
 for _t in T.values():
     _t["orte"].update(_t["orte_d"])
+    # „Nachts reicht der Blick nur so weit wie das Licht“ ist am Code nicht belegt: in D weggelassen (Satz gestrichen, nichts umgeschrieben)
+    _p = _t["punkte"][0]
+    _t["punkte_d"] = [(_p[0], _p[1], _p[2].split(" Nachts ")[0].split(" At night ")[0])] + _t["punkte"][1:]
 
 STIL_D = """
 .weit { max-width: 1280px; margin: 0 auto; padding: 0 40px; }
@@ -409,13 +425,13 @@ section { padding: 110px 0 0; }
 .film-d .geraet { width: min(100%, 380px); -webkit-mask-image: none; mask-image: none; border-bottom: 9px solid #1b1e28; border-radius: 40px; }
 .film-d h2 { color: var(--gold); font-size: clamp(38px, 3.2vw, 52px); margin-bottom: 16px; } .film-d p { font-size: 22px; color: #cfc9bc; max-width: 520px; }
 .raster-d { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
-.raster-d figure { margin: 0; } .raster-d img { width: 100%; aspect-ratio: 4/5; object-fit: cover; border: 1px solid var(--linie); }
+.raster-d figure { margin: 0; } .raster-d img { width: 100%; aspect-ratio: 4/5; object-fit: cover; object-position: 50% 100%; border: 1px solid var(--linie); }
 .raster-d figcaption { color: var(--matt); font-size: 16px; margin-top: 8px; }
 .schluss-d { text-align: center; padding: 120px 24px 20px; background: radial-gradient(ellipse 46% 60% at 50% 100%, #d9772b22 0%, #d9772b00 70%); }
 .schluss-d h2 { font-size: clamp(40px, 3.6vw, 60px); color: var(--gold); margin-bottom: 6px; } .schluss-d p { font-size: 21px; margin-bottom: 26px; }
 .fuss { margin-top: 70px; }
 @media (min-width: 901px) and (max-height: 820px) {
-  .kopf-d > img { height: 68%; } .kopf-d h1 { font-size: 58px; margin-top: 6px; } .kopf-d h2 { font-size: 22px; margin-bottom: 8px; }
+  .kopf-d > img { height: 56%; object-position: 55% 12%; } .kopf-d h1 { font-size: 56px; margin-top: 4px; } .kopf-d h2 { font-size: 22px; margin-bottom: 8px; }
   .kopf-d p { font-size: 19px; margin-bottom: 14px; } .bald { font-size: 18px; padding: 9px 22px; } .alter-d { margin-top: 8px; font-size: 15px; } .zusagen ul { padding: 11px 40px; }
 }
 @media (max-width: 900px) {
@@ -435,16 +451,23 @@ def bald(t):
     return f'<span class="bald">{t["store"]}</span>'
 
 
+def film_ton(t):
+    if not FILM_TON:
+        return ""
+    return (f'<section><div class="weit film-d"><div class="geraet"><video controls playsinline preload="none" poster="bilder/film-ton.webp">'
+            f'<source src="bilder/film-ton.mp4" type="video/mp4"></video></div><div><h2>{t["film_kopf"]}</h2><p>{t["film"]}</p></div></div></section>')
+
+
 def seite_d(t):
     chips = "".join(f"<li>{v[0]}</li>" for v in t["versprechen"])
     film = (f'<video autoplay muted loop playsinline poster="bilder/regen.webp" aria-label="{t["orte"]["regen"]}">'
             f'<source src="bilder/regen.mp4" type="video/mp4"></video>')
     spalten = ""
-    for i, (p, h, s) in enumerate(t["punkte"]):
+    for i, (p, h, s) in enumerate(t["punkte_d"]):
         spalten += f'<div><div class="geraet">{film if i == 0 else bild(t, p)}</div><h3>{h}</h3><p>{s}</p></div>'
     kacheln = "".join(f"<div><b>{a}</b><span>{b}</span></div>" for a, b in t["vorzuege"])
     liste = "".join(f"<div><b>{a}</b><span>{b}</span></div>" for a, b in t["versprechen"])
-    darf = "".join(f'<tr><td>{n}</td><td class="{"ja" if j else "nein"}">{t["ja"] if j else t["nein"]}</td></tr>' for n, j in t["darf"])
+    darf = darf_zeilen(t)
     return f"""<div class="kopf-d">{bild(t, "banner").replace(' loading="lazy"', "")}{kopf(t).replace("breit kopf", "kopf")}
 <div class="mitte"><div class="kicker">{t["kicker"]}</div><h1>{t["titel"]}</h1><h2>{t["kapitel"]}</h2>
   <p>{t["satz"]}</p>{bald(t)}<span class="alter-d">{t["alter"]}</span></div>
@@ -452,8 +475,7 @@ def seite_d(t):
 <section><div class="weit"><div class="titel"><h2>{t["erwartet"]}</h2><p>{t["handy"]}</p></div><div class="spalten">{spalten}</div></div></section>
 <div class="flaeche"><div class="weit"><div class="titel"><h2>{t["vorzuege_kopf"]}</h2></div><div class="kacheln">{kacheln}</div></div></div>
 <section><div class="weit sage-d">{bild(t, "tempel")}<div><h2>{t["geschichte_kopf"]}</h2><p>{t["geschichte"]}</p></div></div></section>
-<section><div class="weit film-d"><div class="geraet"><video controls playsinline preload="none" poster="bilder/gewitter.webp">
-  <source src="bilder/gewitter-ton.mp4" type="video/mp4"></video></div><div><h2>{t["film_kopf"]}</h2><p>{t["film"]}</p></div></div></section>
+{film_ton(t)}
 <section><div class="weit"><div class="titel"><h2>{t["wort"]}</h2><p>{t["wort_satz"]}</p></div><div class="wort-d">
   <div><div class="liste-d">{liste}</div><p class="klein">{t["fair"]}</p></div>
   <div class="tafel-d"><h3>{t["darf_kopf"]}</h3><table class="darf">{darf}</table><p class="klein">{t["beweis"]}</p></div>
@@ -471,7 +493,7 @@ def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     ziel = Path(sys.argv[1])
-    nur = sys.argv[2:]
+    nur = [a for a in sys.argv[2:] if not a.startswith("--")]
     for k, (stil, seite, _name) in ENTWUERFE.items():
         if nur and k not in nur:
             continue
@@ -483,7 +505,7 @@ def main():
             shutil.copy(quelle, o / "bilder" / f"{platz}.webp")
         shutil.copy(ALT / "quer-dunkel.svg", o / "bilder")
         if k == "d":
-            for f in ("regen.mp4", "gewitter-ton.mp4", "gewitter.webp"):
+            for f in ("regen.mp4",) + (("film-ton.mp4", "film-ton.webp") if FILM_TON else ()):
                 shutil.copy(NEU / f, o / "bilder")
         for f in ("alegreya_regular.ttf", "alegreya_semibold.ttf", "OFL-Alegreya.txt"):
             shutil.copy(SCHRIFT / f, o / "schrift")
