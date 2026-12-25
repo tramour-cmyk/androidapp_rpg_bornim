@@ -101,6 +101,12 @@ static func tiere_still() -> float:
 	var d := daten()
 	return 1.0 if d.is_empty() else clampf(1.0 - stand / float(d["klang"]["tiere_still_ab"]), 0.0, 1.0)
 
+## W3 Hühner im Regen: die Regeln des Unterstands (daten/wetter.json „unterstand“) für dieses Tier an einem Ort dieser Art; leer,
+## wenn es sich nicht unterstellt (anderes Tier, drinnen, keine Daten)
+static func unterstand(tier: String, ortsart: String) -> Dictionary:
+	var u: Dictionary = daten().get("unterstand", {})
+	return u if tier in u.get("tiere", []) and ortsart in daten().get("draussen", []) else {}
+
 static func regen_pegel() -> float:
 	var d := daten()
 	return 0.0 if d.is_empty() else float(d["klang"]["regen"]) * stand

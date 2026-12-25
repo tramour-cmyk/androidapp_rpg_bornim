@@ -1,6 +1,8 @@
 {
  "_": "Ludwig 10.12. (Chef 10.12., 14:53): Relief der Kaufmodelle (Haut, Stoff, Fell, Haar) als Zusatz in toon.gdshader (relief, relief_tiefe). Nur die Normale, kein Glanz; Augen ohne. bilder: Farbbild beginnt mit … -> Reliefbild und Tiefe (0 aus). quellen: Datei im Kaufpaket, auch „Archiv.zip!Datei“ (tools/godot/relief_bilder.py legt sie als daten/relief/<name>.bild ab); fehlt sie, bleibt toon.",
  "gross": 512,
+ "frei_": "348.12i B (Chef 26.10.): Kaufmodelle nur verschlüsselt. Quellen, die so beginnen, sind CC0 (Quaternius; docs/LISTE-QUELLEN.md „Alle Quellen im Bestand“, docs/LISTE-BESTAND.md „In Gebrauch“ Relief) und bleiben offen; jedes andere Reliefbild trägt relief_bilder.py in daten/kauf.txt ein.",
+ "frei": ["Universal.Base.Characters.Source/", "Modular.Character.Outfits.-.Fantasy.Source/"],
  "schatten": 0.45,
  "kante": 0.25,
  "bilder": [
