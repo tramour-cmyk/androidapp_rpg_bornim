@@ -20,9 +20,10 @@ static func schule_von(fx: String) -> String:
 	return ""
 
 ## Zauber ohne Schaden, die beim Wirken ihre Schule üben, wie tools/sim444/sim.py kampf (Bannschild, Wundsegen): einmal je Wirken,
-## mit der Stufe des Gegners, und nur, wenn der Zauber wirkt (mars.gd _brs_wirke: Wundsegen heilt, Bannschild zum ersten Mal). Bello 25.12.: vorher stiegen Heil- und Schutzmagie nie (Heilung hing am Feld „cls“, das das Blatt des
+## mit der Stufe des Gegners, und nur, wenn der Zauber wirkt (mars.gd _brs_wirke: Wundsegen heilt, Bannschild zum ersten Mal).
+## Arkanhaut und Beistand nach derselben Regel wie der Bannschild: beim ersten Wirken im Kampf (Bello 25.12.). Bello 25.12.: vorher stiegen Heil- und Schutzmagie nie (Heilung hing am Feld „cls“, das das Blatt des
 ## Helden nicht hat; Bannschild meldet im Kampf nichts). Die Schule steht in werte.json „zauber“
-const WIRKEN_UEBT := ["Z_WUND", "Z_BANN"]
+const WIRKEN_UEBT := ["Z_WUND", "Z_BANN", "Z_HAUT", "Z_BEISTAND"]
 
 var zaehler := {}     # "Fertigkeit|Gegnerstufe" -> Benutzungen
 var gewirkt_gezaehlt := {}     # Zauber aus WIRKEN_UEBT -> wie oft schon gezählt (mars.gd Fighter.gewirkt)

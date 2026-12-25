@@ -7,6 +7,8 @@ extends SceneTree
 # Der Held ist ein Klosterschüler (Wundsegen); den Bannschild bekommt er für den Test in die Hand, Mana ebenso.
 # Dazu: Übung nur, wenn der Zauber wirkt (Wundsegen bei vollem Leben und ein zweiter Bannschild zählen nicht), und ein Treffer mit
 # dem Gleißstrahl übt Heilmagie (Schule aus werte.json; vorher Evokation nach dem Bild).
+# Arkanhaut (Bello 25.12.): wirkt je Kampf einmal („bis Kampfende Rüstung +2“, werte.json), danach gesperrt wie der Bannschild; vorher
+# zählte jedes Wirken Rüstung dazu. Arkanhaut und Beistand üben ihre Schule beim ersten Wirken im Kampf (Beistand: Heilmagie).
 # Aufruf im Ordner godot: --headless -s res://tests/uebung_heil_schutz.gd   (Ende 0 = alles richtig)
 
 const BrsKampf = preload("res://regeln/brs_kampf.gd")
@@ -58,6 +60,19 @@ func _lauf() -> void:
 	m._brs_wirke(held, "Z_WUND", held)     # bei vollem Leben: heilt nichts, übt nichts
 	pruefe("Wundsegen bei vollem Leben übt nicht", int(held.gewirkt.get("Z_WUND", 0)) == 0, "gezählt %d" % int(held.gewirkt.get("Z_WUND", 0)))
 	held.wund_genutzt = 0
+	var s0: float = held.schutz
+	m._brs_wirke(held, "Z_HAUT", held)
+	var s1: float = held.schutz
+	var gesperrt: bool = m.blocked(held, "Z_HAUT") != null
+	m._brs_wirke(held, "Z_HAUT", held)
+	pruefe("Arkanhaut wirkt einmal je Kampf", s1 > s0 and is_equal_approx(held.schutz, s1) and gesperrt,
+		"Schutz %.2f, nach dem ersten Mal %.2f, nach dem zweiten %.2f, danach gesperrt %s" % [s0, s1, held.schutz, gesperrt])
+	m._brs_wirke(held, "Z_BEISTAND", held)
+	m._brs_wirke(held, "Z_BEISTAND", held)
+	pruefe("Arkanhaut und Beistand üben einmal je Kampf", int(held.gewirkt.get("Z_HAUT", 0)) == 1 and int(held.gewirkt.get("Z_BEISTAND", 0)) == 1,
+		"gezählt Arkanhaut %d, Beistand %d" % [int(held.gewirkt.get("Z_HAUT", 0)), int(held.gewirkt.get("Z_BEISTAND", 0))])
+	held.schutz = s0     # der Kampf danach läuft wie ohne diese Proben
+	held.beistand = 0
 	held.hp = held.max_hp / 2     # verwundet, damit Wundsegen etwas heilt
 	var offen: Array = ZAUBER.duplicate()
 	var gewirkt := []

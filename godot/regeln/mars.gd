@@ -329,6 +329,7 @@ class Fighter:
 	var beistand := 0
 	var trank := {}     # 2.3c: wirkende Kampftränke (Steinhaut, Berserkertrank): Regel aus werte.json „kampftraenke“ -> {runden, wirkung}
 	var bann_genutzt := false
+	var haut_genutzt := false     # Arkanhaut wirkt je Kampf einmal (werte.json: „bis Kampfende Rüstung +2“)
 	var wund_genutzt := 0     # 1292 A: so oft hat er in diesem Kampf Wundsegen gesprochen oder als Gebet geheilt
 	var gewirkt := {}     # Zauber ohne Wurf, die in diesem Kampf gewirkt haben: Kennung -> wie oft (kampfuebung.gd: Übung der Schule)
 	var naechster := 0.0
@@ -1003,7 +1004,7 @@ func aim_at(f: Fighter, s: String) -> Array:
 		return targets(f).filter(func(x): return not f.geschlagen or surprised.has(x.id))
 	if HANDLUNG_ZIEL.get(s) == "FOE":
 		return targets(f)
-	if s == "Z_BANN" and f.bann_genutzt:     # einmal je Kampf
+	if (s == "Z_BANN" and f.bann_genutzt) or (s == "Z_HAUT" and f.haut_genutzt):     # einmal je Kampf
 		return []
 	if s == "Z_WUND":     # nur, wer nicht voll ist
 		return all.filter(func(x): return x.side == f.side and x.standing() and x.hp < x.max_hp)
@@ -1691,12 +1692,17 @@ func _brs_wirke(f: Fighter, s: String, t) -> void:
 			else:
 				_say(fmt(X.MSG72_HEALS, lang, [f.name(lang), t.name(lang), n]), f.id, t.id, 0, null, false, false, "HEAL")
 		"Z_HAUT", "Z_BANN":
-			f.schutz += float(z.ruestung) * (1.0 + fert * float(k["ruestungsfertigkeit_im_abzug_je_punkt"]))
+			if s == "Z_BANN" or not f.haut_genutzt:     # Arkanhaut zählt nur einmal je Kampf dazu (vorher stapelte sie)
+				f.schutz += float(z.ruestung) * (1.0 + fert * float(k["ruestungsfertigkeit_im_abzug_je_punkt"]))
+			if not (f.bann_genutzt if s == "Z_BANN" else f.haut_genutzt):     # Übung nur beim ersten Mal im Kampf (einmal je Kampf, aim_at)
+				f.gewirkt[s] = int(f.gewirkt.get(s, 0)) + 1
 			if s == "Z_BANN":
-				if not f.bann_genutzt:     # Übung nur beim ersten Mal im Kampf (einmal je Kampf, aim_at)
-					f.gewirkt[s] = int(f.gewirkt.get(s, 0)) + 1
 				f.bann_genutzt = true
+			else:
+				f.haut_genutzt = true
 		"Z_BEISTAND":
+			if not f.gewirkt.has(s):     # Übung nur beim ersten Mal im Kampf
+				f.gewirkt[s] = 1
 			f.beistand = int(z.get("runden", 4))
 			_say(fmt(X.MSG72_BLESSED, lang, [f.name(lang)]), f.id, f.id)
 
