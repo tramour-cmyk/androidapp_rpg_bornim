@@ -1029,7 +1029,8 @@ static func stueck_zeilen_von(hw: BrsHeld, g: Dictionary) -> Array:
 		z_.append(Stil.txt("Pech und Werg auf einem Stock. In der Nebenhand, statt eines Schilds. Im Dunkeln siehst du weiter als mit einem Leuchtfunken. Brennt, solange du sie trägst." if de else
 			"Pitch and tow on a stick. Held in the off hand, instead of a shield. In the dark you see further than with a Lightspark. Burns as long as you carry it.", 14))
 	# was dafuer abgelegt wird und das Urteil gleich oben, ohne Rollen; die Tabelle unten sagt warum (59.3: nie fuer Getragenes)
-	var v: Vergleich = Vergleich.von(hw, g) if hw.kann_tragen(g) and not hw.ausruestung.values().any(func(x): return x != null and int(x["uid"]) == int(g["uid"])) else null
+	var liegt: bool = hw.zweite != null and int(hw.zweite["uid"]) == int(g["uid"])   # im Platz „Zweite Waffe“: kein Vergleich mit der Hauptwaffe
+	var v: Vergleich = Vergleich.von(hw, g) if hw.kann_tragen(g) and not liegt and not hw.ausruestung.values().any(func(x): return x != null and int(x["uid"]) == int(g["uid"])) else null
 	if v:
 		if not v.ersetzt.is_empty():
 			var anderer := v.ersetzt.any(func(x): return String(Beute.grundform(String(x["base"]))["slot"]) != String(b["slot"]))
@@ -1106,7 +1107,24 @@ func lege_an(g: Dictionary, neben := false) -> String:
 	var f := fackel_satz(war)
 	return f if f != "" else "%s: %s" % [Beute.name(g), Sprache.u("equipped")]
 
+# die zweite Waffe des Kampfes (BrsHeld.zweite, Chef 25.12., „B“): aus der Tasche in den eigenen Platz, jede Waffe, die er führen
+# darf; die bisherige kommt in die Tasche. Die Hauptwaffe und die Nebenhand bleiben, wie sie sind
+func lege_zweite(g: Dictionary) -> String:
+	var i := im_beutel(g)
+	if i < 0 or not BrsHeld.ist_waffe(g) or not hw.kann_tragen(g): return ""
+	z.beutel.remove_at(i)
+	if hw.zweite != null: z.beutel.append(hw.zweite)
+	hw.zweite = g
+	return "%s: %s" % [Beute.name(g), Sprache.u("equipped")]
+
+# was im Platz liegt: die Ausrüstung, im Platz „Zweite Waffe“ die zweite Waffe
+func im_platz(platz: String): return hw.zweite if platz == BrsHeld.ZWEITE else hw.ding(platz)
+
 func lege_ab(platz: String) -> void:
+	if platz == BrsHeld.ZWEITE:
+		if hw.zweite != null: z.beutel.append(hw.zweite)
+		hw.zweite = null
+		return
 	var war := Menue.fackel(hw)
 	var g = hw.ablegen(platz)
 	if g != null: z.beutel.append(g)
@@ -1402,7 +1420,7 @@ func de_() -> bool: return Sprache.aktiv() == "de"
 # 214: was in der Tasche an den Platz passt; Tragbares zuerst, dann Seltenheit, Stufe (1291a D: die Nebenhand nimmt nur Schild und
 # Fackel, keine Einhandwaffe mehr)
 func passend(platz: String) -> Array:
-	var l: Array = z.beutel.filter(func(g): return String(Beute.grundform(String(g["base"]))["slot"]) == platz)
+	var l: Array = z.beutel.filter(func(g): return BrsHeld.ist_waffe(g) if platz == BrsHeld.ZWEITE else String(Beute.grundform(String(g["base"]))["slot"]) == platz)
 	l.sort_custom(func(a, b):
 		if hw.kann_tragen(a) != hw.kann_tragen(b): return hw.kann_tragen(a)
 		return Menue.vor(a, b))
@@ -1428,7 +1446,7 @@ func waehle(platz: String) -> void:
 		var p: Control = ausruestungszeile(g)   # 870.4: jeder darf alles tragen
 		tippbar(p, func():
 			schleier["k"].queue_free()
-			dialog(Beute.name(g), farbe_von(g), stueck_zeilen(g), [[Sprache.u("equip"), func(): meldung(lege_an(g)); baue(), hw.kann_tragen(g)],
+			dialog(Beute.name(g), farbe_von(g), stueck_zeilen(g), [[Sprache.u("equip"), func(): meldung(lege_zweite(g) if platz == BrsHeld.ZWEITE else lege_an(g)); baue(), hw.kann_tragen(g)],
 				[Sprache.u("back"), func(): waehle(platz)]]))
 		zeilen.append(p)
 	schleier["k"] = dialog(platzname(platz), Stil.GOLD, zeilen, [[Sprache.u("back"), func(): pass]])   # 618
@@ -1466,7 +1484,7 @@ func _waehle_b(platz: String) -> void:
 		hin.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		spalte.add_child(hin)
 		spalte.add_child(Stil.luecke(8))
-	var an = hw.ding(platz)
+	var an = im_platz(platz)
 	var jetzt := HBoxContainer.new()
 	jetzt.add_theme_constant_override("separation", int(14 * DP))
 	jetzt.custom_minimum_size.y = 56 * DP
@@ -1555,7 +1573,8 @@ func _wechsel_zeile_b(g: Dictionary, platz: String, zu: Callable, de: bool) -> C
 	var unten := Menue.listen_zeile_b(g)
 	if unten == "": unten = Testmodus.gross_anfang(Sprache.t(BrsHeld.daten()["seltenheiten"][String(g["rarity"])].get("name", g["rarity"])))
 	if zweihaendig(g) and not unten.containsn("zweih") and not Beute.name(g).containsn("zweih"): unten += " · " + ("zweihändig" if de else "two-handed")
-	var u = Vergleich.von(hw, g).urteil() if ok else null
+	var zweite := platz == BrsHeld.ZWEITE   # zweite Waffe: kein Urteil (der Vergleich mäße sie an der Hauptwaffe), Antippen wählt sie
+	var u = Vergleich.von(hw, g).urteil() if ok and not zweite else null
 	var wort := ""
 	if u == 1: wort = "besser" if de else "better"
 	elif u == -1: wort = "schlechter" if de else "worse"
@@ -1587,6 +1606,9 @@ func _wechsel_zeile_b(g: Dictionary, platz: String, zu: Callable, de: bool) -> C
 	rand.add_child(r)
 	return Spielstaende.tippbar(rand, func():
 		zu.call()
+		if zweite and ok:
+			meldung(lege_zweite(g)); baue()
+			return
 		fenster_b(g, func(): meldung(lege_an(g)); baue(), func(): waehle(platz)))
 
 # ---------------------------------------------------------------- 557 / 524.1 Gegenstandsfenster im Stil B
@@ -1809,7 +1831,7 @@ func ausruestung() -> void:
 	# 581 (Abgleich 512b): 2 × 96 + 165 + 2 × 6 dp waren 369 dp in 361 dp Kasten, die Seite wurde 16 px breiter und die Reiter
 	# sprangen; mit 2 dp Abstand passt die Puppe bei Figur in alter Groesse (520)
 	puppe.add_theme_constant_override("separation", int(2 * DP))
-	for seite in [["HEAD", "CLOAK", "CHEST", "ARMS", "LEGS"], ["AMULET", "RING", "MAIN_HAND", "OFF_HAND"]]:
+	for seite in [["HEAD", "CLOAK", "CHEST", "ARMS", "LEGS"], ["AMULET", "RING", "MAIN_HAND", "OFF_HAND", BrsHeld.ZWEITE]]:
 		var spalte := VBoxContainer.new()
 		spalte.add_theme_constant_override("separation", int(4 * DP))
 		spalte.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1975,7 +1997,7 @@ static func merkmal_ecken(p: Control, g: Dictionary, bild: Control = null, balke
 # fuellt auch die Nebenhand
 func fach(platz: String) -> Control:
 	var zwei := platz == "OFF_HAND" and zweihaendig(hw.waffe())
-	var g = hw.waffe() if zwei else hw.ding(platz)
+	var g = hw.waffe() if zwei else im_platz(platz)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 0)
 	v.custom_minimum_size.x = 96 * DP
@@ -2020,7 +2042,7 @@ func fach(platz: String) -> Control:
 
 func tippe_fach(platz: String) -> void:
 	var de := Sprache.aktiv() == "de"
-	var g = hw.ding(platz)
+	var g = im_platz(platz)
 	if g == null: waehle(platz); return
 	var k: Array = [[Sprache.u("unequip"), func(): lege_ab(platz); baue()]]
 	if not passend(platz).is_empty(): k.append(["Wechseln" if de else "Swap", func(): waehle(platz)])
