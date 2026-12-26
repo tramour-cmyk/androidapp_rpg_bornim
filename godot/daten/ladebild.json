@@ -81,6 +81,22 @@
           11
         ],
         "tag": true
+      },
+      {
+        "name": "wald_menhire",
+        "kachel": [
+          14,
+          26
+        ],
+        "tag": true
+      },
+      {
+        "name": "wald_findling",
+        "kachel": [
+          5,
+          7
+        ],
+        "tag": true
       }
     ],
     "deep_forest": [
@@ -154,6 +170,13 @@
           4,
           5
         ]
+      },
+      {
+        "name": "laden_regal",
+        "kachel": [
+          4,
+          5
+        ]
       }
     ],
     "elder": [
@@ -175,6 +198,13 @@
       },
       {
         "name": "tempel_seite",
+        "kachel": [
+          4,
+          5
+        ]
+      },
+      {
+        "name": "tempel_kerzen",
         "kachel": [
           4,
           5
