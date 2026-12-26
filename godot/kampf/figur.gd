@@ -6279,6 +6279,8 @@ func kapseln() -> Array:
 				continue
 			var nm := sk.get_bone_name(i)
 			var nl := nm.to_lower()
+			if nl in KOERPER_AUS:     # 2024: Hilfsknochen „waffe“/„axt“ unter hand_r (0 m Drift) liegen weit abseits der Faust
+				continue
 			var r := 0.05
 			for d in TIER_DICKE:
 				if nl.contains(d[0]):

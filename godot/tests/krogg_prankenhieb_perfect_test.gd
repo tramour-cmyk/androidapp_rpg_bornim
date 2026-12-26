@@ -89,35 +89,36 @@ func _run() -> void:
 	var has_paw_anim: bool = fb.anim != null and fb.anim.has_animation("Prankenhieb")
 	print("INFO has_paw_anim=%s pranke=%s" % [str(has_paw_anim), str(fb.pranke)])
 
-	var ring_answered := false
-	var saw_paw := false
-	var saw_hieb_before_paw := false
-	var paw_ang_seen := false
-	for _i in 220:
-		sim_ms += 1000.0 / 30.0
-		await process_frame
-		if kf.ring_open and not ring_answered:
-			var el := sim_ms - float(kf.ring_start)
-			if el >= float(kf.RING_MS) * float(kf.ring_faktor):
-				kf._answer_ring(Mars.PERFECT)
-				ring_answered = true
-		var cur_a := String(fb.anim.current_animation) if fb.anim != null else ""
-		var cur_ang := String(fb.angesagt.get("id", "")) if fb.angesagt is Dictionary else "null"
-		if cur_ang == "paw":
-			paw_ang_seen = true
-		if cur_a == "Prankenhieb":
-			saw_paw = true
-			break
-		if cur_a == "Hieb" and ring_answered:
-			saw_hieb_before_paw = true
-			break
-
-	_pruefe(ring_answered, "RING=PERFECT wurde beantwortet")
-	_pruefe(paw_ang_seen, "Kroggs angesagt.id == 'paw' wurde gesetzt")
 	if has_paw_anim:
+		var ring_answered := false
+		var saw_paw := false
+		var saw_hieb_before_paw := false
+		var paw_ang_seen := false
+		for _i in 220:
+			sim_ms += 1000.0 / 30.0
+			await process_frame
+			if kf.ring_open and not ring_answered:
+				var el := sim_ms - float(kf.ring_start)
+				if el >= float(kf.RING_MS) * float(kf.ring_faktor):
+					kf._answer_ring(Mars.PERFECT)
+					ring_answered = true
+			var cur_a := String(fb.anim.current_animation) if fb.anim != null else ""
+			var cur_ang := String(fb.angesagt.get("id", "")) if fb.angesagt is Dictionary else "null"
+			if cur_ang == "paw":
+				paw_ang_seen = true
+			if cur_a == "Prankenhieb":
+				saw_paw = true
+				break
+			if cur_a == "Hieb" and ring_answered:
+				saw_hieb_before_paw = true
+				break
+
+		_pruefe(ring_answered, "RING=PERFECT wurde beantwortet")
+		_pruefe(paw_ang_seen, "Kroggs angesagt.id == 'paw' wurde gesetzt")
 		_pruefe(saw_paw and not saw_hieb_before_paw, "Bei RING=PERFECT spielt Krogg 'Prankenhieb' statt 'Hieb' (saw_paw=%s, hieb=%s)" % [str(saw_paw), str(saw_hieb_before_paw)])
 	else:
-		# Ohne Kaufmodell (z. B. reiner Linux-Logiklauf): Spy-Figur beweist, dass kampfort.gd 'paw' VOR strike() setzt!
+		# Ohne Kaufmodell (reiner Linux-Logiklauf): Animation 'Prankenhieb' ist nicht messbar; Spy-Figur prueft ehrlich,
+		# dass kampfort.gd bei EVADED 'paw' VOR strike() setzt (schlaegt bei Rueckbau von kampfort.gd fehl).
 		var spy := _SpyFig.new()
 		spy.fighter = fb.fighter
 		spy.kampfort = kf
@@ -135,7 +136,7 @@ func _run() -> void:
 			"damage": 0,
 			"hp": {"hero": 30, "merc": 20, "krogg": 55},
 			"places": {"hero": Vector2i(0, 0), "merc": Vector2i(1, 0), "krogg": Vector2i(0, 0)},
-			"intents": {"krogg": [{"id": "paw", "effect": ""}, ["hero"]]},
+			"intents": {"krogg": [{"id": "paw", "name": ["Prankenhieb", "Paw swipe"], "kind": "STRIKE", "extra": [2, 6, 0], "strong": true, "ring": true, "breakable": false, "effect": "", "break_any": false}, ["hero"]]},
 			"drawn": {},
 			"hidden": {},
 			"status": {},
@@ -157,5 +158,8 @@ func _run() -> void:
 		kf.worker.wait_to_finish()
 	kf.queue_free()
 	Mars.test_gegnerzug = prev_zug
-	print("KROGG_PERFECT %d Fehler" % fehler)
+	if has_paw_anim:
+		print("KROGG_PERFECT %d Fehler" % fehler)
+	else:
+		print("KROGG_PERFECT ohne Daten (bugbear-krogg.bin fehlt; Prankenhieb-Animation nicht geprueft, Spy %d Fehler)" % fehler)
 	quit(fehler)
