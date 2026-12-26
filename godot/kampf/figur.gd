@@ -2760,7 +2760,7 @@ func _gerade(tw: Tween, von: Vector3, nach: Vector3, heim: bool) -> float:
 	var b := Arena.blick_beim_gehen(w, rueck)
 	var t := _turn(tw, atan2(b.x, b.y), false)
 	if rueck:
-		tw.tween_callback(func(): anim.play("Gehen", 0.15, -float(tempo.get("Gehen", 1.0))))
+		tw.tween_callback(func(): if anim and anim.has_animation("Gehen"): anim.play("Gehen", 0.15, -float(tempo.get("Gehen", 1.0))))
 		t += _lauf(tw, von, nach, "Gehen", RUECK_TEMPO)
 	else:
 		var nm := _gangart(w.length())

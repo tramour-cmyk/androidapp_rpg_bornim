@@ -860,7 +860,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	else: lage["platz"] = load("res://kampf/kampfort.gd").hoehlenplatz_fuer(karte, held.kachel)
 	var zeit := tageszeit() if probe.is_empty() or String(pa["zeit"]) == "" else String(pa["zeit"])   # 1020.2 B: Tageszeit nach Wahl
 	var grafik_satz := Grafik.ladepunkt(get_tree(), Sprache.aktiv() == "de")   # 698: der Kampfort ist ein Ladepunkt
-	var gestartet: bool = aufruf.starte(gegner, hw, soeldner, ort, zeit, zustand.anzahl("potion") if probe.is_empty() else 2, -1, -1, -1, beute, lage)
+	var gestartet: bool = aufruf.starte(gegner, hw, soeldner, ort, zeit, zustand.anzahl("potion") if probe.is_empty() else 2, -1, -1, int(probe_saat.call()) if probe_saat.is_valid() else -1, beute, lage)
 	# 399.3 (Jerry): Kampfmusik wie alt (300 ms), nach der Blende. 4.6 (Erfurt, Chef 22.12.: „folgt der Empfehlung“): mit einem Boss
 	# die Bossmusik (klang.gd kampfmusik); den MARS mit den Gegnern baut aufruf.starte ohne await, also im selben Bild wie bisher
 	if gestartet and aufruf.kampf != null and aufruf.kampf.mars != null: klang("kampfmusik", [aufruf.kampf.mars])
@@ -886,11 +886,13 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	Abnutzung.kampf_beginn(0, 1)   # 3.5: nichts vom vorigen Kampf
 	if gestartet and probe.is_empty() and not zustand.fertigkeiten_stand().is_empty() and aufruf.kampf != null and aufruf.kampf.mars != null:
 		uebung = Kampfuebung.new()
-		var m = aufruf.kampf.mars
-		var vorher: Callable = m.listener
+		var m_ref: WeakRef = weakref(aufruf.kampf.mars)
+		var vorher: Callable = aufruf.kampf.mars.listener
 		var daten := zustand.brs
-		m.listener = func(e):
-			uebung.hoere(e, m, daten)
+		aufruf.kampf.mars.listener = func(e: Variant) -> void:
+			var m_leb: Variant = m_ref.get_ref()
+			if m_leb != null:
+				uebung.hoere(e, m_leb, daten)
 			if vorher.is_valid(): vorher.call(e)
 	if gestartet:
 		for we in umgebung: we.environment = null
@@ -1387,6 +1389,7 @@ func weiter() -> void:
 # Szene und unter die Zeile; wer weitertippt, laesst ihn aus
 var knopf_offen: Array = []   # 1086: alle Knoepfe hintereinander (Pim: Ueberreden, Gold)
 var probe_wurf := Callable()   # Tests: fester Wurf 0–1; sonst randf()
+var probe_saat := Callable()   # Tests: Saat für die Würfel des nächsten Kampfs (tests/feste_saat.gd, Taktikspieler); sonst würfelt der Kampf frei
 func _knopf_danach() -> Array:
 	var r: Array = []
 	var i := 0
