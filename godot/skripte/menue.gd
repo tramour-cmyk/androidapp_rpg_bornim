@@ -1029,7 +1029,7 @@ static func stueck_zeilen_von(hw: BrsHeld, g: Dictionary) -> Array:
 		z_.append(Stil.txt("Pech und Werg auf einem Stock. In der Nebenhand, statt eines Schilds. Im Dunkeln siehst du weiter als mit einem Leuchtfunken. Brennt, solange du sie trägst." if de else
 			"Pitch and tow on a stick. Held in the off hand, instead of a shield. In the dark you see further than with a Lightspark. Burns as long as you carry it.", 14))
 	# was dafuer abgelegt wird und das Urteil gleich oben, ohne Rollen; die Tabelle unten sagt warum (59.3: nie fuer Getragenes)
-	var liegt: bool = hw.zweite != null and int(hw.zweite["uid"]) == int(g["uid"])   # im Platz „Zweite Waffe“: kein Vergleich mit der Hauptwaffe
+	var liegt: bool = hw.zweite != null and int(hw.zweite["uid"]) == int(g["uid"])   # im Platz „Zweitwaffe“: kein Vergleich mit der Hauptwaffe
 	var v: Vergleich = Vergleich.von(hw, g) if hw.kann_tragen(g) and not liegt and not hw.ausruestung.values().any(func(x): return x != null and int(x["uid"]) == int(g["uid"])) else null
 	if v:
 		if not v.ersetzt.is_empty():
@@ -1117,7 +1117,7 @@ func lege_zweite(g: Dictionary) -> String:
 	hw.zweite = g
 	return "%s: %s" % [Beute.name(g), Sprache.u("equipped")]
 
-# was im Platz liegt: die Ausrüstung, im Platz „Zweite Waffe“ die zweite Waffe
+# was im Platz liegt: die Ausrüstung, im Platz „Zweitwaffe“ die zweite Waffe
 func im_platz(platz: String): return hw.zweite if platz == BrsHeld.ZWEITE else hw.ding(platz)
 
 func lege_ab(platz: String) -> void:

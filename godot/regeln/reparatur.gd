@@ -13,7 +13,7 @@ static func alle_stuecke(hw: BrsHeld, z: Zustand) -> Array:
 	if hw != null:
 		for g: Variant in hw.ausruestung.values():
 			if g is Dictionary: r.append(g)
-		if hw.zweite is Dictionary: r.append(hw.zweite)   # der Platz „Zweite Waffe“
+		if hw.zweite is Dictionary: r.append(hw.zweite)   # der Platz „Zweitwaffe“
 	if z != null:
 		for g: Variant in z.beutel:
 			if g is Dictionary: r.append(g)

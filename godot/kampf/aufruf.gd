@@ -158,7 +158,7 @@ static func rudel(monsters: Dictionary, dice) -> Array:
 	return foes
 
 
-## Zweite Waffe des Helden: die, die der Spieler im Ausrüstungsbild in den Platz „Zweite Waffe“ gelegt hat (BrsHeld.zweite; Chef
+## Zweite Waffe des Helden: die, die der Spieler im Ausrüstungsbild in den Platz „Zweitwaffe“ gelegt hat (BrsHeld.zweite; Chef
 ## 25.12., Daumen auf „B“: der Spieler wählt, jede Art erlaubt, das Spiel sucht nicht mehr selbst); ohne Wahl null, kein Waffenwechsel
 static func ersatzwaffe(h: BrsHeld) -> Variant:
 	return h.zweite

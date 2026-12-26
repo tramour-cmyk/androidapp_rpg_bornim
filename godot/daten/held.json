@@ -332,6 +332,6 @@
     "RING": {"de":"Ring","en":"Ring"},
     "MAIN_HAND": {"de":"Haupthand","en":"Main hand"},
     "OFF_HAND": {"de":"Nebenhand","en":"Off-hand"},
-    "ZWEITE": {"de":"Zweite Waffe","en":"Second weapon"}
+    "ZWEITE": {"de":"Zweitwaffe","en":"Second weapon"}
   }
 }
