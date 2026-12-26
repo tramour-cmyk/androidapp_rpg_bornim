@@ -55,10 +55,11 @@ concurrency:
   # auf dem Buildzweig bricht ein neuer Push den laufenden Bau nicht ab, er wartet; Teamzweige wie bisher
   cancel-in-progress: ${{ github.event_name == 'push' && !startsWith(github.ref, 'refs/heads/claude/build-') && github.ref != 'refs/heads/main' }}
 
-# Bello 26.12.: APK und Bilder gewöhnlicher Läufe verfallen nach so vielen Tagen (vorher 90, 473 GB lagen bei GitHub). Testbuilds
-# fürs Handy (Schritt „Name des APK“: build-<n>) und die Messung „bildrate“ behalten die Vorgabe des Repos (90 Tage)
+# Bello 26.12.: so viele Tage bleiben APK und Bilder liegen (vorher alle 90, 473 GB lagen bei GitHub); den Testbuild fürs Handy
+# erkennt der Schritt „Name des APK“ (build-<n>). Die Messung „bildrate“ behält die Vorgabe des Repos
 env:
-  TAGE_ARBEITSLAUF: "14"
+  TAGE_ARBEITSLAUF: "5"
+  TAGE_TESTBUILD: "90"   # mehr lässt GitHub hier nicht zu
 
 jobs:
   # 1765 (Build-Kette 4, Chef 19.11., 22:05: „Nach jedem Merge ein Kerntestlauf auf main“): Godot-Logiksatz wie tools/t logik,
@@ -1392,10 +1393,9 @@ jobs:
           [ -f bornim-godot.apk ] && cp bornim-godot.apk "$F"
           echo "APK_DATEI=$F" >> $GITHUB_ENV
           echo "1485: APK im Artefakt heißt $F"
-          # leer = Vorgabe des Repos; so bleibt im Zweifel alles liegen
-          case "$B" in build-*) TAGE="";; *) TAGE="$TAGE_ARBEITSLAUF";; esac
+          case "$B" in build-*) TAGE="$TAGE_TESTBUILD"; ART="Testbuild erkannt ($B)";; *) TAGE="$TAGE_ARBEITSLAUF"; ART="gewöhnlicher Lauf, kein Testbuild ($B)";; esac
           echo "AUFBEWAHREN=$TAGE" >> $GITHUB_ENV
-          echo "Aufbewahrung APK und Bilder: ${TAGE:-Vorgabe des Repos} (Tage)"
+          echo "Aufbewahrung APK und Bilder: $TAGE Tage, $ART"
       - uses: actions/upload-artifact@v4
         if: ${{ matrix.teil == 'apk' && (!cancelled()) }}
         with:
