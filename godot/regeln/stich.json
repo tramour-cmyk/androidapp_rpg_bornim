@@ -1,0 +1,11 @@
+{
+ "_": "Testbuild 333.5: Zielhoehen-Profile fuer Einhand-Hiebe/Stiche (kampf/stoss_hoehe.gd), damit P1_AttackA, P1_AttackB, P1_AttackB_tief und P1_Stich_kurz Goblins (0,90-1,11 m) wie Menschengrosse Ziele sauber treffen. Achsen wie regeln/klinge.json: vor = um Linksachse nach vorn/unten neigen (neck_01 negativ haelt den Blick am Ziel).",
+ "ein_anteil": 0.22,
+ "aus_anteil": 0.72,
+ "profile": {
+  "P1_AttackA": [["spine_01", "vor", 8.0], ["spine_02", "vor", 7.0], ["neck_01", "vor", -10.0], ["upperarm_r", "vor", 10.0]],
+  "P1_AttackB": [["spine_01", "vor", 7.0], ["spine_02", "vor", 7.0], ["neck_01", "vor", -10.0], ["upperarm_r", "vor", 10.0]],
+  "P1_AttackB_tief": [["spine_01", "vor", 12.0], ["spine_02", "vor", 11.0], ["neck_01", "vor", -16.0], ["upperarm_r", "vor", 12.0]],
+  "P1_Stich_kurz": [["spine_01", "vor", 9.0], ["spine_02", "vor", 8.0], ["neck_01", "vor", -12.0], ["upperarm_r", "vor", 12.0]]
+ }
+}
