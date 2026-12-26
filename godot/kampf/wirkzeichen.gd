@@ -38,6 +38,11 @@ static func trank_zeichen(regel: String) -> String:
 	return String((daten().get("trank_zeichen", {}) as Dictionary).get(regel, "TRANK"))
 
 
+## das Linienzeichen einer guten Wirkung aus Zauber oder Kampfhandlung (Z_BANN, Z_HAUT, Z_BEISTAND, H_SCHILDWALL)
+static func segen_zeichen(was: String) -> String:
+	return String((daten().get("segen_zeichen", {}) as Dictionary).get(was, "BANN"))
+
+
 static func bogen(m: Vector2, r: float, von: float, bis: float, n := 16) -> PackedVector2Array:
 	var p := PackedVector2Array()
 	for i: int in n + 1:
@@ -98,6 +103,18 @@ static func zeichen(art: String) -> Array:
 				Vector2(21.5, 20), Vector2(2.5, 20)])],
 				[PackedVector2Array([Vector2(10.5, 5.5), Vector2(12.5, 9.5), Vector2(10.5, 13), Vector2(12, 16)]), PackedVector2Array([Vector2(19, 8), Vector2(16.5, 11), Vector2(17.5, 14)]),
 				PackedVector2Array([Vector2(3.5, 14.5), Vector2(6.5, 15.5)])], []]
+		"BANN":     # Schild mit Bannkreis
+			return [[PackedVector2Array([Vector2(4.5, 4), Vector2(19.5, 4), Vector2(19.5, 12), Vector2(17, 17), Vector2(12, 21), Vector2(7, 17), Vector2(4.5, 12), Vector2(4.5, 4)])],
+				[bogen(Vector2(12, 10.5), 3.2, 0, 360)], []]
+		"HAUT":     # Gestalt mit Hülle: Kopf und Schultern, darüber ein Bogen
+			return [[bogen(Vector2(12, 9), 3.2, 0, 360), PackedVector2Array([Vector2(5.5, 21), Vector2(6.5, 16.5), Vector2(9.5, 14.5), Vector2(14.5, 14.5), Vector2(17.5, 16.5), Vector2(18.5, 21)])],
+				[bogen(Vector2(12, 12), 9.5, 180, 360, 18)], []]
+		"BEISTAND":     # Stern mit vier Strahlen
+			return [[PackedVector2Array([Vector2(12, 2.5), Vector2(14, 10), Vector2(21.5, 12), Vector2(14, 14), Vector2(12, 21.5), Vector2(10, 14), Vector2(2.5, 12), Vector2(10, 10),
+				Vector2(12, 2.5)])], [], []]
+		"WALL":     # zwei Schilde nebeneinander
+			return [[PackedVector2Array([Vector2(2.5, 5), Vector2(11, 5), Vector2(11, 13), Vector2(6.75, 19.5), Vector2(2.5, 13), Vector2(2.5, 5)]),
+				PackedVector2Array([Vector2(13, 5), Vector2(21.5, 5), Vector2(21.5, 13), Vector2(17.25, 19.5), Vector2(13, 13), Vector2(13, 5)])], [], []]
 		"AXT":     # Axt: Stiel schräg, Blatt oben
 			return [[PackedVector2Array([Vector2(5, 21), Vector2(15.5, 7)]),
 				PackedVector2Array([Vector2(11, 8), Vector2(11.5, 4), Vector2(14.5, 2.5), Vector2(18.5, 3.5), Vector2(21.5, 7), Vector2(22, 11.5), Vector2(20, 14.5), Vector2(18.5, 11),

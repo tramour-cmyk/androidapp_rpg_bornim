@@ -1767,6 +1767,7 @@ func wirkungen(id: Variant) -> Array:
 		out.append([String(st), int(st_of[id][st]), false, String(st)])
 	for tr: Array in _traenke(id):
 		out.append([tr[1], tr[2], true, tr[3]])
+	out.append_array(_segen(id))
 	return Wirkzeichen.wichtig(out)
 
 
@@ -1777,7 +1778,10 @@ func wirk_text(id: Variant) -> String:
 	for e: Array in wirkungen(id):
 		var kenn: String = e[0]
 		var runden: String = "" if int(e[1]) >= Mars.LASTING else " %d" % int(e[1])
-		if kenn.begins_with(TRANK_SCHILD):
+		if kenn.begins_with(SEGEN_SCHILD):     # Name aus der Quelle; einen Erklärtext gibt es dort nicht, also keinen (Bello 26.12., 14:25)
+			var was: String = kenn.trim_prefix(SEGEN_SCHILD)
+			zeilen.append("%s%s" % [(Mars.ZAUBER_NAME[was] if Mars.ZAUBER_NAME.has(was) else Mars.HANDLUNG_NAME[was])[lang], runden])
+		elif kenn.begins_with(TRANK_SCHILD):
 			var ding: String = kenn.trim_prefix(TRANK_SCHILD)
 			var def: Dictionary = kampfort.mars.items.get(ding, {})
 			Sprache.lade()
@@ -3516,6 +3520,26 @@ func _traenke(id: Variant) -> Array:
 		if wirkt.has(regel):
 			out.append(["%s %d" % [String(def.get(["de", "en"][lang], regel)), int(wirkt[regel].runden)], TRANK_SCHILD + String(ding), int(wirkt[regel].runden),
 				Wirkzeichen.trank_zeichen(regel)])
+	return out
+
+
+## Bello 26.12., 14:25: die guten Wirkungen aus Zaubern und Kampfhandlungen von [id], wie das Regelwerk sie führt (mars.gd Fighter):
+## Bannschild und Arkanhaut bis Kampfende, Beistand mit seinen Runden, Schildwall bis zum eigenen nächsten Zug; als Wirkungen
+## [Kennung, Restrunden, gut, Zeichen]
+const SEGEN_SCHILD := "SEGEN:"
+func _segen(id: Variant) -> Array:
+	var out: Array = []
+	if not kampfort.figures.has(id):
+		return out
+	var f: Variant = kampfort.figures[id].fighter
+	if f.bann_genutzt:
+		out.append([SEGEN_SCHILD + "Z_BANN", Mars.LASTING, true, Wirkzeichen.segen_zeichen("Z_BANN")])
+	if f.haut_genutzt:
+		out.append([SEGEN_SCHILD + "Z_HAUT", Mars.LASTING, true, Wirkzeichen.segen_zeichen("Z_HAUT")])
+	if f.beistand > 0:
+		out.append([SEGEN_SCHILD + "Z_BEISTAND", int(f.beistand), true, Wirkzeichen.segen_zeichen("Z_BEISTAND")])
+	if f.schildwall:
+		out.append([SEGEN_SCHILD + "H_SCHILDWALL", Mars.LASTING, true, Wirkzeichen.segen_zeichen("H_SCHILDWALL")])
 	return out
 
 

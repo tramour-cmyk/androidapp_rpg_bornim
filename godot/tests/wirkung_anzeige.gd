@@ -133,6 +133,20 @@ func _lauf() -> void:
 		"was den Zug nimmt, steht in der Zeile: %s" % str(felder.map(func(f: Array) -> String: return String(f[1][0]))))
 	_pruef(String(k.ui.wirk_text("hero")).split("\n").size() == alle.size(), "der Tipp nennt alle acht")
 	h.status = merke
+	# (4b) Bello 26.12., 14:25: gute Wirkungen aus Zauber und Kampfhandlung stehen mit Zeichen und dem Namen aus der Quelle da, ohne Erklärtext
+	h.bann_genutzt = true
+	h.haut_genutzt = true
+	h.beistand = 4
+	h.schildwall = true
+	var segen: Array = (k.ui.wirkungen("hero") as Array).filter(func(e: Array) -> bool: return String(e[0]).begins_with(k.ui.SEGEN_SCHILD))
+	var stext: PackedStringArray = String(k.ui.wirk_text("hero")).split("\n")
+	_pruef(segen.size() == 4 and segen.all(func(e: Array) -> bool: return e[2] == true), "Bannschild, Arkanhaut, Beistand und Schildwall stehen als gute Wirkungen da: %d" % segen.size())
+	_pruef(stext.has(Mars.ZAUBER_NAME["Z_BANN"][0]) and stext.has(Mars.ZAUBER_NAME["Z_HAUT"][0]) and stext.has("%s 4" % Mars.ZAUBER_NAME["Z_BEISTAND"][0])
+		and stext.has(Mars.HANDLUNG_NAME["H_SCHILDWALL"][0]), "der Tipp nennt sie mit dem Namen aus der Quelle, Beistand mit Runden, ohne Erklärtext")
+	h.bann_genutzt = false
+	h.haut_genutzt = false
+	h.beistand = 0
+	h.schildwall = false
 	# (5) am Gegner ein Zeichen und „+1“; Tipp und langer Druck nennen beide Zustände
 	var w: Variant = m.find("wolf1")
 	w.status["BLEED"] = 3
