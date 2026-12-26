@@ -2016,6 +2016,8 @@ func gegner_zug() -> void:
 			continue
 		g.gl.lauerte = false
 		var fr := 99 if (hetzt and g.gl.herr == leit) else frei(String(g.gl.tempo))
+		if m._ebene_an():
+			m._ebene().klemme_reset(g.id)
 		kerbe = _heran(g, f, kerbe, fr)
 		if not g.standing() or ab(g, f) > NAH:
 			continue

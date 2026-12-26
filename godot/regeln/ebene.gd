@@ -48,6 +48,29 @@ var bei_schritt := Callable()     # (Figur, Vector2) -> bool: true unterbricht (
 ## 2188.4 (Chef 05.12.: 3D spielt nur ab): je Figur die Schritte seit dem letzten Abholen im Kampf, [{h: Handlung, p: Punkt, b: Blick}];
 ## mars.gd gibt sie mit jeder Meldung ans Bild (wege_nehmen), das sie der Reihe nach abspielt
 var wege := {}
+## Klemmen-Speicher je Zug und Figur (_klemme_zurueck, Osnabrück B): verhindert Pendeln über mehrere feld()-Aufrufe eines Zugs
+var _klemme_zahl: Dictionary = {}
+var _klemme_besucht: Dictionary = {}
+
+
+## Klemmen-Speicher für den neuen Zug von [id] (leer: alle Figuren) leeren
+func klemme_reset(id: String = "") -> void:
+	if id == "":
+		_klemme_zahl.clear()
+		_klemme_besucht.clear()
+	else:
+		_klemme_zahl.erase(id)
+		_klemme_besucht.erase(id)
+
+
+func _klemme_schon_besucht(id: String, p: Vector2) -> bool:
+	if not _klemme_besucht.has(id):
+		return false
+	var liste: Array = _klemme_besucht[id]
+	for q_v: Variant in liste:
+		if p.distance_to(q_v as Vector2) < 0.05:
+			return true
+	return false
 
 
 func _init(seed_ := 1) -> void:
@@ -721,7 +744,6 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 		return 0
 	var zum := func(q: Vector2) -> float: return (t.p - q).angle()
 	var rest := weg
-	var zurueck_klemme := 0
 	var plaetze := PackedVector2Array()
 	var k := drehen(f, zum.call(f.p), false, t)
 	rest -= maxi(k, 0)
@@ -774,15 +796,23 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 			if h == "":
 				h = schritt(f, zw2, "heranruecken", func(_q: Vector2) -> float: return f.blick, false, zu2)
 		# Osnabrück B (Chef 17.12., 18:30 „193. A und B“): steckt ein Gegner fest (kein Schritt zum Ziel, kein Umweg), tritt er
-		# zurück (höchstens arena.klemme_zurueck_schritte je Heranrücken; Ausnahme von „nie weg vom Ziel“, Chef 06.12. „A“) und setzt neu an
-		if h == "" and f.seite == "FOES" and hat_raum() and zurueck_klemme < int(W()["klemme_zurueck_schritte"]) and _klemme_zurueck(f, t, ziel):
-			h = "zurueck"
-			zurueck_klemme += 1
+		# zurück (höchstens arena.klemme_zurueck_schritte je Zug/Figur; Ausnahme von „nie weg vom Ziel“, Chef 06.12. „A“) und setzt neu an
+		if h == "" and f.seite == "FOES" and hat_raum() and int(_klemme_zahl.get(f.id, 0)) < int(W()["klemme_zurueck_schritte"]):
+			var vor_klemme: Vector2 = f.p
+			if _klemme_zurueck(f, t, ziel):
+				h = "zurueck"
+				_klemme_zahl[f.id] = int(_klemme_zahl.get(f.id, 0)) + 1
+				var bes: Array = _klemme_besucht[f.id] if _klemme_besucht.has(f.id) else []
+				bes.append(vor_klemme)
+				_klemme_besucht[f.id] = bes
 		if h == "":
 			_log("wartet", f)
 			break
 		n += 1
 		rest -= 1
+		if h != "zurueck" and _klemme_schon_besucht(f.id, f.p):
+			_log("wartet", f)
+			break
 		if bei_schritt.is_valid() and bool(bei_schritt.call(f, f.p)):
 			_log("unterbrochen", f)
 			break
@@ -823,7 +853,7 @@ func _klemme_zurueck(f: Figur, t: Figur, ziel: Vector2) -> bool:
 	for mit_weg: bool in [true, false]:
 		for g: float in AUSWEICH_GRAD:
 			var q := f.p + weg.rotated(deg_to_rad(g)) * s
-			if not stellung_frei(f, q, f.blick):
+			if _klemme_schon_besucht(f.id, q) or not stellung_frei(f, q, f.blick):
 				continue
 			if mit_weg and Weg.suche(q, PackedVector2Array([ziel]), umkreis(f), rand, sperren(f, [t]), waende(false)).is_empty():
 				continue
@@ -2666,6 +2696,7 @@ func _zug_in(x: RefCounted, ziel: RefCounted) -> bool:
 	if f == null or t == null:
 		return false
 	fall = "kampf"
+	klemme_reset(f.id)
 	var ok := false
 	if x.ranged() and f.fern >= 0.0:
 		ok = schuss(f, t) != null
@@ -2779,6 +2810,8 @@ func heran_felder(x: RefCounted, ziel: RefCounted, je: int, hoechstens: int) -> 
 	var pl := protokoll.size()
 	var bl := blicke.duplicate()
 	var bs := blick_sync.duplicate()
+	var kz := _klemme_zahl.duplicate()
+	var kb := _klemme_besucht.duplicate(true)
 	var fa := fall
 	_sync()
 	var f := finde(x.id)
@@ -2786,6 +2819,7 @@ func heran_felder(x: RefCounted, ziel: RefCounted, je: int, hoechstens: int) -> 
 	var aus := [0, false, PackedVector2Array()]
 	if f != null and t != null and not bester(f).is_empty():
 		fall = "kampf"
+		klemme_reset(f.id)
 		var n := 0
 		var pfad := PackedVector2Array([f.p])
 		while not _trifft_zu(f, t) and n < hoechstens:
@@ -2802,6 +2836,8 @@ func heran_felder(x: RefCounted, ziel: RefCounted, je: int, hoechstens: int) -> 
 	blicke = bl
 	_blicke_der_figuren(bl)
 	blick_sync = bs
+	_klemme_zahl = kz
+	_klemme_besucht = kb
 	fall = fa
 	_sync()
 	_faden_schutz.unlock()
