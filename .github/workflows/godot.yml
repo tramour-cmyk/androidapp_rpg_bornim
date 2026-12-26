@@ -47,6 +47,9 @@ on:
       bilder:
         description: "Bilder und Filme der Prüfliste von Hand (285: ein späterer Push ohne die Wörter verlor sie), Nummern mit Komma: 1022,1091,1119,1040.1,697"
         default: ""
+      ladebild:
+        description: "Ladeblenden neu aufnehmen (Chef 26.12.): ja = alle Ansichten aus tools/ladebild/ansichten.json; Namen mit Komma = nur diese. Tafeln alt gegen neu als Artefakt ladeblenden, baut nichts ein"
+        default: ""
 
 # 894: mehrere Pushes auf einen Testbuild hintereinander, es baut nur der neueste (von Hand gestartete Läufe bleiben)
 concurrency:
@@ -1055,6 +1058,7 @@ jobs:
           set -o pipefail; timeout 240 ~/godot/godot --headless --path . -s res://tests/lage_785_8.gd 2>&1 | tee lage7858.log | grep -E "FEHLER|LAGE7858|SCRIPT ERROR"; grep -q "^LAGE7858 0 Fehler" lage7858.log   # 785.8 Lage auftrag=, unerkundet= (Fund t286.6)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/startwerte_543.gd 2>&1 | grep -E "FEHLER|STARTWERTE|SCRIPT ERROR"   # 543 Startgold, Heiltraenke, Wiederkehrort
           timeout 120 ~/godot/godot --headless --path . -s res://tests/zwischenbild_test.gd 2>&1 | grep -E "FALSCH|ZWISCHENBILD|SCRIPT ERROR"   # 399.1 Intro
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/ladebild_bestand.gd 2>&1 | grep -E "FEHLER|LADEBILDBESTAND|SCRIPT ERROR"   # Ladeblenden: jede Datei da, jede Karte hat ein Motiv
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/wasser_kit_1155.gd 2>&1 | grep -E "FEHLER|WASSER1155|SCRIPT ERROR"   # 1155 Wasser des Kits (Teich klar), ohne Kit unseres
           set -o pipefail; timeout 240 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/bank_1674.gd 2>&1 | grep -E "^gut|FEHLER|BANK1674|SCRIPT ERROR"   # 1674 Leute kommen am stehenden Helden zwischen Bank und Brunnen vorbei
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/markt_saetze_43.gd 2>&1 | grep -E "^gut|FEHLER|MARKT43|SCRIPT ERROR"   # 4.3 drei Saetze je Marktstand
@@ -1289,6 +1293,8 @@ jobs:
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/knopf_1292.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # 1292 A Wundsegen 2/2
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/lambda_564.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # 564 kein freed Lambda
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/neues_spiel_399.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # 399.1 neues Spiel nach Spielstand
+          export LAUF_PFLICHT=1   # nur hier, nach dem Bau: der Lauf im folgenden Test ist Pflicht. Nicht in dessen Befehlszeile, die uebernimmt tools/t logik in den Kerntest ohne gebaute Teile
+          set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/ladebild_wechsel.gd 2>&1 | grep -E "FEHLER|LADEWECHSEL|SCRIPT ERROR"   # Ladebild beim Gebietswechsel, Lauf durch Tür und Gebiet mit dem gebauten Spiel (im Kerntest nur die Daten, dort „übersprungen“)
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/spielstand_update.gd 2>&1 | grep -E "^(FEHLER|ohne Spiel|im Spiel|gespeichert im Spiel)|SPIELSTANDUPDATE|SCRIPT ERROR"   # Release-Plan K1 Block D: Spielstand vom 11.11. lädt heute, nichts geht verloren (Rostock)
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/rand_kampf_3994.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # 399.4 schwarzes Band im Kampf
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/regeln_390.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # 390 Fertigkeiten, Zustände, Spuren
@@ -1499,6 +1505,24 @@ jobs:
           VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json timeout 600 xvfb-run -a -s "-screen 0 1080x2340x24" \
             ~/godot/godot --path . --rendering-driver vulkan --rendering-method mobile --resolution 540x1170 -- --raeume=$GITHUB_WORKSPACE/bilder/raeume 2>&1 | grep -E "SCRIPT ERROR|^BILD|^KAMIN" | cut -c1-300 | tee $GITHUB_WORKSPACE/bilder/kamin501.log || true
           ls -l $GITHUB_WORKSPACE/bilder/raeume
+      # Ladeblenden (Chef 26.12.: „auf Aktualität prüfen“; Bello 26.12., 14:12): die Bilder der Ladeblende aus dem Bau dieses Laufs,
+      # je Ort Tafeln alt gegen neu; eigenes Artefakt, nichts wird eingebaut (das tut aufnehmen.py --einbauen nach der Abnahme)
+      - name: Ladeblenden aufnehmen (nur von Hand mit ladebild=ja oder Namen)
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event.inputs.ladebild != '') }}
+        continue-on-error: true
+        env:
+          LADEBILD: ${{ github.event.inputs.ladebild }}
+        run: |
+          py=python3; [ -x bl/bin/python ] && py=bl/bin/python   # Pillow für die Tafeln
+          nur=""; [ "$LADEBILD" = "ja" ] || nur="--nur=$LADEBILD"
+          timeout 2400 $py tools/ladebild/aufnehmen.py $GITHUB_WORKSPACE/ladeblenden $nur 2>&1 | grep -E "SCRIPT ERROR|^BILD|^LADEBILD|Traceback|Error" | cut -c1-300 | tee $GITHUB_WORKSPACE/ladeblenden.log || true
+          mv $GITHUB_WORKSPACE/ladeblenden.log $GITHUB_WORKSPACE/ladeblenden/ 2>/dev/null; ls -l $GITHUB_WORKSPACE/ladeblenden
+      - uses: actions/upload-artifact@v4
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event.inputs.ladebild != '') }}
+        with:
+          name: ladeblenden
+          path: ladeblenden/
+          if-no-files-found: warn
       # 493 (Jerry): je Kampfort im Wald ein Standbild wie im Spiel (Probekampf Kleriker und Kämpfer gegen das Wolfsrudel), nur bei „493“
       - name: Kampforte Wald (493)
         if: ${{ matrix.teil == 'apk' && (!cancelled() && (contains(github.event.head_commit.message, '493') || (github.event_name == 'workflow_dispatch' && contains(github.ref, '493')))) }}   # von Hand ohne head_commit (Lauf 213: übersprungen); 918 auch nach rot

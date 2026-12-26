@@ -47,10 +47,15 @@ const HAEUFIG_FENSTER := 8
 const HAEUFIG_AB := 4
 static var besuche: Array = []
 
-static func art_fuer(von: String, nach: String, erster: bool, vorher = null) -> String:
+## Chef 26.12. („Ja, dann Haustüren nicht.“): ein Wechsel durch eine Haustür im Dorf, also zwischen zwei Orten der Liste „dorf“
+## (Dorf und seine Räume, intro.json blende.dorf); jeder andere Wechsel führt zu Fuß in ein anderes Gebiet und zeigt das Ladebild
+static func haustuer(von: String, nach: String) -> bool:
 	var dorf: Array = daten().get("dorf", [])
+	return von in dorf and nach in dorf
+
+static func art_fuer(von: String, nach: String, erster: bool, vorher = null) -> String:
 	if von == "" or erster: return "FULL"
-	if von in dorf and nach in dorf: return "BLINK"
+	if haustuer(von, nach): return "BLINK"
 	if von == nach: return "NAME"
 	var l: Array = besuche if vorher == null else vorher
 	if l.slice(-HAEUFIG_FENSTER).count(nach) >= HAEUFIG_AB: return "NAME"
