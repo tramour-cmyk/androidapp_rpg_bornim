@@ -384,7 +384,7 @@ Gelesen in: `regeln/kerbe.gd`, `regeln/mars.gd`, Sim.
 
 ### zauber.Bannschild
 
-Gelesen in: `regeln/kerbe.gd`, `regeln/mars.gd`, Sim.
+Gelesen in: `regeln/mars.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
