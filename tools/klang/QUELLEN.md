@@ -82,10 +82,10 @@ Alle CC0 1.0, Lizenz auf der Quellseite geprüft am 12.10.2026. Proben mit `tool
 
 | Klang | Aufnahme | Urheber | Quelle |
 |---|---|---|---|
-| `frosch_1–3`, `froschchor_2` | Frogs_Toad__River_Stream_Lake (710246) | Sahand.Zangeneh, Freesound | https://freesound.org/s/710246/ |
+| `frosch_1–3` (`frog_1–3`), `froschchor_2` | Frogs_Toad__River_Stream_Lake (710246) | Sahand.Zangeneh, Freesound | https://freesound.org/s/710246/ |
 | `frosch_4` | croak_03 | EZduzziteh, Frog Croaks | https://opengameart.org/content/frog-croaks |
-| `froschchor_1` | frogs_01.flac (426462) | musicbrain, Freesound | https://freesound.org/s/426462/ |
-| `libelle_1–2` | Creature, Insect - Dragonfly, Caught in Net (240549) | jaegrover, Freesound | https://freesound.org/s/240549/ |
+| `froschchor_1` (`frog_chorus_1`) | frogs_01.flac (426462) | musicbrain, Freesound | https://freesound.org/s/426462/ |
+| `libelle_1–2` (`dragonfly_1–2`) | Creature, Insect - Dragonfly, Caught in Net (240549) | jaegrover, Freesound | https://freesound.org/s/240549/ |
 | `libelle_3` | Insect wings (511326) | onehugeeye, Freesound | https://freesound.org/s/511326/ |
 
 ## Runde 5: Hühner im Dorf (83c, Hörproben, noch nicht im Spiel)
@@ -94,12 +94,12 @@ Alle BigSoundBank, Urheber Joseph Sardin, CC0 1.0 („CC0 (public domain): Free 
 
 | Nr. | Titel | Verwendet für | Quelle |
 |---|---|---|---|
-| 1039 | Hens worried | Glucksen 1–2 | https://bigsoundbank.com/hens-worried-s1039.html |
-| 0975 | Hen lays #1 | Glucksen 3 | https://bigsoundbank.com/hen-lays-1-s0975.html |
-| 1040 | Hen scared | Gackern 1–3 | https://bigsoundbank.com/hen-scared-s1040.html |
-| 0453 | Annoyed hen | Gackern 4 | https://bigsoundbank.com/annoyed-hen-s0453.html |
-| 0840 | Flight of a pigeon | Flügelschlag 1 | https://bigsoundbank.com/flight-of-a-pigeon-s0840.html |
-| 2891, 2894 | Flight bird #1, #4 | Flügelschlag 2–3 | https://bigsoundbank.com/flight-bird-1-s2891.html |
+| 1039 | Hens worried | Glucksen 1–2 (`hen_cluck_1–2`) | https://bigsoundbank.com/hens-worried-s1039.html |
+| 0975 | Hen lays #1 | Glucksen 3 (`hen_cluck_3`) | https://bigsoundbank.com/hen-lays-1-s0975.html |
+| 1040 | Hen scared | Gackern 1–3 (`hen_alarm_1–3`) | https://bigsoundbank.com/hen-scared-s1040.html |
+| 0453 | Annoyed hen | Gackern 4 (`hen_alarm_4`) | https://bigsoundbank.com/annoyed-hen-s0453.html |
+| 0840 | Flight of a pigeon | Flügelschlag 1 (`hen_flap_1`) | https://bigsoundbank.com/flight-of-a-pigeon-s0840.html |
+| 2891, 2894 | Flight bird #1, #4 | Flügelschlag 2–3 (`hen_flap_2–3`) | https://bigsoundbank.com/flight-bird-1-s2891.html |
 | 3202 | Schritte auf Erde (wie 74) | Scharren 1–3 | https://bigsoundbank.com |
 
 ## Musik (Thema 28, Auswahl des Nutzers 11.10.2026)
@@ -222,9 +222,9 @@ Dunkle Spur unter der Ortsmusik, wenn ein Jäger näher kommt (`tools/klang/schi
 
 | Spur | Aufnahme | Urheber | Quelle |
 |---|---|---|---|
-| Cello | cello drone.wav | carrieedick | https://freesound.org/s/465558/ |
-| gedehnt | Cellos Destroyed and Droned with Paulstretch.wav | RutgerMuller | https://freesound.org/s/195850/ |
-| tief | Dark Strings Music 02 | Magmi.Soundtracks | https://freesound.org/s/507741/ |
+| Cello (`music/spur_cello`) | cello drone.wav | carrieedick | https://freesound.org/s/465558/ |
+| gedehnt (`music/spur_gedehnt`) | Cellos Destroyed and Droned with Paulstretch.wav | RutgerMuller | https://freesound.org/s/195850/ |
+| tief (`music/spur_tief`) | Dark Strings Music 02 | Magmi.Soundtracks | https://freesound.org/s/507741/ |
 
 ## Runde 9 (69c.1 Nacht unter dem Schwarzbild des Intros)
 
@@ -388,3 +388,7 @@ Chef 24.12.2026: „Katzenlaute passen. Abgenommen.“ Alle Aufnahmen strikt **C
 | `cat_meow_2` | `cat_mewfood.wav` („Cat Purr & Meow“, Schnitt 0,45–0,92 s, 0,470 s, HP 120 Hz) | Kerzoven, OpenGameArt | CC0 1.0 (geprüft 24.12.2026) | https://opengameart.org/content/cat-purr-meow |
 | `cat_meow_3` | 1478 „Little meow of a cat #8“ (0,798 s, HP 120 Hz) | Joseph Sardin, BigSoundBank | CC0 1.0 (geprüft 24.12.2026) | https://bigsoundbank.com/little-meow-of-a-cat-8-s1478.html |
 | `cat_wake_1` | `cat_mewpurr.wav` („Cat Purr & Meow“, 1,097 s, HP 90 Hz / TP 4500 Hz, leise) | Kerzoven, OpenGameArt | CC0 1.0 (geprüft 24.12.2026) | https://opengameart.org/content/cat-purr-meow |
+
+## Eigene Klänge (Synthese, keine fremde Aufnahme)
+
+Die 27 Kampfklänge `bite_1–3`, `block_1–3`, `crit_1–3`, `hit_pierce_1–3`, `hit_slash_1–3`, `hit_smash_1–3`, `miss_1–3`, `swing_1–3`, `swing_heavy_1–3` (`godot/daten/klang/sfx/*.wav`, mit Raumfassungen unter `godot/daten/klang/raum/`) sind eigene, synthetisch erzeugte Klänge und stammen aus keiner fremden Aufnahme (siehe `godot/tests/klang_test.gd`, „Kampfklang“). Nachgetragen am 26.12.2026 nach Geminis Abgleich aller Klangdateien mit dieser Liste.
