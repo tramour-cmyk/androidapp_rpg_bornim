@@ -45,10 +45,10 @@ func _soll(k: Variant) -> Array:
 	return out
 
 
-## die feste Zeile im Kasten des Helden
+## die Zeichen im Kasten des Helden (liegen über dem Kasten, rechts in der Namenszeile)
 func _zeile(k: Variant) -> Control:
-	var v: Node = k.ui.party_row.get_child(0).get_child(0)
-	return v.get_child(v.get_child_count() - 1) as Control
+	var box: Node = k.ui.party_row.get_child(0)
+	return box.get_child(box.get_child_count() - 1) as Control
 
 
 func _lauf() -> void:
@@ -74,10 +74,14 @@ func _lauf() -> void:
 	for i in 10:
 		await process_frame
 	var leer_hoch: float = _zeile(k).size.y
+	# der Kasten ist so hoch wie sein Inhalt ohne die Zeichen (Name, Balken) samt Rahmen: die Zeichenfläche kostet keine Höhe
+	var kasten: PanelContainer = k.ui.party_row.get_child(0)
+	var ohne_hoch: float = (kasten.get_child(0) as Control).get_combined_minimum_size().y + kasten.get_theme_stylebox("panel").get_minimum_size().y
+	var mit_hoch: float = kasten.get_combined_minimum_size().y
 	var kasten_vor: float = k.ui.party_row.size.y
 	var szene_vor: Vector2 = k.scene_rect().size
-	_pruef(_zeile(k) is Wirkzeichen.Zeile and leer_hoch >= Wirkzeichen.hoch(k.ui) and leer_hoch < Wirkzeichen.hoch(k.ui) + 1.0,
-		"ohne Wirkung ist die Zeile im Kasten freigehalten: %.1f px (Zeichenhöhe %.1f)" % [leer_hoch, Wirkzeichen.hoch(k.ui)])
+	_pruef(_zeile(k) is Wirkzeichen.Zeile and is_equal_approx(mit_hoch, ohne_hoch) and _zeile(k).get_combined_minimum_size() == Vector2.ZERO and (_zeile(k) as Wirkzeichen.Zeile).feld_h() >= Wirkzeichen.wert("zeichen_dp") * k.ui.dp,
+		"die Zeichen kosten keine Höhe: Kasten %.1f px wie ohne (%.1f), Feldhöhe %.1f px (Zeichen %.1f)" % [mit_hoch, ohne_hoch, (_zeile(k) as Wirkzeichen.Zeile).feld_h(), Wirkzeichen.wert("zeichen_dp") * k.ui.dp])
 	m.find("merc").auto = true
 	h.max_hp = 100000
 	h.hp = 100000
@@ -124,11 +128,12 @@ func _lauf() -> void:
 		h.status[st] = Mars.LASTING if st == "DRUNK" else 2
 	k.shown["status"] = m._statuses()
 	var alle: Array = k.ui.wirkungen("hero")
-	var l: Array = Wirkzeichen.eine_zeile(k.ui, alle, _zeile(k).size.x)
+	var platz: float = (_zeile(k) as Wirkzeichen.Zeile).platz()
+	var l: Array = Wirkzeichen.eine_zeile(k.ui, alle, platz)
 	var felder: Array = l[0]
 	var plus: String = String(felder[felder.size() - 1][1][1]) if felder[felder.size() - 1][1][0] == Wirkzeichen.PLUS else ""
-	_pruef(alle.size() == 8 and plus == "+%d" % (alle.size() - (felder.size() - 1)) and (l[1] as Vector2).x <= _zeile(k).size.x,
-		"acht Wirkungen: %d Zeichen und „%s“ auf %.0f von %.0f px" % [felder.size() - 1, plus, (l[1] as Vector2).x, _zeile(k).size.x])
+	_pruef(alle.size() == 8 and plus == "+%d" % (alle.size() - (felder.size() - 1)) and (l[1] as Vector2).x <= platz,
+		"acht Wirkungen: %d Zeichen und „%s“ auf %.0f von %.0f px neben dem Namen" % [felder.size() - 1, plus, (l[1] as Vector2).x, platz])
 	_pruef(String(felder[0][1][0]) in ["STUN", k.ui.TRANK_SCHILD + TRAENKE[0], k.ui.TRANK_SCHILD + TRAENKE[1]] and felder.any(func(f: Array) -> bool: return f[1][0] == "STUN"),
 		"was den Zug nimmt, steht in der Zeile: %s" % str(felder.map(func(f: Array) -> String: return String(f[1][0]))))
 	_pruef(String(k.ui.wirk_text("hero")).split("\n").size() == alle.size(), "der Tipp nennt alle acht")

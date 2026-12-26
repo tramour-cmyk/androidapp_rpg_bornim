@@ -22,8 +22,8 @@ func _pruef(ok: bool, was: String) -> void:
 
 
 func _zeile(k: Variant) -> Wirkzeichen.Zeile:
-	var v: Node = k.ui.party_row.get_child(0).get_child(0)
-	return v.get_child(v.get_child_count() - 1) as Wirkzeichen.Zeile
+	var box: Node = k.ui.party_row.get_child(0)
+	return box.get_child(box.get_child_count() - 1) as Wirkzeichen.Zeile
 
 
 ## setzt dem Helden [n] Wirkungen: erst Zustände und Tränke, ab der elften die guten Wirkungen
@@ -74,7 +74,7 @@ func _fenster(k: Variant, n: int) -> void:
 func _kasten(k: Variant, n: int) -> void:
 	var ui: Variant = k.ui
 	var alle: Array = ui.wirkungen("hero")
-	var platz: float = _zeile(k).size.x
+	var platz: float = _zeile(k).platz()
 	var l: Array = Wirkzeichen.eine_zeile(ui, alle, platz)
 	var felder: Array = l[0]
 	var letzter: Array = felder[felder.size() - 1][1]

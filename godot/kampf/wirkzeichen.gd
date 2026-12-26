@@ -219,12 +219,13 @@ static func lage(ui: Variant, liste: Array, max_b: float, hoechst: int) -> Array
 
 
 ## ein Feld an [pos]
-static func zelle(c: CanvasItem, ui: Variant, pos: Vector2, e: Array) -> void:
+## ([h] die Höhe des Felds, ohne Angabe hoch(); im Kasten die Höhe der Namenszeile)
+static func zelle(c: CanvasItem, ui: Variant, pos: Vector2, e: Array, h := -1.0) -> void:
 	var dp: float = ui.dp
 	var fs := schrift(ui)
 	var rand := wert("rand_dp") * dp
 	var gr := wert("zeichen_dp") * dp
-	var r := Rect2(pos, Vector2(breit(ui, e), hoch(ui)))
+	var r := Rect2(pos, Vector2(breit(ui, e), hoch(ui) if h < 0.0 else h))
 	var grund := pos.y + r.size.y / 2.0 + fs * 0.34
 	if e[0] == PLUS:     # „+2“: weitere Wirkungen, schlichter Kasten
 		c.draw_rect(r, Color.BLACK)
@@ -252,36 +253,67 @@ static func zelle(c: CanvasItem, ui: Variant, pos: Vector2, e: Array) -> void:
 
 
 ## zeichnet eine Lage aus lage() ab [pos]
-static func male(c: CanvasItem, ui: Variant, pos: Vector2, l: Array) -> void:
+static func male(c: CanvasItem, ui: Variant, pos: Vector2, l: Array, h := -1.0) -> void:
+	var hh: float = hoch(ui) if h < 0.0 else h
 	for f: Array in l[0]:
-		zelle(c, ui, pos + (f[0] as Vector2), f[1])
+		zelle(c, ui, pos + (f[0] as Vector2), f[1], hh)
 	if l[2] != null:
 		var s: Vector2 = l[2]
-		c.draw_line(pos + s + Vector2(0, 2.0 * ui.dp), pos + s + Vector2(0, hoch(ui) - 2.0 * ui.dp), ui.RIM, maxf(1.0, 0.8 * ui.dp))
+		c.draw_line(pos + s + Vector2(0, 2.0 * ui.dp), pos + s + Vector2(0, hh - 2.0 * ui.dp), ui.RIM, maxf(1.0, 0.8 * ui.dp))
 
 
-## die feste Zeile im Kasten von Held und Gefährte: immer gleich hoch, auch leer, damit nichts springt, wenn eine Wirkung kommt oder
-## geht (kampf_ui.panel_passt stellt sonst die Kamera neu); die ganze Zeile ist eine Tippfläche und erklärt alle Wirkungen
+## die Zeichen im Kasten von Held und Gefährte. Bello 26.12., 18:07 (Weg B): der Kasten bleibt so hoch wie ohne Anzeige, damit die
+## Kampfszene nicht kleiner wird (mit eigener Zeile von 24 dp schwang die Linse im laufenden Zug über die Ruhegrenze, randmarke_ansagen).
+## Die Zeichen stehen darum rechts in der Namenszeile [kopf], so hoch wie sie, links davon bleibt der Name frei ([name_b] seine
+## Breite). Reicht der Platz daneben nicht für ein Zeichen und „+N“ (große Schrift, langer Name), weicht der Name: [halter] in der
+## Namenszeile wird so breit wie die Zeichen, der Name kürzt sich mit „…“. Die Fläche liegt über dem ganzen Kasten und nimmt selbst keinen Platz: nichts springt, wenn eine Wirkung kommt oder
+## geht, und der ganze Kasten ist die Tippfläche, die alle Wirkungen erklärt
 class Zeile extends Control:
 	var ui: Variant
 	var id: Variant
 	var gezeigt: Array = []
 
-	func _init(ui_: Variant, id_: Variant) -> void:
+	var kopf: Control
+	var halter: Control
+	var name_b := 0.0
+	var vor_b := 0.0
+
+	func _init(ui_: Variant, id_: Variant, kopf_: Control, halter_: Control, name_b_: float, vor_b_: float) -> void:
 		ui = ui_
 		id = id_
-		custom_minimum_size = Vector2(0, Wirkzeichen.hoch(ui))
+		kopf = kopf_
+		halter = halter_
+		name_b = name_b_
+		vor_b = vor_b_
 		mouse_filter = Control.MOUSE_FILTER_PASS
+		resized.connect(_lege)
+
+	## Breite für die Zeichen: rechts vom Namen, mindestens ein Zeichen und „+N“, höchstens bis zur Farbmarke ([vor_b])
+	func platz() -> float:
+		var mindest: float = (Wirkzeichen.eine_zeile(ui, gezeigt, 0.0)[1] as Vector2).x if not gezeigt.is_empty() else 0.0
+		return clampf(maxf(size.x - name_b, mindest), 0.0, maxf(0.0, size.x - vor_b))
+
+	## hält in der Namenszeile den Platz der Zeichen frei
+	func _lege() -> void:
+		var b: float = (Wirkzeichen.eine_zeile(ui, gezeigt, platz())[1] as Vector2).x if not gezeigt.is_empty() else 0.0
+		halter.custom_minimum_size.x = b
+		queue_redraw()
+
+	## Höhe der Felder: die Namenszeile, höchstens die übliche Feldhöhe
+	func feld_h() -> float:
+		return minf(Wirkzeichen.hoch(ui), kopf.size.y)
 
 	func _process(_d: float) -> void:
 		var jetzt: Array = ui.wirkungen(id)
 		if jetzt != gezeigt:
 			gezeigt = jetzt
-			queue_redraw()
+			_lege()
 
 	func _draw() -> void:
 		if not gezeigt.is_empty():
-			Wirkzeichen.male(self, ui, Vector2.ZERO, Wirkzeichen.eine_zeile(ui, gezeigt, size.x))
+			var l: Array = Wirkzeichen.eine_zeile(ui, gezeigt, platz())
+			var h := feld_h()
+			Wirkzeichen.male(self, ui, Vector2(size.x - (l[1] as Vector2).x, kopf.position.y + (kopf.size.y - h) / 2.0), l, h)
 
 	func _gui_input(ev: InputEvent) -> void:
 		if gezeigt.is_empty():
