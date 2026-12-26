@@ -95,5 +95,13 @@ func _lauf() -> void:
 	hm.queue_free()
 	m.queue_free()
 	for i in 2: await process_frame
+	# Modelle vor dem Ende freigeben wie in wischen_571, sonst Absturz beim Beenden (Exit 139)
+	ModellSpeicher.leeren()
+	for hs in HeldFigur.haare_szenen.values():
+		if is_instance_valid(hs): hs.free()
+	HeldFigur.haare_szenen.clear()
+	if is_instance_valid(HeldFigur.bew_sk):
+		HeldFigur.bew_sk.free()
+		HeldFigur.bew_sk = null
 	print("TESTSPERRE622 %d Fehler" % fehler)
 	quit(1 if fehler > 0 else 0)
