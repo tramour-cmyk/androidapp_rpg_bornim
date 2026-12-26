@@ -2389,8 +2389,8 @@ func _zuwenden() -> void:
 		if absf(angle_difference(f.blick, b)) < deg_to_rad(1.0):
 			continue
 		var dz := drehen(f, b, false, t)
-		if dz < 0 and _zu_nah_zum_drehen(f, t, b):
-			dz = _absetzen_zum_drehen(f, t)
+		if dz < 0 and (_zu_nah_zum_drehen(f, t, b) or _dreh_hindernis(f, b, t) != Vector2.INF):
+			dz = _absetzen_zum_drehen(f, t, b)
 			b = f.blick
 		if dz >= 0:
 			_log("drehen", f, "zu=%s" % t.id)
@@ -2403,37 +2403,132 @@ func _zu_nah_zum_drehen(f: Figur, t: Figur, b: float) -> bool:
 	return Arena.kapsel_abstand(kapsel_bei(f, f.p, b), kapsel(t)) < -GLEICH
 
 
-## dann setzt [f] in Schritten (höchstens absetzen_schritte, wie beim Absetzen) vom Ziel weg ab, bis es zum Ziel gewandt frei steht;
-## unterwegs darf es das Ziel streifen (A2, wie drehen), sonst nichts. Gibt 0 zurück (Blick zum Ziel) oder -1 (bleibt, wie es war)
-func _absetzen_zum_drehen(f: Figur, t: Figur) -> int:
-	var s := float(W()["schritt_m"])
-	var p0 := f.p
-	var b0 := f.blick
-	var wege_vorher: int = (wege.get(f.id, []) as Array).size()
-	var prot_vorher := protokoll.size()
-	for i in int(W()["absetzen_schritte"]):
-		var weg := (f.p - t.p).normalized() if f.p.distance_to(t.p) > GLEICH else Vector2.RIGHT
-		var q := f.p + weg * s
-		var b := (t.p - q).angle()
-		var frei := true
-		for k in range(1, 5):
-			var kk := kapsel_bei(f, f.p.lerp(q, k / 4.0), lerp_angle(f.blick, b, k / 4.0))
-			if not frei_fuer(f, kk, [t] if k < 4 else []) or not im_rand(kk):
-				frei = false
-				break
-		if not frei:
-			break
-		f.p = q
-		f.blick = b
-		_log("absetzen", f, "zu=%s drehen=ja" % t.id)
-		if not _zu_nah_zum_drehen(f, t, b):
-			return 0     # den Punkt in den Regeln schreibt, wer _zuwenden ruft (_zurueck, _feld_in); die Vorschau (heran_felder) nicht
-	# kein freier Platz: zurück auf den alten Stand, die Schritte gelten nicht
+## Rückfall auf Ausgangsstellung und -protokoll, wenn _absetzen_zum_drehen keinen freien Platz findet (Regel 438)
+func _dreh_rollback(f: Figur, p0: Vector2, b0: float, wege_vorher: int, prot_vorher: int) -> void:
 	f.p = p0
 	f.blick = b0
 	if wege.has(f.id):
 		wege[f.id] = (wege[f.id] as Array).slice(0, wege_vorher)
 	protokoll = protokoll.slice(0, prot_vorher)
+
+
+## erster Punkt eines statischen Hindernisses (z. B. Baumstamm), das drehen(f, b_ziel, false, ziel) im Schwenk sperrt (Vector2.INF: keins)
+func _dreh_hindernis(f: Figur, b_ziel: float, ziel: Figur) -> Vector2:
+	var D: Dictionary = W()["drehen"]
+	var d: float = absf(angle_difference(f.blick, b_ziel))
+	var n: int = maxi(1, ceili(rad_to_deg(d) / float(D["pruef_grad"])))
+	for i: int in range(1, n + 1):
+		var k: Array = kapsel_bei(f, f.p, lerp_angle(f.blick, b_ziel, float(i) / float(n)))
+		for h: Dictionary in hindernisse:
+			if bool(h.get("weg", true)) and not _ueberfliegt(f, h) and _hindernis_abstand(k, h) < -GLEICH:
+				if h.has("vieleck"):
+					var v: PackedVector2Array = h["vieleck"]
+					var best_p: Vector2 = f.p
+					var best_d: float = INF
+					for j: int in v.size():
+						var cp: Vector2 = Geometry2D.get_closest_point_to_segment(f.p, v[j], v[(j + 1) % v.size()])
+						var cd: float = f.p.distance_to(cp)
+						if cd < best_d:
+							best_d = cd
+							best_p = cp
+					return best_p
+				return h["p"] as Vector2
+		if ziel != null and i < n and not frei_fuer(f, k, [ziel]):
+			return Vector2.INF
+	return Vector2.INF
+
+
+## Ausweichrichtungen beim durch ein Hindernis blockierten Drehen: zuerst weg vom Hindernis, dann quer zur Zielachse
+func _dreh_ausweich_richtungen(f: Figur, t: Figur, blocker: Vector2) -> Array[Vector2]:
+	var aus: Array[Vector2] = []
+	var weg_bl: Vector2 = Vector2.ZERO
+	if blocker != Vector2.INF and f.p.distance_to(blocker) > GLEICH:
+		weg_bl = (f.p - blocker).normalized()
+		aus.append(weg_bl)
+	var zu_ziel: Vector2 = (t.p - f.p).normalized() if f.p.distance_to(t.p) > GLEICH else Vector2.RIGHT
+	var q1: Vector2 = zu_ziel.orthogonal()
+	var q2: Vector2 = -q1
+	var quer: Array[Vector2] = []
+	if weg_bl == Vector2.ZERO or q1.dot(weg_bl) >= q2.dot(weg_bl):
+		quer.append(q1)
+		quer.append(q2)
+	else:
+		quer.append(q2)
+		quer.append(q1)
+	for q: Vector2 in quer:
+		var doppelt: bool = false
+		for e: Vector2 in aus:
+			if e.dot(q) > 0.95:
+				doppelt = true
+				break
+		if not doppelt:
+			aus.append(q)
+	return aus
+
+
+## dann setzt [f] in Schritten (höchstens absetzen_schritte, wie beim Absetzen) vom Ziel weg (zu nah) oder in 1–2 kleinen Schritten
+## weg vom blockierenden Hindernis/Stamm bzw. quer zur Zielachse ab, bis drehen(f, b) klappt;
+## unterwegs darf es das Ziel streifen (A2, wie drehen), sonst nichts. Gibt 0 zurück (Blick zum Ziel) oder -1 (bleibt, wie es war)
+func _absetzen_zum_drehen(f: Figur, t: Figur, b_ziel: float = INF) -> int:
+	var s: float = float(W()["schritt_m"])
+	var max_schritte: int = int(W()["absetzen_schritte"])
+	var p0: Vector2 = f.p
+	var b0: float = f.blick
+	var wege_vorher: int = (wege.get(f.id, []) as Array).size()
+	var prot_vorher: int = protokoll.size()
+	var b_start: float = b_ziel if is_finite(b_ziel) else (t.p - f.p).angle()
+	if _zu_nah_zum_drehen(f, t, b_start):
+		for _i: int in max_schritte:
+			var weg: Vector2 = (f.p - t.p).normalized() if f.p.distance_to(t.p) > GLEICH else Vector2.RIGHT
+			var q: Vector2 = f.p + weg * s
+			var b: float = (t.p - q).angle()
+			var frei: bool = true
+			for k: int in range(1, 5):
+				var kk: Array = kapsel_bei(f, f.p.lerp(q, k / 4.0), lerp_angle(f.blick, b, k / 4.0))
+				if not frei_fuer(f, kk, [t] if k < 4 else []) or not im_rand(kk):
+					frei = false
+					break
+			if not frei:
+				break
+			f.p = q
+			f.blick = b
+			_log("absetzen", f, "zu=%s drehen=ja" % t.id)
+			if not _zu_nah_zum_drehen(f, t, b):
+				return 0     # den Punkt in den Regeln schreibt, wer _zuwenden ruft (_zurueck, _feld_in); die Vorschau (heran_felder) nicht
+		_dreh_rollback(f, p0, b0, wege_vorher, prot_vorher)
+		return -1
+	var blocker: Vector2 = _dreh_hindernis(f, b_start, t)
+	if blocker == Vector2.INF:
+		return -1
+	var richtungen: Array[Vector2] = _dreh_ausweich_richtungen(f, t, blocker)
+	for weite: float in [s * 0.5, s]:
+		for richt: Vector2 in richtungen:
+			var cur_p: Vector2 = p0
+			var cur_b: float = b0
+			for i: int in max_schritte:
+				var q: Vector2 = p0 + richt * (weite * float(i + 1))
+				if weite * float(i + 1) > s * float(max_schritte) + GLEICH:
+					break
+				var b: float = (t.p - q).angle()
+				var schritt_frei: bool = true
+				for k: int in range(1, 5):
+					var kk: Array = kapsel_bei(f, cur_p.lerp(q, k / 4.0), lerp_angle(cur_b, b, k / 4.0))
+					if not frei_fuer(f, kk, [t] if k < 4 else []) or not im_rand(kk):
+						schritt_frei = false
+						break
+				if not schritt_frei:
+					break
+				f.p = q
+				f.blick = b0
+				cur_p = q
+				cur_b = b
+				_log("absetzen", f, "zu=%s drehen=ja" % t.id)
+				if not _zu_nah_zum_drehen(f, t, b) and drehen(f, b, false, t) >= 0:
+					return 0
+				f.blick = cur_b
+			_dreh_rollback(f, p0, b0, wege_vorher, prot_vorher)
+	# kein freier Platz: zurück auf den alten Stand, die Schritte gelten nicht (Regel 438)
+	_dreh_rollback(f, p0, b0, wege_vorher, prot_vorher)
 	return -1
 
 

@@ -841,10 +841,10 @@ for idx, ws in enumerate(gew):
 um.modifiers.new('dicke', 'SOLIDIFY').thickness = 0.008
 an_ruestung(um, ARM); ensure_white_vcol(um)
 
-bm_fc = bmesh.new(); fc_uvs = []; fc_verts_bone = []
+bm_fc = bmesh.new(); fc_uvs = []; fc_verts_bone = []; fc_cape_verts = set()
 
 
-def add_card_ring(z_base, rx, ry, ang_s, ang_e, count, card_len, droop, arch, bone_name, y_off=0.02, tilt_out=0.20):
+def add_card_ring(z_base, rx, ry, ang_s, ang_e, count, card_len, droop, arch, bone_name, y_off=0.02, tilt_out=0.20, tag_cape_back=False):
     for k in range(count):
         t0, t1 = k / count, (k + 1.0) / count
         a0 = math.radians(ang_s + (ang_e - ang_s) * (t0 - 0.18 / count))
@@ -853,13 +853,16 @@ def add_card_ring(z_base, rx, ry, ang_s, ang_e, count, card_len, droop, arch, bo
         pts = [Vector((rx * math.cos(a0), y_off + ry * math.sin(a0), z_base + j_z)),
                Vector((rx * 1.04 * math.cos(am), y_off + ry * 1.04 * math.sin(am), z_base + j_z + 0.008)),
                Vector((rx * math.cos(a1), y_off + ry * math.sin(a1), z_base + j_z))]
+        is_back = tag_cape_back and math.sin(am) > 0.30
         for v in add_fur_card_strip(bm_fc, fc_uvs, pts, Vector((math.cos(am) * tilt_out, math.sin(am) * tilt_out, -1.0)), card_len * random.uniform(0.88, 1.12), droop, arch, 4):
             fc_verts_bone.append((v, bone_name))
+            if is_back:
+                fc_cape_verts.add(v)
 
 
 # Heavy, compact draped bear pelt (seamless collar wrap, NO flat rectangular chest card edge!)
 add_card_ring(1.69, 0.25, 0.19, -28, 208, 14, 0.26, 0.06, 0.055, 'spine_03', 0.03, 0.24)
-add_card_ring(1.58, 0.34, 0.22, -24, 204, 14, 0.28, 0.06, 0.050, 'spine_03', 0.04, 0.18)
+add_card_ring(1.58, 0.34, 0.22, -24, 204, 14, 0.28, 0.06, 0.050, 'spine_03', 0.04, 0.18, tag_cape_back=True)
 for sgn in (-1, 1):
     # Curve lapel up and slightly back beneath shoulder bone arcs so it blends into collar!
     pts_l = [Vector((sgn * 0.15, -0.055, 1.72)), Vector((sgn * 0.25, -0.075, 1.67)), Vector((sgn * 0.34, -0.015, 1.62))]
@@ -873,6 +876,7 @@ for z_l, ln_l, bn in ((1.48, 0.33, 'spine_03'), (1.24, 0.34, 'spine_02'), (1.00,
         pts = [Vector((t_c * w_l, cape_y_fn(max(-1.0, min(1.0, t_c)), tv, z_l, Y_BACK) + 0.026, z_l + random.uniform(-0.015, 0.015))) for t_c in (tu0, tum, tu1)]
         for v in add_fur_card_strip(bm_fc, fc_uvs, pts, Vector((tum * 0.10, 0.14, -1.0)), ln_l * random.uniform(0.90, 1.10), 0.04, 0.025, 4):
             fc_verts_bone.append((v, bn))
+            fc_cape_verts.add(v)
 for side in ('l', 'r'):
     w_pos = ARM.matrix_world @ ARM.data.bones['hand_' + side].head_local
     b_dir = -1.0 if side == 'r' else 1.0
@@ -889,6 +893,7 @@ for f, fuv in fc_uvs:
         lp[uv_lay_fc].uv = uvc
 bm_fc.verts.index_update()
 bone_map = {v.index: bn for v, bn in fc_verts_bone}
+FC_CAPE_V_IDX = {v.index for v in fc_cape_verts}
 me_fc = bpy.data.meshes.new('Baerenfell_Karten'); bm_fc.to_mesh(me_fc); bm_fc.free()
 fur_cards = bpy.data.objects.new('Baerenfell_Karten', me_fc); bpy.context.scene.collection.objects.link(fur_cards)
 me_fc.materials.append(mat_fur_card)
@@ -1323,6 +1328,299 @@ PRANKE = [round(math.hypot(kp.x, kp.y), 3), round(f_auf / FPS, 3), round(-math.d
 print('PRANKE Aufschlag Bild %d (%.2f s von %.2f s): Pranke %.2f m vor, %.0f Grad, %.2f m hoch' % (f_auf, f_auf / FPS, npr / FPS, PRANKE[0], -PRANKE[2], PRANKE[3]))
 
 ARM.animation_data.action = STEHEN; sc.frame_set(0); bpy.context.view_layer.update()
+
+
+# ---------------------------------------------------------------- (7b) Mehrknochen-Fellkette (3x4 Knochen) & Todeslage auf Koerper + Boden
+def baue_und_animiere_umhang(kern_obj, extra_obj, extra_v_idx, body_objs, clearance=0.030, floor_z=0.028, rim_extra=0.125):
+    orig_pose = ARM.data.pose_position
+    ARM.data.pose_position = 'REST'
+    bpy.context.view_layer.update()
+    Vk = welt(kern_obj)
+    Ve = welt(extra_obj) if extra_obj is not None else None
+    z_top = float(Vk[:, 2].max())
+    z_bot = float(Vk[:, 2].min())
+    z_0 = z_top - 0.04
+    z_4 = z_bot
+    s_len = (z_0 - z_4) / 4.0
+    z_nodes = [z_0 - s_len * k for k in range(5)]
+
+    hw_nodes = []
+    cols = ('m', 'l', 'r')
+    u_cols = {'m': 0.0, 'l': 0.68, 'r': -0.68}
+    node_pts = {c: [] for c in cols}
+    for zn in z_nodes:
+        band = np.abs(Vk[:, 2] - zn) <= max(0.14, s_len * 0.6)
+        if not band.any():
+            idx_n = int(np.argmin(np.abs(Vk[:, 2] - zn)))
+            band = np.zeros(len(Vk), dtype=bool); band[idx_n] = True
+        xs = Vk[band, 0]; ys = Vk[band, 1]
+        hw = max(float(np.abs(xs).max()), 0.16)
+        hw_nodes.append(hw)
+        ym = float(np.median(ys[np.abs(xs) < hw * 0.28])) if (np.abs(xs) < hw * 0.28).any() else float(np.median(ys))
+        for c in cols:
+            xc = u_cols[c] * hw
+            sel = np.abs(xs - xc) < hw * 0.28
+            yc = float(np.median(ys[sel])) if sel.any() else ym
+            node_pts[c].append(Vector((xc, yc, zn)))
+
+    Mi = ARM.matrix_world.inverted()
+    bpy.context.view_layer.objects.active = ARM
+    bpy.ops.object.mode_set(mode='EDIT')
+    umhang_bones = []
+    for c in cols:
+        for seg in range(4):
+            bn = 'umhang_%s_%d' % (c, seg + 1)
+            eb = ARM.data.edit_bones.new(bn)
+            eb.head = Mi @ node_pts[c][seg]
+            eb.tail = Mi @ node_pts[c][seg + 1]
+            eb.parent = ARM.data.edit_bones['spine_03' if seg == 0 else ('umhang_%s_%d' % (c, seg))]
+            eb.use_connect = (seg > 0)
+            umhang_bones.append(bn)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    PB_u = ARM.pose.bones
+    rest_dir_w = {}
+    for c in cols:
+        for seg in range(4):
+            bn = 'umhang_%s_%d' % (c, seg + 1)
+            PB_u[bn].rotation_mode = 'QUATERNION'
+            rest_dir_w[bn] = (node_pts[c][seg + 1] - node_pts[c][seg]).normalized()
+    side_rest_xy = (AW @ PB_u['upperarm_l'].matrix.translation) - (AW @ PB_u['upperarm_r'].matrix.translation)
+    side_rest_xy.z = 0.0
+    side_rest_xy = side_rest_xy.normalized() if side_rest_xy.length > 1e-4 else Vector((1.0, 0.0, 0.0))
+    # Ruhe-Orientierungen der Wirbelsaeule fuer exakte v3e-Treue in allen lebenden Animationen
+    q_rest_sp = {bn: (AW.to_3x3() @ PB_u[bn].matrix.to_3x3()).to_quaternion() for bn in ('spine_03', 'spine_01', 'pelvis')}
+
+    def _hw_at(zv):
+        if zv >= z_nodes[0]:
+            return hw_nodes[0]
+        if zv <= z_nodes[-1]:
+            return hw_nodes[-1]
+        for k in range(4):
+            if z_nodes[k] >= zv >= z_nodes[k + 1]:
+                t = (z_nodes[k] - zv) / max(z_nodes[k] - z_nodes[k + 1], 1e-5)
+                return hw_nodes[k] + (hw_nodes[k + 1] - hw_nodes[k]) * t
+        return hw_nodes[-1]
+
+    def _cape_w(pr):
+        zv, xv = float(pr[2]), float(pr[0])
+        tu = max(-1.0, min(1.0, xv / max(_hw_at(zv), 0.05)))
+        if tu >= 0.0:
+            t_h = float(glatt(0.06, 0.70, tu))
+            hp = [('m', 1.0 - t_h), ('l', t_h)]
+        else:
+            t_h = float(glatt(0.06, 0.70, -tu))
+            hp = [('m', 1.0 - t_h), ('r', t_h)]
+        hp = [(c, w) for c, w in hp if w > 0.001]
+        wd = {}
+        z_blend_bot = z_0 - 0.10
+        if zv >= z_blend_bot:
+            w_sp = float(glatt(z_blend_bot, z_0 + 0.02, zv))
+            if w_sp > 0.001:
+                wd['spine_03'] = w_sp
+            rem = 1.0 - w_sp
+            if rem > 0.001:
+                for c, wh in hp:
+                    wd['umhang_%s_1' % c] = wd.get('umhang_%s_1' % c, 0.0) + rem * wh
+        else:
+            u_seg = max(0.0, min(3.0, (z_0 - 0.5 * s_len - zv) / max(s_len, 1e-5)))
+            i0 = min(int(u_seg), 2)
+            tb = float(glatt(0.10, 0.90, u_seg - i0))
+            vp = [(i0, 1.0 - tb), (i0 + 1, tb)]
+            vp = [(si, w) for si, w in vp if w > 0.001]
+            for si, wv in vp:
+                for c, wh in hp:
+                    bn = 'umhang_%s_%d' % (c, si + 1)
+                    wd[bn] = wd.get(bn, 0.0) + wv * wh
+        # Hart <= 4 Knochen fuer glTF
+        if len(wd) > 4:
+            top4 = sorted(wd.items(), key=lambda kv: -kv[1])[:4]
+            wd = dict(top4)
+        tot = sum(wd.values())
+        return {k: v / tot for k, v in wd.items()} if tot > 0 else {'spine_03': 1.0}
+
+    kern_obj.vertex_groups.clear()
+    for gn in ['spine_03'] + umhang_bones:
+        gruppe(kern_obj, gn)
+    max_inf = 0
+    for vi in range(len(Vk)):
+        ws = _cape_w(Vk[vi])
+        max_inf = max(max_inf, len(ws))
+        for gn, wt in ws.items():
+            kern_obj.vertex_groups[gn].add([vi], wt, 'REPLACE')
+
+    re_cnt = 0
+    if extra_obj is not None and extra_v_idx:
+        for gn in ['spine_03'] + umhang_bones:
+            gruppe(extra_obj, gn)
+        all_gs = list(extra_obj.vertex_groups)
+        for vi in sorted(extra_v_idx):
+            for g in all_gs:
+                g.remove([vi])
+            ws = _cape_w(Ve[vi])
+            max_inf = max(max_inf, len(ws))
+            for gn, wt in ws.items():
+                extra_obj.vertex_groups[gn].add([vi], wt, 'REPLACE')
+            re_cnt += 1
+    print('UMHANG_RIG %s: z=%.2f..%.2f bones=%d karten_verts=%d max_inf=%d' % (kern_obj.name, z_bot, z_top, len(umhang_bones), re_cnt, max_inf))
+
+    ARM.data.pose_position = orig_pose
+    bpy.context.view_layer.update()
+
+    def _body_pts():
+        dg = bpy.context.evaluated_depsgraph_get()
+        chunks = []
+        for o in body_objs:
+            ev = o.evaluated_get(dg); me = ev.to_mesh()
+            if len(me.vertices):
+                arr = np.empty(len(me.vertices) * 3, dtype=np.float32)
+                me.vertices.foreach_get('co', arr)
+                Mw = np.array(o.matrix_world, dtype=np.float32)
+                pts = arr.reshape(-1, 3) @ Mw[:3, :3].T + Mw[:3, 3]
+                chunks.append(pts)
+            ev.to_mesh_clear()
+        return np.vstack(chunks) if chunks else np.zeros((0, 3), dtype=np.float32)
+
+    def _req_z(bp, px, py, r_p=0.072):
+        if len(bp) == 0:
+            return floor_z
+        dx = bp[:, 0] - px; dy = bp[:, 1] - py
+        m = (dx * dx + dy * dy) <= (r_p * r_p)
+        if m.any():
+            return max(float(bp[m, 2].max()) + clearance, floor_z)
+        return floor_z
+
+    for nm, (ac, n_fr) in BEWEGT.items():
+        ARM.animation_data.action = ac
+        if nm != 'Tod':
+            seg_wo = (0.0, 0.45, 0.90, 1.0)
+            for f in range(0, n_fr + 1):
+                sc.frame_set(f)
+                for bn in umhang_bones:
+                    PB_u[bn].rotation_quaternion = Quaternion()
+                bpy.context.view_layer.update()
+                d_sp3 = (AW.to_3x3() @ PB_u['spine_03'].matrix.to_3x3()).to_quaternion() @ q_rest_sp['spine_03'].inverted()
+                d_sp1 = (AW.to_3x3() @ PB_u['spine_01'].matrix.to_3x3()).to_quaternion() @ q_rest_sp['spine_01'].inverted()
+                d_pv = (AW.to_3x3() @ PB_u['pelvis'].matrix.to_3x3()).to_quaternion() @ q_rest_sp['pelvis'].inverted()
+                d_low = d_sp1.slerp(d_pv, 0.35)
+                side_now = (AW @ PB_u['upperarm_l'].matrix.translation) - (AW @ PB_u['upperarm_r'].matrix.translation)
+                side_now.z = 0.0
+                side_now = side_now.normalized() if side_now.length > 1e-4 else side_rest_xy
+                ph = 2.0 * math.pi * f / max(n_fr, 1)
+                for c in cols:
+                    for seg in range(4):
+                        bn = 'umhang_%s_%d' % (c, seg + 1)
+                        pb = PB_u[bn]
+                        Mw_b = AW @ pb.matrix
+                        h_w = Mw_b.translation.copy()
+                        d_cur = (Mw_b.to_3x3() @ Vector((0.0, 1.0, 0.0))).normalized()
+                        # Exakte v3e-Gewichtung (spine_03 -> 0.65*spine_01 + 0.35*pelvis): 0 Clipping, identische Kapsel!
+                        q_seg = d_sp3.slerp(d_low, seg_wo[seg])
+                        d_v3e = (q_seg @ rest_dir_w[bn]).normalized()
+                        sway = math.radians(0.5 + 0.2 * seg) * math.sin(ph - seg * 0.65)
+                        d_fin = (Matrix.Rotation(sway, 3, side_now) @ d_v3e).normalized()
+                        qd = d_cur.rotation_difference(d_fin)
+                        pb.matrix = AW.inverted() @ (Matrix.Translation(h_w) @ qd.to_matrix().to_4x4() @ Mw_b.to_3x3().to_4x4())
+                        pb.scale = (1.0, 1.0, 1.0)
+                        bpy.context.view_layer.update()
+                        pb.keyframe_insert('rotation_quaternion', frame=f)
+            continue
+
+        prev_dir = {}
+        min_z_end, max_z_end, clip_end = 9.0, -9.0, 0
+        for f in range(0, n_fr + 1):
+            sc.frame_set(f)
+            for bn in umhang_bones:
+                PB_u[bn].rotation_quaternion = Quaternion()
+            bpy.context.view_layer.update()
+            bp = _body_pts()
+            sp_w = AW @ PB_u['spine_03'].matrix.translation
+            pv_w = AW @ PB_u['pelvis'].matrix.translation
+            fl_w = 0.5 * ((AW @ PB_u['foot_l'].matrix.translation) + (AW @ PB_u['foot_r'].matrix.translation))
+            torso_up = (sp_w - pv_w).normalized()
+            fall_w = float(glatt(0.86, 0.25, torso_up.z))
+            side_ax = (AW @ PB_u['upperarm_l'].matrix.translation) - (AW @ PB_u['upperarm_r'].matrix.translation)
+            side_ax.z = 0.0
+            side_ax = side_ax.normalized() if side_ax.length > 1e-4 else Vector((1.0, 0.0, 0.0))
+            back_fl = fl_w - sp_w
+            back_fl.z = 0.0
+            if back_fl.length < 0.08:
+                back_fl = pv_w - sp_w; back_fl.z = 0.0
+            back_fl = back_fl.normalized() if back_fl.length > 1e-4 else Vector((0.0, 1.0, 0.0))
+
+            for c in cols:
+                out_s = 0.0 if c == 'm' else (1.0 if c == 'l' else -1.0)
+                for seg in range(4):
+                    bn = 'umhang_%s_%d' % (c, seg + 1)
+                    pb = PB_u[bn]
+                    Mw_b = AW @ pb.matrix
+                    h_w = Mw_b.translation.copy()
+                    d_cur = (Mw_b.to_3x3() @ Vector((0.0, 1.0, 0.0))).normalized()
+                    seg_l = pb.bone.length
+                    d_h = (back_fl + side_ax * (out_s * 0.08 * fall_w)).normalized() if fall_w > 0.05 else back_fl.copy()
+
+                    # Direkte Hoehenprojektion auf echte Koerperoberflaeche + Boden (kein Aufbaeumen ueber den Ruecken!)
+                    need_sin = -0.58 if out_s != 0.0 else -0.50
+                    if seg == 0 and out_s == 0.0:
+                        need_sin = -0.32
+                    for s_f in (0.30, 0.55, 0.80, 1.0):
+                        dist_s = max(seg_l * s_f, 0.05)
+                        px = h_w.x + d_h.x * dist_s
+                        py = h_w.y + d_h.y * dist_s
+                        if out_s == 0.0:
+                            z_req = _req_z(bp, px, py, 0.105)
+                            for off_m in (-0.10, 0.10):
+                                z_req = max(z_req, _req_z(bp, px + side_ax.x * off_m, py + side_ax.y * off_m, 0.080))
+                        else:
+                            z_req = _req_z(bp, px, py, 0.080)
+                            po_x = px + side_ax.x * (out_s * rim_extra * 0.72)
+                            po_y = py + side_ax.y * (out_s * rim_extra * 0.72)
+                            z_req = max(z_req, _req_z(bp, po_x, po_y, 0.065) - 0.010)
+                        need_sin = max(need_sin, (z_req - h_w.z) / dist_s)
+                    # Feiner oberer Deckel: vermeidet Buckel-Woelbung und haelt den Guertel sauber bedeckt
+                    hi_cap = 0.16 if seg == 0 else 0.22
+                    sin_p = max(-0.56, min(hi_cap, need_sin))
+                    cos_p = math.sqrt(max(0.0, 1.0 - sin_p * sin_p))
+                    best_d = Vector((d_h.x * cos_p, d_h.y * cos_p, sin_p)).normalized()
+
+                    if fall_w < 0.999:
+                        d_goal = d_cur.slerp(best_d, fall_w).normalized()
+                        if (h_w + d_goal * seg_l).z < floor_z:
+                            d_goal = best_d
+                    else:
+                        d_goal = best_d
+
+                    if bn in prev_dir:
+                        d_fin = prev_dir[bn].slerp(d_goal, 0.78).normalized()
+                        if (h_w + d_fin * seg_l).z < floor_z:
+                            d_fin = d_goal
+                    else:
+                        d_fin = d_goal
+
+                    qd = d_cur.rotation_difference(d_fin)
+                    pb.matrix = AW.inverted() @ (Matrix.Translation(h_w) @ qd.to_matrix().to_4x4() @ Mw_b.to_3x3().to_4x4())
+                    pb.scale = (1.0, 1.0, 1.0)
+                    bpy.context.view_layer.update()
+                    prev_dir[bn] = d_fin.copy()
+                    pb.keyframe_insert('rotation_quaternion', frame=f)
+
+            if f == n_fr:
+                dg = bpy.context.evaluated_depsgraph_get()
+                ev = kern_obj.evaluated_get(dg); me = ev.to_mesh()
+                Mw_u = np.array(kern_obj.matrix_world, dtype=np.float32)
+                arr = np.empty(len(me.vertices) * 3, dtype=np.float32)
+                me.vertices.foreach_get('co', arr)
+                vu = arr.reshape(-1, 3) @ Mw_u[:3, :3].T + Mw_u[:3, 3]
+                ev.to_mesh_clear()
+                min_z_end = float(vu[:, 2].min()); max_z_end = float(vu[:, 2].max())
+                clip_end = sum(1 for p in vu if p[2] < _req_z(bp, float(p[0]), float(p[1]), 0.060) - (clearance - 0.012))
+        print('TOD_UMHANG %s Ende (f=%d): min_z=%.3f m max_z=%.3f m clip=%d (Boden=%.3f m)' % (kern_obj.name, n_fr, min_z_end, max_z_end, clip_end, floor_z))
+
+    ARM.animation_data.action = STEHEN
+    sc.frame_set(0); bpy.context.view_layer.update()
+
+
+KROGG_BODY_OBJS = [o for o in T.values()] + [KOPF]
+baue_und_animiere_umhang(um, fur_cards, FC_CAPE_V_IDX, KROGG_BODY_OBJS, clearance=0.030, floor_z=0.036, rim_extra=0.120)
 
 # ---------------------------------------------------------------- (8) Ausgabe
 info = {'hoehe': round(scheitel(), 3), 'quellen': sorted(set(QUELLEN)),
