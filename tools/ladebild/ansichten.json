@@ -485,18 +485,20 @@
     26
    ],
    "auge": [
-    13.2,
-    1.7,
-    27.6
+    13.6,
+    1.6,
+    26.8
    ],
    "blick": [
-    15.4,
-    1.2,
-    24.6
+    15.2,
+    1.3,
+    24.8
    ],
    "tiere": false,
    "tag": true,
-   "vorschlag": true
+   "vorschlag": true,
+   "belichtung": 2.4,
+   "tag_belichtung": 1.15
   },
   {
    "name": "wald_findling",
@@ -506,39 +508,25 @@
     7
    ],
    "auge": [
-    6.4,
-    1.2,
-    9.2
+    5.8,
+    1.1,
+    8.6
    ],
    "blick": [
-    3.4,
+    3.6,
     0.6,
     6.8
    ],
    "tiere": false,
    "tag": true,
-   "vorschlag": true
-  },
-  {
-   "name": "wald_stamm",
-   "ort": "forest",
-   "kachel": [
-    15,
-    3
+   "vorschlag": true,
+   "mond": [
+    0.8,
+    0.4,
+    -0.3
    ],
-   "auge": [
-    13.8,
-    1.2,
-    4.2
-   ],
-   "blick": [
-    15.6,
-    0.5,
-    2.6
-   ],
-   "tiere": false,
-   "tag": true,
-   "vorschlag": true
+   "belichtung": 2.4,
+   "tag_belichtung": 1.15
   },
   {
    "name": "wald_kessel",
