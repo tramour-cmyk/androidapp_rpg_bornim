@@ -55,6 +55,13 @@ concurrency:
   # auf dem Buildzweig bricht ein neuer Push den laufenden Bau nicht ab, er wartet; Teamzweige wie bisher
   cancel-in-progress: ${{ github.event_name == 'push' && !startsWith(github.ref, 'refs/heads/claude/build-') && github.ref != 'refs/heads/main' }}
 
+# Bello 26.12.: so viele Tage bleiben APK und Bilder liegen (vorher alle 90, 473 GB lagen bei GitHub); den Testbuild fürs Handy
+# erkennt der Schritt „Name des APK“ (build-<n>). Die Messung „bildrate“ behält die Vorgabe des Repos
+env:
+  TAGE_ARBEITSLAUF: "5"          # APK gewöhnlicher Läufe (98 % der Größe)
+  TAGE_ARBEITSLAUF_BILDER: "30"  # ihre Bilder, Belege für liegende Vorgänge
+  TAGE_TESTBUILD: "90"   # mehr lässt GitHub hier nicht zu
+
 jobs:
   # 1765 (Build-Kette 4, Chef 19.11., 22:05: „Nach jedem Merge ein Kerntestlauf auf main“): Godot-Logiksatz wie tools/t logik,
   # ohne Kaufmodelle; rot heißt main ist rot (Build-Werkzeug, Build-Macher)
@@ -916,6 +923,7 @@ jobs:
           nebenher zustaende_563 'set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/zustaende_563.gd 2>&1 | grep -E "^(ZUSTAND563|Zustand|Leiste)|SCRIPT ERROR"'   # 563 A Zustände ohne Überlappen
           set -o pipefail; timeout 60 ~/godot/godot --headless --path . -s res://tests/tritt_1040.gd 2>&1 | grep -E "^(TRITT1040|Tritt|FEHLER)|SCRIPT ERROR"   # 1040 Monster der Geschichte tritt beim Wenden, auch wenn es dem Helden folgt
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/zustand_1036.gd 2>&1 | grep -E "^(ZUSTAND1036|Zustand|Aufflackern|Tafel|FEHLER)|SCRIPT ERROR"   # 1036 Zustände an den Figuren wie alt (Brennen, Gift …)
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/koerper_kasten_334.gd 2>&1 | grep -E "^(KOERPER334|gut|FEHLER)|SCRIPT ERROR"   # 334 _koerper_kasten über Knochenkapseln + Unterklemme 0.3 + blood_level()==0 Guard für BLEED
           timeout 300 ~/godot/godot --headless --path . -s res://tests/held_klassen_376.gd 2>&1 | grep -E "HELDKLASSEN|FALSCH|SCRIPT ERROR"   # 376.1
           timeout 600 ~/godot/godot --headless --path . -s res://tests/gang_wahl_1589.gd 2>&1 | tee gang1589.log | grep -E "FEHLER|GANGWAHL [0-9]|SCRIPT ERROR"; grep -qE "^GANGWAHL [0-9]+ Figuren, [0-9]+ Faelle, 0 Fehler" gang1589.log   # 1589.3 Rueckwaerts, Seitschritt, Wahl je Richtung (Sabine)
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/kleid_431.gd 2>&1 | grep -E "^(FEHLER|KLEID431)|SCRIPT ERROR"   # 431h A der Held trägt, was in den Plätzen steht (Tom)
@@ -1390,11 +1398,23 @@ jobs:
           [ -f bornim-godot.apk ] && cp bornim-godot.apk "$F"
           echo "APK_DATEI=$F" >> $GITHUB_ENV
           echo "1485: APK im Artefakt heißt $F"
+          # main: eine APK entsteht dort nur beim Start von Hand (kerntest-main sonst), sie zählt als Testbuild. pruefliste.json taugt
+          # nicht als Zeichen: ohne t<n> trägt jeder Lauf die neueste Liste von main
+          TAGE="$TAGE_TESTBUILD"; BILDER="$TAGE_TESTBUILD"
+          case "$B" in
+            build-*) ART="Testbuild erkannt ($B)";;
+            main) ART="von Hand auf main, zählt als Testbuild";;
+            *) TAGE="$TAGE_ARBEITSLAUF"; BILDER="$TAGE_ARBEITSLAUF_BILDER"; ART="gewöhnlicher Lauf, kein Testbuild ($B)";;
+          esac
+          echo "AUFBEWAHREN=$TAGE" >> $GITHUB_ENV
+          echo "AUFBEWAHREN_BILDER=$BILDER" >> $GITHUB_ENV
+          echo "Aufbewahrung: APK $TAGE Tage, Bilder $BILDER Tage, $ART"
       - uses: actions/upload-artifact@v4
         if: ${{ matrix.teil == 'apk' && (!cancelled()) }}
         with:
           name: ${{ env.APK_NAME }}
           path: ${{ env.APK_DATEI }}
+          retention-days: ${{ env.AUFBEWAHREN }}
       # 1268.5 (1268 A, Chef 15.11., 10:51): Bildrate und Ladezeit je Ort (Dorf, Wald, Hoehle, Wolfskampf) in jedem Lauf, im Renderer des
       # Handys (mobile, Lavapipe); Vergleich mit godot/tests/bildrate_grundwert.json, Warnung beim Abfall (Tabelle in der Zusammenfassung)
       - name: Bildrate je Ort (1268.5)
@@ -1527,6 +1547,7 @@ jobs:
           name: schirm833
           path: bilder/schirm833/
           if-no-files-found: ignore
+          retention-days: ${{ env.AUFBEWAHREN_BILDER }}
       # 499 (Chef 03.11., 07:14): Held im Drehteller mit Grundausruestung je Klasse, Abstand Waffe-Faust und Schild-Ruecken, Bilder
       # 499 Probebild (511; Chef 08.11., 12:41 „Und wie bewegen die sich dann mit beim Gehen?“): mit film=nein Drehteller je Klasse
       # (Stehen) und je Held ein Streifen aus dem Gehfilm (tests/drehteller_film_499.gd, dieselbe Szene); ohne film=nein der Gehfilm
@@ -2637,3 +2658,4 @@ jobs:
           name: bornim-godot-bilder
           path: bilder/
           if-no-files-found: ignore
+          retention-days: ${{ env.AUFBEWAHREN_BILDER }}
