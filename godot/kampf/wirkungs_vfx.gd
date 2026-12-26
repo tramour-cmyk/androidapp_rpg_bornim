@@ -20,24 +20,27 @@ const MIN_DIV := 0.001
 
 static var _reg: Dictionary = {}
 static var _shaders: Dictionary = {}
+static var _overlay_stacks: Dictionary = {}  # mi_id -> {"mi": MeshInstance3D, "orig": Material, "entries": Array[Dictionary]}
+static var _overlay_seq: int = 0
 
 var kind: String = ""
 var variante: String = ""
-var body_h: float = 1.8
-var body_r: float = 0.34
-var body_len: float = 0.45
+var body_h: float = 0.0
+var body_r: float = 0.0
+var body_len: float = 0.0
 var center_z: float = 0.0
 var quad_body: bool = false
-var cam_dist: float = 8.15
+var cam_dist: float = 0.0
 var blood_level: int = 2
 
 var fade: float = 0.0
 var dim: float = 1.0
 var _target_fade: float = 1.0
-var _fade_in_s: float = 0.4
-var _fade_out_s: float = 1.0
-var _fade_done_eps: float = 0.002
-var _fade_dur_min_s: float = 0.05
+var _stopping: bool = false
+var _fade_in_s: float = 0.0
+var _fade_out_s: float = 0.0
+var _fade_done_eps: float = 0.0
+var _fade_dur_min_s: float = 0.0
 var _t: float = 0.0
 var _rng := RandomNumberGenerator.new()
 var _seed_f: float = 0.0
@@ -47,7 +50,7 @@ var _allg: Dictionary = {}
 
 var _mats: Array[ShaderMaterial] = []
 var _overlay_mats: Array[ShaderMaterial] = []
-var _saved_overlays: Array[Dictionary] = []
+var _overlay_mi_ids: Array[int] = []
 var _cam_ref: Camera3D = null
 var _fig_ref: Node3D = null
 var _sk_ref: Skeleton3D = null
@@ -61,20 +64,20 @@ var _seeds_a: Array[Dictionary] = []
 var _mm_b: MultiMeshInstance3D = null
 var _seeds_b: Array[Dictionary] = []
 var _stain_mat: ShaderMaterial = null
-var _bleed_spread: float = 0.55
+var _bleed_spread: float = 0.0
 
-# STUN Nachzieh-Ketten (Weltkoordinaten)
+# STUN Nachzieh-Ketten (Weltkoordinaten, vorgehaltener ArrayMesh-Buffer)
 var _trail_mi: MeshInstance3D = null
-var _trail_im: ImmediateMesh = null
+var _trail_buf: Dictionary = {}
 var _strands: Array[Dictionary] = []
 var _dust_slots: Array[Dictionary] = []
 var _head_prev_w: Vector3 = Vector3.ZERO
 var _head_vel_w: Vector3 = Vector3.ZERO
 var _trail_inited: bool = false
 
-# BLIND Ruß-Binde + optional Rußflocken (Variante B)
-var _blind_mesh: ImmediateMesh = null
-var _blind_mesh2: ImmediateMesh = null
+# BLIND Ruß-Binde + optional Rußflocken (Variante B, vorgehaltene ArrayMesh-Buffer)
+var _blind_buf: Dictionary = {}
+var _blind_buf2: Dictionary = {}
 var _blind_head_hist: Array[Vector3] = []
 var _blind_l_hist: Array[Vector3] = []
 var _blind_r_hist: Array[Vector3] = []
@@ -99,23 +102,37 @@ class ZustandModifier extends SkeletonModifier3D:
 	var _t: float = 0.0
 	var _bones: Dictionary = {}
 	var _active: Dictionary = {}
+	var _owners: Dictionary = {}
 	var _weights: Dictionary = {}
 	var _mode_t: Dictionary = {}
 	var _cfg: Dictionary = {}
 	var _blind_var: String = "A"
-	var _fade_in_s: float = 0.28
-	var _fade_out_s: float = 0.55
-	var _min_weight: float = 0.002
-	var _min_ang_deg: float = 0.01
+	var _fade_in_s: float = 0.0
+	var _fade_out_s: float = 0.0
+	var _sup_out_s: float = 0.0
+	var _sup_in_s: float = 0.0
+	var _suppress_w: float = 1.0
+	var _min_weight: float = 0.0
+	var _min_ang_deg: float = 0.0
+	var _ruhe_anims: Array[String] = []
+	var _ruhe_prefixe: Array[String] = []
 
 	func setup_bones(sk: Skeleton3D, p_fig: Node3D, p_quad: bool) -> void:
 		fig_node = p_fig
 		is_quad = p_quad
 		_cfg = WirkungsVfx.taumel_regel()
-		_fade_in_s = maxf(float(_cfg.get("fade_in_s", 0.28)), MIN_DIV)
-		_fade_out_s = maxf(float(_cfg.get("fade_out_s", 0.55)), MIN_DIV)
-		_min_weight = float(_cfg.get("min_weight", 0.002))
-		_min_ang_deg = float(_cfg.get("min_ang_deg", 0.01))
+		_fade_in_s = maxf(float(_cfg["fade_in_s"]), MIN_DIV)
+		_fade_out_s = maxf(float(_cfg["fade_out_s"]), MIN_DIV)
+		_sup_out_s = maxf(float(_cfg["unterdrueck_aus_s"]), MIN_DIV)
+		_sup_in_s = maxf(float(_cfg["unterdrueck_ein_s"]), MIN_DIV)
+		_min_weight = float(_cfg["min_weight"])
+		_min_ang_deg = float(_cfg["min_ang_deg"])
+		_ruhe_anims.clear()
+		for ra: Variant in _cfg.get("ruhe_anims", []) as Array:
+			_ruhe_anims.append(String(ra))
+		_ruhe_prefixe.clear()
+		for rp: Variant in _cfg.get("ruhe_prefixe", []) as Array:
+			_ruhe_prefixe.append(String(rp))
 		var b_reg: Dictionary = WirkungsVfx.zustand_regel("BLIND")
 		_blind_var = String(b_reg.get("variante", "A"))
 		_bones.clear()
@@ -124,24 +141,77 @@ class ZustandModifier extends SkeletonModifier3D:
 			var bi: int = sk.find_bone(String(nm))
 			if bi >= 0:
 				_bones[String(nm)] = bi
+		_suppress_w = UNIT_ZERO if _is_suppressed() else UNIT_ONE
 		active = false
 
-	func set_state_active(key: String, on: bool, p_blind_var: String = "") -> void:
+	func set_state_active(key: String, on: bool, p_blind_var: String = "", owner_id: int = 0) -> void:
 		if key == "":
 			return
 		if key == "blind" and p_blind_var != "":
 			_blind_var = p_blind_var
+		var owner_set: Dictionary = _owners.get(key, {}) as Dictionary
 		if on:
+			owner_set[owner_id] = true
+			_owners[key] = owner_set
 			if not bool(_active.get(key, false)):
 				_mode_t[key] = UNIT_ZERO
 			_active[key] = true
 			active = true
 		else:
-			_active[key] = false
+			owner_set.erase(owner_id)
+			_owners[key] = owner_set
+			_active[key] = not owner_set.is_empty()
 
 	func clear_all() -> void:
+		_owners.clear()
 		for k: Variant in _active.keys():
 			_active[String(k)] = false
+
+	func _is_own_action() -> bool:
+		if fig_node == null or not is_instance_valid(fig_node):
+			return false
+		if fig_node.has_method("lunging") and bool(fig_node.call("lunging")):
+			return true
+		if "_stab_zwei" in fig_node and bool(fig_node.get("_stab_zwei")):
+			return true
+		if "ausholer" in fig_node:
+			var ao: Variant = fig_node.get("ausholer")
+			if ao != null and is_instance_valid(ao) and "an" in ao and bool(ao.get("an")):
+				return true
+		if "trinkhaende" in fig_node:
+			var th: Variant = fig_node.get("trinkhaende")
+			if th != null and is_instance_valid(th) and "pose" in th and String(th.get("pose")) != "":
+				return true
+		if "schuss" in fig_node:
+			var sch: Variant = fig_node.get("schuss")
+			if sch != null and is_instance_valid(sch):
+				if sch.has_method("an") and bool(sch.call("an")):
+					return true
+				if "t" in sch and float(sch.get("t")) >= UNIT_ZERO:
+					return true
+		if "anim" in fig_node:
+			var ap_v: Variant = fig_node.get("anim")
+			if ap_v is AnimationPlayer:
+				var cur: String = String((ap_v as AnimationPlayer).current_animation)
+				if cur != "":
+					if cur in _ruhe_anims:
+						return false
+					for pref: String in _ruhe_prefixe:
+						if cur.begins_with(pref):
+							return false
+					if fig_node.has_method("_steht_ruhig") and bool(fig_node.call("_steht_ruhig", cur)):
+						return false
+					return true
+		return false
+
+	func _is_suppressed() -> bool:
+		if fig_node == null or not is_instance_valid(fig_node):
+			return false
+		if fig_node.has_method("bedroht") and bool(fig_node.call("bedroht")):
+			return true
+		if "down" in fig_node and bool(fig_node.get("down")):
+			return true
+		return _is_own_action()
 
 	func has_visible_effect() -> bool:
 		for k: Variant in _weights.keys():
@@ -153,9 +223,13 @@ class ZustandModifier extends SkeletonModifier3D:
 		return false
 
 	func step_dt(dt: float) -> void:
+		var sup_target: float = UNIT_ZERO if _is_suppressed() else UNIT_ONE
 		if not has_visible_effect():
+			_suppress_w = sup_target
 			active = false
 			return
+		var sup_dur: float = _sup_out_s if sup_target < _suppress_w else _sup_in_s
+		_suppress_w = move_toward(_suppress_w, sup_target, dt / sup_dur)
 		_t += dt
 		var still_any: bool = false
 		var keys: Array = []
@@ -180,7 +254,7 @@ class ZustandModifier extends SkeletonModifier3D:
 	func cache_schluessel() -> Array:
 		if not active:
 			return []
-		var out: Array = [active, _blind_var]
+		var out: Array = [active, _blind_var, _suppress_w]
 		for k: String in ["stun", "weak", "drunk", "blind"]:
 			var w: float = float(_weights.get(k, UNIT_ZERO))
 			if w > _min_weight or bool(_active.get(k, false)):
@@ -281,24 +355,23 @@ class ZustandModifier extends SkeletonModifier3D:
 		var sk: Skeleton3D = get_skeleton()
 		if sk == null or fig_node == null or not is_instance_valid(fig_node):
 			return
-		if fig_node.has_method("bedroht") and bool(fig_node.call("bedroht")):
-			return
-		if "down" in fig_node and bool(fig_node.get("down")):
+		var sup: float = _suppress_w
+		if sup <= _min_weight:
 			return
 		var fig_to_sk: Basis = sk.global_transform.basis.inverse() * fig_node.global_transform.basis
 		var ax_fwd: Vector3 = (fig_to_sk * Vector3(UNIT_ZERO, UNIT_ZERO, UNIT_ONE)).normalized()
 		var ax_left: Vector3 = (fig_to_sk * Vector3(UNIT_ONE, UNIT_ZERO, UNIT_ZERO)).normalized()
 		var ax_up: Vector3 = (fig_to_sk * Vector3(UNIT_ZERO, UNIT_ONE, UNIT_ZERO)).normalized()
-		var w_stun: float = float(_weights.get("stun", UNIT_ZERO))
+		var w_stun: float = float(_weights.get("stun", UNIT_ZERO)) * sup
 		if w_stun > _min_weight:
 			_apply_stun(sk, _smooth_w(w_stun), ax_fwd, ax_left, ax_up)
-		var w_weak: float = float(_weights.get("weak", UNIT_ZERO))
+		var w_weak: float = float(_weights.get("weak", UNIT_ZERO)) * sup
 		if w_weak > _min_weight:
 			_apply_weak(sk, _smooth_w(w_weak), ax_fwd, ax_left, ax_up)
-		var w_drunk: float = float(_weights.get("drunk", UNIT_ZERO))
+		var w_drunk: float = float(_weights.get("drunk", UNIT_ZERO)) * sup
 		if w_drunk > _min_weight:
 			_apply_drunk(sk, _smooth_w(w_drunk), ax_fwd, ax_left, ax_up)
-		var w_blind: float = float(_weights.get("blind", UNIT_ZERO))
+		var w_blind: float = float(_weights.get("blind", UNIT_ZERO)) * sup
 		if w_blind > _min_weight:
 			_apply_blind(sk, _smooth_w(w_blind), ax_fwd, ax_left, ax_up)
 
@@ -336,7 +409,7 @@ class ZustandModifier extends SkeletonModifier3D:
 	func _apply_blind(sk: Skeleton3D, w: float, ax_fwd: Vector3, ax_left: Vector3, ax_up: Vector3) -> void:
 		var bc: Dictionary = _cfg.get("blind", {}) as Dictionary
 		var v: Dictionary = bc.get(_blind_var, bc.get("A", {})) as Dictionary
-		var cyc: float = maxf(float(v.get("cycle_s", 5.5)), MIN_DIV)
+		var cyc: float = maxf(float(v["cycle_s"]), MIN_DIV)
 		var mt: float = fposmod(float(_mode_t.get("blind", UNIT_ZERO)), cyc)
 		var yaw_deg: float = _smooth_key(mt, v.get("yaw_keys", []) as Array)
 		var ear_deg: float = float(v.get("ear_deg", UNIT_ZERO))
@@ -534,12 +607,68 @@ static func _col3(arr: Array) -> Color:
 
 
 static func dim_fuer_anzahl(anzahl: int) -> float:
-	var dc: Dictionary = allgemein().get("dim", {}) as Dictionary
+	var dc: Dictionary = allgemein()["dim"] as Dictionary
 	if anzahl >= 3:
-		return float(dc.get("ab_3", UNIT_ONE))
+		return float(dc["ab_3"])
 	if anzahl >= 2:
-		return float(dc.get("ab_2", UNIT_ONE))
-	return float(dc.get("max", UNIT_ONE))
+		return float(dc["ab_2"])
+	return float(dc["max"])
+
+
+static func _overlay_prio(st: String) -> int:
+	var prio_list: Array = allgemein().get("overlay_prioritaet", []) as Array
+	var idx: int = prio_list.find(st)
+	return idx if idx >= 0 else prio_list.size()
+
+
+static func _refresh_overlay_stack(mi_id: int) -> void:
+	if not _overlay_stacks.has(mi_id):
+		return
+	var stack: Dictionary = _overlay_stacks[mi_id] as Dictionary
+	var mi_v: Variant = stack.get("mi", null)
+	if mi_v == null or not is_instance_valid(mi_v):
+		_overlay_stacks.erase(mi_id)
+		return
+	var mi: MeshInstance3D = mi_v as MeshInstance3D
+	var entries: Array = stack.get("entries", []) as Array
+	var kept: Array = []
+	for e_v: Variant in entries:
+		var e: Dictionary = e_v as Dictionary
+		var ow: Variant = e.get("owner", null)
+		if ow != null and is_instance_valid(ow):
+			kept.append(e)
+	stack["entries"] = kept
+	if kept.is_empty():
+		mi.material_overlay = stack.get("orig", null) as Material
+		_overlay_stacks.erase(mi_id)
+		return
+	var best: Dictionary = {}
+	var best_stopping: bool = true
+	var best_prio: int = 1000000
+	var best_seq: int = -1
+	for e_v: Variant in kept:
+		var e: Dictionary = e_v as Dictionary
+		var ow: WirkungsVfx = e["owner"] as WirkungsVfx
+		var stp: bool = ow._stopping
+		var pr: int = int(e["prio"])
+		var sq: int = int(e["seq"])
+		var better: bool = false
+		if best.is_empty():
+			better = true
+		elif stp != best_stopping:
+			better = not stp
+		elif pr != best_prio:
+			better = pr < best_prio
+		else:
+			better = sq > best_seq
+		if better:
+			best = e
+			best_stopping = stp
+			best_prio = pr
+			best_seq = sq
+	var want_mat: Material = best["mat"] as Material
+	if mi.material_overlay != want_mat:
+		mi.material_overlay = want_mat
 
 
 # ==============================================================================
@@ -550,24 +679,25 @@ func setup(p_kind: String, p_body_h: float, p_body_r: float, p_body_len: float, 
 	_cfg = zustand_regel(p_kind)
 	if _cfg.is_empty():
 		return
-	var kmin: Dictionary = _allg.get("koerper_min", {}) as Dictionary
-	var ent: Dictionary = _allg.get("entfernung", {}) as Dictionary
+	var kmin: Dictionary = _allg["koerper_min"] as Dictionary
+	var ent: Dictionary = _allg["entfernung"] as Dictionary
 	kind = p_kind
-	body_h = maxf(p_body_h, float(kmin.get("h", 0.3)))
-	body_r = maxf(p_body_r, float(kmin.get("r", 0.16)))
-	body_len = maxf(p_body_len, float(kmin.get("len", 0.22)))
+	body_h = maxf(p_body_h, float(kmin["h"]))
+	body_r = maxf(p_body_r, float(kmin["r"]))
+	body_len = maxf(p_body_len, float(kmin["len"]))
 	center_z = p_center_z
 	quad_body = p_quad
-	cam_dist = maxf(float(ent.get("standard_m", 8.15)) if p_cam_dist < UNIT_ZERO else p_cam_dist, float(kmin.get("cam_dist_min", 1.5)))
+	cam_dist = maxf(float(ent["standard_m"]) if p_cam_dist < UNIT_ZERO else p_cam_dist, float(kmin["cam_dist_min"]))
 	_fig_ref = p_fig
 	_cam_ref = p_cam
 	blood_level = p_blood
+	_stopping = false
 	_rng.seed = p_seed
 	_seed_f = _rng.randf()
-	_fade_in_s = float(_cfg.get("fade_in_s", 0.4))
-	_fade_out_s = float(_cfg.get("fade_out_s", 1.0))
-	_fade_done_eps = float(_allg.get("fade_done_eps", 0.002))
-	_fade_dur_min_s = float(_allg.get("fade_dur_min_s", 0.05))
+	_fade_in_s = float(_cfg["fade_in_s"])
+	_fade_out_s = float(_cfg["fade_out_s"])
+	_fade_done_eps = float(_allg["fade_done_eps"])
+	_fade_dur_min_s = float(_allg["fade_dur_min_s"])
 	variante = String(_cfg.get("variante", ""))
 	if variante != "" and _cfg.has(variante):
 		_vcfg = _cfg[variante] as Dictionary
@@ -587,7 +717,7 @@ func setup(p_kind: String, p_body_h: float, p_body_r: float, p_body_len: float, 
 			if mod_key != "":
 				_modifier_key = mod_key
 				_modifier_ref = _ensure_modifier(_sk_ref, p_fig, quad_body)
-				_modifier_ref.set_state_active(mod_key, true, variante if mod_key == "blind" else "")
+				_modifier_ref.set_state_active(mod_key, true, variante if mod_key == "blind" else "", get_instance_id())
 
 	var typ: String = String(_cfg.get("typ", ""))
 	match typ:
@@ -640,16 +770,23 @@ func _ensure_modifier(sk: Skeleton3D, p_fig: Node3D, p_quad: bool) -> ZustandMod
 func _exit_tree() -> void:
 	cleanup_overlays()
 	if _modifier_ref != null and is_instance_valid(_modifier_ref) and _modifier_key != "":
-		_modifier_ref.set_state_active(_modifier_key, false)
+		_modifier_ref.set_state_active(_modifier_key, false, "", get_instance_id())
 
 
 func cleanup_overlays() -> void:
-	for entry: Dictionary in _saved_overlays:
-		var mi: Variant = entry.get("mi", null)
-		var mine: Variant = entry.get("mine", null)
-		if mi != null and is_instance_valid(mi) and (mi as MeshInstance3D).material_overlay == mine:
-			(mi as MeshInstance3D).material_overlay = entry.get("orig", null) as Material
-	_saved_overlays.clear()
+	for mi_id: int in _overlay_mi_ids:
+		if _overlay_stacks.has(mi_id):
+			var stack: Dictionary = _overlay_stacks[mi_id] as Dictionary
+			var entries: Array = stack.get("entries", []) as Array
+			var kept: Array = []
+			for e_v: Variant in entries:
+				var e: Dictionary = e_v as Dictionary
+				if e.get("owner", null) != self:
+					kept.append(e)
+			stack["entries"] = kept
+			_refresh_overlay_stack(mi_id)
+	_overlay_mi_ids.clear()
+	_overlay_mats.clear()
 
 
 func _find_bone(sk: Skeleton3D, names: Array) -> int:
@@ -661,16 +798,19 @@ func _find_bone(sk: Skeleton3D, names: Array) -> int:
 
 
 func _far_t() -> float:
-	var ent: Dictionary = _allg.get("entfernung", {}) as Dictionary
-	var nah: float = float(ent.get("nah_m", 8.2))
-	var span: float = maxf(float(ent.get("span_m", 5.4)), MIN_DIV)
+	var ent: Dictionary = _allg["entfernung"] as Dictionary
+	var nah: float = float(ent["nah_m"])
+	var span: float = maxf(float(ent["span_m"]), MIN_DIV)
 	return clampf((cam_dist - nah) / span, UNIT_ZERO, UNIT_ONE)
 
 
 func stop_soft() -> void:
 	_target_fade = UNIT_ZERO
+	_stopping = true
+	for mi_id: int in _overlay_mi_ids:
+		_refresh_overlay_stack(mi_id)
 	if _modifier_ref != null and is_instance_valid(_modifier_ref) and _modifier_key != "":
-		_modifier_ref.set_state_active(_modifier_key, false)
+		_modifier_ref.set_state_active(_modifier_key, false, "", get_instance_id())
 
 
 func is_done() -> bool:
@@ -678,8 +818,8 @@ func is_done() -> bool:
 
 
 func set_dim(p_dim: float) -> void:
-	var dc: Dictionary = _allg.get("dim", {}) as Dictionary
-	dim = clampf(p_dim, float(dc.get("min", 0.3)), float(dc.get("max", UNIT_ONE)))
+	var dc: Dictionary = _allg["dim"] as Dictionary
+	dim = clampf(p_dim, float(dc["min"]), float(dc["max"]))
 	_apply_fade()
 
 
@@ -776,7 +916,7 @@ func _no_shadow_mesh(mesh: Mesh, mat: Material) -> MeshInstance3D:
 	mi.mesh = mesh
 	mi.material_override = mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.extra_cull_margin = float(_allg.get("extra_cull_margin_m", 4.0))
+	mi.extra_cull_margin = float(_allg["extra_cull_margin_m"])
 	return mi
 
 
@@ -790,9 +930,44 @@ func _make_mm(count: int, mat: ShaderMaterial) -> MultiMeshInstance3D:
 	mmi.multimesh = mm
 	mmi.material_override = mat
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mmi.extra_cull_margin = float(_allg.get("extra_cull_margin_m", 4.0))
+	mmi.extra_cull_margin = float(_allg["extra_cull_margin_m"])
 	add_child(mmi)
 	return mmi
+
+
+func _make_strip_buf(vert_count: int, idx: PackedInt32Array) -> Dictionary:
+	var verts := PackedVector3Array()
+	verts.resize(vert_count)
+	var uvs := PackedVector2Array()
+	uvs.resize(vert_count)
+	var cols := PackedColorArray()
+	cols.resize(vert_count)
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_COLOR] = cols
+	arrays[Mesh.ARRAY_INDEX] = idx
+	return {
+		"mesh": ArrayMesh.new(),
+		"verts": verts,
+		"uvs": uvs,
+		"cols": cols,
+		"idx": idx,
+		"arrays": arrays,
+		"built": false,
+	}
+
+
+func _commit_strip_buf(buf: Dictionary) -> void:
+	var am: ArrayMesh = buf["mesh"] as ArrayMesh
+	var arr: Array = buf["arrays"] as Array
+	arr[Mesh.ARRAY_VERTEX] = buf["verts"]
+	arr[Mesh.ARRAY_TEX_UV] = buf["uvs"]
+	arr[Mesh.ARRAY_COLOR] = buf["cols"]
+	am.clear_surfaces()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	buf["built"] = true
 
 
 func _apply_body_overlay(slot: String, staerke: float) -> void:
@@ -802,7 +977,8 @@ func _apply_body_overlay(slot: String, staerke: float) -> void:
 	var sh: Shader = _load_shader(String(sh_map.get(slot, "")))
 	if sh == null:
 		return
-	var min_d: float = float(_allg.get("overlay_min_aabb_m", 0.05))
+	var min_d: float = float(_allg["overlay_min_aabb_m"])
+	var prio: int = _overlay_prio(kind)
 	for n: Node in _fig_ref.find_children("*", "MeshInstance3D", true, false):
 		var mi: MeshInstance3D = n as MeshInstance3D
 		if mi == null or mi.mesh == null or mi.skin == null:
@@ -818,9 +994,16 @@ func _apply_body_overlay(slot: String, staerke: float) -> void:
 		om.set_shader_parameter("body_h", body_h)
 		om.set_shader_parameter("fig_origin", _fig_ref.global_position)
 		om.set_shader_parameter("fade", UNIT_ZERO)
-		_saved_overlays.append({"mi": mi, "orig": mi.material_overlay, "mine": om})
-		mi.material_overlay = om
+		var mi_id: int = mi.get_instance_id()
+		if not _overlay_stacks.has(mi_id):
+			_overlay_stacks[mi_id] = {"mi": mi, "orig": mi.material_overlay, "entries": []}
+		var stack: Dictionary = _overlay_stacks[mi_id] as Dictionary
+		var entries: Array = stack["entries"] as Array
+		_overlay_seq += 1
+		entries.append({"owner": self, "mat": om, "prio": prio, "seq": _overlay_seq})
+		_overlay_mi_ids.append(mi_id)
 		_overlay_mats.append(om)
+		_refresh_overlay_stack(mi_id)
 
 
 # ==============================================================================
@@ -997,9 +1180,6 @@ func _build_stun_trail() -> void:
 	mat_tr.set_shader_parameter("staerke", _lerp_pair(c["trail_staerke"] as Array, ft))
 	mat_tr.set_shader_parameter("deckung", float(c["trail_deckung"]))
 	_mats.append(mat_tr)
-	_trail_im = ImmediateMesh.new()
-	_trail_mi = _no_shadow_mesh(_trail_im, mat_tr)
-	add_child(_trail_mi)
 
 	_strands.clear()
 	var info: Dictionary = _stun_anchors_world()
@@ -1020,6 +1200,22 @@ func _build_stun_trail() -> void:
 			"w0": float(a["w0"]),
 			"w1": float(a["w1"]),
 		})
+	var idx_st := PackedInt32Array()
+	idx_st.resize(_strands.size() * maxi(segs - 1, 0) * 6)
+	var ipos: int = 0
+	for si: int in _strands.size():
+		var base_v: int = si * segs * 2
+		for k: int in segs - 1:
+			var v0: int = base_v + k * 2
+			idx_st[ipos] = v0; ipos += 1
+			idx_st[ipos] = v0 + 1; ipos += 1
+			idx_st[ipos] = v0 + 3; ipos += 1
+			idx_st[ipos] = v0; ipos += 1
+			idx_st[ipos] = v0 + 3; ipos += 1
+			idx_st[ipos] = v0 + 2; ipos += 1
+	_trail_buf = _make_strip_buf(_strands.size() * segs * 2, idx_st)
+	_trail_mi = _no_shadow_mesh(_trail_buf["mesh"] as ArrayMesh, mat_tr)
+	add_child(_trail_mi)
 	_trail_inited = true
 
 	var mat_d: ShaderMaterial = _shader_mat("nebel")
@@ -1029,6 +1225,8 @@ func _build_stun_trail() -> void:
 	_dust_slots.clear()
 	var lit_a: Array = c["dust_lit"] as Array
 	var al_a: Array = c["dust_alpha"] as Array
+	var ds_start: int = int(c["dust_slot_start"])
+	var ds_step: int = int(c["dust_slot_step"])
 	var per_strand: int = maxi(1, d_cnt / maxi(anchors.size(), 1))
 	for i: int in d_cnt:
 		var si: int = i % maxi(anchors.size(), 1)
@@ -1036,7 +1234,7 @@ func _build_stun_trail() -> void:
 		var uf: float = float(ji) / float(maxi(per_strand - 1, 1))
 		_dust_slots.append({
 			"si": si,
-			"k": clampi(1 + ji * 3, 1, segs - 1),
+			"k": clampi(ds_start + ji * ds_step, 1, segs - 1),
 			"sz": _lerp_pair(c["dust_sz"] as Array, uf) * _lerp_pair(c["dust_far"] as Array, ft) * (float(c["dust_quad_mul"]) if quad_body else UNIT_ONE),
 			"ox": _rand_pair(_rng, c["dust_ox"] as Array),
 			"oy": _rand_pair(_rng, c["dust_oy"] as Array),
@@ -1051,7 +1249,7 @@ func _build_stun_trail() -> void:
 
 
 func _tick_stun_trail(dt: float) -> void:
-	if not _trail_inited or _trail_im == null:
+	if not _trail_inited or _trail_buf.is_empty():
 		return
 	var c: Dictionary = _cfg
 	var info: Dictionary = _stun_anchors_world()
@@ -1061,14 +1259,17 @@ func _tick_stun_trail(dt: float) -> void:
 	_head_vel_w = _head_vel_w.lerp(raw_vel, clampf(dt * float(c["trail_vel_lerp"]), UNIT_ZERO, UNIT_ONE))
 	var cap_y: float = float(info["cap_y"])
 	var anchors: Array = info["anchors"] as Array
-	var cam_w: Vector3 = _cam_ref.global_position if (_cam_ref != null and is_instance_valid(_cam_ref)) else (head_w + Vector3(UNIT_ZERO, UNIT_TWO, float(_allg.get("entfernung", {}).get("nah_m", 8.2))))
+	var cam_w: Vector3 = _cam_ref.global_position if (_cam_ref != null and is_instance_valid(_cam_ref)) else (head_w + Vector3(UNIT_ZERO, UNIT_TWO, float((_allg["entfernung"] as Dictionary)["nah_m"])))
 	var wake_mul: float = _lerp_pair(c["trail_wake_mul"] as Array, _far_t())
 	var fl_amp: float = float(c["trail_flutter_amp"])
 	var cap_pad: float = float(c["trail_cap_pad"])
 	var hw_pow: float = float(c["trail_hw_pow"])
 
-	_trail_im.clear_surfaces()
-	_trail_im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	var skip_mesh: bool = bool(_trail_buf["built"]) and fade <= _fade_done_eps
+	var verts: PackedVector3Array = _trail_buf["verts"] as PackedVector3Array
+	var uvs: PackedVector2Array = _trail_buf["uvs"] as PackedVector2Array
+	var cols: PackedColorArray = _trail_buf["cols"] as PackedColorArray
+	var vpos: int = 0
 	for si: int in _strands.size():
 		var st_d: Dictionary = _strands[si]
 		var a: Dictionary = anchors[si] as Dictionary
@@ -1088,34 +1289,32 @@ func _tick_stun_trail(dt: float) -> void:
 			pts[k] = p_new
 		pts[0] = a["p"] as Vector3
 
-		var col := Color(float(st_d["lw"]), UNIT_ZERO, UNIT_ZERO, UNIT_ONE)
-		var w0: float = float(st_d["w0"])
-		var w1: float = float(st_d["w1"])
-		var prev_l := Vector3.ZERO
-		var prev_r := Vector3.ZERO
-		var prev_u: float = UNIT_ZERO
-		for k: int in pts.size():
-			var u: float = float(k) / float(maxi(pts.size() - 1, 1))
-			var p_cur: Vector3 = pts[k]
-			var tan_v: Vector3 = pts[mini(k + 1, pts.size() - 1)] - pts[maxi(k - 1, 0)]
-			tan_v = Vector3(UNIT_ZERO, -UNIT_ONE, UNIT_ZERO) if tan_v.length_squared() < EPS_SQ else tan_v.normalized()
-			var to_cam: Vector3 = (cam_w - p_cur).normalized()
-			var side: Vector3 = tan_v.cross(to_cam)
-			side = Vector3.RIGHT if side.length_squared() < EPS_SQ else side.normalized()
-			var hw: float = lerpf(w0, w1, pow(u, hw_pow)) * UNIT_HALF
-			var loc_l: Vector3 = to_local(p_cur - side * hw)
-			var loc_r: Vector3 = to_local(p_cur + side * hw)
-			if k > 0:
-				_trail_im.surface_set_color(col); _trail_im.surface_set_uv(Vector2(prev_u, UNIT_ZERO)); _trail_im.surface_add_vertex(prev_l)
-				_trail_im.surface_set_color(col); _trail_im.surface_set_uv(Vector2(prev_u, UNIT_ONE)); _trail_im.surface_add_vertex(prev_r)
-				_trail_im.surface_set_color(col); _trail_im.surface_set_uv(Vector2(u, UNIT_ONE)); _trail_im.surface_add_vertex(loc_r)
-				_trail_im.surface_set_color(col); _trail_im.surface_set_uv(Vector2(prev_u, UNIT_ZERO)); _trail_im.surface_add_vertex(prev_l)
-				_trail_im.surface_set_color(col); _trail_im.surface_set_uv(Vector2(u, UNIT_ONE)); _trail_im.surface_add_vertex(loc_r)
-				_trail_im.surface_set_color(col); _trail_im.surface_set_uv(Vector2(u, UNIT_ZERO)); _trail_im.surface_add_vertex(loc_l)
-			prev_l = loc_l
-			prev_r = loc_r
-			prev_u = u
-	_trail_im.surface_end()
+		if not skip_mesh:
+			var col := Color(float(st_d["lw"]), UNIT_ZERO, UNIT_ZERO, UNIT_ONE)
+			var w0: float = float(st_d["w0"])
+			var w1: float = float(st_d["w1"])
+			for k: int in pts.size():
+				var u: float = float(k) / float(maxi(pts.size() - 1, 1))
+				var p_cur: Vector3 = pts[k]
+				var tan_v: Vector3 = pts[mini(k + 1, pts.size() - 1)] - pts[maxi(k - 1, 0)]
+				tan_v = Vector3(UNIT_ZERO, -UNIT_ONE, UNIT_ZERO) if tan_v.length_squared() < EPS_SQ else tan_v.normalized()
+				var to_cam: Vector3 = (cam_w - p_cur).normalized()
+				var side: Vector3 = tan_v.cross(to_cam)
+				side = Vector3.RIGHT if side.length_squared() < EPS_SQ else side.normalized()
+				var hw: float = lerpf(w0, w1, pow(u, hw_pow)) * UNIT_HALF
+				verts[vpos] = to_local(p_cur - side * hw)
+				uvs[vpos] = Vector2(u, UNIT_ZERO)
+				cols[vpos] = col
+				vpos += 1
+				verts[vpos] = to_local(p_cur + side * hw)
+				uvs[vpos] = Vector2(u, UNIT_ONE)
+				cols[vpos] = col
+				vpos += 1
+	if not skip_mesh:
+		_trail_buf["verts"] = verts
+		_trail_buf["uvs"] = uvs
+		_trail_buf["cols"] = cols
+		_commit_strip_buf(_trail_buf)
 
 	if _mm_a != null:
 		var d_cap: float = float(c["dust_cap_pad"])
@@ -1276,9 +1475,9 @@ func _tick_burn() -> void:
 			var env: float = smoothstep(UNIT_ZERO, float(fe[0]), age) * (UNIT_ONE - smoothstep(float(fe[1]), UNIT_ONE, age))
 			var ph: float = float(s["phase"])
 			var drift: float = float(fb[0]) + (float(fb[1]) - float(fb[0])) * age
-			var px: float = float(s["x"]) + sin(_t * float(s["swirl_f"]) + ph * 9.0) * amp * drift
+			var px: float = float(s["x"]) + sin(_t * float(s["swirl_f"]) + ph * float(c["spark_phase_x_mul"])) * amp * drift
 			var py: float = float(s["y0"]) + age * float(s["rise"])
-			var pz: float = float(s["z"]) + cos(_t * float(s["swirl_f"]) * float(c["spark_swirl_z_freq"]) + ph * 7.0) * amp * drift
+			var pz: float = float(s["z"]) + cos(_t * float(s["swirl_f"]) * float(c["spark_swirl_z_freq"]) + ph * float(c["spark_phase_z_mul"])) * amp * drift
 			var sz: float = float(s["sz"]) * (UNIT_ONE - float(c["spark_sz_shrink"]) * age)
 			mm_f.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(sz * float(fasp[0]), sz * float(fasp[1]), UNIT_ONE)), Vector3(px, py, pz)))
 			var col: Color = c_cool.lerp(c_hot, float(s["hot"]))
@@ -1293,7 +1492,7 @@ func _build_bleed() -> void:
 	var c: Dictionary = _cfg
 	var ft: float = _far_t()
 	var sc: float = _lerp_pair(c["sc_far"] as Array, ft)
-	var bl_mul: float = UNIT_ONE if blood_level >= 2 else float(_allg.get("blut_stufe_1_mul", 0.58))
+	var bl_mul: float = UNIT_ONE if blood_level >= 2 else float(_allg["blut_stufe_1_mul"])
 	_bleed_spread = float(c["spread_start"])
 
 	_stain_mat = _shader_mat("boden")
@@ -1305,7 +1504,7 @@ func _build_bleed() -> void:
 	var rz: float = (body_len * float(c["ground_rz_quad_len_mul"]) if quad_body else body_r * float(c["ground_rz_biped_mul"])) * _lerp_pair(c["ground_rz_far"] as Array, ft)
 	var qmul: float = float(c["ground_quad_mul"])
 	var mi_st: MeshInstance3D = _no_shadow_mesh(_make_quad(Vector2(rx * qmul, rz * qmul)), _stain_mat)
-	mi_st.rotation_degrees = Vector3(-90.0, _rng.randf_range(UNIT_ZERO, 360.0), UNIT_ZERO)
+	mi_st.rotation_degrees = Vector3(-90.0, _rng.randf_range(UNIT_ZERO, float(c["ground_rot_max_deg"])), UNIT_ZERO)
 	mi_st.position = Vector3(UNIT_ZERO, float(c["ground_y"]), center_z)
 	add_child(mi_st)
 
@@ -1324,7 +1523,7 @@ func _build_bleed() -> void:
 		var hw: float = body_r * _rand_pair(_rng, c["streak_hw"] as Array) * sc
 		var col := Color(float(bi) / float(maxi(w_cnt - 1, 1)), UNIT_ZERO, UNIT_ZERO, UNIT_ONE)
 		var side: Vector3 = Vector3.BACK if quad_body else Vector3.RIGHT
-		var nrm: Vector3 = Vector3(signf(x_off), 0.1, UNIT_ZERO).normalized()
+		var nrm: Vector3 = Vector3(signf(x_off), float(c["streak_nrm_y"]), UNIT_ZERO).normalized()
 		for iu: int in segs:
 			var u0: float = float(iu) / float(segs)
 			var u1: float = float(iu + 1) / float(segs)
@@ -1351,7 +1550,7 @@ func _build_bleed() -> void:
 	var pj: float = float(c["drop_phase_jitter"])
 	for i: int in d_cnt:
 		var wp: Vector3 = wounds[i % wounds.size()]
-		var out_sgn: float = signf(wp.x) if absf(wp.x) > 0.01 else UNIT_ONE
+		var out_sgn: float = signf(wp.x) if absf(wp.x) > float(c["drop_out_eps"]) else UNIT_ONE
 		_seeds_a.append({
 			"phase": float(i) / float(maxi(d_cnt, 1)) + _rng.randf_range(-pj, pj),
 			"speed": _rand_pair(_rng, c["drop_speed"] as Array),
@@ -1696,7 +1895,7 @@ func _blind_eye_frame() -> Dictionary:
 	if _sk_ref == null or _b_head < 0 or _fig_ref == null or not is_instance_valid(_fig_ref):
 		var fb: Vector3 = _vec3(c["fallback_pos"] as Array)
 		if _fig_ref != null and is_instance_valid(_fig_ref):
-			fb = _fig_ref.global_transform * Vector3(UNIT_ZERO, body_h * 0.87, UNIT_ZERO)
+			fb = _fig_ref.global_transform * Vector3(UNIT_ZERO, body_h * float(c["eye_fallback_h_mul"]), UNIT_ZERO)
 		return {"center": fb, "fwd": Vector3.BACK, "left": Vector3.RIGHT, "up": Vector3.UP}
 	var h_xf: Transform3D = _sk_ref.global_transform * _sk_ref.get_bone_global_pose(_b_head)
 	var h_cur_b: Basis = h_xf.basis.orthonormalized()
@@ -1744,6 +1943,33 @@ func _reset_blind_trail() -> void:
 		_blind_r_up.append(up)
 
 
+func _make_blind_buf() -> Dictionary:
+	var c: Dictionary = _cfg
+	var tn: int = int(c["trail_n"])
+	var f_segs: int = int(c["front_segs"])
+	var strip_lens: Array[int] = [f_segs + 1, tn, tn]
+	var total_v: int = 0
+	var total_i: int = 0
+	for sl: int in strip_lens:
+		total_v += sl * 2
+		total_i += maxi(sl - 1, 0) * 6
+	var idx := PackedInt32Array()
+	idx.resize(total_i)
+	var v_base: int = 0
+	var ipos: int = 0
+	for sl: int in strip_lens:
+		for i: int in sl - 1:
+			var v0: int = v_base + i * 2
+			idx[ipos] = v0; ipos += 1
+			idx[ipos] = v0 + 1; ipos += 1
+			idx[ipos] = v0 + 3; ipos += 1
+			idx[ipos] = v0; ipos += 1
+			idx[ipos] = v0 + 3; ipos += 1
+			idx[ipos] = v0 + 2; ipos += 1
+		v_base += sl * 2
+	return _make_strip_buf(total_v, idx)
+
+
 func _build_blind() -> void:
 	var c: Dictionary = _cfg
 	var v: Dictionary = _vcfg
@@ -1754,14 +1980,14 @@ func _build_blind() -> void:
 	mat_b.set_shader_parameter("fade", UNIT_ZERO)
 	mat_b.set_shader_parameter("alpha_max", float(v["alpha_max"]))
 	mat_b.set_shader_parameter("edge_soft", float(v["edge_soft"]))
-	mat_b.set_shader_parameter("core_frac", float(v.get("core_frac", 0.46)))
+	mat_b.set_shader_parameter("core_frac", float(v["core_frac"]))
 	mat_b.set_shader_parameter("farbe_kern", _vec3(v["farbe_kern"] as Array))
 	mat_b.set_shader_parameter("farbe_rauch", _vec3(v["farbe_rauch"] as Array))
 	mat_b.set_shader_parameter("farbe_saum", _vec3(v["farbe_saum"] as Array))
 	mat_b.render_priority = int(c["band_render_priority"])
 	_mats.append(mat_b)
-	_blind_mesh = ImmediateMesh.new()
-	add_child(_no_shadow_mesh(_blind_mesh, mat_b))
+	_blind_buf = _make_blind_buf()
+	add_child(_no_shadow_mesh(_blind_buf["mesh"] as ArrayMesh, mat_b))
 
 	if bool(v.get("zweite_lage", false)):
 		var mat_b2: ShaderMaterial = _shader_mat("band")
@@ -1769,14 +1995,14 @@ func _build_blind() -> void:
 		mat_b2.set_shader_parameter("fade", UNIT_ZERO)
 		mat_b2.set_shader_parameter("alpha_max", float(v["band2_alpha_max"]))
 		mat_b2.set_shader_parameter("edge_soft", float(v["band2_edge_soft"]))
-		mat_b2.set_shader_parameter("core_frac", float(v.get("core_frac", 0.46)))
+		mat_b2.set_shader_parameter("core_frac", float(v["core_frac"]))
 		mat_b2.set_shader_parameter("farbe_kern", _vec3(v["band2_farbe_kern"] as Array))
 		mat_b2.set_shader_parameter("farbe_rauch", _vec3(v["band2_farbe_rauch"] as Array))
 		mat_b2.set_shader_parameter("farbe_saum", _vec3(v["band2_farbe_saum"] as Array))
 		mat_b2.render_priority = int(c["band2_render_priority"])
 		_mats.append(mat_b2)
-		_blind_mesh2 = ImmediateMesh.new()
-		add_child(_no_shadow_mesh(_blind_mesh2, mat_b2))
+		_blind_buf2 = _make_blind_buf()
+		add_child(_no_shadow_mesh(_blind_buf2["mesh"] as ArrayMesh, mat_b2))
 
 	if bool(v.get("flocken", false)):
 		var mat_fl: ShaderMaterial = _shader_mat("flocke")
@@ -1806,7 +2032,7 @@ func _build_blind() -> void:
 
 
 func _tick_blind(dt: float) -> void:
-	if _blind_mesh == null:
+	if _blind_buf.is_empty():
 		return
 	var c: Dictionary = _cfg
 	var v: Dictionary = _vcfg
@@ -1859,9 +2085,10 @@ func _tick_blind(dt: float) -> void:
 		_blind_r_up[i] = _blind_r_up[i].lerp(_blind_r_up[i - 1], float(c["up_hist_lerp"])).normalized()
 		_blind_head_hist[i] = _blind_head_hist[i].lerp(_blind_head_hist[i - 1], float(c["head_hist_lerp"]))
 
-	_rebuild_blind_band(_blind_mesh, ctr - up * y_drop_main, fw, lf, up, wrap_w, wrap_fwd, half_h, UNIT_ONE, UNIT_ZERO, UNIT_ONE)
-	if bool(v.get("zweite_lage", false)) and _blind_mesh2 != null:
-		_rebuild_blind_band(_blind_mesh2, ctr - up * (half_h * float(v["band2_y_drop_mul"])), fw, lf, up, wrap_w * float(v["band2_wrap_mul"]), wrap_fwd * float(v["band2_fwd_mul"]), half_h * float(v["band2_h_mul"]), float(v["band2_tail_mul"]), float(v["band2_mesh_drop"]), float(v["band2_alpha_mul"]))
+	if not (bool(_blind_buf["built"]) and fade <= _fade_done_eps):
+		_rebuild_blind_band(_blind_buf, ctr - up * y_drop_main, fw, lf, up, wrap_w, wrap_fwd, half_h, UNIT_ONE, UNIT_ZERO, UNIT_ONE)
+	if bool(v.get("zweite_lage", false)) and not _blind_buf2.is_empty() and not (bool(_blind_buf2["built"]) and fade <= _fade_done_eps):
+		_rebuild_blind_band(_blind_buf2, ctr - up * (half_h * float(v["band2_y_drop_mul"])), fw, lf, up, wrap_w * float(v["band2_wrap_mul"]), wrap_fwd * float(v["band2_fwd_mul"]), half_h * float(v["band2_h_mul"]), float(v["band2_tail_mul"]), float(v["band2_mesh_drop"]), float(v["band2_alpha_mul"]))
 
 	if bool(v.get("flocken", false)) and _mm_a != null:
 		var mm: MultiMesh = _mm_a.multimesh
@@ -1869,6 +2096,11 @@ func _tick_blind(dt: float) -> void:
 		var t_idx: Array = v["flake_trail_idx"] as Array
 		var f_env: Array = v["flake_env"] as Array
 		var f_szl: Array = v["flake_sz_lerp"] as Array
+		var f_up_max: float = float(v["flake_spawn_up_max_mul"])
+		var f_jx: Array = v["flake_trail_jx"] as Array
+		var f_jy: Array = v["flake_trail_jy"] as Array
+		var f_jz: Array = v["flake_trail_jz"] as Array
+		var f_sway_step: float = float(v["flake_sway_idx_step"])
 		for i: int in _blind_flakes.size():
 			var fl: Dictionary = _blind_flakes[i]
 			var age: float = float(fl["age"]) + dt / maxf(float(fl["life"]), MIN_DIV)
@@ -1876,16 +2108,16 @@ func _tick_blind(dt: float) -> void:
 				age = float(fl["age"]) if not bool(fl["inited"]) else fposmod(age, UNIT_ONE)
 				fl["inited"] = true
 				var sp_s: float = _rand_pair(_rng, v["flake_span"] as Array)
-				var sp_p: Vector3 = ctr + lf * (sp_s * wrap_w * float(v["flake_span_w_mul"])) + fw * _rng.randf_range(bow_back, -bow_back) + up * _rng.randf_range(-half_h, -half_h * 0.15)
+				var sp_p: Vector3 = ctr + lf * (sp_s * wrap_w * float(v["flake_span_w_mul"])) + fw * _rng.randf_range(bow_back, -bow_back) + up * _rng.randf_range(-half_h, half_h * f_up_max)
 				if _rng.randf() < float(v["flake_trail_prob"]):
 					var sh: Array[Vector3] = _blind_l_hist if _rng.randf() < UNIT_HALF else _blind_r_hist
 					var hi: int = clampi(_rng.randi_range(int(t_idx[0]), int(t_idx[1])), 0, sh.size() - 1)
-					sp_p = sh[hi] + Vector3(_rng.randf_range(-0.08, 0.08), _rng.randf_range(-0.05, 0.01), _rng.randf_range(-0.08, 0.08))
+					sp_p = sh[hi] + Vector3(_rand_pair(_rng, f_jx), _rand_pair(_rng, f_jy), _rand_pair(_rng, f_jz))
 				fl["pos"] = sp_p
 				fl["vel"] = Vector3(_rand_pair(_rng, v["flake_vx"] as Array), _rand_pair(_rng, v["flake_vy"] as Array), _rand_pair(_rng, v["flake_vz"] as Array)) - h_vel * float(v["flake_head_vel_mul"])
 			else:
 				var vp: Vector3 = fl["vel"] as Vector3
-				vp.x += sin(_t * float(v["flake_sway_freq"]) + float(i) * 1.9) * dt * float(v["flake_sway_amp"])
+				vp.x += sin(_t * float(v["flake_sway_freq"]) + float(i) * f_sway_step) * dt * float(v["flake_sway_amp"])
 				vp.y = maxf(vp.y - dt * float(v["flake_grav"]), float(v["flake_vy_min"]))
 				fl["vel"] = vp
 				fl["pos"] = (fl["pos"] as Vector3) + vp * dt
@@ -1896,16 +2128,17 @@ func _tick_blind(dt: float) -> void:
 			mm.set_instance_color(i, Color(float(fl["tone"]), float(fl["g"]), UNIT_ZERO, float(fl["alpha"]) * env))
 
 
-func _rebuild_blind_band(mesh: ImmediateMesh, ctr: Vector3, fw: Vector3, lf: Vector3, up: Vector3, wrap_w: float, wrap_fwd: float, half_h: float, tail_mul: float, y_drop: float, alpha_mul: float) -> void:
+func _rebuild_blind_band(buf: Dictionary, ctr: Vector3, fw: Vector3, lf: Vector3, up: Vector3, wrap_w: float, wrap_fwd: float, half_h: float, tail_mul: float, y_drop: float, alpha_mul: float) -> void:
 	var c: Dictionary = _cfg
 	var v: Dictionary = _vcfg
 	var tn: int = int(c["trail_n"])
 	var f_segs: int = int(c["front_segs"])
 	var uv_split: float = float(c["tail_uv_split"])
 	var bow_back: float = float(c["bow_back_m"])
+	var bow_drop_mul: float = float(c["front_bow_drop_mul"])
+	var tail_drop_fi_mul: float = float(c["tail_drop_fi_mul"])
 	var flare: float = float(v["tail_flare"])
-	mesh.clear_surfaces()
-	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	var vpos: int = 0
 
 	var pts_c: Array[Vector3] = []
 	var pts_u: Array[Vector3] = []
@@ -1913,10 +2146,10 @@ func _rebuild_blind_band(mesh: ImmediateMesh, ctr: Vector3, fw: Vector3, lf: Vec
 	for i: int in f_segs + 1:
 		var sx: float = lerpf(UNIT_ONE, -UNIT_ONE, float(i) / float(f_segs))
 		var bow: float = cos(sx * PI * UNIT_HALF)
-		pts_c.append(ctr + lf * (sx * wrap_w) + fw * (bow_back + (wrap_fwd - bow_back) * bow) - up * (y_drop * (UNIT_ONE - bow * 0.35)))
+		pts_c.append(ctr + lf * (sx * wrap_w) + fw * (bow_back + (wrap_fwd - bow_back) * bow) - up * (y_drop * (UNIT_ONE - bow * bow_drop_mul)))
 		pts_u.append(up)
 		pts_uvx.append(absf(sx) * uv_split)
-	_emit_blind_strip(mesh, pts_c, pts_u, pts_uvx, half_h, float(c["tail_front_flare"]), alpha_mul)
+	vpos = _emit_blind_strip(buf, vpos, pts_c, pts_u, pts_uvx, half_h, float(c["tail_front_flare"]), alpha_mul)
 
 	for side_idx: int in 2:
 		var hist: Array[Vector3] = _blind_l_hist if side_idx == 0 else _blind_r_hist
@@ -1927,52 +2160,51 @@ func _rebuild_blind_band(mesh: ImmediateMesh, ctr: Vector3, fw: Vector3, lf: Vec
 		for i: int in tn:
 			var fi: float = float(i) / float(maxi(tn - 1, 1))
 			var base_p: Vector3 = hist[i]
-			t_pts.append(base_p + (base_p - hist[0]) * (tail_mul - UNIT_ONE) - Vector3(UNIT_ZERO, y_drop * (UNIT_ONE + fi * 1.4), UNIT_ZERO))
+			t_pts.append(base_p + (base_p - hist[0]) * (tail_mul - UNIT_ONE) - Vector3(UNIT_ZERO, y_drop * (UNIT_ONE + fi * tail_drop_fi_mul), UNIT_ZERO))
 			t_ups.append(h_up[i])
 			t_uvx.append(lerpf(uv_split, UNIT_ONE, fi))
-		_emit_blind_strip(mesh, t_pts, t_ups, t_uvx, half_h, flare, alpha_mul)
-	mesh.surface_end()
+		vpos = _emit_blind_strip(buf, vpos, t_pts, t_ups, t_uvx, half_h, flare, alpha_mul)
+	_commit_strip_buf(buf)
 
 
-func _emit_blind_strip(mesh: ImmediateMesh, pts: Array[Vector3], ups: Array[Vector3], uvx: Array[float], half_h: float, flare: float, alpha_mul: float) -> void:
+func _emit_blind_strip(buf: Dictionary, v_start: int, pts: Array[Vector3], ups: Array[Vector3], uvx: Array[float], half_h: float, flare: float, alpha_mul: float) -> int:
 	var c: Dictionary = _cfg
 	var uv_split: float = float(c["tail_uv_split"])
 	var cam_start: float = float(c["tail_cam_start"])
 	var cam_sc: float = float(c["tail_cam_scale"])
 	var cam_max: float = float(c["tail_cam_max"])
 	var col := Color(UNIT_ONE, UNIT_ONE, UNIT_ONE, alpha_mul)
-	var cam_pos: Vector3 = _cam_ref.global_position if (_cam_ref != null and is_instance_valid(_cam_ref)) else Vector3(UNIT_ZERO, HERMITE_A, 10.0)
+	var cam_pos: Vector3 = _cam_ref.global_position if (_cam_ref != null and is_instance_valid(_cam_ref)) else _vec3(c["fallback_cam_pos"] as Array)
 	var denom: float = maxf(UNIT_ONE - uv_split, MIN_DIV)
-	for i: int in range(pts.size() - 1):
-		var u0: float = uvx[i]
-		var u1: float = uvx[i + 1]
-		var h0: float = half_h * lerpf(UNIT_ONE, flare, maxf(u0 - uv_split, UNIT_ZERO) / denom)
-		var h1: float = half_h * lerpf(UNIT_ONE, flare, maxf(u1 - uv_split, UNIT_ZERO) / denom)
-		var p0: Vector3 = to_local(pts[i])
-		var p1: Vector3 = to_local(pts[i + 1])
-		var tan_v: Vector3 = pts[i + 1] - pts[i]
-		var ud0: Vector3 = ups[i]
-		var ud1: Vector3 = ups[i + 1]
-		if tan_v.length_squared() > EPS_SQ:
-			var tn_v: Vector3 = tan_v.normalized()
-			if u0 > cam_start:
-				var s0: Vector3 = tn_v.cross((cam_pos - pts[i]).normalized())
-				if s0.length_squared() > MIN_DIV:
-					ud0 = ud0.lerp(s0.normalized() if s0.dot(ud0) >= UNIT_ZERO else -s0.normalized(), clampf((u0 - uv_split) * cam_sc, UNIT_ZERO, cam_max)).normalized()
-			if u1 > cam_start:
-				var s1: Vector3 = tn_v.cross((cam_pos - pts[i + 1]).normalized())
-				if s1.length_squared() > MIN_DIV:
-					ud1 = ud1.lerp(s1.normalized() if s1.dot(ud1) >= UNIT_ZERO else -s1.normalized(), clampf((u1 - uv_split) * cam_sc, UNIT_ZERO, cam_max)).normalized()
-		var b0: Vector3 = p0 - ud0 * h0
-		var t0: Vector3 = p0 + ud0 * h0
-		var b1: Vector3 = p1 - ud1 * h1
-		var t1: Vector3 = p1 + ud1 * h1
-		mesh.surface_set_color(col); mesh.surface_set_uv(Vector2(u0, UNIT_ZERO)); mesh.surface_add_vertex(b0)
-		mesh.surface_set_color(col); mesh.surface_set_uv(Vector2(u0, UNIT_ONE)); mesh.surface_add_vertex(t0)
-		mesh.surface_set_color(col); mesh.surface_set_uv(Vector2(u1, UNIT_ONE)); mesh.surface_add_vertex(t1)
-		mesh.surface_set_color(col); mesh.surface_set_uv(Vector2(u0, UNIT_ZERO)); mesh.surface_add_vertex(b0)
-		mesh.surface_set_color(col); mesh.surface_set_uv(Vector2(u1, UNIT_ONE)); mesh.surface_add_vertex(t1)
-		mesh.surface_set_color(col); mesh.surface_set_uv(Vector2(u1, UNIT_ZERO)); mesh.surface_add_vertex(b1)
+	var verts: PackedVector3Array = buf["verts"] as PackedVector3Array
+	var uvs: PackedVector2Array = buf["uvs"] as PackedVector2Array
+	var cols: PackedColorArray = buf["cols"] as PackedColorArray
+	var vpos: int = v_start
+	var n: int = pts.size()
+	for i: int in n:
+		var u_val: float = uvx[i]
+		var hh: float = half_h * lerpf(UNIT_ONE, flare, maxf(u_val - uv_split, UNIT_ZERO) / denom)
+		var p_loc: Vector3 = to_local(pts[i])
+		var ud: Vector3 = ups[i]
+		if n > 1 and u_val > cam_start:
+			var tan_v: Vector3 = pts[mini(i + 1, n - 1)] - pts[maxi(i - 1, 0)]
+			if tan_v.length_squared() > EPS_SQ:
+				var s_dir: Vector3 = tan_v.normalized().cross((cam_pos - pts[i]).normalized())
+				if s_dir.length_squared() > MIN_DIV:
+					var sn: Vector3 = s_dir.normalized()
+					ud = ud.lerp(sn if sn.dot(ud) >= UNIT_ZERO else -sn, clampf((u_val - uv_split) * cam_sc, UNIT_ZERO, cam_max)).normalized()
+		verts[vpos] = p_loc - ud * hh
+		uvs[vpos] = Vector2(u_val, UNIT_ZERO)
+		cols[vpos] = col
+		vpos += 1
+		verts[vpos] = p_loc + ud * hh
+		uvs[vpos] = Vector2(u_val, UNIT_ONE)
+		cols[vpos] = col
+		vpos += 1
+	buf["verts"] = verts
+	buf["uvs"] = uvs
+	buf["cols"] = cols
+	return vpos
 
 
 # ==============================================================================
@@ -2158,7 +2390,7 @@ func _tick_ward() -> void:
 		var ang: float = float(s["ang"]) + sin(_t * float(c["mote_sway_freq"]) + float(s["phase"]) * TAU) * float(c["mote_sway_amp"])
 		var rr: float = float(s["r"])
 		var py: float = minf(float(s["y0"]) + age * float(s["rise"]), cap_y)
-		var sz: float = float(s["sz"]) * (float(c["mote_sz_base"]) + float(c["mote_sz_amp"]) * sin(_t * float(c["mote_sz_freq"]) + float(s["phase"]) * 9.0))
+		var sz: float = float(s["sz"]) * (float(c["mote_sz_base"]) + float(c["mote_sz_amp"]) * sin(_t * float(c["mote_sz_freq"]) + float(s["phase"]) * float(c["mote_pulse_phase_mul"])))
 		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(sz, sz, UNIT_ONE)), Vector3(cos(ang) * rr, py, center_z + sin(ang) * rr * float(s["z_sc"]))))
 		var col: Color = c_low.lerp(c_high, float(s["warm"]))
 		col.a = env * float(c["mote_alpha"])

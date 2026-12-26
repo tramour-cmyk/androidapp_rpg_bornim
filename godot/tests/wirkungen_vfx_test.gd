@@ -188,7 +188,73 @@ func _lauf() -> void:
 	for _k: int in 30:
 		zm.step_dt(0.05)
 
-	# 8) Echter Probekampf: gute Effekte (STEINHAUT, BERSERKER, WARD) + STUN
+	# 7c) Review-Fix 2: Weiches Aus- und Einblenden in 0.15 s bei bedroht() (kein harter Sprung!)
+	var fig_t: Node3D = _ThreatFig.new()
+	var sk_t := Skeleton3D.new()
+	fig_t.add_child(sk_t)
+	root3d.add_child(fig_t)
+	for bi: int in b_names.size():
+		sk_t.add_bone(b_names[bi])
+		if bi > 0 and b_names[bi] in ["spine_02", "spine_03", "neck_01", "Head"]:
+			sk_t.set_bone_parent(bi, bi - 1)
+		elif b_names[bi] == "upperarm_l":
+			sk_t.set_bone_parent(bi, sk_t.find_bone("clavicle_l"))
+		elif b_names[bi] == "lowerarm_l":
+			sk_t.set_bone_parent(bi, sk_t.find_bone("upperarm_l"))
+		elif b_names[bi] == "hand_l":
+			sk_t.set_bone_parent(bi, sk_t.find_bone("lowerarm_l"))
+		sk_t.set_bone_rest(bi, Transform3D(Basis.IDENTITY, Vector3(0.0, float(bi) * 0.15, 0.0)))
+	var zmt := WirkungsVfx.ZustandModifier.new()
+	zmt.name = "ZustandMod"
+	sk_t.add_child(zmt)
+	zmt.setup_bones(sk_t, fig_t, false)
+	zmt.set_state_active("blind", true, "A", 11)
+	zmt.step_dt(0.35)
+	_pruefe(is_equal_approx(zmt._suppress_w, 1.0), "bedroht=false -> _suppress_w=1.0")
+	fig_t.set("is_threat", true)
+	zmt.step_dt(0.05)
+	_pruefe(zmt._suppress_w > 0.5 and zmt._suppress_w < 0.85, "bedroht=true blendet weich aus (0.05 s -> %.3f)" % zmt._suppress_w)
+	zmt.step_dt(0.15)
+	_pruefe(zmt._suppress_w <= 0.001 and zmt.active, "bedroht=true erreicht _suppress_w=0.0 und bleibt aktiv fuer Wiedereinblenden")
+	fig_t.set("is_threat", false)
+	zmt.step_dt(0.05)
+	_pruefe(zmt._suppress_w > 0.15 and zmt._suppress_w < 0.5, "bedroht=false blendet weich wieder ein (0.05 s -> %.3f)" % zmt._suppress_w)
+	zmt.step_dt(0.15)
+	_pruefe(is_equal_approx(zmt._suppress_w, 1.0), "bedroht=false erreicht _suppress_w=1.0")
+
+	# 7d) Review-Fix 3: Eigener Angriff (_stab_zwei / nicht-Ruhe-Anim) blendet BLIND-Geste weich aus
+	fig_t.set("_stab_zwei", true)
+	zmt.step_dt(0.05)
+	_pruefe(zmt._suppress_w > 0.5 and zmt._suppress_w < 0.85, "Stab_vor (_stab_zwei) blendet weich aus (0.05 s -> %.3f)" % zmt._suppress_w)
+	zmt.step_dt(0.15)
+	sk_t.reset_bone_poses()
+	var la_rest: Vector3 = sk_t.get_bone_global_pose(sk_t.find_bone("lowerarm_l")).origin
+	var ua_rest: Vector3 = sk_t.get_bone_global_pose(sk_t.find_bone("upperarm_l")).origin
+	zmt._process_modification()
+	var la_atk: Vector3 = sk_t.get_bone_global_pose(sk_t.find_bone("lowerarm_l")).origin
+	var ua_atk: Vector3 = sk_t.get_bone_global_pose(sk_t.find_bone("upperarm_l")).origin
+	var hd_atk: Quaternion = sk_t.get_bone_pose_rotation(sk_t.find_bone("Head"))
+	_pruefe(zmt._suppress_w <= 0.001 and hd_atk.is_equal_approx(Quaternion.IDENTITY) and la_atk.is_equal_approx(la_rest) and ua_atk.is_equal_approx(ua_rest), "Stab_vor (_stab_zwei): BLIND-Geste komplett aus")
+	fig_t.set("_stab_zwei", false)
+	zmt.step_dt(0.25)
+	_pruefe(is_equal_approx(zmt._suppress_w, 1.0), "nach Stab_vor blendet BLIND-Geste wieder ein")
+
+	# 7e) Review-Fix 4: Altes _exit_tree() schaltet den gemeinsamen Modifier bei Wiederkehr NICHT ab
+	var v_old := WirkungsVfx.new()
+	fig_t.add_child(v_old)
+	v_old.setup("BLIND", 1.8, 0.35, 0.45, false, 1, 0.0, 8.2, fig_t, null, 2)
+	v_old.stop_soft()
+	var v_new := WirkungsVfx.new()
+	fig_t.add_child(v_new)
+	v_new.setup("BLIND", 1.8, 0.35, 0.45, false, 2, 0.0, 8.2, fig_t, null, 2)
+	zmt.set_state_active("blind", false, "", 11)
+	v_old.free()  # loest sofort _exit_tree() aus!
+	_pruefe(bool(zmt._active.get("blind", false)) and zmt.active, "altes _exit_tree() laesst neuen BLIND-Modifier aktiv")
+	v_new.free()
+	_pruefe(not bool(zmt._active.get("blind", false)), "nach Ende auch des neuen BLIND ist Modifier deaktiviert")
+	fig_t.queue_free()
+
+	# 8) Echter Probekampf: gute Effekte (STEINHAUT, BERSERKER, WARD) + STUN + Overlay-Vorrang & 0 Rest
 	seed(7)
 	var p := Probe.new()
 	p.hero_cls = "WIZARD"
@@ -218,6 +284,53 @@ func _lauf() -> void:
 	var ui: Variant = kf.ui
 	_pruefe(ui._paket_fx.has("hero|STEINHAUT") and ui._paket_fx.has("hero|BERSERKER") and ui._paket_fx.has("hero|WARD") and ui._paket_fx.has("hero|STUN"),
 		"kampf_ui haengt alle 3 gute Effekte + STUN an hero (%s)" % str(ui._paket_fx.keys()))
+
+	# Review-Fix 1: synthetischer Overlay-Stack-Test (funktioniert mit UND ohne Kaufmodelle!)
+	var ov_root := Node3D.new()
+	var ov_mi := MeshInstance3D.new()
+	var ov_box := BoxMesh.new()
+	ov_box.size = Vector3(0.5, 1.8, 0.5)
+	ov_mi.mesh = ov_box
+	ov_mi.skin = Skin.new()
+	ov_root.add_child(ov_mi)
+	root3d.add_child(ov_root)
+	var v_st := WirkungsVfx.new()
+	var v_be := WirkungsVfx.new()
+	var v_wa := WirkungsVfx.new()
+	ov_root.add_child(v_st)
+	ov_root.add_child(v_be)
+	ov_root.add_child(v_wa)
+	v_st.setup("STEINHAUT", 1.8, 0.35, 0.45, false, 1, 0.0, 8.2, ov_root, null, 2)
+	v_be.setup("BERSERKER", 1.8, 0.35, 0.45, false, 2, 0.0, 8.2, ov_root, null, 2)
+	v_wa.setup("WARD", 1.8, 0.35, 0.45, false, 3, 0.0, 8.2, ov_root, null, 2)
+	v_st.step_visual(0.2); v_be.step_visual(0.2); v_wa.step_visual(0.2)
+	var sh_wa: String = (ov_mi.material_overlay as ShaderMaterial).shader.resource_path if ov_mi.material_overlay is ShaderMaterial else ""
+	_pruefe(sh_wa.ends_with("vfx_bann_haut.gdshader"), "Overlay-Prioritaet bei 3 guten Wirkungen: WARD gewinnt (%s)" % sh_wa)
+	v_wa.stop_soft()
+	var sh_be: String = (ov_mi.material_overlay as ShaderMaterial).shader.resource_path if ov_mi.material_overlay is ShaderMaterial else ""
+	_pruefe(sh_be.ends_with("vfx_berserker_haut.gdshader"), "Nach WARD-Stopp greift sofort BERSERKER (%s)" % sh_be)
+	v_be.stop_soft()
+	var sh_st: String = (ov_mi.material_overlay as ShaderMaterial).shader.resource_path if ov_mi.material_overlay is ShaderMaterial else ""
+	_pruefe(sh_st.ends_with("vfx_stein_haut.gdshader"), "Nach BERSERKER-Stopp greift sofort STEINHAUT (%s)" % sh_st)
+	v_st.stop_soft()
+	for _r: int in 40:
+		v_wa.step_visual(0.05); v_be.step_visual(0.05); v_st.step_visual(0.05)
+	_pruefe(ov_mi.material_overlay == null and not WirkungsVfx._overlay_stacks.has(ov_mi.get_instance_id()), "Nach Ende aller 3 Wirkungen material_overlay == null und 0 Rest-Stack")
+	# Auch bei gegenlaeufiger Ausblend-Reihenfolge (STEINHAUT -> BERSERKER -> WARD): 0 Rest!
+	v_wa.queue_free(); v_be.queue_free(); v_st.queue_free()
+	var v_st2 := WirkungsVfx.new()
+	var v_be2 := WirkungsVfx.new()
+	var v_wa2 := WirkungsVfx.new()
+	ov_root.add_child(v_st2); ov_root.add_child(v_be2); ov_root.add_child(v_wa2)
+	v_st2.setup("STEINHAUT", 1.8, 0.35, 0.45, false, 4, 0.0, 8.2, ov_root, null, 2)
+	v_be2.setup("BERSERKER", 1.8, 0.35, 0.45, false, 5, 0.0, 8.2, ov_root, null, 2)
+	v_wa2.setup("WARD", 1.8, 0.35, 0.45, false, 6, 0.0, 8.2, ov_root, null, 2)
+	v_st2.stop_soft(); v_be2.stop_soft(); v_wa2.stop_soft()
+	for _r2: int in 40:
+		v_st2.step_visual(0.05); v_be2.step_visual(0.05); v_wa2.step_visual(0.05)
+	_pruefe(ov_mi.material_overlay == null and not WirkungsVfx._overlay_stacks.has(ov_mi.get_instance_id()), "Auch bei gleichzeitiger Beendigung aller 3 Wirkungen: 0 Rest-Material")
+	ov_root.queue_free()
+
 	e_gute = kf.shown.duplicate()
 	e_gute["gute"] = {}
 	e_gute["status"] = {}
@@ -230,3 +343,11 @@ func _lauf() -> void:
 	p.queue_free()
 	print("WIRKUNGVFX %d Fehler" % fehler)
 	quit(fehler)
+
+
+class _ThreatFig extends Node3D:
+	var is_threat: bool = false
+	var _stab_zwei: bool = false
+	var down: bool = false
+	func bedroht() -> bool:
+		return is_threat

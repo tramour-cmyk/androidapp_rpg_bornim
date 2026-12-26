@@ -3194,6 +3194,11 @@ func _flare_merken() -> void:
 	var f = k.mars.find(e.target)
 	if f == null:
 		return
+	var sid := String(e.get("status_id", ""))
+	if sid != "" and String(e.get("status_art", "")) == "tick" and Mars.ST_HURTS.has(sid):
+		spell_seed += 1
+		flares.append({"on": String(e.target), "st": sid, "seed": spell_seed * 7919, "t0": k.clock_ms})
+		return
 	var txt := String(e.get("text", ""))
 	for st in Mars.ST_HURTS:
 		if txt.begins_with(String(Mars.ST_HURTS[st][lang]).format([f.name(lang)])):

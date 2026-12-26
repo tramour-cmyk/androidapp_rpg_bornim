@@ -2189,7 +2189,7 @@ func _inflict(t: Fighter, st: String, turns: int, save: Variant = null, die: Var
 		t.gift = float(die)
 	if st == "STUN":
 		t.stun_guard = 3
-	_say(fmt(ST_GAINED[st], lang, [who]), null, t.id, 0, null, false, false, "STATUS")
+	_say(fmt(ST_GAINED[st], lang, [who]), null, t.id, 0, null, false, false, "STATUS", st, "on")
 	return true
 
 
@@ -2229,11 +2229,11 @@ func _tick(f: Fighter) -> bool:
 		if faktor <= 0.0:
 			continue
 		var dmg: int = _anteil(f, anteil * faktor)
-		_hurt(f, dmg, "", fmt(ST_HURTS[st], lang, [who]) + " " + fmt(MSG296_DAMAGE, lang, [dmg]))
+		_hurt(f, dmg, "", fmt(ST_HURTS[st], lang, [who]) + " " + fmt(MSG296_DAMAGE, lang, [dmg]), null, false, st, "tick")
 	if outcome != "ONGOING" or not f.standing():
 		return false
 	if stunned:
-		_say(fmt(ST_STUNNED, lang, [who]), f.id, null, 0, null, false, false, "STATUS")
+		_say(fmt(ST_STUNNED, lang, [who]), f.id, null, 0, null, false, false, "STATUS", "STUN", "tick")
 	for st in ended:
 		if st != "STUN":
 			_say(fmt(ST_ENDS, lang, [who, STATUS[st][0][lang].to_lower()]), null, f.id)
@@ -2858,7 +2858,7 @@ func _summon(by: Fighter) -> void:
 	_say_announce(g)     # 986 (2): auch der Gerufene sagt im Bericht an (und bringt so seine Eingebung)
 
 
-func _hurt(t: Fighter, full: int, by: String, text: String, roll = null, wound := false) -> void:
+func _hurt(t: Fighter, full: int, by: String, text: String, roll = null, wound := false, status_id := "", status_art := "") -> void:
 	var dmg := int(full * quick_harm()) if quick_run and t.side == "PARTY" else full
 	var floor_hp := 1 if (not chosen and t.side == "PARTY" and t.hp > 0) or (held_unsterblich and t == lead()) else 0
 	# 534 (alt Battle.hitHero, Rasse Orkblütig): einmal je Kampf bleibt er mit 1 TP stehen
@@ -2874,7 +2874,7 @@ func _hurt(t: Fighter, full: int, by: String, text: String, roll = null, wound :
 	if zaeh:
 		floor_hp = 1
 	t.hp = maxi(t.hp - dmg, floor_hp)
-	_say(text, by if by != "" else null, t.id, dmg, roll, false, wound)
+	_say(text, by if by != "" else null, t.id, dmg, roll, false, wound, "", status_id, status_art)
 	if unerbittlich:
 		_say(fmt(MSG534_RELENTLESS, lang, [t.name(lang)]), t.id)
 	if zaeh:
@@ -3042,7 +3042,7 @@ func groesse_bonus(f: Fighter, t: Fighter) -> float:
 
 
 ## One message with the state right after it, for the screen (SkirmishEvent).
-func _say(text: String, actor = null, target = null, damage := 0, roll = null, answer := false, wound := false, cue := "") -> void:
+func _say(text: String, actor = null, target = null, damage := 0, roll = null, answer := false, wound := false, cue := "", status_id := "", status_art := "") -> void:
 	var hp := {}
 	var places := {}
 	var sp := {}
@@ -3062,6 +3062,10 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 		e["zauber"] = zauber_treffer
 	if cue == "DRINK" and trank_jetzt != "":     # Samuel 14.12.: welcher Trank (das Bild zeigt die Flasche in seiner Farbe)
 		e["item"] = trank_jetzt
+	if status_id != "":
+		e["status_id"] = status_id
+		if status_art != "":
+			e["status_art"] = status_art
 	# 438a, F10 (Chef 13.12., 12:20: kein „daneben“): ein Fehlwurf gegen einen Helden nennt seinen Ausgang (fehl_art): Ausweichen,
 	# wenn er auch ohne Abwehr verfehlt hätte, sonst Schild oder Waffe nach dem besten Wert der Regel (abwehr_name)
 	if ist_angriff(roll) and casting == null and target != null and (abwehr_name(String(target)) != "" or gegner_pariert(String(target))):     # (10) 2b: auch bewaffnete Gegner

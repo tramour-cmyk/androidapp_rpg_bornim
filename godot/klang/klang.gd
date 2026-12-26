@@ -527,13 +527,17 @@ func zustand_klang(st: String, anlass: String = "on") -> void:
 	if sfx_id == "":
 		return
 	var ka: Dictionary = (cfg.get("allgemein", {}) as Dictionary).get("klang", {}) as Dictionary
-	var abstand: int = int(ka.get("abstand_min_ms", 250))
+	if not ka.has("abstand_min_ms"):
+		return
+	var abstand: int = int(ka["abstand_min_ms"])
 	var jetzt: int = Time.get_ticks_msec()
 	if _wirkung_klang_ms > 0 and jetzt - _wirkung_klang_ms < abstand:
 		return
 	_wirkung_klang_ms = jetzt
-	var pegel_key: String = "tick_pegel" if anlass == "tick" else ("buff_pegel" if st in ["STEINHAUT", "BERSERKER", "WARD"] else "status_pegel")
-	effekt(sfx_id, float(ka.get(pegel_key, 0.5)))
+	var buffs: Array = ka.get("buff_zustaende", []) as Array
+	var pegel_key: String = "tick_pegel" if anlass == "tick" else ("buff_pegel" if st in buffs else "status_pegel")
+	if ka.has(pegel_key):
+		effekt(sfx_id, float(ka[pegel_key]))
 
 ## Die Klänge einer MARS-Meldung [e] (kampfort.gd _play_say) nach MarsSound.of: Hiebe nach Waffe oder Angriff des Gegners,
 ## kritisch, Zauber nach Art, Heilung, Gift, Fallen; der Schwung der Gruppe vor dem Treffer, die Stimme des Gegners.
@@ -581,17 +585,27 @@ func kampf(e: Dictionary, mars, treffer_ms := -1) -> void:
 				elif brs_id == "Berserkertrank":
 					_bald(h_ms, func(): zustand_klang("BERSERKER", "on"))
 			"STATUS":
-				var txt_s: String = String(e.get("text", ""))
-				var lg: int = int(mars.lang)
-				if tg != null:
-					var tg_nm: String = String(tg.name(lg))
-					for st_k: Variant in mars.ST_GAINED:
-						var st_s: String = String(st_k)
-						if txt_s == String(mars.ST_GAINED[st_s][lg]).format([tg_nm]):
-							_bald(0, func(): zustand_klang(st_s, "on"))
-							break
-				if by != null and txt_s.begins_with(String(mars.ST_STUNNED[lg]).format([by.name(lg)])):
-					_bald(0, func(): zustand_klang("STUN", "tick"))
+				var sid: String = String(e.get("status_id", ""))
+				var sart: String = String(e.get("status_art", ""))
+				if sid != "":
+					var anl: String = sart if sart != "" else ("on" if tg != null else "tick")
+					_bald(0, func(): zustand_klang(sid, anl))
+				else:
+					var lg_v: Variant = mars.get("lang")
+					var lg: int = int(lg_v) if lg_v != null else 0
+					var txt_s: String = String(e.get("text", ""))
+					if tg != null and "ST_GAINED" in mars and tg.has_method("name"):
+						var tg_nm: String = String(tg.name(lg))
+						var gained_map: Dictionary = mars.get("ST_GAINED") as Dictionary
+						for st_k: Variant in gained_map:
+							var st_s: String = String(st_k)
+							if txt_s == String(gained_map[st_s][lg]).format([tg_nm]):
+								_bald(0, func(): zustand_klang(st_s, "on"))
+								break
+					if by != null and "ST_STUNNED" in mars and by.has_method("name"):
+						var stunned_arr: Array = mars.get("ST_STUNNED") as Array
+						if txt_s.begins_with(String(stunned_arr[lg]).format([by.name(lg)])):
+							_bald(0, func(): zustand_klang("STUN", "tick"))
 			"GATHER": _bald(0, func(): effekt(_fx_klang("ENEMY_HEAL")))
 			"VENOM": _bald(0, func(): effekt("poison"))
 			"WEB": _bald(0, func(): effekt("throw"))
@@ -627,14 +641,20 @@ func kampf(e: Dictionary, mars, treffer_ms := -1) -> void:
 			_bald(0, func(): effekt(_fx_klang(String(e.spell), krit)))
 		return
 	if by == null and tg != null and int(e.get("damage", 0)) > 0:
-		var txt_t: String = String(e.get("text", ""))
-		var lg_t: int = int(mars.lang)
-		var t_nm: String = String(tg.name(lg_t))
-		for st_h: Variant in mars.ST_HURTS:
-			var st_hs: String = String(st_h)
-			if txt_t.begins_with(String(mars.ST_HURTS[st_hs][lg_t]).format([t_nm])):
-				_bald(0, func(): zustand_klang(st_hs, "tick"))
-				break
+		var sid_t: String = String(e.get("status_id", ""))
+		if sid_t != "":
+			_bald(0, func(): zustand_klang(sid_t, "tick"))
+		elif "ST_HURTS" in mars and tg.has_method("name"):
+			var lg_tv: Variant = mars.get("lang")
+			var lg_t: int = int(lg_tv) if lg_tv != null else 0
+			var txt_t: String = String(e.get("text", ""))
+			var t_nm: String = String(tg.name(lg_t))
+			var hurts_map: Dictionary = mars.get("ST_HURTS") as Dictionary
+			for st_h: Variant in hurts_map:
+				var st_hs: String = String(st_h)
+				if txt_t.begins_with(String(hurts_map[st_hs][lg_t]).format([t_nm])):
+					_bald(0, func(): zustand_klang(st_hs, "tick"))
+					break
 		return
 	if by == null or tg == null or by.side == tg.side or e.roll == null or not (e.roll[0] in ["ATTACK", "BRS"]):     # 478: auch nach dem BRS
 		return
