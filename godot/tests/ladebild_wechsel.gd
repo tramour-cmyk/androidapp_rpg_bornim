@@ -7,9 +7,13 @@ extends SceneTree
 #     Ladebild, und die Datei ist da (Ladebild.namen).
 # (2) Lauf ohne Bildschirm: der Held geht aus dem Dorf in die Schenke und zurück (keine Ladeblende verlangt), dann aus dem
 #     Flüsterwald in den Tiefen Wald (Ladeblende für das Ziel und die Ankunftskachel verlangt, spiel.ladeblende_fuer).
+#     Der Lauf braucht das gebaute Spiel (Karten und Held unter daten/, BAUTEILE). Fehlt ein Teil (Kerntest ohne Bau), meldet der
+#     Test „übersprungen“ mit dem Grund und prüft nur (1); mit LAUF_PFLICHT=1 (Bauserver nach dem Bau) ist das Fehlen ein Fehler.
 # Zeile „LADEWECHSEL n Fehler, …“, Exit 1 bei Fehler. Aufruf im Ordner godot: --headless -s res://tests/ladebild_wechsel.gd
 
 const PLATZ := 4
+const LAUF_KARTEN := ["village", "inn", "forest", "deep_forest"]   # durch diese Orte geht der Lauf
+const BAUTEILE := ["held.bin", "dorf-info.json"]                   # dazu Held und Dorf aus dem Bau
 var fehler := 0
 
 
@@ -48,7 +52,19 @@ func _lauf() -> void:
 				for n: String in namen:
 					_pruef(FileAccess.file_exists(Ladebild.BILDER + n + ".bild"), "%s -> %s: Bild %s fehlt" % [von, nach, n])
 	_pruef(tueren > 0 and gebiete > 0, "Daten: %d Haustüren, %d Gebietswechsel" % [tueren, gebiete])
-	# (2) Lauf
+	# (2) Lauf, nur mit dem gebauten Spiel
+	var fehlt: Array = []
+	for id: String in LAUF_KARTEN:
+		if not FileAccess.file_exists("res://daten/" + Gebiet.datei(id) + ".bin"): fehlt.append(Gebiet.datei(id) + ".bin")
+	for d: String in BAUTEILE:
+		if not FileAccess.file_exists("res://daten/" + d): fehlt.append(d)
+	if not fehlt.is_empty():
+		var pflicht := OS.get_environment("LAUF_PFLICHT") == "1"
+		_pruef(not pflicht, "Lauf verlangt (LAUF_PFLICHT=1), aber gebaute Teile fehlen: %s" % ", ".join(fehlt))
+		print("LADEWECHSEL Lauf übersprungen, weil gebaute Teile fehlen: %s" % ", ".join(fehlt))
+		print("LADEWECHSEL %d Fehler, %d Haustüren, %d Gebietswechsel in den Daten, Lauf übersprungen" % [fehler, tueren, gebiete])
+		quit(1 if fehler > 0 else 0)
+		return
 	var z := Zustand.new()
 	z.setze(Geschichte.INTRO_DONE)
 	z.minuten = 10 * 60
@@ -76,5 +92,5 @@ func _lauf() -> void:
 	var soll: Array = [["deep_forest", Vector2i(int(weg["ziel"]["x"]), int(weg["ziel"]["y"]))]]
 	_pruef(spiel.karte.id == "deep_forest" and spiel.ladeblende_fuer == soll, "Gebietswechsel: Ort %s, Ladeblenden %s statt %s" % [spiel.karte.id, str(spiel.ladeblende_fuer), str(soll)])
 	Spielstand.loesche(PLATZ)
-	print("LADEWECHSEL %d Fehler, %d Haustüren, %d Gebietswechsel in den Daten" % [fehler, tueren, gebiete])
+	print("LADEWECHSEL %d Fehler, %d Haustüren, %d Gebietswechsel in den Daten, Lauf gefahren" % [fehler, tueren, gebiete])
 	quit(1 if fehler > 0 else 0)
