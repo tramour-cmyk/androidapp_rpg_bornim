@@ -55,6 +55,11 @@ concurrency:
   # auf dem Buildzweig bricht ein neuer Push den laufenden Bau nicht ab, er wartet; Teamzweige wie bisher
   cancel-in-progress: ${{ github.event_name == 'push' && !startsWith(github.ref, 'refs/heads/claude/build-') && github.ref != 'refs/heads/main' }}
 
+# Bello 26.12.: APK und Bilder gewöhnlicher Läufe verfallen nach so vielen Tagen (vorher 90, 473 GB lagen bei GitHub). Testbuilds
+# fürs Handy (Schritt „Name des APK“: build-<n>) und die Messung „bildrate“ behalten die Vorgabe des Repos (90 Tage)
+env:
+  TAGE_ARBEITSLAUF: "14"
+
 jobs:
   # 1765 (Build-Kette 4, Chef 19.11., 22:05: „Nach jedem Merge ein Kerntestlauf auf main“): Godot-Logiksatz wie tools/t logik,
   # ohne Kaufmodelle; rot heißt main ist rot (Build-Werkzeug, Build-Macher)
@@ -1387,11 +1392,16 @@ jobs:
           [ -f bornim-godot.apk ] && cp bornim-godot.apk "$F"
           echo "APK_DATEI=$F" >> $GITHUB_ENV
           echo "1485: APK im Artefakt heißt $F"
+          # leer = Vorgabe des Repos; so bleibt im Zweifel alles liegen
+          case "$B" in build-*) TAGE="";; *) TAGE="$TAGE_ARBEITSLAUF";; esac
+          echo "AUFBEWAHREN=$TAGE" >> $GITHUB_ENV
+          echo "Aufbewahrung APK und Bilder: ${TAGE:-Vorgabe des Repos} (Tage)"
       - uses: actions/upload-artifact@v4
         if: ${{ matrix.teil == 'apk' && (!cancelled()) }}
         with:
           name: ${{ env.APK_NAME }}
           path: ${{ env.APK_DATEI }}
+          retention-days: ${{ env.AUFBEWAHREN }}
       # 1268.5 (1268 A, Chef 15.11., 10:51): Bildrate und Ladezeit je Ort (Dorf, Wald, Hoehle, Wolfskampf) in jedem Lauf, im Renderer des
       # Handys (mobile, Lavapipe); Vergleich mit godot/tests/bildrate_grundwert.json, Warnung beim Abfall (Tabelle in der Zusammenfassung)
       - name: Bildrate je Ort (1268.5)
@@ -1524,6 +1534,7 @@ jobs:
           name: schirm833
           path: bilder/schirm833/
           if-no-files-found: ignore
+          retention-days: ${{ env.AUFBEWAHREN }}
       # 499 (Chef 03.11., 07:14): Held im Drehteller mit Grundausruestung je Klasse, Abstand Waffe-Faust und Schild-Ruecken, Bilder
       # 499 Probebild (511; Chef 08.11., 12:41 „Und wie bewegen die sich dann mit beim Gehen?“): mit film=nein Drehteller je Klasse
       # (Stehen) und je Held ein Streifen aus dem Gehfilm (tests/drehteller_film_499.gd, dieselbe Szene); ohne film=nein der Gehfilm
@@ -2634,3 +2645,4 @@ jobs:
           name: bornim-godot-bilder
           path: bilder/
           if-no-files-found: ignore
+          retention-days: ${{ env.AUFBEWAHREN }}
