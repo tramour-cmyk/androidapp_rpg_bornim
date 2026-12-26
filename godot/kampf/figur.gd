@@ -100,6 +100,15 @@ const GOB_WAFFE := 0.8
 # Schatten. Gemessen im selben Augenblick (FILL_REIHE): der Goblin ist dunkler als der Weg, 0,3 verringert den Abstand von 42 auf
 # 38, 0,45 auf 36 (von 255) und hebt ihn damit weniger ab; Vorgabe darum 0, Probe GOB_FILL=<Wert>
 static var GOB_FILL := float(OS.get_environment("GOB_FILL")) if OS.has_environment("GOB_FILL") else 0.0
+static var _boss_fill_wert := -1.0
+
+static func boss_fill() -> float:
+	if OS.has_environment("BOSS_FILL"):
+		return float(OS.get_environment("BOSS_FILL"))
+	if _boss_fill_wert < 0.0:
+		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://daten/kampfort_licht.json"))
+		_boss_fill_wert = float(((j as Dictionary).get("hoehle", {}) as Dictionary).get("boss_fill", 0.0)) if j is Dictionary else 0.0
+	return _boss_fill_wert
 const GOB_SCHILD := 0.65
 const ALIAS := {"Biss": "Hauer", "Sprung": "Ansturm", "Lefzen": "Schnauben", "Heulen": "Drohen"}
 # Chef 25.10., 08:57 (2): halb seitlich (−35°) sah er aus, als wolle er weglaufen; jetzt fast zum Gegner
@@ -1229,6 +1238,11 @@ func _toon(c: Color) -> ShaderMaterial:
 		# 348.13a (Prüfer r9: der hintere Goblin hebt sich vom Weg kaum ab; Tom: Goblins aufhellen): Mindesthelligkeit im Schatten
 		if GOB_FILL > 0.0 and fighter != null and fighter.monster != null and String(Mars.koerper_of(fighter.monster)).begins_with("goblin"):
 			m.set_shader_parameter("fill", GOB_FILL)
+		# Bosse (Krogg, Grak) in der dunklen Höhle leicht aufgehellt; Wert aus daten/kampfort_licht.json (hoehle.boss_fill)
+		elif fighter != null and fighter.monster != null and String(Mars.koerper_of(fighter.monster)) in [Mars.KROGG, Mars.GRAK]:
+			var bf := boss_fill()
+			if bf > 0.0:
+				m.set_shader_parameter("fill", bf)
 	else:
 		m.shader = load("res://kampf/toon.gdshader")
 	var img := Image.create(4, 4, false, Image.FORMAT_RGB8)
