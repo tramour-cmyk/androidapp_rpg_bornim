@@ -638,6 +638,10 @@ func _feind_abstand(f: Figur, p: Vector2) -> float:
 ## gesucht von der Richtung, aus der er kommt, abwechselnd links und rechts. INF-Vektor: kein Platz
 func platz_finden(f: Figur, t: Figur, a: Dictionary) -> Vector2:
 	var d0 := (f.p - t.p).normalized() if f.p.distance_to(t.p) > GLEICH else Vector2.RIGHT
+	# Sowohl kapsel(t) (Regeln/frei_fuer/ebene_2188) als auch kapsel_gezeigt(t) (Bild/wege_15894 BATS) freihalten,
+	# damit platz_finden und frei_fuer einander nie widersprechen und kein Gegner im gezeigten Umriss steht.
+	var kt: Array = kapsel(t)
+	var kg: Array = kapsel_gezeigt(t)
 	var n := int(180.0 / SUCHE_GRAD)
 	var alt_p := f.p
 	var alt_b := f.blick
@@ -650,7 +654,7 @@ func platz_finden(f: Figur, t: Figur, a: Dictionary) -> Vector2:
 			for j in 16:
 				var m := 0.5 * (lo + hi)
 				var k := kapsel_bei(f, t.p + d * m, (-d).angle())
-				if Arena.kapsel_abstand(k, kapsel(t)) < 0.0:
+				if minf(Arena.kapsel_abstand(k, kt), Arena.kapsel_abstand(k, kg)) < 0.0:
 					lo = m
 				else:
 					hi = m
@@ -658,14 +662,16 @@ func platz_finden(f: Figur, t: Figur, a: Dictionary) -> Vector2:
 			var p := t.p + d * (hi + rein)
 			f.p = p
 			f.blick = (-d).angle()
-			var ok := trifft(f, a, t) and frei_fuer(f, kapsel(f)) and im_rand(kapsel(f))
+			var kf: Array = kapsel(f)
+			var ok := trifft(f, a, t) and Arena.kapsel_abstand(kf, kg) >= -GLEICH and frei_fuer(f, kf) and im_rand(kf)
 			if ok and _stoesst(f) and not _reicht_hier(f, t):
 				var sx := float(W()["vorstoss"]["reicht_m"])
 				var x := rein - sx
 				while x >= -GLEICH:
 					var px := t.p + d * (hi + maxf(x, 0.0))
 					f.p = px
-					if trifft(f, a, t) and frei_fuer(f, kapsel(f)) and im_rand(kapsel(f)) and _reicht_hier(f, t):
+					var kx: Array = kapsel(f)
+					if trifft(f, a, t) and Arena.kapsel_abstand(kx, kg) >= -GLEICH and frei_fuer(f, kx) and im_rand(kx) and _reicht_hier(f, t):
 						p = px
 						break
 					x -= sx
@@ -693,11 +699,14 @@ func _angriffsplatz_in(f: Figur, t: Figur, mit_absetzen: bool) -> float:
 	if a.is_empty():
 		return INF
 	var d := (f.p - t.p).normalized() if f.p.distance_to(t.p) > GLEICH else Vector2.RIGHT
+	var kt: Array = kapsel(t)
+	var kg: Array = kapsel_gezeigt(t)
 	var lo := 0.0
 	var hi := 8.0
 	for j in 16:
 		var m := 0.5 * (lo + hi)
-		if Arena.kapsel_abstand(kapsel_bei(f, t.p + d * m, (-d).angle()), kapsel(t)) < 0.0:
+		var km: Array = kapsel_bei(f, t.p + d * m, (-d).angle())
+		if minf(Arena.kapsel_abstand(km, kt), Arena.kapsel_abstand(km, kg)) < 0.0:
 			lo = m
 		else:
 			hi = m
@@ -828,6 +837,8 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 ## (der Platz aus platz_finden) zuerst
 func _plaetze(f: Figur, t: Figur, a: Dictionary, ziel: Vector2) -> PackedVector2Array:
 	var aus := PackedVector2Array([ziel])
+	var kt: Array = kapsel(t)
+	var kg: Array = kapsel_gezeigt(t)
 	var alt_p := f.p
 	var alt_b := f.blick
 	for i in int(360.0 / SUCHE_GRAD):
@@ -836,14 +847,16 @@ func _plaetze(f: Figur, t: Figur, a: Dictionary, ziel: Vector2) -> PackedVector2
 		var hi := 8.0
 		for j in 16:
 			var m := 0.5 * (lo + hi)
-			if Arena.kapsel_abstand(kapsel_bei(f, t.p + d * m, (-d).angle()), kapsel(t)) < 0.0:
+			var km: Array = kapsel_bei(f, t.p + d * m, (-d).angle())
+			if minf(Arena.kapsel_abstand(km, kt), Arena.kapsel_abstand(km, kg)) < 0.0:
 				lo = m
 			else:
 				hi = m
 		var p := t.p + d * (hi + _hinein(f, t, a, d, hi))
 		f.p = p
 		f.blick = (-d).angle()
-		if trifft(f, a, t) and frei_fuer(f, kapsel(f)) and im_rand(kapsel(f)):
+		var kf: Array = kapsel(f)
+		if trifft(f, a, t) and Arena.kapsel_abstand(kf, kg) >= -GLEICH and frei_fuer(f, kf) and im_rand(kf):
 			aus.append(p)
 	f.p = alt_p
 	f.blick = alt_b

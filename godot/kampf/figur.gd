@@ -4510,7 +4510,8 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 
 
 ## 2188.4 Funde 305 (1): führt der Schritt [s] der Ebene ab [von] mehr als ZURUECK_GRAD hinter ihren Blick (rückwärts gehen)?
-const ZURUECK_GRAD := 120.0
+## 135° (= 180° - wege_15894 QUER_GRAD 45°): 120°..135° lag als Rückschritt im verbotenen Querlauf-Band
+const ZURUECK_GRAD := 135.0
 func _ebene_zurueck(s: Dictionary, von: Vector3) -> bool:
 	var w: Vector3 = kampfort.ebene_welt(s["p"]) - von
 	var yb: float = kampfort.ebene_yaw(float(s["b"]))

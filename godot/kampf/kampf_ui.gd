@@ -387,7 +387,7 @@ func _scene_input(ev) -> void:
 	if kerbe != null:
 		kerbe.gedrueckt(p)
 	if kerbe != null and (dice_rect.has_point(p) or karte_rect.has_point(p) or tempo_rect.has_point(p) or lose_rect.has_point(p) \
-			or win_rect.has_point(p) or hilfe_rect.has_point(p)):
+			or win_rect.has_point(p) or hilfe_rect.has_point(p) or _marke_an(p) != ""):
 		kerbe.druck_t0 = 0     # (6) ein Schalter ist kein Tipp in die Szene: das Loslassen stellt keine Vorschau und nimmt keine weg
 	if dice_rect.has_point(p):
 		dice_on = not dice_on
@@ -402,6 +402,10 @@ func _scene_input(ev) -> void:
 		kampfort.test_end(true)
 	elif hilfe_rect.has_point(p):
 		handbuch_zeigen()
+	elif _marke_an(p) != "":
+		# Tipp auf eine Randmarke: die Kamera fährt für diesen Zug auf die Grundstellung auf, dort steht jede Figur im Bild und ist
+		# als Ziel wählbar; der nächste eigene Zug rahmt wieder den Kern (kampfort.kamera_auf_marke)
+		kampfort.kamera_auf_marke()
 	elif not kampfort.ring_open and _status_tip(p) != "":
 		show_tip(_status_tip(p))     # 536: ein Tipp auf ein Zustandsschild erklärt es
 	else:
@@ -1241,7 +1245,7 @@ func _build_orders() -> void:
 				_button(t("Können", "Abilities"),     # [870.14.knopf.koennen]
 						 not matt and not m.moves(f).is_empty(), func(): _set_pick("skills"), false, false, Tips.SKILLS),
 				_button(t("Tasche", "Bag"), not matt and not m.bag().is_empty() and (not m.kerbe or m.gk == null or f == null or f.gl.is_empty() or m.gk.kann_trinken(f)), func(): _set_pick("bag"), false, false, _kerb_tip("tip.tasche", Tips.BAG) if m.kerbe else Tips.BAG),     # 1266: im Kerbensystem ein Trank je Zug
-				_button(t("Wechsel", "Switch"), not matt and (m.can_swap(f) or m.can_draw(f)), func(): _set_pick("place"), false, false, _kerb_tip("tip.wechsel", Tips.PLACE) if m.kerbe else Tips.PLACE),     # [1267.tip.wechsel]
+				_button(t("Wechsel", "Switch"), not matt and ((m.can_swap(f) and not _allein(f)) or m.can_draw(f)), func(): _set_pick("place"), false, false, _kerb_tip("tip.wechsel", Tips.PLACE) if m.kerbe else Tips.PLACE),     # [1267.tip.wechsel]
 			]
 			var low := [_button(t("Abwehr", "Defend"), not matt, func(): k.order(["wait"]), false, true, Tips.DEFEND)]
 			if m.kerbe:     # 930.7 (DESIGN-GLUT.md 7.5): „Abwehr wird Haltung“: alle Kerben in die gewählte Haltung, ohne Wahl Wehr
@@ -1288,7 +1292,7 @@ func _build_orders() -> void:
 			var items := []
 			var spare = f.spare() if m.can_draw(f) else null
 			for s in Mars.SPOTS:
-				if s.x == f.place.x:
+				if s.x == f.place.x or _allein(f):     # allein gibt es keinen Platzwechsel (Chef 25.12.), nur die Waffe
 					continue
 				var who = null
 				for o in m.fighters():
@@ -1443,7 +1447,7 @@ func _kerb_leiste(f: Variant, matt: bool, reach: Array) -> void:
 		_button(t("Können", "Abilities"), frei and not m.moves(f).is_empty(), func() -> void: _set_pick("skills"), false, true, Tips.SKILLS),
 		_button(t("Tasche", "Bag"), frei and not m.bag().is_empty() and (m.gk == null or f.gl.is_empty() or m.gk.kann_trinken(f)),
 				func() -> void: _set_pick("bag"), false, true, _kerb_tip("tip.tasche", Tips.BAG)),
-		_button(t("Wechsel", "Switch"), frei and (m.can_swap(f) or m.can_draw(f)), func() -> void: _set_pick("place"), false, true,
+		_button(t("Wechsel", "Switch"), frei and ((m.can_swap(f) and not _allein(f)) or m.can_draw(f)), func() -> void: _set_pick("place"), false, true,
 				_kerb_tip("tip.wechsel", Tips.PLACE)),
 	]
 	if not m.all.any(func(x: Variant) -> bool: return x.side == "FOES" and x.boss()):     # 296.2: nie vor einem Boss; (6) erst die Vorschau
@@ -1624,6 +1628,12 @@ func _set_pick(p: String, arg = null) -> void:
 	pick = p
 	pick_arg = arg
 	_build_orders()
+
+
+## Chef 25.12. (Testbuild 333: „ich bin allein. Mit wem soll ich denn da wechseln? … ausblenden oder inaktiv schalten“): wer ohne
+## stehenden Gefährten kämpft, bekommt keinen Platzwechsel angeboten; „Wechsel“ führt dann nur noch zur Zweitwaffe oder ist matt
+func _allein(f: Variant) -> bool:
+	return f == null or not kampfort.mars.fighters().any(func(x: Variant) -> bool: return x != f and x.side == f.side and x.standing())
 
 
 ## [bleibt] (Kampf lesbar E2): an derselben Stelle wie jedes Erklärfenster, aber ohne Uhr; nur ein Tipp schließt es (Chef 08.12.,
@@ -3570,9 +3580,12 @@ func _draw_intents(sr: Rect2) -> void:
 	var m = k.mars
 	var fs := sp(14)
 	var signs := []
+	_rand_marken_setzen(sr)
 	for id in k.shown.intents:
 		# 348.7 (Helfer Lauf 126): wer fällt, sagt nichts mehr an (die Ansage zeigte bis zur Meldung „fällt“ auf leeren Boden)
 		if not k.figures.has(id) or not k.figures[id].visible or k.figures[id].down:
+			continue
+		if rand_marken.has(id):     # wer außerhalb des Bilds steht, trägt statt der Ansage die Marke am Rand
 			continue
 		var fig = k.figures[id]
 		# Kampfkamera nah (Chef 14.12., 13:50): während einer Handlung sagen nur Handelnder und Ziel an; die übrigen stehen oft halb aus
@@ -3645,6 +3658,9 @@ func _draw_intents(sr: Rect2) -> void:
 			for o in placed:
 				if r.intersects(Rect2(o.x, o.y, o.w, o.h).grow(2 * dp)):
 					return true
+			for mid: Variant in rand_marken:     # nie auf einer Marke am Rand
+				if r.intersects((rand_marken[mid] as Rect2).grow(2 * dp)):
+					return true
 			# 536 t270.10 (Chef 08.11., 20:54: beim rechten Jungwolf verdeckte die Ansage den Namen): nie auf einem Namen, auch dem eigenen
 			for nid in name_rects:
 				if r.intersects((name_rects[nid] as Rect2).grow(1 * dp)):
@@ -3712,6 +3728,14 @@ func _draw_intents(sr: Rect2) -> void:
 			while clash.call(Rect2(s.x, yy, s.w, s.h), 0) and yy - step >= oben:
 				yy -= step
 			yy = clampf(yy, oben, maxf(oben, sr.size.y - s.h - 4 * dp))     # 946: nie unter der Zugleiste oder dem Bildrand
+			# Kampfkamera im eigenen Zug (Film 25.12., 7,6 s: zwei Ansagen übereinander in der Ecke oben rechts): ist bis zur Zugleiste
+			# nichts frei, stufenweise nach unten, bis sie auf keiner anderen Ansage, Marke, Leiste oder keinem Namen liegt
+			if clash.call(Rect2(s.x, yy, s.w, s.h), 0):
+				var yu: float = s.y
+				while clash.call(Rect2(s.x, yu, s.w, s.h), 0) and yu + step + s.h <= sr.size.y - 4 * dp:
+					yu += step
+				if not clash.call(Rect2(s.x, yu, s.w, s.h), 0):
+					yy = yu
 			x = s.x
 			y = yy
 			sign_wahl[s.id] = [-1, 0, yy - s.y]
@@ -3730,6 +3754,8 @@ func _draw_intents(sr: Rect2) -> void:
 		placed.append(s)
 	sign_rects.clear()
 	sign_of.clear()
+	for mid: Variant in rand_marken:
+		sign_rects.append(rand_marken[mid])
 	for s in placed:
 		sign_rects.append(Rect2(s.x, s.y, s.w, s.h))
 		sign_of[s.id] = Rect2(s.x, s.y, s.w, s.h)
@@ -3742,11 +3768,117 @@ func _draw_intents(sr: Rect2) -> void:
 
 var signs_placed := []     # 563: die Ansagen dieses Bilds, gesetzt, noch nicht gemalt
 
+## Kampfkamera im eigenen Zug (Chef 25.12., 10:21, Vorschau mit Randmarke): steht die Kamera weit (kein Fokus) und eine Figur
+## außerhalb des Bilds (die Mitte ihres Körpers liegt nicht in der Szene), trägt sie statt der Ansage eine Marke am Bildrand in
+## ihrer Richtung, im Stil der Ansagen: ihr Zeichen (! + » …), ihr Name, der Abstand zum Helden in Metern und ein Pfeil. Je Figur
+## genau eine; Marken überdecken einander nicht, Ansagen weichen ihnen aus. Maße: daten/ansagen.json „randmarke“.
+var rand_marken := {}     # Kennung -> Rect2 der Marke in diesem Bild
+var marken_placed := []
+
+## Kennung der Figur, deren Randmarke der Finger an [p] trifft (Tippfläche um tipp_dp größer als das Schild), sonst leer
+func _marke_an(p: Vector2) -> String:
+	var mehr: float = float((ANSAGEN.get("randmarke", {}) as Dictionary).get("tipp_dp", 0.0)) * dp
+	for id: Variant in rand_marken:
+		if (rand_marken[id] as Rect2).grow(mehr).has_point(p):
+			return String(id)
+	return ""
+
+
+func _rand_marken_setzen(sr: Rect2) -> void:
+	var k: Variant = kampfort
+	rand_marken.clear()
+	marken_placed.clear()
+	var rm: Dictionary = ANSAGEN.get("randmarke", {})
+	if not k.fokus.is_empty() or not bool(rm.get("an", false)):
+		return
+	var fs := sp(14)
+	var rand: float = float(rm.get("rand_dp", 0.0)) * dp
+	var pfeil: float = float(rm.get("pfeil_dp", 0.0)) * dp
+	var luecke: float = float(rm.get("luecke_dp", 0.0)) * dp
+	var h := fs * 1.35 + 4 * dp
+	var oben := oben_frei()
+	var held: Variant = k.figures.get("hero")
+	for id: Variant in k.figures:
+		var fig: Variant = k.figures[id]
+		if not fig.visible or fig.down or fig.dead_at >= 0:
+			continue
+		var mitte: Vector2 = _foot(fig) - Vector2(0.0, _tall(fig) * 0.5)
+		if Rect2(Vector2.ZERO, sr.size).has_point(mitte):
+			continue
+		var mark := ""
+		var border: Color = RIM
+		var tc: Color = TEXT
+		var plan: Variant = k.shown.intents.get(id)
+		if plan != null:
+			var intent: Dictionary = plan[0]
+			match intent.kind:
+				"STRIKE":
+					mark = "!!" if intent.strong else "!"
+				"CALL":
+					mark = "»"
+				"GATHER":
+					mark = "!" if intent.get("effect") == "CIRCLE" else "+"
+				"WAIT":
+					mark = "…"
+			var tg: Variant = k.mars.find(plan[1][0]) if not plan[1].is_empty() else null
+			var fc: Color = _friend_color(tg) if tg != null else GOLD
+			border = WARN if intent.strong else fc
+			tc = fc if tg != null else (WARN if intent.strong else BRIGHT)
+		# der Pfeil zeigt gerade zu dem Bildrand, hinter dem die Figur steht (wie in der Skizze der Vorschau)
+		var nach := Vector2.RIGHT if mitte.x >= sr.size.x else (Vector2.LEFT if mitte.x < 0.0 else (Vector2.UP if mitte.y < 0.0 else Vector2.DOWN))
+		var text: String = (mark + " " if mark != "" else "") + (merkmal_name(fig.fighter) if bool(rm.get("merkmal", false)) else String(fig.fighter.name(lang)))
+		if held != null:
+			text += "  %d m" % roundi(Vector2(fig.position.x - held.position.x, fig.position.z - held.position.z).length())
+		var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 12 * dp + pfeil + 4 * dp
+		var r := Rect2(clampf(mitte.x - w / 2, rand, maxf(rand, sr.size.x - w - rand)), clampf(mitte.y - h / 2, oben, maxf(oben, sr.size.y - h - rand)), w, h)
+		# liegt sie auf einer anderen Marke oder auf einer Figur im Bild, rückt sie am Rand entlang, abwechselnd nach unten und oben,
+		# bis sie frei steht (höchstens stufen Schritte je Richtung)
+		var y0 := r.position.y
+		for i: int in range(0, 2 * int(rm.get("stufen", 0)) + 1):
+			r.position.y = y0 + (h + luecke) * float((i + 1) / 2) * (1.0 if i % 2 == 1 else -1.0)
+			if r.position.y < oben or r.end.y > sr.size.y - rand:
+				continue
+			var frei := true
+			for o: Variant in marken_placed:
+				if r.intersects((o.r as Rect2).grow(luecke)):
+					frei = false
+			for fr: Variant in frei_halten:     # 1024: nie auf einer Anzeige über dem Kampfort (Bildrate im Testmodus)
+				if r.intersects((fr as Rect2).grow(luecke)):
+					frei = false
+			for oid: Variant in k.figures:
+				var o: Variant = k.figures[oid]
+				if oid != id and o.visible and not o.down and o.dead_at < 0:
+					var of := _foot(o)
+					var ot := _tall(o)
+					var half: float = ot * (0.8 if Figur.vier(o.fighter) else 0.45)
+					# samt dem Platz über dem Kopf, an dem ihre Ansage steht (Schild, Leiste, Abstand wie _draw_intents)
+					var kopf: float = 12 * dp + 6 * dp + h + 10 * dp
+					if r.intersects(Rect2(of.x - half, of.y - ot - kopf, half * 2.0, ot + kopf)):
+						frei = false
+			if frei:
+				break
+			if i == 2 * int(rm.get("stufen", 0)):
+				r.position.y = y0
+		rand_marken[id] = r
+		marken_placed.append({"id": id, "r": r, "text": text, "border": border, "tc": tc, "nach": nach, "pfeil": pfeil})
+
+
 ## die gesetzten Ansagen malen: Strich zum Ansagenden, eigene Leiste, Schild mit Zeichen und Namen
 func _paint_signs() -> void:
 	var k = kampfort
 	var m = k.mars
 	var fs := sp(14)
+	for mk: Variant in marken_placed:
+		var mr: Rect2 = mk.r
+		_chip(mr, Color.BLACK, mk.border, 1.0)
+		var links: bool = (mk.nach as Vector2).x < 0.0     # der Pfeil sitzt an der Seite, zu der die Figur steht
+		var tx: float = mr.position.x + 6 * dp + (float(mk.pfeil) + 4 * dp if links else 0.0)
+		overlay.draw_string(font, Vector2(tx, mr.position.y + mr.size.y * 0.74), mk.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, mk.tc)
+		var pm := Vector2(mr.position.x + 6 * dp + float(mk.pfeil) / 2.0 if links else mr.end.x - 6 * dp - float(mk.pfeil) / 2.0, mr.get_center().y)
+		var n: Vector2 = mk.nach
+		var q := Vector2(-n.y, n.x) * float(ANSAGEN.get("randmarke", {}).get("pfeil_schlank", 1.0))     # schlank, damit die Richtung lesbar ist
+		var hp_: float = float(mk.pfeil) / 2.0
+		overlay.draw_colored_polygon(PackedVector2Array([pm + n * hp_, pm - n * hp_ + q * hp_, pm - n * hp_ - q * hp_]), mk.border)
 	for s in signs_placed:
 		var r := Rect2(s.x, s.y, s.w, s.h)
 		# a thin stroke down to the one who announces it, so a sign pushed up still belongs to someone

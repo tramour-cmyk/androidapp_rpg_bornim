@@ -57,7 +57,7 @@ Wie bei den Pfaden (`STORY-LEHRMEISTER-K1.md`, „Varianten“; 1B: `…nachfrag
 ### Für Tom
 
 - Ruf in Kapitel 1 kommt aus den fünf Nebenquests vom Anschlagbrett (Thessa, Gwenna, Borin, Morwen, Jorin). Das Anschlagbrett mit allen fünf steht in Godot (399.1, `godot/skripte/auftraege.gd`), abschließbar ist bisher nur Thessa (Diogenes 02.11.: Ring, Wildschwein, Krogg, Fetzen fehlen); Ruf selbst (Wert, Stufen, Preis) und Borins Reparatur (3.5) fehlen noch. Ruf-Gespräche wiederholen sich: `…gruss` und `…preis` in drei Wortlauten („Varianten Ruf“ unten, 504). Aldric und Osric danken am Kapitelende; ihre Ruf-Zeilen folgen mit Kapitel 2.
-- Stufe je Person aus der Datendatei (2.10). Ab der zweiten Stufe ersetzt `…gruss` die erste Zeile der üblichen Begrüßung; `…auskunft` einmal, solange ihre Bedingung gilt; `…preis` beim Öffnen des Ladens oder der Reparatur.
+- Stufe je Person aus der Datendatei (2.10). Ab der zweiten Stufe ersetzt `…gruss` die erste Zeile der üblichen Begrüßung; nach dem Ende von Kapitel 1 steht er bei Gwenna und Jorin vor ihrer üblichen Zeile (`504.gwenna.danach`, `504.jorin.danach`) und ersetzt sie nicht (Chef 25.12., Daumen 454514207); `…auskunft` einmal, solange ihre Bedingung gilt; `…preis` beim Öffnen des Ladens oder der Reparatur.
 - `{name}` Held, `{person}` Name aus `geschichte.gd`.
 
 ### Anzeige

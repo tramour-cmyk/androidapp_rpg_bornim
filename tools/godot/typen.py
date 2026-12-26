@@ -26,26 +26,41 @@ func _initialize() -> void:
 """ % json.dumps(ORDNER)
 
 
+def verweis(quelle: str, ziel: str) -> None:
+    """Verweis wie bisher. Am Windows-Rechner fehlt dafür das Recht (WinError 1314): Ordner als Verbindung, Datei als Kopie."""
+    try:
+        os.symlink(quelle, ziel)
+    except OSError:
+        if os.name != "nt":
+            raise
+        if os.path.isdir(quelle):
+            import _winapi
+            _winapi.CreateJunction(quelle, ziel)
+        else:
+            shutil.copy(quelle, ziel)
+
+
 def zaehlen() -> dict:
     t = tempfile.mkdtemp(prefix="typen-")
     try:
         for n in os.listdir(G):
             if n in ("project.godot", "override.cfg", ".godot"):
                 continue
-            os.symlink(os.path.join(G, n), os.path.join(t, n))
+            verweis(os.path.join(G, n), os.path.join(t, n))
         shutil.copy(os.path.join(G, "project.godot"), t)
         os.makedirs(os.path.join(t, ".godot"))
         for n in os.listdir(os.path.join(G, ".godot")):
             q = os.path.join(G, ".godot", n)
             if os.path.isdir(q):
-                os.symlink(q, os.path.join(t, ".godot", n))
+                verweis(q, os.path.join(t, ".godot", n))
             else:
                 shutil.copy(q, os.path.join(t, ".godot", n))
         open(os.path.join(t, "override.cfg"), "w").write("[debug]\ngdscript/warnings/untyped_declaration=2\n")
         open(os.path.join(t, "typen_lader.gd"), "w").write(LADER)
-        env = dict(os.environ, XDG_DATA_HOME=tempfile.mkdtemp(prefix="typen-user-"))
+        nutzer = tempfile.mkdtemp(prefix="typen-user-")
+        env = dict(os.environ, XDG_DATA_HOME=nutzer, APPDATA=nutzer)   # user:// liegt am Windows-Rechner unter APPDATA
         r = subprocess.run([GODOT, "--headless", "--path", t, "-s", "res://typen_lader.gd"], capture_output=True, text=True,
-                           timeout=300, env=env)
+                           encoding="utf-8", timeout=300, env=env)
     finally:
         shutil.rmtree(t, ignore_errors=True)
     aus = r.stdout + r.stderr
@@ -65,9 +80,10 @@ def zaehlen() -> dict:
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")   # am Windows-Rechner sonst cp1252 (Umlaute der Meldungen)
     zahl = zaehlen()
     if "--neu" in sys.argv:
-        json.dump(dict(sorted(zahl.items())), open(GRENZE, "w"), indent=1, ensure_ascii=False)
+        json.dump(dict(sorted(zahl.items())), open(GRENZE, "w", newline="\n"), indent=1, ensure_ascii=False)
         print("TYPEN1268 Grenze geschrieben: %d Stellen in %d Dateien (%s)" % (sum(zahl.values()), len(zahl), GRENZE))
         return
     grenze = json.load(open(GRENZE)) if os.path.exists(GRENZE) else {}

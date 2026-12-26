@@ -840,6 +840,13 @@ func _vorschau(f) -> void:
 				if r.grow(1.0 * ui.dp).intersects(feld):
 					feld.position.y = r.position.y - feld.size.y - 2.0 * ui.dp
 					weiter = true
+			# Kampfkamera im eigenen Zug (Chef 25.12., 10:21): die nähere Linse rückt Figuren unter das Daumenmenü; die Ziffer weicht
+			# auch dessen Zeichen nach oben aus (kampf_lesbar: der lange Druck auf die Ziffer träfe sonst das Zeichen)
+			for art: Variant in symbol_rects:
+				var zr: Rect2 = symbol_rects[art]
+				if zr.grow(1.0 * ui.dp).intersects(feld):
+					feld.position.y = zr.position.y - feld.size.y - 2.0 * ui.dp
+					weiter = true
 		at.y = feld.position.y + fs * 0.85
 		ziffer_rects.append(feld)
 		ui.overlay.draw_rect(feld, Color(0, 0, 0, 0.55))

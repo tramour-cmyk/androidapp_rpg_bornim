@@ -188,7 +188,7 @@
   "waffen": {
     "_quelle": "N 4: Grundschaden und Grundwert; Klingen fuer Schleim-Widerstand A",
     "Faustkampf":   {"schaden": 2,  "grundwert": "kraft",       "art": "nah",  "typ": "wucht", "kritisch": "gewandtheit"},
-    "Dolche":       {"schaden": 4,  "grundwert": "gewandtheit", "art": "nah",  "typ": "stich", "kritisch": "wahrnehmung"},
+    "Dolche":       {"schaden": 5,  "grundwert": "gewandtheit", "art": "nah",  "typ": "stich", "kritisch": "wahrnehmung"},
     "Wurfwaffen":   {"schaden": 4,  "grundwert": "gewandtheit", "art": "fern", "typ": "stich", "kritisch": "wahrnehmung"},
     "Einhänder":    {"schaden": 6,  "grundwert": "kraft",       "art": "nah",  "typ": "schnitt", "kritisch": "gewandtheit"},
     "Stumpfe Waffen": {"schaden": 6, "grundwert": "kraft",      "art": "nah",  "typ": "wucht", "kritisch": "gewandtheit"},
