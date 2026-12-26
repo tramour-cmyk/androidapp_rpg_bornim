@@ -237,10 +237,8 @@ func _ready() -> void:
 	tip.add_theme_stylebox_override("normal", Menue.erklaer_grund())
 	# 785.15 (alt SkirmishScreen.kt 1354–1358 clickable { tip = null }): ein Tipp auf das Erklärfenster schließt es
 	tip.mouse_filter = Control.MOUSE_FILTER_STOP
-	tip.gui_input.connect(func(ev: InputEvent) -> void:
-		if _pressed(ev):
-			tip_schliessen()
-			tip.accept_event())
+	tip.gui_input.connect(_tip_eingabe)
+	tip.draw.connect(_tip_pfeile)
 	root.add_child(tip)
 	# 785.10 (259, alt SkirmishScreen.kt 1340–1345): „Schnell ›“ im leichten Kampf am Zug der Gruppe, unten links in der Szene,
 	# schwarz mit Rand wie die Schalter rechts; langes Drücken erklärt ([259T.tip])
@@ -1650,15 +1648,86 @@ func show_tip(text: String, bleibt := false) -> void:
 	tip.visible = not kampfort.ring_open and ring_target == ""     # 785.15
 	tip.position = Vector2(8 * dp, kampfort.scene_rect().size.y - 70 * dp)
 	tip.size = Vector2(vs.x - 16 * dp, 0)
+	# Gegenlesen 26.12. (große Schrift, viele Wirkungen): das Fenster lief oben aus dem Schirm. Es bleibt unter oben_frei(); passt
+	# der Text nicht, zeigt es so viele Zeilen wie passen und rollt beim Ziehen (_tip_eingabe), ohne Uhr
+	tip.max_lines_visible = -1
+	tip.lines_skipped = 0
+	tip_rollt = false
+	var grund: StyleBox = tip.get_theme_stylebox("normal")
+	var zeile: float = _tip_zeile()
+	var hoehe: float = tip.get_line_count() * zeile - tip.get_theme_constant("line_spacing") + grund.get_minimum_size().y
+	var unten: float = kampfort.scene_rect().size.y - 56 * dp if _a833() else tip.position.y + hoehe
+	var platz: float = unten - oben_frei()
+	if hoehe > platz:
+		tip.max_lines_visible = maxi(1, int((platz - grund.get_minimum_size().y + tip.get_theme_constant("line_spacing")) / zeile))
+		hoehe = tip.max_lines_visible * zeile - tip.get_theme_constant("line_spacing") + grund.get_minimum_size().y
+		tip_rollt = true
+		tip.size = Vector2(vs.x - 16 * dp, hoehe)
 	if _a833():     # 833 A: über den Schaltern (40 dp), nicht auf ihnen
-		tip.position.y = kampfort.scene_rect().size.y - 56 * dp - tip.get_combined_minimum_size().y
+		tip.position.y = kampfort.scene_rect().size.y - 56 * dp - (hoehe if tip_rollt else tip.get_combined_minimum_size().y)
+	tip.position.y = maxf(tip.position.y, oben_frei())
 	tip_nr += 1
-	if bleibt:
+	if bleibt or tip_rollt:
 		return
 	var nr := tip_nr     # die Uhr eines früheren Fensters schließt nicht das neue
 	get_tree().create_timer(6.0).timeout.connect(func(): if nr == tip_nr: tip_schliessen())
 var tip_nr := 0
+var tip_rollt := false     # der Text ist länger als das Fenster: Ziehen rollt ihn, ein Tipp ohne Ziehen schließt
+var tip_zug := 0.0     # gezogener Weg seit der letzten gerollten Zeile
+var tip_gezogen := false
 var tip_offen := false     # 785.15: das Erklärfenster steht (während des Rings verborgen)
+
+
+## Höhe einer Textzeile des Erklärfensters samt Zeilenabstand
+func _tip_zeile() -> float:
+	return tip.get_line_height() + tip.get_theme_constant("line_spacing")
+
+
+## 785.15: ein Tipp auf das Erklärfenster schließt es; rollt es (tip_rollt), schiebt Ziehen den Text zeilenweise und erst
+## Loslassen ohne Ziehen schließt
+func _tip_eingabe(ev: InputEvent) -> void:
+	if not tip_rollt:
+		if _pressed(ev):
+			tip_schliessen()
+			tip.accept_event()
+		return
+	if ev.device == InputEvent.DEVICE_ID_EMULATION:
+		return
+	if _pressed(ev):
+		tip_zug = 0.0
+		tip_gezogen = false
+		tip.accept_event()
+	elif ev is InputEventScreenDrag or (ev is InputEventMouseMotion and (ev as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT != 0):
+		tip_rolle(-float(ev.relative.y))
+		tip.accept_event()
+	elif (ev is InputEventScreenTouch and not ev.pressed) or (ev is InputEventMouseButton and not ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT):
+		if not tip_gezogen:
+			tip_schliessen()
+		tip.accept_event()
+
+
+## rollt den Text des Erklärfensters um [weg] Pixel weiter (nach unten positiv), in ganzen Zeilen
+func tip_rolle(weg: float) -> void:
+	tip_zug += weg
+	var zeile: float = _tip_zeile()
+	while absf(tip_zug) >= zeile:
+		var s: float = signf(tip_zug)
+		tip.lines_skipped = clampi(tip.lines_skipped + int(s), 0, maxi(0, tip.get_line_count() - tip.max_lines_visible))
+		tip_zug -= s * zeile
+		tip_gezogen = true
+
+
+## kleine Pfeile am rechten Rand, solange über oder unter dem gezeigten Text noch Zeilen stehen
+func _tip_pfeile() -> void:
+	if not tip_rollt:
+		return
+	var b: float = 5 * dp
+	var x: float = tip.size.x - 3 * dp - b
+	if tip.lines_skipped > 0:
+		tip.draw_colored_polygon(PackedVector2Array([Vector2(x - b, 3 * dp + b), Vector2(x + b, 3 * dp + b), Vector2(x, 3 * dp)]), RIM)
+	if tip.lines_skipped + tip.max_lines_visible < tip.get_line_count():
+		var y: float = tip.size.y - 3 * dp
+		tip.draw_colored_polygon(PackedVector2Array([Vector2(x - b, y - b), Vector2(x + b, y - b), Vector2(x, y)]), RIM)
 
 
 func tip_schliessen() -> void:
@@ -1762,6 +1831,9 @@ func _status_tip(p: Vector2) -> String:
 ## (kampfort.shown), dazu die wirkenden Kampftränke
 func wirkungen(id: Variant) -> Array:
 	var out: Array = []
+	var wer: Variant = kampfort.mars.find(id)     # wer gefallen ist, trägt nichts mehr (auch nicht im Kasten unten)
+	if wer == null or int(kampfort.shown.hp.get(id, wer.hp)) <= 0:
+		return out
 	var st_of: Dictionary = kampfort.shown.get("status", {})
 	for st: Variant in st_of.get(id, {}):
 		out.append([String(st), int(st_of[id][st]), false, String(st)])
@@ -3461,7 +3533,7 @@ func _draw_blood() -> void:
 
 var placed_status := []
 var placed_status_of := []     # 563: wem die Zeile gehört (Messung tests/zustaende_563.gd)
-var status_rects := []     # 536: [Rect2, Zustand] je gezeichnetes Schild
+var status_rects := []     # 536: [Rect2, "", Figur] je gezeichnete Zeile der Zeichen (Tippfläche, _status_tip)
 ## 563 (Chef 04.11., 17:02: „die Statuseffekte sind ja gruselig“); 563 A (Chef 08.11., 13:09: „563 A mit hellerem Rot“) ist die
 ## Vorgabe, ZUSTAND563 (auch leer: wie vorher) bleibt für Vergleichsbilder
 var zustand_563 := OS.get_environment("ZUSTAND563") if OS.has_environment("ZUSTAND563") else "A"
@@ -3491,7 +3563,8 @@ func _status_clash(r: Rect2, own: String) -> bool:
 	return false
 
 
-## 563: die Schilder der Zustände von [id]: [[Text, Breite, Farbe, Zustand], …], Gesamtbreite, Höhe; leer ohne Zustand
+## 563, Chef 26.12.: die Zeichen an [id] in der Arena: [Lage aus Wirkzeichen.lage, Gesamtbreite, Höhe]; leer ohne Wirkung, für
+## Held und Gefährten und wenn gegner_zeichen aus ist
 func _status_chips(id) -> Array:
 	# Chef 26.12.: Held und Gefährte tragen ihre Wirkungen unten im Kasten; an den Gegnern steht als Übergang ein Zeichen, das
 	# Wichtigste, der Rest als „+N“ (regeln/wirkanzeige.json gegner_zeichen: aus, sobald die Effekte an der Figur tragen)
@@ -3506,8 +3579,8 @@ func _status_chips(id) -> Array:
 
 
 ## Chef 25.12. (Testbuild 333, Prüfpunkt 4: „keine Anzeige, wenn ein Effekt wirkt, wie Steinhaut oder Berserkerrank“): die wirkenden
-## Kampftränke von [id] (mars.gd Fighter.trank) als Schilder wie die Zustände: [[„Name Runden“, Kennung des Schilds], …]. Name aus dem
-## Gegenstandskatalog, Runden wie das Regelwerk sie zählt; Farbe BRIGHT („wirksame Boni“, DESIGN-STIL „Farben“)
+## Kampftränke von [id] (mars.gd Fighter.trank): [[„Name Runden“, Kennung, Runden, Zeichen], …]. Name aus dem Gegenstandskatalog,
+## Runden wie das Regelwerk sie zählt; gezeigt als gute Wirkung in BRIGHT („wirksame Boni“, DESIGN-STIL „Farben“)
 const TRANK_SCHILD := "TRANK:"
 func _traenke(id: Variant) -> Array:
 	var k: Variant = kampfort
@@ -3589,8 +3662,9 @@ func _draw_statuses(sr: Rect2) -> void:
 			spots.push_front(Vector2(sg.get_center().x - width / 2, sg.end.y + gap if under else sg.position.y - gap - h))
 		# Prüfer Runde 3: ging nichts davon, fiel es auf die Lage unter den Füßen zurück; dann höher über den Kopf, bis frei
 		var row := Rect2(clampf(x, 4 * dp, sr.size.x - width - 4 * dp), spots[3].y, width, h)
-		while _status_clash(row, id) and row.position.y - 26 * dp >= oben_frei():
-			row.position.y -= 26 * dp
+		var schritt: float = h + 2 * dp     # Zeilenhöhe und Abstand (bei normaler Schrift wie vorher 26 dp, bei großer Schrift mehr)
+		while _status_clash(row, id) and row.position.y - schritt >= oben_frei():
+			row.position.y -= schritt
 		for q in spots:
 			var r := Rect2(clampf(q.x, 4 * dp, sr.size.x - width - 4 * dp), q.y, width, h)
 			var squeezed: bool = q != spots[0] and q != spots[spots.size() - 1] and not (sign_of.has(id) and q == spots[1]) and (absf(r.position.x - q.x) > 0.5 or r.position.x < 12 * dp or r.end.x > sr.size.x - 12 * dp)

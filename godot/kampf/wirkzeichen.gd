@@ -189,7 +189,8 @@ static func lage(ui: Variant, liste: Array, max_b: float, hoechst: int) -> Array
 	var luecke := wert("luecke_dp") * dp
 	var zeigen: Array = liste.slice(0, hoechst)
 	var rest: int = liste.size() - zeigen.size()
-	var plus_b := breit(ui, [PLUS, "+9", false, ""])
+	# so breit wie die größte mögliche Zahl: „+9“ bis neun Wirkungen, darüber zweistellig (vorher lief „+11“ über)
+	var plus_b := breit(ui, [PLUS, PLUS + "9".repeat(str(liste.size()).length()), false, ""])
 	var felder: Array = []
 	var x := 0.0
 	var strich: Variant = null
@@ -285,6 +286,6 @@ class Zeile extends Control:
 	func _gui_input(ev: InputEvent) -> void:
 		if gezeigt.is_empty():
 			return
-		if (ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed) or (ev is InputEventScreenTouch and (ev as InputEventScreenTouch).pressed):
+		if ui._pressed(ev):     # nur linke Taste oder Berührung, nie das nachgebildete Ereignis (kampf_ui._pressed)
 			ui.show_tip(ui.wirk_text(id))
 			accept_event()
