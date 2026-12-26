@@ -1399,7 +1399,17 @@ func _play(name: String, blend := 0.15) -> void:
 		# sprang sie mit der kurzen Blende (0,03–0,08 s). Die Paraden P1_ beginnen schon in der neuen Haltung
 		if anim.current_animation == "P1_IdleCombat" and not name.begins_with("P1_"):
 			blend = maxf(blend, float(_parade_gegner_regel().get("held_stand_blende_s", 0.0)))
+		# rapier_schwenk_333: nach Drehen_L/R mit gehaltenen Armen (WAFFEN_ARME in SS_IdleCombat@0.0) darf die neue Bewegung nicht aus
+		# der verdeckten abgesenkten Drehen-Armpose überblenden (sonst sprang der Rapier in 1 Bild 0,58 m -> 0,01 m in den Wolf und
+		# feuerte auf Bild 0 von SS_SwordAttack3 falsches Blut + hit_slash ohne Schwungklang)
+		var aus_dreh := _schild_dreht and not name.begins_with("Drehen") and not name.begins_with("SS_GetHit") and name != "Treffer"
+		if aus_dreh:
+			blend = 0.0
+			_schild_dreht = false
+			_schild_halten(false)
 		anim.play(name, blend, float(tempo.get(name, 1.0)))
+		if aus_dreh:
+			anim.advance(0.0)     # das erste Bild der neuen Bewegung gilt sofort, nicht erst die alte Drehen-Pose (wie figur.gd:9119)
 
 
 ## 453.1 (Chef 01.11., 13:0x: „dass unsere Helden unsere zwei immer gleich atmen … nicht so heftig … nach einer Abwehr ein bisschen
@@ -2146,15 +2156,16 @@ var _yaw_vor := 0.0          # 2199: Blick vor der Drehung dieses Bilds (_play n
 var _yaw_bild := -1
 var _schild_dreht := false
 func _partei_blick(dt: float) -> void:
-	# schild_406 (Lauf 47347345086: in Drehen_L/R schwang der Schildarm den Schild 8 cm in den Körper): in der Wende bleibt der
-	# Schildarm in seiner Haltung wie im Zucken (1363); Beine und Rumpf drehen wie bisher
+	# schild_406 (Lauf 47347345086: in Drehen_L/R schwang der Schildarm den Schild 8 cm in den Körper) + rapier_schwenk_333 (26.12.:
+	# in Drehen_L/R schwang auch der Waffenarm Rapier bis -0,160 m und Kriegshammer bis -0,011 m durch den Wolf): in der Wende bleiben
+	# beide Arme in der Haltung aus SS_IdleCombat (wie WAFFEN_ARME im Zucken, 1363/438a); Beine und Rumpf drehen wie bisher
 	if liegt_lage != "":
 		return     # 438a: wer liegt, dreht nicht
 	var dreht := _ss() and String(anim.current_animation).begins_with("Drehen")
 	if dreht != _schild_dreht:
 		_schild_dreht = dreht
 		if dreht or not (String(anim.current_animation).begins_with("SS_GetHit") or anim.current_animation == "Treffer"):     # das Zucken hält den Arm selbst
-			_schild_halten(dreht, true)
+			_schild_halten(dreht, true, WAFFEN_ARME)
 	_yaw_vor = rotation.y
 	_yaw_bild = Engine.get_process_frames()
 	if anim and anim.speed_scale != 1.0 and String(anim.current_animation) in PARTEI_GRUND:
