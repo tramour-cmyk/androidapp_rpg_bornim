@@ -674,16 +674,16 @@ func zellen_nah(held_pos: Vector3, wer_pos := held_pos) -> void:
 const DURCH_SCHICHT := 1 << 19         # nur fuer die Strahlen; der Held geht nach Karte.begehbar, nicht nach Koerpern
 const DURCH_A := 0.5                   # alt: zusammen halb (Test 0.1.576: 0,2 zu stark; 27e.1: 35 % zu schwach)
 
+# 640: das Sonnenamulett (raum.py „Altar_Sonne“) liegt erst nach Kapitel 1 wieder auf dem Altar, bis dahin ist die Halterung leer
+func altarsonne(da: bool) -> void:
+	for n in find_children("Altar_Sonne", "", true, false): (n as Node3D).visible = da
+
 # 530 (Chef 03.11., 23:40 „Schlagbaum öffnet sich nicht visuell“): der Balken ist zu oder steht offen aufrecht am Pfosten wie alt
 # (MapTownIso.barrier open; dorf.py „Schlagbaum_zu_…“, „Schlagbaum_auf_…“); beim Laden und nach jeder neuen Flagge (spiel.gd flaggen_neu)
 func schlagbaum(offen: bool) -> void:
 	for n in find_children("Schlagbaum_*", "", true, false):
 		var nm := String(n.name)
 		if n is Node3D: (n as Node3D).visible = nm.begins_with("Schlagbaum_auf") == offen
-
-# 640: das Sonnenamulett (raum.py „Altar_Sonne“) liegt erst nach Kapitel 1 wieder auf dem Altar, bis dahin ist die Halterung leer
-func altarsonne(da: bool) -> void:
-	for n in find_children("Altar_Sonne", "", true, false): (n as Node3D).visible = da
 
 func baue_gruppen(n: Node) -> void:
 	if n is MeshInstance3D and String(n.name).begins_with("Gruppe_"):
