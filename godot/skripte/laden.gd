@@ -57,6 +57,7 @@ var waren: Array = []                  # Kennungen der Dinge im Angebot (Katalog
 var brauen := false                    # Morwen braut (Mode.Shop.brewing)
 var nur_vorraete := false              # 842: nur Vorraete kaufen, keine Ausruestung, kein Verkauf (Osric, Verband)
 var rueckkauf: Array = []              # {ding, anzahl, preis}, neueste zuerst (Game.buyback)
+var klang := ""                        # was zuletzt gelang („muenzen“, „brauen“; umgebung.json „taten“), der Schirm spielt es
 var nachlass := 0.0                    # 3.3: Nachlass beim Kaufen nach dem Ruf beim Haendler (Ansehen.rabatt), Verkaufen bleibt
 
 func _init(waren_: Array = [], brauen_: bool = false, nachlass_ := 0.0) -> void:
@@ -89,6 +90,7 @@ func kaufe(z: Zustand, hw: BrsHeld, id: String, n: int = 1) -> String:
 	z.gold -= p
 	z.dazu(id, n)
 	z.uebe("Handeln")   # 471
+	klang = "muenzen"
 	return Sprache.u("bought", [mit_anzahl(id, n)])
 
 # Game.sell: nur Verkaeufliches, nur was er hat
@@ -99,6 +101,7 @@ func verkaufe(z: Zustand, hw: BrsHeld, id: String, n: int = 1) -> String:
 	z.gold += p
 	_verkauft({"ding": id, "anzahl": n, "preis": p})
 	z.uebe("Handeln")   # 471
+	klang = "muenzen"
 	return Sprache.u("sold", [mit_anzahl(id, n)])
 
 # Game.buyBack: zum erzielten Preis
@@ -110,6 +113,7 @@ func zurueck(z: Zustand, i: int) -> String:
 	if s.has("ausruestung"): z.beutel.append(s["ausruestung"])
 	else: z.dazu(String(s["ding"]), int(s["anzahl"]))
 	rueckkauf.remove_at(i)
+	klang = "muenzen"
 	return Sprache.u("bought", [verkauft_name(s)])
 
 func _verkauft(s: Dictionary) -> void:
@@ -137,6 +141,7 @@ func kaufe_ausruestung(z: Zustand, hw: BrsHeld, g: Dictionary) -> String:
 	neu["uid"] = 0
 	z.ausruestung_dazu(neu)
 	z.uebe("Handeln")   # 471
+	klang = "muenzen"
 	return Sprache.u("bought", [Beute.name(g)])
 
 # Game.sellGear: Stueck [i] der Tasche
@@ -149,6 +154,7 @@ func verkaufe_ausruestung(z: Zustand, hw: BrsHeld, i: int) -> String:
 	z.gold += p
 	_verkauft({"ausruestung": g, "anzahl": 1, "preis": p})
 	z.uebe("Handeln")   # 471
+	klang = "muenzen"
 	return Sprache.u("sold", [Beute.name(g)])
 
 # Viktor (Chef 11.12., 06:30): alles Gewaehlte auf einmal (Menue.gewaehlte: Vorraete als ganzer Stapel); ein Handel wie sellAllCommon.
@@ -172,7 +178,9 @@ func verkaufe_alle(z: Zustand, hw: BrsHeld, schluessel: Array) -> Dictionary:
 			z.weg(id, m)
 			z.gold += p; gold += p; n += m
 			_verkauft({"ding": id, "anzahl": m, "preis": p})
-	if n > 0: z.uebe("Handeln")   # 471: ein Handel
+	if n > 0:
+		z.uebe("Handeln")   # 471: ein Handel
+		klang = "muenzen"
 	return {"stueck": n, "gold": gold}
 
 static func alle_text(n: int, gold: int, de: bool) -> String:
@@ -185,7 +193,9 @@ func verkaufe_gewoehnliches(z: Zustand, hw: BrsHeld) -> int:
 		z.beutel.erase(g)
 		z.gold += verkaufspreis_von(hw, g)
 		_verkauft({"ausruestung": g, "anzahl": 1, "preis": verkaufspreis_von(hw, g)})
-	if not weg_.is_empty(): z.uebe("Handeln")   # 471: ein Handel
+	if not weg_.is_empty():
+		z.uebe("Handeln")   # 471: ein Handel
+		klang = "muenzen"
 	return weg_.size()
 
 static func rezepte() -> Array:     # 161 Schritt 1: aus dem Gegenstandskatalog (Bezug herstellen bei Morwen), früher texte.json „rezepte“
@@ -229,6 +239,7 @@ func braue(z: Zustand, hw: BrsHeld, r: Dictionary, wurf: float = randf()) -> Str
 	z.gold -= int(r["gold"])
 	var aus := String(r["ergebnis"])
 	z.dazu(aus)
+	klang = "brauen"
 	if wurf < brau_chance(hw):
 		z.dazu(aus)
 		return Sprache.l("brewedTwo", [name(aus)])

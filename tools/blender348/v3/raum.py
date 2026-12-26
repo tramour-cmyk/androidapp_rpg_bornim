@@ -81,6 +81,7 @@ LICHTER = []
 WANDLISTE = []
 HERD_VON = {}                                        # hohe Fassung -> Netz des Feuerlochs
 WAND_VON = {}                                        # (Spalte, Zeile, Seite) -> hohe Fassung der Wand dort
+ELTERN = {}                                          # Netz -> Netz, mit dem es verschwindet (in Godot Kind)
 
 def add_face(P, pts, col, m, uv=None):
     """Flaeche in P; col eine Farbe (linear), eine Liste je Ecke oder eine Funktion (Punkt, Normale) -> Farbe; uv sonst planar"""
@@ -952,6 +953,10 @@ def altar(c, r):
     sm = Vector(((x0 + x1) / 2, yc + 22, 101.5))
     zylinder(PS, sm, 7, 2, 10, MESSING, 'weiss', r2=5)
     zylinder(PS, sm, 2.0, 40, 6, MESSING, 'weiss')
+    zylinder(PS, sm + Vector((-13, 0, 40)), 3.0, 26, 6, MESSING, 'weiss', achse=Vector((1, 0, 0)))   # Gabel: leer die Halterung
+    for x_ in (-13, 13): zylinder(PS, sm + Vector((x_, 0, 38)), 3.0, 15, 6, MESSING, 'weiss', r2=2.0)
+    # das Sonnenamulett (geschichte.gd „leere Halterung“ bis zum Ende von Kapitel 1): eigenes Netz unter seiner Wand, gebiet.gd altarsonne
+    PS = part('Altar_Sonne'); ELTERN['Altar_Sonne'] = WAND_VON.get((c0, r, s_a))
     sz = sm + Vector((0, 1, 62))   # Pruefer Lauf 2: viel kleiner als alt; Scheibe 40 cm mit Strahlen
     zylinder(PS, sz, 20, 3.0, 24, lin(0xc9a24a), 'weiss', achse=Vector((0, -1, 0)))
     zylinder(PS, sz + Vector((0, -3, 0)), 9, 1.5, 18, lin(0xe8c870), 'weiss', achse=Vector((0, -1, 0)))
@@ -1058,6 +1063,8 @@ def build(P, name):
     return o
 for name, P in sorted(PARTS.items()):
     if P.F: build(P, name)
+for kind, ueber in ELTERN.items():
+    if ueber: bpy.data.objects[kind].parent = bpy.data.objects[ueber]
 print('NETZE', len([p for p in PARTS.values() if p.F]), 'DREIECKE', DREIECKE)
 walk = [[1 if ch(c, r) in WALK else 0 for c in range(NC)] for r in range(NR)]
 def m3(p): return [x * 0.01 for x in p]
