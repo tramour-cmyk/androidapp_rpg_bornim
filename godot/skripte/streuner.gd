@@ -88,6 +88,13 @@ var geste_ab := 0
 var geste_vor := ""
 var sitzt := false                # Wölfe setzen sich beim langen Verweilen (Hocke)
 
+var laut_ab := 0                  # vorher kein Ruhelaut; 0: noch keine Pause gezogen
+var laut_vor := ""                # Ruhegeste des letzten Bilds: der Laut kommt nur mit ihrem Beginn
+static var _laut_werte := {}      # kampfklang.json „ruhelaut_karte“
+static func laut_werte() -> Dictionary:
+	if _laut_werte.is_empty(): _laut_werte = JSON.parse_string(FileAccess.get_file_as_string("res://daten/klang/kampfklang.json"))["ruhelaut_karte"]
+	return _laut_werte
+
 static var helfer: Node3D         # Kampfort ohne Baum: nur foe_scale fuer die Groesse der Figur
 
 func temper() -> String:
@@ -161,11 +168,9 @@ func _ready() -> void:
 # Kampfort-Ersatz fuer figur.gd ausserhalb des Kampfs: Groesse wie im Kampf, kein Zittern
 # 1007 (Tom 977): die Uhr blieb bei 0, figur._ruhebewegung wartete ewig, kein Monster der Karte zeigte im Stehen eine Ruhegeste.
 # Jetzt laeuft sie mit der Spielzeit, fuer jeden Nutzer des Ersatzes (Streuner, Leute). Ruhelaut wie alt (Game.hearIdle,
-# MonsterIdle.volume): nur nah, voll bis NAH Kacheln, bei FERN still; ohne Hoerer voll
+# MonsterIdle.volume): nur nah, voll bis voll_bis Kacheln, bei still_ab still (laut_werte); ohne Hoerer voll
 class Stub:
 	extends RefCounted
-	const NAH := 2                 # MonsterIdle.NEAR
-	const FERN := 7                # MonsterIdle.FAR
 	var clock_ms: float:
 		get: return float(Time.get_ticks_msec())
 	var hoerer := Vector3.INF      # wo der Held steht (herde.gd je Bild), INF: keiner
@@ -178,7 +183,9 @@ class Stub:
 	func ruhe_pegel(wo: Vector3) -> float:
 		if not hoerer.is_finite(): return 1.0
 		var d := roundi((absf(wo.x - hoerer.x) + absf(wo.z - hoerer.z)) / Karte.TS)
-		return clampf(float(FERN - maxi(d, NAH)) / float(FERN - NAH), 0.0, 1.0)
+		var nah := int(Streuner.laut_werte()["voll_bis"])
+		var fern := int(Streuner.laut_werte()["still_ab"])
+		return clampf(float(fern - maxi(d, nah)) / float(fern - nah), 0.0, 1.0)
 	func foe_scale(f) -> float: return k.foe_scale(f)
 	func facing(_foe: bool) -> Vector3: return Vector3(0, 0, 1)
 	func m_per_dp(_q: Vector3) -> float: return 0.0
@@ -270,9 +277,32 @@ func verweile(jetzt: int, zufall: RandomNumberGenerator) -> void:
 	figur.anim.queue(gr)
 	geste_ab = jetzt + zufall.randi_range(2500, 5500)
 
+## Ruhelaut wie alt (Game.hearIdle): wer nicht jagt, klingt mit seiner Ruhegeste, gleich ob sie von hier oder aus figur.gd kommt; wer
+## keine hat (Goblin, Kobold, Skelett, Hundertfuesser), wenn er sich umsieht. Nur nah, selten, nie zwei zugleich, auch nicht mit dem
+## Knurren und Hecheln, das figur.gd selbst spielt (Figur.ruhe_laut_ms)
+func _ruhelaut(jetzt: int) -> void:
+	var klang := get_node_or_null("/root/Klang")
+	if klang == null or figur == null or figur.anim == null: return
+	var geste := String(figur.anim.current_animation).trim_prefix("Hocke").trim_suffix("L").trim_suffix("R")
+	if klang.ruhelaut_geste(geste).is_empty(): geste = "Umsehen" if tritt_dreht and _gesten().is_empty() else ""
+	if jagt or gang != null: geste = ""
+	if geste == laut_vor: return
+	laut_vor = geste
+	var w := laut_werte()
+	if geste == "" or not is_visible_in_tree() or not String(karte.daten.get("art", "")) in w["orte"]: return
+	var pause: Array = w["pause_ms"]
+	if laut_ab == 0: laut_ab = jetzt + randi_range(0, int(pause[1]))   # nicht alle zugleich, wenn der Held kommt
+	var l: Array = klang.ruhelaut_geste(geste)
+	var pegel: float = float(l[1]) * figur.kampfort.ruhe_pegel(global_position)
+	if jetzt < laut_ab or pegel <= 0.0 or Time.get_ticks_msec() - Figur.ruhe_laut_ms < int(w["abstand_ms"]): return
+	Figur.ruhe_laut_ms = Time.get_ticks_msec()
+	laut_ab = jetzt + randi_range(int(pause[0]), int(pause[1]))
+	klang.ruhelaut(art, pegel, int(l[0]))
+
 ## Lage zwischen von und kachel (gleitet in schritt_ms); Blick mit fester Rate, im Stehen mit Tritten (560)
 func zeichne(jetzt: int, dt: float, held_pos := Vector3.INF) -> void:
 	if figur and figur.kampfort is Stub: figur.kampfort.hoerer = held_pos
+	_ruhelaut(jetzt)
 	if gang != null:
 		_zeichne_gang(jetzt, dt)
 		return

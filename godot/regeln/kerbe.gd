@@ -1085,9 +1085,9 @@ func vorschlag_roh(f, politik := "S") -> Dictionary:
 	# solange der Held über halbem Leben ist, dann ein anderer Zauber auf den Anführer
 	if "H_KRAFT" in m.moves(f) and m.blocked(f, "H_KRAFT") == null and f.hp < f.max_hp * float(m._hw("H_KRAFT").get("unter", 0.5)):
 		return {"tun": "H_KRAFT", "ziel": f.id, "haltung": AUTO}
-	if "Z_BANN" in f.zauber and runde == 1 and f.sp >= int(z["Bannschild"]["kosten"]):
+	if "Z_BANN" in f.zauber and runde == 1 and m.blocked(f, "Z_BANN") == null:     # Sperre wie die Bedienung: Mana, einmal je Kampf
 		return {"tun": "Z_BANN", "ziel": f.id, "haltung": AUTO}
-	if "Z_WUND" in f.zauber and f.hp < f.max_hp * float(z["Wundsegen"]["heilen_unter"]) and f.sp >= int(z["Wundsegen"]["kosten"]):
+	if "Z_WUND" in f.zauber and f.hp < f.max_hp * float(z["Wundsegen"]["heilen_unter"]) and m.blocked(f, "Z_WUND") == null:     # dazu 1292 A: die Segen je Kampf
 		return {"tun": "Z_WUND", "ziel": f.id, "haltung": AUTO}
 	if t == null:
 		return {"tun": WARTEN, "haltung": AUTO}
@@ -1306,6 +1306,9 @@ func held_zug(f, p: Dictionary) -> void:
 			m._say(m.fmt(m.pick(String(tk[String(f.gl.haltung)])), m.lang, [f.name(m.lang)]), f.id)
 		return
 	if tun in OHNE_ZIEL:     # Regel 11, Zauber ohne Ziel
+		if m.blocked(f, tun) != null:     # gesperrt wie in der Bedienung (kampf_ui.gd): nichts wirken, der Zug geht in die Haltung
+			_setze_haltung(f, kerbe, h)
+			return
 		var name := String(m.HANDLUNG.get(tun, m.ZAUBER.get(tun, tun)))
 		var kk := (_i("kraft_schoepfen") if tun == "H_KRAFT" else tun_kosten(name))
 		kerbe -= kk
@@ -1347,6 +1350,11 @@ func held_zug(f, p: Dictionary) -> void:
 			return
 	var kosten := tun_kosten(String(m.ZAUBER.get(tun, m.HANDLUNG.get(tun, ""))))
 	if kerbe < kosten:     # zu wenig Kerben für dieses Tun: der Rest geht in die Haltung
+		if gegangen_zug and kerbe <= 0:
+			m._say("", f.id, null, 0, null, false, false, "KERBE_GEHEN")
+		_setze_haltung(f, kerbe, h)
+		return
+	if tun != WAFFE and tun != "Z_FUNKEN" and m.blocked(f, tun) != null:     # gesperrt wie in der Bedienung: der Rest geht in die Haltung
 		if gegangen_zug and kerbe <= 0:
 			m._say("", f.id, null, 0, null, false, false, "KERBE_GEHEN")
 		_setze_haltung(f, kerbe, h)

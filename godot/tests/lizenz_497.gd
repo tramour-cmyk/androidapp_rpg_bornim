@@ -73,5 +73,15 @@ func _lauf() -> void:
 		KH.tippe(knopf)
 		await process_frame
 		pruefe(not texte(hm).contains("Permission is hereby granted"), "zweites Tippen schliesst nicht")
+	hm.queue_free()
+	await process_frame
+	await process_frame
+	ModellSpeicher.leeren()
+	for hs in HeldFigur.haare_szenen.values():
+		if is_instance_valid(hs): hs.free()
+	HeldFigur.haare_szenen.clear()
+	if is_instance_valid(HeldFigur.bew_sk):
+		HeldFigur.bew_sk.free()
+		HeldFigur.bew_sk = null
 	print("LIZENZ497 %d Fehler" % fehler)
 	quit(1 if fehler else 0)

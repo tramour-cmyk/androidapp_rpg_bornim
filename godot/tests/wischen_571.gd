@@ -167,5 +167,15 @@ func _lauf() -> void:
 			lz.gui_input.emit(e)
 	await warte()
 	await schirm("Lizenzen", hm)
+	hm.queue_free()
+	ebene.queue_free()
+	await warte(2)
+	ModellSpeicher.leeren()
+	for hs in HeldFigur.haare_szenen.values():
+		if is_instance_valid(hs): hs.free()
+	HeldFigur.haare_szenen.clear()
+	if is_instance_valid(HeldFigur.bew_sk):
+		HeldFigur.bew_sk.free()
+		HeldFigur.bew_sk = null
 	print("WISCHEN571 ", "gut" if fehler == 0 else "FALSCH %d" % fehler)
 	quit(1 if fehler else 0)

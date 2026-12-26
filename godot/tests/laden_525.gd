@@ -102,7 +102,10 @@ func _lauf() -> void:
 		pruefe("Im Besitz: 2 → 4" in texte(kasten), "Bestand vorher → nachher fehlt")
 		pruefe("12 Gold → 2 Gold" in texte(kasten), "Gold vorher → nachher fehlt: %s" % [texte(kasten)])
 	var vorher := z.anzahl("potion")
+	laden.klang = ""
+	pruefe(laden.kaufe(z, hw, "potion", 99999) == Sprache.u("notEnoughGold") and laden.klang == "", "ohne Gold klingen Münzen")
 	var satz := laden.braue_mehr(z, hw, heil, 2, func(): return 1.0)
+	pruefe(laden.klang == "brauen", "Brauen ohne Klang")
 	pruefe(z.anzahl("potion") == vorher + 2 and z.anzahl("herbs") == 1 and z.gold == 2, "zweimal brauen: Trank %d, Kraeuter %d, Gold %d" % [z.anzahl("potion"), z.anzahl("herbs"), z.gold])
 	pruefe(satz.contains("×2"), "Meldung nennt die Zahl nicht: %s" % satz)
 	pruefe(laden.braue_mehr(z, hw, heil, 1) == Sprache.l("missing"), "ohne Zutaten brauen geht")
@@ -110,6 +113,7 @@ func _lauf() -> void:
 	# Zurueckkaufen in der Farbe der Seltenheit; Mengenkasten „Alle“ markiert
 	z.gold = 100
 	laden.verkaufe(z, hw, "potion", 1)
+	pruefe(laden.klang == "muenzen", "Verkaufen ohne Klang")
 	l.seite = "verkaufen"; l.baue()
 	await process_frame
 	var name_ := Laden.name("potion")
