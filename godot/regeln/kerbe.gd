@@ -939,7 +939,7 @@ func aktion_fern(f) -> String:
 func _waffe(f) -> Dictionary:
 	var W := BrsKampf.w()
 	var wf: Variant = f.weapon()
-	var zweite: bool = wf != null and wf != f.main_weapon()     # wie alt (Mars._brs_waffe): die gezogene Zweitwaffe mit ihrer eigenen Gruppe
+	var zweite: bool = f.zweite()     # wie alt (Mars._brs_waffe): die gezogene Zweitwaffe mit ihrer eigenen Gruppe
 	var gr := BrsKampf.waffe_held(f.b, wf if wf != null else f.hero.main, zweite)
 	var wd: Dictionary = W["waffen"].get(gr, W["waffen"]["Faustkampf"]).duplicate()
 	wd.gruppe = gr
@@ -1763,7 +1763,7 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 		bonus -= _f("ungunst")
 		faktor *= _f("offen_faktor")
 	var wt = t.weapon()
-	var tw := BrsKampf.waffe_held(t.b, wt if wt != null else t.hero.main, wt != null and wt != t.main_weapon())
+	var tw := BrsKampf.waffe_held(t.b, wt if wt != null else t.hero.main, t.zweite())
 	var abw: Array = BrsKampf.held_abwehr(t.b, String(g.b.get("art", "nah")), tw, not t.drawn)
 	bonus += _zustand_treffer(g)
 	bonus += m.groesse_bonus(g, t)     # Größe beim Treffen (Chef 10.12., 07:38)
@@ -1857,6 +1857,7 @@ func _fert_von(f, _tun: String) -> String:
 func _heran(g, f, kerbe: int, frei_: int) -> int:
 	if g.gegriffen_von != "":     # 870.5 Griff: kommt nicht vom Fleck
 		return kerbe
+	var besucht: Array[Vector2] = [Arena.punkt(m, g)]
 	while ab(g, f) > NAH and (frei_ > 0 or kerbe > 1):
 		if frei_ > 0:
 			frei_ -= 1
@@ -1864,6 +1865,10 @@ func _heran(g, f, kerbe: int, frei_: int) -> int:
 			kerbe -= _i("schritt")
 		if not _gegner_stueck(g, f):
 			return kerbe
+		var neu_p: Vector2 = Arena.punkt(m, g)
+		if besucht.any(func(q: Vector2) -> bool: return neu_p.distance_to(q) < 0.05):
+			return kerbe
+		besucht.append(neu_p)
 	return kerbe
 
 
@@ -2016,6 +2021,8 @@ func gegner_zug() -> void:
 			continue
 		g.gl.lauerte = false
 		var fr := 99 if (hetzt and g.gl.herr == leit) else frei(String(g.gl.tempo))
+		if m._ebene_an():
+			m._ebene().klemme_reset(g.id)
 		kerbe = _heran(g, f, kerbe, fr)
 		if not g.standing() or ab(g, f) > NAH:
 			continue
