@@ -1418,6 +1418,22 @@ func _play(name: String, blend := 0.15) -> void:
 			_schild_dreht = false
 			if schild_halt != null and schild_halt.active:
 				blend = maxf(blend, DREH_AUS_BLENDE_S)
+		# Ruhe 1 (M3): Mindest-Blenden in echter Wandzeit gegen TEMPO < 1,0 (regeln/ruhe_bewegung.json); blend == 0 bleibt unangetastet (z. B. Stab_vor)
+		if blend > 0.0:
+			var bl_reg: Dictionary = _ruhe_regel().get("blenden_wand_s", {})
+			var min_wand := 0.0
+			if not bl_reg.is_empty():
+				if name in ["Treffer", "Treffer2"]:
+					min_wand = float(bl_reg["treffer_s"])
+				elif name.begins_with("Ausweichen"):
+					min_wand = float(bl_reg["ausweichen_s"])
+				elif name.begins_with("SS_GetHit"):
+					min_wand = float(bl_reg["ss_get_hit_s"])
+				elif name in ["Hieb", "Hieb2", "Hieb3", "Prankenhieb"]:
+					min_wand = float(bl_reg["hieb_s"])
+			blend = maxf(blend, min_wand) * maxf(Engine.time_scale, 1.0)
+		if aus_dreh:
+			if schild_halt != null and schild_halt.active:
 				_schild_ausblenden(name, blend * maxf(absf(spd), 0.01))
 			else:
 				_schild_halten(false)
@@ -7628,6 +7644,16 @@ func _parade_spielen(nm: String, vor_ms: int, k: float) -> void:
 ## (10) Waffen-Stopp: die Ebene entscheidet den Ausgang (Treffer, Schild, Parade), das Bild hält die Waffe dort an, wo sie das Objekt
 ## sichtbar berührt, steht kurz und läuft zurück. Ein Weg für alle Waffen und Ziele, Zahlen in regeln/waffen_stopp.json „kontakt“.
 ## Nur Bild: Vorstoß, Dauer und Aufschlag des Angriffs (tween, busy_ms) laufen weiter
+const RUHE_REGEL := "res://regeln/ruhe_bewegung.json"
+static var ruhe_regel: Dictionary = {}
+
+static func _ruhe_regel() -> Dictionary:
+	if ruhe_regel.is_empty() and FileAccess.file_exists(RUHE_REGEL):
+		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(RUHE_REGEL))
+		if j is Dictionary:
+			ruhe_regel = j
+	return ruhe_regel
+
 const WAFFEN_STOPP := "res://regeln/waffen_stopp.json"
 static var waffen_stopp_regel: Dictionary = {}
 var _stopp := {}
