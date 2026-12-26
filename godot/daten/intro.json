@@ -401,19 +401,19 @@
       ],
       "stirge": [
         {
-          "de": "Ein Sirren, dann ein Stich wie von einer glühenden Nadel.",
-          "en": "A whine, then a sting like a red-hot needle."
+          "de": "Im nassen Gras windet sich etwas, dick wie ein Unterarm.",
+          "en": "Something writhes in the wet grass, thick as a forearm."
         },
         {
-          "de": "Ledrige Flügel, ein Rüssel wie ein Dorn.",
-          "en": "Leathery wings, a proboscis like a thorn."
+          "de": "Ein runder Mund voller Zähnchen sucht deine Haut.",
+          "en": "A round mouth full of tiny teeth seeks your skin."
         },
-        {"de":"Sie hat Blut gerochen. Deins.","en":"It has smelled blood. Yours."},
+        {"de":"Er hat Blut gerochen. Deins.","en":"It has smelled blood. Yours."},
         {
-          "de": "Ihr Rüssel ist noch rot vom letzten Opfer.",
-          "en": "Its proboscis is still red from its last victim."
+          "de": "Prall und dunkel, noch voll vom letzten Opfer.",
+          "en": "Bloated and dark, still full from its last victim."
         },
-        {"de":"Klein, flatternd und unersättlich.","en":"Small, fluttering and insatiable."}
+        {"de":"Kein Auge, kein Laut, nur Hunger.","en":"No eye, no sound, only hunger."}
       ],
       "giant_centipede": [
         {"de":"Zu viele Beine, viel zu schnell.","en":"Too many legs, far too fast."},
@@ -488,17 +488,17 @@
           "en": "The floor moves. It is not the floor."
         },
         {
-          "de": "Eine gelbe Masse kriecht auf dich zu, der Stein darunter zischt.",
-          "en": "A yellow mass creeps toward you; the stone beneath it hisses."
+          "de": "Eine Schleimspur zischt auf dem Stein, dann hebt die Schnecke den Kopf.",
+          "en": "A trail of slime hisses on the stone; then the slug raises its head."
         },
-        {"de":"Knochen schwimmen in ihrem Inneren.","en":"Bones float inside it."},
+        {
+          "de": "Lang wie ein Pferd und so langsam, dass du sie fast übersehen hättest.",
+          "en": "As long as a horse, and so slow you nearly missed it."
+        },
+        {"de":"Ihre Augen tasten auf Stielen nach dir.","en":"Its stalked eyes grope toward you."},
         {
           "de": "Es riecht nach Säure und verdautem Fleisch.",
           "en": "It smells of acid and digested flesh."
-        },
-        {
-          "de": "Sie hat keine Augen und findet dich trotzdem.",
-          "en": "It has no eyes, and finds you all the same."
         }
       ],
       "bugbear": [

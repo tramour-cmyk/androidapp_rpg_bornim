@@ -145,7 +145,7 @@ const MSG534_COWED = ["{0} zögert, eingeschüchtert von {1}!", "{0} hesitates, 
 ## tödlicher Schlag ohne Krit, kein gleißender Schaden, W20 + Kon-Rettung ≥ 5 + Schaden, dann bleibt er mit 1 TP stehen) und die
 ## Lähmung des Grabhunds (ghoul PARALYZE: jeder Treffer betäubt eine Runde, Kon-Rettung 10; Elfen sind immun)
 const MSG506_FORTITUDE = ["{0} weigert sich zu fallen!", "{0} refuses to fall!"]
-const MSG506_ELF = ["Elfen sind gegen Lähmung immun – {0} bleibt unbeeindruckt.", "Elves are immune to paralysis – {0} is unaffected."]
+const MSG506_ELF = ["Wachsame Sinne: {0} widersteht der Lähmung!", "Watchful Senses: {0} resists the paralysis!"]     # [870.14.wachsame.sinne]
 const COW_PER_CHA := 0.08
 const BREAK_SHARE := 5
 ## 296.2: the lines of the old fight, the same words in MARS (Skirmish.kt Msg296, Zweig claude/build-89).
