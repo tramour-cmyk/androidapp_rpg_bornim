@@ -177,17 +177,25 @@ func _flanke(kf, g: String, fid) -> void:
 				print("  Hieb des Helden nach %.0f s nicht vorbei, gemessen wird trotzdem: %s %s %+.0f°" % [HIEB_WARTE_S, g, fid, w * seite])
 			if f.down or f.dead_at >= 0:
 				continue
+			if f.flieht or (f.fighter != null and f.fighter.fled) or not f.visible:
+				print("  %s %s: geflohen, Rest übersprungen" % [g, fid])
+				takt.halt = false
+				return
 			if _geht_noch(f):     # (b) Bello 25.12.: nicht still durchgehen; zweite Wartezeit, sonst Fehler
 				var w2 := 0
-				while _geht_noch(f) and not f.down and f.dead_at < 0 and w2 < int(FPS * GEHT_WARTE_S):
+				while _geht_noch(f) and not f.down and f.dead_at < 0 and not f.flieht and (f.fighter == null or not f.fighter.fled) and f.visible and w2 < int(FPS * GEHT_WARTE_S):
 					await _warte_bild(kf, f, steif, y_steif)
 					w2 += 1
 				var bed2 := 0
-				while f.bedroht() and not f.down and f.dead_at < 0 and bed2 < int(FPS * HIEB_WARTE_S):
+				while f.bedroht() and not f.down and f.dead_at < 0 and not f.flieht and (f.fighter == null or not f.fighter.fled) and f.visible and bed2 < int(FPS * HIEB_WARTE_S):
 					await _warte_bild(kf, f, steif, y_steif)
 					bed2 += 1
 				if f.down or f.dead_at >= 0:
 					continue
+				if f.flieht or (f.fighter != null and f.fighter.fled) or not f.visible:
+					print("  %s %s: geflohen, Rest übersprungen" % [g, fid])
+					takt.halt = false
+					return
 				if _geht_noch(f):
 					var lauf2: String = String(f.anim.current_animation) if f.anim else ""
 					geht_noch += 1

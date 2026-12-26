@@ -248,7 +248,7 @@ func _kampf(cls: String, waffe: String, foe: String) -> void:
 			if fig.lunging() and (not offen.has(id) or int(offen[id]["ende"]) >= 0):
 				if offen.has(id):
 					_auswerten(name, offen[id])
-				offen[id] = {"wer": id, "art": _art(fig), "schlag": "", "bilder": {}, "blut": [], "ende": -1, "auf": "", "alt": {}, "ort": fig.global_position}
+				offen[id] = {"wer": id, "art": _art(fig), "schlag": "", "bilder": {}, "im_schlag": {}, "gestartet": false, "blut": [], "ende": -1, "auf": "", "alt": {}, "ort": fig.global_position}
 			if not offen.has(id):
 				continue
 			var s: Dictionary = offen[id]
@@ -256,6 +256,17 @@ func _kampf(cls: String, waffe: String, foe: String) -> void:
 				s["schlag"] = fig.schlag_name
 			if not fig.lunging() and int(s["ende"]) < 0:
 				s["ende"] = bild
+			# Wie figur.gd:7586 startet die Messung erst mit der Schlagbewegung selbst (nicht schon in Drehen_L/R davor).
+			var im_schlag: bool = s["schlag"] != "" and fig.anim != null and String(fig.anim.current_animation) == String(s["schlag"])
+			if not bool(s["gestartet"]):
+				if not im_schlag:
+					if int(s["ende"]) >= 0 and bild - int(s["ende"]) > int(T["nachlauf_bilder"]):
+						_auswerten(name, s)
+						offen.erase(id)
+					continue
+				s["gestartet"] = true
+				s["ort"] = fig.global_position
+			s["im_schlag"][bild] = im_schlag
 			s["bilder"][bild] = _messen(kf, fig, s)
 			if int(s["ende"]) >= 0 and bild - int(s["ende"]) > int(T["nachlauf_bilder"]):
 				_auswerten(name, s)
@@ -266,6 +277,8 @@ func _kampf(cls: String, waffe: String, foe: String) -> void:
 			if not offen.has(wer):
 				wer = ""
 				for id: String in offen:
+					if (offen[id]["bilder"] as Dictionary).is_empty():
+						continue
 					if wer == "" or int((offen[id]["bilder"] as Dictionary).keys()[0]) > int((offen[wer]["bilder"] as Dictionary).keys()[0]):
 						wer = id
 			blut_n += neu.size()
@@ -410,9 +423,14 @@ func _auswerten(kampf: String, s: Dictionary) -> void:
 	var beruehrt := {}      # Bild -> {Waffe: true}: berührt in diesem Bild (im Schwung angekommen oder seitdem dort)
 	var dran := {}
 	var tempo_alt := {}     # Tempo der Waffe im Bild davor: der Waffenhalt hält sie in dem Bild an, in dem sie ankommt
+	var im_schlag_map: Dictionary = s.get("im_schlag", {})
 	for f: int in fs:
 		var je: Dictionary = (bilder[f] as Dictionary).get(auf, {})
 		beruehrt[f] = {}
+		if not bool(im_schlag_map.get(f, true)):
+			dran.clear()
+			tempo_alt.clear()
+			continue
 		for nm: String in je:
 			var d := float(je[nm][0])
 			if d < eng and f <= int(blut[0][0]):
