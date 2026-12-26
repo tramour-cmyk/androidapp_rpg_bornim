@@ -1351,7 +1351,9 @@ func weiter() -> void:
 				zustand.gold += int(c["anzahl"])
 				zeige({"text": Sprache.u("foundGold", [int(c["anzahl"])])})
 				return
-			"rast": Rast.heilen(zustand, held_werte(), platz())   # Cmd.Rest (Tempel): dazu der Wiederkehrort
+			"rast":   # Cmd.Rest (Tempel): dazu der Wiederkehrort
+				Rast.heilen(zustand, held_werte(), platz())
+				klang("tat", ["heilen"])
 			"heilen": Rast.heilen(zustand, held_werte())
 			"ereignis": ereignis(String(c["was"]))
 			"laden":   # Cmd.OpenShop: Thessa oder Morwen; die Szene geht weiter, wenn der Laden zu ist
@@ -2035,6 +2037,7 @@ func rast_feld_zu() -> void:
 
 func _rast_wahl(id: String) -> void:
 	if rast_ort == "": return
+	var gold := zustand.gold
 	match id:
 		"":
 			rast_ort = ""
@@ -2052,6 +2055,8 @@ func _rast_wahl(id: String) -> void:
 			zeige_rast()
 		"kurz", "lang":
 			await raste(id)
+			return
+	if id != "" and zustand.gold != gold: klang("tat", ["muenzen"])   # Met, Fleisch
 
 ## 753: Name der Rast ueber dem Satz der Blende, aus dem Text der Wahl („Lange Rast · 8 Stunden“, „Zimmer · 5 Gold“)
 static func rast_name(art: String, ort: String) -> String:
@@ -2063,6 +2068,7 @@ func raste(art: String) -> void:
 	var ort := rast_ort
 	rast_feld_zu()
 	ui.schliesse_wahl()
+	if ort != "feuer": klang("tat", ["muenzen"])   # das Zimmer, vor der Blende (darin schweigt alles)
 	await abblenden(1.0)
 	# 753 (Chef 09.11., 14:09: „klein und futzelig … nicht wie unser neues Design“): wie die Ortsblende (556) die Rast klein und
 	# gesperrt, Goldstrich, der Satz in Alegreya; die Worte kommen, stehen, gehen wie alt (RestScreen.kt: 500, 1300, 400 ms)
@@ -2092,6 +2098,7 @@ func raste(art: String) -> void:
 	licht_nach_uhr(true)   # Licht zur neuen Stunde (555, 539: die Uhr fuehrt das Licht)
 	kamera.springe()
 	await abblenden(0.0)
+	klang("tat", ["heilen"])
 	var zeilen_: Array = []
 	for t in r["zeilen"]: zeilen_.append({"text": t})
 	zeige_zeilen(zeilen_)
