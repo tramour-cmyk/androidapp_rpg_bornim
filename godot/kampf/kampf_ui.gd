@@ -906,6 +906,8 @@ func _party_box(f) -> Control:
 		v.add_child(_balken_zeile(spv, f.max_sp, Leiste.BLAU, zahl_w, zahl_fs))
 	# 785.10 Rückläufer (Chef 17.11., 08:44: „warum taucht jetzt auf einmal der Erfahrungspunkte-Balken im Kampfbildschirm auf? … Wir haben
 	# nur den Lebensbalken und den Mana-Balken. Wofür brauche ich den?“): keine Stufe und kein Erfahrungsbalken im Kasten des Helden
+	# Chef 26.12. („+3 und man tippt an und dann sieht man alles“): darunter die feste Zeile der Wirkungen (Wirkzeichen.Zeile)
+	v.add_child(Wirkzeichen.Zeile.new(self, f.id))
 	return box
 
 
@@ -1748,17 +1750,42 @@ func show_roll(e: Dictionary) -> void:
 ## auf einem Gegner sein Name, seine Absicht und ihr Ziel (SkirmishScreen whoIs); sonst nichts.
 ## 536 (Chef 04.11., 17:02: „Auch kein Hilfetext, wenn ich den Status-Text oder Status-Effekt anklicke.“): das Zustandsschild unter
 ## [p] erklärt sich mit Namen und Wirkung (Status.kt title und desc, wortgetreu in Mars.STATUS_DESC); sonst „“
+## Chef 26.12.: ein Tipp auf ein Zeichen erklärt alle Wirkungen der Figur, auch die hinter „+N“
 func _status_tip(p: Vector2) -> String:
 	for e in status_rects:
 		if (e[0] as Rect2).grow(4 * dp).has_point(p):
-			var st: String = e[1]
-			if st.begins_with(TRANK_SCHILD):     # wirkender Kampftrank: Name und Text des Tranks aus dem Gegenstandskatalog
-				var ding: String = st.trim_prefix(TRANK_SCHILD)
-				var def: Dictionary = kampfort.mars.items.get(ding, {})
-				Sprache.lade()
-				return "%s: %s" % [String(def.get(["de", "en"][lang], "")), String(Sprache.texte.get("dinge", {}).get(ding, {}).get("info", {}).get(["de", "en"][lang], ""))]
-			return "%s: %s" % [Mars.STATUS[st][0][lang], Mars.STATUS_DESC.get(st, ["", ""])[lang]]
+			return wirk_text(e[2])
 	return ""
+
+
+## Chef 26.12.: alle Wirkungen von [id], das Wichtigste zuerst: [Kennung, Restrunden, gut, Zeichen]; die Zustände wie gezeigt
+## (kampfort.shown), dazu die wirkenden Kampftränke
+func wirkungen(id: Variant) -> Array:
+	var out: Array = []
+	var st_of: Dictionary = kampfort.shown.get("status", {})
+	for st: Variant in st_of.get(id, {}):
+		out.append([String(st), int(st_of[id][st]), false, String(st)])
+	for tr: Array in _traenke(id):
+		out.append([tr[1], tr[2], true, tr[3]])
+	return Wirkzeichen.wichtig(out)
+
+
+## Chef 26.12.: je Wirkung von [id] eine Zeile „Name Runden: Erklärung“, Namen und Erklärungen wortgetreu aus der Quelle
+## (Mars.STATUS, Mars.STATUS_DESC; Kampftrank: Name und Text aus dem Gegenstandskatalog); „“ ohne Wirkung
+func wirk_text(id: Variant) -> String:
+	var zeilen: PackedStringArray = []
+	for e: Array in wirkungen(id):
+		var kenn: String = e[0]
+		var runden: String = "" if int(e[1]) >= Mars.LASTING else " %d" % int(e[1])
+		if kenn.begins_with(TRANK_SCHILD):
+			var ding: String = kenn.trim_prefix(TRANK_SCHILD)
+			var def: Dictionary = kampfort.mars.items.get(ding, {})
+			Sprache.lade()
+			zeilen.append("%s%s: %s" % [String(def.get(["de", "en"][lang], "")), runden,
+				String(Sprache.texte.get("dinge", {}).get(ding, {}).get("info", {}).get(["de", "en"][lang], ""))])
+		else:
+			zeilen.append("%s%s: %s" % [Mars.STATUS[kenn][0][lang], runden, Mars.STATUS_DESC.get(kenn, ["", ""])[lang]])
+	return "\n".join(zeilen)
 
 
 func scene_tip(p: Vector2) -> String:
@@ -1791,7 +1818,8 @@ func scene_tip(p: Vector2) -> String:
 			var w: String = k.mars.wissen(f, lang)     # 960: Schwächen ab Verstand 6 (870d)
 			if w == k.mars.MSG960_UNBEKANNT[lang]:     # Chef 10.12.: „unbekannt“ nicht einblenden, bis ein Bestiarium über Kämpfe da ist
 				w = ""
-			return s + ("\n" + w if w != "" else "")
+			var wt: String = wirk_text(id)     # Fund 26.12.: der Gegnertipp nannte seine Zustände nicht
+			return s + ("\n" + w if w != "" else "") + ("\n" + wt if wt != "" else "")
 	return ""
 
 
@@ -3432,7 +3460,6 @@ var status_rects := []     # 536: [Rect2, Zustand] je gezeichnetes Schild
 ## 563 (Chef 04.11., 17:02: „die Statuseffekte sind ja gruselig“); 563 A (Chef 08.11., 13:09: „563 A mit hellerem Rot“) ist die
 ## Vorgabe, ZUSTAND563 (auch leer: wie vorher) bleibt für Vergleichsbilder
 var zustand_563 := OS.get_environment("ZUSTAND563") if OS.has_environment("ZUSTAND563") else "A"
-const ROT_HELLER_563 := 0.3     # Blut (C8283A) um so viel heller, auf Schwarz lesbar
 var balken_vor := {}    # 563: Leisten des letzten Bilds
 
 
@@ -3461,26 +3488,16 @@ func _status_clash(r: Rect2, own: String) -> bool:
 
 ## 563: die Schilder der Zustände von [id]: [[Text, Breite, Farbe, Zustand], …], Gesamtbreite, Höhe; leer ohne Zustand
 func _status_chips(id) -> Array:
-	var k = kampfort
-	var st_of: Dictionary = k.shown.get("status", {})
-	var traenke: Array = _traenke(id)
-	if (not st_of.has(id) or (st_of[id] as Dictionary).is_empty()) and traenke.is_empty():
+	# Chef 26.12.: Held und Gefährte tragen ihre Wirkungen unten im Kasten; an den Gegnern steht als Übergang ein Zeichen, das
+	# Wichtigste, der Rest als „+N“ (regeln/wirkanzeige.json gegner_zeichen: aus, sobald die Effekte an der Figur tragen)
+	var f: Variant = kampfort.mars.find(id)
+	if f == null or f.side != "FOES" or not Wirkzeichen.gegner_zeichen():
 		return []
-	var fs := sp(11)
-	var gap := 4 * dp
-	var chips := []
-	var width := -gap
-	for st in st_of.get(id, {}):
-		var left: int = st_of[id][st]
-		var label: String = Mars.STATUS[st][1][lang] + ("" if left >= Mars.LASTING else " %d" % left)
-		var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 10 * dp
-		chips.append([label, w, Mars.STATUS[st][2], st])
-		width += w + gap
-	for tr: Array in traenke:
-		var w := font.get_string_size(String(tr[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 10 * dp
-		chips.append([tr[0], w, BRIGHT, tr[1]])
-		width += w + gap
-	return [chips, width, fs * 1.3 + 2 * dp]
+	var alle: Array = wirkungen(id)
+	if alle.is_empty():
+		return []
+	var l: Array = Wirkzeichen.lage(self, alle, INF, 1)
+	return [l, (l[1] as Vector2).x, (l[1] as Vector2).y]
 
 
 ## Chef 25.12. (Testbuild 333, Prüfpunkt 4: „keine Anzeige, wenn ein Effekt wirkt, wie Steinhaut oder Berserkerrank“): die wirkenden
@@ -3497,7 +3514,8 @@ func _traenke(id: Variant) -> Array:
 		var def: Dictionary = k.mars.items[ding]
 		var regel: String = String(def.get("brs", ""))
 		if wirkt.has(regel):
-			out.append(["%s %d" % [String(def.get(["de", "en"][lang], regel)), int(wirkt[regel].runden)], TRANK_SCHILD + String(ding)])
+			out.append(["%s %d" % [String(def.get(["de", "en"][lang], regel)), int(wirkt[regel].runden)], TRANK_SCHILD + String(ding), int(wirkt[regel].runden),
+				Wirkzeichen.trank_zeichen(regel)])
 	return out
 
 
@@ -3507,7 +3525,6 @@ func _traenke(id: Variant) -> Array:
 ## aus; die Leisten weichen den Ansagen, die Ansagen den Leisten
 func _draw_statuses(sr: Rect2) -> void:
 	var k = kampfort
-	var fs := sp(11)
 	var gap := 4 * dp
 	placed_status.clear()
 	placed_status_of.clear()
@@ -3525,7 +3542,6 @@ func _draw_statuses(sr: Rect2) -> void:
 		var zs := _status_chips(id)
 		if zs.is_empty():
 			continue
-		var chips: Array = zs[0]
 		var width: float = zs[1]
 		var h: float = zs[2]
 		var foot := _foot(fig)
@@ -3555,28 +3571,9 @@ func _draw_statuses(sr: Rect2) -> void:
 				break
 		placed_status.append(row)
 		placed_status_of.append(id)
-		_status_row(row, chips, h, fs, gap)
-
-
-## die Schilder einer Zeile ab [row]; 563 A, B im Stil der Ansage
-func _status_row(row: Rect2, chips: Array, h: float, fs: int, gap: float) -> void:
-	for c in chips:
-		var r := Rect2(row.position.x, row.position.y, c[1], h)
-		status_rects.append([r, c[3]])
-		if zustand_563 != "":
-			# wie die Ansage (_draw_intents): schwarz, Rand in der Farbe, Schrift etwas heller, damit Dunkelrot auf Schwarz lesbar bleibt
-			var c2: Color = c[2]
-			if c[3] == "BLEED":
-				c2 = c2.lightened(ROT_HELLER_563)     # 563 A (Chef 08.11., 13:09: „mit hellerem Rot“)
-			_chip(r, Color(0, 0, 0, 0.85), c2, 1.0)
-			overlay.draw_string(font, Vector2(r.position.x + 5 * dp, r.position.y + h * 0.76), c[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, c2.lerp(Color.WHITE, 0.3))
-		else:
-			overlay.draw_rect(r, c[2])
-			overlay.draw_rect(r, Color(0, 0, 0, 0.8), false, maxf(1.0, dp))
-			# Prüfer: Weiß auf Gelb und hellem Grün zu schwach; auf hellen Farben schwarz
-			var ink: Color = Color.BLACK if c[2].get_luminance() > 0.45 else Color.WHITE
-			overlay.draw_string(font, Vector2(r.position.x + 5 * dp, r.position.y + h * 0.76), c[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
-		row.position.x += c[1] + gap
+		# Chef 26.12.: Zeichen statt Wörter; die ganze Zeile ist die Tippfläche der Figur (_status_tip)
+		Wirkzeichen.male(overlay, self, row.position, zs[0])
+		status_rects.append([row, "", id])
 
 
 const NAMES_MS := 3000     # SkirmishScreen NAMES_MS

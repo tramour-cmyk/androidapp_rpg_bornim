@@ -1,0 +1,23 @@
+{
+ "_": "Wirkung-Anzeige im Kampf (Chef 26.12., Daumen auf Telegram zu „Unten bleibt die Zeile mit plus drei. Oben bleibt bis dahin ein kleines Zeichen je Gegner, danach wird die Arena sauber“). gegner_zeichen: false nimmt die Zeichen an den Gegnern aus der Arena, sobald die sichtbaren Effekte an der Figur tragen. trank_zeichen: Linienzeichen je Kampftrank (Regelname aus werte.json kampftraenke). rang: was in der einen Zeile vorn steht (kleiner zuerst, danach die kürzeste Restdauer); nicht genannte Wirkungen haben rang_sonst. Maße in dp.",
+ "gegner_zeichen": true,
+ "trank_zeichen": {
+  "Steinhaut": "STEIN",
+  "Berserkertrank": "AXT"
+ },
+ "rang": {
+  "STUN": 0,
+  "BURN": 1,
+  "POISON": 1,
+  "BLEED": 1
+ },
+ "rang_sonst": 2,
+ "zeichen_dp": 18,
+ "zeile_dp": 24,
+ "rand_dp": 4,
+ "luecke_dp": 3,
+ "wechsel_dp": 9,
+ "ecke_dp": 6,
+ "rund_dp": 5,
+ "schrift_sp": 13
+}
