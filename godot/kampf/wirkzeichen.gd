@@ -260,6 +260,15 @@ static func male(c: CanvasItem, ui: Variant, pos: Vector2, l: Array) -> void:
 		c.draw_line(pos + s + Vector2(0, 2.0 * ui.dp), pos + s + Vector2(0, hoch(ui) - 2.0 * ui.dp), ui.RIM, maxf(1.0, 0.8 * ui.dp))
 
 
+## Knopf, der niedriger aussieht, als seine Tippfläche ist (Entwurf, Chef 26.12.: Kerben und Schaltflächen niedriger): die Fläche
+## reicht oben und unten um [ueber] px über den Knopf hinaus, in die Lücken der Reihen
+class Tippknopf extends Button:
+	var ueber := 0.0
+
+	func _has_point(p: Vector2) -> bool:
+		return Rect2(0.0, -ueber, size.x, size.y + 2.0 * ueber).has_point(p)
+
+
 ## die feste Zeile im Kasten von Held und Gefährte: immer gleich hoch, auch leer, damit nichts springt, wenn eine Wirkung kommt oder
 ## geht (kampf_ui.panel_passt stellt sonst die Kamera neu); die ganze Zeile ist eine Tippfläche und erklärt alle Wirkungen
 class Zeile extends Control:

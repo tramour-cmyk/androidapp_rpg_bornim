@@ -20,11 +20,15 @@
  },
  "rang_sonst": 2,
  "zeichen_dp": 18,
- "zeile_dp": 24,
+ "zeile_dp": 24.5,
  "rand_dp": 4,
  "luecke_dp": 3,
  "wechsel_dp": 9,
  "ecke_dp": 6,
  "rund_dp": 5,
- "schrift_sp": 13
+ "schrift_sp": 13,
+ "_platz": "Entwurf (Chef 26.12., im Chat: „spar doch lieber in den 2 oder 3 weiteren Reihen unten Platz ein … Kerbenhöhe kleiner und die Schaltflächenhöhen kleiner“): die Zeile der Zeichen kostet Höhe, die Reihen darunter geben sie zurück. knopf_sicht_dp: sichtbare Höhe der Kerbfelder und Knöpfe der drei Reihen; knopf_tipp_dp: ihre Tippfläche (Mindestmaß DESIGN-STIL), sie reicht je zur Hälfte in die Lücke darüber und darunter. spalte_luecke_dp: Abstand zwischen Zierlinie, Bericht, Linien, Gruppe und Befehlen.",
+ "knopf_sicht_dp": 42,
+ "knopf_tipp_dp": 48,
+ "spalte_luecke_dp": 4
 }

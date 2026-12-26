@@ -197,7 +197,7 @@ func _ready() -> void:
 	# the scene ends above the box: when the box takes its real height, the camera fits again (Lauf 11: Helden verdeckt)
 	panel.resized.connect(panel_passt)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", int(6 * dp))
+	col.add_theme_constant_override("separation", int(Wirkzeichen.wert("spalte_luecke_dp") * dp))
 	panel.add_child(col)
 	zier_833 = Spielstaende.zier()     # 833 A: oben die Zierlinie der Schirme statt des Rahmens
 	col.add_child(zier_833)
@@ -1489,6 +1489,20 @@ func _kerb_leiste(f: Variant, matt: bool, reach: Array) -> void:
 	if plan:     # mehr Abstand zwischen Abbrechen und Bestätigen gegen Fehltipps
 		ru.add_theme_constant_override("separation", int(24 * dp))
 	orders.add_child(ru)
+	# Entwurf (Chef 26.12.): die drei Reihen sehen niedriger aus und geben der Zeile der Zeichen ihre Höhe zurück; getippt wird
+	# weiter auf dem Mindestmaß, die Fläche reicht in die Lücken (Wirkzeichen.Tippknopf)
+	var sicht: float = Wirkzeichen.wert("knopf_sicht_dp") * dp
+	for reihe: Node in orders.get_children():
+		for b: Node in reihe.get_children():
+			if b is Button:
+				var meta := {}
+				for mk: StringName in b.get_meta_list():
+					meta[mk] = b.get_meta(mk)
+				b.set_script(Wirkzeichen.Tippknopf)
+				for mk: StringName in meta:
+					b.set_meta(mk, meta[mk])
+				b.custom_minimum_size.y = sicht
+				b.ueber = maxf(0.0, (Wirkzeichen.wert("knopf_tipp_dp") * dp - maxf(sicht, b.get_combined_minimum_size().y)) / 2.0)
 
 
 ## ein Feld des Kerbholzes [e] = [Art, fest]: Rahmen wie eine Kerbe am Holz, links das Zeichen, daneben das Wort; mindestens 48 dp hoch
