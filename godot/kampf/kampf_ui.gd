@@ -1140,7 +1140,7 @@ func _spot_name(s: Vector2i) -> String:
 
 func _build_orders() -> void:
 	# 532: Bericht und Befehle zusammen, so hoch wie jetzt; die Tasche nimmt beides ein, damit der Kasten (und die Kamera) nicht springt
-	var ganz_h: float = (log_box.size.y + 6 * dp if log_box.visible else 0.0) + orders.size.y
+	var ganz_h: float = (log_box.size.y + orders.get_parent().get_theme_constant("separation") if log_box.visible else 0.0) + orders.size.y
 	log_box.visible = true
 	for c in orders.get_children():     # 988: gleich heraus (refresh), sonst ein Bild lang doppelt so hoch
 		orders.remove_child(c)
@@ -1502,7 +1502,8 @@ func _kerb_leiste(f: Variant, matt: bool, reach: Array) -> void:
 				for mk: StringName in meta:
 					b.set_meta(mk, meta[mk])
 				b.custom_minimum_size.y = sicht
-				b.ueber = maxf(0.0, (Wirkzeichen.wert("knopf_tipp_dp") * dp - maxf(sicht, b.get_combined_minimum_size().y)) / 2.0)
+				# höchstens die halbe Lücke: die Flächen zweier Reihen stoßen aneinander, überlappen aber nie
+				b.ueber = clampf((Wirkzeichen.wert("knopf_tipp_dp") * dp - maxf(sicht, b.get_combined_minimum_size().y)) / 2.0, 0.0, orders.get_theme_constant("separation") / 2.0)
 
 
 ## ein Feld des Kerbholzes [e] = [Art, fest]: Rahmen wie eine Kerbe am Holz, links das Zeichen, daneben das Wort; mindestens 48 dp hoch

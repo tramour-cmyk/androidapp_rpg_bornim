@@ -5,7 +5,7 @@ extends "res://tests/am_zug_565.gd"
 # (1) Das Erklärfenster mit allen Wirkungen bleibt unter der Kopfzeile (kampf_ui.oben_frei) und über den Schaltern; passt der Text
 #     nicht, rollt er zeilenweise bis zur letzten Zeile (kampf_ui.tip_rolle).
 # (2) Die Zeichen der Gegner liegen in Ruhe auf keiner Ansage und nicht aufeinander.
-# (3) Die Zeile im Kasten läuft auch mit zweistelligem „+N“ nicht über, und nichts fehlt.
+# (3) Die Zeile im Kasten läuft auch mit zweistelligem „+N“ nicht über, und nichts fehlt; sie ist so hoch wie bei Schrift 1,0.
 # (4) Ein Gefallener trägt keine Zeichen mehr.
 # (5) Rechte Maustaste und Mausrad öffnen das Erklärfenster nicht, die linke Taste öffnet es.
 # Zeilen „WIRKGROSS …“, Exit 1 bei Fehler. Aufruf im Ordner godot: --headless --fixed-fps 30 -s res://tests/wirkung_gross.gd
@@ -110,7 +110,13 @@ func _lauf() -> void:
 	m.find("merc").auto = true
 	for i in 10:
 		await process_frame
-	_pruef(Wirkzeichen.hoch(ui) > 26 * ui.dp, "große Schrift: Zeilenhöhe %.1f px über dem alten festen Schritt %.1f px" % [Wirkzeichen.hoch(ui), 26 * ui.dp])
+	# Bello 26.12., 19:35 (Entwurf vom Chef abgenommen): die Zeile wächst nicht mehr mit der Schrift, sonst verliert die Szene Höhe;
+	# die Zahl wächst, soweit sie mit ihrem Rand in die Zeile passt (vorher: Zeile höher als der feste Schritt)
+	var zahl: int = Wirkzeichen.schrift(ui)
+	var klein: int = int(ui.sp(Wirkzeichen.wert("schrift_sp")) / FAKTOR)
+	_pruef(is_equal_approx(Wirkzeichen.hoch(ui), Wirkzeichen.wert("zeile_dp") * ui.dp) and zahl > klein
+		and zahl * Wirkzeichen.wert("zahl_hoch") + Wirkzeichen.wert("rand_dp") * ui.dp <= Wirkzeichen.hoch(ui),
+		"große Schrift: Zeilenhöhe %.1f px wie in der Regeldatei, die Zahl wächst von %d auf %d px und passt hinein" % [Wirkzeichen.hoch(ui), klein, zahl])
 	# (2) Gegner mit je zwei Wirkungen
 	var paare: Array = [{"BLEED": 3, "STUN": 1}, {"BURN": 2, "BLEED": 2}, {"POISON": 3, "SLOW": 2}]
 	var nr := 0

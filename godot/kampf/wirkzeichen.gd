@@ -140,13 +140,15 @@ static func mal(c: CanvasItem, art: String, o: Vector2, gr: float, farbe: Color,
 		c.draw_circle(o + p * s, 1.4 * s, farbe)
 
 
+## Schrift der Zahl: wächst mit der Schriftgröße des Spielers, aber nur so weit, wie sie in die Zeile passt (Bello 26.12., 19:35:
+## die Zeichen bleiben gleich groß, die Zeile wächst nicht mit, sonst verliert die Szene bei großer Schrift ihre Höhe)
 static func schrift(ui: Variant) -> int:
-	return int(ui.sp(wert("schrift_sp")))
+	return mini(int(ui.sp(wert("schrift_sp"))), int((hoch(ui) - wert("rand_dp") * ui.dp) / wert("zahl_hoch")))
 
 
 ## Höhe einer Zeile
 static func hoch(ui: Variant) -> float:
-	return maxf(wert("zeile_dp") * ui.dp, schrift(ui) * 1.25 + wert("rand_dp") * ui.dp)
+	return wert("zeile_dp") * ui.dp
 
 
 ## Breite eines Felds; eine dauerhafte Wirkung (Mars.LASTING) steht ohne Zahl, wie die Schilder bisher

@@ -1,5 +1,5 @@
 {
- "_": "Wirkung-Anzeige im Kampf (Chef 26.12., Daumen auf Telegram zu „Unten bleibt die Zeile mit plus drei. Oben bleibt bis dahin ein kleines Zeichen je Gegner, danach wird die Arena sauber“). gegner_zeichen: false nimmt die Zeichen an den Gegnern aus der Arena, sobald die sichtbaren Effekte an der Figur tragen. trank_zeichen: Linienzeichen je Kampftrank (Regelname aus werte.json kampftraenke). segen_zeichen: Linienzeichen je guter Wirkung aus Zauber oder Kampfhandlung. rang: was in der einen Zeile vorn steht (kleiner zuerst, danach die kürzeste Restdauer); nicht genannte Wirkungen haben rang_sonst. Maße in dp.",
+ "_": "Wirkung-Anzeige im Kampf (Chef 26.12., Daumen auf Telegram zu „Unten bleibt die Zeile mit plus drei. Oben bleibt bis dahin ein kleines Zeichen je Gegner, danach wird die Arena sauber“). gegner_zeichen: false nimmt die Zeichen an den Gegnern aus der Arena, sobald die sichtbaren Effekte an der Figur tragen. trank_zeichen: Linienzeichen je Kampftrank (Regelname aus werte.json kampftraenke). segen_zeichen: Linienzeichen je guter Wirkung aus Zauber oder Kampfhandlung. rang: was in der einen Zeile vorn steht (kleiner zuerst, danach die kürzeste Restdauer); nicht genannte Wirkungen haben rang_sonst. zahl_hoch: Zeilenhöhe der Zahl je Schriftgröße; die Zahl wächst mit der Schrift des Spielers nur, bis sie mit rand_dp die Zeile füllt. Maße in dp.",
  "gegner_zeichen": true,
  "trank_zeichen": {
   "Steinhaut": "STEIN",
@@ -27,6 +27,7 @@
  "ecke_dp": 6,
  "rund_dp": 5,
  "schrift_sp": 13,
+ "zahl_hoch": 1.25,
  "_platz": "Entwurf (Chef 26.12., im Chat: „spar doch lieber in den 2 oder 3 weiteren Reihen unten Platz ein … Kerbenhöhe kleiner und die Schaltflächenhöhen kleiner“): die Zeile der Zeichen kostet Höhe, die Reihen darunter geben sie zurück. knopf_sicht_dp: sichtbare Höhe der Kerbfelder und Knöpfe der drei Reihen; knopf_tipp_dp: ihre Tippfläche (Mindestmaß DESIGN-STIL), sie reicht je zur Hälfte in die Lücke darüber und darunter. spalte_luecke_dp: Abstand zwischen Zierlinie, Bericht, Linien, Gruppe und Befehlen.",
  "knopf_sicht_dp": 42,
  "knopf_tipp_dp": 48,
