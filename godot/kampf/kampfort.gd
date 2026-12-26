@@ -346,6 +346,9 @@ func _exit_tree() -> void:
 	if worker and worker.is_started():
 		ring_sem.post()
 		worker.wait_to_finish()
+	if mars != null:
+		mars.listener = Callable()
+		mars.ebene = null
 
 
 # ---------------------------------------------------------------- world: ground, light, camera, ink
@@ -2273,7 +2276,9 @@ func _play_say(e: Dictionary) -> void:
 	if OS.get_environment("DBGPL") != "" and absf(clock_ms / 1000.0 - float(OS.get_environment("DBGPL"))) < 4.0:
 		print("PL %.1f actor %s cue %s text %s places %s" % [clock_ms / 1000.0, e.actor, e.cue, String(e.text).left(50), e.places])
 	var vor_gl: Dictionary = shown.get("gl", {}) if shown is Dictionary else {}
-	shown = e
+	var vor_hp: Dictionary = e.duplicate()
+	vor_hp["hp"] = before
+	shown = vor_hp
 	if ui != null:
 		ui.ring_folge(e)     # 785.12: „Gut“ allein bei Fehlschlag, Antwort der Klasse unter dem Urteil
 	# 930.7 (DESIGN-GLUT.md 8): Kerben der Meldung (Blitz, Verstreichen, Vertiefen); die Stichworte des Kerbensystems ohne Zeile
@@ -2281,6 +2286,7 @@ func _play_say(e: Dictionary) -> void:
 	if ui != null and ui.kerbe != null:
 		ui.kerbe.meldung(vor_gl, e)
 	if e.text == "" and e.cue != null and String(e.cue).begins_with("KERBE_"):
+		shown = e
 		ui.refresh()
 		# 2188.4 (C, Testbuild 306.1: die Wiedergänger schlugen von ihrem Startplatz aus): die Schritte der Ebene, die mit einem
 		# Stichwort des Kerbensystems kommen, spielt das Bild jetzt (vorher fielen sie hier weg, die Figur blieb stehen)
@@ -2510,6 +2516,7 @@ func _play_say(e: Dictionary) -> void:
 		if not akt_kontakt:
 			get_tree().create_timer(lands / 1000.0).timeout.connect(zeige_cb)
 	else:
+		shown = e
 		_zeigen(e)
 	# 399.3: Klang der Meldung wie MarsSound.kt, der Treffer, wenn er im Bild landet (nur mit dem Autoload Klang der Spielfassung)
 	var klang = get_node_or_null("/root/Klang")
@@ -2551,7 +2558,8 @@ func _play_say(e: Dictionary) -> void:
 			var wt: Array = figures[actor].ebene_wehr if art in ["nah", "sprung"] and figures.has(actor) else []
 			if wt.size() >= 2 and String(wt[0]) != "" and e.hp[id] > 0 and figures[id].blockt():
 				figures[id].wehr_gegen = figures[actor]
-				figures[id].abwehr(lands, art, Vector3.INF, false, false, String(wt[0]), figures[actor].vorstoss_ab_ms)
+				var von_w: Vector3 = to_global(figures[actor].angriff_von) if figures[actor].angriff_von != Vector3.INF else figures[actor].global_position
+				figures[id].abwehr(lands, art, von_w, false, false, String(wt[0]), figures[actor].vorstoss_ab_ms)
 			if OS.get_environment("SCHAU_FEHL") != "" and target == id:
 				print("TREFFER %s -> %s: %d Schaden%s, Bild %d + %d ms" % [actor, id, was - e.hp[id], ", Streifer" if bool(e.get("streif", false)) else "", Engine.get_frames_drawn(), lands])
 			# Teil 2: beißt ein Tier einen Helden, ruckt der vom Beißer weg (sturz.json biss_ruck)
@@ -2602,7 +2610,9 @@ func _play_say(e: Dictionary) -> void:
 				print("FEHLWURF %s -> %s: Parade, Bild %d + %d ms" % [actor, id, Engine.get_frames_drawn(), lands])
 		elif target == id and _missed(e) and across:
 			# 438 (Prüfer Film r2: Klinge durch Wolf 2 ohne Treffer): wer ausweicht, ist schon weg, wenn der Hieb ankommt
-			figures[id].dodge(maxi(0, lands - AUSWEICH_VOR_MS) if lunge_ms > 0 and fx == null else lands)
+			var af_d: Variant = figures.get(actor) if actor != null else null
+			var von_d: Vector3 = (to_global(af_d.angriff_von) if af_d.angriff_von != Vector3.INF else af_d.global_position) if af_d != null else Vector3.INF
+			figures[id].dodge(maxi(0, lands - AUSWEICH_VOR_MS) if lunge_ms > 0 and fx == null else lands, "", von_d)
 			if figures.has(actor) and art == "nah":
 				figures[actor].waffe_stoppt("ausweichen", figures[id], lands)
 			if OS.get_environment("SCHAU_FEHL") != "":
@@ -2611,7 +2621,8 @@ func _play_say(e: Dictionary) -> void:
 			var wt: Array = figures[actor].ebene_wehr
 			if wt.size() >= 2 and String(wt[0]) != "" and e.hp[id] > 0 and figures[id].blockt():
 				figures[id].wehr_gegen = figures[actor]
-				figures[id].abwehr(lands, art, Vector3.INF, false, false, String(wt[0]), figures[actor].vorstoss_ab_ms)
+				var von_w: Vector3 = to_global(figures[actor].angriff_von) if figures[actor].angriff_von != Vector3.INF else figures[actor].global_position
+				figures[id].abwehr(lands, art, von_w, false, false, String(wt[0]), figures[actor].vorstoss_ab_ms)
 			if figures[id].fighter.monster == null and _ist_biss(actor, target, lunge_ms, fx):
 				figures[id].ruckt_vom_biss(lands, figures[actor].global_position, figures[actor])
 			if art == "nah":

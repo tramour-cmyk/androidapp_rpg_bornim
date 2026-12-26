@@ -491,9 +491,13 @@ func setze_sitzen() -> void:
 	kopf_dreher = KopfDreher.new()
 	kopf_dreher.vor = vor
 	sk.add_child(kopf_dreher)
+	if feuerhaende: feuerhaende.krug_name = "Klein_Krug_" + String(daten.get("id", ""))   # sein Krug auf dem Tisch (raum.py)
 
 func sitzen(dt: float) -> void:
-	var s := schaut_her(dt)
+	# Chef 25.12., 17:00 (👍 auf Telegram, Nachricht 6124 „Frage zu Borin im Gasthaus“): wer sitzt und eine Sitz-Ruhe hat, schaut erst her, wenn der Held so nah steht wie in
+	# daten/ruhe.json „sitz_ruhe“ je Person „schaut_kacheln“ (sonst trinkt er fast nie im Bild); ohne den Wert wie alle
+	var sr: Dictionary = ruhe_daten().get("sitz_ruhe", {}).get(String(daten.get("person", daten.get("id", ""))), {})
+	var s := schaut_her(dt, int(sr.get("schaut_kacheln", SCHAUT_KACHELN)))
 	var zu := zugewandt_bis > 0 and Time.get_ticks_msec() < zugewandt_bis
 	if zugewandt_bis > 0 and not zu: zugewandt_bis = 0
 	kopf_dreher.ziel = held.global_position + Vector3(0, 1.5, 0) if held and (s or zu) else Vector3.INF
@@ -501,7 +505,6 @@ func sitzen(dt: float) -> void:
 	# W12 (Release-Plan Block A; Chef 23.12., 11:17: Borin soll eine Trinkbewegung bekommen): wer sitzt, zieht ab und zu seine
 	# Sitz-Ruhe (daten/ruhe.json „sitz_ruhe“ je Person: ruhe, pause_s von bis, dauer_s), die Arme macht feuerhaende.gd ueber
 	# „Sitzen“; schaut der Held her oder spricht er, laesst er es. Der Klang haengt an pause (klang.gd _leute_klang)
-	var sr: Dictionary = ruhe_daten().get("sitz_ruhe", {}).get(String(daten.get("person", daten.get("id", ""))), {})
 	if sr.is_empty(): return
 	if s or zu:
 		pause = "Stehen"
@@ -587,6 +590,7 @@ func baue_kauf(info_datei: String) -> bool:
 		feuerhaende = Feuerhaende.new()
 		feuerhaende.name = "Feuerhaende"
 		feuerhaende.koerper = self
+		feuerhaende.rechts_voll = haltung != null and String(haltung.arme.get("R", "")) == "traegt"
 		var bd: Vector2i = {"UP": Vector2i(0, -1), "DOWN": Vector2i(0, 1), "LEFT": Vector2i(-1, 0), "RIGHT": Vector2i(1, 0)}.get(String(daten.get("blick", "DOWN")), Vector2i(0, 1))
 		feuerhaende.feuer = karte.kachel_pos(kachel + bd)   # Garrick: das Feuer liegt eine Kachel in Blickrichtung (abwehr wie 531)
 		hsk.add_child(feuerhaende)
@@ -1743,7 +1747,7 @@ var schaut := false
 var held_still := 0.0                  # s, die der Held schon auf held_still_kachel steht
 var held_still_kachel := Vector2i(-99, -99)
 
-func schaut_her(dt: float) -> bool:
+func schaut_her(dt: float, weit := SCHAUT_KACHELN) -> bool:
 	if held == null or daten.has("tier") or drinnen or not visible or not da: return false
 	var h := held_kachel()
 	if h != held_still_kachel:
@@ -1751,7 +1755,7 @@ func schaut_her(dt: float) -> bool:
 		held_still = 0.0
 	else: held_still += dt
 	var d := h - kachel
-	return d != Vector2i.ZERO and absi(d.x) <= SCHAUT_KACHELN and absi(d.y) <= SCHAUT_KACHELN and held_still < LANGWEILIG
+	return d != Vector2i.ZERO and absi(d.x) <= weit and absi(d.y) <= weit and held_still < LANGWEILIG
 
 # 416.8: dem Helden zuwenden (spiel.gd sprich)
 func wende_zu() -> void:

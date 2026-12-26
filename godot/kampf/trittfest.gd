@@ -32,7 +32,7 @@ func _process_modification_with_delta(delta: float) -> void:
 	if _b.is_empty() and not _knochen(sk):
 		return
 	var anim: AnimationPlayer = figur.anim
-	var gang: bool = anim != null and String(anim.current_animation) in GAENGE and not figur.down
+	var gang: bool = anim != null and figur.visible and String(anim.current_animation) in GAENGE and not figur.down
 	var xs := sk.global_transform
 	var y0: float = figur.global_position.y
 	for i in _b.size():

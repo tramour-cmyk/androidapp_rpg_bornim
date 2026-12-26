@@ -102,6 +102,7 @@ func _ready() -> void:
 	baue_gruppen(netz)
 	baue_zellen(netz)
 	schlagbaum(karte.flaggen.has("barrier_open"))
+	altarsonne(karte.flaggen.has(Geschichte.CHAPTER1_DONE))
 	Messung.schritt("Gruppen, Zellen")
 	var wiese := MeshInstance3D.new()          # Waldboden ausserhalb der Karte: Bodenmaske am Rand fortgesetzt
 	var pm := PlaneMesh.new()
@@ -673,6 +674,10 @@ func zellen_nah(held_pos: Vector3, wer_pos := held_pos) -> void:
 const DURCH_SCHICHT := 1 << 19         # nur fuer die Strahlen; der Held geht nach Karte.begehbar, nicht nach Koerpern
 const DURCH_A := 0.5                   # alt: zusammen halb (Test 0.1.576: 0,2 zu stark; 27e.1: 35 % zu schwach)
 
+# 640: das Sonnenamulett (raum.py „Altar_Sonne“) liegt erst nach Kapitel 1 wieder auf dem Altar, bis dahin ist die Halterung leer
+func altarsonne(da: bool) -> void:
+	for n in find_children("Altar_Sonne", "", true, false): (n as Node3D).visible = da
+
 # 530 (Chef 03.11., 23:40 „Schlagbaum öffnet sich nicht visuell“): der Balken ist zu oder steht offen aufrecht am Pfosten wie alt
 # (MapTownIso.barrier open; dorf.py „Schlagbaum_zu_…“, „Schlagbaum_auf_…“); beim Laden und nach jeder neuen Flagge (spiel.gd flaggen_neu)
 func schlagbaum(offen: bool) -> void:
@@ -680,10 +685,16 @@ func schlagbaum(offen: bool) -> void:
 		var nm := String(n.name)
 		if n is Node3D: (n as Node3D).visible = nm.begins_with("Schlagbaum_auf") == offen
 
+# 29.3 der neue Aushang am Anschlagbrett wie alt (MapTownIso.noticeBoard fresh; dorf.py „Gruppe_brett_…_Zettel“): er hängt, solange
+# etwas Ungelesenes am Brett ist (Auftraege.frisch); spiel.gd zettel_neu
+func zettel(neu: bool) -> void:
+	for n in find_children("Gruppe_brett_*_Zettel", "", true, false):
+		if n is Node3D: (n as Node3D).visible = neu
+
 func baue_gruppen(n: Node) -> void:
 	if n is MeshInstance3D and String(n.name).begins_with("Gruppe_"):
 		var mi := n as MeshInstance3D
-		var key := String(mi.name).trim_suffix("_Glas")
+		var key := String(mi.name).trim_suffix("_Glas").trim_suffix("_Zettel")   # der Zettel verblasst mit seinem Brett
 		# 1423: hohe Felswand der Hoehle (hoehle.py „Gruppe_Wand_…“): halb durchsichtig deckte der dunkle Fels den Helden weiter; sie
 		# oeffnet ein Loch um ihn wie das Laub im Wald (toon cut_*), nur solange sie ihn verdeckt
 		if not gruppen.has(key): gruppen[key] = {"mats": [], "a": 1.0, "ziel": 1.0, "loch": key.contains("Wand_")}
@@ -691,7 +702,7 @@ func baue_gruppen(n: Node) -> void:
 			var m := mi.get_surface_override_material(i) as ShaderMaterial
 			# eigene Kette (Laub am Haus: Efeu, Blumenkasten) bleibt; sonst kommt sie erst beim Ausblenden dazu
 			gruppen[key]["mats"].append({"m": m, "eigen": m.next_pass != null, "kette": null})
-		if not String(mi.name).ends_with("_Glas"):
+		if not String(mi.name).ends_with("_Glas") and not String(mi.name).ends_with("_Zettel"):   # der Zettel zählte sonst doppelt
 			var body := StaticBody3D.new()
 			body.collision_layer = DURCH_SCHICHT
 			body.collision_mask = 0

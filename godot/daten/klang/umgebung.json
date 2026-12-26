@@ -4,7 +4,7 @@
 	"bewegung": {
 		"TAVERN": {
 			"Ruhe_Trinken": [["cup", 0.5, 1.0, 1.5]],
-			"Sitz_Trinken": [["cup", 0.5, 1.0, 2.9]],
+			"Sitz_Trinken": [["cup", 0.5, 1.0, 5.2]],
 			"Wischen": [["wipe", 0.35, 1.0, 0.6]]
 		}
 	},
@@ -22,5 +22,11 @@
 		"klang": "drip",
 		"pause_ms": [1200.0, 2000.0],
 		"pegel_nah": 0.55
+	},
+	"taten_quelle": "Klang zur Tat wie in der alten Fassung (Game.kt Sound.COINS, HEAL, POTION; Chef 26.12.): [Klang, Pegel]; muenzen: Kaufen, Verkaufen, Met, Fleisch, Zimmer; brauen: bei Morwen; heilen: nach jeder Rast und bei Osric. Gedämpft: sonst 0,8, heilen klingt lang und lauter, darum am leisesten",
+	"taten": {
+		"muenzen": ["coins", 0.7],
+		"brauen": ["potion", 0.6],
+		"heilen": ["heal", 0.25]
 	}
 }

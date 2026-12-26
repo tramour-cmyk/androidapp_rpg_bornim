@@ -136,7 +136,7 @@
 		"spaeh_bogen_m": 0.3,
 		"blende_s_je": {
 			"spaehen": 0.8,
-			"trinken_sitz": 0.9,
+			"trinken_sitz": 1.8,
 			"wischen": 0.6,
 			"ruf_hand": 0.35
 		},
@@ -161,6 +161,13 @@
 		"sitz_trinken_vor_m": 0.2,
 		"sitz_trinken_quer_m": 0.03,
 		"sitz_trinken_ellbogen_quer": 0.8,
+		"sitz_krug_greif_anteil": 0.4,
+		"sitz_krug_beuge_grad": 25,
+		"sitz_krug_griff_quer_m": 0.02,
+		"sitz_krug_griff_laengs_m": -0.06,
+		"sitz_krug_mund_tief_m": 0.05,
+		"sitz_krug_mund_vor_m": 0.17,
+		"sitz_krug_kipp": 0.8,
 		"wisch_s": 1.4,
 		"wisch_hoch_m": 0.16,
 		"wisch_vor_m": 0.5,
@@ -193,14 +200,15 @@
 		"Ruhe_Trinken": 0.8
 	},
 	"sitz_ruhe": {
-		"_": "W12: wer sitzt, zieht ab und zu diese Ruhe: pause_s Sekunden dazwischen von bis, dauer_s wie lange",
+		"_": "W12: wer sitzt, zieht ab und zu diese Ruhe: pause_s Sekunden dazwischen von bis, dauer_s wie lange; schaut_kacheln: erst wenn der Held so nah steht (Kacheln), haelt er inne und schaut her (ohne den Wert wie alle Leute, leute.gd SCHAUT_KACHELN)",
 		"borin": {
 			"ruhe": "Sitz_Trinken",
 			"pause_s": [
 				6.0,
 				12.0
 			],
-			"dauer_s": 3.2
+			"dauer_s": 4.1,
+			"schaut_kacheln": 1
 		}
 	}
 }

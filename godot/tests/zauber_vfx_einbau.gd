@@ -57,6 +57,21 @@ func _pruefe_modul() -> void:
 	_gut(not reg.is_empty(), "zauber_cast.json geladen")
 	var vreg: Dictionary = VfxZauberSkript.regel()
 	_gut(not vreg.is_empty(), "vfx_zauber.json geladen")
+	var bh_reg: Dictionary = vreg.get("burning_hands", {}) as Dictionary
+	var bh_sh: Dictionary = bh_reg.get("shader", {}) as Dictionary
+	var bh_keys_ok := true
+	for req_k: String in ["farbe_kern", "farbe_mantel", "farbe_saum", "kern_breite", "kern_deckung", "saum_ab", "staerke", "deckung"]:
+		if not bh_sh.has(req_k):
+			bh_keys_ok = false
+	_gut(bh_keys_ok, "burning_hands.shader Schluessel in vfx_zauber.json vollstaendig")
+	var fan_code: String = (VfxZauberSkript.SH_FAN as Shader).code
+	var fan_rm := ""
+	for fan_ln: String in fan_code.split("\n"):
+		var tr: String = fan_ln.strip_edges()
+		if tr.begins_with("render_mode "):
+			fan_rm = tr
+			break
+	_gut(fan_rm.contains("blend_premul_alpha") and not fan_rm.contains("blend_add"), "vfx_flammenfaecher.gdshader render_mode nutzt blend_premul_alpha (kein blend_add)")
 	for kind: String in ["RAYS", "BURNING_HANDS"]:
 		var zd: Dictionary = Figur.zauber_cast_daten(kind)
 		_gut(not zd.is_empty() and Figur.zauber_cast_pruefe_eintrag(kind, zd), "%s Schluessel in zauber_cast.json vollstaendig" % kind)
@@ -82,6 +97,14 @@ func _pruefe_modul() -> void:
 		var fl_end: float = float(zd["flame_end"]) if nm == "BURNING_HANDS" else 0.0
 		vfx.setup(vk, Vector3(-1.5, 1.15, 0.0), Vector3(1.5, 0.65, 0.0), 42, dur, arr_s, fl_end, 0.0)
 		_gut(vfx.draw_call_estimate == 5, "%s draw_call_estimate == 5 (%d)" % [nm, vfx.draw_call_estimate])
+		if nm == "BURNING_HANDS":
+			var m_main: ShaderMaterial = vfx._mat_main
+			var dk_soll: float = float(bh_sh["deckung"])
+			var dk_ist: float = float(m_main.get_shader_parameter("deckung")) if m_main != null else -1.0
+			var km_arr: Array = bh_sh["farbe_mantel"] as Array
+			var km_soll := Vector3(float(km_arr[0]), float(km_arr[1]), float(km_arr[2]))
+			var km_ist: Variant = m_main.get_shader_parameter("farbe_mantel") if m_main != null else null
+			_gut(m_main != null and absf(dk_ist - dk_soll) < 0.001 and km_ist is Vector3 and (km_ist as Vector3).distance_to(km_soll) < 0.001, "BURNING_HANDS Shader-Parameter aus vfx_zauber.json gesetzt (deckung=%.2f)" % dk_ist)
 		var shadow_lights := 0
 		var shadow_meshes := 0
 		for c: Node in vfx.get_children():

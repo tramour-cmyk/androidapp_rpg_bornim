@@ -388,3 +388,7 @@ Chef 24.12.2026: „Katzenlaute passen. Abgenommen.“ Alle Aufnahmen strikt **C
 | `cat_meow_2` | `cat_mewfood.wav` („Cat Purr & Meow“, Schnitt 0,45–0,92 s, 0,470 s, HP 120 Hz) | Kerzoven, OpenGameArt | CC0 1.0 (geprüft 24.12.2026) | https://opengameart.org/content/cat-purr-meow |
 | `cat_meow_3` | 1478 „Little meow of a cat #8“ (0,798 s, HP 120 Hz) | Joseph Sardin, BigSoundBank | CC0 1.0 (geprüft 24.12.2026) | https://bigsoundbank.com/little-meow-of-a-cat-8-s1478.html |
 | `cat_wake_1` | `cat_mewpurr.wav` („Cat Purr & Meow“, 1,097 s, HP 90 Hz / TP 4500 Hz, leise) | Kerzoven, OpenGameArt | CC0 1.0 (geprüft 24.12.2026) | https://opengameart.org/content/cat-purr-meow |
+
+## Eigene Klänge (Synthese, keine fremde Aufnahme)
+
+Die 27 Kampfklänge `bite_1–3`, `block_1–3`, `crit_1–3`, `hit_pierce_1–3`, `hit_slash_1–3`, `hit_smash_1–3`, `miss_1–3`, `swing_1–3`, `swing_heavy_1–3` (`godot/daten/klang/sfx/*.wav`, mit Raumfassungen unter `godot/daten/klang/raum/`) sind eigene, synthetisch erzeugte Klänge und stammen aus keiner fremden Aufnahme (siehe `godot/tests/klang_test.gd`, „Kampfklang“). Nachgetragen am 26.12.2026 nach Geminis Abgleich aller Klangdateien mit dieser Liste.

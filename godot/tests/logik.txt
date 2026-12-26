@@ -28,6 +28,7 @@ absicht_1049
 arena_15892
 ebene_2188
 schwung_2012
+querhieb_332_5
 treffer_koerper_438a
 waffen_reichweite_33
 abstand_2170_code
@@ -123,6 +124,8 @@ joystick_1285
 ruhe_kauf_595
 starttexte_540
 zwischenbild_test
+ladebild_bestand
+ladebild_wechsel
 kamin_501
 laden_4169
 spielstaende_529
@@ -182,6 +185,7 @@ groesse_520
 kampforte_493
 halt_872
 varianten_504
+story_k1_texte
 wenden_560
 gang_744
 position_518
@@ -202,6 +206,7 @@ obergrenze_701
 atem_4532
 kerbe_930
 kerbe_regeln
+zweite_waffe
 ebene_faden_2188
 kerbe_arena_2152
 zurueck_raum
@@ -211,6 +216,7 @@ durchbruch_5a
 weg_rand
 deckung_form
 vorschlag_wirkung
+vor_treffer_typ
 kampf_lesbar
 kerbe_bedienung_9307
 film_kerbe_9307
@@ -249,7 +255,16 @@ bossmusik_46
 englisch_49
 schichten_cache_vergleich
 katze_gasthaus_test
+paket_rohdateien
 hund_dorf_test
 kampftraenke_23c
 zauber_vfx_einbau
 npc_stufe4_einbau
+ratten_kampf_333
+balken_zeit_333
+hieb_dreh_2065
+mars_ebene_leck
+flucht_stop_333
+blick_angreifer_333
+rapier_stich_333
+koerper_kasten_334

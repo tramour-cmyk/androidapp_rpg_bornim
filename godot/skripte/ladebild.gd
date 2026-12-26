@@ -121,7 +121,8 @@ shader_type canvas_item;
 uniform vec2 rand = vec2(0.16, 0.2);
 void fragment() {
 	vec2 a = smoothstep(vec2(0.0), rand, UV) * smoothstep(vec2(0.0), rand, 1.0 - UV);
-	COLOR = texture(TEXTURE, UV);
+	// COLOR ist hier schon Bild mal Deckkraft der Blende (Stuttgart 26.12.): vorher stand hier „COLOR = texture(TEXTURE, UV)“, damit
+	// ging die Deckkraft verloren und das Bild stand voll über der schon sichtbaren Welt, bis die Blende wegfiel
 	COLOR.rgb *= a.x * a.y;
 }
 """

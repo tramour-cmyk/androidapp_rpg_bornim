@@ -478,6 +478,12 @@ func stimme(id: String, ruf: String, elite := false, pegel := 0.8) -> void:
 	effekt("%s_%s" % [st.stimme, ruf], pegel, tempo)
 
 
+## Klang zu einer Tat des Helden (umgebung.json „taten“): Kaufen, Brauen, Rasten
+func tat(was: String) -> void:
+	var t: Array = umgebung.get("taten", {}).get(was, [])
+	if not t.is_empty(): effekt(String(t[0]), float(t[1]))
+
+
 ## 4.7 (Vorgang 18, Stimmen der Gegner): der Ruhelaut des Monsters [id] (idle_<stimme>_1–3, tools/klang/ruhe.py), mit dem Tempo
 ## seiner Stimme (Grimmzahn tiefer als die Wölfe); [nr] eine bestimmte Fassung, -1 zufällig. Für jede Art aus kampfklang.json
 ## „stimme“, nicht nur den Wolf
@@ -1138,8 +1144,8 @@ const TIERLAUT := {
 	# Hund (Auftrag 23, 24.12.): Bellen als seltener Ruf und bei Annäherung, Hecheln (180 Hz-HP) leise beim Stehen und nach Gehen,
 	# Winseln selten, Knurren nur nachts oder wenn der Held im Hörbereich rennt (kein Schnüffeln)
 	"hund": {
-		"stehen": ["dog_pant", 0.13, 5000.0, 11000.0],
-		"nach_gehen": ["dog_pant", 0.11, 0.25],
+		"stehen": ["dog_pant", 0.05, 5000.0, 11000.0],
+		"nach_gehen": ["dog_pant", 0.04, 0.25],
 		"ruf": ["dog_bark", 0.28, 45000.0, 90000.0],
 		"winseln": ["dog_whine", 0.18, 60000.0, 120000.0],
 		"knurren": ["dog_growl", 0.30, 12000.0, 26000.0, 8000.0],

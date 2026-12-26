@@ -53,6 +53,9 @@ on:
       release_fassung:
         description: "Release-Bau 622: Fassung, die der Store zeigt, nur Ziffern und Punkte; die Laufnummer kommt dahinter"
         default: ""
+      ladebild:
+        description: "Ladeblenden neu aufnehmen (Chef 26.12.): ja = alle Ansichten aus tools/ladebild/ansichten.json; Namen mit Komma = nur diese. Tafeln alt gegen neu als Artefakt ladeblenden, baut nichts ein"
+        default: ""
 
 # 894: mehrere Pushes auf einen Testbuild hintereinander, es baut nur der neueste (von Hand gestartete Läufe bleiben)
 concurrency:
@@ -60,6 +63,13 @@ concurrency:
   # 1716 (Chef 18.11., 22:29: „wie kann hier einfach irgendjemand was neu einmischen und dann fängt alles wieder von vorne an?“):
   # auf dem Buildzweig bricht ein neuer Push den laufenden Bau nicht ab, er wartet; Teamzweige wie bisher
   cancel-in-progress: ${{ github.event_name == 'push' && !startsWith(github.ref, 'refs/heads/claude/build-') && github.ref != 'refs/heads/main' }}
+
+# Bello 26.12.: so viele Tage bleiben APK und Bilder liegen (vorher alle 90, 473 GB lagen bei GitHub); den Testbuild fürs Handy
+# erkennt der Schritt „Name des APK“ (build-<n>). Die Messung „bildrate“ behält die Vorgabe des Repos
+env:
+  TAGE_ARBEITSLAUF: "5"          # APK gewöhnlicher Läufe (98 % der Größe)
+  TAGE_ARBEITSLAUF_BILDER: "30"  # ihre Bilder, Belege für liegende Vorgänge
+  TAGE_TESTBUILD: "90"   # mehr lässt GitHub hier nicht zu
 
 jobs:
   # 1765 (Build-Kette 4, Chef 19.11., 22:05: „Nach jedem Merge ein Kerntestlauf auf main“): Godot-Logiksatz wie tools/t logik,
@@ -888,6 +898,7 @@ jobs:
           grep -q " EVADED" $RUNNER_TEMP/ring949_film.log && echo "RING949 Filmuhr gut" || { echo "RING949 Filmuhr FALSCH: kein Ausweichen mit langsamer Uhr"; grep -E "SCRIPT ERROR|Hieb" $RUNNER_TEMP/ring949_film.log | head || true; false; }   # 949 tests/sollbild_784.gd
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/ruhe_1007.gd 2>&1 | grep -E "RUHE1007|SCRIPT ERROR"   # 1007 Monster der Karte mit Ruhebewegung, Ruhelaut nur nah
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/ruf_geste_w6.gd 2>&1 | grep -E "^(gut|FEHLER|RUFGESTEW6|ohne)|SCRIPT ERROR"   # W6 wer Neues hat, hebt zum Zeichen die Hand
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/aldric_stab.gd 2>&1 | grep -E "^(gut|FEHLER|ALDRICSTAB|ohne)|SCRIPT ERROR"   # wer „traegt“ hat, hält sein Ding: Aldrics Stab im Stehen, Gehen und Rufen
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/schenke_w12.gd 2>&1 | grep -E "^(gut|FEHLER|SCHENKEW12|ohne)|SCRIPT ERROR"   # W12 Borin hebt im Sitzen den Becher, Klang an derselben Ruhe
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/tresen_w12.gd 2>&1 | grep -E "^(gut|FEHLER|TRESENW12|ohne)|SCRIPT ERROR"   # W12 Rowena steht am Tresen, der Lappen liegt beim Wischen auf der Platte
           set -o pipefail; SEEDS=1,2 timeout 300 ~/godot/godot --headless --path . -s res://tests/schalter_1024.gd 2>&1 | grep -E "^(gut|FALSCH)|SCHALTER1024|SCRIPT ERROR"   # 1024 t278.8 Schalter nie unter dem Kasten, auch wenn er im Zug wächst
@@ -904,6 +915,10 @@ jobs:
           set -o pipefail; HERO=CLERIC MERC=FIGHTER GEGNER=RATS SEEDS=1,2,3,4,5,6 timeout 600 ~/godot/godot --headless --path . -s res://tests/ruhe_863.gd 2>&1 | grep -E "^(gut|FALSCH)|RUHE863|SCRIPT ERROR"   # 863 t277.14 keine Ratte weicht in eine andere (Kaufratte; Seed 1 war rot)
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/wurf_935.gd 2>&1 | grep -E "^(gut|FEHLER)|^  [A-Z]|WURF935|SCRIPT ERROR"   # 935 Flasche im Bogen
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/kampftraenke_23c.gd 2>&1 | grep -E "FEHLER|TRAENKE23C|SCRIPT ERROR"   # 2.3c Steinhaut und Berserkertrank wirken im Kampf wie in der Simulation (Mainz 24.12.)
+          set -o pipefail; timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/wirkung_anzeige.gd 2>&1 | grep -E "WIRKUNG|SCRIPT ERROR"   # Chef 25.12. (t333 Punkt 4): wirkende Kampftränke stehen mit Runden bei den Zuständen
+          set -o pipefail; timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/wirkung_gross.gd 2>&1 | grep -E "WIRKGROSS|SCRIPT ERROR"   # Gegenlesen 26.12.: Wirkung-Anzeige bei Schriftfaktor 2,0 mit acht und fünfzehn Wirkungen (Erklärfenster in Grenzen und rollbar, „+N“ zweistellig, Gefallene, nur linke Taste)
+          set -o pipefail; timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/wirkung_tipp.gd 2>&1 | grep -E "WIRKTIPP|SCRIPT ERROR"   # Chef 26.12. (Entwurf abgenommen): die drei Reihen sehen niedriger aus, Tippfläche bleibt 48 dp, nichts überlappt
+          set -o pipefail; TIPP_FAKTOR=2.0 timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/wirkung_tipp.gd 2>&1 | grep -E "WIRKTIPP|SCRIPT ERROR"   # dasselbe bei Schrift 2,0
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/bausteine_806.gd 2>&1 | grep -E "^(gut|FEHLER)|BAUSTEINE806|SCRIPT ERROR"   # 806 Kampf messen, kein Bodennebel
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/ansage_597.gd 2>&1 | grep -E "ANSAGE597|FEHLER|SCRIPT ERROR"   # 597 t268.21 Ansage der Wölfe im Bild
           # ansage_946 läuft nach „909“ einzeln bei freier CPU (Grenze 480 unverändert)
@@ -927,6 +942,10 @@ jobs:
           set -o pipefail; BOGEN_WER=spaeher timeout 300 ~/godot/godot --headless --fixed-fps 30 --path . -s res://tests/bogenschuss_332.gd 2>&1 | grep -E "^(FEHLER|übersprungen)|BOGENSCHUSS332|SCRIPT ERROR"   # t332.9 Goblin-Späher: sein Pfeil fliegt am Bogen los
           set -o pipefail; KLASSE=FIGHTER SOELDNER=FIGHTER GEGNER=GOBLINS SAAT=1 BILDER=1200 timeout 180 ~/godot/godot --headless --path . --fixed-fps 60 -s res://tests/schichten_cache_vergleich.gd 2>&1 | grep -E "CACHE_VERGLEICH|CACHE_DIFF|FEHLER|SCRIPT ERROR"   # Schichten-Cache gegen frisch + SkeletonModifier3D-Liste
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/npc_stufe4_einbau.gd 2>&1 | grep -E "NPC_STUFE4_EINBAU|FEHLER|SCRIPT ERROR"   # normierte Stufe-4-NPCs (fertig: true), ohne Kaufdaten übersprungen
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/ratten_kampf_333.gd 2>&1 | grep -E "RATTEN333|RATTEN_SEED|FEHLER|SCRIPT ERROR"   # 333.1 Rattenkampf: einheitliche Kapsel, Schließschritt, kein Zuck-Loop
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/balken_zeit_333.gd 2>&1 | grep -E "BALKEN333|HP_TRANSITION|FEHLER|SCRIPT ERROR"   # 333.1b Lebensbalken-Timing: shown.hp bleibt bis Aufschlag auf before
+          set -o pipefail; timeout 120 ~/godot/godot --headless --fixed-fps 30 --path . -s res://tests/blick_angreifer_333.gd 2>&1 | grep -E "BLICK333|FEHLER|SCRIPT ERROR"   # Testbuild 333 (VORRANG 3): Ausrichtung zum aktuellen Angreifer und Ausweichrichtung
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/rapier_stich_333.gd 2>&1 | grep -E "FEHLER RAPIER333|RAPIER333|SCRIPT ERROR"   # Testbuild 333.5 Rapier-Stich (PIERCING, >= 2 Varianten) + Langschwert ohne Schild Abwechslung gegen Goblins
           set -o pipefail; timeout 200 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/einschlag_6011.gd 2>&1 | grep -E "^(FEHLER|EINSCHLAG6011)|SCRIPT ERROR"   # 601.1 Geschoss trifft den Rumpf, wo der Getroffene zuckt (Jerry)
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/am_zug_565.gd 2>&1 | grep -E "^(FEHLER|AMZUG565)|SCRIPT ERROR"   # 565 A Kasten am Zug
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/schirm_833.gd 2>&1 | grep -E "^(FEHLER|SCHIRM833|Gegnerzug)|SCRIPT ERROR"   # 833 Vorschlag A unterer Kampfschirm
@@ -938,6 +957,7 @@ jobs:
           nebenher zustaende_563 'set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/zustaende_563.gd 2>&1 | grep -E "^(ZUSTAND563|Zustand|Leiste)|SCRIPT ERROR"'   # 563 A Zustände ohne Überlappen
           set -o pipefail; timeout 60 ~/godot/godot --headless --path . -s res://tests/tritt_1040.gd 2>&1 | grep -E "^(TRITT1040|Tritt|FEHLER)|SCRIPT ERROR"   # 1040 Monster der Geschichte tritt beim Wenden, auch wenn es dem Helden folgt
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/zustand_1036.gd 2>&1 | grep -E "^(ZUSTAND1036|Zustand|Aufflackern|Tafel|FEHLER)|SCRIPT ERROR"   # 1036 Zustände an den Figuren wie alt (Brennen, Gift …)
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/koerper_kasten_334.gd 2>&1 | grep -E "^(KOERPER334|gut|FEHLER)|SCRIPT ERROR"   # 334 _koerper_kasten über Knochenkapseln + Unterklemme 0.3 + blood_level()==0 Guard für BLEED
           timeout 300 ~/godot/godot --headless --path . -s res://tests/held_klassen_376.gd 2>&1 | grep -E "HELDKLASSEN|FALSCH|SCRIPT ERROR"   # 376.1
           timeout 600 ~/godot/godot --headless --path . -s res://tests/gang_wahl_1589.gd 2>&1 | tee gang1589.log | grep -E "FEHLER|GANGWAHL [0-9]|SCRIPT ERROR"; grep -qE "^GANGWAHL [0-9]+ Figuren, [0-9]+ Faelle, 0 Fehler" gang1589.log   # 1589.3 Rueckwaerts, Seitschritt, Wahl je Richtung (Sabine)
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/kleid_431.gd 2>&1 | grep -E "^(FEHLER|KLEID431)|SCRIPT ERROR"   # 431h A der Held trägt, was in den Plätzen steht (Tom)
@@ -976,7 +996,7 @@ jobs:
           nebenher 'sim444_870[Grimm]' 'python3 ../tools/sim444/sim.py --ohne-wirtschaft --json $RUNNER_TEMP/sim870_Grimm.json > /dev/null && SIM=$RUNNER_TEMP/sim870_Grimm.json N=200 NUR=Grimm timeout 1680 ~/godot/godot --headless --path . -s res://tests/sim444_870.gd > sim870_Grimm.log 2>&1; r=$?; tail -15 sim870_Grimm.log; grep -E "SCRIPT ERROR" sim870_Grimm.log | head -5; [ $r -eq 0 ] && [ "$(grep -c "SCRIPT ERROR" sim870_Grimm.log)" -eq 0 ]'
           nebenher 'sim444_870[Grak]' 'python3 ../tools/sim444/sim.py --ohne-wirtschaft --json $RUNNER_TEMP/sim870_Grak.json > /dev/null && SIM=$RUNNER_TEMP/sim870_Grak.json N=200 NUR=Grak timeout 1680 ~/godot/godot --headless --path . -s res://tests/sim444_870.gd > sim870_Grak.log 2>&1; r=$?; tail -15 sim870_Grak.log; grep -E "SCRIPT ERROR" sim870_Grak.log | head -5; [ $r -eq 0 ] && [ "$(grep -c "SCRIPT ERROR" sim870_Grak.log)" -eq 0 ]'
           # 1136 (1128 A, für 1054): Regeln des Kampfs, bisher nur in godot-kampf.yml; am Rechner „MARS Regeln: 0 abweichend“, 0 Skriptfehler
-          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/mars_regeln.gd 2>&1 | tee regeln.log | grep -E "^abweich|MARS Regeln|SCRIPT ERROR"; [ "$(grep -c "SCRIPT ERROR" regeln.log || :)" -eq 0 ]
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/mars_regeln.gd > regeln.log 2>&1; r=$?; grep -E "^abweich|^FEHLER|MARS Regeln|SCRIPT ERROR" regeln.log || true; [ $r -eq 0 ] && [ "$(grep -c "SCRIPT ERROR" regeln.log || :)" -eq 0 ]
           # 406a G1 (Jerry): Kampfkamera des Schlussfilms ohne Bild, angeschnittene Figuren je Kampf; meldet nur
           set -o pipefail; MESS=1 TEIL=kampf timeout 900 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/film_406.gd 2>&1 | grep -E "^Film 406|^FEHLER|AUSSERHALB|SCRIPT ERROR"   # Tests sichten: nur Helden mit Schild, sperrend
           nebenher wolf_mess_438 'set -o pipefail; SCHAU_SCHILD=1 SCHAU_709=1 SCHAU_1321=1 timeout 900 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/wolf_mess_438.gd 2>&1 | grep -E "^(— |  |Befunde|Wolf 438|Kampf |438 DIAG|438 GLEIT|Schild |709 (Ziel|Hieb))|SCRIPT ERROR"'   # 900: SCHAU_SCHILD, SCHAU_709, GLEIT bis B1 grün   # 438, 439, 440 (Jerry): Wölfe ohne Gleiten, Reihenfolge, Tod
@@ -985,7 +1005,8 @@ jobs:
           nebenher rand_2071 'set -o pipefail; timeout 900 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/rand_2071.gd 2>&1 | grep -E "^(FEHLER 2071|RAND2071)|SCRIPT ERROR"'   # 2071 A (Chef 29.11., 12:45): kein Teil einer Figur außerhalb des Bilds, alle Probekämpfe (vor dem Bau 6 FEHLER, main 3)
           nebenher blut_treffer_34 'set -o pipefail; timeout 1500 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/blut_treffer_34.gd 2>&1 | grep -E "^(FEHLER|BLUT34 [0-9]|BLUT34 (gut|FEHLER))|SCRIPT ERROR"'   # Auftrag 34 (Chef 24.12.): Blut, Zucken und Zahl im Bild und am Ort der Berührung, auch Stab gegen Skelett (Kassel 24.12.; am Bauserver noch nicht gelaufen)
           nebenher wege_15894 'set -o pipefail; timeout 900 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/wege_15894.gd 2>&1 | grep -E "^(WEGE|FEHLER)|SCRIPT ERROR"'   # 1589.4 Wege der Arena: durch, quer, heran, ruecken, stur, 1526, alle Arten Kapitel 1 (Sokrates 25.11., 23:22); ohne Kaufmodelle grün (26.11.), auch in logik.txt
-          nebenher ablesen_2188 'set -o pipefail; timeout 1800 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/ablesen_2188.gd 2>&1 | grep -E "^ABLESEN2188 ([0-9]|gut|FEHLER)|^FEHLER|SCRIPT ERROR"'   # 2188.4 Abschluss (1) (Chef 07.12., 16:36): das Bild steht nach jedem Zug auf den Punkten der Ebene, alle Probekämpfe, 5 Seeds
+          nebenher 'ablesen_2188[0..66]' 'ABLESEN_VON=0 ABLESEN_BIS=66 timeout 1800 stdbuf -oL ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/ablesen_2188.gd > ablesen_1.log 2>&1; r=$?; grep -E "^ABLESEN2188 ([0-9]|gut|FEHLER)|^FEHLER|SCRIPT ERROR" ablesen_1.log || true; [ $r -eq 124 ] && { echo "ABLESEN2188 FEHLER Zeitüberschreitung (timeout 1800 s, Exit 124)"; grep "^ABLESEN2188 " ablesen_1.log | tail -3 || true; }; [ $r -eq 0 ] && [ "$(grep -c "SCRIPT ERROR" ablesen_1.log || :)" -ne 0 ] && r=1; exit $r'   # 2188.4 Abschluss (1) (Chef 07.12., 16:36): das Bild steht nach jedem Zug auf den Punkten der Ebene, alle Probekämpfe, 5 Seeds (Teil 1/2: Kämpfe 0..66, 11 Gegner)
+          nebenher 'ablesen_2188[66..138]' 'ABLESEN_VON=66 ABLESEN_BIS=138 timeout 1800 stdbuf -oL ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/ablesen_2188.gd > ablesen_2.log 2>&1; r=$?; grep -E "^ABLESEN2188 ([0-9]|gut|FEHLER)|^FEHLER|SCRIPT ERROR" ablesen_2.log || true; [ $r -eq 124 ] && { echo "ABLESEN2188 FEHLER Zeitüberschreitung (timeout 1800 s, Exit 124)"; grep "^ABLESEN2188 " ablesen_2.log | tail -3 || true; }; [ $r -eq 0 ] && [ "$(grep -c "SCRIPT ERROR" ablesen_2.log || :)" -ne 0 ] && r=1; exit $r'   # 2188.4 Abschluss (1): Teil 2/2 (Kämpfe 66..138, 12 Gegner)
           # 593 (Jerry): Ausweichen auch rückwärts (Ratten, Spinne, Grak, Wölfe); meldet, hält noch nicht an
           timeout 600 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/ausweichen_593.gd 2>&1 | grep -E "^(ok|FEHLER|  |AUSWEICHEN593)|SCRIPT ERROR" || true
           # 864 (Jerry): kein Sprung der Gegner auf ihre Plätze, wenn der Held an den Zug kommt; meldet, hält noch nicht an
@@ -1033,6 +1054,7 @@ jobs:
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/brs_472.gd 2>&1 | grep -E "FALSCH|BRS472|SCRIPT ERROR"   # 472 Heldenstufe aus Erfahrung
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/brs_471.gd 2>&1 | grep -E "FALSCH|BRS471|SCRIPT ERROR"   # 471 Fertigkeiten durch Tun (BRS 1.2)
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/kampfuebung_471.gd 2>&1 | grep -E "FALSCH|KAMPFUEBUNG471|SCRIPT ERROR"   # 471 Uebung im Kampf, gutgeschrieben nach dem Sieg
+          set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/sperre_befehlsweg.gd 2>&1 | grep -E "FALSCH|SPERREBEFEHLSWEG|SCRIPT ERROR"   # Befehlsweg und Vorschlag achten die Sperren der Bedienung (Bello 25.12.)
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/uebung_heil_schutz.gd 2>&1 | grep -E "^(ok|FALSCH)|UEBUNGHEILSCHUTZ|SCRIPT ERROR"   # Wundsegen und Bannschild üben Heil- und Schutzmagie (Bello 25.12.)
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/uebung_zauber_treffer.gd 2>&1 | grep -E "FALSCH|UEBUNGZAUBERTREFFER|SCRIPT ERROR"   # jeder Zaubertreffer uebt seine Schule, auch der Funkenpfeil (Bello 25.12.)
           set -o pipefail; timeout 60 ~/godot/godot --headless --path . -s res://tests/textkasten_583.gd 2>&1 | grep -E "FEHLER|TEXTKASTEN583|SCRIPT ERROR"   # 583 ▼ im Rand, Erzähltes schräg (Tom)
@@ -1067,6 +1089,7 @@ jobs:
           set -o pipefail; timeout 240 ~/godot/godot --headless --path . -s res://tests/lage_785_8.gd 2>&1 | tee lage7858.log | grep -E "FEHLER|LAGE7858|SCRIPT ERROR"; grep -q "^LAGE7858 0 Fehler" lage7858.log   # 785.8 Lage auftrag=, unerkundet= (Fund t286.6)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/startwerte_543.gd 2>&1 | grep -E "FEHLER|STARTWERTE|SCRIPT ERROR"   # 543 Startgold, Heiltraenke, Wiederkehrort
           timeout 120 ~/godot/godot --headless --path . -s res://tests/zwischenbild_test.gd 2>&1 | grep -E "FALSCH|ZWISCHENBILD|SCRIPT ERROR"   # 399.1 Intro
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/ladebild_bestand.gd 2>&1 | grep -E "FEHLER|LADEBILDBESTAND|SCRIPT ERROR"   # Ladeblenden: jede Datei da, jede Karte hat ein Motiv
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/wasser_kit_1155.gd 2>&1 | grep -E "FEHLER|WASSER1155|SCRIPT ERROR"   # 1155 Wasser des Kits (Teich klar), ohne Kit unseres
           set -o pipefail; timeout 240 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/bank_1674.gd 2>&1 | grep -E "^gut|FEHLER|BANK1674|SCRIPT ERROR"   # 1674 Leute kommen am stehenden Helden zwischen Bank und Brunnen vorbei
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/markt_saetze_43.gd 2>&1 | grep -E "^gut|FEHLER|MARKT43|SCRIPT ERROR"   # 4.3 drei Saetze je Marktstand
@@ -1194,6 +1217,7 @@ jobs:
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/absicht_1049.gd 2>&1 | grep -E "^FALSCH|ABSICHT1049|SCRIPT ERROR"   # 1049 Absichten je Art aus werte.json gleich der alten Wahl (Jerry)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/ebene_2188.gd 2>&1 | grep -E "^(FALSCH)|EBENE2188|SCRIPT ERROR"   # 2188.2: Ebene rechnet allein, sieben Handlungen mit Kollision und Durchlauf jede Art × 20 Seeds
           set -o pipefail; timeout 240 ~/godot/godot --headless --path . -s res://tests/schwung_2012.gd 2>&1 | grep -E "SCHWUNG2012|SCRIPT ERROR"   # (10) Chef 20.12., 17:11: kein Gegnerhieb geht im ganzen Schwung durch einen Kumpel (jede Waffe gegen alle Figuren, Kampforte des Spiels)
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/querhieb_332_5.gd 2>&1 | grep -E "^(FALSCH)|QUERHIEB3325|SCRIPT ERROR"   # 332.5: Langschwert gegen niedrige Ziele nutzt Dolch_oben (0,63 s), nie Querhieb P1_AttackA; schwung schneidet reicht; waffe_stoppt bei 0,63 s
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/treffer_koerper_438a.gd 2>&1 | grep -E "^TK438A|SCRIPT ERROR"   # 438a Schritt 5 (Chef 11.12., 11:08): jeder Treffer der Ebene endet am Körper, jede Art gegen jeden Helden aus acht Winkeln; ersetzt biss_1284, treffen_709 und die Vorstoß-Fälle von ebene_2188; sperrt
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/waffen_reichweite_33.gd 2>&1 | grep -E "^(FEHLER WAFFEN33|WAFFEN33)|SCRIPT ERROR"   # Auftrag 33: alle Waffen × Gegner erreichbar (insb. Stab vs Skelett & Wiedergänger)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/arena_15892.gd 2>&1 | grep -E "^FALSCH|ARENA15892|SCRIPT ERROR"   # 1589.2 Arena Stufe 1: Ziel je Denkweise, Trägheit, Versperren, Flucht (Moritz)
@@ -1206,6 +1230,7 @@ jobs:
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/merkmale_1488.gd 2>&1 | grep -E "^(gut|FALSCH)|MERKMALE1488|SCRIPT ERROR"   # 1488 Merkmale je Exemplar: Anteil, Faktoren, Bosse und Ockerschleim ohne, Anzeige nach Lesestufe (Jerry)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/kerbe_930.gd 2>&1 | grep -E "^(FALSCH|offen)|KERBE930|SCRIPT ERROR"   # 930.6 Kerbensystem: je Regel ein Kerntest (Tuffy)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/kerbe_regeln.gd 2>&1 | grep -E "^FALSCH|KERBEREGELN|SCRIPT ERROR"   # Regeln des alten Kampfs im Kerbenweg (docs/entwurf/kerben-regeln.md, Berta)
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/zweite_waffe.gd 2>&1 | grep -E "^FEHLER|ZWEITEWAFFE|SCRIPT ERROR"   # Zweite Waffe (Chef 25.12., „B“): Platz im Ausrüstungsbild, Wahl im Kampf, Spielstand, gleiche Grundform (Stuttgart)
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/ebene_faden_2188.gd 2>&1 | grep -E "EBENEFADEN2188|FATAL|SCRIPT ERROR"   # Fund 5 Berta: _sync im Faden der Regeln, finde im Bild, kein Absturz
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/kerbe_arena_2152.gd 2>&1 | grep -E "^(FALSCH|offen)|KERBE2152|SCRIPT ERROR"   # 2152 Kerben in der Arena: Weg in Metern, Antwort im Weg (Katja)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/zurueck_raum.gd 2>&1 | grep -E "^(gut|FALSCH)|ZURUECK|SCRIPT ERROR"   # Raum und Flucht R1, R2: Zurückweichen in der Ebene, frei und gegen Kerben, Rand als Wand, um den Söldner (Raum und Flucht)
@@ -1215,11 +1240,13 @@ jobs:
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/weg_rand.gd 2>&1 | grep -E "^(gut|FALSCH)|WEGRAND|SCRIPT ERROR"   # Wegsuche vom Rand: Figur am Rand findet Wege, Held am Rand zwischen Grimmzahns Wölfen bekommt den Durchbruch (Bello 25.12.)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/deckung_form.gd 2>&1 | grep -E "^(gut|FALSCH)|DECKUNGFORM|SCRIPT ERROR"   # Deckung zur Form des Ziels: Grimmzahns Kopf frei vor dem Helden ist nicht gedeckt, Stamm wirklich dazwischen deckt weiter (Bello 25.12.)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/vorschlag_wirkung.gd 2>&1 | grep -E "^(gut|FALSCH)|VORSCHLAGWIRKUNG|SCRIPT ERROR"   # Vorschlag mit Wirkung: bewirkt der vorgeschlagene Zug nichts, weicht er aus auf Zauber, Platz, Durchbruch; sonst unverändert (Bello 25.12.)
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/vor_treffer_typ.gd 2>&1 | grep -E "^(gut|FALSCH)|VORTREFFERTYP|SCRIPT ERROR"   # Schadensart ohne Wert (Arkanpfeil) auf einen Zombie: kein Skriptfehler in mars.gd _vor_treffer
           set -o pipefail; timeout 120 ~/godot/godot --headless --fixed-fps 30 --path . -s res://tests/kampf_lesbar.gd 2>&1 | grep -E "^LESBAR (FEHLER|[0-9]+ Fehler)|SCRIPT ERROR"   # Kampf lesbar: Planzeilen, Warnung beim Lösen, Namen am Daumen, Tipps der Kerben, Entwürfe verborgen (Kampf lesbar)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/kerbe_bedienung_9307.gd 2>&1 | grep -E "^(FALSCH)|KERBE9307B|SCRIPT ERROR"   # 930.7 Kerbmarken, Vorschau, Daumenmenü ohne Bild (Tuffy)
           set -o pipefail; timeout 180 ~/godot/godot --headless --fixed-fps 30 --path . -s res://tests/film_kerbe_9307.gd 2>&1 | grep -E "^KERBE9307 (FEHLER|Runde [0-9]+ [0-9]|Mittel|[0-9]+ Fehler)|SCRIPT ERROR"   # 930.7 Kerbbedienung durch die Oberfläche: Tipps auf Held, Daumen, Wolf spielen den Zug (Tuffy)
           set -o pipefail; timeout 600 ~/godot/godot --headless --path . -s res://tests/zweikampf_1025.gd 2>&1 | grep -E "^(ok|FALSCH)|ZWEIKAMPF1025|SCRIPT ERROR"   # 1025 ein Kampf zur Zeit, Kampfort danach abgebaut (Jerry)
           set -o pipefail; timeout 600 ~/godot/godot --headless --path . -s res://tests/abnutzung_kampf_35.gd 2>&1 | grep -E "^(ok|FALSCH)|ABNUTZUNGKAMPF35|Ausgang|SCRIPT ERROR"   # 3.5 Abnutzung und Warnung nach einem echten Kampf (Chef 06.12.)
+          set -o pipefail; timeout 600 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/feste_saat.gd 2>&1 | grep -E "^(ok|FALSCH)|FESTESAAT|SCRIPT ERROR"   # Feste Saat (Bello 25.12.): ohne Test würfelt der Kampf frei, mit spiel.probe_saat zweimal derselbe Kampf
           set -o pipefail; timeout 600 ~/godot/godot --headless --path . -s res://tests/welt_548.gd 2>&1 | grep -E "^(gut|FEHLER)|WELT_548|SCRIPT ERROR"   # 548, 1025: Kampf aus der Welt, Bedienung; lief in keinem Bauablauf (Laufnachweis 1128 A)
           set -o pipefail; timeout 400 ~/godot/godot --headless --path . -s res://tests/spinne_494.gd 2>&1 | grep -E "Spinne|SPINNE|FEHLER|SCRIPT ERROR"   # 494 Riesenspinne, drei Häute
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/skelett_506.gd 2>&1 | grep -E "Skelett 506|SKELETT506|FEHLER|RUHE|SCRIPT ERROR"   # 506 Skelette: Regeln, drei Kits; 1006: RUHE (Stellen der Schleife)
@@ -1227,6 +1254,7 @@ jobs:
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/untote_506.gd 2>&1 | grep -E "Untote 506|UNTOTE506|FEHLER|SCRIPT ERROR"   # 506 Wiedergänger, Grabhund: Regeln, Kits, Karte
           set -o pipefail; timeout 200 ~/godot/godot --headless --path . -s res://tests/anmarsch_506_1.gd 2>&1 | tee anmarsch506.log | grep -E "Tempo|FALSCH|ANMARSCH506|SCRIPT ERROR"; grep -q "^ANMARSCH506 0 Fehler" anmarsch506.log   # 506.1 langsame Gegner näher am Helden
           timeout 120 ~/godot/godot --headless --path . -s res://tests/varianten_504.gd 2>&1 | tee varianten504.log | grep -E "FEHLER|VARIANTEN504|SCRIPT ERROR"; grep -q "^VARIANTEN504 0 Fehler" varianten504.log   # 504.1 Gespraeche in Varianten
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/story_k1_texte.gd 2>&1 | grep -E "^FEHLER|STORYK1TEXTE|SCRIPT ERROR"   # Story K1: Aldric nur nach Jorins Auftrag, Gwenna nur mit abgegebenem Ring (Chef 25.12.)
           timeout 300 ~/godot/godot --headless --path . -s res://tests/wald_490.gd 2>&1 | tee wald490.log | grep -E "FEHLER|WALD490|SCRIPT ERROR"; grep -q "^WALD490 0 Fehler" wald490.log   # 490
           timeout 120 ~/godot/godot --headless --path . -s res://tests/teich_509.gd 2>&1 | tee teich509.log | grep -E "FEHLER|TEICH509|SCRIPT ERROR"; grep -q "^TEICH509 gut, 0 Fehler" teich509.log   # 509 Frösche, Libellen am Teich (Ulrich 13.12.)
           timeout 120 ~/godot/godot --headless --path . -s res://tests/katze_gasthaus_test.gd 2>&1 | tee katzegasthaus.log | grep -E "FEHLER|KATZEGASTHAUS|SCRIPT ERROR"; grep -q "^KATZEGASTHAUS gut, 0 Fehler" katzegasthaus.log   # Gasthaus-Katze (Auftrag 14)
@@ -1290,6 +1318,7 @@ jobs:
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/rast_test.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # 390 Rast
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/rennen_auslauf_4164.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # 416.4 Auslauf Rennen zu Gehen
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/schrift_544.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # 544 Alegreya über den Import
+          set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/paket_rohdateien.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # 333.8 Rohdateien: jeder Pfad liegt so im Handy-Paket, wie er gelesen wird (Katze, Schrift der Landkarte)
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/spur_2206.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # 2206 Klingenspur lädt
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/aktion_399.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # 399.1 Aktionsknopf vor jeder Dorftür
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/brett_test.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # 399.1 Anschlagbrett
@@ -1297,6 +1326,8 @@ jobs:
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/knopf_1292.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # 1292 A Wundsegen 2/2
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/lambda_564.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # 564 kein freed Lambda
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/neues_spiel_399.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # 399.1 neues Spiel nach Spielstand
+          export LAUF_PFLICHT=1   # nur hier, nach dem Bau: der Lauf im folgenden Test ist Pflicht. Nicht in dessen Befehlszeile, die uebernimmt tools/t logik in den Kerntest ohne gebaute Teile
+          set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/ladebild_wechsel.gd 2>&1 | grep -E "FEHLER|LADEWECHSEL|SCRIPT ERROR"   # Ladebild beim Gebietswechsel, Lauf durch Tür und Gebiet mit dem gebauten Spiel (im Kerntest nur die Daten, dort „übersprungen“)
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/spielstand_update.gd 2>&1 | grep -E "^(FEHLER|ohne Spiel|im Spiel|gespeichert im Spiel)|SPIELSTANDUPDATE|SCRIPT ERROR"   # Release-Plan K1 Block D: Spielstand vom 11.11. lädt heute, nichts geht verloren (Rostock)
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/rand_kampf_3994.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # 399.4 schwarzes Band im Kampf
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/regeln_390.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # 390 Fertigkeiten, Zustände, Spuren
@@ -1327,8 +1358,12 @@ jobs:
           while read pid n; do wait $pid && rc=0 || rc=$?; echo "── nebenher $n"; cat $NEBEN/$n.log; [ $rc -eq 0 ] || { echo "$STUFE tests/$n.gd: nebenher, Ende $rc" >> $ROT; echo "::error::918 rot ($STUFE) tests/$n.gd"; }; done < $NEBEN/pids
           # Langläufer einzeln nach Pruefsatz/nebenher bei freier CPU (nur Teil 1, Zeitgrenzen unverändert)
           set -o pipefail; timeout 1800 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/dreh_2065.gd 2>&1 | grep -E "^FEHLER 2065|DREH2065|SCRIPT ERROR"   # 2065 Systemfrage zu 1072: jede Art aller Probekämpfe am Gegner, Rumpf zum Ziel auch nach „setzt ein“ (vor dem Bau 51 Fehler bei 175 Stellungen; Dana)
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/hieb_dreh_2065.gd 2>&1 | grep -E "^(FEHLER|HIEBDREH2065)|SCRIPT ERROR"   # 2065 (d) Betrag und Richtung von _hieb_dreh() gegen Daten (waffen_stopp.json, werte.json)
+          set -o pipefail; timeout 180 ~/godot/godot --headless --fixed-fps 30 --path . -s res://tests/dreh_waffen_333.gd 2>&1 | grep -E "^(ok|FEHLER|DREHWAFFEN333)|SCRIPT ERROR"   # rapier_schwenk_333: in Drehen_L/R bleiben beide Arme (WAFFEN_ARME) in SS_IdleCombat@0.0, Rapier/Kriegshammer schwenken nicht durch den Wolf
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/mars_ebene_leck.gd 2>&1 | grep -E "^(FEHLER|MARS_EBENE_LECK)|SCRIPT ERROR"   # Speicherleck Mars<->Ebene (weakref + listener-Closure; vorher +373 Objekte/20 Kämpfe)
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/flucht_stop_333.gd 2>&1 | grep -E "^(FEHLER|FLUCHTSTOP333)|SCRIPT ERROR"   # (a) _flucht_laufen stoppt anim + _process, trittfest beachtet figur.visible
           set -o pipefail; timeout 480 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/ansage_946.gd 2>&1 | grep -E "ANSAGE946|Rand|SCRIPT ERROR"   # 946 Ansage nie unter der Zugleiste (Rand oben, große Schrift); 1453: Lauf 517 257 s, Lauf 524 über 300 s, am Rechner 179 s mit Kaufmodellen, ohne Fehler
-          set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/brs_kampf_478.gd 2>&1 | grep -E "^(ok|FALSCH)|BRS478|SCRIPT ERROR"   # 478 Kampf nach BRS wie sim444
+          set -o pipefail; timeout 600 ~/godot/godot --headless --path . -s res://tests/brs_kampf_478.gd 2>&1 | grep -E "^(ok|FALSCH)|BRS478|SCRIPT ERROR"   # 478 Kampf nach BRS wie sim444 (vorher 300 s, CI bis 271 s / Win 303,6 s)
           # Tests sichten (Chef 08.12., 23:02: „Vulkan-Schritt ja, wenn die Mehrzeit unter 15 min bleibt“): Messungen mit echtem Bild
           # (lavapipe), nach allen anderen Tests, damit der Prozessor frei ist; am Rechner blende kalt 236 s, warm 165 s, dunkel 11 s
           sudo apt-get install -y -qq mesa-vulkan-drivers xvfb > /dev/null 2>&1 || true
@@ -1403,11 +1438,23 @@ jobs:
           [ -f bornim-godot.apk ] && cp bornim-godot.apk "$F"
           echo "APK_DATEI=$F" >> $GITHUB_ENV
           echo "1485: APK im Artefakt heißt $F"
+          # main: eine APK entsteht dort nur beim Start von Hand (kerntest-main sonst), sie zählt als Testbuild. pruefliste.json taugt
+          # nicht als Zeichen: ohne t<n> trägt jeder Lauf die neueste Liste von main
+          TAGE="$TAGE_TESTBUILD"; BILDER="$TAGE_TESTBUILD"
+          case "$B" in
+            build-*) ART="Testbuild erkannt ($B)";;
+            main) ART="von Hand auf main, zählt als Testbuild";;
+            *) TAGE="$TAGE_ARBEITSLAUF"; BILDER="$TAGE_ARBEITSLAUF_BILDER"; ART="gewöhnlicher Lauf, kein Testbuild ($B)";;
+          esac
+          echo "AUFBEWAHREN=$TAGE" >> $GITHUB_ENV
+          echo "AUFBEWAHREN_BILDER=$BILDER" >> $GITHUB_ENV
+          echo "Aufbewahrung: APK $TAGE Tage, Bilder $BILDER Tage, $ART"
       - uses: actions/upload-artifact@v4
         if: ${{ matrix.teil == 'apk' && (!cancelled()) }}
         with:
           name: ${{ env.APK_NAME }}
           path: ${{ env.APK_DATEI }}
+          retention-days: ${{ env.AUFBEWAHREN }}
       # 622 Release-Bau: signiertes AAB aus demselben Stand wie die Test-APK davor (Modelle, Daten und Import liegen schon vor).
       # Nur von Hand (release=ja) und nur, wenn bis hier nichts rot war. Preset „Android Release“ (godot/export_presets.cfg): AAB über
       # den Gradle-Bau von Godot, ohne x86_64; --export-release, darum OS.is_debug_build() falsch und der Testmodus gesperrt
@@ -1572,6 +1619,24 @@ jobs:
           VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json timeout 600 xvfb-run -a -s "-screen 0 1080x2340x24" \
             ~/godot/godot --path . --rendering-driver vulkan --rendering-method mobile --resolution 540x1170 -- --raeume=$GITHUB_WORKSPACE/bilder/raeume 2>&1 | grep -E "SCRIPT ERROR|^BILD|^KAMIN" | cut -c1-300 | tee $GITHUB_WORKSPACE/bilder/kamin501.log || true
           ls -l $GITHUB_WORKSPACE/bilder/raeume
+      # Ladeblenden (Chef 26.12.: „auf Aktualität prüfen“; Bello 26.12., 14:12): die Bilder der Ladeblende aus dem Bau dieses Laufs,
+      # je Ort Tafeln alt gegen neu; eigenes Artefakt, nichts wird eingebaut (das tut aufnehmen.py --einbauen nach der Abnahme)
+      - name: Ladeblenden aufnehmen (nur von Hand mit ladebild=ja oder Namen)
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event.inputs.ladebild != '') }}
+        continue-on-error: true
+        env:
+          LADEBILD: ${{ github.event.inputs.ladebild }}
+        run: |
+          py=python3; [ -x bl/bin/python ] && py=bl/bin/python   # Pillow für die Tafeln
+          nur=""; [ "$LADEBILD" = "ja" ] || nur="--nur=$LADEBILD"
+          timeout 2400 $py tools/ladebild/aufnehmen.py $GITHUB_WORKSPACE/ladeblenden $nur 2>&1 | grep -E "SCRIPT ERROR|^BILD|^LADEBILD|Traceback|Error" | cut -c1-300 | tee $GITHUB_WORKSPACE/ladeblenden.log || true
+          mv $GITHUB_WORKSPACE/ladeblenden.log $GITHUB_WORKSPACE/ladeblenden/ 2>/dev/null; ls -l $GITHUB_WORKSPACE/ladeblenden
+      - uses: actions/upload-artifact@v4
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event.inputs.ladebild != '') }}
+        with:
+          name: ladeblenden
+          path: ladeblenden/
+          if-no-files-found: warn
       # 493 (Jerry): je Kampfort im Wald ein Standbild wie im Spiel (Probekampf Kleriker und Kämpfer gegen das Wolfsrudel), nur bei „493“
       - name: Kampforte Wald (493)
         if: ${{ matrix.teil == 'apk' && (!cancelled() && (contains(github.event.head_commit.message, '493') || (github.event_name == 'workflow_dispatch' && contains(github.ref, '493')))) }}   # von Hand ohne head_commit (Lauf 213: übersprungen); 918 auch nach rot
@@ -1621,6 +1686,7 @@ jobs:
           name: schirm833
           path: bilder/schirm833/
           if-no-files-found: ignore
+          retention-days: ${{ env.AUFBEWAHREN_BILDER }}
       # 499 (Chef 03.11., 07:14): Held im Drehteller mit Grundausruestung je Klasse, Abstand Waffe-Faust und Schild-Ruecken, Bilder
       # 499 Probebild (511; Chef 08.11., 12:41 „Und wie bewegen die sich dann mit beim Gehen?“): mit film=nein Drehteller je Klasse
       # (Stehen) und je Held ein Streifen aus dem Gehfilm (tests/drehteller_film_499.gd, dieselbe Szene); ohne film=nein der Gehfilm
@@ -2731,3 +2797,4 @@ jobs:
           name: bornim-godot-bilder
           path: bilder/
           if-no-files-found: ignore
+          retention-days: ${{ env.AUFBEWAHREN_BILDER }}

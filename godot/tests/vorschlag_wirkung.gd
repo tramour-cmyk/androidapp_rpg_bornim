@@ -171,6 +171,18 @@ func _lage2() -> void:
 		and not bool(r.get("durchbruch", false)) and bool(r["reicht"]),
 		"alt „%s“ mit %s %%, Vorschlag „%s“ mit %s %%, %s Felder" % [_text(roh), r0["treffer"]["chance"], _text(v),
 		(r.get("treffer", {}) as Dictionary).get("chance", "-"), r["felder"]])
+	# 5. (Gemini 25.12., Hinweise a und b): der Zauber ohne eigene Trefferrechnung (Arkanpfeil statt Feuer gegen den Wolf, 705a B) bei
+	# voller Deckung: auch er bekommt einen Platz, und die Deckung zählt von dort, wo der Held nach dem Weg steht
+	s = _stand(["wolf"], LAGE2, ["Z_FUNKEN", "Z_ARKAN"], 20)
+	m = s[0]
+	h = s[1]
+	roh = m.gk.vorschlag_roh(h)
+	v = m.gk.vorschlag(h)
+	r = m.gk.rechnung(h, v)
+	ok("volle Deckung: Platz für den Arkanpfeil", String(roh.get("tun", "")) == "Z_ARKAN" and m.gk.wirkungslos(h, roh)
+		and String(v.get("tun", "")) == "Z_ARKAN" and v.has("hin") and int(r["tun"]) > 0 and bool(r["reicht"]) and not m.gk.wirkungslos(h, v),
+		"alt „%s“ (wirkungslos %s), Vorschlag „%s“ (wirkungslos %s), %s Felder" % [_text(roh), m.gk.wirkungslos(h, roh), _text(v),
+		m.gk.wirkungslos(h, v), r.get("felder", "-")])
 	Ebene.deckung_zur_form = an
 
 

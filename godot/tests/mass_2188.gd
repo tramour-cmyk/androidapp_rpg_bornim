@@ -17,7 +17,7 @@ const KAEMPFE := ["WOLVES", "RATS", "GRIMM", "SPIDER", "SCOUT", "GOBLINS", "KOBO
 const PAARE := [["FIGHTER", "CLERIC"], ["WIZARD", "ROGUE"], ["ROGUE", "WIZARD"], ["CLERIC", "FIGHTER"], ["ROGUE", "WIZARD", "dagger"]]
 const KITS := {"SKELETONS": 3, "WIEDERGAENGER3": 3}
 const ANGRIFFE := ["Biss", "Sprungbiss", "Bisskette", "Hauer", "Hieb", "Stich", "Schlag", "Ansturm", "Klaue", "Stachel",
-	"Prankenhieb", "SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3", "Dolch_oben", "Stab_vor", "Stab_sprung", "P1_AttackA", "P1_AttackB", "P1_AttackC"]
+	"Prankenhieb", "SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3", "Dolch_oben", "Stab_vor", "Stab_sprung", "P1_AttackA", "P1_AttackB", "P1_AttackB_tief", "P1_Stich_kurz", "P1_AttackC"]
 const MAX_PUNKTE := 3000     # Netzpunkte je Fläche (Rechenzeit); Waffen und Schilde haben weniger, ganz gezählt
 var gesehen := {}
 var diag := OS.get_environment("DIAG") != ""
@@ -405,11 +405,11 @@ func _glieder(o) -> Array:
 const BISS_BAHN_BILDER := 8.0
 const GANG_BILDER := 4     # 438a Teil 2: so viele Bilder des Gangs zählen mit ihrer Schnauze zur Spitze des Bisses
 const BISS_BAHN_M := 0.25     # 438a Teil 2: so weit hinter der weitesten Stelle zählt die Schnauze eines Beißers noch zur Spitze
-const STICHE := ["P1_AttackB"]     # Chef 20.12.: nur die letzten STICH_M der Klinge treffen
+const STICHE := ["P1_AttackB", "P1_AttackB_tief", "P1_Stich_kurz"]     # Chef 20.12.: nur die letzten STICH_M der Klinge treffen
 const STICH_M := 0.15
 const NUR_DOLCH := ["Dolch_oben"]     # (9) 170 (Chef 16.12., 16:37): nur Held und Gefährten mit Dolch
 const NUR_STAB := ["Stab_vor", "Stab_sprung"]     # Paderborn 175 C (Chef 17.12., 08:15 „beides genau als Abwechslung“): wer einen Stab führt, nur diese
-const FORM_ANGRIFFE := ["Biss", "Sprungbiss", "Bisskette", "Hauer", "Hieb", "Prankenhieb", "SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3", "Dolch_oben", "Stab_vor", "Stab_sprung", "P1_AttackA", "P1_AttackB", "P1_AttackC"]     # Hauer: Mannheim 16.12. (Wildschwein hatte keine Angriffsform)
+const FORM_ANGRIFFE := ["Biss", "Sprungbiss", "Bisskette", "Hauer", "Hieb", "Prankenhieb", "SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3", "Dolch_oben", "Stab_vor", "Stab_sprung", "P1_AttackA", "P1_AttackB", "P1_AttackB_tief", "P1_Stich_kurz", "P1_AttackC"]     # Hauer: Mannheim 16.12. (Wildschwein hatte keine Angriffsform)
 ## Waffe und Glieder von [o] in der jetzigen Haltung mit gesenkter Klinge; danach steht die Haltung wieder wie vorher
 func _tief(o, sk, lok: Callable, inv: Transform3D) -> Dictionary:
 	var vorher := []
@@ -687,6 +687,8 @@ func _formj(art: String, o, halt: String) -> void:
 			"leib": lok.call((bahn[best][2] as Array).filter(func(c): return float(c[2]) >= KOERPER_AB * s or o.fighter.monster == null), Transform3D.IDENTITY)}
 		if p1:
 			form["angriffe"][hn]["winkel"] = snappedf(rad_to_deg(bw), 0.1)
+			if hn in STICHE:
+				form["angriffe"][hn]["stich"] = true
 		# Theo (Chef 14.12., 20:04: gegen bodennahe Gegner „müssen wir von oben nach unten drauf schlagen“; 595, Chef 11.11., 20:09):
 		# für Held und Gefährten dazu das Bild, in dem die Klinge am tiefsten ist („tief“: t, spitze, leib). Die Ebene rechnet gegen
 		# ein niedriges Ziel damit (ebene.gd _vorstoss_in), das Bild schlägt zu dieser Zeit auf
@@ -707,6 +709,10 @@ func _formj(art: String, o, halt: String) -> void:
 					if y < unten:
 						unten = y
 						ti = i
+				# 332.5: erreicht die Klinge den Boden (y <= 0), zählt dieser erste Bodenaufschlag und nicht späteres Ruhen im Boden
+				# (Dolch_oben Langschwert: 0,63 s bei -0,02 m statt 1,23 s bei -0,16 m)
+				if unten <= 0.0:
+					break
 			if ti >= 0:
 				form["angriffe"][hn]["tief"] = {"t": snappedf(float(bahn[ti][0]), 0.01), "spitze": lok.call(bahn[ti][1], Transform3D.IDENTITY),
 					"leib": lok.call(bahn[ti][2], Transform3D.IDENTITY)}

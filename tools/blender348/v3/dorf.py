@@ -1661,6 +1661,20 @@ def notice(c, r):
         for s in (-1, 1):
             M = Matrix.Translation((p.x, p.y + s * 14, 208)) @ Matrix.Rotation(math.radians(35 * s), 4, 'X')
             box(DORF, (-64, -18, -2), (64, 18, 3), W1, M=M)
+    # 29.3 wie alt (MapTownIso.noticeBoard fresh): der neue Aushang, blass und sauber ueber den alten, leicht schief, mit dunkelrotem
+    # Siegelwachs statt Nagel; eigenes Netz am Brett, gebiet.gd zettel zeigt es, solange etwas Ungelesenes haengt
+    eigenes('Gruppe_brett_%d_%d_Zettel' % (c, r), zettel_neu, p)
+def zettel_neu(p):
+    M = Matrix.Translation((p.x, p.y - 8, 143)) @ Matrix.Rotation(math.radians(-5), 4, 'Y')
+    with use('weiss'):
+        box(DORF, (-17, -2, -26), (17, 0, 26), (1.08, 1.02, 0.86), M=M)
+        for k in range(6):                                      # Schrift: dunkle kurze Striche, die letzte Zeile kuerzer
+            for s in range(5 if k < 5 else 3):
+                if h1(k, s, 29) > 0.15: box(DORF, (-12 + s * 5, -2.4, 4 - k * 4.8), (-8.2 + s * 5, -2, 5.6 - k * 4.8), lin(0x2A2018), M=M)
+        n = 10; siegel = lin(0xA82A1C)
+        rand = [M @ Vector((math.cos(2 * math.pi * k / n) * 6.5 * (0.9 + 0.2 * h1(k, 3, 29)), -2, 16 + math.sin(2 * math.pi * k / n) * 6.5)) for k in range(n)]
+        mitte = M @ Vector((0, -4.5, 16))
+        for k in range(n): add_face(DORF, [rand[k], rand[(k + 1) % n], mitte], siegel)
 def stab(P, a, b, rr, col, n=6):
     """schraeger Stab von a nach b (Halbmesser rr), n Seiten, ohne Kappen"""
     d = (b - a).normalized(); e1 = d.orthogonal().normalized(); e2 = d.cross(e1)

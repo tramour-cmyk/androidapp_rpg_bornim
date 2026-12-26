@@ -48,6 +48,29 @@ var bei_schritt := Callable()     # (Figur, Vector2) -> bool: true unterbricht (
 ## 2188.4 (Chef 05.12.: 3D spielt nur ab): je Figur die Schritte seit dem letzten Abholen im Kampf, [{h: Handlung, p: Punkt, b: Blick}];
 ## mars.gd gibt sie mit jeder Meldung ans Bild (wege_nehmen), das sie der Reihe nach abspielt
 var wege := {}
+## Klemmen-Speicher je Zug und Figur (_klemme_zurueck, Osnabrück B): verhindert Pendeln über mehrere feld()-Aufrufe eines Zugs
+var _klemme_zahl: Dictionary = {}
+var _klemme_besucht: Dictionary = {}
+
+
+## Klemmen-Speicher für den neuen Zug von [id] (leer: alle Figuren) leeren
+func klemme_reset(id: String = "") -> void:
+	if id == "":
+		_klemme_zahl.clear()
+		_klemme_besucht.clear()
+	else:
+		_klemme_zahl.erase(id)
+		_klemme_besucht.erase(id)
+
+
+func _klemme_schon_besucht(id: String, p: Vector2) -> bool:
+	if not _klemme_besucht.has(id):
+		return false
+	var liste: Array = _klemme_besucht[id]
+	for q_v: Variant in liste:
+		if p.distance_to(q_v as Vector2) < 0.05:
+			return true
+	return false
 
 
 func _init(seed_ := 1) -> void:
@@ -490,7 +513,8 @@ func blicke_jetzt(uebernehmen := false) -> Dictionary:
 	for f: Figur in figuren:
 		b[f.id] = f.blick
 		# Schritt 4 (Chef 14.12., 15:00 „die Ebene berechnet das“): auch Gegner (mit Ansage zu deren Ziel, zuwende_ziel)
-		var nf: Figur = zuwende_ziel(f) if f.seite != "PARTY" else null     # Charlotte 15.12. (dreh_1072/2065): Gegner zum Ziel der Ansage
+		# VORRANG 3 (Testbuild 333): Held und Gefaehrten schauen nach einem feindlichen Angriff zum aktuellen Angreifer (nicht Gegner, dreh_1072/2065)
+		var nf: Figur = zuwende_ziel(f) if f.seite != "PARTY" else _angreifer_ziel(f)     # Charlotte 15.12. (dreh_1072/2065): Gegner zum Ziel der Ansage
 		if nf == null:
 			nf = _naechster_am_rand(f)
 		if nf != null:
@@ -592,6 +616,34 @@ func schritt(f: Figur, ziel: Vector2, handlung: String, blick_nach: Callable, fl
 			var h := handlung if g == 0.0 else "ausweichen"
 			_log(h, f)
 			return h
+	if not flucht and zu != null:
+		var dir: Vector2 = d.normalized()
+		var lo: float = 0.0
+		var hi: float = len
+		var best_l: float = 0.0
+		var best_q: Vector2 = f.p
+		var best_b: float = f.blick
+		for _i: int in 10:
+			var mid: float = 0.5 * (lo + hi)
+			if mid < 0.002:
+				break
+			var q: Vector2 = f.p + dir * mid
+			var b: float = blick_nach.call(q)
+			var bg: float = (q - f.p).angle()
+			var ok_ab: bool = f.setzt_ab or _feind_abstand(f, q) <= _feind_abstand(f, f.p) + GLEICH
+			var ok_zu: bool = q.distance_to(zu.p) <= f.p.distance_to(zu.p) + GLEICH
+			if ok_ab and ok_zu and stellung_frei(f, q, b, false) and (absf(angle_difference(b, bg)) < deg_to_rad(1.0) or frei_fuer(f, kapsel_bei(f, q, bg))):
+				best_l = mid
+				best_q = q
+				best_b = b
+				lo = mid
+			else:
+				hi = mid
+		if best_l >= 0.002 and best_q.distance_to(f.p) > GLEICH:
+			f.p = best_q
+			f.blick = best_b
+			_log(handlung, f)
+			return handlung
 	return ""
 
 
@@ -610,6 +662,10 @@ func _feind_abstand(f: Figur, p: Vector2) -> float:
 ## gesucht von der Richtung, aus der er kommt, abwechselnd links und rechts. INF-Vektor: kein Platz
 func platz_finden(f: Figur, t: Figur, a: Dictionary) -> Vector2:
 	var d0 := (f.p - t.p).normalized() if f.p.distance_to(t.p) > GLEICH else Vector2.RIGHT
+	# Sowohl kapsel(t) (Regeln/frei_fuer/ebene_2188) als auch kapsel_gezeigt(t) (Bild/wege_15894 BATS) freihalten,
+	# damit platz_finden und frei_fuer einander nie widersprechen und kein Gegner im gezeigten Umriss steht.
+	var kt: Array = kapsel(t)
+	var kg: Array = kapsel_gezeigt(t)
 	var n := int(180.0 / SUCHE_GRAD)
 	var alt_p := f.p
 	var alt_b := f.blick
@@ -622,7 +678,7 @@ func platz_finden(f: Figur, t: Figur, a: Dictionary) -> Vector2:
 			for j in 16:
 				var m := 0.5 * (lo + hi)
 				var k := kapsel_bei(f, t.p + d * m, (-d).angle())
-				if Arena.kapsel_abstand(k, kapsel_gezeigt(t)) < 0.0:
+				if minf(Arena.kapsel_abstand(k, kt), Arena.kapsel_abstand(k, kg)) < 0.0:
 					lo = m
 				else:
 					hi = m
@@ -630,14 +686,16 @@ func platz_finden(f: Figur, t: Figur, a: Dictionary) -> Vector2:
 			var p := t.p + d * (hi + rein)
 			f.p = p
 			f.blick = (-d).angle()
-			var ok := trifft(f, a, t) and frei_fuer(f, kapsel(f)) and im_rand(kapsel(f))
+			var kf: Array = kapsel(f)
+			var ok := trifft(f, a, t) and Arena.kapsel_abstand(kf, kg) >= -GLEICH and frei_fuer(f, kf) and im_rand(kf)
 			if ok and _stoesst(f) and not _reicht_hier(f, t):
 				var sx := float(W()["vorstoss"]["reicht_m"])
 				var x := rein - sx
 				while x >= -GLEICH:
 					var px := t.p + d * (hi + maxf(x, 0.0))
 					f.p = px
-					if trifft(f, a, t) and frei_fuer(f, kapsel(f)) and im_rand(kapsel(f)) and _reicht_hier(f, t):
+					var kx: Array = kapsel(f)
+					if trifft(f, a, t) and Arena.kapsel_abstand(kx, kg) >= -GLEICH and frei_fuer(f, kx) and im_rand(kx) and _reicht_hier(f, t):
 						p = px
 						break
 					x -= sx
@@ -665,11 +723,14 @@ func _angriffsplatz_in(f: Figur, t: Figur, mit_absetzen: bool) -> float:
 	if a.is_empty():
 		return INF
 	var d := (f.p - t.p).normalized() if f.p.distance_to(t.p) > GLEICH else Vector2.RIGHT
+	var kt: Array = kapsel(t)
+	var kg: Array = kapsel_gezeigt(t)
 	var lo := 0.0
 	var hi := 8.0
 	for j in 16:
 		var m := 0.5 * (lo + hi)
-		if Arena.kapsel_abstand(kapsel_bei(f, t.p + d * m, (-d).angle()), kapsel_gezeigt(t)) < 0.0:
+		var km: Array = kapsel_bei(f, t.p + d * m, (-d).angle())
+		if minf(Arena.kapsel_abstand(km, kt), Arena.kapsel_abstand(km, kg)) < 0.0:
 			lo = m
 		else:
 			hi = m
@@ -721,7 +782,6 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 		return 0
 	var zum := func(q: Vector2) -> float: return (t.p - q).angle()
 	var rest := weg
-	var zurueck_klemme := 0
 	var plaetze := PackedVector2Array()
 	var k := drehen(f, zum.call(f.p), false, t)
 	rest -= maxi(k, 0)
@@ -774,15 +834,23 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 			if h == "":
 				h = schritt(f, zw2, "heranruecken", func(_q: Vector2) -> float: return f.blick, false, zu2)
 		# Osnabrück B (Chef 17.12., 18:30 „193. A und B“): steckt ein Gegner fest (kein Schritt zum Ziel, kein Umweg), tritt er
-		# zurück (höchstens arena.klemme_zurueck_schritte je Heranrücken; Ausnahme von „nie weg vom Ziel“, Chef 06.12. „A“) und setzt neu an
-		if h == "" and f.seite == "FOES" and hat_raum() and zurueck_klemme < int(W()["klemme_zurueck_schritte"]) and _klemme_zurueck(f, t, ziel):
-			h = "zurueck"
-			zurueck_klemme += 1
+		# zurück (höchstens arena.klemme_zurueck_schritte je Zug/Figur; Ausnahme von „nie weg vom Ziel“, Chef 06.12. „A“) und setzt neu an
+		if h == "" and f.seite == "FOES" and hat_raum() and int(_klemme_zahl.get(f.id, 0)) < int(W()["klemme_zurueck_schritte"]):
+			var vor_klemme: Vector2 = f.p
+			if _klemme_zurueck(f, t, ziel):
+				h = "zurueck"
+				_klemme_zahl[f.id] = int(_klemme_zahl.get(f.id, 0)) + 1
+				var bes: Array = _klemme_besucht[f.id] if _klemme_besucht.has(f.id) else []
+				bes.append(vor_klemme)
+				_klemme_besucht[f.id] = bes
 		if h == "":
 			_log("wartet", f)
 			break
 		n += 1
 		rest -= 1
+		if h != "zurueck" and _klemme_schon_besucht(f.id, f.p):
+			_log("wartet", f)
+			break
 		if bei_schritt.is_valid() and bool(bei_schritt.call(f, f.p)):
 			_log("unterbrochen", f)
 			break
@@ -793,6 +861,8 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 ## (der Platz aus platz_finden) zuerst
 func _plaetze(f: Figur, t: Figur, a: Dictionary, ziel: Vector2) -> PackedVector2Array:
 	var aus := PackedVector2Array([ziel])
+	var kt: Array = kapsel(t)
+	var kg: Array = kapsel_gezeigt(t)
 	var alt_p := f.p
 	var alt_b := f.blick
 	for i in int(360.0 / SUCHE_GRAD):
@@ -801,14 +871,16 @@ func _plaetze(f: Figur, t: Figur, a: Dictionary, ziel: Vector2) -> PackedVector2
 		var hi := 8.0
 		for j in 16:
 			var m := 0.5 * (lo + hi)
-			if Arena.kapsel_abstand(kapsel_bei(f, t.p + d * m, (-d).angle()), kapsel_gezeigt(t)) < 0.0:
+			var km: Array = kapsel_bei(f, t.p + d * m, (-d).angle())
+			if minf(Arena.kapsel_abstand(km, kt), Arena.kapsel_abstand(km, kg)) < 0.0:
 				lo = m
 			else:
 				hi = m
 		var p := t.p + d * (hi + _hinein(f, t, a, d, hi))
 		f.p = p
 		f.blick = (-d).angle()
-		if trifft(f, a, t) and frei_fuer(f, kapsel(f)) and im_rand(kapsel(f)):
+		var kf: Array = kapsel(f)
+		if trifft(f, a, t) and Arena.kapsel_abstand(kf, kg) >= -GLEICH and frei_fuer(f, kf) and im_rand(kf):
 			aus.append(p)
 	f.p = alt_p
 	f.blick = alt_b
@@ -823,9 +895,11 @@ func _klemme_zurueck(f: Figur, t: Figur, ziel: Vector2) -> bool:
 	for mit_weg: bool in [true, false]:
 		for g: float in AUSWEICH_GRAD:
 			var q := f.p + weg.rotated(deg_to_rad(g)) * s
-			if not stellung_frei(f, q, f.blick):
+			if _klemme_schon_besucht(f.id, q) or not stellung_frei(f, q, f.blick):
 				continue
 			if mit_weg and Weg.suche(q, PackedVector2Array([ziel]), umkreis(f), rand, sperren(f, [t]), waende(false)).is_empty():
+				continue
+			if not mit_weg and Weg.suche(q, PackedVector2Array([ziel]), breite(f), rand, sperren(f, [t]), waende(false)).is_empty():
 				continue
 			f.p = q
 			_log("zurueck", f, "klemme=ja")
@@ -1169,8 +1243,18 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 		var gr_r := _griff_r_von(fkey)
 		var t_main := float(a.get("t", -1.0))
 		if nied and a.has("tief") and not biss:
-			nied_t[hn] = float(a["tief"]["t"])
-			a = {"biss": false, "spitze": a["tief"]["spitze"], "leib": a["tief"].get("leib", []), "t": float(a["tief"]["t"])}
+			var t_nied := float(a["tief"]["t"])
+			var sp_nied: Array = a["tief"]["spitze"]
+			var lb_nied: Array = a["tief"].get("leib", [])
+			# 332.5: schlägt die Hauptbewegung schon früher bis auf den Boden durch (Dolch_oben Langschwert: 0,63 s bei -0,02 m statt
+			# Ruhen im Boden bis 1,23 s bei -0,16 m), zählt dieser erste Bodenaufschlag statt des späteren Tiefstpunkts
+			var sp_main: Array = a.get("spitze", [])
+			if t_main > 0.0 and t_main < t_nied and not sp_main.is_empty() and _min_hoch(sp_main) <= 0.0:
+				t_nied = t_main
+				sp_nied = sp_main
+				lb_nied = a.get("leib", [])
+			nied_t[hn] = t_nied
+			a = {"biss": false, "spitze": sp_nied, "leib": lb_nied, "t": t_nied}
 		elif not biss and ab_k > 0.0 and t_main > 0.0 and (f.form.get("schwung", {}) as Dictionary).has(hn):
 			var gb := _griff_bahn(f.form["schwung"][hn], maxf(0.0, t_main - _griff_vorlauf_s), t_main, ab_k, gr_r)
 			if not gb.is_empty():
@@ -1349,6 +1433,14 @@ static func gesenkt(h: Dictionary, tief: bool) -> Dictionary:
 	var o := h.duplicate()
 	o.merge(h["tief"], true)
 	return o
+
+
+## kleinste Höhe (m) einer gemessenen Kapselliste (spitze)
+static func _min_hoch(kapseln: Array) -> float:
+	var h := INF
+	for c: Array in kapseln:
+		h = minf(h, minf(float(c[2]), float(c[5])) - float(c[6]))
+	return h
 
 
 ## stößt [f] im Angriff vor? Wer sich absetzt, und (438a, Sokrates 11.12., 10:50: „Er stößt im Biss vor wie jedes andere Tier“) wer
@@ -1552,7 +1644,7 @@ func _stoss_roh(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, l
 	var sp_roh: Array = a["spitze"]
 	var leib_roh: Array = a.get("leib", [])
 	var fkey := f.kit if f.kit != "" else f.modell
-	var ab_k := 0.0 if biss else _klinge_ab(fkey)
+	var ab_k := 0.0 if biss or bool(a.get("stich", false)) else _klinge_ab(fkey)
 	if ab_k > 0.0:
 		var kl: Array = []
 		var gr: Array = []
@@ -1569,6 +1661,7 @@ func _stoss_roh(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, l
 		if not gr.is_empty():
 			sp_roh = kl
 			leib_roh = leib_roh + gr
+	if not biss:
 		var gb_roh: Array = a.get("griff_bahn", [])
 		if not gb_roh.is_empty():
 			leib_roh = leib_roh + gb_roh
@@ -1774,7 +1867,7 @@ func _schwung_wahl(f: Figur, t: Figur, fb: float, vs: Dictionary, heran: float, 
 					vs["seit"][hn] = ab
 					vs["seit_immer"] = [hn]
 					return [hn]
-		if float(best_gut[0]) < luft_s:
+		if float(best_gut[0]) < luft_s and not vs.has("niedrig"):
 			var fkey := f.kit if f.kit != "" else f.modell
 			for hn: String in (f.form["angriffe"] as Dictionary):
 				if hn in namen or not vs.has(hn) or (hn == "Stich" and _ohne_stich(fkey)):
@@ -2040,7 +2133,12 @@ func _ueberschossen(f: Figur, t: Figur) -> String:
 
 ## 2188.2 (d): die Ebene im Kampf. Figuren aus den Stehenden von [mars] (Punkt Arena.punkt, Modell Arena.modell), Blick aus dem
 ## letzten Stand; nach jeder Handlung die Punkte in mars.arena_punkte (bis 2188.5 schreibt kampfort.gd sie aus dem Bild nach)
-var mars: RefCounted = null
+var _mars_ref: WeakRef = null
+var mars: RefCounted:
+	get:
+		return _mars_ref.get_ref() as RefCounted if _mars_ref != null else null
+	set(v):
+		_mars_ref = weakref(v) if v != null else null
 var blicke := {}
 
 
@@ -2343,6 +2441,19 @@ func _absetzen_zum_drehen(f: Figur, t: Figur) -> int:
 ## schaut: zum Ziel seiner Ansage; ohne Ansage (vereitelt, „setzt ein“) zum letzten angesagten Ziel, solange es steht (wie das Bild,
 ## kampfort.gd Regel 2065); sonst null (dann der nächste Feind). Eine Stelle für _zuwenden und blicke_jetzt
 var _letztes_ziel := {}     # Kennung -> Kennung des letzten angesagten Ziels
+var angreifer_von: Dictionary = {}     # PARTY-Kennung -> Kennung des letzten Feinds, der diese Figur angriff
+func _angreifer_ziel(f: Figur) -> Figur:
+	var id: Variant = angreifer_von.get(f.id)
+	if id == null:
+		return null
+	var t := finde(String(id))
+	var x: Variant = mars.find(String(id)) if mars != null and t != null else null
+	if t == null or t.fort or t.seite == f.seite or (x != null and not x.standing()):
+		angreifer_von.erase(f.id)
+		return null
+	return t
+
+
 func zuwende_ziel(f: Figur) -> Figur:
 	var plan: Variant = mars.intents.get(f.id, null) if mars != null else null
 	if plan is Array and (plan[1] as Array).size() > 0:
@@ -2579,6 +2690,10 @@ func schlag(x: RefCounted, ziel: RefCounted) -> Dictionary:
 func _schlag_in(x: RefCounted, ziel: RefCounted) -> Dictionary:
 	if x == null or ziel == null:
 		return {}
+	if x.side == "FOES" and ziel.side == "PARTY":
+		angreifer_von[String(ziel.id)] = String(x.id)
+	elif x.side == "PARTY" and ziel.side == "FOES":
+		angreifer_von.erase(String(x.id))
 	# ohne _sync und ohne den Blick der Figur zu ändern: die Meldung liest nur, was die Ebene nach der letzten Handlung weiß
 	var f := finde(x.id)
 	if f == null:
@@ -2661,6 +2776,7 @@ func _zug_in(x: RefCounted, ziel: RefCounted) -> bool:
 	if f == null or t == null:
 		return false
 	fall = "kampf"
+	klemme_reset(f.id)
 	var ok := false
 	if x.ranged() and f.fern >= 0.0:
 		ok = schuss(f, t) != null
@@ -2774,6 +2890,8 @@ func heran_felder(x: RefCounted, ziel: RefCounted, je: int, hoechstens: int) -> 
 	var pl := protokoll.size()
 	var bl := blicke.duplicate()
 	var bs := blick_sync.duplicate()
+	var kz := _klemme_zahl.duplicate()
+	var kb := _klemme_besucht.duplicate(true)
 	var fa := fall
 	_sync()
 	var f := finde(x.id)
@@ -2781,6 +2899,7 @@ func heran_felder(x: RefCounted, ziel: RefCounted, je: int, hoechstens: int) -> 
 	var aus := [0, false, PackedVector2Array()]
 	if f != null and t != null and not bester(f).is_empty():
 		fall = "kampf"
+		klemme_reset(f.id)
 		var n := 0
 		var pfad := PackedVector2Array([f.p])
 		while not _trifft_zu(f, t) and n < hoechstens:
@@ -2797,6 +2916,8 @@ func heran_felder(x: RefCounted, ziel: RefCounted, je: int, hoechstens: int) -> 
 	blicke = bl
 	_blicke_der_figuren(bl)
 	blick_sync = bs
+	_klemme_zahl = kz
+	_klemme_besucht = kb
 	fall = fa
 	_sync()
 	_faden_schutz.unlock()

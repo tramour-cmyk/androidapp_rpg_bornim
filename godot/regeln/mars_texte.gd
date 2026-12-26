@@ -47,6 +47,11 @@ const MSG72_DODGES = ["{0} entgeht dem Zauber.", "{0} escapes the spell."]
 const MSG72_HEALS = ["{0} heilt {1}: +{2} Leben.", "{0} heals {1}: +{2} Life."]
 const MSG72_HEALSSELF = ["{0} heilt sich: +{1} Leben.", "{0} heals: +{1} Life."]
 const MSG72_DRINKS = ["{0} trinkt ({1}): +{2} Leben.", "{0} drinks a {1}: +{2} Life."]
+# 2.3c, Chef 25.12. (Story Frage 11 von 11): Kampftränke mit Dauer, je Regel aus werte.json „kampftraenke“; {0} wer trinkt, {1} Name des Tranks
+const MSG23C_TRINKT = {"Steinhaut": ["{0} trinkt ({1}): Die Haut wird grau und hart wie Stein.", "{0} drinks a {1}: the skin turns gray and hard as stone."],
+	"Berserkertrank": ["{0} trinkt ({1}): Das Blut kocht, und die Waffe wird leicht.", "{0} drinks a {1}: the blood boils, and the weapon grows light."]}
+const MSG23C_ENDET = {"Steinhaut": ["Die Steinhaut von {0} reißt auf und fällt ab.", "The stoneskin on {0} cracks and falls away."],
+	"Berserkertrank": ["Die Raserei verlässt {0}. Zurück bleibt ein Geschmack von Eisen.", "The frenzy leaves {0}. A taste of iron remains."]}
 const MSG72_GIVES = ["{0} reicht {1} einen Trank ({2}): +{3} Leben.", "{0} hands {1} a {2}: +{3} Life."]
 const MSG72_NOSP = ["Nicht genug Mana.", "Not enough mana."]     # [870.14.nosp]
 const MSG72_NOTARGET = ["Kein Ziel in Sicht.", "No target in sight."]

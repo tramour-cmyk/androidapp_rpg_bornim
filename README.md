@@ -66,6 +66,8 @@ Der GitHub-Actions-Workflow `.github/workflows/godot.yml` baut Modelle und Karte
 
 ## Lizenzen
 
-© BornWire TCS 2026
+© BornWire TCS 2026. Alle Rechte vorbehalten.
 
-Geschichte, Orte, Figuren und Grafiken sind eigene Werke. Schriften: Alegreya (SIL Open Font License 1.1, siehe `godot/kampf/schrift/OFL-Alegreya.txt`) und Fondamento (SIL Open Font License 1.1, siehe `godot/daten/OFL-Fondamento.txt`). Klänge: freie Aufnahmen (CC0); Musik: freie Stücke (CC0); Quelle und Urheber je Datei in `tools/klang/QUELLEN.md`.
+Dieses Repository ist öffentlich einsehbar, aber nicht frei lizenziert. Ohne schriftliche Erlaubnis ist keine Nutzung, Kopie, Veränderung oder Weitergabe gestattet, weder des Quelltexts noch von Geschichte, Texten, Figuren, Grafiken, Klängen oder Spielregeln. Näheres in der Datei `LICENSE`.
+
+Geschichte, Orte, Spieltexte und Spielregeln sind eigene Werke. Figuren, Tiere, Bewegungen, Dinge, Waffen und Effekte stammen zum Teil von Dritten: freie Werke (CC0) und gekaufte Pakete mit kommerzieller Lizenz. Die Rohdateien der Kaufpakete liegen nicht in diesem Repository; der Bestand steht in `docs/LISTE-BESTAND.md`, die Namen stehen im Spiel unter „Mit Dank an“. Engine: Godot Engine (MIT License). Die Effekte enthalten „Hash without Sine“ von David Hoskins (MIT License); Lizenztexte im Spiel unter „Lizenzen der Engine“. Schriften: Alegreya (SIL Open Font License 1.1, siehe `godot/kampf/schrift/OFL-Alegreya.txt`) und Fondamento (SIL Open Font License 1.1, siehe `godot/daten/OFL-Fondamento.txt`). Klänge: freie Aufnahmen (CC0) und eigene, synthetisch erzeugte Kampfklänge; Musik: freie Stücke (CC0); Quelle und Urheber je Datei in `tools/klang/QUELLEN.md`.

@@ -99,5 +99,14 @@ func _lauf() -> void:
 		pruefe(not m.vorspann.is_empty() and m.vorspann_ms < float(Zwischenbild.daten()["vorspann"]["name_ms"]), "Vorspann: nach dem langen Bild noch vor dem Namen (Uhr %.0f ms)" % m.vorspann_ms)
 		m.queue_free()
 	print("BLENDENUHR2097 %s" % ("gut" if fehler == 0 else "%d Fehler" % fehler))
+	await process_frame
+	await process_frame
+	ModellSpeicher.leeren()
+	for hs in HeldFigur.haare_szenen.values():
+		if is_instance_valid(hs): hs.free()
+	HeldFigur.haare_szenen.clear()
+	if is_instance_valid(HeldFigur.bew_sk):
+		HeldFigur.bew_sk.free()
+		HeldFigur.bew_sk = null
 	quit(1 if fehler > 0 else 0)
 

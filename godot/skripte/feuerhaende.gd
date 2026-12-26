@@ -20,12 +20,22 @@ var _auf := 0.0
 var _nah := 0.0   # trinken: Kopf zurueck, geglaettet (Bildpruefer: Kopf sprang am Ende in 3 Bildern nach vorn)
 var koerper: Node3D            # Leute-Knoten: Blickrichtung rotation.y
 var feuer := Vector3.INF       # Welt: die Feuerstelle (leute.gd: eine Kachel in Blickrichtung der Karte), INF: vor ihm
+var rechts_voll := false       # die rechte Hand hält ein Ding (Aldrics Stab): „ruf_hand“ hebt die linke
 var _zeige := ""               # die Pose, die gerade ein- oder ausblendet
 var w := 0.0
 var t := 0.0
 var stock: MeshInstance3D
 var becher: MeshInstance3D
 var lappen: MeshInstance3D
+# Chef 25.12. (Testbuild 333, ueber Bello: „sitzt vor einem Krug … plötzlich manifestiert sich ein kleiner Krug in seiner Hand …
+# senkt er den Arm ab und verschwindet der Krug“): wer am Tisch sitzt, trinkt aus dem Krug, der vor ihm steht. raum.py baut ihn als
+# eigenes Netz Klein_Krug_<id>; trinken_sitz beugt ihn vor, die Hand greift den Krug auf dem Tisch, hebt ihn an den Mund und stellt
+# ihn wieder hin. Nichts erscheint, nichts verschwindet. Fehlt das Netz (alter Raumbau), bleibt der Becher aus der Hand
+var krug_name := ""            # leute.gd setze_sitzen
+var krug: MeshInstance3D
+var _krug_ruhe := Transform3D()   # Welt: so steht er auf dem Tisch
+var _krug_mitte := Vector3.ZERO   # Welt: seine Mitte auf dem Tisch
+var _krug_r := 0.0                # m: sein Halbmesser (ohne Henkel)
 var _b := {}
 var _fehlt := false   # Modell ohne Armknochen (Tiere): nie wieder suchen (Pruefer 11.12.)
 # Samuel 14.12. (Chef 19:30: „Unter Kotlin hatten wir eine Trinkbewegung von allen Tränken“): der Held trinkt jeden Trank sichtbar.
@@ -118,11 +128,12 @@ func _process_modification_with_delta(delta: float) -> void:
 		"ruf_hand":
 			# W6 Geste bei Neuem (alt MapFolk.kt Normalfall „Hand“): die offene Hand neben dem Kopf gehoben, Ellbogen aussen
 			var rk := sk.get_bone_global_pose(_b["Head"]).origin
-			var rq := vorn.cross(oben).normalized()
+			var rs := "l" if rechts_voll else "r"
+			var rq := quer * (-1.0 if rechts_voll else 1.0)
 			var rz := rk + (oben * _zahl("ruf_hoch_m", 0.1) + vorn * _zahl("ruf_vor_m", 0.15) + rq * _zahl("ruf_quer_m", 0.3)) * m
-			_greife(sk, "r", rz, rq - oben * _zahl("ruf_ellbogen_tief", 0.6), e)
-			if _b["middle_01_r"] >= 0: _richte(sk, _b["hand_r"], _b["middle_01_r"], oben, e)
-			_flach(sk, "r", e)
+			_greife(sk, rs, rz, rq - oben * _zahl("ruf_ellbogen_tief", 0.6), e)
+			if _b["middle_01_" + rs] >= 0: _richte(sk, _b["hand_" + rs], _b["middle_01_" + rs], oben, e)
+			_flach(sk, rs, e)
 		"trinken":
 			var hand := sk.get_bone_global_pose(_b["hand_r"]).origin
 			var kopf := sk.get_bone_global_pose(_b["Head"]).origin
@@ -134,16 +145,40 @@ func _process_modification_with_delta(delta: float) -> void:
 			sk.set_bone_global_pose(_b["Head"], hg)
 			_becher(sk, (kopf - hand).normalized(), nah, becher_k)
 		"trinken_sitz":
+			if krug == null and krug_name != "":
+				krug = koerper.get_tree().root.find_child(krug_name, true, false) as MeshInstance3D
+				krug_name = ""   # nur einmal suchen
+				if krug:
+					_krug_ruhe = krug.global_transform
+					_krug_mitte = krug.global_transform * krug.get_aabb().get_center()
+					_krug_r = minf(krug.get_aabb().size.x, krug.get_aabb().size.z) * 0.5
+			var heben := 1.0   # Anteil des Wegs vom Tisch zum Mund
+			if krug:   # erst vorbeugen und greifen, dann heben; zurueck in derselben Folge rueckwaerts
+				var an := _zahl("sitz_krug_greif_anteil", 0.4)
+				heben = smoothstep(an, 1.0, w)
+				e = smoothstep(0.0, an, w)
+				_beugen(sk, quer, _zahl("sitz_krug_beuge_grad", 25.0) * e * (1.0 - heben))
 			var kopf := sk.get_bone_global_pose(_b["Head"]).origin
 			var ziel := kopf + (oben * -_zahl("sitz_trinken_tief_m", 0.1) + vorn * _zahl("sitz_trinken_vor_m", 0.2) + quer * _zahl("sitz_trinken_quer_m", 0.03)) * m
+			var ort := ziel   # Mitte des Krugs (Raum des Skeletts)
+			if krug:
+				var welt := 1.0 / sk.global_basis.get_scale().x   # der Krug ist so gross wie im Raum, nicht wie die Figur
+				ort = (sk.global_transform.affine_inverse() * _krug_mitte).lerp(kopf + (oben * -_zahl("sitz_krug_mund_tief_m", 0.1) + vorn * _zahl("sitz_krug_mund_vor_m", 0.2)) * welt, heben)
+				# das Handgelenk neben dem Krug und um griff_laengs hinter seiner Mitte: auf dem Tisch zum Koerper hin, am Mund darunter
+				ziel = ort + (quer * (_krug_r + _zahl("sitz_krug_griff_quer_m", 0.02)) + vorn.lerp(oben, heben).normalized() * _zahl("sitz_krug_griff_laengs_m", -0.06)) * welt
 			_greife(sk, "r", ziel, -oben + quer * _zahl("sitz_trinken_ellbogen_quer", 0.8), e)
 			var hand := sk.get_bone_global_pose(_b["hand_r"]).origin
-			var soll_nah := clampf((_zahl("trinken_nah_m", 0.40) - (hand - kopf).length() / m) / _zahl("trinken_nah_spanne_m", 0.12), 0.0, 1.0) * e
+			var soll_nah := clampf((_zahl("trinken_nah_m", 0.40) - (hand - kopf).length() / m) / _zahl("trinken_nah_spanne_m", 0.12), 0.0, 1.0) * e * heben
 			_nah = move_toward(_nah, soll_nah, delta / _zahl("trinken_kopf_s", 0.6))
 			var hg := sk.get_bone_global_pose(_b["Head"])
 			hg.basis = Basis(quer, deg_to_rad(_zahl("trinken_kopf_grad", 18.0)) * _nah) * hg.basis
 			sk.set_bone_global_pose(_b["Head"], hg)
-			_becher(sk, (kopf - hand).normalized(), _nah, becher_k)
+			if krug:   # die Oeffnung neigt sich zum Mund, auf dem Tisch steht er gerade; die Finger schliessen sich um ihn
+				var y: Vector3 = Vector3.UP.lerp((sk.global_basis * (kopf - ort)).normalized(), _nah * heben * _zahl("sitz_krug_kipp", 0.8)).normalized()
+				_faust(sk, ort, (sk.global_basis.inverse() * y).normalized(), e, _krug_r / sk.global_basis.get_scale().x, INF)
+				krug.global_transform = Transform3D(Basis(Quaternion(Vector3.UP, y)), sk.global_transform * ort) * Transform3D(Basis(), -_krug_mitte) * _krug_ruhe
+			else:
+				_becher(sk, (kopf - hand).normalized(), _nah, becher_k)
 		"wischen":
 			var ph := t * TAU / _zahl("wisch_s", 1.4)
 			var ziel := sk.get_bone_global_pose(_b["pelvis"]).origin + (oben * _zahl("wisch_hoch_m", 0.05) + vorn * (_zahl("wisch_vor_m", 0.42) + cos(ph) * _zahl("wisch_tiefe_m", 0.04))
@@ -340,9 +375,9 @@ func _flasche() -> MeshInstance3D:
 
 ## die vier Finger der rechten Hand um den Flaschenbauch (Mitte c, Achse ax, Raum des Skeletts): Glied fuer Glied auf den Kreis
 ## um die Achse (Bauchhalbmesser an der Stelle plus Fingerdicke), in Richtung Handteller gekruemmt; Anteil a
-func _faust(sk: Skeleton3D, c: Vector3, ax: Vector3, a: float) -> void:
+func _faust(sk: Skeleton3D, c: Vector3, ax: Vector3, a: float, r0 := tz("bauch_r_m", 0.035), h0 := tz("bauch_h_m", 0.1) * 0.5) -> void:
 	if a <= 0.001: return
-	var r0 := tz("bauch_r_m", 0.035); var h0 := tz("bauch_h_m", 0.1) * 0.5; var dick := tz("finger_dick_m", 0.009)
+	var dick := tz("finger_dick_m", 0.009)
 	for f in ["index", "middle", "ring", "pinky"]:
 		for g in ["01", "02", "03"]:
 			var i := sk.find_bone("%s_%s_r" % [f, g])
@@ -385,6 +420,18 @@ func _aufrichten(sk: Skeleton3D, grad: float) -> void:
 		var g := sk.get_bone_global_pose(_b[n])
 		g.basis = Basis(quer, deg_to_rad(grad) * 0.5) * g.basis
 		sk.set_bone_global_pose(_b[n], g)
+
+## Welt: Mitte des Krugs vom Tisch, wo er gerade ist (INF: kein Krug im Raum oder noch nicht getrunken)
+func krug_ort() -> Vector3:
+	return krug.global_transform * krug.get_aabb().get_center() if krug else Vector3.INF
+
+## Rumpf um grad nach vorn beugen (trinken_sitz: zum Krug auf dem Tisch), aus dem untersten Rueckenknochen
+func _beugen(sk: Skeleton3D, quer: Vector3, grad: float) -> void:
+	if not _b.has("spine_01"): _b["spine_01"] = sk.find_bone("spine_01")
+	var b: int = _b["spine_01"] if _b["spine_01"] >= 0 else _b["spine_02"]
+	var g := sk.get_bone_global_pose(b)
+	g.basis = Basis(quer, -deg_to_rad(grad)) * g.basis
+	sk.set_bone_global_pose(b, g)
 
 ## Knochen b so drehen, dass er zum Kind k hin in Richtung d zeigt, mit Anteil a (wie abwehr.gd)
 func _richte(sk: Skeleton3D, b: int, k: int, d: Vector3, a: float) -> void:

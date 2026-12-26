@@ -690,8 +690,12 @@ func _geh_hinaus(a: Dictionary) -> void:
 	if FileAccess.file_exists("res://daten/" + Gebiet.datei(id) + ".bin") and id != karte.id:
 		var von := karte.id
 		var erster := not zustand.has("besucht:" + id)
+		# Chef 26.12. („Ja, dann Haustüren nicht.“): zu Fuß in ein anderes Gebiet steht das Ladebild des Ziels, passend zur
+		# Ankunftsstelle und Tageszeit (Ladebild.vorlade), während der Ort aufgebaut wird; Haustüren im Dorf bleiben schwarz
+		var bild := ""
+		if not Ortsblende.haustuer(von, id): bild = await ladeblende_vor(id, Vector2i(int(z["x"]), int(z["y"])))
 		betrete(id, Vector2i(int(z["x"]), int(z["y"])), String(z["blick"]))
-		await ortsworte(von, erster)
+		await ortsworte(von, erster, lange(), bild)
 		return
 	var alle: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/karten.json"))
 	var name := Sprache.t(alle["karten"][id]["name"]) if alle["karten"].has(id) else id
@@ -840,7 +844,6 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	if probe.is_empty(): lage["leiden"] = zustand.leiden.duplicate()   # 532 (Jerry): Zustände aus dem letzten Kampf (GameState.ailments)
 	if probe.is_empty(): lage["betrunken"] = zustand.betrunken()   # 532 Metrausch wie alt (Battle.drunk): betrunken aus der Schenke in den Kampf
 	if probe.is_empty(): lage["tasche"] = tasche   # 532: die ganze Tasche (aufruf.gd starte)
-	if probe.is_empty(): lage["beutel"] = zustand.beutel   # Chef 08.12., 22:06: die zweite Waffe nur aus dem Gepäck (aufruf.gd ersatzwaffe)
 	else: lage["tasche"] = pa["tasche"]   # 1020.2 B: Tasche nach der Wahl im Reiter
 	if probe.is_empty(): lage["rauch"] = zustand.anzahl(Geschichte.SMOKE_BUNDLE)   # 494 (Jerry, D4.1): Morwens Rauchbündel gegen Krogg
 	if probe.is_empty(): lage["flaggen"] = zustand.flaggen   # 836: Hinweise einmal je Spielstand (Kampfort.flaggen, nicht kopiert)
@@ -860,7 +863,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	else: lage["platz"] = load("res://kampf/kampfort.gd").hoehlenplatz_fuer(karte, held.kachel)
 	var zeit := tageszeit() if probe.is_empty() or String(pa["zeit"]) == "" else String(pa["zeit"])   # 1020.2 B: Tageszeit nach Wahl
 	var grafik_satz := Grafik.ladepunkt(get_tree(), Sprache.aktiv() == "de")   # 698: der Kampfort ist ein Ladepunkt
-	var gestartet: bool = aufruf.starte(gegner, hw, soeldner, ort, zeit, zustand.anzahl("potion") if probe.is_empty() else 2, -1, -1, -1, beute, lage)
+	var gestartet: bool = aufruf.starte(gegner, hw, soeldner, ort, zeit, zustand.anzahl("potion") if probe.is_empty() else 2, -1, -1, int(probe_saat.call()) if probe_saat.is_valid() else -1, beute, lage)
 	# 399.3 (Jerry): Kampfmusik wie alt (300 ms), nach der Blende. 4.6 (Erfurt, Chef 22.12.: „folgt der Empfehlung“): mit einem Boss
 	# die Bossmusik (klang.gd kampfmusik); den MARS mit den Gegnern baut aufruf.starte ohne await, also im selben Bild wie bisher
 	if gestartet and aufruf.kampf != null and aufruf.kampf.mars != null: klang("kampfmusik", [aufruf.kampf.mars])
@@ -886,11 +889,13 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	Abnutzung.kampf_beginn(0, 1)   # 3.5: nichts vom vorigen Kampf
 	if gestartet and probe.is_empty() and not zustand.fertigkeiten_stand().is_empty() and aufruf.kampf != null and aufruf.kampf.mars != null:
 		uebung = Kampfuebung.new()
-		var m = aufruf.kampf.mars
-		var vorher: Callable = m.listener
+		var m_ref: WeakRef = weakref(aufruf.kampf.mars)
+		var vorher: Callable = aufruf.kampf.mars.listener
 		var daten := zustand.brs
-		m.listener = func(e):
-			uebung.hoere(e, m, daten)
+		aufruf.kampf.mars.listener = func(e: Variant) -> void:
+			var m_leb: Variant = m_ref.get_ref()
+			if m_leb != null:
+				uebung.hoere(e, m_leb, daten)
 			if vorher.is_valid(): vorher.call(e)
 	if gestartet:
 		for we in umgebung: we.environment = null
@@ -1350,7 +1355,9 @@ func weiter() -> void:
 				zustand.gold += int(c["anzahl"])
 				zeige({"text": Sprache.u("foundGold", [int(c["anzahl"])])})
 				return
-			"rast": Rast.heilen(zustand, held_werte(), platz())   # Cmd.Rest (Tempel): dazu der Wiederkehrort
+			"rast":   # Cmd.Rest (Tempel): dazu der Wiederkehrort
+				Rast.heilen(zustand, held_werte(), platz())
+				klang("tat", ["heilen"])
 			"heilen": Rast.heilen(zustand, held_werte())
 			"ereignis": ereignis(String(c["was"]))
 			"laden":   # Cmd.OpenShop: Thessa oder Morwen; die Szene geht weiter, wenn der Laden zu ist
@@ -1387,6 +1394,7 @@ func weiter() -> void:
 # Szene und unter die Zeile; wer weitertippt, laesst ihn aus
 var knopf_offen: Array = []   # 1086: alle Knoepfe hintereinander (Pim: Ueberreden, Gold)
 var probe_wurf := Callable()   # Tests: fester Wurf 0–1; sonst randf()
+var probe_saat := Callable()   # Tests: Saat für die Würfel des nächsten Kampfs (tests/feste_saat.gd, Taktikspieler); sonst würfelt der Kampf frei
 func _knopf_danach() -> Array:
 	var r: Array = []
 	var i := 0
@@ -1451,6 +1459,7 @@ func gear_gabe(was: String) -> String:
 # 416.3: bildschirmfuellend wie alt (brettschirm.gd)
 func oeffne_brett() -> void:
 	Auftraege.lies(zustand)
+	zettel_neu()
 	brett_offen = true
 	held.halt()
 	held.richtung = Vector3.ZERO
@@ -1790,11 +1799,14 @@ func einmessen(gezeigt := Callable()) -> void:
 
 # 4.5 (Chef 10.12., 18:12: „alle Szenarien, wo halt es länger dauert“): vor einem langen Ortsaufbau außerhalb des Hauptmenüs
 # (Rückkehr, nachdem Android das Spiel beendet hat; neues Spiel nach dem Vorspann; Erwachen nach einer Niederlage an einem anderen
-# Ort; Morgen nach dem Kapitelende) dieselbe Ladeblende wie nach „Weiter“: Schwarz, Name, Glut, Bild des Orts. Türen nicht (Chef 18:12).
+# Ort; Morgen nach dem Kapitelende) dieselbe Ladeblende wie nach „Weiter“: Schwarz, Name, Glut, Bild des Orts. Türen nicht (Chef 18:12);
+# seit Chef 26.12. („Ja, dann Haustüren nicht.“) auch beim Wechsel zu Fuß in ein anderes Gebiet (_geh_hinaus), nur Haustüren nicht.
 # Gibt das Bild zurück; danach betrete() und ortsworte(…, lange(), bild). Ohne Bildschirm (Tests) und ohne intro.json nichts.
 var _ladeblende: Control
+var ladeblende_fuer := []   # für welche Orte eine Ladeblende verlangt wurde, auch ohne Bildschirm (tests/ladebild_wechsel.gd)
 
 func ladeblende_vor(karte_id: String, kachel: Vector2i) -> String:
+	ladeblende_fuer.append([karte_id, kachel])
 	if not Zwischenbild.da() or DisplayServer.get_name() == "headless": return ""
 	Ladebild.vorlade(karte_id, zustand.minuten, kachel)
 	var lb := Ladebild.blende(Hauptmenue.ortsname(karte_id), Ladebild.wahl)
@@ -2033,6 +2045,7 @@ func rast_feld_zu() -> void:
 
 func _rast_wahl(id: String) -> void:
 	if rast_ort == "": return
+	var gold := zustand.gold
 	match id:
 		"":
 			rast_ort = ""
@@ -2050,6 +2063,8 @@ func _rast_wahl(id: String) -> void:
 			zeige_rast()
 		"kurz", "lang":
 			await raste(id)
+			return
+	if id != "" and zustand.gold != gold: klang("tat", ["muenzen"])   # Met, Fleisch
 
 ## 753: Name der Rast ueber dem Satz der Blende, aus dem Text der Wahl („Lange Rast · 8 Stunden“, „Zimmer · 5 Gold“)
 static func rast_name(art: String, ort: String) -> String:
@@ -2061,6 +2076,7 @@ func raste(art: String) -> void:
 	var ort := rast_ort
 	rast_feld_zu()
 	ui.schliesse_wahl()
+	if ort != "feuer": klang("tat", ["muenzen"])   # das Zimmer, vor der Blende (darin schweigt alles)
 	await abblenden(1.0)
 	# 753 (Chef 09.11., 14:09: „klein und futzelig … nicht wie unser neues Design“): wie die Ortsblende (556) die Rast klein und
 	# gesperrt, Goldstrich, der Satz in Alegreya; die Worte kommen, stehen, gehen wie alt (RestScreen.kt: 500, 1300, 400 ms)
@@ -2090,6 +2106,7 @@ func raste(art: String) -> void:
 	licht_nach_uhr(true)   # Licht zur neuen Stunde (555, 539: die Uhr fuehrt das Licht)
 	kamera.springe()
 	await abblenden(0.0)
+	klang("tat", ["heilen"])
 	var zeilen_: Array = []
 	for t in r["zeilen"]: zeilen_.append({"text": t})
 	zeige_zeilen(zeilen_)
@@ -2152,7 +2169,11 @@ func flaggen_neu() -> void:
 	sichtbar_neu()
 	gitter_neu(true)
 
+func zettel_neu() -> void:   # 29.3 neuer Aushang am Brett
+	if gebiet: gebiet.zettel(Auftraege.frisch(zustand))
+
 func sichtbar_neu() -> void:
+	zettel_neu()
 	if leute == null: return
 	for l in leute.get_children():
 		if l is Leute:

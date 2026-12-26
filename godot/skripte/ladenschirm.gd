@@ -77,6 +77,9 @@ func _ready() -> void:
 	baue()
 
 func sage(t: String) -> void:
+	var k := get_node_or_null("/root/Klang")
+	if k and laden.klang != "": k.tat(laden.klang)
+	laden.klang = ""
 	notiz.text = t
 	(notiz.get_meta("kasten") as Control).visible = t != ""
 

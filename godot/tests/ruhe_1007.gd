@@ -6,6 +6,70 @@ extends SceneTree
 # Aufruf: im Ordner godot mit -s res://tests/ruhe_1007.gd -> „RUHE1007 gut“ oder „RUHE1007 FEHLER …“ (Exit 1)
 
 var fehler := 0
+var klang: Node
+
+## Figur ohne Modell: nur der Abspieler mit den Ruhegesten der Art und der Kampfort-Ersatz
+class Attrappe extends Node3D:
+	var anim := AnimationPlayer.new()
+	var kampfort := Streuner.Stub.new(null)
+	func _init(gesten: Array) -> void:
+		add_child(anim)
+		var b := AnimationLibrary.new()
+		for g in gesten + ["Stehen"]:
+			var a := Animation.new()
+			a.length = 5.0
+			b.add_animation(g, a)
+		anim.add_animation_library("", b)
+
+func monster(art: String, ort: String, gesten: Array) -> Streuner:
+	var s := Streuner.new()
+	s.art = art
+	s.karte = Karte.lade(ort)
+	root.add_child(s)
+	if s.figur: s.figur.free()   # das echte Modell, falls es im Bau liegt
+	s.position = Vector3.ZERO
+	s.laut_ab = 1
+	s.figur = Attrappe.new(gesten)
+	s.figur.kampfort.hoerer = Vector3.ZERO
+	s.add_child(s.figur)
+	return s
+
+## Laute (idle_…), wenn [s] zur Zeit [jetzt] eine Ruhegeste beginnt; frisch: die Sperre zwischen zwei Monstern ist vorbei
+func laute(s: Streuner, geste: String, jetzt: int, frisch := true) -> Array:
+	klang.protokoll.clear()
+	if frisch: Streuner.Figur.ruhe_laut_ms = -100000
+	s.laut_vor = ""
+	if geste != "": s.figur.anim.play(geste)
+	s._ruhelaut(jetzt)
+	return klang.protokoll.filter(func(e): return String(e.was).begins_with("idle_"))
+
+func _ruhelaut_karte() -> void:
+	klang = root.get_node_or_null("Klang")
+	if klang == null:
+		klang = preload("res://klang/klang.gd").new()
+		klang.name = "Klang"
+		root.add_child(klang)
+	var pause: Array = Streuner.laut_werte()["pause_ms"]
+	var spaet := int(pause[1]) + 1
+	var ratte := monster("giant_rat", "forest", ["Lefzen"])
+	var goblin := monster("goblin", "forest", [])
+	var hoehle := monster("goblin", "cave", [])
+	var l := laute(ratte, "Lefzen", 10)
+	pruefe(l.size() == 1 and String(l[0].was).begins_with("idle_giant_rat_") and is_equal_approx(float(l[0].pegel), 0.35), "Ratte lefzt ohne Laut: %s" % [l])
+	pruefe(laute(ratte, "Lefzen", 20).is_empty(), "Ratte klingt ohne Pause noch einmal")
+	ratte.jagt = true
+	pruefe(laute(ratte, "Lefzen", 10 + spaet).is_empty(), "Ruhelaut auf der Jagd")
+	ratte.jagt = false
+	ratte.position = Vector3(Karte.TS * 7, 0, 0)
+	pruefe(laute(ratte, "Lefzen", 10 + spaet).is_empty(), "Ruhelaut aus 7 Kacheln")
+	ratte.position = Vector3.ZERO
+	goblin.tritt_dreht = true
+	hoehle.tritt_dreht = true
+	pruefe(laute(ratte, "Lefzen", 10 + spaet).size() == 1 and laute(goblin, "", 10, false).is_empty(), "zwei Monster klingen zugleich")
+	l = laute(goblin, "", 10)
+	pruefe(l.size() == 1 and String(l[0].was).begins_with("idle_goblin_"), "Goblin sieht sich um ohne Laut: %s" % [l])
+	pruefe(laute(hoehle, "", 10).is_empty(), "Ruhelaut in der Höhle (nicht Teil des Auftrags)")
+	for s in [ratte, goblin, hoehle]: s.free()
 
 func pruefe(ok: bool, was: String) -> void:
 	if not ok:
@@ -36,6 +100,7 @@ func _lauf() -> void:
 	pruefe(absf(float(fz._versatz_frei("Stehen", 1.0, 0.5)) - 0.5) < 0.001, "Versatz der Grundschleife mit dem Kampfort-Ersatz bricht ab")
 	fz.free()
 
+	_ruhelaut_karte()
 	var s: Streuner = null
 	if Streuner.da("wolf"):
 		s = Streuner.aus_daten({"art": "wolf", "kachel": Vector2i(10, 10), "heim": Vector2i(10, 10), "blick": Vector2i(0, 1), "nr": 1},
