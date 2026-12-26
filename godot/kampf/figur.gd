@@ -2022,7 +2022,11 @@ func _flucht_laufen(pfad: Array) -> void:
 		var d := pts[i] - pts[i - 1]
 		position = pts[i - 1] + d * clampf((s - lang[i - 1]) / maxf(lang[i] - lang[i - 1], 0.001), 0.0, 1.0)
 		rotation.y = lerp_angle(rotation.y, atan2(d.x, d.z), 0.2), 0.0, lang[-1], dauer)
-	tween.tween_callback(func() -> void: visible = false)
+	tween.tween_callback(func() -> void:
+		visible = false
+		if anim != null:
+			anim.stop()
+		set_process(false))
 	home = pts[-1]
 
 
