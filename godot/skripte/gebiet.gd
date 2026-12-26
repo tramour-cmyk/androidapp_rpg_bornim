@@ -102,6 +102,7 @@ func _ready() -> void:
 	baue_gruppen(netz)
 	baue_zellen(netz)
 	schlagbaum(karte.flaggen.has("barrier_open"))
+	altarsonne(karte.flaggen.has(Geschichte.CHAPTER1_DONE))
 	Messung.schritt("Gruppen, Zellen")
 	var wiese := MeshInstance3D.new()          # Waldboden ausserhalb der Karte: Bodenmaske am Rand fortgesetzt
 	var pm := PlaneMesh.new()
@@ -679,6 +680,10 @@ func schlagbaum(offen: bool) -> void:
 	for n in find_children("Schlagbaum_*", "", true, false):
 		var nm := String(n.name)
 		if n is Node3D: (n as Node3D).visible = nm.begins_with("Schlagbaum_auf") == offen
+
+# 640: das Sonnenamulett (raum.py „Altar_Sonne“) liegt erst nach Kapitel 1 wieder auf dem Altar, bis dahin ist die Halterung leer
+func altarsonne(da: bool) -> void:
+	for n in find_children("Altar_Sonne", "", true, false): (n as Node3D).visible = da
 
 func baue_gruppen(n: Node) -> void:
 	if n is MeshInstance3D and String(n.name).begins_with("Gruppe_"):

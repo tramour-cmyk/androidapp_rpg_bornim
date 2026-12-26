@@ -34,6 +34,14 @@ func _lauf() -> void:
 				if (w[0] as Node3D).visible != hinten and absf(n.dot((-kam.global_basis.z * Vector3(1, 0, 1)).normalized())) > 0.4: falsch += 1
 			print("  gedreht %d: hoch %d, falsch %d" % [dreh, rl.waende.filter(func(w): return (w[0] as Node3D).visible).size(), falsch])
 			if falsch: fehler += 1
+			# 640: Halterung auf dem Altar leer, nach Kapitel 1 mit Sonne; gedreht geht sie mit ihrer Wand
+			if id == "temple":
+				var sonne := g.find_child("Altar_Sonne", true, false) as Node3D
+				var bild := []
+				for da in [false, true]:
+					g.altarsonne(da)
+					bild.append(sonne != null and sonne.is_visible_in_tree())
+				if bild != [false, dreh == 45.0]: fehler += 1; print("FEHLER Altarsonne %d: %s" % [dreh, bild])
 		rl.nacht(1.0)
 		var tag_aus := rl.fenster.all(func(f): return (f[0] as SpotLight3D).light_energy < 0.8 * f[1] * 5.0)
 		if not tag_aus: fehler += 1; print("FEHLER nachts Tageslicht %s" % id)
