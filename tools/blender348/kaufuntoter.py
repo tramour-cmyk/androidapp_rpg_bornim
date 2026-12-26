@@ -8,10 +8,11 @@
 #   4 Haut grabgrau, fahl oder erdbraun, nicht glänzend; Fleischreste gedämpft, kein Gedärm; drei Kits am Umriss verschieden
 #     (Lumpen; Leichenhemd; rostiges Kettenhemd), immer Krallen statt Waffe (MonsterKit.kt zombie: Lumpen, Lederwams, Kettenhemd)
 #   5 vorgebeugt, Arme hängen, Kopf vorgestoßen (Stehen idle1, Gehen walk2 des Kaufs: gemessen am weitesten vorgebeugt)
-# Bemalung wie bei den Kauftieren: aus dem Kaufbild nur die Helligkeit, Farben sind unsere; das Leuchtbild bleibt weg.
-# Die Kits sind Hüllen aus dem Körpernetz selbst (Flächen der Rumpf-, Becken-, Arm- und Schenkelknochen, längs der Normalen
-# nach außen gesetzt, Saum zerrissen): sie biegen sich mit denselben Knochen, kein eigenes Gerüst.
-# Der Kauf läuft auf der Stelle (keine _RM-Dateien): Wurzelweg aus dem Tempo der Füße am Boden (wie kauftier.py).
+# 506 Wiedergänger — Paket B: Statt aufgeblasener Körper-Duplikat-Hülle (Z-Fighting an den Beinen bei lumpen, Rost-Strampelanzug
+# bei kette) echte Quaternius-Kleidungsteile (CC0, Modular Character Outfits - Fantasy[Source]) passgenau per Gelenk-Frame-LBS +
+# BVHTree-Abstand auf das Evil-Undead-Gerüst gelegt, mit echtem Stoff-Relief über relief.json (peasant/knight).
+# Die Kits bleiben am Umriss klar verschieden: Lumpen (nur zerfetzte Hose, Rippen frei); Leichenhemd (zerrissenes Hemd + Hose);
+# Kettenhemd (verwitterter dunkler Waffenrock/Kettenhemd + Hose). Immer Krallen statt Waffe, 100 % matt.
 # Aufruf: KAUF=<ordner> OUT=<ordner> [KIT=lumpen] python -I kaufuntoter.py  ->  <OUT>/zombie-<kit>.glb, zombie-info.json
 import os, sys, glob, json, math, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -21,6 +22,7 @@ import bpy
 import bmesh
 import numpy as np
 from mathutils import Vector, Matrix
+from mathutils.bvhtree import BVHTree
 from kaufratte import lin, srgb, tris, aktion_von, weg as entferne, slot, welt_netz, importiere
 from kaufspinne import male_lage
 
@@ -39,14 +41,36 @@ UMBENENNEN = {'neck_01': 'hals', 'head': 'kopf'}     # kopfdreh.gd
 # Liste 4: drei Kits am Umriss verschieden; Hautton je Kit (Liste 4: grabgrau, fahl, erdbraun); Statur je Kit (Liste 1)
 # huelle: (Knochenteile, Anteil längs des Knochens von–bis) je Teil; dicke m nach außen; loecher Anteil Flächen, die fehlen
 KITS = {
-    # Bild 11:51 (eigene Prüfung): Kits kaum zu unterscheiden; Hüllen dicker, Stoff dunkler gegen die Haut, Lumpen mit Fetzen über Brust
-    'lumpen': {'haut': (0x6C685E, 0x262420), 'statur': 'schlank', 'stoff': 0x2E2820, 'dicke': 0.018, 'loecher': 0.30,
-               'huelle': {'pelvis': (0, 1), 'thigh': (0, 0.45), 'spine_01': (0, 1), 'spine_02': (0, 0.6)}, 'saum': 0.10},
-    'hemd': {'haut': (0x9C9486, 0x3A342C), 'statur': 'mittel', 'stoff': 0x5E564A, 'dicke': 0.024, 'loecher': 0.06,
-             'huelle': {'pelvis': (0, 1), 'spine': (0, 1), 'clavicle': (0, 1), 'upperarm': (0, 0.75), 'thigh': (0, 0.8)}, 'saum': 0.12},
-    'kette': {'haut': (0x5E4C3A, 0x221A12), 'statur': 'kraeftig', 'stoff': 0x3C3A38, 'dicke': 0.03, 'loecher': 0.02,
-              'huelle': {'pelvis': (0, 1), 'spine': (0, 1), 'clavicle': (0, 1), 'upperarm': (0, 0.5), 'thigh': (0, 0.4)}, 'saum': 0.05,
-              'rost': True},
+    # Paket B: echte Quaternius-Kleidungsteile (CC0) statt Duplikat-Hülle; `teile` = [(gltf-Name, relief-Tag, tex-Name, ziel-Tris, abstand-m, schnitt)]
+    'lumpen': {
+        'haut': (0x6C685E, 0x262420), 'statur': 'schlank', 'stoff': 0x2E2820, 'dicke': 0.018, 'loecher': 0.30,
+        'huelle': {'pelvis': (0, 1), 'thigh': (0, 0.45), 'spine_01': (0, 1), 'spine_02': (0, 0.6)}, 'saum': 0.10,
+        'teile': [
+            dict(gltf='Male_Peasant_Legs.gltf', tag='peasant', tex='T_Peasant_BaseColor.png', modus='lumpen',
+                 tris=1000, abstand=0.022, min_z_q=0.45, max_x_arm=0.99, zerfetzt=True),
+        ],
+    },
+    'hemd': {
+        'haut': (0x9C9486, 0x3A342C), 'statur': 'mittel', 'stoff': 0x5E564A, 'dicke': 0.024, 'loecher': 0.06,
+        'huelle': {'pelvis': (0, 1), 'spine': (0, 1), 'clavicle': (0, 1), 'upperarm': (0, 0.75), 'thigh': (0, 0.8)}, 'saum': 0.12,
+        'teile': [
+            dict(gltf='Male_Peasant_Legs.gltf', tag='peasant', tex='T_Peasant_2_BaseColor.png', modus='hemd_hose',
+                 tris=780, abstand=0.020, min_z_q=0.48, max_x_arm=0.99, zerfetzt=True),
+            dict(gltf='Male_Peasant_Body.gltf', tag='peasant', tex='T_Peasant_3_BaseColor.png', modus='hemd_ober',
+                 tris=1220, abstand=0.036, min_z_q=0.88, max_x_arm=0.43, zerfetzt=True),
+        ],
+    },
+    'kette': {
+        'haut': (0x5E4C3A, 0x221A12), 'statur': 'kraeftig', 'stoff': 0x3C3A38, 'dicke': 0.03, 'loecher': 0.02,
+        'huelle': {'pelvis': (0, 1), 'spine': (0, 1), 'clavicle': (0, 1), 'upperarm': (0, 0.5), 'thigh': (0, 0.4)}, 'saum': 0.05,
+        'rost': True,
+        'teile': [
+            dict(gltf='Male_Peasant_Legs.gltf', tag='peasant', tex='T_Peasant_BaseColor.png', modus='kette_hose',
+                 tris=780, abstand=0.020, min_z_q=0.45, max_x_arm=0.99, zerfetzt=True),
+            dict(gltf='Male_Knight_Body_Cloth.gltf', tag='knight', tex='T_Knight_BaseColor.png', modus='kette_ober',
+                 tris=1220, abstand=0.036, min_z_q=0.72, max_x_arm=0.33, zerfetzt=True),
+        ],
+    },
 }
 STATUR = {'schlank': (0.88, 1.80), 'mittel': (1.0, 1.75), 'kraeftig': (1.12, 1.71)}     # (Dicke, Scheitel aufrecht m)
 FLEISCH, ERDE, NAGEL = 0x4A2C26, 0x3A2E20, 0x141210
@@ -190,9 +214,339 @@ def duenn(o, ziel):
     return vorher, tris([o])
 
 
+BONE_KIND = {
+    'pelvis': 'spine_01', 'spine_01': 'spine_02', 'spine_02': 'spine_03', 'spine_03': 'neck_01', 'neck_01': 'head',
+    'thigh_l': 'calf_l', 'calf_l': 'foot_l', 'foot_l': 'ball_l',
+    'thigh_r': 'calf_r', 'calf_r': 'foot_r', 'foot_r': 'ball_r',
+    'clavicle_l': 'upperarm_l', 'upperarm_l': 'lowerarm_l', 'lowerarm_l': 'hand_l',
+    'clavicle_r': 'upperarm_r', 'upperarm_r': 'lowerarm_r', 'lowerarm_r': 'hand_r',
+}
+
+
+def knochen_ende(rig, b):
+    """Echtes Knochenende (Ruhelage) über den anatomischen Kindknochen (Evil Undead hat waagerechte tail_local!)."""
+    ziel_n = BONE_KIND.get(b.name)
+    if ziel_n:
+        kb = rig.data.bones.get(ziel_n)
+        if kb is not None:
+            return rig.matrix_world @ kb.head_local
+    if len(b.children) == 1:
+        return rig.matrix_world @ b.children[0].head_local
+    return rig.matrix_world @ b.tail_local
+
+
+def _quaternius_datei(dateiname):
+    """Findet CC0-Quaternius-Datei per os.walk (sicher gegen `[Source]`-Klammern in Ordnernamen)."""
+    for wurzel in (KAUF, os.environ.get('CC0', '')):
+        if not wurzel or not os.path.isdir(wurzel):
+            continue
+        for root, _, files in os.walk(wurzel):
+            if dateiname in files:
+                return os.path.join(root, dateiname)
+    return None
+
+
+def kleid_bild(src_png, modus, kit_name):
+    """Verwitterte, 100 % matte Quaternius-Stoff-/Leder-/Rüstungstextur auf Original-UV (passt exakt zu relief.json).
+    Paket B Pass 2: Helligkeit für Forward Mobile klar lesbar (kein Schwarz-Brei), kein helles Kreuz/Tabard auf kette,
+    kein Ausbluten leerer heller UV-Ränder."""
+    a_s = bild(src_png)
+    a = np.where(a_s <= 0.04045, a_s / 12.92, ((a_s + 0.055) / 1.055) ** 2.4)
+    lum = a.mean(2, keepdims=True)
+    # Helle leere Hintergrundflächen im Quaternius-Atlas auf Stoff-Mittelwert dämpfen (verhindert helle Nahtlinien!)
+    sat = (a.max(2, keepdims=True) - a.min(2, keepdims=True))
+    # Detail-Modulation um den Median (0.6..1.4)
+    med = max(float(np.median(lum[lum > 0.005])), 0.01)
+    rel = np.clip((lum / med) ** 0.55, 0.55, 1.45)
+    if modus == 'lumpen':
+        # Staubige grabgrau-braune Lumpen (deutlich lesbare Falten, Kontrast zur grauen Haut)
+        grund = np.array(lin(0x4E4234)) * rel
+        warm = np.where(a[..., 0:1] > a[..., 2:3] + 0.01, 1.0, 0.0)
+        b = grund * (0.85 + 0.25 * warm)
+        fl = np.clip((rauschen(10, 4) - 0.45) * 2.0, 0, 1)[..., None] * 0.45
+        b = b * (1.0 - fl) + np.array(lin(0x362C22)) * rel * fl
+    elif modus == 'hemd_hose':
+        # Dunkel-taupe/anthrazitfarbene Grab-Hose (klarer Kontrast zum helleren Leichenhemd)
+        b = np.array(lin(0x403A32)) * rel
+        fl = np.clip((rauschen(10, 4) - 0.48) * 2.0, 0, 1)[..., None] * 0.40
+        b = b * (1.0 - fl) + np.array(lin(0x2D261F)) * rel * fl
+    elif modus == 'hemd_ober':
+        # Schmutziges vergilbtes Leichenhemd (klar als helles Gewand lesbar, nicht reinweiß!)
+        b = np.array(lin(0x746C5E)) * np.clip((lum / med) ** 0.45, 0.65, 1.25)
+        fl = np.clip((rauschen(9, 4) - 0.44) * 2.1, 0, 1)[..., None] * 0.48
+        b = b * (1.0 - fl) + np.array(lin(0x483E32)) * rel * fl
+    elif modus == 'kette_hose':
+        # Dunkle rußig-schiefergraue Beinkleider unter dem Ketten-/Waffenrock
+        b = np.array(lin(0x3B3734)) * rel
+        fl = np.clip((rauschen(10, 4) - 0.45) * 2.0, 0, 1)[..., None] * 0.45
+        b = b * (1.0 - fl) + np.array(lin(0x2A231C)) * rel * fl
+    elif modus == 'kette_ober':
+        # Echtes dunkles rostiges Kettenhemd / Eisengeflecht auf Knight-UV (knight.bild-Relief!):
+        # Tabard-Weiß & rotes/goldenes Kreuz komplett durch einheitliche dunkle Eisenringe + gedämpften Rost ersetzt!
+        # KEINE leder-Maske aus Knight-Farbe (erzeugte vorher ein Kreuz-Muster!), warmer Eisen-Ton statt Blaustich.
+        ring_yy, ring_xx = np.mgrid[0:TEX, 0:TEX]
+        r1 = np.sin(ring_xx * 0.85) * np.sin(ring_yy * 0.85 + (ring_xx // 7) % 2 * 1.57)
+        r2 = np.cos(ring_xx * 0.85 + 1.0) * np.cos(ring_yy * 0.85 + ((ring_xx + 3) // 7) % 2 * 1.57)
+        ring = np.clip((r1 + r2) * 0.5 + 0.5, 0.0, 1.0)
+        falte = np.clip(0.88 + (rel - 1.0) * 0.14, 0.80, 1.08)
+        eisen = np.array(lin(0x4F4C48)) * falte * (0.72 + 0.48 * ring[..., None])
+        rost_m = np.clip((rauschen(12, 5) - 0.50) * 2.0, 0, 1)[..., None] * 0.48
+        rost_c = np.array(lin(0x5E3A24)) * falte * (0.80 + 0.35 * ring[..., None])
+        b = eisen * (1.0 - rost_m) + rost_c * rost_m
+        dreck = np.clip((rauschen(8, 4) - 0.50) * 2.1, 0, 1)[..., None] * 0.38
+        b = b * (1.0 - dreck) + np.array(lin(ERDE)) * falte * dreck
+    else:
+        b = a * 0.6
+    # Feine matte Textur-Körnung
+    b *= (0.92 + 0.16 * rauschen(64, 0.8)[..., None])
+    return np.clip(srgb(b), 0, 1)
+
+
+def _knochen_frame(h, t):
+    """Orthonormaler Frame (rechts, vorn, längs) für Knochensegment h -> t (beide Rigs blicken -Y)."""
+    along = (t - h)
+    if along.length < 1e-5:
+        along = Vector((0, 0, 1))
+    else:
+        along = along.normalized()
+    ref_fwd = Vector((0, -1, 0))
+    fwd = ref_fwd - along * ref_fwd.dot(along)
+    if fwd.length < 0.2:
+        ref_fwd = Vector((0, 0, 1))
+        fwd = ref_fwd - along * ref_fwd.dot(along)
+    fwd.normalize()
+    right = fwd.cross(along).normalized()
+    fwd = along.cross(right).normalized()
+    return Matrix((right, fwd, along)).transposed()
+
+
+def _quaternius_kleid(rig, koerper, kit, kit_name):
+    """Passt echte Quaternius-Kleidungsteile (CC0) über LBS-Knochenframes + BVHTree-Abstand sauber auf den Wiedergänger."""
+    teile = []
+    # BVHTree des bereits skalierten (statur) Evil-Undead-Körpers in Weltkoordinaten
+    bm_k = bmesh.new()
+    bm_k.from_mesh(koerper.data)
+    bm_k.transform(koerper.matrix_world)
+    bm_k.normal_update()
+    bvh = BVHTree.FromBMesh(bm_k)
+    bm_k.free()
+
+    ur_map = {
+        'pelvis': 'pelvis', 'spine_01': 'spine_01', 'spine_02': 'spine_02', 'spine_03': 'spine_03',
+        'clavicle_l': 'clavicle_l', 'clavicle_r': 'clavicle_r',
+        'upperarm_l': 'upperarm_l', 'upperarm_r': 'upperarm_r',
+        'lowerarm_l': 'lowerarm_l', 'lowerarm_r': 'lowerarm_r',
+        'thigh_l': 'thigh_l', 'thigh_r': 'thigh_r',
+        'calf_l': 'calf_l', 'calf_r': 'calf_r',
+        'foot_l': 'foot_l', 'foot_r': 'foot_r',
+    }
+
+    for idx, spec in enumerate(kit['teile']):
+        gp = _quaternius_datei(spec['gltf'])
+        tp = _quaternius_datei(spec['tex'])
+        if not gp or not tp:
+            print('FEHLT Quaternius-Teil:', spec['gltf'], spec['tex'])
+            return None
+        vorher = {o.name for o in bpy.data.objects}
+        bpy.ops.import_scene.gltf(filepath=gp)
+        neu = [o for o in bpy.data.objects if o.name not in vorher]
+        qrig = next((o for o in neu if o.type == 'ARMATURE'), None)
+        qms = [o for o in neu if o.type == 'MESH' and o.name != 'Icosphere' and 'Belt_2' not in o.name]
+        # Bei mehreren Netzen nur das Hauptnetz nehmen (z. B. Male_Peasant_Legs, Male_Knight_Body_Cloth)
+        basis = spec['gltf'][:-5]
+        qm = next((o for o in qms if o.name == basis), qms[0])
+        for o in neu:
+            if o is not qm:
+                if o is not qrig:
+                    entferne([o])
+
+        # Frame-Paare q -> u je Knochen bauen
+        qM = qrig.matrix_world
+        uM = rig.matrix_world
+        xf = {}
+        for qb_n, ub_n in ur_map.items():
+            qb = qrig.data.bones.get(qb_n)
+            ub = rig.data.bones.get(ub_n)
+            if qb is None or ub is None:
+                continue
+            qh = qM @ qb.head_local
+            qt = knochen_ende(qrig, qb)
+            uh = uM @ ub.head_local
+            ut = knochen_ende(rig, ub)
+            qlen = max((qt - qh).length, 1e-4)
+            ulen = max((ut - uh).length, 1e-4)
+            qF = _knochen_frame(qh, qt)
+            uF = _knochen_frame(uh, ut)
+            # Radial etwas schlanker als Quaternius-Standardmensch, damit Lumpen am ausgemergelten Untoten sitzen; BVH schiebt sauber raus
+            rad = 0.88 if 'Body' in spec['gltf'] else 0.90
+            S = Matrix.Diagonal((rad, rad, ulen / qlen, 1.0))
+            xf[qb_n] = Matrix.Translation(uh) @ uF.to_4x4() @ S @ qF.to_4x4().inverted() @ Matrix.Translation(-qh)
+
+        # In Quaternius-Raum trimmen (zerfetzte Beine unterhalb Knie / Ärmel über Ellbogen)
+        bpy.ops.object.select_all(action='DESELECT')
+        qm.select_set(True); bpy.context.view_layer.objects.active = qm
+        for mod in list(qm.modifiers):
+            if mod.type == 'ARMATURE':
+                qm.modifiers.remove(mod)
+        qm.parent = None
+        bpy.context.view_layer.update()
+        # Quaternius-Weltkoordinaten merken, offene glTF-UV-Nähte verschweißen (UVs pro Ecke bleiben erhalten!), dann trimmen
+        bm = bmesh.new(); bm.from_mesh(qm.data)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+        bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table()
+        Mw_q = qm.matrix_world
+        def rausch_q(p):
+            return (math.sin(p.x * 37.0 + idx * 1.9 + 0.7) * math.cos(p.y * 29.0 + 1.1) + math.sin(p.x * 73.0 - p.y * 41.0) * 0.5) * 0.035
+        weg = []
+        for f in bm.faces:
+            c = Mw_q @ f.calc_center_median()
+            zr = rausch_q(c) if spec.get('zerfetzt') else 0.0
+            if c.z < spec['min_z_q'] + zr:
+                weg.append(f); continue
+            if abs(c.x) > spec['max_x_arm'] + zr * 0.8:
+                weg.append(f); continue
+        if weg:
+            bmesh.ops.delete(bm, geom=weg, context='FACES')
+            bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+        bm.to_mesh(qm.data); bm.free(); qm.data.update()
+
+        # Ausdünnen auf Ziel-Dreiecke (mit UV-Erhalt!)
+        vorher_t = tris([qm])
+        if vorher_t > spec['tris']:
+            dm = qm.modifiers.new('weniger', 'DECIMATE')
+            dm.ratio = spec['tris'] / vorher_t
+            bpy.context.view_layer.objects.active = qm
+            bpy.ops.object.modifier_apply(modifier=dm.name)
+
+        # LBS-Übertragung jeder Ecke von Quaternius-Ruhelage nach Evil-Undead-Ruhelage
+        q_vgn = {g.index: g.name for g in qm.vertex_groups}
+        welt_p = []
+        for v in qm.data.vertices:
+            pq = Mw_q @ v.co
+            acc = Vector((0, 0, 0)); wsum = 0.0
+            for g in v.groups:
+                bn = q_vgn.get(g.group, '')
+                if bn in xf and g.weight > 1e-4:
+                    acc += (xf[bn] @ pq) * g.weight
+                    wsum += g.weight
+            if wsum > 1e-4:
+                welt_p.append(acc / wsum)
+            else:
+                welt_p.append(pq)
+
+        # 1) BVHTree-Abstand sichern (Ecken + Flächenmitten + Kantenmitten -> NULL Durchdringung / Z-Fighting!)
+        abstand = spec['abstand']
+        bm_f = bmesh.new(); bm_f.from_mesh(qm.data)
+        bm_f.verts.ensure_lookup_table(); bm_f.faces.ensure_lookup_table()
+        face_vi = [[v.index for v in f.verts] for f in bm_f.faces]
+        edge_vi = [(e.verts[0].index, e.verts[1].index) for e in bm_f.edges]
+        bm_f.free()
+
+        def push_out(pts, runden=2):
+            out = list(pts)
+            for _ in range(runden):
+                for i, p in enumerate(out):
+                    loc, nrm, _, dist = bvh.find_nearest(p)
+                    if loc is None or dist > 0.10:
+                        continue
+                    sgn = (p - loc).dot(nrm)
+                    if sgn < abstand:
+                        out[i] = loc + nrm * abstand
+                # Auch Flächenmitten & Kantenmitten gegen Durchdringung großer Dreiecke sichern!
+                extra = [Vector((0, 0, 0)) for _ in out]
+                hits = [0] * len(out)
+                for vis in face_vi:
+                    c = sum((out[j] for j in vis), Vector()) / len(vis)
+                    loc, nrm, _, dist = bvh.find_nearest(c)
+                    if loc is None or dist > 0.10:
+                        continue
+                    sgn = (c - loc).dot(nrm)
+                    if sgn < abstand * 0.85:
+                        d = (abstand * 0.90 - sgn) * nrm
+                        for j in vis:
+                            extra[j] += d; hits[j] += 1
+                for i0, i1 in edge_vi:
+                    m = (out[i0] + out[i1]) * 0.5
+                    loc, nrm, _, dist = bvh.find_nearest(m)
+                    if loc is None or dist > 0.10:
+                        continue
+                    sgn = (m - loc).dot(nrm)
+                    if sgn < abstand * 0.85:
+                        d = (abstand * 0.90 - sgn) * nrm
+                        extra[i0] += d; hits[i0] += 1
+                        extra[i1] += d; hits[i1] += 1
+                for i in range(len(out)):
+                    if hits[i]:
+                        out[i] = out[i] + extra[i] / hits[i]
+            return out
+
+        welt_p = push_out(welt_p, 2)
+        # 2) Eine sanfte Glättung für natürlichen Faltenfall, dann Abstand nochmals hart sichern
+        bm = bmesh.new(); bm.from_mesh(qm.data); bm.verts.ensure_lookup_table()
+        sm = []
+        for i, v in enumerate(bm.verts):
+            nbs = [e.other_vert(v).index for e in v.link_edges]
+            if nbs and len(nbs) >= 2:
+                avg = sum((welt_p[j] for j in nbs), Vector()) / len(nbs)
+                sm.append(welt_p[i].lerp(avg, 0.22))
+            else:
+                sm.append(welt_p[i])
+        bm.free()
+        welt_p = push_out(sm, 3)
+
+        # Zurück in lokalen Raum von `koerper` (identische Weltmatrix zum Rig)
+        qm.matrix_world = koerper.matrix_world.copy()
+        Mi_k = qm.matrix_world.inverted()
+        for i, v in enumerate(qm.data.vertices):
+            v.co = Mi_k @ welt_p[i]
+        qm.data.update()
+
+        # Vertex-Groups auf Evil-Undead-Knochen säubern & normalisieren (Head/leaf/root weg)
+        erlaubt = set(ur_map.values())
+        g_neu = {n: qm.vertex_groups.get(n) or qm.vertex_groups.new(name=n) for n in erlaubt}
+        for v in qm.data.vertices:
+            ws = {}
+            for g in v.groups:
+                bn = q_vgn.get(g.group, '')
+                if bn in ur_map and g.weight > 1e-4:
+                    ws[ur_map[bn]] = ws.get(ur_map[bn], 0.0) + g.weight
+            # Entferne alte fremde Gewichte
+            for g in list(v.groups):
+                qm.vertex_groups[g.group].remove([v.index])
+            if not ws:
+                # Nächsten erlaubten Knochen wählen
+                wp = qm.matrix_world @ v.co
+                best = min(erlaubt, key=lambda bn: (wp - (uM @ rig.data.bones[bn].head_local)).length)
+                ws = {best: 1.0}
+            s_w = sum(ws.values())
+            for bn, w in ws.items():
+                g_neu[bn].add([v.index], w / s_w, 'REPLACE')
+        # Nicht benutzte leere Gruppen entfernen
+        for g in list(qm.vertex_groups):
+            if g.name not in erlaubt:
+                qm.vertex_groups.remove(g)
+
+        qm.parent = rig
+        qm.matrix_parent_inverse = koerper.matrix_parent_inverse.copy()
+        qm.matrix_basis = koerper.matrix_basis.copy()
+        am = qm.modifiers.new('Armature', 'ARMATURE')
+        am.object = rig
+        # Textur speichern mit Präfix `tex_untoter_<tag>-<kit>-<idx>.jpg` -> relief.json!
+        tag = spec['tag']
+        png = speichere(kleid_bild(tp, spec['modus'], kit_name), '%s-%s-%d' % (tag, kit_name, idx))
+        material(qm, png, 'Stoff_%s_%d' % (tag, idx))
+        eckfarbe(qm, (1.0, 1.0, 1.0))
+        qm.name = 'Kit_%s_%d' % (tag, idx)
+        entferne([qrig])
+        print('KIT %s (%s): %d -> %d Dreiecke, Abstand >= %.3f m, Bild %s' % (
+            qm.name, spec['gltf'], vorher_t, tris([qm]), abstand, os.path.basename(png)))
+        teile.append(qm)
+    return teile
+
+
 def anteil(rig, b, p):
     """Lage einer Ecke längs ihres Knochens (Ruhelage): 0 am Kopf des Knochens, 1 am Ende."""
-    h, t = rig.matrix_world @ b.head_local, rig.matrix_world @ b.tail_local
+    h, t = rig.matrix_world @ b.head_local, knochen_ende(rig, b)
     ax = t - h
     return max(0.0, min(1.0, (p - h).dot(ax) / max(ax.length_squared, 1e-9)))
 
@@ -248,10 +602,11 @@ def huelle(rig, koerper, kit, name):
 
 
 def statur(rig, netze, dicke):
-    """Liste 1: jede Ecke um die Achse ihres Hauptknochens dicker oder dünner; Kopf und Hals bleiben."""
+    """Liste 1: jede Ecke um die echte Achse ihres Hauptknochens (head -> Kind-head) dicker oder dünner; Kopf und Hals bleiben."""
     if abs(dicke - 1.0) < 1e-3:
         return
     Mr = rig.matrix_world
+    achsen = {b.name: (Mr @ b.head_local, knochen_ende(rig, b)) for b in rig.data.bones}
     for o in netze:
         namen = {g.index: g.name for g in o.vertex_groups}
         Mk, Mi = o.matrix_world, o.matrix_world.inverted()
@@ -259,16 +614,16 @@ def statur(rig, netze, dicke):
             if not v.groups:
                 continue
             g = max(v.groups, key=lambda g: g.weight)
-            b = rig.data.bones.get(namen.get(g.group, ''))
-            if b is None or b.name in ('head', 'neck_01', 'jaw1'):
+            bn = namen.get(g.group, '')
+            if bn not in achsen or bn in ('head', 'neck_01', 'jaw1'):
                 continue
-            h, t = Mr @ b.head_local, Mr @ b.tail_local
+            h, t = achsen[bn]
             p = Mk @ v.co
             ax = t - h
             u = max(0.0, min(1.0, (p - h).dot(ax) / max(ax.length_squared, 1e-9)))
             q = h + ax * u
             v.co = Mi @ (q + (p - q) * dicke)
-    print('STATUR Dicke %.2f' % dicke)
+    print('STATUR Dicke %.2f (echte Gelenkachsen)' % dicke)
 
 
 def naegel(rig, koerper):
@@ -408,13 +763,17 @@ def baue(kit_name):
     dicke, hoehe = STATUR[kit['statur']]
     statur(rig, [koerper], dicke)
     material(koerper, speichere(haut_bild(albedo, koerper, kit), 'haut-' + kit_name), 'Haut')
-    hk = huelle(rig, koerper, kit, kit_name)
+    kleid = _quaternius_kleid(rig, koerper, kit, kit_name) if kit.get('teile') else None
+    if kleid is None:
+        print('HINWEIS Fallback auf huelle() für', kit_name)
+        hk = huelle(rig, koerper, kit, kit_name)
+        material(hk, speichere(stoff_bild(kit), 'stoff-' + kit_name), 'Stoff')
+        eckfarbe(hk, (1.0, 1.0, 1.0))
+        kleid = [hk]
     naegel(rig, koerper)
     material(zaehne, None, 'Zahn', ZAHN)
     material(augen, None, 'Auge', AUGE)
-    material(hk, speichere(stoff_bild(kit), 'stoff-' + kit_name), 'Stoff')
-    eckfarbe(hk, (1.0, 1.0, 1.0))
-    alle = [koerper, zaehne, augen, hk]
+    alle = [koerper, zaehne, augen] + kleid
     # ------------------------------------------------ Größe (Liste 1): Scheitel aufrecht in der Ruhelage
     P = welt_netz(alle, 1)
     s = float(os.environ.get('HOEHE', hoehe)) / max(P[:, 2].max() - P[:, 2].min(), 1e-4)
@@ -527,7 +886,7 @@ def baue(kit_name):
         if alt in rig.data.bones:
             rig.data.bones[alt].name = neu
     INFO['dreiecke'] = tris(alle)
-    print('DREIECKE gesamt %d (Körper %d, Kit %d, Zähne %d, Augen %d)' % (INFO['dreiecke'], tris([koerper]), tris([hk]), tris([zaehne]), tris([augen])))
+    print('DREIECKE gesamt %d (Körper %d, Kleidung %d, Zähne %d, Augen %d)' % (INFO['dreiecke'], tris([koerper]), tris(kleid), tris([zaehne]), tris([augen])))
     bpy.ops.object.select_all(action='DESELECT')
     for o in [aussen, rig] + alle:
         o.select_set(True)
