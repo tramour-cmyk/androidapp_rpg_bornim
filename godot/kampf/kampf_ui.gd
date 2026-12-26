@@ -1245,7 +1245,7 @@ func _build_orders() -> void:
 				_button(t("Können", "Abilities"),     # [870.14.knopf.koennen]
 						 not matt and not m.moves(f).is_empty(), func(): _set_pick("skills"), false, false, Tips.SKILLS),
 				_button(t("Tasche", "Bag"), not matt and not m.bag().is_empty() and (not m.kerbe or m.gk == null or f == null or f.gl.is_empty() or m.gk.kann_trinken(f)), func(): _set_pick("bag"), false, false, _kerb_tip("tip.tasche", Tips.BAG) if m.kerbe else Tips.BAG),     # 1266: im Kerbensystem ein Trank je Zug
-				_button(t("Wechsel", "Switch"), not matt and (m.can_swap(f) or m.can_draw(f)), func(): _set_pick("place"), false, false, _kerb_tip("tip.wechsel", Tips.PLACE) if m.kerbe else Tips.PLACE),     # [1267.tip.wechsel]
+				_button(t("Wechsel", "Switch"), not matt and ((m.can_swap(f) and not _allein(f)) or m.can_draw(f)), func(): _set_pick("place"), false, false, _kerb_tip("tip.wechsel", Tips.PLACE) if m.kerbe else Tips.PLACE),     # [1267.tip.wechsel]
 			]
 			var low := [_button(t("Abwehr", "Defend"), not matt, func(): k.order(["wait"]), false, true, Tips.DEFEND)]
 			if m.kerbe:     # 930.7 (DESIGN-GLUT.md 7.5): „Abwehr wird Haltung“: alle Kerben in die gewählte Haltung, ohne Wahl Wehr
@@ -1292,7 +1292,7 @@ func _build_orders() -> void:
 			var items := []
 			var spare = f.spare() if m.can_draw(f) else null
 			for s in Mars.SPOTS:
-				if s.x == f.place.x:
+				if s.x == f.place.x or _allein(f):     # allein gibt es keinen Platzwechsel (Chef 25.12.), nur die Waffe
 					continue
 				var who = null
 				for o in m.fighters():
@@ -1447,7 +1447,7 @@ func _kerb_leiste(f: Variant, matt: bool, reach: Array) -> void:
 		_button(t("Können", "Abilities"), frei and not m.moves(f).is_empty(), func() -> void: _set_pick("skills"), false, true, Tips.SKILLS),
 		_button(t("Tasche", "Bag"), frei and not m.bag().is_empty() and (m.gk == null or f.gl.is_empty() or m.gk.kann_trinken(f)),
 				func() -> void: _set_pick("bag"), false, true, _kerb_tip("tip.tasche", Tips.BAG)),
-		_button(t("Wechsel", "Switch"), frei and (m.can_swap(f) or m.can_draw(f)), func() -> void: _set_pick("place"), false, true,
+		_button(t("Wechsel", "Switch"), frei and ((m.can_swap(f) and not _allein(f)) or m.can_draw(f)), func() -> void: _set_pick("place"), false, true,
 				_kerb_tip("tip.wechsel", Tips.PLACE)),
 	]
 	if not m.all.any(func(x: Variant) -> bool: return x.side == "FOES" and x.boss()):     # 296.2: nie vor einem Boss; (6) erst die Vorschau
@@ -1628,6 +1628,12 @@ func _set_pick(p: String, arg = null) -> void:
 	pick = p
 	pick_arg = arg
 	_build_orders()
+
+
+## Chef 25.12. (Testbuild 333: „ich bin allein. Mit wem soll ich denn da wechseln? … ausblenden oder inaktiv schalten“): wer ohne
+## stehenden Gefährten kämpft, bekommt keinen Platzwechsel angeboten; „Wechsel“ führt dann nur noch zur Zweitwaffe oder ist matt
+func _allein(f: Variant) -> bool:
+	return f == null or not kampfort.mars.fighters().any(func(x: Variant) -> bool: return x != f and x.side == f.side and x.standing())
 
 
 ## [bleibt] (Kampf lesbar E2): an derselben Stelle wie jedes Erklärfenster, aber ohne Uhr; nur ein Tipp schließt es (Chef 08.12.,

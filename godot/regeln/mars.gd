@@ -329,7 +329,9 @@ class Fighter:
 	var beistand := 0
 	var trank := {}     # 2.3c: wirkende Kampftränke (Steinhaut, Berserkertrank): Regel aus werte.json „kampftraenke“ -> {runden, wirkung}
 	var bann_genutzt := false
+	var haut_genutzt := false     # Arkanhaut wirkt je Kampf einmal (werte.json: „bis Kampfende Rüstung +2“)
 	var wund_genutzt := 0     # 1292 A: so oft hat er in diesem Kampf Wundsegen gesprochen oder als Gebet geheilt
+	var gewirkt := {}     # Zauber ohne Wurf, die in diesem Kampf gewirkt haben: Kennung -> wie oft (kampfuebung.gd: Übung der Schule)
 	var naechster := 0.0
 	var abstand := false
 	var schildwall := false
@@ -492,6 +494,7 @@ const MSG1601_GRAK := ["Die Goblins sehen ihren Hauptmann fallen und laufen.", "
 var chosen := false
 var called := 0
 var casting = null
+var zauber_treffer := ""     # Kennung des Zaubers, dessen Treffer gerade gemeldet wird (kerbe.gd _schlag: dort ist casting schon weg); "" sonst
 # 1333 (aus 1215, 930 Regel 5): wie der laufende Schlag trifft, fuer das Sterben mit Physik (kampf/ragdoll.gd STOSS): „schwer“ bei
 # Wuchtschlag, Schaedelstoss, Durchschlag und Zweihaender oder stumpfer Waffe, „schild“ beim Schildstoss; steht in der Meldung („wucht“)
 var wucht := ""
@@ -1002,7 +1005,7 @@ func aim_at(f: Fighter, s: String) -> Array:
 		return targets(f).filter(func(x): return not f.geschlagen or surprised.has(x.id))
 	if HANDLUNG_ZIEL.get(s) == "FOE":
 		return targets(f)
-	if s == "Z_BANN" and f.bann_genutzt:     # einmal je Kampf
+	if (s == "Z_BANN" and f.bann_genutzt) or (s == "Z_HAUT" and f.haut_genutzt):     # einmal je Kampf
 		return []
 	if s == "Z_WUND":     # nur, wer nicht voll ist
 		return all.filter(func(x): return x.side == f.side and x.standing() and x.hp < x.max_hp)
@@ -1683,15 +1686,24 @@ func _brs_wirke(f: Fighter, s: String, t) -> void:
 			var streu: float = (1.0 - st) + 2.0 * st * float(dice.randf()) if st > 0.0 and dice != null else 1.0
 			var n := mini(t.max_hp - t.hp, roundi((float(z.heilung) + float(f.b.werte.get("wille", 0))) * (1.0 + fert / 100.0) * streu))
 			t.hp += n
+			if n > 0:     # Übung nur, wenn er heilt
+				f.gewirkt[s] = int(f.gewirkt.get(s, 0)) + 1
 			if f == t:
 				_say(fmt(X.MSG72_HEALSSELF, lang, [f.name(lang), n]), f.id, t.id, 0, null, false, false, "HEAL")
 			else:
 				_say(fmt(X.MSG72_HEALS, lang, [f.name(lang), t.name(lang), n]), f.id, t.id, 0, null, false, false, "HEAL")
 		"Z_HAUT", "Z_BANN":
-			f.schutz += float(z.ruestung) * (1.0 + fert * float(k["ruestungsfertigkeit_im_abzug_je_punkt"]))
+			if s == "Z_BANN" or not f.haut_genutzt:     # Arkanhaut zählt nur einmal je Kampf dazu (vorher stapelte sie)
+				f.schutz += float(z.ruestung) * (1.0 + fert * float(k["ruestungsfertigkeit_im_abzug_je_punkt"]))
+			if not (f.bann_genutzt if s == "Z_BANN" else f.haut_genutzt):     # Übung nur beim ersten Mal im Kampf (einmal je Kampf, aim_at)
+				f.gewirkt[s] = int(f.gewirkt.get(s, 0)) + 1
 			if s == "Z_BANN":
 				f.bann_genutzt = true
+			else:
+				f.haut_genutzt = true
 		"Z_BEISTAND":
+			if not f.gewirkt.has(s):     # Übung nur beim ersten Mal im Kampf
+				f.gewirkt[s] = 1
 			f.beistand = int(z.get("runden", 4))
 			_say(fmt(X.MSG72_BLESSED, lang, [f.name(lang)]), f.id, f.id)
 
@@ -2003,10 +2015,13 @@ func _drink(f: Fighter, item: String, t: Fighter) -> void:
 		_say(String(Sprache.texte.get("benutzen", {}).get("sparkDrunk", {}).get(["de", "en"][lang], "")), f.id, t.id, 0, null, false, false, "DRINK")
 		return
 	# 2.3c (Chefwort 187): Steinhaut und Berserkertrank wirken „runden“ eigene Züge lang, Wirkung nach Alchemie des Trinkers (sim.py);
-	# die Meldung ist der Text des Tranks aus dem Gegenstandskatalog (kein neuer Spieltext)
+	# die Meldung nennt, wer trinkt (X.MSG23C_TRINKT, Chef 25.12.); ohne Satz zur Regel bleibt der Text des Tranks aus dem Gegenstandskatalog
 	var dauer := _trank_dauer(item)
 	if not dauer.is_empty():
 		t.trank[String(def.brs)] = {"runden": int(dauer.runden), "wirkung": _trank_wirkung(f)}
+		if X.MSG23C_TRINKT.has(String(def.brs)):
+			_say(fmt(X.MSG23C_TRINKT[String(def.brs)], lang, [t.name(lang), [def.de, def.en][lang]]), f.id, t.id, 0, null, false, false, "DRINK")
+			return
 		Sprache.lade()
 		_say(String(Sprache.texte.get("dinge", {}).get(item, {}).get("info", {}).get(["de", "en"][lang], "")), f.id, t.id, 0, null, false, false, "DRINK")
 		return
@@ -2061,6 +2076,8 @@ func _traenke_zaehlen(f: Fighter) -> void:
 		f.trank[regel].runden = int(f.trank[regel].runden) - 1
 		if int(f.trank[regel].runden) <= 0:
 			f.trank.erase(regel)
+			if X.MSG23C_ENDET.has(String(regel)):
+				_say(fmt(X.MSG23C_ENDET[String(regel)], lang, [f.name(lang)]), f.id, f.id, 0, null, false, false, "STATUS")
 
 
 ## 935 (alt Battle.useItem BOMB; gegenstaende.json: „ein Wurfgeschoss, das immer trifft“): der Wurf trifft immer; Schaden nach dem
@@ -3036,6 +3053,8 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 	}
 	if hinterhalt_jetzt:
 		e["hinterhalt"] = true
+	if zauber_treffer != "":     # kampfuebung.gd: der Treffer übt die Schule des Zaubers, nicht die Waffe
+		e["zauber"] = zauber_treffer
 	if cue == "DRINK" and trank_jetzt != "":     # Samuel 14.12.: welcher Trank (das Bild zeigt die Flasche in seiner Farbe)
 		e["item"] = trank_jetzt
 	# 438a, F10 (Chef 13.12., 12:20: kein „daneben“): ein Fehlwurf gegen einen Helden nennt seinen Ausgang (fehl_art): Ausweichen,

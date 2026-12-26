@@ -2273,7 +2273,9 @@ func _play_say(e: Dictionary) -> void:
 	if OS.get_environment("DBGPL") != "" and absf(clock_ms / 1000.0 - float(OS.get_environment("DBGPL"))) < 4.0:
 		print("PL %.1f actor %s cue %s text %s places %s" % [clock_ms / 1000.0, e.actor, e.cue, String(e.text).left(50), e.places])
 	var vor_gl: Dictionary = shown.get("gl", {}) if shown is Dictionary else {}
-	shown = e
+	var vor_hp: Dictionary = e.duplicate()
+	vor_hp["hp"] = before
+	shown = vor_hp
 	if ui != null:
 		ui.ring_folge(e)     # 785.12: „Gut“ allein bei Fehlschlag, Antwort der Klasse unter dem Urteil
 	# 930.7 (DESIGN-GLUT.md 8): Kerben der Meldung (Blitz, Verstreichen, Vertiefen); die Stichworte des Kerbensystems ohne Zeile
@@ -2281,6 +2283,7 @@ func _play_say(e: Dictionary) -> void:
 	if ui != null and ui.kerbe != null:
 		ui.kerbe.meldung(vor_gl, e)
 	if e.text == "" and e.cue != null and String(e.cue).begins_with("KERBE_"):
+		shown = e
 		ui.refresh()
 		# 2188.4 (C, Testbuild 306.1: die Wiedergänger schlugen von ihrem Startplatz aus): die Schritte der Ebene, die mit einem
 		# Stichwort des Kerbensystems kommen, spielt das Bild jetzt (vorher fielen sie hier weg, die Figur blieb stehen)
@@ -2510,6 +2513,7 @@ func _play_say(e: Dictionary) -> void:
 		if not akt_kontakt:
 			get_tree().create_timer(lands / 1000.0).timeout.connect(zeige_cb)
 	else:
+		shown = e
 		_zeigen(e)
 	# 399.3: Klang der Meldung wie MarsSound.kt, der Treffer, wenn er im Bild landet (nur mit dem Autoload Klang der Spielfassung)
 	var klang = get_node_or_null("/root/Klang")

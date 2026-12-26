@@ -95,27 +95,34 @@ func _lauf() -> void:
 	pruefe("Steinhaut getrunken: verbraucht, wirkt", [int(m.potions[STEIN]), int(held.trank.get("Steinhaut", {}).get("runden", 0))], [1, int(stein["runden"])])
 	pruefe("Steinhaut: Schaden × (1 − schutz × Wirkung)", m.steinhaut_schaden(held, 1000), roundi(1000 * soll_stein))
 	pruefe("Steinhaut: nicht doppelt", [m.drink_helps(STEIN, held), m.drinkable().has(STEIN)], [false, false])
-	Sprache.lade()
-	var text: String = String(Sprache.texte.get("dinge", {}).get(STEIN, {}).get("info", {}).get("de", ""))
-	pruefe("Meldung: Text aus dem Katalog", text != "" and bericht.any(func(e): return e.cue == "DRINK" and e.text == text), true)
+	# Chef 25.12. (Story Frage 11 von 11): die Meldung nennt, wer trinkt, nicht mehr den Text aus dem Laden
+	var text: String = "%s trinkt (Steinhaut): Die Haut wird grau und hart wie Stein." % held.name(0)
+	pruefe("Meldung beim Trinken: wer trinkt, kein Ladentext", bericht.any(func(e): return e.cue == "DRINK" and e.text == text), true)
 
 	# 3. herunterzählen: je eigenem Zugbeginn eine Runde, danach ohne Wirkung und wieder trinkbar
 	for i in int(stein["runden"]) - 1:
 		m._traenke_zaehlen(held)
 	pruefe("Steinhaut nach runden − 1 Zugbeginnen noch da", m.steinhaut_schaden(held, 1000), roundi(1000 * soll_stein))
+	var vor_ende: int = m._log.size()
 	m._traenke_zaehlen(held)
+	var ende: String = "Die Steinhaut von %s reißt auf und fällt ab." % held.name(0)
+	pruefe("Meldung am Ende der Steinhaut, genau einmal", m._log.slice(vor_ende).filter(func(e): return e.text == ende).size(), 1)
 	pruefe("Steinhaut nach „runden“ Zugbeginnen weg", [held.trank.has("Steinhaut"), m.steinhaut_schaden(held, 1000), m.drink_helps(STEIN, held)], [false, 1000, true])
 
 	# 4. Berserkertrank
 	var m2 = _kampf(2, {BERS: 1})
 	var h2 = m2.find("hero")
 	if m2.outcome == "ONGOING" and m2.current() == h2:
-		m2.act(["drink", BERS, "hero"], func(_t, _x): return "NONE")
+		var bericht2: Array = m2.act(["drink", BERS, "hero"], func(_t, _x): return "NONE")
+		var text2: String = "%s trinkt (Berserkertrank): Das Blut kocht, und die Waffe wird leicht." % h2.name(0)
+		pruefe("Meldung beim Trinken des Berserkertranks", bericht2.any(func(e): return e.cue == "DRINK" and e.text == text2), true)
 		pruefe("Berserkertrank getrunken: verbraucht, wirkt", [int(m2.potions[BERS]), int(h2.trank.get("Berserkertrank", {}).get("runden", 0))], [0, int(bers["runden"])])
 		pruefe("Berserkertrank: Waffenschaden × (1 + schaden_plus × Wirkung)", m2.berserker_faktor(h2), soll_bers)
 		pruefe("Berserkertrank schützt nicht", m2.steinhaut_schaden(h2, 1000), 1000)
 		for i in int(bers["runden"]):
 			m2._traenke_zaehlen(h2)
+		var ende2: String = "Die Raserei verlässt %s. Zurück bleibt ein Geschmack von Eisen." % h2.name(0)
+		pruefe("Meldung am Ende des Berserkertranks, genau einmal", m2._log.filter(func(e): return e.text == ende2).size(), 1)
 		pruefe("Berserkertrank nach „runden“ Zugbeginnen weg", m2.berserker_faktor(h2), 1.0)
 	else:
 		f += 1; print("FEHLER Held nicht am Zug (Berserkertrank)")

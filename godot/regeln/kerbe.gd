@@ -1689,7 +1689,9 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 	sch *= m._schaden_faktor(f)     # wie alt: Geschwächt, Sättigung
 	var n := int(Brs.endschaden(sch, float(t.b.ruestung), bool(info[7])))
 	m._vor_treffer(t, typ)     # 870.5: Wiedergänger bleibt nach Feuer oder Licht liegen
+	m.zauber_treffer = tun if tun != WAFFE else ""     # die Meldung trägt den Zauber (Übung der Schule)
 	m._hurt(t, n, f.id, m.treffer_zeile(f, t, n), info, true)
+	m.zauber_treffer = ""
 	if bool(info[7]) and tun == WAFFE:     # wie alt (Mars._brs_waffe): kritisch mit Klinge blutet, mit Wucht betäubt
 		var wf: Variant = f.weapon()
 		m._krit_folgen(f, t, wf if wf != null else f.hero.main)

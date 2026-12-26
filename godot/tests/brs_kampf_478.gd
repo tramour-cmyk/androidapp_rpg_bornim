@@ -120,6 +120,9 @@ func _lauf() -> void:
 				if mars.outcome == "WON":
 					siege += 1
 					leben += float(party[0].hp) / party[0].max_hp
+				if mars.ebene != null:     # Mars<->Ebene-Zyklus (ebene.gd:2043 ohne weakref) brechen: sonst 175k geleakte Objekte
+					mars.ebene.mars = null
+					mars.ebene = null
 			var q := float(siege) / KAEMPFE
 			var soll: float = SOLL[cls][foe]
 			pruefe("%s Stufe 1 gegen %s: Siegquote MARS %.2f, Simulation %.2f%s" % [cls, foe, q, soll,
