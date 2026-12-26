@@ -78,6 +78,9 @@ func _lauf() -> void:
 	var netz := Node3D.new(); g3.add_child(netz)
 	for nm in ["Gruppe_brett_4_7", "Gruppe_brett_4_7_Zettel"]:
 		var mi := MeshInstance3D.new(); mi.name = nm; netz.add_child(mi)
+		mi.mesh = BoxMesh.new(); mi.set_surface_override_material(0, ShaderMaterial.new())
+	g3.baue_gruppen(netz)
+	pruefe("nur das Brett zählt beim Verdecken, der Zettel nicht doppelt", [g3.gruppen.size(), netz.get_child(0).get_child_count(), netz.get_child(1).get_child_count()], [1, 1, 0])
 	spiel.gebiet = g3
 	spiel.sichtbar_neu()
 	pruefe("Zettel hängt", [netz.get_child(0).visible, netz.get_child(1).visible], [true, true])

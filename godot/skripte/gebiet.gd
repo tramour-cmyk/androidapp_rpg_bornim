@@ -702,7 +702,7 @@ func baue_gruppen(n: Node) -> void:
 			var m := mi.get_surface_override_material(i) as ShaderMaterial
 			# eigene Kette (Laub am Haus: Efeu, Blumenkasten) bleibt; sonst kommt sie erst beim Ausblenden dazu
 			gruppen[key]["mats"].append({"m": m, "eigen": m.next_pass != null, "kette": null})
-		if not String(mi.name).ends_with("_Glas"):
+		if not String(mi.name).ends_with("_Glas") and not String(mi.name).ends_with("_Zettel"):   # der Zettel zählte sonst doppelt
 			var body := StaticBody3D.new()
 			body.collision_layer = DURCH_SCHICHT
 			body.collision_mask = 0
