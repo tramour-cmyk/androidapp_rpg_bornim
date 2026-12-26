@@ -66,6 +66,8 @@ Der GitHub-Actions-Workflow `.github/workflows/godot.yml` baut Modelle und Karte
 
 ## Lizenzen
 
-© BornWire TCS 2026
+© BornWire TCS 2026. Alle Rechte vorbehalten.
+
+Dieses Repository ist öffentlich einsehbar, aber nicht frei lizenziert. Ohne schriftliche Erlaubnis ist keine Nutzung, Kopie, Veränderung oder Weitergabe gestattet, weder des Quelltexts noch von Geschichte, Texten, Figuren, Grafiken, Klängen oder Spielregeln. Näheres in der Datei `LICENSE`.
 
 Geschichte, Orte, Figuren und Grafiken sind eigene Werke. Schriften: Alegreya (SIL Open Font License 1.1, siehe `godot/kampf/schrift/OFL-Alegreya.txt`) und Fondamento (SIL Open Font License 1.1, siehe `godot/daten/OFL-Fondamento.txt`). Klänge: freie Aufnahmen (CC0); Musik: freie Stücke (CC0); Quelle und Urheber je Datei in `tools/klang/QUELLEN.md`.
