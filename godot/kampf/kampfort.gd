@@ -1142,6 +1142,8 @@ func _fit_camera() -> void:
 		_hit_camera()
 	elif rand_z < 1.0:
 		_rand_anwenden()
+	# Ruhe 1 (M1): Nahlinse/Kern-Rahmung und Drehung im selben Bild wieder anwenden (verhindert 1-Frame-Snap beim Zugwechsel)
+	_fokus_kamera(0.0)
 
 
 ## 249: Zoom und Ruck des Schlags in [hit] wie im alten MARS: in 110 ms (tödlich 220) heran, so lange der Halt dauert
