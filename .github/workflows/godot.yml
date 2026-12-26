@@ -47,6 +47,12 @@ on:
       bilder:
         description: "Bilder und Filme der Prüfliste von Hand (285: ein späterer Push ohne die Wörter verlor sie), Nummern mit Komma: 1022,1091,1119,1040.1,697"
         default: ""
+      rechner:
+        description: "Versuch eigener Bauserver (nur dieser Zweig): bornim-pc = PC des Chefs, leer = GitHub"
+        default: ""
+      teile:
+        description: "Versuch eigener Bauserver: Teile als JSON, z. B. [\"1\"]; leer = alle fünf"
+        default: ""
 
 # 894: mehrere Pushes auf einen Testbuild hintereinander, es baut nur der neueste (von Hand gestartete Läufe bleiben)
 concurrency:
@@ -78,14 +84,14 @@ jobs:
 
   apk:
     if: github.event_name != 'push' || github.ref != 'refs/heads/main'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.inputs.rechner || 'ubuntu-24.04' }}
     # Kaufmann (Chef 09.12., 18:59): „Skripte pruefen“ brauchte 75–93 min auf einem Bauserver (bis zu 17 Godot-Prozesse auf 4 Kernen).
     # Jetzt baut Teil apk die APK, die Bilder und Filme (nur Stufe „start“ der Tests), die Teile 1–4 teilen sich die Tests
     # (tools/godot/pruefsatz.py: Verteilung nach tools/godot/pruefsatz_dauer.json); öffentliches Repo, die Bauserver kosten nichts
     strategy:
       fail-fast: false
       matrix:
-        teil: [apk, "1", "2", "3", "4"]
+        teil: ${{ fromJSON(github.event.inputs.teile || '["apk","1","2","3","4"]') }}
     env:
       GODOT: "4.7.2"
       TEIL: ${{ matrix.teil }}
