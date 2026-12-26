@@ -709,6 +709,10 @@ func _formj(art: String, o, halt: String) -> void:
 					if y < unten:
 						unten = y
 						ti = i
+				# 332.5: erreicht die Klinge den Boden (y <= 0), zählt dieser erste Bodenaufschlag und nicht späteres Ruhen im Boden
+				# (Dolch_oben Langschwert: 0,63 s bei -0,02 m statt 1,23 s bei -0,16 m)
+				if unten <= 0.0:
+					break
 			if ti >= 0:
 				form["angriffe"][hn]["tief"] = {"t": snappedf(float(bahn[ti][0]), 0.01), "spitze": lok.call(bahn[ti][1], Transform3D.IDENTITY),
 					"leib": lok.call(bahn[ti][2], Transform3D.IDENTITY)}

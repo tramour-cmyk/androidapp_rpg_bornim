@@ -1243,8 +1243,18 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 		var gr_r := _griff_r_von(fkey)
 		var t_main := float(a.get("t", -1.0))
 		if nied and a.has("tief") and not biss:
-			nied_t[hn] = float(a["tief"]["t"])
-			a = {"biss": false, "spitze": a["tief"]["spitze"], "leib": a["tief"].get("leib", []), "t": float(a["tief"]["t"])}
+			var t_nied := float(a["tief"]["t"])
+			var sp_nied: Array = a["tief"]["spitze"]
+			var lb_nied: Array = a["tief"].get("leib", [])
+			# 332.5: schlägt die Hauptbewegung schon früher bis auf den Boden durch (Dolch_oben Langschwert: 0,63 s bei -0,02 m statt
+			# Ruhen im Boden bis 1,23 s bei -0,16 m), zählt dieser erste Bodenaufschlag statt des späteren Tiefstpunkts
+			var sp_main: Array = a.get("spitze", [])
+			if t_main > 0.0 and t_main < t_nied and not sp_main.is_empty() and _min_hoch(sp_main) <= 0.0:
+				t_nied = t_main
+				sp_nied = sp_main
+				lb_nied = a.get("leib", [])
+			nied_t[hn] = t_nied
+			a = {"biss": false, "spitze": sp_nied, "leib": lb_nied, "t": t_nied}
 		elif not biss and ab_k > 0.0 and t_main > 0.0 and (f.form.get("schwung", {}) as Dictionary).has(hn):
 			var gb := _griff_bahn(f.form["schwung"][hn], maxf(0.0, t_main - _griff_vorlauf_s), t_main, ab_k, gr_r)
 			if not gb.is_empty():
@@ -1423,6 +1433,14 @@ static func gesenkt(h: Dictionary, tief: bool) -> Dictionary:
 	var o := h.duplicate()
 	o.merge(h["tief"], true)
 	return o
+
+
+## kleinste Höhe (m) einer gemessenen Kapselliste (spitze)
+static func _min_hoch(kapseln: Array) -> float:
+	var h := INF
+	for c: Array in kapseln:
+		h = minf(h, minf(float(c[2]), float(c[5])) - float(c[6]))
+	return h
 
 
 ## stößt [f] im Angriff vor? Wer sich absetzt, und (438a, Sokrates 11.12., 10:50: „Er stößt im Biss vor wie jedes andere Tier“) wer
@@ -1849,7 +1867,7 @@ func _schwung_wahl(f: Figur, t: Figur, fb: float, vs: Dictionary, heran: float, 
 					vs["seit"][hn] = ab
 					vs["seit_immer"] = [hn]
 					return [hn]
-		if float(best_gut[0]) < luft_s:
+		if float(best_gut[0]) < luft_s and not vs.has("niedrig"):
 			var fkey := f.kit if f.kit != "" else f.modell
 			for hn: String in (f.form["angriffe"] as Dictionary):
 				if hn in namen or not vs.has(hn) or (hn == "Stich" and _ohne_stich(fkey)):
