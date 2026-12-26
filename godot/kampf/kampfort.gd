@@ -2193,7 +2193,7 @@ func _state_now() -> Dictionary:
 		hp[f.id] = f.hp
 		places[f.id] = f.place
 		sp[f.id] = f.sp
-	var st := {"hp": hp, "places": places, "intents": mars.intents.duplicate(), "queue": mars.queue(), "sp": sp, "status": mars._statuses(), "hidden": mars._hidden()}
+	var st := {"hp": hp, "places": places, "intents": mars.intents.duplicate(), "queue": mars.queue(), "sp": sp, "status": mars._statuses(), "gute": mars._gute_effekte(), "hidden": mars._hidden()}
 	if mars.kerbe and mars.gk != null:     # 930.7
 		st["gl"] = mars.gk.bild()
 	return st

@@ -507,6 +507,33 @@ const CRY_MS := LANDS_MS + 90            # der Schrei gleich nach dem Klang des 
 const SCHWER := ["mace", "maul", "morningstar", "warhammer"]     # Icon.HAMMER, Icon.MACE
 var _tod_kampf = null                    # 296.3: der Kampf (MARS), für den _tod_gerufen gilt
 var _tod_gerufen := {}                   # 296.3: Gegner (id), deren Todesschrei schon kam
+var _wirkung_klang_cfg: Dictionary = {}  # res://regeln/wirkungen_vfx.json (klang + allgemein.klang)
+var _wirkung_klang_ms: int = 0
+
+
+func _lade_wirkung_klang() -> Dictionary:
+	if _wirkung_klang_cfg.is_empty() and FileAccess.file_exists("res://regeln/wirkungen_vfx.json"):
+		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://regeln/wirkungen_vfx.json"))
+		if j is Dictionary:
+			_wirkung_klang_cfg = j as Dictionary
+	return _wirkung_klang_cfg
+
+
+## Klang je Zustand/Wirkung aus dem Bestand (daten/klang/sfx/, Zuordnung und Pegel in regeln/wirkungen_vfx.json)
+func zustand_klang(st: String, anlass: String = "on") -> void:
+	var cfg: Dictionary = _lade_wirkung_klang()
+	var km: Dictionary = (cfg.get("klang", {}) as Dictionary).get(st, {}) as Dictionary
+	var sfx_id: String = String(km.get(anlass, ""))
+	if sfx_id == "":
+		return
+	var ka: Dictionary = (cfg.get("allgemein", {}) as Dictionary).get("klang", {}) as Dictionary
+	var abstand: int = int(ka.get("abstand_min_ms", 250))
+	var jetzt: int = Time.get_ticks_msec()
+	if _wirkung_klang_ms > 0 and jetzt - _wirkung_klang_ms < abstand:
+		return
+	_wirkung_klang_ms = jetzt
+	var pegel_key: String = "tick_pegel" if anlass == "tick" else ("buff_pegel" if st in ["STEINHAUT", "BERSERKER", "WARD"] else "status_pegel")
+	effekt(sfx_id, float(ka.get(pegel_key, 0.5)))
 
 ## Die Klänge einer MARS-Meldung [e] (kampfort.gd _play_say) nach MarsSound.of: Hiebe nach Waffe oder Angriff des Gegners,
 ## kritisch, Zauber nach Art, Heilung, Gift, Fallen; der Schwung der Gruppe vor dem Treffer, die Stimme des Gegners.
@@ -543,8 +570,28 @@ func kampf(e: Dictionary, mars, treffer_ms := -1) -> void:
 			"CIRCLE": _bald(0, func(): effekt("howl"))
 			"HEAL": _bald(0, func(): effekt("heal"))
 			"DRINK":     # Samuel 14.12. (Chef 20:06: Korken und Schlucken wie Kotlin): Korken ab vor der Brust, Heilung nach dem Zug (figur.gd trinke)
-				_bald(int(Feuerhaende.tz("klang_korken_s", 0.75) * 1000.0), func(): effekt("potion"))
-				_bald(int(Feuerhaende.tz("klang_heil_s", 2.2) * 1000.0), func(): effekt("heal"))
+				var k_ms := int(Feuerhaende.tz("klang_korken_s", 0.75) * 1000.0)
+				var h_ms := int(Feuerhaende.tz("klang_heil_s", 2.2) * 1000.0)
+				_bald(k_ms, func(): effekt("potion"))
+				_bald(h_ms, func(): effekt("heal"))
+				var tr_id: String = String(e.get("item", ""))
+				var brs_id: String = String(mars.items.get(tr_id, {}).get("brs", ""))
+				if brs_id == "Steinhaut":
+					_bald(h_ms, func(): zustand_klang("STEINHAUT", "on"))
+				elif brs_id == "Berserkertrank":
+					_bald(h_ms, func(): zustand_klang("BERSERKER", "on"))
+			"STATUS":
+				var txt_s: String = String(e.get("text", ""))
+				var lg: int = int(mars.lang)
+				if tg != null:
+					var tg_nm: String = String(tg.name(lg))
+					for st_k: Variant in mars.ST_GAINED:
+						var st_s: String = String(st_k)
+						if txt_s == String(mars.ST_GAINED[st_s][lg]).format([tg_nm]):
+							_bald(0, func(): zustand_klang(st_s, "on"))
+							break
+				if by != null and txt_s.begins_with(String(mars.ST_STUNNED[lg]).format([by.name(lg)])):
+					_bald(0, func(): zustand_klang("STUN", "tick"))
 			"GATHER": _bald(0, func(): effekt(_fx_klang("ENEMY_HEAL")))
 			"VENOM": _bald(0, func(): effekt("poison"))
 			"WEB": _bald(0, func(): effekt("throw"))
@@ -574,8 +621,20 @@ func kampf(e: Dictionary, mars, treffer_ms := -1) -> void:
 		_tod_gerufen[tg.id] = true
 		_bald(maxi(0, treffer_ms) + CRY_MS - LANDS_MS, func(): stimme(art_von(tg.monster), "tod", _elite(tg)))
 	if e.spell != null:
-		if String(e.spell) in ["HEAL", "BLESS"] or (by != null and tg != null and by.side != tg.side):
+		if String(e.spell) in ["Z_BANN", "Z_HAUT"]:
+			_bald(0, func(): zustand_klang("WARD", "on"))
+		elif String(e.spell) in ["HEAL", "BLESS"] or (by != null and tg != null and by.side != tg.side):
 			_bald(0, func(): effekt(_fx_klang(String(e.spell), krit)))
+		return
+	if by == null and tg != null and int(e.get("damage", 0)) > 0:
+		var txt_t: String = String(e.get("text", ""))
+		var lg_t: int = int(mars.lang)
+		var t_nm: String = String(tg.name(lg_t))
+		for st_h: Variant in mars.ST_HURTS:
+			var st_hs: String = String(st_h)
+			if txt_t.begins_with(String(mars.ST_HURTS[st_hs][lg_t]).format([t_nm])):
+				_bald(0, func(): zustand_klang(st_hs, "tick"))
+				break
 		return
 	if by == null or tg == null or by.side == tg.side or e.roll == null or not (e.roll[0] in ["ATTACK", "BRS"]):     # 478: auch nach dem BRS
 		return

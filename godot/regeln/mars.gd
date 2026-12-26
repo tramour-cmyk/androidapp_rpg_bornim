@@ -3054,7 +3054,7 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 		"text": text, "actor": actor, "target": target, "damage": damage, "hp": hp, "places": places,
 		"intents": intents.duplicate(), "roll": roll, "queue": queue(), "sp": sp, "answer": answer, "wound": wound,
 		"spell": casting, "cue": cue if cue != "" else null,
-		"status": _statuses(), "hidden": _hidden(), "wucht": wucht if wucht != "" else null,
+		"status": _statuses(), "gute": _gute_effekte(), "hidden": _hidden(), "wucht": wucht if wucht != "" else null,
 	}
 	if hinterhalt_jetzt:
 		e["hinterhalt"] = true
@@ -3121,6 +3121,21 @@ func _statuses() -> Dictionary:
 	for f in all:
 		if not f.status.is_empty():
 			out[f.id] = f.status.duplicate()
+	return out
+
+
+func _gute_effekte() -> Dictionary:
+	var out: Dictionary = {}
+	for f: Fighter in all:
+		var lst: Array[String] = []
+		if f.trank.has("Steinhaut"):
+			lst.append("STEINHAUT")
+		if f.trank.has("Berserkertrank"):
+			lst.append("BERSERKER")
+		if f.bann_genutzt or f.haut_genutzt or f.schutz > 0.0:
+			lst.append("WARD")
+		if not lst.is_empty():
+			out[f.id] = lst
 	return out
 
 

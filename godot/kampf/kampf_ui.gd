@@ -3012,9 +3012,9 @@ func _draw_spells() -> void:
 		tafel_us = Time.get_ticks_usec() - t0
 
 
-## 1036: trägt eine Figur einen Zustand oder flackert einer auf (sonst braucht es keine Tafel)
+## 1036: trägt eine Figur einen Zustand, eine positive Wirkung oder flackert einer auf (sonst braucht es keine Tafel)
 func _zustaende_da() -> bool:
-	return not flares.is_empty() or not (kampfort.shown.get("status", {}) as Dictionary).is_empty() or not _paket_fx.is_empty()
+	return not flares.is_empty() or not (kampfort.shown.get("status", {}) as Dictionary).is_empty() or not (kampfort.shown.get("gute", {}) as Dictionary).is_empty() or not _paket_fx.is_empty()
 
 
 ## 1036 (Chef 12.11., 20:52, Film 18:22): diese Zustände zeigt der gekaufte Effekt (Status Effects VFX und Stylized VFX, REEBOO;
@@ -3038,12 +3038,18 @@ static func zustand_szene(st: String):
 	return _paket_szene[st]
 
 
-## 1036: hängt den Effekt des Pakets an die Figur, solange der Zustand hält, und lässt ihn danach auslaufen; true, wenn das
-## Paket den Zustand zeigt (dann malt zustandsbild.gd ihn nicht). Größe wie im Film 18:22: Tiere nach ihrem Körper (das Paket
-## misst für 1,8 m), Menschen wie geliefert
+## true, wenn ein eigener 3D-Wirkungseffekt (WirkungsVfx) oder eine eingetragene Paket-Szene für [st] da ist
+static func zustand_aktiv(st: String) -> bool:
+	return WirkungsVfx.hat(st) or zustand_szene(st) != null
+
+
+## hängt den Effekt (WirkungsVfx, oder eine explizit injizierte Paket-Szene wie in koerper_kasten_334.gd) an die Figur,
+## solange der Zustand hält; true, wenn dieser Pfad den Zustand zeigt (dann malt zustandsbild.gd ihn nicht).
 func _paket_an(id: String, st: String, fig, aktiv: Dictionary) -> bool:
-	var sz = zustand_szene(st)
-	if sz == null:
+	var has_custom_sz: bool = _paket_szene.has(st) and _paket_szene[st] is PackedScene
+	var has_own: bool = WirkungsVfx.hat(st)
+	var sz: Variant = _paket_szene[st] if has_custom_sz else (null if has_own else zustand_szene(st))
+	if not has_own and sz == null:
 		return false
 	var key := id + "|" + st
 	if st == "BLEED" and kampfort.blood_level() <= 0:
@@ -3051,25 +3057,47 @@ func _paket_an(id: String, st: String, fig, aktiv: Dictionary) -> bool:
 	aktiv[key] = true
 	if _paket_fx.has(key) and is_instance_valid(_paket_fx[key]):
 		return true
-	var fx: Node = (sz as PackedScene).instantiate()
-	var fx_name: String = TrefferFx.fuer_zustand(st)
-	var fx_e: Dictionary = TrefferFx.eintrag(fx_name)
-	TrefferFx._daempfe(fx_name, fx, fx_e)
-	if "loop" in fx:
-		fx.set("loop", true)
-	fig.add_child(fx)
-	if fx is Node3D:
-		(fx as Node3D).position = Vector3.ZERO
-		if fig.fighter.monster != null:
-			var box: AABB = _koerper_kasten(fig)
-			var gr := maxf(box.size.y, maxf(box.size.x, box.size.z) * 0.8)
-			(fx as Node3D).scale = Vector3.ONE * clampf(gr / 1.8, 0.3, 2.0)
-	_paket_fx[key] = fx
+	var kw: Dictionary = WirkungsVfx.kasten_werte()
+	var ref_h: float = float(kw.get("referenz_hoehe_m", 1.8))
+	var min_sc: float = float(kw.get("min_skale", 0.3))
+	var max_sc: float = float(kw.get("max_skale", 2.0))
+	var xz_f: float = float(kw.get("groesse_xz_faktor", 0.8))
+	if has_custom_sz or not has_own:
+		var fx: Node = (sz as PackedScene).instantiate()
+		var fx_name: String = TrefferFx.fuer_zustand(st)
+		var fx_e: Dictionary = TrefferFx.eintrag(fx_name)
+		TrefferFx.daempfe(fx_name, fx, fx_e)
+		if "loop" in fx:
+			fx.set("loop", true)
+		fig.add_child(fx)
+		if fx is Node3D:
+			(fx as Node3D).position = Vector3.ZERO
+			if fig.fighter != null and fig.fighter.monster != null:
+				var box: AABB = _koerper_kasten(fig)
+				var gr: float = maxf(box.size.y, maxf(box.size.x, box.size.z) * xz_f)
+				(fx as Node3D).scale = Vector3.ONE * clampf(gr / ref_h, min_sc, max_sc)
+		_paket_fx[key] = fx
+		return true
+	var box_w: AABB = _koerper_kasten(fig)
+	var b_h: float = box_w.size.y
+	var b_r: float = maxf(box_w.size.x * 0.5, box_w.size.z * 0.35)
+	var b_len: float = maxf(box_w.size.z, box_w.size.x * 0.5)
+	var c_z: float = box_w.get_center().z
+	var is_quad: bool = fig.fighter != null and Figur.vier(fig.fighter)
+	var cam: Camera3D = kampfort.get_viewport().get_camera_3d() if kampfort != null else null
+	var cam_d: float = cam.global_position.distance_to(fig.global_position) if cam != null else -1.0
+	var seed_step: int = int(WirkungsVfx.allgemein().get("seed_step", 137))
+	var vfx := WirkungsVfx.new()
+	fig.add_child(vfx)
+	vfx.position = Vector3.ZERO
+	vfx.setup(st, b_h, b_r, b_len, is_quad, absi(hash(key)) + seed_step, c_z, cam_d, fig, cam, kampfort.blood_level())
+	_paket_fx[key] = vfx
 	return true
 
 
-## 1036: Effekte, deren Zustand vorbei ist (oder deren Figur fiel), laufen aus und gehen nach einer halben Sekunde
+## Effekte, deren Zustand vorbei ist (oder deren Figur fiel), blenden weich aus und geben sich selbst frei
 func _paket_aus(aktiv: Dictionary) -> void:
+	var fallback_s: float = float(WirkungsVfx.allgemein().get("paket_aus_s", 0.5))
 	for key in _paket_fx.keys():
 		if aktiv.has(key):
 			continue
@@ -3077,22 +3105,27 @@ func _paket_aus(aktiv: Dictionary) -> void:
 		_paket_fx.erase(key)
 		if not is_instance_valid(fx):
 			continue
+		if fx.has_method("stop_soft"):
+			fx.call("stop_soft")
+			continue
 		if fx.has_method("stop"):
 			fx.call("stop")
-		get_tree().create_timer(0.5).timeout.connect(func(): if is_instance_valid(fx): fx.queue_free())
+		get_tree().create_timer(fallback_s).timeout.connect(func(): if is_instance_valid(fx): fx.queue_free())
 
 
 ## 1036 (Chef 12.11., 14:48: „da sieht man kein Brennen. Das hatten wir alles schon unter Kotlin“): die Zustände an jeder
 ## Figur, solange sie halten (alt BattleScreen drawStatus, je Figur im eigenen Takt), die Blutlache am Platz, das Aufflackern
-## beim Schaden je Runde; als Tafel vor der Figur (Figuren davor verdecken es)
+## beim Schaden je Runde; dazu positive Wirkungen (Steinhaut, Berserkertrank, Bannschild/Arkanhaut) aus shown.gute
 func _draw_zustaende() -> void:
 	var k = kampfort
 	zustandsbild.ci = tafel
 	_flare_merken()
 	var st_of: Dictionary = k.shown.get("status", {})
+	var gute_of: Dictionary = k.shown.get("gute", {})
 	var blood: int = k.blood_level()
 	var t: float = k.clock_ms / 1000.0
-	var aktiv := {}     # 1036: Effekte aus dem Paket, die bleiben
+	var aktiv := {}     # laufende 3D-Effekte, die bleiben
+	var zahl_je_fig: Dictionary = {}
 	for id in st_of:
 		if not k.figures.has(id) or (st_of[id] as Dictionary).is_empty():
 			continue
@@ -3103,6 +3136,7 @@ func _draw_zustaende() -> void:
 		for st in st_of[id]:
 			if _paket_an(String(id), String(st), fig, aktiv):
 				paket[st] = true
+				zahl_je_fig[String(id)] = int(zahl_je_fig.get(String(id), 0)) + 1
 		if paket.size() == (st_of[id] as Dictionary).size():
 			continue
 		var body := _koerper(fig)
@@ -3116,6 +3150,22 @@ func _draw_zustaende() -> void:
 		for st in st_of[id]:
 			if not paket.has(st):
 				zustandsbild.draw_status(String(st), ts, body, body.u, blood)
+	for id in gute_of:
+		if not k.figures.has(id):
+			continue
+		var fig_g: Variant = k.figures[id]
+		if not fig_g.visible or fig_g.down or k.shown.hp.get(id, fig_g.fighter.hp) <= 0:
+			continue
+		var glist: Array = gute_of[id] as Array
+		for gst: Variant in glist:
+			if _paket_an(String(id), String(gst), fig_g, aktiv):
+				zahl_je_fig[String(id)] = int(zahl_je_fig.get(String(id), 0)) + 1
+	for key_v: Variant in aktiv.keys():
+		var key_s: String = String(key_v)
+		var fx_n: Variant = _paket_fx.get(key_s, null)
+		if fx_n != null and is_instance_valid(fx_n) and fx_n.has_method("set_dim"):
+			var fid: String = key_s.get_slice("|", 0)
+			fx_n.call("set_dim", WirkungsVfx.dim_fuer_anzahl(int(zahl_je_fig.get(fid, 1))))
 	_paket_aus(aktiv)
 	var still := []
 	for fl in flares:
@@ -3204,8 +3254,10 @@ func _koerper_kasten(fig) -> AABB:
 			box = cb if first else box.merge(cb)
 			first = false
 		if not first:
-			var y0: float = maxf(box.position.y, 0.0)
-			return AABB(Vector3(box.position.x, y0, box.position.z), Vector3(box.size.x, maxf(box.end.y - y0, 0.05), box.size.z))
+			var kw: Dictionary = WirkungsVfx.kasten_werte()
+			var y0: float = maxf(box.position.y, float(kw.get("min_y", 0.0)))
+			var min_h: float = float(kw.get("min_hoehe", 0.05))
+			return AABB(Vector3(box.position.x, y0, box.position.z), Vector3(box.size.x, maxf(box.end.y - y0, min_h), box.size.z))
 	for m in fig.find_children("*", "MeshInstance3D", true, false):
 		var mi := m as MeshInstance3D
 		if mi.name == "Bodenschatten" or mi.has_meta("pfotenschatten") or mi.mesh == null or not mi.visible:
