@@ -25,7 +25,7 @@ HOEHE = 2.00
 AXT_LAENGE = 1.68
 AXT_GRIFF = 0.68
 AXT_KOPF = 0.90
-AXT_BLATT_GRAD = float(os.environ.get('AXT_BLATT_GRAD', '38.0'))
+AXT_BLATT_GRAD = float(os.environ.get('AXT_BLATT_GRAD', '0.0'))
 QUELLEN = []
 
 
@@ -262,9 +262,9 @@ def make_woven_cape_tex(out_name='grak_umhang.png', base_hex=0x681717):
     return save_img(b, out_name)
 
 
-def make_bone_tex(name='grak_zahn.png', base_hex=0xC4B490, grime_hex=0x5C4B36):
+def make_bone_tex(name='grak_zahn.png', base_hex=0x8A7A5E, grime_hex=0x352B1E):
     n1 = fbm_noise(256, 256, (4, 8, 16))
-    b = srgb(grime_hex)[None, None, :] * (1.0 - n1[..., None]) * 0.7 + srgb(base_hex)[None, None, :] * (0.5 + 0.55 * n1[..., None])
+    b = srgb(grime_hex)[None, None, :] * (1.0 - n1[..., None]) * 0.78 + srgb(base_hex)[None, None, :] * (0.45 + 0.56 * n1[..., None])
     return save_img(b, name)
 
 
@@ -353,25 +353,42 @@ cape_png = make_woven_cape_tex('grak_umhang.png', base_hex=0x681717)
 
 Vk = welt(KOPF); xk, yk, zk = Vk[:, 0], Vk[:, 1], Vk[:, 2]
 vorn = 1.0 - glatt(-0.02, 0.02, yk)
-band1 = vorn * np.exp(-(((zk - 1.656 + np.abs(xk) * 0.18) / 0.0050) ** 2)) * glatt(0.022, 0.030, np.abs(xk)) * (1.0 - glatt(0.064, 0.072, np.abs(xk)))
-band2 = vorn * np.exp(-(((zk - 1.641 + np.abs(xk) * 0.18) / 0.0038) ** 2)) * glatt(0.028, 0.036, np.abs(xk)) * (1.0 - glatt(0.058, 0.066, np.abs(xk)))
-warpaint = np.clip(np.maximum(band1, band2) * 1.35, 0.0, 1.0)
+# Two razor-sharp, clearly separated diagonal RED warpaint stripes (ZERO blush blotch!)
+band1 = vorn * np.exp(-(((zk - 1.668 + (np.abs(xk) - 0.024) * 0.34) / 0.0020) ** 2)) * glatt(0.020, 0.023, np.abs(xk)) * (1.0 - glatt(0.066, 0.069, np.abs(xk)))
+band2 = vorn * np.exp(-(((zk - 1.649 + (np.abs(xk) - 0.024) * 0.34) / 0.0018) ** 2)) * glatt(0.026, 0.029, np.abs(xk)) * (1.0 - glatt(0.062, 0.065, np.abs(xk)))
+warpaint = np.clip(np.maximum(band1, band2) * 1.45, 0.0, 1.0)
 a0, a1 = np.array([0.044, 1.735]), np.array([0.025, 1.635])
 seg = a1 - a0; Q = Vk[:, [0, 2]]; tt = np.clip(((Q - a0) @ seg) / (seg @ seg), 0.0, 1.0)
-scar = vorn * np.exp(-(np.linalg.norm(Q - (a0 + tt[:, None] * seg), axis=1) / 0.0028) ** 2)
+scar = vorn * np.exp(-(np.linalg.norm(Q - (a0 + tt[:, None] * seg), axis=1) / 0.0024) ** 2)
 
+# Authentic Goblin/Hobgoblin earthy olive-grey skin (matched to goblin_gestalt.py:66 haut=0x5E6238 & gentle schmutz!)
 a_sk = load_img(finde('T_Superhero_Male_Dark.png'), TEX)
 lum_sk = a_sk.mean(2); med_sk = float(np.median(lum_sk[lum_sk > 0.15]))
-b_sk = srgb(0x824127)[None, None, :] * np.clip(lum_sk / med_sk, 0.36, 1.48)[..., None]
-b_sk[..., 1] *= np.clip(0.92 + 0.12 * (lum_sk / med_sk - 1.0), 0.80, 1.08)
-b_sk = paint_mask_uv(b_sk, KOPF, warpaint, [0.09, 0.06, 0.06], 0.86, 0.9)
-b_sk = paint_mask_uv(b_sk, KOPF, scar, [0.34, 0.12, 0.10], 0.92, 0.7)
+b_sk = srgb(0x5A603B)[None, None, :] * np.clip(lum_sk / med_sk, 0.36, 1.40)[..., None]
+# Deeper earthy warmth in shadows, cooler olive-grey in highlights (goblin_gestalt.py:381)
+b_sk[..., 2] *= np.clip(0.92 + 0.20 * (lum_sk / med_sk - 1.0), 0.74, 1.10)
+# Subtle organic dirt/grime ("schmutz" — smooth low/mid-freq, NO camo spots!)
+n_g = 0.55 * fbm_noise(TEX, TEX, (12, 24, 48)) + 0.45 * fbm_noise(TEX, TEX, (6, 12))
+grime_f = np.clip((n_g - 0.38) / 0.45, 0.0, 1.0) ** 1.45
+b_sk *= (1.0 - 0.28 * grime_f[..., None]) * (1.0 - 0.18 * grime_f[..., None] * (1.0 - np.array([0.55, 0.50, 0.38]))[None, None, :])
+# Facial structural shadows (eye sockets, under brow, cheeks, jaw, neck grime)
+sock_g = vorn * np.exp(-(((np.abs(xk) - 0.032) / 0.022) ** 2 + ((zk - 1.682) / 0.017) ** 2))
+b_sk = paint_mask_uv(b_sk, KOPF, sock_g, [0.10, 0.11, 0.07], 0.74, 2.0)
+cheek_hollow = vorn * np.exp(-(((np.abs(xk) - 0.048) / 0.022) ** 2 + ((zk - 1.636) / 0.020) ** 2))
+b_sk = paint_mask_uv(b_sk, KOPF, cheek_hollow, [0.12, 0.12, 0.09], 0.48, 2.6)
+chin_grime = glatt(1.622, 1.565, zk) * 0.72 + (1.0 - vorn) * 0.28
+b_sk = paint_mask_uv(b_sk, KOPF, np.clip(chin_grime, 0.0, 1.0), [0.11, 0.11, 0.08], 0.50, 2.8)
+# Natural pale-olive healed scar (zero neon pink!)
+b_sk = paint_mask_uv(b_sk, KOPF, scar, [0.11, 0.10, 0.07], 0.62, 0.7)
+# Crisp deep crimson-ochre RED warpaint stripes
+wp_col = np.array([0.50, 0.082, 0.064], dtype=np.float32)
+b_sk = paint_mask_uv(b_sk, KOPF, warpaint, wp_col, 0.92, 0.15)
 kopf_png = save_img(b_sk, 'grak_kopf.png')
 
 ea = load_img(finde('T_Eye_Brown.png'), 512)
 _, es, _ = hsv_np(ea)
 iris = np.clip((es - 0.15) / 0.15, 0.0, 1.0)[..., None]
-eb = ea * (1.0 - iris) * np.array([0.78, 0.70, 0.52]) + srgb(0xE09620)[None, None, :] * (ea.mean(2, keepdims=True) / 0.35) * iris
+eb = ea * (1.0 - iris) * np.array([0.62, 0.56, 0.42]) + srgb(0xD89A24)[None, None, :] * (ea.mean(2, keepdims=True) / 0.35) * iris
 augen_png = save_img(eb, 'grak_augen.png')
 hair_png = save_img(load_img(finde('T_Hair_1_BaseColor.png'), 512) * np.array([0.22, 0.17, 0.14])[None, None, :], 'T_Hair_1_Grak.png')
 
@@ -469,13 +486,20 @@ if omie_axe:
     elif longest == 0:
         Va = Va[:, [2, 1, 0]] * np.array([-1, 1, 1])
     h_cur = float(Va[:, 2].max() - Va[:, 2].min())
+    top_m = Va[:, 2] > (Va[:, 2].min() + 0.72 * h_cur)
+    top_ext = np.ptp(Va[top_m], axis=0)
+    if top_ext[1] > top_ext[0]:
+        # Align cutting-edge span to local +X (Griff-Konvention: +Z shaft, +X blade edge)
+        Va = Va[:, [1, 0, 2]] * np.array([1.0, -1.0, 1.0])
+        top_ext = np.ptp(Va[top_m], axis=0)
+    print('AXT_ACHSE blade_ext_x=%.4f blade_ext_y=%.4f h=%.4f' % (top_ext[0], top_ext[1], h_cur))
     sc_a = AXT_LAENGE / max(h_cur, 1e-4)
     Va = (Va - np.array([Va[:, 0].mean(), Va[:, 1].mean(), Va[:, 2].min()])) * sc_a
     Va[:, 2] -= AXT_GRIFF
     setze(axt, Va)
     axe_tex_pfad = finde_opt('sm_greataxe_Mat_GreatAxe_BaseColor.tga')
     if axe_tex_pfad:
-        axe_png = save_img(np.clip(load_img(axe_tex_pfad, 1024) * 0.50 + 0.02, 0.0, 1.0), 'omie_greataxe.png')
+        axe_png = save_img(np.clip(load_img(axe_tex_pfad, 1024) * 0.42 + 0.01, 0.0, 1.0), 'omie_greataxe.png')
         axt.data.materials.clear(); axt.data.materials.append(make_tex_mat('Grak_Axe_Omie', axe_png))
     ensure_white_vcol(axt)
 else:
@@ -682,10 +706,10 @@ GRAK_HIEB = [
     (0.38, -12, -8, (-0.20, 0.04, 1.02), (0.0, 0.80, 0.60), (-1.0, 0.1, 0.3), (1.0, 0.1, 0.3)),
     (0.44, -2, 8, (-0.14, -0.36, 0.98), (-0.05, -0.05, 1.0), (-1.0, 0.1, 0.0), (1.0, 0.1, 0.0)),
     (0.50, 0, 10, (-0.07, -0.46, 0.90), (0.0, -0.25, 0.97), (-1.0, 0.0, 0.0), (1.0, 0.0, 0.0)),
-    (0.54, 3, 14, (-0.05, -0.62, 0.58), (0.0, -0.80, 0.60), (-1.0, 0.0, -0.2), (1.0, 0.0, -0.2)),
-    (0.56, 4, 17, (-0.05, -0.68, 0.36), (0.0, -1.0, 0.0), (-1.0, 0.0, -0.3), (1.0, 0.0, -0.3)),
-    (0.58, 15, 11, (-0.14, -0.58, 0.37), (0.46, -0.75, -0.48), (-1.0, 0.0, -0.4), (1.0, 0.0, -0.4)),
-    (0.66, 15, 11, (-0.14, -0.58, 0.35), (0.46, -0.74, -0.50), (-1.0, 0.0, -0.4), (1.0, 0.0, -0.4)),
+    (0.54, 3, 14, (-0.04, -0.50, 0.24), (0.0, -0.88, 0.47), (-1.0, 0.0, -0.2), (1.0, 0.0, -0.2)),
+    (0.56, 4, 17, (-0.04, -0.62, 0.18), (0.02, -0.99, 0.04), (-1.0, 0.0, -0.3), (1.0, 0.0, -0.3)),
+    (0.58, 6, 15, (-0.03, -0.70, 0.14), (0.04, -0.97, -0.24), (-1.0, 0.0, -0.4), (1.0, 0.0, -0.4)),
+    (0.66, 6, 15, (-0.03, -0.70, 0.12), (0.04, -0.96, -0.26), (-1.0, 0.0, -0.4), (1.0, 0.0, -0.4)),
     (0.72, 4, 14, (-0.08, -0.58, 0.36), (-0.1, -0.55, 0.83), (-1.0, 0.1, -0.4), (1.0, 0.1, -0.5)),
     (0.78, 3, 10, (-0.12, -0.50, 0.50), (-0.2, -0.45, 0.87), (-1.0, 0.3, -0.5), (1.0, 0.2, -0.7)),
     (0.90, None),
@@ -752,7 +776,7 @@ AW = ARM.matrix_world.copy()
 H = (AW @ PB['hand_r'].matrix).inverted() @ axt.matrix_world
 M_axt0 = axt.matrix_world.copy()
 bpy.context.view_layer.objects.active = ARM; bpy.ops.object.mode_set(mode='EDIT')
-eb = ARM.data.edit_bones.new('axt'); eb.head = (0, 0, 0); eb.tail = (0, 0.1, 0); eb.parent = ARM.data.edit_bones['root']
+eb = ARM.data.edit_bones.new('axt'); eb.head = (0, 0, 0); eb.tail = (0, 0.1, 0); eb.parent = ARM.data.edit_bones['hand_r']
 bpy.ops.object.mode_set(mode='POSE'); bpy.ops.object.mode_set(mode='OBJECT')
 PB = ARM.pose.bones; PB['axt'].rotation_mode = 'QUATERNION'
 axt.parent = ARM; axt.parent_type = 'BONE'; axt.parent_bone = 'axt'
@@ -885,6 +909,21 @@ for i in range(nh + 1):
     drehe('spine_01', 'Z', dreh); drehe('spine_01', 'X', vor)
     drehe('neck_01', 'X', -vor); drehe('neck_01', 'Z', -dreh * 0.7)
     ab = zweihand(PB['pelvis'].matrix.translation + Vector(R), r, pol_r, pol_l, KH=KH)
+    # Keep blade edge strictly inside torso swing plane (zero roll/twist flip around shaft!)
+    N_plane = (Matrix.Rotation(math.radians(dreh), 3, 'Z') @ Vector((1.0, 0.0, 0.0))).normalized()
+    M_bl = (PB['hand_r'].matrix @ H).to_3x3()
+    r_arm = M_bl.col[2].xyz.normalized()
+    e_cur = M_bl.col[0].xyz
+    e_cur = (e_cur - r_arm * e_cur.dot(r_arm))
+    e_des = N_plane.cross(r_arm)
+    if e_cur.length > 1e-4 and e_des.length > 1e-4:
+        e_cur.normalize(); e_des.normalize()
+        ang_tw = math.atan2(r_arm.dot(e_cur.cross(e_des)), max(-1.0, min(1.0, e_cur.dot(e_des))))
+        g_arm = griff('r')
+        PB['hand_r'].matrix = Matrix.Translation(g_arm) @ Matrix.Rotation(ang_tw, 4, r_arm) @ Matrix.Translation(-g_arm) @ PB['hand_r'].matrix
+        bpy.context.view_layer.update()
+        if i % 3 == 0 or abs(math.degrees(ang_tw)) > 25.0:
+            print('HIEB_TWIST f=%2d t=%.3f tw=%.1fdeg' % (i, t, math.degrees(ang_tw)))
     key_alle(i); faeuste(i); axt_hand(i)
     miss('Hieb', i); MESS['Hieb']['faust'] = max(MESS['Hieb']['faust'], ab)
 BEWEGT['Hieb'] = (hieb, nh)

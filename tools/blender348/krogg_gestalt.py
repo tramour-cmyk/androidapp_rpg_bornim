@@ -176,7 +176,11 @@ def make_tex_mat(name, img_path, schnitt=False, roughness=0.95):
 
 def ensure_white_vcol(o):
     me = o.data
-    ca = me.color_attributes.get('Col') or me.color_attributes.new('Col', 'BYTE_COLOR', 'CORNER')
+    while len(me.color_attributes) > 0:
+        me.color_attributes.remove(me.color_attributes[0])
+    ca = me.color_attributes.new('Col', 'BYTE_COLOR', 'CORNER')
+    me.color_attributes.active = ca
+    me.color_attributes.active_color = ca
     for d in ca.data:
         d.color = (1.0, 1.0, 1.0, 1.0)
 
@@ -269,62 +273,142 @@ def add_prop_to_bone(gltf_path, bone_name, arm, name, loc, rot_deg, scale, mat_o
     return o
 
 
-def make_bone_tex(name, base_hex=0x907D63, grime_hex=0x33261B):
+def make_bone_tex(name, base_hex=0x5E503E, grime_hex=0x201811):
     n1 = fbm_noise(512, 512, (4, 8, 16, 32)); n2 = fbm_noise(512, 512, (2, 4, 8))
-    mix = np.clip(0.70 * n1 + 0.30 * n2, 0.0, 1.0)
-    b = srgb(grime_hex)[None, None, :] * (1.0 - mix[..., None]) * 0.72 + srgb(base_hex)[None, None, :] * (0.50 + 0.56 * mix[..., None])
+    mix = np.clip(0.68 * n1 + 0.32 * n2, 0.0, 1.0)
+    b = srgb(grime_hex)[None, None, :] * (1.0 - mix[..., None]) * 0.80 + srgb(base_hex)[None, None, :] * (0.42 + 0.62 * mix[..., None])
     im = Image.fromarray((np.clip(b, 0, 1) * 255).astype(np.uint8))
     dr = ImageDraw.Draw(im)
-    for _ in range(22):
+    for _ in range(30):
         x0 = random.randint(20, 490); y0 = random.randint(20, 490)
         pts = [(x0, y0)]
         for _s in range(5):
-            x0 += random.randint(-16, 16); y0 += random.randint(-26, 26)
+            x0 += random.randint(-14, 14); y0 += random.randint(-24, 24)
             pts.append((x0, y0))
-        dr.line(pts, fill=(38, 29, 20), width=random.choice([1, 2]))
+        dr.line(pts, fill=(24, 18, 12), width=random.choice([1, 2]))
     return save_img(np.asarray(im, np.float32) / 255.0, name)
 
 
+def make_iron_tex(src_png, out_name='schrat_key_iron.png'):
+    a = load_img(src_png, 512)
+    lum = a.mean(2)
+    med = max(float(np.median(lum)), 1e-4)
+    val = np.clip(lum / med, 0.28, 1.12)
+    n1 = fbm_noise(512, 512, (4, 8, 16, 32))
+    rust_m = np.clip((n1 - 0.56) * 2.4, 0.0, 1.0)[..., None]
+    iron = srgb(0x414346)[None, None, :] * val[..., None] * (0.78 + 0.36 * n1[..., None])
+    rust = srgb(0x3E2618)[None, None, :] * (0.55 + 0.55 * n1[..., None])
+    out = iron * (1.0 - rust_m * 0.36) + rust * (rust_m * 0.36)
+    return save_img(np.clip(out, 0.0, 1.0), out_name)
+
+
 def make_fur_card_rgba(out_name='baerenfell_karten.png'):
-    W, H = 512, 512
-    img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    dr = ImageDraw.Draw(img)
-    c_root, c_dark, c_mid, c_tip = (36, 23, 15), (52, 34, 21), (78, 51, 32), (108, 74, 47)
-    dr.rectangle([0, 0, W, int(H * 0.24)], fill=c_root + (255,))
-    rng_py = random.Random(314)
-    for pass_i, (count, w_min, w_max, l_min, l_max, base_c, tip_c) in enumerate((
-        (26, 28, 56, 0.48, 0.88, c_root, c_dark),
-        (34, 20, 42, 0.50, 0.98, c_dark, c_mid),
-        (28, 12, 26, 0.36, 0.86, c_mid, c_tip),
+    # v2.1: Heavy dark Braunschwarz bear pelt tufts (1024x1024, smooth continuous gradients, zero hard polygon bands, zero straw!)
+    # Slightly lifted mid/tip luminance so torchlight catches soft fur volume instead of crushing to flat black.
+    W, H = 1024, 1024
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    u = xx / W
+    v = yy / H  # 0 = root top, 1 = tip bottom
+    c_root = srgb(0x16100C)
+    c_dark = srgb(0x261D17)
+    c_mid = srgb(0x362920)
+    c_tip = srgb(0x4E3C2F)  # muted weathered taupe-umber only on extreme tuft tips (rim catch in torchlight!)
+
+    # Smooth longitudinal matted fur fibers (multi-scale noise stretched vertically)
+    n_coarse = fbm_noise(H, W, (16, 32, 64))
+    n_med = fbm_noise(H, W, (8, 16))
+    r_f = RNG.random((H // 14, W // 3)).astype(np.float32)
+    fib_img = Image.fromarray((r_f * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC).filter(ImageFilter.GaussianBlur(1.4))
+    fib = np.asarray(fib_img, np.float32) / 255.0
+
+    # Organic chunky overlapping bear-fur clumps -> smooth height field (no needle spikes, no blocky stairs)
+    height = np.zeros((H, W), dtype=np.float32)
+    clump_shade = np.zeros((H, W), dtype=np.float32)
+    rng_py = random.Random(712)
+    for pass_i, (cnt, hw_min, hw_max, l_min, l_max, tone_min, tone_max) in enumerate((
+        (16, 0.068, 0.115, 0.56, 0.80, 0.55, 0.82),
+        (22, 0.048, 0.088, 0.62, 0.90, 0.72, 1.00),
+        (18, 0.030, 0.056, 0.52, 0.93, 0.86, 1.12),
     )):
-        for _ in range(count):
-            cx = rng_py.uniform(16, W - 16); hw = rng_py.uniform(w_min, w_max)
-            length = rng_py.uniform(H * l_min, H * l_max)
-            sw1 = rng_py.uniform(-22, 22); sw2 = sw1 + rng_py.uniform(-26, 26)
-            sh = rng_py.uniform(0.84, 1.16)
-            tc = lambda col, f: tuple(max(0, min(255, int(v * f))) for v in col)
-            y1 = length * 0.34; y2 = length * 0.68
-            dr.polygon([(cx - hw, 0), (cx + hw, 0), (cx + hw * 0.72 + sw1, y1), (cx - hw * 0.72 + sw1, y1)], fill=tc(base_c, sh * 0.90) + (255,))
-            dr.polygon([(cx - hw * 0.72 + sw1, y1), (cx + hw * 0.72 + sw1, y1), (cx + hw * 0.36 + sw2 * 0.7, y2), (cx - hw * 0.36 + sw2 * 0.7, y2)], fill=tc(base_c if pass_i == 0 else tip_c, sh * 0.96) + (255,))
-            dr.polygon([(cx - hw * 0.36 + sw2 * 0.7, y2), (cx + hw * 0.36 + sw2 * 0.7, y2), (cx + sw2, length)], fill=tc(tip_c, sh * 1.04) + (255,))
-    arr = np.asarray(img, dtype=np.float32) / 255.0
-    n_var = fbm_noise(H, W, (4, 8, 16))
-    arr[..., :3] *= (0.78 + 0.42 * n_var)[..., None]
-    arr[..., :3] = np.clip(arr[..., :3] * np.linspace(0.68, 1.18, H, dtype=np.float32)[:, None, None], 0.0, 1.0)
-    arr[..., :3] = np.asarray(Image.fromarray((arr[..., :3] * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2)), np.float32) / 255.0
-    arr[H - 4:, :, 3] = 0.0
+        for _ in range(cnt):
+            cx0 = rng_py.uniform(0.05, 0.95)
+            hw = rng_py.uniform(hw_min, hw_max)
+            ln = rng_py.uniform(l_min, l_max)
+            sway = rng_py.uniform(-0.045, 0.045)
+            tone = rng_py.uniform(tone_min, tone_max)
+            t = np.clip(v / ln, 0.0, 1.0)
+            cx = cx0 + sway * (t ** 1.55)
+            # Thick rounded-tapered bear clump width profile (never razor needle!)
+            w_prof = hw * ((1.0 - t ** 1.45) ** 0.72)
+            dx = np.abs(u - cx)
+            inside = np.clip(1.0 - dx / np.maximum(w_prof, 1e-4), 0.0, 1.0)
+            # Soft rounded pillow volume per clump + vertical fade below ln
+            mask_l = np.clip((ln - v) / 0.10, 0.0, 1.0)
+            h_c = (inside ** 0.65) * mask_l
+            # Only darken groove along outer edges of clump so tufts feel thick and matted
+            ridge = 0.70 + 0.30 * np.sqrt(inside)
+            # Layer priority with subtle smooth shading
+            better = h_c > (height * 0.88)
+            clump_shade = np.where(better, tone * ridge * (0.78 + 0.30 * t), clump_shade)
+            height = np.maximum(height, h_c * (0.85 + 0.15 * pass_i / 2.0))
+
+    # Solid matted upper hide seamlessly feeds clumps
+    base_cov = np.clip((0.40 - v) / 0.16, 0.0, 1.0)
+    alpha_f = np.maximum(height, base_cov)
+    # Break edges organically with coarse + fiber noise (soft thick tuft silhouette)
+    alpha_f = alpha_f + (n_med - 0.5) * 0.14 + (fib - 0.5) * 0.10
+    alpha_im = Image.fromarray((np.clip(alpha_f, 0.0, 1.0) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.8))
+    alpha_soft = np.asarray(alpha_im, np.float32) / 255.0
+    alpha = np.clip((alpha_soft - 0.36) / 0.24, 0.0, 1.0)
+    alpha[H - 10:, :] = 0.0
+
+    # Continuous vertical color ramp: Braunschwarz root -> umber coat -> muted taupe ONLY at outer tip edges
+    tip_t = np.clip((v - 0.22) / 0.72, 0.0, 1.0) ** 1.35
+    col = c_root[None, None, :] * (1.0 - np.clip(v / 0.35, 0.0, 1.0))[..., None] \
+        + c_dark[None, None, :] * np.clip(v / 0.35, 0.0, 1.0)[..., None] * (1.0 - tip_t)[..., None] \
+        + (c_mid[None, None, :] * (1.0 - tip_t * 0.65)[..., None] + c_tip[None, None, :] * (tip_t * 0.65)[..., None]) * tip_t[..., None]
+    # Add clump volume, fiber sheen, and matted grime noise (strictly matte dark!)
+    fiber_mod = 0.78 + 0.34 * fib + 0.22 * (n_coarse - 0.5)
+    col *= np.clip(clump_shade, 0.52, 1.18)[..., None] * np.clip(fiber_mod, 0.58, 1.24)[..., None]
+    # Slightly darker along outer bottom silhouette rim so it doesn't look bright/glowing
+    arr = np.zeros((H, W, 4), dtype=np.float32)
+    arr[..., :3] = np.clip(col, 0.0, 1.0)
+    arr[..., :3] = np.asarray(Image.fromarray((arr[..., :3] * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.9)), np.float32) / 255.0
+    arr[..., 3] = alpha
     return save_img(arr, out_name, mode='RGBA')
 
 
-def make_fur_hide_tex(out_name='baerenfell_rucken.png', base_hex=0x4C321F, tip_hex=0x26170F):
+def make_fur_hide_tex(out_name='baerenfell_rucken.png', base_hex=0x382A20, tip_hex=0x19120E):
     h, w = 512, 512
     n1 = fbm_noise(h, w, (4, 8, 16, 32)); n2 = fbm_noise(h, w, (2, 4, 8))
-    r = RNG.random((h // 6, w // 3)).astype(np.float32)
-    st = Image.fromarray((r * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC)
-    st = st.resize((w, h // 8), Image.BICUBIC).resize((w, h), Image.BICUBIC).filter(ImageFilter.GaussianBlur(1.5))
-    mix = np.clip(0.55 * (np.asarray(st, np.float32) / 255.0) + 0.30 * n1 + 0.15 * n2, 0.0, 1.0)
+    r = RNG.random((h // 10, w // 4)).astype(np.float32)
+    st = Image.fromarray((r * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC).filter(ImageFilter.GaussianBlur(2.2))
+    mix = np.clip(0.45 * (np.asarray(st, np.float32) / 255.0) + 0.35 * n1 + 0.20 * n2, 0.0, 1.0)
     b = srgb(tip_hex)[None, None, :] * (1.0 - mix[..., None]) + srgb(base_hex)[None, None, :] * mix[..., None]
-    return save_img(b * np.linspace(1.02, 0.56, h, dtype=np.float32)[:, None, None], out_name)
+    return save_img(b * np.linspace(1.02, 0.66, h, dtype=np.float32)[:, None, None], out_name)
+
+
+def make_skull_bone_tex(out_name='baerenschaedel_kapuze.png', base_hex=0x665643, grime_hex=0x231B13):
+    H, W = 1024, 1024
+    n1 = fbm_noise(H, W, (4, 8, 16, 32, 64))
+    n2 = fbm_noise(H, W, (2, 4, 8))
+    mix = np.clip(0.65 * n1 + 0.35 * n2, 0.0, 1.0)
+    b = srgb(grime_hex)[None, None, :] * (1.0 - mix[..., None]) * 0.85 + srgb(base_hex)[None, None, :] * (0.45 + 0.62 * mix[..., None])
+    im = Image.fromarray((np.clip(b, 0.0, 1.0) * 255).astype(np.uint8))
+    dr = ImageDraw.Draw(im)
+    # Fine weathered bone cracks & mineral stains
+    rng_s = random.Random(901)
+    for _ in range(44):
+        x0 = rng_s.randint(16, W - 16); y0 = rng_s.randint(16, H - 16)
+        pts = [(x0, y0)]
+        for _s in range(6):
+            x0 += rng_s.randint(-24, 24); y0 += rng_s.randint(-28, 28)
+            pts.append((x0, y0))
+        dr.line(pts, fill=(26, 20, 14), width=rng_s.choice([1, 2]))
+    # Subtle sagittal suture line near center
+    mid_pts = [(W // 2 + rng_s.randint(-6, 6), y) for y in range(40, H - 40, 26)]
+    dr.line(mid_pts, fill=(22, 17, 12), width=3)
+    return save_img(np.asarray(im, np.float32) / 255.0, out_name)
 
 
 def recolor_ranger_hide(src_png, out_name, cloth_hex=0x442F21, leather_hex=0x2F2016, metal_mul=0.38):
@@ -447,19 +531,19 @@ bpy.context.view_layer.update()
 KN = {b.name: (ARM.matrix_world @ b.head_local).copy() for b in ARM.data.bones}
 
 # ---------------------------------------------------------------- (2) Texturen (Bären-UV ohne krogg_-Präfix!)
-ranger_png = recolor_ranger_hide(finde('T_Ranger_BaseColor.png'), 'T_Ranger_Krogg.png', cloth_hex=0x442F21, leather_hex=0x2F2016, metal_mul=0.38)
-boots_png = recolor_ranger_hide(finde('T_Ranger_BaseColor.png'), 'T_Ranger_Krogg_Boots.png', cloth_hex=0x271D17, leather_hex=0x201610, metal_mul=0.36)
+ranger_png = recolor_ranger_hide(finde('T_Ranger_BaseColor.png'), 'T_Ranger_Krogg.png', cloth_hex=0x2E221A, leather_hex=0x1D1510, metal_mul=0.30)
+boots_png = recolor_ranger_hide(finde('T_Ranger_BaseColor.png'), 'T_Ranger_Krogg_Boots.png', cloth_hex=0x1C1511, leather_hex=0x16100C, metal_mul=0.28)
 mat_ranger = make_tex_mat('Krogg_Ranger', ranger_png)
 mat_boots = make_tex_mat('Krogg_Boots', boots_png)
 mat_fur_hide = make_tex_mat('Krogg_Pelz_Rucken', make_fur_hide_tex())
-mat_fur_card = make_tex_mat('Baerenfell_Karten', make_fur_card_rgba(), schnitt=True, roughness=0.92)
-mat_bone = make_tex_mat('Schrat_Knochen', make_bone_tex('schrat_knochen.png', 0x907D63, 0x33261B))
-mat_claw = make_tex_mat('Schrat_Krallen', make_bone_tex('schrat_krallen.png', 0x807260, 0x2B241E))
+mat_fur_card = make_tex_mat('Baerenfell_Karten', make_fur_card_rgba(), schnitt=True, roughness=0.98)
+mat_bone = make_tex_mat('Schrat_Knochen', make_bone_tex('schrat_knochen.png', 0x5B4E3C, 0x1E1710))
+mat_claw = make_tex_mat('Schrat_Krallen', make_bone_tex('schrat_krallen.png', 0x4A3E30, 0x18130E))
 
 a_hd = load_img(finde('T_Superhero_Male_Dark.png'), TEX)
 lum_hd = a_hd.mean(2); med_hd = float(np.median(lum_hd[lum_hd > 0.15]))
-b_hd = srgb(0x4C382A)[None, None, :] * np.clip(lum_hd / med_hd, 0.38, 1.40)[..., None]
-b_hd *= (0.85 + 0.25 * fbm_noise(TEX, TEX, (8, 16, 32))[..., None])
+b_hd = srgb(0x413226)[None, None, :] * np.clip(lum_hd / med_hd, 0.36, 1.32)[..., None]
+b_hd *= (0.82 + 0.28 * fbm_noise(TEX, TEX, (8, 16, 32))[..., None])
 mat_hand = make_tex_mat('Krogg_Pranken_Haut', save_img(b_hd, 'pranken_haut.png'))
 
 for nm, o in T.items():
@@ -515,37 +599,39 @@ setze(AUGEN, Ve)
 vorn = 1.0 - glatt(-0.025, 0.02, y)
 a_k = load_img(finde('T_Superhero_Male_Dark.png'), TEX)
 lum_k = a_k.mean(2); med_k = float(np.median(lum_k[lum_k > 0.15]))
-fb = srgb(0x6E5E4A)[None, None, :] * np.clip(lum_k / med_k, 0.36, 1.48)[..., None]
+fb = srgb(0x5B4D3E)[None, None, :] * np.clip(lum_k / med_k, 0.34, 1.38)[..., None]
 mottle = fbm_noise(TEX, TEX, (4, 8, 16, 32, 64)); grain = fbm_noise(TEX, TEX, (2, 4))
-fb *= (0.74 + 0.38 * mottle + 0.12 * (grain - 0.5))[..., None]
-grime = vorn * np.clip(glatt(1.62, 1.56, z) * 0.72 + np.exp(-((x / 0.068) ** 2 + ((z - 1.66) / 0.034) ** 2)) * 0.56, 0.0, 1.0)
-fb = paint_mask_uv(fb, KOPF, grime, [0.16, 0.13, 0.10], 0.44, 3.0)
+fb *= (0.72 + 0.40 * mottle + 0.14 * (grain - 0.5))[..., None]
+# Weathered cave grime & dirt (ZERO red makeup!)
+grime = vorn * np.clip(glatt(1.62, 1.56, z) * 0.78 + np.exp(-((x / 0.072) ** 2 + ((z - 1.655) / 0.038) ** 2)) * 0.62, 0.0, 1.0)
+fb = paint_mask_uv(fb, KOPF, grime, [0.13, 0.11, 0.08], 0.50, 3.0)
 sock_w = vorn * np.exp(-(((np.abs(x) - 0.036) / 0.024) ** 2 + ((z - 1.694) / 0.017) ** 2))
-fb = paint_mask_uv(fb, KOPF, sock_w, [0.10, 0.07, 0.06], 0.80, 2.2)
+fb = paint_mask_uv(fb, KOPF, sock_w, [0.08, 0.06, 0.05], 0.84, 2.2)
 wrinkle = np.zeros(len(V), dtype=np.float32)
 for wz in (1.724, 1.737, 1.750):
     wrinkle = np.maximum(wrinkle, vorn * np.exp(-((z - wz) / 0.0028) ** 2) * (1.0 - glatt(0.042, 0.062, np.abs(x))))
 for wx in (-0.011, 0.0, 0.011):
     wrinkle = np.maximum(wrinkle, vorn * np.exp(-((x - wx) / 0.0025) ** 2) * glatt(1.695, 1.703, z) * (1.0 - glatt(1.726, 1.738, z)))
 fold = vorn * np.exp(-((np.abs(x) - (0.022 + (1.672 - z) * 0.48)) / 0.0038) ** 2) * glatt(1.612, 1.622, z) * (1.0 - glatt(1.675, 1.682, z))
-fb = paint_mask_uv(fb, KOPF, np.maximum(wrinkle, fold * 0.95), [0.11, 0.08, 0.06], 0.80, 0.8)
-fb = paint_mask_uv(fb, KOPF, vorn * glatt(1.625, 1.595, z) * (1.0 - glatt(0.068, 0.088, np.abs(x))), [0.15, 0.12, 0.09], 0.64, 2.5)
-for off_x in (-0.008, 0.008):
-    a0 = np.array([0.056 + off_x, 1.755]); a1 = np.array([0.018 + off_x, 1.628])
+fb = paint_mask_uv(fb, KOPF, np.maximum(wrinkle, fold * 0.95), [0.09, 0.07, 0.05], 0.82, 0.8)
+fb = paint_mask_uv(fb, KOPF, vorn * glatt(1.625, 1.595, z) * (1.0 - glatt(0.068, 0.088, np.abs(x))), [0.12, 0.10, 0.08], 0.68, 2.5)
+# Natural healed claw scar (sunken dark shadow + muted pale grey-brown ridge, ZERO red tint!)
+for off_x in (-0.007, 0.007):
+    a0 = np.array([0.054 + off_x, 1.748]); a1 = np.array([0.020 + off_x, 1.630])
     seg = a1 - a0; Q = V[:, [0, 2]]; tt = np.clip(((Q - a0) @ seg) / (seg @ seg), 0.0, 1.0)
     dist = np.linalg.norm(Q - (a0 + tt[:, None] * seg), axis=1)
-    fb = paint_mask_uv(fb, KOPF, vorn * np.exp(-(dist / 0.0052) ** 2), [0.22, 0.10, 0.09], 0.78, 1.0)
-    fb = paint_mask_uv(fb, KOPF, vorn * np.exp(-(dist / 0.0022) ** 2), [0.60, 0.34, 0.28], 0.86, 0.6)
-fb = paint_mask_uv(fb, KOPF, vorn * np.exp(-((z - 1.665) / 0.0065) ** 2) * glatt(0.018, 0.028, np.abs(x)) * (1.0 - glatt(0.072, 0.082, np.abs(x))), [0.14, 0.11, 0.09], 0.55, 1.6)
+    fb = paint_mask_uv(fb, KOPF, vorn * np.exp(-(dist / 0.0040) ** 2), [0.12, 0.10, 0.08], 0.68, 0.9)
+    fb = paint_mask_uv(fb, KOPF, vorn * np.exp(-(dist / 0.0016) ** 2), [0.40, 0.35, 0.29], 0.44, 0.6)
+fb = paint_mask_uv(fb, KOPF, vorn * np.exp(-((z - 1.665) / 0.0065) ** 2) * glatt(0.018, 0.028, np.abs(x)) * (1.0 - glatt(0.072, 0.082, np.abs(x))), [0.12, 0.10, 0.08], 0.56, 1.6)
 KOPF.data.materials.clear(); KOPF.data.materials.append(make_tex_mat('Krogg_Gesicht', save_img(fb, 'T_Superhero_Male_Krogg.png'))); ensure_white_vcol(KOPF)
 
 ea = load_img(finde('T_Eye_Brown.png'), 512)
 _, es, _ = hsv_np(ea)
 iris = np.clip((es - 0.15) / 0.15, 0.0, 1.0)[..., None]
-eb = ea * (1.0 - iris) * np.array([0.76, 0.68, 0.50]) + srgb(0xE8501A)[None, None, :] * (ea.mean(2, keepdims=True) / 0.35) * iris
+eb = ea * (1.0 - iris) * np.array([0.56, 0.49, 0.38]) + srgb(0xC2481B)[None, None, :] * (ea.mean(2, keepdims=True) / 0.35) * iris
 AUGEN.data.materials.clear(); AUGEN.data.materials.append(make_tex_mat('Krogg_Augen', save_img(eb, 'schrat_augen.png'))); ensure_white_vcol(AUGEN)
 
-hair_png = save_img(np.clip(load_img(finde('T_Hair_1_BaseColor.png'), 512) * np.array([0.36, 0.27, 0.20])[None, None, :], 0.0, 1.0), 'T_Hair_1_Krogg.png')
+hair_png = save_img(np.clip(load_img(finde('T_Hair_1_BaseColor.png'), 512) * np.array([0.21, 0.16, 0.13])[None, None, :], 0.0, 1.0), 'T_Hair_1_Krogg.png')
 mat_hair = make_tex_mat('Krogg_Hair', hair_png)
 for hf, sc_xyz, shift in (
     ('Hair_Beard.gltf', (1.36, 1.32, 1.24), Vector((0.0, -0.022, -0.015))),
@@ -573,71 +659,135 @@ for s in (-1, 1):
     pts = [b + Vector((s * 0.010 * t ** 1.3, -0.028 * math.sin(t * math.pi / 2), 0.058 * t)) for t in np.linspace(0, 1, 7)]
     make_tube_mesh('Krogg_Hauer_%s' % ('l' if s > 0 else 'r'), pts, [0.0105, 0.0095, 0.0082, 0.0064, 0.0044, 0.0022, 0.0], n=8, mat=mat_bone, bone='Head', arm=ARM)
 
-# ---------------------------------------------------------------- (4) (a) Bärenschädel-Kapuze, (b) Alpha-Scissor-Fell, (c) Krallenhandschuhe, Schlüssel
-bteile = importiere(finde('Bear_Rig.fbx'))
-BAER = next(o for o in bteile if o.type == 'MESH')
-bpy.context.view_layer.update()
-KOPFKN_UPPER = ('Bear_Neck_TopSHJnt', 'Bear_Head_TopSHJnt', 'Bear_l_Ear_01_01SHJnt', 'Bear_l_Ear_01_02SHJnt', 'Bear_r_Ear_01_01SHJnt', 'Bear_r_Ear_01_02SHJnt')
-Vb = welt(BAER)
-behalt = (gewicht_feld(BAER, KOPFKN_UPPER) >= 0.45) & (Vb[:, 1] < -0.84) & (Vb[:, 2] > 1.09) & (gewicht_feld(BAER, KOPFKN_UPPER[2:]) < 0.5)
-bm = bmesh.new(); bm.from_mesh(BAER.data); bm.verts.ensure_lookup_table()
-bmesh.ops.delete(bm, geom=[bm.verts[i] for i in np.nonzero(~behalt)[0]], context='VERTS')
-open_edges = [e for e in bm.edges if e.is_boundary]
-if open_edges:
-    bmesh.ops.holes_fill(bm, edges=open_edges, sides=0)
-bmesh.ops.triangulate(bm, faces=bm.faces[:])
-bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-me_sk = bpy.data.meshes.new('Baerenschaedel_Kapuze'); bm.to_mesh(me_sk); bm.free()
+# ---------------------------------------------------------------- (4) (a) Plastischer Bärenschädel-Kapuze (smooth subdivided Skull.gltf -> breit-bullige Bären-Schnauze!), (b) Schweres Braunschwarz-Bärenfell, (c) Horn-Krallen, Eisen-Schlüssel
+sk_src = finde('Skull.gltf')
+steile = importiere(sk_src)
+RAW_SK = next(o for o in steile if o.type == 'MESH' and 'convcolonly' not in o.name.lower())
+for o in steile:
+    if o is not RAW_SK:
+        bpy.data.objects.remove(o)
+
+# Isolate upper cranium + upper zygomatic arches (drop lower mandible & loose human teeth)
+bm_s = bmesh.new(); bm_s.from_mesh(RAW_SK.data); bm_s.verts.ensure_lookup_table()
+seen_v = set(); comps_v = []
+for v in bm_s.verts:
+    if v.index in seen_v:
+        continue
+    st = [v]; seen_v.add(v.index); comp = []
+    while st:
+        u = st.pop(); comp.append(u)
+        for e in u.link_edges:
+            w = e.other_vert(u)
+            if w.index not in seen_v:
+                seen_v.add(w.index); st.append(w)
+    comps_v.append(comp)
+comps_v.sort(key=lambda c: -len(c))
+keep_set = set(comps_v[0])
+for c in comps_v[1:]:
+    xs = [abs(v.co.x) for v in c]
+    if 75 <= len(c) <= 95 and max(xs) > 0.068:
+        keep_set.update(c)
+del_verts = [v for v in bm_s.verts if v not in keep_set]
+if del_verts:
+    bmesh.ops.delete(bm_s, geom=del_verts, context='VERTS')
+# Smoothly subdivide 1 level so bear muzzle, brow, cheekbones & deep sockets sculpt smoothly (NO bird beak spikes, NO flat facets!)
+bmesh.ops.subdivide_edges(bm_s, edges=bm_s.edges[:], cuts=1, use_grid_fill=True, smooth=0.65)
+bmesh.ops.triangulate(bm_s, faces=bm_s.faces[:])
+bmesh.ops.recalc_face_normals(bm_s, faces=bm_s.faces[:])
+me_sk = bpy.data.meshes.new('Baerenschaedel_Kapuze'); bm_s.to_mesh(me_sk); bm_s.free()
+bpy.data.objects.remove(RAW_SK)
 me_sk.validate(clean_customdata=False)
 SKULL_HOOD = bpy.data.objects.new('Baerenschaedel_Kapuze', me_sk); bpy.context.scene.collection.objects.link(SKULL_HOOD)
-SKULL_HOOD.matrix_world = BAER.matrix_world.copy()
-Vk_b = welt(SKULL_HOOD)
-AUGE_B = Vector((0.080, -1.278, 1.218))
-HOOD_ANCHOR = Vector((0.0, -0.055, 1.842))
-KOPF_S, KIPP = 0.68, math.radians(-16)
-Vk = []
-for p in Vk_b:
-    q = Vector(p) - AUGE_B * Vector((0, 1, 1))
-    if q.y < 0:
-        q.y *= 0.94
-    q = Matrix.Rotation(KIPP, 3, 'X') @ q
-    taper = 1.0 - 0.14 * max(0.0, q.y / 0.35)
-    Vk.append((q.x * KOPF_S * 1.16 * taper, q.y * KOPF_S + HOOD_ANCHOR.y, q.z * KOPF_S * 0.90 + HOOD_ANCHOR.z))
-SKULL_HOOD.matrix_world = Matrix.Identity(4)
-setze(SKULL_HOOD, np.array(Vk))
-gruppe(SKULL_HOOD, 'Head').add(range(len(me_sk.vertices)), 1.0, 'REPLACE')
-an_ruestung(SKULL_HOOD, ARM)
+
+# Morph into a BROAD, BLUNT, POWERFUL GRIZZLY BEAR SKULL (not a pointed bird beak!)
+Vs = welt(SKULL_HOOD)
+xs0, ys0, zs0 = Vs[:, 0].copy(), Vs[:, 1].copy(), Vs[:, 2].copy()
+# Elongate muzzle forward smoothly AND keep muzzle squared-off & wide (ursine box muzzle!)
+snout_t = np.clip((-0.032 - ys0) / 0.068, 0.0, 1.0)
+# Broad flared cheekbones (zygomatic arches)
+mid_zyg = np.exp(-(((ys0 + 0.008) / 0.044) ** 2 + ((zs0 - 0.088) / 0.036) ** 2)) * np.clip((np.abs(xs0) - 0.032) / 0.030, 0.0, 1.0)
+# Prominent rounded supraorbital brow ridges framing deep sockets
+brow_ridge = np.exp(-(((ys0 + 0.068) / 0.026) ** 2 + ((zs0 - 0.130) / 0.020) ** 2))
+# Broad rounded orbital sockets (deeply pushed inward!)
+eye_d = np.exp(-(((np.abs(xs0) - 0.035) / 0.022) ** 2 + ((zs0 - 0.104) / 0.022) ** 2)) * np.clip((-0.025 - ys0) / 0.040, 0.0, 1.0)
+# Wide bear nasal aperture at blunt snout tip
+nose_d = np.exp(-((xs0 / 0.020) ** 2 + ((zs0 - 0.078) / 0.020) ** 2)) * np.clip((-0.055 - ys0) / 0.035, 0.0, 1.0)
+# Strong, natural rounded bear sagittal crest (not overly pointy peak!)
+crest = np.exp(-((xs0 / 0.026) ** 2)) * np.clip((ys0 + 0.010) / 0.062, 0.0, 1.0) * np.clip((zs0 - 0.118) / 0.055, 0.0, 1.0)
+
+# Keep muzzle BROAD & BOX-SHAPED (only gentle taper to 0.82 at front, NOT pointy 0.30 beak!)
+X = xs0 * (1.0 + 0.28 * mid_zyg) * (1.0 - 0.18 * (snout_t ** 1.6))
+# Canine boss flare along lower sides of muzzle
+X += np.sign(xs0) * 0.010 * np.exp(-((snout_t - 0.62) / 0.30) ** 2) * np.clip((0.100 - zs0) / 0.040, 0.0, 1.0)
+# Blunt forward extension (square-ish rounded snout, clean lower cheek line)
+Y = ys0 - 0.060 * np.sqrt(snout_t + 1e-6) - 0.014 * brow_ridge + 0.030 * eye_d + 0.022 * nose_d
+# Gentle sloped forehead stop + deep rounded snout bridge
+fore_drop = np.clip((zs0 - 0.128) / 0.062, 0.0, 1.0) * np.clip((-ys0 + 0.035) / 0.085, 0.0, 1.0)
+muzzle_box = np.clip((0.095 - zs0) / 0.045, 0.0, 1.0) * (snout_t ** 1.2)
+Z = zs0 - 0.016 * fore_drop - 0.014 * (snout_t ** 1.4) + 0.013 * crest + 0.009 * brow_ridge - 0.004 * muzzle_box
+
+# Lift war-hood HIGHER above Krogg's brow so BOTH glowing eyes & fierce face are 100% clear!
+HOOD_ANCHOR = Vector((0.0, -0.025, 1.785))
+SK_SCALE = 1.94
+KIPP = math.radians(-2)
+R_kipp = Matrix.Rotation(KIPP, 3, 'X')
+V_out = []
+for px, py, pz in zip(X, Y, Z):
+    q = R_kipp @ Vector((px * 1.14, py * 1.02, pz * 0.90 - 0.042))
+    V_out.append((q.x * SK_SCALE, q.y * SK_SCALE + HOOD_ANCHOR.y, q.z * SK_SCALE + HOOD_ANCHOR.z))
+setze(SKULL_HOOD, np.array(V_out))
+
+# Smooth shading + clean front-top UV + crisp recessed Vertex-Color AO!
+uv_lay_sk = me_sk.uv_layers.active or me_sk.uv_layers.new()
 for p_ in me_sk.polygons:
     p_.use_smooth = True
+    for li in p_.loop_indices:
+        co = me_sk.vertices[me_sk.loops[li].vertex_index].co
+        uv_lay_sk.data[li].uv = (co.x * 2.1 + 0.5, (co.y + co.z * 0.65) * 1.9 + 0.5)
 
-ba_raw = load_img(finde('brown_bear_col4_unity.tga'), TEX)
-lum_b = ba_raw.mean(2); med_b = float(np.median(lum_b[lum_b > 0.08]))
-sk_img = srgb(0x7E6B52)[None, None, :] * np.clip(lum_b / med_b, 0.48, 1.22)[..., None] * (0.76 + 0.34 * fbm_noise(TEX, TEX, (4, 8, 16, 32))[..., None])
-eye_void = np.zeros(len(Vk_b), dtype=np.float32)
-for sgn in (-1, 1):
-    eye_void = np.maximum(eye_void, np.exp(-(np.linalg.norm(Vk_b - np.array([sgn * AUGE_B.x, AUGE_B.y, AUGE_B.z]), axis=1) / 0.038) ** 2))
-sk_img = paint_mask_uv(sk_img, SKULL_HOOD, eye_void, [0.05, 0.035, 0.025], 0.96, 1.3)
-sk_img = paint_mask_uv(sk_img, SKULL_HOOD, np.exp(-(np.linalg.norm(Vk_b - np.array([0.0, -1.495, 1.125]), axis=1) / 0.050) ** 2), [0.05, 0.035, 0.025], 0.95, 1.2)
-sk_img = paint_mask_uv(sk_img, SKULL_HOOD, glatt(-1.08, -0.88, Vk_b[:, 1]), [0.18, 0.12, 0.08], 0.90, 2.5)
-SKULL_HOOD.data.materials.clear(); SKULL_HOOD.data.materials.append(make_tex_mat('Baerenschaedel_Mat', save_img(sk_img, 'baerenschaedel_kapuze.png')))
-ensure_white_vcol(SKULL_HOOD)
-for o in bteile:
-    bpy.data.objects.remove(o)
+ca_sk = me_sk.color_attributes.get('Col') or me_sk.color_attributes.new('Col', 'BYTE_COLOR', 'CORNER')
+ao_v = np.ones(len(me_sk.vertices), dtype=np.float32)
+# Deep pitch-dark cavities inside sculpted orbital sockets & wide nasal opening
+ao_v *= (1.0 - 0.95 * np.clip(eye_d * 1.75, 0.0, 1.0))
+ao_v *= (1.0 - 0.93 * np.clip(nose_d * 1.85, 0.0, 1.0))
+# Natural shadow under cheekbones / maxilla jawline / rear fur seam
+ao_v *= (1.0 - 0.52 * glatt(0.080, 0.046, zs0))
+ao_v *= (1.0 - 0.55 * glatt(0.03, 0.13, ys0))
+ao_v = np.clip(ao_v * (0.95 + 0.14 * np.clip(brow_ridge * 0.5 + crest * 0.3, 0.0, 1.0)), 0.05, 1.0)
+for p_ in me_sk.polygons:
+    for li in p_.loop_indices:
+        av = float(ao_v[me_sk.loops[li].vertex_index])
+        ca_sk.data[li].color = (av, av * 0.96, av * 0.90, 1.0)
 
+gruppe(SKULL_HOOD, 'Head').add(range(len(me_sk.vertices)), 1.0, 'REPLACE')
+an_ruestung(SKULL_HOOD, ARM)
+SKULL_HOOD.data.materials.clear()
+SKULL_HOOD.data.materials.append(make_tex_mat('Baerenschaedel_Mat', make_skull_bone_tex('baerenschaedel_kapuze.png', 0x625442, 0x241C14), roughness=0.96))
+
+# Full sculpted upper bear dentition matching the broader, higher war-hood jaw line!
 for s in (-1, 1):
-    fb_pt = Vector((s * 0.056, -0.195, 1.825))
-    pts = [fb_pt + Vector((s * 0.005 * t, -0.007 * math.sin(t * math.pi / 2), -0.044 * t)) for t in np.linspace(0, 1, 6)]
-    make_tube_mesh('Baerenschaedel_Fang_%s' % ('l' if s > 0 else 'r'), pts, [0.011, 0.009, 0.007, 0.0045, 0.0022, 0.0], n=7, mat=mat_bone, bone='Head', arm=ARM)
+    # Thick curved upper bear canine fangs
+    fb_pt = Vector((s * 0.072, -0.278, 1.820))
+    pts = [fb_pt + Vector((s * 0.005 * t, 0.008 * (t ** 1.4), -0.056 * t)) for t in np.linspace(0, 1, 6)]
+    make_tube_mesh('Baerenschaedel_Fang_%s' % ('l' if s > 0 else 'r'), pts, [0.015, 0.013, 0.010, 0.0065, 0.0032, 0.0], n=7, mat=mat_bone, bone='Head', arm=ARM)
+    # 3 cheek molars/premolars tucked cleanly along maxilla jawline
+    for mi, (my, mz, mr, ml) in enumerate(((-0.232, 1.824, 0.011, 0.022), (-0.194, 1.828, 0.012, 0.024), (-0.156, 1.832, 0.011, 0.020))):
+        mp = Vector((s * (0.082 + mi * 0.009), my, mz))
+        make_tube_mesh('Baerenschaedel_Molar_%s_%d' % ('l' if s > 0 else 'r', mi), [mp, mp + Vector((0.0, 0.0, -ml))], [mr, mr * 0.45], n=6, mat=mat_bone, bone='Head', arm=ARM)
+# 4 upper incisors across front blunt snout rim
+for ix in (-0.042, -0.015, 0.015, 0.042):
+    ip = Vector((ix, -0.304 + abs(ix) * 0.18, 1.822))
+    make_tube_mesh('Baerenschaedel_Inc_%d' % int(ix * 1000), [ip, ip + Vector((0.0, 0.002, -0.026))], [0.0078, 0.003], n=5, mat=mat_bone, bone='Head', arm=ARM)
 
-# Runde Fellhaube hinten (0 offener Hinterkopf)
-bm_h = bmesh.new(); uv_h = []; nu, nv = 16, 9; grid_h = []
+# Runde dunkle Bärenfell-Haube hinten (schließt lückenlos an höher gesetzten Bärenschädel an!)
+bm_h = bmesh.new(); uv_h = []; nu, nv = 18, 10; grid_h = []
 for j in range(nv):
-    tv = j / (nv - 1); zz = 1.94 - tv * 0.44
+    tv = j / (nv - 1); zz = 2.02 - tv * 0.52
     dome = math.sin(min(tv * 1.45, 1.0) * math.pi * 0.5)
-    rx = 0.065 + 0.185 * (dome ** 0.72); ry = 0.060 + 0.155 * (dome ** 0.72); row = []
+    rx = 0.080 + 0.195 * (dome ** 0.72); ry = 0.075 + 0.178 * (dome ** 0.72); row = []
     for i in range(nu):
-        tu = i / (nu - 1); ang = math.radians(-18) + tu * math.radians(216)
-        row.append((bm_h.verts.new(Vector((rx * math.cos(ang), 0.02 + ry * math.sin(ang), zz))), (tu * 2.0, 1.0 - tv)))
+        tu = i / (nu - 1); ang = math.radians(-22) + tu * math.radians(224)
+        row.append((bm_h.verts.new(Vector((rx * math.cos(ang), 0.062 + ry * math.sin(ang), zz))), (tu * 2.0, 1.0 - tv)))
     grid_h.append(row)
 for j in range(nv - 1):
     for i in range(nu - 1):
@@ -655,7 +805,7 @@ for v in me_hd.vertices:
     wt_h = glatt(1.52, 1.72, v.co.z)
     gruppe(hood_pelt, 'Head').add([v.index], wt_h, 'REPLACE')
     gruppe(hood_pelt, 'spine_03').add([v.index], 1.0 - wt_h, 'REPLACE')
-hood_pelt.modifiers.new('dicke', 'SOLIDIFY').thickness = 0.014
+hood_pelt.modifiers.new('dicke', 'SOLIDIFY').thickness = 0.016
 an_ruestung(hood_pelt, ARM); ensure_white_vcol(hood_pelt)
 for p in me_hd.polygons:
     p.use_smooth = True
@@ -694,32 +844,34 @@ an_ruestung(um, ARM); ensure_white_vcol(um)
 bm_fc = bmesh.new(); fc_uvs = []; fc_verts_bone = []
 
 
-def add_card_ring(z_base, rx, ry, ang_s, ang_e, count, card_len, droop, arch, bone_name, y_off=0.02, tilt_out=0.28):
+def add_card_ring(z_base, rx, ry, ang_s, ang_e, count, card_len, droop, arch, bone_name, y_off=0.02, tilt_out=0.20):
     for k in range(count):
         t0, t1 = k / count, (k + 1.0) / count
-        a0 = math.radians(ang_s + (ang_e - ang_s) * (t0 - 0.14 / count))
-        a1 = math.radians(ang_s + (ang_e - ang_s) * (t1 + 0.14 / count))
-        am = 0.5 * (a0 + a1); j_z = random.uniform(-0.025, 0.025)
+        a0 = math.radians(ang_s + (ang_e - ang_s) * (t0 - 0.18 / count))
+        a1 = math.radians(ang_s + (ang_e - ang_s) * (t1 + 0.18 / count))
+        am = 0.5 * (a0 + a1); j_z = random.uniform(-0.020, 0.020)
         pts = [Vector((rx * math.cos(a0), y_off + ry * math.sin(a0), z_base + j_z)),
-               Vector((rx * 1.05 * math.cos(am), y_off + ry * 1.05 * math.sin(am), z_base + j_z + 0.01)),
+               Vector((rx * 1.04 * math.cos(am), y_off + ry * 1.04 * math.sin(am), z_base + j_z + 0.008)),
                Vector((rx * math.cos(a1), y_off + ry * math.sin(a1), z_base + j_z))]
-        for v in add_fur_card_strip(bm_fc, fc_uvs, pts, Vector((math.cos(am) * tilt_out, math.sin(am) * tilt_out, -1.0)), card_len * random.uniform(0.84, 1.18), droop, arch, 3):
+        for v in add_fur_card_strip(bm_fc, fc_uvs, pts, Vector((math.cos(am) * tilt_out, math.sin(am) * tilt_out, -1.0)), card_len * random.uniform(0.88, 1.12), droop, arch, 4):
             fc_verts_bone.append((v, bone_name))
 
 
-add_card_ring(1.66, 0.23, 0.17, -18, 198, 12, 0.25, 0.09, 0.10, 'spine_03', 0.03, 0.58)
-add_card_ring(1.56, 0.34, 0.22, -16, 196, 14, 0.30, 0.10, 0.09, 'spine_03', 0.04, 0.40)
+# Heavy, compact draped bear pelt (seamless collar wrap, NO flat rectangular chest card edge!)
+add_card_ring(1.69, 0.25, 0.19, -28, 208, 14, 0.26, 0.06, 0.055, 'spine_03', 0.03, 0.24)
+add_card_ring(1.58, 0.34, 0.22, -24, 204, 14, 0.28, 0.06, 0.050, 'spine_03', 0.04, 0.18)
 for sgn in (-1, 1):
-    pts_l = [Vector((sgn * 0.14, -0.140, 1.59)), Vector((sgn * 0.25, -0.135, 1.58)), Vector((sgn * 0.35, -0.030, 1.56))]
-    for v in add_fur_card_strip(bm_fc, fc_uvs, pts_l, Vector((sgn * 0.22, -0.16, -1.0)), 0.27, 0.07, 0.05, 3):
+    # Curve lapel up and slightly back beneath shoulder bone arcs so it blends into collar!
+    pts_l = [Vector((sgn * 0.15, -0.055, 1.72)), Vector((sgn * 0.25, -0.075, 1.67)), Vector((sgn * 0.34, -0.015, 1.62))]
+    for v in add_fur_card_strip(bm_fc, fc_uvs, pts_l, Vector((sgn * 0.10, -0.06, -1.0)), 0.28, 0.04, 0.03, 4):
         fc_verts_bone.append((v, 'spine_03'))
-add_card_ring(1.86, 0.14, 0.12, -5, 185, 8, 0.22, 0.06, 0.07, 'Head', 0.03, 0.44)
-for z_l, ln_l, bn in ((1.48, 0.39, 'spine_03'), (1.24, 0.39, 'spine_02'), (1.00, 0.39, 'spine_01'), (0.76, 0.36, 'pelvis')):
+add_card_ring(1.94, 0.18, 0.16, -12, 192, 10, 0.21, 0.04, 0.035, 'Head', 0.060, 0.20)
+for z_l, ln_l, bn in ((1.48, 0.33, 'spine_03'), (1.24, 0.34, 'spine_02'), (1.00, 0.34, 'spine_01'), (0.76, 0.32, 'pelvis')):
     tv = (Z_TOP - z_l) / (Z_TOP - Z_BOT); w_l = W_TOP + (W_BOT - W_TOP) * tv
-    for i in range(5):
-        tu0 = -1.0 + i * 0.4 - 0.06; tu1 = tu0 + 0.52; tum = 0.5 * (tu0 + tu1)
-        pts = [Vector((t_c * w_l, cape_y_fn(max(-1.0, min(1.0, t_c)), tv, z_l, Y_BACK) + 0.032, z_l + random.uniform(-0.02, 0.02))) for t_c in (tu0, tum, tu1)]
-        for v in add_fur_card_strip(bm_fc, fc_uvs, pts, Vector((tum * 0.14, 0.24, -1.0)), ln_l * random.uniform(0.88, 1.14), 0.06, 0.04, 3):
+    for i in range(6):
+        tu0 = -1.0 + i * 0.333 - 0.05; tu1 = tu0 + 0.44; tum = 0.5 * (tu0 + tu1)
+        pts = [Vector((t_c * w_l, cape_y_fn(max(-1.0, min(1.0, t_c)), tv, z_l, Y_BACK) + 0.026, z_l + random.uniform(-0.015, 0.015))) for t_c in (tu0, tum, tu1)]
+        for v in add_fur_card_strip(bm_fc, fc_uvs, pts, Vector((tum * 0.10, 0.14, -1.0)), ln_l * random.uniform(0.90, 1.10), 0.04, 0.025, 4):
             fc_verts_bone.append((v, bn))
 for side in ('l', 'r'):
     w_pos = ARM.matrix_world @ ARM.data.bones['hand_' + side].head_local
@@ -769,19 +921,29 @@ for side in ('l', 'r'):
     m_kn = ARM.matrix_world @ ARM.data.bones['middle_01_' + side].head_local
     make_tube_mesh('Krogg_Knuechel_%s' % side, [m_kn + Vector((-0.015, -0.044, 0.012)), m_kn + Vector((-0.015, 0.044, 0.012))], [0.014, 0.014], n=6, mat=mat_claw, bone='hand_' + side, arm=ARM)
 
-# Key_Metal vorn links + Skull.gltf vorn rechts (skip convcolonly!)
+# Key_Metal vorn links (dunkles gealtertes Eisen!) + Skull.gltf vorn rechts (schmutziger Knochen, skip convcolonly!)
 key_gltf = finde_opt('Key_Metal.gltf')
 if key_gltf:
     key_tex_p = finde_opt('T_Trim_Metal_Worn_BaseColor.png')
-    k_mat = make_tex_mat('KeyMat', save_img(np.clip(load_img(key_tex_p, 512) * 1.15 + 0.06, 0.0, 1.0), 'schrat_key.png')) if key_tex_p else mat_claw
+    k_mat = make_tex_mat('KeyMat', make_iron_tex(key_tex_p, 'schrat_key.png'), roughness=0.92) if key_tex_p else mat_claw
     add_prop_to_bone(key_gltf, 'pelvis', ARM, 'Krogg_Key', Vector((0.22, -0.268, 0.945)), (90, 0, 12), 1.55, k_mat)
-    make_tube_mesh('Krogg_Key_Ring', [Vector((0.22, -0.252, 1.052)), Vector((0.22, -0.268, 1.022))], [0.011, 0.008], n=6, mat=mat_claw, bone='pelvis', arm=ARM)
+    make_tube_mesh('Krogg_Key_Ring', [Vector((0.22, -0.252, 1.052)), Vector((0.22, -0.268, 1.022))], [0.011, 0.008], n=6, mat=k_mat, bone='pelvis', arm=ARM)
 
 skull_gltf = finde_opt('Skull.gltf')
 if skull_gltf:
-    sk_tex_p = finde_opt('T_Trim_Props_BaseColor.png')
-    s_mat = make_tex_mat('BeltSkullMat', save_img(np.clip(load_img(sk_tex_p, 512) * 1.25 + 0.08, 0.0, 1.0), 'schrat_belt_skull.png')) if sk_tex_p else mat_bone
-    add_prop_to_bone(skull_gltf, 'pelvis', ARM, 'Krogg_Skull_Trophy', Vector((-0.245, -0.245, 0.960)), (10, -8, 18), 0.76, s_mat, skip_col=True)
+    s_mat = make_tex_mat('BeltSkullMat', make_skull_bone_tex('schrat_belt_skull.png', 0x6F5F4A, 0x2A2118), roughness=0.96)
+    sk_belt = add_prop_to_bone(skull_gltf, 'pelvis', ARM, 'Krogg_Skull_Trophy', Vector((-0.192, -0.187, 0.965)), (10, -8, 22), 0.78, s_mat, skip_col=True)
+    if sk_belt:
+        # Clean planar UV + weathered white vcol so belt skull NEVER hits black trim pixels!
+        uv_b = sk_belt.data.uv_layers.active or sk_belt.data.uv_layers.new()
+        for p_ in sk_belt.data.polygons:
+            p_.use_smooth = True
+            for li in p_.loop_indices:
+                co = sk_belt.data.vertices[sk_belt.data.loops[li].vertex_index].co
+                uv_b.data[li].uv = (co.x * 3.0 + 0.5, co.z * 3.0 + 0.5)
+        ensure_white_vcol(sk_belt)
+        # Attach leather cord/ring tying trophy skull solidly to the belt!
+        make_tube_mesh('Krogg_Skull_Strap', [Vector((-0.192, -0.185, 1.095)), Vector((-0.192, -0.187, 1.045))], [0.012, 0.009], n=6, mat=mat_ranger, bone='pelvis', arm=ARM)
 
 for m in bpy.data.materials:
     if not m.node_tree:
@@ -830,9 +992,9 @@ if omie_mace:
     setze(WAFFE, Vm)
     m_tex_p = finde_opt('sm_mace_Mat_Mace_BaseColor.tga')
     if m_tex_p:
-        m_dark = np.clip(load_img(m_tex_p, 1024) * 0.48 + 0.02, 0.0, 1.0)
+        m_dark = np.clip(load_img(m_tex_p, 1024) * 0.40 + 0.01, 0.0, 1.0)
         rust_grad = np.linspace(0.50, 0.0, 1024, dtype=np.float32)[:, None, None]
-        m_dark = m_dark * (1.0 - rust_grad * 0.30) + srgb(0x4A1A12)[None, None, :] * (rust_grad * 0.30)
+        m_dark = m_dark * (1.0 - rust_grad * 0.34) + srgb(0x421810)[None, None, :] * (rust_grad * 0.34)
         WAFFE.data.materials.clear(); WAFFE.data.materials.append(make_tex_mat('Krogg_Mace', save_img(m_dark, 'omie_mace.png')))
     ensure_white_vcol(WAFFE)
 else:
@@ -952,6 +1114,10 @@ def uebertrage(q_name, z_name, tempo=1.0, kurz=None, halt=True, arme=(), spiegel
         if halt:
             for b, hq in HALT_Q:
                 PB[b].rotation_quaternion = PB[b].rotation_quaternion @ hq
+        elif z_name == 'Tod' and 'spine_01' in PB:
+            # Tiny 0.5 deg slump keeps Godot's GLTFDocument from stripping spine_01 (which leaked Stehen's +7 deg hunch into Tod!)
+            s_t = min(1.0, f / max(len(bilder) * 0.25, 1.0))
+            PB['spine_01'].rotation_quaternion = PB['spine_01'].rotation_quaternion @ haltung_q('spine_01', 'X', 0.5 * s_t)
         for b, qf in FAUST.items():
             PB[b].rotation_quaternion = qf
         if linke_kralle:
@@ -967,7 +1133,7 @@ SWORD = lokal('Sword_Idle'); IDLE = lokal('Idle_Loop')
 FAUST = {b: SWORD[0][b].copy() for b in ARM_R if b.split('_')[0] in FINGERN}
 WA = [(ARM_R, SWORD)]
 HIEB_Q = 'Sword_Attack_Standing' if pro_pfad and 'Sword_Attack_Standing' in bpy.data.actions else 'Sword_Attack'
-ZU = [('Idle_Loop', 'Stehen', 1.0, None, WA), ('Walk_Loop', 'Gehen', 1.0, None, WA), ('Hit_Chest', 'Treffer', 1.0, None, ()),
+ZU = [('Idle_Loop', 'Stehen', 1.0, None, WA), ('Walk_Loop', 'Gehen', 1.0, None, WA), ('Hit_Chest', 'Treffer', 1.0, None, WA),
       (os.environ.get('TOD_QUELLE', 'Death01'), 'Tod', 1.0, None, ()), (HIEB_Q, 'Hieb', float(os.environ.get('HIEB_TEMPO', '1.35')), None, [(ARM_L, IDLE)])]
 FINGER_L = [b for b in ARM_L if b.split('_')[0] in FINGERN]
 RAFFER = tuple(float(x) for x in os.environ.get('PRANKE_RAFFER', '0.27,0.66').split(',')) + (3,)
@@ -1036,7 +1202,7 @@ quer = hand_y.cross(achse).normalized(); hand_y = achse.cross(quer).normalized()
 M_w = Matrix.Translation(faust) @ Matrix((quer, hand_y, achse)).transposed().to_4x4() @ Matrix.Translation((0, 0, -GRIFF_Z))
 H_w = (AW @ PB['hand_r'].matrix).inverted() @ M_w
 bpy.context.view_layer.objects.active = ARM; bpy.ops.object.mode_set(mode='EDIT')
-eb = ARM.data.edit_bones.new('waffe'); eb.head = (0, 0, 0); eb.tail = (0, 0.1, 0); eb.parent = ARM.data.edit_bones['root']
+eb = ARM.data.edit_bones.new('waffe'); eb.head = (0, 0, 0); eb.tail = (0, 0.1, 0); eb.parent = ARM.data.edit_bones['hand_r']
 bpy.ops.object.mode_set(mode='OBJECT')
 PB = ARM.pose.bones; PB['waffe'].rotation_mode = 'QUATERNION'
 WAFFE.parent = ARM; WAFFE.parent_type = 'BONE'; WAFFE.parent_bone = 'waffe'
