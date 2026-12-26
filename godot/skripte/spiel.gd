@@ -886,11 +886,13 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	Abnutzung.kampf_beginn(0, 1)   # 3.5: nichts vom vorigen Kampf
 	if gestartet and probe.is_empty() and not zustand.fertigkeiten_stand().is_empty() and aufruf.kampf != null and aufruf.kampf.mars != null:
 		uebung = Kampfuebung.new()
-		var m = aufruf.kampf.mars
-		var vorher: Callable = m.listener
+		var m_ref: WeakRef = weakref(aufruf.kampf.mars)
+		var vorher: Callable = aufruf.kampf.mars.listener
 		var daten := zustand.brs
-		m.listener = func(e):
-			uebung.hoere(e, m, daten)
+		aufruf.kampf.mars.listener = func(e: Variant) -> void:
+			var m_leb: Variant = m_ref.get_ref()
+			if m_leb != null:
+				uebung.hoere(e, m_leb, daten)
 			if vorher.is_valid(): vorher.call(e)
 	if gestartet:
 		for we in umgebung: we.environment = null

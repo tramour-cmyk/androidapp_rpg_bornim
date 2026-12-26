@@ -346,6 +346,9 @@ func _exit_tree() -> void:
 	if worker and worker.is_started():
 		ring_sem.post()
 		worker.wait_to_finish()
+	if mars != null:
+		mars.listener = Callable()
+		mars.ebene = null
 
 
 # ---------------------------------------------------------------- world: ground, light, camera, ink

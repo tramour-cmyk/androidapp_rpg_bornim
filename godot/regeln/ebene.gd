@@ -2040,7 +2040,12 @@ func _ueberschossen(f: Figur, t: Figur) -> String:
 
 ## 2188.2 (d): die Ebene im Kampf. Figuren aus den Stehenden von [mars] (Punkt Arena.punkt, Modell Arena.modell), Blick aus dem
 ## letzten Stand; nach jeder Handlung die Punkte in mars.arena_punkte (bis 2188.5 schreibt kampfort.gd sie aus dem Bild nach)
-var mars: RefCounted = null
+var _mars_ref: WeakRef = null
+var mars: RefCounted:
+	get:
+		return _mars_ref.get_ref() as RefCounted if _mars_ref != null else null
+	set(v):
+		_mars_ref = weakref(v) if v != null else null
 var blicke := {}
 
 
