@@ -2376,7 +2376,9 @@ func _play_say(e: Dictionary) -> void:
 		for id: Variant in e.intents:
 			if figures.has(id) and String((e.intents[id][0] as Dictionary).get("id", "")) == "heavy":
 				figures[id].ausholen(true)
-		figures[actor].ebene_spielen(wege_offen[actor], null)
+		# Ruhe 1 (M5): folgt in derselben Meldung direkt strike(), Gang-Animation nicht für 1 Bild durch _idle() unterbrechen
+		var folgt_angriff: bool = e.roll != null or e.spell != null or e.cue == "DUCKED"
+		figures[actor].ebene_spielen(wege_offen[actor], null, false, false, folgt_angriff)
 		wege_offen.erase(actor)
 		await get_tree().create_timer(figures[actor].busy_ms / 1000.0).timeout
 		# 2.3 (punkte_2147 KOBOLDS: der Held stand 0,10 m vor seinem Punkt): die Uhr läuft ein Bild vor dem Weg; der Schlag brach den

@@ -4451,7 +4451,7 @@ func _ebene_passt(gg: Variant) -> bool:
 	return true
 
 
-func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := false) -> int:
+func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := false, folgt_angriff := false) -> int:
 	if down or schritte.is_empty():
 		return 0
 	# 2.3: kommt für die Gruppe nur Drehen, spielt _partei_blick die Wende zum Blick der Meldung (ebene_blick)
@@ -4583,7 +4583,9 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 	tween.tween_callback(func() -> void:
 		gang = ""
 		bahn = []
-		_idle()
+		# Ruhe 1 (M5): folgt unmittelbar ein Angriff (kampfort.gd: strike()), nicht für 1 Bild in SS_IdleCombat blitzen
+		if not (folgt_angriff and _ebene_nachher.is_empty()):
+			_idle()
 		if not _ebene_nachher.is_empty():
 			var w := _ebene_nachher.duplicate()
 			_ebene_nachher.clear()
