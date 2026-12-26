@@ -566,7 +566,7 @@ func _hund_schritte(k, n: int) -> Array:
 
 
 func _hund_23(k) -> void:
-	# 23 (Chef-Urteil 24.12.): Bellen als Ruf & bei Annäherung, Hecheln leise (17,9 dB unter Nah-Bellen),
+	# 23 (Chef-Urteil 24.12.): Bellen als Ruf & bei Annäherung, Hecheln leise (26,2 dB unter Nah-Bellen),
 	# Winseln selten, Knurren nur nachts oder wenn Held im Hörbereich rennt (kein Schnüffeln).
 	var welt := Node3D.new()
 	var wsp := GDScript.new()

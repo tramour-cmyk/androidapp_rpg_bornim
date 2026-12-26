@@ -3405,7 +3405,7 @@ func wissen(t: Fighter, sprache: int) -> String:
 
 ## 870.5 Gegenwirkung, die vor dem Schaden greift: Zombie nach Feuer oder Licht steht nicht wieder auf
 func _vor_treffer(t: Fighter, typ) -> void:
-	if t.monster != null and art_of(t.monster) == "zombie" and String(typ) in ["feuer", "licht"]:
+	if t.monster != null and typ != null and art_of(t.monster) == "zombie" and String(typ) in ["feuer", "licht"]:
 		t.kein_zaeh = true
 
 
