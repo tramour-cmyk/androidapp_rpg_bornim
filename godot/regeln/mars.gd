@@ -1698,9 +1698,9 @@ func _brs_wirke(f: Fighter, s: String, t) -> void:
 			else:
 				_say(fmt(X.MSG72_HEALS, lang, [f.name(lang), t.name(lang), n]), f.id, t.id, 0, null, false, false, "HEAL")
 		"Z_HAUT", "Z_BANN":
-			if s == "Z_BANN" or not f.haut_genutzt:     # Arkanhaut zählt nur einmal je Kampf dazu (vorher stapelte sie)
+			var erstmal: bool = not (f.bann_genutzt if s == "Z_BANN" else f.haut_genutzt)     # Bannschild und Arkanhaut zählen nur einmal je Kampf (aim_at): ein zweiter zählt nichts dazu und übt nicht
+			if erstmal:
 				f.schutz += float(z.ruestung) * (1.0 + fert * float(k["ruestungsfertigkeit_im_abzug_je_punkt"]))
-			if not (f.bann_genutzt if s == "Z_BANN" else f.haut_genutzt):     # Übung nur beim ersten Mal im Kampf (einmal je Kampf, aim_at)
 				f.gewirkt[s] = int(f.gewirkt.get(s, 0)) + 1
 			if s == "Z_BANN":
 				f.bann_genutzt = true
