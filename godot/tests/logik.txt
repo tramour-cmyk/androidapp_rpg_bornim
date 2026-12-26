@@ -266,4 +266,5 @@ flucht_stop_333
 blick_angreifer_333
 rapier_stich_333
 krogg_stamm_333
+krogg_prankenhieb_perfect_test
 koerper_kasten_334

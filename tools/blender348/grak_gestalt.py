@@ -239,7 +239,7 @@ def recolor_knight_clean(src_png, out_name, metal_mul=0.42, cloth_hex=0x6A1616, 
     metal = np.clip(1.0 - blue_cloth - warm_leather, 0.0, 1.0)
     lum = np.clip(a.mean(2, keepdims=True), 0.12, 0.72)
     cloth_col = srgb(cloth_hex)[None, None, :] * np.clip(lum / 0.34, 0.45, 1.40)
-    metal_col = lum * metal_mul * np.array([0.90, 0.95, 1.04])[None, None, :]
+    metal_col = lum * metal_mul * np.array([0.96, 0.96, 0.99])[None, None, :]
     leath_col = lum * leather_mul * np.array([1.10, 0.82, 0.62])[None, None, :]
     b = cloth_col * blue_cloth[..., None] + leath_col * warm_leather[..., None] + metal_col * metal[..., None]
     ns = fbm_noise(TEX, TEX, (8, 16, 32))[..., None]
@@ -347,8 +347,8 @@ for s in (-1, 1):
     make_tube_mesh('Grak_Hauer_%s' % ('l' if s > 0 else 'r'), pts, [0.0052, 0.0048, 0.0042, 0.0034, 0.0024, 0.0014, 0.0], n=8, mat=zahn_mat, bone='Head', arm=ARM)
 
 # ---------------------------------------------------------------- (3) Farben & gewebter Karmin-Umhang
-knight_png = recolor_knight_clean(finde('T_Knight_BaseColor.png'), 'T_Knight_Grak.png', metal_mul=0.42, cloth_hex=0x6A1616, leather_mul=0.38)
-noble_png = recolor_knight_clean(finde('T_Noble_BaseColor.png'), 'T_Noble_Grak.png', metal_mul=0.41, cloth_hex=0x5D1414, leather_mul=0.36)
+knight_png = recolor_knight_clean(finde('T_Knight_BaseColor.png'), 'T_Knight_Grak.png', metal_mul=0.78, cloth_hex=0x701A19, leather_mul=0.76)
+noble_png = recolor_knight_clean(finde('T_Noble_BaseColor.png'), 'T_Noble_Grak.png', metal_mul=0.75, cloth_hex=0x651716, leather_mul=0.72)
 cape_png = make_woven_cape_tex('grak_umhang.png', base_hex=0x681717)
 
 Vk = welt(KOPF); xk, yk, zk = Vk[:, 0], Vk[:, 1], Vk[:, 2]
@@ -361,36 +361,36 @@ a0, a1 = np.array([0.044, 1.735]), np.array([0.025, 1.635])
 seg = a1 - a0; Q = Vk[:, [0, 2]]; tt = np.clip(((Q - a0) @ seg) / (seg @ seg), 0.0, 1.0)
 scar = vorn * np.exp(-(np.linalg.norm(Q - (a0 + tt[:, None] * seg), axis=1) / 0.0024) ** 2)
 
-# Authentic Goblin/Hobgoblin earthy olive-grey skin (matched to goblin_gestalt.py:66 haut=0x5E6238 & gentle schmutz!)
+# Authentic Goblin/Hobgoblin earthy olive-grey skin (matched to goblin_gestalt.py, lifted for hoehle:halle legibility!)
 a_sk = load_img(finde('T_Superhero_Male_Dark.png'), TEX)
 lum_sk = a_sk.mean(2); med_sk = float(np.median(lum_sk[lum_sk > 0.15]))
-b_sk = srgb(0x5A603B)[None, None, :] * np.clip(lum_sk / med_sk, 0.36, 1.40)[..., None]
+b_sk = srgb(0x8C945D)[None, None, :] * np.clip(lum_sk / med_sk, 0.46, 1.42)[..., None]
 # Deeper earthy warmth in shadows, cooler olive-grey in highlights (goblin_gestalt.py:381)
-b_sk[..., 2] *= np.clip(0.92 + 0.20 * (lum_sk / med_sk - 1.0), 0.74, 1.10)
+b_sk[..., 2] *= np.clip(0.92 + 0.18 * (lum_sk / med_sk - 1.0), 0.78, 1.10)
 # Subtle organic dirt/grime ("schmutz" — smooth low/mid-freq, NO camo spots!)
 n_g = 0.55 * fbm_noise(TEX, TEX, (12, 24, 48)) + 0.45 * fbm_noise(TEX, TEX, (6, 12))
 grime_f = np.clip((n_g - 0.38) / 0.45, 0.0, 1.0) ** 1.45
-b_sk *= (1.0 - 0.28 * grime_f[..., None]) * (1.0 - 0.18 * grime_f[..., None] * (1.0 - np.array([0.55, 0.50, 0.38]))[None, None, :])
-# Facial structural shadows (eye sockets, under brow, cheeks, jaw, neck grime)
+b_sk *= (1.0 - 0.18 * grime_f[..., None]) * (1.0 - 0.12 * grime_f[..., None] * (1.0 - np.array([0.60, 0.55, 0.42]))[None, None, :])
+# Facial structural shadows (lifted so eyes, brow, cheeks & jaw stay legible in hoehle:halle!)
 sock_g = vorn * np.exp(-(((np.abs(xk) - 0.032) / 0.022) ** 2 + ((zk - 1.682) / 0.017) ** 2))
-b_sk = paint_mask_uv(b_sk, KOPF, sock_g, [0.10, 0.11, 0.07], 0.74, 2.0)
+b_sk = paint_mask_uv(b_sk, KOPF, sock_g, [0.22, 0.24, 0.16], 0.56, 2.0)
 cheek_hollow = vorn * np.exp(-(((np.abs(xk) - 0.048) / 0.022) ** 2 + ((zk - 1.636) / 0.020) ** 2))
-b_sk = paint_mask_uv(b_sk, KOPF, cheek_hollow, [0.12, 0.12, 0.09], 0.48, 2.6)
+b_sk = paint_mask_uv(b_sk, KOPF, cheek_hollow, [0.26, 0.27, 0.19], 0.36, 2.6)
 chin_grime = glatt(1.622, 1.565, zk) * 0.72 + (1.0 - vorn) * 0.28
-b_sk = paint_mask_uv(b_sk, KOPF, np.clip(chin_grime, 0.0, 1.0), [0.11, 0.11, 0.08], 0.50, 2.8)
+b_sk = paint_mask_uv(b_sk, KOPF, np.clip(chin_grime, 0.0, 1.0), [0.24, 0.25, 0.17], 0.38, 2.8)
 # Natural pale-olive healed scar (zero neon pink!)
-b_sk = paint_mask_uv(b_sk, KOPF, scar, [0.11, 0.10, 0.07], 0.62, 0.7)
+b_sk = paint_mask_uv(b_sk, KOPF, scar, [0.28, 0.25, 0.19], 0.52, 0.7)
 # Crisp deep crimson-ochre RED warpaint stripes
-wp_col = np.array([0.50, 0.082, 0.064], dtype=np.float32)
+wp_col = np.array([0.66, 0.12, 0.09], dtype=np.float32)
 b_sk = paint_mask_uv(b_sk, KOPF, warpaint, wp_col, 0.92, 0.15)
 kopf_png = save_img(b_sk, 'grak_kopf.png')
 
 ea = load_img(finde('T_Eye_Brown.png'), 512)
 _, es, _ = hsv_np(ea)
 iris = np.clip((es - 0.15) / 0.15, 0.0, 1.0)[..., None]
-eb = ea * (1.0 - iris) * np.array([0.62, 0.56, 0.42]) + srgb(0xD89A24)[None, None, :] * (ea.mean(2, keepdims=True) / 0.35) * iris
+eb = ea * (1.0 - iris) * np.array([0.74, 0.68, 0.52]) + srgb(0xE8A82C)[None, None, :] * (ea.mean(2, keepdims=True) / 0.35) * iris
 augen_png = save_img(eb, 'grak_augen.png')
-hair_png = save_img(load_img(finde('T_Hair_1_BaseColor.png'), 512) * np.array([0.22, 0.17, 0.14])[None, None, :], 'T_Hair_1_Grak.png')
+hair_png = save_img(load_img(finde('T_Hair_1_BaseColor.png'), 512) * np.array([0.44, 0.35, 0.29])[None, None, :], 'T_Hair_1_Grak.png')
 
 mat_knight = make_tex_mat('Grak_Knight', knight_png)
 mat_noble = make_tex_mat('Grak_Noble', noble_png)
@@ -499,7 +499,7 @@ if omie_axe:
     setze(axt, Va)
     axe_tex_pfad = finde_opt('sm_greataxe_Mat_GreatAxe_BaseColor.tga')
     if axe_tex_pfad:
-        axe_png = save_img(np.clip(load_img(axe_tex_pfad, 1024) * 0.42 + 0.01, 0.0, 1.0), 'omie_greataxe.png')
+        axe_png = save_img(np.clip(load_img(axe_tex_pfad, 1024) * 0.64 + 0.02, 0.0, 1.0), 'omie_greataxe.png')
         axt.data.materials.clear(); axt.data.materials.append(make_tex_mat('Grak_Axe_Omie', axe_png))
     ensure_white_vcol(axt)
 else:

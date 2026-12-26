@@ -2370,6 +2370,13 @@ func _play_say(e: Dictionary) -> void:
 			ew = e.duplicate()
 			ew["wege"] = {actor: wege_offen[actor]}
 			wege_offen.erase(actor)
+		if e.intents.has(actor) and figures.has(actor):
+			var intent_pre: Dictionary = e.intents[actor][0] as Dictionary
+			var aimed_pre: Array = e.intents[actor][1] as Array
+			# 2024: Bei RING=PERFECT kommt EVADED direkt ohne vorherige GOOD-Meldung; die Ansage (v. a. Kroggs „paw“)
+			# muss vor strike() gesetzt sein, sonst wählt figur.gd:4905 mit ang==null bzw. alter Ansage „Hieb“ statt „Prankenhieb“.
+			if String(intent_pre.get("id", "")) == "paw" or figures[actor].angesagt == null:
+				figures[actor].announce(intent_pre, figures.get(aimed_pre[0]) if aimed_pre.size() > 0 else null)
 		lunge_ms = figures[actor].strike(figures[target], ew)
 		busy_ms = figures[actor].busy_ms
 	for id: Variant in wege_offen.keys():

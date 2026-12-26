@@ -206,6 +206,9 @@ func setup(f, k) -> void:
 		tritt.figur = self
 		skw.add_child(tritt)
 	_atem_an()
+	var sk_fg: Skeleton3D = _find(model, "Skeleton3D") as Skeleton3D
+	if sk_fg != null and sk_fg.has_node("Faustgriff"):     # 2024: nach Kopfdreh/Atem ans Ende schieben, sonst zerrt atem_tier.gd (set_bone_global_pose) Waffe aus der Faust
+		sk_fg.move_child(sk_fg.get_node("Faustgriff"), -1)
 	# 2179 (Arne 18:09, abstand_567 ohne Kaufmodelle nach dem Mischen 39–40 dp statt 40): aufgestellt wird wie bisher, die Partei zur
 	# Achse des Kampforts (ihr Umriss bestimmt die Plätze der Gegner); zum Feind dreht sie danach mit der Drehbewegung (_partei_blick)
 	_face(kampfort.facing(false) if fighter.monster == null and kampfort else Vector3.ZERO, true)
@@ -9018,6 +9021,10 @@ func die() -> void:
 					tod_name = nm
 				elif randf() < 0.5 and not _haelt_etwas(): sterbe_spiegeln()
 				_waffe_faellt()
+			var ausweich_dy: float = _tod_ausweich_winkel(nm)
+			if absf(ausweich_dy) > 0.01:
+				var tw_d := create_tween()
+				tw_d.tween_property(self, "rotation:y", rotation.y + ausweich_dy, 0.55).set_delay(0.05).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 		anim.play(nm, TOD_BLEND)
 		if ragdoll != null:
 			ragdoll.sterben(maxf(sterbe_ms() * ragdoll.VORLAUF / 1000.0, ragdoll.VORLAUF_MIN_S), global_position.y, _ragdoll_hindernisse())
@@ -9048,6 +9055,11 @@ func die() -> void:
 func _haelt_etwas() -> bool:
 	if model == null:
 		return false
+	if fighter != null and fighter.monster != null and Mars.koerper_of(fighter.monster) in [Mars.GRAK, Mars.KROGG]:
+		return true
+	var sk := _find(model, "Skeleton3D") as Skeleton3D
+	if sk != null and (sk.find_bone("axt") >= 0 or sk.find_bone("waffe") >= 0 or sk.find_bone("Waffe") >= 0):
+		return true
 	for at in model.find_children("*", "BoneAttachment3D", true, false):
 		if String(at.get_meta("was", "")) != "":
 			return true
@@ -9161,6 +9173,99 @@ func _ragdoll_bereit():
 	r.schatten = get_node_or_null("Bodenschatten")
 	ragdoll = r
 	return r
+
+
+## Misst die waagerechte Endlage (Kopf/Rumpf relativ zum Ursprung) einer Sterbebewegung rein mathematisch ohne Live-Skelett zu veraendern.
+func _tod_liege_vektor(sk: Skeleton3D, a: Animation) -> Vector3:
+	var n_bones: int = sk.get_bone_count()
+	if n_bones <= 0:
+		return Vector3.ZERO
+	var pos_tr: Dictionary = {}
+	var rot_tr: Dictionary = {}
+	for i: int in a.get_track_count():
+		var tp: Animation.TrackType = a.track_get_type(i)
+		if tp != Animation.TYPE_POSITION_3D and tp != Animation.TYPE_ROTATION_3D:
+			continue
+		var bn: String = String(a.track_get_path(i).get_concatenated_subnames())
+		var bi: int = sk.find_bone(bn)
+		if bi < 0:
+			continue
+		if tp == Animation.TYPE_POSITION_3D:
+			pos_tr[bi] = i
+		else:
+			rot_tr[bi] = i
+	var ziel_idx: int = -1
+	for nm_k: String in ["Head", "head", "kopf", "Kopf", "spine_03", "pelvis"]:
+		var bk: int = sk.find_bone(nm_k)
+		if bk >= 0:
+			ziel_idx = bk
+			break
+	if ziel_idx < 0:
+		return Vector3.ZERO
+	var kette: Array[int] = []
+	var cur: int = ziel_idx
+	while cur >= 0:
+		kette.push_front(cur)
+		cur = sk.get_bone_parent(cur)
+	var t_end: float = a.length
+	var g_xf: Transform3D = Transform3D.IDENTITY
+	for bi: int in kette:
+		var rest: Transform3D = sk.get_bone_rest(bi)
+		var loc: Vector3 = a.position_track_interpolate(int(pos_tr[bi]), t_end) if pos_tr.has(bi) else rest.origin
+		var bas: Basis = Basis(a.rotation_track_interpolate(int(rot_tr[bi]), t_end).normalized()) if rot_tr.has(bi) else rest.basis
+		g_xf = g_xf * Transform3D(bas, loc)
+	var m_pos: Vector3 = model.transform * (sk.transform * g_xf.origin)
+	return Vector3(m_pos.x, 0.0, m_pos.z)
+
+
+## Dreht einen fallenden Gegner seitlich/weg, wenn seine Sterbebewegung sonst unter den Stiefeln eines stehenden Helden landet.
+func _tod_ausweich_winkel(nm: String) -> float:
+	if kampfort == null or anim == null or model == null or not anim.has_animation(nm):
+		return 0.0
+	var sk: Skeleton3D = _find(model, "Skeleton3D") as Skeleton3D
+	if sk == null:
+		return 0.0
+	var pv: Vector3 = _tod_liege_vektor(sk, anim.get_animation(nm))
+	if pv.length() < 0.55:
+		return 0.0
+	var fall_lok: Vector2 = Vector2(pv.x, pv.z)
+	var origin: Vector2 = Vector2(global_position.x, global_position.z)
+	var feinde: Array[Vector2] = []
+	for fid: Variant in kampfort.figures:
+		var o: Variant = kampfort.figures[fid]
+		if o != self and o != null and is_instance_valid(o) and not bool(o.down) and bool(o.visible) and o.fighter != null and String(o.fighter.side) == "PARTY":
+			feinde.append(Vector2(float(o.global_position.x), float(o.global_position.z)))
+	if feinde.is_empty():
+		return 0.0
+	var cur_yaw: float = rotation.y
+	var test_min: Callable = func(dy: float) -> float:
+		var ang: float = cur_yaw + dy
+		var ca: float = cos(ang)
+		var sa: float = sin(ang)
+		var fv: Vector2 = Vector2(fall_lok.x * ca + fall_lok.y * sa, -fall_lok.x * sa + fall_lok.y * ca)
+		var b_end: Vector2 = origin + fv
+		var ab: Vector2 = b_end - origin
+		var len_sq: float = maxf(ab.length_squared(), 0.0001)
+		var best_d: float = INF
+		for p: Vector2 in feinde:
+			var t: float = clampf((p - origin).dot(ab) / len_sq, 0.0, 1.0)
+			best_d = minf(best_d, p.distance_to(origin + ab * t))
+		return best_d
+	var min_frei: float = 1.05
+	var d0: float = float(test_min.call(0.0))
+	if d0 >= min_frei:
+		return 0.0
+	var best_dy: float = 0.0
+	var best_score: float = d0
+	for deg: float in [90.0, -90.0, 115.0, -115.0, 140.0, -140.0, 180.0]:
+		var dy: float = deg_to_rad(deg)
+		var d: float = float(test_min.call(dy))
+		if d >= min_frei:
+			return dy
+		if d > best_score:
+			best_score = d
+			best_dy = dy
+	return best_dy
 
 
 ## die Sterbebewegung, die in die Richtung des Stoßes fällt (Goblins: vornüber, rücklings, zu beiden Seiten; die Wurzel kippt)
