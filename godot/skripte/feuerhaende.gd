@@ -20,6 +20,7 @@ var _auf := 0.0
 var _nah := 0.0   # trinken: Kopf zurueck, geglaettet (Bildpruefer: Kopf sprang am Ende in 3 Bildern nach vorn)
 var koerper: Node3D            # Leute-Knoten: Blickrichtung rotation.y
 var feuer := Vector3.INF       # Welt: die Feuerstelle (leute.gd: eine Kachel in Blickrichtung der Karte), INF: vor ihm
+var rechts_voll := false       # die rechte Hand hält ein Ding (Aldrics Stab): „ruf_hand“ hebt die linke
 var _zeige := ""               # die Pose, die gerade ein- oder ausblendet
 var w := 0.0
 var t := 0.0
@@ -127,11 +128,12 @@ func _process_modification_with_delta(delta: float) -> void:
 		"ruf_hand":
 			# W6 Geste bei Neuem (alt MapFolk.kt Normalfall „Hand“): die offene Hand neben dem Kopf gehoben, Ellbogen aussen
 			var rk := sk.get_bone_global_pose(_b["Head"]).origin
-			var rq := vorn.cross(oben).normalized()
+			var rs := "l" if rechts_voll else "r"
+			var rq := quer * (-1.0 if rechts_voll else 1.0)
 			var rz := rk + (oben * _zahl("ruf_hoch_m", 0.1) + vorn * _zahl("ruf_vor_m", 0.15) + rq * _zahl("ruf_quer_m", 0.3)) * m
-			_greife(sk, "r", rz, rq - oben * _zahl("ruf_ellbogen_tief", 0.6), e)
-			if _b["middle_01_r"] >= 0: _richte(sk, _b["hand_r"], _b["middle_01_r"], oben, e)
-			_flach(sk, "r", e)
+			_greife(sk, rs, rz, rq - oben * _zahl("ruf_ellbogen_tief", 0.6), e)
+			if _b["middle_01_" + rs] >= 0: _richte(sk, _b["hand_" + rs], _b["middle_01_" + rs], oben, e)
+			_flach(sk, rs, e)
 		"trinken":
 			var hand := sk.get_bone_global_pose(_b["hand_r"]).origin
 			var kopf := sk.get_bone_global_pose(_b["Head"]).origin

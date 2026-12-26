@@ -85,5 +85,7 @@
     "Lauern": [-1,0.35],
     "Fressen": [-1,0.35],
     "Drohen": [-1,0.4]
-  }
+  },
+  "ruhelaut_karte_quelle": "Monster der Karte, die nicht jagen (alt MonsterIdle.kt; Chef 26.12.): der Laut kommt mit der Ruhegeste (Pegel oben unter ruhelaut), wer keine hat, beim Umsehen. orte: Kartenarten; voll_bis und still_ab in Kacheln (gelten auch für Knurren und Hecheln aus figur.gd); pause_ms je Monster [von, bis]; abstand_ms zwischen zwei Lauten irgendeines Monsters",
+  "ruhelaut_karte": {"orte":["FOREST"],"voll_bis":2,"still_ab":7,"pause_ms":[7000,16000],"abstand_ms":1800}
 }

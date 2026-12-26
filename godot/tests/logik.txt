@@ -28,6 +28,7 @@ absicht_1049
 arena_15892
 ebene_2188
 schwung_2012
+querhieb_332_5
 treffer_koerper_438a
 waffen_reichweite_33
 abstand_2170_code
@@ -262,3 +263,4 @@ mars_ebene_leck
 flucht_stop_333
 blick_angreifer_333
 rapier_stich_333
+koerper_kasten_334
