@@ -1203,12 +1203,31 @@ func _hit_camera() -> void:
 ## 438 (Prüfer Film r2: Wolf rechts halb abgeschnitten, 42,6 s; wolf_mess_438: ein Wolf auf dem Umweg um den Nachbarn bis 175 px
 ## aus dem Bild): läuft eine Figur über den Rand der Szene, geht die Linse weich ein Stück zurück (um die Mitte der Szene), bis alle
 ## im Bild sind, und danach langsam wieder heran. Während eines Schlags (hit) führt _hit_camera.
+const RUHE_REGEL := "res://regeln/ruhe_bewegung.json"
+static var _ruhe: Variant = null
+
+static func ruhe_daten() -> Dictionary:
+	if _ruhe == null:
+		if FileAccess.file_exists(RUHE_REGEL):
+			var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(RUHE_REGEL))
+			_ruhe = j if j is Dictionary else {}
+		else:
+			_ruhe = {}
+	return _ruhe as Dictionary
+
 var rand_z := 1.0
-const RAND_RAUS := 0.18     # je Bild zum nötigen Rückzug
-const RAND_REIN := 0.03     # je Bild zurück zur Grundstellung
-func _rand_kamera() -> void:
-	if cam == null or not hit.is_empty():
-		rand_z = 1.0
+# Ruhe 1 (M2): Zeitkonstanten und Einrast-Schwelle aus regeln/ruhe_bewegung.json (dt-normiert, kein harter Sprung bei hit=True)
+func _rand_kamera(dt: float) -> void:
+	var rk: Dictionary = ruhe_daten().get("rand_kamera", {})
+	if cam == null or rk.is_empty():
+		return
+	var eps: float = float(rk["snap_eps"])
+	var dt_s: float = maxf(dt, 0.0)
+	if not hit.is_empty():
+		var hit_tau: float = float(rk["hit_rein_s"])
+		rand_z = lerpf(rand_z, 1.0, 1.0 - exp(-dt_s / hit_tau) if hit_tau > 0.0 else 1.0)
+		if absf(rand_z - 1.0) < eps:
+			rand_z = 1.0
 		return
 	var vs := get_viewport().get_visible_rect().size
 	var sr := scene_rect()
@@ -1267,8 +1286,9 @@ func _rand_kamera() -> void:
 					if absf(d2.x) > 1.0:
 						need = minf(need, (c.x - m) / absf(d2.x))
 	need = clampf(need, RAND_Z_MIN, 1.0)
-	rand_z = lerpf(rand_z, need, RAND_RAUS if need < rand_z else RAND_REIN)
-	if absf(rand_z - 1.0) < 0.001:
+	var tau: float = float(rk["raus_s"] if need < rand_z else rk["rein_s"])
+	rand_z = lerpf(rand_z, need, 1.0 - exp(-dt_s / tau) if tau > 0.0 else 1.0)
+	if absf(rand_z - 1.0) < eps:
 		rand_z = 1.0
 	_rand_anwenden()
 
@@ -2207,7 +2227,7 @@ func _process(_dt: float) -> void:
 	clock_ms += _dt * 1000.0
 	_fokus_zuruecknehmen()
 	_hit_camera()
-	_rand_kamera()
+	_rand_kamera(_dt)
 	_fokus_kamera(_dt)
 	_grass_spots()
 	if not _flackern.is_empty():
