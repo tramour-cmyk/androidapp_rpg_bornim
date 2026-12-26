@@ -7,6 +7,7 @@ Inhaltsverzeichnis: jede Zeile sagt in einem Satz, was in der Datei steht und wo
 - [Chefsache](chefsache/): alles, was du entscheiden, ansehen oder testen sollst; jeder Punkt eine Datei, beantwortet heißt weg.
 - [Überblick](chefsache/README.md#überblick): alte Übersicht je Themenblock (vom Werkzeug der alten Firma geschrieben, seit 06.12. nicht mehr nachgeführt).
 - [Projektplan](PROJEKTPLAN.md): das Maß: oben die Meilensteine des ganzen Projekts (Kapitel 1 bis 7, Marktstart), darunter die Abnahmeliste Kapitel 1 mit dem Stand je Punkt.
+- [Projektplan, Archiv Dezember 2026](PROJEKTPLAN-ARCHIV-2026-12.md): erledigte und gekürzte Punkte aus „Aktueller Stand“ im vollen Wortlaut (26.12.)
 - [Abnahme](DESIGN-ABNAHME.md): die Liste zum Schluss, woran wir Kapitel 1 als fertig erkennen. Der Projektplan sagt, wie weit wir sind; die Abnahme sagt, wann es reicht.
 - [Vorgangsarchiv](VORGANGSARCHIV.md): was du bis 04.12. entschieden hast, neueste oben; eingefroren, zum Nachschlagen. Was davon gilt, steht in den gepflegten Dateien.
 - [Leitbild](DESIGN-LEITBILD.md): wie das Spiel im Ganzen sein soll; gilt, wenn sich zwei Dateien widersprechen.
