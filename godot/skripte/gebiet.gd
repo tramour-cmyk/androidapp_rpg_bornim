@@ -102,6 +102,7 @@ func _ready() -> void:
 	baue_gruppen(netz)
 	baue_zellen(netz)
 	schlagbaum(karte.flaggen.has("barrier_open"))
+	altarsonne(karte.flaggen.has(Geschichte.CHAPTER1_DONE))
 	Messung.schritt("Gruppen, Zellen")
 	var wiese := MeshInstance3D.new()          # Waldboden ausserhalb der Karte: Bodenmaske am Rand fortgesetzt
 	var pm := PlaneMesh.new()
@@ -672,6 +673,10 @@ func zellen_nah(held_pos: Vector3, wer_pos := held_pos) -> void:
 # wird es als Ganzes halb durchsichtig, weich in 0,3 s; was nur bis zur Huefte reicht (Bank, Theke, Fass), bleibt deckend.
 const DURCH_SCHICHT := 1 << 19         # nur fuer die Strahlen; der Held geht nach Karte.begehbar, nicht nach Koerpern
 const DURCH_A := 0.5                   # alt: zusammen halb (Test 0.1.576: 0,2 zu stark; 27e.1: 35 % zu schwach)
+
+# 640: das Sonnenamulett (raum.py „Altar_Sonne“) liegt erst nach Kapitel 1 wieder auf dem Altar, bis dahin ist die Halterung leer
+func altarsonne(da: bool) -> void:
+	for n in find_children("Altar_Sonne", "", true, false): (n as Node3D).visible = da
 
 # 530 (Chef 03.11., 23:40 „Schlagbaum öffnet sich nicht visuell“): der Balken ist zu oder steht offen aufrecht am Pfosten wie alt
 # (MapTownIso.barrier open; dorf.py „Schlagbaum_zu_…“, „Schlagbaum_auf_…“); beim Laden und nach jeder neuen Flagge (spiel.gd flaggen_neu)
