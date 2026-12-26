@@ -2175,6 +2175,8 @@ func _partei_blick(dt: float) -> void:
 			return
 		if down:
 			blick_soll = NAN
+		elif anim != null and not anim.is_playing() and String(anim.assigned_animation).begins_with("Drehen"):
+			return
 		else:
 			rotation.y = Leute.drehe(rotation.y, blick_soll, deg_to_rad(blick_dps) * dt)
 			if absf(angle_difference(rotation.y, blick_soll)) < 0.001:
@@ -2185,6 +2187,8 @@ func _partei_blick(dt: float) -> void:
 		return
 	if wende != "":
 		var k: PackedFloat32Array = _wende_kurve[wende]
+		if not anim.is_playing() and String(anim.assigned_animation) == wende and not down:
+			return
 		if down or anim.current_animation != wende or (tween and tween.is_running()):
 			wende = ""     # eine andere Bewegung (Angriff, Abwehr, Treffer) hat übernommen; sie dreht selbst
 			return
@@ -4690,7 +4694,8 @@ func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float, ya
 					# 2.3 (drehschritt_kurz_2199: der Gefährte drehte im letzten Bild des Wegs noch 0,19°, schon im Stehen): den Rest
 					# unter 1° im Gehen auf einmal, im letzten Bild nichts mehr
 					var zy := atan2(q.x - vor.x, q.z - vor.z)
-					rotation.y = zy if absf(angle_difference(rotation.y, zy)) < deg_to_rad(1.0) else lerp_angle(rotation.y, zy, 0.25)
+					var dw_g := angle_difference(rotation.y, zy)
+					rotation.y = zy if absf(dw_g) < deg_to_rad(1.0) else rotation.y + (clampf(dw_g * 0.25, -deg_to_rad(18.0), deg_to_rad(18.0)) if fighter.monster == null else dw_g * 0.25)
 				break
 			s -= l
 			p = q
@@ -7285,8 +7290,8 @@ func abwehr(lands_ms: int, art: String, von := Vector3.INF, gelungen := false, t
 	# neben dem Blick, wendet sie bis zum Beginn der Abwehr mit Schritten (_drehe_vor); vorher drehte _face_sanft den Rumpf ohne
 	# Schritte im Bild der Abwehr. Der Aufschlag bleibt, wann er ist (Zeit des Angreifers)
 	var partei_wende := fighter.monster == null and _wende_da()
-	if partei_wende and von != Vector3.INF and vor_ms > 100 and not _ebene_bild():     # 2.3: mit der Ebene dreht sie das Ziel (ebene.gd schlag)
-		var zu := von - position
+	if partei_wende and von != Vector3.INF and vor_ms > 100:
+		var zu := von - global_position
 		zu.y = 0.0
 		var dz := absf(angle_difference(rotation.y if is_nan(blick_soll) else blick_soll, atan2(zu.x, zu.z)))
 		if zu.length() > 0.01 and dz > deg_to_rad(PARTEI_WENDE_MIN):
@@ -7824,6 +7829,9 @@ func _ziel_halt() -> void:
 	if not z.down and z.anim != null and z.anim.is_playing():
 		_stopp["ziel_halt"] = String(z.anim.current_animation)
 		z.anim.pause()
+		if String(_stopp["ziel_halt"]).begins_with("Drehen") and z.tween != null and z.tween.is_running():
+			_stopp["ziel_tween"] = z.tween
+			z.tween.pause()
 
 
 ## ein mit angehaltenes Ziel läuft weiter, wo es angehalten hat, nur wenn es noch steht und noch dieselbe Bewegung hat
@@ -7833,8 +7841,12 @@ func _ziel_weiter() -> void:
 		return
 	_stopp["ziel_halt"] = ""
 	var z: Variant = _stopp["ziel"]
+	var zt: Variant = _stopp.get("ziel_tween", null)
+	_stopp["ziel_tween"] = null
 	if is_instance_valid(z) and not z.down and z.anim != null and not z.anim.is_playing() and String(z.anim.assigned_animation) == nm:
 		z.anim.play()
+	if zt is Tween and (zt as Tween).is_valid() and not (zt as Tween).is_running() and is_instance_valid(z) and not z.down:
+		(zt as Tween).play()
 
 
 ## Ende des Stopps
@@ -8427,11 +8439,20 @@ func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.
 			_idle_wenn_frei())
 
 
-func dodge(after_ms: int, nm := "") -> void:
+func dodge(after_ms: int, nm := "", von := Vector3.INF) -> void:
+	var drehte := false
+	if _ebene_bild() and not down and liegt_lage == "" and fighter.monster == null and von != Vector3.INF and after_ms > 100 and _wende_da() and not (tween and tween.is_running()):
+		var zu := von - global_position
+		zu.y = 0.0
+		var dz := absf(angle_difference(rotation.y if is_nan(blick_soll) else blick_soll, atan2(zu.x, zu.z)))
+		if zu.length() > 0.01 and dz > deg_to_rad(PARTEI_WENDE_MIN):
+			_drehe_vor(zu, minf(rad_to_deg(dz) / PARTEI_DREH_VOR_DPS, after_ms / 1000.0))
+			drehte = true
 	await get_tree().create_timer(after_ms / 1000.0).timeout
 	if liegt_lage != "":
 		return     # 438a: wer liegt, weicht nicht aus
-	_dreh_ab()
+	if not drehte:
+		_dreh_ab()
 	_schnaufen(0.8)
 	# 348.12f: mit Wurzelweg zur Seite oder zurück, wie die Quelle (Ausweichen links nicht: Kopf unter den Vorderbeinen, Prüfer r7),
 	# dann heim; [nm] wählt (Probe SCHAU=ort), sonst der Zufall

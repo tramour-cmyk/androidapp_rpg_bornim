@@ -490,7 +490,8 @@ func blicke_jetzt(uebernehmen := false) -> Dictionary:
 	for f: Figur in figuren:
 		b[f.id] = f.blick
 		# Schritt 4 (Chef 14.12., 15:00 „die Ebene berechnet das“): auch Gegner (mit Ansage zu deren Ziel, zuwende_ziel)
-		var nf: Figur = zuwende_ziel(f) if f.seite != "PARTY" else null     # Charlotte 15.12. (dreh_1072/2065): Gegner zum Ziel der Ansage
+		# VORRANG 3 (Testbuild 333): Held und Gefaehrten schauen nach einem feindlichen Angriff zum aktuellen Angreifer (nicht Gegner, dreh_1072/2065)
+		var nf: Figur = zuwende_ziel(f) if f.seite != "PARTY" else _angreifer_ziel(f)     # Charlotte 15.12. (dreh_1072/2065): Gegner zum Ziel der Ansage
 		if nf == null:
 			nf = _naechster_am_rand(f)
 		if nf != null:
@@ -2348,6 +2349,19 @@ func _absetzen_zum_drehen(f: Figur, t: Figur) -> int:
 ## schaut: zum Ziel seiner Ansage; ohne Ansage (vereitelt, „setzt ein“) zum letzten angesagten Ziel, solange es steht (wie das Bild,
 ## kampfort.gd Regel 2065); sonst null (dann der nächste Feind). Eine Stelle für _zuwenden und blicke_jetzt
 var _letztes_ziel := {}     # Kennung -> Kennung des letzten angesagten Ziels
+var angreifer_von: Dictionary = {}     # PARTY-Kennung -> Kennung des letzten Feinds, der diese Figur angriff
+func _angreifer_ziel(f: Figur) -> Figur:
+	var id: Variant = angreifer_von.get(f.id)
+	if id == null:
+		return null
+	var t := finde(String(id))
+	var x: Variant = mars.find(String(id)) if mars != null and t != null else null
+	if t == null or t.fort or t.seite == f.seite or (x != null and not x.standing()):
+		angreifer_von.erase(f.id)
+		return null
+	return t
+
+
 func zuwende_ziel(f: Figur) -> Figur:
 	var plan: Variant = mars.intents.get(f.id, null) if mars != null else null
 	if plan is Array and (plan[1] as Array).size() > 0:
@@ -2584,6 +2598,10 @@ func schlag(x: RefCounted, ziel: RefCounted) -> Dictionary:
 func _schlag_in(x: RefCounted, ziel: RefCounted) -> Dictionary:
 	if x == null or ziel == null:
 		return {}
+	if x.side == "FOES" and ziel.side == "PARTY":
+		angreifer_von[String(ziel.id)] = String(x.id)
+	elif x.side == "PARTY" and ziel.side == "FOES":
+		angreifer_von.erase(String(x.id))
 	# ohne _sync und ohne den Blick der Figur zu ändern: die Meldung liest nur, was die Ebene nach der letzten Handlung weiß
 	var f := finde(x.id)
 	if f == null:
