@@ -690,8 +690,12 @@ func _geh_hinaus(a: Dictionary) -> void:
 	if FileAccess.file_exists("res://daten/" + Gebiet.datei(id) + ".bin") and id != karte.id:
 		var von := karte.id
 		var erster := not zustand.has("besucht:" + id)
+		# Chef 26.12. („Ja, dann Haustüren nicht.“): zu Fuß in ein anderes Gebiet steht das Ladebild des Ziels, passend zur
+		# Ankunftsstelle und Tageszeit (Ladebild.vorlade), während der Ort aufgebaut wird; Haustüren im Dorf bleiben schwarz
+		var bild := ""
+		if not Ortsblende.haustuer(von, id): bild = await ladeblende_vor(id, Vector2i(int(z["x"]), int(z["y"])))
 		betrete(id, Vector2i(int(z["x"]), int(z["y"])), String(z["blick"]))
-		await ortsworte(von, erster)
+		await ortsworte(von, erster, lange(), bild)
 		return
 	var alle: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/karten.json"))
 	var name := Sprache.t(alle["karten"][id]["name"]) if alle["karten"].has(id) else id
@@ -1795,11 +1799,14 @@ func einmessen(gezeigt := Callable()) -> void:
 
 # 4.5 (Chef 10.12., 18:12: „alle Szenarien, wo halt es länger dauert“): vor einem langen Ortsaufbau außerhalb des Hauptmenüs
 # (Rückkehr, nachdem Android das Spiel beendet hat; neues Spiel nach dem Vorspann; Erwachen nach einer Niederlage an einem anderen
-# Ort; Morgen nach dem Kapitelende) dieselbe Ladeblende wie nach „Weiter“: Schwarz, Name, Glut, Bild des Orts. Türen nicht (Chef 18:12).
+# Ort; Morgen nach dem Kapitelende) dieselbe Ladeblende wie nach „Weiter“: Schwarz, Name, Glut, Bild des Orts. Türen nicht (Chef 18:12);
+# seit Chef 26.12. („Ja, dann Haustüren nicht.“) auch beim Wechsel zu Fuß in ein anderes Gebiet (_geh_hinaus), nur Haustüren nicht.
 # Gibt das Bild zurück; danach betrete() und ortsworte(…, lange(), bild). Ohne Bildschirm (Tests) und ohne intro.json nichts.
 var _ladeblende: Control
+var ladeblende_fuer := []   # für welche Orte eine Ladeblende verlangt wurde, auch ohne Bildschirm (tests/ladebild_wechsel.gd)
 
 func ladeblende_vor(karte_id: String, kachel: Vector2i) -> String:
+	ladeblende_fuer.append([karte_id, kachel])
 	if not Zwischenbild.da() or DisplayServer.get_name() == "headless": return ""
 	Ladebild.vorlade(karte_id, zustand.minuten, kachel)
 	var lb := Ladebild.blende(Hauptmenue.ortsname(karte_id), Ladebild.wahl)

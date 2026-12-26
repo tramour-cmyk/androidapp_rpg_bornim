@@ -123,6 +123,7 @@ ruhe_kauf_595
 starttexte_540
 zwischenbild_test
 ladebild_bestand
+ladebild_wechsel
 kamin_501
 laden_4169
 spielstaende_529
