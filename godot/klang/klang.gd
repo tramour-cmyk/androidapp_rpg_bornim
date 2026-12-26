@@ -478,6 +478,12 @@ func stimme(id: String, ruf: String, elite := false, pegel := 0.8) -> void:
 	effekt("%s_%s" % [st.stimme, ruf], pegel, tempo)
 
 
+## Klang zu einer Tat des Helden (umgebung.json „taten“): Kaufen, Brauen, Rasten
+func tat(was: String) -> void:
+	var t: Array = umgebung.get("taten", {}).get(was, [])
+	if not t.is_empty(): effekt(String(t[0]), float(t[1]))
+
+
 ## 4.7 (Vorgang 18, Stimmen der Gegner): der Ruhelaut des Monsters [id] (idle_<stimme>_1–3, tools/klang/ruhe.py), mit dem Tempo
 ## seiner Stimme (Grimmzahn tiefer als die Wölfe); [nr] eine bestimmte Fassung, -1 zufällig. Für jede Art aus kampfklang.json
 ## „stimme“, nicht nur den Wolf
