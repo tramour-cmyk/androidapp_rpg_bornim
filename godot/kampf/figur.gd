@@ -1393,8 +1393,10 @@ func _play(name: String, blend := 0.15) -> void:
 		anim.clear_queue()     # 453: eine angehängte Grundhaltung (nach einer Ruhebewegung) gilt nicht mehr, sobald etwas anderes beginnt
 		# 2199 (wolf_mess_438: nach der Wende vor der Abwehr lief SS_ParryLeft mit dem Tempo der Wende doppelt so schnell, endete vor
 		# _idle_wenn_frei, der Held stand ohne Bewegung): das Tempo der Drehbewegung (_drehe_vor) gilt nur für sie
+		var sync_reg: Dictionary = _ruhe_regel().get("schritt_sync", {})
+		var basis_tempo: float = float(sync_reg["wechsel_tempo"]) if not sync_reg.is_empty() else 1.0
 		if fighter.monster == null and not name.begins_with("Drehen"):
-			anim.speed_scale = 1.0
+			anim.speed_scale = basis_tempo
 			# 2199 (drehschritt_2199: im ersten Bild von Treffer oder Hieb drehte der Rumpf noch 1–4° ohne Schritte): eine Bewegung im
 			# Stand beendet eine laufende Drehung sofort (wie _partei_blick)
 			if (not is_nan(blick_soll) or wende != "" and name != wende) and not name in PARTEI_GRUND and not _ist_gang(name):
@@ -1405,6 +1407,10 @@ func _play(name: String, blend := 0.15) -> void:
 				# neuen Bewegung
 				if _yaw_bild == Engine.get_process_frames():
 					rotation.y = _yaw_vor
+		# Ruhe 1 (M4): _schritt_sync-Tempo beim Verlassen von Gehen/Rennen auch für Gegner sofort auf wechsel_tempo zurücksetzen
+		elif fighter.monster != null and not (name in ["Gehen", "Rennen"]) and not name.begins_with("Drehen"):
+			anim.speed_scale = basis_tempo
+			_sync_v = 0.0
 		# Chef 20.12. (Kampfstehen ohne Schild): Hieb, Treffer und Ausweichen beginnen in der Haltung mit Schild; aus der erhobenen Klinge
 		# sprang sie mit der kurzen Blende (0,03–0,08 s). Die Paraden P1_ beginnen schon in der neuen Haltung
 		if anim.current_animation == "P1_IdleCombat" and not name.begins_with("P1_"):
@@ -2140,20 +2146,22 @@ var _sync_v := 0.0     # 438: Tempo des Rumpfs im letzten Bild (m/s)
 func _schritt_sync(dt: float) -> void:
 	if anim == null or weg.is_empty() or down or dt <= 0.0 or kampfort is Streuner.Stub:
 		return
+	var sync_reg: Dictionary = _ruhe_regel().get("schritt_sync", {})
+	if sync_reg.is_empty():
+		return
+	var basis_tempo: float = float(sync_reg["wechsel_tempo"])
 	var cur := String(anim.current_animation)
 	if cur in ["Gehen", "Rennen"] and weg.has(cur) and _sync_vor != Vector3.INF:
-		var v := Vector2(position.x - _sync_vor.x, position.z - _sync_vor.z).length() / dt
-		# 438 (wolf_mess_438: „Rennen zu schnell“ 0,67 m, je im ersten Bild des Anlaufens, Tempo 0,15 bei schon 5 cm Weg): die
-		# Bahn läuft erst nach diesem Aufruf weiter, das Tempo hinkte ein Bild nach; beim Beschleunigen um die Änderung voraus
-		var v_vor := _sync_v
+		var v_roh := Vector2(position.x - _sync_vor.x, position.z - _sync_vor.z).length() / dt
+		# Ruhe 1 (M4): Glättung statt Überschwing-Extrapolation (v += v - v_vor), Grenzen aus regeln/ruhe_bewegung.json
+		var glatt: float = float(sync_reg["glatt_anteil"])
+		var v: float = lerpf(_sync_v, v_roh, glatt) if _sync_v > 0.0 else v_roh
 		_sync_v = v
-		if v > v_vor:
-			v += v - v_vor
 		var base := _mps(cur) / float(tempo.get(cur, 1.0))
 		var custom := absf(anim.get_playing_speed() / anim.speed_scale) if anim.speed_scale != 0.0 else 1.0
-		anim.speed_scale = clampf(v / maxf(base, 0.05) / maxf(custom, 0.05), 0.15, 1.6)
-	elif anim.speed_scale != 1.0:
-		anim.speed_scale = 1.0
+		anim.speed_scale = clampf(v / maxf(base, 0.05) / maxf(custom, 0.05), float(sync_reg["min_tempo"]), float(sync_reg["max_tempo"]))
+	elif anim.speed_scale != basis_tempo:
+		anim.speed_scale = basis_tempo
 		_sync_v = 0.0
 	else:
 		_sync_v = 0.0
