@@ -3046,10 +3046,15 @@ func _paket_an(id: String, st: String, fig, aktiv: Dictionary) -> bool:
 	if sz == null:
 		return false
 	var key := id + "|" + st
+	if st == "BLEED" and kampfort.blood_level() <= 0:
+		return true
 	aktiv[key] = true
 	if _paket_fx.has(key) and is_instance_valid(_paket_fx[key]):
 		return true
 	var fx: Node = (sz as PackedScene).instantiate()
+	var fx_name: String = TrefferFx.fuer_zustand(st)
+	var fx_e: Dictionary = TrefferFx.eintrag(fx_name)
+	TrefferFx._daempfe(fx_name, fx, fx_e)
 	if "loop" in fx:
 		fx.set("loop", true)
 	fig.add_child(fx)
@@ -3058,7 +3063,7 @@ func _paket_an(id: String, st: String, fig, aktiv: Dictionary) -> bool:
 		if fig.fighter.monster != null:
 			var box: AABB = _koerper_kasten(fig)
 			var gr := maxf(box.size.y, maxf(box.size.x, box.size.z) * 0.8)
-			(fx as Node3D).scale = Vector3.ONE * clampf(gr / 1.8, 0.7, 2.0)
+			(fx as Node3D).scale = Vector3.ONE * clampf(gr / 1.8, 0.3, 2.0)
 	_paket_fx[key] = fx
 	return true
 
@@ -3179,11 +3184,28 @@ func _koerper(fig) -> Dictionary:
 	return {"rect": r, "cx": cx, "half": half, "chest": chest, "ground": foot.y, "head": head, "u": u}
 
 
-## Kasten der Netze einer Figur in ihrem eigenen Raum (einmal je Figur, in Ruhe); Bodenschatten und Pfotenflecken nicht
+## Kasten einer Figur in ihrem eigenen Raum (einmal je Figur, in Ruhe): über die Knochenkapseln (fig.koerper()), damit geskinnte
+## Kauftiere (Bind-AABB in cm) und Bosse (T-Pose/Axt) echte Meter liefern; ohne Gerüst Rückfall auf die Netze ohne Bodenschatten
 func _koerper_kasten(fig) -> AABB:
 	var inv: Transform3D = fig.global_transform.affine_inverse()
 	var box := AABB()
 	var first := true
+	if fig.has_method("koerper"):
+		var koerper_caps: Array = fig.koerper()
+		for c_v: Variant in koerper_caps:
+			var c: Array = c_v as Array
+			if c.size() < 3:
+				continue
+			var a: Vector3 = inv * (c[0] as Vector3)
+			var b: Vector3 = inv * (c[1] as Vector3)
+			var r: float = float(c[2])
+			var rv := Vector3(r, r, r)
+			var cb: AABB = AABB(a - rv, rv * 2.0).merge(AABB(b - rv, rv * 2.0))
+			box = cb if first else box.merge(cb)
+			first = false
+		if not first:
+			var y0: float = maxf(box.position.y, 0.0)
+			return AABB(Vector3(box.position.x, y0, box.position.z), Vector3(box.size.x, maxf(box.end.y - y0, 0.05), box.size.z))
 	for m in fig.find_children("*", "MeshInstance3D", true, false):
 		var mi := m as MeshInstance3D
 		if mi.name == "Bodenschatten" or mi.has_meta("pfotenschatten") or mi.mesh == null or not mi.visible:
