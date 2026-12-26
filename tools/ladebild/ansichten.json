@@ -496,7 +496,6 @@
    ],
    "tiere": false,
    "tag": true,
-   "vorschlag": true,
    "belichtung": 2.4,
    "tag_belichtung": 1.15
   },
@@ -519,7 +518,6 @@
    ],
    "tiere": false,
    "tag": true,
-   "vorschlag": true,
    "mond": [
     0.8,
     0.4,
@@ -634,7 +632,6 @@
     1.2
    ],
    "fov": 55,
-   "vorschlag": true,
    "himmel": false,
    "tiere": false
   },
@@ -656,7 +653,6 @@
     0.8
    ],
    "fov": 45,
-   "vorschlag": true,
    "himmel": false,
    "tiere": false
   }
