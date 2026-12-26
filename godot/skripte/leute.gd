@@ -590,6 +590,7 @@ func baue_kauf(info_datei: String) -> bool:
 		feuerhaende = Feuerhaende.new()
 		feuerhaende.name = "Feuerhaende"
 		feuerhaende.koerper = self
+		feuerhaende.rechts_voll = haltung != null and String(haltung.arme.get("R", "")) == "traegt"
 		var bd: Vector2i = {"UP": Vector2i(0, -1), "DOWN": Vector2i(0, 1), "LEFT": Vector2i(-1, 0), "RIGHT": Vector2i(1, 0)}.get(String(daten.get("blick", "DOWN")), Vector2i(0, 1))
 		feuerhaende.feuer = karte.kachel_pos(kachel + bd)   # Garrick: das Feuer liegt eine Kachel in Blickrichtung (abwehr wie 531)
 		hsk.add_child(feuerhaende)

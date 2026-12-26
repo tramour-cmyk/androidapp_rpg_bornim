@@ -2346,7 +2346,7 @@ static func person(id: String, mats: Array) -> Node3D:
 		"haar_rgb": String(p.get("haar", "5E3C26"))}
 	if kopf in ["helm", "tuch", "kapuze"]: a["frisur"] = ""   # unter Helm, Kopftuch, Kapuze kein Haar (wie Archiv 376.1)
 	var w := {"herkunft": "", "modell": mo, "kapuze": kopf == "kapuze", "aussehen": a, "volk": "HUMAN", "fertig": fertig,
-		"ausruestung": {"MAIN_HAND": String(p["traegt"])} if String(p.get("traegt", "")) != "" else {}}
+		"ausruestung": {"MAIN_HAND": {"base": String(p["traegt"])}} if String(p.get("traegt", "")) != "" else {}}
 	Messung.teil("Vorlauf")
 	var m := baue(w, mats)
 	if m == null: return null
@@ -2369,6 +2369,8 @@ static func person(id: String, mats: Array) -> Node3D:
 	if String(p.get("traegt", "")) != "": h.arme["R"] = "traegt"   # die Faust haelt das Ding (leute.gd baue_ding), nicht stellen
 	h.anim = m.get_node_or_null("AnimationPlayer") as AnimationPlayer
 	sk.add_child(h)
+	for c in sk.get_children():   # das Ding erst nach der Haltung in die Faust, sonst beugt sie die Hand vom Schaft weg (Aldric 6 cm)
+		if c is Tragen: sk.move_child(c, -1)
 	Messung.teil("Haltung")
 	return m
 
