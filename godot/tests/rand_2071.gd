@@ -7,6 +7,8 @@
 extends SceneTree
 
 const Probe = preload("res://kampf/probe.gd")
+const Kampfort = preload("res://kampf/kampfort.gd")
+const Arena = preload("res://regeln/arena.gd")
 const KAEMPFE := ["RATS", "WOLVES", "RUDEL", "GRIMM", "SPIDER", "SCOUT", "GOBLINS", "KOBOLDS", "SHAMANS", "BOARS", "CENTIPEDES",
 	"LEECHES", "SLUGS", "BATS", "SKELETONS", "WIEDERGAENGER3", "GRABHUNDE", "KROGG", "GRAK"]
 const RAUS_PX := 6.0     # wie wolf_mess_438 (Figur am Bildrand angeschnitten)
@@ -87,6 +89,19 @@ func _kampf(foe: String) -> void:
 				continue
 			if not nah.is_empty() and not nah.has(key):
 				continue
+			# Chef 25.12., 10:21 (Kampfkamera im eigenen Zug): steht sie weit, darf draußen sein, wen die Kern-Rahmung draußen lässt
+			# (kampfort.kern_draussen: Rolle fern, weit hinter dem nächsten Gegner); alle anderen zählen wie bisher
+			if nah.is_empty() and (kf.get("kern_draussen") as Array).has(key):
+				# selbst nachgerechnet (Härtung): Rolle und Abstand aus den Daten; lässt die Kamera einen anderen draußen, zählt er unten wie jede Figur außerhalb
+				var held = kf.figures.get("hero")
+				var d_nah := INF
+				for g in kf.figures.values():
+					if g.visible and g.dead_at < 0 and g.fighter.side != "PARTY":
+						d_nah = minf(d_nah, Vector2(g.position.x - held.position.x, g.position.z - held.position.z).length())
+				var eig: Dictionary = Kampfort.kamera_daten().get("eigen", {})
+				var ab: float = Vector2(f.position.x - held.position.x, f.position.z - held.position.z).length()
+				if f.fighter.side != "PARTY" and ab > d_nah + float(eig.get("kern_m", INF)) and Arena.rollen(f.fighter).has(String(eig.get("draussen_rolle", ""))):
+					continue
 			ids[String(f.fighter.id)] = true
 			var r := 0.0
 			for c in f.kapseln():

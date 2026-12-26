@@ -25,7 +25,7 @@ const WENDE_GANZ := 0.95     # (c): so weit muss die Kurve der Wende gelaufen se
 const STEH_DREH_MAX := 0.05  # (d) Grad je Bild in der Grundhaltung ohne Weg
 const RUHE_S := 1.5          # so lange ruht die Figur, bevor gemessen wird (Ende der Drehung)
 const SPIEL_S := 90.0
-const GRUND := ["SS_IdleCombat", "Kampfstehen", "Stehen", "Pro_Sword_Idle"]
+const GRUND := ["SS_IdleCombat", "Kampfstehen", "Stehen", "Pro_Sword_Idle", "Bogen_ruhe"]
 const KAEMPFE := ["WOLVES", "RUDEL", "GRAK", "SPIDER", "SCOUT", "RATS", "BATS", "GRIMM", "GOBLINS", "SCOUTS", "SHAMANS", "KOBOLDS",
 	"BOARS", "CENTIPEDES", "KROGG", "LEECHES", "SLUGS", "SKELETONS", "WIEDERGAENGER3", "GRABHUNDE"]
 
@@ -66,6 +66,11 @@ func _feind(kf, f):
 	var sh: Variant = kf.shown
 	var eb: Variant = kf.mars._ebene() if kf.mars._ebene_an() else null
 	var mit: bool = eb != null and sh is Dictionary and sh.has("punkte") and sh.has("blicke") and sh.punkte.has(f.fighter.id)
+	if mit and sh.has("angreifer_von") and (sh["angreifer_von"] as Dictionary).has(f.fighter.id):
+		var aid: String = String((sh["angreifer_von"] as Dictionary)[f.fighter.id])
+		var ao = kf.figures.get(aid)
+		if ao != null and ao.fighter.side != f.fighter.side and ao.visible and not ao.down and ao.dead_at < 0 and (not sh.has("hp") or int(sh.hp.get(aid, 1)) > 0):
+			return ao
 	for o in kf.figures.values():
 		if o.fighter.side != f.fighter.side and o.visible and not o.down and o.dead_at < 0:
 			# Chef 10.12., 09:15 („Ja, zu eins auf jeden Fall ja … Ich drehe mich erst um, wenn der andere verschwunden ist. Ja, Bullshit.“):

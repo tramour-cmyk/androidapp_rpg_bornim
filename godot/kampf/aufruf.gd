@@ -158,10 +158,15 @@ static func rudel(monsters: Dictionary, dice) -> Array:
 	return foes
 
 
-## Zweite Waffe der anderen Art (zum Nahkampf eine Fernwaffe und umgekehrt), nur aus dem Gepäck [beutel] (Zustand.beutel; Chef
-## 08.12., 22:06 über Sokrates: „kommt künftig nur aus dem Inventar. Ohne zweite Waffe im Gepäck kein Waffenwechsel“): das erste
-## Stück, das er führen darf; null, wenn keins passt
-static func ersatzwaffe(h: BrsHeld, beutel: Array = []) -> Variant:
+## Zweite Waffe des Helden: die, die der Spieler im Ausrüstungsbild in den Platz „Zweitwaffe“ gelegt hat (BrsHeld.zweite; Chef
+## 25.12., Daumen auf „B“: der Spieler wählt, jede Art erlaubt, das Spiel sucht nicht mehr selbst); ohne Wahl null, kein Waffenwechsel
+static func ersatzwaffe(h: BrsHeld) -> Variant:
+	return h.zweite
+
+
+## Zweite Waffe der Probeblätter (Tabellen.probe(); kein Spielstand, keine Wahl): aus [beutel] das erste Stück der anderen Art (zum
+## Nahkampf eine Fernwaffe und umgekehrt), das er führen darf; null, wenn keins passt
+static func probe_waffe(h: BrsHeld, beutel: Array) -> Variant:
 	var fern: bool = h.waffe() == null or not bool(h.grundform(h.waffe()["base"])["fern"])
 	for g: Variant in beutel:
 		if g is Dictionary and BrsHeld.ist_waffe(g) and bool(h.grundform(g["base"])["fern"]) == fern and h.kann_tragen(g):
@@ -206,7 +211,7 @@ static func _waffe(h, w) -> Dictionary:
 ## [lage]: wie der Held aus der Welt kommt, {"atemlos": bool, "satt": bool, "eroeffnung": "NORMAL" | "AMBUSHED" | "HERO_FIRST",
 ## "blende": die schwarze Blende vor dem Kampf, 402; "rauch": Morwens Rauchbündel im Gepäck, gegen Krogg, 494; übrig danach
 ## kampf.mars.smoke; "stand": Heldenstufe nach BRS (Brs.neuer_stand), "gebiet": Gebiet für den Erfahrungstopf, 870.5;
-## "verjagen": mit Goblin-Späher die Wahl „Verjag den Späher“ zu Beginn, 841; "beutel": Gepäck (Zustand.beutel) für die zweite Waffe} (399.2)
+## "verjagen": mit Goblin-Späher die Wahl „Verjag den Späher“ zu Beginn, 841} (399.2)
 func starte(gegner_: String, held, soeldner = null, ort := "wald", tageszeit := "tag", traenke := 2, held_tp := -1, soeldner_tp := -1, seed := -1, beute := Callable(), lage := {}) -> bool:
 	tabellen = Tabellen.lade()
 	var dice = Wuerfel.new(null if seed < 0 else seed + 1)
@@ -219,9 +224,7 @@ func starte(gegner_: String, held, soeldner = null, ort := "wald", tageszeit := 
 		if Brs.name(String(m.id)) != "":     # 870.3: Anzeigename aus werte.json „kennungen“ ([870.15.namen.monster]), nicht SRD
 			m.de = Brs.name(String(m.id))
 			m.en = Brs.name(String(m.id), 1)
-	gepaeck = lage.get("beutel", [])
 	var party := [_kaempfer("hero", held, held_tp, Vector2i(Mars.FRONT, 0), skills)]
-	gepaeck = []
 	party[0].hero["look"] = lage.get("aussehen", {})     # 403: Kopf, Haar, Haut wie im Dorf (Zustand.aussehen, HeldFigur)
 	# Chef 14.12., 10:28 („dass der Leuchtschrank auch im Kampf auf jeden Fall leuchtet“): Leuchtfunke aus der Welt (Zustand.funke)
 	party[0].hero["funke"] = bool(lage.get("funke", false))
@@ -280,11 +283,9 @@ func starte(gegner_: String, held, soeldner = null, ort := "wald", tageszeit := 
 	return true
 
 
-## Gepäck des Helden (lage „beutel“), daraus die zweite Waffe; der Söldner hat keins
-var gepaeck: Array = []
-
+## der Held mit seiner gewählten zweiten Waffe; der Söldner hat keine (BrsHeld.zweite bleibt bei ihm leer)
 func _als_blatt(x) -> Dictionary:
-	return x if x is Dictionary else blatt(x, ersatzwaffe(x, gepaeck))
+	return x if x is Dictionary else blatt(x, ersatzwaffe(x))
 
 
 func _kaempfer(id: String, x, tp: int, platz: Vector2i, skills: Dictionary):

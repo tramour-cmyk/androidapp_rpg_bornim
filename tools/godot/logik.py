@@ -54,7 +54,7 @@ def vorbereiten():
         sys.exit('LOGIK: Vorbereitung rot (bau_am_rechner.py „Karten und Texte“, „Klang“)\n' + (r.stdout + r.stderr)[-1500:])
     marke = os.path.join(G, '.godot', 'logik-import')
     if os.path.exists(marke):
-        neu = subprocess.run(['find', G, '-path', os.path.join(G, '.godot'), '-prune', '-o', '-newer', marke, '-type', 'f',
+        neu = subprocess.run([shutil.which('find') or 'find', G, '-path', os.path.join(G, '.godot'), '-prune', '-o', '-newer', marke, '-type', 'f',
                               '-not', '-name', '*.log', '-print', '-quit'], capture_output=True, text=True).stdout.strip()
         if not neu:
             return
@@ -71,14 +71,22 @@ def zeit(befehl):
 
 def lauf(name, befehl, ablage):
     d = tempfile.mkdtemp(prefix='logik-')
-    env = dict(os.environ, XDG_DATA_HOME=d, GITHUB_WORKSPACE=ablage)
+    env = dict(os.environ, XDG_DATA_HOME=d, APPDATA=d, GITHUB_WORKSPACE=ablage)   # user:// liegt am Windows-Rechner unter APPDATA
     t = time.time()
     p = subprocess.Popen(['bash', '-c', 'set -o pipefail; ' + befehl], cwd=G, env=env, stdout=subprocess.PIPE,
-                         stderr=subprocess.STDOUT, text=True, start_new_session=True)
+                         stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace', start_new_session=True)
     try:
         out, _ = p.communicate(timeout=zeit(befehl)); rc = p.returncode
     except subprocess.TimeoutExpired:
-        os.killpg(p.pid, signal.SIGKILL); out, _ = p.communicate(); rc = 'Zeit'
+        if os.name == 'nt':   # Windows-Rechner: keine Prozessgruppen. taskkill trifft die Git-Shell, ihre Kinder halten die Leitung
+            subprocess.run(['taskkill', '/F', '/T', '/PID', str(p.pid)], capture_output=True)   # offen, bis ihr eigenes timeout sie beendet
+            try:
+                out, _ = p.communicate(timeout=5)
+            except subprocess.TimeoutExpired:
+                out = ''
+        else:
+            os.killpg(p.pid, signal.SIGKILL); out, _ = p.communicate()
+        rc = 'Zeit'
     shutil.rmtree(d, ignore_errors=True)
     return name, rc, time.time() - t, out
 
@@ -99,6 +107,8 @@ def listen():
 
 
 def main():
+    for s in (sys.stdout, sys.stderr):
+        s.reconfigure(encoding='utf-8')   # am Windows-Rechner sonst cp1252 (Umlaute der Meldungen)
     if not os.path.isfile(GODOT):
         sys.exit('LOGIK: Godot fehlt (~/godot/godot); tools/setup-session.sh holt es')
     muster = sys.argv[1] if len(sys.argv) > 1 else ''

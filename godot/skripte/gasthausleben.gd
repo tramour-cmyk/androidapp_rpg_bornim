@@ -1,11 +1,11 @@
 class_name Gasthausleben
 extends Node3D
-# Gasthaus-Katze (docs/LISTE-ABGLEICH-ALT.md „Gasthaus“): die rote Katze aus figuren/gasthaus_katze.glb
+# Gasthaus-Katze (docs/LISTE-ABGLEICH-ALT.md „Gasthaus“): die rote Katze aus figuren/gasthaus_katze.bin (glTF-Binärdatei; als .bin, damit sie roh ins Paket kommt, Chef 25.12. „Keine Katze“)
 # schlaeft nacheinander an den in figuren/katze-info.json hinterlegten Plaetzen (Kamin, Fass, Raummitte),
 # wacht auf, streckt sich, geht ueber begehbare Kacheln um Tresen und Tische zum naechsten Platz,
 # setzt sich hin und legt sich neu. Alle Zahlen kommen ausschliesslich aus katze-info.json.
 
-const DATEI := "res://figuren/gasthaus_katze.glb"
+const DATEI := "res://figuren/gasthaus_katze.bin"
 const INFO_DATEI := "res://figuren/katze-info.json"
 const CLIPS: Array[String] = ["Stehen", "Gehen", "Hinsetzen", "Sitzen", "Putzen", "Hinlegen", "Schlafen", "Aufstehen", "Strecken"]
 const SCHLEIFEN: Array[String] = ["Stehen", "Gehen", "Sitzen", "Schlafen"]

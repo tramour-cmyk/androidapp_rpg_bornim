@@ -18,6 +18,17 @@ func _initialize() -> void:
 	_pruefe("zu kurz bleibt", FileAccess.get_file_as_bytes(kurz).size(), PipelineAblage.KOPF + 60)
 	_pruefe("fremd bleibt", FileAccess.get_file_as_bytes(fremd).size(), PipelineAblage.KOPF + 120)
 	_pruefe("zweimal: nichts mehr", PipelineAblage.heile(), 0)
+	# Rostock 25.12. (Build 333, A56: 19 Minuten lang nicht geheilt): die Heilung darf an keiner Nebendatei und an keinem Umbenennen
+	# hängen. Hier ist der Name der früheren Nebendatei „.neu“ durch einen Ordner belegt; die Ablage wird trotzdem gekürzt.
+	var belegt := _datei("pipelines.pruefung.belegt.cache", 869, 100, 120)
+	DirAccess.make_dir_recursive_absolute(belegt + ".neu")
+	_pruefe("Nebenname belegt: trotzdem gekürzt", PipelineAblage.heile(), 1)
+	_pruefe("Nebenname belegt: Kopf plus Daten", FileAccess.get_file_as_bytes(belegt).size(), PipelineAblage.KOPF + 100)
+	DirAccess.remove_absolute(belegt + ".neu")
+	# ein Rest „.neu“ aus der früheren Fassung (am Handy, wenn das Umbenennen scheiterte) wird weggeräumt
+	var rest := _datei("pipelines.pruefung.gut.cache.neu", 869, 100, 100)
+	_pruefe("Rest .neu: nichts zu kürzen", PipelineAblage.heile(), 0)
+	_pruefe("Rest .neu ist weg", FileAccess.file_exists(rest), false)
 	# Rostock 24.12. (Build 332, A56): Godot schreibt die Ablage später erneut zu lang; der Zeitgeber heilt sie jedes Mal wieder
 	_pruefe("Abstand steht in den Daten", PipelineAblage.wieder_s() > 0.0, true)
 	var t := PipelineAblage.wache(root)
@@ -33,7 +44,7 @@ func _initialize() -> void:
 			_pruefe("Zeitgeber heilt, Runde %d" % (runde + 1), FileAccess.get_file_as_bytes(lang).size(), PipelineAblage.KOPF + 100)
 			_pruefe("Befund gültig, Runde %d" % (runde + 1), PipelineAblage.befund().contains("pipelines.pruefung.lang.cache 0 KB gültig"), true)
 		t.queue_free()
-	for p in [lang, gut, kurz, fremd]: DirAccess.remove_absolute(p)
+	for p in [lang, gut, kurz, fremd, belegt]: DirAccess.remove_absolute(p)
 	print("PIPELINEABLAGE %d Fehler" % fehler)
 	quit(1 if fehler else 0)
 

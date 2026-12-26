@@ -39,7 +39,8 @@ func _lauf() -> void:
 	for sp in puppe.get_children():
 		if sp is VBoxContainer:
 			for f in sp.get_children(): faecher.append(f as Control)
-	var soll := Beute.PLAETZE.filter(func(p): return Beute.platz_an(p)).size()   # Umhang ruht (Chef 14.12., 20:24): neun Fächer ohne die ausgeblendeten aus held.json
+	# Umhang ruht (Chef 14.12., 20:24): neun Fächer ohne die ausgeblendeten aus held.json; dazu der Platz „Zweitwaffe“ (Chef 25.12., „B“)
+	var soll := Beute.PLAETZE.filter(func(p): return Beute.platz_an(p)).size() + 1
 	pruefe(faecher.size() == soll, "%d Fächer (%d)" % [faecher.size(), soll])
 	for f in faecher:
 		var r: Rect2 = f.get_global_rect()

@@ -200,7 +200,7 @@
     "eroeffnungen": {
       "AMBUSH": [
         {"de":"Ein Hinterhalt!","en":"An ambush!"},
-        {"de":"Zu spät hörst du das Rascheln.","en":"Too late, you hear the rustle."},
+        {"de":"Zu spät hörst du das Rascheln.","en":"You hear the rustle too late."},
         {"de":"Etwas hat auf dich gewartet.","en":"Something was waiting for you."},
         {"de":"Ein Schatten löst sich aus dem Dunkel.","en":"A shadow breaks away from the dark."},
         {"de":"Du bist in einen Hinterhalt geraten.","en":"You have walked into an ambush."},
@@ -241,7 +241,7 @@
           "de": "Ihr seht euch an. Dann bricht es los.",
           "en": "You stare at each other. Then it begins."
         },
-        {"de":"Ein Kampf steht bevor.","en":"A fight is coming."},
+        {"de":"Ein Kampf steht bevor.","en":"This will come to blows."},
         {"de":"Kein Zurück mehr.","en":"No turning back now."},
         {"de":"Es hebt den Kopf. Es hat dich gesehen.","en":"It raises its head. It has seen you."},
         {"de":"Jetzt gilt es.","en":"This is it."},
@@ -332,7 +332,7 @@
           "de": "Ihr nackter Schwanz peitscht durch den Dreck.",
           "en": "Its naked tail lashes through the dirt."
         },
-        {"de":"Rote Augen, gelbe Nagezähne.","en":"Red eyes, yellow gnawing teeth."},
+        {"de":"Rote Augen, gelbe Nagezähne.","en":"Red eyes, long yellow teeth."},
         {
           "de": "Sie riecht dein Blut, bevor sie dich sieht.",
           "en": "It smells your blood before it sees you."
@@ -401,19 +401,19 @@
       ],
       "stirge": [
         {
-          "de": "Ein Sirren, dann ein Stich wie von einer glühenden Nadel.",
-          "en": "A whine, then a sting like a red-hot needle."
+          "de": "Im nassen Gras windet sich etwas, dick wie ein Unterarm.",
+          "en": "Something writhes in the wet grass, thick as a forearm."
         },
         {
-          "de": "Ledrige Flügel, ein Rüssel wie ein Dorn.",
-          "en": "Leathery wings, a proboscis like a thorn."
+          "de": "Ein runder Mund voller Zähnchen sucht deine Haut.",
+          "en": "A round mouth full of tiny teeth seeks your skin."
         },
-        {"de":"Sie hat Blut gerochen. Deins.","en":"It has smelled blood. Yours."},
+        {"de":"Er hat Blut gerochen. Deins.","en":"It has smelled blood. Yours."},
         {
-          "de": "Ihr Rüssel ist noch rot vom letzten Opfer.",
-          "en": "Its proboscis is still red from its last victim."
+          "de": "Prall und dunkel, noch voll vom letzten Opfer.",
+          "en": "Bloated and dark, still full from its last victim."
         },
-        {"de":"Klein, flatternd und unersättlich.","en":"Small, fluttering and insatiable."}
+        {"de":"Kein Auge, kein Laut, nur Hunger.","en":"No eye, no sound, only hunger."}
       ],
       "giant_centipede": [
         {"de":"Zu viele Beine, viel zu schnell.","en":"Too many legs, far too fast."},
@@ -488,17 +488,17 @@
           "en": "The floor moves. It is not the floor."
         },
         {
-          "de": "Eine gelbe Masse kriecht auf dich zu, der Stein darunter zischt.",
-          "en": "A yellow mass creeps toward you; the stone beneath it hisses."
+          "de": "Eine Schleimspur zischt auf dem Stein, dann hebt die Schnecke den Kopf.",
+          "en": "A trail of slime hisses on the stone; then the slug raises its head."
         },
-        {"de":"Knochen schwimmen in ihrem Inneren.","en":"Bones float inside it."},
+        {
+          "de": "Lang wie ein Pferd und so langsam, dass du sie fast übersehen hättest.",
+          "en": "As long as a horse, and so slow you nearly missed it."
+        },
+        {"de":"Ihre Augen tasten auf Stielen nach dir.","en":"Its stalked eyes grope toward you."},
         {
           "de": "Es riecht nach Säure und verdautem Fleisch.",
           "en": "It smells of acid and digested flesh."
-        },
-        {
-          "de": "Sie hat keine Augen und findet dich trotzdem.",
-          "en": "It has no eyes, and finds you all the same."
         }
       ],
       "bugbear": [
@@ -569,7 +569,7 @@
       },
       {
         "de": "Der Platz schläft. Nur am Tempel wandern Fackeln. Eine späte Andacht, denkst du.",
-        "en": "The square is asleep. Only at the temple do torches wander. A late service, you think."
+        "en": "The square is asleep. Only at the temple, torches are moving. Late prayers, you think."
       },
       {
         "de": "Im »Schlafenden Greif« brennt noch Licht. Die Wirtin fragt nicht viel.",
@@ -577,7 +577,7 @@
       },
       {
         "de": "Irgendwo schlägt eine Glocke. Du hörst sie nicht.",
-        "en": "Somewhere a bell is ringing. You do not hear it."
+        "en": "Somewhere a bell tolls. You do not hear it."
       }
     ],
     "schwarz": 4
@@ -602,7 +602,7 @@
       },
       {
         "de": "Bornim atmet auf. Nur Lyra sieht noch lange ins Grau hinaus.",
-        "en": "Bornim breathes again. Only Lyra keeps looking out into the gray for a long time."
+        "en": "Bornim breathes again. Only Lyra goes on looking out into the gray."
       }
     ],
     "schwarz": -1

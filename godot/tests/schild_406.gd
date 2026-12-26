@@ -581,7 +581,9 @@ func _run() -> void:
 		p.foe = "WOLVES"
 		root.add_child(p)
 		await process_frame
-		p._start(int(OS.get_environment("SEED")) if OS.get_environment("SEED") != "" else 7)
+		var sd := int(OS.get_environment("SEED")) if OS.get_environment("SEED") != "" else 7
+		seed(sd)
+		p._start(sd)
 		for i in 6:
 			await process_frame
 		var kf = p.fight
