@@ -1408,7 +1408,19 @@ func _play(name: String, blend := 0.15) -> void:
 		# sprang sie mit der kurzen Blende (0,03–0,08 s). Die Paraden P1_ beginnen schon in der neuen Haltung
 		if anim.current_animation == "P1_IdleCombat" and not name.begins_with("P1_"):
 			blend = maxf(blend, float(_parade_gegner_regel().get("held_stand_blende_s", 0.0)))
-		anim.play(name, blend, float(tempo.get(name, 1.0)))
+		# rapier_schwenk_333: nach Drehen_L/R mit gehaltenen Armen (WAFFEN_ARME in SS_IdleCombat@0.0) darf die neue Bewegung nicht aus
+		# der verdeckten abgesenkten Drehen-Armpose überblenden; Rumpf und Beine blenden weich über (DREH_AUS_BLENDE_S), während
+		# schild_halt die Arme direkt aus SS_IdleCombat@0.0 in die reine Zielpose führt (kein ~20-cm-Sprung, kein falsches Blut auf Bild 0).
+		var aus_dreh := (_schild_dreht or (schild_halt != null and schild_halt.ziel_an != null)) and not name.begins_with("Drehen") and not name.begins_with("SS_GetHit") and name != "Treffer"
+		var spd: float = float(tempo.get(name, 1.0))
+		if aus_dreh:
+			_schild_dreht = false
+			if schild_halt != null and schild_halt.active:
+				blend = maxf(blend, DREH_AUS_BLENDE_S)
+				_schild_ausblenden(name, blend * maxf(absf(spd), 0.01))
+			else:
+				_schild_halten(false)
+		anim.play(name, blend, spd)
 
 
 ## 453.1 (Chef 01.11., 13:0x: „dass unsere Helden unsere zwei immer gleich atmen … nicht so heftig … nach einer Abwehr ein bisschen
@@ -2187,15 +2199,19 @@ var _yaw_vor := 0.0          # 2199: Blick vor der Drehung dieses Bilds (_play n
 var _yaw_bild := -1
 var _schild_dreht := false
 func _partei_blick(dt: float) -> void:
-	# schild_406 (Lauf 47347345086: in Drehen_L/R schwang der Schildarm den Schild 8 cm in den Körper): in der Wende bleibt der
-	# Schildarm in seiner Haltung wie im Zucken (1363); Beine und Rumpf drehen wie bisher
+	# schild_406 (Lauf 47347345086: in Drehen_L/R schwang der Schildarm den Schild 8 cm in den Körper) + rapier_schwenk_333 (26.12.:
+	# in Drehen_L/R schwang auch der Waffenarm Rapier bis -0,160 m und Kriegshammer bis -0,011 m durch den Wolf): in der Wende bleiben
+	# beide Arme in der Haltung aus SS_IdleCombat (wie WAFFEN_ARME im Zucken, 1363/438a); Beine und Rumpf drehen wie bisher
 	if liegt_lage != "":
 		return     # 438a: wer liegt, dreht nicht
 	var dreht := _ss() and String(anim.current_animation).begins_with("Drehen")
 	if dreht != _schild_dreht:
 		_schild_dreht = dreht
 		if dreht or not (String(anim.current_animation).begins_with("SS_GetHit") or anim.current_animation == "Treffer"):     # das Zucken hält den Arm selbst
-			_schild_halten(dreht, true)
+			_schild_halten(dreht, true, WAFFEN_ARME)
+	elif not dreht and schild_halt != null and schild_halt.ziel_an != null:
+		if String(anim.current_animation) != schild_halt.ziel_name or float(anim.current_animation_position) >= schild_halt.aus_dauer:
+			_schild_halten(false)
 	_yaw_vor = rotation.y
 	_yaw_bild = Engine.get_process_frames()
 	if anim and anim.speed_scale != 1.0 and String(anim.current_animation) in PARTEI_GRUND:
@@ -4555,7 +4571,8 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 
 
 ## 2188.4 Funde 305 (1): führt der Schritt [s] der Ebene ab [von] mehr als ZURUECK_GRAD hinter ihren Blick (rückwärts gehen)?
-const ZURUECK_GRAD := 120.0
+## 180° - Arena.QUER_GRAD (45° in regeln/arena.gd:515; gespiegelt in tests/wege_15894.gd:46): 120°..135° lag als Rückschritt im verbotenen Querlauf-Band
+const ZURUECK_GRAD: float = 180.0 - Arena.QUER_GRAD
 func _ebene_zurueck(s: Dictionary, von: Vector3) -> bool:
 	var w: Vector3 = kampfort.ebene_welt(s["p"]) - von
 	var yb: float = kampfort.ebene_yaw(float(s["b"]))
@@ -5661,12 +5678,42 @@ func _seitschritt_name(off: Vector3) -> String:
 ## bleiben darum in der Haltung, in der sie losgeht (Deckung), nur die Beine gehen.
 class ArmHold extends SkeletonModifier3D:
 	var poses := {}
+	var anim: AnimationPlayer = null
+	var ziel_name := ""
+	var ziel_an: Animation = null
+	var ziel_spuren := {}     # bi -> [rot_track_idx, pos_track_idx]
+	var aus_dauer := 0.0
+	func aus_loeschen() -> void:
+		anim = null
+		ziel_name = ""
+		ziel_an = null
+		ziel_spuren.clear()
+		aus_dauer = 0.0
 	func _process_modification_with_delta(_delta: float) -> void:
 		var sk := get_skeleton()
 		if sk == null:
 			return
-		for bi in poses:
-			sk.set_bone_pose(bi, poses[bi])
+		if ziel_an == null or aus_dauer <= 0.0 or anim == null or String(anim.current_animation) != ziel_name:
+			for bi in poses:
+				sk.set_bone_pose(bi, poses[bi])
+			return
+		var t: float = float(anim.current_animation_position)
+		var u: float = clampf(t / aus_dauer, 0.0, 1.0)
+		if u >= 1.0:
+			return
+		for bi: int in poses:
+			var p0: Transform3D = poses[bi]
+			var sp: Array = ziel_spuren.get(bi, [-1, -1])
+			var rt: int = int(sp[0])
+			var pt: int = int(sp[1])
+			var p1: Transform3D = p0
+			if rt >= 0:
+				p1.basis = Basis(ziel_an.rotation_track_interpolate(rt, t)).scaled(p0.basis.get_scale())
+			if pt >= 0:
+				p1.origin = ziel_an.position_track_interpolate(pt, t)
+			var q0: Quaternion = p0.basis.get_rotation_quaternion()
+			var q1: Quaternion = p1.basis.get_rotation_quaternion()
+			sk.set_bone_pose(bi, Transform3D(Basis(q0.slerp(q1, u)).scaled(p0.basis.get_scale()), p0.origin.lerp(p1.origin, u)))
 
 var arm_hold: ArmHold
 
@@ -5772,6 +5819,7 @@ func _guard(on: bool) -> void:
 const SCHILD_ARM := ["clavicle_l", "upperarm_l", "lowerarm_l", "hand_l"]
 var schild_halt: ArmHold
 const WAFFEN_ARME := ["clavicle_l", "upperarm_l", "lowerarm_l", "hand_l", "clavicle_r", "upperarm_r", "lowerarm_r", "hand_r"]
+const DREH_AUS_BLENDE_S := 0.2
 ## [ruhe]: die Haltung aus SS_IdleCombat (Anfang) statt der laufenden (Wende, schild_406)
 func _schild_halten(an: bool, ruhe := false, arme: Array = SCHILD_ARM) -> void:
 	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
@@ -5780,6 +5828,7 @@ func _schild_halten(an: bool, ruhe := false, arme: Array = SCHILD_ARM) -> void:
 	if schild_halt == null:
 		schild_halt = ArmHold.new()
 		sk.add_child(schild_halt)
+	schild_halt.aus_loeschen()
 	if an:
 		schild_halt.poses.clear()
 		var idle: Animation = anim.get_animation("SS_IdleCombat") if ruhe and anim and anim.has_animation("SS_IdleCombat") else null
@@ -5798,6 +5847,34 @@ func _schild_halten(an: bool, ruhe := false, arme: Array = SCHILD_ARM) -> void:
 						p.origin = idle.position_track_interpolate(i, 0.0)
 			schild_halt.poses[bi] = p
 	schild_halt.active = an and not schild_halt.poses.is_empty()
+	_pose_ver += 1
+
+
+## rapier_schwenk_333: führt gehaltene Arme über [dauer] s direkt in die reine Zielbewegung [ziel] statt über die verdeckte Drehen-Armpose
+func _schild_ausblenden(ziel: String, dauer: float) -> void:
+	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
+	if sk == null or schild_halt == null or not schild_halt.active or anim == null or not anim.has_animation(ziel) or dauer <= 0.0:
+		_schild_halten(false)
+		return
+	var an: Animation = anim.get_animation(ziel)
+	var spuren := {}
+	for bi: int in schild_halt.poses:
+		var bn: String = sk.get_bone_name(bi)
+		var rt := -1
+		var pt := -1
+		for i: int in an.get_track_count():
+			if String(an.track_get_path(i)).get_slice(":", 1) != bn:
+				continue
+			if an.track_get_type(i) == Animation.TYPE_ROTATION_3D:
+				rt = i
+			elif an.track_get_type(i) == Animation.TYPE_POSITION_3D:
+				pt = i
+		spuren[bi] = [rt, pt]
+	schild_halt.anim = anim
+	schild_halt.ziel_name = ziel
+	schild_halt.ziel_an = an
+	schild_halt.ziel_spuren = spuren
+	schild_halt.aus_dauer = dauer
 	_pose_ver += 1
 
 
@@ -6065,9 +6142,12 @@ func _schichten_schluessel(sk: Skeleton3D) -> Array:
 	var tr_st: Array = [bool(tr_m.active), tr_m._an.duplicate(), tr_m._los.duplicate()] if tr_m != null else []
 	var sch_m: Variant = schuss
 	var sch_st: Array = [bool(sch_m.active), float(sch_m.t), bool(sch_m._wartet), sch_m.ziel] if sch_m != null else []
+	var sd_m: ArmHold = schild_halt
+	var sd_t: float = float(sd_m.anim.current_animation_position) if sd_m != null and sd_m.ziel_an != null and sd_m.anim != null else 0.0
+	var sd_st: Array = [bool(sd_m.active), sd_m.ziel_name, float(sd_m.aus_dauer), sd_t] if sd_m != null else []
 	var m_xf: Transform3D = model.global_transform if model != null else Transform3D.IDENTITY
 	return [sk.get_instance_id(), _pose_ver, _stab_zwei, anim_nm, cur_nm, f_rad, f_ax, f_act,
-		k_st, sh_st, a_st, n_st, kd_st, at_st, h_st, tr_st, sch_st, sk.global_transform, m_xf]
+		k_st, sh_st, a_st, n_st, kd_st, at_st, h_st, tr_st, sch_st, sd_st, sk.global_transform, m_xf]
 
 func _mit_schichten(fn: Callable, tag: String = "") -> Variant:
 	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
