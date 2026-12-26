@@ -128,7 +128,7 @@ static func zeige(name: String, eltern: Node3D, at: Vector3, hoehe := 1.8, blick
 		return null
 	var e := eintrag(name)
 	var fx: Node = (sz as PackedScene).instantiate()
-	_daempfe(name, fx, e)
+	daempfe(name, fx, e)
 	eltern.add_child(fx)
 	if not fx is Node3D:
 		fx.queue_free()
@@ -174,7 +174,7 @@ static func projektil(name: String) -> Node3D:
 		fx.queue_free()
 		return null
 	fx.set("autostart", false)     # sonst fliegt es beim Eintritt in den Baum los (play)
-	_daempfe(name, fx, e)
+	daempfe(name, fx, e)
 	fx.set("effect_scale", float(e.get("groesse", 1.0)))
 	gezeigt[name] = int(gezeigt.get(name, 0)) + 1
 	return fx as Node3D
@@ -257,7 +257,7 @@ static func klinge(waffe: Node3D) -> Array:
 
 
 ## gedämpft nach der Tabelle: Lichter und Knoten weg, Farben Richtung ton, Leuchten herunter (je Ressource einmal, dann geteilt)
-static func _daempfe(name: String, fx: Node, e: Dictionary) -> void:
+static func daempfe(name: String, fx: Node, e: Dictionary) -> void:
 	# Ignaz 15.12.: Effekte des Combat Mega (R1) haben eigene Farben und Stärke statt Teilchen-Material (fx.effekte „kampf“)
 	if "color_core" in fx and "intensity" in fx:
 		var k: Dictionary = e.get("kampf", {})

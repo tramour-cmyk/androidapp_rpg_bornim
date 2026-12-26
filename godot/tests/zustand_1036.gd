@@ -109,14 +109,16 @@ func _lauf() -> void:
 			schwankt = maxf(schwankt, fig_w.taumel_off.length())
 		var soll: bool = not (st == "BLEED" and blut <= 0)
 		# 1036 (Chef 20:52): mit Paket hängt sein Effekt an beiden Figuren und die Tafel malt diesen Zustand nicht
-		var mit_paket: bool = ui.zustand_szene(st) != null
+		var mit_paket: bool = ui.zustand_aktiv(st)
 		var an := 0
 		for key in [String(wolf) + "|" + st, "hero|" + st]:
 			if ui._paket_fx.has(key) and is_instance_valid(ui._paket_fx[key]) and ui._paket_fx[key].get_parent() != null:
 				an += 1
 		print("Zustand %s: Ecken %d, Schwanken %.3f m, Paket %s" % [st, ecken, schwankt, ("an %d Figuren" % an) if mit_paket else "nicht da"])
-		if mit_paket and an < 2:
+		if mit_paket and soll and an < 2:
 			_fehler("%s: Effekt des Pakets hängt nur an %d von 2 Figuren" % [st, an])
+		if mit_paket and not soll and an > 0:
+			_fehler("%s: Effekt des Pakets hängt trotz blut=%d an %d Figuren" % [st, blut, an])
 		if not mit_paket and soll and ecken == 0:
 			_fehler("%s zeichnet nichts" % st)
 		if st == "STUN" and schwankt < 0.005:
