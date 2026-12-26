@@ -57,6 +57,7 @@ func _lauf() -> void:
 			if falsch > 0:
 				befunde += 1
 			print("  Rand %.0f, Schrift %.1f, Seed %d: %d Bilder mit Ansage unter der Zugleiste oder außerhalb %s" % [fall[0], fall[1], s, falsch, erst])
+			kf.queue_free()
 			p.queue_free()
 			for i in 5:
 				await process_frame

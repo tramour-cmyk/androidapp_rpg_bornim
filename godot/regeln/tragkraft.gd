@@ -47,6 +47,7 @@ static func last(hw: BrsHeld, z: Zustand) -> float:
 		for g: Variant in z.beutel: n += last_gear(g)
 	if hw != null:
 		for g: Variant in hw.ausruestung.values(): n += last_gear(g)
+		if hw.zweite != null: n += last_gear(hw.zweite)
 	return n
 
 ## Faktor aufs Tempo unterwegs: 1 bis zur Grenze, darueber Grenze / Last, mindestens tempo_min
