@@ -247,6 +247,12 @@ func _alles() -> void:
 	_pruef("Kampfmusik nach 0,8 s in Schleife", schleife and String(kampf[0].stream.resource_path).get_file().begins_with("kampf_"))
 	await _wald_517(k)
 	_kampf_1750(k)
+	# Klang zur Tat (Kaufen, Brauen, Rasten): jede Tat hat Aufnahmen und klingt einmal
+	for was in ["muenzen", "brauen", "heilen"]:
+		var soll: Array = k.umgebung.get("taten", {}).get(was, ["", 0.0])
+		k.protokoll.clear()
+		k.tat(was)
+		_pruef("Klang zur Tat " + was, k.protokoll.size() == 1 and String(k.protokoll[0].was).begins_with(String(soll[0]) + "_") and is_equal_approx(float(k.protokoll[0].pegel), float(soll[1])) and String(k.protokoll[0].grund) == "", str(k.protokoll))
 	print("KLANG %d Fehler" % fehler)
 	quit(1 if fehler else 0)
 
