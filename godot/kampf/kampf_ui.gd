@@ -197,7 +197,7 @@ func _ready() -> void:
 	# the scene ends above the box: when the box takes its real height, the camera fits again (Lauf 11: Helden verdeckt)
 	panel.resized.connect(panel_passt)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", int(6 * dp))
+	col.add_theme_constant_override("separation", int(Wirkzeichen.wert("spalte_luecke_dp") * dp))
 	panel.add_child(col)
 	zier_833 = Spielstaende.zier()     # 833 A: oben die Zierlinie der Schirme statt des Rahmens
 	col.add_child(zier_833)
@@ -237,10 +237,8 @@ func _ready() -> void:
 	tip.add_theme_stylebox_override("normal", Menue.erklaer_grund())
 	# 785.15 (alt SkirmishScreen.kt 1354–1358 clickable { tip = null }): ein Tipp auf das Erklärfenster schließt es
 	tip.mouse_filter = Control.MOUSE_FILTER_STOP
-	tip.gui_input.connect(func(ev: InputEvent) -> void:
-		if _pressed(ev):
-			tip_schliessen()
-			tip.accept_event())
+	tip.gui_input.connect(_tip_eingabe)
+	tip.draw.connect(_tip_pfeile)
 	root.add_child(tip)
 	# 785.10 (259, alt SkirmishScreen.kt 1340–1345): „Schnell ›“ im leichten Kampf am Zug der Gruppe, unten links in der Szene,
 	# schwarz mit Rand wie die Schalter rechts; langes Drücken erklärt ([259T.tip])
@@ -906,6 +904,8 @@ func _party_box(f) -> Control:
 		v.add_child(_balken_zeile(spv, f.max_sp, Leiste.BLAU, zahl_w, zahl_fs))
 	# 785.10 Rückläufer (Chef 17.11., 08:44: „warum taucht jetzt auf einmal der Erfahrungspunkte-Balken im Kampfbildschirm auf? … Wir haben
 	# nur den Lebensbalken und den Mana-Balken. Wofür brauche ich den?“): keine Stufe und kein Erfahrungsbalken im Kasten des Helden
+	# Chef 26.12. („+3 und man tippt an und dann sieht man alles“): darunter die feste Zeile der Wirkungen (Wirkzeichen.Zeile)
+	v.add_child(Wirkzeichen.Zeile.new(self, f.id))
 	return box
 
 
@@ -1140,7 +1140,7 @@ func _spot_name(s: Vector2i) -> String:
 
 func _build_orders() -> void:
 	# 532: Bericht und Befehle zusammen, so hoch wie jetzt; die Tasche nimmt beides ein, damit der Kasten (und die Kamera) nicht springt
-	var ganz_h: float = (log_box.size.y + 6 * dp if log_box.visible else 0.0) + orders.size.y
+	var ganz_h: float = (log_box.size.y + orders.get_parent().get_theme_constant("separation") if log_box.visible else 0.0) + orders.size.y
 	log_box.visible = true
 	for c in orders.get_children():     # 988: gleich heraus (refresh), sonst ein Bild lang doppelt so hoch
 		orders.remove_child(c)
@@ -1489,6 +1489,21 @@ func _kerb_leiste(f: Variant, matt: bool, reach: Array) -> void:
 	if plan:     # mehr Abstand zwischen Abbrechen und Bestätigen gegen Fehltipps
 		ru.add_theme_constant_override("separation", int(24 * dp))
 	orders.add_child(ru)
+	# Entwurf (Chef 26.12.): die drei Reihen sehen niedriger aus und geben der Zeile der Zeichen ihre Höhe zurück; getippt wird
+	# weiter auf dem Mindestmaß, die Fläche reicht in die Lücken (Wirkzeichen.Tippknopf)
+	var sicht: float = Wirkzeichen.wert("knopf_sicht_dp") * dp
+	for reihe: Node in orders.get_children():
+		for b: Node in reihe.get_children():
+			if b is Button:
+				var meta := {}
+				for mk: StringName in b.get_meta_list():
+					meta[mk] = b.get_meta(mk)
+				b.set_script(Wirkzeichen.Tippknopf)
+				for mk: StringName in meta:
+					b.set_meta(mk, meta[mk])
+				b.custom_minimum_size.y = sicht
+				# höchstens die halbe Lücke: die Flächen zweier Reihen stoßen aneinander, überlappen aber nie
+				b.ueber = clampf((Wirkzeichen.wert("knopf_tipp_dp") * dp - maxf(sicht, b.get_combined_minimum_size().y)) / 2.0, 0.0, orders.get_theme_constant("separation") / 2.0)
 
 
 ## ein Feld des Kerbholzes [e] = [Art, fest]: Rahmen wie eine Kerbe am Holz, links das Zeichen, daneben das Wort; mindestens 48 dp hoch
@@ -1648,15 +1663,86 @@ func show_tip(text: String, bleibt := false) -> void:
 	tip.visible = not kampfort.ring_open and ring_target == ""     # 785.15
 	tip.position = Vector2(8 * dp, kampfort.scene_rect().size.y - 70 * dp)
 	tip.size = Vector2(vs.x - 16 * dp, 0)
+	# Gegenlesen 26.12. (große Schrift, viele Wirkungen): das Fenster lief oben aus dem Schirm. Es bleibt unter oben_frei(); passt
+	# der Text nicht, zeigt es so viele Zeilen wie passen und rollt beim Ziehen (_tip_eingabe), ohne Uhr
+	tip.max_lines_visible = -1
+	tip.lines_skipped = 0
+	tip_rollt = false
+	var grund: StyleBox = tip.get_theme_stylebox("normal")
+	var zeile: float = _tip_zeile()
+	var hoehe: float = tip.get_line_count() * zeile - tip.get_theme_constant("line_spacing") + grund.get_minimum_size().y
+	var unten: float = kampfort.scene_rect().size.y - 56 * dp if _a833() else tip.position.y + hoehe
+	var platz: float = unten - oben_frei()
+	if hoehe > platz:
+		tip.max_lines_visible = maxi(1, int((platz - grund.get_minimum_size().y + tip.get_theme_constant("line_spacing")) / zeile))
+		hoehe = tip.max_lines_visible * zeile - tip.get_theme_constant("line_spacing") + grund.get_minimum_size().y
+		tip_rollt = true
+		tip.size = Vector2(vs.x - 16 * dp, hoehe)
 	if _a833():     # 833 A: über den Schaltern (40 dp), nicht auf ihnen
-		tip.position.y = kampfort.scene_rect().size.y - 56 * dp - tip.get_combined_minimum_size().y
+		tip.position.y = kampfort.scene_rect().size.y - 56 * dp - (hoehe if tip_rollt else tip.get_combined_minimum_size().y)
+	tip.position.y = maxf(tip.position.y, oben_frei())
 	tip_nr += 1
-	if bleibt:
+	if bleibt or tip_rollt:
 		return
 	var nr := tip_nr     # die Uhr eines früheren Fensters schließt nicht das neue
 	get_tree().create_timer(6.0).timeout.connect(func(): if nr == tip_nr: tip_schliessen())
 var tip_nr := 0
+var tip_rollt := false     # der Text ist länger als das Fenster: Ziehen rollt ihn, ein Tipp ohne Ziehen schließt
+var tip_zug := 0.0     # gezogener Weg seit der letzten gerollten Zeile
+var tip_gezogen := false
 var tip_offen := false     # 785.15: das Erklärfenster steht (während des Rings verborgen)
+
+
+## Höhe einer Textzeile des Erklärfensters samt Zeilenabstand
+func _tip_zeile() -> float:
+	return tip.get_line_height() + tip.get_theme_constant("line_spacing")
+
+
+## 785.15: ein Tipp auf das Erklärfenster schließt es; rollt es (tip_rollt), schiebt Ziehen den Text zeilenweise und erst
+## Loslassen ohne Ziehen schließt
+func _tip_eingabe(ev: InputEvent) -> void:
+	if not tip_rollt:
+		if _pressed(ev):
+			tip_schliessen()
+			tip.accept_event()
+		return
+	if ev.device == InputEvent.DEVICE_ID_EMULATION:
+		return
+	if _pressed(ev):
+		tip_zug = 0.0
+		tip_gezogen = false
+		tip.accept_event()
+	elif ev is InputEventScreenDrag or (ev is InputEventMouseMotion and (ev as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT != 0):
+		tip_rolle(-float(ev.relative.y))
+		tip.accept_event()
+	elif (ev is InputEventScreenTouch and not ev.pressed) or (ev is InputEventMouseButton and not ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT):
+		if not tip_gezogen:
+			tip_schliessen()
+		tip.accept_event()
+
+
+## rollt den Text des Erklärfensters um [weg] Pixel weiter (nach unten positiv), in ganzen Zeilen
+func tip_rolle(weg: float) -> void:
+	tip_zug += weg
+	var zeile: float = _tip_zeile()
+	while absf(tip_zug) >= zeile:
+		var s: float = signf(tip_zug)
+		tip.lines_skipped = clampi(tip.lines_skipped + int(s), 0, maxi(0, tip.get_line_count() - tip.max_lines_visible))
+		tip_zug -= s * zeile
+		tip_gezogen = true
+
+
+## kleine Pfeile am rechten Rand, solange über oder unter dem gezeigten Text noch Zeilen stehen
+func _tip_pfeile() -> void:
+	if not tip_rollt:
+		return
+	var b: float = 5 * dp
+	var x: float = tip.size.x - 3 * dp - b
+	if tip.lines_skipped > 0:
+		tip.draw_colored_polygon(PackedVector2Array([Vector2(x - b, 3 * dp + b), Vector2(x + b, 3 * dp + b), Vector2(x, 3 * dp)]), RIM)
+	if tip.lines_skipped + tip.max_lines_visible < tip.get_line_count():
+		var y: float = tip.size.y - 3 * dp
+		tip.draw_colored_polygon(PackedVector2Array([Vector2(x - b, y - b), Vector2(x + b, y - b), Vector2(x, y)]), RIM)
 
 
 func tip_schliessen() -> void:
@@ -1748,12 +1834,50 @@ func show_roll(e: Dictionary) -> void:
 ## auf einem Gegner sein Name, seine Absicht und ihr Ziel (SkirmishScreen whoIs); sonst nichts.
 ## 536 (Chef 04.11., 17:02: „Auch kein Hilfetext, wenn ich den Status-Text oder Status-Effekt anklicke.“): das Zustandsschild unter
 ## [p] erklärt sich mit Namen und Wirkung (Status.kt title und desc, wortgetreu in Mars.STATUS_DESC); sonst „“
+## Chef 26.12.: ein Tipp auf ein Zeichen erklärt alle Wirkungen der Figur, auch die hinter „+N“
 func _status_tip(p: Vector2) -> String:
 	for e in status_rects:
 		if (e[0] as Rect2).grow(4 * dp).has_point(p):
-			var st: String = e[1]
-			return "%s: %s" % [Mars.STATUS[st][0][lang], Mars.STATUS_DESC.get(st, ["", ""])[lang]]
+			return wirk_text(e[2])
 	return ""
+
+
+## Chef 26.12.: alle Wirkungen von [id], das Wichtigste zuerst: [Kennung, Restrunden, gut, Zeichen]; die Zustände wie gezeigt
+## (kampfort.shown), dazu die wirkenden Kampftränke
+func wirkungen(id: Variant) -> Array:
+	var out: Array = []
+	var wer: Variant = kampfort.mars.find(id)     # wer gefallen ist, trägt nichts mehr (auch nicht im Kasten unten)
+	if wer == null or int(kampfort.shown.hp.get(id, wer.hp)) <= 0:
+		return out
+	var st_of: Dictionary = kampfort.shown.get("status", {})
+	for st: Variant in st_of.get(id, {}):
+		out.append([String(st), int(st_of[id][st]), false, String(st)])
+	for tr: Array in _traenke(id):
+		out.append([tr[1], tr[2], true, tr[3]])
+	out.append_array(_segen(id))
+	return Wirkzeichen.wichtig(out)
+
+
+## Chef 26.12.: je Wirkung von [id] eine Zeile „Name Runden: Erklärung“, Namen und Erklärungen wortgetreu aus der Quelle
+## (Mars.STATUS, Mars.STATUS_DESC; Kampftrank: Name und Text aus dem Gegenstandskatalog); „“ ohne Wirkung
+func wirk_text(id: Variant) -> String:
+	var zeilen: PackedStringArray = []
+	for e: Array in wirkungen(id):
+		var kenn: String = e[0]
+		var runden: String = "" if int(e[1]) >= Mars.LASTING else " %d" % int(e[1])
+		if kenn.begins_with(SEGEN_SCHILD):     # Name aus der Quelle; einen Erklärtext gibt es dort nicht, also keinen (Bello 26.12., 14:25)
+			var was: String = kenn.trim_prefix(SEGEN_SCHILD)
+			var namen: Array = Leiste.SATT if was == SATT else (Mars.ZAUBER_NAME[was] if Mars.ZAUBER_NAME.has(was) else Mars.HANDLUNG_NAME[was])     # Satt: das Wort der Weltleiste
+			zeilen.append("%s%s" % [namen[lang], runden])
+		elif kenn.begins_with(TRANK_SCHILD):
+			var ding: String = kenn.trim_prefix(TRANK_SCHILD)
+			var def: Dictionary = kampfort.mars.items.get(ding, {})
+			Sprache.lade()
+			zeilen.append("%s%s: %s" % [String(def.get(["de", "en"][lang], "")), runden,
+				String(Sprache.texte.get("dinge", {}).get(ding, {}).get("info", {}).get(["de", "en"][lang], ""))])
+		else:
+			zeilen.append("%s%s: %s" % [Mars.STATUS[kenn][0][lang], runden, Mars.STATUS_DESC.get(kenn, ["", ""])[lang]])
+	return "\n".join(zeilen)
 
 
 func scene_tip(p: Vector2) -> String:
@@ -1786,7 +1910,8 @@ func scene_tip(p: Vector2) -> String:
 			var w: String = k.mars.wissen(f, lang)     # 960: Schwächen ab Verstand 6 (870d)
 			if w == k.mars.MSG960_UNBEKANNT[lang]:     # Chef 10.12.: „unbekannt“ nicht einblenden, bis ein Bestiarium über Kämpfe da ist
 				w = ""
-			return s + ("\n" + w if w != "" else "")
+			var wt: String = wirk_text(id)     # Fund 26.12.: der Gegnertipp nannte seine Zustände nicht
+			return s + ("\n" + w if w != "" else "") + ("\n" + wt if wt != "" else "")
 	return ""
 
 
@@ -3445,11 +3570,10 @@ func _draw_blood() -> void:
 
 var placed_status := []
 var placed_status_of := []     # 563: wem die Zeile gehört (Messung tests/zustaende_563.gd)
-var status_rects := []     # 536: [Rect2, Zustand] je gezeichnetes Schild
+var status_rects := []     # 536: [Rect2, "", Figur] je gezeichnete Zeile der Zeichen (Tippfläche, _status_tip)
 ## 563 (Chef 04.11., 17:02: „die Statuseffekte sind ja gruselig“); 563 A (Chef 08.11., 13:09: „563 A mit hellerem Rot“) ist die
 ## Vorgabe, ZUSTAND563 (auch leer: wie vorher) bleibt für Vergleichsbilder
 var zustand_563 := OS.get_environment("ZUSTAND563") if OS.has_environment("ZUSTAND563") else "A"
-const ROT_HELLER_563 := 0.3     # Blut (C8283A) um so viel heller, auf Schwarz lesbar
 var balken_vor := {}    # 563: Leisten des letzten Bilds
 
 
@@ -3476,23 +3600,61 @@ func _status_clash(r: Rect2, own: String) -> bool:
 	return false
 
 
-## 563: die Schilder der Zustände von [id]: [[Text, Breite, Farbe, Zustand], …], Gesamtbreite, Höhe; leer ohne Zustand
+## 563, Chef 26.12.: die Zeichen an [id] in der Arena: [Lage aus Wirkzeichen.lage, Gesamtbreite, Höhe]; leer ohne Wirkung, für
+## Held und Gefährten und wenn gegner_zeichen aus ist
 func _status_chips(id) -> Array:
-	var k = kampfort
-	var st_of: Dictionary = k.shown.get("status", {})
-	if not st_of.has(id) or (st_of[id] as Dictionary).is_empty():
+	# Chef 26.12.: Held und Gefährte tragen ihre Wirkungen unten im Kasten; an den Gegnern steht als Übergang ein Zeichen, das
+	# Wichtigste, der Rest als „+N“ (regeln/wirkanzeige.json gegner_zeichen: aus, sobald die Effekte an der Figur tragen)
+	var f: Variant = kampfort.mars.find(id)
+	if f == null or f.side != "FOES" or not Wirkzeichen.gegner_zeichen():
 		return []
-	var fs := sp(11)
-	var gap := 4 * dp
-	var chips := []
-	var width := -gap
-	for st in st_of[id]:
-		var left: int = st_of[id][st]
-		var label: String = Mars.STATUS[st][1][lang] + ("" if left >= Mars.LASTING else " %d" % left)
-		var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 10 * dp
-		chips.append([label, w, Mars.STATUS[st][2], st])
-		width += w + gap
-	return [chips, width, fs * 1.3 + 2 * dp]
+	var alle: Array = wirkungen(id)
+	if alle.is_empty():
+		return []
+	var l: Array = Wirkzeichen.lage(self, alle, INF, 1)
+	return [l, (l[1] as Vector2).x, (l[1] as Vector2).y]
+
+
+## Chef 25.12. (Testbuild 333, Prüfpunkt 4: „keine Anzeige, wenn ein Effekt wirkt, wie Steinhaut oder Berserkerrank“): die wirkenden
+## Kampftränke von [id] (mars.gd Fighter.trank): [[„Name Runden“, Kennung, Runden, Zeichen], …]. Name aus dem Gegenstandskatalog,
+## Runden wie das Regelwerk sie zählt; gezeigt als gute Wirkung in BRIGHT („wirksame Boni“, DESIGN-STIL „Farben“)
+const TRANK_SCHILD := "TRANK:"
+func _traenke(id: Variant) -> Array:
+	var k: Variant = kampfort
+	var out: Array = []
+	if not k.figures.has(id) or (k.figures[id].fighter.trank as Dictionary).is_empty():
+		return out
+	var wirkt: Dictionary = k.figures[id].fighter.trank
+	for ding: Variant in k.mars.items:
+		var def: Dictionary = k.mars.items[ding]
+		var regel: String = String(def.get("brs", ""))
+		if wirkt.has(regel):
+			out.append(["%s %d" % [String(def.get(["de", "en"][lang], regel)), int(wirkt[regel].runden)], TRANK_SCHILD + String(ding), int(wirkt[regel].runden),
+				Wirkzeichen.trank_zeichen(regel)])
+	return out
+
+
+## Bello 26.12., 14:25: die guten Wirkungen aus Zaubern und Kampfhandlungen von [id], wie das Regelwerk sie führt (mars.gd Fighter):
+## Bannschild und Arkanhaut bis Kampfende, Beistand mit seinen Runden, Schildwall bis zum eigenen nächsten Zug; als Wirkungen
+## [Kennung, Restrunden, gut, Zeichen]
+const SEGEN_SCHILD := "SEGEN:"
+const SATT := "SATT"
+func _segen(id: Variant) -> Array:
+	var out: Array = []
+	if not kampfort.figures.has(id):
+		return out
+	var f: Variant = kampfort.figures[id].fighter
+	if f.bann_genutzt:
+		out.append([SEGEN_SCHILD + "Z_BANN", Mars.LASTING, true, Wirkzeichen.segen_zeichen("Z_BANN")])
+	if f.haut_genutzt:
+		out.append([SEGEN_SCHILD + "Z_HAUT", Mars.LASTING, true, Wirkzeichen.segen_zeichen("Z_HAUT")])
+	if f.beistand > 0:
+		out.append([SEGEN_SCHILD + "Z_BEISTAND", int(f.beistand), true, Wirkzeichen.segen_zeichen("Z_BEISTAND")])
+	if f.schildwall:
+		out.append([SEGEN_SCHILD + "H_SCHILDWALL", Mars.LASTING, true, Wirkzeichen.segen_zeichen("H_SCHILDWALL")])
+	if kampfort.mars.fed and f == kampfort.mars.lead():     # satt gilt nur für den Helden, den ganzen Kampf (mars.gd _fed)
+		out.append([SEGEN_SCHILD + SATT, Mars.LASTING, true, Wirkzeichen.segen_zeichen(SATT)])
+	return out
 
 
 ## 296.2: the statuses with the turns left, as in the old fight (StatusChips), under the feet of each who has any;
@@ -3501,12 +3663,15 @@ func _status_chips(id) -> Array:
 ## aus; die Leisten weichen den Ansagen, die Ansagen den Leisten
 func _draw_statuses(sr: Rect2) -> void:
 	var k = kampfort
-	var fs := sp(11)
 	var gap := 4 * dp
 	placed_status.clear()
 	placed_status_of.clear()
 	status_rects.clear()
-	for id in k.shown.get("status", {}):
+	var mit: Array = (k.shown.get("status", {}) as Dictionary).keys()
+	for id: Variant in k.figures:     # auch wer keinen Zustand trägt, aber einen wirkenden Kampftrank
+		if not mit.has(id) and not (k.figures[id].fighter.trank as Dictionary).is_empty():
+			mit.append(id)
+	for id in mit:
 		if not k.figures.has(id):
 			continue
 		var fig = k.figures[id]
@@ -3515,7 +3680,6 @@ func _draw_statuses(sr: Rect2) -> void:
 		var zs := _status_chips(id)
 		if zs.is_empty():
 			continue
-		var chips: Array = zs[0]
 		var width: float = zs[1]
 		var h: float = zs[2]
 		var foot := _foot(fig)
@@ -3535,8 +3699,9 @@ func _draw_statuses(sr: Rect2) -> void:
 			spots.push_front(Vector2(sg.get_center().x - width / 2, sg.end.y + gap if under else sg.position.y - gap - h))
 		# Prüfer Runde 3: ging nichts davon, fiel es auf die Lage unter den Füßen zurück; dann höher über den Kopf, bis frei
 		var row := Rect2(clampf(x, 4 * dp, sr.size.x - width - 4 * dp), spots[3].y, width, h)
-		while _status_clash(row, id) and row.position.y - 26 * dp >= oben_frei():
-			row.position.y -= 26 * dp
+		var schritt: float = h + 2 * dp     # Zeilenhöhe und Abstand (bei normaler Schrift wie vorher 26 dp, bei großer Schrift mehr)
+		while _status_clash(row, id) and row.position.y - schritt >= oben_frei():
+			row.position.y -= schritt
 		for q in spots:
 			var r := Rect2(clampf(q.x, 4 * dp, sr.size.x - width - 4 * dp), q.y, width, h)
 			var squeezed: bool = q != spots[0] and q != spots[spots.size() - 1] and not (sign_of.has(id) and q == spots[1]) and (absf(r.position.x - q.x) > 0.5 or r.position.x < 12 * dp or r.end.x > sr.size.x - 12 * dp)
@@ -3545,28 +3710,9 @@ func _draw_statuses(sr: Rect2) -> void:
 				break
 		placed_status.append(row)
 		placed_status_of.append(id)
-		_status_row(row, chips, h, fs, gap)
-
-
-## die Schilder einer Zeile ab [row]; 563 A, B im Stil der Ansage
-func _status_row(row: Rect2, chips: Array, h: float, fs: int, gap: float) -> void:
-	for c in chips:
-		var r := Rect2(row.position.x, row.position.y, c[1], h)
-		status_rects.append([r, c[3]])
-		if zustand_563 != "":
-			# wie die Ansage (_draw_intents): schwarz, Rand in der Farbe, Schrift etwas heller, damit Dunkelrot auf Schwarz lesbar bleibt
-			var c2: Color = c[2]
-			if c[3] == "BLEED":
-				c2 = c2.lightened(ROT_HELLER_563)     # 563 A (Chef 08.11., 13:09: „mit hellerem Rot“)
-			_chip(r, Color(0, 0, 0, 0.85), c2, 1.0)
-			overlay.draw_string(font, Vector2(r.position.x + 5 * dp, r.position.y + h * 0.76), c[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, c2.lerp(Color.WHITE, 0.3))
-		else:
-			overlay.draw_rect(r, c[2])
-			overlay.draw_rect(r, Color(0, 0, 0, 0.8), false, maxf(1.0, dp))
-			# Prüfer: Weiß auf Gelb und hellem Grün zu schwach; auf hellen Farben schwarz
-			var ink: Color = Color.BLACK if c[2].get_luminance() > 0.45 else Color.WHITE
-			overlay.draw_string(font, Vector2(r.position.x + 5 * dp, r.position.y + h * 0.76), c[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
-		row.position.x += c[1] + gap
+		# Chef 26.12.: Zeichen statt Wörter; die ganze Zeile ist die Tippfläche der Figur (_status_tip)
+		Wirkzeichen.male(overlay, self, row.position, zs[0])
+		status_rects.append([row, "", id])
 
 
 const NAMES_MS := 3000     # SkirmishScreen NAMES_MS
