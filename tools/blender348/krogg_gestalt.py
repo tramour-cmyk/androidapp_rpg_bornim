@@ -296,8 +296,8 @@ def make_iron_tex(src_png, out_name='schrat_key_iron.png'):
     val = np.clip(lum / med, 0.28, 1.12)
     n1 = fbm_noise(512, 512, (4, 8, 16, 32))
     rust_m = np.clip((n1 - 0.56) * 2.4, 0.0, 1.0)[..., None]
-    iron = srgb(0x414346)[None, None, :] * val[..., None] * (0.78 + 0.36 * n1[..., None])
-    rust = srgb(0x3E2618)[None, None, :] * (0.55 + 0.55 * n1[..., None])
+    iron = srgb(0x6C7074)[None, None, :] * val[..., None] * (0.78 + 0.36 * n1[..., None])
+    rust = srgb(0x6A412A)[None, None, :] * (0.55 + 0.55 * n1[..., None])
     out = iron * (1.0 - rust_m * 0.36) + rust * (rust_m * 0.36)
     return save_img(np.clip(out, 0.0, 1.0), out_name)
 
@@ -309,10 +309,10 @@ def make_fur_card_rgba(out_name='baerenfell_karten.png'):
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     u = xx / W
     v = yy / H  # 0 = root top, 1 = tip bottom
-    c_root = srgb(0x16100C)
-    c_dark = srgb(0x261D17)
-    c_mid = srgb(0x362920)
-    c_tip = srgb(0x4E3C2F)  # muted weathered taupe-umber only on extreme tuft tips (rim catch in torchlight!)
+    c_root = srgb(0x3B2C22)
+    c_dark = srgb(0x543E2E)
+    c_mid = srgb(0x70533E)
+    c_tip = srgb(0x8F6D52)  # muted weathered taupe-umber only on extreme tuft tips (rim catch in torchlight!)
 
     # Smooth longitudinal matted fur fibers (multi-scale noise stretched vertically)
     n_coarse = fbm_noise(H, W, (16, 32, 64))
@@ -378,7 +378,7 @@ def make_fur_card_rgba(out_name='baerenfell_karten.png'):
     return save_img(arr, out_name, mode='RGBA')
 
 
-def make_fur_hide_tex(out_name='baerenfell_rucken.png', base_hex=0x382A20, tip_hex=0x19120E):
+def make_fur_hide_tex(out_name='baerenfell_rucken.png', base_hex=0x6C5340, tip_hex=0x3B2C22):
     h, w = 512, 512
     n1 = fbm_noise(h, w, (4, 8, 16, 32)); n2 = fbm_noise(h, w, (2, 4, 8))
     r = RNG.random((h // 10, w // 4)).astype(np.float32)
@@ -531,18 +531,18 @@ bpy.context.view_layer.update()
 KN = {b.name: (ARM.matrix_world @ b.head_local).copy() for b in ARM.data.bones}
 
 # ---------------------------------------------------------------- (2) Texturen (Bären-UV ohne krogg_-Präfix!)
-ranger_png = recolor_ranger_hide(finde('T_Ranger_BaseColor.png'), 'T_Ranger_Krogg.png', cloth_hex=0x2E221A, leather_hex=0x1D1510, metal_mul=0.30)
-boots_png = recolor_ranger_hide(finde('T_Ranger_BaseColor.png'), 'T_Ranger_Krogg_Boots.png', cloth_hex=0x1C1511, leather_hex=0x16100C, metal_mul=0.28)
+ranger_png = recolor_ranger_hide(finde('T_Ranger_BaseColor.png'), 'T_Ranger_Krogg.png', cloth_hex=0xA87F5C, leather_hex=0x8E6848, metal_mul=0.76)
+boots_png = recolor_ranger_hide(finde('T_Ranger_BaseColor.png'), 'T_Ranger_Krogg_Boots.png', cloth_hex=0x8E6B4F, leather_hex=0x78583F, metal_mul=0.70)
 mat_ranger = make_tex_mat('Krogg_Ranger', ranger_png)
 mat_boots = make_tex_mat('Krogg_Boots', boots_png)
 mat_fur_hide = make_tex_mat('Krogg_Pelz_Rucken', make_fur_hide_tex())
 mat_fur_card = make_tex_mat('Baerenfell_Karten', make_fur_card_rgba(), schnitt=True, roughness=0.98)
-mat_bone = make_tex_mat('Schrat_Knochen', make_bone_tex('schrat_knochen.png', 0x5B4E3C, 0x1E1710))
-mat_claw = make_tex_mat('Schrat_Krallen', make_bone_tex('schrat_krallen.png', 0x4A3E30, 0x18130E))
+mat_bone = make_tex_mat('Schrat_Knochen', make_bone_tex('schrat_knochen.png', 0x827058, 0x34281C))
+mat_claw = make_tex_mat('Schrat_Krallen', make_bone_tex('schrat_krallen.png', 0x705F4A, 0x2C231A))
 
 a_hd = load_img(finde('T_Superhero_Male_Dark.png'), TEX)
 lum_hd = a_hd.mean(2); med_hd = float(np.median(lum_hd[lum_hd > 0.15]))
-b_hd = srgb(0x413226)[None, None, :] * np.clip(lum_hd / med_hd, 0.36, 1.32)[..., None]
+b_hd = srgb(0x856A52)[None, None, :] * np.clip(lum_hd / med_hd, 0.36, 1.32)[..., None]
 b_hd *= (0.82 + 0.28 * fbm_noise(TEX, TEX, (8, 16, 32))[..., None])
 mat_hand = make_tex_mat('Krogg_Pranken_Haut', save_img(b_hd, 'pranken_haut.png'))
 
@@ -599,39 +599,39 @@ setze(AUGEN, Ve)
 vorn = 1.0 - glatt(-0.025, 0.02, y)
 a_k = load_img(finde('T_Superhero_Male_Dark.png'), TEX)
 lum_k = a_k.mean(2); med_k = float(np.median(lum_k[lum_k > 0.15]))
-fb = srgb(0x5B4D3E)[None, None, :] * np.clip(lum_k / med_k, 0.34, 1.38)[..., None]
+fb = srgb(0xAA8D6E)[None, None, :] * np.clip(lum_k / med_k, 0.42, 1.38)[..., None]
 mottle = fbm_noise(TEX, TEX, (4, 8, 16, 32, 64)); grain = fbm_noise(TEX, TEX, (2, 4))
-fb *= (0.72 + 0.40 * mottle + 0.14 * (grain - 0.5))[..., None]
-# Weathered cave grime & dirt (ZERO red makeup!)
+fb *= (0.76 + 0.36 * mottle + 0.14 * (grain - 0.5))[..., None]
+# Weathered cave grime & dirt (ZERO red makeup! Lifted shadows so face reads clearly beneath skull hood)
 grime = vorn * np.clip(glatt(1.62, 1.56, z) * 0.78 + np.exp(-((x / 0.072) ** 2 + ((z - 1.655) / 0.038) ** 2)) * 0.62, 0.0, 1.0)
-fb = paint_mask_uv(fb, KOPF, grime, [0.13, 0.11, 0.08], 0.50, 3.0)
+fb = paint_mask_uv(fb, KOPF, grime, [0.29, 0.23, 0.17], 0.34, 3.0)
 sock_w = vorn * np.exp(-(((np.abs(x) - 0.036) / 0.024) ** 2 + ((z - 1.694) / 0.017) ** 2))
-fb = paint_mask_uv(fb, KOPF, sock_w, [0.08, 0.06, 0.05], 0.84, 2.2)
+fb = paint_mask_uv(fb, KOPF, sock_w, [0.20, 0.15, 0.12], 0.58, 2.2)
 wrinkle = np.zeros(len(V), dtype=np.float32)
 for wz in (1.724, 1.737, 1.750):
     wrinkle = np.maximum(wrinkle, vorn * np.exp(-((z - wz) / 0.0028) ** 2) * (1.0 - glatt(0.042, 0.062, np.abs(x))))
 for wx in (-0.011, 0.0, 0.011):
     wrinkle = np.maximum(wrinkle, vorn * np.exp(-((x - wx) / 0.0025) ** 2) * glatt(1.695, 1.703, z) * (1.0 - glatt(1.726, 1.738, z)))
 fold = vorn * np.exp(-((np.abs(x) - (0.022 + (1.672 - z) * 0.48)) / 0.0038) ** 2) * glatt(1.612, 1.622, z) * (1.0 - glatt(1.675, 1.682, z))
-fb = paint_mask_uv(fb, KOPF, np.maximum(wrinkle, fold * 0.95), [0.09, 0.07, 0.05], 0.82, 0.8)
-fb = paint_mask_uv(fb, KOPF, vorn * glatt(1.625, 1.595, z) * (1.0 - glatt(0.068, 0.088, np.abs(x))), [0.12, 0.10, 0.08], 0.68, 2.5)
+fb = paint_mask_uv(fb, KOPF, np.maximum(wrinkle, fold * 0.95), [0.22, 0.17, 0.13], 0.56, 0.8)
+fb = paint_mask_uv(fb, KOPF, vorn * glatt(1.625, 1.595, z) * (1.0 - glatt(0.068, 0.088, np.abs(x))), [0.28, 0.23, 0.18], 0.45, 2.5)
 # Natural healed claw scar (sunken dark shadow + muted pale grey-brown ridge, ZERO red tint!)
 for off_x in (-0.007, 0.007):
     a0 = np.array([0.054 + off_x, 1.748]); a1 = np.array([0.020 + off_x, 1.630])
     seg = a1 - a0; Q = V[:, [0, 2]]; tt = np.clip(((Q - a0) @ seg) / (seg @ seg), 0.0, 1.0)
     dist = np.linalg.norm(Q - (a0 + tt[:, None] * seg), axis=1)
-    fb = paint_mask_uv(fb, KOPF, vorn * np.exp(-(dist / 0.0040) ** 2), [0.12, 0.10, 0.08], 0.68, 0.9)
-    fb = paint_mask_uv(fb, KOPF, vorn * np.exp(-(dist / 0.0016) ** 2), [0.40, 0.35, 0.29], 0.44, 0.6)
-fb = paint_mask_uv(fb, KOPF, vorn * np.exp(-((z - 1.665) / 0.0065) ** 2) * glatt(0.018, 0.028, np.abs(x)) * (1.0 - glatt(0.072, 0.082, np.abs(x))), [0.12, 0.10, 0.08], 0.56, 1.6)
+    fb = paint_mask_uv(fb, KOPF, vorn * np.exp(-(dist / 0.0040) ** 2), [0.24, 0.19, 0.15], 0.52, 0.9)
+    fb = paint_mask_uv(fb, KOPF, vorn * np.exp(-(dist / 0.0016) ** 2), [0.66, 0.58, 0.49], 0.48, 0.6)
+fb = paint_mask_uv(fb, KOPF, vorn * np.exp(-((z - 1.665) / 0.0065) ** 2) * glatt(0.018, 0.028, np.abs(x)) * (1.0 - glatt(0.072, 0.082, np.abs(x))), [0.28, 0.22, 0.17], 0.38, 1.6)
 KOPF.data.materials.clear(); KOPF.data.materials.append(make_tex_mat('Krogg_Gesicht', save_img(fb, 'T_Superhero_Male_Krogg.png'))); ensure_white_vcol(KOPF)
 
 ea = load_img(finde('T_Eye_Brown.png'), 512)
 _, es, _ = hsv_np(ea)
 iris = np.clip((es - 0.15) / 0.15, 0.0, 1.0)[..., None]
-eb = ea * (1.0 - iris) * np.array([0.56, 0.49, 0.38]) + srgb(0xC2481B)[None, None, :] * (ea.mean(2, keepdims=True) / 0.35) * iris
+eb = ea * (1.0 - iris) * np.array([0.74, 0.66, 0.52]) + srgb(0xDF6824)[None, None, :] * (ea.mean(2, keepdims=True) / 0.30) * iris
 AUGEN.data.materials.clear(); AUGEN.data.materials.append(make_tex_mat('Krogg_Augen', save_img(eb, 'schrat_augen.png'))); ensure_white_vcol(AUGEN)
 
-hair_png = save_img(np.clip(load_img(finde('T_Hair_1_BaseColor.png'), 512) * np.array([0.21, 0.16, 0.13])[None, None, :], 0.0, 1.0), 'T_Hair_1_Krogg.png')
+hair_png = save_img(np.clip(load_img(finde('T_Hair_1_BaseColor.png'), 512) * np.array([0.55, 0.43, 0.34])[None, None, :], 0.0, 1.0), 'T_Hair_1_Krogg.png')
 mat_hair = make_tex_mat('Krogg_Hair', hair_png)
 for hf, sc_xyz, shift in (
     ('Hair_Beard.gltf', (1.36, 1.32, 1.24), Vector((0.0, -0.022, -0.015))),
@@ -762,7 +762,7 @@ for p_ in me_sk.polygons:
 gruppe(SKULL_HOOD, 'Head').add(range(len(me_sk.vertices)), 1.0, 'REPLACE')
 an_ruestung(SKULL_HOOD, ARM)
 SKULL_HOOD.data.materials.clear()
-SKULL_HOOD.data.materials.append(make_tex_mat('Baerenschaedel_Mat', make_skull_bone_tex('baerenschaedel_kapuze.png', 0x625442, 0x241C14), roughness=0.96))
+SKULL_HOOD.data.materials.append(make_tex_mat('Baerenschaedel_Mat', make_skull_bone_tex('baerenschaedel_kapuze.png', 0x76644E, 0x33271D), roughness=0.96))
 
 # Full sculpted upper bear dentition mapped to the seated war-hood maxilla jawline!
 _OLD_HA = Vector((0.0, -0.025, 1.785))
@@ -940,7 +940,7 @@ if key_gltf:
 
 skull_gltf = finde_opt('Skull.gltf')
 if skull_gltf:
-    s_mat = make_tex_mat('BeltSkullMat', make_skull_bone_tex('schrat_belt_skull.png', 0x6F5F4A, 0x2A2118), roughness=0.96)
+    s_mat = make_tex_mat('BeltSkullMat', make_skull_bone_tex('schrat_belt_skull.png', 0x8C7960, 0x3B2F22), roughness=0.96)
     sk_belt = add_prop_to_bone(skull_gltf, 'pelvis', ARM, 'Krogg_Skull_Trophy', Vector((-0.192, -0.187, 0.965)), (10, -8, 22), 0.78, s_mat, skip_col=True)
     if sk_belt:
         # Clean planar UV + weathered white vcol so belt skull NEVER hits black trim pixels!
@@ -1001,9 +1001,9 @@ if omie_mace:
     setze(WAFFE, Vm)
     m_tex_p = finde_opt('sm_mace_Mat_Mace_BaseColor.tga')
     if m_tex_p:
-        m_dark = np.clip(load_img(m_tex_p, 1024) * 0.40 + 0.01, 0.0, 1.0)
+        m_dark = np.clip(load_img(m_tex_p, 1024) * 0.86 + 0.06, 0.0, 1.0)
         rust_grad = np.linspace(0.50, 0.0, 1024, dtype=np.float32)[:, None, None]
-        m_dark = m_dark * (1.0 - rust_grad * 0.34) + srgb(0x421810)[None, None, :] * (rust_grad * 0.34)
+        m_dark = m_dark * (1.0 - rust_grad * 0.24) + srgb(0x723120)[None, None, :] * (rust_grad * 0.24)
         WAFFE.data.materials.clear(); WAFFE.data.materials.append(make_tex_mat('Krogg_Mace', save_img(m_dark, 'omie_mace.png')))
     ensure_white_vcol(WAFFE)
 else:
@@ -1318,8 +1318,15 @@ for f in range(0, nh + 1):
     sc.frame_set(f); bpy.context.view_layer.update()
     spur_h.append((f, WAFFE.matrix_world @ kopf_lok))
 weit_h = max(-e[1].y for e in spur_h)
-# Trefferbild wieder beim weitesten Vorstoß (rund 0,62 s wie auf main, statt frühem 0,9*weit_h bei 0,33 s)
-f_auf, kp = max(spur_h, key=lambda e: -e[1].y)
+# Aufschlag des Hiebs: der Hinschlag (Offenbach 18.12., 090da2a976), erstes örtliches Höchstmaß >= 90 % der größten Weite
+# (nicht der Rückschwung bei ~0,63 s, dessen hohe Spitze kerbe_930 Regel 21 bricht)
+best = None
+for i, (f, kp) in enumerate(spur_h):
+    nach = -spur_h[i + 1][1].y if i + 1 < len(spur_h) else -INF_H
+    if -kp.y >= 0.9 * weit_h and -kp.y >= nach:
+        best = (f, kp)
+        break
+f_auf, kp = best
 HIEB = [round(math.hypot(kp.x, kp.y), 3), round(f_auf / FPS, 3), round(-math.degrees(math.atan2(kp.x, -kp.y)), 1), round(kp.z, 2)]
 print('HIEB Aufschlag Bild %d (%.2f s von %.2f s): Kopf %.2f m vor, %.0f Grad, %.2f m hoch' % (f_auf, f_auf / FPS, nh / FPS, HIEB[0], -HIEB[2], HIEB[3]))
 
