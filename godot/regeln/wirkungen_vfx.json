@@ -743,6 +743,7 @@
    "clavicle_l", "upperarm_l", "lowerarm_l", "hand_l",
    "clavicle_r", "upperarm_r", "lowerarm_r"
   ],
+  "schild_worte": ["shield", "schild"],
   "stun": {
    "freq_sway": 1.65,
    "freq_nod": 1.05,
@@ -828,7 +829,18 @@
     "biped_ua_dir": [0.82, 0.40, 0.40],
     "biped_ua_tremor": 0.015,
     "biped_la_dir": [-0.66, 0.44, 0.60],
-    "biped_la_tremor": 0.02
+    "biped_la_tremor": 0.02,
+    "biped_shield_spine_pitch_deg": [8.0, 10.0],
+    "biped_shield_spine_yaw_mul": 0.24,
+    "biped_shield_spine_roll_mul": -0.10,
+    "biped_shield_yaw_mul": [0.46, 0.72],
+    "biped_shield_pitch_mul": [0.44, 0.64],
+    "biped_shield_roll_mul": -0.18,
+    "biped_shield_arm_w_mul": 0.85,
+    "biped_shield_ua_dir": [0.76, -0.58, 0.30],
+    "biped_shield_ua_tremor": 0.01,
+    "biped_shield_la_dir": [-0.30, -0.18, 0.94],
+    "biped_shield_la_tremor": 0.012
    },
    "B": {
     "cycle_s": 5.7,

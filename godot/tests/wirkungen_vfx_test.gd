@@ -160,6 +160,34 @@ func _lauf() -> void:
 			zm.step_dt(0.05)
 	_pruefe(not zm.active, "ZustandModifier deaktiviert sich nach Fade-Out sauber")
 
+	# 7b) BLIND A Schild-Ausnahme: Schildtraeger hebt den Schildarm NICHT ueber/hinter den Kopf, sondern duckt sich
+	var sh_at := BoneAttachment3D.new()
+	sh_at.bone_name = "hand_l"
+	sh_at.set_meta("was", "round_shield")
+	sk.add_child(sh_at)
+	sk.reset_bone_poses()
+	zm.set_state_active("blind", true, "A")
+	zm.step_dt(0.45)
+	zm._process_modification()
+	var ua_sh: Vector3 = sk.get_bone_global_pose(sk.find_bone("upperarm_l")).origin
+	var la_sh: Vector3 = sk.get_bone_global_pose(sk.find_bone("lowerarm_l")).origin
+	var ha_sh: Vector3 = sk.get_bone_global_pose(sk.find_bone("hand_l")).origin
+	var sp2_sh: Quaternion = sk.get_bone_pose_rotation(sk.find_bone("spine_02"))
+	var cs_sh: Array = zm.cache_schluessel()
+	_pruefe(la_sh.y < ua_sh.y and ha_sh.y < la_sh.y, "BLIND A Schildtraeger haelt Schildarm niedrig (ua_y=%.3f la_y=%.3f ha_y=%.3f)" % [ua_sh.y, la_sh.y, ha_sh.y])
+	_pruefe(not sp2_sh.is_equal_approx(Quaternion.IDENTITY), "BLIND A Schildtraeger duckt Oberkoerper (spine_02 rotiert)")
+	_pruefe(cs_sh.has(true), "BLIND A cache_schluessel enthaelt Schild-Status")
+	sk.remove_child(sh_at)
+	sh_at.free()
+	sk.reset_bone_poses()
+	zm._process_modification()
+	var la_no: Vector3 = sk.get_bone_global_pose(sk.find_bone("lowerarm_l")).origin
+	var ua_no: Vector3 = sk.get_bone_global_pose(sk.find_bone("upperarm_l")).origin
+	_pruefe(la_no.y > ua_no.y, "BLIND A ohne Schild behaelt gehobene Arm-Abwehrgeste (ua_y=%.3f la_y=%.3f)" % [ua_no.y, la_no.y])
+	zm.set_state_active("blind", false)
+	for _k: int in 30:
+		zm.step_dt(0.05)
+
 	# 8) Echter Probekampf: gute Effekte (STEINHAUT, BERSERKER, WARD) + STUN
 	seed(7)
 	var p := Probe.new()

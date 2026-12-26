@@ -187,8 +187,31 @@ class ZustandModifier extends SkeletonModifier3D:
 				out.append(k)
 				out.append(w)
 				out.append(float(_mode_t.get(k, UNIT_ZERO)))
+				if k == "blind":
+					out.append(_has_shield_l(get_skeleton()))
 		out.append(_t)
 		return out
+
+	func _has_shield_l(sk: Skeleton3D) -> bool:
+		if fig_node != null and is_instance_valid(fig_node) and fig_node.has_method("_schild"):
+			var ft: Variant = fig_node.get("fighter") if "fighter" in fig_node else null
+			if ft is Object and ft.get("monster") == null:
+				return String(fig_node.call("_schild")) != ""
+		if sk == null:
+			return false
+		var terms: Array = _cfg.get("schild_worte", ["shield", "schild"]) as Array
+		for ch: Node in sk.get_children():
+			if ch is BoneAttachment3D and (ch as BoneAttachment3D).visible:
+				var ba: BoneAttachment3D = ch as BoneAttachment3D
+				var bn: String = ba.bone_name.to_lower()
+				var is_left: bool = bn.ends_with("_l") or bn.contains("fol") or bn.contains("wrl") or bn.contains("left")
+				if not is_left:
+					continue
+				var was: String = String(ba.get_meta("was", "")).to_lower()
+				for t_v: Variant in terms:
+					if was.contains(String(t_v).to_lower()):
+						return true
+		return false
 
 	func _smooth_w(x: float) -> float:
 		return x * x * (HERMITE_A - HERMITE_B * x)
@@ -393,18 +416,38 @@ class ZustandModifier extends SkeletonModifier3D:
 			_aim_bone_child_sk(sk, "Wolf_l_FrontLeg_AnkleSHJnt", "vpfoteL", (ax_left * float(ad_a[0]) + ax_up * float(ad_a[1]) + ax_fwd * float(ad_a[2])).normalized(), pw * float(aw[2]))
 		else:
 			var arm_w: float = _smooth_key(mt, v.get("arm_keys", []) as Array) * w
-			var tremor: float = sin(mt * float(v.get("tremor_freq", UNIT_ONE))) * float(v.get("tremor_amp", UNIT_ZERO)) * arm_w
-			var bym: Array = v.get("biped_yaw_mul", [UNIT_ZERO, UNIT_ZERO]) as Array
-			var bpm: Array = v.get("biped_pitch_mul", [UNIT_ZERO, UNIT_ZERO]) as Array
-			_rot_bone_sk(sk, "neck_01", ax_up, yaw_deg * float(bym[0]) * w)
-			_rot_bone_sk(sk, "Head", ax_up, yaw_deg * float(bym[1]) * w)
-			_rot_bone_sk(sk, "neck_01", ax_left, pitch_deg * float(bpm[0]) * w)
-			_rot_bone_sk(sk, "Head", ax_left, pitch_deg * float(bpm[1]) * w)
-			_rot_bone_sk(sk, "Head", ax_fwd, yaw_deg * float(v.get("biped_roll_mul", UNIT_ZERO)) * w)
-			var uad_a: Array = v.get("biped_ua_dir", [UNIT_ONE, UNIT_ZERO, UNIT_ZERO]) as Array
-			var lad_a: Array = v.get("biped_la_dir", [UNIT_ONE, UNIT_ZERO, UNIT_ZERO]) as Array
-			_aim_bone_child_sk(sk, "upperarm_l", "lowerarm_l", (ax_left * float(uad_a[0]) + ax_up * (float(uad_a[1]) + tremor * float(v.get("biped_ua_tremor", UNIT_ZERO))) + ax_fwd * float(uad_a[2])).normalized(), arm_w)
-			_aim_bone_child_sk(sk, "lowerarm_l", "hand_l", (ax_left * float(lad_a[0]) + ax_up * (float(lad_a[1]) + tremor * float(v.get("biped_la_tremor", UNIT_ZERO))) + ax_fwd * float(lad_a[2])).normalized(), arm_w)
+			if _has_shield_l(sk):
+				var sp_sh: Array = v.get("biped_shield_spine_pitch_deg", [UNIT_ZERO, UNIT_ZERO]) as Array
+				_rot_bone_sk(sk, "spine_02", ax_left, float(sp_sh[0]) * w)
+				_rot_bone_sk(sk, "spine_03", ax_left, float(sp_sh[1]) * w)
+				_rot_bone_sk(sk, "spine_02", ax_up, yaw_deg * float(v.get("biped_shield_spine_yaw_mul", UNIT_ZERO)) * w)
+				_rot_bone_sk(sk, "spine_03", ax_fwd, yaw_deg * float(v.get("biped_shield_spine_roll_mul", UNIT_ZERO)) * w)
+				var bym_s: Array = v.get("biped_shield_yaw_mul", [UNIT_ZERO, UNIT_ZERO]) as Array
+				var bpm_s: Array = v.get("biped_shield_pitch_mul", [UNIT_ZERO, UNIT_ZERO]) as Array
+				_rot_bone_sk(sk, "neck_01", ax_up, yaw_deg * float(bym_s[0]) * w)
+				_rot_bone_sk(sk, "Head", ax_up, yaw_deg * float(bym_s[1]) * w)
+				_rot_bone_sk(sk, "neck_01", ax_left, pitch_deg * float(bpm_s[0]) * w)
+				_rot_bone_sk(sk, "Head", ax_left, pitch_deg * float(bpm_s[1]) * w)
+				_rot_bone_sk(sk, "Head", ax_fwd, yaw_deg * float(v.get("biped_shield_roll_mul", UNIT_ZERO)) * w)
+				var aw_s: float = arm_w * float(v.get("biped_shield_arm_w_mul", UNIT_ONE))
+				var tr_s: float = sin(mt * float(v.get("tremor_freq", UNIT_ONE))) * float(v.get("tremor_amp", UNIT_ZERO)) * aw_s
+				var uad_s: Array = v.get("biped_shield_ua_dir", [UNIT_ONE, -UNIT_ONE, UNIT_ZERO]) as Array
+				var lad_s: Array = v.get("biped_shield_la_dir", [UNIT_ZERO, UNIT_ZERO, UNIT_ONE]) as Array
+				_aim_bone_child_sk(sk, "upperarm_l", "lowerarm_l", (ax_left * float(uad_s[0]) + ax_up * (float(uad_s[1]) + tr_s * float(v.get("biped_shield_ua_tremor", UNIT_ZERO))) + ax_fwd * float(uad_s[2])).normalized(), aw_s)
+				_aim_bone_child_sk(sk, "lowerarm_l", "hand_l", (ax_left * float(lad_s[0]) + ax_up * (float(lad_s[1]) + tr_s * float(v.get("biped_shield_la_tremor", UNIT_ZERO))) + ax_fwd * float(lad_s[2])).normalized(), aw_s)
+			else:
+				var tremor: float = sin(mt * float(v.get("tremor_freq", UNIT_ONE))) * float(v.get("tremor_amp", UNIT_ZERO)) * arm_w
+				var bym: Array = v.get("biped_yaw_mul", [UNIT_ZERO, UNIT_ZERO]) as Array
+				var bpm: Array = v.get("biped_pitch_mul", [UNIT_ZERO, UNIT_ZERO]) as Array
+				_rot_bone_sk(sk, "neck_01", ax_up, yaw_deg * float(bym[0]) * w)
+				_rot_bone_sk(sk, "Head", ax_up, yaw_deg * float(bym[1]) * w)
+				_rot_bone_sk(sk, "neck_01", ax_left, pitch_deg * float(bpm[0]) * w)
+				_rot_bone_sk(sk, "Head", ax_left, pitch_deg * float(bpm[1]) * w)
+				_rot_bone_sk(sk, "Head", ax_fwd, yaw_deg * float(v.get("biped_roll_mul", UNIT_ZERO)) * w)
+				var uad_a: Array = v.get("biped_ua_dir", [UNIT_ONE, UNIT_ZERO, UNIT_ZERO]) as Array
+				var lad_a: Array = v.get("biped_la_dir", [UNIT_ONE, UNIT_ZERO, UNIT_ZERO]) as Array
+				_aim_bone_child_sk(sk, "upperarm_l", "lowerarm_l", (ax_left * float(uad_a[0]) + ax_up * (float(uad_a[1]) + tremor * float(v.get("biped_ua_tremor", UNIT_ZERO))) + ax_fwd * float(uad_a[2])).normalized(), arm_w)
+				_aim_bone_child_sk(sk, "lowerarm_l", "hand_l", (ax_left * float(lad_a[0]) + ax_up * (float(lad_a[1]) + tremor * float(v.get("biped_la_tremor", UNIT_ZERO))) + ax_fwd * float(lad_a[2])).normalized(), arm_w)
 
 
 # ==============================================================================
