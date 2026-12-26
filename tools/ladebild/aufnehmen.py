@@ -12,6 +12,7 @@ godot.yml mit Eingabe ladebild), Godot 4.7.2 unter ~/godot/godot, sonst als `god
   python3 tools/ladebild/aufnehmen.py --einbauen <ordner> [--ohne=name,…]
       schreibt die Bilder als godot/daten/ladebild/<name>.bild (JPEG) und die Ansichten je Ort in godot/daten/ladebild.json "orte"
       ({name, kachel, tag}); das Spiel wählt daraus die Ansichten nahe der Kachel des Spielstands (ladebild.gd namen)
+      Ansichten mit "vorschlag": true werden aufgenommen, aber nicht eingebaut
 """
 import json, os, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont
@@ -116,7 +117,7 @@ def einbauen(aus, ohne):
     d = json.load(open(DATEN, encoding="utf-8"))
     orte = {}
     for a in ansichten():
-        if a["name"] in ohne:
+        if a["name"] in ohne or a.get("vorschlag"):   # Vorschläge (26.12.) warten auf die Abnahme, sie kommen nicht ins Spiel
             continue
         for n in namen_von(a):
             Image.open(os.path.join(aus, n + ".png")).convert("RGB").save(os.path.join(BILDER, n + ".bild"), "JPEG", quality=GUETE)
@@ -127,7 +128,7 @@ def einbauen(aus, ohne):
     d["orte"] = orte
     open(DATEN, "w", encoding="utf-8").write(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
     # Bilder, die keine Ansicht mehr nennt, fallen weg
-    soll = {n + ".bild" for a in ansichten() if a["name"] not in ohne for n in namen_von(a)}
+    soll = {n + ".bild" for a in ansichten() if a["name"] not in ohne and not a.get("vorschlag") for n in namen_von(a)}
     for f in os.listdir(BILDER):
         if f.endswith(".bild") and f not in soll:
             os.remove(os.path.join(BILDER, f))

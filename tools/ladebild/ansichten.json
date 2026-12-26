@@ -453,6 +453,180 @@
    "himmel": false,
    "tiere": false,
    "belichtung": 1.35
+  },
+  {
+   "name": "wald_pfad",
+   "ort": "forest",
+   "kachel": [
+    9,
+    13
+   ],
+   "auge": [
+    9.6,
+    1.3,
+    13.4
+   ],
+   "blick": [
+    11.2,
+    0.8,
+    9.6
+   ],
+   "tiere": false,
+   "tag": true,
+   "vorschlag": true
+  },
+  {
+   "name": "wald_menhire",
+   "ort": "forest",
+   "kachel": [
+    14,
+    26
+   ],
+   "auge": [
+    13.6,
+    0.7,
+    27.2
+   ],
+   "blick": [
+    15.6,
+    1.5,
+    24.4
+   ],
+   "tiere": false,
+   "tag": true,
+   "vorschlag": true
+  },
+  {
+   "name": "wald_kessel",
+   "ort": "forest",
+   "kachel": [
+    12,
+    10
+   ],
+   "auge": [
+    13.0,
+    0.9,
+    11.4
+   ],
+   "blick": [
+    11.2,
+    1.0,
+    9.3
+   ],
+   "fov": 50,
+   "tiere": false,
+   "tag": true,
+   "vorschlag": true
+  },
+  {
+   "name": "aeltester_kamin",
+   "ort": "elder",
+   "kachel": [
+    4,
+    4
+   ],
+   "auge": [
+    7.3,
+    1.3,
+    4.6
+   ],
+   "blick": [
+    4.4,
+    0.7,
+    0.8
+   ],
+   "fov": 55,
+   "vorschlag": true,
+   "himmel": false,
+   "tiere": false
+  },
+  {
+   "name": "aeltester_pult",
+   "ort": "elder",
+   "kachel": [
+    4,
+    4
+   ],
+   "auge": [
+    4.4,
+    1.4,
+    4.2
+   ],
+   "blick": [
+    7.4,
+    1.0,
+    1.4
+   ],
+   "fov": 55,
+   "vorschlag": true,
+   "himmel": false,
+   "tiere": false
+  },
+  {
+   "name": "schenke_borin",
+   "ort": "inn",
+   "kachel": [
+    4,
+    6
+   ],
+   "auge": [
+    4.8,
+    1.2,
+    5.6
+   ],
+   "blick": [
+    7.6,
+    0.9,
+    3.2
+   ],
+   "fov": 55,
+   "vorschlag": true,
+   "himmel": false,
+   "tiere": false
+  },
+  {
+   "name": "laden_regal",
+   "ort": "shop",
+   "kachel": [
+    4,
+    5
+   ],
+   "auge": [
+    1.8,
+    1.9,
+    5.0
+   ],
+   "blick": [
+    6.0,
+    1.0,
+    1.2
+   ],
+   "fov": 55,
+   "vorschlag": true,
+   "himmel": false,
+   "tiere": false
+  },
+  {
+   "name": "tempel_kerzen",
+   "ort": "temple",
+   "kachel": [
+    4,
+    5
+   ],
+   "auge": [
+    7.4,
+    1.2,
+    3.4
+   ],
+   "blick": [
+    6.6,
+    1.1,
+    1.0
+   ],
+   "fov": 40,
+   "vorschlag": true,
+   "himmel": false,
+   "tiere": false
   }
  ]
 }
