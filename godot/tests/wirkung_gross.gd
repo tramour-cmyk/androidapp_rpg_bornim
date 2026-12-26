@@ -70,19 +70,24 @@ func _fenster(k: Variant, n: int) -> void:
 	ui.tip_schliessen()
 
 
-## die Zeile im Kasten: nicht breiter als ihr Platz, gezeigte Zeichen und „+N“ ergeben zusammen alle
+## die Zeichen im Kasten: nicht breiter als ihr Platz neben dem Namen, gezeigte Zeichen und „+N“ ergeben zusammen alle; der Name
+## bleibt ganz (Bello 26.12., 18:23: „Ansgar“, nie „Ansg“; passt kein Zeichen daneben, steht nur „+N“)
 func _kasten(k: Variant, n: int) -> void:
 	var ui: Variant = k.ui
 	var alle: Array = ui.wirkungen("hero")
 	var platz: float = _zeile(k).platz()
-	var l: Array = Wirkzeichen.eine_zeile(ui, alle, platz)
+	var l: Array = _zeile(k).lage_im_kasten()
 	var felder: Array = l[0]
 	var letzter: Array = felder[felder.size() - 1][1]
 	var rest: int = int(str(letzter[1]).trim_prefix(Wirkzeichen.PLUS)) if letzter[0] == Wirkzeichen.PLUS else 0
 	var gezeigt: int = felder.size() - (1 if rest > 0 else 0)
 	var ende: float = (felder[felder.size() - 1][0] as Vector2).x + Wirkzeichen.breit(ui, letzter)
-	_pruef(alle.size() == n and gezeigt >= 1 and gezeigt + rest == n and ende <= platz + 0.5,
+	_pruef(alle.size() == n and _zeile(k).gezeigt.size() == n and gezeigt + rest == n and ende <= platz + 0.5,
 		"%d Wirkungen: %d Zeichen und „+%d“, Ende bei %.0f von %.0f px" % [n, gezeigt, rest, ende, platz])
+	var name: Label = k.ui.party_row.get_child(0).get_child(0).get_child(0).get_child(1)
+	var name_b: float = name.get_theme_font("font").get_string_size(name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, name.get_theme_font_size("font_size")).x
+	_pruef(name.text.ends_with(k.mars.find("hero").name(ui.lang)) and name_b <= name.size.x + 0.5 and name.global_position.x + name_b <= _zeile(k).global_position.x + _zeile(k).size.x - (l[1] as Vector2).x,
+		"%d Wirkungen: der Name „%s“ steht ganz (%.0f von %.0f px) und links der Zeichen" % [n, name.text, name_b, name.size.x])
 
 
 func _lauf() -> void:

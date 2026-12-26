@@ -174,9 +174,10 @@ static func wichtig(liste: Array) -> Array:
 
 ## eine Zeile der Breite [max_b] mit höchstens [hoechst] Zeichen: so viele der wichtigsten wie passen (gute links), der Rest als „+N“.
 ## Rückgabe wie lage()
-static func eine_zeile(ui: Variant, liste: Array, max_b: float, hoechst := 99) -> Array:
+## ([nur_plus]: passt nicht einmal ein Zeichen mit „+N“, steht nur „+N“; sonst steht das erste Zeichen immer)
+static func eine_zeile(ui: Variant, liste: Array, max_b: float, hoechst := 99, nur_plus := false) -> Array:
 	var w: Array = wichtig(liste)
-	var probe: Array = lage(ui, w, max_b, hoechst)
+	var probe: Array = lage(ui, w, max_b, hoechst, nur_plus)
 	var n: int = (probe[0] as Array).filter(func(f: Array) -> bool: return f[1][0] != PLUS).size()
 	var vorn: Array = w.slice(0, n)
 	vorn.sort_custom(func(a: Array, b: Array) -> bool: return a[2] and not b[2])
@@ -184,7 +185,7 @@ static func eine_zeile(ui: Variant, liste: Array, max_b: float, hoechst := 99) -
 
 
 ## Lage der Felder in einer Zeile: [[Vector2, Wirkung], …], Größe, Ort des Trennstrichs zwischen gut und schlecht (oder null)
-static func lage(ui: Variant, liste: Array, max_b: float, hoechst: int) -> Array:
+static func lage(ui: Variant, liste: Array, max_b: float, hoechst: int, nur_plus := false) -> Array:
 	var dp: float = ui.dp
 	var luecke := wert("luecke_dp") * dp
 	var zeigen: Array = liste.slice(0, hoechst)
@@ -202,7 +203,7 @@ static func lage(ui: Variant, liste: Array, max_b: float, hoechst: int) -> Array
 		var wechsel: bool = war_gut != null and war_gut != e[2]
 		var vor := (wert("wechsel_dp") * dp if wechsel else luecke) if x > 0.0 else 0.0
 		var danach: float = plus_b + luecke if rest > 0 or nr < zeigen.size() - 1 else 0.0
-		if x + vor + w + danach > max_b and x > 0.0:
+		if x + vor + w + danach > max_b and (x > 0.0 or nur_plus):
 			rest += zeigen.size() - nr
 			break
 		if wechsel and vor > 0.0:
@@ -265,8 +266,8 @@ static func male(c: CanvasItem, ui: Variant, pos: Vector2, l: Array, h := -1.0) 
 ## die Zeichen im Kasten von Held und Gefährte. Bello 26.12., 18:07 (Weg B): der Kasten bleibt so hoch wie ohne Anzeige, damit die
 ## Kampfszene nicht kleiner wird (mit eigener Zeile von 24 dp schwang die Linse im laufenden Zug über die Ruhegrenze, randmarke_ansagen).
 ## Die Zeichen stehen darum rechts in der Namenszeile [kopf], so hoch wie sie, links davon bleibt der Name frei ([name_b] seine
-## Breite). Reicht der Platz daneben nicht für ein Zeichen und „+N“ (große Schrift, langer Name), weicht der Name: [halter] in der
-## Namenszeile wird so breit wie die Zeichen, der Name kürzt sich mit „…“. Die Fläche liegt über dem ganzen Kasten und nimmt selbst keinen Platz: nichts springt, wenn eine Wirkung kommt oder
+## Breite). Der Name bleibt immer ganz (Bello 26.12., 18:23): reicht der Platz daneben nicht für ein Zeichen und „+N“ (große
+## Schrift, langer Name), steht nur „+N“, der Tipp zeigt alles. [halter] hält den Platz der Zeichen in der Namenszeile. Die Fläche liegt über dem ganzen Kasten und nimmt selbst keinen Platz: nichts springt, wenn eine Wirkung kommt oder
 ## geht, und der ganze Kasten ist die Tippfläche, die alle Wirkungen erklärt
 class Zeile extends Control:
 	var ui: Variant
@@ -276,26 +277,27 @@ class Zeile extends Control:
 	var kopf: Control
 	var halter: Control
 	var name_b := 0.0
-	var vor_b := 0.0
 
-	func _init(ui_: Variant, id_: Variant, kopf_: Control, halter_: Control, name_b_: float, vor_b_: float) -> void:
+	func _init(ui_: Variant, id_: Variant, kopf_: Control, halter_: Control, name_b_: float) -> void:
 		ui = ui_
 		id = id_
 		kopf = kopf_
 		halter = halter_
 		name_b = name_b_
-		vor_b = vor_b_
 		mouse_filter = Control.MOUSE_FILTER_PASS
 		resized.connect(_lege)
 
-	## Breite für die Zeichen: rechts vom Namen, mindestens ein Zeichen und „+N“, höchstens bis zur Farbmarke ([vor_b])
+	## Breite für die Zeichen: rechts vom Namen
 	func platz() -> float:
-		var mindest: float = (Wirkzeichen.eine_zeile(ui, gezeigt, 0.0)[1] as Vector2).x if not gezeigt.is_empty() else 0.0
-		return clampf(maxf(size.x - name_b, mindest), 0.0, maxf(0.0, size.x - vor_b))
+		return maxf(0.0, size.x - name_b)
+
+	## was im Kasten steht: so viele Zeichen, wie neben dem Namen Platz haben, sonst nur „+N“
+	func lage_im_kasten() -> Array:
+		return Wirkzeichen.eine_zeile(ui, gezeigt, platz(), 99, true)
 
 	## hält in der Namenszeile den Platz der Zeichen frei
 	func _lege() -> void:
-		var b: float = (Wirkzeichen.eine_zeile(ui, gezeigt, platz())[1] as Vector2).x if not gezeigt.is_empty() else 0.0
+		var b: float = (lage_im_kasten()[1] as Vector2).x if not gezeigt.is_empty() else 0.0
 		halter.custom_minimum_size.x = b
 		queue_redraw()
 
@@ -311,7 +313,7 @@ class Zeile extends Control:
 
 	func _draw() -> void:
 		if not gezeigt.is_empty():
-			var l: Array = Wirkzeichen.eine_zeile(ui, gezeigt, platz())
+			var l: Array = lage_im_kasten()
 			var h := feld_h()
 			Wirkzeichen.male(self, ui, Vector2(size.x - (l[1] as Vector2).x, kopf.position.y + (kopf.size.y - h) / 2.0), l, h)
 

@@ -906,12 +906,11 @@ func _party_box(f) -> Control:
 	# nur den Lebensbalken und den Mana-Balken. Wofür brauche ich den?“): keine Stufe und kein Erfahrungsbalken im Kasten des Helden
 	# Chef 26.12. („+3 und man tippt an und dann sieht man alles“): die Zeichen der Wirkungen rechts in der Namenszeile, über dem
 	# Kasten liegend, ohne eigene Höhe (Wirkzeichen.Zeile; Bello 26.12., 18:07: die Szene bleibt so groß wie ohne Anzeige)
-	var vor_b: float = mark.custom_minimum_size.x + 5 * dp
-	var name_b: float = vor_b + font.get_string_size(n.text, HORIZONTAL_ALIGNMENT_LEFT, -1, sp(13)).x + 6 * dp
+	var name_b: float = mark.custom_minimum_size.x + 5 * dp + font.get_string_size(n.text, HORIZONTAL_ALIGNMENT_LEFT, -1, sp(13)).x + 6 * dp
 	var halter := Control.new()     # Platz der Zeichen in der Namenszeile, ohne Höhe
 	halter.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(halter)
-	box.add_child(Wirkzeichen.Zeile.new(self, f.id, top, halter, name_b, vor_b))
+	box.add_child(Wirkzeichen.Zeile.new(self, f.id, top, halter, name_b))
 	return box
 
 
