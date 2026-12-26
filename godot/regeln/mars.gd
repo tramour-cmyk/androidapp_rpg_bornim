@@ -2484,6 +2484,9 @@ func _strike(foe: Fighter, t: Fighter, intent: Dictionary, re: String, cover := 
 	if outcome != "ONGOING" or not t.standing():
 		return
 	if statuses:
+		if intent.id == "venom":
+			var gift_staerke: float = float(foe.monster.get("gift", 1.0)) if foe.monster != null else 1.0
+			_inflict(t, "POISON", 3, ["zaehigkeit", 11], gift_staerke, foe)
 		_foe_wounds(foe, t)
 		if outcome != "ONGOING" or not t.standing():
 			return
