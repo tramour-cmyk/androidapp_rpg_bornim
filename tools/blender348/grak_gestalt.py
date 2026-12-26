@@ -22,9 +22,9 @@ random.seed(348)
 RNG = np.random.default_rng(348)
 
 HOEHE = 2.00
-AXT_LAENGE = 1.68
+AXT_LAENGE = 1.942
 AXT_GRIFF = 0.68
-AXT_KOPF = 0.90
+AXT_KOPF = 1.162
 AXT_BLATT_GRAD = float(os.environ.get('AXT_BLATT_GRAD', '0.0'))
 QUELLEN = []
 
@@ -706,16 +706,18 @@ GRAK_HIEB = [
     (0.38, -12, -8, (-0.20, 0.04, 1.02), (0.0, 0.80, 0.60), (-1.0, 0.1, 0.3), (1.0, 0.1, 0.3)),
     (0.44, -2, 8, (-0.14, -0.36, 0.98), (-0.05, -0.05, 1.0), (-1.0, 0.1, 0.0), (1.0, 0.1, 0.0)),
     (0.50, 0, 10, (-0.07, -0.46, 0.90), (0.0, -0.25, 0.97), (-1.0, 0.0, 0.0), (1.0, 0.0, 0.0)),
-    (0.54, 3, 14, (-0.04, -0.50, 0.24), (0.0, -0.88, 0.47), (-1.0, 0.0, -0.2), (1.0, 0.0, -0.2)),
-    (0.56, 4, 17, (-0.04, -0.62, 0.18), (0.02, -0.99, 0.04), (-1.0, 0.0, -0.3), (1.0, 0.0, -0.3)),
-    (0.58, 6, 15, (-0.03, -0.70, 0.14), (0.04, -0.97, -0.24), (-1.0, 0.0, -0.4), (1.0, 0.0, -0.4)),
-    (0.66, 6, 15, (-0.03, -0.70, 0.12), (0.04, -0.96, -0.26), (-1.0, 0.0, -0.4), (1.0, 0.0, -0.4)),
-    (0.72, 4, 14, (-0.08, -0.58, 0.36), (-0.1, -0.55, 0.83), (-1.0, 0.1, -0.4), (1.0, 0.1, -0.5)),
-    (0.78, 3, 10, (-0.12, -0.50, 0.50), (-0.2, -0.45, 0.87), (-1.0, 0.3, -0.5), (1.0, 0.2, -0.7)),
+    (0.54, 3, 16, (-0.05, -0.64, 0.14), (0.0, -0.92, 0.39), (-1.0, 0.0, -0.2), (1.0, 0.0, -0.2)),
+    (0.57, 4, 22, (-0.05, -0.78, -0.02), (0.0, -1.0, 0.0), (-1.0, 0.0, -0.3), (1.0, 0.0, -0.3)),
+    (0.61, 10, 17, (0.02, -0.70, 0.02), (0.30, -0.92, -0.25), (-1.0, 0.0, -0.35), (1.0, 0.0, -0.35)),
+    (0.65, 15, 13, (0.08, -0.60, 0.06), (0.52, -0.75, -0.40), (-1.0, 0.0, -0.4), (1.0, 0.0, -0.4)),
+    (0.69, 15, 12, (0.08, -0.59, 0.06), (0.50, -0.80, -0.33), (-1.0, 0.0, -0.4), (1.0, 0.0, -0.4)),
+    (0.73, 10, 13, (0.02, -0.59, 0.34), (0.32, -0.94, 0.05), (-1.0, 0.05, -0.4), (1.0, 0.05, -0.45)),
+    (0.77, 6, 14, (-0.04, -0.58, 0.36), (0.06, -0.85, 0.52), (-1.0, 0.08, -0.4), (1.0, 0.08, -0.5)),
+    (0.81, 3, 10, (-0.12, -0.50, 0.50), (-0.2, -0.45, 0.87), (-1.0, 0.3, -0.5), (1.0, 0.2, -0.7)),
     (0.90, None),
 ]
 GRAK_WEG = {0.0: 'weich', 0.15: 'linear', 0.22: 'linear', 0.30: 'linear', 0.38: 'an', 0.44: 'linear', 0.50: 'linear',
-            0.54: 'linear', 0.56: 'linear', 0.58: 'weich', 0.66: 'weich', 0.72: 'linear', 0.78: 'weich'}
+            0.54: 'linear', 0.57: 'linear', 0.61: 'linear', 0.65: 'weich', 0.69: 'linear', 0.73: 'linear', 0.77: 'linear', 0.81: 'weich'}
 
 
 def drehe(b, achse, grad):
@@ -894,6 +896,7 @@ ST = (0, 0) + GRAK_HALT
 HK = [(k[0], ST if k[1] is None else k[1:]) for k in GRAK_HIEB]
 weg_ = {'weich': lambda s: s * s * (3 - 2 * s), 'linear': lambda s: s, 'an': lambda s: s ** 1.3}
 nh = int(round(HK[-1][0] * FPS))
+prev_e_des = None
 for i in range(nh + 1):
     t = min(i / FPS, HK[-1][0])
     j = max(j for j in range(len(HK) - 1) if HK[j][0] <= t) if t < HK[-1][0] else len(HK) - 2
@@ -909,8 +912,8 @@ for i in range(nh + 1):
     drehe('spine_01', 'Z', dreh); drehe('spine_01', 'X', vor)
     drehe('neck_01', 'X', -vor); drehe('neck_01', 'Z', -dreh * 0.7)
     ab = zweihand(PB['pelvis'].matrix.translation + Vector(R), r, pol_r, pol_l, KH=KH)
-    # Keep blade edge strictly inside torso swing plane (zero roll/twist flip around shaft!)
-    N_plane = (Matrix.Rotation(math.radians(dreh), 3, 'Z') @ Vector((1.0, 0.0, 0.0))).normalized()
+    # Keep blade edge strictly inside world sagittal YZ plane (zero roll/twist flip around shaft, even on diagonal follow-through!)
+    N_plane = Vector((1.0, 0.0, 0.0))
     M_bl = (PB['hand_r'].matrix @ H).to_3x3()
     r_arm = M_bl.col[2].xyz.normalized()
     e_cur = M_bl.col[0].xyz
@@ -918,6 +921,9 @@ for i in range(nh + 1):
     e_des = N_plane.cross(r_arm)
     if e_cur.length > 1e-4 and e_des.length > 1e-4:
         e_cur.normalize(); e_des.normalize()
+        if prev_e_des is not None and e_des.dot(prev_e_des) < 0.0:
+            e_des = -e_des
+        prev_e_des = e_des.copy()
         ang_tw = math.atan2(r_arm.dot(e_cur.cross(e_des)), max(-1.0, min(1.0, e_cur.dot(e_des))))
         g_arm = griff('r')
         PB['hand_r'].matrix = Matrix.Translation(g_arm) @ Matrix.Rotation(ang_tw, 4, r_arm) @ Matrix.Translation(-g_arm) @ PB['hand_r'].matrix
@@ -928,7 +934,7 @@ for i in range(nh + 1):
     miss('Hieb', i); MESS['Hieb']['faust'] = max(MESS['Hieb']['faust'], ab)
 BEWEGT['Hieb'] = (hieb, nh)
 
-T_AUF = 0.58
+T_AUF = 0.57
 sc.frame_set(int(round(T_AUF * FPS))); bpy.context.view_layer.update()
 dg_ = bpy.context.evaluated_depsgraph_get(); e_ = axt.evaluated_get(dg_); me_ = e_.to_mesh()
 kp = max((axt.matrix_world @ v.co for v in me_.vertices), key=lambda w: math.hypot(w.x, w.y)); e_.to_mesh_clear()

@@ -130,11 +130,11 @@ Aus `werte.json` „arena“ (Chef 02.12., 12:30, 13:14). Schlüssel wie `kapsel
 | `Goblin-Schamane` | Kapsel r 0,32 m, Länge 0,14 m, laengs, vorn 0,54 m | 1,35 m | 120°, Kopf drehen +90° | Stab (Bogen −60° bis +60°, Treffer am Anfang, 0,89 m ab Vorderkante) | goblin_shaman 18 m |
 | `Goblin-Späher` | Kapsel r 0,3 m, Länge 0,13 m, quer, vorn 0,36 m | 1,4 m | 120°, Kopf drehen +90° | – | goblin_archer 18 m |
 | `Grabhund` | Kapsel r 0,34 m, Länge 0,94 m, laengs, vorn 1,17 m | 1,35 m | 120°, Kopf drehen +90° | Biss (Linie, 0,1 m ab Vorderkante) | – |
-| `Grak` | Kapsel r 0,55 m, Länge 0,1 m, quer, vorn 0,53 m | 2,4 m | 120°, Kopf drehen +90° | große Waffe (Bogen −90° bis +90°, Treffer am Ende, 1,31 m ab Vorderkante) | – |
+| `Grak` | Kapsel r 0,58 m, Länge 0,06 m, quer, vorn 0,53 m | 2,4 m | 120°, Kopf drehen +90° | große Waffe (Bogen −90° bis +90°, Treffer am Ende, 1,67 m ab Vorderkante) | – |
 | `Grimmzahn` | Kapsel r 0,67 m, Länge 2,61 m, laengs, vorn 2,45 m | 2,45 m | 120°, Kopf drehen +90° | Biss (Linie, 0,31 m ab Vorderkante) | – |
 | `Kobold` | Kapsel r 0,29 m, Länge 0,12 m, laengs, vorn 0,37 m | 1 m | 120°, Kopf drehen +90° | Speer (Linie, 0,8 m ab Vorderkante) | – |
 | `Kobold:fell` | Kapsel r 0,29 m, Länge 0,12 m, laengs, vorn 0,37 m | 1 m | 120°, Kopf drehen +90° | Dolch (Linie, 0,6 m ab Vorderkante) | – |
-| `Krogg` | Kapsel r 0,84 m, Länge 0,55 m, quer, vorn 0,86 m | 2,75 m | 120°, Kopf drehen +90° | große Waffe (Bogen −90° bis +90°, Treffer am Ende, 1,58 m ab Vorderkante) | – |
+| `Krogg` | Kapsel r 0,58 m, Länge 1,04 m, quer, vorn 0,56 m | 2,75 m | 120°, Kopf drehen +90° | große Waffe (Bogen −90° bis +90°, Treffer am Ende, 1,91 m ab Vorderkante) | – |
 | `Riesen-Hundertfüßer` | Kapsel r 0,37 m, Länge 0,83 m, laengs, vorn 0,78 m | 0,35 m | 120°, Kopf drehen +90° | Biss (Linie, 0 m ab Vorderkante) | – |
 | `Riesenegel` | Kapsel r 0,3 m, Länge 0,43 m, laengs, vorn 0,53 m | 0,3 m | 120°, Kopf drehen +90° | Biss (Linie, 0 m ab Vorderkante) | – |
 | `Riesenfledermaus` | Kapsel r 0,26 m, Länge 1,17 m, quer, vorn 0,35 m | 0,95 m | 120°, Kopf drehen +90° | Biss (Linie, 0 m ab Vorderkante) | – |
@@ -164,6 +164,7 @@ Aus `werte.json` „arena“ (Chef 02.12., 12:30, 13:14). Schlüssel wie `kapsel
 - `ghoul`: nur eine Handlung (bite; Chef 08.11. „mehr als eine Handlung je Monsterart“)
 - `ochre_jelly`: nur eine Handlung (tongue; Chef 08.11. „mehr als eine Handlung je Monsterart“)
 
+<!-- figuren.py: Ende -->
 <!-- figuren.py: Ende -->
 
 ## Abnahmelisten der Modelle (348.11)

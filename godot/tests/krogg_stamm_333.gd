@@ -2,7 +2,7 @@
 # Wenn drehen() in ebene._zuwenden() wegen eines blockierenden Hindernisses/Stamms im Schwenk scheitert (dz < 0),
 # setzt _absetzen_zum_drehen() 1–2 kleine Ausweichschritte weg vom Hindernis bzw. quer zur Zielachse ab,
 # statt die Figur 30–37° schief stehen zu lassen. blicke_jetzt() bleibt Schnappschuss; im engen Raum greift Rollback (438).
-# Angepasst an Krogg v3e-Kapsel (r=0.84, laenge=0.55) mit legalen Startkoordinaten außerhalb des Stammes; Prüfmaß/Toleranzen unverändert.
+# Angepasst an Kroggs reale Kapsel (r=0.58, laenge=1.04, vorn=0.56); Startkoordinaten wie d9c3af9042, Prüfmaß/Toleranzen unverändert.
 # Aufruf: godot --headless --path godot --fixed-fps 30 -s res://tests/krogg_stamm_333.gd   (Exit 0 = gut)
 extends SceneTree
 
@@ -68,20 +68,20 @@ func _pruefe_fall(name_: String, k_pos: Vector2, k_blick_deg: float, h_pos: Vect
 
 
 func _pruefe_eng_rollback() -> void:
-	# Komplett umstellter Raum: acht Hindernisse dicht um Kroggs Startkapsel (v3e: r=0.84, laenge=0.55) sperren jeden Ausweichschritt -> Rollback (438) auf (p0, b0)
+	# Komplett umstellter Raum: acht Hindernisse dicht um Kroggs Startkapsel (wie d9c3af9042) sperren jeden Ausweichschritt -> Rollback (438) auf (p0, b0)
 	var e := Ebene.new(7)
 	e.fall = "kampf"
 	var h := e.neu("hero", "PARTY", "held:FIGHTER:longsword", Vector2(0.0, 3.0), -PI * 0.5)
 	var k := e.neu("krogg", "FOES", "Krogg", Vector2(0.0, 0.0), 0.0)
 	for hp: Vector2 in [
-		Vector2(-1.34, 0.0),
-		Vector2(1.34, 0.0),
-		Vector2(0.0, -1.62),
-		Vector2(0.0, 1.62),
-		Vector2(-1.05, -1.28),
-		Vector2(1.05, -1.28),
-		Vector2(-1.05, 1.28),
-		Vector2(1.05, 1.28),
+		Vector2(-1.12, 0.0),
+		Vector2(1.04, 0.0),
+		Vector2(-0.04, -1.58),
+		Vector2(-0.04, 1.58),
+		Vector2(-0.90, -1.25),
+		Vector2(0.82, -1.25),
+		Vector2(-0.90, 1.25),
+		Vector2(0.82, 1.25),
 	]:
 		e.hindernisse.append({"p": hp, "r": 0.45, "weg": true, "schuss": true, "deckung": true, "hoehe": 4.0})
 	e._letztes_ziel["krogg"] = "hero"
@@ -103,8 +103,8 @@ func _pruefe_eng_rollback() -> void:
 func _run() -> void:
 	# 1) +90° am Stamm (-4.83, -1.38, r=0.43): exakte Geometrie aus krogg_bild_check (36,6° schief, Start d_stamm=0,000 m)
 	_pruefe_fall("plus90", Vector2(-3.390399, -1.799187), 53.4, Vector2(-3.390399, 0.050925))
-	# 2) -120° am Stamm: legale Startlage fuer Krogg-v3e-Kapsel (r=0.84, laenge=0.55) ausserhalb des Stammes (wie e0cbeb71)
-	_pruefe_fall("minus120", Vector2(-4.830, -2.700), -95.0, Vector2(-3.750, -4.350))
+	# 2) -120° am Stamm: legaler Start (d_stamm=+0,026 m), 35,0° schief; Schwenk zum Helden prallt in den Stamm (wie d9c3af9042)
+	_pruefe_fall("minus120", Vector2(-4.830, -2.480), -95.0, Vector2(-3.905, -4.082))
 	# 3) Komplett enger Raum: Rollback (Regel 438)
 	_pruefe_eng_rollback()
 	print("KROGG_STAMM333 %d gut, %d Fehler" % [gut, fehler])

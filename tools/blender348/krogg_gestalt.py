@@ -23,7 +23,7 @@ random.seed(2026)
 RNG = np.random.default_rng(2026)
 
 HOEHE = 2.14
-MACE_LEN = 1.06
+MACE_LEN = 0.99
 GRIFF_Z = 0.14
 QUELLEN = []
 
@@ -426,9 +426,9 @@ def recolor_ranger_hide(src_png, out_name, cloth_hex=0x442F21, leather_hex=0x2F2
 
 
 def cape_y_fn(tu, tv, zz, y_back):
-    yy = y_back + 0.11 * tv + 0.03 * (1.0 - tv) * (1.0 - tu * tu)
-    yy += (0.008 + 0.020 * tv) * math.cos(tu * math.pi * 3.0)
-    yy += 0.035 * math.exp(-((zz - 1.08) / 0.15) ** 2)
+    yy = y_back + 0.055 * tv + 0.020 * (1.0 - tv) * (1.0 - tu * tu)
+    yy += (0.006 + 0.012 * tv) * math.cos(tu * math.pi * 3.0)
+    yy += 0.016 * math.exp(-((zz - 1.08) / 0.15) ** 2)
     return yy
 
 
@@ -719,17 +719,17 @@ crest = np.exp(-((xs0 / 0.026) ** 2)) * np.clip((ys0 + 0.010) / 0.062, 0.0, 1.0)
 X = xs0 * (1.0 + 0.28 * mid_zyg) * (1.0 - 0.18 * (snout_t ** 1.6))
 # Canine boss flare along lower sides of muzzle
 X += np.sign(xs0) * 0.010 * np.exp(-((snout_t - 0.62) / 0.30) ** 2) * np.clip((0.100 - zs0) / 0.040, 0.0, 1.0)
-# Blunt forward extension (square-ish rounded snout, clean lower cheek line)
-Y = ys0 - 0.060 * np.sqrt(snout_t + 1e-6) - 0.014 * brow_ridge + 0.030 * eye_d + 0.022 * nose_d
+# Blunt forward extension (square-ish rounded snout, clean lower cheek line, seated over brow without oversized overhang!)
+Y = ys0 - 0.032 * np.sqrt(snout_t + 1e-6) - 0.010 * brow_ridge + 0.024 * eye_d + 0.018 * nose_d
 # Gentle sloped forehead stop + deep rounded snout bridge
 fore_drop = np.clip((zs0 - 0.128) / 0.062, 0.0, 1.0) * np.clip((-ys0 + 0.035) / 0.085, 0.0, 1.0)
 muzzle_box = np.clip((0.095 - zs0) / 0.045, 0.0, 1.0) * (snout_t ** 1.2)
 Z = zs0 - 0.016 * fore_drop - 0.014 * (snout_t ** 1.4) + 0.013 * crest + 0.009 * brow_ridge - 0.004 * muzzle_box
 
-# Lift war-hood HIGHER above Krogg's brow so BOTH glowing eyes & fierce face are 100% clear!
-HOOD_ANCHOR = Vector((0.0, -0.025, 1.785))
-SK_SCALE = 1.94
-KIPP = math.radians(-2)
+# Lift war-hood cleanly onto Krogg's crown so BOTH glowing eyes & face stay 100% clear without a 30 cm snout overhang!
+HOOD_ANCHOR = Vector((0.0, 0.042, 1.805))
+SK_SCALE = 1.62
+KIPP = math.radians(-6)
 R_kipp = Matrix.Rotation(KIPP, 3, 'X')
 V_out = []
 for px, py, pz in zip(X, Y, Z):
@@ -764,30 +764,34 @@ an_ruestung(SKULL_HOOD, ARM)
 SKULL_HOOD.data.materials.clear()
 SKULL_HOOD.data.materials.append(make_tex_mat('Baerenschaedel_Mat', make_skull_bone_tex('baerenschaedel_kapuze.png', 0x625442, 0x241C14), roughness=0.96))
 
-# Full sculpted upper bear dentition matching the broader, higher war-hood jaw line!
+# Full sculpted upper bear dentition mapped to the seated war-hood maxilla jawline!
+_OLD_HA = Vector((0.0, -0.025, 1.785))
+_R_OLD_TO_NEW = Matrix.Rotation(math.radians(-4), 3, 'X')
+def _sk_t(p_old):
+    return HOOD_ANCHOR + _R_OLD_TO_NEW @ ((p_old - _OLD_HA) * (SK_SCALE / 1.94)) + Vector((0.0, 0.022, 0.0))
 for s in (-1, 1):
     # Thick curved upper bear canine fangs
-    fb_pt = Vector((s * 0.072, -0.278, 1.820))
-    pts = [fb_pt + Vector((s * 0.005 * t, 0.008 * (t ** 1.4), -0.056 * t)) for t in np.linspace(0, 1, 6)]
-    make_tube_mesh('Baerenschaedel_Fang_%s' % ('l' if s > 0 else 'r'), pts, [0.015, 0.013, 0.010, 0.0065, 0.0032, 0.0], n=7, mat=mat_bone, bone='Head', arm=ARM)
+    fb_pt = _sk_t(Vector((s * 0.072, -0.278, 1.820)))
+    pts = [fb_pt + Vector((s * 0.004 * t, 0.006 * (t ** 1.4), -0.048 * t)) for t in np.linspace(0, 1, 6)]
+    make_tube_mesh('Baerenschaedel_Fang_%s' % ('l' if s > 0 else 'r'), pts, [0.013, 0.011, 0.0085, 0.0055, 0.0028, 0.0], n=7, mat=mat_bone, bone='Head', arm=ARM)
     # 3 cheek molars/premolars tucked cleanly along maxilla jawline
-    for mi, (my, mz, mr, ml) in enumerate(((-0.232, 1.824, 0.011, 0.022), (-0.194, 1.828, 0.012, 0.024), (-0.156, 1.832, 0.011, 0.020))):
-        mp = Vector((s * (0.082 + mi * 0.009), my, mz))
+    for mi, (my, mz, mr, ml) in enumerate(((-0.232, 1.824, 0.010, 0.020), (-0.194, 1.828, 0.011, 0.021), (-0.156, 1.832, 0.010, 0.018))):
+        mp = _sk_t(Vector((s * (0.082 + mi * 0.009), my, mz)))
         make_tube_mesh('Baerenschaedel_Molar_%s_%d' % ('l' if s > 0 else 'r', mi), [mp, mp + Vector((0.0, 0.0, -ml))], [mr, mr * 0.45], n=6, mat=mat_bone, bone='Head', arm=ARM)
 # 4 upper incisors across front blunt snout rim
 for ix in (-0.042, -0.015, 0.015, 0.042):
-    ip = Vector((ix, -0.304 + abs(ix) * 0.18, 1.822))
-    make_tube_mesh('Baerenschaedel_Inc_%d' % int(ix * 1000), [ip, ip + Vector((0.0, 0.002, -0.026))], [0.0078, 0.003], n=5, mat=mat_bone, bone='Head', arm=ARM)
+    ip = _sk_t(Vector((ix, -0.304 + abs(ix) * 0.18, 1.822)))
+    make_tube_mesh('Baerenschaedel_Inc_%d' % int(ix * 1000), [ip, ip + Vector((0.0, 0.002, -0.023))], [0.0068, 0.0026], n=5, mat=mat_bone, bone='Head', arm=ARM)
 
 # Runde dunkle Bärenfell-Haube hinten (schließt lückenlos an höher gesetzten Bärenschädel an!)
 bm_h = bmesh.new(); uv_h = []; nu, nv = 18, 10; grid_h = []
 for j in range(nv):
-    tv = j / (nv - 1); zz = 2.02 - tv * 0.52
+    tv = j / (nv - 1); zz = 2.00 - tv * 0.50
     dome = math.sin(min(tv * 1.45, 1.0) * math.pi * 0.5)
-    rx = 0.080 + 0.195 * (dome ** 0.72); ry = 0.075 + 0.178 * (dome ** 0.72); row = []
+    rx = 0.075 + 0.175 * (dome ** 0.72); ry = 0.070 + 0.160 * (dome ** 0.72); row = []
     for i in range(nu):
         tu = i / (nu - 1); ang = math.radians(-22) + tu * math.radians(224)
-        row.append((bm_h.verts.new(Vector((rx * math.cos(ang), 0.062 + ry * math.sin(ang), zz))), (tu * 2.0, 1.0 - tv)))
+        row.append((bm_h.verts.new(Vector((rx * math.cos(ang), 0.055 + ry * math.sin(ang), zz))), (tu * 2.0, 1.0 - tv)))
     grid_h.append(row)
 for j in range(nv - 1):
     for i in range(nu - 1):
@@ -810,8 +814,8 @@ an_ruestung(hood_pelt, ARM); ensure_white_vcol(hood_pelt)
 for p in me_hd.polygons:
     p.use_smooth = True
 
-# Kern-Umhang + geschichtete Alpha-Scissor-Fellkarten (lückenlos, ohne Durchstich)
-Z_TOP, Z_BOT, W_TOP, W_BOT, Y_BACK = 1.58, 0.46, 0.34, 0.50, 0.165
+# Kern-Umhang + geschichtete Alpha-Scissor-Fellkarten (lückenlos, ohne Durchstich, eng am Rücken)
+Z_TOP, Z_BOT, W_TOP, W_BOT, Y_BACK = 1.58, 0.46, 0.34, 0.48, 0.130
 nu, nv = 18, 12; verts, faces, uvs, gew = [], [], [], []
 for j in range(nv):
     tv = j / (nv - 1); zz = Z_TOP - tv * (Z_TOP - Z_BOT); breit = W_TOP + (W_BOT - W_TOP) * tv
@@ -873,8 +877,8 @@ for z_l, ln_l, bn in ((1.48, 0.33, 'spine_03'), (1.24, 0.34, 'spine_02'), (1.00,
     tv = (Z_TOP - z_l) / (Z_TOP - Z_BOT); w_l = W_TOP + (W_BOT - W_TOP) * tv
     for i in range(6):
         tu0 = -1.0 + i * 0.333 - 0.05; tu1 = tu0 + 0.44; tum = 0.5 * (tu0 + tu1)
-        pts = [Vector((t_c * w_l, cape_y_fn(max(-1.0, min(1.0, t_c)), tv, z_l, Y_BACK) + 0.026, z_l + random.uniform(-0.015, 0.015))) for t_c in (tu0, tum, tu1)]
-        for v in add_fur_card_strip(bm_fc, fc_uvs, pts, Vector((tum * 0.10, 0.14, -1.0)), ln_l * random.uniform(0.90, 1.10), 0.04, 0.025, 4):
+        pts = [Vector((t_c * w_l, cape_y_fn(max(-1.0, min(1.0, t_c)), tv, z_l, Y_BACK) + 0.012, z_l + random.uniform(-0.015, 0.015))) for t_c in (tu0, tum, tu1)]
+        for v in add_fur_card_strip(bm_fc, fc_uvs, pts, Vector((tum * 0.08, 0.04, -1.0)), ln_l * random.uniform(0.90, 1.10), 0.02, 0.012, 4):
             fc_verts_bone.append((v, bn))
             fc_cape_verts.add(v)
 for side in ('l', 'r'):
@@ -991,7 +995,7 @@ if omie_mace:
     sc_m = MACE_LEN / max(float(Vm[:, 2].max() - Vm[:, 2].min()), 1e-4)
     Vm = (Vm - np.array([Vm[:, 0].mean(), Vm[:, 1].mean(), Vm[:, 2].min()])) * sc_m
     # Slim oversized handle (r=0.044 -> 0.022 m) to fit closed fist naturally while keeping brutal flanged head huge!
-    t_head = glatt(0.56, 0.78, Vm[:, 2])
+    t_head = glatt(0.53 * MACE_LEN, 0.74 * MACE_LEN, Vm[:, 2])
     xy_fac = 0.50 + 0.50 * t_head
     Vm[:, 0] *= xy_fac; Vm[:, 1] *= xy_fac
     setze(WAFFE, Vm)
@@ -1044,8 +1048,8 @@ def binde(o, a):
         o.animation_data.action_slot = a.slots[0]
 
 
-HALTUNG = (('spine_01', 'X', 7), ('spine_02', 'X', 9), ('spine_03', 'X', 7), ('neck_01', 'X', -12), ('Head', 'X', -8),
-           ('clavicle_l', 'Y', -15), ('clavicle_r', 'Y', 15), ('upperarm_l', 'Z', 10))
+HALTUNG = (('spine_01', 'X', 5), ('spine_02', 'X', 6), ('spine_03', 'X', 4), ('neck_01', 'X', -9), ('Head', 'X', -6),
+           ('clavicle_l', 'Y', -14), ('clavicle_r', 'Y', 14), ('upperarm_l', 'Z', 10))
 
 
 def haltung_q(b, achse, grad):
@@ -1314,7 +1318,8 @@ for f in range(0, nh + 1):
     sc.frame_set(f); bpy.context.view_layer.update()
     spur_h.append((f, WAFFE.matrix_world @ kopf_lok))
 weit_h = max(-e[1].y for e in spur_h)
-f_auf, kp = next((f, p) for i, (f, p) in enumerate(spur_h) if -p.y >= 0.9 * weit_h and -p.y >= (-spur_h[i + 1][1].y if i + 1 < len(spur_h) else -INF_H))
+# Trefferbild wieder beim weitesten Vorstoß (rund 0,62 s wie auf main, statt frühem 0,9*weit_h bei 0,33 s)
+f_auf, kp = max(spur_h, key=lambda e: -e[1].y)
 HIEB = [round(math.hypot(kp.x, kp.y), 3), round(f_auf / FPS, 3), round(-math.degrees(math.atan2(kp.x, -kp.y)), 1), round(kp.z, 2)]
 print('HIEB Aufschlag Bild %d (%.2f s von %.2f s): Kopf %.2f m vor, %.0f Grad, %.2f m hoch' % (f_auf, f_auf / FPS, nh / FPS, HIEB[0], -HIEB[2], HIEB[3]))
 
