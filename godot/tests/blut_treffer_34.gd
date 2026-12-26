@@ -135,10 +135,13 @@ func _lauf() -> void:
 	for f in fehler.slice(0, 40):
 		print("FEHLER " + f)
 	_tabelle_schreiben()
-	print("BLUT34 %d Schläge mit Blut, davon %d ohne Berührung im Bild (Auskunft; bei %d kam die Klinge nie in die Nähe, Blut an der Brust), %d Verstöße (Zeit höchstens %d Bilder, Ort höchstens %.2f m, Berührung ab %.2f m)" % [
-			schlaege, ohne_beruehrung, klinge_fern, fehler.size(), int(T["zeit_max_bilder"]), float(T["abstand_max_m"]), kontakt_m])
 	var un: Array = ungemessen.keys()
 	un.sort()
+	var ungemessen_n: int = 0
+	for k: String in un:
+		ungemessen_n += int(ungemessen[k])
+	print("BLUT34 %d Schläge mit Blut, davon %d ohne Berührung im Bild (Auskunft; bei %d kam die Klinge nie in die Nähe, Blut an der Brust), ungemessen: %d, %d Verstöße (Zeit höchstens %d Bilder, Ort höchstens %.2f m, Berührung ab %.2f m)" % [
+			schlaege, ohne_beruehrung, klinge_fern, ungemessen_n, fehler.size(), int(T["zeit_max_bilder"]), float(T["abstand_max_m"]), kontakt_m])
 	print("BLUT34 Blut ohne messbare Waffe im Bild (nicht gemessen, Auskunft): " + ", ".join(un.map(func(k: String) -> String: return "%s %d" % [k, int(ungemessen[k])])))
 	print("BLUT34 " + ("gut" if fehler.is_empty() and schlaege > 0 else "FEHLER"))
 	quit(0 if fehler.is_empty() and schlaege > 0 else 1)
@@ -252,7 +255,9 @@ func _kampf(cls: String, waffe: String, foe: String) -> void:
 			if not offen.has(id):
 				continue
 			var s: Dictionary = offen[id]
-			if fig.schlag_name != "" and s["schlag"] == "":
+			# Erst beim echten Schlagbeginn festlegen: vor dem Hieb (z. B. in Ausweichen oder Drehen_L/R)
+			# trägt fig.schlag_name noch den Namen des vorigen Schlags.
+			if not bool(s["gestartet"]) and fig.schlag_name != "":
 				s["schlag"] = fig.schlag_name
 			if not fig.lunging() and int(s["ende"]) < 0:
 				s["ende"] = bild
