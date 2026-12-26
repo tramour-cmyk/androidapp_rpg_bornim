@@ -247,7 +247,9 @@ func starte(gegner_: String, held, soeldner = null, ort := "wald", tageszeit := 
 		var sb := _als_blatt(soeldner)
 		var hinten: bool = sb.main.ranged or String(sb.get("cls", "")) == "WIZARD" or String(sb.get("cls", "")) == "CLERIC" \
 			or (sb.get("brs") is Dictionary and String(sb.brs.get("waffe", {}).get("art", "nah")) == "fern")
-		party.append(_kaempfer("merc", soeldner, soeldner_tp, Vector2i(Mars.BACK, 0) if hinten else Vector2i(Mars.FRONT, 1), skills))
+		var mf: Mars.Fighter = _kaempfer("merc", soeldner, soeldner_tp, Vector2i(Mars.BACK, 0) if hinten else Vector2i(Mars.FRONT, 1), skills)
+		if soeldner is BrsHeld: mf.hero["kleid"] = soeldner.ausruestung.duplicate(true)   # 431h: im Kampf traegt auch der Soeldner, was in seinen Plaetzen steht
+		party.append(mf)
 	var foes := gegner(gegner_, monsters, dice)
 	if int(lage.get("nr", 0)) > 0 and not foes.is_empty():
 		foes[0].monster = (foes[0].monster as Dictionary).duplicate()     # nicht die Tabelle selbst ändern
