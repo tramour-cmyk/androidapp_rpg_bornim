@@ -138,15 +138,18 @@ func _lauf() -> void:
 	h.haut_genutzt = true
 	h.beistand = 4
 	h.schildwall = true
+	m.fed = true
 	var segen: Array = (k.ui.wirkungen("hero") as Array).filter(func(e: Array) -> bool: return String(e[0]).begins_with(k.ui.SEGEN_SCHILD))
 	var stext: PackedStringArray = String(k.ui.wirk_text("hero")).split("\n")
-	_pruef(segen.size() == 4 and segen.all(func(e: Array) -> bool: return e[2] == true), "Bannschild, Arkanhaut, Beistand und Schildwall stehen als gute Wirkungen da: %d" % segen.size())
+	_pruef(segen.size() == 5 and segen.all(func(e: Array) -> bool: return e[2] == true), "Bannschild, Arkanhaut, Beistand, Schildwall und Satt stehen als gute Wirkungen da: %d" % segen.size())
+	_pruef(stext.has(Leiste.SATT[0]) and not String(k.ui.wirk_text("merc")).split("\n").has(Leiste.SATT[0]), "Satt steht mit dem Wort der Weltleiste beim Helden, nicht beim Gefährten")
 	_pruef(stext.has(Mars.ZAUBER_NAME["Z_BANN"][0]) and stext.has(Mars.ZAUBER_NAME["Z_HAUT"][0]) and stext.has("%s 4" % Mars.ZAUBER_NAME["Z_BEISTAND"][0])
 		and stext.has(Mars.HANDLUNG_NAME["H_SCHILDWALL"][0]), "der Tipp nennt sie mit dem Namen aus der Quelle, Beistand mit Runden, ohne Erklärtext")
 	h.bann_genutzt = false
 	h.haut_genutzt = false
 	h.beistand = 0
 	h.schildwall = false
+	m.fed = false
 	# (5) am Gegner ein Zeichen und „+1“; Tipp und langer Druck nennen beide Zustände
 	var w: Variant = m.find("wolf1")
 	w.status["BLEED"] = 3

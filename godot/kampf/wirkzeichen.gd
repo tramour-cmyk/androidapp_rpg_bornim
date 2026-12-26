@@ -115,6 +115,9 @@ static func zeichen(art: String) -> Array:
 		"WALL":     # zwei Schilde nebeneinander
 			return [[PackedVector2Array([Vector2(2.5, 5), Vector2(11, 5), Vector2(11, 13), Vector2(6.75, 19.5), Vector2(2.5, 13), Vector2(2.5, 5)]),
 				PackedVector2Array([Vector2(13, 5), Vector2(21.5, 5), Vector2(21.5, 13), Vector2(17.25, 19.5), Vector2(13, 13), Vector2(13, 5)])], [], []]
+		"SCHALE":     # dampfende Schale
+			return [[PackedVector2Array([Vector2(3, 12), Vector2(21, 12)]), bogen(Vector2(12, 12), 8.5, 0, 180, 14), PackedVector2Array([Vector2(8.5, 20.5), Vector2(15.5, 20.5)])],
+				[PackedVector2Array([Vector2(9, 9), Vector2(8, 7), Vector2(9.5, 5), Vector2(8.5, 3)]), PackedVector2Array([Vector2(14.5, 9), Vector2(13.5, 7), Vector2(15, 5), Vector2(14, 3)])], []]
 		"AXT":     # Axt: Stiel schräg, Blatt oben
 			return [[PackedVector2Array([Vector2(5, 21), Vector2(15.5, 7)]),
 				PackedVector2Array([Vector2(11, 8), Vector2(11.5, 4), Vector2(14.5, 2.5), Vector2(18.5, 3.5), Vector2(21.5, 7), Vector2(22, 11.5), Vector2(20, 14.5), Vector2(18.5, 11),

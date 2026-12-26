@@ -9,7 +9,8 @@
   "Z_BANN": "BANN",
   "Z_HAUT": "HAUT",
   "Z_BEISTAND": "BEISTAND",
-  "H_SCHILDWALL": "WALL"
+  "H_SCHILDWALL": "WALL",
+  "SATT": "SCHALE"
  },
  "rang": {
   "STUN": 0,

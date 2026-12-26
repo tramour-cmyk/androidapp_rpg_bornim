@@ -1780,7 +1780,8 @@ func wirk_text(id: Variant) -> String:
 		var runden: String = "" if int(e[1]) >= Mars.LASTING else " %d" % int(e[1])
 		if kenn.begins_with(SEGEN_SCHILD):     # Name aus der Quelle; einen Erklärtext gibt es dort nicht, also keinen (Bello 26.12., 14:25)
 			var was: String = kenn.trim_prefix(SEGEN_SCHILD)
-			zeilen.append("%s%s" % [(Mars.ZAUBER_NAME[was] if Mars.ZAUBER_NAME.has(was) else Mars.HANDLUNG_NAME[was])[lang], runden])
+			var namen: Array = Leiste.SATT if was == SATT else (Mars.ZAUBER_NAME[was] if Mars.ZAUBER_NAME.has(was) else Mars.HANDLUNG_NAME[was])     # Satt: das Wort der Weltleiste
+			zeilen.append("%s%s" % [namen[lang], runden])
 		elif kenn.begins_with(TRANK_SCHILD):
 			var ding: String = kenn.trim_prefix(TRANK_SCHILD)
 			var def: Dictionary = kampfort.mars.items.get(ding, {})
@@ -3527,6 +3528,7 @@ func _traenke(id: Variant) -> Array:
 ## Bannschild und Arkanhaut bis Kampfende, Beistand mit seinen Runden, Schildwall bis zum eigenen nächsten Zug; als Wirkungen
 ## [Kennung, Restrunden, gut, Zeichen]
 const SEGEN_SCHILD := "SEGEN:"
+const SATT := "SATT"
 func _segen(id: Variant) -> Array:
 	var out: Array = []
 	if not kampfort.figures.has(id):
@@ -3540,6 +3542,8 @@ func _segen(id: Variant) -> Array:
 		out.append([SEGEN_SCHILD + "Z_BEISTAND", int(f.beistand), true, Wirkzeichen.segen_zeichen("Z_BEISTAND")])
 	if f.schildwall:
 		out.append([SEGEN_SCHILD + "H_SCHILDWALL", Mars.LASTING, true, Wirkzeichen.segen_zeichen("H_SCHILDWALL")])
+	if kampfort.mars.fed and f == kampfort.mars.lead():     # satt gilt nur für den Helden, den ganzen Kampf (mars.gd _fed)
+		out.append([SEGEN_SCHILD + SATT, Mars.LASTING, true, Wirkzeichen.segen_zeichen(SATT)])
 	return out
 
 
