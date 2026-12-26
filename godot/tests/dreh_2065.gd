@@ -177,37 +177,88 @@ func _flanke(kf, g: String, fid) -> void:
 				print("  Hieb des Helden nach %.0f s nicht vorbei, gemessen wird trotzdem: %s %s %+.0f°" % [HIEB_WARTE_S, g, fid, w * seite])
 			if f.down or f.dead_at >= 0:
 				continue
+			if f.flieht or (f.fighter != null and f.fighter.fled) or not f.visible:
+				print("  %s %s: geflohen, Rest übersprungen" % [g, fid])
+				takt.halt = false
+				return
 			if _geht_noch(f):     # (b) Bello 25.12.: nicht still durchgehen; zweite Wartezeit, sonst Fehler
 				var w2 := 0
-				while _geht_noch(f) and not f.down and f.dead_at < 0 and w2 < int(FPS * GEHT_WARTE_S):
+				while _geht_noch(f) and not f.down and f.dead_at < 0 and not f.flieht and (f.fighter == null or not f.fighter.fled) and f.visible and w2 < int(FPS * GEHT_WARTE_S):
 					await _warte_bild(kf, f, steif, y_steif)
 					w2 += 1
 				var bed2 := 0
-				while f.bedroht() and not f.down and f.dead_at < 0 and bed2 < int(FPS * HIEB_WARTE_S):
+				while f.bedroht() and not f.down and f.dead_at < 0 and not f.flieht and (f.fighter == null or not f.fighter.fled) and f.visible and bed2 < int(FPS * HIEB_WARTE_S):
 					await _warte_bild(kf, f, steif, y_steif)
 					bed2 += 1
 				if f.down or f.dead_at >= 0:
 					continue
+				if f.flieht or (f.fighter != null and f.fighter.fled) or not f.visible:
+					print("  %s %s: geflohen, Rest übersprungen" % [g, fid])
+					takt.halt = false
+					return
 				if _geht_noch(f):
 					var lauf2: String = String(f.anim.current_animation) if f.anim else ""
 					geht_noch += 1
 					fehler += 1
 					print("FEHLER 2065 geht noch nach zweiter Wartezeit (%.0f s): %s %s (%s) %+.0f° neben der Achse, Bewegung %s, Gang %s" % [GEHT_WARTE_S, g, fid, f.art(), w * seite, lauf2, f.gang])
 					continue
-			var sperre_versuche := 0     # (c) Regel 438 (wie dreh_1072.gd:264–267): nur Einzelbild überspringen und 1 s neu warten, nie die Stellung per continue verwerfen
-			while f.dreh_gesperrt_bild >= Engine.get_process_frames() - 1 and sperre_versuche < SPERRE_MAX_VERSUCHE:
+			var sperre_versuche := 0     # (c) Regel 438 (wie dreh_1072.gd:260–269): nur Einzelbild überspringen und 1 s neu warten, nie die Stellung per continue verwerfen; nach jeder 1-s-Wartezeit erst warten, bis nicht gehend/drehend/bedroht (900), damit dreh_gesperrt_bild frisch ist
+			var sperre_aktiv := false
+			while true:
+				if f.down or f.dead_at >= 0:
+					break
+				if f.flieht or (f.fighter != null and f.fighter.fled) or not f.visible:
+					print("  %s %s: geflohen, Rest übersprungen" % [g, fid])
+					takt.halt = false
+					return
+				if sperre_versuche > 0:
+					var w_g := 0
+					var w_r := 0
+					var ruhe_frei := 0
+					while not f.down and f.dead_at < 0 and not f.flieht and (f.fighter == null or not f.fighter.fled) and f.visible:
+						if _geht_noch(f):
+							if w_g >= int(FPS * GEHT_WARTE_S):
+								break
+							ruhe_frei = 0
+							await _warte_bild(kf, f, steif, y_steif)
+							w_g += 1
+						elif f.bedroht() or (f.gang == "dreh" and f.tween != null and f.tween.is_running()):
+							if w_r >= int(FPS * HIEB_WARTE_S):
+								break
+							ruhe_frei = 0
+							await _warte_bild(kf, f, steif, y_steif)
+							w_r += 1
+						elif ruhe_frei < 1:     # mindestens 1 Bild ganz in Ruhe laufen lassen, damit _face_sanft() dreh_gesperrt_bild aktualisiert
+							ruhe_frei += 1
+							await _warte_bild(kf, f, steif, y_steif)
+						else:
+							break
+					if f.down or f.dead_at >= 0:
+						break
+					if f.flieht or (f.fighter != null and f.fighter.fled) or not f.visible:
+						print("  %s %s: geflohen, Rest übersprungen" % [g, fid])
+						takt.halt = false
+						return
+					if _geht_noch(f):
+						var lauf_s: String = String(f.anim.current_animation) if f.anim else ""
+						geht_noch += 1
+						fehler += 1
+						print("FEHLER 2065 geht noch nach zweiter Wartezeit (%.0f s): %s %s (%s) %+.0f° neben der Achse, Bewegung %s, Gang %s" % [GEHT_WARTE_S, g, fid, f.art(), w * seite, lauf_s, f.gang])
+						sperre_aktiv = true
+						break
+				if f.dreh_gesperrt_bild < Engine.get_process_frames() - 1:
+					break
+				if sperre_versuche >= SPERRE_MAX_VERSUCHE:
+					gesperrt_438 += 1
+					print("  Drehung gesperrt (438) nach %d s weiter aktiv (gezählt): %s %s %+.0f°" % [sperre_versuche, g, fid, w * seite])
+					sperre_aktiv = true
+					break
 				sperre_versuche += 1
 				for _sw in int(FPS):
 					await _warte_bild(kf, f, steif, y_steif)
-					if f.down or f.dead_at >= 0:
+					if f.down or f.dead_at >= 0 or f.flieht or (f.fighter != null and f.fighter.fled) or not f.visible:
 						break
-				if f.down or f.dead_at >= 0:
-					break
-			if f.down or f.dead_at >= 0:
-				continue
-			if sperre_versuche > 0 and f.dreh_gesperrt_bild >= Engine.get_process_frames() - 1:
-				gesperrt_438 += 1
-				print("  Drehung gesperrt (438) nach %d s weiter aktiv (gezählt): %s %s %+.0f°" % [sperre_versuche, g, fid, w * seite])
+			if f.down or f.dead_at >= 0 or sperre_aktiv:
 				continue
 			var ziel = f.aim if f.aim != null and is_instance_valid(f.aim) else h     # ohne Ziel: der Held, den er angriff
 			var rand: float = ziel.clearance(f.position)
