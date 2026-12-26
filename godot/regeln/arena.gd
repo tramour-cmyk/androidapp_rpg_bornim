@@ -192,7 +192,8 @@ static func form_figur(f: Mars.Fighter) -> Dictionary:
 
 
 ## Chef 20.12. („Ja, fang an“): die Form [form] (Modell [key]) für einen Helden oder Gefährten mit oder ohne Schild. Ohne Schild führt er
-## die gekauften Einhand-Hiebe P1_ statt des selbst gebauten „Hieb“ und der Schwerthiebe des Schildsatzes SS_, mit Schild nie P1_.
+## die gekauften Einhand-Hiebe P1_ statt des selbst gebauten „Hieb“ und der Schwerthiebe des Schildsatzes SS_, mit Schild nie P1_ (und
+## ohne „Hieb“, sobald SS_ da ist: sonst schlägt der alte Handhieb den Torso/Umhang bis 7,5 cm in den Schild).
 ## Formen ohne P1_ (Stab, Bogen) bleiben, wie sie sind. Gemerkt je Modell: ebene.gd _form_merk erkennt die Form am selben Objekt
 static var _form_hand := {}
 static func form_hand(key: String, form: Dictionary, schild: bool) -> Dictionary:
@@ -202,9 +203,10 @@ static func form_hand(key: String, form: Dictionary, schild: bool) -> Dictionary
 	var k := "%s|%s" % [key, schild]
 	if not _form_hand.has(k):
 		var neu := form.duplicate()
+		var hat_ss: bool = an.keys().any(func(n: String) -> bool: return n.begins_with("SS_"))
 		neu["angriffe"] = {}
 		for n: String in an:
-			if (not n.begins_with("P1_")) if schild else (n != "Hieb" and not n.begins_with("SS_")):
+			if (not n.begins_with("P1_") and (n != "Hieb" or not hat_ss)) if schild else (n != "Hieb" and not n.begins_with("SS_")):
 				neu["angriffe"][n] = an[n]
 		_form_hand[k] = neu
 	return _form_hand[k]

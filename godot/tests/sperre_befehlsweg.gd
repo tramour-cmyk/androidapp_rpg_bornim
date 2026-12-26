@@ -94,5 +94,34 @@ func _lauf() -> void:
 	pruefe("Vorschlag: Wundsegen, solange er erlaubt ist", String(gk.vorschlag_roh(held).get("tun", "")) == "Z_WUND", str(gk.vorschlag_roh(held).get("tun")))
 	gk.held_zug(held, wund)
 	pruefe("Kerbenzug: erlaubter Wundsegen heilt und kostet Mana", held.hp > hp0 and held.sp < voll, "Leben %d, dann %d; Mana %d von %d" % [hp0, held.hp, held.sp, voll])
+	# 6. Chef 26.12., 11:01: der Wundsegen wirkt zweimal je Kampf, und jeder, der heilt, übt die Heilmagie einmal; der dritte Versuch
+	# ist in Vorschlag und Kerbenzug gesperrt und übt nichts, ein Wundsegen ohne Wirkung auch nicht (Zählung wie kampfuebung.gd hoere)
+	var geuebt := func() -> int:
+		var ku := Kampfuebung.new()
+		ku.hoere({}, m)
+		var summe := 0
+		for kw: String in ku.zaehler:
+			if kw.begins_with("Heilmagie|"): summe += int(ku.zaehler[kw])
+		return summe
+	pruefe("erster Wundsegen übt Heilmagie einmal", int(geuebt.call()) == 1, "geübt %d" % int(geuebt.call()))
+	held.hp = held.max_hp
+	held.gl.kerben = kerben
+	gk.held_zug(held, wund)
+	pruefe("Wundsegen ohne Wirkung (volles Leben) übt nicht", int(geuebt.call()) == 1 and held.wund_genutzt == 1, "geübt %d, genutzt %d" % [int(geuebt.call()), held.wund_genutzt])
+	held.hp = held.max_hp / 2 - 1
+	held.sp = voll
+	held.gl.kerben = kerben
+	var hp1: int = held.hp
+	gk.held_zug(held, wund)
+	pruefe("zweiter Wundsegen heilt und übt Heilmagie zum zweiten Mal", held.hp > hp1 and int(geuebt.call()) == 2, "Leben %d, dann %d; geübt %d" % [hp1, held.hp, int(geuebt.call())])
+	held.hp = held.max_hp / 2 - 1
+	held.sp = voll
+	held.gl.kerben = kerben
+	pruefe("dritter Wundsegen ist gesperrt", m.blocked(held, "Z_WUND") != null, "genutzt %d von %d" % [held.wund_genutzt, m.wund_je_kampf()])
+	pruefe("Vorschlag: kein dritter Wundsegen", String(gk.vorschlag_roh(held).get("tun", "")) != "Z_WUND", str(gk.vorschlag_roh(held).get("tun")))
+	var hp2: int = held.hp
+	gk.held_zug(held, wund)
+	pruefe("Kerbenzug: dritter Wundsegen heilt nicht, kostet nichts und übt nicht", held.hp == hp2 and held.sp == voll and int(geuebt.call()) == 2,
+		"Leben %d, dann %d; Mana %d von %d; geübt %d" % [hp2, held.hp, held.sp, voll, int(geuebt.call())])
 	print("SPERREBEFEHLSWEG %d Fehler" % fehler)
 	quit(1 if fehler else 0)

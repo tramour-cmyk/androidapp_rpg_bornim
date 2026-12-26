@@ -329,7 +329,9 @@ class Fighter:
 	var beistand := 0
 	var trank := {}     # 2.3c: wirkende Kampftränke (Steinhaut, Berserkertrank): Regel aus werte.json „kampftraenke“ -> {runden, wirkung}
 	var bann_genutzt := false
+	var haut_genutzt := false     # Arkanhaut wirkt je Kampf einmal (werte.json: „bis Kampfende Rüstung +2“)
 	var wund_genutzt := 0     # 1292 A: so oft hat er in diesem Kampf Wundsegen gesprochen oder als Gebet geheilt
+	var gewirkt := {}     # Zauber ohne Wurf, die in diesem Kampf gewirkt haben: Kennung -> wie oft (kampfuebung.gd: Übung der Schule)
 	var naechster := 0.0
 	var abstand := false
 	var schildwall := false
@@ -384,6 +386,11 @@ class Fighter:
 
 	func spare():
 		return main_weapon() if drawn else second
+
+	## führt er gerade die zweite Waffe? Nach [drawn], nicht nach dem Vergleich der Waffen: zwei Waffen gleicher Grundform
+	## (edles und schlichtes Langschwert) sind dem Inhalt nach gleich und galten sonst beide als Hauptwaffe
+	func zweite() -> bool:
+		return drawn and second != null
 
 	func ranged() -> bool:
 		var w = weapon()
@@ -492,6 +499,7 @@ const MSG1601_GRAK := ["Die Goblins sehen ihren Hauptmann fallen und laufen.", "
 var chosen := false
 var called := 0
 var casting = null
+var zauber_treffer := ""     # Kennung des Zaubers, dessen Treffer gerade gemeldet wird (kerbe.gd _schlag: dort ist casting schon weg); "" sonst
 # 1333 (aus 1215, 930 Regel 5): wie der laufende Schlag trifft, fuer das Sterben mit Physik (kampf/ragdoll.gd STOSS): „schwer“ bei
 # Wuchtschlag, Schaedelstoss, Durchschlag und Zweihaender oder stumpfer Waffe, „schild“ beim Schildstoss; steht in der Meldung („wucht“)
 var wucht := ""
@@ -797,7 +805,7 @@ func _handlung_passt(f: Fighter, id: String) -> bool:
 	if fert == "Schild":
 		return bool(f.b.get("schild", false)) and not f.drawn
 	var w = f.weapon()
-	return BrsKampf.waffe_held(f.b, w if w != null else f.hero.main, w != null and w != f.main_weapon()) == String(fert)
+	return BrsKampf.waffe_held(f.b, w if w != null else f.hero.main, f.zweite()) == String(fert)
 
 
 ## 870.6: was früher in Würfeln des SRD rechnete (Zustände, Sammeln, Untotenzähigkeit, Schwächung, Sättigung), nach den Regelwerten
@@ -1002,7 +1010,7 @@ func aim_at(f: Fighter, s: String) -> Array:
 		return targets(f).filter(func(x): return not f.geschlagen or surprised.has(x.id))
 	if HANDLUNG_ZIEL.get(s) == "FOE":
 		return targets(f)
-	if s == "Z_BANN" and f.bann_genutzt:     # einmal je Kampf
+	if (s == "Z_BANN" and f.bann_genutzt) or (s == "Z_HAUT" and f.haut_genutzt):     # einmal je Kampf
 		return []
 	if s == "Z_WUND":     # nur, wer nicht voll ist
 		return all.filter(func(x): return x.side == f.side and x.standing() and x.hp < x.max_hp)
@@ -1177,7 +1185,7 @@ func _typ(d: Dictionary) -> String:
 func _erwartet_waffe(f: Fighter, t: Fighter) -> float:
 	var W := BrsKampf.w()
 	var w = f.weapon()
-	var gruppe := BrsKampf.waffe_held(f.b, w if w != null else f.hero.main, w != null and w != f.main_weapon())
+	var gruppe := BrsKampf.waffe_held(f.b, w if w != null else f.hero.main, f.zweite())
 	var wd: Dictionary = W["waffen"].get(gruppe, W["waffen"]["Faustkampf"])
 	var gw = wd.get("grundwert")
 	var fert := float(f.b.fert.get(gruppe, 0))
@@ -1683,16 +1691,24 @@ func _brs_wirke(f: Fighter, s: String, t) -> void:
 			var streu: float = (1.0 - st) + 2.0 * st * float(dice.randf()) if st > 0.0 and dice != null else 1.0
 			var n := mini(t.max_hp - t.hp, roundi((float(z.heilung) + float(f.b.werte.get("wille", 0))) * (1.0 + fert / 100.0) * streu))
 			t.hp += n
+			if n > 0:     # Übung nur, wenn er heilt
+				f.gewirkt[s] = int(f.gewirkt.get(s, 0)) + 1
 			if f == t:
 				_say(fmt(X.MSG72_HEALSSELF, lang, [f.name(lang), n]), f.id, t.id, 0, null, false, false, "HEAL")
 			else:
 				_say(fmt(X.MSG72_HEALS, lang, [f.name(lang), t.name(lang), n]), f.id, t.id, 0, null, false, false, "HEAL")
 		"Z_HAUT", "Z_BANN":
-			if s != "Z_BANN" or not f.bann_genutzt:     # Bannschild einmal je Kampf (aim_at): ein zweiter zählt nichts dazu
+			var erstmal: bool = not (f.bann_genutzt if s == "Z_BANN" else f.haut_genutzt)     # Bannschild und Arkanhaut zählen nur einmal je Kampf (aim_at): ein zweiter zählt nichts dazu und übt nicht
+			if erstmal:
 				f.schutz += float(z.ruestung) * (1.0 + fert * float(k["ruestungsfertigkeit_im_abzug_je_punkt"]))
+				f.gewirkt[s] = int(f.gewirkt.get(s, 0)) + 1
 			if s == "Z_BANN":
 				f.bann_genutzt = true
+			else:
+				f.haut_genutzt = true
 		"Z_BEISTAND":
+			if not f.gewirkt.has(s):     # Übung nur beim ersten Mal im Kampf
+				f.gewirkt[s] = 1
 			f.beistand = int(z.get("runden", 4))
 			_say(fmt(X.MSG72_BLESSED, lang, [f.name(lang)]), f.id, f.id)
 
@@ -2004,10 +2020,13 @@ func _drink(f: Fighter, item: String, t: Fighter) -> void:
 		_say(String(Sprache.texte.get("benutzen", {}).get("sparkDrunk", {}).get(["de", "en"][lang], "")), f.id, t.id, 0, null, false, false, "DRINK")
 		return
 	# 2.3c (Chefwort 187): Steinhaut und Berserkertrank wirken „runden“ eigene Züge lang, Wirkung nach Alchemie des Trinkers (sim.py);
-	# die Meldung ist der Text des Tranks aus dem Gegenstandskatalog (kein neuer Spieltext)
+	# die Meldung nennt, wer trinkt (X.MSG23C_TRINKT, Chef 25.12.); ohne Satz zur Regel bleibt der Text des Tranks aus dem Gegenstandskatalog
 	var dauer := _trank_dauer(item)
 	if not dauer.is_empty():
 		t.trank[String(def.brs)] = {"runden": int(dauer.runden), "wirkung": _trank_wirkung(f)}
+		if X.MSG23C_TRINKT.has(String(def.brs)):
+			_say(fmt(X.MSG23C_TRINKT[String(def.brs)], lang, [t.name(lang), [def.de, def.en][lang]]), f.id, t.id, 0, null, false, false, "DRINK")
+			return
 		Sprache.lade()
 		_say(String(Sprache.texte.get("dinge", {}).get(item, {}).get("info", {}).get(["de", "en"][lang], "")), f.id, t.id, 0, null, false, false, "DRINK")
 		return
@@ -2062,6 +2081,8 @@ func _traenke_zaehlen(f: Fighter) -> void:
 		f.trank[regel].runden = int(f.trank[regel].runden) - 1
 		if int(f.trank[regel].runden) <= 0:
 			f.trank.erase(regel)
+			if X.MSG23C_ENDET.has(String(regel)):
+				_say(fmt(X.MSG23C_ENDET[String(regel)], lang, [f.name(lang)]), f.id, f.id, 0, null, false, false, "STATUS")
 
 
 ## 935 (alt Battle.useItem BOMB; gegenstaende.json: „ein Wurfgeschoss, das immer trifft“): der Wurf trifft immer; Schaden nach dem
@@ -2125,7 +2146,7 @@ func _waffe_schwer(f: Fighter, with_weapon: Variant) -> bool:
 	var wsheet: Variant = w if w != null else (f.hero.main if f.hero != null else null)
 	if wsheet == null:
 		return false
-	return BrsKampf.waffe_held(f.b, wsheet, w != null and w != f.main_weapon()) in WAFFEN_SCHWER
+	return BrsKampf.waffe_held(f.b, wsheet, f.zweite() if with_weapon == null else w != f.main_weapon()) in WAFFEN_SCHWER
 
 
 ## 296.2: a status on [t] for [turns] of its turns, as in the old fight: a hero may resist with a save, his tenacity or
@@ -2507,7 +2528,7 @@ func _perfect_answer(t: Fighter, foe: Fighter, info: Array) -> void:
 	var art := ""
 	if t.hero != null:
 		var w = t.weapon()
-		var gruppe := BrsKampf.waffe_held(t.b, w if w != null else t.hero.main, w != null and w != t.main_weapon())
+		var gruppe := BrsKampf.waffe_held(t.b, w if w != null else t.hero.main, t.zweite())
 		var nah := String(BrsKampf.w()["waffen"].get(gruppe, {}).get("art", "nah")) == "nah" and gruppe != "Faustkampf"
 		if not nah and ("Z_FUNKEN" in t.zauber or "Z_ARKAN" in t.zauber):
 			art = "FLAMMEN"
@@ -3037,6 +3058,8 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 	}
 	if hinterhalt_jetzt:
 		e["hinterhalt"] = true
+	if zauber_treffer != "":     # kampfuebung.gd: der Treffer übt die Schule des Zaubers, nicht die Waffe
+		e["zauber"] = zauber_treffer
 	if cue == "DRINK" and trank_jetzt != "":     # Samuel 14.12.: welcher Trank (das Bild zeigt die Flasche in seiner Farbe)
 		e["item"] = trank_jetzt
 	# 438a, F10 (Chef 13.12., 12:20: kein „daneben“): ein Fehlwurf gegen einen Helden nennt seinen Ausgang (fehl_art): Ausweichen,
@@ -3074,6 +3097,8 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 			e["blicke"] = ebene.blicke_jetzt(true)
 			if not ebene.blicke_gesperrt.is_empty():
 				e["blicke_gesperrt"] = ebene.blicke_gesperrt.duplicate()
+			if not ebene.angreifer_von.is_empty():
+				e["angreifer_von"] = ebene.angreifer_von.duplicate()
 	if kerbe and gk != null:     # 930.7: die Kerben der Gruppe, wie sie mit dieser Meldung stehen (kampf/kerbbild.gd)
 		e["gl"] = gk.bild()
 	_log.append(e)
@@ -3124,7 +3149,7 @@ func fehl_art(id: String, roll: Variant, cue := "") -> String:
 		return "Ausweichen"
 	var ft2: Variant = find(id)
 	var wt2: Variant = ft2.weapon()
-	var tw2 := BrsKampf.waffe_held(ft2.b, wt2 if wt2 != null else ft2.hero.main, wt2 != null and wt2 != ft2.main_weapon())
+	var tw2 := BrsKampf.waffe_held(ft2.b, wt2 if wt2 != null else ft2.hero.main, ft2.zweite())
 	if an != "Schild":     # Regel 23 (Chef 15.12., 19:16 „90b.“): der Fehlschlag wird im Verhältnis Ausweichwert zu Paradewert aufgeteilt
 		var ws2: Variant = wt2 if wt2 != null else ft2.hero.main
 		var pw := BrsKampf.parade_bild_wert(ft2.b, tw2, String(ws2.get("id", "")) if ws2 is Dictionary else "")
@@ -3172,7 +3197,7 @@ func abwehr_name(id: String) -> String:
 	if t == null or t.hero == null or (t.b as Dictionary).is_empty():
 		return ""
 	var wt = t.weapon()
-	var tw := BrsKampf.waffe_held(t.b, wt if wt != null else t.hero.main, wt != null and wt != t.main_weapon())
+	var tw := BrsKampf.waffe_held(t.b, wt if wt != null else t.hero.main, t.zweite())
 	var nm := String(BrsKampf.held_abwehr(t.b, "nah", tw, not t.drawn)[0])
 	var ws: Variant = wt if wt != null else t.hero.main
 	if nm == "Ausweichen" and BrsKampf.parade_bild_wert(t.b, tw, String(ws.get("id", "")) if ws is Dictionary else "") > 0.0:     # Regel 23: wer eine Nahkampfwaffe führt, pariert anteilig (fehl_art)
@@ -3215,10 +3240,10 @@ func _brs_waffe(f: Fighter, t: Fighter, advantage: bool, cover: bool, with_weapo
 	var wsheet: Dictionary = w if w != null else f.hero.main
 	var W := BrsKampf.w()
 	var k: Dictionary = W["kampf"]
-	var gruppe := BrsKampf.waffe_held(f.b, wsheet, w != null and w != f.main_weapon())     # 870.2: Haupt- aus dem Kampfblatt
+	var zweite: bool = f.zweite() if with_weapon == null else w != f.main_weapon()
+	var gruppe := BrsKampf.waffe_held(f.b, wsheet, zweite)     # 870.2: Haupt- aus dem Kampfblatt
 	var wd: Dictionary = W["waffen"].get(gruppe, W["waffen"]["Faustkampf"])
 	var gw = wd.get("grundwert")
-	var zweite: bool = w != null and w != f.main_weapon()
 	var grund := float(wd["schaden"]) * (1.0 if zweite else float(f.b.get("waffe_faktor", 1.0))) + (float(f.b.werte.get(gw, 0)) if gw != null else 0.0)     # 870.6: Güte
 	var bonus := _brs_bonus(mode, _treffer_mod(f))
 	if String(wd.get("art", "nah")) == "fern":
@@ -3387,7 +3412,7 @@ func wissen(t: Fighter, sprache: int) -> String:
 
 ## 870.5 Gegenwirkung, die vor dem Schaden greift: Zombie nach Feuer oder Licht steht nicht wieder auf
 func _vor_treffer(t: Fighter, typ) -> void:
-	if t.monster != null and art_of(t.monster) == "zombie" and String(typ) in ["feuer", "licht"]:
+	if t.monster != null and typ != null and art_of(t.monster) == "zombie" and String(typ) in ["feuer", "licht"]:
 		t.kein_zaeh = true
 
 
@@ -3482,7 +3507,7 @@ func _ueberfall() -> Dictionary:
 func _brs_auf_held(foe: Fighter, t: Fighter, intent: Dictionary, mode: int) -> Dictionary:
 	var m: Dictionary = foe.monster
 	var wt = t.weapon()
-	var tw := BrsKampf.waffe_held(t.b, wt if wt != null else t.hero.main, wt != null and wt != t.main_weapon())     # 870.2
+	var tw := BrsKampf.waffe_held(t.b, wt if wt != null else t.hero.main, t.zweite())     # 870.2
 	var in_hand := not t.drawn
 	var abw: Array = BrsKampf.held_abwehr(t.b, String(foe.b.get("art", "nah")), tw, in_hand)
 	var faktor := 1.0

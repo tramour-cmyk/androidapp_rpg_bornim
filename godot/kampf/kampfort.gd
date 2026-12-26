@@ -346,6 +346,9 @@ func _exit_tree() -> void:
 	if worker and worker.is_started():
 		ring_sem.post()
 		worker.wait_to_finish()
+	if mars != null:
+		mars.listener = Callable()
+		mars.ebene = null
 
 
 # ---------------------------------------------------------------- world: ground, light, camera, ink
@@ -1428,6 +1431,88 @@ func _fokus_ziel(d: Dictionary, sc: Vector2) -> Array:
 	return [z, c]
 
 
+## Kampfkamera im eigenen Zug (Chef 25.12., 10:21, Daumen auf „Kampfkamera im eigenen Zug, links heute, rechts Vorschau“): ist der
+## Spieler dran (kein Fokus), rahmt die Linse den Kern statt der ganzen Arena: Held, Gefährten und alle Gegner; draußen bleiben darf
+## nur, wer die Rolle draussen_rolle hat und mehr als kern_m weiter weg steht als der nächste Gegner. Der Kernkasten (Kapseln mit
+## Dicke, Fuß, Scheitel) füllt höchstens rahmen_breite der Szene, seine Oberkante liegt unter Namensleiste und Ansage, seine
+## Unterkante über „unten“. Nie weiter als die Grundstellung. Zahlen: daten/kampfkamera.json „eigen“. Gibt [Zoom, Mitte Nahebene].
+var kern_z := 1.0     # Zoom der Kern-Rahmung über der Grundstellung
+var kern_draussen: Array = []     # Kennungen, die die Kern-Rahmung draußen lässt (Tests: sie dürfen im eigenen Zug über den Rand ragen)
+var weit_z := 1.0     # Ziel-Zoom, wenn die Kamera weit steht (Kern-Rahmung mal Kneifen des Spielers)
+var _kern: Array = []
+
+func _eigen_ziel(d: Dictionary, sc: Vector2) -> Array:
+	var e: Dictionary = d.get("eigen", {})
+	var sp: Dictionary = d.get("spieler", {})
+	var held: Figur = figures.get("hero")
+	if not bool(e.get("an", false)) or held == null or not held.visible or held.dead_at >= 0:
+		kern_z = 1.0
+		kern_draussen = []
+		_kern = []
+		return [spieler_z, sc]
+	# die Rahmung gilt weiter, solange die neu gerechnete um weniger als ruhe_anteil abweicht (Zoom, Mitte in Szenenbreiten): wer auf
+	# der Stelle atmet oder sich umsieht, bewegt die Linse nicht
+	var neu := _kern_rechnen(e, held, sc)
+	var ruhe: float = float(e.get("ruhe_anteil", 0.0))
+	var breite: float = scene_rect().size.x * base_size / get_viewport().get_visible_rect().size.y
+	if _kern.is_empty() or neu[2] != _kern[2] or absf(float(neu[0]) / float(_kern[0]) - 1.0) > ruhe or (neu[1] as Vector2).distance_to(_kern[1]) > ruhe * breite:
+		_kern = neu
+	kern_z = float(_kern[0])
+	kern_draussen = _kern[2]
+	var z := clampf(kern_z * spieler_z, float(sp.get("zoom_min", 0.8)), maxf(float(sp.get("zoom_max", 2.0)), kern_z))
+	return [z, _kern[1]]
+
+
+func _kern_rechnen(e: Dictionary, held: Figur, sc: Vector2) -> Array:
+	var d_nah := INF
+	for fig: Figur in figures.values():
+		if fig.visible and fig.dead_at < 0 and fig.fighter.side != "PARTY":
+			d_nah = minf(d_nah, Vector2(fig.position.x - held.position.x, fig.position.z - held.position.z).length())
+	var vs := get_viewport().get_visible_rect().size
+	var per := base_size / vs.y
+	var mn := Vector2(INF, INF)
+	var mx := Vector2(-INF, -INF)
+	var raus: Array = []
+	var zahl := 0
+	for id: Variant in figures:
+		var fig: Figur = figures[id]
+		if not fig.visible or fig.dead_at >= 0:
+			continue
+		zahl += 1
+		var ab: float = Vector2(fig.position.x - held.position.x, fig.position.z - held.position.z).length()
+		if fig.fighter.side != "PARTY" and ab > d_nah + float(e.get("kern_m", INF)) and Arena.rollen(fig.fighter).has(String(e.get("draussen_rolle", ""))):
+			raus.append(id)
+			continue
+		var qs: Array = [_near_of(fig.position), _near_of(Vector3(fig.position.x, fig.head().y, fig.position.z))]
+		var kaps: Array = fig.kapseln()
+		if kaps.is_empty():     # Ersatzfigur ohne Gerüst (Bau ohne Kaufmodelle): Breite als Anteil der Höhe, wie abstand_567 den Körper misst
+			var halb: float = (qs[1].y - qs[0].y) * float(e.get("ohne_kapseln_vier" if Figur.vier(fig.fighter) else "ohne_kapseln", 0.0))
+			qs.append(qs[0] - Vector2(halb, 0.0))
+			qs.append(qs[0] + Vector2(halb, 0.0))
+		for kp: Array in kaps:
+			for q: Vector3 in [kp[0], kp[1]]:
+				var nq := _near_of(q)
+				# Dicke im Maß des Bildrands (m_per_dp, wie _rand_kamera und rand_2071), so wie die abgenommene Vorschau gemessen hat
+				var rr: float = float(kp[2]) / m_per_dp(q) * (vs.x / 412.0) * per
+				qs.append(nq - Vector2(rr, rr))
+				qs.append(nq + Vector2(rr, rr))
+		for q2: Vector2 in qs:
+			mn = mn.min(q2)
+			mx = mx.max(q2)
+	var sz := scene_rect().size * per
+	var box := (mx - mn).max(Vector2(0.0001, 0.0001))
+	# Platz oben (dp am Schirm): Namensleiste, ab leiste_zwei_ab Figuren zweizeilig, und die Ansage mit Balken über dem obersten Scheitel
+	var leiste: float = float(e.get("leiste_zwei_dp", 0.0)) if zahl >= int(e.get("leiste_zwei_ab", 99)) else float(e.get("leiste_dp", 0.0))
+	var oben: float = (leiste + float(e.get("ansage_dp", 0.0))) * (vs.x / 412.0) * per
+	var z_frei := maxf(minf(float(e.get("rahmen_breite", 1.0)) * sz.x / box.x, (float(e.get("unten", 1.0)) * sz.y - oben) / box.y), 1.0)
+	# stehen alle dicht beieinander, bleibt die Linse bei zoom_max (nicht näher als die abgenommene Vorschau); der Kasten rückt dann
+	# um die halbe frei gewordene Höhe tiefer
+	var z := minf(z_frei, maxf(float(e.get("zoom_max", INF)), 1.0))
+	oben += box.y * (z_frei - z) / 2.0
+	# waagerecht mittig, die Oberkante des Kastens genau unter dem Platz oben (auf der Nahebene liegt oben bei größerem y)
+	return [z, Vector2((mn.x + mx.x) / 2.0, mx.y - (sz.y / 2.0 - oben) / z) if z > 1.0 else sc, raus]
+
+
 func _fokus_kamera(dt: float) -> void:
 	if cam == null:
 		return
@@ -1439,6 +1524,9 @@ func _fokus_kamera(dt: float) -> void:
 	if fokus_c == Vector2.INF:
 		fokus_c = sc
 	var an := bool(d.get("an", true))
+	if not fokus.is_empty() and not is_nan(_vor_marke):     # eine Handlung beginnt: der Tipp auf die Randmarke galt nur für diesen Zug
+		spieler_z = _vor_marke
+		_vor_marke = NAN
 	var nah: Dictionary = d.get("nah", {})
 	var dr: Dictionary = d.get("dreh", {})
 	# Drehung: im Zug des Spielers sein Winkel, bei einer Handlung der gerechnete Blick (Teil 2)
@@ -1463,7 +1551,8 @@ func _fokus_kamera(dt: float) -> void:
 		_g_dreh = dreh_ziel
 		_vg_dreh = 0.0
 	_drehen_anwenden()
-	var ziel: Array = [spieler_z if an else 1.0, sc]
+	var ziel: Array = _eigen_ziel(d, sc) if an else [1.0, sc]
+	weit_z = float(ziel[0])
 	if an and not fokus.is_empty() and not verhuellt:
 		ziel = _fokus_ziel(nah, sc)
 	var tau: float = float(nah.get("hin_s", 0.35) if not fokus.is_empty() else nah.get("zurueck_s", 0.6))
@@ -1487,9 +1576,9 @@ func _fokus_kamera(dt: float) -> void:
 	var ry := _feder(fokus_c.y, cz.y, _v_c.y, tau, dt)
 	fokus_c = Vector2(rx[0], ry[0])
 	_v_c = Vector2(rx[1], ry[1])
-	if fokus.is_empty() and absf(fokus_z - float(ziel[0])) < 0.002 * float(ziel[0]) and absf(_v_z) < 0.01:
+	if fokus.is_empty() and absf(fokus_z - float(ziel[0])) < 0.002 * float(ziel[0]) and absf(_v_z) < 0.01 and fokus_c.distance_to(ziel[1]) < per:
 		fokus_z = float(ziel[0])
-		fokus_c = sc
+		fokus_c = ziel[1]
 		_v_z = 0.0
 		_v_c = Vector2.ZERO
 		_g_z = fokus_z
@@ -1612,13 +1701,25 @@ func kamera_drehen(grad: float) -> void:
 
 
 func kamera_kneifen(faktor: float) -> void:
+	_vor_marke = NAN     # von Hand gekniffen: der Wille des Spielers gilt weiter, nichts wird zurückgestellt
 	var sp: Dictionary = kamera_daten().get("spieler", {})
-	spieler_z = clampf(spieler_z * faktor, float(sp.get("zoom_min", 0.8)), float(sp.get("zoom_max", 2.0)))
+	# die Grenzen gelten für den Zoom über der Grundstellung, also samt der Kern-Rahmung des eigenen Zugs (kern_z)
+	spieler_z = clampf(spieler_z * faktor, float(sp.get("zoom_min", 0.8)) / kern_z, maxf(float(sp.get("zoom_max", 2.0)) / kern_z, 1.0))
+
+
+## Tipp auf eine Randmarke (kampf_ui): die Linse fährt auf die Grundstellung auf, dort steht jede Figur im Bild. Das gilt nur für
+## den laufenden Zug: mit der nächsten Handlung stellt _fokus_kamera den Zoom des Spielers von vorher wieder her, der nächste
+## eigene Zug rahmt wieder den Kern. Kneift der Spieler danach von Hand, bleibt sein Zoom (kamera_kneifen).
+var _vor_marke := NAN
+func kamera_auf_marke() -> void:
+	var vorher := spieler_z if is_nan(_vor_marke) else _vor_marke     # Doppeltipp: der Zoom vor dem ersten Tipp bleibt gemerkt
+	kamera_kneifen(1.0 / maxf(weit_z, 0.0001))
+	_vor_marke = vorher
 
 
 ## steht die Kamera still (kein Heranfahren, kein Drehen)? Für Tests und Filme, die erst dann tippen
 func kamera_ruht() -> bool:
-	return fokus.is_empty() and is_equal_approx(dreh_jetzt, dreh_spieler) and is_equal_approx(fokus_z, spieler_z if bool(kamera_daten().get("an", true)) else 1.0)
+	return fokus.is_empty() and is_equal_approx(dreh_jetzt, dreh_spieler) and is_equal_approx(fokus_z, weit_z if bool(kamera_daten().get("an", true)) else 1.0)
 
 
 ## Wo [q] (Welt) auf der Nahebene der Kamera liegt, in deren Maß (wie frustum_offset).
@@ -2175,7 +2276,9 @@ func _play_say(e: Dictionary) -> void:
 	if OS.get_environment("DBGPL") != "" and absf(clock_ms / 1000.0 - float(OS.get_environment("DBGPL"))) < 4.0:
 		print("PL %.1f actor %s cue %s text %s places %s" % [clock_ms / 1000.0, e.actor, e.cue, String(e.text).left(50), e.places])
 	var vor_gl: Dictionary = shown.get("gl", {}) if shown is Dictionary else {}
-	shown = e
+	var vor_hp: Dictionary = e.duplicate()
+	vor_hp["hp"] = before
+	shown = vor_hp
 	if ui != null:
 		ui.ring_folge(e)     # 785.12: „Gut“ allein bei Fehlschlag, Antwort der Klasse unter dem Urteil
 	# 930.7 (DESIGN-GLUT.md 8): Kerben der Meldung (Blitz, Verstreichen, Vertiefen); die Stichworte des Kerbensystems ohne Zeile
@@ -2183,6 +2286,7 @@ func _play_say(e: Dictionary) -> void:
 	if ui != null and ui.kerbe != null:
 		ui.kerbe.meldung(vor_gl, e)
 	if e.text == "" and e.cue != null and String(e.cue).begins_with("KERBE_"):
+		shown = e
 		ui.refresh()
 		# 2188.4 (C, Testbuild 306.1: die Wiedergänger schlugen von ihrem Startplatz aus): die Schritte der Ebene, die mit einem
 		# Stichwort des Kerbensystems kommen, spielt das Bild jetzt (vorher fielen sie hier weg, die Figur blieb stehen)
@@ -2412,6 +2516,7 @@ func _play_say(e: Dictionary) -> void:
 		if not akt_kontakt:
 			get_tree().create_timer(lands / 1000.0).timeout.connect(zeige_cb)
 	else:
+		shown = e
 		_zeigen(e)
 	# 399.3: Klang der Meldung wie MarsSound.kt, der Treffer, wenn er im Bild landet (nur mit dem Autoload Klang der Spielfassung)
 	var klang = get_node_or_null("/root/Klang")
@@ -2453,7 +2558,8 @@ func _play_say(e: Dictionary) -> void:
 			var wt: Array = figures[actor].ebene_wehr if art in ["nah", "sprung"] and figures.has(actor) else []
 			if wt.size() >= 2 and String(wt[0]) != "" and e.hp[id] > 0 and figures[id].blockt():
 				figures[id].wehr_gegen = figures[actor]
-				figures[id].abwehr(lands, art, Vector3.INF, false, false, String(wt[0]), figures[actor].vorstoss_ab_ms)
+				var von_w: Vector3 = to_global(figures[actor].angriff_von) if figures[actor].angriff_von != Vector3.INF else figures[actor].global_position
+				figures[id].abwehr(lands, art, von_w, false, false, String(wt[0]), figures[actor].vorstoss_ab_ms)
 			if OS.get_environment("SCHAU_FEHL") != "" and target == id:
 				print("TREFFER %s -> %s: %d Schaden%s, Bild %d + %d ms" % [actor, id, was - e.hp[id], ", Streifer" if bool(e.get("streif", false)) else "", Engine.get_frames_drawn(), lands])
 			# Teil 2: beißt ein Tier einen Helden, ruckt der vom Beißer weg (sturz.json biss_ruck)
@@ -2504,7 +2610,9 @@ func _play_say(e: Dictionary) -> void:
 				print("FEHLWURF %s -> %s: Parade, Bild %d + %d ms" % [actor, id, Engine.get_frames_drawn(), lands])
 		elif target == id and _missed(e) and across:
 			# 438 (Prüfer Film r2: Klinge durch Wolf 2 ohne Treffer): wer ausweicht, ist schon weg, wenn der Hieb ankommt
-			figures[id].dodge(maxi(0, lands - AUSWEICH_VOR_MS) if lunge_ms > 0 and fx == null else lands)
+			var af_d: Variant = figures.get(actor) if actor != null else null
+			var von_d: Vector3 = (to_global(af_d.angriff_von) if af_d.angriff_von != Vector3.INF else af_d.global_position) if af_d != null else Vector3.INF
+			figures[id].dodge(maxi(0, lands - AUSWEICH_VOR_MS) if lunge_ms > 0 and fx == null else lands, "", von_d)
 			if figures.has(actor) and art == "nah":
 				figures[actor].waffe_stoppt("ausweichen", figures[id], lands)
 			if OS.get_environment("SCHAU_FEHL") != "":
@@ -2513,7 +2621,8 @@ func _play_say(e: Dictionary) -> void:
 			var wt: Array = figures[actor].ebene_wehr
 			if wt.size() >= 2 and String(wt[0]) != "" and e.hp[id] > 0 and figures[id].blockt():
 				figures[id].wehr_gegen = figures[actor]
-				figures[id].abwehr(lands, art, Vector3.INF, false, false, String(wt[0]), figures[actor].vorstoss_ab_ms)
+				var von_w: Vector3 = to_global(figures[actor].angriff_von) if figures[actor].angriff_von != Vector3.INF else figures[actor].global_position
+				figures[id].abwehr(lands, art, von_w, false, false, String(wt[0]), figures[actor].vorstoss_ab_ms)
 			if figures[id].fighter.monster == null and _ist_biss(actor, target, lunge_ms, fx):
 				figures[id].ruckt_vom_biss(lands, figures[actor].global_position, figures[actor])
 			if art == "nah":

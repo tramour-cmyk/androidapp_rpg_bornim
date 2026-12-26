@@ -490,7 +490,8 @@ func blicke_jetzt(uebernehmen := false) -> Dictionary:
 	for f: Figur in figuren:
 		b[f.id] = f.blick
 		# Schritt 4 (Chef 14.12., 15:00 „die Ebene berechnet das“): auch Gegner (mit Ansage zu deren Ziel, zuwende_ziel)
-		var nf: Figur = zuwende_ziel(f) if f.seite != "PARTY" else null     # Charlotte 15.12. (dreh_1072/2065): Gegner zum Ziel der Ansage
+		# VORRANG 3 (Testbuild 333): Held und Gefaehrten schauen nach einem feindlichen Angriff zum aktuellen Angreifer (nicht Gegner, dreh_1072/2065)
+		var nf: Figur = zuwende_ziel(f) if f.seite != "PARTY" else _angreifer_ziel(f)     # Charlotte 15.12. (dreh_1072/2065): Gegner zum Ziel der Ansage
 		if nf == null:
 			nf = _naechster_am_rand(f)
 		if nf != null:
@@ -1552,7 +1553,7 @@ func _stoss_roh(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, l
 	var sp_roh: Array = a["spitze"]
 	var leib_roh: Array = a.get("leib", [])
 	var fkey := f.kit if f.kit != "" else f.modell
-	var ab_k := 0.0 if biss else _klinge_ab(fkey)
+	var ab_k := 0.0 if biss or bool(a.get("stich", false)) else _klinge_ab(fkey)
 	if ab_k > 0.0:
 		var kl: Array = []
 		var gr: Array = []
@@ -1569,6 +1570,7 @@ func _stoss_roh(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, l
 		if not gr.is_empty():
 			sp_roh = kl
 			leib_roh = leib_roh + gr
+	if not biss:
 		var gb_roh: Array = a.get("griff_bahn", [])
 		if not gb_roh.is_empty():
 			leib_roh = leib_roh + gb_roh
@@ -2040,7 +2042,12 @@ func _ueberschossen(f: Figur, t: Figur) -> String:
 
 ## 2188.2 (d): die Ebene im Kampf. Figuren aus den Stehenden von [mars] (Punkt Arena.punkt, Modell Arena.modell), Blick aus dem
 ## letzten Stand; nach jeder Handlung die Punkte in mars.arena_punkte (bis 2188.5 schreibt kampfort.gd sie aus dem Bild nach)
-var mars: RefCounted = null
+var _mars_ref: WeakRef = null
+var mars: RefCounted:
+	get:
+		return _mars_ref.get_ref() as RefCounted if _mars_ref != null else null
+	set(v):
+		_mars_ref = weakref(v) if v != null else null
 var blicke := {}
 
 
@@ -2343,6 +2350,19 @@ func _absetzen_zum_drehen(f: Figur, t: Figur) -> int:
 ## schaut: zum Ziel seiner Ansage; ohne Ansage (vereitelt, „setzt ein“) zum letzten angesagten Ziel, solange es steht (wie das Bild,
 ## kampfort.gd Regel 2065); sonst null (dann der nächste Feind). Eine Stelle für _zuwenden und blicke_jetzt
 var _letztes_ziel := {}     # Kennung -> Kennung des letzten angesagten Ziels
+var angreifer_von: Dictionary = {}     # PARTY-Kennung -> Kennung des letzten Feinds, der diese Figur angriff
+func _angreifer_ziel(f: Figur) -> Figur:
+	var id: Variant = angreifer_von.get(f.id)
+	if id == null:
+		return null
+	var t := finde(String(id))
+	var x: Variant = mars.find(String(id)) if mars != null and t != null else null
+	if t == null or t.fort or t.seite == f.seite or (x != null and not x.standing()):
+		angreifer_von.erase(f.id)
+		return null
+	return t
+
+
 func zuwende_ziel(f: Figur) -> Figur:
 	var plan: Variant = mars.intents.get(f.id, null) if mars != null else null
 	if plan is Array and (plan[1] as Array).size() > 0:
@@ -2579,6 +2599,10 @@ func schlag(x: RefCounted, ziel: RefCounted) -> Dictionary:
 func _schlag_in(x: RefCounted, ziel: RefCounted) -> Dictionary:
 	if x == null or ziel == null:
 		return {}
+	if x.side == "FOES" and ziel.side == "PARTY":
+		angreifer_von[String(ziel.id)] = String(x.id)
+	elif x.side == "PARTY" and ziel.side == "FOES":
+		angreifer_von.erase(String(x.id))
 	# ohne _sync und ohne den Blick der Figur zu ändern: die Meldung liest nur, was die Ebene nach der letzten Handlung weiß
 	var f := finde(x.id)
 	if f == null:

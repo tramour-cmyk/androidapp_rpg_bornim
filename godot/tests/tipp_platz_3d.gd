@@ -180,6 +180,12 @@ func _lauf() -> void:
 			var d: Vector2 = [Vector2.ZERO, Vector2(0.45, 0.0), Vector2(0.2, 0.4)][i]
 			m.arena_punkte[woelfe[i].id] = a0 + d
 			kf.figures[woelfe[i].id].global_position = g0 + Vector3(d.x, 0.0, d.y)
+		# Kampfkamera im eigenen Zug (Chef 25.12., 10:21): die Linse rahmt die Figuren neu, wenn sie umgestellt werden; erst tippen,
+		# wenn sie wieder steht (Chef 14.12., 20:11, „Tests folgen der Kamera“)
+		var warten := 0
+		while warten < int(FPS) * 20 and (bool(kf.kamera_faehrt) or not kf.kamera_ruht() or warten < 3):
+			await _warte(1)
+			warten += 1
 	for karte: bool in [false, true]:
 		vs.karte = karte
 		kf.ui.refresh()

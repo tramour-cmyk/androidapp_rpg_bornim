@@ -759,7 +759,7 @@ func _gefaehrten() -> void:
 	ok("36", h3.hp < h3.max_hp, "nur einmal: der nächste Schlag trifft den Helden")
 
 
-# ---------------------------------------------------------------- Zweite Waffe nur aus dem Gepäck (Chef 08.12., 22:06 über Sokrates)
+# ---------------------------------------------------------------- Zweite Waffe: die gewählte (Chef 25.12., „B“; vorher Chef 08.12., 22:06: aus dem Gepäck)
 
 func _zweite_waffe() -> void:
 	var Aufruf = load("res://kampf/aufruf.gd")
@@ -767,11 +767,15 @@ func _zweite_waffe() -> void:
 		return {"uid": 77, "base": base, "rarity": "COMMON", "ilvl": ilvl, "guete": 0, "rolls": [], "unique": null}
 	for hk in Brs.lade()["welt"]["start"]:
 		var h := BrsHeld.fuer_spiel("Probe", "Mensch", String(hk))
-		var b: Dictionary = Aufruf.blatt(h, Aufruf.ersatzwaffe(h, []))
+		var b: Dictionary = Aufruf.blatt(h, Aufruf.ersatzwaffe(h))
 		ok("zweite", b.second == null, "Startgepäck %s: keine zweite Waffe" % hk)
 	var w := BrsHeld.fuer_spiel("Probe", "Mensch", "Wachsoldat")
-	var z = Aufruf.ersatzwaffe(w, [stueck.call("dagger"), stueck.call("leather"), stueck.call("longbow", 9), stueck.call("shortbow")])
-	ok("zweite", z != null and String(z.base) == "shortbow", "aus dem Gepäck: die erste Fernwaffe, die er führen darf (%s)" % str(z))
+	ok("zweite", Aufruf.ersatzwaffe(w) == null, "ohne Wahl keine zweite Waffe (das Spiel sucht nicht mehr im Gepäck)")
+	w.zweite = stueck.call("dagger")
+	var z = Aufruf.ersatzwaffe(w)
+	ok("zweite", z != null and String(z.base) == "dagger", "die gewählte zweite Waffe, auch gleicher Art (%s)" % str(z))
+	z = Aufruf.probe_waffe(w, [stueck.call("dagger"), stueck.call("leather"), stueck.call("longbow", 9), stueck.call("shortbow")])
+	ok("zweite", z != null and String(z.base) == "shortbow", "Probeblatt: aus dem Probegepäck die erste Fernwaffe, die er führen darf (%s)" % str(z))
 	# im Kampf: ohne zweite Waffe kein Wechsel, auch hinten nicht; Gegenstände und zurücktauschen gehen
 	var h2 := _held()
 	var m := _kampf(h2, ["wolf"])

@@ -939,7 +939,7 @@ func aktion_fern(f) -> String:
 func _waffe(f) -> Dictionary:
 	var W := BrsKampf.w()
 	var wf: Variant = f.weapon()
-	var zweite: bool = wf != null and wf != f.main_weapon()     # wie alt (Mars._brs_waffe): die gezogene Zweitwaffe mit ihrer eigenen Gruppe
+	var zweite: bool = f.zweite()     # wie alt (Mars._brs_waffe): die gezogene Zweitwaffe mit ihrer eigenen Gruppe
 	var gr := BrsKampf.waffe_held(f.b, wf if wf != null else f.hero.main, zweite)
 	var wd: Dictionary = W["waffen"].get(gr, W["waffen"]["Faustkampf"]).duplicate()
 	wd.gruppe = gr
@@ -1009,15 +1009,17 @@ func vorschlag(f, politik := "S") -> Dictionary:
 
 ## ob der Plan [p] nach der Rechnung nichts bewirkt: ein Angriff mit Trefferchance 0 (volle Deckung) oder ein Heranrücken, das
 ## keinen Schritt geht. Züge ohne Gegner als Ziel (Warten, Zauber auf sich) und zu wenig Kerben zählen nicht dazu
-func wirkungslos(f, p: Dictionary) -> bool:
+func wirkungslos(f: Variant, p: Dictionary) -> bool:
 	var t: Variant = m.by_id(String(p.get("ziel", "")))
 	if t == null or t.side == f.side or not m._ebene_an():
 		return false
 	var r := rechnung(f, p)
 	if r.has("treffer"):
 		return int((r["treffer"] as Dictionary)["chance"]) <= 0
-	if int(r["tun"]) > 0:     # übrige Zauber rechnet der alte Kampf: wirkungslos nur bei voller Deckung
-		return m.ZAUBER.has(String(p.get("tun", WAFFE))) and bool((m._ebene().treffer_lage(f, t)[1] as Dictionary).get("voll", false))
+	if int(r["tun"]) > 0:     # übrige Zauber rechnet der alte Kampf: wirkungslos nur bei voller Deckung, vom Platz nach dem Weg
+		var nach: PackedVector2Array = r["pfad"]
+		var von: Vector2 = nach[nach.size() - 1] if nach.size() > 0 else Vector2.INF
+		return m.ZAUBER.has(String(p.get("tun", WAFFE))) and bool((m._ebene().treffer_lage(f, t, von)[1] as Dictionary).get("voll", false))
 	if r.get("heran", true) == false or bool(r.get("ohne_tun", false)):
 		var weg: PackedVector2Array = r["pfad"]
 		return weg.is_empty() or weg[weg.size() - 1].distance_to(weg[0]) <= Arena.GLEICH
@@ -1033,7 +1035,7 @@ func fernzauber(c: String) -> bool:
 ## Ausweg aus dem wirkungslosen Plan [p], in dieser Reihenfolge: ein wirksamer Zauber (gegen Wölfe kein Feuer wie 705a B), ein
 ## Platz, von dem der Zug mit Trefferchance über 0 trifft, der Durchbruch; {} ohne Ausweg. Die Plätze liegen in
 ## ausweich_richtungen Richtungen (werte.json „kerbe“ „vorschlag“) um den Helden, so weit freie Felder und Kerben reichen
-func _ausweichen(f, p: Dictionary) -> Dictionary:
+func _ausweichen(f: Variant, p: Dictionary) -> Dictionary:
 	var nl := int(p.get("vertiefen", 0))
 	var t: Variant = m.by_id(String(p["ziel"]))
 	var ziele: Array = [t] + gegner().filter(func(g: RefCounted) -> bool: return g.angreifbar() and g != t)
@@ -1051,6 +1053,7 @@ func _ausweichen(f, p: Dictionary) -> Dictionary:
 	var weit := int(f.gl.frei) + int(f.gl.kerben) / maxi(1, _i("schritt"))
 	var platz := {}
 	var platz_chance := 0
+	var ohne_chance: bool = m.ZAUBER.has(tun) and tun != "Z_FUNKEN"     # Zauber ohne eigene Trefferrechnung (rechnung): der nächste Platz ohne volle Deckung
 	var durch := {}
 	var durch_chance := 0
 	for k: int in range(1, weit + 1):     # nah zuerst: bei gleicher Chance gewinnt der kürzere Weg
@@ -1064,6 +1067,9 @@ func _ausweichen(f, p: Dictionary) -> Dictionary:
 				if int(r["chance"]) > durch_chance:
 					durch_chance = int(r["chance"])
 					durch = {"tun": WARTEN, "hin": hin, "haltung": AUTO}
+			elif ohne_chance:
+				if platz.is_empty() and bool(r["reicht"]) and int(r["tun"]) > 0 and not wirkungslos(f, q):
+					platz = q
 			elif bool(r["reicht"]) and r.has("treffer") and int((r["treffer"] as Dictionary)["chance"]) > platz_chance:
 				platz_chance = int((r["treffer"] as Dictionary)["chance"])
 				platz = q
@@ -1697,7 +1703,9 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 	sch *= m._schaden_faktor(f)     # wie alt: Geschwächt, Sättigung
 	var n := int(Brs.endschaden(sch, float(t.b.ruestung), bool(info[7])))
 	m._vor_treffer(t, typ)     # 870.5: Wiedergänger bleibt nach Feuer oder Licht liegen
+	m.zauber_treffer = tun if tun != WAFFE else ""     # die Meldung trägt den Zauber (Übung der Schule)
 	m._hurt(t, n, f.id, m.treffer_zeile(f, t, n), info, true)
+	m.zauber_treffer = ""
 	if bool(info[7]) and tun == WAFFE:     # wie alt (Mars._brs_waffe): kritisch mit Klinge blutet, mit Wucht betäubt
 		var wf: Variant = f.weapon()
 		m._krit_folgen(f, t, wf if wf != null else f.hero.main)
@@ -1763,7 +1771,7 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 		bonus -= _f("ungunst")
 		faktor *= _f("offen_faktor")
 	var wt = t.weapon()
-	var tw := BrsKampf.waffe_held(t.b, wt if wt != null else t.hero.main, wt != null and wt != t.main_weapon())
+	var tw := BrsKampf.waffe_held(t.b, wt if wt != null else t.hero.main, t.zweite())
 	var abw: Array = BrsKampf.held_abwehr(t.b, String(g.b.get("art", "nah")), tw, not t.drawn)
 	bonus += _zustand_treffer(g)
 	bonus += m.groesse_bonus(g, t)     # Größe beim Treffen (Chef 10.12., 07:38)

@@ -60,6 +60,17 @@ Nur auf Zuruf (`CLAUDE.md`); wann vorschlagen (65.6) und Ablauf: `LISTE-RELEASE-
 
 Neuer Godot-Test: sperrend in `godot.yml` „Skripte pruefen“; prüft er ohne Kaufmodelle in wenigen Sekunden, auch in `godot/tests/logik.txt`.
 
+### Am Windows-Rechner (Git Bash, `C:/Bornim`)
+
+Kerntest und Typen laufen dort wie unter Linux (Rostock 25.12., `338e7cc626`); Godot liegt unter `~/godot/godot`, Python heißt `python`.
+
+- **Kerntest:** `RUNNER_TEMP="$(cygpath -m ~/rt)" tools/t logik [Muster]`. Ohne `RUNNER_TEMP` legt der Lauf `C:\home\user\rt` an. Ganz etwa 12 Minuten (gemessen 695 s, 246 Tests), mit Muster unter einer Minute. Ergebnis am Exit-Code und an der Zeile `LOGIK n gut, n rot`.
+- **Typen:** `python tools/godot/typen.py`, wenige Sekunden (gemessen 6 s), Zeile `TYPEN1268 n Fehler, …`.
+- **Zeitüberschreitung:** Der Lauf meldet den Test als `Zeit` und geht weiter, die Ausgabe des Tests fehlt dann. Seine Unterprozesse (Godot) enden erst mit dem `timeout` der Testzeile; vor einem neuen Lauf abwarten, sonst teilen sich beide die Rechenkerne. Einen solchen Test einzeln mit Muster wiederholen.
+- **Danach:** `git status` ansehen; der Import legt `.uid`-Dateien unter `godot/tests` an, die nicht in den Commit gehören.
+- **Nicht unter WSL auf dem Windows-Laufwerk:** dort braucht der ganze Kerntest 43 Minuten und läuft in Zeitüberschreitungen.
+- **Zeilenenden:** kein `sed -i` auf Dateien mit CRLF (`docs/PROJEKTPLAN.md`); `sed -b -i` oder Python mit `newline=''`, vor dem Schieben `git diff --numstat` prüfen.
+
 ### Sitzungsstart
 
 `.claude/settings.json` startet `tools/setup-session.sh --warm`: holt Godot, falls es fehlt (`~/godot/godot`, Fassung aus `godot.yml`), und bereitet im Hintergrund Daten und Import für `tools/t logik` vor (`/tmp/bornim-warm.log`). Solange `core/` da ist (bis 882.1, 870.10), legt es auch den Gradle-Spiegel für `wald_daten.sh` und `tools/pruef348/*.sh` an (Maven Central weist die Cloud mit 429 ab; 1207). Fehlt etwas: `tools/setup-session.sh` von Hand, dann `tools/t pruef`.

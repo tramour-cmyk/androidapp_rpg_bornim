@@ -17,6 +17,7 @@ var kamera: Kamera
 var licht: Licht
 var wetter: Wetter   # W3/W4 Wetter und Spuren (Quelle 10.12.)
 var ui: Steuerung
+var kein_weg: KeinWeg   # Kreuz am Tipp-Punkt, wenn es dorthin nicht geht (keinweg.gd)
 var blende: ColorRect
 var zeiten: Array = []
 var ziel_stoss := Vector2i(-1, -1)               # angetippter gesperrter Ausgang: beim Ankommen Text zeigen
@@ -69,6 +70,8 @@ func _ready() -> void:
 	add_child(kamera)
 	ui = Steuerung.new()
 	add_child(ui)
+	kein_weg = KeinWeg.new()   # vor der Blende angelegt: liegt unter ihr und dunkelt mit dem Schirm ab
+	ui.add_child(kein_weg)
 	blende = ColorRect.new()
 	blende.color = Color(0, 0, 0, 0)
 	blende.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -385,6 +388,7 @@ const NACHBARN := [Vector2i(0, -1), Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1,
 
 func _tippen(sp: Vector2) -> void:
 	if held == null: return
+	var alt := [ziel_stoss, ziel_person, held.weg.duplicate()]   # für einen Fehl-Tipp (_fehl_tipp)
 	ziel_stoss = Vector2i(-1, -1)
 	ziel_person = null
 	# 390 (Ui.touchHint: "Tippe auf Personen …, um sie direkt anzusprechen"): hin, neben sie, und ansprechen
@@ -397,18 +401,27 @@ func _tippen(sp: Vector2) -> void:
 			held.geh_zu(karte.kachel_pos(n) if n.x >= 0 else wer.position)
 		return
 	var p = kamera.boden(sp)
-	if p == null: return
+	if p == null: _fehl_tipp(sp, alt); return   # unter dem Tipp liegt kein Boden
 	var b := karte.pos_kachel(p)
 	if karte.begehbar(b):
-		held.geh_zu(p)
+		if not held.geh_zu(p): _fehl_tipp(sp, alt)   # kein Weg dorthin (WorldScreen route == null)
 		return
 	# Tuer, gesperrter Ausgang, Schild, Schlagbaum: davor stellen, dann Knopf oder Text
 	if not (karte.tuer(b) or not karte.sperrt(b).is_empty() or zeichen_lesbar(b) or brett(b) or karte.zeichen(b) in ["z", "L"] or kiste(b) != {}):   # 492 Gitter
+		_fehl_tipp(sp, alt)
 		return
 	var ziel := naechster_nachbar(b)
-	if ziel.x < 0: return
+	if ziel.x < 0: _fehl_tipp(sp, alt); return
 	ziel_stoss = b
 	held.geh_zu(karte.kachel_pos(ziel))
+
+## Fehl-Tipp (Bello 25.12., Fund Gemini): das Kreuz zeigen; am laufenden Gang ändert sich nichts. [alt] = Ziel an Tür oder Schild,
+## angetippte Person und Weg von vor dem Tipp: der Held läuft weiter zum alten Ziel und löst dort aus wie ohne den Fehl-Tipp.
+func _fehl_tipp(sp: Vector2, alt: Array) -> void:
+	ziel_stoss = alt[0]
+	ziel_person = alt[1]
+	held.weg.assign(alt[2])
+	kein_weg.zeige(sp)
 
 func naechster_nachbar(b: Vector2i) -> Vector2i:
 	var best := Vector2i(-1, -1)
@@ -827,7 +840,6 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	if probe.is_empty(): lage["leiden"] = zustand.leiden.duplicate()   # 532 (Jerry): Zustände aus dem letzten Kampf (GameState.ailments)
 	if probe.is_empty(): lage["betrunken"] = zustand.betrunken()   # 532 Metrausch wie alt (Battle.drunk): betrunken aus der Schenke in den Kampf
 	if probe.is_empty(): lage["tasche"] = tasche   # 532: die ganze Tasche (aufruf.gd starte)
-	if probe.is_empty(): lage["beutel"] = zustand.beutel   # Chef 08.12., 22:06: die zweite Waffe nur aus dem Gepäck (aufruf.gd ersatzwaffe)
 	else: lage["tasche"] = pa["tasche"]   # 1020.2 B: Tasche nach der Wahl im Reiter
 	if probe.is_empty(): lage["rauch"] = zustand.anzahl(Geschichte.SMOKE_BUNDLE)   # 494 (Jerry, D4.1): Morwens Rauchbündel gegen Krogg
 	if probe.is_empty(): lage["flaggen"] = zustand.flaggen   # 836: Hinweise einmal je Spielstand (Kampfort.flaggen, nicht kopiert)
@@ -847,7 +859,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	else: lage["platz"] = load("res://kampf/kampfort.gd").hoehlenplatz_fuer(karte, held.kachel)
 	var zeit := tageszeit() if probe.is_empty() or String(pa["zeit"]) == "" else String(pa["zeit"])   # 1020.2 B: Tageszeit nach Wahl
 	var grafik_satz := Grafik.ladepunkt(get_tree(), Sprache.aktiv() == "de")   # 698: der Kampfort ist ein Ladepunkt
-	var gestartet: bool = aufruf.starte(gegner, hw, soeldner, ort, zeit, zustand.anzahl("potion") if probe.is_empty() else 2, -1, -1, -1, beute, lage)
+	var gestartet: bool = aufruf.starte(gegner, hw, soeldner, ort, zeit, zustand.anzahl("potion") if probe.is_empty() else 2, -1, -1, int(probe_saat.call()) if probe_saat.is_valid() else -1, beute, lage)
 	# 399.3 (Jerry): Kampfmusik wie alt (300 ms), nach der Blende. 4.6 (Erfurt, Chef 22.12.: „folgt der Empfehlung“): mit einem Boss
 	# die Bossmusik (klang.gd kampfmusik); den MARS mit den Gegnern baut aufruf.starte ohne await, also im selben Bild wie bisher
 	if gestartet and aufruf.kampf != null and aufruf.kampf.mars != null: klang("kampfmusik", [aufruf.kampf.mars])
@@ -873,11 +885,13 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	Abnutzung.kampf_beginn(0, 1)   # 3.5: nichts vom vorigen Kampf
 	if gestartet and probe.is_empty() and not zustand.fertigkeiten_stand().is_empty() and aufruf.kampf != null and aufruf.kampf.mars != null:
 		uebung = Kampfuebung.new()
-		var m = aufruf.kampf.mars
-		var vorher: Callable = m.listener
+		var m_ref: WeakRef = weakref(aufruf.kampf.mars)
+		var vorher: Callable = aufruf.kampf.mars.listener
 		var daten := zustand.brs
-		m.listener = func(e):
-			uebung.hoere(e, m, daten)
+		aufruf.kampf.mars.listener = func(e: Variant) -> void:
+			var m_leb: Variant = m_ref.get_ref()
+			if m_leb != null:
+				uebung.hoere(e, m_leb, daten)
 			if vorher.is_valid(): vorher.call(e)
 	if gestartet:
 		for we in umgebung: we.environment = null
@@ -1374,6 +1388,7 @@ func weiter() -> void:
 # Szene und unter die Zeile; wer weitertippt, laesst ihn aus
 var knopf_offen: Array = []   # 1086: alle Knoepfe hintereinander (Pim: Ueberreden, Gold)
 var probe_wurf := Callable()   # Tests: fester Wurf 0–1; sonst randf()
+var probe_saat := Callable()   # Tests: Saat für die Würfel des nächsten Kampfs (tests/feste_saat.gd, Taktikspieler); sonst würfelt der Kampf frei
 func _knopf_danach() -> Array:
 	var r: Array = []
 	var i := 0
