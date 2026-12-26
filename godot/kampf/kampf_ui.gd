@@ -3183,10 +3183,10 @@ func _paket_an(id: String, st: String, fig, aktiv: Dictionary) -> bool:
 	if _paket_fx.has(key) and is_instance_valid(_paket_fx[key]):
 		return true
 	var kw: Dictionary = WirkungsVfx.kasten_werte()
-	var ref_h: float = float(kw.get("referenz_hoehe_m", 1.8))
-	var min_sc: float = float(kw.get("min_skale", 0.3))
-	var max_sc: float = float(kw.get("max_skale", 2.0))
-	var xz_f: float = float(kw.get("groesse_xz_faktor", 0.8))
+	var ref_h: float = float(kw["referenz_hoehe_m"])
+	var min_sc: float = float(kw["min_skale"])
+	var max_sc: float = float(kw["max_skale"])
+	var xz_f: float = float(kw["groesse_xz_faktor"])
 	if has_custom_sz or not has_own:
 		var fx: Node = (sz as PackedScene).instantiate()
 		var fx_name: String = TrefferFx.fuer_zustand(st)
@@ -3205,13 +3205,14 @@ func _paket_an(id: String, st: String, fig, aktiv: Dictionary) -> bool:
 		return true
 	var box_w: AABB = _koerper_kasten(fig)
 	var b_h: float = box_w.size.y
-	var b_r: float = maxf(box_w.size.x * 0.5, box_w.size.z * 0.35)
-	var b_len: float = maxf(box_w.size.z, box_w.size.x * 0.5)
+	var b_r: float = maxf(box_w.size.x * float(kw["radius_x_faktor"]), box_w.size.z * float(kw["radius_z_faktor"]))
+	var b_len: float = maxf(box_w.size.z, box_w.size.x * float(kw["laenge_x_faktor"]))
 	var c_z: float = box_w.get_center().z
 	var is_quad: bool = fig.fighter != null and Figur.vier(fig.fighter)
 	var cam: Camera3D = kampfort.get_viewport().get_camera_3d() if kampfort != null else null
-	var cam_d: float = cam.global_position.distance_to(fig.global_position) if cam != null else -1.0
-	var seed_step: int = int(WirkungsVfx.allgemein().get("seed_step", 137))
+	var allg: Dictionary = WirkungsVfx.allgemein()
+	var cam_d: float = cam.global_position.distance_to(fig.global_position) if cam != null else float((allg["entfernung"] as Dictionary)["standard_m"])
+	var seed_step: int = int(allg["seed_step"])
 	var vfx := WirkungsVfx.new()
 	fig.add_child(vfx)
 	vfx.position = Vector3.ZERO
@@ -3222,7 +3223,7 @@ func _paket_an(id: String, st: String, fig, aktiv: Dictionary) -> bool:
 
 ## Effekte, deren Zustand vorbei ist (oder deren Figur fiel), blenden weich aus und geben sich selbst frei
 func _paket_aus(aktiv: Dictionary) -> void:
-	var fallback_s: float = float(WirkungsVfx.allgemein().get("paket_aus_s", 0.5))
+	var fallback_s: float = float(WirkungsVfx.allgemein()["paket_aus_s"])
 	for key in _paket_fx.keys():
 		if aktiv.has(key):
 			continue

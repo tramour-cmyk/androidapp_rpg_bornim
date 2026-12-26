@@ -222,7 +222,7 @@ func _lauf() -> void:
 	zmt.step_dt(0.15)
 	_pruefe(is_equal_approx(zmt._suppress_w, 1.0), "bedroht=false erreicht _suppress_w=1.0")
 
-	# 7d) Review-Fix 3: Eigener Angriff (_stab_zwei / nicht-Ruhe-Anim) blendet BLIND-Geste weich aus
+	# 7d) Review-Fix 3: Eigener Angriff (_stab_zwei / lunging / Bewegung / pausierte Zauber-Haltephase)
 	fig_t.set("_stab_zwei", true)
 	zmt.step_dt(0.05)
 	_pruefe(zmt._suppress_w > 0.5 and zmt._suppress_w < 0.85, "Stab_vor (_stab_zwei) blendet weich aus (0.05 s -> %.3f)" % zmt._suppress_w)
@@ -238,6 +238,49 @@ func _lauf() -> void:
 	fig_t.set("_stab_zwei", false)
 	zmt.step_dt(0.25)
 	_pruefe(is_equal_approx(zmt._suppress_w, 1.0), "nach Stab_vor blendet BLIND-Geste wieder ein")
+
+	# 7d-2) lunging() und AnimationPlayer (laufend, pausierte Haltephase & Ruhe/Drehen)
+	fig_t.set("is_lunge", true)
+	zmt.step_dt(0.25)
+	_pruefe(zmt._suppress_w <= 0.001, "lunging() blendet BLIND-Geste komplett aus")
+	fig_t.set("is_lunge", false)
+	zmt.step_dt(0.25)
+	_pruefe(is_equal_approx(zmt._suppress_w, 1.0), "nach lunging() blendet BLIND-Geste wieder ein")
+
+	var ap_t := AnimationPlayer.new()
+	var lib_t := AnimationLibrary.new()
+	for anim_nm: String in ["Kampfstehen", "Drehen_L", "Gehen", "Wiz_Cast_Hold"]:
+		var a_clip := Animation.new()
+		a_clip.length = 1.0
+		lib_t.add_animation(anim_nm, a_clip)
+	ap_t.add_animation_library("", lib_t)
+	fig_t.add_child(ap_t)
+	fig_t.set("anim", ap_t)
+	ap_t.play("Kampfstehen")
+	zmt.step_dt(0.25)
+	_pruefe(is_equal_approx(zmt._suppress_w, 1.0), "Ruhe-Anim Kampfstehen unterdrueckt BLIND-Geste nicht")
+	ap_t.play("Drehen_L")
+	zmt.step_dt(0.25)
+	_pruefe(is_equal_approx(zmt._suppress_w, 1.0), "Drehen-Praefix unterdrueckt BLIND-Geste nicht")
+	ap_t.play("Gehen")
+	zmt.step_dt(0.25)
+	_pruefe(zmt._suppress_w <= 0.001, "Bewegung (Gehen) blendet BLIND-Geste aus")
+	ap_t.play("Kampfstehen")
+	zmt.step_dt(0.25)
+	_pruefe(is_equal_approx(zmt._suppress_w, 1.0), "zurueck in Kampfstehen blendet BLIND-Geste wieder ein")
+	# Pausierte Zauber-Haltephase wie figur.gd:5579 (current_animation == "", assigned_animation == "Wiz_Cast_Hold")
+	ap_t.play("Wiz_Cast_Hold")
+	ap_t.seek(0.25, true)
+	ap_t.pause()
+	_pruefe(String(ap_t.current_animation) == "" and String(ap_t.assigned_animation) == "Wiz_Cast_Hold", "Testaufbau: pausierte Zauber-Haltephase hat leeres current_animation + gesetztes assigned_animation")
+	zmt.step_dt(0.25)
+	_pruefe(zmt._suppress_w <= 0.001, "pausierte Zauber-Haltephase (assigned_animation) haelt BLIND-Geste komplett aus")
+	ap_t.play("Kampfstehen")
+	ap_t.pause()
+	zmt.step_dt(0.25)
+	_pruefe(is_equal_approx(zmt._suppress_w, 1.0), "pausierte Ruhe-Anim unterdrueckt BLIND-Geste nicht")
+	fig_t.set("anim", null)
+	ap_t.free()
 
 	# 7e) Review-Fix 4: Altes _exit_tree() schaltet den gemeinsamen Modifier bei Wiederkehr NICHT ab
 	var v_old := WirkungsVfx.new()
@@ -303,21 +346,79 @@ func _lauf() -> void:
 	v_st.setup("STEINHAUT", 1.8, 0.35, 0.45, false, 1, 0.0, 8.2, ov_root, null, 2)
 	v_be.setup("BERSERKER", 1.8, 0.35, 0.45, false, 2, 0.0, 8.2, ov_root, null, 2)
 	v_wa.setup("WARD", 1.8, 0.35, 0.45, false, 3, 0.0, 8.2, ov_root, null, 2)
-	v_st.step_visual(0.2); v_be.step_visual(0.2); v_wa.step_visual(0.2)
+	for _s: int in 12:
+		v_st.step_visual(0.05); v_be.step_visual(0.05); v_wa.step_visual(0.05)
 	var sh_wa: String = (ov_mi.material_overlay as ShaderMaterial).shader.resource_path if ov_mi.material_overlay is ShaderMaterial else ""
-	_pruefe(sh_wa.ends_with("vfx_bann_haut.gdshader"), "Overlay-Prioritaet bei 3 guten Wirkungen: WARD gewinnt (%s)" % sh_wa)
+	_pruefe(sh_wa.ends_with("vfx_bann_haut.gdshader"), "Overlay-Prioritaet (ST->BE->WA): WARD gewinnt (%s)" % sh_wa)
 	v_wa.stop_soft()
+	var fade_wa_mid: float = float((ov_mi.material_overlay as ShaderMaterial).get_shader_parameter("fade")) if ov_mi.material_overlay is ShaderMaterial else -1.0
+	_pruefe(fade_wa_mid > 0.9, "Nach WARD-Stopp bleibt WARD fuer weiches Ausblenden (kein harter Sprung, fade=%.3f)" % fade_wa_mid)
+	for _s2: int in 10:
+		v_st.step_visual(0.05); v_be.step_visual(0.05); v_wa.step_visual(0.05)
 	var sh_be: String = (ov_mi.material_overlay as ShaderMaterial).shader.resource_path if ov_mi.material_overlay is ShaderMaterial else ""
-	_pruefe(sh_be.ends_with("vfx_berserker_haut.gdshader"), "Nach WARD-Stopp greift sofort BERSERKER (%s)" % sh_be)
+	_pruefe(sh_be.ends_with("vfx_berserker_haut.gdshader"), "Nach weichem WARD-Ausblenden greift BERSERKER (%s)" % sh_be)
 	v_be.stop_soft()
+	for _s3: int in 10:
+		v_st.step_visual(0.05); v_be.step_visual(0.05); v_wa.step_visual(0.05)
 	var sh_st: String = (ov_mi.material_overlay as ShaderMaterial).shader.resource_path if ov_mi.material_overlay is ShaderMaterial else ""
-	_pruefe(sh_st.ends_with("vfx_stein_haut.gdshader"), "Nach BERSERKER-Stopp greift sofort STEINHAUT (%s)" % sh_st)
+	_pruefe(sh_st.ends_with("vfx_stein_haut.gdshader"), "Nach weichem BERSERKER-Ausblenden greift STEINHAUT (%s)" % sh_st)
 	v_st.stop_soft()
 	for _r: int in 40:
 		v_wa.step_visual(0.05); v_be.step_visual(0.05); v_st.step_visual(0.05)
 	_pruefe(ov_mi.material_overlay == null and not WirkungsVfx._overlay_stacks.has(ov_mi.get_instance_id()), "Nach Ende aller 3 Wirkungen material_overlay == null und 0 Rest-Stack")
-	# Auch bei gegenlaeufiger Ausblend-Reihenfolge (STEINHAUT -> BERSERKER -> WARD): 0 Rest!
+
+	# Umgekehrte Anlegereihenfolge (WARD -> BERSERKER -> STEINHAUT): WARD muss trotzdem gewinnen!
 	v_wa.queue_free(); v_be.queue_free(); v_st.queue_free()
+	var v_wa_rev := WirkungsVfx.new()
+	var v_be_rev := WirkungsVfx.new()
+	var v_st_rev := WirkungsVfx.new()
+	ov_root.add_child(v_wa_rev); ov_root.add_child(v_be_rev); ov_root.add_child(v_st_rev)
+	v_wa_rev.setup("WARD", 1.8, 0.35, 0.45, false, 11, 0.0, 8.2, ov_root, null, 2)
+	v_be_rev.setup("BERSERKER", 1.8, 0.35, 0.45, false, 12, 0.0, 8.2, ov_root, null, 2)
+	v_st_rev.setup("STEINHAUT", 1.8, 0.35, 0.45, false, 13, 0.0, 8.2, ov_root, null, 2)
+	v_wa_rev.step_visual(0.2); v_be_rev.step_visual(0.2); v_st_rev.step_visual(0.2)
+	var sh_rev_wa: String = (ov_mi.material_overlay as ShaderMaterial).shader.resource_path if ov_mi.material_overlay is ShaderMaterial else ""
+	_pruefe(sh_rev_wa.ends_with("vfx_bann_haut.gdshader"), "Overlay-Prioritaet umgekehrt (WA->BE->ST): WARD gewinnt (%s)" % sh_rev_wa)
+	v_wa_rev.stop_soft()
+	for _sr: int in 10:
+		v_wa_rev.step_visual(0.05); v_be_rev.step_visual(0.05); v_st_rev.step_visual(0.05)
+	var sh_rev_be: String = (ov_mi.material_overlay as ShaderMaterial).shader.resource_path if ov_mi.material_overlay is ShaderMaterial else ""
+	_pruefe(sh_rev_be.ends_with("vfx_berserker_haut.gdshader"), "Umgekehrt nach WARD-Ende greift BERSERKER (%s)" % sh_rev_be)
+	v_be_rev.stop_soft()
+	for _sr2: int in 10:
+		v_wa_rev.step_visual(0.05); v_be_rev.step_visual(0.05); v_st_rev.step_visual(0.05)
+	var sh_rev_st: String = (ov_mi.material_overlay as ShaderMaterial).shader.resource_path if ov_mi.material_overlay is ShaderMaterial else ""
+	_pruefe(sh_rev_st.ends_with("vfx_stein_haut.gdshader"), "Umgekehrt nach BERSERKER-Ende greift STEINHAUT (%s)" % sh_rev_st)
+	v_st_rev.stop_soft()
+	for _sr3: int in 40:
+		v_wa_rev.step_visual(0.05); v_be_rev.step_visual(0.05); v_st_rev.step_visual(0.05)
+	_pruefe(ov_mi.material_overlay == null and not WirkungsVfx._overlay_stacks.has(ov_mi.get_instance_id()), "Umgekehrt nach Ende aller 3: 0 Rest-Stack")
+
+	# Weicher Wechsel wenn STEINHAUT voll aktiv (fade=1.0) und WARD spaeter hinzukommt
+	v_wa_rev.queue_free(); v_be_rev.queue_free(); v_st_rev.queue_free()
+	var v_st_sw := WirkungsVfx.new()
+	var v_wa_sw := WirkungsVfx.new()
+	ov_root.add_child(v_st_sw)
+	v_st_sw.setup("STEINHAUT", 1.8, 0.35, 0.45, false, 21, 0.0, 8.2, ov_root, null, 2)
+	for _sw1: int in 12:
+		v_st_sw.step_visual(0.05)
+	ov_root.add_child(v_wa_sw)
+	v_wa_sw.setup("WARD", 1.8, 0.35, 0.45, false, 22, 0.0, 8.2, ov_root, null, 2)
+	v_st_sw.step_visual(0.05); v_wa_sw.step_visual(0.05)
+	var sh_sw_mid: String = (ov_mi.material_overlay as ShaderMaterial).shader.resource_path if ov_mi.material_overlay is ShaderMaterial else ""
+	var f_sw_mid: float = float((ov_mi.material_overlay as ShaderMaterial).get_shader_parameter("fade")) if ov_mi.material_overlay is ShaderMaterial else -1.0
+	_pruefe(sh_sw_mid.ends_with("vfx_stein_haut.gdshader") and f_sw_mid > 0.2 and f_sw_mid < 0.95, "Spaetes WARD blendet STEINHAUT erst weich aus (sh=%s fade=%.3f)" % [sh_sw_mid, f_sw_mid])
+	for _sw2: int in 12:
+		v_st_sw.step_visual(0.05); v_wa_sw.step_visual(0.05)
+	var sh_sw_end: String = (ov_mi.material_overlay as ShaderMaterial).shader.resource_path if ov_mi.material_overlay is ShaderMaterial else ""
+	var f_sw_end: float = float((ov_mi.material_overlay as ShaderMaterial).get_shader_parameter("fade")) if ov_mi.material_overlay is ShaderMaterial else -1.0
+	_pruefe(sh_sw_end.ends_with("vfx_bann_haut.gdshader") and f_sw_end > 0.9, "Danach blendet WARD weich auf voll ein (sh=%s fade=%.3f)" % [sh_sw_end, f_sw_end])
+	v_st_sw.stop_soft(); v_wa_sw.stop_soft()
+	for _sw3: int in 40:
+		v_st_sw.step_visual(0.05); v_wa_sw.step_visual(0.05)
+	v_st_sw.queue_free(); v_wa_sw.queue_free()
+
+	# Auch bei gegenlaeufiger Ausblend-Reihenfolge (STEINHAUT -> BERSERKER -> WARD): 0 Rest!
 	var v_st2 := WirkungsVfx.new()
 	var v_be2 := WirkungsVfx.new()
 	var v_wa2 := WirkungsVfx.new()
@@ -347,7 +448,11 @@ func _lauf() -> void:
 
 class _ThreatFig extends Node3D:
 	var is_threat: bool = false
+	var is_lunge: bool = false
 	var _stab_zwei: bool = false
 	var down: bool = false
+	var anim: AnimationPlayer = null
 	func bedroht() -> bool:
 		return is_threat
+	func lunging() -> bool:
+		return is_lunge

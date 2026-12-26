@@ -41,6 +41,8 @@ var _fade_in_s: float = 0.0
 var _fade_out_s: float = 0.0
 var _fade_done_eps: float = 0.0
 var _fade_dur_min_s: float = 0.0
+var _ov_swap_out_s: float = 0.0
+var _ov_swap_in_s: float = 0.0
 var _t: float = 0.0
 var _rng := RandomNumberGenerator.new()
 var _seed_f: float = 0.0
@@ -192,7 +194,10 @@ class ZustandModifier extends SkeletonModifier3D:
 		if "anim" in fig_node:
 			var ap_v: Variant = fig_node.get("anim")
 			if ap_v is AnimationPlayer:
-				var cur: String = String((ap_v as AnimationPlayer).current_animation)
+				var ap: AnimationPlayer = ap_v as AnimationPlayer
+				var cur: String = String(ap.current_animation)
+				if cur == "":
+					cur = String(ap.assigned_animation)
 				if cur != "":
 					if cur in _ruhe_anims:
 						return false
@@ -644,8 +649,8 @@ static func _refresh_overlay_stack(mi_id: int) -> void:
 		return
 	var best: Dictionary = {}
 	var best_stopping: bool = true
-	var best_prio: int = 1000000
-	var best_seq: int = -1
+	var best_prio: int = 0
+	var best_seq: int = 0
 	for e_v: Variant in kept:
 		var e: Dictionary = e_v as Dictionary
 		var ow: WirkungsVfx = e["owner"] as WirkungsVfx
@@ -666,8 +671,36 @@ static func _refresh_overlay_stack(mi_id: int) -> void:
 			best_stopping = stp
 			best_prio = pr
 			best_seq = sq
-	var want_mat: Material = best["mat"] as Material
-	if mi.material_overlay != want_mat:
+	var want_ow: WirkungsVfx = best["owner"] as WirkungsVfx
+	var want_mat: ShaderMaterial = best["mat"] as ShaderMaterial
+	var cur_ow_v: Variant = stack.get("cur_owner", null)
+	var cur_valid: bool = false
+	var cur_mat_old: ShaderMaterial = stack.get("cur_mat", null) as ShaderMaterial
+	if cur_ow_v != null and is_instance_valid(cur_ow_v):
+		for e_v: Variant in kept:
+			if (e_v as Dictionary).get("owner", null) == cur_ow_v:
+				cur_valid = true
+				break
+	stack["want_owner"] = want_ow
+	stack["want_mat"] = want_mat
+	if not cur_valid:
+		var had_visible: bool = cur_mat_old != null and float(cur_mat_old.get_shader_parameter("fade")) > float(allgemein()["fade_done_eps"])
+		stack["cur_owner"] = want_ow
+		stack["cur_mat"] = want_mat
+		stack["swap_w"] = UNIT_ZERO if had_visible else UNIT_ONE
+		if had_visible:
+			want_mat.set_shader_parameter("fade", UNIT_ZERO)
+		mi.material_overlay = want_mat
+		return
+	var cur_ow: WirkungsVfx = cur_ow_v as WirkungsVfx
+	if cur_ow == want_ow:
+		if mi.material_overlay != cur_mat_old:
+			mi.material_overlay = cur_mat_old
+		return
+	if cur_ow.fade * float(stack.get("swap_w", UNIT_ONE)) <= float(allgemein()["fade_done_eps"]):
+		stack["cur_owner"] = want_ow
+		stack["cur_mat"] = want_mat
+		stack["swap_w"] = UNIT_ONE
 		mi.material_overlay = want_mat
 
 
@@ -698,6 +731,8 @@ func setup(p_kind: String, p_body_h: float, p_body_r: float, p_body_len: float, 
 	_fade_out_s = float(_cfg["fade_out_s"])
 	_fade_done_eps = float(_allg["fade_done_eps"])
 	_fade_dur_min_s = float(_allg["fade_dur_min_s"])
+	_ov_swap_out_s = float(_allg["overlay_wechsel_aus_s"])
+	_ov_swap_in_s = float(_allg["overlay_wechsel_ein_s"])
 	variante = String(_cfg.get("variante", ""))
 	if variante != "" and _cfg.has(variante):
 		_vcfg = _cfg[variante] as Dictionary
@@ -823,12 +858,50 @@ func set_dim(p_dim: float) -> void:
 	_apply_fade()
 
 
+func _tick_overlay_fade(dt: float) -> void:
+	for mi_id: int in _overlay_mi_ids:
+		if not _overlay_stacks.has(mi_id):
+			continue
+		var stack: Dictionary = _overlay_stacks[mi_id] as Dictionary
+		if stack.get("cur_owner", null) != self:
+			continue
+		var mi_v: Variant = stack.get("mi", null)
+		if mi_v == null or not is_instance_valid(mi_v):
+			_overlay_stacks.erase(mi_id)
+			continue
+		var want_v: Variant = stack.get("want_owner", null)
+		var sw: float = float(stack.get("swap_w", UNIT_ONE))
+		if want_v != null and is_instance_valid(want_v) and want_v != self:
+			sw = move_toward(sw, UNIT_ZERO, dt / maxf(_ov_swap_out_s, _fade_dur_min_s))
+			stack["swap_w"] = sw
+			if sw <= _fade_done_eps:
+				var wm: ShaderMaterial = stack["want_mat"] as ShaderMaterial
+				stack["cur_owner"] = want_v
+				stack["cur_mat"] = wm
+				stack["swap_w"] = UNIT_ZERO
+				if wm != null:
+					wm.set_shader_parameter("fade", UNIT_ZERO)
+				(mi_v as MeshInstance3D).material_overlay = wm
+		else:
+			sw = move_toward(sw, UNIT_ONE, dt / maxf(_ov_swap_in_s, _fade_dur_min_s))
+			stack["swap_w"] = sw
+
+
 func _apply_fade() -> void:
 	var f: float = fade * fade * (HERMITE_A - HERMITE_B * fade) * dim
 	for m: ShaderMaterial in _mats:
 		m.set_shader_parameter("fade", f)
-	for om: ShaderMaterial in _overlay_mats:
-		om.set_shader_parameter("fade", f)
+	for i: int in _overlay_mats.size():
+		var om: ShaderMaterial = _overlay_mats[i]
+		var sw: float = UNIT_ONE
+		if i < _overlay_mi_ids.size():
+			var mi_id: int = _overlay_mi_ids[i]
+			if _overlay_stacks.has(mi_id):
+				var stack: Dictionary = _overlay_stacks[mi_id] as Dictionary
+				if stack.get("cur_owner", null) == self:
+					sw = float(stack.get("swap_w", UNIT_ONE))
+		var sw_s: float = sw * sw * (HERMITE_A - HERMITE_B * sw)
+		om.set_shader_parameter("fade", f * sw_s)
 		if _fig_ref != null and is_instance_valid(_fig_ref):
 			om.set_shader_parameter("fig_origin", _fig_ref.global_position)
 
@@ -849,6 +922,7 @@ func step_visual(dt: float) -> void:
 	_t += dt
 	var dur: float = _fade_in_s if _target_fade > fade else _fade_out_s
 	fade = move_toward(fade, _target_fade, dt / maxf(dur, _fade_dur_min_s))
+	_tick_overlay_fade(dt)
 	_apply_fade()
 	var typ: String = String(_cfg.get("typ", ""))
 	match typ:
@@ -996,7 +1070,16 @@ func _apply_body_overlay(slot: String, staerke: float) -> void:
 		om.set_shader_parameter("fade", UNIT_ZERO)
 		var mi_id: int = mi.get_instance_id()
 		if not _overlay_stacks.has(mi_id):
-			_overlay_stacks[mi_id] = {"mi": mi, "orig": mi.material_overlay, "entries": []}
+			_overlay_stacks[mi_id] = {
+				"mi": mi,
+				"orig": mi.material_overlay,
+				"entries": [],
+				"cur_owner": null,
+				"cur_mat": null,
+				"want_owner": null,
+				"want_mat": null,
+				"swap_w": UNIT_ONE,
+			}
 		var stack: Dictionary = _overlay_stacks[mi_id] as Dictionary
 		var entries: Array = stack["entries"] as Array
 		_overlay_seq += 1

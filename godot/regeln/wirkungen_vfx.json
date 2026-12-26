@@ -7,7 +7,10 @@
    "referenz_hoehe_m": 1.8,
    "min_skale": 0.3,
    "max_skale": 2.0,
-   "groesse_xz_faktor": 0.8
+   "groesse_xz_faktor": 0.8,
+   "radius_x_faktor": 0.5,
+   "radius_z_faktor": 0.35,
+   "laenge_x_faktor": 0.5
   },
   "koerper_min": {
    "h": 0.3,
@@ -31,6 +34,8 @@
   "paket_aus_s": 0.5,
   "overlay_min_aabb_m": 0.05,
   "overlay_prioritaet": ["WARD", "BERSERKER", "STEINHAUT"],
+  "overlay_wechsel_aus_s": 0.18,
+  "overlay_wechsel_ein_s": 0.22,
   "blut_stufe_1_mul": 0.58,
   "seed_step": 137,
   "extra_cull_margin_m": 4.0,
