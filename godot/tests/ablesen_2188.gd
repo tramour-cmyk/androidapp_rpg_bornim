@@ -35,7 +35,8 @@
 ## Abstand jeder stehenden Figur (Bodenpunkt) zu ihrem Punkt der Ebene (Arena.punkt, Welt über kampfort._ground) ≤ GRENZE_M; jeder
 ## Punkt in mars.arena_punkte ist der, den die Ebene zuletzt hielt (nie aus dem Bild); Seed 1 je Probekampf zweimal: gleiche Punkte.
 ## Aufruf: im Ordner godot mit --fixed-fps 30 -s res://tests/ablesen_2188.gd (Exit 0 = gut). ABLESEN_GEGENPROBE=1: im ersten
-## Kampf wird nach dem ersten Zug der Held 0,3 m versetzt, Exit 1. ABLESEN_FOES=WOLVES,RUDEL und ABLESEN_SEEDS=1,2 schränken ein.
+## Kampf wird nach dem ersten Zug der Held 0,3 m versetzt, Exit 1. ABLESEN_FOES=WOLVES,RUDEL, ABLESEN_SEEDS=1,2 sowie
+## ABLESEN_VON / ABLESEN_BIS (0-basierter halboffener Kampfbereich [von, bis), Default = alle Kämpfe) schränken ein.
 ##
 ## Kassel 24.12. (Auftrag Bello 16:44; rot bei BATS und KROGG ohne Abstandsverstoß, zwei Fehler des Tests, Belege
 ## C:\Bornim\ergebnisse\taktikspieler\ablesen-2188.md):
@@ -79,6 +80,11 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
+func _fehler(msg: String) -> void:
+	fehler.append(msg)
+	print("FEHLER " + msg)
+
+
 func _run() -> void:
 	DisplayServer.window_set_size(Vector2i(1080, 2340))
 	root.size = Vector2i(1080, 2340)
@@ -88,11 +94,25 @@ func _run() -> void:
 	var seeds := [1, 2, 3, 4, 5]
 	if OS.get_environment("ABLESEN_SEEDS") != "":
 		seeds = Array(OS.get_environment("ABLESEN_SEEDS").split(",")).map(func(x: String) -> int: return int(x))
-	for foe in foes:
+	var schritt_liste: Array = seeds + ([1] if 1 in seeds else [])
+	var gesamt: int = foes.size() * schritt_liste.size()
+	var von_env: String = OS.get_environment("ABLESEN_VON")
+	var bis_env: String = OS.get_environment("ABLESEN_BIS")
+	var von: int = clampi(int(von_env), 0, gesamt) if von_env != "" else 0
+	var bis: int = clampi(int(bis_env), von, gesamt) if bis_env != "" else gesamt
+	if von_env != "" or bis_env != "":
+		print("ABLESEN2188 Bereich %d..%d von %d Kämpfen" % [von, bis, gesamt])
+	var idx := 0
+	for foe: String in foes:
 		var erst := ""
 		var erst_grenze := false
-		for s in seeds + ([1] if 1 in seeds else []):
-			var spur: String = await _kampf(foe, s, seeds.find(s) if erst == "" or s != 1 else 0)
+		for pos: int in schritt_liste.size():
+			var cur: int = idx
+			idx += 1
+			if cur < von or cur >= bis:
+				continue
+			var s: int = int(schritt_liste[pos])
+			var spur: String = await _kampf(foe, s, seeds.find(s) if pos < seeds.size() else 0)
 			if s == 1 and erst == "":
 				erst = spur
 				erst_grenze = bildgrenze
@@ -106,7 +126,7 @@ func _run() -> void:
 				var g := mini(a.size(), b.size()) if erst_grenze or bildgrenze else maxi(a.size(), b.size())
 				var gleich := erst != "" and spur != "" and a.slice(0, g) == b.slice(0, g)
 				if not gleich:
-					fehler.append("%s Seed 1: zweiter Lauf andere Punkte" % foe)
+					_fehler("%s Seed 1: zweiter Lauf andere Punkte" % foe)
 				print("ABLESEN2188 %s Seed 1 zweimal: %s%s" % [foe, "gleiche Punkte" if gleich else "ANDERE Punkte",
 						" (Bildgrenze: %d und %d Meldungen, verglichen %d)" % [a.size(), b.size(), g] if erst_grenze or bildgrenze else ""])
 	for f in fehler.slice(0, 20):
@@ -129,7 +149,7 @@ func _kampf(foe: String, s: int, k: int) -> String:
 	p._start(s)
 	var kf = p.fight
 	if kf == null:
-		fehler.append("%s Seed %d: kein Kampf" % [foe, s])
+		_fehler("%s Seed %d: kein Kampf" % [foe, s])
 		p.queue_free()
 		return ""
 	# (a) vor dem ersten Schritt der Regeln: der Kampfort hängt erst am Ende dieses Bilds im Baum (probe.gd _start)
@@ -214,7 +234,7 @@ func _kampf(foe: String, s: int, k: int) -> String:
 		# Meldung) bleibt Fehler
 		if n - gezeigt_n >= HAENGT_BILDER:
 			print("ABLESEN2188 hängt: busy %s playing %s beats %d ring %s pause %s unterwegs %s" % [kf.busy, kf.playing, kf.beats.size(), kf.ring_open, kf.messpause, _unterwegs(kf)])
-			fehler.append("%s Seed %d: Kampf hängt, seit %d Bildern keine Meldung" % [foe, s, n - gezeigt_n])
+			_fehler("%s Seed %d: Kampf hängt, seit %d Bildern keine Meldung" % [foe, s, n - gezeigt_n])
 		else:
 			lang.append("%s S%d" % [foe, s])
 	kf.queue_free()
@@ -248,7 +268,7 @@ func _messen(kf, foe: String, s: int, zug: int, w: int, wer) -> void:
 		if d > groesster[0]:
 			groesster = [d, wo]
 		if d > GRENZE_M:
-			fehler.append("%s: %.3f m neben seinem Punkt der Ebene %s (Bild %s, %s)" % [wo, d, pk, kf._arena(fig.position),
+			_fehler("%s: %.3f m neben seinem Punkt der Ebene %s (Bild %s, %s)" % [wo, d, pk, kf._arena(fig.position),
 					"noch unterwegs" if w >= RUHE_MAX else "steht"])
 	_punkte_pruefen(kf, foe, s, zug)
 
@@ -266,4 +286,4 @@ func _punkte_pruefen(kf, foe: String, s: int, zug: int) -> void:
 		if ef == null:
 			continue
 		if not (m.arena_punkte[id] as Vector2).is_equal_approx(ef.p):
-			fehler.append("%s Seed %d Zug %d: arena_punkte[%s] = %s nicht von der Ebene (%s)" % [foe, s, zug, id, m.arena_punkte[id], ef.p if ef != null else "-"])
+			_fehler("%s Seed %d Zug %d: arena_punkte[%s] = %s nicht von der Ebene (%s)" % [foe, s, zug, id, m.arena_punkte[id], ef.p if ef != null else "-"])

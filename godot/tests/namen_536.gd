@@ -71,6 +71,7 @@ func _lauf() -> void:
 		ui._scene_input(ev)
 		tipp = ui.tip.text if ui.tip.visible else ""
 	print("Zustandsschild: %d Schilder, Tipp „%s“" % [ui.status_rects.size(), tipp])
-	if tipp != "Blutend: Schaden jede Runde, Heilung nur halb so stark.": f += 1
+	# Chef 26.12. („+3 und man tippt an und dann sieht man alles“): der Tipp nennt jetzt auch die Restrunden, weil hinter „+N“ keine Zahl mehr steht
+	if tipp != "Blutend 3: Schaden jede Runde, Heilung nur halb so stark.": f += 1
 	print("NAMEN 536 %s" % ("ok" if f == 0 else "FEHLER %d" % f))
 	quit(f)

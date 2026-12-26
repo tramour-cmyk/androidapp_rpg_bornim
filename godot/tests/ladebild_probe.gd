@@ -40,6 +40,7 @@ func _lauf() -> void:
 			var t: Dictionary = v0.duplicate()
 			t["name"] = String(v0["name"]) + "_tag"
 			t["minuten"] = int(v0.get("tag_minuten", 720))
+			if v0.has("tag_belichtung"): t["belichtung"] = v0["tag_belichtung"]   # nachts heller belichtet, am Tag nicht
 			alle.append(t)
 	for v: Dictionary in alle:
 		if not nur.is_empty() and not String(v["name"]) in nur: continue

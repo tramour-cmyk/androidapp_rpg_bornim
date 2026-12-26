@@ -15,6 +15,7 @@ const HP_GRUEN := Color("48c858")
 const HP_GELB := Color("f0c030")
 const ROT := Color("e05a3a")       # Colors.accent
 const BLAU := Color("4890f0")      # Colors.sp
+const SATT := ["Satt", "Fed"]      # das Wort für „satt“ in Weltleiste und Kampf (kampf_ui._segen), eine Quelle
 const GOLD_HELL := Color("f0c040") # Colors.gold, EP
 const SPUR := Color("2a251d")      # Bar: warme dunkle Spur
 
@@ -210,6 +211,6 @@ func zeige(hw: BrsHeld, z: Zustand, nacht: bool) -> void:
 		if int(z.leiden.get(st, 0)) > 0 or (st == "DRUNK" and z.betrunken()): welche.append(st)
 	for st in welche: chips.add_child(chip(Sprache.t(zd[st]["kurz"]), Color(String(zd[st]["farbe"]))))
 	# 785.22 (WorldScreen.kt 2856–2858): nach dem Essen „Satt“ in Bernstein hinter den Zuständen, bis zum nächsten Kampf (z.satt)
-	if z.satt: chips.add_child(chip("Satt" if de else "Fed", Color(0xB07A30FF)))
+	if z.satt: chips.add_child(chip(SATT[0 if de else 1], Color(0xB07A30FF)))
 	zustaende_da = not welche.is_empty()   # 764: Antippen der Leiste oeffnet dann den Heldenreiter mit der Erklaerung
 	if welche.is_empty() and not z.satt: chips.add_child(wort(" ", 11, Color.WHITE))   # 870.4: keine Attributspunkte mehr (870a 4)   # die Zeile bleibt, die Leiste springt nie
