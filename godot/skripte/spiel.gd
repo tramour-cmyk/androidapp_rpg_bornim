@@ -1453,6 +1453,7 @@ func gear_gabe(was: String) -> String:
 # 416.3: bildschirmfuellend wie alt (brettschirm.gd)
 func oeffne_brett() -> void:
 	Auftraege.lies(zustand)
+	zettel_neu()
 	brett_offen = true
 	held.halt()
 	held.richtung = Vector3.ZERO
@@ -2154,7 +2155,11 @@ func flaggen_neu() -> void:
 	sichtbar_neu()
 	gitter_neu(true)
 
+func zettel_neu() -> void:   # 29.3 neuer Aushang am Brett
+	if gebiet: gebiet.zettel(Auftraege.frisch(zustand))
+
 func sichtbar_neu() -> void:
+	zettel_neu()
 	if leute == null: return
 	for l in leute.get_children():
 		if l is Leute:

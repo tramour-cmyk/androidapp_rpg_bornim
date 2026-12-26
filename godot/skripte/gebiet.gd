@@ -680,10 +680,16 @@ func schlagbaum(offen: bool) -> void:
 		var nm := String(n.name)
 		if n is Node3D: (n as Node3D).visible = nm.begins_with("Schlagbaum_auf") == offen
 
+# 29.3 der neue Aushang am Anschlagbrett wie alt (MapTownIso.noticeBoard fresh; dorf.py „Gruppe_brett_…_Zettel“): er hängt, solange
+# etwas Ungelesenes am Brett ist (Auftraege.frisch); spiel.gd zettel_neu
+func zettel(neu: bool) -> void:
+	for n in find_children("Gruppe_brett_*_Zettel", "", true, false):
+		if n is Node3D: (n as Node3D).visible = neu
+
 func baue_gruppen(n: Node) -> void:
 	if n is MeshInstance3D and String(n.name).begins_with("Gruppe_"):
 		var mi := n as MeshInstance3D
-		var key := String(mi.name).trim_suffix("_Glas")
+		var key := String(mi.name).trim_suffix("_Glas").trim_suffix("_Zettel")   # der Zettel verblasst mit seinem Brett
 		# 1423: hohe Felswand der Hoehle (hoehle.py „Gruppe_Wand_…“): halb durchsichtig deckte der dunkle Fels den Helden weiter; sie
 		# oeffnet ein Loch um ihn wie das Laub im Wald (toon cut_*), nur solange sie ihn verdeckt
 		if not gruppen.has(key): gruppen[key] = {"mats": [], "a": 1.0, "ziel": 1.0, "loch": key.contains("Wand_")}

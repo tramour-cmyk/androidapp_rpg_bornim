@@ -73,7 +73,18 @@ func _lauf() -> void:
 	h.setze(Vector2i(4, 8), "UP")
 	spiel.ui = ui; spiel.zustand = z; spiel.werte = hw; spiel.karte = k; spiel.held = h
 	pruefe("Brett vor dem Helden", [spiel.brett(Vector2i(4, 7)), spiel.vor_ihm(Vector2i(4, 8)), spiel.angebot(Vector2i(4, 8))[0]], [true, Vector2i(4, 7), "READ"])
+	# 29.3 der neue Aushang am Modell (dorf.py „Gruppe_brett_4_7_Zettel“, hier nachgebaut): hängt, bis das Brett gelesen ist
+	var g3 := Gebiet.new(k)
+	var netz := Node3D.new(); g3.add_child(netz)
+	for nm in ["Gruppe_brett_4_7", "Gruppe_brett_4_7_Zettel"]:
+		var mi := MeshInstance3D.new(); mi.name = nm; netz.add_child(mi)
+	spiel.gebiet = g3
+	spiel.sichtbar_neu()
+	pruefe("Zettel hängt", [netz.get_child(0).visible, netz.get_child(1).visible], [true, true])
 	spiel.oeffne_brett()
+	pruefe("Zettel gelesen", [netz.get_child(0).visible, netz.get_child(1).visible], [true, false])
+	spiel.gebiet = null
+	g3.free()
 	# 416.3: das Brett ist ein eigener Schirm (brettschirm.gd); hier haengt das Spiel nicht im Baum, also den Schirm einhaengen
 	var ebene: Node = spiel.brett_schirm.get_parent()
 	spiel.remove_child(ebene)
