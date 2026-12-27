@@ -335,6 +335,7 @@ Gelesen in: `regeln/kerbe.gd`
 | `einladung_kernfertigkeiten` | 2 | – | `regeln/lehrmeister.gd` |
 | `probe_wert` | 49 | – | – |
 | `einladend` | jorin, morwen, osric, garrick | wer in Kapitel 1 einlaedt: Thessas Pfad ruht bis Kapitel 2 (Chef 25.12., Frage 5); Garrick laedt mit dem Bogen allein ein (Chef 27.12., Daumen 454514261, Weg A) | `regeln/lehrmeister.gd` |
+| `ablehnung` | 447.4.wahl.nein | Marken der Antworten, die selbst das Nein einer Wahl sind (Chef 27.12., Daumen 454514265 bis 454514274, Wahl A): steht so ein Knopf in der Wahl, entfaellt der Zusatzknopf Nicht jetzt [1074.zweit]; alle anderen Wahlen behalten ihn (Chef 12.11.) | `regeln/lehrmeister.gd` |
 
 | Eintrag | jorin | morwen | osric | garrick | thessa |
 |---|---|---|---|---|---|

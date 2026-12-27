@@ -10,6 +10,7 @@ die Uebersicht wird nie von Hand geschrieben. Wer fuellt: Jerry Stufe, Preis, Zu
 Tom Netz, Material, Zeichen, Modell, Laeden (458.3, aus 455.2); Homer Name und Text (458.4).
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -117,6 +118,66 @@ def pruefe(gg):
         for k in kennungen:
             if k not in ids:
                 fehler.append(f"{datei}: Kennung {k} nicht im Katalog")
+    fehler += bau(gg)
+    return fehler
+
+
+# Chef 27.12. („Figurenkatalog, Gegenständekatalog ist das Maß aller Dinge. … das muss alles an einer Stelle zentral stehen.“):
+# Waffen, Schilde und ihre Einzelstücke ohne Modellnetz, die bis zu ihrem Anschluss fehlen dürfen: Kennung -> Grund
+BAU_AUSNAHMEN = {
+    "greatsword": "Zweihandwaffe: Zweihand-Führung im Kampf fehlt (kampf/figur.gd, Gemini)",
+    "greataxe": "Zweihandwaffe: Zweihand-Führung im Kampf fehlt (kampf/figur.gd, Gemini)",
+    "maul": "Zweihandwaffe: Zweihand-Führung im Kampf fehlt (kampf/figur.gd, Gemini)",
+    "halberd": "zurückgehalten (eigenbau_waffen.json): im Kampf einhändig geführt, Zweihand-Führung fehlt (Gemini)",
+    "light_crossbow": "Armbrust: Schuss und Haltung im Kampf fehlen (kampf/figur.gd, Gemini)",
+    "greatsword_nameless": "Einzelstück mit Grundform Zweihänder (greatsword)",
+    "crossbow_nightwatch": "Einzelstück mit Grundform Armbrust (light_crossbow)",
+    "spear": "Speer: Führung als Stoßwaffe fehlt (Gemini); Modell zurückgehalten (eigenbau_waffen.json)",
+    "spear_wolf": "Einzelstück mit Grundform Speer: Führung als Stoßwaffe fehlt (Gemini)",
+    "greataxe_grak": "Einzelstück mit Grundform Großaxt (greataxe): Netz greataxe-grak kennt waffen.py, der Bau legt es nicht in den Kampf (Fund 27.12., gemeldet)",
+    "tower_shield": "Turmschild: Modell liegt bei Gemini (waffen_turmschild.glb), Anschluss nicht beauftragt (gemeldet 27.12.)",
+}
+
+
+def bau(gg):
+    """Katalog gegen Bau: was der Katalog als Netz nennt, baut der Bau auch (Fund 27.12.: elf Waffen im Katalog, nicht im Bau)."""
+    fehler = []
+    nach_id = {g.get("id"): g for g in gg}
+    eigenbau = json.loads((WURZEL / "tools/gegenstaende/eigenbau_waffen.json").read_text(encoding="utf-8")).get("waffen", {})
+    kinds = set(re.findall(r"'([a-z_\-]+)':\s*build_", (WURZEL / "tools/blender348/waffen.py").read_text(encoding="utf-8")))
+    yml = (WURZEL / ".github/workflows/godot.yml").read_text(encoding="utf-8")
+    kampf = set()
+    for zeile in re.findall(r"for w in ([^;]+); do cp \$OUT/\$w\.glb \$D/\$w\.bin", yml):
+        kampf |= set(zeile.split())
+    genannt = set()
+    for g in gg:
+        form = nach_id.get(g.get("grundform"), g)
+        if form.get("art") not in ("waffe", "schild"):
+            continue
+        k, netz = g.get("id"), g.get("netz")
+        hier = []
+        if netz is None:
+            hier.append(f"{k}: ohne Modellnetz (netz leer), im Kampf bleibt die Hand leer")
+        elif netz.startswith("eigenbau_waffe.py "):
+            genannt.add(netz.split()[1])
+            if netz.split()[1] not in eigenbau:
+                hier.append(f"{k}: Netz „{netz}“ steht nicht in eigenbau_waffen.json waffen")
+        elif netz.startswith("waffen.py "):
+            n = netz.split()[1]
+            if n not in kinds:
+                hier.append(f"{k}: Netz „{netz}“ kennt waffen.py nicht (KINDS)")
+            if n not in kampf:
+                hier.append(f"{k}: Netz „{netz}“ fehlt in der Kampf-Bauliste (godot.yml „for w in …“)")
+        if k not in BAU_AUSNAHMEN:
+            fehler += hier
+        elif not hier:
+            fehler.append(f"Ausnahme {k} überholt (BAU_AUSNAHMEN in tools/gegenstaende.py): streichen")
+    for k in eigenbau:
+        if k not in genannt:
+            fehler.append(f"eigenbau_waffen.json: {k} wird gebaut, steht aber in keiner Katalogzeile als Netz")
+    for k in BAU_AUSNAHMEN:
+        if k not in nach_id:
+            fehler.append(f"Ausnahme {k} nicht im Katalog (BAU_AUSNAHMEN in tools/gegenstaende.py): streichen")
     return fehler
 
 
