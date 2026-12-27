@@ -224,6 +224,8 @@ func _kampf(name: String) -> void:
 	if not gegenprobe and bool(KAEMPFE[name]):
 		_pruef(marke_getippt, "%s (4) eine Marke wurde getippt" % name)
 	p.queue_free()
+	if is_instance_valid(kf):
+		kf.queue_free()
 	kf = null
 	await _warte(5)
 
