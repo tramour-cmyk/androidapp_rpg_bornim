@@ -43,8 +43,8 @@ func anzahl(ding: String) -> int: return int(taschen.get(ding, 0))
 func stufe() -> int: return int(stufe_brs()["stufe"])   # 870.4: Heldenstufe nach BRS
 func betrunken() -> bool: return met >= Rast.BETRUNKEN
 # 39 (Chef 16.10. „39.1 A“, Chef 25.12.): die geltende Stufe dieses Helden; weiter: die nächste in der Reihenfolge der Daten
-func schwierigkeit_stufe() -> String: return Brs.schwierigkeit_stufe(schwierigkeit)
-func schwierigkeit_weiter() -> void: schwierigkeit = Brs.schwierigkeit_weiter(schwierigkeit)
+func schwierigkeit_stufe() -> String: return Schwierigkeit.stufe(schwierigkeit)
+func schwierigkeit_weiter() -> void: schwierigkeit = Schwierigkeit.weiter(schwierigkeit)
 
 func uhr(dt: float) -> void:
 	uhr_rest += dt

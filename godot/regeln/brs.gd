@@ -39,42 +39,6 @@ static func lade() -> Dictionary:
 
 static func kampf() -> Dictionary: return lade().get("kampf", {})
 
-## 39 (Chef 16.10. „39.1 A“, Chef 25.12.): Schwierigkeit je Held (werte.json „schwierigkeit“: Stufen in fester Reihenfolge,
-## Voreinstellung, je Stufe Faktoren auf Leben und Schaden der Gegner und der Kartenhinweis)
-static func schwierigkeit() -> Dictionary:
-	var s: Variant = lade().get("schwierigkeit", {})
-	return s if s is Dictionary else {}
-
-## die gültige Stufe zur Wahl [wahl] des Spielstands; leer oder unbekannt: die Voreinstellung
-static func schwierigkeit_stufe(wahl: String) -> String:
-	var s := schwierigkeit()
-	return wahl if (s.get("stufen", {}) as Dictionary).has(wahl) else String(s.get("voreinstellung", ""))
-
-## Werte der Stufe zur Wahl [wahl] (gegner_leben, gegner_schaden, ziel_sofort_gold); leer ohne Block
-static func schwierigkeit_werte(wahl: String) -> Dictionary:
-	var w: Variant = (schwierigkeit().get("stufen", {}) as Dictionary).get(schwierigkeit_stufe(wahl), {})
-	return w if w is Dictionary else {}
-
-## die Stufe nach [wahl] in der Reihenfolge der Daten, nach der letzten wieder die erste
-static func schwierigkeit_weiter(wahl: String) -> String:
-	var r: Array = schwierigkeit().get("reihenfolge", [])
-	return schwierigkeit_stufe(wahl) if r.is_empty() else String(r[(r.find(schwierigkeit_stufe(wahl)) + 1) % r.size()])
-
-## Werte [b] eines Gegners für den Kampf auf der Stufe [wahl]: Leben und Schaden mal dem Faktor der Stufe, alles andere gleich.
-## Ein Faktor von eins lässt den Wert, wie er ist; [b] selbst (die Tabelle) bleibt unberührt
-static func nach_schwierigkeit(b: Dictionary, wahl: String) -> Dictionary:
-	var f := schwierigkeit_werte(wahl)
-	if b.is_empty() or f.is_empty():
-		return b
-	var r := b.duplicate()
-	var fl := float(f.get("gegner_leben", 1.0))
-	var fs := float(f.get("gegner_schaden", 1.0))
-	if r.has("leben") and not is_equal_approx(fl, 1.0):
-		r["leben"] = maxi(1, runde(float(r["leben"]) * fl))
-	if r.has("schaden") and not is_equal_approx(fs, 1.0):
-		r["schaden"] = float(r["schaden"]) * fs
-	return r
-
 ## Werte einer Art nach Kennung im Spiel (stufe, leben, ruestung, schaden, angriff, abwehr, wachsamkeit, art, gebiet,
 ## boss, schwaeche); leer, wenn die Kennung keine Art des Bestiariums ist.
 static func monster(id: String) -> Dictionary:

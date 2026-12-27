@@ -6,7 +6,7 @@ extends SceneTree
 #     Rüstung gleich); auch für Begleiter (Jungwolf). Ohne Stufe: wie die Voreinstellung.
 #  3. Spielstand: ein neuer Held hat die Voreinstellung; die Wahl bleibt über Speichern und Laden; ein alter Stand ohne Feld
 #     (tests/golden/spielstand_v2_1111.json) und ein kaputter Wert laden mit der Voreinstellung.
-#  4. Kampf: der Kampf nimmt die Stufe beim Aufruf (aufruf.gd lage „schwierigkeit“) und behält sie; Umstellen im Spielstand ändert
+#  4. Kampf: der Kampf nimmt die Stufe beim Aufruf (aufruf.gd lage „schwierigkeit“, regeln/schwierigkeit.gd) und behält sie; Umstellen im Spielstand ändert
 #     den laufenden Kampf nicht, erst der nächste rechnet neu. Auch ein später gerufener Gegner bekommt die Stufe seines Kampfes.
 #  5. Karte: mit ziel_sofort_gold steht das Ziel eines angenommenen Aushangs auf der Karte, auch ungesehen; ohne erst gesehen.
 #  6. Texte: [39.2.name], [39.2.stufen], [39.2.leicht|normal|schwer], [39.2.immer] deutsch und englisch; die Prozentzahl im Satz
@@ -39,8 +39,8 @@ func _gegner(m: Dictionary, art: Dictionary, stufe: String) -> Dictionary:
 	return b if b is Dictionary else {}
 
 func _satz(stufe: String) -> String:
-	var k: Object = Menue
-	var t = k.call("schwierigkeit_satz", stufe)
+	var k: Object = load("res://regeln/schwierigkeit.gd") if ResourceLoader.exists("res://regeln/schwierigkeit.gd") else null
+	var t = k.call("satz", stufe) if k != null else null
 	return String(t) if t != null else ""
 
 func _block() -> Dictionary:
@@ -65,8 +65,8 @@ func _mars(gruppe: String, stufe: String, saat: int) -> Mars:
 	var hs: Dictionary = (tab.probe.FIGHTER.hero.hero as Dictionary).duplicate(true)
 	var party := [Mars.hero_fighter("hero", "PARTY", Vector2i(Mars.FRONT, 0), hs, int(tab.probe.FIGHTER.hero.hp), hs.second, skills)]
 	var foes: Array = Aufruf.gegner(gruppe, monsters, dice)
-	var a: Object = Aufruf   # über das Skript: lädt auch vor dem Bau
-	a.call("mit_schwierigkeit", foes, stufe)
+	var a: Object = load("res://regeln/schwierigkeit.gd") if ResourceLoader.exists("res://regeln/schwierigkeit.gd") else null   # über das Skript: lädt auch vor dem Bau
+	if a != null: a.call("trage", foes, stufe)
 	return Mars.new(party, foes, tab, dice, Wuerfel.new(saat + 1))
 
 func _los(mars: Mars) -> void:   # Mars<->Ebene-Zyklus brechen (wie brs_kampf_478)

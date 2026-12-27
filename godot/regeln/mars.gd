@@ -590,7 +590,7 @@ var anspringen := "handeln"
 ## dem Bestiarium (daten/werte.json); true, sobald der Kampf eingerichtet ist (aufruf.gd liest es)
 var brs := false
 ## 39: Schwierigkeit dieses Kampfes (werte.json „schwierigkeit“ „stufen“; leer: die Voreinstellung). Die Gegner bringen sie mit
-## (aufruf.gd mit_schwierigkeit aus der Lage, Zustand.schwierigkeit_stufe); sie bleibt bis zum Ende, auch für später gerufene Gegner
+## (regeln/schwierigkeit.gd trage, aufruf.gd aus der Lage, Zustand.schwierigkeit_stufe); sie bleibt bis zum Ende, auch für später gerufene Gegner
 var schwierigkeit := ""
 
 ## 930.6 (DESIGN-GLUT.md, Bauplan 10 Stufe 1): Schalter des Kerbensystems (werte.json „kerbe“ „an“, Tests setzen ihn vor start); aus:

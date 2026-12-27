@@ -128,11 +128,11 @@ func _lauf() -> void:
 	var namen: Array = zk.map(func(b): return b.wort)
 	print("System: ", namen)
 	var de_ := Sprache.aktiv() == "de"
-	var soll_ := (["Speichern", "Sprache", "Hauptmenü", "Grafik", "Handbuch", "Über", "Blut", "Tempo", "Rückfragen", "Joystick"] if de_ else
-		["Save", "Language", "Main menu", "Graphics", "Handbook", "About", "Blood", "Pace", "Confirmations", "Joystick"])   # 698: Grafik
+	var soll_ := (["Speichern", "Sprache", "Hauptmenü", "Grafik", "Schwierigkeit", "Handbuch", "Über", "Blut", "Tempo", "Rückfragen", "Joystick"] if de_ else
+		["Save", "Language", "Main menu", "Graphics", "Difficulty", "Handbook", "About", "Blood", "Pace", "Confirmations", "Joystick"])   # 698: Grafik; 39: Schwierigkeit
 	if namen.slice(0, soll_.size()) != soll_: fehler += 1; print("FEHLER System Zeichen ", namen)
 	var bedienung := 3 + 1   # 663: Joystick, Rennen, Aktion; Karte (die Wahl „Steuerung“ ist weg; Rütteln ist ausgebaut, Chef 25.12.)
-	if zk.size() != 6 + 3 + bedienung + (1 if root.has_node("Klang") else 0): fehler += 1; print("FEHLER System: %d Zeichen" % zk.size())
+	if zk.size() != 7 + 3 + bedienung + (1 if root.has_node("Klang") else 0): fehler += 1; print("FEHLER System: %d Zeichen" % zk.size())
 	# keine Saetze mehr im Menue: nur Name und Wert unter den Zeichen (426 „Zeichen statt Textwände“)
 	for b in zk:
 		if texte(b).length() > 30: fehler += 1; print("FEHLER Zeichen mit Text: ", texte(b))

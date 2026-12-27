@@ -2060,15 +2060,6 @@ const GRAFIK_SATZ := ["Wie viel das Handy zeichnet. Antippen wechselt: Automatis
 	"How much the phone draws. Tap to change: automatic, high, medium, low. Automatic steps down one level when the game stutters and never steps back up on its own. Low cuts back on shadows, sharpness and effects; text and the ink line stay as they are. Grass and effects change the next time you enter a place or a fight."]
 const HINWEIS := {"de": "Halte ein Zeichen gedrückt, und es erklärt sich.", "en": "Press and hold a sign to see what it does."}
 
-## 39 ([39.2.leicht], [39.2.normal], [39.2.schwer]): der Satz zur Stufe [stufe]; die Prozentzahlen kommen aus den Faktoren der Daten
-## (werte.json „schwierigkeit“ „stufen“: Abstand des Faktors von eins), {0} Leben, {1} Schaden
-static func schwierigkeit_satz(stufe: String) -> String:
-	var w := Brs.schwierigkeit_werte(stufe)
-	var s := Sprache.t(Sprache.texte.get("schwierigkeit", {}).get(Brs.schwierigkeit_stufe(stufe), ""))
-	var teile := ["gegner_leben", "gegner_schaden"]
-	for i in teile.size(): s = s.replace("{%d}" % i, str(absi(roundi((float(w.get(teile[i], 1.0)) - 1.0) * 100.0))))
-	return s
-
 func system() -> void:
 	var de := Sprache.aktiv() == "de"
 	Bedienung.lade()
@@ -2094,13 +2085,10 @@ func system() -> void:
 		z_.call("Grafik" if de else "Graphics", Grafik.name_wahl(de), t.call(GRAFIK_SATZ[0], GRAFIK_SATZ[1]), func(): Grafik.weiter(get_tree()), true, "GFX")])
 	# 352: was zu lesen ist, in einer eigenen Reihe
 	var a: Dictionary = Sprache.texte.get("anleitung", {})
-	# 39 (STORY-BLENDE.md 39.2: „System-Reiter unter ‚Sprache‘“): Schwierigkeit dieses Helden; Antippen stellt eine Stufe weiter,
-	# Gedrückthalten erklärt die gewählte Stufe und nennt, was immer gilt. Im Kreis der Anfangsbuchstabe der Stufe
-	var sw: Dictionary = Sprache.texte.get("schwierigkeit", {})
-	var stufe := z.schwierigkeit_stufe()
-	var stufe_name := Sprache.t(sw.get("stufen", {}).get(stufe, stufe))
-	zeichenreihe([z_.call(Sprache.t(sw.get("name", "")), stufe_name, Menue.schwierigkeit_satz(stufe) + "\n\n" + Sprache.t(sw.get("immer", "")), func(): z.schwierigkeit_weiter(), true, "",
-			stufe_name.left(1)),
+	# 39 (STORY-BLENDE.md 39.2: „System-Reiter unter ‚Sprache‘“): Schwierigkeit dieses Helden (regeln/schwierigkeit.gd); Antippen stellt
+	# eine Stufe weiter, Gedrückthalten erklärt die gewählte Stufe und nennt, was immer gilt. Im Kreis der Anfangsbuchstabe der Stufe
+	var stufe_name := Schwierigkeit.name_stufe(z.schwierigkeit)
+	zeichenreihe([z_.call(Schwierigkeit.titel(), stufe_name, Schwierigkeit.erklaerung(z.schwierigkeit), func(): z.schwierigkeit_weiter(), true, "", stufe_name.left(1)),
 		z_.call(Sprache.t(a.get("zeichen", {"de": "Handbuch", "en": "Handbook"})), null, Sprache.t(a.get("hinweis", "")), anleitung, true, "RULES"),
 		z_.call(t.call("Über", "About"), null, t.call("Wer das Spiel macht und worauf seine Regeln beruhen.", "Who makes the game and what its rules are based on."), func(): ueber.emit(), true, "ABOUT")])
 	luecke(4)

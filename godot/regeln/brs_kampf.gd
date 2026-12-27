@@ -116,9 +116,9 @@ static func waffe_von(wsheet) -> String:
 ## (werte.json „schwierigkeit“; leer: die Voreinstellung), die der Kampf beim Aufruf bekommt (mars.gd schwierigkeit).
 static func gegner(m: Dictionary, art := {}, stufe := "") -> Dictionary:
 	if m.has("rudel"):
-		return Brs.nach_schwierigkeit(Brs.begleiter(String(m.rudel), String(m.get("anfuehrer", ""))), stufe)
+		return Schwierigkeit.gegner(Brs.begleiter(String(m.rudel), String(m.get("anfuehrer", ""))), stufe)
 	var b := Brs.monster(String(m.get("id", ""))).duplicate()
-	return Brs.nach_schwierigkeit(b, stufe)
+	return Schwierigkeit.gegner(b, stufe)
 
 
 ## Abwehr des Helden gegen einen Angriff der Art [art] („nah“, „fern“, „zauber“): der beste von Ausweichen (+2 je Gewandtheit), Schild

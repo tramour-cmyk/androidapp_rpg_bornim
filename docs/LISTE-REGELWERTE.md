@@ -3158,12 +3158,12 @@ Gelesen in: `regeln/tragkraft.gd`
 ## schwierigkeit
 
 - **Herkunft der Zahlen:** 39 Schwierigkeit (Vorgang 39.1, Chef 16.10.: '39.1 A, Build nach 38', drei Stufen; Chef 25.12. im Chat: Leicht 0,8, Schwer 'Faktor 1,2 fuer alle'; Chef 27.12.: 'Das ist schon entschieden.'). Je Stufe: gegner_leben und gegner_schaden als Faktor auf Leben und Schaden jedes Gegners, wenn er fuer den Kampf gebaut wird (brs.gd nach_schwierigkeit ueber brs_kampf.gd gegner); ziel_sofort_gold: das Ziel eines angenommenen Aushangs steht gleich auf der Karte (kartenreiter.gd). Nicht betroffen: Ring, Erfahrung, Beute, Tempo der Bewegungen, Goldverlust, Verschleiss. Die Wahl gilt je Held (zustand.gd schwierigkeit), ohne Wahl gilt voreinstellung; der Kampf nimmt die Stufe beim Aufruf, Umstellen wirkt ab dem naechsten Kampf
-- **Gelesen von:** `regeln/brs.gd`
+- **Gelesen von:** `regeln/schwierigkeit.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `voreinstellung` | normal | – | `regeln/brs.gd` |
-| `reihenfolge` | leicht, normal, schwer | – | `regeln/brs.gd` |
+| `voreinstellung` | normal | – | `regeln/schwierigkeit.gd` |
+| `reihenfolge` | leicht, normal, schwer | – | `regeln/schwierigkeit.gd` |
 
 | Eintrag | leicht | normal | schwer |
 |---|---|---|---|
