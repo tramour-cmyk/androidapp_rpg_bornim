@@ -328,9 +328,11 @@ func _voll_zeile(d: Dictionary, de: bool) -> Control:
 	if mit["ziel"] and not alt:   # Vorschlag 2 (Chef 12:38 „mit 2“): wo man steht, damit man nach Tagen weiss, was zu tun ist (Hauptauftrag der Chronik)
 		var zs := Zustand.aus_daten(z)
 		# Helfer 11:28, 11:36: in BRIGHT, dann gedaempftem Weiss noch so hell wie die Wahl und zog den Blick; 13:07 bei 62 % Weiss kaum als
-		# gedaempft zu erkennen: in gedaempftem Gold (eigene Farbe, nicht die der Angaben), schraeg, mit Abstand davor und danach
+		# gedaempft zu erkennen: darum bis 27.12. in gedaempftem Gold und schraeg. Chef 27.12. (über Bello, 17:17 und 17:24): Kursives liest
+		# er schlecht; schraeg ist nur fuer erzaehlten Text (DESIGN-STIL.md „Schrift“), GOLD fuer Titel, Nebenwahl, Raute: jetzt gerade in
+		# der Farbe der kleinen Angaben, mit Abstand davor und danach
 		v.add_child(Stil.luecke(3))
-		v.add_child(_satz(("Kapitel %d · " if de else "Chapter %d · ") % Geschichte.kapitel(zs) + Sprache.t(Geschichte.ziel(zs)), 14, Stil.GOLD, true))
+		v.add_child(_satz(("Kapitel %d · " if de else "Chapter %d · ") % Geschichte.kapitel(zs) + Sprache.t(Geschichte.ziel(zs)), 14, ANGABE))
 		v.add_child(Stil.luecke(3))
 	var ort := String(d.get("ort", {}).get("karte", ""))
 	var karten = JSON.parse_string(FileAccess.get_file_as_string("res://daten/karten.json")) if FileAccess.file_exists("res://daten/karten.json") else null
