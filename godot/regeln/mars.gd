@@ -3080,7 +3080,7 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 	# 438a, F10 (Chef 13.12., 12:20: kein „daneben“): ein Fehlwurf gegen einen Helden nennt seinen Ausgang (fehl_art): Ausweichen,
 	# wenn er auch ohne Abwehr verfehlt hätte, sonst Schild oder Waffe nach dem besten Wert der Regel (abwehr_name)
 	if ist_angriff(roll) and casting == null and target != null and (abwehr_name(String(target)) != "" or gegner_pariert(String(target))):     # (10) 2b: auch bewaffnete Gegner
-		var fa2 := fehl_art(String(target), roll, cue)
+		var fa2 := fehl_art(String(target), roll, cue, angriffsart(find(String(actor)) if actor != null else null))
 		if fa2 != "":
 			e["fehl"] = fa2
 	if deckung_fehl(actor, target, roll):     # (7) Teil A: der Angriff ging an die Deckung, das Ziel wehrt nicht ab und weicht nicht aus
@@ -3164,15 +3164,19 @@ func _gute_effekte() -> Dictionary:
 ## Hätte der Wurf auch ohne Abwehr verfehlt (Wurf über Chance + Abwehrwert × trefferchance_je_punkt; Ableitung Sokrates 11.12., 11:27,
 ## ohne neue Zahl), weicht das Ziel aus, sonst wehrt es mit dem ab, was die Regel als besten Wert nimmt (abwehr_name). Der perfekte
 ## Ring („EVADED“) ist Ausweichen. Monster weichen aus (Chef 13.12., 16:57 „4 Ja“)
-func fehl_art(id: String, roll: Variant, cue := "") -> String:
+## [art]: die Art des Angriffs („nah“, „fern“, „zauber“; angriffsart). Gegen einen Helden gibt es die Parade mit der Waffe nur im
+## Nahkampf (BrsKampf.held_abwehr); ein Fehlschuss ist Ausweichen oder Schild (Fund Homer 27.12.)
+func fehl_art(id: String, roll: Variant, cue := "", art := "nah") -> String:
 	if not (roll is Array) or (roll as Array).size() <= 4 or String(roll[0]) != "BRS" or bool(roll[4]):
 		return ""
-	var an := abwehr_name(id)
+	var an := abwehr_name(id, art)
 	if cue == "EVADED":
 		return "Ausweichen"
 	if gegner_pariert(id):     # (10) 2b: bewaffnete Gegner parieren den knappen Teil des Fehlbereichs (Anteil aus werte.json)
 		var ug := (float(roll[1]) - float(roll[3]) - 1.0) / maxf(1.0, 100.0 - float(roll[3]))
 		if ug >= float(BrsKampf.w()["kampf"].get("parade_anteil_gegner", 0.0)):
+			return "Ausweichen"
+		if art != "nah" and not find(id).gegner_schild:     # wie beim Helden: die Waffe pariert nur den Nahangriff
 			return "Ausweichen"
 		return "Schild" if find(id).gegner_schild else "Waffe"     # Chef 17.12., 11:38: wer einen Schild hat, wehrt mit dem Schild ab
 	if an == "":
@@ -3181,6 +3185,8 @@ func fehl_art(id: String, roll: Variant, cue := "") -> String:
 	var wt2: Variant = ft2.weapon()
 	var tw2 := BrsKampf.waffe_held(ft2.b, wt2 if wt2 != null else ft2.hero.main, ft2.zweite())
 	if an != "Schild":     # Regel 23 (Chef 15.12., 19:16 „90b.“): der Fehlschlag wird im Verhältnis Ausweichwert zu Paradewert aufgeteilt
+		if art != "nah":     # kein Nahangriff: die Waffe pariert nicht
+			return "Ausweichen"
 		var ws2: Variant = wt2 if wt2 != null else ft2.hero.main
 		var pw := BrsKampf.parade_bild_wert(ft2.b, tw2, String(ws2.get("id", "")) if ws2 is Dictionary else "")
 		if pw <= 0.0:
@@ -3188,7 +3194,7 @@ func fehl_art(id: String, roll: Variant, cue := "") -> String:
 		var aw := maxf(0.0, BrsKampf.ausweich_wert(ft2.b))
 		var u := (float(roll[1]) - float(roll[3]) - 1.0) / maxf(1.0, 100.0 - float(roll[3]))     # Lage im Fehlbereich, 0 = knapp verfehlt
 		return "Waffe" if u < pw / (pw + aw) else "Ausweichen"     # knapp verfehlt = pariert; kein neuer Wurf, die Trefferchance bleibt
-	var wert := float(BrsKampf.held_abwehr(ft2.b, "nah", tw2, not ft2.drawn)[1])
+	var wert := float(BrsKampf.held_abwehr(ft2.b, art, tw2, not ft2.drawn)[1])
 	var ohne := float(roll[3]) + wert * float(BrsKampf.w()["kampf"]["trefferchance_je_punkt"])
 	return "Ausweichen" if float(roll[1]) > ohne else an
 
@@ -3198,7 +3204,7 @@ const FEHL_ZEILE := {"Schild": "SCHILD", "Waffe": "WAFFE"}
 func fehl_text(f: Fighter, t: Fighter, roll: Variant) -> String:
 	if deckung_fehl(f.id, t.id, roll):
 		return fmt(pick("MSG279_FEHL_DECKUNG"), lang, [f.name(lang), t.name(lang)])
-	var z: String = FEHL_ZEILE.get(fehl_art(t.id, roll), "AUS")
+	var z: String = FEHL_ZEILE.get(fehl_art(t.id, roll, "", angriffsart(f)), "AUS")
 	return fmt(wolf(f, "MSG279_WOLFFEHL_" + z, "MSG279_FEHL_" + z), lang, [f.name(lang), t.name(lang)])
 
 
@@ -3222,15 +3228,26 @@ func gegner_pariert(id: String) -> bool:
 	return art_of(t.monster) in arten
 
 
-func abwehr_name(id: String) -> String:
+## die Art des Angriffs von [f], wie die Rechnung sie nimmt (kerbe.gd auf_held): bei Gegnern aus dem Regelblatt, beim Helden nach
+## der Waffe in der Hand (Fernwaffe: „fern“), sonst „nah“
+func angriffsart(f: Variant) -> String:
+	if f == null:
+		return "nah"
+	if f.monster == null:
+		var w = f.weapon()
+		return "fern" if w != null and bool(w.ranged) else "nah"
+	return String(f.b.get("art", "nah")) if not (f.b as Dictionary).is_empty() else "nah"
+
+
+func abwehr_name(id: String, art := "nah") -> String:
 	var t: Variant = find(id)
 	if t == null or t.hero == null or (t.b as Dictionary).is_empty():
 		return ""
 	var wt = t.weapon()
 	var tw := BrsKampf.waffe_held(t.b, wt if wt != null else t.hero.main, t.zweite())
-	var nm := String(BrsKampf.held_abwehr(t.b, "nah", tw, not t.drawn)[0])
+	var nm := String(BrsKampf.held_abwehr(t.b, art, tw, not t.drawn)[0])
 	var ws: Variant = wt if wt != null else t.hero.main
-	if nm == "Ausweichen" and BrsKampf.parade_bild_wert(t.b, tw, String(ws.get("id", "")) if ws is Dictionary else "") > 0.0:     # Regel 23: wer eine Nahkampfwaffe führt, pariert anteilig (fehl_art)
+	if art == "nah" and nm == "Ausweichen" and BrsKampf.parade_bild_wert(t.b, tw, String(ws.get("id", "")) if ws is Dictionary else "") > 0.0:     # Regel 23: wer eine Nahkampfwaffe führt, pariert anteilig (fehl_art)
 		return "Waffe"
 	return nm if nm in ["Ausweichen", "Schild"] else "Waffe"
 
