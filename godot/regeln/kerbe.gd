@@ -2058,9 +2058,10 @@ func gegner_zug() -> void:
 			kerbe -= _i("tun")
 			var U: Dictionary = m._ueberfall()
 			if g.gl.ueb and g.gl.erster and not m.smoke_thrown:     # Überfall: der erste Treffer mit Wucht und Ring, betäubt
-				if auf_held(g, f, float(U["erster_treffer_faktor"]), true) != null:
+				var ru: Variant = auf_held(g, f, float(U["erster_treffer_faktor"]), true)
+				if ru != null:
 					g.gl.erster = false
-					if m.dice.randf() < float(U["betaeubt_chance"]):
+					if float(ru) > 0.0 and m.dice.randf() < float(U["betaeubt_chance"]):     # perfekter Ring (Anteil 0): ausgewichen, nicht betäubt (Fund Homer 27.12.)
 						getroffen.gl.betaeubt = int(U["betaeubt_zuege"])
 			elif m.dice.randf() < float(g.gl.chance):
 				var UM: Dictionary = BrsKampf.w()["merkmale"]["umreissen"]

@@ -28,7 +28,7 @@ func _initialize() -> void:
 	for mo in tab.monsters:
 		monsters[mo.id] = mo
 	K0 = (Brs.lade()["kampf"] as Dictionary).duplicate()
-	for t in [_r1, _r2, _r3, _r4, _r5, _r6, _r7, _r8, _r9, _r10, _r11, _r12, _r13, _r14, _r15, _r16, _r17, _r18, _r19, _r20, _r21,
+	for t in [_r1, _r2, _r3, _r4, _r4_ring, _r5, _r6, _r7, _r8, _r9, _r10, _r11, _r12, _r13, _r14, _r15, _r16, _r17, _r18, _r19, _r20, _r21,
 			_r22, _lesen, _offen, _vorschlag, _schalter]:
 		_treffer(-1)
 		t.call()
@@ -223,6 +223,31 @@ func _r4() -> void:
 	m = _kampf(_held(), ["goblin"], {"nur_einrichten": true, "opening": "AMBUSHED"})
 	ok("Regel 4", Arena.punkt(m, m.all[1]).is_equal_approx(vorn - Vector2(float(S["ueberfall_vor_m"]), 0.0)),
 		"überrascht: vordere Reihe %.2f m näher (Stufe jetzt %d)" % [float(S["ueberfall_vor_m"]), m.gk.ab(m.all[1])])
+
+
+## Fund Homer (Bello 27.12., 17:34): der erste Treffer des Überfalls betäubt (werte.json „merkmale“ „ueberfall“ betaeubt_chance); wer
+## dem Schlag mit dem perfekten Ring ausweicht, ist nicht getroffen und wird nicht betäubt (wie Prankenhieb und Umreißen daneben)
+func _r4_ring() -> void:
+	_treffer(1)
+	var saaten := 16     # so viele Würfelfolgen; bei betaeubt_chance unter 1 trifft die Betäubung nur einen Teil
+	for ring in [Mars.PERFECT, Mars.NONE]:
+		var betaeubt := 0
+		var ausgewichen := 0
+		for saat in saaten:
+			var h := _held()
+			var m := _kampf(h, ["bugbear"], {"nur_einrichten": true, "ring": ring, "seed": saat + 1})
+			var g = m.all[1]
+			m.gk.stelle(g, Kerbe.NAH)
+			_zug(m, h)
+			m.gk.held_zug(h, {"tun": Kerbe.WARTEN, "haltung": Kerbe.WEHR})
+			_plan(g, false)
+			m.gk.gegner_zug()
+			if int(h.gl.betaeubt) > 0: betaeubt += 1
+			if _cues(m).has("EVADED"): ausgewichen += 1
+		if ring == Mars.PERFECT:
+			ok("Regel 4", ausgewichen == saaten and betaeubt == 0, "Überfall (Krogg), perfekter Ring: %d von %d ausgewichen, %d betäubt (soll 0)" % [ausgewichen, saaten, betaeubt])
+		else:
+			ok("Regel 4", betaeubt > 0, "Überfall (Krogg), Ring verpasst: der erste Treffer betäubt weiter (%d von %d)" % [betaeubt, saaten])
 
 
 func _r5() -> void:
