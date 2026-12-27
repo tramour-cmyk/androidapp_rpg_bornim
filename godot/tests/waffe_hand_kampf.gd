@@ -4,19 +4,20 @@ extends SceneTree
 # kampf/daten/<kennung>.bin gibt (kampf/figur.gd _waffe_id); für Streitkolben, Streitaxt, Morgenstern und Speer baut der Bau keine.
 # Je Waffe am echten Spiel: Lage wie 334.5 (Probekampf Goblins, Lichtung, Testheld Wachsoldat mit dieser Waffe); danach hängt an einer
 # Hand des Helden ein sichtbares Modell dieser Waffe mit Netz und Größe.
-# WAFFEN: schon vorher im Bau. ANSCHLUSS: die vier aus Geminis Stufe 2 (Auftrag Bello 27.12., 13:47), vor dem Anschluss je 3 Fehler.
+# WAFFEN: schon vorher im Bau. ANSCHLUSS: die drei aus Geminis Stufe 2 (Auftrag Bello 27.12., 13:47), vor dem Anschluss je 3 Fehler.
 # Braucht die gebauten Modelle (kampf/daten), läuft darum wie waffen_522 nur am Bauserver (godot.yml), nicht im Kerntest (logik.txt).
 # EINZEL: Einzelstücke mit einer dieser Grundformen (Chef 27.12.: „alle Waffen müssen den gleichen qualitativen Stand haben“;
 # „Morgenröte“ ist ein Fund in Kapitel 1): der Spielheld legt das Stück an, die Figur führt das Modell der Grundform.
-# SPAETER (nur mit WAFFEHAND_SPAETER=1): Einzelstücke, deren Grundform Zweihandwaffe oder Armbrust ist (Gemini).
+# SPAETER (nur mit WAFFEHAND_SPAETER=1): Speer und sein Einzelstück (zurückgehalten: Führung als Stoßwaffe fehlt, Bello 27.12.,
+# 15:17) und Einzelstücke, deren Grundform Zweihandwaffe oder Armbrust ist (Gemini).
 # Nicht geprüft: wie die Waffe aussieht und ob der Griff in der Faust sitzt (Kampfbilder), Zweihandwaffen, Hellebarde, Armbrust.
 # Aufruf im Ordner godot: --headless -s res://tests/waffe_hand_kampf.gd -> „WAFFEHAND n Fehler“ (Exit 0 bei 0);
 # WAFFEHAND_NUR=mace,spear schränkt ein.
 
 const WAFFEN := ["longsword", "rapier", "warhammer"]
-const ANSCHLUSS := ["mace", "battleaxe", "morningstar", "spear"]
-const EINZEL := ["mace_of_dawn", "spear_wolf", "longsword_oakford"]     # Klinge von Bornim: Gegenprobe, Grundform mit altem Modell
-const SPAETER := ["greatsword_nameless", "crossbow_nightwatch"]
+const ANSCHLUSS := ["mace", "battleaxe", "morningstar"]
+const EINZEL := ["mace_of_dawn", "longsword_oakford"]     # Klinge von Bornim: Gegenprobe, Grundform mit altem Modell
+const SPAETER := ["spear", "spear_wolf", "greatsword_nameless", "crossbow_nightwatch"]
 const WARTEN_MS := 30000
 
 var fehler := 0
@@ -66,7 +67,7 @@ func _lauf() -> void:
 		if not nur.is_empty() and not nur.has(stueck): continue
 		var einzel := not Beute.einzelstueck(stueck).is_empty()
 		var w := String(Beute.einzelstueck(stueck)["grundform"]) if einzel else stueck
-		if (EINZEL + SPAETER).has(stueck) and not einzel:
+		if (EINZEL + SPAETER).has(stueck) and stueck != "spear" and not einzel:
 			pruefe(false, "%s: kein Einzelstück im Katalog" % stueck)
 			continue
 		var lage := {"probe": "GOBLINS", "kerben": "", "kampfort": "lichtung", "held": "spiel", "vorraete": ""} if einzel \
