@@ -211,7 +211,7 @@ static func _waffe(h, w) -> Dictionary:
 ## [lage]: wie der Held aus der Welt kommt, {"atemlos": bool, "satt": bool, "eroeffnung": "NORMAL" | "AMBUSHED" | "HERO_FIRST",
 ## "blende": die schwarze Blende vor dem Kampf, 402; "rauch": Morwens Rauchbündel im Gepäck, gegen Krogg, 494; übrig danach
 ## kampf.mars.smoke; "stand": Heldenstufe nach BRS (Brs.neuer_stand), "gebiet": Gebiet für den Erfahrungstopf, 870.5;
-## "verjagen": mit Goblin-Späher die Wahl „Verjag den Späher“ zu Beginn, 841} (399.2)
+## "verjagen": mit Goblin-Späher die Wahl „Verjag den Späher“ zu Beginn, 841; "schwierigkeit": Stufe des Helden, 39} (399.2)
 func starte(gegner_: String, held, soeldner = null, ort := "wald", tageszeit := "tag", traenke := 2, held_tp := -1, soeldner_tp := -1, seed := -1, beute := Callable(), lage := {}) -> bool:
 	tabellen = Tabellen.lade()
 	var dice = Wuerfel.new(null if seed < 0 else seed + 1)
@@ -251,6 +251,7 @@ func starte(gegner_: String, held, soeldner = null, ort := "wald", tageszeit := 
 		if soeldner is BrsHeld: mf.hero["kleid"] = soeldner.ausruestung.duplicate(true)   # 431h: im Kampf traegt auch der Soeldner, was in seinen Plaetzen steht
 		party.append(mf)
 	var foes := gegner(gegner_, monsters, dice)
+	Schwierigkeit.trage(foes, String(lage.get("schwierigkeit", "")))     # 39: Stufe des Helden für diesen Kampf; ohne Angabe (Proben) die Voreinstellung
 	if int(lage.get("nr", 0)) > 0 and not foes.is_empty():
 		foes[0].monster = (foes[0].monster as Dictionary).duplicate()     # nicht die Tabelle selbst ändern
 		foes[0].monster["fell"] = int(lage.nr)     # 494: Fell des Monsters der Karte (spiel.gd kampf_im_wald nr), Name ohne Nummer
