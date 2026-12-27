@@ -59,6 +59,7 @@ var ring_target := ""
 var ring_t0 := 0
 var roll_shown = null
 var roll_at := 0
+var hint_rect := Rect2()     # das Band hinter dem Hinweis unter dem Ring (leer: kein Ring)
 var sign_rects := []      # Ansagen dieses Bildes, damit der Würfelkasten ihnen ausweicht
 var frei_halten := []     # 1024: Anzeigen über dem Kampfort (Bildrate im Testmodus, spiel.gd), auf die keine Ansage darf
 var sign_of := {}         # Ansage je Gegner in diesem Bild; Lebensbalken und Zustände hängen an ihr
@@ -2158,6 +2159,7 @@ func _draw_overlay() -> void:
 		if kerbe.vs.karte and not ended:
 			_draw_switches(sr)     # die Schalter bleiben über der Draufsicht bedienbar
 	# the ring: a large ring closing on a small one round the one attacked (RingAround)
+	hint_rect = Rect2()
 	if ring_target != "" and k.figures.has(ring_target):
 		var fig = k.figures[ring_target]
 		var h := _tall(fig)
@@ -2190,6 +2192,11 @@ func _draw_overlay() -> void:
 			overlay.draw_rect(bx, GOLD, false, 1.0 * dp)
 			overlay.draw_string(font, bx.position + Vector2(8 * dp, 3 * dp + font.get_ascent(sp(14))), wort, HORIZONTAL_ALIGNMENT_LEFT, -1, sp(14), BRIGHT)
 		var hint := t("Tippen, wenn der große Ring auf dem kleinen liegt", "Tap when the large ring lies on the small one")
+		# Fund 27.12.: der äußere Ring lief durch die Schrift; ein dunkles Band dahinter, Maße wie der Kasten bx, Grund wie die Leisten
+		var hs := font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, sp(14))
+		var hb := minf(hs.x + 16 * dp, sr.size.x)     # nie über den Schirm hinaus
+		hint_rect = Rect2(Vector2((sr.size.x - hb) * 0.5, sr.size.y - 12 * dp - font.get_ascent(sp(14)) - 3 * dp), Vector2(hb, hs.y + 6 * dp))
+		overlay.draw_rect(hint_rect, Color(0, 0, 0, 0.7))
 		overlay.draw_string(font, Vector2(0, sr.size.y - 12 * dp), hint, HORIZONTAL_ALIGNMENT_CENTER, sr.size.x, sp(14), DIM)
 
 
