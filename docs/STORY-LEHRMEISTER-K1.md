@@ -88,15 +88,15 @@ Entwurf Homer, 01.11.; Vorgang 447.4, Besetzung entschieden in 447.4a (Vorgangsa
 
 ## Anklang in Kapitel 1 (abgenommen, noch nicht gebaut)
 
-**Abnahme:** Chef im Chat, 26.12.2026, von Bello weitergegeben, Wortlaut: „Frage 3 klingt gut, so machen.“ Frage 3 waren die drei deutschen Sätze unten, wörtlich aus Nachricht 1 der Vorlage `vorlage-chef-25-12-anklang-lehrmeister.md` (Story-Profil, 25.12.2026). Die englischen Fassungen stehen wörtlich im Teil der Vorlage für Bello; dem Chef lagen sie nicht vor.
+**Abnahme:** Chef im Chat, 26.12.2026, von Bello weitergegeben, Wortlaut: „Frage 3 klingt gut, so machen.“ Frage 3 waren die drei deutschen Sätze unten, wörtlich aus Nachricht 1 der Vorlage `vorlage-chef-25-12-anklang-lehrmeister.md` (Story-Profil, 25.12.2026). Die englischen Fassungen sind abgenommen: Chef, Daumen hoch auf Telegram am 27.12.2026 abends auf die Liste der 22 Zeilen (`lehrmeister-texte-deutsch-englisch-zum-lesen.txt`, Zeilen 20 bis 22), von Bello weitergegeben; sie stehen hier wortgleich zu dieser Liste.
 
 **Was es ist:** Wer eine Fertigkeit übt, hört von dem, der sie später lehren könnte, einmal einen Satz, vor dessen üblicher Zeile. Kein Knopf, keine Wahl, kein Versprechen. Der Satz ersetzt keine Zeile oben; sein Anfang ist jeweils aus den `…ruf`- und `…frage`-Zeilen oben genommen, neu ist nur der Ausblick am Ende.
 
 **Auslöser: offen.** Ab welchem Stand der Fertigkeit der Satz fällt, ist nicht entschieden; die Frage zu den Rängen in Kapitel 1 liegt beim Chef. Bis dahin wird nichts gebaut. Die Vorlage nannte „Geselle“; das ist nicht abgenommen.
 
-`[447.4.jorin.anklang]` (Schild) Du stehst wie einer, der Schläge eingesteckt hat und nicht umgefallen ist. Das lernt man nicht in der Schänke. Hier am Schlagbaum lernst du nicht mehr. Komm zu mir, wenn du weiter draußen warst. / EN: You stand like someone who's taken blows and stayed standing. You don't learn that at the inn. There's no more to learn here at the barrier. Come to me once you've been further out.
+`[447.4.jorin.anklang]` (Schild) Du stehst wie einer, der Schläge eingesteckt hat und nicht umgefallen ist. Das lernt man nicht in der Schänke. Hier am Schlagbaum lernst du nicht mehr. Komm zu mir, wenn du weiter draußen warst. / EN: You stand like someone who's taken blows and stayed standing. You don't learn that at the inn. There's nothing more for you to learn here at the barrier. Come to me once you've been further out.
 `[447.4.garrick.anklang]` (Bogen) Du triffst, bevor sie dich sehen. Das kann kaum einer. Bleib beim Bogen. Wenn du mehr gesehen hast als diesen Wald, zeig ich dir den Rest. / EN: You hit them before they see you. Hardly anyone can. Stick with the bow. Once you've seen more than these woods, I'll show you the rest.
-`[447.4.morwen.anklang]` (Kampfzauber, Evokation) Na sieh an. Du rufst, und es kommt. Ich weiß mehr davon, als ich im Dorf erzähle. Noch ist es zu früh. Aber üb weiter; eines Tages reden wir. / EN: Well, well. You call, and it comes. I know more of this than I tell in the village. It's too soon yet. But keep practising; one day we'll talk.
+`[447.4.morwen.anklang]` (Kampfzauber, Evokation) Na sieh an. Du rufst, und es kommt. Ich weiß mehr davon, als ich im Dorf erzähle. Noch ist es zu früh. Aber üb weiter; eines Tages reden wir. / EN: Well, well. You call, and it comes. I know more of this than I tell in the village. It's too soon yet. But keep practicing; one day we'll talk.
 
 Osric und Thessa haben hier keinen Satz; ihre Sätze gehören zu den Bewährungsproben außerhalb des Kampfs (Abschnitt unten) und sind abgenommen (Chef 27.12., Daumen 454514266).
 
