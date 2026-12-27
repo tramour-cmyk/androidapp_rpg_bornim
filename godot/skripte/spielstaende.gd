@@ -682,9 +682,11 @@ static func tippbar(inhalt: Control, was: Callable, klick := true) -> PanelConta
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	p.add_child(inhalt)
 	var ab := [Vector2.INF]
+	var druck := [0]     # zählt jedes Drücken: der Zeitgeber eines früheren Tipps löscht das Hellsein eines späteren nicht (Gemini 27.12.)
 	p.gui_input.connect(func(e: InputEvent):
 		if not tipp(e): return
 		if e.pressed:
+			druck[0] += 1
 			p.add_theme_stylebox_override("panel", gedrueckt)
 			if klick: inhalt.modulate = heller
 			ab[0] = e.global_position
@@ -695,7 +697,8 @@ static func tippbar(inhalt: Control, was: Callable, klick := true) -> PanelConta
 				var k := p.get_node_or_null("/root/Klang") if klick and p.is_inside_tree() else null
 				if k: k.effekt("click", 0.35)
 				if klick and p.is_inside_tree():     # bleibt hell, bis gedrueckt_ms um sind (oder der Knopf verschwindet)
-					p.get_tree().create_timer(float(rm.get("gedrueckt_ms", 0)) / 1000.0).timeout.connect(func(): if is_instance_valid(p): ruhe.call())
+					var nr: int = druck[0]
+					p.get_tree().create_timer(float(rm.get("gedrueckt_ms", 0)) / 1000.0).timeout.connect(func(): if is_instance_valid(p) and nr == druck[0]: ruhe.call())
 				else: ruhe.call()
 				was.call()
 			else: ruhe.call())

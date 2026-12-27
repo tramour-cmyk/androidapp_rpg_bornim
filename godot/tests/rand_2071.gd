@@ -14,8 +14,10 @@ const KAEMPFE := ["RATS", "WOLVES", "RUDEL", "GRIMM", "SPIDER", "SCOUT", "GOBLIN
 const RAUS_PX := 6.0     # wie wolf_mess_438 (Figur am Bildrand angeschnitten)
 const SPIEL_S := 60.0
 const ZEIT := 3.0
+const RECHNEN_MAX_MS := 60000     # so lange dürfen die Regeln am Stück rechnen, wie dreh_2065 (_takt_warten); länger ist ein FEHLER
 
 var fehler := 0
+var leer_max := 0      # längster Leerlauf am Stück in ms, zum Vergleich mit RECHNEN_MAX_MS (Auskunft)
 var figuren := 0
 
 
@@ -35,8 +37,17 @@ func _lauf() -> void:
 			continue
 		n += 1
 		await _kampf(k)
-	print("RAND2071 %d Kämpfe, %d Figuren geprüft, %s" % [n, figuren, "0 Fehler" if fehler == 0 else "%d FEHLER" % fehler])
+	print("RAND2071 %d Kämpfe, %d Figuren geprüft, %s; längster Leerlauf %.1f s" % [n, figuren, "0 Fehler" if fehler == 0 else "%d FEHLER" % fehler, leer_max / 1000.0])
 	quit(1 if fehler > 0 else 0)
+
+
+## Leerlauf: das Bild hat alles gezeigt, und nur der Hintergrundfaden der Regeln rechnet (kampfort.worker, echte Zeit). Solche Bilder
+## zählen nicht als Spielzeit, sonst prüft der Test auf einem schnellen Rechner weniger Kampf. beats nur unter der Sperre lesen
+func _leerlauf(kf: Variant) -> bool:
+	kf.beats_lock.lock()
+	var leer: bool = kf.beats.is_empty()
+	kf.beats_lock.unlock()
+	return leer and kf.busy and not kf.playing and not kf.ring_open and kf.worker != null and kf.worker.is_alive()
 
 
 func _kampf(foe: String) -> void:
@@ -54,6 +65,7 @@ func _kampf(foe: String) -> void:
 		fehler += 1
 		print("FEHLER 2071 %s: kein Kampfort" % foe)
 		return
+	kf.ui.uhr = func() -> int: return int(Engine.get_process_frames() * 1000.0 / 30.0)     # feste Bild-Uhr wie wolf_mess_438
 	for i in 15:
 		await process_frame
 	var mars = kf.mars
@@ -66,10 +78,22 @@ func _kampf(foe: String) -> void:
 	var raus := {}     # Kennung -> [Bilder draußen, weitestes px, erstes Bild]
 	var ids := {}
 	var bild := 0
+	var leer_ab := -1
 	var bilder := int(SPIEL_S * 30.0 / ZEIT)
 	while bild < bilder and mars.outcome == "ONGOING":
 		await process_frame
-		bild += 1
+		if _leerlauf(kf):
+			if leer_ab < 0:
+				leer_ab = Time.get_ticks_msec()
+			var leer_ms := Time.get_ticks_msec() - leer_ab
+			leer_max = maxi(leer_max, leer_ms)
+			if leer_ms > RECHNEN_MAX_MS:
+				fehler += 1
+				print("FEHLER 2071 %s: die Regeln rechnen länger als %d s" % [foe, RECHNEN_MAX_MS / 1000])
+				break
+		else:
+			leer_ab = -1
+			bild += 1
 		for f in mars.fighters():
 			if f.side == "PARTY" and f.hp > 0:
 				f.hp = maxi(f.hp, f.max_hp)
@@ -120,5 +144,7 @@ func _kampf(foe: String) -> void:
 		fehler += 1
 	print("RAND2071 %s: %.1f s, %s, %d Figuren, %d draußen" % [foe, bild * ZEIT / 30.0, mars.outcome, ids.size(), raus.size()])
 	p.queue_free()
+	if is_instance_valid(kf):
+		kf.queue_free()
 	await process_frame
 	await process_frame

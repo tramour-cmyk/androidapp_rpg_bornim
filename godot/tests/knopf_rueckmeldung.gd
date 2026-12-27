@@ -58,6 +58,14 @@ func _lauf() -> void:
 		await process_frame
 		_pruef(neu.hell(), "neu gebauter Zeichenknopf desselben Namens nicht hell")
 		_pruef(not anderer.hell(), "ein anderer Zeichenknopf ist hell")
+		# Gegenprüfung Gemini 27.12.: ein zweiter Knopf desselben Namens an anderer Stelle leuchtete mit
+		var gleich := Zeichenknopf.new("Hauptmenü", null, "", func(): pass, func(_w, _e): pass, true, "MENU")
+		root.add_child(gleich)
+		gleich.position = zk.position + Vector2(0, 3 * maxf(zk.size.y, 1.0))
+		await process_frame
+		_pruef(neu.hell(), "neu gebauter Zeichenknopf desselben Namens an derselben Stelle nicht hell")
+		_pruef(not gleich.hell(), "ein gleichnamiger Zeichenknopf an anderer Stelle leuchtet mit")
+		gleich.queue_free()
 		var aus := Zeichenknopf.new("Hauptmenü", null, "", func(): pass, func(_w, _e): pass, false, "MENU")
 		root.add_child(aus)
 		_pruef(not aus.hell(), "abgeschalteter Zeichenknopf ist hell")
@@ -82,6 +90,18 @@ func _lauf() -> void:
 	_pruef(_hell(p), "Textknopf im nächsten Bild nach dem Tipp nicht mehr hell")
 	await create_timer(ms / 1000.0 + 0.15).timeout
 	_pruef(not _hell(p) and not (p.get_theme_stylebox("panel") is StyleBoxFlat), "Textknopf nach %d ms noch hell" % int(ms))
+	# Gegenprüfung Gemini 27.12.: zweimal getippt binnen gedrueckt_ms, der Zeitgeber des ersten Tipps löschte das Hellsein des zweiten
+	_maus(p, mitte, true)
+	_maus(p, mitte, false)
+	await create_timer(ms * 0.6 / 1000.0).timeout
+	_maus(p, mitte, true)
+	_maus(p, mitte, false)
+	await create_timer(ms * 0.6 / 1000.0).timeout
+	_pruef(_hell(p), "Textknopf: der zweite Tipp binnen %d ms ist vorzeitig nicht mehr hell" % int(ms))
+	await create_timer(ms * 0.6 / 1000.0).timeout
+	_pruef(not _hell(p), "Textknopf nach dem zweiten Tipp und %d ms noch hell" % int(ms))
+	_pruef(getan[0] == 3, "Textknopf: Tat %d-mal statt dreimal" % getan[0])
+	getan[0] = 1
 	_maus(p, mitte, true)
 	_maus(p, mitte + Vector2(0, 2 * Spielstaende.WISCH * Spielstaende.DP), false)
 	_pruef(getan[0] == 1 and not _hell(p), "Textknopf weggewischt: Tat ausgelöst oder noch hell")
