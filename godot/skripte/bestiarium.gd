@@ -14,7 +14,7 @@ const REITER := {"monster": {"de": "Monster", "en": "Monsters"}, "leute": {"de":
 # Quelle: „Ruf“ [447.4.ruf.auf], Stufen deutsch aus werte.json, englisch [447.4.ruf.stufen] (STORY-RUF-K1.md „Anzeige“)
 const RUF := {"de": "Ruf", "en": "Reputation"}
 const RUF_STUFE_EN := {"Fremd": "Stranger", "Bekannt": "Known", "Geschätzt": "Valued", "Vertraut": "Trusted"}
-static var ruf_marken := false   # Entwurf B: zusätzlich vier Marken, gefüllt bis zur Stufe (Zeichen statt Text, Chef 31.10.); A ohne
+# Anzeige: die Stufe als Wort, dazu vier Marken, gefüllt bis zur Stufe (Chef 27.12., Daumen 454514265–454514274: Entwurf B)
 
 static var _bilder := {}
 
@@ -91,7 +91,7 @@ static func ruf_text(stufe: String) -> String:
 static func ruf_gefuellt(stufe: String) -> int:
 	return (Ansehen.w().get("stufen", []) as Array).find(stufe) + 1
 
-## Entwurf B: je Stufe der Daten eine kleine Raute, gefüllt bis zur Stufe des Helden
+## je Stufe der Daten eine kleine Raute, gefüllt bis zur Stufe des Helden
 static func _ruf_marken(stufe: String, dp: float) -> Control:
 	var n := (Ansehen.w().get("stufen", []) as Array).size()
 	var voll := ruf_gefuellt(stufe)
@@ -111,7 +111,7 @@ static func _ruf_marken(stufe: String, dp: float) -> Control:
 			else: c.draw_polyline(p, Stil.DIM, 1.2 * dp, true))
 	return c
 
-## Kennzeichnung in der Liste: die Stufe als Wort in Gold unter dem Namen, bei Entwurf B dazu die Marken; null ohne Ruf
+## Kennzeichnung in der Liste: die Stufe als Wort in Gold unter dem Namen, darunter die Marken; null ohne Ruf
 static func _ruf_kenn(stufe: String, dp: float) -> Control:
 	if stufe == "": return null
 	var v := VBoxContainer.new()
@@ -123,7 +123,7 @@ static func _ruf_kenn(stufe: String, dp: float) -> Control:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(l)
-	if ruf_marken: v.add_child(_ruf_marken(stufe, dp))
+	v.add_child(_ruf_marken(stufe, dp))
 	return v
 
 
@@ -229,7 +229,7 @@ static func _seite(m: Node, inhalt: VBoxContainer, sp: int, dp: float) -> void:
 		rl.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN   # die Marken stehen gleich hinter dem Wort, nicht am rechten Rand
 		rl.autowrap_mode = TextServer.AUTOWRAP_OFF
 		rz.add_child(rl)
-		if ruf_marken: rz.add_child(_ruf_marken(stufe, dp))
+		rz.add_child(_ruf_marken(stufe, dp))
 		inhalt.add_child(Stil.luecke(6))
 		inhalt.add_child(rz)
 	var saetze: Array = wissen(m.z, m.hw, k, sp) if reiter == "monster" else []

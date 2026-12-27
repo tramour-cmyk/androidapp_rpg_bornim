@@ -55,30 +55,29 @@ func _lauf() -> void:
 	ebene.add_child(m)
 	await process_frame
 	m.reiter = "chronik"; m.bestiar = true; m.bestiar_reiter = "leute"
-	for marken in [false, true]:
-		Bestiarium.ruf_marken = marken
-		for wer in ["thessa", "borin"]:
-			m.bestiar_figur = wer; m.baue()
-			await process_frame
-			var soll := "Ruf: " + Ansehen.stufe(z, wer)
-			pruefe(texte(m).count(soll) == 1, "Einzelansicht %s (Marken %s) ohne „%s“" % [wer, marken, soll])
-			pruefe(m.find_children("RufMarken", "Control", true, false).size() == (1 if marken else 0), "Einzelansicht %s: Marken %s" % [wer, marken])
-		for wer in ["aldric", "garrick"]:
-			m.bestiar_figur = wer; m.baue()
-			await process_frame
-			pruefe(not texte(m).any(func(t: String) -> bool: return t.begins_with("Ruf")), "Einzelansicht %s zeigt Ruf" % wer)
-			pruefe(m.find_children("RufMarken", "Control", true, false).is_empty(), "Einzelansicht %s zeigt Marken" % wer)
-		# Liste: je Person mit Ruf eine Kennzeichnung (Wort oder Marken), die anderen keine
-		m.bestiar_figur = ""; m.baue()
+	# Wort und Marken zusammen (Chef 27.12., Entwurf B)
+	for wer in ["thessa", "borin"]:
+		m.bestiar_figur = wer; m.baue()
 		await process_frame
-		var kenn := m.find_children("RufKenn", "Control", true, false)
-		pruefe(kenn.size() == 2, "Liste (Marken %s): %d Kennzeichnungen statt 2" % [marken, kenn.size()])
-		var da := kenn.map(func(c): return String((c as Control).get_meta("stufe", "")))
-		da.sort()
-		var soll_da := [Ansehen.stufe(z, "borin"), Ansehen.stufe(z, "thessa")]
-		soll_da.sort()
-		pruefe(da == soll_da, "Liste (Marken %s): Stufen %s statt %s" % [marken, da, soll_da])
-	Bestiarium.ruf_marken = false
+		var soll := "Ruf: " + Ansehen.stufe(z, wer)
+		pruefe(texte(m).count(soll) == 1, "Einzelansicht %s ohne „%s“" % [wer, soll])
+		pruefe(m.find_children("RufMarken", "Control", true, false).size() == 1, "Einzelansicht %s ohne Marken" % wer)
+	for wer in ["aldric", "garrick"]:
+		m.bestiar_figur = wer; m.baue()
+		await process_frame
+		pruefe(not texte(m).any(func(t: String) -> bool: return t.begins_with("Ruf")), "Einzelansicht %s zeigt Ruf" % wer)
+		pruefe(m.find_children("RufMarken", "Control", true, false).is_empty(), "Einzelansicht %s zeigt Marken" % wer)
+	# Liste: je Person mit Ruf eine Kennzeichnung (Wort und Marken), die anderen keine
+	m.bestiar_figur = ""; m.baue()
+	await process_frame
+	var kenn := m.find_children("RufKenn", "Control", true, false)
+	pruefe(kenn.size() == 2, "Liste: %d Kennzeichnungen statt 2" % kenn.size())
+	for c in kenn: pruefe(c.find_children("RufMarken", "Control", true, false).size() == 1, "Liste: Kennzeichnung ohne Marken")
+	var da := kenn.map(func(c): return String((c as Control).get_meta("stufe", "")))
+	da.sort()
+	var soll_da := [Ansehen.stufe(z, "borin"), Ansehen.stufe(z, "thessa")]
+	soll_da.sort()
+	pruefe(da == soll_da, "Liste: Stufen %s statt %s" % [da, soll_da])
 	# Name des Schalters (Chef 27.12.: „Ja, es soll Begegnungen heißen“; englisch „Encounters“): Schalter der Chronik und Rückweg
 	for paar in [["de", "Begegnungen"], ["en", "Encounters"]]:
 		Sprache.setze(String(paar[0]))
