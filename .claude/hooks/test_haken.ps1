@@ -2,14 +2,16 @@
 # und die Proben für main laufen gegen ein Wegwerf-Repo im Temp-Ordner, dessen „origin“ auch dort liegt.
 # Aufruf: powershell -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/test_haken.ps1
 $script:gut = 0; $script:rot = 0
+$script:HakenOrdner = $PSScriptRoot; $script:Pfad = $env:PATH
 $utf8 = New-Object Text.UTF8Encoding($false)
 [Console]::OutputEncoding = $utf8
 
 function Invoke-Haken([string]$skript, $eingabe) {
-    $si = New-Object Diagnostics.ProcessStartInfo('powershell.exe', "-NoProfile -ExecutionPolicy Bypass -File `"$PSScriptRoot\$skript`"")
+    $si = New-Object Diagnostics.ProcessStartInfo('powershell.exe', "-NoProfile -ExecutionPolicy Bypass -File `"$script:HakenOrdner\$skript`"")
     $si.UseShellExecute = $false; $si.CreateNoWindow = $true
     $si.RedirectStandardInput = $true; $si.RedirectStandardOutput = $true; $si.RedirectStandardError = $true
     $si.StandardOutputEncoding = $utf8; $si.StandardErrorEncoding = $utf8
+    $si.EnvironmentVariables['PATH'] = $script:Pfad
     $p = [Diagnostics.Process]::Start($si)
     $b = $utf8.GetBytes(($eingabe | ConvertTo-Json -Depth 5 -Compress))
     $p.StandardInput.BaseStream.Write($b, 0, $b.Length); $p.StandardInput.Close()
@@ -87,10 +89,10 @@ try {
     Test-Bash $h '-uf' 'git push -uf origin HEAD:main' $arbeit 2 '-uf ist verboten'
     Test-Bash $h '+HEAD:main' 'git push origin +HEAD:main' $arbeit 2 '\+HEAD:main ist verboten'
     Test-Bash $h '--no-verify' 'git push origin HEAD:main --no-verify' $arbeit 2 '--no-verify ist verboten'
-    Test-Bash $h 'main löschen' 'git push origin :main' $arbeit 2 'löschen'
+    Test-Bash $h 'main löschen' 'git push origin :main' $arbeit 2 'Zweig löschen'
     Test-Bash $h 'Commit und Schieben in einem Befehl' "git commit -qam x && $p" $arbeit 2 'eigener Befehl'
     Test-Bash $h 'andere Quelle als der ausgecheckte Stand' 'git push origin origin/main:main' $arbeit 2 'anderer Stand'
-    Test-Bash $h 'Verzeichnis nur als Variable' "git -C `"`$W`" push origin HEAD:main" $arbeit 2 'Arbeitsverzeichnis nicht erkennbar'
+    Test-Bash $h 'Verzeichnis nur als unbekannte Variable' "git -C `"`$W`" push origin HEAD:main" $arbeit 2 'Arbeitsverzeichnis nicht erkennbar'
     Test-Bash $h '--force auf anderem Zweig' 'git push --force origin claude/plan' $arbeit 2 '--force ist verboten'
     Test-Bash $h '--force-with-lease auf anderem Zweig' 'git push --force-with-lease' $arbeit 2 '--force-with-lease ist verboten'
     Test-Bash $h '-f auf anderem Zweig' 'git push -f origin claude/plan' $arbeit 2 '-f ist verboten'
@@ -103,14 +105,63 @@ try {
     Test-PS $h 'Variable als Zweig ohne main' 'git push origin $zweig' $arbeit 0 '^$'
     Test-PS $h '--force auf anderem Zweig' '& git push --force origin claude/plan' $arbeit 2 '--force ist verboten'
     Test-PS $h 'Commit und Schieben in einem Befehl' "git commit -qam x; if (`$?) { $p }" $arbeit 2 'eigener Befehl'
-    Test-PS $h 'Ziel in Variable' '$z = "main"; git push origin "HEAD:$z"' $arbeit 2 'über das Bash-Werkzeug'
+    Test-PS $h 'Ziel in Variable, Wert unklar' '$z = Get-Ziel "main"; git push origin "HEAD:$z"' $arbeit 2 'kann main sein'
     Test-PS $h 'Umweg Invoke-Expression' "Invoke-Expression '$p'" $arbeit 2 'über das Bash-Werkzeug'
     Test-PS $h 'Programm in Variable' '& $git push origin HEAD:main' $arbeit 2 'über das Bash-Werkzeug'
-    Test-PS $h 'nicht lesbar (&&)' "git fetch && $p" $arbeit 2 'über das Bash-Werkzeug'
+    Test-PS $h 'mit && verkettet' "git fetch && $p" $arbeit 0 '^$'
+    Test-PS $h 'Schreibfehler, nicht lesbar' "git push origin HEAD:main 'offen" $arbeit 2 'nicht sicher lesen'
+    Test-PS $h 'main nur in anderem Teilbefehl' 'git log main; git push origin $zweig' $arbeit 0 '^$'
+    Test-PS $h 'Variable als Schalter' 'git push $F origin claude/plan' $arbeit 2 'auch ein Schalter'
+    # M1: Umwege nach main
+    foreach ($f in @(
+        @('HEAD:heads/main', 'git push origin HEAD:heads/main --force', 'force ist verboten'),
+        @('-c push.default', 'git -c push.default=matching push origin', 'ändert das Ziel'),
+        @('-c remote.origin.push', 'git -c user.name=x -c remote.origin.push=HEAD:main push', 'ändert das Ziel'),
+        @('Doppelpunkt allein', 'git push origin :', 'alle gleichnamigen'),
+        @('Muster *', "git push origin 'refs/heads/*:refs/heads/*'", 'umfasst auch main'),
+        @('--all', 'git push --all origin', 'schieben auch main'),
+        @('xargs', 'echo main | xargs git push origin', 'kann main sein'),
+        @('xargs -I', 'echo main | xargs -I{} git push origin HEAD:{}', 'kann main sein'),
+        @('| bash', 'echo "git push origin HEAD:main" | bash', 'nicht sicher lesen'),
+        @('cmd //c', 'cmd //c "git push origin HEAD:main"', 'nicht sicher lesen'),
+        @('powershell -Command', 'powershell -NoProfile -Command "git push origin HEAD:main"', 'nicht sicher lesen'),
+        @('eval mit Variable', 'eval "$X git push origin main"', 'nicht sicher lesen'),
+        @('Git-Kurzname über -c', 'git -c alias.p=push p origin main', 'nicht sicher lesen'),
+        @('Zweig aus Schleife', 'for z in claude/plan main; do git push origin "$z"; done', 'kann main sein'),
+        @('gh pr merge', 'gh pr merge 12 --squash', 'über GitHub'),
+        @('gh api merge', 'gh api -X PUT repos/a/b/pulls/12/merge', 'über GitHub'),
+        @('--force in Variable', 'F=--force; git push $F origin claude/plan', '--force ist verboten'),
+        @('Variable als Schalter', 'git push $F origin claude/plan', 'auch ein Schalter'),
+        @('anderen Zweig löschen: --delete', 'git push origin --delete claude/plan', 'Zweig löschen'),
+        @('anderen Zweig löschen: -d', 'git push -d origin claude/plan', 'Zweig löschen'),
+        @('anderen Zweig löschen: :zweig', 'git push origin :claude/plan', 'Zweig löschen'))) {
+        Test-Bash $h $f[0] $f[1] $arbeit 2 $f[2]
+    }
+    # Was weiter durchgehen muss
+    foreach ($f in @(
+        @('--dry-run nach main', 'git push --dry-run --force origin HEAD:main'),
+        @('bash -n', 'bash -n -c "git push --force origin main"'),
+        @('unbekannter Zweig in Variable', 'git log main; git push -u origin "$zweig"'),
+        @('Muster ohne main', "git push origin 'refs/heads/claude/*:refs/heads/claude/*'"),
+        @('adb push über Variable', '"$ADB" push bau.apk /sdcard/'),
+        @('gh pr view', 'gh pr view 12 --json mergeable'),
+        @('git stash list davor', "git stash list && $p"),
+        @('Commit in anderem Repo davor', "git -C '$quelle' commit -qm x; $p"),
+        @('Verzeichnis in bekannter Variable', "W='$arbeitSh'; git -C `"`$W`" push origin HEAD:main"))) {
+        Test-Bash $h $f[0] $f[1] $arbeit 0 '^$'
+    }
     New-Zweig 't-a' 'docs\firma\webseite\neu.html' 'x'
     Test-Bash $h '(a) Webseite' $p $arbeit 2 '\(a\) Webseite'
     Test-PS $h '(a) Webseite' "git -C '$arbeit' push origin HEAD:main 2>&1 | Select-Object -Last 3" $env:TEMP 2 '\(a\) Webseite'
     Test-PS $h '(a) Webseite über bash -c' "bash -c '$p'" $arbeit 2 '\(a\) Webseite'
+    foreach ($f in @(
+        @('HEAD:heads/main', 'git push origin HEAD:heads/main'), @('-c davor', 'git -c a.b=c -c d.e=f push origin HEAD:main'),
+        @('nice', "nice -n 5 $p"), @('sudo', "sudo -u ich $p"), @('stdbuf', "stdbuf -oL $p"), @('env -u', "env -u X A=1 $p"),
+        @('timeout -s', "timeout -s KILL 60 $p"), @('bash -e -c', "bash -e -c '$p'"), @('bash <<EOF', "bash <<EOF`n$p`nEOF"),
+        @('bash <<<', "bash <<< '$p'"), @('eval', "eval '$p'"), @('Ziel in bekannter Variable', 'Z=main; git push origin "HEAD:$Z"'),
+        @('send-pack', 'git send-pack origin HEAD:main'), @('git.exe mit Pfad', '"/c/Program Files/Git/bin/git.exe" push origin HEAD:main'))) {
+        Test-Bash $h "erkennt main: $($f[0])" $f[1] $arbeit 2 '\(a\) Webseite'
+    }
     New-Zweig 't-b' 'godot\project.godot' 'y'
     Test-Bash $h '(b) project.godot' "git -C $arbeitSh push origin HEAD:refs/heads/main" $env:TEMP 2 '\(b\)'
     New-Zweig 't-c' 'godot\tests\logik.txt' "eins`nzwei`neins`n"
@@ -127,8 +178,17 @@ try {
     Test-Bash $h '(e) Figurenliste veraltet' $p $arbeit 2 '\(e\) tools/figuren.py --pruefen docs/LISTE-FIGUREN.md'
     New-Zweig 't-e5' 'katalog_rot' 'x'
     Test-Bash $h '(e) Figurenkatalog nicht erzeugbar' $p $arbeit 2 '\(e\) tools/figuren.py --katalog'
+    New-Zweig 'claude/plan' 'docs\PROJEKTPLAN.md' "Plan neu`n"
+    $script:Pfad = (Split-Path (Get-Command git).Source) + ";$env:SystemRoot\System32;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
+    Test-Bash $h 'Python fehlt' $p $arbeit 2 'Python fehlt'
+    $script:Pfad = $env:PATH
+    Invoke-Git -C $arbeit remote set-url origin 'http://127.0.0.1:9/nichts.git'
+    Test-Bash $h 'kein Netz' $p $arbeit 2 'git fetch gescheitert'
+    Test-Bash $h 'kein Netz, eigener Zweig' 'git push origin claude/plan' $arbeit 0 '^$'
+    Invoke-Git -C $arbeit remote set-url origin $bare
     Invoke-Git -C $arbeit switch -q main; Set-Datei "$arbeit\godot\project.godot" 'z'; Invoke-Git -C $arbeit commit -qam z
     Test-Bash $h 'git push ohne Angaben auf main' 'git push' $arbeit 2 '\(b\)'
+    Test-Bash $h 'unbekanntes Ziel, ausgecheckt ist main' 'git push origin "$zweig"' $arbeit 2 'kann main sein'
     New-Zweig 'claude/alt' 'docs\PROJEKTPLAN.md' "Plan alt`n"
     Set-Datei "$quelle\docs\neu.md" 'x'; Invoke-Git -C $quelle add -A; Invoke-Git -C $quelle commit -q -m weiter
     Invoke-Git -C $bare fetch -q $quelle main:main
@@ -167,6 +227,27 @@ try {
     Test-PS $h '981 Zeichen mit Bild' "$s --bild '$bild' Bello 'Bello: $('a' * 974)'" $arbeit 2 '981 Zeichen, erlaubt sind 980'
     Test-PS $h 'Anhang fehlt' "$s --film C:\gibt\es\nicht.mp4 Bello 'Bello: Film'" $arbeit 2 'Anhang fehlt'
     Test-PS $h 'Großbuchstaben' "& 'C:\Program Files\Git\bin\bash.exe' /c/Bornim/sokrates_telegram/senden.sh Bello 'Bello: Das ist NICHT fertig.'" $arbeit 2 'NICHT; bitte ausschreiben'
+    Test-Bash $h 'Text in bekannter Variable' "T='Bello: Das ist NICHT fertig.'; $s Bello `"`$T`"" $arbeit 2 'NICHT; bitte'
+    Test-Bash $h 'Anhang entsteht im selben Befehl' "magick a.png /c/gibt/es/neu.png && $s --bild /c/gibt/es/neu.png Bello `"Bello: Bild`"" $arbeit 0 'Anhang nicht geprüft'
+    Test-Bash $h 'Anhang entsteht durch Umleitung' "python bau.py > /c/gibt/es/neu.txt; $s --datei /c/gibt/es/neu.txt Bello `"Bello: Liste`"" $arbeit 0 'Anhang nicht geprüft'
+    Test-Bash $h 'Schreibweise --bild=datei' "$s --bild=/c/gibt/es/nicht.png Bello `"Bello: Bild`"" $arbeit 2 'Anhang fehlt'
+    Test-Bash $h 'nice bash' "nice $s Bello 'fertig'" $arbeit 2 'beginnt nicht mit'
+    Test-Bash $h 'Punkt statt bash' ". /c/Bornim/sokrates_telegram/senden.sh Bello 'fertig'" $arbeit 2 'beginnt nicht mit'
+    Test-Bash $h 'nur Schreibweise prüfen (bash -n)' 'bash -n tools/meldung.sh' $arbeit 0 '^$'
+    $daumen = [char]::ConvertFromUtf32(0x1F44D)
+    Test-Bash $h '980 Zeichen, davon 100 Bildzeichen' "$s --bild `"$bild`" Bello `"Bello: $($daumen * 100)$('a' * 873)`"" $arbeit 0 '^$'
+    Test-Bash $h '981 Zeichen, davon 100 Bildzeichen' "$s --bild `"$bild`" Bello `"Bello: $($daumen * 100)$('a' * 874)`"" $arbeit 2 'hat 981 Zeichen'
+
+    # ---------- 4. Der Haken selbst ist kaputt (an einer Kopie) ----------
+    '--- gemeinsamer Teil fehlt oder ist kaputt'
+    $script:HakenOrdner = "$tmp\haken"; [void](New-Item -ItemType Directory $script:HakenOrdner)
+    Copy-Item "$PSScriptRoot\vor-*.ps1" $script:HakenOrdner
+    foreach ($lage in 'fehlt', 'ist kaputt') {
+        if ($lage -ne 'fehlt') { Set-Datei "$script:HakenOrdner\befehl-zerlegen.ps1" 'function Kaputt { (' }
+        Test-Bash 'vor-main-schieben.ps1' "Teil ${lage}: --force nach main" 'git push --force origin HEAD:main' $arbeit 2 'selbst gescheitert'
+        Test-Bash 'vor-telegram.ps1' "Teil ${lage}: Meldung" "$s Bello `"Bello: gut`"" $arbeit 2 'selbst gescheitert'
+        Test-Bash 'vor-main-schieben.ps1' "Teil ${lage}: anderer Befehl geht weiter" 'ls' $arbeit 0 '^$'
+    }
 } catch {
     $script:rot++; "ROT  Aufbau der Proben: $($_.Exception.Message)"
 } finally {

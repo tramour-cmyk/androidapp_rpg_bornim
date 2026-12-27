@@ -5,7 +5,14 @@ $HOECHSTENS_OHNE_ANHANG = 4000
 $ORDNER_VON_SENDEN = 'C:\Bornim\androidapp_rpg_bornim'   # senden.sh wechselt dorthin, relative Anhänge gelten ab dort
 $ERLAUBTE_KUERZEL = 'MARS', 'SRD', 'APK', 'PNG', 'MP4', 'MB', 'GB', 'KB', 'CC0', 'TCS', 'OK', 'JPG', 'GIF'
 
-. (Join-Path $PSScriptRoot 'befehl-zerlegen.ps1')
+$ErrorActionPreference = 'Stop'
+
+function Stop-Selbst($irrtum) {
+    # Der Haken selbst ist gescheitert: anhalten. Braucht absichtlich nichts aus befehl-zerlegen.ps1.
+    $b = [Text.Encoding]::UTF8.GetBytes("STOPP: Der Haken vor-telegram.ps1 ist selbst gescheitert (Zeile $($irrtum.InvocationInfo.ScriptLineNumber)): $($irrtum.Exception.Message)`n")
+    $s = [Console]::OpenStandardError(); $s.Write($b, 0, $b.Length); $s.Flush()
+    exit 2
+}
 
 function Get-Kuerzel([string]$t) {
     # Dieselbe Regel wie tools/meldung.sh (Vorgang 484); wird sie dort geändert, hier nachziehen
@@ -32,25 +39,32 @@ function Resolve-Wort($wort, [string]$basis) {
     return $null
 }
 
-$roh = Read-Eingabe
-if ($roh -notmatch 'senden\.sh|meldung\.sh') { exit 0 }
 try {
+    # [Console]::In läse mit der alten Zeichentabelle, Umlaute gingen kaputt
+    $roh = (New-Object IO.StreamReader([Console]::OpenStandardInput(), [Text.Encoding]::UTF8)).ReadToEnd()
+    if (-not $roh.Trim()) { throw 'keine Eingabe erhalten' }
+    if ($roh -notmatch 'senden\.sh|meldung\.sh') { exit 0 }
+    . (Join-Path $PSScriptRoot 'befehl-zerlegen.ps1')
     $ein = $roh | ConvertFrom-Json
-    $ordner = [string]$ein.cwd; $fehler = @(); $ungeprueft = @()
+    $ordner = [string]$ein.cwd; $fehler = @(); $ungeprueft = @(); $frueher = @()
     foreach ($a in (Split-Eingabe $ein)) {
-        $w = $a.Worte; $p = Get-ProgrammStelle $w
-        if ($p + 1 -lt $w.Count -and $w[$p].Text -cmatch '^(cd|pushd)$') {
-            if (-not $w[$p + 1].Offen) { $ordner = ConvertTo-WinPfad $w[$p + 1].Text $ordner }
+        if ($a.Dunkel) { if ($a.Dunkel -match '(senden|meldung)\.sh') { $ungeprueft += 'Meldung' }; continue }
+        $vorher = $frueher
+        $frueher += @($a.Worte | ForEach-Object { $_.Text }) + $a.Ziele
+        $w = @($a.Worte | Select-Object -Skip $a.Stelle)
+        if ($w.Count -gt 1 -and $w[0].Text -cmatch '^(cd|pushd)$') {
+            if (-not $w[1].Offen) { $ordner = ConvertTo-WinPfad $w[1].Text $ordner }
             continue
         }
-        if ($p -lt $w.Count -and $w[$p].Text -match '(^|[/\\])(ba)?sh(\.exe)?$') { $p++; while ($p -lt $w.Count -and $w[$p].Text.StartsWith('-')) { $p++ } }
+        $p = 0
+        if ($w.Count -and ($w[0].Text -match $SHELL -or $w[0].Text -cmatch '^(\.|source)$')) { $p = 1; while ($p -lt $w.Count -and $w[$p].Text.StartsWith('-')) { $p++ } }
         if ($p -ge $w.Count -or $w[$p].Text -notmatch '(^|[/\\])(senden|meldung)\.sh$') { continue }
-        $senden = $Matches[2] -eq 'senden'
-        $basis = if ($senden) { $ORDNER_VON_SENDEN } else { $ordner }
+        $basis = if ($Matches[2] -eq 'senden') { $ORDNER_VON_SENDEN } else { $ordner }
 
         $anhang = $null; $mitAnhang = $false; $frei = @()
         for ($i = $p + 1; $i -lt $w.Count; $i++) {
             if ($w[$i].Text -cmatch '^--(bild|film|datei)$') { $mitAnhang = $true; $i++; $anhang = if ($i -lt $w.Count) { $w[$i] } else { $null } }
+            elseif ($w[$i].Text -cmatch '^--(bild|film|datei)=(.*)$') { $mitAnhang = $true; $anhang = New-Wort $Matches[2] $w[$i].Offen }
             elseif ($w[$i].Text -cmatch '^--(ausschnitt|frage)$') { $i++ }
             elseif (-not $w[$i].Text.StartsWith('--')) { $frei += $w[$i] }
         }
@@ -60,7 +74,11 @@ try {
             else {
                 $d = Resolve-Wort $anhang $ordner
                 if ($null -eq $d) { $ungeprueft += 'Anhang' }
-                elseif (-not (Test-Path -LiteralPath (ConvertTo-WinPfad $d $basis) -PathType Leaf)) { $fehler += "Der Anhang fehlt: $d" }
+                elseif (-not (Test-Path -LiteralPath (ConvertTo-WinPfad $d $basis) -PathType Leaf)) {
+                    # Der Haken läuft vor dem ganzen Befehl: Wird die Datei darin erst erzeugt, kann er sie nicht sehen
+                    if (@($vorher | Where-Object { $_ -ceq $d -or $_.EndsWith("=$d", [StringComparison]::Ordinal) }).Count) { $ungeprueft += 'Anhang' }
+                    else { $fehler += "Der Anhang fehlt: $d" }
+                }
             }
         }
         if ($frei.Count -lt 2) {
@@ -74,7 +92,7 @@ try {
         if ($null -eq $name) { $ungeprueft += 'Name' }
         elseif (-not $text.StartsWith("${name}: ", [StringComparison]::Ordinal)) { $fehler += "Der Text beginnt nicht mit »${name}: « (Name aus dem Aufruf)." }
         $grenze = if ($mitAnhang) { $HOECHSTENS_MIT_ANHANG } else { $HOECHSTENS_OHNE_ANHANG }
-        $laenge = $text.Replace('\n', "`n").Length
+        $laenge = ($text.Replace('\n', "`n") -replace '[\uDC00-\uDFFF]', '').Length   # Unicode-Zeichen, ein Bildzeichen zählt eins
         if ($laenge -gt $grenze) { $fehler += "Der Text hat $laenge Zeichen, erlaubt sind $grenze$(if ($mitAnhang) { ' (mit Anhang)' })." }
         $k = @(Get-Kuerzel $text)
         if ($k.Count) { $fehler += "Kürzel im Text: $($k -join ', '); bitte ausschreiben." }
@@ -85,6 +103,4 @@ try {
         Write-Utf8 ([Console]::OpenStandardOutput()) (@{ hookSpecificOutput = @{ hookEventName = 'PreToolUse'; additionalContext = $hinweis } } | ConvertTo-Json -Compress)
     }
     exit 0
-} catch {
-    Stop-Befehl "Der Haken vor-telegram.ps1 ist selbst gescheitert (Zeile $($_.InvocationInfo.ScriptLineNumber)): $($_.Exception.Message)"
-}
+} catch { Stop-Selbst $_ }
