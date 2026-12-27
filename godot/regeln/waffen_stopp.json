@@ -33,5 +33,7 @@
  "blut": {"beruehrt_m": 0.07, "tempo_m_s": 6.0, "vorbei_m": 0.05, "wartet_s": 0.1, "an_klinge_bis_m": 0.25, "voraus_schritt_s": 0.02, "voraus_s": 0.4, "voraus_schritte_je_bild": 5},
  "_zurueck_vorwaerts": "Schläge (art:clip oder art:kit:clip), die nach dem Halt nicht rückwärts durch den schnellen Schlagbogen zurückgespult werden, sondern im eigenen gedämpften Nachschwung vorwärts auslaufen und dann weich in die Grundhaltung blenden (Krogg bugbear:Hieb: sonst 47–55 m/s Rückwärts-Peitsche über den Kopf zurück). Wert = Tempofaktor vorwärts.",
  "zurueck_vorwaerts": {"bugbear:Hieb": 1.0},
- "kontakt": {"ab_s": -0.18, "bis_s": 0.75, "beruehrt_m": 0.0, "knapp_m": 0.07, "schritte": 6, "halt_s": 0.1, "frei_schritt_s": 0.005, "frei_s": 0.2, "tempo": 0.6, "zurueck_s": 0.25, "zurueck_blende_s": 0.35}
+ "_zurueck_blende_s": "Überblendzeit (s) vom Ende des Waffenhalts in die Grundhaltung, begrenzt je Figur/Schlag (art:clip oder art:kit:clip); alle nicht genannten Figuren und Schläge bleiben bei den bisherigen Standardwerten in figur.gd _idle(-1.0) (0,20 bzw. 0,15 s).",
+ "zurueck_blende_s": {"bugbear:Hieb": 0.35},
+ "kontakt": {"ab_s": -0.18, "bis_s": 0.75, "beruehrt_m": 0.0, "knapp_m": 0.07, "schritte": 6, "halt_s": 0.1, "frei_schritt_s": 0.005, "frei_s": 0.2, "tempo": 0.6, "zurueck_s": 0.25}
 }

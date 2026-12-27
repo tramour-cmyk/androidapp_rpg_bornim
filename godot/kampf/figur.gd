@@ -8064,23 +8064,34 @@ func _stopp_bild(dt: float) -> void:
 		var base_t: float = float(tempo.get(schlag_name, 1.0))
 		var z_tempo: float = -float(r["tempo"])
 		var z_s: float = float(r["zurueck_s"])
-		var zv: Dictionary = _waffen_stopp_regel().get("zurueck_vorwaerts", {})
-		if fighter.monster != null and not zv.is_empty() and anim.has_animation(schlag_name):
-			var art_z: String = _gob_art()
-			var key_z: String = "%s:%s" % [art_z, schlag_name]
-			var key_kit_z: String = "%s:%s:%s" % [art_z, _gob_kit(), schlag_name]
-			var z_hit: String = key_kit_z if zv.has(key_kit_z) else (key_z if zv.has(key_z) else "")
-			if z_hit != "":
-				z_tempo = float(zv[z_hit])
-				var rest_s: float = anim.get_animation(schlag_name).length - anim.current_animation_position
-				z_s = maxf(rest_s / maxf(base_t * z_tempo, 0.01), 0.0)
+		var z_vor: float = _stopp_schlag_wert("zurueck_vorwaerts", schlag_name, -1.0)
+		if z_vor >= 0.0 and anim.has_animation(schlag_name):
+			z_tempo = z_vor
+			var rest_s: float = anim.get_animation(schlag_name).length - anim.current_animation_position
+			z_s = maxf(rest_s / maxf(base_t * z_tempo, 0.01), 0.0)
 		anim.play(schlag_name, -1.0, base_t * z_tempo)
 		_stopp["phase"] = "zurueck"
 		_stopp["rest"] = z_s
 	else:
-		var blende_z := float(r.get("zurueck_blende_s", -1.0))
+		var blende_z: float = _stopp_schlag_wert("zurueck_blende_s", schlag_name, -1.0)
 		_stopp_ende()
 		_idle(blende_z)
+
+
+func _stopp_schlag_wert(feld: String, schlag: String, vorgabe: float) -> float:
+	if fighter.monster == null:
+		return vorgabe
+	var d: Dictionary = _waffen_stopp_regel().get(feld, {})
+	if d.is_empty():
+		return vorgabe
+	var art_z: String = _gob_art()
+	var key_z: String = "%s:%s" % [art_z, schlag]
+	var key_kit_z: String = "%s:%s:%s" % [art_z, _gob_kit(), schlag]
+	if d.has(key_kit_z):
+		return float(d[key_kit_z])
+	if d.has(key_z):
+		return float(d[key_z])
+	return vorgabe
 
 
 ## berührt die Waffe das Objekt bis zum nächsten Bild oder kommt sie ihm knapp nahe und entfernt sich wieder, bleibt sie genau davor
