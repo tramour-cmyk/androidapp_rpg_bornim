@@ -1338,7 +1338,7 @@ func weiter() -> void:
 				var e := {"text": Sprache.t(c["text"]).replace("{name}", zustand.name)}
 				if c.has("wer"): e["wer"] = Sprache.t(c["wer"]).replace("{name}", zustand.name)
 				knopf_offen = _knopf_danach()   # 842: Knoepfe (Probe, Kaufen, 1086 Gold) stehen unter der letzten Zeile davor
-				if not knopf_offen.is_empty(): e["knopf"] = knopf_offen.map(func(k): return Sprache.t(k["knopf"]))
+				Steuerung.knoepfe_an(e, knopf_offen)
 				zeige(e)
 				return
 			"flagge":

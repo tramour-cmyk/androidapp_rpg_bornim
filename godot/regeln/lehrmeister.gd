@@ -82,7 +82,12 @@ static func _variante(s: Zustand, m: String, sprecher: Dictionary, p: String) ->
 	k.variante_eigen(s, m, sprecher, alle)
 	return k.befehle
 
-static func _knopf(m: String, dann: Array) -> Dictionary: return {"art": "knopf", "knopf": text(m), "dann": dann}
+## der Knopf mit der Aufschrift [m]; ist [m] laut Daten („ablehnung“) das eigene Nein der Wahl, trägt er das Kennzeichen
+## „ablehnung“ (Chef 27.12., Wahl A: dann entfällt „‹ Nicht jetzt“, Steuerung.knoepfe_an)
+static func _knopf(m: String, dann: Array) -> Dictionary:
+	var k := {"art": "knopf", "knopf": text(m), "dann": dann}
+	if (w().get("ablehnung", []) as Array).has(m): k["ablehnung"] = true
+	return k
 
 ## die Frage [art] (frage, nachfrage, wieder) von [wer] mit der Wahl „Ja.“ / „Noch nicht.“; wer schon Anwärter eines anderen Pfads
 ## ist, hört davor [447.4.wechsel] und bestätigt nach „Ja.“ die Systemzeile [447.4.sys.wechsel] eigens (Wechsel ohne Verlust)

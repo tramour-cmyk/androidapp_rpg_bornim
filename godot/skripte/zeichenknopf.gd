@@ -26,14 +26,18 @@ var _uhr := 0.0
 var _hell_gezeichnet := false
 # Chef 27.12. („damit man sieht, dass man es gedrückt hat“): der eben getippte Eintrag bleibt kurz hell, auch über den Neuaufbau des
 # Menüs hinweg (menue.gd _tue baut nach jedem Tipp neu), darum am Namen und für alle Knöpfe gemeinsam
+# Gegenprüfung Gemini 27.12.: nur am Namen leuchtete ein zweiter Knopf desselben Namens mit; darum auch die Stelle (der neu
+# gebaute Knopf steht dort, wo der getippte stand)
 static var getippt := ""
+static var getippt_ort := Vector2.INF
 static var getippt_bis := 0
 
 static func rueckmeldung() -> Dictionary: return Zwischenbild.daten().get("knopf", {})
 
 ## gedrückt oder eben getippt: Zeichen und Ring hell, der Kreis erhaben gefüllt
 func hell() -> bool:
-	return an and (button_pressed or is_pressed() or (getippt == wort and Time.get_ticks_msec() < getippt_bis))
+	return an and (button_pressed or is_pressed() or (getippt == wort and Time.get_ticks_msec() < getippt_bis
+			and global_position.distance_to(getippt_ort) <= minf(size.x, size.y)))
 var _gehalten := false
 var _ab := Vector2.INF
 
@@ -75,6 +79,7 @@ func _init(wort_: String, wert_, erklaerung_: String, tat_: Callable, lang_: Cal
 	pressed.connect(func():
 		if _gehalten: _gehalten = false; return
 		getippt = wort
+		getippt_ort = global_position
 		getippt_bis = Time.get_ticks_msec() + int(rueckmeldung().get("gedrueckt_ms", 0))
 		neu_zeichnen()
 		var k := get_node_or_null("/root/Klang") if is_inside_tree() else null   # LocalClick: Sound.CLICK zu 35 %
