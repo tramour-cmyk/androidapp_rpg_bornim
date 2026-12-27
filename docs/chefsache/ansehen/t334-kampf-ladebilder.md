@@ -51,3 +51,36 @@ Ein Weg: über Build 333 installieren; im Reiter „Test“ zuerst „Bildrate�
 - 334.18: station=Kapitelende
 
 ## Ergebnis
+
+Chef, 27.12., im Chat (weitergegeben von Bello, 27.12., 13:35); Wortlaut der Liste des Chefs, Tippfehler der Spracheingabe belassen:
+
+- 334.1 ✓
+- 334.2 ✓ Keine Schaltpläne dafür im Hauptmenü, aber über Android Zurück kommt man zu der
+- 334.3 ✓ Aber: Ösugwege sehr eckig und ggf Kollisionslontrolöe mit Stuhl/Tisch
+- 334.4 ✓ siehe Chat
+- 334.5 ✓
+- 334.6 ✓
+- 334.7 ✗ siehe Chat
+- 334.8 ✓
+- 334.9 ✓
+- 334.10 ✗ siehe Chat,  weiß nicht, was Ziel sein soll
+- 334.11 ✓
+- 334.12 ✓
+- 334.13 ✓
+- 334.14 ✓
+- 334.15 ✓ Aber Nebenbefund siehe Chat
+- 334.16 ✓ Sehr schön
+- 334.17 ✗ siehe Chat
+- 334.18 ✗ wo ist er denn zu sehen? siehe Chat
+
+Lesart von Bello und „siehe Chat“ in Kurzform (Wortlaute in `docs/PROJEKTPLAN.md`, Stand 27.12.):
+
+- 334.2: Im Hauptmenü gibt es keinen Knopf „Spiel beenden“; die Frage kommt nur über Android-Zurück (`godot/skripte/hauptmenue.gd:40`). Die Zeile der Liste war falsch beschrieben.
+- 334.3: Die Katze ist da; ihre Laufwege sind sehr eckig, und sie läuft womöglich durch Stuhl und Tisch.
+- 334.4: Handschrift für den Chef nicht als solche erkennbar; die Zeile hätte als Bild auf Telegram gereicht. Fund: „Tiefer Flüsterwald“ läuft in den Kartenrahmen.
+- 334.7: Die Spinne sagt „Netz werfen“ an und wirft nicht, vergiftet nicht; der Held läuft bei Wehr und Gegenschlag von selbst heran; nichts davon steht im Kampfbericht. Gift nicht prüfbar.
+- 334.10: Das Ladebild wechselt draußen nie (je Stelle nur eine Ansicht); die Zeile versprach einen Wechsel.
+- 334.15: Robe passt; Ruckeln beim Zaubern (wohl Arkanpfeil), fünfmal Skriptfehler `get_parent` auf freigegebener Instanz.
+- 334.17: Erschaffung uneinheitlich: zwei Magieschulen gesperrt, wirkungslose Fertigkeiten wählbar mit Hinweis; Chef will darüber sprechen.
+- 334.18: Einblendung und Nachlass passen; die Rufstufe steht nirgends zum Nachlesen.
+- Dazu: Ladebild springt bei „Weiter“ (Kamerarand 92); Waffe des Helden im Kampf nicht erkennbar (elf von 21 Waffen ohne Kampfmodell); Menüknöpfe ohne sichtbare Rückmeldung beim Drücken; „Bestiarium“ passt nicht zu Leuten.
