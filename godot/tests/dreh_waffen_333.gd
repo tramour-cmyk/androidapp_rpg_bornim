@@ -192,6 +192,7 @@ func _pruefe_waffe(waffe: String) -> void:
 	if kf == null:
 		print("SKIP %s (kein Kampf)" % waffe)
 		p.queue_free()
+		await process_frame
 		return
 	while kf.verhuellt:
 		await process_frame
@@ -204,7 +205,10 @@ func _pruefe_waffe(waffe: String) -> void:
 	var wolf: Variant = kf.figures.get("wolf2")
 	if hero == null or wolf == null or not hero.kauf or not hero._ss():
 		print("DREHWAFFEN333 ohne Kauf (%s)" % waffe)
+		if is_instance_valid(kf):
+			kf.queue_free()
 		p.queue_free()
+		await process_frame
 		return
 	for id: String in kf.figures:
 		kf.figures[id].visible = (id == "hero" or id == "wolf2")
@@ -218,6 +222,8 @@ func _pruefe_waffe(waffe: String) -> void:
 	await _pruefe_uebergang(hero, wolf, waffe, "Drehen_L", 53.4, end_yaw, "SS_SwordAttack2")
 	await _pruefe_uebergang(hero, wolf, waffe, "Drehen_L", 53.4, end_yaw, "SS_SwordAttack3")
 	await _pruefe_uebergang(hero, wolf, waffe, "Drehen_R", 147.0, end_yaw, "SS_SwordAttack3")
+	if is_instance_valid(kf):
+		kf.queue_free()
 	p.queue_free()
 	await process_frame
 	await process_frame

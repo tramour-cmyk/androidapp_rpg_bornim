@@ -2,13 +2,13 @@
 
 Nachschlagen (969, Chef 11.11., 15:49): jede Zahl des Bornimer Rollenspielsystems, mit der das Spiel heute rechnet, je Block die Regel als Satz (`DESIGN-BRS.md`), Formel und Erläuterung, die heutige Zahl und wo sie im Spiel gelesen wird. Aus `tools/sim444/werte.json` mit `python3 tools/regelwerte.py`.
 
-**Stand:** 34 Blöcke; die Seite gehört zu `werte.json` und zum Spielcode desselben Commits (der Bau prüft den Gleichstand mit `--pruefen`).
+**Stand:** 35 Blöcke; die Seite gehört zu `werte.json` und zum Spielcode desselben Commits (der Bau prüft den Gleichstand mit `--pruefen`).
 
 - **Ändern:** nur in `werte.json` auf einem Arbeitszweig (das Spiel liest die Datei, also testet der Chef); im selben Commit das Werkzeug laufen lassen und die Seite mit committen. Wer Einfluss nehmen will, nennt Block und Wert (z. B. `ueben.bedarf_teiler`).
 - **Herkunft** je Block: N = Nachschlagewerk DESIGN-BRS.md, B = LISTE-BESTIARIUM.md 'Werte 2.0', A = Annahme (im Nachschlagewerk ohne Zahl, hier gesetzt, damit gerechnet werden kann).
 - **wirkt in:** Dateien, die den Block lesen und den Schlüssel nennen (Spielcode ohne Tests, dazu die Simulation `tools/sim444`); Pfade unter `godot/`, „Sim.“ = die Simulation `tools/sim444` liest den Wert auch; „–“ heißt: im Code nicht unter diesem Namen gefunden (oft nur Simulation, über eine Hilfsfunktion gelesen oder noch nicht gebaut).
 
-**Blöcke:** [lauf](#lauf), [kerbe](#kerbe), [held](#held), [kampf](#kampf), [proben](#proben), [gegenwirkung](#gegenwirkung), [erfahrung](#erfahrung), [ueben](#ueben), [waffen](#waffen), [schulen](#schulen), [zauber](#zauber), [handlungen](#handlungen), [ruestungen](#ruestungen), [herkuenfte](#herkuenfte), [arena](#arena), [merkmale](#merkmale), [wirtschaft](#wirtschaft), [fortschritt](#fortschritt), [erschaffung](#erschaffung), [absichten](#absichten), [rast_1046](#rast_1046), [kampftraenke](#kampftraenke), [welt](#welt), [zustaende](#zustaende), [gegenstaende](#gegenstaende), [tragkraft](#tragkraft), [rueckenschild](#rueckenschild), [gang_volk](#gang_volk), [sammeln_haltung](#sammeln_haltung), [absicht_zusatz](#absicht_zusatz), [fx](#fx), [monster](#monster), [kennungen](#kennungen), [monsterregeln](#monsterregeln)
+**Blöcke:** [lauf](#lauf), [kerbe](#kerbe), [held](#held), [kampf](#kampf), [proben](#proben), [gegenwirkung](#gegenwirkung), [erfahrung](#erfahrung), [ueben](#ueben), [waffen](#waffen), [schulen](#schulen), [zauber](#zauber), [handlungen](#handlungen), [ruestungen](#ruestungen), [herkuenfte](#herkuenfte), [arena](#arena), [merkmale](#merkmale), [wirtschaft](#wirtschaft), [fortschritt](#fortschritt), [erschaffung](#erschaffung), [absichten](#absichten), [rast_1046](#rast_1046), [kampftraenke](#kampftraenke), [welt](#welt), [zustaende](#zustaende), [gegenstaende](#gegenstaende), [tragkraft](#tragkraft), [schwierigkeit](#schwierigkeit), [rueckenschild](#rueckenschild), [gang_volk](#gang_volk), [sammeln_haltung](#sammeln_haltung), [absicht_zusatz](#absicht_zusatz), [fx](#fx), [monster](#monster), [kennungen](#kennungen), [monsterregeln](#monsterregeln)
 
 ## lauf
 
@@ -3154,6 +3154,20 @@ Gelesen in: `regeln/tragkraft.gd`
 | `Stoff` | 1 | – | – |
 | `Erz` | 2 | – | – |
 | `Metall` | 2 | – | – |
+
+## schwierigkeit
+
+- **Herkunft der Zahlen:** 39 Schwierigkeit (Vorgang 39.1, Chef 16.10.: '39.1 A, Build nach 38', drei Stufen; Chef 25.12. im Chat: Leicht 0,8, Schwer 'Faktor 1,2 fuer alle'; Chef 27.12.: 'Das ist schon entschieden.'). Je Stufe: gegner_leben und gegner_schaden als Faktor auf Leben und Schaden jedes Gegners, wenn er fuer den Kampf gebaut wird (brs.gd nach_schwierigkeit ueber brs_kampf.gd gegner); ziel_sofort_gold: das Ziel eines angenommenen Aushangs steht gleich auf der Karte (kartenreiter.gd). Nicht betroffen: Ring, Erfahrung, Beute, Tempo der Bewegungen, Goldverlust, Verschleiss. Die Wahl gilt je Held (zustand.gd schwierigkeit), ohne Wahl gilt voreinstellung; der Kampf nimmt die Stufe beim Aufruf, Umstellen wirkt ab dem naechsten Kampf
+- **Gelesen von:** `regeln/schwierigkeit.gd`
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `voreinstellung` | normal | – | `regeln/schwierigkeit.gd` |
+| `reihenfolge` | leicht, normal, schwer | – | `regeln/schwierigkeit.gd` |
+
+| Eintrag | leicht | normal | schwer |
+|---|---|---|---|
+| stufen | gegner_leben 0,8; gegner_schaden 0,8; ziel_sofort_gold ja | gegner_leben 1; gegner_schaden 1; ziel_sofort_gold nein | gegner_leben 1,2; gegner_schaden 1,2; ziel_sofort_gold nein |
 
 ## rueckenschild
 

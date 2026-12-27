@@ -195,5 +195,7 @@ func _kampf(g: String, s: int) -> void:
 				print("FEHLER 2179 Blick: " + zeile)
 			elif log_an:
 				print("  " + zeile)
+	if is_instance_valid(kf):
+		kf.queue_free()
 	p.queue_free()
 	await process_frame

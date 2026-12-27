@@ -162,5 +162,7 @@ func _kampf(foe: String) -> void:
 		if not nur_auskunft:
 			fehler += 1
 	print("BISS2071 %s: %.1f s, %s, %d Befunde" % [foe, bild * ZEIT / 30.0, mars.outcome, befund.size()])
+	if is_instance_valid(kf):
+		kf.queue_free()
 	p.queue_free()
 	await process_frame
