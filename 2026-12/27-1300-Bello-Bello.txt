@@ -1,0 +1,57 @@
+Netz der Riesenspinne: Zeilen für den Kampfbericht (Vorschlag von Homer, 27.12.)
+
+Worum es geht
+Im Test lief dein Held von selbst auf die Spinne zu. Das Netz hatte getroffen:
+Es zieht die Figur heran und nimmt ihr im nächsten Zug eine Kerbe. So ist es
+gewollt, aber im Kampfbericht stand kein Wort. Diese Zeilen füllen die Lücke.
+Der Name Alrik steht hier als Beispiel, das Spiel setzt den Namen der Figur ein.
+Je Fall drei Wortlaute, das Spiel wechselt zwischen ihnen.
+
+TEIL 1: NEUE ZEILEN
+
+A  Das Netz trifft und zieht heran
+A1 Das Netz trifft Alrik. Ein Ruck zerrt Alrik auf die Spinne zu; die Fäden
+   kosten im nächsten Zug eine Kerbe.
+A2 Klebrige Fäden schlingen sich um Alrik. Die Spinne holt ihren Fang ein Stück
+   heran, und im nächsten Zug fehlt eine Kerbe.
+A3 Alrik hängt im Netz. Die Spinne zieht an, Alrik muss mit, und der nächste
+   Zug hat eine Kerbe weniger.
+
+B  Das Netz verfehlt
+   (ersetzt beim Netz die allgemeinen Sätze wie "Der Schild von Alrik hält
+   Riesenspinne auf.")
+B1 Das Netz fliegt an Alrik vorbei und klatscht auf den Boden.
+B2 Die Fäden greifen ins Leere. Alrik bleibt frei.
+B3 Die Spinne wirft ihr Netz zu kurz. Es fällt vor Alrik in sich zusammen.
+
+C  Du triffst den Ring perfekt und weichst aus
+C1 Alrik taucht unter dem Netz weg. Es fliegt ins Leere.
+C2 Alrik wirft sich zur Seite, die Fäden fassen nur Luft.
+C3 Im letzten Augenblick dreht Alrik sich aus dem Wurf. Das Netz fällt leer
+   zu Boden.
+
+D  Das Netz trifft, die Figur kann aber nicht näher heran
+   (sie steht schon dicht vor der Spinne oder der Weg ist versperrt; die Kerbe
+   geht trotzdem verloren, "zieht heran" wäre dann falsch)
+D1 Das Netz trifft Alrik und klebt fest. Im nächsten Zug fehlt eine Kerbe.
+D2 Fäden legen sich um Arme und Beine von Alrik. Das Losreißen kostet im
+   nächsten Zug eine Kerbe.
+D3 Alrik steckt in den Fäden fest. Der nächste Zug hat eine Kerbe weniger.
+
+TEIL 2: BERICHTIGUNGEN BESTEHENDER SÄTZE
+
+E  Erklärung bei langem Druck auf die Ansage "Netz werfen"
+alt: Netz werfen: trifft es, verliert die Figur ihren nächsten Zug. Hilft: den
+     Ring perfekt treffen; Wehr gibt ihr Ungunst.
+neu: Netz werfen: trifft es, zieht es die Figur zur Spinne heran, und ihr
+     nächster Zug hat eine Kerbe weniger. Hilft: den Ring perfekt treffen;
+     Wehr gibt ihr Ungunst.
+Grund: Der alte Satz beschreibt eine Wirkung, die es nicht mehr gibt.
+
+F  Hinweis des Helden beim ersten Netz (einmal je Spielstand)
+alt: Das Netz fliegt langsam. Nur wer den Moment genau trifft, bleibt frei.
+neu: Das Netz fliegt langsam. Nur wer den Moment genau trifft, bleibt frei.
+     Sonst zieht es zu ihr heran und kostet eine Kerbe.
+Grund: Der alte Satz ist nicht falsch, sagt aber nicht, was das Netz tut.
+
+Die englischen Fassungen liegen bei Homer vor und sind gegengelesen.
