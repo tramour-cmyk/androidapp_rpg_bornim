@@ -608,7 +608,15 @@ func kampf(e: Dictionary, mars, treffer_ms := -1) -> void:
 							_bald(0, func(): zustand_klang("STUN", "tick"))
 			"GATHER": _bald(0, func(): effekt(_fx_klang("ENEMY_HEAL")))
 			"VENOM": _bald(0, func(): effekt("poison"))
-			"WEB": _bald(0, func(): effekt("throw"))
+			"WEB": _bald(0, func(): effekt("throw", 0.45, 0.74))
+			"KERBE_NETZ":
+				if by != null and by.monster != null:
+					_bald(0, func(): stimme(art_von(by.monster), "angriff", _elite(by), 0.48))
+				_bald(pfeil_ab, func(): effekt("throw", 0.42, 0.72))
+				_bald(maxi(pfeil_ab, treffer_ms if treffer_ms >= 0 else 450), func(): effekt("wipe", 0.54, 0.56))
+			"KERBE_NETZ_FEHL":
+				_bald(pfeil_ab, func(): effekt("throw", 0.36, 0.72))
+				_bald(maxi(pfeil_ab, treffer_ms if treffer_ms >= 0 else 450), func(): effekt("wipe", 0.28, 0.62))
 			"THROW":     # 1222: das Rauchbündel fliegt hörbar los (die Flaschen klingen mit dem Treffer, 935)
 				if e.spell == "BOMB_SMOKE":
 					_bald(0, func(): effekt("throw"))

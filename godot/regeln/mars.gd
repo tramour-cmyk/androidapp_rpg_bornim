@@ -72,8 +72,8 @@ const EINGEBUNG := {"pounce": ["Er will springen. Stehe ich nicht mehr dort, woh
 		"That one calls the pack together. Hit it, however lightly."],
 	"growl": ["Der hier hält sich zurück. Erst den Leitwolf treffen.",     # [986.growl]
 		"This one holds back. Hit the pack leader first."],
-	"web": ["Das Netz fliegt langsam. Nur wer den Moment genau trifft, bleibt frei.",     # [986.web]
-		"The web flies slowly. Only perfect timing keeps you free."],
+	"web": ["Das Netz fliegt langsam. Nur wer den Moment genau trifft, bleibt frei. Sonst zieht es zu ihr heran und kostet eine Kerbe.",     # [986.web] (27.12.)
+		"The web flies slowly. Only perfect timing keeps you free. Otherwise it drags you to her and costs a notch."],
 	"gather": ["Er holt Luft. Jetzt nachsetzen, sonst kommt er wieder zu Kräften.",     # [986.gather]
 		"He is catching his breath. Press now, or he regains his strength."],
 	"breakthrough": ["Er will durch die Reihe. Tritt der Bedrohte vorher selbst nach vorn, bleibt Grak nur ein einfacher Schlag.",     # [986.breakthrough]
@@ -200,7 +200,7 @@ const ST_DWARF := ["Steinblut: {0} widersteht dem Gift!", "Stoneblood: {0} resis
 const ST_SHAKES := ["{0} schüttelt die Betäubung ab!", "{0} shrugs off the stun!"]
 const MSG296_DAMAGE := ["{0} Schaden.", "{0} damage."]
 ## 296.2: the kinds whose specials MARS plays through their own intents, not the old fight's.
-const OWN_INTENTS := [GRAK, CALLED, SCOUT, WOLF, DIRE_WOLF, SPIDER]
+const OWN_INTENTS := [GRAK, CALLED, SCOUT, WOLF, DIRE_WOLF]
 const CALL_MAX := 1     # 870c 1 A: Grak ruft höchstens einen Goblin
 const PROBE_LEVEL := 3
 

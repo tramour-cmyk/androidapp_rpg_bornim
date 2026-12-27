@@ -59,7 +59,7 @@ const SAY_MS := 1100
 ## 930.7: so lange zeigt sich ein Stichwort des Kerbensystems ohne Zeile (Haltung gesetzt, Verstreichen, Vertiefen, Antwort); die Antwort
 ## flammt im Augenblick des Schlags auf, ohne eigenen Weg (DESIGN-AKTIONSPUNKTE.md „Bild“ 3)
 const KERBE_MS := {"KERBE_HALTUNG_GEGENSCHLAG": 350, "KERBE_HALTUNG_WACHSCHUSS": 350, "KERBE_HALTUNG_WEHR": 350, "KERBE_VERSTREICHT": 450,
-	"KERBE_VERTIEFEN": 400, "KERBE_GEGENSCHLAG": 120, "KERBE_WACHSCHUSS": 120, "KERBE_WEHR": 120, "KERBE_GOLD": 500, "KERBE_LOESEN": 300, "KERBE_ZURUECK": 150, "KERBE_GEHEN": 150}
+	"KERBE_VERTIEFEN": 400, "KERBE_GEGENSCHLAG": 120, "KERBE_WACHSCHUSS": 120, "KERBE_WEHR": 120, "KERBE_GOLD": 500, "KERBE_LOESEN": 300, "KERBE_ZURUECK": 150, "KERBE_GEHEN": 150, "KERBE_NETZ": 650}
 const AUSWEICH_VOR_MS := 250     # 438: Ausweichen beginnt so viel vor dem Aufschlag
 const TODESZEILE_ANTEIL := 0.6     # 438: Todeszeile nach diesem Anteil der Sterbebewegung
 const NACHTRAG_MS := 150     # 438: Meldung, deren Zeile schon mit der Bewegung stand
@@ -2363,8 +2363,11 @@ func _play_say(e: Dictionary) -> void:
 		while bilder < 30 and figures.has(actor) and figures[actor].tween != null and figures[actor].tween.is_running():
 			await get_tree().process_frame
 			bilder += 1
-	if across and (e.roll != null or e.spell != null or e.cue == "DUCKED"):
+	var netz_pull_w: Array = []
+	if across and (e.roll != null or e.spell != null or e.cue == "DUCKED" or e.cue == "KERBE_NETZ"):
 		var ew := e
+		if e.cue == "KERBE_NETZ" and figures[actor].angesagt == null:
+			figures[actor].angesagt = mars.I_WEB
 		# Schuss und Zauber spielen ihren Weg (Seitschritt) nicht selbst: der bleibt für unten
 		if wege_offen.has(actor) and (wege_offen[actor] as Array).any(func(x: Dictionary) -> bool: return String(x.h) == "angriff"):
 			ew = e.duplicate()
@@ -2374,6 +2377,10 @@ func _play_say(e: Dictionary) -> void:
 		busy_ms = figures[actor].busy_ms
 	for id: Variant in wege_offen.keys():
 		var w: Array = wege_offen[id]
+		if e.cue == "KERBE_NETZ" and id == target and figures.has(id) and not figures[id].down:
+			netz_pull_w = w
+			wege_offen.erase(id)
+			continue
 		if not figures.has(id) or figures[id].down or w.any(func(x: Dictionary) -> bool: return String(x.h) in ["flucht", "fort"]):
 			# Raum und Flucht Schritt 3: wer flieht, läuft den Weg der Ebene (um Hindernisse, durch den Ausgang; figur.gd flee_off)
 			if figures.has(id) and not figures[id].down:
@@ -2490,9 +2497,22 @@ func _play_say(e: Dictionary) -> void:
 			if not zd.is_empty():
 				arrives_ms = float(zd["dauer_s"]) * float(zd["arrive_share"]) * 1000.0
 		lands = int(step + los + arrives_ms)
-		if fx == "ARROW":     # Chef 10.12., 21:57: der Klang des Schusses kam vor dem Pfeil; er klingt, wenn der Pfeil die Sehne verlässt
+		if fx == "ARROW" or fx == "WEB":     # Chef 10.12., 21:57: der Klang des Schusses/Netzes kam vor dem Flug; er klingt beim Abflug
 			pfeil_los = int(step + los)
 		busy_ms = maxi(busy_ms, figures[actor].busy_ms)     # 348.7b: Seitenschritt hin und zurück
+	if e.cue == "KERBE_NETZ" and across and figures.has(actor) and figures.has(target):
+		var sp_fig: Figur = figures[actor]
+		var tg_fig: Figur = figures[target]
+		var pull_copy: Array = netz_pull_w.duplicate()
+		var mit_zug: bool = not pull_copy.is_empty()
+		var hold_s: float = maxf(0.85, float(pull_copy.size()) * 0.35 + 0.35) if mit_zug else 0.70
+		busy_ms = maxi(busy_ms, lands + int(hold_s * 1000.0))
+		var netz_cb := func() -> void:
+			if is_instance_valid(sp_fig) and is_instance_valid(tg_fig) and not tg_fig.down:
+				preload("res://kampf/netz_fx.gd").spawn(self, sp_fig, tg_fig, mit_zug, hold_s, 0.45)
+				if mit_zug:
+					tg_fig.ebene_spielen(pull_copy, null)
+		get_tree().create_timer(maxf(0.0, lands / 1000.0)).timeout.connect(netz_cb)
 	# 438 (Prüfer Film 08:18: Würfelzeile, Schaden und Leiste 0:07,9, der Wolf trifft den Helden erst 0:09,7): Meldung, Würfel,
 	# Lebensleisten und Bedienfeld erst beim Aufschlag (DESIGN-ABNAHME: „Bewegung zuerst, dann eine einzige Textzeile mit Ausgang
 	# und Schaden“); bis dahin zeigt shown die Leben von vorher
@@ -3156,9 +3176,9 @@ func _fx_of(e: Dictionary, by, tg, across: bool):
 		return null
 	if e.spell != null and (across or e.spell in ["HEAL", "BLESS"]):
 		return e.spell
-	if across and e.roll != null and by.monster != null and by.monster.id == Mars.SPIDER:
+	if across and (e.roll != null or e.cue == "KERBE_NETZ") and by.monster != null and by.monster.id == Mars.SPIDER:
 		var fs = figures.get(String(by.id))     # 494: nur der Netzwurf fliegt (Figur.strike), sonst beißt sie
-		return "WEB" if fs != null and fs.netz_los_ms >= 0 else null
+		return "WEB" if e.cue == "KERBE_NETZ" or (fs != null and fs.netz_los_ms >= 0) else null
 	# 601 (Chef 05.11., Build 266: „Bei Fehlschuss mit Bogen ist gar kein Pfeil zu sehen“): duckt sich das Ziel (MSG130_DUCKS, ohne
 	# Wurf), schoss der Späher (Figur.strike) ohne Pfeil; jetzt fliegt er daneben wie alt (BattleFx, DUCKED als Fehlschuss)
 	if across and (e.roll != null or e.cue == "DUCKED") and by.ranged():

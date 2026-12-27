@@ -25,7 +25,7 @@ const LEINEN_DUNKEL := Color("8a6a3a")   # Schnur
 const GLASS := Color("dde6ea")
 const STEAM := Color("e8ecee")
 ## 494 Netz der Riesenspinne (MarsTips.kt: „Das Netz fliegt langsam“): grauweiße Fäden, matt (Gold bleibt einziger Glanz)
-const WEB_SILK := Color("d8d4c8")
+const WEB_SILK := Color("827b6c")
 
 const WHITE := Color(1, 1, 1)
 const STEEL := Color("cfe4ff")
@@ -625,37 +625,39 @@ func _arrow(p: float, from: Vector2, hit: Vector2, u: float) -> void:
 		ci.draw_line(tail + d * (2.5 * u), tail - d * (0.5 * u) + n * (side * 1.4 * u), Color("a08c6c", 0.75), 0.8 * u, true)
 
 
-## 494 Netzwurf der Riesenspinne: ein Knäuel Fäden fliegt im flachen Bogen und spannt sich im Flug auf (acht Speichen, zwei Ringe),
-## trifft es, legt es sich über das Ziel und vergeht; daneben fällt es zu Boden
+## 494 Netzwurf der Riesenspinne: ein gedaempftes Buendel dunkler Spinnfaeden fliegt flach zu den Beinen und legt sich
+## unregelmaessig um Knoechel/Schienbeine (kein helles Comic-Achteck, nichts am Kopf); daneben faellt es zu Boden
 func _web(p: float, from: Vector2, hit: Vector2, u: float) -> void:
 	var flug := 0.55
 	var at: Vector2
 	var r: float
-	var a := 0.85
+	var a := 0.68
 	if p < flug:
 		var t := p / flug
-		at = _arc(from, hit, t, 0.0, ARROW_RISE * 1.5)
-		r = lerpf(2.5, 11.0, t) * u
-		for k in 3:     # Faden zur Spinne zurück, dünn
-			ci.draw_line(_arc(from, hit, maxf(0.0, t - 0.08 * (k + 1)), 0.0, ARROW_RISE * 1.5), _arc(from, hit, maxf(0.0, t - 0.08 * k), 0.0, ARROW_RISE * 1.5),
-				_a(WEB_SILK, 0.35 - 0.1 * k), 0.6 * u, true)
+		at = _arc(from, hit, t, 0.0, ARROW_RISE * 0.7)
+		r = lerpf(1.8, 7.2, t) * u
+		for k in 4:     # duenner dunkler Leitfaden zur Spinne zurueck
+			ci.draw_line(_arc(from, hit, maxf(0.0, t - 0.09 * (k + 1)), 0.0, ARROW_RISE * 0.7), _arc(from, hit, maxf(0.0, t - 0.09 * k), 0.0, ARROW_RISE * 0.7),
+				_a(WEB_SILK, 0.34 - 0.07 * k), 0.45 * u, true)
 	else:
 		_at_hit()
 		var s := (p - flug) / (1.0 - flug)
-		at = hit + (Vector2(0, 6 * u * s) if on_floor else Vector2.ZERO)
-		r = (11.0 + 3.0 * minf(s * 3.0, 1.0)) * u
-		a = 0.85 * (1.0 - clampf((s - 0.6) / 0.4, 0.0, 1.0))
+		at = hit + (Vector2(0, 5 * u * s) if on_floor else Vector2.ZERO)
+		r = (7.2 + 2.2 * minf(s * 2.5, 1.0)) * u
+		a = 0.62 * (1.0 - clampf((s - 0.55) / 0.45, 0.0, 1.0))
 	var dreh := rnd.randf() * TAU
 	var spitzen := PackedVector2Array()
-	for i in 8:
-		var w := dreh + TAU * i / 8.0
-		var rr := r * (0.85 + 0.3 * rnd.randf())
-		var q := at + Vector2(cos(w), sin(w) * 0.7) * rr
+	for i in 7:
+		var w := dreh + TAU * i / 7.0 + (rnd.randf() - 0.5) * 0.35
+		var rr := r * (0.65 + 0.55 * rnd.randf())
+		var q := at + Vector2(cos(w), sin(w) * 0.48) * rr
 		spitzen.append(q)
-		ci.draw_line(at, q, _a(WEB_SILK, a), 0.7 * u, true)
-	for ring in [0.45, 0.8]:
-		for i in 8:
-			ci.draw_line(at.lerp(spitzen[i], ring), at.lerp(spitzen[(i + 1) % 8], ring), _a(WEB_SILK, a * 0.8), 0.5 * u, true)
+		ci.draw_line(at, q, _a(WEB_SILK, a * 0.9), 0.5 * u, true)
+	for i in 7:
+		if i % 2 == 0 or rnd.randf() < 0.7:
+			var t0 := 0.35 + 0.22 * rnd.randf()
+			var t1 := 0.55 + 0.35 * rnd.randf()
+			ci.draw_line(at.lerp(spitzen[i], t0), at.lerp(spitzen[(i + 1) % 7], t1), _a(WEB_SILK, a * 0.75), 0.4 * u, true)
 
 
 ## 935 Wurfmittel wie alt (BattleFx.kt flask): eine Flasche (Glas, Flüssigkeit, Korken, bei der Brandflasche ein brennender Lappen

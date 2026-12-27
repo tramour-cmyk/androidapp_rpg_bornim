@@ -276,3 +276,5 @@ koerper_kasten_334
 soeldner_kleid_test
 wirkungen_vfx_test
 schwierigkeit_39
+spinne_gift_test
+spinne_netz_test

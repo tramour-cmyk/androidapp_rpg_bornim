@@ -774,7 +774,9 @@ func planen() -> void:
 				p.gross = true
 			else:
 				p.art = "stab"
-		elif art == "Riesenspinne" and ab(g, z) > NAH:
+		elif art == "Riesenspinne" and ab(g, z) > NAH and ab(z, g) > NAH:
+			# Stehenbleiben bei 2,110 m beheben (ohne neue Zahl): ist das Ziel schon in eigener Nahdistanz (ab(z, g) == NAH),
+			# kann heranruecken() es nicht mehr naeher ziehen; die Spinne plant Biss und rueckt selbst heran.
 			p.art = "netz"
 			p.gross = true
 		elif art == "Kobold" and ab(g, z) > NAH and not g.gl.gereizt and aktion_fern(z) == "":
@@ -1783,8 +1785,12 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 		Ms.test_ausweichen = false
 		Ms.test_erzwungen.append("ausweichen")
 		info[4] = false
+	var ist_netz: bool = g.gl.art == "Riesenspinne" and String((g.gl.get("plan", {}) as Dictionary).get("art", "")) == "netz" and not schaden
 	if not bool(info[4]):
-		m._say(m.fehl_text(g, t, info), g.id, t.id, 0, info)
+		if ist_netz:
+			m._say(m.fmt(m.pick("MSG_NETZ_FEHL"), m.lang, [g.name(m.lang), t.name(m.lang)]), g.id, t.id, 0, info, false, false, "KERBE_NETZ_FEHL")
+		else:
+			m._say(m.fehl_text(g, t, info), g.id, t.id, 0, info)
 		return null
 	var anteil := 1.0
 	if gross:
@@ -1808,7 +1814,10 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 	if anteil == 0.0:     # 949 mit Kerben: der perfekte Ring weicht aus wie im alten Kampf (Mars._lineup_attack), keine Zeile „0 Schaden“
 		var vorbei := info.duplicate()
 		vorbei[4] = false
-		m._say(m.fmt(m.pick("MSG72_EVADES"), m.lang, [t.name(m.lang)]), g.id, t.id, 0, vorbei, false, false, "EVADED")
+		if ist_netz:
+			m._say(m.fmt(m.pick("MSG_NETZ_RING"), m.lang, [g.name(m.lang), t.name(m.lang)]), g.id, t.id, 0, vorbei, false, false, "EVADED")
+		else:
+			m._say(m.fmt(m.pick("MSG72_EVADES"), m.lang, [t.name(m.lang)]), g.id, t.id, 0, vorbei, false, false, "EVADED")
 	elif schaden:
 		var zg: float = m.dice.randf()
 		var zs: float = m.dice.randf()
@@ -2009,9 +2018,12 @@ func gegner_zug() -> void:
 			zaehler.netz += 1
 			var r = auf_held(g, f, 1.0, true, 0.0, true, false)
 			if r != null and float(r) > 0.0:
+				var vor_p := Arena.punkt(m, getroffen)
 				_gehe(getroffen, _stueck_ziel(getroffen, g))     # 2152: das Netz zieht den Getroffenen ein Feld heran
+				var bewegt := Arena.punkt(m, getroffen).distance_to(vor_p) > Arena.GLEICH
 				getroffen.gl.minus += 1
-				m._say("", g.id, getroffen.id, 0, null, false, false, "KERBE_NETZ")
+				var netz_key := "MSG130_WEBHOLDS" if bewegt else "MSG_NETZ_HAFTET"
+				m._say(m.fmt(m.pick(netz_key), m.lang, [g.name(m.lang), getroffen.name(m.lang)]), g.id, getroffen.id, 0, null, false, false, "KERBE_NETZ")
 			continue
 		if String(g.b.get("art", "nah")) != "nah":     # Schütze: aus nah zurück, dann Schuss
 			if ab(g, f) == NAH and kerbe >= 2:

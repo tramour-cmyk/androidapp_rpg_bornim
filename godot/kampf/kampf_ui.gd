@@ -3122,6 +3122,9 @@ func _draw_spells() -> void:
 			sp["from"] = hand if hand != null else by.position + Vector3.UP * h_by * (START_UP if flying else 0.55) + dir * (_girth(by) + 0.1 if flying else 0.0)
 		var a3: Vector3 = sp["from"]
 		var b3: Vector3 = _aim_point(on, dir, a3 if flying else Vector3.INF)
+		if sp.kind == "WEB":     # Netz zielt tief auf Beine/Knoechel, nie an Kopf oder Brust
+			b3 = on.position + Vector3.UP * ((on.head().y - on.position.y) * 0.18) - dir * _girth(on) * 0.45
+			Zauber.ziel_genau = not sp.missed
 		var am_abwehr: bool = sp.missed and is_instance_valid(sp.get("abwehr"))     # Quakenbrück (10): schlägt am Schild ein
 		if am_abwehr:
 			b3 = _abwehr_punkt(sp["abwehr"], a3)
