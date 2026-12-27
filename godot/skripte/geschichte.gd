@@ -79,6 +79,9 @@ const ALDRIC_AUGE := ["Ein graues Auge … wie auf dem Fetzen, den Jorin mir vom
 const GWENNA_RING := ["Ich trag den Ring jetzt an einer Schnur. An meiner Hand ist er mir zu kalt.", "I wear the ring on a cord now. On my hand it feels too cold."]   # [k1r.gwenna.ring]
 const CHAPTER_END_TEXT := {"de": "Bornim feiert bis tief in die Nacht. Das Sonnenamulett ist zurück in Bornim, und Schwester Lyra ist in Sicherheit.\n\nDoch der Brief mit dem grauen Siegel lässt dich nicht los. Wer ist der Graue Prophet? Und was ist der Tag der Asche?\n\nENDE VON KAPITEL 1\n\nDu kannst weiterspielen. Dein Held und dein Spielstand gehen mit in Kapitel 2, wenn sich der Weg nach Süden öffnet.", "en": "Bornim celebrates late into the night. The Sun Amulet is back in Bornim, and Sister Lyra is safe.\n\nBut the letter with the gray seal won't leave your mind. Who is the Gray Prophet? And what is the Day of Ashes?\n\nEND OF CHAPTER 1\n\nYou can keep playing. Your hero and your saved game will carry over into Chapter 2, once the road south opens."}
 
+## 3.1: wer die Zeilen des Lehrmeisters spricht (Name wie in den Gesprächen)
+const LEHRMEISTER_WER := {"jorin": jorin, "morwen": morwen, "osric": osric, "garrick": garrick, "thessa": thessa}
+
 static func gespraech(id: String, s: Zustand) -> Array:
 	var k := Skript.new()
 	match id:
@@ -229,7 +232,8 @@ static func gespraech(id: String, s: Zustand) -> Array:
 				k.say(lyra, "Das Morgenlicht vergisst niemanden, der ihm dient.", "The Dawnlight forgets no one who serves it.")
 				k.heal()
 				k.flag(LYRA_RESCUED)
-	return ruf_einbauen(id, s, k.befehle)   # 3.3 Ruf-Gruss, Auskunft, Preissatz
+	# 3.3 Ruf-Gruss, Auskunft, Preissatz; 3.1 davor die Zeilen des Lehrmeisters (Einladung, Nachfrage, Hinweis; regeln/lehrmeister.gd)
+	return Lehrmeister.einbauen(id, s, ruf_einbauen(id, s, k.befehle), LEHRMEISTER_WER.get(id, {}))
 
 ## 3.3: Flagge, dass [wer] seine Ruf-Auskunft gegeben hat (einmal)
 static func ruf_auskunft_flagge(wer: String) -> String: return "ruf_%s_auskunft" % wer

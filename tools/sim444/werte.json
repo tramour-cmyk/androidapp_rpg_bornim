@@ -365,6 +365,65 @@
   },
   "_probe_siege": "Bewaehrungsprobe: 3 Siege gegen Gegner mindestens der eigenen Stufe, in denen die Fertigkeit benutzt wurde"
  },
+ "lehrmeister": {
+  "_quelle": "3.1 / 2.6 Lehrmeister-Kern Kapitel 1 (Release-Plan v3; Chef 25.12. Daumen 454514189, 454514190; Chef 27.12.). docs/STORY-LEHRMEISTER-K1.md: Einladung, sobald zwei Kernfertigkeiten des Pfads Geselle sind (erster Wert ueber der Rangdecke 24); Probe am Ende von Geselle (49, Teil 2b). Kernfertigkeiten docs/DESIGN-BRS.md 5; Morwen in Kapitel 1 Evokation und Schutzmagie (docs/STORY-K1-RELEASE.md 3)",
+  "einladung_wert": 25,
+  "einladung_kernfertigkeiten": 2,
+  "probe_wert": 49,
+  "_einladend": "wer in Kapitel 1 einlaedt: Thessas Pfad ruht bis Kapitel 2 (Chef 25.12., Frage 5); Garrick laedt mit dem Bogen allein ein (Chef 27.12., Daumen 454514261, Weg A)",
+  "einladend": [
+   "jorin",
+   "morwen",
+   "osric",
+   "garrick"
+  ],
+  "personen": {
+   "jorin": {
+    "pfad": "waechter",
+    "kernfertigkeiten": [
+     "Schild",
+     "Schwere Rüstung"
+    ]
+   },
+   "morwen": {
+    "pfad": "magier",
+    "kernfertigkeiten": [
+     "Evokation",
+     "Schutzmagie"
+    ]
+   },
+   "osric": {
+    "pfad": "heiler",
+    "kernfertigkeiten": [
+     "Heilmagie",
+     "Schutzmagie",
+     "Heilkunde"
+    ]
+   },
+   "garrick": {
+    "_kapitel1": "Chef 27.12., Daumen 454514261 (Weg A): Garrick laedt in Kapitel 1 mit dem Bogen allein ein; Tiere beruhigen und Jagd bewirken dort nichts. Sein Hinweis-Satz nennt das Beruhigen und entfaellt bis Kapitel 2",
+    "pfad": "waldlaeufer",
+    "kernfertigkeiten": [
+     "Bogen",
+     "Tiere beruhigen",
+     "Jagd"
+    ],
+    "einladung_zaehlt": [
+     "Bogen"
+    ],
+    "einladung_kernfertigkeiten": 1,
+    "hinweis": false
+   },
+   "thessa": {
+    "pfad": "schatzjaeger",
+    "kernfertigkeiten": [
+     "Schlösser knacken",
+     "Fallen entschärfen",
+     "Spähen"
+    ]
+   }
+  }
+ },
  "waffen": {
   "_quelle": "N 4: Grundschaden und Grundwert; Klingen fuer Schleim-Widerstand A",
   "Faustkampf": {
