@@ -257,6 +257,9 @@ func held() -> void:
 		var n := Stil.txt(ErschaffungBrs.tx(ErschaffungBrs.GRUNDWERT[g]), 16)
 		n.autowrap_mode = TextServer.AUTOWRAP_OFF
 		n.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		# der Name behält seine ganze Breite (große Systemschrift: „Wahrnehm…“, obwohl rechts Platz war; Bello 27.12.); reicht sein
+		# Drittel der Zeile, bleibt alles, wo es war
+		n.custom_minimum_size.x = ceilf(n.get_theme_font("font").get_string_size(n.text, HORIZONTAL_ALIGNMENT_LEFT, -1, n.get_theme_font_size("font_size")).x) + 1.0
 		n.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		r.add_child(n)
 		tippbar(n, func(): erklaere(g))
