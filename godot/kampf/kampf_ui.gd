@@ -140,8 +140,10 @@ func rand_oben() -> float:
 ## 946 (Chef 11.11., 13:29, Bild t276: „! Anspringen“ des dritten Wolfs unter der Zugleiste, nur „!ger“ sichtbar): höchste Lage
 ## für Ansagen und Zustände, 4 dp unter der Zugleiste (_draw_turns: Rand oben und Schriftgröße des Handys); vorher fest 34 dp,
 ## mit Rand 110 und Schrift 1,3 lag die Leiste bis 198 px, die Ansage bei 185 (ansage_946)
+## Fund 27.12. (Schrift 1,3, vier Kämpfer): die Leiste bricht in eine zweite Zeile um, das Urteil stand auf deren Höhe. Darum
+## mindestens 4 dp unter der gezeichneten Unterkante (turns_bottom); einzeilig ist das derselbe Wert wie die Rechnung
 func oben_frei() -> float:
-	return 6 * dp + rand_oben() + sp(13) * 1.35 + 4 * dp + 4 * dp
+	return maxf(6 * dp + rand_oben() + sp(13) * 1.35 + 4 * dp, turns_bottom) + 4 * dp
 
 
 ## Schriftgröße wie Theme.kt im schwarzen Stil: sp × 0,95 × 1,04, mindestens 13,7 sp. 544 (Chef 04.11., 16:58: „relativ klein,

@@ -300,7 +300,9 @@ def _quaternius_datei(dateiname):
     for wurzel in (KAUF, os.environ.get('CC0', '')):
         if not wurzel or not os.path.isdir(wurzel):
             continue
-        for root, _, files in os.walk(wurzel):
+        for root, dirs, files in os.walk(wurzel):
+            dirs.sort()
+            files.sort()
             if dateiname in files:
                 return os.path.join(root, dateiname)
     return None
@@ -767,7 +769,7 @@ def _quaternius_kleid(rig, koerper, kit, kit_name):
         qm.data.update()
 
         # Vertex-Groups auf Evil-Undead-Knochen säubern & normalisieren (Head/leaf/root weg)
-        erlaubt = set(ur_map.values())
+        erlaubt = sorted(set(ur_map.values()))
         g_neu = {n: qm.vertex_groups.get(n) or qm.vertex_groups.new(name=n) for n in erlaubt}
         for v in qm.data.vertices:
             ws = {}
@@ -788,8 +790,9 @@ def _quaternius_kleid(rig, koerper, kit, kit_name):
                 wp = qm.matrix_world @ v.co
                 best = min(erlaubt, key=lambda bn: (wp - (uM @ rig.data.bones[bn].head_local)).length)
                 ws = {best: 1.0}
-            s_w = sum(ws.values())
-            for bn, w in ws.items():
+            ws_sortiert = sorted(ws.items())
+            s_w = sum(w for _, w in ws_sortiert)
+            for bn, w in ws_sortiert:
                 g_neu[bn].add([v.index], w / s_w, 'REPLACE')
         # Nicht benutzte leere Gruppen entfernen
         for g in list(qm.vertex_groups):

@@ -971,30 +971,11 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 				if String(a["ziel"]["karte"]) == String(wk["karte"]): tuer = vor_tuer(alle, String(wk["karte"]), a)
 			held.setze(tuer, "DOWN")
 		kamera.springe(); await abblenden(0.0)
-		var erwachen := variiere([{"text": {"de": "Du erwachst an einem sicheren Ort … Der Heimweg hat Stunden gedauert.", "en": "You wake up somewhere safe… The way home took hours."}}])
-		# 1160 (427.1, 427.2, 427.2a): gegen Krogg verloren: zweite Zeile mit dem Hinweis auf Morwens Rauch; mit Rauch: neues Bündel fällig
-		if gegner == "KROGG" and not zustand.has(Geschichte.KROGG_DEFEATED):
-			var mit_rauch := bool(erg.get("rauch", false))
-			if mit_rauch: zustand.setze(Geschichte.SMOKE_DUE)
-			var kn := Geschichte.krogg_niederlage(zustand, mit_rauch)
-			var wi := Skript.wahl(zustand, String(kn[0]), (kn[1] as Array).size())
-			var kv: Array = zustand.varianten.get(String(kn[0]), [0, -1])
-			zustand.varianten[String(kn[0])] = [int(kv[0]) + 1, wi]
-			erwachen.append({"text": {"de": String(kn[1][wi][0]), "en": String(kn[1][wi][1])}})
-		erwachen.append_array(warn)   # 3.5
-		ui.sage(zeilen(erwachen))
+		ui.sage(zeilen(erwache(gegner, bool(erg.get("rauch", false)), warn)))
 		return ende[0]
 	hw.leben = clampi(tp_nach, 1, hw.max_leben())
 	if ende[0] in ["WON", "ENEMY_FLED"]: zustand.siege += 1   # 492 (Game.kt 1498): Flucht von Grak oder Krogg zaehlt als Sieg; 399.1: GameState.battlesWon (System „Siege“, Thessas Ware); zaehlte bisher nie
-	grundwert_gestiegen = false   # 644a F (Homer 1026): ein Kampf ohne Uebung spielt den Aufstiegsklang des vorigen nicht noch einmal
-	var gestiegen := fertigkeiten_nach_kampf(uebung, ende[0]) if uebung != null else ""   # 471
-	if not lohn.is_empty():
-		zustand.gold += int(lohn.get("gold", 0))
-		for d in lohn.get("items", []): zustand.dazu(String(d))   # Beute (Felle, Zaehne)
-		for g in lohn.get("gear", []): zustand.ausruestung_dazu(g)   # 399.2 Ausruestung aus dem Kampflohn
-		# 870.5 (Jerry, lohn.gd): neuer Stand der Heldenstufe nach BRS (Grenze und weiche Grenze rechnet Brs.gib_erfahrung); Stufe hoeher heilt ganz
-		if lohn.get("stand") is Dictionary and not (lohn["stand"] as Dictionary).is_empty(): zustand.brs_stufe = (lohn["stand"] as Dictionary).duplicate(true)
-		stufe_abgleichen()
+	var gestiegen := kampf_gutschreiben(lohn, uebung, ende[0])
 	if nochmal: return "AGAIN"   # 1034: gutgeschrieben; die Blende bleibt schwarz, test_tat startet denselben Probekampf neu
 	held.setze(zurueck, blick_nach)
 	kamera.springe()
@@ -1007,6 +988,48 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 			for i in range(warn.size() - 1, -1, -1): szene.push_front({"art": "sagen", "text": warn[i]["text"]})
 	if grundwert_gestiegen: klang("effekt", ["level_up"])   # 644a F: ein Grundwert gestiegen, gemeldet wie ein Aufstieg
 	return ende[0]
+
+## Lohn [lohn] (lohn.gd, leer ohne Sieg) und Uebung [uebung] des Kampfs mit dem Ausgang [ende] gutschreiben; gibt die Notiz der
+## gestiegenen Fertigkeiten zurueck (fertigkeiten_nach_kampf)
+func kampf_gutschreiben(lohn: Dictionary, uebung: Kampfuebung, ende: String) -> String:
+	grundwert_gestiegen = false   # 644a F (Homer 1026): ein Kampf ohne Uebung spielt den Aufstiegsklang des vorigen nicht noch einmal
+	# Fund Homer (Bello 27.12.): der Lohn ist aus einer Kopie des Stands vor dem Kampf gerechnet (lohn.gd reward); als ganzer Stand
+	# uebernommen, ueberschrieb er die Erfahrung aus Fertigkeitsaufstieg und Bewaehrungsprobe. Jetzt wie die Simulation
+	# (tools/sim444/sim.py: Ueben im Kampf, dann gib_ep „kampf“, nach_sieg, erst danach stufe_auf): die Uebung zaehlt mit der Stufe
+	# vor dem Kampf, die Erfahrung des Siegs kommt dazu, dann steigt die Stufe
+	var vor: Dictionary = zustand.stufe_brs().duplicate(true)
+	var gestiegen := fertigkeiten_nach_kampf(uebung, ende) if uebung != null else ""   # 471
+	if not lohn.is_empty():
+		zustand.gold += int(lohn.get("gold", 0))
+		for d in lohn.get("items", []): zustand.dazu(String(d))   # Beute (Felle, Zaehne)
+		for g in lohn.get("gear", []): zustand.ausruestung_dazu(g)   # 399.2 Ausruestung aus dem Kampflohn
+		# 870.5 (Jerry, lohn.gd): Heldenstufe nach BRS; was der Sieg gab (Grenze, weiche Grenze und Topf hat Brs.gib_erfahrung dort
+		# schon gerechnet), ist der Unterschied zwischen dem Stand des Lohns und dem vor dem Kampf; Stufe hoeher heilt ganz
+		if lohn.get("stand") is Dictionary and not (lohn["stand"] as Dictionary).is_empty():
+			var nach: Dictionary = lohn["stand"]
+			var h := zustand.stufe_brs()
+			h["toepfe"] = (nach.get("toepfe", {}) as Dictionary).duplicate(true)   # der Topf des Gebiets, einmal gemindert
+			if int(h["stufe"]) < Brs.hoechste_stufe():
+				h["ep"] = float(h["ep"]) + Brs.gesamt(nach) - Brs.gesamt(vor)
+				Brs.aufsteigen(h)
+		stufe_abgleichen()
+	return gestiegen
+
+## Erwachen nach der Niederlage gegen [gegner] ([mit_rauch]: Morwens Rauch war geworfen): die Zeilen dazu (mit [warn], 3.5) und die
+## Folgen im Zustand; dann wird gespeichert (der Held steht schon am Wiederkehrort, der Kampf ist vorbei)
+func erwache(gegner: String, mit_rauch: bool, warn: Array) -> Array:
+	var erwachen := variiere([{"text": {"de": "Du erwachst an einem sicheren Ort … Der Heimweg hat Stunden gedauert.", "en": "You wake up somewhere safe… The way home took hours."}}])
+	# 1160 (427.1, 427.2, 427.2a): gegen Krogg verloren: zweite Zeile mit dem Hinweis auf Morwens Rauch; mit Rauch: neues Bündel fällig
+	if gegner == "KROGG" and not zustand.has(Geschichte.KROGG_DEFEATED):
+		if mit_rauch: zustand.setze(Geschichte.SMOKE_DUE)
+		var kn := Geschichte.krogg_niederlage(zustand, mit_rauch)
+		var wi := Skript.wahl(zustand, String(kn[0]), (kn[1] as Array).size())
+		var kv: Array = zustand.varianten.get(String(kn[0]), [0, -1])
+		zustand.varianten[String(kn[0])] = [int(kv[0]) + 1, wi]
+		erwachen.append({"text": {"de": String(kn[1][wi][0]), "en": String(kn[1][wi][1])}})
+	erwachen.append_array(warn)   # 3.5
+	speichere()   # Handbuch „speichert von selbst, wenn du … fällst“ (Bello 27.12.): am sicheren Ort, mit den Folgen der Niederlage
+	return erwachen
 
 # 471: Uebung aus dem Kampf gutschreiben (nur nach einem Sieg), Bewaehrungsprobe; die Erfahrung der Fertigkeiten geht in die Heldenstufe
 # nach BRS (zustand.brs_stufe, Stufe wie der Held, bis 472 ihn fuehrt). Gibt die Notiz „Bogen ↑ 12“ zurueck oder leer.
@@ -2072,6 +2095,14 @@ static func rast_name(art: String, ort: String) -> String:
 	var schluessel := "short" if art == "kurz" else ("long" if ort == "feuer" or ort == "" else "roomBuy")
 	return Sprache.r(schluessel).split(" · ")[0]
 
+## nach einer gelungenen Rast (Ergebnis [r] von Rast.rasten): der Held steht am Platz der Rast, dann wird gespeichert
+## (Handbuch „speichert von selbst, wenn du rastest“, Bello 27.12.)
+func rast_fertig(r: Dictionary) -> void:
+	rast_ort = ""
+	var neu: Dictionary = r.get("ort", {})
+	if not neu.is_empty() and String(neu["karte"]) == karte.id: held.setze(Vector2i(int(neu["x"]), int(neu["y"])), String(neu["blick"]))
+	speichere()
+
 # die Welt wird schwarz, die Zeit vergeht (Satz in Gold), dann die Welt zur neuen Stunde mit dem Satz der Rast
 func raste(art: String) -> void:
 	var ort := rast_ort
@@ -2101,9 +2132,7 @@ func raste(art: String) -> void:
 		await abblenden(0.0)
 		zeige_rast()
 		return
-	rast_ort = ""
-	var neu: Dictionary = r.get("ort", {})
-	if not neu.is_empty() and String(neu["karte"]) == karte.id: held.setze(Vector2i(int(neu["x"]), int(neu["y"])), String(neu["blick"]))
+	rast_fertig(r)
 	licht_nach_uhr(true)   # Licht zur neuen Stunde (555, 539: die Uhr fuehrt das Licht)
 	kamera.springe()
 	await abblenden(0.0)
