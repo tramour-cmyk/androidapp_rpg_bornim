@@ -1,0 +1,30 @@
+Bewährungsproben außerhalb des Kampfs: Texte zum Lesen (deutsch)
+
+Mengen wie von dir gedaumt: 10 Heilkräuter, 5 Verbände, 10 verkaufte Stücke.
+Knöpfe bei allen dreien, schon abgenommen: „Ja.“ und „Noch nicht.“
+Wo „vorhanden“ oder „aus der Anklang-Vorlage“ steht, ist der Satz schon abgenommen. Alles andere ist Vorschlag.
+
+Morwen · Kräutersammeln · „Was der Wald hergibt“
+- Angebot: „Du bringst mehr Kraut aus dem Wald als die meisten, und weniger davon zertreten. Willst du zeigen, dass das kein Zufall ist? Bring mir 10 Heilkräuter, selbst gepflückt.“
+- Nach „Ja.“: „Gut. Die hellgrünen, du kennst sie. Lass die Wurzeln im Boden.“
+- Nach „Noch nicht.“ (vorhanden): „Wie du willst. Der Wald wartet. Ich auch.“
+- Aufgabenbuch: „Morwen will sehen, ob du sammeln kannst. Bring ihr 10 Heilkräuter an ihr Feuer.“
+- Abliefern, der Held: „10 Heilkräuter, Morwen. Alle selbst gepflückt.“
+- Abliefern, Morwen: „Du pflückst sauber. Die Wurzel bleibt, das Kraut kommt wieder. Das sehe ich selten.“
+
+Osric · Heilkunde · „Ruhige Hände“
+- Angebot: „Du verbindest deine Wunden selbst, {name}. Ich sehe es an den Knoten. Willst du dich darin beweisen? Lege 5 Verbände an, wenn du verwundet bist, und komm dann zu mir.“
+- Nach „Ja.“: „Gut. Nimm dir Zeit dabei. Eine Wunde verzeiht keine Eile.“
+- Nach „Noch nicht.“ (vorhanden): „Das Licht drängt niemanden. Komm wieder, wenn du bereit bist.“
+- Aufgabenbuch: „Osric will sehen, ob du Wunden versorgen kannst. Lege 5 Verbände an und geh dann zu ihm in den Tempel.“
+- Abliefern, der Held: „5 Verbände, Bruder Osric. Alle haben gehalten.“
+- Abliefern, Osric (aus der Anklang-Vorlage): „Ich habe gesehen, wie du Wunden versorgst. Du hast ein Gespür dafür, {name}. Es kommt der Tag, an dem ich dich mehr lehren kann als Verbände. Das Licht hat Geduld; hab sie auch.“
+
+Thessa · Handeln · „Ein guter Handel“
+- Angebot: „Du handelst nicht schlecht, {name}. Aber von nicht schlecht wird hier keiner satt. Willst du zeigen, was du kannst? Verkauf 10 Stücke Beute, egal bei wem, und komm wieder.“
+- Nach „Ja.“: „Abgemacht. Und lass dich nicht übers Ohr hauen. Das fällt auf mich zurück.“
+- Nach „Noch nicht.“ (vorhanden): „Schade. Mein Laden steht dir trotzdem offen. Meistens.“
+- Aufgabenbuch: „Thessa will sehen, ob du handeln kannst. Verkaufe 10 Stücke Beute an einen Händler und geh dann zu ihr in den Kramladen.“
+- Abliefern, der Held: „10 Stücke verkauft, Thessa. Und keiner hat mich über den Tisch gezogen.“
+- Abliefern, Thessa (aus der Anklang-Vorlage): „Du feilschst inzwischen wie jemand vom Fach, {name}. Wer so genau hinsieht, sieht auch anderes. Komm wieder, wenn du weiter herumgekommen bist. Dann zeig ich dir, was ich meine.“
+
