@@ -544,6 +544,9 @@ func _init(party: Array, foes: Array, tables: Dictionary, p_dice, p_words, p_lan
 		var gap: float = float(lv) - top
 		if gap >= float(BrsKampf.w()["kampf"].get("leicht_ab", 4)):
 			easy_gap = gap
+	for f: Fighter in foes:     # 39: die Stufe, die die Gegner aus dem Aufruf mitbringen
+		if f.monster != null and f.monster.has("schwierigkeit"):
+			schwierigkeit = String(f.monster["schwierigkeit"])
 	brs_einrichten()     # 870.5: immer; vor der Initiative, die nach dem BRS rechnet
 	for f in all:
 		f.initiative = _initiative(f, winded and f == party[0])
@@ -586,6 +589,9 @@ var anspringen := "handeln"
 ## 478, 870.5: der Kampf rechnet nur nach dem BRS (Modell D, brs_kampf.gd); Leben der Gruppe im selben Anteil wie vorher, Gegner nach
 ## dem Bestiarium (daten/werte.json); true, sobald der Kampf eingerichtet ist (aufruf.gd liest es)
 var brs := false
+## 39: Schwierigkeit dieses Kampfes (werte.json „schwierigkeit“ „stufen“; leer: die Voreinstellung). Die Gegner bringen sie mit
+## (aufruf.gd mit_schwierigkeit aus der Lage, Zustand.schwierigkeit_stufe); sie bleibt bis zum Ende, auch für später gerufene Gegner
+var schwierigkeit := ""
 
 ## 930.6 (DESIGN-GLUT.md, Bauplan 10 Stufe 1): Schalter des Kerbensystems (werte.json „kerbe“ „an“, Tests setzen ihn vor start); aus:
 ## der alte Kampf bis zur Abnahme. An: start, act, _auto_order gehen an den Regelkern kerbe.gd (gk); act nimmt ["KERBE", Plan]
@@ -609,7 +615,7 @@ func _brs_kaempfer(f: Fighter) -> void:
 		f.max_hp = mx
 		_brs_handlungen(f)
 	elif f.monster != null:
-		f.b = BrsKampf.gegner(f.monster, monsters.get(String(f.monster.id), {}))
+		f.b = BrsKampf.gegner(f.monster, monsters.get(String(f.monster.id), {}), schwierigkeit)
 		assert(not f.b.is_empty(), "870.5: kein Gegner %s in werte.json" % String(f.monster.id))
 		if f.b.is_empty():
 			return
