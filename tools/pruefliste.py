@@ -22,8 +22,10 @@
 import json, os, re, subprocess, sys
 
 
+# encoding fest: ohne das liest Python die Ausgabe von git am Windows-Rechner in der Kodierung der Konsole (cp1252), aus „ü“ wird
+# „Ã¼“ und die Prüfliste im Reiter „Test“ zeigt kaputte Umlaute (Fund Stuttgart 27.12.; am Bauserver unter Linux ohnehin UTF-8)
 def _git(*a):
-    return subprocess.run(['git', *a], capture_output=True, text=True)
+    return subprocess.run(['git', *a], capture_output=True, text=True, encoding='utf-8')
 
 
 def neueste_von_main():

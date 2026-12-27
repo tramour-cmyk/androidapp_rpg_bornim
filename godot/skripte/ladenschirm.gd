@@ -61,6 +61,7 @@ func _ready() -> void:
 	rolle = ScrollContainer.new()
 	rolle.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	rolle.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	Spielstaende.rollhinweis(rolle)   # Chef 27.12. (👍 Telegram 454514280): Winkel, solange es nach unten weitergeht
 	var k := Stil.rahmen(rolle)
 	k.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	spalte.add_child(k)

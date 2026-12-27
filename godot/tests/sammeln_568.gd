@@ -97,9 +97,10 @@ func _lauf() -> void:
 	else:
 		print("Bewegungen des Helden: Pfluecken %s, Aufheben %s" % [spiel.held.hat_bewegung("Pfluecken"), spiel.held.hat_bewegung("Aufheben")])
 	# 6. Sokrates 23.12.: gutgeschrieben erst bei „Hand am Ding“, Losgehen vorher bricht ab. Ohne Kaufmodelle bekommt der Held hier
-	# (nur im Test) leere Ersatzbewegungen mit den Namen aus sammeln.json; mit Kaufmodellen gelten die echten
+	# (nur im Test) leere Ersatzbewegungen mit den Namen aus sammeln.json; mit Kaufmodellen gelten die echten. Rostock 27.12.: auch der
+	# eigene Held (daten/held.bin ohne Kaufpakete) hat keine Sammelbewegung, nur Stehen und Gehen; ergänzt wird, was fehlt
 	var h = spiel.held
-	if h.anim == null: ersatz(h, liste)
+	if liste.any(func(b): return not h.hat_bewegung(String(b["name"]))): ersatz(h, liste)
 	var kr: Array = []
 	for i in 3:
 		kr.append(kraut_mit_feld(spiel, [k, k2] + kr))
@@ -136,19 +137,23 @@ func _lauf() -> void:
 
 const ERSATZ_S := 2.0   # Länge der Ersatzbewegungen (länger als jede „Hand am Ding“ in sammeln.json)
 
-# nur im Test: ein AnimationPlayer mit leeren Bewegungen (Stehen, Gehen, Rennen und die Sammelbewegungen), wie held.gd sie abfragt
+# nur im Test: leere Bewegungen (Stehen, Gehen, Rennen und die Sammelbewegungen), wie held.gd sie abfragt, soweit sie dem Helden
+# fehlen; ohne AnimationPlayer bekommt er einen
 func ersatz(h, liste: Array) -> void:
-	var ap := AnimationPlayer.new()
-	var lib := AnimationLibrary.new()
+	if h.anim == null:
+		h.anim = AnimationPlayer.new()
+		h.add_child(h.anim)
+	var ap: AnimationPlayer = h.anim
+	if not ap.has_animation_library(""): ap.add_animation_library("", AnimationLibrary.new())
+	var neu := []
 	for n in ["Stehen", "Gehen", "Rennen"] + liste.map(func(b): return String(b["name"])):
+		if ap.has_animation(n): continue
 		var a := Animation.new()
 		a.length = ERSATZ_S
-		lib.add_animation(n, a)
-	ap.add_animation_library("", lib)
-	h.add_child(ap)
-	h.anim = ap
+		ap.get_animation_library("").add_animation(n, a)
+		neu.append(n)
 	ap.play("Stehen")
-	print("Ersatzbewegungen: %s" % [lib.get_animation_list()])
+	print("Ersatzbewegungen: %s" % [neu])
 
 # vor das Kraut stellen, Blick zum Kraut, antippen; gibt „Hand am Ding“ der gewählten Bewegung
 func tippe_bei(spiel, t: Vector2i, liste: Array) -> float:

@@ -217,17 +217,24 @@ func _lauf() -> void:
 	menue.reiter = "system"; menue.baue()
 	for i in 2: await process_frame
 	var name_: String = Sprache.t(tx.get("name", {}))
-	var knopf: Array = menue.inhalt.find_children("*", "Zeichenknopf", true, false).filter(func(n): return n.wort == name_)
+	# Chef 27.12. (ein Stil für alle Einstellungen): Einstellzeile statt rundem Zeichen
+	var knopf: Array = Spielstaende.einstell_zeilen(menue.inhalt).map(func(n): return n.get_meta("einstell")).filter(func(n): return n.wort == name_)
 	pruefe(knopf.size() == 1, "System-Reiter: ein Zeichen „%s“" % name_)
 	if knopf.size() == 1:
-		var zn: Zeichenknopf = knopf[0]
+		var zn: Dictionary = knopf[0]
 		pruefe(String(zn.wert) == Sprache.t(tx["stufen"][vor]), "Zeichen zeigt die Stufe „%s“" % Sprache.t(tx["stufen"][vor]))
 		pruefe(zn.erklaerung.contains(_satz(vor)) and zn.erklaerung.contains(Sprache.t(tx["immer"])), "Gedrückthalten erklärt die Stufe und nennt [39.2.immer]")
-		zn.pressed.emit()
+		# Gemini 27.12. (d): der echte Tipp auf die Zeile, nicht der Aufruf an ihr vorbei
+		var zeile_: Control = Spielstaende.einstell_zeilen(menue.inhalt).filter(func(n): return n.get_meta("einstell").wort == name_)[0]
+		for druck in [true, false]:
+			var e := InputEventMouseButton.new()
+			e.button_index = MOUSE_BUTTON_LEFT; e.pressed = druck
+			e.position = zeile_.size / 2; e.global_position = zeile_.global_position + e.position
+			zeile_.gui_input.emit(e)
 		for i in 3: await process_frame
 		var danach := String(reihe[(reihe.find(vor) + 1) % reihe.size()])
 		pruefe(zsys.schwierigkeit_stufe() == danach, "Antippen stellt weiter auf %s" % danach)
-		var neu_: Array = menue.inhalt.find_children("*", "Zeichenknopf", true, false).filter(func(n): return n.wort == name_)
+		var neu_: Array = Spielstaende.einstell_zeilen(menue.inhalt).map(func(n): return n.get_meta("einstell")).filter(func(n): return n.wort == name_)
 		pruefe(neu_.size() == 1 and String(neu_[0].wert) == Sprache.t(tx["stufen"][danach]), "das Zeichen zeigt danach „%s“" % Sprache.t(tx["stufen"][danach]))
 	menue.queue_free()
 	await process_frame

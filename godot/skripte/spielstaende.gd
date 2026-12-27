@@ -324,13 +324,19 @@ func _voll_zeile(d: Dictionary, de: bool) -> Control:
 	kopf.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	v.add_child(kopf)
 	if alt: v.add_child(_satz(alt_satz(de), 16, Stil.WARN))
-	else: v.add_child(_satz(ErschaffungBrs.wer(String(h.get("volk", "Mensch")), String(h.get("herkunft", BrsHeld.WANDERER)), int(h.get("stufe", 1))), 16, Stil.TEXT))   # 870.4
+	else:
+		# 870.4; Chef 27.12. (👍 Telegram 454514279): „Mensch · Wanderer ·“ endete bei großer Handyschrift auf dem Trennpunkt, darum
+		# Volk und Herkunft in einer Zeile, die Heldenstufe in einer eigenen, ohne Punkt davor
+		v.add_child(_satz("%s · %s" % [ErschaffungBrs.volk_name(String(h.get("volk", "Mensch"))), ErschaffungBrs.herkunft_name(String(h.get("herkunft", BrsHeld.WANDERER)))], 16, Stil.TEXT))
+		v.add_child(_satz(ErschaffungBrs.heldenstufe(int(h.get("stufe", 1))), 16, Stil.TEXT))
 	if mit["ziel"] and not alt:   # Vorschlag 2 (Chef 12:38 „mit 2“): wo man steht, damit man nach Tagen weiss, was zu tun ist (Hauptauftrag der Chronik)
 		var zs := Zustand.aus_daten(z)
 		# Helfer 11:28, 11:36: in BRIGHT, dann gedaempftem Weiss noch so hell wie die Wahl und zog den Blick; 13:07 bei 62 % Weiss kaum als
-		# gedaempft zu erkennen: in gedaempftem Gold (eigene Farbe, nicht die der Angaben), schraeg, mit Abstand davor und danach
+		# gedaempft zu erkennen: darum bis 27.12. in gedaempftem Gold und schraeg. Chef 27.12. (über Bello, 17:17 und 17:24): Kursives liest
+		# er schlecht; schraeg ist nur fuer erzaehlten Text (DESIGN-STIL.md „Schrift“), GOLD fuer Titel, Nebenwahl, Raute: jetzt gerade in
+		# der Farbe der kleinen Angaben, mit Abstand davor und danach
 		v.add_child(Stil.luecke(3))
-		v.add_child(_satz(("Kapitel %d · " if de else "Chapter %d · ") % Geschichte.kapitel(zs) + Sprache.t(Geschichte.ziel(zs)), 14, Stil.GOLD, true))
+		v.add_child(_satz(("Kapitel %d · " if de else "Chapter %d · ") % Geschichte.kapitel(zs) + Sprache.t(Geschichte.ziel(zs)), 14, ANGABE))
 		v.add_child(Stil.luecke(3))
 	var ort := String(d.get("ort", {}).get("karte", ""))
 	var karten = JSON.parse_string(FileAccess.get_file_as_string("res://daten/karten.json")) if FileAccess.file_exists("res://daten/karten.json") else null
@@ -344,7 +350,8 @@ func _voll_zeile(d: Dictionary, de: bool) -> Control:
 	var t := gespeichert_um(d)
 	if not t.is_empty():
 		var s := ("%02d.%02d.%04d, %02d:%02d" % [t.day, t.month, t.year, t.hour, t.minute]) if de else ("%04d-%02d-%02d, %02d:%02d" % [t.year, t.month, t.day, t.hour, t.minute])
-		v.add_child(_satz(("Gespeichert: " if de else "Saved: ") + s, 13, Stil.DIM))
+		# Chef 27.12. (👍 Telegram 454514279): Datum und Uhrzeit bleiben zusammen (geschütztes Leerzeichen), vorher stand die Uhrzeit allein
+		v.add_child(_satz(("Gespeichert: " if de else "Saved: ") + s.replace(" ", "\u00a0"), 13, Stil.DIM))
 	var g := _satz(gespielt(int(z.get("gespielt_ms", 0)), de), 13, Stil.DIM)
 	g.name = "Gespielt"
 	v.add_child(g)
@@ -544,6 +551,76 @@ static func folge_inhalt(spalte: VBoxContainer, rolle: ScrollContainer, innen: C
 	innen.minimum_size_changed.connect(passe)
 	spalte.resized.connect(passe)
 	passe.call_deferred()
+	rollhinweis(rolle)
+
+## Rollhinweis (Chef 27.12., 👍 Telegram 454514280; DESIGN-STIL.md „Rollhinweis“): rollt der Inhalt nach unten weiter, steht unten im
+## Rollbereich ein kleiner goldener Winkel auf schwarzem Band; das Band nimmt die halb abgeschnittene Zeile weg. Kein Verlauf
+## (Chef 04.11.). Am Ende des Inhalts und bei kurzem Inhalt steht nichts.
+class Rollhinweis extends Control:
+	const BAND_DP := 18.0      # Höhe des Bands mit dem Winkel
+	const UEBER_DP := 2.0      # so weit reicht das Schwarz über den unteren Rand des Rollbereichs hinaus
+	const HOECHST_DP := 48.0   # so weit reicht das Band höchstens nach oben, um eine angeschnittene Zeile ganz wegzunehmen
+	var rolle: ScrollContainer
+	func _init(r: ScrollContainer) -> void:
+		rolle = r
+		name = "Rollhinweis"
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		visible = false
+	# Kind des Rollbereichs, nicht „top_level“ (das läge über jeder Seite, die später darüber aufgeht): der Rollbereich legt jedes Kind
+	# als Inhalt, darum nach jedem Legen wieder unten an den Rand
+	func _ready() -> void:
+		rolle.sort_children.connect(_lege)
+		var b := rolle.get_v_scroll_bar()
+		b.value_changed.connect(func(_w: float) -> void: _lege())
+		b.changed.connect(_lege)
+		_lege.call_deferred()
+	func _lege() -> void:
+		var b := rolle.get_v_scroll_bar()
+		var mehr := b.max_value - b.page - b.value > 1.0
+		if mehr != visible: visible = mehr
+		if not mehr: return
+		# Gegenprüfung Gemini 27.12.: wer den Hinweis vor dem Inhalt anhängt, hatte ihn hinter dem Inhalt; er liegt immer zuletzt
+		# (kein z_index, damit er nie über einer Rückfrage liegt)
+		if get_index() != rolle.get_child_count() - 1:
+			rolle.move_child.call_deferred(self, -1)
+		var g := Vector2(rolle.size.x, _band())
+		var p := Vector2(0, rolle.size.y - g.y)
+		if size != g: size = g
+		if position != p: position = p
+		queue_redraw()
+	# Höhe des Bands: mindestens BAND_DP; jede Textzeile, die der untere Rand oder das Band anschneidet, verschwindet ganz
+	func _band() -> float:
+		var dp: float = Spielstaende.DP
+		var unten := rolle.global_position.y + rolle.size.y
+		var oben := unten - BAND_DP * dp
+		for runde in 3:
+			var neu := oben
+			for n in rolle.find_children("*", "Label", true, false):
+				var l := n as Label
+				if not l.is_visible_in_tree() or l.text == "": continue
+				var r := l.get_global_rect()
+				if r.end.y <= oben or r.position.y >= unten: continue
+				var zeilen := maxi(l.get_line_count(), 1)
+				var h := r.size.y / zeilen
+				for i in zeilen:
+					var kopf := r.position.y + i * h
+					if kopf < unten and kopf + h > oben + 0.5: neu = minf(neu, kopf)
+			if is_equal_approx(neu, oben): break
+			oben = neu
+		return minf(unten - oben, HOECHST_DP * dp)
+	# Das Schwarz reicht UEBER_DP über den unteren Rand hinaus (der Rollbereich schneidet es ab): bei gestauchtem Fenster rundet sein
+	# Ausschnitt nach außen, sonst bleibt unter dem Band eine Pixelzeile der angeschnittenen Beschriftung stehen (Fund 27.12., „System“)
+	func flaeche() -> Rect2:
+		return Rect2(Vector2.ZERO, size + Vector2(0, UEBER_DP * Spielstaende.DP))
+	func _draw() -> void:
+		draw_rect(flaeche(), Color.BLACK)
+		var dp: float = Spielstaende.DP
+		var m := Vector2(size.x / 2, size.y - BAND_DP * dp / 2)
+		var a := 4.0 * dp
+		draw_polyline(PackedVector2Array([m + Vector2(-a * 1.5, -a * 0.55), m + Vector2(0, a * 0.75), m + Vector2(a * 1.5, -a * 0.55)]), Stil.GOLD, 1.8 * dp, true)
+
+static func rollhinweis(rolle: ScrollContainer) -> void:
+	if rolle.get_node_or_null("Rollhinweis") == null: rolle.add_child(Rollhinweis.new(rolle))
 
 # Nebenwahl (549a Punkt 4): Versalien gesperrt wie die Hauptwahl, kleiner, gedaempftes Gold, eigenes Zeichen, Flaeche 48 dp
 static func nebenwahl(zeichen: String, text: String, tat: Callable, an := true) -> PanelContainer:
@@ -666,7 +743,17 @@ static func zeile_mit_pfeil(text: String, tat: Callable, farbe := Stil.TEXT) -> 
 
 # eine Flaeche zum Antippen ueber die ganze Breite (wie Rastfeld._tippbar): gedrueckt der erhabene Grund, ausgeloest beim Loslassen darauf
 # 785.20 (alt jeder PixelButton klickt, Theme.kt 293; LocalClick 35 %): klick = false für abgeschaltete Knöpfe
-static func tippbar(inhalt: Control, was: Callable, klick := true) -> PanelContainer:
+# Gemini 27.12. (Rückschritt gegen Chef 27.12. „damit man sieht, dass man es gedrückt hat“): baut der Tipp das Menü neu (Einstellzeile
+# schaltet weiter, Auswahlseite der Grafik), ist die getippte Zeile sofort weg und mit ihr das Hellsein. Wie Zeichenknopf.getippt:
+# eine Zeile mit [schluessel] merkt sich Schlüssel, Ort und Ende der Tippzeit; die neu gebaute Zeile mit demselben Schlüssel am selben
+# Ort bleibt hell, bis gedrueckt_ms um sind
+static var getippt := ""
+static var getippt_ort := Vector2.INF
+static var getippt_bis := 0
+
+# [gilt] (Gemini 27.12., Nachprüfung): sagt beim Loslassen, ob es ein Tipp war; false (etwa nach dem Gedrückthalten einer
+# Einstellzeile): kein Klickton, nichts gemerkt, kein Zeitgeber, [was] läuft nicht
+static func tippbar(inhalt: Control, was: Callable, klick := true, schluessel := "", gilt := Callable()) -> PanelContainer:
 	var p := PanelContainer.new()
 	var leer := StyleBoxEmpty.new()
 	# Chef 27.12. („wenn der mal die Farbe ändern würde, damit man weiß, dass man ihn erwischt hat“): gedrückt wird auch die Schrift
@@ -682,24 +769,210 @@ static func tippbar(inhalt: Control, was: Callable, klick := true) -> PanelConta
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	p.add_child(inhalt)
 	var ab := [Vector2.INF]
+	var druck := [0]     # zählt jedes Drücken: der Zeitgeber eines früheren Tipps löscht das Hellsein eines späteren nicht (Gemini 27.12.)
+	if klick and schluessel != "" and getippt == schluessel and Time.get_ticks_msec() < getippt_bis:
+		# eben getippt und neu gebaut: jedes Bild prüfen (der Ort steht erst nach dem Legen und dem Zurückrollen fest), hell solange
+		# die Tippzeit läuft und die Zeile dort steht, wo die getippte stand
+		var takt := [Callable()]
+		takt[0] = func() -> void:
+			if takt.is_empty(): return
+			if not is_instance_valid(p) or not p.is_inside_tree() or druck[0] > 0 or getippt != schluessel or Time.get_ticks_msec() >= getippt_bis:
+				if is_instance_valid(p):
+					if druck[0] == 0: ruhe.call()
+					if p.is_inside_tree(): p.get_tree().process_frame.disconnect(takt[0])
+				takt.clear.call_deferred()     # löst den Ring aus Feld und Funktion (Gemini 27.12.)
+				return
+			if p.global_position.distance_to(getippt_ort) <= p.size.y:
+				p.add_theme_stylebox_override("panel", gedrueckt)
+				inhalt.modulate = heller
+			else: ruhe.call()
+		p.tree_entered.connect(func(): p.get_tree().process_frame.connect(takt[0]), CONNECT_ONE_SHOT)
+		p.tree_exiting.connect(func():
+			if takt.is_empty(): return
+			if p.get_tree().process_frame.is_connected(takt[0]): p.get_tree().process_frame.disconnect(takt[0])
+			takt.clear())
 	p.gui_input.connect(func(e: InputEvent):
 		if not tipp(e): return
 		if e.pressed:
+			druck[0] += 1
 			p.add_theme_stylebox_override("panel", gedrueckt)
 			if klick: inhalt.modulate = heller
 			ab[0] = e.global_position
 		else:
 			var gewischt: bool = ab[0] == Vector2.INF or (e.global_position as Vector2).distance_to(ab[0]) > WISCH * DP
 			ab[0] = Vector2.INF
-			if not gewischt and Rect2(Vector2.ZERO, p.size).has_point(e.position):
+			if not gewischt and Rect2(Vector2.ZERO, p.size).has_point(e.position) and (not gilt.is_valid() or bool(gilt.call())):
 				var k := p.get_node_or_null("/root/Klang") if klick and p.is_inside_tree() else null
 				if k: k.effekt("click", 0.35)
 				if klick and p.is_inside_tree():     # bleibt hell, bis gedrueckt_ms um sind (oder der Knopf verschwindet)
-					p.get_tree().create_timer(float(rm.get("gedrueckt_ms", 0)) / 1000.0).timeout.connect(func(): if is_instance_valid(p): ruhe.call())
+					var nr: int = druck[0]
+					if schluessel != "":
+						getippt = schluessel
+						getippt_ort = p.global_position
+						getippt_bis = Time.get_ticks_msec() + int(rm.get("gedrueckt_ms", 0))
+					# 574 (Gemini 27.12.): schwach halten wie Menue.meldung; die Zeile ist oft schon neu gebaut, wenn die Zeit um ist, und
+					# ein fest gehaltener freigegebener Knoten schreibt „Lambda capture … was freed“ ins Protokoll
+					var schwach: WeakRef = weakref(p)
+					var leer_: StyleBox = leer
+					var innen: WeakRef = weakref(inhalt)
+					p.get_tree().create_timer(float(rm.get("gedrueckt_ms", 0)) / 1000.0).timeout.connect(func():
+						var q = schwach.get_ref()
+						if q == null or nr != druck[0]: return
+						(q as Control).add_theme_stylebox_override("panel", leer_)
+						var i = innen.get_ref()
+						if i != null: (i as Control).modulate = Color.WHITE)
 				else: ruhe.call()
 				was.call()
 			else: ruhe.call())
 	return p
+
+# ---------------------------------------------------------------- Einstellzeile (Chef 27.12.: „Super Menü. … So an allen Stellen umsetzen.“)
+# Ein Stil für alle Handlungen und Einstellungen im Spielermenü (Reiter „System“, Einstellungen der Startseite; DESIGN-STIL.md
+# „Oberfläche“): rahmenlose Zeile über die ganze Breite, mindestens 48 dp, links das Zeichen ohne Kreis (Zeichenknopf.glyphe, oder ein
+# Buchstabe), dann das Wort, rechts der Wert und das Zeichen der Art:
+#   WECHSEL  2 bis 3 Werte: zwei Pfeile, Antippen schaltet sofort weiter
+#   WEITER   ab 4 Werten, Unterseite: „›“
+#   TAT      Handlung: der Wert steht als Befehl in gesperrten Goldversalien, dahinter „›“
+# Gedrückthalten (Zeichenknopf.HALTEN) ruft [lang] mit Wort und Erklärung, das Loslassen danach tut nichts; wer rollt, löst nichts aus.
+# [an] false (Wert „Aus“): das Zeichen matt, der Wert bleibt hell. [schluessel]: Name für die Tipp-Rückmeldung über den Neubau, wenn
+# das Wort mit dem Tipp wechselt (Sprache); sonst das Wort. Für Tests: Meta „einstell“ mit wort, wert, art, erklaerung, tat, lang (einstell_zeilen)
+const WECHSEL := "wechsel"
+const WEITER := "weiter"
+const TAT := "tat"
+
+static func einstell_zeile(wort: String, wert, art: String, tat: Callable, lang := Callable(), erklaerung := "", zeichen := "", buchstabe := "", an := true, schluessel := "") -> PanelContainer:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", int(10 * DP))
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.custom_minimum_size.y = 48 * DP
+	var tinte := Stil.GOLD if an else Stil.DIM
+	var bild := Control.new()
+	bild.name = "Zeichen"
+	bild.custom_minimum_size = Vector2(24, 24) * DP
+	bild.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bild.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if buchstabe != "":
+		var b := Stil.zeile(buchstabe, 17 if buchstabe.length() == 1 else 13, tinte)
+		b.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bild.add_child(b)
+	# wie Zeichenknopf._zeichne: „Rennen“ ist der Stiefel des Kartenknopfs; aus ist auch bei Buchstabe und Stiefel durchgestrichen (991)
+	bild.draw.connect(func():
+		var g := bild.size.x
+		if buchstabe != "" or zeichen == "RUN":
+			if zeichen == "RUN" and buchstabe == "": AktionsKnopf.stiefel(bild, Vector2.ZERO, g / 24.0, tinte)
+			if not an: bild.draw_line(Vector2(3, 20) * g / 22.0, Vector2(19, 2) * g / 22.0, tinte, 1.5 * g / 22.0, true)
+		elif zeichen != "": Zeichenknopf.glyphe(bild, zeichen, Vector2.ZERO, g / 22.0, tinte, an))
+	h.add_child(bild)
+	var w := Stil.txt(wort, 15, Stil.TEXT)
+	w.name = "Wort"
+	w.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	w.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	w.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(w)
+	if wert != null and String(wert) != "":
+		# Bello 27.12., 22:20: der Wert steht immer hell, auch „Aus“ (wie beim Regler; matt heißt gesperrt), nur das Zeichen wird matt
+		var v := Stil.zeile(String(wert).to_upper(), 14, Stil.GOLD, 3.0) if art == TAT else Stil.zeile(String(wert), 15, Stil.BRIGHT, 0.0, false, true)
+		v.name = "Wert"
+		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(v)
+	var ende := wechselpfeile(Stil.GOLD) if art == WECHSEL else pfeil(Stil.GOLD, false)
+	ende.name = "Art"
+	h.add_child(ende)
+	var gehalten := [false]
+	var druck := [0, false, Vector2.INF]     # Zähler der Berührungen, Finger liegt auf, wo er aufsetzte
+	var merk := "einstell:" + (schluessel if schluessel != "" else wort)
+	var zeile := tippbar(h, func():
+		if gehalten[0]: return               # das Loslassen nach dem Halten tut nichts
+		tat.call(), true, merk, func() -> bool: return not gehalten[0])
+	zeile.set_meta("einstell", {"schluessel": merk, "wort": wort, "wert": "" if wert == null else String(wert), "art": art, "erklaerung": erklaerung, "tat": tat, "lang": lang, "an": an})
+	zeile.gui_input.connect(func(e: InputEvent):
+		if tipp(e):
+			druck[1] = e.pressed
+			if not e.pressed: return
+			druck[0] += 1
+			druck[2] = e.global_position
+			gehalten[0] = false
+			if not lang.is_valid() or erklaerung == "" or not zeile.is_inside_tree(): return
+			var nr: int = druck[0]
+			var schwach: WeakRef = weakref(zeile)     # 574: wie in tippbar, die Zeile kann vorher neu gebaut sein
+			zeile.get_tree().create_timer(Zeichenknopf.HALTEN).timeout.connect(func():
+				if schwach.get_ref() == null or nr != druck[0] or not druck[1]: return
+				gehalten[0] = true
+				lang.call(wort, erklaerung))
+		elif e is InputEventMouseMotion and druck[1] and (e.global_position as Vector2).distance_to(druck[2]) > WISCH * DP:
+			druck[0] += 1)                       # gerollt: keine Erklärung
+	return zeile
+
+## alle Einstellzeilen unter [wurzel], in der Reihenfolge des Baums (für Tests)
+static func einstell_zeilen(wurzel: Node) -> Array:
+	return wurzel.find_children("*", "PanelContainer", true, false).filter(func(n: Node) -> bool: return n.has_meta("einstell") and not n.is_queued_for_deletion())
+
+# zwei Pfeile gegeneinander: Antippen schaltet weiter (Einstellzeile WECHSEL); so breit wie „›“ mit seinem Abstand, damit die Werte
+# in einer Flucht stehen
+static func wechselpfeile(farbe: Color) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(16 * DP, 16 * DP)
+	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.draw.connect(func():
+		var m := c.size / 2
+		var l := 7.0 * DP      # halbe Länge
+		var a := 3.0 * DP      # Pfeilspitze
+		var d := 3.2 * DP      # Abstand der beiden Pfeile von der Mitte
+		var b := 1.3 * DP
+		for s in [-1.0, 1.0]:  # oben nach rechts, unten nach links
+			var y: float = m.y + s * d
+			var sp := Vector2(m.x - s * l, y)
+			c.draw_line(Vector2(m.x + s * l, y), sp, farbe, b, true)
+			c.draw_polyline(PackedVector2Array([sp + Vector2(s * a, -a), sp, sp + Vector2(s * a, a)]), farbe, b, true))
+	return c
+
+# Auswahl der Grafikstufe (vier Werte, darum eine eigene Seite statt Weiterschalten): je Stufe eine Zeile, die gewählte hell mit
+# Haken, darunter die Erklärung [satz]. Antippen wählt sofort; „Zurück“ ruft [zurueck]
+static func grafik_schirm(eltern: Node, satz: String, zurueck: Callable) -> Dictionary:
+	var de := Sprache.aktiv() == "de"
+	var d := schirm(eltern, "Grafik" if de else "Graphics", zurueck, 0.0)
+	d["seite"].name = "GrafikSchirm"
+	var v: VBoxContainer = d["inhalt"]
+	var baue := [Callable()]
+	baue[0] = func() -> void:
+		for c in v.get_children():
+			v.remove_child(c); c.queue_free()
+		v.add_child(linie())
+		for w in Grafik.WAHL:
+			var gewaehlt: bool = Grafik.wahl == w
+			var h := HBoxContainer.new()
+			h.add_theme_constant_override("separation", int(10 * DP))
+			h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			h.custom_minimum_size.y = 48 * DP
+			var l := Stil.zeile(String(Grafik.NAMEN[w][0 if de else 1]), 15, Stil.BRIGHT if gewaehlt else Stil.TEXT, 0.0, false, gewaehlt)
+			l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			h.add_child(l)
+			var haken := Control.new()
+			haken.custom_minimum_size = Vector2(16, 16) * DP
+			haken.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			haken.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			if gewaehlt: haken.draw.connect(func():
+				var g := haken.size
+				haken.draw_polyline(PackedVector2Array([Vector2(g.x * 0.1, g.y * 0.55), Vector2(g.x * 0.4, g.y * 0.85), Vector2(g.x * 0.92, g.y * 0.18)]), Stil.BRIGHT, 1.6 * DP, true))
+			h.add_child(haken)
+			var z := tippbar(h, func():
+				Grafik.waehle(eltern.get_tree(), w)
+				baue[0].call(), true, "grafik:" + w)
+			z.set_meta("grafik_wahl", w)
+			z.set_meta("gewaehlt", gewaehlt)
+			v.add_child(z)
+			v.add_child(linie())
+		v.add_child(Stil.luecke(10))
+		v.add_child(Stil.txt(satz, 13, ANGABE))
+	baue[0].call()
+	return d
 
 # 605 (Chef 07.11., 268.11: „muss 2x ‚Anlegen‘ gedrückt werden, ebenso 2x bei ‚Wegwerfen‘ und ‚Zurück‘“): auf dem Geraet kommt jede
 # Beruehrung zweimal, als InputEventScreenTouch und als nachgebildete Maus (emulate_mouse_from_touch), am Rechner umgekehrt

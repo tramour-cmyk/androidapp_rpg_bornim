@@ -95,7 +95,7 @@ func _lauf() -> void:
 	# Menue zeigt Bedienung; Antippen wechselt und speichert
 	m.reiter = "system"; m.baue()
 	await process_frame
-	var aktion: Array = m.inhalt.find_children("*", "Zeichenknopf", true, false).filter(func(b): return b.wort == "Aktion")   # 425: Zeichen wie alt
+	var aktion: Array = Spielstaende.einstell_zeilen(m.inhalt).map(func(n): return n.get_meta("einstell")).filter(func(b): return b.wort == "Aktion")   # Chef 27.12. (ein Stil): Einstellzeilen statt runder Zeichen
 	pruefe("Menue Aktion", aktion.size(), 1)
 	if aktion.size() == 1:
 		aktion[0].tat.call()
@@ -104,7 +104,7 @@ func _lauf() -> void:
 		Bedienung.links = true
 		Bedienung.lade()
 		pruefe("gespeichert", Bedienung.links, false)
-	var zk: Array = m.inhalt.find_children("*", "Zeichenknopf", true, false)
+	var zk: Array = Spielstaende.einstell_zeilen(m.inhalt).map(func(n): return n.get_meta("einstell"))
 	pruefe("Menue ohne Wahl der Steuerung, mit Joystick (663)", [zk.filter(func(b): return b.wort == "Steuerung").size(), zk.filter(func(b): return b.wort == "Joystick").size()], [0, 1])
 	m.free()
 	# Laden (416.3: ladenschirm.gd wie ShopScreen.kt): Seltenes verkaufen fragt noch einmal; „Abbrechen“ laesst es, „Verkaufen“ verkauft
