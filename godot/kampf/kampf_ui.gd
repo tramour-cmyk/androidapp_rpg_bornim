@@ -59,7 +59,6 @@ var ring_target := ""
 var ring_t0 := 0
 var roll_shown = null
 var roll_at := 0
-var roll_rect := Rect2()     # wo das Wurfschild im letzten Bild lag (leer: keins)
 var hint_rect := Rect2()     # das Band hinter dem Hinweis unter dem Ring (leer: kein Ring)
 var sign_rects := []      # Ansagen dieses Bildes, damit der Würfelkasten ihnen ausweicht
 var frei_halten := []     # 1024: Anzeigen über dem Kampfort (Bildrate im Testmodus, spiel.gd), auf die keine Ansage darf
@@ -2153,10 +2152,7 @@ func _draw_overlay() -> void:
 		_draw_switches(sr)
 	# the roll over the one struck (RollTag)
 	var age := int(uhr.call()) - roll_at
-	# kein Schild über einem, der fällt oder liegt: dort steht noch sein leerer Balken (Fund 27.12.: „Treffer“ über leerem Balken)
-	roll_rect = Rect2()
-	var getroffen = k.figures.get(roll_shown[0]) if roll_shown != null else null
-	if dice_on and getroffen != null and age < ROLL_MS + ROLL_FADE_MS and int(k.shown.hp.get(roll_shown[0], getroffen.fighter.hp)) > 0:
+	if dice_on and roll_shown != null and age < ROLL_MS + ROLL_FADE_MS and k.figures.has(roll_shown[0]):
 		_roll_tag(sr, k.figures[roll_shown[0]], roll_shown[1], roll_shown[2], 1.0 - clampf(float(age - ROLL_MS) / ROLL_FADE_MS, 0, 1), String(roll_shown[3]) if roll_shown.size() > 3 else "")
 	if kerbe != null:
 		kerbe.oberste(sr)     # (6) Draufsicht, Geisterfigur, Kosten der Vorschau, ✗ (über Namen und Ansagen, unter dem Ring)
@@ -2198,7 +2194,8 @@ func _draw_overlay() -> void:
 		var hint := t("Tippen, wenn der große Ring auf dem kleinen liegt", "Tap when the large ring lies on the small one")
 		# Fund 27.12.: der äußere Ring lief durch die Schrift; ein dunkles Band dahinter, Maße wie der Kasten bx, Grund wie die Leisten
 		var hs := font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, sp(14))
-		hint_rect = Rect2(Vector2((sr.size.x - hs.x) * 0.5 - 8 * dp, sr.size.y - 12 * dp - font.get_ascent(sp(14)) - 3 * dp), hs + Vector2(16 * dp, 6 * dp))
+		var hb := minf(hs.x + 16 * dp, sr.size.x)     # nie über den Schirm hinaus
+		hint_rect = Rect2(Vector2((sr.size.x - hb) * 0.5, sr.size.y - 12 * dp - font.get_ascent(sp(14)) - 3 * dp), Vector2(hb, hs.y + 6 * dp))
 		overlay.draw_rect(hint_rect, Color(0, 0, 0, 0.7))
 		overlay.draw_string(font, Vector2(0, sr.size.y - 12 * dp), hint, HORIZONTAL_ALIGNMENT_CENTER, sr.size.x, sp(14), DIM)
 
@@ -4496,7 +4493,6 @@ func _roll_tag(sr: Rect2, fig, r: Array, actor_id, alpha: float, fehl := "") -> 
 			crosses = true
 	if not crosses and a.distance_to(b2) > 2 * dp:
 		overlay.draw_line(a, b2, Color(GOLD if helps else TEXT, alpha * 0.7), maxf(1.0, dp), true)
-	roll_rect = rr
 	overlay.draw_rect(rr, Color(0, 0, 0, alpha))
 	overlay.draw_rect(rr, Color(GOLD if helps else RIM, alpha * (1.0 if helps else RIM.a)), false, maxf(1.0, dp))
 	overlay.draw_string(font, Vector2(x + 8 * dp, y + h * 0.74), txt, HORIZONTAL_ALIGNMENT_LEFT, w - 16 * dp, fs, Color(TEXT, alpha))
