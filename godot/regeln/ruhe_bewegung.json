@@ -42,5 +42,11 @@
   "blende_s": 0.10,
   "griff_blende_s": 0.10,
   "clips": ["Stab_vor", "Stab_sprung"]
+ },
+ "held_schritt_sync": {
+  "clips": ["Angriff_Gehen", "SS_WalkBackwards"],
+  "min_tempo": 0.30,
+  "max_tempo": 1.60,
+  "glatt_anteil": 0.50
  }
 }

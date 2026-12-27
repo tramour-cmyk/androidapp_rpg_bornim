@@ -1397,6 +1397,8 @@ func _play(name: String, blend := 0.15) -> void:
 		var basis_tempo: float = float(sync_reg["wechsel_tempo"]) if not sync_reg.is_empty() else 1.0
 		if fighter.monster == null and not name.begins_with("Drehen"):
 			anim.speed_scale = basis_tempo
+			_sync_v = 0.0
+			_sync_clip = ""
 			# 2199 (drehschritt_2199: im ersten Bild von Treffer oder Hieb drehte der Rumpf noch 1–4° ohne Schritte): eine Bewegung im
 			# Stand beendet eine laufende Drehung sofort (wie _partei_blick)
 			if (not is_nan(blick_soll) or wende != "" and name != wende) and not name in PARTEI_GRUND and not _ist_gang(name):
@@ -2219,11 +2221,12 @@ static func _rampe(x: float, t: float, r: float) -> float:
 
 ## 438: Gehen und Rennen im Tempo des Rumpfs (Tempo der Bewegung = Weg je Sekunde / Weg der Schleife), sonst Tempo 1
 var _sync_v := 0.0     # 438: Tempo des Rumpfs im letzten Bild (m/s)
+var _sync_clip := ""   # Ruhe 2 (M10): zuletzt synchronisierter Gang-Clip des Helden
 ## 560 (Chef 08.11., 20:47, t270.7: Grimmzahn „dreht auf der Stelle wie ein Zinnsoldat“): auf der Karte (Ersatz-Kampfort Streuner.Stub)
 ## traegt ein anderer Knoten die Figur (streuner.gd, leute.gd Grimmzahn) und stellt das Tempo selbst (Tritte beim Wenden, Schrittzeit);
 ## die Figur steht in ihm still, hier gemessen 0 m/s, und bremste jedes Gehen auf 0,15 (tests/tritte_560.gd)
 func _schritt_sync(dt: float) -> void:
-	if anim == null or weg.is_empty() or down or dt <= 0.0 or kampfort is Streuner.Stub:
+	if anim == null or (weg.is_empty() and fighter.monster != null) or down or dt <= 0.0 or kampfort is Streuner.Stub:
 		return
 	# Ruhe 2 (M8): laufende Rückzugsrampe im Waffen-Stopp oder verlangsamten Treffer-Halt nicht überschreiben
 	if String(_stopp.get("phase", "")) == "zurueck" or _ziel_halt_n > 0:
@@ -2233,6 +2236,29 @@ func _schritt_sync(dt: float) -> void:
 		return
 	var basis_tempo: float = float(sync_reg["wechsel_tempo"])
 	var cur := String(anim.current_animation)
+	if fighter.monster == null:
+		# Ruhe 2 (M10): auch Helden-Gangclips (Angriff_Gehen, SS_WalkBackwards) ans Rumpftempo koppeln
+		var held_sync: Dictionary = _ruhe_regel().get("held_schritt_sync", {})
+		if model != null and not held_sync.is_empty() and (cur in (held_sync.get("clips", []) as Array)):
+			if _sync_clip != cur or _sync_vor == Vector3.INF:
+				_sync_clip = cur
+				_sync_v = 0.0
+				_sync_vor = position
+				return
+			var v_roh_h := Vector2(position.x - _sync_vor.x, position.z - _sync_vor.z).length() / dt
+			var glatt_h: float = float(held_sync["glatt_anteil"])
+			var v_h: float = lerpf(_sync_v, v_roh_h, glatt_h) if _sync_v > 0.0 else v_roh_h
+			_sync_v = v_h
+			var base_h := _held_mps(cur)
+			var custom_h := absf(anim.get_playing_speed() / anim.speed_scale) if anim.speed_scale != 0.0 else 1.0
+			anim.speed_scale = clampf(v_h / maxf(base_h, 0.05) / maxf(custom_h, 0.05), float(held_sync["min_tempo"]), float(held_sync["max_tempo"]))
+		elif _sync_clip != "":
+			_sync_clip = ""
+			_sync_v = 0.0
+			if not cur.begins_with("Drehen"):
+				anim.speed_scale = basis_tempo
+		_sync_vor = position
+		return
 	if cur in ["Gehen", "Rennen"] and weg.has(cur) and _sync_vor != Vector3.INF:
 		var v_roh := Vector2(position.x - _sync_vor.x, position.z - _sync_vor.z).length() / dt
 		# Ruhe 1 (M4): Glättung statt Überschwing-Extrapolation (v += v - v_vor), Grenzen aus regeln/ruhe_bewegung.json
