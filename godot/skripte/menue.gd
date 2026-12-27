@@ -2084,8 +2084,8 @@ func system() -> void:
 	var kopf := func(w: String) -> void:
 		gruppe(w)
 		inhalt.add_child(Spielstaende.linie())
-	var ez := func(name_: String, wert, art: String, satz: String, tut: Callable, an_ := true, zeichen_ := "", buchstabe := "") -> void:
-		inhalt.add_child(Spielstaende.einstell_zeile(name_, wert, art, func(): _tue(tut), erklaere_zeichen, satz, zeichen_, buchstabe, an_))
+	var ez := func(name_: String, wert, art: String, satz: String, tut: Callable, an_ := true, zeichen_ := "", buchstabe := "", schluessel := "") -> void:
+		inhalt.add_child(Spielstaende.einstell_zeile(name_, wert, art, func(): _tue(tut), erklaere_zeichen, satz, zeichen_, buchstabe, an_, schluessel))
 		inhalt.add_child(Spielstaende.linie())
 	var spar := func(tut: Callable) -> Callable: return func(): tut.call(); Bedienung.speichere()
 	var W := Spielstaende.WECHSEL
@@ -2094,7 +2094,7 @@ func system() -> void:
 		func(): speichern.emit(); meldung(Sprache.u("saved")), true, "SAVE")
 	luecke(14)
 	kopf.call(t.call("Spiel", "Game"))
-	ez.call(t.call("Sprache", "Language"), "Deutsch" if de else "English", W, t.call("Wechselt zwischen Deutsch und Englisch.", "Switches between German and English."), func(): sprache.emit(), true, "", "DE" if de else "EN")
+	ez.call(t.call("Sprache", "Language"), "Deutsch" if de else "English", W, t.call("Wechselt zwischen Deutsch und Englisch.", "Switches between German and English."), func(): sprache.emit(), true, "", "DE" if de else "EN", "sprache")   # fester Schlüssel: das Wort wechselt mit dem Tipp
 	# 39 (STORY-BLENDE.md 39.2: „System-Reiter unter ‚Sprache‘“): Schwierigkeit dieses Helden (regeln/schwierigkeit.gd); Antippen stellt
 	# eine Stufe weiter, Gedrückthalten erklärt die gewählte Stufe und nennt, was immer gilt. Als Zeichen der Anfangsbuchstabe der Stufe
 	var stufe_name := Schwierigkeit.name_stufe(z.schwierigkeit)

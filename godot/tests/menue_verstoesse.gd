@@ -16,6 +16,13 @@ extends SceneTree
 
 var fehler := 0
 
+# Gemini 27.12. (Nachprüfung): die Zeitgeber der Tipp-Rückmeldung liefen ab, nachdem die Zeile neu gebaut war, und schrieben bei jedem
+# Tipp „Lambda capture at index 0 was freed“ ins Protokoll (574). Der Lauscher zählt diese Meldungen über den ganzen Test
+class Lauscher extends Logger:
+	var funde := 0
+	func _log_error(_function: String, _file: String, _line: int, code: String, rationale: String, _editor_notify: bool, _error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		if (code + " " + rationale).contains("Lambda capture"): funde += 1
+
 func pruefe(ok: bool, was: String) -> void:
 	if not ok:
 		fehler += 1
@@ -230,6 +237,8 @@ func _ein_stil() -> void:
 	# Sprache nennt ihren Wert (vorher nur „DE“ im Kreis)
 	var sprache: Array = zeilen.filter(func(n: Node) -> bool: return String(n.get_meta("einstell")["wort"]) == "Sprache")
 	pruefe(sprache.size() == 1 and String(sprache[0].get_meta("einstell")["wert"]) == "Deutsch", "(S) „Sprache“ nennt den Wert „Deutsch“ nicht")
+	# Gemini 27.12. (Nachprüfung): der Schlüssel der Tipp-Rückmeldung hängt bei „Sprache“ nicht am Wort, das mit dem Tipp wechselt
+	pruefe(sprache.size() == 1 and String(sprache[0].get_meta("einstell").get("schluessel", "")) == "einstell:sprache", "(S) „Sprache“ hat keinen festen Schlüssel für die Tipp-Rückmeldung")
 	# Antippen schaltet sofort weiter, die neue Zeile zeigt den neuen Wert; Halten erklärt und schaltet nicht
 	var blut_alt: int = Bedienung.blut
 	var finde := func(w: String) -> Control:
@@ -245,10 +254,13 @@ func _ein_stil() -> void:
 		n.gui_input.emit(e)
 	var blut: Control = finde.call("Blut")
 	if blut != null:
+		Spielstaende.getippt = ""
 		maus.call(blut, true)
 		await create_timer(Zeichenknopf.HALTEN + 0.2).timeout
 		pruefe(is_instance_valid(m.erklaer_fenster) and Zeichenknopf.offen == "Blut", "(S) Halten auf „Blut“ öffnet die Erklärung nicht")
 		maus.call(blut, false)
+		# Gemini 27.12. (Nachprüfung): das Loslassen nach dem Halten ist kein Tipp: die Zeile ruht sofort und merkt sich nichts
+		pruefe((blut.get_theme_stylebox("panel") as StyleBoxFlat) == null and Spielstaende.getippt == "", "(S) das Loslassen nach dem Halten gilt als Tipp (hell: %s, gemerkt: „%s“)" % [(blut.get_theme_stylebox("panel") as StyleBoxFlat) != null, Spielstaende.getippt])
 		for i in 3: await process_frame
 		pruefe(Bedienung.blut == blut_alt, "(S) das Loslassen nach dem Halten schaltet „Blut“ weiter")
 		m.schliesse_erklaerung()
@@ -432,11 +444,16 @@ func _rollhinweis() -> void:
 func _lauf() -> void:
 	Sprache.lade()
 	if Sprache.aktiv() != "de": Sprache.wechsle()
+	var lauscher := Lauscher.new()
+	OS.add_logger(lauscher)
 	await _zielzeile()
 	await _grafik_zeile()
 	await _ein_stil()
 	await _kanten()
 	await _umbrueche()
 	await _rollhinweis()
+	await create_timer(maxf(Zeichenknopf.HALTEN, float(Zeichenknopf.rueckmeldung().get("gedrueckt_ms", 0)) / 1000.0) + 0.3).timeout   # alle Zeitgeber der Tipps sind abgelaufen
+	pruefe(lauscher.funde == 0, "(574) %d-mal „Lambda capture … was freed“ im Protokoll: ein Zeitgeber hält eine freigegebene Zeile" % lauscher.funde)
+	OS.remove_logger(lauscher)
 	print("MENUEVERSTOESSE %d Fehler" % fehler)
 	quit(1 if fehler else 0)

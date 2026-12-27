@@ -751,7 +751,9 @@ static var getippt := ""
 static var getippt_ort := Vector2.INF
 static var getippt_bis := 0
 
-static func tippbar(inhalt: Control, was: Callable, klick := true, schluessel := "") -> PanelContainer:
+# [gilt] (Gemini 27.12., Nachprüfung): sagt beim Loslassen, ob es ein Tipp war; false (etwa nach dem Gedrückthalten einer
+# Einstellzeile): kein Klickton, nichts gemerkt, kein Zeitgeber, [was] läuft nicht
+static func tippbar(inhalt: Control, was: Callable, klick := true, schluessel := "", gilt := Callable()) -> PanelContainer:
 	var p := PanelContainer.new()
 	var leer := StyleBoxEmpty.new()
 	# Chef 27.12. („wenn der mal die Farbe ändern würde, damit man weiß, dass man ihn erwischt hat“): gedrückt wird auch die Schrift
@@ -773,17 +775,22 @@ static func tippbar(inhalt: Control, was: Callable, klick := true, schluessel :=
 		# die Tippzeit läuft und die Zeile dort steht, wo die getippte stand
 		var takt := [Callable()]
 		takt[0] = func() -> void:
+			if takt.is_empty(): return
 			if not is_instance_valid(p) or not p.is_inside_tree() or druck[0] > 0 or getippt != schluessel or Time.get_ticks_msec() >= getippt_bis:
 				if is_instance_valid(p):
 					if druck[0] == 0: ruhe.call()
 					if p.is_inside_tree(): p.get_tree().process_frame.disconnect(takt[0])
+				takt.clear.call_deferred()     # löst den Ring aus Feld und Funktion (Gemini 27.12.)
 				return
 			if p.global_position.distance_to(getippt_ort) <= p.size.y:
 				p.add_theme_stylebox_override("panel", gedrueckt)
 				inhalt.modulate = heller
 			else: ruhe.call()
 		p.tree_entered.connect(func(): p.get_tree().process_frame.connect(takt[0]), CONNECT_ONE_SHOT)
-		p.tree_exiting.connect(func(): if p.get_tree().process_frame.is_connected(takt[0]): p.get_tree().process_frame.disconnect(takt[0]))
+		p.tree_exiting.connect(func():
+			if takt.is_empty(): return
+			if p.get_tree().process_frame.is_connected(takt[0]): p.get_tree().process_frame.disconnect(takt[0])
+			takt.clear())
 	p.gui_input.connect(func(e: InputEvent):
 		if not tipp(e): return
 		if e.pressed:
@@ -794,7 +801,7 @@ static func tippbar(inhalt: Control, was: Callable, klick := true, schluessel :=
 		else:
 			var gewischt: bool = ab[0] == Vector2.INF or (e.global_position as Vector2).distance_to(ab[0]) > WISCH * DP
 			ab[0] = Vector2.INF
-			if not gewischt and Rect2(Vector2.ZERO, p.size).has_point(e.position):
+			if not gewischt and Rect2(Vector2.ZERO, p.size).has_point(e.position) and (not gilt.is_valid() or bool(gilt.call())):
 				var k := p.get_node_or_null("/root/Klang") if klick and p.is_inside_tree() else null
 				if k: k.effekt("click", 0.35)
 				if klick and p.is_inside_tree():     # bleibt hell, bis gedrueckt_ms um sind (oder der Knopf verschwindet)
@@ -803,7 +810,17 @@ static func tippbar(inhalt: Control, was: Callable, klick := true, schluessel :=
 						getippt = schluessel
 						getippt_ort = p.global_position
 						getippt_bis = Time.get_ticks_msec() + int(rm.get("gedrueckt_ms", 0))
-					p.get_tree().create_timer(float(rm.get("gedrueckt_ms", 0)) / 1000.0).timeout.connect(func(): if is_instance_valid(p) and nr == druck[0]: ruhe.call())
+					# 574 (Gemini 27.12.): schwach halten wie Menue.meldung; die Zeile ist oft schon neu gebaut, wenn die Zeit um ist, und
+					# ein fest gehaltener freigegebener Knoten schreibt „Lambda capture … was freed“ ins Protokoll
+					var schwach: WeakRef = weakref(p)
+					var leer_: StyleBox = leer
+					var innen: WeakRef = weakref(inhalt)
+					p.get_tree().create_timer(float(rm.get("gedrueckt_ms", 0)) / 1000.0).timeout.connect(func():
+						var q = schwach.get_ref()
+						if q == null or nr != druck[0]: return
+						(q as Control).add_theme_stylebox_override("panel", leer_)
+						var i = innen.get_ref()
+						if i != null: (i as Control).modulate = Color.WHITE)
 				else: ruhe.call()
 				was.call()
 			else: ruhe.call())
@@ -817,12 +834,13 @@ static func tippbar(inhalt: Control, was: Callable, klick := true, schluessel :=
 #   WEITER   ab 4 Werten, Unterseite: „›“
 #   TAT      Handlung: der Wert steht als Befehl in gesperrten Goldversalien, dahinter „›“
 # Gedrückthalten (Zeichenknopf.HALTEN) ruft [lang] mit Wort und Erklärung, das Loslassen danach tut nichts; wer rollt, löst nichts aus.
-# [an] false (Wert „Aus“): Zeichen und Wert matt. Für Tests: Meta „einstell“ mit wort, wert, art, erklaerung, tat, lang (einstell_zeilen)
+# [an] false (Wert „Aus“): das Zeichen matt, der Wert bleibt hell. [schluessel]: Name für die Tipp-Rückmeldung über den Neubau, wenn
+# das Wort mit dem Tipp wechselt (Sprache); sonst das Wort. Für Tests: Meta „einstell“ mit wort, wert, art, erklaerung, tat, lang (einstell_zeilen)
 const WECHSEL := "wechsel"
 const WEITER := "weiter"
 const TAT := "tat"
 
-static func einstell_zeile(wort: String, wert, art: String, tat: Callable, lang := Callable(), erklaerung := "", zeichen := "", buchstabe := "", an := true) -> PanelContainer:
+static func einstell_zeile(wort: String, wert, art: String, tat: Callable, lang := Callable(), erklaerung := "", zeichen := "", buchstabe := "", an := true, schluessel := "") -> PanelContainer:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", int(10 * DP))
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -866,10 +884,11 @@ static func einstell_zeile(wort: String, wert, art: String, tat: Callable, lang 
 	h.add_child(ende)
 	var gehalten := [false]
 	var druck := [0, false, Vector2.INF]     # Zähler der Berührungen, Finger liegt auf, wo er aufsetzte
+	var merk := "einstell:" + (schluessel if schluessel != "" else wort)
 	var zeile := tippbar(h, func():
 		if gehalten[0]: return               # das Loslassen nach dem Halten tut nichts
-		tat.call(), true, "einstell:" + wort)
-	zeile.set_meta("einstell", {"wort": wort, "wert": "" if wert == null else String(wert), "art": art, "erklaerung": erklaerung, "tat": tat, "lang": lang, "an": an})
+		tat.call(), true, merk, func() -> bool: return not gehalten[0])
+	zeile.set_meta("einstell", {"schluessel": merk, "wort": wort, "wert": "" if wert == null else String(wert), "art": art, "erklaerung": erklaerung, "tat": tat, "lang": lang, "an": an})
 	zeile.gui_input.connect(func(e: InputEvent):
 		if tipp(e):
 			druck[1] = e.pressed
@@ -879,8 +898,9 @@ static func einstell_zeile(wort: String, wert, art: String, tat: Callable, lang 
 			gehalten[0] = false
 			if not lang.is_valid() or erklaerung == "" or not zeile.is_inside_tree(): return
 			var nr: int = druck[0]
+			var schwach: WeakRef = weakref(zeile)     # 574: wie in tippbar, die Zeile kann vorher neu gebaut sein
 			zeile.get_tree().create_timer(Zeichenknopf.HALTEN).timeout.connect(func():
-				if not is_instance_valid(zeile) or nr != druck[0] or not druck[1]: return
+				if schwach.get_ref() == null or nr != druck[0] or not druck[1]: return
 				gehalten[0] = true
 				lang.call(wort, erklaerung))
 		elif e is InputEventMouseMotion and druck[1] and (e.global_position as Vector2).distance_to(druck[2]) > WISCH * DP:
