@@ -221,16 +221,8 @@ for o in teile:
 fehlt = [t for t in KITS['teile'] if t not in T]
 assert not fehlt, fehlt
 
-# Lumpen: der Saum von Wams und Kittel ausgefranst (Randecken unten zufällig weg; das Paket hat keine Risse)
-rs_ = np.random.RandomState(sum(map(ord, KIT)))
-for n, o in T.items():
-    if '_Body' not in n or 'Belt' in n: continue
-    bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table()
-    zs = np.array([v.co.z for v in bm.verts]); grenze = zs.min() + 0.3 * (zs.max() - zs.min())
-    for runde in range(2):
-        rand = [v for v in bm.verts if v.is_boundary and v.co.z < grenze and rs_.rand() < 0.4]
-        bmesh.ops.delete(bm, geom=rand, context='VERTS'); bm.verts.ensure_lookup_table()
-    bm.to_mesh(o.data); bm.free()
+# Lumpen-Ausfransschleife entfernt (26.12., Paket A): 2-Runden-Vertex-Loeschen am unteren _Body-Saum erzeugte Durchblick-Loecher in der Taille,
+# weil Regular_Male_FullBody unter z < 1.30 geloescht ist (s. u.) und Kits ohne Guertel dadurch offen klafften.
 
 # ---------------------------------------------------------------- (2) Kopf und Hals der Kauffigur, Haar
 kt = importiere(finde('Regular_Male_FullBody.gltf'))
@@ -459,11 +451,15 @@ mz.node_tree.links.new(tz.outputs['Color'], mz.node_tree.nodes['Principled BSDF'
 for o in HAUER:
     o.data.materials.append(mz); o.data.uv_layers.new()
 # nur das Farbbild ins Spiel (der Toon-Shader liest keine Normalen, Rauheit, ORM)
-for m in bpy.data.materials:
-    if not m.node_tree: continue
-    for n_ in list(m.node_tree.nodes):
-        if n_.type == 'TEX_IMAGE' and n_.image and any(k in n_.image.name for k in ('Normal', 'Rough', 'ORM')):
-            m.node_tree.nodes.remove(n_)
+def entferne_zusatzbilder():
+    for m in bpy.data.materials:
+        if not m.node_tree: continue
+        for n_ in list(m.node_tree.nodes):
+            if n_.type == 'TEX_IMAGE' and n_.image and any(k in n_.image.name for k in ('Normal', 'Rough', 'ORM')):
+                m.node_tree.nodes.remove(n_)
+
+
+entferne_zusatzbilder()
 for o in [o for o in bpy.data.objects if o.type == 'MESH']:
     ca = o.data.color_attributes.get('Col') or o.data.color_attributes.new('Col', 'BYTE_COLOR', 'CORNER')
     for d in ca.data: d.color = (1.0, 1.0, 1.0, 0.0 if o is AUGEN else 1.0)     # Augen glimmen (Eckfarbe mit Alpha 0, wie beim Schamanen)
@@ -776,6 +772,7 @@ def stab_kauf(plan):
     bpy.context.view_layer.objects.active = st
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     if len(teile) > 1: bpy.ops.object.join()
+    entferne_zusatzbilder()     # auch nachtraeglich importierte Stab-/Schaedel-Karten (z. B. T_Trim_Props_Normal/ORM) entfernen
     ca = st.data.color_attributes.new('Col', 'BYTE_COLOR', 'CORNER')
     for d in ca.data: d.color = (1, 1, 1, 1)
     st.data.color_attributes.active_color = ca; st.data.color_attributes.render_color_index = st.data.color_attributes.find('Col')
