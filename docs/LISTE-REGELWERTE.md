@@ -2,13 +2,13 @@
 
 Nachschlagen (969, Chef 11.11., 15:49): jede Zahl des Bornimer Rollenspielsystems, mit der das Spiel heute rechnet, je Block die Regel als Satz (`DESIGN-BRS.md`), Formel und Erläuterung, die heutige Zahl und wo sie im Spiel gelesen wird. Aus `tools/sim444/werte.json` mit `python3 tools/regelwerte.py`.
 
-**Stand:** 34 Blöcke; die Seite gehört zu `werte.json` und zum Spielcode desselben Commits (der Bau prüft den Gleichstand mit `--pruefen`).
+**Stand:** 35 Blöcke; die Seite gehört zu `werte.json` und zum Spielcode desselben Commits (der Bau prüft den Gleichstand mit `--pruefen`).
 
 - **Ändern:** nur in `werte.json` auf einem Arbeitszweig (das Spiel liest die Datei, also testet der Chef); im selben Commit das Werkzeug laufen lassen und die Seite mit committen. Wer Einfluss nehmen will, nennt Block und Wert (z. B. `ueben.bedarf_teiler`).
 - **Herkunft** je Block: N = Nachschlagewerk DESIGN-BRS.md, B = LISTE-BESTIARIUM.md 'Werte 2.0', A = Annahme (im Nachschlagewerk ohne Zahl, hier gesetzt, damit gerechnet werden kann).
 - **wirkt in:** Dateien, die den Block lesen und den Schlüssel nennen (Spielcode ohne Tests, dazu die Simulation `tools/sim444`); Pfade unter `godot/`, „Sim.“ = die Simulation `tools/sim444` liest den Wert auch; „–“ heißt: im Code nicht unter diesem Namen gefunden (oft nur Simulation, über eine Hilfsfunktion gelesen oder noch nicht gebaut).
 
-**Blöcke:** [lauf](#lauf), [kerbe](#kerbe), [held](#held), [kampf](#kampf), [proben](#proben), [gegenwirkung](#gegenwirkung), [erfahrung](#erfahrung), [ueben](#ueben), [waffen](#waffen), [schulen](#schulen), [zauber](#zauber), [handlungen](#handlungen), [ruestungen](#ruestungen), [herkuenfte](#herkuenfte), [arena](#arena), [merkmale](#merkmale), [wirtschaft](#wirtschaft), [fortschritt](#fortschritt), [erschaffung](#erschaffung), [absichten](#absichten), [rast_1046](#rast_1046), [kampftraenke](#kampftraenke), [welt](#welt), [zustaende](#zustaende), [gegenstaende](#gegenstaende), [tragkraft](#tragkraft), [rueckenschild](#rueckenschild), [gang_volk](#gang_volk), [sammeln_haltung](#sammeln_haltung), [absicht_zusatz](#absicht_zusatz), [fx](#fx), [monster](#monster), [kennungen](#kennungen), [monsterregeln](#monsterregeln)
+**Blöcke:** [lauf](#lauf), [kerbe](#kerbe), [held](#held), [kampf](#kampf), [proben](#proben), [gegenwirkung](#gegenwirkung), [erfahrung](#erfahrung), [ueben](#ueben), [lehrmeister](#lehrmeister), [waffen](#waffen), [schulen](#schulen), [zauber](#zauber), [handlungen](#handlungen), [ruestungen](#ruestungen), [herkuenfte](#herkuenfte), [arena](#arena), [merkmale](#merkmale), [wirtschaft](#wirtschaft), [fortschritt](#fortschritt), [erschaffung](#erschaffung), [absichten](#absichten), [rast_1046](#rast_1046), [kampftraenke](#kampftraenke), [welt](#welt), [zustaende](#zustaende), [gegenstaende](#gegenstaende), [tragkraft](#tragkraft), [rueckenschild](#rueckenschild), [gang_volk](#gang_volk), [sammeln_haltung](#sammeln_haltung), [absicht_zusatz](#absicht_zusatz), [fx](#fx), [monster](#monster), [kennungen](#kennungen), [monsterregeln](#monsterregeln)
 
 ## lauf
 
@@ -322,6 +322,23 @@ Gelesen in: `regeln/kerbe.gd`
 | Eintrag | Einhänder | Zweihänder | Stangenwaffen | Stumpfe Waffen | Faustkampf | Einschüchtern | Bergbau | Schmieden | Dolche | Wurfwaffen | Bogen | Ausweichen | Schleichen | Schlösser knacken | Fallen entschärfen | Schneidern | Leichte Rüstung | Mittlere Rüstung | Schwere Rüstung | Schild | Evokation | Illusion | Beschwörung | Handeln | Alchemie | Kochen | Runenkunde | Heilkunde | Heilmagie | Schutzmagie | Überreden | Tiere beruhigen | Armbrust | Spähen | Kräutersammeln | Angeln | Jagd |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | grundwert_von | kraft | kraft | kraft | kraft | kraft | kraft | kraft | kraft | gewandtheit | gewandtheit | gewandtheit | gewandtheit | gewandtheit | gewandtheit | gewandtheit | gewandtheit | zaehigkeit | zaehigkeit | zaehigkeit | zaehigkeit | verstand | verstand | verstand | verstand | verstand | verstand | verstand | verstand | wille | wille | wille | wille | wahrnehmung | wahrnehmung | wahrnehmung | wahrnehmung | wahrnehmung |
+
+## lehrmeister
+
+- **Regel** (`DESIGN-BRS.md` „5. Der Pfad und der Lehrmeister“): Sobald zwei Kernfertigkeiten eines Pfads Geselle erreicht haben (zum Beispiel Schild und Heilmagie), spricht dich ein Lehrmeister an: „Willst du Paladin werden?“
+- **Herkunft der Zahlen:** 3.1 / 2.6 Lehrmeister-Kern Kapitel 1 (Release-Plan v3; Chef 25.12. Daumen 454514189, 454514190; Chef 27.12.). docs/STORY-LEHRMEISTER-K1.md: Einladung, sobald zwei Kernfertigkeiten des Pfads Geselle sind (erster Wert ueber der Rangdecke 24); Probe am Ende von Geselle (49, Teil 2b). Kernfertigkeiten docs/DESIGN-BRS.md 5; Morwen in Kapitel 1 Evokation und Schutzmagie (docs/STORY-K1-RELEASE.md 3)
+- **Gelesen von:** `regeln/lehrmeister.gd`
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `einladung_wert` | 25 | – | `regeln/lehrmeister.gd` |
+| `einladung_kernfertigkeiten` | 2 | – | `regeln/lehrmeister.gd` |
+| `probe_wert` | 49 | – | – |
+| `einladend` | jorin, morwen, osric | wer in Kapitel 1 einlaedt: Thessas Pfad ruht bis Kapitel 2 (Chef 25.12., Frage 5); Garricks Einladung liegt beim Chef | `regeln/lehrmeister.gd` |
+
+| Eintrag | jorin | morwen | osric | garrick | thessa |
+|---|---|---|---|---|---|
+| personen | pfad waechter; kernfertigkeiten Schild, Schwere Rüstung | pfad magier; kernfertigkeiten Evokation, Schutzmagie | pfad heiler; kernfertigkeiten Heilmagie, Schutzmagie, Heilkunde | pfad waldlaeufer; kernfertigkeiten Bogen, Tiere beruhigen, Jagd | pfad schatzjaeger; kernfertigkeiten Schlösser knacken, Fallen entschärfen, Spähen |
 
 ## waffen
 

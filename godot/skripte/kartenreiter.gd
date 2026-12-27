@@ -242,8 +242,14 @@ func alle_zeichen() -> Array:
 		if not z.has("met_" + id): continue
 		var zeile := {"de": "%s – %s" % [f["name"]["de"], f["was"]["de"]], "en": "%s – %s" % [f["name"]["en"], f["was"]["en"]]}
 		leute[id] = zeile
-		alle.append({"karte": f["karte"], "x": f["x"], "y": f["y"], "art": "PERSON", "text": zeile, "wer": id})
-		if f.has("innen"): alle.append({"karte": f["innen"], "x": f["innen_x"], "y": f["innen_y"], "art": "PERSON", "text": zeile, "wer": id})
+		# 3.1 [447.4.karte]: hat er eingeladen, steht darunter „Lehrmeister: …“, als eigenes Feld; leute[id] bleibt „Name – was“
+		var lehre := Lehrmeister.karte(z, id)
+		var eintrag := {"karte": f["karte"], "x": f["x"], "y": f["y"], "art": "PERSON", "text": zeile, "wer": id}
+		if not lehre.is_empty():
+			eintrag["lehrmeister"] = lehre
+			eintrag["text"] = {"de": "%s\n%s" % [zeile["de"], lehre["de"]], "en": "%s\n%s" % [zeile["en"], lehre["en"]]}
+		alle.append(eintrag)
+		if f.has("innen"): alle.append(eintrag.merged({"karte": f["innen"], "x": f["innen_x"], "y": f["innen_y"]}, true))
 	# 62e: der Hauptauftrag beim Aeltesten, sobald er ihn gab; verblasst, wenn das Kapitel geschafft ist
 	if z.has(Geschichte.QUEST_STARTED):
 		var ziel := Geschichte.ziel(z)
