@@ -1448,6 +1448,22 @@ func _fokus_ziel(d: Dictionary, sc: Vector2) -> Array:
 		mx.y += oben
 		box = (mx - mn).max(Vector2(0.0001, 0.0001))
 		z = clampf(minf(float(d.get("rahmen_hoehe", 0.6)) * sz.y / box.y, float(d.get("rahmen_breite", 0.8)) * sz.x / box.x), 1.0, float(d.get("zoom_max", 2.0)))
+	# Ruhe 1 (Zoom-Fix, identisch zu Ruhe 2 M7): lebende sichtbare Gefährten/Helden beim Aktions-Zoom nicht mit den Stiefeln hinter die Panel-Kante schieben
+	var fg: Dictionary = ruhe_daten().get("fokus_glaettung", {})
+	if bool(fg.get("partei_unten_schutz", false)):
+		var rand_u: float = float(fg.get("partei_unten_rand_dp", 0.0)) * (vs.x / 412.0) * per
+		var erweitert := false
+		for fid: Variant in figures:
+			var pfig: Figur = figures[fid]
+			if pfig == null or not pfig.visible or pfig.dead_at >= 0 or pfig.fighter == null or pfig.fighter.side != "PARTY":
+				continue
+			var fy: float = _near_of(pfig.position).y - rand_u
+			if fy < mn.y:
+				mn.y = fy
+				erweitert = true
+		if erweitert:
+			box = (mx - mn).max(Vector2(0.0001, 0.0001))
+			z = clampf(minf(float(d.get("rahmen_hoehe", 0.6)) * sz.y / box.y, float(d.get("rahmen_breite", 0.8)) * sz.x / box.x), 1.0, float(d.get("zoom_max", 2.0)))
 	var c := (mn + mx) / 2.0
 	c.y += box.y * float(d.get("mitte_hoch", 0.0))
 	return [z, c]
