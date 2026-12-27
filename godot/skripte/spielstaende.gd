@@ -669,25 +669,39 @@ static func zeile_mit_pfeil(text: String, tat: Callable, farbe := Stil.TEXT) -> 
 static func tippbar(inhalt: Control, was: Callable, klick := true) -> PanelContainer:
 	var p := PanelContainer.new()
 	var leer := StyleBoxEmpty.new()
-	var gedrueckt := Stil.kasten(Stil.RAISED, Color(0, 0, 0, 0), 0.0)
+	# Chef 27.12. („wenn der mal die Farbe ändern würde, damit man weiß, dass man ihn erwischt hat“): gedrückt wird auch die Schrift
+	# hell (Gold → Stil.BRIGHT), und der getippte Knopf bleibt gedrueckt_ms so stehen; linie: dünne goldene Linie darum (intro.json knopf)
+	var rm: Dictionary = Zeichenknopf.rueckmeldung()
+	var gedrueckt := Stil.kasten(Stil.RAISED, Stil.GOLD if bool(rm.get("linie", false)) else Color(0, 0, 0, 0), float(rm.get("linie_dp", 0.0)) if bool(rm.get("linie", false)) else 0.0)
+	var heller := Color(Stil.BRIGHT.r / Stil.GOLD.r, Stil.BRIGHT.g / Stil.GOLD.g, Stil.BRIGHT.b / Stil.GOLD.b)
+	var ruhe := func() -> void:
+		p.add_theme_stylebox_override("panel", leer)
+		inhalt.modulate = Color.WHITE
 	p.add_theme_stylebox_override("panel", leer)
 	p.mouse_filter = Control.MOUSE_FILTER_STOP
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	p.add_child(inhalt)
 	var ab := [Vector2.INF]
+	var druck := [0]     # zählt jedes Drücken: der Zeitgeber eines früheren Tipps löscht das Hellsein eines späteren nicht (Gemini 27.12.)
 	p.gui_input.connect(func(e: InputEvent):
 		if not tipp(e): return
 		if e.pressed:
+			druck[0] += 1
 			p.add_theme_stylebox_override("panel", gedrueckt)
+			if klick: inhalt.modulate = heller
 			ab[0] = e.global_position
 		else:
-			p.add_theme_stylebox_override("panel", leer)
 			var gewischt: bool = ab[0] == Vector2.INF or (e.global_position as Vector2).distance_to(ab[0]) > WISCH * DP
 			ab[0] = Vector2.INF
 			if not gewischt and Rect2(Vector2.ZERO, p.size).has_point(e.position):
 				var k := p.get_node_or_null("/root/Klang") if klick and p.is_inside_tree() else null
 				if k: k.effekt("click", 0.35)
-				was.call())
+				if klick and p.is_inside_tree():     # bleibt hell, bis gedrueckt_ms um sind (oder der Knopf verschwindet)
+					var nr: int = druck[0]
+					p.get_tree().create_timer(float(rm.get("gedrueckt_ms", 0)) / 1000.0).timeout.connect(func(): if is_instance_valid(p) and nr == druck[0]: ruhe.call())
+				else: ruhe.call()
+				was.call()
+			else: ruhe.call())
 	return p
 
 # 605 (Chef 07.11., 268.11: „muss 2x ‚Anlegen‘ gedrückt werden, ebenso 2x bei ‚Wegwerfen‘ und ‚Zurück‘“): auf dem Geraet kommt jede

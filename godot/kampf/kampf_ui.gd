@@ -140,8 +140,10 @@ func rand_oben() -> float:
 ## 946 (Chef 11.11., 13:29, Bild t276: „! Anspringen“ des dritten Wolfs unter der Zugleiste, nur „!ger“ sichtbar): höchste Lage
 ## für Ansagen und Zustände, 4 dp unter der Zugleiste (_draw_turns: Rand oben und Schriftgröße des Handys); vorher fest 34 dp,
 ## mit Rand 110 und Schrift 1,3 lag die Leiste bis 198 px, die Ansage bei 185 (ansage_946)
+## Fund 27.12. (Schrift 1,3, vier Kämpfer): die Leiste bricht in eine zweite Zeile um, das Urteil stand auf deren Höhe. Darum
+## mindestens 4 dp unter der gezeichneten Unterkante (turns_bottom); einzeilig ist das derselbe Wert wie die Rechnung
 func oben_frei() -> float:
-	return 6 * dp + rand_oben() + sp(13) * 1.35 + 4 * dp + 4 * dp
+	return maxf(6 * dp + rand_oben() + sp(13) * 1.35 + 4 * dp, turns_bottom) + 4 * dp
 
 
 ## Schriftgröße wie Theme.kt im schwarzen Stil: sp × 0,95 × 1,04, mindestens 13,7 sp. 544 (Chef 04.11., 16:58: „relativ klein,
@@ -1827,17 +1829,21 @@ func ring_folge(e: Dictionary) -> void:
 		verdict_antwort.visible = true
 
 
-## das Urteil nach dem Ring, solange es steht: das Wort (mittig in seiner Zeile) und die Antwort der Klasse darunter;
-## Ansagen und Marken am Rand legen sich nicht darauf
+## das Urteil nach dem Ring, solange es steht: das Wort (mittig in seiner Zeile) und die Antwort der Klasse darunter, je so
+## breit wie die Schrift samt ihrem schwarzen Umriss (eine kurze Antwort sperrt nicht die ganze Zeile); Ansagen und Marken am
+## Rand legen sich nicht darauf
 func urteil_rects() -> Array:
 	var out := []
 	if verdict == null or not verdict.visible:
 		return out
+	var umriss := float(verdict.get_theme_constant("outline_size"))
 	var w := font.get_string_size(verdict.text, HORIZONTAL_ALIGNMENT_LEFT, -1, sp(20)).x
 	var g := verdict.get_rect()
-	out.append(Rect2(g.get_center().x - w * 0.5, g.position.y, w, g.size.y))
+	out.append(Rect2(g.get_center().x - w * 0.5, g.position.y, w, g.size.y).grow(umriss))
 	if verdict_antwort.visible:
-		out.append(verdict_antwort.get_rect())
+		var ga := verdict_antwort.get_rect()
+		var wa := minf(font.get_multiline_string_size(verdict_antwort.text, HORIZONTAL_ALIGNMENT_LEFT, ga.size.x, sp(15)).x, ga.size.x)
+		out.append(Rect2(ga.get_center().x - wa * 0.5, ga.position.y, wa, ga.size.y).grow(umriss))
 	return out
 
 
