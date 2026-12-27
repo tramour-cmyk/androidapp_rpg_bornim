@@ -96,7 +96,7 @@ func _lauf() -> void:
 	var lang_ := 0
 	for b in m.inhalt.find_children("*", "Zeichenknopf", true, false):
 		for l in (b as Node).find_children("*", "Label", true, false): lang_ = maxi(lang_, (l as Label).text.length())
-	pruefe(lang_ <= 12, "laengste Beschriftung unter einem Zeichen %d Zeichen" % lang_)
+	pruefe(lang_ <= 13, "laengste Beschriftung unter einem Zeichen %d Zeichen" % lang_)   # 13 statt 12 für „Schwierigkeit“ (39): Chef 27.12., 👍 454514256, „A Grenze von 12 auf 13 heben. Der Sinn der Prüfung (kein Satz) bleibt.“
 	_ende()
 
 func _ende() -> void:

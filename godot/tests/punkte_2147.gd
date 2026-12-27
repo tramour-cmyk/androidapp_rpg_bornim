@@ -158,5 +158,7 @@ func _kampf(foe: String) -> void:
 		fehler += 1
 		print("FEHLER %s: keine Wahl" % foe)
 	print("%s: %d Wahlen geprüft" % [foe, wahlen])
+	if is_instance_valid(kf):
+		kf.queue_free()
 	p.queue_free()
 	await process_frame

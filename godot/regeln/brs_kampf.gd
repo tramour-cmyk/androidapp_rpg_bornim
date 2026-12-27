@@ -112,12 +112,13 @@ static func waffe_von(wsheet) -> String:
 ## Werte eines Gegners nach dem Bestiarium „Werte 2.0“ (brs.gd monster), einzige Quelle daten/werte.json (870.3). Begleiter eines
 ## Anführers (Jungwolf, Leibwache; [m] trägt „rudel“ und „anfuehrer“, aufruf.gd) nehmen Stufe, Abwehr und Rüstung ihres Körpers
 ## (werte.json „merkmale“ „rudel“ „koerper“), den Angriff des Anführers plus Verschiebung, seinen Schaden mal Anteil und die Leben
-## ihres Körpers mal Anteil. [art] bleibt für die Aufrufer.
-static func gegner(m: Dictionary, art := {}) -> Dictionary:
+## ihres Körpers mal Anteil. [art] bleibt für die Aufrufer. 39: Leben und Schaden mal dem Faktor der Schwierigkeit [stufe]
+## (werte.json „schwierigkeit“; leer: die Voreinstellung), die der Kampf beim Aufruf bekommt (mars.gd schwierigkeit).
+static func gegner(m: Dictionary, art := {}, stufe := "") -> Dictionary:
 	if m.has("rudel"):
-		return Brs.begleiter(String(m.rudel), String(m.get("anfuehrer", "")))
+		return Schwierigkeit.gegner(Brs.begleiter(String(m.rudel), String(m.get("anfuehrer", ""))), stufe)
 	var b := Brs.monster(String(m.get("id", ""))).duplicate()
-	return b
+	return Schwierigkeit.gegner(b, stufe)
 
 
 ## Abwehr des Helden gegen einen Angriff der Art [art] („nah“, „fern“, „zauber“): der beste von Ausweichen (+2 je Gewandtheit), Schild
