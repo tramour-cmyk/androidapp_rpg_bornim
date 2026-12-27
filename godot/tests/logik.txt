@@ -129,6 +129,7 @@ zwischenbild_test
 ladebild_bestand
 ladebild_wechsel
 ladebild_fest
+ladebild_rand_test
 beenden_mit_stand
 kamin_501
 laden_4169
