@@ -96,10 +96,44 @@ func einstellungen() -> void:
 	v.add_child(Stil.txt(t.call("So einstellen, dass das Zeichen gerade noch zu sehen ist. Die Höhle bleibt dunkel.", "Adjust until the sign is barely visible. The cave stays dark."), 13, Spielstaende.ANGABE))
 	v.add_child(Stil.luecke(12))
 	v.add_child(Stil.zeile(t.call("Grafik", "Graphics").to_upper(), 14, Stil.GOLD, 3.0))
-	var gk := [null]
-	gk[0] = Stil.knopf(Grafik.name_wahl(de), func(): Grafik.weiter(get_tree()); (gk[0] as Button).text = Grafik.name_wahl(de).to_upper())
-	v.add_child(gk[0])
-	v.add_child(Stil.txt(t.call(Menue.GRAFIK_SATZ[0], Menue.GRAFIK_SATZ[1]), 13, Spielstaende.ANGABE))
+	# 27.12. (Prüfung der Menüs, Bello 17:24): kein Knopf mit Rahmen und kein Absatz auf der Seite (DESIGN-STIL.md „Knöpfe“, „Zeichen statt
+	# Textwände“), sondern das Zeichen wie im Menü „System“ (menue.gd system): Antippen wechselt, Gedrückthalten erklärt im Erklärkasten
+	var seite: Control = d["seite"]
+	var reihe := HBoxContainer.new()
+	v.add_child(reihe)
+	var kasten := [null]
+	var zu := func() -> void:
+		if is_instance_valid(kasten[0]): (kasten[0] as Control).queue_free()
+		kasten[0] = null
+		Zeichenknopf.offen = ""
+	var erklaere := func(name_: String, satz: String) -> void:
+		zu.call()
+		Zeichenknopf.offen = name_
+		kasten[0] = Menue.erklaer_kasten(name_, satz, zu)
+		seite.add_child(kasten[0])
+		Zurueck.melde(kasten[0], zu)   # erst die Erklärung, dann der Schirm
+		# wie Menue._erklaer_frei (Chef 23.12., Mangel 1): „‹ ZURÜCK“ bleibt frei lesbar, der Kasten rückt darunter oder, passt er dort
+		# nicht auf den Schirm, darüber
+		var f: Control = kasten[0]
+		var spalte: Control = d["spalte"]
+		var rest := spalte.get_node_or_null("Rest")     # Spielstaende.folge_inhalt: der Füller nach der Knopfzeile
+		var fuss := spalte.get_child(rest.get_index() - 1) as Control if rest else null
+		await get_tree().process_frame   # erst gelegt, dann gemessen
+		if not is_instance_valid(f) or fuss == null: return
+		var z := fuss.get_global_rect()
+		var r := f.get_global_rect()
+		if not r.intersects(z): return
+		if z.end.y + r.size.y <= get_viewport_rect().size.y: f.offset_bottom += z.end.y - r.position.y
+		else: f.offset_bottom -= r.end.y - z.position.y
+	var baue := [Callable()]
+	baue[0] = func() -> void:
+		for c in reihe.get_children():
+			reihe.remove_child(c)
+			c.queue_free()
+		reihe.add_child(Zeichenknopf.new(t.call("Grafik", "Graphics"), Grafik.name_wahl(de), t.call(Menue.GRAFIK_SATZ[0], Menue.GRAFIK_SATZ[1]),
+			func(): zu.call(); Grafik.weiter(get_tree()); (baue[0] as Callable).call_deferred(), erklaere, true, "GFX"))
+	baue[0].call()
+	seite.tree_exiting.connect(func(): Zeichenknopf.offen = "")
 
 # 1418 (Chef 16.11., 12:40: „aus Versehen kommt man einmal auf zurück und dann beendet sich das Spiel. Das ist mir zu flott“): Rückfrage
 # wie jede andere (Spielstaende.frage), Texte [1419.*] (Homer, STORY-MENUE.md); Zurück und Tippen daneben wie „Abbrechen“ (Rueckfrage).
