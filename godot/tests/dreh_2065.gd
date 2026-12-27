@@ -72,6 +72,8 @@ func _lauf() -> void:
 			typen += 1
 			await _flanke(kf, g, je_art[a])
 		takt.aus = true
+		if is_instance_valid(kf):
+			kf.queue_free()
 		p.queue_free()
 		await process_frame
 	print("DREH2065: %d Fehler bei %d Stellungen am Gegner, %d Figurarten in %d Probekämpfen, %d nach „setzt ein“, %d nicht messbar (geht noch), %d übersprungen (kein Platz), %d gesperrt (438)" % [fehler, geprueft, typen, arten.size(), eingesetzt, geht_noch, uebersprungen_platz, gesperrt_438])

@@ -76,6 +76,8 @@ func _lauf() -> void:
 				lang = maxf(lang, x)
 				summe += x
 			print("  %s Seed %d: %s nach %.1f s, „…“ längstens %.1f s, im Mittel %.1f s (%d Mal)" % [k, s, kf.mars.outcome, n / 30.0, lang, summe / maxf(spans.size(), 1), spans.size()])
+			if is_instance_valid(kf):
+				kf.queue_free()
 			p.queue_free()
 			for i in 5:
 				await process_frame
