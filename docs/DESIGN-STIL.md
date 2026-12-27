@@ -12,6 +12,9 @@ Diese Datei ist das Stilhandbuch: jede gültige Design-Regel steht hier oder hat
 |---|---|---|---|
 | Bild | Signatur: Licht aus Quelle, Tuschelinie, Gold einziger Glanz | 302 | „Signatur“ unten |
 | Richtung | erwachsene, etwas düstere Fantasy; lebendige Diagonalwelt | – | „Richtung“ |
+| Vorrang | Aussehen vor Zeit, Kampfbewegungen nicht kürzen (Chef 24.12.: „Also Aussehen, Grafik, Spieler, wie er es wahrnimmt, geht vor Zeit.“) | – | [Projektplan](PROJEKTPLAN.md) „Aussehen geht vor Zeit“ |
+| Eigenständig | keine Bezüge zu D&D (Chef 26.12.: „Ich will keine Bezüge mehr zu D&D.“) | – | [Projektplan](PROJEKTPLAN.md) „Keine Bezüge mehr zu D&D“ |
+| Spieltexte | Stil ab 16 (Chef 24.12.: „Wir sind FSK 16 grundsätzlich, also können die Texte schon auch ein bisschen, ja, ab 16 halt sein.“) | – | [Projektplan](PROJEKTPLAN.md) „Texte dürfen im Stil ab 16 sein“ |
 | Schrift | eine Schrift (Alegreya) überall, Pixelschrift und Cinzel nicht mehr | 292.3 | „Oberfläche“ |
 | Kästen, Farben | Menüs und Fenster ohne Kasten (549a, Aufbau „Fenster und Schirme“); Goldrand nur im Kampf und an Behältern; Text gebrochenes Weiß; Held golden, Gegner rot | 60, 292.3, 549a | „Oberfläche“ |
 | Hauptmenü | **B am Feuer** nach Entwurf 4 (Chef 22.10., 12:08: „Wir bleiben auf jeden Fall bei B. Also A und C sind raus.“); Gesichter erkennbar | 292, 292.2, 292.3 | [Blende](DESIGN-BLENDE.md) „Vorspann und Hauptmenü“ |
@@ -20,6 +23,9 @@ Diese Datei ist das Stilhandbuch: jede gültige Design-Regel steht hier oder hat
 | Muster | Abgenommenes nachbauen statt neu erfinden, mit Bild | 659 | „Muster“ |
 | Figuren, Bewegung | Prüfpunkte A–D (Bild, Gestalt, Leben, Bewegung); jede Vorlage wird dagegen geprüft | 461, 461d | „Figuren und Bewegung: was gilt“; E, F (Waffe, Schild, Kampf) [Kampf](DESIGN-KAMPF.md), G (Film) [Abnahme](DESIGN-ABNAHME.md) |
 | Gegner, Figuren | drei Varianten, düster, nie niedlich, keine Figur starr | – | „Abwechslung“, „Lebendige Welt“ |
+| Waffen | alte und neu gebaute gleich gut (Chef 27.12.: „alle Waffen müssen den gleichen qualitativen Stand haben. Egal ob Altwaffen oder von Gemini neu gebaute Waffen.“) | – | [Projektplan](PROJEKTPLAN.md) „Maß für Waffen“ |
+| Kataloge | eine zentrale Stelle für Figuren und Gegenstände (Chef 27.12.: „Figurenkatalog, Gegenständekatalog ist das Maß aller Dinge.“) | – | [Projektplan](PROJEKTPLAN.md) „Kataloge“ |
+| Wirkungen im Kampf | an der Figur sichtbar, gedämpft, mit Dunst, Rauch und Klang (Vorschlag, Chef 26.12.: Ja); betäubt ohne Zeichen über dem Kopf (Chef 26.12.: „diese Vögelchen am Kopf sind nicht so gut“) | – | [Projektplan](PROJEKTPLAN.md) „Zustandseffekte“ |
 | Karte, Räume | Sichtbarkeit, Maßstab, Karte und Kampfort gehören zusammen | 43, 77e.3 | „Karte und Räume“ |
 | Bedienung | frei, wenige Schritte, bekannte Muster | 33 | „Spielerfreundlich“ |
 | Menüs | Zeichen statt Textwände, wie die alte Fassung; Maß sind die alten Menüs | 426, 425 | „Oberfläche“ |
