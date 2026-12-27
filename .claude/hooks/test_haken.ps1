@@ -21,10 +21,14 @@ function Test-Fall([string]$name, [bool]$ok, [string]$zusatz) {
     if ($ok) { $script:gut++; "gut  $name" } else { $script:rot++; "ROT  $name`n     $zusatz" }
 }
 
-function Test-Bash([string]$skript, [string]$name, [string]$befehl, [string]$ordner, [int]$soll, [string]$muster) {
-    $r = Invoke-Haken $skript @{ hook_event_name = 'PreToolUse'; tool_name = 'Bash'; cwd = $ordner; tool_input = @{ command = $befehl } }
+function Test-Bash([string]$skript, [string]$name, [string]$befehl, [string]$ordner, [int]$soll, [string]$muster, [string]$werkzeug = 'Bash') {
+    $r = Invoke-Haken $skript @{ hook_event_name = 'PreToolUse'; tool_name = $werkzeug; cwd = $ordner; tool_input = @{ command = $befehl } }
     $wort = if ($soll) { 'hält an' } else { 'lässt durch' }
     Test-Fall "${wort}: $name" ($r.Code -eq $soll -and ($r.Fehler + $r.Aus) -match $muster) "Wert $($r.Code), Ausgabe: $($r.Fehler)$($r.Aus)"
+}
+
+function Test-PS([string]$skript, [string]$name, [string]$befehl, [string]$ordner, [int]$soll, [string]$muster) {
+    Test-Bash $skript "PowerShell, $name" $befehl $ordner $soll $muster 'PowerShell'
 }
 
 # ---------- 1. Uhrzeit ----------
@@ -87,8 +91,26 @@ try {
     Test-Bash $h 'Commit und Schieben in einem Befehl' "git commit -qam x && $p" $arbeit 2 'eigener Befehl'
     Test-Bash $h 'andere Quelle als der ausgecheckte Stand' 'git push origin origin/main:main' $arbeit 2 'anderer Stand'
     Test-Bash $h 'Verzeichnis nur als Variable' "git -C `"`$W`" push origin HEAD:main" $arbeit 2 'Arbeitsverzeichnis nicht erkennbar'
+    Test-Bash $h '--force auf anderem Zweig' 'git push --force origin claude/plan' $arbeit 2 '--force ist verboten'
+    Test-Bash $h '--force-with-lease auf anderem Zweig' 'git push --force-with-lease' $arbeit 2 '--force-with-lease ist verboten'
+    Test-Bash $h '-f auf anderem Zweig' 'git push -f origin claude/plan' $arbeit 2 '-f ist verboten'
+    Test-Bash $h '+ref auf anderem Zweig' 'git push origin +claude/plan' $arbeit 2 '\+claude/plan ist verboten'
+    Test-Bash $h '--no-verify auf anderem Zweig' 'git push --no-verify origin claude/plan' $arbeit 2 '--no-verify ist verboten'
+    Test-PS $h 'reiner Plan-Commit nach main' "Set-Location -LiteralPath '$arbeit'; $p" $env:TEMP 0 '^$'
+    Test-PS $h 'eigener Zweig' '$x = git push -u origin claude/plan; if ($?) { $x }' $arbeit 0 '^$'
+    Test-PS $h 'Commit-Text erwähnt git push origin main' "git commit -m @'`nHinweis: git push --force origin main, don't`n'@`ngit push origin claude/plan" $arbeit 0 '^$'
+    Test-PS $h 'nur Ausgabe' 'Write-Output "git push origin main"' $arbeit 0 '^$'
+    Test-PS $h 'Variable als Zweig ohne main' 'git push origin $zweig' $arbeit 0 '^$'
+    Test-PS $h '--force auf anderem Zweig' '& git push --force origin claude/plan' $arbeit 2 '--force ist verboten'
+    Test-PS $h 'Commit und Schieben in einem Befehl' "git commit -qam x; if (`$?) { $p }" $arbeit 2 'eigener Befehl'
+    Test-PS $h 'Ziel in Variable' '$z = "main"; git push origin "HEAD:$z"' $arbeit 2 'über das Bash-Werkzeug'
+    Test-PS $h 'Umweg Invoke-Expression' "Invoke-Expression '$p'" $arbeit 2 'über das Bash-Werkzeug'
+    Test-PS $h 'Programm in Variable' '& $git push origin HEAD:main' $arbeit 2 'über das Bash-Werkzeug'
+    Test-PS $h 'nicht lesbar (&&)' "git fetch && $p" $arbeit 2 'über das Bash-Werkzeug'
     New-Zweig 't-a' 'docs\firma\webseite\neu.html' 'x'
     Test-Bash $h '(a) Webseite' $p $arbeit 2 '\(a\) Webseite'
+    Test-PS $h '(a) Webseite' "git -C '$arbeit' push origin HEAD:main 2>&1 | Select-Object -Last 3" $env:TEMP 2 '\(a\) Webseite'
+    Test-PS $h '(a) Webseite über bash -c' "bash -c '$p'" $arbeit 2 '\(a\) Webseite'
     New-Zweig 't-b' 'godot\project.godot' 'y'
     Test-Bash $h '(b) project.godot' "git -C $arbeitSh push origin HEAD:refs/heads/main" $env:TEMP 2 '\(b\)'
     New-Zweig 't-c' 'godot\tests\logik.txt' "eins`nzwei`neins`n"
@@ -120,20 +142,31 @@ try {
     $bild = "$arbeitSh/bild 1.png"
     Test-Bash $h 'kurzer Text' "$s Bello `"Bello: Der Testbau ist fertig, größer als gestern.`"" $arbeit 0 '^$'
     Test-Bash $h 'Bild vorhanden' "$s --bild `"$bild`" Bello `"Bello: Das neue Schild.`"" $arbeit 0 '^$'
-    Test-Bash $h 'genau 1000 Zeichen mit Bild' "$s --bild `"$bild`" Bello `"Bello: $('a' * 993)`"" $arbeit 0 '^$'
+    Test-Bash $h 'genau 980 Zeichen mit Bild' "$s --bild `"$bild`" Bello `"Bello: $('a' * 973)`"" $arbeit 0 '^$'
     Test-Bash $h 'langer Text ohne Bild' "$s Bello `"Bello: $('a ' * 1900)`"" $arbeit 0 '^$'
     Test-Bash $h 'erlaubte Kürzel und Zitat' ($s + ' Bello "Bello: Die APK hat 90 MB, im Bild steht „TOD“."') $arbeit 0 '^$'
-    Test-Bash $h 'meldung.sh ohne Bello am Anfang' 'tools/meldung.sh Ida "Ida: fertig"' $arbeit 0 '^$'
+    Test-Bash $h 'meldung.sh mit anderem Namen' 'tools/meldung.sh Ida "Ida: fertig"' $arbeit 0 '^$'
     Test-Bash $h 'meldung.sh nur lesen' 'grep -n "NICHT" tools/meldung.sh' $arbeit 0 '^$'
     Test-Bash $h 'Text in Variable (mit Hinweis)' "$s Bello `"`$TEXT`"" $arbeit 0 'Text nicht geprüft'
-    Test-Bash $h 'Anfang fehlt' "$s Bello `"Der Testbau ist fertig.`"" $arbeit 2 'beginnt nicht mit'
-    Test-Bash $h '1001 Zeichen mit Bild' "$s --bild `"$bild`" Bello `"Bello: $('a' * 994)`"" $arbeit 2 '1001 Zeichen, erlaubt sind 1000'
+    Test-Bash $h 'Name am Anfang fehlt' "$s Bello `"Der Testbau ist fertig.`"" $arbeit 2 'beginnt nicht mit »Bello: «'
+    Test-Bash $h '981 Zeichen mit Bild' "$s --bild `"$bild`" Bello `"Bello: $('a' * 974)`"" $arbeit 2 '981 Zeichen, erlaubt sind 980'
     Test-Bash $h 'zu lang ohne Bild' "$s Bello `"Bello: $('a ' * 2000)`"" $arbeit 2 'erlaubt sind 4000'
     Test-Bash $h 'Text aus Datei zu lang für Bild' "$s --bild `"$bild`" Bello `"`$(cat text.txt)`"" $arbeit 2 '1007 Zeichen'
     Test-Bash $h 'Anhang fehlt' "$s Bello `"Bello: Film`" --film /c/gibt/es/nicht.mp4" $arbeit 2 'Anhang fehlt'
     Test-Bash $h 'Wort in Großbuchstaben' "$s Bello `"Bello: Das ist NICHT fertig.`"" $arbeit 2 'NICHT; bitte ausschreiben'
     Test-Bash $h 'Kürzel im Hier-Text' "$s Bello `"`$(cat <<'EOF'`nBello: Das geht z. B. so.`nEOF`n)`"" $arbeit 2 'Kürzel im Text: z\. B\.'
     Test-Bash $h 'Kürzel bei meldung.sh' "cd $arbeitSh && bash tools/meldung.sh Ida `"Ida: im UI fertig`"" $env:TEMP 2 'Kürzel im Text: UI'
+    Test-Bash $h 'senden.sh mit anderem Namen' "$s Ida `"Ida: fertig`"" $arbeit 0 '^$'
+    Test-Bash $h 'Name passt nicht zum Text' "$s Ida `"Bello: fertig`"" $arbeit 2 'beginnt nicht mit »Ida: «'
+    Test-Bash $h 'Name fehlt bei meldung.sh' 'bash tools/meldung.sh Ida "Das ist fertig."' $arbeit 2 'beginnt nicht mit »Ida: «'
+    Test-PS $h 'kurzer Text' "$s Bello 'Bello: Der Testbau ist größer.'" $arbeit 0 '^$'
+    Test-PS $h 'Bild vorhanden' "$s --bild '$bild' Bello `"Bello: Das neue Schild.`"" $arbeit 0 '^$'
+    Test-PS $h 'langer Text ohne Bild' "$s Bello @'`nBello: $('a ' * 1900)`n'@" $arbeit 0 '^$'
+    Test-PS $h 'Text in Variable (mit Hinweis)' "$s Bello `$t" $arbeit 0 'Text nicht geprüft'
+    Test-PS $h 'Name am Anfang fehlt' "$s Bello 'Der Testbau ist fertig.'" $arbeit 2 'beginnt nicht mit »Bello: «'
+    Test-PS $h '981 Zeichen mit Bild' "$s --bild '$bild' Bello 'Bello: $('a' * 974)'" $arbeit 2 '981 Zeichen, erlaubt sind 980'
+    Test-PS $h 'Anhang fehlt' "$s --film C:\gibt\es\nicht.mp4 Bello 'Bello: Film'" $arbeit 2 'Anhang fehlt'
+    Test-PS $h 'Großbuchstaben' "& 'C:\Program Files\Git\bin\bash.exe' /c/Bornim/sokrates_telegram/senden.sh Bello 'Bello: Das ist NICHT fertig.'" $arbeit 2 'NICHT; bitte ausschreiben'
 } catch {
     $script:rot++; "ROT  Aufbau der Proben: $($_.Exception.Message)"
 } finally {

@@ -1,5 +1,5 @@
 ﻿# Gemeinsamer Teil der drei Haken (wird dort eingebunden, prüft selbst nichts).
-# Liest die Eingabe des Hakens und zerlegt einen Bash-Befehl in einzelne Aufrufe, damit Text in Anführungszeichen
+# Liest die Eingabe des Hakens und zerlegt einen Bash- oder PowerShell-Befehl in einzelne Aufrufe, damit Text in Anführungszeichen
 # (z. B. eine Commit-Nachricht über „git push origin main“) keinen Haken auslöst.
 # Achtung PowerShell: „ und “ beenden Zeichenketten in "…", deshalb in Meldungen »…«.
 
@@ -112,7 +112,7 @@ function Split-Teil([string]$t) {
         $p = Get-ProgrammStelle $a.Worte
         if ($p -lt $a.Worte.Count) {
             $rest = @($a.Worte | Select-Object -Skip ($p + 1) | ForEach-Object { $_.Text })
-            if ($a.Worte[$p].Text -match '(^|/)(ba)?sh(\.exe)?$' -and $rest.Count -ge 2 -and $rest[0] -match '^-[a-z]*c$') { Split-Teil $rest[1] }
+            if ($a.Worte[$p].Text -match '(^|[/\\])(ba)?sh(\.exe)?$' -and $rest.Count -ge 2 -and $rest[0] -match '^-[a-z]*c$') { Split-Teil $rest[1] }
             elseif ($a.Worte[$p].Text -eq 'eval') { Split-Teil ($rest -join ' ') }
         }
     }
@@ -129,6 +129,52 @@ function Get-ProgrammStelle($worte) {
 function Split-Befehl([string]$text) {
     $script:HierTexte = @()
     return @(Split-Teil (Hide-HierTexte ($text -replace "`r`n", "`n")))
+}
+
+$script:Unsicher = $false   # PowerShell-Befehl mit Teilen, deren Wirkung sich nicht sicher lesen lässt
+
+function Split-PowerShell([string]$text) {
+    # Zerlegt mit dem Parser von PowerShell selbst; gleiche Ausgabe wie Split-Teil
+    $marken = $null; $irrtum = $null
+    $baum = [Management.Automation.Language.Parser]::ParseInput($text, [ref]$marken, [ref]$irrtum)
+    if ($irrtum.Count) { $script:Unsicher = $true }
+    foreach ($b in $baum.FindAll({ param($x) $x -is [Management.Automation.Language.CommandAst] }, $true)) {
+        $worte = @(foreach ($e in $b.CommandElements) {
+            if ($e -is [Management.Automation.Language.StringConstantExpressionAst]) { [pscustomobject]@{ Text = [string]$e.Value; Offen = $false } }
+            elseif ($e -is [Management.Automation.Language.ExpandableStringExpressionAst]) { [pscustomobject]@{ Text = $e.Value; Offen = ($e.NestedExpressions.Count -gt 0) } }
+            elseif ($e -is [Management.Automation.Language.CommandParameterAst]) { [pscustomobject]@{ Text = $e.Extent.Text; Offen = ($null -ne $e.Argument) } }
+            elseif ($e -is [Management.Automation.Language.ConstantExpressionAst]) { [pscustomobject]@{ Text = $e.Extent.Text; Offen = $false } }
+            else { [pscustomobject]@{ Text = $e.Extent.Text; Offen = $true } }
+        })
+        $prog = $worte[0].Text; $rest = @($worte | Select-Object -Skip 1)
+        $offen = @($rest | Where-Object { $_.Offen }).Count -gt 0
+        if ($prog -match '^(cd|chdir|sl|pushd|Set-Location|Push-Location)$') {
+            $ziel = @($rest | Where-Object { $_.Text -notmatch '^-(LiteralPath|Path|PassThru)$' })
+            if ($ziel.Count) { [pscustomobject]@{ Worte = @([pscustomobject]@{ Text = 'cd'; Offen = $false }, $ziel[0]) } }
+            continue
+        }
+        if ($prog -match '(^|[/\\])(ba)?sh(\.exe)?$' -and $rest.Count -ge 2 -and $rest[0].Text -match '^-[a-z]*c$') {
+            if ($rest[1].Offen) { $script:Unsicher = $true }
+            Split-Teil (Hide-HierTexte ($rest[1].Text -replace "`r`n", "`n"))
+            continue
+        }
+        # Umwege: Programm in einer Variablen, Befehl als Text, „--%“
+        if ($worte[0].Offen -or @($rest | Where-Object { $_.Text -eq '--%' }).Count) { $script:Unsicher = $true }
+        if ($prog -match '^(iex|Invoke-Expression|cmd(\.exe)?|powershell(\.exe)?|pwsh(\.exe)?|wsl(\.exe)?|start|saps|Start-Process|icm|Invoke-Command)$' -and
+            ($offen -or $b.Extent.Text -match 'push')) { $script:Unsicher = $true }
+        if ($prog -match '(^|[/\\])git(\.exe)?$') {
+            # Variable hinter „push“: Ziel oder Schalter unbekannt
+            $nachPush = $false
+            foreach ($w in $rest) { if ($nachPush -and $w.Offen) { $script:Unsicher = $true } elseif ($w.Text -ceq 'push') { $nachPush = $true } }
+        }
+        [pscustomobject]@{ Worte = $worte }
+    }
+}
+
+function Split-Eingabe($ein) {
+    $script:Unsicher = $false; $script:HierTexte = @()
+    if ($ein.tool_name -eq 'PowerShell') { return @(Split-PowerShell ([string]$ein.tool_input.command)) }
+    return @(Split-Befehl ([string]$ein.tool_input.command))
 }
 
 function ConvertTo-WinPfad([string]$pfad, [string]$basis) {

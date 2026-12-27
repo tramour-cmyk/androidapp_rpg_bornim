@@ -1,4 +1,5 @@
-﻿# Haken PreToolUse (Bash): vor „git push“ nach main sechs Prüfungen; alles andere geht ungeprüft durch.
+﻿# Haken PreToolUse (Bash, PowerShell): vor „git push“ nach main sechs Prüfungen; Force-Push und --no-verify beim Schieben
+# sind auf jedem Zweig verboten (CLAUDE.md, Regel 8); alles andere geht ungeprüft durch.
 # Beendigungswert 0 = durchlassen, 2 = anhalten (Wert 1 hielte nicht an).
 $HAUPTZWEIG = 'main'
 $GESPERRTER_ORDNER = 'docs/firma/webseite/'
@@ -77,9 +78,9 @@ function Get-Schub($rest, [string]$ordner) {
         $teile = @($r -split ':', 2)
         $z = $teile[-1]
         if ($teile.Count -eq 1 -and ($z -ceq 'HEAD' -or $z -ceq '@')) { $z = $eigener }
+        if ($plus) { $verboten += "+$r" }
         if ($z -ceq $HAUPTZWEIG -or $z -ceq "refs/heads/$HAUPTZWEIG") {
             $nach = $true; $quelle = $teile[0]
-            if ($plus) { $verboten += "+$r" }
             if ($quelle -eq '') { $loeschen = $true }
         }
     }
@@ -128,7 +129,11 @@ if ($roh -notmatch 'push') { exit 0 }
 try {
     $ein = $roh | ConvertFrom-Json
     $ordner = [string]$ein.cwd; $ordnerOffen = $false; $veraendert = $null
-    foreach ($a in (Split-Befehl ([string]$ein.tool_input.command))) {
+    $aufrufe = @(Split-Eingabe $ein)
+    if ($script:Unsicher -and $ein.tool_input.command -match '(?s)\bgit\b.*\bpush\b' -and $ein.tool_input.command -match "\b$HAUPTZWEIG\b") {
+        Stop-Befehl "Dieser PowerShell-Befehl enthält git push und $HAUPTZWEIG, lässt sich aber nicht sicher lesen (Variable, Umweg oder Schreibfehler). Bitte ausgeschrieben über das Bash-Werkzeug geben."
+    }
+    foreach ($a in $aufrufe) {
         $p = Get-ProgrammStelle $a.Worte
         if ($p + 1 -lt $a.Worte.Count -and $a.Worte[$p].Text -cmatch '^(cd|pushd)$') {
             if ($a.Worte[$p + 1].Offen) { $ordnerOffen = $true }
@@ -144,9 +149,9 @@ try {
         if ($g.Ordner) { $offen = $g.Ordner.Offen; if (-not $offen) { $ort = ConvertTo-WinPfad $g.Ordner.Text $ordner } }
         $da = -not $offen -and (Test-Path -LiteralPath $ort -PathType Container)
         $s = Get-Schub $g.Rest $(if ($da) { $ort } else { [string]$ein.cwd })
+        if ($s.Verboten.Count) { Stop-Befehl "Schieben mit $($s.Verboten -join ', ') ist verboten (CLAUDE.md, Regel 8)." }
         if (-not $s.NachMain) { continue }
 
-        if ($s.Verboten.Count) { Stop-Befehl "Schieben nach $HAUPTZWEIG mit $($s.Verboten -join ', ') ist verboten (CLAUDE.md, Regel 8)." }
         if ($s.Loeschen) { Stop-Befehl "Der Befehl würde $HAUPTZWEIG löschen; Zweige löschen ist verboten (CLAUDE.md, Regel 8)." }
         if (-not $da) { Stop-Befehl "Schieben nach ${HAUPTZWEIG}: Arbeitsverzeichnis nicht erkennbar. Den Pfad ausgeschrieben angeben, ohne Variable." }
         if ($veraendert) { Stop-Befehl "Schieben nach $HAUPTZWEIG bitte als eigener Befehl. Davor steht im selben Befehl »git $veraendert«; der Haken läuft vor dem ganzen Befehl und sähe den neuen Stand nicht." }

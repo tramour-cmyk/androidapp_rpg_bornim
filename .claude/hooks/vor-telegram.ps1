@@ -1,7 +1,6 @@
-﻿# Haken PreToolUse (Bash): prüft Meldungen über senden.sh und tools/meldung.sh vor dem Senden; alles andere geht durch.
+﻿# Haken PreToolUse (Bash, PowerShell): prüft Meldungen über senden.sh und tools/meldung.sh vor dem Senden; alles andere geht durch.
 # Liest, zeigt und protokolliert keine Schlüssel oder Umgebungsvariablen; der Meldungstext wird nirgends gespeichert.
-$ANFANG = 'Bello: '              # nur bei senden.sh
-$HOECHSTENS_MIT_ANHANG = 1000    # Bildunterschrift
+$HOECHSTENS_MIT_ANHANG = 980     # Bildunterschrift: Telegram erlaubt 1024, meldung.sh setzt Name, Zeit und Link dazu
 $HOECHSTENS_OHNE_ANHANG = 4000
 $ORDNER_VON_SENDEN = 'C:\Bornim\androidapp_rpg_bornim'   # senden.sh wechselt dorthin, relative Anhänge gelten ab dort
 $ERLAUBTE_KUERZEL = 'MARS', 'SRD', 'APK', 'PNG', 'MP4', 'MB', 'GB', 'KB', 'CC0', 'TCS', 'OK', 'JPG', 'GIF'
@@ -38,13 +37,13 @@ if ($roh -notmatch 'senden\.sh|meldung\.sh') { exit 0 }
 try {
     $ein = $roh | ConvertFrom-Json
     $ordner = [string]$ein.cwd; $fehler = @(); $ungeprueft = @()
-    foreach ($a in (Split-Befehl ([string]$ein.tool_input.command))) {
+    foreach ($a in (Split-Eingabe $ein)) {
         $w = $a.Worte; $p = Get-ProgrammStelle $w
         if ($p + 1 -lt $w.Count -and $w[$p].Text -cmatch '^(cd|pushd)$') {
             if (-not $w[$p + 1].Offen) { $ordner = ConvertTo-WinPfad $w[$p + 1].Text $ordner }
             continue
         }
-        if ($p -lt $w.Count -and $w[$p].Text -match '(^|/)(ba)?sh(\.exe)?$') { $p++; while ($p -lt $w.Count -and $w[$p].Text.StartsWith('-')) { $p++ } }
+        if ($p -lt $w.Count -and $w[$p].Text -match '(^|[/\\])(ba)?sh(\.exe)?$') { $p++; while ($p -lt $w.Count -and $w[$p].Text.StartsWith('-')) { $p++ } }
         if ($p -ge $w.Count -or $w[$p].Text -notmatch '(^|[/\\])(senden|meldung)\.sh$') { continue }
         $senden = $Matches[2] -eq 'senden'
         $basis = if ($senden) { $ORDNER_VON_SENDEN } else { $ordner }
@@ -70,7 +69,10 @@ try {
         }
         $text = Resolve-Wort $frei[1] $ordner
         if ($null -eq $text) { $ungeprueft += 'Text'; continue }
-        if ($senden -and -not $text.StartsWith($ANFANG, [StringComparison]::Ordinal)) { $fehler += "Der Text beginnt nicht mit »$ANFANG«." }
+        # senden.sh reicht alle Angaben an meldung.sh weiter: erste freie Angabe = Name, zweite = Text
+        $name = Resolve-Wort $frei[0] $ordner
+        if ($null -eq $name) { $ungeprueft += 'Name' }
+        elseif (-not $text.StartsWith("${name}: ", [StringComparison]::Ordinal)) { $fehler += "Der Text beginnt nicht mit »${name}: « (Name aus dem Aufruf)." }
         $grenze = if ($mitAnhang) { $HOECHSTENS_MIT_ANHANG } else { $HOECHSTENS_OHNE_ANHANG }
         $laenge = $text.Replace('\n', "`n").Length
         if ($laenge -gt $grenze) { $fehler += "Der Text hat $laenge Zeichen, erlaubt sind $grenze$(if ($mitAnhang) { ' (mit Anhang)' })." }
