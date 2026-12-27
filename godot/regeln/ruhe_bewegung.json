@@ -52,5 +52,10 @@
  "boss_hieb_dreh": {
   "min_s": 0.14,
   "max_grad": 30.0
+ },
+ "doppel_rueckkehr": {
+  "rueck_anteil": 0.42,
+  "min_rueck_m": 0.02,
+  "clips": ["SS_SwordAttack2"]
  }
 }

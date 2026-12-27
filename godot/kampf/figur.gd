@@ -5175,9 +5175,15 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 		tween.tween_property(self, "position", von + vor, t_hin).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		if winkel != 0.0:
 			tween.parallel().tween_property(self, "rotation:y", winkel, t_hin).as_relative().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-		tween.tween_property(self, "position", basis, t_zur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		# Ruhe 2 (SS_SwordAttack2): bei Rückwärtsschritt vor Schwung 1 schneller auf Basis zurückkehren, damit Schwung 2 am Kontakt trifft (Gesamtdauer bl bleibt gleich)
+		var dr_reg: Dictionary = _ruhe_regel().get("doppel_rueckkehr", {})
+		var vor_rueck: bool = not dr_reg.is_empty() and vor.dot(Vector3(sin(gy), 0.0, cos(gy))) < -float(dr_reg.get("min_rueck_m", 0.0))
+		var t_zur_s: float = maxf(t_zur * float(dr_reg.get("rueck_anteil", 1.0)), VORSTOSS_ZURUECK_S) if (vor_rueck and (nm_a in (dr_reg.get("clips", []) as Array))) else t_zur
+		tween.tween_property(self, "position", basis, t_zur_s).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		if winkel != 0.0:
-			tween.parallel().tween_property(self, "rotation:y", -winkel, t_zur).as_relative().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			tween.parallel().tween_property(self, "rotation:y", -winkel, t_zur_s).as_relative().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		if t_zur > t_zur_s:
+			tween.tween_interval(t_zur - t_zur_s)
 		bl = t_hin + t_zur
 		if basis != von:
 			bl += t_hin_s + float(_ebene_weg(basis, gy, [von], true, gy)[0])
