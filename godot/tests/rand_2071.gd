@@ -14,6 +14,7 @@ const KAEMPFE := ["RATS", "WOLVES", "RUDEL", "GRIMM", "SPIDER", "SCOUT", "GOBLIN
 const RAUS_PX := 6.0     # wie wolf_mess_438 (Figur am Bildrand angeschnitten)
 const SPIEL_S := 60.0
 const ZEIT := 3.0
+const RECHNEN_MAX_MS := 60000     # so lange dürfen die Regeln am Stück rechnen, wie dreh_2065 (_takt_warten); länger ist ein FEHLER
 
 var fehler := 0
 var figuren := 0
@@ -37,6 +38,15 @@ func _lauf() -> void:
 		await _kampf(k)
 	print("RAND2071 %d Kämpfe, %d Figuren geprüft, %s" % [n, figuren, "0 Fehler" if fehler == 0 else "%d FEHLER" % fehler])
 	quit(1 if fehler > 0 else 0)
+
+
+## Leerlauf: das Bild hat alles gezeigt, und nur der Hintergrundfaden der Regeln rechnet (kampfort.worker, echte Zeit). Solche Bilder
+## zählen nicht als Spielzeit, sonst prüft der Test auf einem schnellen Rechner weniger Kampf. beats nur unter der Sperre lesen
+func _leerlauf(kf: Variant) -> bool:
+	kf.beats_lock.lock()
+	var leer: bool = kf.beats.is_empty()
+	kf.beats_lock.unlock()
+	return leer and kf.busy and not kf.playing and not kf.ring_open and kf.worker != null and kf.worker.is_alive()
 
 
 func _kampf(foe: String) -> void:
@@ -67,11 +77,19 @@ func _kampf(foe: String) -> void:
 	var raus := {}     # Kennung -> [Bilder draußen, weitestes px, erstes Bild]
 	var ids := {}
 	var bild := 0
+	var leer_ab := -1
 	var bilder := int(SPIEL_S * 30.0 / ZEIT)
 	while bild < bilder and mars.outcome == "ONGOING":
 		await process_frame
-		# rechnet nur der Hintergrund (kampfort.worker, echte Zeit), zählt das Bild nicht als Spielzeit (wie dreh_2065, blut_treffer_34)
-		if not (kf.busy and not kf.playing and not kf.ring_open and kf.beats.is_empty() and kf.worker != null and kf.worker.is_alive()):
+		if _leerlauf(kf):
+			if leer_ab < 0:
+				leer_ab = Time.get_ticks_msec()
+			elif Time.get_ticks_msec() - leer_ab > RECHNEN_MAX_MS:
+				fehler += 1
+				print("FEHLER 2071 %s: die Regeln rechnen länger als %d s" % [foe, RECHNEN_MAX_MS / 1000])
+				break
+		else:
+			leer_ab = -1
 			bild += 1
 		for f in mars.fighters():
 			if f.side == "PARTY" and f.hp > 0:

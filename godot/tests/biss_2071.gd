@@ -18,6 +18,7 @@ const KOPF_TIEF := 0.01
 const BISS_TEILE := ["head", "jaw", "tongue", "kopf", "fang", "mouth", "maul", "schnauze", "beak"]
 const SPIEL_S := 40.0
 const ZEIT := 3.0
+const RECHNEN_MAX_MS := 60000     # so lange dürfen die Regeln am Stück rechnen, wie dreh_2065 (_takt_warten); länger ist ein FEHLER
 ## Chef 04.12. (Lauf 47347345086: der linke Flügel der Fledermaus streifte im Anflug 2 Bilder, 0,07 s, durch das Langschwert; „für
 ## 0,07 Sekunden … ein Flügelschlag … das passt“): Flügelteile an der Klinge bis so viele Bilder nur Auskunft, länger FEHLER;
 ## Kopf, Kiefer und Körper in der Klinge bleiben FEHLER
@@ -60,6 +61,15 @@ func _klinge(was: String) -> bool:
 	return true
 
 
+## Leerlauf: das Bild hat alles gezeigt, und nur der Hintergrundfaden der Regeln rechnet (kampfort.worker, echte Zeit). Solche Bilder
+## zählen nicht als Spielzeit, sonst prüft der Test auf einem schnellen Rechner weniger Kampf. beats nur unter der Sperre lesen
+func _leerlauf(kf: Variant) -> bool:
+	kf.beats_lock.lock()
+	var leer: bool = kf.beats.is_empty()
+	kf.beats_lock.unlock()
+	return leer and kf.busy and not kf.playing and not kf.ring_open and kf.worker != null and kf.worker.is_alive()
+
+
 func _kampf(foe: String) -> void:
 	var p = Probe.new()
 	p.hero_cls = "FIGHTER"
@@ -85,11 +95,23 @@ func _kampf(foe: String) -> void:
 	if not kf.busy:
 		kf.go_on()
 	var befund := {}     # Tier→Mensch Klinge -> [Bilder, tiefste, erstes Bild]
-	var bild := 0
+	var bild := 0     # jedes Bild (Marken, Bilder in Folge)
+	var spiel := 0     # Bilder ohne Leerlauf, bis SPIEL_S
+	var leer_ab := -1
 	var bilder := int(SPIEL_S * 30.0 / ZEIT)
-	while bild < bilder and mars.outcome == "ONGOING":
+	while spiel < bilder and mars.outcome == "ONGOING":
 		await process_frame
 		bild += 1
+		if _leerlauf(kf):
+			if leer_ab < 0:
+				leer_ab = Time.get_ticks_msec()
+			elif Time.get_ticks_msec() - leer_ab > RECHNEN_MAX_MS:
+				fehler += 1
+				print("FEHLER 2071 %s: die Regeln rechnen länger als %d s" % [foe, RECHNEN_MAX_MS / 1000])
+				break
+		else:
+			leer_ab = -1
+			spiel += 1
 		for f in mars.fighters():
 			if f.side == "PARTY" and f.hp > 0:
 				f.hp = maxi(f.hp, f.max_hp)
@@ -161,7 +183,7 @@ func _kampf(foe: String) -> void:
 			(", längste Folge %d" % int(e[5])) if e.size() > 5 else "", e[1]])
 		if not nur_auskunft:
 			fehler += 1
-	print("BISS2071 %s: %.1f s, %s, %d Befunde" % [foe, bild * ZEIT / 30.0, mars.outcome, befund.size()])
+	print("BISS2071 %s: %.1f s, %s, %d Befunde" % [foe, spiel * ZEIT / 30.0, mars.outcome, befund.size()])
 	if is_instance_valid(kf):
 		kf.queue_free()
 	p.queue_free()

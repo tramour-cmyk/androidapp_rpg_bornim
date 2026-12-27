@@ -27,6 +27,7 @@ const Probe = preload("res://kampf/probe.gd")
 const Mars = preload("res://regeln/mars.gd")
 const Arena = preload("res://regeln/arena.gd")
 const FPS := 30.0
+const RECHNEN_MAX_MS := 60000     # so lange dürfen die Regeln am Stück rechnen, wie dreh_2065 (_takt_warten); länger ist ein FEHLER
 const RUHE_S := 8.0       # 2046: so lange wartet die Flanke, bis der Wolf nach der Ansage steht (DESIGN-GEGNER.md 5)
 const RUHE := 0.05        # m/s: darunter steht er (wie tausch_1041)
 const DREH_MAX := 30.0     # Rumpf bis so weit neben dem Ziel gilt als zum Ziel gedreht (Ruhe halb seitlich: 12°)
@@ -99,6 +100,15 @@ func _lauf() -> void:
 	quit(fehler)
 
 
+## Leerlauf: das Bild hat alles gezeigt, und nur der Hintergrundfaden der Regeln rechnet (kampfort.worker, echte Zeit). Solche Bilder
+## zählen nicht als Spielzeit, sonst prüft der Test auf einem schnellen Rechner weniger Kampf. beats nur unter der Sperre lesen
+func _leerlauf() -> bool:
+	kf.beats_lock.lock()
+	var leer: bool = kf.beats.is_empty()
+	kf.beats_lock.unlock()
+	return leer and kf.busy and not kf.playing and not kf.ring_open and kf.worker != null and kf.worker.is_alive()
+
+
 ## Ein Kampf bis zum Ende oder SEKUNDEN: prüft die Drehung je Ansage am eigenen Platz und zählt Bisse, nach denen der Wolf nicht am
 ## Gegner bleibt (t293.1 a: „immer Angriff und völlig zurückweichen“); 2046: prüft jede Ankunft (_ankunft); gibt [Bisse, zurück,
 ## Ankünfte] zurück
@@ -113,11 +123,23 @@ func _durchgang(g: String) -> Array:
 	var vor := {}      # Kennung -> Platz im vorigen Bild
 	var hatte := {}    # 2065: Kennungen mit Ansage in der vorigen Meldung; seit kampfort das Ziel über die Meldung ohne Ansage
 	                   # hält, ist eine neue Ansage auf dasselbe Ziel kein Zielwechsel mehr, sie zählt trotzdem neu
-	var n := 0
+	var n := 0     # jedes Bild (alle Zeitmarken)
+	var spiel := 0     # Bilder ohne Leerlauf, bis SEKUNDEN
+	var leer_ab := -1
 	var ring_seit := -1
-	while n < int(FPS) * int(_env("SEKUNDEN", "120")):
+	while spiel < int(FPS) * int(_env("SEKUNDEN", "120")):
 		await process_frame
 		n += 1
+		if _leerlauf():
+			if leer_ab < 0:
+				leer_ab = Time.get_ticks_msec()
+			elif Time.get_ticks_msec() - leer_ab > RECHNEN_MAX_MS:
+				fehler += 1
+				print("FEHLER 1072 %s: die Regeln rechnen länger als %d s" % [g, RECHNEN_MAX_MS / 1000])
+				break
+		else:
+			leer_ab = -1
+			spiel += 1
 		if not is_same(kf.shown, letzte) and kf.shown is Dictionary:
 			letzte = kf.shown
 			var jetzt: Dictionary = kf.shown.get("intents", {})
