@@ -971,18 +971,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 				if String(a["ziel"]["karte"]) == String(wk["karte"]): tuer = vor_tuer(alle, String(wk["karte"]), a)
 			held.setze(tuer, "DOWN")
 		kamera.springe(); await abblenden(0.0)
-		var erwachen := variiere([{"text": {"de": "Du erwachst an einem sicheren Ort … Der Heimweg hat Stunden gedauert.", "en": "You wake up somewhere safe… The way home took hours."}}])
-		# 1160 (427.1, 427.2, 427.2a): gegen Krogg verloren: zweite Zeile mit dem Hinweis auf Morwens Rauch; mit Rauch: neues Bündel fällig
-		if gegner == "KROGG" and not zustand.has(Geschichte.KROGG_DEFEATED):
-			var mit_rauch := bool(erg.get("rauch", false))
-			if mit_rauch: zustand.setze(Geschichte.SMOKE_DUE)
-			var kn := Geschichte.krogg_niederlage(zustand, mit_rauch)
-			var wi := Skript.wahl(zustand, String(kn[0]), (kn[1] as Array).size())
-			var kv: Array = zustand.varianten.get(String(kn[0]), [0, -1])
-			zustand.varianten[String(kn[0])] = [int(kv[0]) + 1, wi]
-			erwachen.append({"text": {"de": String(kn[1][wi][0]), "en": String(kn[1][wi][1])}})
-		erwachen.append_array(warn)   # 3.5
-		ui.sage(zeilen(erwachen))
+		ui.sage(zeilen(erwache(gegner, bool(erg.get("rauch", false)), warn)))
 		return ende[0]
 	hw.leben = clampi(tp_nach, 1, hw.max_leben())
 	if ende[0] in ["WON", "ENEMY_FLED"]: zustand.siege += 1   # 492 (Game.kt 1498): Flucht von Grak oder Krogg zaehlt als Sieg; 399.1: GameState.battlesWon (System „Siege“, Thessas Ware); zaehlte bisher nie
@@ -1007,6 +996,22 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 			for i in range(warn.size() - 1, -1, -1): szene.push_front({"art": "sagen", "text": warn[i]["text"]})
 	if grundwert_gestiegen: klang("effekt", ["level_up"])   # 644a F: ein Grundwert gestiegen, gemeldet wie ein Aufstieg
 	return ende[0]
+
+## Erwachen nach der Niederlage gegen [gegner] ([mit_rauch]: Morwens Rauch war geworfen): die Zeilen dazu (mit [warn], 3.5) und die
+## Folgen im Zustand; dann wird gespeichert (der Held steht schon am Wiederkehrort, der Kampf ist vorbei)
+func erwache(gegner: String, mit_rauch: bool, warn: Array) -> Array:
+	var erwachen := variiere([{"text": {"de": "Du erwachst an einem sicheren Ort … Der Heimweg hat Stunden gedauert.", "en": "You wake up somewhere safe… The way home took hours."}}])
+	# 1160 (427.1, 427.2, 427.2a): gegen Krogg verloren: zweite Zeile mit dem Hinweis auf Morwens Rauch; mit Rauch: neues Bündel fällig
+	if gegner == "KROGG" and not zustand.has(Geschichte.KROGG_DEFEATED):
+		if mit_rauch: zustand.setze(Geschichte.SMOKE_DUE)
+		var kn := Geschichte.krogg_niederlage(zustand, mit_rauch)
+		var wi := Skript.wahl(zustand, String(kn[0]), (kn[1] as Array).size())
+		var kv: Array = zustand.varianten.get(String(kn[0]), [0, -1])
+		zustand.varianten[String(kn[0])] = [int(kv[0]) + 1, wi]
+		erwachen.append({"text": {"de": String(kn[1][wi][0]), "en": String(kn[1][wi][1])}})
+	erwachen.append_array(warn)   # 3.5
+	speichere()   # Handbuch „speichert von selbst, wenn du … fällst“ (Bello 27.12.): am sicheren Ort, mit den Folgen der Niederlage
+	return erwachen
 
 # 471: Uebung aus dem Kampf gutschreiben (nur nach einem Sieg), Bewaehrungsprobe; die Erfahrung der Fertigkeiten geht in die Heldenstufe
 # nach BRS (zustand.brs_stufe, Stufe wie der Held, bis 472 ihn fuehrt). Gibt die Notiz „Bogen ↑ 12“ zurueck oder leer.
@@ -2072,6 +2077,14 @@ static func rast_name(art: String, ort: String) -> String:
 	var schluessel := "short" if art == "kurz" else ("long" if ort == "feuer" or ort == "" else "roomBuy")
 	return Sprache.r(schluessel).split(" · ")[0]
 
+## nach einer gelungenen Rast (Ergebnis [r] von Rast.rasten): der Held steht am Platz der Rast, dann wird gespeichert
+## (Handbuch „speichert von selbst, wenn du rastest“, Bello 27.12.)
+func rast_fertig(r: Dictionary) -> void:
+	rast_ort = ""
+	var neu: Dictionary = r.get("ort", {})
+	if not neu.is_empty() and String(neu["karte"]) == karte.id: held.setze(Vector2i(int(neu["x"]), int(neu["y"])), String(neu["blick"]))
+	speichere()
+
 # die Welt wird schwarz, die Zeit vergeht (Satz in Gold), dann die Welt zur neuen Stunde mit dem Satz der Rast
 func raste(art: String) -> void:
 	var ort := rast_ort
@@ -2101,9 +2114,7 @@ func raste(art: String) -> void:
 		await abblenden(0.0)
 		zeige_rast()
 		return
-	rast_ort = ""
-	var neu: Dictionary = r.get("ort", {})
-	if not neu.is_empty() and String(neu["karte"]) == karte.id: held.setze(Vector2i(int(neu["x"]), int(neu["y"])), String(neu["blick"]))
+	rast_fertig(r)
 	licht_nach_uhr(true)   # Licht zur neuen Stunde (555, 539: die Uhr fuehrt das Licht)
 	kamera.springe()
 	await abblenden(0.0)
