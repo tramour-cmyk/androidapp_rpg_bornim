@@ -86,4 +86,6 @@ func _art(art: String) -> void:
 	if not gut:
 		fehler += 1
 	p.queue_free()
+	if is_instance_valid(kf):
+		kf.queue_free()
 	for i in 5: await process_frame

@@ -77,6 +77,8 @@ func _lauf() -> void:
 			befunde += 1
 		print("  Seed %d: Schalter fehlten in %d Bildern %s; abgeschaltet %s, hält an %s, Knöpfe offen %s" % [s, ohne, erst, gedrueckt, halt, offen])
 		p.queue_free()
+		if is_instance_valid(kf):
+			kf.queue_free()
 		for i in 5:
 			await process_frame
 	print("AUTO945 %d" % befunde)

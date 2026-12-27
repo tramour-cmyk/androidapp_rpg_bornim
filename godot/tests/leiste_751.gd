@@ -93,6 +93,8 @@ func _lauf() -> void:
 				befunde += 1
 			print("  %s Seed %d: %s nach %.1f s; Zugleiste leer %d, Kasten verrät %d, Leiste falsch %d Bilder %s" % [kl, s, kf.mars.outcome, n / 30.0, leer, verraten, ohne_knopf, erst])
 			p.queue_free()
+			if is_instance_valid(kf):
+				kf.queue_free()
 			for i in 5:
 				await process_frame
 	# Autopilot an, mitten im Zug der Gegner (busy) „Held Auto“ antippen: der Kampf hält beim nächsten eigenen Zug an

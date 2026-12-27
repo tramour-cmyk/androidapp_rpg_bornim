@@ -583,14 +583,61 @@ jobs:
           # 399.1 (Chef 28.10., 12:34): Kampf im selben Spiel wie das Dorf; Modelle wie godot-kampf.yml (Jerry), Gras aus „Modelle bauen“
           # (tex.py); den Helden legt „Held in den Kampfort“ danach dazu (1114)
           export OUT=$RUNNER_TEMP/out
-          bau() { n=$1; shift; l=$RUNNER_TEMP/k-$n-$(echo "$@" | tr -c "a-z_\n" -).log; env "$@" bl/bin/python -I tools/blender348/$n > $l 2>&1 || { tail -40 $l; exit 1; }; }
-          bau wolf.py; bau wolf.py ART=dire_wolf; bau kampfort_wald.py; bau waffen.py; bau ratte.py
+          # Rostock 27.12. (Bello 13:20): die Blender-Aufrufe laufen vier zugleich statt nacheinander (Lauf 52055935119: 41 min je Teil).
+          # Jeder Aufruf bekommt einen eigenen Ordner OUT (Wald und Höhle mit den Texturen aus tex.py), weil mehrere Skripte Zwischenbilder gleichen
+          # Namens schreiben. auftrag <Name> <Befehl> merkt vor, los baut, fertig <Name> <Ordner> legt das Ergebnis dorthin, wo es
+          # vorher lag, zeigt die Ausgabe und gibt das Ende des Aufrufs zurück. Ab „D=godot/kampf/daten“ alles der Reihe nach wie vorher.
+          K=$RUNNER_TEMP/kampfbau; rm -rf $K; mkdir -p $K
+          auftrag() { n=$1; shift; mkdir -p $K/$n; case $n in wald*|hoehle) cp -r $OUT/tex $K/$n/;; esac; { printf 'export OUT=%q\n' $K/$n; printf '%s\n' "$*"; } > $K/$n.sh; echo $n >> $K/liste; }
+          los() { xargs -P 4 -I{} bash -c 's=$SECONDS; r=0; bash -e $0/{}.sh > $0/{}.log 2>&1 || r=$?; echo $r > $0/{}.ende; echo "FIGUR {} $((SECONDS-s)) s, Ende $r"' $K < $K/liste; rm $K/liste; }
+          fertig() { mkdir -p $2; cp -r $K/$1/. $2/; cat $K/$1.log; return $(cat $K/$1.ende); }
+          bau() { fertig $1 $OUT > $RUNNER_TEMP/k-$1.log 2>&1 || { tail -40 $RUNNER_TEMP/k-$1.log; exit 1; }; }
+          PY="bl/bin/python -I"
+          # Kobold und Goblins auf gekauftem Körper nur, wenn alle Pakete da sind (Erklärung unten)
+          KOB=1; for f in UAL1.glb UAL1_RM.glb UAL2.glb Regular_Male_FullBody.gltf Male_Peasant.gltf Male_Ranger.gltf Hair_Beard.gltf Eyebrows_Thick.gltf; do
+            [ -n "$(find ${KAUF:-/kein} $HOME/cc0 -name $f 2>/dev/null | head -1)" ] || KOB=
+          done
+          GOB=1; for f in UAL1.glb UAL1_RM.glb UAL2.glb Regular_Male_FullBody.gltf All_Male.gltf Hair_Mohawk.gltf Hair_Long.gltf Hair_Ponytail_2.gltf mdvl_weapons_staff_01.glb sm_staff_magic.obj Skull.gltf Skull_Top.gltf; do
+            [ -n "$(find ${KAUF:-/kein} $HOME/cc0 -name $f 2>/dev/null | head -1)" ] || { GOB=; echo "Goblins: $f fehlt, es bleibt der Eigenbau"; }
+          done
+          PRO=$(find ${KAUF:-/kein} -path '*Unreal-Godot/UAL1.glb' 2>/dev/null | head -1)
+          da() { [ -n "$(find ${KAUF:-/kein} -name "$1" 2>/dev/null | head -1)" ]; }
+          # Waffen zuerst: Grak, Kobold und Goblins nehmen sie aus $OUT
+          auftrag waffen "$PY tools/blender348/waffen.py"; los; bau waffen
+          # die längsten zuerst, damit am Ende keiner allein baut
+          if [ -n "$GOB" ]; then
+            for ak in "goblin kappe" "goblin helm" "goblin_shaman robe" "goblin leder" "goblin_shaman beides" "goblin_shaman fell" "goblin_archer kapuze" "goblin_archer fell" "goblin_archer kappe"; do
+              set -- $ak; auftrag $1-$2-kauf "ART=$1 KIT=$2 CC0=$HOME/cc0 KAUF=$KAUF WAFFEN=$OUT timeout 1800 $PY tools/blender348/goblin_gestalt.py"
+            done
+          fi
+          for a in goblin goblin_archer goblin_shaman kobold; do auftrag $a "ART=$a V3=tools/blender348/v3_kampf $PY tools/blender348/goblin.py"; done   # v3_kampf/LIESMICH.md
+          auftrag wolf "$PY tools/blender348/wolf.py"; auftrag dire_wolf "ART=dire_wolf $PY tools/blender348/wolf.py"
+          auftrag ratte "$PY tools/blender348/ratte.py"
           # 494 (Jerry 03.11., 19:1x): die Riesenfledermaus fehlte im Spiel-Build (nur im Film 510 gebaut), Fledermäuse auf der Karte
           # standen als Platzhalter; die eigene (fledermaus.py), bis der Chef in 510 wählt
-          bau fledermaus.py
-          for o in waldrand teich baum felsen steinkreis; do bau kampfort_wald.py SPOT=$o; done   # 493 Kampforte im Wald wie alt
-          for o in eingang gang halle teich lager; do bau kampfort_hoehle.py SPOT=$o; done   # 507 Kampforte der Höhle wie alt
-          for a in goblin goblin_archer goblin_shaman kobold; do bau goblin.py ART=$a V3=tools/blender348/v3_kampf; done   # v3_kampf/LIESMICH.md
+          auftrag fledermaus "$PY tools/blender348/fledermaus.py"
+          auftrag wald "$PY tools/blender348/kampfort_wald.py"
+          for o in waldrand teich baum felsen steinkreis; do auftrag wald-$o "SPOT=$o $PY tools/blender348/kampfort_wald.py"; done   # 493 Kampforte im Wald wie alt
+          # 507 Kampforte der Höhle wie alt; nacheinander in einem Auftrag: jeder Ort nimmt die Bilder, die der vorige in tex abgelegt hat
+          auftrag hoehle "for o in eingang gang halle teich lager; do SPOT=\$o $PY tools/blender348/kampfort_hoehle.py; done"
+          if [ -n "${KAUF:-}" ] && [ -d "$KAUF" ]; then
+            auftrag kaufgrimm "ART=dire_wolf KAUF=$KAUF timeout 1200 $PY tools/blender348/kaufwolf.py"
+            auftrag kaufwolf "KAUF=$KAUF timeout 1200 $PY tools/blender348/kaufwolf.py"
+            auftrag kaufratte "KAUF=$KAUF timeout 1200 $PY tools/blender348/kaufratte.py"
+            for t in keiler hundertfuesser egel schnecke; do auftrag kauftier-$t "TIER=$t KAUF=$KAUF timeout 900 $PY tools/blender348/kauftier.py"; done
+            auftrag kaufschild "KAUF=$KAUF timeout 600 $PY tools/blender348/kaufschild.py"
+          fi
+          auftrag grak "CC0=$HOME/cc0 WAFFEN=$OUT UAL='$PRO' TOD_QUELLE=$([ -n "$PRO" ] && echo Death02 || echo Death01) timeout 1500 $PY tools/blender348/grak_gestalt.py"
+          if [ -n "$KOB" ]; then
+            for k in kappe schild fell; do auftrag kobold-$k "KIT=$k CC0=$HOME/cc0 KAUF=$KAUF WAFFEN=$OUT timeout 900 $PY tools/blender348/kobold_gestalt.py"; done
+          fi
+          if da DARKNESS_SPIDER.FBX; then auftrag spinne "KAUF=$KAUF timeout 1200 $PY tools/blender348/kaufspinne.py"; fi
+          if da SK_SkeletonKnight.FBX; then auftrag skelett "KAUF=$KAUF timeout 1200 $PY tools/blender348/kaufskelett.py"; fi
+          if da evil.undead.zip; then auftrag untoter "KAUF=$KAUF timeout 1200 $PY tools/blender348/kaufuntoter.py"; fi
+          if da BARGHEST_AllMeshes.FBX; then auftrag grabhund "KAUF=$KAUF timeout 1200 $PY tools/blender348/kaufgrabhund.py"; fi
+          if [ -n "$PRO" ] && da Bear_Rig.fbx; then auftrag krogg "CC0=$HOME/cc0 KAUF=$KAUF UAL='$PRO' TOD_QUELLE=Death02 timeout 1500 $PY tools/blender348/krogg_gestalt.py"; fi
+          los; echo "FIGUR alle nach $SECONDS s"
+          for n in wolf dire_wolf wald ratte fledermaus wald-waldrand wald-teich wald-baum wald-felsen wald-steinkreis hoehle goblin goblin_archer goblin_shaman kobold; do bau $n; done
           D=godot/kampf/daten; mkdir -p $D
           for f in grau dunkel rost asche; do cp $OUT/wolf-$f.glb $D/wolf-$f.bin; done; cp $OUT/wolf-info.json $D/
           for f in schwarz schimmer; do cp $OUT/dire_wolf-$f.glb $D/dire_wolf-$f.bin; done; cp $OUT/dire_wolf-info.json $D/
@@ -607,13 +654,13 @@ jobs:
           for t in gras erde halme; do cp $OUT/tex/$t.png $D/$t.bild; done
           : > $D/kauf.txt
           if [ -n "${KAUF:-}" ] && [ -d "$KAUF" ]; then
-            KAUF=$KAUF OUT=$RUNNER_TEMP/kr timeout 1200 bl/bin/python -I tools/blender348/kaufratte.py > kaufratte.log 2>&1 || { tail -60 kaufratte.log; exit 1; }
+            fertig kaufratte $RUNNER_TEMP/kr > kaufratte.log 2>&1 || { tail -60 kaufratte.log; exit 1; }
             for f in braun grau schwarz; do cp $RUNNER_TEMP/kr/giant_rat-$f.glb $D/giant_rat-$f.bin; done; cp $RUNNER_TEMP/kr/giant_rat-info.json $D/
-            KAUF=$KAUF OUT=$RUNNER_TEMP/kw timeout 1200 bl/bin/python -I tools/blender348/kaufwolf.py > kaufwolf.log 2>&1 || { tail -60 kaufwolf.log; exit 1; }
+            fertig kaufwolf $RUNNER_TEMP/kw > kaufwolf.log 2>&1 || { tail -60 kaufwolf.log; exit 1; }
             for f in grau dunkel rost asche; do cp $RUNNER_TEMP/kw/kaufwolf-$f.glb $D/kaufwolf-$f.bin; done; cp $RUNNER_TEMP/kw/kaufwolf-info.json $D/
             # 494 (Chef 03.11., 16:08, Grimmzahn „nicht wie unsere Wölfe aus dem Kampf“): Grimmzahn auf dem Kaufwolf (kaufwolf.py
             # ART=dire_wolf) statt wolf.py; misslingt er, bleibt der eigene (Lauf 229: ein Fehler kostete den ganzen Bau)
-            if ART=dire_wolf KAUF=$KAUF OUT=$RUNNER_TEMP/kg timeout 1200 bl/bin/python -I tools/blender348/kaufwolf.py > kaufgrimm.log 2>&1; then
+            if fertig kaufgrimm $RUNNER_TEMP/kg > kaufgrimm.log 2>&1; then
               grep -E "^(GLUT|FEHLT|GLB|MASS neu)" kaufgrimm.log | cut -c1-200 || true
               for f in schwarz schimmer; do cp $RUNNER_TEMP/kg/dire_wolf-$f.glb $D/dire_wolf-$f.bin; done; cp $RUNNER_TEMP/kg/dire_wolf-info.json $D/
               GRIMM_KAUF=1
@@ -623,7 +670,7 @@ jobs:
             # Riesenegel (Game Ready Studios) und Säureschnecke (Protofactor), Kauf 348.12c
             for t in keiler hundertfuesser egel schnecke; do
               # Lauf 229: brach ein Tier ab, fehlte der ganze Bau (kein Film); jetzt fehlt nur dieses Tier, der Rest baut weiter
-              TIER=$t KAUF=$KAUF OUT=$RUNNER_TEMP/kt timeout 900 bl/bin/python -I tools/blender348/kauftier.py > kauftier-$t.log 2>&1 || { echo "FEHLER 494: $t nicht gebaut"; tail -40 kauftier-$t.log; python3 tools/godot/kauf_cache.py halb kampf "494 $t"; continue; }   # 1112
+              fertig kauftier-$t $RUNNER_TEMP/kt > kauftier-$t.log 2>&1 || { echo "FEHLER 494: $t nicht gebaut"; tail -40 kauftier-$t.log; python3 tools/godot/kauf_cache.py halb kampf "494 $t"; continue; }   # 1112
               grep -E "AUSPACKEN|BEWEGUNG|MASS|TEMPO|FEHLT|FERTIG" kauftier-$t.log | cut -c1-200 || true
               for f in $RUNNER_TEMP/kt/kauf_$t-*.glb; do cp $f $D/$(basename $f .glb).bin; done; cp $RUNNER_TEMP/kt/kauf_$t-info.json $D/
             done
@@ -631,7 +678,7 @@ jobs:
             [ -n "${GRIMM_KAUF:-}" ] && (cd godot && ls kampf/daten/dire_wolf-*.bin >> kampf/daten/kauf.txt) || true
             # 406 (Chef 31.10., 23:22): Kaufschilde 2 (Kleriker, „shield“) und 15 (Kaempfer, „round_shield“) statt der eigenen aus
             # waffen.py, im Kampf und unterwegs auf dem Ruecken (daten/waffen); gekauft, also verschluesselt
-            KAUF=$KAUF OUT=$RUNNER_TEMP/ks timeout 600 bl/bin/python -I tools/blender348/kaufschild.py > kaufschild.log 2>&1 || { tail -40 kaufschild.log; exit 1; }
+            fertig kaufschild $RUNNER_TEMP/ks > kaufschild.log 2>&1 || { tail -40 kaufschild.log; exit 1; }
             grep '^SCHILD' kaufschild.log
             mkdir -p godot/daten/waffen
             for w in shield round_shield; do cp $RUNNER_TEMP/ks/$w.glb $D/$w.bin; echo kampf/daten/$w.bin >> $D/kauf.txt
@@ -640,9 +687,7 @@ jobs:
           # 494 (von Tom, 492: Graks Halle in der Höhle startet den Kampf aus der Szene): Grak wie godot-kampf.yml (348.12, 399.2):
           # Quaternius-Teile aus ~/cc0, Großaxt aus waffen.py ($OUT), Tod aus der gekauften UAL Pro (Death02), dann verschlüsselt;
           # ohne Kauf Death01 (CC0)
-          PRO=$(find ${KAUF:-/kein} -path '*Unreal-Godot/UAL1.glb' 2>/dev/null | head -1)
-          OUT=$RUNNER_TEMP/grak CC0=$HOME/cc0 WAFFEN=$RUNNER_TEMP/out UAL=$PRO TOD_QUELLE=$([ -n "$PRO" ] && echo Death02 || echo Death01) \
-            timeout 1500 bl/bin/python -I tools/blender348/grak_gestalt.py > grak.log 2>&1 || { tail -40 grak.log; exit 1; }
+          fertig grak $RUNNER_TEMP/grak > grak.log 2>&1 || { tail -40 grak.log; exit 1; }
           grep -E "^(ZWEIHAND|BEWEGUNG|TOD|WEG|HIEB)" grak.log | cut -c1-200 || true
           cp $RUNNER_TEMP/grak/grak-gestalt.glb $D/hobgoblin_captain-hauptmann.bin
           python3 -c "import json,sys; s=json.load(open(sys.argv[1])).get('spiel',{}); d={'waffen':[],'groesse_cm':186,'geruest':'cc0'}; d.update(s); json.dump({'hauptmann':d},open(sys.argv[2],'w'))" \
@@ -651,12 +696,9 @@ jobs:
           # Kobold nach der Sage auf gekauftem Körper (Chef 10.12., 14:53 „Zu 1 ja“; Filme gebilligt 10.12., 17:46 und 17:47, Telegram
           # 5551 und 5552): Tracht, Kopf, Bart und Bewegungen von Quaternius aus dem Kauf (kobold_gestalt.py), Speer, Dolch und Schild
           # aus waffen.py ($OUT); ersetzt die drei Kits aus goblin.py, dann verschlüsselt. Ohne Kaufpakete bleibt der Eigenbau.
-          KOB=1; for f in UAL1.glb UAL1_RM.glb UAL2.glb Regular_Male_FullBody.gltf Male_Peasant.gltf Male_Ranger.gltf Hair_Beard.gltf Eyebrows_Thick.gltf; do
-            [ -n "$(find ${KAUF:-/kein} $HOME/cc0 -name $f 2>/dev/null | head -1)" ] || KOB=
-          done
           if [ -n "$KOB" ]; then
             for k in kappe schild fell; do
-              KIT=$k OUT=$RUNNER_TEMP/kobold CC0=$HOME/cc0 KAUF=$KAUF WAFFEN=$RUNNER_TEMP/out timeout 900 bl/bin/python -I tools/blender348/kobold_gestalt.py > kobold-$k.log 2>&1 || { tail -40 kobold-$k.log; exit 1; }
+              fertig kobold-$k $RUNNER_TEMP/kobold > kobold-$k.log 2>&1 || { tail -40 kobold-$k.log; exit 1; }
               grep -E "^(BODEN Tod|HIEB|FERTIG)" kobold-$k.log | cut -c1-200 || true
               cp $RUNNER_TEMP/kobold/kobold-$k.glb $D/kobold-$k.bin; echo kampf/daten/kobold-$k.bin >> $D/kauf.txt
             done
@@ -667,14 +709,11 @@ jobs:
           # „Die Stabhaltung der Goblin-Schamanen passt.“): Tracht, Haar und Bewegungen von Quaternius, Stab aus Avramania, Omie und
           # dem Schädel der Fantasy Props (alle CC0, goblin_gestalt.py), Klingen, Schild und Bogen aus waffen.py ($OUT); ersetzt die
           # neun Kits aus goblin.py, dann verschlüsselt. Ohne Kaufpakete bleibt der Eigenbau.
-          GOB=1; for f in UAL1.glb UAL1_RM.glb UAL2.glb Regular_Male_FullBody.gltf All_Male.gltf Hair_Mohawk.gltf Hair_Long.gltf Hair_Ponytail_2.gltf mdvl_weapons_staff_01.glb sm_staff_magic.obj Skull.gltf Skull_Top.gltf; do
-            [ -n "$(find ${KAUF:-/kein} $HOME/cc0 -name $f 2>/dev/null | head -1)" ] || { GOB=; echo "Goblins: $f fehlt, es bleibt der Eigenbau"; }
-          done
           if [ -n "$GOB" ]; then
             for ak in "goblin leder kappe helm" "goblin_archer kapuze kappe fell" "goblin_shaman robe fell beides"; do
               set -- $ak; a=$1; shift
               for k in "$@"; do
-                ART=$a KIT=$k OUT=$RUNNER_TEMP/goblin CC0=$HOME/cc0 KAUF=$KAUF WAFFEN=$RUNNER_TEMP/out timeout 900 bl/bin/python -I tools/blender348/goblin_gestalt.py > $a-$k.log 2>&1 || { tail -40 $a-$k.log; exit 1; }
+                fertig $a-$k-kauf $RUNNER_TEMP/goblin > $a-$k.log 2>&1 || { tail -40 $a-$k.log; exit 1; }
                 grep -E "^(BODEN Tod|HIEB|FERTIG)" $a-$k.log | cut -c1-200 || true
                 # (10) Chef 20.12.: der enge Stich aus dem gekauften Einhandsatz (held_kampf.py, Block klassen); fehlt er, schlägt der Goblin wie bisher
                 if [ $a = goblin ]; then
@@ -690,7 +729,7 @@ jobs:
           # 494 Riesenspinne (LISTE-FIGUREN „Riesenspinne“, Kauf 348.12c): Protofactor „Darkness Spider“ mit unseren drei Häuten,
           # ausgedünnt auf 5.800 Dreiecke; nur mit Kaufpaketen, dann verschlüsselt (gekauft)
           if [ -n "$(find ${KAUF:-/kein} -name DARKNESS_SPIDER.FBX 2>/dev/null | head -1)" ]; then
-            KAUF=$KAUF OUT=$RUNNER_TEMP/spinne timeout 1200 bl/bin/python -I tools/blender348/kaufspinne.py > spinne.log 2>&1 || { tail -40 spinne.log; exit 1; }
+            fertig spinne $RUNNER_TEMP/spinne > spinne.log 2>&1 || { tail -40 spinne.log; exit 1; }
             grep -E "^(DREIECKE|MASS|WEG|TEMPO|HALTUNG je|BODEN tiefster|BISS)" spinne.log | cut -c1-200 || true
             for f in $RUNNER_TEMP/spinne/giant_spider-*.glb; do cp $f $D/$(basename $f .glb).bin; echo kampf/daten/$(basename $f .glb).bin >> $D/kauf.txt; done
             cp $RUNNER_TEMP/spinne/giant_spider-info.json $D/
@@ -699,7 +738,7 @@ jobs:
           # und Helm, Kurzschwert und Schild, Speer aus Ankers CC0-Paket und Helm), Knochen vergilbt, Eisen rostig; nur mit Kaufpaketen,
           # dann verschlüsselt (gekauft); misslingt es, stehen Platzhalter (Lauf 229: ein Fehler kostete den ganzen Bau)
           if [ -n "$(find ${KAUF:-/kein} -name SK_SkeletonKnight.FBX 2>/dev/null | head -1)" ]; then
-            if KAUF=$KAUF OUT=$RUNNER_TEMP/skelett timeout 1200 bl/bin/python -I tools/blender348/kaufskelett.py > skelett.log 2>&1; then
+            if fertig skelett $RUNNER_TEMP/skelett > skelett.log 2>&1; then
               grep -E "^(DREIECKE gesamt|MASS neu|WEG|HIEB|AUGEN|SPEER|FEHLT)" skelett.log | cut -c1-200 || true
               for f in $RUNNER_TEMP/skelett/skeleton-*.glb; do cp $f $D/$(basename $f .glb).bin; echo kampf/daten/$(basename $f .glb).bin >> $D/kauf.txt; done
               cp $RUNNER_TEMP/skelett/skeleton-info.json $D/
@@ -709,7 +748,7 @@ jobs:
           # Hüllen aus dem Körper (Lumpen, Leichenhemd, rostiges Kettenhemd), Bewegungen aufs Gerüst des Körpers übertragen; nur mit
           # Kaufpaketen, dann verschlüsselt; misslingt es, kommt er nicht auf die Karte (Streuner.da)
           if [ -n "$(find ${KAUF:-/kein} -name 'evil.undead.zip' 2>/dev/null | head -1)" ]; then
-            if KAUF=$KAUF OUT=$RUNNER_TEMP/untoter timeout 1200 bl/bin/python -I tools/blender348/kaufuntoter.py > untoter.log 2>&1; then
+            if fertig untoter $RUNNER_TEMP/untoter > untoter.log 2>&1; then
               grep -E "^(DREIECKE gesamt|MASS|WEG|HIEB|KIT|NAEGEL|FEHLT)" untoter.log | cut -c1-200 || true
               for f in $RUNNER_TEMP/untoter/zombie-*.glb; do cp $f $D/$(basename $f .glb).bin; echo kampf/daten/$(basename $f .glb).bin >> $D/kauf.txt; done
               cp $RUNNER_TEMP/untoter/zombie-info.json $D/
@@ -718,7 +757,7 @@ jobs:
           # 506 Grabhund (LISTE-FIGUREN „Grabhund“, ersetzt den Ghul): Protofactor „Barghest“, drei Häute (fahl, grabgrau, graublau) mit
           # Mähne lang, kurz, zerrupft und Narben; Haarkarten mit Durchsicht (toon.gdshader schnitt)
           if [ -n "$(find ${KAUF:-/kein} -name BARGHEST_AllMeshes.FBX 2>/dev/null | head -1)" ]; then
-            if KAUF=$KAUF OUT=$RUNNER_TEMP/grabhund timeout 1200 bl/bin/python -I tools/blender348/kaufgrabhund.py > grabhund.log 2>&1; then
+            if fertig grabhund $RUNNER_TEMP/grabhund > grabhund.log 2>&1; then
               grep -E "^(DREIECKE gesamt|MASS|WEG|BISS|HAAR|BEMALUNG|KOPF|FEHLT)" grabhund.log | cut -c1-200 || true
               for f in $RUNNER_TEMP/grabhund/ghoul-*.glb; do cp $f $D/$(basename $f .glb).bin; echo kampf/daten/$(basename $f .glb).bin >> $D/kauf.txt; done
               cp $RUNNER_TEMP/grabhund/ghoul-info.json $D/
@@ -727,8 +766,7 @@ jobs:
           # 494 Krogg-Figur (LISTE-FIGUREN „Krogg“): Superheld (CC0) mit dem Kopf des gekauften Janpec-Bären, Morgenstern aus dem Anker-
           # Paket (CC0, privat); nur mit Kaufpaketen, dann verschlüsselt; ohne bleibt der Platzhalterkörper (figur.gd)
           if [ -n "$PRO" ] && [ -n "$(find ${KAUF:-/kein} -name Bear_Rig.fbx 2>/dev/null | head -1)" ]; then
-            OUT=$RUNNER_TEMP/krogg CC0=$HOME/cc0 KAUF=$KAUF UAL=$PRO TOD_QUELLE=Death02 \
-              timeout 1500 bl/bin/python -I tools/blender348/krogg_gestalt.py > krogg.log 2>&1 || { tail -40 krogg.log; exit 1; }
+            fertig krogg $RUNNER_TEMP/krogg > krogg.log 2>&1 || { tail -40 krogg.log; exit 1; }
             grep -E "^(KOPF|BEWEGUNG|TOD|WEG|HIEB|PRANKE|STEHEN)" krogg.log | cut -c1-200 || true
             cp $RUNNER_TEMP/krogg/krogg-gestalt.glb $D/bugbear-krogg.bin
             python3 -c "import json,sys; s=json.load(open(sys.argv[1])).get('spiel',{}); d={'waffen':[],'groesse_cm':212,'geruest':'cc0'}; d.update(s); json.dump({'krogg':d},open(sys.argv[2],'w'))" \
@@ -1117,8 +1155,9 @@ jobs:
           timeout 120 ~/godot/godot --headless --path . -s res://tests/tresen_4167.gd 2>&1 | grep -E "FEHLER|TRESEN|SCRIPT ERROR"   # 416.7
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/wende_4168.gd 2>&1 | grep -E "FEHLER|WENDE|RUTSCHEN|ohne gebaute|SCRIPT ERROR"   # 416.8 Wenden mit Schritten
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/wendeschritt_10401.gd 2>&1 | grep -E "FEHLER|WENDESCHRITT|SCRIPT ERROR"   # 1040.1 Leute folgen dem gehenden Helden mit Wendeschritten (Spike)
-          set -o pipefail; timeout 900 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/drehschritt_2199.gd 2>&1 | grep -E "FEHLER|DREHSCHRITT2199|ohne Mittel|SCRIPT ERROR"   # 2199 stehende Figuren drehen nur mit Schritten (Dorf, Probekämpfe Kapitel 1)
-          set -o pipefail; timeout 120 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/drehschritt_kurz_2199.gd 2>&1 | grep -E "FEHLER|DREHSCHRITT2199|ohne Mittel|SCRIPT ERROR"   # 2199-Ü14 kurze Fassung für logik.txt (Wolfsrudel und Ratten, je 20 s)
+          # Rostock 27.12.: TEIL ist hier der Teil der Matrix (1 bis 4), der Test liest darunter dorf oder kampf und prüfte seit 5506d91677 nichts
+          set -o pipefail; TEIL='' timeout 900 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/drehschritt_2199.gd 2>&1 | grep -E "FEHLER|DREHSCHRITT2199|ohne Mittel|SCRIPT ERROR"   # 2199 stehende Figuren drehen nur mit Schritten (Dorf, Probekämpfe Kapitel 1)
+          set -o pipefail; TEIL='' timeout 120 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/drehschritt_kurz_2199.gd 2>&1 | grep -E "FEHLER|DREHSCHRITT2199|ohne Mittel|SCRIPT ERROR"   # 2199-Ü14 kurze Fassung für logik.txt (Wolfsrudel und Ratten, je 20 s)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/zoom_1118.gd 2>&1 | grep -E "^FEHLER|ZOOM1118|SCRIPT ERROR"   # 1118 Fingerzoom endet bei NAH, Held ganz im Bild
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/ausruestung_522.gd 2>&1 | grep -E "^(gut|FEHLER|AUSRUESTUNG522|ohne)|SCRIPT ERROR"   # 522 Figur nach Ausruestungswechsel
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/waffen_522.gd 2>&1 | grep -E "^FALSCH|^bekannt|WAFFEN522|SCRIPT ERROR"   # 522 jede baubare Waffe am Helden, Dolch nicht als Schild (Tom)
@@ -1370,7 +1409,7 @@ jobs:
           nebenher tote_573 'set -o pipefail; timeout 600 ~/godot/godot --headless --path . -s res://tests/tote_573.gd 2>&1 | tail -8'   # 573 wer fällt, bleibt liegen (226 s)
           # 909: auf die Messungen nebenher warten, Ausgabe zeigen; rot wie eine eigene Zeile (wait in && || löst die Falle nicht aus)
           while read pid n; do wait $pid && rc=0 || rc=$?; echo "── nebenher $n"; cat $NEBEN/$n.log; [ $rc -eq 0 ] || { echo "$STUFE tests/$n.gd: nebenher, Ende $rc" >> $ROT; echo "::error::918 rot ($STUFE) tests/$n.gd"; }; done < $NEBEN/pids
-          # Langläufer einzeln nach Pruefsatz/nebenher bei freier CPU (nur Teil 1, Zeitgrenzen unverändert)
+          # Langläufer einzeln nach Pruefsatz/nebenher bei freier CPU (nur Teil 2, tools/godot/pruefsatz.py; Zeitgrenzen unverändert)
           set -o pipefail; timeout 1800 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/dreh_2065.gd 2>&1 | grep -E "^FEHLER 2065|DREH2065|SCRIPT ERROR"   # 2065 Systemfrage zu 1072: jede Art aller Probekämpfe am Gegner, Rumpf zum Ziel auch nach „setzt ein“ (vor dem Bau 51 Fehler bei 175 Stellungen; Dana)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/hieb_dreh_2065.gd 2>&1 | grep -E "^(FEHLER|HIEBDREH2065)|SCRIPT ERROR"   # 2065 (d) Betrag und Richtung von _hieb_dreh() gegen Daten (waffen_stopp.json, werte.json)
           set -o pipefail; timeout 180 ~/godot/godot --headless --fixed-fps 30 --path . -s res://tests/dreh_waffen_333.gd 2>&1 | grep -E "^(ok|FEHLER|DREHWAFFEN333)|SCRIPT ERROR"   # rapier_schwenk_333: in Drehen_L/R bleiben beide Arme (WAFFEN_ARME) in SS_IdleCombat@0.0, Rapier/Kriegshammer schwenken nicht durch den Wolf
