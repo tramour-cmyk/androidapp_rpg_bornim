@@ -37,5 +37,10 @@
  "ziel_halt": {
   "treffer_tempo": 0.25,
   "zurueck_rampe_s": 0.08
+ },
+ "stab_uebergang": {
+  "blende_s": 0.10,
+  "griff_blende_s": 0.10,
+  "clips": ["Stab_vor", "Stab_sprung"]
  }
 }

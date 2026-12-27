@@ -1415,6 +1415,8 @@ func _play(name: String, blend := 0.15) -> void:
 		# sprang sie mit der kurzen Blende (0,03–0,08 s). Die Paraden P1_ beginnen schon in der neuen Haltung
 		if anim.current_animation == "P1_IdleCombat" and not name.begins_with("P1_"):
 			blend = maxf(blend, float(_parade_gegner_regel().get("held_stand_blende_s", 0.0)))
+		if stab_waffe != null and anim != null:
+			_stab_griff(name, false, 0.0)
 		# rapier_schwenk_333: nach Drehen_L/R mit gehaltenen Armen (WAFFEN_ARME in SS_IdleCombat@0.0) darf die neue Bewegung nicht aus
 		# der verdeckten abgesenkten Drehen-Armpose überblenden; Rumpf und Beine blenden weich über (DREH_AUS_BLENDE_S), während
 		# schild_halt die Arme direkt aus SS_IdleCombat@0.0 in die reine Zielpose führt (kein ~20-cm-Sprung, kein falsches Blut auf Bild 0).
@@ -1591,24 +1593,101 @@ static func _stab_regel() -> Dictionary:
 ## feste Faust (feste_faust.gd, sie dreht sonst die Hand längs des stehenden Stabs), danach steht der Stab wieder, wo er vorher war
 var _stab_zwei := false
 var _stab_vorher := Transform3D()
-func _stab_griff(nm: String) -> void:
+var _stab_blend_g := 1.0
+var _stab_blend_von := Transform3D()
+var _stab_blend_nach := Transform3D()
+var _stab_welt_von_q := Quaternion.IDENTITY
+var _stab_welt_aktiv := false
+var _stab_von_s := Vector3.ONE
+var _stab_nach_s := Vector3.ONE
+var _stab_sg := 1.0
+var _stab_sk_bound: Skeleton3D = null
+
+func _stab_welt_setzen(sk: Skeleton3D) -> void:
+	if not _stab_welt_aktiv or _stab_blend_g >= 1.0 or stab_waffe == null or not is_instance_valid(stab_waffe):
+		return
+	var parent_node := stab_waffe.get_parent() as Node3D
+	var ba_idx: int = (parent_node as BoneAttachment3D).get_bone_idx() if parent_node is BoneAttachment3D else -1
+	var p_g: Transform3D = (sk.global_transform * sk.get_bone_global_pose(ba_idx)) if (sk != null and ba_idx >= 0) else (parent_node.global_transform if parent_node != null else Transform3D.IDENTITY)
+	var p_go: Basis = p_g.basis.orthonormalized()
+	var q_ziel_w: Quaternion = (p_go * _stab_blend_nach.basis.orthonormalized()).get_rotation_quaternion()
+	var q_w: Quaternion = _stab_welt_von_q.slerp(q_ziel_w, _stab_sg)
+	var s_now: Vector3 = _stab_von_s.lerp(_stab_nach_s, _stab_sg)
+	stab_waffe.transform = Transform3D((p_go.inverse() * Basis(q_w)).scaled(s_now), _stab_blend_von.origin.lerp(_stab_blend_nach.origin, _stab_sg))
+
+func _stab_welt_sync() -> void:
+	if _stab_welt_aktiv and _stab_blend_g < 1.0 and _stab_sk_bound != null and is_instance_valid(_stab_sk_bound):
+		_stab_welt_setzen(_stab_sk_bound)
+
+# Ruhe 2 (M9): Griff bei Stab_vor/Stab_sprung weich überblenden (sofort=true nur für statische Messungen in _hieb_bahn)
+func _stab_griff(nm: String, sofort := false, dt := 0.0) -> void:
 	if stab_waffe == null or not is_instance_valid(stab_waffe):
 		return
-	var zwei := nm.begins_with("Stab_")
+	var zwei: bool = nm.begins_with("Stab_")
 	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
+	if sk != null and _stab_sk_bound != sk:
+		_stab_sk_bound = sk
+		if not sk.skeleton_updated.is_connected(_stab_welt_sync):
+			sk.skeleton_updated.connect(_stab_welt_sync)
 	var ff := sk.get_node_or_null("FesteFaust") as SkeletonModifier3D if sk else null
-	if zwei and not _stab_zwei:
-		_stab_vorher = stab_waffe.transform
-		if ff:
+	var ziel_tr: Transform3D = (stab_waffe.get_meta("griff_zwei") as Transform3D) if zwei else _stab_vorher
+	if sofort:
+		if zwei and not _stab_zwei:
+			_stab_vorher = stab_waffe.transform
+			if ff:
+				ff.active = false
+		elif not zwei and _stab_zwei:
+			stab_waffe.transform = _stab_vorher
+			if ff:
+				ff.active = true
+		if zwei:
+			stab_waffe.transform = stab_waffe.get_meta("griff_zwei")
+		_stab_zwei = zwei
+		_stab_blend_g = 1.0
+		_stab_sg = 1.0
+		_stab_welt_aktiv = false
+		_stab_blend_von = stab_waffe.transform
+		_stab_blend_nach = stab_waffe.transform
+		_pose_ver += 1
+		return
+	if zwei != _stab_zwei:
+		if zwei and _stab_blend_g >= 1.0:
+			_stab_vorher = stab_waffe.transform
+		ziel_tr = (stab_waffe.get_meta("griff_zwei") as Transform3D) if zwei else _stab_vorher
+		_stab_blend_von = stab_waffe.transform
+		_stab_blend_nach = ziel_tr
+		_stab_von_s = _stab_blend_von.basis.get_scale()
+		_stab_nach_s = _stab_blend_nach.basis.get_scale()
+		_stab_welt_von_q = stab_waffe.global_transform.basis.orthonormalized().get_rotation_quaternion()
+		_stab_welt_aktiv = zwei
+		_stab_blend_g = 0.0
+		_stab_sg = 0.0
+		_stab_zwei = zwei
+		if zwei and ff:
 			ff.active = false
-	elif not zwei and _stab_zwei:
-		stab_waffe.transform = _stab_vorher
-		if ff:
-			ff.active = true
-	if zwei:
-		stab_waffe.transform = stab_waffe.get_meta("griff_zwei")
-	_stab_zwei = zwei
-	_pose_ver += 1
+		_pose_ver += 1
+	var st_reg: Dictionary = _ruhe_regel().get("stab_uebergang", {})
+	var griff_s: float = float(st_reg.get("griff_blende_s", 0.0)) * maxf(Engine.time_scale, 1.0)
+	if _stab_blend_g < 1.0:
+		if griff_s <= 0.0:
+			_stab_blend_g = 1.0
+		elif dt > 0.0:
+			_stab_blend_g = minf(1.0, _stab_blend_g + dt / griff_s)
+		_stab_sg = _stab_blend_g * _stab_blend_g * (3.0 - 2.0 * _stab_blend_g)
+		if _stab_blend_g >= 1.0:
+			stab_waffe.transform = _stab_blend_nach
+			_stab_welt_aktiv = false
+			if not _stab_zwei and ff:
+				ff.active = true
+		elif _stab_welt_aktiv and sk != null:
+			_mit_schichten(func() -> int:
+				_stab_welt_setzen(sk)
+				return 0)
+		else:
+			stab_waffe.transform = _stab_blend_von.interpolate_with(_stab_blend_nach, _stab_sg)
+		_pose_ver += 1
+	elif zwei:
+		stab_waffe.transform = ziel_tr
 
 
 ## 175 C: führt der Held einen Stab und sind die Stabschläge geladen?
@@ -1730,7 +1809,7 @@ func _versatz_frei(grund: String, lang: float, t0: float) -> float:
 # daneben (Hals 52° bei Ziel 35°). In Ruhe darum jedes Bild neu.
 func _process(_dt: float) -> void:
 	if stab_waffe != null:     # 175 C: Griff der Stabschläge mit der Bewegung
-		_stab_griff(anim.current_animation)
+		_stab_griff(anim.current_animation, false, _dt)
 	_shake()
 	_flughub()
 	if not _fuehr.is_empty():
@@ -5024,7 +5103,11 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 				ausholer.weicht()
 				schlag_kommt = false
 			var bl_s: Dictionary = _waffen_stopp_regel().get("schlag_blende_s", {})
-			_play(nm_a, float(bl_s.get(nm_a, bl_s.get("*", 0.0)))))
+			var bl_val: float = float(bl_s.get(nm_a, bl_s.get("*", 0.0)))
+			var st_reg: Dictionary = _ruhe_regel().get("stab_uebergang", {})
+			if nm_a in (st_reg.get("clips", []) as Array):
+				bl_val = float(st_reg.get("blende_s", bl_val))
+			_play(nm_a, bl_val))
 	if schritte:
 		tween.tween_interval(bl)
 		bl += t_hin_s + float(_ebene_weg(von + vor, gy, [von], true, gy)[0])
@@ -6423,7 +6506,7 @@ func _hieb_bahn(hn: String, versatz := 0.0) -> Array:
 		return out
 	var klinge: Array = []     # [Knochen, Kasten zum Knochen, AABB]
 	var schild: Array = []
-	_stab_griff(hn)     # 175 C: der Stab im Griff dieser Bewegung (am Ende für die Stabschläge)
+	_stab_griff(hn, true)     # 175 C: der Stab im Griff dieser Bewegung (am Ende für die Stabschläge)
 	for at: Variant in find_children("*", "BoneAttachment3D", true, false):
 		var was := String(at.get_meta("was", ""))
 		if was == "":
@@ -6501,7 +6584,7 @@ func _hieb_bahn(hn: String, versatz := 0.0) -> Array:
 	if vor != "":
 		anim.play(vor, 0.0, vor_v)
 		anim.seek(vor_t, true)
-	_stab_griff(vor)
+	_stab_griff(vor, true)
 	return out
 
 
@@ -6782,8 +6865,8 @@ func stab_kapseln() -> Array:
 	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
 	if sk == null:
 		return []
-	if stab_waffe != null and anim != null:     # 175 C: der Griff der Bewegung, die gerade steht (Messung ohne Bild dazwischen)
-		_stab_griff(anim.current_animation)
+	if stab_waffe != null and anim != null and not lunging() and _stab_blend_g >= 1.0:     # 175 C: im Angriff nie hart umschnappen (M9)
+		_stab_griff(anim.current_animation, true)
 	return _mit_schichten(func() -> Array:
 		var out: Array = []
 		for at: Variant in find_children("*", "BoneAttachment3D", true, false):
