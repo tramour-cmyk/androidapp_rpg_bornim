@@ -50,10 +50,16 @@ func _run() -> void:
 	p.foe = "WOLVES"
 	root.add_child(p)
 	await process_frame
-	p._start(7)
+	p._start(7) # einziger Start (probe.gd:65 liegt nur in _still() fuer --bild=)
 	for i in range(4):
 		await process_frame
 	var kf: Variant = p.fight
+	if kf == null:
+		_pruefe(false, "Probe.fight nicht gestartet")
+		p.queue_free()
+		print("KOERPER334 %d Fehler" % fehler)
+		quit(fehler)
+		return
 	while kf.verhuellt:
 		await process_frame
 	var n := 0
@@ -105,6 +111,8 @@ func _run() -> void:
 	if wolf == "":
 		_pruefe(false, "kein stehender Wolf im Probekampf")
 	else:
+		# Zuerst laden, sonst ueberschreibt Bedienung.blut_stufe() -> lade() das Test-Setzen mit user://bedienung.cfg
+		Bedienung.lade()
 		var blut_alt: int = Bedienung.blut
 		var hatte_sz: bool = ui._paket_szene.has("BLEED")
 		var sz_alt: Variant = ui._paket_szene.get("BLEED", null)
