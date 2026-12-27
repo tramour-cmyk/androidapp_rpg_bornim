@@ -2506,15 +2506,21 @@ func auf_der_karte(wer: String) -> Array:
 func chronik() -> void:
 	var de := Sprache.aktiv() == "de"
 	Chronik.gelesen(z)
-	var r := HBoxContainer.new()
-	r.add_theme_constant_override("separation", int(6 * DP))
+	# Bello 27.12.: passt die Zeile nicht in die Breite (Systemschrift ab etwa 1,06), bricht sie um wie die Namen im Heldenblatt
+	# (HFlowContainer, 785.2); bei 1,0 bleibt sie einzeilig
+	var r := HFlowContainer.new()
+	r.add_theme_constant_override("h_separation", int(6 * DP))
+	r.add_theme_constant_override("v_separation", int(6 * DP))
 	r.add_child(Spielstaende.wahl("Aufträge" if de else "Quests", func(): bisher = false; bestiar = false; baue(), not bisher and not bestiar))   # 860: ohne Kasten
 	r.add_child(Spielstaende.wahl("Bisher geschehen" if de else "Story so far", func(): bisher = true; bestiar = false; baue(), bisher and not bestiar))
 	r.add_child(Spielstaende.wahl(Sprache.t(Bestiarium.NAME), func(): bestiar = true; bestiar_figur = ""; baue(), bestiar))   # 4.4.2 (Chef 16.12., 09:02)
 	for w in r.get_children():     # 4.4.2: drei Schalter, Breite nach der Breite des Worts (sonst „BISHER GESCHEHEN“ abgeschnitten)
 		var wl := w.get_child(0) as Label
 		wl.add_theme_font_size_override("font_size", int(round(12 * Stil.SP)))   # „Begegnungen“ (Chef 27.12.) ist länger: mit 13 passen die drei Worte nicht in die Zeile
-		w.size_flags_stretch_ratio = wl.get_theme_font("font").get_string_size(wl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, wl.get_theme_font_size("font_size")).x
+		var breite: float = wl.get_theme_font("font").get_string_size(wl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, wl.get_theme_font_size("font_size")).x
+		wl.custom_minimum_size.x = ceilf(breite)     # das ganze Wort; was nicht mehr in die Zeile passt, rückt in die nächste
+		w.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		w.size_flags_stretch_ratio = breite
 	inhalt.add_child(r)
 	luecke(10)
 	if bestiar:

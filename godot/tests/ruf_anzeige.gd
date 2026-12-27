@@ -85,13 +85,24 @@ func _lauf() -> void:
 		m.bestiar_figur = ""; m.baue()
 		await process_frame
 		pruefe(texte(m).any(func(t: String) -> bool: return t.to_upper() == String(paar[1]).to_upper()), "Chronik (%s) ohne Schalter „%s“" % paar)
-		# kein Schalter der Chronik abgeschnitten (das neue Wort ist länger): die Schrift passt in ihr Feld
-		for i in 3: await process_frame
-		for w in m.find_children("*", "PanelContainer", true, false):
-			if not w.has_meta("gewaehlt") or not w.get_child(0) is Label: continue     # Spielstaende.wahl
-			var l := w.get_child(0) as Label
-			var b: float = l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
-			pruefe(b <= l.size.x, "Schalter „%s“ (%s) abgeschnitten: %d von %d" % [l.text, paar[0], int(l.size.x), int(b)])
+		# kein Schalter der Chronik abgeschnitten, auch bei größerer Systemschrift (Stil.schriftfaktor, 498): passt die Zeile nicht,
+		# bricht sie um; bei 1,0 bleibt sie einzeilig wie im abgenommenen Bild
+		for faktor in [1.0, 1.15, 1.3]:
+			Stil.SP = AktionsKnopf.DP * 1.04 * faktor
+			m.bestiar_figur = ""; m.baue()
+			for i in 3: await process_frame
+			var hoehen := {}
+			for w in m.find_children("*", "PanelContainer", true, false):
+				if not w.has_meta("gewaehlt") or not w.get_child(0) is Label: continue     # Spielstaende.wahl
+				var l := w.get_child(0) as Label
+				var b: float = l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+				pruefe(b <= l.size.x, "Schalter „%s“ (%s, Schrift %.2f) abgeschnitten: %d von %d" % [l.text, paar[0], faktor, int(l.size.x), int(b)])
+				pruefe(w.global_position.x >= 0.0 and w.global_position.x + w.size.x <= 1080.0, "Schalter „%s“ (%s, Schrift %.2f) ragt aus dem Bild" % [l.text, paar[0], faktor])
+				if l.text == String(paar[1]).to_upper() or l.text in ["AUFTRÄGE", "QUESTS"]: hoehen[l.text] = w.global_position.y
+			if faktor == 1.0: pruefe(hoehen.size() == 2 and hoehen.values()[0] == hoehen.values()[1], "Chronik (%s) bei Schrift 1,0 nicht einzeilig" % paar[0])
+		Stil.SP = AktionsKnopf.DP * 1.04 * Stil.schriftfaktor
+		m.bestiar_figur = ""; m.baue()
+		await process_frame
 		m.bestiar_figur = "thessa"; m.baue()
 		await process_frame
 		pruefe(texte(m).has("‹ " + String(paar[1])), "Einzelansicht (%s) ohne Rückweg „‹ %s“" % paar)
