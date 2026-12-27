@@ -6,14 +6,15 @@ extends SceneTree
 # Ohne Bildschirm, echter Weg: Hauptmenue.blende_und_laden baut die Ladeblende, danach Ortsblende.new(… steht, bild) in einer Ebene
 # über den ganzen Schirm (so hängt sie im Spiel in der Steuerung, die später Hinzugefügtes nicht rückt). Für jeden Ort mit Ladebild
 # (daten/ladebild.json, erste Ansicht) und seinen längsten Satz (intro.json blende.orte), bei drei Schirmverhältnissen, ohne und mit
-# Kamerarand, mit großer Schrift: Name, Zierleiste und Bild liegen in jedem Bild der Ortsblende genau dort, wo sie in der Ladeblende
-# lagen; der Satz beginnt unter der Zierleiste.
+# Kamerarand (zwei Höhen), mit großer Schrift: Name, Zierleiste und Bild liegen in jedem Bild der Ortsblende genau dort, wo sie in der Ladeblende
+# lagen; der Satz beginnt unter der Zierleiste und endet bei gewöhnlicher Schrift über dem Bild (der Platz ist von Anfang an frei,
+# auch für drei Zeilen).
 # Nicht geprüft: das Handy selbst (sichere Fläche von Android), die Steuerung des Spiels (hier eine leere Ebene), der Einmess-Schirm
-# beim ersten Start, und ob der Satz bei großer Schrift ins Bild reicht (wird nur gemeldet, Zeile „MELDET“).
+# beim ersten Start. Bei großer Schrift des Handys reicht der Satz ins Bild: das wird nur gemeldet (Zeile „MELDET“).
 # Zeile „LADEBILDFEST n Fehler, …“, Exit 1 bei Fehler. Aufruf im Ordner godot: --headless -s res://tests/ladebild_fest.gd
 
 const SCHIRME := [Vector2i(1080, 2340), Vector2i(1080, 2520), Vector2i(1080, 1920)]   # wie das Handy des Chefs, höher, gedrungener (dort wird die Fläche breiter: 1316 × 2340)
-const LAGEN := [[0.0, 1.0], [120.0, 1.0], [120.0, 1.3]]   # Kamerarand, Schriftfaktor
+const LAGEN := [[0.0, 1.0], [60.0, 1.0], [120.0, 1.0], [120.0, 1.3]]   # Kamerarand, Schriftfaktor
 const BILDER_ORTSBLENDE := 20
 const GENAU := 0.5
 var fehler := 0
@@ -100,6 +101,9 @@ func _lauf() -> void:
 						_pruef(false, "%s: Satz fehlt oder beginnt über der Zierleiste (%s)" % [fall, nach[3]])
 						gemeldet = true
 					elif i == BILDER_ORTSBLENDE - 1 and nach[3].end.y > nach[2].position.y:
+						if is_equal_approx(lage[1], 1.0):
+							_pruef(false, "%s: Satz reicht bis %.0f, das Bild beginnt bei %.0f" % [fall, nach[3].end.y, nach[2].position.y])
+							continue
 						print("MELDET %s: Satz reicht bis %.0f, das Bild beginnt bei %.0f" % [fall, nach[3].end.y, nach[2].position.y])
 						meldet += 1
 				faelle += 1
