@@ -27,6 +27,7 @@ const Probe = preload("res://kampf/probe.gd")
 const Mars = preload("res://regeln/mars.gd")
 const Arena = preload("res://regeln/arena.gd")
 const FPS := 30.0
+const RECHNEN_MAX_MS := 60000     # so lange dürfen die Regeln am Stück rechnen, wie dreh_2065 (_takt_warten); länger ist ein FEHLER
 const RUHE_S := 8.0       # 2046: so lange wartet die Flanke, bis der Wolf nach der Ansage steht (DESIGN-GEGNER.md 5)
 const RUHE := 0.05        # m/s: darunter steht er (wie tausch_1041)
 const DREH_MAX := 30.0     # Rumpf bis so weit neben dem Ziel gilt als zum Ziel gedreht (Ruhe halb seitlich: 12°)
@@ -36,6 +37,7 @@ var fehler := 0
 var geprueft := 0
 var ankuenfte := 0
 var arten_ges := {}     # gemessene Arten (figur.art)
+var leer_max := 0      # längster Leerlauf am Stück in ms, zum Vergleich mit RECHNEN_MAX_MS (Auskunft)
 
 
 func _initialize() -> void:
@@ -90,10 +92,26 @@ func _lauf() -> void:
 			var r := await _durchgang(g)
 			zurueck_ges += r[1]
 			print("Durchgang %d %s: %d Bisse, %d danach zurück in die Aufstellung, %d Ankünfte" % [durchgang + 1, g, r[0], r[1], r[2]])
+		if is_instance_valid(kf):
+			kf.queue_free()
+		kf = null
 		p.queue_free()
 		await process_frame
-	print("DREH1072 Seed %s: %d Fehler bei %d Ankünften (%d Arten in %d Probekämpfen); %d Ansagen, %d Bisse ohne Platz am Gegner (nur Auskunft)" % [s, fehler, ankuenfte, arten_ges.size(), arten.size(), geprueft, zurueck_ges])
+	print("DREH1072 Seed %s: %d Fehler bei %d Ankünften (%d Arten in %d Probekämpfen); %d Ansagen, %d Bisse ohne Platz am Gegner (nur Auskunft); längster Leerlauf %.1f s" % [s, fehler, ankuenfte, arten_ges.size(), arten.size(), geprueft, zurueck_ges, leer_max / 1000.0])
 	quit(fehler)
+
+
+func _beats_leer() -> bool:
+	kf.beats_lock.lock()
+	var leer: bool = kf.beats.is_empty()
+	kf.beats_lock.unlock()
+	return leer
+
+
+## Leerlauf: das Bild hat alles gezeigt, und nur der Hintergrundfaden der Regeln rechnet (kampfort.worker, echte Zeit). Solche Bilder
+## zählen nicht als Spielzeit, sonst prüft der Test auf einem schnellen Rechner weniger Kampf. beats nur unter der Sperre lesen
+func _leerlauf() -> bool:
+	return _beats_leer() and kf.busy and not kf.playing and not kf.ring_open and kf.worker != null and kf.worker.is_alive()
 
 
 ## Ein Kampf bis zum Ende oder SEKUNDEN: prüft die Drehung je Ansage am eigenen Platz und zählt Bisse, nach denen der Wolf nicht am
@@ -110,11 +128,25 @@ func _durchgang(g: String) -> Array:
 	var vor := {}      # Kennung -> Platz im vorigen Bild
 	var hatte := {}    # 2065: Kennungen mit Ansage in der vorigen Meldung; seit kampfort das Ziel über die Meldung ohne Ansage
 	                   # hält, ist eine neue Ansage auf dasselbe Ziel kein Zielwechsel mehr, sie zählt trotzdem neu
-	var n := 0
+	var n := 0     # jedes Bild (alle Zeitmarken)
+	var spiel := 0     # Bilder ohne Leerlauf, bis SEKUNDEN
+	var leer_ab := -1
 	var ring_seit := -1
-	while n < int(FPS) * int(_env("SEKUNDEN", "120")):
+	while spiel < int(FPS) * int(_env("SEKUNDEN", "120")):
 		await process_frame
 		n += 1
+		if _leerlauf():
+			if leer_ab < 0:
+				leer_ab = Time.get_ticks_msec()
+			var leer_ms := Time.get_ticks_msec() - leer_ab
+			leer_max = maxi(leer_max, leer_ms)
+			if leer_ms > RECHNEN_MAX_MS:
+				fehler += 1
+				print("FEHLER 1072 %s: die Regeln rechnen länger als %d s" % [g, RECHNEN_MAX_MS / 1000])
+				break
+		else:
+			leer_ab = -1
+			spiel += 1
 		if not is_same(kf.shown, letzte) and kf.shown is Dictionary:
 			letzte = kf.shown
 			var jetzt: Dictionary = kf.shown.get("intents", {})
@@ -142,7 +174,7 @@ func _durchgang(g: String) -> Array:
 				if rand > kf.KONTAKT_M * fb._scale():
 					zurueck += 1
 					print("ZURUECK 1072: %s %.1f s, nach dem Biss %.2f m vom nächsten Gegner" % [id, n / FPS, rand])
-		if kf.mars.outcome != "ONGOING" and not kf.busy and not kf.playing and kf.beats.is_empty():
+		if kf.mars.outcome != "ONGOING" and not kf.busy and not kf.playing and _beats_leer():
 			break
 		if kf.ring_open:
 			if ring_seit < 0:
@@ -151,7 +183,7 @@ func _durchgang(g: String) -> Array:
 				kf._answer_ring(Mars.GOOD)
 		else:
 			ring_seit = -1
-		if not kf.busy and not kf.playing and kf.beats.is_empty() and kf.mars.outcome == "ONGOING" and kf.mars.pilot_next():
+		if not kf.busy and not kf.playing and _beats_leer() and kf.mars.outcome == "ONGOING" and kf.mars.pilot_next():
 			kf.go_on()
 		for id in kf.figures:
 			var f = kf.figures[id]
@@ -257,8 +289,9 @@ func _ankunft(g: String, id, f, d: Vector2, an: Dictionary, n: int) -> void:
 		st.gegner = ziel
 	if n < st.ab:
 		return
-	if f.bedroht():     # 900: das Ziel eines Hiebs dreht sich nicht
+	if f.bedroht():     # 900: das Ziel eines Hiebs dreht sich nicht; danach wieder eine Sekunde zum Drehen (wie 438)
 		st.bedroht += 1
+		st.ab = maxi(st.ab, n + int(FPS))
 		return
 	# Chef 07.12., 21:47 (über Sokrates, Regel 438: figur.gd _face_sanft „nur, wenn der Rumpf dabei frei bleibt, auch gegen die Bahnen der
 	# Laufenden“): stößt die Drehung in Ruhe an eine andere Figur (figur.dreh_gesperrt_bild in diesem oder dem vorigen Bild), zählt das

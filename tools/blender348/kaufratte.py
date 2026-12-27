@@ -207,11 +207,19 @@ def welt_netz(obs, frame):
 HAUT_KNOCHEN = ('tail', 'hand', 'finger', 'foot', 'toe')
 
 
-def _zwei_knochen(H1, A, H0, K0):
-    """Knie für Hüfte H1 und Ziel A (Längen und Beugeebene wie in der Quelle H0, K0, A)."""
+def _zwei_knochen(H1, A, H0, K0, n_ref=None):
+    """Knie für Hüfte H1 und Ziel A (Längen und Beugeebene wie in der Quelle H0, K0, A).
+    M12: n_ref (anatomische Beugeachse aus der Ruhelage im Rumpfraum) hält die Beugeseite über Streckung und volles Einknicken stetig."""
     l1, l2 = (K0 - H0).length, (A - K0).length
-    D = A - H1; dist = min(max(D.length, 1e-6), (l1 + l2) * 0.999); Dn = D.normalized()
+    D = A - H1
+    d_min = max(abs(l1 - l2) + 1e-3, 1e-6)
+    dist = min(max(D.length, d_min), (l1 + l2) * 0.999)
+    Dn = D.normalized() if D.length > 1e-6 else Vector((0, -1, 0))
     a = (l1 * l1 - l2 * l2 + dist * dist) / (2 * dist); h = math.sqrt(max(l1 * l1 - a * a, 0.0))
+    if n_ref is not None:
+        np_ = n_ref - Dn * n_ref.dot(Dn)
+        if np_.length >= 1e-5:
+            return H1 + Dn * a + np_.normalized().cross(Dn) * h
     n = (A - H0).cross(K0 - H0)
     if n.length < 1e-9: return K0 - H0 + H1
     n.normalize()
@@ -219,10 +227,21 @@ def _zwei_knochen(H1, A, H0, K0):
     return H1 + Dn * a + n.cross(Dn) * h * seite
 
 
+def _knochen_basis(e1, e3):
+    """Verwindungsfreie Orthonormalbasis aus Knochenrichtung e1 und Scharnierachse e3."""
+    e1 = e1.normalized()
+    e3p = e3 - e1 * e3.dot(e1)
+    if e3p.length < 1e-5:
+        fallback = Vector((1, 0, 0)) if abs(e1.x) < 0.8 else Vector((0, 0, 1))
+        e3p = fallback - e1 * fallback.dot(e1)
+    e3 = e3p.normalized()
+    return Matrix((e1, e3.cross(e1), e3)).transposed()
+
+
 def ducken(rig, a, tiefe, nicken, beine_aus=None):
     """Chef 26.10., 20:01 „Haltung tiefer, geduckter“: in jeder Bewegung Rumpf (Biped-Wurzel) um `tiefe` m tiefer, Hals um
     `nicken` Grad gehoben (Kopf lauert nach vorn statt zu fressen); Pfoten bleiben, wo sie waren: Ober-/Unterschenkel bzw.
-    Ober-/Unterarm neu gebeugt (zwei Knochen, Beugeebene der Quelle), Mittelfuß und Pfote in ihrer Lage aus der Quelle.
+    Ober-/Unterarm neu gebeugt (zwei Knochen, verwindungsfreie Basis auf der anatomischen Beugeachse), Mittelfuß und Pfote in ihrer Lage aus der Quelle.
     Blenders IK geht hier nicht: die Biped-Knochen zeigen nicht auf ihr Kind (Oberschenkelspitze vorn am Bauch).
     Liegt der Rumpf (Tod, Sturz), läuft das Ducken aus: voll ab 0,40 m Beckenhöhe, keines unter 0,15 m (sonst sänke er ein).
     beine_aus (Restrunde): Beine und Pfoten aus dieser Bewegung statt aus `a` (verstärkter Rumpf, Pfoten bleiben stehen)."""
@@ -231,16 +250,29 @@ def ducken(rig, a, tiefe, nicken, beine_aus=None):
     a0, a1 = int(a.frame_range[0]), int(a.frame_range[1])
     W = rig.matrix_world; W3i = W.to_3x3().inverted()
     unten = W3i @ Vector((0, 0, -1)); quer = (W3i @ Vector((1, 0, 0))).normalized()
-    pb = rig.pose.bones; vl = bpy.context.view_layer
+    pb = rig.pose.bones; vl = bpy.context.view_layer; db = rig.data.bones
     com, hals = pb[B.strip()], pb[B + 'Neck']
-    # (oben, Mitte, unten, Pfote): Hüfte-Knie-Sprunggelenk mit Mittelfuß und Fuß; Schulter-Ellbogen-Handgelenk mit Hand
-    beine = [(B + s + ' Thigh', B + s + ' Calf', B + s + ' HorseLink', B + s + ' Foot') for s in ('L', 'R')] + \
-            [(B + s + ' UpperArm', B + s + ' Forearm', B + s + ' Hand', None) for s in ('L', 'R')]
-    alle = {n for b in beine for n in b if n}
-    quelle, fak = {}, {}
+    # (oben, Mitte, unten, Pfote, Rumpfknochen für anatomische Beugeachse): Hinterläufe an Pelvis, Vorderläufe an Spine1
+    beine = [(B + s + ' Thigh', B + s + ' Calf', B + s + ' HorseLink', B + s + ' Foot', B + 'Pelvis') for s in ('L', 'R')] + \
+            [(B + s + ' UpperArm', B + s + ' Forearm', B + s + ' Hand', None, B + 'Spine1') for s in ('L', 'R')]
+    alle = {n for b in beine for n in b[:4] if n}
+    ruempfe = {b[4] for b in beine if b[4] in pb}
+    n_loc, basis_loc = {}, {}
+    for o, m, u, _, rp in beine:
+        if rp not in db: continue
+        ax = (db[u].head_local - db[o].head_local).cross(db[m].head_local - db[o].head_local)
+        if ax.length <= 1e-6: continue
+        ax.normalize()
+        n_loc[o] = db[rp].matrix_local.to_3x3().normalized().inverted() @ ax
+        ro = db[o].matrix_local.to_3x3().normalized()
+        rm = db[m].matrix_local.to_3x3().normalized()
+        basis_loc[o] = _knochen_basis(ro.inverted() @ (db[m].head_local - db[o].head_local), ro.inverted() @ ax).inverted()
+        basis_loc[m] = _knochen_basis(rm.inverted() @ (db[u].head_local - db[m].head_local), rm.inverted() @ ax).inverted()
+    quelle, rumpf, fak = {}, {}, {}
     for f in range(a0, a1 + 1):
         bpy.context.scene.frame_set(f)
         quelle[f] = {n: pb[n].matrix.copy() for n in alle | {com.name, hals.name}}
+        rumpf[f] = {n: pb[n].matrix.to_3x3().normalized() for n in ruempfe}
         fak[f] = min(1.0, max(0.0, ((W @ pb[B + 'Pelvis'].head).z - 0.15) / 0.25))
     if beine_aus is not None:
         rig.animation_data.action = beine_aus
@@ -254,19 +286,29 @@ def ducken(rig, a, tiefe, nicken, beine_aus=None):
     for f in range(a0, a1 + 1):
         bpy.context.scene.frame_set(f)
         q, k = quelle[f], fak[f]
-        h = q[hals.name].to_translation()
-        hals.matrix = Matrix.Translation(h) @ Matrix.Rotation(math.radians(nicken) * k, 4, quer) @ Matrix.Translation(-h) @ q[hals.name]
+        # M12 (Hocke 8,64 cm Hals-Sprung): erst com setzen und aktualisieren, dann Hals an seinem neuen Ursprung drehen
         com.matrix = Matrix.Translation(unten * (tiefe * k)) @ q[com.name]     # unten: Welt-Meter in Skelett-Einheiten
         vl.update()
-        for o, m, u, p in beine:
+        h = pb[hals.name].head.copy()
+        hals.matrix = Matrix.Translation(h) @ Matrix.Rotation(math.radians(nicken) * k, 4, quer) @ q[hals.name].to_3x3().to_4x4()
+        vl.update()
+        for o, m, u, p, rp in beine:
             H0, K0, A0 = (q[n].to_translation() for n in (o, m, u))
             H1 = pb[o].head.copy()
-            K1 = _zwei_knochen(H1, A0, H0, K0)
-            r = (K0 - H0).rotation_difference(K1 - H1).to_matrix().to_4x4()
-            pb[o].matrix = Matrix.Translation(H1) @ r @ Matrix.Translation(-H0) @ q[o]; vl.update()
-            Ak = pb[u].head.copy()
-            r = (Ak - K1).rotation_difference(A0 - K1).to_matrix().to_4x4()
-            pb[m].matrix = Matrix.Translation(K1) @ r @ Matrix.Translation(-K1) @ pb[m].matrix; vl.update()
+            n_ref = (rumpf[f][rp] @ n_loc[o]).normalized() if o in n_loc and rp in rumpf[f] else None
+            K1 = _zwei_knochen(H1, A0, H0, K0, n_ref)
+            if n_ref is not None and o in basis_loc and m in basis_loc:
+                # M12: verwindungsfreie Scharnierbasis direkt aus n_ref (kollabiert nicht bei voll eingeknicktem Bein)
+                R_o = _knochen_basis(K1 - H1, n_ref) @ basis_loc[o]
+                pb[o].matrix = Matrix.Translation(H1) @ R_o.to_4x4(); vl.update()
+                R_m = _knochen_basis(A0 - K1, n_ref) @ basis_loc[m]
+                pb[m].matrix = Matrix.Translation(K1) @ R_m.to_4x4(); vl.update()
+            else:
+                r = (K0 - H0).rotation_difference(K1 - H1).to_matrix().to_4x4()
+                pb[o].matrix = Matrix.Translation(H1) @ r @ Matrix.Translation(-H0) @ q[o]; vl.update()
+                Ak = pb[u].head.copy()
+                r = (Ak - K1).rotation_difference(A0 - K1).to_matrix().to_4x4()
+                pb[m].matrix = Matrix.Translation(K1) @ r @ Matrix.Translation(-K1) @ pb[m].matrix; vl.update()
             for n in (u, p):
                 if n: pb[n].matrix = q[n]; vl.update()
             Pf = pb[p or u].head
@@ -1001,6 +1043,8 @@ def baue(fell):
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_animations=True, export_skins=True,
                               export_animation_mode='NLA_TRACKS', export_yup=True, export_apply=False, export_image_format='JPEG',
                               export_jpeg_quality=88)
+    from glbquat import quat_stetig
+    quat_stetig(path)
     print('SEKUNDEN_BAU', round(time.time() - T0, 1))   # Cäsar 13.12.: Bauzeit ins Log, nicht in die Datei (Gegenprobe Lauf 49041736463)
     print('GLB', path, os.path.getsize(path), INFO)
     return INFO

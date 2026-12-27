@@ -8,10 +8,11 @@
 #   4 Haut grabgrau, fahl oder erdbraun, nicht glänzend; Fleischreste gedämpft, kein Gedärm; drei Kits am Umriss verschieden
 #     (Lumpen; Leichenhemd; rostiges Kettenhemd), immer Krallen statt Waffe (MonsterKit.kt zombie: Lumpen, Lederwams, Kettenhemd)
 #   5 vorgebeugt, Arme hängen, Kopf vorgestoßen (Stehen idle1, Gehen walk2 des Kaufs: gemessen am weitesten vorgebeugt)
-# Bemalung wie bei den Kauftieren: aus dem Kaufbild nur die Helligkeit, Farben sind unsere; das Leuchtbild bleibt weg.
-# Die Kits sind Hüllen aus dem Körpernetz selbst (Flächen der Rumpf-, Becken-, Arm- und Schenkelknochen, längs der Normalen
-# nach außen gesetzt, Saum zerrissen): sie biegen sich mit denselben Knochen, kein eigenes Gerüst.
-# Der Kauf läuft auf der Stelle (keine _RM-Dateien): Wurzelweg aus dem Tempo der Füße am Boden (wie kauftier.py).
+# 506 Wiedergänger — Paket B: Statt aufgeblasener Körper-Duplikat-Hülle (Z-Fighting an den Beinen bei lumpen, Rost-Strampelanzug
+# bei kette) echte Quaternius-Kleidungsteile (CC0, Modular Character Outfits - Fantasy[Source]) passgenau per Gelenk-Frame-LBS +
+# BVHTree-Abstand auf das Evil-Undead-Gerüst gelegt, mit echtem Stoff-Relief über relief.json (peasant/knight).
+# Die Kits bleiben am Umriss klar verschieden: Lumpen (nur zerfetzte Hose, Rippen frei); Leichenhemd (zerrissenes Hemd + Hose);
+# Kettenhemd (verwitterter dunkler Waffenrock/Kettenhemd + Hose). Immer Krallen statt Waffe, 100 % matt.
 # Aufruf: KAUF=<ordner> OUT=<ordner> [KIT=lumpen] python -I kaufuntoter.py  ->  <OUT>/zombie-<kit>.glb, zombie-info.json
 import os, sys, glob, json, math, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -21,6 +22,7 @@ import bpy
 import bmesh
 import numpy as np
 from mathutils import Vector, Matrix
+from mathutils.bvhtree import BVHTree
 from kaufratte import lin, srgb, tris, aktion_von, weg as entferne, slot, welt_netz, importiere
 from kaufspinne import male_lage
 
@@ -39,14 +41,96 @@ UMBENENNEN = {'neck_01': 'hals', 'head': 'kopf'}     # kopfdreh.gd
 # Liste 4: drei Kits am Umriss verschieden; Hautton je Kit (Liste 4: grabgrau, fahl, erdbraun); Statur je Kit (Liste 1)
 # huelle: (Knochenteile, Anteil längs des Knochens von–bis) je Teil; dicke m nach außen; loecher Anteil Flächen, die fehlen
 KITS = {
-    # Bild 11:51 (eigene Prüfung): Kits kaum zu unterscheiden; Hüllen dicker, Stoff dunkler gegen die Haut, Lumpen mit Fetzen über Brust
-    'lumpen': {'haut': (0x6C685E, 0x262420), 'statur': 'schlank', 'stoff': 0x2E2820, 'dicke': 0.018, 'loecher': 0.30,
-               'huelle': {'pelvis': (0, 1), 'thigh': (0, 0.45), 'spine_01': (0, 1), 'spine_02': (0, 0.6)}, 'saum': 0.10},
-    'hemd': {'haut': (0x9C9486, 0x3A342C), 'statur': 'mittel', 'stoff': 0x5E564A, 'dicke': 0.024, 'loecher': 0.06,
-             'huelle': {'pelvis': (0, 1), 'spine': (0, 1), 'clavicle': (0, 1), 'upperarm': (0, 0.75), 'thigh': (0, 0.8)}, 'saum': 0.12},
-    'kette': {'haut': (0x5E4C3A, 0x221A12), 'statur': 'kraeftig', 'stoff': 0x3C3A38, 'dicke': 0.03, 'loecher': 0.02,
-              'huelle': {'pelvis': (0, 1), 'spine': (0, 1), 'clavicle': (0, 1), 'upperarm': (0, 0.5), 'thigh': (0, 0.4)}, 'saum': 0.05,
-              'rost': True},
+    # Paket B v3.1: echte Quaternius-Kleidungsteile (CC0), deutlich zerschlissener (Grabkleidung, asymmetrisch, Löcher, ausgefranste Säume,
+    # modrig/fleckig/verblichen, 100 % matt, kein abgesoffenes Schwarz); flache Schultern (kette) & Gelenkachsen aus v2 unverändert.
+    'lumpen': {
+        'haut': (0x6C685E, 0x262420), 'statur': 'schlank', 'stoff': 0x2E2820, 'dicke': 0.018, 'loecher': 0.30,
+        'huelle': {'pelvis': (0, 1), 'thigh': (0, 0.45), 'spine_01': (0, 1), 'spine_02': (0, 0.6)}, 'saum': 0.10,
+        'teile': [
+            dict(gltf='Male_Peasant_Legs.gltf', tag='peasant', tex='T_Peasant_BaseColor.png', modus='lumpen',
+                 tris=1350, abstand=0.015, rad=0.77, min_z_q=0.45, max_x_arm=0.99, zerfetzt=True, subdiv_len=0.034,
+                 hose_saum_l=0.70, hose_saum_r=0.46, hose_zack=0.098, hose_risse=True, riss_seed=0,
+                 hose_loecher=[
+                     ('r', 'f', 0.62, 0.008, 0.060, 0.066, 0.3),
+                     ('l', 'f', 0.78, 0.030, 0.056, 0.052, 1.4),
+                     ('r', 'b', 0.61, 0.012, 0.052, 0.064, 0.9),
+                     ('l', 'b', 0.78, 0.022, 0.048, 0.048, 2.7),
+                 ],
+                 hose_schlitze=[
+                     ('r', -0.95, 0.19, 0.042),
+                     ('r', 2.15, 0.18, 0.038),
+                     ('l', 0.85, 0.12, 0.042),
+                 ]),
+        ],
+    },
+    'hemd': {
+        'haut': (0x9C9486, 0x3A342C), 'statur': 'mittel', 'stoff': 0x5E564A, 'dicke': 0.024, 'loecher': 0.06,
+        'huelle': {'pelvis': (0, 1), 'spine': (0, 1), 'clavicle': (0, 1), 'upperarm': (0, 0.75), 'thigh': (0, 0.8)}, 'saum': 0.12,
+        'teile': [
+            dict(gltf='Male_Peasant_Legs.gltf', tag='peasant', tex='T_Peasant_2_BaseColor.png', modus='hemd_hose',
+                 tris=890, abstand=0.015, rad=0.78, min_z_q=0.48, max_x_arm=0.99, zerfetzt=True, subdiv_len=0.034,
+                 hose_saum_l=0.44, hose_saum_r=0.69, hose_zack=0.095, hose_risse=True, riss_seed=1,
+                 hose_loecher=[
+                     ('l', 'f', 0.59, -0.004, 0.062, 0.072, 0.8),
+                     ('r', 'f', 0.76, -0.026, 0.052, 0.048, 0.4),
+                     ('l', 'b', 0.56, 0.008, 0.052, 0.062, 1.5),
+                     ('r', 'b', 0.76, -0.018, 0.048, 0.046, 2.9),
+                 ],
+                 hose_schlitze=[
+                     ('l', 0.95, 0.19, 0.042),
+                     ('l', -2.15, 0.17, 0.038),
+                     ('r', -0.90, 0.12, 0.040),
+                 ]),
+            dict(gltf='Male_Peasant_Body.gltf', tag='peasant', tex='T_Peasant_3_BaseColor.png', modus='hemd_ober',
+                 tris=1180, abstand=0.036, min_z_q=0.99, max_x_arm=0.39, zerfetzt=True, subdiv_len=0.032,
+                 asym_arm_l=0.225, asym_arm_r=0.365, hem_tilt=0.082, hem_amp=0.068, hem_seed=1,
+                 ober_loecher=[
+                     ('f', 0.068, 1.275, 0.068, 0.068, 0.4),
+                     ('f', -0.082, 1.135, 0.058, 0.050, 1.7),
+                     ('f', -0.255, 1.430, 0.048, 0.046, 2.3),
+                     ('b', -0.055, 1.310, 0.066, 0.064, 0.9),
+                     ('b', 0.072, 1.140, 0.054, 0.052, 2.1),
+                 ],
+                 ober_schlitze=[
+                     (-0.02, 0.11, 0.032, 'f'),
+                     (0.11, 0.10, 0.030, 'b'),
+                 ]),
+        ],
+    },
+    'kette': {
+        'haut': (0x5E4C3A, 0x221A12), 'statur': 'kraeftig', 'stoff': 0x3C3A38, 'dicke': 0.03, 'loecher': 0.02,
+        'huelle': {'pelvis': (0, 1), 'spine': (0, 1), 'clavicle': (0, 1), 'upperarm': (0, 0.5), 'thigh': (0, 0.4)}, 'saum': 0.05,
+        'rost': True,
+        'teile': [
+            dict(gltf='Male_Peasant_Legs.gltf', tag='peasant', tex='T_Peasant_BaseColor.png', modus='kette_hose',
+                 tris=890, abstand=0.015, rad=0.79, min_z_q=0.45, max_x_arm=0.99, zerfetzt=True, subdiv_len=0.034,
+                 hose_saum_l=0.67, hose_saum_r=0.45, hose_zack=0.098, hose_risse=True, riss_seed=2,
+                 hose_loecher=[
+                     ('r', 'f', 0.62, 0.004, 0.062, 0.068, 1.1),
+                     ('l', 'f', 0.76, 0.026, 0.054, 0.050, 0.6),
+                     ('r', 'b', 0.60, -0.008, 0.054, 0.062, 0.5),
+                     ('l', 'b', 0.77, 0.018, 0.046, 0.046, 1.8),
+                 ],
+                 hose_schlitze=[
+                     ('r', -1.05, 0.18, 0.042),
+                     ('r', 2.05, 0.17, 0.038),
+                     ('l', 1.15, 0.12, 0.040),
+                 ]),
+            dict(gltf='Male_Knight_Body_Cloth.gltf', tag='knight', tex='T_Knight_BaseColor.png', modus='kette_ober',
+                 tris=1160, abstand=0.025, min_z_q=1.08, max_x_arm=0.21, zerfetzt=True, shoulder_fit=True, subdiv_len=0.030,
+                 hem_tilt=-0.068, hem_amp=0.066, hem_seed=2,
+                 ober_loecher=[
+                     ('f', -0.058, 1.265, 0.064, 0.062, 0.7),
+                     ('f', 0.088, 1.165, 0.052, 0.052, 1.9),
+                     ('b', 0.058, 1.285, 0.062, 0.060, 1.2),
+                     ('b', -0.065, 1.175, 0.050, 0.050, 2.6),
+                 ],
+                 ober_schlitze=[
+                     (0.02, 0.10, 0.034, 'f'),
+                     (0.08, 0.09, 0.034, 'b'),
+                 ]),
+        ],
+    },
 }
 STATUR = {'schlank': (0.88, 1.80), 'mittel': (1.0, 1.75), 'kraeftig': (1.12, 1.71)}     # (Dicke, Scheitel aufrecht m)
 FLEISCH, ERDE, NAGEL = 0x4A2C26, 0x3A2E20, 0x141210
@@ -190,9 +274,586 @@ def duenn(o, ziel):
     return vorher, tris([o])
 
 
+BONE_KIND = {
+    'pelvis': 'spine_01', 'spine_01': 'spine_02', 'spine_02': 'spine_03', 'spine_03': 'neck_01', 'neck_01': 'head',
+    'thigh_l': 'calf_l', 'calf_l': 'foot_l', 'foot_l': 'ball_l',
+    'thigh_r': 'calf_r', 'calf_r': 'foot_r', 'foot_r': 'ball_r',
+    'clavicle_l': 'upperarm_l', 'upperarm_l': 'lowerarm_l', 'lowerarm_l': 'hand_l',
+    'clavicle_r': 'upperarm_r', 'upperarm_r': 'lowerarm_r', 'lowerarm_r': 'hand_r',
+}
+
+
+def knochen_ende(rig, b):
+    """Echtes Knochenende (Ruhelage) über den anatomischen Kindknochen (Evil Undead hat waagerechte tail_local!)."""
+    ziel_n = BONE_KIND.get(b.name)
+    if ziel_n:
+        kb = rig.data.bones.get(ziel_n)
+        if kb is not None:
+            return rig.matrix_world @ kb.head_local
+    if len(b.children) == 1:
+        return rig.matrix_world @ b.children[0].head_local
+    return rig.matrix_world @ b.tail_local
+
+
+def _quaternius_datei(dateiname):
+    """Findet CC0-Quaternius-Datei per os.walk (sicher gegen `[Source]`-Klammern in Ordnernamen)."""
+    for wurzel in (KAUF, os.environ.get('CC0', '')):
+        if not wurzel or not os.path.isdir(wurzel):
+            continue
+        for root, _, files in os.walk(wurzel):
+            if dateiname in files:
+                return os.path.join(root, dateiname)
+    return None
+
+
+def kleid_bild(src_png, modus, kit_name):
+    """Verwitterte, 100 % matte Quaternius-Stoff-/Leder-/Rüstungstextur auf Original-UV (passt exakt zu relief.json).
+    Paket B Pass 2: Helligkeit für Forward Mobile klar lesbar (kein Schwarz-Brei), kein helles Kreuz/Tabard auf kette,
+    kein Ausbluten leerer heller UV-Ränder."""
+    a_s = bild(src_png)
+    a = np.where(a_s <= 0.04045, a_s / 12.92, ((a_s + 0.055) / 1.055) ** 2.4)
+    lum = a.mean(2, keepdims=True)
+    # Helle leere Hintergrundflächen im Quaternius-Atlas auf Stoff-Mittelwert dämpfen (verhindert helle Nahtlinien!)
+    sat = (a.max(2, keepdims=True) - a.min(2, keepdims=True))
+    # Detail-Modulation um den Median (0.6..1.4)
+    med = max(float(np.median(lum[lum > 0.005])), 0.01)
+    rel = np.clip((lum / med) ** 0.55, 0.55, 1.45)
+    def _schmutz_stoff(base_rgb, moder_hex, schimmel_hex, fleck_hex, staub_hex, stark=0.58, blut_stark=0.0):
+        # Große organische Grab-/Moder-/Schimmelflecken (kein Leopard-Rauschen!), Laufstreifen & Leinenwebstruktur (100 % matt)
+        from PIL import Image, ImageFilter
+        fl_big = np.clip((rauschen(4, 9.0) - 0.38) * 2.1, 0, 1)[..., None] * stark
+        fl_med = np.clip((rauschen(7, 4.5) - 0.48) * 2.2, 0, 1)[..., None] * (stark * 0.58)
+        mold = np.clip((rauschen(6, 5.5) - 0.52) * 2.4, 0, 1)[..., None] * (stark * 0.48)
+        r_st = RNG.random((TEX // 40, TEX // 4)).astype(np.float32)
+        st = np.asarray(Image.fromarray((r_st * 255).astype(np.uint8)).resize((TEX, TEX), Image.BICUBIC).filter(ImageFilter.GaussianBlur(1.8)), np.float32) / 255.0
+        st_m = np.clip((st - 0.46) * 2.2, 0, 1)[..., None] * 0.36
+        dust = np.clip((rauschen(8, 5.5) - 0.54) * 2.4, 0, 1)[..., None] * 0.34
+        wy, wx = np.mgrid[0:TEX, 0:TEX]
+        weave = 0.90 + 0.10 * (np.sin(wx * 1.45) * 0.5 + np.sin(wy * 1.55) * 0.5)[..., None]
+        out = base_rgb * (1.0 - fl_big) + np.array(lin(moder_hex)) * (0.68 + 0.42 * rel) * fl_big
+        out = out * (1.0 - mold) + np.array(lin(schimmel_hex)) * (0.72 + 0.38 * rel) * mold
+        out = out * (1.0 - fl_med) + np.array(lin(fleck_hex)) * (0.60 + 0.40 * rel) * fl_med
+        out = out * (1.0 - st_m) + np.array(lin(moder_hex)) * (0.58 + 0.32 * rel) * st_m
+        out = out * (1.0 - dust) + np.array(lin(staub_hex)) * rel * dust
+        if blut_stark > 0.0:
+            bl_m = np.clip((rauschen(6, 4.0) - 0.66) * 3.0, 0, 1)[..., None] * blut_stark
+            out = out * (1.0 - bl_m) + np.array(lin(0x4A261C)) * (0.62 + 0.38 * rel) * bl_m
+        return out * weave
+
+    if modus == 'lumpen':
+        grund = np.array(lin(0x74624E)) * np.clip((lum / med) ** 0.60, 0.58, 1.38)
+        warm = np.where(a[..., 0:1] > a[..., 2:3] + 0.01, 1.0, 0.0)
+        b = _schmutz_stoff(grund * (0.88 + 0.24 * warm), 0x35271A, 0x3A3D2B, 0x241B13, 0x86755F, 0.62, 0.22)
+    elif modus == 'hemd_hose':
+        b = _schmutz_stoff(np.array(lin(0x64594B)) * rel, 0x32271D, 0x383B2B, 0x241D16, 0x7A6F5E, 0.60, 0.16)
+    elif modus == 'hemd_ober':
+        # Verblichenes, modrig-vergilbtes Leichenhemd (gut lesbar, nicht sauber, nicht abgesoffen!)
+        grund = np.array(lin(0x988E78)) * np.clip((lum / med) ** 0.50, 0.65, 1.28)
+        b = _schmutz_stoff(grund, 0x4B3E2E, 0x4E523A, 0x33291E, 0xA69C86, 0.56, 0.26)
+    elif modus == 'kette_hose':
+        b = _schmutz_stoff(np.array(lin(0x5E5850)) * rel, 0x32271D, 0x36392A, 0x221C16, 0x746C60, 0.60, 0.18)
+    elif modus == 'kette_ober':
+        from PIL import Image, ImageFilter
+        ring_yy, ring_xx = np.mgrid[0:TEX, 0:TEX]
+        # Feines, unregelmäßig gerostetes Kettengeflecht (kein grobes Karomuster!)
+        r1 = np.sin(ring_xx * 1.05) * np.sin(ring_yy * 1.05 + (ring_xx // 6) % 2 * 1.57)
+        r2 = np.cos(ring_xx * 1.05 + 0.9) * np.cos(ring_yy * 1.05 + ((ring_xx + 3) // 6) % 2 * 1.57)
+        ring = np.clip((r1 + r2) * 0.5 + 0.5, 0.0, 1.0)
+        ring_kontrast = 0.52 + 0.66 * (ring[..., None] ** 1.25)
+        falte = np.clip(0.88 + (rel - 1.0) * 0.22, 0.72, 1.18)
+        eisen = np.array(lin(0x64615B)) * falte * ring_kontrast
+        rost_m = np.clip((rauschen(5, 5.5) - 0.36) * 2.2, 0, 1)[..., None] * 0.76
+        rost_tief = np.clip((rauschen(9, 3.2) - 0.52) * 2.4, 0, 1)[..., None] * 0.54
+        rost_c = np.array(lin(0x7A3F20)) * falte * (0.60 + 0.54 * (ring[..., None] ** 1.15))
+        r_st = RNG.random((TEX // 40, TEX // 4)).astype(np.float32)
+        st = np.asarray(Image.fromarray((r_st * 255).astype(np.uint8)).resize((TEX, TEX), Image.BICUBIC).filter(ImageFilter.GaussianBlur(1.7)), np.float32) / 255.0
+        st_m = np.clip((st - 0.46) * 2.4, 0, 1)[..., None] * 0.36
+        b = eisen * (1.0 - rost_m) + rost_c * rost_m
+        b = b * (1.0 - rost_tief) + np.array(lin(0x432212)) * falte * rost_tief
+        b = b * (1.0 - st_m) + np.array(lin(0x321D13)) * falte * st_m
+        mold = np.clip((rauschen(6, 5.5) - 0.53) * 2.4, 0, 1)[..., None] * 0.36
+        b = b * (1.0 - mold) + np.array(lin(0x363A28)) * falte * mold
+        dreck = np.clip((rauschen(5, 6.0) - 0.46) * 2.1, 0, 1)[..., None] * 0.40
+        b = b * (1.0 - dreck) + np.array(lin(ERDE)) * falte * dreck
+    else:
+        b = a * 0.6
+    b *= (0.90 + 0.20 * rauschen(64, 0.7)[..., None])
+    return np.clip(srgb(b), 0, 1)
+
+
+def _knochen_frame(h, t):
+    """Orthonormaler Frame (rechts, vorn, längs) für Knochensegment h -> t (beide Rigs blicken -Y)."""
+    along = (t - h)
+    if along.length < 1e-5:
+        along = Vector((0, 0, 1))
+    else:
+        along = along.normalized()
+    ref_fwd = Vector((0, -1, 0))
+    fwd = ref_fwd - along * ref_fwd.dot(along)
+    if fwd.length < 0.2:
+        ref_fwd = Vector((0, 0, 1))
+        fwd = ref_fwd - along * ref_fwd.dot(along)
+    fwd.normalize()
+    right = fwd.cross(along).normalized()
+    fwd = along.cross(right).normalized()
+    return Matrix((right, fwd, along)).transposed()
+
+
+def _quaternius_kleid(rig, koerper, kit, kit_name):
+    """Passt echte Quaternius-Kleidungsteile (CC0) über LBS-Knochenframes + BVHTree-Abstand sauber auf den Wiedergänger."""
+    teile = []
+    # BVHTree des bereits skalierten (statur) Evil-Undead-Körpers in Weltkoordinaten
+    bm_k = bmesh.new()
+    bm_k.from_mesh(koerper.data)
+    bm_k.transform(koerper.matrix_world)
+    bm_k.normal_update()
+    bvh = BVHTree.FromBMesh(bm_k)
+    bm_k.free()
+
+    ur_map = {
+        'pelvis': 'pelvis', 'spine_01': 'spine_01', 'spine_02': 'spine_02', 'spine_03': 'spine_03',
+        'clavicle_l': 'clavicle_l', 'clavicle_r': 'clavicle_r',
+        'upperarm_l': 'upperarm_l', 'upperarm_r': 'upperarm_r',
+        'lowerarm_l': 'lowerarm_l', 'lowerarm_r': 'lowerarm_r',
+        'thigh_l': 'thigh_l', 'thigh_r': 'thigh_r',
+        'calf_l': 'calf_l', 'calf_r': 'calf_r',
+        'foot_l': 'foot_l', 'foot_r': 'foot_r',
+    }
+
+    for idx, spec in enumerate(kit['teile']):
+        gp = _quaternius_datei(spec['gltf'])
+        tp = _quaternius_datei(spec['tex'])
+        if not gp or not tp:
+            print('FEHLT Quaternius-Teil:', spec['gltf'], spec['tex'])
+            return None
+        vorher = {o.name for o in bpy.data.objects}
+        bpy.ops.import_scene.gltf(filepath=gp)
+        neu = [o for o in bpy.data.objects if o.name not in vorher]
+        qrig = next((o for o in neu if o.type == 'ARMATURE'), None)
+        qms = [o for o in neu if o.type == 'MESH' and o.name != 'Icosphere' and 'Belt_2' not in o.name]
+        # Bei mehreren Netzen nur das Hauptnetz nehmen (z. B. Male_Peasant_Legs, Male_Knight_Body_Cloth)
+        basis = spec['gltf'][:-5]
+        qm = next((o for o in qms if o.name == basis), qms[0])
+        for o in neu:
+            if o is not qm:
+                if o is not qrig:
+                    entferne([o])
+
+        # Frame-Paare q -> u je Knochen bauen
+        qM = qrig.matrix_world
+        uM = rig.matrix_world
+        xf = {}
+        for qb_n, ub_n in ur_map.items():
+            qb = qrig.data.bones.get(qb_n)
+            ub = rig.data.bones.get(ub_n)
+            if qb is None or ub is None:
+                continue
+            qh = qM @ qb.head_local
+            qt = knochen_ende(qrig, qb)
+            uh = uM @ ub.head_local
+            ut = knochen_ende(rig, ub)
+            qlen = max((qt - qh).length, 1e-4)
+            ulen = max((ut - uh).length, 1e-4)
+            qF = _knochen_frame(qh, qt)
+            uF = _knochen_frame(uh, ut)
+            # Radial etwas schlanker als Quaternius-Standardmensch, damit Lumpen am ausgemergelten Untoten sitzen; BVH schiebt sauber raus
+            rad = spec.get('rad', 0.88 if 'Body' in spec['gltf'] else 0.78)
+            S = Matrix.Diagonal((rad, rad, ulen / qlen, 1.0))
+            xf[qb_n] = Matrix.Translation(uh) @ uF.to_4x4() @ S @ qF.to_4x4().inverted() @ Matrix.Translation(-qh)
+
+        # In Quaternius-Raum trimmen (zerfetzte Beine unterhalb Knie / Ärmel über Ellbogen)
+        bpy.ops.object.select_all(action='DESELECT')
+        qm.select_set(True); bpy.context.view_layer.objects.active = qm
+        for mod in list(qm.modifiers):
+            if mod.type == 'ARMATURE':
+                qm.modifiers.remove(mod)
+        qm.parent = None
+        bpy.context.view_layer.update()
+        # Quaternius-Weltkoordinaten merken, offene glTF-UV-Nähte verschweißen (UVs pro Ecke bleiben erhalten!),
+        # lange Kanten vor dem Ausschneiden fein teilen (organische Risse statt grober Klötze), dann zerfetzen
+        bm = bmesh.new(); bm.from_mesh(qm.data)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+        sub_len = float(spec.get('subdiv_len', 0.0))
+        if sub_len > 0.0:
+            for _ in range(2):
+                lang_e = [e for e in bm.edges if e.calc_length() > sub_len]
+                if not lang_e:
+                    break
+                bmesh.ops.subdivide_edges(bm, edges=lang_e, cuts=1, use_grid_fill=True)
+        bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table()
+        Mw_q = qm.matrix_world
+        is_hose = bool(spec.get('hose_risse'))
+        rseed = int(spec.get('riss_seed', idx))
+        def rausch_q(p):
+            return (math.sin(p.x * 37.0 + rseed * 1.9 + 0.7) * math.cos(p.y * 29.0 + 1.1) + math.sin(p.x * 73.0 - p.y * 41.0 + p.z * 53.0) * 0.65) * 0.038
+        def loch_rausch(p, ph):
+            return (0.55 * math.sin(p.x * 49.0 + p.z * 61.0 + ph) + 0.35 * math.cos(p.y * 43.0 - p.z * 83.0 + ph * 1.7) + 0.25 * math.sin(p.x * 97.0 + p.z * 113.0 - ph)) * 0.28
+        weg = []
+        for f in bm.faces:
+            c = Mw_q @ f.calc_center_median()
+            if is_hose:
+                is_l = c.x >= 0.0
+                cx_leg = 0.091 if is_l else -0.091
+                ang = math.atan2(c.y - 0.036, c.x - cx_leg)
+                s_base = spec['hose_saum_l'] if is_l else spec['hose_saum_r']
+                zack = spec.get('hose_zack', 0.09)
+                ph = rseed * 2.1 + (0.0 if is_l else 1.7)
+                saum_z = s_base + zack * (
+                    0.50 * math.sin(ang * 3.0 + ph)
+                    + 0.38 * math.cos(ang * 5.0 - ph * 1.3)
+                    + 0.28 * math.sin(ang * 9.0 + ph * 0.7)
+                    + 0.16 * math.cos(ang * 13.0 - ph * 0.4)
+                )
+                if c.z < saum_z:
+                    weg.append(f); continue
+                slit_weg = False
+                for s_side, s_ang, s_len, s_w in spec.get('hose_schlitze', []):
+                    if (s_side == 'l') != is_l:
+                        continue
+                    w_ang = s_ang + 0.18 * math.sin(c.z * 28.0 + rseed * 1.3)
+                    da = abs((ang - w_ang + math.pi) % (2.0 * math.pi) - math.pi)
+                    w_eff = s_w * (1.0 + 0.35 * math.sin(c.z * 67.0 + rseed))
+                    if da < w_eff and c.z < min(0.83, saum_z + s_len):
+                        slit_weg = True; break
+                if slit_weg:
+                    weg.append(f); continue
+                hole_weg = False
+                for h_side, h_fb, hz, hx_off, hrx, hrz, hph in spec.get('hose_loecher', []):
+                    if (h_side == 'l') != is_l:
+                        continue
+                    if h_fb == 'f' and c.y >= 0.032:
+                        continue
+                    if h_fb == 'b' and c.y <= 0.032:
+                        continue
+                    dx = (c.x - (cx_leg + hx_off)) / hrx
+                    dz = (c.z - hz) / hrz
+                    if (dx * dx + dz * dz) < (1.0 + loch_rausch(c, hph)) and c.z < 0.85:
+                        hole_weg = True; break
+                if hole_weg:
+                    weg.append(f); continue
+            else:
+                zr = rausch_q(c) if spec.get('zerfetzt') else 0.0
+                hem_seed = int(spec.get('hem_seed', rseed))
+                ang_t = math.atan2(c.y - 0.025, c.x)
+                hem_tilt = float(spec.get('hem_tilt', 0.0))
+                hem_amp = float(spec.get('hem_amp', 0.04))
+                hem_wave = hem_amp * (
+                    0.50 * math.sin(ang_t * 3.0 + hem_seed * 1.7)
+                    + 0.36 * math.cos(ang_t * 5.0 - hem_seed * 1.1)
+                    + 0.28 * math.sin(ang_t * 9.0 + hem_seed * 0.5)
+                    + 0.16 * math.cos(ang_t * 13.0 + hem_seed * 2.3)
+                )
+                saum_t = spec['min_z_q'] + hem_tilt * max(-1.0, min(1.0, c.x / 0.15)) + hem_wave
+                if c.z < saum_t:
+                    weg.append(f); continue
+                slit_t = False
+                for sx, slen, sw, sfb in spec.get('ober_schlitze', []):
+                    if sfb == 'f' and c.y >= 0.025:
+                        continue
+                    if sfb == 'b' and c.y <= 0.025:
+                        continue
+                    wx = sx + 0.014 * math.sin(c.z * 34.0 + hem_seed)
+                    if abs(c.x - wx) < sw * (0.85 + 0.4 * math.sin(c.z * 71.0 + sx * 19.0)) and c.z < saum_t + slen:
+                        slit_t = True; break
+                if slit_t:
+                    weg.append(f); continue
+                if 'asym_arm_l' in spec and c.x > 0.0:
+                    arm_ang = math.atan2(c.y - 0.02, c.z - 1.44)
+                    arm_cap = spec['asym_arm_l'] + 0.042 * (0.55 * math.sin(arm_ang * 3.0 + hem_seed) + 0.45 * math.cos(arm_ang * 6.0 - 0.9))
+                    if c.x > arm_cap:
+                        weg.append(f); continue
+                elif 'asym_arm_r' in spec and c.x < 0.0:
+                    arm_ang = math.atan2(c.y - 0.02, c.z - 1.44)
+                    arm_cap = spec['asym_arm_r'] + 0.048 * (0.55 * math.cos(arm_ang * 3.0 - hem_seed) + 0.45 * math.sin(arm_ang * 7.0 + 1.1))
+                    if -c.x > arm_cap:
+                        weg.append(f); continue
+                elif abs(c.x) > spec['max_x_arm'] + zr * 0.8:
+                    weg.append(f); continue
+                hole_t = False
+                for h_fb, hx, hz, hrx, hrz, hph in spec.get('ober_loecher', []):
+                    if h_fb == 'f' and c.y >= 0.030:
+                        continue
+                    if h_fb == 'b' and c.y <= 0.030:
+                        continue
+                    if spec.get('shoulder_fit') and c.z > 1.365:
+                        continue
+                    dx = (c.x - hx) / hrx
+                    dz = (c.z - hz) / hrz
+                    if (dx * dx + dz * dz) < (1.0 + loch_rausch(c, hph)):
+                        hole_t = True; break
+                if hole_t:
+                    weg.append(f); continue
+                if spec.get('shoulder_fit'):
+                    max_sx = 0.160 - max(0.0, c.z - 1.34) * 0.28
+                    if c.z > 1.33 and abs(c.x) > max_sx:
+                        weg.append(f); continue
+        if weg:
+            bmesh.ops.delete(bm, geom=weg, context='FACES')
+            bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+        bm.faces.ensure_lookup_table()
+        seen_f = set(); comps = []
+        for f in bm.faces:
+            if f.index in seen_f:
+                continue
+            st = [f]; seen_f.add(f.index); comp = []
+            while st:
+                u = st.pop(); comp.append(u)
+                for e in u.edges:
+                    for nf in e.link_faces:
+                        if nf.index not in seen_f:
+                            seen_f.add(nf.index); st.append(nf)
+            comps.append(comp)
+        if len(comps) > 1:
+            comps.sort(key=lambda c_: -len(c_))
+            tiny = [f for c_ in comps[1:] if len(c_) < 28 for f in c_]
+            if tiny:
+                bmesh.ops.delete(bm, geom=tiny, context='FACES')
+                bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+        for _ in range(3):
+            spitz = [f for f in bm.faces if sum(1 for e in f.edges if len(e.link_faces) > 1) <= 1]
+            if not spitz:
+                break
+            bmesh.ops.delete(bm, geom=spitz, context='FACES')
+            bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+        bm.to_mesh(qm.data); bm.free(); qm.data.update()
+
+        # Ausdünnen auf Ziel-Dreiecke (mit UV-Erhalt!)
+        vorher_t = tris([qm])
+        if vorher_t > spec['tris']:
+            dm = qm.modifiers.new('weniger', 'DECIMATE')
+            dm.ratio = spec['tris'] / vorher_t
+            bpy.context.view_layer.objects.active = qm
+            bpy.ops.object.modifier_apply(modifier=dm.name)
+
+        # LBS-Übertragung jeder Ecke von Quaternius-Ruhelage nach Evil-Undead-Ruhelage
+        q_vgn = {g.index: g.name for g in qm.vertex_groups}
+        welt_p = []
+        for v in qm.data.vertices:
+            pq = Mw_q @ v.co
+            acc = Vector((0, 0, 0)); wsum = 0.0
+            for g in v.groups:
+                bn = q_vgn.get(g.group, '')
+                if bn in xf and g.weight > 1e-4:
+                    acc += (xf[bn] @ pq) * g.weight
+                    wsum += g.weight
+            if wsum > 1e-4:
+                welt_p.append(acc / wsum)
+            else:
+                welt_p.append(pq)
+
+        # 1) BVHTree-Abstand sichern (Ecken + Flächenmitten + Kantenmitten -> NULL Durchdringung / Z-Fighting!)
+        abstand = spec['abstand']
+        bm_f = bmesh.new(); bm_f.from_mesh(qm.data)
+        bm_f.verts.ensure_lookup_table(); bm_f.faces.ensure_lookup_table()
+        face_vi = [[v.index for v in f.verts] for f in bm_f.faces]
+        edge_vi = [(e.verts[0].index, e.verts[1].index) for e in bm_f.edges]
+        nb_map = {v.index: [e.other_vert(v).index for e in v.link_edges] for v in bm_f.verts}
+        b_verts = {v.index for v in bm_f.verts if v.is_boundary}
+        bm_f.free()
+
+        def push_out(pts, runden=2, abst=abstand):
+            out = list(pts)
+            for _ in range(runden):
+                for i, p in enumerate(out):
+                    loc, nrm, _, dist = bvh.find_nearest(p)
+                    if loc is None or dist > 0.10:
+                        continue
+                    sgn = (p - loc).dot(nrm)
+                    if sgn < abst:
+                        out[i] = loc + nrm * abst
+                # Auch Flächenmitten & Kantenmitten gegen Durchdringung großer Dreiecke sichern!
+                extra = [Vector((0, 0, 0)) for _ in out]
+                hits = [0] * len(out)
+                for vis in face_vi:
+                    c = sum((out[j] for j in vis), Vector()) / len(vis)
+                    loc, nrm, _, dist = bvh.find_nearest(c)
+                    if loc is None or dist > 0.10:
+                        continue
+                    sgn = (c - loc).dot(nrm)
+                    if sgn < abst * 0.85:
+                        d = (abst * 0.90 - sgn) * nrm
+                        for j in vis:
+                            extra[j] += d; hits[j] += 1
+                for i0, i1 in edge_vi:
+                    m = (out[i0] + out[i1]) * 0.5
+                    loc, nrm, _, dist = bvh.find_nearest(m)
+                    if loc is None or dist > 0.10:
+                        continue
+                    sgn = (m - loc).dot(nrm)
+                    if sgn < abst * 0.85:
+                        d = (abst * 0.90 - sgn) * nrm
+                        extra[i0] += d; hits[i0] += 1
+                        extra[i1] += d; hits[i1] += 1
+                for i in range(len(out)):
+                    if hits[i]:
+                        out[i] = out[i] + extra[i] / hits[i]
+            return out
+
+        # Hosen: aufgeblasenes Quaternius-Volumen (besonders Hüftbeutel & Oberschenkel) eng an die ausgemergelten Knochen anlegen!
+        if is_hose:
+            for i, p in enumerate(welt_p):
+                loc, nrm, _, dist = bvh.find_nearest(p, 0.30)
+                if loc is None:
+                    continue
+                abst_p = 0.020 if p.z > 0.76 else abstand
+                if dist > abst_p * 1.25 and dist < 0.20:
+                    target_p = loc + nrm * (abst_p * 1.10)
+                    w_t = 0.80 if p.z > 0.80 else 0.62
+                    welt_p[i] = p.lerp(target_p, w_t)
+        # Kettenhemd: überstehende Schulterspitzen & seitlich abstehende Armlochkanten sauber eng an Schulter/Rumpf anlegen
+        if spec.get('shoulder_fit'):
+            sh_z_ref = max(
+                (uM @ rig.data.bones['clavicle_l'].head_local).z,
+                (uM @ rig.data.bones['upperarm_l'].head_local).z,
+            )
+            for i, p in enumerate(welt_p):
+                loc, nrm, _, dist = bvh.find_nearest(p, 0.35)
+                if loc is None:
+                    continue
+                if p.z > sh_z_ref - 0.16 and abs(p.x) > 0.085:
+                    # Direkt an den abfallenden Schulterbogen heranziehen (keine Flügel/Hörner!)
+                    p_new = p.lerp(loc + nrm * 0.015, 0.90)
+                    slope_cap = 1.490 - max(0.0, abs(p_new.x) - 0.075) * 0.95
+                    if p_new.z > slope_cap:
+                        p_new.z = slope_cap
+                    if abs(p_new.x) > 0.155 and p_new.z > 1.36:
+                        p_new.x = math.copysign(0.155, p_new.x)
+                    welt_p[i] = p_new
+                elif p.z > 1.16 and abs(p.x) > 0.145 and dist > 0.032:
+                    welt_p[i] = p.lerp(loc + nrm * 0.022, 0.65)
+
+        welt_p = push_out(welt_p, 2, abstand * (0.68 if spec.get('shoulder_fit') else 1.0))
+        # 2) Sanfte Glättung (an Schultern/Hosen etwas stärker für faltenreichen, anliegenden Sitz), dann Abstand hart sichern
+        n_sm = 5 if spec.get('shoulder_fit') else (2 if is_hose else 1)
+        for _ in range(n_sm):
+            sm = []
+            for i, p in enumerate(welt_p):
+                nbs = nb_map.get(i, [])
+                if len(nbs) >= 2:
+                    avg = sum((welt_p[j] for j in nbs), Vector()) / len(nbs)
+                    fac = 0.45 if (spec.get('shoulder_fit') and p.z > 1.32 and abs(p.x) > 0.085) else (0.28 if is_hose else 0.22)
+                    sm.append(p.lerp(avg, fac))
+                else:
+                    sm.append(p)
+            welt_p = sm
+        if spec.get('shoulder_fit'):
+            for i, p in enumerate(welt_p):
+                if abs(p.x) > 0.095 and p.z > 1.35:
+                    slope_cap = 1.490 - max(0.0, abs(p.x) - 0.075) * 0.95
+                    loc, nrm, _, _ = bvh.find_nearest(p, 0.35)
+                    q = Vector((p.x, p.y, min(p.z, slope_cap)))
+                    if loc is not None:
+                        q = q.lerp(loc + nrm * 0.014, 0.55)
+                        q.z = min(q.z, slope_cap)
+                    welt_p[i] = q
+            welt_p = push_out(welt_p, 2, 0.015)
+        elif is_hose:
+            # Sicherstellen, dass im Hüft-/Bund-/Oberschenkelbereich (z > 0.68) auch in Hockstellung keine Haut durchblitzt
+            welt_p = push_out(welt_p, 3, abstand)
+            for i, p in enumerate(welt_p):
+                if p.z > 0.68:
+                    loc, nrm, _, dist = bvh.find_nearest(p, 0.22)
+                    min_h = 0.028 if p.y < 0.03 else 0.022
+                    if loc is not None and (p - loc).dot(nrm) < min_h:
+                        welt_p[i] = loc + nrm * min_h
+        else:
+            welt_p = push_out(welt_p, 3, abstand)
+
+        # Zurück in lokalen Raum von `koerper` (identische Weltmatrix zum Rig)
+        qm.matrix_world = koerper.matrix_world.copy()
+        Mi_k = qm.matrix_world.inverted()
+        for i, v in enumerate(qm.data.vertices):
+            v.co = Mi_k @ welt_p[i]
+        qm.data.update()
+
+        # Vertex-Groups auf Evil-Undead-Knochen säubern & normalisieren (Head/leaf/root weg)
+        erlaubt = set(ur_map.values())
+        g_neu = {n: qm.vertex_groups.get(n) or qm.vertex_groups.new(name=n) for n in erlaubt}
+        for v in qm.data.vertices:
+            ws = {}
+            for g in v.groups:
+                bn = q_vgn.get(g.group, '')
+                if bn in ur_map and g.weight > 1e-4:
+                    # Kettenhemd-Ärmelausschnitt ohne upperarm-Hochziehen halten!
+                    if spec.get('shoulder_fit') and ur_map[bn].startswith('upperarm_'):
+                        ws['clavicle_' + ur_map[bn][-1]] = ws.get('clavicle_' + ur_map[bn][-1], 0.0) + g.weight * 0.55
+                        ws['spine_03'] = ws.get('spine_03', 0.0) + g.weight * 0.45
+                    else:
+                        ws[ur_map[bn]] = ws.get(ur_map[bn], 0.0) + g.weight
+            # Entferne alte fremde Gewichte
+            for g in list(v.groups):
+                qm.vertex_groups[g.group].remove([v.index])
+            if not ws:
+                # Nächsten erlaubten Knochen wählen
+                wp = qm.matrix_world @ v.co
+                best = min(erlaubt, key=lambda bn: (wp - (uM @ rig.data.bones[bn].head_local)).length)
+                ws = {best: 1.0}
+            s_w = sum(ws.values())
+            for bn, w in ws.items():
+                g_neu[bn].add([v.index], w / s_w, 'REPLACE')
+        # Nicht benutzte leere Gruppen entfernen
+        for g in list(qm.vertex_groups):
+            if g.name not in erlaubt:
+                qm.vertex_groups.remove(g)
+
+        qm.parent = rig
+        qm.matrix_parent_inverse = koerper.matrix_parent_inverse.copy()
+        qm.matrix_basis = koerper.matrix_basis.copy()
+        am = qm.modifiers.new('Armature', 'ARMATURE')
+        am.object = rig
+        # Textur speichern mit Präfix `tex_untoter_<tag>-<kit>-<idx>.jpg` -> relief.json!
+        tag = spec['tag']
+        tex_arr = kleid_bild(tp, spec['modus'], kit_name)
+        tex_lin = np.where(tex_arr <= 0.04045, tex_arr / 12.92, ((tex_arr + 0.055) / 1.055) ** 2.4)
+        z_min_h = min(p.z for p in welt_p)
+        z_max_h = max(p.z for p in welt_p)
+        if is_hose:
+            def hose_moder(X, grob=False):
+                w = np.clip((z_min_h + 0.24 - X[:, 2]) / 0.20, 0.0, 1.0)
+                w *= (0.58 + 0.42 * np.sin(X[:, 0] * 29.0 + X[:, 1] * 21.0 + rseed))
+                knie_m = np.clip(1.0 - np.abs(X[:, 2] - 0.58) / 0.12, 0.0, 1.0) * np.clip((-X[:, 1] + 0.04) / 0.10, 0.0, 1.0)
+                return np.clip(np.maximum(w, knie_m * 0.62), 0.0, 1.0)
+            tex_lin = male_lage(tex_lin, qm, hose_moder, lin(0x281E14), 0.56, 2.5)
+        else:
+            def ober_moder(X, grob=False):
+                saum_m = np.clip((z_min_h + 0.13 - X[:, 2]) / 0.12, 0.0, 1.0) * (0.52 + 0.48 * np.sin(X[:, 0] * 33.0 - X[:, 1] * 27.0 + rseed))
+                achsel_m = np.clip(1.0 - np.abs(np.abs(X[:, 0]) - 0.14) / 0.08, 0.0, 1.0) * np.clip(1.0 - np.abs(X[:, 2] - 1.32) / 0.11, 0.0, 1.0)
+                kragen_m = np.clip((X[:, 2] - (z_max_h - 0.07)) / 0.07, 0.0, 1.0) * 0.32
+                return np.clip(np.maximum(np.maximum(saum_m, achsel_m * 0.48), kragen_m), 0.0, 1.0)
+            dreck_col = lin(0x362216) if spec['modus'] == 'kette_ober' else lin(0x3B2F20)
+            tex_lin = male_lage(tex_lin, qm, ober_moder, dreck_col, 0.48, 2.2)
+        tex_arr = np.clip(srgb(tex_lin), 0.0, 1.0)
+        png = speichere(tex_arr, '%s-%s-%d' % (tag, kit_name, idx))
+        material(qm, png, 'Stoff_%s_%d' % (tag, idx))
+        ca = qm.data.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER')
+        b_ring1 = {nb for vi in b_verts for nb in nb_map.get(vi, [])} - b_verts
+        is_kette = (spec['modus'] == 'kette_ober')
+        for poly in qm.data.polygons:
+            for li in poly.loop_indices:
+                vi = qm.data.loops[li].vertex_index
+                vz = welt_p[vi].z
+                if is_hose and vz > 0.88:
+                    ca.data[li].color = (1.0, 1.0, 1.0, 1.0)
+                elif is_kette and vz > 1.38:
+                    ca.data[li].color = (0.98, 0.94, 0.90, 1.0)
+                elif vi in b_verts:
+                    ca.data[li].color = (0.58, 0.49, 0.41, 1.0) if is_kette else (0.56, 0.49, 0.41, 1.0)
+                elif vi in b_ring1:
+                    ca.data[li].color = (0.86, 0.80, 0.74, 1.0)
+                else:
+                    ca.data[li].color = (1.0, 1.0, 1.0, 1.0)
+        qm.data.color_attributes.active_color = ca
+        qm.name = 'Kit_%s_%d' % (tag, idx)
+        entferne([qrig])
+        print('KIT %s (%s): %d -> %d Dreiecke, Abstand >= %.3f m, Bild %s' % (
+            qm.name, spec['gltf'], vorher_t, tris([qm]), abstand, os.path.basename(png)))
+        teile.append(qm)
+    return teile
+
+
 def anteil(rig, b, p):
     """Lage einer Ecke längs ihres Knochens (Ruhelage): 0 am Kopf des Knochens, 1 am Ende."""
-    h, t = rig.matrix_world @ b.head_local, rig.matrix_world @ b.tail_local
+    h, t = rig.matrix_world @ b.head_local, knochen_ende(rig, b)
     ax = t - h
     return max(0.0, min(1.0, (p - h).dot(ax) / max(ax.length_squared, 1e-9)))
 
@@ -248,10 +909,11 @@ def huelle(rig, koerper, kit, name):
 
 
 def statur(rig, netze, dicke):
-    """Liste 1: jede Ecke um die Achse ihres Hauptknochens dicker oder dünner; Kopf und Hals bleiben."""
+    """Liste 1: jede Ecke um die echte Achse ihres Hauptknochens (head -> Kind-head) dicker oder dünner; Kopf und Hals bleiben."""
     if abs(dicke - 1.0) < 1e-3:
         return
     Mr = rig.matrix_world
+    achsen = {b.name: (Mr @ b.head_local, knochen_ende(rig, b)) for b in rig.data.bones}
     for o in netze:
         namen = {g.index: g.name for g in o.vertex_groups}
         Mk, Mi = o.matrix_world, o.matrix_world.inverted()
@@ -259,16 +921,16 @@ def statur(rig, netze, dicke):
             if not v.groups:
                 continue
             g = max(v.groups, key=lambda g: g.weight)
-            b = rig.data.bones.get(namen.get(g.group, ''))
-            if b is None or b.name in ('head', 'neck_01', 'jaw1'):
+            bn = namen.get(g.group, '')
+            if bn not in achsen or bn in ('head', 'neck_01', 'jaw1'):
                 continue
-            h, t = Mr @ b.head_local, Mr @ b.tail_local
+            h, t = achsen[bn]
             p = Mk @ v.co
             ax = t - h
             u = max(0.0, min(1.0, (p - h).dot(ax) / max(ax.length_squared, 1e-9)))
             q = h + ax * u
             v.co = Mi @ (q + (p - q) * dicke)
-    print('STATUR Dicke %.2f' % dicke)
+    print('STATUR Dicke %.2f (echte Gelenkachsen)' % dicke)
 
 
 def naegel(rig, koerper):
@@ -408,13 +1070,17 @@ def baue(kit_name):
     dicke, hoehe = STATUR[kit['statur']]
     statur(rig, [koerper], dicke)
     material(koerper, speichere(haut_bild(albedo, koerper, kit), 'haut-' + kit_name), 'Haut')
-    hk = huelle(rig, koerper, kit, kit_name)
+    kleid = _quaternius_kleid(rig, koerper, kit, kit_name) if kit.get('teile') else None
+    if kleid is None:
+        print('HINWEIS Fallback auf huelle() für', kit_name)
+        hk = huelle(rig, koerper, kit, kit_name)
+        material(hk, speichere(stoff_bild(kit), 'stoff-' + kit_name), 'Stoff')
+        eckfarbe(hk, (1.0, 1.0, 1.0))
+        kleid = [hk]
     naegel(rig, koerper)
     material(zaehne, None, 'Zahn', ZAHN)
     material(augen, None, 'Auge', AUGE)
-    material(hk, speichere(stoff_bild(kit), 'stoff-' + kit_name), 'Stoff')
-    eckfarbe(hk, (1.0, 1.0, 1.0))
-    alle = [koerper, zaehne, augen, hk]
+    alle = [koerper, zaehne, augen] + kleid
     # ------------------------------------------------ Größe (Liste 1): Scheitel aufrecht in der Ruhelage
     P = welt_netz(alle, 1)
     s = float(os.environ.get('HOEHE', hoehe)) / max(P[:, 2].max() - P[:, 2].min(), 1e-4)
@@ -527,7 +1193,7 @@ def baue(kit_name):
         if alt in rig.data.bones:
             rig.data.bones[alt].name = neu
     INFO['dreiecke'] = tris(alle)
-    print('DREIECKE gesamt %d (Körper %d, Kit %d, Zähne %d, Augen %d)' % (INFO['dreiecke'], tris([koerper]), tris([hk]), tris([zaehne]), tris([augen])))
+    print('DREIECKE gesamt %d (Körper %d, Kleidung %d, Zähne %d, Augen %d)' % (INFO['dreiecke'], tris([koerper]), tris(kleid), tris([zaehne]), tris([augen])))
     bpy.ops.object.select_all(action='DESELECT')
     for o in [aussen, rig] + alle:
         o.select_set(True)

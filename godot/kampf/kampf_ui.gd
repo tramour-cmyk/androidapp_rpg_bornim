@@ -59,6 +59,7 @@ var ring_target := ""
 var ring_t0 := 0
 var roll_shown = null
 var roll_at := 0
+var hint_rect := Rect2()     # das Band hinter dem Hinweis unter dem Ring (leer: kein Ring)
 var sign_rects := []      # Ansagen dieses Bildes, damit der Würfelkasten ihnen ausweicht
 var frei_halten := []     # 1024: Anzeigen über dem Kampfort (Bildrate im Testmodus, spiel.gd), auf die keine Ansage darf
 var sign_of := {}         # Ansage je Gegner in diesem Bild; Lebensbalken und Zustände hängen an ihr
@@ -1795,9 +1796,12 @@ func ring_verdict(r: String) -> void:
 	verdict.visible = true
 	verdict_antwort.visible = false
 	var vs: Vector2 = get_viewport().get_visible_rect().size
-	verdict.position = Vector2(0, kampfort.scene_rect().size.y * 0.18)
-	verdict.size = Vector2(vs.x, 40 * dp)
-	verdict_antwort.position = Vector2(16 * dp, verdict.position.y + 38 * dp)
+	# Fund im Krogg-Film (27.12.): fest auf 18 % der Höhe lag „Verpasst“ auf der Ansage des Gegners. Jetzt direkt unter der
+	# Zugleiste, eine Zeile hoch, die Antwort der Klasse darunter; die Ansagen sparen beides aus (urteil_rects)
+	verdict.position = Vector2(0, oben_frei())
+	verdict.size = Vector2(vs.x, 0)
+	verdict.size = Vector2(vs.x, verdict.get_combined_minimum_size().y)
+	verdict_antwort.position = Vector2(16 * dp, verdict.position.y + verdict.size.y)
 	verdict_antwort.size = Vector2(vs.x - 32 * dp, 0)
 	urteil_nr += 1
 	var nr := urteil_nr
@@ -1821,6 +1825,24 @@ func ring_folge(e: Dictionary) -> void:
 		verdict_antwort.text = String(e.text)
 		verdict_antwort.size = Vector2(verdict_antwort.size.x, 0)
 		verdict_antwort.visible = true
+
+
+## das Urteil nach dem Ring, solange es steht: das Wort (mittig in seiner Zeile) und die Antwort der Klasse darunter, je so
+## breit wie die Schrift samt ihrem schwarzen Umriss (eine kurze Antwort sperrt nicht die ganze Zeile); Ansagen und Marken am
+## Rand legen sich nicht darauf
+func urteil_rects() -> Array:
+	var out := []
+	if verdict == null or not verdict.visible:
+		return out
+	var umriss := float(verdict.get_theme_constant("outline_size"))
+	var w := font.get_string_size(verdict.text, HORIZONTAL_ALIGNMENT_LEFT, -1, sp(20)).x
+	var g := verdict.get_rect()
+	out.append(Rect2(g.get_center().x - w * 0.5, g.position.y, w, g.size.y).grow(umriss))
+	if verdict_antwort.visible:
+		var ga := verdict_antwort.get_rect()
+		var wa := minf(font.get_multiline_string_size(verdict_antwort.text, HORIZONTAL_ALIGNMENT_LEFT, ga.size.x, sp(15)).x, ga.size.x)
+		out.append(Rect2(ga.get_center().x - wa * 0.5, ga.position.y, wa, ga.size.y).grow(umriss))
+	return out
 
 
 func show_roll(e: Dictionary) -> void:
@@ -2158,6 +2180,7 @@ func _draw_overlay() -> void:
 		if kerbe.vs.karte and not ended:
 			_draw_switches(sr)     # die Schalter bleiben über der Draufsicht bedienbar
 	# the ring: a large ring closing on a small one round the one attacked (RingAround)
+	hint_rect = Rect2()
 	if ring_target != "" and k.figures.has(ring_target):
 		var fig = k.figures[ring_target]
 		var h := _tall(fig)
@@ -2190,6 +2213,11 @@ func _draw_overlay() -> void:
 			overlay.draw_rect(bx, GOLD, false, 1.0 * dp)
 			overlay.draw_string(font, bx.position + Vector2(8 * dp, 3 * dp + font.get_ascent(sp(14))), wort, HORIZONTAL_ALIGNMENT_LEFT, -1, sp(14), BRIGHT)
 		var hint := t("Tippen, wenn der große Ring auf dem kleinen liegt", "Tap when the large ring lies on the small one")
+		# Fund 27.12.: der äußere Ring lief durch die Schrift; ein dunkles Band dahinter, Maße wie der Kasten bx, Grund wie die Leisten
+		var hs := font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, sp(14))
+		var hb := minf(hs.x + 16 * dp, sr.size.x)     # nie über den Schirm hinaus
+		hint_rect = Rect2(Vector2((sr.size.x - hb) * 0.5, sr.size.y - 12 * dp - font.get_ascent(sp(14)) - 3 * dp), Vector2(hb, hs.y + 6 * dp))
+		overlay.draw_rect(hint_rect, Color(0, 0, 0, 0.7))
 		overlay.draw_string(font, Vector2(0, sr.size.y - 12 * dp), hint, HORIZONTAL_ALIGNMENT_CENTER, sr.size.x, sp(14), DIM)
 
 
@@ -3873,12 +3901,13 @@ func _draw_intents(sr: Rect2) -> void:
 	var placed := []
 	var step: float = float(ANSAGEN.stufe_dp) * dp     # 536 daten/ansagen.json: Stufe nach oben, wenn über dem Kopf belegt
 	var oben := oben_frei()
+	var gesperrt: Array = frei_halten + urteil_rects()     # 1024 und das Urteil nach dem Ring
 	for s in signs:
 		# Prüfstufe: 2 frei von fremden Körpern samt Strich, 1 nur der Schild frei von Körpern, 0 wie alt (SkirmishScreen layOut):
 		# nur nie auf einer anderen Ansage, einem Namen oder einer Leiste
 		var clash := func(r: Rect2, mode: int) -> bool:
 			# 1024 (Chef 12.11., 09:04: „Ansage ! Anspringen“ über der Bildrate-Zeile): nie auf einer Anzeige über dem Kampfort
-			for fr in frei_halten:
+			for fr in gesperrt:
 				if r.intersects((fr as Rect2).grow(2 * dp)):
 					return true
 			for o in placed:
@@ -3957,7 +3986,7 @@ func _draw_intents(sr: Rect2) -> void:
 			# Kampfkamera im eigenen Zug (Film 25.12., 7,6 s: zwei Ansagen übereinander in der Ecke oben rechts): ist bis zur Zugleiste
 			# nichts frei, stufenweise nach unten, bis sie auf keiner anderen Ansage, Marke, Leiste oder keinem Namen liegt
 			if clash.call(Rect2(s.x, yy, s.w, s.h), 0):
-				var yu: float = s.y
+				var yu: float = yy     # ab dem Platz im Schirm, nicht ab dem über dem Rand (sonst blieb sie oben auf dem Urteil liegen)
 				while clash.call(Rect2(s.x, yu, s.w, s.h), 0) and yu + step + s.h <= sr.size.y - 4 * dp:
 					yu += step
 				if not clash.call(Rect2(s.x, yu, s.w, s.h), 0):
@@ -3970,7 +3999,7 @@ func _draw_intents(sr: Rect2) -> void:
 		var ziel := fuss + _gleiten("ansage:" + String(s.id), Vector2(x, y) - fuss)     # am eigenen Fußpunkt, sonst hinkt es dem Laufenden nach
 		# 1029 (schalter_1024, Lauf 380: 1 von 2202 Bildern): der Platz ist frei, der Weg dorthin nicht immer; führt das Gleiten über
 		# eine Anzeige (Bildrate im Testmodus), springt die Ansage gleich an ihren Platz
-		for fr in frei_halten:
+		for fr in gesperrt:
 			if Rect2(ziel.x, ziel.y, s.w, s.h).intersects(fr as Rect2):
 				ziel = Vector2(x, y)
 				glatt["ansage:" + String(s.id)] = [ziel - fuss, kampfort.clock_ms]
@@ -4068,7 +4097,7 @@ func _rand_marken_setzen(sr: Rect2) -> void:
 			for o: Variant in marken_placed:
 				if r.intersects((o.r as Rect2).grow(luecke)):
 					frei = false
-			for fr: Variant in frei_halten:     # 1024: nie auf einer Anzeige über dem Kampfort (Bildrate im Testmodus)
+			for fr: Variant in frei_halten + urteil_rects():     # 1024: nie auf einer Anzeige über dem Kampfort (Bildrate im Testmodus), nie auf dem Urteil
 				if r.intersects((fr as Rect2).grow(luecke)):
 					frei = false
 			for oid: Variant in k.figures:

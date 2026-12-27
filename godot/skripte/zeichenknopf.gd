@@ -23,6 +23,21 @@ var tat: Callable
 var lang: Callable                   # Gedrueckthalten: wort, erklaerung
 var kreis: Control
 var _uhr := 0.0
+var _hell_gezeichnet := false
+# Chef 27.12. („damit man sieht, dass man es gedrückt hat“): der eben getippte Eintrag bleibt kurz hell, auch über den Neuaufbau des
+# Menüs hinweg (menue.gd _tue baut nach jedem Tipp neu), darum am Namen und für alle Knöpfe gemeinsam
+# Gegenprüfung Gemini 27.12.: nur am Namen leuchtete ein zweiter Knopf desselben Namens mit; darum auch die Stelle (der neu
+# gebaute Knopf steht dort, wo der getippte stand)
+static var getippt := ""
+static var getippt_ort := Vector2.INF
+static var getippt_bis := 0
+
+static func rueckmeldung() -> Dictionary: return Zwischenbild.daten().get("knopf", {})
+
+## gedrückt oder eben getippt: Zeichen und Ring hell, der Kreis erhaben gefüllt
+func hell() -> bool:
+	return an and (button_pressed or is_pressed() or (getippt == wort and Time.get_ticks_msec() < getippt_bis
+			and global_position.distance_to(getippt_ort) <= minf(size.x, size.y)))
 var _gehalten := false
 var _ab := Vector2.INF
 
@@ -59,10 +74,14 @@ func _init(wort_: String, wert_, erklaerung_: String, tat_: Callable, lang_: Cal
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		spalte.add_child(l)
-	button_down.connect(func(): _uhr = HALTEN)
-	button_up.connect(func(): _uhr = 0.0)
+	button_down.connect(func(): _uhr = HALTEN; neu_zeichnen())
+	button_up.connect(func(): _uhr = 0.0; neu_zeichnen())
 	pressed.connect(func():
 		if _gehalten: _gehalten = false; return
+		getippt = wort
+		getippt_ort = global_position
+		getippt_bis = Time.get_ticks_msec() + int(rueckmeldung().get("gedrueckt_ms", 0))
+		neu_zeichnen()
 		var k := get_node_or_null("/root/Klang") if is_inside_tree() else null   # LocalClick: Sound.CLICK zu 35 %
 		if k: k.effekt("click", 0.35)
 		tat.call())
@@ -82,6 +101,7 @@ func _eingabe(e: InputEvent) -> void:
 		_uhr = 0.0; _gehalten = true   # gerollt: weder Erklaerung noch Tippen
 
 func _process(d: float) -> void:
+	if _hell_gezeichnet != hell(): neu_zeichnen()   # die Rückmeldung erlischt nach gedrueckt_ms
 	if _uhr <= 0.0: return
 	_uhr -= d
 	if _uhr > 0.0: return
@@ -91,7 +111,7 @@ func _process(d: float) -> void:
 	lang.call(wort, erklaerung)
 
 func _tinte() -> Color:
-	if offen == wort: return Stil.BRIGHT
+	if offen == wort or hell(): return Stil.BRIGHT
 	return Stil.GOLD if an else Color(Stil.GOLD, 0.45)
 
 func neu_zeichnen() -> void:
@@ -100,9 +120,15 @@ func neu_zeichnen() -> void:
 	if b: (b as Label).add_theme_color_override("font_color", _tinte())
 
 func _zeichne() -> void:
-	var auf := offen == wort
+	_hell_gezeichnet = hell()
+	var auf := offen == wort or _hell_gezeichnet
 	var r := kreis.size.x / 2
 	var breit := (1.5 if auf else 1.0) * DP
+	if _hell_gezeichnet:
+		kreis.draw_circle(kreis.size / 2, r, Stil.RAISED)
+		if bool(rueckmeldung().get("linie", false)):
+			var fein := float(rueckmeldung().get("linie_dp", 0.0)) * DP
+			kreis.draw_arc(kreis.size / 2, r + breit + fein, 0, TAU, 64, Stil.GOLD, fein, true)
 	kreis.draw_arc(kreis.size / 2, r - breit / 2, 0, TAU, 64, Stil.BRIGHT if auf else (Stil.GOLD if an else Stil.RIM), breit, true)
 	var s := 24 * DP
 	var o := (kreis.size - Vector2(s, s)) / 2

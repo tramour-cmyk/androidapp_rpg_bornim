@@ -242,8 +242,14 @@ func alle_zeichen() -> Array:
 		if not z.has("met_" + id): continue
 		var zeile := {"de": "%s – %s" % [f["name"]["de"], f["was"]["de"]], "en": "%s – %s" % [f["name"]["en"], f["was"]["en"]]}
 		leute[id] = zeile
-		alle.append({"karte": f["karte"], "x": f["x"], "y": f["y"], "art": "PERSON", "text": zeile, "wer": id})
-		if f.has("innen"): alle.append({"karte": f["innen"], "x": f["innen_x"], "y": f["innen_y"], "art": "PERSON", "text": zeile, "wer": id})
+		# 3.1 [447.4.karte]: hat er eingeladen, steht darunter „Lehrmeister: …“, als eigenes Feld; leute[id] bleibt „Name – was“
+		var lehre := Lehrmeister.karte(z, id)
+		var eintrag := {"karte": f["karte"], "x": f["x"], "y": f["y"], "art": "PERSON", "text": zeile, "wer": id}
+		if not lehre.is_empty():
+			eintrag["lehrmeister"] = lehre
+			eintrag["text"] = {"de": "%s\n%s" % [zeile["de"], lehre["de"]], "en": "%s\n%s" % [zeile["en"], lehre["en"]]}
+		alle.append(eintrag)
+		if f.has("innen"): alle.append(eintrag.merged({"karte": f["innen"], "x": f["innen_x"], "y": f["innen_y"]}, true))
 	# 62e: der Hauptauftrag beim Aeltesten, sobald er ihn gab; verblasst, wenn das Kapitel geschafft ist
 	if z.has(Geschichte.QUEST_STARTED):
 		var ziel := Geschichte.ziel(z)
@@ -274,11 +280,13 @@ func alle_zeichen() -> Array:
 		alle.append({"karte": d["karte"], "x": d["x"], "y": d["y"], "art": d["art"], "text": d["name"]})
 	# 785.8 (MapMarks.of 76–80, MapPeople.services 130–131): das Ziel eines angenommenen Aushangs, sobald der Held die Stelle sah
 	# (Gwennas Ring in der Truhe der Höhle, Jorins Fetzen in der Mitte des Steinkreises), verblasst, wenn erledigt; jedes gesehene Lagerfeuer
+	# 39 ([39.2.leicht]): auf einer Stufe mit ziel_sofort_gold (werte.json „schwierigkeit“) steht es, sobald der Aushang angenommen ist
+	var sofort := bool(Schwierigkeit.werte(z.schwierigkeit).get("ziel_sofort_gold", false))
 	for j in Auftraege.alle():
 		var fertig := Auftraege.erledigt(z, j)
 		if not (fertig or Auftraege.angenommen(z, j)): continue
 		var zl := ziel_von(String(j["id"]))
-		if not zl.is_empty() and gesehen(z, String(zl["karte"]), int(zl["x"]), int(zl["y"])):
+		if not zl.is_empty() and (sofort or gesehen(z, String(zl["karte"]), int(zl["x"]), int(zl["y"]))):
 			alle.append({"karte": zl["karte"], "x": zl["x"], "y": zl["y"], "art": "GOAL", "text": j["titel"], "fertig": fertig})
 	for f in feuer():
 		if gesehen(z, String(f["karte"]), int(f["x"]), int(f["y"])):

@@ -74,6 +74,9 @@
   {"beginnt": "tex_grabhund_", "relief": "grabhund", "tiefe": 1.5},
   {"beginnt": "giant_rat-kauf-", "relief": "ratte", "tiefe": 1.5},
   {"beginnt": "tex_untoter_haut", "relief": "untoter", "tiefe": 1.5},
+  {"beginnt": "tex_untoter_peasant", "relief": "peasant", "tiefe": 1.5},
+  {"beginnt": "tex_untoter_ranger", "relief": "ranger", "tiefe": 1.5},
+  {"beginnt": "tex_untoter_knight", "relief": "knight", "tiefe": 1.5},
   {"beginnt": "kauf_keiler-bemalung", "relief": "keiler", "tiefe": 1.5},
   {"beginnt": "kauf_egel-bemalung", "relief": "egel", "tiefe": 1.5},
   {"beginnt": "kauf_schnecke-bemalung", "relief": "schnecke", "tiefe": 1.5}

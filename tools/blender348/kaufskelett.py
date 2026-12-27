@@ -42,6 +42,7 @@ SPEER_GRIFF = 0.42                                       # Faust bei 42 % der L�
 # Helfer 08.11., 12:55 (Liste 4 „Kits kaum unterscheidbar“): Speer 1–2 px dünn ohne sichtbare Spitze, Schild schmal hochkant. Der
 # Speer wird quer zur Achse dicker (Schaft und Spitze), der Schild größer um seine Mitte
 SPEER_DICKE = float(os.environ.get('SPEER_DICKE', '1.8'))
+OMIE_SPEER_DICKE = float(os.environ.get('OMIE_SPEER_DICKE', '1.15'))   # Paket B: Omie-Speer ist ab Werk breiter als Ankers 186-Tri-Stock
 SCHILD_GROESSE = float(os.environ.get('SCHILD_GROESSE', '1.3'))
 RNG = np.random.default_rng(506)
 K = 'SkeletonKnight_ '
@@ -174,13 +175,60 @@ def an_knochen(o, rig, knochen):
     o.matrix_world = M
 
 
+def speer_bild(pfad):
+    """Paket B: Omies CC0-Speertextur (1024²) rostig und verwittert, Schaft als lesbares altes Holz, Eisen matt grau mit Rost."""
+    a = bild(pfad)
+    lum = a.mean(2)
+    sat = a.max(2) - a.min(2)
+    # Holz vs. Eisen vs. helle Messing-Nieten trennen (Preview sm_spear: Holz warm braun R>B, Metall kühl/grau, Nieten gelb-satt)
+    holz = np.clip((a[..., 0] - a[..., 2] - 0.04) * 8.0, 0, 1) * np.clip(1.0 - np.clip((a[..., 0] - 0.55) * 4.0, 0, 1), 0, 1)
+    niete = np.clip((sat - 0.28) * 5.0, 0, 1) * (a[..., 0] > 0.45) * (a[..., 1] > 0.35)
+    t_holz = np.clip(lum / max(float(np.median(lum[holz > 0.5])) if (holz > 0.5).any() else 0.3, 1e-3), 0.35, 1.55)[..., None]
+    t_eisen = np.clip(lum / max(float(np.median(lum[holz < 0.2])) if (holz < 0.2).any() else 0.35, 1e-3), 0.35, 1.55)[..., None]
+    holz_col = np.array(lin(0x523B29)) * t_holz
+    eisen_base = np.array(lin(0x666460)) * t_eisen
+    rost_m = np.clip((rauschen(14, 4) - 0.42) * 2.2, 0, 1)[..., None] * 0.65 + np.clip((rauschen(48, 1) - 0.58) * 3.0, 0, 1)[..., None] * 0.25
+    rost_col = (np.array(lin(ROST)) * 0.55 + np.array(lin(ROST_TIEF)) * 0.45) * t_eisen
+    eisen_col = eisen_base * (1.0 - np.clip(rost_m, 0, 0.72)) + rost_col * np.clip(rost_m, 0, 0.72)
+    b = eisen_col * (1.0 - holz[..., None]) + holz_col * holz[..., None]
+    # Messing-Nieten zu dunkler, matter Bronze/Eisenpatina dämpfen (kein Gold-Glanz am Skelett)
+    b = b * (1.0 - niete[..., None] * 0.85) + (np.array(lin(0x4A3C2C)) * t_eisen) * (niete[..., None] * 0.85)
+    return np.clip(srgb(b), 0, 1)
+
+
+def _speer_omie():
+    """Sucht Omies CC0-Speer (`sm_spear.obj` + `sm_spear_Mat_Spear_BaseColor.tga`) in KAUF (os.walk, sicher gegen Sonderzeichen)."""
+    if not KAUF or not os.path.isdir(KAUF):
+        return None, None
+    obj = tex = None
+    for root, _, files in os.walk(KAUF):
+        for fn in files:
+            low = fn.lower()
+            if low == 'sm_spear.obj' and obj is None:
+                obj = os.path.join(root, fn)
+            elif low == 'sm_spear_mat_spear_basecolor.tga' and tex is None:
+                tex = os.path.join(root, fn)
+        if obj and tex:
+            break
+    return obj, tex
+
+
 def speer(rig, schwert):
-    """Kit 3 (Liste 4 „Speer und Helm“): Ankers Speer (CC0) längs der Klinge des Kaufschwerts, Faust bei SPEER_GRIFF."""
-    f = finde('Spear.fbx')
-    if not f:
-        print('FEHLT Speer (Anker Low Poly Medieval Weapons), Kit speer mit Schwert')
-        return None
-    teile = importiere(f)
+    """Kit 3 (Liste 4 „Speer und Helm“): Omies texturierter CC0-Speer (824 Tri, 1024²); Anker Spear.fbx nur noch als Rückfall."""
+    omie_obj, omie_tex = _speer_omie()
+    ist_omie = bool(omie_obj and omie_tex)
+    if ist_omie:
+        vorher = {o.name for o in bpy.data.objects}
+        bpy.ops.wm.obj_import(filepath=omie_obj)
+        teile = [o for o in bpy.data.objects if o.name not in vorher]
+        print('SPEER Quelle: Omie CC0 %s' % omie_obj)
+    else:
+        f = finde('Spear.fbx')
+        if not f:
+            print('FEHLT Speer (Omie sm_spear.obj / Anker Spear.fbx), Kit speer mit Schwert')
+            return None
+        teile = importiere(f)
+        print('SPEER Quelle (Fallback): Anker %s' % f)
     sp = next(o for o in teile if o.type == 'MESH')
     for o in teile:
         if o is not sp:
@@ -198,61 +246,100 @@ def speer(rig, schwert):
         ax = -ax
     proj = (S - h) @ ax
     griff = h + ax * float(np.percentile(proj[proj < np.percentile(proj, 25)], 50))     # Mitte des Hefts
+    # OBJ-Import kann lokale Drehung/Skala tragen; zuerst in Weltkoordinaten messen und einfrieren
+    if ist_omie:
+        bpy.ops.object.select_all(action='DESELECT')
+        sp.select_set(True); bpy.context.view_layer.objects.active = sp
+        bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     P = np.array([v.co[:] for v in sp.data.vertices])
     lang = P[:, 2].max() - P[:, 2].min()
     s = SPEER_M / lang
     z0 = P[:, 2].min() + lang * SPEER_GRIFF
+    dicke = OMIE_SPEER_DICKE if ist_omie else SPEER_DICKE
     R = Vector((0, 0, 1)).rotation_difference(Vector(ax.tolist())).to_matrix().to_4x4()
-    quer = Matrix.Diagonal((SPEER_DICKE, SPEER_DICKE, 1.0, 1.0))
+    quer = Matrix.Diagonal((dicke, dicke, 1.0, 1.0))
     sp.matrix_world = Matrix.Translation(Vector(griff.tolist())) @ R @ Matrix.Scale(s, 4) @ quer @ Matrix.Translation((0, 0, -z0))
     bpy.context.view_layer.update()
     bpy.ops.object.select_all(action='DESELECT')
     sp.select_set(True); bpy.context.view_layer.objects.active = sp
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    # Farben: Spitze Eisen mit Rost, Schaft altes Holz (Material 0 grau = Eisen, 1 braun = Holz; Anker ohne Bild)
-    namen = [m.name.lower() for m in sp.data.materials]
-    def farbe(i):
-        holz = i < len(namen) and 'brown' in namen[i]
-        c = lin(HOLZ) * 1.15 if holz else lin(EISEN) * 0.55 + lin(ROST) * 0.45
-        return (float(c[0]), float(c[1]), float(c[2]), 1.0)
-    eckfarbe(sp, farbe)
-    sp.data.materials.clear()
-    m = bpy.data.materials.new('Speer'); m.use_nodes = True
-    sp.data.materials.append(m)
+    if ist_omie:
+        png = speichere(speer_bild(omie_tex), 'speer')
+        material(sp, png, 'Speer')
+        sp.data.materials[0].node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value = 0.9
+    else:
+        # Fallback Anker ohne Bild: Spitze Eisen mit Rost, Schaft altes Holz
+        namen = [m.name.lower() for m in sp.data.materials]
+        def farbe(i):
+            holz = i < len(namen) and 'brown' in namen[i]
+            c = lin(HOLZ) * 1.15 if holz else lin(EISEN) * 0.55 + lin(ROST) * 0.45
+            return (float(c[0]), float(c[1]), float(c[2]), 1.0)
+        eckfarbe(sp, farbe)
+        sp.data.materials.clear()
+        m = bpy.data.materials.new('Speer'); m.use_nodes = True
+        m.node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value = 0.9
+        sp.data.materials.append(m)
     sp.name = 'SPEER'
     an_knochen(sp, rig, HAND_R)
     Q = np.array([(sp.matrix_world @ v.co)[:] for v in sp.data.vertices])
     t = (Q - griff) @ ax
     r = np.linalg.norm((Q - griff) - np.outer(t, ax), axis=1)
-    print('SPEER %.2f m, Faust %.2f m von hinten, Achse %s, Schaft %.3f m dick, Spitze %.3f m breit (quer x%.1f)' % (SPEER_M,
-          SPEER_M * SPEER_GRIFF, np.round(ax, 2), 2 * float(np.median(r)), 2 * float(r.max()), SPEER_DICKE))
+    print('SPEER %.2f m, %d Tri, Faust %.2f m von hinten, Achse %s, Schaft %.3f m dick, Spitze %.3f m breit (quer x%.2f)' % (
+        SPEER_M, tris([sp]), SPEER_M * SPEER_GRIFF, np.round(ax, 2), 2 * float(np.median(r)), 2 * float(r.max()), dicke))
     return sp
 
 
+BONE_KIND = {
+    'Pelvis': 'Spine', 'Spine': 'Spine1', 'Spine1': 'Spine2', 'Spine2': 'Neck', 'Neck': 'Neck1', 'Neck1': 'Head',
+    'L Thigh': 'L Calf', 'L Calf': 'L Foot', 'L Foot': 'L Toe0',
+    'R Thigh': 'R Calf', 'R Calf': 'R Foot', 'R Foot': 'R Toe0',
+    'L UpperArm': 'L Forearm', 'L Forearm': 'L Hand',
+    'R UpperArm': 'R Forearm', 'R Forearm': 'R Hand',
+    'L Clavicle': 'L UpperArm', 'R Clavicle': 'R UpperArm',
+}
+
+
+def knochen_ende(rig, b):
+    """Echtes Knochenende (Ruhelage): bei 3ds-Max-Biped zeigt tail_local oft waagerecht statt zum nächsten Gelenk!
+    Darum entlang des anatomischen Kindknochens messen, damit statur() keine Bein-/Armlängen verzerrt."""
+    kurz = b.name[len(K):] if b.name.startswith(K) else b.name
+    ziel_n = BONE_KIND.get(kurz)
+    if ziel_n:
+        kb = rig.data.bones.get(K + ziel_n)
+        if kb is not None:
+            return rig.matrix_world @ kb.head_local
+    if len(b.children) == 1:
+        return rig.matrix_world @ b.children[0].head_local
+    return rig.matrix_world @ b.tail_local
+
+
 def statur(rig, koerper, dicke):
-    """Jede Ecke um die Achse ihres Hauptknochens (Ruhelage) dicker oder dünner; Kopf und Hals bleiben (Helm, Glutpunkte)."""
+    """Jede Ecke um die echte Achse ihres Hauptknochens (head -> Kind-head) dicker oder dünner; Kopf und Hals bleiben.
+    Paket B: Biped tail_local zeigte waagerecht, was bei schlank einen 6,1-cm-Knie-Luftspalt und bei kraeftig 7,9 cm
+    Durchdringung erzeugte."""
     if abs(dicke - 1.0) < 1e-3:
         return
     namen = {g.index: g.name for g in koerper.vertex_groups}
     Mr = rig.matrix_world
     Mk = koerper.matrix_world
     Mi = Mk.inverted()
+    achsen = {b.name: (Mr @ b.head_local, knochen_ende(rig, b)) for b in rig.data.bones}
     n = 0
     for v in koerper.data.vertices:
         if not v.groups:
             continue
         g = max(v.groups, key=lambda g: g.weight)
-        b = rig.data.bones.get(namen.get(g.group, ''))
-        if b is None or b.name in (KOPF, HALS, K + 'Neck'):
+        bn = namen.get(g.group, '')
+        if bn not in achsen or bn in (KOPF, HALS, K + 'Neck'):
             continue
-        h, t = Mr @ b.head_local, Mr @ b.tail_local
+        h, t = achsen[bn]
         p = Mk @ v.co
         ax = t - h
         u = max(0.0, min(1.0, (p - h).dot(ax) / max(ax.length_squared, 1e-9)))
         q = h + ax * u
         v.co = Mi @ (q + (p - q) * dicke)
         n += 1
-    print('STATUR Dicke %.2f an %d Ecken' % (dicke, n))
+    print('STATUR Dicke %.2f an %d Ecken (echte Gelenkachsen)' % (dicke, n))
 
 
 def augen(rig, koerper):

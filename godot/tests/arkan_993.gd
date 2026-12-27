@@ -113,6 +113,8 @@ func _lauf() -> void:
 		if not (ok_start and ok_weg and ok_ziel):
 			befunde += 1
 	print("ARKAN993 %d" % befunde)
+	if is_instance_valid(kf):
+		kf.queue_free()
 	p.queue_free()
 	for i in 5:
 		await process_frame

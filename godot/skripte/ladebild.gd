@@ -26,7 +26,7 @@ static func daten() -> Dictionary:
 ## Spielstands am nächsten liegt (bis „teilort_spanne“ Kacheln weiter zählen mit, das gibt Blickwinkel); Abwechslung über Tag und Nacht
 ## und diese Blickwinkel, nie über das ganze Gebiet. Ohne Kachel alle Ansichten des Orts.
 static func vorlade(karte: String, minuten: int, kachel := Vector2i(-1, -1)) -> void:
-	if _aufgabe >= 0: WorkerThreadPool.wait_for_task_completion(_aufgabe); _aufgabe = -1
+	warte()
 	wahl = ""
 	var d := daten()
 	var tag := minuten >= int(d.get("tag_von", 420)) and minuten < int(d.get("tag_bis", 1140))
@@ -47,6 +47,16 @@ static func vorlade(karte: String, minuten: int, kachel := Vector2i(-1, -1)) -> 
 		var b := FileAccess.get_file_as_bytes(pfad)
 		var img := Image.new()
 		if img.load_jpg_from_buffer(b) == OK or img.load_png_from_buffer(b) == OK: _roh = img)
+	var baum := Engine.get_main_loop() as SceneTree
+	if baum and not baum.root.tree_exiting.is_connected(warte): baum.root.tree_exiting.connect(warte)
+
+## wartet auf das Lesen im Hintergrund. Auch beim Beenden, bevor der Baum abgebaut wird: eine Aufgabe, auf die niemand gewartet hat,
+## lässt Godot beim Beenden abstürzen (Exit 139 unter Windows, 134 unter Linux; tests/beenden_mit_stand.gd). Betroffen war das Hauptmenü
+## mit Spielstand: es liest das Bild für „Weiter“ vor, und wer dann „Spiel beenden“ wählte, holte es nie ab.
+static func warte() -> void:
+	if _aufgabe < 0: return
+	WorkerThreadPool.wait_for_task_completion(_aufgabe)
+	_aufgabe = -1
 
 ## die Namen der Bilder am Teilort: Ansichten {name, kachel, tag} des Orts, die nächsten zur Kachel; bei Tag „<name>_tag“, wo es eins gibt
 static func namen(ansichten: Array, kachel: Vector2i, tag: bool, spanne: float) -> Array:
