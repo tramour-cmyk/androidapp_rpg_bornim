@@ -65,6 +65,7 @@ pruefliste_1020
 zustand_1036
 huhnflucht_814
 doppeltipp_605
+knopf_rueckmeldung
 klopfen_611
 lizenz_497
 handlungen_870
