@@ -14,7 +14,7 @@ extends SceneTree
 # Zeile „LADEBILDFEST n Fehler, …“, Exit 1 bei Fehler. Aufruf im Ordner godot: --headless -s res://tests/ladebild_fest.gd
 
 const SCHIRME := [Vector2i(1080, 2340), Vector2i(1080, 2520), Vector2i(1080, 1920)]   # wie das Handy des Chefs, höher, gedrungener (dort wird die Fläche breiter: 1316 × 2340)
-const LAGEN := [[0.0, 1.0], [60.0, 1.0], [120.0, 1.0], [120.0, 1.3]]   # Kamerarand, Schriftfaktor
+const LAGEN := [[0.0, 1.0], [92.0, 1.0], [120.0, 1.0], [120.0, 1.3]]   # Kamerarand (92: Handy des Chefs, Gerätebericht 27.12.), Schriftfaktor
 const BILDER_ORTSBLENDE := 20
 const GENAU := 0.5
 var fehler := 0
