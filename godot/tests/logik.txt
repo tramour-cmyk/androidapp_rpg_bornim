@@ -78,6 +78,7 @@ brs_held_834
 bausteine_806
 rueckfrage_526
 rast_557
+speichern_rast_erwachen
 gruppe_mass_557
 abstand_567
 testmenue_470
@@ -264,6 +265,7 @@ einladung_knoepfe
 worte_hauptmenue
 worte_erschaffung
 worte_held
+erfahrung_nach_sieg
 markt_saetze_43
 uvkugel_wache
 bossmusik_46
