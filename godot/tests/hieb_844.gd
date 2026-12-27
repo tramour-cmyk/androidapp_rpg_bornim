@@ -51,6 +51,8 @@ func _art(g: String) -> int:
 			n += 1
 			_pruef(g, feinde[k])
 		p.queue_free()
+		if is_instance_valid(kf):
+			kf.queue_free()
 		await process_frame
 	return n
 

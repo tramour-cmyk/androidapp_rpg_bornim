@@ -90,6 +90,8 @@ func _kampf(name: String, erwartet: Variant) -> void:
 	if kf == null or not await _ruhe(kf):
 		_pruef(false, "%s: der Spieler kommt nicht ruhig an den Zug" % name)
 		p.queue_free()
+		if is_instance_valid(kf):
+			kf.queue_free()
 		return
 	var e: Dictionary = Kampfort.kamera_daten().get("eigen", {})
 	var held: Variant = kf.figures["hero"]
@@ -195,6 +197,8 @@ func _kampf(name: String, erwartet: Variant) -> void:
 	_pruef(absf(h_neu - h_alt * z) <= 0.01 * h_neu and h_neu > h_alt, "%s (4) Held %.0f px, Grundstellung %.0f px, Faktor %.3f (Kern %.3f)" % [name, h_neu, h_alt, h_neu / h_alt, z])
 	geprueft += 1
 	p.queue_free()
+	if is_instance_valid(kf):
+		kf.queue_free()
 	for i in 5:
 		await process_frame
 

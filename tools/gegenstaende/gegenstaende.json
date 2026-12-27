@@ -1443,10 +1443,10 @@
    "platz": "haupthand",
    "stufe": 1,
    "preis": 5,
-   "netz": null,
+   "netz": "eigenbau_waffe.py mace",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "Eigenbau Gemini (docs/gemini/waffen, keine Kaufware)",
    "bezug": [
     {
      "weg": "laden",
@@ -1625,10 +1625,10 @@
    "platz": "haupthand",
    "stufe": 1,
    "preis": 10,
-   "netz": null,
+   "netz": "eigenbau_waffe.py battleaxe",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "Eigenbau Gemini (docs/gemini/waffen, keine Kaufware)",
    "bezug": [
     {
      "weg": "laden",
@@ -1661,10 +1661,10 @@
    "platz": "haupthand",
    "stufe": 3,
    "preis": 15,
-   "netz": null,
+   "netz": "eigenbau_waffe.py morningstar",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "Eigenbau Gemini (docs/gemini/waffen, keine Kaufware)",
    "bezug": [
     {
      "weg": "laden",
@@ -2641,10 +2641,10 @@
    "platz": "haupthand",
    "stufe": 3,
    "preis": 0,
-   "netz": null,
+   "netz": "eigenbau_waffe.py mace",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "Eigenbau Gemini (docs/gemini/waffen, keine Kaufware)",
    "bezug": [
     {
      "weg": "fund"
