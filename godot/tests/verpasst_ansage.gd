@@ -5,8 +5,9 @@ extends SceneTree
 # Antwort über ring_folge, in jedem Bild (Gegenprüfung Gemini 27.12., 11:54). Ohne Bild.
 # Braucht die gebauten Modelle der Gegner (kampf/daten/<art>-info.json, MODELLE): ohne sie rechnet die Figur den Kopf des Goblins in
 # Menschenhöhe (figur.gd head), die Ansagen stehen zu hoch und finden neben Urteil und Antwort keinen Platz (Geminis Linux-Lauf
-# 27.12., 13:40: 616 Überschneidungen). Fehlen sie: Zeile „VERPASSTANSAGE übersprungen: Modelle fehlen“, Exit 0 (Kerntest am
-# Rechner). Am Bauserver ist das rot: der Schritt in godot.yml verlangt die Zeile „VERPASSTANSAGE 0 Fehler“.
+# 27.12., 13:40: 616 Überschneidungen). Fehlen sie, ist das ein Fehler (Bauserver nach dem Bau, Aufruf von Hand). Nur der
+# Kerntest (tools/godot/logik.py setzt KERNTEST=1, am Rechner und auf main ohne Kaufmodelle) meldet dann „VERPASSTANSAGE übersprungen:
+# Modelle fehlen“, Exit 0 (Fund Rostock 27.12.: der Kerntest auf main war deshalb rot).
 # Nicht geprüft: Marken am Rand; eine Antwort über mehrere Zeilen (ohne Bild ist der Schirm quer und die Schrift groß, dann
 # bleibt für drei Ansagen kein freier Platz).
 # Aufruf: im Ordner godot mit -s res://tests/verpasst_ansage.gd; maßgeblich die Zeile VERPASSTANSAGE.
@@ -155,6 +156,11 @@ func _kampf(gegner: String) -> void:
 func _lauf() -> void:
 	var ohne: Array = MODELLE.filter(func(p: String) -> bool: return not FileAccess.file_exists(p))
 	if not ohne.is_empty():
+		if OS.get_environment("KERNTEST") != "1":     # nur der Kerntest (tools/godot/logik.py) läuft ohne gebaute Modelle
+			pruefe(false, "die gebauten Modelle fehlen %s; überspringen darf nur der Kerntest (KERNTEST=1)" % [ohne])
+			print("VERPASSTANSAGE %d Fehler" % fehler)
+			quit(1)
+			return
 		print("VERPASSTANSAGE übersprungen: Modelle fehlen %s" % [ohne])
 		quit(0)
 		return

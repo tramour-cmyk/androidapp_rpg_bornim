@@ -3,7 +3,7 @@ extends SceneTree
 # eine zweite Zeile um; oben_frei() rechnete fest mit einer Zeile, das Urteil und die Ansagen standen auf Höhe der zweiten Zeile.
 # Jetzt rechnet oben_frei() mit der echten Unterkante der Leiste (turns_bottom). Geprüft im Hochformat des Handys mit drei Goblins:
 # bei Schrift 1,3 (gesetzt wie am Gerät: Stil.schriftfaktor und Stil.SP) stehen Urteil, Antwort und jede Ansage unter der Leiste;
-# bei 1,0 (Leiste einzeilig) bleibt die Lage wie vorher (Zeile LAGE zum Vergleich). Braucht die gebauten Modelle wie verpasst_ansage.
+# bei 1,0 (Leiste einzeilig) bleibt die Lage wie vorher (Zeile LAGE zum Vergleich). Braucht die gebauten Modelle wie verpasst_ansage (fehlen sie: Fehler, nur im Kerntest übersprungen).
 # Aufruf: im Ordner godot mit -s res://tests/urteil_leiste.gd; maßgeblich die Zeile URTEILLEISTE.
 const Aufruf = preload("res://kampf/aufruf.gd")
 const LIMIT_MS := 60000
@@ -75,6 +75,11 @@ func _fall(faktor: float) -> void:
 func _lauf() -> void:
 	var ohne: Array = MODELLE.filter(func(p: String) -> bool: return not FileAccess.file_exists(p))
 	if not ohne.is_empty():
+		if OS.get_environment("KERNTEST") != "1":     # nur der Kerntest (tools/godot/logik.py) läuft ohne gebaute Modelle
+			pruefe(false, "die gebauten Modelle fehlen %s; überspringen darf nur der Kerntest (KERNTEST=1)" % [ohne])
+			print("URTEILLEISTE %d Fehler" % fehler)
+			quit(1)
+			return
 		print("URTEILLEISTE übersprungen: Modelle fehlen %s" % [ohne])
 		quit(0)
 		return
