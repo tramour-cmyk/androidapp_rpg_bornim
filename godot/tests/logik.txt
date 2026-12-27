@@ -65,6 +65,7 @@ pruefliste_1020
 zustand_1036
 huhnflucht_814
 doppeltipp_605
+knopf_rueckmeldung
 klopfen_611
 lizenz_497
 handlungen_870
@@ -127,6 +128,7 @@ starttexte_540
 zwischenbild_test
 ladebild_bestand
 ladebild_wechsel
+ladebild_fest
 beenden_mit_stand
 kamin_501
 laden_4169
@@ -224,6 +226,7 @@ kerbe_bedienung_9307
 film_kerbe_9307
 hoehlenblatt_7857
 kartenmarken_7858
+landkarte_name
 scheide_mass_1149
 namen_1234
 takt_1145
