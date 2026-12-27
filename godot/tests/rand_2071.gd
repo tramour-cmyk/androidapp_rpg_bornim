@@ -17,6 +17,7 @@ const ZEIT := 3.0
 const RECHNEN_MAX_MS := 60000     # so lange dürfen die Regeln am Stück rechnen, wie dreh_2065 (_takt_warten); länger ist ein FEHLER
 
 var fehler := 0
+var leer_max := 0      # längster Leerlauf am Stück in ms, zum Vergleich mit RECHNEN_MAX_MS (Auskunft)
 var figuren := 0
 
 
@@ -36,7 +37,7 @@ func _lauf() -> void:
 			continue
 		n += 1
 		await _kampf(k)
-	print("RAND2071 %d Kämpfe, %d Figuren geprüft, %s" % [n, figuren, "0 Fehler" if fehler == 0 else "%d FEHLER" % fehler])
+	print("RAND2071 %d Kämpfe, %d Figuren geprüft, %s; längster Leerlauf %.1f s" % [n, figuren, "0 Fehler" if fehler == 0 else "%d FEHLER" % fehler, leer_max / 1000.0])
 	quit(1 if fehler > 0 else 0)
 
 
@@ -84,7 +85,9 @@ func _kampf(foe: String) -> void:
 		if _leerlauf(kf):
 			if leer_ab < 0:
 				leer_ab = Time.get_ticks_msec()
-			elif Time.get_ticks_msec() - leer_ab > RECHNEN_MAX_MS:
+			var leer_ms := Time.get_ticks_msec() - leer_ab
+			leer_max = maxi(leer_max, leer_ms)
+			if leer_ms > RECHNEN_MAX_MS:
 				fehler += 1
 				print("FEHLER 2071 %s: die Regeln rechnen länger als %d s" % [foe, RECHNEN_MAX_MS / 1000])
 				break

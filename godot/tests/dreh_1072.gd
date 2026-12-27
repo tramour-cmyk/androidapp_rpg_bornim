@@ -37,6 +37,7 @@ var fehler := 0
 var geprueft := 0
 var ankuenfte := 0
 var arten_ges := {}     # gemessene Arten (figur.art)
+var leer_max := 0      # längster Leerlauf am Stück in ms, zum Vergleich mit RECHNEN_MAX_MS (Auskunft)
 
 
 func _initialize() -> void:
@@ -96,17 +97,21 @@ func _lauf() -> void:
 		kf = null
 		p.queue_free()
 		await process_frame
-	print("DREH1072 Seed %s: %d Fehler bei %d Ankünften (%d Arten in %d Probekämpfen); %d Ansagen, %d Bisse ohne Platz am Gegner (nur Auskunft)" % [s, fehler, ankuenfte, arten_ges.size(), arten.size(), geprueft, zurueck_ges])
+	print("DREH1072 Seed %s: %d Fehler bei %d Ankünften (%d Arten in %d Probekämpfen); %d Ansagen, %d Bisse ohne Platz am Gegner (nur Auskunft); längster Leerlauf %.1f s" % [s, fehler, ankuenfte, arten_ges.size(), arten.size(), geprueft, zurueck_ges, leer_max / 1000.0])
 	quit(fehler)
+
+
+func _beats_leer() -> bool:
+	kf.beats_lock.lock()
+	var leer: bool = kf.beats.is_empty()
+	kf.beats_lock.unlock()
+	return leer
 
 
 ## Leerlauf: das Bild hat alles gezeigt, und nur der Hintergrundfaden der Regeln rechnet (kampfort.worker, echte Zeit). Solche Bilder
 ## zählen nicht als Spielzeit, sonst prüft der Test auf einem schnellen Rechner weniger Kampf. beats nur unter der Sperre lesen
 func _leerlauf() -> bool:
-	kf.beats_lock.lock()
-	var leer: bool = kf.beats.is_empty()
-	kf.beats_lock.unlock()
-	return leer and kf.busy and not kf.playing and not kf.ring_open and kf.worker != null and kf.worker.is_alive()
+	return _beats_leer() and kf.busy and not kf.playing and not kf.ring_open and kf.worker != null and kf.worker.is_alive()
 
 
 ## Ein Kampf bis zum Ende oder SEKUNDEN: prüft die Drehung je Ansage am eigenen Platz und zählt Bisse, nach denen der Wolf nicht am
@@ -133,7 +138,9 @@ func _durchgang(g: String) -> Array:
 		if _leerlauf():
 			if leer_ab < 0:
 				leer_ab = Time.get_ticks_msec()
-			elif Time.get_ticks_msec() - leer_ab > RECHNEN_MAX_MS:
+			var leer_ms := Time.get_ticks_msec() - leer_ab
+			leer_max = maxi(leer_max, leer_ms)
+			if leer_ms > RECHNEN_MAX_MS:
 				fehler += 1
 				print("FEHLER 1072 %s: die Regeln rechnen länger als %d s" % [g, RECHNEN_MAX_MS / 1000])
 				break
@@ -167,7 +174,7 @@ func _durchgang(g: String) -> Array:
 				if rand > kf.KONTAKT_M * fb._scale():
 					zurueck += 1
 					print("ZURUECK 1072: %s %.1f s, nach dem Biss %.2f m vom nächsten Gegner" % [id, n / FPS, rand])
-		if kf.mars.outcome != "ONGOING" and not kf.busy and not kf.playing and kf.beats.is_empty():
+		if kf.mars.outcome != "ONGOING" and not kf.busy and not kf.playing and _beats_leer():
 			break
 		if kf.ring_open:
 			if ring_seit < 0:
@@ -176,7 +183,7 @@ func _durchgang(g: String) -> Array:
 				kf._answer_ring(Mars.GOOD)
 		else:
 			ring_seit = -1
-		if not kf.busy and not kf.playing and kf.beats.is_empty() and kf.mars.outcome == "ONGOING" and kf.mars.pilot_next():
+		if not kf.busy and not kf.playing and _beats_leer() and kf.mars.outcome == "ONGOING" and kf.mars.pilot_next():
 			kf.go_on()
 		for id in kf.figures:
 			var f = kf.figures[id]
