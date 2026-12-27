@@ -892,6 +892,7 @@ static func verband(z: Zustand, hw: BrsHeld, id: String) -> String:
 	var vor := hw.leben
 	hw.leben = mini(hw.max_leben(), hw.leben + verband_heilung(hw))
 	z.uebe("Heilkunde", float(BrsHeld.welt().get("verband", {}).get("uebung", 1.0)))
+	Auftraege.zaehle(z, "verband", 1)   # Bewaehrungsprobe „Heilkunde“: jeder angelegte Verband
 	var marke := "807.verband.blut" if blutet else "807.verband.an"
 	var liste: Array = VERBAND_BLUT if blutet else VERBAND_AN
 	var i := Skript.wahl(z, marke, liste.size())
@@ -2559,13 +2560,14 @@ func chronik() -> void:
 		zeile("Nebenaufträge" if de else "Side quests", 15, Stil.GOLD)
 	for j in getragen:
 		var hat := Auftraege.stand(z, j)
-		var bereit := hat >= int(j["anzahl"])
+		var bereit := hat >= Auftraege.anzahl(j)
 		var wer := Sprache.t(j["geber_name"])
 		kaestchen([Stil.txt(Sprache.t(j["titel"]), 16, Stil.TEXT, true), Stil.txt(("von " if de else "from ") + wer, 13, Stil.DIM),
 			Stil.txt(Sprache.t(j["aushang"]), 14),
 			Stil.txt((("Bereit zur Abgabe – bei %s" if de else "Ready to turn in to %s") % wer) if bereit
-				else "%d %s %d · %s" % [hat, "von" if de else "of", int(j["anzahl"]), Laden.name(String(j["ding"]))], 14, GRUEN if bereit else Stil.GOLD),
-			Stil.txt(("Lohn: " if de else "Reward: ") + Sprache.t(j["lohn"]), 13, Stil.DIM)] + auf_der_karte(String(j["geber"])))
+				else "%d %s %d" % [hat, "von" if de else "of", Auftraege.anzahl(j)] + (" · " + Laden.name(String(j["ding"])) if j.has("ding") else ""), 14, GRUEN if bereit else Stil.GOLD)]
+			+ ([Stil.txt(("Lohn: " if de else "Reward: ") + Sprache.t(j["lohn"]), 13, Stil.DIM)] if j.has("lohn") else [])   # Proben: kein Lohn, Stand ohne Ding
+			+ auf_der_karte(String(j["geber"])))
 	var fertig := Chronik.fertig(z)
 	var fertig_j := Auftraege.alle().filter(func(j): return Auftraege.erledigt(z, j))
 	if not fertig.is_empty() or not fertig_j.is_empty():

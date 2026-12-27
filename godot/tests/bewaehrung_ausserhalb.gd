@@ -221,9 +221,9 @@ func _lauf() -> void:
 			gleich("17 [%s] englisch" % m, String(paar[1]["en"]), String(q[m][1]))
 		for stelle: String in ["angebot", "ja"]:
 			var m := "k1r.bw.%s.%s" % [wer, stelle]
-			var t: Array = (wl.get(m, [["", ""]]) as Array)[0]
-			gleich("17 [%s] deutsch" % m, String(t[0]), String(q[m][0]))
-			gleich("17 [%s] englisch" % m, String(t[1]), String(q[m][1]))
+			var t := Lehrmeister.text(m)
+			gleich("17 [%s] deutsch" % m, String(t["de"]), String(q[m][0]))
+			gleich("17 [%s] englisch" % m, String(t["en"]), String(q[m][1]))
 		for stelle: String in ["angebot", "buch", "bringen"]:
 			for sprache in 2:
 				var tr := zahl.search(String(q["k1r.bw.%s.%s" % [wer, stelle]][sprache]))

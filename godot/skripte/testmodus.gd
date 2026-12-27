@@ -965,7 +965,7 @@ static func lage_auftraege(l: Dictionary, z: Zustand) -> void:
 		z.setze("job_" + w)
 		z.flaggen.erase("job_%s_done" % w)
 		z.flaggen.erase("job_%s_seen" % w)
-		if not j.is_empty() and z.anzahl(String(j["ding"])) > 0: z.weg(String(j["ding"]), z.anzahl(String(j["ding"])))
+		if j.has("ding") and z.anzahl(String(j["ding"])) > 0: z.weg(String(j["ding"]), z.anzahl(String(j["ding"])))
 	for w in String(l.get("unerkundet", "")).split(",", false): z.erkundet.erase(w)
 
 # Nacht 22.12. (Chef: „Rahmen an … den Test-Knöpfen weg“; Leitfaden „Antippbar“): ein Eintrag des Testmenüs als antippbare Zeile

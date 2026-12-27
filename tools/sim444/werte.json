@@ -381,6 +381,23 @@
   "ablehnung": [
    "447.4.wahl.nein"
   ],
+  "_bewaehrung": "Bewaehrungsproben ausserhalb des Kampfs (Chef 27.12., Daumen 454514263: 10 Heilkraeuter, 5 Verbaende, 10 Stuecke Beute; docs/STORY-LEHRMEISTER-K1.md): je Aufgabe (Kennung in texte.json auftraege) die Fertigkeit, deren Probe sie ist, die Menge und was zaehlt (verband: angelegte Verbaende, verkauf: verkaufte Stuecke; ohne Angabe das Ding der Aufgabe in der Tasche); godot/skripte/auftraege.gd",
+  "bewaehrung": {
+   "bw_morwen": {
+    "fertigkeit": "Kräutersammeln",
+    "anzahl": 10
+   },
+   "bw_osric": {
+    "fertigkeit": "Heilkunde",
+    "anzahl": 5,
+    "zaehlt": "verband"
+   },
+   "bw_thessa": {
+    "fertigkeit": "Handeln",
+    "anzahl": 10,
+    "zaehlt": "verkauf"
+   }
+  },
   "personen": {
    "jorin": {
     "pfad": "waechter",
