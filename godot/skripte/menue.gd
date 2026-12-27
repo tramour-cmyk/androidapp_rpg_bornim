@@ -2511,8 +2511,10 @@ func chronik() -> void:
 	r.add_child(Spielstaende.wahl("Aufträge" if de else "Quests", func(): bisher = false; bestiar = false; baue(), not bisher and not bestiar))   # 860: ohne Kasten
 	r.add_child(Spielstaende.wahl("Bisher geschehen" if de else "Story so far", func(): bisher = true; bestiar = false; baue(), bisher and not bestiar))
 	r.add_child(Spielstaende.wahl(Sprache.t(Bestiarium.NAME), func(): bestiar = true; bestiar_figur = ""; baue(), bestiar))   # 4.4.2 (Chef 16.12., 09:02)
-	for w in r.get_children():     # 4.4.2: drei Schalter, Breite nach der Länge des Worts (sonst „BISHER GESCHEHEN“ abgeschnitten)
-		w.size_flags_stretch_ratio = float((w.get_child(0) as Label).text.length())
+	for w in r.get_children():     # 4.4.2: drei Schalter, Breite nach der Breite des Worts (sonst „BISHER GESCHEHEN“ abgeschnitten)
+		var wl := w.get_child(0) as Label
+		wl.add_theme_font_size_override("font_size", int(round(12 * Stil.SP)))   # „Begegnungen“ (Chef 27.12.) ist länger: mit 13 passen die drei Worte nicht in die Zeile
+		w.size_flags_stretch_ratio = wl.get_theme_font("font").get_string_size(wl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, wl.get_theme_font_size("font_size")).x
 	inhalt.add_child(r)
 	luecke(10)
 	if bestiar:

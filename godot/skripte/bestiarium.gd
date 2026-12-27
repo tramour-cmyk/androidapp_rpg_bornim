@@ -8,7 +8,7 @@ class_name Bestiarium
 
 const Mars = preload("res://regeln/mars.gd")
 const BILDER := "res://daten/figurenbilder/"
-const NAME := {"de": "Bestiarium", "en": "Bestiary"}
+const NAME := {"de": "Begegnungen", "en": "Encounters"}   # Chef 27.12.: „Ja, es soll Begegnungen heißen“ (Monster und Leute); vorher Bestiarium
 const REITER := {"monster": {"de": "Monster", "en": "Monsters"}, "leute": {"de": "Leute", "en": "People"}}
 # Ruf bei den Leuten (Chef 27.12., Testbuild 334: „wo kann ich denn nachlesen, welchen Ruf ich bei wem habe?“). Worte nur aus der
 # Quelle: „Ruf“ [447.4.ruf.auf], Stufen deutsch aus werte.json, englisch [447.4.ruf.stufen] (STORY-RUF-K1.md „Anzeige“)
@@ -131,7 +131,7 @@ static func _text(v: Variant, sprache: int) -> String:
 	return String(v.get(["de", "en"][sprache], "")) if v is Dictionary else ""
 
 
-## Inhalt des Schalters „Bestiarium“ der Chronik (menue.gd chronik); Zustand des Menüs in m.bestiar_*
+## Inhalt des Schalters „Begegnungen“ der Chronik (menue.gd chronik); Zustand des Menüs in m.bestiar_*
 static func baue(m: Node, inhalt: VBoxContainer) -> void:
 	var sp := 0 if Sprache.aktiv() == "de" else 1
 	var dp: float = m.DP

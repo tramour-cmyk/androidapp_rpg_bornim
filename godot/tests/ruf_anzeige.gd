@@ -46,8 +46,11 @@ func _lauf() -> void:
 	z.setze("job_%s_done" % String(geber["thessa"]["id"]))
 	pruefe(Ansehen.stufe(z, "thessa") == String(stufen[1]) and Ansehen.stufe(z, "borin") == String(stufen[0]), "Ausgangslage: Thessa zweite, Borin erste Stufe")
 	var hw := BrsHeld.fuer_spiel("Thora", "Mensch", "Wachsoldat", z.neue_uid)
+	var sv := SubViewport.new()     # Handy hochkant, damit die Breite der Schalter stimmt
+	sv.size = Vector2i(1080, 2340)
+	root.add_child(sv)
 	var ebene := CanvasLayer.new()
-	root.add_child(ebene)
+	sv.add_child(ebene)
 	var m := Menue.new(hw, z)
 	ebene.add_child(m)
 	await process_frame
@@ -76,5 +79,23 @@ func _lauf() -> void:
 		soll_da.sort()
 		pruefe(da == soll_da, "Liste (Marken %s): Stufen %s statt %s" % [marken, da, soll_da])
 	Bestiarium.ruf_marken = false
+	# Name des Schalters (Chef 27.12.: „Ja, es soll Begegnungen heißen“; englisch „Encounters“): Schalter der Chronik und Rückweg
+	for paar in [["de", "Begegnungen"], ["en", "Encounters"]]:
+		Sprache.setze(String(paar[0]))
+		m.bestiar_figur = ""; m.baue()
+		await process_frame
+		pruefe(texte(m).any(func(t: String) -> bool: return t.to_upper() == String(paar[1]).to_upper()), "Chronik (%s) ohne Schalter „%s“" % paar)
+		# kein Schalter der Chronik abgeschnitten (das neue Wort ist länger): die Schrift passt in ihr Feld
+		for i in 3: await process_frame
+		for w in m.find_children("*", "PanelContainer", true, false):
+			if not w.has_meta("gewaehlt") or not w.get_child(0) is Label: continue     # Spielstaende.wahl
+			var l := w.get_child(0) as Label
+			var b: float = l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+			pruefe(b <= l.size.x, "Schalter „%s“ (%s) abgeschnitten: %d von %d" % [l.text, paar[0], int(l.size.x), int(b)])
+		m.bestiar_figur = "thessa"; m.baue()
+		await process_frame
+		pruefe(texte(m).has("‹ " + String(paar[1])), "Einzelansicht (%s) ohne Rückweg „‹ %s“" % paar)
+		pruefe(not texte(m).any(func(t: String) -> bool: return t.to_lower().contains("bestiar")), "Einzelansicht (%s) nennt noch das Bestiarium" % paar[0])
+	Sprache.setze("de")
 	print("RUFANZEIGE %d Fehler" % fehler)
 	quit(1 if fehler > 0 else 0)
