@@ -1,0 +1,183 @@
+class_name Lehrmeister
+# 3.1 / 2.6 Lehrmeister-Kern, Teil 2a (Release-Plan Kapitel 1 v3: „1 Anwärter-Einladung + 1 Gesellen-Bewährungsprobe je Kernstil“; Chef
+# 25.12. Daumen 454514189 und 454514190; Chef 27.12.: „Auch das mit den Lehrmeistern dachte ich, hätten wir schon entschieden.“):
+# die Einladung. Regel und Wortlaut: docs/STORY-LEHRMEISTER-K1.md („Für Tom“), Regelwerk docs/DESIGN-BRS.md Abschnitt 5.
+# Alle Zahlen und wer einlädt stehen in werte.json „lehrmeister“ (einladung_wert, einladung_kernfertigkeiten, einladend, je Person
+# Pfad und Kernfertigkeiten); nichts hängt an den Rängen im Code. Gemerkt wird in Flaggen des Spielstands (kein neues Feld):
+# eingeladen, nachgefragt, Anwärter. Das Gespräch bekommt die Zeilen in Geschichte.gespraech (einbauen), die Karte die zweite Zeile
+# in kartenreiter.gd (karte). Teil 2b (Probe) baut hier weiter.
+
+static func w() -> Dictionary:
+	var b: Variant = BrsHeld.lade().get("lehrmeister", {})
+	return b if b is Dictionary else {}
+
+## Eintrag der Person [wer] (pfad, kernfertigkeiten) oder leer
+static func person(wer: String) -> Dictionary:
+	var p: Variant = (w().get("personen", {}) as Dictionary).get(wer, {})
+	return p if p is Dictionary else {}
+
+## Pfad, zu dem [wer] einlädt; leer, wenn er nicht in der Liste der einladenden Lehrmeister steht
+static func pfad(wer: String) -> String:
+	return String(person(wer).get("pfad", "")) if (w().get("einladend", []) as Array).has(wer) else ""
+
+static func eingeladen(p: String) -> String: return "lehrmeister_%s_eingeladen" % p     # die Einladung ist ausgesprochen (auch nach „Noch nicht.“)
+static func nachgefragt(p: String) -> String: return "lehrmeister_%s_nachgefragt" % p   # die eine Nachfrage ist gestellt
+static func anwaerter(p: String) -> String: return "lehrmeister_%s_anwaerter" % p       # der Held ist Anwärter dieses Pfads
+
+## der Pfad, dessen Anwärter der Held ist, oder leer
+static func anwaerter_pfad(s: Zustand) -> String:
+	for wer: String in (w().get("personen", {}) as Dictionary):
+		var p := String(person(wer).get("pfad", ""))
+		if p != "" and s.has(anwaerter(p)): return p
+	return ""
+
+## die Schwelle der Einladung: mindestens einladung_kernfertigkeiten Kernfertigkeiten des Pfads von [wer] stehen bei einladung_wert.
+## Je Person können die Daten die Zahl (einladung_kernfertigkeiten) und die Fertigkeiten, die zählen (einladung_zaehlt), enger fassen
+static func schwelle(s: Zustand, wer: String) -> bool:
+	var fs := s.fertigkeiten_stand()
+	if fs.is_empty() or pfad(wer) == "": return false
+	var p := person(wer)
+	var ab := int(w().get("einladung_wert", 0))
+	var n := 0
+	for f: String in (p.get("einladung_zaehlt", p.get("kernfertigkeiten", [])) as Array):
+		if BrsFertigkeit.wert(fs, f) >= ab: n += 1
+	return n >= int(p.get("einladung_kernfertigkeiten", w().get("einladung_kernfertigkeiten", 0)))
+
+## Namen der Pfade für {weg} und {wege} ([423.pfad.liste], docs/STORY-HANDBUCH-2.md)
+static func pfadnamen() -> Dictionary: return PFADE
+static func wortlaute() -> Dictionary: return ZEILEN
+
+static func _name(p: String) -> Dictionary:
+	var n: Variant = PFADE.get(p, {})
+	return n if n is Dictionary else {}
+
+## Marke der Zeile [art] von [wer]: mit dem Pfad im Namen, wo die Quelle sie je Pfad führt (…ruf, …frage, …hinweis), sonst ohne
+static func marke(wer: String, art: String) -> String:
+	var m := "447.4.%s.%s.%s" % [wer, String(person(wer).get("pfad", "")), art]
+	return m if ZEILEN.has(m) else "447.4.%s.%s" % [wer, art]
+
+## Wortlaut [nr] der Marke [m] als {de, en}; {weg} und {wege} sind der Name des Pfads [p]
+static func text(m: String, p := "", nr := 0) -> Dictionary:
+	var t: Array = (ZEILEN.get(m, []) as Array)[nr]
+	var n := _name(p)
+	var r := {}
+	for i: int in SPRACHEN.size():
+		var l: String = SPRACHEN[i]
+		r[l] = String(t[i]).replace("{weg}", String(n.get(l, ""))).replace("{wege}", String(n.get(l, "")))
+	return r
+
+## eine Zeile mit einem Wortlaut; [sprecher] leer: erzählt (Systemzeile)
+static func _zeile(m: String, sprecher: Dictionary, p := "") -> Dictionary:
+	var c := {"art": "sagen", "text": text(m, p), "marke": m}
+	if not sprecher.is_empty(): c["wer"] = sprecher
+	return c
+
+## eine Zeile mit mehreren Wortlauten (504: beim ersten Mal der erste, danach nie zweimal derselbe)
+static func _variante(s: Zustand, m: String, sprecher: Dictionary, p: String) -> Array:
+	var k := Skript.new()
+	var alle: Array = []
+	for nr: int in (ZEILEN.get(m, []) as Array).size():
+		var t := text(m, p, nr)
+		alle.append([[t["de"], t["en"]]])
+	k.variante_eigen(s, m, sprecher, alle)
+	return k.befehle
+
+static func _knopf(m: String, dann: Array) -> Dictionary: return {"art": "knopf", "knopf": text(m), "dann": dann}
+
+## die Frage [art] (frage, nachfrage, wieder) von [wer] mit der Wahl „Ja.“ / „Noch nicht.“; wer schon Anwärter eines anderen Pfads
+## ist, hört davor [447.4.wechsel] und bestätigt nach „Ja.“ die Systemzeile [447.4.sys.wechsel] eigens (Wechsel ohne Verlust)
+static func _frage(s: Zustand, wer: String, art: String, sprecher: Dictionary) -> Array:
+	var p := pfad(wer)
+	var alt := anwaerter_pfad(s)
+	var nein := _variante(s, marke(wer, "nein"), sprecher, p)
+	var ja: Array = [{"art": "flagge", "flagge": anwaerter(p)}, _zeile(marke(wer, "ja"), sprecher, p), _zeile("447.4.sys.anwaerter", {}, p)]
+	var bef: Array = []
+	if alt != "":
+		bef.append_array(_variante(s, "447.4.wechsel", sprecher, p))
+		ja = [_zeile("447.4.sys.wechsel", {}, alt), _knopf("447.4.wahl.ja", [{"art": "flagge_weg", "flagge": anwaerter(alt)}] + ja), _knopf("447.4.wahl.nein", nein)]
+	if art == "wieder": bef.append_array(_variante(s, marke(wer, art), sprecher, p))
+	else: bef.append(_zeile(marke(wer, art), sprecher, p))
+	bef.append(_knopf("447.4.wahl.ja", ja))
+	bef.append(_knopf("447.4.wahl.nein", nein))
+	return bef
+
+## das Gespräch [bef] mit [wer] (Sprecher [sprecher]) mit den Zeilen des Lehrmeisters, je vor seinem üblichen Text:
+## Anwärter: einmal …hinweis. Schwelle erreicht und noch nicht eingeladen: …ruf, …frage mit der Wahl. Eingeladen ohne Ja: beim
+## nächsten Gespräch einmal …nachfrage mit der Wahl, danach nur noch die Wahl „Über den Pfad sprechen“ unter seiner ersten Zeile
+## (führt zu …wieder). Wer nicht einlädt (Liste in den Daten), dessen Gespräch bleibt, wie es ist
+static func einbauen(wer: String, s: Zustand, bef: Array, sprecher: Dictionary) -> Array:
+	var p := pfad(wer)
+	if p == "" or s == null: return bef
+	if s.has(anwaerter(p)):   # der Hinweis entfällt, wo die Daten ihn abstellen („hinweis“: false)
+		return (_variante(s, marke(wer, "hinweis"), sprecher, p) if bool(person(wer).get("hinweis", true)) else []) + bef
+	if not s.has(eingeladen(p)):
+		if not schwelle(s, wer): return bef
+		return [{"art": "flagge", "flagge": eingeladen(p)}, _zeile(marke(wer, "ruf"), sprecher, p)] + _frage(s, wer, "frage", sprecher) + bef
+	if not s.has(nachgefragt(p)):
+		return [{"art": "flagge", "flagge": nachgefragt(p)}] + _frage(s, wer, "nachfrage", sprecher) + bef
+	# die Wahl unter die erste Zeile des üblichen Texts: nach ihrer letzten Sprechblase und deren Buchführung („variante“)
+	var i := 0
+	while i < bef.size() and String(bef[i]["art"]) != "sagen": i += 1
+	if i >= bef.size(): return bef
+	var m := String(bef[i].get("marke", ""))
+	i += 1
+	while m != "" and i < bef.size() and String(bef[i]["art"]) == "sagen" and String(bef[i].get("marke", "")) == m: i += 1
+	while i < bef.size() and String(bef[i]["art"]) == "variante": i += 1
+	return bef.slice(0, i) + [_knopf("447.4.wahl.pfad", _frage(s, wer, "wieder", sprecher))] + bef.slice(i)
+
+## [447.4.karte]: die zweite Zeile unter [wer] im Schalter „Leute“, sobald er eingeladen hat (auch nach „Noch nicht.“); sonst leer
+static func karte(s: Zustand, wer: String) -> Dictionary:
+	var p := pfad(wer)
+	return text("447.4.karte", p) if p != "" and s != null and s.has(eingeladen(p)) else {}
+
+const SPRACHEN: Array[String] = ["de", "en"]
+const PFADE := {   # [423.pfad.liste]
+	"waechter": {"de": "Wächter", "en": "Warden"}, "magier": {"de": "Magier", "en": "Mage"}, "heiler": {"de": "Heiler", "en": "Healer"},
+	"waldlaeufer": {"de": "Waldläufer", "en": "Ranger"}, "schatzjaeger": {"de": "Schatzjäger", "en": "Treasure Hunter"}}
+## Wortlaute je Marke [deutsch, englisch], Zeichen für Zeichen aus docs/STORY-LEHRMEISTER-K1.md (Abschnitte „Wahl und Systemzeilen“,
+## „Pfade (3.1)“, „Varianten (504)“); der erste ist die Zeile oben, die weiteren die Varianten. Thessa steht bereit, lädt aber
+## nicht ein, solange sie nicht in werte.json „lehrmeister“ „einladend“ steht; Garricks Hinweis ruht nach den Daten bis Kapitel 2
+const ZEILEN := {
+	"447.4.wahl.pfad": [["Über den Pfad sprechen", "Talk about the path"]],
+	"447.4.wahl.ja": [["Ja.", "Yes."]],
+	"447.4.wahl.nein": [["Noch nicht.", "Not yet."]],
+	"447.4.sys.anwaerter": [["Du bist Anwärter: {weg}.", "You are an Aspirant: {weg}."]],
+	"447.4.sys.wechsel": [["Du gibst den Pfad {weg} auf. Wirklich wechseln?", "You're giving up the {weg} path. Switch?"]],
+	"447.4.wechsel": [["Du gehst schon bei einem anderen in die Lehre. Ich nehme dich trotzdem, wenn du willst.", "You're already learning under someone else. I'll take you anyway, if you want."], ["Du lernst schon bei einem anderen. Mir soll's recht sein, wenn du zu mir willst.", "You're already learning under someone else. Fine by me, if you want to come to me."], ["Ein anderer hat dich schon. Und doch stehst du hier. Also?", "Someone else already has you. And yet here you stand. Well?"]],
+	"447.4.karte": [["Lehrmeister: {wege}", "Mentor: {wege}"]],
+	"447.4.jorin.ruf": [["Du stehst wie einer, der Schläge eingesteckt hat und nicht umgefallen ist. Das lernt man nicht in der Schänke.", "You stand like someone who's taken blows and stayed standing. You don't learn that at the inn."]],
+	"447.4.jorin.frage": [["Ein Wächter weicht nicht. Er hält, damit die anderen leben. Willst du Wächter werden?", "A Warden doesn't give ground. A Warden holds, so the others live. Do you want to become a Warden?"]],
+	"447.4.jorin.ja": [["Gut. Ab heute bist du mein Anwärter. Ich steh hier am Schlagbaum, Tag und Nacht.", "Good. From today you're my Aspirant. I'm here at the barrier, day and night."]],
+	"447.4.jorin.hinweis": [["Lass sie zuschlagen und halt stand. Ein Schild, der nie getroffen wird, lehrt dich nichts.", "Let them strike and hold your ground. A shield that's never hit teaches you nothing."], ["Trag das schwere Eisen, auch wenn es drückt. Wer es gewohnt ist, steht länger.", "Wear the heavy iron, even when it chafes. Whoever's used to it stands longer."], ["Fang die Schläge mit dem Schild, nicht mit dem Kopf. Jeder Treffer darauf macht dich besser.", "Catch the blows on your shield, not your head. Every hit it takes makes you better."]],
+	"447.4.jorin.nein": [["Auch recht. Ich steh hier, falls du es dir anders überlegst.", "Fair enough. I'm here if you change your mind."], ["Gut. Der Schlagbaum steht, und ich auch.", "Good. The barrier stands, and so do I."], ["Deine Sache. Ich lauf nicht weg.", "Your call. I'm not going anywhere."]],
+	"447.4.jorin.nachfrage": [["Neulich hast du gezögert. Ich frag noch einmal, dann lass ich's: Wächter?", "You hesitated the other day. I'll ask once more, then I'll let it be: Warden?"]],
+	"447.4.jorin.wieder": [["Also doch? Ja oder nein, {name}.", "So you've come round? Yes or no, {name}."], ["Du willst über den Schild reden. Dann sag mir: Wächter, ja oder nein?", "You want to talk about the shield. Then tell me: Warden, yes or no?"], ["Ein Wächter entscheidet schnell. Also?", "A Warden decides quickly. Well?"]],
+	"447.4.osric.heiler.ruf": [["Ich habe gesehen, wie du Wunden versorgst. Du hast ein Gespür dafür, {name}.", "I've seen how you tend wounds. You have a feel for it, {name}."]],
+	"447.4.osric.heiler.frage": [["Willst du Heiler werden? Es ist ein stiller Weg. Dank bekommt man selten.", "Do you want to become a Healer? It's a quiet path. Thanks are rare."]],
+	"447.4.osric.ja": [["Dann sei willkommen, Anwärter. Der Tempel steht dir offen, bei Tag und bei Nacht.", "Then be welcome, Aspirant. The temple is open to you, by day and by night."]],
+	"447.4.osric.heiler.hinweis": [["Heile, wo es nötig ist, und schütze, bevor es nötig wird. Und lerne, eine Wunde auch ohne Gebet zu verbinden.", "Heal where it's needed, and shield before it's needed. And learn to bind a wound without a prayer."], ["Ein Verband zur rechten Zeit spart ein Gebet. Übe beides.", "A bandage at the right time saves a prayer. Practise both."], ["Leg den Schutz, bevor der Schlag fällt, nicht danach. Und versorg die Wunde, solange sie frisch ist.", "Lay the ward before the blow falls, not after. And tend the wound while it's fresh."]],
+	"447.4.osric.nein": [["Das Licht drängt niemanden. Komm wieder, wenn du bereit bist.", "The light rushes no one. Come back when you're ready."], ["Dann bete ich für dich, bis du so weit bist.", "Then I'll pray for you until you're ready."], ["Nicht jeder Weg beginnt am ersten Tag. Geh in Frieden.", "Not every path begins on the first day. Go in peace."]],
+	"447.4.osric.nachfrage": [["Du warst neulich nicht bereit. Ein letztes Mal frage ich von mir aus: {weg}?", "You weren't ready the other day. One last time I'll ask of my own accord: {weg}?"]],
+	"447.4.osric.wieder": [["Du kommst darauf zurück. Das freut mich. Sag mir, wie du dich entschieden hast.", "You come back to it. That gladdens me. Tell me what you've decided."], ["Hast du in dich gehört, {name}? Dann sprich.", "Have you listened within, {name}? Then speak."], ["Das Licht hat Geduld, aber die Frage bleibt dieselbe: {weg}?", "The light is patient, but the question stays the same: {weg}?"]],
+	"447.4.morwen.magier.ruf": [["Na sieh an. Du rufst, und es kommt. Und nicht nur auf eine Weise.", "Well, well. You call, and it comes. And not in just one way."]],
+	"447.4.morwen.magier.frage": [["Ich weiß mehr davon, als ich im Dorf erzähle. Willst du Magier werden?", "I know more of this than I tell in the village. Do you want to become a Mage?"]],
+	"447.4.morwen.ja": [["Gut. Dann komm ans Feuer, Anwärter. Hier draußen hört uns keiner.", "Good. Then come to the fire, Aspirant. No one hears us out here."]],
+	"447.4.morwen.magier.hinweis": [["Übe beide Künste, nicht nur die bequeme. Und zieh aus, was klirrt, wenn du aus der Luft schöpfen willst.", "Practise both arts, not just the easy one. And take off whatever clinks if you want to draw from the air."], ["Eine Kunst allein ist ein halbes Lied. Übe die andere auch, und lass das Eisen im Dorf.", "One art alone is half a song. Practise the other too, and leave the iron in the village."], ["Schöpf langsam, nicht gierig. Und trag Stoff, kein Kettenhemd.", "Draw slowly, not greedily. And wear cloth, not mail."]],
+	"447.4.morwen.nein": [["Wie du willst. Der Wald wartet. Ich auch.", "As you wish. The forest waits. So do I."], ["Wie du willst. Der Kessel kocht auch ohne dich.", "Your call. The cauldron boils without you too."], ["Wie du meinst. Ich bin geduldiger als die Kräuter.", "As you like. I'm more patient than the herbs."]],
+	"447.4.morwen.nachfrage": [["Du hast neulich gezögert. Einmal frag ich noch: {weg}?", "You hesitated the other day. I'll ask once more: {weg}?"]],
+	"447.4.morwen.wieder": [["Also doch. Ich hab's gerochen. Sag, welchen Weg.", "So, after all. I could smell it. Tell me which way."], ["Die Kräuter warten nicht, und ich nicht ewig. {weg}?", "The herbs don't wait, and I won't wait forever. {weg}?"], ["Du bist zurück, weil es dich nicht loslässt. Also?", "You're back because it won't let you go. Well?"]],
+	"447.4.garrick.waldlaeufer.ruf": [["Ich hab dich im Wald gesehen. Du weißt, was du tust.", "I've watched you in the woods. You know what you're doing."]],
+	"447.4.garrick.waldlaeufer.frage": [["Willst du Waldläufer werden? Sag es, wenn es dir ernst ist.", "Do you want to be a Ranger? Say so if you're serious."]],
+	"447.4.garrick.ja": [["Gut. Am Feuer ist Platz.", "Good. There's room by the fire."]],
+	"447.4.garrick.waldlaeufer.hinweis": [["Nicht jedes Tier muss sterben. Sprich mit ihm, bevor du den Bogen spannst. Und was du erlegst, zerleg sauber.", "Not every beast has to die. Talk to it before you draw the bow. And whatever you kill, butcher it cleanly."], ["Lauf leise und lies die Spuren. Ein Wolf, den du beruhigst, beißt dich nicht.", "Walk quietly and read the tracks. A wolf you calm won't bite you."], ["Üb den Bogen jeden Tag. Und wenn ein Tier dich anknurrt: erst reden, dann schießen.", "Practise the bow every day. And when a beast snarls at you: talk first, shoot after."]],
+	"447.4.garrick.nein": [["Auch gut. Das Feuer brennt trotzdem.", "That's fine too. The fire burns all the same."], ["Wie du meinst. Du weißt, wo mein Feuer ist.", "As you like. You know where my fire is."], ["Dann eben ein andermal.", "Another time, then."]],
+	"447.4.garrick.nachfrage": [["Ich hab dich neulich was gefragt. {weg}? Ich frag kein drittes Mal.", "I asked you something the other day. {weg}? I won't ask a third time."]],
+	"447.4.garrick.wieder": [["Also doch? Dann sag, was du willst.", "So, after all? Then say what you want."], ["Hast du drüber nachgedacht? Gut. {weg}?", "Thought it over? Good. {weg}?"], ["Setz dich. Und dann raus damit.", "Sit down. Then out with it."]],
+	"447.4.thessa.ruf": [["Flinke Finger und wache Augen, {name}. Das gefällt mir.", "Nimble fingers and sharp eyes, {name}. I like that."]],
+	"447.4.thessa.frage": [["Ich frage nicht, woher. Ich frage, ob du mehr willst. Willst du Schatzjäger werden?", "I don't ask where from. I ask if you want more. Do you want to become a Treasure Hunter?"]],
+	"447.4.thessa.ja": [["Abgemacht. Du bist mein Anwärter, und kein Wort davon am Brunnen. Liska hört alles.", "Deal. You're my Aspirant, and not a word of it at the well. Liska hears everything."]],
+	"447.4.thessa.hinweis": [["Schau dich um, bevor du eine Truhe anfasst. Fallen beißen nur die Eiligen. Und nimm gute Dietriche; billige brechen.", "Look around before you touch a chest. Traps only bite the hasty. And use good lockpicks; cheap ones break."], ["Erst schauen, dann tasten, dann öffnen. In dieser Reihenfolge, immer.", "First look, then feel, then open. In that order, always."], ["Ein Draht über der Schwelle, ein Stift im Schloss: übe an beiden. Und zähl dein Gold erst, wenn du draußen bist.", "A wire across the threshold, a pin in the lock: practise on both. And count your gold only once you're outside."]],
+	"447.4.thessa.nein": [["Schade. Mein Laden steht dir trotzdem offen. Meistens.", "Pity. My shop is still open to you. Mostly."], ["Wie du willst. Wer flinke Finger hat, den vergesse ich nicht.", "As you like. I never forget anyone with nimble fingers."], ["Schon gut. Liska erfährt nichts davon, von mir jedenfalls nicht.", "All right. Liska won't hear of it, not from me anyway."]],
+	"447.4.thessa.nachfrage": [["Mein Angebot von neulich gilt noch. Einmal frag ich noch: Schatzjäger?", "My offer from the other day still stands. I'll ask once more: Treasure Hunter?"]],
+	"447.4.thessa.wieder": [["Na? Hast du es dir überlegt?", "Well? Thought it over?"], ["Du willst also reden. Leise, bitte. Schatzjäger, ja oder nein?", "So you want to talk. Quietly, please. Treasure Hunter, yes or no?"], ["Ich wusste, dass du wiederkommst. Also?", "I knew you'd come back. Well?"]],
+}
