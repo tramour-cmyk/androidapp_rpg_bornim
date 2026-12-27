@@ -83,19 +83,28 @@ func einstellungen() -> void:
 	var d := Spielstaende.schirm(self, t.call("Einstellungen", "Settings"), func(): titel(), 0.0)
 	var v: VBoxContainer = d["inhalt"]
 	var k := klang()
+	# 27.12. (Prüfung der Menüs, Bello 17:49; DESIGN-STIL.md „Grund und Rahmen“): unter jeder Zwischenüberschrift 10 dp, zwischen den
+	# Abschnitten eine schlichte Linie mit je 10 dp davor und danach (vorher klebte die Überschrift am Text, die Linie fehlte)
+	var trenne := func() -> void:
+		v.add_child(Stil.luecke(10))
+		v.add_child(Spielstaende.linie())
+		v.add_child(Stil.luecke(10))
 	if k:
 		v.add_child(Stil.zeile(t.call("Lautstärke", "Volume").to_upper(), 14, Stil.GOLD, 3.0))
+		v.add_child(Stil.luecke(10))
 		for r in [["all", t.call("Gesamt", "Overall"), true], ["music", t.call("Musik", "Music"), false], ["fx", t.call("Effekte und Ortsklang", "Effects and ambience"), true]]:
 			var an_: bool = k.musik_an if r[0] == "music" else (k.effekte_an if r[0] == "fx" else true)
 			v.add_child(Menue.Regler.new(String(r[1]), int(k.lautstaerke[r[0]]) if an_ else 0, t.call("Aus", "Off"),
 				func(w: int): k.stelle(r[0], w), (func(): k.effekt("click", 0.35)) if r[2] else Callable()))
-		v.add_child(Stil.luecke(12))
+		trenne.call()
 	v.add_child(Stil.zeile(t.call("Helligkeit", "Brightness").to_upper(), 14, Stil.GOLD, 3.0))
+	v.add_child(Stil.luecke(10))
 	v.add_child(Menue.Regler.new(t.call("Dunkle Töne", "Shadows"), Helligkeit.lade(), t.call("Aus", "Off"), func(w: int): Helligkeit.setze(w), Callable()))
 	v.add_child(Menue.Probezeichen.new())
 	v.add_child(Stil.txt(t.call("So einstellen, dass das Zeichen gerade noch zu sehen ist. Die Höhle bleibt dunkel.", "Adjust until the sign is barely visible. The cave stays dark."), 13, Spielstaende.ANGABE))
-	v.add_child(Stil.luecke(12))
+	trenne.call()
 	v.add_child(Stil.zeile(t.call("Grafik", "Graphics").to_upper(), 14, Stil.GOLD, 3.0))
+	v.add_child(Stil.luecke(10))
 	# 27.12. (Prüfung der Menüs, Bello 17:24 und 17:30): kein Knopf mit Rahmen und kein Absatz auf der Seite (DESIGN-STIL.md „Knöpfe“,
 	# „Zeichen statt Textwände“), sondern eine antippbare Zeile (dort „Antippbar erkennt man ohne Kasten so“): ganze Breite, 48 dp, links
 	# das Zeichen der Grafik wie im Menü „System“, die Wahl hell, rechts „›“, gedrückt dunkel. Antippen wechselt, Gedrückthalten

@@ -3,7 +3,7 @@ extends SceneTree
 # (7) Spielstände: die Zeile „Kapitel … · Ziel“ steht gerade (schräg nur für erzählten Text, L:206; Chef 27.12. über Bello: Kursives
 #     liest er schlecht) und nicht in GOLD (L:212: GOLD für Titel, Nebenwahl, Raute; kleine Angaben in ANGABE).
 # (5) Einstellungen im Hauptmenü: die Grafik-Wahl ist eine antippbare Zeile (L:181: ganze Breite, 48 dp, Zeichen links, „›“ rechts,
-#     gedrückt dunkel), Antippen wechselt, Gedrückthalten erklärt im Erklärkasten wie im Menü „System“; kein Knopf mit Rahmen (L:190 „Kein Rahmen“), der Absatz steht nicht mehr auf der Seite (L:164 „Erklärung nur,
+#     gedrückt dunkel), unter jeder Zwischenüberschrift 10 dp, zwischen den Abschnitten eine schlichte Linie (L:183), Antippen wechselt, Gedrückthalten erklärt im Erklärkasten wie im Menü „System“; kein Knopf mit Rahmen (L:190 „Kein Rahmen“), der Absatz steht nicht mehr auf der Seite (L:164 „Erklärung nur,
 #     wenn der Spieler sie aufruft“).
 # Ohne Bild. Aufruf: im Ordner godot mit -s res://tests/menue_verstoesse.gd -> „MENUEVERSTOESSE n Fehler“
 
@@ -59,6 +59,36 @@ func _grafik_zeile() -> void:
 		var sb := b.get_theme_stylebox("normal") as StyleBoxFlat
 		return b.is_visible_in_tree() and b.text == wert.to_upper() and sb != null and sb.border_width_top > 0)
 	pruefe(gerahmt.is_empty(), "(5) Knopf „%s“ mit Rahmen" % wert.to_upper())
+	# Abstand und Trennlinien (L:183 „Abstand zwischen den Teilen 10 dp“, Zwischenüberschriften „durch eine schlichte Linie getrennt“):
+	# unter jeder Zwischenüberschrift 10 dp bis zum nächsten Teil, vor jeder außer der ersten eine Linie mit je 10 dp davor und danach
+	var dp_: float = AktionsKnopf.DP
+	var koepfe: Array = _labels(hm).filter(func(l: Label) -> bool: return l.text in ["LAUTSTÄRKE", "HELLIGKEIT", "GRAFIK"])
+	pruefe(koepfe.size() >= 2, "(5) Zwischenüberschriften der Einstellungen nicht gefunden (%d)" % koepfe.size())
+	for kopf: Label in koepfe:
+		var teile: Array = kopf.get_parent().get_children().filter(func(c: Node) -> bool: return c is Control and (c as Control).visible)
+		var i := teile.find(kopf)
+		var danach: Control = null
+		for j in range(i + 1, teile.size()):
+			if (teile[j] as Control).size.y > 0.0 and not (teile[j].get_class() == "Control" and teile[j].get_child_count() == 0):
+				danach = teile[j]
+				break
+		if danach != null:
+			var frei := danach.global_position.y - (kopf.global_position.y + kopf.size.y)
+			pruefe(frei >= 10 * dp_ - 0.5, "(5) „%s“ klebt am nächsten Teil: %.1f dp statt 10" % [kopf.text, frei / dp_])
+		if i > 0:
+			var linien: Array = teile.slice(0, i).filter(func(c: Node) -> bool: return c is ColorRect and (c as ColorRect).color == Stil.RIM)
+			var davor: Array = teile.slice(0, i).filter(func(c: Node) -> bool: return c is Label and (c as Label).text in ["LAUTSTÄRKE", "HELLIGKEIT", "GRAFIK"])
+			pruefe(linien.size() == davor.size(), "(5) vor „%s“ fehlt die schlichte Linie (%d Linien, %d Überschriften davor)" % [kopf.text, linien.size(), davor.size()])
+			if linien.size() == davor.size() and not linien.is_empty():
+				var li: Control = linien[-1]
+				var k := teile.find(li)
+				var oben: Control = null
+				for j in range(k - 1, -1, -1):
+					if not (teile[j].get_class() == "Control" and teile[j].get_child_count() == 0):
+						oben = teile[j]
+						break
+				pruefe(kopf.global_position.y - (li.global_position.y + li.size.y) >= 10 * dp_ - 0.5, "(5) unter der Linie vor „%s“ weniger als 10 dp" % kopf.text)
+				if oben != null: pruefe(li.global_position.y - (oben.global_position.y + oben.size.y) >= 10 * dp_ - 0.5, "(5) über der Linie vor „%s“ weniger als 10 dp" % kopf.text)
 	var zeile := hm.find_child("GrafikZeile", true, false) as Control
 	pruefe(zeile != null, "(5) die antippbare Grafik-Zeile fehlt")
 	if zeile != null:
