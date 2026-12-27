@@ -39,7 +39,7 @@ static func funde(w: Node) -> Array[String]:
 			var sb := c.get_theme_stylebox("normal")
 			platz -= sb.get_margin(SIDE_LEFT) + sb.get_margin(SIDE_RIGHT)
 		if c is Label and (c as Label).autowrap_mode != TextServer.AUTOWRAP_OFF:
-			for wort in t.replace("\n", " ").split(" ", false):
+			for wort in t.replace("\n", " ").replace("-", "- ").split(" ", false):     # nach dem Bindestrich darf die Zeile wechseln
 				if _breite(c, wort) > platz + 1.0: r.append("„%s“ bricht mitten im Wort um: braucht %d, hat %d" % [wort, int(_breite(c, wort)), int(platz)])
 		else:
 			for zeile in t.split("\n"):
