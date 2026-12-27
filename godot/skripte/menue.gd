@@ -251,15 +251,20 @@ func held() -> void:
 	luecke(10)
 	zustaende_kurz()
 	zeile("Tippe auf einen Grundwert, um zu sehen, was er bringt." if de else "Tap an attribute to see what it does.", Stil.KLEIN_SP, Stil.DIM)
+	# jeder Name behält seine ganze Breite (große Systemschrift: „Wahrnehm…“, obwohl rechts Platz war; Bello 27.12.): die Spalte der
+	# Namen ist mindestens so breit wie der längste samt Abstand zum Wert; reicht ihr Drittel der Zeile, bleibt alles, wo es war
+	var namen_breit := 0.0
+	for g in BrsHeld.grundwerte():
+		var probe := Stil.txt(ErschaffungBrs.tx(ErschaffungBrs.GRUNDWERT[g]), 16)
+		namen_breit = maxf(namen_breit, ceilf(probe.get_theme_font("font").get_string_size(probe.text, HORIZONTAL_ALIGNMENT_LEFT, -1, probe.get_theme_font_size("font_size")).x) + 6 * DP)
+		probe.free()
 	for g in BrsHeld.grundwerte():
 		var r := HBoxContainer.new()
 		r.add_theme_constant_override("separation", 0)
 		var n := Stil.txt(ErschaffungBrs.tx(ErschaffungBrs.GRUNDWERT[g]), 16)
 		n.autowrap_mode = TextServer.AUTOWRAP_OFF
 		n.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		# der Name behält seine ganze Breite (große Systemschrift: „Wahrnehm…“, obwohl rechts Platz war; Bello 27.12.); reicht sein
-		# Drittel der Zeile, bleibt alles, wo es war
-		n.custom_minimum_size.x = ceilf(n.get_theme_font("font").get_string_size(n.text, HORIZONTAL_ALIGNMENT_LEFT, -1, n.get_theme_font_size("font_size")).x) + 1.0
+		n.custom_minimum_size.x = namen_breit
 		n.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		r.add_child(n)
 		tippbar(n, func(): erklaere(g))
