@@ -48,5 +48,9 @@
   "min_tempo": 0.30,
   "max_tempo": 1.60,
   "glatt_anteil": 0.50
+ },
+ "boss_hieb_dreh": {
+  "min_s": 0.14,
+  "max_grad": 30.0
  }
 }

@@ -3092,7 +3092,7 @@ func _turn_dps() -> float:
 
 ## Hängt an [tw] eine Drehung auf [yaw] mit Schritten an (kleine Winkel sofort); gibt die Dauer (s) zurück. r4: mit Pfotenhalt
 ## steht das Tier (Stehen) und die Pfoten treten nach; [stehen]: danach bleibt es stehen (die Pfoten treten nach), sonst läuft es los
-func _turn(tw: Tween, yaw: float, stehen: bool, lang := false) -> float:
+func _turn(tw: Tween, yaw: float, stehen: bool, lang := false, min_s := 0.0) -> float:
 	var dw := wrapf(yaw - rotation.y, -PI, PI)
 	if lang and absf(dw) > 0.01:     # 438: andersherum, weil die kurze Drehung durch einen anderen führte
 		dw -= signf(dw) * TAU
@@ -3105,11 +3105,15 @@ func _turn(tw: Tween, yaw: float, stehen: bool, lang := false) -> float:
 	# sehen): mit Pfotenhalt dauert eine Drehung mindestens TURN_MIN_S
 	if halt:
 		t = maxf(t, TURN_MIN_S)
+	if min_s > 0.0:
+		t = maxf(t, min_s)
 	if halt:
 		tw.tween_callback(func(): _play("Stehen", 0.1); halt.an())
 	else:
 		tw.tween_callback(func(): _play("Gehen", 0.1))
-	tw.tween_property(self, "rotation:y", rotation.y + dw, t)
+	var prop := tw.tween_property(self, "rotation:y", rotation.y + dw, t)
+	if min_s > 0.0:
+		prop.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	# 438 (Prüfer Film 08:18: Wolf 2 dreht 0:29 und 0:34,9 je 45° in einem Bild): rotation.y + dw liegt oft 2π neben [yaw]; die
 	# folgende Drehung am Umweg (yaw + d1) lief dann einmal ganz herum in ihrer kurzen Zeit. Gleicher Winkel, ohne Sprung im Bild
 	tw.tween_callback(func(): rotation.y = yaw)
@@ -4592,6 +4596,7 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 	var yaw := rotation.y
 	var i := 0
 	var fremd := false
+	var hieb_gedreht := false
 	gang = "anlauf"
 	bahn = [kampfort.ebene_welt(schritte[schritte.size() - 1]["p"])]
 	while i < schritte.size():
@@ -4616,7 +4621,19 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 				i += 1
 			# 2188.4 Sichtung: im Gehen schaut das Bild in Gehrichtung (F2 kein Querlauf); die Ebene prüft jeden Schritt auch mit dieser
 			# Richtung (ebene.gd schritt), darum steht der Körper an keinem Zwischenpunkt in einem anderen (wolf_mess_438)
-			var r: Array = _ebene_weg(von, yaw, pts, rueck, yb, yws if EBENE_BLICK_IM_GEHEN else [], h == "zurueck", h == "rennen")
+			# Ruhe 2 (M11): folgt unmittelbar ein Angriff eines Zweibeiners ohne Pfotenhalt, dessen Schlagdrehung weich ins Gehen einmischen (0 RNG-Änderung)
+			var end_yaw := NAN
+			var bh_reg: Dictionary = _ruhe_regel().get("boss_hieb_dreh", {})
+			if not bh_reg.is_empty() and fighter.monster != null and halt == null and not rueck:
+				var next_ang: bool = (i < schritte.size() and String(schritte[i]["h"]) == "angriff") or (i == schritte.size() and folgt_angriff and fern_zauber() == "" and _zweibeiner() and hieb.size() >= 3)
+				if next_ang:
+					var yb_ang: float = kampfort.ebene_yaw(float(schritte[i]["b"])) if i < schritte.size() else yb
+					var yh_vor: float = yb_ang + _hieb_dreh()
+					if absf(rad_to_deg(angle_difference(yb, yh_vor))) <= float(bh_reg.get("max_grad", 0.0)):
+						end_yaw = yh_vor
+						if i == schritte.size() and folgt_angriff:
+							hieb_gedreht = true
+			var r: Array = _ebene_weg(von, yaw, pts, rueck, yb, yws if EBENE_BLICK_IM_GEHEN else [], h == "zurueck", h == "rennen", end_yaw)
 			t += float(r[0])
 			yaw = float(r[1])
 			von = pts[pts.size() - 1]
@@ -4689,7 +4706,7 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 	# 2188.4 Sichtung (dreh_1072): am Ende des Wegs zum Blick der Ebene (der Weg endet in Gehrichtung; die Ratte stand nach dem
 	# Ausweichen 74° neben ihrem Ziel, bis eine spätere Meldung sie drehte)
 	var letzt: Dictionary = schritte[schritte.size() - 1]
-	if String(letzt["h"]) != "angriff" and letzt.has("b") and not fremd:
+	if String(letzt["h"]) != "angriff" and not hieb_gedreht and letzt.has("b") and not fremd:
 		var ye: float = kampfort.ebene_yaw(float(letzt["b"]))
 		t += _ebene_wende(yaw, ye)
 		yaw = ye
@@ -4789,7 +4806,12 @@ func _ebene_wende(von: float, nach: float, zum_hieb := false) -> float:
 		return tk
 	var r0 := rotation.y
 	rotation.y = von     # _turn rechnet ab der jetzigen Drehung; hier ab dem Blick am Ende des vorigen Schritts (nur beim Bauen)
-	var td2 := _turn(tween, nach, true)
+	var min_dreh_s := 0.0
+	if zum_hieb and fighter.monster != null and halt == null:
+		var bh_reg: Dictionary = _ruhe_regel().get("boss_hieb_dreh", {})
+		if not bh_reg.is_empty() and absf(rad_to_deg(dw)) <= float(bh_reg.get("max_grad", 0.0)):
+			min_dreh_s = float(bh_reg.get("min_s", 0.0)) * maxf(Engine.time_scale, 1.0)
+	var td2 := _turn(tween, nach, true, false, min_dreh_s)
 	rotation.y = r0
 	return td2
 
@@ -4799,7 +4821,7 @@ func _ebene_wende(von: float, nach: float, zum_hieb := false) -> float:
 ## [ual2]: Zurückweichen des Helden (Raum und Flucht, Schritt 2): rückwärts gerade oder schräg aus UAL2 (HeldFigur.gang_wahl, 1589.3),
 ## wenn die Figur die Bewegung hat; sonst wie bisher
 ## [renn]: Durchbruch und Befreien (Chef 14.12., 14:39 „nicht gemütlich rausgehen, sondern versuchen zu rennen“): vorwärts gerannt
-func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float, yaws := [], ual2 := false, renn := false) -> Array:
+func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float, yaws := [], ual2 := false, renn := false, end_yaw := NAN) -> Array:
 	var lang := 0.0
 	var a := von
 	for q: Vector3 in pts:
@@ -4871,6 +4893,8 @@ func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float, ya
 	var start := von
 	var dreh := not rueck
 	var ya: Array = [yaw] + yaws if yaws.size() == pts.size() and not rueck else []
+	var bh_min_s: float = float((_ruhe_regel().get("boss_hieb_dreh", {}) as Dictionary).get("min_s", 0.0)) * maxf(Engine.time_scale, 1.0)
+	var end_blend_s: float = minf(bh_min_s, tl * 0.5) if (not is_nan(end_yaw) and not rueck and tl > 0.01) else 0.0
 	tween.tween_method(func(x: float) -> void:
 		var s := _rampe(x, tl, r) * lang
 		var p := start
@@ -4883,20 +4907,28 @@ func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float, ya
 				vor = p
 				var fr := clampf(s / maxf(l, 0.0001), 0.0, 1.0)
 				p = p.lerp(q, fr)
+				var ziel_y := rotation.y
 				if not ya.is_empty():
-					rotation.y = lerp_angle(float(ya[j - 1]), float(ya[j]), fr)
+					ziel_y = lerp_angle(float(ya[j - 1]), float(ya[j]), fr)
+					rotation.y = ziel_y
 				elif dreh and l > 0.01 and x < tl:
 					# 2.3 (drehschritt_kurz_2199: der Gefährte drehte im letzten Bild des Wegs noch 0,19°, schon im Stehen): den Rest
 					# unter 1° im Gehen auf einmal, im letzten Bild nichts mehr
 					var zy := atan2(q.x - vor.x, q.z - vor.z)
 					var dw_g := angle_difference(rotation.y, zy)
-					rotation.y = zy if absf(dw_g) < deg_to_rad(1.0) else rotation.y + (clampf(dw_g * 0.25, -deg_to_rad(18.0), deg_to_rad(18.0)) if fighter.monster == null else dw_g * 0.25)
+					ziel_y = zy if absf(dw_g) < deg_to_rad(1.0) else rotation.y + (clampf(dw_g * 0.25, -deg_to_rad(18.0), deg_to_rad(18.0)) if fighter.monster == null else dw_g * 0.25)
+					rotation.y = ziel_y
+				if end_blend_s > 0.0 and x >= tl - end_blend_s:
+					var u := smoothstep(tl - end_blend_s, tl, x)
+					rotation.y = lerp_angle(ziel_y, end_yaw, u)
 				break
 			s -= l
 			p = q
 		position = p, 0.0, tl, tl)
 	t += tl
-	if not ya.is_empty():
+	if not is_nan(end_yaw) and not rueck:
+		yaw = end_yaw
+	elif not ya.is_empty():
 		yaw = float(ya[ya.size() - 1])
 	elif not rueck:
 		var e: Vector3 = pts[pts.size() - 1] - (pts[pts.size() - 2] if pts.size() > 1 else von)
