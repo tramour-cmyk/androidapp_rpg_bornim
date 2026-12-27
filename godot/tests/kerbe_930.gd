@@ -29,7 +29,7 @@ func _initialize() -> void:
 		monsters[mo.id] = mo
 	K0 = (Brs.lade()["kampf"] as Dictionary).duplicate()
 	for t in [_r1, _r2, _r3, _r4, _r4_ring, _r5, _r6, _r7, _r8, _r9, _r10, _r11, _r12, _r13, _r14, _r15, _r16, _r17, _r18, _r19, _r20, _r21,
-			_r22, _lesen, _offen, _vorschlag, _schalter]:
+			_r22, _fehl_fern, _lesen, _offen, _vorschlag, _schalter]:
 		_treffer(-1)
 		t.call()
 	_treffer(-1)
@@ -248,6 +248,31 @@ func _r4_ring() -> void:
 			ok("Regel 4", ausgewichen == saaten and betaeubt == 0, "Überfall (Krogg), perfekter Ring: %d von %d ausgewichen, %d betäubt (soll 0)" % [ausgewichen, saaten, betaeubt])
 		else:
 			ok("Regel 4", betaeubt > 0, "Überfall (Krogg), Ring verpasst: der erste Treffer betäubt weiter (%d von %d)" % [betaeubt, saaten])
+
+
+## Fund Homer (Bello 27.12., 17:34): ein Pfeil, der knapp verfehlt, hieß „pariert“ (Zeile und Bild), obwohl die Regel gegen
+## Fernangriffe keine Parade kennt (BrsKampf.held_abwehr: Waffe nur bei „nah“). Der Fehlschuss nennt Ausweichen oder Schild;
+## der Fehlschlag im Nahkampf bleibt, wie er war
+func _fehl_fern() -> void:
+	var h := _held()
+	var m := _kampf(h, ["goblin", "goblin_archer"], {"nur_einrichten": true})
+	var nah = m.all[1]
+	var fern = m.all[2]
+	ok("Fehlschuss", String(nah.b.get("art", "nah")) == "nah" and String(fern.b.get("art", "nah")) == "fern", "Goblin schlägt nah, Späher schießt fern")
+	var knapp := ["BRS", 51, 0, 50, false, 0, false, false]     # ein Punkt über der Chance: knapp verfehlt, im Nahkampf pariert
+	var parade: Array = m.TX["MSG279_FEHL_WAFFE"].map(func(z): return m.fmt(z, m.lang, [fern.name(m.lang), h.name(m.lang)]))
+	ok("Fehlschuss", m.fehl_art("hero", knapp) == "Waffe", "knapp verfehlter Schlag im Nahkampf: pariert (%s)" % m.fehl_art("hero", knapp))
+	var zeilen := {}
+	var arten := {}
+	for i in parade.size() * 4:     # jede Fassung der Zeile kommt dran
+		zeilen[m.fehl_text(fern, h, knapp)] = true
+		m._take_log()
+		m._say("x", fern.id, "hero", 0, knapp)
+		arten[String(m._take_log()[-1].get("fehl", ""))] = true
+	ok("Fehlschuss", not zeilen.keys().any(func(z): return z in parade), "Zeile zum knapp verfehlten Pfeil nennt keine Parade (%s)" % " | ".join(zeilen.keys()))
+	ok("Fehlschuss", arten.keys() == ["Ausweichen"], "Bild zum knapp verfehlten Pfeil: Ausweichen (%s)" % ", ".join(arten.keys()))
+	m._say("x", nah.id, "hero", 0, knapp)
+	ok("Fehlschuss", String(m._take_log()[-1].get("fehl", "")) == "Waffe", "Bild zum knapp verfehlten Schlag: Parade wie bisher")
 
 
 func _r5() -> void:
