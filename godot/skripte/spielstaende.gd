@@ -558,6 +558,7 @@ static func folge_inhalt(spalte: VBoxContainer, rolle: ScrollContainer, innen: C
 ## (Chef 04.11.). Am Ende des Inhalts und bei kurzem Inhalt steht nichts.
 class Rollhinweis extends Control:
 	const BAND_DP := 18.0      # Höhe des Bands mit dem Winkel
+	const UEBER_DP := 2.0      # so weit reicht das Schwarz über den unteren Rand des Rollbereichs hinaus
 	const HOECHST_DP := 48.0   # so weit reicht das Band höchstens nach oben, um eine angeschnittene Zeile ganz wegzunehmen
 	var rolle: ScrollContainer
 	func _init(r: ScrollContainer) -> void:
@@ -607,8 +608,12 @@ class Rollhinweis extends Control:
 			if is_equal_approx(neu, oben): break
 			oben = neu
 		return minf(unten - oben, HOECHST_DP * dp)
+	# Das Schwarz reicht UEBER_DP über den unteren Rand hinaus (der Rollbereich schneidet es ab): bei gestauchtem Fenster rundet sein
+	# Ausschnitt nach außen, sonst bleibt unter dem Band eine Pixelzeile der angeschnittenen Beschriftung stehen (Fund 27.12., „System“)
+	func flaeche() -> Rect2:
+		return Rect2(Vector2.ZERO, size + Vector2(0, UEBER_DP * Spielstaende.DP))
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), Color.BLACK)
+		draw_rect(flaeche(), Color.BLACK)
 		var dp: float = Spielstaende.DP
 		var m := Vector2(size.x / 2, size.y - BAND_DP * dp / 2)
 		var a := 4.0 * dp

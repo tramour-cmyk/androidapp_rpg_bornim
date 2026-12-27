@@ -207,6 +207,10 @@ func _rollhinweis() -> void:
 		var r := w.get_global_rect()
 		var q := rolle.get_global_rect()
 		pruefe(absf(r.end.y - q.end.y) < 1.0 and r.position.y >= q.position.y and absf(r.get_center().x - q.get_center().x) < 1.0, "(R) der Winkel steht nicht unten mittig im Rollbereich: %s in %s" % [r, q])
+		# Fund 27.12. (Bello 20:38, Reiter „System“): bei gestauchtem Fenster rundet der Ausschnitt des Rollbereichs nach außen, unter dem
+		# Band blieb eine Pixelzeile der angeschnittenen Beschriftung stehen. Das Schwarz reicht darum über den unteren Rand hinaus.
+		var schwarz: Rect2 = w.flaeche() if w.has_method("flaeche") else Rect2(Vector2.ZERO, w.size)
+		pruefe(w.global_position.y + schwarz.end.y > rolle.global_position.y + rolle.size.y + 0.5, "(R) das Schwarz des Bands endet am unteren Rand des Rollbereichs (%.1f, Rand %.1f), darunter bleibt beim Stauchen eine Pixelzeile stehen" % [w.global_position.y + schwarz.end.y, rolle.global_position.y + rolle.size.y])
 		pruefe(not w.top_level, "(R) der Winkel liegt als eigene Ebene über allem (stünde über jeder Seite, die darüber aufgeht)")
 		# keine Zeile ist angeschnitten: jede sichtbare Zeile endet über dem Band oder liegt ganz darunter
 		for l: Label in innen.get_children():
