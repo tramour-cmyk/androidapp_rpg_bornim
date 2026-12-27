@@ -1,0 +1,128 @@
+Bewährungsproben und Anklang: Deutsch neben Englisch
+Stand 27.12.
+
+WORUM ES GEHT
+
+Die deutschen Zeilen unten hast du abgenommen. Das Englische dazu hast du
+noch nicht gesehen. Hier steht beides untereinander, Zeile für Zeile.
+Am Ende steht eine einzige Frage.
+
+Wörter in geschweiften Klammern setzt das Spiel ein: {name} ist der Name
+deines Helden.
+
+
+TEIL 1: DIE DREI BEWÄHRUNGSPROBEN AUSSERHALB DES KAMPFS
+(Deutsch abgenommen am 27.12.)
+
+MORWEN, KRÄUTERSAMMELN
+
+1. Titel der Aufgabe
+   Deutsch:  Was der Wald hergibt
+   Englisch: What the Forest Yields
+
+2. Morwen bietet die Aufgabe an
+   Deutsch:  Du bringst mehr Kraut aus dem Wald als die meisten, und weniger davon zertreten. Willst du zeigen, dass das kein Zufall ist? Bring mir 10 Heilkräuter, selbst gepflückt.
+   Englisch: You bring more herbs out of the woods than most, and fewer of them trampled. Want to show that's no accident? Bring me 10 healing herbs, picked by your own hand.
+
+3. Morwen nach deinem Ja
+   Deutsch:  Gut. Die hellgrünen, du kennst sie. Lass die Wurzeln im Boden.
+   Englisch: Good. The light green ones, you know them. Leave the roots in the ground.
+
+4. Text im Aufgabenbuch
+   Deutsch:  Morwen will sehen, ob du sammeln kannst. Bring ihr 10 Heilkräuter an ihr Feuer.
+   Englisch: Morwen wants to see whether you can gather. Bring 10 healing herbs to her fire.
+
+5. Beim Abliefern, dein Held
+   Deutsch:  10 Heilkräuter, Morwen. Alle selbst gepflückt.
+   Englisch: 10 healing herbs, Morwen. All picked by my own hand.
+
+6. Beim Abliefern, Morwen
+   Deutsch:  Du pflückst sauber. Die Wurzel bleibt, das Kraut kommt wieder. Das sehe ich selten.
+   Englisch: You pick cleanly. The root stays, the herb comes back. I rarely see that.
+
+OSRIC, HEILKUNDE
+
+7. Titel der Aufgabe
+   Deutsch:  Ruhige Hände
+   Englisch: Steady Hands
+
+8. Osric bietet die Aufgabe an
+   Deutsch:  Du verbindest deine Wunden selbst, {name}. Ich sehe es an den Knoten. Willst du dich darin beweisen? Lege 5 Verbände an, wenn du verwundet bist, und komm dann zu mir.
+   Englisch: You bind your own wounds, {name}. I can tell by the knots. Do you want to prove yourself in it? Dress your wounds with 5 bandages, then come to me.
+
+9. Osric nach deinem Ja
+   Deutsch:  Gut. Nimm dir Zeit dabei. Eine Wunde verzeiht keine Eile.
+   Englisch: Good. Take your time with it. A wound forgives no haste.
+
+10. Text im Aufgabenbuch
+   Deutsch:  Osric will sehen, ob du Wunden versorgen kannst. Lege 5 Verbände an und geh dann zu ihm in den Tempel.
+   Englisch: Osric wants to see whether you can tend wounds. Dress your wounds with 5 bandages, then go to him at the temple.
+
+11. Beim Abliefern, dein Held
+   Deutsch:  5 Verbände, Bruder Osric. Alle haben gehalten.
+   Englisch: 5 bandages, Brother Osric. They all held.
+
+12. Beim Abliefern, Osric
+   Deutsch:  Ich habe gesehen, wie du Wunden versorgst. Du hast ein Gespür dafür, {name}. Es kommt der Tag, an dem ich dich mehr lehren kann als Verbände. Das Licht hat Geduld; hab sie auch.
+   Englisch: I've seen how you tend wounds. You have a feel for it, {name}. The day will come when I can teach you more than bandages. The light is patient; be patient too.
+
+THESSA, HANDELN
+
+13. Titel der Aufgabe
+   Deutsch:  Ein guter Handel
+   Englisch: A Fair Bargain
+
+14. Thessa bietet die Aufgabe an
+   Deutsch:  Du handelst nicht schlecht, {name}. Aber von nicht schlecht wird hier keiner satt. Willst du zeigen, was du kannst? Verkauf 10 Stücke Beute, egal bei wem, und komm wieder.
+   Englisch: You're not bad at trading, {name}. But “not bad” never filled a belly here. Want to show what you can do? Sell 10 pieces of loot, to whoever you like, and come back.
+
+15. Thessa nach deinem Ja
+   Deutsch:  Abgemacht. Und lass dich nicht übers Ohr hauen. Das fällt auf mich zurück.
+   Englisch: Deal. And don't let them fleece you. That reflects on me.
+
+16. Text im Aufgabenbuch
+   Deutsch:  Thessa will sehen, ob du handeln kannst. Verkaufe 10 Stücke Beute an einen Händler und geh dann zu ihr in den Kramladen.
+   Englisch: Thessa wants to see whether you can trade. Sell 10 pieces of loot to a trader, then go to her at the general store.
+
+17. Beim Abliefern, dein Held
+   Deutsch:  10 Stücke verkauft, Thessa. Und keiner hat mich über den Tisch gezogen.
+   Englisch: 10 pieces sold, Thessa. And nobody fleeced me.
+
+18. Beim Abliefern, Thessa
+   Deutsch:  Du feilschst inzwischen wie jemand vom Fach, {name}. Wer so genau hinsieht, sieht auch anderes. Komm wieder, wenn du weiter herumgekommen bist. Dann zeig ich dir, was ich meine.
+   Englisch: You haggle like someone in the trade by now, {name}. Whoever looks that closely sees other things too. Come back once you've been around a bit more. Then I'll show you what I mean.
+
+NACH DEM ABLIEFERN
+
+19. Meldung des Spiels
+   Deutsch:  Bewährungsprobe bestanden: {weg}.
+   Englisch: Proving passed: {weg}.
+   Die Zeile hast du am 25.12. für den Pfad abgenommen. Hier setzt das
+   Spiel statt des Pfads den Namen der Fertigkeit ein, also:
+   Bewährungsprobe bestanden: Kräutersammeln. / Proving passed: Foraging.
+   Bewährungsprobe bestanden: Heilkunde. / Proving passed: Medicine.
+   Bewährungsprobe bestanden: Handeln. / Proving passed: Haggling.
+
+
+TEIL 2: DIE DREI SÄTZE ZUM ANKLANG
+(Deutsch abgenommen am 26.12. Wer eine Fertigkeit übt, hört den Satz einmal
+von dem, der sie später lehren könnte.)
+
+20. Jorin, zum Schild
+   Deutsch:  Du stehst wie einer, der Schläge eingesteckt hat und nicht umgefallen ist. Das lernt man nicht in der Schänke. Hier am Schlagbaum lernst du nicht mehr. Komm zu mir, wenn du weiter draußen warst.
+   Englisch: You stand like someone who's taken blows and stayed standing. You don't learn that at the inn. There's nothing more for you to learn here at the barrier. Come to me once you've been further out.
+
+21. Garrick, zum Bogen
+   Deutsch:  Du triffst, bevor sie dich sehen. Das kann kaum einer. Bleib beim Bogen. Wenn du mehr gesehen hast als diesen Wald, zeig ich dir den Rest.
+   Englisch: You hit them before they see you. Hardly anyone can. Stick with the bow. Once you've seen more than these woods, I'll show you the rest.
+
+22. Morwen, zu den Kampfzaubern
+   Deutsch:  Na sieh an. Du rufst, und es kommt. Ich weiß mehr davon, als ich im Dorf erzähle. Noch ist es zu früh. Aber üb weiter; eines Tages reden wir.
+   Englisch: Well, well. You call, and it comes. I know more of this than I tell in the village. It's too soon yet. But keep practicing; one day we'll talk.
+
+
+DIE FRAGE
+
+Passt das Englische so, für alle 22 Zeilen?
+
+Daumen heißt Ja zu allen. Gefällt dir eine Zeile nicht, nenn ihre Nummer.
