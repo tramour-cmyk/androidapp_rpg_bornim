@@ -26,7 +26,10 @@ func _fall(held: String, soeldner: String, vorn: bool) -> Array:
 	var aus := ["", INF, -1]
 	if not await _warte(k, "PARTY", "hero"):
 		aus[0] = "Kampf vorbei"
-		p.queue_free(); return aus
+		p.queue_free()
+		if is_instance_valid(k):
+			k.queue_free()
+		return aus
 	var m = k.mars
 	var f = m.current()
 	# gemessen wird das Gehen, nicht die Regel, wann getauscht werden darf: der Held hat den Tausch noch frei (im Probekampf
@@ -34,7 +37,10 @@ func _fall(held: String, soeldner: String, vorn: bool) -> Array:
 	f.moved = false
 	if not m.can_swap(f):
 		aus[0] = "kein Wechsel"
-		p.queue_free(); return aus
+		p.queue_free()
+		if is_instance_valid(k):
+			k.queue_free()
+		return aus
 	# wie tausch_1041: der Söldner direkt hinter (oder vor) dem Helden in derselben Spalte
 	var merc = m.find("merc")
 	var hp_platz := Vector2i(0 if vorn else 1, f.place.y)
@@ -86,6 +92,8 @@ func _fall(held: String, soeldner: String, vorn: bool) -> Array:
 	aus[1] = nah
 	aus[2] = an
 	p.queue_free()
+	if is_instance_valid(k):
+		k.queue_free()
 	await process_frame
 	await process_frame
 	return aus

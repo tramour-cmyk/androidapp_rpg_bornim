@@ -133,7 +133,9 @@ for f in v3/tex.py v3_kampf/held3.py; do
   pruefe '[ "$($KC kennung kampf | cut -d" " -f2)" != "$vor" ]' "1114: $f gehört zu kampf"
 done
 cp $R/.github/workflows/godot.yml $T/godot.yml
-sed -i 's|bau goblin.py ART=$a V3=tools/blender348/v3_kampf|bau goblin.py ART=$a|' $R/.github/workflows/godot.yml
+sed -i 's|ART=$a V3=tools/blender348/v3_kampf $PY tools/blender348/goblin.py|ART=$a $PY tools/blender348/goblin.py|' $R/.github/workflows/godot.yml
+# Rostock 27.12. (Lauf 52116633836): der Aufruf in godot.yml hieß neu, die Ersetzung griff nicht, die Zeile darunter prüfte den Schritt unverändert
+pruefe '! cmp -s $T/godot.yml $R/.github/workflows/godot.yml' "1114: Ersetzung greift (V3=…/v3_kampf im Aufruf von goblin.py entfernt)"
 pruefe '$KC eingaben kampf | grep -qx tools/blender348/v3/held3.py && $KC eingaben kampf | grep -qx tools/blender348/v3/rig.py' "1114: goblin.py ohne V3=…/v3_kampf liest v3/held3.py und v3/rig.py"
 cp $T/godot.yml $R/.github/workflows/godot.yml
 pruefe '! $KC eingaben kampf | grep -q "v3/\(held3\|rig\|leute\)"' "1114: mit V3=…/v3_kampf nicht"

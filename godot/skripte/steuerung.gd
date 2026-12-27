@@ -424,6 +424,13 @@ func schreibt() -> bool:
 	return textfeld.visible and text.visible_characters >= 0 and text.visible_characters < text.get_total_character_count()
 
 # 842: der Knopf steht und laesst sich tippen (Zeile ganz geschrieben)
+## trägt die offenen Knopf-Befehle [knoepfe] (spiel.gd knopf_offen) in die Zeile [e] für sage() ein: ihre Aufschriften und, ob
+## einer von ihnen das eigene Nein der Wahl ist (Kennzeichen „ablehnung“ am Befehl, aus den Daten; kein Wortvergleich)
+static func knoepfe_an(e: Dictionary, knoepfe: Array) -> void:
+	if knoepfe.is_empty(): return
+	e["knopf"] = knoepfe.map(func(k): return Sprache.t(k["knopf"]))
+	if knoepfe.any(func(k) -> bool: return bool(k.get("ablehnung", false))): e["knopf_eigenes_nein"] = true
+
 func knopf_bereit() -> bool: return textfeld.visible and text_knopf.visible and knopf_text != "" and not schreibt()
 
 # 842: Zeile zu ohne weitere Zeilen; die Szene geht weiter (gelesen)
@@ -480,7 +487,9 @@ func naechste() -> void:
 		# 842 zurueck (Chef 12.11., 20:31 „weder ein Abbrechen … sondern es gibt genau eins“; 20:33 „wo ist denn hier weiter?“): neben der
 		# Wahl rechts ein zweiter Knopf links, fuer jede Wahl derselbe (Homer [1074.zweit]); er laesst die Wahl aus, das Gespraech laeuft
 		# weiter wie beim Weitertippen. Solange beide stehen, schaltet Tippen auf den Text nicht weiter (_tipp_text)
-		var nein := Spielstaende.knopf("neben", Sprache.t({"de": "Nicht jetzt", "en": "Not now"}), func(): if knopf_bereit(): knopf_aus.emit(), true)
+		# Chef 27.12. (Daumen 454514265 bis 454514274, Wahl A): hat die Wahl selbst eine ablehnende Antwort (Lehrmeister „Noch nicht.“),
+		# entfällt der Zusatzknopf; die Wahlen stehen wie sonst rechts, die linke Hälfte bleibt leer
+		var nein: PanelContainer = null if bool(z.get("knopf_eigenes_nein", false)) else Spielstaende.knopf("neben", Sprache.t({"de": "Nicht jetzt", "en": "Not now"}), func(): if knopf_bereit(): knopf_aus.emit(), true)
 		# die Wahl rechts, „Nicht jetzt“ links darunter: nebeneinander passen sie nicht immer (Vorlage 22:43: Pims Wahl und „Nicht
 		# jetzt“ in einer Reihe schoben den Kasten rechts aus dem Bild); immer gleich, damit jede Wahl gleich aussieht
 		var spalten := VBoxContainer.new()
@@ -498,7 +507,7 @@ func naechste() -> void:
 				continue
 			var reihe := Spielstaende.knopfzeile(nein, kn)   # je die halbe Breite wie in der Tasche
 			reihe.name = "Reihe"
-			nein.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if nein != null: nein.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			kn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			# lange Aufschriften (Pims „Schick Pim heim (Überreden)“) schoben den Kasten aus dem Bild (Vorlage 22:43): in der Reihe
 			# bricht die Aufschrift um, statt die halbe Breite zu sprengen

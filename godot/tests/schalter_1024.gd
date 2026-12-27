@@ -111,5 +111,7 @@ func _one(foe: String, s: int) -> Array:
 		if schlecht:
 			bad += 1
 	p.queue_free()
+	if is_instance_valid(k):
+		k.queue_free()
 	await process_frame
 	return [bad, bilder, tief, wo + ("; Ansage auf der Bildrate-Zeile in %d Bildern" % auf_zeile)]
