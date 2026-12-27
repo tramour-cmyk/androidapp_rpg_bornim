@@ -88,6 +88,10 @@ func _initialize() -> void:
 	# derselbe Satz des Chefs („ggf Kollisionslontrolöe mit Stuhl/Tisch“): auf der Kachel steht ein Hocker (raum.py)
 	var hocker := Vector2i(4, 4)
 	var im_hocker := 0
+	# Abspieltempo je Zustand: beim Gehen wie der Körper, beim Putzen auf seine Dauer gestreckt, sonst 1
+	var tempo_falsch := {}
+	var putz_tempo := 1.0
+	var gesehen_vorher: int = g.zustand
 
 	# Rund 240 s simulieren: deckt alle 3 Schlafplaetze + Rueckkehr zum Kamin sicher ab.
 	for _i: int in 4800:
@@ -102,6 +106,12 @@ func _initialize() -> void:
 			unzulaessig.append([pos_k, zch])
 		if pos_k == hocker:
 			im_hocker += 1
+		if g.zustand == Gasthausleben.Zustand.PUTZEN and gesehen_vorher != g.zustand:
+			putz_tempo = float(daten["Putzen"]) / g.uhr
+		gesehen_vorher = g.zustand
+		var soll_tempo: float = {Gasthausleben.Zustand.GEHEN: g.gehen_faktor, Gasthausleben.Zustand.PUTZEN: putz_tempo}.get(g.zustand, 1.0)
+		if absf(g.anim.get_playing_speed() - soll_tempo) > 0.01:
+			tempo_falsch[g.spielt] = "%.2f statt %.2f" % [g.anim.get_playing_speed(), soll_tempo]
 		if g.position.distance_to(vorher) > max_schritt:
 			spruenge += 1
 		var gang_m: Vector3 = g.position - vorher
@@ -121,6 +131,7 @@ func _initialize() -> void:
 	pruefe(spruenge == 0, "keine Teleport-Spruenge (%d)" % spruenge)
 	pruefe(k.zeichen(hocker) == "J" and im_hocker == 0, "geht nie durch den Hocker auf %s (%d Schritte)" % [hocker, im_hocker])
 	pruefe(k.begehbar(hocker) and not k.astar.is_point_solid(hocker), "der Hocker ist nur für die Katze gesperrt")
+	pruefe(tempo_falsch.is_empty(), "jede Bewegung läuft in ihrem Tempo %s" % tempo_falsch)
 	pruefe(schraeg <= grad_max, "geht, wohin sie schaut: Laufrichtung höchstens %.0f Grad neben dem Blick (%.0f Grad)" % [grad_max, schraeg])
 	pruefe(knick <= grad_max, "biegt im Bogen ab: Laufrichtung springt je Schritt höchstens %.0f Grad (%.0f Grad)" % [grad_max, knick])
 	pruefe(besuchte_plaetze.size() == 3, "alle 3 Schlafplaetze besucht: %s" % [besuchte_plaetze.keys()])

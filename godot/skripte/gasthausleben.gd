@@ -211,14 +211,13 @@ func _spiele(name_clip: String, tempo: float = 1.0) -> void:
 	if modell:
 		modell.position.y = -float(tiefster[name_clip])
 	if anim and anim.has_animation(name_clip):
+		anim.speed_scale = tempo   # nur hier: play() malt sein eigenes Tempo noch dazu
 		if name_clip in EINMAL_CLIPS:
-			anim.play(name_clip, blende_s, tempo)
+			anim.play(name_clip, blende_s)
 			if anim.current_animation == name_clip and anim.current_animation_position > 0.0:
 				anim.seek(0.0, true)
 		elif anim.current_animation != name_clip:
-			anim.play(name_clip, blende_s, tempo)
-		else:
-			anim.speed_scale = tempo
+			anim.play(name_clip, blende_s)
 
 
 func _setze_schlafen() -> void:
