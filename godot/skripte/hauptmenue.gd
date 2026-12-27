@@ -465,6 +465,7 @@ var geheim := 0
 
 func _geheim(e: InputEvent) -> void:
 	if not (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed): return
+	if Testmodus.gesperrt: return   # 622: im Release-Bau schaltet das Tippen nichts und meldet nichts
 	geheim += 1
 	if geheim < Testmodus.TIPPEN: return
 	geheim = 0

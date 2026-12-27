@@ -647,10 +647,16 @@ func _los(vorher: Array, jetzt: Array, dt: float) -> void:
 		k.center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 		k.center_of_mass = (g.mass[4] as Vector3) * skala
 	_gelenke_bauen()
-	# was sich in der Ausgangslage schon durchdringt (Oberarm an der Brust, Schenkel aneinander), stößt sich nie ab
+	# was sich in der Ausgangslage schon durchdringt (Oberarm an der Brust, Schenkel aneinander), stößt sich nie ab;
+	# ebenso Arme (Ober-/Unterarm) gegen Rumpf (Becken/Brust): sonst klemmt ein fallender Arm zwischen Rumpf und Boden ein
+	# (gemessen tod_ragdoll_1215: SCOUTS gob2 „Zauber von vorn“ unterarm_l 156–163°/Spalt 0,054 m, GRAK grak Spalt 0,099 m)
 	for i in glieder.size():
 		for j in range(i + 1, glieder.size()):
-			if glieder[i].get("ding", false) or glieder[j].get("ding", false) or glieder[i].get("umhang", false) or glieder[j].get("umhang", false) or _nah(glieder[i], glieder[j]):     # Dinge und Umhang-Spalten fallen frei gegen Boden/Hindernisse
+			var ni := String(glieder[i].n)
+			var nj := String(glieder[j].n)
+			var arm_rumpf := ((ni == "becken" or ni == "brust") and (nj.begins_with("oberarm") or nj.begins_with("unterarm"))) \
+				or ((nj == "becken" or nj == "brust") and (ni.begins_with("oberarm") or ni.begins_with("unterarm")))
+			if glieder[i].get("ding", false) or glieder[j].get("ding", false) or glieder[i].get("umhang", false) or glieder[j].get("umhang", false) or arm_rumpf or _nah(glieder[i], glieder[j]):     # Dinge und Umhang-Spalten fallen frei gegen Boden/Hindernisse
 				(glieder[i].koerper as RigidBody3D).add_collision_exception_with(glieder[j].koerper)
 	# je Knochen die Haltung im Rahmen seines Glieds, wie sie jetzt ist: so geht er starr mit
 	# Knochen ohne Glied über sich (Hüftknochen des eigenen Gerüsts, Graks Axt an der Wurzel): zum Glied, dem sie jetzt am nächsten sind
