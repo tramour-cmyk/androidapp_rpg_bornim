@@ -1155,7 +1155,9 @@ func _hit_camera() -> void:
 	var w: String = hit.w
 	var kill := w == Wucht.KILL
 	var el: float = clock_ms - hit.t0
-	var t_in := 220.0 if kill else 110.0
+	var hk: Dictionary = ruhe_daten().get("hit_kamera", {})
+	var kill_t_in: float = float(hk.get("kill_t_in_ms", 220.0)) * maxf(Engine.time_scale, 1.0)
+	var t_in := kill_t_in if kill else 110.0
 	var hold := 900.0 if kill else float(Wucht.STOP_MS[w])
 	var t_out := 700.0 if kill else 450.0
 	var on = figures.get(hit.on)
@@ -1171,16 +1173,33 @@ func _hit_camera() -> void:
 		hz = _soft(el / t_in)
 	elif el > t_in + hold:
 		hz = 1.0 - _soft(minf((el - t_in - hold) / t_out, 1.0))
-	var jp := Wucht.jolt(el / Wucht.jolt_ms(w))
+	var jp_scale: float = float(hk.get("kill_jolt_anteil", 1.0)) if kill else 1.0
+	var jp := Wucht.jolt(el / Wucht.jolt_ms(w)) * jp_scale
 	var z := 1.0 + hz * (0.10 if kill else Wucht.zoom(w)) + 0.03 * jp
 	if not hit.has("pivot"):
-		hit["pivot"] = _pivot(_near_of(on.position), 1.0 + (0.10 if kill else Wucht.zoom(w)) + 0.03)
+		hit["pivot"] = _pivot(_near_of(on.position), 1.0 + (0.10 if kill else Wucht.zoom(w)) + 0.03 * jp_scale)
 	# 1453 (wolf_mess_438 Seed 7, FIGHTER 83,5 s, am Rechner mit Kaufwolf: Wolf 1 hielt seinen Platz am rechten Rand, Hilde traf Wolf 2;
 	# die Mitte passte beim Schlag für alle, dann knurrte er in der Hocke halb seitlich und ragte bei Zoom 1,11 33 px hinaus): je Bild
 	# nur so weit heran, dass um die Mitte jede Figur mit ihrem Körper jetzt im Bild bleibt; einmal zurückgenommen, bleibt es dabei
+	# Ruhe 2 (M7): stetige Bisektion statt 0,01-Stufen (Parameter in regeln/ruhe_bewegung.json „hit_kamera“)
 	var zmax: float = hit.get("zmax", INF)
-	while z > 1.005 and (z > zmax or not _pivot_passt(hit.pivot, z)):
-		z -= 0.01
+	var min_z: float = float(hk.get("min_z", 1.005))
+	var schritte: int = int(hk.get("bisektion_schritte", 12))
+	if z > min_z and (z > zmax or not _pivot_passt(hit.pivot, z)):
+		var hi_z: float = minf(z, zmax)
+		if hi_z <= min_z or not _pivot_passt(hit.pivot, min_z):
+			z = min_z
+		elif _pivot_passt(hit.pivot, hi_z):
+			z = hi_z
+		else:
+			var lo_z: float = min_z
+			for _i: int in schritte:
+				var mid_z: float = 0.5 * (lo_z + hi_z)
+				if _pivot_passt(hit.pivot, mid_z):
+					lo_z = mid_z
+				else:
+					hi_z = mid_z
+			z = lo_z
 	hit["zmax"] = minf(zmax, maxf(z, 1.0))
 	var p: Vector2 = hit.pivot
 	var z0: float = hit.get("z0", 1.0)
@@ -1379,6 +1398,9 @@ var fokus: Array = []     # Kennungen, auf die die Kamera heranfährt; leer = we
 var fokus_z := 1.0     # jetziger Zoom der Nahlinse über der Grundstellung (1 = weit)
 var fokus_c := Vector2.INF     # Punkt der Nahebene, der jetzt in der Mitte der Szene steht
 var _fokus_roh: Array = []     # [Größe, Versatz] vor der Nahlinse, [Größe, Versatz] danach
+var _fokus_leer_rest := 0.0    # Ruhe 2 (M7): Haltezeit vor dem Weitstellen, damit schnelle Zugwechsel nicht pumpen
+var _fokus_einzel_ziel: Array = []
+var _fokus_einzel_rest := 0.0
 static var _kk: Variant = null
 
 
@@ -1397,11 +1419,27 @@ func _fokus_setzen(e: Dictionary) -> void:
 	for id: Variant in [e.get("actor"), e.get("target")]:
 		if id != null and figures.has(id) and not ids.has(id):
 			ids.append(id)
-	if not ids.is_empty():
-		if ids != fokus:
-			dreh_auto = _blick_waehlen(ids)
-			kamera_faehrt = true     # Charlotte 15.12. (rand_2071): ab dem Wechsel fährt sie, nicht erst ein Bild später (_fokus_kamera)
-		fokus = ids
+	if ids.is_empty():
+		return
+	if not is_nan(_vor_marke):     # eine Handlung beginnt: der Tipp auf die Randmarke galt nur für diesen Zug
+		spieler_z = _vor_marke
+		_vor_marke = NAN
+	# Ruhe 2 (M7): leere KERBE_*-Meldungen ändern keinen Fokus (sonst kurzes 1,00 -> 1,25 -> 1,00 Jo-Jo)
+	if String(e.get("text", "")) == "" and e.get("cue") != null and String(e.get("cue")).begins_with("KERBE_"):
+		return
+	var fg: Dictionary = ruhe_daten().get("fokus_glaettung", {})
+	var einzel_s: float = float(fg.get("einzel_warte_s", 0.0)) * maxf(Engine.time_scale, 1.0)
+	_fokus_leer_rest = 0.0
+	if ids.size() == 1 and einzel_s > 0.0 and ids != fokus:
+		_fokus_einzel_ziel = ids
+		_fokus_einzel_rest = einzel_s
+		return
+	_fokus_einzel_ziel = []
+	_fokus_einzel_rest = 0.0
+	if ids != fokus:
+		dreh_auto = _blick_waehlen(ids)
+		kamera_faehrt = true     # Charlotte 15.12. (rand_2071): ab dem Wechsel fährt sie, nicht erst ein Bild später (_fokus_kamera)
+	fokus = ids
 
 
 ## die Linse des letzten Bilds ohne Nahlinse (nur wenn seitdem niemand sonst die Linse gesetzt hat, etwa _fit_camera)
@@ -1448,6 +1486,22 @@ func _fokus_ziel(d: Dictionary, sc: Vector2) -> Array:
 		mx.y += oben
 		box = (mx - mn).max(Vector2(0.0001, 0.0001))
 		z = clampf(minf(float(d.get("rahmen_hoehe", 0.6)) * sz.y / box.y, float(d.get("rahmen_breite", 0.8)) * sz.x / box.x), 1.0, float(d.get("zoom_max", 2.0)))
+	# Ruhe 2 (M7): lebende sichtbare Gefährten/Helden beim Aktions-Zoom nicht mit den Stiefeln hinter die Panel-Kante schieben
+	var fg: Dictionary = ruhe_daten().get("fokus_glaettung", {})
+	if bool(fg.get("partei_unten_schutz", false)):
+		var rand_u: float = float(fg.get("partei_unten_rand_dp", 0.0)) * (vs.x / 412.0) * per
+		var erweitert := false
+		for fid: Variant in figures:
+			var pfig: Figur = figures[fid]
+			if pfig == null or not pfig.visible or pfig.dead_at >= 0 or pfig.fighter == null or pfig.fighter.side != "PARTY":
+				continue
+			var fy: float = _near_of(pfig.position).y - rand_u
+			if fy < mn.y:
+				mn.y = fy
+				erweitert = true
+		if erweitert:
+			box = (mx - mn).max(Vector2(0.0001, 0.0001))
+			z = clampf(minf(float(d.get("rahmen_hoehe", 0.6)) * sz.y / box.y, float(d.get("rahmen_breite", 0.8)) * sz.x / box.x), 1.0, float(d.get("zoom_max", 2.0)))
 	var c := (mn + mx) / 2.0
 	c.y += box.y * float(d.get("mitte_hoch", 0.0))
 	return [z, c]
@@ -1538,6 +1592,21 @@ func _kern_rechnen(e: Dictionary, held: Figur, sc: Vector2) -> Array:
 func _fokus_kamera(dt: float) -> void:
 	if cam == null:
 		return
+	if _fokus_leer_rest > 0.0:
+		_fokus_leer_rest -= maxf(dt, 0.0)
+		if _fokus_leer_rest <= 0.0:
+			_fokus_leer_rest = 0.0
+			fokus = []
+	if not _fokus_einzel_ziel.is_empty() and _fokus_einzel_rest > 0.0:
+		_fokus_einzel_rest -= maxf(dt, 0.0)
+		if _fokus_einzel_rest <= 0.0:
+			var ez: Array = _fokus_einzel_ziel
+			_fokus_einzel_ziel = []
+			_fokus_einzel_rest = 0.0
+			if ez != fokus:
+				dreh_auto = _blick_waehlen(ez)
+				kamera_faehrt = true
+			fokus = ez
 	var d: Dictionary = kamera_daten()
 	var vs := get_viewport().get_visible_rect().size
 	var per := base_size / vs.y
@@ -1611,7 +1680,7 @@ func _fokus_kamera(dt: float) -> void:
 	# fährt = bewegt sich seit dem letzten Bild oder ist noch nicht am Ziel (im ersten Bild nach einem neuen Ziel bewegt sie sich kaum)
 	var am_ziel: bool = absf(fokus_z - float(ziel[0])) < 0.002 * float(ziel[0]) and fokus_c.distance_to(ziel[1]) < per \
 		and absf(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel))) < deg_to_rad(0.2)
-	kamera_faehrt = not stand.is_equal_approx(_stand_vor) or not am_ziel     # kampf_ui _gleiten: Ansagen und Leisten folgen der Fahrt ohne Nachhinken
+	kamera_faehrt = _fokus_leer_rest > 0.0 or not stand.is_equal_approx(_stand_vor) or not am_ziel     # kampf_ui _gleiten: Ansagen und Leisten folgen der Fahrt ohne Nachhinken
 	_stand_vor = stand
 	if absf(fokus_z - 1.0) < 0.0001 and fokus_c.is_equal_approx(sc):
 		return
@@ -1741,7 +1810,7 @@ func kamera_auf_marke() -> void:
 
 ## steht die Kamera still (kein Heranfahren, kein Drehen)? Für Tests und Filme, die erst dann tippen
 func kamera_ruht() -> bool:
-	return fokus.is_empty() and is_equal_approx(dreh_jetzt, dreh_spieler) and is_equal_approx(fokus_z, weit_z if bool(kamera_daten().get("an", true)) else 1.0)
+	return fokus.is_empty() and _fokus_leer_rest <= 0.0 and is_equal_approx(dreh_jetzt, dreh_spieler) and is_equal_approx(fokus_z, weit_z if bool(kamera_daten().get("an", true)) else 1.0)
 
 
 ## Wo [q] (Welt) auf der Nahebene der Kamera liegt, in deren Maß (wie frustum_offset).
@@ -3221,7 +3290,16 @@ func _done() -> void:
 	busy = false
 	if not fokus.is_empty():
 		kamera_faehrt = true     # Charlotte 15.12. (rand_2071: ein Bild stand die Linse noch nah, der Merker schon auf „steht“)
-	fokus = []     # Kampfkamera: der Spieler ist dran, die Kamera fährt weit (Überblick)
+	# Ruhe 2 (M7): Fokus kurz halten (leer_halte_s), damit sofort anschließende Züge kein Jo-Jo erzeugen
+	_fokus_einzel_ziel = []
+	_fokus_einzel_rest = 0.0
+	var fg_done: Dictionary = ruhe_daten().get("fokus_glaettung", {})
+	var halte_s: float = float(fg_done.get("leer_halte_s", 0.0)) * maxf(Engine.time_scale, 1.0)
+	if not fokus.is_empty() and halte_s > 0.0 and mars.outcome == "ONGOING":
+		_fokus_leer_rest = halte_s
+	else:
+		_fokus_leer_rest = 0.0
+		fokus = []     # Kampfkamera: der Spieler ist dran, die Kamera fährt weit (Überblick)
 	if worker and worker.is_started():
 		worker.wait_to_finish()     # 2147: „done“ kommt als Letztes aus dem Hintergrund, der Zug ist gerechnet
 	zuege += 1

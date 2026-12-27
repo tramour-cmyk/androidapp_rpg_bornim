@@ -1,6 +1,6 @@
 {
- "_quelle": "Paket 'Ruhe 1' (M1–M6 aus animations_audit_bericht.md, Bello 27.12., 00:20): ruhigere Kamera-, Blend- und Übergangszeiten ohne Änderung von Kampfwerten, Trefferzeitpunkten oder Bewegungsdauer.",
- "_werte": "rand_kamera: Zeitkonstanten (s, dt-normiert via 1 - exp(-dt/tau)) für Rückzug (raus_s), Rückkehr (rein_s), sanfte Rücknahme bei Treffer-Zoom (hit_rein_s) und Einrast-Schwelle (snap_eps). blenden_wand_s: Mindest-Blenden in echter Wandzeit (s, mit Engine.time_scale gegen TEMPO < 1,0 geschützt) für Treffer, Ausweichen, SS_GetHit* und Hieb. schritt_sync: kleinster/größter speed_scale im Gang (min_tempo, max_tempo), Glättungsanteil der gemessenen Geschwindigkeit (glatt_anteil) und Grundtempo beim Clip-Wechsel (wechsel_tempo). ausholen_uebergang: Crossfade-Dauer (s) aus der gehaltenen Aushol-Haltung in Hieb (hieb_blende_s; währenddessen führt die Aushol-Schicht den Oberkörper exakt auf Hieb@t weiter, sodass die Waffe nicht abdriftet und der Unterkörper weich einblendet).",
+ "_quelle": "Paket 'Ruhe 1' (M1–M6) und 'Ruhe 2' (M7–M11 + SS_SwordAttack2) aus animations_audit_bericht.md & Bello 27.12., 00:20/03:21/03:51: ruhigere Kamera-, Blend- und Übergangszeiten ohne Änderung von Kampfwerten, Trefferzeitpunkten oder Bewegungsdauer.",
+ "_werte": "rand_kamera: Zeitkonstanten (s, dt-normiert via 1 - exp(-dt/tau)) für Rückzug (raus_s), Rückkehr (rein_s), sanfte Rücknahme bei Treffer-Zoom (hit_rein_s) und Einrast-Schwelle (snap_eps). blenden_wand_s: Mindest-Blenden in echter Wandzeit (s, mit Engine.time_scale gegen TEMPO < 1,0 geschützt) für Treffer, Ausweichen, SS_GetHit* und Hieb. schritt_sync: kleinster/größter speed_scale im Gang (min_tempo, max_tempo), Glättungsanteil der gemessenen Geschwindigkeit (glatt_anteil) und Grundtempo beim Clip-Wechsel (wechsel_tempo). ausholen_uebergang: Crossfade-Dauer (s) aus der gehaltenen Aushol-Haltung in Hieb (hieb_blende_s). fokus_glaettung: Hysterese gegen Kamera-Jo-Jo beim Zugwechsel (leer_halte_s) und bei Einzelfigur-Meldungen (einzel_warte_s), sowie Gruppen-Fußschutz beim Aktions-Zoom (partei_unten_schutz, partei_unten_rand_dp). hit_kamera: stetige Bisektion statt 1%-Stufen (min_z, bisektion_schritte) und gedämpfte KILL-Zoom-/Ruck-Rampe (kill_t_in_ms, kill_jolt_anteil).",
  "rand_kamera": {
   "raus_s": 0.168,
   "rein_s": 1.094,
@@ -21,5 +21,17 @@
  },
  "ausholen_uebergang": {
   "hieb_blende_s": 0.12
+ },
+ "fokus_glaettung": {
+  "leer_halte_s": 0.25,
+  "einzel_warte_s": 0.40,
+  "partei_unten_schutz": true,
+  "partei_unten_rand_dp": 8.0
+ },
+ "hit_kamera": {
+  "min_z": 1.005,
+  "bisektion_schritte": 12,
+  "kill_t_in_ms": 420.0,
+  "kill_jolt_anteil": 0.40
  }
 }
