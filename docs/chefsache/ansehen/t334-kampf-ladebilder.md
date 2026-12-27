@@ -1,11 +1,12 @@
-# Kampf und Ladebilder · Build 334 · Start, Beenden, Wirkungsanzeige, Zustandseffekte, Ladebilder, Goblins und Kobolde · ohne PR (Bau von main)
-Kampf und Ladebilder · Gemini-Kampf, Stuttgart, Rostock · Bau · Stuttgart · 27.12., 04:53 · APK folgt nach dem Bau
+# Kampf und Ladebilder · Build 334 · 0.348.1147 · Start, Beenden, Wirkungsanzeige, Zustandseffekte, Ladebilder, Goblins und Kobolde · ohne PR (Bau von main)
+Kampf und Ladebilder · Gemini-Kampf, Stuttgart, Rostock · Bau · Stuttgart · 27.12., 06:47 · [APK](https://github.com/tramour-cmyk/androidapp_rpg_bornim/actions/runs/52055363998/artifacts/17954567544) · Datei bornim-build-334-0.348.1147.apk
+Rot, bekannt, nicht melden: dreh_1072, dreh_2065, blick_2179 – Gegner drehen sich manchmal nicht ganz zum Ziel; wolf_mess_438, ausholen_1000 – messen nur, sperren nicht. Sonst alles grün. Lauf 52055363998.
 
 Gegengelesen: Bello, 27.12. (Inhalt und Reihenfolge; Lagen 334.11, 334.12, 334.17, 334.18 sind nur am Code gelesen, nicht am Gerät)
 
 Auftrag: Ja des Chefs zu Testbuild 334, 26.12. im Chat (Spracheingabe, sinngemäß bestätigt mit „Kein Stress wegen Testbild 334 …“), weitergegeben von Bello.
 
-Testbuild = `main` (`bf0218baae`) und nur diese Prüfliste dazu. Die Liste prüft zuerst Start und Beenden, dann die neue Wirkungsanzeige und die Zustandseffekte im Kampf, die Ladebilder und die nachgebesserten Figuren. Katze und Landkarte prüfen, ob ihre Dateien jetzt im Paket sind.
+Testbuild = `main` (`0c94f99839`, im Spiel gleich `bf0218baae`) und nur diese Prüfliste dazu. Die Liste prüft zuerst Start und Beenden, dann die neue Wirkungsanzeige und die Zustandseffekte im Kampf, die Ladebilder und die nachgebesserten Figuren. Katze und Landkarte prüfen, ob ihre Dateien jetzt im Paket sind.
 
 Nicht in diesem Bau, nicht prüfen: der neue Krogg und Grak, die ruhigeren Kampfbewegungen, Skelette und Wiedergänger.
 
