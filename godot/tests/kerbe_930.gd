@@ -29,7 +29,7 @@ func _initialize() -> void:
 		monsters[mo.id] = mo
 	K0 = (Brs.lade()["kampf"] as Dictionary).duplicate()
 	for t in [_r1, _r2, _r3, _r4, _r4_ring, _r5, _r6, _r7, _r8, _r9, _r10, _r11, _r12, _r13, _r14, _r15, _r16, _r17, _r18, _r19, _r20, _r21,
-			_r22, _fehl_fern, _lesen, _offen, _vorschlag, _schalter]:
+			_r22, _fehl_fern, _fehl_fern_gegner, _lesen, _offen, _vorschlag, _schalter]:
 		_treffer(-1)
 		t.call()
 	_treffer(-1)
@@ -273,6 +273,32 @@ func _fehl_fern() -> void:
 	ok("Fehlschuss", arten.keys() == ["Ausweichen"], "Bild zum knapp verfehlten Pfeil: Ausweichen (%s)" % ", ".join(arten.keys()))
 	m._say("x", nah.id, "hero", 0, knapp)
 	ok("Fehlschuss", String(m._take_log()[-1].get("fehl", "")) == "Waffe", "Bild zum knapp verfehlten Schlag: Parade wie bisher")
+
+
+## dasselbe in der anderen Richtung (Bello 27.12., 17:48): ein bewaffneter Gegner (werte.json „kampf“ „parade_gegner“) pariert den
+## knapp verfehlten Schlag des Helden, nicht aber seinen Pfeil; der Fehlschuss nennt Ausweichen (oder Schild, wenn er einen trägt)
+func _fehl_fern_gegner() -> void:
+	var knapp := ["BRS", 51, 0, 50, false, 0, false, false]
+	for waffe in ["Einhänder", "Bogen"]:
+		var h := _held({"waffe": waffe, "fert": {waffe: 10, "Ausweichen": 10}})
+		var m := _kampf(h, ["goblin"], {"nur_einrichten": true})
+		var g = m.all[1]
+		if not m.gegner_pariert(g.id) or g.gegner_schild:
+			ok("Fehlschuss", false, "der Goblin pariert ohne Schild (Voraussetzung des Tests)")
+			return
+		var parade: Array = m.TX["MSG279_FEHL_WAFFE"].map(func(z): return m.fmt(z, m.lang, [h.name(m.lang), g.name(m.lang)]))
+		var zeilen := {}
+		var arten := {}
+		for i in parade.size() * 4:
+			zeilen[m.fehl_text(h, g, knapp)] = true
+			m._take_log()
+			m._say("x", "hero", g.id, 0, knapp)
+			arten[String(m._take_log()[-1].get("fehl", ""))] = true
+		if waffe == "Bogen":
+			ok("Fehlschuss", not zeilen.keys().any(func(z): return z in parade), "Zeile zum knapp verfehlten Pfeil des Helden nennt keine Parade (%s)" % " | ".join(zeilen.keys()))
+			ok("Fehlschuss", arten.keys() == ["Ausweichen"], "Bild zum knapp verfehlten Pfeil des Helden: Ausweichen (%s)" % ", ".join(arten.keys()))
+		else:
+			ok("Fehlschuss", zeilen.keys().all(func(z): return z in parade) and arten.keys() == ["Waffe"], "knapp verfehlter Schlag des Helden: der Goblin pariert wie bisher (%s)" % ", ".join(arten.keys()))
 
 
 func _r5() -> void:
