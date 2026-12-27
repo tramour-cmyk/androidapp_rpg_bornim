@@ -26,6 +26,12 @@
     5
    ]
   ],
+  "sperr_kacheln": [
+   [
+    4,
+    4
+   ]
+  ],
   "blick_plaetze": [
    -2.4,
    0.8,
@@ -50,6 +56,7 @@
   ],
   "gehen_faktor": 1.4,
   "dreh_rad_je_s": 3.0,
+  "laufrichtung_max_grad": 20.0,
   "warte_blockiert_s": 0.4,
   "atem_seed": 70,
   "nacht_fuellung": 0.42,
