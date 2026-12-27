@@ -29,7 +29,7 @@ func _initialize() -> void:
 		monsters[mo.id] = mo
 	K0 = (Brs.lade()["kampf"] as Dictionary).duplicate()
 	for t in [_r1, _r2, _r3, _r4, _r5, _r6, _r7, _r8, _r9, _r10, _r11, _r12, _r13, _r14, _r15, _r16, _r17, _r18, _r19, _r20, _r21,
-			_r22, _fehl_fern, _fehl_fern_gegner, _lesen, _offen, _vorschlag, _schalter]:
+			_r22, _fehl_fern, _fehl_fern_gegner, _auto_haelt, _lesen, _offen, _vorschlag, _schalter]:
 		_treffer(-1)
 		t.call()
 	_treffer(-1)
@@ -274,6 +274,29 @@ func _fehl_fern_gegner() -> void:
 			ok("Fehlschuss", arten.keys() == ["Ausweichen"], "Bild zum knapp verfehlten Pfeil des Helden: Ausweichen (%s)" % ", ".join(arten.keys()))
 		else:
 			ok("Fehlschuss", zeilen.keys().all(func(z): return z in parade) and arten.keys() == ["Waffe"], "knapp verfehlter Schlag des Helden: der Goblin pariert wie bisher (%s)" % ", ".join(arten.keys()))
+
+
+## Chef 16.12., 08:37 „113 A“ (docs/regeln/kerben.md 6): mit Kerben hält Held Auto bei einer starken Ansage nicht an, „nur bei wenig
+## Leben und vor Bossen“. Fund Regelprüfer (Bello 27.12., 18:08): fällt das Leben im Kampf unter die Grenze von autopilot_blocked,
+## spielte Held Auto mit Kerben weiter. Er hält an seinem nächsten Zug an (Zeile MSG72_AUTOPILOTSTOPS), der Spieler wählt selbst
+func _auto_haelt() -> void:
+	for wenig in [false, true]:
+		var h := _held()
+		var m := _kampf(h, ["goblin"])
+		if m.current() != h or not m.set_autopilot(true):
+			ok("Held Auto", false, "der Held ist am Zug und Auto lässt sich einschalten (Voraussetzung des Tests)")
+			return
+		if wenig:
+			h.hp = 1     # sicher unter der Grenze
+		var gesperrt: bool = m.autopilot_blocked() != null
+		var log: Array = m.proceed(_react())
+		var zeile: bool = log.any(func(e): return String(e.text) == String(m.TX["MSG72_AUTOPILOTSTOPS"][m.lang]))
+		var gehandelt: bool = log.any(func(e): return e.actor != null and String(e.actor) == "hero")
+		if wenig:
+			ok("Held Auto", gesperrt and not m.autopilot and zeile and not gehandelt,
+				"wenig Leben: Auto hält an (Auto %s, Zeile %s, gehandelt %s)" % [m.autopilot, zeile, gehandelt])
+		else:
+			ok("Held Auto", not gesperrt and m.autopilot and gehandelt and not zeile, "volles Leben: Auto spielt den Zug (Auto %s, gehandelt %s)" % [m.autopilot, gehandelt])
 
 
 func _r5() -> void:

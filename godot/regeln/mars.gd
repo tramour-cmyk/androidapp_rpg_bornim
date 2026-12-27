@@ -1312,6 +1312,11 @@ func act(o: Array, react: Callable = Callable()) -> Array:
 func proceed(react: Callable = Callable()) -> Array:
 	assert(outcome == "ONGOING")
 	if kerbe:     # 930.6: der Regelkern hält an jeder Wahl der Gruppe; Autopilot und Söldner spielen den Vorschlag
+		# Chef 16.12., 08:37 „113 A“ (docs/regeln/kerben.md 6): Held Auto hält bei wenig Leben an, wie _skip_to_choice ohne Kerben
+		if autopilot and _piloted(current()) and autopilot_blocked() != null:
+			autopilot = false
+			_say(X.MSG72_AUTOPILOTSTOPS[lang])
+			return _take_log()
 		if pilot_next():
 			return act(_auto_order(current()), react)
 		return _take_log()

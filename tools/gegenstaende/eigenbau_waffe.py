@@ -54,10 +54,25 @@ def schreibe(j, daten, pfad):
     pfad.write_bytes(kopf + struct.pack("<I4s", len(t), b"JSON") + t + struct.pack("<I4s", len(daten), b"BIN\0") + bytes(daten))
 
 
+def dreiecke(j):
+    """Summe aller Dreiecke über alle Meshes/Primitives eines glTF."""
+    gesamt = 0
+    for m in j.get("meshes", []):
+        for p in m.get("primitives", []):
+            if "indices" in p:
+                gesamt += j["accessors"][p["indices"]]["count"] // 3
+            elif "POSITION" in p.get("attributes", {}):
+                gesamt += j["accessors"][p["attributes"]["POSITION"]]["count"] // 3
+    return gesamt
+
+
 def setze_um(kennung):
     assert kennung in REGEL["dateien"], "%s: der Katalog nennt das Netz, eigenbau_waffen.json dateien kennt keine Datei dazu" % kennung
     w = REGEL["dateien"][kennung]
     j, daten = lies(WURZEL / REGEL["quelle"] / w["datei"])
+    grenze = int(REGEL["dreiecke_max"])
+    n_tri = dreiecke(j)
+    assert n_tri <= grenze, "%s: %d Dreiecke über Grenze %d (eigenbau_waffen.json dreiecke_max)" % (kennung, n_tri, grenze)
     knoten = j["nodes"]
     # 1. Eckfarbe je Teil (nur Modelle ohne eigenes Bild)
     for k in knoten:

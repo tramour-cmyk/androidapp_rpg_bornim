@@ -1727,7 +1727,7 @@ func _process(_dt: float) -> void:
 	var stoesst := _nachbar_stoesst()
 	if stoesst and fighter.monster != null:
 		dreh_gesperrt_bild = Engine.get_process_frames()     # Regel 438: die Drehung stieße an den, der vorbeistößt (dreh_1072)
-	if (aim != null or gegner_ruhe() != null) and (neck != null or fighter.monster != null) and not down and not (tween and tween.is_running()) and not bedroht() and not stoesst:
+	if (aim != null or gegner_ruhe() != null) and (neck != null or fighter.monster != null) and not down and not (tween and tween.is_running()) and not bedroht() and not stoesst and (halt == null or anim == null or _steht_ruhig(String(anim.current_animation))):
 		# 2065: ohne Ansage zum nächsten Feind, nach und nach wie in Ruhe (_face_sanft), nie in einem Bild
 		if halt != null or TURN_DPS_ART.has(art()) or aim == null or fighter.monster != null:     # 595: die Schnecke dreht langsam, nie in einem Bild
 			_face_sanft()
@@ -8577,6 +8577,7 @@ func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.
 		if fighter.monster != null and anim and anim.has_animation("Treffer2"):
 			treffer_nr += 1
 			tn = "Treffer2" if treffer_nr % 2 == 0 else "Treffer"
+		if halt != null: _dreh_ab()
 		_play(tn, 0.05)
 		var ts: float = maxf(0.45, anim.get_animation(tn).length / float(tempo.get(tn, 1.0)) - 0.1) if tn != "Treffer" else 0.45
 		get_tree().create_timer(ts).timeout.connect(func() -> void:
