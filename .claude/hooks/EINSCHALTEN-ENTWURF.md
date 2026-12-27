@@ -2,14 +2,18 @@
 
 Stand 27.12.2026. Die Skripte liegen hier nur bereit. Solange `.claude/settings.json` sie nicht nennt, tun sie nichts.
 
+**Die Haken schützen vor Versehen, nicht vor Absicht.** Wer einen Umweg sucht, findet einen, zum Beispiel: das Schieben in einer Shell-Funktion verstecken (`f() { git push origin "$1"; }; f main`), es über `find … -exec git push …` starten oder erst ein Skript schreiben und dann ausführen.
+
 ## Was sich im Alltag ändert
 
 - **Schieben nach `main` ist ein eigener Befehl.** Steht im selben Befehl davor ein `git commit`, `merge`, `rebase`, `cherry-pick`, `reset`, `checkout`, `switch`, `stash`, `pull` oder `am` im selben Arbeitsordner, hält der Haken an. Er läuft vor dem ganzen Befehl und sähe sonst den alten Stand.
+- Ebenso hält er vor `main` an, wenn im selben Befehl der Ordner auf Umwegen wechselt: `(cd …)` oder `bash -c "cd …"`, `pushd`, `popd`, `GIT_DIR`, `GIT_WORK_TREE`, `--git-dir`, `--work-tree`, `env -C`. Richtig ist `git -C ordner push origin HEAD:main`.
 - **Geschoben wird nur der ausgecheckte Stand**, also `git push origin HEAD:main`.
 - **Webseite und `godot/project.godot` kommen nicht mehr nach `main`.** Auch vom Chef freigegebene Webseiten-Commits kommen mit eingeschaltetem Haken nicht mehr über eine Claude-Sitzung auf diesem Rechner nach `main`. Einen Umgehungsschalter gibt es absichtlich nicht.
 - Zweige löschen, Force-Push und `--no-verify` beim Schieben sind auf jedem Zweig gesperrt (`CLAUDE.md`, Regel 8). `gh pr merge` und das Zusammenführen über `gh api` ebenso.
 - Vor jedem Schieben nach `main` macht der Haken selbst ein `git fetch origin main` und startet die Prüfwerkzeuge `tools/*.py` aus dem Arbeitsordner. Ohne Netz oder ohne Python wird deshalb nicht nach `main` geschoben.
-- Kann das Ziel `main` sein und lässt sich der Befehl nicht sicher lesen, hält der Haken an und bittet um die ausgeschriebene Form.
+- Kann das Ziel `main` sein und lässt sich der Befehl nicht sicher lesen, hält der Haken an und bittet um die ausgeschriebene Form. Klammern, `$'…'` und Formen wie `${Z:-main}` hinter `push` halten immer an.
+- **Manchmal hält er zu viel an**, das ist so gewollt: `git push "$REMOTE" zweig` (die Variable könnte ein Schalter sein), eine Schleife, in deren Liste `main` vorkommt, und `"$ADB" push main …` (Programm in einer unbekannten Variablen und das Wort `main`).
 
 ## Offene Fragen an den Chef
 
@@ -25,6 +29,7 @@ Stand 27.12.2026. Die Skripte liegen hier nur bereit. Solange `.claude/settings.
 - `--no-verify` wird nur beim Schieben abgelehnt, nicht bei `git commit`. Abgeschaltete Git-Haken über `core.hooksPath` erkennt er nicht.
 - Geprüft werden die Dateien, wie sie gerade daliegen. Eine ungesicherte Änderung kann das Ergebnis der Prüfungen c, d und e verfälschen.
 - Es laufen keine Spieltests. Grün heißt nur: Diese sechs Prüfungen sind grün, nicht: Das Spiel läuft.
+- Ist in Git fest eingestellt, dass ein Zweig nach `main` geht (`remote.<name>.push`, `push.default`), erkennt der Haken das; andere Umleitungen in der Git-Einstellung (`url.….insteadOf`) nicht.
 - Bei Telegram bleiben Name, Text oder Anhang ungeprüft, wenn sie erst beim Ausführen feststehen (unbekannte Variable, Datei entsteht im selben Befehl). Claude bekommt dann einen Hinweis.
 - Wer Telegram ohne `senden.sh` und `meldung.sh` anspricht (`curl` an api.telegram.org, Python), wird nicht geprüft.
 - Die Uhrzeit gilt für den Eingang der Nachricht. Dauert die Arbeit lange, ist sie am Ende veraltet. Der Haken liefert sie nur, er erzwingt den Kopf nicht.
@@ -118,4 +123,4 @@ Die neuen Einträge aus `.claude/settings.json` nehmen.
 
 Schnittstelle: https://code.claude.com/docs/en/hooks (gelesen 27.12.2026): Eingabe als JSON auf stdin; Wert 2 hält an, der Text auf stderr geht an Claude; Wert 1 hält nicht an. Grenzen von Telegram: https://core.telegram.org/bots/api (Bildunterschrift 1024, Text 4096 Zeichen).
 
-Prüfskript: `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/test_haken.ps1`, letzte Zeile `HAKEN 141 gut, 0 rot`.
+Prüfskript: `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/test_haken.ps1`, letzte Zeile `HAKEN 170 gut, 0 rot`.

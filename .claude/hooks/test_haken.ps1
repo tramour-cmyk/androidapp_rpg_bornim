@@ -128,7 +128,23 @@ try {
         @('eval mit Variable', 'eval "$X git push origin main"', 'nicht sicher lesen'),
         @('Git-Kurzname über -c', 'git -c alias.p=push p origin main', 'nicht sicher lesen'),
         @('Zweig aus Schleife', 'for z in claude/plan main; do git push origin "$z"; done', 'kann main sein'),
-        @('gh pr merge', 'gh pr merge 12 --squash', 'über GitHub'),
+        @('Klammern im Ziel', 'git push origin HEAD:{main,x}', 'erst beim Ausführen'),
+        @('Vorgabewert im Ziel', 'git push origin "HEAD:${Z:-main}"', 'erst beim Ausführen'),
+        @('$''…'' im Ziel', "git push origin HEAD:`$'main'", 'erst beim Ausführen'),
+        @('cd in Unterschale davor', "(cd '$quelle' && ls); $p", 'cd in einer Unterschale'),
+        @('cd in bash -c davor', "bash -c 'cd /c && ls'; $p", 'cd in einer Unterschale'),
+        @('pushd und popd davor', "pushd '$quelle'; ls; popd; $p", 'steht popd'),
+        @('git push nach Unterschale, main ausgecheckt', "cd '$quelle'; (cd '$arbeit' && ls); git push", 'cd in einer Unterschale'),
+        @('GIT_DIR', "GIT_DIR='$quelle/.git' $p", 'GIT_DIR'),
+        @('export GIT_WORK_TREE', "export GIT_WORK_TREE='$quelle'; $p", 'GIT_DIR'),
+        @('--git-dir', "git --git-dir='$quelle/.git' push origin HEAD:main", 'GIT_DIR'),
+        @('--git-dir ohne Zweig', "git --git-dir '$quelle/.git' push", 'nicht erkennbar'),
+        @('env -C', "env -C '$quelle' $p", 'GIT_DIR'),
+        @('--dry-run aufgehoben', 'git push --dry-run --no-dry-run --force origin x', '--force ist verboten'),
+        @('-n im Bündel', 'git push -nf origin HEAD:main', '-nf ist verboten'),
+        @('gh api contents', 'gh api -X PUT repos/a/b/contents/x.md -f branch=main', 'über GitHub'),
+        @('gh api refs', 'gh api --method PATCH repos/a/b/git/refs/heads/main -f sha=1', 'über GitHub'),
+        @('gh pr merge', 'gh -R a/b pr merge 12 --squash', 'über GitHub'),
         @('gh api merge', 'gh api -X PUT repos/a/b/pulls/12/merge', 'über GitHub'),
         @('--force in Variable', 'F=--force; git push $F origin claude/plan', '--force ist verboten'),
         @('Variable als Schalter', 'git push $F origin claude/plan', 'auch ein Schalter'),
@@ -145,6 +161,12 @@ try {
         @('Muster ohne main', "git push origin 'refs/heads/claude/*:refs/heads/claude/*'"),
         @('adb push über Variable', '"$ADB" push bau.apk /sdcard/'),
         @('gh pr view', 'gh pr view 12 --json mergeable'),
+        @('gh pr list --search merge', 'gh pr list --search merge'),
+        @('gh api nur lesen', 'gh api repos/a/b/git/refs/heads/main'),
+        @('gh api contents auf Zweig', 'gh api -X PUT repos/a/b/contents/x.md -f branch=claude/x'),
+        @('Unterschale vor eigenem Zweig', "(cd '$quelle' && ls); git push origin claude/plan"),
+        @('Klammervariable als Zweig', 'git push origin "${zweig}"'),
+        @('cd in $(…) davor', "W=`$(cd /c && pwd); $p"),
         @('git stash list davor', "git stash list && $p"),
         @('Commit in anderem Repo davor', "git -C '$quelle' commit -qm x; $p"),
         @('Verzeichnis in bekannter Variable', "W='$arbeitSh'; git -C `"`$W`" push origin HEAD:main"))) {
@@ -162,6 +184,18 @@ try {
         @('send-pack', 'git send-pack origin HEAD:main'), @('git.exe mit Pfad', '"/c/Program Files/Git/bin/git.exe" push origin HEAD:main'))) {
         Test-Bash $h "erkennt main: $($f[0])" $f[1] $arbeit 2 '\(a\) Webseite'
     }
+    Test-PS $h 'Push-Location davor' "Push-Location '$quelle'; Pop-Location; $p" $arbeit 2 'eigener Befehl'
+    Test-PS $h 'GIT_DIR in $env:' "`$env:GIT_DIR = '$quelle\.git'; $p" $arbeit 2 'GIT_DIR'
+    Invoke-Git -C $arbeit config remote.origin.push HEAD:main
+    Test-Bash $h 'remote.origin.push zeigt auf main' 'git push' $arbeit 2 '\(a\) Webseite'
+    Test-Bash $h 'remote.origin.push zeigt auf main, mit origin' 'git push origin' $arbeit 2 '\(a\) Webseite'
+    Invoke-Git -C $arbeit config remote.origin.push refs/heads/t-a:refs/heads/main
+    Test-Bash $h 'feste Umleitung des Zweigs auf main' 'git push origin t-a' $arbeit 2 '\(a\) Webseite'
+    Test-Bash $h 'feste Umleitung, anderer Zweig' 'git push origin claude/plan' $arbeit 0 '^$'
+    Invoke-Git -C $arbeit config --unset remote.origin.push
+    Invoke-Git -C $arbeit config push.default matching
+    Test-Bash $h 'push.default=matching' 'git push' $arbeit 2 'matching'
+    Invoke-Git -C $arbeit config --unset push.default
     New-Zweig 't-b' 'godot\project.godot' 'y'
     Test-Bash $h '(b) project.godot' "git -C $arbeitSh push origin HEAD:refs/heads/main" $env:TEMP 2 '\(b\)'
     New-Zweig 't-c' 'godot\tests\logik.txt' "eins`nzwei`neins`n"

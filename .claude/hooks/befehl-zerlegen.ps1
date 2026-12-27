@@ -2,7 +2,8 @@
 # Zerlegt einen Bash- oder PowerShell-Befehl in einzelne Aufrufe, damit Text in Anführungszeichen
 # (z. B. eine Commit-Nachricht über „git push origin main“) keinen Haken auslöst.
 # Ein Aufruf hat: Worte (je Text, Offen = enthält Unbekanntes, Kann = mögliche Werte, Nackt = ohne Anführungszeichen),
-# Stelle (wo das Programm steht), Ziele (> datei), Eingaben (<<EOF, <<<), Rohr (Text vor „|“), XArgs, Dunkel (nicht zerlegbarer Text).
+# Stelle (wo das Programm steht), Ziele (> datei), Eingaben (<<EOF, <<<), Rohr (Text vor „|“), XArgs, Dunkel (nicht zerlegbarer Text),
+# Schale (in einer Unterschale: „(…)“, „$(…)“, bash -c), Umgelenkt (env -C).
 # Achtung PowerShell: „ und “ beenden Zeichenketten in "…", deshalb in Meldungen »…«.
 
 $script:HierTexte = @()   # Inhalte der <<EOF-Blöcke
@@ -30,7 +31,7 @@ function New-Wort([string]$text, [bool]$offen = $false, [bool]$nackt = $false, [
 }
 
 function New-Aufruf($worte, $ziele = @(), $eingaben = @(), [string]$rohr = '', $setzt = $null, [string]$dunkel = '') {
-    [pscustomobject]@{ Worte = @($worte); Ziele = @($ziele); Eingaben = @($eingaben); Rohr = $rohr; Setzt = $setzt; Dunkel = $dunkel; Stelle = 0; XArgs = $false }
+    [pscustomobject]@{ Worte = @($worte); Ziele = @($ziele); Eingaben = @($eingaben); Rohr = $rohr; Setzt = $setzt; Dunkel = $dunkel; Stelle = 0; XArgs = $false; Schale = $false; Umgelenkt = $false }
 }
 
 function Join-Worte($worte) { return ((@($worte) | ForEach-Object { $_.Text; if ($_.Kann) { $_.Kann } }) -join ' ') }
@@ -68,7 +69,7 @@ function Split-Teil([string]$t) {
     $ziele = New-Object Collections.ArrayList
     $eingaben = New-Object Collections.ArrayList
     $sb = New-Object Text.StringBuilder
-    $z = @{ da = $false; offen = $false; nackt = $true; um = ''; rohr = '' }   # um = laufende Umleitung („>“, „<<“ …)
+    $z = @{ da = $false; offen = $false; nackt = $true; um = ''; rohr = ''; tiefe = 0 }   # um = laufende Umleitung („>“, „<<“ …)
     $wortEnde = {
         if ($z.da) {
             $wort = $sb.ToString()
@@ -85,7 +86,7 @@ function Split-Teil([string]$t) {
         . $wortEnde
         $z.um = ''
         $a = $null
-        if ($worte.Count -or $eingaben.Count) { $a = New-Aufruf $worte.ToArray() $ziele.ToArray() $eingaben.ToArray() $z.rohr }
+        if ($worte.Count -or $eingaben.Count) { $a = New-Aufruf $worte.ToArray() $ziele.ToArray() $eingaben.ToArray() $z.rohr; $a.Schale = $z.tiefe -gt 0 }
         if ($rohrFolgt) { $z.rohr = ($z.rohr + ' ' + (Join-Worte $worte) + ' ' + ($eingaben -join ' ')).Trim() } else { $z.rohr = '' }
         $worte.Clear(); $ziele.Clear(); $eingaben.Clear()
         if ($a) { $a }
@@ -116,6 +117,8 @@ function Split-Teil([string]$t) {
         }
         elseif ($c -eq '$' -and ([string]$n) -match '[\w{@*#?!]') { [void]$sb.Append($c); $z.da = $true; $z.offen = $true }
         elseif ($q -eq '"') { if ($c -eq '"') { $q = '' } else { [void]$sb.Append($c) } }
+        elseif ($c -eq '$' -and $n -eq "'") { [void]$sb.Append("`$'"); $z.offen = $true }   # $'…' kann alles enthalten
+        elseif ($c -eq '$' -and $n -eq '"') { }
         elseif ($c -eq "'" -or $c -eq '"') { $q = [string]$c; $z.da = $true; $z.nackt = $false }
         elseif ($c -eq '#' -and -not $z.da) { while ($i + 1 -lt $t.Length -and $t[$i + 1] -ne "`n") { $i++ } }
         elseif ($c -eq '<' -or $c -eq '>' -or ($c -eq '&' -and $n -eq '>')) {
@@ -126,13 +129,16 @@ function Split-Teil([string]$t) {
             $z.um = $um   # das nächste Wort ist das Ziel der Umleitung
         }
         elseif ($c -eq '|' -and $n -ne '|') { . $aufrufEnde $true; if ($n -eq '&') { $i++ } }
-        elseif (";|&()`n".IndexOf($c) -ge 0) { . $aufrufEnde $false; if ($c -eq '|') { $i++ } }
+        elseif (";|&()`n".IndexOf($c) -ge 0) {
+            . $aufrufEnde $false
+            if ($c -eq '|') { $i++ } elseif ($c -eq '(') { $z.tiefe++ } elseif ($c -eq ')' -and $z.tiefe) { $z.tiefe-- }
+        }
         elseif ([char]::IsWhiteSpace($c)) { . $wortEnde }
         else { [void]$sb.Append($c); $z.da = $true }
         $i++
     }
     . $aufrufEnde $false
-    foreach ($s in $innen) { Split-Teil $s }
+    foreach ($s in $innen) { Split-Teil $s | ForEach-Object { $_.Schale = $true; $_ } }
 }
 
 function Split-Bash([string]$text) { return @(Split-Teil (Hide-HierTexte ($text -replace "`r`n", "`n"))) }
@@ -170,7 +176,7 @@ function Split-PowerShell([string]$text) {
         if (@($worte | Where-Object { $_.Text -eq '--%' }).Count) { New-Aufruf @() -dunkel $b.Extent.Text; continue }
         if ($worte[0].Text -match '^(cd|chdir|sl|pushd|Set-Location|Push-Location)$') {
             $ziel = @($worte | Select-Object -Skip 1 | Where-Object { $_.Text -notmatch '^-(LiteralPath|Path|PassThru)$' })
-            if ($ziel.Count) { New-Aufruf @((New-Wort 'cd'), $ziel[0]) }
+            if ($ziel.Count) { New-Aufruf @((New-Wort $(if ($worte[0].Text -match '^pu') { 'pushd' } else { 'cd' })), $ziel[0]) }
             continue
         }
         $ziele = @($b.Redirections | Where-Object { $_ -is [Management.Automation.Language.FileRedirectionAst] } | ForEach-Object { (ConvertTo-Wort $_.Location).Text })
@@ -189,14 +195,14 @@ function Resolve-Worte($worte, $werte) {
         if (-not $w.Offen) { $w; continue }
         $st = @{ offen = $false; kann = $w.Kann }
         $einfach = '\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))'
-        if ([regex]::Replace($w.Text, $einfach, '') -match '\$[{(@*#?!\d]') { $st.offen = $true }
+        if ([regex]::Replace($w.Text, $einfach, '') -match '\$[{(@*#?!\d'']') { $st.offen = $true }
         $neu = [regex]::Replace($w.Text, $einfach, {
             param($m)
             $v = $werte[$m.Groups[1].Value + $m.Groups[2].Value]
             if ($v -and -not $v.Offen) { return $v.Text }
             $st.offen = $true
             if ($v) { $st.kann += ' ' + $v.Text + ' ' + $v.Kann }
-            return $m.Value
+            return '$' + $m.Groups[1].Value + $m.Groups[2].Value   # ${x} und $x gleich schreiben
         })
         if (-not $st.offen -and $w.Nackt) { foreach ($s in ($neu -split '\s+')) { if ($s) { New-Wort $s } } }
         else { New-Wort $neu $st.offen $w.Nackt $st.kann }
@@ -221,6 +227,7 @@ function Find-Programm($a) {
         $i++
         while ($i -lt $w.Count -and $w[$i].Text.StartsWith('-')) {
             $s = $w[$i].Text; $i++
+            if ($name -eq 'env' -and $s -cmatch '^(-C|--chdir)') { $a.Umgelenkt = $true }
             if (($s -cmatch '^-([A-Za-z])$' -and $VORSAETZE[$name].IndexOf($Matches[1], [StringComparison]::Ordinal) -ge 0) -or $s -match $VORSATZ_LANG) { $i++ }
         }
         if ($name -eq 'timeout') { $i++ }
@@ -261,7 +268,7 @@ function Expand-Aufrufe($liste, $werte) {
             if ($c -and $i -lt $rest.Count) { if ($rest[$i].Offen) { $a.Dunkel = 'bash ' + (Join-Worte $rest) } else { $innen = $rest[$i].Text } }
             elseif ($i -ge $rest.Count -and $a.Eingaben.Count) { $innen = $a.Eingaben -join "`n" }
             elseif ($i -ge $rest.Count -and $a.Rohr) { $a.Dunkel = $a.Rohr }
-            if ($null -ne $innen) { Expand-Aufrufe (Split-Bash $innen) $werte.Clone(); continue }
+            if ($null -ne $innen) { Expand-Aufrufe (Split-Bash $innen | ForEach-Object { $_.Schale = $true; $_ }) $werte.Clone(); continue }
         }
         $a
     }
