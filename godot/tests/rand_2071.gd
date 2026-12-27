@@ -54,6 +54,7 @@ func _kampf(foe: String) -> void:
 		fehler += 1
 		print("FEHLER 2071 %s: kein Kampfort" % foe)
 		return
+	kf.ui.uhr = func() -> int: return int(Engine.get_process_frames() * 1000.0 / 30.0)     # feste Bild-Uhr wie wolf_mess_438
 	for i in 15:
 		await process_frame
 	var mars = kf.mars
@@ -69,7 +70,9 @@ func _kampf(foe: String) -> void:
 	var bilder := int(SPIEL_S * 30.0 / ZEIT)
 	while bild < bilder and mars.outcome == "ONGOING":
 		await process_frame
-		bild += 1
+		# rechnet nur der Hintergrund (kampfort.worker, echte Zeit), zählt das Bild nicht als Spielzeit (wie dreh_2065, blut_treffer_34)
+		if not (kf.busy and not kf.playing and not kf.ring_open and kf.beats.is_empty() and kf.worker != null and kf.worker.is_alive()):
+			bild += 1
 		for f in mars.fighters():
 			if f.side == "PARTY" and f.hp > 0:
 				f.hp = maxi(f.hp, f.max_hp)
@@ -120,5 +123,7 @@ func _kampf(foe: String) -> void:
 		fehler += 1
 	print("RAND2071 %s: %.1f s, %s, %d Figuren, %d draußen" % [foe, bild * ZEIT / 30.0, mars.outcome, ids.size(), raus.size()])
 	p.queue_free()
+	if is_instance_valid(kf):
+		kf.queue_free()
 	await process_frame
 	await process_frame
