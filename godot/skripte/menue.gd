@@ -2067,85 +2067,85 @@ func tippe_fach(platz: String) -> void:
 # 698: Erklärung des Zeichens „Grafik“ ([1370.grafik.satz], STORY-MENUE.md)
 const GRAFIK_SATZ := ["Wie viel das Handy zeichnet. Antippen wechselt: Automatisch, Hoch, Mittel, Niedrig. Automatisch geht eine Stufe herunter, wenn es ruckelt, und nie von selbst herauf. Niedrig spart an Schatten, Schärfe und Effekten; Schrift und Tuschelinie bleiben, wie sie sind. Gras und Effekte wechseln erst beim nächsten Ortswechsel oder Kampf.",
 	"How much the phone draws. Tap to change: automatic, high, medium, low. Automatic steps down one level when the game stutters and never steps back up on its own. Low cuts back on shadows, sharpness and effects; text and the ink line stay as they are. Grass and effects change the next time you enter a place or a fight."]
-const HINWEIS := {"de": "Halte ein Zeichen gedrückt, und es erklärt sich.", "en": "Press and hold a sign to see what it does."}
 
 func system() -> void:
 	var de := Sprache.aktiv() == "de"
 	Bedienung.lade()
-	if not Bedienung.zeichen_gesehen:   # alt signHintSeen: der Hinweis wartet auf das erste Oeffnen
-		Bedienung.zeichen_gesehen = true
-		Bedienung.speichere()
-		meldung(Sprache.t(HINWEIS))
+	# Chef 27.12. („Super Menü. … So an allen Stellen umsetzen.“; Bello 21:25): der Hinweis „Halte ein Zeichen gedrückt …“ entfällt hier,
+	# langes Drücken erklärt weiter
 	var t := func(d: String, e: String) -> String: return d if de else e
 	var an := func(b: bool) -> String: return t.call("An", "On") if b else t.call("Aus", "Off")
 	luecke(6)
 	zeile(Hauptmenue.fassung() if Hauptmenue.fassung() != "" else "Version –", 13, Stil.DIM)   # Chef 11.12., 07:41: Testbuild-Nummer, nicht 0.348.x
 	luecke(10)
-	var z_ := func(name_: String, wert, satz: String, tut: Callable, an_ := true, zeichen_ := "", buchstabe := "") -> Zeichenknopf:
-		return Zeichenknopf.new(name_, wert, satz, func(): _tue(tut), erklaere_zeichen, an_, zeichen_, buchstabe)
+	# Chef 27.12. (ein Stil für alle Einstellungen, DESIGN-STIL.md „Oberfläche“): keine runden Zeichen mehr, sondern Einstellzeilen
+	# zwischen feinen Linien (Spielstaende.einstell_zeile): 2 bis 3 Werte schalten weiter, ab 4 Werten, Unterseiten und Handlungen „›“
+	var kopf := func(w: String) -> void:
+		gruppe(w)
+		inhalt.add_child(Spielstaende.linie())
+	var ez := func(name_: String, wert, art: String, satz: String, tut: Callable, an_ := true, zeichen_ := "", buchstabe := "") -> void:
+		inhalt.add_child(Spielstaende.einstell_zeile(name_, wert, art, func(): _tue(tut), erklaere_zeichen, satz, zeichen_, buchstabe, an_))
+		inhalt.add_child(Spielstaende.linie())
 	var spar := func(tut: Callable) -> Callable: return func(): tut.call(); Bedienung.speichere()
-	gruppe(t.call("Spiel", "Game"))
-	zeichenreihe([z_.call(t.call("Speichern", "Save"), null, t.call("Hält deinen Stand jetzt fest. Beim Verlassen des Spiels und auf dem Weg ins Hauptmenü speichert es ohnehin.",
-			"Saves your progress now. The game also saves when you leave it or go to the main menu."), func(): speichern.emit(); meldung(Sprache.u("saved")), true, "SAVE"),
-		z_.call(t.call("Sprache", "Language"), null, t.call("Wechselt zwischen Deutsch und Englisch.", "Switches between German and English."), func(): sprache.emit(), true, "",
-			"DE" if de else "EN"),
-		z_.call(t.call("Hauptmenü", "Main menu"), null, t.call("Speichert und kehrt zum Hauptmenü zurück.", "Saves and returns to the main menu."), func(): hauptmenue.emit(), true, "MENU"),
-		# 698 (698a A): Grafikstufe; Antippen wechselt, Schatten und Schärfe sofort, Gras und Effekte ab dem nächsten Ort
-		z_.call("Grafik" if de else "Graphics", Grafik.name_wahl(de), t.call(GRAFIK_SATZ[0], GRAFIK_SATZ[1]), func(): Grafik.weiter(get_tree()), true, "GFX")])
-	# 352: was zu lesen ist, in einer eigenen Reihe
-	var a: Dictionary = Sprache.texte.get("anleitung", {})
+	var W := Spielstaende.WECHSEL
+	kopf.call(t.call("Spielstand", "Saved game"))
+	ez.call(t.call("Spielstand", "Saved game"), t.call("Speichern", "Save"), Spielstaende.TAT, t.call("Hält deinen Stand jetzt fest. Beim Verlassen des Spiels und auf dem Weg ins Hauptmenü speichert es ohnehin.", "Saves your progress now. The game also saves when you leave it or go to the main menu."),
+		func(): speichern.emit(); meldung(Sprache.u("saved")), true, "SAVE")
+	luecke(14)
+	kopf.call(t.call("Spiel", "Game"))
+	ez.call(t.call("Sprache", "Language"), "Deutsch" if de else "English", W, t.call("Wechselt zwischen Deutsch und Englisch.", "Switches between German and English."), func(): sprache.emit(), true, "", "DE" if de else "EN")
 	# 39 (STORY-BLENDE.md 39.2: „System-Reiter unter ‚Sprache‘“): Schwierigkeit dieses Helden (regeln/schwierigkeit.gd); Antippen stellt
-	# eine Stufe weiter, Gedrückthalten erklärt die gewählte Stufe und nennt, was immer gilt. Im Kreis der Anfangsbuchstabe der Stufe
+	# eine Stufe weiter, Gedrückthalten erklärt die gewählte Stufe und nennt, was immer gilt. Als Zeichen der Anfangsbuchstabe der Stufe
 	var stufe_name := Schwierigkeit.name_stufe(z.schwierigkeit)
-	zeichenreihe([z_.call(Schwierigkeit.titel(), stufe_name, Schwierigkeit.erklaerung(z.schwierigkeit), func(): z.schwierigkeit_weiter(), true, "", stufe_name.left(1)),
-		z_.call(Sprache.t(a.get("zeichen", {"de": "Handbuch", "en": "Handbook"})), null, Sprache.t(a.get("hinweis", "")), anleitung, true, "RULES"),
-		z_.call(t.call("Über", "About"), null, t.call("Wer das Spiel macht und worauf seine Regeln beruhen.", "Who makes the game and what its rules are based on."), func(): ueber.emit(), true, "ABOUT")])
-	luecke(4)
-	gruppe(t.call("Kampf", "Combat"))
+	ez.call(Schwierigkeit.titel(), stufe_name, W, Schwierigkeit.erklaerung(z.schwierigkeit), func(): z.schwierigkeit_weiter(), true, "", stufe_name.left(1))
+	# 698 (698a A): Grafikstufe, vier Werte, darum eine Auswahlseite; Schatten und Schärfe sofort, Gras und Effekte ab dem nächsten Ort
+	inhalt.add_child(Spielstaende.einstell_zeile("Grafik" if de else "Graphics", Grafik.name_wahl(de), Spielstaende.WEITER,
+		func(): Spielstaende.grafik_schirm(self, t.call(GRAFIK_SATZ[0], GRAFIK_SATZ[1]), func(): if is_inside_tree() and not is_queued_for_deletion(): baue()),
+		erklaere_zeichen, t.call(GRAFIK_SATZ[0], GRAFIK_SATZ[1]), "GFX"))
+	inhalt.add_child(Spielstaende.linie())
+	luecke(14)
+	kopf.call(t.call("Kampf", "Combat"))
 	var blut := ["Aus", "Dezent", "Deutlich"] if de else ["Off", "Subtle", "Strong"]
 	var tempo := ["Ruhig", "Normal", "Schnell", "Sehr schnell"] if de else ["Calm", "Normal", "Fast", "Very fast"]   # 1020.2 C: das vierte nur im Testmodus
-	zeichenreihe([z_.call(t.call("Blut", "Blood"), blut[Bedienung.blut], t.call("Wie viel Blut Treffer zeigen. Antippen wechselt: Aus, Dezent, Deutlich.",
-			"How much blood hits show. Tap to change: off, subtle, strong."), spar.call(func(): Bedienung.blut = (Bedienung.blut + 1) % 3), Bedienung.blut > 0, "BLOOD"),
-		z_.call(t.call("Tempo", "Pace"), tempo[Bedienung.tempo], t.call("Wie schnell Züge und Zeilen im Kampf ablaufen. Antippen wechselt: Ruhig, Normal, Schnell.",
-			"How fast turns and text play out in battle. Tap to change: calm, normal, fast."), spar.call(func(): Bedienung.tempo = (Bedienung.tempo + 1) % 3), true, "TEMPO"),
-		# 527 (Abgleich 512): „Kampftext“ (Antippen oder von selbst) wirkte alt nur im klassischen Kampf; im MARS laufen die Zeilen
-		# immer von selbst. Ausgeblendet, bis der Kampf auf ein Antippen warten kann; die Einstellung bleibt gespeichert
-		z_.call(t.call("Rückfragen", "Confirmations"), an.call(Bedienung.rueckfragen), Sprache.u("confirmHint"), spar.call(func(): Bedienung.rueckfragen = not Bedienung.rueckfragen),
-			Bedienung.rueckfragen, "", "?")])
-	luecke(4)
-	gruppe(t.call("Bedienung", "Input"))   # Homer [326.abschnitt.bedienung]: so steht „Steuerung“ nicht zweimal
+	ez.call(t.call("Blut", "Blood"), blut[Bedienung.blut], W, t.call("Wie viel Blut Treffer zeigen. Antippen wechselt: Aus, Dezent, Deutlich.", "How much blood hits show. Tap to change: off, subtle, strong."), spar.call(func(): Bedienung.blut = (Bedienung.blut + 1) % 3), Bedienung.blut > 0, "BLOOD")
+	ez.call(t.call("Tempo", "Pace"), tempo[Bedienung.tempo], W, t.call("Wie schnell Züge und Zeilen im Kampf ablaufen. Antippen wechselt: Ruhig, Normal, Schnell.", "How fast turns and text play out in battle. Tap to change: calm, normal, fast."), spar.call(func(): Bedienung.tempo = (Bedienung.tempo + 1) % 3), true, "TEMPO")
+	# 527 (Abgleich 512): „Kampftext“ (Antippen oder von selbst) wirkte alt nur im klassischen Kampf; im MARS laufen die Zeilen
+	# immer von selbst. Ausgeblendet, bis der Kampf auf ein Antippen warten kann; die Einstellung bleibt gespeichert
+	ez.call(t.call("Rückfragen", "Confirmations"), an.call(Bedienung.rueckfragen), W, Sprache.u("confirmHint"), spar.call(func(): Bedienung.rueckfragen = not Bedienung.rueckfragen),
+		Bedienung.rueckfragen, "", "?")
+	luecke(14)
+	kopf.call(t.call("Bedienung", "Input"))   # Homer [326.abschnitt.bedienung]: so steht „Steuerung“ nicht zweimal
 	# 663 (Chef 08.11., 15:24): nur Touch, die Wahl „Steuerung“ (Wischen/Klassisch) ist weg; 86.4, 131: Joystick und Renntaste
-	var r1 := []
 	var gefuehl := ["Fein", "Normal", "Ruhig"] if de else ["Fine", "Normal", "Calm"]
-	r1.append(z_.call("Joystick", gefuehl[Bedienung.ring], t.call("Im Kreis geht man, über den Ring hinaus rennt man. Fein: kleiner Ring. Ruhig: großer Ring.",
-		"Inside the ring you walk; beyond it you run. Fine: small ring. Calm: large ring."), spar.call(func(): Bedienung.ring = (Bedienung.ring + 1) % 3), true, "STICK"))
-	r1.append(z_.call(t.call("Rennen", "Run"), t.call("Taste", "Button") if Bedienung.lauf_taste else "Ring", t.call("Wie du rennst. Ring: über den Ring des Joysticks hinausziehen. Taste: dazu ein eigener Knopf zum Rennen.",
-		"How you run. Ring: push past the joystick's ring. Button: adds a separate run button."), spar.call(func(): Bedienung.lauf_taste = not Bedienung.lauf_taste), true, "RUN"))
-	r1.append(z_.call(t.call("Aktion", "Action"), t.call("Links", "Left") if Bedienung.links else t.call("Rechts", "Right"), t.call("Auf welcher Seite der Aktionsknopf steht: rechts, oder links für Linkshänder.",
-		"Which side the action button sits on: right, or left for left-handed players."), spar.call(func(): Bedienung.links = not Bedienung.links), true, "HAND"))
-	zeichenreihe(r1)
-	var r2 := [z_.call(t.call("Karte", "Map"), t.call("Näher", "Close") if Bedienung.karte_nah else "Normal", t.call("Wie nah die Karte ist. Näher zeigt weniger Umgebung, dafür größer.",
-			"Map zoom. Close shows less of your surroundings, but larger."), spar.call(func(): Bedienung.karte_nah = not Bedienung.karte_nah), true, "MAP")]
+	ez.call("Joystick", gefuehl[Bedienung.ring], W, t.call("Im Kreis geht man, über den Ring hinaus rennt man. Fein: kleiner Ring. Ruhig: großer Ring.", "Inside the ring you walk; beyond it you run. Fine: small ring. Calm: large ring."), spar.call(func(): Bedienung.ring = (Bedienung.ring + 1) % 3), true, "STICK")
+	ez.call(t.call("Rennen", "Run"), t.call("Taste", "Button") if Bedienung.lauf_taste else "Ring", W, t.call("Wie du rennst. Ring: über den Ring des Joysticks hinausziehen. Taste: dazu ein eigener Knopf zum Rennen.", "How you run. Ring: push past the joystick's ring. Button: adds a separate run button."), spar.call(func(): Bedienung.lauf_taste = not Bedienung.lauf_taste), true, "RUN")
+	ez.call(t.call("Aktion", "Action"), t.call("Links", "Left") if Bedienung.links else t.call("Rechts", "Right"), W, t.call("Auf welcher Seite der Aktionsknopf steht: rechts, oder links für Linkshänder.", "Which side the action button sits on: right, or left for left-handed players."), spar.call(func(): Bedienung.links = not Bedienung.links), true, "HAND")
+	ez.call(t.call("Karte", "Map"), t.call("Näher", "Close") if Bedienung.karte_nah else "Normal", W, t.call("Wie nah die Karte ist. Näher zeigt weniger Umgebung, dafür größer.", "Map zoom. Close shows less of your surroundings, but larger."), spar.call(func(): Bedienung.karte_nah = not Bedienung.karte_nah), true, "MAP")
 	var k := get_node_or_null("/root/Klang")   # ueber den Knoten wie spiel.gd klang(): mit -s gibt es den Autoload nicht
 	if k:   # Schritte an oder aus wie alt (vm.toggleSteps); gespeichert mit den Reglern
-		r2.append(z_.call(t.call("Schritte", "Steps"), an.call(k.schritte_an), t.call("Die Schritte deines Helden hörbar oder still; alle anderen Geräusche bleiben.",
-			"Your hero's footsteps audible or silent; all other sounds stay."), func(): k.schritte_an = not k.schritte_an; k.stelle("all", int(k.lautstaerke["all"])), k.schritte_an, "STEPS"))
-	zeichenreihe(r2)
+		ez.call(t.call("Schritte", "Steps"), an.call(k.schritte_an), W, t.call("Die Schritte deines Helden hörbar oder still; alle anderen Geräusche bleiben.", "Your hero's footsteps audible or silent; all other sounds stay."), func(): k.schritte_an = not k.schritte_an; k.stelle("all", int(k.lautstaerke["all"])), k.schritte_an, "STEPS")
 	luecke(14)
 	# 399.3.1 Lautstaerke wie alt (SoundSettings.kt SoundAndLight, 40): Gesamt, Musik, Effekte und Ortsklang, in Schritten zu 5 (Mix.STEP);
 	# Loslassen bei Gesamt und Effekten klickt einmal, so hoert man, wie laut es nun ist (40a)
 	if k:
-		zeile(t.call("Lautstärke", "Volume").to_upper(), 14, Stil.GOLD).add_theme_font_override("font", Stil.variante(3.0))   # 584: Kopf wie alt (SoundSettings.kt 43, MenuHead)
+		gruppe(t.call("Lautstärke", "Volume"))   # 584: Kopf wie alt (SoundSettings.kt 43, MenuHead); 27.12.: 10 dp darunter wie bei jeder Gruppe
 		for r in [["all", t.call("Gesamt", "Overall"), true], ["music", t.call("Musik", "Music"), false], ["fx", t.call("Effekte und Ortsklang", "Effects and ambience"), true]]:
 			var an_: bool = k.musik_an if r[0] == "music" else (k.effekte_an if r[0] == "fx" else true)
 			inhalt.add_child(Regler.new(String(r[1]), int(k.lautstaerke[r[0]]) if an_ else 0, t.call("Aus", "Off"),
 				func(v: int): k.stelle(r[0], v), (func(): k.effekt("click", 0.35)) if r[2] else Callable()))
-		luecke(4)
+		luecke(14)
 	# Helligkeit wie alt (SoundAndLight, 13e.6): „Dunkle Töne“ hebt das Schwarz, das Probezeichen liegt mit unter der Hebung
-	zeile(t.call("Helligkeit", "Brightness").to_upper(), 14, Stil.GOLD).add_theme_font_override("font", Stil.variante(3.0))   # 584: SoundSettings.kt 48 (MenuHead)
+	gruppe(t.call("Helligkeit", "Brightness"))   # 584: SoundSettings.kt 48 (MenuHead)
 	inhalt.add_child(Regler.new(t.call("Dunkle Töne", "Shadows"), Helligkeit.lade(), t.call("Aus", "Off"), func(v: int): Helligkeit.setze(v), Callable()))
 	inhalt.add_child(Probezeichen.new())
 	zeile(t.call("So einstellen, dass das Zeichen gerade noch zu sehen ist. Die Höhle bleibt dunkel.", "Adjust until the sign is barely visible. The cave stays dark."), 13, Stil.DIM)
+	luecke(14)
+	# was zu lesen ist und der Ausgang, abgesetzt am Ende: kein versehentliches Verlassen (352 Handbuch, Über, Hauptmenü)
+	kopf.call(t.call("Hilfe und Ausgang", "Help and exit"))
+	var a: Dictionary = Sprache.texte.get("anleitung", {})
+	ez.call(Sprache.t(a.get("zeichen", {"de": "Handbuch", "en": "Handbook"})), null, Spielstaende.WEITER, Sprache.t(a.get("hinweis", "")), anleitung, true, "RULES")
+	ez.call(t.call("Über", "About"), null, Spielstaende.WEITER, t.call("Wer das Spiel macht und worauf seine Regeln beruhen.", "Who makes the game and what its rules are based on."), func(): ueber.emit(), true, "ABOUT")
+	ez.call(t.call("Hauptmenü", "Main menu"), null, Spielstaende.WEITER, t.call("Speichert und kehrt zum Hauptmenü zurück.", "Saves and returns to the main menu."), func(): hauptmenue.emit(), true, "MENU")
 	luecke(16)
 	zeile(t.call("Schritte: %d · Siege: %d", "Steps: %d · Victories: %d") % [z.schritte, z.siege], 13, Stil.DIM)
 	# 388 (DeviceBox, Chef 27.10., 21:58): Geraeteangaben zum Kopieren, damit Tester sie schicken koennen, wenn das Spiel ruckelt

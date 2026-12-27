@@ -781,6 +781,150 @@ static func tippbar(inhalt: Control, was: Callable, klick := true) -> PanelConta
 			else: ruhe.call())
 	return p
 
+# ---------------------------------------------------------------- Einstellzeile (Chef 27.12.: „Super Menü. … So an allen Stellen umsetzen.“)
+# Ein Stil für alle Handlungen und Einstellungen im Spielermenü (Reiter „System“, Einstellungen der Startseite; DESIGN-STIL.md
+# „Oberfläche“): rahmenlose Zeile über die ganze Breite, mindestens 48 dp, links das Zeichen ohne Kreis (Zeichenknopf.glyphe, oder ein
+# Buchstabe), dann das Wort, rechts der Wert und das Zeichen der Art:
+#   WECHSEL  2 bis 3 Werte: zwei Pfeile, Antippen schaltet sofort weiter
+#   WEITER   ab 4 Werten, Unterseite: „›“
+#   TAT      Handlung: der Wert steht als Befehl in gesperrten Goldversalien, dahinter „›“
+# Gedrückthalten (Zeichenknopf.HALTEN) ruft [lang] mit Wort und Erklärung, das Loslassen danach tut nichts; wer rollt, löst nichts aus.
+# [an] false (Wert „Aus“): Zeichen und Wert matt. Für Tests: Meta „einstell“ mit wort, wert, art, erklaerung, tat, lang (einstell_zeilen)
+const WECHSEL := "wechsel"
+const WEITER := "weiter"
+const TAT := "tat"
+
+static func einstell_zeile(wort: String, wert, art: String, tat: Callable, lang := Callable(), erklaerung := "", zeichen := "", buchstabe := "", an := true) -> PanelContainer:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", int(10 * DP))
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.custom_minimum_size.y = 48 * DP
+	var tinte := Stil.GOLD if an else Stil.DIM
+	var bild := Control.new()
+	bild.name = "Zeichen"
+	bild.custom_minimum_size = Vector2(24, 24) * DP
+	bild.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bild.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if buchstabe != "":
+		var b := Stil.zeile(buchstabe, 17 if buchstabe.length() == 1 else 13, tinte)
+		b.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bild.add_child(b)
+	# wie Zeichenknopf._zeichne: „Rennen“ ist der Stiefel des Kartenknopfs; aus ist auch bei Buchstabe und Stiefel durchgestrichen (991)
+	bild.draw.connect(func():
+		var g := bild.size.x
+		if buchstabe != "" or zeichen == "RUN":
+			if zeichen == "RUN" and buchstabe == "": AktionsKnopf.stiefel(bild, Vector2.ZERO, g / 24.0, tinte)
+			if not an: bild.draw_line(Vector2(3, 20) * g / 22.0, Vector2(19, 2) * g / 22.0, tinte, 1.5 * g / 22.0, true)
+		elif zeichen != "": Zeichenknopf.glyphe(bild, zeichen, Vector2.ZERO, g / 22.0, tinte, an))
+	h.add_child(bild)
+	var w := Stil.txt(wort, 15, Stil.TEXT)
+	w.name = "Wort"
+	w.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	w.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	w.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(w)
+	if wert != null and String(wert) != "":
+		var v := Stil.zeile(String(wert).to_upper(), 14, Stil.GOLD, 3.0) if art == TAT else Stil.zeile(String(wert), 15, Stil.BRIGHT if an else Stil.DIM, 0.0, false, true)
+		v.name = "Wert"
+		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(v)
+	var ende := wechselpfeile(Stil.GOLD) if art == WECHSEL else pfeil(Stil.GOLD, false)
+	ende.name = "Art"
+	h.add_child(ende)
+	var gehalten := [false]
+	var druck := [0, false, Vector2.INF]     # Zähler der Berührungen, Finger liegt auf, wo er aufsetzte
+	var zeile := tippbar(h, func():
+		if gehalten[0]: return               # das Loslassen nach dem Halten tut nichts
+		tat.call())
+	zeile.set_meta("einstell", {"wort": wort, "wert": "" if wert == null else String(wert), "art": art, "erklaerung": erklaerung, "tat": tat, "lang": lang, "an": an})
+	zeile.gui_input.connect(func(e: InputEvent):
+		if tipp(e):
+			druck[1] = e.pressed
+			if not e.pressed: return
+			druck[0] += 1
+			druck[2] = e.global_position
+			gehalten[0] = false
+			if not lang.is_valid() or erklaerung == "" or not zeile.is_inside_tree(): return
+			var nr: int = druck[0]
+			zeile.get_tree().create_timer(Zeichenknopf.HALTEN).timeout.connect(func():
+				if not is_instance_valid(zeile) or nr != druck[0] or not druck[1]: return
+				gehalten[0] = true
+				lang.call(wort, erklaerung))
+		elif e is InputEventMouseMotion and druck[1] and (e.global_position as Vector2).distance_to(druck[2]) > WISCH * DP:
+			druck[0] += 1)                       # gerollt: keine Erklärung
+	return zeile
+
+## alle Einstellzeilen unter [wurzel], in der Reihenfolge des Baums (für Tests)
+static func einstell_zeilen(wurzel: Node) -> Array:
+	return wurzel.find_children("*", "PanelContainer", true, false).filter(func(n: Node) -> bool: return n.has_meta("einstell") and not n.is_queued_for_deletion())
+
+# zwei Pfeile gegeneinander: Antippen schaltet weiter (Einstellzeile WECHSEL); so breit wie „›“ mit seinem Abstand, damit die Werte
+# in einer Flucht stehen
+static func wechselpfeile(farbe: Color) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(16 * DP, 16 * DP)
+	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.draw.connect(func():
+		var m := c.size / 2
+		var l := 7.0 * DP      # halbe Länge
+		var a := 3.0 * DP      # Pfeilspitze
+		var d := 3.2 * DP      # Abstand der beiden Pfeile von der Mitte
+		var b := 1.3 * DP
+		for s in [-1.0, 1.0]:  # oben nach rechts, unten nach links
+			var y: float = m.y + s * d
+			var sp := Vector2(m.x - s * l, y)
+			c.draw_line(Vector2(m.x + s * l, y), sp, farbe, b, true)
+			c.draw_polyline(PackedVector2Array([sp + Vector2(s * a, -a), sp, sp + Vector2(s * a, a)]), farbe, b, true))
+	return c
+
+# Auswahl der Grafikstufe (vier Werte, darum eine eigene Seite statt Weiterschalten): je Stufe eine Zeile, die gewählte hell mit
+# Haken, darunter die Erklärung [satz]. Antippen wählt sofort; „Zurück“ ruft [zurueck]
+static func grafik_schirm(eltern: Node, satz: String, zurueck: Callable) -> Dictionary:
+	var de := Sprache.aktiv() == "de"
+	var d := schirm(eltern, "Grafik" if de else "Graphics", zurueck, 0.0)
+	d["seite"].name = "GrafikSchirm"
+	var v: VBoxContainer = d["inhalt"]
+	var baue := [Callable()]
+	baue[0] = func() -> void:
+		for c in v.get_children():
+			v.remove_child(c); c.queue_free()
+		v.add_child(linie())
+		for w in Grafik.WAHL:
+			var gewaehlt: bool = Grafik.wahl == w
+			var h := HBoxContainer.new()
+			h.add_theme_constant_override("separation", int(10 * DP))
+			h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			h.custom_minimum_size.y = 48 * DP
+			var l := Stil.zeile(String(Grafik.NAMEN[w][0 if de else 1]), 15, Stil.BRIGHT if gewaehlt else Stil.TEXT, 0.0, false, gewaehlt)
+			l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			h.add_child(l)
+			var haken := Control.new()
+			haken.custom_minimum_size = Vector2(16, 16) * DP
+			haken.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			haken.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			if gewaehlt: haken.draw.connect(func():
+				var g := haken.size
+				haken.draw_polyline(PackedVector2Array([Vector2(g.x * 0.1, g.y * 0.55), Vector2(g.x * 0.4, g.y * 0.85), Vector2(g.x * 0.92, g.y * 0.18)]), Stil.BRIGHT, 1.6 * DP, true))
+			h.add_child(haken)
+			var z := tippbar(h, func():
+				Grafik.waehle(eltern.get_tree(), w)
+				baue[0].call())
+			z.set_meta("grafik_wahl", w)
+			z.set_meta("gewaehlt", gewaehlt)
+			v.add_child(z)
+			v.add_child(linie())
+		v.add_child(Stil.luecke(10))
+		v.add_child(Stil.txt(satz, 13, ANGABE))
+	baue[0].call()
+	return d
+
 # 605 (Chef 07.11., 268.11: „muss 2x ‚Anlegen‘ gedrückt werden, ebenso 2x bei ‚Wegwerfen‘ und ‚Zurück‘“): auf dem Geraet kommt jede
 # Beruehrung zweimal, als InputEventScreenTouch und als nachgebildete Maus (emulate_mouse_from_touch), am Rechner umgekehrt
 # (emulate_touch_from_mouse); wer auf beide hoert, loest jeden Tipp zweimal aus (zwei Fenster uebereinander, Anlegen doppelt). Nur die

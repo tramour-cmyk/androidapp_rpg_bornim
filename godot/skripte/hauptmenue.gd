@@ -105,10 +105,9 @@ func einstellungen() -> void:
 	trenne.call()
 	v.add_child(Stil.zeile(t.call("Grafik", "Graphics").to_upper(), 14, Stil.GOLD, 3.0))
 	v.add_child(Stil.luecke(10))
-	# 27.12. (Prüfung der Menüs, Bello 17:24 und 17:30): kein Knopf mit Rahmen und kein Absatz auf der Seite (DESIGN-STIL.md „Knöpfe“,
-	# „Zeichen statt Textwände“), sondern eine antippbare Zeile (dort „Antippbar erkennt man ohne Kasten so“): ganze Breite, 48 dp, links
-	# das Zeichen der Grafik wie im Menü „System“, die Wahl hell, rechts „›“, gedrückt dunkel. Antippen wechselt, Gedrückthalten
-	# (Zeichenknopf.HALTEN) erklärt im Erklärkasten wie dort
+	# Chef 27.12. („Super Menü. … So an allen Stellen umsetzen.“): dieselbe Einstellzeile wie im Reiter „System“
+	# (Spielstaende.einstell_zeile): links das Zeichen der Grafik, das Wort, rechts die Wahl und „›“; Antippen öffnet die Auswahlseite
+	# (vier Werte), Gedrückthalten (Zeichenknopf.HALTEN) erklärt im Erklärkasten wie dort
 	var seite: Control = d["seite"]
 	var kasten := [null]
 	var zu := func() -> void:
@@ -132,45 +131,13 @@ func einstellungen() -> void:
 		if not r.intersects(z): return
 		if z.end.y + r.size.y <= get_viewport_rect().size.y: f.offset_bottom += z.end.y - r.position.y
 		else: f.offset_bottom -= r.end.y - z.position.y
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", int(8 * DP))
-	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	h.custom_minimum_size.y = 48 * DP
-	var bild := Control.new()
-	bild.custom_minimum_size = Vector2(24, 24) * DP
-	bild.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	bild.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bild.draw.connect(func(): Zeichenknopf.glyphe(bild, "GFX", Vector2.ZERO, bild.size.x / 22.0, Stil.GOLD, true))
-	h.add_child(bild)
-	var wahl := Stil.txt(Grafik.name_wahl(de), 15, Stil.BRIGHT)
-	wahl.name = "Wahl"
-	wahl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	wahl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	h.add_child(wahl)
-	h.add_child(Spielstaende.pfeil(Stil.GOLD, false))
-	var gehalten := [false]
-	var druck := [0, false, Vector2.INF]     # Zähler der Berührungen, Finger liegt auf, wo er aufsetzte
-	var zeile := Spielstaende.tippbar(h, func():
-		if gehalten[0]: return               # das Loslassen nach dem Halten wechselt nicht
+	var satz: String = t.call(Menue.GRAFIK_SATZ[0], Menue.GRAFIK_SATZ[1])
+	v.add_child(Spielstaende.linie())
+	var zeile := Spielstaende.einstell_zeile(t.call("Grafik", "Graphics"), Grafik.name_wahl(de), Spielstaende.WEITER, func():
 		zu.call()
-		Grafik.weiter(get_tree())
-		wahl.text = Grafik.name_wahl(de))
+		Spielstaende.grafik_schirm(self, satz, func(): seite.queue_free(); einstellungen()), erklaere, satz, "GFX")
 	zeile.name = "GrafikZeile"
-	zeile.gui_input.connect(func(e: InputEvent):
-		if Spielstaende.tipp(e):
-			druck[1] = e.pressed
-			if not e.pressed: return
-			druck[0] += 1
-			druck[2] = e.global_position
-			gehalten[0] = false
-			var nr: int = druck[0]
-			get_tree().create_timer(Zeichenknopf.HALTEN).timeout.connect(func():
-				if not is_instance_valid(zeile) or nr != druck[0] or not druck[1]: return
-				gehalten[0] = true
-				erklaere.call(t.call("Grafik", "Graphics"), t.call(Menue.GRAFIK_SATZ[0], Menue.GRAFIK_SATZ[1])))
-		elif e is InputEventMouseMotion and druck[1] and (e.global_position as Vector2).distance_to(druck[2]) > Spielstaende.WISCH * DP:
-			druck[0] += 1)                       # gerollt: keine Erklärung
-	v.add_child(zeile)
+	v.add_child(zeile)     # darunter keine eigene Linie: die Linie über „Zurück“ schließt die Seite
 
 # 1418 (Chef 16.11., 12:40: „aus Versehen kommt man einmal auf zurück und dann beendet sich das Spiel. Das ist mir zu flott“): Rückfrage
 # wie jede andere (Spielstaende.frage), Texte [1419.*] (Homer, STORY-MENUE.md); Zurück und Tippen daneben wie „Abbrechen“ (Rueckfrage).

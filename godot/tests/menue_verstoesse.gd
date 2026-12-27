@@ -5,6 +5,8 @@ extends SceneTree
 # (5) Einstellungen im Hauptmenü: die Grafik-Wahl ist eine antippbare Zeile (L:181: ganze Breite, 48 dp, Zeichen links, „›“ rechts,
 #     gedrückt dunkel), unter jeder Zwischenüberschrift 10 dp, zwischen den Abschnitten eine schlichte Linie (L:183), Antippen wechselt, Gedrückthalten erklärt im Erklärkasten wie im Menü „System“; kein Knopf mit Rahmen (L:190 „Kein Rahmen“), der Absatz steht nicht mehr auf der Seite (L:164 „Erklärung nur,
 #     wenn der Spieler sie aufruft“).
+# (S) Ein Stil für alle Einstellungen (Chef 27.12. im Chat: „Super Menü. Gute Zusammenarbeit! So an allen Stellen umsetzen.“):
+#     Reiter „System“ und Einstellungen der Startseite aus derselben Einstellzeile (Spielstaende.einstell_zeile), keine runden Zeichen.
 # (U) Umbrüche (Chef 27.12., 👍 Telegram 454514279): in den Spielständen steht „Heldenstufe n“ in einer eigenen Zeile ohne
 #     hängenden Trennpunkt, Datum und Uhrzeit von „Gespeichert“ bleiben zusammen; in „Über das Spiel“ steht die Netzadresse ganz in
 #     einer eigenen Zeile. Geprüft bei großer Handyschrift (1,3).
@@ -101,10 +103,13 @@ func _grafik_zeile() -> void:
 		var eltern := zeile.get_parent() as Control
 		pruefe(zeile.size.y >= 48 * dp - 0.5, "(5) Zeile niedriger als 48 dp: %.1f dp" % (zeile.size.y / dp))
 		pruefe(absf(zeile.size.x - eltern.size.x) < 1.0, "(5) Zeile nicht über die ganze Breite: %.0f von %.0f" % [zeile.size.x, eltern.size.x])
-		var wahl := zeile.find_child("Wahl", true, false) as Label
+		var wahl := zeile.find_child("Wert", true, false) as Label
 		pruefe(wahl != null and wahl.text == wert and wahl.get_theme_color("font_color") == Stil.BRIGHT, "(5) die Zeile zeigt die Wahl nicht hell")
 		var inhalt := zeile.get_child(0)
-		pruefe(inhalt.get_child_count() == 3 and inhalt.get_child(0).get_signal_connection_list("draw").size() == 1, "(5) Zeichen links, Wahl, „›“ rechts erwartet")
+		# (S) wie im Reiter „System“: Zeichen links, das Wort, die Wahl, „›“ rechts
+		pruefe(inhalt.get_child_count() == 4 and inhalt.get_child(0).get_signal_connection_list("draw").size() == 1, "(5) Zeichen links, Wort, Wahl, „›“ rechts erwartet")
+		var em: Dictionary = zeile.get_meta("einstell", {})
+		pruefe(String(em.get("art", "")) == Spielstaende.WEITER and String(em.get("wort", "")) == "Grafik", "(S) die Grafik-Zeile der Startseite ist keine Einstellzeile mit „›“ (vier Werte)")
 		var mitte := zeile.size / 2
 		var maus := func(gedrueckt: bool) -> void:
 			var e := InputEventMouseButton.new()
@@ -128,16 +133,126 @@ func _grafik_zeile() -> void:
 		if zurueck.size() == 1 and kasten.size() == 1:
 			var kr: Rect2 = (kasten[0].get_parent() as Control).get_global_rect()
 			pruefe(not kr.intersects((zurueck[0] as Control).get_global_rect()), "(5) die Erklärung verdeckt „‹ ZURÜCK“")
-		# Antippen wechselt und schließt die Erklärung
+		# (S) Antippen schließt die Erklärung und öffnet die Auswahlseite (vier Werte: Auswahl statt Weiterschalten, Chef 27.12.);
+		# dort wählt ein Tipp, die gewählte Zeile ist hell, „Zurück“ zeigt die neue Wahl in der Zeile
 		maus.call(true)
 		maus.call(false)
 		for i in 3: await process_frame
-		var danach := Grafik.name_wahl(true)
-		pruefe(danach != wert, "(5) Antippen wechselt die Wahl nicht")
-		pruefe(wahl != null and wahl.text == danach, "(5) nach dem Antippen zeigt die Zeile die neue Wahl „%s“ nicht" % danach)
-		pruefe(_labels(hm).filter(func(l: Label) -> bool: return l.text.replace("\u00a0", " ") == satz.replace("\u00a0", " ")).is_empty(), "(5) nach dem Antippen steht die Erklärung noch")
+		pruefe(Grafik.name_wahl(true) == wert, "(S) Antippen der Grafik-Zeile schaltet weiter statt die Auswahl zu öffnen")
+		var gs := hm.find_child("GrafikSchirm", true, false) as Control
+		pruefe(gs != null, "(S) Antippen der Grafik-Zeile öffnet die Auswahlseite nicht")
+		if gs != null:
+			var wahlen: Array = gs.find_children("*", "PanelContainer", true, false).filter(func(n: Node) -> bool: return n.has_meta("grafik_wahl"))
+			pruefe(wahlen.map(func(n: Node) -> String: return String(n.get_meta("grafik_wahl"))) == Grafik.WAHL, "(S) Auswahlseite: nicht je Stufe eine Zeile in der Reihenfolge der Wahl")
+			pruefe(wahlen.filter(func(n: Node) -> bool: return bool(n.get_meta("gewaehlt"))).size() == 1, "(S) Auswahlseite: nicht genau eine Zeile gewählt")
+			for n: Control in wahlen: pruefe(n.size.y >= 48 * dp - 0.5, "(S) Auswahlseite: Zeile niedriger als 48 dp")
+			pruefe(not _labels(gs).filter(func(l: Label) -> bool: return l.text.replace("\u00a0", " ") == satz.replace("\u00a0", " ")).is_empty(), "(S) Auswahlseite ohne die Erklärung der Grafik")
+			var anders: Array = wahlen.filter(func(n: Node) -> bool: return not bool(n.get_meta("gewaehlt")))
+			if not anders.is_empty():
+				var ziel := anders[-1] as Control
+				var zw := String(ziel.get_meta("grafik_wahl"))
+				for druck in [true, false]:
+					var e := InputEventMouseButton.new()
+					e.button_index = MOUSE_BUTTON_LEFT
+					e.pressed = druck
+					e.position = ziel.size / 2
+					e.global_position = ziel.global_position + ziel.size / 2
+					ziel.gui_input.emit(e)
+				for i in 3: await process_frame
+				pruefe(Grafik.wahl == zw, "(S) Auswahlseite: Antippen von „%s“ wählt nicht (Wahl %s)" % [zw, Grafik.wahl])
+				var hell: Array = gs.find_children("*", "PanelContainer", true, false).filter(func(n: Node) -> bool: return n.has_meta("grafik_wahl") and bool(n.get_meta("gewaehlt")) and not n.is_queued_for_deletion())
+				pruefe(hell.size() == 1 and String(hell[0].get_meta("grafik_wahl")) == zw, "(S) Auswahlseite: die neue Wahl ist nicht als gewählt gezeigt")
 		while Grafik.name_wahl(true) != wert: Grafik.weiter(self)     # zurück auf die Wahl von vorher
 	hm.queue_free()
+	await process_frame
+
+# (S) Ein Stil für alle Einstellungen (Chef 27.12.: „Super Menü. Gute Zusammenarbeit! So an allen Stellen umsetzen.“): im Reiter
+# „System“ keine runden Zeichen mehr, sondern Einstellzeilen zwischen feinen Linien in den Gruppen des Entwurfs; 2 bis 3 Werte
+# schalten weiter (zwei Pfeile), Grafik (4 Werte), Unterseiten und Handlungen tragen „›“; kein Dauerhinweis; Halten erklärt
+func _ein_stil() -> void:
+	var dp: float = AktionsKnopf.DP
+	var z := Zustand.new()
+	var hw := BrsHeld.fuer_spiel("Thora", "Mensch", "Wachsoldat", z.neue_uid)
+	Bedienung.lade()
+	var gesehen := Bedienung.zeichen_gesehen
+	Bedienung.zeichen_gesehen = false
+	var m := Menue.new(hw, z)
+	root.add_child(m)
+	m.reiter = "system"; m.baue()
+	for i in 6: await process_frame
+	pruefe(m.inhalt.find_children("*", "Zeichenknopf", true, false).is_empty(), "(S) im Reiter „System“ stehen noch runde Zeichen (%d)" % m.inhalt.find_children("*", "Zeichenknopf", true, false).size())
+	pruefe(_labels(m).filter(func(l: Label) -> bool: return l.is_visible_in_tree() and l.text.begins_with("Halte ein Zeichen")).is_empty(), "(S) der Dauerhinweis „Halte ein Zeichen gedrückt …“ steht im Reiter „System“")
+	var zeilen: Array = Spielstaende.einstell_zeilen(m.inhalt)
+	var W := Spielstaende.WECHSEL
+	var klang := root.get_node_or_null("/root/Klang") != null     # „Schritte“ und die Lautstärke gibt es nur mit dem Klang-Knoten
+	var soll := [["Spielstand", Spielstaende.TAT], ["Sprache", W], [Schwierigkeit.titel(), W], ["Grafik", Spielstaende.WEITER], ["Blut", W], ["Tempo", W], ["Rückfragen", W],
+		["Joystick", W], ["Rennen", W], ["Aktion", W], ["Karte", W]] + ([["Schritte", W]] if klang else []) + [["Handbuch", Spielstaende.WEITER], ["Über", Spielstaende.WEITER], ["Hauptmenü", Spielstaende.WEITER]]
+	var ist: Array = zeilen.map(func(n: Node) -> Array: return [String(n.get_meta("einstell")["wort"]), String(n.get_meta("einstell")["art"])])
+	pruefe(ist == soll, "(S) Zeilen im Reiter „System“: %s statt %s" % [ist, soll])
+	var koepfe: Array = _labels(m.inhalt).map(func(l: Label) -> String: return l.text).filter(func(t: String) -> bool: return t in ["SPIELSTAND", "SPIEL", "KAMPF", "BEDIENUNG", "LAUTSTÄRKE", "HELLIGKEIT", "HILFE UND AUSGANG"])
+	pruefe(koepfe == ["SPIELSTAND", "SPIEL", "KAMPF", "BEDIENUNG"] + (["LAUTSTÄRKE"] if klang else []) + ["HELLIGKEIT", "HILFE UND AUSGANG"], "(S) Gruppen in der Reihenfolge des Entwurfs erwartet, gefunden %s" % [koepfe])
+	for n: Control in zeilen:
+		var e: Dictionary = n.get_meta("einstell")
+		var w := String(e["wort"])
+		pruefe(n.size.y >= 48 * dp - 0.5, "(S) „%s“ niedriger als 48 dp: %.1f" % [w, n.size.y / dp])
+		pruefe(absf(n.size.x - (n.get_parent() as Control).size.x) < 1.0, "(S) „%s“ nicht über die ganze Breite" % w)
+		pruefe((n.get_theme_stylebox("panel") as StyleBoxFlat) == null, "(S) „%s“ hat in Ruhe einen Kasten" % w)
+		pruefe(String(e["erklaerung"]) != "" and (e["lang"] as Callable).is_valid(), "(S) „%s“ erklärt sich beim Halten nicht" % w)
+		var wert := n.find_child("Wert", true, false) as Label
+		if String(e["art"]) == W: pruefe(wert != null and wert.text != "" and wert.is_visible_in_tree(), "(S) „%s“ zeigt rechts keinen Wert" % w)
+		# unter jeder Zeile eine feine Linie
+		var geschw: Array = n.get_parent().get_children()
+		var danach: Node = geschw[n.get_index() + 1] if n.get_index() + 1 < geschw.size() else null
+		pruefe(danach is ColorRect and (danach as ColorRect).color == Stil.RIM, "(S) unter „%s“ fehlt die feine Linie" % w)
+	# unter jeder Zwischenüberschrift 10 dp bis zum nächsten Teil (wie in den Einstellungen der Startseite, L:183)
+	for kopf: Label in _labels(m.inhalt).filter(func(l: Label) -> bool: return l.text in ["SPIELSTAND", "SPIEL", "KAMPF", "BEDIENUNG", "LAUTSTÄRKE", "HELLIGKEIT", "HILFE UND AUSGANG"]):
+		var teile: Array = kopf.get_parent().get_children()
+		var naechst: Control = null
+		for j in range(kopf.get_index() + 1, teile.size()):
+			if not (teile[j].get_class() == "Control" and teile[j].get_child_count() == 0) and (teile[j] as Control).visible: naechst = teile[j]; break
+		if naechst != null: pruefe(naechst.global_position.y - (kopf.global_position.y + kopf.size.y) >= 10 * dp - 0.5, "(S) „%s“ klebt am nächsten Teil: %.1f dp statt 10" % [kopf.text, (naechst.global_position.y - kopf.global_position.y - kopf.size.y) / dp])
+	# Sprache nennt ihren Wert (vorher nur „DE“ im Kreis)
+	var sprache: Array = zeilen.filter(func(n: Node) -> bool: return String(n.get_meta("einstell")["wort"]) == "Sprache")
+	pruefe(sprache.size() == 1 and String(sprache[0].get_meta("einstell")["wert"]) == "Deutsch", "(S) „Sprache“ nennt den Wert „Deutsch“ nicht")
+	# Antippen schaltet sofort weiter, die neue Zeile zeigt den neuen Wert; Halten erklärt und schaltet nicht
+	var blut_alt: int = Bedienung.blut
+	var finde := func(w: String) -> Control:
+		for n in Spielstaende.einstell_zeilen(m.inhalt):
+			if String(n.get_meta("einstell")["wort"]) == w: return n
+		return null
+	var maus := func(n: Control, gedrueckt: bool) -> void:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = gedrueckt
+		e.position = n.size / 2
+		e.global_position = n.global_position + n.size / 2
+		n.gui_input.emit(e)
+	var blut: Control = finde.call("Blut")
+	if blut != null:
+		maus.call(blut, true)
+		await create_timer(Zeichenknopf.HALTEN + 0.2).timeout
+		pruefe(is_instance_valid(m.erklaer_fenster) and Zeichenknopf.offen == "Blut", "(S) Halten auf „Blut“ öffnet die Erklärung nicht")
+		maus.call(blut, false)
+		for i in 3: await process_frame
+		pruefe(Bedienung.blut == blut_alt, "(S) das Loslassen nach dem Halten schaltet „Blut“ weiter")
+		m.schliesse_erklaerung()
+		for i in 2: await process_frame
+		blut = finde.call("Blut")
+		maus.call(blut, true); maus.call(blut, false)
+		for i in 4: await process_frame
+		pruefe(Bedienung.blut == (blut_alt + 1) % 3, "(S) Antippen schaltet „Blut“ nicht sofort weiter (%d nach %d)" % [Bedienung.blut, blut_alt])
+		var neu_: Control = finde.call("Blut")
+		pruefe(neu_ != null and String(neu_.get_meta("einstell")["wert"]) == ["Aus", "Dezent", "Deutlich"][Bedienung.blut], "(S) die Zeile „Blut“ zeigt den neuen Wert nicht")
+		Bedienung.blut = blut_alt; Bedienung.speichere()
+	# Grafik hat vier Werte: Antippen öffnet die Auswahlseite, schaltet nicht weiter
+	var wahl_alt: String = Grafik.wahl
+	var grafik: Control = finde.call("Grafik")
+	if grafik != null:
+		maus.call(grafik, true); maus.call(grafik, false)
+		for i in 4: await process_frame
+		pruefe(Grafik.wahl == wahl_alt and m.find_child("GrafikSchirm", true, false) != null, "(S) Antippen von „Grafik“ öffnet die Auswahlseite nicht")
+	Bedienung.zeichen_gesehen = gesehen
+	m.queue_free()
 	await process_frame
 
 func _umbrueche() -> void:
@@ -266,6 +381,7 @@ func _lauf() -> void:
 	if Sprache.aktiv() != "de": Sprache.wechsle()
 	await _zielzeile()
 	await _grafik_zeile()
+	await _ein_stil()
 	await _umbrueche()
 	await _rollhinweis()
 	print("MENUEVERSTOESSE %d Fehler" % fehler)
