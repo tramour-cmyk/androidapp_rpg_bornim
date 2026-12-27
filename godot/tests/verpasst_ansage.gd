@@ -144,6 +144,9 @@ func _kampf(gegner: String) -> void:
 	while ui.verdict.visible:
 		await process_frame
 	await _urteil(k, gegner, feind, "PERFECT", lang_, false)
+	# der Kampfort hängt an der Wurzel (aufruf.gd starte) und räumt sich im Spiel erst an seinem Ende selbst ab (kampfort.gd); hier
+	# endet der Kampf nicht, darum räumt der Test ihn ab, sonst stehen Figuren und Ansagen des ersten Kampfs im zweiten (Fund 27.12.)
+	k.queue_free()
 	a.queue_free()
 	await process_frame
 	await process_frame
