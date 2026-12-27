@@ -55,6 +55,8 @@ var gemerkt := {}         # Kennung -> Haltung, die der Spieler zuletzt gewählt
 var fuer := ""
 var _start := ["", false, null]     # Haltung, gewählt, gemerkte Wahl zu Beginn des Zugs (Abbrechen)
 var symbol_rects := {}    # Zeichen -> Rect2 des Daumenmenüs in diesem Bild
+var name_rects := {}      # Zeichen -> Rect2 seines Namens darunter
+var menue_folge: Array[String] = []     # was der Bogen in diesem Bild der Reihe nach zeichnet („kreis:<Zeichen>“, „name:<Zeichen>“)
 var blitze: Array = []    # [Kennung, Platz, Beginn]: Antwort
 var verstreichen: Array = []   # [Kennung, Platz, Beginn, Zahl der Plätze]
 var ziehen: Array = []    # [Kennung, Platz, Beginn]
@@ -595,6 +597,9 @@ func _menue(sr: Rect2, f) -> void:
 	var arten: Array = [_m().gk.haltungen(f)[0], Kerbe.WEHR, NACH, ZURUECK]
 	var winkel := [-60.0, -15.0, 30.0, 75.0]     # Bogen um den Helden, von oben nach unten
 	var oben := maxf(sr.position.y, ui.oben_frei()) + 30 * dp
+	name_rects.clear()
+	menue_folge.clear()
+	var namen: Array = []     # [Zeichen, Mitte, an]: die Namen kommen nach allen Kreisen
 	for j in arten.size():
 		var art: String = arten[j]
 		var a := deg_to_rad(float(winkel[j]))
@@ -604,12 +609,16 @@ func _menue(sr: Rect2, f) -> void:
 		var zahl := (zurueck + (_loesen_kerben(f) if zurueck > 0 else 0)) if art == ZURUECK \
 				else (mini(nach, rest) if art == NACH else (rest - mini(nach, rest) if art == haltung else 0))
 		var an := zahl > 0
+		menue_folge.append("kreis:" + art)
 		ui.overlay.draw_circle(c, 24 * dp, Color(0, 0, 0, 0.82))
 		ui.overlay.draw_arc(c, 24 * dp, 0, TAU, 48, ZEICHEN if an else RAND, (2.0 if an else 1.2) * dp, true)
 		_zeichen(art, c - Vector2(0, 3 * dp), 9.5 * dp, ZEICHEN if an else ZEICHEN_MATT, false)
 		# Chef 15.12., 09:45 („1 Nur unten“): keine kleinen Kerben mehr unter dem Zeichen; gewählt zeigt der helle Ring, die Kerben unten
 		symbol_rects[art] = Rect2(c - Vector2(26, 26) * dp, Vector2(52, 52) * dp)
-		_name_am_zeichen(art, c, an)
+		namen.append([art, c, an])
+	# Chef 27.12. (Weg A): die Namen zuletzt, über dem Rand des Nachbarkreises; vorher deckte der nächste Kreis das Wortende zu
+	for n: Array in namen:
+		_name_am_zeichen(n[0], n[1], n[2])
 
 
 const MENUE_DP := 90.0     # Abstand der Zeichen von der Mitte des Helden (Bedienmaß wie FINGER_DP, keine Spielzahl)
@@ -624,6 +633,8 @@ func _name_am_zeichen(art: String, c: Vector2, an: bool) -> void:
 	var fs: int = ui.sp(12)
 	var w: float = ui.font.get_string_size(wort, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var r := Rect2(c.x - w * 0.5 - 5 * dp, c.y + 25 * dp, w + 10 * dp, fs * 1.35)
+	name_rects[art] = r
+	menue_folge.append("name:" + art)
 	ui.overlay.draw_rect(r, Color(0, 0, 0, 0.82))
 	ui.overlay.draw_string(ui.font, Vector2(r.position.x + 5 * dp, r.position.y + fs * 1.0), wort, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ZEICHEN if an else ZEICHEN_MATT)
 
