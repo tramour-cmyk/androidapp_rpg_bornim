@@ -216,12 +216,24 @@ static func gib_erfahrung(h: Dictionary, menge: float, quelle: String, gebiet :=
 	h["ep"] = float(h["ep"]) + menge
 	r.gegeben = menge
 	r.verfallen = roh - menge
+	r.aufstiege = aufsteigen(h)
+	return r
+
+## hebt die Stufe im Stand [h], solange die Erfahrung für die nächste reicht (bis zur höchsten Stufe); gibt die Zahl der Aufstiege
+static func aufsteigen(h: Dictionary) -> int:
+	var n := 0
 	while int(h["stufe"]) < hoechste_stufe() and float(h["ep"]) >= bedarf(int(h["stufe"])):
 		h["ep"] = float(h["ep"]) - bedarf(int(h["stufe"]))
 		h["stufe"] = int(h["stufe"]) + 1
 		h["ep_fert"] = 0.0
-		r.aufstiege += 1
-	return r
+		n += 1
+	return n
+
+## alle Erfahrung im Stand [h] seit Stufe 1: der Bedarf der vollendeten Stufen und der Fortschritt in der jetzigen
+static func gesamt(h: Dictionary) -> float:
+	var g := float(h["ep"])
+	for s in range(1, int(h["stufe"])): g += bedarf(s)
+	return g
 
 ## Ist der Deckel der Fertigkeiten in dieser Stufe erreicht? (Anzeige, NW 4)
 static func deckel_erreicht(h: Dictionary) -> bool:

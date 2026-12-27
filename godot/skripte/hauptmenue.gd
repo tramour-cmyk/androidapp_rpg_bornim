@@ -326,6 +326,39 @@ func knopf(t: String, was: Callable, breite_dp := 280.0) -> Button:
 	return b
 
 # MainButton: der Hauptweg, Grund Veil.raised, Rand 1,5 dp Veil.bright, Wort in gesperrten Versalien, darunter klein wer und wo
+## Breite, die ein Knopf für sein Wort braucht (Stil.knopf schneidet sonst ab)
+static func wortbreite(k: Button) -> float:
+	var rand := k.get_theme_stylebox("normal")
+	return k.get_theme_font("font").get_string_size(k.text, HORIZONTAL_ALIGNMENT_LEFT, -1, k.get_theme_font_size("font_size")).x + rand.get_margin(SIDE_LEFT) + rand.get_margin(SIDE_RIGHT)
+
+## Breite für alle [reihen] zusammen (je Reihe ihre Knöpfe): wie alt 280 dp; braucht ein Wort mehr (Systemschrift bis 1,3:
+## „EINSTELLUNGEN“ war abgeschnitten, Bello 27.12.), so viel, dass in jeder Reihe jedes Wort passt, höchstens [grenze]
+static func reihenbreite(reihen: Array, grenze: float) -> float:
+	var luecke := int(10 * DP)
+	var breit := 280 * DP
+	for knoepfe: Array in reihen:
+		var wort := 0.0
+		for k: Button in knoepfe: wort = maxf(wort, wortbreite(k))
+		breit = maxf(breit, ceilf(wort) * knoepfe.size() + luecke * (knoepfe.size() - 1))
+	return minf(breit, grenze)
+
+## Reihe aus den Knöpfen [knoepfe], alle gleich breit, zusammen [gesamt] (wie alt 280 dp). Passt ein Wort so nicht, bekommt der Knopf
+## dessen Breite, und was dann nicht mehr nebeneinander passt, rückt in die nächste Zeile (wie die Schalterzeile der Chronik);
+## kein Wort wird abgeschnitten
+static func knopfreihe(knoepfe: Array, gesamt := 280 * DP) -> Control:
+	var reihe := HFlowContainer.new()
+	reihe.alignment = FlowContainer.ALIGNMENT_CENTER
+	reihe.custom_minimum_size.y = 48 * DP   # Höhe eines Knopfs (Stil.knopf), auf den Bildpunkt wie die alte Reihe
+	var luecke := int(10 * DP)
+	reihe.add_theme_constant_override("h_separation", luecke)
+	reihe.add_theme_constant_override("v_separation", int(12 * DP))
+	var breit := (gesamt - luecke * (knoepfe.size() - 1)) / maxi(knoepfe.size(), 1)
+	for k: Button in knoepfe:
+		k.size_flags_horizontal = Control.SIZE_FILL
+		k.custom_minimum_size.x = maxf(breit, ceilf(wortbreite(k)))
+		reihe.add_child(k)
+	return reihe
+
 func hauptknopf(t: String, unter: String, was: Callable) -> Button:
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(280 * DP, 62 * DP)
@@ -417,6 +450,10 @@ func titel() -> void:
 	elif HauptmenueHelden.da(): mittig(HauptmenueHelden.new(330.0))
 	else: bild(BILD, 330)
 	abstand(22)
+	var paar: Array = [Stil.knopf(Sprache.u("newGame"), erschaffung)]
+	if Spielstand.gibt_es(): paar.append(Stil.knopf("Spielstände" if Sprache.aktiv() == "de" else "Saved games", spielstaende))   # 870.8: auch, wenn nur alte da sind (Loeschen)
+	var paar2: Array = [Stil.knopf("Einstellungen" if Sprache.aktiv() == "de" else "Settings", einstellungen), Stil.knopf(Sprache.u("about"), ueber)]   # wie alt: „Über das Spiel“ unter der Reihe
+	var gesamt := reihenbreite([paar, paar2], box.custom_minimum_size.x)   # beide Reihen gleich breit
 	if not stand.is_empty():
 		var h: Dictionary = stand.get("held", {})
 		var ort := String(stand.get("ort", {}).get("karte", ""))
@@ -427,14 +464,11 @@ func titel() -> void:
 		var wk := [null]   # der Knopf selbst; ein Lambda fängt Werte, nicht spätere Zuweisungen
 		wk[0] = hauptknopf("Weiter" if Sprache.aktiv() == "de" else "Continue", "%s · %s %d · %s" % [h.get("name", ""), Sprache.u("level"), int(h.get("stufe", 1)), ort],
 			func(): weiter(wk[0], p, ort))
+		(wk[0] as Button).custom_minimum_size.x = gesamt   # so breit wie die Reihen darunter (wie alt 280 dp)
 		abstand(12)
 	# wie alt: „Neues Spiel“ und, wenn es einen Spielstand gibt, „Spielstände“ nebeneinander, 280 dp breit
-	var reihe := HBoxContainer.new()
-	reihe.custom_minimum_size.x = 280 * DP
-	reihe.add_theme_constant_override("separation", int(10 * DP))
-	reihe.add_child(Stil.knopf(Sprache.u("newGame"), erschaffung))
-	if Spielstand.gibt_es(): reihe.add_child(Stil.knopf("Spielstände" if Sprache.aktiv() == "de" else "Saved games", spielstaende))   # 870.8: auch, wenn nur alte da sind (Loeschen)
-	mittig(reihe)
+	var reihe := knopfreihe(paar, gesamt)
+	box.add_child(reihe)
 	abstand(12)
 	# 1020.1 A (Chef 12.11., 08:09): im Testmodus ein neues Spiel ohne Intro und Erschaffung, nie auf einem der vier Plaetze
 	if Testmodus.ist_an():
@@ -446,12 +480,8 @@ func titel() -> void:
 		abstand(12)
 	# 292.4 (Chef 10.12., 10:22: Musik oder Gesamtlautstärke im Spiel auf 0 gedreht, „dann kriege ich das auch nicht mehr eingeschaltet“):
 	# „Einstellungen“ neben „Über das Spiel“ öffnet Lautstärke, Helligkeit und Grafik wie im Systemmenü, auch ohne laufendes Spiel
-	var reihe2 := HBoxContainer.new()
-	reihe2.custom_minimum_size.x = 280 * DP
-	reihe2.add_theme_constant_override("separation", int(10 * DP))
-	reihe2.add_child(Stil.knopf("Einstellungen" if Sprache.aktiv() == "de" else "Settings", einstellungen))
-	reihe2.add_child(Stil.knopf(Sprache.u("about"), ueber))   # wie alt: „Über das Spiel“ unter der Reihe
-	mittig(reihe2)
+	var reihe2 := knopfreihe(paar2, gesamt)
+	box.add_child(reihe2)
 	abstand(18)
 	# 489 (Chef 03.11., 07:07): wie alt (App.kt) Sprache, Musik und Effekte als drei kleine Zeichen, 22 dp Abstand; Musik und Effekte
 	# schalten stumm (Klang.schalte), die Regler im Spielmenü bleiben

@@ -71,7 +71,9 @@ def zeit(befehl):
 
 def lauf(name, befehl, ablage):
     d = tempfile.mkdtemp(prefix='logik-')
-    env = dict(os.environ, XDG_DATA_HOME=d, APPDATA=d, GITHUB_WORKSPACE=ablage)   # user:// liegt am Windows-Rechner unter APPDATA
+    # user:// liegt am Windows-Rechner unter APPDATA. KERNTEST: Tests, die gebaute Modelle brauchen, dürfen nur hier überspringen
+    # (verpasst_ansage, urteil_leiste); am Bauserver nach dem Bau ist das Fehlen ein Fehler
+    env = dict(os.environ, XDG_DATA_HOME=d, APPDATA=d, GITHUB_WORKSPACE=ablage, KERNTEST='1')
     t = time.time()
     p = subprocess.Popen(['bash', '-c', 'set -o pipefail; ' + befehl], cwd=G, env=env, stdout=subprocess.PIPE,
                          stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace', start_new_session=True)

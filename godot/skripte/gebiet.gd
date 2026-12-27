@@ -327,10 +327,11 @@ static func bild(name: String) -> ImageTexture:
 # Bildobjekt des glTF ab, das bei jedem Laden neu ist, und hielt beide fuer immer fest; je Ortswechsel blieben Karte, Held und Leute
 # im Speicher (sprung_680: je Runde Wald, Dorf, Schenke rund 105 MB mehr). Jetzt nur schwach gemerkt: dasselbe Bild in mehreren
 # Materialien eines Ladens bleibt eins, mit dem Ort geht es
-static var mipcache := {}   # Kennung des glTF-Bilds -> WeakRef auf das Bild mit Mipmaps
+static var mipcache := {}   # Kennung des glTF-Bilds -> WeakRef auf das Bild mit Mipmaps (meist es selbst)
 
 static func mip(t: Texture2D) -> Texture2D:
-	# Bilder aus dem glTF bekommen Mipmaps (sonst flimmern Muster in der Ferne)
+	# Bilder aus dem glTF bekommen Mipmaps (sonst flimmern Muster in der Ferne). Weg A (Bello 27.12., 17:09): in dasselbe Bild; ein
+	# zweites daneben hielt das erste im Grafikspeicher fest (tests/bild_einmal.gd)
 	if t == null: return null
 	var id := t.get_instance_id()
 	if mipcache.has(id):
@@ -340,7 +341,9 @@ static func mip(t: Texture2D) -> Texture2D:
 	if img == null: return t
 	if img.is_compressed(): img.decompress()
 	if not img.has_mipmaps(): img.generate_mipmaps()
-	var r := ImageTexture.create_from_image(img)
+	var r := t as ImageTexture
+	if r: r.set_image(img)
+	else: r = ImageTexture.create_from_image(img)
 	mipcache[id] = weakref(r)
 	return r
 
