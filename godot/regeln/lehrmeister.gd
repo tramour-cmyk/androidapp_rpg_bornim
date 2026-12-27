@@ -31,15 +31,17 @@ static func anwaerter_pfad(s: Zustand) -> String:
 		if p != "" and s.has(anwaerter(p)): return p
 	return ""
 
-## die Schwelle der Einladung: mindestens einladung_kernfertigkeiten Kernfertigkeiten des Pfads von [wer] stehen bei einladung_wert
+## die Schwelle der Einladung: mindestens einladung_kernfertigkeiten Kernfertigkeiten des Pfads von [wer] stehen bei einladung_wert.
+## Je Person können die Daten die Zahl (einladung_kernfertigkeiten) und die Fertigkeiten, die zählen (einladung_zaehlt), enger fassen
 static func schwelle(s: Zustand, wer: String) -> bool:
 	var fs := s.fertigkeiten_stand()
 	if fs.is_empty() or pfad(wer) == "": return false
+	var p := person(wer)
 	var ab := int(w().get("einladung_wert", 0))
 	var n := 0
-	for f: String in (person(wer).get("kernfertigkeiten", []) as Array):
+	for f: String in (p.get("einladung_zaehlt", p.get("kernfertigkeiten", [])) as Array):
 		if BrsFertigkeit.wert(fs, f) >= ab: n += 1
-	return n >= int(w().get("einladung_kernfertigkeiten", 0))
+	return n >= int(p.get("einladung_kernfertigkeiten", w().get("einladung_kernfertigkeiten", 0)))
 
 ## Namen der Pfade für {weg} und {wege} ([423.pfad.liste], docs/STORY-HANDBUCH-2.md)
 static func pfadnamen() -> Dictionary: return PFADE
@@ -106,7 +108,8 @@ static func _frage(s: Zustand, wer: String, art: String, sprecher: Dictionary) -
 static func einbauen(wer: String, s: Zustand, bef: Array, sprecher: Dictionary) -> Array:
 	var p := pfad(wer)
 	if p == "" or s == null: return bef
-	if s.has(anwaerter(p)): return _variante(s, marke(wer, "hinweis"), sprecher, p) + bef
+	if s.has(anwaerter(p)):   # der Hinweis entfällt, wo die Daten ihn abstellen („hinweis“: false)
+		return (_variante(s, marke(wer, "hinweis"), sprecher, p) if bool(person(wer).get("hinweis", true)) else []) + bef
 	if not s.has(eingeladen(p)):
 		if not schwelle(s, wer): return bef
 		return [{"art": "flagge", "flagge": eingeladen(p)}, _zeile(marke(wer, "ruf"), sprecher, p)] + _frage(s, wer, "frage", sprecher) + bef
@@ -132,8 +135,8 @@ const PFADE := {   # [423.pfad.liste]
 	"waechter": {"de": "Wächter", "en": "Warden"}, "magier": {"de": "Magier", "en": "Mage"}, "heiler": {"de": "Heiler", "en": "Healer"},
 	"waldlaeufer": {"de": "Waldläufer", "en": "Ranger"}, "schatzjaeger": {"de": "Schatzjäger", "en": "Treasure Hunter"}}
 ## Wortlaute je Marke [deutsch, englisch], Zeichen für Zeichen aus docs/STORY-LEHRMEISTER-K1.md (Abschnitte „Wahl und Systemzeilen“,
-## „Pfade (3.1)“, „Varianten (504)“); der erste ist die Zeile oben, die weiteren die Varianten. Garrick und Thessa stehen bereit,
-## laden aber nicht ein, solange sie nicht in werte.json „lehrmeister“ „einladend“ stehen
+## „Pfade (3.1)“, „Varianten (504)“); der erste ist die Zeile oben, die weiteren die Varianten. Thessa steht bereit, lädt aber
+## nicht ein, solange sie nicht in werte.json „lehrmeister“ „einladend“ steht; Garricks Hinweis ruht nach den Daten bis Kapitel 2
 const ZEILEN := {
 	"447.4.wahl.pfad": [["Über den Pfad sprechen", "Talk about the path"]],
 	"447.4.wahl.ja": [["Ja.", "Yes."]],

@@ -1,9 +1,9 @@
 extends SceneTree
 # 3.1 / 2.6 Lehrmeister-Kern, Teil 2a (Release-Plan Kapitel 1 v3; Chef 25.12. Daumen 454514189, 454514190; Chef 27.12.: „Auch das
-# mit den Lehrmeistern dachte ich, hätten wir schon entschieden.“): Einladung bei Jorin, Morwen und Osric.
+# mit den Lehrmeistern dachte ich, hätten wir schon entschieden.“): Einladung bei Jorin, Morwen, Osric und Garrick.
 # Quelle der Regel und der Texte: docs/STORY-LEHRMEISTER-K1.md („Für Tom“, Wortlaute), Pfadnamen docs/STORY-HANDBUCH-2.md [423.pfad.liste].
-#  1 Schwelle aus den Daten (werte.json „lehrmeister“), 2 „Ja.“, 3 „Noch nicht.“, 4 Karte, 5 Wechsel, 6 Thessa und Garrick laden nicht
-#  ein (die Liste steht in den Daten), 7 Ruf-Gruß bleibt, 8 Speichern, 9 Wortlaut Zeichen für Zeichen aus der Quelle.
+#  1 Schwelle aus den Daten (werte.json „lehrmeister“), 2 „Ja.“, 3 „Noch nicht.“, 4 Karte, 5 Wechsel, 6 Thessa lädt nicht ein, Garrick
+#  mit dem Bogen allein (Chef 27.12., Daumen 454514261; Liste und Bedingung stehen in den Daten), 7 Ruf-Gruß bleibt, 8 Speichern, 9 Wortlaut Zeichen für Zeichen aus der Quelle.
 # Ohne Bild, Ende 0 oder 1. Maßgeblich ist die Zeile LEHRMEISTEREINLADUNG.
 # Aufruf: im Ordner godot mit -s res://tests/lehrmeister_einladung.gd (vorher werte.json, texte.json, karten.json in daten/)
 
@@ -106,7 +106,7 @@ func _init() -> void:
 	gleich("einladung_wert aus der Quelle (erster Wert über der Rangdecke 24)", int(w["einladung_wert"]), 25)
 	gleich("einladung_kernfertigkeiten", int(w["einladung_kernfertigkeiten"]), 2)
 	gleich("probe_wert angelegt (Teil 2b)", int(w["probe_wert"]), 49)
-	gleich("einladende Lehrmeister", w["einladend"], ["jorin", "morwen", "osric"])
+	gleich("einladende Lehrmeister (Garrick: Chef 27.12., Daumen 454514261)", w["einladend"], ["jorin", "morwen", "osric", "garrick"])
 	gleich("Jorin: Wächter mit Schild und Schwerer Rüstung", [w["personen"]["jorin"]["pfad"], w["personen"]["jorin"]["kernfertigkeiten"]], ["waechter", ["Schild", "Schwere Rüstung"]])
 	gleich("Morwen: Magier mit Evokation und Schutzmagie", [w["personen"]["morwen"]["pfad"], w["personen"]["morwen"]["kernfertigkeiten"]], ["magier", ["Evokation", "Schutzmagie"]])
 	gleich("Osric: Heiler mit Heilmagie, Schutzmagie, Heilkunde", [w["personen"]["osric"]["pfad"], w["personen"]["osric"]["kernfertigkeiten"]], ["heiler", ["Heilmagie", "Schutzmagie", "Heilkunde"]])
@@ -199,17 +199,37 @@ func _init() -> void:
 	gleich("Nachfrage beim zweiten: Wechsel-Zeile davor", marken(r).slice(0, 2), ["447.4.wechsel", "447.4.morwen.nachfrage"])
 	gleich("{weg} in der Nachfrage", text(r, "447.4.morwen.nachfrage"), "Du hast neulich gezögert. Einmal frag ich noch: Magier?")
 	pruefe(zahl(r, "447.4.wechsel.selbst") == 0, "[447.4.wechsel.selbst] kommt nicht vor")
-	# ------------------------------------------------------------------ 6 Thessa und Garrick; die Liste steht in den Daten
+	# ------------------------------------------------------------------ 6 Thessa lädt nicht ein; Garrick mit dem Bogen allein; alles aus den Daten
 	z = held({"Bogen": 60, "Tiere beruhigen": 60, "Jagd": 60, "Schlösser knacken": 60, "Fallen entschärfen": 60, "Spähen": 60}, UEBLICH)
-	for wer: String in ["garrick", "thessa"]:
-		r = rede(z, wer)
-		pruefe(marken(r).all(func(m: String) -> bool: return not m.begins_with("447.4.%s" % wer)) and not marken(r).has("447.4.sys.anwaerter"), "%s lädt nicht ein, auch über der Schwelle" % wer)
-	(w["einladend"] as Array).append("garrick")
+	r = rede(z, "thessa")
+	pruefe(marken(r).all(func(m: String) -> bool: return not m.begins_with("447.4.thessa")) and not z.has(lm.call("eingeladen", "schatzjaeger")), "Thessa lädt nicht ein, auch über der Schwelle")
+	(w["einladend"] as Array).append("thessa")
+	r = rede(z, "thessa")
+	pruefe(zahl(r, "447.4.thessa.ruf") == 1 and zahl(r, "447.4.thessa.frage") == 1, "steht ein weiterer Lehrmeister in der Liste der Daten, lädt er ein")
+	(w["einladend"] as Array).erase("thessa")
+	pruefe(zahl(rede(z, "thessa"), "447.4.thessa.nachfrage") == 0, "aus der Liste genommen: sie fragt nicht nach")
+	# Garrick (Chef 27.12., Daumen 454514261, Weg A): der Bogen allein genügt; Jagd und Tiere beruhigen zählen nicht; kein Hinweis
+	var gk: Dictionary = w["personen"]["garrick"]
+	gleich("Garrick: Bedingung als Daten", [gk["einladung_zaehlt"], int(gk["einladung_kernfertigkeiten"]), gk["hinweis"]], [["Bogen"], 1, false])
+	z = held({"Bogen": e - 1, "Tiere beruhigen": 60, "Jagd": 60}, UEBLICH)
+	pruefe(zahl(rede(z, "garrick"), "447.4.garrick.waldlaeufer.ruf") == 0, "Garrick: Bogen knapp darunter, Jagd und Tiere beruhigen hoch: keine Einladung")
+	z = held({"Bogen": e}, UEBLICH)
+	r = rede(z, "garrick", [JA])
+	gleich("Garrick: Bogen allein: Ruf, Frage, Ja-Zeile, Systemzeile, dann das Übliche", marken(r).slice(0, 5), ["447.4.garrick.waldlaeufer.ruf", "447.4.garrick.waldlaeufer.frage", "447.4.garrick.ja", "447.4.sys.anwaerter", "504.garrick.rast"])
+	gleich("Garrick: Systemzeile", text(r, "447.4.sys.anwaerter"), "Du bist Anwärter: Waldläufer.")
 	r = rede(z, "garrick")
-	pruefe(zahl(r, "447.4.garrick.waldlaeufer.ruf") == 1 and zahl(r, "447.4.garrick.waldlaeufer.frage") == 1, "steht ein weiterer Lehrmeister in der Liste der Daten, lädt er ein")
-	(w["einladend"] as Array).erase("garrick")
-	r = rede(z, "garrick")
-	pruefe(zahl(r, "447.4.garrick.nachfrage") == 0, "aus der Liste genommen: er fragt nicht nach")
+	pruefe(zahl(r, "447.4.garrick.waldlaeufer.hinweis") == 0 and marken(r)[0] == "504.garrick.rast", "Garrick: als Anwärter kein Hinweis (ruht bis Kapitel 2), nur das Übliche")
+	gk["hinweis"] = true
+	pruefe(zahl(rede(z, "garrick"), "447.4.garrick.waldlaeufer.hinweis") == 1, "Garrick: stellen die Daten den Hinweis an, kommt er")
+	gk["hinweis"] = false
+	z = held({"Bogen": e}, UEBLICH)
+	rede(z, "garrick", [NEIN])
+	r = rede(z, "garrick", [NEIN])
+	gleich("Garrick: {weg} in der Nachfrage", text(r, "447.4.garrick.nachfrage"), "Ich hab dich neulich was gefragt. Waldläufer? Ich frag kein drittes Mal.")
+	gk["einladung_kernfertigkeiten"] = 2; gk.erase("einladung_zaehlt")
+	z = held({"Bogen": e}, UEBLICH)
+	pruefe(zahl(rede(z, "garrick"), "447.4.garrick.waldlaeufer.ruf") == 0, "Garrick: ohne seine Ausnahme in den Daten gilt die Regel der zwei Kernfertigkeiten")
+	gk["einladung_kernfertigkeiten"] = 1; gk["einladung_zaehlt"] = ["Bogen"]
 	# ------------------------------------------------------------------ 7 Ruf
 	z = held({"Schild": e, "Schwere Rüstung": e}, UEBLICH)
 	bekannt(z, "jorin")
@@ -266,7 +286,8 @@ func _init() -> void:
 	var soll := {"447.4.wahl.pfad": 1, "447.4.wahl.ja": 1, "447.4.wahl.nein": 1, "447.4.sys.anwaerter": 1, "447.4.sys.wechsel": 1, "447.4.wechsel": 3, "447.4.karte": 1,
 		"447.4.jorin.ruf": 1, "447.4.jorin.frage": 1, "447.4.jorin.ja": 1, "447.4.jorin.hinweis": 3, "447.4.jorin.nein": 3, "447.4.jorin.nachfrage": 1, "447.4.jorin.wieder": 3,
 		"447.4.morwen.magier.ruf": 1, "447.4.morwen.magier.frage": 1, "447.4.morwen.ja": 1, "447.4.morwen.magier.hinweis": 3, "447.4.morwen.nein": 3, "447.4.morwen.nachfrage": 1, "447.4.morwen.wieder": 3,
-		"447.4.osric.heiler.ruf": 1, "447.4.osric.heiler.frage": 1, "447.4.osric.ja": 1, "447.4.osric.heiler.hinweis": 3, "447.4.osric.nein": 3, "447.4.osric.nachfrage": 1, "447.4.osric.wieder": 3}
+		"447.4.osric.heiler.ruf": 1, "447.4.osric.heiler.frage": 1, "447.4.osric.ja": 1, "447.4.osric.heiler.hinweis": 3, "447.4.osric.nein": 3, "447.4.osric.nachfrage": 1, "447.4.osric.wieder": 3,
+		"447.4.garrick.waldlaeufer.ruf": 1, "447.4.garrick.waldlaeufer.frage": 1, "447.4.garrick.ja": 1, "447.4.garrick.nein": 3, "447.4.garrick.nachfrage": 1, "447.4.garrick.wieder": 3}
 	for m: String in soll:
 		gleich("Wortlaute von [%s]" % m, (alle.get(m, []) as Array).size(), int(soll[m]))
 	var falsch := 0
@@ -284,7 +305,7 @@ func _init() -> void:
 	fehler += falsch
 	pruefe(falsch == 0, "alle %d Marken stehen wortgleich in der Quelle, deutsch und englisch" % alle.size())
 	var namen: Dictionary = lm.call("pfadnamen")
-	for p: String in ["waechter", "magier", "heiler"]:
+	for p: String in ["waechter", "magier", "heiler", "waldlaeufer"]:
 		pruefe(handbuch.contains("**%s** (" % namen[p]["de"]) and handbuch.contains("**%s** (" % namen[p]["en"]), "Pfadname %s / %s steht in [423.pfad.liste]" % [namen[p]["de"], namen[p]["en"]])
 	# gezeigte Zeilen: Sprecher und Erzähler, englisch, {name} bleibt für spiel.gd
 	z = held({"Heilmagie": e, "Schutzmagie": e}, UEBLICH)

@@ -370,11 +370,12 @@
   "einladung_wert": 25,
   "einladung_kernfertigkeiten": 2,
   "probe_wert": 49,
-  "_einladend": "wer in Kapitel 1 einlaedt: Thessas Pfad ruht bis Kapitel 2 (Chef 25.12., Frage 5); Garricks Einladung liegt beim Chef",
+  "_einladend": "wer in Kapitel 1 einlaedt: Thessas Pfad ruht bis Kapitel 2 (Chef 25.12., Frage 5); Garrick laedt mit dem Bogen allein ein (Chef 27.12., Daumen 454514261, Weg A)",
   "einladend": [
    "jorin",
    "morwen",
-   "osric"
+   "osric",
+   "garrick"
   ],
   "personen": {
    "jorin": {
@@ -400,12 +401,18 @@
     ]
    },
    "garrick": {
+    "_kapitel1": "Chef 27.12., Daumen 454514261 (Weg A): Garrick laedt in Kapitel 1 mit dem Bogen allein ein; Tiere beruhigen und Jagd bewirken dort nichts. Sein Hinweis-Satz nennt das Beruhigen und entfaellt bis Kapitel 2",
     "pfad": "waldlaeufer",
     "kernfertigkeiten": [
      "Bogen",
      "Tiere beruhigen",
      "Jagd"
-    ]
+    ],
+    "einladung_zaehlt": [
+     "Bogen"
+    ],
+    "einladung_kernfertigkeiten": 1,
+    "hinweis": false
    },
    "thessa": {
     "pfad": "schatzjaeger",

@@ -334,11 +334,11 @@ Gelesen in: `regeln/kerbe.gd`
 | `einladung_wert` | 25 | – | `regeln/lehrmeister.gd` |
 | `einladung_kernfertigkeiten` | 2 | – | `regeln/lehrmeister.gd` |
 | `probe_wert` | 49 | – | – |
-| `einladend` | jorin, morwen, osric | wer in Kapitel 1 einlaedt: Thessas Pfad ruht bis Kapitel 2 (Chef 25.12., Frage 5); Garricks Einladung liegt beim Chef | `regeln/lehrmeister.gd` |
+| `einladend` | jorin, morwen, osric, garrick | wer in Kapitel 1 einlaedt: Thessas Pfad ruht bis Kapitel 2 (Chef 25.12., Frage 5); Garrick laedt mit dem Bogen allein ein (Chef 27.12., Daumen 454514261, Weg A) | `regeln/lehrmeister.gd` |
 
 | Eintrag | jorin | morwen | osric | garrick | thessa |
 |---|---|---|---|---|---|
-| personen | pfad waechter; kernfertigkeiten Schild, Schwere Rüstung | pfad magier; kernfertigkeiten Evokation, Schutzmagie | pfad heiler; kernfertigkeiten Heilmagie, Schutzmagie, Heilkunde | pfad waldlaeufer; kernfertigkeiten Bogen, Tiere beruhigen, Jagd | pfad schatzjaeger; kernfertigkeiten Schlösser knacken, Fallen entschärfen, Spähen |
+| personen | pfad waechter; kernfertigkeiten Schild, Schwere Rüstung | pfad magier; kernfertigkeiten Evokation, Schutzmagie | pfad heiler; kernfertigkeiten Heilmagie, Schutzmagie, Heilkunde | pfad waldlaeufer; kernfertigkeiten Bogen, Tiere beruhigen, Jagd; einladung_zaehlt Bogen; einladung_kernfertigkeiten 1; hinweis nein | pfad schatzjaeger; kernfertigkeiten Schlösser knacken, Fallen entschärfen, Spähen |
 
 ## waffen
 
