@@ -4621,10 +4621,10 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 				i += 1
 			# 2188.4 Sichtung: im Gehen schaut das Bild in Gehrichtung (F2 kein Querlauf); die Ebene prüft jeden Schritt auch mit dieser
 			# Richtung (ebene.gd schritt), darum steht der Körper an keinem Zwischenpunkt in einem anderen (wolf_mess_438)
-			# Ruhe 2 (M11): folgt unmittelbar ein Angriff eines Zweibeiners ohne Pfotenhalt, dessen Schlagdrehung weich ins Gehen einmischen (0 RNG-Änderung)
+			# Ruhe 2 (M11): folgt unmittelbar ein Angriff eines Boss-Zweibeiners ohne Pfotenhalt, dessen Schlagdrehung weich ins Gehen einmischen (0 RNG-Änderung)
 			var end_yaw := NAN
 			var bh_reg: Dictionary = _ruhe_regel().get("boss_hieb_dreh", {})
-			if not bh_reg.is_empty() and fighter.monster != null and halt == null and not rueck:
+			if not bh_reg.is_empty() and fighter.monster != null and bool(fighter.monster.get("boss", false)) and halt == null and not rueck:
 				var next_ang: bool = (i < schritte.size() and String(schritte[i]["h"]) == "angriff") or (i == schritte.size() and folgt_angriff and fern_zauber() == "" and _zweibeiner() and hieb.size() >= 3)
 				if next_ang:
 					var yb_ang: float = kampfort.ebene_yaw(float(schritte[i]["b"])) if i < schritte.size() else yb
@@ -4807,7 +4807,7 @@ func _ebene_wende(von: float, nach: float, zum_hieb := false) -> float:
 	var r0 := rotation.y
 	rotation.y = von     # _turn rechnet ab der jetzigen Drehung; hier ab dem Blick am Ende des vorigen Schritts (nur beim Bauen)
 	var min_dreh_s := 0.0
-	if zum_hieb and fighter.monster != null and halt == null:
+	if zum_hieb and fighter.monster != null and bool(fighter.monster.get("boss", false)) and halt == null:
 		var bh_reg: Dictionary = _ruhe_regel().get("boss_hieb_dreh", {})
 		if not bh_reg.is_empty() and absf(rad_to_deg(dw)) <= float(bh_reg.get("max_grad", 0.0)):
 			min_dreh_s = float(bh_reg.get("min_s", 0.0)) * maxf(Engine.time_scale, 1.0)
