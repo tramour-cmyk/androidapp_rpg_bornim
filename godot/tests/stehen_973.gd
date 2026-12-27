@@ -105,6 +105,8 @@ func _lauf() -> void:
 				befunde += 1
 			print("  %s Seed %d: Tod %s, %d Bilder mit Bewegung ohne Grund %s" % [gegner, s, "ja" if tot else "nein", falsch, erst])
 			p.queue_free()
+			if is_instance_valid(kf):
+				kf.queue_free()
 			for i in 5:
 				await process_frame
 	if tode == 0:
