@@ -10,6 +10,11 @@ const Mars = preload("res://regeln/mars.gd")
 const BILDER := "res://daten/figurenbilder/"
 const NAME := {"de": "Bestiarium", "en": "Bestiary"}
 const REITER := {"monster": {"de": "Monster", "en": "Monsters"}, "leute": {"de": "Leute", "en": "People"}}
+# Ruf bei den Leuten (Chef 27.12., Testbuild 334: „wo kann ich denn nachlesen, welchen Ruf ich bei wem habe?“). Worte nur aus der
+# Quelle: „Ruf“ [447.4.ruf.auf], Stufen deutsch aus werte.json, englisch [447.4.ruf.stufen] (STORY-RUF-K1.md „Anzeige“)
+const RUF := {"de": "Ruf", "en": "Reputation"}
+const RUF_STUFE_EN := {"Fremd": "Stranger", "Bekannt": "Known", "Geschätzt": "Valued", "Vertraut": "Trusted"}
+static var ruf_marken := false   # Entwurf B: zusätzlich vier Marken, gefüllt bis zur Stufe (Zeichen statt Text, Chef 31.10.); A ohne
 
 static var _bilder := {}
 
@@ -65,6 +70,61 @@ static func wissen(z: Zustand, hw: BrsHeld, kennung: String, sprache: int) -> Ar
 	if Mars.WISSEN_GEGEN.has(kennung) and gegen_bekannt:
 		aus.append(Mars.MSG960_GEGEN[sprache] % Mars.WISSEN_GEGEN[kennung][sprache])
 	return aus
+
+
+## Rufstufe des Helden bei der Figur [k] (Ansehen.stufe); "" bei Monstern und bei Leuten ohne Ruf
+static func ruf_stufe(z: Zustand, reiter: String, k: String) -> String:
+	if reiter != "leute": return ""
+	for wer in FigurenKatalog.figur(reiter, k).get("kennungen", [k]):
+		if Ansehen.gilt(String(wer)): return Ansehen.stufe(z, String(wer))
+	return ""
+
+## Name der Stufe in der Sprache des Spiels
+static func ruf_name(stufe: String) -> String:
+	return stufe if Sprache.aktiv() == "de" else String(RUF_STUFE_EN.get(stufe, stufe))
+
+## die Zeile der Einzelansicht „Ruf: <Stufe>“; "" ohne Stufe
+static func ruf_text(stufe: String) -> String:
+	return "" if stufe == "" else "%s: %s" % [Sprache.t(RUF), ruf_name(stufe)]
+
+## so viele der Marken sind bei [stufe] gefüllt (erste Stufe eine, letzte alle)
+static func ruf_gefuellt(stufe: String) -> int:
+	return (Ansehen.w().get("stufen", []) as Array).find(stufe) + 1
+
+## Entwurf B: je Stufe der Daten eine kleine Raute, gefüllt bis zur Stufe des Helden
+static func _ruf_marken(stufe: String, dp: float) -> Control:
+	var n := (Ansehen.w().get("stufen", []) as Array).size()
+	var voll := ruf_gefuellt(stufe)
+	var a := 4.5 * dp
+	var schritt := 14.0 * dp
+	var c := Control.new()
+	c.name = "RufMarken"
+	c.custom_minimum_size = Vector2(schritt * n, 14 * dp)
+	c.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.draw.connect(func():
+		for i in n:
+			var mi := Vector2(schritt * (i + 0.5), c.size.y / 2)
+			var p := PackedVector2Array([mi + Vector2(0, -a), mi + Vector2(a, 0), mi + Vector2(0, a), mi + Vector2(-a, 0), mi + Vector2(0, -a)])
+			if i < voll: c.draw_colored_polygon(p, Stil.BRIGHT)
+			else: c.draw_polyline(p, Stil.DIM, 1.2 * dp, true))
+	return c
+
+## Kennzeichnung in der Liste: die Stufe als Wort in Gold unter dem Namen, bei Entwurf B dazu die Marken; null ohne Ruf
+static func _ruf_kenn(stufe: String, dp: float) -> Control:
+	if stufe == "": return null
+	var v := VBoxContainer.new()
+	v.name = "RufKenn"
+	v.set_meta("stufe", stufe)
+	v.add_theme_constant_override("separation", int(2 * dp))
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := Stil.txt(ruf_name(stufe), 12, Stil.GOLD)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(l)
+	if ruf_marken: v.add_child(_ruf_marken(stufe, dp))
+	return v
 
 
 static func _text(v: Variant, sprache: int) -> String:
@@ -131,6 +191,8 @@ static func _kachel(m: Node, reiter: String, k: String, sp: int, dp: float) -> C
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(l)
+	var kenn := _ruf_kenn(ruf_stufe(m.z, reiter, k), dp)
+	if kenn != null: v.add_child(kenn)
 	m.tippbar(v, func(): m.bestiar_figur = k; m.baue())
 	return v
 
@@ -159,6 +221,17 @@ static func _seite(m: Node, inhalt: VBoxContainer, sp: int, dp: float) -> void:
 			gebiet = String(g[["de", "en"][sp]])
 	var unter: String = _text(FigurenKatalog.daten().get("anzeige", {}).get("gruppe", {}).get(String(f.get("gruppe", "")), {}), sp) if reiter == "monster" else _text(f.get("rolle"), sp)
 	inhalt.add_child(Stil.txt(" · ".join([unter, gebiet].filter(func(s: String) -> bool: return s != "")), 13, Stil.DIM))
+	var stufe := ruf_stufe(m.z, reiter, k)
+	if stufe != "":
+		var rz := HBoxContainer.new()
+		rz.add_theme_constant_override("separation", int(10 * dp))
+		var rl := Stil.txt(ruf_text(stufe), 15, Stil.GOLD)
+		rl.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN   # die Marken stehen gleich hinter dem Wort, nicht am rechten Rand
+		rl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		rz.add_child(rl)
+		if ruf_marken: rz.add_child(_ruf_marken(stufe, dp))
+		inhalt.add_child(Stil.luecke(6))
+		inhalt.add_child(rz)
 	var saetze: Array = wissen(m.z, m.hw, k, sp) if reiter == "monster" else []
 	if not saetze.is_empty():
 		inhalt.add_child(Stil.luecke(10))
