@@ -2,7 +2,7 @@
 
 Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (458). Ändern nur in der Datendatei, dann das Werkzeug laufen lassen und beides committen. Werte „alt“ stammen aus der alten Fassung (SRD) und gelten nicht für das Bornimer Rollenspielsystem; „–“ heißt noch offen. Wer füllt: Jerry Stufe, Preis, Zustand, Beute (458.2); Tom Netz, Modell, Läden (458.3); Homer Namen und Texte (458.4).
 
-**Stand:** 118 Gegenstände, davon 96 vollständig; Waffen 21, Schilde 3, Rüstung 36, Schmuck 4, Zauberfokus 3, Licht 1, Einzelstücke 15, Tränke 8, Wurfgeschosse 2, Nahrung 1, Rohstoffe 14, Werkzeug 2, Handlungsgegenstände 8.
+**Stand:** 118 Gegenstände, davon 102 vollständig; Waffen 21, Schilde 3, Rüstung 36, Schmuck 4, Zauberfokus 3, Licht 1, Einzelstücke 15, Tränke 8, Wurfgeschosse 2, Nahrung 1, Rohstoffe 14, Werkzeug 2, Handlungsgegenstände 8.
 
 ## Nach Art
 
@@ -14,13 +14,13 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `shortsword` | Kurzschwert | haupthand | 1 | 10 | unser Netz (waffen.py, Jerry) | Laden Thessa; Beute | – |
 | `scimitar` | Krummsäbel | haupthand | 1 | 25 | unser Netz (waffen.py, Jerry) | Laden Thessa; Beute | – |
 | `handaxe` | Handbeil | haupthand | 1 | 5 | unser Netz (waffen.py, Jerry) | Laden Thessa; Beute | – |
-| `mace` | Streitkolben | haupthand | 1 | 5 | – | Laden Thessa; Beute | netz, modell |
-| `spear` | Speer | haupthand | 1 | 1 | – | Laden Thessa; Beute | netz, modell |
+| `mace` | Streitkolben | haupthand | 1 | 5 | Eigenbau Gemini (docs/gemini/waffen, keine Kaufware) | Laden Thessa; Beute | – |
+| `spear` | Speer | haupthand | 1 | 1 | Eigenbau Gemini (docs/gemini/waffen, keine Kaufware) | Laden Thessa; Beute | – |
 | `quarterstaff` | Kampfstab | haupthand | 1 | 1 | unser Netz (waffen.py, Jerry) | Laden Thessa; Beute | – |
 | `rapier` | Rapier | haupthand | 2 | 25 | Eigenbau Gemini (docs/gemini/waffen, keine Kaufware) | Laden Thessa; Beute | – |
 | `longsword` | Langschwert | haupthand | 1 | 15 | unser Netz (waffen.py, Jerry) | Laden Thessa; Beute | – |
-| `battleaxe` | Streitaxt | haupthand | 1 | 10 | – | Laden Thessa; Beute | netz, modell |
-| `morningstar` | Morgenstern | haupthand | 3 | 15 | – | Laden Thessa; Beute | netz, modell |
+| `battleaxe` | Streitaxt | haupthand | 1 | 10 | Eigenbau Gemini (docs/gemini/waffen, keine Kaufware) | Laden Thessa; Beute | – |
+| `morningstar` | Morgenstern | haupthand | 3 | 15 | Eigenbau Gemini (docs/gemini/waffen, keine Kaufware) | Laden Thessa; Beute | – |
 | `warhammer` | Kriegshammer | haupthand | 2 | 15 | Eigenbau Gemini (docs/gemini/waffen, keine Kaufware) | Laden Thessa; Beute | – |
 | `wand` | Zauberstab | haupthand | 2 | 30 | unser Netz (waffen.py, Jerry) | Laden Thessa; Beute | – |
 | `greatsword` | Zweihänder | beide_haende | 3 | 50 | – | Laden Thessa; Beute | netz, modell |
@@ -114,9 +114,9 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `longsword_oakford` | Klinge von Bornim (longsword) | haupthand | 3 | 0 | unser Netz (waffen.py, Jerry) | Fund | – |
 | `staff_of_embers` | Glutstab (staff) | beide_haende | 3 | 0 | unser Netz (waffen.py, Jerry) | Fund | – |
 | `rapier_whisper` | Flüsterklinge (dagger) | haupthand | 3 | 0 | unser Netz (waffen.py, Jerry) | Fund | – |
-| `mace_of_dawn` | Morgenröte (mace) | haupthand | 3 | 0 | – | Fund | netz, modell |
+| `mace_of_dawn` | Morgenröte (mace) | haupthand | 3 | 0 | Eigenbau Gemini (docs/gemini/waffen, keine Kaufware) | Fund | – |
 | `greatsword_nameless` | Die Namenlose (greatsword) | beide_haende | 3 | 0 | – | Fund Truhe in der Blutzahnhöhle (cave_3, 870.14) | netz, modell |
-| `spear_wolf` | Wolfsspieß (spear) | haupthand | 3 | 0 | – | Fund Truhe in der Blutzahnhöhle (cave_3, 870.14) | netz, modell |
+| `spear_wolf` | Wolfsspieß (spear) | haupthand | 3 | 0 | Eigenbau Gemini (docs/gemini/waffen, keine Kaufware) | Fund Truhe in der Blutzahnhöhle (cave_3, 870.14) | – |
 | `longbow_blackyew` | Schwarzeibe (longbow) | beide_haende | 3 | 0 | unser Netz (waffen.py, Jerry) | Fund Truhe in der Blutzahnhöhle (cave_3, 870.14) | – |
 | `crossbow_nightwatch` | Nachtwache (light_crossbow) | beide_haende | 3 | 0 | – | Fund Truhe in der Blutzahnhöhle (cave_3, 870.14) | netz, modell |
 | `amulet_grimfang` | Grimmzahns Fang (amulet) | hals | 5 | 0 | keins: nur Bild im Inventar (455) | Beute Grimmzahn | – |
