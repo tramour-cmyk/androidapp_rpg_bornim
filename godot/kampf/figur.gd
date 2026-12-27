@@ -1648,7 +1648,7 @@ func _gang_ss(nm: String) -> String:
 
 var _schleifen := 0     # 453 r3: wie oft die Grundschleife neu begann (Versatz je Wolf, für Prüfläufe fest)
 
-func _idle() -> void:
+func _idle(blende := -1.0) -> void:
 	if down or liegt_lage != "":
 		return
 	# 2179-Ü45 (blick_2179: „steht auf“ und _idle_wenn_frei brachen die Wende des stehenden Helden bei 0,33–0,83 s ab, er drehte ohne
@@ -1661,20 +1661,20 @@ func _idle() -> void:
 	if not is_nan(blick_soll) and anim and String(anim.current_animation).begins_with("Drehen"):
 		return
 	if _ss():
-		_play("SS_IdleCombat", 0.2)
+		_play("SS_IdleCombat", blende if blende >= 0.0 else 0.2)
 		return
 	if _einhand_ohne_schild():
-		_play("P1_IdleCombat", 0.2)
+		_play("P1_IdleCombat", blende if blende >= 0.0 else 0.2)
 		return
 	if kauf and anim and anim.has_animation("Kampfstehen") and not _stab():
 		# 403: die Klinge liegt im Faustloch wie in kampf.py; in Stehen (UAL) zeigte sie waagerecht nach vorn auf Hüfthöhe
 		# (DESIGN-ABNAHME Silhouetten); Kampfstehen ist das erste und letzte Bild jeder Kampfbewegung
-		_play("Kampfstehen")
+		_play("Kampfstehen", blende if blende >= 0.0 else 0.15)
 		return
 	var grund := "Hocke" if pouncing else "Stehen"
 	# 453 r2: Hocke ↔ Stehen und aus einer Ruhebewegung weich (RUHE_BLENDE), alles andere wie bisher
 	var von: String = anim.current_animation if anim else ""
-	_play(grund, RUHE_BLENDE if (von in RUHE or von in RUHE_GESTEN) else 0.15)
+	_play(grund, blende if blende >= 0.0 else (RUHE_BLENDE if (von in RUHE or von in RUHE_GESTEN) else 0.15))
 	# 453 r3 (Prüfer Film r2: Umblicken und Knurren im selben Bild; gemessen tests/atem_bild_453.gd: alle Wölfe in Hocke bei 1,13 s
 	# ihrer Schleife): die Grundschleife selbst blickt um (Stehen = IdleA) oder wendet den Kopf (Hocke = IdleC); beginnt sie neu, dann
 	# je Wolf an anderer Stelle, sonst wendet das Rudel im Gleichtakt
@@ -8061,12 +8061,26 @@ func _stopp_bild(dt: float) -> void:
 		return
 	if _stopp["phase"] == "halt":
 		_ziel_weiter()
-		anim.play(schlag_name, -1.0, -float(tempo.get(schlag_name, 1.0)) * float(r["tempo"]))
+		var base_t: float = float(tempo.get(schlag_name, 1.0))
+		var z_tempo: float = -float(r["tempo"])
+		var z_s: float = float(r["zurueck_s"])
+		var zv: Dictionary = _waffen_stopp_regel().get("zurueck_vorwaerts", {})
+		if fighter.monster != null and not zv.is_empty() and anim.has_animation(schlag_name):
+			var art_z: String = _gob_art()
+			var key_z: String = "%s:%s" % [art_z, schlag_name]
+			var key_kit_z: String = "%s:%s:%s" % [art_z, _gob_kit(), schlag_name]
+			var z_hit: String = key_kit_z if zv.has(key_kit_z) else (key_z if zv.has(key_z) else "")
+			if z_hit != "":
+				z_tempo = float(zv[z_hit])
+				var rest_s: float = anim.get_animation(schlag_name).length - anim.current_animation_position
+				z_s = maxf(rest_s / maxf(base_t * z_tempo, 0.01), 0.0)
+		anim.play(schlag_name, -1.0, base_t * z_tempo)
 		_stopp["phase"] = "zurueck"
-		_stopp["rest"] = float(r["zurueck_s"])
+		_stopp["rest"] = z_s
 	else:
+		var blende_z := float(r.get("zurueck_blende_s", -1.0))
 		_stopp_ende()
-		_idle()
+		_idle(blende_z)
 
 
 ## berührt die Waffe das Objekt bis zum nächsten Bild oder kommt sie ihm knapp nahe und entfernt sich wieder, bleibt sie genau davor

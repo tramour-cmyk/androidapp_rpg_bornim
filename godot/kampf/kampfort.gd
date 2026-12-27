@@ -3182,6 +3182,8 @@ func _play_ring(target_id: String, intent: Dictionary) -> void:
 	ring_faktor = float(intent.get("ring_faktor", 1.0))
 	ring_start = _ring_uhr()
 	ring_open = true
+	if ui != null:
+		ui.roll_shown = null
 	ui.ring_open(target_id, intent)
 	var klang = get_node_or_null("/root/Klang")
 	if klang != null:
@@ -3202,6 +3204,8 @@ var zuege := 0     # 709: fertige Züge (kampf_ui.panel_passt)
 func _done() -> void:
 	shown.queue = mars.queue()
 	busy = false
+	if ui != null:
+		ui.roll_shown = null
 	if not fokus.is_empty():
 		kamera_faehrt = true     # Charlotte 15.12. (rand_2071: ein Bild stand die Linse noch nah, der Merker schon auf „steht“)
 	fokus = []     # Kampfkamera: der Spieler ist dran, die Kamera fährt weit (Überblick)

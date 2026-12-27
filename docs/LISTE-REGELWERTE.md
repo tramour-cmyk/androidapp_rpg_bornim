@@ -746,6 +746,7 @@ Gelesen in: `regeln/arena.gd`
 | `Kobold:fell` | 0, 0 | – | – |
 | `Kobold:kappe` | 0,167, 0,208 | – | – |
 | `Kobold:schild` | 0,183, 0,217 | – | – |
+| `Krogg` | 0,275, 0,283 | – | – |
 
 ### arena.arme_je_art
 
