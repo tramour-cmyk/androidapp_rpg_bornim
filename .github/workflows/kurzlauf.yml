@@ -1,0 +1,37 @@
+name: Kurzer Lauf (Kerntest und Typen)
+
+# Rostock 27.12. (Bello 27.12., 13:20): schnelle Prüfung für Zwischenstände, nur von Hand. Ein Rechner fährt den Kerntest
+# (tools/godot/logik.py, wie der Job kerntest-main in godot.yml) und die Sperrklinke der Typen (tools/godot/typen.py).
+# Ohne Kaufmodelle, ohne APK, ohne Bilder. Ersetzt den vollen Lauf von godot.yml nicht: Der bleibt vor main Pflicht, und zwar auf
+# genau dem Stand, der eingemischt wird.
+on:
+  workflow_dispatch:
+
+# ein neuer kurzer Lauf auf demselben Zweig löst den alten ab; volle Läufe (Gruppe godot-…) bleiben unberührt
+concurrency:
+  group: kurzlauf-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  kurzlauf:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      GODOT: "4.7.2"   # wie godot.yml
+    steps:
+      - uses: actions/checkout@v5
+      - name: Godot
+        run: |
+          mkdir -p ~/godot && cd ~/godot
+          curl -sSL --retry 5 --retry-delay 10 --retry-all-errors -o g.zip https://github.com/godotengine/godot/releases/download/$GODOT-stable/Godot_v$GODOT-stable_linux.x86_64.zip
+          unzip -q g.zip && mv Godot_v$GODOT-stable_linux.x86_64 godot && rm g.zip
+      - name: Kerntest (tools/t logik)
+        run: |
+          python3 -c "import yaml" 2>/dev/null || pip install pyyaml
+          python3 tools/godot/logik.py
+      - name: Typen (1268.3)
+        if: ${{ !cancelled() }}   # auch nach rotem Kerntest, damit ein Lauf beides zeigt
+        run: python3 tools/godot/typen.py
