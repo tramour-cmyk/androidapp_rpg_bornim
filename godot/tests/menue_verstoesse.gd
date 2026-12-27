@@ -255,6 +255,26 @@ func _ein_stil() -> void:
 	m.queue_free()
 	await process_frame
 
+# (K) Regler und Probefeld ganz im Bild (Bello 27.12., 21:50; schon auf main so, Bild von 17:13): der Reglerknopf bei 100 % und der
+# Rahmen des Probefelds „Dunkle Töne“ lagen mit der halben Linie außerhalb ihrer Fläche, der Rollbereich schnitt die rechte Kante ab
+func _kanten() -> void:
+	var v := VBoxContainer.new()
+	v.size = Vector2(300, 0)
+	root.add_child(v)
+	var voll := Menue.Regler.new("Probe", 100, "Aus", func(_w: int) -> void: pass, Callable())
+	var leer := Menue.Regler.new("Probe", 0, "Aus", func(_w: int) -> void: pass, Callable())
+	var feld := Menue.Probezeichen.new()
+	for c in [voll, leer, feld]: v.add_child(c)
+	for i in 3: await process_frame
+	for r: Menue.Regler in [voll, leer]:
+		var innen := Rect2(Vector2.ZERO, r.linie.size)
+		var k: Rect2 = r.knopf_flaeche() if r.has_method("knopf_flaeche") else Rect2(-1, -1, 0, 0)
+		pruefe(r.has_method("knopf_flaeche") and innen.encloses(k), "(K) Reglerknopf bei %d %% ragt mit seiner Linie über die Fläche des Reglers hinaus (%s in %s)" % [r.wert, k, innen])
+	var f: Rect2 = feld.rahmen_flaeche() if feld.has_method("rahmen_flaeche") else Rect2(-1, -1, 0, 0)
+	pruefe(feld.has_method("rahmen_flaeche") and Rect2(Vector2.ZERO, feld.size).encloses(f), "(K) der Rahmen des Probefelds ragt über seine Fläche hinaus (%s in %s)" % [f, Rect2(Vector2.ZERO, feld.size)])
+	v.queue_free()
+	await process_frame
+
 func _umbrueche() -> void:
 	var f_alt: float = Stil.schriftfaktor
 	var sp_alt: float = Stil.SP
@@ -382,6 +402,7 @@ func _lauf() -> void:
 	await _zielzeile()
 	await _grafik_zeile()
 	await _ein_stil()
+	await _kanten()
 	await _umbrueche()
 	await _rollhinweis()
 	print("MENUEVERSTOESSE %d Fehler" % fehler)

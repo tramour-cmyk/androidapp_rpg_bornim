@@ -2415,10 +2415,15 @@ class Probezeichen extends Control:
 	func _init() -> void:
 		custom_minimum_size = Vector2(0, 96 * AktionsKnopf.DP)
 		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	const RAND_DP := 1.0     # Breite der Rahmenlinie
+	# 27.12. (Bello 21:50): die Fläche, die der Rahmen mit seiner Linie einnimmt. Sie liegt ganz im Feld; vorher lag die Linie zur
+	# Hälfte außerhalb und der Rollbereich schnitt die rechte Kante ab
+	func rahmen_flaeche() -> Rect2:
+		return Rect2(Vector2.ZERO, size).grow(-RAND_DP * AktionsKnopf.DP)
 	func _draw() -> void:
 		var dp := AktionsKnopf.DP
 		draw_rect(Rect2(Vector2.ZERO, size), Color.BLACK)
-		draw_rect(Rect2(Vector2.ZERO, size), Stil.RIM, false, dp)
+		draw_rect(rahmen_flaeche().grow(RAND_DP * dp / 2), Stil.RIM, false, RAND_DP * dp)
 		var c := Color(Helligkeit.ZEICHEN, Helligkeit.ZEICHEN, Helligkeit.ZEICHEN)
 		var m := size / 2
 		var r := 28 * dp
@@ -2470,16 +2475,27 @@ class Regler extends VBoxContainer:
 		if e is InputEventScreenTouch and not e.pressed and fertig.is_valid(): fertig.call()
 		linie.accept_event()
 
+	const KNOPF_DP := 7.0       # halbe Breite des Knopfs
+	const KNOPF_LINIE_DP := 1.5
+	const KNOPF_RAND_DP := 1.5  # 27.12. (Bello 21:50): so weit bleibt der Knopf samt Linie vom Rand weg; vorher lag seine Linie bei 0
+	                            # und 100 % zur Hälfte außerhalb, der Rollbereich schnitt die rechte Kante ab
+	func _knopf_mitte() -> float:
+		var rand := (KNOPF_DP + KNOPF_RAND_DP) * AktionsKnopf.DP
+		return rand + (linie.size.x - 2 * rand) * wert / 100.0
+	## die Fläche, die der Knopf mit seiner Linie einnimmt
+	func knopf_flaeche() -> Rect2:
+		var knopf := KNOPF_DP * AktionsKnopf.DP
+		return Rect2(_knopf_mitte() - knopf, linie.size.y / 2 - knopf * 1.6, knopf * 2, knopf * 3.2).grow(KNOPF_LINIE_DP * AktionsKnopf.DP / 2)
 	func _zeichne() -> void:
 		var dp := AktionsKnopf.DP
 		var y := linie.size.y / 2
-		var knopf := 7 * dp
-		var x := knopf + (linie.size.x - 2 * knopf) * wert / 100.0
-		linie.draw_line(Vector2(knopf, y), Vector2(linie.size.x - knopf, y), Stil.RIM, 2 * dp)
-		linie.draw_line(Vector2(knopf, y), Vector2(x, y), Stil.GOLD, 3 * dp)
-		var r := Rect2(x - knopf, y - knopf * 1.6, knopf * 2, knopf * 3.2)
+		var rand := (KNOPF_DP + KNOPF_RAND_DP) * dp
+		var x := _knopf_mitte()
+		linie.draw_line(Vector2(rand, y), Vector2(linie.size.x - rand, y), Stil.RIM, 2 * dp)
+		linie.draw_line(Vector2(rand, y), Vector2(x, y), Stil.GOLD, 3 * dp)
+		var r := knopf_flaeche().grow(-KNOPF_LINIE_DP * dp / 2)
 		linie.draw_rect(r, Color.BLACK)
-		linie.draw_rect(r, Stil.BRIGHT, false, 1.5 * dp)
+		linie.draw_rect(r, Stil.BRIGHT, false, KNOPF_LINIE_DP * dp)
 
 # ---------------------------------------------------------------- Chronik (ChronicleTab)
 # 860 (Chef 10.11., 13:07, t274.10 „Ja“; 549a „Listen als Zeilen zwischen schlichten Linien, keine Kästen um Zeilen“): ein Eintrag der
