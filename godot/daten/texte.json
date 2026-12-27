@@ -439,6 +439,30 @@
       "nach": "krogg_defeated"
     }
   ],
+  "schwierigkeit": {
+    "name": {"de":"Schwierigkeit","en":"Difficulty"},
+    "stufen": {
+      "leicht": {"de":"Leicht","en":"Easy"},
+      "normal": {"de":"Normal","en":"Normal"},
+      "schwer": {"de":"Schwer","en":"Hard"}
+    },
+    "leicht": {
+      "de": "Gegner haben {0} % weniger Leben und richten {1} % weniger Schaden an. Das Ziel eines Auftrags steht gold auf der Karte, sobald du ihn annimmst.",
+      "en": "Foes have {0}% less life and deal {1}% less damage. A quest's goal shows in gold on the map as soon as you accept it."
+    },
+    "normal": {
+      "de": "Gegner sind so stark, wie das Spiel sie gedacht hat. Das Ziel eines Auftrags erscheint auf der Karte, sobald du den Ort gesehen hast.",
+      "en": "Foes are as strong as the game intends. A quest's goal appears on the map once you have seen the place."
+    },
+    "schwer": {
+      "de": "Gegner haben {0} % mehr Leben und richten {1} % mehr Schaden an. Das Ziel eines Auftrags erscheint auf der Karte, sobald du den Ort gesehen hast.",
+      "en": "Foes have {0}% more life and deal {1}% more damage. A quest's goal appears on the map once you have seen the place."
+    },
+    "immer": {
+      "de": "Erfahrung und Beute bleiben gleich. Gilt für diesen Helden und lässt sich jederzeit umstellen; Gegner ändern sich ab dem nächsten Kampf.",
+      "en": "Experience and loot stay the same. Applies to this hero and can be changed at any time; foes change from the next fight."
+    }
+  },
   "anleitung": {
     "titel": {"de":"Handbuch","en":"Handbook"},
     "zeichen": {"de":"Handbuch","en":"Handbook"},

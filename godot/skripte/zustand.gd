@@ -35,12 +35,16 @@ var gespielt_ms := 0                   # 529 (GameState.playedMs, PlayClock): ge
 var varianten := {}                    # 504.1 Marke -> [wie oft gehoert, letzte Wahl] (Skript.variante)
 var erkundet := {}                     # 505 Karte -> hex, je Ziffer 4 Kacheln, die der Held je gesehen hat (GameState.explored)
 var gepflueckt := {}                   # 490 „Karte:x:y“ -> Tag, an dem dort Heilkraut gepflueckt wurde (GameState.picked)
+var schwierigkeit := ""                # 39: gewählte Stufe (werte.json „schwierigkeit“ „stufen“); leer: nie gewählt, die Voreinstellung
 
 func has(f: String) -> bool: return flaggen.has(f)
 func setze(f: String) -> void: flaggen[f] = true
 func anzahl(ding: String) -> int: return int(taschen.get(ding, 0))
 func stufe() -> int: return int(stufe_brs()["stufe"])   # 870.4: Heldenstufe nach BRS
 func betrunken() -> bool: return met >= Rast.BETRUNKEN
+# 39 (Chef 16.10. „39.1 A“, Chef 25.12.): die geltende Stufe dieses Helden; weiter: die nächste in der Reihenfolge der Daten
+func schwierigkeit_stufe() -> String: return Schwierigkeit.stufe(schwierigkeit)
+func schwierigkeit_weiter() -> void: schwierigkeit = Schwierigkeit.weiter(schwierigkeit)
 
 func uhr(dt: float) -> void:
 	uhr_rest += dt
@@ -85,7 +89,7 @@ func als_daten() -> Dictionary:
 		"met": met, "leiden": leiden.duplicate(), "wiederkehr": wiederkehr.duplicate(), "beutel": beutel.duplicate(true), "siege": siege, "schritte": schritte,
 		"laden_verkauft": laden_verkauft.keys(), "uid_zaehler": uid_zaehler, "gehoert": gehoert.duplicate(true), "aussehen": aussehen.duplicate(),
 		"gepflueckt": gepflueckt.duplicate(), "brs": brs.duplicate(true), "fert": fert.duplicate(true), "brs_stufe": brs_stufe.duplicate(true), "gespielt_ms": gespielt_ms, "varianten": varianten.duplicate(true),
-		"erkundet": erkundet.duplicate()}
+		"erkundet": erkundet.duplicate(), "schwierigkeit": schwierigkeit}
 
 ## 471: Stand der Fertigkeiten nach BRS, beim ersten Mal aus den Startfertigkeiten des Helden (leer ohne BRS-Held)
 func fertigkeiten_stand() -> Dictionary:
@@ -148,4 +152,5 @@ static func aus_daten(d: Dictionary) -> Zustand:
 	z.gespielt_ms = int(d.get("gespielt_ms", 0))
 	for k in d.get("varianten", {}): z.varianten[String(k)] = [int(d["varianten"][k][0]), int(d["varianten"][k][1])]   # 504.1
 	for k in d.get("erkundet", {}): z.erkundet[String(k)] = String(d["erkundet"][k])   # 505
+	z.schwierigkeit = String(d.get("schwierigkeit", ""))   # 39: alter Stand ohne Feld: die Voreinstellung (schwierigkeit_stufe)
 	return z

@@ -57141,6 +57141,32 @@
   },
   "_last_stoff": "Sammelgut und Nahrung (nicht anlegbar) nach Katalog material, gilt auch fuer kuenftiges; Abweichung nur mit Spalte last im Gegenstandskatalog"
  },
+ "schwierigkeit": {
+  "_quelle": "39 Schwierigkeit (Vorgang 39.1, Chef 16.10.: '39.1 A, Build nach 38', drei Stufen; Chef 25.12. im Chat: Leicht 0,8, Schwer 'Faktor 1,2 fuer alle'; Chef 27.12.: 'Das ist schon entschieden.'). Je Stufe: gegner_leben und gegner_schaden als Faktor auf Leben und Schaden jedes Gegners, wenn er fuer den Kampf gebaut wird (brs.gd nach_schwierigkeit ueber brs_kampf.gd gegner); ziel_sofort_gold: das Ziel eines angenommenen Aushangs steht gleich auf der Karte (kartenreiter.gd). Nicht betroffen: Ring, Erfahrung, Beute, Tempo der Bewegungen, Goldverlust, Verschleiss. Die Wahl gilt je Held (zustand.gd schwierigkeit), ohne Wahl gilt voreinstellung; der Kampf nimmt die Stufe beim Aufruf, Umstellen wirkt ab dem naechsten Kampf",
+  "voreinstellung": "normal",
+  "reihenfolge": [
+   "leicht",
+   "normal",
+   "schwer"
+  ],
+  "stufen": {
+   "leicht": {
+    "gegner_leben": 0.8,
+    "gegner_schaden": 0.8,
+    "ziel_sofort_gold": true
+   },
+   "normal": {
+    "gegner_leben": 1.0,
+    "gegner_schaden": 1.0,
+    "ziel_sofort_gold": false
+   },
+   "schwer": {
+    "gegner_leben": 1.2,
+    "gegner_schaden": 1.2,
+    "ziel_sofort_gold": false
+   }
+  }
+ },
  "rueckenschild": {
   "_quelle": "Chef 11.12., 08:22 (Build 318, Ausrüstung: Schild schwebt in der Luft, nicht direkt am Rücken): der Rückenschild rückt an Körper und Kleidung heran, bis er an der nächsten Stelle so weit (Meter, Ruhehaltung Stehen; heldfigur.gd anlegen_ruecken, Xanthippe) frei steht; negativ: er drückt so tief in Umhang und Stoff (bei 0,005 blieb er am Umhang über den Schulterblättern hängen; bei -0,02 im Bild nichts durchgestochen)",
   "luft": -0.02

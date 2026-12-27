@@ -2085,7 +2085,11 @@ func system() -> void:
 		z_.call("Grafik" if de else "Graphics", Grafik.name_wahl(de), t.call(GRAFIK_SATZ[0], GRAFIK_SATZ[1]), func(): Grafik.weiter(get_tree()), true, "GFX")])
 	# 352: was zu lesen ist, in einer eigenen Reihe
 	var a: Dictionary = Sprache.texte.get("anleitung", {})
-	zeichenreihe([z_.call(Sprache.t(a.get("zeichen", {"de": "Handbuch", "en": "Handbook"})), null, Sprache.t(a.get("hinweis", "")), anleitung, true, "RULES"),
+	# 39 (STORY-BLENDE.md 39.2: „System-Reiter unter ‚Sprache‘“): Schwierigkeit dieses Helden (regeln/schwierigkeit.gd); Antippen stellt
+	# eine Stufe weiter, Gedrückthalten erklärt die gewählte Stufe und nennt, was immer gilt. Im Kreis der Anfangsbuchstabe der Stufe
+	var stufe_name := Schwierigkeit.name_stufe(z.schwierigkeit)
+	zeichenreihe([z_.call(Schwierigkeit.titel(), stufe_name, Schwierigkeit.erklaerung(z.schwierigkeit), func(): z.schwierigkeit_weiter(), true, "", stufe_name.left(1)),
+		z_.call(Sprache.t(a.get("zeichen", {"de": "Handbuch", "en": "Handbook"})), null, Sprache.t(a.get("hinweis", "")), anleitung, true, "RULES"),
 		z_.call(t.call("Über", "About"), null, t.call("Wer das Spiel macht und worauf seine Regeln beruhen.", "Who makes the game and what its rules are based on."), func(): ueber.emit(), true, "ABOUT")])
 	luecke(4)
 	gruppe(t.call("Kampf", "Combat"))
