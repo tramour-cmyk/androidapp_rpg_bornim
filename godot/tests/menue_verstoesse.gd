@@ -220,6 +220,23 @@ func _rollhinweis() -> void:
 		for i in 5: await process_frame
 		pruefe(not w.is_visible_in_tree(), "(R) kurzer Inhalt: der Winkel steht trotzdem")
 	rahmen.queue_free()
+	# Gegenprüfung Gemini 27.12. (Bello 19:19): wird der Hinweis vor dem Inhalt angehängt (Erschaffung, Menue._rollend, Kapitelschirm,
+	# Laden), lag er als erstes Kind hinter dem Inhalt und der gerollte Inhalt malte über Band und Winkel. Er liegt immer zuletzt.
+	var r2 := ScrollContainer.new()
+	r2.size = Vector2(300, 240)
+	r2.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	r2.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	root.add_child(r2)
+	Spielstaende.rollhinweis(r2)
+	var i2 := VBoxContainer.new()
+	i2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	r2.add_child(i2)
+	for i in 30: i2.add_child(Stil.txt("Zeile %d" % i, 14))
+	for i in 5: await process_frame
+	var w2 := r2.find_child("Rollhinweis", false, false) as Control
+	pruefe(w2 != null and w2.is_visible_in_tree(), "(R) Hinweis vor dem Inhalt angehängt: der Winkel ist nicht zu sehen")
+	if w2 != null: pruefe(w2.get_index() > i2.get_index(), "(R) Hinweis vor dem Inhalt angehängt: er liegt hinter dem Inhalt (Platz %d, Inhalt %d), der Inhalt malt darüber" % [w2.get_index(), i2.get_index()])
+	r2.queue_free()
 	# die Seiten des Hauptmenüs tragen ihn
 	Hauptmenue.vorspann_gezeigt = true
 	var hm := Hauptmenue.new(null)
@@ -229,6 +246,15 @@ func _rollhinweis() -> void:
 	for i in 3: await process_frame
 	pruefe(not hm.find_children("Rollhinweis", "Control", true, false).is_empty(), "(R) „Über das Spiel“ hat keinen Rollhinweis")
 	hm.queue_free()
+	await process_frame
+	# die Erschaffung hängt ihn vor dem Inhalt an: auch dort liegt er über dem Inhalt
+	var e := ErschaffungBrs.new()
+	root.add_child(e)
+	for i in 8: await process_frame
+	var we := e.rolle.find_child("Rollhinweis", false, false) as Control
+	pruefe(we != null, "(R) die Erschaffung hat keinen Rollhinweis")
+	if we != null: pruefe(we.get_index() == e.rolle.get_child_count() - 1, "(R) Erschaffung: der Hinweis liegt hinter dem Inhalt (Platz %d von %d)" % [we.get_index(), e.rolle.get_child_count()])
+	e.queue_free()
 	await process_frame
 
 func _lauf() -> void:

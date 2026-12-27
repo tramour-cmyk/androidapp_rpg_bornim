@@ -578,6 +578,10 @@ class Rollhinweis extends Control:
 		var mehr := b.max_value - b.page - b.value > 1.0
 		if mehr != visible: visible = mehr
 		if not mehr: return
+		# Gegenprüfung Gemini 27.12.: wer den Hinweis vor dem Inhalt anhängt, hatte ihn hinter dem Inhalt; er liegt immer zuletzt
+		# (kein z_index, damit er nie über einer Rückfrage liegt)
+		if get_index() != rolle.get_child_count() - 1:
+			rolle.move_child.call_deferred(self, -1)
 		var g := Vector2(rolle.size.x, _band())
 		var p := Vector2(0, rolle.size.y - g.y)
 		if size != g: size = g
