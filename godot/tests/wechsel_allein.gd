@@ -72,6 +72,8 @@ func _lauf() -> void:
 	_pruef(not k.mars.can_draw(f), "ohne Zweitwaffe gibt es keinen Waffenwechsel")
 	await _lage(k, "allein ohne Zweitwaffe", false, false)
 	p.queue_free()
+	if is_instance_valid(k):
+		k.queue_free()
 	for i in 5:
 		await process_frame
 	p = await _kampf(false)

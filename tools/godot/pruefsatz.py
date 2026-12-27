@@ -16,11 +16,14 @@
 #    Kernen, wie der Bauserver hat, ab „STUFE=test“ (Import und Vorprüfung fertig), je Test eigenes user:// (XDG_DATA_HOME);
 #  - TEIL/TEILE: Einheiten nach gemessener Dauer (tools/godot/pruefsatz_dauer.json, sonst halbe Zeitgrenze) auf die Teile verteilt,
 #    gleich in jedem Teil gerechnet; die Reihe (übrige Testzeilen ab „STUFE=test“) läuft nur in Teil 1, in den anderen steht sie als „:“;
+#  - Nachlauf (Rostock 27.12.): die Zeilen zwischen „909“ und „918: Ende“ laufen allein, wenn alles andere fertig ist (freier Prozessor),
+#    nur in Teil 2 (vorher Teil 1, der damit 15 min länger brauchte als die übrigen); seine Dauer zählt mal KERNE zur Last des Teils;
 #  - rot nebeneinander: einmal allein wiederholt; grün allein heißt WACKELIG (genannt, nicht rot), rot allein geht nach rot.txt wie
 #    eine rote Zeile („test tests/x.gd: …“, ::error::918); Tests aus tools/godot/meldend.txt werden nicht wiederholt;
 #  - vor der Warteschleife „909“ wartet das Skript, bis alle fertig sind, und zeigt je Einheit Ausgabe und Dauer (PRUEFSATZ …).
-# Weitere Aufrufe: --meldend rot.txt (Zeilen der Tests aus meldend.txt nur nennen, nicht rot), --dauer <Log> … (pruefsatz_dauer.json neu)
-import fnmatch, json, os, re, shlex, shutil, signal, subprocess, sys, tempfile, time, threading
+# Weitere Aufrufe: --meldend rot.txt (Zeilen der Tests aus meldend.txt nur nennen, nicht rot), --dauer <Log> … (pruefsatz_dauer.json neu,
+# je Test der Median der genannten Logs)
+import fnmatch, json, os, re, shlex, shutil, signal, statistics, subprocess, sys, tempfile, time, threading
 from concurrent.futures import ThreadPoolExecutor
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -35,6 +38,12 @@ HINTEN = "909: auf die Messungen nebenher warten"
 ENDE = "918: Ende"
 GERUEST = ("NEBEN=", "nebenher() {", "while read pid n;")   # Zeilen der Reihe, die jeder Teil braucht
 REIHE = "_reihe"
+NACHLAUF = "_nachlauf"
+KERNE = 4   # Bauserver: im Nachlauf arbeitet nur ein Prozess, er belegt also so viele Plätze
+
+
+def teil_nachlauf(anzahl: int) -> str:
+    return "2" if anzahl > 1 else "1"
 
 
 def variablen(befehl: str) -> set:
@@ -81,9 +90,10 @@ def dauer_schaetzen(name: str, befehl: str, d: dict) -> float:
 
 
 def verteilen(satz, teile: int, d: dict):
-    """Teil je Einheit (1..teile): längste zuerst auf den Teil mit der kleinsten Last; Teil 1 trägt die Reihe."""
+    """Teil je Einheit (1..teile): längste zuerst auf den Teil mit der kleinsten Last; Teil 1 trägt die Reihe, Teil 2 den Nachlauf."""
     last = [0.0] * teile
     last[0] = d.get(REIHE, 0)
+    last[int(teil_nachlauf(teile)) - 1] += d.get(NACHLAUF, 0) * KERNE
     teil = {}
     for s in sorted(satz, key=lambda s: (-dauer_schaetzen(s[1], s[2], d), s[0])):
         k = min(range(teile), key=lambda i: (last[i], i))
@@ -110,15 +120,18 @@ def teile(text: str, teil: str = "", anzahl: int = 1):
         d = json.load(open(DAUER, encoding="utf-8")) if os.path.exists(DAUER) else {}
         verteilung = verteilen(satz, anzahl, d) if teil != "apk" else {}
         satz = [s for s in satz if str(verteilung.get(s[0])) == teil]
-        if teil != "1":   # die Reihe nur in Teil 1
-            for i in range(a + 1, e):
+        for i in range(a + 1, e):   # die Reihe nur in Teil 1, der Nachlauf nur in Teil 2
+            if teil != ("1" if i < b else teil_nachlauf(anzahl)):
                 s = z[i].strip()
                 if s and not s.startswith("#") and not s.startswith(":") and not s.startswith(GERUEST) and HINTEN not in s:
-                    z[i] = re.match(r"\s*", z[i]).group(0) + ":   # pruefsatz Reihe in Teil 1"
+                    z[i] = re.match(r"\s*", z[i]).group(0) + ":   # pruefsatz %s" % ("Reihe in Teil 1" if i < b else "Nachlauf in Teil " + teil_nachlauf(anzahl))
     ein = re.match(r"\s*", z[a]).group(0)
     z[a] += "; touch %s/los" % los
     z[b] = (ein + 'echo "PRUEFSATZ Reihe bis hier nach $SECONDS s"; while [ ! -e %s/fertig ]; do sleep 2; done; cat %s/ausgabe.txt\n'
             % (los, los) + z[b])
+    if e < len(z):
+        z[b] += "\n" + ein + "NACHLAUF=$SECONDS"
+        z[e] = ein + 'echo "PRUEFSATZ Nachlauf $((SECONDS-NACHLAUF)) s"\n' + z[e]
     return "\n".join(z), satz, los
 
 
@@ -210,17 +223,23 @@ def nur_melden(pfad: str) -> int:
 
 
 def dauer_aus_logs(logs) -> int:
-    """pruefsatz_dauer.json aus Logs von Läufen (gh api …/jobs/<id>/logs) neu schreiben; spätere Logs überschreiben frühere."""
+    """pruefsatz_dauer.json aus Logs von Läufen (gh api …/jobs/<id>/logs) neu schreiben, je Test der Median der Logs."""
     d = json.load(open(DAUER, encoding="utf-8")) if os.path.exists(DAUER) else {}
+    neu = {}
     for log in logs:
         text = open(log, encoding="utf-8", errors="replace").read()
         for name, s in re.findall(r"── PRUEFSATZ (\S+) Exit \d+ nach (\d+) s", text):
-            d[name] = int(s)
+            neu.setdefault(name, []).append(int(s))
         for name, s in re.findall(r"NEBENHER (\S+) Ende \d+ nach (\d+) s", text):
-            d[name] = int(s)
+            neu.setdefault(name, []).append(int(s))
         if re.search(r"PRUEFSATZ Teil \S+ von \d+: .*Reihe hier", text):   # nur der Teil mit der Reihe
             for s in re.findall(r"PRUEFSATZ Reihe bis hier nach (\d+) s", text):
-                d[REIHE] = int(s)
+                neu.setdefault(REIHE, []).append(int(s))
+        m = re.search(r"PRUEFSATZ Teil (\S+) von (\d+): ", text)
+        if m and m.group(1) in ("alle", teil_nachlauf(int(m.group(2)))):   # nur der Teil mit dem Nachlauf
+            for s in re.findall(r"PRUEFSATZ Nachlauf (\d+) s", text):
+                neu.setdefault(NACHLAUF, []).append(int(s))
+    d.update({n: round(statistics.median(w)) for n, w in neu.items()})
     open(DAUER, "w", encoding="utf-8").write(json.dumps(dict(sorted(d.items())), indent=0, ensure_ascii=False) + "\n")
     print("pruefsatz_dauer.json: %d Einträge" % len(d))
     return 0
