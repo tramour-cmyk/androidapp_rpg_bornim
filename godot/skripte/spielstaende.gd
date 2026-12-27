@@ -743,7 +743,15 @@ static func zeile_mit_pfeil(text: String, tat: Callable, farbe := Stil.TEXT) -> 
 
 # eine Flaeche zum Antippen ueber die ganze Breite (wie Rastfeld._tippbar): gedrueckt der erhabene Grund, ausgeloest beim Loslassen darauf
 # 785.20 (alt jeder PixelButton klickt, Theme.kt 293; LocalClick 35 %): klick = false für abgeschaltete Knöpfe
-static func tippbar(inhalt: Control, was: Callable, klick := true) -> PanelContainer:
+# Gemini 27.12. (Rückschritt gegen Chef 27.12. „damit man sieht, dass man es gedrückt hat“): baut der Tipp das Menü neu (Einstellzeile
+# schaltet weiter, Auswahlseite der Grafik), ist die getippte Zeile sofort weg und mit ihr das Hellsein. Wie Zeichenknopf.getippt:
+# eine Zeile mit [schluessel] merkt sich Schlüssel, Ort und Ende der Tippzeit; die neu gebaute Zeile mit demselben Schlüssel am selben
+# Ort bleibt hell, bis gedrueckt_ms um sind
+static var getippt := ""
+static var getippt_ort := Vector2.INF
+static var getippt_bis := 0
+
+static func tippbar(inhalt: Control, was: Callable, klick := true, schluessel := "") -> PanelContainer:
 	var p := PanelContainer.new()
 	var leer := StyleBoxEmpty.new()
 	# Chef 27.12. („wenn der mal die Farbe ändern würde, damit man weiß, dass man ihn erwischt hat“): gedrückt wird auch die Schrift
@@ -760,6 +768,22 @@ static func tippbar(inhalt: Control, was: Callable, klick := true) -> PanelConta
 	p.add_child(inhalt)
 	var ab := [Vector2.INF]
 	var druck := [0]     # zählt jedes Drücken: der Zeitgeber eines früheren Tipps löscht das Hellsein eines späteren nicht (Gemini 27.12.)
+	if klick and schluessel != "" and getippt == schluessel and Time.get_ticks_msec() < getippt_bis:
+		# eben getippt und neu gebaut: jedes Bild prüfen (der Ort steht erst nach dem Legen und dem Zurückrollen fest), hell solange
+		# die Tippzeit läuft und die Zeile dort steht, wo die getippte stand
+		var takt := [Callable()]
+		takt[0] = func() -> void:
+			if not is_instance_valid(p) or not p.is_inside_tree() or druck[0] > 0 or getippt != schluessel or Time.get_ticks_msec() >= getippt_bis:
+				if is_instance_valid(p):
+					if druck[0] == 0: ruhe.call()
+					if p.is_inside_tree(): p.get_tree().process_frame.disconnect(takt[0])
+				return
+			if p.global_position.distance_to(getippt_ort) <= p.size.y:
+				p.add_theme_stylebox_override("panel", gedrueckt)
+				inhalt.modulate = heller
+			else: ruhe.call()
+		p.tree_entered.connect(func(): p.get_tree().process_frame.connect(takt[0]), CONNECT_ONE_SHOT)
+		p.tree_exiting.connect(func(): if p.get_tree().process_frame.is_connected(takt[0]): p.get_tree().process_frame.disconnect(takt[0]))
 	p.gui_input.connect(func(e: InputEvent):
 		if not tipp(e): return
 		if e.pressed:
@@ -775,6 +799,10 @@ static func tippbar(inhalt: Control, was: Callable, klick := true) -> PanelConta
 				if k: k.effekt("click", 0.35)
 				if klick and p.is_inside_tree():     # bleibt hell, bis gedrueckt_ms um sind (oder der Knopf verschwindet)
 					var nr: int = druck[0]
+					if schluessel != "":
+						getippt = schluessel
+						getippt_ort = p.global_position
+						getippt_bis = Time.get_ticks_msec() + int(rm.get("gedrueckt_ms", 0))
 					p.get_tree().create_timer(float(rm.get("gedrueckt_ms", 0)) / 1000.0).timeout.connect(func(): if is_instance_valid(p) and nr == druck[0]: ruhe.call())
 				else: ruhe.call()
 				was.call()
@@ -827,7 +855,8 @@ static func einstell_zeile(wort: String, wert, art: String, tat: Callable, lang 
 	w.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(w)
 	if wert != null and String(wert) != "":
-		var v := Stil.zeile(String(wert).to_upper(), 14, Stil.GOLD, 3.0) if art == TAT else Stil.zeile(String(wert), 15, Stil.BRIGHT if an else Stil.DIM, 0.0, false, true)
+		# Bello 27.12., 22:20: der Wert steht immer hell, auch „Aus“ (wie beim Regler; matt heißt gesperrt), nur das Zeichen wird matt
+		var v := Stil.zeile(String(wert).to_upper(), 14, Stil.GOLD, 3.0) if art == TAT else Stil.zeile(String(wert), 15, Stil.BRIGHT, 0.0, false, true)
 		v.name = "Wert"
 		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -839,7 +868,7 @@ static func einstell_zeile(wort: String, wert, art: String, tat: Callable, lang 
 	var druck := [0, false, Vector2.INF]     # Zähler der Berührungen, Finger liegt auf, wo er aufsetzte
 	var zeile := tippbar(h, func():
 		if gehalten[0]: return               # das Loslassen nach dem Halten tut nichts
-		tat.call())
+		tat.call(), true, "einstell:" + wort)
 	zeile.set_meta("einstell", {"wort": wort, "wert": "" if wert == null else String(wert), "art": art, "erklaerung": erklaerung, "tat": tat, "lang": lang, "an": an})
 	zeile.gui_input.connect(func(e: InputEvent):
 		if tipp(e):
@@ -915,7 +944,7 @@ static func grafik_schirm(eltern: Node, satz: String, zurueck: Callable) -> Dict
 			h.add_child(haken)
 			var z := tippbar(h, func():
 				Grafik.waehle(eltern.get_tree(), w)
-				baue[0].call())
+				baue[0].call(), true, "grafik:" + w)
 			z.set_meta("grafik_wahl", w)
 			z.set_meta("gewaehlt", gewaehlt)
 			v.add_child(z)

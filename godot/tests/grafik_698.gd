@@ -104,6 +104,12 @@ func _lauf() -> void:
 			break
 		for i in 3: await process_frame
 		pruefe("Auswahl: Hoch gewählt", Grafik.wahl == "hoch", Grafik.wahl)
+		# Gemini 27.12. (c): die schon gewählte Stufe noch einmal antippen lädt nichts neu
+		var nl: bool = Grafik.neu_laden
+		Grafik.neu_laden = false
+		Grafik.waehle(self, "hoch")
+		pruefe("die gewählte Stufe erneut antippen lädt nicht neu", not Grafik.neu_laden and Grafik.wahl == "hoch")
+		Grafik.neu_laden = nl
 		pruefe("Zurück nimmt die Auswahlseite", Zurueck.taste(self))
 		for i in 3: await process_frame
 	zk = _zeichen(m, "Grafik")

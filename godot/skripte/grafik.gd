@@ -111,7 +111,7 @@ static func weiter(tree: SceneTree) -> void:
 ## eine Wahl aus WAHL setzen (Auswahlseite der Grafik, Spielstaende.grafik_schirm); gilt wie beim Weiterschalten
 static func waehle(tree: SceneTree, w: String) -> void:
 	lade()
-	if not WAHL.has(w): return
+	if not WAHL.has(w) or w == wahl: return     # Gemini 27.12.: die schon gewählte Stufe noch einmal antippen lädt nichts neu
 	neu_laden = true
 	wahl = w
 	gesenkt = false

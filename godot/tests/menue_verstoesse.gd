@@ -145,6 +145,8 @@ func _grafik_zeile() -> void:
 		maus.call(false)
 		for i in 3: await process_frame
 		pruefe(Grafik.name_wahl(true) == wert, "(S) Antippen der Grafik-Zeile schaltet weiter statt die Auswahl zu öffnen")
+		# Gemini 27.12. (Testlücke): der Erklärkasten ist nach dem Tipp weg
+		pruefe(hm.find_children("Schatten", "TextureRect", true, false).filter(func(n: Node) -> bool: return not n.is_queued_for_deletion()).is_empty(), "(5) nach dem Antippen steht die Erklärung noch")
 		var gs := hm.find_child("GrafikSchirm", true, false) as Control
 		pruefe(gs != null, "(S) Antippen der Grafik-Zeile öffnet die Auswahlseite nicht")
 		if gs != null:
@@ -168,6 +170,14 @@ func _grafik_zeile() -> void:
 				pruefe(Grafik.wahl == zw, "(S) Auswahlseite: Antippen von „%s“ wählt nicht (Wahl %s)" % [zw, Grafik.wahl])
 				var hell: Array = gs.find_children("*", "PanelContainer", true, false).filter(func(n: Node) -> bool: return n.has_meta("grafik_wahl") and bool(n.get_meta("gewaehlt")) and not n.is_queued_for_deletion())
 				pruefe(hell.size() == 1 and String(hell[0].get_meta("grafik_wahl")) == zw, "(S) Auswahlseite: die neue Wahl ist nicht als gewählt gezeigt")
+				# Gemini 27.12. (b): die getippte Zeile bleibt über den Neubau der Auswahl hell (Chef 27.12. zur Rückmeldung)
+				pruefe(hell.size() == 1 and ((hell[0] as Control).get_theme_stylebox("panel") as StyleBoxFlat) != null, "(S) Auswahlseite: die getippte Zeile bleibt nach dem Neubau nicht hell")
+				# Gemini 27.12. (Testlücke): „Zurück“ zeigt die neue Wahl in der Zeile der Startseite
+				pruefe(Zurueck.taste(self), "(S) „Zurück“ nimmt die Auswahlseite nicht")
+				for i in 3: await process_frame
+				var neu: Array = hm.find_children("GrafikZeile", "PanelContainer", true, false).filter(func(n: Node) -> bool: return not n.is_queued_for_deletion())
+				var nw := (neu[0] as Control).find_child("Wert", true, false) as Label if neu.size() == 1 else null
+				pruefe(nw != null and nw.text == Grafik.name_wahl(true) and nw.text == String(Grafik.NAMEN[zw][0]), "(S) nach „Zurück“ zeigt die Grafik-Zeile die neue Wahl nicht (%s)" % (nw.text if nw else "Zeile fehlt"))
 		while Grafik.name_wahl(true) != wert: Grafik.weiter(self)     # zurück auf die Wahl von vorher
 	hm.queue_free()
 	await process_frame
@@ -249,7 +259,24 @@ func _ein_stil() -> void:
 		pruefe(Bedienung.blut == (blut_alt + 1) % 3, "(S) Antippen schaltet „Blut“ nicht sofort weiter (%d nach %d)" % [Bedienung.blut, blut_alt])
 		var neu_: Control = finde.call("Blut")
 		pruefe(neu_ != null and String(neu_.get_meta("einstell")["wert"]) == ["Aus", "Dezent", "Deutlich"][Bedienung.blut], "(S) die Zeile „Blut“ zeigt den neuen Wert nicht")
+		# Gemini 27.12. (b): das Menü baut nach dem Tipp neu; die neue Zeile am selben Ort bleibt hell, bis gedrueckt_ms um sind (Chef
+		# 27.12.: „damit man sieht, dass man es gedrückt hat“; wie beim Zeichenknopf), danach ruht sie
+		pruefe(neu_ != null and neu_ != blut and (neu_.get_theme_stylebox("panel") as StyleBoxFlat) != null, "(S) die getippte Zeile „Blut“ bleibt nach dem Neubau nicht hell")
+		var andere: Control = finde.call("Tempo")
+		pruefe(andere != null and (andere.get_theme_stylebox("panel") as StyleBoxFlat) == null, "(S) eine nicht getippte Zeile ist hell")
+		await create_timer(float(Zeichenknopf.rueckmeldung().get("gedrueckt_ms", 0)) / 1000.0 + 0.2).timeout
+		neu_ = finde.call("Blut")
+		pruefe(neu_ != null and (neu_.get_theme_stylebox("panel") as StyleBoxFlat) == null, "(S) die getippte Zeile „Blut“ ruht nach der Tippzeit nicht")
+		# Bello 27.12., 22:20: der Wert „Aus“ steht hell wie beim Regler (matt heißt gesperrt), nur das Zeichen links wird matt
+		Bedienung.blut = 0
+		m.baue()
+		for i in 3: await process_frame
+		var aus: Control = finde.call("Blut")
+		var aw := aus.find_child("Wert", true, false) as Label if aus else null
+		pruefe(aw != null and aw.text == "Aus" and aw.get_theme_color("font_color") == Stil.BRIGHT and not bool(aus.get_meta("einstell")["an"]), "(S) der Wert „Aus“ steht nicht hell")
 		Bedienung.blut = blut_alt; Bedienung.speichere()
+		m.baue()
+		for i in 3: await process_frame
 	# Grafik hat vier Werte: Antippen öffnet die Auswahlseite, schaltet nicht weiter
 	var wahl_alt: String = Grafik.wahl
 	var grafik: Control = finde.call("Grafik")

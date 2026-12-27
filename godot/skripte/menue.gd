@@ -2065,8 +2065,9 @@ func tippe_fach(platz: String) -> void:
 # Wischen, Aktion; Karte, Schritte). Antippen wechselt, Gedrueckthalten erklaert (erklaere_zeichen); Regler fuer Klang und
 # Licht bleiben; unten Schritte und Siege, Geraet. Die MARS-Probe (alt „M“) folgt mit ihrem Schirm (Jerry).
 # 698: Erklärung des Zeichens „Grafik“ ([1370.grafik.satz], STORY-MENUE.md)
-const GRAFIK_SATZ := ["Wie viel das Handy zeichnet. Antippen wechselt: Automatisch, Hoch, Mittel, Niedrig. Automatisch geht eine Stufe herunter, wenn es ruckelt, und nie von selbst herauf. Niedrig spart an Schatten, Schärfe und Effekten; Schrift und Tuschelinie bleiben, wie sie sind. Gras und Effekte wechseln erst beim nächsten Ortswechsel oder Kampf.",
-	"How much the phone draws. Tap to change: automatic, high, medium, low. Automatic steps down one level when the game stutters and never steps back up on its own. Low cuts back on shadows, sharpness and effects; text and the ink line stay as they are. Grass and effects change the next time you enter a place or a fight."]
+# Chef 27.12. (Daumen auf Telegram): ohne den Halbsatz „Antippen wechselt: …“, seit die Grafik eine Auswahlseite hat
+const GRAFIK_SATZ := ["Wie viel das Handy zeichnet. Automatisch geht eine Stufe herunter, wenn es ruckelt, und nie von selbst herauf. Niedrig spart an Schatten, Schärfe und Effekten; Schrift und Tuschelinie bleiben, wie sie sind. Gras und Effekte wechseln erst beim nächsten Ortswechsel oder Kampf.",
+	"How much the phone draws. Automatic steps down one level when the game stutters and never steps back up on its own. Low cuts back on shadows, sharpness and effects; text and the ink line stay as they are. Grass and effects change the next time you enter a place or a fight."]
 
 func system() -> void:
 	var de := Sprache.aktiv() == "de"

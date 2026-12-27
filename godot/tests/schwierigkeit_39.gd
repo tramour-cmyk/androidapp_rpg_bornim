@@ -224,7 +224,13 @@ func _lauf() -> void:
 		var zn: Dictionary = knopf[0]
 		pruefe(String(zn.wert) == Sprache.t(tx["stufen"][vor]), "Zeichen zeigt die Stufe „%s“" % Sprache.t(tx["stufen"][vor]))
 		pruefe(zn.erklaerung.contains(_satz(vor)) and zn.erklaerung.contains(Sprache.t(tx["immer"])), "Gedrückthalten erklärt die Stufe und nennt [39.2.immer]")
-		zn.tat.call()
+		# Gemini 27.12. (d): der echte Tipp auf die Zeile, nicht der Aufruf an ihr vorbei
+		var zeile_: Control = Spielstaende.einstell_zeilen(menue.inhalt).filter(func(n): return n.get_meta("einstell").wort == name_)[0]
+		for druck in [true, false]:
+			var e := InputEventMouseButton.new()
+			e.button_index = MOUSE_BUTTON_LEFT; e.pressed = druck
+			e.position = zeile_.size / 2; e.global_position = zeile_.global_position + e.position
+			zeile_.gui_input.emit(e)
 		for i in 3: await process_frame
 		var danach := String(reihe[(reihe.find(vor) + 1) % reihe.size()])
 		pruefe(zsys.schwierigkeit_stufe() == danach, "Antippen stellt weiter auf %s" % danach)
