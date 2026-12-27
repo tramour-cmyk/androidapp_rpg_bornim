@@ -3913,9 +3913,15 @@ func _hieb(other, weiter := 0.0, nm := "Hieb") -> int:
 	tween.tween_callback(func():
 		gang = "hieb"
 		if oben and ausholer != null and ausholer.an:
-			_play("Hieb", 0.0)
+			# Ruhe 1 (M6): Unterkörper blendet über hieb_blende_s in Hieb; Aushol-Schicht führt den Oberkörper dabei exakt auf Hieb@t weiter
+			var ao_reg: Dictionary = _ruhe_regel().get("ausholen_uebergang", {})
+			var hieb_bl: float = float(ao_reg["hieb_blende_s"]) if not ao_reg.is_empty() else 0.0
+			_play("Hieb", hieb_bl)
 			anim.seek(t0, true)
-			ausholer.aus_sofort()
+			if hieb_bl > 0.0:
+				ausholer.aus_folge(hieb_bl * maxf(Engine.time_scale, 1.0))
+			else:
+				ausholer.aus_sofort()
 			schlag_kommt = false
 		else:
 			_play(nm, 0.08))
@@ -5000,9 +5006,15 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	tween.tween_callback(func() -> void:
 		gang = "hieb"
 		if oben and ausholer != null and ausholer.an:
-			_play("Hieb", 0.0)
+			# Ruhe 1 (M6): Unterkörper blendet über hieb_blende_s in Hieb; Aushol-Schicht führt den Oberkörper dabei exakt auf Hieb@t weiter
+			var ao_reg: Dictionary = _ruhe_regel().get("ausholen_uebergang", {})
+			var hieb_bl: float = float(ao_reg["hieb_blende_s"]) if not ao_reg.is_empty() else 0.0
+			_play("Hieb", hieb_bl)
 			anim.seek(t0, true)
-			ausholer.aus_sofort()
+			if hieb_bl > 0.0:
+				ausholer.aus_folge(hieb_bl * maxf(Engine.time_scale, 1.0))
+			else:
+				ausholer.aus_sofort()
 			schlag_kommt = false
 		else:
 			if ausgeholt() and nm_a in ["Hieb2", "Hieb3", "Stich"]:     # (10) er hielt die Waffe zum Hieb oben, schlägt aber enger zu
@@ -6160,7 +6172,7 @@ func _schichten_schluessel(sk: Skeleton3D) -> Array:
 	var sh: Variant = stoss_hoehe
 	var sh_st: Array = [bool(sh.active), cur_nm, float(anim.current_animation_position) if anim != null and (sh.regel.get("profile", {}) as Dictionary).has(cur_nm) else 0.0] if sh != null else []
 	var ao: Variant = ausholer
-	var a_st: Array = [bool(ao.active), bool(ao.an), float(ao.gewicht), float(ao.phase), bool(ao.fest)] if ao != null else []
+	var a_st: Array = [bool(ao.active), bool(ao.an), float(ao.gewicht), float(ao.phase), bool(ao.fest), float(ao.folge_rest()), float(anim.current_animation_position) if anim != null and float(ao.folge_rest()) > 0.0 else 0.0] if ao != null else []
 	var nk: Variant = neck
 	var n_st: Array = [bool(nk.active), bool(nk.fest), float(nk.want) if not is_nan(float(nk.want)) else 0.0, float(nk.now), float(nk.fest_g), float(nk.tief_grad), float(nk.tief_jetzt)] if nk != null else []
 	var kd: Variant = _kopf_dreher
@@ -8054,7 +8066,7 @@ func _stopp_bild(dt: float) -> void:
 	if _stopp["phase"] == "suche":
 		if _stopp["uhr"] > float(r["bis_s"]):
 			_stopp_ende()
-		elif _stopp["uhr"] >= float(r["ab_s"]) and String(anim.current_animation) == schlag_name:
+		elif _stopp["uhr"] >= float(r["ab_s"]) and String(anim.current_animation) == schlag_name and (ausholer == null or float(ausholer.folge_rest()) <= 0.0):
 			_stopp_suche(dt, r)
 			_blut_vorbei()
 		else:
