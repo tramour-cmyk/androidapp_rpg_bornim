@@ -2146,6 +2146,9 @@ var _sync_v := 0.0     # 438: Tempo des Rumpfs im letzten Bild (m/s)
 func _schritt_sync(dt: float) -> void:
 	if anim == null or weg.is_empty() or down or dt <= 0.0 or kampfort is Streuner.Stub:
 		return
+	# Ruhe 2 (M8): laufende Rückzugsrampe im Waffen-Stopp oder verlangsamten Treffer-Halt nicht überschreiben
+	if String(_stopp.get("phase", "")) == "zurueck" or _ziel_halt_n > 0:
+		return
 	var sync_reg: Dictionary = _ruhe_regel().get("schritt_sync", {})
 	if sync_reg.is_empty():
 		return
@@ -7679,6 +7682,7 @@ static func _ruhe_regel() -> Dictionary:
 const WAFFEN_STOPP := "res://regeln/waffen_stopp.json"
 static var waffen_stopp_regel: Dictionary = {}
 var _stopp := {}
+var _ziel_halt_n := 0                  # Ruhe 2 (M8): verhindert Reset von speed_scale in _schritt_sync während Treffer-Halt
 var _kontakt_cb: Array[Callable] = []
 var _blut_cb: Array[Callable] = []     # Auftrag 34: Blut an der Stelle und im Bild der Berührung (blut_rufen)
 var _schwung_cb := Callable()          # Klang des Schwungs nach der Bewegung des Schlags (schwung_rufen)
@@ -8018,12 +8022,23 @@ static func _stopp_zwischen(a: Array, b: Array, g: float, v := Vector3.ZERO) -> 
 
 
 ## das Ziel steht mit, solange die Waffe an ihm hält (sonst bewegt es sich in sie hinein: Grak 21.12., 4 auf 9 cm)
+## Ruhe 2 (M8): bei Treffer/SS_GetHit* läuft die Bewegung verlangsamt (ziel_halt.treffer_tempo) statt hart auf t=0,00 einzufrieren
 func _ziel_halt() -> void:
+	if String(_stopp.get("ziel_halt", "")) != "":
+		return
 	var z: Variant = _stopp["ziel"]
 	if not z.down and z.anim != null and z.anim.is_playing():
-		_stopp["ziel_halt"] = String(z.anim.current_animation)
+		var anm: String = String(z.anim.current_animation)
+		_stopp["ziel_halt"] = anm
+		var zh: Dictionary = _ruhe_regel().get("ziel_halt", {})
+		var treffer_clip: bool = anm in ["Treffer", "Treffer2"] or anm.begins_with("SS_GetHit")
+		if treffer_clip and zh.has("treffer_tempo") and float(zh["treffer_tempo"]) > 0.0:
+			_stopp["ziel_halt_speed"] = float(z.anim.speed_scale)
+			z._ziel_halt_n += 1
+			z.anim.speed_scale = float(zh["treffer_tempo"])
+			return
 		z.anim.pause()
-		if String(_stopp["ziel_halt"]).begins_with("Drehen") and z.tween != null and z.tween.is_running():
+		if anm.begins_with("Drehen") and z.tween != null and z.tween.is_running():
 			_stopp["ziel_tween"] = z.tween
 			z.tween.pause()
 
@@ -8035,9 +8050,17 @@ func _ziel_weiter() -> void:
 		return
 	_stopp["ziel_halt"] = ""
 	var z: Variant = _stopp["ziel"]
+	var hat_spd: bool = _stopp.has("ziel_halt_speed")
+	var alt_spd: float = float(_stopp.get("ziel_halt_speed", 1.0))
+	_stopp.erase("ziel_halt_speed")
 	var zt: Variant = _stopp.get("ziel_tween", null)
 	_stopp["ziel_tween"] = null
-	if is_instance_valid(z) and not z.down and z.anim != null and not z.anim.is_playing() and String(z.anim.assigned_animation) == nm:
+	if hat_spd:
+		if is_instance_valid(z):
+			z._ziel_halt_n = maxi(0, int(z._ziel_halt_n) - 1)
+		if is_instance_valid(z) and not z.down and z.anim != null:
+			z.anim.speed_scale = alt_spd
+	elif is_instance_valid(z) and not z.down and z.anim != null and not z.anim.is_playing() and String(z.anim.assigned_animation) == nm:
 		z.anim.play()
 	if zt is Tween and (zt as Tween).is_valid() and not (zt as Tween).is_running() and is_instance_valid(z) and not z.down:
 		(zt as Tween).play()
@@ -8049,6 +8072,8 @@ func _stopp_ende() -> void:
 	_blut_cb.clear()
 	_kontakt_feuern()
 	_ziel_weiter()
+	if _stopp.has("basis_speed") and anim != null:
+		anim.speed_scale = float(_stopp["basis_speed"])
 	_stopp = {}
 
 
@@ -8087,12 +8112,26 @@ func _stopp_bild(dt: float) -> void:
 		_stopp_frei(r)
 		return
 	if _stopp["rest"] > 0.0:
+		if _stopp["phase"] == "zurueck" and _stopp.has("zurueck_rampe_s"):
+			var rampe_s: float = float(_stopp["zurueck_rampe_s"])
+			var vergangen: float = float(_stopp["zurueck_gesamt"]) - float(_stopp["rest"])
+			var t_r: float = clampf(vergangen / rampe_s, 0.0, 1.0) if rampe_s > 0.0 else 1.0
+			var f_r: float = t_r * t_r * (3.0 - 2.0 * t_r)
+			anim.speed_scale = float(_stopp["basis_speed"]) * f_r
 		return
 	if _stopp["phase"] == "halt":
 		_ziel_weiter()
+		var zh_r: Dictionary = _ruhe_regel().get("ziel_halt", {})
+		var rampe_wand_s: float = float(zh_r.get("zurueck_rampe_s", 0.0)) * maxf(Engine.time_scale, 1.0)
+		var gesamt_s: float = float(r["zurueck_s"])
+		_stopp["basis_speed"] = float(anim.speed_scale)
 		anim.play(schlag_name, -1.0, -float(tempo.get(schlag_name, 1.0)) * float(r["tempo"]))
+		if rampe_wand_s > 0.0:
+			_stopp["zurueck_gesamt"] = gesamt_s
+			_stopp["zurueck_rampe_s"] = rampe_wand_s
+			anim.speed_scale = 0.0
 		_stopp["phase"] = "zurueck"
-		_stopp["rest"] = float(r["zurueck_s"])
+		_stopp["rest"] = gesamt_s
 	else:
 		_stopp_ende()
 		_idle()
