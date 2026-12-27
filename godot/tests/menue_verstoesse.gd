@@ -2,8 +2,8 @@ extends SceneTree
 # Klare Verstöße gegen docs/DESIGN-STIL.md in den Menüs (Bello 27.12., 17:24; Prüfung C:\Bornim\ergebnisse\menue_seiten\pruefung-27-12.md):
 # (7) Spielstände: die Zeile „Kapitel … · Ziel“ steht gerade (schräg nur für erzählten Text, L:206; Chef 27.12. über Bello: Kursives
 #     liest er schlecht) und nicht in GOLD (L:212: GOLD für Titel, Nebenwahl, Raute; kleine Angaben in ANGABE).
-# (5) Einstellungen im Hauptmenü: die Grafik-Wahl ist ein Zeichen wie im Menü „System“ (Antippen wechselt, Gedrückthalten erklärt im
-#     Erklärkasten); kein Knopf mit Rahmen (L:190 „Kein Rahmen“), der Absatz steht nicht mehr auf der Seite (L:164 „Erklärung nur,
+# (5) Einstellungen im Hauptmenü: die Grafik-Wahl ist eine antippbare Zeile (L:181: ganze Breite, 48 dp, Zeichen links, „›“ rechts,
+#     gedrückt dunkel), Antippen wechselt, Gedrückthalten erklärt im Erklärkasten wie im Menü „System“; kein Knopf mit Rahmen (L:190 „Kein Rahmen“), der Absatz steht nicht mehr auf der Seite (L:164 „Erklärung nur,
 #     wenn der Spieler sie aufruft“).
 # Ohne Bild. Aufruf: im Ordner godot mit -s res://tests/menue_verstoesse.gd -> „MENUEVERSTOESSE n Fehler“
 
@@ -59,15 +59,33 @@ func _grafik_zeile() -> void:
 		var sb := b.get_theme_stylebox("normal") as StyleBoxFlat
 		return b.is_visible_in_tree() and b.text == wert.to_upper() and sb != null and sb.border_width_top > 0)
 	pruefe(gerahmt.is_empty(), "(5) Knopf „%s“ mit Rahmen" % wert.to_upper())
-	var zk: Array = hm.find_children("*", "Zeichenknopf", true, false).filter(func(k: Zeichenknopf) -> bool: return k.zeichen == "GFX" and k.is_visible_in_tree())
-	pruefe(zk.size() == 1, "(5) genau ein Grafik-Zeichen auf der Seite (%d)" % zk.size())
-	if zk.size() == 1:
-		var k: Zeichenknopf = zk[0]
-		pruefe(String(k.wert) == wert, "(5) das Zeichen zeigt die Wahl: „%s“ statt „%s“" % [k.wert, wert])
-		pruefe(k.erklaerung == satz, "(5) Gedrückthalten erklärt mit dem Satz der Grafik")
-		k.lang.call(k.wort, k.erklaerung)     # Gedrückthalten
-		for i in 2: await process_frame
+	var zeile := hm.find_child("GrafikZeile", true, false) as Control
+	pruefe(zeile != null, "(5) die antippbare Grafik-Zeile fehlt")
+	if zeile != null:
+		var dp: float = AktionsKnopf.DP
+		var eltern := zeile.get_parent() as Control
+		pruefe(zeile.size.y >= 48 * dp - 0.5, "(5) Zeile niedriger als 48 dp: %.1f dp" % (zeile.size.y / dp))
+		pruefe(absf(zeile.size.x - eltern.size.x) < 1.0, "(5) Zeile nicht über die ganze Breite: %.0f von %.0f" % [zeile.size.x, eltern.size.x])
+		var wahl := zeile.find_child("Wahl", true, false) as Label
+		pruefe(wahl != null and wahl.text == wert and wahl.get_theme_color("font_color") == Stil.BRIGHT, "(5) die Zeile zeigt die Wahl nicht hell")
+		var inhalt := zeile.get_child(0)
+		pruefe(inhalt.get_child_count() == 3 and inhalt.get_child(0).get_signal_connection_list("draw").size() == 1, "(5) Zeichen links, Wahl, „›“ rechts erwartet")
+		var mitte := zeile.size / 2
+		var maus := func(gedrueckt: bool) -> void:
+			var e := InputEventMouseButton.new()
+			e.button_index = MOUSE_BUTTON_LEFT
+			e.pressed = gedrueckt
+			e.position = mitte
+			e.global_position = zeile.global_position + mitte
+			zeile.gui_input.emit(e)
+		# Gedrückthalten erklärt und wechselt nicht
+		maus.call(true)
+		pruefe((zeile.get_theme_stylebox("panel") as StyleBoxFlat) != null, "(5) gedrückt wird die Zeile nicht dunkel")
+		await create_timer(Zeichenknopf.HALTEN + 0.2).timeout
 		pruefe(not _labels(hm).filter(func(l: Label) -> bool: return l.text.replace("\u00a0", " ") == satz.replace("\u00a0", " ")).is_empty(), "(5) Gedrückthalten zeigt den Satz nicht")
+		maus.call(false)
+		for i in 2: await process_frame
+		pruefe(Grafik.name_wahl(true) == wert, "(5) das Loslassen nach dem Halten wechselt die Wahl")
 		# die Erklärung verdeckt den Rückweg nicht (Chef 23.12., Mangel 1 im Spielmenü; hier dieselbe Regel)
 		var zurueck: Array = hm.find_children("*", "Label", true, false).filter(func(l: Label) -> bool: return l.is_visible_in_tree() and l.text == Sprache.u("back").to_upper())
 		var kasten: Array = hm.find_children("Schatten", "TextureRect", true, false)
@@ -75,13 +93,14 @@ func _grafik_zeile() -> void:
 		if zurueck.size() == 1 and kasten.size() == 1:
 			var kr: Rect2 = (kasten[0].get_parent() as Control).get_global_rect()
 			pruefe(not kr.intersects((zurueck[0] as Control).get_global_rect()), "(5) die Erklärung verdeckt „‹ ZURÜCK“")
-		k.tat.call()                          # Antippen
+		# Antippen wechselt und schließt die Erklärung
+		maus.call(true)
+		maus.call(false)
 		for i in 3: await process_frame
 		var danach := Grafik.name_wahl(true)
 		pruefe(danach != wert, "(5) Antippen wechselt die Wahl nicht")
+		pruefe(wahl != null and wahl.text == danach, "(5) nach dem Antippen zeigt die Zeile die neue Wahl „%s“ nicht" % danach)
 		pruefe(_labels(hm).filter(func(l: Label) -> bool: return l.text.replace("\u00a0", " ") == satz.replace("\u00a0", " ")).is_empty(), "(5) nach dem Antippen steht die Erklärung noch")
-		var neu: Array = hm.find_children("*", "Zeichenknopf", true, false).filter(func(x: Zeichenknopf) -> bool: return x.zeichen == "GFX" and x.is_visible_in_tree() and not x.is_queued_for_deletion())
-		pruefe(neu.size() == 1 and String((neu[0] as Zeichenknopf).wert) == danach, "(5) nach dem Antippen zeigt das Zeichen die neue Wahl „%s“ nicht" % danach)
 		while Grafik.name_wahl(true) != wert: Grafik.weiter(self)     # zurück auf die Wahl von vorher
 	hm.queue_free()
 	await process_frame
