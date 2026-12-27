@@ -2,7 +2,8 @@ class_name Gasthausleben
 extends Node3D
 # Gasthaus-Katze (docs/LISTE-ABGLEICH-ALT.md „Gasthaus“): die rote Katze aus figuren/gasthaus_katze.bin (glTF-Binärdatei; als .bin, damit sie roh ins Paket kommt, Chef 25.12. „Keine Katze“)
 # schlaeft nacheinander an den in figuren/katze-info.json hinterlegten Plaetzen (Kamin, Fass, Raummitte),
-# wacht auf, streckt sich, geht ueber begehbare Kacheln um Tresen und Tische zum naechsten Platz,
+# wacht auf, streckt sich, geht ueber begehbare Kacheln um Tresen und Tische zum naechsten Platz (Ecken im Bogen, Chef 27.12.
+# zu Testbuild 334.3: „Ösugwege sehr eckig“; sie geht nur, wohin sie schaut),
 # setzt sich hin und legt sich neu. Alle Zahlen kommen ausschliesslich aus katze-info.json.
 
 const DATEI := "res://figuren/gasthaus_katze.bin"
@@ -11,8 +12,8 @@ const CLIPS: Array[String] = ["Stehen", "Gehen", "Hinsetzen", "Sitzen", "Putzen"
 const SCHLEIFEN: Array[String] = ["Stehen", "Gehen", "Sitzen", "Schlafen"]
 const EINMAL_CLIPS: Array[String] = ["Hinsetzen", "Putzen", "Hinlegen", "Aufstehen", "Strecken"]
 const PFLICHT_FELDER: Array[String] = [
-	"tier", "plaetze", "blick_plaetze", "gehen_m_je_s", "gehen_faktor",
-	"dreh_rad_je_s", "schritt_blende_s", "nacht_fuellung", "warte_blockiert_s",
+	"tier", "plaetze", "sperr_kacheln", "blick_plaetze", "gehen_m_je_s", "gehen_faktor",
+	"dreh_rad_je_s", "laufrichtung_max_grad", "schritt_blende_s", "nacht_fuellung", "warte_blockiert_s",
 	"atem_seed", "schlaf_s", "sitz_s", "putz_s", "putz_chance", "tiefster_punkt_m"
 ]
 
@@ -28,11 +29,15 @@ var mats: Array = []
 var zufall := RandomNumberGenerator.new()
 
 var plaetze: Array[Vector2i] = []
+var sperr_kacheln: Array[Vector2i] = []   # begehbar, aber nicht fuer die Katze (Hocker)
 var blick_plaetze: Array[float] = []
 var platz_idx := 0
 var kachel := Vector2i.ZERO
 var ziel_kachel := Vector2i(-1, -1)
 var weg: Array[Vector2i] = []
+# Bogen durch die eigene Kachel (quadratische Bezierkurve): von der Einstiegskante ueber die Mitte zur Kante der naechsten Kachel
+var bogen: Array[Vector3] = []
+var bogen_t := 0.0
 var zustand: int = Zustand.SCHLAFEN
 var pause := ""
 var uhr := 0.0
@@ -41,6 +46,7 @@ var _nacht_war := -1.0
 var gang := 0.0
 var gehen_faktor := 0.0
 var dreh_rad_je_s := 0.0
+var laufrichtung_max := 0.0
 var blende_s := 0.0
 var nacht_fuellung := 0.0
 var warte_blockiert_s := 0.0
@@ -86,7 +92,10 @@ static func pruefe_daten(d: Dictionary) -> Array[String]:
 			if not (p is Array) or (p as Array).size() < 2:
 				fehlt.append("plaetze")
 				break
-	for k: String in ["gehen_m_je_s", "gehen_faktor", "dreh_rad_je_s", "warte_blockiert_s"]:
+	var sk: Variant = d["sperr_kacheln"]
+	if not (sk is Array) or not (sk as Array).all(func(s: Variant) -> bool: return s is Array and (s as Array).size() == 2):
+		fehlt.append("sperr_kacheln")
+	for k: String in ["gehen_m_je_s", "gehen_faktor", "dreh_rad_je_s", "laufrichtung_max_grad", "warte_blockiert_s"]:
 		if not _ist_zahl(d[k]) or float(d[k]) <= 0.0:
 			fehlt.append(k)
 	for k: String in ["schritt_blende_s", "nacht_fuellung"]:
@@ -124,6 +133,7 @@ static func baue(k: Karte, h: Node3D, daten_ersatz: Variant = null) -> Gasthausl
 func _einrichten(daten_ersatz: Variant = null) -> void:
 	daten_ok = false
 	plaetze.clear()
+	sperr_kacheln.clear()
 	blick_plaetze.clear()
 	daten = (daten_ersatz as Dictionary).duplicate(true) if daten_ersatz is Dictionary else lade_daten()
 	var fehlt := pruefe_daten(daten)
@@ -138,11 +148,14 @@ func _einrichten(daten_ersatz: Variant = null) -> void:
 		push_error("Gasthausleben: nicht alle Schlafplaetze in %s sind begehbar" % INFO_DATEI)
 		plaetze.clear()
 		return
+	for s: Variant in daten["sperr_kacheln"]:
+		sperr_kacheln.append(Vector2i(int(s[0]), int(s[1])))
 	for b: Variant in daten["blick_plaetze"]:
 		blick_plaetze.append(float(b))
 	gang = float(daten["gehen_m_je_s"])
 	gehen_faktor = float(daten["gehen_faktor"])
 	dreh_rad_je_s = float(daten["dreh_rad_je_s"])
+	laufrichtung_max = deg_to_rad(float(daten["laufrichtung_max_grad"]))
 	blende_s = float(daten["schritt_blende_s"])
 	nacht_fuellung = float(daten["nacht_fuellung"])
 	warte_blockiert_s = float(daten["warte_blockiert_s"])
@@ -198,14 +211,13 @@ func _spiele(name_clip: String, tempo: float = 1.0) -> void:
 	if modell:
 		modell.position.y = -float(tiefster[name_clip])
 	if anim and anim.has_animation(name_clip):
+		anim.speed_scale = tempo   # nur hier: play() malt sein eigenes Tempo noch dazu
 		if name_clip in EINMAL_CLIPS:
-			anim.play(name_clip, blende_s, tempo)
+			anim.play(name_clip, blende_s)
 			if anim.current_animation == name_clip and anim.current_animation_position > 0.0:
 				anim.seek(0.0, true)
 		elif anim.current_animation != name_clip:
-			anim.play(name_clip, blende_s, tempo)
-		else:
-			anim.speed_scale = tempo
+			anim.play(name_clip, blende_s)
 
 
 func _setze_schlafen() -> void:
@@ -264,7 +276,18 @@ func nah_am_held(t: Vector2i) -> bool:
 	return absi(t.x - h.x) + absi(t.y - h.y) <= 1
 
 
+# die Sperrkacheln der Katze gelten nur waehrend ihrer eigenen Wegesuche: das Netz der Karte gehoert allen
 func _plane_weg(nach: Vector2i) -> Array[Vector2i]:
+	var zu: Array[Vector2i] = sperr_kacheln.filter(func(t: Vector2i) -> bool: return not karte.astar.is_point_solid(t))
+	for t: Vector2i in zu:
+		karte.astar.set_point_solid(t, true)
+	var w: Array[Vector2i] = _suche_weg(nach)
+	for t: Vector2i in zu:
+		karte.astar.set_point_solid(t, false)
+	return w
+
+
+func _suche_weg(nach: Vector2i) -> Array[Vector2i]:
 	var w: Array[Vector2i] = karte.weg(kachel, nach)
 	if w.size() > 1:
 		w.pop_front()
@@ -297,8 +320,42 @@ func _starte_naechsten_platz() -> void:
 		uhr = warte_blockiert_s
 		_spiele("Stehen", 1.0)
 		return
+	_bogen_los()
 	zustand = Zustand.GEHEN
 	_spiele("Gehen", gehen_faktor)
+
+
+## Bogen vom Stand aus bis zur Kante der naechsten Kachel; er endet in Richtung ihrer Mitte
+func _bogen_los() -> void:
+	var von := Vector3(position.x, 0.0, position.z)
+	var mitte: Vector3 = karte.kachel_pos(kachel)
+	var kante: Vector3 = (mitte + karte.kachel_pos(ziel_kachel)) / 2.0
+	var halb: float = minf(1.0, von.distance_to(kante) / mitte.distance_to(kante)) / 2.0
+	bogen = [von, kante.lerp(mitte, halb), kante]
+	bogen_t = 0.0
+	if von.is_equal_approx(kante):   # steht schon auf der Kante
+		_bogen_weiter()
+
+
+## Bogen durch die naechste Kachel; in der letzten gerade bis zu ihrer Mitte
+func _bogen_weiter() -> void:
+	var mitte: Vector3 = karte.kachel_pos(ziel_kachel)
+	var ein: Vector3 = bogen[2]
+	kachel = ziel_kachel
+	bogen_t = 0.0
+	if weg.is_empty():
+		ziel_kachel = Vector2i(-1, -1)
+		bogen = [ein, (ein + mitte) / 2.0, mitte]
+	else:
+		ziel_kachel = weg.pop_front()
+		bogen = [ein, mitte, (mitte + karte.kachel_pos(ziel_kachel)) / 2.0]
+
+
+func _warte() -> void:
+	ziel_kachel = Vector2i(-1, -1)
+	zustand = Zustand.STEHEN
+	uhr = warte_blockiert_s
+	_spiele("Stehen", 1.0)
 
 
 func _process(dt: float) -> void:
@@ -334,6 +391,7 @@ func schritt(dt: float) -> void:
 					weg = _plane_weg(ziel)
 					if not weg.is_empty() and weg[0] != _held_kachel():
 						ziel_kachel = weg.pop_front()
+						_bogen_los()
 						zustand = Zustand.GEHEN
 						_spiele("Gehen", gehen_faktor)
 					else:
@@ -366,45 +424,31 @@ func schritt(dt: float) -> void:
 
 
 func _gehe(dt: float) -> void:
-	if ziel_kachel.x < 0 or not karte.begehbar(ziel_kachel):
-		ziel_kachel = Vector2i(-1, -1)
-		zustand = Zustand.STEHEN
-		uhr = warte_blockiert_s
-		_spiele("Stehen", 1.0)
-		return
-	if ziel_kachel == _held_kachel():
-		var neu_weg: Array[Vector2i] = _plane_weg(plaetze[platz_idx])
-		if not neu_weg.is_empty() and neu_weg[0] != _held_kachel():
+	if ziel_kachel.x >= 0:
+		if not karte.begehbar(ziel_kachel):
+			_warte()
+			return
+		if ziel_kachel == _held_kachel():
+			var neu_weg: Array[Vector2i] = _plane_weg(plaetze[platz_idx])
+			if neu_weg.is_empty() or neu_weg[0] == _held_kachel():
+				_warte()
+				return
 			weg = neu_weg
 			ziel_kachel = weg.pop_front()
-		else:
-			weg.push_front(ziel_kachel)
-			ziel_kachel = Vector2i(-1, -1)
-			zustand = Zustand.STEHEN
-			uhr = warte_blockiert_s
-			_spiele("Stehen", 1.0)
-			return
-	var zp: Vector3 = karte.kachel_pos(ziel_kachel)
-	var to: Vector3 = zp - position
-	to.y = 0.0
-	var tempo: float = gang * gehen_faktor / karte.schritt(ziel_kachel)
-	var dist: float = to.length()
-	if dist > 0.001:
-		var soll: float = atan2(to.x, to.z)
-		rotation.y = Leute.drehe(rotation.y, soll, dreh_rad_je_s * dt)
-	var step: float = tempo * dt
-	if dist <= step:
-		position = Vector3(zp.x, position.y, zp.z)
-		kachel = ziel_kachel
-		if not weg.is_empty():
-			ziel_kachel = weg.pop_front()
-		else:
-			ziel_kachel = Vector2i(-1, -1)
-			_setze_hinsetzen()
-		return
-	var neu: Vector3 = position + to.normalized() * step
-	var nk: Vector2i = karte.pos_kachel(neu)
-	if karte.begehbar(nk):
-		position = neu
-		kachel = nk
+			_bogen_los()
+	# Ableitung der Kurve: Richtung und wie viel Weg auf bogen_t kommt
+	var ab: Vector3 = (bogen[1] - bogen[0]).lerp(bogen[2] - bogen[1], bogen_t) * 2.0
+	var soll: float = atan2(ab.x, ab.z)
+	rotation.y = Leute.drehe(rotation.y, soll, dreh_rad_je_s * dt)
+	var tempo: float = gang * gehen_faktor / karte.schritt(kachel)
 	_spiele("Gehen", tempo / gang)
+	if absf(angle_difference(rotation.y, soll)) > laufrichtung_max:
+		return   # erst zur Laufrichtung drehen, dann gehen
+	bogen_t = minf(bogen_t + tempo * dt / ab.length(), 1.0)
+	var p: Vector3 = bogen[0].lerp(bogen[1], bogen_t).lerp(bogen[1].lerp(bogen[2], bogen_t), bogen_t)
+	position = Vector3(p.x, position.y, p.z)
+	if bogen_t >= 1.0:
+		if ziel_kachel.x < 0:
+			_setze_hinsetzen()
+		else:
+			_bogen_weiter()

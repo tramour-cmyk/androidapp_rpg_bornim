@@ -494,6 +494,10 @@ def baue(fell):
     for nm, (kw, kv) in T.get('waagerecht', {}).items():
         if nm in akt:
             waagerecht(rig, akt[nm], kw, kv)
+    # M12/M13: Härten & Loop-Schluss VOR boden_halten(), damit geglättete Glieder niemals unter den Boden sinken
+    # und tiefster_punkt_m / biss in *-info.json exakt zum exportierten GLB passen.
+    SCHLEIFEN = {'Stehen', 'Stehen2', 'Gehen', 'Rennen', 'Drohen', 'Umsehen'}
+    action_bewegen_haerten_alle(rig, akt, SCHLEIFEN, max_grad=55.0, naht_bilder=3)
     if 'Tod' in akt:
         boden_halten(rig, akt['Tod'], meshes)
     # Runde 5 (Prüfer r4: Rind, Ziege, Keiler, Huhn schweben beim Laufen bis 0,13–0,20 m; Hundertfüßer 5 cm im Boden): Gehen und
@@ -590,8 +594,313 @@ def baue(fell):
     # wechselndem Vorzeichen (Keiler in jeder Bewegung 2–3 Knochen), Godot blendet sie über den langen Weg (wie 348.12 Grak)
     from glbquat import quat_stetig
     quat_stetig(path)
+    glb_bewegen_haerten(path, schleifen=('Stehen', 'Stehen2', 'Gehen', 'Rennen', 'Drohen', 'Umsehen'), max_grad=55.0, naht_bilder=3)
     print('GLB', path, os.path.getsize(path), {k: v for k, v in INFO.items() if k != 'weg'}, 'Weg', {k: len(v) for k, v in INFO.get('weg', {}).items()})
     return INFO
+
+
+def action_bewegen_haerten_alle(rig, akt, schleifen, max_grad=55.0, naht_bilder=3, max_runden=48):
+    """M12/M13: Härten & Loop-Schluss über alle Aktionen direkt in Blender (VOR boden_halten()).
+    Knochen, deren Modus von Euler auf Quaternion umgestellt wird, werden konsistent in allen Aktionen umgetragen."""
+    pbs = list(rig.pose.bones)
+    scn = bpy.context.scene
+    # Einzigartige Aktionen (z. B. falls Rennen auf Gehen zeigt)
+    unique_acts = []
+    seen = set()
+    for nm, a in akt.items():
+        if a.name not in seen:
+            seen.add(a.name)
+            unique_acts.append((nm, a))
+
+    # 1. Alle Aktionen einlesen, solange alle Knochen noch ihren Original-Modus besitzen
+    daten = {}
+    orig_modes = {pb.name: pb.rotation_mode for pb in pbs}
+    for nm, a in unique_acts:
+        setze(rig, a)
+        a0, a1 = int(round(a.frame_range[0])), int(round(a.frame_range[1]))
+        n = a1 - a0 + 1
+        if n < 3:
+            continue
+        qs_b = {pb.name: [] for pb in pbs}
+        ls_b = {pb.name: [] for pb in pbs}
+        for f in range(a0, a1 + 1):
+            scn.frame_set(f)
+            for pb in pbs:
+                q = pb.rotation_quaternion.normalized() if orig_modes[pb.name] == 'QUATERNION' else pb.rotation_euler.to_quaternion().normalized()
+                qs_b[pb.name].append(q)
+                ls_b[pb.name].append(pb.location.copy())
+        daten[a.name] = (nm, a, a0, a1, n, qs_b, ls_b)
+
+    def _ang(q0, q1):
+        return math.degrees(2.0 * math.acos(min(1.0, abs(q0.dot(q1)))))
+
+    def _slerp(q0, q1, t):
+        if q0.dot(q1) < 0.0:
+            q1 = -q1
+        return q0.slerp(q1, t).normalized()
+
+    def _drop_rot_curves(a, bname):
+        pfad_e = 'pose.bones["%s"].rotation_euler' % bname
+        pfad_q = 'pose.bones["%s"].rotation_quaternion' % bname
+        try:
+            col = a.fcurves
+            for fc in [c for c in list(col) if c.data_path == pfad_e or c.data_path == pfad_q]:
+                col.remove(fc)
+        except AttributeError:
+            for la in a.layers:
+                for st in la.strips:
+                    for cb in st.channelbags:
+                        for fc in [c for c in list(cb.fcurves) if c.data_path == pfad_e or c.data_path == pfad_q]:
+                            cb.fcurves.remove(fc)
+
+    # 2. Härten & Loop-Schluss berechnen; merken, welche Knochen Quaternion-Umschreibung brauchen
+    geändert = {}     # (a.name, bname) -> qs
+    switched_bones = set()
+    for aname, (nm, a, a0, a1, n, qs_b, ls_b) in daten.items():
+        is_loop = nm in schleifen
+        n_naht = 0
+        n_glaett = 0
+        max_vor = 0.0
+        max_nach = 0.0
+        for pb in pbs:
+            bn = pb.name
+            qs = qs_b[bn]
+            for k in range(1, n):
+                if qs[k].dot(qs[k - 1]) < 0.0:
+                    qs[k] = -qs[k]
+            v0 = max(_ang(qs[k - 1], qs[k]) for k in range(1, n))
+            max_vor = max(max_vor, v0)
+            rot_changed = False
+            if is_loop and _ang(qs[0], qs[-1]) > 0.05:
+                m = min(max(1, naht_bilder), n - 1)
+                qz = qs[0].copy()
+                for k in range(n - m, n):
+                    u = (k - (n - m)) / max(1, m - 1)
+                    w = u * u * (3.0 - 2.0 * u)
+                    qs[k] = _slerp(qs[k], qz, w)
+                qs[-1] = qs[0].copy()
+                rot_changed = True
+                n_naht += 1
+            period = n - 1
+            if max(_ang(qs[k - 1], qs[k]) for k in range(1, n)) > max_grad:
+                rot_changed = True
+                n_glaett += 1
+                for _ in range(max_runden):
+                    hot = set()
+                    worst = 0.0
+                    for k in range(1, n):
+                        step = _ang(qs[k - 1], qs[k])
+                        if step > worst:
+                            worst = step
+                        if step > max_grad:
+                            hot.add(k - 1)
+                            hot.add(k)
+                    if worst <= max_grad:
+                        break
+                    nxt = [q.copy() for q in qs]
+                    if is_loop and period >= 3:
+                        if 0 in hot or period in hot:
+                            qm = _slerp(qs[period - 1], qs[1], 0.5)
+                            nxt[0] = _slerp(qs[0], qm, 0.5)
+                            nxt[period] = nxt[0].copy()
+                        for i in range(1, period):
+                            if i in hot:
+                                qm = _slerp(qs[i - 1], qs[i + 1], 0.5)
+                                nxt[i] = _slerp(qs[i], qm, 0.5)
+                    else:
+                        for i in range(1, n - 1):
+                            if i in hot:
+                                qm = _slerp(qs[i - 1], qs[i + 1], 0.5)
+                                nxt[i] = _slerp(qs[i], qm, 0.5)
+                    qs = nxt
+            for k in range(1, n):
+                if qs[k].dot(qs[k - 1]) < 0.0:
+                    qs[k] = -qs[k]
+            max_nach = max(max_nach, max(_ang(qs[k - 1], qs[k]) for k in range(1, n)))
+            if rot_changed:
+                geändert[(aname, bn)] = qs
+                if orig_modes[bn] != 'QUATERNION':
+                    switched_bones.add(bn)
+            if is_loop:
+                ls = ls_b[bn]
+                if (ls[0] - ls[-1]).length > 1e-4:
+                    m = min(max(1, naht_bilder), n - 1)
+                    diff = ls[0] - ls[-1]
+                    for k in range(n - m, n):
+                        u = (k - (n - m)) / max(1, m - 1)
+                        w = u * u * (3.0 - 2.0 * u)
+                        ls[k] = ls[k] + diff * w
+                    ls[-1] = ls[0].copy()
+                    setze(rig, a)
+                    for k in range(n):
+                        pb.location = ls[k]
+                        pb.keyframe_insert('location', frame=a0 + k)
+                    n_naht += 1
+        if n_naht or n_glaett:
+            print('ACTION HAERTEN %s: naht=%d glaett=%d max_deg_f=%.1f->%.1f' % (a.name, n_naht, n_glaett, max_vor, max_nach))
+
+    # 3. Geänderte und umgestellte Knochen konsistent in alle Aktionen schreiben (LINEAR gegen Bezier-Überschwinger)
+    for bn in switched_bones:
+        rig.pose.bones[bn].rotation_mode = 'QUATERNION'
+    for aname, (nm, a, a0, a1, n, qs_b, ls_b) in daten.items():
+        setze(rig, a)
+        touched_paths = set()
+        for pb in pbs:
+            bn = pb.name
+            if (aname, bn) in geändert or bn in switched_bones:
+                qs = geändert.get((aname, bn), qs_b[bn])
+                pb.rotation_mode = 'QUATERNION'
+                _drop_rot_curves(a, bn)
+                for k in range(n):
+                    pb.rotation_quaternion = qs[k]
+                    pb.keyframe_insert('rotation_quaternion', frame=a0 + k)
+                touched_paths.add('pose.bones["%s"].rotation_quaternion' % bn)
+        if touched_paths:
+            for fc in kurven(a):
+                if fc.data_path in touched_paths:
+                    for kp in fc.keyframe_points:
+                        kp.interpolation = 'LINEAR'
+                    fc.update()
+    if switched_bones:
+        print('ACTION HAERTEN: %d Knochen konsistent auf QUATERNION umgestellt' % len(switched_bones))
+
+
+def glb_bewegen_haerten(pfad, schleifen=(), max_grad=55.0, naht_bilder=3, max_runden=48):
+    """M12/M13: Schließt Loop-Nähte (Drehung & Ort), dämpft echte Gelenksprünge > max_grad °/f per iterativer
+    geodätischer Slerp-Entspannung (Endpunkte bleiben fest, normale Bewegung bleibt unberührt) und hält
+    alle Quaternion-Vorzeichen danach streng stetig."""
+    import struct
+
+    def _norm(q):
+        l = math.sqrt(sum(x * x for x in q))
+        return tuple(x / l for x in q) if l > 1e-8 else (0.0, 0.0, 0.0, 1.0)
+
+    def _ang(q0, q1):
+        d = sum(a * b for a, b in zip(q0, q1))
+        return math.degrees(2.0 * math.acos(min(1.0, abs(d))))
+
+    def _slerp(q0, q1, t):
+        d = sum(a * b for a, b in zip(q0, q1))
+        if d < 0.0:
+            q1 = tuple(-x for x in q1)
+            d = -d
+        if d > 0.9995:
+            return _norm(tuple(a + t * (b - a) for a, b in zip(q0, q1)))
+        th = math.acos(min(1.0, d))
+        sth = math.sin(th)
+        w0, w1 = math.sin((1.0 - t) * th) / sth, math.sin(t * th) / sth
+        return _norm(tuple(w0 * a + w1 * b for a, b in zip(q0, q1)))
+
+    b = bytearray(open(pfad, 'rb').read())
+    jl = struct.unpack_from('<I', b, 12)[0]
+    G = json.loads(b[20:20 + jl].decode('utf-8'))
+    bin0 = 20 + jl + 8
+    schleifen_set = set(schleifen)
+    n_naht = 0
+    n_glaett = 0
+    max_vor = 0.0
+    max_nach = 0.0
+    for an in G.get('animations', []):
+        is_loop = an.get('name', '') in schleifen_set
+        for ch in an.get('channels', []):
+            path_t = ch['target'].get('path')
+            if path_t not in ('rotation', 'translation'):
+                continue
+            samp = an['samplers'][ch['sampler']]
+            acc = G['accessors'][samp['output']]
+            if acc.get('componentType') != 5126 or acc.get('sparse'):
+                continue
+            n = acc['count']
+            if n < 3:
+                continue
+            t_acc = G['accessors'][samp['input']]
+            t_bv = G['bufferViews'][t_acc['bufferView']]
+            t_st = t_bv.get('byteStride', 4)
+            t_o0 = bin0 + t_bv.get('byteOffset', 0) + t_acc.get('byteOffset', 0)
+            ts = [struct.unpack_from('<f', b, t_o0 + k * t_st)[0] for k in range(n)]
+            bv = G['bufferViews'][acc['bufferView']]
+            ncomp = 4 if path_t == 'rotation' else 3
+            st = bv.get('byteStride', ncomp * 4)
+            o0 = bin0 + bv.get('byteOffset', 0) + acc.get('byteOffset', 0)
+            vals = [struct.unpack_from('<%df' % ncomp, b, o0 + k * st) for k in range(n)]
+            changed = False
+            if path_t == 'translation':
+                if is_loop:
+                    d = math.sqrt(sum((a - c) ** 2 for a, c in zip(vals[0], vals[-1])))
+                    if d > 1e-4:
+                        m = min(max(1, naht_bilder), n - 1)
+                        diff = tuple(vals[0][c] - vals[-1][c] for c in range(3))
+                        for k in range(n - m, n):
+                            u = (k - (n - m)) / max(1, m - 1)
+                            w = u * u * (3.0 - 2.0 * u)
+                            vals[k] = tuple(vals[k][c] + diff[c] * w for c in range(3))
+                        vals[-1] = vals[0]
+                        changed = True
+                        n_naht += 1
+            else:
+                qs = [_norm(q) for q in vals]
+                for k in range(1, n):
+                    if sum(a * c for a, c in zip(qs[k - 1], qs[k])) < 0.0:
+                        qs[k] = tuple(-x for x in qs[k])
+                dts = [max((ts[k] - ts[k - 1]) * 30.0, 1e-3) for k in range(1, n)]
+                v0 = max(_ang(qs[k - 1], qs[k]) / dts[k - 1] for k in range(1, n))
+                max_vor = max(max_vor, v0)
+                if is_loop and _ang(qs[0], qs[-1]) > 0.05:
+                    m = min(max(1, naht_bilder), n - 1)
+                    q_ziel = qs[0]
+                    for k in range(n - m, n):
+                        u = (k - (n - m)) / max(1, m - 1)
+                        w = u * u * (3.0 - 2.0 * u)
+                        qs[k] = _slerp(qs[k], q_ziel, w)
+                    qs[-1] = qs[0]
+                    changed = True
+                    n_naht += 1
+                period = n - 1
+                if max(_ang(qs[k - 1], qs[k]) / dts[k - 1] for k in range(1, n)) > max_grad:
+                    changed = True
+                    n_glaett += 1
+                    for _ in range(max_runden):
+                        hot = set()
+                        worst_step = 0.0
+                        for k in range(1, n):
+                            step = _ang(qs[k - 1], qs[k]) / dts[k - 1]
+                            if step > worst_step:
+                                worst_step = step
+                            if step > max_grad:
+                                hot.add(k - 1)
+                                hot.add(k)
+                        if worst_step <= max_grad:
+                            break
+                        nxt = list(qs)
+                        if is_loop and period >= 3:
+                            if 0 in hot or period in hot:
+                                qm = _slerp(qs[period - 1], qs[1], 0.5)
+                                nxt[0] = _slerp(qs[0], qm, 0.5)
+                                nxt[period] = nxt[0]
+                            for i in range(1, period):
+                                if i in hot:
+                                    qm = _slerp(qs[i - 1], qs[i + 1], 0.5)
+                                    nxt[i] = _slerp(qs[i], qm, 0.5)
+                        else:
+                            for i in range(1, n - 1):
+                                if i in hot:
+                                    qm = _slerp(qs[i - 1], qs[i + 1], 0.5)
+                                    nxt[i] = _slerp(qs[i], qm, 0.5)
+                        qs = nxt
+                vor = G['nodes'][ch['target']['node']].get('rotation', [0.0, 0.0, 0.0, 1.0])
+                for k in range(n):
+                    if sum(a * c for a, c in zip(qs[k], vor)) < 0.0:
+                        qs[k] = tuple(-x for x in qs[k])
+                    vor = qs[k]
+                v1 = max(_ang(qs[k - 1], qs[k]) / dts[k - 1] for k in range(1, n))
+                max_nach = max(max_nach, v1)
+                vals = qs
+            if changed:
+                for k in range(n):
+                    struct.pack_into('<%df' % ncomp, b, o0 + k * st, *vals[k])
+    open(pfad, 'wb').write(bytes(b))
+    print('M12 HAERTEN %s: naht=%d glaett=%d max_deg_f=%.1f->%.1f' % (
+        os.path.basename(pfad), n_naht, n_glaett, max_vor, max_nach))
 
 
 if __name__ == '__main__':

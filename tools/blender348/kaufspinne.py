@@ -543,6 +543,11 @@ def baue(haut_name):
             spur(nm, bpy.data.actions[nm])
     rig.animation_data.action = None
     INFO['haltung'] = haltung(rig, mesh, akt, ('Stehen', 'Lefzen', 'Drohen'))
+    # M13: Schleifen vor dem Bodenheben schließen, damit Anfangs- und Endbild dieselbe Beinlage und damit dieselbe Hubhöhe bekommen
+    for nm in ('Stehen', 'Lefzen', 'Drohen', 'Gehen', 'Rennen'):
+        a = bpy.data.actions.get(nm)
+        if a is not None:
+            action_loop_schliessen(a, bilder_n=3)
     # Kein Teil im Boden (figur.gd setzt die Figur auf 0): der Kauf taucht im Biss 27 cm, im Rennen 22 cm ein. Die Beine hängen
     # an einem eigenen Zweig (Dummy025) und folgen dem Wurzelknochen nicht (gemessen: ROOT verschieben hebt die Füße nicht),
     # darum hebt der Ort des Gerüsts selbst — eine Spur je Bewegung, die der glTF-Export mitnimmt
@@ -629,9 +634,210 @@ def baue(haut_name):
     bpy.ops.export_scene.gltf(filepath=pfad, export_format='GLB', use_selection=True, export_animations=True, export_skins=True,
                               export_animation_mode='NLA_TRACKS', export_yup=True, export_apply=False,
                               export_image_format='JPEG', export_jpeg_quality=88)
+    from glbquat import quat_stetig
+    quat_stetig(pfad)
+    glb_bewegen_haerten(pfad, schleifen=('Stehen', 'Lefzen', 'Drohen', 'Gehen', 'Rennen'), max_grad=55.0, naht_bilder=3)
     print('SEKUNDEN_BAU', round(time.time() - T0, 1))   # Cäsar 13.12.: Bauzeit ins Log, nicht in die Datei (Gegenprobe Lauf 49041736463)
     print('GLB %s %d Bytes' % (pfad, os.path.getsize(pfad)))
     return INFO
+
+
+def action_loop_schliessen(a, bilder_n=3):
+    """M13: Zieht die letzten bilder_n Bilder einer Blender-Aktion weich auf den Wert des ersten Bilds (Drehung & Ort),
+    damit Loop-Spuren ohne Naht springen und boden_halten an Anfang und Ende identisch hebt."""
+    try:
+        fcs = list(a.fcurves)
+    except AttributeError:
+        fcs = [fc for la in a.layers for st in la.strips for cb in st.channelbags for fc in cb.fcurves]
+    a0, a1 = float(a.frame_range[0]), float(a.frame_range[1])
+    if a1 - a0 < 1.0:
+        return
+    quat_groups = {}
+    other = []
+    for fc in fcs:
+        if fc.data_path.endswith('rotation_quaternion'):
+            quat_groups.setdefault(fc.data_path, {})[fc.array_index] = fc
+        else:
+            other.append(fc)
+    from mathutils import Quaternion
+    for dp, grp in quat_groups.items():
+        if len(grp) < 4:
+            other.extend(grp.values())
+            continue
+        q0 = Quaternion([grp[i].evaluate(a0) for i in range(4)]).normalized()
+        q1 = Quaternion([grp[i].evaluate(a1) for i in range(4)]).normalized()
+        if math.degrees(q0.rotation_difference(q1).angle) < 0.05:
+            continue
+        if q0.dot(q1) < 0.0:
+            q0.negate()
+        t_ab = a1 - min(float(bilder_n), a1 - a0)
+        xs = sorted({round(kp.co.x, 4) for fc in grp.values() for kp in fc.keyframe_points if kp.co.x >= t_ab - 1e-4})
+        for x in xs:
+            u = min(max((x - t_ab) / max(a1 - t_ab, 1e-4), 0.0), 1.0)
+            w = u * u * (3.0 - 2.0 * u)
+            qx = Quaternion([grp[i].evaluate(x) for i in range(4)]).normalized()
+            if qx.dot(q0) < 0.0:
+                qx.negate()
+            qn = qx.slerp(q0, w)
+            for i in range(4):
+                fc = grp[i]
+                hit = next((kp for kp in fc.keyframe_points if abs(kp.co.x - x) < 1e-3), None)
+                if hit is not None:
+                    hit.co.y = qn[i]
+                    hit.interpolation = 'LINEAR'
+        for fc in grp.values():
+            fc.update()
+    for fc in other:
+        v0 = fc.evaluate(a0)
+        v1 = fc.evaluate(a1)
+        if abs(v0 - v1) < 1e-5:
+            continue
+        t_ab = a1 - min(float(bilder_n), a1 - a0)
+        for kp in fc.keyframe_points:
+            if kp.co.x >= t_ab - 1e-4:
+                u = min(max((kp.co.x - t_ab) / max(a1 - t_ab, 1e-4), 0.0), 1.0)
+                w = u * u * (3.0 - 2.0 * u)
+                kp.co.y = kp.co.y + (v0 - v1) * w
+                kp.interpolation = 'LINEAR'
+        fc.update()
+
+
+def glb_bewegen_haerten(pfad, schleifen=(), max_grad=55.0, naht_bilder=3, max_runden=48):
+    """M12/M13: Schließt Loop-Nähte (Drehung & Ort), dämpft echte Gelenksprünge > max_grad °/f per iterativer
+    geodätischer Slerp-Entspannung (Endpunkte bleiben fest, normale Bewegung bleibt unberührt) und hält
+    alle Quaternion-Vorzeichen danach streng stetig."""
+    import struct
+
+    def _norm(q):
+        l = math.sqrt(sum(x * x for x in q))
+        return tuple(x / l for x in q) if l > 1e-8 else (0.0, 0.0, 0.0, 1.0)
+
+    def _ang(q0, q1):
+        d = sum(a * b for a, b in zip(q0, q1))
+        return math.degrees(2.0 * math.acos(min(1.0, abs(d))))
+
+    def _slerp(q0, q1, t):
+        d = sum(a * b for a, b in zip(q0, q1))
+        if d < 0.0:
+            q1 = tuple(-x for x in q1)
+            d = -d
+        if d > 0.9995:
+            return _norm(tuple(a + t * (b - a) for a, b in zip(q0, q1)))
+        th = math.acos(min(1.0, d))
+        sth = math.sin(th)
+        w0, w1 = math.sin((1.0 - t) * th) / sth, math.sin(t * th) / sth
+        return _norm(tuple(w0 * a + w1 * b for a, b in zip(q0, q1)))
+
+    b = bytearray(open(pfad, 'rb').read())
+    jl = struct.unpack_from('<I', b, 12)[0]
+    G = json.loads(b[20:20 + jl].decode('utf-8'))
+    bin0 = 20 + jl + 8
+    schleifen_set = set(schleifen)
+    n_naht = 0
+    n_glaett = 0
+    max_vor = 0.0
+    max_nach = 0.0
+    for an in G.get('animations', []):
+        is_loop = an.get('name', '') in schleifen_set
+        for ch in an.get('channels', []):
+            path_t = ch['target'].get('path')
+            if path_t not in ('rotation', 'translation'):
+                continue
+            samp = an['samplers'][ch['sampler']]
+            acc = G['accessors'][samp['output']]
+            if acc.get('componentType') != 5126 or acc.get('sparse'):
+                continue
+            n = acc['count']
+            if n < 3:
+                continue
+            t_acc = G['accessors'][samp['input']]
+            t_bv = G['bufferViews'][t_acc['bufferView']]
+            t_st = t_bv.get('byteStride', 4)
+            t_o0 = bin0 + t_bv.get('byteOffset', 0) + t_acc.get('byteOffset', 0)
+            ts = [struct.unpack_from('<f', b, t_o0 + k * t_st)[0] for k in range(n)]
+            bv = G['bufferViews'][acc['bufferView']]
+            ncomp = 4 if path_t == 'rotation' else 3
+            st = bv.get('byteStride', ncomp * 4)
+            o0 = bin0 + bv.get('byteOffset', 0) + acc.get('byteOffset', 0)
+            vals = [struct.unpack_from('<%df' % ncomp, b, o0 + k * st) for k in range(n)]
+            changed = False
+            if path_t == 'translation':
+                if is_loop:
+                    d = math.sqrt(sum((a - c) ** 2 for a, c in zip(vals[0], vals[-1])))
+                    if d > 1e-4:
+                        m = min(max(1, naht_bilder), n - 1)
+                        diff = tuple(vals[0][c] - vals[-1][c] for c in range(3))
+                        for k in range(n - m, n):
+                            u = (k - (n - m)) / max(1, m - 1)
+                            w = u * u * (3.0 - 2.0 * u)
+                            vals[k] = tuple(vals[k][c] + diff[c] * w for c in range(3))
+                        vals[-1] = vals[0]
+                        changed = True
+                        n_naht += 1
+            else:
+                qs = [_norm(q) for q in vals]
+                for k in range(1, n):
+                    if sum(a * c for a, c in zip(qs[k - 1], qs[k])) < 0.0:
+                        qs[k] = tuple(-x for x in qs[k])
+                dts = [max((ts[k] - ts[k - 1]) * 30.0, 1e-3) for k in range(1, n)]
+                v0 = max(_ang(qs[k - 1], qs[k]) / dts[k - 1] for k in range(1, n))
+                max_vor = max(max_vor, v0)
+                if is_loop and _ang(qs[0], qs[-1]) > 0.05:
+                    m = min(max(1, naht_bilder), n - 1)
+                    q_ziel = qs[0]
+                    for k in range(n - m, n):
+                        u = (k - (n - m)) / max(1, m - 1)
+                        w = u * u * (3.0 - 2.0 * u)
+                        qs[k] = _slerp(qs[k], q_ziel, w)
+                    qs[-1] = qs[0]
+                    changed = True
+                    n_naht += 1
+                period = n - 1
+                if max(_ang(qs[k - 1], qs[k]) / dts[k - 1] for k in range(1, n)) > max_grad:
+                    changed = True
+                    n_glaett += 1
+                    for _ in range(max_runden):
+                        hot = set()
+                        worst_step = 0.0
+                        for k in range(1, n):
+                            step = _ang(qs[k - 1], qs[k]) / dts[k - 1]
+                            if step > worst_step:
+                                worst_step = step
+                            if step > max_grad:
+                                hot.add(k - 1)
+                                hot.add(k)
+                        if worst_step <= max_grad:
+                            break
+                        nxt = list(qs)
+                        if is_loop and period >= 3:
+                            if 0 in hot or period in hot:
+                                qm = _slerp(qs[period - 1], qs[1], 0.5)
+                                nxt[0] = _slerp(qs[0], qm, 0.5)
+                                nxt[period] = nxt[0]
+                            for i in range(1, period):
+                                if i in hot:
+                                    qm = _slerp(qs[i - 1], qs[i + 1], 0.5)
+                                    nxt[i] = _slerp(qs[i], qm, 0.5)
+                        else:
+                            for i in range(1, n - 1):
+                                if i in hot:
+                                    qm = _slerp(qs[i - 1], qs[i + 1], 0.5)
+                                    nxt[i] = _slerp(qs[i], qm, 0.5)
+                        qs = nxt
+                vor = G['nodes'][ch['target']['node']].get('rotation', [0.0, 0.0, 0.0, 1.0])
+                for k in range(n):
+                    if sum(a * c for a, c in zip(qs[k], vor)) < 0.0:
+                        qs[k] = tuple(-x for x in qs[k])
+                    vor = qs[k]
+                v1 = max(_ang(qs[k - 1], qs[k]) / dts[k - 1] for k in range(1, n))
+                max_nach = max(max_nach, v1)
+                vals = qs
+            if changed:
+                for k in range(n):
+                    struct.pack_into('<%df' % ncomp, b, o0 + k * st, *vals[k])
+    open(pfad, 'wb').write(bytes(b))
+    print('M12 HAERTEN %s: naht=%d glaett=%d max_deg_f=%.1f->%.1f' % (
+        os.path.basename(pfad), n_naht, n_glaett, max_vor, max_nach))
 
 
 if __name__ == '__main__':
