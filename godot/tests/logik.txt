@@ -130,6 +130,7 @@ zwischenbild_test
 ladebild_bestand
 ladebild_wechsel
 ladebild_fest
+bild_einmal
 beenden_mit_stand
 kamin_501
 laden_4169
@@ -246,6 +247,7 @@ zielwahl_78511
 tipp_78515
 anzeige_zwei
 verpasst_ansage
+urteil_leiste
 zurueck_kampf_78517
 wasser_kit_1155
 mana_1478
@@ -260,6 +262,10 @@ ruf_texte_33
 ruf_anzeige
 lehrmeister_einladung
 einladung_knoepfe
+worte_hauptmenue
+worte_erschaffung
+worte_held
+erfahrung_nach_sieg
 markt_saetze_43
 uvkugel_wache
 bossmusik_46
