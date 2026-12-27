@@ -1,6 +1,11 @@
 {
   "version": 1,
-  "knopf": {"_": "Rückmeldung beim Drücken (Chef 27.12.: „… wenn der mal die Farbe ändern würde, damit man weiß, dass man ihn erwischt hat“): der getippte Knopf bleibt gedrueckt_ms hell (Schrift Stil.BRIGHT, Grund Stil.RAISED); linie: zusätzlich eine dünne goldene Linie um den Knopf (Variante B), Breite linie_dp. Gelesen von zeichenknopf.gd und spielstaende.gd tippbar.", "gedrueckt_ms": 500, "linie": false, "linie_dp": 1.0},
+  "knopf": {
+    "_": "Rückmeldung beim Drücken (Chef 27.12.: „… wenn der mal die Farbe ändern würde, damit man weiß, dass man ihn erwischt hat“): der getippte Knopf bleibt gedrueckt_ms hell (Schrift Stil.BRIGHT, Grund Stil.RAISED); linie: zusätzlich eine dünne goldene Linie um den Knopf (Variante B), Breite linie_dp. Gelesen von zeichenknopf.gd und spielstaende.gd tippbar.",
+    "gedrueckt_ms": 500,
+    "linie": false,
+    "linie_dp": 1.0
+  },
   "uhr": {
     "blende_ms": 1400,
     "halten_ms": 5800,
