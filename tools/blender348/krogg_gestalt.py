@@ -1256,12 +1256,55 @@ def waffe_tief():
     z_ = min((WAFFE.matrix_world @ v.co).z for v in me.vertices); e.to_mesh_clear(); return z_
 
 
-TOD_LOS = float(os.environ.get('TOD_LOS', '0.08'))
-TOD_FALL = float(os.environ.get('TOD_FALL', '0.4'))
+def waffe_tief_punkt():
+    dg = bpy.context.evaluated_depsgraph_get(); e = WAFFE.evaluated_get(dg); me = e.to_mesh()
+    best_p = None
+    for v in me.vertices:
+        wp = WAFFE.matrix_world @ v.co
+        if best_p is None or wp.z < best_p.z:
+            best_p = wp.copy()
+    e.to_mesh_clear(); return best_p
+
+
+def waffe_boden_schwenk(M, pivot, floor_z=0.004):
+    """Dreht die Waffe um den Faustpunkt [pivot], falls der Kopf den Boden berührt — Griff bleibt in der Faust!"""
+    M_cur = M.copy()
+    for _ in range(48):
+        p_min = waffe_tief_punkt()
+        if p_min.z >= floor_z:
+            break
+        r = p_min - pivot
+        ax = Vector((r.x, r.y, 0.0)).cross(Vector((0.0, 0.0, 1.0)))
+        if ax.length < 1e-4:
+            ax = Vector((1.0, 0.0, 0.0))
+        else:
+            ax.normalize()
+        ang = math.radians(min(4.0, max(0.8, math.degrees((floor_z - p_min.z) / max(math.hypot(r.x, r.y), 0.12)))))
+        M_cur = Matrix.Translation(pivot) @ Matrix.Rotation(ang, 4, ax) @ Matrix.Translation(-pivot) @ M_cur
+        pb = PB['waffe']; pb.matrix = AW.inverted() @ M_cur @ K_w.inverted(); bpy.context.view_layer.update()
+    p_min = waffe_tief_punkt()
+    if p_min.z < floor_z:
+        M_cur = Matrix.Translation((0.0, 0.0, floor_z - p_min.z)) @ M_cur
+    return M_cur
+
+
+TOD_FALL_S = float(os.environ.get('TOD_FALL', '0.42'))
 BODEN_ABST = 0.02
+BODEN_WAFFE = 0.004
 for nm, (z, n) in BEWEGT.items():
     ARM.animation_data.action = z
-    los = int(TOD_LOS * n) if nm == 'Tod' else n + 1
+    los = n + 1
+    if nm == 'Tod':
+        # Sobald die Faust in Bodennähe absinkt (ca. 0,35 m), bleibt der Griff in der Hand und die Keule
+        # schwenkt außen flach neben den Körper auf z=0 (kein frühes Loslassen in der Luft, kein Hochschlagen!).
+        for f_chk in range(int(0.30 * n), n + 1):
+            sc.frame_set(f_chk); bpy.context.view_layer.update()
+            faust_chk = sum((AW @ PB[k].head for k in ('index_02_r', 'middle_02_r', 'ring_02_r', 'thumb_02_r')), Vector()) / 4
+            if faust_chk.z <= 0.34:
+                los = f_chk
+                break
+        if los > n:
+            los = max(0, n - max(1, int(round(TOD_FALL_S * FPS))))
     for f in range(0, n + 1):
         sc.frame_set(f); bpy.context.view_layer.update()
         if nm == 'Tod':
@@ -1271,6 +1314,11 @@ for nm, (z, n) in BEWEGT.items():
                 pb.keyframe_insert('location', frame=f)
         if f <= los:
             waffe_hand(f)
+            if nm == 'Tod' and waffe_tief() < BODEN_WAFFE:
+                faust_f = sum((AW @ PB[k].head for k in ('index_02_r', 'middle_02_r', 'ring_02_r', 'thumb_02_r')), Vector()) / 4
+                M_h = AW @ PB['hand_r'].matrix @ H_w
+                M_clamped = waffe_boden_schwenk(M_h, faust_f, BODEN_WAFFE)
+                waffe_nach(M_clamped, f)
         if nm != 'Tod' and waffe_tief() < BODEN_ABST:
             for _ in range(15):
                 if waffe_tief() >= BODEN_ABST:
@@ -1287,28 +1335,63 @@ for nm, (z, n) in BEWEGT.items():
             PB['lowerarm_r'].keyframe_insert('rotation_quaternion', frame=f)
     if nm == 'Tod':
         sc.frame_set(los); bpy.context.view_layer.update()
-        M0 = WAFFE.matrix_world.copy(); nf = max(1, int(round(TOD_FALL * FPS)))
+        M0 = WAFFE.matrix_world.copy()
+        d0 = (M0.to_3x3() @ Vector((0.0, 0.0, 1.0))).normalized()
+        faust_0 = sum((AW @ PB[k].head for k in ('index_02_r', 'middle_02_r', 'ring_02_r', 'thumb_02_r')), Vector()) / 4
+        nf = max(1, min(n - los, int(round(TOD_FALL_S * FPS))))
         sc.frame_set(n); bpy.context.view_layer.update()
         becken = AW @ PB['pelvis'].matrix.translation; kopf_ = AW @ PB['Head'].matrix.translation
-        lang = Vector((kopf_.x - becken.x, kopf_.y - becken.y, 0.0)).normalized()
+        faust_n = sum((AW @ PB[k].head for k in ('index_02_r', 'middle_02_r', 'ring_02_r', 'thumb_02_r')), Vector()) / 4
+        lang = Vector((kopf_.x - becken.x, kopf_.y - becken.y, 0.0))
+        lang = lang.normalized() if lang.length > 1e-4 else Vector((0.0, -1.0, 0.0))
         querv = Vector((0, 0, 1)).cross(lang).normalized()
-        if querv.dot(Vector((M0.translation.x - becken.x, M0.translation.y - becken.y, 0.0))) < 0:
+        if querv.dot(Vector((faust_n.x - becken.x, faust_n.y - becken.y, 0.0))) < 0:
             querv = -querv
-        mitte = Vector((becken.x, becken.y, 0.0)) + lang * 0.3
-        zs = Quaternion((0, 0, 1), math.radians(0)) @ lang
+        # Zielrichtung schräg nach vorn-außen neben der rechten Faust (flach auf z=0, ohne Durchschlag/Hochklappen!)
+        zs = (lang * 0.72 + querv * 0.69).normalized()
         R1 = Matrix((Vector((0, 0, 1)).cross(zs).normalized(), Vector((0, 0, 1)), zs)).transposed()
-        M1 = Matrix.Translation(mitte + querv * 0.90) @ R1.to_4x4()
-        waffe_nach(M1, n); M1 = Matrix.Translation((0, 0, 0.004 - waffe_tief())) @ M1
+        grip_n = Vector((faust_n.x, faust_n.y, 0.0)) + querv * 0.06
+        M1 = Matrix.Translation(grip_n) @ R1.to_4x4() @ Matrix.Translation((0.0, 0.0, -GRIFF_Z))
+        waffe_nach(M1, n); M1 = Matrix.Translation((0, 0, BODEN_WAFFE - waffe_tief())) @ M1
+        grip_end_z = (M1 @ Vector((0.0, 0.0, GRIFF_Z))).z
         for i in range(0, nf + 1):
-            if los + i > n: break
-            fall = (i / nf) ** 2
-            M = Matrix.Translation(M0.translation.lerp(M1.translation, fall)) @ M0.to_quaternion().slerp(M1.to_quaternion(), fall).to_matrix().to_4x4()
-            sc.frame_set(los + i); bpy.context.view_layer.update(); waffe_nach(M, los + i)
-            if waffe_tief() < 0.004:
-                waffe_nach(Matrix.Translation((0, 0, 0.004 - waffe_tief())) @ M, los + i)
+            f_cur = los + i
+            if f_cur > n:
+                break
+            sc.frame_set(f_cur); bpy.context.view_layer.update()
+            faust_c = sum((AW @ PB[k].head for k in ('index_02_r', 'middle_02_r', 'ring_02_r', 'thumb_02_r')), Vector()) / 4
+            t_f = i / nf
+            t_s = t_f * t_f * (3.0 - 2.0 * t_f)
+            # Schaft horizontal über die Außenseite glatt von d0 nach zs schwenken (nie über den Körper nach oben!)
+            d_xy = Vector((d0.x, d0.y, 0.0))
+            if d_xy.length < 1e-4:
+                d_xy = zs.copy()
+            d_xy.normalize()
+            ang0 = math.atan2(d_xy.y, d_xy.x)
+            ang1 = math.atan2(zs.y, zs.x)
+            dang = (ang1 - ang0 + math.pi) % (2.0 * math.pi) - math.pi
+            ang = ang0 + dang * t_s
+            dir_xy = Vector((math.cos(ang), math.sin(ang), 0.0))
+            dz = d0.z * (1.0 - t_s)
+            d_cur = (dir_xy * math.sqrt(max(0.0, 1.0 - dz * dz)) + Vector((0.0, 0.0, dz))).normalized()
+            up_r = Vector((0.0, 0.0, 1.0))
+            x_ax = up_r.cross(d_cur).normalized()
+            y_ax = d_cur.cross(x_ax).normalized()
+            R_cur = Matrix((x_ax, y_ax, d_cur)).transposed().to_4x4()
+            # Griff bleibt bis zum Ablegen direkt an der Faust und gleitet sanft auf die Endhöhe neben den Fingern
+            grip_c = faust_c + querv * (0.06 * t_s)
+            if t_f > 0.55:
+                tg = (t_f - 0.55) / 0.45
+                grip_c.z = grip_c.z * (1.0 - tg) + grip_end_z * tg
+            M = Matrix.Translation(grip_c) @ R_cur @ Matrix.Translation((0.0, 0.0, -GRIFF_Z))
+            waffe_nach(M, f_cur)
+            wt = waffe_tief()
+            if wt < BODEN_WAFFE:
+                M = Matrix.Translation((0.0, 0.0, BODEN_WAFFE - wt)) @ M
+                waffe_nach(M, f_cur)
         for f in range(los + nf + 1, n + 1):
             sc.frame_set(f); bpy.context.view_layer.update(); waffe_nach(M1, f)
-        print('TOD Morgenstern fällt ab Bild %d in %d Bildern' % (los, nf))
+        print('TOD Morgenstern bleibt bis Bodenkontakt (Bild %d/%d) in der Hand, legt sich in %d Bildern flach neben die Faust' % (los, n, nf))
 
 INF_H = float('inf')
 hieb, nh = BEWEGT['Hieb']; ARM.animation_data.action = hieb
