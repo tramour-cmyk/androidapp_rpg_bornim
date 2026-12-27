@@ -6,12 +6,17 @@ extends SceneTree
 # Hand des Helden ein sichtbares Modell dieser Waffe mit Netz und Größe.
 # WAFFEN: heute im Bau angeschlossen. ANSCHLUSS: die vier, die angeschlossen werden (Auftrag Bello 27.12., 13:47); bis Geminis
 # Modelle der Stufe 2 da sind, rot. Darum steht der Test noch nicht in logik.txt und godot.yml.
+# EINZEL: Einzelstücke mit einer dieser Grundformen (Chef 27.12.: „alle Waffen müssen den gleichen qualitativen Stand haben“;
+# „Morgenröte“ ist ein Fund in Kapitel 1): der Spielheld legt das Stück an, die Figur führt das Modell der Grundform.
+# SPAETER (nur mit WAFFEHAND_SPAETER=1): Einzelstücke, deren Grundform Zweihandwaffe oder Armbrust ist (Gemini).
 # Nicht geprüft: wie die Waffe aussieht und ob der Griff in der Faust sitzt (Kampfbilder), Zweihandwaffen, Hellebarde, Armbrust.
 # Aufruf im Ordner godot: --headless -s res://tests/waffe_hand_kampf.gd -> „WAFFEHAND n Fehler“ (Exit 0 bei 0);
 # WAFFEHAND_NUR=mace,spear schränkt ein.
 
 const WAFFEN := ["longsword", "rapier", "warhammer"]
 const ANSCHLUSS := ["mace", "battleaxe", "morningstar", "spear"]
+const EINZEL := ["mace_of_dawn", "spear_wolf"]
+const SPAETER := ["greatsword_nameless", "crossbow_nightwatch"]
 const WARTEN_MS := 30000
 
 var fehler := 0
@@ -56,12 +61,19 @@ func _lauf() -> void:
 	Testmodus.geladen = true
 	var vorher := root.get_children()     # Autoloads
 	var nur := OS.get_environment("WAFFEHAND_NUR").split(",", false)
-	for w: String in WAFFEN + ANSCHLUSS:
-		if not nur.is_empty() and not nur.has(w): continue
-		var lage := {"probe": "GOBLINS", "kerben": "", "kampfort": "lichtung", "held": "test", "herkunft": "Wachsoldat", "waffe": w, "vorraete": ""}
+	var alle: Array = WAFFEN + ANSCHLUSS + EINZEL + (SPAETER if OS.get_environment("WAFFEHAND_SPAETER") != "" else [])
+	for stueck: String in alle:
+		if not nur.is_empty() and not nur.has(stueck): continue
+		var einzel := not Beute.einzelstueck(stueck).is_empty()
+		var w := String(Beute.einzelstueck(stueck)["grundform"]) if einzel else stueck
+		if (EINZEL + SPAETER).has(stueck) and not einzel:
+			pruefe(false, "%s: kein Einzelstück im Katalog" % stueck)
+			continue
+		var lage := {"probe": "GOBLINS", "kerben": "", "kampfort": "lichtung", "held": "spiel", "vorraete": ""} if einzel \
+			else {"probe": "GOBLINS", "kerben": "", "kampfort": "lichtung", "held": "test", "herkunft": "Wachsoldat", "waffe": w, "vorraete": ""}
 		var lf: Array = Testmodus.lage_fehler(lage)
 		if not lf.is_empty():
-			pruefe(false, "%s: Lage nicht herstellbar: %s" % [w, lf])
+			pruefe(false, "%s: Lage nicht herstellbar: %s" % [stueck, lf])
 			continue
 		# je Waffe ein frisches Spiel: im laufenden Kampf lässt sich keine zweite Lage herstellen; der Kampfort hängt neben dem Spiel
 		for c in root.get_children():
@@ -73,6 +85,10 @@ func _lauf() -> void:
 		while spiel.ui.spricht():
 			spiel.ui.naechste()
 			await process_frame
+		if einzel:
+			spiel.werte.ablegen("MAIN_HAND")
+			spiel.werte.ablegen("OFF_HAND")
+			spiel.werte.anlegen(Beute.einzel(stueck, 1, spiel.werte.stufe))
 		var ab := Time.get_ticks_msec()
 		spiel.lage_herstellen(lage)     # kehrt erst nach dem Kampf zurück; gewartet wird auf die Figur
 		var f: Node = null
@@ -82,12 +98,12 @@ func _lauf() -> void:
 			if f != null and f.fighter.main_weapon() != null and String(f.fighter.main_weapon().id) == w and f.model != null: break
 			f = null
 		if f == null:
-			pruefe(false, "%s: kein Held mit dieser Waffe im Kampf nach %d ms" % [w, WARTEN_MS])
+			pruefe(false, "%s: kein Held mit dieser Waffe im Kampf nach %d ms" % [stueck, WARTEN_MS])
 			continue
 		for i in 30: await process_frame
 		var h := _haengt(f)
-		pruefe(FileAccess.file_exists("res://kampf/daten/%s.bin" % w), "%s: Modell im Bau (kampf/daten/%s.bin)" % [w, w])
-		pruefe(String(f._waffe_id()) == w, "%s: die Figur führt „%s“" % [w, f._waffe_id()])
-		pruefe(h.has(w) and bool(h[w][0]) and int(h[w][1]) > 0 and float(h[w][2]) > 0.0, "%s: hängt sichtbar an der Hand (%s)" % [w, h.get(w, "nichts")])
+		pruefe(FileAccess.file_exists("res://kampf/daten/%s.bin" % w), "%s: Modell im Bau (kampf/daten/%s.bin)" % [stueck, w])
+		pruefe(String(f._waffe_id()) == w, "%s: die Figur führt „%s“" % [stueck, f._waffe_id()])
+		pruefe(h.has(w) and bool(h[w][0]) and int(h[w][1]) > 0 and float(h[w][2]) > 0.0, "%s: hängt sichtbar an der Hand (%s)" % [stueck, h.get(w, "nichts")])
 	print("WAFFEHAND %d Fehler" % fehler)
 	quit(1 if fehler else 0)
