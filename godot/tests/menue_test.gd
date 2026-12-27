@@ -123,20 +123,26 @@ func _lauf() -> void:
 	Bedienung.lade(); Bedienung.zeichen_gesehen = false
 	m.reiter = "system"; m.baue()
 	await process_frame; await process_frame
-	if not m.meldung_.visible or m.meldung_.text != Sprache.t(Menue.HINWEIS): fehler += 1; print("FEHLER kein Hinweis Gedrückthalten")
-	var zk: Array = m.inhalt.find_children("*", "Zeichenknopf", true, false)
+	# Chef 27.12. (ein Stil für alle Einstellungen; Bello 21:25): kein Hinweis „Halte ein Zeichen gedrückt …“ mehr, keine runden Zeichen,
+	# sondern Einstellzeilen in den Gruppen Spielstand, Spiel, Kampf, Bedienung, … Hilfe und Ausgang
+	if m.meldung_.visible: fehler += 1; print("FEHLER Hinweis beim Öffnen des Reiters System: ", m.meldung_.text)
+	if not m.inhalt.find_children("*", "Zeichenknopf", true, false).is_empty(): fehler += 1; print("FEHLER runde Zeichen im Reiter System")
+	var zk_knoten: Array = Spielstaende.einstell_zeilen(m.inhalt)
+	var zk: Array = zk_knoten.map(func(n): return n.get_meta("einstell"))
 	var namen: Array = zk.map(func(b): return b.wort)
 	print("System: ", namen)
 	var de_ := Sprache.aktiv() == "de"
-	var soll_ := (["Speichern", "Sprache", "Hauptmenü", "Grafik", "Schwierigkeit", "Handbuch", "Über", "Blut", "Tempo", "Rückfragen", "Joystick"] if de_ else
-		["Save", "Language", "Main menu", "Graphics", "Difficulty", "Handbook", "About", "Blood", "Pace", "Confirmations", "Joystick"])   # 698: Grafik; 39: Schwierigkeit
+	var soll_ := (["Spielstand", "Sprache", "Schwierigkeit", "Grafik", "Blut", "Tempo", "Rückfragen", "Joystick"] if de_ else
+		["Saved game", "Language", "Difficulty", "Graphics", "Blood", "Pace", "Confirmations", "Joystick"])   # 698: Grafik; 39: Schwierigkeit
 	if namen.slice(0, soll_.size()) != soll_: fehler += 1; print("FEHLER System Zeichen ", namen)
+	var ende_ := ["Handbuch", "Über", "Hauptmenü"] if de_ else ["Handbook", "About", "Main menu"]
+	if namen.slice(namen.size() - 3) != ende_: fehler += 1; print("FEHLER System Ende ", namen)
 	var bedienung := 3 + 1   # 663: Joystick, Rennen, Aktion; Karte (die Wahl „Steuerung“ ist weg; Rütteln ist ausgebaut, Chef 25.12.)
 	if zk.size() != 7 + 3 + bedienung + (1 if root.has_node("Klang") else 0): fehler += 1; print("FEHLER System: %d Zeichen" % zk.size())
 	# keine Saetze mehr im Menue: nur Name und Wert unter den Zeichen (426 „Zeichen statt Textwände“)
-	for b in zk:
+	for b in zk_knoten:
 		if texte(b).length() > 30: fehler += 1; print("FEHLER Zeichen mit Text: ", texte(b))
-	var lang_ := zk.filter(func(b): return b.wort == ("Blut" if de_ else "Blood"))[0] as Zeichenknopf
+	var lang_: Dictionary = zk.filter(func(b): return b.wort == ("Blut" if de_ else "Blood"))[0]
 	lang_.lang.call(lang_.wort, lang_.erklaerung)
 	await process_frame
 	if not is_instance_valid(m.erklaer_fenster) or not texte(m.erklaer_fenster).contains(lang_.erklaerung) or Zeichenknopf.offen != lang_.wort:
@@ -173,8 +179,8 @@ func _lauf() -> void:
 	else:
 		m.reiter = "system"; m.baue()
 		await process_frame
-		zk = m.inhalt.find_children("*", "Zeichenknopf", true, false)
-		zk[0].tat.call(); zk[2].tat.call()
+		zk = Spielstaende.einstell_zeilen(m.inhalt).map(func(n): return n.get_meta("einstell"))
+		zk[0].tat.call(); zk[-1].tat.call()   # „Spielstand · Speichern“ zuerst, „Hauptmenü“ zuletzt
 		if gesendet != ["speichern", "hauptmenue"] or not m.meldung_.visible: fehler += 1; print("FEHLER System sendet ", gesendet)
 	if m.leiste.get_child_count() != 6: fehler += 1; print("FEHLER %d Reiter: %s" % [m.leiste.get_child_count(), m.leiste.get_children().map(func(c): return c.text if c is Button else c.name)])
 	# 399.3.1 Lautstaerke: drei Regler, Antippen in der Mitte stellt Musik auf 50 % (Klang.stelle)
@@ -200,7 +206,7 @@ func _lauf() -> void:
 		regler[3]._eingabe(t2)
 		if Helligkeit.lade() != 50 or not is_equal_approx(Helligkeit.hebung(50), 0.05): fehler += 1; print("FEHLER Helligkeit ", Helligkeit.lade())
 		Helligkeit.setze(hell)
-		var schritte: Array = m.inhalt.find_children("*", "Zeichenknopf", true, false).filter(func(b): return b.wort in ["Schritte", "Steps"])
+		var schritte: Array = Spielstaende.einstell_zeilen(m.inhalt).map(func(n): return n.get_meta("einstell")).filter(func(b): return b.wort in ["Schritte", "Steps"])
 		if schritte.is_empty(): fehler += 1; print("FEHLER kein Schalter Schritte")
 		else:
 			schritte[0].tat.call()

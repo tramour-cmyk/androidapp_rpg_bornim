@@ -41,10 +41,11 @@ func finger(p: Vector2, halten: float, ziehen: Vector2) -> void:
 	root.push_input(bm)
 	for i in 3: await process_frame
 
-func zeichen(m: Menue, w: String) -> Zeichenknopf:
+# Chef 27.12. (ein Stil für alle Einstellungen): Einstellzeile statt rundem Zeichen; Tippen, Halten und Rollen wie zuvor
+func zeichen(m: Menue, w: String) -> Control:
 	await process_frame
-	for b in m.inhalt.find_children("*", "Zeichenknopf", true, false):
-		if (b as Zeichenknopf).wort == w:
+	for b in Spielstaende.einstell_zeilen(m.inhalt):
+		if String(b.get_meta("einstell")["wort"]) == w:
 			m.rolle.ensure_control_visible(b)
 			await process_frame; await process_frame
 			return b
@@ -64,15 +65,15 @@ func _lauf() -> void:
 	m.reiter = "system"; m.baue()
 	for i in 4: await process_frame
 	var blut := Bedienung.blut
-	var zk: Zeichenknopf = await zeichen(m, "Blut")
+	var zk: Control = await zeichen(m, "Blut")
 	pruefe(zk != null, "Zeichen Blut da")
 	if zk == null: return _ende()
-	await finger(mitte(zk.kreis), 0.0, Vector2(0, 8))
+	await finger(mitte(zk), 0.0, Vector2(0, 8))
 	pruefe(Bedienung.blut == (blut + 1) % 3, "kurz tippen (8 Punkte Zittern) wechselt Blut %d -> %d" % [blut, Bedienung.blut])
 	pruefe(Zeichenknopf.offen == "", "kurz tippen erklaert nicht")
 	blut = Bedienung.blut
 	zk = await zeichen(m, "Blut")
-	await finger(mitte(zk.kreis), 0.6, Vector2.ZERO)
+	await finger(mitte(zk), 0.6, Vector2.ZERO)
 	pruefe(Bedienung.blut == blut, "halten wechselt nicht")
 	pruefe(Zeichenknopf.offen == "Blut" and is_instance_valid(m.erklaer_fenster), "halten oeffnet die Erklaerung")
 	if is_instance_valid(m.erklaer_fenster):
@@ -82,7 +83,7 @@ func _lauf() -> void:
 		await process_frame
 		pruefe(Zeichenknopf.offen == "" and is_instance_valid(m), "Zurück schliesst erst das Fenster, das Menue bleibt")
 	zk = await zeichen(m, "Tempo")
-	await finger(mitte(zk.kreis), 0.6, Vector2.ZERO)
+	await finger(mitte(zk), 0.6, Vector2.ZERO)
 	pruefe(Zeichenknopf.offen == "Tempo", "zweites Halten oeffnet Tempo")
 	if is_instance_valid(m.erklaer_fenster):
 		var innen: Control = m.erklaer_fenster.get_child(1).get_child(0)
@@ -90,11 +91,11 @@ func _lauf() -> void:
 		pruefe(Zeichenknopf.offen == "" and not is_instance_valid(m.erklaer_fenster) or m.erklaer_fenster == null, "Tippen auf das Fenster schliesst es")
 	var tempo := Bedienung.tempo
 	zk = await zeichen(m, "Tempo")
-	await finger(mitte(zk.kreis), 0.6, Vector2(0, 40))
+	await finger(mitte(zk), 0.6, Vector2(0, 40))
 	pruefe(Bedienung.tempo == tempo and Zeichenknopf.offen == "", "halten und ziehen (Rollen) tut nichts")
 	# Wert unter dem Zeichen, nie ein Satz
 	var lang_ := 0
-	for b in m.inhalt.find_children("*", "Zeichenknopf", true, false):
+	for b in Spielstaende.einstell_zeilen(m.inhalt):
 		for l in (b as Node).find_children("*", "Label", true, false): lang_ = maxi(lang_, (l as Label).text.length())
 	pruefe(lang_ <= 13, "laengste Beschriftung unter einem Zeichen %d Zeichen" % lang_)   # 13 statt 12 für „Schwierigkeit“ (39): Chef 27.12., 👍 454514256, „A Grenze von 12 auf 13 heben. Der Sinn der Prüfung (kein Satz) bleibt.“
 	_ende()
