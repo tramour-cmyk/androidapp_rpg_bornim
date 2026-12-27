@@ -7922,7 +7922,7 @@ func _kontakt_feuern() -> void:
 func waffe_stoppt(anlass: String, ziel: Variant, lands_ms: int) -> void:
 	_stopp_ende()
 	var r: Dictionary = _waffen_stopp_regel().get("kontakt", {})
-	if r.is_empty() or anim == null:
+	if r.is_empty() or anim == null or _ohne_waffe():
 		return
 	_stopp = {"regel": r, "ziel": ziel, "anlass": anlass, "phase": "suche", "uhr": -lands_ms / 1000.0, "rest": 0.0, "alt": [], "ort": position,
 			"nah": INF, "nah_t": 0.0, "ziel_halt": "", "blut": {}, "blut_alt": {}, "blut_frei": {}, "blut_weg": {}, "blut_ort": global_position, "blut_eng": INF, "blut_eng_stelle": Vector3.INF, "blut_fern": INF, "blut_naeher": false}
