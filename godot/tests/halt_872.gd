@@ -53,6 +53,8 @@ func _all() -> void:
 					fehler += 1
 				print("%s %s %s %s: Griff bis Spitze %.2f m, längste Kante %.2f m (%.0f %%), Spitze im Netz %s" % ["gut" if gut else "FALSCH", foe, id, String(at.get_meta("was")), a.distance_to(b), kante, anteil * 100.0, drin])
 		p.queue_free()
+		if is_instance_valid(k):
+			k.queue_free()
 		await process_frame
 	print("HALT872 %d Klingen, %d Fehler" % [klingen, fehler])
 	quit(1 if fehler > 0 or klingen == 0 else 0)
