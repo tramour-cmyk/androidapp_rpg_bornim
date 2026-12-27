@@ -98,6 +98,12 @@ func _grafik_zeile() -> void:
 				if oben != null: pruefe(li.global_position.y - (oben.global_position.y + oben.size.y) >= 10 * dp_ - 0.5, "(5) über der Linie vor „%s“ weniger als 10 dp" % kopf.text)
 	var zeile := hm.find_child("GrafikZeile", true, false) as Control
 	pruefe(zeile != null, "(5) die antippbare Grafik-Zeile fehlt")
+	# Bello 27.12., 21:56 (Weg A): über der einen Zeile „Grafik“ steht keine Überschrift „GRAFIK“ (doppelt); die Zeile steht für sich
+	# direkt unter der Trennlinie
+	pruefe(_labels(hm).filter(func(l: Label) -> bool: return l.is_visible_in_tree() and l.text == "GRAFIK").is_empty(), "(S) über der Zeile „Grafik“ steht noch die Überschrift „GRAFIK“")
+	if zeile != null:
+		var davor: Node = zeile.get_parent().get_child(zeile.get_index() - 1)
+		pruefe(davor is ColorRect and (davor as ColorRect).color == Stil.RIM, "(S) die Zeile „Grafik“ steht nicht direkt unter der Trennlinie")
 	if zeile != null:
 		var dp: float = AktionsKnopf.DP
 		var eltern := zeile.get_parent() as Control

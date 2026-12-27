@@ -102,8 +102,8 @@ func einstellungen() -> void:
 	v.add_child(Menue.Regler.new(t.call("Dunkle Töne", "Shadows"), Helligkeit.lade(), t.call("Aus", "Off"), func(w: int): Helligkeit.setze(w), Callable()))
 	v.add_child(Menue.Probezeichen.new())
 	v.add_child(Stil.txt(t.call("So einstellen, dass das Zeichen gerade noch zu sehen ist. Die Höhle bleibt dunkel.", "Adjust until the sign is barely visible. The cave stays dark."), 13, Spielstaende.ANGABE))
-	trenne.call()
-	v.add_child(Stil.zeile(t.call("Grafik", "Graphics").to_upper(), 14, Stil.GOLD, 3.0))
+	# Bello 27.12., 21:56 (Weg A): keine Überschrift „GRAFIK“ über der einen Zeile „Grafik“ (doppelt); die Zeile steht für sich unter
+	# der Trennlinie
 	v.add_child(Stil.luecke(10))
 	# Chef 27.12. („Super Menü. … So an allen Stellen umsetzen.“): dieselbe Einstellzeile wie im Reiter „System“
 	# (Spielstaende.einstell_zeile): links das Zeichen der Grafik, das Wort, rechts die Wahl und „›“; Antippen öffnet die Auswahlseite
