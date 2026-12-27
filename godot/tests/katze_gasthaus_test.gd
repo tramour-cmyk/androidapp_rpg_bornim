@@ -80,6 +80,11 @@ func _initialize() -> void:
 	var spruenge := 0
 	var vorher: Vector3 = g.position
 	var max_schritt: float = g.gang * g.gehen_faktor * 0.05 + 0.02
+	# Chef 27.12. zu Testbuild 334.3 („Ösugwege sehr eckig“): die Katze geht, wohin sie schaut, und biegt im Bogen ab
+	var grad_max: float = float(daten["laufrichtung_max_grad"])
+	var schraeg := 0.0
+	var knick := 0.0
+	var richtung := INF
 
 	# Rund 240 s simulieren: deckt alle 3 Schlafplaetze + Rueckkehr zum Kamin sicher ab.
 	for _i: int in 4800:
@@ -94,12 +99,23 @@ func _initialize() -> void:
 			unzulaessig.append([pos_k, zch])
 		if g.position.distance_to(vorher) > max_schritt:
 			spruenge += 1
+		var gang_m: Vector3 = g.position - vorher
+		if Vector2(gang_m.x, gang_m.z).length() > 0.001:
+			var r: float = atan2(gang_m.x, gang_m.z)
+			schraeg = maxf(schraeg, absf(rad_to_deg(angle_difference(r, g.rotation.y))))
+			if richtung != INF:
+				knick = maxf(knick, absf(rad_to_deg(angle_difference(richtung, r))))
+			richtung = r
+		else:
+			richtung = INF
 		vorher = g.position
 		if g.zustand == Gasthausleben.Zustand.SCHLAFEN and g.kachel in g.plaetze:
 			besuchte_plaetze[g.kachel] = true
 
 	pruefe(unzulaessig.is_empty(), "Katze betritt nie Tisch, Tresen oder Unbegehbares (Verstoesse: %d)" % unzulaessig.size())
 	pruefe(spruenge == 0, "keine Teleport-Spruenge (%d)" % spruenge)
+	pruefe(schraeg <= grad_max, "geht, wohin sie schaut: Laufrichtung höchstens %.0f Grad neben dem Blick (%.0f Grad)" % [grad_max, schraeg])
+	pruefe(knick <= grad_max, "biegt im Bogen ab: Laufrichtung springt je Schritt höchstens %.0f Grad (%.0f Grad)" % [grad_max, knick])
 	pruefe(besuchte_plaetze.size() == 3, "alle 3 Schlafplaetze besucht: %s" % [besuchte_plaetze.keys()])
 	var ablauf_ok: bool = (
 		gesehene_zustaende.has(Gasthausleben.Zustand.SCHLAFEN)
@@ -139,7 +155,7 @@ func _initialize() -> void:
 
 	# Gegenprobe fehlender Zahlen in katze-info.json: fehlt irgendein Wert, muss Gasthausleben ablehnen.
 	var pflicht_ohne_default := [
-		"gehen_m_je_s", "gehen_faktor", "dreh_rad_je_s", "schritt_blende_s",
+		"gehen_m_je_s", "gehen_faktor", "dreh_rad_je_s", "laufrichtung_max_grad", "schritt_blende_s",
 		"nacht_fuellung", "warte_blockiert_s", "atem_seed", "schlaf_s", "sitz_s",
 		"putz_s", "putz_chance", "tiefster_punkt_m", "Aufstehen", "Hinlegen", "Hinsetzen", "Putzen", "Strecken"
 	]
