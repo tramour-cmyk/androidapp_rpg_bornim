@@ -151,4 +151,9 @@ func _lage(kb: Variant, dp: float, lage: String) -> void:
 				if andere == art: continue
 				var schnitt: Rect2 = (namen[art] as Rect2).intersection(zeichen[andere])
 				_pruef(not schnitt.has_area(), "%s: der Name %s deckt das Zeichen %s zu (%.1f × %.1f px)" % [lage, art, andere, schnitt.size.x, schnitt.size.y])
+	# die Ziffern der Schlagfolge am Kopf des Helden liegen auf keinem Namen (mit dem weiteren Bogen bei großer Schrift fiel
+	# „1 2 4“ auf „Gegenschlag“)
+	for zr: Rect2 in kb.ziffer_rects:
+		for art: String in namen:
+			_pruef(not zr.intersects(namen[art]), "%s: eine Ziffer der Schlagfolge liegt auf dem Namen %s" % [lage, art])
 	print("AUSKUNFT %s: Name über dem Rand von %s" % [lage, beruehrt])

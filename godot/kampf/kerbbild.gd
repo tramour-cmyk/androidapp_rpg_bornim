@@ -592,6 +592,9 @@ func _zeichen(art: String, c: Vector2, r: float, col: Color, rand: bool, flaeche
 ## Seite hin, im Bild wie in der Draufsicht, und jede Wahl füllt die Kerben unten in der Leiste (kampf_ui _kerbholz); Abbrechen und
 ## Bestätigen gibt es nur dort (Chef 18:17). Je Zeichen darunter je Kerbe eine kleine Kerbe, darunter sein Name.
 func _menue(sr: Rect2, f) -> void:
+	name_rects.clear()
+	zeichen_rects.clear()
+	menue_folge.clear()
 	if not offen:
 		return
 	var dp: float = ui.dp
@@ -603,14 +606,14 @@ func _menue(sr: Rect2, f) -> void:
 	var arten: Array = [_m().gk.haltungen(f)[0], Kerbe.WEHR, NACH, ZURUECK]
 	var winkel := [-60.0, -15.0, 30.0, 75.0]     # Bogen um den Helden, von oben nach unten
 	var oben := maxf(sr.position.y, ui.oben_frei()) + 30 * dp
-	name_rects.clear()
-	zeichen_rects.clear()
-	menue_folge.clear()
+	# Bello 28.12., 00:50 (Gegenprüfung Gemini): mit großer Schrift wächst der Namenskasten in das Zeichen des Nachbarn. Der Bogen
+	# wächst darum mit der Schrift des Handys; bei Schrift 1,0 und kleiner bleibt er, wie er abgenommen ist
+	var weite: float = MENUE_DP * dp * maxf(1.0, Stil.schriftfaktor)
 	var namen: Array = []     # [Zeichen, Mitte, an]: die Namen kommen nach allen Kreisen
 	for j in arten.size():
 		var art: String = arten[j]
 		var a := deg_to_rad(float(winkel[j]))
-		var c := c0 + Vector2(cos(a) * seite, sin(a)) * MENUE_DP * dp
+		var c := c0 + Vector2(cos(a) * seite, sin(a)) * weite
 		c.x = clampf(c.x, sr.position.x + 30 * dp, sr.end.x - 30 * dp)
 		c.y = clampf(c.y, oben, unten)
 		var zahl := (zurueck + (_loesen_kerben(f) if zurueck > 0 else 0)) if art == ZURUECK \
@@ -861,8 +864,8 @@ func _vorschau(f) -> void:
 					weiter = true
 			# Kampfkamera im eigenen Zug (Chef 25.12., 10:21): die nähere Linse rückt Figuren unter das Daumenmenü; die Ziffer weicht
 			# auch dessen Zeichen nach oben aus (kampf_lesbar: der lange Druck auf die Ziffer träfe sonst das Zeichen)
-			for art: Variant in symbol_rects:
-				var zr: Rect2 = symbol_rects[art]
+			# und den Namen darunter (28.12.: mit großer Schrift ist der Bogen weiter, die Ziffer fiel auf „Gegenschlag“)
+			for zr: Rect2 in symbol_rects.values() + name_rects.values():
 				if zr.grow(1.0 * ui.dp).intersects(feld):
 					feld.position.y = zr.position.y - feld.size.y - 2.0 * ui.dp
 					weiter = true
