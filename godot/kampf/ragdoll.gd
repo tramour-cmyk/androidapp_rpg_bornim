@@ -105,6 +105,22 @@ const STOSS := {
 	"schild": [2.0, 0.75, 0.4], "sprung": [1.8, 0.65, 0.6], "still": [0.0, 0.0, 0.0],
 }
 const KRITISCH := 1.6
+const REGEL_PFAD := "res://regeln/ragdoll.json"
+static var _regel: Dictionary = {}
+
+
+static func _umhang_regel() -> Dictionary:
+	if _regel.is_empty():
+		if not FileAccess.file_exists(REGEL_PFAD):
+			push_error("ragdoll.gd: Regeldatei fehlt: " + REGEL_PFAD)
+			return {}
+		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(REGEL_PFAD))
+		if j is Dictionary:
+			_regel = j
+		else:
+			push_error("ragdoll.gd: Regeldatei ungueltig: " + REGEL_PFAD)
+			return {}
+	return _regel.get("umhang", {}) as Dictionary
 
 static var zugleich := 0
 static var bleibt := false                # Tests messen den Liegenden auch, wenn die Figur schon ausgeblendet ist
@@ -206,37 +222,46 @@ func einrichten(s: Skeleton3D, a: AnimationPlayer, groesse_m: float, modell_schl
 		_besitz()
 	# Bosse mit Umhang-Knochen (umhang_<spalte>_1..N unter spine_03, grak_gestalt.py / krogg_gestalt.py): je Spalte ein leichter
 	# freier Kasten an seinem Elternglied (sonst hängen die Knochen starr an der Brust und stechen liegend 0,4–0,8 m durch den Boden)
+	var u_reg: Dictionary = _umhang_regel()
 	var umhang_n := 0
-	for b in sk.get_bone_count():
-		var bn: String = sk.get_bone_name(b)
-		if not (bn.begins_with("umhang_") and bn.ends_with("_1")):
-			continue
-		var praefix: String = bn.left(bn.length() - 1)
-		var seg_max := 1
-		var b_ende := b
-		for b2 in sk.get_bone_count():
-			var n2: String = sk.get_bone_name(b2)
-			if n2.begins_with(praefix):
-				var nr: int = int(n2.substr(praefix.length()))
-				if nr > seg_max:
-					seg_max = nr
-					b_ende = b2
-		var an_idx: int = _besitzer[b]
-		var mal: float = float(seg_max) / float(maxi(seg_max - 1, 1)) if seg_max > 1 else 1.0
-		var rest_u: Transform3D = sk.get_bone_global_rest(b)
-		var ende_u: Vector3 = sk.get_bone_global_rest(b_ende).origin
-		var ziel_u: Vector3 = rest_u.origin + (ende_u - rest_u.origin) * mal if seg_max > 1 else rest_u.origin + rest_u.basis.y.normalized() * 0.2 * gross / skala
-		var dir_u: Vector3 = ziel_u - rest_u.origin
-		var lang_u: float = maxf(dir_u.length(), 0.01)
-		var g_u: Dictionary = {"n": praefix.trim_suffix("_"), "k": bn, "form": "kasten", "m": 0.005, "umhang": true, "b": b,
-			"an": String(glieder[an_idx].n), "null": "ruhe", "x": [-140, 140], "y": 25, "z": 40, "r": 0.02,
-			"lang": lang_u, "ruhe": Transform3D(_rahmen(dir_u / lang_u, vorn), rest_u.origin)}
-		if seg_max > 1:
-			g_u.ende = sk.get_bone_name(b_ende)
-			g_u.mal = mal
-		nach_name[g_u.n] = glieder.size()
-		glieder.append(g_u)
-		umhang_n += 1
+	if not u_reg.is_empty():
+		var u_x: Array = u_reg["x"]
+		var u_m: float = float(u_reg["m"])
+		var u_y: float = float(u_reg["y"])
+		var u_z: float = float(u_reg["z"])
+		var u_r: float = float(u_reg["r"])
+		var u_fallback_lang: float = float(u_reg["fallback_lang_faktor"])
+		var u_min_lang: float = float(u_reg["min_lang_m"])
+		for b in sk.get_bone_count():
+			var bn: String = sk.get_bone_name(b)
+			if not (bn.begins_with("umhang_") and bn.ends_with("_1")):
+				continue
+			var praefix: String = bn.left(bn.length() - 1)
+			var seg_max := 1
+			var b_ende := b
+			for b2 in sk.get_bone_count():
+				var n2: String = sk.get_bone_name(b2)
+				if n2.begins_with(praefix):
+					var nr: int = int(n2.substr(praefix.length()))
+					if nr > seg_max:
+						seg_max = nr
+						b_ende = b2
+			var an_idx: int = _besitzer[b]
+			var mal: float = float(seg_max) / float(maxi(seg_max - 1, 1)) if seg_max > 1 else 1.0
+			var rest_u: Transform3D = sk.get_bone_global_rest(b)
+			var ende_u: Vector3 = sk.get_bone_global_rest(b_ende).origin
+			var ziel_u: Vector3 = rest_u.origin + (ende_u - rest_u.origin) * mal if seg_max > 1 else rest_u.origin + rest_u.basis.y.normalized() * u_fallback_lang * gross / skala
+			var dir_u: Vector3 = ziel_u - rest_u.origin
+			var lang_u: float = maxf(dir_u.length(), u_min_lang)
+			var g_u: Dictionary = {"n": praefix.trim_suffix("_"), "k": bn, "form": "kasten", "m": u_m, "umhang": true, "b": b,
+				"an": String(glieder[an_idx].n), "null": "ruhe", "x": [float(u_x[0]), float(u_x[1])], "y": u_y, "z": u_z, "r": u_r,
+				"lang": lang_u, "ruhe": Transform3D(_rahmen(dir_u / lang_u, vorn), rest_u.origin)}
+			if seg_max > 1:
+				g_u.ende = sk.get_bone_name(b_ende)
+				g_u.mal = mal
+			nach_name[g_u.n] = glieder.size()
+			glieder.append(g_u)
+			umhang_n += 1
 	if umhang_n > 0:
 		_lose.clear()
 		_besitz()
@@ -391,8 +416,11 @@ func _mass(g: Dictionary, p: PackedVector3Array) -> Array:
 	var dick: float = l * (0.5 if g.form == "kasten" else 0.2)
 	if p.size() < 8:
 		if g.get("umhang", false):
-			var d_u: float = maxf(l * 0.14, 0.015)
-			return [d_u, 0.015, 0.0, l, Vector3(0.0, l * 0.5, 0.0), 0.0]
+			var u_reg_m: Dictionary = _umhang_regel()
+			var u_min_h: float = float(u_reg_m["min_halb_m"])
+			var u_fb_b: float = float(u_reg_m["fallback_breite_anteil"])
+			var d_u: float = maxf(l * u_fb_b, u_min_h)
+			return [d_u, u_min_h, 0.0, l, Vector3(0.0, l * 0.5, 0.0), 0.0]
 		return [dick, dick * 0.7, 0.0, l, Vector3(0, l * 0.5, 0), maxf(dick, l * 0.5)]
 	var xs := []
 	var zs := []
@@ -424,9 +452,10 @@ func _mass(g: Dictionary, p: PackedVector3Array) -> Array:
 		y1 = q.call(ys, 0.99)
 		return [maxf(q.call(xs, 0.98), 0.01), maxf(q.call(zs, 0.98), 0.01), y0, y1, Vector3(mitte.x, (y0 + y1) * 0.5, mitte.z), 0.0]
 	if g.get("umhang", false):     # Umhang-Spalte: volle Länge und Breite, damit kein Saum durch den Boden ragt
+		var u_min_h2: float = float(_umhang_regel()["min_halb_m"])
 		y0 = minf(float(q.call(ys, 0.0)), 0.0)
 		y1 = maxf(float(q.call(ys, 1.0)), l)
-		return [maxf(float(q.call(xs, 1.0)), 0.015), maxf(float(q.call(zs, 1.0)), 0.015), y0, y1, Vector3(mitte.x, (y0 + y1) * 0.5, mitte.z), 0.0]
+		return [maxf(float(q.call(xs, 1.0)), u_min_h2), maxf(float(q.call(zs, 1.0)), u_min_h2), y0, y1, Vector3(mitte.x, (y0 + y1) * 0.5, mitte.z), 0.0]
 	var gr: float = gross / skala
 	y0 = maxf(y0, -0.8 * l)
 	y1 = minf(y1, maxf(1.8 * l, 0.28 * gr))
@@ -544,7 +573,7 @@ func _los(vorher: Array, jetzt: Array, dt: float) -> void:
 		k.collision_mask = SCHICHT
 		k.mass = maxf(float(g.m) * masse_ges, 0.05)
 		k.linear_damp = DAEMPF_LIN
-		k.angular_damp = 2.0 if g.get("umhang", false) else DAEMPF_ROT
+		k.angular_damp = float(_umhang_regel()["angular_damp"]) if g.get("umhang", false) else DAEMPF_ROT
 		k.linear_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
 		k.angular_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
 		k.continuous_cd = true

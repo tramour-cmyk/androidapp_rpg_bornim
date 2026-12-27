@@ -1,0 +1,16 @@
+{
+ "_quelle": "1215 / Bosse (Bello 27.12., 02:50): Regelwerte fuer freie Umhang-Spalten (umhang_<spalte>_1..N unter spine_03, z. B. Grak und Krogg) in godot/kampf/ragdoll.gd. Keine Zahl im Code.",
+ "_umhang": "m: Anteil an der Gesamtmasse der Figur. x: Beugen nach vorn (+) und hinten (-) in Grad. y: Drehen um die eigene Achse (± Grad). z: zur Seite (± Grad). r: Spannungsfaktor des Gelenks. angular_damp: Drehdaempfung des Umhang-Koerpers. min_halb_m: minimale halbe Breite/Dicke (m) des Kastens. fallback_breite_anteil: Breite als Anteil der Spaltenlaenge, falls weniger als 8 Ecken vorliegen. fallback_lang_faktor: Laenge als Anteil der Koerpergroesse bei einknochigen Spalten. min_lang_m: Mindestlaenge der Spalte (m).",
+ "umhang": {
+  "m": 0.005,
+  "x": [-140, 140],
+  "y": 25,
+  "z": 40,
+  "r": 0.02,
+  "angular_damp": 2.0,
+  "min_halb_m": 0.015,
+  "fallback_breite_anteil": 0.14,
+  "fallback_lang_faktor": 0.2,
+  "min_lang_m": 0.01
+ }
+}

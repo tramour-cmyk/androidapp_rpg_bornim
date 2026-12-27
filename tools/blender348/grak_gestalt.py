@@ -891,6 +891,12 @@ for nm, (z, n) in BEWEGT.items():
             sc.frame_set(f); bpy.context.view_layer.update(); axt_nach(M1, f)
         print('TOD Axt fällt ab Bild %d in %d Bildern, liegt %.2f m vom Becken, Treffer liegend %d' % (fl, nf, (M1.translation - becken).length, best[0][0]))
 
+# Stehen@0 left-hand transform in axe frame (rigid grip across Hieb / ausholen_1000 without wrist sliding)
+ARM.animation_data.action = akt
+sc.frame_set(0); bpy.context.view_layer.update()
+M_axt_s0 = AW @ PB['hand_r'].matrix @ H
+HL0_IN_AXT = M_axt_s0.inverted() @ (AW @ PB['hand_l'].matrix)
+
 hieb = bpy.data.actions.new('Hieb'); hieb.use_fake_user = True; ARM.animation_data.action = hieb
 ST = (0, 0) + GRAK_HALT
 HK = [(k[0], ST if k[1] is None else k[1:]) for k in GRAK_HIEB]
@@ -930,6 +936,14 @@ for i in range(nh + 1):
         bpy.context.view_layer.update()
         if i % 3 == 0 or abs(math.degrees(ang_tw)) > 25.0:
             print('HIEB_TWIST f=%2d t=%.3f tw=%.1fdeg' % (i, t, math.degrees(ang_tw)))
+    # Lock left hand rigidly to exact Stehen@0 grip transform in axe frame (prevents sliding at Hieb@0.30..0.38)
+    M_axt_now = AW @ PB['hand_r'].matrix @ H
+    M_hl_soll = M_axt_now @ HL0_IN_AXT
+    T_hl_arm = AW.inverted() @ M_hl_soll.translation
+    zwei('l', T_hl_arm, pol_l)
+    PB['hand_l'].matrix = Matrix.Translation(PB['hand_l'].matrix.translation) @ (AW.inverted().to_3x3() @ M_hl_soll.to_3x3()).to_4x4()
+    bpy.context.view_layer.update()
+    ab = (PB['hand_l'].matrix.translation - T_hl_arm).length
     key_alle(i); faeuste(i); axt_hand(i)
     miss('Hieb', i); MESS['Hieb']['faust'] = max(MESS['Hieb']['faust'], ab)
 BEWEGT['Hieb'] = (hieb, nh)
