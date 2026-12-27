@@ -139,7 +139,8 @@ func erfuelle(z: Zustand, wer: String) -> void:
 			Laden.new().verkaufe(z, hw, "wolf_pelt", menge(wer))
 
 func texte(k: Node) -> Array:
-	return k.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)
+	# Stil.txt setzt geschützte Leerzeichen (kein Umbruch nach kurzen Wörtern); verglichen wird mit gewöhnlichen
+	return k.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text.replace("\u00a0", " "))
 
 func aufgabenbuch(z: Zustand, ebene: Node, erledigt := false) -> Array:
 	var m := Menue.new(held(z), z)
@@ -484,7 +485,7 @@ func _lauf() -> void:
 				var gold := z.gold
 				var stuecke := z.beutel.size()
 				var taschen := z.taschen.duplicate()
-				if j.has("ding"): taschen[String(j["ding"])] = int(taschen[String(j["ding"])]) - menge(wer)
+				if j.has("ding"): taschen.erase(String(j["ding"]))   # genau die Menge der Aufgabe war in der Tasche, sie wird genommen
 				var ep_vor := float(z.stufe_brs()["ep"])
 				var soll: Dictionary = z.stufe_brs().duplicate(true)
 				var probe_ep := float(Brs.gib_erfahrung(soll, float(e["probe_erfahrung_je_heldenstufe"]) * int(soll["stufe"]), "probe")["gegeben"])
