@@ -1,0 +1,93 @@
+extends SceneTree
+# Chef 27.12. zu Testbuild 334, Zeile 334.5 (Kampfbild): „welche Waffe hat denn der Held in der Hand? Weil ich erkenne keine.“ und
+# „Ich dachte, die hat Gemini alle nachgemalt. Wir haben alle Waffen.“ Ursache: die Kampffigur hängt nur an, wofür es
+# kampf/daten/<kennung>.bin gibt (kampf/figur.gd _waffe_id); für Streitkolben, Streitaxt, Morgenstern und Speer baut der Bau keine.
+# Je Waffe am echten Spiel: Lage wie 334.5 (Probekampf Goblins, Lichtung, Testheld Wachsoldat mit dieser Waffe); danach hängt an einer
+# Hand des Helden ein sichtbares Modell dieser Waffe mit Netz und Größe.
+# WAFFEN: heute im Bau angeschlossen. ANSCHLUSS: die vier, die angeschlossen werden (Auftrag Bello 27.12., 13:47); bis Geminis
+# Modelle der Stufe 2 da sind, rot. Darum steht der Test noch nicht in logik.txt und godot.yml.
+# Nicht geprüft: wie die Waffe aussieht und ob der Griff in der Faust sitzt (Kampfbilder), Zweihandwaffen, Hellebarde, Armbrust.
+# Aufruf im Ordner godot: --headless -s res://tests/waffe_hand_kampf.gd -> „WAFFEHAND n Fehler“ (Exit 0 bei 0);
+# WAFFEHAND_NUR=mace,spear schränkt ein.
+
+const WAFFEN := ["longsword", "rapier", "warhammer"]
+const ANSCHLUSS := ["mace", "battleaxe", "morningstar", "spear"]
+const WARTEN_MS := 30000
+
+var fehler := 0
+var spiel
+
+
+func pruefe(ok: bool, was: String) -> void:
+	if not ok:
+		fehler += 1
+		print("FEHLER ", was)
+	else:
+		print("gut ", was)
+
+
+func _initialize() -> void: _lauf.call_deferred()
+
+
+func _held_figur() -> Node:
+	for c in root.find_children("*", "Node3D", true, false):
+		if "fighter" in c and c.fighter != null and c.fighter.hero != null and c.has_method("_waffe_id"): return c
+	return null
+
+
+## was an den Händen des Helden hängt: Kennung -> [sichtbar, Zahl der Netze, größte Ausdehnung in m]
+func _haengt(f: Node) -> Dictionary:
+	var aus := {}
+	for at in f.find_children("*", "BoneAttachment3D", true, false):
+		if not at.has_meta("was"): continue
+		var netze := at.find_children("*", "MeshInstance3D", true, false)
+		var gross := 0.0
+		for m in netze:
+			var mi := m as MeshInstance3D
+			var b: AABB = mi.global_transform * mi.get_aabb()
+			gross = maxf(gross, b.get_longest_axis_size())
+		aus[String(at.get_meta("was"))] = [(at as Node3D).is_visible_in_tree(), netze.size(), gross]
+	return aus
+
+
+func _lauf() -> void:
+	Sprache.lade()
+	Testmodus.an = true
+	Testmodus.geladen = true
+	var vorher := root.get_children()     # Autoloads
+	var nur := OS.get_environment("WAFFEHAND_NUR").split(",", false)
+	for w: String in WAFFEN + ANSCHLUSS:
+		if not nur.is_empty() and not nur.has(w): continue
+		var lage := {"probe": "GOBLINS", "kerben": "", "kampfort": "lichtung", "held": "test", "herkunft": "Wachsoldat", "waffe": w, "vorraete": ""}
+		var lf: Array = Testmodus.lage_fehler(lage)
+		if not lf.is_empty():
+			pruefe(false, "%s: Lage nicht herstellbar: %s" % [w, lf])
+			continue
+		# je Waffe ein frisches Spiel: im laufenden Kampf lässt sich keine zweite Lage herstellen; der Kampfort hängt neben dem Spiel
+		for c in root.get_children():
+			if not vorher.has(c): c.queue_free()
+		for i in 10: await process_frame
+		spiel = load("res://spiel.tscn").instantiate()
+		root.add_child(spiel)
+		for i in 10: await process_frame
+		while spiel.ui.spricht():
+			spiel.ui.naechste()
+			await process_frame
+		var ab := Time.get_ticks_msec()
+		spiel.lage_herstellen(lage)     # kehrt erst nach dem Kampf zurück; gewartet wird auf die Figur
+		var f: Node = null
+		while Time.get_ticks_msec() - ab < WARTEN_MS:
+			await process_frame
+			f = _held_figur()
+			if f != null and f.fighter.main_weapon() != null and String(f.fighter.main_weapon().id) == w and f.model != null: break
+			f = null
+		if f == null:
+			pruefe(false, "%s: kein Held mit dieser Waffe im Kampf nach %d ms" % [w, WARTEN_MS])
+			continue
+		for i in 30: await process_frame
+		var h := _haengt(f)
+		pruefe(FileAccess.file_exists("res://kampf/daten/%s.bin" % w), "%s: Modell im Bau (kampf/daten/%s.bin)" % [w, w])
+		pruefe(String(f._waffe_id()) == w, "%s: die Figur führt „%s“" % [w, f._waffe_id()])
+		pruefe(h.has(w) and bool(h[w][0]) and int(h[w][1]) > 0 and float(h[w][2]) > 0.0, "%s: hängt sichtbar an der Hand (%s)" % [w, h.get(w, "nichts")])
+	print("WAFFEHAND %d Fehler" % fehler)
+	quit(1 if fehler else 0)
