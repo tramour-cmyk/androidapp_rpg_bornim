@@ -90,6 +90,9 @@ func _lauf() -> void:
 			var r := await _durchgang(g)
 			zurueck_ges += r[1]
 			print("Durchgang %d %s: %d Bisse, %d danach zurück in die Aufstellung, %d Ankünfte" % [durchgang + 1, g, r[0], r[1], r[2]])
+		if is_instance_valid(kf):
+			kf.queue_free()
+		kf = null
 		p.queue_free()
 		await process_frame
 	print("DREH1072 Seed %s: %d Fehler bei %d Ankünften (%d Arten in %d Probekämpfen); %d Ansagen, %d Bisse ohne Platz am Gegner (nur Auskunft)" % [s, fehler, ankuenfte, arten_ges.size(), arten.size(), geprueft, zurueck_ges])
@@ -257,8 +260,9 @@ func _ankunft(g: String, id, f, d: Vector2, an: Dictionary, n: int) -> void:
 		st.gegner = ziel
 	if n < st.ab:
 		return
-	if f.bedroht():     # 900: das Ziel eines Hiebs dreht sich nicht
+	if f.bedroht():     # 900: das Ziel eines Hiebs dreht sich nicht; danach wieder eine Sekunde zum Drehen (wie 438)
 		st.bedroht += 1
+		st.ab = maxi(st.ab, n + int(FPS))
 		return
 	# Chef 07.12., 21:47 (über Sokrates, Regel 438: figur.gd _face_sanft „nur, wenn der Rumpf dabei frei bleibt, auch gegen die Bahnen der
 	# Laufenden“): stößt die Drehung in Ruhe an eine andere Figur (figur.dreh_gesperrt_bild in diesem oder dem vorigen Bild), zählt das

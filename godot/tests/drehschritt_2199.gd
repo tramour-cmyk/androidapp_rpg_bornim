@@ -201,6 +201,8 @@ func _kampf(g: String, s: int) -> void:
 			var mittel: bool = f.halt != null or f._wende_da()
 			_bild(st[id], f.rotation.y, f.position, art, schritt, mittel, "%s Bild %d (%s, gang %s, Tween %s)" % [id, n, an, f.gang, f.tween != null and f.tween.is_running()])
 			_ruhe_dreh(rd, id, f, art, n)
+	if is_instance_valid(kf):
+		kf.queue_free()
 	p.queue_free()
 	await process_frame
 
