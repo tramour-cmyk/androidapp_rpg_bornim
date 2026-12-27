@@ -1678,6 +1678,7 @@ func _rollend(v: VBoxContainer) -> VBoxContainer:
 	rolle.name = "Rolle"
 	rolle.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	rolle.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	Spielstaende.rollhinweis(rolle)   # Chef 27.12. (👍 Telegram 454514280): Winkel, solange es nach unten weitergeht
 	v.add_child(rolle)
 	var innen := VBoxContainer.new()
 	innen.size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -324,7 +324,11 @@ func _voll_zeile(d: Dictionary, de: bool) -> Control:
 	kopf.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	v.add_child(kopf)
 	if alt: v.add_child(_satz(alt_satz(de), 16, Stil.WARN))
-	else: v.add_child(_satz(ErschaffungBrs.wer(String(h.get("volk", "Mensch")), String(h.get("herkunft", BrsHeld.WANDERER)), int(h.get("stufe", 1))), 16, Stil.TEXT))   # 870.4
+	else:
+		# 870.4; Chef 27.12. (👍 Telegram 454514279): „Mensch · Wanderer ·“ endete bei großer Handyschrift auf dem Trennpunkt, darum
+		# Volk und Herkunft in einer Zeile, die Heldenstufe in einer eigenen, ohne Punkt davor
+		v.add_child(_satz("%s · %s" % [ErschaffungBrs.volk_name(String(h.get("volk", "Mensch"))), ErschaffungBrs.herkunft_name(String(h.get("herkunft", BrsHeld.WANDERER)))], 16, Stil.TEXT))
+		v.add_child(_satz(ErschaffungBrs.heldenstufe(int(h.get("stufe", 1))), 16, Stil.TEXT))
 	if mit["ziel"] and not alt:   # Vorschlag 2 (Chef 12:38 „mit 2“): wo man steht, damit man nach Tagen weiss, was zu tun ist (Hauptauftrag der Chronik)
 		var zs := Zustand.aus_daten(z)
 		# Helfer 11:28, 11:36: in BRIGHT, dann gedaempftem Weiss noch so hell wie die Wahl und zog den Blick; 13:07 bei 62 % Weiss kaum als
@@ -346,7 +350,8 @@ func _voll_zeile(d: Dictionary, de: bool) -> Control:
 	var t := gespeichert_um(d)
 	if not t.is_empty():
 		var s := ("%02d.%02d.%04d, %02d:%02d" % [t.day, t.month, t.year, t.hour, t.minute]) if de else ("%04d-%02d-%02d, %02d:%02d" % [t.year, t.month, t.day, t.hour, t.minute])
-		v.add_child(_satz(("Gespeichert: " if de else "Saved: ") + s, 13, Stil.DIM))
+		# Chef 27.12. (👍 Telegram 454514279): Datum und Uhrzeit bleiben zusammen (geschütztes Leerzeichen), vorher stand die Uhrzeit allein
+		v.add_child(_satz(("Gespeichert: " if de else "Saved: ") + s.replace(" ", "\u00a0"), 13, Stil.DIM))
 	var g := _satz(gespielt(int(z.get("gespielt_ms", 0)), de), 13, Stil.DIM)
 	g.name = "Gespielt"
 	v.add_child(g)
@@ -546,6 +551,67 @@ static func folge_inhalt(spalte: VBoxContainer, rolle: ScrollContainer, innen: C
 	innen.minimum_size_changed.connect(passe)
 	spalte.resized.connect(passe)
 	passe.call_deferred()
+	rollhinweis(rolle)
+
+## Rollhinweis (Chef 27.12., 👍 Telegram 454514280; DESIGN-STIL.md „Rollhinweis“): rollt der Inhalt nach unten weiter, steht unten im
+## Rollbereich ein kleiner goldener Winkel auf schwarzem Band; das Band nimmt die halb abgeschnittene Zeile weg. Kein Verlauf
+## (Chef 04.11.). Am Ende des Inhalts und bei kurzem Inhalt steht nichts.
+class Rollhinweis extends Control:
+	const BAND_DP := 18.0      # Höhe des Bands mit dem Winkel
+	const HOECHST_DP := 48.0   # so weit reicht das Band höchstens nach oben, um eine angeschnittene Zeile ganz wegzunehmen
+	var rolle: ScrollContainer
+	func _init(r: ScrollContainer) -> void:
+		rolle = r
+		name = "Rollhinweis"
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		visible = false
+	# Kind des Rollbereichs, nicht „top_level“ (das läge über jeder Seite, die später darüber aufgeht): der Rollbereich legt jedes Kind
+	# als Inhalt, darum nach jedem Legen wieder unten an den Rand
+	func _ready() -> void:
+		rolle.sort_children.connect(_lege)
+		var b := rolle.get_v_scroll_bar()
+		b.value_changed.connect(func(_w: float) -> void: _lege())
+		b.changed.connect(_lege)
+		_lege.call_deferred()
+	func _lege() -> void:
+		var b := rolle.get_v_scroll_bar()
+		var mehr := b.max_value - b.page - b.value > 1.0
+		if mehr != visible: visible = mehr
+		if not mehr: return
+		var g := Vector2(rolle.size.x, _band())
+		var p := Vector2(0, rolle.size.y - g.y)
+		if size != g: size = g
+		if position != p: position = p
+		queue_redraw()
+	# Höhe des Bands: mindestens BAND_DP; jede Textzeile, die der untere Rand oder das Band anschneidet, verschwindet ganz
+	func _band() -> float:
+		var dp: float = Spielstaende.DP
+		var unten := rolle.global_position.y + rolle.size.y
+		var oben := unten - BAND_DP * dp
+		for runde in 3:
+			var neu := oben
+			for n in rolle.find_children("*", "Label", true, false):
+				var l := n as Label
+				if not l.is_visible_in_tree() or l.text == "": continue
+				var r := l.get_global_rect()
+				if r.end.y <= oben or r.position.y >= unten: continue
+				var zeilen := maxi(l.get_line_count(), 1)
+				var h := r.size.y / zeilen
+				for i in zeilen:
+					var kopf := r.position.y + i * h
+					if kopf < unten and kopf + h > oben + 0.5: neu = minf(neu, kopf)
+			if is_equal_approx(neu, oben): break
+			oben = neu
+		return minf(unten - oben, HOECHST_DP * dp)
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2.ZERO, size), Color.BLACK)
+		var dp: float = Spielstaende.DP
+		var m := Vector2(size.x / 2, size.y - BAND_DP * dp / 2)
+		var a := 4.0 * dp
+		draw_polyline(PackedVector2Array([m + Vector2(-a * 1.5, -a * 0.55), m + Vector2(0, a * 0.75), m + Vector2(a * 1.5, -a * 0.55)]), Stil.GOLD, 1.8 * dp, true)
+
+static func rollhinweis(rolle: ScrollContainer) -> void:
+	if rolle.get_node_or_null("Rollhinweis") == null: rolle.add_child(Rollhinweis.new(rolle))
 
 # Nebenwahl (549a Punkt 4): Versalien gesperrt wie die Hauptwahl, kleiner, gedaempftes Gold, eigenes Zeichen, Flaeche 48 dp
 static func nebenwahl(zeichen: String, text: String, tat: Callable, an := true) -> PanelContainer:

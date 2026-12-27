@@ -5,6 +5,11 @@ extends SceneTree
 # (5) Einstellungen im Hauptmenü: die Grafik-Wahl ist eine antippbare Zeile (L:181: ganze Breite, 48 dp, Zeichen links, „›“ rechts,
 #     gedrückt dunkel), unter jeder Zwischenüberschrift 10 dp, zwischen den Abschnitten eine schlichte Linie (L:183), Antippen wechselt, Gedrückthalten erklärt im Erklärkasten wie im Menü „System“; kein Knopf mit Rahmen (L:190 „Kein Rahmen“), der Absatz steht nicht mehr auf der Seite (L:164 „Erklärung nur,
 #     wenn der Spieler sie aufruft“).
+# (U) Umbrüche (Chef 27.12., 👍 Telegram 454514279): in den Spielständen steht „Heldenstufe n“ in einer eigenen Zeile ohne
+#     hängenden Trennpunkt, Datum und Uhrzeit von „Gespeichert“ bleiben zusammen; in „Über das Spiel“ steht die Netzadresse ganz in
+#     einer eigenen Zeile. Geprüft bei großer Handyschrift (1,3).
+# (R) Rollhinweis (Chef 27.12., 👍 Telegram 454514280): rollt eine Menüseite weiter, steht unten über der Linie ein kleiner goldener
+#     Winkel nach unten; am Ende und bei kurzem Inhalt nicht.
 # Ohne Bild. Aufruf: im Ordner godot mit -s res://tests/menue_verstoesse.gd -> „MENUEVERSTOESSE n Fehler“
 
 var fehler := 0
@@ -135,10 +140,103 @@ func _grafik_zeile() -> void:
 	hm.queue_free()
 	await process_frame
 
+func _umbrueche() -> void:
+	var f_alt: float = Stil.schriftfaktor
+	var sp_alt: float = Stil.SP
+	Stil.schriftfaktor = 1.3
+	Stil.SP = AktionsKnopf.DP * 1.04 * 1.3
+	var z := Zustand.new()
+	z.name = "Falk"
+	var hw := BrsHeld.fuer_spiel("Falk", "Mensch", BrsHeld.WANDERER, z.neue_uid)
+	var alt_platz: int = Spielstand.platz
+	Spielstand.platz = 4
+	Spielstand.speichere(z, hw, {"karte": "village", "x": 4, "y": 6, "blick": "UP"})
+	var s := Spielstaende.new()
+	root.add_child(s)
+	for i in 3: await process_frame
+	var texte: Array = _labels(s).map(func(l: Label) -> String: return l.text)
+	pruefe(texte.has(ErschaffungBrs.heldenstufe(hw.stufe)), "(U) „%s“ steht nicht in einer eigenen Zeile" % ErschaffungBrs.heldenstufe(hw.stufe))
+	pruefe(texte.filter(func(t: String) -> bool: return t.replace("\u00a0", " ").contains("· Heldenstufe")).is_empty(), "(U) „· Heldenstufe“ hängt noch an Volk und Herkunft")
+	pruefe(texte.filter(func(t: String) -> bool: return t.strip_edges().ends_with("·")).is_empty(), "(U) eine Zeile endet auf dem Trennpunkt")
+	var gesp: Array = texte.filter(func(t: String) -> bool: return t.begins_with("Gespeichert"))
+	pruefe(gesp.size() == 1, "(U) Zeile „Gespeichert“ nicht gefunden (%d)" % gesp.size())
+	for t: String in gesp:
+		var teile := t.split(",")
+		pruefe(teile.size() == 2 and teile[1].begins_with("\u00a0") and not teile[1].substr(1).contains(" "), "(U) Datum und Uhrzeit sind nicht fest verbunden: „%s“" % t)
+	s.queue_free()
+	Spielstand.loesche(4)
+	Spielstand.platz = alt_platz
+	Hauptmenue.vorspann_gezeigt = true
+	var hm := Hauptmenue.new(null)
+	root.add_child(hm)
+	for i in 5: await process_frame
+	hm.ueber()
+	for i in 3: await process_frame
+	var adr: Array = _labels(hm).filter(func(l: Label) -> bool: return l.text.contains("godotengine.org/license"))
+	pruefe(adr.size() == 1, "(U) Netzadresse nicht gefunden (%d)" % adr.size())
+	for l: Label in adr:
+		pruefe(l.text.strip_edges() == "godotengine.org/license", "(U) die Netzadresse steht nicht in einer eigenen Zeile: „%s“" % l.text)
+		pruefe(l.get_line_count() == 1, "(U) die Netzadresse bricht um (%d Zeilen)" % l.get_line_count())
+	hm.queue_free()
+	Stil.schriftfaktor = f_alt
+	Stil.SP = sp_alt
+	await process_frame
+
+func _rollhinweis() -> void:
+	# der gemeinsame Aufbau aller Schirme (Spielstaende.folge_inhalt): langer Inhalt in kleinem Rahmen
+	var rahmen := Control.new()
+	rahmen.size = Vector2(300, 240)
+	root.add_child(rahmen)
+	var spalte := VBoxContainer.new()
+	spalte.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	rahmen.add_child(spalte)
+	var rolle := ScrollContainer.new()
+	rolle.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rolle.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	spalte.add_child(rolle)
+	var innen := VBoxContainer.new()
+	innen.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rolle.add_child(innen)
+	for i in 30: innen.add_child(Stil.txt("Zeile %d" % i, 14))
+	Spielstaende.folge_inhalt(spalte, rolle, innen)
+	for i in 5: await process_frame
+	var w := rolle.find_child("Rollhinweis", false, false) as Control
+	pruefe(w != null, "(R) der Rollhinweis fehlt am gemeinsamen Aufbau der Schirme")
+	if w != null:
+		pruefe(w.is_visible_in_tree(), "(R) langer Inhalt, oben: der Winkel ist nicht zu sehen")
+		var r := w.get_global_rect()
+		var q := rolle.get_global_rect()
+		pruefe(absf(r.end.y - q.end.y) < 1.0 and r.position.y >= q.position.y and absf(r.get_center().x - q.get_center().x) < 1.0, "(R) der Winkel steht nicht unten mittig im Rollbereich: %s in %s" % [r, q])
+		pruefe(not w.top_level, "(R) der Winkel liegt als eigene Ebene über allem (stünde über jeder Seite, die darüber aufgeht)")
+		# keine Zeile ist angeschnitten: jede sichtbare Zeile endet über dem Band oder liegt ganz darunter
+		for l: Label in innen.get_children():
+			var lr := l.get_global_rect()
+			pruefe(lr.end.y <= r.position.y + 0.5 or lr.position.y >= r.position.y - 0.5, "(R) „%s“ ist vom Band angeschnitten" % l.text)
+		rolle.scroll_vertical = int(rolle.get_v_scroll_bar().max_value)
+		for i in 3: await process_frame
+		pruefe(not w.is_visible_in_tree(), "(R) am Ende des Inhalts steht der Winkel noch")
+		rolle.scroll_vertical = 0
+		for c in innen.get_children().slice(2): c.queue_free()
+		for i in 5: await process_frame
+		pruefe(not w.is_visible_in_tree(), "(R) kurzer Inhalt: der Winkel steht trotzdem")
+	rahmen.queue_free()
+	# die Seiten des Hauptmenüs tragen ihn
+	Hauptmenue.vorspann_gezeigt = true
+	var hm := Hauptmenue.new(null)
+	root.add_child(hm)
+	for i in 5: await process_frame
+	hm.ueber()
+	for i in 3: await process_frame
+	pruefe(not hm.find_children("Rollhinweis", "Control", true, false).is_empty(), "(R) „Über das Spiel“ hat keinen Rollhinweis")
+	hm.queue_free()
+	await process_frame
+
 func _lauf() -> void:
 	Sprache.lade()
 	if Sprache.aktiv() != "de": Sprache.wechsle()
 	await _zielzeile()
 	await _grafik_zeile()
+	await _umbrueche()
+	await _rollhinweis()
 	print("MENUEVERSTOESSE %d Fehler" % fehler)
 	quit(1 if fehler else 0)

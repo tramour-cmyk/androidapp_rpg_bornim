@@ -682,7 +682,10 @@ func ueber() -> void:
 	v.add_child(Stil.txt(("Schriften" if de else "Fonts") + ": Alegreya, Fondamento – SIL Open Font License 1.1", 13.5, Spielstaende.ANGABE))
 	# 497: Godot Engine (MIT) mit Drittteilen, Wortlaut aus der Engine selbst (Godot-Doku „Complying with licenses“); erst auf Tippen
 	v.add_child(Stil.luecke(6))
-	v.add_child(Stil.txt("Godot Engine – MIT License · godotengine.org/license", 13.5, Spielstaende.ANGABE))
+	# Chef 27.12. (👍 Telegram 454514279): die Netzadresse brach bei großer Handyschrift hinter dem Schrägstrich; jetzt ganz in einer
+	# eigenen Zeile, ohne Trennpunkt davor
+	v.add_child(Stil.txt("Godot Engine – MIT License", 13.5, Spielstaende.ANGABE))
+	v.add_child(Stil.txt("godotengine.org/license", 13.5, Spielstaende.ANGABE))
 	v.add_child(Stil.luecke(6))
 	v.add_child(Stil.txt(HOSKINS_ZEILE, 13.5, Spielstaende.ANGABE))   # 781
 	v.add_child(Stil.luecke(6))
