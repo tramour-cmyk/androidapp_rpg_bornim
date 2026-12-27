@@ -463,6 +463,7 @@ const DOLCH_BEW := "res://daten/dolch-bewegungen.bin"
 ## Paderborn 175 C (Chef 17.12., 08:15 „Also 175, beides genau als Abwechslung“): Stab_vor und Stab_sprung (stab_kampf.py, Satz
 ## „2 Handed Melee“), der Stab beidhändig nach vorn, die lange Seite schlägt auf; Griff, Aufschlag und Wechsel in regeln/stab.json
 const STAB_BEW := "res://daten/stab-bewegungen.bin"
+const ARMBRUST_BEW := "res://daten/armbrust-bewegungen.bin"
 const ZAUBER_BEW := "res://daten/zauber-bewegungen.bin"
 const ZAUBER_CAST_REGEL := "res://regeln/zauber_cast.json"
 static var _zauber_cast_regel: Dictionary = {}
@@ -529,7 +530,7 @@ func _kaufheld() -> Node3D:
 	if anim == null or sk == null:
 		return m
 	if kampf_bew.is_empty():
-		for datei: String in [KAMPF_BEW, STURZ_BEW, SCHUSS_BEW, DOLCH_BEW, STAB_BEW, ZAUBER_BEW]:     # 438a: Sturz und Aufstehen als eigene Datei (sturz_kampf.py); (7): Schuss; 22: Zauber
+		for datei: String in [KAMPF_BEW, STURZ_BEW, SCHUSS_BEW, DOLCH_BEW, STAB_BEW, ZAUBER_BEW, ARMBRUST_BEW]:     # 438a: Sturz und Aufstehen als eigene Datei (sturz_kampf.py); (7): Schuss; 22: Zauber; Armbrust
 			if not FileAccess.file_exists(datei):
 				continue
 			var sc := Gebiet.lade_glb(datei)
@@ -715,10 +716,10 @@ func _waffe_id() -> String:
 	return String(w.id)
 
 
-## 999: der Bogen steht in der linken Faust (alt Dress.bow: „A bow in the left hand, standing upright“), jede andere Waffe rechts
+## 999: der Bogen steht in der linken Faust (alt Dress.bow: „A bow in the left hand, standing upright“); Armbrust und alle anderen Waffen rechts
 func _waffenhand() -> String:
 	var w = _in_hand()
-	return "L" if w != null and bool(w.ranged) and String(w.id).contains("bow") else "R"
+	return "L" if w != null and bool(w.ranged) and String(w.id).contains("bow") and not String(w.id).contains("crossbow") else "R"
 
 
 ## 999: nach „Waffe wechseln“ die andere Waffe in der Hand (die Meldung der Regeln bringt „drawn“, kampfort.gd); eine zweihändige
@@ -792,6 +793,7 @@ func _arm_kauf(gleich := false) -> void:
 				schild_faust.tief_grad = float(OS.get_environment("TIEF1014"))
 	_fackel_kauf(sk)
 	_feste_faust(sk, main)
+	_waffe_zusatz_schichten(sk, main)
 	_schild_fest(sk, off)
 	if anim:
 		_idle()
@@ -803,7 +805,7 @@ func _feste_faust(sk: Skeleton3D, main: String) -> void:
 		var alt := sk.get_node("FesteFaust")
 		sk.remove_child(alt)
 		alt.queue_free()
-	var welche := "einhand" if Tragen.gang_von(main, false) == "einhand" else ("stab" if Tragen.art_von(main) == "stab" else "")
+	var welche := "einhand" if Tragen.gang_von(main, false) == "einhand" else ("stab" if Tragen.art_von(main) == "stab" or _ist_speer() else ("einhand" if _zwei() or _ist_armbrust() else ""))
 	var s_ := "r"
 	if _waffenhand() == "L":     # 4.4.1 Bogen links: eigene feste Faust, die linke Hand gespiegelt
 		welche = "bogen" if Tragen.art_von(main) == "bogen" else ""
@@ -820,8 +822,220 @@ func _feste_faust(sk: Skeleton3D, main: String) -> void:
 			ff.seite = s_
 			ff.modell = model
 			ff.alt = ff.waffe.transform
+			if _ist_armbrust():
+				ff.active = false
 			sk.add_child(ff)
 			return
+
+
+## Zusatz-Schichten für Speer (Vorwärtsneigung in Ruhehaltung über FesteFaust.stab_richtung_lokal — kein move_child-Kampf, kein Flackern!)
+## und Zweihand-Waffen (linke Stützhand per 2-Knochen-IK an Grip_L).
+class _SpeerNeigung extends SkeletonModifier3D:
+	var ff: SkeletonModifier3D = null
+	var anim: AnimationPlayer = null
+	var grad := 32.0
+	var stoss_grad := 78.0
+
+	func _process_modification() -> void:
+		if ff == null or not is_instance_valid(ff):
+			return
+		var nm := String(anim.current_animation) if anim else ""
+		var in_ruhe := nm == "SS_IdleCombat" or nm == "P1_IdleCombat" or nm == ""
+		var in_stoss := nm in SPEER_STOESSE
+		if in_ruhe:
+			var rad := deg_to_rad(grad)
+			ff.set("stab_richtung_lokal", Vector3(0.0, cos(rad), sin(rad)))
+		elif in_stoss:
+			# Im Stoss den Speerschaft nahezu waagerecht / leicht abwaerts zum Ziel fuehren (nie ueber den Kopf stechen!)
+			var rad_s := deg_to_rad(stoss_grad)
+			ff.set("stab_richtung_lokal", Vector3(0.0, cos(rad_s), sin(rad_s)))
+		else:
+			ff.set("stab_richtung_lokal", Vector3.ZERO)
+
+
+class _ZweiStuetzhand extends SkeletonModifier3D:
+	var waffe: Node3D = null
+	var grip_l_node: Node3D = null
+	var grip_l_local := Vector3.ZERO
+	var hr_idx := -1
+	var modell: Node3D = null
+	var anim: AnimationPlayer = null
+	var welche := "einhand"
+
+	func _process_modification() -> void:
+		var sk := get_skeleton()
+		if sk == null or waffe == null or not is_instance_valid(waffe) or modell == null:
+			return
+		var nm := String(anim.current_animation) if anim else ""
+		if nm.begins_with("Tod") or nm.begins_with("Pro_Death") or nm.begins_with("Sturz_") or nm.begins_with("Auf_"):
+			return
+		var iu := sk.find_bone("upperarm_l")
+		var il := sk.find_bone("lowerarm_l")
+		var ih := sk.find_bone("hand_l")
+		var im := sk.find_bone("middle_01_l")
+		if iu < 0 or il < 0 or ih < 0 or im < 0:
+			return
+		var gl_sk: Vector3
+		var l1 := sk.get_bone_rest(il).origin.length()
+		var l2 := sk.get_bone_rest(ih).origin.length()
+		var palm_off := (sk.get_bone_global_pose(im).origin - sk.get_bone_global_pose(ih).origin).length() * 0.7
+		var max_r := (l1 + l2) * 0.96
+		# Falls Grip_L außerhalb der linken Armreichweite liegt (z. B. lange Stangenwaffe/Großaxt), den rechten Oberarm
+		# natürlich etwas weiter vor die Brustmitte führen, damit beide Fäuste echt auf Grip_R und Grip_L sitzen.
+		var iur := sk.find_bone("upperarm_r")
+		if hr_idx >= 0 and iur >= 0:
+			var A0 := sk.get_bone_global_pose(iu).origin
+			gl_sk = sk.get_bone_global_pose(hr_idx) * (waffe.transform * grip_l_local)
+			var u_len := A0.distance_to(gl_sk) - palm_off
+			if u_len > max_r:
+				var H_r := sk.get_bone_global_pose(hr_idx).origin
+				var pull_in := (A0 - gl_sk).normalized() * (u_len - max_r + 0.04)
+				Tragen._zeige(sk, iur, hr_idx, H_r + pull_in)
+		if hr_idx >= 0:
+			gl_sk = sk.get_bone_global_pose(hr_idx) * (waffe.transform * grip_l_local)
+		elif grip_l_node != null and is_instance_valid(grip_l_node):
+			gl_sk = sk.global_transform.affine_inverse() * grip_l_node.global_position
+		else:
+			return
+		var mi := sk.global_transform.affine_inverse() * modell.global_transform
+		var vorn := (mi.basis * Vector3.BACK).normalized()
+		var oben := (mi.basis * Vector3.UP).normalized()
+		var links := (mi.basis * Vector3.RIGHT).normalized()
+		var pol := (-vorn * 0.55 + links * 0.60 - oben * 0.55).normalized()
+		var shaft_sk := (sk.get_bone_global_pose(hr_idx).basis * waffe.transform.basis.y).normalized() if hr_idx >= 0 else (sk.global_basis.inverse() * waffe.global_basis.y).normalized()
+		for _it in 2:
+			var hd := (sk.get_bone_global_pose(im).origin - sk.get_bone_global_pose(ih).origin).normalized()
+			var W := gl_sk - hd * palm_off
+			var A := sk.get_bone_global_pose(iu).origin
+			var dv := W - A
+			var dist := clampf(dv.length(), absf(l1 - l2) + 0.01, (l1 + l2) * 0.995)
+			var dir := dv.normalized()
+			var ca := clampf((l1 * l1 + dist * dist - l2 * l2) / (2.0 * l1 * dist), -1.0, 1.0)
+			var q := pol - dir * pol.dot(dir)
+			q = q.normalized() if q.length() > 1e-4 else oben.cross(dir).normalized()
+			var E := A + dir * (l1 * ca) + q * (l1 * sqrt(maxf(0.0, 1.0 - ca * ca)))
+			Tragen._zeige(sk, iu, il, E)
+			Tragen._zeige(sk, il, ih, A + dir * dist)
+			var ii := sk.find_bone("index_01_l")
+			var ip := sk.find_bone("pinky_01_l")
+			if ii >= 0 and ip >= 0:
+				var ax_l := (sk.get_bone_global_pose(ii).origin - sk.get_bone_global_pose(ip).origin).normalized()
+				var hb := sk.get_bone_global_pose(ih).basis.orthonormalized()
+				var target_s := shaft_sk if ax_l.dot(shaft_sk) >= 0.0 else -shaft_sk
+				var nb := Tragen._richte(hb, ax_l, target_s)
+				var pi := sk.get_bone_parent(ih)
+				var pb := sk.get_bone_global_pose(pi).basis.orthonormalized() if pi >= 0 else Basis.IDENTITY
+				sk.set_bone_pose_rotation(ih, (pb.inverse() * nb).get_rotation_quaternion())
+		Tragen.faust_feste(sk, "l", welche)
+
+
+class _ArmbrustSchuss extends Node:
+	signal fertig
+	var LOS := 0.7
+	var DAUER := 1.2
+	var figur: Node3D = null
+	var bewegung := "Armbrust_Schuss"
+	var blende_s := 0.12
+	var active := false
+	var vor := 0.0
+	var t := -1.0
+
+	func einrichten(f: Node3D, cfg: Dictionary) -> bool:
+		figur = f
+		if f == null or f.anim == null:
+			return false
+		bewegung = String(cfg.get("name", "Armbrust_Schuss"))
+		if not f.anim.has_animation(bewegung):
+			return false
+		LOS = float(cfg.get("los_s", 0.7))
+		DAUER = float(cfg.get("ende_s", f.anim.get_animation(bewegung).length))
+		blende_s = float(cfg.get("blende_s", 0.12))
+		set_process(false)
+		return true
+
+	func verschieben(s: float) -> void:
+		vor = maxf(s, 0.0)
+
+	func schiessen(_auf: Vector3) -> void:
+		t = -vor
+		vor = 0.0
+		set_process(true)
+		if t >= 0.0:
+			_spiele()
+
+	func _spiele() -> void:
+		if figur == null or not is_instance_valid(figur) or figur.anim == null:
+			return
+		figur.anim.speed_scale = 1.0
+		figur._play(bewegung, blende_s)
+		figur.anim.seek(0.0, true)
+
+	func _process(delta: float) -> void:
+		var war := t
+		t += delta
+		if war < 0.0 and t >= 0.0:
+			_spiele()
+		if t >= DAUER:
+			t = -1.0
+			set_process(false)
+			fertig.emit()
+
+	func pfeil_in_hand() -> bool:
+		return false
+
+	func pfeil_lang() -> float:
+		return 0.40
+
+	func sehne_zug() -> float:
+		return 0.0
+
+	func hand_welt(sk: Skeleton3D, sd: String) -> Variant:
+		var b := sk.find_bone("hand_r" if sd == "arm_r" else "hand_l")
+		if b < 0:
+			return null
+		return sk.global_transform * sk.get_bone_global_pose(b).origin
+
+
+func _waffe_zusatz_schichten(sk: Skeleton3D, main: String) -> void:
+	for sn: String in ["SpeerNeigung", "ZweiStuetzhand"]:
+		if sk.has_node(sn):
+			var old := sk.get_node(sn)
+			sk.remove_child(old)
+			old.queue_free()
+	if main == "":
+		return
+	var wn: Node3D = null
+	for at in sk.find_children("*", "BoneAttachment3D", true, false):
+		if at.has_meta("was") and String(at.get_meta("was")) == main and at.get_child_count() > 0:
+			wn = at.get_child(0) as Node3D
+			break
+	if wn == null:
+		return
+	if _ist_speer():
+		var ff := sk.get_node_or_null("FesteFaust") as SkeletonModifier3D
+		if ff != null:
+			var sp := _SpeerNeigung.new()
+			sp.name = "SpeerNeigung"
+			sp.ff = ff
+			sp.anim = anim
+			sp.grad = float(_waffen_stopp_regel().get("speer_neigung_grad", 32.0))
+			sp.stoss_grad = float(_waffen_stopp_regel().get("speer_stoss_grad", 98.0))
+			sk.add_child(sp)
+			sk.move_child(sp, ff.get_index())
+	elif _zwei():
+		var gl := wn.find_child("Grip_L", true, false) as Node3D
+		if gl != null:
+			var zh := _ZweiStuetzhand.new()
+			zh.name = "ZweiStuetzhand"
+			zh.waffe = wn
+			zh.grip_l_node = gl
+			zh.grip_l_local = wn.global_transform.affine_inverse() * gl.global_position
+			if wn.get_parent() is BoneAttachment3D:
+				zh.hr_idx = sk.find_bone((wn.get_parent() as BoneAttachment3D).bone_name)
+			zh.modell = model
+			zh.anim = anim
+			zh.welche = "einhand"
+			sk.add_child(zh)
 
 
 ## 4.4.1 Schild links (Chef 05.12., 22:5x „Ja“): Schild mit Griffstange (Tragen.SCHILD_STANGE) in der festen Faust wie unterwegs; das
@@ -1079,7 +1293,7 @@ func _hold(sk: Skeleton3D, side: String, what: String, grip := GRIP_CM * CM, pal
 			o = Vector3(0, grip * 0.35, 0) - inward * 4.0 * CM + front * 3.0 * CM     # gedreht stach die Faust durchs Brett
 		else:
 			o = Vector3(0, grip * 0.35, 0) - inward * 4.0 * CM
-	elif what.contains("bow"):
+	elif what.contains("bow") and not what.contains("crossbow"):
 		# 348.7 Späher: Bogen ungespannt in Ruhe wie Dress.bow: aufrecht in der Faust, der obere Wurfarm 15° zum Gegner geneigt,
 		# die Sehne zum Körper
 		var up := (-down * cos(deg_to_rad(15.0)) + fwd * sin(deg_to_rad(15.0))).normalized()
@@ -1132,6 +1346,16 @@ func _hold(sk: Skeleton3D, side: String, what: String, grip := GRIP_CM * CM, pal
 		var edge := (fwd - ax * fwd.dot(ax)).normalized()
 		b = Basis(edge, ax, edge.cross(ax))
 		o = Vector3(0, grip, 0) + inward * palm
+	elif what.contains("crossbow") and sk.find_bone("index_01_r") >= 0 and sk.find_bone("pinky_01_r") >= 0 and sk.find_bone("middle_01_r") >= 0:
+		# Armbrust am Pistolengriff rechts (wie build_armbrust_anim.py compute_halt_attach_matrix in glTF: +X linker Bogenarm, +Y Lauf vorn, -Z oben/Schiene)
+		var hr_cb := sk.get_bone_global_rest(bi).affine_inverse()
+		var zf_cb: Vector3 = hr_cb * sk.get_bone_global_rest(sk.find_bone("index_01_r")).origin
+		var kf_cb: Vector3 = hr_cb * sk.get_bone_global_rest(sk.find_bone("pinky_01_r")).origin
+		var mf_cb: Vector3 = hr_cb * sk.get_bone_global_rest(sk.find_bone("middle_01_r")).origin
+		var achse_cb := (zf_cb - kf_cb).normalized()
+		var kn_cb := (mf_cb - achse_cb * mf_cb.dot(achse_cb)).normalized()
+		b = Basis(kn_cb, achse_cb, kn_cb.cross(achse_cb))
+		o = (zf_cb + kf_cb) * 0.5
 	elif not faust.is_empty() and not what.contains("bow") and what not in STAFFS:
 		# 403 Kaufkörper: Griff im Faustloch, Klinge (Stab) längs des Faustlochs zum Daumen hin, Schneide in der Ebene mit dem Handknochen
 		var ax: Vector3 = (faust["achse"] as Vector3).normalized()
@@ -1602,7 +1826,33 @@ func _ss() -> bool:
 
 const EINHAND_HIEBE := ["P1_AttackA", "P1_AttackB", "P1_AttackB_tief", "P1_Stich_kurz", "P1_AttackC"]     # ANIMSET 1 HANDED MELEE WEAPON (held_kampf.py) + tiefer/kurzer Stich (333.5)
 const EINHAND_STICHE := ["P1_AttackB", "P1_AttackB_tief", "P1_Stich_kurz"]     # Testbuild 333.5: Stich-Varianten fuer PIERCING / Rapier
+const SPEER_STOESSE := ["Stich", "P1_Stich_kurz", "P1_AttackB", "P1_AttackB_tief"]     # Speer: nur Stossbewegungen, nie Schwert-Hiebe
+const ZWEI_HIEBE := ["Stab_vor", "Stab_sprung"]     # Zweihand-Waffen: bestehende 2Handed-Melee-Bewegungen aus stab-bewegungen.bin
 var stich_nr := 0
+
+
+func _ist_speer() -> bool:
+	var w: Variant = _in_hand()
+	if w == null or fighter.monster != null:
+		return false
+	var id := "" if w.get("id") == null else String(w.get("id"))
+	return id == "spear" or id.begins_with("spear_")
+
+
+func _ist_armbrust() -> bool:
+	var w: Variant = _in_hand()
+	if w == null or fighter.monster != null:
+		return false
+	var id := "" if w.get("id") == null else String(w.get("id"))
+	return id.contains("crossbow")
+
+
+func _zwei() -> bool:
+	var w: Variant = _in_hand()
+	if w == null or fighter.monster != null:
+		return false
+	var id := "" if w.get("id") == null else String(w.get("id"))
+	return id in Tragen.GANG_ZWEI
 
 
 func _ist_stichwaffe() -> bool:
@@ -1643,10 +1893,26 @@ func _idle() -> void:
 	# Schritte, und blieb bis 48° vor dem Blick der Ebene stehen. Auch diese Drehung endet selbst (_partei_blick)
 	if not is_nan(blick_soll) and anim and String(anim.current_animation).begins_with("Drehen"):
 		return
+	if _ist_armbrust() and anim and anim.has_animation("Armbrust_Schuss"):
+		if schuss != null and schuss == armbrust_schuss and schuss.t >= 0.0:
+			return
+		anim.play("Armbrust_Schuss", 0.0, 0.0)
+		anim.seek(0.0, true)
+		return
+	if _zwei() and anim and anim.has_animation("P2_IdleBlock"):
+		anim.speed_scale = 1.0
+		_play("P2_IdleBlock", 0.2)
+		return
 	if _ss():
+		anim.speed_scale = 1.0
 		_play("SS_IdleCombat", 0.2)
 		return
+	if _ist_speer() and anim and anim.has_animation("P1_IdleCombat"):
+		anim.speed_scale = 1.0
+		_play("P1_IdleCombat", 0.2)
+		return
 	if _einhand_ohne_schild():
+		anim.speed_scale = 1.0
 		_play("P1_IdleCombat", 0.2)
 		return
 	if kauf and anim and anim.has_animation("Kampfstehen") and not _stab():
@@ -4068,25 +4334,42 @@ func hand_welt(knochen: String):
 
 
 func _schuss_fertig() -> void:
-	if schuss != null and schuss == schuss_held:     # (7) Teil B: gilt nur für diesen Schuss (der Held kann die Waffe wechseln)
+	if schuss != null and (schuss == schuss_held or schuss == armbrust_schuss):     # (7) Teil B: gilt nur für diesen Schuss (der Held kann die Waffe wechseln)
 		schuss = null
 	_face()
 	_idle_wenn_frei()
 
 
 ## (7) Teil B (Chef 06.12., 19:28: Schuss für Held und Söldner): Held und Gefährten auf dem Kaufkörper mit einem Bogen in der Hand
-## schießen mit der gekauften Bewegung (schuss_held.gd, daten/schuss-bewegungen.bin). Setzt dafür [schuss] für diesen einen Angriff,
-## strike() und der Pfeil (kampf_ui.gd) gehen dann denselben Weg wie beim Späher. Armbrust nicht (Auftrag, Klärung 7). Nur Bild.
+## schießen mit der gekauften Bewegung (schuss_held.gd, daten/schuss-bewegungen.bin), mit Armbrust über Armbrust_Schuss.
+## Setzt dafür [schuss] für diesen einen Angriff, strike() und der Pfeil/Bolzen (kampf_ui.gd) gehen denselben Weg. Nur Bild.
 var schuss_held: Node = null
+var armbrust_schuss: Node = null
 func _schuss_waehlen(spell: bool, ranged: bool) -> void:
 	if fighter.monster != null:
 		return
-	if schuss != null and schuss == schuss_held:
+	if schuss != null and (schuss == schuss_held or schuss == armbrust_schuss):
 		schuss = null
 	if spell or not ranged or not kauf or anim == null:
 		return
 	var w: Variant = _in_hand()
-	if w == null or not String(w.id).contains("bow") or String(w.id).contains("crossbow"):
+	if w == null:
+		return
+	if String(w.id).contains("crossbow"):
+		var cb_cfg: Dictionary = _waffen_stopp_regel().get("armbrust_schuss", {})
+		if armbrust_schuss == null:
+			var ac := _ArmbrustSchuss.new()
+			ac.name = "ArmbrustSchuss"
+			if not ac.einrichten(self, cb_cfg):
+				ac.free()
+				return
+			add_child(ac)
+			armbrust_schuss = ac
+		elif not armbrust_schuss.einrichten(self, cb_cfg):
+			return
+		schuss = armbrust_schuss
+		return
+	if not String(w.id).contains("bow"):
 		return
 	if schuss_held == null:
 		var sh: Node = preload("res://kampf/schuss_held.gd").new()
@@ -4812,7 +5095,19 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	var winkel := 0.0     # Einhand-Hiebe: so weit dreht er sich in den Schlag, damit die Klinge geradeaus landet (form_je_art „winkel“)
 	var tief_wahl: Array = []     # Rudolf: [Weite, Aufschlag, Versatz] der tiefen Klinge (ebene.gd vorstoss „tief“)
 	if fighter.monster == null:
-		if _ss():
+		var ist_speer := _ist_speer()
+		var ist_zwei := _zwei()
+		if ist_speer:
+			var sp_h: Array = SPEER_STOESSE.filter(func(x: Variant) -> bool: return anim.has_animation(x))
+			if not sp_h.is_empty():
+				nm = String(sp_h[stich_nr % sp_h.size()])
+				stich_nr += 1
+		elif ist_zwei:
+			var zw_h: Array = ZWEI_HIEBE.filter(func(x: Variant) -> bool: return anim.has_animation(x))
+			if not zw_h.is_empty():
+				nm = String(zw_h[stab_nr % zw_h.size()])
+				stab_nr += 1
+		elif _ss():
 			var hiebe: Array = ["SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3"].filter(func(x: Variant) -> bool: return anim.has_animation(x))
 			if not hiebe.is_empty():
 				nm = hiebe[randi() % hiebe.size()]
@@ -4850,7 +5145,7 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 			reicht = geschnitten
 		elif reicht.is_empty() and not frei.is_empty():
 			reicht = frei
-		if not reicht.is_empty() and not nm in reicht:
+		if not ist_speer and not ist_zwei and not reicht.is_empty() and not nm in reicht:
 			var eigene: Array = reicht.filter(func(x: Variant) -> bool: return String(x).begins_with("SS_") == _ss())
 			var ist_st_r := _einhand_ohne_schild() and _ist_stichwaffe()
 			if ist_st_r:
