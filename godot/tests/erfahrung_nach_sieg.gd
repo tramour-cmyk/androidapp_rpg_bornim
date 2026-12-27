@@ -102,5 +102,26 @@ func _initialize() -> void:
 	spiel.kampf_gutschreiben(lohn_wie_kampf(z, sieg, gebiet), uebung(1), "WON")
 	pruefe(nah(float(z.brs_stufe["ep"]), sieg), "Deckel erreicht: nur die Erfahrung des Siegs (%.1f statt %.1f)" % [float(z.brs_stufe["ep"]), sieg])
 
+	# 6 Der Sieg selbst hebt die Heldenstufe: die Übung dieses Kampfs zählt mit der Stufe vor dem Kampf, wie die Simulation rechnet
+	# (tools/sim444/sim.py: uebe im Kampf, 536 gib_ep „kampf“, 537 nach_sieg, erst 541 stufe_auf; Bello 27.12., 16:46)
+	var knapp := Brs.bedarf(1) - sieg / 3.0   # der Sieg trägt über die Schwelle der Stufe 1
+	spiel = spiel_mit(1, schritt - 1)
+	z = spiel.zustand
+	z.brs_stufe["ep"] = knapp
+	z.fertigkeiten_stand()["uebung"][FERT] = BrsFertigkeit.bedarf(schritt - 1)
+	var schritt_ep := float(e["fertigkeit_schritt_erfahrung_je_heldenstufe"]) * 1   # mal Stufe 1, nicht mal 2
+	spiel.kampf_gutschreiben(lohn_wie_kampf(z, sieg, gebiet), uebung(1), "WON")
+	pruefe(int(z.brs_stufe["stufe"]) == 2, "Aufstieg durch den Sieg: Stufe 2 (%d)" % int(z.brs_stufe["stufe"]))
+	pruefe(nah(float(z.brs_stufe["ep"]), knapp + sieg + schritt_ep - Brs.bedarf(1)), "Aufstieg durch den Sieg: Erfahrung %.1f statt %.1f (Schritt mal alte Stufe)" % [float(z.brs_stufe["ep"]), knapp + sieg + schritt_ep - Brs.bedarf(1)])
+	pruefe(nah(float(z.brs_stufe["ep_fert"]), 0.0), "Aufstieg durch den Sieg: Anteil der Fertigkeiten beginnt in der neuen Stufe bei 0 (%.1f)" % float(z.brs_stufe["ep_fert"]))
+	# ebenso die Probe: der Gegner der alten Stufe zählt
+	spiel = spiel_mit(1, decke)
+	z = spiel.zustand
+	z.brs_stufe["ep"] = knapp
+	z.fertigkeiten_stand()["probe"][FERT] = int(BrsFertigkeit.u()["probe_siege"]) - 1
+	spiel.kampf_gutschreiben(lohn_wie_kampf(z, sieg, gebiet), uebung(1), "WON")
+	pruefe(BrsFertigkeit.decke(z.fertigkeiten_stand(), FERT) > decke, "Aufstieg durch den Sieg: der Probesieg gegen den Gegner der alten Stufe zählt")
+	pruefe(int(z.brs_stufe["stufe"]) == 2 and nah(float(z.brs_stufe["ep"]), knapp + sieg + float(e["probe_erfahrung_je_heldenstufe"]) * 1 - Brs.bedarf(1)), "Aufstieg durch den Sieg: Probe mal alte Stufe (Stufe %d, %.1f)" % [int(z.brs_stufe["stufe"]), float(z.brs_stufe["ep"])])
+
 	print("ERFAHRUNGNACHSIEG %d Fehler" % fehler)
 	quit(1 if fehler > 0 else 0)
