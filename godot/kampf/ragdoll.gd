@@ -105,6 +105,26 @@ const STOSS := {
 	"schild": [2.0, 0.75, 0.4], "sprung": [1.8, 0.65, 0.6], "still": [0.0, 0.0, 0.0],
 }
 const KRITISCH := 1.6
+const REGEL_PFAD := "res://regeln/ragdoll.json"
+static var _regel: Dictionary = {}
+
+
+static func _regel_laden() -> Dictionary:
+	if _regel.is_empty():
+		if not FileAccess.file_exists(REGEL_PFAD):
+			push_error("ragdoll.gd: Regeldatei fehlt: " + REGEL_PFAD)
+			return {}
+		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(REGEL_PFAD))
+		if j is Dictionary:
+			_regel = j
+		else:
+			push_error("ragdoll.gd: Regeldatei ungueltig: " + REGEL_PFAD)
+			return {}
+	return _regel
+
+
+static func _kollision_aus_paare() -> Array:
+	return _regel_laden().get("kollision_aus_paare", []) as Array
 
 static var zugleich := 0
 static var bleibt := false                # Tests messen den Liegenden auch, wenn die Figur schon ausgeblendet ist
@@ -576,15 +596,22 @@ func _los(vorher: Array, jetzt: Array, dt: float) -> void:
 		k.center_of_mass = (g.mass[4] as Vector3) * skala
 	_gelenke_bauen()
 	# was sich in der Ausgangslage schon durchdringt (Oberarm an der Brust, Schenkel aneinander), stößt sich nie ab;
-	# ebenso Arme (Ober-/Unterarm) gegen Rumpf (Becken/Brust): sonst klemmt ein fallender Arm zwischen Rumpf und Boden ein
-	# (gemessen tod_ragdoll_1215: SCOUTS gob2 „Zauber von vorn“ unterarm_l 156–163°/Spalt 0,054 m, GRAK grak Spalt 0,099 m)
+	# dazu gezielte Paare aus godot/regeln/ragdoll.json (Arme gegen Becken: behebt das Einklemmen bei Paket-A-Goblins und
+	# altem Grak; Brust kollidiert weiter mit den Unterarmen, sonst sinken Kroggs Krallen beim Fall nach vorn auf -0,332 m)
+	var aus_paare: Array = _kollision_aus_paare()
 	for i in glieder.size():
 		for j in range(i + 1, glieder.size()):
 			var ni := String(glieder[i].n)
 			var nj := String(glieder[j].n)
-			var arm_rumpf := ((ni == "becken" or ni == "brust") and (nj.begins_with("oberarm") or nj.begins_with("unterarm"))) \
-				or ((nj == "becken" or nj == "brust") and (ni.begins_with("oberarm") or ni.begins_with("unterarm")))
-			if glieder[i].get("ding", false) or glieder[j].get("ding", false) or arm_rumpf or _nah(glieder[i], glieder[j]):     # Dinge fallen neben den Körper
+			var paar_aus := false
+			for paar: Variant in aus_paare:
+				if paar is Array and (paar as Array).size() == 2:
+					var pa := String((paar as Array)[0])
+					var pb := String((paar as Array)[1])
+					if (ni == pa and nj == pb) or (ni == pb and nj == pa):
+						paar_aus = true
+						break
+			if glieder[i].get("ding", false) or glieder[j].get("ding", false) or paar_aus or _nah(glieder[i], glieder[j]):     # Dinge fallen neben den Körper
 				(glieder[i].koerper as RigidBody3D).add_collision_exception_with(glieder[j].koerper)
 	# je Knochen die Haltung im Rahmen seines Glieds, wie sie jetzt ist: so geht er starr mit
 	# Knochen ohne Glied über sich (Hüftknochen des eigenen Gerüsts, Graks Axt an der Wurzel): zum Glied, dem sie jetzt am nächsten sind
