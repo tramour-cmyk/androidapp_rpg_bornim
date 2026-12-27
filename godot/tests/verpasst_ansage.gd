@@ -2,12 +2,17 @@ extends SceneTree
 # Fund im Krogg-Film (Bello 27.12., 11:21): das rote „Verpasst“ nach dem Ring lag auf der Ansage des Gegners („! Morgenstern“),
 # beides unlesbar. Das Urteil steht jetzt direkt unter der Zugleiste, die Antwort der Klasse darunter, und keine Ansage liegt
 # darauf; geprüft bei großem (Krogg) und kleinem Gegner (Goblins), je „Verpasst“, „Gut“ mit kurzer und „Perfekt“ mit längerer
-# Antwort über ring_folge, in jedem Bild (Gegenprüfung Gemini 27.12., 11:54). Ohne Bild, ohne Kaufmodelle.
+# Antwort über ring_folge, in jedem Bild (Gegenprüfung Gemini 27.12., 11:54). Ohne Bild.
+# Braucht die gebauten Modelle der Gegner (kampf/daten/<art>-info.json, MODELLE): ohne sie rechnet die Figur den Kopf des Goblins in
+# Menschenhöhe (figur.gd head), die Ansagen stehen zu hoch und finden neben Urteil und Antwort keinen Platz (Geminis Linux-Lauf
+# 27.12., 13:40: 616 Überschneidungen). Fehlen sie: Zeile „VERPASSTANSAGE übersprungen: Modelle fehlen“, Exit 0 (Kerntest am
+# Rechner). Am Bauserver ist das rot: der Schritt in godot.yml verlangt die Zeile „VERPASSTANSAGE 0 Fehler“.
 # Nicht geprüft: Marken am Rand; eine Antwort über mehrere Zeilen (ohne Bild ist der Schirm quer und die Schrift groß, dann
 # bleibt für drei Ansagen kein freier Platz).
 # Aufruf: im Ordner godot mit -s res://tests/verpasst_ansage.gd; maßgeblich die Zeile VERPASSTANSAGE.
 const Aufruf = preload("res://kampf/aufruf.gd")
 const LIMIT_MS := 60000
+const MODELLE := ["res://kampf/daten/goblin-info.json", "res://kampf/daten/bugbear-info.json"]
 
 var fehler := 0
 
@@ -145,6 +150,11 @@ func _kampf(gegner: String) -> void:
 
 
 func _lauf() -> void:
+	var ohne: Array = MODELLE.filter(func(p: String) -> bool: return not FileAccess.file_exists(p))
+	if not ohne.is_empty():
+		print("VERPASSTANSAGE übersprungen: Modelle fehlen %s" % [ohne])
+		quit(0)
+		return
 	for g in ["KROGG", "GOBLINS"]:
 		await _kampf(g)
 	print("VERPASSTANSAGE %d Fehler" % fehler)
