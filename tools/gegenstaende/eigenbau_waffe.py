@@ -25,8 +25,8 @@ def kennungen():
     k = []
     for g in KATALOG:
         netz = g.get("netz") or ""
-        if netz.startswith(NETZ) and netz[len(NETZ):] not in k:
-            k.append(netz[len(NETZ):])
+        if netz.startswith(NETZ) and netz[len(NETZ):].strip() not in k:
+            k.append(netz[len(NETZ):].strip())
     return k
 
 

@@ -150,6 +150,11 @@ BAU_ZUSATZ = {
 }
 
 
+def _kennung(netz):
+    """Kennung eines Netzes „<werkzeug> <kennung>“: der Rest hinter dem ersten Leerzeichen, ohne Rand (wie eigenbau_waffe.py kennungen)."""
+    return netz.split(" ", 1)[1].strip()
+
+
 def bau(gg):
     """Katalog gegen Bau: was der Katalog als Netz nennt, baut der Bau auch (Fund 27.12.: elf Waffen im Katalog, nicht im Bau)."""
     fehler = []
@@ -163,6 +168,9 @@ def bau(gg):
     welt = set()
     for zeile in re.findall(r'dinge="\$dinge ([^"$]+)"', yml):
         welt |= set(zeile.split())
+    # der Schritt „Leute bauen“ baut dazu, was die Leute tragen (leute.json traegt), über dieselbe Schleife
+    leute = json.loads((WURZEL / "tools/blender348/v3/leute.json").read_text(encoding="utf-8"))
+    welt |= {v["traegt"] for k, v in leute.items() if k != "_liesmich" and isinstance(v, dict) and v.get("traegt")}
     if not kampf or not welt:
         fehler.append("godot.yml: Bauliste für Kampf („for w in …“) oder Welt (dinge=…) nicht gefunden")
     genannt, blender = set(), set()
@@ -175,11 +183,11 @@ def bau(gg):
         if netz is None:
             hier.append(f"{k}: ohne Modellnetz (netz leer), im Kampf bleibt die Hand leer")
         elif netz.startswith("eigenbau_waffe.py "):
-            genannt.add(netz.split()[1])
-            if netz.split()[1] not in eigenbau:
+            genannt.add(_kennung(netz))
+            if _kennung(netz) not in eigenbau:
                 hier.append(f"{k}: Netz „{netz}“ hat keine Datei in eigenbau_waffen.json dateien")
         elif netz.startswith("waffen.py "):
-            n = netz.split()[1]
+            n = _kennung(netz)
             if n not in kinds:
                 hier.append(f"{k}: Netz „{netz}“ kennt waffen.py nicht (KINDS)")
             if n not in kampf:
@@ -192,6 +200,10 @@ def bau(gg):
             fehler += hier
         elif not hier:
             fehler.append(f"Ausnahme {k} überholt (BAU_AUSNAHMEN in tools/gegenstaende.py): streichen")
+    quelle = WURZEL / json.loads((WURZEL / "tools/gegenstaende/eigenbau_waffen.json").read_text(encoding="utf-8")).get("quelle", "")
+    for k, e in eigenbau.items():
+        if not (quelle / str(e.get("datei", ""))).is_file():
+            fehler.append(f"eigenbau_waffen.json: Datei {e.get('datei')} für {k} fehlt in {quelle.relative_to(WURZEL).as_posix()}")
     for k in eigenbau:
         if k not in genannt and k not in BAU_AUSNAHMEN:
             fehler.append(f"eigenbau_waffen.json: Datei für {k}, aber keine Katalogzeile nennt sie als Netz und keine Ausnahme nennt den Grund")
