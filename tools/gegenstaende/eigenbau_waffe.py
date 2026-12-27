@@ -6,6 +6,9 @@ messen, shader/toon.gdshader). Dieses Werkzeug hängt alle Knoten unter einen Kn
 Grip_R). Modelle ohne Farben (erste Lieferung) bekommen je Teil eine Eckfarbe (teile, farben in eigenbau_waffen.json); die
 nachgebesserten Modelle (Stufe 2, 25.12.) bringen ein Bild mit und bleiben, wie sie sind.
 
+Welche Kennungen gebaut werden, steht nur im Katalog (gegenstaende.json, netz „eigenbau_waffe.py <kennung>“); eigenbau_waffen.json
+nennt dazu Quelle, Richtung und Dateiname.
+
 Aufruf: python3 tools/gegenstaende/eigenbau_waffe.py <Zielordner> [<Zielordner> ...]  ->  <Zielordner>/<Kennung>.bin
 """
 import json, math, struct, sys
@@ -13,6 +16,18 @@ from pathlib import Path
 
 WURZEL = Path(__file__).resolve().parents[2]
 REGEL = json.loads((Path(__file__).with_name("eigenbau_waffen.json")).read_text(encoding="utf-8"))
+KATALOG = json.loads((Path(__file__).with_name("gegenstaende.json")).read_text(encoding="utf-8"))["gegenstaende"]
+NETZ = "eigenbau_waffe.py "
+
+
+def kennungen():
+    """Was gebaut wird, sagt der Katalog: jede Kennung, die eine Zeile als netz „eigenbau_waffe.py <kennung>“ nennt (in Katalogfolge)."""
+    k = []
+    for g in KATALOG:
+        netz = g.get("netz") or ""
+        if netz.startswith(NETZ) and netz[len(NETZ):] not in k:
+            k.append(netz[len(NETZ):])
+    return k
 
 
 def linear(hexfarbe):
@@ -40,7 +55,8 @@ def schreibe(j, daten, pfad):
 
 
 def setze_um(kennung):
-    w = REGEL["waffen"][kennung]
+    assert kennung in REGEL["dateien"], "%s: der Katalog nennt das Netz, eigenbau_waffen.json dateien kennt keine Datei dazu" % kennung
+    w = REGEL["dateien"][kennung]
     j, daten = lies(WURZEL / REGEL["quelle"] / w["datei"])
     knoten = j["nodes"]
     # 1. Eckfarbe je Teil (nur Modelle ohne eigenes Bild)
@@ -73,7 +89,7 @@ def setze_um(kennung):
 def main():
     ziele = [Path(z) for z in sys.argv[1:]]
     if not ziele: sys.exit(__doc__)
-    for kennung in REGEL["waffen"]:
+    for kennung in kennungen():
         j, daten = setze_um(kennung)
         for z in ziele:
             z.mkdir(parents=True, exist_ok=True)
