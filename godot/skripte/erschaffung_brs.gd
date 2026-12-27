@@ -405,8 +405,9 @@ func kopf_neu() -> void:
 	kopf.add_child(txt("%s %d   %s %d" % [tx(T["leben"]), b.max_leben(1), tx(T["mana"]), b.max_mana()], 15, Stil.TEXT, true))   # 584: halbfett wie alt
 	kopf.add_child(luecke(4))
 	var gw := BrsHeld.grundwerte()
-	# zu zweit, je Spalte wie alt 104 dp. Braucht ein Wort mehr (große Systemschrift: „4 Wahrnehm…“, Bello 27.12.), bekommt die rechte
-	# Spalte ihre Wortbreite und die linke den Rest der zweimal 104 dp; reicht auch das nicht, stehen die Werte untereinander
+	# zu zweit, je Spalte wie alt mindestens 104 dp. Braucht ein Wort mehr (große Systemschrift: „4 Wahrnehm…“, Bello 27.12.), bekommt
+	# die rechte Spalte ihre Wortbreite und die linke den Rest; reicht der Platz neben dem Helden auch so nicht, stehen die Werte
+	# untereinander
 	var zeilen: Array = []
 	var breit := [0.0, 0.0]
 	for i in gw.size():
@@ -416,17 +417,19 @@ func kopf_neu() -> void:
 		zeilen.append(l)
 		breit[i % 2] = maxf(breit[i % 2], ceilf(l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x) + 1.0)
 	var spalte_ := 104 * DP   # wie alt; breiter schob die ganze Seite ueber den Rand (Pruefer 14:5x)
-	var zu_zweit: bool = breit[0] + 6 * DP + breit[1] <= 2 * spalte_
+	var platz := 2 * spalte_   # neben dem Helden: Bildbreite ohne Seitenrand, Drehteller und Abstand
+	if teller != null and is_inside_tree(): platz = maxf(platz, get_viewport_rect().size.x - 48 * DP - teller.get_combined_minimum_size().x - int(12 * DP))
+	var zu_zweit: bool = breit[0] + 6 * DP + breit[1] <= platz
 	var rechts: float = spalte_ if maxf(breit[0], breit[1]) <= spalte_ else breit[1]
 	for i in range(0, zeilen.size(), 2):
 		if not zu_zweit:
 			for l: Label in zeilen.slice(i, i + 2):
-				l.custom_minimum_size.x = minf(breit[0] if l == zeilen[i] else breit[1], 2 * spalte_)
+				l.custom_minimum_size.x = minf(breit[0] if l == zeilen[i] else breit[1], platz)
 				kopf.add_child(l)
 			continue
 		var r := HBoxContainer.new()
 		r.add_theme_constant_override("separation", 0)
-		(zeilen[i] as Label).custom_minimum_size.x = 2 * spalte_ - rechts
+		(zeilen[i] as Label).custom_minimum_size.x = maxf(2 * spalte_ - rechts, breit[0] + 6 * DP)   # mit Abstand zur rechten Spalte
 		r.add_child(zeilen[i])
 		if i + 1 < zeilen.size():
 			(zeilen[i + 1] as Label).custom_minimum_size.x = rechts
