@@ -3171,6 +3171,8 @@ func fehl_art(id: String, roll: Variant, cue := "", art := "nah") -> String:
 		var ug := (float(roll[1]) - float(roll[3]) - 1.0) / maxf(1.0, 100.0 - float(roll[3]))
 		if ug >= float(BrsKampf.w()["kampf"].get("parade_anteil_gegner", 0.0)):
 			return "Ausweichen"
+		if art != "nah" and not find(id).gegner_schild:     # wie beim Helden: die Waffe pariert nur den Nahangriff
+			return "Ausweichen"
 		return "Schild" if find(id).gegner_schild else "Waffe"     # Chef 17.12., 11:38: wer einen Schild hat, wehrt mit dem Schild ab
 	if an == "":
 		return "Ausweichen"
@@ -3221,11 +3223,15 @@ func gegner_pariert(id: String) -> bool:
 	return art_of(t.monster) in arten
 
 
-## die Art des Angriffs von [f], wie die Rechnung sie nimmt (kerbe.gd auf_held): bei Gegnern aus dem Regelblatt, sonst „nah“
+## die Art des Angriffs von [f], wie die Rechnung sie nimmt (kerbe.gd auf_held): bei Gegnern aus dem Regelblatt, beim Helden nach
+## der Waffe in der Hand (Fernwaffe: „fern“), sonst „nah“
 func angriffsart(f: Variant) -> String:
-	if f == null or f.monster == null or (f.b as Dictionary).is_empty():
+	if f == null:
 		return "nah"
-	return String(f.b.get("art", "nah"))
+	if f.monster == null:
+		var w = f.weapon()
+		return "fern" if w != null and bool(w.ranged) else "nah"
+	return String(f.b.get("art", "nah")) if not (f.b as Dictionary).is_empty() else "nah"
 
 
 func abwehr_name(id: String, art := "nah") -> String:
