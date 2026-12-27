@@ -56,6 +56,8 @@ var fuer := ""
 var _start := ["", false, null]     # Haltung, gewählt, gemerkte Wahl zu Beginn des Zugs (Abbrechen)
 var symbol_rects := {}    # Zeichen -> Rect2 des Daumenmenüs in diesem Bild
 var name_rects := {}      # Zeichen -> Rect2 seines Namens darunter
+var zeichen_rects := {}   # Zeichen -> Rect2 des Zeichens in seinem Kreis
+var zeichen_rahmen := Rect2()     # Rahmen um die Linien und Flächen des zuletzt gezeichneten Zeichens
 var menue_folge: Array[String] = []     # was der Bogen in diesem Bild der Reihe nach zeichnet („kreis:<Zeichen>“, „name:<Zeichen>“)
 var blitze: Array = []    # [Kennung, Platz, Beginn]: Antwort
 var verstreichen: Array = []   # [Kennung, Platz, Beginn, Zahl der Plätze]
@@ -569,6 +571,10 @@ func _zeichen(art: String, c: Vector2, r: float, col: Color, rand: bool, flaeche
 		ZURUECK:     # Zurückweichen: Fußspur mit Pfeil nach unten (nach hinten, zum Spieler)
 			pts.append([PackedVector2Array([c + Vector2(0, -r), c + Vector2(0, r * 0.7)]), false])
 			pts.append([PackedVector2Array([c + Vector2(-r * 0.55, r * 0.15), c + Vector2(0, r), c + Vector2(r * 0.55, r * 0.15)]), true])
+	zeichen_rahmen = Rect2(c, Vector2.ZERO)
+	for pl in pts:
+		for q: Vector2 in pl[0]:     # eine Linie reicht um ihre halbe Breite über ihre Punkte hinaus, eine Fläche nicht
+			zeichen_rahmen = zeichen_rahmen.merge(Rect2(q, Vector2.ZERO).grow(0.0 if pl[1] else w * 0.5))
 	for pl in pts:
 		var line: PackedVector2Array = pl[0]
 		if pl[1]:
@@ -598,6 +604,7 @@ func _menue(sr: Rect2, f) -> void:
 	var winkel := [-60.0, -15.0, 30.0, 75.0]     # Bogen um den Helden, von oben nach unten
 	var oben := maxf(sr.position.y, ui.oben_frei()) + 30 * dp
 	name_rects.clear()
+	zeichen_rects.clear()
 	menue_folge.clear()
 	var namen: Array = []     # [Zeichen, Mitte, an]: die Namen kommen nach allen Kreisen
 	for j in arten.size():
@@ -613,6 +620,7 @@ func _menue(sr: Rect2, f) -> void:
 		ui.overlay.draw_circle(c, 24 * dp, Color(0, 0, 0, 0.82))
 		ui.overlay.draw_arc(c, 24 * dp, 0, TAU, 48, ZEICHEN if an else RAND, (2.0 if an else 1.2) * dp, true)
 		_zeichen(art, c - Vector2(0, 3 * dp), 9.5 * dp, ZEICHEN if an else ZEICHEN_MATT, false)
+		zeichen_rects[art] = zeichen_rahmen
 		# Chef 15.12., 09:45 („1 Nur unten“): keine kleinen Kerben mehr unter dem Zeichen; gewählt zeigt der helle Ring, die Kerben unten
 		symbol_rects[art] = Rect2(c - Vector2(26, 26) * dp, Vector2(52, 52) * dp)
 		namen.append([art, c, an])
