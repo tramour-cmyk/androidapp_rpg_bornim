@@ -2261,10 +2261,11 @@ func _schritt_sync(dt: float) -> void:
 		return
 	if cur in ["Gehen", "Rennen"] and weg.has(cur) and _sync_vor != Vector3.INF:
 		var v_roh := Vector2(position.x - _sync_vor.x, position.z - _sync_vor.z).length() / dt
-		# Ruhe 1 (M4): Glättung statt Überschwing-Extrapolation (v += v - v_vor), Grenzen aus regeln/ruhe_bewegung.json
+		# Ruhe 1 (M4): beim Beschleunigen 1 Bild vorausschauen (438: Bahn läuft erst nach diesem Aufruf weiter), beim Bremsen glätten
+		var v_vor := _sync_v
 		var glatt: float = float(sync_reg["glatt_anteil"])
-		var v: float = lerpf(_sync_v, v_roh, glatt) if _sync_v > 0.0 else v_roh
-		_sync_v = v
+		_sync_v = v_roh if v_roh > v_vor else (lerpf(v_vor, v_roh, glatt) if v_vor > 0.0 else v_roh)
+		var v: float = v_roh + (v_roh - v_vor) if v_roh > v_vor else _sync_v
 		var base := _mps(cur) / float(tempo.get(cur, 1.0))
 		var custom := absf(anim.get_playing_speed() / anim.speed_scale) if anim.speed_scale != 0.0 else 1.0
 		anim.speed_scale = clampf(v / maxf(base, 0.05) / maxf(custom, 0.05), float(sync_reg["min_tempo"]), float(sync_reg["max_tempo"]))
@@ -7965,7 +7966,8 @@ func _blut_bild(dt: float) -> void:
 			_stopp["blut_frei"][gruppe] = true
 		# je Waffe einmal im Schwung; die Hauptwaffe noch einmal, wo der Waffenhalt sie anhält (steht sie seitdem am Körper, ist es
 		# dieselbe Berührung)
-		elif tempo_w >= float(b["tempo_m_s"]) and bool(_stopp["blut_frei"].get(gruppe, true)):
+		elif tempo_w >= float(b["tempo_m_s"]) and bool(_stopp["blut_frei"].get(gruppe, true)) \
+				and not (gruppe == "haupt" and (_stopp["phase"] == "zurueck" or (_stopp["blut"] as Dictionary).has("haupt"))):
 			_stopp["blut_frei"][gruppe] = false
 			_blut_feuern(gruppe + "_schwung", m[1])
 	# ohne Berührung: die engste Stelle der Hauptwaffe um den Aufschlag merken (ab kontakt.ab_s, das Ausholen zählt nicht)
