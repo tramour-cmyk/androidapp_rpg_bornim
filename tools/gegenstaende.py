@@ -10,6 +10,7 @@ die Uebersicht wird nie von Hand geschrieben. Wer fuellt: Jerry Stufe, Preis, Zu
 Tom Netz, Material, Zeichen, Modell, Laeden (458.3, aus 455.2); Homer Name und Text (458.4).
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -117,6 +118,106 @@ def pruefe(gg):
         for k in kennungen:
             if k not in ids:
                 fehler.append(f"{datei}: Kennung {k} nicht im Katalog")
+    fehler += bau(gg)
+    return fehler
+
+
+# Chef 27.12. („Figurenkatalog, Gegenständekatalog ist das Maß aller Dinge. … das muss alles an einer Stelle zentral stehen.“):
+# Waffen, Schilde und ihre Einzelstücke ohne Modellnetz, die bis zu ihrem Anschluss fehlen dürfen: Kennung -> Grund
+BAU_AUSNAHMEN = {
+    "greatsword": "Zweihandwaffe: Zweihand-Führung im Kampf fehlt (kampf/figur.gd, Gemini)",
+    "greataxe": "Zweihandwaffe: Zweihand-Führung im Kampf fehlt (kampf/figur.gd, Gemini)",
+    "maul": "Zweihandwaffe: Zweihand-Führung im Kampf fehlt (kampf/figur.gd, Gemini)",
+    "halberd": "zurückgehalten (eigenbau_waffen.json): im Kampf einhändig geführt, Zweihand-Führung fehlt (Gemini)",
+    "light_crossbow": "Armbrust: Schuss und Haltung im Kampf fehlen (kampf/figur.gd, Gemini)",
+    "greatsword_nameless": "Einzelstück mit Grundform Zweihänder (greatsword)",
+    "crossbow_nightwatch": "Einzelstück mit Grundform Armbrust (light_crossbow)",
+    "spear": "Speer: Führung als Stoßwaffe fehlt (Gemini); Modell zurückgehalten (eigenbau_waffen.json)",
+    "spear_wolf": "Einzelstück mit Grundform Speer: Führung als Stoßwaffe fehlt (Gemini)",
+    "greataxe_grak": "Einzelstück mit Grundform Großaxt (greataxe): Netz greataxe-grak kennt waffen.py, der Bau legt es nicht in den Kampf (Fund 27.12., gemeldet)",
+    "tower_shield": "Turmschild: Modell liegt bei Gemini (waffen_turmschild.glb), Anschluss nicht beauftragt (gemeldet 27.12.)",
+}
+
+
+# Was die Blender-Baulisten in godot.yml außer den Katalognetzen bauen dürfen, je mit Grund (keine Katalogzeile, weil der Spieler es
+# nicht bekommt). Die Listen selbst bleiben in godot.yml stehen und werden hier in beide Richtungen geprüft, nicht erzeugt: Der Text
+# des Schritts geht in die Kennung des Bau-Caches ein (tools/godot/kauf_cache.py _liste_eingaben), der Katalog nicht; eine erzeugte
+# Liste ließe den Cache nach einer Katalogänderung alt.
+BAU_ZUSATZ = {
+    "scimitar-rost": "Goblinwaffe", "handaxe-rost": "Goblinwaffe", "dagger-rost": "Goblinwaffe", "spear-rost": "Goblinwaffe",
+    "round_shield-grob": "Goblinschild", "staff-schamane": "Stab des Goblinschamanen", "dagger-kobold": "Koboldwaffe",
+    "quiver": "Köcher auf dem Rücken (Garrick, 643), kein Gegenstand",
+}
+
+
+def _kennung(netz):
+    """Kennung eines Netzes „<werkzeug> <kennung>“: der Rest hinter dem ersten Leerzeichen, ohne Rand (wie eigenbau_waffe.py kennungen)."""
+    return netz.split(" ", 1)[1].strip()
+
+
+def bau(gg):
+    """Katalog gegen Bau: was der Katalog als Netz nennt, baut der Bau auch (Fund 27.12.: elf Waffen im Katalog, nicht im Bau)."""
+    fehler = []
+    nach_id = {g.get("id"): g for g in gg}
+    eigenbau = json.loads((WURZEL / "tools/gegenstaende/eigenbau_waffen.json").read_text(encoding="utf-8")).get("dateien", {})
+    kinds = set(re.findall(r"'([a-z_\-]+)':\s*build_", (WURZEL / "tools/blender348/waffen.py").read_text(encoding="utf-8")))
+    yml = (WURZEL / ".github/workflows/godot.yml").read_text(encoding="utf-8")
+    kampf = set()
+    for zeile in re.findall(r"for w in ([^;]+); do cp \$OUT/\$w\.glb \$D/\$w\.bin", yml):
+        kampf |= set(zeile.split())
+    welt = set()
+    for zeile in re.findall(r'dinge="\$dinge ([^"$]+)"', yml):
+        welt |= set(zeile.split())
+    # der Schritt „Leute bauen“ baut dazu, was die Leute tragen (leute.json traegt), über dieselbe Schleife
+    leute = json.loads((WURZEL / "tools/blender348/v3/leute.json").read_text(encoding="utf-8"))
+    welt |= {v["traegt"] for k, v in leute.items() if k != "_liesmich" and isinstance(v, dict) and v.get("traegt")}
+    if not kampf or not welt:
+        fehler.append("godot.yml: Bauliste für Kampf („for w in …“) oder Welt (dinge=…) nicht gefunden")
+    genannt, blender = set(), set()
+    for g in gg:
+        form = nach_id.get(g.get("grundform"), g)
+        if form.get("art") not in ("waffe", "schild"):
+            continue
+        k, netz = g.get("id"), g.get("netz")
+        hier = []
+        if netz is None:
+            hier.append(f"{k}: ohne Modellnetz (netz leer), im Kampf bleibt die Hand leer")
+        elif netz.startswith("eigenbau_waffe.py "):
+            genannt.add(_kennung(netz))
+            if _kennung(netz) not in eigenbau:
+                hier.append(f"{k}: Netz „{netz}“ hat keine Datei in eigenbau_waffen.json dateien")
+        elif netz.startswith("waffen.py "):
+            n = _kennung(netz)
+            if n not in kinds:
+                hier.append(f"{k}: Netz „{netz}“ kennt waffen.py nicht (KINDS)")
+            if n not in kampf:
+                hier.append(f"{k}: Netz „{netz}“ fehlt in der Kampf-Bauliste (godot.yml „for w in …“)")
+            if n not in welt:
+                hier.append(f"{k}: Netz „{netz}“ fehlt in der Welt-Bauliste (godot.yml dinge=…)")
+            if not hier:
+                blender.add(n)
+        if k not in BAU_AUSNAHMEN:
+            fehler += hier
+        elif not hier:
+            fehler.append(f"Ausnahme {k} überholt (BAU_AUSNAHMEN in tools/gegenstaende.py): streichen")
+    quelle = WURZEL / json.loads((WURZEL / "tools/gegenstaende/eigenbau_waffen.json").read_text(encoding="utf-8")).get("quelle", "")
+    for k, e in eigenbau.items():
+        if not (quelle / str(e.get("datei", ""))).is_file():
+            fehler.append(f"eigenbau_waffen.json: Datei {e.get('datei')} für {k} fehlt in {quelle.relative_to(WURZEL).as_posix()}")
+    for k in eigenbau:
+        if k not in genannt and k not in BAU_AUSNAHMEN:
+            fehler.append(f"eigenbau_waffen.json: Datei für {k}, aber keine Katalogzeile nennt sie als Netz und keine Ausnahme nennt den Grund")
+    # Gegenrichtung: die Bauserver-Listen bauen nichts, was weder der Katalog noch BAU_ZUSATZ nennt
+    for name, liste in (("Kampf", kampf), ("Welt", welt)):
+        for n in sorted(liste - blender - set(BAU_ZUSATZ)):
+            fehler.append(f"godot.yml {name}-Bauliste: {n} steht in keiner Katalogzeile als Netz „waffen.py {n}“ und nicht in BAU_ZUSATZ")
+    for n in sorted(set(BAU_ZUSATZ) - kampf - welt):
+        fehler.append(f"BAU_ZUSATZ {n} steht in keiner Bauliste (tools/gegenstaende.py): streichen")
+    for n in sorted((kampf | welt) - kinds):
+        fehler.append(f"godot.yml Bauliste: {n} kennt waffen.py nicht (KINDS)")
+    for k in BAU_AUSNAHMEN:
+        if k not in nach_id:
+            fehler.append(f"Ausnahme {k} nicht im Katalog (BAU_AUSNAHMEN in tools/gegenstaende.py): streichen")
     return fehler
 
 

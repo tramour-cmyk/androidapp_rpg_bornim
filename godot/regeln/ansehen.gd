@@ -7,6 +7,10 @@ extends RefCounted
 
 static func w() -> Dictionary: return BrsHeld.lade().get("wirtschaft", {}).get("ruf", {})
 
+## hat [wer] einen Ruf? Wer einen Auftrag gibt (nur dort steigen die Punkte); alle anderen zeigen keinen (Bestiarium)
+static func gilt(wer: String) -> bool:
+	return Auftraege.alle().any(func(j: Dictionary) -> bool: return String(j.get("geber", "")) == wer)
+
 ## Rufpunkte des Helden bei [wer]: abgegebene Auftraege dieser Person mal je_auftrag (ohne Spielstand 0)
 static func punkte(z: Zustand, wer: String) -> int:
 	if z == null: return 0

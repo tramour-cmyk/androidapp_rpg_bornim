@@ -454,6 +454,9 @@ func blende_und_laden(p: int, ort: String) -> void:
 	var bild: String = lb[1]
 	ladeblende.modulate.a = 0.0
 	add_child(ladeblende)
+	# Chef 27.12. („sobald der Zusatztext kommt, springt das Bornim einfach weiter nach oben. Und selbst das Bild verrutscht leicht“):
+	# das Menü ist unter die Kamera gerückt (Rand.ruecke), die Ortsblende danach steht über den ganzen Schirm; die Ladeblende auch
+	ladeblende.offset_top = -offset_top
 	var tw := create_tween()
 	tw.tween_property(ladeblende, "modulate:a", 1.0, weiter_ms("schwarz_ms") / 1000.0)
 	await tw.finished
