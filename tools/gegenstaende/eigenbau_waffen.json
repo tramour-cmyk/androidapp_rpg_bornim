@@ -1,17 +1,16 @@
 {
- "_": "Eigenbau-Waffen aus docs/gemini/waffen/modelle (Gemini, keine Kaufware) für das Spiel: tools/gegenstaende/eigenbau_waffe.py setzt den Griff (Marker Grip_R) in den Ursprung und dreht die Schlagseite nach +X (Modellregel 4 wie tools/blender348/waffen.py: Schaft +Y, Schneide ±X). Stand 27.12.: Streitkolben, Streitaxt, Morgenstern sind Geminis Stufe 2 (claude/gemini-waffen-stufe2 58d3d43223; Abnahme des Chefs an den Kampfbildern steht aus). Stand 25.12. (Chef 👍 auf Telegram, 11:38–11:39, Nachrichten 6079 und 6080): Rapier (Fassung A, Klinge 3,6 cm an der Wurzel), Kriegshammer und Hellebarde sind Geminis nachgebesserte Modelle (Stufe 2: ein Netz, ein Bild 512², Griff im Ursprung, Schlagseite +X). vorn: wohin die Schlagseite im Modell zeigt. teile und farben (nur für Modelle ohne Bild, heute keins): Teil des Knotennamens -> Farbe, der erste Treffer gilt.",
+ "_": "Eigenbau-Waffen aus docs/gemini/waffen/modelle (Gemini, keine Kaufware) für das Spiel: tools/gegenstaende/eigenbau_waffe.py setzt den Griff (Marker Grip_R) in den Ursprung und dreht die Schlagseite nach +X (Modellregel 4 wie tools/blender348/waffen.py: Schaft +Y, Schneide ±X). Stand 27.12.: Streitkolben, Streitaxt, Morgenstern sind Geminis Stufe 2 (claude/gemini-waffen-stufe2 58d3d43223; Chef 👍 27.12., 15:46 auf die Tafel der Kampfbilder, weitergegeben von Bello 15:53). Stand 25.12. (Chef 👍 auf Telegram, 11:38–11:39, Nachrichten 6079 und 6080): Rapier (Fassung A, Klinge 3,6 cm an der Wurzel), Kriegshammer und Hellebarde sind Geminis nachgebesserte Modelle (Stufe 2: ein Netz, ein Bild 512², Griff im Ursprung, Schlagseite +X). vorn: wohin die Schlagseite im Modell zeigt. teile und farben (nur für Modelle ohne Bild, heute keins): Teil des Knotennamens -> Farbe, der erste Treffer gilt.",
  "quelle": "docs/gemini/waffen/modelle",
  "vorn": [1, 0, 0],
- "waffen": {
+ "_dateien": "Dateiname je Kennung. Was gebaut wird, steht nur im Katalog (tools/gegenstaende/gegenstaende.json): jede Kennung, die dort eine Zeile als netz „eigenbau_waffe.py <kennung>“ nennt (Chef 27.12.: „das muss alles an einer Stelle zentral stehen“). Kennungen ohne solche Zeile liegen hier nur bereit (zurückgehalten, Grund in BAU_AUSNAHMEN in tools/gegenstaende.py).",
+ "dateien": {
   "rapier": {"datei": "waffen_rapier.glb"},
   "warhammer": {"datei": "waffen_kriegshammer.glb"},
   "mace": {"datei": "waffen_streitkolben.glb"},
   "battleaxe": {"datei": "waffen_streitaxt.glb"},
-  "morningstar": {"datei": "waffen_morgenstern.glb"}
- },
- "_zurueckgehalten": "Speer (Bello 27.12., 15:17): Modell Stufe 2 liegt vor, aber die Führung als Stoßwaffe fehlt (im Kampf steht er beim Hieb senkrecht, beim Stoß geht der Schaft durch das Ziel; Gemini). Hellebarde: fertig umsetzbar, aber im Kampf führt der Held sie einhändig (kein Zweihandsatz); bis dahin nicht im Spiel (Bello 24.12.). Zum Einbau den Eintrag nach waffen schieben, Katalog netz/modell füllen, halt_653 --aus, waffen_522 und gang_1632 ergänzen.",
- "zurueckgehalten": {
+  "morningstar": {"datei": "waffen_morgenstern.glb"},
   "halberd": {"datei": "waffen_hellebarde.glb"},
   "spear": {"datei": "waffen_speer.glb"}
- }
+ },
+ "_zurueckgehalten": "Speer (Bello 27.12., 15:17): Modell Stufe 2 liegt vor, aber die Führung als Stoßwaffe fehlt (im Kampf steht er beim Hieb senkrecht, beim Stoß geht der Schaft durch das Ziel; Gemini). Hellebarde: fertig umsetzbar, aber im Kampf führt der Held sie einhändig (kein Zweihandsatz); bis dahin nicht im Spiel (Bello 24.12.). Zum Einbau im Katalog netz/modell füllen und die Ausnahme streichen, halt_653 --aus, waffen_522 und gang_1632 ergänzen."
 }
