@@ -85,6 +85,9 @@ func _initialize() -> void:
 	var schraeg := 0.0
 	var knick := 0.0
 	var richtung := INF
+	# derselbe Satz des Chefs („ggf Kollisionslontrolöe mit Stuhl/Tisch“): auf der Kachel steht ein Hocker (raum.py)
+	var hocker := Vector2i(4, 4)
+	var im_hocker := 0
 
 	# Rund 240 s simulieren: deckt alle 3 Schlafplaetze + Rueckkehr zum Kamin sicher ab.
 	for _i: int in 4800:
@@ -97,6 +100,8 @@ func _initialize() -> void:
 		var zch: String = k.zeichen(pos_k)
 		if not k.begehbar(pos_k) or zch == "Y" or zch == "K":
 			unzulaessig.append([pos_k, zch])
+		if pos_k == hocker:
+			im_hocker += 1
 		if g.position.distance_to(vorher) > max_schritt:
 			spruenge += 1
 		var gang_m: Vector3 = g.position - vorher
@@ -114,6 +119,8 @@ func _initialize() -> void:
 
 	pruefe(unzulaessig.is_empty(), "Katze betritt nie Tisch, Tresen oder Unbegehbares (Verstoesse: %d)" % unzulaessig.size())
 	pruefe(spruenge == 0, "keine Teleport-Spruenge (%d)" % spruenge)
+	pruefe(k.zeichen(hocker) == "J" and im_hocker == 0, "geht nie durch den Hocker auf %s (%d Schritte)" % [hocker, im_hocker])
+	pruefe(k.begehbar(hocker) and not k.astar.is_point_solid(hocker), "der Hocker ist nur für die Katze gesperrt")
 	pruefe(schraeg <= grad_max, "geht, wohin sie schaut: Laufrichtung höchstens %.0f Grad neben dem Blick (%.0f Grad)" % [grad_max, schraeg])
 	pruefe(knick <= grad_max, "biegt im Bogen ab: Laufrichtung springt je Schritt höchstens %.0f Grad (%.0f Grad)" % [grad_max, knick])
 	pruefe(besuchte_plaetze.size() == 3, "alle 3 Schlafplaetze besucht: %s" % [besuchte_plaetze.keys()])
@@ -153,9 +160,28 @@ func _initialize() -> void:
 			held_beruehrt += 1
 	pruefe(unzulaessig.is_empty() and held_beruehrt == 0, "weicht stehendem Helden aus ohne Unbegehbares zu betreten (Held %d, unzulaessig %d)" % [held_beruehrt, unzulaessig.size()])
 
+	# Steht der Held auf (5, 4), ist neben dem Hocker der einzige Durchgang zu: sie wartet, springt nicht, und geht weiter, sobald er weg ist
+	held.position = k.kachel_pos(Vector2i(5, 4))
+	var w: Gasthausleben = Gasthausleben.baue(k, held)
+	var falsch := 0
+	vorher = w.position
+	for i: int in 2400:
+		if i == 1200:
+			pruefe(w.zustand == Gasthausleben.Zustand.STEHEN and w.kachel.y < 4, "Held im Durchgang (5, 4): die Katze wartet davor auf %s" % w.kachel)
+			held.position = k.kachel_pos(Vector2i(4, 7))
+		w.schritt(0.05)
+		var pos_w: Vector2i = k.pos_kachel(w.position)
+		if pos_w == hocker or (i < 1200 and pos_w == Vector2i(5, 4)) or w.position.distance_to(vorher) > max_schritt:
+			falsch += 1
+		vorher = w.position
+		if i > 1200 and w.kachel == w.plaetze[1] and w.zustand == Gasthausleben.Zustand.SCHLAFEN:
+			break
+	pruefe(falsch == 0 and w.kachel == w.plaetze[1], "danach geht sie weiter zum Fass, ohne Sprung, nie durch Hocker oder Held (Verstöße %d, am Ende %s)" % [falsch, w.kachel])
+	w.free()
+
 	# Gegenprobe fehlender Zahlen in katze-info.json: fehlt irgendein Wert, muss Gasthausleben ablehnen.
 	var pflicht_ohne_default := [
-		"gehen_m_je_s", "gehen_faktor", "dreh_rad_je_s", "laufrichtung_max_grad", "schritt_blende_s",
+		"sperr_kacheln", "gehen_m_je_s", "gehen_faktor", "dreh_rad_je_s", "laufrichtung_max_grad", "schritt_blende_s",
 		"nacht_fuellung", "warte_blockiert_s", "atem_seed", "schlaf_s", "sitz_s",
 		"putz_s", "putz_chance", "tiefster_punkt_m", "Aufstehen", "Hinlegen", "Hinsetzen", "Putzen", "Strecken"
 	]

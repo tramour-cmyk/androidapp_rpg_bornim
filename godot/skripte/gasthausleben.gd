@@ -12,7 +12,7 @@ const CLIPS: Array[String] = ["Stehen", "Gehen", "Hinsetzen", "Sitzen", "Putzen"
 const SCHLEIFEN: Array[String] = ["Stehen", "Gehen", "Sitzen", "Schlafen"]
 const EINMAL_CLIPS: Array[String] = ["Hinsetzen", "Putzen", "Hinlegen", "Aufstehen", "Strecken"]
 const PFLICHT_FELDER: Array[String] = [
-	"tier", "plaetze", "blick_plaetze", "gehen_m_je_s", "gehen_faktor",
+	"tier", "plaetze", "sperr_kacheln", "blick_plaetze", "gehen_m_je_s", "gehen_faktor",
 	"dreh_rad_je_s", "laufrichtung_max_grad", "schritt_blende_s", "nacht_fuellung", "warte_blockiert_s",
 	"atem_seed", "schlaf_s", "sitz_s", "putz_s", "putz_chance", "tiefster_punkt_m"
 ]
@@ -29,6 +29,7 @@ var mats: Array = []
 var zufall := RandomNumberGenerator.new()
 
 var plaetze: Array[Vector2i] = []
+var sperr_kacheln: Array[Vector2i] = []   # begehbar, aber nicht fuer die Katze (Hocker)
 var blick_plaetze: Array[float] = []
 var platz_idx := 0
 var kachel := Vector2i.ZERO
@@ -91,6 +92,9 @@ static func pruefe_daten(d: Dictionary) -> Array[String]:
 			if not (p is Array) or (p as Array).size() < 2:
 				fehlt.append("plaetze")
 				break
+	var sk: Variant = d["sperr_kacheln"]
+	if not (sk is Array) or not (sk as Array).all(func(s: Variant) -> bool: return s is Array and (s as Array).size() == 2):
+		fehlt.append("sperr_kacheln")
 	for k: String in ["gehen_m_je_s", "gehen_faktor", "dreh_rad_je_s", "laufrichtung_max_grad", "warte_blockiert_s"]:
 		if not _ist_zahl(d[k]) or float(d[k]) <= 0.0:
 			fehlt.append(k)
@@ -129,6 +133,7 @@ static func baue(k: Karte, h: Node3D, daten_ersatz: Variant = null) -> Gasthausl
 func _einrichten(daten_ersatz: Variant = null) -> void:
 	daten_ok = false
 	plaetze.clear()
+	sperr_kacheln.clear()
 	blick_plaetze.clear()
 	daten = (daten_ersatz as Dictionary).duplicate(true) if daten_ersatz is Dictionary else lade_daten()
 	var fehlt := pruefe_daten(daten)
@@ -143,6 +148,8 @@ func _einrichten(daten_ersatz: Variant = null) -> void:
 		push_error("Gasthausleben: nicht alle Schlafplaetze in %s sind begehbar" % INFO_DATEI)
 		plaetze.clear()
 		return
+	for s: Variant in daten["sperr_kacheln"]:
+		sperr_kacheln.append(Vector2i(int(s[0]), int(s[1])))
 	for b: Variant in daten["blick_plaetze"]:
 		blick_plaetze.append(float(b))
 	gang = float(daten["gehen_m_je_s"])
@@ -270,7 +277,18 @@ func nah_am_held(t: Vector2i) -> bool:
 	return absi(t.x - h.x) + absi(t.y - h.y) <= 1
 
 
+# die Sperrkacheln der Katze gelten nur waehrend ihrer eigenen Wegesuche: das Netz der Karte gehoert allen
 func _plane_weg(nach: Vector2i) -> Array[Vector2i]:
+	var zu: Array[Vector2i] = sperr_kacheln.filter(func(t: Vector2i) -> bool: return not karte.astar.is_point_solid(t))
+	for t: Vector2i in zu:
+		karte.astar.set_point_solid(t, true)
+	var w: Array[Vector2i] = _suche_weg(nach)
+	for t: Vector2i in zu:
+		karte.astar.set_point_solid(t, false)
+	return w
+
+
+func _suche_weg(nach: Vector2i) -> Array[Vector2i]:
 	var w: Array[Vector2i] = karte.weg(kachel, nach)
 	if w.size() > 1:
 		w.pop_front()
