@@ -15,8 +15,10 @@ from mathutils.bvhtree import BVHTree
 from PIL import Image, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, 'v3'))
 import kopf as K
+from glbquat import quat_stetig
 
 OUT = os.environ.get('OUT', os.path.expanduser('~/koboldg'))
 CC0 = os.environ.get('CC0', os.path.expanduser('~/cc0'))
@@ -397,11 +399,63 @@ ARM_R = _unter('upperarm_r') if KITS.get('arm_aus') else []
 AUS_Q = Quaternion((0.0, 1.0, 0.0), -math.copysign(math.radians(KITS.get('arm_aus', 0.0)), ARM.data.bones['hand_r'].head_local.x))
 
 
+LOOP_CLIPS = ('Stehen', 'Gehen', 'Rennen', 'Zurück')
+
+
+def _fcurves_linear(act):
+    for la in act.layers:
+        for st in la.strips:
+            for cb in st.channelbags:
+                for fc in cb.fcurves:
+                    for kp in fc.keyframe_points:
+                        kp.interpolation = 'LINEAR'
+
+
 def uebertrage(q_name, z_name, bis=None, takt=1.0):
     q = bpy.data.actions[q_name]; binde(UA, q)
+    is_loop = (z_name in LOOP_CLIPS) and (not bis)
     a0, a1 = [int(round(v)) for v in q.frame_range]
     if bis: a1 = min(a1, a0 + bis)
+    n_out = int(round((a1 - a0) * takt))
     z = bpy.data.actions.new(z_name); z.use_fake_user = True; ARM.animation_data.action = z
+    prev_q = {}
+    if is_loop:
+        # Exakte Quellspanne [b0_ex, b1_ex] auf ganze Zielbilder 0..n_out legen (schließt Zurück/Rennen/Gehen/Stehen-Nähte).
+        b0_ex, b1_ex = float(q.frame_range[0]), float(q.frame_range[1])
+        D_first = None
+        loc_first = None
+        for k_ in range(n_out + 1):
+            ARM.animation_data.action = z
+            if k_ == n_out and D_first is not None:
+                D = D_first
+                loc_p = loc_first
+            else:
+                f_ex = b0_ex + (b1_ex - b0_ex) * (k_ / max(n_out, 1))
+                fi = math.floor(f_ex)
+                sc.frame_set(fi, subframe=f_ex - fi)
+                D = {}
+                for b in reihen:
+                    pu = UA.pose.bones.get(b)
+                    D[b] = (pu.matrix.to_quaternion() @ r_ual[b].inverted()) if pu else Quaternion()
+                for b in ARM_R: D[b] = AUS_Q @ D[b]
+                loc_p = r_uns['pelvis'].inverted() @ ((UA.pose.bones['pelvis'].matrix.translation - becken_ual) * mass)
+                if k_ == 0:
+                    D_first = {bk: bv.copy() for bk, bv in D.items()}
+                    loc_first = loc_p.copy()
+            for b in reihen:
+                pb = ARM.pose.bones[b]
+                dp = D[eltern[b]] if eltern[b] else Quaternion()
+                qn = (FAUST_R.get(b) or (r_uns[b].inverted() @ (dp.inverted() @ D[b]) @ r_uns[b])).copy()
+                if b in prev_q and qn.dot(prev_q[b]) < 0.0:
+                    qn.negate()
+                prev_q[b] = qn.copy()
+                pb.rotation_quaternion = qn
+                pb.keyframe_insert('rotation_quaternion', frame=k_)
+                if b == 'pelvis':
+                    pb.location = loc_p
+                    pb.keyframe_insert('location', frame=k_)
+        _fcurves_linear(z)
+        return z, n_out
     for f in range(a0, a1 + 1):
         sc.frame_set(f)
         D = {}
@@ -412,13 +466,20 @@ def uebertrage(q_name, z_name, bis=None, takt=1.0):
         for b in reihen:
             pb = ARM.pose.bones[b]
             dp = D[eltern[b]] if eltern[b] else Quaternion()
-            pb.rotation_quaternion = FAUST_R.get(b) or (r_uns[b].inverted() @ (dp.inverted() @ D[b]) @ r_uns[b])
+            qn = (FAUST_R.get(b) or (r_uns[b].inverted() @ (dp.inverted() @ D[b]) @ r_uns[b])).copy()
+            # Quaternion-Halbkugel stetig halten: ohne Vorzeichen-Abgleich interpoliert Blender bei krummem takt (0.88/1.12)
+            # durch (0,0,0,0) und erzeugt 180°-Sprünge (144,0° bei 24->30 fps).
+            if b in prev_q and qn.dot(prev_q[b]) < 0.0:
+                qn.negate()
+            prev_q[b] = qn.copy()
+            pb.rotation_quaternion = qn
             pb.keyframe_insert('rotation_quaternion', frame=(f - a0) * takt)
             if b == 'pelvis':
                 d_ = UA.pose.bones['pelvis'].matrix.translation - becken_ual
                 pb.location = r_uns[b].inverted() @ (d_ * mass)
                 pb.keyframe_insert('location', frame=(f - a0) * takt)
-    return z, int(round((a1 - a0) * takt))
+    _fcurves_linear(z)
+    return z, n_out
 
 
 # Chef 14:46: mehrere Varianten für Angriff, Verteidigung, Sterben. Namen wie figur.gd sie kennt (Hieb, Treffer, Tod, Tod2,
@@ -486,13 +547,23 @@ for z_, (a_, n_) in BEWEGT.items():
     heb = np.maximum(0.0, -np.array(tief))
     if heb.max() < 0.004: continue
     # glätten: nie weniger heben als nötig (laufendes Maximum über ±2 Bilder, dann Mittel über ±2)
-    mx = np.array([heb[max(0, i - 2):i + 3].max() for i in range(len(heb))])
-    gl = np.array([mx[max(0, i - 2):i + 3].mean() for i in range(len(mx))])
-    gl = np.maximum(gl, heb)
+    if z_ in LOOP_CLIPS and len(heb) > 1:
+        # Loop-Clip: zirkular glätten und Endbild == Startbild erzwingen (keine Becken-Z-Naht)
+        per = heb[:-1]
+        m_len = len(per)
+        mx = np.array([max(per[(i + d) % m_len] for d in range(-2, 3)) for i in range(m_len)])
+        gl_p = np.array([sum(mx[(i + d) % m_len] for d in range(-2, 3)) / 5.0 for i in range(m_len)])
+        gl_p = np.maximum(gl_p, per)
+        gl = np.append(gl_p, gl_p[0])
+    else:
+        mx = np.array([heb[max(0, i - 2):i + 3].max() for i in range(len(heb))])
+        gl = np.array([mx[max(0, i - 2):i + 3].mean() for i in range(len(mx))])
+        gl = np.maximum(gl, heb)
     for f in range(n_ + 1):
         sc.frame_set(f)
         pbk.location = pbk.location + r_uns['pelvis'].inverted() @ Vector((0.0, 0.0, float(gl[f])))
         pbk.keyframe_insert('location', frame=f)
+    _fcurves_linear(a_)
     sc.frame_set(n_); bpy.context.view_layer.update()
     print('BODEN %s: tiefster Punkt %.3f m, gehoben bis %.3f m, danach am Ende %.3f m' % (z_, min(tief), gl.max(), tiefster()))
 # Sterben in Fallrichtung: figur.gd (_tod_zur_richtung) wählt die Sterbebewegung, deren Wurzel am Ende in die Richtung des Stoßes
@@ -510,6 +581,8 @@ for z_, (a_, n_) in BEWEGT.items():
     if hin.length < 0.1: continue
     hin.normalize(); achse_ = Vector((0, 0, 1)).cross(hin)
     R0 = ARM.matrix_world @ ARM.data.bones['root'].matrix_local
+    prev_qr = None
+    prev_qp = None
     for f in range(n_ + 1):
         sc.frame_set(f); bpy.context.view_layer.update()
         g_ = f / max(n_, 1); g_ = g_ * g_ * (3 - 2 * g_)
@@ -518,14 +591,22 @@ for z_, (a_, n_) in BEWEGT.items():
                             @ Matrix.Translation(-R0.translation) @ R0)     # um den eigenen Kopf der Wurzel: sie bleibt am Ort
         bpy.context.view_layer.update()
         pbk.matrix = AWi @ Mb; bpy.context.view_layer.update()
+        if prev_qr is not None and pbr.rotation_quaternion.dot(prev_qr) < 0.0:
+            pbr.rotation_quaternion.negate()
+        prev_qr = pbr.rotation_quaternion.copy()
+        if prev_qp is not None and pbk.rotation_quaternion.dot(prev_qp) < 0.0:
+            pbk.rotation_quaternion.negate()
+        prev_qp = pbk.rotation_quaternion.copy()
         pbr.keyframe_insert('rotation_quaternion', frame=f)
         pbk.keyframe_insert('rotation_quaternion', frame=f); pbk.keyframe_insert('location', frame=f)
+    _fcurves_linear(a_)
     print('TOD RICHTUNG %s: Wurzel kippt nach (%.2f, %.2f)' % (z_, hin.x, hin.y))
 pbr.rotation_quaternion = Quaternion(); pbr.location = (0.0, 0.0, 0.0)
 for z_, (a_, n_) in BEWEGT.items():     # alle anderen Bewegungen stellen die Wurzel wieder auf
     if z_.startswith('Tod'): continue
     ARM.animation_data.action = a_
     for f in (0, n_): pbr.keyframe_insert('rotation_quaternion', frame=f)
+    _fcurves_linear(a_)
 ARM.animation_data.action = BEWEGT['Stehen'][0]
 sc.frame_set(0); bpy.context.view_layer.update()
 
@@ -647,11 +728,14 @@ def dreh(achse, w):
 _gitter = sorted(((i, j) for i in range(-16, 17) for j in range(-16, 17)), key=lambda ij: ij[0] ** 2 + ij[1] ** 2)
 for z_, (a_, n_) in BEWEGT.items():
     koerper_ = z_.startswith('Hieb') or z_ == 'Abwehr'
+    is_loop = z_ in LOOP_CLIPS
+    is_tod = z_.startswith('Tod')
     ARM.animation_data.action = a_
-    lage = []; wahl = []
+    lage = []; wahl = []; M0s = []
     for f in range(n_ + 1):
         sc.frame_set(f); bpy.context.view_layer.update()
-        hw = np.array((ARM.matrix_world @ PB['hand_r'].matrix).translation)
+        M0s.append((ARM.matrix_world @ PB['hand_r'].matrix).copy())
+        hw = np.array(M0s[-1].translation)
         a = np.array(WR.matrix_world @ W_ENDEN[0]); b = np.array(WR.matrix_world @ W_ENDEN[1])
         kaps = [(np.array(ARM.matrix_world @ PB[p_].head), np.array(ARM.matrix_world @ PB[c_].head), r) for c_, p_, r in KAPS]
         d = (b - a) / np.linalg.norm(b - a); u = np.cross(d, (0, 0, 1.0))
@@ -663,30 +747,92 @@ for z_, (a_, n_) in BEWEGT.items():
             print('  WL %s %d: Boden %.3f, eng %s a %s b %s' % (z_, f, min(a[2], b[2]), [(round(e[0], 3), e[1], round(e[2], 3)) for e in eng], np.round(a, 2), np.round(b, 2)))
         gef = (0, 0)
         if waffe_frei(a, b, kaps, koerper_) < 0:
-            gef = None
+            # Zeitlich stetige Winkelwahl: nahe an der vorigen Drehung bleiben statt Einzelbild-Sprung bei (0,0) neu zu suchen.
+            prev_ij = wahl[-1] if (wahl and wahl[-1] is not None) else (0, 0)
+            w_prev = 0.9 if f > 0 else 0.0
+            gef = None; best_score = 1e18; hits = 0
             for i, j in _gitter[1:]:
                 R = dreh(u, math.radians(5 * i)) @ dreh(v, math.radians(5 * j))
-                if waffe_frei(hw + R @ (a - hw), hw + R @ (b - hw), kaps, koerper_) >= 0: gef = (i, j); break
+                if waffe_frei(hw + R @ (a - hw), hw + R @ (b - hw), kaps, koerper_) >= 0:
+                    sc_ = math.hypot(i, j) + w_prev * math.hypot(i - prev_ij[0], j - prev_ij[1])
+                    if sc_ < best_score:
+                        best_score = sc_; gef = (i, j)
+                    hits += 1
+                    if hits >= 24 or (f == 0 and hits >= 1):
+                        break
         wahl.append(gef)
     if all(w == (0, 0) for w in wahl): continue
+    # Alte gebrochene Takt-Kurven von hand_r entfernen und alle Bilder 0..n_ sauber ganzzahlig schreiben.
+    _dp = 'pose.bones["hand_r"].rotation_quaternion'
+    for la in a_.layers:
+        for st in la.strips:
+            for cb in st.channelbags:
+                for fc in [fc for fc in cb.fcurves if fc.data_path == _dp]: cb.fcurves.remove(fc)
     fest = sum(w is None for w in wahl)
     roh = np.array([w if w is not None else (0, 0) for w in wahl], float) * 5
-    gl = np.array([roh[max(0, i - 2):i + 3].mean(0) for i in range(len(roh))])
-    rest = 0
+    if is_loop and len(roh) > 1:
+        rp = roh[:-1]; m_len = len(rp)
+        gl_p = np.array([np.mean([rp[(i + d) % m_len] for d in range(-2, 3)], axis=0) for i in range(m_len)])
+        gl = np.vstack([gl_p, gl_p[0]])
+    else:
+        gl = np.array([roh[max(0, i - 2):i + 3].mean(0) for i in range(len(roh))])
+    rest = 0; prev_q = None
     for f in range(n_ + 1):
         hw, a, b, kaps, u, v = lage[f]
-        w = gl[f]
-        R = dreh(u, math.radians(w[0])) @ dreh(v, math.radians(w[1]))
-        if wahl[f] is not None and waffe_frei(hw + R @ (a - hw), hw + R @ (b - hw), kaps, koerper_) < 0:
-            w = roh[f]; R = dreh(u, math.radians(w[0])) @ dreh(v, math.radians(w[1]))
-        if abs(w[0]) + abs(w[1]) < 0.01: continue
+        if is_loop and f == n_:
+            w = gl[0]
+            R = dreh(u, math.radians(w[0])) @ dreh(v, math.radians(w[1]))
+        else:
+            w = gl[f]
+            R = dreh(u, math.radians(w[0])) @ dreh(v, math.radians(w[1]))
+            if wahl[f] is not None and waffe_frei(hw + R @ (a - hw), hw + R @ (b - hw), kaps, koerper_) < 0:
+                if is_tod:
+                    w = 0.5 * gl[f] + 0.5 * roh[f]
+                else:
+                    w = roh[f]
+                R = dreh(u, math.radians(w[0])) @ dreh(v, math.radians(w[1]))
         sc.frame_set(f); bpy.context.view_layer.update()
-        pb = PB['hand_r']; M0 = ARM.matrix_world @ pb.matrix
-        Mn = Matrix.Translation(Vector(hw)) @ Matrix(R).to_4x4() @ Matrix.Translation(-Vector(hw)) @ M0
+        pb = PB['hand_r']
+        Mn = Matrix.Translation(Vector(hw)) @ Matrix(R).to_4x4() @ Matrix.Translation(-Vector(hw)) @ M0s[f]
         pb.matrix = ARM.matrix_world.inverted() @ Mn; bpy.context.view_layer.update()
+        qn = pb.rotation_quaternion.copy()
+        if prev_q is not None and qn.dot(prev_q) < 0.0: qn.negate()
+        prev_q = qn.copy()
+        pb.rotation_quaternion = qn
         pb.keyframe_insert('rotation_quaternion', frame=f)
+    _fcurves_linear(a_)
+    # Nachbearbeitung der geschriebenen hand_r-Spur: Loop schließen, bei Tod Einzelbild-Spikes (>55°) dämpfen, Vorzeichen stetig halten.
+    _fcs = [fc for la in a_.layers for st in la.strips for cb in st.channelbags for fc in cb.fcurves if fc.data_path == _dp]
+    _fcs.sort(key=lambda fc: fc.array_index)
+    if len(_fcs) == 4 and all(len(fc.keyframe_points) == n_ + 1 for fc in _fcs):
+        _qs = [Quaternion([_fcs[c].keyframe_points[fi].co.y for c in range(4)]) for fi in range(n_ + 1)]
+        if is_loop and n_ > 0:
+            qf = _qs[0].copy()
+            if qf.dot(_qs[n_ - 1]) < 0.0: qf.negate()
+            _qs[n_] = qf
+        if is_tod and n_ >= 3:
+            for _ in range(3):
+                changed = False
+                q_new = [q.copy() for q in _qs]
+                for fi in range(1, n_):
+                    qa, qb, qc = _qs[fi - 1], _qs[fi], _qs[fi + 1]
+                    ang_a = math.degrees(2.0 * math.acos(min(1.0, abs(qb.dot(qa)))))
+                    ang_c = math.degrees(2.0 * math.acos(min(1.0, abs(qb.dot(qc)))))
+                    if ang_a > 55.0 or ang_c > 55.0:
+                        qm = qa.slerp(qc, 0.5)
+                        q_new[fi] = qb.slerp(qm, 0.55)
+                        changed = True
+                _qs = q_new
+                if not changed: break
+        for fi in range(1, n_ + 1):
+            if _qs[fi].dot(_qs[fi - 1]) < 0.0: _qs[fi] = -_qs[fi]
+        for fi in range(n_ + 1):
+            for c in range(4): _fcs[c].keyframe_points[fi].co.y = _qs[fi][c]
+        for fc in _fcs: fc.update()
+    for f in range(n_ + 1):
+        sc.frame_set(f); bpy.context.view_layer.update()
         a2 = np.array(WR.matrix_world @ W_ENDEN[0]); b2 = np.array(WR.matrix_world @ W_ENDEN[1])
-        if waffe_frei(a2, b2, kaps, koerper_) < -0.002: rest += 1
+        if waffe_frei(a2, b2, lage[f][3], koerper_) < -0.002: rest += 1
     print('WAFFE FREI %s: %d von %d Bildern gedreht (bis %.0f Grad), %d ohne Lösung, %d danach noch im Weg' % (
         z_, int((np.abs(roh).sum(1) > 0).sum()), n_ + 1, float(np.abs(roh).max()), fest, rest))
 
@@ -724,9 +870,11 @@ for b_ in ARM.data.bones:     # Finger als „hand_…“ (spielname): figur.gd 
                 fc.data_path = fc.data_path.replace('pose.bones["%s"]' % alt_n, 'pose.bones["%s"]' % neu_n)
                 if fc.group and fc.group.name == alt_n: fc.group.name = neu_n
 bpy.ops.object.select_all(action='SELECT')
-bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'kobold-%s.glb' % KIT), export_format='GLB', export_animations=True,
+glb_pfad = os.path.join(OUT, 'kobold-%s.glb' % KIT)
+bpy.ops.export_scene.gltf(filepath=glb_pfad, export_format='GLB', export_animations=True,
                           export_animation_mode='ACTIONS', export_skins=True, export_apply=False, export_yup=True,
                           export_image_format='AUTO', export_vertex_color='ACTIVE', export_all_vertex_colors=False)
+quat_stetig(glb_pfad)
 if os.environ.get('BLEND'): bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'kobold-%s.blend' % KIT))
 json.dump(info, open(os.path.join(OUT, 'kobold-%s-info.json' % KIT), 'w'), indent=1, ensure_ascii=False)
 print('FERTIG', KIT, json.dumps({k: v for k, v in info.items() if k != 'weg'}, ensure_ascii=False))
