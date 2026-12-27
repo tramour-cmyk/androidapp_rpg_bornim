@@ -258,6 +258,7 @@ ruf_33
 ruf_texte_33
 ruf_anzeige
 lehrmeister_einladung
+einladung_knoepfe
 markt_saetze_43
 uvkugel_wache
 bossmusik_46
