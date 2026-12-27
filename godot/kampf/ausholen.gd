@@ -114,14 +114,52 @@ func aus_sofort() -> void:
 	an = false
 	fest = false
 	gewicht = 0.0
+	_folge_rest = 0.0
 
 
 ## (10) im engeren Hieb (Hieb2, Hieb3): die Schicht gibt der Bewegung rasch nach (STOER_S), statt mit einem Ruck auszugehen
 var _rasch := false
+var _folge_rest := 0.0
 func weicht() -> void:
 	an = false
 	fest = false
 	_rasch = true
+	_folge_rest = 0.0
+
+
+## Ruhe 1 (M6): während AnimationPlayer den Unterkörper über [dauer_s] s in Hieb einblendet, hält die Schicht den Oberkörper exakt auf Hieb@t
+func aus_folge(dauer_s: float) -> void:
+	an = false
+	fest = false
+	_rasch = false
+	_folge_rest = maxf(dauer_s, 0.0)
+	if _folge_rest <= 0.0:
+		gewicht = 0.0
+
+
+func folge_rest() -> float:
+	return _folge_rest
+
+
+func _anwenden(sk: Skeleton3D, t: float, w: float) -> void:
+	# 1000: Axt im Raum der rechten Faust, wie die Grundbewegung sie gerade hält (vor der Schicht)
+	var mit_axt := _axt >= 0 and _hand >= 0
+	var halt_grund := sk.get_bone_global_pose(_hand).affine_inverse() * sk.get_bone_global_pose(_axt) if mit_axt else Transform3D()
+	for s in _spuren:
+		var b: int = s[0]
+		var q := hieb.rotation_track_interpolate(s[1], t)
+		sk.set_bone_pose_rotation(b, sk.get_bone_pose_rotation(b).slerp(q, w))
+		if s[2] >= 0:
+			sk.set_bone_pose_position(b, sk.get_bone_pose_position(b).lerp(hieb.position_track_interpolate(s[2], t), w))
+	if mit_axt:
+		var halt_hieb := _in_hieb(sk, _kette_hand, t).affine_inverse() * _in_hieb(sk, _kette_axt, t)
+		# 1314 (Lauf 497 rot, ausholen_1000: 0,096 m bei Haltung 0,57 im Gehen; die Grundbewegung hält die Axt beim Überblenden bis
+		# 0,11 m neben der Faust): der Griff aus „Hieb“ gilt schon ab halber Haltung ganz, die Faust führt die Axt
+		var soll := sk.get_bone_global_pose(_hand) * halt_grund.interpolate_with(halt_hieb, smoothstep(0.0, 0.5, w))
+		var pa := sk.get_bone_parent(_axt)
+		var lokal := (sk.get_bone_global_pose(pa).affine_inverse() if pa >= 0 else Transform3D()) * soll
+		sk.set_bone_pose_position(_axt, lokal.origin)
+		sk.set_bone_pose_rotation(_axt, lokal.basis.get_rotation_quaternion())
 
 
 func _process_modification_with_delta(delta: float) -> void:
@@ -130,6 +168,18 @@ func _process_modification_with_delta(delta: float) -> void:
 		return
 	var dt := maxf(delta, 0.0)
 	var cur: String = anim.current_animation if anim != null else ""
+	if _folge_rest > 0.0:
+		if an or cur != "Hieb":
+			_folge_rest = 0.0
+		else:
+			_folge_rest = maxf(_folge_rest - dt, 0.0)
+			if _folge_rest <= 0.0:
+				gewicht = 0.0
+				_rasch = false
+				return
+			gewicht = 1.0
+			_anwenden(sk, anim.current_animation_position, 1.0)
+			return
 	var ziel: float = (1.0 if cur in UNTER else float(STOER.get(cur, 0.0))) if an else 0.0
 	if an and cur == "":
 		ziel = gewicht     # zwischen zwei Bewegungen (Treffer zu Ende, Stehen noch nicht): bleiben, wie es ist
@@ -143,22 +193,4 @@ func _process_modification_with_delta(delta: float) -> void:
 		gewicht = 0.0 if ziel == 0.0 else gewicht
 		_rasch = false
 		return
-	var t := stelle()
-	# 1000: Axt im Raum der rechten Faust, wie die Grundbewegung sie gerade hält (vor der Schicht)
-	var mit_axt := _axt >= 0 and _hand >= 0
-	var halt_grund := sk.get_bone_global_pose(_hand).affine_inverse() * sk.get_bone_global_pose(_axt) if mit_axt else Transform3D()
-	for s in _spuren:
-		var b: int = s[0]
-		var q := hieb.rotation_track_interpolate(s[1], t)
-		sk.set_bone_pose_rotation(b, sk.get_bone_pose_rotation(b).slerp(q, gewicht))
-		if s[2] >= 0:
-			sk.set_bone_pose_position(b, sk.get_bone_pose_position(b).lerp(hieb.position_track_interpolate(s[2], t), gewicht))
-	if mit_axt:
-		var halt_hieb := _in_hieb(sk, _kette_hand, t).affine_inverse() * _in_hieb(sk, _kette_axt, t)
-		# 1314 (Lauf 497 rot, ausholen_1000: 0,096 m bei Haltung 0,57 im Gehen; die Grundbewegung hält die Axt beim Überblenden bis
-		# 0,11 m neben der Faust): der Griff aus „Hieb“ gilt schon ab halber Haltung ganz, die Faust führt die Axt
-		var soll := sk.get_bone_global_pose(_hand) * halt_grund.interpolate_with(halt_hieb, smoothstep(0.0, 0.5, gewicht))
-		var pa := sk.get_bone_parent(_axt)
-		var lokal := (sk.get_bone_global_pose(pa).affine_inverse() if pa >= 0 else Transform3D()) * soll
-		sk.set_bone_pose_position(_axt, lokal.origin)
-		sk.set_bone_pose_rotation(_axt, lokal.basis.get_rotation_quaternion())
+	_anwenden(sk, stelle(), gewicht)

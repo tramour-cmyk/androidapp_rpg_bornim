@@ -20,7 +20,7 @@
  "_cache_pruefen": "Abstandsschwellen (m) für den Vergleich des Schichten-Zwischenspeichers gegen frische Rechnung in figur.gd _cache_pruefen_merke",
  "cache_pruefen": {"warn_m": 0.001, "fehler_m": 0.02},
  "_spaeter_schwung": "Hiebe, deren Klinge nach dem ersten Vorstoß noch im späten Schwung treffen (kontakt.bis_s): berührt die Klinge den Körper nicht oder geht sie erst knapp vorbei, warten Blut, Zucken und Zahl bis zur Berührung, sonst bis zum Ende des Schlags (figur.gd _blut_vorbei). Zucken, Zahl und Ruck kommen seit 24.12. bei jedem Hieb mit einer Waffe im Bild mit der Berührung (figur.gd kontakt_rufen), nicht mehr nur bei diesen",
- "spaeter_schwung": ["SS_SwordAttack1"],
+ "spaeter_schwung": ["SS_SwordAttack1", "SS_SwordAttack2"],
  "_ohne_waffe": "Hiebe, die nicht mit der Waffe in der Hand treffen (Kroggs Prankenhieb mit der freien Pranke): keine Berührung einer Waffe zu messen, Blut, Zucken und Zahl bleiben beim Soll-Aufschlag (figur.gd _ohne_waffe; tests/aufschlag_2024.gd)",
  "ohne_waffe": ["Prankenhieb"],
  "_schwung_klang_s": "Treffer-Zeit (Bello 24.12.): bei diesen Hieben trifft die Waffe lange vor dem Soll-Aufschlag, der Klang des Schwungs käme nach dem Treffer und entfiele. Er klingt darum, wenn die Bewegung des Schlags diese Zeit (s) erreicht: gemessene früheste Berührung in der Bewegung (Dolch_oben 0,63 s, Soll 1,23 s in werte.json; SS_SwordAttack3 0,36 s, der erste der Schwünge) minus 0,17 s (klang.gd LANDS_MS). Stimmt die Soll-Zeit wieder, kann der Eintrag weg (figur.gd schwung_rufen; tests/blut_treffer_34.gd)",

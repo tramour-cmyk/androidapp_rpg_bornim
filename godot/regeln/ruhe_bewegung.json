@@ -1,0 +1,25 @@
+{
+ "_quelle": "Paket 'Ruhe 1' (M1–M6 aus animations_audit_bericht.md, Bello 27.12., 00:20): ruhigere Kamera-, Blend- und Übergangszeiten ohne Änderung von Kampfwerten, Trefferzeitpunkten oder Bewegungsdauer.",
+ "_werte": "rand_kamera: Zeitkonstanten (s, dt-normiert via 1 - exp(-dt/tau)) für Rückzug (raus_s), Rückkehr (rein_s), sanfte Rücknahme bei Treffer-Zoom (hit_rein_s) und Einrast-Schwelle (snap_eps). blenden_wand_s: Mindest-Blenden in echter Wandzeit (s, mit Engine.time_scale gegen TEMPO < 1,0 geschützt) für Treffer, Ausweichen, SS_GetHit* und Hieb. schritt_sync: kleinster/größter speed_scale im Gang (min_tempo, max_tempo), Glättungsanteil der gemessenen Geschwindigkeit (glatt_anteil) und Grundtempo beim Clip-Wechsel (wechsel_tempo). ausholen_uebergang: Crossfade-Dauer (s) aus der gehaltenen Aushol-Haltung in Hieb (hieb_blende_s; währenddessen führt die Aushol-Schicht den Oberkörper exakt auf Hieb@t weiter, sodass die Waffe nicht abdriftet und der Unterkörper weich einblendet).",
+ "rand_kamera": {
+  "raus_s": 0.168,
+  "rein_s": 1.094,
+  "hit_rein_s": 0.08,
+  "snap_eps": 0.001
+ },
+ "blenden_wand_s": {
+  "treffer_s": 0.10,
+  "ausweichen_s": 0.12,
+  "ss_get_hit_s": 0.12,
+  "hieb_s": 0.12
+ },
+ "schritt_sync": {
+  "min_tempo": 0.15,
+  "max_tempo": 1.6,
+  "glatt_anteil": 0.5,
+  "wechsel_tempo": 1.0
+ },
+ "ausholen_uebergang": {
+  "hieb_blende_s": 0.12
+ }
+}

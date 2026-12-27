@@ -1393,8 +1393,10 @@ func _play(name: String, blend := 0.15) -> void:
 		anim.clear_queue()     # 453: eine angehängte Grundhaltung (nach einer Ruhebewegung) gilt nicht mehr, sobald etwas anderes beginnt
 		# 2199 (wolf_mess_438: nach der Wende vor der Abwehr lief SS_ParryLeft mit dem Tempo der Wende doppelt so schnell, endete vor
 		# _idle_wenn_frei, der Held stand ohne Bewegung): das Tempo der Drehbewegung (_drehe_vor) gilt nur für sie
+		var sync_reg: Dictionary = _ruhe_regel().get("schritt_sync", {})
+		var basis_tempo: float = float(sync_reg["wechsel_tempo"]) if not sync_reg.is_empty() else 1.0
 		if fighter.monster == null and not name.begins_with("Drehen"):
-			anim.speed_scale = 1.0
+			anim.speed_scale = basis_tempo
 			# 2199 (drehschritt_2199: im ersten Bild von Treffer oder Hieb drehte der Rumpf noch 1–4° ohne Schritte): eine Bewegung im
 			# Stand beendet eine laufende Drehung sofort (wie _partei_blick)
 			if (not is_nan(blick_soll) or wende != "" and name != wende) and not name in PARTEI_GRUND and not _ist_gang(name):
@@ -1405,6 +1407,10 @@ func _play(name: String, blend := 0.15) -> void:
 				# neuen Bewegung
 				if _yaw_bild == Engine.get_process_frames():
 					rotation.y = _yaw_vor
+		# Ruhe 1 (M4): _schritt_sync-Tempo beim Verlassen von Gehen/Rennen auch für Gegner sofort auf wechsel_tempo zurücksetzen
+		elif fighter.monster != null and not (name in ["Gehen", "Rennen"]) and not name.begins_with("Drehen"):
+			anim.speed_scale = basis_tempo
+			_sync_v = 0.0
 		# Chef 20.12. (Kampfstehen ohne Schild): Hieb, Treffer und Ausweichen beginnen in der Haltung mit Schild; aus der erhobenen Klinge
 		# sprang sie mit der kurzen Blende (0,03–0,08 s). Die Paraden P1_ beginnen schon in der neuen Haltung
 		if anim.current_animation == "P1_IdleCombat" and not name.begins_with("P1_"):
@@ -1418,6 +1424,22 @@ func _play(name: String, blend := 0.15) -> void:
 			_schild_dreht = false
 			if schild_halt != null and schild_halt.active:
 				blend = maxf(blend, DREH_AUS_BLENDE_S)
+		# Ruhe 1 (M3): Mindest-Blenden in echter Wandzeit gegen TEMPO < 1,0 (regeln/ruhe_bewegung.json); blend == 0 bleibt unangetastet (z. B. Stab_vor)
+		if blend > 0.0:
+			var bl_reg: Dictionary = _ruhe_regel().get("blenden_wand_s", {})
+			var min_wand := 0.0
+			if not bl_reg.is_empty():
+				if name in ["Treffer", "Treffer2"]:
+					min_wand = float(bl_reg["treffer_s"])
+				elif name.begins_with("Ausweichen"):
+					min_wand = float(bl_reg["ausweichen_s"])
+				elif name.begins_with("SS_GetHit"):
+					min_wand = float(bl_reg["ss_get_hit_s"])
+				elif name in ["Hieb", "Hieb2", "Hieb3", "Prankenhieb"]:
+					min_wand = float(bl_reg["hieb_s"])
+			blend = maxf(blend, min_wand) * maxf(Engine.time_scale, 1.0)
+		if aus_dreh:
+			if schild_halt != null and schild_halt.active:
 				_schild_ausblenden(name, blend * maxf(absf(spd), 0.01))
 			else:
 				_schild_halten(false)
@@ -2124,20 +2146,22 @@ var _sync_v := 0.0     # 438: Tempo des Rumpfs im letzten Bild (m/s)
 func _schritt_sync(dt: float) -> void:
 	if anim == null or weg.is_empty() or down or dt <= 0.0 or kampfort is Streuner.Stub:
 		return
+	var sync_reg: Dictionary = _ruhe_regel().get("schritt_sync", {})
+	if sync_reg.is_empty():
+		return
+	var basis_tempo: float = float(sync_reg["wechsel_tempo"])
 	var cur := String(anim.current_animation)
 	if cur in ["Gehen", "Rennen"] and weg.has(cur) and _sync_vor != Vector3.INF:
-		var v := Vector2(position.x - _sync_vor.x, position.z - _sync_vor.z).length() / dt
-		# 438 (wolf_mess_438: „Rennen zu schnell“ 0,67 m, je im ersten Bild des Anlaufens, Tempo 0,15 bei schon 5 cm Weg): die
-		# Bahn läuft erst nach diesem Aufruf weiter, das Tempo hinkte ein Bild nach; beim Beschleunigen um die Änderung voraus
-		var v_vor := _sync_v
+		var v_roh := Vector2(position.x - _sync_vor.x, position.z - _sync_vor.z).length() / dt
+		# Ruhe 1 (M4): Glättung statt Überschwing-Extrapolation (v += v - v_vor), Grenzen aus regeln/ruhe_bewegung.json
+		var glatt: float = float(sync_reg["glatt_anteil"])
+		var v: float = lerpf(_sync_v, v_roh, glatt) if _sync_v > 0.0 else v_roh
 		_sync_v = v
-		if v > v_vor:
-			v += v - v_vor
 		var base := _mps(cur) / float(tempo.get(cur, 1.0))
 		var custom := absf(anim.get_playing_speed() / anim.speed_scale) if anim.speed_scale != 0.0 else 1.0
-		anim.speed_scale = clampf(v / maxf(base, 0.05) / maxf(custom, 0.05), 0.15, 1.6)
-	elif anim.speed_scale != 1.0:
-		anim.speed_scale = 1.0
+		anim.speed_scale = clampf(v / maxf(base, 0.05) / maxf(custom, 0.05), float(sync_reg["min_tempo"]), float(sync_reg["max_tempo"]))
+	elif anim.speed_scale != basis_tempo:
+		anim.speed_scale = basis_tempo
 		_sync_v = 0.0
 	else:
 		_sync_v = 0.0
@@ -3889,9 +3913,15 @@ func _hieb(other, weiter := 0.0, nm := "Hieb") -> int:
 	tween.tween_callback(func():
 		gang = "hieb"
 		if oben and ausholer != null and ausholer.an:
-			_play("Hieb", 0.0)
+			# Ruhe 1 (M6): Unterkörper blendet über hieb_blende_s in Hieb; Aushol-Schicht führt den Oberkörper dabei exakt auf Hieb@t weiter
+			var ao_reg: Dictionary = _ruhe_regel().get("ausholen_uebergang", {})
+			var hieb_bl: float = float(ao_reg["hieb_blende_s"]) if not ao_reg.is_empty() else 0.0
+			_play("Hieb", hieb_bl)
 			anim.seek(t0, true)
-			ausholer.aus_sofort()
+			if hieb_bl > 0.0:
+				ausholer.aus_folge(hieb_bl * maxf(Engine.time_scale, 1.0))
+			else:
+				ausholer.aus_sofort()
 			schlag_kommt = false
 		else:
 			_play(nm, 0.08))
@@ -4427,7 +4457,7 @@ func _ebene_passt(gg: Variant) -> bool:
 	return true
 
 
-func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := false) -> int:
+func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := false, folgt_angriff := false) -> int:
 	if down or schritte.is_empty():
 		return 0
 	# 2.3: kommt für die Gruppe nur Drehen, spielt _partei_blick die Wende zum Blick der Meldung (ebene_blick)
@@ -4559,7 +4589,9 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 	tween.tween_callback(func() -> void:
 		gang = ""
 		bahn = []
-		_idle()
+		# Ruhe 1 (M5): folgt unmittelbar ein Angriff (kampfort.gd: strike()), nicht für 1 Bild in SS_IdleCombat blitzen
+		if not (folgt_angriff and _ebene_nachher.is_empty()):
+			_idle()
 		if not _ebene_nachher.is_empty():
 			var w := _ebene_nachher.duplicate()
 			_ebene_nachher.clear()
@@ -4974,9 +5006,15 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	tween.tween_callback(func() -> void:
 		gang = "hieb"
 		if oben and ausholer != null and ausholer.an:
-			_play("Hieb", 0.0)
+			# Ruhe 1 (M6): Unterkörper blendet über hieb_blende_s in Hieb; Aushol-Schicht führt den Oberkörper dabei exakt auf Hieb@t weiter
+			var ao_reg: Dictionary = _ruhe_regel().get("ausholen_uebergang", {})
+			var hieb_bl: float = float(ao_reg["hieb_blende_s"]) if not ao_reg.is_empty() else 0.0
+			_play("Hieb", hieb_bl)
 			anim.seek(t0, true)
-			ausholer.aus_sofort()
+			if hieb_bl > 0.0:
+				ausholer.aus_folge(hieb_bl * maxf(Engine.time_scale, 1.0))
+			else:
+				ausholer.aus_sofort()
 			schlag_kommt = false
 		else:
 			if ausgeholt() and nm_a in ["Hieb2", "Hieb3", "Stich"]:     # (10) er hielt die Waffe zum Hieb oben, schlägt aber enger zu
@@ -6134,7 +6172,7 @@ func _schichten_schluessel(sk: Skeleton3D) -> Array:
 	var sh: Variant = stoss_hoehe
 	var sh_st: Array = [bool(sh.active), cur_nm, float(anim.current_animation_position) if anim != null and (sh.regel.get("profile", {}) as Dictionary).has(cur_nm) else 0.0] if sh != null else []
 	var ao: Variant = ausholer
-	var a_st: Array = [bool(ao.active), bool(ao.an), float(ao.gewicht), float(ao.phase), bool(ao.fest)] if ao != null else []
+	var a_st: Array = [bool(ao.active), bool(ao.an), float(ao.gewicht), float(ao.phase), bool(ao.fest), float(ao.folge_rest()), float(anim.current_animation_position) if anim != null and float(ao.folge_rest()) > 0.0 else 0.0] if ao != null else []
 	var nk: Variant = neck
 	var n_st: Array = [bool(nk.active), bool(nk.fest), float(nk.want) if not is_nan(float(nk.want)) else 0.0, float(nk.now), float(nk.fest_g), float(nk.tief_grad), float(nk.tief_jetzt)] if nk != null else []
 	var kd: Variant = _kopf_dreher
@@ -7628,6 +7666,16 @@ func _parade_spielen(nm: String, vor_ms: int, k: float) -> void:
 ## (10) Waffen-Stopp: die Ebene entscheidet den Ausgang (Treffer, Schild, Parade), das Bild hält die Waffe dort an, wo sie das Objekt
 ## sichtbar berührt, steht kurz und läuft zurück. Ein Weg für alle Waffen und Ziele, Zahlen in regeln/waffen_stopp.json „kontakt“.
 ## Nur Bild: Vorstoß, Dauer und Aufschlag des Angriffs (tween, busy_ms) laufen weiter
+const RUHE_REGEL := "res://regeln/ruhe_bewegung.json"
+static var ruhe_regel: Dictionary = {}
+
+static func _ruhe_regel() -> Dictionary:
+	if ruhe_regel.is_empty() and FileAccess.file_exists(RUHE_REGEL):
+		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(RUHE_REGEL))
+		if j is Dictionary:
+			ruhe_regel = j
+	return ruhe_regel
+
 const WAFFEN_STOPP := "res://regeln/waffen_stopp.json"
 static var waffen_stopp_regel: Dictionary = {}
 var _stopp := {}
@@ -8018,7 +8066,7 @@ func _stopp_bild(dt: float) -> void:
 	if _stopp["phase"] == "suche":
 		if _stopp["uhr"] > float(r["bis_s"]):
 			_stopp_ende()
-		elif _stopp["uhr"] >= float(r["ab_s"]) and String(anim.current_animation) == schlag_name:
+		elif _stopp["uhr"] >= float(r["ab_s"]) and String(anim.current_animation) == schlag_name and (ausholer == null or float(ausholer.folge_rest()) <= 0.0):
 			_stopp_suche(dt, r)
 			_blut_vorbei()
 		else:
