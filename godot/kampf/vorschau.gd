@@ -418,7 +418,7 @@ func _geist(f: Variant) -> void:
 	if ziel_fig != null:     # das Ziel des Tipps markiert: roter Ring am Boden, Beine und Körper davor verdecken ihn wie beim Zugring (Chef 28.12.); in der Draufsicht der dicke Ring am Kreis
 		if not karte:
 			var rr: float = 0.75 if load("res://kampf/figur.gd").vier(ziel_fig.fighter) else 0.55
-			ui._ground_ring(ziel_fig.position, rr, Color(ROT, 0.95), 3.0 * dp, Color(ROT, 0.12))
+			ui._ground_ring(ziel_fig.position, rr, Color(ROT, 0.95), 4.5 * dp, Color(ROT, 0.12))
 		else:
 			o.draw_arc(bild_von(_punkt(ziel_fig.fighter)), 22 * dp, 0, TAU, 40, Color(ROT, 0.9), 2.2 * dp, true)
 	var weg_pfad: PackedVector2Array = r.get("pfad", PackedVector2Array())
