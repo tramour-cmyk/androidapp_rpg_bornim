@@ -7,6 +7,7 @@
 #   „Gegenschlag“ das Schild der Wehr oben zu). Je Bogen rechts und links, deutsch und englisch, Schrift 1,0, 1,3 und 2,0 (so weit
 #   reicht die Schrift des Handys, stil.gd), der Held in der Mitte, am oberen und am unteren Rand des freien Bilds (Runde 2,
 #   Bello 28.12., 01:50): Kreise, Namen und Ziffern der Schlagfolge bleiben im freien Bild, die Abstände im Bogen bleiben.
+#   Über Schrift 1,3 wächst der Bogen nicht weiter (Chef 28.12., Daumen 454514297, Weg A): Kreise bei 2,0 wie bei 1,3.
 # Zeilen „BOGENNAMEN …“, Exit 1 bei Fehler. BILDER=<Ordner>: mit Fenster je Lage ein Bild.
 # Aufruf im Ordner godot: --headless --fixed-fps 30 -s res://tests/haltungsbogen_namen.gd
 extends SceneTree
@@ -106,6 +107,17 @@ func _lauf() -> void:
 					if dir != "" and DisplayServer.get_name() != "headless":
 						await RenderingServer.frame_post_draw
 						root.get_texture().get_image().save_png("%s/bogen_%s.png" % [dir, lage.replace(" Schrift ", "_").replace(" ", "_")])
+	# Chef 28.12., Daumen 454514297, Weg A („Den Bogen nur bis 1,3-fach wachsen lassen, darüber wächst nur noch die Schrift der
+	# Namen.“): bei Schrift 2,0 stehen die Kreise genau wie bei 1,3, der Bogen deckt nicht mehr vom Bild zu
+	for seite: String in ["rechts", "links"]:
+		for sprache: int in [0, 1]:
+			var bis: Variant = abstand.get("%s %d %.1f" % [seite, sprache, 1.3])
+			var gross: Variant = abstand.get("%s %d %.1f" % [seite, sprache, 2.0])
+			var gleich: bool = bis is Array and gross is Array and (bis as Array).size() == (gross as Array).size()
+			if gleich:
+				for n in (bis as Array).size():
+					gleich = gleich and (bis[n] as Vector2).distance_to(gross[n]) < 0.5
+			_pruef(gleich, "%s %s: bei Schrift 2,0 ist der Bogen weiter als bei 1,3 (%s statt %s)" % [seite, ["de", "en"][sprache], gross, bis])
 	fig.position = ort
 	_ende()
 
