@@ -43,6 +43,17 @@ static func schwelle(s: Zustand, wer: String) -> bool:
 		if BrsFertigkeit.wert(fs, f) >= ab: n += 1
 	return n >= int(p.get("einladung_kernfertigkeiten", w().get("einladung_kernfertigkeiten", 0)))
 
+## Grenze in Kapitel 1 (docs/STORY-LEHRMEISTER-K1.md „Für Tom“; Chef 27.12., Daumen 454514284: die Probe kommt erst mit Kapitel 2):
+## alle Kernfertigkeiten des Pfads von [wer] stehen am Ende von Geselle (probe_wert). Es zählen dieselben Fertigkeiten wie bei der
+## Einladung (einladung_zaehlt, sonst kernfertigkeiten): bei Garrick in Kapitel 1 der Bogen
+static func grenze(s: Zustand, wer: String) -> bool:
+	var fs := s.fertigkeiten_stand()
+	if fs.is_empty() or pfad(wer) == "" or not w().has("probe_wert"): return false
+	var p := person(wer)
+	var ab := int(w()["probe_wert"])
+	var kern: Array = p.get("einladung_zaehlt", p.get("kernfertigkeiten", []))
+	return not kern.is_empty() and kern.all(func(f: String) -> bool: return BrsFertigkeit.wert(fs, f) >= ab)
+
 ## Namen der Pfade für {weg} und {wege} ([423.pfad.liste], docs/STORY-HANDBUCH-2.md)
 static func pfadnamen() -> Dictionary: return PFADE
 static func wortlaute() -> Dictionary: return ZEILEN
@@ -107,13 +118,14 @@ static func _frage(s: Zustand, wer: String, art: String, sprecher: Dictionary) -
 	return bef
 
 ## das Gespräch [bef] mit [wer] (Sprecher [sprecher]) mit den Zeilen des Lehrmeisters, je vor seinem üblichen Text:
-## Anwärter: einmal …hinweis. Schwelle erreicht und noch nicht eingeladen: …ruf, …frage mit der Wahl. Eingeladen ohne Ja: beim
+## Anwärter: einmal …hinweis, am Ende von Geselle stattdessen …grenze. Schwelle erreicht und noch nicht eingeladen: …ruf, …frage mit der Wahl. Eingeladen ohne Ja: beim
 ## nächsten Gespräch einmal …nachfrage mit der Wahl, danach nur noch die Wahl „Über den Pfad sprechen“ unter seiner ersten Zeile
 ## (führt zu …wieder). Wer nicht einlädt (Liste in den Daten), dessen Gespräch bleibt, wie es ist
 static func einbauen(wer: String, s: Zustand, bef: Array, sprecher: Dictionary) -> Array:
 	var p := pfad(wer)
 	if p == "" or s == null: return bef
 	if s.has(anwaerter(p)):   # der Hinweis entfällt, wo die Daten ihn abstellen („hinweis“: false)
+		if grenze(s, wer): return _variante(s, marke(wer, "grenze"), sprecher, p) + bef
 		return (_variante(s, marke(wer, "hinweis"), sprecher, p) if bool(person(wer).get("hinweis", true)) else []) + bef
 	if not s.has(eingeladen(p)):
 		if not schwelle(s, wer): return bef
@@ -188,6 +200,7 @@ const ZEILEN := {
 	"447.4.jorin.frage": [["Ein Wächter weicht nicht. Er hält, damit die anderen leben. Willst du Wächter werden?", "A Warden doesn't give ground. A Warden holds, so the others live. Do you want to become a Warden?"]],
 	"447.4.jorin.ja": [["Gut. Ab heute bist du mein Anwärter. Ich steh hier am Schlagbaum, Tag und Nacht.", "Good. From today you're my Aspirant. I'm here at the barrier, day and night."]],
 	"447.4.jorin.hinweis": [["Lass sie zuschlagen und halt stand. Ein Schild, der nie getroffen wird, lehrt dich nichts.", "Let them strike and hold your ground. A shield that's never hit teaches you nothing."], ["Trag das schwere Eisen, auch wenn es drückt. Wer es gewohnt ist, steht länger.", "Wear the heavy iron, even when it chafes. Whoever's used to it stands longer."], ["Fang die Schläge mit dem Schild, nicht mit dem Kopf. Jeder Treffer darauf macht dich besser.", "Catch the blows on your shield, not your head. Every hit it takes makes you better."]],
+	"447.4.jorin.grenze": [["Weiter geht es nicht, nicht in diesem Dorf. Wenn der Weg dich weiterführt, prüfe ich dich. Bis dahin: halt die Stellung.", "This is as far as it goes, not in this village. When the road takes you further, I'll test you. Until then: hold the line."], ["Mehr bringt dir hier keiner bei, ich auch nicht. Zieh weiter, dann prüf ich dich.", "No one here can teach you more, not even me. Move on, then I'll test you."], ["Du hältst, was ein Dorf von dir verlangen kann. Für die Prüfung musst du weiter hinaus.", "You hold what a village can ask of you. For the trial you have to go further out."]],
 	"447.4.jorin.nein": [["Auch recht. Ich steh hier, falls du es dir anders überlegst.", "Fair enough. I'm here if you change your mind."], ["Gut. Der Schlagbaum steht, und ich auch.", "Good. The barrier stands, and so do I."], ["Deine Sache. Ich lauf nicht weg.", "Your call. I'm not going anywhere."]],
 	"447.4.jorin.nachfrage": [["Neulich hast du gezögert. Ich frag noch einmal, dann lass ich's: Wächter?", "You hesitated the other day. I'll ask once more, then I'll let it be: Warden?"]],
 	"447.4.jorin.wieder": [["Also doch? Ja oder nein, {name}.", "So you've come round? Yes or no, {name}."], ["Du willst über den Schild reden. Dann sag mir: Wächter, ja oder nein?", "You want to talk about the shield. Then tell me: Warden, yes or no?"], ["Ein Wächter entscheidet schnell. Also?", "A Warden decides quickly. Well?"]],
@@ -195,6 +208,7 @@ const ZEILEN := {
 	"447.4.osric.heiler.frage": [["Willst du Heiler werden? Es ist ein stiller Weg. Dank bekommt man selten.", "Do you want to become a Healer? It's a quiet path. Thanks are rare."]],
 	"447.4.osric.ja": [["Dann sei willkommen, Anwärter. Der Tempel steht dir offen, bei Tag und bei Nacht.", "Then be welcome, Aspirant. The temple is open to you, by day and by night."]],
 	"447.4.osric.heiler.hinweis": [["Heile, wo es nötig ist, und schütze, bevor es nötig wird. Und lerne, eine Wunde auch ohne Gebet zu verbinden.", "Heal where it's needed, and shield before it's needed. And learn to bind a wound without a prayer."], ["Ein Verband zur rechten Zeit spart ein Gebet. Übe beides.", "A bandage at the right time saves a prayer. Practise both."], ["Leg den Schutz, bevor der Schlag fällt, nicht danach. Und versorg die Wunde, solange sie frisch ist.", "Lay the ward before the blow falls, not after. And tend the wound while it's fresh."]],
+	"447.4.osric.grenze": [["Weiter kann ich dich hier noch nicht führen. Wenn die Zeit reif ist, prüfe ich dich. Das Licht hat Geduld; hab sie auch.", "I can't lead you further yet. When the time is right, I'll test you. The light is patient; be patient too."], ["Was ich dir hier geben kann, hast du. Den Rest prüft der Weg, und danach ich.", "What I can give you here, you have. The road will test the rest, and then I will."], ["Du bist so weit gekommen, wie dieses Dorf dich tragen kann. Für die Prüfung musst du hinaus.", "You've come as far as this village can carry you. For the trial you must go out."]],
 	"447.4.osric.nein": [["Das Licht drängt niemanden. Komm wieder, wenn du bereit bist.", "The light rushes no one. Come back when you're ready."], ["Dann bete ich für dich, bis du so weit bist.", "Then I'll pray for you until you're ready."], ["Nicht jeder Weg beginnt am ersten Tag. Geh in Frieden.", "Not every path begins on the first day. Go in peace."]],
 	"447.4.osric.nachfrage": [["Du warst neulich nicht bereit. Ein letztes Mal frage ich von mir aus: {weg}?", "You weren't ready the other day. One last time I'll ask of my own accord: {weg}?"]],
 	"447.4.osric.wieder": [["Du kommst darauf zurück. Das freut mich. Sag mir, wie du dich entschieden hast.", "You come back to it. That gladdens me. Tell me what you've decided."], ["Hast du in dich gehört, {name}? Dann sprich.", "Have you listened within, {name}? Then speak."], ["Das Licht hat Geduld, aber die Frage bleibt dieselbe: {weg}?", "The light is patient, but the question stays the same: {weg}?"]],
@@ -202,6 +216,7 @@ const ZEILEN := {
 	"447.4.morwen.magier.frage": [["Ich weiß mehr davon, als ich im Dorf erzähle. Willst du Magier werden?", "I know more of this than I tell in the village. Do you want to become a Mage?"]],
 	"447.4.morwen.ja": [["Gut. Dann komm ans Feuer, Anwärter. Hier draußen hört uns keiner.", "Good. Then come to the fire, Aspirant. No one hears us out here."]],
 	"447.4.morwen.magier.hinweis": [["Übe beide Künste, nicht nur die bequeme. Und zieh aus, was klirrt, wenn du aus der Luft schöpfen willst.", "Practise both arts, not just the easy one. And take off whatever clinks if you want to draw from the air."], ["Eine Kunst allein ist ein halbes Lied. Übe die andere auch, und lass das Eisen im Dorf.", "One art alone is half a song. Practise the other too, and leave the iron in the village."], ["Schöpf langsam, nicht gierig. Und trag Stoff, kein Kettenhemd.", "Draw slowly, not greedily. And wear cloth, not mail."]],
+	"447.4.morwen.grenze": [["Noch nicht. Erst musst du draußen etwas gesehen haben; dann prüfe ich dich.", "Not yet. First you have to see something out there; then I'll test you."], ["Was der Wald dich lehren kann, weißt du. Bring mir etwas von draußen mit; dann prüfe ich dich.", "What the forest can teach you, you know. Bring me something from out there; then I'll test you."], ["Hier kommst du nicht weiter, nicht bei mir. Erst die Welt, dann die Prüfung.", "You won't get further here, not with me. First the world, then the trial."]],
 	"447.4.morwen.nein": [["Wie du willst. Der Wald wartet. Ich auch.", "As you wish. The forest waits. So do I."], ["Wie du willst. Der Kessel kocht auch ohne dich.", "Your call. The cauldron boils without you too."], ["Wie du meinst. Ich bin geduldiger als die Kräuter.", "As you like. I'm more patient than the herbs."]],
 	"447.4.morwen.nachfrage": [["Du hast neulich gezögert. Einmal frag ich noch: {weg}?", "You hesitated the other day. I'll ask once more: {weg}?"]],
 	"447.4.morwen.wieder": [["Also doch. Ich hab's gerochen. Sag, welchen Weg.", "So, after all. I could smell it. Tell me which way."], ["Die Kräuter warten nicht, und ich nicht ewig. {weg}?", "The herbs don't wait, and I won't wait forever. {weg}?"], ["Du bist zurück, weil es dich nicht loslässt. Also?", "You're back because it won't let you go. Well?"]],
@@ -209,6 +224,7 @@ const ZEILEN := {
 	"447.4.garrick.waldlaeufer.frage": [["Willst du Waldläufer werden? Sag es, wenn es dir ernst ist.", "Do you want to be a Ranger? Say so if you're serious."]],
 	"447.4.garrick.ja": [["Gut. Am Feuer ist Platz.", "Good. There's room by the fire."]],
 	"447.4.garrick.waldlaeufer.hinweis": [["Nicht jedes Tier muss sterben. Sprich mit ihm, bevor du den Bogen spannst. Und was du erlegst, zerleg sauber.", "Not every beast has to die. Talk to it before you draw the bow. And whatever you kill, butcher it cleanly."], ["Lauf leise und lies die Spuren. Ein Wolf, den du beruhigst, beißt dich nicht.", "Walk quietly and read the tracks. A wolf you calm won't bite you."], ["Üb den Bogen jeden Tag. Und wenn ein Tier dich anknurrt: erst reden, dann schießen.", "Practise the bow every day. And when a beast snarls at you: talk first, shoot after."]],
+	"447.4.garrick.grenze": [["Mehr geht hier nicht. Wenn du weiter draußen warst als dieser Wald, prüf ich dich.", "This is as far as it goes here. Once you've been further out than these woods, I'll test you."], ["Der Wald hat dir gezeigt, was er kann. Den Rest findest du draußen; dann prüf ich dich.", "The woods have shown you what they can. You'll find the rest out there; then I'll test you."], ["Mehr kann ich dir hier nicht beibringen. Komm wieder, wenn du fremdes Land gesehen hast; dann prüf ich dich.", "I can't teach you more here. Come back once you've seen strange country; then I'll test you."]],
 	"447.4.garrick.nein": [["Auch gut. Das Feuer brennt trotzdem.", "That's fine too. The fire burns all the same."], ["Wie du meinst. Du weißt, wo mein Feuer ist.", "As you like. You know where my fire is."], ["Dann eben ein andermal.", "Another time, then."]],
 	"447.4.garrick.nachfrage": [["Ich hab dich neulich was gefragt. {weg}? Ich frag kein drittes Mal.", "I asked you something the other day. {weg}? I won't ask a third time."]],
 	"447.4.garrick.wieder": [["Also doch? Dann sag, was du willst.", "So, after all? Then say what you want."], ["Hast du drüber nachgedacht? Gut. {weg}?", "Thought it over? Good. {weg}?"], ["Setz dich. Und dann raus damit.", "Sit down. Then out with it."]],

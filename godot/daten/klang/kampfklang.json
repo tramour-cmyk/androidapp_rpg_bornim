@@ -58,7 +58,6 @@
     "BOMB_HOLY": "throw",
     "HEAL": "heal",
     "BLESS": "buff",
-    "MAGE_ARMOR": "magic",
     "ENEMY_HEAL": "potion",
     "BITE": "bite",
     "POISON": "poison",

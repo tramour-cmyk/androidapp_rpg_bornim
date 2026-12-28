@@ -1,8 +1,8 @@
 extends RefCounted
 ## 348.7, Rest aus 249: Zauber und Pfeile im Kampfort wie im alten MARS (BattleFx.kt, BattleFxLayer und drawFx). 348.7a (Chef
 ## 27.10., 09:38): die Bahnen laufen im Raum, gemalt wird als Tafel in der Tiefe des Bahnpunkts (ci = tafel.gd), so verdecken
-## Figuren, was hinter ihnen fliegt; Maße weiter in Bildpunkten. Nur, was MARS wirft: Feuerpfeil, Magisches Geschoss, Sengender Strahl, Feuerball, Heilige Flamme,
-## Heilung, Segen, Brennende Hände und der Pfeil. Maß wie alt: u = Höhe des Getroffenen / 40 (ein Wolf steht rund 40 Einheiten hoch).
+## Figuren, was hinter ihnen fliegt; Maße weiter in Bildpunkten. Nur, was MARS wirft: Funkenpfeil, Arkanpfeil, Glutstrahlen, Glutkugel, Gleißstrahl,
+## Heilung, Beistand, Flammenfächer und der Pfeil. Maß wie alt: u = Höhe des Getroffenen / 40 (ein Wolf steht rund 40 Einheiten hoch).
 
 ## Was fliegt, geht beim Fehlschlag am Ziel vorbei (BattleFx.kt FLYING)
 const FLYING := ["ARROW", "FIRE_BOLT", "MISSILES", "RAYS", "FIREBALL", "SACRED_FLAME", "WEB", "BOMB_FIRE", "BOMB_HOLY", "BOMB_SMOKE"]
@@ -38,7 +38,7 @@ const FORCE := Color("8c6cff")
 const FORCE_CORE := Color("ede6ff")
 const HEAL_LIGHT := Color("ffe2a0")
 const GOLD_LIGHT := Color("ffe6a8")
-## Helfer Runde 2 (Heilige Flamme: weiße Splitter „wie Eis“): heiliges Licht warmweiß statt reinweiß
+## Helfer Runde 2 (Gleißstrahl: weiße Splitter „wie Eis“): heiliges Licht warmweiß statt reinweiß
 const WARM_WHITE := Color("fff4d6")
 const DUST := Color("8a7458")
 const HOLY_FIRE := Color("ffc24a")
@@ -274,7 +274,7 @@ func _burst(at: Vector2, t: float, u: float, cols: Array, n := 10, reach := 18.0
 			_square(c, at + Vector2(cos(a) * d, sin(a) * d), u * (2.5 - 1.5 * t), 1.0 - t)
 
 
-## Heilige Flamme: Licht wie eine Flamme fällt von oben auf den Gegner, unten lecken weißgoldene Zungen um die Füße
+## Gleißstrahl: Licht wie eine Flamme fällt von oben auf den Gegner, unten lecken weißgoldene Zungen um die Füße
 func _sacred_flame(p: float, x: float, ground: float, u: float) -> void:
 	var f := _fade(p)
 	var down := minf(p / 0.3, 1.0)
@@ -362,7 +362,7 @@ func _fire_bolt(p: float, from: Vector2, to: Vector2, u: float) -> void:
 		_clinging_fire(to, s, u, 1.35)
 
 
-## Magisches Geschoss: drei schmale Splitter kalten violetten Lichts, jeder auf eigener Bahn, nacheinander
+## Arkanpfeil: drei schmale Splitter kalten violetten Lichts, jeder auf eigener Bahn, nacheinander
 func _force_dart(sd: int, p: float, i: int, from: Vector2, to0: Vector2, u: float) -> void:
 	var r := RandomNumberGenerator.new()
 	r.seed = sd + i * 977
@@ -393,7 +393,7 @@ func _force_dart(sd: int, p: float, i: int, from: Vector2, to0: Vector2, u: floa
 			ci.draw_line(to + Vector2(cos(a), sin(a)) * ln * 0.4, to + Vector2(cos(a), sin(a)) * ln, _a(FORCE_CORE, 1 - s), 1.2 * u, true)
 
 
-## Sengender Strahl: ein Feuerstrahl, flackernd in der eigenen Hitze, außen dunkelrot, im Kern weißgelb; das Ziel glimmt
+## Glutstrahlen: ein Feuerstrahl, flackernd in der eigenen Hitze, außen dunkelrot, im Kern weißgelb; das Ziel glimmt
 func _scorching_ray(p: float, from0: Vector2, to: Vector2, u: float) -> void:
 	var from := Vector2(from0.x, from0.y + (_rf() - 0.5) * 4 * u)
 	var reach := minf(p / 0.22, 1.0)
@@ -419,7 +419,7 @@ func _scorching_ray(p: float, from0: Vector2, to: Vector2, u: float) -> void:
 		_clinging_fire(to, s, u, 0.7)
 
 
-## Feuerball: eine wälzende Masse, am Rand dunkel, innen weißglühend; am Ziel ein Blitz, Flammenballen, der Boden brennt
+## Glutkugel: eine wälzende Masse, am Rand dunkel, innen weißglühend; am Ziel ein Blitz, Flammenballen, der Boden brennt
 func _fireball(p: float, from: Vector2, to: Vector2, ground: float, u: float) -> void:
 	var ohne := OS.get_environment("FB_OHNE")     # Probe: Teile weglassen (spur, blitz, boden, dunkel, funken), Ursachensuche
 	var travel := 0.42
@@ -454,7 +454,7 @@ func _fireball(p: float, from: Vector2, to: Vector2, ground: float, u: float) ->
 	var s := (p - travel) / (1 - travel)
 	var flash := clampf(1 - s / 0.18, 0.0, 1.0)
 	if flash > 0.0 and ohne != "blitz":
-		# Runde 4 (Prüfer r3: Feuerball überstrahlt Wolf 1): Blitz 52 statt 70 u, der Getroffene bleibt darin sichtbar
+		# Runde 4 (Prüfer r3: Glutkugel überstrahlt Wolf 1): Blitz 52 statt 70 u, der Getroffene bleibt darin sichtbar
 		# Runde 7 (Prüfer r6: 350 ms 96 % von Wolf 1 getönt; Weglassprobe: der Blitz, ohne ihn 8 %): 36 u, Kern halb so hell
 		_glow(to, 36 * u, [_a(WHITE, 0.35 * flash), _a(FIRE_HOT, 0.3 * flash), _a(FIRE, 0.12 * flash), NONE])
 	if ohne != "boden":
@@ -480,11 +480,11 @@ func _fireball(p: float, from: Vector2, to: Vector2, ground: float, u: float) ->
 		_burst(to, s, u, [FIRE_HOT, FIRE], 16, 50.0, true)
 
 
-## Brennende Hände (348.7b, Chef 27.10., 19:49): ein Fächer aus Flammen bricht aus den Händen, im Raum ein Kegel zum Ziel, schießt
+## Flammenfächer (348.7b, Chef 27.10., 19:49): ein Fächer aus Flammen bricht aus den Händen, im Raum ein Kegel zum Ziel, schießt
 ## in 0,2 s nach vorn, lodert bis BH_FLAME und erlischt von den Händen her; das Ziel brennt nach. Jeder Ballen in der Tiefe seines
 ## Punkts, so verdecken Figuren davor, was hinter ihnen brennt. Prüfer r1 (kein Kegel zu sehen; gemessen 725 Bildpunkte auf der
 ## Linie, ein Feuerpfeil 1870): am Ziel 6 m breit verstreut; jetzt am Ziel höchstens 1,2 m breit, mehr und größere Ballen. Probe r2a:
-## mit 70 Ballen 14 000 Bildpunkte Feuer, doppelt so viel wie die Explosion des Feuerballs (7 400; nie heller als alt): 50, kleiner
+## mit 70 Ballen 14 000 Bildpunkte Feuer, doppelt so viel wie die Explosion der Glutkugel (7 400; nie heller als alt): 50, kleiner
 const BH_FLAME := 0.6     # Anteil der Dauer, so lange steht der Kegel (der Wirkende bleibt so lange am Seitenplatz)
 
 func _burning_hands(p: float, from: Vector2, to: Vector2, u: float) -> void:

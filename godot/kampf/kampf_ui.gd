@@ -2935,7 +2935,7 @@ func _step_aside(kind: String, by, on, after_ms: float, arrives_ms: float) -> fl
 				continue
 			var sx: float = k.screen_of(q).x
 			var cost: float = m + (0.01 if sg != first else 0.0) + (2.0 if sx < vs.x * 0.1 or sx > vs.x * 0.9 else 0.0)
-			if _starts_on_mate(q + rel, b3, mates):     # Prüfer r2: Feuerball über der Schulter der Heldin, „als käme er aus ihr“
+			if _starts_on_mate(q + rel, b3, mates):     # Prüfer r2: Glutkugel über der Schulter der Heldin, „als käme er aus ihr“
 				cost += 3.0     # r3 b: lieber jeder längere Schritt (bis 2 m) als ein Start auf dem eigenen Mann
 			if cost < best:
 				best = cost
@@ -2959,7 +2959,7 @@ func _step_aside(kind: String, by, on, after_ms: float, arrives_ms: float) -> fl
 	return step_s * 1000.0
 
 
-## 348.7b Prüfer r2 (am Seitenplatz stand Bertram im Bild genau vor der Heldin, Feuerpfeil und Feuerball begannen auf Höhe
+## 348.7b Prüfer r2 (am Seitenplatz stand Bertram im Bild genau vor der Heldin, Funkenpfeil und Glutkugel begannen auf Höhe
 ## ihrer Brust und Schulter): ob Start oder erstes Viertel der Bahn a → b am Schirm im Umriss eines eigenen Manns liegt
 func _starts_on_mate(a: Vector3, b: Vector3, mates: Array) -> bool:
 	var k = kampfort
@@ -3138,16 +3138,16 @@ func _draw_spells() -> void:
 			Zauber.nur_flug = sp.get("r7", false)
 		var u := tall / 40.0 * (1.35 if sp.crit else 1.0)
 		Zauber.d_to = _depth(b3)
-		# 348.7a Prüfer 1b (Feuerpfeil, Feuerball, Heilige Flamme brannten hinter Kopf und Brust des Wolfs): der Einschlag liegt
+		# 348.7a Prüfer 1b (Funkenpfeil, Glutkugel, Gleißstrahl brannten hinter Kopf und Brust des Wolfs): der Einschlag liegt
 		# vor der Figur, in der Tiefe ihres der Kamera nächsten Umrisspunkts
 		Zauber.d_hit = _front_depth(on)
 		Zauber.m_px = (on.head().y - on.position.y) / maxf(tall, 1.0)
 		# Prüfer Runde 4d: der Fehlschuss lag auf dem Wolf vor dem Ziel („Treffer am falschen Wolf“); der freieste Fleck, im Raum
-		# gewählt (348.7a Prüfer 1b: am Schirm lag die Heilige Flamme im Busch hinten)
+		# gewählt (348.7a Prüfer 1b: am Schirm lag der Gleißstrahl im Busch hinten)
 		Zauber.miss_at = Vector2.INF
 		if am_abwehr:
 			Zauber.d_hit = _depth(b3)
-		elif sp.missed and (flying or sp.kind == "SACRED_FLAME"):     # die Heilige Flamme fällt neben dem Ziel (leckte am Nachbarn)
+		elif sp.missed and (flying or sp.kind == "SACRED_FLAME"):     # der Gleißstrahl fällt neben dem Ziel (leckte am Nachbarn)
 			if not sp.has("miss"):
 				sp["miss"] = _miss_point(by, on, flying)
 			Zauber.miss_at = k.screen_of(sp["miss"])
@@ -3514,7 +3514,7 @@ func _front_depth(fig) -> float:
 	return maxf(best - 0.1, 0.3)
 
 
-## 348.7a Prüfer 1b: Fehlschuss am Boden im Raum, neben dem Ziel und etwas davor (Geschosse) oder seitlich (Heilige Flamme), wo
+## 348.7a Prüfer 1b: Fehlschuss am Boden im Raum, neben dem Ziel und etwas davor (Geschosse) oder seitlich (Gleißstrahl), wo
 ## am meisten Platz zu jeder Figur ist; nicht hinter dem Ziel (dort Busch und Bäume) und im Bild
 func _miss_point(by, on, flying: bool) -> Vector3:
 	var k = kampfort
@@ -4432,13 +4432,13 @@ func _seg_hits(a: Vector2, b: Vector2, box: Rect2) -> bool:
 
 
 func _fehl_wort(r: Array, fehl: String) -> String:
-	if not String(r[0]) in ["BRS", "ATTACK"]:     # Rettungswürfe und anderes wie bisher
+	if not String(r[0]) in ["BRS", "ATTACK"]:     # Abwehrproben und anderes wie bisher
 		return t("daneben", "Miss")
 	var w: Array = FEHL_WORT.get(fehl, ["Ausweichen", "Dodge"])
 	return t(String(w[0]), String(w[1]))
 
 
-## Würfelkasten (RollTag) über dem Getroffenen: „12 + 5 = 17 gegen RK 16 · Treffer“, Gold, wenn es der Gruppe hilft.
+## Würfelkasten (RollTag) über dem Getroffenen, Gold, wenn es der Gruppe hilft.
 ## Chef 13.12., 12:20 („Danebenbisse gibt es nicht“; Sokrates 15.12., 07:17): ein Fehlangriff heißt im Kasten nach seinem Ausgang
 ## (Meldung „fehl“: Deckung, Schild, Waffe = Parade; sonst Ausweichen), nicht mehr „daneben“
 const FEHL_WORT := {"Deckung": ["Deckung", "Cover"], "Schild": ["Schild", "Shield"], "Waffe": ["Parade", "Parry"]}
