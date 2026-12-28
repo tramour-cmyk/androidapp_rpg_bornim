@@ -32,6 +32,21 @@ func _lauf() -> void:
 	if r != null and not (r is MeshInstance3D and r.material_override.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED and not r.material_override.no_depth_test):
 		f += 1
 		print("FEHLER Ringe ohne Tiefentest oder schattiert")
+	# Chef 28.12.: der rote Zielring liegt wie der Zugring nur am Boden (Beine und Körper davor verdecken ihn), kein zweiter über allem
+	var kb: Variant = k.ui.kerbe
+	var wer: Variant = kb.waehlender()
+	var ziel_id := String(k.mars.gk.gegner()[0].id)
+	kb.vs.setzen(wer, kb.plan(wer, ziel_id), ziel_id)
+	for i in 3:
+		await process_frame
+	var ecken_ziel: int = (r.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() if r != null and r.mesh.get_surface_count() > 0 else 0
+	print("Ziel gewählt: Ecken %d" % ecken_ziel)
+	if ecken_ziel < (2 + 3) * 40 * 6:
+		f += 1
+		print("FEHLER Zielring fehlt am Boden")
+	if FileAccess.get_file_as_string("res://kampf/vorschau.gd").contains("screen_of(ziel_fig.position"):
+		f += 1
+		print("FEHLER Zielring wird zusätzlich über die Figuren gemalt")
 	k.test_end(true)
 	t0 = Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < LIMIT_MS and (k.mars.outcome == "ONGOING" or k.busy or k.playing or not k.beats.is_empty()):
