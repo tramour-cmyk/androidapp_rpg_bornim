@@ -1218,7 +1218,8 @@ func sammle(t: Vector2i) -> void:
 
 # Mainz 23.12. (Bello 21:50: die Hand soll am Kraut sein, nicht eine Handbreit daneben): das Kraut steht irgendwo auf seiner Kachel
 # (gebiet.gd kraut_lage), die Hand greift je Volk und Bewegung woanders hin (held.gd hand_bei). Der Held geht dorthin, von wo seine
-# Hand im Moment hand_s am Kraut ist, und dreht sich zum Kraut; ab stand_ab_m (sammeln.json) Abstand, wenn die Stelle frei ist.
+# Hand im Moment hand_s am Kraut ist, und dreht sich zum Kraut; ab stand_ab_m (sammeln.json) Abstand. Bello 28.12.: ist der Weg zur
+# nächsten Stelle versperrt (Baum), nimmt er die nächste ums Kraut herum, zu der er hinkommt; gibt es keine, pflückt er, wo er steht.
 # false, wenn er unterwegs anders gelenkt wurde (dann nichts gesammelt)
 func sammel_stand(t: Vector2i, n: String, s: float) -> bool:
 	var o := held.hand_bei(n, s)
@@ -1226,10 +1227,17 @@ func sammel_stand(t: Vector2i, n: String, s: float) -> bool:
 	var ziel: Vector3 = held.get_parent().to_local(gebiet.to_global(gebiet.kraut_lage(t))) if gebiet else karte.kachel_pos(t)
 	var zu := Vector3(ziel.x - held.position.x, 0.0, ziel.z - held.position.z)
 	var yaw := atan2(zu.x, zu.z) if zu.length() > 0.0 else held.rotation.y
-	var stand: Vector3 = ziel - Vector3(o.x, 0.0, o.z).rotated(Vector3.UP, yaw)
-	stand.y = held.position.y
 	var ab := float(sammel_daten().get("stand_ab_m", 0.0))
-	if Vector2(stand.x - held.position.x, stand.z - held.position.z).length() > ab and held.frei(stand):
+	var stand := held.position
+	for i in 24:     # geradeaus zuerst, dann abwechselnd links und rechts herum, je 15 Grad
+		var w := yaw + (i + 1) / 2 * (1 if i % 2 == 0 else -1) * TAU / 24
+		var p: Vector3 = ziel - Vector3(o.x, 0.0, o.z).rotated(Vector3.UP, w)
+		p.y = held.position.y
+		if p.distance_to(held.position) > ab and not held.kommt_hin(p): continue
+		stand = p
+		yaw = w
+		break
+	if stand.distance_to(held.position) > ab:
 		sammel_hin = true
 		held.weg.clear()
 		held.weg.append(stand)
