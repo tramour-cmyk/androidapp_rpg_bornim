@@ -82,11 +82,26 @@ var gedreht := 0.0
 var tritt_dreht := false          # 2199: eine Wende auf der Stelle tritt bis zum Ziel
 # 744 A (Bewegungsbaustein gang.gd): Gang über mehrere Kacheln als Bogen, danach verweilen mit Ruhebewegungen der Art
 var gang: Gang = null
+var fluss := 1.0                  # Anteil des Tempos im Gang (herde.gd _zuegle: vor einem Begleiter langsamer)
+var gewartet_ms := 0
 var gang_i := 0                   # Kachel des Gangs, auf der es gerade zählt
 var verweilen_bis := 0
 var geste_ab := 0
 var geste_vor := ""
 var sitzt := false                # Wölfe setzen sich beim langen Verweilen (Hocke)
+
+# Rudel auf der Karte (begleiter.gd, regeln/rudel.json): Begleiter wie in der Kampfgruppe, -1: keine gezeigt, der Kampf würfelt selbst
+var begleiter := -1
+var gefolge: Array[Begleiter] = []
+var spur: Array[Vector2] = []     # wo er ging (m), für das Einreihen an Engstellen
+var pfad: Array[Vector2] = []     # wohin er noch geht (m), ab hier: die Begleiter bleiben aus diesem Weg
+var wendet := false               # dreht vor dem Losgehen erst auf der Stelle
+var plan: Array[Vector2i] = []    # Streifgang, der gleich beginnt: erst machen ihm seine Begleiter Platz
+var plan_ab := 0
+var lauf_v := Vector2.ZERO        # m/s
+var lauf_yaw := 0.0               # Blick beim letzten Gehen: der Platz der Begleiter schwenkt nicht mit, wenn er sich im Stehen umsieht
+var sofort := false               # neben den Helden geholt (Testmenü): sein Rudel darf vor seinen Augen erscheinen
+var flieht := false               # meidet den viel stärkeren Helden
 
 var laut_ab := 0                  # vorher kein Ruhelaut; 0: noch keine Pause gezogen
 var laut_vor := ""                # Ruhegeste des letzten Bilds: der Laut kommt nur mit ihrem Beginn
@@ -103,12 +118,13 @@ func temper() -> String:
 	return "WANDERER"
 
 func als_daten() -> Dictionary:
-	return {"art": art, "kachel": kachel, "heim": heim, "blick": blick, "nr": nr, "jagt": jagt, "heimweg": heimweg, "ruhig_bis": ruhig_bis}
+	return {"art": art, "kachel": kachel, "heim": heim, "blick": blick, "nr": nr, "jagt": jagt, "heimweg": heimweg, "ruhig_bis": ruhig_bis, "begleiter": begleiter}
 
 static func aus_daten(d: Dictionary, k: Karte) -> Streuner:
 	var s := Streuner.new()
 	s.art = String(d["art"]); s.kachel = d["kachel"]; s.heim = d["heim"]; s.von = s.kachel; s.blick = d["blick"]; s.nr = int(d["nr"])
 	s.jagt = bool(d.get("jagt", false)); s.heimweg = bool(d.get("heimweg", false)); s.ruhig_bis = int(d.get("ruhig_bis", 0))
+	s.begleiter = int(d.get("begleiter", -1))
 	s.karte = k
 	return s
 
@@ -138,19 +154,12 @@ static func da(monster: String) -> bool:
 	gibt[monster] = ja
 	return ja
 
+func _kaempfer(): return kaempfer(art, nr)
+
 func _ready() -> void:
 	name = "Streuner_" + art
 	position = karte.kachel_pos(kachel)
-	var f = kaempfer(art, nr)
-	if f != null:
-		if helfer == null: helfer = Kampfort.new()
-		figur = Figur.new()
-		figur.fighter = f
-		figur.kampfort = Stub.new(helfer)
-		add_child(figur)
-		figur.setup(f, figur.kampfort)
-		figur.rotation.y = 0.0     # die Figur blickt nach +z; gedreht wird dieser Knoten
-		figur.set_process(true)
+	_baue()
 	ausruf = Label3D.new()
 	ausruf.text = "!"
 	ausruf.font_size = 96
@@ -163,7 +172,21 @@ func _ready() -> void:
 	ausruf.visible = false
 	add_child(ausruf)
 	gedreht = atan2(float(blick.x), float(blick.y))
+	lauf_yaw = gedreht
 	rotation.y = gedreht
+
+## die Figur des Kampforts dazu (Begleiter erst später, herde.gd _baue_weiter)
+func _baue() -> void:
+	var f = _kaempfer()
+	if f == null: return
+	if helfer == null: helfer = Kampfort.new()
+	figur = Figur.new()
+	figur.fighter = f
+	figur.kampfort = Stub.new(helfer)
+	add_child(figur)
+	figur.setup(f, figur.kampfort)
+	figur.rotation.y = 0.0     # die Figur blickt nach +z; gedreht wird dieser Knoten
+	figur.set_process(true)
 
 # Kampfort-Ersatz fuer figur.gd ausserhalb des Kampfs: Groesse wie im Kampf, kein Zittern
 # 1007 (Tom 977): die Uhr blieb bei 0, figur._ruhebewegung wartete ewig, kein Monster der Karte zeigte im Stehen eine Ruhegeste.
@@ -201,6 +224,8 @@ func geh_gang(weg: Array[Vector2i], jetzt: int, ms_kachel: float) -> void:
 	var ab := jetzt + wende_ms(weg[1] - weg[0]) + (450 if sitzt else 0)
 	sitzt = false
 	gang = Gang.neu(weg, ab, ms_kachel)
+	fluss = 1.0
+	gewartet_ms = 0
 	gang_i = 0
 	von = kachel
 	bewegt_ms = ab
@@ -227,6 +252,7 @@ func gang_takt(jetzt: int, frei: Callable) -> void:
 
 ## 744: hört auf zu verweilen (Jagd, Flucht, Heimweg); ein laufender Gang endet weich auf der nächsten Kachel
 func auf(jetzt: int) -> void:
+	plan.clear()
 	verweilen_bis = 0
 	sitzt = false
 	if gang != null: gang.kuerze(jetzt)
@@ -299,6 +325,15 @@ func _ruhelaut(jetzt: int) -> void:
 	laut_ab = jetzt + randi_range(int(pause[0]), int(pause[1]))
 	klang.ruhelaut(art, pegel, int(l[0]))
 
+## wo er in ms steht und wohin er dann schaut [Vector2 m, Blick], wie zeichne: danach weichen ihm seine Begleiter aus
+func lage_in(jetzt: int, ms: int) -> Array:
+	var t := jetzt + ms
+	if gang != null:
+		var p := gang.lage(t)
+		return [(p + Vector2(0.5, 0.5)) * Karte.TS, Leute.drehe(gedreht, gang.blick_bei(maxi(t, gang.start_ms)), DREH_GANG * ms / 1000.0)]
+	var q := karte.kachel_pos(von).lerp(karte.kachel_pos(kachel), clampf(float(t - bewegt_ms) / maxf(1.0, float(schritt_ms)), 0.0, 1.0))
+	return [Vector2(q.x, q.z), Leute.drehe(gedreht, atan2(float(blick.x), float(blick.y)), (DREH_JAGD if jagt else DREH) * ms / 1000.0)]
+
 ## Lage zwischen von und kachel (gleitet in schritt_ms); Blick mit fester Rate, im Stehen mit Tritten (560)
 func zeichne(jetzt: int, dt: float, held_pos := Vector3.INF) -> void:
 	if figur and figur.kampfort is Stub: figur.kampfort.hoerer = held_pos
@@ -317,7 +352,7 @@ func zeichne(jetzt: int, dt: float, held_pos := Vector3.INF) -> void:
 	if stelle and mittel:
 		tritt_dreht = rest > DREH_TRITT or (tritt_dreht and rest > 0.001)
 	if not (stelle and mittel) or tritt_dreht:
-		gedreht = Leute.drehe(gedreht, ziel, (DREH_JAGD if jagt else DREH) * dt)
+		gedreht = Leute.drehe(gedreht, ziel, (DREH_JAGD if jagt else DREH * (1.0 if flieht else fluss)) * dt)
 	rotation.y = gedreht
 	ausruf.visible = jetzt < alarm_bis
 	if figur and figur.anim:
@@ -350,7 +385,7 @@ func _zeichne_gang(jetzt: int, dt: float) -> void:
 	if vor and mittel:     # 2199: vor dem Losgehen nur mit Tritten (wie stehen)
 		tritt_dreht = rest > DREH_TRITT or (tritt_dreht and rest > 0.001)
 	if not (vor and mittel) or tritt_dreht:
-		gedreht = Leute.drehe(gedreht, ziel, (DREH if vor else DREH_GANG) * dt)
+		gedreht = Leute.drehe(gedreht, ziel, (DREH if vor else DREH_GANG) * fluss * dt)
 	rotation.y = gedreht
 	ausruf.visible = jetzt < alarm_bis
 	if figur == null or figur.anim == null: return
@@ -365,5 +400,5 @@ func _zeichne_gang(jetzt: int, dt: float) -> void:
 	if figur.anim.current_animation != "Gehen": figur._play("Gehen", 0.3)
 	if figur.weg.has("Gehen"):
 		var mps: float = figur._mps("Gehen")
-		var v := gang.tempo_bei(jetzt) * Karte.TS / (gang.ms_je_kachel / 1000.0)
+		var v := gang.tempo_bei(jetzt) * fluss * Karte.TS / (gang.ms_je_kachel / 1000.0)
 		if mps > 0.05: figur.anim.speed_scale = clampf(v / mps, 0.15, 2.5)

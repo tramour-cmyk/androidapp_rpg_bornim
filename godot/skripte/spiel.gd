@@ -770,14 +770,14 @@ static var KAMPF_TASCHE: Array = Katalog.kampftasche_folge()   # 161 Schritt 1: 
 ## auf der Karte (herde.gd nach_kampf, alt Game.peaceUntil).
 var kampf_laeuft := false
 
-func kampf_im_wald(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeffnung := "", nr := 0, spielprobe := false) -> String:
+func kampf_im_wald(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeffnung := "", nr := 0, spielprobe := false, begleiter := -1) -> String:
 	if kampf_laeuft:
 		push_warning("1025: ein Kampf läuft schon, %s beginnt nicht" % gegner)
 		return "NONE"
 	kampf_laeuft = true
 	var kampf_vorher := im_kampf
 	im_kampf = true
-	var ergebnis: String = await _kampf_lauf(zurueck, gegner, probe, eroeffnung, nr, spielprobe)
+	var ergebnis: String = await _kampf_lauf(zurueck, gegner, probe, eroeffnung, nr, spielprobe, begleiter)
 	kampf_laeuft = false
 	im_kampf = kampf_vorher
 	# Schonzeit wie nach einem Kampf auf der Karte, auch nach Probekampf und Waldkampf; sie deckt auch die wenigen Bilder, in denen
@@ -787,7 +787,7 @@ func kampf_im_wald(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroe
 		herde.schonzeit = 3
 	return ergebnis
 
-func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeffnung := "", nr := 0, spielprobe := false) -> String:
+func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeffnung := "", nr := 0, spielprobe := false, begleiter := -1) -> String:
 	# 1020.2 B: Held, Söldner, Leben, Tasche und Tageszeit des Probekampfs nach der Wahl im Reiter Test (Testmodus.probe_aufbau)
 	var pa: Dictionary = {} if probe.is_empty() else Testmodus.probe_aufbau(String(probe[0]), int(probe[1]), zustand.name)
 	var hw: BrsHeld = held_werte() if probe.is_empty() else pa["held"]
@@ -833,6 +833,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	if eroeffnung != "": lage["eroeffnung"] = eroeffnung   # 490: Ueberfall, Held zuerst (Opening) vom Monster auf der Karte
 	lage["blende"] = true   # 402 (Jerry): die Blende vor dem Kampf wie alt, auch im Probekampf
 	lage["verjagen"] = true   # 841: mit einem Goblin-Späher „Kämpfen“ oder „Verjag den Späher“ zu Beginn (Kampfort.tor), auch im Probekampf
+	if begleiter >= 0: lage["begleiter"] = begleiter   # so viele, wie auf der Karte mitliefen (Streuner.begleiter)
 	if nr > 0: lage["nr"] = nr   # 494 (Prüfer 512b): im Kampf dasselbe Fell wie das Monster auf der Karte (Streuner.nr)
 	if probe.is_empty(): lage["aussehen"] = zustand.aussehen   # 403 (Jerry): der Held im Kampf wie im Dorf (HeldFigur)
 	# Chef 14.12., 10:28: der Leuchtfunke leuchtet auch im Kampf (figur.gd _funke_kampf); Chef 15.12., 09:43 (Build 329, Lage
@@ -1063,7 +1064,7 @@ func _kampf_auf_karte(monster: String, eroeffnung: String, wer: Streuner) -> voi
 	ziel_person = null; ziel_stoss = Vector2i(-1, -1)
 	var hier := karte.id
 	blick_nach = held.blick()
-	var ende := await kampf_im_wald(held.kachel, String(Streuner.GRUPPE[monster]), [], eroeffnung, wer.nr if wer != null else 0)
+	var ende := await kampf_im_wald(held.kachel, String(Streuner.GRUPPE[monster]), [], eroeffnung, wer.nr if wer != null else 0, false, wer.begleiter if wer != null else -1)
 	blick_nach = "DOWN"
 	if herde and karte.id == hier: herde.nach_kampf(wer, ende)
 	im_kampf = false
@@ -1869,6 +1870,7 @@ func ortsworte(von: String, erster: bool, steht := false, bild := "") -> void:  
 		if satz != null: Ortsblende.letzter["satz"] = satz
 	var o := Ortsblende.new(a, karte.name(), satz, steht, bild)
 	ui.add_child(o)
+	ortsblende = o
 	if _ladeblende: _ladeblende.queue_free(); _ladeblende = null   # 4.5: die Ortsblende steht an ihrer Stelle
 	blende.color.a = 0.0   # das Schwarz traegt jetzt die Ortsblende
 	await o.fertig
@@ -2210,6 +2212,11 @@ func flaggen_neu() -> void:
 func zettel_neu() -> void:   # 29.3 neuer Aushang am Brett
 	if gebiet: gebiet.zettel(Auftraege.frisch(zustand))
 
+## steht eine Blende ganz vor der Welt? Dann darf der Aufbau Zeit kosten (herde.gd _baue_weiter)
+var ortsblende: Ortsblende
+func verdeckt() -> bool:
+	return blende.color.a >= 1.0 or _ladeblende != null or (is_instance_valid(ortsblende) and ortsblende.modulate.a >= 1.0)
+
 func sichtbar_neu() -> void:
 	zettel_neu()
 	if leute == null: return
@@ -2221,6 +2228,7 @@ func sichtbar_neu() -> void:
 				l.geht_fort(Vector2i(10, 7), func():
 					zustand.setze(Geschichte.LYRA_GONE)
 					sichtbar_neu())
+	if herde: herde.gaeste_neu()   # Grimmzahns Leibwache
 
 # 492 das Gitter der Hoehle (hoehle.py Gitter_L, Gitter_R, Ursprung an der Angel): offen schwenken die Fluegel nach Norden in die
 # Halle; beim Oeffnen sieht man es, beim Betreten steht es schon offen
@@ -2284,6 +2292,8 @@ func _process(dt: float) -> void:
 		nebel.schritt(dt)
 		if herde:
 			for s in herde.liste: s.visible = nebel.zeigt(s.kachel)
+			for s in herde.liste + herde.gaeste:
+				for b in s.gefolge: b.zeige(nebel.zeigt(b.kachel), herde.jetzt)
 		for l in leute.get_children():
 			if l is Leute:
 				# 531: Garricks Fackel leuchtet, solange er abwehrt; so sieht man das Tier, das er vertreibt
