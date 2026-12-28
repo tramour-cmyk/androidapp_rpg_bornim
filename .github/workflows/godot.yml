@@ -67,9 +67,11 @@ concurrency:
 # Bello 26.12.: so viele Tage bleiben APK und Bilder liegen (vorher alle 90, 473 GB lagen bei GitHub); den Testbuild fürs Handy
 # erkennt der Schritt „Name des APK“ (build-<n>). Die Messung „bildrate“ behält die Vorgabe des Repos
 env:
-  TAGE_ARBEITSLAUF: "5"          # APK gewöhnlicher Läufe (98 % der Größe)
+  TAGE_ARBEITSLAUF: "1"          # APK gewöhnlicher Läufe, kleinster Wert bei GitHub (Chef 28.12.: „as short as possible“); Repo öffentlich, laden kann sie jeder mit GitHub-Konto
   TAGE_ARBEITSLAUF_BILDER: "30"  # ihre Bilder, Belege für liegende Vorgänge
-  TAGE_TESTBUILD: "90"   # mehr lässt GitHub hier nicht zu
+  TAGE_TESTBUILD: "1"    # APK der Testbuilds, ebenso
+  TAGE_TESTBUILD_BILDER: "90"   # ihre Bilder, mehr lässt GitHub hier nicht zu
+  TAGE_STORE: "1"        # Store-Paket (622): gleich herunterladen, dann hier löschen
 
 jobs:
   # 1765 (Build-Kette 4, Chef 19.11., 22:05: „Nach jedem Merge ein Kerntestlauf auf main“): Godot-Logiksatz wie tools/t logik,
@@ -1513,7 +1515,7 @@ jobs:
           echo "1485: APK im Artefakt heißt $F"
           # main: eine APK entsteht dort nur beim Start von Hand (kerntest-main sonst), sie zählt als Testbuild. pruefliste.json taugt
           # nicht als Zeichen: ohne t<n> trägt jeder Lauf die neueste Liste von main
-          TAGE="$TAGE_TESTBUILD"; BILDER="$TAGE_TESTBUILD"
+          TAGE="$TAGE_TESTBUILD"; BILDER="$TAGE_TESTBUILD_BILDER"
           case "$B" in
             build-*) ART="Testbuild erkannt ($B)";;
             main) ART="von Hand auf main, zählt als Testbuild";;
@@ -1612,6 +1614,7 @@ jobs:
         with:
           name: bornim-release-aab
           path: ${{ env.AAB_DATEI }}
+          retention-days: ${{ env.TAGE_STORE }}
       # 1268.5 (1268 A, Chef 15.11., 10:51): Bildrate und Ladezeit je Ort (Dorf, Wald, Hoehle, Wolfskampf) in jedem Lauf, im Renderer des
       # Handys (mobile, Lavapipe); Vergleich mit godot/tests/bildrate_grundwert.json, Warnung beim Abfall (Tabelle in der Zusammenfassung)
       - name: Bildrate je Ort (1268.5)
