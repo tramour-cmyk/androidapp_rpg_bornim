@@ -97,7 +97,9 @@ func _aufstellung(art: String, name_: String, plaetze: Array) -> void:
 		await process_frame
 		warten += 1
 	_pruef("%s %s: die Kamera steht" % [art, name_], kf.kamera_ruht() and not bool(kf.kamera_faehrt), "nach %d Bildern" % warten)
-	# draußen darf nur stehen, wen die Kern-Rahmung draußen lässt; hier selbst nachgerechnet (Rolle und Abstand aus den Daten)
+	# draußen darf nur stehen, wen die Kern-Rahmung draußen lässt; hier selbst nachgerechnet (Rolle und Abstand aus den Daten).
+	# Kampfkamera v3 (Auftrag Bello 28.12.; ruhe_bewegung.json „kamera_fahrt“): mit der Fahrt steht niemand draußen, auch der Späher nicht
+	var fahrt: bool = bool((Kampfort.ruhe_daten().get("kamera_fahrt", {}) as Dictionary).get("an", false))
 	var eig: Dictionary = Kampfort.kamera_daten().get("eigen", {})
 	var held = kf.figures["hero"]
 	var d_nah := INF
@@ -115,7 +117,7 @@ func _aufstellung(art: String, name_: String, plaetze: Array) -> void:
 		print("  %s %s %s: Fuß %d,%d Höhe %d" % [art, name_, plaetze[i], fuss.x, fuss.y, hoch])
 		var sr: Rect2 = kf.scene_rect()
 		var ab: float = Vector2(fig.position.x - held.position.x, fig.position.z - held.position.z).length()
-		var darf: bool = bool(eig.get("an", false)) and ab > d_nah + float(eig.get("kern_m", INF)) and Arena.rollen(fig.fighter).has(String(eig.get("draussen_rolle", "")))
+		var darf: bool = not fahrt and bool(eig.get("an", false)) and ab > d_nah + float(eig.get("kern_m", INF)) and Arena.rollen(fig.fighter).has(String(eig.get("draussen_rolle", "")))
 		_pruef("%s %s %s: draußen nur, wer darf" % [art, name_, plaetze[i]], (kf.kern_draussen as Array).has(foes[i].id) == darf, "Kamera %s, nachgerechnet %s (%.1f m, nächster %.1f m)" % [
 			str((kf.kern_draussen as Array).has(foes[i].id)), str(darf), ab, d_nah])
 		if darf:     # ferner Schütze weit hinter dem nächsten Gegner: steht am Rand als Marke (randmarke_ansagen), nicht im Bild

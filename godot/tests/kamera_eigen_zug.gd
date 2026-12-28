@@ -14,6 +14,17 @@
 # (6) Obergrenze: mit kleinerem zoom_max bleibt die Linse genau dort und der Kasten im Bild (mittig nur, soweit der Ausschnitt der
 #     Grundstellung reicht: die Linse verlässt ihn nie, sonst endet die Kulisse);
 # (5) Gegenprobe: mit „an“ = false steht die Grundstellung, der Held ist kleiner und (3) gilt nicht mehr.
+# Kampfkamera v3 (Auftrag Bello 28.12.; regeln/ruhe_bewegung.json „kamera_fahrt“): die Linse atmet auch im eigenen Zug. (1) bis (6)
+# laufen darum unverändert als Gegenprobe mit abgeschalteter Fahrt („kamera_fahrt“ „an“ = false, Zeilen „ohne Fahrt“). Mit der Fahrt gilt,
+# gemessen in jedem Bild über eine ganze Atemperiode (die Drehung atmet halb so schnell, also zweimal atmen_zeit_s):
+# (F0) die Kamera meldet im eigenen Zug „steht“ (kamera_ruht, nicht kamera_faehrt), nachdem sie eingeschwungen ist, und bleibt dabei;
+# (F1) niemand steht draußen, auch der Späher nicht: jede Figur liegt mit ihrem ganzen Kasten in der Szene, keine Marke am Rand;
+# (F2) um alle zusammen bleibt der Rand der Daten frei (rahmen_oben_dp, rahmen_unten_dp, rahmen_seite_dp, mit dem Zoom der Linse);
+# (F3) die Linse steht so nah, wie die Daten erlauben: grund_zoom, weniger nur, wenn sonst der Rand nicht hielte (hier aus dem Kasten
+#      nachgerechnet), dazu höchstens das Atmen; der gerahmte Kasten bleibt bis auf das Atmen in der Bildmitte;
+# (F4) das Atmen hält die Grenzen der Daten (Zoom, Drehung) und ist da; der Held ist um den Zoom der Linse höher als in der Grundstellung;
+# (F6) mit kleinerem grund_zoom steht die Linse dort, und alle bleiben im Bild;
+# (F5) Gegenprobe: ohne Fahrt steht dieselbe Linse außerhalb der Grenzen von (F3).
 # Zeilen „KAMERAEIGEN …“, Exit 1 bei Fehler. Aufruf im Ordner godot: --headless --fixed-fps 30 -s res://tests/kamera_eigen_zug.gd
 # (KAMPF=SCOUT,GRIMM nur diese)
 extends SceneTree
@@ -76,6 +87,157 @@ func _ruhe(kf: Variant) -> bool:
 	return still >= 20
 
 
+# ---------------------------------------------------------------- Kampfkamera v3: im eigenen Zug mit atmender Linse
+const EINSCHWINGEN := 6.0     # so viele der längsten Zeitkonstante der Fahrt, bis die Linse eingeschwungen sein muss
+const BILDER_JE_S := 30.0     # --fixed-fps 30
+
+
+static func _fahrt() -> Dictionary:
+	return Kampfort.ruhe_daten().get("kamera_fahrt", {})
+
+
+func _dran(kf: Variant) -> bool:
+	return not kf.verhuellt and kf.spieler_dran() and kf.fokus.is_empty() and kf.hit.is_empty()
+
+
+func _steht(kf: Variant) -> bool:
+	return kf.kamera_ruht() and not bool(kf.kamera_faehrt)
+
+
+## Kasten einer Figur am Schirm, die Dicke der Kapseln in ihrer Tiefe durch die Linse dieses Bilds gesehen (wie kampfort._fahrt_box)
+func _kasten_fahrt(kf: Variant, f: Variant) -> Rect2:
+	var hoch: float = root.get_visible_rect().size.y
+	var fuss: Vector2 = kf.screen_of(f.global_position)
+	var kopf: Vector2 = kf.screen_of(f.head())
+	var lo := fuss.min(kopf)
+	var hi := fuss.max(kopf)
+	var welt: Transform3D = kf.cam.global_transform.affine_inverse()
+	for k: Array in f.kapseln():
+		for q: Vector3 in [k[0], k[1]]:
+			var tiefe: float = maxf(-(welt * kf.to_global(q)).z, 0.01)
+			var r: float = float(k[2]) * float(kf.cam.near) / tiefe * hoch / float(kf.cam.size)
+			lo = lo.min(kf.screen_of(q) - Vector2(r, r))
+			hi = hi.max(kf.screen_of(q) + Vector2(r, r))
+	return Rect2(lo, hi - lo)
+
+
+## misst [bilder] Bilder lang jedes Bild; gibt die Grenzwerte zurück
+func _miss_fahrt(kf: Variant, bilder: int) -> Dictionary:
+	var fd := _fahrt()
+	var held: Variant = kf.figures["hero"]
+	var u: float = kf.scene_rect().size.x / 412.0
+	var tol: float = TOL_PX + float((Kampfort.kamera_daten().get("eigen", {}) as Dictionary).get("ruhe_anteil")) * kf.scene_rect().size.x
+	var m := {"steht": 0, "draussen": {}, "marken": 0, "rand": INF, "z_ab_min": INF, "z_ab_max": -INF, "z_min": INF, "z_max": -INF, "dreh_min": INF, "dreh_max": -INF,
+		"mitte": 0.0, "hoehe": 0.0, "z_eff": 0.0, "soll": 0.0, "tol": tol}
+	for i in bilder:
+		await process_frame
+		var sr: Rect2 = kf.scene_rect()
+		var szene := Rect2(Vector2.ZERO, sr.size)
+		var box := Rect2()
+		var erster := true
+		for key: Variant in kf.figures:
+			var f: Variant = kf.figures[key]
+			if not f.visible or f.dead_at >= 0:
+				continue
+			var b := _kasten_fahrt(kf, f)
+			if not szene.grow(TOL_PX).encloses(b):
+				m.draussen[key] = b
+			box = b if erster else box.merge(b)
+			erster = false
+		if _steht(kf):
+			m.steht += 1
+		if not kf.ui.rand_marken.is_empty() or not kf.kern_draussen.is_empty():
+			m.marken += 1
+		var z_eff: float = float(kf.base_size) / float(kf.cam.size)
+		var oben: float = float(fd.get("rahmen_oben_dp")) * u
+		var unten: float = float(fd.get("rahmen_unten_dp")) * u
+		var seite: float = float(fd.get("rahmen_seite_dp")) * u
+		m.rand = minf(m.rand, minf(minf(box.position.x, sr.size.x - box.end.x) - seite * z_eff, minf(box.position.y - oben * z_eff, sr.size.y - box.end.y - unten * z_eff)))
+		# so nah wie erlaubt: der Kasten samt Rand (beide im Maß der Grundstellung) füllt höchstens die Szene
+		var grenze: float = minf(sr.size.x / (box.size.x / z_eff + 2.0 * seite), sr.size.y / (box.size.y / z_eff + oben + unten)) / minf(float(kf.rand_z), 1.0)
+		var soll: float = minf(float(fd.get("grund_zoom")), maxf(grenze, 1.0))
+		m.soll += soll / bilder
+		m.z_ab_min = minf(m.z_ab_min, float(kf.fokus_z) - soll)
+		m.z_ab_max = maxf(m.z_ab_max, float(kf.fokus_z) - soll)
+		m.z_min = minf(m.z_min, float(kf.fokus_z))
+		m.z_max = maxf(m.z_max, float(kf.fokus_z))
+		m.dreh_min = minf(m.dreh_min, float(kf.dreh_jetzt))
+		m.dreh_max = maxf(m.dreh_max, float(kf.dreh_jetzt))
+		var mitte := Vector2(box.get_center().x, (box.position.y - oben * z_eff + box.end.y + unten * z_eff) / 2.0)
+		var ab := mitte - sr.size / 2.0
+		m.mitte = maxf(m.mitte, maxf(absf(ab.x), absf(ab.y)) - float(fd.get("atmen_pan_dp")) * u * z_eff)
+		m.hoehe += _hoehe(kf, held) / bilder
+		m.z_eff += z_eff / bilder
+	return m
+
+
+func _kampf_fahrt(name: String) -> void:
+	var fd := _fahrt()
+	var p: Variant = Probe.new()
+	p.hero_cls = "FIGHTER"
+	p.merc_cls = "CLERIC"
+	p.foe = name
+	root.add_child(p)
+	await process_frame
+	p._start(7)
+	for i in 25:
+		await process_frame
+	var kf: Variant = p.fight
+	var n := 0
+	while kf != null and n < 30 * 120 and not _dran(kf):
+		await process_frame
+		n += 1
+	if kf == null or not _dran(kf):
+		_pruef(false, "%s (F0) der Spieler kommt nicht an den Zug" % name)
+		p.queue_free()
+		return
+	var ein: int = int(EINSCHWINGEN * maxf(float(fd.get("zurueck_s")), float(fd.get("dreh_zeit_s"))) * BILDER_JE_S)
+	var periode: int = int(ceilf(2.0 * float(fd.get("atmen_zeit_s")) * BILDER_JE_S))
+	for i in ein:
+		await process_frame
+	var m: Dictionary = await _miss_fahrt(kf, periode)
+	var tol: float = m.tol
+	_pruef(_dran(kf) and m.steht == periode, "%s (F0) eingeschwungen nach %d Bildern: „steht“ in %d von %d Bildern (kamera_ruht %s, kamera_faehrt %s)" % [name, ein, m.steht, periode, str(kf.kamera_ruht()), str(kf.kamera_faehrt)])
+	_pruef(m.draussen.is_empty() and m.marken == 0, "%s (F1) niemand draußen über eine Atemperiode: %s, Bilder mit Marke %d" % [name, str(m.draussen), m.marken])
+	_pruef(m.rand >= -tol, "%s (F2) Rand der Daten bleibt frei: engste Stelle %.0f px darüber (Spielraum %.0f)" % [name, m.rand, tol])
+	var zt: float = float(fd.get("grund_zoom")) * float((Kampfort.kamera_daten().get("eigen", {}) as Dictionary).get("ruhe_anteil"))
+	var atem: float = float(fd.get("atmen_zoom"))
+	_pruef(m.z_ab_min >= -atem - zt and m.z_ab_max <= atem + zt and m.mitte <= tol, "%s (F3) Linse %.3f bis %.3f, nachgerechnet %.3f: Abweichung %.3f bis %.3f (Atmen %.3f, Spielraum %.3f); Kasten %.0f px neben der Mitte über das Atmen hinaus" % [
+		name, m.z_min, m.z_max, m.soll, m.z_ab_min, m.z_ab_max, atem, zt, m.mitte])
+	var dreh_soll: float = float(fd.get("dreh_grund_grad")) + float(kf.dreh_spieler)
+	var dreh_atem: float = float(fd.get("atmen_dreh_grad")) if kf._kulisse == null or not bool(fd.get("dreh_nur_ohne_kulisse")) else 0.0
+	_pruef(m.z_max - m.z_min > 0.0 and m.z_max - m.z_min <= 2.0 * atem + 0.0001 and m.dreh_min >= dreh_soll - dreh_atem - 0.01 and m.dreh_max <= dreh_soll + dreh_atem + 0.01
+		and (dreh_atem == 0.0 or m.dreh_max - m.dreh_min >= dreh_atem), "%s (F4) Atmen: Zoom um %.4f (höchstens %.3f), Drehung %.2f bis %.2f Grad (um %.1f, höchstens %.1f)" % [
+		name, m.z_max - m.z_min, 2.0 * atem, m.dreh_min, m.dreh_max, dreh_soll, dreh_atem])
+	# (F6) kleinerer grund_zoom: die Linse steht dort
+	var grund: float = float(fd.get("grund_zoom"))
+	fd["grund_zoom"] = (1.0 + grund) / 2.0
+	for i in ein:
+		await process_frame
+	var m6: Dictionary = await _miss_fahrt(kf, periode)
+	_pruef(m6.draussen.is_empty() and m6.z_ab_min >= -atem - zt and m6.z_ab_max <= atem + zt and m6.z_eff < m.z_eff, "%s (F6) grund_zoom %.3f: Linse %.3f bis %.3f (vorher %.3f bis %.3f), draußen %s" % [
+		name, float(fd["grund_zoom"]), m6.z_min, m6.z_max, m.z_min, m.z_max, str(m6.draussen.keys())])
+	fd["grund_zoom"] = grund
+	# (F5) ohne Fahrt: erst die Kern-Rahmung, dann die Grundstellung (dagegen die Höhe des Helden, F4)
+	fd["an"] = false
+	var ruht5: bool = await _ruhe(kf)
+	var z5: float = float(kf.fokus_z)
+	(Kampfort._kk as Dictionary)["eigen"]["an"] = false
+	var ruht4: bool = await _ruhe(kf)
+	var h_grund := _hoehe(kf, kf.figures["hero"])
+	(Kampfort._kk as Dictionary)["eigen"]["an"] = true
+	fd["an"] = true
+	_pruef(ruht5 and absf(z5 - m.soll) > atem + zt, "%s (F5) Gegenprobe ohne Fahrt: Linse %.3f, außerhalb von %.3f ± %.3f" % [name, z5, m.soll, atem + zt])
+	_pruef(ruht4 and absf(m.hoehe - h_grund * m.z_eff) <= 0.01 * m.hoehe, "%s (F4) Held im Mittel %.1f px, Grundstellung %.1f px, Faktor %.3f (Linse %.3f)" % [name, m.hoehe, h_grund, m.hoehe / h_grund, m.z_eff])
+	geprueft += 1
+	p.queue_free()
+	if is_instance_valid(kf):
+		kf.queue_free()
+	for i in 5:
+		await process_frame
+
+
+# ---------------------------------------------------------------- ohne Fahrt: die Prüfungen vom 25.12.
 func _kampf(name: String, erwartet: Variant) -> void:
 	var p: Variant = Probe.new()
 	p.hero_cls = "FIGHTER"
@@ -212,7 +374,14 @@ func _lauf() -> void:
 	for name: String in KAEMPFE:
 		if nur != "" and not nur.split(",").has(name):
 			continue
+		var mit_fahrt: bool = bool(_fahrt().get("an", false))
+		if mit_fahrt:
+			await _kampf_fahrt(name)
+			_fahrt()["an"] = false
+		print("KAMERAEIGEN — %s ohne Fahrt" % name)
 		await _kampf(name, KAEMPFE[name])
+		if mit_fahrt:
+			_fahrt()["an"] = true
 	if geprueft == 0:
 		_pruef(false, "kein Kampf geprüft")
 	print("KAMERAEIGEN %s (%d Kämpfe, %d Fehler)" % ["gut" if fehler == 0 else "FEHLER", geprueft, fehler])
