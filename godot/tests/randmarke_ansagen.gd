@@ -9,6 +9,9 @@
 #     mehr, der Finger auf ihrer Mitte trifft sie (kerbbild._am_finger) und ein Tipp dort stellt die Vorschau auf sie als Ziel.
 #     Im laufenden Zug bleibt die Linse weit; nach dem Angriff rahmt der nächste eigene Zug wieder den Kern (Linse so nah wie vor
 #     dem Tipp, Zoom des Spielers wie vorher; in SCOUTS auch nach einem Doppeltipp auf die Marke). Im zweiten Kampf kneift der Test nach dem Tipp von Hand: dann bleibt dieser Zoom.
+# Kampfkamera v3 (Bello 28.12.): mit der Fahrt (regeln/ruhe_bewegung.json „kamera_fahrt“) steht von allein niemand mehr draußen. Darum
+# fährt der Test dort in jedem Zug erst mit dem Mausrad heran, bis ein Gegner eine Marke trägt (_heran), und prüft dann (1) bis (4),
+# in allen Kämpfen mit Pflicht zur Marke; danach laufen dieselben Kämpfe ohne die Fahrt, unverändert wie am 25.12.
 # In SCOUT und SPIDER muss mindestens einmal eine Marke gestanden haben und getippt worden sein (KAEMPFE). Gegenprobe RANDMARKE_GEGENPROBE=1: Marken aus (daten/ansagen.json
 # „randmarke“ an = false), (1) muss rot sein. Zeilen „RANDMARKE …“, Exit 1 bei Fehler.
 # Aufruf im Ordner godot: --headless --fixed-fps 30 -s res://tests/randmarke_ansagen.gd   (KAMPF=SCOUT nur dieser)
@@ -23,6 +26,7 @@ const KAEMPFE := {"SCOUT": true, "SPIDER": true, "SCOUTS": false}
 const ZUEGE := 4
 const HAND := 1.1     # Kneifen von Hand im Test (ein Schritt des Mausrads, kampf_ui._kamera_geste)
 const FPS := 30.0
+const RAD_MAX := 12     # höchstens so viele Rasten des Mausrads, bis ein Gegner draußen steht
 var fehler := 0
 var geprueft := 0
 var gegenprobe := OS.get_environment("RANDMARKE_GEGENPROBE") == "1"
@@ -65,6 +69,33 @@ func _tipp(p: Vector2) -> void:
 	var ev2 := ev.duplicate()
 	ev2.pressed = false
 	kf.ui._scene_input(ev2)
+
+
+func _fahrt() -> bool:
+	return bool((Kampfort.ruhe_daten().get("kamera_fahrt", {}) as Dictionary).get("an", false))
+
+
+## die Kennung des ersten Gegners mit Marke am Rand, null ohne
+func _marke_gegner() -> Variant:
+	for x: Variant in kf.mars.gk.gegner():
+		if kf.ui.rand_marken.has(x.id):
+			return x.id
+	return null
+
+
+## mit dem Mausrad heran, bis ein Gegner draußen steht und seine Marke trägt
+func _heran() -> void:
+	for i in RAD_MAX:
+		if _marke_gegner() != null:
+			break
+		for an: bool in [true, false]:
+			var ev := InputEventMouseButton.new()
+			ev.button_index = MOUSE_BUTTON_WHEEL_UP
+			ev.position = kf.scene_rect().get_center()
+			ev.pressed = an
+			ev.device = 0
+			kf.ui._scene_input(ev)
+		await _warte(int(FPS))
 
 
 func _bis_ruhe() -> bool:
@@ -121,7 +152,7 @@ func _bild(name: String, zug: int, stand: Dictionary) -> int:
 
 ## (4) Tipp auf die erste Randmarke: Kamera auf, Figur im Bild, ohne Marke, vom Finger getroffen und als Ziel in der Vorschau
 func _marke_tippen(name: String) -> void:
-	var id: Variant = kf.ui.rand_marken.keys()[0]
+	var id: Variant = _marke_gegner() if _fahrt() else kf.ui.rand_marken.keys()[0]
 	var z_vor: float = float(kf.fokus_z)
 	var sz_vor: float = float(kf.spieler_z)
 	var marke_p: Vector2 = (kf.ui.rand_marken[id] as Rect2).get_center()
@@ -150,6 +181,8 @@ func _marke_tippen(name: String) -> void:
 	await _warte(30)
 	# (die Linse wiegt mit den Figuren höchstens um ruhe_anteil; je einmal für Halten und Messen wie in kamera_eigen_zug)
 	var wiegen: float = 2.0 * float((Kampfort.kamera_daten().get("eigen", {}) as Dictionary).get("ruhe_anteil"))
+	if _fahrt():     # die Linse atmet dazu, vom Halten bis zum Messen höchstens von der einen Grenze zur anderen
+		wiegen += 2.0 * float((Kampfort.ruhe_daten().get("kamera_fahrt") as Dictionary).get("atmen_zoom"))
 	_pruef(absf(float(kf.fokus_z) / z_tipp - 1.0) <= wiegen and kf.spieler_dran() and kf.ui.rand_marken.is_empty(),
 		"%s (4) im laufenden Zug bleibt die Linse weit (%.3f, nach dem Tipp %.3f), Marken %s" % [name, float(kf.fokus_z), z_tipp, str(kf.ui.rand_marken.keys())])
 	var hand: bool = name == "SPIDER"
@@ -166,6 +199,9 @@ func _marke_tippen(name: String) -> void:
 		_pruef(is_equal_approx(float(kf.spieler_z), sz_hand), "%s (4) von Hand gekniffen: Zoom des Spielers bleibt %.3f (jetzt %.3f)" % [name, sz_hand, float(kf.spieler_z)])
 		kf.spieler_z = sz_vor     # Test: zurück, damit die weiteren Züge wieder Marken prüfen
 		await _warte(5)
+	elif _fahrt():
+		_pruef(is_equal_approx(float(kf.spieler_z), sz_vor) and float(kf.spieler_z) > sz_tipp and absf(float(kf.fokus_z) / z_vor - 1.0) <= wiegen,
+			"%s (4) nächster eigener Zug steht wieder so nah wie vor dem Tipp: Linse %.3f (vorher %.3f), Zoom des Spielers %.2f (vorher %.2f)" % [name, float(kf.fokus_z), z_vor, float(kf.spieler_z), sz_vor])
 	else:
 		_pruef(is_equal_approx(float(kf.spieler_z), sz_vor) and float(kf.spieler_z) > sz_tipp and is_equal_approx(float(kf.fokus_z), float(kf.kern_z) * sz_vor),
 			"%s (4) nächster eigener Zug rahmt wieder den Kern: Linse %.3f (Kern %.3f × Spieler %.2f), Zoom des Spielers vor dem Tipp %.2f" % [name, float(kf.fokus_z), float(kf.kern_z), float(kf.spieler_z), sz_vor])
@@ -195,11 +231,13 @@ func _kampf(name: String) -> void:
 			break
 		kf.ui.tip_schliessen()
 		zuege += 1
+		if _fahrt():
+			await _heran()
 		for i in int(FPS):
 			await _warte(1)
 			bilder += 1
 			marken_max = maxi(marken_max, _bild(name, zug, stand))
-		if not marke_getippt and not gegenprobe and not kf.ui.rand_marken.is_empty():
+		if not marke_getippt and not gegenprobe and not kf.ui.rand_marken.is_empty() and (not _fahrt() or _marke_gegner() != null):
 			marke_getippt = true
 			await _marke_tippen(name)
 			if not await _bis_ruhe():
@@ -217,11 +255,12 @@ func _kampf(name: String) -> void:
 		await _tipp(kf.ui.kerbe._mitte_mass(ziele[0])[0])
 		await _warte(10)
 	geprueft += 1
-	_pruef(zuege >= 2 and bilder > 0 and stand.get("marke", 0) == 0 and stand.get("rand", 0) == 0 and (marken_max >= 1 or not bool(KAEMPFE[name])),
+	var pflicht: bool = bool(KAEMPFE[name]) or _fahrt()
+	_pruef(zuege >= 2 and bilder > 0 and stand.get("marke", 0) == 0 and stand.get("rand", 0) == 0 and (marken_max >= 1 or not pflicht),
 		"%s (1) %d Züge, %d Bilder: Marke fehlt oder zu viel in %d Bildern, nicht ganz im Bild %d, höchstens %d Marken zugleich" % [name, zuege, bilder, stand.get("marke", 0), stand.get("rand", 0), marken_max])
 	_pruef(stand.get("decken", 0) == 0, "%s (2) Schilder überdecken sich in %d Bildern" % [name, stand.get("decken", 0)])
 	_pruef(stand.get("doppelt", 0) == 0, "%s (3) Marke und Ansage zugleich in %d Bildern" % [name, stand.get("doppelt", 0)])
-	if not gegenprobe and bool(KAEMPFE[name]):
+	if not gegenprobe and pflicht:
 		_pruef(marke_getippt, "%s (4) eine Marke wurde getippt" % name)
 	p.queue_free()
 	if is_instance_valid(kf):
@@ -236,10 +275,17 @@ func _lauf() -> void:
 	await process_frame
 	OS.set_environment("EROEFFNUNG", "HERO_FIRST")
 	var nur := OS.get_environment("KAMPF")
-	for name: String in KAEMPFE:
-		if nur != "" and not nur.split(",").has(name):
-			continue
-		await _kampf(name)
+	var fahrt := _fahrt()
+	for mit: bool in ([true, false] if fahrt else [false]):
+		if fahrt:
+			(Kampfort.ruhe_daten()["kamera_fahrt"] as Dictionary)["an"] = mit
+			print("RANDMARKE — %s Fahrt der Kamera" % ("mit" if mit else "ohne"))
+		for name: String in KAEMPFE:
+			if nur != "" and not nur.split(",").has(name):
+				continue
+			await _kampf(name)
+	if fahrt:
+		(Kampfort.ruhe_daten()["kamera_fahrt"] as Dictionary)["an"] = true
 	if geprueft == 0:
 		_pruef(false, "kein Kampf geprüft")
 	print("RANDMARKE %s (%d Kämpfe, %d Fehler)" % ["gut" if fehler == 0 else "FEHLER", geprueft, fehler])
