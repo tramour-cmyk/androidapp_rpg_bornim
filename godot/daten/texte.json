@@ -708,6 +708,11 @@
         "en": "**Metal and magic.** Metal disturbs how the body draws magic from its surroundings. So Battle Magic, Illusion and Summoning work only when you wear cloth or leather on your body, for everyone. Helmet, gloves, greaves and shield do not interfere. Healing and Warding draw on one's own will; they work in iron too."
       },
       {
+        "de": "**Nichts hält ewig.** Ausrüstung ist **makellos**, **benutzt**, **beschädigt** oder **defekt**, und mit ihrem Zustand sinkt, was sie leistet; das Spiel warnt dich rechtzeitig. Defekt heißt nutzlos, nicht verloren. Gegen viel schwächere Gegner nutzt sie sich kaum ab.",
+        "en": "**Nothing lasts forever.** Gear is **pristine**, **used**, **damaged** or **broken**, and as its state falls, so does what it does; the game warns you in time. Broken means useless, not lost. Against far weaker foes it hardly wears.",
+        "marke": "423.zustand"
+      },
+      {
         "kampf": true,
         "de": "**Tränke.** Ein Trank im Kampf kostet den Zug. Heiltränke heilen, die großen mehr; Kräutertränke heilen wenig, nehmen aber Gift und andere Zustände. Wurfmittel tragen eine Schadensart: Brandflaschen Feuer, Weihwasser Licht; Weihwasser trifft nur Untote. Nimm, was der Gegner fürchtet.",
         "en": "**Potions.** A potion in battle costs your turn. Healing potions heal, the greater ones more; herbal remedies heal little but take away poison and other afflictions. Things to throw carry a kind of damage: firebottles fire, holy water sunfire; holy water strikes only the undead. Use what the foe fears.",

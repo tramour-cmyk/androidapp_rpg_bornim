@@ -2404,7 +2404,7 @@ Gelesen in: `regeln/abnutzung.gd`, Sim.
 
 #### wirtschaft.abnutzung.leistung
 
-Gelesen in: Sim.
+Gelesen in: `regeln/abnutzung.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|

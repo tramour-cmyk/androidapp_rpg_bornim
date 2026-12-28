@@ -310,6 +310,7 @@ class Fighter:
 	var initiative := 0
 	var second = null
 	var drawn := false
+	var zweite_benutzt := false     # 3.5: hat mit der Zweitwaffe geschlagen (Abnutzung.zweite_benutzt)
 	var cover_from: Array = []
 	var auto := false
 	var taken_since_announce := 0
@@ -3382,11 +3383,12 @@ func _brs_waffe(f: Fighter, t: Fighter, advantage: bool, cover: bool, with_weapo
 	var gruppe := BrsKampf.waffe_held(f.b, wsheet, zweite)     # 870.2: Haupt- aus dem Kampfblatt
 	var wd: Dictionary = W["waffen"].get(gruppe, W["waffen"]["Faustkampf"])
 	var gw = wd.get("grundwert")
-	var grund := float(wd["schaden"]) * (1.0 if zweite else float(f.b.get("waffe_faktor", 1.0))) + (float(f.b.werte.get(gw, 0)) if gw != null else 0.0)     # 870.6: Güte
+	var grund := float(wd["schaden"]) * BrsKampf.faktor_held(f.b, zweite) + (float(f.b.werte.get(gw, 0)) if gw != null else 0.0)     # 870.6: Güte
 	if f.wuerfe() > 0:
 		f.geworfen[int(zweite)] += 1
 	var bonus := waffe_bonus(f, mode, wd, mod)
 	f.naechster = 0.0
+	f.zweite_benutzt = f.zweite_benutzt or zweite     # 3.5: dann nutzt sie ab
 	f.geschlagen = true
 	grund *= float(mod.get("schaden", 1.0)) * berserker_faktor(f)     # 2.3c: Berserkertrank
 	var e := BrsKampf.schlag(dice, float(f.b.fert.get(gruppe, 0)), float(t.b.abwehr), grund, float(int(f.b.stufe) - int(t.b.stufe)),
