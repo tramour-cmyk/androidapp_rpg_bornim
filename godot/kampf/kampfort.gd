@@ -564,10 +564,15 @@ func _lichtung_806() -> void:
 	# ganzen Schirm kosteten am Handy etwa 18 ms je Bild. NEBEL_806=1 zeigt ihn noch zum Vergleich (Bildpaar am Rechner)
 	if OS.get_environment("NEBEL_806") == "1":
 		KampfEffekte.nebel(self, 0.45, 0.28)
+	# Chef 28.12., 21:16 („Sollen die goldenen Strahlen nachts weg?“ Ja): so stark wie das Tageslicht, das der Kampf schon hat (daten/funke.json
+	# kampf_dunkel: Tag voll, Abend halb, Nacht aus); die Tageszeit steht mit dem Kampfbeginn fest, es springt nichts um
+	var tag := 1.0 - Funke.kampf_dunkel(ort, tageszeit)
+	if tag <= 0.0:
+		return
 	var cam_l := Vector2(-0.866 * 15.0, 0.5 * 15.0)
 	for quer: float in [-5.5, 4.5]:
 		var q := cam_l + Vector2(0.866, -0.5) * 22.0 + Vector2(0.5, 0.866) * quer
-		var fx := KampfEffekte.staub(forest, Vector3(q.x, 0.0, q.y), 1.6)
+		var fx := KampfEffekte.staub(forest, Vector3(q.x, 0.0, q.y), 1.6, tag)
 		if fx: _schacht_licht(fx)
 
 
