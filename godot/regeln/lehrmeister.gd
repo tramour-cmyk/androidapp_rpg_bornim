@@ -58,7 +58,7 @@ static func marke(wer: String, art: String) -> String:
 
 ## Wortlaut [nr] der Marke [m] als {de, en}; {weg} und {wege} sind der Name des Pfads [p]
 static func text(m: String, p := "", nr := 0) -> Dictionary:
-	var t: Array = (ZEILEN.get(m, []) as Array)[nr]
+	var t: Array = (ZEILEN.get(m, PROBEN.get(m, [])) as Array)[nr]
 	var n := _name(p)
 	var r := {}
 	for i: int in SPRACHEN.size():
@@ -120,15 +120,49 @@ static func einbauen(wer: String, s: Zustand, bef: Array, sprecher: Dictionary) 
 		return [{"art": "flagge", "flagge": eingeladen(p)}, _zeile(marke(wer, "ruf"), sprecher, p)] + _frage(s, wer, "frage", sprecher) + bef
 	if not s.has(nachgefragt(p)):
 		return [{"art": "flagge", "flagge": nachgefragt(p)}] + _frage(s, wer, "nachfrage", sprecher) + bef
-	# die Wahl unter die erste Zeile des üblichen Texts: nach ihrer letzten Sprechblase und deren Buchführung („variante“)
+	var i := _nach_erster_zeile(bef)
+	if i < 0: return bef
+	return bef.slice(0, i) + [_knopf("447.4.wahl.pfad", _frage(s, wer, "wieder", sprecher))] + bef.slice(i)
+
+## die Stelle unter der ersten Zeile des üblichen Texts [bef]: nach ihrer letzten Sprechblase und deren Buchführung („variante“);
+## -1, wenn niemand spricht
+static func _nach_erster_zeile(bef: Array) -> int:
 	var i := 0
 	while i < bef.size() and String(bef[i]["art"]) != "sagen": i += 1
-	if i >= bef.size(): return bef
+	if i >= bef.size(): return -1
 	var m := String(bef[i].get("marke", ""))
 	i += 1
 	while m != "" and i < bef.size() and String(bef[i]["art"]) == "sagen" and String(bef[i].get("marke", "")) == m: i += 1
 	while i < bef.size() and String(bef[i]["art"]) == "variante": i += 1
-	return bef.slice(0, i) + [_knopf("447.4.wahl.pfad", _frage(s, wer, "wieder", sprecher))] + bef.slice(i)
+	return i
+
+## stellt [wer] in diesem Gespräch von sich aus seine Frage zum Pfad (Einladung oder die eine Nachfrage; einbauen)?
+static func fragt(wer: String, s: Zustand) -> bool:
+	var p := pfad(wer)
+	if p == "" or s == null or s.has(anwaerter(p)): return false
+	return schwelle(s, wer) if not s.has(eingeladen(p)) else not s.has(nachgefragt(p))
+
+static func angeboten(id: String) -> String: return "lehrmeister_%s_angeboten" % id   # die Bewährungsprobe ist einmal angeboten
+
+## Bewährungsprobe außerhalb des Kampfs (docs/STORY-LEHRMEISTER-K1.md, Abschnitt dazu; Chef 27.12., Daumen 454514263, 454514266):
+## wartet die Fertigkeit der Probe, die [wer] gibt (texte.json „auftraege“ mit „probe“, werte.json „bewaehrung“), an der Decke, sagt
+## er vor seinem üblichen Text [k1r.bw.<wer>.angebot] mit der Wahl „Ja.“ / „Noch nicht.“. Nach „Noch nicht.“ fragt er nicht von
+## selbst wieder: unter seiner ersten Zeile bleibt ein Knopf mit dem Titel der Probe (nach dem zum Pfad), er führt zum unveränderten
+## Angebot. Stellt er in diesem Gespräch seine Frage zum Pfad ([pfadfrage]), kommt das Angebot erst im nächsten
+static func bewaehrung(wer: String, s: Zustand, bef: Array, sprecher: Dictionary, pfadfrage: bool) -> Array:
+	if s == null or pfadfrage: return bef
+	var j := Auftraege.probe_von(wer)
+	var fs := s.fertigkeiten_stand()
+	if j.is_empty() or fs.is_empty() or s.has("job_" + String(j["id"])) or Auftraege.erledigt(s, j): return bef
+	if not BrsFertigkeit.probe_offen(fs, String(Auftraege.probe_daten(j).get("fertigkeit", ""))): return bef
+	var angebot: Array = [_zeile("k1r.bw.%s.angebot" % wer, sprecher),
+		_knopf("447.4.wahl.ja", [{"art": "flagge", "flagge": "job_" + String(j["id"])}, _zeile("k1r.bw.%s.ja" % wer, sprecher)]),
+		_knopf("447.4.wahl.nein", _variante(s, marke(wer, "nein"), sprecher, pfad(wer)))]
+	if not s.has(angeboten(String(j["id"]))): return [{"art": "flagge", "flagge": angeboten(String(j["id"]))}] + angebot + bef
+	var i := _nach_erster_zeile(bef)
+	if i < 0: return bef
+	if i < bef.size() and String(bef[i]["art"]) == "knopf" and bef[i]["knopf"] == text("447.4.wahl.pfad"): i += 1   # der Knopf zum Pfad zuerst
+	return bef.slice(0, i) + [{"art": "knopf", "knopf": j["titel"], "dann": angebot}] + bef.slice(i)
 
 ## [447.4.karte]: die zweite Zeile unter [wer] im Schalter „Leute“, sobald er eingeladen hat (auch nach „Noch nicht.“); sonst leer
 static func karte(s: Zustand, wer: String) -> Dictionary:
@@ -185,4 +219,14 @@ const ZEILEN := {
 	"447.4.thessa.nein": [["Schade. Mein Laden steht dir trotzdem offen. Meistens.", "Pity. My shop is still open to you. Mostly."], ["Wie du willst. Wer flinke Finger hat, den vergesse ich nicht.", "As you like. I never forget anyone with nimble fingers."], ["Schon gut. Liska erfährt nichts davon, von mir jedenfalls nicht.", "All right. Liska won't hear of it, not from me anyway."]],
 	"447.4.thessa.nachfrage": [["Mein Angebot von neulich gilt noch. Einmal frag ich noch: Schatzjäger?", "My offer from the other day still stands. I'll ask once more: Treasure Hunter?"]],
 	"447.4.thessa.wieder": [["Na? Hast du es dir überlegt?", "Well? Thought it over?"], ["Du willst also reden. Leise, bitte. Schatzjäger, ja oder nein?", "So you want to talk. Quietly, please. Treasure Hunter, yes or no?"], ["Ich wusste, dass du wiederkommst. Also?", "I knew you'd come back. Well?"]],
+}
+## Bewährungsproben außerhalb des Kampfs (Abschnitt dazu in docs/STORY-LEHRMEISTER-K1.md, Zeichen für Zeichen): Angebot und die
+## Zeile nach „Ja.“; Titel, Text fürs Aufgabenbuch und die Sätze beim Abliefern stehen in texte.json „auftraege“
+const PROBEN := {
+	"k1r.bw.morwen.angebot": [["Du bringst mehr Kraut aus dem Wald als die meisten, und weniger davon zertreten. Willst du zeigen, dass das kein Zufall ist? Bring mir 10 Heilkräuter, selbst gepflückt.", "You bring more herbs out of the woods than most, and fewer of them trampled. Want to show that's no accident? Bring me 10 healing herbs, picked by your own hand."]],
+	"k1r.bw.morwen.ja": [["Gut. Die hellgrünen, du kennst sie. Lass die Wurzeln im Boden.", "Good. The light green ones, you know them. Leave the roots in the ground."]],
+	"k1r.bw.osric.angebot": [["Du verbindest deine Wunden selbst, {name}. Ich sehe es an den Knoten. Willst du dich darin beweisen? Lege 5 Verbände an, wenn du verwundet bist, und komm dann zu mir.", "You bind your own wounds, {name}. I can tell by the knots. Do you want to prove yourself in it? Dress your wounds with 5 bandages, then come to me."]],
+	"k1r.bw.osric.ja": [["Gut. Nimm dir Zeit dabei. Eine Wunde verzeiht keine Eile.", "Good. Take your time with it. A wound forgives no haste."]],
+	"k1r.bw.thessa.angebot": [["Du handelst nicht schlecht, {name}. Aber von nicht schlecht wird hier keiner satt. Willst du zeigen, was du kannst? Verkauf 10 Stücke Beute, egal bei wem, und komm wieder.", "You're not bad at trading, {name}. But “not bad” never filled a belly here. Want to show what you can do? Sell 10 pieces of loot, to whoever you like, and come back."]],
+	"k1r.bw.thessa.ja": [["Abgemacht. Und lass dich nicht übers Ohr hauen. Das fällt auf mich zurück.", "Deal. And don't let them fleece you. That reflects on me."]],
 }

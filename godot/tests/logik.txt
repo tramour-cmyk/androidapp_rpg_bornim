@@ -78,6 +78,7 @@ brs_held_834
 bausteine_806
 rueckfrage_526
 rast_557
+speichern_rast_erwachen
 gruppe_mass_557
 abstand_567
 testmenue_470
@@ -134,6 +135,7 @@ beenden_mit_stand
 kamin_501
 laden_4169
 spielstaende_529
+menue_verstoesse
 laden_525
 laden_582
 held_karte_528
@@ -223,6 +225,7 @@ deckung_form
 vorschlag_wirkung
 vor_treffer_typ
 kampf_lesbar
+haltungsbogen_namen
 kerbe_bedienung_9307
 film_kerbe_9307
 hoehlenblatt_7857
@@ -264,6 +267,8 @@ einladung_knoepfe
 worte_hauptmenue
 worte_erschaffung
 worte_held
+erfahrung_nach_sieg
+bewaehrung_ausserhalb
 markt_saetze_43
 uvkugel_wache
 bossmusik_46
@@ -282,6 +287,8 @@ mars_ebene_leck
 flucht_stop_333
 blick_angreifer_333
 rapier_stich_333
+krogg_stamm_333
+krogg_prankenhieb_perfect_test
 koerper_kasten_334
 soeldner_kleid_test
 wirkungen_vfx_test

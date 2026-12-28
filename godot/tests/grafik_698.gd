@@ -12,10 +12,11 @@ func pruefe(was: String, gut: bool, wie := "") -> void:
 
 func _initialize() -> void: _lauf.call_deferred()
 
-func _zeichen(m: Node, w: String) -> Zeichenknopf:
-	for n in m.find_children("*", "Zeichenknopf", true, false):
-		if (n as Zeichenknopf).wort == w and n.is_inside_tree() and not n.is_queued_for_deletion(): return n
-	return null
+# Chef 27.12. (ein Stil für alle Einstellungen): Einstellzeile statt rundem Zeichen; gibt die Angaben der Zeile (wort, wert, tat, …)
+func _zeichen(m: Node, w: String) -> Dictionary:
+	for n in Spielstaende.einstell_zeilen(m):
+		if String(n.get_meta("einstell")["wort"]) == w and n.is_inside_tree(): return n.get_meta("einstell")
+	return {}
 
 func _lauf() -> void:
 	# Hoch ist der Stand vor 698
@@ -82,14 +83,37 @@ func _lauf() -> void:
 	root.add_child(m)
 	m.reiter = "system"; m.baue()
 	for i in 3: await process_frame
-	var zk: Zeichenknopf = _zeichen(m, "Grafik")
-	pruefe("Zeichen Grafik im Systemmenü, Wert Automatisch", zk != null and String(zk.wert) == "Automatisch", str(zk.wert) if zk else "fehlt")
-	var sp: Zeichenknopf = _zeichen(m, "Speichern")
-	pruefe("Grafik in der Reihe von Speichern", zk != null and sp != null and absf(zk.get_global_rect().position.y - sp.get_global_rect().position.y) < 1.0)
-	if zk: zk.tat.call()
-	for i in 2: await process_frame
+	var zk: Dictionary = _zeichen(m, "Grafik")
+	pruefe("Zeile Grafik im Systemmenü, Wert Automatisch", not zk.is_empty() and String(zk.wert) == "Automatisch", str(zk.wert) if not zk.is_empty() else "fehlt")
+	# Chef 27.12.: vier Werte, darum „›“ und eine Auswahlseite statt Weiterschalten; Grafik steht in der Gruppe „Spiel“ unter
+	# „Schwierigkeit“ (vorher: in der Reihe von „Speichern“)
+	var worte: Array = Spielstaende.einstell_zeilen(m).map(func(n): return String(n.get_meta("einstell")["wort"]))
+	pruefe("Grafik in der Gruppe Spiel, nach Sprache und Schwierigkeit", worte.find("Grafik") == worte.find("Sprache") + 2 and String(zk.get("art", "")) == Spielstaende.WEITER, str(worte))
+	if not zk.is_empty(): zk.tat.call()
+	for i in 3: await process_frame
+	pruefe("Antippen schaltet nicht weiter, sondern öffnet die Auswahl", Grafik.wahl == "auto" and m.find_child("GrafikSchirm", true, false) != null)
+	var gs := m.find_child("GrafikSchirm", true, false)
+	if gs:
+		for wz in gs.find_children("*", "PanelContainer", true, false):
+			if String(wz.get_meta("grafik_wahl", "")) != "hoch": continue
+			for druck in [true, false]:
+				var e := InputEventMouseButton.new()
+				e.button_index = MOUSE_BUTTON_LEFT; e.pressed = druck
+				e.position = (wz as Control).size / 2; e.global_position = (wz as Control).global_position + e.position
+				(wz as Control).gui_input.emit(e)
+			break
+		for i in 3: await process_frame
+		pruefe("Auswahl: Hoch gewählt", Grafik.wahl == "hoch", Grafik.wahl)
+		# Gemini 27.12. (c): die schon gewählte Stufe noch einmal antippen lädt nichts neu
+		var nl: bool = Grafik.neu_laden
+		Grafik.neu_laden = false
+		Grafik.waehle(self, "hoch")
+		pruefe("die gewählte Stufe erneut antippen lädt nicht neu", not Grafik.neu_laden and Grafik.wahl == "hoch")
+		Grafik.neu_laden = nl
+		pruefe("Zurück nimmt die Auswahlseite", Zurueck.taste(self))
+		for i in 3: await process_frame
 	zk = _zeichen(m, "Grafik")
-	pruefe("Antippen: Hoch", zk != null and String(zk.wert) == "Hoch" and Grafik.wahl == "hoch")
+	pruefe("nach der Auswahl zeigt die Zeile Hoch", not zk.is_empty() and String(zk.wert) == "Hoch" and Grafik.wahl == "hoch")
 	m.queue_free()
 	Grafik.wahl = "auto"
 

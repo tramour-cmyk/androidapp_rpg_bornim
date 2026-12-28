@@ -83,23 +83,61 @@ func einstellungen() -> void:
 	var d := Spielstaende.schirm(self, t.call("Einstellungen", "Settings"), func(): titel(), 0.0)
 	var v: VBoxContainer = d["inhalt"]
 	var k := klang()
+	# 27.12. (Prüfung der Menüs, Bello 17:49; DESIGN-STIL.md „Grund und Rahmen“): unter jeder Zwischenüberschrift 10 dp, zwischen den
+	# Abschnitten eine schlichte Linie mit je 10 dp davor und danach (vorher klebte die Überschrift am Text, die Linie fehlte)
+	var trenne := func() -> void:
+		v.add_child(Stil.luecke(10))
+		v.add_child(Spielstaende.linie())
+		v.add_child(Stil.luecke(10))
 	if k:
 		v.add_child(Stil.zeile(t.call("Lautstärke", "Volume").to_upper(), 14, Stil.GOLD, 3.0))
+		v.add_child(Stil.luecke(10))
 		for r in [["all", t.call("Gesamt", "Overall"), true], ["music", t.call("Musik", "Music"), false], ["fx", t.call("Effekte und Ortsklang", "Effects and ambience"), true]]:
 			var an_: bool = k.musik_an if r[0] == "music" else (k.effekte_an if r[0] == "fx" else true)
 			v.add_child(Menue.Regler.new(String(r[1]), int(k.lautstaerke[r[0]]) if an_ else 0, t.call("Aus", "Off"),
 				func(w: int): k.stelle(r[0], w), (func(): k.effekt("click", 0.35)) if r[2] else Callable()))
-		v.add_child(Stil.luecke(12))
+		trenne.call()
 	v.add_child(Stil.zeile(t.call("Helligkeit", "Brightness").to_upper(), 14, Stil.GOLD, 3.0))
+	v.add_child(Stil.luecke(10))
 	v.add_child(Menue.Regler.new(t.call("Dunkle Töne", "Shadows"), Helligkeit.lade(), t.call("Aus", "Off"), func(w: int): Helligkeit.setze(w), Callable()))
 	v.add_child(Menue.Probezeichen.new())
 	v.add_child(Stil.txt(t.call("So einstellen, dass das Zeichen gerade noch zu sehen ist. Die Höhle bleibt dunkel.", "Adjust until the sign is barely visible. The cave stays dark."), 13, Spielstaende.ANGABE))
-	v.add_child(Stil.luecke(12))
-	v.add_child(Stil.zeile(t.call("Grafik", "Graphics").to_upper(), 14, Stil.GOLD, 3.0))
-	var gk := [null]
-	gk[0] = Stil.knopf(Grafik.name_wahl(de), func(): Grafik.weiter(get_tree()); (gk[0] as Button).text = Grafik.name_wahl(de).to_upper())
-	v.add_child(gk[0])
-	v.add_child(Stil.txt(t.call(Menue.GRAFIK_SATZ[0], Menue.GRAFIK_SATZ[1]), 13, Spielstaende.ANGABE))
+	# Bello 27.12., 21:56 (Weg A): keine Überschrift „GRAFIK“ über der einen Zeile „Grafik“ (doppelt); die Zeile steht für sich unter
+	# der Trennlinie
+	v.add_child(Stil.luecke(10))
+	# Chef 27.12. („Super Menü. … So an allen Stellen umsetzen.“): dieselbe Einstellzeile wie im Reiter „System“
+	# (Spielstaende.einstell_zeile): links das Zeichen der Grafik, das Wort, rechts die Wahl und „›“; Antippen öffnet die Auswahlseite
+	# (vier Werte), Gedrückthalten (Zeichenknopf.HALTEN) erklärt im Erklärkasten wie dort
+	var seite: Control = d["seite"]
+	var kasten := [null]
+	var zu := func() -> void:
+		if is_instance_valid(kasten[0]): (kasten[0] as Control).queue_free()
+		kasten[0] = null
+	var erklaere := func(name_: String, satz: String) -> void:
+		zu.call()
+		kasten[0] = Menue.erklaer_kasten(name_, satz, zu)
+		seite.add_child(kasten[0])
+		Zurueck.melde(kasten[0], zu)   # erst die Erklärung, dann der Schirm
+		# wie Menue._erklaer_frei (Chef 23.12., Mangel 1): „‹ ZURÜCK“ bleibt frei lesbar, der Kasten rückt darunter oder, passt er dort
+		# nicht auf den Schirm, darüber
+		var f: Control = kasten[0]
+		var spalte: Control = d["spalte"]
+		var rest := spalte.get_node_or_null("Rest")     # Spielstaende.folge_inhalt: der Füller nach der Knopfzeile
+		var fuss := spalte.get_child(rest.get_index() - 1) as Control if rest else null
+		await get_tree().process_frame   # erst gelegt, dann gemessen
+		if not is_instance_valid(f) or fuss == null: return
+		var z := fuss.get_global_rect()
+		var r := f.get_global_rect()
+		if not r.intersects(z): return
+		if z.end.y + r.size.y <= get_viewport_rect().size.y: f.offset_bottom += z.end.y - r.position.y
+		else: f.offset_bottom -= r.end.y - z.position.y
+	var satz: String = t.call(Menue.GRAFIK_SATZ[0], Menue.GRAFIK_SATZ[1])
+	v.add_child(Spielstaende.linie())
+	var zeile := Spielstaende.einstell_zeile(t.call("Grafik", "Graphics"), Grafik.name_wahl(de), Spielstaende.WEITER, func():
+		zu.call()
+		Spielstaende.grafik_schirm(self, satz, func(): seite.queue_free(); einstellungen()), erklaere, satz, "GFX")
+	zeile.name = "GrafikZeile"
+	v.add_child(zeile)     # darunter keine eigene Linie: die Linie über „Zurück“ schließt die Seite
 
 # 1418 (Chef 16.11., 12:40: „aus Versehen kommt man einmal auf zurück und dann beendet sich das Spiel. Das ist mir zu flott“): Rückfrage
 # wie jede andere (Spielstaende.frage), Texte [1419.*] (Homer, STORY-MENUE.md); Zurück und Tippen daneben wie „Abbrechen“ (Rueckfrage).
@@ -641,7 +679,10 @@ func ueber() -> void:
 	v.add_child(Stil.txt(("Schriften" if de else "Fonts") + ": Alegreya, Fondamento – SIL Open Font License 1.1", 13.5, Spielstaende.ANGABE))
 	# 497: Godot Engine (MIT) mit Drittteilen, Wortlaut aus der Engine selbst (Godot-Doku „Complying with licenses“); erst auf Tippen
 	v.add_child(Stil.luecke(6))
-	v.add_child(Stil.txt("Godot Engine – MIT License · godotengine.org/license", 13.5, Spielstaende.ANGABE))
+	# Chef 27.12. (👍 Telegram 454514279): die Netzadresse brach bei großer Handyschrift hinter dem Schrägstrich; jetzt ganz in einer
+	# eigenen Zeile, ohne Trennpunkt davor
+	v.add_child(Stil.txt("Godot Engine – MIT License", 13.5, Spielstaende.ANGABE))
+	v.add_child(Stil.txt("godotengine.org/license", 13.5, Spielstaende.ANGABE))
 	v.add_child(Stil.luecke(6))
 	v.add_child(Stil.txt(HOSKINS_ZEILE, 13.5, Spielstaende.ANGABE))   # 781
 	v.add_child(Stil.luecke(6))

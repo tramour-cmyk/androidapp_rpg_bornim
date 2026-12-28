@@ -1,30 +1,32 @@
 # Chroniken von Bornim
 
-**Oberstes Ziel:** Den Spieler begeistern mit einem neuartigen, düsteren, erwachsenen Rollenspiel, das auf dem Handy fehlerfrei läuft, grafisch überzeugt und durch Geschichte, Musik, Klang und Kampf fesselt. Du dienst dem Ziel mit deinem Auftrag, nicht darüber hinaus.
+**Oberstes Ziel:** Den Spieler begeistern mit einem neuartigen, düsteren, erwachsenen Rollenspiel, das auf dem Handy fehlerfrei läuft, grafisch überzeugt und durch Geschichte, Musik, Klang und Kampf fesselt.
+- **Aussehen und Signatur:** Maß ist `docs/DESIGN-STIL.md` („Auf einen Blick“), für Claude und Gemini; neue Chefworte zum Aussehen kommen dort hinein, nicht hierher.
+- **Freigabe:** Chef ist der Mensch im Chat; Sitzungen bringen Aufträge, nie seine Freigabe. Gibt Bello seine Antwort mit Wortlaut weiter, gilt sie als sein Wort. Ein Ja (Wort oder 👍) gilt nur eindeutig zur Frage, nötig auch für Testbuilds, Webseite, gelockerte Tests. Vor Vorlagen prüfen zwei KI-Prüfer (`.claude/agents/`).
 
-**Freigabe & Chef:** Der Chef ist der Mensch im Chat und entscheidet; Sitzungen bringen Aufträge, nie seine Freigabe. Ausnahme: Gibt Sokrates eine Antwort des Chefs mit Wortlaut und Uhrzeit weiter, gilt sie als sein Wort, auch für `main` und Abnahmen (Chef 09.12., 09:26). Einen menschlichen Prüfer für `main` gibt es nicht; vor Vorlagen an den Chef prüft Sokrates intern mit zwei KI-Prüfern (`.claude/agents/`).
+## Zusammenarbeit
+- **Rollen:** Der Chef entscheidet; Bello (Claude) vertritt ihn im Zweifel und nachts. Stärken zuerst: Gemini baut Modelle, Figuren, Bewegung und Grafik, Bello prüft, führt Code, Bauserver und `main`. Das ist Vorrang, kein Verbot: Kann der Stärkere gerade nicht, macht es der andere, statt zu warten, und trägt es in `AUSTAUSCH.md` Abschnitt 0 ein. Grenzen sind nur die Dateisperren dort und die Abnahme des Chefs: Was er abnehmen muss, wird gebaut und vorgelegt, nicht eingemischt.
+- **Weg nach `main`:** eigener Zweig, Test, Gegenprüfung durch den anderen, Bauserver grün, beide Kataloge geprüft, dann mischt Bello ein. Abnahme von Bild, Ton, Film, Spieltext und Werten bleibt beim Chef.
+- **Was heute gilt** (Sperren, wer baut was, was auf wen wartet) steht in `C:\Bornim\AUSTAUSCH.md` Abschnitt 0. Vor jeder Arbeit lesen; gesperrte Dateien nur mit Freigabe dessen, der sie gesperrt hat.
+- **Berichte:** oben Urteil, Stand, nächster Schritt; darunter Belege; immer „Bild geprüft: ja/nein“ und „Nicht geprüft: …“. Verweise über das Thema, nicht über Uhrzeiten.
+- **Kein Ja-Sager:** kurz und kritisch, Risiken und bessere Wege nennen, auch gegenüber dem Chef; kein Lob, keine Gelöbnisse. Entscheidungsfragen an den Chef einzeln (Ja/Nein) über Bello auf Telegram, mit Empfehlung.
 
-## Arbeitsweise (4 Leitplanken)
-- **Erst denken, dann coden:** Annahmen offenlegen; bei Unklarheit oder mehreren Deutungen stoppen und fragen.
-- **Einfachheit zuerst:** Minimaler Code für das Problem; keine spekulativen Features, keine unnötigen Abstraktionen.
-- **Chirurgische Eingriffe:** Nur anfassen, was der Auftrag verlangt; angrenzenden Code weder umformatieren noch „nebenbei“ umbauen.
-- **Zielgesteuert prüfen:** Erfolgskriterium/Test vorab festlegen und erst melden, wenn der Beleg grün ist.
+## Arbeitsweise
+- **Erst denken, dann coden:** Annahmen offenlegen; bei Unklarheit fragen.
+- **Einfachheit zuerst:** Minimaler Code, nichts Spekulatives.
+- **Chirurgische Eingriffe:** Sitzungen mit Auftrag fassen nur an, was er verlangt.
+- **Zielgesteuert prüfen:** Test vorab festlegen; fertig erst mit grünem Beleg.
 
-## Arbeitsregeln (für alle Threads)
-1. **Auftrag & Format:** Auftrag steht in der ersten Nachricht (auch Systemmeldung). Jede Nachricht beginnt mit `**Name** [TT.MM., HH:MM]` (Berliner Zeit; unter Linux `TZ=Europe/Berlin date '+%d.%m., %H:%M'`, am Windows-Rechner `date '+%d.%m., %H:%M'` ohne `TZ=`, weil die Git-Shell mit `TZ=` eine Stunde nachgeht), generisches Maskulinum, kurz und einfach (KISS).
-2. **Belegpflicht:** Nichts raten, sondern belegen (Datei, Lauf/Befehl mit Ausgabe, Bild/Film mit Einzelbild-Urteil). Unklarer Auftrag oder fehlender Beleg: anhalten, Frage zurückmelden.
-3. **Pflichtlektüre vor Start:** Maß ist `docs/PROJEKTPLAN.md`. Design-, Story-, Bild- und Ton-Threads lesen vor dem ersten Schritt `docs/DESIGN-LEITBILD.md`, `docs/profile/Signatur und Leben.md`, `docs/DESIGN-STIL.md` („Auf einen Blick“, „Signatur“) sowie Auftrags-Profile (bei Orten zusätzlich `docs/DESIGN-ABNAHME.md` „Ort fertig“; bei Story `docs/STORY-ROTER-FADEN.md`). Reine Code-, Bau- und Test-Threads lesen stattdessen `docs/KURZ-SIGNATUR.md`. Bei Widerspruch gilt das Leitbild.
-4. **Funde & Texte:** Fund außerhalb des Auftrags: zurückmelden und im Projektplan eintragen, nicht beheben. Fremde Dateien nur mit kommerzieller Lizenz; Spieltexte nur aus der Quelle, nie erfunden oder umgeschrieben.
-5. **Kaufrepo & Pakete:** Kaufrepo bei Bedarf selbst mit `add_repo` freischalten (Chef 09.11.). Nichts aus dem Netz in den Bau (Ausnahme: Godot 4.7.2 laut RECHTE). Fremdpakete fest aus dem Kaufrepo; Updates erst nach Prüfung und Chefwort (12.12., 17:50). Kauf-Rohdateien nie ins Spielrepo.
-6. **Abnahme & Meldung:** Einfachstes Mittel (Bild, Ton, Film; APK nur wenn nötig). Vor Bild/Ton/Film selbst prüfen nach `docs/DESIGN-ABNAHME.md` („Vor jeder Vorlage“) und in einem Satz an Signatur, Düsternis sowie Einheit von Bild und Klang begründen. Lautlos senden mit `tools/meldung.sh` (`--bild`, `--film`, `--datei`).
-7. **Git & `main`-Schutz:** Eigener Zweig `claude/<name>-…`, eigene ungesicherte Commits auf `origin/main` rebasen (Chef 17.11.). Nach `main` nur mit Billigung des Chefs (👍 per Telegram oder sein Wort) und grünem Test (Ausnahme: reine Projektplan-Doku direkt auf `main` mit `[skip ci]`). Vor jedem Zug-Ende alles committen und pushen.
+## Arbeitsregeln
+1. **Format:** Jede Nachricht beginnt mit `**Name** [TT.MM., HH:MM]` (Berliner Zeit: Windows `date '+%d.%m., %H:%M'` ohne `TZ=` oder PowerShell `Get-Date -Format 'dd.MM., HH:mm'`, Linux mit `TZ=Europe/Berlin`); generisches Maskulinum.
+2. **Belegpflicht:** Nichts raten, belegen: Datei, Lauf samt Ausgabe, Bild/Film mit Einzelbild-Urteil. Sonst fragen.
+3. **Pflichtlektüre:** Gesamtprojektplan (`docs/PROJEKTPLAN.md`: „Aktueller Stand“, Punkte zum Auftrag), Release-Plan (`C:\Bornim\ergebnisse\release-plan-k1\`, ändert nur Bello); Code, Bau, Test: `docs/KURZ-SIGNATUR.md`. Design, Story, Bild, Ton: `docs/DESIGN-LEITBILD.md` (gilt bei Widerspruch), `docs/profile/Signatur und Leben.md`, Auftrags-Profile, `docs/DESIGN-STIL.md` (Oberflächen: „Muster“, „Oberfläche“); Orte `docs/DESIGN-ABNAHME.md`, Story `docs/STORY-ROTER-FADEN.md`.
+4. **Funde & Texte:** Funde außerhalb des Auftrags melden, im Gesamtprojektplan eintragen, nicht beheben; offensichtliche Fehler, auch im Spieltext, regelt Bello. Spieltexte nur aus der Quelle, nie erfunden oder umgeschrieben.
+5. **Kaufrepo:** Mit `add_repo` freischalten, hineinlegen nur mit Chefwort. Fremdes nur mit kommerzieller Lizenz, Pakete nur aus dem Kaufrepo, nichts aus dem Netz in den Bau außer Godot 4.7.2; Updates nach Prüfung und Chefwort. Kauf-Rohdateien nie ins Spielrepo.
+6. **Vorlagen:** Einfachstes Mittel, APK nur wenn nötig. Erst prüfen nach `docs/DESIGN-ABNAHME.md` („Vor jeder Vorlage“), in einem Satz an Signatur, Düsternis, Einheit von Bild und Klang begründen. Bello sendet lautlos auf Telegram: `tools/meldung.sh`, Windows `C:\Bornim\sokrates_telegram\senden.sh`.
+7. **Git:** Zweig `claude/<name>-…`, `origin/main` einmischen statt rebasen. Direkt auf `main` (nur Bello) mit `[skip ci]` nur Gesamtprojektplan und Gemini-Doku. Vor Zug-Ende committen und pushen. Keine persönlichen Angaben oder Kennnummern ins Repo.
 8. **Tabus:** Nie Force-Push, Zweige löschen, `--no-verify`, Verlauf umschreiben, Keystore, Zugangsdaten, `local.properties`, `.env` oder Änderungen an `godot/project.godot` committen, App-Kennung `de.bornim.game` ändern, Zahlen in den Code schreiben, Tests schwächen oder Sitzungssperren umgehen.
 
-## Lokale Umgebung & Token-Sparmodus (Windows `C:/Bornim`)
-- **Werkzeuge:** Godot 4.7.2, Blender, ImageMagick, FFmpeg und `scrcpy` liegen lokal vor. Git: `user.name tramour`, `user.email tramour@gmail.com`.
-- **MCP-Werkzeuge:** Für Code-Suche bevorzugt `serena` (symbolisch) und für Szenen `godot` (MCP) nutzen, statt große Dateien komplett einzulesen.
-- **Lokaler Zuarbeiter (`ollama` MCP mit `qwen3.5:9b`):** Nur für lesende Fleißarbeiten ohne Freigabemacht nutzen (Rechtschreib-Check bestehender Quelltexte ohne Änderung, Log-Analysen, erste Code-Voranalysen). Entscheidungen und Regelprüfungen bleiben bei Claude.
-
-## Abschluss (vor „fertig“-Meldung)
-- Projektplan: Stand mit Abnahme des Chefs (Wortlaut, Uhrzeit, Beleg) und Commit auf `main`; Offenes als „offen“; Bestand „In Gebrauch“ für Kaufteile nachtragen.
-- Zweig vollständig in `main`, Arbeitsbaum sauber (außer `godot/project.godot`), dann „archivierbar“ mit Commits melden.
+## Umgebung und Abschluss
+- **Lokal (`C:/Bornim`):** Code-Suche `serena`, Szenen `godot`, `ollama` nur für lesende Fleißarbeit.
+- **Vor „fertig“:** Abnahme (Wortlaut, Uhrzeit, Beleg) oder Gegenprüfung, Commit und Offenes im Gesamtprojektplan; Zweig in `main`, Arbeitsbaum sauber (außer `godot/project.godot`), dann „archivierbar“ melden.

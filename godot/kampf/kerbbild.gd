@@ -55,6 +55,13 @@ var gemerkt := {}         # Kennung -> Haltung, die der Spieler zuletzt gewählt
 var fuer := ""
 var _start := ["", false, null]     # Haltung, gewählt, gemerkte Wahl zu Beginn des Zugs (Abbrechen)
 var symbol_rects := {}    # Zeichen -> Rect2 des Daumenmenüs in diesem Bild
+var name_rects := {}      # Zeichen -> Rect2 seines Namens darunter
+var zeichen_rects := {}   # Zeichen -> Rect2 des Zeichens in seinem Kreis
+var zeichen_rahmen := Rect2()     # Rahmen um die Linien und Flächen des zuletzt gezeichneten Zeichens
+var menue_frei := Rect2()        # das freie Bild für den Bogen: unter der Leiste der Züge, über dem Feld
+var menue_huelle := Rect2()      # Rahmen um alle Kreise (mit ihrem Rand) und Namen des Bogens
+var menue_seite := 1.0           # der Bogen steht rechts (1) oder links (−1) vom Helden
+var menue_folge: Array[String] = []     # was der Bogen in diesem Bild der Reihe nach zeichnet („kreis:<Zeichen>“, „name:<Zeichen>“)
 var blitze: Array = []    # [Kennung, Platz, Beginn]: Antwort
 var verstreichen: Array = []   # [Kennung, Platz, Beginn, Zahl der Plätze]
 var ziehen: Array = []    # [Kennung, Platz, Beginn]
@@ -567,6 +574,10 @@ func _zeichen(art: String, c: Vector2, r: float, col: Color, rand: bool, flaeche
 		ZURUECK:     # Zurückweichen: Fußspur mit Pfeil nach unten (nach hinten, zum Spieler)
 			pts.append([PackedVector2Array([c + Vector2(0, -r), c + Vector2(0, r * 0.7)]), false])
 			pts.append([PackedVector2Array([c + Vector2(-r * 0.55, r * 0.15), c + Vector2(0, r), c + Vector2(r * 0.55, r * 0.15)]), true])
+	zeichen_rahmen = Rect2(c, Vector2.ZERO)
+	for pl in pts:
+		for q: Vector2 in pl[0]:     # eine Linie reicht um ihre halbe Breite über ihre Punkte hinaus, eine Fläche nicht
+			zeichen_rahmen = zeichen_rahmen.merge(Rect2(q, Vector2.ZERO).grow(0.0 if pl[1] else w * 0.5))
 	for pl in pts:
 		var line: PackedVector2Array = pl[0]
 		if pl[1]:
@@ -584,32 +595,68 @@ func _zeichen(art: String, c: Vector2, r: float, col: Color, rand: bool, flaeche
 ## Seite hin, im Bild wie in der Draufsicht, und jede Wahl füllt die Kerben unten in der Leiste (kampf_ui _kerbholz); Abbrechen und
 ## Bestätigen gibt es nur dort (Chef 18:17). Je Zeichen darunter je Kerbe eine kleine Kerbe, darunter sein Name.
 func _menue(sr: Rect2, f) -> void:
+	name_rects.clear()
+	zeichen_rects.clear()
+	menue_folge.clear()
+	menue_huelle = Rect2()
 	if not offen:
 		return
 	var dp: float = ui.dp
-	var unten := minf(sr.end.y, ui.overlay.get_viewport_rect().size.y - ui.panel_height()) - 30 * dp
+	var luft: float = 30 * dp     # so weit bleibt die Mitte eines Kreises vom Rand des freien Bilds
+	var oben := maxf(sr.position.y, ui.oben_frei())
+	menue_frei = Rect2(sr.position.x, oben, sr.size.x, minf(sr.end.y, ui.overlay.get_viewport_rect().size.y - ui.panel_height()) - oben)
 	var mm: Array = _mitte_mass(f)
 	var c0: Vector2 = mm[0] if mm[0] != Vector2.INF else sr.get_center()
 	var seite := 1.0 if c0.x <= sr.get_center().x else -1.0     # zur Seite mit mehr Platz
+	menue_seite = seite
 	var rest: int = _rest(f)
 	var arten: Array = [_m().gk.haltungen(f)[0], Kerbe.WEHR, NACH, ZURUECK]
 	var winkel := [-60.0, -15.0, 30.0, 75.0]     # Bogen um den Helden, von oben nach unten
-	var oben := maxf(sr.position.y, ui.oben_frei()) + 30 * dp
+	# Bello 28.12., 00:50 (Gegenprüfung Gemini): mit großer Schrift wächst der Namenskasten in das Zeichen des Nachbarn. Der Bogen
+	# wächst darum mit der Schrift des Handys; bei Schrift 1,0 und kleiner bleibt er, wie er abgenommen ist. Runde 2 (28.12.,
+	# 01:50): er wächst nur so weit, wie er von oben bis unten ins freie Bild passt (oberster Kreis mit Rand, unterster Name)
+	var hoch: float = sin(deg_to_rad(float(winkel[-1]))) - sin(deg_to_rad(float(winkel[0])))
+	var passt: float = (menue_frei.size.y - luft - _name_feld(arten[-1], Vector2.ZERO).end.y) / hoch
+	var weite: float = maxf(MENUE_DP * dp, minf(MENUE_DP * dp * Stil.schriftfaktor, passt))
+	# Runde 2: nicht jeder Kreis einzeln an den Rand geklemmt (sie rückten zusammen, der Name deckte das Zeichen des Nachbarn zu),
+	# der ganze Bogen rückt ins freie Bild; reicht der Platz nicht, gilt oben vor unten und die Seite des Helden vor der anderen
+	var mitten: Array[Vector2] = []
+	for j in arten.size():
+		var a := deg_to_rad(float(winkel[j]))
+		var c := c0 + Vector2(cos(a) * seite, sin(a)) * weite
+		mitten.append(c)
+		var feld := Rect2(c - Vector2(luft, luft), Vector2(luft, luft) * 2.0).merge(_name_feld(arten[j], c))
+		menue_huelle = feld if j == 0 else menue_huelle.merge(feld)
+	var versatz := Vector2.ZERO
+	if menue_huelle.end.y > menue_frei.end.y:
+		versatz.y = menue_frei.end.y - menue_huelle.end.y
+	if menue_huelle.position.y + versatz.y < menue_frei.position.y:
+		versatz.y = menue_frei.position.y - menue_huelle.position.y
+	if seite > 0:
+		versatz.x = minf(0.0, menue_frei.end.x - menue_huelle.end.x)
+		versatz.x = maxf(versatz.x, menue_frei.position.x - menue_huelle.position.x)
+	else:
+		versatz.x = maxf(0.0, menue_frei.position.x - menue_huelle.position.x)
+		versatz.x = minf(versatz.x, menue_frei.end.x - menue_huelle.end.x)
+	menue_huelle.position += versatz
+	var namen: Array = []     # [Zeichen, Mitte, an]: die Namen kommen nach allen Kreisen
 	for j in arten.size():
 		var art: String = arten[j]
-		var a := deg_to_rad(float(winkel[j]))
-		var c := c0 + Vector2(cos(a) * seite, sin(a)) * MENUE_DP * dp
-		c.x = clampf(c.x, sr.position.x + 30 * dp, sr.end.x - 30 * dp)
-		c.y = clampf(c.y, oben, unten)
+		var c: Vector2 = mitten[j] + versatz
 		var zahl := (zurueck + (_loesen_kerben(f) if zurueck > 0 else 0)) if art == ZURUECK \
 				else (mini(nach, rest) if art == NACH else (rest - mini(nach, rest) if art == haltung else 0))
 		var an := zahl > 0
+		menue_folge.append("kreis:" + art)
 		ui.overlay.draw_circle(c, 24 * dp, Color(0, 0, 0, 0.82))
 		ui.overlay.draw_arc(c, 24 * dp, 0, TAU, 48, ZEICHEN if an else RAND, (2.0 if an else 1.2) * dp, true)
 		_zeichen(art, c - Vector2(0, 3 * dp), 9.5 * dp, ZEICHEN if an else ZEICHEN_MATT, false)
+		zeichen_rects[art] = zeichen_rahmen
 		# Chef 15.12., 09:45 („1 Nur unten“): keine kleinen Kerben mehr unter dem Zeichen; gewählt zeigt der helle Ring, die Kerben unten
 		symbol_rects[art] = Rect2(c - Vector2(26, 26) * dp, Vector2(52, 52) * dp)
-		_name_am_zeichen(art, c, an)
+		namen.append([art, c, an])
+	# Chef 27.12. (Weg A): die Namen zuletzt, über dem Rand des Nachbarkreises; vorher deckte der nächste Kreis das Wortende zu
+	for n: Array in namen:
+		_name_am_zeichen(n[0], n[1], n[2])
 
 
 const MENUE_DP := 90.0     # Abstand der Zeichen von der Mitte des Helden (Bedienmaß wie FINGER_DP, keine Spielzahl)
@@ -622,10 +669,20 @@ func _name_am_zeichen(art: String, c: Vector2, an: bool) -> void:
 		return
 	var dp: float = ui.dp
 	var fs: int = ui.sp(12)
-	var w: float = ui.font.get_string_size(wort, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	var r := Rect2(c.x - w * 0.5 - 5 * dp, c.y + 25 * dp, w + 10 * dp, fs * 1.35)
+	var r := _name_feld(art, c)
+	name_rects[art] = r
+	menue_folge.append("name:" + art)
 	ui.overlay.draw_rect(r, Color(0, 0, 0, 0.82))
 	ui.overlay.draw_string(ui.font, Vector2(r.position.x + 5 * dp, r.position.y + fs * 1.0), wort, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ZEICHEN if an else ZEICHEN_MATT)
+
+
+## der Kasten des Namens unter dem Zeichen [art] mit der Mitte [c]
+func _name_feld(art: String, c: Vector2) -> Rect2:
+	var wort := text("name." + ("vertiefen" if art == NACH else art))
+	var dp: float = ui.dp
+	var fs: int = ui.sp(12)
+	var w: float = ui.font.get_string_size(wort, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	return Rect2(c.x - w * 0.5 - 5 * dp, c.y + 25 * dp, w + 10 * dp, fs * 1.35)
 
 
 # ---------------------------------------------------------------- Kerbholz in der Leiste (Chef 14.12., 18:15–18:26)
@@ -842,12 +899,23 @@ func _vorschau(f) -> void:
 					weiter = true
 			# Kampfkamera im eigenen Zug (Chef 25.12., 10:21): die nähere Linse rückt Figuren unter das Daumenmenü; die Ziffer weicht
 			# auch dessen Zeichen nach oben aus (kampf_lesbar: der lange Druck auf die Ziffer träfe sonst das Zeichen)
-			for art: Variant in symbol_rects:
-				var zr: Rect2 = symbol_rects[art]
+			# und den Namen darunter (28.12.: mit großer Schrift ist der Bogen weiter, die Ziffer fiel auf „Gegenschlag“)
+			for zr: Rect2 in symbol_rects.values() + name_rects.values():
 				if zr.grow(1.0 * ui.dp).intersects(feld):
 					feld.position.y = zr.position.y - feld.size.y - 2.0 * ui.dp
 					weiter = true
-		at.y = feld.position.y + fs * 0.85
+		# Runde 2 (28.12., 01:50): die Ziffer bleibt im freien Bild. Ist über dem Bogen kein Platz, steht sie auf ihrer Höhe neben
+		# ihm, auf der Seite des Helden, unter schon gesetzten Ziffern
+		if menue_huelle.has_area() and feld.position.y < menue_frei.position.y:
+			feld.position.y = maxf(at.y - fs * 0.85, menue_frei.position.y)
+			feld.position.x = menue_huelle.position.x - feld.size.x - 2.0 * ui.dp if menue_seite > 0 else menue_huelle.end.x + 2.0 * ui.dp
+			for r: Rect2 in ziffer_rects:
+				if r.grow(1.0 * ui.dp).intersects(feld):
+					feld.position.y = r.end.y + 2.0 * ui.dp
+		if menue_frei.has_area():
+			feld.position.x = clampf(feld.position.x, menue_frei.position.x, menue_frei.end.x - feld.size.x)
+			feld.position.y = clampf(feld.position.y, menue_frei.position.y, menue_frei.end.y - feld.size.y)
+		at = Vector2(feld.position.x + 4 * ui.dp, feld.position.y + fs * 0.85)
 		ziffer_rects.append(feld)
 		ui.overlay.draw_rect(feld, Color(0, 0, 0, 0.55))
 		ui.overlay.draw_string(ui.font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ZIFFER)

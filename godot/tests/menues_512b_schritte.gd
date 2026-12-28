@@ -412,8 +412,8 @@ func spielermenue() -> void:
 	await host.knips("47_system_unten")
 	m.rolle.scroll_vertical = 0
 	await frames(2)
-	for zk in m.inhalt.find_children("*", "Zeichenknopf", true, false):
-		if (zk as Zeichenknopf).wort == "Tempo": (zk as Zeichenknopf).lang.call(zk.wort, zk.erklaerung)
+	for zk in Spielstaende.einstell_zeilen(m.inhalt).map(func(n): return n.get_meta("einstell")):   # Chef 27.12. (ein Stil): Einstellzeilen statt runder Zeichen
+		if zk.wort == "Tempo": zk.lang.call(zk.wort, zk.erklaerung)
 	await frames(3)
 	await host.knips("48_system_erklaerung")
 	m.schliesse_erklaerung()
