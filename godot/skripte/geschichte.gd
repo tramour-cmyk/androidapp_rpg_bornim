@@ -137,7 +137,7 @@ static func gespraech(id: String, s: Zustand) -> Array:
 				k.variante(s, "504.rowena.held", rowena, [["Dein Bier geht heute aufs Haus, {name}. Trink. Ob es was zu feiern gibt, weiß ich noch nicht.", "Your beer's on the house today, {name}. Drink. Whether there's anything to celebrate, I don't know yet."]])
 				counter(k, s)
 		"borin":
-			k.variante(s, "504.borin", borin, [["Hrmpf. Ein Zwerg weiß so etwas: Skelette hassen Wuchtwaffen!", "Hrmph. A dwarf knows these things: skeletons hate bludgeoning weapons!"], ["Streitkolben, Hammer, sogar ein Stab – das zerschmettert ihre Knochen. Und heiliges Licht verbrennt alles Untote.", "Mace, hammer, even a staff will shatter their bones. And holy light burns all undead."]])
+			k.variante(s, "504.borin", borin, [["Hrmpf. Ein Zwerg weiß so etwas: Skelette hassen Wuchtwaffen!", "Hrmph. A dwarf knows these things: skeletons hate blunt weapons!"], ["Streitkolben, Hammer, sogar ein Stab – das zerschmettert ihre Knochen. Und heiliges Licht verbrennt alles Untote.", "Mace, hammer, even a staff will shatter their bones. And holy light burns all undead."]])
 			k.knopf(BORIN_REP["antwort"], [{"art": "reparatur", "wer": "borin"}])   # 3.5: Borin repariert am Tisch
 		"thessa":
 			k.variante(s, "504.thessa.gruss", thessa, [["Willkommen in Thessas Kramladen! Was darf's sein?", "Welcome to Thessa's General Store! What can I get you?"]])
@@ -632,7 +632,7 @@ static func elder_talk(k: Skript, s: Zustand) -> void:
 		k.variante(s, "504.aldric.unterwegs", aldric, [["Die Blutzahnhöhle liegt am Nordende des Flüsterwalds. Sei vorsichtig, {name}.", "The Bloodfang Cave lies at the northern end of the Whisperwood. Be careful, {name}."], ["Wenn du verletzt bist, geh zu Bruder Osric in den Tempel. Und Thessa hat im Kramladen, was man im Wald braucht.", "If you're hurt, go to Brother Osric at the temple. And at her general store, Thessa has what you need for the woods."]])
 
 static func grak_talk(k: Skript, s: Zustand) -> void:
-	k.variante(s, "504.grak", grak, [["Ein Menschlein? In MEINER Halle?", "A little human? In MY hall?"], ["Der Prophet zahlt in Gold für jede Seele, die ich ihm bringe. Die Priesterin gehört schon ihm.", "The Prophet pays in gold for every soul I bring him. The priestess already belongs to him."], ["Und du wirst die nächste sein!", "And you'll be next!"]])
+	k.variante(s, "504.grak", grak, [["Ein Wicht? In MEINER Halle?", "A little wretch? In MY hall?"], ["Der Prophet zahlt in Gold für jede Seele, die ich ihm bringe. Die Priesterin gehört schon ihm.", "The Prophet pays in gold for every soul I bring him. The priestess already belongs to him."], ["Und deine ist die nächste!", "And you'll be next!"]])
 	k.fight("hobgoblin_captain", GRAK_DEFEATED)
 	k.say(grak, "Unmöglich … der Prophet … wird euch … alle …", "Impossible… the Prophet… will… all of you…")
 	k.narrate("Grak bricht zusammen. Bei ihm findest du das Sonnenamulett und einen versiegelten Brief.", "Grak collapses. On him you find the Sun Amulet and a sealed letter.")
@@ -656,9 +656,9 @@ static func camp_lines(k: Skript, s: Zustand) -> void:
 	# [68.lyra.1]
 	k.say(lyra, "Ich verdanke dir mein Leben, {name}. Und Bornim sein Licht.", "I owe you my life, {name}. And Bornim its light.")
 	# [68.lyra.2]
-	k.say(lyra, "Graks Leute sprachen von einem Lager im Süden. Dort brachten sie, wen sie nicht selbst behalten wollten.", "Grak's men spoke of a camp in the south. That is where they took those they did not want to keep themselves.")
+	k.say(lyra, "Graks Leute sprachen von einem Lager im Süden. Dorthin brachten sie, wen sie nicht selbst behalten wollten.", "Grak's men spoke of a camp in the south. That is where they took those they did not want to keep themselves.")
 	# [68.lyra.3]
-	k.say(lyra, "Ich weiß nicht, was er von mir will. Aber ich träume seit Wochen von grauer Asche.", "I do not know what he wants from me. But for weeks I have dreamed of gray ash.")
+	k.say(lyra, "Ich weiß nicht, was der Prophet von mir will. Aber ich träume seit Wochen von grauer Asche.", "I do not know what the Prophet wants from me. But for weeks I have dreamed of gray ash.")
 	k.flag(CAMP_TOLD)
 
 static func temple_morning(k: Skript, s: Zustand) -> void:

@@ -454,7 +454,7 @@ func _sonder() -> void:
 	ok("9", blut > 3 and blut < 25, "Blutung bei etwa 30 %% der Treffer (%d von 40)" % blut)
 	var lahm := _wunden("PARALYZE", "STUN")
 	var elf := _wunden("PARALYZE", "STUN", "Elf")
-	ok("9", lahm > 0 and elf == 0, "Lähmung beim Treffer (%d von 40), Elfen nie (%d)" % [lahm, elf])
+	ok("9", lahm > 0 and elf > 0, "Lähmung beim Treffer (%d von 40), auch Elfen (%d; Chef 28.12.)" % [lahm, elf])
 
 
 # ---------------------------------------------------------------- Eröffnung (17, 23)

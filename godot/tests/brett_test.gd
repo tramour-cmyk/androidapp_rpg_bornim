@@ -151,7 +151,7 @@ func _lauf() -> void:
 	pruefe("Ruf gespeichert", rund.gehoert, y.gehoert)
 	var lp := Leute.new(Karte.lade("village"), {"id": "probe", "x": 20, "y": 13}, null)
 	lp.rufe(true)
-	pruefe("Ruf Zeichen", [lp.ruf_zeichen != null and lp.ruf_zeichen.visible, lp.ruf_zeichen.text, is_equal_approx(lp.ruf_zeichen.position.y, 1.75 + 0.35)], [true, "!", true])
+	pruefe("Ruf Zeichen", [lp.ruf_zeichen != null and lp.ruf_zeichen.visible, lp.ruf_zeichen.text, is_equal_approx(lp.ruf_zeichen.position.y, 1.75 + 0.62)], [true, "!", true])
 	lp.rufe(false)
 	pruefe("Ruf aus", lp.ruf_zeichen.visible, false)
 	lp.free()

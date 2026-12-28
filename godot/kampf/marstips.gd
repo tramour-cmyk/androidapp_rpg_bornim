@@ -6,7 +6,7 @@ extends RefCounted
 const ATTACK := ["Ein Schlag oder Schuss mit der Waffe. Nahkampf erreicht nur die vordere Reihe, solange dort jemand steht, und hat von hinten an einem Freund vorbei Ungunst, außer mit Stangenwaffen. Bogen und Armbrust haben Ungunst auf die vordere Reihe, wenn du vorn stehst und ein Freund neben dir; allein vorn schießt du frei.",
 	"One blow or shot with your weapon. Melee reaches only the front row while anyone stands there, and from the back past a friend it is at disfavor, except with polearms. Bows and crossbows are at disfavor against the front row when you stand in front with a friend beside you; alone in front you shoot freely."]
 const SKILLS := ["Zauber und Kampfhandlungen, die deine Fertigkeiten dir geben. Zauber kosten Mana; manches geht nur einmal je Kampf oder erst nach dem Langen Ausruhen wieder.",
-	"Spells and combat moves your skills give you. Spells cost mana; some work only once per battle or not again until a Long Rest."]
+	"Spells and combat moves your skills give you. Spells cost mana; some work only once per battle or not again until a Long Repose."]
 const BAG := ["Ein Heiltrank aus dem gemeinsamen Vorrat, für dich oder einen Freund. Kostet den Zug.",
 	"A healing potion from the shared stock, for you or a friend. Costs your turn."]
 const PLACE := ["In die andere Reihe gehen (steht dort ein Freund, tauscht ihr) oder die Waffe wechseln, oder beides zugleich. Hinten bist du gedeckt, solange vorn ein Freund steht. Ein halber Zug: danach bleibt noch ein Schlag.",
@@ -52,8 +52,8 @@ const INTENTS := {
 		"Circle: every wolf bites the same figure at once. Counter: any hit on the wolf that calls it, however light, foils the circle."],     # [986.circle.tip],
 	"venom": ["Gift sammeln: der nächste Biss macht weit mehr Schaden, ohne Ring. Hilft: vorher ein Fünftel ihres Lebens, dann versiegt das Gift; sonst Wehr.",
 		"Gather venom: the next bite deals far more damage, without a ring. Counter: a fifth of her life first and the venom dries up; otherwise Guard."],
-	"web": ["Netz werfen: trifft es, verliert die Figur ihren nächsten Zug. Hilft: den Ring perfekt treffen; Wehr gibt ihr Ungunst.",
-		"Throw web: if it hits, the figure loses its next turn. Counter: meet the ring perfectly; Guard puts her at disfavor."],
+	"web": ["Netz werfen: trifft es, zieht es die Figur zur Spinne heran, und ihr nächster Zug hat eine Kerbe weniger. Hilft: den Ring perfekt treffen; Wehr gibt ihr Ungunst.",
+		"Throw web: if it hits, it drags the figure toward the spider, and the figure's next turn is one notch short. Counter: meet the ring perfectly; Guard puts her at disfavor."],
 	# Jena 16.12. (Chef 10:45 „130 ja“): [jena.ansage.aim] ersetzt [870.14.ansage.aim] (Ducken gab es nur im alten Kampf); „shot“ neu [jena.ansage.shot]
 	"aim": ["Anlegen: ein Schuss, härter als sonst, mit Ring. Hilft: Deckung zwischen ihm und der Figur senkt seine Aussicht; ist die Deckung so hoch wie die Figur, erreicht er sie nicht. Sonst Wehr oder den Ring treffen.",
 		"Take aim: a shot harder than usual, with a ring. Counter: cover between him and the figure lowers his chance; if the cover is as tall as the figure, he cannot reach it. Otherwise Guard or meet the ring."],

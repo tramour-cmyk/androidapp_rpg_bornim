@@ -3,6 +3,7 @@
 # Held FIGHTER und Söldner CLERIC (wie wolf_mess_438), Autopilot, SPIEL_S Spielzeit, Handyformat 1080 × 2340. Je Bild jede sichtbare,
 # nicht gefallene Figur: wie weit ihre Kapseln (figur.kapseln, mit Dicke) über den Rand der Szene ragen, gemessen wie wolf_mess_438
 # „Bildrand“ (kampfort.screen_of, scene_rect, links, rechts, oben). Exit 0 = keine Figur in keinem Bild mehr als RAUS_PX draußen.
+# Ein Kampf ohne ein einziges gemessenes Bild ist ein Fehler (Bello 28.12.).
 # Aufruf: godot --headless --path godot --fixed-fps 30 -s res://tests/rand_2071.gd   (RAND=WOLVES,RATS nur diese)
 extends SceneTree
 
@@ -78,6 +79,8 @@ func _kampf(foe: String) -> void:
 	var raus := {}     # Kennung -> [Bilder draußen, weitestes px, erstes Bild]
 	var ids := {}
 	var bild := 0
+	var gesehen := 0      # alle Bilder des Kampfs, auch der Leerlauf der Regeln
+	var gemessen := 0     # Bilder, in denen die Kamera stand und der Rand geprüft wurde
 	var leer_ab := -1
 	var bilder := int(SPIEL_S * 30.0 / ZEIT)
 	while bild < bilder and mars.outcome == "ONGOING":
@@ -103,8 +106,10 @@ func _kampf(foe: String) -> void:
 				kf.go_on()
 		# Chef 14.12., 20:11 (Karte „Tests folgen der Kamera“): während die Kampfkamera fährt, misst kein Test den Rand;
 		# steht sie nah, zählen nur Handelnder und Ziel (kf.fokus); steht sie weit, gilt alles wie bisher
+		gesehen += 1
 		if bool(kf.get("kamera_faehrt")):
 			continue
+		gemessen += 1
 		var nah: Array = kf.get("fokus") if kf.get("fokus") != null else []
 		var sr: Rect2 = kf.scene_rect()
 		for key in kf.figures:
@@ -142,7 +147,11 @@ func _kampf(foe: String) -> void:
 		var e: Array = raus[id]
 		print("FEHLER 2071 %s/%s: ab Bild %d (%.1f s), %d Bilder draußen, bis %.0f px" % [foe, id, e[2], e[2] * ZEIT / 30.0, e[0], e[1]])
 		fehler += 1
-	print("RAND2071 %s: %.1f s, %s, %d Figuren, %d draußen" % [foe, bild * ZEIT / 30.0, mars.outcome, ids.size(), raus.size()])
+	# Bello 28.12.: ein Kampf, in dem kein Bild gemessen wurde (die Kamera meldet nie „steht“), beweist nichts und ist ein Fehler
+	if gemessen == 0 or ids.is_empty():
+		print("FEHLER 2071 %s: nichts gemessen, die Kamera stand in keinem von %d Bildern" % [foe, gesehen])
+		fehler += 1
+	print("RAND2071 %s: %.1f s, %s, %d Figuren, %d draußen, %d von %d Bildern gemessen" % [foe, bild * ZEIT / 30.0, mars.outcome, ids.size(), raus.size(), gemessen, gesehen])
 	p.queue_free()
 	if is_instance_valid(kf):
 		kf.queue_free()

@@ -261,12 +261,12 @@ Gebilligt (Chef 25.10., 23:33, 348.11 b): übrige Monster aus Kapitel 1. Für al
 4. **Farbe und Ausrüstung:** Haut wie der Goblin; drei Kits am Umriss verschieden: rußschwarze Robe; Fellumhang; beides.
 5. **Haltung:** Stab aufgestellt, die freie Hand mit gekrümmten Fingern vorgestreckt.
 
-**Kobold**
-1. **Größe:** 72–88 cm, reicht dem Helden bis knapp unter die Hüfte.
-2. **Umriss:** großer Kopf, sehr kurze Beine, große Hände und Füße, dicker Schwanz bis zum Boden.
-3. **Merkmal:** Kopf wie ein kleiner Drache: lange Schnauze, offener Kiefer mit Nadelzähnen, zwei Hörner nach hinten, Kragen hinter dem Kiefer, Stachelkamm, Schlitzaugen (gedämpft orange, nicht grell).
-4. **Farbe und Ausrüstung:** Schuppen rostrot, ocker, ziegel- oder umbrabraun, heller Bauch; drei Kits: Speer und Lederkappe; Speer und Schild aus Brettern; Dolch und Fellumhang.
-5. **Haltung:** tiefer geduckt als der Goblin, Schnauze vorgestreckt.
+**Kobold** (nach der Sage, gekaufter Körper; Chef 10.12., 14:23 und 21:48; Maße und Farben aus `tools/blender348/kobold_gestalt.py` `KITS`)
+1. **Größe:** 78–89 cm, reicht dem Helden bis knapp unter die Hüfte.
+2. **Umriss:** großer Kopf, kurze Beine, lange Arme, große Hände; kein Schwanz.
+3. **Merkmal:** altes, hageres Menschengesicht mit großer Nase und großen Ohren, Bart (je Kit Vollbart, Backenbart oder Schnurrbart); Augen bernstein mit Schlitz, matt.
+4. **Farbe und Ausrüstung:** Haut steingrau bis oliv, Bart grau bis graubraun, dunkle, zerlumpte Bauerntracht; drei Kits: Speer und Kapuze; Speer und Schild, Haarkranz; Dolch, kahler Kopf (Kennung `fell`).
+5. **Haltung:** gebückt, je Kit verschieden stark.
 
 **Skelett**
 1. **Größe:** 160–185 cm, etwa wie der Held.

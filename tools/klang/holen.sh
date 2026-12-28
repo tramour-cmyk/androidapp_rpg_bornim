@@ -110,3 +110,5 @@ f=fs_394178.mp3; [ -s "$f" ] || { curl -sSfL -m 120 -A "Mozilla/5.0" -o "$f" "ht
 f=fs_449926.mp3; [ -s "$f" ] || { curl -sSfL -m 120 -A "Mozilla/5.0" -o "$f" "https://cdn.freesound.org/previews/449/449926_1227830-hq.mp3"; sleep 3; }
 for n in 1476 1478; do get "https://bigsoundbank.com/UPLOAD/mp3/$n.mp3" "bsb_$n.mp3"; done
 for f in cat_mewfood.wav cat_mewpurr.wav; do get "$O/$f" "$f"; done
+# Krähenrufe (kraehen.py, Chef 28.12.2026): Rabenkrähe nah 3461–3463, fern 3464, 3465 und zwei Krähen 0956 (BigSoundBank, CC0)
+for n in 3461 3462 3463 3464 3465 0956; do get "https://bigsoundbank.com/UPLOAD/flac/$n.flac" "bsb_$n.flac"; done

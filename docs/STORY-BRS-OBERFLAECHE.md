@@ -16,11 +16,11 @@ Entfallen mit `erschaffung.gd`, `heldwerte.gd` und den Klassen (Schritt 4), ohne
 ## Rast „rast“
 
 - `short`: Kurze Erholung · 2 Stunden / Short Respite · 2 hours
-- `long`: Langes Ausruhen · 9 Stunden / Long Rest · 9 hours
+- `long`: Langes Ausruhen · 9 Stunden / Long Repose · 9 hours
 - `shortDoes` (1038 R1, Homer 12.11., 1047): Ausdauer voll, kein Leben zurück / Full stamina, no life back
-- `longDoes`: Leben, Mana und Ausdauer voll, Zustände geheilt / Life, mana and stamina full, conditions cured
-- `longDone`: Das Lange Ausruhen hattest du heute schon. / You have already had your Long Rest today.
-- `roomDoes`: Ein Bett oben unter dem Dach: Langes Ausruhen / A bed upstairs under the roof: Long Rest
+- `longDoes`: Leben, Mana und Ausdauer voll, Zustände geheilt / Life, mana and stamina full, afflictions cured
+- `longDone`: Das Lange Ausruhen hattest du heute schon. / You have already had your Long Repose today.
+- `roomDoes`: Ein Bett oben unter dem Dach: Langes Ausruhen / A bed upstairs under the roof: Long Repose
 - `hourGone`: Zwei Stunden vergehen. / Two hours pass. · `hoursGone`: Neun Stunden vergehen. / Nine hours pass.
 - `shortRested` (1038 R1, ohne `{0}`): Zwei Stunden Ruhe. Die Ausdauer ist voll. / Two hours of rest. Your stamina is full.
 - `longRested`: Neun Stunden Schlaf. Leben, Mana und Ausdauer sind voll. / Nine hours of sleep. Life, mana and stamina are full.
@@ -38,7 +38,7 @@ Texte ohne Würfel (Wirkung und Zahl stehen in den Regelwerten und in der Meldun
 - `potion` (955, Chef 11.11., 13:55; statt „Ein klassischer roter Heiltrank …“): Rot, mit einem Geschmack nach Eisen; schließt kleine Wunden. Wirkt sofort, auch im Kampf. / EN: Red, with a taste of iron; it closes small wounds. Works at once, even in battle.
 - `greater_potion`: „Doppelt so stark wie …“ → Stärker als der einfache Heiltrank. Wirkt sofort, auch im Kampf. / EN: Stronger than the plain healing potion. Works at once, even in battle. (Homer 11.11., 955: in den Kampf kommt heute nur `potion`, `aufruf.gd` 246; bis Großer und Kostbarer Heiltrank dort trinkbar sind, ohne „, auch im Kampf“ / „, even in battle“)
 - `alchemist_fire`: Wurfmittel. Feuer, setzt den Gegner in Brand. / EN: Thrown. Fire; sets the foe ablaze. („trifft immer“ nur, wenn 870.5 es so baut)
-- `holy_water`: Wurfmittel. Licht; wirkt nur gegen Untote, dort aber hart. / EN: Thrown. Light; harms only the undead, but hard.
+- `holy_water`: Wurfmittel. Licht; wirkt nur gegen Untote, dort aber hart. / EN: Thrown. Sunfire; harms only the undead, but hard.
 - `roast_meat`: Stärkt für den nächsten Kampf: du triffst leichter und schlägst härter. / EN: Fortifies you for the next battle: you land blows more easily and hit harder. (wie `[870.14.satt]`)
 - `spider_silk` (934): Fein und zäh wie Draht, aus dem Leib einer Riesenspinne. Feuer frisst sie im Nu. Händler zahlen gut dafür. / EN: Fine and tough as wire, from the body of a giant spider. Fire consumes it in an instant. Traders pay well for it. (Feuer verbrennt die Seide, `lohn.gd` 78)
 - `spider_gland` (934): „… Morwen kann daraus Alchemistenfeuer mischen.“ → Aus einer Riesenspinne. Morwen mischt daraus Brandflaschen. / EN: From a giant spider. Morwen mixes firebottles from it. (Rezept Morwen: Brandflasche aus 1 Giftdrüse, `Recipes.kt` 17)
@@ -48,12 +48,12 @@ Texte ohne Würfel (Wirkung und Zahl stehen in den Regelwerten und in der Meldun
 | Ding | Deutsch | Englisch |
 | --- | --- | --- |
 | `potion`, `greater_potion`, `superior_potion` | heilt {0} Leben | heals {0} Life |
-| `remedy` | heilt Zustände und {0} Leben | cures conditions, heals {0} Life |
+| `remedy` | heilt Zustände und {0} Leben | cures afflictions, heals {0} Life |
 | `bandage` | stillt Blutung, heilt {0} Leben | stops bleeding, heals {0} Life |
 | `stamina_potion` | doppelter Atem bis zur Rast | double stamina until the next rest |
 | `spark_potion` | leuchtet bis zur Rast | glows until the next rest |
 | `alchemist_fire` | Feuer (wie heute `sprache.gd` „kurz“) | Fire |
-| `holy_water` | Licht, nur gegen Untote | Light, undead only |
+| `holy_water` | Licht, nur gegen Untote | Sunfire, undead only |
 
 Ohne Kurzzeile: Zutaten und Beute (Kräuter, rohes Fleisch, Fell, Hauer, Drüse, Flügel, Seide). `roast_meat` (Tasche und Verkaufen): heilt {0} Leben / heals {0} Life, {0} mit dem Bonus aus Kochen (`Laden.essen_bonus`). Kräutertrank ohne „alle“: im Kampf bleibt der Rausch (`mars.gd` 1579).
 
@@ -132,7 +132,7 @@ Ersetzt in `README.md` den ersten Absatz und den Abschnitt „Features“ (Kotli
 **Kampf**
 
 - **MARS**, unser Kampfsystem: Meisterschaft, Absicht, Reaktion, Stellung. Du siehst, was der Gegner vorhat, und antwortest darauf
-- **Aufstellung in Reihen**; Abwehr durch Ausweichen, Parieren oder Schild; Zauber der Evokation, der Heil- und der Schutzmagie
+- **Aufstellung in Reihen**; Abwehr durch Ausweichen, Parieren oder Schild; Zauber der Kampfmagie, der Heil- und der Schutzmagie
 - **Monster mit Schwächen und eigenen Fähigkeiten**, Rudel mit Anführer, Bossgegner; Gift, Brand und Blutung
 - **Kampforte in 3D**: Gefallene stürzen, wie es die Wucht will; Blut einstellbar
 

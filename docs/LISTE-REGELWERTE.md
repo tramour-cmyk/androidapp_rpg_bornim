@@ -345,6 +345,16 @@ Gelesen in: `regeln/kerbe.gd`
 | bw_osric | Heilkunde | 5 | verband |
 | bw_thessa | Handeln | 10 | verkauf |
 
+### lehrmeister.anklang
+
+Gelesen in: `regeln/lehrmeister.gd`
+
+| Eintrag | fertigkeit | wert |
+|---|---|---|
+| jorin | Schild | 13 |
+| garrick | Bogen | 16 |
+| morwen | Evokation | 14 |
+
 ### lehrmeister.personen
 
 Gelesen in: `regeln/lehrmeister.gd`
@@ -2660,6 +2670,7 @@ Gelesen in: `regeln/kerbe.gd`
 | `bugbear` | morningstar | – | `regeln/mars.gd` |
 | `boar` | tusks | – | `regeln/mars.gd` |
 | `giant_centipede` | poison_claws | – | – |
+| `giant_spider` | poison_claws | – | `regeln/mars.gd` |
 | `stirge` | sucker | – | `regeln/mars.gd` |
 | `ochre_jelly` | tongue | – | `regeln/mars.gd` |
 | `kobold` | stab | – | `regeln/mars.gd` |

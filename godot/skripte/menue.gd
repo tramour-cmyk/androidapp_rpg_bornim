@@ -300,7 +300,7 @@ func zustaende_kurz() -> void:
 	for st in zd:   # wie Leiste: Reihenfolge Status.entries, betrunken bis zur Rast
 		if int(z.leiden.get(st, 0)) > 0 or (st == "DRUNK" and z.betrunken()): welche.append(st)
 	if welche.is_empty(): return
-	gruppe("Zustände" if de else "Conditions")   # [870.15.zustaende]
+	gruppe("Zustände" if de else "Afflictions")   # [870.15.zustaende]
 	for st in welche:
 		var r := HBoxContainer.new()
 		r.add_theme_constant_override("separation", int(8 * DP))
@@ -497,11 +497,11 @@ const WERT_TEXT := {
 	"zaehigkeit": [["Leben: +%d je Punkt.", "Life: +%d per point.", "leben"],
 		["Ausdauer, zusammen mit Wille.", "Stamina, together with Will."],
 		["Abwehr gegen Gift, Betäubung und Blendung.", "Resisting poison, stunning and blinding."]],
-	"verstand": [["Schaden mit Evokation.", "Damage with Evocation."]],
+	"verstand": [["Schaden mit Kampfmagie.", "Damage with Battle Magic."]],
 	"wille": [["Mana: +%d je Punkt.", "Mana: +%d per point.", "mana"],
 		["Heilung und Schaden mit Heilmagie.", "Healing and damage with Healing Magic."],
-		["Kritische Treffer (anderthalbfacher Schaden) mit Evokation; die Fertigkeit zählt mit.",
-			"Critical hits (half again as much damage) with Evocation; the skill counts as well."],
+		["Kritische Treffer (anderthalbfacher Schaden) mit Kampfmagie; die Fertigkeit zählt mit.",
+			"Critical hits (half again as much damage) with Battle Magic; the skill counts as well."],
 		["Ausdauer, zusammen mit Zähigkeit.", "Stamina, together with Toughness."]],
 	"wahrnehmung": [["Treffen im Fernkampf: +%d %% je Punkt.", "Ranged accuracy: +%d%% per point.", "fern"],
 		["Kritische Treffer (anderthalbfacher Schaden) mit Dolchen, Bögen und Armbrüsten; die Waffenfertigkeit zählt mit.",
@@ -988,7 +988,7 @@ static func tragen_hinweise(hw: BrsHeld, g: Dictionary) -> Array:
 	if not hw.kann_tragen(g) and not hw.ausruestung.values().any(func(x): return x != null and int(x["uid"]) == int(g["uid"])):
 		r.append([("Erst ab Heldenstufe %d." if de else "Only from Hero Level %d.") % int(g.get("ilvl", 1)), true])
 	if BrsHeld.metall(String(g["base"])):
-		r.append(["Metall: Evokation, Illusion und Beschwörung wirken darin nicht." if de else "Metal: Evocation, Illusion and Summoning will not work in it.", false])
+		r.append(["Metall: Kampfmagie, Illusion und Beschwörung wirken darin nicht." if de else "Metal: Battle Magic, Illusion and Summoning will not work in it.", false])
 	# [870.14.ding.klirrt] „Schwere Rüstung: darin kannst du nicht schleichen.“ ruht, bis Schleichen im Spiel wirkt (Homer, 963)
 	if Beute.ist_waffe(b) and bool(b.get("zweihaendig", false)):
 		r.append(["Braucht beide Hände: kein Schild dazu." if de else "Needs both hands: no shield with it.", false])
@@ -2618,7 +2618,7 @@ static func guete_text(g: Dictionary, de: bool) -> String:
 static func fertigkeit_text(g: Dictionary, de: bool) -> String:
 	var f := BrsHeld.fertigkeit_von(String(g["base"]))
 	if f == "": return ""
-	return ("Fertigkeit: %s" if de else "Skill: %s") % (f if de else String(ErschaffungBrs.FERT.get(f, f)))
+	return ("Fertigkeit: %s" if de else "Skill: %s") % ErschaffungBrs.fert_name(f, de)
 
 # 870.4 ([870.14.ding.grundwert], [870.14.ding.armbrust]): der Grundwert im Schaden nach werte.json „waffen“
 static func grundwert_text(g: Dictionary, de: bool) -> String:

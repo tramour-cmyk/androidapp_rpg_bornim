@@ -249,6 +249,8 @@ def vor(tiefe, quer):
     F = FAR + tiefe
     return 0.866 * F + 0.5 * quer, -0.5 * F + 0.866 * quer
 PR = random.Random(493)
+STAMM = [0, 0]      # Flächen des liegenden Stamms: trägt die ganze Farbe, die stehenden Stämme nur Tönung
+FELS = set()        # Flächen der großen Felsen und stehenden Steine (Bestand): zählen für sich, sonst drücken die hellen Kiesel sie ins Schwarze
 TEICH = None        # (Mitte a, b, Halbachse im Blick tief, quer) für die Maske
 def stamm(a0, b0, a1, b1, r, s):
     """umgestürzter Stamm (ForestCam log): liegend, oben Moos, am abgebrochenen Ende Jahresringe, ein Aststummel"""
@@ -263,12 +265,14 @@ def stamm(a0, b0, a1, b1, r, s):
     moos, rinde_ = lin(0x5A7A34), lin(0x6A5440)
     def col(v, nn):
         return mixc(rinde_, moos, ss(0.35, 0.8, nn.z)) if nn.z > 0.35 else tuple(x * (0.75 + 0.25 * max(0.0, nn.z + 0.5)) for x in rinde_)
+    STAMM[0] = len(P.F)
     with use('rinde'):
         for i in range(steps):
             for k in range(n):
                 add_face([ringe[i][k], ringe[i][(k + 1) % n], ringe[i + 1][(k + 1) % n], ringe[i + 1][k]], col)
         add_face(list(reversed(ringe[0])), lin(0x5A4634))
         add_face(ringe[-1], lin(0xB89A6A))       # Bruchstelle hell, Ringe malt die Rinde-Textur
+        STAMM[1] = len(P.F)
         mid = p0.lerp(p1, 0.4) + Vector((0, 0, r * 1.5))
         cylinder(mid, 0.07, 0.6, 5, bark_col(0.9), r2=0.03, lean=Vector((qx.x * 0.2, qx.y * 0.2, 0)))
     for i in range(5):
@@ -300,7 +304,7 @@ def bestand_teil(name, p, r, dreh, farbe, hoch=0.0, neig=(0.0, 0.0)):
         for poly in me.polygons:
             pts = [W @ me.vertices[me.loops[li].vertex_index].co for li in poly.loop_indices]
             add_face(pts, farbe)
-            P.S[-1] = poly.use_smooth
+            P.S[-1] = poly.use_smooth; FELS.add(len(P.F) - 1)
     for o in neu: bpy.data.objects.remove(o, do_unlink=True)
     return True
 def fels(a, b, r, s):
@@ -469,6 +473,26 @@ def material(name):
         im = bpy.data.images.load(path); tn = nt.nodes.new('ShaderNodeTexImage'); tn.image = im
         nt.links.new(tn.outputs['Color'], bsdf.inputs['Base Color'])
     return m
+# Wie kampfort_hoehle.py (Lauf 287): toon.gdshader rechnet Albedo = Bild mal Eckfarbe; Laub, Steine und liegender Stamm trugen die
+# ganze Farbe, das Bild malte sie noch einmal (Stamm 0,2 %, Laub 1 % hell). Die Eckfarbe ist jetzt Tönung: gewünschte Farbe geteilt
+# durch das Mittel des Bilds (dessen Farbton nach TON_WEG), je Stoff auf TON_ZIEL gedämpft (alle Kanäle gleich). Stehende Stämme
+# (rinde) waren schon Tönung und bleiben, Wasser hat kein Bild
+TON_ZIEL = dict(laub=0.21, feldstein=0.5, stamm=0.8, fels=0.55)
+TON_WEG = dict(laub=0.5, feldstein=0.0, fels=0.0, stamm=1.0)
+def stoff(k):
+    return 'stamm' if STAMM[0] <= k < STAMM[1] else 'fels' if k in FELS else P.M[k].replace('_fern', '')
+def bild_mittel(name):
+    a = np.asarray(Image.open(os.path.join(TEX, name + '.png')).convert('RGB').resize((128, 128)), np.float32) / 255.0
+    a = np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
+    return tuple(max(float(x), 0.02) for x in a.mean(axis=(0, 1)))
+TEILER = {}
+for m_ in TON_ZIEL:
+    bm_ = bild_mittel({'stamm': 'rinde', 'fels': 'feldstein'}.get(m_, m_))
+    gr_ = sum(bm_) / 3      # Farbton des Bilds: Stein behält ihn (sonst bläulich), Laub zur Hälfte (ganz: grell, gar nicht: graugrün)
+    bm_ = tuple(gr_ * (b / gr_) ** TON_WEG[m_] for b in bm_)
+    t_ = [P.C[j][ch] / bm_[ch] for k in range(len(P.F)) if stoff(k) == m_ for j in P.F[k] for ch in range(3)]
+    if t_: TEILER[m_] = tuple(b * max(1.0, sum(t_) / len(t_) / TON_ZIEL[m_]) for b in bm_)
+print('TEILER', TEILER)
 def netz(name, f0, f1, v0, v1):
     """Flächen f0..f1 (Ecken v0..v1) als eigenes Objekt"""
     me = bpy.data.meshes.new(name); me.from_pydata([tuple(v) for v in P.V[v0:v1]], [], [tuple(i - v0 for i in f) for f in P.F[f0:f1]])
@@ -477,8 +501,9 @@ def netz(name, f0, f1, v0, v1):
     ca = me.color_attributes.new('albedo', 'FLOAT_COLOR', 'CORNER'); uv = me.uv_layers.new(name='UVMap')
     for k, poly in enumerate(me.polygons):
         poly.material_index = idx[P.M[f0 + k]]; poly.use_smooth = P.S[f0 + k]
+        t_ = TEILER.get(stoff(f0 + k), (1.0, 1.0, 1.0))
         for j, li in enumerate(poly.loop_indices):
-            vi = me.loops[li].vertex_index + v0; c = P.C[vi]
+            vi = me.loops[li].vertex_index + v0; c = tuple(min(1.0, x / t) for x, t in zip(P.C[vi], t_))
             ca.data[li].color = (c[0], c[1], c[2], 1.0); uv.data[li].uv = P.UV[f0 + k][j]
     ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob)
     print('NETZ', name, f1 - f0, 'Flaechen', sum(len(f) - 2 for f in P.F[f0:f1]), 'Dreiecke', names)

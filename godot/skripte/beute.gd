@@ -13,7 +13,7 @@ const SELTENHEIT := ["COMMON", "UNCOMMON", "RARE", "VERY_RARE", "EPIC", "DIVINE"
 const GUETE_DE := ["Normal", "Gut", "Meisterhaft"]                 # [870.14.namen] Güte
 const GUETE_EN := ["Standard", "Fine", "Masterwork"]
 const SCHADENSART := {"schnitt": ["Schnitt", "Slash"], "stich": ["Stich", "Pierce"], "wucht": ["Wucht", "Crush"], "feuer": ["Feuer", "Fire"],
-	"gift": ["Gift", "Poison"], "saeure": ["Säure", "Acid"], "licht": ["Licht", "Light"]}     # [870.14.namen], in Listen gross
+	"gift": ["Gift", "Poison"], "saeure": ["Säure", "Acid"], "licht": ["Licht", "Sunfire"]}     # [870.14.namen], in Listen gross
 
 static func d_() -> Dictionary: return BrsHeld.daten()
 static func r_() -> Dictionary: return BrsHeld.lade().get("gegenstaende", {})
@@ -145,9 +145,9 @@ static func zusatz_text(r: Array, sprache: String = "") -> String:
 	if sprache == "": sprache = Sprache.aktiv()
 	var de := sprache == "de"
 	var a := String(r[0]); var n := int(r[1])
-	if a == "SKILL":     # 870.7: der Name der Fertigkeit in der verlangten Sprache (ErschaffungBrs.FERT)
+	if a == "SKILL":     # 870.7: der Name der Fertigkeit in der verlangten Sprache (ErschaffungBrs.fert_name)
 		var f := String(r[2]) if r.size() > 2 else ""
-		return "+%d %s" % [n, f if de else String(ErschaffungBrs.FERT.get(f, f))]
+		return "+%d %s" % [n, ErschaffungBrs.fert_name(f, de)]
 	var namen := {"CRIT": ["kritisch", "critical"], "SPELL": ["Zauberschaden", "spell damage"], "TENACITY": ["Abwehrprobe", "resistance roll"]}
 	var nm = d_()["affixdaten"].get(a, {}).get("name", a)
 	var wort: String = (namen[a][0 if de else 1]) if namen.has(a) else (String(nm.get(sprache, nm.get("de", a))) if nm is Dictionary else String(nm))     # in der verlangten Sprache

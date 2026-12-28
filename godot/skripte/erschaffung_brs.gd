@@ -47,10 +47,10 @@ const VOLK := {
 	"Orkblütiger": {"de": "Orkblütiger", "en": "Orc-blooded", "satz": {"de": "Kraft und Zähigkeit höher, Wille niedriger; Letzter Atemzug.", "en": "Strength and Toughness higher, Will lower; Last Breath."}},
 }                                                                                                           # [423.volk.liste]
 const HERKUNFT := {
-	"Wachsoldat": {"de": "Wachsoldat", "en": "Watch Soldier", "satz": {"de": "Führt zu Wächter oder Paladin.", "en": "Leads to Warden or Paladin."}},
-	"Jägerkind": {"de": "Jägerkind", "en": "Hunter's Child", "satz": {"de": "Zu Waldläufer oder Scharfschütze.", "en": "To Ranger or Marksman."}},
+	"Wachsoldat": {"de": "Wachsoldat", "en": "Watch Soldier", "satz": {"de": "Führt zu Wächter oder Morgenritter.", "en": "Leads to Warden or Dawn Knight."}},
+	"Jägerkind": {"de": "Jägerkind", "en": "Hunter's Child", "satz": {"de": "Zu Fährtenleser oder Scharfschütze.", "en": "To Tracker or Marksman."}},
 	"Zauberlehrling": {"de": "Zauberlehrling", "en": "Apprentice Mage", "satz": {"de": "Zu Magier oder Kriegsmagier.", "en": "To Mage or Battlemage."}},
-	"Klosterschüler": {"de": "Klosterschüler", "en": "Cloister Pupil", "satz": {"de": "Zu Heiler oder Paladin.", "en": "To Healer or Paladin."}},
+	"Klosterschüler": {"de": "Klosterschüler", "en": "Cloister Pupil", "satz": {"de": "Zu Heiler oder Morgenritter.", "en": "To Healer or Dawn Knight."}},
 	"Kräutersammler": {"de": "Kräutersammler", "en": "Herb Gatherer", "satz": {"de": "Zum Alchemisten.", "en": "To Alchemist."}},
 	"Schmiedelehrling": {"de": "Schmiedelehrling", "en": "Smith's Apprentice", "satz": {"de": "Zum Schmied.", "en": "To Smith."}},
 	"Herumtreiber": {"de": "Herumtreiber", "en": "Drifter", "satz": {"de": "Zu Assassine oder Schatzjäger.", "en": "To Assassin or Treasure Hunter."}},
@@ -64,10 +64,12 @@ const FERT := {"Einhänder": "One-handed", "Zweihänder": "Two-handed", "Stangen
 	"Dolche": "Daggers", "Faustkampf": "Brawling", "Schild": "Shield", "Bogen": "Bow", "Armbrust": "Crossbow", "Wurfwaffen": "Throwing",
 	"Leichte Rüstung": "Light Armor", "Mittlere Rüstung": "Medium Armor", "Schwere Rüstung": "Heavy Armor", "Ausweichen": "Dodge",
 	"Schleichen": "Stealth", "Spähen": "Scouting", "Schlösser knacken": "Lockpicking", "Fallen entschärfen": "Disarming Traps",
-	"Evokation": "Evocation", "Schutzmagie": "Warding", "Heilmagie": "Healing Magic", "Illusion": "Illusion", "Beschwörung": "Summoning",
+	"Evokation": "Battle Magic", "Schutzmagie": "Warding", "Heilmagie": "Healing Magic", "Illusion": "Illusion", "Beschwörung": "Summoning",
 	"Tiere beruhigen": "Calming Beasts", "Überreden": "Persuasion", "Einschüchtern": "Intimidation", "Handeln": "Haggling",
 	"Kräutersammeln": "Foraging", "Bergbau": "Mining", "Angeln": "Fishing", "Jagd": "Hunting", "Schmieden": "Smithing",
 	"Schneidern": "Tailoring", "Alchemie": "Alchemy", "Kochen": "Cooking", "Runenkunde": "Runecraft", "Heilkunde": "Medicine"}
+# deutscher Anzeigename, wo er vom Schlüssel abweicht (Chef 28.12.); der Schlüssel „Evokation“ bleibt in Daten und Spielständen
+const FERT_DE := {"Evokation": "Kampfmagie"}
 
 # 954 (Chef 11.11., 13:55 „1 ja“; Saetze Homer STORY-BRS-ERSCHAFFUNG.md, wortgetreu): Gedrueckthalten auf Grundwert, Volk, Herkunft
 # oder Fertigkeit zeigt Name und einen Satz im Fenster des Systemmenues (Menue.erklaer_kasten). Wirkt etwas in Kapitel 1 noch nicht
@@ -79,15 +81,15 @@ const ERKLAER := {
 		"gewandtheit": {"de": "Mehr Schaden mit Dolchen und Bögen, öfter kritisch mit Nahkampfwaffen und Fäusten außer Dolchen; dazu Ausweichen, wer zuerst handelt und ob du entkommst.",
 			"en": "More damage with daggers and bows, more critical hits with melee weapons and fists except daggers; also dodging, who acts first and whether you get away."},
 		"zaehigkeit": {"de": "Mehr Leben und Ausdauer; Gift, Betäubung und Blendung wehrst du leichter ab.", "en": "More life and stamina; you resist poison, stunning and blinding more easily."},
-		"verstand": {"de": "Mehr Schaden mit Evokation.", "en": "More damage with Evocation."},
-		"wille": {"de": "Mehr Mana und Ausdauer, stärkere Heilmagie und öfter kritische Treffer mit Evokation.",
-			"en": "More mana and stamina, stronger Healing Magic and more critical hits with Evocation."},
+		"verstand": {"de": "Mehr Schaden mit Kampfmagie.", "en": "More damage with Battle Magic."},
+		"wille": {"de": "Mehr Mana und Ausdauer, stärkere Heilmagie und öfter kritische Treffer mit Kampfmagie.",
+			"en": "More mana and stamina, stronger Healing Magic and more critical hits with Battle Magic."},
 		"wahrnehmung": {"de": "Du triffst besser mit Fernwaffen, öfter kritisch mit Dolchen, Bögen und Armbrüsten, gerätst seltener in einen Hinterhalt und findest mehr Kräuter.",
 			"en": "You hit better at range and land more critical hits with daggers, bows and crossbows; you fall into ambushes less often and find more herbs."},
 	},
 	"volk": {   # [954.1.volk.…]
 		"Mensch": {"de": "Wandelbar: ein freier Punkt, wohin du willst, und eine Fertigkeit mehr zum Start.", "en": "Adaptable: one free point wherever you like, and one extra skill at the start."},
-		"Elf": {"de": "Wachsame Sinne: dich lähmt nichts.", "en": "Watchful Senses: nothing can paralyze you."},
+		"Elf": {"de": "Wachsame Sinne: dich überrascht kein Hinterhalt.", "en": "Watchful Senses: no ambush can surprise you."},
 		"Zwerg": {"de": "Steinblut: Gift wehrst du oft ganz ab, und was durchkommt, schadet dir nur halb.",
 			"en": "Stoneblood: you often shrug off poison entirely, and what gets through hurts you only half as much."},
 		"Hügelvolk": {"de": "Glückskind: das Glück steht dir bei, wenn es darauf ankommt.", "en": "Child of Fortune: luck is on your side when it matters."},
@@ -191,7 +193,7 @@ static func heldenstufe(n: int) -> String: return ("Heldenstufe %d" if Sprache.a
 static func wer(v: String, h: String, n: int, name_ := "") -> String:
 	return (name_ + " · " if name_ != "" else "") + "%s · %s · %s" % [volk_name(v), herkunft_name(h), heldenstufe(n)]
 static func sw(t: String) -> String: return t.replace("{held.startfertigkeit}", str(int(BrsHeld.h().get("startfertigkeit", 10))))
-static func fert_name(f: String) -> String: return f if Sprache.aktiv() == "de" else String(FERT.get(f, f))
+static func fert_name(f: String, de := Sprache.aktiv() == "de") -> String: return String((FERT_DE if de else FERT).get(f, f))
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

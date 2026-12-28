@@ -321,7 +321,7 @@ const V := {
 			[
 				[
 					"Gegen Knochen hilft keine Klinge. Nimm eine Wuchtwaffe: Streitkolben, Hammer, zur Not einen Stab.",
-					"A blade's no use against bones. Take a bludgeoning weapon: a mace, a hammer, a staff if you must."
+					"A blade's no use against bones. Take a blunt weapon: a mace, a hammer, a staff if you must."
 				],
 				[
 					"Und wenn du heiliges Licht hast: Untotes brennt darin wie trockenes Holz.",
@@ -335,7 +335,7 @@ const V := {
 				],
 				[
 					"Wuchtwaffen brechen Knochen. Und gegen alles Untote hilft heiliges Licht.",
-					"Bludgeoning weapons break bones. And holy light works against all undead."
+					"Blunt weapons break bones. And holy light works against all undead."
 				]
 			]
 		]

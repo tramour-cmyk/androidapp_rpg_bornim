@@ -226,6 +226,7 @@ Versalien mit Sperrung nur für Titel, Zwischenüberschriften und Knöpfe; nie f
 
 - **Art:** Raster 24 × 24, nutzbar 1,5–22,5; Linie 1,6 (`line`), fein 1,1 (`thin`), runde Enden und Ecken; nie gefüllt außer Punkten (r ≤ 1,4); nie Pixelbilder. Alle Zeichen gleich kräftig: keine Linie unter 1,2 dp am Bildschirm, darum kein Zeichen unter 16 dp (Sonne, Mond an der Uhr heute 13 dp).
 - **Farbe** (Namen aus `stil.gd`, Kotlin-Zeit `Veil.*`): im Menü `GOLD`, gewählt `BRIGHT`; auf der Karte `BRIGHT`; aus oder gesperrt `DIM`.
+- **Rufzeichen** „!“ über Leuten, die Neues zu sagen haben (Chef 28.12., 👍 zum Probebild): f0c850, deckender Rand 201408, in der Welt über Nebel und Tusche; Werte in `ruhe.json` „ruf_zeichen“.
 - **Knopf auf der Karte** (ersetzt den Look von `ActionButton`): Kreis, Grund Schwarz zu 70 % deckend, Rand 1,5 dp `GOLD`, bei allen Knöpfen gleich (Rennen wie Aktion); gedrückt Grund `RAISED`, Rand `BRIGHT`; aus Rand `RIM`, Zeichen `DIM`. Zeichen = halber Knopfdurchmesser, mittig. Probe (Rechnung, 23.10.): hebt sich bei Tag, Nacht und im Wald ab.
 - **Die 14 Zeichen** (Punkte im Raster als x,y; L Linie, F fein, P Punkt mit Radius):
   - **Reden** `TALK`: Sprechblase L, Rechteck 3,4–21,16 mit Ecken r 3, Zipfel unten links 11,16 → 7,20.5 → 8,16; P r 0.9 bei 8,10 · 12,10 · 16,10.

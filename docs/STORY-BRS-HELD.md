@@ -27,14 +27,14 @@ Homer 10.11.; Texte für Schritt 4 und 5 des Umzugs (`LISTE-UMZUG-BRS.md`; Vorg�
 - Abwehr gegen Gift, Betäubung und Blendung. / EN: Resisting poison, stunning and blinding. (1008: Abwehrproben mit Zähigkeit gegen Gift, Betäubung, Blindheit, `mars.gd` `_inflict`; 963: Krankheit gibt es in Kapitel 1 nicht; „und Krankheit“ / “and disease” kommt dazu, sobald es sie gibt)
 
 `[870.14.wert.verstand]` Verstand / Wits
-- Schaden mit Evokation. / EN: Damage with Evocation. (1008, nach 952 D; Illusion und Beschwörung kommen dazu, sobald es Zauber dieser Schulen gibt)
+- Schaden mit Kampfmagie. / EN: Damage with Battle Magic. (1008, nach 952 D; Illusion und Beschwörung kommen dazu, sobald es Zauber dieser Schulen gibt)
 - Wissen: ab Wert %d Schwächen und Stärken der Gegner vorher erkennen. / EN: Lore: from value %d, spotting a foe's weaknesses and strengths beforehand. (1008: 870d, %d = `welt` „wissen_verstand_ab“; erst bauen, wenn `BrsHeld.kennt_schwaechen` im Spiel wirkt, heute ruft es nur der Test)
 - ruht (Bauregel, 1008): „Handwerk und Alchemie gelingen besser.“ / “Crafting and alchemy go better.”; Brauen hängt an der Fertigkeit Alchemie, nicht am Verstand. Kommt dazu, sobald der Verstand dort wirkt.
 
 `[870.14.wert.wille]` Wille / Will
 - Mana: +%d je Punkt. / EN: Mana: +%d per point.
 - Heilung und Schaden mit Heilmagie. / EN: Healing and damage with Healing Magic. (1008, nach 952 D; Schutzmagie und Beistand hängen nicht am Willen)
-- Kritische Treffer (anderthalbfacher Schaden) mit Evokation; die Fertigkeit zählt mit. / EN: Critical hits (half again as much damage) with Evocation; the skill counts as well. (1008; Heil- und Schutzmagie treffen nie kritisch; Illusion und Beschwörung wie beim Verstand)
+- Kritische Treffer (anderthalbfacher Schaden) mit Kampfmagie; die Fertigkeit zählt mit. / EN: Critical hits (half again as much damage) with Battle Magic; the skill counts as well. (1008; Heil- und Schutzmagie treffen nie kritisch; Illusion und Beschwörung wie beim Verstand)
 - Ausdauer, zusammen mit Zähigkeit. / EN: Stamina, together with Toughness.
 - ruht (Bauregel, 1008): „Abwehr gegen Furcht und Zauber.“ / “Resisting fear and spells.”; keine Probe rechnet mit Wille. Nicht bauen, bis sie wirkt.
 
@@ -61,7 +61,7 @@ Homer 10.11.; Texte für Schritt 4 und 5 des Umzugs (`LISTE-UMZUG-BRS.md`; Vorg�
 - Schaden als Zahl mit Schadensart: `[870.14.ding.schaden]` Schaden %d · %s / EN: Damage %d · %s (Schnitt, Stich, Wucht …, `[870.14.namen]`)
 - `[870.14.ding.fertigkeit]` (Waffe, Rüstung, Schild) Fertigkeit: %s / EN: Skill: %s
 - „Deine Klasse kann das nicht tragen“ entfällt (jeder darf alles, `DESIGN-BRS.md` 7). Dafür, nur wenn zutreffend:
-  - `[870.14.ding.metall]` Metall: Evokation, Illusion und Beschwörung wirken darin nicht. / EN: Metal: Evocation, Illusion and Summoning will not work in it.
+  - `[870.14.ding.metall]` Metall: Kampfmagie, Illusion und Beschwörung wirken darin nicht. / EN: Metal: Battle Magic, Illusion and Summoning will not work in it.
   - `[870.14.ding.klirrt]` Schwere Rüstung: darin kannst du nicht schleichen. / EN: Heavy armor: you cannot sneak in it. (963: ruht, bis Schleichen im Spiel wirkt; vorher nicht bauen, ein Verbot ohne das Erlaubte verwirrt)
   - `[870.14.ding.zweihand]` Braucht beide Hände: kein Schild dazu. / EN: Needs both hands: no shield with it.
   - `[870.14.ding.stufe]` Erst ab Heldenstufe %d. / EN: Only from Hero Level %d.
@@ -74,14 +74,14 @@ Homer 10.11.; Texte für Schritt 4 und 5 des Umzugs (`LISTE-UMZUG-BRS.md`; Vorg�
 
 ## Die Truhe in der Blutzahnhöhle (cave_3, 632)
 
-Die Truhe gibt die Waffe zur stärksten Waffenfertigkeit des Helden. Ist eine Magieschule höher als jede Waffenfertigkeit: Glutstab (Evokation, Illusion, Beschwörung) oder Morgenröte (Heil-, Schutzmagie). Bei Gleichstand gewinnt die Fertigkeit, die in dieser Folge zuerst kommt: Einhänder, Zweihänder, Stangenwaffen, Stumpfe Waffen, Dolche, Bogen, Armbrust, Wurfwaffen, Evokation, Heilmagie, Schutzmagie, Illusion, Beschwörung (Jägerkind: Bogen; Zauberlehrling: Glutstab). Die vier Stücke bleiben mit Namen und Text (`gegenstaende.json`):
+Die Truhe gibt die Waffe zur stärksten Waffenfertigkeit des Helden. Ist eine Magieschule höher als jede Waffenfertigkeit: Glutstab (Kampfmagie, Illusion, Beschwörung) oder Morgenröte (Heil-, Schutzmagie). Bei Gleichstand gewinnt die Fertigkeit, die in dieser Folge zuerst kommt: Einhänder, Zweihänder, Stangenwaffen, Stumpfe Waffen, Dolche, Bogen, Armbrust, Wurfwaffen, Kampfmagie, Heilmagie, Schutzmagie, Illusion, Beschwörung (Jägerkind: Bogen; Zauberlehrling: Glutstab). Die vier Stücke bleiben mit Namen und Text (`gegenstaende.json`):
 
 | stärkste Fertigkeit | Stück |
 | --- | --- |
 | Einhänder | Klinge von Bornim / Blade of Bornim |
 | Dolche | Flüsterklinge / Whisperblade (Text passt auch zu einem langen Dolch; Grundform entscheidet Jerry, 870.6) |
-| Stumpfe Waffen, Heil- oder Schutzmagie | Morgenröte / Dawnbringer |
-| Evokation, Illusion, Beschwörung | Glutstab / Staff of Embers |
+| Stumpfe Waffen, Heil- oder Schutzmagie | Morgenröte / Daybreak |
+| Kampfmagie, Illusion, Beschwörung | Glutstab / Staff of Embers |
 
 Für die übrigen Waffengruppen fünf neue Einzelstücke (Werte, Modell: Jerry, 870.6; ohne sie gibt die Truhe die Waffe der nächststärkeren Fertigkeit mit Stück):
 
@@ -119,5 +119,5 @@ Gegenwirkung (beim ersten Mal, sichtbar):
 
 Vorher erkannt (Wissen) im Ziel-Tipp und im Bestiarium:
 - `[870.14.wissen]` Verwundbar: %s. Widersteht: %s. / EN: Vulnerable: %s. Resists: %s. (fehlt eins: „–“)
-- `[870.14.wissen.gegen]` (Art mit Gegenwirkung) Vorsicht: %s. / EN: Beware: %s. Kurztexte: Wolf „Feuer vertreibt das Rudel samt Beute und Erfahrung, sobald sein Leitwolf halb tot ist“ / “fire drives off the pack, loot, experience and all, once its leader is half dead” (899, 870c 3 A; 915); Wildschwein „Feuer macht es rasend“ / “fire sends it into a frenzy”; Spinne „Feuer verbrennt die Seide“ / “fire burns the silk”; Riesenegel „Blut lockt ihn“ / “blood draws it”; Wiedergänger „Feuer und Licht halten ihn liegen“ / “fire and light keep it down”; Säureschnecke „Schnitt und Wucht teilen sie“ / “slash and crush split it” (Namen nach 348.12c, Homer 12.11. aus der Fremdprüfung 1057; vorher Blutflügler, Zombie, Ockerschleim „teilen ihn“).
+- `[870.14.wissen.gegen]` (Art mit Gegenwirkung) Vorsicht: %s. / EN: Beware: %s. Kurztexte: Wolf „Feuer vertreibt das Rudel samt Beute und Erfahrung, sobald sein Leitwolf halb tot ist“ / “fire drives off the pack, loot, experience and all, once its leader is half dead” (899, 870c 3 A; 915); Wildschwein „Feuer macht es rasend“ / “fire sends it into a frenzy”; Spinne „Feuer verbrennt die Seide“ / “fire burns the silk”; Riesenegel „Blut lockt ihn“ / “blood draws it”; Wiedergänger „Feuer und Licht halten ihn liegen“ / “fire and sunfire keep it down”; Säureschnecke „Schnitt und Wucht teilen sie“ / “slash and crush split it” (Namen nach 348.12c, Homer 12.11. aus der Fremdprüfung 1057; vorher Blutflügler, Zombie, Ockerschleim „teilen ihn“).
 - `[870.14.wissen.unbekannt]` (nicht erkannt, noch nie bekämpft) Schwächen: unbekannt. / EN: Weaknesses: unknown.

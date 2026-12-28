@@ -30,7 +30,7 @@ const MSG399_FED := ["{0} ist gut gestärkt: trifft leichter und schlägt härte
 ## 870.5 (870a 8 A): Schadensarten und die Zeilen beim ersten Treffer (Homer STORY-BRS-HELD.md [870.14.schwach], [870.14.stark],
 ## [870.14.immun]; Namen [870.14.namen], englisch im Satz klein)
 const SCHADENSART := {"schnitt": ["Schnitt", "slash"], "stich": ["Stich", "pierce"], "wucht": ["Wucht", "crush"], "feuer": ["Feuer", "fire"],
-	"gift": ["Gift", "poison"], "saeure": ["Säure", "acid"], "licht": ["Licht", "light"]}
+	"gift": ["Gift", "poison"], "saeure": ["Säure", "acid"], "licht": ["Licht", "sunfire"]}
 const MSG870_SCHWACH := ["{0} ist verwundbar gegen {1}!", "{0} is vulnerable to {1}!"]
 const MSG870_STARK := ["{1} richtet bei {0} wenig aus.", "{1} does little against {0}."]
 const MSG870_IMMUN := ["{1} prallt an {0} ab.", "{1} has no effect on {0}."]
@@ -72,8 +72,8 @@ const EINGEBUNG := {"pounce": ["Er will springen. Stehe ich nicht mehr dort, woh
 		"That one calls the pack together. Hit it, however lightly."],
 	"growl": ["Der hier hält sich zurück. Erst den Leitwolf treffen.",     # [986.growl]
 		"This one holds back. Hit the pack leader first."],
-	"web": ["Das Netz fliegt langsam. Nur wer den Moment genau trifft, bleibt frei.",     # [986.web]
-		"The web flies slowly. Only perfect timing keeps you free."],
+	"web": ["Das Netz fliegt langsam. Nur wer den Moment genau trifft, bleibt frei. Sonst zieht es zu ihr heran und kostet eine Kerbe.",     # [986.web] (27.12.)
+		"The web flies slowly. Only perfect timing keeps you free. Otherwise it drags you to her and costs a notch."],
 	"gather": ["Er holt Luft. Jetzt nachsetzen, sonst kommt er wieder zu Kräften.",     # [986.gather]
 		"He is catching his breath. Press now, or he regains his strength."],
 	"breakthrough": ["Er will durch die Reihe. Tritt der Bedrohte vorher selbst nach vorn, bleibt Grak nur ein einfacher Schlag.",     # [986.breakthrough]
@@ -143,9 +143,8 @@ const MSG534_RELENTLESS = ["Letzter Atemzug: {0} bleibt stehen!", "Last Breath: 
 const MSG534_COWED = ["{0} zögert, eingeschüchtert von {1}!", "{0} hesitates, cowed by {1}!"]
 ## 506 (alt Battle.kt Msg.fortitude, Msg.elfImmune): Untotenzähigkeit des Wiedergängers (UNDEAD_FORTITUDE: ein tödlicher Schlag
 ## ohne Krit und ohne Gegenwirkung, dann bleibt er nach der Probe der Regelwerte mit 1 Leben stehen) und die Lähmung des Grabhunds
-## (PARALYZE: jeder Treffer betäubt eine Runde nach Abwehrprobe; die Wachsamen Sinne der Elfen widerstehen)
+## (PARALYZE: jeder Treffer betäubt eine Runde nach Abwehrprobe; seit Chef 28.12. jeden, auch den Elfen)
 const MSG506_FORTITUDE = ["{0} weigert sich zu fallen!", "{0} refuses to fall!"]
-const MSG506_ELF = ["Wachsame Sinne: {0} widersteht der Lähmung!", "Watchful Senses: {0} resists the paralysis!"]     # [870.14.wachsame.sinne]
 const COW_PER_CHA := 0.08
 const BREAK_SHARE := 5
 ## 296.2: the lines of the old fight, the same words in MARS (Skirmish.kt Msg296, Zweig claude/build-89).
@@ -200,7 +199,7 @@ const ST_DWARF := ["Steinblut: {0} widersteht dem Gift!", "Stoneblood: {0} resis
 const ST_SHAKES := ["{0} schüttelt die Betäubung ab!", "{0} shrugs off the stun!"]
 const MSG296_DAMAGE := ["{0} Schaden.", "{0} damage."]
 ## 296.2: the kinds whose specials MARS plays through their own intents, not the old fight's.
-const OWN_INTENTS := [GRAK, CALLED, SCOUT, WOLF, DIRE_WOLF, SPIDER]
+const OWN_INTENTS := [GRAK, CALLED, SCOUT, WOLF, DIRE_WOLF]     # ohne Riesenspinne: ihr Biss vergiftet (Chef 28.12., 14:45 „vergiften auf jeden Fall“)
 const CALL_MAX := 1     # 870c 1 A: Grak ruft höchstens einen Goblin
 const PROBE_LEVEL := 3
 
@@ -225,7 +224,7 @@ const HANDLUNG := {
 const HANDLUNG_NAME := {
 	"H_KRAFT": ["Kraft schöpfen", "Draw Strength"], "H_FINTE": ["Finte", "Feint"], "H_HINTERHALT": ["Stich aus dem Hinterhalt", "Ambush Stab"],
 	"H_WUCHT": ["Wuchtschlag", "Crushing Swing"], "H_ABSTAND": ["Auf Abstand", "Hold at Bay"], "H_SCHAEDEL": ["Schädelstoß", "Skull Knock"],
-	"H_GRIFF": ["Griff", "Grapple"], "H_SCHILDWALL": ["Schildwall", "Shield Wall"], "H_RUHIG": ["Ruhige Hand", "Steady Hand"],
+	"H_GRIFF": ["Griff", "Clinch"], "H_SCHILDWALL": ["Schildwall", "Shield Wall"], "H_RUHIG": ["Ruhige Hand", "Steady Hand"],
 	"H_DURCH": ["Durchschlag", "Punch Through"], "H_ZWEI": ["Zwei auf einmal", "Double Throw"],
 }
 ## 870.5 (DESIGN-BRS.md 4, 12): Zauber nach dem BRS (werte.json „zauber“): Fertigkeit der Schule, Grundwert Wille, Kosten in Mana;
@@ -523,6 +522,10 @@ func _init(party: Array, foes: Array, tables: Dictionary, p_dice, p_words, p_lan
 	for s in tables.skills:
 		skills[s.id] = s
 	all = party + foes
+	# Wachsame Sinne (Chef 28.12.): „Ihn überrascht kein Hinterhalt“; es zählt der Held, der hineinläuft, nicht der Gefährte. Das Merkmal
+	# Überfall eines Gegners (_ueberfall) ist kein Hinterhalt und bleibt
+	if opening == "AMBUSHED" and _volk(party[0]) == "Elf":
+		opening = "NORMAL"
 	var kinds := {}
 	for f in foes:
 		# 399.2a: nach Art und Name, damit Wolf und Jungwölfe (beide „wolf“) je für sich zählen; sonst gleich wie nach Art
@@ -780,7 +783,7 @@ static func sp_nach(f) -> int:
 	return clampi(roundi(float(alt_max) * f.sp / f.max_sp), 0, alt_max)
 
 
-## 870.5: das Volk nach dem BRS (Kampfblatt „volk“), sonst aus dem alten Blatt; Merkmale Steinblut, Letzter Atemzug (DESIGN-BRS.md 2)
+## 870.5: das Volk nach dem BRS (Kampfblatt „volk“), sonst aus dem alten Blatt; Merkmale Steinblut, Letzter Atemzug, Wachsame Sinne (DESIGN-BRS.md 2)
 const VOLK_ALT := {"HUMAN": "Mensch", "ELF": "Elf", "DWARF": "Zwerg", "HALFLING": "Hügelvolk", "HALF_ORC": "Orkblütiger"}
 
 func _volk(f: Fighter) -> String:
@@ -2271,10 +2274,7 @@ func _foe_wounds(foe: Fighter, t: Fighter) -> void:
 			if dice.chance(0.3):
 				_inflict(t, "BLEED", 2, null, null, foe)
 		"PARALYZE":     # 506: Grabhund
-			if _volk(t) == "Elf":
-				_say(fmt(MSG506_ELF, lang, [t.name(lang)]), t.id)
-			else:
-				_inflict(t, "STUN", 1, ["zaehigkeit", 10])
+			_inflict(t, "STUN", 1, ["zaehigkeit", 10])
 
 
 func _foe_turn(foe: Fighter, react: Callable) -> void:
@@ -3400,7 +3400,7 @@ const WISSEN_GEGEN := {
 	"boar": ["Feuer macht es rasend", "fire sends it into a frenzy"],
 	"giant_spider": ["Feuer verbrennt die Seide", "fire burns the silk"],
 	"stirge": ["Blut lockt ihn", "blood draws it"],
-	"zombie": ["Feuer und Licht halten ihn liegen", "fire and light keep it down"],
+	"zombie": ["Feuer und Licht halten ihn liegen", "fire and sunfire keep it down"],
 	"ochre_jelly": ["Schnitt und Wucht teilen ihn", "slash and crush split it"],
 }
 
