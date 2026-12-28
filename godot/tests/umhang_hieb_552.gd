@@ -15,6 +15,7 @@ const Mars = preload("res://regeln/mars.gd")
 # Erst eine vielfach höhere Steife führt das Tuch mit (4: bis 10 cm davor, 8: 3 cm dahinter, 16: 9 cm dahinter; feder.hieb.steife).
 # An der Drehung allein ist der Hieb nicht zu erkennen: im Rennen dreht der Brustwirbel bis 721 °/s und 44° aus seiner mittleren
 # Lage (Zwerg), im Hieb 660 °/s und 35°; deshalb gilt die Beruhigung für die Bewegungen aus feder.hieb.bewegungen.
+# HIEB_FOLGE=1 misst nach dem Hieb weiter und nennt je Bewegung des Helden den größten Wert (Treffer; mit HIEB_LEBEN=1 der Sturz).
 # Zeilen „HIEB552 …“, Ende 0/1. Mit Kaufmodellen (ohne: nur im Kerntest am Rechner kein Fehler).
 #   godot --headless --path godot --fixed-fps 30 -s res://tests/umhang_hieb_552.gd [-- --nur=1]
 const HELDEN := [
@@ -74,6 +75,7 @@ func _einer(h: Array, name: String, beruhigt: bool) -> Dictionary:
 	b.ausruestung["MAIN_HAND"] = {"uid": 9002, "base": String(h[3]), "rarity": "COMMON", "ilvl": 1, "rolls": []}
 	b.name = spiel.zustand.name
 	b.leben = b.max_leben(); b.mana = b.max_mana()
+	if OS.has_environment("HIEB_LEBEN"): b.leben = int(OS.get_environment("HIEB_LEBEN"))
 	spiel.werte = b
 	spiel.zustand.aussehen = HeldFigur.vorgabe(String(h[2]), String(h[1]), String(h[0]))
 	var w: Dictionary = spiel.figur_wahl()
@@ -113,14 +115,18 @@ func _einer(h: Array, name: String, beruhigt: bool) -> Dictionary:
 	var befohlen := -1; var seit := -1; var hieb := ""; var ende := -1
 	var vorn := -INF; var vorn_bild := 0; var s_min := Vector3(INF, INF, INF); var s_max := -s_min; var dreh := 0.0
 	var alt := Basis.IDENTITY; var hat_alt := false
+	var folge := OS.has_environment("HIEB_FOLGE"); var danach := {}; var aus := -1   # HIEB_FOLGE: nach dem Hieb weiter messen (Treffer, Sturz)
 	for i in 1500:
 		_posen = []
 		await process_frame
 		if kf.ring_open:
 			if seit < 0: seit = i
-			elif i - seit >= int(kf.RING_MS * kf.ring_faktor / 1000.0 * 30.0): kf._answer_ring(Mars.GOOD)
+			elif i - seit >= int(kf.RING_MS * kf.ring_faktor / 1000.0 * 30.0) and not (folge and ende >= 0): kf._answer_ring(Mars.GOOD)
 		else: seit = -1
-		if kf.mars.outcome != "ONGOING": break
+		if kf.mars.outcome != "ONGOING":
+			if not folge: break
+			if aus < 0: aus = i
+			if i - aus > 90: break
 		if befohlen < 0:
 			if kf.busy or kf.playing or not kf.beats.is_empty() or kf.mars.current().side != "PARTY": continue
 			for q in 20: await process_frame
@@ -137,7 +143,7 @@ func _einer(h: Array, name: String, beruhigt: bool) -> Dictionary:
 			if i - befohlen > 400: break
 			continue
 		if ende < 0 and jetzt != hieb: ende = i
-		if ende >= 0 and i - ende > NACH: break
+		if ende >= 0 and i - ende > (700 if folge else NACH): break
 		var brust := ((_posen[s3] as Transform3D).basis * r3).orthonormalized()
 		var zurueck := brust.inverse()
 		var s3o: Vector3 = (_posen[s3] as Transform3D).origin
@@ -151,6 +157,10 @@ func _einer(h: Array, name: String, beruhigt: bool) -> Dictionary:
 			for p: Vector3 in [t.origin, t.origin + t.basis.y.normalized() * lang]:
 				v = maxf(v, (p - schulter).dot(nach_vorn))
 			mitte += (zurueck * (t.origin - s3o)) / float(enden.size())
+		if folge and ende >= 0:
+			var e: Array = danach.get(jetzt, [-INF, 0])
+			danach[jetzt] = [maxf(float(e[0]), v * 100.0), int(e[1]) + 1]
+			continue
 		if v > vorn: vorn = v; vorn_bild = i - befohlen
 		s_min = s_min.min(mitte); s_max = s_max.max(mitte)
 		var tempo := 0.0
@@ -164,6 +174,7 @@ func _einer(h: Array, name: String, beruhigt: bool) -> Dictionary:
 	_sk = null
 	spiel.queue_free()
 	for i in 10: await process_frame
+	for k: String in danach: print("HIEB552 %s danach %s: Saum vor der Schulter %.1f cm (%d Bilder)" % [name, k, danach[k][0], danach[k][1]])
 	if hieb == "":
 		fehler += 1
 		print("HIEB552 FEHLER %s: der Held hat nicht zugeschlagen" % name)

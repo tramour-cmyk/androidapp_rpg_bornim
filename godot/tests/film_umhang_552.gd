@@ -5,7 +5,7 @@ const Mars = preload("res://regeln/mars.gd")
 # (spiel.kampf_im_wald, Kampfort und Kamera des Spiels), er schlägt zu (Figur.strike, das Ziel hurt, wie kampfort.gd bei einem Angriff).
 # Umgebung: SCHILD=0 ohne Schild (Vorgabe: Startausrüstung, Schild auf dem Rücken), OHNE=1 ohne Umhang (Vergleich), VOLK, G (m/w),
 #   HERKUNFT (Vorgabe Wachsoldat), SCHWERT=1 Langschwert in die Hand, KURZ=1 kurze Fassung, FREI=1 Hieb ohne Beruhigung (feder.hieb),
-#   SAAT=<n> fester Hieb, LEBEN=<n> Leben des Helden (1: er fällt beim ersten Treffer),
+#   SAAT=<n> fester Hieb, LEBEN=<n> Leben des Helden (1: er fällt beim ersten Treffer), RING=0 der Spieler trifft den Ring nicht (der Held wird getroffen),
 #   NUR=welt|kampf, GEGNER (Vorgabe RUDEL), UHR (Minuten, Vorgabe 600), BILDER=<ordner>: Einzelbilder an den Marken
 # Zum Schneiden druckt er „FILM552 <Marke> Bild n“ (Bild = Bild des Films).
 # Aufruf im Ordner godot, mit Kaufmodellen:
@@ -106,7 +106,7 @@ func _lauf() -> void:
 			await process_frame
 			if kf.ring_open:     # der Spieler trifft den Ring
 				if seit < 0: seit = i
-				elif i - seit >= int(kf.RING_MS * kf.ring_faktor / 1000.0 * 30.0): kf._answer_ring(Mars.GOOD)
+				elif i - seit >= int(kf.RING_MS * kf.ring_faktor / 1000.0 * 30.0) and OS.get_environment("RING") != "0": kf._answer_ring(Mars.GOOD)
 			else: seit = -1
 			if kf.mars.outcome != "ONGOING": break
 			if hiebe > 0 and saat >= 0 and not schlaegt:   # SAAT: derselbe Hieb in jedem Lauf (wie tests/umhang_hieb_552.gd)
@@ -115,11 +115,17 @@ func _lauf() -> void:
 				else: seed(saat)
 			if kf.busy or kf.playing or not kf.beats.is_empty(): continue
 			if kf.mars.current().side != "PARTY": continue   # erst wenn der Held am Zug ist
-			if hiebe >= (1 if kurz else 2): break
+			if hiebe >= (1 if kurz else 2):
+				if OS.get_environment("RING") != "0" or hiebe >= 4: break
+				kf.order(["wait"])   # RING=0: der Held wartet, bis die Gegner ihn getroffen haben
+				hiebe += 1
+				print("FILM552 warten%d Bild %d" % [hiebe, Engine.get_process_frames() - b0])
+				continue
 			if hiebe == 0:
 				await _marke("kampf_steht")
 				for w2 in 20: await process_frame
 			var ts: Array = kf.mars.targets(kf.mars.current())
+			if saat >= 0: seed(saat)
 			kf.order(["attack", ts[0].id] if not ts.is_empty() else ["wait"])
 			hiebe += 1
 			print("FILM552 kampf_befehl%d Bild %d" % [hiebe, Engine.get_process_frames() - b0])
@@ -129,6 +135,6 @@ func _lauf() -> void:
 					await RenderingServer.frame_post_draw
 					root.get_texture().get_image().save_png("%s/kampf_h%d_%02d.png" % [bilder, hiebe, nr])
 		await _marke("kampf_ende")
-		for i in 20: await process_frame
+		for i in (300 if OS.get_environment("LEBEN") != "" else 20): await process_frame   # LEBEN: bis der Held liegt
 	print("FILM552 fertig Bild %d" % (Engine.get_process_frames() - b0))
 	quit(0)
