@@ -3,7 +3,7 @@
 # Versperren, Ziel je Denkweise mit Trägheit, Rollenwechsel, Flucht und die Ungunst der Fernwaffe im Nahkampf werden hier
 # entschieden, nie im Bild. Startpunkte aus werte.json start_je_platz, Wege rechnet regeln/ebene.gd (2188.2); Zahlen aus werte.json „arena“.
 # Vorbild (1589.2 Systemfrage): Trägheit als Schwelle für den Wechsel wie der „sticky bonus“ (strayspark.studio, „AI threat tables“,
-# 31.08.2026) und US-Patent 6443733 (neues Ziel erst 150 Punkte besser); Versperren wie D&D 5e SRD „Movement and Position“: durch
+# 31.08.2026) und US-Patent 6443733 (neues Ziel erst 150 Punkte besser); Versperren: durch
 # den Raum eines feindlichen Wesens geht kein Weg, durch Verbündete schon; Schüsse gehen über Wesen hinweg (dort nur Deckung).
 extends RefCounted
 

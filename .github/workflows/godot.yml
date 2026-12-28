@@ -1245,6 +1245,7 @@ jobs:
           set -o pipefail; timeout 200 ~/godot/godot --headless --path . -s res://tests/schnellstart_1020.gd 2>&1 | grep -E "FEHLER|SCHNELLSTART1020|SCRIPT ERROR"   # 1020.1 A Schnellstart, Lage merken/zurück
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/testsperre_622.gd 2>&1 | grep -E "FEHLER|TESTSPERRE622|SCRIPT ERROR"   # 622 Release-Bau: kein Testmodus, Debug wie bisher
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/export_presets_622.gd 2>&1 | grep -E "FEHLER|EXPORTPRESETS622|SCRIPT ERROR"   # 622: Presets „Android“ und „Android Release“ gleich bis auf die gewollten Unterschiede
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/sicherung_622.gd 2>&1 | grep -E "FEHLER|SICHERUNG622|SCRIPT ERROR"   # 622: Android sichert genau die Spielstände, nur im Store-Paket
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/blutstufe_vorgabe.gd 2>&1 | grep -E "FEHLER|BLUTSTUFE|SCRIPT ERROR"   # Altersfreigabe (Chef 24.12.): Blutstufe beim ersten Start „Dezent“, Wahl des Spielers bleibt
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/fortsetzen_1021.gd 2>&1 | grep -E "FEHLER|FORTSETZEN1021|SCRIPT ERROR"   # 1021 nach Ende im Hintergrund gleich weiter
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/pipelineablage_test.gd 2>&1 | tee pipelineablage.log | grep -E "FEHLER|PIPELINEABLAGE|SCRIPT ERROR"; grep -q "^PIPELINEABLAGE 0 Fehler" pipelineablage.log   # Samuel: Pipeline-Ablage heilen (Godot #124983)
@@ -1316,6 +1317,7 @@ jobs:
           timeout 120 ~/godot/godot --headless --path . -s res://tests/story_k1_texte.gd 2>&1 | tee storyk1texte.log | grep -E "^FEHLER|STORYK1TEXTE|SCRIPT ERROR"; grep -q "^STORYK1TEXTE 0 Fehler" storyk1texte.log   # Story K1: Aldric nur nach Jorins Auftrag, Gwenna nur mit abgegebenem Ring (Chef 25.12.)
           timeout 120 ~/godot/godot --headless --path . -s res://tests/lehrmeister_einladung.gd 2>&1 | tee lehrmeistereinladung.log | grep -E "^FEHLER|LEHRMEISTEREINLADUNG|SCRIPT ERROR"; grep -q "^LEHRMEISTEREINLADUNG 0 Fehler" lehrmeistereinladung.log   # 3.1 Lehrmeister Teil 2a: Einladung bei Jorin, Morwen, Osric, Garrick (Schwelle, Liste und Garricks Bedingung aus werte.json, Ja / Noch nicht, Nachfrage, Hinweis, Wechsel, Karte, Wortlaut aus docs/STORY-LEHRMEISTER-K1.md)
           timeout 120 ~/godot/godot --headless --path . -s res://tests/einladung_knoepfe.gd 2>&1 | tee einladungknoepfe.log | grep -E "^FALSCH|EINLADUNGKNOEPFE|SCRIPT ERROR"; grep -q "^EINLADUNGKNOEPFE 0 Fehler" einladungknoepfe.log   # Lehrmeister-Einladung: mit eigenem Nein kein „Nicht jetzt“ (Chef 27.12., Wahl A)
+          timeout 120 ~/godot/godot --headless --path . -s res://tests/lehrmeister_grenze.gd 2>&1 | tee lehrmeistergrenze.log | grep -E "^FEHLER|LEHRMEISTERGRENZE|SCRIPT ERROR"; grep -q "^LEHRMEISTERGRENZE 0 Fehler" lehrmeistergrenze.log   # 3.1 Lehrmeister: am Ende von Geselle …grenze statt …hinweis (Chef 27.12., Daumen 454514284: Probe erst mit Kapitel 2)
           timeout 180 ~/godot/godot --headless --path . -s res://tests/worte_hauptmenue.gd 2>&1 | tee wortehauptmenue.log | grep -E "^FALSCH|WORTEHAUPTMENUE|SCRIPT ERROR"; grep -q "^WORTEHAUPTMENUE 0 Fehler" wortehauptmenue.log   # Hauptmenü: kein Knopf abgeschnitten bei Systemschrift 1,0 / 1,15 / 1,3 (Bello 27.12.)
           timeout 300 ~/godot/godot --headless --path . -s res://tests/worte_erschaffung.gd 2>&1 | tee worteerschaffung.log | grep -E "^FALSCH|WORTEERSCHAFFUNG|SCRIPT ERROR"; grep -q "^WORTEERSCHAFFUNG 0 Fehler" worteerschaffung.log   # Erschaffung: kein Wort abgeschnitten oder mitten im Wort umbrochen bei Systemschrift 1,0 / 1,15 / 1,3 (Bello 27.12.)
           timeout 180 ~/godot/godot --headless --path . -s res://tests/worte_held.gd 2>&1 | tee worteheld.log | grep -E "^FALSCH|WORTEHELD|SCRIPT ERROR"; grep -q "^WORTEHELD 0 Fehler" worteheld.log   # Reiter Held: kein Wort abgeschnitten bei Systemschrift 1,0 / 1,15 / 1,3 (Bello 27.12.)
@@ -1555,6 +1557,8 @@ jobs:
           sed -i "s/^config\/version=.*/config\/version=\"$NAME\"/; /^config\/build=/d" godot/project.godot
           grep -A40 '^name="Android Release"' godot/export_presets.cfg | grep -E "^(architectures|version|package/unique_name|gradle_build)"
           cp ~/godot/templates/android_source.zip ~/.local/share/godot/export_templates/$GODOT.stable/
+          # Spielstand-Sicherung (Chef 25.12.): Android sichert nur die vier Spielstände; Regeln in die Kopie der Bauvorlage
+          python3 tools/android/sicherung.py ~/.local/share/godot/export_templates/$GODOT.stable/android_source.zip
           D=~/bornim-godot-schluessel/debug.keystore
           export GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$D GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
           export GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$K GODOT_ANDROID_KEYSTORE_RELEASE_USER="$RELEASE_ALIAS" GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$SIGNING_PASSWORD"
@@ -1583,9 +1587,10 @@ jobs:
           # die Bibliotheken hängen eigene Namen an die Kennung (….androidx, ….fileprovider); gefordert: genau de.bornim.game ist dabei, die Testkennung nicht
           echo "$KENN" | tr ' ' '\n' | grep -qx "de.bornim.game" && ! echo "$KENN" | grep -q "de\.bornim\.game\.godot" || { echo "::error::Release-Bau 622: Kennung im AAB ist nicht de.bornim.game ($KENN)"; exit 1; }
           echo "622 Berechtigungen im AAB: $(grep -oE "android\.permission\.[A-Z_]+" $RUNNER_TEMP/manifest.txt | sort -u | tr '\n' ' ')(Ende)"
+          for R in fullBackupContent dataExtractionRules; do grep -q "$R" $RUNNER_TEMP/manifest.txt || { echo "::error::Release-Bau 622: Regel $R der Spielstand-Sicherung fehlt im AAB"; exit 1; }; done
           echo "622 debuggable im AAB: $(grep -c debuggable $RUNNER_TEMP/manifest.txt || true) Fundstellen"
           for MF in $(find android/build/build/intermediates -name AndroidManifest.xml -path "*anifest*" 2>/dev/null | grep -i release | head -3); do
-            echo "622 Manifest $MF:"; grep -oE "(package|android:versionCode|android:versionName|android:minSdkVersion|android:targetSdkVersion|android:debuggable)=\"[^\"]*\"|<uses-permission[^>]*>|<uses-feature[^>]*>" $MF | sort -u
+            echo "622 Manifest $MF:"; grep -oE "(package|android:versionCode|android:versionName|android:minSdkVersion|android:targetSdkVersion|android:debuggable|android:allowBackup|android:fullBackupContent|android:dataExtractionRules)=\"[^\"]*\"|<uses-permission[^>]*>|<uses-feature[^>]*>" $MF | sort -u
           done
           echo "622 Größe des AAB: $(stat -c %s $A) Byte; Bibliotheken: $(unzip -Z1 $A | grep "/lib/" | tr '\n' ' ')"
           # Paketgröße (Bello 25.12.): je Modul, die zehn größten Ordner, je Dateiendung. Godots Bauvorlage legt die Daten in das

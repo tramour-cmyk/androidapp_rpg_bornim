@@ -333,7 +333,7 @@ Gelesen in: `regeln/kerbe.gd`
 |---|---|---|---|
 | `einladung_wert` | 25 | – | `regeln/lehrmeister.gd` |
 | `einladung_kernfertigkeiten` | 2 | – | `regeln/lehrmeister.gd` |
-| `probe_wert` | 49 | – | – |
+| `probe_wert` | 49 | – | `regeln/lehrmeister.gd` |
 | `einladend` | jorin, morwen, osric, garrick | wer in Kapitel 1 einlaedt: Thessas Pfad ruht bis Kapitel 2 (Chef 25.12., Frage 5); Garrick laedt mit dem Bogen allein ein (Chef 27.12., Daumen 454514261, Weg A) | `regeln/lehrmeister.gd` |
 | `ablehnung` | 447.4.wahl.nein | Marken der Antworten, die selbst das Nein einer Wahl sind (Chef 27.12., Daumen 454514265 bis 454514274, Wahl A): steht so ein Knopf in der Wahl, entfaellt der Zusatzknopf Nicht jetzt [1074.zweit]; alle anderen Wahlen behalten ihn (Chef 12.11.) | `regeln/lehrmeister.gd` |
 
@@ -3688,16 +3688,16 @@ Gelesen in: Sim.
 | Eintrag | sonder | typ | gift | immun |
 |---|---|---|---|---|
 | wolf | KNOCKDOWN | stich |  |  |
-| hobgoblin_captain | MARTIAL_ADVANTAGE | schnitt |  |  |
+| hobgoblin_captain | NONE | schnitt |  |  |
 | goblin | NONE | schnitt |  |  |
 | goblin_archer | NONE | stich |  |  |
 | giant_spider | POISON | stich | 1 |  |
 | dire_wolf | KNOCKDOWN | stich |  |  |
 | giant_rat | NONE | stich |  |  |
 | giant_bat | EVASIVE | stich |  |  |
-| kobold | PACK_TACTICS | stich |  |  |
+| kobold | NONE | stich |  |  |
 | goblin_shaman | SHAMAN | wucht |  |  |
-| boar | CHARGE | schnitt |  |  |
+| boar | NONE | schnitt |  |  |
 | giant_centipede | POISON | stich | 0,71 |  |
 | bugbear | SURPRISE_ATTACK | stich |  |  |
 | stirge | BLOOD_DRAIN | stich |  |  |
