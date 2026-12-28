@@ -41,7 +41,7 @@ Teil 2 zu `STORY-VARIANTEN-K1.md` (Vorgang 504; Regeln dort, „W“ = nur Wiede
 - W3. Riecht nach Angst! Krogg mag den Geruch. / Diesmal entkommt keiner Krogg! — EN: Smells like fear! Krogg likes that smell. / This time nobody gets away from Krogg!
 
 `[504.grak]` (W; vor dem Kampf, nach einer Niederlage oder Flucht; die Zeilen nach dem Sieg bleiben)
-1. bisher: „Ein Menschlein? In MEINER Halle? / Der Prophet zahlt in Gold … / Und du wirst die nächste sein!“ (nur beim ersten Mal)
+1. bisher: „Ein Wicht? In MEINER Halle? / Der Prophet zahlt in Gold … / Und deine ist die nächste!“ (nur beim ersten Mal)
 - W1. Du kriechst zurück in MEINE Halle? Mutig. Oder dumm. / Der Prophet zahlt für jede Seele. Für deine zahlt er doppelt. — EN: You crawl back into MY hall? Brave. Or stupid. / The Prophet pays for every soul. For yours he'll pay double.
 - W2. Noch einmal? Gut. Diesmal bringe ich dich dem Propheten selbst. — EN: Again? Good. This time I'll take you to the Prophet myself.
 - W3. Die Priesterin betet für dich. Sie sollte für sich selbst beten. — EN: The priestess is praying for you. She should pray for herself.
