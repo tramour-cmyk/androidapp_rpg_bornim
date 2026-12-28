@@ -56936,6 +56936,28 @@
   "hinterhalt_min": 0.4,
   "sinne_ab": 3,
   "_sinne": "A: Monster bemerken den Helden aus bemerken_felder, je Punkt Gewandtheit ueber sinne_ab ein Fuenftelfeld spaeter (abgerundet, Gewandtheit 8: ein Feld), mindestens bemerken_min (alt je zwei Punkte Mod(GES) ein Feld); Hinterhalt je Punkt Wahrnehmung ueber sinne_ab 7,5 % seltener, hoechstens bis 40 %; unter sinne_ab (Volk senkt bis 2, 933) je Punkt 7,5 % haeufiger, Bemerken bleibt durch das Abrunden gleich (alt 15 % je Punkt Mod(WEI))",
+  "schleichen": {
+   "tempo": 0.6,
+   "vorn": 0.75,
+   "seite": 0.5,
+   "hinten": 0.22,
+   "vorn_grad": 60,
+   "hinten_grad": 120,
+   "je_fertigkeit": 0.006,
+   "still": 0.55,
+   "verdacht_ms": 900,
+   "verdacht_je_fertigkeit_ms": 15,
+   "vergessen": 0.5,
+   "herzschlag_ms": 950,
+   "herzschlag_pegel": 0.8,
+   "uebung": 3,
+   "wachsam": [
+    "dire_wolf",
+    "bugbear",
+    "hobgoblin_captain"
+   ],
+   "_liesmich": "A, Vorschlag Schleichen (Chef 28.12., 15:46), Abnahme offen: geduckt geht der Held mit tempo mal Gehen. Ein Gegner sieht ihn aus bemerken_felder (nach Gewandtheit, Leuchtfunke wie immer; ein Lauerer aus 2) mal vorn, seite oder hinten, je nach Winkel zu seinem Blick (vorn bis vorn_grad, hinten ab hinten_grad), mal 1 - je_fertigkeit x Schleichen, im Stehen mal still. Sieht er ihn, horcht er erst auf: er bleibt stehen, dreht sich hin, das Herz schlaegt (herzschlag_ms, herzschlag_pegel). Erst nach verdacht_ms + verdacht_je_fertigkeit_ms x Schleichen jagt er; sieht er ihn solange nicht, vergisst er mit vergessen mal so schnell. Wer angreift, bevor er gejagt wird, beginnt den Kampf. wachsam: Bosse, die nur wie bisher bemerken und sich nicht ueberraschen lassen. uebung: Benutzungen, die ein gelungenes Anschleichen nach dem Sieg zaehlt"
+  },
   "wissen_verstand_ab": 6,
   "_wissen": "870d Vorentscheid Sokrates (11.11., 02:00): Schwaechen und Staerken der Gegner vorher sehen ab Verstand 6 (alt INT 12)",
   "wissen_siege_min": 1,

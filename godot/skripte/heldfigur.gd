@@ -51,7 +51,11 @@ const HAUT_EICHUNG_VOLK := {"HALF_ORC": Vector3(0.2516, 0.2516, 0.2516)}
 const HAUT_FARBE := 0.5
 # Bewegungen, die sich wiederholen (wie held.gd Gebiet.bewegungen)
 const SCHLEIFEN := ["Stehen", "Gehen", "Rennen", "Stehen_2", "Stehen_3", "Sitzen", "Gesten", "Bodensitz", "Nicken", "Hocken",
-	"Rueckwaerts", "Rueckwaerts_L", "Rueckwaerts_R", "Seitschritt_L", "Seitschritt_R"]
+	"Rueckwaerts", "Rueckwaerts_L", "Rueckwaerts_R", "Seitschritt_L", "Seitschritt_R", "Stehen_Schleichen", "Stehen_Schleichen_R"]
+# Schleichen (Chef 28.12.): geduckter Gang und Stand aus der UAL Pro (schleich_gang.py), eigene Datei; fehlt sie, geht der Held beim
+# Schleichen aufrecht und langsam (held.gd)
+const SCHLEICH_BEW := "res://daten/schleich-bewegungen.bin"
+const SCHLEICH_GANG := "Gehen_Schleichen"
 # 1589.3 (Perikles 1600, DESIGN-GEGNER.md 5 und 11.2, Tom 17.11.): rueckwaerts gerade und schraeg, Seitschritt, das Gesicht bleibt vorn
 # (UAL2, held_klassen.py RICHTUNGEN). Wahl je Richtung wie ein BlendSpace2D im Modus „diskret“ (Godot: die Bewegung, deren Punkt am
 # naechsten liegt; Unity und Unreal: acht Richtungen zu je 45 Grad), einfachste Form: Achtel des Winkels zwischen Blick und Weg ->
@@ -559,6 +563,11 @@ static func _bewegungen_bau(m: Node3D, sk: Skeleton3D, art: String, waffen_renne
 		bew_becken = maxf(0.01, sk0.get_bone_rest(sk0.find_bone("pelvis")).origin.length())
 		bew_lib = AnimationLibrary.new()
 		for n in ap0.get_animation_list(): bew_lib.add_animation(n, ap0.get_animation(n).duplicate(true))
+		if FileAccess.file_exists(SCHLEICH_BEW):
+			var scs := Gebiet.lade_glb(SCHLEICH_BEW)
+			var aps := Gebiet.finde(scs, "AnimationPlayer") as AnimationPlayer
+			for n in aps.get_animation_list(): bew_lib.add_animation(n, aps.get_animation(n).duplicate(true))
+			scs.free()
 		bew_raum = im_raum(sc, sk0)
 		sk0.get_parent().remove_child(sk0)
 		bew_sk = sk0
@@ -593,7 +602,7 @@ static func _bewegungen_bau(m: Node3D, sk: Skeleton3D, art: String, waffen_renne
 			var ks := []
 			for s in sammel[n]: ks.append(fuss_kippen(an, sk, im_raum(m, sk), s) if String(s.get("art", "")) == "kippen" else beuge_daempfen(an, sk, im_raum(m, sk), s))
 			an.set_meta("sammel_k", ks)
-		if weit != 1.0 and (n == "Gehen" or n == "Rennen" or n.begins_with("Gehen_") or n.begins_with("Rennen_") or n in RICHTUNG_NEU):
+		if weit != 1.0 and n != SCHLEICH_GANG and (n == "Gehen" or n == "Rennen" or n.begins_with("Gehen_") or n.begins_with("Rennen_") or n in RICHTUNG_NEU):
 			schritt_weiten(an, sk, im_raum(m, sk), weit)
 		if n == "Gehen" or n == "Rennen" or n.begins_with("Gehen_") or n.begins_with("Rennen_"):   # 416.4: Tritte fuer Held.wechsel
 			var key := n + "|" + (art if n == "Rennen" or mix else "") + ("|A" if mix else "") + ("|GA" if gmix else "")
@@ -616,7 +625,7 @@ static func _bewegungen_bau(m: Node3D, sk: Skeleton3D, art: String, waffen_renne
 			an.set_meta("v_quelle", v0); an.set_meta("v_figur", v)
 			var ziel: float = TAKT_RENNEN if n.begins_with("Rennen") else TAKT_GEHEN
 			if v > 0.01: umtakten(an, v / ziel)
-		if n in RICHTUNG_NEU:   # 1589.3: Tempo und Richtung ohne Gleiten an dieser Figur, nicht umgetaktet (Schrittfolge der Quelle)
+		if n in RICHTUNG_NEU or n == SCHLEICH_GANG:   # 1589.3: Tempo und Richtung ohne Gleiten an dieser Figur, nicht umgetaktet (Schrittfolge der Quelle)
 			var rk := "%s|%s|%.4f|%.4f|%.3f" % [n, m.get_meta("tracht", ""), f, _beinlaenge(sk), weit]
 			Messung.teil("Bew. kopieren")
 			if not stand_cache.has(rk): stand_cache[rk] = stand_vektor(an, sk, im_raum(m, sk))
@@ -625,6 +634,11 @@ static func _bewegungen_bau(m: Node3D, sk: Skeleton3D, art: String, waffen_renne
 			Messung.teil("Bew. Tempo messen")
 			an.set_meta("m_je_s", v)
 			an.set_meta("grad", rad_to_deg(atan2(sv.x, sv.y)))
+			if n == SCHLEICH_GANG:   # halber Umlauf (Stehen_Schleichen_R) nach dem Umlegen der Zeit
+				for t in an.get_track_count():
+					if an.track_get_key_count(t) > 2:
+						an.set_meta("halb", an.track_get_key_time(t, an.track_get_key_count(t) / 2))
+						break
 		lib.add_animation(n, an)
 	Messung.teil("Bew. kopieren")
 	ruhe_spuren(lib, sk)
@@ -837,6 +851,69 @@ static func mh_teil(base: String, g: String) -> String:
 	var t := String(MH_GEGENSTAND.get(base, ""))
 	if mh_fehlt or t == "" or not MH_SCHRANK.has(t) or not ResourceLoader.exists(String(MH_SCHRANK[t]["datei"]) % g): return ""
 	return t
+
+## Unter einer Robe fehlen die Beine (kleide: Leib_UNTERSCHENKEL aus); geduckt reicht der Rock nicht bis zum hinteren Fuss, der Stiefel
+## schwebte, und Knie und Hosen staechen durch den Stoff. Solange der Held schleicht, zeigt die Figur darum nur das Bein bis knapp unter
+## das Knie (rock_beine an), danach wieder alles wie vorher (aus). Ohne Robe geschieht nichts
+const ROCK_BEIN := 0.6                 # so weit vom Knoechel zum Knie bleibt das Bein
+static func rock_beine(m: Node3D, sk: Skeleton3D, an: bool) -> void:
+	var netze := m.find_children("*", "MeshInstance3D", true, false)
+	if not an:
+		for x: MeshInstance3D in netze:
+			if x.has_meta("rock_netz"):
+				_netz(x, x.get_meta("rock_netz")[0])
+				x.visible = x.get_meta("rock_netz")[1]
+				x.remove_meta("rock_netz")
+		return
+	var eigen: bool = lade_info().get("trachten", {}).get(String(m.get_meta("tracht", "")), {}).has("rock")
+	if not netze.any(func(x): return x.visible and (String(x.name).begins_with("Teil_ROBE") or String(x.name).begins_with("Teil_MH_KUTTE")
+			or (eigen and x.name == "Kleid_CHEST"))): return
+	var knie := sk.find_bone("calf_l")
+	var fuss := sk.find_bone("foot_l")
+	if knie < 0 or fuss < 0: return
+	var hoch := lerpf(sk.get_bone_global_rest(fuss).origin.y, sk.get_bone_global_rest(knie).origin.y, ROCK_BEIN)
+	var hose := netze.any(func(x): return x.visible and _ist_bein(String(x.name)) and not String(x.name).contains("Feet"))
+	for x: MeshInstance3D in netze:
+		var n := String(x.name)
+		if not x.mesh is ArrayMesh or x.has_meta("rock_netz"): continue
+		if (x.visible and _ist_bein(n)) or (n == "Leib_UNTERSCHENKEL" and not hose):
+			x.set_meta("rock_netz", [x.mesh, x.visible])
+			_netz(x, unter_hoehe(x.mesh, hoch))
+			x.visible = true
+
+static func _ist_bein(n: String) -> bool:
+	return n.begins_with("Kleid_LEGS") or n.contains("_LEGS") or n.contains("_Legs") or n.contains("Feet") or n == "Leib_UNTERSCHENKEL" or n == "Leib_OBERSCHENKEL"
+
+## Netz tauschen; Formen und Stoffe der Figur bleiben
+static func _netz(x: MeshInstance3D, neu: Mesh) -> void:
+	var formen_ := []
+	for i in x.get_blend_shape_count(): formen_.append(x.get_blend_shape_value(i))
+	var stoffe := []
+	for i in x.get_surface_override_material_count(): stoffe.append(x.get_surface_override_material(i))
+	x.mesh = neu
+	for i in formen_.size(): x.set_blend_shape_value(i, formen_[i])
+	for i in stoffe.size(): x.set_surface_override_material(i, stoffe[i])
+
+## dasselbe Netz nur mit den Dreiecken, die in Ruhelage ganz unter der Hoehe [hoch] liegen
+static func unter_hoehe(me: ArrayMesh, hoch: float) -> ArrayMesh:
+	if me.has_meta("bis_knie"): return me.get_meta("bis_knie")   # je Netz einmal
+	var r := ArrayMesh.new()
+	r.blend_shape_mode = me.blend_shape_mode
+	for i in me.get_blend_shape_count(): r.add_blend_shape(me.get_blend_shape_name(i))
+	for f in me.get_surface_count():
+		var a := me.surface_get_arrays(f)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(v.size()))
+		var neu := PackedInt32Array()
+		for k in range(0, idx.size() - 2, 3):
+			if v[idx[k]].y < hoch and v[idx[k + 1]].y < hoch and v[idx[k + 2]].y < hoch: neu.append_array([idx[k], idx[k + 1], idx[k + 2]])
+		if neu.is_empty(): neu = PackedInt32Array([0, 0, 0])   # die Flaeche bleibt, damit die Stoffe zu ihrer Nummer passen
+		a[Mesh.ARRAY_INDEX] = neu
+		var weit := me.surface_get_format(f) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
+		r.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, me.surface_get_blend_shape_arrays(f), {}, weit)
+		r.surface_set_material(f, me.surface_get_material(f))
+	me.set_meta("bis_knie", r)
+	return r
 
 # Kapuze der Waldtracht (Head_Hood) nur, wenn die Herkunft sie traegt (Jaegerkind ja, Herumtreiber nein)
 static func kapuze(m: Node3D, an: bool) -> void:
