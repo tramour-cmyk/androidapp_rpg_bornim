@@ -131,6 +131,7 @@ ladebild_bestand
 ladebild_wechsel
 ladebild_fest
 bild_einmal
+bild_einmal_kampf
 beenden_mit_stand
 kamin_501
 laden_4169

@@ -770,13 +770,20 @@ func _kulisse_deckt(hoehe_spiel: float) -> bool:
 
 ## Siegmund 14.12. (Chef 19:46, A56 Build 326, Halle: ohne Bäume und Boden Grafik 27 → 10 ms): die Bilder aus dem glTF (Fels, Erde,
 ## Balken je 512–1024 px, Rinde, Laub) kamen ohne Mipmaps an; ferner Boden und Wände lasen so je Bildpunkt quer durch das ganze Bild.
-## Einmal je Bild Mipmaps dazu (Meta am Bild, gilt für jeden weiteren Kampf); Kampf messen schaltet zum Vergleich zurück
-var mip_tausch: Array = []     # [ShaderMaterial, Bild ohne, Bild mit Mipmaps]
+## Weg A (Bello 27.12., 17:09): Mipmaps in dasselbe ImageTexture (set_image statt create_from_image, wie gebiet.gd:344 f146f5c5b1),
+## damit das Originalbild nicht doppelt im Grafikspeicher bleibt (kein Meta-Zyklus).
+var mip_tausch: Array = []     # [ShaderMaterial, Bild ohne, Bild mit Mipmaps] (leer bei in-place ImageTexture)
 static func mit_mipmaps(t: Texture2D) -> Texture2D:
+	if t == null: return null
 	if t.has_meta("mit_mip"): return t.get_meta("mit_mip")
 	var img := t.get_image()
 	if img == null or img.has_mipmaps() or img.is_compressed() or img.get_width() < 16:
 		return t
+	var r := t as ImageTexture
+	if r:
+		img.generate_mipmaps()
+		r.set_image(img)
+		return r
 	img = img.duplicate()
 	img.generate_mipmaps()
 	var neu := ImageTexture.create_from_image(img)
