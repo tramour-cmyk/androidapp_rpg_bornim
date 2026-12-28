@@ -2,7 +2,7 @@
 
 Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (458). Ändern nur in der Datendatei, dann das Werkzeug laufen lassen und beides committen. Werte „alt“ stammen aus der alten Fassung (SRD) und gelten nicht für das Bornimer Rollenspielsystem; „–“ heißt noch offen. Wer füllt: Jerry Stufe, Preis, Zustand, Beute (458.2); Tom Netz, Modell, Läden (458.3); Homer Namen und Texte (458.4).
 
-**Stand:** 120 Gegenstände, davon 100 vollständig; Waffen 22, Schilde 3, Rüstung 36, Schmuck 4, Zauberfokus 3, Licht 1, Einzelstücke 16, Tränke 8, Wurfgeschosse 2, Nahrung 1, Rohstoffe 14, Werkzeug 2, Handlungsgegenstände 8.
+**Stand:** 120 Gegenstände, davon 101 vollständig; Waffen 22, Schilde 3, Rüstung 36, Schmuck 4, Zauberfokus 3, Licht 1, Einzelstücke 16, Tränke 8, Wurfgeschosse 2, Nahrung 1, Rohstoffe 14, Werkzeug 2, Handlungsgegenstände 8.
 
 ## Nach Art
 
@@ -31,7 +31,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `shortbow` | Kurzbogen | beide_haende | 1 | 25 | unser Netz (waffen.py, Jerry) | Laden Thessa; Beute | – |
 | `longbow` | Langbogen | beide_haende | 3 | 50 | unser Netz (waffen.py, Jerry) | Laden Thessa; Beute | – |
 | `light_crossbow` | Armbrust | beide_haende | 2 | 25 | – | Laden Thessa; Beute | netz, modell |
-| `throwing_knife` | Wurfmesser | haupthand | 1 | 2 | – | Laden Thessa | netz, modell, text |
+| `throwing_knife` | Wurfmesser | haupthand | 1 | 2 | Eigenbau (Gemini, docs/gemini/waffen/modelle/waffen_wurfmesser.glb) | Laden Thessa | text |
 
 ### Schilde (3)
 
@@ -119,7 +119,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `greatsword_nameless` | Die Namenlose (greatsword) | beide_haende | 3 | 0 | – | Fund Truhe in der Blutzahnhöhle (cave_3, 870.14) | netz, modell |
 | `spear_wolf` | Wolfsspieß (spear) | haupthand | 3 | 0 | – | Fund Truhe in der Blutzahnhöhle (cave_3, 870.14) | netz, modell |
 | `longbow_blackyew` | Schwarzeibe (longbow) | beide_haende | 3 | 0 | unser Netz (waffen.py, Jerry) | Fund Truhe in der Blutzahnhöhle (cave_3, 870.14) | – |
-| `throwing_knife_magpies` | Elstern (throwing_knife) | haupthand | 3 | 0 | – | Fund Truhe in der Blutzahnhöhle (cave_3, 870.14) | netz, modell |
+| `throwing_knife_magpies` | Elstern (throwing_knife) | haupthand | 3 | 0 | Eigenbau (Gemini, docs/gemini/waffen/modelle/waffen_elstern_einzel.glb) | Fund Truhe in der Blutzahnhöhle (cave_3, 870.14) | – |
 | `crossbow_nightwatch` | Nachtwache (light_crossbow) | beide_haende | 3 | 0 | – | Fund Truhe in der Blutzahnhöhle (cave_3, 870.14) | netz, modell |
 | `amulet_grimfang` | Grimmzahns Fang (amulet) | hals | 5 | 0 | keins: nur Bild im Inventar (455) | Beute Grimmzahn | – |
 | `cloak_protection` | Wehrmantel (cloak) | umhang | 4 | 0 | unser Netz auf dem Kaufkörper (held3.py, kauf_kleid.py; 376.1) | Beute Riesenspinne | – |

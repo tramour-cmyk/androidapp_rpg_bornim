@@ -452,6 +452,11 @@ jobs:
           KAUF=${KAUF:-/kein} ZIEL=$RUNNER_TEMP/klassen bl/bin/python -I tools/blender348/v3/dolch_kampf.py > dolch_kampf.log 2>&1 \
             && cp $RUNNER_TEMP/klassen/dolch-bewegungen.glb $D/dolch-bewegungen.bin \
             && grep "^DOLCH BEWEGUNGEN" dolch_kampf.log || { tail -5 dolch_kampf.log; echo "DOLCH BEWEGUNGEN fehlen"; }
+          # Wurfmesser (Chef 28.12., 15:46): OverhandThrow aus der UAL2 (CC0), echter Wurf aus Schulter und Huefte;
+          # ohne die Datei weicht figur.gd sauber auf Hieb/Ausholen aus (figur.gd WURF_BEW)
+          KAUF=${KAUF:-/kein} ZIEL=$RUNNER_TEMP/klassen bl/bin/python -I tools/blender348/v3/wurf_kampf.py > wurf_kampf.log 2>&1 \
+            && cp $RUNNER_TEMP/klassen/wurf-bewegungen.glb $D/wurf-bewegungen.bin \
+            && grep "^WURF BEWEGUNGEN" wurf_kampf.log || { tail -5 wurf_kampf.log; echo "WURF BEWEGUNGEN fehlen"; }
           # 175 C (Paderborn 17.12., Chef 08:15 „beides genau als Abwechslung“): Stabschläge aus Protofactor 2 Handed Melee
           # (AttackAForward, JumpAttack) auf den Helden, gekauft (kauf.txt); ohne die Datei bleibt der Stab bei den Kampf-Hieben
           KAUF=${KAUF:-/kein} ZIEL=$RUNNER_TEMP/klassen bl/bin/python -I tools/blender348/v3/stab_kampf.py > stab_kampf.log 2>&1 \
@@ -1307,6 +1312,7 @@ jobs:
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/elf_grabhund.gd 2>&1 | grep -E "^FALSCH|ELFGRABHUND|SCRIPT ERROR"   # Chef 28.12.: Grabhund lähmt auch den Elfen, kein Hinterhalt gegen ihn
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/zweite_waffe.gd 2>&1 | grep -E "^FEHLER|ZWEITEWAFFE|SCRIPT ERROR"   # Zweite Waffe (Chef 25.12., „B“): Platz im Ausrüstungsbild, Wahl im Kampf, Spielstand, gleiche Grundform (Stuttgart)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/wurfmesser.gd 2>&1 | grep -E "^FEHLER|WURFMESSER|SCRIPT ERROR"   # Wurfmesser (Chef 28.12., 15:46): Bündel, Zahl im Kampf, Wechsel nach dem letzten, alle wieder da, Elstern
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/wurfmesser_bild.gd 2>&1 | grep -E "^FEHLER|WURFMESSER_BILD|SCRIPT ERROR"   # Wurfmesser Bildteil & Flugbild (ohne Kaufmodelle): wurf_held.json, FLYING, _fx_of, Wurfzähler, Elstern, wurfmesser_fx
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/reichweite_hand.gd 2>&1 | grep -E "^FALSCH|REICHWEITEHAND|SCRIPT ERROR"   # Fund 28.12.: Reichweite nach der Waffe in der Hand, jede Haupt- mit jeder Zweitwaffe, Wechsel nah am Gegner (Helfer Waffenzustand)
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/ebene_faden_2188.gd 2>&1 | grep -E "EBENEFADEN2188|FATAL|SCRIPT ERROR"   # Fund 5 Berta: _sync im Faden der Regeln, finde im Bild, kein Absturz
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/kerbe_arena_2152.gd 2>&1 | grep -E "^(FALSCH|offen)|KERBE2152|SCRIPT ERROR"   # 2152 Kerben in der Arena: Weg in Metern, Antwort im Weg (Katja)

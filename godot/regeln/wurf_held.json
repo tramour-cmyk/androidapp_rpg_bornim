@@ -1,0 +1,46 @@
+{
+ "_": "Wurfmesser-Bewegung und 3D-Flugbild (Chef 28.12., 15:46; Bello 15:47/22:55). Nur Bild: keine Kampfregeln, keine Treffer-/Schadensrechnung. Alle Zeiten in s der Bewegung bei tempo=1.0 (UAL2 OverhandThrow: Ausholen 0.250 s, Loslassen 0.333 s, Nachschwung 0.500 s, Gesamt 1.333 s). Flugdaten fuer wurfmesser_fx.gd.",
+ "blende_s": 0.08,
+ "bewegungen": [
+  {
+   "name": "Wurf_ueberkopf",
+   "tempo": 0.8,
+   "los_s": 0.333,
+   "zeige_wieder_s": 0.92,
+   "ende_s": 1.28
+  }
+ ],
+ "flug": {
+  "dauer_ms": 420.0,
+  "bogen_anteil": 0.09,
+  "treff_hoehe_anteil": 0.64,
+  "laenge_m": 0.41,
+  "spitze_y_m": 0.305,
+  "skala": 1.15,
+  "umdrehungen_je_m": 0.9,
+  "umdrehungen_min": 2,
+  "umdrehungen_max": 4,
+  "steckt_s": 2.4,
+  "fade_s": 0.45,
+  "steckt_tiefe_m": 0.13,
+  "steckt_neig_grad": 14.0,
+  "boden_steckt_grad": 52.0,
+  "fehl_weite_m": 1.35,
+  "fehl_seite_m": 0.58,
+  "fehl_boden_y": 0.02,
+  "abprall_dauer_s": 0.48,
+  "abprall_hoehe_m": 0.55,
+  "abprall_weite_m": 0.85,
+  "abprall_seite_m": 0.38,
+  "abprall_dreh_s": 540.0,
+  "spur_punkte": 7,
+  "spur_breite_m": 0.022,
+  "spur_alpha": 0.34,
+  "spur_farbe": "c8c2b8",
+  "spur_farbe_elstern": "e2e6ee",
+  "funken_anzahl": 5,
+  "funken_dauer_s": 0.28,
+  "funken_farbe": "c4b59e",
+  "funken_farbe_elstern": "dfe4ee"
+ }
+}

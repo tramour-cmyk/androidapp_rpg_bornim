@@ -2061,10 +2061,10 @@
    "platz": "haupthand",
    "stufe": 1,
    "preis": 2,
-   "netz": null,
+   "netz": "eigenbau_waffe.py throwing_knife",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "Eigenbau (Gemini, docs/gemini/waffen/modelle/waffen_wurfmesser.glb)",
    "bezug": [
     {
      "weg": "laden",
@@ -2783,10 +2783,10 @@
    "platz": "haupthand",
    "stufe": 3,
    "preis": 0,
-   "netz": null,
+   "netz": "eigenbau_waffe.py throwing_knife_magpies",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "Eigenbau (Gemini, docs/gemini/waffen/modelle/waffen_elstern_einzel.glb)",
    "bezug": [
     {
      "weg": "fund",

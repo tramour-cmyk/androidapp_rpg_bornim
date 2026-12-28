@@ -15,6 +15,7 @@ const Ui = preload("res://kampf/kampf_ui.gd")
 const Figur = preload("res://kampf/figur.gd")
 const Wucht = preload("res://regeln/trefferwucht.gd")
 const Zauber = preload("res://kampf/zauber.gd")
+const WurfmesserFx = preload("res://kampf/wurfmesser_fx.gd")
 const Signatur = preload("res://kampf/signatur.gd")
 
 # FightCamera.kt
@@ -2971,7 +2972,7 @@ func _play_say(e: Dictionary) -> void:
 	if fx != null:
 		fx_zahl[fx] = int(fx_zahl.get(fx, 0)) + 1
 		var los: float = maxf(0.0, float(figures[actor].netz_los_ms)) if fx == "WEB" else 0.0     # 494: das Netz fliegt mitten im Netzwurf los
-		if fx in Zauber.BOMBS:     # 935: die Flasche fliegt los, wenn der Arm über dem Kopf nach vorn geht
+		if fx in Zauber.BOMBS or fx == "THROWING_KNIFE":     # 935: die Flasche / das Wurfmesser fliegt los, wenn der Arm über dem Kopf nach vorn geht
 			los = maxf(0.0, float(figures[actor].wurf_los_ms))
 		elif fx != "WEB":     # 2199-Ü10 (1): Zauber erst nach der Wende der Partei (figur.gd strike, vordreh_ms)
 			los += float(figures[actor].vordreh_ms)
@@ -2981,7 +2982,11 @@ func _play_say(e: Dictionary) -> void:
 			los = float(figures[actor].zauber_los_ms)
 		ui.deckung_ziel = _deckung_welt(e)     # (7) Teil A: der Pfeil endet in der Deckung
 		ui.abwehr_ziel = _fern_abwehr(e, actor, target) if across else null     # Quakenbrück (10): am Schild oder an der Waffe, die abwehrt
+		var wm_deckung: Vector3 = ui.deckung_ziel
+		var wm_abwehr: Node3D = ui.abwehr_ziel
 		var step: float = ui.cast(fx, actor, target, _crit(e), _missed(e) or e.cue == "DUCKED", los)
+		if fx == "THROWING_KNIFE" and OS.get_environment("FX_AUS") == "":
+			_start_wurfmesser_fx(actor, target, e, step + los, wm_deckung, wm_abwehr)
 		var arrives_ms: float = Zauber.arrives(fx)
 		if figures[actor].zauber_los_ms >= 0:
 			var zd: Dictionary = Figur.zauber_cast_daten(fx)
@@ -3046,7 +3051,7 @@ func _play_say(e: Dictionary) -> void:
 				var tt := {"art": "still", "anteil": float(was - e.hp[id]) / maxf(mx, 1), "kritisch": _crit(e)}
 				var taeter = figures.get(actor) if actor != null else null
 				if target == id and across and taeter != null:
-					tt.art = "sprung" if art == "sprung" else ("pfeil" if fx == "ARROW" else ("zauber" if fx != null else "nah"))
+					tt.art = "sprung" if art == "sprung" else ("pfeil" if fx in ["ARROW", "THROWING_KNIFE"] else ("zauber" if fx != null else "nah"))
 					if tt.art == "nah" and e.get("wucht") in ["schwer", "schild"]:     # 1333: Wuchtschlag, Zweihänder, Schildstoß (mars.gd wucht)
 						tt.art = String(e.wucht)
 					tt.von = to_global(taeter.angriff_von) if taeter.angriff_von != Vector3.INF else taeter.global_position
@@ -3605,7 +3610,7 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 		if OS.get_environment("SCHAU_FEHL") != "":
 			print("RUESTUNG %s -> %s: ganz abgefangen" % [actor, target])
 	elif _missed(e) and _an_deckung(e):
-		if fx != "ARROW":     # (7) Teil A: der Pfeil steckt in der Deckung (kampf_ui.gd Pfeil); jeder andere Angriff schlägt dort Funken
+		if fx != "ARROW" and fx != "THROWING_KNIFE":     # (7) Teil A: der Pfeil / das Wurfmesser steckt in der Deckung; jeder andere Angriff schlägt dort Funken
 			var dp := _deckung_welt(e)
 			get_tree().create_timer(wann).timeout.connect(func() -> void: TrefferFx.zeige(TrefferFx.fuer_anlass("parade"), self, dp, 1.8, -richt))
 	elif _missed(e) and tf.blockt() and e.cue != "EVADED" and _fehl_art(actor) != "Ausweichen":
@@ -3660,12 +3665,56 @@ func _fx_of(e: Dictionary, by, tg, across: bool):
 	# 601 (Chef 05.11., Build 266: „Bei Fehlschuss mit Bogen ist gar kein Pfeil zu sehen“): duckt sich das Ziel (MSG130_DUCKS, ohne
 	# Wurf), schoss der Späher (Figur.strike) ohne Pfeil; jetzt fliegt er daneben wie alt (BattleFx, DUCKED als Fehlschuss)
 	if across and (e.roll != null or e.cue == "DUCKED") and by.ranged():
+		var bw = by.weapon()
+		if bw != null and bw is Dictionary and bw.has("wuerfe"):
+			return "THROWING_KNIFE"
 		return "ARROW"
 	# Offenbach (10) C (Sokrates 17.12., 21:06): der Schamane greift in den Regeln aus der Ferne an (kerbe.gd); im Bild fliegt sein
 	# Zauber (regeln/zauber_gegner.json)
 	if across and e.roll != null and figures.has(String(by.id)) and figures[String(by.id)].fern_zauber() != "":
 		return figures[String(by.id)].fern_zauber()
 	return null
+
+
+## Wurfmesser-3D-Flug (wurfmesser_fx.gd): startet im Loslass-Augenblick (wurf_los_ms) aus der rechten Faust.
+func _start_wurfmesser_fx(actor: String, target: String, e: Dictionary, delay_ms: float, deckung_p: Vector3, abwehr_node: Node3D) -> void:
+	if not figures.has(actor) or not figures.has(target):
+		return
+	var af = figures[actor]
+	var tf = figures[target]
+	var modell_id: String = af.wurfmesser_modell_id() if af.has_method("wurfmesser_modell_id") else "throwing_knife"
+	var missed: bool = _missed(e) or e.cue == "DUCKED"
+	var art := "treffer"
+	if missed:
+		if deckung_p != Vector3.INF:
+			art = "deckung"
+		elif abwehr_node != null:
+			art = "abwehr"
+		else:
+			art = "fehl"
+	var seite_sign := 1.0 if int(fx_zahl.get("THROWING_KNIFE", 0)) % 2 == 0 else -1.0
+	var spawne := func() -> void:
+		if not is_instance_valid(self) or not is_instance_valid(af) or not is_instance_valid(tf):
+			return
+		var hw = af.hand_welt("hand_r")
+		var start_p: Vector3 = to_local(hw) if hw != null else af.position + Vector3.UP * 1.45
+		var ziel_p: Vector3
+		var cfg: Dictionary = WurfmesserFx.flug_daten()
+		if art == "deckung":
+			ziel_p = deckung_p
+		elif art == "abwehr" and is_instance_valid(abwehr_node):
+			ziel_p = to_local(abwehr_node.global_position)
+		else:
+			var hoehe := maxf(0.5, tf.head().y - tf.position.y)
+			ziel_p = tf.position + Vector3.UP * (hoehe * float(cfg.get("treff_hoehe_anteil", 0.64)))
+		var fx_node := WurfmesserFx.new()
+		fx_node.name = "WurfmesserFx"
+		add_child(fx_node)
+		fx_node.starten(start_p, ziel_p, modell_id, art, tf if art == "treffer" else null, seite_sign)
+	if delay_ms > 0.0:
+		get_tree().create_timer(delay_ms / 1000.0).timeout.connect(spawne)
+	else:
+		spawne.call()
 
 
 func _play_ring(target_id: String, intent: Dictionary) -> void:
