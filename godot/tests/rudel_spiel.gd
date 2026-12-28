@@ -122,6 +122,39 @@ func _lauf() -> void:
 		pruefe(kaempfe[0] == 0 and grimm.position.is_equal_approx(ort), "kein Kampf durch die Leibwache, er steht, wo er stand")
 		var gespraech := Geschichte.gespraech("grimfang", spiel.zustand)
 		pruefe(gespraech.any(func(c: Dictionary) -> bool: return String(c.get("art", "")) == "kampf"), "angesprochen kämpft er wie bisher")
+		# am Rand der Sicht blinkt keiner: eben gesehen bleibt er kurz, danach und schlafend ist er fort
+		var rand: Begleiter = g.gefolge[0]
+		var halt := int(Begleiter.werte()["sicht_halten_ms"])
+		var folge := []
+		for x in [[true, 0], [false, halt - 1], [false, halt + 1], [true, 2 * halt]]:
+			rand.zeige(x[0], spiel.herde.jetzt + x[1])
+			folge.append(rand.visible)
+		rand.wach = false
+		rand.zeige(false, spiel.herde.jetzt)
+		folge.append(rand.visible)
+		rand.wach = true
+		pruefe(folge == [true, true, false, true, false], "Rand der Sicht: kein Blinken %s" % [folge])
+		# Flucht: der echte Kampf der Szene beginnt und endet mit FLED; Grimmzahn und seine Wölfe stehen danach wieder da, kein neuer Kampf
+		var beendet := [false]
+		var kampf_lauf := func() -> void:
+			await spiel._szenenkampf("dire_wolf", Geschichte.GRIMFANG_DEFEATED)
+			beendet[0] = true
+		kampf_lauf.call()
+		var geflohen := false
+		for i in 1800:
+			await process_frame
+			if beendet[0]: break
+			if geflohen: continue
+			for n in spiel.get_children():
+				if n.get_script() == load("res://kampf/aufruf.gd") and n.kampf != null and n.kampf.mars != null and i > 30:
+					pruefe(n.kampf.mars.all.filter(func(f) -> bool: return f != null and f.side == "FOES").size() == 1 + g.gefolge.size(), "im Kampf stehen ebenso viele")
+					n._fertig("FLED")
+					geflohen = true
+					break
+		pruefe(geflohen and beendet[0] and not spiel.zustand.has(Geschichte.GRIMFANG_DEFEATED), "der Held ist aus Grimmzahns Kampf geflohen")
+		for i in 90: await process_frame
+		pruefe(spiel.herde.gaeste == [g] and g.gefolge.size() == 2 and grimm.visible and g.gefolge.all(func(b: Begleiter) -> bool: return b.wach and b.position.distance_to(grimm.position) < 4.0), "nach der Flucht stehen er und seine zwei Wölfe wieder da")
+		pruefe(kaempfe[0] == 0 and not spiel.im_kampf, "und kein Kampf beginnt von selbst")
 		spiel.zustand.setze(Geschichte.GRIMFANG_DEFEATED)
 		spiel.sichtbar_neu()
 		await process_frame

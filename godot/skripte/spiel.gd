@@ -2293,7 +2293,7 @@ func _process(dt: float) -> void:
 		if herde:
 			for s in herde.liste: s.visible = nebel.zeigt(s.kachel)
 			for s in herde.liste + herde.gaeste:
-				for b in s.gefolge: b.visible = b.wach and nebel.zeigt(b.kachel)
+				for b in s.gefolge: b.zeige(nebel.zeigt(b.kachel), herde.jetzt)
 		for l in leute.get_children():
 			if l is Leute:
 				# 531: Garricks Fackel leuchtet, solange er abwehrt; so sieht man das Tier, das er vertreibt

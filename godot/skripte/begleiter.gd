@@ -2,7 +2,9 @@ class_name Begleiter
 extends Streuner
 # Rudel auf der Karte (Chef 28.12.: „schöner wäre schon, wenn es drin wäre … wenn die hintereinander herlaufen, dass die nicht wieder
 # ineinander kollidieren und halbwegs natürlich trotzdem sich noch bewegen“): ein Begleiter eines Streuners. Nur sichtbar: er zählt
-# auf keiner Kachel, jagt nicht und löst keinen Kampf aus; der Anführer läuft genau wie ohne ihn. Vorbild Packs.kt und MapFollow.kt
+# auf keiner Kachel, jagt nicht und greift nie an. Läuft aber der Held in ihn hinein, beginnt der Kampf mit seinem Rudel wie beim
+# Anführer (herde.gd _gefolge; nicht in der Schonzeit nach Kampf und Flucht, nicht bei Grimmzahns Leibwache). Der Anführer jagt genau
+# wie ohne ihn, beim Streifen bremst er vor ihm und wartet auf Nachzügler (herde.gd _zuegle). Vorbild Packs.kt und MapFollow.kt
 # (17d5d605c3^): ein Platz schräg hinter dem Anführer, einer je Seite, er geht im eigenen Takt dorthin, bei Wendungen im Bogen.
 # Neu: Leib als Kapsel, freie Bewegung in Metern; er schaut voraus (Anführer nach seinem Gang) und weicht aus, reiht sich an Engstellen
 # auf der Spur des Anführers ein und macht ihm Platz. Kein Schritt und keine Drehung, die den Abstand unter „luft“ verkleinert.
@@ -59,6 +61,7 @@ var fort_ort := Vector2.ZERO      # wie weit er kam: wer nicht vorankommt, bleib
 var fort_ms := 0
 var genug := Vector2.INF          # dieser Platz war nicht zu erreichen
 var fern_ab := 0                  # seit wann er weit von seinem Platz ist
+var sicht_bis := 0                # so lange bleibt er nach dem letzten Blick auf ihn zu sehen
 var wache_steht := false          # Leibwache eines Monsters der Geschichte: steht neben ihm, weicht auch dem Helden
 
 ## Ein Körper, dem ein Begleiter ausweicht: Kapsel von a nach b; „spaeter“: Enden je „voraus_ms“, herde.gd rechnet sie bei Bedarf
@@ -564,6 +567,12 @@ func _ruhe(jetzt: int) -> void:
 		return
 	verweilen_bis = maxi(anfuehrer.verweilen_bis, jetzt + int(werte()["verweilen_ms"]))
 	verweile(jetzt, herde.zufall_rudel)
+
+## Je Bild (spiel.gd): Er folgt frei und pendelt am Rand der Sicht oft über die Kachelgrenze; ein eben Gesehener bleibt kurz stehen
+func zeige(in_sicht: bool, jetzt: int) -> void:
+	if not wach: sicht_bis = 0
+	elif in_sicht: sicht_bis = jetzt + int(werte()["sicht_halten_ms"])
+	visible = wach and (in_sicht or jetzt < sicht_bis)
 
 ## Bewegung zum Bild: Gehen oder Rennen im Takt des Tempos, Tritte beim Wenden, sonst Stehen, Sitzen, Ruhegesten
 func _bild(jetzt: int, v: float, held_pos: Vector3) -> void:

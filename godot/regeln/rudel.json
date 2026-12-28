@@ -98,5 +98,7 @@
 	"mitte_ab": 0.06,
 	"weg_voraus": 5,
 	"blende_s": 0.25,
-	"takt_hoechst": 2.5
+	"takt_hoechst": 2.5,
+	"_sicht": "sicht_halten_ms: so lange bleibt ein eben noch gesehener Begleiter zu sehen; sonst blinkt er am Rand der Sicht.",
+	"sicht_halten_ms": 700
 }

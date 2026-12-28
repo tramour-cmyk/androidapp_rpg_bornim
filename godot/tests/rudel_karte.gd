@@ -247,6 +247,46 @@ func _lauf() -> void:
 	pruefe(kaempfe.size() == 1 and kaempfe[0][2] == w, "in ihn hineinlaufen: Kampf mit dem Rudel, einmal")
 	spiel.held.geht_jetzt = false
 
+	# 5b. gleich nach Flucht, Sieg über ein anderes Rudel und Betreten beginnt so kein neuer Kampf, nach der Ruhe wieder
+	var anfuehrer_kampf := [0]
+	var renne := func(b: Begleiter, sek: float) -> float:     # der Held läuft die ganze Zeit in ihn hinein; Ergebnis: Zeit bis zum Kampf
+		kaempfe.clear()
+		for i in int(sek / DT):
+			var fort := (b.position - w.position).normalized()      # vom Anführer abgewandt
+			spiel.held.position = b.position + fort * 0.7
+			spiel.held.rotation.y = atan2(-fort.x, -fort.z)
+			spiel.held.kachel = Vector2i(3, 18)
+			spiel.held.geht_jetzt = true
+			var am_anfuehrer: bool = w.position.distance_to(spiel.held.position) < 0.8     # dessen eigene, alte Regel
+			h.schritt(DT)
+			if not kaempfe.is_empty():
+				if not am_anfuehrer: return i * DT
+				anfuehrer_kampf[0] += 1
+				kaempfe.clear()
+		return INF
+	h.nach_kampf(w, "FLED")
+	w.heimweg = false
+	w.verweilen_bis = 1 << 40
+	var ab_flucht: float = renne.call(b0, 14.0)
+	pruefe(ab_flucht > Streuner.FLED_CALM_MS / 1000.0 - 0.2 and ab_flucht < 13.0, "nach der Flucht erst nach der Ruhe wieder ein Kampf (%.1f s; am Anführer selbst %d-mal)" % [ab_flucht, anfuehrer_kampf[0]])
+	h.nach_kampf(null, "WON")
+	w.ruhig_bis = 0
+	var ab_sieg: float = renne.call(b0, 4.0)
+	pruefe(ab_sieg > 2.3 and ab_sieg < 3.0, "nach einem anderen Kampf 2,5 s Schonzeit (%.1f s)" % ab_sieg)
+	spiel.held.geht_jetzt = false
+	_herde("forest", Vector2i(15, 21), 32)     # neu betreten, das Rudel zwei Kacheln vom Helden
+	var nb := _setze("goblin", Vector2i(15, 19), 2)
+	nb.verweilen_bis = 1 << 40
+	nb.naechst_ms = 1 << 40
+	var ab_held := [INF]
+	_miss(3.0, func() -> void:
+		for b in nb.gefolge:
+			if b.wach: ab_held[0] = minf(ab_held[0], b.position.distance_to(spiel.held.position)))
+	pruefe(kaempfe.is_empty() and ab_held[0] > float(werte["held_stoss"]), "nach dem Betreten kein Kampf durch Begleiter, nächster %.2f m" % ab_held[0])
+	_herde("forest", Vector2i(3, 18), 31)
+	w = _setze("goblin", Vector2i(15, 19), 2)
+	_miss(1.0)
+
 	# 6. nach der Flucht alle heim, nach dem Sieg alle fort
 	spiel.held.position = h.karte.kachel_pos(Vector2i(3, 18))
 	w.kachel = Vector2i(15, 19)
