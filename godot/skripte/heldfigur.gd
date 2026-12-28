@@ -265,11 +265,13 @@ static func baue(w: Dictionary, mats: Array) -> Node3D:
 		return null
 	if "--ohneheben" not in OS.get_cmdline_user_args(): sk.add_child(FigurenProbe.KopfHeben.new())   # UAL senkt den Kopf (Helfer 20:2x)
 	haltung(sk, String(w.get("volk", "HUMAN")), String(t["modell"]))
+	var umhang := bool(kl.get("umhang", false)) and Umhang.an(m, sk, String(t["modell"]))   # Rücken-Umhang (umhang.gd), nach Haltung und KopfHeben
 	Gebiet.male(m, null, 2, mats)
 	for x in mats:   # 463: Kleidung geschlossen (Innenseiten und Aermel verlieren in der Tiefe; toon.gdshader rueck, nach)
 		(x as ShaderMaterial).set_shader_parameter("rueck", RUECK)
 		(x as ShaderMaterial).set_shader_parameter("nach", NACH)
 		(x as ShaderMaterial).set_shader_parameter("innen_hell", 1.0)   # 2131: Innenseite der Kleidung in Stofffarbe (toon.gdshader)
+	if umhang: Umhang.faerbe(sk)
 	Messung.teil("Haltung, Stoffe")
 	if not fertig:
 		haare(m, sk, String(t["modell"]), a, mats)
@@ -708,8 +710,15 @@ static func kleide(m: Node3D, w: Dictionary, modell: String) -> Dictionary:
 		for tl in teil_von(String(hk.get("base", ""))):
 			if KOPFTEILE.has(tl): helm = String(tl)
 	var mh := []      # 2045: Kennungen der MakeHuman-Schrankteile (MH_SCHRANK)
+	var umhang := false
 	for p in KLEID_PLAETZE:
 		var st = aus.get(p) if Beute.platz_an(p) else null   # Umhang ruht (held.json plaetze_aus): der Held trägt ihn nicht
+		# Rücken-Umhang (Chef 19.12., umhang.gd): statt des Umhangs der Tracht (Kleid_CLOAK) und des Schrankteils UMHANG, die über Arme
+		# und Beine liefen. Die Kleidung bleibt dabei ganz wie ohne Umhang (nichts darunter weg, kein unter_CLOAK), baue hängt ihn an
+		if p == "CLOAK" and st is Dictionary and Umhang.da(modell):
+			zeig[p] = false
+			umhang = true
+			continue
 		zeig[p] = st is Dictionary and teile.has(p)
 		if p == "HEAD" and helm != "":
 			zeig[p] = false
@@ -776,7 +785,10 @@ static func kleide(m: Node3D, w: Dictionary, modell: String) -> Dictionary:
 			for i in me.get_blend_shape_count():
 				var bn := String(me.get_blend_shape_name(i))
 				if bn.begins_with("unter_"): x.set_blend_shape_value(i, 1.0 if fremd_platz.has(bn.substr(6)) else 0.0)
-	return {"kapuze": kap, "helm": helm} if helm != "" else {"kapuze": kap}
+	var erg := {"kapuze": kap}
+	if helm != "": erg["helm"] = helm
+	if umhang: erg["umhang"] = true
+	return erg
 
 # 431h Stufe 2: Teile eines Stuecks (Grundform; Einzelstuecke ueber ihre Grundform); leer (Mantel, Umhang): kleide zeigt das Teil der
 # eigenen Tracht (1569)
@@ -1018,8 +1030,13 @@ static func faust(sk: Skeleton3D, s: String) -> Dictionary:
 # ---------------------------------------------------------------- Ausruestung unterwegs: Schild und Waffe auf dem Ruecken
 static func bewaffne(m: Node3D, sk: Skeleton3D, aus: Dictionary) -> void:
 	for alt in sk.find_children("Ruecken*", "", false, false): alt.free()
+	Umhang.schild_weg(sk)
 	var bi := sk.find_bone("spine_03")
 	if bi < 0: return
+	# Rückenschild auf dem Umhang (Bello 24.12., 14:17; Messung 552: am mittleren Wirbel stach das Tuch im Rennen bei allen zehn Körpern
+	# durch das Brett): nur mit Umhang hängt der Schild am Brustwirbel und liegt mit eigener Luft auf dem Tuch (daten/umhang.json
+	# „schild“), eine Sperrebene hält das Tuch davor. Ohne Umhang bleibt alles wie abgenommen (spine_02, werte.json rueckenschild.luft)
+	var um: Dictionary = Umhang.daten().get("schild", {}) if Umhang.traegt(sk) else {}
 	var brust := im_raum(m, sk) * sk.get_bone_global_rest(bi)
 	var pts := haut_punkte(m, sk, false)
 	# 522 (Chef 04.11., 11:55: Streitkolben und Dolch angelegt, am Helden nichts): ein Dolch in der Nebenhand ist kein Schild; bis er
@@ -1051,10 +1068,11 @@ static func bewaffne(m: Node3D, sk: Skeleton3D, aus: Dictionary) -> void:
 		# zurueck; am Brustwirbel schwang die Unterkante 28-30 cm vom Ruecken (oben 4 cm). Der Schild haengt darum am mittleren Wirbel
 		# (spine_02, 2 Grad), der zwischen Ober- und Unterkante liegt, und liegt am Ruecken, wie er in „Stehen“ steht (Drehteller,
 		# Erschaffung, Ruhe im Spiel; am Rechner mit spine_02 aus der Ruhe noch 4 bzw. 8 cm unten)
-		var mi := sk.find_bone("spine_02")
+		var mi := sk.find_bone(String(um.get("knochen", "spine_02")))
 		if mi < 0: mi = bi
 		var anker := im_raum(m, sk) * sk.get_bone_global_rest(mi)
 		var lagen := haltung_lagen(m, sk, probe_schildpose)   # Berta-Probe (nur Messung, Vorgabe „Stehen“ wie bisher)
+		if not um.is_empty(): Umhang.fall_lagen(sk, lagen)   # das Tuch, wie es im Stehen fällt
 		if not lagen.is_empty():
 			# Mitte 29 cm unter spine_03 wie oben; die Neigung nach dem ganzen Schild: die Gerade, die hinter allem zwischen Unter- und
 			# Oberkante liegt und in der Mitte am naechsten am Ruecken ist (am Rechner Kaempfer unten 3,6 cm, oben 1,9 cm; Kleriker oben
@@ -1080,6 +1098,9 @@ static func bewaffne(m: Node3D, sk: Skeleton3D, aus: Dictionary) -> void:
 				t = Transform3D(Basis(Vector3.LEFT, h2, Vector3.LEFT.cross(h2)), Vector3(0, yc, float(li[0]) + float(li[1]) * yc - 0.03))
 				t.origin += t.basis.z * weg
 			anker = im_raum(m, sk) * (lagen[mi] as Transform3D)
+		# auf dem Umhang: das Tuch fällt unten weiter vom Rücken als oben, das Brett stand oben ab (drehteller_499: 6,5 cm); es neigt sich
+		# um seine Mitte zum Nacken (daten/umhang.json „schild“ „neigung“, Grad) und rückt danach heran wie immer
+		if not um.is_empty() and not lagen.is_empty(): t.basis = t.basis.rotated(t.basis.x.normalized(), deg_to_rad(float(um.get("neigung", 0.0))))
 		var k := rueckenschild_mass(m, sk)   # 431: am kleineren Volkskoerper kleiner (Sokrates 25.11., 08:08)
 		t.basis = t.basis * Basis.from_scale(Vector3.ONE * k)
 		# Chef 11.12., 08:22 (Build 318, Ausrüstung: „schwebt das Schild doch wieder deutlich in der Luft und nicht direkt am Rücken“):
@@ -1088,8 +1109,9 @@ static func bewaffne(m: Node3D, sk: Skeleton3D, aus: Dictionary) -> void:
 		if not lagen.is_empty():
 			# ohne Griff: er reicht in der Mitte tiefer hinter das Brett als der Rand (rand_hinten) und steckt am Rücken unter dem Schild;
 			# mit ihm blieb das Brett 3 bis 5 cm vom Rücken (Bild Xanthippe 11.12.: von der Seite schwebt das Brett auf dem Griff)
-			t = anlegen_ruecken(t, brett_punkte(schild, weg), haut_punkte(m, sk, true, null, lagen, INF))   # ganze Breite: sonst stach beim Zwerg der Umhang durch
+			t = anlegen_ruecken(t, brett_punkte(schild, weg), haut_punkte(m, sk, true, null, lagen, INF), float(um.get("luft", NAN)))   # ganze Breite: sonst stach beim Zwerg der Umhang durch
 		_haenge(m, sk, mi, anker, schild, t, "RueckenSchild")
+		if not um.is_empty(): Umhang.schild_ebene(sk, sk.get_bone_name(mi), anker, t)
 		aussen = minf(aussen, (oben.z + unten.z) * 0.5) - 0.10 - weg   # Schild mit Buckel (376.1 Lauf 2: bei 7 cm durchdrang der Buckel das Schwert)
 	# 417 Runde 6: Godot benennt den zweiten gleichnamigen Knoten „@Getragen@…“ bzw. „@Tragen@…“; „Getragen*“ fand ihn nicht, beim
 	# Wechsel der Ausruestung blieb der Schild der Paketbewegung in der Hand (Messung: zweiter Tragen-Knoten nie gefunden)
@@ -1983,9 +2005,10 @@ static func schild_spalt(t: Transform3D, ecken: PackedVector3Array, koerper: Pac
 ## Chef 11.12., 08:22: Rückenschild an Körper und Kleidung legen: entlang seiner Achse zum Körper gerückt, bis an der nächsten Stelle nur
 ## die Luft (werte.json rueckenschild.luft; negativ: so tief in Umhang und Stoff) bleibt; nur heran, nie weiter weg (Zopf, Kapuze).
 ## Ohne Gegenüber bleibt t
-static func anlegen_ruecken(t: Transform3D, ecken: PackedVector3Array, koerper: PackedVector3Array) -> Transform3D:
+## [luft_eigen]: statt der Luft aus werte.json (Rückenschild auf dem Umhang, daten/umhang.json „schild“)
+static func anlegen_ruecken(t: Transform3D, ecken: PackedVector3Array, koerper: PackedVector3Array, luft_eigen := NAN) -> Transform3D:
 	if ecken.is_empty() or koerper.is_empty(): return t
-	var luft := float(BrsHeld.lade().get("rueckenschild", {}).get("luft", 0.0))
+	var luft := float(BrsHeld.lade().get("rueckenschild", {}).get("luft", 0.0)) if is_nan(luft_eigen) else luft_eigen
 	var sp := schild_spalt(t, ecken, koerper)
 	if sp.x == INF: return t
 	var tt := t

@@ -26,6 +26,9 @@ daten/*
 # 4.3 Licht im Kampfort Wald (Richard 10.12.), Zahlen
 !daten/kampfort_licht.json
 !daten/kampfkamera.json
+# Rücken-Umhang 552 (Chef 19.12.): Zahlen und Stoffbild (Eigenbau, tools/blender348/v3/umhang_552.sh)
+!daten/umhang.json
+!daten/umhang-wolle.bild
 # Leuchtfunke Welt und Kampfort (Chef 14.12., 10:28), Zahlen
 !daten/funke.json
 # Nachtlicht im Dorf: Laternen, Fenster, Bodenschein (Chef 15.12., 21:50 „102“), Zahlen

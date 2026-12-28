@@ -334,6 +334,7 @@ schneidern_1460
 teich_509
 testschalter_1480
 umhang_1569
+umhang_552
 decken_1004
 hoehle_507
 kampfzustand_532

@@ -65,7 +65,9 @@ func _lauf() -> void:
 				var m := HeldFigur.baue({"herkunft": h, "volk": "HUMAN", "aussehen": {"geschlecht": g}, "ausruestung": aus}, [])
 				if m == null: continue
 				# ohne Umhangteil im Bau (Stück ohne Schrankteil) sieht der Held mit Umhang aus wie ohne: nicht doppelt messen
-				var sicht := ",".join(m.find_children("*", "MeshInstance3D", true, false).filter(func(x): return (x as MeshInstance3D).visible).map(func(x): return String(x.name)))
+				# 552: der Rücken-Umhang (Cape_*) schwingt an Federknochen, die unter seek steif am Brustwirbel hängen; hier zählt er nicht
+				# (wie bisher mit ruhendem Platz), ihn misst umhang_552 in echter Bewegung je Tracht
+				var sicht := ",".join(m.find_children("*", "MeshInstance3D", true, false).filter(func(x): return (x as MeshInstance3D).visible and not String(x.name).begins_with("Cape_")).map(func(x): return String(x.name)))
 				if um and sicht == start_netze:
 					m.free()
 					continue
@@ -202,7 +204,7 @@ func _sammle(sk: Skeleton3D) -> Dictionary:
 	var rand := PackedInt32Array()
 	for me_ in sk.find_children("*", "MeshInstance3D", true, false):
 		var me := me_ as MeshInstance3D
-		if me.skin == null or me.mesh == null or not me.is_visible_in_tree(): continue
+		if me.skin == null or me.mesh == null or not me.is_visible_in_tree() or String(me.name).begins_with("Cape_"): continue   # 552, siehe oben
 		var nm := String(me.name)
 		if AUSSER.any(func(x): return x in nm): continue
 		var bb := PackedInt32Array(); var bp := []
