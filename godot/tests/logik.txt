@@ -113,6 +113,7 @@ tipp_heran
 tipp_platz_3d
 kamera_eigen_zug
 kamera_v3_bedienung
+kamera_nah
 eingebung_840
 ring_785
 bericht_1031
@@ -232,6 +233,7 @@ deckung_form
 vorschlag_wirkung
 vor_treffer_typ
 kampf_lesbar
+angebot_gilt
 haltungsbogen_namen
 kerbe_bedienung_9307
 film_kerbe_9307
@@ -357,3 +359,4 @@ sperre_756
 tempo_527
 zopf_431
 ruf_zeichen_deutlich
+weg_frei_gasthaus

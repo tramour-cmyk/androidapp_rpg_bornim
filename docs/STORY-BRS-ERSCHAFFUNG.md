@@ -9,7 +9,7 @@ Homer 11.11.; Vorgang 954.1 für den Bau 954 (Tom): Gedrückthalten auf Grundwer
 ## Grundwerte `[954.1.wert.…]`
 
 - `[954.1.wert.kraft]` Mehr Schaden mit Nahkampfwaffen und Fäusten, außer mit Dolchen. / EN: More damage with melee weapons and fists, except daggers.
-- `[954.1.wert.gewandtheit]` Mehr Schaden mit Dolchen und Bögen, öfter kritisch mit Nahkampfwaffen und Fäusten außer Dolchen; dazu Ausweichen, wer zuerst handelt und ob du entkommst. / EN: More damage with daggers and bows, more critical hits with melee weapons and fists except daggers; also dodging, who acts first and whether you get away. (1015: nach `[870.14.wert.gewandtheit]`, 1008; Wurfwaffen kommen in beide Sätze, sobald es eine Wurfwaffe gibt: „mit Dolchen, Bögen und Wurfwaffen“ / “with daggers, bows and throwing weapons“, `werte.json` „Elstern“ ohne Grundform)
+- `[954.1.wert.gewandtheit]` Mehr Schaden mit Dolchen und Bögen, öfter kritisch mit Nahkampfwaffen und Fäusten außer Dolchen; dazu Ausweichen und ob du entkommst. / EN: More damage with daggers and bows, more critical hits with melee weapons and fists except daggers; also dodging and whether you get away. (1015: nach `[870.14.wert.gewandtheit]`, 1008; Wurfwaffen kommen in beide Sätze, sobald es eine Wurfwaffe gibt: „mit Dolchen, Bögen und Wurfwaffen“ / “with daggers, bows and throwing weapons“, `werte.json` „Elstern“ ohne Grundform)
 - `[954.1.wert.zaehigkeit]` Mehr Leben und Ausdauer; Gift, Betäubung und Blendung wehrst du leichter ab. / EN: More life and stamina; you resist poison, stunning and blinding more easily.
 - `[954.1.wert.verstand]` Mehr Schaden mit Kampfmagie. / EN: More damage with Battle Magic. (1015: nach `[870.14.wert.verstand]`, 1008; wirkt, darum ohne `[954.1.spaeter]`, „verstand“ fällt aus der Liste ohne Wirkung. Wissen kommt dazu, sobald `kennt_schwaechen` im Spiel wirkt (960): „; mit hohem Verstand erkennst du Schwächen und Stärken der Gegner, bevor du kämpfst.“ / “; with high Wits you spot a foe's weaknesses and strengths before you fight.”)
 - `[954.1.wert.wille]` Mehr Mana und Ausdauer, stärkere Heilmagie und öfter kritische Treffer mit Kampfmagie. / EN: More mana and stamina, stronger Healing Magic and more critical hits with Battle Magic. (1015: nach `[870.14.wert.wille]`, 1008; Schaden mit Kampfmagie hängt am Verstand)
@@ -28,7 +28,7 @@ Homer 11.11.; Vorgang 954.1 für den Bau 954 (Tom): Gedrückthalten auf Grundwer
 - `[954.1.herkunft.wachsoldat]` Du hast Wache gestanden: mit Schild, Einhandwaffe und Rüstung stehst du vorn und hältst viel aus. / EN: You stood watch: with shield, weapon and armor you hold the front and take a beating.
 - `[954.1.herkunft.jaegerkind]` Du bist im Wald groß geworden: du triffst aus der Ferne und gerätst selten in einen Hinterhalt. / EN: You grew up in the woods: you strike from afar and rarely walk into an ambush.
 - `[954.1.herkunft.zauberlehrling]` Du bist bei einem Zauberkundigen in die Lehre gegangen: deine ersten Zauber kannst du schon, doch ohne Rüstung trifft dich jeder Schlag hart. / EN: You apprenticed under a spellcaster: you already know your first spells, but without armor every blow hits you hard.
-- `[954.1.herkunft.klosterschueler]` Im Kloster hast du heilen gelernt: mit Wundsegen schließt du Wunden, deine und die deiner Gefährten. / EN: You learned to heal in the cloister: with Woundmend you close wounds, your own and your companions'.
+- `[954.1.herkunft.klosterschueler]` Im Kloster hast du heilen gelernt: mit Wundsegen schließt du deine Wunden. / EN: You learned to heal in the cloister: with Woundmend you close your wounds.
 - `[954.1.herkunft.kraeutersammler]` Du kennst die Kräuter am Wegrand: du findest mehr davon und holst beim Brauen mehr heraus. / EN: You know the herbs by the wayside: you find more of them and get more out of every brew.
 - `[954.1.herkunft.schmiedelehrling]` Am Amboss bist du stark geworden: Hammer und Hitze haben dich gehärtet, du schlägst kräftig zu. / EN: You grew strong at the anvil: hammer and heat have hardened you, and you hit hard.
 - `[954.1.herkunft.herumtreiber]` Du hast dich auf der Straße durchgeschlagen: flink, rasch mit dem Dolch und schwer zu fassen. / EN: You scraped by on the streets: nimble, quick with a dagger and hard to pin down.
@@ -66,7 +66,7 @@ Mit Wirkung im Umzugszweig: Waffen außer Wurfwaffen, alle Rüstungen, Ausweiche
 
 **Schatten**
 - `[954.1.fert.schleichen]` Schleichen: ungesehen an Gegner herankommen und zuerst zuschlagen. / EN: Get close to foes unseen and strike first.
-- `[954.1.fert.spaehen]` Spähen: stehen bleiben und umsehen, um Verstecktes und Fallen zu finden. / EN: Stop and look around to find hidden things and traps.
+- `[954.1.fert.spaehen]` Spähen: im Kampf erkennen, was einen Gegner stärker oder schwächer macht. / EN: Recognize in battle what makes a foe stronger or weaker.
 - `[954.1.fert.schloesser]` Schlösser knacken: verschlossene Truhen und Türen ohne Schlüssel öffnen. / EN: Open locked chests and doors without a key.
 - `[954.1.fert.fallen]` Fallen entschärfen: Fallen unschädlich machen, bevor sie zuschnappen. / EN: Render traps harmless before they spring.
 
@@ -79,8 +79,8 @@ Mit Wirkung im Umzugszweig: Waffen außer Wurfwaffen, alle Rüstungen, Ausweiche
 
 **Wildnis, Gesellschaft**
 - `[954.1.fert.tiere]` Tiere beruhigen: ein feindliches Tier vor dem Kampf besänftigen, damit es abzieht. / EN: Soothe a hostile beast before battle so it moves off.
-- `[954.1.fert.ueberreden]` Überreden: andere mit Worten umstimmen, notfalls mit einer Lüge. / EN: Win others over with words, with a lie if need be.
-- `[954.1.fert.einschuechtern]` Einschüchtern: mit Blick und Drohung Gegner vertreiben, bevor es zum Kampf kommt. / EN: Drive foes off with a look and a threat before it comes to blows.
+- `[954.1.fert.ueberreden]` Überreden: andere mit Worten umstimmen. / EN: Win others over with words.
+- `[954.1.fert.einschuechtern]` Einschüchtern: mit Blick und Drohung Gegner vertreiben, zu Beginn eines Kampfs. / EN: Drive foes off with a look and a threat at the start of a fight.
 - `[954.1.fert.handeln]` Handeln: im Laden günstiger kaufen und teurer verkaufen. / EN: Buy for less and sell for more in shops.
 
 **Sammeln**

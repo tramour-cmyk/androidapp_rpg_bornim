@@ -1,0 +1,151 @@
+# Kamera nah (Chef 28.12., 14:20: „Ich finde, die Grundansicht ist halt schon sehr weit weg. … wenn … 1 gegen 1 oder 1 gegen 2 und alle
+# stehen in einem Haufen und die Kamera ist so weit weg, dass ich eigentlich primär Umgebung sehe und eigentlich gar nicht so viel von
+# den Effekten und von den Leuten.“; regeln/ruhe_bewegung.json „kamera_fahrt“: nah_an, nah_zoom_max): stehen die Beteiligten eng, bleibt
+# die Linse bei den Angriffen so nah wie im eigenen Zug. Je Probekampf (Held FIGHTER, Gefährtin CLERIC, Saat 7, 1080 × 2340), der Held
+# greift RUNDEN-mal von Hand an, die Gefährtin zieht selbst:
+# (N1) in jedem Bild einer Handlung im engen Haufen (kampfort.fokus ohne die Figuren, die die Kern-Rahmung draußen lässt), in dem die
+#      Linse „steht“ (kein Schlagzoom, kein Akzent), ist die Linse mindestens ANTEIL so nah wie die Kern-Rahmung des eigenen Zugs in diesem Bild (fokus_z gegen kern_z mal Kneifen);
+# (N2) in diesen Bildern stehen Handelnder und Ziel mit ihrem ganzen Kasten in der Szene;
+# (N3) Gegenprobe: mit nah_an = false (Fassung A) bleibt die Linse bei den Angriffen unter ANTEIL, der Test wäre dort rot.
+# Zeilen „KAMERANAH …“, Exit 1 bei Fehler. Aufruf im Ordner godot: --headless --fixed-fps 30 -s res://tests/kamera_nah.gd
+# (KAMPF=KROGG nur dieser; mit Kaufmodellen, die Ersatzfiguren ohne Gerüst haben keine Kapseln)
+extends SceneTree
+
+const Probe = preload("res://kampf/probe.gd")
+const Kampfort = preload("res://kampf/kampfort.gd")
+const KAEMPFE := ["KROGG", "SCOUT", "GRIMM"]
+const ANTEIL := 0.85     # Linse beim Angriff gegen die Kern-Rahmung; gemessen nah ab 0,90, Fassung A höchstens 0,79
+const RUNDEN := 2
+const MIN_BILDER := 20
+const RAND_PX := 2.0
+var fehler := 0
+
+
+func _initialize() -> void:
+	_lauf.call_deferred()
+
+
+func _pruef(ok: bool, was: String) -> void:
+	print("KAMERANAH %s %s" % ["gut" if ok else "FEHLER", was])
+	if not ok:
+		fehler += 1
+
+
+func _hoehe(kf: Variant, f: Variant) -> float:
+	return absf(kf.screen_of(Vector3(f.position.x, f.head().y, f.position.z)).y - kf.screen_of(f.position).y)
+
+
+func _steht(kf: Variant) -> bool:
+	return not kf.verhuellt and kf.spieler_dran() and kf.kamera_ruht() and kf.hit.is_empty() and not bool(kf.kamera_faehrt)
+
+
+## Kasten einer Figur am Schirm, die Dicke der Kapseln in ihrer Tiefe durch die Linse dieses Bilds gesehen (wie kampfort._fahrt_box)
+func _kasten(kf: Variant, f: Variant) -> Rect2:
+	var hoch: float = root.get_visible_rect().size.y
+	var fuss: Vector2 = kf.screen_of(f.global_position)
+	var kopf: Vector2 = kf.screen_of(f.head())
+	var lo := fuss.min(kopf)
+	var hi := fuss.max(kopf)
+	var welt: Transform3D = kf.cam.global_transform.affine_inverse()
+	for k: Array in f.kapseln():
+		for q: Vector3 in [k[0], k[1]]:
+			var tiefe: float = maxf(-(welt * kf.to_global(q)).z, 0.01)
+			var r: float = float(k[2]) * float(kf.cam.near) / tiefe * hoch / float(kf.cam.size)
+			lo = lo.min(kf.screen_of(q) - Vector2(r, r))
+			hi = hi.max(kf.screen_of(q) + Vector2(r, r))
+	return Rect2(lo, hi - lo)
+
+
+## ein Kampf: [kleinster Anteil, gemessene Bilder, Bilder mit Handelndem oder Ziel draußen, Angriffe]
+func _kampf(name: String) -> Array:
+	var p: Variant = Probe.new()
+	p.hero_cls = "FIGHTER"
+	p.merc_cls = "CLERIC"
+	p.foe = name
+	root.add_child(p)
+	await process_frame
+	p._start(7)
+	for i in 25:
+		await process_frame
+	var kf: Variant = p.fight
+	if kf.mars.find("merc") != null:
+		kf.mars.find("merc").auto = true
+	var held: Variant = kf.figures["hero"]
+	var sr: Rect2 = kf.scene_rect()
+	var klein := INF
+	var bilder := 0
+	var draussen := 0
+	var runden := 0
+	var still := 0
+	var h_eigen := 0.0
+	var fern: Array = []
+	var wo := ""
+	for n in 30 * 150:
+		await process_frame
+		if kf.mars.outcome != "ONGOING" or not held.visible or held.dead_at >= 0:
+			break
+		if not kf.fokus.is_empty():
+			still = 0
+			var eng := true
+			for id: Variant in kf.fokus:
+				if fern.has(id):
+					eng = false
+			if h_eigen > 0.0 and eng and kf.hit.is_empty() and not bool(kf.kamera_faehrt) and not kf.verhuellt:
+				bilder += 1
+				var an: float = float(kf.fokus_z) / (float(kf.kern_z) * float(kf.spieler_z))
+				if an < klein:
+					klein = an
+					wo = "Bild %d, Fokus %s, Linse %.3f, Kern %.3f, Rand %.3f" % [n, str(kf.fokus), float(kf.fokus_z), float(kf.kern_z), float(kf.rand_z)]
+				var raus := false
+				for id: Variant in kf.fokus:
+					var f: Variant = kf.figures.get(id)
+					if f == null or not f.visible or f.dead_at >= 0:
+						continue
+					var b := _kasten(kf, f)
+					if b.position.x < -RAND_PX or b.position.y < -RAND_PX or b.end.x > sr.size.x + RAND_PX or b.end.y > sr.size.y + RAND_PX:
+						raus = true
+				if raus:
+					draussen += 1
+			continue
+		still = still + 1 if _steht(kf) else 0
+		if still < 20 or String(kf.mars.current().id) != "hero":
+			continue
+		if runden >= RUNDEN:
+			break
+		h_eigen = float(kf.kern_z)
+		fern = (kf.kern_draussen as Array).duplicate()
+		runden += 1
+		still = 0
+		var ts: Array = kf.mars.targets(kf.mars.current())
+		kf.order(["attack", ts[0].id] if not ts.is_empty() else ["wait"])
+	p.queue_free()
+	if is_instance_valid(kf):
+		kf.queue_free()
+	for i in 5:
+		await process_frame
+	return [klein, bilder, draussen, runden, wo]
+
+
+func _lauf() -> void:
+	DisplayServer.window_set_size(Vector2i(1080, 2340))
+	root.size = Vector2i(1080, 2340)
+	await process_frame
+	OS.set_environment("EROEFFNUNG", "HERO_FIRST")     # der Held ist zuerst dran
+	var fd: Dictionary = Kampfort.ruhe_daten().get("kamera_fahrt", {})
+	var nur: PackedStringArray = OS.get_environment("KAMPF").split(",", false)
+	var nah_daten: bool = bool(fd.get("nah_an", false))
+	_pruef(nah_daten and bool(fd.get("an", false)), "Daten: kamera_fahrt an %s, nah_an %s, nah_zoom_max %s" % [str(fd.get("an")), str(fd.get("nah_an")), str(fd.get("nah_zoom_max"))])
+	for name: String in KAEMPFE:
+		if not nur.is_empty() and not nur.has(name):
+			continue
+		fd["nah_an"] = true
+		var a: Array = await _kampf(name)
+		_pruef(int(a[3]) >= 1 and int(a[1]) >= MIN_BILDER and float(a[0]) >= ANTEIL, "%s (N1) %d Angriffe des Helden, %d Bilder im engen Haufen: die Linse ist dort mindestens %.2f so nah wie die Kern-Rahmung (verlangt %.2f; %s)" % [
+			name, int(a[3]), int(a[1]), float(a[0]), ANTEIL, String(a[4])])
+		_pruef(int(a[2]) == 0, "%s (N2) Handelnder oder Ziel draußen in %d von %d Bildern" % [name, int(a[2]), int(a[1])])
+		fd["nah_an"] = false
+		var b: Array = await _kampf(name)
+		_pruef(int(b[1]) >= MIN_BILDER and float(b[0]) < ANTEIL, "%s (N3) Gegenprobe ohne nah_an: %d Bilder, die Linse ist dort nur %.2f so nah wie die Kern-Rahmung" % [name, int(b[1]), float(b[0])])
+		fd["nah_an"] = nah_daten
+	print("KAMERANAH %s (%d Fehler)" % ["gut" if fehler == 0 else "FEHLER", fehler])
+	quit(1 if fehler > 0 else 0)

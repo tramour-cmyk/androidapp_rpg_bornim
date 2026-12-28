@@ -25,6 +25,8 @@
   "grund_zoom": 1.05,
   "zug_zoom_min": 1.06,
   "zug_zoom_max": 1.15,
+  "nah_an": true,
+  "nah_zoom_max": 1.6,
   "rahmen_oben_dp": 72.0,
   "rahmen_unten_dp": 40.0,
   "rahmen_seite_dp": 20.0,

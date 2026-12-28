@@ -143,5 +143,17 @@ func _lauf() -> void:
 		maus(mitte(sp), true); await sekunden(Zeichenknopf.HALTEN + 0.2); maus(mitte(sp), false); await warte(3)
 		pruefe(offen(w) and not w.b.wahl.has("Spähen"), "Halten auf Spähen erklärt, wählt nicht (%s)" % [w.b.wahl])
 		w.schliesse_erklaerung()
+	# Chef 28.12.: eine Fertigkeit ohne Wirkung ist da, lässt sich nicht antippen, erklärt sich aber beim Halten
+	var sl := feld(w, ErschaffungBrs.fert_name("Schleichen"))
+	pruefe(sl != null, "Wahlfeld Schleichen da")
+	if sl != null:
+		w.rolle.ensure_control_visible(sl); await warte(3)
+		maus(mitte(sl), true); await process_frame; maus(mitte(sl), false); await warte(3)
+		pruefe(w.b.wahl.is_empty() and not offen(w), "Tippen auf Schleichen wählt nicht (%s)" % [w.b.wahl])
+		sl = feld(w, ErschaffungBrs.fert_name("Schleichen"))
+		maus(mitte(sl), true); await sekunden(Zeichenknopf.HALTEN + 0.2); maus(mitte(sl), false); await warte(3)
+		pruefe(offen(w) and kopf(w) == ErschaffungBrs.fert_name("Schleichen").to_upper(), "Halten auf Schleichen erklärt")
+		var satz := " ".join(w.erklaer_fenster.find_children("*", "Label", true, false).map(func(l): return (l as Label).text)) if offen(w) else ""
+		pruefe(satz.replace(char(0xA0), " ").contains(Sprache.t(ErschaffungBrs.SPAETER)), "Schleichen ohne Satz [954.1.spaeter]: %s" % satz)
 	print("ERKLAERUNG954 %d Fehler" % fehler)
 	quit(1 if fehler > 0 else 0)

@@ -29,7 +29,7 @@ static func essen_bonus(hw: BrsHeld) -> int: return roundi(float(_wl().get("esse
 const VORRAETE := {"de": "Vorräte", "en": "Supplies"}
 const HUETTE := {"de": "Morwens Hütte", "en": "Morwen's hut"}
 const REZEPTE := {"de": "Morwens Rezepte", "en": "Morwen's recipes"}
-const KRAEUTER := {"de": "Kräuter wachsen auf Blumenwiesen im Wald – einfach darüberlaufen.", "en": "Herbs grow in the forest's flower meadows – just walk over them."}
+const KRAEUTER := {"de": "Kräuter wachsen auf Blumenwiesen im Wald – pflück sie mit dem Aktionsknopf.", "en": "Herbs grow in the forest's flower meadows – pick them with the action button."}
 const ZURUECK := {"de": "Zurückkaufen", "en": "Buy back"}
 const RUECKKAUF := 5
 const AUSRUESTUNG := {"de": "Ausrüstung", "en": "Equipment"}

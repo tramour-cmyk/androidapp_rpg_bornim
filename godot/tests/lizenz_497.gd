@@ -58,6 +58,10 @@ func _lauf() -> void:
 		for k in li:
 			if not t.contains(Hauptmenue.umbrechen(String(li[k]).strip_edges().split("\n")[0])): ohne.append(k)
 		pruefe(ohne.is_empty(), "Lizenztexte fehlen: %s" % [ohne])
+		# 622: Bausteine des Store-Pakets mit Urheber, dazu der volle Text ihrer Lizenz (Apache 2.0, aus der Engine)
+		for w in ["ANDROID-BAUSTEINE", "AndroidX", "The Android Open Source Project", "Kotlin, kotlinx.coroutines", "Guava ListenableFuture"]:
+			pruefe(t.contains(w), "Android-Bausteine: „%s“ fehlt" % w)
+		pruefe(li.has("Apache-2.0") and t.contains("TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION"), "Text der Apache-Lizenz fehlt")
 		# 781: Urheberzeile und vollstaendiger MIT-Text fuer die Hashfunktionen (MIT: „shall be included in all copies“)
 		pruefe(t.contains("HASHFUNKTIONEN DER EFFEKTE") and t.contains("Copyright (c) 2014 David Hoskins"), "Urheberzeile Hoskins fehlt")
 		pruefe(t.contains("The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software."), "MIT-Text Hoskins fehlt")
