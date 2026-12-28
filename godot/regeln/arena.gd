@@ -276,11 +276,11 @@ static func luecke_kapsel(pf: Vector2, kf: Dictionary, pt: Vector2, kt: Dictiona
 
 
 ## Modell einer Figur: Gegner ihre Art (werte.json kennungen; Kit im Kampf unbekannt: Median der Kits), Menschengestalt nach ihrer
-## Hauptwaffe (held:…:<waffe>; Held und Söldner gleich gemessen); "" ohne Messung
+## Waffe in der Hand (held:…:<waffe>, gezogene Zweitwaffe eingeschlossen; Held und Söldner gleich gemessen); "" ohne Messung
 static func modell(f: Mars.Fighter) -> String:
 	if f.monster != null:
 		return String(Brs.kennung(String(f.monster.get("id", ""))).get("art", ""))
-	var mw: Variant = f.main_weapon()
+	var mw: Variant = f.weapon()
 	var wid := "" if mw == null else str(mw.id)
 	for k: String in w().get("kapsel_je_art", {}):
 		if k.begins_with("held:") and k.ends_with(":" + wid):
