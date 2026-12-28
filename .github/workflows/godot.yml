@@ -69,7 +69,7 @@ concurrency:
 env:
   TAGE_ARBEITSLAUF: "5"          # APK gewöhnlicher Läufe (98 % der Größe)
   TAGE_ARBEITSLAUF_BILDER: "30"  # ihre Bilder, Belege für liegende Vorgänge
-  TAGE_TESTBUILD: "14"   # APK der Testbuilds; öffentliches Repo: jeder mit GitHub-Konto kann sie laden (Vorschlag 28.12.)
+  TAGE_TESTBUILD: "1"    # APK der Testbuilds, kleinster Wert bei GitHub (Chef 28.12.: „as short as possible“); Repo öffentlich, laden kann sie jeder mit GitHub-Konto
   TAGE_TESTBUILD_BILDER: "90"   # ihre Bilder, mehr lässt GitHub hier nicht zu
   TAGE_STORE: "1"        # Store-Paket (622): gleich herunterladen, dann hier löschen
 
