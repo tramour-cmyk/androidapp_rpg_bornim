@@ -58,6 +58,33 @@
   "dreh_rad_je_s": 3.0,
   "laufrichtung_max_grad": 20.0,
   "warte_blockiert_s": 0.4,
+  "sinne": {
+   "rempel_m": 1.25,
+   "rempel_breite_m": 0.4,
+   "eng_m": 0.4,
+   "geht_ab_m_je_s": 0.3,
+   "laut_pause_s": 6.0,
+   "flucht_kacheln": 2,
+   "flucht_winkel_grad": 110.0,
+   "flucht_m_je_s": 1.0,
+   "flucht_dreh_rad_je_s": 14.0,
+   "schreck_steh_s": [
+    2.0,
+    3.5
+   ],
+   "ruhig_s": 5.0,
+   "zutrauen_kacheln": 4.5,
+   "zutrauen_weg_kacheln": 9,
+   "zutrauen_pause_s": [
+    45.0,
+    90.0
+   ],
+   "nah_m": 0.6,
+   "besuch_sitz_s": [
+    7.0,
+    11.0
+   ]
+  },
   "atem_seed": 70,
   "nacht_fuellung": 0.42,
   "schritt_blende_s": 0.2,

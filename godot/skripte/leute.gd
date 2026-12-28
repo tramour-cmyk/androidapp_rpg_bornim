@@ -90,6 +90,16 @@ var wende := ""                         # laufende Wende
 var wende_start := 0.0                  # rotation.y beim Beginn der Wende
 var tier_platz := 0                      # Dorfhund: Index des aktuellen Platzes in daten.tier_runde
 var tier_ankunft := false                # Dorfhund: wartet am Zielplatz vor dem Hinsetzen
+# Dorfhund (Chef 28.12., 14:10): läuft im Bogen wie die Katze (bogenweg.gd), winselt und weicht, wenn der Held gegen ihn läuft, und
+# kommt ab und zu heran, wenn der Held ruhig steht (tiersinn.gd)
+var sinn: Tiersinn
+var bogen: Array[Vector3] = []
+var bogen_t := 0.0
+var scheu := false                       # läuft gerade vor dem Helden weg (nicht „flucht“: das gackert und bellt in klang.gd)
+var besuch := false                      # geht zum ruhigen Helden oder sitzt und liegt bei ihm
+var besuch_kachel := Vector2i.ZERO
+var besuch_punkt := Vector3.ZERO
+var besuch_blick := 0.0
 var monster := false                   # 560 (Jerry): ein Monster der Geschichte (Grimmzahn, aussehen „monster:…“)
 var tritt_bis := 0                      # 1040: bis wann es beim Wenden tritt (Streuner.tritt_bis)
 const MONSTER_SIEHT := 4               # 560: Kacheln, ab denen es sich dem Helden zuwendet (herde.gd Lauerer 9i.2)
@@ -721,7 +731,10 @@ func nacht(k: float) -> void:
 # fuer Held.frei: steht hier jemand?
 func sperrt(p: Vector3) -> bool:
 	if drinnen or not da or Time.get_ticks_msec() < durch_bis: return false
-	return Vector2(p.x - position.x, p.z - position.z).length() < leib
+	var ab := Vector2(p.x - position.x, p.z - position.z).length()
+	# Dorfhund: wer schon dicht bei ihm steht, kommt immer von ihm fort (er setzt sich zu ihm, Chef 28.12.)
+	if sinn and held and ab >= Vector2(held.position.x - position.x, held.position.z - position.z).length(): return false
+	return ab < leib
 
 # 348.6 Ausweichen wie alt (Game.makeWay, 92; Chef 16:12: „man kann ja auch noch keine NPCs oder Tiere … schieben“): wer vom Helden
 # geschoben wird, tritt zur Seite (links oder rechts des Wegs, sonst voran) und bleibt dort einen Moment (alt 4 s), bevor der Tag
@@ -729,6 +742,7 @@ func sperrt(p: Vector3) -> bool:
 func weicht() -> bool: return da and not drinnen and not daten.has("runde") and sitzt.is_empty()   # 758: wer sitzt, steht nicht auf
 
 func weiche(d: Vector2i) -> bool:
+	if sinn and tier_schreck(): return true   # der Held drückt aus dem Stand gegen den Hund
 	# 416.2 (Chef 31.10.: „Platzwechsel statt nur Schieben“; 02.11., 10:52, Build 146: „Ziege wird geschoben, kein Platztausch“):
 	# zuerst tauscht, wer geschoben wird, mit dem Helden den Platz; solange gehen beide durcheinander hindurch. Nur wo das nicht
 	# geht (Held nicht daneben, sein Platz nicht fuer sie, etwa ein Tier auf dem Weg), tritt sie zur Seite, sonst voran (alt makeWay)
@@ -750,6 +764,7 @@ func weiche(d: Vector2i) -> bool:
 		if daten.has("tier_runde"):
 			pause = "Stehen"
 			tier_ankunft = false
+			bogen.clear()
 		return true
 	var seiten := [Vector2i(d.y, d.x), Vector2i(-d.y, -d.x)]   # quer zum Weg, in zufaelliger Folge
 	if zufall.randf() < 0.5: seiten.reverse()
@@ -761,6 +776,7 @@ func weiche(d: Vector2i) -> bool:
 			if daten.has("tier_runde"):
 				pause = "Stehen"
 				tier_ankunft = false
+				bogen.clear()
 			return true
 	return false
 
@@ -808,6 +824,7 @@ func _process(dt: float) -> void:
 	if not sitzt.is_empty():
 		sitzen(dt)
 		return
+	if sinn: tier_sinne(dt)
 	if ziel.x >= 0:
 		laufe(dt)
 		return
@@ -1531,7 +1548,14 @@ func _tier_clip_dauer(clip: String) -> float:
 		return 0.0
 	return float(dauern[clip])
 
+## Ort, zu dem der Hund gerade will: sein Platz der Runde oder der Held
+func _tier_ort() -> Vector2i:
+	if besuch: return besuch_kachel
+	var p: Array = daten["tier_runde"][tier_platz]
+	return Vector2i(int(p[0]), int(p[1]))
+
 func _tier_blick(idx: int) -> float:
+	if besuch: return besuch_blick
 	var bl: Variant = _tier_verhalten().get("schlaf_blick", [])
 	if bl is Array and idx >= 0 and idx < bl.size():
 		return float(bl[idx])
@@ -1541,12 +1565,77 @@ func _tier_spiele(clip: String, dauer: float) -> void:
 	pause = clip
 	warte = dauer
 	if anim and anim.has_animation(clip):
+		anim.speed_scale = 1.0   # nach dem Laufen wieder im eigenen Tempo (sonst atmete, saß und schlief er zu schnell)
 		if anim.current_animation == clip:
 			anim.seek(0.0, true)
 		else:
 			anim.play(clip, 0.2)
 
+## je Bild: läuft der Held gegen ihn, geht er weg, oder steht er ruhig da?
+func tier_sinne(dt: float) -> void:
+	if held == null or not da: return
+	sinn.merke(held, dt)
+	if still: return
+	if not scheu and sinn.rempelt(position):
+		tier_schreck()
+	elif besuch and not tier_ankunft and pause == "Gehen" and sinn.ruhig <= 0.0:   # er geht, bevor der Hund da ist
+		_tier_halt(_tier_zahl("warte_blockiert_s"))
+	elif pause == "Schlafen" and not besuch and sinn.will_hin(position):
+		warte = 0.0
+
+func _tier_halt(dauer: float) -> void:
+	scheu = false
+	besuch = false
+	tier_ankunft = false
+	ziel = Vector2i(-1, -1)
+	weg.clear()
+	bogen.clear()
+	tempo_jetzt = 0.0
+	blick = rotation.y
+	_tier_spiele("Stehen", dauer)
+
+## der Held läuft gegen ihn: winseln (höchstens alle laut_pause_s) und aus seiner Bahn laufen, auch aus dem Schlaf; so lange hält er
+## den Helden nicht auf. false: kein Ausweg
+func tier_schreck() -> bool:
+	sinn.hat_genug()
+	durch_bis = Time.get_ticks_msec() + int(_tier_zahl("schreck_durch_s") * 1000)
+	var klang := get_node_or_null("/root/Klang")
+	if sinn.klagt() and klang: klang.tier_klagt(self, "winseln")
+	var flucht_w := sinn.flucht_weg(karte, kachel, position, frei_fuer_mich)
+	if flucht_w.is_empty(): return false
+	besuch = false
+	scheu = true
+	tier_ankunft = false
+	pause = "Gehen"
+	weg = flucht_w
+	ziel = weg.pop_front()
+	bogen.clear()
+	return true
+
+## der Held steht ruhig in der Nähe: zu ihm. false: er will nicht oder kommt nicht hin
+func _tier_zum_helden() -> bool:
+	if sinn == null or scheu or besuch or not sinn.will_hin(position): return false
+	sinn.hat_genug()   # danach erst nach einer Weile wieder
+	var n := sinn.platz_beim_helden(karte, kachel, frei_fuer_mich, _tier_weg)
+	if n.x < 0: return false
+	besuch = true
+	besuch_kachel = n
+	besuch_punkt = sinn.nah_punkt(karte.kachel_pos(n))
+	besuch_blick = sinn.blick_zum_helden(besuch_punkt)
+	tier_ankunft = false
+	weg.clear()
+	return true
+
+func _tier_weg(nach: Vector2i) -> Array[Vector2i]:
+	var w := karte.weg_ohne(kachel, nach, held_kachel())
+	if not w.is_empty(): w.pop_front()
+	return w
+
 func _tier_runde_start() -> void:
+	if held:
+		var fehlt := Tiersinn.fehlt(_tier_verhalten().get("sinne"))
+		if fehlt.is_empty(): sinn = Tiersinn.new(_tier_verhalten()["sinne"], zufall)
+		else: push_error("leute.gd: tier_verhalten unvollständig (%s)" % ", ".join(fehlt))
 	tier_platz = 0
 	tier_ankunft = false
 	blick = _tier_blick(0)
@@ -1560,9 +1649,16 @@ func tier_runde_schritt() -> void:
 		streife()
 		return
 	var wedel_nah: bool = held != null and held_abstand() <= _tier_zahl("wedel_abstand")
-	var p := Vector2i(int(r[tier_platz][0]), int(r[tier_platz][1]))
+	if pause in ["Strecken", "Wedeln", "Stehen", "Gehen"] and _tier_zum_helden():
+		if kachel == besuch_kachel: ziel = kachel   # nur noch das Stück bis zu ihm
+		else: gehe_nach(besuch_kachel)
+		if ziel.x >= 0: pause = "Gehen"
+		else: _tier_halt(_tier_zahl("warte_blockiert_s"))
+		return
+	var p := _tier_ort()
 	match pause:
 		"Schlafen":
+			besuch = false
 			_tier_spiele("Aufstehen", _tier_clip_dauer("Aufstehen"))
 		"Aufstehen":
 			_tier_spiele("Strecken", _tier_clip_dauer("Strecken"))
@@ -1595,7 +1691,7 @@ func tier_runde_schritt() -> void:
 				tier_ankunft = true
 				weg.clear()
 				blick = _tier_blick(tier_platz)
-				if wedel_nah:
+				if wedel_nah or besuch:
 					_tier_spiele("Wedeln", _tier_bereich("wedel_s"))
 				else:
 					_tier_spiele("Stehen", _tier_bereich("steh_s"))
@@ -1604,7 +1700,7 @@ func tier_runde_schritt() -> void:
 				if ziel.x < 0:
 					_tier_spiele("Stehen", _tier_zahl("warte_blockiert_s"))
 		"Hinsetzen":
-			_tier_spiele("Sitzen", _tier_bereich("sitz_s"))
+			_tier_spiele("Sitzen", sinn.bereich("besuch_sitz_s") if besuch else _tier_bereich("sitz_s"))
 		"Sitzen":
 			_tier_spiele("Hinlegen", _tier_clip_dauer("Hinlegen"))
 		"Hinlegen":
@@ -1613,7 +1709,82 @@ func tier_runde_schritt() -> void:
 		_:
 			_tier_runde_start()
 
+# Dorfhund: geht im Bogen von Kante zu Kante und nur, wohin er schaut, ohne Halt an der Kachel (Chef 28.12. zu den Wegen der Katze:
+# „die gleiche Frage stellt sich natürlich dann beim Hund“). Vorher von Mitte zu Mitte mit Knick und einem Bild Stand je Kachel
+func tier_laufe(dt: float) -> void:
+	if ziel != kachel and ziel == held_kachel() and Time.get_ticks_msec() >= durch_bis:   # wie laufe (1325)
+		_tier_halt(_tier_zahl("warte_blockiert_s"))
+		return
+	var hier := Vector3(position.x, 0.0, position.z)
+	if bogen.is_empty():
+		bogen_t = 0.0
+		if ziel == kachel: _tier_bogen_ende(hier)
+		else:
+			bogen = Bogenweg.los(hier, karte.kachel_pos(kachel), karte.kachel_pos(ziel))
+			if hier.is_equal_approx(bogen[2]): _tier_bogen_weiter()   # steht schon auf der Kante
+	var ab := Bogenweg.richtung(bogen, bogen_t)
+	if ab.is_zero_approx():
+		_tier_angekommen()
+		return
+	var soll := atan2(ab.x, ab.z)
+	rotation.y = drehe(rotation.y, soll, (sinn.zahl("flucht_dreh_rad_je_s") if scheu else _tier_zahl("dreh_rad_je_s")) * dt)
+	var voll := (sinn.zahl("flucht_m_je_s") if scheu else laufe_soll()) / karte.schritt(kachel)
+	if anim and anim.current_animation != "Gehen":
+		anim.play("Gehen", 0.15 if scheu else Held.ueberblendung(anim.current_animation, true))
+		anim.seek(zufall.randf() * anim.current_animation_length)
+	if absf(angle_difference(rotation.y, soll)) > deg_to_rad(_tier_zahl("laufrichtung_max_grad")):   # erst drehen, dann gehen
+		tempo_jetzt = 0.0
+		if anim: anim.speed_scale = voll / gang
+		return
+	var tempo := voll
+	if weg.is_empty() and not scheu:   # vor dem Halt langsamer (416.4)
+		tempo = Held.bremse(voll, (1.0 - bogen_t) * ab.length() + (Karte.TS / 2.0 if ziel != kachel else 0.0), voll)
+	tempo_jetzt = voll if scheu else Held.tempo_schritt(tempo_jetzt, tempo, voll, dt)
+	if anim: anim.speed_scale = tempo_jetzt / gang
+	bogen_t = minf(bogen_t + tempo_jetzt * dt / ab.length(), 1.0)
+	var p := Bogenweg.punkt(bogen, bogen_t)
+	position = Vector3(p.x, position.y, p.z)
+	if bogen_t >= 1.0: _tier_bogen_weiter()
+
+func _tier_bogen_ende(ein: Vector3) -> void:
+	var mitte := karte.kachel_pos(kachel)
+	bogen = Bogenweg.ende(ein, mitte, besuch_punkt if besuch else mitte)
+
+# am Ende eines Bogens: durch die nächste Kachel weiter, in der letzten bis zum Platz, dort anhalten
+func _tier_bogen_weiter() -> void:
+	if ziel == kachel:
+		_tier_angekommen()
+		return
+	var ein := bogen[2]
+	kachel = ziel
+	bogen_t = 0.0
+	if scheu:
+		ziel = weg.pop_front() if not weg.is_empty() and frei_fuer_mich(weg[0]) else kachel
+	else:
+		_tier_zum_helden()
+		ziel = Vector2i(-1, -1)
+		if kachel != _tier_ort(): gehe_nach(_tier_ort())
+		if ziel.x < 0:   # am Platz, oder jemand steht im Weg: bis zur Mitte, dort neu schauen
+			ziel = kachel
+	if ziel == kachel: _tier_bogen_ende(ein)
+	else: bogen = Bogenweg.weiter(ein, karte.kachel_pos(kachel), karte.kachel_pos(ziel))
+
+func _tier_angekommen() -> void:
+	if scheu:   # nach dem Schreck: kurz stehen, dann zu einem Platz, an dem der Held nicht steht
+		_tier_halt(sinn.bereich("schreck_steh_s"))
+		for _i in (daten["tier_runde"] as Array).size():
+			if not nah_am_held(_tier_ort()): break
+			tier_platz = (tier_platz + 1) % (daten["tier_runde"] as Array).size()
+		return
+	ziel = Vector2i(-1, -1)
+	bogen.clear()
+	blick = rotation.y
+	warte = 0.0
+
 func laufe(dt: float) -> void:
+	if sinn:
+		tier_laufe(dt)
+		return
 	wende = ""
 	# 1325 (Lauf 499, 500; in ziege_4162 nachgestellt): steht der Held auf der Kachel, zu der jemand eben unterwegs ist (der Schritt
 	# galt, bevor er dort stand), bleibt der stehen und plant neu, statt in ihn hineinzulaufen; nur wer mit ihm den Platz tauscht

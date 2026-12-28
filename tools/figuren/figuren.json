@@ -397,6 +397,36 @@
      0.2
     ],
     "wedel_abstand": 2.5,
+    "dreh_rad_je_s": 3.0,
+    "laufrichtung_max_grad": 20.0,
+    "schreck_durch_s": 1.5,
+    "sinne": {
+     "rempel_m": 1.3,
+     "rempel_breite_m": 0.45,
+     "eng_m": 0.5,
+     "geht_ab_m_je_s": 0.3,
+     "laut_pause_s": 6.0,
+     "flucht_kacheln": 2,
+     "flucht_winkel_grad": 110.0,
+     "flucht_m_je_s": 1.4,
+     "flucht_dreh_rad_je_s": 12.0,
+     "schreck_steh_s": [
+      2.0,
+      3.5
+     ],
+     "ruhig_s": 5.0,
+     "zutrauen_kacheln": 4.5,
+     "zutrauen_weg_kacheln": 8,
+     "zutrauen_pause_s": [
+      45.0,
+      90.0
+     ],
+     "nah_m": 0.9,
+     "besuch_sitz_s": [
+      7.0,
+      11.0
+     ]
+    },
     "dauern": {
      "Aufstehen": 2.5,
      "Strecken": 2.5,

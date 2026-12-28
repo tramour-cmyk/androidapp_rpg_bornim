@@ -1231,7 +1231,7 @@ const TIERLAUT := {
 		"ruf": ["dog_bark", 0.28, 45000.0, 90000.0],
 		"winseln": ["dog_whine", 0.18, 60000.0, 120000.0],
 		"knurren": ["dog_growl", 0.30, 12000.0, 26000.0, 8000.0],
-		"held": [["dog_bark", 0.45]]
+		"held": [["dog_bark", 0.45]], "bellt_ms": 750.0     # so lange klingt das Bellen: erst danach winselt er (28.12.)
 	},
 }
 var _tiere := {}                         # Tier (Knoten) -> {pause, nah, fressen_ms, ruf_ms, ...}
@@ -1253,6 +1253,13 @@ static func tier_pegel(d: float, hoechst: float) -> float:
 		return 0.0
 	var t := clampf((TIER_WEIT - d) / (TIER_WEIT - TIER_NAH), 0.0, 1.0)
 	return hoechst * t * t * (3.0 - 2.0 * t)
+
+
+## Hund oder Katze klagt, weil der Held dagegen läuft (Chef 28.12., 14:10): Laut und Pegel des Anlasses aus TIERLAUT; bellt der Hund
+## noch, weil der Held herankam, erst danach, sonst ginge das leise Winseln darin unter
+func tier_klagt(n: Node3D, anlass: String) -> void:
+	var l: Array = TIERLAUT[String(n.get("daten")["tier"])][anlass]
+	laut_bei(l[0], l[1], n.global_position, 1.0, float(_tiere.get(n, {}).get("bellt_ms", 0.0)) / 1000.0)
 
 
 func _tierlaute(dt_ms: float, k := -1.0) -> void:
@@ -1307,7 +1314,9 @@ func _tierlaute(dt_ms: float, k := -1.0) -> void:
 		var d: float = Vector2(n.position.x - _held.position.x, n.position.z - _held.position.z).length() / 1.16     # Karte.TS
 		# 591: Huhn und Kaninchen fliehen schon vor der Nachbarkachel; der Laut kommt mit dem Losrennen (MapHen fled, HenSound)
 		var nah: bool = n.nah_am_held(n.kachel) or n.get("flucht") == true   # 603: Probetier ohne flucht (null)
-		if nah and not st.nah and art.has("held"):
+		st.bellt_ms = maxf(0.0, float(st.get("bellt_ms", 0.0)) - dt_ms)
+		if nah and not st.nah and art.has("held") and n.get("besuch") != true:     # kommt der Hund selbst zum Helden, bellt er nicht
+			st.bellt_ms = float(art.get("bellt_ms", 0.0))
 			for l in art.held:
 				var nach: float = float(l[3]) if l.size() > 3 else 0.0
 				if nach > 0.0: get_tree().create_timer(nach).timeout.connect(effekt.bind(l[0], tier_pegel(d, l[1]) * faktor, float(l[2])))
