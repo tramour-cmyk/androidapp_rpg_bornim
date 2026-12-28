@@ -13,7 +13,7 @@ const SELTENHEIT := ["COMMON", "UNCOMMON", "RARE", "VERY_RARE", "EPIC", "DIVINE"
 const GUETE_DE := ["Normal", "Gut", "Meisterhaft"]                 # [870.14.namen] Güte
 const GUETE_EN := ["Standard", "Fine", "Masterwork"]
 const SCHADENSART := {"schnitt": ["Schnitt", "Slash"], "stich": ["Stich", "Pierce"], "wucht": ["Wucht", "Crush"], "feuer": ["Feuer", "Fire"],
-	"gift": ["Gift", "Poison"], "saeure": ["Säure", "Acid"], "licht": ["Licht", "Light"]}     # [870.14.namen], in Listen gross
+	"gift": ["Gift", "Poison"], "saeure": ["Säure", "Acid"], "licht": ["Licht", "Sunfire"]}     # [870.14.namen], in Listen gross
 
 static func d_() -> Dictionary: return BrsHeld.daten()
 static func r_() -> Dictionary: return BrsHeld.lade().get("gegenstaende", {})

@@ -30,7 +30,7 @@ const MSG399_FED := ["{0} ist gut gestärkt: trifft leichter und schlägt härte
 ## 870.5 (870a 8 A): Schadensarten und die Zeilen beim ersten Treffer (Homer STORY-BRS-HELD.md [870.14.schwach], [870.14.stark],
 ## [870.14.immun]; Namen [870.14.namen], englisch im Satz klein)
 const SCHADENSART := {"schnitt": ["Schnitt", "slash"], "stich": ["Stich", "pierce"], "wucht": ["Wucht", "crush"], "feuer": ["Feuer", "fire"],
-	"gift": ["Gift", "poison"], "saeure": ["Säure", "acid"], "licht": ["Licht", "light"]}
+	"gift": ["Gift", "poison"], "saeure": ["Säure", "acid"], "licht": ["Licht", "sunfire"]}
 const MSG870_SCHWACH := ["{0} ist verwundbar gegen {1}!", "{0} is vulnerable to {1}!"]
 const MSG870_STARK := ["{1} richtet bei {0} wenig aus.", "{1} does little against {0}."]
 const MSG870_IMMUN := ["{1} prallt an {0} ab.", "{1} has no effect on {0}."]
