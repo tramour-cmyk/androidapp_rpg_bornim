@@ -182,14 +182,29 @@ func _trinkt(moving: bool) -> bool:
 # (daten/sammeln.json je Art, spiel.gd sammle); gibt die Dauer, 0 ohne die Bewegung. Wer losgeht, bricht ab (wie trinke)
 var sammeln_bis := -1.0
 
-func sammle(bewegung: String, ueberblendung: float, hoechstens := INF) -> float:
+func sammle(bewegung: String, ueberblendung: float) -> float:
 	if anim == null or not anim.has_animation(bewegung): return 0.0
 	halt(); richtung = Vector3.ZERO
 	anim.play(bewegung, ueberblendung)
 	anim.speed_scale = 1.0   # nach dem Gehen zum Kraut stand noch dessen Takt (0,12): die Bewegung kroch und brach vor der Hand ab
-	var dauer := minf(anim.get_animation(bewegung).length, hoechstens)
-	sammeln_bis = zeit + dauer
+	sammeln_bis = zeit + anim.get_animation(bewegung).length
+	return anim.get_animation(bewegung).length
+
+## die linke Hand an den Kopf [ort] (Welt) der Wandfackel, der Körper gerade davor; trägt er selbst eine Fackel, zündet er mit ihr
+func zuende(ort: Vector3, bewegung: String, ueberblendung: float) -> float:
+	var dauer := sammle(bewegung, ueberblendung)
+	if dauer <= 0.0 or not ort.is_finite(): return dauer
+	var hin := ort - global_position
+	create_tween().tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, atan2(hin.x, hin.z)), ueberblendung)
+	if feuerhaende:
+		var sk := Gebiet.finde(modell, "Skeleton3D") as Skeleton3D
+		var lang := flamme.global_position.y - (sk.global_transform * sk.get_bone_global_pose(sk.find_bone("hand_l"))).origin.y if traegt_fackel and flamme else 0.0
+		feuerhaende.feuer = ort - Vector3.UP * lang
+		feuerhaende.pose = "zuenden"
 	return dauer
+
+func hand_zurueck() -> void:
+	if feuerhaende and feuerhaende.pose == "zuenden": feuerhaende.pose = ""
 
 func hat_bewegung(n: String) -> bool: return anim != null and anim.has_animation(n)
 
@@ -218,6 +233,7 @@ func _sammelt(moving: bool) -> bool:
 	if sammeln_bis < 0.0: return false
 	if moving or zeit >= sammeln_bis:
 		sammeln_bis = -1.0
+		hand_zurueck()
 		ruhe = "Stehen"; ruhe_bis = -1.0
 		return false
 	return true

@@ -434,13 +434,18 @@ func wandfackel_bei(sp: Vector2) -> Dictionary:
 ## Chef 28.12. (Daumen 454514324): der Held zündet die dunkle Wandfackel [f] an; sie brennt weiter und steht im Spielstand. Geht er vorher
 ## los, bleibt sie dunkel (wie beim Sammeln); fehlt die Bewegung, brennt sie sofort
 func zuende_an(f: Dictionary) -> void:
-	if held.sammelt(): return
 	var b: Dictionary = Wandfackeln.daten()["bewegung"]
-	if held.sammle(String(b["name"]), float(b["ueberblendung_s"]), float(b["dauer_s"])) > 0.0:
+	var wer := held
+	while wer.wende != "":   # erst zu Ende drehen, sonst stünde er seitlich zur Fackel
+		await get_tree().process_frame
+		if not is_instance_valid(wer) or wer != held or held.geht(): return
+	if held.sammelt(): return
+	if held.zuende(Wandfackeln.flamme_ort(gebiet, f), String(b["name"]), float(b["ueberblendung_s"])) > 0.0:
 		await get_tree().create_timer(float(b["hand_s"])).timeout
 		if not is_instance_valid(held) or not held.sammelt() or Wandfackeln.brennt(karte, f): return
 	zustand.setze(Wandfackeln.merker(f))
 	Wandfackeln.entfache(gebiet, f, true)
+	held.hand_zurueck()
 	wandfackeln_sicht()
 	_steht_auf(held.kachel)
 	speichere()

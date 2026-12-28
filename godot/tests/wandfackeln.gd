@@ -87,6 +87,18 @@ func _lauf() -> void:
 	for f: Dictionary in alle: spiel.zustand.flaggen.erase(Wandfackeln.merker(f))
 	await _hin(Vector2i(10, 16), "UP")
 	pruefe("alter Spielstand: dunkel", [Wandfackeln.brennende(spiel.karte).size(), _lichter()], [0, fest])
+	# mit dem Rücken zur Fackel: erst ganz umdrehen, dann zünden (Bello 28.12., 23:27: er stand seitlich zur Fackel)
+	for f: Dictionary in alle:
+		var weg := "RIGHT" if f["id"] == "gang" else "DOWN"
+		await _hin(Wandfackeln.kachel(f["vor"]), weg)
+		var hin: Vector3 = Vector3(Wandfackeln.kachel(f["wand"]).x - Wandfackeln.kachel(f["vor"]).x, 0, Wandfackeln.kachel(f["wand"]).y - Wandfackeln.kachel(f["vor"]).y)
+		spiel.held.drehe_zu(atan2(hin.x, hin.z))     # wie spiel.gd _aktion, dort zählt aber, was vor ihm liegt
+		spiel.zuende_an(f)
+		for i in 200:
+			if Wandfackeln.brennt(spiel.karte, f): break
+			await create_timer(0.05).timeout
+		pruefe("%s: aus der Gegenrichtung gezündet, Blick zur Fackel" % f["id"], [Wandfackeln.brennt(spiel.karte, f), absf(angle_difference(spiel.held.rotation.y, atan2(hin.x, hin.z))) < deg_to_rad(20.0)], [true, true])
+		spiel.zustand.flaggen.erase(Wandfackeln.merker(f))
 	# losgegangen, bevor die Hand da ist: bleibt dunkel
 	await _hin(Vector2i(10, 13), "LEFT")
 	spiel._aktion()

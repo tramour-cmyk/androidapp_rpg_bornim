@@ -11,6 +11,7 @@ extends SkeletonModifier3D
 #   trinken_sitz: W12 (Release-Plan Block A; Chef 23.12., 11:17: Borin soll eine Trinkbewegung bekommen): ueber Sitzen hebt die
 #             rechte Hand den Becher an den Mund, der Kopf neigt sich zurueck, dann sinkt die Hand wieder
 #   wischen:  W12 (alt PlaceSound: Rowena wischt): ueber Ruhe_Tresen fuehrt die rechte Hand einen Lappen ueber den Tresen vor ihr
+#   zuenden:  28.12.: ueber Ruhe_Greifen fuehrt die linke Hand an den Kopf der Wandfackel (feuer), bei jedem Volk (held.gd zuende)
 #   braten:   966: der Held haelt am Lagerfeuer ein Stueck Fleisch am Stock in die Glut neben dem Kessel (held.gd hocke, brate)
 # 11.12. Bildpruefer: Richtungen allein zeigten „ins Leere“ und „Hand an der Nase“; jetzt Zielpunkte mit Ellbogen (zwei Knochen).
 # Zahlen in daten/ruhe.json „arme“.
@@ -235,6 +236,10 @@ func _process_modification_with_delta(delta: float) -> void:
 			_richte(sk, _b["upperarm_r"], _b["lowerarm_r"], ober, e)
 			_richte(sk, _b["lowerarm_r"], _b["hand_r"], unter, e)
 			_stock(sk, unter)
+		"zuenden":
+			var kopf: Vector3 = sk.global_transform.affine_inverse() * feuer
+			var ab := sk.get_bone_global_pose(_b["upperarm_l"]).origin - kopf
+			_greife(sk, "l", kopf + ab.normalized() * _zahl("zuenden_hand_m", 0.1) / sk.global_basis.get_scale().x, -oben - quer * _zahl("zuenden_ellbogen_quer", 0.4), e)
 		"braten":
 			# die Hand auf der Linie vom Fleisch zur Schulter, so weit weg, wie der Stock reicht und der Arm noch gebeugt ist
 			var ort: Vector3 = sk.global_transform.affine_inverse() * brat_ort
