@@ -56912,6 +56912,17 @@
   "_verband": "1037 (807 A, Verband aus der Tasche nur ausserhalb des Kampfs; vorlaeufig A, Jerry, Vorentscheid Sokrates): heilt grund + je_heilkunde x Heilkunde Leben, gerundet (ohne Heilkunde 5, Startwert 10 = 7, Decke Kapitel 1 24 = 10, Geselle 49 = 15, Grossmeister 100 = 25; Heiltrank 14 fuer 25 Gold); Uebung je Anlegen, nur wenn Leben fehlen; Preis wirtschaft preise Verband",
   "essen_je_kochen": 0.2,
   "_essen": "A: eine Mahlzeit heilt dazu 0,2 Leben je Punkt Kochen (alt: Modifikator Konstitution)",
+  "braten": {
+   "rang": 0,
+   "ring_ms": 3000,
+   "fenster_ms": 260,
+   "fenster_je_kochen": 10,
+   "uebung": 1,
+   "verlust": 1,
+   "leicht_s": 1.5,
+   "urteil_s": 0.6
+  },
+  "_braten": "VORSCHLAG, nicht abgenommen (Chef 28.12., 18:46: Braten willentlich; Regel DESIGN-BRS.md 8 Kochen, 966): Grundrezept Gebratenes Fleisch am Lagerfeuer (rast.gd braten). rang: Schwierigkeit des Rezepts als Rang (0 Anfaenger); liegt der Rang des Helden in Kochen darueber, kein Ring und Uebung mal ueben leicht_min. ring_ms: so lange schliesst sich der Ring (966: etwa 3 s); fenster_ms: so weit darf der Tipp daneben liegen (wie Gut im Kampf), dazu fenster_je_kochen je Punkt Kochen. Ein Ring brät alles rohe Fleisch; uebung einmal je Mahlzeit, nur wenn es gelingt; daneben verkohlen verlust Stueck, der Rest bleibt roh. leicht_s: so lange hockt er ohne Ring am Feuer; urteil_s: so lange steht der Ring nach dem Tippen",
   "ausdauer": {
    "sekunden": 6,
    "je_punkt": 0.5,

@@ -812,11 +812,17 @@ func _toon_all(n: Node) -> void:
 				m.set_shader_parameter("tex", _plain(Color.WHITE))
 			if rn.begins_with("laub"):
 				m.set_shader_parameter("sway", 1.0)
+			if ort == "hoehle" and FELS_STOFF.has(rn):     # vor Hoehlenlicht, das die Tönung darauflegt
+				Gebiet.fels(m, FELS_STOFF[rn])
+				m.set_shader_parameter("fels_versatz", Gebiet._fels_daten["kampf_versatz"][platz])     # Risse je Ort woanders
 			mi.set_surface_override_material(i, m)
 	for c in n.get_children():
 		_toon_all(c)
 
 
+## Fels im Höhlenkampf (Probe 28.12., Abnahme des Chefs offen): Bilder des Felspakets wie auf der Karte, eigene Rechnung kampf/fels.gdshaderinc;
+## Stoff → Teil in daten/hoehle_fels.json. Fehlt das Paket, bleibt das gemalte Bild
+const FELS_STOFF := {"feldstein": "kampf_wand", "erde": "kampf_grund", "boden": "kampf_grund"}     # boden: neue Netze (Gemini)
 var _ohne_dunst: Shader = null
 ## 507 Lauf 287: Toon wie überall, aber ohne den Dunst der Höhle (der lag ab 24 m fast schwarz auf draußen)
 func _toon_ohne_dunst() -> Shader:
@@ -1019,17 +1025,20 @@ func _grass() -> void:
 		# Büschel daneben (der Bausatz nimmt jede dritte, so 1,5-mal so viele), und in Flecken von einigen Metern Blumenwiese (Bausatz:
 		# dort 30 % Blumen statt 1,5 %), damit sie als Gruppen zu sehen sind statt einzeln verstreut
 		var stellen: Array[Vector3] = []
-		var art := PackedByteArray()
 		var rb := RandomNumberGenerator.new()
 		rb.seed = 806
 		for i in xf.size():
 			var o: Vector3 = xf[i].origin
-			var fleck: bool = sin(o.x * 0.35 + 1.3) * sin(o.z * 0.41 + sin(o.x * 0.2)) > 0.62
 			stellen.append(o)
-			art.append(2 if fleck else 0)
 			if i % 2 == 0:
 				stellen.append(o + Vector3(rb.randf_range(-0.35, 0.35), 0.0, rb.randf_range(-0.35, 0.35)))
-				art.append(2 if fleck else 0)
+		var gegner: Array[Vector2] = []
+		if mars != null:
+			for f in mars.fighters():
+				if f.side == "FOES": gegner.append(Arena.punkt(mars, f))
+		var wiese := Kampfwiese.ordne(platz, _fern_wurzel as Node3D, stellen, gegner, cam_l)
+		stellen = wiese[0]
+		var art: PackedByteArray = wiese[1]
 		kit_gras = GrasBausatz.baue(forest, stellen, art)
 		# Standbild 10.11. (Jerry, vor der Vorlage): ohne unser Gras lag zwischen den Büscheln kahler Boden, und die hellen Spitzen der
 		# Büschel standen wie Stroh im Bild: unser Gras bleibt als Grund, die Spitzen dunkler (Lichtung im Wald, nicht Sommerwiese)

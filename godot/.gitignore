@@ -27,6 +27,8 @@ daten/*
 !daten/kampfort_licht.json
 # Höhlenlicht im Kampf (Chef 28.12., 16:17), Zahlen
 !daten/hoehlenlicht.json
+# Blumen im Waldkampf (Bello 28.12., 19:00), Zahlen
+!daten/kampfwiese.json
 !daten/kampfkamera.json
 # Leuchtfunke Welt und Kampfort (Chef 14.12., 10:28), Zahlen
 !daten/funke.json

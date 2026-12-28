@@ -1177,9 +1177,10 @@ static func ruecken_tragen(m: Node3D, sk: Skeleton3D, was: Array) -> void:
 		var t := _anlegen(ecken, feld, Vector3(KOECHER_HOCH.x, KOECHER_HOCH.y, 0.0), Vector3.FORWARD, steig, Vector3(0.03, y - 0.12, ruecken.call(y - 0.12) - 0.3))
 		_haenge(m, sk, bi, brust, "quiver", t, "RueckenKoecher")
 		for e in ecken: anlage.append(t * e)
-	if "longbow" in was:
-		var t := _anlegen(_modell_ecken("longbow"), _feld(anlage), Vector3(BOGEN_HOCH.x, BOGEN_HOCH.y, 0.0), Vector3.FORWARD, steig, Vector3(0.0, y - 0.1, ruecken.call(y - 0.1) - 0.4), true)
-		_haenge(m, sk, bi, brust, "longbow", t, "RueckenBogen")
+	for bogen: String in Tragen.GANG_BOGEN:   # 966: auch der Kurzbogen des Helden am Lagerfeuer
+		if bogen not in was: continue
+		var t := _anlegen(_modell_ecken(bogen), _feld(anlage), Vector3(BOGEN_HOCH.x, BOGEN_HOCH.y, 0.0), Vector3.FORWARD, steig, Vector3(0.0, y - 0.1, ruecken.call(y - 0.1) - 0.4), true)
+		_haenge(m, sk, bi, brust, bogen, t, "RueckenBogen")
 	if "quiver" in was: ruecken_gurt(m, sk, bi, brust, lagen, ruecken, y)
 
 ## Ecken eines Modells aus daten/waffen (Raum des Modells)

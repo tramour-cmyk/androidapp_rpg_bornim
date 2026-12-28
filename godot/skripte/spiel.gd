@@ -2086,6 +2086,11 @@ func zeige_rast() -> void:
 	if rast_ort == "feuer":
 		k.append({"text": Sprache.r("short"), "info": Sprache.r("shortDoes"), "id": "kurz"})
 		k.append({"text": Sprache.r("long"), "info": Sprache.r("longDoes" if lang_ok else "longDone"), "an": lang_ok, "id": "lang"})
+		if z.anzahl("raw_meat") > 0:   # [972.kochen.knopf]
+			k.append({"text": Sprache.r("roastButton"), "info": "%d× %s" % [z.anzahl("raw_meat"), Laden.name("raw_meat")], "id": "braten"})
+		if z.anzahl("roast_meat") > 0:   # Chef 28.12., 18:46: „wenn man isst, wäre die Aktion ja auch ganz schön“
+			k.append({"text": "Essen" if Sprache.aktiv() == "de" else "Eat", "id": "essen",   # wie der Knopf in der Tasche (menue.gd)
+				"info": " · ".join(["%d× %s" % [z.anzahl("roast_meat"), Laden.name("roast_meat")]] + LadenSchirm.kurz("roast_meat", held_werte()))})
 	else:
 		if rast_ort == "schenke" and not z.betrunken():
 			var preis := Rast.met_preis(z)
@@ -2102,7 +2107,7 @@ func zeige_rast() -> void:
 # 549 in 557 (Archiv 05.11., 08:18: „557 wie gebaut“): die Rast im Stil B (rastfeld.gd) statt der allgemeinen Wahl; je Wahl Name und
 # Dauer oder Preis aus dem Text („Kurze Rast · 1 Stunde“), was sie bringt, und ein Zeichen wie in den Bildern 557 (Uhr, Mond, Krug,
 # Keule, Bett); Gold als kleine Angabe unter dem Titel, Rowenas Satz darunter, an der Theke das Wirtshausschild
-const RAST_ZEICHEN := {"kurz": "CLOCK", "lang": "MOON", "met": "MUG", "fleisch": "MEAT"}
+const RAST_ZEICHEN := {"kurz": "CLOCK", "lang": "MOON", "met": "MUG", "fleisch": "MEAT", "braten": "REST", "essen": "MEAT"}
 var rast_feld: Rastfeld
 
 func zeige_rastfeld(titel: String, zeilen_: Array, k: Array) -> void:
@@ -2142,10 +2147,99 @@ func _rast_wahl(id: String) -> void:
 			rast_notiz = Rast.fleisch_verkaufen(zustand, held_werte())
 			speichere()
 			zeige_rast()
+		"braten":
+			await brate()
+			return
+		"essen":
+			var hatte := zustand.anzahl("roast_meat")
+			rast_notiz = Menue.benutze(zustand, held_werte(), "roast_meat", Callable())
+			if zustand.anzahl("roast_meat") < hatte: klang("effekt", ["heal"])   # wie aus der Tasche (menue.gd benutze_mit_klang)
+			speichere()
+			zeige_rast()
 		"kurz", "lang":
 			await raste(id)
 			return
 	if id != "" and zustand.gold != gold: klang("tat", ["muenzen"])   # Met, Fleisch
+
+## 966: der Held hockt sich ans Feuer und brät (held.gd hocke), der Ring liegt um das Feuer; danach wieder das Rastfeld mit dem Ausgang.
+## Solange bleibt rast_ort gesetzt: Uhr und Monster stehen, das Menue geht nicht auf. Knoepfe und Leisten sind so lange weg
+var bratring: Bratring
+func brate() -> void:
+	if bratring != null: return
+	rast_feld_zu()
+	ui.schliesse_wahl()
+	var ebene := CanvasLayer.new()
+	ebene.layer = 39
+	add_child(ebene)
+	bratring = Bratring.new()
+	ebene.add_child(bratring)
+	var hud := ui.visible
+	ui.visible = false
+	var ort := feuer_ort()
+	var werte_ := Rast.braten_werte()
+	var zurueck := _brat_blick(ort)
+	await get_tree().create_timer(held.hocke(ort, _brat_ort(ort)) if held else 0.0).timeout
+	var gut := true
+	if Rast.braet_leicht(held_werte()):
+		await get_tree().create_timer(float(werte_["leicht_s"])).timeout
+		if held and held.feuerhaende: held.feuerhaende.fleisch_fertig(true)
+		await get_tree().create_timer(float(werte_["urteil_s"])).timeout
+	else:
+		gut = await bratring.lauf(float(werte_["ring_ms"]), Rast.braten_fenster(held_werte()), ort + Vector3.UP * 0.3 if ort != Vector3.INF else ort)
+		klang("effekt", ["brand", 0.6] if gut else ["ring_daneben", 0.7])
+		if held and held.feuerhaende: held.feuerhaende.fleisch_fertig(gut)
+		await get_tree().create_timer(float(werte_["urteil_s"])).timeout
+	bratring.halt = false
+	bratring.queue_redraw()
+	rast_notiz = Rast.braten(zustand, held_werte(), gut, bratring.t_ms < bratring.ring_ms)
+	speichere()
+	zurueck.call()
+	if held:
+		await get_tree().create_timer(held.steh_auf()).timeout
+		held.nimm_auf()
+	ebene.queue_free()
+	bratring = null
+	ui.visible = hud
+	zeige_rast()
+
+## Kamera sanft auf Held und Feuer (Nahstufe der Karte, kamera.gd folge zieht nach); gibt den Rueckweg
+func _brat_blick(ort: Vector3) -> Callable:
+	if held == null or kamera == null or ort == Vector3.INF: return func() -> void: pass
+	var war_zoom := kamera.zoom
+	var a: Dictionary = Leute.ruhe_daten()["arme"]
+	var s := float(a["braten_blick_s"])
+	var mitte := Node3D.new()
+	held.get_parent().add_child(mitte)
+	mitte.global_position = held.global_position
+	kamera.ziel = mitte
+	var hin := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	hin.tween_property(kamera, "zoom", Kamera.NAH, s)
+	hin.tween_property(mitte, "global_position", (held.global_position + ort) * 0.5 + Vector3.UP * float(a["braten_blick_hoch_m"]), s)
+	return func() -> void:
+		hin.kill()
+		var her := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		her.tween_property(kamera, "zoom", war_zoom, s)
+		her.tween_property(mitte, "global_position", held.global_position, s)
+		her.chain().tween_callback(func() -> void:
+			if kamera.ziel == mitte: kamera.ziel = held
+			mitte.queue_free())
+
+## wo das Fleisch liegt (Welt): in der Glut zum Helden hin und auf der Seite der Kamera, neben dem Kessel ueber der Feuermitte
+func _brat_ort(ort: Vector3) -> Vector3:
+	if held == null or ort == Vector3.INF: return ort
+	var a: Dictionary = Leute.ruhe_daten()["arme"]
+	var zu := held.global_position - ort
+	zu = Vector3(zu.x, 0.0, zu.z).normalized()
+	var quer := zu.cross(Vector3.UP)
+	if kamera and quer.dot(kamera.global_basis.z) < 0.0: quer = -quer
+	return ort + zu * float(a["braten_zu_m"]) + quer * float(a["braten_quer_m"]) + Vector3.UP * float(a["braten_hoch_m"])
+
+## die Feuerstelle neben dem Helden (Welt), zuerst die vor ihm; INF ohne
+func feuer_ort() -> Vector3:
+	if held == null: return Vector3.INF
+	for d: Vector2i in [Vector2i(roundi(sin(held.rotation.y)), roundi(cos(held.rotation.y)))] + NACHBARN:
+		if rast_kachel(held.kachel + d) == "feuer": return held.get_parent().to_global(karte.kachel_pos(held.kachel + d))
+	return Vector3.INF
 
 ## 753: Name der Rast ueber dem Satz der Blende, aus dem Text der Wahl („Lange Rast · 8 Stunden“, „Zimmer · 5 Gold“)
 static func rast_name(art: String, ort: String) -> String:

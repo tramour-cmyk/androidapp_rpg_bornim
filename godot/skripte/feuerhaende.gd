@@ -11,6 +11,7 @@ extends SkeletonModifier3D
 #   trinken_sitz: W12 (Release-Plan Block A; Chef 23.12., 11:17: Borin soll eine Trinkbewegung bekommen): ueber Sitzen hebt die
 #             rechte Hand den Becher an den Mund, der Kopf neigt sich zurueck, dann sinkt die Hand wieder
 #   wischen:  W12 (alt PlaceSound: Rowena wischt): ueber Ruhe_Tresen fuehrt die rechte Hand einen Lappen ueber den Tresen vor ihr
+#   braten:   966: der Held haelt am Lagerfeuer ein Stueck Fleisch am Stock in die Glut neben dem Kessel (held.gd hocke, brate)
 # 11.12. Bildpruefer: Richtungen allein zeigten „ins Leere“ und „Hand an der Nase“; jetzt Zielpunkte mit Ellbogen (zwei Knochen).
 # Zahlen in daten/ruhe.json „arme“.
 
@@ -25,8 +26,20 @@ var _zeige := ""               # die Pose, die gerade ein- oder ausblendet
 var w := 0.0
 var t := 0.0
 var stock: MeshInstance3D
+var stock_glut: MeshInstance3D
 var becher: MeshInstance3D
 var lappen: MeshInstance3D
+# 966 (Bello 28.12., 19:49: „ein sichtbares Stück an der Spitze, vor dem Ring roh, nach gutem Tipp gebräunt, sonst schwarz“)
+const FLEISCH := "res://daten/dinge/bratfleisch.bin"   # gekauft (bratfleisch.py); fehlt es, bleibt der leere Stock
+var brat_ort := Vector3.INF    # Welt: hier liegt das Fleisch in der Glut
+var fleisch: Node3D
+var fleisch_stoff: StandardMaterial3D
+var fleisch_dreh := 0.0        # um den Stock (wenden)
+# 966: was die Haende halten, solange er hockt: Waffe der Rechten an die linke Huefte wie beim Trinken, der Bogen auf den Ruecken
+# (sonst lag er am Boden in den Steinen). Je Eintrag: ding, von (Welt, in der Hand), anker (Node3D am Ruecken oder null)
+var abgelegt: Array[Dictionary] = []
+var ablegen := false
+var _ab_w := 0.0
 # Chef 25.12. (Testbuild 333, ueber Bello: „sitzt vor einem Krug … plötzlich manifestiert sich ein kleiner Krug in seiner Hand …
 # senkt er den Arm ab und verschwindet der Krug“): wer am Tisch sitzt, trinkt aus dem Krug, der vor ihm steht. raum.py baut ihn als
 # eigenes Netz Klein_Krug_<id>; trinken_sitz beugt ihn vor, die Hand greift den Krug auf dem Tisch, hebt ihn an den Mund und stellt
@@ -71,7 +84,8 @@ func _process_modification_with_delta(delta: float) -> void:
 	else:
 		w = move_toward(w, 0.0, delta / ein)
 	var gross := smoothstep(0.2, 1.0, w)   # Stock und Becher wachsen mit der Pose aus der Hand und schwinden mit ihr (Bildpruefer: „plötzlich da“)
-	if stock: stock.visible = _zeige == "stochern" and gross > 0.02
+	if stock: stock.visible = _zeige in ["stochern", "braten"] and gross > 0.02
+	if fleisch: fleisch.visible = _zeige == "braten"
 	# der Becher waechst beim Greifen aus der Hand, beim Wegstecken bleibt er gross, bis die Hand am Guertel ist (Sokrates 11:12)
 	var becher_k := gross if pose in ["trinken", "trinken_sitz"] else (1.0 if w > _zahl("becher_weg_w", 0.15) else 0.0)
 	if _zeige == "trinken_hand":   # die Flasche kommt am Guertel in die Hand und verschwindet dort wieder
@@ -87,6 +101,7 @@ func _process_modification_with_delta(delta: float) -> void:
 		_b["middle_01_l"] = sk.find_bone("middle_01_l")
 	_auf = move_toward(_auf, aufrichten_grad, delta * _zahl("aufrichten_grad_je_s", 40.0))
 	if absf(_auf) > 0.01: _aufrichten(sk, _auf)
+	if not abgelegt.is_empty(): _lege_ab(sk, delta)
 	if w <= 0.001 or _zeige == "": return
 	var inv := sk.global_basis.inverse()
 	var oben: Vector3 = (inv * Vector3.UP).normalized()
@@ -190,7 +205,7 @@ func _process_modification_with_delta(delta: float) -> void:
 			# Chef 14.12., 22:09 („liegt nicht am Mund an … Handhaltung … wenn der Kopf nach hinten geht, muss die Flasche mit dem Arm
 			# mitgehen“): die gekaufte Bewegung Drink (Ruhe_Trinken) fuehrt Hand und Kopf; die Flasche sitzt fest in der rechten Hand
 			# (trinken.json griff_mitte/griff_mund im Raum des Handknochens)
-			if guertel != null and is_instance_valid(guertel): _an_guertel(sk, vorn, oben, quer, m)
+			if guertel != null and is_instance_valid(guertel): _an_guertel(sk)
 			if becher == null:
 				becher = _flasche()
 				koerper.add_child(becher)
@@ -220,36 +235,106 @@ func _process_modification_with_delta(delta: float) -> void:
 			_richte(sk, _b["upperarm_r"], _b["lowerarm_r"], ober, e)
 			_richte(sk, _b["lowerarm_r"], _b["hand_r"], unter, e)
 			_stock(sk, unter)
+		"braten":
+			# die Hand auf der Linie vom Fleisch zur Schulter, so weit weg, wie der Stock reicht und der Arm noch gebeugt ist
+			var ort: Vector3 = sk.global_transform.affine_inverse() * brat_ort
+			var schulter := sk.get_bone_global_pose(_b["upperarm_r"]).origin - oben * _zahl("braten_hand_tief_m", 0.2) * m
+			var welt := 1.0 / sk.global_basis.get_scale().x   # der Stock ist so lang wie bei jedem Volk
+			var weg := minf((_zahl("stock_m", 0.85) - _zahl("stock_griff_m", 0.08)) * welt, maxf((ort - schulter).length() - _zahl("braten_arm_m", 0.32) * m, 0.2 * welt))
+			var ziel := ort + (schulter - ort).normalized() * weg
+			_greife(sk, "r", ziel, -oben + quer * _zahl("braten_ellbogen_quer", 0.5), e)
+			_richte(sk, _b["hand_r"], _b["middle_01_r"], ort - ziel, e)
+			var hin := ort - sk.get_bone_global_pose(_b["hand_r"]).origin
+			_stock(sk, hin.normalized(), _zahl("stock_m", 0.85) - _zahl("braten_spitze_m", 0.14) - hin.length() / welt)
+			_fleisch(gross)
+
+## 966: das Fleisch nahe der Spitze des Stocks, der Stock geht der Laenge nach hindurch
+func _fleisch(k: float) -> void:
+	if fleisch == null: return
+	var lang := _zahl("stock_m", 0.85)
+	fleisch.transform = Transform3D(Basis(Vector3.UP, fleisch_dreh), Vector3(0.0, lang * 0.5 - _zahl("braten_spitze_m", 0.14), 0.0))
+	fleisch.visible = k > 0.02
+
+## 966: ein rohes Stueck an den Stock (vor dem Hinhocken)
+func fleisch_roh() -> void:
+	if fleisch == null and FileAccess.file_exists(FLEISCH):
+		fleisch = ModellSpeicher.kopie(FLEISCH)
+		if fleisch:
+			fleisch_stoff = Licht.matt(StandardMaterial3D.new())
+			for n in fleisch.find_children("*", "MeshInstance3D", true, false) + ([fleisch] if fleisch is MeshInstance3D else []):
+				(n as MeshInstance3D).material_override = fleisch_stoff
+			if stock == null: _stock_bauen()
+			stock.add_child(fleisch)
+	fleisch_dreh = 0.0
+	if fleisch_stoff: fleisch_stoff.albedo_color = _fleisch_farbe("roh")
+
+func _fleisch_farbe(art: String) -> Color:
+	return Color(String((Leute.ruhe_daten()["arme"]["fleisch_farben"] as Dictionary)[art]))
+
+## 966: gewendet, dabei wird es braun (gut) oder schwarz
+func fleisch_fertig(gut: bool) -> void:
+	if fleisch == null: return
+	var s := _zahl("fleisch_wenden_s", 0.45)
+	var tw := create_tween().set_parallel()
+	tw.tween_property(fleisch_stoff, "albedo_color", _fleisch_farbe("braun" if gut else "schwarz"), s)
+	tw.tween_property(self, "fleisch_dreh", PI, s).set_trans(Tween.TRANS_SINE)
+
+## 966: abgelegte Waffen in guertel_s aus der Hand an ihren Platz und zurueck
+func _lege_ab(sk: Skeleton3D, delta: float) -> void:
+	_ab_w = move_toward(_ab_w, 1.0 if ablegen else 0.0, delta / tz("guertel_s", 0.35))
+	var hin := smoothstep(0.0, 1.0, _ab_w)
+	for a in abgelegt:
+		var von: Transform3D = a["von"]
+		var anker := a["anker"] as Node3D
+		var am := anker.global_transform if anker else _huefte(sk, _zahl("braten_huefte_ab", 0.3), _zahl("braten_huefte_hinten", 1.0))   # flacher: in der Hocke stach die Klinge in den Boden
+		am.basis = am.basis.orthonormalized().scaled(von.basis.get_scale())
+		(a["ding"] as Node3D).global_transform = von.interpolate_with(am, hin)
+
+## die linke Huefte, Klinge nach unten hinten (trinken.json guertel_*), Welt
+func _huefte(sk: Skeleton3D, ab := tz("guertel_ab", 0.9), hinten := tz("guertel_hinten", 0.4)) -> Transform3D:
+	var inv := sk.global_basis.inverse()
+	var oben := (inv * Vector3.UP).normalized()
+	var r := koerper.global_rotation.y
+	var vorn := (inv * Vector3(sin(r), 0.0, cos(r))).normalized()
+	var m := (sk.get_bone_global_pose(_b["lowerarm_r"]).origin - sk.get_bone_global_pose(_b["upperarm_r"]).origin).length() / _zahl("oberarm_m", 0.28)
+	var y := (-oben * ab - vorn * hinten).normalized()
+	var z := vorn.cross(y).normalized()
+	var quer := vorn.cross(oben).normalized()
+	return sk.global_transform * Transform3D(Basis(y.cross(z).normalized(), y, z), sk.get_bone_global_pose(_b["pelvis"]).origin
+		+ (-quer * tz("guertel_quer_m", 0.17) + vorn * tz("guertel_vor_m", 0.04) + oben * tz("guertel_hoch_m", 0.05)) * m)
 
 ## der Stock in der rechten Faust, laengs des Unterarms weiter in die Glut (alt STOKE: weapon-Richtung vom Unterarm hinab)
-func _stock(sk: Skeleton3D, unter: Vector3) -> void:
-	if stock == null:
-		stock = MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = _zahl("stock_r_oben_m", 0.012); cm.bottom_radius = _zahl("stock_r_unten_m", 0.016); cm.height = _zahl("stock_m", 0.85)
-		cm.radial_segments = 6
-		stock.mesh = cm
-		var mt := Licht.matt(StandardMaterial3D.new())
-		mt.albedo_color = Color(String(Leute.ruhe_daten().get("arme", {}).get("stock_farbe", "4a3826")))
-		stock.material_override = mt
-		stock.top_level = true
-		koerper.add_child(stock)
-		var glut := MeshInstance3D.new()   # glimmendes Ende: nur Feuer glaenzt (Signatur)
-		var gm := SphereMesh.new()
-		gm.radius = _zahl("glut_r_m", 0.02); gm.height = _zahl("glut_r_m", 0.02) * 2.0; gm.radial_segments = 6; gm.rings = 3
-		glut.mesh = gm
-		var glm := StandardMaterial3D.new()
-		glm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		glm.albedo_color = Color(String(Leute.ruhe_daten().get("arme", {}).get("glut_farbe", "ff7a2a")))
-		glut.material_override = glm
-		glut.position = Vector3(0.0, cm.height * 0.5, 0.0)
-		stock.add_child(glut)
+func _stock(sk: Skeleton3D, unter: Vector3, griff_m := _zahl("stock_griff_m", 0.08)) -> void:
+	if stock == null: _stock_bauen()
+	stock_glut.visible = _zeige == "stochern"
 	var hand := sk.global_transform * sk.get_bone_global_pose(_b["hand_r"])
 	var y: Vector3 = (sk.global_basis * unter).normalized()
 	var x := y.cross(Vector3.UP).normalized() if absf(y.y) < 0.95 else Vector3.RIGHT
 	var l := _zahl("stock_m", 0.85)
 	var k := smoothstep(0.2, 1.0, w)
-	stock.global_transform = Transform3D(Basis(x, y, x.cross(y)).scaled(Vector3.ONE * maxf(k, 0.01)), hand.origin + y * (l * 0.5 - _zahl("stock_griff_m", 0.08)) * k)
+	stock.global_transform = Transform3D(Basis(x, y, x.cross(y)).scaled(Vector3.ONE * maxf(k, 0.01)), hand.origin + y * (l * 0.5 - griff_m) * k)
+
+func _stock_bauen() -> void:
+	stock = MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = _zahl("stock_r_oben_m", 0.012); cm.bottom_radius = _zahl("stock_r_unten_m", 0.016); cm.height = _zahl("stock_m", 0.85)
+	cm.radial_segments = 6
+	stock.mesh = cm
+	var mt := Licht.matt(StandardMaterial3D.new())
+	mt.albedo_color = Color(String(Leute.ruhe_daten().get("arme", {}).get("stock_farbe", "4a3826")))
+	stock.material_override = mt
+	stock.top_level = true
+	koerper.add_child(stock)
+	stock_glut = MeshInstance3D.new()   # glimmendes Ende: nur Feuer glaenzt (Signatur)
+	var gm := SphereMesh.new()
+	gm.radius = _zahl("glut_r_m", 0.02); gm.height = _zahl("glut_r_m", 0.02) * 2.0; gm.radial_segments = 6; gm.rings = 3
+	stock_glut.mesh = gm
+	var glm := StandardMaterial3D.new()
+	glm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glm.albedo_color = Color(String(Leute.ruhe_daten().get("arme", {}).get("glut_farbe", "ff7a2a")))
+	stock_glut.material_override = glm
+	stock_glut.position = Vector3(0.0, cm.height * 0.5, 0.0)
+	stock.add_child(stock_glut)
 
 ## W12: ein Lappen flach unter der rechten Hand (Groesse, Farbe in daten/ruhe.json „arme“), waechst mit der Pose aus der Hand
 func _lappen(sk: Skeleton3D, k: float) -> void:
@@ -328,14 +413,10 @@ func _becher(sk: Skeleton3D, zum_mund: Vector3, nah: float, k: float, seite := "
 
 ## Samuel 14.12. (Fackel links, Waffe rechts: keine Hand frei): die Waffe von der Hand an die linke Hüfte, Klinge nach unten hinten,
 ## am Ende wieder zurück in die Hand (trinken.json guertel_*)
-func _an_guertel(sk: Skeleton3D, vorn: Vector3, oben: Vector3, quer: Vector3, m: float) -> void:
+func _an_guertel(sk: Skeleton3D) -> void:
 	if zug_t <= 0.0001 or _guertel_von == Transform3D(): _guertel_von = guertel.global_transform
 	var hin := smoothstep(0.0, tz("guertel_s", 0.35), zug_t) * (1.0 - smoothstep(tz("dauer_s", 3.0) / tz("tempo", 1.0) - tz("guertel_s", 0.35), tz("dauer_s", 3.0) / tz("tempo", 1.0), zug_t))
-	var y := (-oben * tz("guertel_ab", 0.9) - vorn * tz("guertel_hinten", 0.4)).normalized()
-	var z := vorn.cross(y).normalized()
-	var x := y.cross(z).normalized()
-	var o := sk.get_bone_global_pose(_b["pelvis"]).origin + (-quer * tz("guertel_quer_m", 0.17) + vorn * tz("guertel_vor_m", 0.04) + oben * tz("guertel_hoch_m", 0.05)) * m
-	var am := sk.global_transform * Transform3D(Basis(x, y, z), o)
+	var am := _huefte(sk)
 	am.basis = am.basis.orthonormalized().scaled(_guertel_von.basis.get_scale())
 	guertel.global_transform = _guertel_von.interpolate_with(am, hin)
 
