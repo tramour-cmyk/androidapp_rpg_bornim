@@ -12,8 +12,28 @@ const KLIRRT := {"de": "Schwere Rüstung: darin kannst du nicht schleichen.", "e
 static func werte() -> Dictionary: return BrsHeld.welt()["schleichen"]
 
 ## warum er jetzt nicht schleichen kann (Text), sonst ""
-static func hindernis(hw: BrsHeld) -> String:
-	return Sprache.t(KLIRRT) if klirrt(hw.ruestung()) else ""
+static func hindernis(hw: BrsHeld, z: Zustand) -> String:
+	if klirrt(hw.ruestung()): return Sprache.t(KLIRRT)
+	# unter Last ist er zu laut (Chef 10.12., 07:32); Anzeige wie in der Tasche [2.9.last]: „Last 41 / 40“
+	return "%s %s" % [Menue.last_wort(), Tragkraft.anzeige(hw, z)] if Tragkraft.last(hw, z) > Tragkraft.grenze(hw, z) else ""
+
+## So auffällig ist sein Körper: Volk und Statur (Chef 16.12., 11:15: ein Halbling schleicht anders als ein Orkstämmiger)
+static func koerper(volk: String, statur: String) -> float:
+	return float(werte()["volk"].get(volk, 1.0)) * float(werte()["statur"].get(statur, 1.0))
+
+## Im Dunkeln ohne eigenes Licht sieht ihn schlechter, wer keine Nachtsicht hat
+static func licht(art: String, dunkel: bool, leuchtet: bool) -> float:
+	return float(werte()["nacht"]) if dunkel and not leuchtet and not art in werte()["nachtsicht"] else 1.0
+
+## Bäume und Mauern zwischen [a] und [b] verdecken ihn; die Felder der beiden selbst zählen nicht
+static func verdeckt(karte: Karte, a: Vector3, b: Vector3) -> bool:
+	var ka := karte.pos_kachel(a)
+	var kb := karte.pos_kachel(b)
+	var n := maxi(1, ceili(a.distance_to(b) / Karte.TS * 4.0))
+	for i in range(1, n):
+		var k := karte.pos_kachel(a.lerp(b, float(i) / n))
+		if k != ka and k != kb and String(karte.kacheln.get(karte.zeichen(k), {}).get("name", "")) in werte()["verdeckt"]: return true
+	return false
 
 static func klirrt(ruestung: String) -> bool: return ruestung == "Schwere Rüstung"
 

@@ -2870,6 +2870,9 @@ Gelesen in: `regeln/brs_held.gd`
 | `je_fertigkeit` | 0,006 | – | – |
 | `still` | 0,55 | – | – |
 | `vor_der_nase` | 1,9 | – | – |
+| `nacht` | 0,75 | – | – |
+| `nachtsicht` | wolf, goblin, goblin_archer, goblin_shaman, kobold, giant_rat, giant_bat, giant_spider, skeleton, zombie, ghoul | – | – |
+| `verdeckt` | TREE, WALL, CAVE_WALL, ROOF, ROOF_BLUE, GATE, SHELF | – | – |
 | `vorn_eile` | 2 | – | – |
 | `verdacht_ms` | 900 | – | – |
 | `verdacht_je_fertigkeit_ms` | 15 | – | – |
@@ -2880,11 +2883,12 @@ Gelesen in: `regeln/brs_held.gd`
 | `uebung` | 3 | – | Sim. |
 | `wachsam` | dire_wolf, bugbear, hobgoblin_captain | – | – |
 
-- **liesmich:** A, Vorschlag Schleichen (Chef 28.12., 15:46), Abnahme offen: geduckt geht der Held mit tempo mal Gehen; aus dem Rennen duckt er sich erst, wenn er hoechstens ducken_ab mal so schnell ist. weit: Voelker mit kurzen Beinen schwingen den Oberschenkel so viel weiter (weniger Schritte). Ein Gegner sieht ihn aus bemerken_felder (nach Gewandtheit, Leuchtfunke wie immer; ein Lauerer aus 2) mal vorn, seite oder hinten, je nach Winkel zu seinem Blick (vorn bis vorn_grad, hinten ab hinten_grad), mal 1 - je_fertigkeit x Schleichen, im Stehen mal still; so nah (Felder) wie vor_der_nase sieht er ihn von vorn immer. Sieht er ihn, horcht er erst auf: er bleibt stehen, dreht sich hin, das Herz schlaegt (herzschlag_ms, herzschlag_pegel). Erst nach verdacht_ms + verdacht_je_fertigkeit_ms x Schleichen jagt er, von vorn vorn_eile mal so schnell; sieht er ihn solange nicht, vergisst er mit vergessen mal so schnell. schritt_pegel: so viel leiser klingt ein geduckter Schritt. Wer angreift, bevor er gejagt wird, beginnt den Kampf. wachsam: Bosse, die nur wie bisher bemerken und sich nicht ueberraschen lassen. uebung: Benutzungen, die ein gelungenes Anschleichen nach dem Sieg zaehlt
+- **liesmich:** A, Vorschlag Schleichen (Chef 28.12., 15:46), Abnahme offen: geduckt geht der Held mit tempo mal Gehen; aus dem Rennen duckt er sich erst, wenn er hoechstens ducken_ab mal so schnell ist. Ein Gegner sieht ihn aus bemerken_felder (nach Gewandtheit, Leuchtfunke wie immer; ein Lauerer aus 2) mal vorn, seite oder hinten, je nach Winkel zu seinem Blick (vorn bis vorn_grad, hinten ab hinten_grad), mal 1 - je_fertigkeit x Schleichen, im Stehen mal still; so nah (Felder) wie vor_der_nase sieht er ihn von vorn immer. volk, statur: so auffaellig ist der Koerper (Chef 16.12., 11:15). nacht: im Dunkeln ohne Fackel und Funke sieht so viel weniger weit, wer nicht in nachtsicht steht. verdeckt: Kacheln, hinter denen er ungesehen bleibt. Sieht er ihn, horcht er erst auf: er bleibt stehen, dreht sich hin, das Herz schlaegt (herzschlag_ms, herzschlag_pegel). Erst nach verdacht_ms + verdacht_je_fertigkeit_ms x Schleichen jagt er, von vorn vorn_eile mal so schnell; sieht er ihn solange nicht, vergisst er mit vergessen mal so schnell. schritt_pegel: so viel leiser klingt ein geduckter Schritt. Wer angreift, bevor er gejagt wird, beginnt den Kampf. wachsam: Bosse, die nur wie bisher bemerken und sich nicht ueberraschen lassen. uebung: Benutzungen, die ein gelungenes Anschleichen nach dem Sieg zaehlt
 
-| Eintrag | DWARF | HALFLING |
-|---|---|---|
-| weit | 1,35 | 1,3 |
+| Eintrag | Hügelvolk | Zwerg | Elf | Orkblütiger | schlank | kraeftig |
+|---|---|---|---|---|---|---|
+| volk | 0,85 | 0,95 | 0,95 | 1,15 |  |  |
+| statur |  |  |  |  | 0,95 | 1,05 |
 
 ## zustaende
 

@@ -116,6 +116,15 @@ func _taste() -> void:
 	pruefe(not spiel.held.schleicht, "schwere Rüstung angelegt: das Schleichen endet")
 	if brust == null: hw.ausruestung.erase("CHEST")
 	else: hw.ausruestung["CHEST"] = brust
+	# Last: über der Grenze zu laut (Chef 10.12., 07:32)
+	schleiche(true)
+	spiel.zustand.taschen["wolf_pelt"] = 9999
+	var last_da: float = Tragkraft.last(hw, spiel.zustand)
+	spiel._schleichen_takt()
+	pruefe(last_da > Tragkraft.grenze(hw, spiel.zustand) and not spiel.held.schleicht, "über der Tragkraft (%s): das Schleichen endet" % Tragkraft.anzeige(hw, spiel.zustand))
+	spiel.schleichen_um()
+	pruefe(not spiel.held.schleicht and (ui.notiz_feld.get_child(0) as Label).text.contains(Tragkraft.anzeige(hw, spiel.zustand)), "und lässt sich nicht einschalten, mit Angabe der Last")
+	spiel.zustand.taschen.erase("wolf_pelt")
 	# Tempo: geduckt langsamer, nie rennend
 	spiel.held.setze(Vector2i(16, 9), "DOWN")
 	var tempo := []
@@ -140,6 +149,11 @@ func _bemerken() -> void:
 		schleiche(an)
 		zeit(3.0)
 		pruefe(s.jagt != an, "drei Felder hinter ihm (sieht %d weit), geduckt %s: jagt %s" % [weit, an, s.jagt])
+	# ein Baum dazwischen verdeckt ihn (Karte: T bei (11..13, 12)), freies Feld nicht
+	var k: Karte = spiel.karte
+	pruefe(Schleichen.verdeckt(k, k.kachel_pos(Vector2i(13, 11)), k.kachel_pos(Vector2i(13, 14))) and not Schleichen.verdeckt(k, k.kachel_pos(Vector2i(9, 10)), k.kachel_pos(Vector2i(13, 10))), "ein Baum zwischen beiden verdeckt ihn, freies Feld nicht")
+	pruefe(Schleichen.koerper("Hügelvolk", "schlank") < Schleichen.koerper("Mensch", "normal") and Schleichen.koerper("Orkblütiger", "kraeftig") > 1.0, "Volk und Statur zählen")
+	pruefe(Schleichen.licht("boar", true, false) < 1.0 and Schleichen.licht("boar", true, true) == 1.0 and Schleichen.licht("wolf", true, false) == 1.0 and Schleichen.licht("boar", false, false) == 1.0, "im Dunkeln sieht schlechter, wer keine Nachtsicht hat; eigenes Licht verrät")
 	# vor seinen Augen horcht er auf, das ist noch keine Jagd; bleibt der Held, jagt er
 	schleiche(true)
 	var s := stelle("goblin", t, Vector2i(0, 1), t + Vector2i(0, 1))
@@ -152,8 +166,9 @@ func _bemerken() -> void:
 	for i in 4: h.schritt(0.05)
 	var v := s.verdacht
 	spiel.held.setze(t + Vector2i(0, 4), "DOWN")
+	s.naechst_ms = h.jetzt + 60000     # er bleibt stehen: sein zufälliger Gang führte sonst manchmal wieder zum Helden
 	zeit(3.0)
-	pruefe(v > 0.0 and s.verdacht == 0.0 and not s.jagt, "rechtzeitig zurück: Verdacht %.2f vergeht" % v)
+	pruefe(v > 0.0 and s.verdacht == 0.0 and not s.jagt, "rechtzeitig zurück: Verdacht %.2f vergeht (danach %.2f, jagt %s, bei %s)" % [v, s.verdacht, s.jagt, s.kachel])
 	# Aus- und Einschalten löscht den Verdacht nicht
 	s = stelle("goblin", t, Vector2i(0, 1), t + Vector2i(0, 1))
 	for i in 4: h.schritt(0.05)

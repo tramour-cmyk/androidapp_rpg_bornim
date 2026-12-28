@@ -1066,7 +1066,7 @@ func schleichen_um() -> void:
 	if held.schleicht:
 		schleichen_aus()
 		return
-	var nein := Schleichen.hindernis(held_werte())
+	var nein := Schleichen.hindernis(held_werte(), zustand)
 	if nein != "":
 		ui.kurz(nein)
 		return
@@ -1082,7 +1082,7 @@ func schleichen_aus() -> void:
 func _schleichen_takt() -> void:
 	ui.schleichen_da(herde != null)
 	if held.schleicht and (herde == null or im_kampf or kampf_laeuft or ui.spricht() or rast_ort != "" or laden != null or ui.lauf_an
-			or Schleichen.hindernis(held_werte()) != ""): schleichen_aus()
+			or Schleichen.hindernis(held_werte(), zustand) != ""): schleichen_aus()
 
 # ---------------------------------------------------------------- 490 Kampf mit einem Monster der Karte (Game.engage, startBattle, endBattle)
 # Die Welt ruht im Kampf; danach steht der Held, wo er stand, mit seinem Blick; das Monster ist nach dem Sieg fort (herde.gd)

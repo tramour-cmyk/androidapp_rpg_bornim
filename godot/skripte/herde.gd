@@ -210,13 +210,14 @@ func _horche(s: Streuner, dt: float, hp: Vector3, frei_: bool) -> bool:
 	var hw: BrsHeld = spiel.held_werte()
 	var fert: int = hw.fertigkeit(Schleichen.FERTIGKEIT) + hw.fertigkeit_bonus(Schleichen.FERTIGKEIT)
 	var weit := 2.0 if s.temper() == "LAUERER" else float(reichweite())
+	weit *= Schleichen.koerper(hw.volk, String(spiel.zustand.aussehen.get("statur", "normal"))) * Schleichen.licht(s.art, spiel.im_dunkeln(), spiel.zustand.funke or Menue.fackel(hw))
 	var grad := 180.0
 	if frei_ and not (aus or beachten_nicht or jetzt < s.ruhig_bis or jetzt < frieden_bis or s.heimweg):
 		var augen: Array = [s]
 		if s.get("gefolge"): augen.append_array(s.get("gefolge").filter(func(b): return b.wach and b.visible))     # Rudel auf der Karte
 		for a in augen:
 			var g := Schleichen.winkel(a.position, a.gedreht, hp)
-			if Vector2(a.position.x - hp.x, a.position.z - hp.z).length() / Karte.TS <= Schleichen.reichweite(weit, g, fert, spiel.held.geht()):
+			if Vector2(a.position.x - hp.x, a.position.z - hp.z).length() / Karte.TS <= Schleichen.reichweite(weit, g, fert, spiel.held.geht()) and not Schleichen.verdeckt(karte, a.position, hp):
 				s.stutzt = true
 				grad = minf(grad, g)
 	s.verdacht = Schleichen.verdacht(s.verdacht, dt * 1000.0, s.stutzt, grad, fert)
