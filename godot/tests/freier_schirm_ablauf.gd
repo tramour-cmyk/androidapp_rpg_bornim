@@ -2,7 +2,7 @@ extends SceneTree
 # Freier Schirm im Ablauf (Bello 28.12., 19:37), mit Söldner und Handyschrift am Deckel (werte.json „anzeige“ „schrift_hoechstens“):
 # (1) beim Zurückschalten läuft nichts Altes nach (ziehendes Gold, sinkende Goldkerbe, Wurf, Namen); (2) der Schalter wirkt mitten im
 # Zug, auch während ein Gegner handelt, der Zug geht zu Ende, Kasten und Kamera passen danach zusammen; (3) Sieg, Niederlage und
-# Flucht bei freiem Schirm: Beute und Satz stehen ganz im Bild, kein Bericht, „Zurück“ beendet den Kampf.
+# Flucht bei freiem Schirm: Beute und Satz stehen ganz im Bild, kein Bericht, „Zurück“ beendet den Kampf, „Nochmal“ beginnt einen neuen mit freiem Schirm.
 # Aufruf: im Ordner godot, --headless -s res://tests/freier_schirm_ablauf.gd   (Exit 0 = alles gut)
 
 const Kerbe = preload("res://regeln/kerbe.gd")
@@ -104,6 +104,7 @@ func _lauf() -> void:
 	await _nachlauf()
 	for ausgang: String in ["WON", "LOST", "FLED"]:
 		await _ausgang(ausgang)
+	await _nochmal()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Bedienung.DATEI))
 	print("FREIERSCHIRMABLAUF %s: %d gut, %d falsch" % ["gut" if fehler == 0 else "FALSCH", gut, fehler])
 	quit(0 if fehler == 0 else 1)
@@ -200,3 +201,25 @@ func _ausgang(ausgang: String) -> void:
 	await _tippe(wo)
 	ok(not is_instance_valid(kf), "%s: „Zurück“ beendet den Kampf" % ausgang)
 	await _ende(a)
+
+
+func _nochmal() -> void:
+	var a: Array = await _starte()
+	var kf: Variant = a[1]
+	if kf.ui.dice_on:
+		_schalte(kf.ui)
+		await _warte(3)
+	kf.test_end(true)
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < GRENZE_MS and (kf.busy or kf.mars.outcome == "ONGOING"):
+		await process_frame
+	await _warte(20)
+	var wo := Vector2.ZERO
+	for c: Node in kf.ui.orders.find_children("*", "PanelContainer", true, false):
+		if c.has_meta("knopf") and not c.get_meta("links"):
+			wo = c.get_global_rect().get_center()
+	await _tippe(wo)
+	var neu: Variant = a[0].fight
+	ok(not is_instance_valid(kf) and is_instance_valid(neu) and neu.mars.outcome == "ONGOING", "„Nochmal“ beginnt einen neuen Kampf")
+	ok(is_instance_valid(neu) and not neu.ui.dice_on, "der neue Kampf beginnt mit freiem Schirm")
+	await _ende([a[0], neu])
