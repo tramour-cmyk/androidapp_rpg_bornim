@@ -39,7 +39,7 @@ func _initialize() -> void:
 	var alle := t.duplicate()
 	alle.merge(r)
 	for k: String in alle:
-		if GEWOLLT.has(k): continue
+		if GEWOLLT.has(k) or k.begins_with("launcher_icons/"): continue   # App-Symbol nur im Store-Paket, siehe symbol_622
 		pruefe(t.has(k) and r.has(k) and t[k] == r[k], "%s: „%s“ hat %s, „%s“ hat %s" % [k, TEST, t.get(k, "nichts"), RELEASE, r.get(k, "nichts")])
 	print("EXPORTPRESETS622 %d Fehler" % fehler)
 	quit(1 if fehler > 0 else 0)
