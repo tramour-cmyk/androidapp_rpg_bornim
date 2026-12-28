@@ -129,9 +129,9 @@ func licht(l: Dictionary) -> void:
 		s.spot_range = von.distance_to(zu) * 1.8
 		if l.has("reich"): s.spot_range = float(l["reich"]) * ts   # 492: alt EXIT 3,4 Kacheln, SKY 3,0 (MapLight)
 		s.spot_angle = float(l.get("winkel", 30.0 if art == "tageslicht" else 26.0))
-		s.spot_attenuation = 0.6
+		s.spot_attenuation = float(l.get("abfall", 0.6))   # Höhleneingang eigener Wert (hoehle.py)
 		# Pruefer Lauf 6: rosa Lichtkeil mit scharfer Kante auf dem roten Teppich: Rand des Kegels weicher, Schatten weicher
-		s.spot_angle_attenuation = 0.6 if art == "tageslicht" else 0.35   # Lauf 7: gedreht durch die Tuer noch ein scharfer Keil
+		s.spot_angle_attenuation = float(l.get("rand", 0.6 if art == "tageslicht" else 0.35))   # Lauf 7: gedreht durch die Tuer noch ein scharfer Keil
 		s.shadow_blur = 2.5
 		# Lauf 8: durch die Tuer warf die Oeffnung einen scharfen Keil (auch mit weichem Schatten): Tuerlicht ohne Schatten, nur weicher Kegel
 		s.shadow_enabled = art == "tageslicht" and Grafik.innen_schatten()   # 698: Niedrig ohne Innenschatten
