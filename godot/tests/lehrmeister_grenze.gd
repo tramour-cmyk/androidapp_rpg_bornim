@@ -76,6 +76,8 @@ func _init() -> void:
 		"garrick": [["Bogen"], "", "504.garrick.rast"],
 		"morwen": [["Evokation", "Schutzmagie"], "447.4.morwen.magier.hinweis", "504.morwen.wieder"],
 		"osric": [["Heilmagie", "Schutzmagie", "Heilkunde"], "447.4.osric.heiler.hinweis", "504.osric.gruss"]}
+	# Osrics Bewährungsprobe (Heilkunde) ist bestanden: sonst böte er sie an der Decke zuerst an (eigener Test bewaehrung_ausserhalb)
+	var bestanden := ["job_bw_osric", "job_bw_osric_done"]
 	for wer: String in wer_alle:
 		var kern: Array = wer_alle[wer][0]
 		var hinweis := String(wer_alle[wer][1])
@@ -87,7 +89,7 @@ func _init() -> void:
 		var voll := {}
 		for f: String in kern: voll[f] = g
 		# ---------------------------------------------------------------- Kern auf dem Wert
-		var z := held(voll, UEBLICH + ["lehrmeister_%s_eingeladen" % p, "lehrmeister_%s_anwaerter" % p])
+		var z := held(voll, UEBLICH + bestanden + ["lehrmeister_%s_eingeladen" % p, "lehrmeister_%s_anwaerter" % p])
 		var gehoert := {}
 		for n in GESPRAECHE:
 			var r := rede(z, wer)
@@ -104,45 +106,45 @@ func _init() -> void:
 			return d, {}))
 		# ---------------------------------------------------------------- darüber gilt dasselbe
 		for f: String in kern: voll[f] = g + 1
-		z = held(voll, UEBLICH + ["lehrmeister_%s_anwaerter" % p])
+		z = held(voll, UEBLICH + bestanden + ["lehrmeister_%s_anwaerter" % p])
 		gleich("%s, Kern über %d: …grenze" % [wer, g], marken(rede(z, wer)).count(m), 1)
 		# ---------------------------------------------------------------- eine Kernfertigkeit darunter: alles wie bisher
 		for i: int in kern.size():
 			for f: String in kern: voll[f] = g
 			voll[kern[i]] = g - 1
-			z = held(voll, UEBLICH + ["lehrmeister_%s_anwaerter" % p])
+			z = held(voll, UEBLICH + bestanden + ["lehrmeister_%s_anwaerter" % p])
 			var ms2 := marken(rede(z, wer))
 			gleich("%s, %s eins unter %d: keine …grenze, wie bisher %s" % [wer, kern[i], g, "der Hinweis" if hinweis != "" else "nur das Übliche"],
 				[ms2.count(m), ms2.slice(0, 2 if hinweis != "" else 1)], [0, [hinweis, ueblich] if hinweis != "" else [ueblich]])
 		# ---------------------------------------------------------------- nur der Anwärter hört sie
 		for f: String in kern: voll[f] = g
-		z = held(voll, UEBLICH)
+		z = held(voll, UEBLICH + bestanden)
 		gleich("%s, Kern auf %d, kein Anwärter: keine …grenze" % [wer, g], marken(rede(z, wer)).count(m), 0)
-		z = held(voll, UEBLICH + ["lehrmeister_%s_eingeladen" % p, "lehrmeister_%s_nachgefragt" % p])
+		z = held(voll, UEBLICH + bestanden + ["lehrmeister_%s_eingeladen" % p, "lehrmeister_%s_nachgefragt" % p])
 		gleich("%s, eingeladen und „Noch nicht.“: keine …grenze" % wer, marken(rede(z, wer)).count(m), 0)
 		# ---------------------------------------------------------------- der Wert kommt aus den Daten
 		w["probe_wert"] = g - 10
 		for f: String in kern: voll[f] = g - 10
-		z = held(voll, UEBLICH + ["lehrmeister_%s_anwaerter" % p])
+		z = held(voll, UEBLICH + bestanden + ["lehrmeister_%s_anwaerter" % p])
 		gleich("%s: Wert in den Daten gesenkt, die Zeile folgt" % wer, marken(rede(z, wer)).count(m), 1)
 		w["probe_wert"] = g + 10
 		for f: String in kern: voll[f] = g + 9
-		z = held(voll, UEBLICH + ["lehrmeister_%s_anwaerter" % p])
+		z = held(voll, UEBLICH + bestanden + ["lehrmeister_%s_anwaerter" % p])
 		gleich("%s: Wert in den Daten gehoben, der alte reicht nicht mehr" % wer, marken(rede(z, wer)).count(m), 0)
 		w["probe_wert"] = g
 	# ------------------------------------------------------------------ Garrick: es zählt, was die Daten für Kapitel 1 nennen
 	var gk: Dictionary = w["personen"]["garrick"]
-	var z3 := held({"Bogen": g, "Tiere beruhigen": 10, "Jagd": 10}, UEBLICH + ["lehrmeister_waldlaeufer_anwaerter"])
+	var z3 := held({"Bogen": g, "Tiere beruhigen": 10, "Jagd": 10}, UEBLICH + bestanden + ["lehrmeister_waldlaeufer_anwaerter"])
 	gleich("Garrick: Bogen auf %d, Tiere beruhigen und Jagd niedrig: …grenze" % g, marken(rede(z3, "garrick")).count("447.4.garrick.grenze"), 1)
 	var zaehlt: Array = gk["einladung_zaehlt"]
 	gk.erase("einladung_zaehlt")
 	gleich("Garrick ohne seine Ausnahme in den Daten: alle drei Kernfertigkeiten zählen", marken(rede(z3, "garrick")).count("447.4.garrick.grenze"), 0)
 	gk["einladung_zaehlt"] = zaehlt
 	# ------------------------------------------------------------------ Thessa lädt nicht ein und sagt die Zeile nie
-	var z4 := held({"Schlösser knacken": g, "Fallen entschärfen": g, "Spähen": g}, UEBLICH + ["lehrmeister_schatzjaeger_anwaerter"])
+	var z4 := held({"Schlösser knacken": g, "Fallen entschärfen": g, "Spähen": g}, UEBLICH + bestanden + ["lehrmeister_schatzjaeger_anwaerter"])
 	pruefe(marken(rede(z4, "thessa")).all(func(x: String) -> bool: return not x.begins_with("447.4.thessa")), "Thessa: keine Zeile des Lehrmeisters, auch mit Kern auf %d" % g)
 	# ------------------------------------------------------------------ Speichern
-	var z5 := held({"Schild": g, "Schwere Rüstung": g}, UEBLICH + ["lehrmeister_waechter_anwaerter"])
+	var z5 := held({"Schild": g, "Schwere Rüstung": g}, UEBLICH + bestanden + ["lehrmeister_waechter_anwaerter"])
 	rede(z5, "jorin")
 	var z6 := Zustand.aus_daten(JSON.parse_string(JSON.stringify(z5.als_daten())))
 	var r6 := rede(z6, "jorin")
