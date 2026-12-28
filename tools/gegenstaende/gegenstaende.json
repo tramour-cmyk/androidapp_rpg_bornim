@@ -391,7 +391,7 @@
    "id": "studded_leather",
    "name": {
     "de": "Nietenleder",
-    "en": "Studded Leather"
+    "en": "Riveted Leather"
    },
    "art": "ruestung",
    "form": {"folge": 12, "geschlecht": "N", "slot": "CHEST", "art": "ARMOR", "gewicht": "LIGHT", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
@@ -2635,7 +2635,7 @@
    "id": "mace_of_dawn",
    "name": {
     "de": "Morgenröte",
-    "en": "Dawnbringer"
+    "en": "Daybreak"
    },
    "art": "einzelstueck",
    "platz": "haupthand",
@@ -3130,7 +3130,7 @@
     "en": "Herbal Remedy"
    },
    "art": "trank",
-   "wirkung": {"de": "heilt Zustände und {0} Leben", "en": "cures conditions, heals {0} Life"},
+   "wirkung": {"de": "heilt Zustände und {0} Leben", "en": "cures afflictions, heals {0} Life"},
    "ding": {
     "folge": 4,
     "art": "POTION",
@@ -3175,7 +3175,7 @@
    "zustand": false,
    "text": {
     "de": "Heilt alle Zustände: Vergiftung, Brand, Blutung, Betäubung, Flüche. Auch mit vollem Leben trinkbar.",
-    "en": "Cures every condition: poison, burning, bleeding, stun, curses. Can be drunk even at full life."
+    "en": "Cures every affliction: poison, burning, bleeding, stun, curses. Can be drunk even at full life."
    },
    "alt": {
     "preis": 20,
@@ -3375,14 +3375,14 @@
     "en": "Holy Water"
    },
    "art": "wurf",
-   "wirkung": {"de": "Licht, nur gegen Untote", "en": "Light, undead only"},
+   "wirkung": {"de": "Licht, nur gegen Untote", "en": "Sunfire, undead only"},
    "ding": {
     "folge": 8,
     "art": "BOMB",
     "seltenheit": "COMMON",
     "kurz": {
      "de": "Licht",
-     "en": "Light"
+     "en": "Sunfire"
     }
    },
    "kampftasche": {
@@ -3422,7 +3422,7 @@
    "zustand": false,
    "text": {
     "de": "Wurfmittel. Licht; wirkt nur gegen Untote, dort aber hart.",
-    "en": "Thrown. Light; harms only the undead, but hard."
+    "en": "Thrown. Sunfire; harms only the undead, but hard."
    },
    "alt": {
     "preis": 25,

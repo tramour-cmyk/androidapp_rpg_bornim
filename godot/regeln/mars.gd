@@ -30,7 +30,7 @@ const MSG399_FED := ["{0} ist gut gestärkt: trifft leichter und schlägt härte
 ## 870.5 (870a 8 A): Schadensarten und die Zeilen beim ersten Treffer (Homer STORY-BRS-HELD.md [870.14.schwach], [870.14.stark],
 ## [870.14.immun]; Namen [870.14.namen], englisch im Satz klein)
 const SCHADENSART := {"schnitt": ["Schnitt", "slash"], "stich": ["Stich", "pierce"], "wucht": ["Wucht", "crush"], "feuer": ["Feuer", "fire"],
-	"gift": ["Gift", "poison"], "saeure": ["Säure", "acid"], "licht": ["Licht", "light"]}
+	"gift": ["Gift", "poison"], "saeure": ["Säure", "acid"], "licht": ["Licht", "sunfire"]}
 const MSG870_SCHWACH := ["{0} ist verwundbar gegen {1}!", "{0} is vulnerable to {1}!"]
 const MSG870_STARK := ["{1} richtet bei {0} wenig aus.", "{1} does little against {0}."]
 const MSG870_IMMUN := ["{1} prallt an {0} ab.", "{1} has no effect on {0}."]
@@ -225,7 +225,7 @@ const HANDLUNG := {
 const HANDLUNG_NAME := {
 	"H_KRAFT": ["Kraft schöpfen", "Draw Strength"], "H_FINTE": ["Finte", "Feint"], "H_HINTERHALT": ["Stich aus dem Hinterhalt", "Ambush Stab"],
 	"H_WUCHT": ["Wuchtschlag", "Crushing Swing"], "H_ABSTAND": ["Auf Abstand", "Hold at Bay"], "H_SCHAEDEL": ["Schädelstoß", "Skull Knock"],
-	"H_GRIFF": ["Griff", "Grapple"], "H_SCHILDWALL": ["Schildwall", "Shield Wall"], "H_RUHIG": ["Ruhige Hand", "Steady Hand"],
+	"H_GRIFF": ["Griff", "Clinch"], "H_SCHILDWALL": ["Schildwall", "Shield Wall"], "H_RUHIG": ["Ruhige Hand", "Steady Hand"],
 	"H_DURCH": ["Durchschlag", "Punch Through"], "H_ZWEI": ["Zwei auf einmal", "Double Throw"],
 }
 ## 870.5 (DESIGN-BRS.md 4, 12): Zauber nach dem BRS (werte.json „zauber“): Fertigkeit der Schule, Grundwert Wille, Kosten in Mana;
@@ -3400,7 +3400,7 @@ const WISSEN_GEGEN := {
 	"boar": ["Feuer macht es rasend", "fire sends it into a frenzy"],
 	"giant_spider": ["Feuer verbrennt die Seide", "fire burns the silk"],
 	"stirge": ["Blut lockt ihn", "blood draws it"],
-	"zombie": ["Feuer und Licht halten ihn liegen", "fire and light keep it down"],
+	"zombie": ["Feuer und Licht halten ihn liegen", "fire and sunfire keep it down"],
 	"ochre_jelly": ["Schnitt und Wucht teilen ihn", "slash and crush split it"],
 }
 
