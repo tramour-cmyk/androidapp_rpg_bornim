@@ -200,7 +200,7 @@ const ST_DWARF := ["Steinblut: {0} widersteht dem Gift!", "Stoneblood: {0} resis
 const ST_SHAKES := ["{0} schüttelt die Betäubung ab!", "{0} shrugs off the stun!"]
 const MSG296_DAMAGE := ["{0} Schaden.", "{0} damage."]
 ## 296.2: the kinds whose specials MARS plays through their own intents, not the old fight's.
-const OWN_INTENTS := [GRAK, CALLED, SCOUT, WOLF, DIRE_WOLF, SPIDER]
+const OWN_INTENTS := [GRAK, CALLED, SCOUT, WOLF, DIRE_WOLF]     # ohne Riesenspinne: ihr Biss vergiftet (Chef 28.12., 14:45 „vergiften auf jeden Fall“)
 const CALL_MAX := 1     # 870c 1 A: Grak ruft höchstens einen Goblin
 const PROBE_LEVEL := 3
 
