@@ -29,6 +29,8 @@ var zeichner: Control
 var aktion_knopf: AktionsKnopf
 var ort_schild: Label                  # wohin der Ausgang fuehrt, neben dem Knopf (alt 215, 254: actionPlace)
 var lauf_knopf: AktionsKnopf             # 399.1 wie alt ActionButton(RUN, 58 dp): Stiefel, matt, solange er nicht rennt
+var schleich_knopf: AktionsKnopf         # Schleichen (Chef 28.12.), am Platz der Renntaste; ist sie eingeschaltet, darüber
+signal schleichen()                      # getippt; spiel.gd entscheidet
 var ausdauer_balken: Ausdauer.Balken      # 399.1 StaminaBar
 var ort: Label
 var mess: Label
@@ -121,6 +123,12 @@ func _ready() -> void:
 	lauf_knopf.button_up.connect(func():
 		lauf_knopf.queue_redraw())
 	add_child(lauf_knopf)
+	schleich_knopf = AktionsKnopf.new(58)
+	schleich_knopf.setze("SNEAK")
+	schleich_knopf.matt = true
+	schleich_knopf.visible = false
+	schleich_knopf.button_down.connect(func(): schleichen.emit())
+	add_child(schleich_knopf)
 	# 399.1 (Chef 14:38 „auch in den Dialogen“): Textkasten wie im alten Spiel (DialogDraft.kt DialogBoxVeil, 42b): ganz schwarz,
 	# duenner Goldrand, Sprecher klein, gesperrt, in Versalien und Gold im Kasten, Worte in gebrochenem Weiss, Erzaehltes schraeg,
 	# ▼ in Gold blinkt; mindestens 132 dp hoch, waechst mit dem Text nach oben
@@ -214,10 +222,11 @@ func richte_ein() -> void:
 	var a := 76.0
 	aktion_knopf.custom_minimum_size = Vector2(a, a) * dp
 	aktion_knopf.size = aktion_knopf.custom_minimum_size
-	for c in [aktion_knopf, lauf_knopf]:
+	for c in [aktion_knopf, lauf_knopf, schleich_knopf]:
 		c.set_anchors_preset(Control.PRESET_BOTTOM_LEFT if li else Control.PRESET_BOTTOM_RIGHT)
 	an_ecke(aktion_knopf, Vector2(22 if li else -98, -98) * dp)
 	an_ecke(lauf_knopf, Vector2(31 if li else -(31 + 58), -(112 + 58)) * dp)
+	an_ecke(schleich_knopf, Vector2(31 if li else -(31 + 58), -(112 + 58) - (58 + float(Schleichen.werte()["knopf_abstand"]) if Bedienung.lauf_taste else 0)) * dp)
 	ort_schild.set_anchors_preset(Control.PRESET_BOTTOM_LEFT if li else Control.PRESET_BOTTOM_RIGHT)
 	ort_schild.grow_horizontal = Control.GROW_DIRECTION_END if li else Control.GROW_DIRECTION_BEGIN
 	ort_schild.offset_left = 106 * dp if li else -106 * dp
@@ -240,9 +249,22 @@ func zeige_knoepfe() -> void:
 	aktion_knopf.setze(angebot)
 	aktion_knopf.visible = angebot != "" and frei
 	lauf_knopf.visible = frei and Bedienung.lauf_taste
+	schleich_knopf.visible = frei and _schleichen_da
 	ort_schild.visible = ort_schild.text != "" and aktion_knopf.visible and frei
 
 var angebot := ""
+var _schleichen_da := false
+
+## Schleichen gibt es nur, wo Monster umgehen (spiel.gd)
+func schleichen_da(an: bool) -> void:
+	if an == _schleichen_da: return
+	_schleichen_da = an
+	zeige_knoepfe()
+
+func schleicht(an: bool) -> void:
+	if schleich_knopf.matt == not an: return
+	schleich_knopf.matt = not an
+	schleich_knopf.queue_redraw()
 
 func rahmen() -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()

@@ -17,6 +17,44 @@ var renn := 0.0                        # m/s, mit denen „Rennen“ ohne Gleite
 var waffengang := ""                   # 417 Runde 4: Gehen_<gang>, Rennen_<gang> aus den Paketen (heldfigur.gd bewaffne), leer: ohne
 var gang_w := 0.0                      # m/s ohne Gleiten der Paketbewegungen
 var renn_w := 0.0
+# Schleichen (Chef 28.12., 15:46): geduckt und langsamer; schleichen.gd schaltet, hier nur Tempo (werte.json schleichen.tempo) und Bewegung
+var schleicht := false
+var gang_s := 0.0                      # m/s ohne Gleiten von HeldFigur.SCHLEICH_GANG (0: ohne die Bewegung)
+const SCHLEICH_STAND := ["Stehen_Schleichen", "Stehen_Schleichen_R"]   # linker, rechter Fuß vorn
+
+## der geduckte Stand, in dem die Füße dem laufenden Schritt am nächsten sind
+func _schleich_stand() -> String:
+	var cur := String(anim.current_animation)
+	if cur in SCHLEICH_STAND: return cur
+	if cur != HeldFigur.SCHLEICH_GANG or not anim.has_animation(SCHLEICH_STAND[1]): return SCHLEICH_STAND[0]
+	var a := anim.get_animation(cur)
+	var halb := float(a.get_meta("halb", a.length / 2.0))
+	var t := anim.current_animation_position
+	return SCHLEICH_STAND[1] if t > halb * 0.5 and t < (halb + a.length) * 0.5 else SCHLEICH_STAND[0]
+
+## Beim Ducken und Aufrichten mischt die Überblendung zwei Beinstellungen, die Ballen sanken dabei bis 12 cm in den Boden: so weit hebt
+## es die Figur. Nur solange er schleicht und kurz danach
+var _ballen := PackedInt32Array()
+var _boden_bis := -1.0
+var _geruest: Skeleton3D               # der Figur, einmal gesucht (neu_figur leert es)
+func _am_boden() -> void:
+	if schleicht:
+		if _geruest == null and modell: _geruest = Gebiet.finde(modell, "Skeleton3D") as Skeleton3D
+		if _boden_bis < 0.0 and modell: HeldFigur.rock_beine(modell, _geruest, true)
+		_boden_bis = zeit + float(Schleichen.werte()["boden_ms"]) / 1000.0
+	if modell == null or zeit > _boden_bis:
+		if modell and _boden_bis >= 0.0:
+			modell.position.y = 0.0
+			HeldFigur.rock_beine(modell, null, false)
+		_boden_bis = -1.0
+		return
+	var sk := _geruest
+	if sk == null: return
+	if _ballen.is_empty(): _ballen = PackedInt32Array([sk.find_bone("ball_l"), sk.find_bone("ball_r")])
+	var tief := 0.0
+	for b in _ballen:
+		if b >= 0: tief = minf(tief, (sk.global_transform * sk.get_bone_global_pose(b).origin).y - modell.global_position.y)
+	modell.position.y = -tief
 static var schnell := 1.0              # 555 Testmenue „Schnell“: Gehen und Laufen dreifach, damit das Durchspielen flott geht
 var last_faktor := 1.0                 # 2.9 Tragkraft: wer mehr traegt als seine Grenze, geht langsamer (Tragkraft.tempo; spiel.gd setzt es)
 # Chef 10.12., 06:12 („nach Last … sieht dann beim Rennen wieder aus, als würde er in Zeitlupe rennen … ich bleibe in der Luft“): die Last
@@ -88,6 +126,7 @@ func neu_figur(w: Dictionary) -> void:
 	modell = null; anim = null; atem = null; fackel = null; flamme = null; last_beuge = null; feuerhaende = null; trinken_bis = -1.0; sammeln_bis = -1.0
 	mats.clear()
 	waffengang = ""; gang_w = 0.0; renn_w = 0.0
+	_ballen.clear(); _boden_bis = -1.0; _geruest = null
 	wahl = w
 	baue_figur()
 	nacht(nacht_k)
@@ -123,6 +162,7 @@ func baue_figur() -> void:
 		faust_achse = fa["achse"] if fa["achse"] is Vector3 else Vector3(fa["achse"][0], fa["achse"][1], fa["achse"][2])
 	anim = Gebiet.finde(modell, "AnimationPlayer") as AnimationPlayer
 	if anim: Gebiet.bewegungen(anim, ["Gehen", "Stehen", "Rennen", "Gehen_Fackel", "Stehen_Fackel", "Rennen_Fackel", "Stehen_2", "Stehen_3", "Stehen_2_Fackel", "Stehen_3_Fackel"])
+	gang_s = float(anim.get_animation(HeldFigur.SCHLEICH_GANG).get_meta("m_je_s", 0.0)) if anim and anim.has_animation(HeldFigur.SCHLEICH_GANG) else 0.0
 	if anim: baue_aus(anim)   # 416.4: RennenAus… fuer das Auslaufen
 	if anim: anim.play("Stehen")
 	atem = Gebiet.atem_an(modell, anim, 4532)   # 453.2: eigene Atemschicht (gebiet.gd atem_an)
@@ -474,7 +514,10 @@ func _process(dt: float) -> void:
 			tempo = minf(kps, karte.laufen * last_faktor) * ohne
 			geh_t = minf(karte.gehen, karte.laufen * last_faktor) * ohne
 		tempo *= volk_tempo; geh_t *= volk_tempo
-		var ab := ABBREMS   # 416.4: langsamer werden ohne Halt (Rennen -> Gehen) gut 1 s
+		if schleicht:
+			geh_t *= float(BrsHeld.welt()["schleichen"]["tempo"])
+			tempo = geh_t
+		var ab := BESCHL if schleicht else ABBREMS   # 416.4: langsamer werden ohne Halt (Rennen -> Gehen) gut 1 s
 		if richtung.length() <= 0.15 and weg.size() > 0:   # 416.4: vor dem Ende des Wegs langsamer
 			var bis := Vector2(weg[0].x - position.x, weg[0].z - position.z).length()
 			for i in range(1, weg.size()): bis += Vector2(weg[i].x - weg[i - 1].x, weg[i].z - weg[i - 1].z).length()
@@ -573,7 +616,7 @@ func _process(dt: float) -> void:
 		_last_haltung(dt, moving)
 		var cur := anim.current_animation
 		var paket := waffengang != "" and (cur.begins_with("Rennen_" + waffengang) or cur.begins_with("Gehen_" + waffengang))
-		var rennt := rennt_jetzt(anim, moving and renn > 0.0, tempo, soll_jetzt, geh_t, faellt, abbremsen, renn_w if paket else renn,
+		var rennt := rennt_jetzt(anim, moving and renn > 0.0 and not schleicht, tempo, soll_jetzt, geh_t, faellt, abbremsen, renn_w if paket else renn,
 			gang_w if paket else gang)
 		renn_s = renn_s + dt if rennt else 0.0
 		if atem != null:
@@ -591,10 +634,18 @@ func _process(dt: float) -> void:
 			if anim.has_animation(want + "_Fackel"): want += "_Fackel"
 			elif not moving: want = "Stehen_Fackel" if anim.has_animation("Stehen_Fackel") else "Stehen"   # Fackel bleibt in der Hand
 		var v := ((renn_w if rennt else gang_w) if mit else (renn if rennt else gang))
+		# geduckt; Waffe und Fackel bleiben in der Hand (tragen.gd, richte_fackel); aus dem Rennen erst langsamer werden
+		var duckt := schleicht and gang_s > 0.01 and (not moving or tempo <= geh_t * float(BrsHeld.welt()["schleichen"]["ducken_ab"]) or cur == HeldFigur.SCHLEICH_GANG)
+		if duckt:
+			want = HeldFigur.SCHLEICH_GANG if moving else _schleich_stand()
+			v = gang_s
 		# Gehen <-> Rennen im selben Schritt, Ueberblendung in echter Zeit, Tempo gleitend (416.4, wechsel, takt)
-		if anim.current_animation != want: wechsel(anim, want, moving, tempo / maxf(0.01, v) if moving else 1.0, true)
+		if anim.current_animation != want:
+			wechsel(anim, want, moving, tempo / maxf(0.01, v) if moving else 1.0, true)
+			if duckt and moving and cur == SCHLEICH_STAND[1]: anim.seek(float(anim.get_animation(want).get_meta("halb", 0.0)))
 		if moving and anim.has_meta("halt"): anim.remove_meta("halt")
 		anim.speed_scale = takt(anim, tempo, v, dt) if moving else stand_takt(anim, dt)
+	if anim: _am_boden()
 	# Paula 10.12.: im Fuss einer Laterne zaehlt die naechste begehbare Kachel; steht_auf erst, wenn er wirklich auf einer steht
 	var k := karte.pos_kachel(position)
 	if karte.begehbar(k):

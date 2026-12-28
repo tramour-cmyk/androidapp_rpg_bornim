@@ -82,6 +82,7 @@ func _ready() -> void:
 	ui.kneifen.connect(func(f, w): kamera.kneifen(f); kamera.drehe(w))
 	ui.laufen.connect(func(an): laufen_will = an)   # 399.1 ob er rennt, entscheidet der Atem (Ausdauer.schritt)
 	ui.aktion.connect(_aktion)
+	ui.schleichen.connect(schleichen_um)
 	ui.knopf.connect(_knopf)
 	ui.windrose.zurueck.connect(kamera.nach_norden)
 	# 764 (Chef 09.11., 14:49: „wenn ich im Status oben in der Statusleiste drücke … kriege ich keine Erklärung“): mit einem Zustand
@@ -259,6 +260,7 @@ func betrete(id: String, t: Vector2i, blick: String) -> void:
 	Messung.teil("")   # 2086 (a): Bauzeit des Helden zerlegt
 	held = Held.new(karte, figur_wahl())   # 376.1 Klasse, Aussehen, Ausruestung; 1168 innen ohne Waffe
 	add_child(held)
+	schleichen_aus()   # an einem neuen Ort steht er aufrecht
 	Messung.teil("Held-Rest")
 	Messung.figur("Held")
 	Messung.schritt("Held")
@@ -891,6 +893,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	Abnutzung.kampf_beginn(0, 1)   # 3.5: nichts vom vorigen Kampf
 	if gestartet and probe.is_empty() and not zustand.fertigkeiten_stand().is_empty() and aufruf.kampf != null and aufruf.kampf.mars != null:
 		uebung = Kampfuebung.new()
+		if angeschlichen: uebung.erschlichen = int(Schleichen.werte()["uebung"])
 		var m_ref: WeakRef = weakref(aufruf.kampf.mars)
 		var vorher: Callable = aufruf.kampf.mars.listener
 		var daten := zustand.brs
@@ -1055,17 +1058,47 @@ func grundwerte_notiz(vorher: Dictionary) -> String:
 	var hw := held_werte()
 	return "  ·  ".join(hw.grundwerte_gestiegen(vorher).map(func(g): return "%s ↑ %d" % [Sprache.t(ErschaffungBrs.GRUNDWERT[String(g)]), hw.wert(String(g))]))
 
+# ---------------------------------------------------------------- Schleichen (schleichen.gd)
+var angeschlichen := false     # der Kampf, der gerade beginnt, war ein gelungenes Anschleichen (Uebung nach dem Sieg)
+
+## die Schleichtaste: um- oder mit einem Satz nicht einschalten
+func schleichen_um() -> void:
+	if held == null: return
+	if held.schleicht:
+		schleichen_aus()
+		return
+	var nein := Schleichen.hindernis(held_werte(), zustand)
+	if nein != "":
+		ui.kurz(nein)
+		return
+	ui.renn_aus()
+	held.schleicht = true
+	ui.schleicht(true)
+
+func schleichen_aus() -> void:
+	if held: held.schleicht = false
+	ui.schleicht(false)
+
+## jedes Bild: die Taste gibt es, wo Monster umgehen; Reden, Rast, Laden, Kampf, schwere Ruestung und die Renntaste beenden das Schleichen
+func _schleichen_takt() -> void:
+	ui.schleichen_da(herde != null)
+	if held.schleicht and (herde == null or im_kampf or kampf_laeuft or ui.spricht() or rast_ort != "" or laden != null or ui.lauf_an
+			or Schleichen.hindernis(held_werte(), zustand) != ""): schleichen_aus()
+
 # ---------------------------------------------------------------- 490 Kampf mit einem Monster der Karte (Game.engage, startBattle, endBattle)
 # Die Welt ruht im Kampf; danach steht der Held, wo er stand, mit seinem Blick; das Monster ist nach dem Sieg fort (herde.gd)
 func _kampf_auf_karte(monster: String, eroeffnung: String, wer: Streuner) -> void:
 	if im_kampf or not Streuner.GRUPPE.has(monster): return
 	im_kampf = true
+	angeschlichen = herde != null and herde.erschlichen(wer)
+	schleichen_aus()
 	held.halt(); held.richtung = Vector3.ZERO
 	ziel_person = null; ziel_stoss = Vector2i(-1, -1)
 	var hier := karte.id
 	blick_nach = held.blick()
 	var ende := await kampf_im_wald(held.kachel, String(Streuner.GRUPPE[monster]), [], eroeffnung, wer.nr if wer != null else 0, false, wer.begleiter if wer != null else -1)
 	blick_nach = "DOWN"
+	angeschlichen = false
 	if herde and karte.id == hier: herde.nach_kampf(wer, ende)
 	im_kampf = false
 
@@ -2251,7 +2284,8 @@ func _process(dt: float) -> void:
 	if kampf != null:
 		Messung.kampf_bild(dt)
 		_kampf_messe()
-	held.laeuft = Ausdauer.schritt(zustand, held_werte(), dt * 1000.0, held.geht(), laufen_will)   # 399.1 Stamina.step
+	_schleichen_takt()
+	held.laeuft = Ausdauer.schritt(zustand, held_werte(), dt * 1000.0, held.geht(), laufen_will and not held.schleicht)   # 399.1 Stamina.step
 	held.last_faktor = Tragkraft.tempo(Tragkraft.last(held_werte(), zustand), Tragkraft.grenze(held_werte(), zustand))   # 2.9 Tragkraft
 	# 785.23 (WorldScreen.kt 196): die eingerastete Renntaste geht von selbst aus, wenn der Held außer Atem ist oder stehen bleibt
 	if ui.lauf_an and (zustand.atemlos or (war_bewegt and not held.geht())): ui.renn_aus()

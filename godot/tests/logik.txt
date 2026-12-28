@@ -200,6 +200,7 @@ kampforte_493
 halt_872
 varianten_504
 story_k1_texte
+schleichen_karte
 wenden_560
 gang_744
 rudel_karte

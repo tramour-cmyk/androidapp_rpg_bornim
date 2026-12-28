@@ -11,6 +11,7 @@ class HeldStub extends Node3D:
 	var kachel := Vector2i.ZERO
 	var laeuft := false
 	var geht_jetzt := false
+	var schleicht := false
 	func geht() -> bool: return geht_jetzt
 
 class LichtStub extends RefCounted:

@@ -989,7 +989,7 @@ static func tragen_hinweise(hw: BrsHeld, g: Dictionary) -> Array:
 		r.append([("Erst ab Heldenstufe %d." if de else "Only from Hero Level %d.") % int(g.get("ilvl", 1)), true])
 	if BrsHeld.metall(String(g["base"])):
 		r.append(["Metall: Kampfmagie, Illusion und Beschwörung wirken darin nicht." if de else "Metal: Battle Magic, Illusion and Summoning will not work in it.", false])
-	# [870.14.ding.klirrt] „Schwere Rüstung: darin kannst du nicht schleichen.“ ruht, bis Schleichen im Spiel wirkt (Homer, 963)
+	if Schleichen.klirrt(BrsHeld.fertigkeit_von(String(g["base"]))): r.append([Sprache.t(Schleichen.KLIRRT), false])   # [870.14.ding.klirrt]
 	if Beute.ist_waffe(b) and bool(b.get("zweihaendig", false)):
 		r.append(["Braucht beide Hände: kein Schild dazu." if de else "Needs both hands: no shield with it.", false])
 	var f := BrsHeld.fertigkeit_von(String(g["base"]))

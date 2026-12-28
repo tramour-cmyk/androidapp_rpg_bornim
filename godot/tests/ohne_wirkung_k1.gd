@@ -29,10 +29,11 @@ func _initialize() -> void:
 	# nicht markiert: alle uebrigen Fertigkeiten
 	for f in alle:
 		if not liste.has(f): pruefe(not ErschaffungBrs.erklaerung("fert", String(f)).contains(spaeter), "%s wirkt, traegt aber die Markierung" % f)
-	# Beleg am Code: diese vier standen in der alten Liste und wirken
-	for f in ["Überreden", "Einschüchtern", "Heilkunde", "Spähen"]: pruefe(not liste.has(f), "%s wirkt, steht aber in der Liste" % f)
+	# Beleg am Code: diese standen in der alten Liste und wirken
+	for f in ["Überreden", "Einschüchtern", "Heilkunde", "Spähen", "Schleichen"]: pruefe(not liste.has(f), "%s wirkt, steht aber in der Liste" % f)
 	pruefe(Geschichte.probe_chance("Überreden", 40, "Pim") > Geschichte.probe_chance("Überreden", 0, "Pim"), "Überreden hebt die Chance bei Pim")
 	pruefe(Menue.verband_heilung(BrsHeld.neu("Mensch", "Klosterschüler")) > Menue.verband_heilung(BrsHeld.neu("Mensch", "Wachsoldat")), "Heilkunde hebt die Heilung des Verbands")
+	pruefe(Schleichen.reichweite(4.0, 0.0, 40, true) < Schleichen.reichweite(4.0, 0.0, 0, true), "Schleichen kürzt, wie weit ein Gegner sieht")
 	var kerbe = load("res://regeln/kerbe.gd")
 	pruefe(float(kerbe.lesewert({"fert": {"Spähen": 40}, "werte": {}})[0]) > float(kerbe.lesewert({"fert": {}, "werte": {}})[0]), "Spähen hebt den Lesewert")
 	_gesperrt(alle, liste, spaeter)
