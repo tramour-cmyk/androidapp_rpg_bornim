@@ -27,9 +27,8 @@ func _init() -> void:
 	pruefe("kurz TP", h.leben, 1)
 	pruefe("kurz Uhr", [z.tag, z.minuten], [4, 90])
 	pruefe("kurz endet", [z.ausdauer, z.atemlos, z.ausdauer_trank, z.funke, z.met], [1.0, false, false, false, 0])
-	pruefe("kurz Zeilen", r["zeilen"], ["Zwei Stunden Ruhe. Die Ausdauer ist voll.", "Dein Funke ist verglommen.",
-		"Du brätst 2× Fleisch über dem Feuer. Fett tropft in die Glut."])
-	pruefe("Fleisch", [z.anzahl("raw_meat"), z.anzahl("roast_meat")], [0, 2])
+	pruefe("kurz Zeilen", r["zeilen"], ["Zwei Stunden Ruhe. Die Ausdauer ist voll.", "Dein Funke ist verglommen."])
+	pruefe("Fleisch bleibt roh (966, Chef 28.12.)", [z.anzahl("raw_meat"), z.anzahl("roast_meat")], [2, 0])
 	pruefe("kurz Wiederkehr", z.wiederkehr, hier)
 	pruefe("kurz Gold", z.gold, 0)
 	# Langes Ausruhen (870.4): 9 Stunden, alles voll, Zustaende weg, einmal je Tag

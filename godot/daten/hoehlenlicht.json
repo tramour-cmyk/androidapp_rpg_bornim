@@ -6,6 +6,7 @@
   "flackern_versatz": 1.7,
   "stein_abdunkeln": 0.8,
   "halter_kante_m": 0.08,
+  "klein_bis_m": 3.0,
   "flamme_ueber": 0.12,
   "gruen": {
    "_": "Eingang: grüner Boden wird erdig; ab, bis = Verhältnis Grün zu Rot, anteil = Grün, das als Helligkeit zählt",
@@ -23,7 +24,7 @@
    "kisten": ["kit_furniture"]
   },
   "ohne_schatten": ["flamme", "glut", "pilz", "teichwasser", "laub"],
-  "getoent": ["erde", "laub"]
+  "getoent": ["erde", "boden", "laub"]
  },
  "funke": {
   "_": "Leuchtfunke im Höhlenkampf: kleiner, damit er den Helden nicht überstrahlt; Welt und andere Kampforte wie funke.json",
