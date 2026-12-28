@@ -7,7 +7,7 @@ Entwurf Homer, 01.11.; Vorgang 447.4, Besetzung entschieden in 447.4a (Vorgangsa
 - **Einladung:** beim nächsten Gespräch mit dem Lehrmeister, sobald zwei Kernfertigkeiten seines Pfads Geselle sind (NW 5), bei Meisterschaften Haupt- und Zulieferfertigkeit (NW 6). Erst `…ruf`, dann `…frage`, dann die Wahl `[447.4.wahl.ja]` / `[447.4.wahl.nein]`. Jede `…ruf`-Zeile passt zu jedem Paar von Kernfertigkeiten.
 - **Zwei Pfade zugleich** (Osric, Garrick, Morwen): statt `…ruf` und `…frage` die Zeile `…beide` mit drei Antworten.
 - **Pfad und Meisterschaft zugleich** (Garrick, Morwen): erst der Pfad, die Meisterschaft im nächsten Gespräch.
-- **„Noch nicht.“ (1B):** nach `…nein` fragt der Lehrmeister beim nächsten Gespräch genau einmal mit `…nachfrage` (dann wieder Ja / Noch nicht), danach nicht mehr von selbst; im Gespräch bleibt die Wahl `[447.4.wahl.pfad]` oder `[447.4.wahl.handwerk]`, sie führt zu `…wieder` (statt `…frage`). Bei zwei offenen Wegen ist `{weg}` „Heiler oder Paladin“ usw., die Antworten wie bei `…beide`. Pfad und Meisterschaft offen: erst die `…nachfrage` zum Pfad, die zur Meisterschaft im nächsten Gespräch. Meisterschaften kommen ohne Wechsel dazu (NW 6: man darf mehrere haben).
+- **„Noch nicht.“ (1B):** nach `…nein` fragt der Lehrmeister beim nächsten Gespräch genau einmal mit `…nachfrage` (dann wieder Ja / Noch nicht), danach nicht mehr von selbst; im Gespräch bleibt die Wahl `[447.4.wahl.pfad]` oder `[447.4.wahl.handwerk]`, sie führt zu `…wieder` (statt `…frage`). Bei zwei offenen Wegen ist `{weg}` „Heiler oder Morgenritter“ usw., die Antworten wie bei `…beide`. Pfad und Meisterschaft offen: erst die `…nachfrage` zum Pfad, die zur Meisterschaft im nächsten Gespräch. Meisterschaften kommen ohne Wechsel dazu (NW 6: man darf mehrere haben).
 - **Karte:** sobald ein Lehrmeister eingeladen hat (auch nach „Noch nicht.“), steht unter seiner Zeile „Name – was“ im Schalter „Leute“ (`kartenreiter.gd` `zeichen()`) die zweite Zeile `[447.4.karte]`; Vorschlag Sokrates, Chef 03.11., 15:46.
 - **Anwärter** (Pfad und Meisterschaft, NW 6 „genauso“): nach `…ja` die Systemzeile `[447.4.sys.anwaerter]`; danach in jedem Gespräch einmal `…hinweis` vor seinem üblichen Text.
 - **Grenze in Kapitel 1:** stehen alle Kernfertigkeiten (bei Meisterschaften beide Fertigkeiten) am Ende von Geselle (49), sagt er statt `…hinweis` die Zeile `…grenze` (Weihe erst ab Kapitel 2, NW 5).
@@ -25,7 +25,7 @@ Entwurf Homer, 01.11.; Vorgang 447.4, Besetzung entschieden in 447.4a (Vorgangsa
 `[447.4.wechsel]` Du gehst schon bei einem anderen in die Lehre. Ich nehme dich trotzdem, wenn du willst. / EN: You're already learning under someone else. I'll take you anyway, if you want.
 `[447.4.wechsel.selbst]` Du gehst bei mir schon den anderen Weg. Willst du wechseln? / EN: You're already walking the other path with me. Do you want to switch?
 `[447.4.sys.wechsel]` (Anwärter, 2A; Wortlaut NW 5 „Wechseln“) Du gibst den Pfad {weg} auf. Wirklich wechseln? / EN: You're giving up the {weg} path. Switch?
-`[447.4.karte]` Lehrmeister: {wege} / EN: Mentor: {wege} (`{wege}` alle Wege, zu denen er eingeladen hat, mit Komma; z. B. bei Garrick „Lehrmeister: Waldläufer, Schneider“; eigenes Feld, nicht an „Name – was“ hängen: Auftraggeber-Einträge holen die Leute-Zeile mit `get_slice(" – ", 1)`, sonst stünde sie auch unter dem Auftrag)
+`[447.4.karte]` Lehrmeister: {wege} / EN: Mentor: {wege} (`{wege}` alle Wege, zu denen er eingeladen hat, mit Komma; z. B. bei Garrick „Lehrmeister: Fährtenleser, Schneider“; eigenes Feld, nicht an „Name – was“ hängen: Auftraggeber-Einträge holen die Leute-Zeile mit `get_slice(" – ", 1)`, sonst stünde sie auch unter dem Auftrag)
 
 ## Pfade (3.1)
 
@@ -38,26 +38,26 @@ Entwurf Homer, 01.11.; Vorgang 447.4, Besetzung entschieden in 447.4a (Vorgangsa
 `[447.4.jorin.nein]` Auch recht. Ich steh hier, falls du es dir anders überlegst. / EN: Fair enough. I'm here if you change your mind.
 `[447.4.jorin.grenze]` Weiter geht es nicht, nicht in diesem Dorf. Wenn der Weg dich weiterführt, prüfe ich dich. Bis dahin: halt die Stellung. / EN: This is as far as it goes, not in this village. When the road takes you further, I'll test you. Until then: hold the line.
 
-### Bruder Osric · Heiler (Heilmagie, Schutzmagie, Heilkunde) und Paladin (Schild, Einhänder, Heilmagie)
+### Bruder Osric · Heiler (Heilmagie, Schutzmagie, Heilkunde) und Morgenritter (Schild, Einhänder, Heilmagie)
 
 `[447.4.osric.heiler.ruf]` Ich habe gesehen, wie du Wunden versorgst. Du hast ein Gespür dafür, {name}. / EN: I've seen how you tend wounds. You have a feel for it, {name}.
 `[447.4.osric.heiler.frage]` Willst du Heiler werden? Es ist ein stiller Weg. Dank bekommt man selten. / EN: Do you want to become a Healer? It's a quiet path. Thanks are rare.
-`[447.4.osric.paladin.ruf]` Du weichst nicht zurück, und du gibst nicht auf. So fängt ein Paladin an. / EN: You don't back down, and you don't give up. That's how a Paladin begins.
-`[447.4.osric.paladin.frage]` Willst du Paladin werden? Dann trägst du das Licht nicht nur, du verteidigst es. Und die Leute müssen dir trauen können. / EN: Do you want to become a Paladin? Then you don't just carry the light, you defend it. And people must be able to trust you.
-`[447.4.osric.beide]` Zwei Wege stehen dir offen, {name}: der des Heilers und der des Paladins. Welchen willst du gehen? (Antworten: Heiler. / Paladin. / Noch nicht.) / EN: Two paths lie open to you, {name}: the Healer's and the Paladin's. Which will you walk? (Healer. / Paladin. / Not yet.)
+`[447.4.osric.paladin.ruf]` Du weichst nicht zurück, und du gibst nicht auf. So fängt ein Morgenritter an. / EN: You don't back down, and you don't give up. That's how a Paladin begins.
+`[447.4.osric.paladin.frage]` Willst du Morgenritter werden? Dann trägst du das Licht nicht nur, du verteidigst es. Und die Leute müssen dir trauen können. / EN: Do you want to become a Paladin? Then you don't just carry the light, you defend it. And people must be able to trust you.
+`[447.4.osric.beide]` Zwei Wege stehen dir offen, {name}: der des Heilers und der des Morgenritters. Welchen willst du gehen? (Antworten: Heiler. / Morgenritter. / Noch nicht.) / EN: Two paths lie open to you, {name}: the Healer's and the Paladin's. Which will you walk? (Healer. / Paladin. / Not yet.)
 `[447.4.osric.ja]` Dann sei willkommen, Anwärter. Der Tempel steht dir offen, bei Tag und bei Nacht. / EN: Then be welcome, Aspirant. The temple is open to you, by day and by night.
 `[447.4.osric.heiler.hinweis]` Heile, wo es nötig ist, und schütze, bevor es nötig wird. Und lerne, eine Wunde auch ohne Gebet zu verbinden. / EN: Heal where it's needed, and shield before it's needed. And learn to bind a wound without a prayer.
 `[447.4.osric.paladin.hinweis]` Halte den Schild vor die Schwachen und das Schwert gegen die Starken. Und vergiss das Heilen nicht, wenn der Kampf vorbei ist. / EN: Hold your shield before the weak and your sword against the strong. And don't forget to heal when the fight is over.
 `[447.4.osric.nein]` Das Licht drängt niemanden. Komm wieder, wenn du bereit bist. / EN: The light rushes no one. Come back when you're ready.
 `[447.4.osric.grenze]` Weiter kann ich dich hier noch nicht führen. Wenn die Zeit reif ist, prüfe ich dich. Das Licht hat Geduld; hab sie auch. / EN: I can't lead you further yet. When the time is right, I'll test you. The light is patient; be patient too.
 
-### Jäger Garrick · Waldläufer (Bogen, Tiere beruhigen, Jagd) und Scharfschütze (Armbrust oder Bogen, Wurfwaffen, Spähen)
+### Jäger Garrick · Fährtenleser (Bogen, Tiere beruhigen, Jagd) und Scharfschütze (Armbrust oder Bogen, Wurfwaffen, Spähen)
 
 `[447.4.garrick.waldlaeufer.ruf]` Ich hab dich im Wald gesehen. Du weißt, was du tust. / EN: I've watched you in the woods. You know what you're doing.
-`[447.4.garrick.waldlaeufer.frage]` Willst du Waldläufer werden? Sag es, wenn es dir ernst ist. / EN: Do you want to be a Ranger? Say so if you're serious.
+`[447.4.garrick.waldlaeufer.frage]` Willst du Fährtenleser werden? Sag es, wenn es dir ernst ist. / EN: Do you want to be a Ranger? Say so if you're serious.
 `[447.4.garrick.schuetze.ruf]` Du triffst, bevor sie dich sehen. Das kann kaum einer. / EN: You hit them before they see you. Hardly anyone can.
 `[447.4.garrick.schuetze.frage]` Willst du Scharfschütze werden? Dann lernst du auch, wann man nicht schießt. / EN: Do you want to be a Marksman? Then you'll also learn when not to shoot.
-`[447.4.garrick.beide]` Bogen und Wild oder Auge und Ziel. Beides kannst du. Was willst du werden? (Antworten: Waldläufer. / Scharfschütze. / Noch nicht.) / EN: Bow and beast, or eye and mark. You can do both. Which will it be? (Ranger. / Marksman. / Not yet.)
+`[447.4.garrick.beide]` Bogen und Wild oder Auge und Ziel. Beides kannst du. Was willst du werden? (Antworten: Fährtenleser. / Scharfschütze. / Noch nicht.) / EN: Bow and beast, or eye and mark. You can do both. Which will it be? (Ranger. / Marksman. / Not yet.)
 `[447.4.garrick.ja]` Gut. Am Feuer ist Platz. / EN: Good. There's room by the fire.
 `[447.4.garrick.waldlaeufer.hinweis]` Nicht jedes Tier muss sterben. Sprich mit ihm, bevor du den Bogen spannst. Und was du erlegst, zerleg sauber. / EN: Not every beast has to die. Talk to it before you draw the bow. And whatever you kill, butcher it cleanly.
 `[447.4.garrick.schuetze.hinweis]` Halt still und schau, bevor du schießt. Wer zuerst sieht, schießt zuerst. Und lern werfen; nicht immer ist Zeit, den Bogen zu spannen. / EN: Keep still and look before you shoot. Whoever sees first shoots first. And learn to throw; there isn't always time to draw a bow.
@@ -73,7 +73,7 @@ Entwurf Homer, 01.11.; Vorgang 447.4, Besetzung entschieden in 447.4a (Vorgangsa
 `[447.4.thessa.nein]` Schade. Mein Laden steht dir trotzdem offen. Meistens. / EN: Pity. My shop is still open to you. Mostly.
 `[447.4.thessa.grenze]` Hier im Dorf gibt es für dich nichts mehr zu knacken. Wenn du weiter warst, prüf ich dich. / EN: There's nothing left in this village for you to crack. Once you've been further, I'll test you.
 
-### Kräuterfrau Morwen · Magier (zwei Schulen) und Kriegsmagier (Evokation, Einhänder oder Zweihänder, Leichte Rüstung)
+### Kräuterfrau Morwen · Magier (zwei Schulen) und Kriegsmagier (Kampfmagie, Einhänder oder Zweihänder, Leichte Rüstung)
 
 `[447.4.morwen.magier.ruf]` Na sieh an. Du rufst, und es kommt. Und nicht nur auf eine Weise. / EN: Well, well. You call, and it comes. And not in just one way.
 `[447.4.morwen.magier.frage]` Ich weiß mehr davon, als ich im Dorf erzähle. Willst du Magier werden? / EN: I know more of this than I tell in the village. Do you want to become a Mage?
@@ -96,7 +96,7 @@ Entwurf Homer, 01.11.; Vorgang 447.4, Besetzung entschieden in 447.4a (Vorgangsa
 
 `[447.4.jorin.anklang]` (Schild) Du stehst wie einer, der Schläge eingesteckt hat und nicht umgefallen ist. Das lernt man nicht in der Schänke. Hier am Schlagbaum lernst du nicht mehr. Komm zu mir, wenn du weiter draußen warst. / EN: You stand like someone who's taken blows and stayed standing. You don't learn that at the inn. There's nothing more for you to learn here at the barrier. Come to me once you've been further out.
 `[447.4.garrick.anklang]` (Bogen) Du triffst, bevor sie dich sehen. Das kann kaum einer. Bleib beim Bogen. Wenn du mehr gesehen hast als diesen Wald, zeig ich dir den Rest. / EN: You hit them before they see you. Hardly anyone can. Stick with the bow. Once you've seen more than these woods, I'll show you the rest.
-`[447.4.morwen.anklang]` (Kampfzauber, Evokation) Na sieh an. Du rufst, und es kommt. Ich weiß mehr davon, als ich im Dorf erzähle. Noch ist es zu früh. Aber üb weiter; eines Tages reden wir. / EN: Well, well. You call, and it comes. I know more of this than I tell in the village. It's too soon yet. But keep practicing; one day we'll talk.
+`[447.4.morwen.anklang]` (Kampfzauber, Kampfmagie) Na sieh an. Du rufst, und es kommt. Ich weiß mehr davon, als ich im Dorf erzähle. Noch ist es zu früh. Aber üb weiter; eines Tages reden wir. / EN: Well, well. You call, and it comes. I know more of this than I tell in the village. It's too soon yet. But keep practicing; one day we'll talk.
 
 Osric und Thessa haben hier keinen Satz; ihre Sätze gehören zu den Bewährungsproben außerhalb des Kampfs (Abschnitt unten) und sind abgenommen (Chef 27.12., Daumen 454514266).
 
@@ -155,7 +155,7 @@ Wahl nach Zufall, nie zweimal hintereinander derselbe Wortlaut (Regeln oben in `
 `[447.4.osric.nachfrage]` Du warst neulich nicht bereit. Ein letztes Mal frage ich von mir aus: {weg}? / EN: You weren't ready the other day. One last time I'll ask of my own accord: {weg}?
 `[447.4.osric.wieder]` 1. Du kommst darauf zurück. Das freut mich. Sag mir, wie du dich entschieden hast. / EN: You come back to it. That gladdens me. Tell me what you've decided. · 2. Hast du in dich gehört, {name}? Dann sprich. / EN: Have you listened within, {name}? Then speak. · 3. Das Licht hat Geduld, aber die Frage bleibt dieselbe: {weg}? / EN: The light is patient, but the question stays the same: {weg}?
 `[447.4.osric.heiler.hinweis]` 2. Ein Verband zur rechten Zeit spart ein Gebet. Übe beides. / EN: A bandage at the right time saves a prayer. Practise both. · 3. Leg den Schutz, bevor der Schlag fällt, nicht danach. Und versorg die Wunde, solange sie frisch ist. / EN: Lay the ward before the blow falls, not after. And tend the wound while it's fresh.
-`[447.4.osric.paladin.hinweis]` 2. Schild und Klinge, {name}, und ein Gebet für die, die fallen. Alle drei wollen geübt sein. / EN: Shield and blade, {name}, and a prayer for those who fall. All three want practice. · 3. Ein Paladin steht vorn. Also musst du auch heilen können, zuerst dich selbst. / EN: A Paladin stands at the front. So you must be able to heal as well, yourself first.
+`[447.4.osric.paladin.hinweis]` 2. Schild und Klinge, {name}, und ein Gebet für die, die fallen. Alle drei wollen geübt sein. / EN: Shield and blade, {name}, and a prayer for those who fall. All three want practice. · 3. Ein Morgenritter steht vorn. Also musst du auch heilen können, zuerst dich selbst. / EN: A Paladin stands at the front. So you must be able to heal as well, yourself first.
 `[447.4.osric.nein]` 2. Dann bete ich für dich, bis du so weit bist. / EN: Then I'll pray for you until you're ready. · 3. Nicht jeder Weg beginnt am ersten Tag. Geh in Frieden. / EN: Not every path begins on the first day. Go in peace.
 `[447.4.osric.grenze]` 2. Was ich dir hier geben kann, hast du. Den Rest prüft der Weg, und danach ich. / EN: What I can give you here, you have. The road will test the rest, and then I will. · 3. Du bist so weit gekommen, wie dieses Dorf dich tragen kann. Für die Prüfung musst du hinaus. / EN: You've come as far as this village can carry you. For the trial you must go out.
 

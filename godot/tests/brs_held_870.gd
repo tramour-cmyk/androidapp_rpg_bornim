@@ -64,7 +64,7 @@ func _lauf() -> void:
 		pruefe("989: %s ohne Prozent beim kritischen Treffer" % g, txt.contains("Kritische Treffer:"), false)
 		for alt in ["Stärke deiner Zauber", "Flächenwirkungen", "Furcht und Zauber", "Krankheit", "Spähen", "Wissen:"]:
 			pruefe("989: %s ohne „%s“" % [g, alt], txt.contains(alt), false)
-	pruefe("989: Verstand Schaden mit Evokation", [" ".join(Menue.erklaerung(w, "verstand")).contains("Evokation"), BrsKampf.zauber_grundwert("Evokation")], [true, "verstand"])
+	pruefe("989: Verstand Schaden mit Kampfmagie", [" ".join(Menue.erklaerung(w, "verstand")).contains("Kampfmagie"), BrsKampf.zauber_grundwert("Evokation")], [true, "verstand"])
 	pruefe("989: Wille Heilmagie", [" ".join(Menue.erklaerung(w, "wille")).contains("Heilmagie"), BrsKampf.zauber_grundwert("Heilmagie")], [true, "wille"])
 	Sprache.lang = sprache_vor
 	pruefe("jeder darf alles tragen", w.kann_tragen({"uid": 1, "base": "plate", "rarity": "COMMON", "ilvl": 1, "plus": 0, "rolls": []}), true)
