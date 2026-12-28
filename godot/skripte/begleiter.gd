@@ -445,19 +445,24 @@ func _entscheide(jetzt: int) -> void:
 	# Wunsch: mit dem Anführer mit, dazu der Zug zum Platz; ist der Weg verstellt, um das Hindernis herum
 	var hoechst := maxf(float(w["tempo_ruhe" if d.length() < float(w["weit_ab"]) else "tempo_weit"]), fuehrt * remap(clampf(d.length(), float(w["los_ab"]), float(w["weit_ab"])), float(w["los_ab"]), float(w["weit_ab"]), float(w["aufholen"]), float(w["aufholen_weit"])))
 	var wunsch := anfuehrer.lauf_v + d * float(w["zug"])
-	if not _strecke_frei(ort, platz): wunsch = (_wegpunkt(platz, jetzt) - ort).normalized() * hoechst
+	var bis := INF
+	if not _strecke_frei(ort, platz):
+		var um := _wegpunkt(platz, jetzt) - ort
+		bis = maxf(0.0, um.length() - vorn)
+		wunsch = um.normalized() * hoechst
 	var v := clampf(wunsch.length(), 0.0, hoechst)
 	if v < float(w["tempo_min"]):
 		if fuehrt >= float(w["tempo_min"]):
 			soll = v
 			return
 		v = float(w["tempo_min"])
-	if not _steuere(wunsch.normalized(), v):
+	if not _steuere(wunsch.normalized(), v, bis):
 		soll = 0.0
 		if jetzt - fort_ms > int(w["eng_ms"]) and not _in_die_mitte(): _weiche()      # eingeklemmt zwischen Wand und Gefährten: rückwärts oder seitlich heraus
 
-## in Richtung r mit Tempo v, um alles herum, was in den nächsten Augenblicken im Weg ist; false: nirgends Platz
-func _steuere(r: Vector2, v: float) -> bool:
+## in Richtung r mit Tempo v, um alles herum, was in den nächsten Augenblicken im Weg ist; false: nirgends Platz. bis: so weit geht es
+## geradeaus (Nase am Wegpunkt), was dahinter an Baum und Wand kommt, zählt nicht: dort biegt er ab
+func _steuere(r: Vector2, v: float, bis := INF) -> bool:
 	var w := werte()
 	var zeiten: Array = w["voraus_ms"]
 	var best := Vector2.ZERO
@@ -475,7 +480,7 @@ func _steuere(r: Vector2, v: float) -> bool:
 		if not gut: continue
 		for k in zeiten.size():
 			var q := ort + e * v * float(zeiten[k]) / 1000.0
-			var wn := wand(q, yaw)
+			var wn := wand(ort + e * minf(v * float(zeiten[k]) / 1000.0, bis), yaw)
 			if wn < 0.0 and wn < wo: gut = false; break
 			var l := luft(q, yaw, k + 1)
 			if l < float(w["luft_plan"]) and l < lo[k] + float(w["toleranz"]): gut = false; break
