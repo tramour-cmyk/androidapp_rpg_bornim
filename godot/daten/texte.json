@@ -640,7 +640,7 @@
       },
       {
         "de": "**Waffen**: Einhänder, Zweihänder, Stangenwaffen, Stumpfe Waffen, Dolche, Faustkampf, Schild, Bogen, Armbrust, Wurfwaffen. **Rüstung**: Leichte, Mittlere, Schwere Rüstung, Ausweichen. **Schatten**: Schleichen, Spähen, Schlösser knacken, Fallen entschärfen. **Magie**: Kampfmagie, Schutzmagie, Heilmagie, Illusion, Beschwörung (mit Nekromantie). **Wildnis**: Tiere beruhigen. **Gesellschaft**: Überreden (mit Täuschen), Einschüchtern, Handeln. **Sammeln**: Kräutersammeln, Bergbau, Angeln, Jagd (Zerlegen, Fährten). **Handwerk**: Schmieden (Metall, Reparieren, Dietriche), Schneidern (Gerben, Nähen, Reparieren), Alchemie (mit Giften), Kochen, Runenkunde (Verzaubern), Heilkunde.",
-        "en": "**Weapons**: One-handed, Two-handed, Polearms, Blunt Weapons, Daggers, Brawling, Shield, Bow, Crossbow, Throwing. **Armor**: Light, Medium, Heavy Armor, Dodge. **Shadow**: Stealth, Scouting, Lockpicking, Disarming Traps. **Magic**: Evocation, Warding, Healing Magic, Illusion, Summoning (with necromancy). **Wilds**: Calming Beasts. **Society**: Persuasion (with deceit), Intimidation, Haggling. **Gathering**: Foraging, Mining, Fishing, Hunting (butchering, tracking). **Craft**: Smithing (metal, repairs, lockpicks), Tailoring (tanning, sewing, repairs), Alchemy (with poisons), Cooking, Runecraft (enchanting), Medicine."
+        "en": "**Weapons**: One-handed, Two-handed, Polearms, Blunt Weapons, Daggers, Brawling, Shield, Bow, Crossbow, Throwing. **Armor**: Light, Medium, Heavy Armor, Dodge. **Shadow**: Stealth, Scouting, Lockpicking, Disarming Traps. **Magic**: Battle Magic, Warding, Healing Magic, Illusion, Summoning (with necromancy). **Wilds**: Calming Beasts. **Society**: Persuasion (with deceit), Intimidation, Haggling. **Gathering**: Foraging, Mining, Fishing, Hunting (butchering, tracking). **Craft**: Smithing (metal, repairs, lockpicks), Tailoring (tanning, sewing, repairs), Alchemy (with poisons), Cooking, Runecraft (enchanting), Medicine."
       },
       {
         "de": "**Erst wenn du es tust.** Eine Fertigkeit erscheint auf deinem Heldenblatt, sobald du sie zum ersten Mal gebrauchst. Hier im Handbuch stehen alle.",
@@ -697,7 +697,7 @@
       },
       {
         "de": "**Metall und Magie.** Metall stört, wie der Körper die Magie aus der Umgebung aufnimmt. Darum gelingen Kampfmagie, Illusion und Beschwörung nur in Stoff oder Leder, für jeden; einzig der Kriegsmagier wirkt Kampfmagie auch in leichter Rüstung. Heil- und Schutzmagie schöpfen aus dem eigenen Willen; sie gehen auch in Eisen.",
-        "en": "**Metal and magic.** Metal disturbs how the body draws magic from its surroundings. So Evocation, Illusion and Summoning work only in cloth or leather, for everyone; only the Battlemage casts Evocation in light armor too. Healing and Warding draw on one's own will; they work in iron too."
+        "en": "**Metal and magic.** Metal disturbs how the body draws magic from its surroundings. So Battle Magic, Illusion and Summoning work only in cloth or leather, for everyone; only the Battlemage casts Battle Magic in light armor too. Healing and Warding draw on one's own will; they work in iron too."
       },
       {
         "kampf": true,

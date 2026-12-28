@@ -140,6 +140,8 @@ EN: Bring down three beasts of your level with the bow.
 EN: Three, and all with the bow. In the village they call you Tracker now. I told them.
 `[k1r.garrick.titel]` Fährtenleser / EN: Tracker
 
+**Vermerk (Bello 28.12.):** „Fährtenleser / Tracker“ heißt jetzt auch Garricks Pfad (`waldlaeufer`), der Titel ist damit doppelt; vor dem Einbau in Kapitel 2 braucht er einen neuen Namen.
+
 ### Kräuterfrau Morwen · Magier (zwei Schulen; in Kapitel 1 Kampfmagie und Schutzmagie)
 
 `[k1r.morwen.probe.vor]` Du rufst, und es kommt. Jetzt zeig mir, dass es auch bleibt. Drei Kämpfe gegen welche, die dir gewachsen sind, und beide Künste in jedem. Das Eisen lässt du hier.
@@ -315,7 +317,7 @@ Falk / EN: Falk. `texte.json` `ui.defaultName`, `godot/regeln/brs_held.gd`, `god
 `{0}` wer trinkt, `{1}` Name des Tranks. `godot/regeln/mars_texte.gd` `MSG23C_TRINKT`, `MSG23C_ENDET`.
 
 `[k1r.trank.steinhaut]` {0} trinkt ({1}): Die Haut wird grau und hart wie Stein. / EN: {0} drinks a {1}: the skin turns gray and hard as stone.
-`[k1r.trank.steinhaut.ende]` Die Felshaut von {0} reißt auf und fällt ab. / EN: The stoneskin on {0} cracks and falls away.
+`[k1r.trank.steinhaut.ende]` Die Felshaut von {0} reißt auf und fällt ab. / EN: The rockhide on {0} cracks and falls away.
 `[k1r.trank.berserker]` {0} trinkt ({1}): Das Blut kocht, und die Waffe wird leicht. / EN: {0} drinks a {1}: the blood boils, and the weapon grows light.
 `[k1r.trank.berserker.ende]` Die Raserei verlässt {0}. Zurück bleibt ein Geschmack von Eisen. / EN: The frenzy leaves {0}. A taste of iron remains.
 

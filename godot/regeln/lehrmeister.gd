@@ -184,7 +184,7 @@ static func karte(s: Zustand, wer: String) -> Dictionary:
 const SPRACHEN: Array[String] = ["de", "en"]
 const PFADE := {   # [423.pfad.liste]
 	"waechter": {"de": "Wächter", "en": "Warden"}, "magier": {"de": "Magier", "en": "Mage"}, "heiler": {"de": "Heiler", "en": "Healer"},
-	"waldlaeufer": {"de": "Fährtenleser", "en": "Ranger"}, "schatzjaeger": {"de": "Schatzjäger", "en": "Treasure Hunter"}}
+	"waldlaeufer": {"de": "Fährtenleser", "en": "Tracker"}, "schatzjaeger": {"de": "Schatzjäger", "en": "Treasure Hunter"}}
 ## Wortlaute je Marke [deutsch, englisch], Zeichen für Zeichen aus docs/STORY-LEHRMEISTER-K1.md (Abschnitte „Wahl und Systemzeilen“,
 ## „Pfade (3.1)“, „Varianten (504)“); der erste ist die Zeile oben, die weiteren die Varianten. Thessa steht bereit, lädt aber
 ## nicht ein, solange sie nicht in werte.json „lehrmeister“ „einladend“ steht; Garricks Hinweis ruht nach den Daten bis Kapitel 2
@@ -221,7 +221,7 @@ const ZEILEN := {
 	"447.4.morwen.nachfrage": [["Du hast neulich gezögert. Einmal frag ich noch: {weg}?", "You hesitated the other day. I'll ask once more: {weg}?"]],
 	"447.4.morwen.wieder": [["Also doch. Ich hab's gerochen. Sag, welchen Weg.", "So, after all. I could smell it. Tell me which way."], ["Die Kräuter warten nicht, und ich nicht ewig. {weg}?", "The herbs don't wait, and I won't wait forever. {weg}?"], ["Du bist zurück, weil es dich nicht loslässt. Also?", "You're back because it won't let you go. Well?"]],
 	"447.4.garrick.waldlaeufer.ruf": [["Ich hab dich im Wald gesehen. Du weißt, was du tust.", "I've watched you in the woods. You know what you're doing."]],
-	"447.4.garrick.waldlaeufer.frage": [["Willst du Fährtenleser werden? Sag es, wenn es dir ernst ist.", "Do you want to be a Ranger? Say so if you're serious."]],
+	"447.4.garrick.waldlaeufer.frage": [["Willst du Fährtenleser werden? Sag es, wenn es dir ernst ist.", "Do you want to be a Tracker? Say so if you're serious."]],
 	"447.4.garrick.ja": [["Gut. Am Feuer ist Platz.", "Good. There's room by the fire."]],
 	"447.4.garrick.waldlaeufer.hinweis": [["Nicht jedes Tier muss sterben. Sprich mit ihm, bevor du den Bogen spannst. Und was du erlegst, zerleg sauber.", "Not every beast has to die. Talk to it before you draw the bow. And whatever you kill, butcher it cleanly."], ["Lauf leise und lies die Spuren. Ein Wolf, den du beruhigst, beißt dich nicht.", "Walk quietly and read the tracks. A wolf you calm won't bite you."], ["Üb den Bogen jeden Tag. Und wenn ein Tier dich anknurrt: erst reden, dann schießen.", "Practise the bow every day. And when a beast snarls at you: talk first, shoot after."]],
 	"447.4.garrick.grenze": [["Mehr geht hier nicht. Wenn du weiter draußen warst als dieser Wald, prüf ich dich.", "This is as far as it goes here. Once you've been further out than these woods, I'll test you."], ["Der Wald hat dir gezeigt, was er kann. Den Rest findest du draußen; dann prüf ich dich.", "The woods have shown you what they can. You'll find the rest out there; then I'll test you."], ["Mehr kann ich dir hier nicht beibringen. Komm wieder, wenn du fremdes Land gesehen hast; dann prüf ich dich.", "I can't teach you more here. Come back once you've seen strange country; then I'll test you."]],

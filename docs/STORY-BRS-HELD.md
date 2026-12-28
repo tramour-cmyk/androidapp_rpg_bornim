@@ -27,14 +27,14 @@ Homer 10.11.; Texte für Schritt 4 und 5 des Umzugs (`LISTE-UMZUG-BRS.md`; Vorg�
 - Abwehr gegen Gift, Betäubung und Blendung. / EN: Resisting poison, stunning and blinding. (1008: Abwehrproben mit Zähigkeit gegen Gift, Betäubung, Blindheit, `mars.gd` `_inflict`; 963: Krankheit gibt es in Kapitel 1 nicht; „und Krankheit“ / “and disease” kommt dazu, sobald es sie gibt)
 
 `[870.14.wert.verstand]` Verstand / Wits
-- Schaden mit Kampfmagie. / EN: Damage with Evocation. (1008, nach 952 D; Illusion und Beschwörung kommen dazu, sobald es Zauber dieser Schulen gibt)
+- Schaden mit Kampfmagie. / EN: Damage with Battle Magic. (1008, nach 952 D; Illusion und Beschwörung kommen dazu, sobald es Zauber dieser Schulen gibt)
 - Wissen: ab Wert %d Schwächen und Stärken der Gegner vorher erkennen. / EN: Lore: from value %d, spotting a foe's weaknesses and strengths beforehand. (1008: 870d, %d = `welt` „wissen_verstand_ab“; erst bauen, wenn `BrsHeld.kennt_schwaechen` im Spiel wirkt, heute ruft es nur der Test)
 - ruht (Bauregel, 1008): „Handwerk und Alchemie gelingen besser.“ / “Crafting and alchemy go better.”; Brauen hängt an der Fertigkeit Alchemie, nicht am Verstand. Kommt dazu, sobald der Verstand dort wirkt.
 
 `[870.14.wert.wille]` Wille / Will
 - Mana: +%d je Punkt. / EN: Mana: +%d per point.
 - Heilung und Schaden mit Heilmagie. / EN: Healing and damage with Healing Magic. (1008, nach 952 D; Schutzmagie und Beistand hängen nicht am Willen)
-- Kritische Treffer (anderthalbfacher Schaden) mit Kampfmagie; die Fertigkeit zählt mit. / EN: Critical hits (half again as much damage) with Evocation; the skill counts as well. (1008; Heil- und Schutzmagie treffen nie kritisch; Illusion und Beschwörung wie beim Verstand)
+- Kritische Treffer (anderthalbfacher Schaden) mit Kampfmagie; die Fertigkeit zählt mit. / EN: Critical hits (half again as much damage) with Battle Magic; the skill counts as well. (1008; Heil- und Schutzmagie treffen nie kritisch; Illusion und Beschwörung wie beim Verstand)
 - Ausdauer, zusammen mit Zähigkeit. / EN: Stamina, together with Toughness.
 - ruht (Bauregel, 1008): „Abwehr gegen Furcht und Zauber.“ / “Resisting fear and spells.”; keine Probe rechnet mit Wille. Nicht bauen, bis sie wirkt.
 
@@ -61,7 +61,7 @@ Homer 10.11.; Texte für Schritt 4 und 5 des Umzugs (`LISTE-UMZUG-BRS.md`; Vorg�
 - Schaden als Zahl mit Schadensart: `[870.14.ding.schaden]` Schaden %d · %s / EN: Damage %d · %s (Schnitt, Stich, Wucht …, `[870.14.namen]`)
 - `[870.14.ding.fertigkeit]` (Waffe, Rüstung, Schild) Fertigkeit: %s / EN: Skill: %s
 - „Deine Klasse kann das nicht tragen“ entfällt (jeder darf alles, `DESIGN-BRS.md` 7). Dafür, nur wenn zutreffend:
-  - `[870.14.ding.metall]` Metall: Kampfmagie, Illusion und Beschwörung wirken darin nicht. / EN: Metal: Evocation, Illusion and Summoning will not work in it.
+  - `[870.14.ding.metall]` Metall: Kampfmagie, Illusion und Beschwörung wirken darin nicht. / EN: Metal: Battle Magic, Illusion and Summoning will not work in it.
   - `[870.14.ding.klirrt]` Schwere Rüstung: darin kannst du nicht schleichen. / EN: Heavy armor: you cannot sneak in it. (963: ruht, bis Schleichen im Spiel wirkt; vorher nicht bauen, ein Verbot ohne das Erlaubte verwirrt)
   - `[870.14.ding.zweihand]` Braucht beide Hände: kein Schild dazu. / EN: Needs both hands: no shield with it.
   - `[870.14.ding.stufe]` Erst ab Heldenstufe %d. / EN: Only from Hero Level %d.
