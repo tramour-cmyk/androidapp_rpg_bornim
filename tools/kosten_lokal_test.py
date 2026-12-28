@@ -59,6 +59,10 @@ with tempfile.TemporaryDirectory() as d:
     drei, meldungen = kl.buchen(zwei, liste, {})
     pruefe("gekürztes Protokoll: größerer Betrag bleibt", (drei, sum("kleiner als gebucht" in m for m in meldungen)), (zwei, 1))
 
+    doppelt = ["session_x\t5.00\tE Kampf\t2026-12-20=5.00", "session_x\t3.00\tE Kampf\t2026-12-20=3.00"]
+    pruefe("doppelte Kennung: die erste Zeile gilt, wie in lauf.py", kl.buchen(doppelt, [("session_x", "x", 9.0, {datetime.date(2026, 12, 20): 9.0})], {})[0],
+           ["session_x\t9.00\tE Kampf\t2026-12-20=9.00", doppelt[1]])
+
     tag = datetime.date
     pruefe("letzte Buchung", kl.letzte_buchung(eins, tag(2026, 12, 24)), "Letzte Buchung reicht bis 21.12., vor 3 Tagen")
     pruefe("letzte Buchung zu alt", kl.letzte_buchung(eins, tag(2026, 12, 30)), "WARNUNG, zu lange her: Letzte Buchung reicht bis 21.12., vor 9 Tagen")
@@ -68,9 +72,12 @@ with tempfile.TemporaryDirectory() as d:
     ruf = {"created_at": "2026-12-20T10:00:00Z", "model": "g", "input_tokens": 1, "cache_read_tokens": 2, "output_tokens": 3}
     schreibe(g + "/brain/k1/.system_generated/logs/transcript.jsonl", ruf, ruf, {"type": "USER"})
     schreibe(g + "/brain/k2/.system_generated/logs/transcript.jsonl", ruf)
+    schreibe(g + "/brain/fremd/.system_generated/logs/transcript.jsonl", ruf)
+    schreibe(g + "/brain/unbekannt/.system_generated/logs/transcript.jsonl", ruf)
     db = sqlite3.connect(g + "/conversation_summaries.db")
-    db.execute("create table conversation_summaries (conversation_id text, title text)")
-    db.executemany("insert into conversation_summaries values (?, ?)", [("k1", "E Figuren: Robe\tv8"), ("k2", "Robe")])
+    db.execute("create table conversation_summaries (conversation_id text, title text, workspace_uris text)")
+    db.executemany("insert into conversation_summaries values (?, ?, ?)", [("k1", "E Figuren: Robe\tv8", '["file:///c:/Bornim"]'), ("k2", "Robe", '["file:///C:/Bornim/x"]'),
+                                                                                 ("fremd", "Privat", '["file:///c:/Bornimer"]')])
     db.commit()
     db.close()
     datei = d + "/g.tsv"

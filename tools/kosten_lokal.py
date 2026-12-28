@@ -12,7 +12,7 @@ addiert; ein kleinerer Betrag ersetzt nie einen größeren, denn Claude Code lö
 für Zeichen. Ohne Bereich wird nicht gebucht, sondern gemeldet.
 Betrag = letzter Kostenstand, den Claude Code ins Protokoll schreibt (cost-state), dazu alles danach aus den Tokenzählern mal
 Listenpreis (kosten_preise.json). Ein Rechenwert, keine Rechnung.
-Gelesen werden nur die Projektordner des Spiels (C--Bornim*), nie andere. Titel stehen nur auf dem Bildschirm, nicht im Repo.
+Gelesen werden nur die Projektordner des Spiels (C--Bornim*), nie andere; bei Gemini nur Unterhaltungen aus C:/Bornim. Titel stehen nur auf dem Bildschirm, nicht im Repo.
 Gemini: nur Tokens, je Unterhaltung und Modell eine Zeile, in eigener Datei außerhalb des Repos. Bereich = Anfang des Titels, z. B.
 „E Figuren: Robe v8“.
 """
@@ -120,7 +120,9 @@ def tage_feld(tage):
 
 def buchen(zeilen, liste, neue_bereiche):
     """Buchungszeilen nach dem Buchen und die Meldungen dazu. neue_bereiche: Ende der Kennung → Bereich."""
-    aus, wo = list(zeilen), {z.split("\t")[0]: i for i, z in enumerate(zeilen)}
+    aus, wo = list(zeilen), {}
+    for i, z in enumerate(zeilen):
+        wo.setdefault(z.split("\t")[0], i)  # steht eine Kennung doppelt da, gilt die erste Zeile, wie in lauf.py kosten_addieren
     meldungen = []
     for kennung, titel, betrag, tage in liste:
         name = f"…{kennung[-6:]} „{titel}“"
@@ -157,12 +159,15 @@ def letzte_buchung(zeilen, heute):
 def gemini_lesen(ordner):
     """{(Kennung, Modell): Zeile als Liste nach GEMINI_KOPF}"""
     db = sqlite3.connect(f"file:{ordner}/conversation_summaries.db?mode=ro", uri=True)
-    titel = dict(db.execute("select conversation_id, title from conversation_summaries"))
+    titel = {k: t for k, t, orte in db.execute("select conversation_id, title, workspace_uris from conversation_summaries")
+             if re.search(r"/Bornim(?![^/\"\\,\]])", orte or "", re.I)}
     db.close()
     aus = {}
     for f in glob.glob(ordner + "/brain/*/.system_generated/logs/transcript.jsonl"):
         kennung = re.split(r"[\\/]", f)[-4]
-        name = re.sub(r"\s+", " ", titel.get(kennung) or "").strip()
+        if kennung not in titel:  # nicht aus einem Ordner C:/Bornim oder unbekannt: nie lesen
+            continue
+        name = re.sub(r"\s+", " ", titel[kennung] or "").strip()
         anfang = " ".join(re.split(r"[\s:]+", name)[:2])
         for d in zeilen_json(f):
             if "output_tokens" not in d:
