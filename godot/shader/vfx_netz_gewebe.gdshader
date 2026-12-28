@@ -84,32 +84,30 @@ void fragment() {
 	// Ausgefranste, asymmetrische Aussenkante statt scharfer Rechteck-/Scheibenkante
 	float env = 1.0;
 	if (mode_radial > 0.5) {
-		float r_warp = uv.y + (n_main - 0.5) * 0.36 + (warp_a - 0.5) * 0.14;
-		env = 1.0 - smoothstep(1.0 - edge_feather * 2.2, 1.02, r_warp);
-		float inner = smoothstep(0.0, 0.06, uv.y + n_fine * 0.05);
-		env *= mix(0.92, 1.0, inner);
+		float r_warp = uv.y + (n_main - 0.5) * 0.30 + (warp_a - 0.5) * 0.12;
+		env = 1.0 - smoothstep(1.0 - edge_feather * 2.0, 1.02, r_warp);
 	} else {
-		float ex = min(uv.x, 1.0 - uv.x) + (n_main - 0.5) * 0.24;
-		float ey = min(uv.y, 1.0 - uv.y) + (warp_b - 0.5) * 0.24;
+		float ex = min(uv.x, 1.0 - uv.x) + (n_main - 0.5) * 0.22;
+		float ey = min(uv.y, 1.0 - uv.y) + (warp_b - 0.5) * 0.22;
 		env = smoothstep(0.0, edge_feather, ex) * smoothstep(0.0, edge_feather, ey);
 	}
 
-	float raw_mask = clamp(max(fibers, sheet * 0.48), 0.0, 1.0);
+	float raw_mask = clamp(max(fibers, sheet * 0.24), 0.0, 1.0);
 	float alpha = raw_mask * env * fade * alpha_max;
 	if (alpha < 0.04) {
 		discard;
 	}
 
-	// Klare Trennung: helle matte Seidenstraenge ueber dunklerer, gerissener Klebehaut + Tusche-Rand
-	vec3 skin_col = mix(seide_dunkel, seide_mittel, smoothstep(0.25, 0.78, n_main) * 0.65);
-	vec3 rope_col = mix(seide_mittel, seide_hell, 0.62 + 0.38 * (1.0 - n_fine));
-	vec3 col = mix(skin_col, rope_col, clamp(fibers * 1.15, 0.0, 1.0));
-	float torn_rim = (1.0 - smoothstep(0.06, 0.30, raw_mask * env)) * rim_dark;
-	col = mix(col, kante_dunkel, clamp(torn_rim + (1.0 - fibers) * sheet * 0.24, 0.0, 0.85));
+	// Klare Trennung: helle matte Seidenstraenge mit klaren Loechern (kein graues Flirren aus Distanz!)
+	vec3 skin_col = mix(seide_dunkel, seide_mittel, smoothstep(0.22, 0.76, n_main) * 0.78);
+	vec3 rope_col = mix(seide_mittel, seide_hell, 0.72 + 0.28 * (1.0 - n_fine));
+	vec3 col = mix(skin_col, rope_col, clamp(fibers * 1.25, 0.0, 1.0));
+	float torn_rim = (1.0 - smoothstep(0.05, 0.22, raw_mask * env)) * rim_dark;
+	col = mix(col, kante_dunkel, clamp(torn_rim + (1.0 - fibers) * sheet * 0.14, 0.0, 0.65));
 
-	// Feine diffuse Faser-Reliefnormalen ohne jeglichen Glanz (SPECULAR = 0, ROUGHNESS = 1)
-	float bump = (fibers * 0.65 + n_fine * 0.35) * normal_strength;
-	NORMAL = normalize(NORMAL + vec3(dFdx(bump), dFdy(bump), 0.0) * 6.0);
+	// Sanfte diffuse Faser-Reliefnormalen ohne Flimmern und ohne jeglichen Glanz (SPECULAR = 0, ROUGHNESS = 1)
+	float bump = (fibers * 0.70 + n_fine * 0.30) * normal_strength;
+	NORMAL = normalize(NORMAL + vec3(dFdx(bump), dFdy(bump), 0.0) * 2.2);
 
 	ALBEDO = col;
 	ALPHA = alpha;

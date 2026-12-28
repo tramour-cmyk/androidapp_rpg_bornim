@@ -62,22 +62,22 @@ void fragment() {
 	if (taper_ends < 0.5) {
 		half_w = max(half_w, 0.62);
 	}
-	float mask = 1.0 - smoothstep(half_w * 0.66, half_w, v);
+	float mask = 1.0 - smoothstep(half_w * 0.76, half_w, v);
 
-	float twist = 0.5 + 0.5 * sin(v_uv.x * 18.0 + v_uv.y * 4.5 + n * 2.8);
-	float alpha = mask * fade * alpha_max * (0.90 + 0.10 * n2) * mix(1.0, end_taper, taper_ends);
+	float twist = 0.5 + 0.5 * sin(v_uv.x * 16.0 + v_uv.y * 4.0 + n * 2.5);
+	float alpha = mask * fade * alpha_max * (0.94 + 0.06 * n2) * mix(1.0, end_taper, taper_ends);
 	if (alpha < 0.03) {
 		discard;
 	}
 
-	// Helle matte Innenfasern + kraeftige dunkle Tusche-Kontur aussen fuer klare Lesbarkeit
-	vec3 col = mix(seide_mittel, seide_hell, (1.0 - v) * 0.80 + twist * 0.18);
-	col = mix(col, seide_dunkel, smoothstep(0.58, 0.95, n) * 0.38);
-	float rim = smoothstep(half_w * 0.56, half_w, v) * edge_dark;
+	// Helle matte Innenfasern + dezente dunkle Kontur aussen (kein graues Verschwimmen aus Kampfentfernung!)
+	vec3 col = mix(seide_mittel, seide_hell, clamp((1.0 - v) * 0.65 + 0.28 + twist * 0.07, 0.0, 1.0));
+	col = mix(col, seide_dunkel, smoothstep(0.64, 0.96, n) * 0.22);
+	float rim = smoothstep(half_w * 0.70, half_w, v) * edge_dark;
 	col = mix(col, kante_dunkel, rim);
 
 	float bump = ((1.0 - v * v) * 0.65 + twist * 0.35) * normal_strength;
-	NORMAL = normalize(NORMAL + vec3(dFdx(bump), dFdy(bump), 0.0) * 5.0);
+	NORMAL = normalize(NORMAL + vec3(dFdx(bump), dFdy(bump), 0.0) * 2.2);
 
 	ALBEDO = col;
 	ALPHA = alpha;

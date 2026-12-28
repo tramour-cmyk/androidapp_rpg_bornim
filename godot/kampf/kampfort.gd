@@ -2592,6 +2592,8 @@ func _run(block: Callable) -> void:
 func order(o: Array) -> void:
 	if busy or mars.outcome != "ONGOING":
 		return
+	if mars.kerbe:
+		NetzFx.loese_kerbe(self)
 	_run(func(): mars.act(o, _react))
 
 
@@ -2986,7 +2988,7 @@ func _play_say(e: Dictionary) -> void:
 		var arrives_ms: float = Zauber.arrives(fx)
 		if fx == "WEB" and OS.get_environment("FX_AUS") == "":
 			ui.abwehr_ziel = null
-			NetzFx.spawn_wurf(self, figures[actor], figures[target], _missed(e) or e.cue == "DUCKED", los, _crit(e), String(actor), String(target))
+			NetzFx.spawn_wurf(self, figures[actor], figures[target], _missed(e) or e.cue == "DUCKED", los, _crit(e), String(actor), String(target), bool(mars != null and mars.kerbe))
 			arrives_ms = NetzFx.arrives_ms()
 		else:
 			step = ui.cast(fx, actor, target, _crit(e), _missed(e) or e.cue == "DUCKED", los)

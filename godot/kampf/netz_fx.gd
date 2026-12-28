@@ -32,6 +32,9 @@ var _t_pull_active: float = 0.0
 var _pull_grace_left: float = 0.0
 var _has_launched: bool = false
 var _has_landed: bool = false
+var _kerbe_bound: bool = false
+var _had_hold: bool = false
+var _release_t: float = -1.0
 var _prev_target_pos: Vector3 = Vector3.ZERO
 var _from_pos: Vector3 = Vector3.ZERO
 var _aim_pos: Vector3 = Vector3.ZERO
@@ -69,8 +72,11 @@ var _tether_count: int = 3
 var _tether_segs: int = 14
 var _tether_w_main: float = 0.015
 var _tether_w_side: float = 0.009
-var _tether_fan_lat: float = 0.095
-var _tether_fan_up: float = 0.055
+var _tether_fan_sp_lat: float = 0.018
+var _tether_fan_sp_up: float = 0.012
+var _tether_fan_lat: float = 0.13
+var _tether_fan_up: float = 0.065
+var _flug_dust_start_u: float = 0.28
 
 
 static func regel() -> Dictionary:
@@ -108,7 +114,7 @@ static func _smoothstep(e0: float, e1: float, x: float, eps: float) -> float:
 	return t * t * (HERMITE_A - HERMITE_B * t)
 
 
-static func spawn_wurf(kampfort: Node3D, spider: Node3D, target: Node3D, missed: bool, delay_ms: float = 0.0, crit: bool = false, actor_id: String = "", target_id: String = "") -> Node3D:
+static func spawn_wurf(kampfort: Node3D, spider: Node3D, target: Node3D, missed: bool, delay_ms: float = 0.0, crit: bool = false, actor_id: String = "", target_id: String = "", kerbe_bindung: bool = false) -> Node3D:
 	if kampfort == null or not is_instance_valid(spider) or not is_instance_valid(target):
 		return null
 	var reg: Dictionary = regel()
@@ -125,6 +131,7 @@ static func spawn_wurf(kampfort: Node3D, spider: Node3D, target: Node3D, missed:
 	fx._target = target
 	fx._missed = missed
 	fx._crit = crit
+	fx._kerbe_bound = kerbe_bindung and not missed
 	var z: Dictionary = reg["zeit"] as Dictionary
 	fx._delay_s = maxf(UNIT_ZERO, delay_ms / 1000.0)
 	fx._flug_s = maxf(float(z["min_flug_s"]), float(z["flug_s"]))
@@ -134,6 +141,16 @@ static func spawn_wurf(kampfort: Node3D, spider: Node3D, target: Node3D, missed:
 		fx._seed_val = 1337
 	kampfort.add_child(fx)
 	return fx
+
+
+## Loest die visuelle Kerbe-Netzbindung aller aktiven Netze (sobald der gefesselte Held seinen Zug ausfuehrt).
+static func loese_kerbe(kampfort: Node3D) -> void:
+	if kampfort == null or not is_instance_valid(kampfort):
+		return
+	for child: Node in kampfort.get_children():
+		if child is NetzFx:
+			var nfx: NetzFx = child as NetzFx
+			nfx._kerbe_bound = false
 
 
 func _ready() -> void:
@@ -150,8 +167,12 @@ func _ready() -> void:
 	_tether_segs = int(zf["segs"])
 	_tether_w_main = float(zf["haupt_breite_m"])
 	_tether_w_side = float(zf["neben_breite_m"])
+	_tether_fan_sp_lat = float(zf["faecher_spinne_lat_m"])
+	_tether_fan_sp_up = float(zf["faecher_spinne_hoch_m"])
 	_tether_fan_lat = float(zf["faecher_seitlich_m"])
 	_tether_fan_up = float(zf["faecher_hoch_m"])
+	var st_cfg: Dictionary = reg["staub"] as Dictionary
+	_flug_dust_start_u = float(st_cfg["flug_start_u"])
 	_rng.seed = _seed_val
 	_init_materials(reg)
 	_build_tether_node()
@@ -459,11 +480,11 @@ func _build_projectile(reg: Dictionary) -> void:
 	var dome: float = float(wr["proj_woelbung_m"])
 	var wobble_a: float = float(wr["proj_rand_unruhe"])
 	for li: int in layers:
-		var lf: float = float(li) / maxf(float(layers - 1), UNIT_ONE)
-		var roll: float = lf * 0.95 - 0.42 + (_rng.randf() - UNIT_HALF) * 0.35
-		var tilt: float = (lf - UNIT_HALF) * 0.72 + (_rng.randf() - UNIT_HALF) * 0.35
+		var lf: float = UNIT_HALF if layers <= 1 else float(li) / float(layers - 1)
+		var roll: float = UNIT_ZERO if layers <= 1 else lf * 0.95 - 0.42 + (_rng.randf() - UNIT_HALF) * 0.35
+		var tilt: float = UNIT_ZERO if layers <= 1 else (lf - UNIT_HALF) * 0.72 + (_rng.randf() - UNIT_HALF) * 0.35
 		var b_rot := Basis(Vector3.FORWARD, roll) * Basis(Vector3.RIGHT, tilt)
-		var z_off: float = (lf - UNIT_HALF) * 0.24
+		var z_off: float = UNIT_ZERO if layers <= 1 else (lf - UNIT_HALF) * 0.24
 		var lcol := Color(lf, UNIT_ZERO, UNIT_ZERO, UNIT_ONE)
 		for iu: int in u_segs:
 			var u0: float = float(iu) / float(u_segs)
@@ -527,12 +548,14 @@ func _build_projectile(reg: Dictionary) -> void:
 		var ta: float = float(ti) * TAU / float(tail_n) + _rng.randf() * 0.5
 		var rr: float = lerpf(0.18, 0.62, _rng.randf())
 		var pts_t := PackedVector3Array()
-		for si: int in 6:
-			var f: float = float(si) / 5.0
+		var t_len: float = tail_l * lerpf(0.75, 1.15, _rng.randf())
+		for si: int in 10:
+			var f: float = float(si) / 9.0
+			var pinch: float = pow(UNIT_ONE - f, 1.35)
 			pts_t.append(Vector3(
-				cos(ta) * rr * (UNIT_ONE - f * 0.86) + sin(f * 5.0 + float(ti)) * 0.06 * f,
-				sin(ta) * rr * (UNIT_ONE - f * 0.86) - f * 0.10 + cos(f * 4.2 + float(ti)) * 0.05 * f,
-				f * tail_l * lerpf(0.75, 1.18, _rng.randf())
+				cos(ta) * rr * pinch + sin(f * 5.0 + float(ti)) * 0.035 * f * (UNIT_ONE - f),
+				sin(ta) * rr * pinch - f * 0.04 + cos(f * 4.2 + float(ti)) * 0.025 * f * (UNIT_ONE - f),
+				f * t_len
 			))
 		_add_ribbon_strip(st_c, pts_t, tail_w, float(ti) * 0.19, Vector3.UP)
 
@@ -575,6 +598,7 @@ func _build_wrap(reg: Dictionary, th: float) -> void:
 	var arc_rad: float = float(fs["flicken_bogen_rad"])
 	var bulge: float = float(fs["flicken_beule_m"])
 	var w_unr: float = float(fs["flicken_rand_unruhe"])
+	var nrm_up: float = float(fs["normal_hoch_anteil"])
 	for pi: int in patch_n:
 		var a_start: float = float(pi) * TAU / float(patch_n) + (_rng.randf() - UNIT_HALF) * 0.55
 		var span_a: float = arc_rad * lerpf(0.76, 1.18, _rng.randf())
@@ -592,10 +616,10 @@ func _build_wrap(reg: Dictionary, th: float) -> void:
 				var p01: Vector3 = _wrap_cyl_pt(a_start + u0 * span_a, lerpf(h_low, h_high, v1), y0, y1, y2, r0, r1, r2, u0, v1, bulge, w_unr, lf)
 				var p11: Vector3 = _wrap_cyl_pt(a_start + u1 * span_a, lerpf(h_low, h_high, v1), y0, y1, y2, r0, r1, r2, u1, v1, bulge, w_unr, lf)
 				var p10: Vector3 = _wrap_cyl_pt(a_start + u1 * span_a, lerpf(h_low, h_high, v0), y0, y1, y2, r0, r1, r2, u1, v0, bulge, w_unr, lf)
-				var nrm: Vector3 = Vector3((p00.x + p11.x) * UNIT_HALF, 0.08, (p00.z + p11.z) * UNIT_HALF).normalized()
+				var nrm: Vector3 = Vector3((p00.x + p11.x) * UNIT_HALF, nrm_up, (p00.z + p11.z) * UNIT_HALF).normalized()
 				_add_quad(st_sh, p00, p01, p11, p10, Vector2(u0, v0), Vector2(u1, v1), nrm, lcol)
 
-	# Kleberock / ausgefranster Kragen am Boden um die Stiefel
+	# Kleberock / ausgefranster Kragen am Boden um die Stiefel (ohne dunkles Loch in der Mitte)
 	var kr_r: float = float(fs["kragen_r_m"]) * _scale_f
 	var kr_h: float = float(fs["kragen_h_m"])
 	var kr_y: float = float(fs["boden_y_off_m"])
@@ -605,8 +629,8 @@ func _build_wrap(reg: Dictionary, th: float) -> void:
 		var a1: float = float(ki + 1) * TAU / float(kr_segs)
 		var j0: float = UNIT_ONE + 0.14 * sin(a0 * 3.0 + 1.1) + 0.08 * cos(a0 * 5.0)
 		var j1: float = UNIT_ONE + 0.14 * sin(a1 * 3.0 + 1.1) + 0.08 * cos(a1 * 5.0)
-		var ip0 := Vector3(cos(a0) * r0 * 0.45, kr_y + kr_h, sin(a0) * r0 * 0.45)
-		var ip1 := Vector3(cos(a1) * r0 * 0.45, kr_y + kr_h, sin(a1) * r0 * 0.45)
+		var ip0 := Vector3(cos(a0) * r0 * 0.25, kr_y + kr_h, sin(a0) * r0 * 0.25)
+		var ip1 := Vector3(cos(a1) * r0 * 0.25, kr_y + kr_h, sin(a1) * r0 * 0.25)
 		var op0 := Vector3(cos(a0) * kr_r * j0, kr_y, sin(a0) * kr_r * j0)
 		var op1 := Vector3(cos(a1) * kr_r * j1, kr_y, sin(a1) * kr_r * j1)
 		_add_quad(st_sh, ip0, op0, op1, ip1, Vector2(float(ki) / float(kr_segs), UNIT_ZERO), Vector2(float(ki + 1) / float(kr_segs), UNIT_ONE), Vector3.UP, Color(0.5, UNIT_ZERO, UNIT_ZERO, UNIT_ONE))
@@ -864,24 +888,41 @@ func set_preview_time(local_t: float, p_pulling: bool = false) -> void:
 	_manual_phase = true
 	if not _has_launched:
 		_launch_now()
+	if local_t < _flug_s:
+		_had_hold = false
+		_release_t = -1.0
 	_t = _delay_s + maxf(UNIT_ZERO, local_t)
 	_pull_grace_left = 0.25 if p_pulling else UNIT_ZERO
 	_update_basis()
 	_update_state(maxf(UNIT_ZERO, local_t))
 
 
+func _is_combat_over() -> bool:
+	if _kampfort == null or not is_instance_valid(_kampfort):
+		return false
+	if "mars" in _kampfort:
+		var m_v: Variant = _kampfort.get("mars")
+		if m_v is Object:
+			var out_v: Variant = m_v.get("outcome")
+			if out_v != null and String(out_v) != "ONGOING":
+				return true
+	return false
+
+
 func _is_target_held() -> bool:
-	if _missed or not is_instance_valid(_target):
+	if _missed or not is_instance_valid(_target) or _is_combat_over():
+		return false
+	if "down" in _target and bool(_target.get("down")):
 		return false
 	var ft_v: Variant = _target.get("fighter") if "fighter" in _target else null
 	if ft_v is Object:
-		var held_v: Variant = ft_v.get("held")
-		if held_v is bool and bool(held_v):
-			return true
 		var hp_v: Variant = ft_v.get("hp")
 		if hp_v is int and int(hp_v) <= 0:
 			return false
-	return false
+		var held_v: Variant = ft_v.get("held")
+		if held_v is bool and bool(held_v):
+			return true
+	return _kerbe_bound
 
 
 func _arc_pos(u: float, reg: Dictionary) -> Vector3:
@@ -910,7 +951,7 @@ func _update_state(local_t: float) -> bool:
 		target_dead = true
 
 	if local_t < _flug_s:
-		# Phase 1: Abwurf & Flug mit gespanntem Zugfaden
+		# Phase 1: Enger Abwurf direkt aus dem Hinterleib (Abdomen_3), Entfaltung erst im Flug!
 		var u: float = clampf(local_t / _flug_s, UNIT_ZERO, UNIT_ONE)
 		var pos_now: Vector3 = _arc_pos(u, reg)
 		var pos_next: Vector3 = _arc_pos(minf(u + 0.04, UNIT_ONE), reg)
@@ -922,10 +963,13 @@ func _update_state(local_t: float) -> bool:
 		_proj_root.global_position = pos_now
 		_proj_root.look_at(pos_now + fwd, Vector3.UP)
 		_proj_root.rotate_object_local(Vector3.BACK, u * float(wr["proj_dreh_rad"]))
-		var r_s: float = lerpf(float(wr["proj_start_r_m"]), float(wr["proj_ende_r_m"]), _smoothstep(UNIT_ZERO, 0.92, u, _eps_div)) * _scale_f
-		_proj_root.scale = Vector3(r_s, r_s, r_s)
-		_mat_proj.set_shader_parameter("fade", _smoothstep(UNIT_ZERO, 0.08, u, _eps_div))
-		_mat_cords_wrap.set_shader_parameter("fade", _smoothstep(UNIT_ZERO, 0.08, u, _eps_div))
+		var open_f: float = _smoothstep(float(wr["proj_oeffnen_start_u"]), float(wr["proj_oeffnen_ende_u"]), u, _eps_div)
+		var s_xy: float = lerpf(float(wr["proj_start_xy_m"]), float(wr["proj_ende_xy_m"]), open_f) * _scale_f
+		var s_z: float = lerpf(float(wr["proj_start_z_m"]), float(wr["proj_ende_z_m"]), open_f) * _scale_f
+		_proj_root.scale = Vector3(s_xy, s_xy, s_z)
+		var f_in: float = _smoothstep(UNIT_ZERO, 0.06, u, _eps_div)
+		_mat_proj.set_shader_parameter("fade", f_in)
+		_mat_cords_wrap.set_shader_parameter("fade", f_in)
 		_mat_tether.set_shader_parameter("fade", UNIT_ONE)
 		_mat_tether.set_shader_parameter("vib_amp", float(zf["flug_vib_m"]))
 		_rebuild_tether(sp_origin, pos_now, float(zf["flug_durchhang_m"]), UNIT_ZERO, false)
@@ -969,18 +1013,30 @@ func _update_state(local_t: float) -> bool:
 		_update_dust_impact(_t_post, Vector3(_aim_pos.x, _floor_y, _aim_pos.z), true, reg)
 		return false
 
-	# Treffer & Fesselung
+	# Treffer & Fesselung (bleibt voll sichtbar, solange fighter.held bzw. Kerbe-Netzbindung aktiv ist!)
 	var pulling: bool = _pull_grace_left > UNIT_ZERO
 	if pulling:
 		_t_pull_active = _t_post
-	var held_on: bool = _is_target_held() and not target_dead and _t_post < float(z["held_max_s"])
+	var held_max: float = float(z["held_max_s"])
+	var held_raw: bool = _is_target_held() and not target_dead
+	var held_on: bool = held_raw and (held_max <= UNIT_ZERO or _t_post < held_max)
+	if held_on:
+		_had_hold = true
+		_release_t = -1.0
 	var hold_h: float = maxf(float(z["hold_hit_s"]), _t_pull_active + 0.9)
 	var fade_h: float = float(z["fade_hit_s"])
 	var fade_out_h: float = UNIT_ONE
 	if not held_on:
-		if _t_post >= hold_h + fade_h:
-			return true
-		fade_out_h = UNIT_ONE - _smoothstep(hold_h, hold_h + fade_h, _t_post, _eps_div)
+		if _had_hold:
+			if _release_t < UNIT_ZERO:
+				_release_t = _t_post
+			if _t_post >= _release_t + fade_h:
+				return true
+			fade_out_h = UNIT_ONE - _smoothstep(_release_t, _release_t + fade_h, _t_post, _eps_div)
+		else:
+			if _t_post >= hold_h + fade_h:
+				return true
+			fade_out_h = UNIT_ONE - _smoothstep(hold_h, hold_h + fade_h, _t_post, _eps_div)
 	var tight_t: float = clampf(_t_post / maxf(float(z["tighten_s"]), _eps_div), UNIT_ZERO, UNIT_ONE)
 	var sc_r: float = lerpf(float(fs["skala_start"]), float(fs["skala_ende"]), _smoothstep(UNIT_ZERO, UNIT_ONE, tight_t, _eps_div))
 	var breath: float = UNIT_ONE + sin(_t_post * float(fs["atmung_freq"])) * float(fs["atmung_amp"])
@@ -1022,7 +1078,7 @@ func _rebuild_tether(sp_world: Vector3, tg_world: Vector3, sag_m: float, snap_f:
 	for si: int in _tether_count:
 		var spread: float = 0.0 if si == 0 else (-1.0 if si == 1 else 1.0)
 		var w_half: float = (_tether_w_main if si == 0 else _tether_w_side) * UNIT_HALF * _scale_f
-		var p_a: Vector3 = sp_world + _side_horiz * (spread * _tether_fan_lat * 0.45) + Vector3.UP * (spread * _tether_fan_up * 0.25)
+		var p_a: Vector3 = sp_world + _side_horiz * (spread * _tether_fan_sp_lat) + Vector3.UP * (spread * _tether_fan_sp_up)
 		var p_b: Vector3 = tg_world + _side_horiz * (spread * _tether_fan_lat) + Vector3.UP * (absf(spread) * _tether_fan_up * 0.55 - absf(spread) * 0.03)
 		var prev_p: Vector3 = p_a
 		for k: int in range(1, _tether_segs + 1):
@@ -1088,14 +1144,15 @@ func _update_dust_flight(u: float, pos_now: Vector3, reg: Dictionary) -> void:
 	var count: int = _dust_seeds.size()
 	for i: int in count:
 		var sd: Dictionary = _dust_seeds[i]
-		if not bool(sd["flug"]):
+		if not bool(sd["flug"]) or u < _flug_dust_start_u:
 			mm.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * MIN_FLOOR_SCALE), pos_now))
 			mm.set_instance_color(i, Color(0.5, float(sd["seed"]), UNIT_ZERO, UNIT_ZERO))
 			continue
-		var su: float = clampf(u - float(sd["u"]) * 0.35, UNIT_ZERO, UNIT_ONE)
+		var du: float = clampf((u - _flug_dust_start_u) / maxf(UNIT_ONE - _flug_dust_start_u, _eps_div), UNIT_ZERO, UNIT_ONE)
+		var su: float = clampf(u - float(sd["u"]) * 0.25, UNIT_ZERO, UNIT_ONE)
 		var bp: Vector3 = _arc_pos(su, reg) + _side_horiz * float(sd["streu_x"]) + Vector3.UP * float(sd["streu_y"])
-		var a: float = sin(clampf(u, UNIT_ZERO, UNIT_ONE) * PI) * 0.55
-		var sz: float = float(sd["size"]) * lerpf(0.65, 1.15, u)
+		var a: float = sin(du * PI) * 0.42
+		var sz: float = float(sd["size"]) * lerpf(0.55, 1.05, du)
 		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3(sz, sz, sz)), to_local(bp)))
 		mm.set_instance_color(i, Color(float(sd["tone"]), float(sd["seed"]), UNIT_ZERO, a))
 
