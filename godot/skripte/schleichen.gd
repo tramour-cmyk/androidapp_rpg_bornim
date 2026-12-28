@@ -28,7 +28,8 @@ static func winkel(von: Vector3, gedreht: float, held: Vector3) -> float:
 static func reichweite(weit: float, grad: float, fertigkeit: int, geht: bool) -> float:
 	var w := werte()
 	var seite: String = "vorn" if grad <= float(w["vorn_grad"]) else ("hinten" if grad >= float(w["hinten_grad"]) else "seite")
-	return weit * float(w[seite]) * (1.0 - float(w["je_fertigkeit"]) * fertigkeit) * (1.0 if geht else float(w["still"]))
+	var r := weit * float(w[seite]) * (1.0 - float(w["je_fertigkeit"]) * fertigkeit) * (1.0 if geht else float(w["still"]))
+	return maxf(r, minf(weit, float(w["vor_der_nase"]))) if seite == "vorn" else r     # dicht vor ihm hilft kein Können und kein Stillhalten
 
 ## Verdacht (0 bis 1) nach [ms]: wächst, solange er ihn sieht, von vorn schneller; sonst vergisst er langsam
 static func verdacht(vor: float, ms: float, sieht: bool, grad: float, fertigkeit: int) -> float:

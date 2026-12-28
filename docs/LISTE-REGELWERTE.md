@@ -26,7 +26,7 @@ Nachschlagen (969, Chef 11.11., 15:49): jede Zahl des Bornimer Rollenspielsystem
 ## kerbe
 
 - **Herkunft der Zahlen:** 930.6 (DESIGN-GLUT.md 3-5, Bauplan 10 Stufe 1): Kerbensystem, Regelkern regeln/kerbe.gd hinter dem Schalter an (false: alter Kampf bis zur Abnahme; ersetzt: an, im ganzen Spiel seit Testbuild 313, abgenommen Chef 09.12., 12:14, PROJEKTPLAN 2.3 „Kerben am Gerät“); Zahlen aus der Rechnung tools/sim444/glut2.py (930.5, nachgerechnet Sokrates 14.11., 20:45), alles A bis zum Test des Chefs
-- **Gelesen von:** `regeln/ebene.gd`, `regeln/kerbe.gd`, `skripte/menue.gd`
+- **Gelesen von:** `probe_schleichen/mess.gd`, `regeln/ebene.gd`, `regeln/kerbe.gd`, `skripte/menue.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -38,7 +38,7 @@ Nachschlagen (969, Chef 11.11., 15:49): jede Zahl des Bornimer Rollenspielsystem
 | `schritt` | 1 | – | `regeln/kerbe.gd` |
 | `schuss_felder` | 2 | – | `regeln/kerbe.gd` |
 | `loesen` | 1 | – | `regeln/kerbe.gd` |
-| `tun` | 1 | – | `regeln/kerbe.gd` |
+| `tun` | 1 | – | `probe_schleichen/mess.gd`, `regeln/kerbe.gd` |
 | `tun_schwer` | 2 | – | `regeln/kerbe.gd` |
 | `trank` | 1 | – | `regeln/kerbe.gd` |
 | `kraft_schoepfen` | 1 | – | `regeln/kerbe.gd` |
@@ -164,10 +164,12 @@ Gelesen in: `regeln/kerbe.gd`
 
 ### kerbe.rechnung
 
+Gelesen in: `probe_schleichen/mess.gd`
+
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `ring` | 0,2, 0,5, 0,3 | – | – |
-| `ring_wehr` | 0,45, 0,45, 0,1 | – | – |
+| `ring` | 0,2, 0,5, 0,3 | – | `probe_schleichen/mess.gd` |
+| `ring_wehr` | 0,45, 0,45, 0,1 | – | `probe_schleichen/mess.gd` |
 
 ## held
 
@@ -660,7 +662,7 @@ Gelesen in: Sim.
 
 - **Regel** (`DESIGN-BRS.md` „2. Der Held“): Klosterschüler – Heilmagie, Heilkunde, Kräutersammeln – Heiler, Paladin
 - **Herkunft der Zahlen:** Startfertigkeiten N 2; Punkteverteilung, Waffe, Ruestung A (die Herkunft verteilt die Punkte vor, N 2)
-- **Gelesen von:** `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, `tools/sim444/sim.py`, `tools/sim444/handlungen.py`
+- **Gelesen von:** `probe_schleichen/mess.gd`, `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, `tools/sim444/sim.py`, `tools/sim444/handlungen.py`
 
 | Eintrag | fertigkeiten | plus | plus_variante | waffe | ruestung | schild | zauber |
 |---|---|---|---|---|---|---|---|
@@ -672,12 +674,12 @@ Gelesen in: Sim.
 
 ### herkuenfte.Zauberlehrling
 
-Gelesen in: `regeln/brs_kampf.gd`, Sim.
+Gelesen in: `probe_schleichen/mess.gd`, `regeln/brs_kampf.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `fertigkeiten` | Evokation, Schutzmagie | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
-| `waffe` | Stumpfe Waffen | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
+| `waffe` | Stumpfe Waffen | – | `probe_schleichen/mess.gd`, `regeln/brs_held.gd`, +1, Sim. |
 | `ruestung` | keine | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
 | `schild` | nein | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
 | `zauber` | Bannschild, Funkenpfeil | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
@@ -704,12 +706,12 @@ Gelesen in: `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim.
 
 ### herkuenfte.Schmiedelehrling
 
-Gelesen in: Sim.
+Gelesen in: `probe_schleichen/mess.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `fertigkeiten` | Schmieden, Bergbau, Stumpfe Waffen | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
-| `waffe` | Stumpfe Waffen | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
+| `waffe` | Stumpfe Waffen | – | `probe_schleichen/mess.gd`, `regeln/brs_held.gd`, +1, Sim. |
 | `ruestung` | Leichte Rüstung | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
 | `schild` | nein | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
 | `zauber` | – | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
@@ -728,7 +730,7 @@ Gelesen in: `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim.
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `fertigkeiten` | Einhänder, Ausweichen | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
-| `waffe` | Einhänder | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
+| `waffe` | Einhänder | – | `probe_schleichen/mess.gd`, `regeln/brs_held.gd`, +1, Sim. |
 | `ruestung` | Leichte Rüstung | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
 | `schild` | nein | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
 | `zauber` | – | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
@@ -2867,16 +2869,18 @@ Gelesen in: `regeln/brs_held.gd`
 | `hinten_grad` | 120 | – | – |
 | `je_fertigkeit` | 0,006 | – | – |
 | `still` | 0,55 | – | – |
+| `vor_der_nase` | 1,9 | – | – |
 | `vorn_eile` | 2 | – | – |
 | `verdacht_ms` | 900 | – | – |
 | `verdacht_je_fertigkeit_ms` | 15 | – | – |
 | `vergessen` | 0,5 | – | – |
 | `herzschlag_ms` | 950 | – | – |
 | `herzschlag_pegel` | 0,8 | – | – |
+| `schritt_pegel` | 0,45 | – | – |
 | `uebung` | 3 | – | Sim. |
 | `wachsam` | dire_wolf, bugbear, hobgoblin_captain | – | – |
 
-- **liesmich:** A, Vorschlag Schleichen (Chef 28.12., 15:46), Abnahme offen: geduckt geht der Held mit tempo mal Gehen; aus dem Rennen duckt er sich erst, wenn er hoechstens ducken_ab mal so schnell ist. weit: Voelker mit kurzen Beinen schwingen den Oberschenkel so viel weiter (weniger Schritte). Ein Gegner sieht ihn aus bemerken_felder (nach Gewandtheit, Leuchtfunke wie immer; ein Lauerer aus 2) mal vorn, seite oder hinten, je nach Winkel zu seinem Blick (vorn bis vorn_grad, hinten ab hinten_grad), mal 1 - je_fertigkeit x Schleichen, im Stehen mal still. Sieht er ihn, horcht er erst auf: er bleibt stehen, dreht sich hin, das Herz schlaegt (herzschlag_ms, herzschlag_pegel). Erst nach verdacht_ms + verdacht_je_fertigkeit_ms x Schleichen jagt er, von vorn vorn_eile mal so schnell; sieht er ihn solange nicht, vergisst er mit vergessen mal so schnell. Wer angreift, bevor er gejagt wird, beginnt den Kampf. wachsam: Bosse, die nur wie bisher bemerken und sich nicht ueberraschen lassen. uebung: Benutzungen, die ein gelungenes Anschleichen nach dem Sieg zaehlt
+- **liesmich:** A, Vorschlag Schleichen (Chef 28.12., 15:46), Abnahme offen: geduckt geht der Held mit tempo mal Gehen; aus dem Rennen duckt er sich erst, wenn er hoechstens ducken_ab mal so schnell ist. weit: Voelker mit kurzen Beinen schwingen den Oberschenkel so viel weiter (weniger Schritte). Ein Gegner sieht ihn aus bemerken_felder (nach Gewandtheit, Leuchtfunke wie immer; ein Lauerer aus 2) mal vorn, seite oder hinten, je nach Winkel zu seinem Blick (vorn bis vorn_grad, hinten ab hinten_grad), mal 1 - je_fertigkeit x Schleichen, im Stehen mal still; so nah (Felder) wie vor_der_nase sieht er ihn von vorn immer. Sieht er ihn, horcht er erst auf: er bleibt stehen, dreht sich hin, das Herz schlaegt (herzschlag_ms, herzschlag_pegel). Erst nach verdacht_ms + verdacht_je_fertigkeit_ms x Schleichen jagt er, von vorn vorn_eile mal so schnell; sieht er ihn solange nicht, vergisst er mit vergessen mal so schnell. schritt_pegel: so viel leiser klingt ein geduckter Schritt. Wer angreift, bevor er gejagt wird, beginnt den Kampf. wachsam: Bosse, die nur wie bisher bemerken und sich nicht ueberraschen lassen. uebung: Benutzungen, die ein gelungenes Anschleichen nach dem Sieg zaehlt
 
 | Eintrag | DWARF | HALFLING |
 |---|---|---|

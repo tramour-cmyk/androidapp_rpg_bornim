@@ -71,6 +71,7 @@ func _regel() -> void:
 	pruefe(Schleichen.reichweite(alt, 180, 10, true) < Schleichen.reichweite(alt, 90, 10, true) and Schleichen.reichweite(alt, 90, 10, true) < Schleichen.reichweite(alt, 0, 10, true), "hinten < Seite < vorn")
 	pruefe(Schleichen.reichweite(alt, 0, 60, true) < Schleichen.reichweite(alt, 0, 10, true) - 0.5, "die Fertigkeit kürzt spürbar")
 	pruefe(Schleichen.reichweite(alt, 0, 100, true) > 0.0, "auch der Meister ist nie unsichtbar")
+	pruefe(Schleichen.reichweite(alt, 0, 100, false) >= 1.5, "dicht vor der Nase sieht ihn jeder, auch den Meister, der stillhält: %.2f" % Schleichen.reichweite(alt, 0, 100, false))
 	pruefe(Schleichen.reichweite(alt, 0, 10, false) < Schleichen.reichweite(alt, 0, 10, true), "wer stillhält, fällt weniger auf")
 	pruefe(is_equal_approx(Schleichen.winkel(Vector3.ZERO, 0.0, Vector3(0, 0, 2)), 0.0) and is_equal_approx(Schleichen.winkel(Vector3.ZERO, 0.0, Vector3(0, 0, -2)), 180.0), "Winkel zum Blick")
 	var voll := float(w["verdacht_ms"]) + 10.0 * float(w["verdacht_je_fertigkeit_ms"])
