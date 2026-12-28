@@ -22,8 +22,9 @@ func _init() -> void:
 	var a: Variant = Brs.lade().get("anzeige", {})
 	var hat: bool = a is Dictionary and (a as Dictionary).has("schrift_hoechstens")
 	pruefe(hat, "werte.json „anzeige“ hat „schrift_hoechstens“")
-	pruefe(Stil.has_method("schrift_vom_handy"), "stil.gd hat die eine Stelle für die Schrift des Handys (schrift_vom_handy)")
-	if not hat or not Stil.has_method("schrift_vom_handy"):
+	var da: bool = FileAccess.get_file_as_string(STIL).contains("static func schrift_vom_handy(")
+	pruefe(da, "stil.gd hat die eine Stelle für die Schrift des Handys (schrift_vom_handy)")
+	if not hat or not da:
 		print("SCHRIFTDECKEL %d Fehler" % fehler)
 		quit(1)
 		return
