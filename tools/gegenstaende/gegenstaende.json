@@ -4226,8 +4226,8 @@
   {
    "id": "stoneskin_potion",
    "name": {
-    "de": "Steinhaut",
-    "en": "Stoneskin"
+    "de": "Felshaut",
+    "en": "Rockhide"
    },
    "art": "trank",
    "ding": {
