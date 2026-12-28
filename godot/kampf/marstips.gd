@@ -52,8 +52,8 @@ const INTENTS := {
 		"Circle: every wolf bites the same figure at once. Counter: any hit on the wolf that calls it, however light, foils the circle."],     # [986.circle.tip],
 	"venom": ["Gift sammeln: der nächste Biss macht weit mehr Schaden, ohne Ring. Hilft: vorher ein Fünftel ihres Lebens, dann versiegt das Gift; sonst Wehr.",
 		"Gather venom: the next bite deals far more damage, without a ring. Counter: a fifth of her life first and the venom dries up; otherwise Guard."],
-	"web": ["Netz werfen: trifft es, verliert die Figur ihren nächsten Zug. Hilft: den Ring perfekt treffen; Wehr gibt ihr Ungunst.",
-		"Throw web: if it hits, the figure loses its next turn. Counter: meet the ring perfectly; Guard puts her at disfavor."],
+	"web": ["Netz werfen: trifft es, zieht es die Figur zur Spinne heran, und ihr nächster Zug hat eine Kerbe weniger. Hilft: den Ring perfekt treffen; Wehr gibt ihr Ungunst.",
+		"Throw web: if it hits, it drags the figure toward the spider, and the figure's next turn is one notch short. Counter: meet the ring perfectly; Guard puts her at disfavor."],
 	# Jena 16.12. (Chef 10:45 „130 ja“): [jena.ansage.aim] ersetzt [870.14.ansage.aim] (Ducken gab es nur im alten Kampf); „shot“ neu [jena.ansage.shot]
 	"aim": ["Anlegen: ein Schuss, härter als sonst, mit Ring. Hilft: Deckung zwischen ihm und der Figur senkt seine Aussicht; ist die Deckung so hoch wie die Figur, erreicht er sie nicht. Sonst Wehr oder den Ring treffen.",
 		"Take aim: a shot harder than usual, with a ring. Counter: cover between him and the figure lowers his chance; if the cover is as tall as the figure, he cannot reach it. Otherwise Guard or meet the ring."],

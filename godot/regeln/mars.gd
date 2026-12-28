@@ -72,8 +72,8 @@ const EINGEBUNG := {"pounce": ["Er will springen. Stehe ich nicht mehr dort, woh
 		"That one calls the pack together. Hit it, however lightly."],
 	"growl": ["Der hier hält sich zurück. Erst den Leitwolf treffen.",     # [986.growl]
 		"This one holds back. Hit the pack leader first."],
-	"web": ["Das Netz fliegt langsam. Nur wer den Moment genau trifft, bleibt frei.",     # [986.web]
-		"The web flies slowly. Only perfect timing keeps you free."],
+	"web": ["Das Netz fliegt langsam. Nur wer den Moment genau trifft, bleibt frei. Sonst zieht es zu ihr heran und kostet eine Kerbe.",     # [986.web] (27.12.)
+		"The web flies slowly. Only perfect timing keeps you free. Otherwise it drags you to her and costs a notch."],
 	"gather": ["Er holt Luft. Jetzt nachsetzen, sonst kommt er wieder zu Kräften.",     # [986.gather]
 		"He is catching his breath. Press now, or he regains his strength."],
 	"breakthrough": ["Er will durch die Reihe. Tritt der Bedrohte vorher selbst nach vorn, bleibt Grak nur ein einfacher Schlag.",     # [986.breakthrough]
