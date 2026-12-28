@@ -15,13 +15,13 @@ func pruefe(ok: bool, was: String) -> void:
 func _initialize() -> void: _lauf.call_deferred()
 
 ## Gegner der Art [art] auf [t] mit Blick [blick], allein auf der Karte; der Held steht auf [held], ohne Bewegung
-func stelle(art: String, t: Vector2i, blick: Vector2i, held: Vector2i) -> Streuner:
-	for s in h.liste: s.queue_free()
+func stelle(art: String, t: Vector2i, blick: Vector2i, held: Vector2i, begleiter := 0) -> Streuner:
+	for s in h.liste: h._raeume(s)
 	h.liste.clear()
 	Herde.bestand[spiel.karte.id] = []
 	angriffe.clear()
 	h.frieden_bis = 0
-	var d := {"art": art, "kachel": t, "heim": t, "blick": blick, "nr": 1}
+	var d := {"art": art, "kachel": t, "heim": t, "blick": blick, "nr": 1, "begleiter": begleiter}
 	Herde.bestand[spiel.karte.id].append(d)
 	var s: Streuner = h._zeige(d)
 	s.verweilen_bis = 1 << 40; s.geste_ab = 1 << 40     # er steht, wie er blickt
@@ -58,6 +58,8 @@ func _lauf() -> void:
 	_bemerken()
 	_beginn()
 	_bosse()
+	_rudel()
+	await _leibwache()
 	await _enden()
 	_uebung()
 	print("SCHLEICHENKARTE %d Fehler" % fehler)
@@ -208,6 +210,70 @@ func _bosse() -> void:
 		var s := stelle(art, t, Vector2i(1, 0), t + Vector2i(0, 1))
 		h.greife_an(s)
 		pruefe(angriffe.size() == 1 and angriffe[0][1] == "NORMAL" and not h.erschlichen(s), "%s ist wachsam: %s" % [art, angriffe])
+		# aufrecht wie bisher: von hinten beginnt der Held, von der Seite nicht (Bello 28.12.)
+		schleiche(false)
+		for blick in [Vector2i(0, 1), Vector2i(1, 0)]:
+			s = stelle(art, t, blick, t + Vector2i(0, -1))
+			spiel.held.rotation.y = 0.0
+			h.greife_an(s)
+			pruefe(angriffe[0][1] == ("HERO_FIRST" if blick.y == 1 else "NORMAL"), "%s, der Held aufrecht, Blick %s: %s" % [art, blick, angriffe[0][1]])
+
+## [b] wach auf [ort] (Felder) mit Drehung [yaw]
+func wach(b: Begleiter, ort: Vector2, yaw: float) -> void:
+	if h._zu.is_empty(): h._zu_neu()     # sonst beim ersten Bild des Rudels
+	b.wache(h.jetzt)
+	b.ort = ort * Karte.TS
+	b.position = Vector3(b.ort.x, 0, b.ort.y)
+	b.gedreht = yaw
+
+## Begleiter eines Rudels (begleiter.gd): sie sehen mit; wer unbemerkt in einen hineinschleicht, beginnt den Kampf
+func _rudel() -> void:
+	geuebt(10)
+	var t := Vector2i(15, 9)
+	var mitte := Vector2(t) + Vector2(0.5, 0.5)
+	for sieht in [false, true]:
+		schleiche(true)
+		var s := stelle("goblin", t, Vector2i(0, -1), t + Vector2i(0, 3), 1)     # der Anführer sieht fort, drei Felder weit
+		wach(s.gefolge[0], mitte + Vector2(0, 1.6), 0.0 if sieht else PI)
+		h._horche(s, 0.05, spiel.held.position, true)
+		pruefe(s.stutzt == sieht, "der Anführer sieht fort, sein Begleiter %s: aufgehorcht %s" % ["her" if sieht else "auch", s.stutzt])
+	for an in [true, false]:
+		schleiche(an)
+		var s := stelle("goblin", t, Vector2i(1, 0), t + Vector2i(0, 3), 1)
+		var b: Begleiter = s.gefolge[0]
+		wach(b, mitte + Vector2(0, 2.0), PI / 2)
+		spiel.held.position = b.position + Vector3(0, 0, 0.6)
+		spiel.held.rotation.y = PI
+		spiel.held.richtung = Vector3(0, 0, -1)
+		h.schritt(0.02)
+		pruefe(angriffe.size() == 1 and angriffe[0][2] == s and angriffe[0][1] == ("HERO_FIRST" if an else "NORMAL"), "in einen Begleiter hinein, geduckt %s: %s" % [an, angriffe])
+		spiel.held.richtung = Vector3.ZERO
+
+## Grimmzahns Leibwache: wie im Rudel, wer in sie hineinläuft, beginnt keinen Kampf, auch geduckt nicht
+func _leibwache() -> void:
+	stelle("goblin", Vector2i(15, 9), Vector2i(1, 0), Vector2i(16, 9))
+	spiel.zustand.flaggen.erase(Geschichte.GRIMFANG_DEFEATED)
+	Herde.bestand["deep_forest"] = []
+	spiel.betrete("deep_forest", Vector2i(22, 12), "UP")
+	for i in 5: await process_frame
+	while spiel.ui.spricht(): spiel.ui.weiter()
+
+	h = spiel.herde
+	angriffe.clear()
+	h.kampf.disconnect(spiel._kampf_auf_karte)
+	h.kampf.connect(func(m, e, w): angriffe.append([m, e, w]))
+	h.frieden_bis = 0
+	if h._zu.is_empty(): h._zu_neu()
+	pruefe(h.gaeste.size() == 1 and not h.gaeste[0].gefolge.is_empty(), "Grimmzahn hat seine Leibwache")
+	schleiche(true)
+	for b: Begleiter in h.gaeste[0].gefolge if h.gaeste.size() == 1 else []:
+		b.wache(h.jetzt)
+		spiel.held.position = b.position + Vector3(0, 0, 0.6)
+		spiel.held.rotation.y = PI
+		spiel.held.richtung = Vector3(0, 0, -1)
+		h.schritt(0.02)
+	pruefe(spiel.held.schleicht and angriffe.is_empty(), "geduckt in seine Leibwache: kein Kampf %s" % [angriffe])
+	spiel.held.richtung = Vector3.ZERO
 
 func _enden() -> void:
 	geuebt(10)

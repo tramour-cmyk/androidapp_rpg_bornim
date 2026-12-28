@@ -21,6 +21,7 @@ var jetzt := 0                    # ms seit dem Betreten (App-Uhr wie Game.now)
 var frieden_bis := 0              # Game.peaceUntil: nach dem Kampf 2,5 s
 var schonzeit := 3                # Game.graceSteps
 var zufall := RandomNumberGenerator.new()
+var zufall_rudel := RandomNumberGenerator.new()   # der Begleiter, eigener: der Anführer würfelt wie ohne sie
 var aus := false                  # Bilder: Monster lassen den Helden in Ruhe, auch Hineinlaufen kaempft nicht
 # 554 (Chef 04.11., 00:27) wie alt Game.monstersIgnoreHero (Testmenue): Monster laufen und stehen wie sonst, jagen und greifen nicht an,
 # auch kein Ueberfall im hohen Gras; wer selbst hineinlaeuft, kaempft
@@ -35,23 +36,74 @@ func _init(k: Karte, s) -> void:
 
 func _ready() -> void:
 	zufall.randomize()
+	zufall_rudel.randomize()
 	if not bestand.has(karte.id):
 		bestand[karte.id] = []
 		for i in int(enc.get("streuner", 0)):
 			var d := neu(bestand[karte.id])
 			if not d.is_empty(): bestand[karte.id].append(d)
 	for d in bestand[karte.id]: _zeige(d)
+	if not _spaeter_bauen(): _baue_alle()
 
 static func neues_spiel() -> void:
 	bestand.clear()
 	wiederkehr.clear()
 
 func _zeige(d: Dictionary) -> Streuner:
+	if not Begleiter.an(): d.erase("begleiter")
+	elif int(d.get("begleiter", -1)) < 0: d["begleiter"] = maxi(0, Begleiter.gruppe(String(d["art"])).size() - 1)
 	var s := Streuner.aus_daten(d, karte)
 	s.naechst_ms = jetzt + 500 + zufall.randi_range(0, 2000)
 	add_child(s)
 	liste.append(s)
+	for i in maxi(0, s.begleiter):
+		s.gefolge.append(Begleiter.neu(s, i, self))
+		add_child(s.gefolge[i])
+	if is_node_ready() and not _spaeter_bauen(): _baue_alle()     # Proben ohne spiel.gd
 	return s
+
+# ---------------------------------------------------------------- Figuren der Begleiter nach und nach (das Betreten baut nur die Anführer)
+## spiel.gd sagt, wann der Schirm verdeckt ist; ohne es (Proben) entstehen alle gleich
+func _spaeter_bauen() -> bool: return spiel != null and spiel.has_method("verdeckt")
+
+func _baue_alle() -> void:
+	for s in _rudel():
+		for b in s.gefolge: b.baue_fertig()
+
+func _process(_dt: float) -> void:
+	if _spaeter_bauen(): _baue_weiter(spiel.verdeckt(), spiel.held != null and not spiel.held.geht())
+
+## ein Schritt je Bild, die nächsten Rudel zuerst: unter der Ortsblende auch das Teure (Modell lesen), im Spiel nur kleine Stücke;
+## ein noch nie gelesenes Modell wartet dort, bis der Held steht
+func _baue_weiter(verdeckt: bool, steht: bool) -> void:
+	var offen: Array[Begleiter] = []
+	for s in _rudel():
+		for b in s.gefolge:
+			if b.bau < Begleiter.FERTIG: offen.append(b)
+	if offen.is_empty(): return
+	var h: Vector2i = spiel.held.kachel
+	var weit := func(b: Begleiter) -> int: return maxi(absi(b.anfuehrer.kachel.x - h.x), absi(b.anfuehrer.kachel.y - h.y))
+	var nah_ab := int(Begleiter.werte()["wach_kacheln"])
+	# erst die nahen Rudel, dann die Modelle, die noch keiner gelesen hat, dann der Rest; ein begonnener zuerst
+	var rang := func(b: Begleiter) -> int:
+		if weit.call(b) <= nah_ab: return weit.call(b) - (100 if b.bau > 0 else 0)
+		if b.bau > 1: return 99
+		return (100 if b.kalt() else 200) + weit.call(b)
+	offen.sort_custom(func(a: Begleiter, b: Begleiter) -> bool: return rang.call(a) < rang.call(b))
+	var t0 := Time.get_ticks_msec()
+	for b in offen:
+		if not verdeckt:
+			if b.kalt() and not steht: continue
+			b.baue_stueck(false)
+			return
+		# unter der Blende nur, was sonst zu sehen wäre oder ruckelte: nahe Rudel ganz, von den fernen die nie gelesenen Modelle; je
+		# Bild so viel, wie sie an Zeit zählt (Bildzeit.DECKEL_MS), dann steht sie kaum länger. Der Rest entsteht in kleinen Stücken
+		if weit.call(b) <= nah_ab: b.baue_fertig()
+		elif b.kalt(): b.baue_stueck(true)
+		else:
+			b.baue_stueck(false)
+			return
+		if Time.get_ticks_msec() - t0 >= Bildzeit.DECKEL_MS: return
 
 # ---------------------------------------------------------------- wie spawnRoamer
 func nacht() -> bool: return spiel.licht.ist_nacht()   # 539 Game.isNight
@@ -122,7 +174,12 @@ func schritt(dt: float) -> void:
 	var stark: bool = hw.stufe >= int(karte.daten.get("stufe", 1)) + 5
 	var am_schutz := sicher(h)
 	var hp: Vector3 = spiel.held.position
+	var getroffen := _gefolge(dt, hp)
+	if getroffen != null and not aus:     # der Held läuft in einen Begleiter: er läuft in das Rudel
+		greife_an(getroffen)
+		return
 	for s in liste.duplicate():
+		if s.gang != null or not s.jagt and not s.flieht: _zuegle(s, dt)
 		s.zeichne(jetzt, dt, hp)     # 1007: hp fuer den Ruhelaut
 		var ahnt := _horche(s, dt, hp, am_schutz.is_empty())     # Schleichen: true, solange er den Helden nicht bemerkt hat
 		# Held laeuft in ein Monster (Game.move: roamerAt): er greift an, von hinten zuerst; ein Lauerer in seinem Versteck auch
@@ -146,10 +203,12 @@ func schritt(dt: float) -> void:
 		var dist := absi(s.kachel.x - h.x) + absi(s.kachel.y - h.y)
 		var vom_heim := absi(s.kachel.x - s.heim.x) + absi(s.kachel.y - s.heim.y)
 		var ruhig: bool = aus or beachten_nicht or jetzt < s.ruhig_bis or jetzt < frieden_bis
+		s.flieht = false
 		var angst := stark and not ahnt                                                   # schwache Monster meiden einen viel staerkeren Helden
 		var sieht := am_schutz.is_empty() and dist <= (2 if s.temper() == "LAUERER" else reichweite()) and not ahnt
 		if not ruhig and angst and dist <= 4 and am_schutz.is_empty():
 			s.jagt = false
+			s.flieht = true
 			s.auf(jetzt)
 			_auf(s, h, true, 360)
 		elif s.jagt:
@@ -214,7 +273,7 @@ func _horche(s: Streuner, dt: float, hp: Vector3, frei_: bool) -> bool:
 	var grad := 180.0
 	if frei_ and not (aus or beachten_nicht or jetzt < s.ruhig_bis or jetzt < frieden_bis or s.heimweg):
 		var augen: Array = [s]
-		if s.get("gefolge"): augen.append_array(s.get("gefolge").filter(func(b): return b.wach and b.visible))     # Rudel auf der Karte
+		augen.append_array(s.gefolge.filter(func(b): return b.wach and b.visible))     # Rudel auf der Karte
 		for a in augen:
 			var g := Schleichen.winkel(a.position, a.gedreht, hp)
 			if Vector2(a.position.x - hp.x, a.position.z - hp.z).length() / Karte.TS <= Schleichen.reichweite(weit, g, fert, spiel.held.geht()) and not Schleichen.verdeckt(karte, a.position, hp):
@@ -222,7 +281,9 @@ func _horche(s: Streuner, dt: float, hp: Vector3, frei_: bool) -> bool:
 				grad = minf(grad, g)
 	s.verdacht = Schleichen.verdacht(s.verdacht, dt * 1000.0, s.stutzt, grad, fert)
 	if s.stutzt:
-		if not sah: s.auf(jetzt)     # ein Gang endet weich auf der naechsten Kachel
+		if not sah:
+			s.auf(jetzt)     # ein Gang endet weich auf der naechsten Kachel
+			s.plan.clear()
 		s.blick = _richtung(spiel.held.kachel - s.kachel)
 		if s.verdacht < 1.0: s.naechst_ms = maxi(s.naechst_ms, jetzt + 400)
 		if jetzt >= s.herz_ab:
@@ -234,12 +295,47 @@ func _horche(s: Streuner, dt: float, hp: Vector3, frei_: bool) -> bool:
 ## wie der Kampf beginnt, wenn der Held angreift: von hinten (gleicher Blick) oder gegen einen Lauerer im Versteck er zuerst; ebenso,
 ## wenn er schleicht und nicht bemerkt ist
 func eroeffnung(s: Streuner) -> String:
-	if Schleichen.wachsam(s.art): return "NORMAL"
+	if spiel.held.schleicht and Schleichen.wachsam(s.art): return "NORMAL"
 	if erschlichen(s) or s.blick == _held_blick() or (s.temper() == "LAUERER" and not s.jagt): return "HERO_FIRST"
 	return "NORMAL"
 
 func erschlichen(s: Streuner) -> bool:
 	return s != null and spiel.held.schleicht and not s.jagt and s.verdacht < 1.0 and not Schleichen.wachsam(s.art)
+
+## Ein Gang wird langsamer oder hält inne, bevor er in einen Begleiter liefe, der nicht mehr ausweichen kann, und wenn eigene weit
+## zurück sind (höchstens warte_auf_ms je Gang); im Stehen gilt es für die Wende. Nur im Streifen und auf dem Heimweg, nie in der Jagd
+func _zuegle(s: Streuner, dt: float) -> void:
+	var w := Begleiter.werte()
+	var k := Begleiter.leib(s.art)
+	var l := INF
+	var gleich := INF
+	var ms := int(dt * 1000.0)
+	var jetzt_da := s.lage_in(jetzt, 0)
+	var stufen := [s.lage_in(jetzt, ms), s.lage_in(jetzt, int(w["zuegle_ms"]))]
+	var d0 := Begleiter.achse(s.gedreht)
+	for o in _leiber:
+		if not o.wer is Begleiter or not o.wer.wach or o.mitte.distance_to(jetzt_da[0]) > float(w["blickweite"]) + float(k["vorn"]): continue
+		var b: Begleiter = o.wer
+		var ist := b.luft_zu(b.ort, b.gedreht, jetzt_da[0] - d0 * float(k["hinten"]), jetzt_da[0] + d0 * float(k["vorn"]), float(k["breit"]))
+		for i in 2:
+			var d := Begleiter.achse(stufen[i][1])
+			var a := b.luft_zu(b.ort, b.gedreht, stufen[i][0] - d * float(k["hinten"]), stufen[i][0] + d * float(k["vorn"]), float(k["breit"]))
+			if a >= ist: continue     # er entfernt sich
+			if i == 0: gleich = minf(gleich, a)
+			else: l = minf(l, a)
+	# langsam weiter, bis sie zur Seite rücken (_schiebe ab „luft“); ganz halten nur unmittelbar vor der Berührung
+	var soll := clampf(l / float(w["luft"]), float(w["zuegle_kriechen"]), 1.0)
+	if s.gang != null and s.gewartet_ms < int(w["warte_auf_ms"]):
+		for b in s.gefolge:
+			if b.wach: soll = minf(soll, 1.0 - clampf(inverse_lerp(float(w["zuegle_weit"][0]), float(w["zuegle_weit"][1]), b.position.distance_to(s.position)), 0.0, 1.0))
+	s.fluss = move_toward(s.fluss, soll, float(w["zuegle_tempo"]) * dt)
+	if gleich < float(w["toleranz"]): s.fluss = 0.0
+	if s.gang == null: return
+	var halt := roundi(ms * (1.0 - s.fluss))
+	s.gang.start_ms += halt
+	s.verweilen_bis += halt
+	s.geste_ab += halt
+	s.gewartet_ms += halt
 
 func _gehoert(dist: int) -> float: return clampf(1.0 - (dist - 2) / 10.0, 0.15, 1.0)   # wie Ambience.heardAt, grob
 
@@ -258,9 +354,29 @@ func _streife(s: Streuner) -> void:
 	s.naechst_ms = jetzt + 300
 	if s.gang != null: return
 	if jetzt < s.verweilen_bis:
+		# Rudel: der nächste Gang steht schon kurz vorher fest, damit Begleiter ihm rechtzeitig Platz machen; los geht es wie ohne sie
+		if s.plan.is_empty() and not s.sitzt and jetzt >= s.verweilen_bis - int(Begleiter.werte()["vorlauf_ms"]):
+			var v := Gang.streife(s.kachel, s.gedreht, s.heim, 3, _frei_fuer(s), zufall)
+			if v.size() >= 2: _im_weg(s, v, true)
+		if s.plan.is_empty(): s.verweile(jetzt, zufall)
+		return
+	# ein Rudel bricht erst auf, wenn alle da sind (nicht länger als warte_auf_ms)
+	if jetzt < s.verweilen_bis + int(Begleiter.werte()["warte_auf_ms"]) and s.gefolge.any(func(b: Begleiter) -> bool:
+			return b.wach and b.position.distance_to(s.position) > float(Begleiter.werte()["warte_auf_ab"])):
+		s.plan.clear()
 		s.verweile(jetzt, zufall)
 		return
-	var w := Gang.streife(s.kachel, s.gedreht, s.heim, 3, _frei_fuer(s), zufall)
+	var w: Array[Vector2i] = s.plan.duplicate()
+	if w.is_empty():
+		w = Gang.streife(s.kachel, s.gedreht, s.heim, 3, _frei_fuer(s), zufall)
+		if not s.gefolge.is_empty() and w.size() >= 2 and _im_weg(s, w): return     # ein Rudel wartet, bis die eigenen aus dem Weg sind
+	elif not s.gefolge.is_empty():     # Einzelgänger gehen immer los, wie ohne Rudel in der Nähe
+		if jetzt < s.plan_ab: return
+		if _im_weg(s, w):     # es ging nicht: dieser Gang fällt aus, gleich sucht er sich einen anderen
+			s.plan.clear()
+			return
+	s.plan.clear()
+	w = Gang.bis_belegt(w, _frei_fuer(s), w.size())
 	if w.size() >= 2:
 		s.geh_gang(w, jetzt, _ms_kachel(w, 420))
 		s.verweilen_bis = s.gang.ende_ms() + Gang.verweile_ms(zufall)
@@ -307,7 +423,296 @@ func _geh(s: Streuner, d: Vector2i, ms: int) -> bool:
 func bei(t: Vector2i) -> Streuner:
 	for s in liste:
 		if s.kachel == t: return s
+	for s in liste:
+		for b in s.gefolge:
+			if b.wach and b.visible and b.kachel == t: return s     # ein Begleiter steht für sein Rudel
 	return null
+
+# ---------------------------------------------------------------- Rudel auf der Karte (begleiter.gd, regeln/rudel.json)
+## Monster der Geschichte mit Gefolge (Grimmzahn, leute.gd): ein unsichtbarer Stellvertreter führt seine Leibwache, er selbst bleibt,
+## wie er ist (Gespräch, Kampf). Nicht in liste: er streift nicht, jagt nicht, greift nicht an
+var gaeste: Array[Streuner] = []
+var _gast_von := {}                       # Stellvertreter -> Leute
+
+func _rudel() -> Array[Streuner]: return liste + gaeste
+
+## spiel.gd sichtbar_neu: wer nach der Geschichte da ist, hat sein Gefolge bei sich; ist er fort, sind sie es auch
+func gaeste_neu() -> void:
+	for l in spiel.leute.get_children():
+		if not l is Leute or not l.monster or l.is_queued_for_deletion(): continue
+		var g: Streuner = _gast_von.find_key(l)
+		if g != null and not l.da:
+			gaeste.erase(g)
+			_gast_von.erase(g)
+			_raeume(g)
+		elif g == null and l.da and Begleiter.an():
+			var art := String(l.daten["aussehen"]).trim_prefix("monster:")
+			var zahl := Begleiter.gruppe(art).size() - 1
+			if zahl <= 0: continue
+			g = Streuner.new()
+			g.art = art
+			g.karte = karte
+			g.kachel = l.kachel
+			g.von = l.kachel
+			g.heim = l.kachel
+			g.begleiter = zahl
+			g.position = l.position
+			g.gedreht = l.rotation.y
+			g.lauf_yaw = l.rotation.y
+			g.blick = Gang.RICHTUNGEN[Gang.richtung_nr(g.gedreht)]
+			gaeste.append(g)
+			_gast_von[g] = l
+			for i in zahl:
+				var b := Begleiter.neu(g, i, self)
+				b.wache_steht = true
+				g.gefolge.append(b)
+				add_child(b)
+			if not _spaeter_bauen(): _baue_alle()
+
+func _gast_lage() -> void:
+	for g in gaeste:
+		var l: Leute = _gast_von[g]
+		g.position = l.position
+		g.gedreht = l.rotation.y
+		g.blick = Gang.RICHTUNGEN[Gang.richtung_nr(g.gedreht)]
+		if l.held_abstand() <= Leute.MONSTER_SIEHT: g.alarm_bis = jetzt + int(Begleiter.werte()["wach_takt_ms"])     # sie sehen mit ihm zum Helden
+
+func _exit_tree() -> void:
+	for g in gaeste: g.free()     # nie im Baum
+	gaeste.clear()
+
+## Gefolge und Stellvertreter fort
+func _raeume(s: Streuner) -> void:
+	for b in s.gefolge:
+		_leib_von.erase(b)
+		b.queue_free()
+	_leib_von.erase(s)
+	for o in _rudel():
+		for b in o.gefolge: b.nah.clear()
+	s.queue_free()
+
+var _zu := PackedByteArray()          # je Kachel: 1 kein Platz für Begleiter (Baum, Fels, Wasser, Ausgang, Schutzort)
+var _netz := AStarGrid2D.new()
+var _wach_ms := 0
+var _tausch_ms := 0
+var _leiber: Array[Begleiter.Leib] = []   # alle, denen ein Begleiter ausweicht; je Bild die Lage, die Vorausschau nur bei Bedarf
+var _leib_von := {}                       # Knoten -> Leib
+
+func _zu_neu() -> void:
+	_zu.resize(karte.breite * karte.hoehe)
+	_netz.region = Rect2i(0, 0, karte.breite, karte.hoehe)
+	_netz.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	_netz.update()
+	for y in karte.hoehe:
+		for x in karte.breite:
+			var p := Vector2i(x, y)
+			_zu[y * karte.breite + x] = 0 if karte.begehbar(p) and karte.ausgang(p).is_empty() and sicher(p).is_empty() else 1
+			_netz.set_point_solid(p, _zu[y * karte.breite + x] == 1)
+
+## Abstand von q (m) zum Rand der nächsten gesperrten Kachel, höchstens eine Kachel; in einer gesperrten unter 0
+func wandluft(q: Vector2) -> float:
+	var tx := floori(q.x / Karte.TS)
+	var ty := floori(q.y / Karte.TS)
+	var l := Karte.TS
+	for y in range(ty - 1, ty + 2):
+		for x in range(tx - 1, tx + 2):
+			if x >= 0 and y >= 0 and x < karte.breite and y < karte.hoehe and _zu[y * karte.breite + x] == 0: continue
+			var dx := maxf(x * Karte.TS - q.x, q.x - (x + 1) * Karte.TS)
+			var dy := maxf(y * Karte.TS - q.y, q.y - (y + 1) * Karte.TS)
+			l = minf(l, maxf(dx, dy) if dx <= 0.0 and dy <= 0.0 else Vector2(maxf(dx, 0.0), maxf(dy, 0.0)).length())
+	return l
+
+func _leib(wer: Node3D) -> Begleiter.Leib:
+	var o: Begleiter.Leib = _leib_von.get(wer)
+	if o == null:
+		o = Begleiter.Leib.new()
+		o.wer = wer
+		_leib_von[wer] = o
+	_leiber.append(o)
+	return o
+
+func _leiber_neu(hp: Vector3) -> void:
+	_leiber.clear()
+	var w := Begleiter.werte()
+	for s in _rudel():
+		var k := Begleiter.leib(s.art)
+		var o := _leib(s)
+		o.breit = float(k["breit"])
+		o.setze(Vector2(s.position.x, s.position.z), s.gedreht, float(k["vorn"]), float(k["hinten"]))
+		for b in s.gefolge:
+			if b.wach: _leib_neu(b)
+	# Held und Leute stehen für die Vorausschau; dem Helden geht ein Begleiter nie von selbst nahe (kein Kampf durch ihn), er weicht
+	# ihm auch nicht aus, außer in der Ruhe nach einem Kampf
+	var h := _leib(spiel.held)
+	h.breit = float(w["held_breit"])
+	h.extra = float(w["held_luft"])
+	h.schiebt = jetzt < frieden_bis
+	h.setze(Vector2(hp.x, hp.z), 0.0, 0.0, 0.0)
+	for l in spiel.leute.get_children():
+		if l is Leute and l.visible and not l in _gast_von.values():
+			var o := _leib(l)
+			o.breit = float(w["held_breit"])
+			o.setze(Vector2(l.position.x, l.position.z), 0.0, 0.0, 0.0)
+
+func _leib_neu(b: Begleiter) -> void:
+	var o := _leib(b)
+	o.breit = b.breit
+	o.setze(b.ort, b.gedreht, b.vorn, b.hinten)
+
+## wo der Leib in „voraus_ms“ sein wird (Enden je Stufe): der Anführer nach seinem Gang, ein Begleiter geradeaus, andere stehen
+func spaeter(o: Begleiter.Leib) -> Array[PackedVector2Array]:
+	if jetzt - o.stand_ms < int(Begleiter.werte()["voraus_alt_ms"]) and o.stand_ms >= 0: return o.spaeter
+	o.stand_ms = jetzt
+	o.spaeter.clear()
+	for ms: float in Begleiter.werte()["voraus_ms"]:
+		if o.wer is Begleiter:
+			var b: Begleiter = o.wer
+			var v := (b.richtung if b.weicht else Begleiter.achse(b.gedreht)) * b.tempo * ms / 1000.0
+			o.spaeter.append(PackedVector2Array([o.a + v, o.b + v]))
+		elif o.wer is Streuner:
+			var s: Streuner = o.wer
+			var k := Begleiter.leib(s.art)
+			var l := s.lage_in(jetzt, int(ms))
+			var d := Begleiter.achse(l[1])
+			o.spaeter.append(PackedVector2Array([l[0] - d * float(k["hinten"]), l[0] + d * float(k["vorn"])]))
+		else: o.spaeter.append(PackedVector2Array([o.a, o.b]))
+	return o.spaeter
+
+## die Leiber in der Nähe von b, ohne ihn selbst
+func leiber_um(b: Begleiter) -> Array[Begleiter.Leib]:
+	var r: Array[Begleiter.Leib] = []
+	var weit := float(Begleiter.werte()["blickweite"]) + b.vorn
+	for o in _leiber:
+		if o.wer != b and b.ort.distance_to(o.mitte) - o.halb < weit: r.append(o)
+	return r
+
+## der Weg, den s noch vor sich hat: im Gang die Kacheln bis zum Ende, sonst der laufende Schritt; in der Jagd eine Kachel weiter
+func _pfad(s: Streuner) -> void:
+	s.pfad.clear()
+	s.wendet = false
+	var p := Vector2(s.position.x, s.position.z)
+	if s.gang == null and not s.plan.is_empty():
+		s.pfad.append(p)
+		for i in range(1, s.plan.size()): s.pfad.append((Vector2(s.plan[i]) + Vector2(0.5, 0.5)) * Karte.TS)
+	elif s.gang != null:
+		s.pfad.append(p)
+		for i in range(s.gang.index_bei(jetzt) + 1, s.gang.kacheln.size()): s.pfad.append((Vector2(s.gang.kacheln[i]) + Vector2(0.5, 0.5)) * Karte.TS)
+		if s.pfad.size() == 1: s.pfad.append((Vector2(s.gang.kacheln[-1]) + Vector2(0.5, 0.5)) * Karte.TS)
+	elif jetzt < s.bewegt_ms + s.schritt_ms and s.von != s.kachel:
+		var z := (Vector2(s.kachel) + Vector2(0.5, 0.5)) * Karte.TS
+		s.pfad.append(p)
+		s.pfad.append(z + (Vector2(s.kachel - s.von) * Karte.TS if s.jagt or s.flieht else Vector2.ZERO))
+	if s.pfad.size() > 1 and s.lauf_v.length() < 0.1:
+		var d := s.pfad[1] - s.pfad[0]
+		s.wendet = absf(angle_difference(s.gedreht, atan2(d.x, d.y))) > Streuner.DREH_FREI
+
+## welche Rudel wach sind: in Sicht oder nahe, ganze Rudel, die nächsten zuerst, höchstens „hoechstens“ Begleiter
+func _wecke() -> void:
+	var w := Begleiter.werte()
+	var h: Vector2i = spiel.held.kachel
+	var rudel := _rudel().filter(func(s): return not s.gefolge.is_empty())
+	var zu: bool = not _spaeter_bauen() or spiel.verdeckt()
+	var weit := func(s: Streuner) -> int: return maxi(absi(s.kachel.x - h.x), absi(s.kachel.y - h.y))
+	# wer zu sehen ist, bleibt; sonst nach der Entfernung
+	var sieht := func(s: Streuner) -> bool: return s.gefolge.any(func(b): return b.wach and b.is_visible_in_tree())
+	rudel.sort_custom(func(a, b): return (0 if sieht.call(a) else 1000) + weit.call(a) < (0 if sieht.call(b) else 1000) + weit.call(b))
+	var frei_noch := int(w["hoechstens"])
+	for s in rudel:
+		var soll: bool = s.gefolge.size() <= frei_noch and (weit.call(s) <= int(w["wach_kacheln"]) or _gesehen(s) or sieht.call(s))
+		if soll: frei_noch -= s.gefolge.size()
+		for b in s.gefolge:
+			# ein Nachzügler, dem lange der Weg versperrt ist, steht wieder bei den Seinen, wenn der Spieler weder ihn noch sie sieht
+			if not b.wach or b.ort.distance_to(b._platz()) < float(w["weit_ab"]): b.fern_ab = jetzt
+			elif jetzt - b.fern_ab > int(w["nachsetzen_ms"]) and not b.is_visible_in_tree() and not _im_blick(s): b.schlafe()
+			if not soll: b.schlafe()
+			elif not b.wach and s.gefolge.all(func(c: Begleiter) -> bool: return c.bau == Begleiter.FERTIG) and (zu or s.sofort or not _im_blick(s)):
+				b.ort = Vector2(s.position.x, s.position.z)
+				b.wache(jetzt)
+				_leib_neu(b)
+
+func _gesehen(s: Streuner) -> bool: return _gast_von[s].visible if _gast_von.has(s) else s.is_visible_in_tree()
+
+## taucht das Gefolge von s jetzt auf, sähe es der Spieler
+func _im_blick(s: Streuner) -> bool:
+	if _gesehen(s): return true
+	var n = spiel.get("nebel")
+	return n != null and s.gefolge.any(func(b: Begleiter) -> bool:
+		var p := b._platz()
+		return n.zeigt(karte.pos_kachel(Vector3(p.x, 0.0, p.y))))
+
+## alle wachen Begleiter ein Bild weiter; Ergebnis: der Anführer, in dessen Begleiter der Held gerade läuft, sonst null
+func _gefolge(dt: float, hp: Vector3) -> Streuner:
+	var rudel := _rudel()
+	if not rudel.any(func(s): return not s.gefolge.is_empty()): return null
+	var w := Begleiter.werte()
+	_gast_lage()
+	for s in rudel:
+		var p := Vector2(s.position.x, s.position.z)
+		if s.spur.is_empty() or s.spur[-1].distance_to(p) >= float(w["spur_schritt"]):
+			s.spur.append(p)
+			if s.spur.size() > int(w["spur_lang"]): s.spur.pop_front()
+		var l: Array = s.lage_in(jetzt, 100)
+		s.lauf_v = (l[0] - p) / 0.1
+		if s.lauf_v.length() > float(w["tempo_min"]): s.lauf_yaw = s.gedreht
+		_pfad(s)
+	if _zu.is_empty(): _zu_neu()
+	_leiber_neu(hp)
+	if jetzt >= _wach_ms:
+		_wach_ms = jetzt + int(w["wach_takt_ms"])
+		_wecke()
+	var getroffen: Streuner = null
+	var tausch := jetzt >= _tausch_ms
+	if tausch: _tausch_ms = jetzt + int(w["wach_takt_ms"])
+	var geht: bool = spiel.held.geht()
+	var hv := Begleiter.achse(spiel.held.rotation.y)
+	for s in rudel:
+		if tausch and s.gefolge.size() == 2 and s.gefolge[0].wach: _seiten(s)
+		for b in s.gefolge:
+			if not b.wach: continue
+			b.geh(jetzt, dt, hp)
+			_leib_von[b].setze(b.ort, b.gedreht, b.vorn, b.hinten)
+			var zu_b := b.ort - Vector2(hp.x, hp.z)
+			if geht and jetzt >= frieden_bis and jetzt >= s.ruhig_bis and zu_b.length() < float(w["held_stoss"]) and zu_b.dot(hv) > 0.0 and not _gast_von.has(s): getroffen = s
+	return getroffen
+
+## steht ein Begleiter auf dem Weg w, den s gerade gehen will? Dann merkt er ihn vor (plan), sie machen Platz, und er geht
+func _im_weg(s: Streuner, w: Array[Vector2i], merke := false) -> bool:
+	var nahe: Array[Begleiter] = []
+	for o in _rudel():
+		for b in o.gefolge:
+			if b.wach and b.position.distance_to(s.position) < Karte.TS * (w.size() + 2): nahe.append(b)
+	if nahe.is_empty(): return false
+	s.plan = w.duplicate()
+	s.plan_ab = jetzt + int(Begleiter.werte()["vorlauf_ms"])
+	_pfad(s)
+	for b in nahe:
+		if float(b.weg_vor(s, b.ort, b.gedreht)[0]) < float(Begleiter.werte()["luft_weg"]): return true
+	if not merke: s.plan.clear()     # merke: der Gang beginnt erst gleich, er bleibt vorgemerkt
+	return false
+
+## Weg für einen Begleiter: nur über Kacheln, auf denen er stehen darf, möglichst um die herum, die gerade im Weg stehen
+func weg_rudel(a: Vector2i, b: Vector2i, nah: Array[Begleiter.Leib]) -> Array[Vector2i]:
+	if not _netz.is_in_boundsv(a) or not _netz.is_in_boundsv(b): return [] as Array[Vector2i]
+	for o in nah:
+		var t := Vector2i(floori(o.mitte.x / Karte.TS), floori(o.mitte.y / Karte.TS))
+		if t != a and t != b and _netz.is_in_boundsv(t): _netz.set_point_weight_scale(t, 8.0)
+	var r := _netz.get_id_path(a, b, true)
+	for o in nah:
+		var t := Vector2i(floori(o.mitte.x / Karte.TS), floori(o.mitte.y / Karte.TS))
+		if _netz.is_in_boundsv(t): _netz.set_point_weight_scale(t, 1.0)
+	return r
+
+## kehrt der Anführer um, tauschen die zwei die Seiten, wenn beide so kürzer gehen (sonst liefen sie über Kreuz)
+func _seiten(s: Streuner) -> void:
+	var a := s.gefolge[0]
+	var b := s.gefolge[1]
+	var gerade := a.ort.distance_to(a._platz()) + b.ort.distance_to(b._platz())
+	var na := a.platz_nr
+	a.platz_nr = b.platz_nr
+	b.platz_nr = na
+	if a.ort.distance_to(a._platz()) + b.ort.distance_to(b._platz()) < gerade - float(Begleiter.werte()["seitenwechsel"]): return
+	b.platz_nr = a.platz_nr
+	a.platz_nr = na
 
 # 541 Game.interact -> engage: mit dem Aktionsknopf angreifen; von hinten (gleicher Blick) oder ein Lauerer im Versteck: Held zuerst
 func greife_an(s: Streuner) -> void:
@@ -335,12 +740,13 @@ func nach_kampf(s: Streuner, ende: String) -> void:
 		if Wetter.jetzt: Wetter.jetzt.blut(s.global_position, s.get_instance_id())   # W4 (Quelle 10.12.): Blut, wo er fiel
 		if not wiederkehr.has(karte.id): wiederkehr[karte.id] = []
 		wiederkehr[karte.id].append(int(spiel.zustand.schritte) + Streuner.WIEDER_SCHRITTE)
-		s.queue_free()
+		_raeume(s)
 	else:
 		s.jagt = false
 		s.heimweg = true
 		s.ruhig_bis = jetzt + Streuner.FLED_CALM_MS
 		s.gang = null     # 744: ein Gang vor dem Kampf geht nicht weiter
+		s.plan.clear()
 		s.von = s.kachel
 		s.verweilen_bis = 0
 		s.sitzt = false
@@ -359,7 +765,9 @@ func hole(art: String, ms := 120000) -> bool:
 				var d := {"art": art, "kachel": p, "heim": p, "blick": h - p if absi(dx) + absi(dy) == 1 else Vector2i(0, 1), "nr": zufall.randi_range(1, 4),
 					"ruhig_bis": jetzt + ms}
 				bestand[karte.id].append(d)
-				_zeige(d)
+				var s := _zeige(d)
+				s.sofort = true
+				for b in s.gefolge: b.baue_fertig()
 				return true
 	return false
 

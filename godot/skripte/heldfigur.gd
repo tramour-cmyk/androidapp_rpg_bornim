@@ -630,7 +630,7 @@ static func _bewegungen_bau(m: Node3D, sk: Skeleton3D, art: String, waffen_renne
 			Messung.teil("Bew. kopieren")
 			if not stand_cache.has(rk): stand_cache[rk] = stand_vektor(an, sk, im_raum(m, sk))
 			var sv: Vector2 = stand_cache[rk]
-			var v := gleich_takten(an, sk, im_raum(m, sk), sv.normalized()) if sv.length() > 0.01 else 0.0
+			var v := gleich_takten(an, sk, im_raum(m, sk), sv.normalized(), 120, n == SCHLEICH_GANG) if sv.length() > 0.01 else 0.0
 			Messung.teil("Bew. Tempo messen")
 			an.set_meta("m_je_s", v)
 			an.set_meta("grad", rad_to_deg(atan2(sv.x, sv.y)))
@@ -2216,7 +2216,7 @@ static func stand_vektor(an: Animation, sk: Skeleton3D, raum: Transform3D, tol :
 # Mindestschritt der neuen Zeit (Anteil des Mittels): wo der Fuss beim Abheben vor- und zurueckzuckt, wuerde die Zeit sonst so stark
 # gestaucht, dass er springt (Messung Film 24.11., Standfuss 90 %: 0,1 -> 160 cm/s, 0,5 -> 111, 0,7 -> 97; Median 1,3 bis 1,8)
 const KLEMME := 0.7
-static func gleich_takten(an: Animation, sk: Skeleton3D, raum: Transform3D, r: Vector2, n := 120) -> float:
+static func gleich_takten(an: Animation, sk: Skeleton3D, raum: Transform3D, r: Vector2, n := 120, geordnet := false) -> float:
 	var sp := _spuren(an)
 	var L := maxf(0.001, an.length)
 	var bl := sk.find_bone("ball_l"); var br := sk.find_bone("ball_r")
@@ -2237,10 +2237,16 @@ static func gleich_takten(an: Animation, sk: Skeleton3D, raum: Transform3D, r: V
 	for j in n: summe += maxf(float(s[j]), KLEMME * mittel)
 	for j in n: neu.append(neu[j] + L * maxf(float(s[j]), KLEMME * mittel) / summe)
 	for t in an.get_track_count():
+		var zeiten := PackedFloat64Array()
 		for k in an.track_get_key_count(t):
 			var x := an.track_get_key_time(t, k) / L * n
 			var i := clampi(int(x), 0, n - 1)
-			an.track_set_key_time(t, k, lerpf(neu[i], neu[i + 1], x - i))
+			if geordnet: zeiten.append(lerpf(neu[i], neu[i + 1], x - i))
+			else: an.track_set_key_time(t, k, lerpf(neu[i], neu[i + 1], x - i))
+		# geordnet (Schleichen): erst alle Schlüssel hinter das Ende, dann an ihren Platz. Sonst rückt einer an seinem Nachbarn vorbei, sie
+		# tauschen die Nummern, und fällt er auf ihn, geht einer verloren. Die Kampfschritte bleiben, wie sie abgenommen sind (Fund 28.12.)
+		for k in range(zeiten.size() - 1, -1, -1): an.track_set_key_time(t, k, zeiten[k] + 2.0 * L)
+		for k in zeiten.size(): an.track_set_key_time(t, k, zeiten[k])
 	return summe / n   # Tempo des Standfusses nach dem Umlegen (ausser, wo der Mindestschritt greift)
 
 ## 1589.3: Bewegung fuer einen Weg im Winkel w (rad, gegen den Uhrzeigersinn von oben, 0 = in Blickrichtung) zur Blickrichtung, fuer

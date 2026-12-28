@@ -2,7 +2,8 @@
 # keine Uebertragung) als eigene Datei schleich-bewegungen.glb wie dolch-bewegungen.glb. Die Namen beginnen mit „Gehen_“ und „Stehen_“,
 # damit held.gd wechsel(), takt() und die Tritte der Kleidung und des Klangs sie wie Gang und Stand behandeln.
 # Aufruf: KAUF=<kaufpakete> ZIEL=<ordner> bl/bin/python -I schleich_gang.py   -> <ZIEL>/schleich-bewegungen.glb
-import bpy, os, glob
+import bpy, os, glob, math
+from mathutils import Matrix
 
 KAUF = os.environ.get('KAUF', '')
 ZIEL = os.environ['ZIEL']
@@ -52,6 +53,28 @@ for i, b in enumerate(bilder):
         pb.rotation_mode = 'QUATERNION'
         pb.location, pb.rotation_quaternion = m.to_translation(), m.to_quaternion()
         pb.keyframe_insert('location', frame=i); pb.keyframe_insert('rotation_quaternion', frame=i)
+
+# Blick nach vorn (Bello 28.12.: „Der Held schaut beim Schleichen auf den Boden“): in der Quelle liegt die Brust waagerecht und der Kopf
+# hängt um 39 bis 47 Grad. Rücken, Hals und Kopf richten sich um HEBEN Grad je Gelenk auf, um die Querachse der Figur; die Oberarme drehen
+# zurück und hängen wie in der Quelle. Beine und Takt bleiben. In allen drei Bewegungen gleich, so bleibt der Stand die Haltung des Gangs
+HEBEN = [('spine_01', 6), ('spine_02', 8), ('spine_03', 9), ('neck_01', 10), ('Head', 9), ('upperarm_l', -14), ('upperarm_r', -14)]
+for a in (gang, stand, rechts):
+    spiele(a)
+    bilder = []
+    for i in range(int(a.frame_range[1]) + 1):
+        scn.frame_set(i)
+        for n, grad in HEBEN:
+            pb = arm.pose.bones[n]
+            ort = Matrix.Translation(pb.matrix.to_translation())
+            pb.matrix = ort @ Matrix.Rotation(math.radians(-grad), 4, 'X') @ ort.inverted() @ pb.matrix
+            bpy.context.view_layer.update()
+        bilder.append({n: arm.pose.bones[n].matrix_basis.to_quaternion() for n, _ in HEBEN})
+    for n, _ in HEBEN: arm.pose.bones[n].rotation_mode = 'QUATERNION'
+    for i, b in enumerate(bilder):
+        for n in b:
+            if i and b[n].dot(bilder[i - 1][n]) < 0: b[n].negate()
+            arm.pose.bones[n].rotation_quaternion = b[n]
+            arm.pose.bones[n].keyframe_insert('rotation_quaternion', frame=i)
 arm.animation_data.action = None
 for pb in arm.pose.bones: pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0)
 bpy.ops.object.select_all(action='DESELECT'); arm.select_set(True)
