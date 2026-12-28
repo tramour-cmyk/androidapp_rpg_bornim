@@ -90,7 +90,7 @@ func neu_rechnen(f: Variant) -> void:
 		if p.has("hin"):
 			p.erase("zurueck")     # zum Geisterplatz geht der Weg, nicht das Zurückweichen
 	plan = p
-	r = _m().gk.rechnung(f, plan)
+	r = _rechnung(f, plan)
 
 
 ## Auslösen: nur mit stehender Vorschau, deren Kerben reichen. true, wenn ausgelöst
@@ -156,7 +156,26 @@ func _handlung_r(f: Variant, o: Array) -> Dictionary:
 		"draw":
 			return {"vorweg": 0, "reicht": m.can_draw(f), "weiter": true}
 	var p: Dictionary = o[1] if String(o[0]) == "KERBE" else gk.plan_aus(f, o)
-	return gk.rechnung(f, p)
+	return _rechnung(f, p)
+
+
+## die Rechnung des Zugs, dazu die Aussicht je Ziel vom Platz nach dem Weg (kerbe.gd aussicht), wenn der Plan angreift
+func _rechnung(f: Variant, p: Dictionary) -> Dictionary:
+	var gk: Variant = _m().gk
+	var tun := String(p.get("tun", Kerbe.WAFFE))
+	var x: Dictionary = gk.rechnung(f, p)
+	var ziel: Variant = _m().by_id(String(p.get("ziel", "")))
+	if ziel != null and (int(x["tun"]) > 0 or (tun == Kerbe.WURF and not bool(x.get("flucht", false)))):
+		var weg: PackedVector2Array = x["pfad"]
+		x["aussicht"] = gk.aussicht(f, ziel, tun, weg[weg.size() - 1] if weg.size() > 0 else Vector2.INF)
+	return x
+
+
+## die Prozente eines Ziels: ein Wurf „62 %“, mehrere gleiche „3 × 62 %“, verschiedene „92 · 62 %“
+static func prozente(chancen: Array) -> String:
+	if chancen.size() > 1 and chancen.all(func(c: int) -> bool: return c == int(chancen[0])):
+		return "%d × %d %%" % [chancen.size(), int(chancen[0])]
+	return " · ".join(chancen.map(func(c: int) -> String: return str(c))) + " %"
 
 
 func _gleicher_platz(p: Dictionary) -> bool:
@@ -493,8 +512,11 @@ func _kosten(f: Variant, anker: Vector2, unten := false) -> void:
 		zeilen.append([String(plan["name"]), GOLD])
 	if bool(r.get("flucht", false)) or bool(r.get("durchbruch", false)):     # (5a) auch beim Befreien
 		zeilen.append(["%d %%" % int(r.get("chance", 0)), GOLD])
-	elif r.has("treffer"):     # (7) Teil A (Chef 15.12., 07:23/07:24): Trefferchance mit Deckung; senkt Deckung sie, steht ihr Zeichen daneben
-		zeilen.append(["%d %%" % int(r["treffer"]["chance"]), GOLD, bool(r["treffer"]["deckung"])])
+	else:     # (7) Teil A (Chef 15.12., 07:23/07:24): Trefferchance mit Deckung; senkt Deckung sie, steht ihr Zeichen daneben
+		var je: Array = r.get("aussicht", [])     # Bello 28.12.: bei jedem Angriff; trifft er mehrere, je Ziel eine Zeile mit Namen
+		for a: Dictionary in je:
+			var wer: String = _m().by_id(a["id"]).name(_m().lang) + "  " if je.size() > 1 else ""
+			zeilen.append([wer + prozente(a["chancen"]), GOLD, bool(a["deckung"])])
 	if not reicht():
 		zeilen.append([kb.text("vorschau.reicht_nicht"), GOLD_MATT])
 	if bool(r.get("sackgasse", false)) or bool(r.get("durchbruch", false)):     # (5a) auch beim Befreien durch Feinde
@@ -504,7 +526,7 @@ func _kosten(f: Variant, anker: Vector2, unten := false) -> void:
 	var breit := maxf(marken.size() * 16.0 * dp, 40 * dp)
 	for z: Array in zeilen:
 		breit = maxf(breit, ui.font.get_string_size(String(z[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + (fs * 1.5 if z.size() > 2 and z[2] else 0.0))
-	var luft := 14.0 * dp if r.has("treffer") and not zeilen.is_empty() else 0.0     # Chef 15.12., 09:05: die Chance klar unter den Kerben, nicht hinein
+	var luft := 14.0 * dp if r.has("aussicht") and not zeilen.is_empty() else 0.0     # Chef 15.12., 09:05: die Chance klar unter den Kerben, nicht hinein
 	if zeilen.is_empty():
 		kosten_rect = Rect2()
 		return
