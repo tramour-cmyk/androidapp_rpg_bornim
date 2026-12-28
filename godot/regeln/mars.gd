@@ -1874,6 +1874,7 @@ func leere_ablegen(f: Fighter) -> void:
 			f.hero.main = {"id": "", "de": "", "en": "", "ranged": false, "reach": false, "two": false, "type": "BLUDGEONING"}
 			f.b = f.b.duplicate()
 			f.b.waffe = "Faustkampf"
+			f.b.waffe_faktor = 1.0     # Güte und Zustand der Messer gelten nicht für die Fäuste
 			f.drawn = f.second != null
 		f.wechsel_sagen = f.weapon() != null
 

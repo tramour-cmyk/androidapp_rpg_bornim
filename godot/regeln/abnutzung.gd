@@ -51,14 +51,14 @@ static func verlust(g: Dictionary, gegnerstufe: int, heldstufe: int) -> float:
 	var gname := String(GUETE.get(clampi(int(g.get("guete", 0)), -1, 2), "Normal"))
 	return float(d.get("je_kampf", 0)) * stufenfaktor(gegnerstufe, heldstufe) * float(d.get("guete", {}).get(gname, 1.0))
 
-## am Kampfende: alle angelegten Stuecke nutzen ab, die Zweitwaffe nur, wenn der Held mit ihr geschlagen hat; Rueckgabe die Warnungen [[Marke, Stueck], …] (Wechsel nach Beschaedigt,
+## am Kampfende: alle angelegten Stuecke nutzen ab, die Zweitwaffe nur, wenn der Held mit ihr geschlagen hat, Wurfwaffen nur, wenn er geworfen hat; Rueckgabe die Warnungen [[Marke, Stueck], …] (Wechsel nach Beschaedigt,
 ## unter warnung_unter)
 ## [aendern] false: nur vorausrechnen (Siegfenster), die Stuecke bleiben
 static func nach_kampf(hw: BrsHeld, gegnerstufe: int, heldstufe: int, aendern := true) -> Array:
 	var r: Array = []
 	var unter := float(w().get("warnung_unter", 10))
 	for g: Variant in hw.ausruestung.values() + ([hw.zweite] if zweite_benutzt() else []):
-		if not nutzt_ab(g): continue
+		if not nutzt_ab(g) or (is_same(g, hw.waffe()) and Beute.grundform(String(g["base"])).has("wuerfe") and not haupt_geworfen()): continue
 		var alt := punkte(g)
 		var neu := maxf(0.0, alt - verlust(g, gegnerstufe, heldstufe))
 		if aendern: g["haltbar"] = snappedf(neu, 0.01)
@@ -86,6 +86,11 @@ static var _kaempfer: WeakRef = null   # der Held im Kampf (Mars.Fighter), weiss
 static func zweite_benutzt() -> bool:
 	var f: Variant = _kaempfer.get_ref() if _kaempfer != null else null
 	return f != null and bool(f.zweite_benutzt)
+
+## hat er mit einer Wurfwaffe als Hauptwaffe geworfen?
+static func haupt_geworfen() -> bool:
+	var f: Variant = _kaempfer.get_ref() if _kaempfer != null else null
+	return f != null and int(f.geworfen[0]) > 0
 
 ## spiel.gd zu Kampfbeginn: Stufe des staerksten Gegners und des Helden fuer diesen Kampf, dazu der Held im Kampf
 static func kampf_beginn(gegnerstufe: int, heldstufe: int, kaempfer: Variant = null) -> void:

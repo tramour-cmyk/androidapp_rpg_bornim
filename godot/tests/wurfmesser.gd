@@ -9,6 +9,7 @@ extends SceneTree
 # 5. im Kampfort: der Spieler sieht vor dem Wurf, wie viele er hat; beim letzten Wurf fragt das Bild noch die Wurfwaffe ab, die neue
 #    Waffe steht erst bei der nächsten Wahl da
 # 6. die Fertigkeit wirkt: wählbar, ohne den Satz „Wirkt erst später“, nicht im Handbuchsatz
+# 7. Zustand (3.5): defekt kein Wurf und keine Zahl, geschlagen wird wie mit Fäusten; reparierbar; nutzt nur ab, wenn geworfen wurde
 # Aufruf: im Ordner godot mit -s res://tests/wurfmesser.gd   (Exit 0 = gut)
 
 const Mars = preload("res://regeln/mars.gd")
@@ -16,6 +17,7 @@ const Wuerfel = preload("res://regeln/wuerfel.gd")
 const Kerbe = preload("res://regeln/kerbe.gd")
 const Brs = preload("res://regeln/brs.gd")
 const Aufruf = preload("res://kampf/aufruf.gd")
+const BrsKampf = preload("res://regeln/brs_kampf.gd")
 const KH := preload("res://tests/knopf_hilfe.gd")
 const MESSER := "throwing_knife"
 const GRUPPE := "Wurfwaffen"
@@ -84,8 +86,10 @@ func _lauf() -> void:
 	_wuerfe(zahl)
 	_leer(zahl)
 	_danach(zahl)
+	_zustand(zahl)
 	_fertigkeit()
 	await _im_kampfort(zahl)
+	await _defekt_im_kampfort()
 	print("WURFMESSER %d Fehler" % fehler)
 	quit(0 if fehler == 0 else 1)
 
@@ -182,6 +186,104 @@ func _danach(zahl: int) -> void:
 	pruefe(BrsHeld.aus_spiel_daten(alt).zweite["base"] == MESSER, "der Spielstand behält das Bündel")
 	alt.erase("zweite")
 	pruefe(BrsHeld.aus_spiel_daten(alt).zweite == null, "ein alter Spielstand lädt wie bisher, ohne Bündel")
+
+
+## Jägerkind mit dem Bündel als Haupt- oder zweite Waffe bei [punkte] Zustand
+func _mit_buendel(haupt: bool, punkte: float) -> BrsHeld:
+	var bh := BrsHeld.fuer_spiel("T", "Mensch", "Jägerkind")
+	var messer := _stueck(MESSER)
+	messer["haltbar"] = punkte
+	bh.anlegen(messer if haupt else _stueck("longsword"))
+	bh.zweite = _stueck("longsword") if haupt else messer
+	return bh
+
+
+## Kampf dieses Helden, das Bündel in der Hand
+func _kampf_von(bh: BrsHeld, haupt: bool) -> Mars:
+	var sheet: Dictionary = Aufruf.blatt(bh, bh.zweite)
+	var held := Mars.hero_fighter("hero", "PARTY", Vector2i(Mars.FRONT, 0), sheet, 500, sheet.second, skills)
+	var g := Mars.monster_fighter("g0", Vector2i(0, 0), (monsters["wolf"] as Dictionary).duplicate(true), 1)
+	var m := Mars.new([held], [g], tab, Wuerfel.new(7), Wuerfel.new(8), 0, false)
+	m.kerbe = true
+	m.start(func(_t, _i) -> String: return Mars.NONE)
+	for f in m.all:
+		f.max_hp = 9999
+		f.hp = 9999
+	if not haupt:
+		m.act(["draw"])
+	Abnutzung.kampf_beginn(2, 2, held)
+	return m
+
+
+func _zustand(zahl: int) -> void:
+	for haupt: bool in [true, false]:
+		var wo := "Hauptwaffe" if haupt else "Zweitwaffe"
+		# defekt
+		var bh := _mit_buendel(haupt, 0.0)
+		var messer: Dictionary = bh.waffe() if haupt else bh.zweite
+		var m := _kampf_von(bh, haupt)
+		var h: Mars.Fighter = m.lead()
+		pruefe(h.weapon().id == MESSER and not h.ranged() and h.wuerfe() == -1 and m.gk.aktion_fern(h) == "", "defekt, %s: kein Wurf auf Entfernung, keine Zahl" % wo)
+		var faust := BrsHeld.fuer_spiel("T", "Mensch", "Jägerkind")
+		faust.ausruestung.erase("MAIN_HAND")
+		var fm := _kampf_von(faust, true)
+		var fh: Mars.Fighter = fm.lead()
+		pruefe(m.gk._waffe(h).gruppe == "Faustkampf" and m.gk._waffe(h).schaden == fm.gk._waffe(fh).schaden and is_equal_approx(BrsKampf.faktor_held(h.b, h.zweite()), 1.0), "defekt, %s: schlägt wie mit Fäusten" % wo)
+		pruefe(m.blocked(h, "H_ZWEI") != null or not "H_ZWEI" in m.moves(h), "defekt, %s: kein „Zwei auf einmal“" % wo)
+		pruefe(Kerbe.WACHSCHUSS not in m.gk.haltungen(h), "defekt, %s: kein Wachschuss" % wo)
+		m.gk.held_schlag(h, m.by_id("g0"), Kerbe.WAFFE)
+		m.leere_ablegen(h)
+		pruefe(h.geworfen == [0, 0] and h.weapon().id == MESSER, "defekt, %s: der Schlag nimmt kein Messer" % wo)
+		# reparieren
+		var z := Zustand.new()
+		z.gold = 1000
+		pruefe(messer in Reparatur.angebot(bh, z)["stuecke"] and Reparatur.preis(messer) > 0, "defekt, %s: der Handwerker nimmt es an (%d Gold)" % [wo, Reparatur.preis(messer)])
+		pruefe(Reparatur.einzeln(z, messer), "defekt, %s: repariert" % wo)
+		m = _kampf_von(bh, haupt)
+		pruefe(m.lead().ranged() and m.lead().wuerfe() == zahl, "repariert, %s: wieder %d Würfe" % [wo, zahl])
+		# Abnutzung
+		for wirft: bool in [false, true]:
+			bh = _mit_buendel(haupt, 50.0)
+			messer = bh.waffe() if haupt else bh.zweite
+			m = _kampf_von(bh, haupt)
+			if wirft:
+				_wurf(m)
+			var was := "%s, %s" % [wo, "geworfen" if wirft else "nicht geworfen"]
+			pruefe(Abnutzung.sieg_zeilen(bh).size() == int(wirft) and Abnutzung.punkte(messer) == 50.0, "%s: Warnung im Siegfenster %s" % [was, "steht" if wirft else "fehlt"])
+			Abnutzung.nach_kampf(bh, 2, 2)
+			pruefe((Abnutzung.punkte(messer) < 50.0) == wirft, "%s: %s" % [was, "nutzt ab" if wirft else "nutzt nicht ab"])
+	# leer geworfen, ohne andere Waffe: Güte und Zustand des Bündels gelten nicht für die Fäuste
+	var nur := _mit_buendel(true, 100.0)
+	nur.zweite = null
+	nur.waffe()["guete"] = 2
+	var mn := _kampf_von(nur, true)
+	pruefe(BrsKampf.faktor_held(mn.lead().b, false) > 1.0, "meisterhaftes Bündel trifft härter")
+	mn.lead().geworfen[0] = zahl
+	mn.leere_ablegen(mn.lead())
+	pruefe(is_equal_approx(BrsKampf.faktor_held(mn.lead().b, false), 1.0), "danach die Fäuste ohne seine Güte")
+	Abnutzung.kampf_beginn(0, 1)
+
+
+func _defekt_im_kampfort() -> void:
+	for haupt: bool in [true, false]:
+		var a := Aufruf.new()
+		root.add_child(a)
+		var bh := _mit_buendel(haupt, 0.0)
+		pruefe(a.starte("GOBLINS", bh, null, "wald", "tag", 0, -1, -1, 5), "defekt: Kampf im Kampfort beginnt")
+		var k: Node = a.kampf
+		Engine.time_scale = 8.0
+		for f in k.mars.all:
+			f.max_hp = 5000
+			f.hp = 5000
+		pruefe(await _warte(k), "defekt: der Held kommt zum Zug")
+		if haupt:
+			pruefe(_knopf(k, "Angriff").to_upper() == "ANGRIFF", "defekt in der Hand: keine Zahl am Angriff")
+		else:
+			k.ui._set_pick("place")
+			pruefe(_knopf(k, "Waffe: ").to_upper() == "WAFFE: WURFMESSER", "defekt als Zweitwaffe: keine Zahl am Wechsel (%s)" % _knopf(k, "Waffe: "))
+		Engine.time_scale = 1.0
+		a.queue_free()
+		await process_frame
 
 
 ## wartet, bis der Held wählt und alles gezeigt ist; false: der Kampf ist aus oder es dauert zu lange
