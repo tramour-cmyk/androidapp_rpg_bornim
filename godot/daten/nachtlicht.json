@@ -29,7 +29,7 @@
   "lagerfeuer": {
     "_": "Farbe und Deckkraft von Rauch und Flamme am Lagerfeuer, linear, geeicht im Renderer mobile (mischt linear, der PC-Renderer in sRGB: dort wirkt beides schwächer). rauch: Farbe und Deckkraft; flamme: mal dem Farbverlauf der Funken, kleiner = brennt vor dem Kessel nicht weiß aus.",
     "rauch_tag": [0.16, 0.155, 0.15, 0.45],
-    "rauch_nacht": [0.056, 0.054, 0.052, 0.45],
+    "rauch_nacht": [0.11, 0.106, 0.102, 0.45],
     "flamme_tag": [0.4, 0.3, 0.2],
     "flamme_nacht": [0.4, 0.26, 0.15]
   },
