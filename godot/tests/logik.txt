@@ -269,6 +269,8 @@ ruf_anzeige
 lehrmeister_einladung
 einladung_knoepfe
 lehrmeister_grenze
+lehrmeister_anklang
+lehrmeister_zeichen
 worte_hauptmenue
 worte_erschaffung
 worte_held

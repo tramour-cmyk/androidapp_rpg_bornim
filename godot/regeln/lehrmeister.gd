@@ -54,6 +54,22 @@ static func grenze(s: Zustand, wer: String) -> bool:
 	var kern: Array = p.get("einladung_zaehlt", p.get("kernfertigkeiten", []))
 	return not kern.is_empty() and kern.all(func(f: String) -> bool: return BrsFertigkeit.wert(fs, f) >= ab)
 
+static func angeklungen(wer: String) -> String: return "lehrmeister_%s_angeklungen" % wer   # der Anklang-Satz ist gefallen
+
+## Anklang in Kapitel 1 (docs/STORY-LEHRMEISTER-K1.md, Abschnitt dazu; Chef 26.12. „Frage 3 klingt gut, so machen.“): die Fertigkeit,
+## die [wer] später lehren könnte, steht beim Wert der Daten (werte.json „lehrmeister“ „anklang“: je Person „fertigkeit“ und „wert“).
+## Ohne „wert“ fällt der Satz nie: den Auslöser entscheidet der Chef
+static func anklang(s: Zustand, wer: String) -> bool:
+	var d: Variant = (w().get("anklang", {}) as Dictionary).get(wer, {})
+	var fs := s.fertigkeiten_stand()
+	if not (d is Dictionary) or not (d as Dictionary).has("wert") or fs.is_empty() or s.has(angeklungen(wer)): return false
+	return BrsFertigkeit.wert(fs, String(d.get("fertigkeit", ""))) >= int(d["wert"])
+
+## der Anklang-Satz von [wer], einmal, vor seinem üblichen Text; leer, wenn er nicht fällt
+static func _anklang(wer: String, s: Zustand, sprecher: Dictionary) -> Array:
+	if not anklang(s, wer): return []
+	return [{"art": "flagge", "flagge": angeklungen(wer)}, _zeile(marke(wer, "anklang"), sprecher, pfad(wer))]
+
 ## Namen der Pfade für {weg} und {wege} ([423.pfad.liste], docs/STORY-HANDBUCH-2.md)
 static func pfadnamen() -> Dictionary: return PFADE
 static func wortlaute() -> Dictionary: return ZEILEN
@@ -118,6 +134,7 @@ static func _frage(s: Zustand, wer: String, art: String, sprecher: Dictionary) -
 	return bef
 
 ## das Gespräch [bef] mit [wer] (Sprecher [sprecher]) mit den Zeilen des Lehrmeisters, je vor seinem üblichen Text:
+## Unter der Schwelle, noch nicht eingeladen: einmal …anklang, sobald die Daten einen Auslöser nennen.
 ## Anwärter: einmal …hinweis, am Ende von Geselle stattdessen …grenze. Schwelle erreicht und noch nicht eingeladen: …ruf, …frage mit der Wahl. Eingeladen ohne Ja: beim
 ## nächsten Gespräch einmal …nachfrage mit der Wahl, danach nur noch die Wahl „Über den Pfad sprechen“ unter seiner ersten Zeile
 ## (führt zu …wieder). Wer nicht einlädt (Liste in den Daten), dessen Gespräch bleibt, wie es ist
@@ -128,7 +145,7 @@ static func einbauen(wer: String, s: Zustand, bef: Array, sprecher: Dictionary) 
 		if grenze(s, wer): return _variante(s, marke(wer, "grenze"), sprecher, p) + bef
 		return (_variante(s, marke(wer, "hinweis"), sprecher, p) if bool(person(wer).get("hinweis", true)) else []) + bef
 	if not s.has(eingeladen(p)):
-		if not schwelle(s, wer): return bef
+		if not schwelle(s, wer): return _anklang(wer, s, sprecher) + bef
 		return [{"art": "flagge", "flagge": eingeladen(p)}, _zeile(marke(wer, "ruf"), sprecher, p)] + _frage(s, wer, "frage", sprecher) + bef
 	if not s.has(nachgefragt(p)):
 		return [{"art": "flagge", "flagge": nachgefragt(p)}] + _frage(s, wer, "nachfrage", sprecher) + bef
@@ -196,6 +213,7 @@ const ZEILEN := {
 	"447.4.sys.wechsel": [["Du gibst den Pfad {weg} auf. Wirklich wechseln?", "You're giving up the {weg} path. Switch?"]],
 	"447.4.wechsel": [["Du gehst schon bei einem anderen in die Lehre. Ich nehme dich trotzdem, wenn du willst.", "You're already learning under someone else. I'll take you anyway, if you want."], ["Du lernst schon bei einem anderen. Mir soll's recht sein, wenn du zu mir willst.", "You're already learning under someone else. Fine by me, if you want to come to me."], ["Ein anderer hat dich schon. Und doch stehst du hier. Also?", "Someone else already has you. And yet here you stand. Well?"]],
 	"447.4.karte": [["Lehrmeister: {wege}", "Mentor: {wege}"]],
+	"447.4.jorin.anklang": [["Du stehst wie einer, der Schläge eingesteckt hat und nicht umgefallen ist. Das lernt man nicht in der Schänke. Hier am Schlagbaum lernst du nicht mehr. Komm zu mir, wenn du weiter draußen warst.", "You stand like someone who's taken blows and stayed standing. You don't learn that at the inn. There's nothing more for you to learn here at the barrier. Come to me once you've been further out."]],
 	"447.4.jorin.ruf": [["Du stehst wie einer, der Schläge eingesteckt hat und nicht umgefallen ist. Das lernt man nicht in der Schänke.", "You stand like someone who's taken blows and stayed standing. You don't learn that at the inn."]],
 	"447.4.jorin.frage": [["Ein Wächter weicht nicht. Er hält, damit die anderen leben. Willst du Wächter werden?", "A Warden doesn't give ground. A Warden holds, so the others live. Do you want to become a Warden?"]],
 	"447.4.jorin.ja": [["Gut. Ab heute bist du mein Anwärter. Ich steh hier am Schlagbaum, Tag und Nacht.", "Good. From today you're my Aspirant. I'm here at the barrier, day and night."]],
@@ -212,6 +230,7 @@ const ZEILEN := {
 	"447.4.osric.nein": [["Das Licht drängt niemanden. Komm wieder, wenn du bereit bist.", "The light rushes no one. Come back when you're ready."], ["Dann bete ich für dich, bis du so weit bist.", "Then I'll pray for you until you're ready."], ["Nicht jeder Weg beginnt am ersten Tag. Geh in Frieden.", "Not every path begins on the first day. Go in peace."]],
 	"447.4.osric.nachfrage": [["Du warst neulich nicht bereit. Ein letztes Mal frage ich von mir aus: {weg}?", "You weren't ready the other day. One last time I'll ask of my own accord: {weg}?"]],
 	"447.4.osric.wieder": [["Du kommst darauf zurück. Das freut mich. Sag mir, wie du dich entschieden hast.", "You come back to it. That gladdens me. Tell me what you've decided."], ["Hast du in dich gehört, {name}? Dann sprich.", "Have you listened within, {name}? Then speak."], ["Das Licht hat Geduld, aber die Frage bleibt dieselbe: {weg}?", "The light is patient, but the question stays the same: {weg}?"]],
+	"447.4.morwen.anklang": [["Na sieh an. Du rufst, und es kommt. Ich weiß mehr davon, als ich im Dorf erzähle. Noch ist es zu früh. Aber üb weiter; eines Tages reden wir.", "Well, well. You call, and it comes. I know more of this than I tell in the village. It's too soon yet. But keep practicing; one day we'll talk."]],
 	"447.4.morwen.magier.ruf": [["Na sieh an. Du rufst, und es kommt. Und nicht nur auf eine Weise.", "Well, well. You call, and it comes. And not in just one way."]],
 	"447.4.morwen.magier.frage": [["Ich weiß mehr davon, als ich im Dorf erzähle. Willst du Magier werden?", "I know more of this than I tell in the village. Do you want to become a Mage?"]],
 	"447.4.morwen.ja": [["Gut. Dann komm ans Feuer, Anwärter. Hier draußen hört uns keiner.", "Good. Then come to the fire, Aspirant. No one hears us out here."]],
@@ -220,6 +239,7 @@ const ZEILEN := {
 	"447.4.morwen.nein": [["Wie du willst. Der Wald wartet. Ich auch.", "As you wish. The forest waits. So do I."], ["Wie du willst. Der Kessel kocht auch ohne dich.", "Your call. The cauldron boils without you too."], ["Wie du meinst. Ich bin geduldiger als die Kräuter.", "As you like. I'm more patient than the herbs."]],
 	"447.4.morwen.nachfrage": [["Du hast neulich gezögert. Einmal frag ich noch: {weg}?", "You hesitated the other day. I'll ask once more: {weg}?"]],
 	"447.4.morwen.wieder": [["Also doch. Ich hab's gerochen. Sag, welchen Weg.", "So, after all. I could smell it. Tell me which way."], ["Die Kräuter warten nicht, und ich nicht ewig. {weg}?", "The herbs don't wait, and I won't wait forever. {weg}?"], ["Du bist zurück, weil es dich nicht loslässt. Also?", "You're back because it won't let you go. Well?"]],
+	"447.4.garrick.anklang": [["Du triffst, bevor sie dich sehen. Das kann kaum einer. Bleib beim Bogen. Wenn du mehr gesehen hast als diesen Wald, zeig ich dir den Rest.", "You hit them before they see you. Hardly anyone can. Stick with the bow. Once you've seen more than these woods, I'll show you the rest."]],
 	"447.4.garrick.waldlaeufer.ruf": [["Ich hab dich im Wald gesehen. Du weißt, was du tust.", "I've watched you in the woods. You know what you're doing."]],
 	"447.4.garrick.waldlaeufer.frage": [["Willst du Waldläufer werden? Sag es, wenn es dir ernst ist.", "Do you want to be a Ranger? Say so if you're serious."]],
 	"447.4.garrick.ja": [["Gut. Am Feuer ist Platz.", "Good. There's room by the fire."]],
