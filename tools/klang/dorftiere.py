@@ -6,6 +6,7 @@ Knurren aus den geprüften CC0-Aufnahmen (ohne Schnüffeln). Alle CC0 (QUELLEN.m
 
     python3 tools/klang/dorftiere.py <ordner mit den Aufnahmen> <ziel>     # WAV-Proben zum Anhören
     python3 tools/klang/dorftiere.py <ordner mit den Aufnahmen> --spiel    # nach godot/daten/klang/sfx (goat_*, rabbit_*, dog_*)
+    python3 tools/klang/dorftiere.py <ordner mit den Aufnahmen> --schnurren   # nur cat_purr_1.ogg nach godot/daten/klang/sfx
     python3 tools/klang/dorftiere.py --hund                                # erzeugt dog_*.ogg in godot/daten/klang/sfx per ffmpeg
 
 Aufnahmen (tools/klang/holen.sh): BigSoundBank (Joseph Sardin, CC0) 0279/0280 „Bleating goat #1/#2“, 1380/1381 „Goat #1/#2“,
@@ -47,8 +48,32 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from klang import *
 
 D, OUT = sys.argv[1], sys.argv[2]
-if OUT != "--spiel": os.makedirs(OUT, exist_ok=True)
+if not OUT.startswith("--"): os.makedirs(OUT, exist_ok=True)
 L = lambda n: load(os.path.join(D, f"bsb_{n}.mp3"))
+
+# Schnurren der Gasthaus-Katze (Chef 28.12., 15:18: „schnurren nicht erkennbar“): BigSoundBank 1010, zehn Atemzüge (5 ein, 5 aus) von
+# Pause zu Pause. Das Handy gibt unter etwa 400 Hz nichts wieder: das Rasseln von 400 bis 2200 Hz aus derselben Aufnahme kommt nach
+# vorn, der Brummanteil (70 bis 350 Hz) bleibt darunter; zwischen den Pulsen (25 je s) und in den Atempausen leiser: rau statt Rauschen
+def schnurren(a=36.95, b=45.0, xfade=0.12, brumm=0.45, rau=0.6):
+    from scipy.ndimage import uniform_filter1d
+    x = load(os.path.join(D, "bsb_1010.flac"))[:int((b + 1) * SR)]
+    band = lambda u, o: lowpass(highpass(x, u, 2), o, 2)
+    lo, hi = band(70, 350), band(400, 2200)
+    e = np.sqrt(np.maximum(uniform_filter1d(hi * hi, int(0.006 * SR)), 0))
+    hi = hi * np.clip(e / np.percentile(e, 75), 0.02, 1.6) ** rau
+    y = hi / np.std(hi) + brumm * lo / np.std(lo)
+    i, n, k = int(a * SR), int((b - a) * SR), int(xfade * SR)
+    t = np.linspace(0, np.pi / 2, k); s = y[i:i + n].copy()
+    s[:k] = s[:k] * np.sin(t) + y[i + n:i + n + k] * np.cos(t)     # nahtlose Schleife
+    return norm(s, -2.0, -18.0)
+
+def baue_schnurren():     # ohne write(): dessen Ausblendung am Ende risse eine Lücke in die Schleife
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-c:a", "libvorbis", "-q:a", "4",
+                    "-map_metadata", "-1", os.path.join(SFX_DIR, "cat_purr_1.ogg")], input=schnurren().astype(np.float32).tobytes(), check=True)
+
+if OUT == "--schnurren":
+    baue_schnurren()
+    print("Schnurren nach", SFX_DIR); sys.exit(0)
 
 def win(x, a, b, fi=0.02, fo=0.10): return cut(x, a, b, fi, fo)
 # draußen im Dorf wie die Hühner: etwas Abstand, wenig Hall, nichts Hartes oben
@@ -66,19 +91,12 @@ S["goat_graze"] = [rupf(1.62, 2.90, 1), rupf(3.20, 4.20, 2), rupf(5.18, 6.35, 3)
 nib = L("0185")
 def knabber(a, b, seed): return yard(lowpass(win(nib, a, b, 0.02, 0.10), 3500, 2), 5000, 0.08, seed)
 S["rabbit_munch"] = [knabber(9.45, 11.95, 1), knabber(24.75, 26.70, 2), knabber(29.45, 30.15, 3)]
-# Gasthaus-Katze (Auftrag 28, Chef 24.12.2026): Schnurren-Schleife, 3 Miauen, leises Aufwachen (alle CC0 1.0)
-def purr_loop(x, dur=4.40, xfade=0.15):
-    xf = int(xfade * SR); n = int(dur * SR)
-    y = highpass(lowpass(x[:n + xf].copy(), 3500, 2), 60, 2)
-    head = y[:n].copy(); tail = y[n:n + xf]
-    t = np.linspace(0, np.pi / 2, xf)
-    head[:xf] = head[:xf] * np.sin(t) + tail * np.cos(t)
-    return norm(head, -5.4, -23.0)
+# Gasthaus-Katze (Auftrag 28, Chef 24.12.2026): Schnurren-Schleife (oben), 3 Miauen, leises Aufwachen (alle CC0 1.0)
 def miau_clean(x, a=0.0, b=None, fi=0.015, fo=0.05, hp=120, lp=None, rms=-18.0, peak=-3.0):
     y = trim(highpass(cut(x, a, b, fi, fo), hp, 2), -50)
     if lp: y = lowpass(y, lp, 2)
     return norm(y, peak, rms)
-S["cat_purr"] = [purr_loop(load(os.path.join(D, "fs_449926.mp3")))]
+S["cat_purr"] = [schnurren()]
 S["cat_meow"] = [miau_clean(L("1476"), rms=-17.9, peak=-3.0),
                  miau_clean(load(os.path.join(D, "cat_mewfood.wav")), 0.45, 0.92, rms=-17.2, peak=-3.0),
                  miau_clean(L("1478"), rms=-19.0, peak=-4.0)]
@@ -94,6 +112,7 @@ if OUT == "--spiel":
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-ac", "1", "-ar", "44100", "-c:a", "libvorbis", "-q:a", "4",
                             "-map_metadata", "-1", os.path.join(sfx, f"{name}_{i + 1}.ogg")], check=True)
             os.remove(tmp)
+    baue_schnurren()
     baue_hund_ogg(sfx)
     print("Tierlaute nach", os.path.normpath(sfx)); sys.exit(0)
 for name, takes in S.items():
