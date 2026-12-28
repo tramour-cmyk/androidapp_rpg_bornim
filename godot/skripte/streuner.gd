@@ -82,6 +82,8 @@ var gedreht := 0.0
 var tritt_dreht := false          # 2199: eine Wende auf der Stelle tritt bis zum Ziel
 # 744 A (Bewegungsbaustein gang.gd): Gang über mehrere Kacheln als Bogen, danach verweilen mit Ruhebewegungen der Art
 var gang: Gang = null
+var fluss := 1.0                  # Anteil des Tempos im Gang (herde.gd _zuegle: vor einem Begleiter langsamer)
+var gewartet_ms := 0
 var gang_i := 0                   # Kachel des Gangs, auf der es gerade zählt
 var verweilen_bis := 0
 var geste_ab := 0
@@ -98,6 +100,7 @@ var plan: Array[Vector2i] = []    # Streifgang, der gleich beginnt: erst machen 
 var plan_ab := 0
 var lauf_v := Vector2.ZERO        # m/s
 var lauf_yaw := 0.0               # Blick beim letzten Gehen: der Platz der Begleiter schwenkt nicht mit, wenn er sich im Stehen umsieht
+var sofort := false               # neben den Helden geholt (Testmenü): sein Rudel darf vor seinen Augen erscheinen
 var flieht := false               # meidet den viel stärkeren Helden
 
 var laut_ab := 0                  # vorher kein Ruhelaut; 0: noch keine Pause gezogen
@@ -156,16 +159,7 @@ func _kaempfer(): return kaempfer(art, nr)
 func _ready() -> void:
 	name = "Streuner_" + art
 	position = karte.kachel_pos(kachel)
-	var f = _kaempfer()
-	if f != null:
-		if helfer == null: helfer = Kampfort.new()
-		figur = Figur.new()
-		figur.fighter = f
-		figur.kampfort = Stub.new(helfer)
-		add_child(figur)
-		figur.setup(f, figur.kampfort)
-		figur.rotation.y = 0.0     # die Figur blickt nach +z; gedreht wird dieser Knoten
-		figur.set_process(true)
+	_baue()
 	ausruf = Label3D.new()
 	ausruf.text = "!"
 	ausruf.font_size = 96
@@ -180,6 +174,19 @@ func _ready() -> void:
 	gedreht = atan2(float(blick.x), float(blick.y))
 	lauf_yaw = gedreht
 	rotation.y = gedreht
+
+## die Figur des Kampforts dazu (Begleiter erst später, herde.gd _baue_weiter)
+func _baue() -> void:
+	var f = _kaempfer()
+	if f == null: return
+	if helfer == null: helfer = Kampfort.new()
+	figur = Figur.new()
+	figur.fighter = f
+	figur.kampfort = Stub.new(helfer)
+	add_child(figur)
+	figur.setup(f, figur.kampfort)
+	figur.rotation.y = 0.0     # die Figur blickt nach +z; gedreht wird dieser Knoten
+	figur.set_process(true)
 
 # Kampfort-Ersatz fuer figur.gd ausserhalb des Kampfs: Groesse wie im Kampf, kein Zittern
 # 1007 (Tom 977): die Uhr blieb bei 0, figur._ruhebewegung wartete ewig, kein Monster der Karte zeigte im Stehen eine Ruhegeste.
@@ -217,6 +224,8 @@ func geh_gang(weg: Array[Vector2i], jetzt: int, ms_kachel: float) -> void:
 	var ab := jetzt + wende_ms(weg[1] - weg[0]) + (450 if sitzt else 0)
 	sitzt = false
 	gang = Gang.neu(weg, ab, ms_kachel)
+	fluss = 1.0
+	gewartet_ms = 0
 	gang_i = 0
 	von = kachel
 	bewegt_ms = ab
@@ -343,7 +352,7 @@ func zeichne(jetzt: int, dt: float, held_pos := Vector3.INF) -> void:
 	if stelle and mittel:
 		tritt_dreht = rest > DREH_TRITT or (tritt_dreht and rest > 0.001)
 	if not (stelle and mittel) or tritt_dreht:
-		gedreht = Leute.drehe(gedreht, ziel, (DREH_JAGD if jagt else DREH) * dt)
+		gedreht = Leute.drehe(gedreht, ziel, (DREH_JAGD if jagt else DREH * (1.0 if flieht else fluss)) * dt)
 	rotation.y = gedreht
 	ausruf.visible = jetzt < alarm_bis
 	if figur and figur.anim:
@@ -376,7 +385,7 @@ func _zeichne_gang(jetzt: int, dt: float) -> void:
 	if vor and mittel:     # 2199: vor dem Losgehen nur mit Tritten (wie stehen)
 		tritt_dreht = rest > DREH_TRITT or (tritt_dreht and rest > 0.001)
 	if not (vor and mittel) or tritt_dreht:
-		gedreht = Leute.drehe(gedreht, ziel, (DREH if vor else DREH_GANG) * dt)
+		gedreht = Leute.drehe(gedreht, ziel, (DREH if vor else DREH_GANG) * fluss * dt)
 	rotation.y = gedreht
 	ausruf.visible = jetzt < alarm_bis
 	if figur == null or figur.anim == null: return
@@ -391,5 +400,5 @@ func _zeichne_gang(jetzt: int, dt: float) -> void:
 	if figur.anim.current_animation != "Gehen": figur._play("Gehen", 0.3)
 	if figur.weg.has("Gehen"):
 		var mps: float = figur._mps("Gehen")
-		var v := gang.tempo_bei(jetzt) * Karte.TS / (gang.ms_je_kachel / 1000.0)
+		var v := gang.tempo_bei(jetzt) * fluss * Karte.TS / (gang.ms_je_kachel / 1000.0)
 		if mps > 0.05: figur.anim.speed_scale = clampf(v / mps, 0.15, 2.5)

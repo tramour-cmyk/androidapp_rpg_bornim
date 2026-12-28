@@ -30,13 +30,39 @@ func _lauf() -> void:
 				seed(7)
 				var anzahl := 7 if l[0] == "forest" else 13
 				Herde.bestand[l[0]] = _bestand(l, anzahl)
+				# Runde 0 kalt wie beim ersten Betreten, Runde 1 warm; die Blende deckt die kürzeste Zeit einer Ortstafel
+				if runde == 0: ModellSpeicher.leeren()
+				spiel.blende.color.a = 1.0
 				var t0 := Time.get_ticks_usec()
 				spiel.betrete(l[0], l[2], "DOWN")
 				var lade := (Time.get_ticks_usec() - t0) / 1000.0
 				spiel.herde.zufall.seed = 7
 				spiel.herde.zufall_rudel.seed = 7
 				var te := Time.get_ticks_msec()
-				while Time.get_ticks_msec() - te < 4000: await process_frame
+				var vor2 := Time.get_ticks_usec()
+				var unter := 0.0
+				var danach: Array[float] = []
+				var nah_da := -1.0
+				var fertig := -1.0
+				while Time.get_ticks_msec() - te < 9000:
+					await process_frame
+					var n := Time.get_ticks_usec()
+					var ms := (n - vor2) / 1000.0
+					vor2 = n
+					var seit := float(Time.get_ticks_msec() - te)
+					if spiel.blende.color.a > 0.5: unter = maxf(unter, ms)
+					else: danach.append(ms)
+					if seit > 800.0: spiel.blende.color.a = 0.0
+					var nah := true
+					var ganz := true
+					for s in spiel.herde._rudel():
+						for b in s.gefolge:
+							ganz = ganz and b.bau == Begleiter.FERTIG
+							if maxi(absi(s.kachel.x - l[2].x), absi(s.kachel.y - l[2].y)) <= int(Begleiter.werte()["wach_kacheln"]): nah = nah and b.wach
+					if nah and nah_da < 0.0: nah_da = seit
+					if ganz and fertig < 0.0: fertig = seit
+				danach.sort()
+				print("RUDELMESS runde %d %s %s rudel=%s betreten=%.0f unter der Blende längstes Bild=%.0f, nahe Rudel da nach %.0f ms, alle gebaut nach %.0f ms; danach längste Bilder=%s" % [runde, l[0], l[1], an, lade, unter, nah_da, fertig, danach.slice(-4)])
 				var bild: Array[float] = []
 				var cpu := 0.0
 				var gpu := 0.0

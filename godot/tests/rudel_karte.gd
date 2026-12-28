@@ -114,7 +114,9 @@ func _miss(sek: float, tu := Callable()) -> Dictionary:
 						if c.wach: r["fremd"] = minf(r["fremd"], _paar(b, c))
 				r["mitte"] = minf(r["mitte"], h.wandluft(b.ort))
 				r["nase"] = minf(r["nase"], h.wandluft(b.ort + Begleiter.achse(b.gedreht) * b.vorn))
-				r["weit"] = maxf(r["weit"], b.position.distance_to(s.position))
+				if b.position.distance_to(s.position) > float(r["weit"]):
+					r["weit"] = b.position.distance_to(s.position)
+					r["weit_wo"] = "%s %s nr=%d/%d ort=%s platz=%s chef=%s t=%.1f unterwegs=%s tempo=%.2f nah=%s" % [s.art, s.kachel, b.reihe, b.platz_nr, b.ort, b._platz(), s.position, h.jetzt / 1000.0, b.unterwegs, b.tempo, b.nah.map(func(o: Begleiter.Leib) -> String: return "%s %s" % [o.wer.name, o.mitte])]
 				if vor.has(b):
 					var d: float = b.ort.distance_to(vor[b])
 					r["sprung"] = maxf(r["sprung"], d)
@@ -123,7 +125,9 @@ func _miss(sek: float, tu := Callable()) -> Dictionary:
 					if d < 0.003 and b.unterwegs and s.pfad.is_empty(): klemm[b] = float(klemm.get(b, 0.0)) + DT
 					else: klemm[b] = 0.0
 					fern[b] = float(fern.get(b, 0.0)) + DT if d < 0.003 and b.ort.distance_to(b._platz()) > float(werte["weit_ab"]) else 0.0
-					r["fern"] = maxf(r["fern"], fern[b])
+					if float(fern[b]) > float(r["fern"]):
+						r["fern"] = fern[b]
+						r["fern_wo"] = "%s %s nr=%d/%d ort=%s platz=%s chef=%s t=%.1f unterwegs=%s genug=%s nah=%s" % [s.art, s.kachel, b.reihe, b.platz_nr, b.ort, b._platz(), s.position, h.jetzt / 1000.0, b.unterwegs, b.genug, b.nah.map(func(o: Begleiter.Leib) -> String: return "%s %s" % [o.wer.name, o.mitte])]
 					if float(klemm[b]) > float(r["klemmt"]):
 						r["klemmt"] = klemm[b]
 						r["klemm_wo"] = "%s %s nr=%d ort=%s platz=%s t=%.1f unterwegs=%s soll=%.2f dreh=%.2f ri=%s tempo=%.2f wand=%.2f hof=%s nah=%s pfad=%d" % [s.art, s.kachel, b.reihe, b.ort, b._platz(), h.jetzt / 1000.0, b.unterwegs, b.soll, b.gedreht, b.richtung, b.tempo, b.wand(b.ort, b.gedreht), b.hof, b.nah.map(func(o: Begleiter.Leib) -> String: return "%s %s" % [o.wer.name, o.mitte]), s.pfad.size()]
@@ -180,7 +184,7 @@ func _lauf() -> void:
 		pruefe(r["mitte"] > 0.0 and r["nase"] > -0.05, "%s: nie in Baum, Wand, Wasser (Mitte %.2f, Nase %.2f m)" % [lauf[0], r["mitte"], r["nase"]])
 		pruefe(r["klemmt"] < 6.0, "%s: keiner klemmt fest (%.1f s)" % [lauf[0], r["klemmt"]])
 		pruefe(r["fern"] < 15.0, "%s: wer weit ab wartet, kommt nach (%.1f s; ein Anführer verweilt bis 12 s)" % [lauf[0], r["fern"]])
-		pruefe(r["weit"] < 10.0, "%s: bleibt beim Anführer (%.1f m)" % [lauf[0], r["weit"]])
+		pruefe(r["weit"] < 7.0, "%s: bleibt beim Anführer (%.1f m)" % [lauf[0], r["weit"]])
 		pruefe(r["sprung"] < 5.0 * DT, "%s: kein Sprung (%.3f m je Bild)" % [lauf[0], r["sprung"]])
 		pruefe(r["wach"] == soll and r["ging"] > 20.0, "%s: %d Begleiter, alle da und in Bewegung (%.0f m)" % [lauf[0], r["wach"], r["ging"]])
 	_herde("forest", Vector2i(3, 5), 8)
@@ -273,6 +277,25 @@ func _lauf() -> void:
 	werte["hoechstens"] = hoechst
 	werte["wach_kacheln"] = weit
 
+	# 7b. Ein Nachzügler, den keiner sieht, steht nach einer Weile wieder bei seinem Anführer; sieht man ihn, springt er nie
+	for sichtbar in [false, true]:
+		_herde("deep_forest", Vector2i(14, 30), 42)
+		var gs := _setze("goblin", Vector2i(13, 28), 2)
+		gs.ruhig_bis = 1 << 40
+		gs.verweilen_bis = 1 << 40
+		_miss(1.0)
+		gs.visible = sichtbar
+		var nz := gs.gefolge[0]
+		var fest := nz.ort + Vector2(0, 7)
+		var sprang := false
+		for i in 400:
+			if not sprang:      # hier versperrt ihm alles den Weg
+				nz.ort = fest
+				nz.visible = sichtbar
+			h.schritt(DT)
+			sprang = sprang or nz.ort.distance_to(fest) > 3.0
+		pruefe(sprang != sichtbar and gs.gefolge.size() == 2, "Nachzügler %s: %s" % ["zu sehen" if sichtbar else "ungesehen", "steht wieder beim Anführer" if sprang else "springt nicht"])
+
 	# 8. Schalter aus: wie bisher, keine Begleiter, der Kampf würfelt selbst
 	werte["an"] = false
 	_herde("forest", Vector2i(3, 18), 51)
@@ -295,6 +318,48 @@ func _lauf() -> void:
 		spuren.append(sp)
 	werte["an"] = true
 	pruefe(spuren[0] == spuren[1] and spuren[0][-1][0] == 1, "Jagd und Angriff des Anführers mit und ohne Rudel gleich (%d Bilder, %s)" % [spuren[0].size() - 1, spuren[0][-1]])
+
+	# 10. Einzelgänger streifen neben fremden Rudeln wie ohne sie: gleich viele Gänge, gleiche Strecke, kaum aufgehalten
+	Herde.beachten_nicht = true
+	werte["hoechstens"] = 999
+	werte["wach_kacheln"] = 999
+	var streif: Array = []
+	for an in [true, false]:
+		werte["an"] = an
+		var gaenge := 0
+		var strecke := 0.0
+		var halt := 0
+		var zeit := 0.0
+		for saat in [71, 72, 73, 74]:
+			_herde("deep_forest", Vector2i(21, 20), saat)
+			h.enc = h.enc.duplicate()
+			h.enc["streuner"] = 0
+			var z := RandomNumberGenerator.new()     # dieselben Plätze mit und ohne
+			z.seed = saat
+			for art in ["wolf", "goblin", "kobold", "wolf", "goblin_archer", "goblin_shaman", "boar", "boar", "giant_rat", "giant_rat", "boar"]:
+				h.zufall.seed = z.randi()
+				_setze(art, _ort_frei(), 2 if art == "wolf" else -1)
+			h.zufall.seed = saat
+			var allein := h.liste.filter(func(s: Streuner) -> bool: return s.art in ["boar", "giant_rat"])
+			var letzte := {}
+			var ort_vor := {}
+			for i in int(120.0 / DT):
+				h.schritt(DT)
+				for s: Streuner in allein:
+					if s.gang != null and letzte.get(s) != s.gang: gaenge += 1
+					if s.gang != null and letzte.get(s) == s.gang and s.fluss < 1.0: halt += 1
+					letzte[s] = s.gang
+					strecke += s.position.distance_to(ort_vor.get(s, s.position))
+					ort_vor[s] = s.position
+			zeit += 120.0 * allein.size()
+		streif.append([gaenge, strecke, halt * DT / zeit])
+	werte["an"] = true
+	werte["hoechstens"] = hoechst
+	werte["wach_kacheln"] = weit
+	Herde.beachten_nicht = false
+	var g_mit: float = streif[0][0]
+	var g_ohne: float = streif[1][0]
+	pruefe(absf(g_mit / g_ohne - 1.0) < 0.15 and absf(streif[0][1] / streif[1][1] - 1.0) < 0.15 and streif[0][2] < 0.02, "Einzelgänger neben Rudeln wie ohne: Gänge %d/%d, Strecke %.0f/%.0f m, aufgehalten %.1f %% der Zeit" % [g_mit, g_ohne, streif[0][1], streif[1][1], streif[0][2] * 100.0])
 	h.free()
 	Herde.neues_spiel()
 	print("RUDELKARTE %d Fehler" % fehler)

@@ -1870,6 +1870,7 @@ func ortsworte(von: String, erster: bool, steht := false, bild := "") -> void:  
 		if satz != null: Ortsblende.letzter["satz"] = satz
 	var o := Ortsblende.new(a, karte.name(), satz, steht, bild)
 	ui.add_child(o)
+	ortsblende = o
 	if _ladeblende: _ladeblende.queue_free(); _ladeblende = null   # 4.5: die Ortsblende steht an ihrer Stelle
 	blende.color.a = 0.0   # das Schwarz traegt jetzt die Ortsblende
 	await o.fertig
@@ -2211,6 +2212,11 @@ func flaggen_neu() -> void:
 func zettel_neu() -> void:   # 29.3 neuer Aushang am Brett
 	if gebiet: gebiet.zettel(Auftraege.frisch(zustand))
 
+## steht eine Blende ganz vor der Welt? Dann darf der Aufbau Zeit kosten (herde.gd _baue_weiter)
+var ortsblende: Ortsblende
+func verdeckt() -> bool:
+	return blende.color.a >= 1.0 or _ladeblende != null or (is_instance_valid(ortsblende) and ortsblende.modulate.a >= 1.0)
+
 func sichtbar_neu() -> void:
 	zettel_neu()
 	if leute == null: return
@@ -2222,6 +2228,7 @@ func sichtbar_neu() -> void:
 				l.geht_fort(Vector2i(10, 7), func():
 					zustand.setze(Geschichte.LYRA_GONE)
 					sichtbar_neu())
+	if herde: herde.gaeste_neu()   # Grimmzahns Leibwache
 
 # 492 das Gitter der Hoehle (hoehle.py Gitter_L, Gitter_R, Ursprung an der Angel): offen schwenken die Fluegel nach Norden in die
 # Halle; beim Oeffnen sieht man es, beim Betreten steht es schon offen
@@ -2284,8 +2291,8 @@ func _process(dt: float) -> void:
 	if nebel and nebel.an:   # 505: Nebel nachziehen; Leute und Monster nur in Sicht (WorldScreen: fog != VISIBLE nicht gezeichnet)
 		nebel.schritt(dt)
 		if herde:
-			for s in herde.liste:
-				s.visible = nebel.zeigt(s.kachel)
+			for s in herde.liste: s.visible = nebel.zeigt(s.kachel)
+			for s in herde.liste + herde.gaeste:
 				for b in s.gefolge: b.visible = b.wach and nebel.zeigt(b.kachel)
 		for l in leute.get_children():
 			if l is Leute:
