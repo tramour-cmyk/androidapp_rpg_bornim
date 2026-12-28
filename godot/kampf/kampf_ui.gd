@@ -2443,33 +2443,10 @@ func _arkan_los(by, on, missed: bool, aw: Node3D = null) -> void:
 			["speed", maxf(von.distance_to(ziel), 0.1) / s], ["lifetime", s]]:
 		if kv[0] in p:
 			p.set(kv[0], kv[1])
-	var cast_sz: Variant = p.get("cast_scene") if "cast_scene" in p else null
-	_arkan_daempfen(p)
-	if "cast_scene" in p:
-		p.set("cast_scene", null)
-	if p.has_signal("impact_spawned"):
-		p.connect("impact_spawned", func(imp: Node) -> void:
-			if is_instance_valid(imp):
-				_arkan_daempfen(imp))
 	k.add_child(p)
 	if p.has_method("launch"):
-		p.call("launch", von, ziel - von, -1.0, false)
-	if cast_sz is PackedScene:
-		var cfx: Node = (cast_sz as PackedScene).instantiate()
-		_arkan_daempfen(cfx)
-		k.add_child(cfx)
-		if cfx is Node3D:
-			(cfx as Node3D).global_transform = (p as Node3D).global_transform
+		p.call("launch", von, ziel - von, -1.0, true)
 	arkan_fluege.append([p, von, ziel, Time.get_ticks_msec() + s * 1000.0])
-
-
-func _arkan_daempfen(n: Node) -> void:
-	# StylizedProjectileFX speichert Light3D in _ready() in _light_energy; vor dem Loeschen leeren (sonst SCRIPT ERROR in play())
-	if "_light_energy" in n:
-		var le: Variant = n.get("_light_energy")
-		if le is Dictionary:
-			(le as Dictionary).clear()
-	TrefferFx.daempfe("arkan", n, {"lichter": false})
 
 
 # Gestaffelte Vorwaermung der im Kampf verfuegbaren Zauber unter kampfort.verhuellt (Fassung B).
@@ -2530,6 +2507,13 @@ func _vorwaerm_partikel_an(n: Node) -> void:
 		var gp: GPUParticles3D = p as GPUParticles3D
 		gp.visible = true
 		gp.emitting = true
+
+
+func _vorwaerm_licht_frei(n: Node) -> void:
+	# Nur auf versteckten MISSILES-Vorwaermknoten (vor add_child): meidet Intel-Arc-140T-Crash 0xC0000005 bei Light3D+GPUParticles3D.
+	# Im echten Spiel (_arkan_los) bleiben alle 3 OmniLight3D unveraendert an.
+	for l_vw: Node in n.find_children("*", "Light3D", true, false):
+		l_vw.free()
 
 
 func _vorwaerm_aufraeumen() -> void:
@@ -2639,7 +2623,7 @@ func _vorwaerm_schritt_spawn(step: Dictionary) -> void:
 				_vorwaerm_arkan_subs["cast_scene"] = proj.get("cast_scene")
 			if "impact_scene" in proj:
 				_vorwaerm_arkan_subs["impact_scene"] = proj.get("impact_scene")
-			_arkan_daempfen(proj)
+			_vorwaerm_licht_frei(proj)
 			kampfort.add_child(proj)
 			if proj is Node3D:
 				(proj as Node3D).global_position = anker
@@ -2662,7 +2646,7 @@ func _vorwaerm_schritt_spawn(step: Dictionary) -> void:
 				for kv2: Array in [["autoplay", false], ["auto_free", false]]:
 					if kv2[0] in sfx:
 						sfx.set(kv2[0], kv2[1])
-				_arkan_daempfen(sfx)
+				_vorwaerm_licht_frei(sfx)
 				kampfort.add_child(sfx)
 				if sfx is Node3D:
 					(sfx as Node3D).global_position = anker

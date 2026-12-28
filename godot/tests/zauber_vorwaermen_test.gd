@@ -1,14 +1,14 @@
 # Zauber-Vorwaermen (Bello 27.12., 14:50 (5), Fassung B aus vorschlag_vorwaermen.md):
 # Prueft, dass die im Kampf verfuegbaren Zauber gestaffelt unter kampfort.verhuellt (Kampfblende)
-# vorgewaermt werden, dass MISSILES (R2) auf allen drei Szenen ohne Light3D gedaempft ist (0 SCRIPT ERROR),
+# vorgewaermt werden, dass MISSILES (R2) auf allen drei Szenen seine OmniLight3D wie auf main behaelt (0 SCRIPT ERROR),
 # und dass beim 1. Wurf von BANN_1, ARKAN_1, BLESS_1, RAYS_1 und BURNING_HANDS_1:
-#   - headless (Dummy-Renderer, CI ohne GPU): Plan, Ablauf, Blenden-Sperre, Aufraeumen und Daempfung stimmen
+#   - headless (Dummy-Renderer, CI ohne GPU): Plan, Ablauf, Blenden-Sperre, Aufraeumen und Licht-Erhalt stimmen
 #     (Pipeline-Kompilierungen und echte GPU-Framezeiten lassen sich headless NICHT messen!).
 #   - unter GPU/Vulkan (--rendering-driver vulkan --rendering-method mobile):
 #     * Kampfblende bleibt bis vorwaerm_fertig() blickdicht schwarz (edge_px == 0 ausserhalb Textspalte)
 #     * 1. Wurf jedes Zaubers bleibt <= Bildzeit.DECKEL_MS (50,0 ms, res://skripte/bildzeit.gd)
 #     * 0 SURFACE-Pipeline-Kompilierungen beim 1. Wurf aller 5 Zauber (plus FIRE_BOLT_1)
-#     * 0 SPECIALIZATION-Kompilierungen bei BANN_1, ARKAN_1 (R2), BLESS_1; omni == 0 bei ARKAN_1 (R2)
+#     * 0 SPECIALIZATION-Kompilierungen bei BANN_1, ARKAN_1 (R2), BLESS_1; omni >= 1 bei ARKAN_1 (R2)
 # Aufruf headless: im Ordner godot mit --headless -s res://tests/zauber_vorwaermen_test.gd
 # Aufruf Vulkan:   --rendering-driver vulkan --rendering-method mobile --resolution 1080x2340 -s res://tests/zauber_vorwaermen_test.gd [-- --zweiter-kampf]
 extends SceneTree
@@ -148,23 +148,21 @@ func _messen_frames(kf: Node, pfx: String, label: String, n_frames: int) -> Dict
 	return {"max_ms": max_ms, "max_f": max_f, "over": over, "pipe": tot, "omni": max_omni, "gp": max_gp}
 
 
-func _pruefe_arkan_daempfung(ui: Node) -> void:
+func _pruefe_arkan_lichter() -> void:
 	var r2: PackedScene = KampfUi.arkan_r2()
 	if r2 == null:
-		print("  ARKAN_DAEMPFE uebersprungen: kein R2-Paket")
+		print("  ARKAN_LICHTER uebersprungen: kein R2-Paket")
 		return
 	var tmp_root := Node3D.new()
 	root.add_child(tmp_root)
 	var p: Node = r2.instantiate()
 	var cast_sz: Variant = p.get("cast_scene") if "cast_scene" in p else null
 	var imp_sz: Variant = p.get("impact_scene") if "impact_scene" in p else null
-	ui.call("_arkan_daempfen", p)
-	_gut(p.find_children("*", "Light3D", true, false).is_empty(), "ARKAN projectile nach Daempfung: 0 Light3D")
+	_gut(not p.find_children("*", "OmniLight3D", true, false).is_empty(), "ARKAN projectile behaelt OmniLight3D (wie main)")
 	p.free()
 	if cast_sz is PackedScene:
 		var cfx: Node = (cast_sz as PackedScene).instantiate()
-		ui.call("_arkan_daempfen", cfx)
-		_gut(cfx.find_children("*", "Light3D", true, false).is_empty(), "ARKAN cast_scene nach Daempfung: 0 Light3D")
+		_gut(not cfx.find_children("*", "OmniLight3D", true, false).is_empty(), "ARKAN cast_scene behaelt OmniLight3D (wie main)")
 		cfx.free()
 	if imp_sz is PackedScene:
 		var imp: Node = (imp_sz as PackedScene).instantiate()
@@ -174,13 +172,7 @@ func _pruefe_arkan_daempfung(ui: Node) -> void:
 			imp.set("auto_free", false)
 		tmp_root.add_child(imp)
 		await process_frame
-		# Nach _ready() enthaelt _light_energy bei StylizedProjectileFX die Light3D-Referenzen
-		ui.call("_arkan_daempfen", imp)
-		_gut(imp.find_children("*", "Light3D", true, false).is_empty(), "ARKAN impact_scene nach _ready()+Daempfung: 0 Light3D")
-		var le_ok := true
-		if "_light_energy" in imp:
-			le_ok = (imp.get("_light_energy") as Dictionary).is_empty()
-		_gut(le_ok, "ARKAN impact_scene _light_energy geleert vor play()")
+		_gut(not imp.find_children("*", "OmniLight3D", true, false).is_empty(), "ARKAN impact_scene behaelt OmniLight3D (wie main)")
 		if imp.has_method("play"):
 			imp.call("play")
 			await process_frame
@@ -272,8 +264,7 @@ func _ein_kampf(pfx: String, pruefen: bool) -> void:
 				_gut(vw_det.contains("VFX_BURNING_HANDS"), pfx + "Plan enthaelt VFX_BURNING_HANDS")
 		if hat_gpu and pfx == "":
 			_gut(pixel_ok, pfx + "0 Aufblitzen unter Kampfblende (edge_px == 0)")
-		if ui.has_method("_arkan_daempfen"):
-			await _pruefe_arkan_daempfung(ui)
+		await _pruefe_arkan_lichter()
 
 	kf.playing = true
 	kf.busy = false
@@ -332,7 +323,7 @@ func _ein_kampf(pfx: String, pruefen: bool) -> void:
 			if name in ["BANN_1", "BLESS_1"] or (name == "ARKAN_1" and r2_da):
 				_gut(spec == 0, "%s%s SPEC-Kompilierungen == 0 (ist %d)" % [pfx, name, spec])
 			if name == "ARKAN_1" and r2_da:
-				_gut(ol == 0, "%sARKAN_1 OmniLight3D == 0 (ist %d)" % [pfx, ol])
+				_gut(ol >= 1, "%sARKAN_1 OmniLight3D aktiv >= 1 (ist %d)" % [pfx, ol])
 		var fb: Dictionary = res["FIRE_BOLT_1"]
 		_gut(int((fb["pipe"] as Dictionary).get("SURFACE", 0)) == 0, "%sFIRE_BOLT_1 SURFACE-Kompilierungen == 0 (ist %d)" % [pfx, int((fb["pipe"] as Dictionary).get("SURFACE", 0))])
 
@@ -356,7 +347,7 @@ func _lauf() -> void:
 	if hat_gpu:
 		print("ZAUBERVORWAERMEN GPU: %s / %s" % [RenderingServer.get_video_adapter_name(), DisplayServer.get_name()])
 	else:
-		print("ZAUBERVORWAERMEN HINWEIS: headless (ohne GPU/Vulkan) — prueft Plan, Ablauf, Blenden-Sperre und Daempfung; Pipeline-Kompilierungen und Framezeiten nur unter GPU/Vulkan aussagekraeftig")
+		print("ZAUBERVORWAERMEN HINWEIS: headless (ohne GPU/Vulkan) — prueft Plan, Ablauf, Blenden-Sperre und Licht-Erhalt; Pipeline-Kompilierungen und Framezeiten nur unter GPU/Vulkan aussagekraeftig")
 	print("ZAUBERVORWAERMEN user_data_dir=%s pipeline_ablage=[%s]" % [OS.get_user_data_dir(), PipelineAblage.befund()])
 
 	await _ein_kampf("", true)
