@@ -10,7 +10,7 @@ const TEST := "Android"
 const RELEASE := "Android Release"
 ## gewollte Unterschiede, Begründung steht in export_presets.cfg über dem Release-Preset
 const GEWOLLT: Array[String] = ["name", "runnable", "export_path", "gradle_build/use_gradle_build", "gradle_build/export_format",
-	"architectures/x86_64", "package/unique_name", "user_data_backup/allow"]
+	"architectures/x86_64", "package/unique_name", "package/name", "user_data_backup/allow"]
 
 var fehler := 0
 
