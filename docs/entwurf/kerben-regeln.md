@@ -101,7 +101,7 @@ Zeilen in `mars.gd` (M) und `kerbe.gd` (K) nach Stand 0465508. GLUT = `DESIGN-GL
 | 68 | Anspringen (Wolf, Grimmzahn): hält am Platz, wirft um, aufstehen ohne Zugverlust (702 C), Sprung ins Leere nach Platzwechsel | M 2037, 2190–2193, 1484–1490 | Wolf ohne Sonderregel; nur Grimmzahn reißt um (K 1375) | AP 340 „Anspringen: Biss, der umreißt“; GLUT Regel 1; „monsterregeln“ wolf KNOCKDOWN | mars_regeln 124 | c (Frage 4) |
 | 69 | Einkreisen: alle Wölfe beißen | M 1987, 2021–2028 | fehlt | AP 341 | absicht_1049 | c (Frage 5) |
 | 70 | Jungwolf beißt nur mit seiner Chance, sonst knurrt er (Zeile) | M 2286, 1980 | Chance K 1374; Zeile fehlt | 399.2b | mars_regeln _cub_chance | b |
-| 71 | Gift sammeln (Spinne): starker Biss, Gift | M 285, 2176 | großer Schlag mit Ring; vergiftet hat der Biss auch alt nicht (Spinne in OWN_INTENTS, M 1950: keine Sonderregel beim Treffer), nur die Zeile zum Giftbiss fehlt | glut2 26 „großer Schlag Gift“; 1048 A | keiner | d |
+| 71 | Gift sammeln (Spinne): starker Biss, Gift | M 285, 2176 | großer Schlag mit Ring; vergiftet hat der Biss auch alt nicht (Spinne in OWN_INTENTS, M 1950: keine Sonderregel beim Treffer); seit 28.12. vergiftet jeder Biss, der trifft, wenn die Abwehrprobe misslingt (Chef, Test spinne_gift_334), nur die Zeile zum Giftbiss fehlt | glut2 26 „großer Schlag Gift“; 1048 A | keiner | d |
 | 72 | Netz hält fest (Zug verloren) | M 2194 | zieht heran, nimmt eine Kerbe (K 1321–1327) | GLUT Regel 1, 21 | kerbe_930 | d |
 | 73 | Anlegen (Späher) | M 287 | großer Schuss (K 578, 1333) | GLUT Regel 16 | kerbe_930 | a |
 | 74 | In den Schatten: versteckt, Angriffe mit Nachteil | M 1992, 1708 | fehlt; Späher bleibt weit und täuscht | AP 348; GLUT Regel 20 | keiner | c (Frage 5) |

@@ -1799,6 +1799,7 @@ func _zustand_treffer(f: RefCounted, zauber := false) -> float:
 # ---------------------------------------------------------------- Zug der Gegner (Regel 8, 9, 15–17, 20, 21)
 
 var getroffen: RefCounted = null     # wen der letzte Schlag eines Gegners traf (auf_held; der Schildwall lenkt um)
+var wurf: Array = []     # der Wurf dieses Schlags (auf_held); das Netz meldet damit seinen Treffer
 
 
 func _gold(f, perfekt := false) -> void:
@@ -1857,8 +1858,10 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 		Ms.test_ausweichen = false
 		Ms.test_erzwungen.append("ausweichen")
 		info[4] = false
+	wurf = info
+	var netz: bool = String((g.gl.get("plan", {}) as Dictionary).get("art", "")) == "netz"     # Chef 27.12.: eigene Sätze für das Netz
 	if not bool(info[4]):
-		m._say(m.fehl_text(g, t, info), g.id, t.id, 0, info)
+		m._say(m.fmt(m.pick("MSG_NETZ_FEHL"), m.lang, [g.name(m.lang), t.name(m.lang)]) if netz else m.fehl_text(g, t, info), g.id, t.id, 0, info)
 		return null
 	var anteil := 1.0
 	if gross:
@@ -1882,7 +1885,8 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 	if anteil == 0.0:     # 949 mit Kerben: der perfekte Ring weicht aus wie im alten Kampf (Mars._lineup_attack), keine Zeile „0 Schaden“
 		var vorbei := info.duplicate()
 		vorbei[4] = false
-		m._say(m.fmt(m.pick("MSG72_EVADES"), m.lang, [t.name(m.lang)]), g.id, t.id, 0, vorbei, false, false, "EVADED")
+		m._say(m.fmt(m.pick("MSG_NETZ_RING"), m.lang, [g.name(m.lang), t.name(m.lang)]) if netz else m.fmt(m.pick("MSG72_EVADES"), m.lang, [t.name(m.lang)]),
+				g.id, t.id, 0, vorbei, false, false, "EVADED")
 	elif schaden:
 		var zg: float = m.dice.randf()
 		var zs: float = m.dice.randf()
@@ -2083,9 +2087,15 @@ func gegner_zug() -> void:
 			zaehler.netz += 1
 			var r = auf_held(g, f, 1.0, true, 0.0, true, false)
 			if r != null and float(r) > 0.0:
+				# Testbuild 334: erst fliegt das Netz (mit dem Wurf spielt das Bild den Netzwurf), dann zieht es, und die Zeile sagt es
+				m._say("", g.id, getroffen.id, 0, wurf, false, false, "WEB")
+				var stand := Arena.punkt(m, getroffen)
 				_gehe(getroffen, _stueck_ziel(getroffen, g))     # 2152: das Netz zieht den Getroffenen ein Feld heran
 				getroffen.gl.minus += 1
-				m._say("", g.id, getroffen.id, 0, null, false, false, "KERBE_NETZ")
+				var zieht: bool = Arena.punkt(m, getroffen).distance_to(stand) > Arena.GLEICH
+				# der Getroffene ist der Handelnde der Meldung: das Bild wartet, bis er herangezogen ist
+				m._say(m.fmt(m.pick("MSG130_WEBHOLDS" if zieht else "MSG_NETZ_HAFTET"), m.lang, [g.name(m.lang), getroffen.name(m.lang)]),
+						getroffen.id, null, 0, null, false, false, "KERBE_NETZ")
 			continue
 		if String(g.b.get("art", "nah")) != "nah":     # Schütze: aus nah zurück, dann Schuss
 			if ab(g, f) == NAH and kerbe >= 2:

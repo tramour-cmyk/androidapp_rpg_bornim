@@ -413,6 +413,19 @@ func effekt(id: String, pegel := 0.8, tempo := 1.0, nr := -1) -> void:
 	_merke(take, pegel, p, "")
 
 
+## Nummer (für „nr“ in effekt und fern_effekt) einer zufälligen Aufnahme von [id], nie dieselbe wie zuletzt; −1, wenn es keine gibt
+var _letzte_aufnahme := {}
+func naechste_aufnahme(id: String) -> int:
+	var nrn: Array = []
+	for n in liste.get("sfx", []):
+		var rest := String(n).trim_prefix(id + "_")
+		if rest != String(n) and rest.is_valid_int(): nrn.append(int(rest) - 1)
+	if nrn.size() > 1: nrn.erase(_letzte_aufnahme.get(id, -1))
+	if nrn.is_empty(): return -1
+	_letzte_aufnahme[id] = nrn[_zufall.randi_range(0, nrn.size() - 1)]
+	return _letzte_aufnahme[id]
+
+
 # 636 A (Chef 09.11., 06:55: Satz am Schlagbaum kam, trotzdem kein Geräusch; am Rechner spielt door_n ganz): die letzten Effekte für
 # den Testmodus „Klang“ über der Welt, damit das Gerät zeigt, ob ein Klang gespielt, abgebrochen oder gar nicht erst gestartet wurde
 const PROTOKOLL_MAX := 10
@@ -1180,14 +1193,16 @@ func _wildlaute(lage: String) -> void:
 
 
 ## GameViewModel.playFrom: ein Laut von einer Seite
-func fern_effekt(id: String, pegel: float, s: float) -> void:
+func fern_effekt(id: String, pegel: float, s: float, nr := -1) -> void:
 	if not effekte_an or _fern == null:
 		return
 	pegel *= schleier_pegel()
 	var takes: Array = liste.get("sfx", []).filter(func(n): return String(n).begins_with(id + "_") and String(n).substr(id.length() + 1).is_valid_int())
 	if pegel <= 0.0 or takes.is_empty():
 		return
-	var st: AudioStream = _strom("sfx/" + String(takes[_zufall.randi_range(0, takes.size() - 1)]))
+	var take := String(takes[_zufall.randi_range(0, takes.size() - 1)])
+	if nr >= 0 and takes.has("%s_%d" % [id, nr + 1]): take = "%s_%d" % [id, nr + 1]
+	var st: AudioStream = _strom("sfx/" + take)
 	if st == null:
 		return
 	var b := AudioServer.get_bus_index("Fern")
@@ -1239,12 +1254,12 @@ var _tiere_suche := 0.0
 
 
 ## 4.3 Leute am Markt (Chef 07.12., 21:0x): ein Laut einer Person bei [wo], Pegel nach Abstand zum Helden wie die Dorftiere, nach [nach] s
-func laut_bei(id: String, pegel_nah: float, wo: Vector3, tempo := 1.0, nach := 0.0) -> void:
+func laut_bei(id: String, pegel_nah: float, wo: Vector3, tempo := 1.0, nach := 0.0, nr := -1) -> void:
 	if _held == null or not is_instance_valid(_held): return
 	var d: float = Vector2(wo.x - _held.global_position.x, wo.z - _held.global_position.z).length() / Karte.TS
 	var p := tier_pegel(d, pegel_nah) * _ort_k
-	if nach > 0.0: get_tree().create_timer(nach).timeout.connect(effekt.bind(id, p, tempo))
-	else: effekt(id, p, tempo)
+	if nach > 0.0: get_tree().create_timer(nach).timeout.connect(effekt.bind(id, p, tempo, nr))
+	else: effekt(id, p, tempo, nr)
 
 
 ## HenSound.smooth: Pegel nach Abstand [d] (Kacheln), weich von TIER_WEIT bis TIER_NAH

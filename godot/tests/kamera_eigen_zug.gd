@@ -19,6 +19,8 @@
 # Kern wie ohne Fahrt, die Fahrt gilt für die Angriffe. (1) bis (6) laufen darum mit der Fahrt und als Gegenprobe ohne sie (Zeilen
 # „mit Fahrt“, „ohne Fahrt“). Dazu mit der Fahrt, der Held greift RUNDEN-mal von Hand an, die Gefährtin zieht selbst, jedes Bild gemessen:
 # (A1) in jedem Bild einer Handlung (kampfort.fokus: Handelnder und Ziel) stehen beide mit ihrem ganzen Kasten in der Szene;
+#      Kamera nah (Chef 28.12., 14:20): wen die Kern-Rahmung draußen ließ (Randmarke), der darf noch ANFAHRT_BILDER lang draußen
+#      sein, nachdem er zu handeln beginnt oder Ziel wird (die Linse fährt zu ihm; gezählt und gemeldet);
 # (A2) kein Sprung: die Linse ändert sich je Bild höchstens um max_dsize_je_bild_pct und max_doff_je_bild_px der Daten;
 # (A3) kein Ruck am Ende eines Schlags mit Schlagzoom (kampfort.hit): der Schirmort eines festen Bodenpunkts ändert seinen Weg je Bild
 #      dort um höchstens RUCK_PX (vorher sprang der Schwenk zum Getroffenen im letzten Bild des Schlags zurück, 25 px); über alle
@@ -93,6 +95,7 @@ func _ruhe(kf: Variant) -> bool:
 const EINSCHWINGEN := 6.0     # so viele der längsten Zeitkonstante der Fahrt, bis die Linse im eigenen Zug wieder stehen muss
 const BILDER_JE_S := 30.0     # --fixed-fps 30
 const RUNDEN := 3             # so oft greift der Held an
+const ANFAHRT_BILDER := 30    # (A1) Kamera nah: so lange darf die Linse zu einer Figur fahren, die die Kern-Rahmung draußen ließ (1 s)
 const RUCK_PX := 8.0          # (A3) bei 1080 px Breite; gemessen nach der Behebung höchstens 4, vorher 24
 
 
@@ -137,7 +140,7 @@ func _kampf_angriff(name: String) -> void:
 		kf.mars.find("merc").auto = true
 	var boden: Vector3 = kf._ground(0, 0)
 	var grenze: int = int(EINSCHWINGEN * maxf(float(fd.get("zurueck_s")), float(fd.get("dreh_zeit_s"))) * BILDER_JE_S)
-	var m := {"handlung": 0, "draussen": 0, "weit": 0.0, "dz": 0.0, "doff": 0.0, "ruck": 0.0, "enden": 0, "fern": 0.0, "bilder": 0}
+	var m := {"handlung": 0, "draussen": 0, "weit": 0.0, "dz": 0.0, "doff": 0.0, "ruck": 0.0, "enden": 0, "fern": 0.0, "bilder": 0, "anfahrt": 0}
 	var runden := 0
 	var still := 0
 	var stand := false     # in diesem eigenen Zug hat die Linse schon „steht“ gemeldet
@@ -148,6 +151,7 @@ func _kampf_angriff(name: String) -> void:
 	var weg := Vector2.ZERO
 	var schlag_vor := false
 	var gut_a4 := true
+	var anfahrt := {}     # Kennung → so viele Bilder darf sie noch draußen sein, seit die Kern-Rahmung sie zuletzt draußen ließ
 	var n := 0
 	while n < 30 * 240 and kf.mars.outcome == "ONGOING":
 		await process_frame
@@ -172,6 +176,11 @@ func _kampf_angriff(name: String) -> void:
 		weg = weg_neu
 		ort = jetzt
 		# (A1) Handelnder und Ziel im Bild
+		for id: Variant in anfahrt.keys():
+			anfahrt[id] = ANFAHRT_BILDER if kf.kern_draussen.has(id) and not kf.fokus.has(id) else int(anfahrt[id]) - 1
+		for id: Variant in kf.kern_draussen:
+			if not kf.fokus.has(id):
+				anfahrt[id] = ANFAHRT_BILDER
 		if not kf.fokus.is_empty():
 			m.handlung += 1
 			for id: Variant in kf.fokus:
@@ -180,7 +189,9 @@ func _kampf_angriff(name: String) -> void:
 					continue
 				var b := _kasten_fahrt(kf, f)
 				var raus: float = maxf(maxf(-b.position.x, b.end.x - sr.size.x), maxf(-b.position.y, b.end.y - sr.size.y))
-				if raus > TOL_PX:
+				if raus > TOL_PX and int(anfahrt.get(id, 0)) > 0:
+					m.anfahrt += 1     # die Kern-Rahmung ließ sie draußen (Randmarke), jetzt handelt sie: die Linse fährt zu ihr
+				elif raus > TOL_PX:
 					m.draussen += 1
 					m.weit = maxf(m.weit, raus)
 			m.fern = maxf(m.fern, absf(float(kf.fokus_z) / float(kf.weit_z) - 1.0))
@@ -211,7 +222,7 @@ func _kampf_angriff(name: String) -> void:
 		wartet = 0
 		var ts: Array = kf.mars.targets(kf.mars.current())
 		kf.order(["attack", ts[0].id] if not ts.is_empty() else ["wait"])
-	_pruef(m.handlung > 0 and m.draussen == 0, "%s (A1) %d Bilder einer Handlung, Handelnder oder Ziel draußen in %d (bis %.0f px)" % [name, m.handlung, m.draussen, m.weit])
+	_pruef(m.handlung > 0 and m.draussen == 0, "%s (A1) %d Bilder einer Handlung, Handelnder oder Ziel draußen in %d (bis %.0f px); Anfahrt zu einer Figur von draußen: %d Bilder" % [name, m.handlung, m.draussen, m.weit, m.anfahrt])
 	_pruef(m.dz <= float(fd.get("max_dsize_je_bild_pct")) + 0.01 and m.doff <= float(fd.get("max_doff_je_bild_px")) + 0.1, "%s (A2) kein Sprung in %d Bildern: Linse höchstens %.2f %% je Bild (erlaubt %.2f), Versatz höchstens %.1f px je Bild (erlaubt %.1f)" % [
 		name, m.bilder, m.dz, float(fd.get("max_dsize_je_bild_pct")), m.doff, float(fd.get("max_doff_je_bild_px"))])
 	_pruef(m.ruck <= RUCK_PX, "%s (A3) Ende von %d Schlägen: der Weg des Bodenpunkts ändert sich um höchstens %.1f px je Bild (erlaubt %.0f)" % [name, m.enden, m.ruck, RUCK_PX])
