@@ -914,9 +914,12 @@ func benutze_mit_klang(id: String, art: String) -> void:
 	if k and z.anzahl(id) < vor and not art in ["POTION", "TONIC"]: k.effekt("heal" if art in ["FOOD", "BANDAGE"] else "potion")   # 842: Verband wie Essen
 	letzter_klang = ("heal" if art in ["FOOD", "BANDAGE"] else "potion") if z.anzahl(id) < vor else ""
 	if z.anzahl(id) < vor and art in ["POTION", "TONIC"]: getrunken = id
+	if z.anzahl(id) < vor and art == "FOOD": gegessen = true
 
 var letzter_klang := ""   # 523: fuer den Test ohne Klangknoten
 var getrunken := ""       # Samuel 14.12.: zuletzt getrunkener Trank; spiel.gd laesst den Helden nach dem Schliessen trinken (held.gd trinke)
+
+var gegessen := false     # Chef 28.12., 21:08: ebenso das Essen (held.gd iss)
 
 func frage_ding(id: String) -> void:
 	var dd := Laden.ding(id)

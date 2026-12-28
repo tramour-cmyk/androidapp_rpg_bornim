@@ -424,6 +424,7 @@ func _setup_world() -> void:
 		Hoehlenlicht.baue(self, env, sun)     # Chef 28.12., 16:17: Licht nur aus sichtbaren Quellen (daten/hoehlenlicht.json)
 	else:
 		_build_forest()
+	Kampfwasser.baue(forest, "hoehle" if ort == "hoehle" else "wald", _picture("erde", Color(0.42, 0.34, 0.24)))
 	cam = Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_FRUSTUM
 	cam.near = 0.1
@@ -565,10 +566,15 @@ func _lichtung_806() -> void:
 	# ganzen Schirm kosteten am Handy etwa 18 ms je Bild. NEBEL_806=1 zeigt ihn noch zum Vergleich (Bildpaar am Rechner)
 	if OS.get_environment("NEBEL_806") == "1":
 		KampfEffekte.nebel(self, 0.45, 0.28)
+	# Chef 28.12., 21:16 („Sollen die goldenen Strahlen nachts weg?“ Ja): so stark wie das Tageslicht, das der Kampf schon hat (daten/funke.json
+	# kampf_dunkel: Tag voll, Abend halb, Nacht aus); die Tageszeit steht mit dem Kampfbeginn fest, es springt nichts um
+	var tag := 1.0 - Funke.kampf_dunkel(ort, tageszeit)
+	if tag <= 0.0:
+		return
 	var cam_l := Vector2(-0.866 * 15.0, 0.5 * 15.0)
 	for quer: float in [-5.5, 4.5]:
 		var q := cam_l + Vector2(0.866, -0.5) * 22.0 + Vector2(0.5, 0.866) * quer
-		var fx := KampfEffekte.staub(forest, Vector3(q.x, 0.0, q.y), 1.6)
+		var fx := KampfEffekte.staub(forest, Vector3(q.x, 0.0, q.y), 1.6, tag)
 		if fx: _schacht_licht(fx)
 
 
@@ -813,11 +819,17 @@ func _toon_all(n: Node) -> void:
 				m.set_shader_parameter("tex", _plain(Color.WHITE))
 			if rn.begins_with("laub"):
 				m.set_shader_parameter("sway", 1.0)
+			if ort == "hoehle" and FELS_STOFF.has(rn):     # vor Hoehlenlicht, das die Tönung darauflegt
+				Gebiet.fels(m, FELS_STOFF[rn])
+				m.set_shader_parameter("fels_versatz", Gebiet._fels_daten["kampf_versatz"][platz])     # Risse je Ort woanders
 			mi.set_surface_override_material(i, m)
 	for c in n.get_children():
 		_toon_all(c)
 
 
+## Fels im Höhlenkampf (Probe 28.12., Abnahme des Chefs offen): Bilder des Felspakets wie auf der Karte, eigene Rechnung kampf/fels.gdshaderinc;
+## Stoff → Teil in daten/hoehle_fels.json. Fehlt das Paket, bleibt das gemalte Bild
+const FELS_STOFF := {"feldstein": "kampf_wand", "erde": "kampf_grund", "boden": "kampf_grund"}     # boden: neue Netze (Gemini)
 var _ohne_dunst: Shader = null
 ## 507 Lauf 287: Toon wie überall, aber ohne den Dunst der Höhle (der lag ab 24 m fast schwarz auf draußen)
 func _toon_ohne_dunst() -> Shader:
@@ -1020,17 +1032,20 @@ func _grass() -> void:
 		# Büschel daneben (der Bausatz nimmt jede dritte, so 1,5-mal so viele), und in Flecken von einigen Metern Blumenwiese (Bausatz:
 		# dort 30 % Blumen statt 1,5 %), damit sie als Gruppen zu sehen sind statt einzeln verstreut
 		var stellen: Array[Vector3] = []
-		var art := PackedByteArray()
 		var rb := RandomNumberGenerator.new()
 		rb.seed = 806
 		for i in xf.size():
 			var o: Vector3 = xf[i].origin
-			var fleck: bool = sin(o.x * 0.35 + 1.3) * sin(o.z * 0.41 + sin(o.x * 0.2)) > 0.62
 			stellen.append(o)
-			art.append(2 if fleck else 0)
 			if i % 2 == 0:
 				stellen.append(o + Vector3(rb.randf_range(-0.35, 0.35), 0.0, rb.randf_range(-0.35, 0.35)))
-				art.append(2 if fleck else 0)
+		var gegner: Array[Vector2] = []
+		if mars != null:
+			for f in mars.fighters():
+				if f.side == "FOES": gegner.append(Arena.punkt(mars, f))
+		var wiese := Kampfwiese.ordne(platz, _fern_wurzel as Node3D, stellen, gegner, cam_l)
+		stellen = wiese[0]
+		var art: PackedByteArray = wiese[1]
 		kit_gras = GrasBausatz.baue(forest, stellen, art)
 		# Standbild 10.11. (Jerry, vor der Vorlage): ohne unser Gras lag zwischen den Büscheln kahler Boden, und die hellen Spitzen der
 		# Büschel standen wie Stroh im Bild: unser Gras bleibt als Grund, die Spitzen dunkler (Lichtung im Wald, nicht Sommerwiese)

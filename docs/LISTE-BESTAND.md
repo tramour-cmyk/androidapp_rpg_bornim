@@ -38,6 +38,8 @@ Namen aus `UAL1.glb` (Pro); `_Loop` weggelassen; **fett** = auch in Standard.
 
 **In Gebrauch** (Trinken des Helden, Samuel 14./15.12.; Build 329.1 ✓ Chef 15.12., 11:16, auf `main` bis 4ff757f0; `UAL1.glb` Pro, CC0; Name `held_klassen.py` BEWEGUNGEN): Drink (Ruhe_Trinken) jetzt auch am Helden, in Welt (`held.gd` trinke) und Kampf (`figur.gd` trinke). Flasche und Korken sind Eigenbau (`feuerhaende.gd` _flasche, Zahlen `daten/trinken.json`).
 
+**Essen des Helden** (Chef 28.12., 21:08: „Ja, Essbewegung bauen lassen und als Film zeigen“; Film noch nicht abgenommen): Eigenbau über Stehen und Hocken (`feuerhaende.gd` „essen“, `held.gd` iss, Zahlen `daten/ruhe.json` essen_*), Fleisch aus dem Braten. `Consume` (UAL2, CC0) am Bild verworfen: die leere linke Hand geht kurz vors Kinn, nur im Stehen.
+
 ### Menschen: Quaternius Universal Animation Library 2 (UAL2, gekauft 16.11., 09:41; geprüft 1386, Spike 16.11.)
 
 | Datei (Asset-Id) | Ort | Lizenz | Format |
@@ -218,7 +220,7 @@ Fehlt im Paket: Hund, Katze, Pferd, Schaf, Vögel außer Huhn und Gans.
 
 ## Dinge, Möbel, Waffen
 
-**RenderHub „Medieval Market Asset Pack“** (MagicCGIStudios), `medieval.market.asset.pack.zip` (681425039), privat, RenderHub Extended Use; nur `Medieval_Market_Asset_Pack.blend` (Blender 2.79, 233 MB, Texturen eingebettet), keine Einzeldateien. Objektnamen aus der Datei:
+**RenderHub „Medieval Market Asset Pack“** (MagicCGIStudios), `medieval.market.asset.pack.zip` (681425039), privat, RenderHub Extended Use; nur `Medieval_Market_Asset_Pack.blend` (Blender 2.79, 233 MB, Texturen eingebettet), keine Einzeldateien. **In Gebrauch** (966, Abnahme des Chefs offen): ein Stück aus `Meat_Hanging_Frame_1` als Fleisch am Stock beim Braten, nur die Form ohne das Foto darauf (`tools/blender348/bratfleisch.py`, `daten/dinge/bratfleisch.bin`). Objektnamen aus der Datei:
 
 | Gruppe | Objekte |
 |---|---|
