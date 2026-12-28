@@ -94,3 +94,5 @@ addons/water_kit/
 addons/pfeil_avr/
 # Kein Weg: Kreuz am Tipp-Punkt (Chef 25.12., Rütteln heraus), Zahlen
 !daten/keinweg.json
+# Weg B: Zauber-Vorwaermen im Gebiets-Ladebild (zauber_vorwaermer.gd), Zahlen
+!daten/zauber_vorwaermer.json

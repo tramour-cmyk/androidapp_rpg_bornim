@@ -1837,6 +1837,8 @@ func einmessen(gezeigt := Callable()) -> void:
 var _ladeblende: Control
 var ladeblende_fuer := []   # für welche Orte eine Ladeblende verlangt wurde, auch ohne Bildschirm (tests/ladebild_wechsel.gd)
 
+const ZauberVorwaermer = preload("res://kampf/zauber_vorwaermer.gd")
+
 func ladeblende_vor(karte_id: String, kachel: Vector2i) -> String:
 	ladeblende_fuer.append([karte_id, kachel])
 	if not Zwischenbild.da() or DisplayServer.get_name() == "headless": return ""
@@ -1849,6 +1851,9 @@ func ladeblende_vor(karte_id: String, kachel: Vector2i) -> String:
 	tw.tween_property(_ladeblende, "modulate:a", 1.0, Hauptmenue.weiter_ms("schwarz_ms") / 1000.0)
 	await tw.finished
 	for i in 2: await RenderingServer.frame_post_draw   # die Blende steht auf dem Schirm, bevor der Aufbau das Spiel anhält
+	if werte != null:
+		var geuebt_w: Dictionary = zustand.fert.get("werte", {}) if zustand.fert is Dictionary else {}
+		await ZauberVorwaermer.waerme_held(_ladeblende, werte, null, geuebt_w)
 	return String(lb[1])
 
 ## steht eine Ladeblende (ladeblende_vor), bleibt der Name in der Ortsblende danach stehen

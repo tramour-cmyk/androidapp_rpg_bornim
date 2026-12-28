@@ -52,6 +52,8 @@ lights_and_shadows/directional_shadow/size=4096
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=2
 ; 348.5: ohne MSAA, sonst liefert der Mobile-Renderer der Tusche keine Tiefe (Build 10: Tusche am Handy unsichtbar)
 anti_aliasing/quality/screen_space_aa=1
+; Weg B (Intel Arc 140T 0xC0000005 / Godot #124983, #125523): kein Zwischenspeichern des Pipeline-Caches mitten im Shader-Bau (Standard 3 MB -> Crash + „zu lang, verworfen“), stattdessen sauber beim Beenden
+rendering_device/pipeline_cache/save_chunk_size_mb=64.0
 
 [physics]
 

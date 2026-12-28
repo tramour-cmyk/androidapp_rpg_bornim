@@ -515,6 +515,8 @@ static func ortsname(karte: String) -> String:
 	if alle is Dictionary and alle["karten"].has(karte): return Sprache.t(alle["karten"][karte]["name"])
 	return karte
 
+const ZauberVorwaermer = preload("res://kampf/zauber_vorwaermer.gd")
+
 ## Schwarz mit Ortsname, Glut und Ladebild einblenden; erst wenn es auf dem Schirm steht, beginnt der Aufbau (fertig)
 func blende_und_laden(p: int, ort: String) -> void:
 	var lb := Ladebild.blende(ort, Ladebild.wahl)
@@ -529,6 +531,8 @@ func blende_und_laden(p: int, ort: String) -> void:
 	tw.tween_property(ladeblende, "modulate:a", 1.0, weiter_ms("schwarz_ms") / 1000.0)
 	await tw.finished
 	for i in 2: await RenderingServer.frame_post_draw   # Schwarz mit Name und Glut steht auf dem Schirm, bevor das Spiel anhält
+	if p > 0 and DisplayServer.get_name() != "headless":
+		await ZauberVorwaermer.waerme_spielstand(ladeblende, p)
 	Messung.weiter_schwarz = Time.get_ticks_msec()
 	fertig.emit({"laden": true, "platz": p, "weiter": true, "ladebild": bild})
 
