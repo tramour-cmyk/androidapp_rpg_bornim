@@ -25,8 +25,12 @@ const INTENTS := {
 		"Heavy blow: a blow at full force, far more damage, against one figure. Counter: take a fifth of his life first and he staggers, and the heavy blow does not come; otherwise Guard or meet the ring."],     # 986 (5): ohne „Decken“, wie [870.14.ansage.heavy],
 	"call": ["Hilfe rufen: ein Goblin kommt, höchstens einmal im Kampf. Hilft: Verhindern lässt es sich nicht; nutze den Zug, um Grak selbst zuzusetzen oder dich aufzustellen.",
 		"Call for help: a goblin comes, at most once per battle. Counter: it cannot be stopped; use the turn to wear Grak down or to set your line."],
-	"gather": ["Kraft sammeln: er heilt sich oder einen anderen, oder er gibt einem anderen Kraft für einen schweren Hieb. Hilft: vorher ein Fünftel seines Lebens nehmen, dann bleibt die Kraft aus; die Heilung lässt sich nicht verhindern.",
-		"Gather strength: he heals himself or another, or he gives another strength for a heavy blow. Counter: take a fifth of his life first and the strength fails; the healing cannot be stopped."],
+	"gather": ["Kraft sammeln: er heilt sich um einen guten Teil seines Lebens. Hilft: vorher ein Fünftel seines Lebens nehmen, dann bleibt die Heilung aus.",
+		"Gather strength: he heals a good part of his life. Counter: take a fifth of his life first and the healing fails."],     # Grak
+	"segen": ["Wundsegen für einen anderen: er heilt im nächsten Zug einen Verbündeten um einen guten Teil seines Lebens. Hilft: vorher ein Fünftel seines Lebens nehmen, dann bleibt der Segen aus; oder den Verbündeten vorher fällen.",
+		"Woundmend for another: on his next turn he heals an ally by a good part of their life. Counter: take a fifth of his life first and the blessing fails; or bring the ally down first."],     # Schamane heilt, [1601.ansage.segen]
+	"kraft": ["Kraft sammeln: er gibt einem anderen Kraft für einen schweren Hieb. Hilft: vorher ein Fünftel seines Lebens nehmen, dann bleibt die Kraft aus.",
+		"Gather strength: he gives another strength for a heavy blow. Counter: take a fifth of his life first and the strength fails."],     # Schamane gibt Kraft, [870.14.ansage.gather.kraft]
 	"breakthrough": ["Durchbrechen: er stößt die Figur vorn nach hinten und schlägt die dahinter, die nun vorn steht, härter als sonst. Hilft: der Bedrohte tritt selbst nach vorn, dann bleibt ein einfacher Schlag; oder vorher ein Fünftel seines Lebens.",
 		"Break through: he shoves the front figure back and strikes the one behind, now in front, harder than usual. Counter: the threatened one steps forward, leaving a plain blow; or a fifth of his life first."],
 	"stab": ["Stich: ein einfacher Schlag, ohne Ring. Hilft: Wehr gibt ihm Ungunst; meist lohnt der eigene Angriff mehr.",

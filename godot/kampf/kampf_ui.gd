@@ -1928,7 +1928,8 @@ func scene_tip(p: Vector2) -> String:
 		return _status_tip(p)
 	for id in sign_of:
 		if (sign_of[id] as Rect2).grow(6 * dp).has_point(p) and k.shown.intents.has(id):
-			var tx = Tips.INTENTS.get(String(k.shown.intents[id][0].id))
+			var ansage: Dictionary = k.shown.intents[id][0]
+			var tx = Tips.INTENTS.get(String(ansage.get("tipp", ansage.id)))
 			if tx != null:
 				if tx[0] is Array:     # mehrere Fassungen ([de, en]-Paare): eine zufällig (Chef 15.12., 10:36 „Varianz“)
 					tx = (tx as Array).pick_random()
