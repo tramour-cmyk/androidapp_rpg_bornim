@@ -4,6 +4,8 @@
  "hoehe": 1.1,
  "flamme": [0.0, 0.37, 0.31],
  "licht": {"reich": 4.2, "kraft": 1.2, "vor_m": 0.2, "ueber_m": 0.2},
+ "_flaeche": "Der Renderer mobile rechnet je Netz nur 8 Punktlichter, gezählt nach dem Kasten des Netzes. Wo mehr als fest_hoechstens feste gemeldet sind (dazu kommen Fackel und Leuchtfunke des Helden), bekommt das Netz eine eigene Ebene (ebenen, Nummern der Lichtebenen), und Lichter, die es nicht erreichen, lassen es aus.",
+ "flaeche": {"fest_hoechstens": 6, "ebenen": [11, 12]},
  "sicht": 4.2,
  "bewegung": {"name": "Tresen_Zeigen", "ueberblendung_s": 0.3, "hand_s": 0.6, "dauer_s": 1.0},
  "anspringen_s": 0.7,

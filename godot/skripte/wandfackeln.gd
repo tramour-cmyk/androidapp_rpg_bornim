@@ -32,6 +32,7 @@ static func baue(g: Gebiet) -> void:
 	for f: Dictionary in an(g.karte):
 		var h := _halter(g, f)
 		if h != null and brennt(g.karte, f): entfache(g, f, false)
+	entlaste(g)
 
 static func halter(g: Gebiet, f: Dictionary) -> Node3D: return g.get_node_or_null("Wandfackel_" + String(f["id"])) as Node3D
 
@@ -87,7 +88,9 @@ static func entfache(g: Gebiet, f: Dictionary, springt: bool) -> void:
 	var q: Vector3 = p + h.basis.z * float(l["vor_m"]) + Vector3(0, l["ueber_m"], 0)
 	var r := g.raumlicht
 	r.licht({"art": "fackel", "pos": [q.x, -q.z, q.y], "reich": l["reich"], "kraft": l["kraft"], "flammen": [[p.x, -p.z, p.y]], "wand": h.get_meta("wand")})
+	(r.feuer[-1][0] as Node3D).set_meta("vor_wand", h.basis.z)
 	if not springt: return
+	entlaste(g)
 	var feuer: Array = r.feuer[-1]
 	var kern: Node3D = r.flammen[-1][0]
 	var voll: float = feuer[1]
@@ -98,3 +101,33 @@ static func entfache(g: Gebiet, f: Dictionary, springt: bool) -> void:
 	(feuer[0] as OmniLight3D).light_energy = 0.0
 	wachse.call(0.0)
 	g.create_tween().tween_method(wachse, 0.0, 1.0, daten()["anspringen_s"]).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+## Höchstens acht Punktlichter je Netz (daten „flaeche“): Lichter, die ein überladenes Netz nicht erreichen, lassen es aus. Zu sehen ist
+## davon nichts, nur fällt kein nahes Licht mehr weg
+static func entlaste(g: Gebiet) -> void:
+	var z: Dictionary = daten()["flaeche"]
+	var lichter: Array = g.raumlicht.find_children("*", "OmniLight3D", true, false)
+	var ebenen: Array = z["ebenen"].duplicate()
+	for m: MeshInstance3D in g.find_children("*", "MeshInstance3D", true, false):
+		if m.mesh == null or m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY or m.layers == Gebiet.BODEN_SCHICHT: continue
+		var kasten := m.global_transform * m.get_aabb()
+		var nah := lichter.filter(func(l: OmniLight3D) -> bool: return _erreicht(l, kasten))
+		if nah.size() <= int(z["fest_hoechstens"]) or ebenen.is_empty(): continue
+		var ebene := 1 << (int(ebenen.pop_front()) - 1)
+		m.layers = ebene
+		var ecken := m.global_transform * m.mesh.get_faces()
+		for l: OmniLight3D in nah:
+			var trifft := false
+			if not _hinter(l, kasten):
+				for i: int in range(0, ecken.size(), 3):
+					if _erreicht(l, AABB(ecken[i], Vector3.ZERO).expand(ecken[i + 1]).expand(ecken[i + 2])): trifft = true; break
+			l.light_cull_mask = l.light_cull_mask | ebene if trifft else l.light_cull_mask & ~ebene
+
+static func _erreicht(l: OmniLight3D, k: AABB) -> bool:
+	return l.global_position.distance_to(l.global_position.clamp(k.position, k.end)) < l.omni_range
+
+## liegt der ganze Kasten hinter der Wand, an der die Fackel hängt?
+static func _hinter(l: OmniLight3D, k: AABB) -> bool:
+	if not l.has_meta("vor_wand"): return false
+	var n: Vector3 = l.get_meta("vor_wand")
+	return (k.get_support(n) - l.global_position).dot(n) < -float(daten()["licht"]["vor_m"]) - (_v(daten()["flamme"]) as Vector3).z

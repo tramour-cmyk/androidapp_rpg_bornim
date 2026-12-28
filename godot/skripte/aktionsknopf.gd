@@ -143,12 +143,12 @@ func _draw() -> void:
 			zug.call(AktionsKnopf.blatt(Vector2(11.2, 10.8), Vector2(16.2, 6.8), 0.34))
 			zug.call(AktionsKnopf.blatt(Vector2(10.9, 11.8), Vector2(7, 8.2), 0.34), false, duenn)
 		"LIGHT":
-			# Chef 28.12. (Wandfackel anzünden): eine Fackel, Flamme als Tropfen wie bei Rasten, darunter Kopf und schräger Stiel statt der Scheite
-			var tropfen: Array = AktionsKnopf.bogen(Vector2(14, 1.8), Vector2(19.5, 8), Vector2(14, 12.2))
-			tropfen.append_array(AktionsKnopf.bogen(Vector2(14, 12.2), Vector2(8.5, 8), Vector2(14, 1.8)).slice(1))
+			# Chef 28.12. (Wandfackel anzünden): eine Fackel, Flamme als Tropfen wie bei Rasten, darunter Kragen und schräger Stiel statt der Scheite
+			var tropfen: Array = AktionsKnopf.bogen(Vector2(15.5, 1.5), Vector2(22, 8), Vector2(15, 11))
+			tropfen.append_array(AktionsKnopf.bogen(Vector2(15, 11), Vector2(8.5, 7), Vector2(15.5, 1.5)).slice(1))
 			zug.call(tropfen)
-			zug.call([Vector2(9.8, 11.4), Vector2(16.4, 14.2), Vector2(14.4, 17.2), Vector2(9.6, 15.2)], true)
-			l.call(11.6, 16.2, 8.2, 22.2)
+			l.call(10.2, 11.6, 17, 15)
+			l.call(12.6, 13.4, 7.6, 22.3)
 		"RUN":
 			AktionsKnopf.stiefel(self, o, u, c)
 

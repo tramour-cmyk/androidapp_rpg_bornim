@@ -68,6 +68,15 @@ func _lauf() -> void:
 		pruefe("%s: knistert erst jetzt" % f["id"], [stumm, load("res://klang/klang.gd").feuer_weit(spiel.karte, vor, ["TORCH"], 4.0, true, Wandfackeln.brennende(spiel.karte))], [null, 1.0])
 		pruefe("%s: lichtet das Dunkel" % f["id"], spiel.nebel.lichter.has(Wandfackeln.merker(f)), true)
 		if gebaut: pruefe("%s: ein Licht mehr" % f["id"], _lichter(), vorher + 1)
+	# der Renderer mobile rechnet je Netz nur 8 Punktlichter: feste höchstens 6, dazu Fackel und Leuchtfunke des Helden
+	if gebaut:
+		var zu_viel := []
+		for m: MeshInstance3D in spiel.gebiet.find_children("*", "MeshInstance3D", true, false):
+			if m.mesh == null or m.layers == Gebiet.BODEN_SCHICHT: continue     # die Platte ringsum ist schwarz, ohne Licht
+			var k: AABB = m.global_transform * m.get_aabb()
+			var n: int = spiel.gebiet.raumlicht.find_children("*", "OmniLight3D", true, false).filter(func(l): return (l.light_cull_mask & m.layers) != 0 and Wandfackeln._erreicht(l, k)).size()
+			if n > 6: zu_viel.append([m.name, n])
+		pruefe("beide brennen: je Netz höchstens 6 feste Lichter", zu_viel, [])
 	# Laden: das Anzünden selbst hat gespeichert
 	pruefe("gleicher Platz", Spielstand.datei(Spielstand.platz), stand)
 	var neu := Zustand.aus_daten(Spielstand.lade(Spielstand.platz).get("zustand", {}))

@@ -233,7 +233,7 @@ Versalien mit Sperrung nur für Titel, Zwischenüberschriften und Knöpfe; nie f
   - **Öffnen** `OPEN`: Truhe L, Kasten 3,11.5–21,20.5; Deckel als halbe Ellipse über 3–21, Scheitel y 4.5; F Bänder 7.5,5.6–7.5,11.5 und 16.5,5.6–16.5,11.5; Schloss L 10,10–14,15, P r 0.9 bei 12,12.6.
   - **Lesen** `READ`: Anschlag L, Tafel 3.5,4–20.5,14, Dach 2.5,4 → 12,1.5 → 21.5,4; zwei Pfähle L 8,14–8,21 und 16,14–16,21; Schrift L 7,7.5–17,7.5 und 7,10.5–14,10.5. Keine Rolle (gehört der Chronik).
   - **Rasten** `REST`: Flamme L als Tropfen 12,3 → Bauch 18,10 bzw. 6,10 (quadratisch) → 12,15.5; innere Flamme F 12,8.5 → 14.5,12 / 9.5,12 → 12,14; Scheite L gekreuzt 5,20.5–19,16.5 und 5,16.5–19,20.5.
-  - **Anzünden** `LIGHT` (Wandfackel, 28.12., noch nicht vom Chef abgenommen): Fackel L, Flamme als Tropfen 14,1.8 → Bauch 19.5,8 bzw. 8.5,8 → 14,12.2; Kopf 9.8,11.4 · 16.4,14.2 · 14.4,17.2 · 9.6,15.2; Stiel 11.6,16.2–8.2,22.2.
+  - **Anzünden** `LIGHT` (Wandfackel, 28.12., noch nicht vom Chef abgenommen): Fackel L, Flamme als Tropfen 15.5,1.5 → Bauch 22,8 bzw. 8.5,7 → 15,11; Kragen 10.2,11.6–17,15; Stiel 12.6,13.4–7.6,22.3.
   - **Aufschließen** `UNLOCK`: Schlüssel L, Ring Mitte 7,12 r 3.5; Schaft 10.5,12–21,12; Bart 17,12–17,15.5 und 20,12–20,15.
   - **Ansehen** `LOOK`: Auge L, Lid 3,12 über 12,3.5 nach 21,12, unten über 12,20.5 zurück (quadratisch); Iris Kreis 12,12 r 3.2; Pupille P r 1.2.
   - **Kampf** `FIGHT`: zwei Schwerter L; Klinge 4,4–14.5,14.5, Parierstange 11,18–18,11, Griff 14.5,14.5–19.5,19.5; gespiegelt 20,4–9.5,14.5, 13,18–6,11, 9.5,14.5–4.5,19.5; Knäufe P r 1.4 bei 20.5,20.5 und 3.5,20.5. Lange Parierstangen, sonst liest man „Schließen“.
