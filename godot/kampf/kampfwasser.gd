@@ -24,6 +24,7 @@ const UMBAU := [
 
 static var _shader: Shader
 static var _geprueft := false
+static var _vorlage: ShaderMaterial     # Vorgabe des Pakets mit unserem Shader und Bildern mit Verkleinerungsstufen, einmal je Spielstart
 
 static func shader() -> Shader:
 	if _geprueft: return _shader
@@ -65,23 +66,28 @@ static func baue(wurzel: Node3D, art: String, grund: Texture2D) -> MeshInstance3
 	return null
 
 static func _stoff(d: Dictionary, grund: Texture2D) -> ShaderMaterial:
-	var m := (load(Gebiet.KIT_VORGABE) as ShaderMaterial).duplicate() as ShaderMaterial
-	m.shader = shader()
+	if _vorlage == null:
+		_vorlage = (load(Gebiet.KIT_VORGABE) as ShaderMaterial).duplicate() as ShaderMaterial
+		_vorlage.shader = shader()
+		# die Kamera blickt im Kampf flach und von weit her aufs Wasser: ohne Verkleinerungsstufen flimmern die feinen Wellen
+		for k: String in ["normal_a", "normal_b", "caustics_texture", "foam_texture"]:
+			_vorlage.set_shader_parameter(k, _mit_stufen(_vorlage.get_shader_parameter(k), k.begins_with("normal")))
+	var m := _vorlage.duplicate() as ShaderMaterial
 	m.set_shader_parameter("tiefe", d["tiefe"])
 	m.set_shader_parameter("grund", grund)
 	m.set_shader_parameter("grund_mass", d["grund_mass"])
 	m.set_shader_parameter("refraction_tint", Color.html(d["grund_ton"]))
-	# die Kamera blickt im Kampf flach und von weit her aufs Wasser: ohne Verkleinerungsstufen flimmern die feinen Wellen
-	for k: String in ["normal_a", "normal_b", "caustics_texture", "foam_texture"]:
-		var bild := (m.get_shader_parameter(k) as Texture2D).get_image()
-		if bild == null or bild.is_empty() or bild.has_mipmaps(): continue
-		if bild.is_compressed(): bild.decompress()
-		bild.generate_mipmaps(k.begins_with("normal"))
-		m.set_shader_parameter(k, ImageTexture.create_from_image(bild))
 	for k: String in d["werte"]:
 		var w: Variant = d["werte"][k]
 		m.set_shader_parameter(k, Color.html(w) if w is String else w)
 	return m
+
+static func _mit_stufen(t: Texture2D, normale: bool) -> Texture2D:
+	var bild := t.get_image()
+	if bild == null or bild.is_empty() or bild.has_mipmaps(): return t
+	if bild.is_compressed(): bild.decompress()
+	bild.generate_mipmaps(normale)
+	return ImageTexture.create_from_image(bild)
 
 ## Der Fächer der gemalten Fläche mit Eckfarbe 1 in der Mitte und 0 am Ufer, dazu Normalen und Tangenten für die Wellen
 static func _netz(a: Array) -> ArrayMesh:

@@ -21,6 +21,11 @@ func _alles() -> void:
 		var namen := sh.get_shader_uniform_list().map(func(u: Dictionary) -> String: return u["name"])
 		_pruef("Shader übersetzt", "tiefe" in namen and "grund" in namen and "caustics_strength" in namen, "%d Werte" % namen.size())
 		_pruef("Shader ohne Bild des Schirms", not "hint_screen_texture" in sh.code and not "hint_depth_texture" in sh.code)
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Kampfwasser.DATEI))["wald"]
+		var eins := Kampfwasser._stoff(d, null)
+		var zwei := Kampfwasser._stoff(d, null)
+		_pruef("Bilder nur einmal gerechnet", ["normal_a", "normal_b", "caustics_texture", "foam_texture"].all(func(k: String) -> bool:
+			return eins.get_shader_parameter(k) != null and eins.get_shader_parameter(k) == zwei.get_shader_parameter(k)))
 	var gelesen := 0
 	for o: Array in [["kampfort-wald-teich", "wald", true], ["kampfort-hoehle-teich", "hoehle", true], ["kampfort-wald", "wald", false], ["kampfort-hoehle-lager", "hoehle", false]]:
 		var p := "res://kampf/daten/%s.bin" % o[0]
