@@ -289,20 +289,31 @@ var ruft_bis := 0                       # ms (Hail.calms)
 func rufe(an: bool) -> void:
 	if not an and ruf_zeichen == null: return
 	if ruf_zeichen == null:
-		ruf_zeichen = Label3D.new()
-		ruf_zeichen.text = "!"
-		ruf_zeichen.font = Stil.schrift()
-		ruf_zeichen.font_size = 96
-		ruf_zeichen.outline_size = 18
-		ruf_zeichen.modulate = Color("f0c850")
-		ruf_zeichen.outline_modulate = Color("201408b0")
-		ruf_zeichen.pixel_size = 0.004
-		ruf_zeichen.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		ruf_zeichen.no_depth_test = true
-		ruf_zeichen.shaded = false
-		ruf_zeichen.position = Vector3(0, kopfhoehe() + 0.35, 0)
+		# Chef 28.12. (👍 zum Probebild): kräftiger, Zahlen in daten/ruhe.json „ruf_zeichen“. Der Rand ist ein eigenes Schild dahinter:
+		# der Nebel malt schon auf der höchsten Priorität (nebel.gd), darüber ordnet nur noch sorting_offset
+		var w: Dictionary = ruhe_daten()["ruf_zeichen"]
+		ruf_zeichen = _ruf_schild(w, String(w["farbe"]), 0, float(w["vor_nebel_m"]) + float(w["vor_rand_m"]))
+		ruf_zeichen.position = Vector3(0, kopfhoehe() + float(w["ueber_kopf_m"]), 0)
+		ruf_zeichen.add_child(_ruf_schild(w, String(w["rand_farbe"]), int(w["rand"]), float(w["vor_nebel_m"])))
 		add_child(ruf_zeichen)
 	ruf_zeichen.visible = an
+
+func _ruf_schild(w: Dictionary, farbe: String, rand: int, vor: float) -> Label3D:
+	var s := Label3D.new()
+	s.text = "!"
+	s.font = Stil.schrift()
+	s.font_size = 96
+	s.outline_size = rand
+	s.modulate = Color(farbe)
+	s.outline_modulate = Color(farbe)
+	s.pixel_size = float(w["pixel_m"])
+	s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	s.no_depth_test = true
+	s.shaded = false
+	s.render_priority = Material.RENDER_PRIORITY_MAX
+	s.outline_render_priority = Material.RENDER_PRIORITY_MAX
+	s.sorting_offset = vor
+	return s
 
 # Scheitel ueber den Fuessen: aus den Netzen der Figur, sonst 1,75 m
 func kopfhoehe() -> float:

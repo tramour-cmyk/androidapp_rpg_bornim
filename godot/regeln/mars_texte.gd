@@ -56,7 +56,7 @@ const MSG72_GIVES = ["{0} reicht {1} einen Trank ({2}): +{3} Leben.", "{0} hands
 const MSG72_NOSP = ["Nicht genug Mana.", "Not enough mana."]     # [870.14.nosp]
 const MSG72_NOTARGET = ["Kein Ziel in Sicht.", "No target in sight."]
 const MSG72_NOBATTLE = ["In diesem Kampf schon genutzt.", "Already used in this battle."]     # [870.14.nobattle]
-const MSG72_NOREST = ["Erst nach dem Langen Ausruhen wieder.", "Not again until a Long Rest."]     # [870.14.norest]
+const MSG72_NOREST = ["Erst nach dem Langen Ausruhen wieder.", "Not again until a Long Repose."]     # [870.14.norest]
 const MSG72_GOOD = [["{0} fängt den Schlag halb ab.", "{0} half catches the blow."], ["{0} nimmt dem Schlag die halbe Wucht.", "{0} takes half the force out of the blow."], ["{0} lenkt den Schlag halb ab.", "{0} turns the blow half aside."]]
 const MSG72_EVADES = [["{0} weicht dem Schlag ganz aus.", "{0} evades the blow entirely."], ["{0} dreht sich weg, der Schlag trifft nicht.", "{0} twists away; the blow does not land."], ["{0} ist fort, bevor der Schlag ankommt.", "{0} is gone before the blow lands."]]
 

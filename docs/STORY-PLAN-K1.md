@@ -109,11 +109,11 @@ Am Gitter in der Mitte der Höhle: *Du steckst den rostigen Schlüssel ins Schlo
 
 **Auslöser:** Halle hinter dem Gitter betreten oder Grak ansprechen.
 
-**Grak:** Ein Menschlein? In MEINER Halle?
+**Grak:** Ein Wicht? In MEINER Halle?
 
 **Grak:** Der Prophet zahlt in Gold für jede Seele, die ich ihm bringe. Die Priesterin gehört schon ihm.
 
-**Grak:** Und du wirst die nächste sein!
+**Grak:** Und deine ist die nächste!
 
 *Kampf gegen Grak (Goblin-Hauptmann).*
 

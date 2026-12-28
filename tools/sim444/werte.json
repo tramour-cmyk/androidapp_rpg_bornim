@@ -398,6 +398,21 @@
     "zaehlt": "verkauf"
    }
   },
+  "_anklang": "Anklang in Kapitel 1 (docs/STORY-LEHRMEISTER-K1.md, Abschnitt dazu; Chef 26.12. Frage 3 klingt gut, so machen; Englisch Daumen 454514289): je Person die Fertigkeit, bei der sie einmal ihren Satz sagt, und wert, der Fertigkeitswert, ab dem er faellt (Chef 28.12., Daumen 454514300; Startfertigkeiten beginnen bei 10); ohne wert faellt er nie",
+  "anklang": {
+   "jorin": {
+    "fertigkeit": "Schild",
+    "wert": 13
+   },
+   "garrick": {
+    "fertigkeit": "Bogen",
+    "wert": 16
+   },
+   "morwen": {
+    "fertigkeit": "Evokation",
+    "wert": 14
+   }
+  },
   "personen": {
    "jorin": {
     "pfad": "waechter",
