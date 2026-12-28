@@ -26,7 +26,7 @@ Nachschlagen (969, Chef 11.11., 15:49): jede Zahl des Bornimer Rollenspielsystem
 ## kerbe
 
 - **Herkunft der Zahlen:** 930.6 (DESIGN-GLUT.md 3-5, Bauplan 10 Stufe 1): Kerbensystem, Regelkern regeln/kerbe.gd hinter dem Schalter an (false: alter Kampf bis zur Abnahme; ersetzt: an, im ganzen Spiel seit Testbuild 313, abgenommen Chef 09.12., 12:14, PROJEKTPLAN 2.3 „Kerben am Gerät“); Zahlen aus der Rechnung tools/sim444/glut2.py (930.5, nachgerechnet Sokrates 14.11., 20:45), alles A bis zum Test des Chefs
-- **Gelesen von:** `probe_schleichen/mess.gd`, `regeln/ebene.gd`, `regeln/kerbe.gd`, `skripte/menue.gd`
+- **Gelesen von:** `regeln/ebene.gd`, `regeln/kerbe.gd`, `skripte/menue.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -38,7 +38,7 @@ Nachschlagen (969, Chef 11.11., 15:49): jede Zahl des Bornimer Rollenspielsystem
 | `schritt` | 1 | – | `regeln/kerbe.gd` |
 | `schuss_felder` | 2 | – | `regeln/kerbe.gd` |
 | `loesen` | 1 | – | `regeln/kerbe.gd` |
-| `tun` | 1 | – | `probe_schleichen/mess.gd`, `regeln/kerbe.gd` |
+| `tun` | 1 | – | `regeln/kerbe.gd` |
 | `tun_schwer` | 2 | – | `regeln/kerbe.gd` |
 | `trank` | 1 | – | `regeln/kerbe.gd` |
 | `kraft_schoepfen` | 1 | – | `regeln/kerbe.gd` |
@@ -164,12 +164,10 @@ Gelesen in: `regeln/kerbe.gd`
 
 ### kerbe.rechnung
 
-Gelesen in: `probe_schleichen/mess.gd`
-
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `ring` | 0,2, 0,5, 0,3 | – | `probe_schleichen/mess.gd` |
-| `ring_wehr` | 0,45, 0,45, 0,1 | – | `probe_schleichen/mess.gd` |
+| `ring` | 0,2, 0,5, 0,3 | – | – |
+| `ring_wehr` | 0,45, 0,45, 0,1 | – | – |
 
 ## held
 
@@ -662,7 +660,7 @@ Gelesen in: Sim.
 
 - **Regel** (`DESIGN-BRS.md` „2. Der Held“): Klosterschüler – Heilmagie, Heilkunde, Kräutersammeln – Heiler, Paladin
 - **Herkunft der Zahlen:** Startfertigkeiten N 2; Punkteverteilung, Waffe, Ruestung A (die Herkunft verteilt die Punkte vor, N 2)
-- **Gelesen von:** `probe_schleichen/mess.gd`, `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, `tools/sim444/sim.py`, `tools/sim444/handlungen.py`
+- **Gelesen von:** `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, `tools/sim444/sim.py`, `tools/sim444/handlungen.py`
 
 | Eintrag | fertigkeiten | plus | plus_variante | waffe | ruestung | schild | zauber |
 |---|---|---|---|---|---|---|---|
@@ -674,12 +672,12 @@ Gelesen in: Sim.
 
 ### herkuenfte.Zauberlehrling
 
-Gelesen in: `probe_schleichen/mess.gd`, `regeln/brs_kampf.gd`, Sim.
+Gelesen in: `regeln/brs_kampf.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `fertigkeiten` | Evokation, Schutzmagie | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
-| `waffe` | Stumpfe Waffen | – | `probe_schleichen/mess.gd`, `regeln/brs_held.gd`, +1, Sim. |
+| `waffe` | Stumpfe Waffen | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
 | `ruestung` | keine | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
 | `schild` | nein | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
 | `zauber` | Bannschild, Funkenpfeil | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
@@ -706,12 +704,12 @@ Gelesen in: `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim.
 
 ### herkuenfte.Schmiedelehrling
 
-Gelesen in: `probe_schleichen/mess.gd`, Sim.
+Gelesen in: Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `fertigkeiten` | Schmieden, Bergbau, Stumpfe Waffen | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
-| `waffe` | Stumpfe Waffen | – | `probe_schleichen/mess.gd`, `regeln/brs_held.gd`, +1, Sim. |
+| `waffe` | Stumpfe Waffen | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
 | `ruestung` | Leichte Rüstung | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
 | `schild` | nein | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
 | `zauber` | – | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
@@ -730,7 +728,7 @@ Gelesen in: `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim.
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `fertigkeiten` | Einhänder, Ausweichen | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
-| `waffe` | Einhänder | – | `probe_schleichen/mess.gd`, `regeln/brs_held.gd`, +1, Sim. |
+| `waffe` | Einhänder | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
 | `ruestung` | Leichte Rüstung | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
 | `schild` | nein | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
 | `zauber` | – | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim. |
