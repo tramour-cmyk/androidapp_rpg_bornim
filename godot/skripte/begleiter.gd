@@ -1,0 +1,601 @@
+class_name Begleiter
+extends Streuner
+# Rudel auf der Karte (Chef 28.12.: „schöner wäre schon, wenn es drin wäre … wenn die hintereinander herlaufen, dass die nicht wieder
+# ineinander kollidieren und halbwegs natürlich trotzdem sich noch bewegen“): ein Begleiter eines Streuners. Nur sichtbar: er zählt
+# auf keiner Kachel, jagt nicht und greift nie an. Läuft aber der Held in ihn hinein, beginnt der Kampf mit seinem Rudel wie beim
+# Anführer (herde.gd _gefolge; nicht in der Schonzeit nach Kampf und Flucht, nicht bei Grimmzahns Leibwache). Der Anführer jagt genau
+# wie ohne ihn, beim Streifen bremst er vor ihm und wartet auf Nachzügler (herde.gd _zuegle). Vorbild Packs.kt und MapFollow.kt
+# (17d5d605c3^): ein Platz schräg hinter dem Anführer, einer je Seite, er geht im eigenen Takt dorthin, bei Wendungen im Bogen.
+# Neu: Leib als Kapsel, freie Bewegung in Metern; er schaut voraus (Anführer nach seinem Gang) und weicht aus, reiht sich an Engstellen
+# auf der Spur des Anführers ein und macht ihm Platz. Kein Schritt und keine Drehung, die den Abstand unter „luft“ verkleinert.
+# Werte: regeln/rudel.json. Ruhegesten, Umsehen, Hinsetzen, Tritte beim Wenden: wie Streuner.
+
+static var _werte := {}
+static func werte() -> Dictionary:
+	if _werte.is_empty(): _werte = JSON.parse_string(FileAccess.get_file_as_string("res://regeln/rudel.json"))
+	return _werte
+
+static func an() -> bool: return bool(werte()["an"])
+
+## Leib und Platz einer Art (rudel.json „koerper“)
+static func leib(monster: String) -> Dictionary:
+	var k: Dictionary = werte()["koerper"]
+	return k.get(monster, k["sonst"])
+
+## Die ganze Kampfgruppe eines Monsters der Karte (aufruf.gd gegner), der Anführer zuerst; zahl: Begleiter, -1 würfelt wie im Kampf
+static func gruppe(monster: String, zahl := -1) -> Array:
+	if not GRUPPE.has(monster): return []
+	var monsters := {}
+	for m in Tabellen.lade().monsters: monsters[m.id] = m
+	return AufrufS.gegner(String(GRUPPE[monster]), monsters, Wuerfel.new(null), zahl)
+
+var herde: Herde
+var anfuehrer: Streuner
+var platz_nr := 0                 # 0 und 1: Seite und Reihenfolge
+var reihe := 0                    # der wievielte der Gruppe (Aussehen)
+var wach := false
+var ort := Vector2.ZERO           # m
+var tempo := 0.0                  # m/s, zuletzt wirklich gegangen
+var vorn := 0.0
+var hinten := 0.0
+var breit := 0.3
+var masse := {}                   # Platz (zurueck, seite)
+var unterwegs := false
+var weicht := false               # macht Platz: geht auch quer zum Blick
+var richtung := Vector2.ZERO
+var soll := 0.0
+var los_ms := 0
+var denk_ms := 0
+var ruhe_ms := 0
+var seite_vor := 0.0
+var streu := Vector2.ZERO
+var weg_ms := 0
+var weg_pkt: Array[Vector2i] = []
+var rennt := false
+var nah: Array[Leib] = []         # wem er gerade ausweichen muss (je Entscheidung neu)
+var ruhig := false                # steht und niemand ist nahe: rechnet bis zur nächsten Entscheidung nicht
+var platz := Vector2.ZERO         # zuletzt gewählter Platz
+var hof := Vector2.INF            # Ausweichplatz neben dem Weg des Anführers
+var hof_ms := 0
+var fort_ort := Vector2.ZERO      # wie weit er kam: wer nicht vorankommt, bleibt, wo er ist
+var fort_ms := 0
+var genug := Vector2.INF          # dieser Platz war nicht zu erreichen
+var fern_ab := 0                  # seit wann er weit von seinem Platz ist
+var sicht_bis := 0                # so lange bleibt er nach dem letzten Blick auf ihn zu sehen
+var wache_steht := false          # Leibwache eines Monsters der Geschichte: steht neben ihm, weicht auch dem Helden
+
+## Ein Körper, dem ein Begleiter ausweicht: Kapsel von a nach b; „spaeter“: Enden je „voraus_ms“, herde.gd rechnet sie bei Bedarf
+class Leib extends RefCounted:
+	var wer: Node3D
+	var a := Vector2.ZERO
+	var b := Vector2.ZERO
+	var mitte := Vector2.ZERO
+	var halb := 0.0               # halbe Länge der Achse
+	var breit := 0.0
+	var extra := 0.0
+	var schiebt := true           # wer ihm so nahe kommt, dem macht er Platz (nicht dem Helden)
+	var spaeter: Array[PackedVector2Array] = []
+	var stand_ms := -1
+	func setze(p: Vector2, yaw: float, vorn: float, hinten: float) -> void:
+		var d := Vector2(sin(yaw), cos(yaw))
+		a = p - d * hinten
+		b = p + d * vorn
+		mitte = (a + b) * 0.5
+		halb = (vorn + hinten) * 0.5
+
+static func neu(s: Streuner, i: int, h: Herde) -> Begleiter:
+	var b := Begleiter.new()
+	b.anfuehrer = s
+	b.herde = h
+	b.karte = s.karte
+	b.reihe = i
+	b.platz_nr = i
+	b.kachel = s.kachel
+	b.blick = s.blick
+	var f = b._kaempfer()
+	b.art = String(f.monster["id"]) if f != null else s.art
+	var gr := float(f.monster.get("scale", 1.0)) if f != null else 1.0
+	b.masse = leib(b.art)
+	b.vorn = float(b.masse["vorn"]) * gr
+	b.hinten = float(b.masse["hinten"]) * gr
+	b.breit = float(b.masse["breit"]) * gr
+	return b
+
+## im Aussehen wie im Kampf: Wölfe nach ihrer Nummer, Goblins und Kobolde die drei Ausrüstungen, ohne die des Anführers doppelt
+func _kaempfer():
+	var fs := gruppe(anfuehrer.art, anfuehrer.begleiter)
+	if fs.size() <= reihe + 1: return null
+	var f = fs[reihe + 1]
+	if AufrufS.Mars.koerper_of(f.monster) in Figur.ZWEI: f.nr = anfuehrer.nr + reihe + 1
+	else: f.nr = reihe + (1 if anfuehrer.art == "dire_wolf" else 2)     # aufruf.gd starte: die Leibwache zählt ab 1
+	return f
+
+func _ready() -> void:
+	super()
+	name = "Begleiter_" + art
+	schlafe()
+
+# ---------------------------------------------------------------- Figur nach und nach (herde.gd _baue_weiter)
+const FERTIG := 3
+var bau := 0                      # 0 nichts, 1 Modell gelesen, 2 Kopie bereit, FERTIG
+var _pfad_modell := ""
+var _wer = null
+
+func _baue() -> void: pass        # beim Betreten noch ohne Figur
+
+func _modell() -> String:
+	if _wer == null:
+		_wer = _kaempfer()
+		if _wer != null:
+			var f = Figur.new()
+			f.fighter = _wer
+			_pfad_modell = f._model_path()
+			f.free()
+	return _pfad_modell
+
+## sein Modell hat in diesem Spiel noch niemand gelesen
+func kalt() -> bool: return bau == 0 and _modell() != "" and not ModellSpeicher.hat(_modell(), false)
+
+func baue_stueck(verdeckt: bool) -> void:
+	match bau:
+		0:
+			if _modell() != "": ModellSpeicher.vorlage(_modell(), false)
+			bau = 1
+		1:
+			if _modell() == "" or ModellSpeicher.vorrat(_modell(), false, 1000000 if verdeckt else int(werte()["bau_us"])): bau = 2
+		2:
+			super._baue()
+			bau = FERTIG
+
+func baue_fertig() -> void:
+	while bau < FERTIG: baue_stueck(true)
+
+func schlafe() -> void:
+	wach = false
+	visible = false
+	process_mode = Node.PROCESS_MODE_DISABLED
+
+func wache(jetzt: int) -> void:
+	if wach: return
+	wach = true
+	visible = true
+	process_mode = Node.PROCESS_MODE_INHERIT
+	gedreht = anfuehrer.gedreht
+	blick = Gang.RICHTUNGEN[Gang.richtung_nr(gedreht)]
+	unterwegs = false
+	weicht = false
+	tempo = 0.0
+	soll = 0.0
+	sitzt = false
+	weg_pkt.clear()
+	geste_ab = jetzt + herde.zufall_rudel.randi_range(int(werte()["wach_geste_ms"][0]), int(werte()["wach_geste_ms"][1]))
+	ort = _freier_ort()
+	_stelle_hin()
+
+func _stelle_hin() -> void:
+	position = Vector3(ort.x, 0.0, ort.y)
+	rotation.y = gedreht
+	kachel = karte.pos_kachel(position)
+	von = kachel
+
+static func achse(yaw: float) -> Vector2: return Vector2(sin(yaw), cos(yaw))
+
+# ---------------------------------------------------------------- Abstände
+## Luft zwischen dem Leib an p mit Blick yaw und einem anderen von a nach b mit Breite r: unter 0 stecken sie ineinander
+func luft_zu(p: Vector2, yaw: float, a: Vector2, b: Vector2, r: float) -> float:
+	var d := achse(yaw)
+	var grob := (p + d * (vorn - hinten) * 0.5).distance_to((a + b) * 0.5) - (vorn + hinten + a.distance_to(b)) * 0.5 - breit - r
+	if grob > float(werte()["luft_grob"]): return grob      # sicher weit genug, untere Schranke
+	var q := Geometry2D.get_closest_points_between_segments(p - d * hinten, p + d * vorn, a, b)
+	return q[0].distance_to(q[1]) - breit - r
+
+## Luft zu Wänden, Bäumen, Wasser, Schutzort: ab 0 gut (Mitte und Enden des Leibs)
+func wand(p: Vector2, yaw: float) -> float:
+	var w := werte()
+	var d := achse(yaw)
+	var l := herde.wandluft(p) - float(w["wand_mitte"])
+	if vorn > breit: l = minf(l, minf(herde.wandluft(p + d * vorn), herde.wandluft(p - d * hinten)) - float(w["wand_spitze"]))
+	return l
+
+## kleinste Luft zu allen in der Nähe, k: Stufe der Vorausschau (0 jetzt, dann „voraus_ms“)
+func luft(p: Vector2, yaw: float, k := 0) -> float:
+	var l := INF
+	for o in nah:
+		if k == 0: l = minf(l, luft_zu(p, yaw, o.a, o.b, o.breit) - o.extra)
+		else:
+			var e := herde.spaeter(o)[k - 1]
+			l = minf(l, luft_zu(p, yaw, e[0], e[1], o.breit) - o.extra)
+	return l
+
+func _strecke_frei(a: Vector2, b: Vector2) -> bool:
+	var n := maxi(1, ceili(a.distance_to(b) / float(werte()["strecke_schritt"])))
+	for i in range(1, n + 1):
+		if herde.wandluft(a.lerp(b, float(i) / n)) < float(werte()["wand_mitte"]) - float(werte()["toleranz"]): return false
+	return true
+
+## für den ersten Platz nach dem Aufwachen (ungesehen): der eigene Platz, sonst rings um den Anführer, was frei ist
+func _freier_ort() -> Vector2:
+	nah = herde.leiber_um(self)
+	var mitte := Vector2(anfuehrer.position.x, anfuehrer.position.z)
+	var best := mitte
+	var bl := -INF
+	var proben: Array[Vector2] = [_platz()]
+	var n := int(werte()["wach_richtungen"])
+	for ring: float in werte()["wach_ringe"]:
+		for i in n: proben.append(mitte + achse(gedreht + PI + i * TAU / n) * ring)
+	for p: Vector2 in proben:
+		if not _strecke_frei(mitte, p) and herde.wandluft(p) < float(werte()["wand_mitte"]): continue
+		var l := minf(wand(p, gedreht) + float(werte()["luft"]), luft(p, gedreht))
+		if l >= float(werte()["luft"]): return p
+		if l > bl: bl = l; best = p
+	return best
+
+# ---------------------------------------------------------------- Platz
+func _platz() -> Vector2:
+	var w := werte()
+	var m := Vector2(anfuehrer.position.x, anfuehrer.position.z)
+	var f := achse(anfuehrer.lauf_yaw)
+	var s := Vector2(f.y, -f.x) * (-1.0 if platz_nr % 2 == 0 else 1.0)
+	var zurueck := float(masse["zurueck"]) + float(w["versatz"]) * platz_nr
+	var seite := float(masse["seite"])
+	if wache_steht:
+		zurueck = float(w["wache_zurueck"])
+		seite = float(w["wache_seite"])
+	if anfuehrer.flieht: zurueck = 0.0      # neben ihm her, nicht zwischen ihn und den Helden
+	for k: float in w["platz_enger"]:
+		var p := m - f * zurueck + s * seite * k + streu * k
+		if herde.wandluft(p) >= float(w["wand_mitte"]) and _strecke_frei(m, p): return p
+	# Engstelle: hintereinander auf der Spur des Anführers
+	var rest := absf(zurueck) + platz_nr * (vorn + hinten + 2.0 * breit)
+	var vor := m
+	for i in range(anfuehrer.spur.size() - 1, -1, -1):
+		var q: Vector2 = anfuehrer.spur[i]
+		var d := vor.distance_to(q)
+		if d >= rest: return vor.lerp(q, rest / maxf(d, 0.001))
+		rest -= d
+		vor = q
+	return vor if vor != m else ort
+
+# ---------------------------------------------------------------- je Bild (herde.gd)
+func geh(jetzt: int, dt: float, held_pos: Vector3) -> void:
+	var w := werte()
+	jagt = anfuehrer.jagt
+	if jetzt >= denk_ms:
+		denk_ms = jetzt + int(w["entscheid_ms"])
+		nah = herde.leiber_um(self)
+		_entscheide(jetzt)
+		ruhig = not unterwegs and tempo <= 0.0 and luft(ort, gedreht) > float(w["luft_ruhig"])
+	# Tempo weich, im Gehen dreht er mit, weite Wenden erst fast auf der Stelle
+	var ziel := atan2(float(blick.x), float(blick.y))
+	if unterwegs: ziel = atan2(richtung.x, richtung.y) if richtung != Vector2.ZERO else gedreht
+	var rest := absf(angle_difference(gedreht, ziel))
+	var ging := 0.0
+	if not ruhig or rest > DREH_TRITT or tritt_dreht:
+		ging = _bewege(jetzt, dt, ziel, rest)
+		_stelle_hin()
+	if not unterwegs and jetzt >= ruhe_ms:
+		ruhe_ms = jetzt + int(w["ruhe_takt_ms"])
+		_ruhe(jetzt)
+	_bild(jetzt, ging, held_pos)
+
+## ein Bild weiter; Ergebnis: wie schnell er dabei wirklich war (m/s)
+func _bewege(jetzt: int, dt: float, ziel: float, rest: float) -> float:
+	var w := werte()
+	var alt := ort
+	var v_soll := soll if unterwegs else 0.0
+	if not weicht: v_soll *= clampf(1.0 - (rest - float(w["dreh_voll"])) / (DREH_FREI * float(w["dreh_halt"])), 0.0, 1.0)
+	tempo = move_toward(tempo, v_soll, float(w["beschleunigen" if v_soll > tempo else "bremsen"]) * dt)
+	# drehen: auf der Stelle nur mit Tritten (2199)
+	var steht := tempo < float(w["gehen_ab"])
+	if steht: tritt_dreht = rest > DREH_TRITT or (tritt_dreht and rest > 0.001)
+	if not steht or tritt_dreht:
+		var neu_yaw := Leute.drehe(gedreht, ziel, float(w["drehen_jagd" if jagt or weicht else "drehen"]) * dt)
+		if _darf(ort, neu_yaw): gedreht = neu_yaw
+		elif unterwegs:      # stößt beim Wenden an: ein Stück dorthin, wo er dafür Platz hat
+			var bl := -INF
+			var bp := ort
+			var n := int(w["wende_richtungen"])
+			for i in n:
+				var p := ort + achse(i * TAU / n) * float(w["tempo_ruhe"]) * dt
+				var l := minf(wand(p, neu_yaw), luft(p, neu_yaw) - float(w["luft"]))
+				if l > bl and _darf(p, gedreht): bl = l; bp = p
+			ort = bp
+		else:
+			tritt_dreht = false
+			blick = Gang.RICHTUNGEN[Gang.richtung_nr(gedreht)]      # kein Platz dafür: schaut weiter, wohin er schaut
+	if tempo > 0.0:
+		var p := ort + (richtung if weicht else achse(gedreht)) * tempo * dt
+		if _darf(p, gedreht): ort = p
+		else:
+			tempo = 0.0
+			denk_ms = mini(denk_ms, jetzt + int(w["stoss_denk_ms"]))
+	_schiebe(dt)
+	return alt.distance_to(ort) / maxf(dt, 0.0001)
+
+## ein Schritt oder eine Drehung ist erlaubt, wenn danach genug Luft ist oder es wenigstens nicht enger wird
+func _darf(p: Vector2, yaw: float) -> bool:
+	var wn := wand(p, yaw)
+	if wn < 0.0 and wn < wand(ort, gedreht) - 0.0001: return false
+	var l := luft(p, yaw)
+	return l >= float(werte()["luft"]) or l >= luft(ort, gedreht)
+
+## wer ihm zu nahe kommt (der Anführer dreht oder kehrt um), dem macht er Platz: vom nächsten Punkt weg, sonst seitlich daran vorbei
+func _schiebe(dt: float) -> void:
+	var noetig := float(werte()["luft"])
+	var l := INF
+	var n := Vector2.ZERO
+	var d := achse(gedreht)
+	for o in nah:
+		if not o.schiebt and not wache_steht: continue
+		var q := Geometry2D.get_closest_points_between_segments(ort - d * hinten, ort + d * vorn, o.a, o.b)
+		var a := q[0].distance_to(q[1]) - breit - o.breit
+		if a < l:
+			l = a
+			n = (q[0] - q[1]) if q[0].distance_to(q[1]) > 0.01 else (ort - o.mitte)
+	if l >= noetig or n == Vector2.ZERO: return
+	n = n.normalized()
+	denk_ms = 0
+	var s := minf(float(werte()["weichen"]) * dt, noetig - l + float(werte()["toleranz"]))
+	var wo := wand(ort, gedreht)
+	var lo := luft(ort, gedreht)
+	for a: float in werte()["winkel_schieben"]:
+		var p := ort + n.rotated(a) * s
+		var wn := wand(p, gedreht)
+		if (wn >= 0.0 or wn >= wo) and luft(p, gedreht) >= lo - 0.0001:
+			ort = p
+			return
+
+## Wie nahe kommt ihm der Weg, den ein Anführer noch vor sich hat: [Luft zum Weg, Strecke bis dahin]
+func weg_vor(wer: Streuner, p: Vector2, yaw: float) -> Array:
+	var l := INF
+	var bei := 0.0
+	var s := 0.0
+	var k := leib(wer.art)
+	var lp := wer.pfad
+	if wer.wendet:      # dreht erst auf der Stelle: der ganze Kreis seiner Länge zählt
+		l = luft_zu(p, yaw, lp[0], lp[0], float(k["vorn"]) + float(k["breit"]))
+		bei = float(werte()["warte_ab"])
+	for i in range(1, lp.size()):
+		# das letzte Stück reicht bis zu seiner Nase
+		var bis := lp[i] + ((lp[i] - lp[i - 1]).normalized() * float(k["vorn"]) if i == lp.size() - 1 else Vector2.ZERO)
+		var a := luft_zu(p, yaw, lp[i - 1], bis, float(k["breit"]))
+		if a < l - float(werte()["toleranz"]):
+			l = a
+			bei = s + maxf(0.0, (p - lp[i - 1]).dot((lp[i] - lp[i - 1]).normalized()))
+		s += lp[i - 1].distance_to(lp[i])
+	return [l, bei]
+
+## die Anführer in der Nähe, die gerade gehen oder gleich losgehen
+func _gehende() -> Array[Streuner]:
+	var r: Array[Streuner] = []
+	for o in nah:
+		if o.wer is Streuner and not o.wer is Begleiter and (o.wer as Streuner).pfad.size() > 1: r.append(o.wer)
+	return r
+
+func _entscheide(jetzt: int) -> void:
+	var w := werte()
+	var fuehrt := anfuehrer.lauf_v.length()
+	weicht = false
+	# kommen ihm der eigene Anführer und noch ein anderer zugleich entgegen, endet der Gang des eigenen auf der nächsten Kachel
+	if anfuehrer.gang != null and not jagt:
+		var eng_um := _gehende().filter(func(s: Streuner) -> bool:
+			var v := weg_vor(s, ort, gedreht)
+			return float(v[0]) < float(w["luft_plan"]) and float(v[1]) < float(w["zange_ab"]))
+		if eng_um.size() > 1 and anfuehrer in eng_um: anfuehrer.gang.kuerze(jetzt)
+	# ein Anführer kommt noch vorbei: aus seinem Weg gehen, dort warten, dann (beim eigenen) hinterher
+	for wer in _gehende():
+		var v := weg_vor(wer, ort, gedreht)
+		if float(v[0]) < float(w["luft_weg"]) and float(v[1]) > breit:
+			if hof == Vector2.INF or jetzt >= hof_ms:
+				hof_ms = jetzt + int(w["weg_neu_ms"])
+				hof = _hof()
+			if hof != Vector2.INF:
+				unterwegs = true
+				sitzt = false
+				weicht = float(v[1]) < float(w["hof_quer"])      # keine Zeit mehr, sich erst zu drehen
+				if not _steuere((hof - ort).normalized(), maxf(float(w["tempo_ruhe"]), wer.lauf_v.length())): _weiche()
+				return
+		elif wer == anfuehrer and float(v[0]) < float(w["warte_weg"]) and float(v[1]) > float(w["warte_ab"]) and not wer.flieht:
+			hof = Vector2.INF
+			soll = 0.0
+			return
+	hof = Vector2.INF
+	platz = _platz()
+	var d := platz - ort
+	var eng := INF
+	for k in range(1, (w["voraus_ms"] as Array).size() + 1): eng = minf(eng, luft(ort, gedreht, k))
+	if eng < float(w["luft"]) and eng < luft(ort, gedreht) - float(w["toleranz"]) * 0.5 and fuehrt + soll < float(w["tempo_min"]) or eng < 0.0 and not unterwegs:
+		_weiche()
+		return
+	# Jagd: liegt sein Platz vom Helden weg, läuft er nicht erst dorthin: gleich neben dem Anführer her, etwas langsamer, bis der vorbei ist
+	var hp: Vector3 = herde.spiel.held.position
+	if (jagt or anfuehrer.alarm_bis > jetzt) and not anfuehrer.flieht and d.length() < float(w["jagd_halt"]) and d.dot(Vector2(hp.x, hp.z) - ort) < 0.0:
+		los_ms = 0
+		sitzt = false
+		unterwegs = fuehrt >= float(w["tempo_min"]) and _steuere(anfuehrer.lauf_v.normalized(), fuehrt * float(w["jagd_neben"]))
+		if not unterwegs: soll = 0.0
+		return
+	if not unterwegs:
+		if d.length() < float(w["los_ab"]) or fuehrt < float(w["tempo_min"]) and genug.distance_to(platz) < float(w["los_ab"]) and d.length() < float(w["weit_ab"]):
+			los_ms = 0
+			return
+		if los_ms == 0:      # jeder geht in seinem eigenen Augenblick los; in der Jagd gleich
+			var z: Array = w["warte_ms"]
+			los_ms = jetzt + (int(z[0]) if jagt else herde.zufall_rudel.randi_range(int(z[0]), int(z[1])))
+			if sitzt: los_ms += int(w["aufsteh_ms"])
+			sitzt = false
+		if jetzt < los_ms: return
+		unterwegs = true
+		los_ms = 0
+		fort_ms = jetzt
+		fort_ort = ort
+	elif d.length() < float(w["an_ab"]) and fuehrt < float(w["tempo_min"]):
+		_steh(jetzt)
+		return
+	# kommt er bei stehendem Anführer nicht voran (andere stehen dort), bleibt er, wo er ist
+	if fort_ort.distance_to(ort) > float(w["fort_ab"]):
+		fort_ms = jetzt
+		fort_ort = ort
+	elif fuehrt < float(w["tempo_min"]) and jetzt - fort_ms > int(w["aufgeben_ms"]) * (1.0 if d.length() < float(w["weit_ab"]) else float(w["aufgeben_weit"])):
+		genug = platz
+		_steh(jetzt)
+		return
+	# er will, kommt aber nicht vom Fleck: im engen Gang fehlt ihm der Platz zum Wenden
+	if jetzt - fort_ms > int(w["eng_ms"]) and tempo < float(w["tempo_min"]) and _in_die_mitte(): return
+	# Wunsch: mit dem Anführer mit, dazu der Zug zum Platz; ist der Weg verstellt, um das Hindernis herum
+	var hoechst := maxf(float(w["tempo_ruhe" if d.length() < float(w["weit_ab"]) else "tempo_weit"]), fuehrt * remap(clampf(d.length(), float(w["los_ab"]), float(w["weit_ab"])), float(w["los_ab"]), float(w["weit_ab"]), float(w["aufholen"]), float(w["aufholen_weit"])))
+	var wunsch := anfuehrer.lauf_v + d * float(w["zug"])
+	if not _strecke_frei(ort, platz): wunsch = (_wegpunkt(platz, jetzt) - ort).normalized() * hoechst
+	var v := clampf(wunsch.length(), 0.0, hoechst)
+	if v < float(w["tempo_min"]):
+		if fuehrt >= float(w["tempo_min"]):
+			soll = v
+			return
+		v = float(w["tempo_min"])
+	if not _steuere(wunsch.normalized(), v):
+		soll = 0.0
+		if jetzt - fort_ms > int(w["eng_ms"]) and not _in_die_mitte(): _weiche()      # eingeklemmt zwischen Wand und Gefährten: rückwärts oder seitlich heraus
+
+## in Richtung r mit Tempo v, um alles herum, was in den nächsten Augenblicken im Weg ist; false: nirgends Platz
+func _steuere(r: Vector2, v: float) -> bool:
+	var w := werte()
+	var zeiten: Array = w["voraus_ms"]
+	var best := Vector2.ZERO
+	var bw := INF
+	var wo := wand(ort, gedreht)
+	var lo: Array[float] = []
+	for k in zeiten.size(): lo.append(luft(ort, gedreht, k + 1))
+	for a: float in w["winkel"]:
+		var kosten := absf(a) + (float(w["seite_treu"]) if seite_vor * a < 0.0 else 0.0)
+		if kosten >= bw: continue
+		var e := r.rotated(a)
+		var yaw := atan2(e.x, e.y)
+		# der erste Schritt und das erste Stück Drehung müssen gehen, dann die nächsten Augenblicke
+		var gut := _darf(ort + (e if weicht else achse(Leute.drehe(gedreht, yaw, float(w["probe_dreh"][0])))) * float(w["probe_schritt"]), Leute.drehe(gedreht, yaw, float(w["probe_dreh"][1])))
+		if not gut: continue
+		for k in zeiten.size():
+			var q := ort + e * v * float(zeiten[k]) / 1000.0
+			var wn := wand(q, yaw)
+			if wn < 0.0 and wn < wo: gut = false; break
+			var l := luft(q, yaw, k + 1)
+			if l < float(w["luft_plan"]) and l < lo[k] + float(w["toleranz"]): gut = false; break
+		if gut:
+			bw = kosten
+			best = e
+			seite_vor = signf(a)
+	if best == Vector2.ZERO: return false
+	richtung = best
+	soll = v
+	return true
+
+## in einem engen Gang kann er nur in der Mitte seiner Kachel wenden: quer dorthin, wenn niemand sonst im Weg ist
+func _in_die_mitte() -> bool:
+	var w := werte()
+	var m := (Vector2(kachel) + Vector2(0.5, 0.5)) * Karte.TS - ort
+	if m.length() < float(w["mitte_ab"]) or luft(ort, gedreht) < float(w["luft_plan"]): return false
+	unterwegs = true
+	weicht = true
+	sitzt = false
+	richtung = m.normalized()
+	soll = minf(float(w["tempo_ruhe"]), m.length() * float(w["zug"]) + float(w["tempo_min"]))
+	return true
+
+## der nächste freie Fleck neben dem Weg des Anführers, INF: keiner
+func _hof() -> Vector2:
+	var w := werte()
+	var gehende := _gehende()
+	var best := Vector2.INF
+	var bw := INF
+	var n := int(w["hof_richtungen"])
+	for r: float in w["hof_ringe"]:
+		if r >= bw: break
+		for i in n:
+			var e := achse(gedreht + i * TAU / n)
+			var p := ort + e * r
+			var yaw := atan2(e.x, e.y)
+			var kosten := r + float(w["hof_dreh"]) * absf(angle_difference(gedreht, yaw))
+			if kosten >= bw or wand(p, yaw) < 0.0 or not _strecke_frei(ort, p): continue
+			if luft(p, yaw) < float(w["luft"]): continue
+			if gehende.any(func(s: Streuner) -> bool: return float(weg_vor(s, p, yaw)[0]) < float(w["luft_weg"]) + float(w["hof_rand"])): continue
+			bw = kosten
+			best = p
+	return best
+
+## Platz machen: die Richtung mit der meisten Luft in den nächsten Augenblicken, auch quer
+func _weiche() -> void:
+	var w := werte()
+	var zeiten: Array = w["voraus_ms"]
+	var bl := -INF
+	var n := int(w["hof_richtungen"])
+	for i in n:
+		var e := achse(gedreht + i * TAU / n)
+		var l := INF
+		for k in zeiten.size():
+			var q := ort + e * float(w["tempo_ruhe"]) * float(zeiten[k]) / 1000.0
+			var wn := wand(q, gedreht)
+			l = minf(l, luft(q, gedreht, k + 1) if wn >= 0.0 else -1.0 + wn)
+		if l > bl: bl = l; richtung = e
+	unterwegs = true
+	weicht = true
+	sitzt = false
+	soll = float(w["tempo_ruhe"])
+
+func _steh(jetzt: int) -> void:
+	unterwegs = false
+	soll = 0.0
+	seite_vor = 0.0
+	weg_pkt.clear()
+	var dr := herde.zufall_rudel.randi_range(-1, 1)
+	blick = Gang.RICHTUNGEN[posmod(Gang.richtung_nr(gedreht) + dr, 8)]
+	geste_ab = jetzt + herde.zufall_rudel.randi_range(int(werte()["geste_ms"][0]), int(werte()["geste_ms"][1]))
+
+func _wegpunkt(p: Vector2, jetzt: int) -> Vector2:
+	if weg_pkt.is_empty() or jetzt >= weg_ms:
+		weg_ms = jetzt + int(werte()["weg_neu_ms"])
+		weg_pkt = herde.weg_rudel(kachel, karte.pos_kachel(Vector3(p.x, 0.0, p.y)), nah)
+	for i in range(mini(weg_pkt.size() - 1, int(werte()["weg_voraus"])), 0, -1):
+		var q := karte.kachel_pos(weg_pkt[i])
+		if _strecke_frei(ort, Vector2(q.x, q.z)): return Vector2(q.x, q.z)
+	var e := karte.kachel_pos(kachel)
+	return Vector2(e.x, e.z)
+
+func _ruhe(jetzt: int) -> void:
+	if anfuehrer.alarm_bis > jetzt or jagt:      # der Anführer hat den Helden bemerkt: sie schauen mit hin
+		sitzt = false
+		var h: Vector3 = herde.spiel.held.position - position
+		blick = Gang.RICHTUNGEN[Gang.richtung_nr(atan2(h.x, h.z))]
+		return
+	verweilen_bis = maxi(anfuehrer.verweilen_bis, jetzt + int(werte()["verweilen_ms"]))
+	verweile(jetzt, herde.zufall_rudel)
+
+## Je Bild (spiel.gd): Er folgt frei und pendelt am Rand der Sicht oft über die Kachelgrenze; ein eben Gesehener bleibt kurz stehen
+func zeige(in_sicht: bool, jetzt: int) -> void:
+	if not wach: sicht_bis = 0
+	elif in_sicht: sicht_bis = jetzt + int(werte()["sicht_halten_ms"])
+	visible = wach and (in_sicht or jetzt < sicht_bis)
+
+## Bewegung zum Bild: Gehen oder Rennen im Takt des Tempos, Tritte beim Wenden, sonst Stehen, Sitzen, Ruhegesten
+func _bild(jetzt: int, v: float, held_pos: Vector3) -> void:
+	if figur == null or figur.anim == null: return
+	var sicht := is_visible_in_tree()
+	figur.process_mode = Node.PROCESS_MODE_INHERIT if sicht else Node.PROCESS_MODE_DISABLED      # ungesehen läuft nur der Weg weiter
+	if not sicht: return
+	if figur.kampfort is Stub: figur.kampfort.hoerer = held_pos
+	_ruhelaut(jetzt)
+	if not figur.weg.has("Gehen"): return
+	var w := werte()
+	var a: String = figur.anim.current_animation
+	if v >= float(w["gehen_ab"]) or (not unterwegs and tritt_dreht) or (unterwegs and tempo > 0.0):
+		var g: float = figur._mps("Gehen")
+		rennt = figur.weg.has("Rennen") and v > g * float(w["rennen_bis" if rennt else "rennen_ab"])
+		var nm := "Rennen" if rennt else "Gehen"
+		if a != nm:
+			figur._play(nm, float(w["blende_s"]))
+			if a != "Gehen" and a != "Rennen": figur.anim.seek(herde.zufall_rudel.randf() * figur.anim.current_animation_length)   # C3: nicht im Gleichschritt
+		figur.anim.speed_scale = clampf(v / maxf(figur._mps(nm), 0.05), TRITT_TEMPO, float(w["takt_hoechst"]))
+		return
+	rennt = false
+	var gr := _grund()
+	var ruht: bool = a in RUHE_KARTE.get(art, []) + SITZ_KARTE.get(art, []) + ["Lefzen", "Scharren", "ScharrenR"] + Figur.RUHE_GESTEN
+	if a != gr and not ruht: figur._play(gr, GESTE_BLENDE if gr == "Hocke" or a == "Hocke" else float(w["blende_s"]))
+	figur.anim.speed_scale = 1.0
