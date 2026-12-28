@@ -2126,7 +2126,7 @@ def main():
     vz = os.path.join(DOCS, "KOSTEN-GEBUCHT.tsv")
     for l in lesen(vz).splitlines():
         k = l.split("\t")
-        if len(k) == 2: gebucht[k[0]] = float(k[1])
+        if len(k) >= 2: gebucht[k[0]] = float(k[1].replace(",", "."))
     for s in alle.values():
         k = s.get("external_metadata", {}).get("usage", {}).get("cost_usd")
         if not k or z(s["updated_at"]).astimezone(BERLIN).date() != JETZT.date(): continue
@@ -2827,15 +2827,13 @@ def warnen(ausgabe, neue, bekannt, rolle, zeit, grund):
 def kosten_addieren(nr, usd, sid=None):
     if sid:
         vz = os.path.join(DOCS, "KOSTEN-GEBUCHT.tsv")
-        alt = {}
-        if os.path.exists(vz):
-            for l in lesen(vz).splitlines():
-                k = l.split("\t")
-                if len(k) == 2: alt[k[0]] = float(k[1])
-        diff = round(usd - alt.get(sid, 0.0), 2)
+        L = [l.split("\t") for l in lesen(vz).splitlines()] if os.path.exists(vz) else []
+        z = next((k for k in L if k[0] == sid and len(k) > 1), None)  # Spalten dahinter (Bereich, Tage) und alle anderen Zeilen bleiben
+        diff = round(usd - (float(z[1].replace(",", ".")) if z else 0.0), 2)
         if diff <= 0: print("Kosten %s: %.2f $ für %s schon gebucht, nichts zu tun (mehrere Vorgänge einer Sitzung: eine Kommaliste in einem Aufruf, 379)" % (nr, usd, sid)); return
-        alt[sid] = usd
-        open(vz, "w", encoding="utf-8").write("".join("%s\t%.2f\n" % kv for kv in sorted(alt.items())))
+        if z: z[1] = "%.2f" % usd
+        else: L.append([sid, "%.2f" % usd])
+        open(vz, "w", encoding="utf-8", newline="\n").write("".join("\t".join(k) + "\n" for k in L))
         usd = diff
     ziele = [x.strip() for x in nr.split(",") if x.strip()]
     if len(ziele) > 1:  # 197: Kosten auf mehrere Vorgänge zu gleichen Teilen
