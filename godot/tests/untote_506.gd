@@ -196,8 +196,8 @@ func _sonder(kf, art: String) -> void:
 			elf += int(held.status.has("STUN"))
 		held.hero["race"] = rasse
 		held.status.erase("STUN")
-		if lahm < 10 or elf > 0:
-			_fehler("Lähmung: %d/100 betäubt (erwartet einige), Elf %d/50 (erwartet 0)" % [lahm, elf])
+		if lahm < 10 or elf < 5:     # Chef 28.12.: der Grabhund lähmt auch den Elfen
+			_fehler("Lähmung: %d/100 betäubt (erwartet einige), Elf %d/50 (erwartet einige)" % [lahm, elf])
 		print("Untote 506 Lähmung: %d/100 betäubt, Elf %d/50" % [lahm, elf])
 
 
