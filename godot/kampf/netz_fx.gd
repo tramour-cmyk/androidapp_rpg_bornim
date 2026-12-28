@@ -439,6 +439,14 @@ func _pick_miss_point(reg: Dictionary) -> Vector3:
 	var best_score: float = -INF
 	var best_hard_ok: bool = false
 	var d_on: float = _cam_depth(cam, tg_p)
+	var d_sp: float = _cam_depth(cam, sp_p)
+	var tg_screen: Vector2 = cam.unproject_position(tg_p) if cam != null else Vector2(-9999.0, -9999.0)
+	var tg_head_screen: Vector2 = cam.unproject_position(tg_p + Vector3.UP * _target_h()) if cam != null else Vector2(-9999.0, -9999.0)
+	var hero_min_x: float = minf(tg_screen.x, tg_head_screen.x) - sr.size.x * 0.06
+	var hero_max_x: float = maxf(tg_screen.x, tg_head_screen.x) + sr.size.x * 0.06
+	var hero_min_y: float = minf(tg_screen.y, tg_head_screen.y) - sr.size.y * 0.04
+	var hero_max_y: float = maxf(tg_screen.y, tg_head_screen.y)
+	var d_mid: float = (d_on + d_sp) * UNIT_HALF
 	for back_v: Variant in backs:
 		for lat_v: Variant in lats:
 			var q: Vector3 = tg_p - dir * float(back_v) + side * float(lat_v)
@@ -470,6 +478,10 @@ func _pick_miss_point(reg: Dictionary) -> Vector3:
 				if sq.y < sr.position.y + sr.size.y * top_min or sq.y > sr.position.y + sr.size.y * bot_max:
 					hard_ok = false
 					ui_pen += 5.0
+				# Nicht hinter dem Heldenkoerper verstecken
+				if _cam_depth(cam, q) > d_on and sq.x >= hero_min_x and sq.x <= hero_max_x and sq.y >= hero_min_y and sq.y <= hero_max_y:
+					hard_ok = false
+					ui_pen += 8.0
 				for rim_i: int in 9:
 					var rp: Vector3 = q
 					if rim_i > 0:
@@ -482,7 +494,7 @@ func _pick_miss_point(reg: Dictionary) -> Vector3:
 							hard_ok = false
 							ui_pen += 10.0
 							break
-			var score: float = minf(clear, clear_max) - maxf(_cam_depth(cam, q) - d_on, UNIT_ZERO) * depth_pen - absf(float(lat_v)) * lat_pen - absf(tg_dist - ideal_dist) * dist_pen - src_pen - ui_pen
+			var score: float = minf(clear, clear_max) - maxf(d_mid - _cam_depth(cam, q), UNIT_ZERO) * depth_pen - absf(float(lat_v)) * lat_pen - absf(tg_dist - ideal_dist) * dist_pen - src_pen - ui_pen
 			if (hard_ok and not best_hard_ok) or (hard_ok == best_hard_ok and score > best_score):
 				best_hard_ok = hard_ok
 				best_score = score
