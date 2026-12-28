@@ -39,16 +39,6 @@
 		5,
 		0
 	],
-	"DWARF_M/Zauberlehrling|Stehen": [
-		0,
-		4,
-		0
-	],
-	"DWARF_M/Zauberlehrling|Stehen+Schild": [
-		0,
-		4,
-		0
-	],
 	"DWARF_W/Jägerkind|Gehen": [
 		0,
 		174,
@@ -82,21 +72,6 @@
 	"DWARF_W/Jägerkind|Stehen+Schild": [
 		0,
 		171,
-		0
-	],
-	"DWARF_W/Zauberlehrling|Hieb": [
-		2,
-		7,
-		0
-	],
-	"DWARF_W/Zauberlehrling|Stehen": [
-		3,
-		11,
-		0
-	],
-	"DWARF_W/Zauberlehrling|Stehen+Schild": [
-		3,
-		11,
 		0
 	],
 	"ELF_M/Jägerkind|Gehen": [
@@ -189,21 +164,6 @@
 		3,
 		0
 	],
-	"ELF_M/Zauberlehrling|Hieb": [
-		0,
-		1,
-		0
-	],
-	"ELF_M/Zauberlehrling|Stehen": [
-		0,
-		2,
-		0
-	],
-	"ELF_M/Zauberlehrling|Stehen+Schild": [
-		0,
-		2,
-		0
-	],
 	"ELF_W/Jägerkind|Gehen": [
 		0,
 		161,
@@ -262,21 +222,6 @@
 	"ELF_W/Klosterschüler|Stehen+Schild": [
 		6,
 		9,
-		0
-	],
-	"ELF_W/Zauberlehrling|Hieb": [
-		0,
-		6,
-		0
-	],
-	"ELF_W/Zauberlehrling|Stehen": [
-		0,
-		11,
-		0
-	],
-	"ELF_W/Zauberlehrling|Stehen+Schild": [
-		0,
-		11,
 		0
 	],
 	"HALFLING_M/Jägerkind|Gehen": [
@@ -366,17 +311,7 @@
 	],
 	"HALFLING_W/Zauberlehrling|Hieb": [
 		0,
-		3,
-		0
-	],
-	"HALFLING_W/Zauberlehrling|Stehen": [
-		0,
-		4,
-		0
-	],
-	"HALFLING_W/Zauberlehrling|Stehen+Schild": [
-		0,
-		4,
+		2,
 		0
 	],
 	"HALF_ORC_M/Wanderer|Gehen": [
@@ -432,16 +367,6 @@
 	"HALF_ORC_W/Klosterschüler|Rennen": [
 		0,
 		6,
-		0
-	],
-	"HALF_ORC_W/Zauberlehrling|Stehen": [
-		0,
-		5,
-		0
-	],
-	"HALF_ORC_W/Zauberlehrling|Stehen+Schild": [
-		0,
-		5,
 		0
 	],
 	"HUMAN_M/Jägerkind|Gehen": [
@@ -504,21 +429,6 @@
 		1,
 		0
 	],
-	"HUMAN_M/Zauberlehrling|Hieb": [
-		0,
-		2,
-		0
-	],
-	"HUMAN_M/Zauberlehrling|Stehen": [
-		0,
-		5,
-		0
-	],
-	"HUMAN_M/Zauberlehrling|Stehen+Schild": [
-		0,
-		5,
-		0
-	],
 	"HUMAN_W/Jägerkind|Gehen": [
 		0,
 		18,
@@ -577,21 +487,6 @@
 	"HUMAN_W/Klosterschüler|Stehen+Schild": [
 		4,
 		8,
-		0
-	],
-	"HUMAN_W/Zauberlehrling|Hieb": [
-		0,
-		9,
-		0
-	],
-	"HUMAN_W/Zauberlehrling|Stehen": [
-		0,
-		19,
-		0
-	],
-	"HUMAN_W/Zauberlehrling|Stehen+Schild": [
-		0,
-		22,
 		0
 	]
 }

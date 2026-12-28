@@ -113,6 +113,13 @@ static func _feder(sk: Skeleton3D, ma: Dictionary, f: Dictionary) -> SpringBoneS
 	if be >= 0:
 		var r := sk.get_bone_global_rest(be)
 		sp.add_child(ebene(sk, "pelvis", r, Vector3(0, r.origin.y, -float(ma.get("max_hip_d", 0.0)) + float(f.get("becken_ebene", 0.0)) * gs), Vector3.FORWARD))
+		# Robe (Lösung 5b von Gemini, Bello 28.12.): der Glockensaum stellt im Stand weiter nach hinten aus als die Hüfte. Zweite
+		# Sperrfläche nur für Körper mit gemessener Rocktiefe (masse.rock_d, tools/blender348/v3/umhang_rock.sh): hinter allen
+		# Ecken des Rocks im Stand, schräg vom Becken hinunter zum Saum
+		if ma.has("rock_d"):
+			var rd: Array = ma["rock_d"]   # [Tiefe auf Beckenhöhe, Tiefe auf Saumhöhe]
+			var n := Vector3(0, float(rd[1]) - float(rd[0]), float(ma.get("z_bottom", 0.0)) - r.origin.y).normalized()
+			sp.add_child(ebene(sk, "pelvis", r, Vector3(0, r.origin.y, -float(rd[0])) + n * float((f.get("rock", {}) as Dictionary).get("luft", 0.0)) * gs, n))
 	var wu := sk.find_bone("root")
 	if wu >= 0: sp.add_child(ebene(sk, "root", sk.get_bone_global_rest(wu), Vector3(0, float(f.get("boden", 0.0)), 0), Vector3.UP))
 	sp.setting_count = KETTEN.size()

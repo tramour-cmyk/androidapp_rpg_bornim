@@ -1,5 +1,5 @@
 {
- "_quelle": "Rücken-Umhang des Helden (skripte/umhang.gd; Vorarbeit Gemini 552 vom 24.12., Einbau Bello 28.12.). masse: je Tracht des Helden (held-klassen.json trachten), gemessen beim Bau des Netzes (tools/blender348/v3/umhang_552.py, nicht von Hand ändern). feder: SpringBoneSimulator3D (steife, daempfung, schwere und radius mal Körpermaß gs; kapseln: [Knochen, Radius m, Maß des Radius, Höhe mal Rumpf, Versatz y mal Rumpf, Versatz x in Hüftbreiten]; bezug: Maße des Menschen, auf die sich die Kapseln beziehen; becken_ebene: Sperrebene so weit vor der hintersten Hüfte; boden: Sperrebene über dem Boden; ende: Länge des letzten Glieds in Gliedlängen). fall: Ausgleich der Vorneigung im Stehen (Grad; aufrecht von-bis blendet bei Sturz aus). schild: nur mit Umhang hängt der Rückenschild am Brustwirbel mit dieser Luft auf dem Tuch (Bello 24.12., 14:17; ohne Umhang unverändert werte.json rueckenschild, spine_02), ebene_vor: Sperrebene so weit vor dem Brett, neigung: Grad, um die sich das Brett um seine Mitte zum Nacken neigt, bevor es heranrückt (drehteller_499: oben sonst 6,5 cm vom Rücken). stoff: Bild (daten/<bild>.bild), Tönung des Kragens, Farbe der Spangen (matte Bronze).",
+ "_quelle": "Rücken-Umhang des Helden (skripte/umhang.gd; Vorarbeit Gemini 552 vom 24.12., Einbau Bello 28.12.). masse: je Tracht des Helden (held-klassen.json trachten), gemessen beim Bau des Netzes (tools/blender348/v3/umhang_552.py, nicht von Hand ändern). feder: SpringBoneSimulator3D (steife, daempfung, schwere und radius mal Körpermaß gs; kapseln: [Knochen, Radius m, Maß des Radius, Höhe mal Rumpf, Versatz y mal Rumpf, Versatz x in Hüftbreiten]; bezug: Maße des Menschen, auf die sich die Kapseln beziehen; becken_ebene: Sperrebene so weit vor der hintersten Hüfte; boden: Sperrebene über dem Boden; ende: Länge des letzten Glieds in Gliedlängen). rock: zweite Sperrfläche nur für die Trachten mit diesen Namensteilen (Robe: der Glockensaum stellt im Stand nach hinten aus), hinter allen Ecken des Rocks, masse.rock_d = [Tiefe auf Beckenhöhe, Tiefe auf Saumhöhe] (gemessen im Stand, tools/blender348/v3/umhang_rock.sh; ab und unter: Messbereich unter dem Becken und unter dem Saum in Rumpflängen, bilder: Bilder von „Stehen“, luft: Abstand mal gs). fall: Ausgleich der Vorneigung im Stehen (Grad; aufrecht von-bis blendet bei Sturz aus). schild: nur mit Umhang hängt der Rückenschild am Brustwirbel mit dieser Luft auf dem Tuch (Bello 24.12., 14:17; ohne Umhang unverändert werte.json rueckenschild, spine_02), ebene_vor: Sperrebene so weit vor dem Brett, neigung: Grad, um die sich das Brett um seine Mitte zum Nacken neigt, bevor es heranrückt (drehteller_499: oben sonst 6,5 cm vom Rücken). stoff: Bild (daten/<bild>.bild), Tönung des Kragens, Farbe der Spangen (matte Bronze).",
  "feder": {
   "steife": 0.82,
   "daempfung": 0.5,
@@ -101,7 +101,16 @@
     0.0,
     0.45
    ]
-  ]
+  ],
+  "rock": {
+   "trachten": [
+    "ROBE"
+   ],
+   "ab": 0.1,
+   "unter": 0.05,
+   "bilder": 8,
+   "luft": 0.01
+  }
  },
  "fall": {
   "anteil": 0.85,
@@ -248,7 +257,11 @@
    "w_s": 1.0627,
    "z_bottom": 0.2944,
    "z_clamp": 0.8991,
-   "z_top": 1.0168
+   "z_top": 1.0168,
+   "rock_d": [
+    0.3199,
+    0.395
+   ]
   },
   "DWARF_ROBE_W": {
    "gs": 0.8971,
@@ -265,7 +278,11 @@
    "w_s": 0.8413,
    "z_bottom": 0.272,
    "z_clamp": 0.8466,
-   "z_top": 0.9543
+   "z_top": 0.9543,
+   "rock_d": [
+    0.3018,
+    0.3774
+   ]
   },
   "DWARF_WACHE_M": {
    "gs": 1.0519,
@@ -418,7 +435,11 @@
    "w_s": 0.8444,
    "z_bottom": 0.5222,
    "z_clamp": 1.3163,
-   "z_top": 1.4184
+   "z_top": 1.4184,
+   "rock_d": [
+    0.1696,
+    0.3228
+   ]
   },
   "ELF_ROBE_W": {
    "gs": 0.7315,
@@ -435,7 +456,11 @@
    "w_s": 0.6349,
    "z_bottom": 0.4939,
    "z_clamp": 1.2345,
-   "z_top": 1.3281
+   "z_top": 1.3281,
+   "rock_d": [
+    0.1638,
+    0.2958
+   ]
   },
   "ELF_WACHE_M": {
    "gs": 0.8738,
@@ -588,7 +613,11 @@
    "w_s": 0.5863,
    "z_bottom": 0.2978,
    "z_clamp": 0.7543,
-   "z_top": 0.8212
+   "z_top": 0.8212,
+   "rock_d": [
+    0.1384,
+    0.2311
+   ]
   },
   "HALFLING_ROBE_W": {
    "gs": 0.68,
@@ -605,7 +634,11 @@
    "w_s": 0.4405,
    "z_bottom": 0.2776,
    "z_clamp": 0.7073,
-   "z_top": 0.7689
+   "z_top": 0.7689,
+   "rock_d": [
+    0.1521,
+    0.215
+   ]
   },
   "HALFLING_WACHE_M": {
    "gs": 0.68,
@@ -758,7 +791,11 @@
    "w_s": 1.1933,
    "z_bottom": 0.556,
    "z_clamp": 1.4138,
-   "z_top": 1.53
+   "z_top": 1.53,
+   "rock_d": [
+    0.2262,
+    0.4105
+   ]
   },
   "HALF_ORC_ROBE_W": {
    "gs": 0.9446,
@@ -775,7 +812,11 @@
    "w_s": 0.9422,
    "z_bottom": 0.5207,
    "z_clamp": 1.3227,
-   "z_top": 1.4297
+   "z_top": 1.4297,
+   "rock_d": [
+    0.2207,
+    0.3787
+   ]
   },
   "HALF_ORC_WACHE_M": {
    "gs": 1.1106,
@@ -894,7 +935,11 @@
    "w_s": 1.0,
    "z_bottom": 0.5316,
    "z_clamp": 1.3659,
-   "z_top": 1.4789
+   "z_top": 1.4789,
+   "rock_d": [
+    0.2068,
+    0.3673
+   ]
   },
   "ROBE_W": {
    "gs": 0.879,
@@ -911,7 +956,11 @@
    "w_s": 0.79,
    "z_bottom": 0.524,
    "z_clamp": 1.3438,
-   "z_top": 1.4532
+   "z_top": 1.4532,
+   "rock_d": [
+    0.2052,
+    0.3603
+   ]
   },
   "WACHE_M": {
    "gs": 1.0,

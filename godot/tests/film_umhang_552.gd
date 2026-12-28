@@ -4,6 +4,7 @@ const Mars = preload("res://regeln/mars.gd")
 # Spiel, Hochformat. Der Held (Wachsoldat mit Umhang) geht im Wald an, rennt, wendet, bleibt stehen; dann ein Kampf gegen das Rudel
 # (spiel.kampf_im_wald, Kampfort und Kamera des Spiels), er schlägt zu (Figur.strike, das Ziel hurt, wie kampfort.gd bei einem Angriff).
 # Umgebung: SCHILD=0 ohne Schild (Vorgabe: Startausrüstung, Schild auf dem Rücken), OHNE=1 ohne Umhang (Vergleich), VOLK, G (m/w),
+#   HERKUNFT (Vorgabe Wachsoldat), SCHWERT=1 Langschwert in die Hand, KURZ=1 kurze Fassung,
 #   NUR=welt|kampf, GEGNER (Vorgabe RUDEL), UHR (Minuten, Vorgabe 600), BILDER=<ordner>: Einzelbilder an den Marken
 # Zum Schneiden druckt er „FILM552 <Marke> Bild n“ (Bild = Bild des Films).
 # Aufruf im Ordner godot, mit Kaufmodellen:
@@ -32,21 +33,24 @@ func _lauf() -> void:
 	var volk := OS.get_environment("VOLK") if OS.get_environment("VOLK") != "" else "HUMAN"
 	var g := OS.get_environment("G") if OS.get_environment("G") != "" else "m"
 	var nur := OS.get_environment("NUR")
+	var hk := OS.get_environment("HERKUNFT") if OS.get_environment("HERKUNFT") != "" else "Wachsoldat"
+	var kurz := OS.get_environment("KURZ") != ""   # KURZ=1: nur angehen und rennen, ein Hieb (drei Helden in einem Film)
 	var spiel = load("res://spiel.tscn").instantiate()
 	root.add_child(spiel)
 	for i in 5: await process_frame
 	spiel.zustand.minuten = int(OS.get_environment("UHR")) if OS.get_environment("UHR") != "" else 600
 	spiel.betrete("forest", Vector2i(12, 25), "LEFT")
-	var b := BrsHeld.neu(String(HeldFigur.VOLK_MODELL.find_key(volk)), "Wachsoldat")
+	var b := BrsHeld.neu(String(HeldFigur.VOLK_MODELL.find_key(volk)), hk)
 	b.ausstatten()
 	if OS.get_environment("OHNE") == "": b.ausruestung["CLOAK"] = {"uid": 9001, "base": "cloak", "rarity": "COMMON", "ilvl": 1, "rolls": []}
 	if OS.get_environment("SCHILD") == "0": b.ausruestung.erase("OFF_HAND")
+	if OS.get_environment("SCHWERT") != "": b.ausruestung["MAIN_HAND"] = {"uid": 9002, "base": "longsword", "rarity": "COMMON", "ilvl": 1, "rolls": []}
 	b.name = spiel.zustand.name
 	b.leben = b.max_leben(); b.mana = b.max_mana()
 	spiel.werte = b
-	spiel.zustand.aussehen = HeldFigur.vorgabe("Wachsoldat", g, volk)
+	spiel.zustand.aussehen = HeldFigur.vorgabe(hk, g, volk)
 	var w: Dictionary = spiel.figur_wahl()
-	w["aussehen"] = HeldFigur.vorgabe("Wachsoldat", g, volk)
+	w["aussehen"] = HeldFigur.vorgabe(hk, g, volk)
 	w["volk"] = volk
 	spiel.held.neu_figur(w)
 	if spiel.herde:   # kein Überfall im Film
@@ -68,14 +72,15 @@ func _lauf() -> void:
 	if nur != "kampf":
 		await _marke("welt_steht")
 		for i in 15: await process_frame
-		await _gehe(spiel, Vector3(-1, 0, 0), false, 2.0)
+		await _gehe(spiel, Vector3(-1, 0, 0), false, 1.3 if kurz else 2.0)
 		await _marke("welt_geht")
-		await _gehe(spiel, Vector3(0, 0, -1), true, 2.0)     # von der Kamera weg, der Rücken im Bild
+		await _gehe(spiel, Vector3(0, 0, -1), true, 1.5 if kurz else 2.0)     # von der Kamera weg, der Rücken im Bild
 		await _marke("welt_rennt")
 		await _marke("welt_rennt_weg")
-		await _gehe(spiel, Vector3(0, 0, 1), true, 1.3)      # Wende: zurück, auf die Kamera zu
-		await _marke("welt_wende")
-		for i in 40: await process_frame                     # Stehenbleiben: das Tuch schwingt aus
+		if not kurz:
+			await _gehe(spiel, Vector3(0, 0, 1), true, 1.3)      # Wende: zurück, auf die Kamera zu
+			await _marke("welt_wende")
+		for i in (12 if kurz else 40): await process_frame                     # Stehenbleiben: das Tuch schwingt aus
 		await _marke("welt_steht_wieder")
 	if nur != "welt":
 		spiel.kampf_im_wald(spiel.held.kachel, OS.get_environment("GEGNER") if OS.get_environment("GEGNER") != "" else "RUDEL")
@@ -98,7 +103,8 @@ func _lauf() -> void:
 			else: seit = -1
 			if kf.mars.outcome != "ONGOING": break
 			if kf.busy or kf.playing or not kf.beats.is_empty(): continue
-			if hiebe >= 2: break
+			if kf.mars.current().side != "PARTY": continue   # erst wenn der Held am Zug ist
+			if hiebe >= (1 if kurz else 2): break
 			if hiebe == 0:
 				await _marke("kampf_steht")
 				for w2 in 20: await process_frame
