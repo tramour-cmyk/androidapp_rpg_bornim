@@ -2,7 +2,7 @@ extends "res://tests/am_zug_565.gd"
 # Wirkung-Anzeige, Tippflächen der drei Reihen unter dem Spielerkasten (Chef 26.12., Daumen auf Telegram zum Entwurf; Bello 19:35,
 # Hinweis Gemini): Kerbholz, Handlungen und Schalter sehen niedriger aus (regeln/wirkanzeige.json knopf_sicht_dp), getippt wird
 # weiter auf dem Mindestmaß (knopf_tipp_dp, DESIGN-STIL „Tippfläche mindestens 48 dp“). Probekampf (FIGHTER, FIGHTER, Wölfe,
-# Saat 7, 1080 × 2340), Held am Zug, mit der Schrift des Spielers aus der Umgebung TIPP_FAKTOR (ohne: 1,0; größte Stufe: 2,0).
+# Saat 7, 1080 × 2340), Held am Zug, mit der Schrift des Spielers aus der Umgebung TIPP_FAKTOR (ohne: 1,0; größte Stufe des Handys: 2,0, das Spiel deckelt sie bei 1,3, Chef 28.12.).
 # (1) Jede Schaltfläche der drei Reihen ist mindestens knopf_tipp_dp hoch zu tippen, und ihre Fläche nimmt den Tipp dort wirklich an.
 # (2) Die Tippflächen aufeinander folgender Reihen überlappen nicht.
 # (3) Sichtbar ist jede Schaltfläche knopf_sicht_dp hoch, höher nur, wenn ihre Schrift es verlangt.
@@ -29,6 +29,7 @@ func _lauf() -> void:
 	DisplayServer.window_set_size(Vector2i(1080, 2340))
 	root.size = Vector2i(1080, 2340)
 	var faktor := float(OS.get_environment("TIPP_FAKTOR")) if OS.get_environment("TIPP_FAKTOR") != "" else 1.0
+	faktor = Stil.schrift_vom_handy(faktor)     # Chef 28.12.: das Spiel deckelt die Schrift des Handys (werte.json „anzeige“)
 	Stil.schriftfaktor = faktor
 	Stil.SP = AktionsKnopf.DP * 1.04 * faktor
 	var p: Variant = load("res://kampf/probe.tscn").instantiate()
