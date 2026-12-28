@@ -22,6 +22,7 @@ AUSGANG_M = 2.9     # so weit freier Boden hinter dem Rechteck macht ein Randst�
 KLEIN_M2 = 0.06     # kleiner: Kleinteil (Stein, Büschel), kein Hindernis
 LUFT_M = 0.08       # so weit bleibt der Rand vor der Kulisse
 GENAU_M = 0.12      # Vereinfachung des Rands (Douglas-Peucker)
+FEUER, REQUISITE = 4, 5     # Stoffzahl der Requisiten des Höhlenlichts im Rohbild (Blau 120, 150)
 RUND = 0.75         # Fläche / Umkreisfläche ab hier: Kreis
 ORTE = ['wald:lichtung', 'wald:waldrand', 'wald:teich', 'wald:baum', 'wald:felsen', 'wald:steinkreis',
         'hoehle:eingang', 'hoehle:gang', 'hoehle:halle', 'hoehle:teich', 'hoehle:lager']
@@ -103,10 +104,19 @@ def ort(kennung, ordner, rm, hand):
     zu = steht | wasser
     hindernisse = []
     weg = np.zeros_like(zu)
-    for teil in teile(zu):
+    alle = teile(zu)
+    # Höhlenlicht (28.12.): der Steinkranz eines Feuers ist ein Hindernis, ebenso Stein, Kiste oder Pfosten samt der angelehnten Fackel
+    # (je Ort höchstens ein Feuer und eine solche Gruppe im Feld)
+    gruppen = []
+    for art in (FEUER, REQUISITE):
+        g = [t for t in alle if steht[t[0][0], t[0][1]] and np.bincount([int(stoff[y, x]) for y, x in t], minlength=6).argmax() == art]
+        alle = [t for t in alle if t not in g]
+        if g: gruppen.append(sum(g, []))
+    alle += gruppen
+    for teil in alle:
         ms = [zu_m(x, y) for y, x in teil]
         drin = all(abs(x) < bx - 0.05 and abs(y) < by - 0.05 for x, y in ms)
-        if not drin: continue
+        if not drin and not any(teil is g for g in gruppen): continue     # Requisite am Rand bleibt Hindernis, nie Wand
         for y, x in teil: weg[y, x] = True
         ist_wasser = sum(1 for y, x in teil if wasser[y, x]) > len(teil) / 2
         top = 0.0 if ist_wasser else max(float(hoch[y, x]) for y, x in teil)
@@ -115,8 +125,9 @@ def ort(kennung, ordner, rm, hand):
         r = max(math.hypot(p[0] - cx, p[1] - cy) for p in hu) + 0.5 / PPM
         hf = abs(sum(hu[i][0] * hu[(i + 1) % len(hu)][1] - hu[(i + 1) % len(hu)][0] * hu[i][1] for i in range(len(hu)))) / 2.0
         if hf < KLEIN_M2: continue
-        zahl = np.bincount([int(stoff[y, x]) for y, x in teil if steht[y, x]] or [0], minlength=4)
-        eintrag = {'name': 'wasser' if ist_wasser else ['ding', 'busch', 'stamm', 'fels'][int(np.argmax(zahl[:4]))]}
+        zahl = np.bincount([int(stoff[y, x]) for y, x in teil if steht[y, x]] or [0], minlength=6)
+        eintrag = {'name': 'wasser' if ist_wasser else ['ding', 'busch', 'stamm', 'fels', 'feuer', 'ding'][int(np.argmax(zahl[:6]))]}
+        flach = ist_wasser or eintrag['name'] == 'feuer'     # Feuer (Höhlenlicht, 28.12.): sperrt den Weg, nicht den Schuss
         if hf / (math.pi * r * r) >= RUND:
             eintrag.update(p=[round(cx, 2), round(cy, 2)], r=round(r, 2))
         else:
@@ -126,7 +137,7 @@ def ort(kennung, ordner, rm, hand):
         # darüber schießen), zum Verstecken oder Anschleichen reicht er nicht. versteck: erst ab regeln.versteck_ab_m Höhe.
         # Ob ein Schuss darüber geht, rechnet die Ebene aus hoehe (ebene.gd bahn, werte.json schuss_ueber_m). In Schritt 3 wirkt nur weg.
         hoehe_m = round(min(top, 4.0), 2)
-        eintrag.update(weg=True, schuss=not ist_wasser, deckung=not ist_wasser, versteck=not ist_wasser and hoehe_m >= VERSTECK_AB[0], hoehe=hoehe_m)
+        eintrag.update(weg=True, schuss=not flach, deckung=not flach, versteck=not flach and hoehe_m >= VERSTECK_AB[0], hoehe=hoehe_m)
         hindernisse.append(eintrag)
     rest = zu & ~weg
     # Rand: Strahlen aus der Mitte

@@ -1646,6 +1646,80 @@ func treffer_vorschau(f: RefCounted, t: RefCounted, tun: String, von := Vector2.
 	return {"chance": roundi(chance * 100.0), "deckung": not d.is_empty() and (bool(d["voll"]) or float(d["punkte"]) > 0.0)}
 
 
+## Aussicht jedes Angriffs vor dem Bestätigen (Bello 28.12., 14:47), als stünde [f] auf [von]: je Ziel {"id", "chancen": Prozent je
+## Wurf, "deckung"}; leer, wenn [tun] nicht angreift. Die Zuschläge kommen aus denselben Funktionen wie beim Wurf: Waffe und Funkenpfeil
+## aus treff_bonus, die übrigen Zauber und Kampfhandlungen aus mars.gd (zauber_bonus, waffe_bonus, handlung_mod). Nur für die Anzeige:
+## ändert nichts, würfelt nicht; der Vorschlag rechnet weiter mit treffer_vorschau
+func aussicht(f: RefCounted, t: RefCounted, tun: String, von := Vector2.INF) -> Array:
+	if t == null or t.side == f.side:
+		return []
+	if tun == WURF:     # ein Wurfmittel trifft immer (Mars._throw)
+		return [{"id": t.id, "chancen": [100], "deckung": false}]
+	var kerben_schlag: bool = tun == WAFFE or tun == "Z_FUNKEN"     # held_schlag; alles andere würfelt mars.gd
+	var zauber: Dictionary = BrsKampf.w()["zauber"].get(String(m.ZAUBER.get(tun, "")), {})
+	var mod: Dictionary = m.handlung_mod(tun, m._hw(tun))
+	if not kerben_schlag and not zauber.has("schaden") and mod.is_empty():
+		return []
+	var aus := []
+	for z: RefCounted in m.getroffene(tun, t):
+		var fert := ""
+		var bonus := 0.0
+		var bleibt := 1.0
+		if kerben_schlag:
+			var tb := treff_bonus(f, z, tun)
+			fert = String(tb[0])
+			bonus = float(tb[1])
+		elif zauber.has("schaden"):
+			fert = String(zauber["schule"])
+			bonus = m.zauber_bonus(f, m._row_mode(f, z, false))
+		else:
+			var blatt: Dictionary = f.weapon() if f.weapon() != null else f.hero.main
+			fert = BrsKampf.waffe_held(f.b, blatt, f.zweite())
+			var wd: Dictionary = BrsKampf.w()["waffen"].get(fert, BrsKampf.w()["waffen"]["Faustkampf"])
+			bonus = m.waffe_bonus(f, m._row_mode(f, z, true), wd, mod)
+			if m.flattert_vor(z, blatt):
+				bleibt -= float(m.FLUTTER)
+		if f.beistand == 1:     # Beistand zählt zu Beginn des Zugs herunter (Mars._haltungen_enden): in der letzten Runde hilft er nicht mehr
+			bonus -= m._beistand(f)
+		var lage: Array = _lage_nach(f, z, von)
+		var d: Dictionary = lage[1]
+		var chancen := []
+		for i: int in m.wuerfe_von(tun):
+			if i == 1 and not mod.is_empty():
+				bonus -= f.naechster     # Finte und Ruhige Hand gelten nur für den ersten Wurf
+			var c := Brs.trefferchance(float(f.b.fert.get(fert, 0)), float(z.b.abwehr), bonus + float(lage[0])) * bleibt
+			chancen.append(0 if bool(d.get("voll", false)) else roundi(c * 100.0))
+		aus.append({"id": z.id, "chancen": chancen, "deckung": not d.is_empty() and (bool(d["voll"]) or float(d["punkte"]) > 0.0)})
+	return aus
+
+
+## Größe und Deckung von [t] für [f] auf [von] (ebene.gd treffer_lage), nachdem er gegangen ist: der Gegner dreht sich dabei zu ihm
+## (ebene.gd _zuwenden), und quer ist er breiter als von vorn. Der Blick steht danach wieder wie zuvor
+func _lage_nach(f: RefCounted, t: RefCounted, von: Vector2) -> Array:
+	if not m._ebene_an():
+		return [0.0, {}]
+	var e: RefCounted = m._ebene()
+	if von == Vector2.INF:
+		return e.treffer_lage(f, t)
+	e._faden_schutz.lock()
+	e._sync()
+	var g: RefCounted = e.finde(t.id)
+	var alt: float = g.blick if g != null else 0.0
+	if g != null:
+		var gemerkt: Dictionary = e._letztes_ziel.duplicate()
+		var zu: Variant = e.zuwende_ziel(g)
+		e._letztes_ziel = gemerkt     # die Vorschau merkt sich nichts
+		if zu == null or zu.id == f.id:
+			g.blick = (von - g.p).angle()
+	var lage: Array = e.treffer_lage(f, t, von)
+	g = e.finde(t.id)
+	if g != null:
+		g.blick = alt
+		e._sync()
+	e._faden_schutz.unlock()
+	return lage
+
+
 ## Schlag des Helden mit [tun] (Waffe oder Funkenpfeil) wie glut2.py held_schlag: Treffer gegen die Abwehr, Schaden mal Schwäche
 ## und [faktor] (Vertiefen, Antwort), nach der Rüstung; Antworten nie kritisch und ohne Ungunst des Flatterns (Regel 7)
 func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := false) -> bool:
