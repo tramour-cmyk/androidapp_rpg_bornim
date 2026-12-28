@@ -491,6 +491,7 @@ func setze_sitzen() -> void:
 	var b := sk.find_bone("pelvis") if sk else -1
 	if b < 0: return
 	sitzt = st
+	leib = float(st.get("leib_cm", LEIB * 100.0)) / 100.0   # 28.12.: er weicht nicht; so nah kommt der Held seiner Mitte (held.gd stehplatz)
 	anim.get_animation("Sitzen").loop_mode = Animation.LOOP_LINEAR
 	anim.play("Sitzen")
 	anim.seek(zufall.randf() * anim.get_animation("Sitzen").length, true)

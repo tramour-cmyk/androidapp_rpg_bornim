@@ -193,7 +193,7 @@ In der Nacht, in der du im Gasthaus von Bornim schläfst, überfallen Goblins de
 
 Chroniken von Bornim ist ein Fantasy-Rollenspiel in Kapiteln, düster und für Erwachsene erzählt. Wölfe jagen im Rudel, im hohen Gras wartet der Hinterhalt, und im Wald bleibt man besser auf dem Weg. Licht kommt von Fackeln, Fenstern und Feuern; man hört, was da ist: Wind, Schritte, das Dorf bei der Arbeit.
 
-Du wirst, was du tust. Es gibt keine Klassen. Deine Fertigkeiten wachsen, wenn du sie benutzt, und wer sie übt, den spricht ein Lehrmeister an.
+Du wirst, was du tust. Es gibt keine Klassen. Deine Fertigkeiten wachsen, wenn du sie benutzt, und wer sie übt, dem bietet ein Lehrmeister seinen Pfad an.
 
 Gekämpft wird Zug um Zug auf einem Kampfplatz mit Deckung, Abstand und Vorschau. Jeder Zug ist eine Wahl, und das Tempo stellst du selbst ein. Wie viel Blut du siehst, auch.
 
@@ -211,7 +211,7 @@ On the night you sleep at the inn of Bornim, goblins raid the temple. They carry
 
 Chronicles of Bornim is a fantasy role-playing game told in chapters, dark and written for adults. Wolves hunt in packs, an ambush waits in the tall grass, and in the woods you would do well to stay on the path. Light comes from torches, windows and fires; you hear what is there: wind, footsteps, the village at work.
 
-You become what you do. There are no classes. Your skills grow as you use them. Practice them, and a mentor will seek you out.
+You become what you do. There are no classes. Your skills grow as you use them. Practice them, and a mentor will offer you a path.
 
 Battles are fought turn by turn on a battlefield with cover, distance and a preview. Every turn is a choice. You set the pace. You also decide how much blood you see.
 

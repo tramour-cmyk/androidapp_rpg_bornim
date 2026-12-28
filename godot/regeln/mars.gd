@@ -167,7 +167,7 @@ const STATUS := {
 const STATUS_DESC := {
 	"POISON": ["Schaden zu Beginn jeder Runde. Abwehr mit Zähigkeit.", "Damage at the start of each round. Resisted with Toughness."],     # [870.14.zustand.*]
 	"BURN": ["Starker Schaden zu Beginn jeder Runde.", "Heavy damage at the start of each round."],
-	"BLEED": ["Schaden jede Runde, Heilung nur halb so stark.", "Damage each round; healing is halved."],
+	"BLEED": ["Schaden jede Runde.", "Damage each round."],
 	"STUN": ["Setzt die nächste Runde aus.", "Loses the next turn."],
 	"SLOW": ["Trifft schlechter und weicht schlechter aus.", "Hits less often and dodges less well."],
 	"WEAK": ["Trifft schlechter und macht weniger Schaden.", "Hits less often and deals less damage."],

@@ -1119,6 +1119,16 @@ func _target_label(f) -> String:
 	return "%s  %d/%d" % [f.name(lang), maxi(0, hp), f.max_hp]
 
 
+## Ziele für Zauber und Kampfhandlung [skill]: der Flammenfächer trifft die vordere Reihe, solange dort einer steht (mars.gd
+## _brs_wirke „Z_FAECHER“); so lange steht die hintere nicht zur Wahl. Bei der Glutkugel zählt die Wahl
+func _zauberziele(f: Variant, skill: String) -> Array:
+	var ziele: Array = kampfort.mars.aim_at(f, skill)
+	if skill != "Z_FAECHER":
+		return ziele
+	var vorn := ziele.filter(func(x: Variant) -> bool: return x.place.x == Mars.FRONT)
+	return ziele if vorn.is_empty() else vorn
+
+
 ## 785.11 (alt SkirmishScreen.kt 886–891 aimed): wen der Spieler gerade wählen kann, beim Angriff, beim Zauber- und Fähigkeitsziel,
 ## beim Trank und beim Wurf; sonst leer
 func _waehlbare(current: Variant) -> Array:
@@ -1129,7 +1139,7 @@ func _waehlbare(current: Variant) -> Array:
 		"target":
 			return m.targets(current)
 		"skill_at":
-			return m.aim_at(current, pick_arg)
+			return _zauberziele(current, pick_arg)
 		"throw_at":
 			return m.throw_targets(pick_arg)
 		"drink_at":
@@ -1331,7 +1341,7 @@ func _build_orders() -> void:
 					extra += " · %d/%d" % [m.wund_rest(f), Mars.wund_je_kampf()]
 				var skill: String = s
 				items.append(_button([sk.de, sk.en][lang] + extra, m.blocked(f, s) == null, func():
-					var reach: Array = m.aim_at(f, skill)
+					var reach: Array = _zauberziele(f, skill)
 					if Mars.ziel_von(skill) == "SELF":
 						_handlung(f, ["use", skill, f.id], [sk.de, sk.en][lang])
 					elif reach.size() == 1:
@@ -1342,7 +1352,7 @@ func _build_orders() -> void:
 			_choices(items)
 		"skill_at":
 			var items := []
-			for tg in m.aim_at(f, pick_arg):
+			for tg in _zauberziele(f, pick_arg):
 				var row := ""
 				if Mars.ziel_von(pick_arg) == "ROW":
 					row = t("Reihe vorn: ", "Front row: ") if tg.place.x == Mars.FRONT else t("Reihe hinten: ", "Back row: ")
@@ -1912,7 +1922,8 @@ func scene_tip(p: Vector2) -> String:
 		return _status_tip(p)
 	for id in sign_of:
 		if (sign_of[id] as Rect2).grow(6 * dp).has_point(p) and k.shown.intents.has(id):
-			var tx = Tips.INTENTS.get(String(k.shown.intents[id][0].id))
+			var ansage: Dictionary = k.shown.intents[id][0]
+			var tx = Tips.INTENTS.get(String(ansage.get("tipp", ansage.id)))
 			if tx != null:
 				if tx[0] is Array:     # mehrere Fassungen ([de, en]-Paare): eine zufällig (Chef 15.12., 10:36 „Varianz“)
 					tx = (tx as Array).pick_random()

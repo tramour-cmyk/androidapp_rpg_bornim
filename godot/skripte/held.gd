@@ -221,8 +221,19 @@ func _sammelt(moving: bool) -> bool:
 		return false
 	return true
 
+# 28.12. (neuer Spieler kam vom Startplatz der Schenke per Tippen nicht an Borin vorbei): wo der Held auf Kachel t geht und steht. Sonst die
+# Mitte; auf der Kachel eines Sitzenden (leute.json „sitzt“, er weicht nicht) um weg_cm hinter seinen Rücken gerückt
+func stehplatz(t: Vector2i) -> Vector3:
+	var p := karte.kachel_pos(t)
+	for n: Dictionary in karte.daten.get("leute", []):
+		if int(n["x"]) != t.x or int(n["y"]) != t.y: continue
+		var st: Dictionary = HeldFigur.person_daten(String(n["id"])).get("sitzt", {})
+		var b := float({"UP": PI, "DOWN": 0.0, "LEFT": -PI / 2, "RIGHT": PI / 2}.get(String(n.get("blick", "DOWN")), 0.0))
+		p -= Vector3(sin(b), 0, cos(b)) * float(st.get("weg_cm", 0)) / 100.0
+	return p
+
 func setze(t: Vector2i, blick := "DOWN") -> void:
-	position = karte.kachel_pos(t)
+	position = stehplatz(t)
 	rotation.y = {"UP": PI, "DOWN": 0.0, "LEFT": -PI / 2, "RIGHT": PI / 2}.get(blick, 0.0)
 	weg.clear()
 	kachel = t; auf = t
@@ -240,10 +251,15 @@ func geh_zu(ziel: Vector3) -> bool:
 	var von := karte.pos_kachel(position)
 	if not karte.begehbar(von): von = kachel   # Paula 10.12.: an der Ecke eines Laternenfusses zaehlt die Kachel davor
 	var ids := karte.weg_eck(von, b)
+	# 28.12.: um den herum, der nicht zur Seite tritt (Jorin auf seiner Runde); an einem Sitzenden führt der Weg vorbei (stehplatz)
+	for l: Node in leute:
+		if is_instance_valid(l) and l is Leute and l.da and not l.drinnen and not l.weicht() and l.sitzt.is_empty() and l.kachel in ids:
+			var herum := karte.weg_eck_ohne(von, b, l.kachel)
+			if not herum.is_empty(): ids = herum
 	weg.clear()
 	if ids.is_empty(): return false   # 399.1: kein Weg (WorldScreen route == null)
-	for k in range(1, ids.size()): weg.append(karte.kachel_pos(ids[k]))
-	if weg.is_empty(): weg.append(karte.kachel_pos(b))
+	for k in range(1, ids.size()): weg.append(stehplatz(ids[k]))
+	if weg.is_empty(): weg.append(stehplatz(b))
 	return true
 
 # 390: stehen bleiben (vor einer angetippten Person)
@@ -253,6 +269,15 @@ func sperrer(p: Vector3) -> Leute:
 	for l in leute:
 		if is_instance_valid(l) and l.sperrt(p): return l
 	return null
+
+# der Teil des Schritts quer zu [wer] (wie Karte.um_fuss an Dingen), sonst ZERO; nur wer fast gerade auf ihn zu geht, bleibt stehen
+const SITZ_GLEIT := 0.35                 # Anteil quer ab hier (etwa 20 Grad neben seiner Mitte): in der engen Gasse zählt schon ein kleiner Winkel
+func um_sitzenden(wer: Leute, p: Vector3, step: Vector3) -> Vector3:
+	var ab := Vector3(p.x - wer.position.x, 0.0, p.z - wer.position.z)
+	var n := ab.normalized()
+	var quer := step - n * minf(0.0, step.dot(n))
+	if quer.length() <= step.length() * SITZ_GLEIT: return Vector3.ZERO
+	return quer + n * maxf(0.0, wer.leib - ab.length())   # auf den Rand seines Leibs, sonst hing er genau daran fest
 
 func frei(p: Vector3) -> bool:
 	if not karte.frei_mitte(p): return false   # Paula 10.12.: an einer Laterne sperrt nur ihr Fuss (Karte.fuss)
@@ -488,6 +513,7 @@ func _process(dt: float) -> void:
 			var vorn_frei := frei(np) and frei(np + d * RAND)
 			# Test 139.7: steht jemand vorn im Weg, ist er gemeint, auch wenn der Held schraeg an ihm entlang gleitet (die Kamera blickt
 			# schraeg, der Joystick zeigt selten genau entlang der Kacheln); spiel.gd _schiebt entscheidet, ob er zur Seite tritt
+			var um := Vector3.ZERO   # 28.12.: an einem Sitzenden (er tritt nicht zur Seite) gleitet er entlang (um_sitzenden)
 			var gegen := false   # ungefaehr auf die Person zu (bis 60 Grad): er bleibt vor ihr stehen, statt um sie herumzugleiten
 			if not vorn_frei:
 				var wer := sperrer(np + d * RAND)
@@ -495,6 +521,8 @@ func _process(dt: float) -> void:
 				if wer:
 					var zu := Vector3(wer.position.x - position.x, 0, wer.position.z - position.z)
 					gegen = zu.length() < 0.05 or d.dot(zu.normalized()) > 0.5
+					if not wer.sitzt.is_empty(): um = um_sitzenden(wer, np + d * RAND, step)
+					if um != Vector3.ZERO: gegen = false
 					if wer.kachel != gestossen or zeit - stoss_zeit > 2.0:
 						gestossen = wer.kachel; stoss_zeit = zeit
 						stoesst.emit(wer.kachel)
@@ -507,7 +535,7 @@ func _process(dt: float) -> void:
 					gestossen = aus; stoss_zeit = zeit
 					stoesst.emit(aus)
 			# Paula 10.12.: am Fuss einer Laterne gleitet er an ihr vorbei (der Teil des Schritts quer zu ihr)
-			var gleit := Vector3.ZERO if vorn_frei or gegen else karte.um_fuss(np + d * RAND, step)
+			var gleit := um if um != Vector3.ZERO else Vector3.ZERO if vorn_frei or gegen else karte.um_fuss(np + d * RAND, step)
 			if gleit == Vector3.ZERO and not vorn_frei and not gegen: gleit = karte.um_fuss(np, step)
 			if vorn_frei:
 				position = np

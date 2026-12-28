@@ -22,6 +22,8 @@ func _tiefe(g: GeometryInstance3D, cam: Camera3D) -> float:
 	return -(cam.global_transform.affine_inverse() * g.global_position).z - g.sorting_offset
 
 func _lauf() -> void:
+	if Leute.datei_von({"id": WER}) == "":     # Kerntest auf main: ohne Kaufmodelle stehen keine Leute auf der Karte (leute.gd alle)
+		print("RUFZEICHEN ohne Kaufmodelle, 0 Fehler"); quit(0); return
 	var spiel = load("res://spiel.tscn").instantiate()
 	root.add_child(spiel)
 	for i in 5: await process_frame
