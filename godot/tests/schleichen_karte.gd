@@ -360,6 +360,26 @@ func _handeln() -> void:
 	spiel._schleichen_takt()
 	pruefe(spiel.held.schleicht, "Anschlagbrett: er bleibt geduckt")
 	spiel._brett_wahl("")
+	# aus der Tasche gegessen: danach steht er wieder geduckt, auch wenn Losgehen es abbricht
+	for bricht_ab in [false, true]:
+		spiel.held.setze(t, "DOWN")
+		h.aus = true
+		for i in 60: await process_frame
+		var geduckt := kopf()
+		if spiel.held.iss() <= 0.0:
+			print("ohne Kaufmodelle: Essen beim Schleichen nicht geprüft")
+			break
+		var beim := 0.0
+		for i in 240:
+			await process_frame
+			beim = maxf(beim, kopf())
+			if bricht_ab and i == 30: spiel.held.richtung = Vector3(0, 0, -1)
+			if spiel.held.essen_bis < 0.0: break
+		spiel.held.richtung = Vector3.ZERO
+		for i in 90: await process_frame
+		pruefe(spiel.held.schleicht and spiel.held.essen_bis < 0.0 and absf(kopf() - geduckt) < 0.05, "nach dem Essen (abgebrochen %s) wieder geduckt: Kopf %.2f m, vorher %.2f m, beim Essen bis %.2f m" % [bricht_ab, kopf(), geduckt, beim])
+		print("ESSEN GEDUCKT Kopf vorher %.2f, beim Essen %.2f, danach %.2f m" % [geduckt, beim, kopf()])
+	h.aus = false
 	# „Pfluecken“ (im Stehen gebückt) fehlt am Windows-Rechner; dort steht dafür das Stehen, auch darin kommt er nie so tief wie geduckt
 	var ap: AnimationPlayer = spiel.held.anim
 	if ap != null and ap.has_animation("Aufheben") and not ap.has_animation("Pfluecken"): ap.get_animation_library("").add_animation("Pfluecken", ap.get_animation("Stehen").duplicate())

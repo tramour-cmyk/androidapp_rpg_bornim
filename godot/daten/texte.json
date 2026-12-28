@@ -155,10 +155,7 @@
       "en": "The stamina draught lasts until your next rest."
     },
     "sparkFaded": {"de":"Dein Funke ist verglommen.","en":"Your spark has faded."},
-    "roasted": {
-      "de": "Du brätst {0}× Fleisch über dem Feuer. Fett tropft in die Glut.",
-      "en": "You roast {0}× meat over the fire. Fat drips into the embers."
-    }
+    "roastButton": {"de":"Braten (Kochen)","en":"Roast (Cooking)"}
   },
   "laden": {
     "brewed": {"de":"Morwen braut dir: {0}.","en":"Morwen brews for you: {0}."},
