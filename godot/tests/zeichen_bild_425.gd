@@ -28,7 +28,7 @@ func _lauf() -> void:
 	root.add_child(m)
 	m.reiter = "system"; m.baue()
 	await _bild("system_oben")
-	var blut: Zeichenknopf = m.inhalt.find_children("*", "Zeichenknopf", true, false).filter(func(b): return b.wort == "Blut")[0]
+	var blut: Dictionary = Spielstaende.einstell_zeilen(m.inhalt).map(func(n): return n.get_meta("einstell")).filter(func(b): return b.wort == "Blut")[0]   # Chef 27.12. (ein Stil): Einstellzeilen statt runder Zeichen
 	m.erklaere_zeichen(blut.wort, blut.erklaerung)
 	await _bild("system_erklaerung")
 	m.schliesse_erklaerung()

@@ -16,6 +16,7 @@ Aufruf (Blender 5.2.3):
 import math
 import os
 import struct
+import sys
 import tempfile
 import zlib
 from pathlib import Path
@@ -27,6 +28,7 @@ from mathutils import Vector
 OUT_DIR = Path(__file__).resolve().parents[1] / "modelle"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 ATLAS_PATH = os.path.join(tempfile.gettempdir(), "bornim_waffen_fix_atlas_512.png")
+ATLAS_HELL_PATH = os.path.join(tempfile.gettempdir(), "bornim_waffen_fix_atlas_hell_512.png")
 
 
 def _hash2(x, y):
@@ -75,10 +77,16 @@ def write_png_rgb(path, w, h, rgb_bytes):
         f.write(png)
 
 
-def generate_atlas():
-    """Kalibrierter Bornim-Atlas (512x512, 100 % matt, identisch zu Rapier/Kriegshammer)."""
+def generate_atlas(path=ATLAS_PATH, bright_steel=False):
+    """Kalibrierter Bornim-Atlas (512x512, 100 % matt, identisch zu Rapier/Kriegshammer).
+
+    bright_steel=True: vom Chef (27.12., Vorschlag A) abgenommener hellerer
+    Hammerschlag-/Patina-Stahl-Quadrant (qx=0, qy=1) fuer Streitkolben & Morgenstern;
+    Leder/Holz/Bronze/Horn bleiben byte-identisch.
+    """
     w = h = 512
     buf = bytearray(w * h * 3)
+    steel_lums = []
     for py in range(h):
         for px in range(w):
             qx = 0 if px < 256 else 1
@@ -99,10 +107,25 @@ def generate_atlas():
                 f = min(1.10, 0.68 + 0.38 * grain + 0.10 * (n2 - 0.5))
                 r, g, b = 0.44 * f, 0.295 * f, 0.185 * f
             elif qx == 0 and qy == 1:
-                n_h = _fbm(lx * 24.0, ly * 24.0, 4)
-                dents = abs(math.sin(lx * 40.0 + n_h * 4.8) * math.cos(ly * 40.0 + n_h * 4.2))
-                f = max(0.45, min(1.38, 0.40 + 0.72 * n_h + 0.36 * dents))
-                r, g, b = 0.242 * f, 0.259 * f, 0.290 * f
+                if not bright_steel:
+                    n_h = _fbm(lx * 24.0, ly * 24.0, 4)
+                    dents = abs(math.sin(lx * 40.0 + n_h * 4.8) * math.cos(ly * 40.0 + n_h * 4.2))
+                    f = max(0.45, min(1.38, 0.40 + 0.72 * n_h + 0.36 * dents))
+                    r, g, b = 0.242 * f, 0.259 * f, 0.290 * f
+                else:
+                    # Hellerer, abgenutzter/geschliffener Hammerschlag-Stahl (100 % matt, Chef 27.12. A)
+                    n_h = _fbm(lx * 26.0, ly * 26.0, 4)
+                    n_broad = _fbm(lx * 5.0 + 1.3, ly * 5.0 + 2.1, 3)
+                    n_fine = _fbm(lx * 62.0 + 3.7, ly * 62.0 + 1.9, 3)
+                    dents = abs(math.sin(lx * 42.0 + n_h * 4.4) * math.cos(ly * 42.0 + n_h * 4.0))
+                    brush = _fbm(lx * 44.0 + 4.1, ly * 11.0 + 1.7, 3)
+                    f = 0.64 + 0.44 * n_h + 0.24 * dents + 0.14 * (n_broad - 0.5) + 0.12 * (n_fine - 0.5) + 0.12 * (brush - 0.5)
+                    f = max(0.58, min(1.38, f))
+                    patina = max(0.0, min(1.0, (0.98 - f) * 1.4))
+                    r = 0.405 * f * (1.0 + 0.05 * patina)
+                    g = 0.422 * f
+                    b = 0.456 * f * (1.0 - 0.07 * patina)
+                steel_lums.append(0.2126 * r + 0.7152 * g + 0.0722 * b)
             else:
                 if lx < 0.55:
                     n_br = _fbm(lx * 16.0, ly * 16.0, 4)
@@ -119,8 +142,11 @@ def generate_atlas():
             buf[idx + 1] = max(0, min(255, int(g * 255.0)))
             buf[idx + 2] = max(0, min(255, int(b * 255.0)))
 
-    write_png_rgb(ATLAS_PATH, w, h, buf)
-    print("GENERATED ATLAS:", ATLAS_PATH, "bytes:", os.path.getsize(ATLAS_PATH))
+    write_png_rgb(path, w, h, buf)
+    sl_min = min(steel_lums) * 255.0
+    sl_mean = (sum(steel_lums) / len(steel_lums)) * 255.0
+    sl_max = max(steel_lums) * 255.0
+    print(f"GENERATED ATLAS ({'HELL' if bright_steel else 'STD '}): {path} bytes={os.path.getsize(path)} steel_lum={sl_min:.1f}/{sl_mean:.1f}/{sl_max:.1f}")
 
 
 UV_LEATHER = ((0.02, 0.48), (0.52, 0.98))
@@ -133,7 +159,7 @@ def clear_scene():
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
-def make_atlas_material():
+def make_atlas_material(atlas_path=ATLAS_PATH):
     mat = bpy.data.materials.new("Bornim_WaffenFix_Mat")
     mat.use_nodes = True
     nt = mat.node_tree
@@ -143,7 +169,7 @@ def make_atlas_material():
     if "Specular IOR Level" in bsdf.inputs:
         bsdf.inputs["Specular IOR Level"].default_value = 0.05
     tex = nt.nodes.new("ShaderNodeTexImage")
-    img = bpy.data.images.load(ATLAS_PATH)
+    img = bpy.data.images.load(atlas_path)
     img.pack()
     tex.image = img
     nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
@@ -331,9 +357,9 @@ def join_and_export(target_name, out_path):
     print(f"EXPORTED {os.path.basename(out_path):28s} tris={tris:4d} bytes={os.path.getsize(out_path)}")
 
 
-def build_streitkolben():
+def build_streitkolben(atlas_path=ATLAS_HELL_PATH):
     clear_scene()
-    mat = make_atlas_material()
+    mat = make_atlas_material(atlas_path)
     make_lathe_uv("Kolben_Schaft", [
         (0.0, -0.145), (0.014, -0.138), (0.024, -0.122), (0.022, -0.106), (0.013, -0.095),
         (0.0098, -0.080), (0.0098, 0.080), (0.015, 0.096), (0.0125, 0.112), (0.014, 0.400),
@@ -441,9 +467,9 @@ def build_streitaxt():
     join_and_export("Battleaxe", OUT_DIR / "waffen_streitaxt.glb")
 
 
-def build_morgenstern():
+def build_morgenstern(atlas_path=ATLAS_HELL_PATH):
     clear_scene()
-    mat = make_atlas_material()
+    mat = make_atlas_material(atlas_path)
     make_lathe_uv("Morgenstern_Schaft", [
         (0.0, -0.145), (0.018, -0.132), (0.014, -0.105), (0.0105, -0.082),
         (0.0105, 0.082), (0.0145, 0.105), (0.0155, 0.500), (0.0, 0.500),
@@ -502,13 +528,19 @@ def build_speer():
 
 
 if __name__ == "__main__":
-    generate_atlas()
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    build_all = "--alle" in argv
+    generate_atlas(ATLAS_HELL_PATH, bright_steel=True)
+    if build_all:
+        generate_atlas(ATLAS_PATH, bright_steel=False)
     try:
-        build_streitkolben()
-        build_streitaxt()
-        build_morgenstern()
-        build_speer()
+        build_streitkolben(ATLAS_HELL_PATH)
+        build_morgenstern(ATLAS_HELL_PATH)
+        if build_all:
+            build_streitaxt()
+            build_speer()
     finally:
-        if os.path.exists(ATLAS_PATH):
-            os.remove(ATLAS_PATH)
+        for p in (ATLAS_PATH, ATLAS_HELL_PATH):
+            if os.path.exists(p):
+                os.remove(p)
     print("STUFE2_1H_DONE")

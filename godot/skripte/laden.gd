@@ -90,12 +90,14 @@ func kaufe(z: Zustand, hw: BrsHeld, id: String, n: int = 1) -> String:
 	z.gold -= p
 	z.dazu(id, n)
 	z.uebe("Handeln")   # 471
+	if Auftraege.merkt(z, VERKAUF): z.merke(Zustand.BW_GEKAUFT, id, z.gemerkt(Zustand.BW_GEKAUFT, id) + n)   # nach dem Ueben geprueft
 	klang = "muenzen"
 	return Sprache.u("bought", [mit_anzahl(id, n)])
 
 # Game.sell: nur Verkaeufliches, nur was er hat
 func verkaufe(z: Zustand, hw: BrsHeld, id: String, n: int = 1) -> String:
 	if n < 1 or not verkaeuflich(id) or z.anzahl(id) < n: return Sprache.u("cannotSell")
+	_zaehle_verkauf(z, id, n)
 	z.weg(id, n)
 	var p := verkaufspreis(hw, id) * n
 	z.gold += p
@@ -110,8 +112,12 @@ func zurueck(z: Zustand, i: int) -> String:
 	var s: Dictionary = rueckkauf[i]
 	if z.gold < int(s["preis"]): return Sprache.u("notEnoughGold")
 	z.gold -= int(s["preis"])
-	if s.has("ausruestung"): z.beutel.append(s["ausruestung"])
-	else: z.dazu(String(s["ding"]), int(s["anzahl"]))
+	if s.has("ausruestung"):
+		z.beutel.append(s["ausruestung"])
+		if Auftraege.merkt(z, VERKAUF): z.merke_stueck(int(s["ausruestung"].get("uid", 0)), true)
+	else:
+		z.dazu(String(s["ding"]), int(s["anzahl"]))
+		if Auftraege.merkt(z, VERKAUF): z.merke(Zustand.BW_GEKAUFT, String(s["ding"]), z.gemerkt(Zustand.BW_GEKAUFT, String(s["ding"])) + int(s["anzahl"]))
 	rueckkauf.remove_at(i)
 	klang = "muenzen"
 	return Sprache.u("bought", [verkauft_name(s)])
@@ -119,6 +125,21 @@ func zurueck(z: Zustand, i: int) -> String:
 func _verkauft(s: Dictionary) -> void:
 	rueckkauf.push_front(s)
 	while rueckkauf.size() > RUECKKAUF: rueckkauf.pop_back()
+
+# Bewaehrungsprobe „Handeln“ (Auftraege.zaehle, Art VERKAUF): jedes verkaufte Stueck zaehlt, Gekauftes nicht (Regel und Beispiele
+# docs/STORY-LEHRMEISTER-K1.md, tests/bewaehrung_ausserhalb.gd). Vor Zustand.weg gerufen: der Verkauf verbraucht zuerst, was als
+# gekauft gemerkt ist, nur der Rest zaehlt
+const VERKAUF := "verkauf"
+static func _zaehle_verkauf(z: Zustand, id: String, n: int) -> void:
+	var gekauft := mini(n, z.gemerkt(Zustand.BW_GEKAUFT, id))
+	z.merke(Zustand.BW_GEKAUFT, id, z.gemerkt(Zustand.BW_GEKAUFT, id) - gekauft)
+	Auftraege.zaehle(z, VERKAUF, n - gekauft)
+
+# ein Stueck Ausruestung ist verkauft: ein gekauftes zaehlt nicht und gilt danach nicht mehr als gemerkt
+static func _zaehle_stueck(z: Zustand, g: Dictionary) -> void:
+	var uid := int(g.get("uid", 0))
+	if z.stueck_gekauft(uid): z.merke_stueck(uid, false)
+	else: Auftraege.zaehle(z, VERKAUF, 1)
 
 # ---------------------------------------------------------------- Ausruestung
 # Game.shopGear: Thessas Ware ohne das schon Gekaufte; die Fackel geht nie aus (180)
@@ -139,8 +160,9 @@ func kaufe_ausruestung(z: Zustand, hw: BrsHeld, g: Dictionary) -> String:
 	if String(g["base"]) != "torch": z.laden_verkauft["%d:%d" % [z.siege / 8, int(g["uid"])]] = true
 	var neu := g.duplicate(true)
 	neu["uid"] = 0
-	z.ausruestung_dazu(neu)
+	var eigen := z.ausruestung_dazu(neu)
 	z.uebe("Handeln")   # 471
+	if Auftraege.merkt(z, VERKAUF): z.merke_stueck(int(eigen["uid"]), true)   # nach dem Ueben geprueft
 	klang = "muenzen"
 	return Sprache.u("bought", [Beute.name(g)])
 
@@ -150,6 +172,7 @@ func verkaufe_ausruestung(z: Zustand, hw: BrsHeld, i: int) -> String:
 	var g: Dictionary = z.beutel[i]
 	if not ausruestung_verkaeuflich(g): return Sprache.u("cannotSell")
 	z.beutel.remove_at(i)
+	_zaehle_stueck(z, g)
 	var p := verkaufspreis_von(hw, g)
 	z.gold += p
 	_verkauft({"ausruestung": g, "anzahl": 1, "preis": p})
@@ -168,6 +191,7 @@ func verkaufe_alle(z: Zustand, hw: BrsHeld, schluessel: Array) -> Dictionary:
 			if not ausruestung_verkaeuflich(g): continue
 			var p := verkaufspreis_von(hw, g)
 			z.beutel.erase(g)
+			_zaehle_stueck(z, g)
 			z.gold += p; gold += p; n += 1
 			_verkauft({"ausruestung": g, "anzahl": 1, "preis": p})
 		else:
@@ -175,6 +199,7 @@ func verkaufe_alle(z: Zustand, hw: BrsHeld, schluessel: Array) -> Dictionary:
 			var m := int(e["anzahl"])
 			if not verkaeuflich(id): continue
 			var p := verkaufspreis(hw, id) * m
+			_zaehle_verkauf(z, id, m)
 			z.weg(id, m)
 			z.gold += p; gold += p; n += m
 			_verkauft({"ding": id, "anzahl": m, "preis": p})
@@ -191,6 +216,7 @@ func verkaufe_gewoehnliches(z: Zustand, hw: BrsHeld) -> int:
 	var weg_ := z.beutel.filter(func(g): return String(g["rarity"]) == "COMMON" and ausruestung_verkaeuflich(g))
 	for g in weg_:
 		z.beutel.erase(g)
+		_zaehle_stueck(z, g)
 		z.gold += verkaufspreis_von(hw, g)
 		_verkauft({"ausruestung": g, "anzahl": 1, "preis": verkaufspreis_von(hw, g)})
 	if not weg_.is_empty():

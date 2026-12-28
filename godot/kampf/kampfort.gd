@@ -770,13 +770,20 @@ func _kulisse_deckt(hoehe_spiel: float) -> bool:
 
 ## Siegmund 14.12. (Chef 19:46, A56 Build 326, Halle: ohne Bäume und Boden Grafik 27 → 10 ms): die Bilder aus dem glTF (Fels, Erde,
 ## Balken je 512–1024 px, Rinde, Laub) kamen ohne Mipmaps an; ferner Boden und Wände lasen so je Bildpunkt quer durch das ganze Bild.
-## Einmal je Bild Mipmaps dazu (Meta am Bild, gilt für jeden weiteren Kampf); Kampf messen schaltet zum Vergleich zurück
-var mip_tausch: Array = []     # [ShaderMaterial, Bild ohne, Bild mit Mipmaps]
+## Weg A (Bello 27.12., 17:09): Mipmaps in dasselbe ImageTexture (set_image statt create_from_image, wie gebiet.gd:344 f146f5c5b1),
+## damit das Originalbild nicht doppelt im Grafikspeicher bleibt (kein Meta-Zyklus).
+var mip_tausch: Array = []     # [ShaderMaterial, Bild ohne, Bild mit Mipmaps] (leer bei in-place ImageTexture)
 static func mit_mipmaps(t: Texture2D) -> Texture2D:
+	if t == null: return null
 	if t.has_meta("mit_mip"): return t.get_meta("mit_mip")
 	var img := t.get_image()
 	if img == null or img.has_mipmaps() or img.is_compressed() or img.get_width() < 16:
 		return t
+	var r := t as ImageTexture
+	if r:
+		img.generate_mipmaps()
+		r.set_image(img)
+		return r
 	img = img.duplicate()
 	img.generate_mipmaps()
 	var neu := ImageTexture.create_from_image(img)
@@ -2370,6 +2377,13 @@ func _play_say(e: Dictionary) -> void:
 			ew = e.duplicate()
 			ew["wege"] = {actor: wege_offen[actor]}
 			wege_offen.erase(actor)
+		if e.intents.has(actor) and figures.has(actor):
+			var intent_pre: Dictionary = e.intents[actor][0] as Dictionary
+			var aimed_pre: Array = e.intents[actor][1] as Array
+			# 2024: Bei RING=PERFECT kommt EVADED direkt ohne vorherige GOOD-Meldung; die Ansage (v. a. Kroggs „paw“)
+			# muss vor strike() gesetzt sein, sonst wählt figur.gd:4905 mit ang==null bzw. alter Ansage „Hieb“ statt „Prankenhieb“.
+			if String(intent_pre.get("id", "")) == "paw" or figures[actor].angesagt == null:
+				figures[actor].announce(intent_pre, figures.get(aimed_pre[0]) if aimed_pre.size() > 0 else null)
 		lunge_ms = figures[actor].strike(figures[target], ew)
 		busy_ms = figures[actor].busy_ms
 	for id: Variant in wege_offen.keys():
@@ -3175,6 +3189,8 @@ func _play_ring(target_id: String, intent: Dictionary) -> void:
 	ring_faktor = float(intent.get("ring_faktor", 1.0))
 	ring_start = _ring_uhr()
 	ring_open = true
+	if ui != null:
+		ui.roll_shown = null
 	ui.ring_open(target_id, intent)
 	var klang = get_node_or_null("/root/Klang")
 	if klang != null:
@@ -3195,6 +3211,8 @@ var zuege := 0     # 709: fertige Züge (kampf_ui.panel_passt)
 func _done() -> void:
 	shown.queue = mars.queue()
 	busy = false
+	if ui != null:
+		ui.roll_shown = null
 	if not fokus.is_empty():
 		kamera_faehrt = true     # Charlotte 15.12. (rand_2071: ein Bild stand die Linse noch nah, der Merker schon auf „steht“)
 	fokus = []     # Kampfkamera: der Spieler ist dran, die Kamera fährt weit (Überblick)
