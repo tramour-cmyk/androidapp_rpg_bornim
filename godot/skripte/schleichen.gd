@@ -24,6 +24,10 @@ static func hindernis(hw: BrsHeld, z: Zustand) -> String:
 static func koerper(volk: String, statur: String) -> float:
 	return float(werte()["volk"].get(volk, 1.0)) * float(werte()["statur"].get(statur, 1.0))
 
+## Was der Held kann, samt Ausrüstung und mal dem Gewinn seines Volks je Punkt (volk_gewinn; wer dort fehlt, gewinnt voll)
+static func koennen(hw: BrsHeld) -> int:
+	return roundi((hw.fertigkeit(FERTIGKEIT) + hw.fertigkeit_bonus(FERTIGKEIT)) * float(werte()["volk_gewinn"].get(hw.volk, 1.0)))
+
 ## Im Dunkeln ohne eigenes Licht sieht ihn schlechter, wer keine Nachtsicht hat
 static func licht(art: String, dunkel: bool, leuchtet: bool) -> float:
 	return float(werte()["nacht"]) if dunkel and not leuchtet and not art in werte()["nachtsicht"] else 1.0

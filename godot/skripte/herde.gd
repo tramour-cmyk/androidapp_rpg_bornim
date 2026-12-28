@@ -6,6 +6,7 @@ extends Node3D
 # der Held in eines, kommt das Signal kampf(monster, eroeffnung, streuner) (eroeffnung wie Opening: NORMAL, HERO_FIRST, AMBUSHED).
 
 signal kampf(monster: String, eroeffnung: String, wer: Streuner)
+signal bemerkt(wer: Streuner)      # Schleichen: dieser hat den geduckten Helden bemerkt und jagt ihn jetzt
 signal gemeldet(text: String)     # Schutzort: Garrick schwenkt die Fackel (SafeZone.notice)
 signal abgewehrt(schutz: Dictionary, wo: Vector3)   # 531: wer dort steht, schwenkt die Fackel gegen das Tier (lastWardOff)
 
@@ -231,6 +232,7 @@ func schritt(dt: float) -> void:
 				_auf(s, h, false, 560 if s.art == "zombie" else 380)
 		elif not ruhig and not angst and s.temper() != "WANDERER" and sieht and not s.heimweg:
 			s.jagt = true
+			if spiel.held.schleicht and not Schleichen.wachsam(s.art): bemerkt.emit(s)
 			s.auf(jetzt)
 			s.blick = _richtung(h - s.kachel)     # 560: bemerkt den Helden und wendet sich ihm zu, bevor es losgeht
 			s.alarm_bis = jetzt + 800
@@ -268,7 +270,7 @@ func _horche(s: Streuner, dt: float, hp: Vector3, frei_: bool) -> bool:
 		s.zeige_verdacht(jetzt)
 		return false
 	var hw: BrsHeld = spiel.held_werte()
-	var fert: int = hw.fertigkeit(Schleichen.FERTIGKEIT) + hw.fertigkeit_bonus(Schleichen.FERTIGKEIT)
+	var fert := Schleichen.koennen(hw)
 	var weit := float(Schleichen.werte()["lauerer_felder"]) if s.temper() == "LAUERER" else float(reichweite())
 	var grad := 180.0
 	var augen: Array = [s]

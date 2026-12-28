@@ -279,6 +279,7 @@ func betrete(id: String, t: Vector2i, blick: String) -> void:
 		herde = Herde.new(karte, self)
 		add_child(herde)
 		herde.kampf.connect(_kampf_auf_karte)
+		herde.bemerkt.connect(_schleichen_bemerkt)
 		herde.gemeldet.connect(func(t): ui.kurz(t))
 		herde.abgewehrt.connect(_abwehr)
 	kraut_tag = -1
@@ -894,7 +895,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	Abnutzung.kampf_beginn(0, 1)   # 3.5: nichts vom vorigen Kampf
 	if gestartet and probe.is_empty() and not zustand.fertigkeiten_stand().is_empty() and aufruf.kampf != null and aufruf.kampf.mars != null:
 		uebung = Kampfuebung.new()
-		if angeschlichen: uebung.erschlichen = int(Schleichen.werte()["uebung"])
+		uebung.erschlichen = angeschlichen
 		var m_ref: WeakRef = weakref(aufruf.kampf.mars)
 		var vorher: Callable = aufruf.kampf.mars.listener
 		var daten := zustand.brs
@@ -1049,7 +1050,8 @@ func fertigkeiten_nach_kampf(u: Kampfuebung, ende: String) -> String:
 	var ev := u.gutschreiben(ende, s, zustand.stufe_brs())
 	zustand.spiegle()
 	stufe_abgleichen()   # 870.4: die Erfahrung der Fertigkeiten kann die Heldenstufe heben
-	var t := Kampfuebung.notiz(ev)
+	var t := Kampfuebung.notiz(zustand.fert_ev + ev)     # samt Schleichen vor dem Kampf
+	zustand.fert_ev.clear()
 	var gw := grundwerte_notiz(vorher)
 	grundwert_gestiegen = gw != ""
 	return gw if t == "" else (t if gw == "" else t + "  ·  " + gw)
@@ -1060,7 +1062,22 @@ func grundwerte_notiz(vorher: Dictionary) -> String:
 	return "  ·  ".join(hw.grundwerte_gestiegen(vorher).map(func(g): return "%s ↑ %d" % [Sprache.t(ErschaffungBrs.GRUNDWERT[String(g)]), hw.wert(String(g))]))
 
 # ---------------------------------------------------------------- Schleichen (schleichen.gd)
-var angeschlichen := false     # der Kampf, der gerade beginnt, war ein gelungenes Anschleichen (Uebung nach dem Sieg)
+var angeschlichen := false     # der Kampf, der gerade beginnt, war ein gelungenes Anschleichen (zaehlt fuer die Bewaehrungsprobe)
+
+## Chef 28.12., 22:40: „Ja, unbemerktes Herankommen zählt, Fehlschlag auch ein wenig“: Schleichen uebt sofort, gleich wie der Kampf
+## ausgeht, gelungen mit „uebung“, bemerkt mit „uebung_bemerkt“ (werte.json schleichen). Jeder Gegner zaehlt einmal, bis er neu erscheint
+func schleichen_geuebt(wer: Streuner, gelungen: bool) -> void:
+	if wer == null or wer.geuebt: return
+	wer.geuebt = true
+	herde._merke(wer)
+	var gs: int = Begleiter.gruppe(wer.art).reduce(func(a, f): return maxi(a, Kampfuebung.stufe_von(f)), 0)
+	zustand.uebe(Schleichen.FERTIGKEIT, float(Schleichen.werte()["uebung" if gelungen else "uebung_bemerkt"]), gs)
+	stufe_abgleichen()
+
+func _schleichen_bemerkt(wer: Streuner) -> void:
+	schleichen_geuebt(wer, false)
+	var auf := zustand.fert_notiz()
+	if auf != "": ui.kurz(auf)
 
 ## die Schleichtaste: um- oder mit einem Satz nicht einschalten
 func schleichen_um() -> void:
@@ -1096,6 +1113,8 @@ func _kampf_auf_karte(monster: String, eroeffnung: String, wer: Streuner) -> voi
 	if im_kampf or not Streuner.GRUPPE.has(monster): return
 	im_kampf = true
 	angeschlichen = herde != null and herde.erschlichen(wer)
+	# bemerkt, aber er stiess an ihn, bevor die Jagd begann: auch das ist ein Fehlschlag
+	if angeschlichen or (wer != null and held.schleicht and not wer.jagt and not Schleichen.wachsam(wer.art)): schleichen_geuebt(wer, angeschlichen)
 	schleichen_aus()
 	held.halt(); held.richtung = Vector3.ZERO
 	ziel_person = null; ziel_stoss = Vector2i(-1, -1)
@@ -1104,6 +1123,8 @@ func _kampf_auf_karte(monster: String, eroeffnung: String, wer: Streuner) -> voi
 	var ende := await kampf_im_wald(held.kachel, String(Streuner.GRUPPE[monster]), [], eroeffnung, wer.nr if wer != null else 0, false, wer.begleiter if wer != null else -1)
 	blick_nach = "DOWN"
 	angeschlichen = false
+	var auf := zustand.fert_notiz()     # „Schleichen ↑ 11“, wenn sie nicht schon in der Notiz des Siegs stand
+	if auf != "": ui.kurz(auf)
 	if herde and karte.id == hier: herde.nach_kampf(wer, ende)
 	im_kampf = false
 
@@ -1753,6 +1774,7 @@ func test_tat(was: String, mit: Array) -> void:
 				herde = Herde.new(karte, self)
 				add_child(herde)
 				herde.kampf.connect(_kampf_auf_karte)
+				herde.bemerkt.connect(_schleichen_bemerkt)
 				herde.gemeldet.connect(func(t): ui.kurz(t))
 			var de := Sprache.aktiv() == "de"
 			ui.kurz(("In der Nähe, 2 Minuten friedlich." if de else "Nearby, peaceful for 2 minutes.") if herde.hole(String(mit[0])) else ("Hier ist kein Platz." if de else "No room here."))

@@ -69,7 +69,7 @@ func _lauf() -> void:
 	_rudel()
 	await _leibwache()
 	await _enden()
-	_uebung()
+	pruefe(_uebung() == true, "Übung bis zum Ende geprüft")
 	_ungelernt()
 	print("SCHLEICHENKARTE %d Fehler" % fehler)
 	quit(1 if fehler else 0)
@@ -450,20 +450,67 @@ func _enden() -> void:
 	pruefe(not spiel.held.schleicht, "wer angesprochen wird, sieht ihn aufrecht")
 	while spiel.ui.spricht(): spiel.ui.weiter()
 
-func _uebung() -> void:
+## Übung (Chef 28.12., 22:40): gelungen und bemerkt zählen sofort, jeder Gegner einmal; ein bloßes Aufhorchen zählt nicht
+func _uebung() -> bool:
+	var f := Schleichen.FERTIGKEIT
+	var w := Schleichen.werte()
+	var z: Zustand = spiel.zustand
+	var t := Vector2i(15, 9)
+	spiel.betrete("forest", Vector2i(16, 9), "DOWN")
+	h = spiel.herde
+	h.kampf.disconnect(spiel._kampf_auf_karte)
+	h.kampf.connect(func(m, e, wer): angriffe.append([m, e, wer]))
+	h.aus = false
+	var alt := [z.brs, z.fert, z.brs_stufe, spiel.werte]
+	var b := BrsHeld.neu("Mensch", "Wachsoldat")
+	b.ausstatten()
+	z.brs = b.als_daten(); z.fert = {}; z.brs_stufe = {}
+	spiel.werte = null
+	var stand := z.fertigkeiten_stand()
+	stand["werte"][f] = 10; stand["uebung"][f] = 0.0
+	var lauf := func() -> float: return float(stand["uebung"].get(f, 0.0)) + BrsFertigkeit.bedarf(10) * (int(stand["werte"][f]) - 10)
+	var je := func(s: Streuner) -> float: return BrsFertigkeit.faktor(Begleiter.gruppe(s.art).reduce(func(a, x): return maxi(a, Kampfuebung.stufe_von(x)), 0), z.stufe())
+	# aufhorchen: noch nichts
+	schleiche(true)
+	var s := stelle("goblin", t, Vector2i(0, 1), t + Vector2i(0, 2))
+	spiel.held.richtung = Vector3(0, 0, 1)     # er geht, sonst sieht ihn der Goblin dort nicht
+	h.schritt(0.05)
+	pruefe(s.stutzt and not s.jagt and lauf.call() == 0.0, "aufgehorcht: keine Übung")
+	# bemerkt: der Fehlschlag zählt ein wenig, einmal
+	for i in 200:
+		if s.jagt: break
+		h.schritt(0.05)
+	pruefe(s.jagt and is_equal_approx(lauf.call(), float(w["uebung_bemerkt"]) * je.call(s)), "bemerkt: Übung %.2f" % lauf.call())
+	var nach: float = lauf.call()
+	s.jagt = false; s.verdacht = 0.0
+	spiel.schleichen_geuebt(s, true)
+	pruefe(lauf.call() == nach and Herde.bestand[spiel.karte.id][0].get("geuebt", false), "derselbe Gegner zählt kein zweites Mal, auch nicht nach dem Verlassen der Karte")
+	# aufrecht bemerkt: kein Schleichen, keine Übung
+	schleiche(false)
+	s = stelle("goblin", t, Vector2i(0, 1), t + Vector2i(0, 2))
+	for i in 200:
+		if s.jagt: break
+		h.schritt(0.05)
+	pruefe(s.jagt and lauf.call() == nach, "aufrecht bemerkt: keine Übung")
+	# gelungen, an einem neuen Gegner
+	schleiche(true)
+	s = stelle("goblin", t, Vector2i(0, -1), t + Vector2i(0, 1))
+	spiel.schleichen_geuebt(s, true)
+	pruefe(is_equal_approx(lauf.call() - nach, float(w["uebung"]) * je.call(s)), "unbemerkt heran: Übung %.2f, vor dem Kampf" % (lauf.call() - nach))
+	z.fert_ev.clear()
+	# Bewährungsprobe: Siege, vor denen er sich angeschlichen hat; verloren zählt nicht
 	var u := Kampfuebung.new()
-	u.gegner_hoechst = 3
-	u.erschlichen = int(Schleichen.werte()["uebung"])
-	var s := BrsFertigkeit.neuer_stand({Schleichen.FERTIGKEIT: 10})
-	var vor := JSON.stringify(s)
-	u.gutschreiben("LOST", s, Brs.neuer_stand())
-	pruefe(JSON.stringify(s) == vor, "verloren: keine Übung")
-	for i in 40:
-		u.zaehler.clear()
-		u.gutschreiben("WON", s, Brs.neuer_stand())
-	pruefe(int(s["werte"][Schleichen.FERTIGKEIT]) > 10, "gelungenes Anschleichen übt: %s" % [s["werte"]])
+	u.gegner_hoechst = z.stufe(); u.erschlichen = true
+	stand["werte"][f] = BrsFertigkeit.decke(stand, f)
+	u.gutschreiben("LOST", stand, z.stufe_brs())
+	var probe := [int(stand["probe"].get(f, 0))]
+	u.gutschreiben("WON", stand, z.stufe_brs())
+	probe.append(int(stand["probe"].get(f, 0)))
+	pruefe(probe == [0, 1], "Bewährungsprobe: verloren, gewonnen %s" % [probe])
+	z.brs = alt[0]; z.fert = alt[1]; z.brs_stufe = alt[2]; spiel.werte = alt[3]
+	return true
 
-## Jeder Held kann schleichen und wird besser (Chef 28.12., 20:10): einer ohne die Fertigkeit schleicht sich an, siegt, lernt sie und steigt
+## Jeder Held kann schleichen und wird besser (Chef 28.12., 20:10): einer ohne die Fertigkeit schleicht sich an, lernt sie und steigt
 func _ungelernt() -> void:
 	var f := Schleichen.FERTIGKEIT
 	var z: Zustand = spiel.zustand
@@ -493,7 +540,8 @@ func _ungelernt() -> void:
 		if i == 0: pruefe(gelang, "ohne die Fertigkeit von hinten angeschlichen: %s" % [angriffe])
 		var u := Kampfuebung.new()
 		u.gegner_hoechst = z.stufe()
-		if gelang: u.erschlichen = int(Schleichen.werte()["uebung"])
+		u.erschlichen = gelang
+		if gelang: spiel.schleichen_geuebt(s, true)
 		notiz.append(spiel.fertigkeiten_nach_kampf(u, "WON"))
 		if i == 0: pruefe(stand["bekannt"].has(f) and BrsFertigkeit.sichtbar(stand).has(f) and spiel.held_werte().fertigkeit(f) >= 1, "nach dem ersten Sieg kennt er Schleichen, es steht im Heldenblatt: Wert %d" % spiel.held_werte().fertigkeit(f))
 	pruefe(spiel.held_werte().fertigkeit(f) >= 10, "weitere Siege heben es: Wert %d nach 12 Siegen, Notizen %s" % [spiel.held_werte().fertigkeit(f), notiz])
