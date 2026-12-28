@@ -383,7 +383,7 @@ Chef 24.12.2026: „Katzenlaute passen. Abgenommen.“ Alle Aufnahmen strikt **C
 
 | Klang im Spiel | Aufnahme(n) | Urheber, Paket | Lizenz & Prüfdatum | Quelle |
 |---|---|---|---|---|
-| `cat_purr_1` | 449926 „Cat Purring“ (Vorschau, 4,400 s nahtlose 2-Atemzyklen-Schleife, 60–3500 Hz) | Worldsday, Freesound | CC0 1.0 (geprüft 24.12.2026) | https://freesound.org/people/Worldsday/sounds/449926/ |
+| `cat_purr_1` (neu 28.12.2026, Chef 15:18: „schnurren nicht erkennbar“; vorher Freesound 449926) | 1010 „Cat Purring #3“, 36,95–45,00 s, nahtlose Schleife aus zehn Atemzügen; Rasseln 400–2200 Hz nach vorn, Brummen 70–350 Hz darunter, Atempausen leiser | Joseph Sardin, BigSoundBank | CC0 („CC0 (public domain)“, geprüft 28.12.2026) | https://bigsoundbank.com/cat-purring-3-s1010.html |
 | `cat_meow_1` | 1476 „Little meow of a cat #6“ (0,633 s, HP 120 Hz) | Joseph Sardin, BigSoundBank | CC0 1.0 (geprüft 24.12.2026) | https://bigsoundbank.com/little-meow-of-a-cat-6-s1476.html |
 | `cat_meow_2` | `cat_mewfood.wav` („Cat Purr & Meow“, Schnitt 0,45–0,92 s, 0,470 s, HP 120 Hz) | Kerzoven, OpenGameArt | CC0 1.0 (geprüft 24.12.2026) | https://opengameart.org/content/cat-purr-meow |
 | `cat_meow_3` | 1478 „Little meow of a cat #8“ (0,798 s, HP 120 Hz) | Joseph Sardin, BigSoundBank | CC0 1.0 (geprüft 24.12.2026) | https://bigsoundbank.com/little-meow-of-a-cat-8-s1478.html |
