@@ -21,6 +21,14 @@ const OFFEN := [
 const ALT_NAMEN := ["Potion of Healing", "Potion of Greater Healing", "Potion of Superior Healing", "Alchemist's Fire",
 	"Gauntlets of Ogre Power", "Cloak of Protection", "fire flask", "Überragender"]
 const ALT_ORDNER := ["res://daten", "res://skripte", "res://regeln"]
+# Die Schadensart Licht heißt englisch Sunfire (Chef 28.12.: „nimm halt Sunfire Damage“). Gesucht wird „Light“ nur dort, wo es die
+# Schadensart nennt; echtes Licht (Fackel, „holy light“, „light armor“) bleibt frei.
+const LICHT_ART := "(?i)\\blight damage|\\bfire (and|or) light\\b|\\bwater light\\b|\"light[,;] |[.] light[.;,]|\"Licht\"\\s*,\\s*(\"en\"\\s*:\\s*)?\"light\""
+const LICHT_ORDNER := ["res://daten", "res://skripte", "res://regeln", "res://kampf"]
+const LICHT_PROBE := {"Light damage": true, "fire and light keep it down": true, "Thrown. Light; harms": true, "\"en\": \"Light, undead only\"": true,
+	"\"de\": \"Licht\",\n \"en\": \"Light\"": true, "[\"Licht\", \"light\"]": true, "holy water light;": true,
+	"And if you have holy light: the undead burn": false, "You light the torch.": false, "\"de\": \"Hell\", \"en\": \"Light\"": false,
+	"for light armor, robes": false, "fire and sunfire keep it down": false, "in image and motion, light and sound": false}
 
 var fehler := 0
 var paare := 0
@@ -77,6 +85,14 @@ func _lauf() -> void:
 			var text := FileAccess.get_file_as_string(f)
 			for n in ALT_NAMEN:
 				if text.containsn(n): pruefe("%s ohne alten Namen „%s“" % [f, n], false)
+	# Schadensart Licht = Sunfire
+	var licht := RegEx.create_from_string(LICHT_ART)
+	for s in LICHT_PROBE:
+		pruefe("Selbstprobe Schadensart %s" % JSON.stringify(s), (licht.search(s) != null) == LICHT_PROBE[s])
+	for o in LICHT_ORDNER:
+		for f in _dateien(o, [".json", ".gd"]):
+			for t in licht.search_all(FileAccess.get_file_as_string(f)):
+				pruefe("%s: Schadensart heißt noch „%s“ statt Sunfire" % [f, t.get_string().strip_edges()], false)
 	# Volksmerkmal im Heldenschirm englisch (Frage 5)
 	var alt_lang := Sprache.lang
 	Sprache.lade()
