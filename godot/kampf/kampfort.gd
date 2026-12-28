@@ -1575,8 +1575,23 @@ func _partei_boden_box(kf: Dictionary) -> Dictionary:
 	return {"mn": mn, "mx": mx}
 
 
+## Kamera nah (Chef 28.12., 14:20: „die Grundansicht ist halt schon sehr weit weg … alle stehen in einem Haufen und die Kamera ist so
+## weit weg, dass ich eigentlich primär Umgebung sehe“): wen die Fahrt im Bild hält. Mit nah_an derselbe Kreis wie im eigenen Zug
+## (alle außer denen, die die Kern-Rahmung draußen lässt), dazu immer die Handelnden; ohne nah_an alle Figuren wie in Fassung 3.
+func _fahrt_kreis(kf: Dictionary, dabei: Array) -> Array:
+	if not bool(kf.get("nah_an", false)):
+		return []
+	var ids: Array = []
+	for id: Variant in figures:
+		if dabei.has(id) or not kern_draussen.has(id):
+			ids.append(id)
+	return ids
+
+
 func _fahrt_ziel(kf: Dictionary, sc: Vector2, sz: Vector2, per: float, vs: Vector2, akz_w: float) -> Array:
-	var alle := _fahrt_box([], bool(kf.get("alle_waffen_einbeziehen", false)))
+	var nah_an: bool = bool(kf.get("nah_an", false))
+	var dabei: Array = (_akzent_ids if akz_w > 0.0 and not _akzent_ids.is_empty() else fokus) + _fokus_einzel_ziel
+	var alle := _fahrt_box(_fahrt_kreis(kf, dabei), bool(kf.get("alle_waffen_einbeziehen", false)))
 	if alle.is_empty():
 		return [1.0, sc]
 	var dp_px := vs.x / 412.0
@@ -1610,13 +1625,21 @@ func _fahrt_ziel(kf: Dictionary, sc: Vector2, sz: Vector2, per: float, vs: Vecto
 			var f_mx: Vector2 = f_box_d.mx
 			var f_size := (f_mx - f_mn).max(Vector2(0.0001, 0.0001))
 			var z_min: float = float(kf.get("zug_zoom_min", z_basis))
-			var z_max: float = float(kf.get("zug_zoom_max", z_basis))
+			var z_max: float = float(kf.get("nah_zoom_max" if nah_an else "zug_zoom_max", z_basis))
+			if nah_an and not alle.is_empty():
+				# nah heran, aber Schlag, Waffe und Geschoss der Handelnden bleiben im Bild: ihr Kasten mit Waffen zählt zum Rahmen
+				alle = {"mn": (alle.mn as Vector2).min(f_mn), "mx": (alle.mx as Vector2).max(f_mx)}
+				a_mn = (alle.mn as Vector2) - pad_mn
+				a_mx = (alle.mx as Vector2) + pad_mx
+				a_box = (a_mx - a_mn).max(Vector2(0.0001, 0.0001))
+				a_mid = (a_mn + a_mx) * 0.5
 			var z_pair := clampf(minf(sz.x / f_size.x, sz.y / f_size.y), z_min, z_max)
 			z_ziel = lerpf(z_min, z_pair, 0.5) if z_pair <= z_min else z_pair
 			w_fokus = lerpf(float(kf.get("fokus_gewicht", 0.0)), float(kf.get("akzent_fokus_gewicht", kf.get("fokus_gewicht", 0.0))), akz_w)
 			c_ziel = a_mid.lerp((f_mn + f_mx) * 0.5, w_fokus)
 	if akz_w > 0.0:
-		z_ziel = minf(z_ziel + _akzent_zoom * akz_w, float(kf.get("akzent_max_fokus_z", z_ziel + _akzent_zoom)))
+		# nah: der Akzent zieht die Linse nie hinaus (seine Obergrenze stammt aus der weiten Fahrt)
+		z_ziel = minf(z_ziel + _akzent_zoom * akz_w, maxf(float(kf.get("akzent_max_fokus_z", z_ziel + _akzent_zoom)), z_ziel if nah_an else 0.0))
 	if bool(kf.get("atmen_an", false)):
 		var t_atm: float = maxf(float(kf.get("atmen_zeit_s", 1.0)), 0.1)
 		var ph := _fahrt_atmen_s * TAU / t_atm
@@ -1641,6 +1664,10 @@ func _fahrt_ziel(kf: Dictionary, sc: Vector2, sz: Vector2, per: float, vs: Vecto
 			z_eff_safe = minf(z_eff_safe, (sz.x - 2.0 * pad_z_s) / maxf(zx.x - zm.x, 0.0001))
 	var z_safe_fokus := z_eff_safe / maxf(eff_rand, 0.01)
 	z_ziel = clampf(z_ziel, minf(z_basis, maxf(z_safe_fokus, 1.0)), maxf(z_safe_fokus, 1.0))
+	if nah_an:
+		# das Kneifen des Spielers gilt auch bei den Angriffen, in denselben Grenzen wie im eigenen Zug (_eigen_ziel)
+		var sp: Dictionary = kamera_daten().get("spieler", {})
+		z_ziel = clampf(z_ziel * spieler_z, float(sp.get("zoom_min", 0.8)), maxf(float(sp.get("zoom_max", 2.0)), z_ziel))
 	var z_eff_ziel := eff_rand * z_ziel
 	if not zbox.is_empty():
 		var inv_z := 1.0 / maxf(z_eff_ziel, 0.01)
@@ -1886,7 +1913,10 @@ func _fokus_kamera(dt: float) -> void:
 	# Angriffe (Fokus oder Akzent); im eigenen Zug steht die Linse wie ohne Fahrt nah am Kern (_eigen_ziel), ohne Atmen, mit Kneifen,
 	# Randmarke und Einrasten. Dazwischen führen dieselben Federn; klingt ein Akzent im eigenen Zug aus, wandert das Ziel mit seinem
 	# Gewicht stetig von der Fahrt zur Kern-Rahmung. Steht die Linse dort, gelten für die Hand des Spielers die Zeiten ohne Fahrt.
-	var eigen: bool = not fahrt_an or (fokus.is_empty() and akz_w <= 0.0)
+	# nah: wartet eine Einzelmeldung auf ihren Fokus (einzel_warte_s), fährt die Linse schon zu ihr hin, damit eine Figur, die die
+	# Kern-Rahmung draußen ließ, im Bild ist, wenn ihre Handlung beginnt
+	var kommt: bool = bool(kf_cfg.get("nah_an", false)) and not _fokus_einzel_ziel.is_empty()
+	var eigen: bool = not fahrt_an or (fokus.is_empty() and akz_w <= 0.0 and not kommt)
 	if not eigen or not fokus.is_empty():
 		_eigen_steht = false
 	var dreh_ziel := 0.0
@@ -1925,12 +1955,16 @@ func _fokus_kamera(dt: float) -> void:
 		ziel[1] = ((ziel[1] as Vector2) - rest).clamp(base_off - frei, base_off + frei) + rest
 		if not eigen and not verhuellt:
 			var fz: Array = _fahrt_ziel(kf_cfg, sc, sz, per, vs, akz_w)
-			ziel = fz if not fokus.is_empty() else [lerpf(float(ziel[0]), float(fz[0]), akz_w), (ziel[1] as Vector2).lerp(fz[1], akz_w)]
+			ziel = fz if not fokus.is_empty() or kommt else [lerpf(float(ziel[0]), float(fz[0]), akz_w), (ziel[1] as Vector2).lerp(fz[1], akz_w)]
 	elif an and not fokus.is_empty() and not verhuellt:
 		ziel = _fokus_ziel(nah, sc)
 	var tau: float = 0.5
 	if fahrt_an and not _eigen_steht:
 		tau = float(kf_cfg.get("hin_s", 0.72) if not eigen else kf_cfg.get("zurueck_s", 0.85))
+		# nah: muss die Linse hinaus, weil ein Beteiligter sonst aus dem Bild fiele (Sprung der Spinne, Anlauf), folgt sie so schnell
+		# wie die Nahlinse ohne Fahrt; die Grenzen je Bild (max_dsize_je_bild_pct, max_doff_je_bild_px) gelten weiter
+		if bool(kf_cfg.get("nah_an", false)) and not eigen and float(ziel[0]) < fokus_z:
+			tau = minf(tau, float(nah.get("hin_s", tau)))
 	else:
 		tau = float(nah.get("hin_s", 0.35) if not fokus.is_empty() else nah.get("zurueck_s", 0.6))
 	tau *= 0.5     # zwei Federn hintereinander (wie beim Drehen)
@@ -2000,7 +2034,7 @@ func _fokus_kamera(dt: float) -> void:
 		var z_eff_ziel: float = z_basis_eff
 		var c_eff_ziel: Vector2 = fokus_c
 		if hit_aktiv and hit_z_raw > 1.0001:
-			var alle_h: Dictionary = _fahrt_box([], false)
+			var alle_h: Dictionary = _fahrt_box(_fahrt_kreis(kf_cfg, fokus), false)
 			var dp_px_h: float = vs.x / 412.0
 			var pad_s_h: float = float(kf_cfg.get("rahmen_seite_dp", 0.0)) * dp_px_h * per
 			var pad_o_h: float = float(kf_cfg.get("akzent_oben_dp", kf_cfg.get("rahmen_oben_dp", 0.0))) * dp_px_h * per
