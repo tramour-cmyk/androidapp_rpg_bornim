@@ -2,7 +2,8 @@ class_name Abnutzung
 extends RefCounted
 # 3.5 Abnutzung (DESIGN-BRS.md 11; Chef 06.12.): jedes Stueck, das laut Gegenstandskatalog (Spalte „zustand“) abnutzt, hat
 # Zustandspunkte von 100 („haltbar“ am Stueck, fehlt = 100). Am Kampfende verliert jedes angelegte Stueck je_kampf x Stufenfaktor
-# x Guete. Zahlen in werte.json „wirtschaft“ „abnutzung“. Defekt (0 Punkte): das Stueck zaehlt im Kampfblatt nicht (brs_held.gd).
+# x Guete. Zahlen in werte.json „wirtschaft“ „abnutzung“. Benutzt und Beschaedigt wirkt es schwaecher (leistung, Chef 28.12.); Defekt
+# (0 Punkte): das Stueck zaehlt im Kampfblatt nicht (brs_held.gd).
 
 const STUFEN := ["Makellos", "Benutzt", "Beschädigt", "Defekt"]
 const GUETE := {-1: "Schlecht", 0: "Normal", 1: "Gut", 2: "Meisterhaft"}
@@ -24,6 +25,13 @@ static func stufe_von(p: float) -> int:
 
 static func stufe(g: Variant) -> int: return stufe_von(punkte(g))
 static func defekt(g: Variant) -> bool: return g is Dictionary and nutzt_ab(g) and stufe(g) == 3
+
+## „Leistung sinkt“ (Chef 28.12.): Faktor des Zustands auf Grundschaden bzw. Schutzwert (werte.json „leistung“), 1 ohne Abnutzung
+static func leistung(g: Variant) -> float:
+	return float(w().get("leistung", {}).get(STUFEN[stufe(g)], 1.0)) if nutzt_ab(g) else 1.0
+
+## Guete mal Zustand: der eine Faktor eines getragenen Stuecks, fuer Kampfblatt (brs_held.gd) und Anzeige (beute.gd)
+static func faktor(g: Variant) -> float: return Beute.guete_faktor(g) * leistung(g)
 
 ## laut Katalog abnutzbar (Einzelstueck nach seinem Eintrag, sonst die Grundform)
 static func nutzt_ab(g: Variant) -> bool:
