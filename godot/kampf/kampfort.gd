@@ -1149,6 +1149,8 @@ func _fit_camera() -> void:
 		_hit_camera()
 	elif rand_z < 1.0:
 		_rand_anwenden()
+	# Sprungschutz (aus Ruhe 1 M1): Nahlinse/Kamerafahrt und Drehung im selben Bild wieder anwenden (kein 1-Bild-Snap beim Zugwechsel)
+	_fokus_kamera(0.0)
 
 
 ## 249: Zoom und Ruck des Schlags in [hit] wie im alten MARS: in 110 ms (tödlich 220) heran, so lange der Halt dauert
@@ -1160,7 +1162,9 @@ func _hit_camera() -> void:
 	var w: String = hit.w
 	var kill := w == Wucht.KILL
 	var el: float = clock_ms - hit.t0
-	var t_in := 220.0 if kill else 110.0
+	var hk: Dictionary = ruhe_daten().get("hit_kamera", {})
+	var kill_t_in: float = float(hk.get("kill_t_in_ms", 220.0)) * maxf(Engine.time_scale, 1.0)
+	var t_in := kill_t_in if kill else 110.0
 	var hold := 900.0 if kill else float(Wucht.STOP_MS[w])
 	var t_out := 700.0 if kill else 450.0
 	var on = figures.get(hit.on)
@@ -1176,16 +1180,30 @@ func _hit_camera() -> void:
 		hz = _soft(el / t_in)
 	elif el > t_in + hold:
 		hz = 1.0 - _soft(minf((el - t_in - hold) / t_out, 1.0))
-	var jp := Wucht.jolt(el / Wucht.jolt_ms(w))
+	var jp_scale: float = float(hk.get("kill_jolt_anteil", 1.0)) if kill else 1.0
+	var jp := Wucht.jolt(el / Wucht.jolt_ms(w)) * jp_scale
 	var z := 1.0 + hz * (0.10 if kill else Wucht.zoom(w)) + 0.03 * jp
 	if not hit.has("pivot"):
-		hit["pivot"] = _pivot(_near_of(on.position), 1.0 + (0.10 if kill else Wucht.zoom(w)) + 0.03)
-	# 1453 (wolf_mess_438 Seed 7, FIGHTER 83,5 s, am Rechner mit Kaufwolf: Wolf 1 hielt seinen Platz am rechten Rand, Hilde traf Wolf 2;
-	# die Mitte passte beim Schlag für alle, dann knurrte er in der Hocke halb seitlich und ragte bei Zoom 1,11 33 px hinaus): je Bild
-	# nur so weit heran, dass um die Mitte jede Figur mit ihrem Körper jetzt im Bild bleibt; einmal zurückgenommen, bleibt es dabei
+		hit["pivot"] = _pivot(_near_of(on.position), 1.0 + (0.10 if kill else Wucht.zoom(w)) + 0.03 * jp_scale)
+	# 1453 (wolf_mess_438 Seed 7, FIGHTER 83,5 s, am Rechner mit Kaufwolf): stetige Bisektion statt 1%-Stufen (Parameter in ruhe_bewegung.json)
 	var zmax: float = hit.get("zmax", INF)
-	while z > 1.005 and (z > zmax or not _pivot_passt(hit.pivot, z)):
-		z -= 0.01
+	var min_z: float = float(hk.get("min_z", 1.005))
+	var schritte: int = int(hk.get("bisektion_schritte", 12))
+	if z > min_z and (z > zmax or not _pivot_passt(hit.pivot, z)):
+		var hi_z: float = minf(z, zmax)
+		if hi_z <= min_z or not _pivot_passt(hit.pivot, min_z):
+			z = min_z
+		elif _pivot_passt(hit.pivot, hi_z):
+			z = hi_z
+		else:
+			var lo_z: float = min_z
+			for _i: int in schritte:
+				var mid_z: float = 0.5 * (lo_z + hi_z)
+				if _pivot_passt(hit.pivot, mid_z):
+					lo_z = mid_z
+				else:
+					hi_z = mid_z
+			z = lo_z
 	hit["zmax"] = minf(zmax, maxf(z, 1.0))
 	var p: Vector2 = hit.pivot
 	var z0: float = hit.get("z0", 1.0)
@@ -1208,12 +1226,31 @@ func _hit_camera() -> void:
 ## 438 (Prüfer Film r2: Wolf rechts halb abgeschnitten, 42,6 s; wolf_mess_438: ein Wolf auf dem Umweg um den Nachbarn bis 175 px
 ## aus dem Bild): läuft eine Figur über den Rand der Szene, geht die Linse weich ein Stück zurück (um die Mitte der Szene), bis alle
 ## im Bild sind, und danach langsam wieder heran. Während eines Schlags (hit) führt _hit_camera.
+const RUHE_REGEL := "res://regeln/ruhe_bewegung.json"
+static var _ruhe: Variant = null
+
+static func ruhe_daten() -> Dictionary:
+	if _ruhe == null:
+		if FileAccess.file_exists(RUHE_REGEL):
+			var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(RUHE_REGEL))
+			_ruhe = j if j is Dictionary else {}
+		else:
+			_ruhe = {}
+	return _ruhe as Dictionary
+
 var rand_z := 1.0
-const RAND_RAUS := 0.18     # je Bild zum nötigen Rückzug
-const RAND_REIN := 0.03     # je Bild zurück zur Grundstellung
-func _rand_kamera() -> void:
-	if cam == null or not hit.is_empty():
-		rand_z = 1.0
+# Sprungschutz (aus Ruhe 1 M2): Zeitkonstanten und Einrast-Schwelle aus regeln/ruhe_bewegung.json (dt-normiert)
+func _rand_kamera(dt: float) -> void:
+	var rk: Dictionary = ruhe_daten().get("rand_kamera", {})
+	if cam == null or rk.is_empty():
+		return
+	var eps: float = float(rk["snap_eps"])
+	var dt_s: float = maxf(dt, 0.0)
+	if not hit.is_empty():
+		var hit_tau: float = float(rk["hit_rein_s"])
+		rand_z = lerpf(rand_z, 1.0, 1.0 - exp(-dt_s / hit_tau) if hit_tau > 0.0 else 1.0)
+		if absf(rand_z - 1.0) < eps:
+			rand_z = 1.0
 		return
 	var vs := get_viewport().get_visible_rect().size
 	var sr := scene_rect()
@@ -1272,8 +1309,9 @@ func _rand_kamera() -> void:
 					if absf(d2.x) > 1.0:
 						need = minf(need, (c.x - m) / absf(d2.x))
 	need = clampf(need, RAND_Z_MIN, 1.0)
-	rand_z = lerpf(rand_z, need, RAND_RAUS if need < rand_z else RAND_REIN)
-	if absf(rand_z - 1.0) < 0.001:
+	var tau: float = float(rk["raus_s"] if need < rand_z else rk["rein_s"])
+	rand_z = lerpf(rand_z, need, 1.0 - exp(-dt_s / tau) if tau > 0.0 else 1.0)
+	if absf(rand_z - 1.0) < eps:
 		rand_z = 1.0
 	_rand_anwenden()
 
@@ -1364,6 +1402,16 @@ var fokus: Array = []     # Kennungen, auf die die Kamera heranfährt; leer = we
 var fokus_z := 1.0     # jetziger Zoom der Nahlinse über der Grundstellung (1 = weit)
 var fokus_c := Vector2.INF     # Punkt der Nahebene, der jetzt in der Mitte der Szene steht
 var _fokus_roh: Array = []     # [Größe, Versatz] vor der Nahlinse, [Größe, Versatz] danach
+var _fokus_leer_rest := 0.0
+var _fokus_einzel_ziel: Array = []
+var _fokus_einzel_rest := 0.0
+var _fahrt_atmen_s := 0.0
+var _akzent_el := -1.0
+var _akzent_zoom := 0.0
+var _akzent_ids: Array = []
+var _cam_prev_size := 0.0
+var _cam_prev_off := Vector2.ZERO
+var _cam_prev_ok := false
 static var _kk: Variant = null
 
 
@@ -1382,11 +1430,262 @@ func _fokus_setzen(e: Dictionary) -> void:
 	for id: Variant in [e.get("actor"), e.get("target")]:
 		if id != null and figures.has(id) and not ids.has(id):
 			ids.append(id)
+	if ids.is_empty():
+		return
+	if not is_nan(_vor_marke):     # eine Handlung beginnt: der Tipp auf die Randmarke galt nur für diesen Zug
+		spieler_z = _vor_marke
+		_vor_marke = NAN
+	# Fokus-Glättung (aus Ruhe 2 M7): leere KERBE_*-Meldungen erzeugen kein Kamera-Jo-Jo
+	if String(e.get("text", "")) == "" and e.get("cue") != null and String(e.get("cue")).begins_with("KERBE_"):
+		return
+	var fg: Dictionary = ruhe_daten().get("fokus_glaettung", {})
+	var einzel_s: float = float(fg.get("einzel_warte_s", 0.0)) * maxf(Engine.time_scale, 1.0)
+	_fokus_leer_rest = 0.0
+	if ids.size() == 1 and einzel_s > 0.0 and ids != fokus:
+		_fokus_einzel_ziel = ids
+		_fokus_einzel_rest = einzel_s
+		return
+	_fokus_einzel_ziel = []
+	_fokus_einzel_rest = 0.0
+	if ids != fokus:
+		dreh_auto = _blick_waehlen(ids)
+		kamera_faehrt = true     # Charlotte 15.12. (rand_2071): ab dem Wechsel fährt sie, nicht erst ein Bild später (_fokus_kamera)
+	fokus = ids
+
+
+## Kamera v3: löst den weichen Kamera-Akzent bei schweren Momenten aus (Werte aus regeln/ruhe_bewegung.json).
+func _akzent_pruefen(e: Dictionary) -> void:
+	var kf: Dictionary = ruhe_daten().get("kamera_fahrt", {})
+	if not bool(kf.get("an", false)) or not bool(kf.get("akzent_an", false)):
+		return
+	var actor: Variant = e.get("actor")
+	var target: Variant = e.get("target")
+	var cue_v: Variant = e.get("cue")
+	var cue_s: String = String(cue_v) if (cue_v is String or cue_v is StringName) else ""
+	var z_plus := 0.0
+	var ids: Array = []
+	var cues: Array = kf.get("akzent_cues", [])
+	if cues.has(cue_s):
+		z_plus = maxf(z_plus, float(kf.get("akzent_zoom_tod", 0.0)))
+	if target != null and actor != null and int(e.get("damage", 0)) > 0:
+		var tg: Variant = mars.find(target) if mars != null else null
+		if tg != null:
+			var w := Wucht.of(_crit(e), int(e.get("damage", 0)), int(tg.max_hp), int(e.get("hp", {}).get(target, 1)) <= 0)
+			if w == Wucht.KILL:
+				z_plus = maxf(z_plus, float(kf.get("akzent_zoom_tod", 0.0)))
+			elif w == Wucht.CRIT:
+				z_plus = maxf(z_plus, float(kf.get("akzent_zoom_krit", 0.0)))
+			elif w == Wucht.HARD:
+				z_plus = maxf(z_plus, float(kf.get("akzent_zoom_schwer", 0.0)))
+	var wucht_v: Variant = e.get("wucht")
+	if (wucht_v is String or wucht_v is StringName) and String(wucht_v) == "schwer":
+		z_plus = maxf(z_plus, float(kf.get("akzent_zoom_schwer", 0.0)))
+	if actor != null and figures.has(actor):
+		var fa: Figur = figures[actor]
+		var ist_schwer: bool = fa.ausgeholt() or fa.schlag_kommt
+		if not ist_schwer and fa.angesagt != null and String(fa.angesagt.get("id", "")) == "heavy":
+			ist_schwer = true
+		if e.get("intents", {}).has(actor) and String((e.intents[actor][0] as Dictionary).get("id", "")) == "heavy":
+			ist_schwer = true
+		if ist_schwer and (int(e.get("damage", 0)) > 0 or cue_s == "FOE_STRIKES" or e.get("roll") != null):
+			z_plus = maxf(z_plus, float(kf.get("akzent_zoom_schwer", 0.0)))
+	if actor == null and target != null and figures.has(target):
+		var ft: Figur = figures[target]
+		if ft.ausgeholt() or (ft.angesagt != null and String(ft.angesagt.get("id", "")) == "heavy"):
+			z_plus = maxf(z_plus, float(kf.get("akzent_zoom_schwer", 0.0)))
+	if z_plus <= 0.0:
+		return
+	for fid: Variant in [actor, target]:
+		if fid != null and figures.has(fid) and not ids.has(fid):
+			ids.append(fid)
+	if ids.is_empty():
+		ids = fokus.duplicate()
+	_akzent_el = 0.0
+	_akzent_zoom = maxf(_akzent_zoom, z_plus)
+	_akzent_ids = ids
+	kamera_faehrt = true
+
+
+func _akzent_gewicht(kf: Dictionary) -> float:
+	if _akzent_el < 0.0:
+		return 0.0
+	var t_in: float = maxf(float(kf.get("akzent_rein_s", 0.5)), 0.01)
+	var t_hold: float = maxf(float(kf.get("akzent_halte_s", 0.0)), 0.0)
+	var t_out: float = maxf(float(kf.get("akzent_raus_s", 0.8)), 0.01)
+	if _akzent_el < t_in:
+		return _soft(_akzent_el / t_in)
+	if _akzent_el < t_in + t_hold:
+		return 1.0
+	if _akzent_el < t_in + t_hold + t_out:
+		return 1.0 - _soft((_akzent_el - t_in - t_hold) / t_out)
+	return 0.0
+
+
+func _fahrt_box(ids: Array, mit_waffen: bool) -> Dictionary:
+	var mn := Vector2(INF, INF)
+	var mx := Vector2(-INF, -INF)
+	var liste: Array = ids if not ids.is_empty() else figures.keys()
+	for id: Variant in liste:
+		var fig: Figur = figures.get(id)
+		if fig == null or not fig.visible or fig.dead_at >= 0:
+			continue
+		var qs: Array = [_near_of(fig.global_position), _near_of(fig.head())]
+		for kp: Array in fig.kapseln():
+			for e: Vector3 in [kp[0], kp[1]]:
+				var ne := _near_of(e)
+				var rr: float = float(kp[2]) * cam.near / maxf(_tiefe(e), 0.01)
+				qs.append(ne - Vector2(rr, rr))
+				qs.append(ne + Vector2(rr, rr))
+		if mit_waffen:
+			for wp: Vector3 in fig.waffen_punkte():
+				qs.append(_near_of(wp))
+		for q: Vector2 in qs:
+			mn = mn.min(q)
+			mx = mx.max(q)
+	if mn.x == INF:
+		return {}
+	return {"mn": mn, "mx": mx}
+
+
+func _partei_boden_box(kf: Dictionary) -> Dictionary:
+	if not bool(kf.get("partei_boden_zeichen_an", false)) or mars == null or not mars.kerbe:
+		return {}
+	var mn := Vector2(INF, INF)
+	var mx := Vector2(-INF, -INF)
+	var cam_l: Vector3 = to_local(cam.global_position)
+	var ring_m: float = float(kf.get("partei_boden_ring_m", 0.0))
+	var ring_vier_m: float = float(kf.get("partei_boden_ring_vier_m", ring_m))
+	var vor_m: float = float(kf.get("partei_boden_vor_m", 0.0))
+	var spreiz: float = deg_to_rad(float(kf.get("partei_boden_spreiz_grad", 0.0)))
+	var n: int = maxi(int(kf.get("partei_boden_anzahl", 1)), 1)
+	for fig: Figur in figures.values():
+		if fig == null or not fig.visible or fig.dead_at >= 0 or fig.fighter == null or fig.fighter.side != "PARTY":
+			continue
+		var r: float = (ring_vier_m if Figur.vier(fig.fighter) else ring_m) + vor_m
+		var d := Vector3(cam_l.x - fig.position.x, 0.0, cam_l.z - fig.position.z)
+		d = d.normalized() if d.length() > 0.01 else Vector3.BACK
+		for i: int in n:
+			var a: float = spreiz * (float(i) - (n - 1) * 0.5)
+			var q: Vector2 = _near_of(to_global(fig.position + d.rotated(Vector3.UP, a) * r))
+			mn = mn.min(q)
+			mx = mx.max(q)
+	if mn.x == INF:
+		return {}
+	return {"mn": mn, "mx": mx}
+
+
+func _fahrt_ziel(kf: Dictionary, sc: Vector2, sz: Vector2, per: float, vs: Vector2, akz_w: float) -> Array:
+	var alle := _fahrt_box([], bool(kf.get("alle_waffen_einbeziehen", false)))
+	if alle.is_empty():
+		return [1.0, sc]
+	var dp_px := vs.x / 412.0
+	var oben_dp: float = lerpf(float(kf.get("rahmen_oben_dp", 0.0)), float(kf.get("akzent_oben_dp", kf.get("rahmen_oben_dp", 0.0))), akz_w)
+	var unten_dp: float = lerpf(float(kf.get("rahmen_unten_dp", 0.0)), float(kf.get("akzent_unten_dp", kf.get("rahmen_unten_dp", 0.0))), akz_w)
+	var seite_dp: float = float(kf.get("rahmen_seite_dp", 0.0))
+	var pad_mn := Vector2(seite_dp, unten_dp) * dp_px * per
+	var pad_mx := Vector2(seite_dp, oben_dp) * dp_px * per
+	var a_mn: Vector2 = (alle.mn as Vector2) - pad_mn
+	var a_mx: Vector2 = (alle.mx as Vector2) + pad_mx
+	var a_box := (a_mx - a_mn).max(Vector2(0.0001, 0.0001))
+	var a_mid := (a_mn + a_mx) * 0.5
+	var zbox := _partei_boden_box(kf)
+	var pad_z_u := 0.0
+	var pad_z_s := 0.0
+	if not zbox.is_empty():
+		var fg: Dictionary = ruhe_daten().get("fokus_glaettung", {})
+		var rand_u_dp: float = float(fg.get("partei_unten_rand_dp", 0.0))
+		var rand_s_dp: float = float(kf.get("partei_boden_seite_rand_dp", 0.0))
+		pad_z_u = (float(kf.get("partei_boden_unten_dp", 0.0)) + rand_u_dp) * dp_px * per
+		pad_z_s = (float(kf.get("partei_boden_seite_dp", 0.0)) + rand_s_dp) * dp_px * per
+	var z_basis: float = float(kf.get("grund_zoom", 1.0))
+	var z_ziel: float = z_basis
+	var ziel_ids: Array = _akzent_ids if akz_w > 0.0 and not _akzent_ids.is_empty() else fokus
+	var w_fokus: float = 0.0
+	var c_ziel := a_mid
+	if not ziel_ids.is_empty():
+		var f_box_d := _fahrt_box(ziel_ids, true)
+		if not f_box_d.is_empty():
+			var f_mn: Vector2 = f_box_d.mn
+			var f_mx: Vector2 = f_box_d.mx
+			var f_size := (f_mx - f_mn).max(Vector2(0.0001, 0.0001))
+			var z_min: float = float(kf.get("zug_zoom_min", z_basis))
+			var z_max: float = float(kf.get("zug_zoom_max", z_basis))
+			var z_pair := clampf(minf(sz.x / f_size.x, sz.y / f_size.y), z_min, z_max)
+			z_ziel = lerpf(z_min, z_pair, 0.5) if z_pair <= z_min else z_pair
+			w_fokus = lerpf(float(kf.get("fokus_gewicht", 0.0)), float(kf.get("akzent_fokus_gewicht", kf.get("fokus_gewicht", 0.0))), akz_w)
+			c_ziel = a_mid.lerp((f_mn + f_mx) * 0.5, w_fokus)
+	if akz_w > 0.0:
+		z_ziel = minf(z_ziel + _akzent_zoom * akz_w, float(kf.get("akzent_max_fokus_z", z_ziel + _akzent_zoom)))
+	if bool(kf.get("atmen_an", false)):
+		var t_atm: float = maxf(float(kf.get("atmen_zeit_s", 1.0)), 0.1)
+		var ph := _fahrt_atmen_s * TAU / t_atm
+		z_ziel += sin(ph) * float(kf.get("atmen_zoom", 0.0))
+		var pan_p := float(kf.get("atmen_pan_dp", 0.0)) * dp_px * per
+		c_ziel += Vector2(sin(ph * 0.7), cos(ph)) * pan_p
+	var eff_rand := minf(rand_z, 1.0) if bool(kf.get("pan_spiel_aus_rand", false)) else 1.0
+	var z_eff_safe := minf(sz.x / a_box.x, sz.y / a_box.y)
+	if not zbox.is_empty():
+		var zm: Vector2 = zbox.mn
+		var zx: Vector2 = zbox.mx
+		var alle_mx: Vector2 = alle.mx
+		var alle_mn: Vector2 = alle.mn
+		if sz.y > pad_mx.y + pad_mn.y:
+			z_eff_safe = minf(z_eff_safe, (sz.y - pad_mx.y - pad_mn.y) / maxf(alle_mx.y - alle_mn.y, 0.0001))
+		if sz.y > pad_mx.y + pad_z_u:
+			z_eff_safe = minf(z_eff_safe, (sz.y - pad_mx.y - pad_z_u) / maxf(alle_mx.y - zm.y, 0.0001))
+		if sz.x > pad_z_s:
+			z_eff_safe = minf(z_eff_safe, (sz.x - pad_z_s) / maxf(a_mx.x - zm.x, 0.0001))
+			z_eff_safe = minf(z_eff_safe, (sz.x - pad_z_s) / maxf(zx.x - a_mn.x, 0.0001))
+		if sz.x > 2.0 * pad_z_s:
+			z_eff_safe = minf(z_eff_safe, (sz.x - 2.0 * pad_z_s) / maxf(zx.x - zm.x, 0.0001))
+	var z_safe_fokus := z_eff_safe / maxf(eff_rand, 0.01)
+	z_ziel = clampf(z_ziel, minf(z_basis, maxf(z_safe_fokus, 1.0)), maxf(z_safe_fokus, 1.0))
+	var z_eff_ziel := eff_rand * z_ziel
+	if not zbox.is_empty():
+		var inv_z := 1.0 / maxf(z_eff_ziel, 0.01)
+		var z_pad := Vector2(pad_z_s, pad_z_u) * inv_z
+		a_mx = Vector2(a_mx.x, (alle.mx as Vector2).y + pad_mx.y * inv_z)
+		a_mn = Vector2(a_mn.x, (alle.mn as Vector2).y - pad_mn.y * inv_z)
+		a_mn = a_mn.min((zbox.mn as Vector2) - z_pad)
+		a_mx = a_mx.max((zbox.mx as Vector2) + Vector2(z_pad.x, 0.0))
+		a_mid = (a_mn + a_mx) * 0.5
+	var half := sz / (2.0 * maxf(z_eff_ziel, 0.01))
+	var c_lo := a_mx - half
+	var c_hi := a_mn + half
+	if c_lo.x <= c_hi.x:
+		c_ziel.x = clampf(c_ziel.x, c_lo.x, c_hi.x)
+	else:
+		c_ziel.x = a_mid.x
+	if c_lo.y <= c_hi.y:
+		c_ziel.y = clampf(c_ziel.y, c_lo.y, c_hi.y)
+	else:
+		c_ziel.y = a_mid.y
+	return [z_ziel, c_ziel]
+
+
+func _fahrt_dreh_ziel(kf: Dictionary, akz_w: float) -> float:
+	if not bool(kf.get("dreh_an", false)):
+		return dreh_spieler if fokus.is_empty() else dreh_auto
+	if bool(kf.get("dreh_nur_ohne_kulisse", true)) and _kulisse != null:
+		return dreh_spieler if fokus.is_empty() else dreh_auto
+	var ziel := float(kf.get("dreh_grund_grad", 0.0)) + dreh_spieler
+	var ids: Array = _akzent_ids if akz_w > 0.0 and not _akzent_ids.is_empty() else fokus
 	if not ids.is_empty():
-		if ids != fokus:
-			dreh_auto = _blick_waehlen(ids)
-			kamera_faehrt = true     # Charlotte 15.12. (rand_2071): ab dem Wechsel fährt sie, nicht erst ein Bild später (_fokus_kamera)
-		fokus = ids
+		var lead := String(ids[0])
+		var fig: Figur = figures.get(lead)
+		if fig != null and fig.fighter != null:
+			if fig.fighter.side == "FOES":
+				ziel = float(kf.get("dreh_foe_grad", 0.0)) + dreh_spieler
+			elif lead == "merc":
+				ziel = float(kf.get("dreh_merc_grad", 0.0)) + dreh_spieler
+			else:
+				ziel = float(kf.get("dreh_hero_grad", 0.0)) + dreh_spieler
+	if akz_w > 0.0:
+		ziel += float(kf.get("akzent_dreh_plus_grad", 0.0)) * akz_w
+	if bool(kf.get("atmen_an", false)):
+		var t_atm: float = maxf(float(kf.get("atmen_zeit_s", 1.0)), 0.1)
+		ziel += sin(_fahrt_atmen_s * TAU / t_atm * 0.5) * float(kf.get("atmen_dreh_grad", 0.0))
+	return ziel
 
 
 ## die Linse des letzten Bilds ohne Nahlinse (nur wenn seitdem niemand sonst die Linse gesetzt hat, etwa _fit_camera)
@@ -1433,6 +1732,21 @@ func _fokus_ziel(d: Dictionary, sc: Vector2) -> Array:
 		mx.y += oben
 		box = (mx - mn).max(Vector2(0.0001, 0.0001))
 		z = clampf(minf(float(d.get("rahmen_hoehe", 0.6)) * sz.y / box.y, float(d.get("rahmen_breite", 0.8)) * sz.x / box.x), 1.0, float(d.get("zoom_max", 2.0)))
+	var fg: Dictionary = ruhe_daten().get("fokus_glaettung", {})
+	if bool(fg.get("partei_unten_schutz", false)):
+		var rand_u: float = float(fg.get("partei_unten_rand_dp", 0.0)) * (vs.x / 412.0) * per
+		var erweitert := false
+		for fid: Variant in figures:
+			var pfig: Figur = figures[fid]
+			if pfig == null or not pfig.visible or pfig.dead_at >= 0 or pfig.fighter == null or pfig.fighter.side != "PARTY":
+				continue
+			var fy: float = _near_of(pfig.position).y - rand_u
+			if fy < mn.y:
+				mn.y = fy
+				erweitert = true
+		if erweitert:
+			box = (mx - mn).max(Vector2(0.0001, 0.0001))
+			z = clampf(minf(float(d.get("rahmen_hoehe", 0.6)) * sz.y / box.y, float(d.get("rahmen_breite", 0.8)) * sz.x / box.x), 1.0, float(d.get("zoom_max", 2.0)))
 	var c := (mn + mx) / 2.0
 	c.y += box.y * float(d.get("mitte_hoch", 0.0))
 	return [z, c]
@@ -1523,10 +1837,40 @@ func _kern_rechnen(e: Dictionary, held: Figur, sc: Vector2) -> Array:
 func _fokus_kamera(dt: float) -> void:
 	if cam == null:
 		return
+	var dt_s: float = maxf(dt, 0.0)
+	var kf_cfg: Dictionary = ruhe_daten().get("kamera_fahrt", {})
+	var fahrt_an: bool = bool(kf_cfg.get("an", false))
+	if dt_s > 0.0:
+		if _fokus_leer_rest > 0.0:
+			_fokus_leer_rest -= dt_s
+			if _fokus_leer_rest <= 0.0:
+				_fokus_leer_rest = 0.0
+				fokus = []
+		if not _fokus_einzel_ziel.is_empty() and _fokus_einzel_rest > 0.0:
+			_fokus_einzel_rest -= dt_s
+			if _fokus_einzel_rest <= 0.0:
+				var ez: Array = _fokus_einzel_ziel
+				_fokus_einzel_ziel = []
+				_fokus_einzel_rest = 0.0
+				if ez != fokus:
+					dreh_auto = _blick_waehlen(ez)
+					kamera_faehrt = true
+				fokus = ez
+		if fahrt_an:
+			_fahrt_atmen_s += dt_s
+			if _akzent_el >= 0.0:
+				_akzent_el += dt_s
+				var gesamt: float = float(kf_cfg.get("akzent_rein_s", 0.5)) + float(kf_cfg.get("akzent_halte_s", 0.0)) + float(kf_cfg.get("akzent_raus_s", 0.8))
+				if _akzent_el >= gesamt:
+					_akzent_el = -1.0
+					_akzent_zoom = 0.0
+					_akzent_ids = []
 	var d: Dictionary = kamera_daten()
 	var vs := get_viewport().get_visible_rect().size
+	var sr := scene_rect()
 	var per := base_size / vs.y
-	var c0 := scene_rect().size / 2.0
+	var sz := sr.size * per
+	var c0 := sr.size / 2.0
 	var sc := Vector2(base_off.x + (c0.x - vs.x / 2.0) * per, base_off.y - (c0.y - vs.y / 2.0) * per)     # Mitte der Szene, Nahebene
 	if fokus_c == Vector2.INF:
 		fokus_c = sc
@@ -1536,80 +1880,152 @@ func _fokus_kamera(dt: float) -> void:
 		_vor_marke = NAN
 	var nah: Dictionary = d.get("nah", {})
 	var dr: Dictionary = d.get("dreh", {})
-	# Drehung: im Zug des Spielers sein Winkel, bei einer Handlung der gerechnete Blick (Teil 2)
+	var akz_w := _akzent_gewicht(kf_cfg) if fahrt_an else 0.0
 	var dreh_ziel := 0.0
 	if an:
-		dreh_ziel = dreh_spieler if fokus.is_empty() else dreh_auto
-	# weich anfahren und abbremsen (gedämpfte Feder): kein Satz im ersten Bild (kamera_992)
-	var dz := dreh_jetzt + rad_to_deg(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel)))
-	# zwei Federn hintereinander: auch die Beschleunigung setzt weich ein (kamera_992 misst den Wechsel der Fahrt je Bild)
-	var td := float(dr.get("zeit_s", 0.5)) * 0.5
-	if is_nan(_g_dreh) or fokus.is_empty() and is_equal_approx(dreh_jetzt, dreh_ziel):
-		_g_dreh = dreh_jetzt
-	var g := _feder(_g_dreh, dz, _vg_dreh, td, dt)
-	_g_dreh = g[0]
-	_vg_dreh = g[1]
-	var r := _feder(dreh_jetzt, _g_dreh, _v_dreh, td, dt)
-	dreh_jetzt = wrapf(r[0], -180.0, 180.0)
-	_v_dreh = r[1]
-	if absf(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel))) < deg_to_rad(0.2):
-		dreh_jetzt = dreh_ziel
-		_v_dreh = 0.0
-		_g_dreh = dreh_ziel
-		_vg_dreh = 0.0
+		dreh_ziel = _fahrt_dreh_ziel(kf_cfg, akz_w) if fahrt_an else (dreh_spieler if fokus.is_empty() else dreh_auto)
+	var td_base: float = float(kf_cfg.get("dreh_zeit_s", dr.get("zeit_s", 0.5))) if fahrt_an else float(dr.get("zeit_s", 0.5))
+	var td := td_base * 0.5
+	var dreh_snap: float = float(kf_cfg.get("dreh_snap_grad", 0.2)) if fahrt_an else 0.2
+	if dt_s > 0.0:
+		var dz := dreh_jetzt + rad_to_deg(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel)))
+		if is_nan(_g_dreh) or fokus.is_empty() and is_equal_approx(dreh_jetzt, dreh_ziel) and not fahrt_an:
+			_g_dreh = dreh_jetzt
+		var g := _feder(_g_dreh, dz, _vg_dreh, td, dt_s)
+		_g_dreh = g[0]
+		_vg_dreh = g[1]
+		var r := _feder(dreh_jetzt, _g_dreh, _v_dreh, td, dt_s)
+		dreh_jetzt = wrapf(r[0], -180.0, 180.0)
+		_v_dreh = r[1]
+		if not fahrt_an and absf(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel))) < deg_to_rad(dreh_snap):
+			dreh_jetzt = dreh_ziel
+			_v_dreh = 0.0
+			_g_dreh = dreh_ziel
+			_vg_dreh = 0.0
 	_drehen_anwenden()
-	var ziel: Array = _eigen_ziel(d, sc) if an else [1.0, sc]
-	weit_z = float(ziel[0])
-	if an and not fokus.is_empty() and not verhuellt:
-		ziel = _fokus_ziel(nah, sc)
-	var tau: float = float(nah.get("hin_s", 0.35) if not fokus.is_empty() else nah.get("zurueck_s", 0.6))
+	var ziel: Array = [1.0, sc]
+	if fahrt_an and an and not verhuellt:
+		ziel = _fahrt_ziel(kf_cfg, sc, sz, per, vs, akz_w)
+		weit_z = float(kf_cfg.get("grund_zoom", 1.0))
+	else:
+		ziel = _eigen_ziel(d, sc) if an else [1.0, sc]
+		weit_z = float(ziel[0])
+		if an and not fokus.is_empty() and not verhuellt:
+			ziel = _fokus_ziel(nah, sc)
+	var tau: float = 0.5
+	if fahrt_an:
+		tau = float(kf_cfg.get("hin_s", 0.72) if (not fokus.is_empty() or akz_w > 0.0) else kf_cfg.get("zurueck_s", 0.85))
+	else:
+		tau = float(nah.get("hin_s", 0.35) if not fokus.is_empty() else nah.get("zurueck_s", 0.6))
 	tau *= 0.5     # zwei Federn hintereinander (wie beim Drehen)
+	var snap_z: float = float(kf_cfg.get("snap_z_eps", 0.002)) if fahrt_an else 0.002
+	var snap_v: float = float(kf_cfg.get("snap_v_eps", 0.01)) if fahrt_an else 0.01
 	if is_nan(_g_z):
 		_g_z = fokus_z
 		_g_c = fokus_c
-	var gz := _feder(_g_z, float(ziel[0]), _vg_z, tau, dt)
-	_g_z = gz[0]
-	_vg_z = gz[1]
-	var cz0: Vector2 = ziel[1]
-	var gx := _feder(_g_c.x, cz0.x, _vg_c.x, tau, dt)
-	var gy := _feder(_g_c.y, cz0.y, _vg_c.y, tau, dt)
-	_g_c = Vector2(gx[0], gy[0])
-	_vg_c = Vector2(gx[1], gy[1])
-	var rz := _feder(fokus_z, _g_z, _v_z, tau, dt)
-	fokus_z = rz[0]
-	_v_z = rz[1]
-	var cz: Vector2 = _g_c
-	var rx := _feder(fokus_c.x, cz.x, _v_c.x, tau, dt)
-	var ry := _feder(fokus_c.y, cz.y, _v_c.y, tau, dt)
-	fokus_c = Vector2(rx[0], ry[0])
-	_v_c = Vector2(rx[1], ry[1])
-	if fokus.is_empty() and absf(fokus_z - float(ziel[0])) < 0.002 * float(ziel[0]) and absf(_v_z) < 0.01 and fokus_c.distance_to(ziel[1]) < per:
-		fokus_z = float(ziel[0])
-		fokus_c = ziel[1]
-		_v_z = 0.0
-		_v_c = Vector2.ZERO
-		_g_z = fokus_z
-		_g_c = fokus_c
-		_vg_z = 0.0
-		_vg_c = Vector2.ZERO
+	if dt_s > 0.0:
+		var gz := _feder(_g_z, float(ziel[0]), _vg_z, tau, dt_s)
+		_g_z = gz[0]
+		_vg_z = gz[1]
+		var cz0: Vector2 = ziel[1]
+		var gx := _feder(_g_c.x, cz0.x, _vg_c.x, tau, dt_s)
+		var gy := _feder(_g_c.y, cz0.y, _vg_c.y, tau, dt_s)
+		_g_c = Vector2(gx[0], gy[0])
+		_vg_c = Vector2(gx[1], gy[1])
+		var rz := _feder(fokus_z, _g_z, _v_z, tau, dt_s)
+		fokus_z = rz[0]
+		_v_z = rz[1]
+		var cz: Vector2 = _g_c
+		var rx := _feder(fokus_c.x, cz.x, _v_c.x, tau, dt_s)
+		var ry := _feder(fokus_c.y, cz.y, _v_c.y, tau, dt_s)
+		fokus_c = Vector2(rx[0], ry[0])
+		_v_c = Vector2(rx[1], ry[1])
+		if not fahrt_an and fokus.is_empty() and absf(fokus_z - float(ziel[0])) < snap_z * float(ziel[0]) and absf(_v_z) < snap_v and fokus_c.distance_to(ziel[1]) < per:
+			fokus_z = float(ziel[0])
+			fokus_c = ziel[1]
+			_v_z = 0.0
+			_v_c = Vector2.ZERO
+			_g_z = fokus_z
+			_g_c = fokus_c
+			_vg_z = 0.0
+			_vg_c = Vector2.ZERO
 	var stand := Vector4(fokus_z, fokus_c.x, fokus_c.y, dreh_jetzt)
-	# fährt = bewegt sich seit dem letzten Bild oder ist noch nicht am Ziel (im ersten Bild nach einem neuen Ziel bewegt sie sich kaum)
-	var am_ziel: bool = absf(fokus_z - float(ziel[0])) < 0.002 * float(ziel[0]) and fokus_c.distance_to(ziel[1]) < per \
-		and absf(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel))) < deg_to_rad(0.2)
-	kamera_faehrt = not stand.is_equal_approx(_stand_vor) or not am_ziel     # kampf_ui _gleiten: Ansagen und Leisten folgen der Fahrt ohne Nachhinken
+	var am_ziel: bool = absf(fokus_z - float(ziel[0])) < snap_z * float(ziel[0]) and fokus_c.distance_to(ziel[1]) < per \
+		and absf(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel))) < deg_to_rad(dreh_snap)
+	kamera_faehrt = _fokus_leer_rest > 0.0 or not stand.is_equal_approx(_stand_vor) or not am_ziel
 	_stand_vor = stand
 	if absf(fokus_z - 1.0) < 0.0001 and fokus_c.is_equal_approx(sc):
+		if dt_s > 0.0:
+			_cam_prev_size = cam.size
+			_cam_prev_off = cam.frustum_offset
+			_cam_prev_ok = true
 		return
-	# Nahlinse: Größe base/z, Versatz so, dass fokus_c in der Mitte der Szene steht, im Ausschnitt der Grundstellung (Kulisse gedeckt)
-	var s := base_size / fokus_z
-	var off := fokus_c - (sc - base_off) / fokus_z
-	var asp := vs.x / vs.y
-	var spiel := Vector2((base_size - s) * asp, base_size - s) / 2.0
-	off = off.clamp(base_off - spiel.abs(), base_off + spiel.abs()) if fokus_z >= 1.0 else base_off + (off - base_off).clamp(-spiel.abs(), spiel.abs())
 	var roh := [cam.size, cam.frustum_offset]
-	cam.size = cam.size / fokus_z
-	cam.frustum_offset = off + (cam.frustum_offset - base_off) / fokus_z
+	var off := Vector2.ZERO
+	if fahrt_an and bool(kf_cfg.get("pan_spiel_aus_rand", false)):
+		var hit_aktiv: bool = not hit.is_empty()
+		var hit_z_raw: float = (base_size / maxf(cam.size, 0.001)) if hit_aktiv else 1.0
+		var hit_off_ohne_jolt: Vector2 = (cam_p + (base_off - cam_p) / maxf(cam_z, 0.001)) if hit_aktiv else base_off
+		var hit_jolt: Vector2 = (cam.frustum_offset - hit_off_ohne_jolt) if hit_aktiv else Vector2.ZERO
+		var z_basis_eff: float = minf(rand_z, 1.0) * fokus_z
+		var z_eff_ziel: float = z_basis_eff
+		var c_eff_ziel: Vector2 = fokus_c
+		if hit_aktiv and hit_z_raw > 1.0001:
+			var alle_h: Dictionary = _fahrt_box([], false)
+			var dp_px_h: float = vs.x / 412.0
+			var pad_s_h: float = float(kf_cfg.get("rahmen_seite_dp", 0.0)) * dp_px_h * per
+			var pad_o_h: float = float(kf_cfg.get("akzent_oben_dp", kf_cfg.get("rahmen_oben_dp", 0.0))) * dp_px_h * per
+			var pad_u_h: float = float(kf_cfg.get("akzent_unten_dp", kf_cfg.get("rahmen_unten_dp", 0.0))) * dp_px_h * per
+			z_eff_ziel = z_basis_eff * hit_z_raw
+			if not alle_h.is_empty():
+				var a_mn_h: Vector2 = (alle_h.mn as Vector2) - Vector2(pad_s_h, pad_u_h)
+				var a_mx_h: Vector2 = (alle_h.mx as Vector2) + Vector2(pad_s_h, pad_o_h)
+				var a_box_h: Vector2 = (a_mx_h - a_mn_h).max(Vector2(0.0001, 0.0001))
+				var z_lim_h: float = maxf(minf(sz.x / a_box_h.x, sz.y / a_box_h.y), 0.1)
+				z_eff_ziel = minf(z_eff_ziel, z_lim_h)
+			var hit_frac: float = clampf((z_eff_ziel - z_basis_eff) / maxf(z_basis_eff * (hit_z_raw - 1.0), 0.0001), 0.0, 1.0)
+			c_eff_ziel = fokus_c.lerp(cam_p, hit_frac * float(kf_cfg.get("hit_fokus_anteil", 0.5)))
+			if not alle_h.is_empty():
+				var half_h: Vector2 = sz / (2.0 * maxf(z_eff_ziel, 0.01))
+				var c_lo_h: Vector2 = ((alle_h.mx as Vector2) + Vector2(pad_s_h, pad_o_h)) - half_h
+				var c_hi_h: Vector2 = ((alle_h.mn as Vector2) - Vector2(pad_s_h, pad_u_h)) + half_h
+				var mid_h: Vector2 = ((alle_h.mn as Vector2) + (alle_h.mx as Vector2)) * 0.5
+				c_eff_ziel.x = clampf(c_eff_ziel.x, c_lo_h.x, c_hi_h.x) if c_lo_h.x <= c_hi_h.x else mid_h.x
+				c_eff_ziel.y = clampf(c_eff_ziel.y, c_lo_h.y, c_hi_h.y) if c_lo_h.y <= c_hi_h.y else mid_h.y
+		var size_neu: float = base_size / maxf(z_eff_ziel, 0.01)
+		off = c_eff_ziel - (sc - base_off) / maxf(z_eff_ziel, 0.01) + hit_jolt
+		if dt_s > 0.0 and _cam_prev_ok:
+			var max_ds: float = float(kf_cfg.get("max_dsize_je_bild_pct", 0.0)) / 100.0
+			if max_ds > 0.0 and _cam_prev_size > 0.0:
+				var lo_s: float = _cam_prev_size * (1.0 - max_ds)
+				var hi_s: float = _cam_prev_size * (1.0 + max_ds)
+				size_neu = clampf(size_neu, lo_s, hi_s)
+				var z_clamped: float = base_size / maxf(size_neu, 0.001)
+				if not hit_aktiv:
+					fokus_z = z_clamped / maxf(minf(rand_z, 1.0), 0.01)
+				off = c_eff_ziel - (sc - base_off) / maxf(z_clamped, 0.01) + hit_jolt
+			var max_doff: float = float(kf_cfg.get("max_doff_je_bild_px", 0.0))
+			if max_doff > 0.0:
+				var px_scale: float = sr.size.y / maxf(size_neu, 0.001)
+				var dfo: Vector2 = off - _cam_prev_off
+				var l1_px: float = (absf(dfo.x) + absf(dfo.y)) * px_scale
+				if l1_px > max_doff:
+					off = _cam_prev_off + dfo * (max_doff / l1_px)
+		cam.size = size_neu
+		cam.frustum_offset = off
+	else:
+		var s := base_size / fokus_z
+		off = fokus_c - (sc - base_off) / fokus_z
+		var asp := vs.x / vs.y
+		var spiel := Vector2((base_size - s) * asp, base_size - s) / 2.0
+		off = off.clamp(base_off - spiel.abs(), base_off + spiel.abs()) if fokus_z >= 1.0 else base_off + (off - base_off).clamp(-spiel.abs(), spiel.abs())
+		cam.size = cam.size / fokus_z
+		cam.frustum_offset = off + (cam.frustum_offset - base_off) / fokus_z
 	_fokus_roh = [roh[0], roh[1], cam.size, cam.frustum_offset]
+	if dt_s > 0.0:
+		_cam_prev_size = cam.size
+		_cam_prev_off = cam.frustum_offset
+		_cam_prev_ok = true
 
 
 ## Teil 2: Drehwinkel (Grad) um die Hochachse durch die Mitte der Arena; [dreh_spieler] stellt der Spieler in seinem Zug (zwei
@@ -1726,7 +2142,7 @@ func kamera_auf_marke() -> void:
 
 ## steht die Kamera still (kein Heranfahren, kein Drehen)? Für Tests und Filme, die erst dann tippen
 func kamera_ruht() -> bool:
-	return fokus.is_empty() and is_equal_approx(dreh_jetzt, dreh_spieler) and is_equal_approx(fokus_z, weit_z if bool(kamera_daten().get("an", true)) else 1.0)
+	return fokus.is_empty() and _fokus_leer_rest <= 0.0 and is_equal_approx(dreh_jetzt, dreh_spieler) and is_equal_approx(fokus_z, weit_z if bool(kamera_daten().get("an", true)) else 1.0)
 
 
 ## Wo [q] (Welt) auf der Nahebene der Kamera liegt, in deren Maß (wie frustum_offset).
@@ -2212,7 +2628,7 @@ func _process(_dt: float) -> void:
 	clock_ms += _dt * 1000.0
 	_fokus_zuruecknehmen()
 	_hit_camera()
-	_rand_kamera()
+	_rand_kamera(_dt)
 	_fokus_kamera(_dt)
 	_grass_spots()
 	if not _flackern.is_empty():
@@ -2279,6 +2695,7 @@ var ebene_platz := {}     # 2188.4 Teil 2: Kennung → Platz der Regeln, wie ihn
 var wege_offen := {}     # 2188.4 Teil 2: Kennung → Schritte der Ebene, die das Bild noch spielt
 func _play_say(e: Dictionary) -> void:
 	_fokus_setzen(e)
+	_akzent_pruefen(e)
 	var before: Dictionary = shown.hp
 	if OS.get_environment("DBGPL") != "" and absf(clock_ms / 1000.0 - float(OS.get_environment("DBGPL"))) < 4.0:
 		print("PL %.1f actor %s cue %s text %s places %s" % [clock_ms / 1000.0, e.actor, e.cue, String(e.text).left(50), e.places])
@@ -3215,7 +3632,16 @@ func _done() -> void:
 		ui.roll_shown = null
 	if not fokus.is_empty():
 		kamera_faehrt = true     # Charlotte 15.12. (rand_2071: ein Bild stand die Linse noch nah, der Merker schon auf „steht“)
-	fokus = []     # Kampfkamera: der Spieler ist dran, die Kamera fährt weit (Überblick)
+	# Fokus-Glättung (aus Ruhe 2 M7): Fokus kurz halten (leer_halte_s), damit sofort anschließende Züge kein Jo-Jo erzeugen
+	_fokus_einzel_ziel = []
+	_fokus_einzel_rest = 0.0
+	var fg_done: Dictionary = ruhe_daten().get("fokus_glaettung", {})
+	var halte_s: float = float(fg_done.get("leer_halte_s", 0.0)) * maxf(Engine.time_scale, 1.0)
+	if not fokus.is_empty() and halte_s > 0.0 and mars.outcome == "ONGOING":
+		_fokus_leer_rest = halte_s
+	else:
+		_fokus_leer_rest = 0.0
+		fokus = []     # Kampfkamera: der Spieler ist dran, die Kamera fährt weit (Überblick)
 	if worker and worker.is_started():
 		worker.wait_to_finish()     # 2147: „done“ kommt als Letztes aus dem Hintergrund, der Zug ist gerechnet
 	zuege += 1
