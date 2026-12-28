@@ -62,6 +62,13 @@
   "fels_gross": 0.2,
   "fels_gross_mass": 6.0
  },
+ "kampf_versatz": {
+  "lager": 0.0,
+  "halle": 1.7,
+  "eingang": 3.1,
+  "gang": 4.6,
+  "teich": 8.3
+ },
  "effekte": {
   "funken": {
    "an": true,

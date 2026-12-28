@@ -24,7 +24,7 @@
    "kisten": ["kit_furniture"]
   },
   "ohne_schatten": ["flamme", "glut", "pilz", "teichwasser", "laub"],
-  "getoent": ["erde", "laub"]
+  "getoent": ["erde", "boden", "laub"]
  },
  "funke": {
   "_": "Leuchtfunke im Höhlenkampf: kleiner, damit er den Helden nicht überstrahlt; Welt und andere Kampforte wie funke.json",

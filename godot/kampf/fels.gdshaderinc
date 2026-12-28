@@ -5,6 +5,7 @@ uniform sampler2D fels_tex : hint_default_white, filter_linear_mipmap, repeat_en
 uniform sampler2D fels_nrm : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D fels_rausch : hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform float fels_mass = 5.0;         // Meter je Bild
+uniform float fels_versatz = 0.0;     // Muster je Ort so viele Meter verschoben (kampf_versatz)
 uniform float fels_lage = 1.0;         // über 1: Platten breiter als hoch
 uniform float fels_tiefe = 1.0;        // Neigung an den Fugen
 uniform float fels_hohl = 0.5;         // Fugen so viel dunkler
@@ -23,6 +24,7 @@ uniform float nass = 0.0;              // Wand unten feucht dunkel bis so viele 
 vec4 fels_lies(sampler2D t, vec2 u, vec2 dx, vec2 dy, float mass) { return textureGrad(t, u / mass, dx / mass, dy / mass); }
 // eine Seite: xy Neigung in der Fläche, z Helligkeit; u in Metern, dx und dy seine Ableitungen
 vec3 fels_seite(vec2 u, vec2 dx, vec2 dy, float korn) {
+	u += fels_versatz;
 	vec4 g = fels_lies(fels_rausch, u, dx, dy, fels_gross_mass);
 	vec2 l = vec2(1.0, fels_lage), v = (u + (g.rg - 0.5) * fels_verzug) * l;
 	vec4 r = fels_lies(fels_tex, v, dx * l, dy * l, fels_mass);

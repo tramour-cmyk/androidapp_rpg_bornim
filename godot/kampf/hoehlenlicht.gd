@@ -87,6 +87,7 @@ func _teil(m: Mesh, i: int, s: Dictionary, stoff: String, drin: bool) -> Array:
 	a[Mesh.ARRAY_INDEX] = neu
 	return a
 
+static var _klein := {}     # [Ort, Fläche] → Eckfarben mit den kleinen Stücken: das Netz eines Orts ist immer gleich, einmal je Spielstart gerechnet
 ## Netz ohne die alten Flammenkegel und ohne versetzte Quellen, Fels und Boden im Ton des Orts, auf eigener Lichtebene
 func _netz_umbauen() -> void:
 	# erst die Vorlage für Requisiten aus demselben Ort sichern
@@ -111,7 +112,12 @@ func _netz_umbauen() -> void:
 			rest = zw
 		if stoff == "feldstein" and ort.has("wand_offen"): _oeffne(a, ort["wand_offen"])
 		if a[Mesh.ARRAY_INDEX].is_empty(): continue
-		if stoff == "feldstein": _kleine_stuecke(a, allg["klein_bis_m"])
+		if stoff == "feldstein":
+			var fuer := [kf.platz, i]
+			if not _klein.has(fuer):
+				_kleine_stuecke(a, allg["klein_bis_m"])
+				_klein[fuer] = a[Mesh.ARRAY_COLOR]
+			a[Mesh.ARRAY_COLOR] = _klein[fuer]
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 		am.surface_set_material(am.get_surface_count() - 1, netz.mesh.surface_get_material(i))
 		var m := netz.get_active_material(i)

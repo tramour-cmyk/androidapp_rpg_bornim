@@ -17,6 +17,9 @@ func _pruef(was: String, gut: bool, info := "") -> void:
 func _alles() -> void:
 	var daten: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/hoehle_fels.json"))
 	var regler := FileAccess.get_file_as_string("res://kampf/fels.gdshaderinc")
+	var lagen := {}
+	for o: String in KampfortS.HOEHLENPLAETZE: lagen[daten["kampf_versatz"].get(o)] = true
+	_pruef("jeder Ort hat einen eigenen Versatz", lagen.size() == KampfortS.HOEHLENPLAETZE.size() and not lagen.has(null), str(lagen.keys()))
 	for stoff: String in KampfortS.FELS_STOFF:
 		var teil: String = KampfortS.FELS_STOFF[stoff]
 		_pruef("%s: Zahlen für %s da" % [teil, stoff], daten.has(teil))
@@ -34,6 +37,7 @@ func _alles() -> void:
 	Gebiet._fels_daten = ohne
 	Hoehlenlicht._schnitte.clear()
 	for o: String in KampfortS.HOEHLENPLAETZE: await _ort(o, false)
+	_pruef("kleine Stücke je Ort einmal gerechnet", Hoehlenlicht._klein.size() == KampfortS.HOEHLENPLAETZE.size(), "%d" % Hoehlenlicht._klein.size())
 	print("HOEHLENFELS %s%s, %d Fehler" % ["gut" if fehler == 0 else "FEHLER", "" if paket else " ohne Paket", fehler])
 	quit(1 if fehler else 0)
 
@@ -62,8 +66,9 @@ func _ort(o: String, mit: bool) -> void:
 			var stoff := src.resource_name if src else ""
 			if fels and stoff != "" and not KampfortS.FELS_STOFF.has(stoff): fremd.append(stoff)
 			if not KampfortS.FELS_STOFF.has(stoff): continue
-			da[stoff] = true
 			var teil: String = KampfortS.FELS_STOFF[stoff]
+			da[teil] = true
+			if mit: _pruef("%s: Muster um die Zahl des Orts verschoben" % fall, m.get_shader_parameter("fels_versatz") == Gebiet._fels_daten["kampf_versatz"][o])
 			if fels != mit or m.shader.code.contains("#define FELS_BODEN\n") != (mit and teil.ends_with("grund")) \
 				or (m.get_shader_parameter("fels_tex") != null) != mit or m.get_shader_parameter("tex") == null: falsch.append(stoff)
 			if stoff != "feldstein": continue
@@ -73,7 +78,7 @@ func _ort(o: String, mit: bool) -> void:
 			for e: int in a[Mesh.ARRAY_INDEX]:
 				if farbe[e].a < 0.5: klein += 1
 				else: wand = wand.expand(ecken[e]) if wand.size != Vector3.ZERO else AABB(ecken[e], Vector3.ONE * 0.001)
-	_pruef("%s: Wand und Boden gefunden" % fall, da.size() == KampfortS.FELS_STOFF.size(), str(da.keys()))
+	_pruef("%s: Wand und Boden gefunden" % fall, da.has("kampf_wand") and da.has("kampf_grund"), str(da.keys()))
 	_pruef("%s: %s" % [fall, "überall Fels" if mit else "überall das gemalte Bild"], falsch.is_empty(), str(falsch))
 	_pruef("%s: kein anderer Stoff mit Fels" % fall, fremd.is_empty(), str(fremd))
 	_pruef("%s: kleine Stücke markiert, Wand nicht" % fall, klein > 0 and wand.get_longest_axis_size() > 3.0 * float(Hoehlenlicht.daten()["allgemein"]["klein_bis_m"]), "%d Ecken klein, Wand %.1f m" % [klein, wand.get_longest_axis_size()])
