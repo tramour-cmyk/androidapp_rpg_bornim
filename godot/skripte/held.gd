@@ -221,6 +221,40 @@ func _sammelt(moving: bool) -> bool:
 		return false
 	return true
 
+# 966 (Chef 28.12., 18:46): der Held hockt am Feuer und hält einen Stock in die Glut, solange er brät; Bewegungen und Arme wie Garrick
+# (ruhe.json „folgen“ Hocken und Schueren, feuerhaende.gd stochern)
+## hinhocken, zum Feuer [ort] (Welt) hin; Sekunden, bis er hockt (0 ohne die Bewegung)
+func hocke(ort: Vector3) -> float:
+	var f: Dictionary = Leute.ruhe_daten().get("folgen", {}).get("Hocken", {})
+	var rein := String(f.get("rein", ""))
+	if anim == null or not anim.has_animation(rein) or not anim.has_animation("Hocken"): return 0.0
+	halt(); richtung = Vector3.ZERO
+	anim.speed_scale = 1.0
+	anim.play(rein, float(f.get("blende", 0.5)), Leute.ruhe_tempo(rein))
+	anim.queue("Hocken")
+	sammeln_bis = INF
+	if feuerhaende:
+		feuerhaende.feuer = ort
+		feuerhaende.pose = String(Leute.ruhe_daten()["folgen"].get("Schueren", {}).get("arme", ""))
+		feuerhaende.aufrichten_grad = float(f.get("aufrichten_grad", 0.0))
+	return Leute.ruhe_laenge(anim, rein)
+
+## wieder aufstehen; Sekunden, bis er steht
+func steh_auf() -> float:
+	if feuerhaende:
+		feuerhaende.pose = ""
+		feuerhaende.aufrichten_grad = 0.0
+	if sammeln_bis != INF: return 0.0
+	var f: Dictionary = Leute.ruhe_daten()["folgen"]["Hocken"]
+	var raus := String(f.get("raus", ""))
+	sammeln_bis = zeit
+	if not anim.has_animation(raus): return 0.0
+	anim.clear_queue()
+	anim.play(raus, float(f.get("blende", 0.5)), Leute.ruhe_tempo(raus))
+	var dauer := Leute.ruhe_laenge(anim, raus)
+	sammeln_bis = zeit + dauer
+	return dauer
+
 # 28.12. (neuer Spieler kam vom Startplatz der Schenke per Tippen nicht an Borin vorbei): wo der Held auf Kachel t geht und steht. Sonst die
 # Mitte; auf der Kachel eines Sitzenden (leute.json „sitzt“, er weicht nicht) um weg_cm hinter seinen Rücken gerückt
 func stehplatz(t: Vector2i) -> Vector3:
