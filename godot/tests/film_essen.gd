@@ -1,6 +1,6 @@
 extends SceneTree
 # Essbewegung (Chef 28.12., 21:08): Film im Spiel, erst am Lagerfeuer (Essen im Rastfeld), dann in der Welt (Essen aus der Tasche).
-# Umgebung: VOLK, HERKUNFT, AUS (Ordner der Bilder), TEILE „feuer,welt“, BLICK (Blick des Helden am Feuer), ZOOM (m Bildbreite, nur im Film näher).
+# Umgebung: VOLK, GESCHLECHT (m, w), HERKUNFT, AUS (Ordner der Bilder), TEILE „feuer,welt,trinken“, BLICK (Blick des Helden am Feuer), ZOOM (m Bildbreite, nur im Film näher).
 # Aufruf im Ordner godot, mit Kaufmodellen: godot --path . --resolution 1080x2340 --fixed-fps 30 --write-movie x.avi -s res://tests/film_essen.gd -- --film=essen
 var spiel
 var bilder := 0
@@ -54,7 +54,7 @@ func _lauf() -> void:
 			for d: Array in [[Vector2i(-1, 0), "RIGHT"], [Vector2i(1, 0), "LEFT"], [Vector2i(0, 1), "UP"], [Vector2i(0, -1), "DOWN"]]:
 				var t: Vector2i = Vector2i(x, y) + d[0]
 				if d[1] == will and k.begehbar(t): platz = t; blick = d[1]
-	spiel.held.neu_figur({"herkunft": her, "volk": volk, "aussehen": HeldFigur.vorgabe(her, "m", volk), "ausruestung": b.ausruestung})
+	spiel.held.neu_figur({"herkunft": her, "volk": volk, "aussehen": HeldFigur.vorgabe(her, _e("GESCHLECHT", "m"), volk), "ausruestung": b.ausruestung})
 	spiel.held.setze(platz, blick)
 	for l in spiel.leute_liste(): if l.kachel.distance_to(platz) < 3.0: l.visible = false; l.da = false
 	spiel.licht_nach_uhr(true)
@@ -90,5 +90,11 @@ func _lauf() -> void:
 		await warte(0.6)
 		(m[0] as Menue).zu.emit()
 		await nah(3.6)
+	if "trinken" in _e("TEILE", "feuer,welt"):
+		spiel.held.setze(platz, "DOWN")
+		await nah(0.7)
+		print("ESSENFILM Trinken ", Engine.get_frames_drawn())
+		spiel.held.trinke("potion")
+		await nah(4.0)
 	print("ESSENFILM Ende ", Engine.get_frames_drawn(), " ", spiel.zustand.anzahl("roast_meat"), " ", b.leben)
 	quit(0)
