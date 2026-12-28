@@ -1,7 +1,7 @@
 extends SceneTree
 # 399.1 (Test 139, Chef 28.10., 21:3x: „konnte nicht mehr in die Häuser rein, weil der Aktionsbutton gefehlt hat“): ohne Bild; neues Spiel
 # (frischer Zustand), vor jede Tuer des Dorfs gestellt, Blick zur Tuer: der Knopf bietet ENTER an und ist zu sehen, in Wischen und Klassisch.
-# Dazu liegen Aktions- und Renntaste nach jedem Aufbau der Bedienung ganz im Schirm (Ursache t139: Lage absolut statt vom Anker).
+# Dazu liegen Aktions- und Schleichtaste nach jedem Aufbau der Bedienung ganz im Schirm (Ursache t139: Lage absolut statt vom Anker).
 # Braucht godot/daten wie im Bau. Aufruf: im Ordner godot mit -s res://tests/aktion_399.gd
 
 func _initialize() -> void:
@@ -37,7 +37,7 @@ func _lauf() -> void:
 		for i in 2:   # zweimal: der zweite Aufbau ist der nach dem Menue
 			spiel.ui.richte_ein()
 			await process_frame
-		for c in [spiel.ui.aktion_knopf, spiel.ui.lauf_knopf]:
+		for c in [spiel.ui.aktion_knopf, spiel.ui.schleich_knopf]:
 			var r: Rect2 = c.get_global_rect()
 			var drin := schirm.encloses(r) and r.size.x > 50
 			print("%s %s %s %s" % ["Wischen", "links" if art[1] else "rechts", r, "" if drin else "FEHLER ausserhalb"])

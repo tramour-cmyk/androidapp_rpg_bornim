@@ -652,6 +652,7 @@ static func _bewegungen_bau(m: Node3D, sk: Skeleton3D, art: String, waffen_renne
 static func ruhe_spuren(lib: AnimationLibrary, sk: Skeleton3D) -> void:
 	var alle := {}
 	for n in lib.get_animation_list():
+		if n.ends_with("_Schleichen") or n.ends_with("_Schleichen_R"): continue   # sonst neigte sich jede Figur, auch im Kampf (schleich_spuren)
 		var an := lib.get_animation(n)
 		for t in an.get_track_count():
 			var ty := an.track_get_type(t)
@@ -665,6 +666,24 @@ static func ruhe_spuren(lib: AnimationLibrary, sk: Skeleton3D) -> void:
 			var t := an.add_track(Animation.TYPE_ROTATION_3D)
 			an.track_set_path(t, k)
 			an.rotation_track_insert_key(t, 0.0, sk.get_bone_rest(b).basis.get_rotation_quaternion())
+
+## Nur für den Helden auf der Karte: was allein das Schleichen dreht (spine_01), hält jede andere Bewegung in der Haltung, die das frisch
+## gebaute Skelett [sk] hat; sonst bliebe er nach dem Schleichen gebeugt. Nicht die Ruhelage: die liegt dort 11 Grad daneben, und der
+## Magier stand damit auch im Kampf schief (arkan_993, Fund 28.12.)
+static func schleich_spuren(ap: AnimationPlayer, sk: Skeleton3D) -> void:
+	if not ap.has_animation(SCHLEICH_GANG): return
+	var gang := ap.get_animation(SCHLEICH_GANG)
+	for i in gang.get_track_count():
+		if gang.track_get_type(i) != Animation.TYPE_ROTATION_3D: continue
+		var k := gang.track_get_path(i)
+		var b := sk.find_bone(String(k).get_slice(":", 1))
+		if b < 0: continue
+		for n in ap.get_animation_list():
+			var an := ap.get_animation(n)
+			if an.find_track(k, Animation.TYPE_ROTATION_3D) >= 0: continue
+			var t := an.add_track(Animation.TYPE_ROTATION_3D)
+			an.track_set_path(t, k)
+			an.rotation_track_insert_key(t, 0.0, sk.get_bone_pose_rotation(b))
 
 static func _pfad(m: Node, n: Node) -> NodePath:
 	var teile: PackedStringArray = []

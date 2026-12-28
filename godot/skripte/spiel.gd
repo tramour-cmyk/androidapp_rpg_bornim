@@ -31,8 +31,7 @@ var rast_notiz := ""
 var rast_zweites := false
 var laden: Laden                                 # 390 (Mode.Shop): offen, bis „Schließen“
 var laden_schirm: LadenSchirm                    # 416.3
-var war_bewegt := false                         # 785.23: ging der Held im letzten Bild (alt wasMoving)
-var laufen_will := false                        # 399.1 Ring oder Renntaste (Stamina.step run)
+var laufen_will := false                        # 399.1 Ring (Stamina.step run)
 var brett_offen := false
 var brett_schirm: BrettSchirm                    # 416.3
 var rufe := {}                                   # 399.1 Ruf: Person -> seit wann (ms) sie ruft, -1 = bemerkt, nichts Neues
@@ -260,7 +259,7 @@ func betrete(id: String, t: Vector2i, blick: String) -> void:
 	Messung.teil("")   # 2086 (a): Bauzeit des Helden zerlegt
 	held = Held.new(karte, figur_wahl())   # 376.1 Klasse, Aussehen, Ausruestung; 1168 innen ohne Waffe
 	add_child(held)
-	schleichen_aus()   # an einem neuen Ort steht er aufrecht
+	schleichen_aus()   # aufrecht; zu Fuß kommt er geduckt an (_geh_hinaus)
 	Messung.teil("Held-Rest")
 	Messung.figur("Held")
 	Messung.schritt("Held")
@@ -696,7 +695,9 @@ func _geh_hinaus(a: Dictionary) -> void:
 		# Ankunftsstelle und Tageszeit (Ladebild.vorlade), während der Ort aufgebaut wird; Haustüren im Dorf bleiben schwarz
 		var bild := ""
 		if not Ortsblende.haustuer(von, id): bild = await ladeblende_vor(id, Vector2i(int(z["x"]), int(z["y"])))
+		var duckt := held.schleicht
 		betrete(id, Vector2i(int(z["x"]), int(z["y"])), String(z["blick"]))
+		if duckt and herde != null: schleichen_an()   # Chef 28.12., 18:43: ein Ortswechsel unterbricht das Schleichen nicht
 		await ortsworte(von, erster, lange(), bild)
 		return
 	var alle: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/karten.json"))
@@ -1063,7 +1064,7 @@ var angeschlichen := false     # der Kampf, der gerade beginnt, war ein gelungen
 
 ## die Schleichtaste: um- oder mit einem Satz nicht einschalten
 func schleichen_um() -> void:
-	if held == null: return
+	if held == null or herde == null: return
 	if held.schleicht:
 		schleichen_aus()
 		return
@@ -1071,7 +1072,9 @@ func schleichen_um() -> void:
 	if nein != "":
 		ui.kurz(nein)
 		return
-	ui.renn_aus()
+	schleichen_an()
+
+func schleichen_an() -> void:
 	held.schleicht = true
 	ui.schleicht(true)
 
@@ -1079,10 +1082,12 @@ func schleichen_aus() -> void:
 	if held: held.schleicht = false
 	ui.schleicht(false)
 
-## jedes Bild: die Taste gibt es, wo Monster umgehen; Reden, Rast, Laden, Kampf, schwere Ruestung und die Renntaste beenden das Schleichen
+## jedes Bild: die Taste steht ueberall auf der Karte (Chef 28.12., 18:43: „Die muss immer da sein“), grau, wo kein Gegner umgeht. Handeln
+## (pfluecken, oeffnen, lesen, ansehen, Tuer) beendet das Schleichen nicht; Rast, Laden, Kampf, schwere Ruestung und Last beenden es,
+## das Gespraech mit einer Person in sprich und weiter
 func _schleichen_takt() -> void:
-	ui.schleichen_da(herde != null)
-	if held.schleicht and (herde == null or im_kampf or kampf_laeuft or ui.spricht() or rast_ort != "" or laden != null or ui.lauf_an
+	ui.schleichen_da(Schleichen.hat(held_werte()), herde != null)
+	if held.schleicht and (herde == null or im_kampf or kampf_laeuft or rast_ort != "" or laden != null
 			or Schleichen.hindernis(held_werte(), zustand) != ""): schleichen_aus()
 
 # ---------------------------------------------------------------- 490 Kampf mit einem Monster der Karte (Game.engage, startBattle, endBattle)
@@ -1239,19 +1244,20 @@ var sammel_hin := false   # geht zum Kraut (sammel_stand)
 func sammle(t: Vector2i) -> void:
 	if held.sammelt() or sammel_hin: return   # schon dabei: genau einmal
 	var liste: Array = sammel_daten().get("arten", {}).get("kraut", {}).get("bewegungen", [])
-	var b := sammel_wahl(liste, held.hat_bewegung, sammel_zug)
+	var b := sammel_wahl(liste, held.kann_sammeln, sammel_zug)
 	sammel_zug += 1
 	if not await sammel_stand(t, String(b.get("name", "")), float(b.get("hand_s", 0.0))): return   # unterwegs abgebrochen
-	var dauer := held.sammle(String(b.get("name", "")), float(sammel_daten().get("ueberblendung_s", 0.0)))
+	var dauer := held.sammle(String(b.get("name", "")), float(sammel_daten().get("ueberblendung_s", 0.0)), float(b.get("hand_s", 0.0)))
 	if dauer > 0.0:
-		await get_tree().create_timer(minf(float(b.get("hand_s", 0.0)), dauer)).timeout
+		await get_tree().create_timer(clampf(float(b.get("hand_s", 0.0)) - held.sammeln_von, 0.0, dauer)).timeout
 		if not is_instance_valid(held) or not held.sammelt(): return   # losgegangen: nichts gesammelt
 	pfluecke(t)
 	_steht_auf(held.kachel)   # der Knopf zeigt, was jetzt geht
 
 # Mainz 23.12. (Bello 21:50: die Hand soll am Kraut sein, nicht eine Handbreit daneben): das Kraut steht irgendwo auf seiner Kachel
 # (gebiet.gd kraut_lage), die Hand greift je Volk und Bewegung woanders hin (held.gd hand_bei). Der Held geht dorthin, von wo seine
-# Hand im Moment hand_s am Kraut ist, und dreht sich zum Kraut; ab stand_ab_m (sammeln.json) Abstand, wenn die Stelle frei ist.
+# Hand im Moment hand_s am Kraut ist, und dreht sich zum Kraut; ab stand_ab_m (sammeln.json) Abstand. Bello 28.12.: ist der Weg zur
+# nächsten Stelle versperrt (Baum), nimmt er die nächste ums Kraut herum, zu der er hinkommt; gibt es keine, pflückt er, wo er steht.
 # false, wenn er unterwegs anders gelenkt wurde (dann nichts gesammelt)
 func sammel_stand(t: Vector2i, n: String, s: float) -> bool:
 	var o := held.hand_bei(n, s)
@@ -1259,17 +1265,24 @@ func sammel_stand(t: Vector2i, n: String, s: float) -> bool:
 	var ziel: Vector3 = held.get_parent().to_local(gebiet.to_global(gebiet.kraut_lage(t))) if gebiet else karte.kachel_pos(t)
 	var zu := Vector3(ziel.x - held.position.x, 0.0, ziel.z - held.position.z)
 	var yaw := atan2(zu.x, zu.z) if zu.length() > 0.0 else held.rotation.y
-	var stand: Vector3 = ziel - Vector3(o.x, 0.0, o.z).rotated(Vector3.UP, yaw)
-	stand.y = held.position.y
 	var ab := float(sammel_daten().get("stand_ab_m", 0.0))
-	if Vector2(stand.x - held.position.x, stand.z - held.position.z).length() > ab and held.frei(stand):
+	var stand := held.position
+	for i in 24:     # geradeaus zuerst, dann abwechselnd links und rechts herum, je 15 Grad
+		var w := yaw + (i + 1) / 2 * (1 if i % 2 == 0 else -1) * TAU / 24
+		var p: Vector3 = ziel - Vector3(o.x, 0.0, o.z).rotated(Vector3.UP, w)
+		p.y = held.position.y
+		if p.distance_to(held.position) > ab and not held.kommt_hin(p): continue
+		stand = p
+		yaw = w
+		break
+	if stand.distance_to(held.position) > ab:
 		sammel_hin = true
 		held.weg.clear()
 		held.weg.append(stand)
 		while is_instance_valid(held) and held.weg.size() > 0: await get_tree().process_frame
 		sammel_hin = false
 		if not is_instance_valid(held) or Vector2(stand.x - held.position.x, stand.z - held.position.z).length() > ab: return false
-	held.drehe_zu(yaw)
+	held.drehe_zu(yaw, true)
 	while is_instance_valid(held) and held.wende != "": await get_tree().process_frame
 	if not is_instance_valid(held): return false
 	if absf(angle_difference(held.rotation.y, yaw)) > 0.0:   # kleine Wende ohne Schritte: der Körper mit, in der Überblendung
@@ -1352,6 +1365,7 @@ func person_bei(sp: Vector2) -> Leute:
 	return best
 
 func sprich(l: Leute) -> void:
+	schleichen_aus()
 	held.drehe_zu(atan2(l.position.x - held.position.x, l.position.z - held.position.z))   # 2199: mit Schritten
 	l.wende_zu()   # 416.8
 	ui.biete_an("")
@@ -1382,7 +1396,9 @@ func weiter() -> void:
 		match String(c["art"]):
 			"sagen":
 				var e := {"text": Sprache.t(c["text"]).replace("{name}", zustand.name)}
-				if c.has("wer"): e["wer"] = Sprache.t(c["wer"]).replace("{name}", zustand.name)
+				if c.has("wer"):
+					e["wer"] = Sprache.t(c["wer"]).replace("{name}", zustand.name)
+					if c["wer"] != Auftraege.HELD: schleichen_aus()   # eine Person spricht mit ihm
 				knopf_offen = _knopf_danach()   # 842: Knoepfe (Probe, Kaufen, 1086 Gold) stehen unter der letzten Zeile davor
 				Steuerung.knoepfe_an(e, knopf_offen)
 				zeige(e)
@@ -2287,9 +2303,6 @@ func _process(dt: float) -> void:
 	_schleichen_takt()
 	held.laeuft = Ausdauer.schritt(zustand, held_werte(), dt * 1000.0, held.geht(), laufen_will and not held.schleicht)   # 399.1 Stamina.step
 	held.last_faktor = Tragkraft.tempo(Tragkraft.last(held_werte(), zustand), Tragkraft.grenze(held_werte(), zustand))   # 2.9 Tragkraft
-	# 785.23 (WorldScreen.kt 196): die eingerastete Renntaste geht von selbst aus, wenn der Held außer Atem ist oder stehen bleibt
-	if ui.lauf_an and (zustand.atemlos or (war_bewegt and not held.geht())): ui.renn_aus()
-	war_bewegt = held.geht()
 	held.atemlos_neu(zustand.atemlos and kampf == null)   # 592: leer kurz stehen, Haende auf den Knien
 	if held.funke_an != zustand.funke: held.funke_neu(zustand.funke)   # 677: getrunken, geloescht, nach der Rast verglommen
 	ui.ausdauer_balken.z = zustand

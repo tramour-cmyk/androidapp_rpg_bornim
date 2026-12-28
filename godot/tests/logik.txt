@@ -225,6 +225,7 @@ kerbe_regeln
 elf_grabhund
 zweite_waffe
 wurfmesser
+reichweite_hand
 ebene_faden_2188
 kerbe_arena_2152
 zurueck_raum
@@ -239,6 +240,8 @@ kampf_lesbar
 angebot_gilt
 aussicht_angriff
 vorschau_schild_frei
+freier_schirm
+freier_schirm_ablauf
 haltungsbogen_namen
 kerbe_bedienung_9307
 film_kerbe_9307
@@ -254,7 +257,7 @@ gelenk_1215
 klick_78520
 zurueck_78521
 satt_78522
-renntaste_78523
+rennen_ring
 faecher_1309
 kartenhoehe_1295
 grafik_698

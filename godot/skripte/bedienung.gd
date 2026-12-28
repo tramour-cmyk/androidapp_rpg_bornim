@@ -10,13 +10,13 @@ const NAEHER := 5.6 / 6.75              # MapZoom: „Näher“ 5,6 Kacheln quer
 
 static var geladen := false
 static var ring := 1                    # stickFeel
-static var lauf_taste := false          # runButton
 static var links := false               # leftHanded
 static var karte_nah := false           # mapNear
 static var rueckfragen := true          # confirmations
 static var blut := 1                    # bloodLevel: Aus, Dezent, Deutlich (399.2, Jerry: der Kampfort zeigt so viel Blut)
 static var tempo := 1                   # battleTempo: Ruhig, Normal, Schnell (alt nur im klassischen Kampf, BattlePace)
 static var kampftext := false           # battleAuto: Zeilen laufen von selbst (alt nur im klassischen Kampf)
+static var kampfanzeigen := true        # Schalter im Kampf (kampf_ui.gd dice_on): an wie immer, aus blendet fast alle Anzeigen aus
 static var zeichen_gesehen := false     # 425 signHintSeen: „Halte ein Zeichen gedrückt …“ einmal beim ersten Menue System
 static var fert_gruppen := {}           # 762 (Chef 21:33): Gruppe -> offen, nur was der Spieler im Reiter Fertigkeiten umgeklappt hat
 
@@ -26,32 +26,32 @@ static func lade() -> void:
 	var c := ConfigFile.new()
 	if c.load(DATEI) != OK: return
 	ring = clampi(int(c.get_value("bedienung", "ring", 1)), 0, 2)
-	lauf_taste = bool(c.get_value("bedienung", "lauf_taste", false))
 	links = bool(c.get_value("bedienung", "links", false))
 	karte_nah = bool(c.get_value("bedienung", "karte_nah", false))
 	rueckfragen = bool(c.get_value("bedienung", "rueckfragen", true))
 	blut = clampi(int(c.get_value("bedienung", "blut", 1)), 0, 2)
 	tempo = clampi(int(c.get_value("bedienung", "tempo", 1)), 0, 2)
 	kampftext = bool(c.get_value("bedienung", "kampftext", false))
+	kampfanzeigen = bool(c.get_value("bedienung", "kampfanzeigen", true))
 	zeichen_gesehen = bool(c.get_value("bedienung", "zeichen_gesehen", false))
 	var fg = c.get_value("bedienung", "fert_gruppen", {})
 	fert_gruppen = fg if fg is Dictionary else {}
 
 static func speichere() -> void:
 	var c := ConfigFile.new()
-	for k in ["ring", "lauf_taste", "links", "karte_nah", "rueckfragen", "blut", "tempo", "kampftext", "zeichen_gesehen", "fert_gruppen"]:
+	for k in ["ring", "links", "karte_nah", "rueckfragen", "blut", "tempo", "kampftext", "kampfanzeigen", "zeichen_gesehen", "fert_gruppen"]:
 		c.set_value("bedienung", k, _wert(k))
 	c.save(DATEI)
 
 static func _wert(k: String) -> Variant:
 	match k:
 		"ring": return ring
-		"lauf_taste": return lauf_taste
 		"links": return links
 		"karte_nah": return karte_nah
 		"blut": return blut
 		"tempo": return tempo
 		"kampftext": return kampftext
+		"kampfanzeigen": return kampfanzeigen
 		"zeichen_gesehen": return zeichen_gesehen
 		"fert_gruppen": return fert_gruppen
 	return rueckfragen

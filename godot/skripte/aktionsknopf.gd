@@ -5,11 +5,13 @@ extends Button
 
 const RAND := Color(0.710, 0.604, 0.416)       # Veil.gold 0xB59A6A
 const HELL := Color(0.851, 0.737, 0.510)       # Veil.bright 0xD9BC82
+const GRAU := Color(0.45, 0.45, 0.45, 0.45)
 const DP := 1080.0 / 411.0                     # alt: dp auf einem Handy mit 411 dp Breite
 
 var zeichen := ""                              # ENTER, READ, LOOK, TALK, OPEN (ActionKind); ACT, NEXT, RUN (ActionSign); GATHER (Mainz 23.12.)
 var gedrueckt := false
 var matt := false                              # 399.1 alt dim: Rand Veil.rim, Zeichen Gold zu 45 % (nichts zu tun, Rennen aus)
+var gesperrt := false                          # Chef 28.12. („grau, bis es wirkt“): hier ohne Wirkung, ganz grau, ohne Gold; gedrückt nichts
 
 func _init(groesse := 76.0) -> void:
 	custom_minimum_size = Vector2(groesse, groesse) * DP
@@ -24,16 +26,31 @@ func setze(z: String) -> void:
 	zeichen = z
 	queue_redraw()
 
+## Das Zeichen „Ansehen“ (DESIGN-STIL.md „Zeichen“, LOOK) auf [ci]: ein Auge aus Lidern, Iris und Pupille; [o] ist die Ecke des
+## Rasters von 24, [u] eine Einheit davon. Auch der Schalter im Kampf malt es so (kampf_ui.gd _draw_switches)
+static func auge(ci: CanvasItem, o: Vector2, u: float, c: Color) -> void:
+	var lid := PackedVector2Array()
+	for k: int in range(17):
+		var t := k / 16.0
+		lid.append(o + Vector2(3 + 18 * t, 12 - 17 * 2 * t * (1 - t)) * u)     # quadratisch durch (12, 3,5)
+	for k: int in range(1, 17):
+		var t := 1.0 - k / 16.0
+		lid.append(o + Vector2(3 + 18 * t, 12 + 17 * 2 * t * (1 - t)) * u)
+	ci.draw_polyline(lid, c, 1.6 * u, true)
+	ci.draw_arc(o + Vector2(12, 12) * u, 3.2 * u, 0, TAU, 32, c, 1.6 * u, true)
+	ci.draw_circle(o + Vector2(12, 12) * u, 1.2 * u, c)
+
+
 func _draw() -> void:
 	var r := size.x / 2
 	var m := size / 2
-	draw_circle(m, r, Color(0.090, 0.078, 0.059, 0.85) if gedrueckt else Color(0, 0, 0, 0.7))   # Veil.raised beim Druecken
-	draw_arc(m, r - 0.75 * DP, 0, TAU, 64, Stil.RIM if matt else (HELL if gedrueckt else RAND), 1.5 * DP, true)
+	draw_circle(m, r, Color(0.090, 0.078, 0.059, 0.85) if gedrueckt and not gesperrt else Color(0, 0, 0, 0.7))   # Veil.raised beim Druecken
+	draw_arc(m, r - 0.75 * DP, 0, TAU, 64, GRAU if gesperrt else (Stil.RIM if matt else (HELL if gedrueckt else RAND)), 1.5 * DP, true)
 	# Zeichen auf halber Knopfgroesse, Raster 24
 	var s := size.x * 0.5
 	var u := s / 24.0
 	var o := m - Vector2(s, s) / 2
-	var c := Color(RAND, 0.45) if matt else HELL
+	var c := GRAU if gesperrt else (Color(RAND, 0.45) if matt else HELL)
 	var dick := 1.6 * u
 	var duenn := 1.1 * u
 	var P := func(x: float, y: float) -> Vector2: return o + Vector2(x, y) * u
@@ -61,17 +78,7 @@ func _draw() -> void:
 			l.call(8, 14, 8, 21); l.call(16, 14, 16, 21)
 			l.call(7, 7.5, 17, 7.5); l.call(7, 10.5, 14, 10.5)
 		"LOOK":
-			# ein Auge: die Lider, die Iris, die Pupille
-			var lid: Array = []
-			for k in range(17):
-				var t := k / 16.0
-				lid.append(Vector2(3 + 18 * t, 12 - 17 * 2 * t * (1 - t)))     # quadratisch durch (12, 3,5)
-			for k in range(1, 17):
-				var t := 1.0 - k / 16.0
-				lid.append(Vector2(3 + 18 * t, 12 + 17 * 2 * t * (1 - t)))
-			zug.call(lid)
-			draw_arc(P.call(12, 12), 3.2 * u, 0, TAU, 32, c, dick, true)
-			punkt.call(12, 12, 1.2)
+			auge(self, o, u, c)
 		"TALK":
 			# eine Sprechblase, der Schwanz nach links unten, drei Punkte
 			var b := Rect2(P.call(3, 4), Vector2(18, 12) * u)

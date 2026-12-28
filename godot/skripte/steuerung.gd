@@ -28,8 +28,7 @@ var joy_v := Vector2.ZERO
 var zeichner: Control
 var aktion_knopf: AktionsKnopf
 var ort_schild: Label                  # wohin der Ausgang fuehrt, neben dem Knopf (alt 215, 254: actionPlace)
-var lauf_knopf: AktionsKnopf             # 399.1 wie alt ActionButton(RUN, 58 dp): Stiefel, matt, solange er nicht rennt
-var schleich_knopf: AktionsKnopf         # Schleichen (Chef 28.12.), am Platz der Renntaste; ist sie eingeschaltet, darüber
+var schleich_knopf: AktionsKnopf         # Schleichen (Chef 28.12.), fest über dem Platz des Aktionsknopfs, ob er da ist oder nicht
 signal schleichen()                      # getippt; spiel.gd entscheidet
 var ausdauer_balken: Ausdauer.Balken      # 399.1 StaminaBar
 var ort: Label
@@ -41,7 +40,6 @@ var text_knopf: HBoxContainer           # 842: Knopf im Gespraech unter der Zeil
 var knopf_text := ""
 var text: Label
 var zeilen: Array = []
-var lauf_an := false
 var ring_lauf := false
 var windrose: Windrose
 var wahl_grund: ColorRect               # 390 (RestScreen): die Welt gedimmt dahinter, nicht zu beruehren
@@ -111,23 +109,13 @@ func _ready() -> void:
 	ort_schild.offset_left = ort_schild.offset_right; ort_schild.offset_top = ort_schild.offset_bottom
 	ort_schild.visible = false
 	add_child(ort_schild)
-	# 348.6 (Befund: verdeckte den Tuerknopf): wie alt (131) ueber dem Aktionsknopf, 58 dp, 31 dp vom Rand, 112 dp von unten; Wischen:
-	# Antippen schaltet um (runLatch)
-	lauf_knopf = AktionsKnopf.new(58)
-	lauf_knopf.setze("RUN")
-	lauf_knopf.matt = true
-	lauf_knopf.button_down.connect(func():
-		lauf_an = not lauf_an
-		lauf_knopf.matt = not lauf_an
-		laufen.emit(lauf_an))
-	lauf_knopf.button_up.connect(func():
-		lauf_knopf.queue_redraw())
-	add_child(lauf_knopf)
+	# Chef 28.12., 18:43 („es braucht eine feste Position“): ueber dem Aktionsknopf, 58 dp, 31 dp vom Rand, 112 dp von unten; die Renntaste,
+	# die dort stand, gibt es nicht mehr
 	schleich_knopf = AktionsKnopf.new(58)
 	schleich_knopf.setze("SNEAK")
 	schleich_knopf.matt = true
 	schleich_knopf.visible = false
-	schleich_knopf.button_down.connect(func(): schleichen.emit())
+	schleich_knopf.button_down.connect(func(): if not schleich_knopf.gesperrt: schleichen.emit())
 	add_child(schleich_knopf)
 	# 399.1 (Chef 14:38 „auch in den Dialogen“): Textkasten wie im alten Spiel (DialogDraft.kt DialogBoxVeil, 42b): ganz schwarz,
 	# duenner Goldrand, Sprecher klein, gesperrt, in Versalien und Gold im Kasten, Worte in gebrochenem Weiss, Erzaehltes schraeg,
@@ -208,25 +196,21 @@ func _ready() -> void:
 	for c in get_children():
 		if c is Control and c != zeichner: Rand.ruecke(c, r)
 
-# 399.1 Bedienung aus dem Menue System (Bedienung.gd): Ring, Renntaste, Seite des Aktionsknopfs (663: nur Touch, kein Steuerkreuz).
-# Masse wie alt in dp: Wischen Aktionsknopf 76, 22 vom Rand, Renntaste 58, 31 vom Rand, 112 von unten, Schild 106 und 46;
+# 399.1 Bedienung aus dem Menue System (Bedienung.gd): Ring, Seite des Aktionsknopfs (663: nur Touch, kein Steuerkreuz).
+# Masse wie alt in dp: Wischen Aktionsknopf 76, 22 vom Rand, Schleichtaste 58, 31 vom Rand, 112 von unten, Schild 106 und 46;
 func richte_ein() -> void:
 	Bedienung.lade()
 	mess.visible = "--messen" in OS.get_cmdline_user_args() or Testmodus.bildrate or Testmodus.standort or Testmodus.klang   # 636 A Klang
 	var dp := AktionsKnopf.DP
 	var li := Bedienung.links
 	JOY = Bedienung.ring_dp() * dp
-	if lauf_an:
-		lauf_an = false; laufen.emit(false)
-	lauf_knopf.matt = true
 	var a := 76.0
 	aktion_knopf.custom_minimum_size = Vector2(a, a) * dp
 	aktion_knopf.size = aktion_knopf.custom_minimum_size
-	for c in [aktion_knopf, lauf_knopf, schleich_knopf]:
+	for c in [aktion_knopf, schleich_knopf]:
 		c.set_anchors_preset(Control.PRESET_BOTTOM_LEFT if li else Control.PRESET_BOTTOM_RIGHT)
 	an_ecke(aktion_knopf, Vector2(22 if li else -98, -98) * dp)
-	an_ecke(lauf_knopf, Vector2(31 if li else -(31 + 58), -(112 + 58)) * dp)
-	an_ecke(schleich_knopf, Vector2(31 if li else -(31 + 58), -(112 + 58) - (58 + float(Schleichen.werte()["knopf_abstand"]) if Bedienung.lauf_taste else 0)) * dp)
+	an_ecke(schleich_knopf, Vector2(31 if li else -(31 + 58), -(112 + 58)) * dp)
 	ort_schild.set_anchors_preset(Control.PRESET_BOTTOM_LEFT if li else Control.PRESET_BOTTOM_RIGHT)
 	ort_schild.grow_horizontal = Control.GROW_DIRECTION_END if li else Control.GROW_DIRECTION_BEGIN
 	ort_schild.offset_left = 106 * dp if li else -106 * dp
@@ -237,7 +221,7 @@ func richte_ein() -> void:
 	zeige_knoepfe()
 
 # 399.1 (Test 139: „Aktionsbutton … gefehlt“): Lage vom Anker aus. position zaehlt ab der linken oberen Ecke, sobald der Knopf im Baum
-# haengt; nach dem ersten Aufbau (Menue zu, Hauptmenue, neues Spiel) lagen Aktions- und Renntaste damit ausserhalb des Schirms
+# haengt; nach dem ersten Aufbau (Menue zu, Hauptmenue, neues Spiel) lag der Aktionsknopf damit ausserhalb des Schirms
 func an_ecke(c: Control, p: Vector2) -> void:
 	c.offset_left = p.x; c.offset_top = p.y
 	c.offset_right = p.x + c.custom_minimum_size.x; c.offset_bottom = p.y + c.custom_minimum_size.y
@@ -248,17 +232,18 @@ func zeige_knoepfe() -> void:
 	aktion_knopf.matt = false
 	aktion_knopf.setze(angebot)
 	aktion_knopf.visible = angebot != "" and frei
-	lauf_knopf.visible = frei and Bedienung.lauf_taste
 	schleich_knopf.visible = frei and _schleichen_da
 	ort_schild.visible = ort_schild.text != "" and aktion_knopf.visible and frei
 
 var angebot := ""
 var _schleichen_da := false
 
-## Schleichen gibt es nur, wo Monster umgehen (spiel.gd)
-func schleichen_da(an: bool) -> void:
-	if an == _schleichen_da: return
+## [an]: der Held hat die Taste; [wirkt]: hier gehen Gegner um, sonst steht sie grau an derselben Stelle (spiel.gd)
+func schleichen_da(an: bool, wirkt := true) -> void:
+	if an == _schleichen_da and schleich_knopf.gesperrt != wirkt: return
 	_schleichen_da = an
+	schleich_knopf.gesperrt = not wirkt
+	schleich_knopf.queue_redraw()
 	zeige_knoepfe()
 
 func schleicht(an: bool) -> void:
@@ -545,7 +530,7 @@ func naechste() -> void:
 	text_knopf.visible = knopf_text != ""
 	text_knopf.modulate.a = 0.0
 	textfeld.visible = true
-	zeige_knoepfe()   # Renntaste schien durch das Textfeld (Helferbefund 348.6)
+	zeige_knoepfe()   # ein Knopf schien durch das Textfeld (Helferbefund 348.6)
 
 # 390 (Pruefer): ein Tippen kommt als Beruehrung und als nachgebildete Maus; nur Beruehrungen zaehlen, je Bild hoechstens eine,
 # und nur ein Druck, der bei offenem Textfeld begann
@@ -622,13 +607,6 @@ func _unhandled_input(e: InputEvent) -> void:
 			ring(zieht and d.length() > JOY)
 			zeichner.queue_redraw()
 
-# 785.23 (WorldScreen.kt 196 runLatch = false): eingerastete Renntaste aus, Knopf wieder matt
-func renn_aus() -> void:
-	if not lauf_an: return
-	lauf_an = false
-	lauf_knopf.matt = true
-	laufen.emit(false)
-
 # 673 A (Chef 08.11., 15:39 „673 ja“): am Rechner zoomt das Mausrad, rechte Maustaste ziehen dreht die Kamera um den Helden; über
 # dasselbe Signal wie zwei Finger (kneifen), darum gleiche Grenzen (NAH bis WEIT). Auf dem Handy nichts (Touch erzeugt dort höchstens
 # die linke Maustaste, und „mobile“ schaltet ganz ab)
@@ -659,11 +637,9 @@ func _maus(e: InputEvent) -> bool:
 	return false
 
 
-# 1421 (Chef 16.11., 12:48, „Rennen B“: „Joystick weit ausgeschlagen rennt auch bei ausgeschalteter Renntaste“): ist die Renntaste in
-# der Bedienung eingeschaltet, rennt der Held nur mit ihr; der Ring gibt dann nur die Richtung
+# Gerannt wird nur über den Ring (Chef 28.12., 18:43; überholt 1421 „Rennen B“)
 func ring(an: bool) -> void:
-	if Bedienung.lauf_taste: an = false
-	if an == ring_lauf or lauf_an: return
+	if an == ring_lauf: return
 	ring_lauf = an
 	laufen.emit(an)
 
