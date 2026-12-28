@@ -47,6 +47,7 @@ licht_539
 schnellstart_1020
 testsperre_622
 export_presets_622
+sicherung_622
 blutstufe_vorgabe
 untote_506
 kapitelende_537
