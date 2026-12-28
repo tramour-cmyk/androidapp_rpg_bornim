@@ -11,6 +11,10 @@ const KLIRRT := {"de": "Schwere Rüstung: darin kannst du nicht schleichen.", "e
 
 static func werte() -> Dictionary: return BrsHeld.welt()["schleichen"]
 
+## Wer hat die Schleichtaste? Bis zum Chefwort jeder: geübt wird nur durch gelungenes Anschleichen, ohne Taste lernte es keiner mehr
+## (Bello 28.12., 18:52). Nur wer die Fertigkeit hat: return hw.fertigkeiten_jetzt().has(FERTIGKEIT)
+static func hat(_hw: BrsHeld) -> bool: return true
+
 ## warum er jetzt nicht schleichen kann (Text), sonst ""
 static func hindernis(hw: BrsHeld, z: Zustand) -> String:
 	if klirrt(hw.ruestung()): return Sprache.t(KLIRRT)

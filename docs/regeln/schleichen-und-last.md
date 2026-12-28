@@ -15,6 +15,10 @@ Schleichen mit Schleichtaste und Hinterhalt, Bosse wachsamer (E 55, E 47); Späh
 - 11:25: Leuchtfunke vorschicken „Strecke X … 5 Meter. Oder nach links oder nach rechts, um Gegner in die Irre zu führen oder abzulenken … Oder halt um was zu sehen.“ (Vorgang 1638)
 - 11:26: „Die Gefahr, dass ein Volk übermächtig wird, sehe ich nicht … wenn ich halt ein Volk nehme, das klein ist und Nachtsicht hat, dann ist das ja meine Wahl.“
 
+## 1b. Chefwort 28.12., 18:43, zur Schleichtaste
+
+„Also die Schleichtaste ist super, aber wenn ich andere Aktionen ausführen kann, da muss ich das schon auch noch können, wie pflücken. Es nützt nichts, wenn da mein Schleichen unterbrochen ist. … Die Renntaste gibt es eh nicht mehr, die haben wir abgeschafft, dachte ich. … Also, wenn dann nur Schleichen, und die muss zusätzlich da sein, wenn ich die Fähigkeit habe. Die muss immer da sein, neben den ansonsten einzublendenden Aktionsknopf. … es braucht eine feste Position aus meiner Sicht.“ Offen (Bello klärt mit dem Chef): ob Helden ohne die Fertigkeit die Taste haben; bis dahin jeder (`schleichen.gd` `hat`).
+
 ## 2. Last macht laut (Plan 2.8, Chef 10.12., 07:32)
 
 Chef 10.12., 07:32 im Chat, zu Laufen unter Last Fassung B: „… finde ich insofern gut, als das dann zum Beispiel Anschleichen oder so, was ja eine Fähigkeit, glaube ich, mal irgendwann werden soll, auch unmöglich macht, weil ich halt so laut bin.“): Wer über seiner Grenze trägt, keucht hörbar (4.4 „Laufen unter Last“); Schleichen unter Last soll damit unmöglich sein. Offen, mit dem Schleichen zu bauen.

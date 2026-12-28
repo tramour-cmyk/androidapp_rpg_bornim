@@ -22,6 +22,6 @@ func _lauf() -> void:
 	var texte := ui.find_children("*", "Button", true, false).map(func(b): return String(b.text))
 	for alt in ["Tag / Nacht", "Nah / Fern", "Drehen ◀", "Drehen ▶", "Deutsch / English", "Tiere"]:
 		pruefe(not texte.has(alt), "Knopf „%s“ noch da" % alt)
-	pruefe(ui.windrose != null and ui.aktion_knopf != null and ui.lauf_knopf != null, "Windrose, Aktions- oder Laufknopf fehlt")
+	pruefe(ui.windrose != null and ui.aktion_knopf != null and ui.schleich_knopf != null, "Windrose, Aktions- oder Schleichknopf fehlt")
 	print("PROBEKNOEPFE500 %d Fehler" % fehler)
 	quit(1 if fehler else 0)

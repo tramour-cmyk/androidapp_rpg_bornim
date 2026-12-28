@@ -10,7 +10,6 @@ const NAEHER := 5.6 / 6.75              # MapZoom: „Näher“ 5,6 Kacheln quer
 
 static var geladen := false
 static var ring := 1                    # stickFeel
-static var lauf_taste := false          # runButton
 static var links := false               # leftHanded
 static var karte_nah := false           # mapNear
 static var rueckfragen := true          # confirmations
@@ -26,7 +25,6 @@ static func lade() -> void:
 	var c := ConfigFile.new()
 	if c.load(DATEI) != OK: return
 	ring = clampi(int(c.get_value("bedienung", "ring", 1)), 0, 2)
-	lauf_taste = bool(c.get_value("bedienung", "lauf_taste", false))
 	links = bool(c.get_value("bedienung", "links", false))
 	karte_nah = bool(c.get_value("bedienung", "karte_nah", false))
 	rueckfragen = bool(c.get_value("bedienung", "rueckfragen", true))
@@ -39,14 +37,13 @@ static func lade() -> void:
 
 static func speichere() -> void:
 	var c := ConfigFile.new()
-	for k in ["ring", "lauf_taste", "links", "karte_nah", "rueckfragen", "blut", "tempo", "kampftext", "zeichen_gesehen", "fert_gruppen"]:
+	for k in ["ring", "links", "karte_nah", "rueckfragen", "blut", "tempo", "kampftext", "zeichen_gesehen", "fert_gruppen"]:
 		c.set_value("bedienung", k, _wert(k))
 	c.save(DATEI)
 
 static func _wert(k: String) -> Variant:
 	match k:
 		"ring": return ring
-		"lauf_taste": return lauf_taste
 		"links": return links
 		"karte_nah": return karte_nah
 		"blut": return blut

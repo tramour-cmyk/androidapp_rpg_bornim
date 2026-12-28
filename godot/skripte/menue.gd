@@ -2117,10 +2117,9 @@ func system() -> void:
 		Bedienung.rueckfragen, "", "?")
 	luecke(14)
 	kopf.call(t.call("Bedienung", "Input"))   # Homer [326.abschnitt.bedienung]: so steht „Steuerung“ nicht zweimal
-	# 663 (Chef 08.11., 15:24): nur Touch, die Wahl „Steuerung“ (Wischen/Klassisch) ist weg; 86.4, 131: Joystick und Renntaste
+	# 663 (Chef 08.11., 15:24): nur Touch, die Wahl „Steuerung“ (Wischen/Klassisch) ist weg; 86.4, 131: Joystick; die Renntaste ist weg (Chef 28.12., 18:43)
 	var gefuehl := ["Fein", "Normal", "Ruhig"] if de else ["Fine", "Normal", "Calm"]
-	ez.call("Joystick", gefuehl[Bedienung.ring], W, t.call("Im Kreis geht man; steht Rennen auf Ring, rennt man über den Ring hinaus. Fein: kleiner Ring. Ruhig: großer Ring.", "Inside the ring you walk; with Run set to Ring, you run beyond it. Fine: small ring. Calm: large ring."), spar.call(func(): Bedienung.ring = (Bedienung.ring + 1) % 3), true, "STICK")
-	ez.call(t.call("Rennen", "Run"), t.call("Taste", "Button") if Bedienung.lauf_taste else "Ring", W, t.call("Wie du rennst. Ring: über den Ring des Joysticks hinausziehen. Taste: stattdessen ein eigener Knopf zum Rennen.", "How you run. Ring: push past the joystick's ring. Button: a separate run button instead."), spar.call(func(): Bedienung.lauf_taste = not Bedienung.lauf_taste), true, "RUN")
+	ez.call("Joystick", gefuehl[Bedienung.ring], W, t.call("Im Kreis geht man, über den Ring hinaus rennt man. Fein: kleiner Ring. Ruhig: großer Ring.", "Inside the ring you walk, beyond it you run. Fine: small ring. Calm: large ring."), spar.call(func(): Bedienung.ring = (Bedienung.ring + 1) % 3), true, "STICK")
 	ez.call(t.call("Aktion", "Action"), t.call("Links", "Left") if Bedienung.links else t.call("Rechts", "Right"), W, t.call("Auf welcher Seite der Aktionsknopf steht: rechts, oder links für Linkshänder.", "Which side the action button sits on: right, or left for left-handed players."), spar.call(func(): Bedienung.links = not Bedienung.links), true, "HAND")
 	ez.call(t.call("Karte", "Map"), t.call("Näher", "Close") if Bedienung.karte_nah else "Normal", W, t.call("Wie nah die Karte ist. Näher zeigt weniger Umgebung, dafür größer.", "Map zoom. Close shows less of your surroundings, but larger."), spar.call(func(): Bedienung.karte_nah = not Bedienung.karte_nah), true, "MAP")
 	var k := get_node_or_null("/root/Klang")   # ueber den Knoten wie spiel.gd klang(): mit -s gibt es den Autoload nicht

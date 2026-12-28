@@ -46,7 +46,13 @@ func _lauf() -> void:
 	spiel = load("res://spiel.tscn").instantiate()
 	root.add_child(spiel)
 	for i in 5: await process_frame
-	pruefe(not spiel.ui.schleich_knopf.visible, "im Dorf keine Schleichtaste")
+	# die Taste ist immer da, im Dorf grau und ohne Wirkung (Chef 28.12., 18:43 und „grau, bis es wirkt“); wer sie hat, sagt Schleichen.hat
+	spiel._schleichen_takt()
+	var kn: AktionsKnopf = spiel.ui.schleich_knopf
+	pruefe(kn.visible == Schleichen.hat(spiel.held_werte()) and kn.gesperrt, "im Dorf steht die Schleichtaste, grau")
+	kn.button_down.emit(); kn.button_up.emit()
+	pruefe(not spiel.held.schleicht, "dort bewirkt sie nichts")
+	geuebt(10)
 	spiel.betrete("forest", Vector2i(16, 9), "DOWN")
 	for i in 5: await process_frame
 	while spiel.ui.spricht(): spiel.ui.weiter()
@@ -56,6 +62,7 @@ func _lauf() -> void:
 	spiel.set_process(false)
 	await _taste()
 	_bemerken()
+	await _handeln()
 	_beginn()
 	_bosse()
 	_rudel()
@@ -84,19 +91,22 @@ func _taste() -> void:
 	var ui: Steuerung = spiel.ui
 	spiel._schleichen_takt()
 	pruefe(ui.schleich_knopf.visible and ui.schleich_knopf.matt, "im Wald da, matt")
-	var alt: bool = Bedienung.lauf_taste
 	var links: bool = Bedienung.links
 	var feld := root.get_visible_rect()
 	for li in [false, true]:
-		for lt in [false, true]:
-			Bedienung.lauf_taste = lt; Bedienung.links = li
-			ui.zeige_knoepfe()
-			ui.richte_ein()
+		Bedienung.links = li
+		ui.richte_ein()
+		var orte := {}
+		for a in [["", ""], ["GATHER", ""], ["ENTER", "Flüsterwald"], ["TALK", ""], ["", ""]]:
+			ui.biete_an.callv(a)
 			await process_frame
 			var r := Rect2(ui.schleich_knopf.global_position, ui.schleich_knopf.size)
-			var frei: bool = not r.intersects(Rect2(ui.aktion_knopf.global_position, ui.aktion_knopf.size)) and (not lt or not r.intersects(Rect2(ui.lauf_knopf.global_position, ui.lauf_knopf.size)))
-			pruefe(frei and feld.encloses(r) and (r.get_center().x < feld.size.x / 2) == li, "Platz mit Renntaste %s, Linkshänder %s: %s" % [lt, li, r])
-	Bedienung.lauf_taste = alt; Bedienung.links = links
+			orte[r] = true
+			pruefe(ui.schleich_knopf.visible and feld.encloses(r) and (r.get_center().x < feld.size.x / 2) == li
+				and not r.intersects(Rect2(ui.aktion_knopf.global_position, ui.aktion_knopf.size)) and not r.intersects(Rect2(ui.ort_schild.global_position, ui.ort_schild.size)), "Linkshänder %s, Angebot „%s“: da und frei %s" % [li, a[0], r])
+		pruefe(orte.size() == 1, "Linkshänder %s: immer dieselbe Stelle, ob mit oder ohne Aktionsknopf" % li)
+	ui.biete_an("")
+	Bedienung.links = links
 	ui.zeige_knoepfe(); ui.richte_ein()
 	ui.schleich_knopf.button_down.emit()
 	pruefe(spiel.held.schleicht and not ui.schleich_knopf.matt, "Antippen: er schleicht, Taste hell")
@@ -250,6 +260,77 @@ func wach(b: Begleiter, ort: Vector2, yaw: float) -> void:
 	b.position = Vector3(b.ort.x, 0, b.ort.y)
 	b.gedreht = yaw
 
+## Höhe des Kopfs über dem Boden (m), 0 ohne Gerüst
+func kopf() -> float:
+	var sk := Gebiet.finde(spiel.held.modell, "Skeleton3D") as Skeleton3D
+	if sk == null or sk.find_bone("Head") < 0: return 0.0
+	return (sk.global_transform * sk.get_bone_global_pose(sk.find_bone("Head")).origin).y - spiel.held.global_position.y
+
+## Handeln beendet das Schleichen nicht (Chef 28.12., 18:43): lesen, ansehen, Truhe, pflücken
+func _handeln() -> void:
+	geuebt(10)
+	var t := Vector2i(15, 9)
+	schleiche(true)
+	spiel.ui.sage([{"text": "Ein Schild."}])
+	spiel._schleichen_takt()
+	pruefe(spiel.held.schleicht, "Schild oder Ansehen: er bleibt geduckt")
+	spiel.ui.weiter(); spiel.ui.weiter()
+	spiel.spiele([{"art": "gold", "anzahl": 1}])
+	spiel._schleichen_takt()
+	pruefe(spiel.held.schleicht and spiel.ui.spricht(), "Fund aus einer Truhe: er bleibt geduckt")
+	while spiel.ui.spricht(): spiel.ui.weiter()
+	spiel.oeffne_brett()
+	spiel._schleichen_takt()
+	pruefe(spiel.held.schleicht, "Anschlagbrett: er bleibt geduckt")
+	spiel._brett_wahl("")
+	# ein Kraut mit beiden Bewegungen: geduckt hin, geduckt wieder auf, der Verdacht der Gegner bleibt
+	for zug in 2:
+		var gepflueckt := false
+		var steht := 0.0
+		var hoch := 0.0
+		var ruck := 0.0
+		var bewegt := ""
+		var s: Streuner
+		for y in spiel.karte.hoehe:
+			for x in spiel.karte.breite:
+				var kraut := Vector2i(x, y)
+				if gepflueckt or not spiel.kraut_da(kraut) or not spiel.karte.begehbar(kraut): continue
+				s = stelle("goblin", t, Vector2i(0, -1), kraut)
+				s.verdacht = 0.5
+				h.aus = true
+				schleiche(true)
+				for i in 40: await process_frame
+				steht = kopf(); hoch = 0.0; bewegt = ""; ruck = 0.0
+				var vor := steht
+				spiel.sammel_zug = zug
+				spiel.sammle(kraut)
+				for i in 240:
+					await process_frame
+					if spiel.held.sammelt(): bewegt = spiel.held.anim.current_animation
+					ruck = maxf(ruck, absf(kopf() - vor))
+					vor = kopf()
+					if bewegt != "": hoch = maxf(hoch, vor)   # ab dem Griff; im Gang davor wippt der Kopf
+				gepflueckt = not spiel.kraut_da(kraut)
+		pruefe(gepflueckt and spiel.held.schleicht, "Kraut gepflückt, er bleibt geduckt")
+		if bewegt != "": pruefe(hoch < steht + 0.06 and ruck < 0.09, "%s: beim Pflücken richtet er sich nicht auf und springt nicht: Kopf %.2f m, geduckt %.2f m, größter Schritt je Bild %.2f m" % [bewegt, hoch, steht, ruck])
+		else: print("ohne Kaufmodelle: Bewegung beim Pflücken nicht geprüft")
+		pruefe(s.verdacht == 0.5, "Pflücken ändert den Verdacht nicht (%.2f)" % s.verdacht)
+		h.aus = false
+	# einmal tippen an, noch einmal aus; der Ring gibt geduckt nur die Richtung
+	schleiche(false)
+	var kn: AktionsKnopf = spiel.ui.schleich_knopf
+	kn.button_down.emit(); kn.button_up.emit()
+	pruefe(spiel.held.schleicht and not kn.matt and not kn.gesperrt, "einmal tippen: geduckt")
+	spiel.held.richtung = Vector3(1, 0, 0)
+	spiel.laufen_will = true
+	for i in 5: await process_frame
+	pruefe(spiel.held.schleicht and not spiel.held.laeuft, "weit über den Ring: er bleibt geduckt und rennt nicht")
+	spiel.held.richtung = Vector3.ZERO
+	spiel.laufen_will = false
+	kn.button_down.emit(); kn.button_up.emit()
+	pruefe(not spiel.held.schleicht and kn.matt, "noch einmal tippen: aufrecht")
+	schleiche(false)
+
 ## Begleiter eines Rudels (begleiter.gd): sie sehen mit; wer unbemerkt in einen hineinschleicht, beginnt den Kampf
 func _rudel() -> void:
 	geuebt(10)
@@ -305,9 +386,9 @@ func _enden() -> void:
 	var daten: String = JSON.stringify(spiel.zustand.als_daten())
 	schleiche(true)
 	pruefe(JSON.stringify(spiel.zustand.als_daten()) == daten, "Schleichen steht nicht im Spielstand")
-	spiel.ui.sage([{"text": "…"}])
+	spiel.spiele([{"art": "sagen", "wer": {"de": "Jorin", "en": "Jorin"}, "text": {"de": "…", "en": "…"}}])
 	spiel._schleichen_takt()
-	pruefe(not spiel.held.schleicht, "Reden beendet das Schleichen")
+	pruefe(not spiel.held.schleicht, "Reden mit einer Person beendet das Schleichen")
 	while spiel.ui.spricht(): spiel.ui.weiter()
 	schleiche(true)
 	spiel.rast_ort = "feuer"; spiel._schleichen_takt(); spiel.rast_ort = ""
@@ -315,16 +396,30 @@ func _enden() -> void:
 	schleiche(true)
 	spiel.im_kampf = true; spiel._schleichen_takt(); spiel.im_kampf = false
 	pruefe(not spiel.held.schleicht, "Kampf beendet das Schleichen")
+	# zu Fuß weiter: wo Gegner umgehen, kommt er geduckt an, im Dorf richtet er sich auf, die Taste ist dort grau
+	for e in [["forest", true], ["deep_forest", true], ["forest", true], ["village", false]]:
+		var ziel: String = e[0]
+		schleiche(true)
+		var aus := {}
+		for y in spiel.karte.hoehe:
+			for x in spiel.karte.breite:
+				var a: Dictionary = spiel.karte.ausgang(Vector2i(x, y))
+				if a.has("ziel") and String(a["ziel"].get("karte", "")) == ziel: aus = a
+		pruefe(not aus.is_empty(), "Ausgang von %s nach %s" % [spiel.karte.id, ziel])
+		if aus.is_empty(): break
+		await spiel.geh_hinaus(aus)
+		await process_frame
+		spiel._schleichen_takt()
+		var gegner: bool = ziel != "village"
+		pruefe(spiel.karte.id == ziel and spiel.held.schleicht == e[1] and spiel.ui.schleich_knopf.gesperrt != gegner and spiel.ui.schleich_knopf.matt != e[1], "zu Fuß nach %s: geduckt %s (Karte %s, geduckt %s, grau %s, matt %s)" % [ziel, e[1], spiel.karte.id, spiel.held.schleicht, spiel.ui.schleich_knopf.gesperrt, spiel.ui.schleich_knopf.matt])
+		while spiel.ui.spricht(): spiel.ui.weiter()
 	schleiche(true)
-	spiel.ui.lauf_an = true; spiel._schleichen_takt()
-	pruefe(not spiel.held.schleicht, "die Renntaste beendet das Schleichen")
-	schleiche(true)
-	pruefe(spiel.held.schleicht and not spiel.ui.lauf_an, "die Schleichtaste löst die Renntaste")
-	spiel.betrete("village", Vector2i(6, 8), "DOWN")
-	await process_frame
-	pruefe(not spiel.held.schleicht and spiel.ui.schleich_knopf.matt, "ein neuer Ort: er steht aufrecht")
-	spiel._schleichen_takt()
-	pruefe(not spiel.ui.schleich_knopf.visible, "im Dorf ist die Taste fort")
+	for l in spiel.leute_liste():
+		if spiel.spricht_was(l):
+			spiel.sprich(l)
+			break
+	pruefe(not spiel.held.schleicht, "wer angesprochen wird, sieht ihn aufrecht")
+	while spiel.ui.spricht(): spiel.ui.weiter()
 
 func _uebung() -> void:
 	var u := Kampfuebung.new()
