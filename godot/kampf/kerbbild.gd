@@ -617,7 +617,10 @@ func _menue(sr: Rect2, f) -> void:
 	# 01:50): er wächst nur so weit, wie er von oben bis unten ins freie Bild passt (oberster Kreis mit Rand, unterster Name)
 	var hoch: float = sin(deg_to_rad(float(winkel[-1]))) - sin(deg_to_rad(float(winkel[0])))
 	var passt: float = (menue_frei.size.y - luft - _name_feld(arten[-1], Vector2.ZERO).end.y) / hoch
-	var weite: float = maxf(MENUE_DP * dp, minf(MENUE_DP * dp * Stil.schriftfaktor, passt))
+	# Chef 28.12., Daumen 454514297, Weg A: der Bogen wächst nur bis zur Handyschrift aus den Daten (werte.json „kerbe“
+	# „bogen_schrift_bis“); darüber wächst nur noch die Schrift der Namen. Fehlt der Wert, wächst er wie bisher
+	var bis: float = float(Kerbe.w().get("bogen_schrift_bis", Stil.schriftfaktor))
+	var weite: float = maxf(MENUE_DP * dp, minf(MENUE_DP * dp * minf(Stil.schriftfaktor, bis), passt))
 	# Runde 2: nicht jeder Kreis einzeln an den Rand geklemmt (sie rückten zusammen, der Name deckte das Zeichen des Nachbarn zu),
 	# der ganze Bogen rückt ins freie Bild; reicht der Platz nicht, gilt oben vor unten und die Seite des Helden vor der anderen
 	var mitten: Array[Vector2] = []
