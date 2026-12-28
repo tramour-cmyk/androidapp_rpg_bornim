@@ -415,16 +415,10 @@ func _geist(f: Variant) -> void:
 	var k: Variant = ui.kampfort
 	var anker := Vector2.INF
 	var ziel_fig: Variant = k.figures.get(marke) if marke != "" and k.figures.has(marke) else null
-	if ziel_fig != null:     # das Ziel des Tipps markiert: roter Ring am Boden (in der Draufsicht der dicke Ring am Kreis)
+	if ziel_fig != null:     # das Ziel des Tipps markiert: roter Ring am Boden, Beine und Körper davor verdecken ihn wie beim Zugring (Chef 28.12.); in der Draufsicht der dicke Ring am Kreis
 		if not karte:
 			var rr: float = 0.75 if load("res://kampf/figur.gd").vier(ziel_fig.fighter) else 0.55
 			ui._ground_ring(ziel_fig.position, rr, Color(ROT, 0.95), 3.0 * dp, Color(ROT, 0.12))
-			var um := PackedVector2Array()     # 322.6: derselbe Ring noch einmal über allem, damit Körper ihn nicht verdecken
-			for i in 33:
-				var w := TAU * i / 32.0
-				um.append(k.screen_of(ziel_fig.position + Vector3(cos(w) * rr, 0.0, sin(w) * rr)))
-			o.draw_polyline(um, Color(TUSCHE, 0.7), 4.0 * dp, true)
-			o.draw_polyline(um, Color(ROT, 0.95), 2.2 * dp, true)
 		else:
 			o.draw_arc(bild_von(_punkt(ziel_fig.fighter)), 22 * dp, 0, TAU, 40, Color(ROT, 0.9), 2.2 * dp, true)
 	var weg_pfad: PackedVector2Array = r.get("pfad", PackedVector2Array())
