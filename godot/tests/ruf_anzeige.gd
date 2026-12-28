@@ -24,7 +24,7 @@ func _lauf() -> void:
 	var geber := {}
 	for j: Dictionary in Auftraege.alle(): geber[String(j.get("geber", ""))] = j
 	for wer in geber: pruefe(Ansehen.gilt(String(wer)), "%s gibt einen Auftrag, hat aber keinen Ruf" % wer)
-	for wer in ["aldric", "osric", "garrick", "pim"]: pruefe(not Ansehen.gilt(wer), "%s hat Ruf ohne Auftrag" % wer)
+	for wer in ["aldric", "rowena", "garrick", "pim"]: pruefe(not Ansehen.gilt(wer), "%s hat Ruf ohne Auftrag" % wer)   # Osric gibt seit den Bewährungsproben eine Aufgabe (STORY-RUF-K1.md „Für Tom“)
 	# die Zeile je Stufe: Wortlaut deutsch aus den Daten, englisch aus der Quelle
 	var quelle := FileAccess.get_file_as_string("res://../docs/STORY-RUF-K1.md")
 	pruefe(quelle != "", "Quelle STORY-RUF-K1.md lesbar")
