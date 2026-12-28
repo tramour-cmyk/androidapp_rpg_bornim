@@ -3193,7 +3193,7 @@ Gelesen in: `skripte/beute.gd`
 | `je_kraft` | 5 | – | `regeln/tragkraft.gd` |
 | `nimmersatt` | 25 | – | `regeln/tragkraft.gd` |
 | `nimmersatt_id` | bottomless_bag | – | `regeln/tragkraft.gd`, `skripte/ladenschirm.gd` |
-| `tempo_min` | 0,5 | – | `regeln/tragkraft.gd`, `skripte/held.gd` |
+| `tempo_min` | 0,5 | – | `regeln/tragkraft.gd`, `skripte/begleiter.gd`, +2 |
 | `gang` | schwer | Chef 10.12., 06:12 (Rennen unter Last wie Zeitlupe): wie er ueber der Grenze laeuft (held.gd last_art). heute: wie bisher; tempo: Bewegung nach dem wahren Tempo (unter der Rennschwelle ohne Last geht er); schwer: wie tempo, dazu bei tempo_min um beuge_grad vorgebeugt, Atem sichtbar (atem_last) und hoerbar (keuchen_pegel): Abstand keuchen_s von, bis; nach keuchen_folge Zuegen Pause keuchen_pause_s von, bis; deckel: die Last deckelt nur das Hoechsttempo (Rennen x Grenze / Last), Gehen bleibt. Chef 10.12., 07:33: bei Last nehmen wir B (schwer) | `regeln/tragkraft.gd` |
 | `beuge_grad` | 16 | – | `skripte/held.gd` |
 | `atem_last` | 0,8 | – | `skripte/held.gd` |
