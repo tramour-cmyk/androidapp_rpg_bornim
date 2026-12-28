@@ -88,6 +88,18 @@ var geste_ab := 0
 var geste_vor := ""
 var sitzt := false                # Wölfe setzen sich beim langen Verweilen (Hocke)
 
+# Rudel auf der Karte (begleiter.gd, regeln/rudel.json): Begleiter wie in der Kampfgruppe, -1: keine gezeigt, der Kampf würfelt selbst
+var begleiter := -1
+var gefolge: Array[Begleiter] = []
+var spur: Array[Vector2] = []     # wo er ging (m), für das Einreihen an Engstellen
+var pfad: Array[Vector2] = []     # wohin er noch geht (m), ab hier: die Begleiter bleiben aus diesem Weg
+var wendet := false               # dreht vor dem Losgehen erst auf der Stelle
+var plan: Array[Vector2i] = []    # Streifgang, der gleich beginnt: erst machen ihm seine Begleiter Platz
+var plan_ab := 0
+var lauf_v := Vector2.ZERO        # m/s
+var lauf_yaw := 0.0               # Blick beim letzten Gehen: der Platz der Begleiter schwenkt nicht mit, wenn er sich im Stehen umsieht
+var flieht := false               # meidet den viel stärkeren Helden
+
 var laut_ab := 0                  # vorher kein Ruhelaut; 0: noch keine Pause gezogen
 var laut_vor := ""                # Ruhegeste des letzten Bilds: der Laut kommt nur mit ihrem Beginn
 static var _laut_werte := {}      # kampfklang.json „ruhelaut_karte“
@@ -103,12 +115,13 @@ func temper() -> String:
 	return "WANDERER"
 
 func als_daten() -> Dictionary:
-	return {"art": art, "kachel": kachel, "heim": heim, "blick": blick, "nr": nr, "jagt": jagt, "heimweg": heimweg, "ruhig_bis": ruhig_bis}
+	return {"art": art, "kachel": kachel, "heim": heim, "blick": blick, "nr": nr, "jagt": jagt, "heimweg": heimweg, "ruhig_bis": ruhig_bis, "begleiter": begleiter}
 
 static func aus_daten(d: Dictionary, k: Karte) -> Streuner:
 	var s := Streuner.new()
 	s.art = String(d["art"]); s.kachel = d["kachel"]; s.heim = d["heim"]; s.von = s.kachel; s.blick = d["blick"]; s.nr = int(d["nr"])
 	s.jagt = bool(d.get("jagt", false)); s.heimweg = bool(d.get("heimweg", false)); s.ruhig_bis = int(d.get("ruhig_bis", 0))
+	s.begleiter = int(d.get("begleiter", -1))
 	s.karte = k
 	return s
 
@@ -138,10 +151,12 @@ static func da(monster: String) -> bool:
 	gibt[monster] = ja
 	return ja
 
+func _kaempfer(): return kaempfer(art, nr)
+
 func _ready() -> void:
 	name = "Streuner_" + art
 	position = karte.kachel_pos(kachel)
-	var f = kaempfer(art, nr)
+	var f = _kaempfer()
 	if f != null:
 		if helfer == null: helfer = Kampfort.new()
 		figur = Figur.new()
@@ -163,6 +178,7 @@ func _ready() -> void:
 	ausruf.visible = false
 	add_child(ausruf)
 	gedreht = atan2(float(blick.x), float(blick.y))
+	lauf_yaw = gedreht
 	rotation.y = gedreht
 
 # Kampfort-Ersatz fuer figur.gd ausserhalb des Kampfs: Groesse wie im Kampf, kein Zittern
@@ -227,6 +243,7 @@ func gang_takt(jetzt: int, frei: Callable) -> void:
 
 ## 744: hört auf zu verweilen (Jagd, Flucht, Heimweg); ein laufender Gang endet weich auf der nächsten Kachel
 func auf(jetzt: int) -> void:
+	plan.clear()
 	verweilen_bis = 0
 	sitzt = false
 	if gang != null: gang.kuerze(jetzt)
@@ -298,6 +315,15 @@ func _ruhelaut(jetzt: int) -> void:
 	Figur.ruhe_laut_ms = Time.get_ticks_msec()
 	laut_ab = jetzt + randi_range(int(pause[0]), int(pause[1]))
 	klang.ruhelaut(art, pegel, int(l[0]))
+
+## wo er in ms steht und wohin er dann schaut [Vector2 m, Blick], wie zeichne: danach weichen ihm seine Begleiter aus
+func lage_in(jetzt: int, ms: int) -> Array:
+	var t := jetzt + ms
+	if gang != null:
+		var p := gang.lage(t)
+		return [(p + Vector2(0.5, 0.5)) * Karte.TS, Leute.drehe(gedreht, gang.blick_bei(maxi(t, gang.start_ms)), DREH_GANG * ms / 1000.0)]
+	var q := karte.kachel_pos(von).lerp(karte.kachel_pos(kachel), clampf(float(t - bewegt_ms) / maxf(1.0, float(schritt_ms)), 0.0, 1.0))
+	return [Vector2(q.x, q.z), Leute.drehe(gedreht, atan2(float(blick.x), float(blick.y)), (DREH_JAGD if jagt else DREH) * ms / 1000.0)]
 
 ## Lage zwischen von und kachel (gleitet in schritt_ms); Blick mit fester Rate, im Stehen mit Tritten (560)
 func zeichne(jetzt: int, dt: float, held_pos := Vector3.INF) -> void:

@@ -21,8 +21,9 @@ var tabellen: Dictionary
 ## Grabhund, Grimmzahn); die Liste NAMEN_494 (494, 506) fiel weg
 
 
-## Die Gegner einer Gruppe (Aufstellung, Namen und Aussehen wie im Probekampf; probe.gd ruft das auch)
-static func gegner(foe: String, monsters: Dictionary, dice) -> Array:
+## Die Gegner einer Gruppe (Aufstellung, Namen und Aussehen wie im Probekampf; probe.gd ruft das auch); [begleiter]: so viele
+## Jungwölfe, wie auf der Karte mitlaufen (begleiter.gd), -1 würfelt
+static func gegner(foe: String, monsters: Dictionary, dice, begleiter: int = -1) -> Array:
 	var foes := []
 	var lineup: Array = {
 		"WOLVES": [["wolf1", Mars.WOLF, Vector2i(0, 0)], ["wolf2", Mars.WOLF, Vector2i(0, 1)], ["wolf3", Mars.WOLF, Vector2i(1, 0)]],
@@ -82,7 +83,7 @@ static func gegner(foe: String, monsters: Dictionary, dice) -> Array:
 	if foe in ["WOLVES", "WOLF2", "GRIMM", "SPIDER", "RUDEL"] and FileAccess.file_exists("res://kampf/daten/kaufwolf-info.json"):
 		Figur.ersatz_art = "kaufwolf"
 	if foe == "RUDEL":
-		return rudel(monsters, dice)
+		return rudel(monsters, dice, begleiter)
 	for e in lineup:
 		var m: Dictionary = monsters[e[1]]
 		if e[0] == Figur.GRIMM:     # Name aus den Regeln (Monsters.kt dire_wolf)
@@ -136,7 +137,7 @@ const JUNGWOLF := {"de": "Jungwolf", "en": "Young wolf", "scale": 0.55, "hp_shar
 const LEIBWACHE := {"chance": 0.55,
 	"flee": ["Ihr Leitwolf ist gefallen – die Wölfe verschwinden heulend im Wald!", "Their alpha has fallen – the wolves vanish howling into the forest!"]}
 
-static func rudel(monsters: Dictionary, dice) -> Array:
+static func rudel(monsters: Dictionary, dice, begleiter: int = -1) -> Array:
 	var wolf: Dictionary = monsters[Mars.WOLF]
 	var leit: Dictionary = wolf.duplicate(true)
 	leit.de = LEITWOLF.de
@@ -151,6 +152,7 @@ static func rudel(monsters: Dictionary, dice) -> Array:
 	jung.rudel = "Jungwolf"     # 870.3: Werte nach BRS aus werte.json „merkmale“ „rudel“ (brs_kampf.gd gegner)
 	jung.anfuehrer = "wolf"
 	var n: int = dice.roll_expr([1, 2, 0])
+	if begleiter >= 0: n = mini(begleiter, 2)     # auf der Karte schon gewürfelt, mit derselben Verteilung
 	for i in n:
 		var f = Mars.monster_fighter("cub%d" % (i + 1), [Vector2i(0, 1), Vector2i(1, 0)][i], jung, maxi(1, int(dice.roll_expr(wolf.hp) * float(JUNGWOLF.hp_share))))
 		f.follows = "wolf1"
@@ -250,7 +252,7 @@ func starte(gegner_: String, held, soeldner = null, ort := "wald", tageszeit := 
 		var mf: Mars.Fighter = _kaempfer("merc", soeldner, soeldner_tp, Vector2i(Mars.BACK, 0) if hinten else Vector2i(Mars.FRONT, 1), skills)
 		if soeldner is BrsHeld: mf.hero["kleid"] = soeldner.ausruestung.duplicate(true)   # 431h: im Kampf traegt auch der Soeldner, was in seinen Plaetzen steht
 		party.append(mf)
-	var foes := gegner(gegner_, monsters, dice)
+	var foes := gegner(gegner_, monsters, dice, int(lage.get("begleiter", -1)))
 	Schwierigkeit.trage(foes, String(lage.get("schwierigkeit", "")))     # 39: Stufe des Helden für diesen Kampf; ohne Angabe (Proben) die Voreinstellung
 	if int(lage.get("nr", 0)) > 0 and not foes.is_empty():
 		foes[0].monster = (foes[0].monster as Dictionary).duplicate()     # nicht die Tabelle selbst ändern

@@ -198,6 +198,7 @@ varianten_504
 story_k1_texte
 wenden_560
 gang_744
+rudel_karte
 position_518
 sterben_596
 lohn_870
