@@ -7,7 +7,7 @@ const RAND := Color(0.710, 0.604, 0.416)       # Veil.gold 0xB59A6A
 const HELL := Color(0.851, 0.737, 0.510)       # Veil.bright 0xD9BC82
 const DP := 1080.0 / 411.0                     # alt: dp auf einem Handy mit 411 dp Breite
 
-var zeichen := ""                              # ENTER, READ, LOOK, TALK, OPEN (ActionKind); ACT, NEXT, RUN (ActionSign); GATHER (Mainz 23.12.)
+var zeichen := ""                              # ENTER, READ, LOOK, TALK, OPEN (ActionKind); ACT, NEXT, RUN (ActionSign); GATHER (Mainz 23.12.); LIGHT (Wandfackel)
 var gedrueckt := false
 var matt := false                              # 399.1 alt dim: Rand Veil.rim, Zeichen Gold zu 45 % (nichts zu tun, Rennen aus)
 
@@ -142,6 +142,13 @@ func _draw() -> void:
 			zug.call(AktionsKnopf.bogen(Vector2(11, 14), Vector2(10.6, 10.5), Vector2(12, 8)))
 			zug.call(AktionsKnopf.blatt(Vector2(11.2, 10.8), Vector2(16.2, 6.8), 0.34))
 			zug.call(AktionsKnopf.blatt(Vector2(10.9, 11.8), Vector2(7, 8.2), 0.34), false, duenn)
+		"LIGHT":
+			# Chef 28.12. (Wandfackel anzünden): eine Fackel, Flamme als Tropfen wie bei Rasten, darunter Kopf und schräger Stiel statt der Scheite
+			var tropfen: Array = AktionsKnopf.bogen(Vector2(14, 1.8), Vector2(19.5, 8), Vector2(14, 12.2))
+			tropfen.append_array(AktionsKnopf.bogen(Vector2(14, 12.2), Vector2(8.5, 8), Vector2(14, 1.8)).slice(1))
+			zug.call(tropfen)
+			zug.call([Vector2(9.8, 11.4), Vector2(16.4, 14.2), Vector2(14.4, 17.2), Vector2(9.6, 15.2)], true)
+			l.call(11.6, 16.2, 8.2, 22.2)
 		"RUN":
 			AktionsKnopf.stiefel(self, o, u, c)
 

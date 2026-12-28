@@ -182,13 +182,14 @@ func _trinkt(moving: bool) -> bool:
 # (daten/sammeln.json je Art, spiel.gd sammle); gibt die Dauer, 0 ohne die Bewegung. Wer losgeht, bricht ab (wie trinke)
 var sammeln_bis := -1.0
 
-func sammle(bewegung: String, ueberblendung: float) -> float:
+func sammle(bewegung: String, ueberblendung: float, hoechstens := INF) -> float:
 	if anim == null or not anim.has_animation(bewegung): return 0.0
 	halt(); richtung = Vector3.ZERO
 	anim.play(bewegung, ueberblendung)
 	anim.speed_scale = 1.0   # nach dem Gehen zum Kraut stand noch dessen Takt (0,12): die Bewegung kroch und brach vor der Hand ab
-	sammeln_bis = zeit + anim.get_animation(bewegung).length
-	return anim.get_animation(bewegung).length
+	var dauer := minf(anim.get_animation(bewegung).length, hoechstens)
+	sammeln_bis = zeit + dauer
+	return dauer
 
 func hat_bewegung(n: String) -> bool: return anim != null and anim.has_animation(n)
 
