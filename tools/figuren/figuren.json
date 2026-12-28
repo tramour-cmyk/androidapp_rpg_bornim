@@ -53,8 +53,8 @@
   },
   "kobold": {
    "marke": "428.kobold",
-   "de": "Kleine Echsenwesen, die im Unterholz des Flüsterwalds lauern und Fallen stellen. Allein sind sie feige, im Rudel stechen sie zu; die Goblins dulden sie, weil sie die Drecksarbeit machen.",
-   "en": "Small lizard-folk that lurk in the undergrowth of the Whisperwood and set traps. Alone they are cowards, in a pack they stab; the goblins put up with them because they do the dirty work."
+   "de": "Kleine, bärtige Wichte, die im Unterholz des Flüsterwalds lauern und Fallen stellen. Allein sind sie feige, im Rudel stechen sie zu; die Goblins dulden sie, weil sie die Drecksarbeit machen.",
+   "en": "Small, bearded creatures that lurk in the undergrowth of the Whisperwood and set traps. Alone they are cowards, in a pack they stab; the goblins put up with them because they do the dirty work."
   },
   "skeleton": {
    "marke": "428.skelett",
@@ -118,8 +118,8 @@
   },
   "rowena": {
    "besonderheiten": {
-    "de": "Wirtin im Schlafenden Greif: Rast an der Theke; macht aus rohem Fleisch Eintopf.",
-    "en": "Innkeeper of the Sleeping Griffin: rest at the counter; turns raw meat into stew."
+    "de": "Wirtin im Schlafenden Greif: Rast an der Theke; kauft rohes Fleisch für ihren Eintopf.",
+    "en": "Innkeeper of the Sleeping Griffin: rest at the counter; buys raw meat for her stew."
    },
    "hintergrund": {
     "de": "Wirtin im Schlafenden Greif, herzlich und resolut. Sie weckt den Fremden am Morgen nach dem Überfall.",

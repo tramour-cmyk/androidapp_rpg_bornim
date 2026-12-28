@@ -175,6 +175,51 @@
       ]
     },
     "kraehe_flieht_kacheln": 2.6,
+    "kraehe_nacht_weg": 0.5,
+    "kraehe_klang": {
+      "_": "Chef 28.12. (Entscheidung C). flug und ruf beim Auffliegen, Pegel ganz nah, leiser mit Abstand wie die Dorftiere; bird_flap ist für Spatzen hochgestimmt (umwelt.py, 6 bis 7 Halbtöne), tempo holt ihn auf Krähengröße zurück. Aus einem Schwarm startet jede Krähe staffel_s nach der vorigen; die erste krächzt immer, die übrigen mit anteil. schwarm_s: so lange gilt es als derselbe Schwarm. fern: seltener Ruf von einer Seite, solange Krähen da sein können (Tag, kein Kampf, leiser im Regen). Rufdateien crow_caw_1–3, crow_far_1–3 in daten/klang/sfx; fehlen sie, bleibt es beim Flügelschlag.",
+      "flug": {
+        "klang": "bird_flap",
+        "pegel_nah": 0.75,
+        "tempo": [
+          0.67,
+          0.75
+        ]
+      },
+      "ruf": {
+        "klang": "crow_caw",
+        "pegel_nah": 0.6,
+        "tempo": [
+          0.96,
+          1.04
+        ],
+        "nach_s": [
+          0.1,
+          0.35
+        ],
+        "anteil": 0.5
+      },
+      "staffel_s": [
+        0.08,
+        0.25
+      ],
+      "schwarm_s": 2.0,
+      "fern": {
+        "klang": "crow_far",
+        "pegel": [
+          0.2,
+          0.3
+        ],
+        "erst_s": [
+          20.0,
+          60.0
+        ],
+        "pause_s": [
+          60.0,
+          180.0
+        ]
+      }
+    },
     "kraehe_zurueck_s": [
       40.0,
       90.0

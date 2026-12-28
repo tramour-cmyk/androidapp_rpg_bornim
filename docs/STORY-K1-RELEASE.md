@@ -130,7 +130,7 @@ EN: Win three battles against foes of your level, with a shield and heavy armor.
 EN: You held. I ask no more of you here. From today they call you Shieldbearer at the barrier.
 `[k1r.jorin.titel]` Schildträger / EN: Shieldbearer
 
-### Jäger Garrick · Waldläufer (Bogen, Jagd; Tiere beruhigen ruht in 1.0)
+### Jäger Garrick · Fährtenleser (Bogen, Jagd; Tiere beruhigen ruht in 1.0)
 
 `[k1r.garrick.probe.vor]` Eins noch, bevor ich dich weiterziehen lass. Drei Tiere, die so stark sind wie du. Mit dem Bogen, nicht mit dem Messer.
 EN: One more thing before I let you go. Three beasts as strong as you. With the bow, not the knife.
@@ -140,7 +140,9 @@ EN: Bring down three beasts of your level with the bow.
 EN: Three, and all with the bow. In the village they call you Tracker now. I told them.
 `[k1r.garrick.titel]` Fährtenleser / EN: Tracker
 
-### Kräuterfrau Morwen · Magier (zwei Schulen; in Kapitel 1 Evokation und Schutzmagie)
+**Vermerk (Bello 28.12.):** „Fährtenleser / Tracker“ heißt jetzt auch Garricks Pfad (`waldlaeufer`), der Titel ist damit doppelt; vor dem Einbau in Kapitel 2 braucht er einen neuen Namen.
+
+### Kräuterfrau Morwen · Magier (zwei Schulen; in Kapitel 1 Kampfmagie und Schutzmagie)
 
 `[k1r.morwen.probe.vor]` Du rufst, und es kommt. Jetzt zeig mir, dass es auch bleibt. Drei Kämpfe gegen welche, die dir gewachsen sind, und beide Künste in jedem. Das Eisen lässt du hier.
 EN: You call, and it comes. Now show me that it stays. Three battles against foes who are your match, and both arts in every one. The iron stays here.
@@ -174,7 +176,7 @@ EN: Three, and all your fingers still on. From today you're Lightfingers. From m
 
 1. **Zeitpunkt und Titel:** Probe am Ende von Geselle (49) in Kapitel 1 und eine Titelzeile zwischen Anwärter und Eingeweihter gibt es in der Regel noch nicht (NW 5 kennt Anwärter, Eingeweihter, Titel, hoher Titel). Die fünf Titel sind neue Namen.
 2. **Thessa:** Schlösser knacken und Fallen entschärfen stehen in `tools/sim444/werte.json` („erschaffung“ „ohne_wirkung“) als in Kapitel 1 wirkungslos; verschlossene Truhen ohne Schlüssel und Fallen gibt es dafür noch nicht. Spähen wirkt (Gegner lesen; berichtigt 25.12. nach `origin/main` `fd31762bf3`), reicht aber allein nicht: Die Einladung verlangt zwei Kernfertigkeiten bei Geselle. Ohne Schloss und Falle kann Thessa weder einladen noch prüfen. Ihre Probe braucht 2.8 (Truhen) mit Schloss und Falle.
-3. **Garrick:** Der Waldläufer hat die Kernfertigkeit Tiere beruhigen, die in 1.0 ruht (3.6). Die Probe verlangt darum nur Bogen (und Jagd beim Zerlegen danach); die Einladung kommt dann nur über Bogen und Jagd. Dazu passt Garricks Hinweis `[447.4.garrick.waldlaeufer.hinweis]` („Sprich mit ihm, bevor du den Bogen spannst“) in 1.0 nicht mehr; er ist hier nicht geändert.
+3. **Garrick:** Der Fährtenleser hat die Kernfertigkeit Tiere beruhigen, die in 1.0 ruht (3.6). Die Probe verlangt darum nur Bogen (und Jagd beim Zerlegen danach); die Einladung kommt dann nur über Bogen und Jagd. Dazu passt Garricks Hinweis `[447.4.garrick.waldlaeufer.hinweis]` („Sprich mit ihm, bevor du den Bogen spannst“) in 1.0 nicht mehr; er ist hier nicht geändert.
 4. **Osric:** Die Probe prüft Heil- und Schutzmagie; Heilkunde (Verband, nur außerhalb des Kampfs) passt nicht in „drei Kämpfe“ und bleibt draußen. Heilkunde wirkt über den Verband und steht nicht mehr in der Liste ohne Wirkung (berichtigt 25.12.).
 5. **Mehrere Fertigkeiten in einem Kampf** (Jorin, Morwen, Osric): Die vorhandene Probe zählt je Fertigkeit; „beides im selben Kampf“ wäre eine kleine neue Bedingung. Ohne sie lauten die Aufgaben „… mit Schild oder schwerer Rüstung“ usw.; der Text davor bleibt.
 
@@ -191,7 +193,7 @@ In der Nacht, in der du im Gasthaus von Bornim schläfst, überfallen Goblins de
 
 Chroniken von Bornim ist ein Fantasy-Rollenspiel in Kapiteln, düster und für Erwachsene erzählt. Wölfe jagen im Rudel, im hohen Gras wartet der Hinterhalt, und im Wald bleibt man besser auf dem Weg. Licht kommt von Fackeln, Fenstern und Feuern; man hört, was da ist: Wind, Schritte, das Dorf bei der Arbeit.
 
-Du wirst, was du tust. Es gibt keine Klassen. Deine Fertigkeiten wachsen, wenn du sie benutzt, und wer sie übt, den spricht ein Lehrmeister an.
+Du wirst, was du tust. Es gibt keine Klassen. Deine Fertigkeiten wachsen, wenn du sie benutzt, und wer sie übt, dem bietet ein Lehrmeister seinen Pfad an.
 
 Gekämpft wird Zug um Zug auf einem Kampfplatz mit Deckung, Abstand und Vorschau. Jeder Zug ist eine Wahl, und das Tempo stellst du selbst ein. Wie viel Blut du siehst, auch.
 
@@ -209,7 +211,7 @@ On the night you sleep at the inn of Bornim, goblins raid the temple. They carry
 
 Chronicles of Bornim is a fantasy role-playing game told in chapters, dark and written for adults. Wolves hunt in packs, an ambush waits in the tall grass, and in the woods you would do well to stay on the path. Light comes from torches, windows and fires; you hear what is there: wind, footsteps, the village at work.
 
-You become what you do. There are no classes. Your skills grow as you use them. Practice them, and a mentor will seek you out.
+You become what you do. There are no classes. Your skills grow as you use them. Practice them, and a mentor will offer you a path.
 
 Battles are fought turn by turn on a battlefield with cover, distance and a preview. Every turn is a choice. You set the pace. You also decide how much blood you see.
 
@@ -315,7 +317,7 @@ Falk / EN: Falk. `texte.json` `ui.defaultName`, `godot/regeln/brs_held.gd`, `god
 `{0}` wer trinkt, `{1}` Name des Tranks. `godot/regeln/mars_texte.gd` `MSG23C_TRINKT`, `MSG23C_ENDET`.
 
 `[k1r.trank.steinhaut]` {0} trinkt ({1}): Die Haut wird grau und hart wie Stein. / EN: {0} drinks a {1}: the skin turns gray and hard as stone.
-`[k1r.trank.steinhaut.ende]` Die Steinhaut von {0} reißt auf und fällt ab. / EN: The stoneskin on {0} cracks and falls away.
+`[k1r.trank.steinhaut.ende]` Die Felshaut von {0} reißt auf und fällt ab. / EN: The rockhide on {0} cracks and falls away.
 `[k1r.trank.berserker]` {0} trinkt ({1}): Das Blut kocht, und die Waffe wird leicht. / EN: {0} drinks a {1}: the blood boils, and the weapon grows light.
 `[k1r.trank.berserker.ende]` Die Raserei verlässt {0}. Zurück bleibt ein Geschmack von Eisen. / EN: The frenzy leaves {0}. A taste of iron remains.
 

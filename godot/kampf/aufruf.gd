@@ -281,6 +281,7 @@ func starte(gegner_: String, held, soeldner = null, ort := "wald", tageszeit := 
 		kampf = null
 		_fertig.call_deferred("NONE")
 		return false
+	kampf.progress["eroeffnung"] = kampf.mars.opening     # Chef 28.12.: die Blende sagt, was gilt (gegen den Elfen kein Hinterhalt, Mars._init)
 	if gegner_ == "GRIMM":     # Grimmzahn ohne Nummer, die Wölfe 1 und 2 (die Regeln zählen nach Art)
 		for i in foes.size():
 			foes[i].nr = i

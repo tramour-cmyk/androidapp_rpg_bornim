@@ -216,7 +216,7 @@ func _init() -> void:
 	z = held({"Bogen": e}, UEBLICH)
 	r = rede(z, "garrick", [JA])
 	gleich("Garrick: Bogen allein: Ruf, Frage, Ja-Zeile, Systemzeile, dann das Übliche", marken(r).slice(0, 5), ["447.4.garrick.waldlaeufer.ruf", "447.4.garrick.waldlaeufer.frage", "447.4.garrick.ja", "447.4.sys.anwaerter", "504.garrick.rast"])
-	gleich("Garrick: Systemzeile", text(r, "447.4.sys.anwaerter"), "Du bist Anwärter: Waldläufer.")
+	gleich("Garrick: Systemzeile", text(r, "447.4.sys.anwaerter"), "Du bist Anwärter: Fährtenleser.")
 	r = rede(z, "garrick")
 	pruefe(zahl(r, "447.4.garrick.waldlaeufer.hinweis") == 0 and marken(r)[0] == "504.garrick.rast", "Garrick: als Anwärter kein Hinweis (ruht bis Kapitel 2), nur das Übliche")
 	gk["hinweis"] = true
@@ -225,7 +225,7 @@ func _init() -> void:
 	z = held({"Bogen": e}, UEBLICH)
 	rede(z, "garrick", [NEIN])
 	r = rede(z, "garrick", [NEIN])
-	gleich("Garrick: {weg} in der Nachfrage", text(r, "447.4.garrick.nachfrage"), "Ich hab dich neulich was gefragt. Waldläufer? Ich frag kein drittes Mal.")
+	gleich("Garrick: {weg} in der Nachfrage", text(r, "447.4.garrick.nachfrage"), "Ich hab dich neulich was gefragt. Fährtenleser? Ich frag kein drittes Mal.")
 	gk["einladung_kernfertigkeiten"] = 2; gk.erase("einladung_zaehlt")
 	z = held({"Bogen": e}, UEBLICH)
 	pruefe(zahl(rede(z, "garrick"), "447.4.garrick.waldlaeufer.ruf") == 0, "Garrick: ohne seine Ausnahme in den Daten gilt die Regel der zwei Kernfertigkeiten")

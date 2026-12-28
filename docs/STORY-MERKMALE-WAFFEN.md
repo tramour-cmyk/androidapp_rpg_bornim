@@ -141,6 +141,8 @@ Die Artnamen gelten, wie sie im Spiel stehen (`[1473.namen]`); die Spalte nennt 
 
 ## Kobold
 
+**Vermerk (28.12.):** Der Kobold ist seit dem 10.12. der Kobold der Sage (Bart, Bauerntracht, graue Haut; `LISTE-FIGUREN.md`), keine Echse. `bruechig.1`, `bruechig.3`, `zaeh.1` und `zaeh.2` (Schuppen, Schwanz, Hornplatten) passen nicht mehr und werden nicht eingebaut; Ersatz schreibt das Story-Profil.
+
 - `[1489.kobold.rostig.1]` Die Speerspitze verbogen, voller Scharten. / EN: The spearhead bent and notched.
 - `[1489.kobold.rostig.2]` Der Schaft gesplittert, mit Sehnen geflickt. / EN: The shaft split, patched with sinew.
 - `[1489.kobold.rostig.3]` Statt einer Spitze nur ein angespitzter Knochen. / EN: Instead of a head, just a sharpened bone.
@@ -149,11 +151,11 @@ Die Artnamen gelten, wie sie im Spiel stehen (`[1473.namen]`); die Spalte nennt 
 - `[1489.kobold.gut.2]` Widerhaken an der Spitze. / EN: Barbs on the head.
 - `[1489.kobold.gut.3]` Ein gerader Schaft aus Esche, gut in der Hand. / EN: A straight ash shaft, good in the hand.
 - `[1489.kobold.gut.4]` Fährt mit der Zunge über die Spitze und zischt. / EN: Runs its tongue along the head and hisses.
-- `[1489.kobold.bruechig.1]` Die Schuppen stumpf, sie blättern ab. / EN: Its scales dull and flaking.
+- `[1489.kobold.bruechig.1]` (entfällt) Die Schuppen stumpf, sie blättern ab. / EN: Its scales dull and flaking.
 - `[1489.kobold.bruechig.2]` Klein, selbst für einen Kobold. / EN: Small, even for a kobold.
-- `[1489.kobold.bruechig.3]` Der Schwanz abgebissen, der Stumpf entzündet. / EN: Tail bitten off, the stump inflamed.
+- `[1489.kobold.bruechig.3]` (entfällt) Der Schwanz abgebissen, der Stumpf entzündet. / EN: Tail bitten off, the stump inflamed.
 - `[1489.kobold.bruechig.4]` Die Augen trüb und verklebt. / EN: Eyes dull and crusted.
-- `[1489.kobold.zaeh.1]` Dicke Schuppen, rot wie Ziegel. / EN: Thick scales, red as brick.
-- `[1489.kobold.zaeh.2]` Hornplatten auf dem Kopf, gezeichnet von Kämpfen. / EN: Horn plates on its head, marked by fights.
+- `[1489.kobold.zaeh.1]` (entfällt) Dicke Schuppen, rot wie Ziegel. / EN: Thick scales, red as brick.
+- `[1489.kobold.zaeh.2]` (entfällt) Hornplatten auf dem Kopf, gezeichnet von Kämpfen. / EN: Horn plates on its head, marked by fights.
 - `[1489.kobold.zaeh.3]` Breite Schultern vom Graben in hartem Fels. / EN: Broad shoulders from digging through hard rock.
 - `[1489.kobold.zaeh.4]` Ein alter Brandfleck auf der Brust, längst verheilt. / EN: An old burn on its chest, long healed.

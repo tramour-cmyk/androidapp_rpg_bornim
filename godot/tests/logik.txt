@@ -112,6 +112,8 @@ blende_594
 tipp_heran
 tipp_platz_3d
 kamera_eigen_zug
+kamera_v3_bedienung
+kamera_nah
 eingebung_840
 ring_785
 bericht_1031
@@ -124,6 +126,7 @@ zustaende_870
 masse_498
 schrift_deckel
 tierflucht_591
+kraehen_klang
 nacht_607
 atemlos_592
 joystick_1285
@@ -218,6 +221,7 @@ obergrenze_701
 atem_4532
 kerbe_930
 kerbe_regeln
+elf_grabhund
 zweite_waffe
 ebene_faden_2188
 kerbe_arena_2152
@@ -230,6 +234,7 @@ deckung_form
 vorschlag_wirkung
 vor_treffer_typ
 kampf_lesbar
+angebot_gilt
 haltungsbogen_namen
 kerbe_bedienung_9307
 film_kerbe_9307
@@ -298,6 +303,9 @@ rapier_stich_333
 krogg_stamm_333
 krogg_prankenhieb_perfect_test
 koerper_kasten_334
+spinne_netz_334
+spinne_gift_334
+heilung_brechen
 soeldner_kleid_test
 wirkungen_vfx_test
 schwierigkeit_39
@@ -352,3 +360,4 @@ sperre_756
 tempo_527
 zopf_431
 ruf_zeichen_deutlich
+weg_frei_gasthaus

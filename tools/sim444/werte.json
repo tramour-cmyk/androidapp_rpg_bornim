@@ -56605,9 +56605,25 @@
   "nicht_waehlbar": [
    "Bergbau",
    "Illusion",
+   "Beschwörung",
+   "Wurfwaffen",
+   "Schleichen",
+   "Schlösser knacken",
+   "Fallen entschärfen",
+   "Tiere beruhigen",
+   "Angeln",
+   "Jagd",
+   "Schmieden",
+   "Schneidern",
+   "Runenkunde"
+  ],
+  "_nicht_waehlbar": "Chef 28.12.2026, 15:29: Ja zu „Soll alles, was noch nichts bewirkt, bis dahin grau und nicht wählbar sein?“: alle Fertigkeiten aus „ohne_wirkung“, sichtbar, wieder wählbar, sobald sie wirken; gilt nur für die eigene Wahl, nicht für die feste Ausstattung der Herkünfte und nicht für Spielstände. Vorher 984.1 (Chef 11.11., 20:12 „984 A“): Illusion und Beschwörung in Kapitel 1 nicht zur Wahl wie Bergbau (461c)",
+  "im_menue_verborgen": [
+   "Bergbau",
+   "Illusion",
    "Beschwörung"
   ],
-  "_nicht_waehlbar": "984.1 (Chef 11.11., 20:12 „984 A“): Illusion und Beschwörung in Kapitel 1 nicht zur Wahl wie Bergbau (461c)",
+  "_im_menue_verborgen": "Was das Heldenmenü (Reiter „Fertigkeiten“) unter den ungeübten nicht nennt; Stand vor dem 28.12., als es dafür „nicht_waehlbar“ las",
   "verborgen": [
    "Bergbau"
   ],
@@ -56628,7 +56644,7 @@
    "Schneidern",
    "Runenkunde"
   ],
-  "_ohne_wirkung": "Release-Plan Block C (Chef: markieren, nicht sperren): was in Kapitel 1 nichts bewirkt und in der Erschaffung den Satz [954.1.spaeter] trägt; vorher im Code (erschaffung_brs.gd OHNE_WIRKUNG). Am Code belegt 24.12.: keine Stelle liest den Wert dieser Fertigkeiten, zu Wurfwaffen gehört keine Waffe, Illusion und Beschwörung haben keinen Zauber. Aus der alten Liste entfallen, weil sie wirken: Überreden (Probe bei Pim), Einschüchtern (Späher verjagen), Heilkunde (Verband), Spähen (Gegner lesen). Neu: Bergbau"
+  "_ohne_wirkung": "Release-Plan Block C (Chef 28.12.2026, 15:29: grau und nicht wählbar, bis es wirkt, siehe „nicht_waehlbar“): was in Kapitel 1 nichts bewirkt und in der Erschaffung den Satz [954.1.spaeter] trägt; vorher im Code (erschaffung_brs.gd OHNE_WIRKUNG). Am Code belegt 24.12.: keine Stelle liest den Wert dieser Fertigkeiten, zu Wurfwaffen gehört keine Waffe, Illusion und Beschwörung haben keinen Zauber. Aus der alten Liste entfallen, weil sie wirken: Überreden (Probe bei Pim), Einschüchtern (Späher verjagen), Heilkunde (Verband), Spähen (Gegner lesen). Neu: Bergbau"
  },
  "absichten": {
   "_quelle": "1049 (Sokrates 12.11.): was jede Art im MARS ansagt, als Tabelle statt Zweigen in mars.gd _pick_intent; je Eintrag [Absicht, Anzahl im Los, Bedingung]; gewuerfelt nur bei mehr als einer Absicht; Stand gleich dem Code vor 1049 (Test absicht_1049); Namen neuer Absichten von Homer (1057)",
@@ -56790,6 +56806,7 @@
    "bugbear": "morningstar",
    "boar": "tusks",
    "giant_centipede": "poison_claws",
+   "giant_spider": "poison_claws",
    "stirge": "sucker",
    "ochre_jelly": "tongue",
    "kobold": "stab",

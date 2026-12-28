@@ -148,5 +148,8 @@ func _lauf() -> void:
 		print("%s: %d Bilder, davon in Ruhe %d%s" % [was, funde[was], in_ruhe.get(was, 0), (" (erstes Bild %d)" % erst[was]) if erst.has(was) else ""])
 	print("ZUSTAND563 %s%s: %d Bilder gemessen (%d in Ruhe), %d Überlappungen, in Ruhe %d, Ausgang %s" % [ui.zustand_563 if ui.zustand_563 != "" else "jetzt",
 		" viele" if viele else "", bilder, ruhe_bilder, summe, ruhe, k.mars.outcome])
+	# Bello 28.12.: ohne ein Bild in Ruhe (die Kamera meldet nie „steht“) beweist der Test nichts und ist rot
+	if ruhe_bilder == 0:
+		print("ZUSTAND563 FEHLER: nichts gemessen, kein einziges Bild in Ruhe")
 	# Grenze: in Ruhe nichts; in Bewegung (eine Figur läuft, die Schilder folgen ihr) nur Maß
-	quit(1 if ruhe > 0 else 0)
+	quit(1 if ruhe > 0 or ruhe_bilder == 0 else 0)

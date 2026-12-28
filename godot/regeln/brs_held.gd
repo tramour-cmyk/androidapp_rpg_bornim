@@ -242,7 +242,7 @@ func wahl_anzahl() -> int:
 	var n := int(e().get("wanderer_fertigkeiten", 2)) if herkunft == WANDERER else 0
 	return n + int(e().get("voelker", {}).get(volk, {}).get("fertigkeit_extra", 0))
 
-## alle waehlbaren Fertigkeiten (Gruppe -> Namen), ohne die der Herkunft und ohne „nicht_waehlbar“ (Bergbau ab Kapitel 2)
+## alle waehlbaren Fertigkeiten (Gruppe -> Namen), ohne die der Herkunft und ohne „nicht_waehlbar“ (was noch nichts bewirkt)
 static func waehlbar() -> Dictionary:
 	var r := {}
 	var fd: Dictionary = e().get("fertigkeiten", {})

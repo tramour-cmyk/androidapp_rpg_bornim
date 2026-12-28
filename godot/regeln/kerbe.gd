@@ -906,6 +906,8 @@ func _absicht(p: Dictionary, kraft := false, g_art := "") -> Dictionary:
 	if bool(p.get("springt", false)) and p.zeigt_gross:     # der Sprung kommt mit Ring wie jeder große Schlag (Regel 16)
 		a.ring = true
 		a.strong = true
+	if not kraft and String(p.art) in ["heilen", "kraft"]:     # der Schamane heilt oder stärkt einen anderen: eigener Tipp (marstips.gd), Name und Bild bleiben
+		a.tipp = {"heilen": "segen", "kraft": "kraft"}[String(p.art)]
 	a.breakable = false
 	a.break_any = false
 	a.kerbe = p.duplicate()
@@ -1725,6 +1727,7 @@ func _zustand_treffer(f: RefCounted, zauber := false) -> float:
 # ---------------------------------------------------------------- Zug der Gegner (Regel 8, 9, 15–17, 20, 21)
 
 var getroffen: RefCounted = null     # wen der letzte Schlag eines Gegners traf (auf_held; der Schildwall lenkt um)
+var wurf: Array = []     # der Wurf dieses Schlags (auf_held); das Netz meldet damit seinen Treffer
 
 
 func _gold(f, perfekt := false) -> void:
@@ -1783,8 +1786,10 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 		Ms.test_ausweichen = false
 		Ms.test_erzwungen.append("ausweichen")
 		info[4] = false
+	wurf = info
+	var netz: bool = String((g.gl.get("plan", {}) as Dictionary).get("art", "")) == "netz"     # Chef 27.12.: eigene Sätze für das Netz
 	if not bool(info[4]):
-		m._say(m.fehl_text(g, t, info), g.id, t.id, 0, info)
+		m._say(m.fmt(m.pick("MSG_NETZ_FEHL"), m.lang, [g.name(m.lang), t.name(m.lang)]) if netz else m.fehl_text(g, t, info), g.id, t.id, 0, info)
 		return null
 	var anteil := 1.0
 	if gross:
@@ -1808,7 +1813,8 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 	if anteil == 0.0:     # 949 mit Kerben: der perfekte Ring weicht aus wie im alten Kampf (Mars._lineup_attack), keine Zeile „0 Schaden“
 		var vorbei := info.duplicate()
 		vorbei[4] = false
-		m._say(m.fmt(m.pick("MSG72_EVADES"), m.lang, [t.name(m.lang)]), g.id, t.id, 0, vorbei, false, false, "EVADED")
+		m._say(m.fmt(m.pick("MSG_NETZ_RING"), m.lang, [g.name(m.lang), t.name(m.lang)]) if netz else m.fmt(m.pick("MSG72_EVADES"), m.lang, [t.name(m.lang)]),
+				g.id, t.id, 0, vorbei, false, false, "EVADED")
 	elif schaden:
 		var zg: float = m.dice.randf()
 		var zs: float = m.dice.randf()
@@ -2009,9 +2015,15 @@ func gegner_zug() -> void:
 			zaehler.netz += 1
 			var r = auf_held(g, f, 1.0, true, 0.0, true, false)
 			if r != null and float(r) > 0.0:
+				# Testbuild 334: erst fliegt das Netz (mit dem Wurf spielt das Bild den Netzwurf), dann zieht es, und die Zeile sagt es
+				m._say("", g.id, getroffen.id, 0, wurf, false, false, "WEB")
+				var stand := Arena.punkt(m, getroffen)
 				_gehe(getroffen, _stueck_ziel(getroffen, g))     # 2152: das Netz zieht den Getroffenen ein Feld heran
 				getroffen.gl.minus += 1
-				m._say("", g.id, getroffen.id, 0, null, false, false, "KERBE_NETZ")
+				var zieht: bool = Arena.punkt(m, getroffen).distance_to(stand) > Arena.GLEICH
+				# der Getroffene ist der Handelnde der Meldung: das Bild wartet, bis er herangezogen ist
+				m._say(m.fmt(m.pick("MSG130_WEBHOLDS" if zieht else "MSG_NETZ_HAFTET"), m.lang, [g.name(m.lang), getroffen.name(m.lang)]),
+						getroffen.id, null, 0, null, false, false, "KERBE_NETZ")
 			continue
 		if String(g.b.get("art", "nah")) != "nah":     # Schütze: aus nah zurück, dann Schuss
 			if ab(g, f) == NAH and kerbe >= 2:
@@ -2093,12 +2105,21 @@ func _umreissen(g: RefCounted, f: RefCounted) -> void:
 	m._say(m.fmt(m.pick("MSG547_STOSS" if m.sturz_zwischentext else "MSG130_POUNCEHITS"), m.lang, [g.name(m.lang), f.name(m.lang)]), g.id, f.id, 0, null, false, false, "POUNCED")
 
 
+## Regel 19 (Chef 28.12., 15:43, Daumen): auch die angesagte Heilung bricht wie der große Schlag, wie der Tipp es sagt
+## ([870.14.ansage.gather], [1601.ansage.segen]): Grak „sammeln“, Schamane „heilen“
+const HEILUNG := ["heilen", "sammeln"]
+
+
+func _brechbar(p: Dictionary) -> bool:
+	return bool(p.get("gross", false)) or String(p.get("art", "")) in HEILUNG
+
+
 ## Regel 19 Taumeln (1352a A, Chef 16.11., 10:15: „wir schauen uns das mal im Kampf an“; DESIGN-GLUT.md 19): verliert [g] seit seiner
 ## Ansage eines großen Schlags taumeln_anteil seines Lebens, jeder Schaden zählt (auch Zustände), geht der Schlag ins Leere
 ## (mars.gd _hurt ruft es nach jedem Schaden an einem Gegner, der noch steht)
 func taumeln(g: Variant, schaden: int) -> bool:
 	var p: Dictionary = g.gl.get("plan", {})
-	if schaden <= 0 or p.is_empty() or not p.get("gross", false):
+	if schaden <= 0 or not _brechbar(p):
 		return false
 	g.gl.verlust_seit_ansage = int(g.gl.get("verlust_seit_ansage", 0)) + schaden
 	if float(g.gl.verlust_seit_ansage) < _f("taumeln_anteil") * float(g.max_hp):
@@ -2111,8 +2132,9 @@ func taumeln(g: Variant, schaden: int) -> bool:
 ## „taumelt“ (Netz verbrennen: die Zeile der Spinnseide)
 func brechen(g, zeile := "", von: Variant = null) -> bool:
 	var p: Dictionary = g.gl.get("plan", {})
-	if p.is_empty() or not p.get("gross", false):
+	if not _brechbar(p):
 		return false
+	var name: Array = (m.I_GATHER if String(p.art) in HEILUNG else m.I_HEAVY).name
 	p.gross = false
 	p.zeigt_gross = false
 	p.art = "gebrochen"
@@ -2120,7 +2142,7 @@ func brechen(g, zeile := "", von: Variant = null) -> bool:
 	if zeile != "":
 		m._say(zeile, von.id if von != null else null, g.id)
 	else:
-		m._say(m.fmt(m.pick("MSG72_BROKEN"), m.lang, [g.name(m.lang), m.I_HEAVY.name[m.lang]]), null, g.id)
+		m._say(m.fmt(m.pick("MSG72_BROKEN"), m.lang, [g.name(m.lang), name[m.lang]]), null, g.id)
 	return true
 
 

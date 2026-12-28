@@ -27,8 +27,8 @@ EN: Whether the lines in a fight wait for your tap or run on by themselves after
 `[326.sys.steuerung]` (ersetzt hier `Ui.touchHint`, das nur Wischen erklärt) Wischen: Finger ziehen zum Laufen, weit ziehen zum Rennen, tippen zum Hinlaufen. Klassisch: Steuerkreuz und ein großer Knopf zum Handeln.
 EN: Swipe: drag to walk, drag far to run, tap to walk there. Classic: a D-pad and a big button to act.
 
-`[326.sys.rennen]` Wie du rennst. Ring: über den Ring des Joysticks hinausziehen. Taste: dazu ein eigener Knopf zum Rennen.
-EN: How you run. Ring: push past the joystick's ring. Button: adds a button of its own to run with.
+`[326.sys.rennen]` Wie du rennst. Ring: über den Ring des Joysticks hinausziehen. Taste: stattdessen ein eigener Knopf zum Rennen.
+EN: How you run. Ring: push past the joystick's ring. Button: a separate run button instead.
 
 `[326.sys.aktion]` Auf welcher Seite der Aktionsknopf steht: rechts, oder links für Linkshänder.
 EN: Which side the action button sits on: right, or left for left-handed players.
@@ -51,8 +51,8 @@ EN: How your fights play out. Classic: the proven turn-based fight. MARS: the ne
 `[1370.grafik.zeichen]` (Zeichen in der Gruppe Spiel, 698a A; Werte in Antippfolge) Grafik: Automatisch, Hoch, Mittel, Niedrig
 EN: Graphics: Automatic, High, Medium, Low
 
-`[1370.grafik.satz]` Wie viel das Handy zeichnet. Antippen wechselt: Automatisch, Hoch, Mittel, Niedrig. Automatisch geht eine Stufe herunter, wenn es ruckelt, und nie von selbst herauf. Niedrig spart an Schatten, Schärfe und Effekten; Schrift und Tuschelinie bleiben, wie sie sind. Gras und Effekte wechseln erst beim nächsten Ortswechsel oder Kampf.
-EN: How much the phone draws. Tap to change: automatic, high, medium, low. Automatic steps down one level when the game stutters and never steps back up on its own. Low cuts back on shadows, sharpness and effects; text and the ink line stay as they are. Grass and effects change the next time you enter a place or a fight.
+`[1370.grafik.satz]` Wie viel das Handy zeichnet. Automatisch geht eine Stufe herunter, wenn es ruckelt, und nie von selbst herauf. Niedrig spart an Schatten, Schärfe und Effekten; Schrift und Tuschelinie bleiben, wie sie sind. Gras und Effekte wechseln, sobald du das Menü schließt.
+EN: How much the phone draws. Automatic steps down one level when the game stutters and never steps back up on its own. Low cuts back on shadows, sharpness and effects; text and the ink line stay as they are. Grass and effects change as soon as you close the menu.
 
 `[1370.grafik.meldung]` (einmal unten am Rand, wenn Automatisch am Ladepunkt gesenkt hat; Stufe aus `[1370.grafik.zeichen]`) Grafik: Mittel
 EN: Graphics: Medium

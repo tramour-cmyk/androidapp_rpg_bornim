@@ -72,8 +72,8 @@ const EINGEBUNG := {"pounce": ["Er will springen. Stehe ich nicht mehr dort, woh
 		"That one calls the pack together. Hit it, however lightly."],
 	"growl": ["Der hier hält sich zurück. Erst den Leitwolf treffen.",     # [986.growl]
 		"This one holds back. Hit the pack leader first."],
-	"web": ["Das Netz fliegt langsam. Nur wer den Moment genau trifft, bleibt frei.",     # [986.web]
-		"The web flies slowly. Only perfect timing keeps you free."],
+	"web": ["Das Netz fliegt langsam. Nur wer den Moment genau trifft, bleibt frei. Sonst zieht es zu ihr heran und kostet eine Kerbe.",     # [986.web] (27.12.)
+		"The web flies slowly. Only perfect timing keeps you free. Otherwise it drags you to her and costs a notch."],
 	"gather": ["Er holt Luft. Jetzt nachsetzen, sonst kommt er wieder zu Kräften.",     # [986.gather]
 		"He is catching his breath. Press now, or he regains his strength."],
 	"breakthrough": ["Er will durch die Reihe. Tritt der Bedrohte vorher selbst nach vorn, bleibt Grak nur ein einfacher Schlag.",     # [986.breakthrough]
@@ -143,9 +143,8 @@ const MSG534_RELENTLESS = ["Letzter Atemzug: {0} bleibt stehen!", "Last Breath: 
 const MSG534_COWED = ["{0} zögert, eingeschüchtert von {1}!", "{0} hesitates, cowed by {1}!"]
 ## 506 (alt Battle.kt Msg.fortitude, Msg.elfImmune): Untotenzähigkeit des Wiedergängers (UNDEAD_FORTITUDE: ein tödlicher Schlag
 ## ohne Krit und ohne Gegenwirkung, dann bleibt er nach der Probe der Regelwerte mit 1 Leben stehen) und die Lähmung des Grabhunds
-## (PARALYZE: jeder Treffer betäubt eine Runde nach Abwehrprobe; die Wachsamen Sinne der Elfen widerstehen)
+## (PARALYZE: jeder Treffer betäubt eine Runde nach Abwehrprobe; seit Chef 28.12. jeden, auch den Elfen)
 const MSG506_FORTITUDE = ["{0} weigert sich zu fallen!", "{0} refuses to fall!"]
-const MSG506_ELF = ["Wachsame Sinne: {0} widersteht der Lähmung!", "Watchful Senses: {0} resists the paralysis!"]     # [870.14.wachsame.sinne]
 const COW_PER_CHA := 0.08
 const BREAK_SHARE := 5
 ## 296.2: the lines of the old fight, the same words in MARS (Skirmish.kt Msg296, Zweig claude/build-89).
@@ -168,7 +167,7 @@ const STATUS := {
 const STATUS_DESC := {
 	"POISON": ["Schaden zu Beginn jeder Runde. Abwehr mit Zähigkeit.", "Damage at the start of each round. Resisted with Toughness."],     # [870.14.zustand.*]
 	"BURN": ["Starker Schaden zu Beginn jeder Runde.", "Heavy damage at the start of each round."],
-	"BLEED": ["Schaden jede Runde, Heilung nur halb so stark.", "Damage each round; healing is halved."],
+	"BLEED": ["Schaden jede Runde.", "Damage each round."],
 	"STUN": ["Setzt die nächste Runde aus.", "Loses the next turn."],
 	"SLOW": ["Trifft schlechter und weicht schlechter aus.", "Hits less often and dodges less well."],
 	"WEAK": ["Trifft schlechter und macht weniger Schaden.", "Hits less often and deals less damage."],
@@ -200,7 +199,7 @@ const ST_DWARF := ["Steinblut: {0} widersteht dem Gift!", "Stoneblood: {0} resis
 const ST_SHAKES := ["{0} schüttelt die Betäubung ab!", "{0} shrugs off the stun!"]
 const MSG296_DAMAGE := ["{0} Schaden.", "{0} damage."]
 ## 296.2: the kinds whose specials MARS plays through their own intents, not the old fight's.
-const OWN_INTENTS := [GRAK, CALLED, SCOUT, WOLF, DIRE_WOLF, SPIDER]
+const OWN_INTENTS := [GRAK, CALLED, SCOUT, WOLF, DIRE_WOLF]     # ohne Riesenspinne: ihr Biss vergiftet (Chef 28.12., 14:45 „vergiften auf jeden Fall“)
 const CALL_MAX := 1     # 870c 1 A: Grak ruft höchstens einen Goblin
 const PROBE_LEVEL := 3
 
@@ -523,6 +522,10 @@ func _init(party: Array, foes: Array, tables: Dictionary, p_dice, p_words, p_lan
 	for s in tables.skills:
 		skills[s.id] = s
 	all = party + foes
+	# Wachsame Sinne (Chef 28.12.): „Ihn überrascht kein Hinterhalt“; es zählt der Held, der hineinläuft, nicht der Gefährte. Das Merkmal
+	# Überfall eines Gegners (_ueberfall) ist kein Hinterhalt und bleibt
+	if opening == "AMBUSHED" and _volk(party[0]) == "Elf":
+		opening = "NORMAL"
 	var kinds := {}
 	for f in foes:
 		# 399.2a: nach Art und Name, damit Wolf und Jungwölfe (beide „wolf“) je für sich zählen; sonst gleich wie nach Art
@@ -780,7 +783,7 @@ static func sp_nach(f) -> int:
 	return clampi(roundi(float(alt_max) * f.sp / f.max_sp), 0, alt_max)
 
 
-## 870.5: das Volk nach dem BRS (Kampfblatt „volk“), sonst aus dem alten Blatt; Merkmale Steinblut, Letzter Atemzug (DESIGN-BRS.md 2)
+## 870.5: das Volk nach dem BRS (Kampfblatt „volk“), sonst aus dem alten Blatt; Merkmale Steinblut, Letzter Atemzug, Wachsame Sinne (DESIGN-BRS.md 2)
 const VOLK_ALT := {"HUMAN": "Mensch", "ELF": "Elf", "DWARF": "Zwerg", "HALFLING": "Hügelvolk", "HALF_ORC": "Orkblütiger"}
 
 func _volk(f: Fighter) -> String:
@@ -2271,10 +2274,7 @@ func _foe_wounds(foe: Fighter, t: Fighter) -> void:
 			if dice.chance(0.3):
 				_inflict(t, "BLEED", 2, null, null, foe)
 		"PARALYZE":     # 506: Grabhund
-			if _volk(t) == "Elf":
-				_say(fmt(MSG506_ELF, lang, [t.name(lang)]), t.id)
-			else:
-				_inflict(t, "STUN", 1, ["zaehigkeit", 10])
+			_inflict(t, "STUN", 1, ["zaehigkeit", 10])
 
 
 func _foe_turn(foe: Fighter, react: Callable) -> void:
