@@ -812,11 +812,17 @@ func _toon_all(n: Node) -> void:
 				m.set_shader_parameter("tex", _plain(Color.WHITE))
 			if rn.begins_with("laub"):
 				m.set_shader_parameter("sway", 1.0)
+			if ort == "hoehle" and FELS_STOFF.has(rn):     # vor Hoehlenlicht, das die Tönung darauflegt
+				Gebiet.fels(m, FELS_STOFF[rn])
+				m.set_shader_parameter("fels_versatz", Gebiet._fels_daten["kampf_versatz"][platz])     # Risse je Ort woanders
 			mi.set_surface_override_material(i, m)
 	for c in n.get_children():
 		_toon_all(c)
 
 
+## Fels im Höhlenkampf (Probe 28.12., Abnahme des Chefs offen): Bilder des Felspakets wie auf der Karte, eigene Rechnung kampf/fels.gdshaderinc;
+## Stoff → Teil in daten/hoehle_fels.json. Fehlt das Paket, bleibt das gemalte Bild
+const FELS_STOFF := {"feldstein": "kampf_wand", "erde": "kampf_grund", "boden": "kampf_grund"}     # boden: neue Netze (Gemini)
 var _ohne_dunst: Shader = null
 ## 507 Lauf 287: Toon wie überall, aber ohne den Dunst der Höhle (der lag ab 24 m fast schwarz auf draußen)
 func _toon_ohne_dunst() -> Shader:

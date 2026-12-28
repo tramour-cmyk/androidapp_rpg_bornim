@@ -22,6 +22,9 @@ uniform sampler2D relief : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform float relief_tiefe = 0.0;
 uniform float relief_schatten = 0.0;   // Flanken, die sich vom Licht wegneigen, so viel dunkler (nur dunkler, nie heller: kein Licht ohne Quelle)
 uniform float relief_kante = 0.2;      // ab dieser Neigung gegen die glatte Fläche voll dunkel, weiche Stufe
+#ifdef FELS
+#include "res://kampf/fels.gdshaderinc"
+#endif
 varying vec3 v_glatt;                  // Normale ohne Relief (fragment -> light)
 varying vec3 wpos;
 void vertex() {
@@ -82,12 +85,19 @@ void fragment() {
 	if (loch > 0.5 && !IN_SHADOW_PASS) discard;
 #endif
 	if (weg > 0.0 && fract(sin(dot(floor(FRAGCOORD.xy), vec2(12.9898, 78.233))) * 43758.5453) < weg) discard;
+#if defined(FELS) && !defined(FELS_BODEN)
+	vec4 t = textureLod(tex, UV, 20.0);     // letzte Mipstufe: vom gemalten Mauerbild nur der Farbton
+#else
 	vec4 t = texture(tex, UV);
+#endif
 	if (schnitt > 0.0 && t.a < schnitt) discard;
 	ALBEDO = t.rgb * eckfarbe(COLOR.rgb);
 	// 1141 (Probebild 13.11.: gespiegelte Tote aus 596 fast schwarz): der Renderer Compatibility hält bei gespiegeltem Modell (scale.z < 0)
 	// die Vorderseiten für Rückseiten und dreht ihre Normale nach innen; dann zeigt sie von der Kamera weg und wird zurückgedreht
 	if (determinant(mat3(MODEL_MATRIX)) < 0.0 && dot(NORMAL, VIEW) < 0.0) NORMAL = -NORMAL;
+#ifdef FELS
+	fels_kampf(ALBEDO, NORMAL, wpos, 1.0 - COLOR.a, VIEW_MATRIX, INV_VIEW_MATRIX);
+#endif
 	v_glatt = NORMAL;
 	if (relief_tiefe > 0.0) {
 		vec3 rn = texture(relief, UV).rgb * 2.0 - 1.0;
