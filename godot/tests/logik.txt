@@ -202,6 +202,7 @@ varianten_504
 story_k1_texte
 wenden_560
 gang_744
+rudel_karte
 position_518
 sterben_596
 lohn_870
@@ -235,6 +236,8 @@ vorschlag_wirkung
 vor_treffer_typ
 kampf_lesbar
 angebot_gilt
+aussicht_angriff
+vorschau_schild_frei
 haltungsbogen_namen
 kerbe_bedienung_9307
 film_kerbe_9307
@@ -290,6 +293,7 @@ schichten_cache_vergleich
 katze_gasthaus_test
 paket_rohdateien
 hund_dorf_test
+tiere_held_28
 kampftraenke_23c
 zauber_vfx_einbau
 npc_stufe4_einbau
@@ -349,6 +353,7 @@ testschalter_1480
 umhang_1569
 decken_1004
 hoehle_507
+hoehlenlicht_quellen
 kampfzustand_532
 kartennebel_505
 katalog_test

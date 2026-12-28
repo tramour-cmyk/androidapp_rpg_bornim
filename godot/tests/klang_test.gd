@@ -153,6 +153,15 @@ func _alles() -> void:
 	katze.nah = true
 	k._tierlaute(100.0)
 	_pruef("Katze schnurrt beim Sitzen nahe am Helden", k._schleifen.has(sk_kat) and float(k._schleifen[sk_kat].v) > 0.0)
+	# Chef 28.12., 15:18 („schnurren nicht erkennbar“): beim Helden lauter als im Schlaf, der Kamin tritt solange zurück
+	var schn: Dictionary = k.umgebung.get("schnurren", {})
+	for _s in 20: k._tierlaute(100.0)
+	var laut_sitz: float = k._schleifen[sk_kat].v
+	_pruef("Katze schnurrt beim Helden mit dem Pegel aus umgebung.json", absf(laut_sitz - KlangS.tier_pegel(2.0, float(schn.get("pegel_beim_helden", 0.0)))) < 0.01, "%.2f" % laut_sitz)
+	_pruef("Kamin tritt beim Schnurren zurück", k._feuer_faktor() == float(schn.get("feuer", 1.0)) and k._feuer_faktor() < 1.0)
+	katze.pause = "Schlafen"
+	for _s in 20: k._tierlaute(100.0)
+	_pruef("Katze schnurrt im Schlaf leiser, Kamin wieder voll", float(k._schleifen[sk_kat].v) < laut_sitz and float(k._schleifen[sk_kat].v) > 0.0 and k._feuer_faktor() == 1.0, "%.2f" % k._schleifen[sk_kat].v)
 	k._schleife(sk_kat, "cat_purr", 0.0, 1.0, 2000.0, 100.0)
 	k._tiere.clear()
 	k._held = null

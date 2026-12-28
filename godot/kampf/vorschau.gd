@@ -90,7 +90,7 @@ func neu_rechnen(f: Variant) -> void:
 		if p.has("hin"):
 			p.erase("zurueck")     # zum Geisterplatz geht der Weg, nicht das Zurückweichen
 	plan = p
-	r = _m().gk.rechnung(f, plan)
+	r = _rechnung(f, plan)
 
 
 ## Auslösen: nur mit stehender Vorschau, deren Kerben reichen. true, wenn ausgelöst
@@ -156,7 +156,26 @@ func _handlung_r(f: Variant, o: Array) -> Dictionary:
 		"draw":
 			return {"vorweg": 0, "reicht": m.can_draw(f), "weiter": true}
 	var p: Dictionary = o[1] if String(o[0]) == "KERBE" else gk.plan_aus(f, o)
-	return gk.rechnung(f, p)
+	return _rechnung(f, p)
+
+
+## die Rechnung des Zugs, dazu die Aussicht je Ziel vom Platz nach dem Weg (kerbe.gd aussicht), wenn der Plan angreift
+func _rechnung(f: Variant, p: Dictionary) -> Dictionary:
+	var gk: Variant = _m().gk
+	var tun := String(p.get("tun", Kerbe.WAFFE))
+	var x: Dictionary = gk.rechnung(f, p)
+	var ziel: Variant = _m().by_id(String(p.get("ziel", "")))
+	if ziel != null and (int(x["tun"]) > 0 or (tun == Kerbe.WURF and not bool(x.get("flucht", false)))):
+		var weg: PackedVector2Array = x["pfad"]
+		x["aussicht"] = gk.aussicht(f, ziel, tun, weg[weg.size() - 1] if weg.size() > 0 else Vector2.INF)
+	return x
+
+
+## die Prozente eines Ziels: ein Wurf „62 %“, mehrere gleiche „3 × 62 %“, verschiedene „92 · 62 %“
+static func prozente(chancen: Array) -> String:
+	if chancen.size() > 1 and chancen.all(func(c: int) -> bool: return c == int(chancen[0])):
+		return "%d × %d %%" % [chancen.size(), int(chancen[0])]
+	return " · ".join(chancen.map(func(c: int) -> String: return str(c))) + " %"
 
 
 func _gleicher_platz(p: Dictionary) -> bool:
@@ -493,8 +512,11 @@ func _kosten(f: Variant, anker: Vector2, unten := false) -> void:
 		zeilen.append([String(plan["name"]), GOLD])
 	if bool(r.get("flucht", false)) or bool(r.get("durchbruch", false)):     # (5a) auch beim Befreien
 		zeilen.append(["%d %%" % int(r.get("chance", 0)), GOLD])
-	elif r.has("treffer"):     # (7) Teil A (Chef 15.12., 07:23/07:24): Trefferchance mit Deckung; senkt Deckung sie, steht ihr Zeichen daneben
-		zeilen.append(["%d %%" % int(r["treffer"]["chance"]), GOLD, bool(r["treffer"]["deckung"])])
+	else:     # (7) Teil A (Chef 15.12., 07:23/07:24): Trefferchance mit Deckung; senkt Deckung sie, steht ihr Zeichen daneben
+		var je: Array = r.get("aussicht", [])     # Bello 28.12.: bei jedem Angriff; trifft er mehrere, je Ziel eine Zeile mit Namen
+		for a: Dictionary in je:
+			var wer: String = _m().by_id(a["id"]).name(_m().lang) + "  " if je.size() > 1 else ""
+			zeilen.append([wer + prozente(a["chancen"]), GOLD, bool(a["deckung"])])
 	if not reicht():
 		zeilen.append([kb.text("vorschau.reicht_nicht"), GOLD_MATT])
 	if bool(r.get("sackgasse", false)) or bool(r.get("durchbruch", false)):     # (5a) auch beim Befreien durch Feinde
@@ -504,7 +526,7 @@ func _kosten(f: Variant, anker: Vector2, unten := false) -> void:
 	var breit := maxf(marken.size() * 16.0 * dp, 40 * dp)
 	for z: Array in zeilen:
 		breit = maxf(breit, ui.font.get_string_size(String(z[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + (fs * 1.5 if z.size() > 2 and z[2] else 0.0))
-	var luft := 14.0 * dp if r.has("treffer") and not zeilen.is_empty() else 0.0     # Chef 15.12., 09:05: die Chance klar unter den Kerben, nicht hinein
+	var luft := 14.0 * dp if r.has("aussicht") and not zeilen.is_empty() else 0.0     # Chef 15.12., 09:05: die Chance klar unter den Kerben, nicht hinein
 	if zeilen.is_empty():
 		kosten_rect = Rect2()
 		return
@@ -518,6 +540,15 @@ func _kosten(f: Variant, anker: Vector2, unten := false) -> void:
 	if ui.karte_rect.has_area() and box.end.x > ui.karte_rect.position.x - 4 * dp:
 		unten_frei = minf(unten_frei, ui.karte_rect.position.y - 4 * dp)
 	box.position.y = maxf(minf(box.position.y, unten_frei - box.size.y), ui.oben_frei())
+	if not karte:     # die Draufsicht liegt über Ansagen und Balken
+		var feld := Rect2(4 * dp, ui.oben_frei(), vr.size.x - 8 * dp, vr.size.y - float(ui.panel_height()) - 4 * dp - ui.oben_frei())
+		var sperren := belegt()
+		var nah: Vector2 = _freier_platz(box, feld, sperren)
+		var ohne_figur: Vector2 = _freier_platz(box, feld, sperren + _figuren())     # auch keine Figur verdeckt, wenn das höchstens eine Schildbreite weiter weg ist
+		if ohne_figur != Vector2.INF and ohne_figur.distance_to(box.position) <= nah.distance_to(box.position) + box.size.x:
+			box.position = ohne_figur
+		elif nah != Vector2.INF:     # alles belegt: der eigene Platz bleibt
+			box.position = nah
 	kosten_rect = box
 	o.draw_rect(box, Color(0, 0, 0, 0.8))
 	o.draw_rect(box, Color(GOLD if reicht() else GOLD_MATT, 0.75), false, 1.2 * dp)
@@ -536,6 +567,57 @@ func _kosten(f: Variant, anker: Vector2, unten := false) -> void:
 		o.draw_string(ui.font, Vector2(x, y - fs * 0.3), String(z[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, z[1])
 		if zeichen:
 			_deckung_zeichen(Vector2(x + w + fs * 0.95, y - fs * 0.3), fs * 0.55, z[1])
+
+
+## was das Kostenschild nicht verdecken darf: Ansagen, Lebensbalken, Zeichen und Namen der Figuren, Urteil und Schalter
+func belegt() -> Array:
+	var dp: float = ui.dp
+	var aus: Array = ui.sign_rects + ui.urteil_rects() + ui.name_rects.values()
+	for id: Variant in ui.balken_of:
+		aus.append(Rect2(ui.balken_of[id], Vector2(44 * dp, 4 * dp)))     # Maße wie kampf_ui.gd _draw_overlay
+	for z: Array in ui.status_rects:
+		aus.append(z[0])
+	aus.append_array([ui.karte_rect, ui.tempo_rect, ui.dice_rect, ui.hilfe_rect, ui.win_rect, ui.lose_rect])
+	return aus.filter(func(q: Rect2) -> bool: return q.has_area())
+
+
+## die stehenden Figuren am Schirm, Maße wie kampf_ui.gd _status_clash
+func _figuren() -> Array:
+	var k: Variant = ui.kampfort
+	var aus := []
+	for id: Variant in k.figures:
+		var fig: Variant = k.figures[id]
+		if fig.visible and k.shown.hp.get(id, fig.fighter.hp) > 0:
+			var fuss: Vector2 = ui._foot(fig)
+			var hoch: float = ui._tall(fig)
+			var halb: float = hoch * (0.8 if load("res://kampf/figur.gd").vier(fig.fighter) else 0.45)
+			aus.append(Rect2(fuss.x - halb, fuss.y - hoch, halb * 2.0, hoch))
+	return aus
+
+
+## der Platz für [box] in [feld], frei von [belegtes] und dem eigenen am nächsten (Bello 28.12.: Schild und Ansage lagen übereinander):
+## er stößt an etwas Belegtes; Vector2.INF, wenn alles belegt ist
+func _freier_platz(box: Rect2, feld: Rect2, belegtes: Array) -> Vector2:
+	var luft: float = 3.0 * ui.dp
+	var sperren: Array = belegtes.map(func(q: Rect2) -> Rect2: return q.grow(luft))
+	var frei := func(p: Vector2) -> bool: return not sperren.any(func(q: Rect2) -> bool: return q.intersects(Rect2(p, box.size)))
+	if frei.call(box.position):
+		return box.position
+	var xs: Array = [box.position.x]
+	var ys: Array = [box.position.y]
+	for q: Rect2 in sperren:
+		xs.append_array([q.position.x - box.size.x, q.end.x])
+		ys.append_array([q.position.y - box.size.y, q.end.y])
+	var bester := Vector2.INF
+	var weit := INF
+	for x: float in xs:
+		for y: float in ys:
+			var p := Vector2(x, y)
+			var d := p.distance_squared_to(box.position)
+			if d < weit and x >= feld.position.x and y >= feld.position.y and x + box.size.x <= feld.end.x + 0.5 and y + box.size.y <= feld.end.y + 0.5 and frei.call(p):
+				bester = p
+				weit = d
+	return bester
 
 
 ## das Deckungszeichen (Chef 15.12., 09:28 „ich wähle Nummer 3, die Mauer“): ein Mauerstück, drei Lagen Steine im Verband, Fuß bei
