@@ -203,7 +203,7 @@ Alle CC0 1.0, Lizenz auf der Quellseite geprüft am 16.10.2026. Geschnitten mit 
 | `rumble_1` | rockfall2a (389303), tiefer, nur unter 600 Hz, Höhlenhall | AlanCat, Freesound | https://freesound.org/people/AlanCat/sounds/389303/ |
 | `rumble_2` | S24-18 Landslide (675736), ebenso | craigsmith, Freesound | https://freesound.org/people/craigsmith/sounds/675736/ |
 | `rumble_3` | RockFall1b (381645), ebenso | AlanCat, Freesound | https://freesound.org/people/AlanCat/sounds/381645/ |
-| `bird_flap_1–3` | 2891, 2894 „Flight bird“, 0840 „Flight of a pigeon“, höher und kürzer | Joseph Sardin, BigSoundBank | https://bigsoundbank.com/ |
+| `bird_flap_1–3` | 2891, 2894 „Flight bird“, 0840 „Flight of a pigeon“, höher und kürzer; seit 28.12. Flügelschlag der auffliegenden Krähen, im Spiel tiefer abgespielt (`godot/daten/bodenleben.json` `kraehe_klang`) | Joseph Sardin, BigSoundBank | https://bigsoundbank.com/ |
 | `bird_scratch_1–3` | 3202 (Schritte auf Erde), viel höher, nur das Helle | Joseph Sardin, BigSoundBank | https://bigsoundbank.com/ |
 
 ## Runde 8 (D6.4 Fluss am Dorf)
@@ -388,6 +388,19 @@ Chef 24.12.2026: „Katzenlaute passen. Abgenommen.“ Alle Aufnahmen strikt **C
 | `cat_meow_2` | `cat_mewfood.wav` („Cat Purr & Meow“, Schnitt 0,45–0,92 s, 0,470 s, HP 120 Hz) | Kerzoven, OpenGameArt | CC0 1.0 (geprüft 24.12.2026) | https://opengameart.org/content/cat-purr-meow |
 | `cat_meow_3` | 1478 „Little meow of a cat #8“ (0,798 s, HP 120 Hz) | Joseph Sardin, BigSoundBank | CC0 1.0 (geprüft 24.12.2026) | https://bigsoundbank.com/little-meow-of-a-cat-8-s1478.html |
 | `cat_wake_1` | `cat_mewpurr.wav` („Cat Purr & Meow“, 1,097 s, HP 90 Hz / TP 4500 Hz, leise) | Kerzoven, OpenGameArt | CC0 1.0 (geprüft 24.12.2026) | https://opengameart.org/content/cat-purr-meow |
+
+## Krähenrufe (28.12., `tools/klang/kraehen.py`, im Spiel: `crow_caw_1–3`, `crow_far_1–3`)
+
+Chef 28.12.2026, Entscheidung C: Flügelschlag und Krächzen beim Auffliegen, dazu ab und zu ein ferner Ruf. Alle Aufnahmen **CC0** („CC0 (public domain)“ auf der jeweiligen Quellseite), Lizenz geprüft am **28.12.2026**; Laden mit `tools/klang/holen.sh`. Alle einen Halbton tiefer; nah 350–5000 Hz, fast ohne Raum; fern 400–1800 Hz, Rauschen zwischen den Rufen gesenkt, Hall 1,8 s. Pegel und Pausen: `godot/daten/bodenleben.json` `kraehe_klang`. Flügelschlag: `bird_flap` (oben).
+
+| Klang im Spiel | Aufnahme(n) | Urheber, Paket | Lizenz & Prüfdatum | Quelle |
+|---|---|---|---|---|
+| `crow_caw_1` | 3461 „Carrion crow #1“, 0,02–0,51 s, ein Ruf | Le tiroir du fond, BigSoundBank | CC0 (geprüft 28.12.2026) | https://bigsoundbank.com/carrion-crow-1-s3461.html |
+| `crow_caw_2` | 3462 „Carrion Crow #2“, 0,65–1,86 s, zwei Rufe | Le tiroir du fond, BigSoundBank | CC0 (geprüft 28.12.2026) | https://bigsoundbank.com/carrion-crow-2-s3462.html |
+| `crow_caw_3` | 3463 „Carrion Crow #3“, 1,36–2,62 s, zwei Rufe | Le tiroir du fond, BigSoundBank | CC0 (geprüft 28.12.2026) | https://bigsoundbank.com/carrion-crow-3-s3463.html |
+| `crow_far_1` | 3464 „Carrion Crow #4“, 3,05–5,10 s, drei Rufe | Le tiroir du fond, BigSoundBank | CC0 (geprüft 28.12.2026) | https://bigsoundbank.com/carrion-crow-4-s3464.html |
+| `crow_far_2` | 3465 „Carrion Crow #5“, 2,13–3,45 und 3,49–4,24 s, zwei Rufe auf gleiche Lautheit | Le tiroir du fond, BigSoundBank | CC0 (geprüft 28.12.2026) | https://bigsoundbank.com/carrion-crow-5-s3465.html |
+| `crow_far_3` | 0956 „Crows #2“, 0,06–1,95 s, zwei Krähen, drei Rufe | Joseph Sardin, BigSoundBank | CC0 (geprüft 28.12.2026) | https://bigsoundbank.com/crows-2-s0956.html |
 
 ## Eigene Klänge (Synthese, keine fremde Aufnahme)
 
