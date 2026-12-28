@@ -10,7 +10,11 @@ const TEST := "Android"
 const RELEASE := "Android Release"
 ## gewollte Unterschiede, Begründung steht in export_presets.cfg über dem Release-Preset
 const GEWOLLT: Array[String] = ["name", "runnable", "export_path", "gradle_build/use_gradle_build", "gradle_build/export_format",
-	"architectures/x86_64", "package/unique_name", "user_data_backup/allow"]
+	"architectures/x86_64", "package/unique_name", "package/name", "user_data_backup/allow"]
+## Name unter dem Symbol (Chef 28.12.): Store-Paket deutsch „Chroniken“, sonst „Chronicles“; der Testbuild behält seinen
+const NAME_TEST := "Bornim (Godot)"
+const NAMEN := {"grund": "Chronicles", "de": "Chroniken"}
+const NAMEN_DATEI := "res://../tools/android/app_name.json"
 
 var fehler := 0
 
@@ -41,5 +45,9 @@ func _initialize() -> void:
 	for k: String in alle:
 		if GEWOLLT.has(k): continue
 		pruefe(t.has(k) and r.has(k) and t[k] == r[k], "%s: „%s“ hat %s, „%s“ hat %s" % [k, TEST, t.get(k, "nichts"), RELEASE, r.get(k, "nichts")])
+	pruefe(t.get("package/name") == NAME_TEST, "Name im Testbuild ist „%s“ statt „%s“" % [t.get("package/name"), NAME_TEST])
+	pruefe(r.get("package/name") == NAMEN["grund"], "Name im Store-Paket ist „%s“ statt „%s“" % [r.get("package/name"), NAMEN["grund"]])
+	var n = JSON.parse_string(FileAccess.get_file_as_string(NAMEN_DATEI))
+	pruefe(n == NAMEN, "%s nennt %s statt %s" % [NAMEN_DATEI, n, NAMEN])
 	print("EXPORTPRESETS622 %d Fehler" % fehler)
 	quit(1 if fehler > 0 else 0)
