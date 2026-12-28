@@ -59,7 +59,21 @@ def nach_betreff(betreff):
     return next((b for r, b in BETREFF_BEREICH if r.search(betreff)), "? unbekannt")
 
 
-TEILE = (("Spiel", "EG"), ("Qualität", "Q"), ("Verwaltung", "BM"))  # 1739, Archiv 20.11., 09:45
+# Chef 28.12.: Leitung ist im Bericht ein eigener Posten neben Betrieb. Gebucht wird weiter „B Steuerung“, getrennt wird nur die Anzeige.
+LEITUNG = "B Steuerung"
+POSTEN = {}
+for _b, (_name, _teile) in bereiche.BEREICHE.items():
+    if _b == LEITUNG[:1]:
+        POSTEN["L"] = ("Leitung", [LEITUNG])
+    POSTEN[_b] = (_name, [f"{_b} {t}" for t in _teile if f"{_b} {t}" != LEITUNG])
+
+
+def posten(bereich):
+    """Bereich → Buchstabe des Postens im Bericht"""
+    return "L" if bereich == LEITUNG else bereich[:1]
+
+
+TEILE = (("Spiel", "EG"), ("Qualität", "Q"), ("Verwaltung", "LBM"))  # 1739, Archiv 20.11., 09:45
 NACHARBEIT_BETREFF = re.compile(r"\b(?:Rückläufer|Revert)\b|^\s*(?:\w+:\s*)?t\d+(?:\.\d+)*\b")
 TESTPUNKT = re.compile(r"\bt\d+(?:\.\d+)*\b")  # „t82.3 Rückläufer“: Test des Chefs → Q QS
 
@@ -244,7 +258,7 @@ def main():
             else:
                 ohne_nr += teil
             bereich_k[b] += teil
-            tag_k[tag][b[:1]] += teil
+            tag_k[tag][posten(b)] += teil
             mo = tag - datetime.timedelta(days=tag.weekday())
             if ist_nacharbeit(nr, betreff, zp, vg, nein):
                 qk[mo]["Nacharbeit"] += teil
@@ -254,15 +268,15 @@ def main():
     for s, tag in ford_ohne.items():  # 685: Ford-Sitzung ohne Commit mit Sitzungszeile → Betrieb, Tag = Start der Sitzung
         if "Betrieb" in vg:
             vorgang_k["Betrieb"] += kosten[s]
-        bereich_k["B Steuerung"] += kosten[s]
-        tag_k[tag]["B"] += kosten[s]
+        bereich_k[LEITUNG] += kosten[s]
+        tag_k[tag][posten(LEITUNG)] += kosten[s]
         je_sitzung[s] = []
     for s, b in fest.items():  # Sitzung ohne Commit, aber mit Bereich in der Kostendatei
         if s in kosten and s not in je_sitzung:
             bereich_k[b] += kosten[s]
             je_sitzung[s] = []
             for tag, anteil in tage.get(s, {}).items():
-                tag_k[tag][b[:1]] += kosten[s] * anteil
+                tag_k[tag][posten(b)] += kosten[s] * anteil
                 if b[:1] == "Q":
                     qk[tag - datetime.timedelta(days=tag.weekday())]["Prüfen"] += kosten[s] * anteil
     ohne_tag = [s for s, cs in je_sitzung.items() if not cs and s not in tage and s not in ford_ohne]
@@ -274,29 +288,28 @@ def main():
         if k:
             liste_k[b] += k
     liste_summe = sum(liste_k.values())
-    themen = list(bereiche.BEREICHE)
+    themen = list(POSTEN)
     out = [f"# Kosten je Bereich, Tag und Woche (651)", "",
            f"Erzeugt {heute:%d.%m., %H:%M} mit `python3 tools/kostenbericht.py` (nicht von Hand ändern; neu erzeugen). "
            "**Schätzung**, keine Rechnung: API-Preis je Sitzung (`KOSTEN-GEBUCHT.tsv`) zu gleichen Teilen auf ihre Commits verteilt; "
-           "Bereich aus dem Vorgang (feste Liste `tools/bereiche.py`), Tag aus dem Commit. Weg und Grenzen im Kopf des Werkzeugs.", "",
+           "Bereich aus dem Vorgang (feste Liste `tools/bereiche.py`), Tag aus dem Commit. Leitung ist der Teilbereich „B Steuerung“, Betrieb der Rest von B. Weg und Grenzen im Kopf des Werkzeugs.", "",
            f"**Gebucht:** {geld(summe)} in {len(kosten)} Sitzungen · **zugeordnet:** {geld(zugeordnet)} "
            f"({round(100 * zugeordnet / summe) if summe else 0} %), davon {geld(ohne_nr)} an Commits ohne Vorgangsnummer (Bereich nach Rolle) · "
-           f"davon {len(ford_ohne)} Ford-Sitzungen ohne Commit mit Sitzungszeile, {geld(sum(kosten[s] for s in ford_ohne))}, nach Startdatum auf „Betrieb“ (685) · "
+           f"davon {len(ford_ohne)} Ford-Sitzungen ohne Commit mit Sitzungszeile, {geld(sum(kosten[s] for s in ford_ohne))}, nach Startdatum auf Leitung (685) · "
            f"{len(set(tage) & set(fest))} Sitzungen am Rechner, {geld(sum(kosten[s] for s in set(tage) & set(fest)))}, Bereich und Tage aus der Buchung · "
            f"{len(ohne_tag)} Sitzungen mit Bereich, aber ohne Tag, {geld(sum(kosten[s] for s in ohne_tag))} (fehlen in Wochen und Tagen) · "
            f"**ohne Commit:** {len(ohne_commit)} Sitzungen, {geld(sum(kosten[s] for s in ohne_commit))} (keinem Bereich zuzuordnen) · "
            f"**Spalte „Kosten“ der Liste:** {geld(liste_summe)} in {sum(1 for v in vg.values() if v[1])} von {len(vg)} Zeilen. "
            "Laufende Sitzungen zählen bis zur letzten Buchung (`tools/kosten_lokal.py`): der laufende Tag und die laufende Woche sind zu niedrig. "
-           "Es fehlen Gemini, der Bauserver und Online-Sitzungen, die niemand gebucht hat. Momentaufnahme, wird nicht gegen die heutige Buchung geprüft.", "",
+           "**Kosten des Bauservers sind nicht enthalten**, ebenso Gemini und Online-Sitzungen, die niemand gebucht hat. Momentaufnahme, wird nicht gegen die heutige Buchung geprüft.", "",
            "## Je Bereich und Teilbereich", ""]
     zeilen = []
     for b in themen:
-        name, teile = bereiche.BEREICHE[b]
-        hs = sum(v for k, v in bereich_k.items() if k[:1] == b)
-        ls = sum(v for k, v in liste_k.items() if k[:1] == b)
+        name, teile = POSTEN[b]
+        hs = sum(v for k, v in bereich_k.items() if posten(k) == b)
+        ls = sum(v for k, v in liste_k.items() if posten(k) == b)
         zeilen.append([f"**{b} {name}**", f"**{geld(hs)}**", f"**{round(100 * hs / zugeordnet) if zugeordnet else 0} %**", geld(ls)])
-        for t in teile:
-            k = f"{b} {t}"
+        for k in teile:
             zeilen.append([f"{k} ({bereiche.ERKLAERUNG.get(k, '')})", geld(bereich_k.get(k, 0)),
                            f"{round(100 * bereich_k.get(k, 0) / zugeordnet) if zugeordnet else 0} %", geld(liste_k.get(k, 0))])
     rest = {k: v for k, v in bereich_k.items() if k not in bereiche.alle()}
@@ -309,7 +322,7 @@ def main():
         mo = tag - datetime.timedelta(days=tag.weekday())
         for b, v in d.items():
             wochen[mo][b] += v
-    kopf = ["Woche"] + [f"{b} {bereiche.BEREICHE[b][0]}" for b in themen] + ["zusammen"] + [f"{n} ({', '.join(bs)})" for n, bs in TEILE]
+    kopf = ["Woche"] + [f"{b} {POSTEN[b][0]}" for b in themen] + ["zusammen"] + [f"{n} ({', '.join(bs)})" for n, bs in TEILE]
 
     def zeile(titel, d):
         ges = sum(d.values())
