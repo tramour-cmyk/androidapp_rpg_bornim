@@ -556,6 +556,7 @@ func nacht(k: float) -> void:
 	if teich: teich.nacht_k = k
 	if gasthaus: gasthaus.nacht(k)
 	for r in rauch: r.color = Color(0.70, 0.68, 0.65, 0.55).lerp(Color(0.31, 0.29, 0.28, 0.5), k)
+	for f in feuer: feuer_farbe(f, k)
 
 # Laub vor dem Helden, nach der Tusche (Prioritaet 1, 2 wie Rauch), sonst Tuschering an der Lochkante: erst nur Tiefe (vorderste
 # Lage gewinnt), dann halbdurchsichtig nur diese Lage; sonst malt eine innere, verschattete Kugel oder der Stamm dunkle Keile.
@@ -841,6 +842,15 @@ static var _nachtlicht := {}
 static func nachtlicht() -> Dictionary:
 	if _nachtlicht.is_empty(): _nachtlicht = JSON.parse_string(FileAccess.get_file_as_string("res://daten/nachtlicht.json"))
 	return _nachtlicht
+
+## Rauch und Flamme am Lagerfeuer, Zahlen fürs Handy (Renderer mobile) aus daten/nachtlicht.json „lagerfeuer“
+static func feuer_farbe(f: Dictionary, k: float) -> void:
+	var d: Dictionary = nachtlicht()["lagerfeuer"]
+	var r: CPUParticles3D = f["rauch"]
+	r.color = farbe(d["rauch_tag"]).lerp(farbe(d["rauch_nacht"]), k)
+	r.color.a = lerpf(float(d["rauch_tag"][3]), float(d["rauch_nacht"][3]), k)
+	var fl: CPUParticles3D = f["flammen"]
+	fl.color = farbe(d["flamme_tag"]).lerp(farbe(d["flamme_nacht"]), k)
 
 static func farbe(a: Array) -> Color: return Color(float(a[0]), float(a[1]), float(a[2]))
 
