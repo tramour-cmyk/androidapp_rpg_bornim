@@ -15,6 +15,7 @@ const Ui = preload("res://kampf/kampf_ui.gd")
 const Figur = preload("res://kampf/figur.gd")
 const Wucht = preload("res://regeln/trefferwucht.gd")
 const Zauber = preload("res://kampf/zauber.gd")
+const NetzFx = preload("res://kampf/netz_fx.gd")
 const Signatur = preload("res://kampf/signatur.gd")
 
 # FightCamera.kt
@@ -2981,8 +2982,14 @@ func _play_say(e: Dictionary) -> void:
 			los = float(figures[actor].zauber_los_ms)
 		ui.deckung_ziel = _deckung_welt(e)     # (7) Teil A: der Pfeil endet in der Deckung
 		ui.abwehr_ziel = _fern_abwehr(e, actor, target) if across else null     # Quakenbrück (10): am Schild oder an der Waffe, die abwehrt
-		var step: float = ui.cast(fx, actor, target, _crit(e), _missed(e) or e.cue == "DUCKED", los)
+		var step: float = 0.0
 		var arrives_ms: float = Zauber.arrives(fx)
+		if fx == "WEB" and OS.get_environment("FX_AUS") == "":
+			ui.abwehr_ziel = null
+			NetzFx.spawn_wurf(self, figures[actor], figures[target], _missed(e) or e.cue == "DUCKED", los, _crit(e), String(actor), String(target))
+			arrives_ms = NetzFx.arrives_ms()
+		else:
+			step = ui.cast(fx, actor, target, _crit(e), _missed(e) or e.cue == "DUCKED", los)
 		if figures[actor].zauber_los_ms >= 0:
 			var zd: Dictionary = Figur.zauber_cast_daten(fx)
 			if not zd.is_empty():
