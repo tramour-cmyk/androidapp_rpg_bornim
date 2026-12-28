@@ -423,6 +423,7 @@ func _setup_world() -> void:
 		Hoehlenlicht.baue(self, env, sun)     # Chef 28.12., 16:17: Licht nur aus sichtbaren Quellen (daten/hoehlenlicht.json)
 	else:
 		_build_forest()
+	Kampfwasser.baue(forest, "hoehle" if ort == "hoehle" else "wald", _picture("erde", Color(0.42, 0.34, 0.24)))
 	cam = Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_FRUSTUM
 	cam.near = 0.1

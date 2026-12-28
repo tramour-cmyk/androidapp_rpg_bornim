@@ -1,0 +1,32 @@
+{
+ "_": "Teiche im Kampf (Bello 28.12., 19:00): das gewählte Wasser „Teich klar“ (water_kit pond_clear, Chef 08.11., 17:02) auch hier, kampf/kampfwasser.gd. Der Teich im Kampf ist eine flache Scheibe, darum kommt die Tiefe vom Abstand zum Ufer: tiefe = Meter in der Mitte. hebung: Meter über der gemalten Fläche. grund_mass: Meter je Kachel des Grundbilds, grund_ton: Tönung des Grunds. werte: Abweichungen von der Vorgabe des Pakets; Farben als Hex. Wellen und Spiegelung schwächer als in der Vorgabe, weil die Kamera im Kampf nur etwa 17 Grad flach aufs Wasser blickt (Karte: steil). Höhle wie im Höhlenteich der Karte (gebiet.gd kit_material, 492: tief und schwarz, matter Glanz).",
+ "wald": {
+  "stoff": "wasser",
+  "tiefe": 1.6,
+  "hebung": 0.01,
+  "grund_mass": 3.0,
+  "grund_ton": "FFFFFF",
+  "werte": {
+   "shallow_color": "3C6A5A",
+   "deep_color": "0A262B",
+   "depth_distance": 2.0,
+   "normal_strength": 0.22,
+   "reflection_color": "7A8E96",
+   "reflection_strength": 0.45
+  }
+ },
+ "hoehle": {
+  "stoff": "teichwasser",
+  "tiefe": 1.6,
+  "hebung": 0.01,
+  "grund_mass": 3.0,
+  "grund_ton": "A0A0A0",
+  "werte": {
+   "shallow_color": "1E2A2C",
+   "deep_color": "06090A",
+   "reflection_color": "3E5A58",
+   "reflection_strength": 0.45,
+   "normal_strength": 0.22
+  }
+ }
+}
