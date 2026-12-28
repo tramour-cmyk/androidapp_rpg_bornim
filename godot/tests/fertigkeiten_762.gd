@@ -78,6 +78,13 @@ func _lauf() -> void:
 			pruefe("Waffen zu", not r3.has("Einhänder") and r3.has("WAFFEN"), str(r3))
 			m.klappe_gruppe("Waffen", false)
 			for i in 6: await process_frame
+			# Chef 28.12.: was die Erschaffung sperrt, bleibt hier stehen; nur Bergbau, Illusion und Beschwörung fehlen wie bisher
+			for gr in BrsHeld.ohne_info(BrsHeld.e()["fertigkeiten"]): m.klappe_gruppe(gr, false)
+			for i in 6: await process_frame
+			var r4 := texte(m.inhalt, []).map(func(x): return String(x).trim_suffix(","))
+			for gr in BrsHeld.ohne_info(BrsHeld.e()["fertigkeiten"]):
+				for f in BrsHeld.e()["fertigkeiten"][gr]:
+					pruefe("im Reiter " + String(f), r4.has(ErschaffungBrs.fert_name(String(f))) == (f not in ["Bergbau", "Illusion", "Beschwörung"]), str(r4))
 			pruefe("kein Bergbau", not matt.contains("Bergbau"), "")
 			pruefe("keine Illusion, keine Beschwörung (984.1)", not matt.contains("Illusion") and not matt.contains("Beschwörung"), matt.left(200))
 			for zl in r2:

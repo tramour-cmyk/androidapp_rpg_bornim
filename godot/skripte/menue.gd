@@ -401,7 +401,7 @@ func fertigkeiten_kurz() -> void:
 func fertigkeiten_reiter() -> void:
 	var f := brs_fertigkeiten()
 	var gruppen: Dictionary = BrsHeld.e().get("fertigkeiten", {})
-	var nein: Array = BrsHeld.e().get("nicht_waehlbar", [])
+	var nein: Array = BrsHeld.e().get("im_menue_verborgen", [])   # nicht „nicht_waehlbar“: was nur die Erschaffung sperrt, bleibt hier stehen (Chef 28.12.)
 	var erst := true
 	for gr in BrsHeld.ohne_info(gruppen):
 		var alle: Array = gruppen[gr]
