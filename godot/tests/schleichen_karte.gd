@@ -21,7 +21,7 @@ func stelle(art: String, t: Vector2i, blick: Vector2i, held: Vector2i, begleiter
 	Herde.bestand[spiel.karte.id] = []
 	angriffe.clear()
 	h.frieden_bis = 0
-	var d := {"art": art, "kachel": t, "heim": t, "blick": blick, "nr": 1, "begleiter": begleiter}
+	var d := {"art": art, "kachel": t, "heim": t, "blick": blick, "nr": 1, "begleiter": begleiter, "aufmerksam": 1.0}     # einer wie im Mittel, sonst wäre jede Prüfung ein Wurf
 	Herde.bestand[spiel.karte.id].append(d)
 	var s: Streuner = h._zeige(d)
 	s.verweilen_bis = 1 << 40; s.geste_ab = 1 << 40     # er steht, wie er blickt
@@ -63,6 +63,7 @@ func _lauf() -> void:
 	await _taste()
 	await _ruecken()
 	_bemerken()
+	_aufmerksam()
 	await _handeln()
 	_beginn()
 	_bosse()
@@ -213,6 +214,56 @@ func _bemerken() -> void:
 	s.verdacht = 0.8
 	for i in 10: h._horche(s, 0.05, spiel.held.position, true)
 	pruefe(s.verdacht == 0.8, "sein Begleiter sieht ihn noch: der Verdacht bleibt (%.2f)" % s.verdacht)
+
+## die Grundsicht ist geduckt für alle gleich, und jeder Gegner achtet verschieden scharf auf einen Schleichenden
+func _aufmerksam() -> void:
+	var hw: BrsHeld = spiel.held_werte()
+	var vert: Dictionary = hw.verteilt.duplicate()
+	var felder := int(BrsHeld.welt()["bemerken_felder"])
+	var auf_ := []
+	var ab := []
+	for g in [3, 12]:
+		hw.verteilt["gewandtheit"] = g
+		auf_.append(h.reichweite()); ab.append(h.reichweite(true))
+		pruefe(h.reichweite() - h.reichweite(true) == hw.bemerkt_aus() - felder, "Gewandtheit %d: aufrecht sehen sie ihn aus %d Feldern, wie ohne Schleichen" % [g, h.reichweite()])
+	pruefe(ab[0] == ab[1] and auf_[1] < auf_[0], "geduckt zählt die Gewandtheit nicht (%s), aufrecht schon (%s)" % [ab, auf_])
+	# der Gewandte, einen halben Schritt außer Sicht: auch der Schärfste sieht ihn geduckt nicht weiter als aufrecht
+	geuebt(0)
+	schleiche(true)
+	var t := Vector2i(15, 9)
+	var spanne: Array = Schleichen.werte()["aufmerksam"]
+	var s := stelle("goblin", t, Vector2i(0, 1), t)
+	s.aufmerksam = spanne[1]
+	spiel.held.richtung = Vector3(0, 0, 1)
+	h._horche(s, 0.05, s.position + Vector3(0, 0, (auf_[1] + 0.5) * Karte.TS), true)
+	pruefe(not s.stutzt, "geduckt sieht ihn keiner weiter als aufrecht (%d Felder)" % auf_[1])
+	hw.verteilt["gewandtheit"] = 3
+	# derselbe Platz hinter ihm: der Schärfste horcht auf, der Trägste nicht
+	var mitte := Schleichen.reichweite(felder, 180.0, Schleichen.koennen(hw), true) * Schleichen.koerper(hw.volk, String(spiel.zustand.aussehen.get("statur", "normal")))
+	var hoert := []
+	for x in spanne:
+		s = stelle("goblin", t, Vector2i(0, -1), t)
+		s.aufmerksam = x
+		spiel.held.richtung = Vector3(0, 0, 1)
+		h._horche(s, 0.05, s.position + Vector3(0, 0, mitte * Karte.TS), true)
+		hoert.append(s.stutzt)
+	pruefe(hoert == [false, true], "%.1f Felder hinter ihm horcht der Schärfste auf, der Trägste nicht: %s" % [mitte, hoert])
+	hw.verteilt = vert
+	# einmal gezogen, mit ihm gemerkt, und kein anderer Wurf verschiebt sich
+	var d: Dictionary = s.als_daten()
+	pruefe(Streuner.aus_daten(d, spiel.karte).aufmerksam == s.aufmerksam, "seine Aufmerksamkeit bleibt, wenn der Held die Karte verlässt")
+	var folge := []
+	for fest in [true, false]:
+		var e := d.duplicate()
+		if not fest: e.erase("aufmerksam")
+		h.zufall.seed = 5
+		var n: Streuner = h._zeige(e)
+		folge.append(h.zufall.state)
+		pruefe(n.aufmerksam >= spanne[0] and n.aufmerksam <= spanne[1] and e["aufmerksam"] == n.aufmerksam, "gezogen in der Spanne: %.2f" % n.aufmerksam)
+		h.liste.erase(n); h._raeume(n)
+	pruefe(folge[0] == folge[1], "der Wurf verschiebt keinen anderen")
+	geuebt(10)
+	schleiche(false)
 
 func _beginn() -> void:
 	geuebt(10)
@@ -368,7 +419,7 @@ func _rudel() -> void:
 	for sieht in [false, true]:
 		schleiche(true)
 		var s := stelle("goblin", t, Vector2i(0, -1), t + Vector2i(0, 3), 1)     # der Anführer sieht fort, drei Felder weit
-		wach(s.gefolge[0], mitte + Vector2(0, 1.6), 0.0 if sieht else PI)
+		wach(s.gefolge[0], mitte + Vector2(0, 1.0), 0.0 if sieht else PI)
 		h._horche(s, 0.05, spiel.held.position, true)
 		pruefe(s.stutzt == sieht, "der Anführer sieht fort, sein Begleiter %s: aufgehorcht %s" % ["her" if sieht else "auch", s.stutzt])
 	for an in [true, false]:
@@ -531,11 +582,14 @@ func _ungelernt() -> void:
 	for i in 12:
 		schleiche(true)
 		var s := stelle("goblin", t, Vector2i(0, -1), t + Vector2i(0, 3))
-		for n in 80:     # von hinten heran, so schnell wie geduckt
+		s.aufmerksam = Schleichen.werte()["aufmerksam"][0]     # der Trägste: bei ihm gelingt es auch Ungeübten
+		for n in 80:     # von hinten heran (richtung bleibt null, er zählt als stillhaltend: hier geht es um die Übung, nicht um die Quote)
 			if not angriffe.is_empty() or s.jagt: break
 			spiel.held.position.z -= spiel.karte.gehen * Karte.TS * float(Schleichen.werte()["tempo"]) * 0.05
 			spiel.held.kachel = spiel.karte.pos_kachel(spiel.held.position)
 			h.schritt(0.05)
+			var m: Streuner = spiel.monster_vorn()
+			if m != null and angriffe.is_empty(): h.greife_an(m)     # wie der Spieler: angreifen, sobald er vor ihm steht
 		var gelang: bool = angriffe.size() == 1 and angriffe[0][1] == "HERO_FIRST" and h.erschlichen(s)
 		if i == 0: pruefe(gelang, "ohne die Fertigkeit von hinten angeschlichen: %s" % [angriffe])
 		var u := Kampfuebung.new()

@@ -22,6 +22,7 @@ var jetzt := 0                    # ms seit dem Betreten (App-Uhr wie Game.now)
 var frieden_bis := 0              # Game.peaceUntil: nach dem Kampf 2,5 s
 var schonzeit := 3                # Game.graceSteps
 var zufall := RandomNumberGenerator.new()
+var zufall_aufmerksam := RandomNumberGenerator.new()   # wie scharf ein Gegner auf einen Schleichenden achtet, eigener: sonst würfelte alles andere anders
 var zufall_rudel := RandomNumberGenerator.new()   # der Begleiter, eigener: der Anführer würfelt wie ohne sie
 var aus := false                  # Bilder: Monster lassen den Helden in Ruhe, auch Hineinlaufen kaempft nicht
 # 554 (Chef 04.11., 00:27) wie alt Game.monstersIgnoreHero (Testmenue): Monster laufen und stehen wie sonst, jagen und greifen nicht an,
@@ -38,6 +39,7 @@ func _init(k: Karte, s) -> void:
 func _ready() -> void:
 	zufall.randomize()
 	zufall_rudel.randomize()
+	zufall_aufmerksam.randomize()
 	if not bestand.has(karte.id):
 		bestand[karte.id] = []
 		for i in int(enc.get("streuner", 0)):
@@ -53,6 +55,7 @@ static func neues_spiel() -> void:
 func _zeige(d: Dictionary) -> Streuner:
 	if not Begleiter.an(): d.erase("begleiter")
 	elif int(d.get("begleiter", -1)) < 0: d["begleiter"] = maxi(0, Begleiter.gruppe(String(d["art"])).size() - 1)
+	if not d.has("aufmerksam"): d["aufmerksam"] = zufall_aufmerksam.randf_range(Schleichen.werte()["aufmerksam"][0], Schleichen.werte()["aufmerksam"][1])
 	var s := Streuner.aus_daten(d, karte)
 	s.naechst_ms = jetzt + 500 + zufall.randi_range(0, 2000)
 	add_child(s)
@@ -160,9 +163,10 @@ func frei(p: Vector2i, ohne: Streuner = null) -> bool:
 		if l is Leute and l.kachel == p: return false
 	return true
 
-func reichweite() -> int:
+## [geduckt]: beim Schleichen für jeden Helden gleich; die Gewandtheit zählt nur aufrecht, sie steigt mit dem Schleichen und zählte sonst doppelt
+func reichweite(geduckt := false) -> int:
 	var hw: BrsHeld = spiel.held_werte()
-	var r := hw.bemerkt_aus()                                                       # Perks.noticeRange (870.4: Gewandtheit)
+	var r := int(BrsHeld.welt()["bemerken_felder"]) if geduckt else hw.bemerkt_aus()     # Perks.noticeRange (870.4: Gewandtheit)
 	if spiel.im_dunkeln() and spiel.zustand.funke: r += Streuner.SPARK_NOTICE         # Light.noticeExtra
 	if spiel.held.laeuft and spiel.held.geht(): r += Streuner.RUN_NOISE               # Stamina.RUN_NOISE
 	return r
@@ -282,11 +286,13 @@ func _horche(s: Streuner, dt: float, hp: Vector3, frei_: bool) -> bool:
 			s.verdacht = Schleichen.verdacht(s.verdacht, dt * 1000.0, false, grad, fert)
 		s.zeige_verdacht(jetzt)
 		return false
-	weit *= Schleichen.koerper(hw.volk, String(spiel.zustand.aussehen.get("statur", "normal"))) * Schleichen.licht(s.art, spiel.im_dunkeln(), spiel.zustand.funke or Menue.fackel(hw))
+	var aufrecht := weit     # geduckt sieht ihn keiner weiter als aufrecht
+	if s.temper() != "LAUERER": weit = float(reichweite(true))
+	weit *= s.aufmerksam * Schleichen.koerper(hw.volk, String(spiel.zustand.aussehen.get("statur", "normal"))) * Schleichen.licht(s.art, spiel.im_dunkeln(), spiel.zustand.funke or Menue.fackel(hw))
 	if frei_ and not (aus or beachten_nicht or jetzt < s.ruhig_bis or jetzt < frieden_bis or s.heimweg):
 		for a in augen:
 			var g := Schleichen.winkel(a.position, a.gedreht, hp)
-			if _felder(a.position, hp) <= Schleichen.reichweite(weit, g, fert, spiel.held.geht()) and not Schleichen.verdeckt(karte, a.position, hp):
+			if _felder(a.position, hp) <= minf(aufrecht, Schleichen.reichweite(weit, g, fert, spiel.held.geht())) and not Schleichen.verdeckt(karte, a.position, hp):
 				s.stutzt = true
 				grad = minf(grad, g)
 	s.verdacht = Schleichen.verdacht(s.verdacht, dt * 1000.0, s.stutzt, grad, fert)

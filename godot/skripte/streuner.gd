@@ -96,6 +96,7 @@ var sitzt := false                # Wölfe setzen sich beim langen Verweilen (Ho
 
 # Rudel auf der Karte (begleiter.gd, regeln/rudel.json): Begleiter wie in der Kampfgruppe, -1: keine gezeigt, der Kampf würfelt selbst
 var begleiter := -1
+var aufmerksam := 1.0   # so scharf achtet dieser auf einen Schleichenden (Faktor auf seine Sicht, herde.gd _zeige)
 var geuebt := false     # Schleichen hat an diesem schon geübt (spiel.gd schleichen_geuebt); wer neu erscheint, zählt wieder
 var gefolge: Array[Begleiter] = []
 var spur: Array[Vector2] = []     # wo er ging (m), für das Einreihen an Engstellen
@@ -123,7 +124,7 @@ func temper() -> String:
 	return "WANDERER"
 
 func als_daten() -> Dictionary:
-	return {"art": art, "kachel": kachel, "heim": heim, "blick": blick, "nr": nr, "jagt": jagt, "heimweg": heimweg, "ruhig_bis": ruhig_bis, "begleiter": begleiter, "geuebt": geuebt}
+	return {"art": art, "kachel": kachel, "heim": heim, "blick": blick, "nr": nr, "jagt": jagt, "heimweg": heimweg, "ruhig_bis": ruhig_bis, "begleiter": begleiter, "geuebt": geuebt, "aufmerksam": aufmerksam}
 
 static func aus_daten(d: Dictionary, k: Karte) -> Streuner:
 	var s := Streuner.new()
@@ -131,6 +132,7 @@ static func aus_daten(d: Dictionary, k: Karte) -> Streuner:
 	s.jagt = bool(d.get("jagt", false)); s.heimweg = bool(d.get("heimweg", false)); s.ruhig_bis = int(d.get("ruhig_bis", 0))
 	s.begleiter = int(d.get("begleiter", -1))
 	s.geuebt = bool(d.get("geuebt", false))
+	s.aufmerksam = float(d.get("aufmerksam", 1.0))
 	s.karte = k
 	return s
 
