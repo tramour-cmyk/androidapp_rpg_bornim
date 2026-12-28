@@ -375,6 +375,10 @@ func zeichnen_oben(sr: Rect2) -> void:
 	var t := _jetzt()
 	var o: CanvasItem = ui.overlay
 	var dp: float = ui.dp
+	if not ui.dice_on:     # freier Schirm: keine Kerben im Bild (gerechnet und geklungen wird weiter)
+		_holz.clear()
+		_oben.clear()
+		holz_rects.clear()
 	for punkte in _holz:     # das Holz: eine feine Goldlinie über den Plätzen, über den Rand hinaus
 		if punkte.size() == 0:
 			continue
@@ -389,13 +393,14 @@ func zeichnen_oben(sr: Rect2) -> void:
 		o.draw_polyline(linie, RAND, 1.2 * dp, true)
 	for e in _oben:
 		_kerbe_zeichnen(o, dp, e)
-	_ziehen_zeichnen(t)
-	_sinken_zeichnen(t)
+	if ui.dice_on:
+		_ziehen_zeichnen(t)
+		_sinken_zeichnen(t)
 	var wer = waehlender()
 	ziffer_rects.clear()
 	if wer != null:
 		_menue(sr, wer)
-		if offen:
+		if offen and ui.dice_on:
 			_vorschau(wer)
 
 

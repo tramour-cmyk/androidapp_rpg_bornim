@@ -237,6 +237,7 @@ kampf_lesbar
 angebot_gilt
 aussicht_angriff
 vorschau_schild_frei
+freier_schirm
 haltungsbogen_namen
 kerbe_bedienung_9307
 film_kerbe_9307

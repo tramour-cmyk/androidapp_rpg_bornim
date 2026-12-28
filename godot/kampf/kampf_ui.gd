@@ -72,6 +72,10 @@ const GLATT_DP_MS := 1.0      # 438: höchstens 33 dp je Bild bei 30 Bildern/s (
 var dp := 2.6
 var font: Font
 var font_px := 38
+## Freier Schirm (Chef 28.12., 17:18 „Clean-Screen-Schalter … dass ich keine Anzeigen kriege“, 18:39 „Dafür soll bitte fast alles
+## ausblenden.“): aus heißt, das Bild trägt keine Zahlen, Namen, Balken, Ansagen, Zeichen und Zugleiste, der Kampfbericht ist zu. Es
+## bleiben Knöpfe und Gruppenkasten unten, dieser Schalter, Zielring und Weg der Vorschau, die Namen bei der Zielwahl, das Daumenmenü
+## und der Abwehrring. Die Wahl steht in Bedienung.kampfanzeigen (260, Chef 20.10.: gespeichert)
 var dice_on := true
 ## 249: das Blut des letzten Treffers {by, on, crit, hurt, gore, seed, t0}; ein neuer Treffer ersetzt es wie im alten MARS
 var bleeding := {}
@@ -160,6 +164,8 @@ static func hp_color(frac: float) -> Color:
 func _ready() -> void:
 	var vs: Vector2 = get_viewport().get_visible_rect().size
 	kerbe = Kerbbild.new(self)
+	Bedienung.lade()
+	dice_on = Bedienung.kampfanzeigen
 	dp = vs.x / 412.0
 	font_px = sp(15)
 	# 544 (Chef 03.11., 23:49 „Stimmt die Schrift?“): load_dynamic_font liest die rohe .ttf, die im APK fehlt (dort steht nur die
@@ -392,6 +398,9 @@ func _scene_input(ev) -> void:
 		kerbe.druck_t0 = 0     # (6) ein Schalter ist kein Tipp in die Szene: das Loslassen stellt keine Vorschau und nimmt keine weg
 	if dice_rect.has_point(p):
 		dice_on = not dice_on
+		Bedienung.kampfanzeigen = dice_on
+		Bedienung.speichere()
+		refresh()     # der Kampfbericht geht auf oder zu
 	elif karte_rect.has_point(p) and kerbe != null:     # (6) Draufsicht auf und zu
 		kerbe.vs.karte = not kerbe.vs.karte
 		refresh()
@@ -1154,7 +1163,9 @@ func _spot_name(s: Vector2i) -> String:
 func _build_orders() -> void:
 	# 532: Bericht und Befehle zusammen, so hoch wie jetzt; die Tasche nimmt beides ein, damit der Kasten (und die Kamera) nicht springt
 	var ganz_h: float = (log_box.size.y + orders.get_parent().get_theme_constant("separation") if log_box.visible else 0.0) + orders.size.y
-	log_box.visible = true
+	log_box.visible = dice_on
+	if not dice_on:     # freier Schirm: die Tasche rollt so hoch wie mit Bericht
+		ganz_h = log_box.custom_minimum_size.y + orders.get_parent().get_theme_constant("separation") + orders.custom_minimum_size.y
 	for c in orders.get_children():     # 988: gleich heraus (refresh), sonst ein Bild lang doppelt so hoch
 		orders.remove_child(c)
 		c.queue_free()
@@ -1805,7 +1816,7 @@ func ring_verdict(r: String) -> void:
 	verdict.text = {"PERFECT": t("Perfekt: ausgewichen", "Perfect: dodged"), "GOOD": t("Gut: halber Schaden", "Good: half damage"),
 		"NONE": t("Verpasst", "Missed")}[r]
 	verdict.add_theme_color_override("font_color", URTEIL_FARBE[r])
-	verdict.visible = true
+	verdict.visible = dice_on     # freier Schirm: kein Urteil auf dem Bild
 	verdict_antwort.visible = false
 	var vs: Vector2 = get_viewport().get_visible_rect().size
 	# Fund im Krogg-Film (27.12.): fest auf 18 % der Höhe lag „Verpasst“ auf der Ansage des Gegners. Jetzt direkt unter der
@@ -2066,7 +2077,7 @@ func _draw_overlay() -> void:
 		if not fig.visible or k.shown.hp.get(id, fig.fighter.hp) <= 0:
 			continue
 		var beast: bool = Figur.vier(fig.fighter)
-		if fig.fighter == current:
+		if fig.fighter == current and dice_on:
 			_ground_ring(fig.position, 0.75 if beast else 0.55, BRIGHT, 2.5 * dp)
 		elif waehlbar.has(fig.fighter):
 			_ground_ring(fig.position, 0.75 if beast else 0.55, TEXT, 2.0 * dp)
@@ -2076,7 +2087,7 @@ func _draw_overlay() -> void:
 	_ringe_bauen()     # 561
 	# triangles before the feet of those a foe aims at (CamAim)
 	var aimed_at := {}
-	for id in k.shown.intents:
+	for id in k.shown.intents if dice_on else {}:
 		for aimed in k.shown.intents[id][1]:
 			aimed_at[aimed] = true
 	var away := Vector3(0, 0, -1)
@@ -2105,7 +2116,7 @@ func _draw_overlay() -> void:
 	# Namen (_draw_intents named), vorher lag sie auf ihm
 	named.clear()
 	name_rects.clear()
-	var weich := clampf(float(names_until - Time.get_ticks_msec()) / SOFT_MS, 0.0, 1.0)
+	var weich := clampf(float(names_until - Time.get_ticks_msec()) / SOFT_MS, 0.0, 1.0) if dice_on else 0.0
 	for id in k.figures:
 		var fig = k.figures[id]
 		var f = fig.fighter
@@ -2129,7 +2140,7 @@ func _draw_overlay() -> void:
 		var fig = k.figures[id]
 		var f = fig.fighter
 		var hp: int = k.shown.hp.get(id, f.hp)
-		if f.side != "FOES" or not fig.visible or (hp <= 0 and not fig.falling()) or sign_of.has(id):
+		if not dice_on or f.side != "FOES" or not fig.visible or (hp <= 0 and not fig.falling()) or sign_of.has(id):
 			continue
 		var p := _foot(fig)
 		var top := p.y - _tall(fig) - 8 * dp
@@ -2181,8 +2192,11 @@ func _draw_overlay() -> void:
 		lose_rect = Rect2()
 		hilfe_rect = Rect2()
 	else:
-		_draw_turns(sr)
-		_draw_bewegungen()
+		if dice_on:
+			_draw_turns(sr)
+			_draw_bewegungen()
+		else:
+			turns_bottom = 0.0
 		_draw_switches(sr)
 	# the roll over the one struck (RollTag)
 	var age := int(uhr.call()) - roll_at
@@ -2225,6 +2239,8 @@ func _draw_overlay() -> void:
 			overlay.draw_rect(bx, Color.BLACK)
 			overlay.draw_rect(bx, GOLD, false, 1.0 * dp)
 			overlay.draw_string(font, bx.position + Vector2(8 * dp, 3 * dp + font.get_ascent(sp(14))), wort, HORIZONTAL_ALIGNMENT_LEFT, -1, sp(14), BRIGHT)
+		if not dice_on:     # freier Schirm: nur der Ring, ohne den ständigen Satz darunter
+			return
 		var hint := t("Tippen, wenn der große Ring auf dem kleinen liegt", "Tap when the large ring lies on the small one")
 		# Fund 27.12.: der äußere Ring lief durch die Schrift; ein dunkles Band dahinter, Maße wie der Kasten bx, Grund wie die Leisten
 		var hs := font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, sp(14))
@@ -3766,6 +3782,8 @@ func _draw_statuses(sr: Rect2) -> void:
 	placed_status.clear()
 	placed_status_of.clear()
 	status_rects.clear()
+	if not dice_on:
+		return
 	var mit: Array = (k.shown.get("status", {}) as Dictionary).keys()
 	for id: Variant in k.figures:     # auch wer keinen Zustand trägt, aber einen wirkenden Kampftrank
 		if not mit.has(id) and not (k.figures[id].fighter.trank as Dictionary).is_empty():
@@ -3847,6 +3865,13 @@ func _draw_intents(sr: Rect2) -> void:
 	var m = k.mars
 	var fs := sp(14)
 	var signs := []
+	if not dice_on:
+		rand_marken.clear()
+		marken_placed.clear()
+		sign_rects.clear()
+		sign_of.clear()
+		signs_placed = []
+		return
 	_rand_marken_setzen(sr)
 	for id in k.shown.intents:
 		# 348.7 (Helfer Lauf 126): wer fällt, sagt nichts mehr an (die Ansage zeigte bis zur Meldung „fällt“ auf leeren Boden)
@@ -4343,6 +4368,12 @@ func _draw_switches(sr: Rect2) -> void:
 	# 600: Tempo wie Würfel und Raster, ein bis drei Spitzen für Ruhig, Normal, Schnell. t268.22 (Chef 07.11.: „Stufe 1 und 3 heller,
 	# Stufe 2 dunkler?“): kein Schalter mit an und aus, sondern ein Wert; jede Stufe gleich hell, nur die Zahl der Spitzen wechselt
 	tempo_rect = Rect2()
+	if not dice_on and not (kerbe != null and kerbe.vs.karte):     # freier Schirm: nur dieser Schalter; die offene Draufsicht behält ihren
+		karte_rect = Rect2()
+		hilfe_rect = Rect2()
+		win_rect = Rect2()
+		lose_rect = Rect2()
+		return
 	var links := sr.size.x - 52 * dp
 	if kampfort.tempo_knopf:
 		tempo_rect = Rect2(links - 48 * dp, y, 48 * dp, 48 * dp)
