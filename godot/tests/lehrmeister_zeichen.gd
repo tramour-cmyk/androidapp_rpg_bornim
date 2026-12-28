@@ -3,7 +3,7 @@ extends SceneTree
 # gibt, dass man da was verfolgen kann. Dazu müssen sie angesprochen werden. Dafür gibt es ja … dieses Ausrufungszeichen und Gesten
 # auch, dass jemand halt was Neues zum Mitteilen hat.“). Das Zeichen gibt es (Vorgang 134, 399.1: goldenes „!“, gehobene Hand, Ruf
 # ohne Worte; skripte/ruf.gd Ruf.neu, spiel.gd rufe_neu, leute.gd rufe). Hier steht fest, dass es beim Lehrmeister greift:
-#  1 Anklang fällig (Wert der Daten erreicht, Satz noch nicht gehört): Zeichen; nach dem Gespräch weg. Ohne Wert in den Daten nie.
+#  1 Anklang fällig (Wert der Daten erreicht, Satz noch nicht gehört): Zeichen; nach dem Gespräch weg. Nimmt man den Wert heraus, nie.
 #  2 Einladung fällig (Schwelle erreicht, noch nicht eingeladen): Zeichen.
 #  3 Grenze in Kapitel 1 fällig (Anwärter, Kern am Ende von Geselle): Zeichen; nach dem Gespräch weg, auch bei anderem Wortlaut.
 #  4 bleibt: wer noch nie mit dem Lehrmeister sprach, sieht kein Zeichen (134: „Fremde nie“); ohne Neues kein Zeichen.
@@ -11,7 +11,6 @@ extends SceneTree
 # Aufruf: im Ordner godot mit -s res://tests/lehrmeister_zeichen.gd (vorher werte.json, texte.json, karten.json in daten/)
 
 const UEBLICH := [Geschichte.QUEST_STARTED, Geschichte.BARRIER_OPEN, Geschichte.HERBALIST_MET, Geschichte.HUNTER_MET, Geschichte.KROGG_DEFEATED]
-const PROBE := 17   # ein Auslöser des Anklangs nur für diesen Test, unter der Schwelle der Einladung; im Spiel steht keiner
 const NOCHMAL := 6  # so viele weitere Gespräche: ein anderer Wortlaut derselben Zeile ist nichts Neues
 
 var fehler := 0
@@ -61,20 +60,22 @@ func _init() -> void:
 	for wer: String in a:
 		var f := String(a[wer]["fertigkeit"])
 		var m := "447.4.%s.anklang" % wer
+		var probe := int(a[wer].get("wert", -1))   # der Auslöser aus den Daten des Spiels
+		pruefe(probe > 0, "1 %s: die Daten tragen einen Auslöser" % wer)
+		a[wer].erase("wert")
 		var z := held({f: e - 1}, UEBLICH)
 		spricht(z, wer)
 		pruefe(not Ruf.neu(z, wer), "1 %s, %s auf %d, kein Auslöser in den Daten: kein Zeichen" % [wer, f, e - 1])
-		a[wer]["wert"] = PROBE
-		z = held({f: PROBE}, UEBLICH)
+		if probe > 0: a[wer]["wert"] = probe
+		z = held({f: probe}, UEBLICH)
 		pruefe(not Ruf.neu(z, wer), "4 %s, Anklang fällig, aber nie mit ihm gesprochen: kein Zeichen (Fremde nie)" % wer)
-		z = held({f: PROBE - 1}, UEBLICH)
+		z = held({f: probe - 1}, UEBLICH)
 		spricht(z, wer)
 		pruefe(not Ruf.neu(z, wer), "1 %s, eins unter dem Auslöser, nach dem Gespräch: kein Zeichen" % wer)
-		z.fert = BrsFertigkeit.neuer_stand({f: PROBE})
+		z.fert = BrsFertigkeit.neuer_stand({f: probe})
 		pruefe(Lehrmeister.anklang(z, wer) and Ruf.neu(z, wer), "1 %s, Anklang fällig: über ihm steht das Zeichen" % wer)
 		pruefe(spricht(z, wer).has(m), "1 %s: angesprochen, sagt er den Satz" % wer)
 		pruefe(not Ruf.neu(z, wer), "1 %s, Satz gehört: kein Zeichen mehr" % wer)
-		a[wer].erase("wert")
 	# ------------------------------------------------------------------ 2 Einladung, 3 Grenze
 	for wer: String in w["einladend"]:
 		var p := String(w["personen"][wer]["pfad"])

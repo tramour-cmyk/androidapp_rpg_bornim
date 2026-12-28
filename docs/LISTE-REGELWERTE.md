@@ -349,11 +349,11 @@ Gelesen in: `regeln/kerbe.gd`
 
 Gelesen in: `regeln/lehrmeister.gd`
 
-| Eintrag | fertigkeit |
-|---|---|
-| jorin | Schild |
-| garrick | Bogen |
-| morwen | Evokation |
+| Eintrag | fertigkeit | wert |
+|---|---|---|
+| jorin | Schild | 13 |
+| garrick | Bogen | 16 |
+| morwen | Evokation | 14 |
 
 ### lehrmeister.personen
 
