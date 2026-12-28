@@ -1,5 +1,6 @@
 extends SceneTree
-# Release-Plan Block C „Tote Fertigkeiten in der Erschaffung“ (Chef: markieren, nicht sperren): die Liste ohne Wirkung steht in den
+# Release-Plan Block C „Tote Fertigkeiten in der Erschaffung“ (Chef 28.12.2026, 15:29, Ja zu „Soll alles, was noch
+# nichts bewirkt, bis dahin grau und nicht wählbar sein?“): gesperrt, aber sichtbar. Die Liste ohne Wirkung steht in den
 # Daten (werte.json „erschaffung“ „ohne_wirkung“), nicht im Code. Wer darin steht, traegt [954.1.spaeter]; wer im Code wirkt, nicht.
 var fehler := 0
 
@@ -34,7 +35,37 @@ func _initialize() -> void:
 	pruefe(Menue.verband_heilung(BrsHeld.neu("Mensch", "Klosterschüler")) > Menue.verband_heilung(BrsHeld.neu("Mensch", "Wachsoldat")), "Heilkunde hebt die Heilung des Verbands")
 	var kerbe = load("res://regeln/kerbe.gd")
 	pruefe(float(kerbe.lesewert({"fert": {"Spähen": 40}, "werte": {}})[0]) > float(kerbe.lesewert({"fert": {}, "werte": {}})[0]), "Spähen hebt den Lesewert")
+	_gesperrt(alle, liste, spaeter)
+	_spielstand()
 	_herkunft.call_deferred()
+
+# Chef 28.12.: jede Fertigkeit ohne Wirkung ist gesperrt, jede wirksame wählbar; gesperrte bleiben sichtbar und haben ihren Satz
+func _gesperrt(alle: Array, liste: Array, spaeter: String) -> void:
+	var zur_wahl := []
+	for gr in BrsHeld.waehlbar(): zur_wahl.append_array(BrsHeld.waehlbar()[gr])
+	var sichtbar := []
+	for gr in BrsHeld.zur_ansicht(): sichtbar.append_array(BrsHeld.zur_ansicht()[gr])
+	for f in alle:
+		var b := BrsHeld.neu("Elf", BrsHeld.WANDERER)
+		var wirkt := not liste.has(f)
+		b.waehle(String(f))
+		pruefe(b.wahl.has(f) == wirkt and zur_wahl.has(f) == wirkt, "%s: %s" % [f, "wirkt, ist aber gesperrt" if wirkt else "ohne Wirkung, aber wählbar"])
+		pruefe(sichtbar.has(f) == (f != "Bergbau"), "%s: Sichtbarkeit in der Erschaffung" % f)
+		if f != "Bergbau": pruefe(ErschaffungBrs.erklaerung("fert", String(f)) not in ["", spaeter], "%s ohne eigenen Satz" % f)
+
+# ein Spielstand behält eine früher gewählte Fertigkeit ohne Wirkung; die feste Ausstattung der Herkünfte bleibt
+func _spielstand() -> void:
+	var b := BrsHeld.neu("Elf", BrsHeld.WANDERER)
+	b.wahl = ["Schleichen", "Jagd"]   # so gewählt, als es noch ging
+	var z := Zustand.new()
+	z.brs = b.als_daten()
+	var z2 := Zustand.aus_daten(JSON.parse_string(JSON.stringify(z.als_daten())))
+	var r := BrsHeld.aus_daten(z2.brs)
+	pruefe(r.wahl == ["Schleichen", "Jagd"] and r.fertigkeiten() == b.fertigkeiten() and r.fertigkeit("Jagd") == int(BrsHeld.h()["startfertigkeit"]), "Spielstand verliert die Wahl: %s" % [r.wahl])
+	var sp := BrsHeld.aus_spiel_daten(JSON.parse_string(JSON.stringify(b.spiel_daten())))
+	pruefe(sp.wahl == ["Schleichen", "Jagd"], "Held im Spielstand verliert die Wahl: %s" % [sp.wahl])
+	for x in [["Jägerkind", "Wurfwaffen"], ["Herumtreiber", "Schleichen"]]:
+		pruefe(BrsHeld.neu("Elf", x[0]).fertigkeit(x[1]) == int(BrsHeld.h()["startfertigkeit"]), "%s ohne %s" % x)
 
 # die Fertigkeiten der Herkunft stehen einzeln zum Gedrückthalten da: Bergbau (Schmiedelehrling) zeigt so seine Markierung
 func _herkunft() -> void:
