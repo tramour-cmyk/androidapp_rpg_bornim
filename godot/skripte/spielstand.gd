@@ -22,7 +22,7 @@ static func gibt_es() -> bool:
 # 870.4: Version 2 traegt den Helden nach BRS (BrsHeld.spiel_daten)
 const VERSION := 2
 
-# 870.8 (870a 1 A, Chef 10.11., 15:08; DESIGN-BRS 11): Spielstaende aus der SRD-Zeit (Version 1, vor Build 130–132 ohne Version) laden
+# 870.8 (870a 1 A, Chef 10.11., 15:08; DESIGN-BRS 11): Spielstaende aus der alten Regelfassung (Version 1, vor Build 130–132 ohne Version) laden
 # nicht mehr; die Liste zeigt sie mit Hinweis und Loeschen, „Weiter“ und lade() uebergehen sie
 static func alt(d: Dictionary) -> bool: return not d.is_empty() and int(d.get("version", 1)) < VERSION
 

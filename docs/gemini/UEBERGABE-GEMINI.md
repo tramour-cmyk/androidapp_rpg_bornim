@@ -1,6 +1,6 @@
 # Zentrale Übergabe für neue Gemini-Conversations
 
-**Stand:** 22.12.2026, 21:00 (Berliner Zeit) · **Arbeitsbereich:** `c:\Bornim\androidapp_rpg_bornim` · **Kampf-Worktree (Abschnitt 3):** `C:\Bornim\parade_bau` (`claude/kontakt-ebene` @ `1b151ddc80`) · **Austausch mit Claude:** `C:\Bornim\AUSTAUSCH.md` (außerhalb von Git) · **Festes Start-/Status-/Archiv-Skript für Werkstätten:** `C:\Bornim\Werkzeuge\gemini_start_conv.py` (`--list` / `--run` / `--archive`)
+**Stand:** 23.12.2026, 10:23 (Berliner Zeit) · **Arbeitsbereich:** `c:\Bornim\androidapp_rpg_bornim` · **Kampf-Worktree (Abschnitt 3):** `C:\Bornim\parade_bau` (`claude/kontakt-ebene` @ `95787fb881`) · **Austausch mit Claude:** `C:\Bornim\AUSTAUSCH.md` (außerhalb von Git) · **Festes Start-/Status-/Archiv-Skript für Werkstätten:** `C:\Bornim\Werkzeuge\gemini_start_conv.py` (`--list` / `--run` / `--archive`)
 
 Beim Start einer neuen Conversation bitte **zuerst diese Datei lesen**. Verbindliche Regeln stehen in `GEMINI.md` und `CLAUDE.md`.
 
@@ -18,8 +18,11 @@ Beim Start einer neuen Conversation bitte **zuerst diese Datei lesen**. Verbindl
 ## 2. Aktueller Stand & Offenes (22.12.2026, 21:00)
 
 ### A. Kampf-Auftrag: Abschnitt 3 (Gemini-Kampf in `C:\Bornim\parade_bau`)
-- **Stand:** Zweig `claude/kontakt-ebene` @ `1b151ddc80` (gepusht, `KERN 230/230`, Treffertest-9 von 352 auf **30–33 von 468 Verstößen**, Versatz **0,000 m**, Grak Hieb **134/134 sauber**, `KopfDreher`-Drift **0**). Beide Vergleichsfilme (`lufttreffer_vergleich_grak_v2.mp4` & `lauern_vergleich_grak_v2.mp4`) vom Chef um 18:45 **abgenommen**.
-- **Noch offen vor `main` (in Arbeit bei Gemini-Kampf 3 `01731a5f`):** Schichten-Cache lieferte in 46/138.328 Fällen beim Animationswechsel 1 Bild lang veraltete Posen (`AUSTAUSCH.md:118-131`) → Cache-Schlüssel auf echte Knochenpose umstellen + Vergleichstest „Cache vs. frisch“ + Antworten auf Klärung B (Zweige 3, 5, 7, 10) & Frage 8 (`kampfort.gd`).
+- **Stand (23.12., 10:23 – Zweig eingefroren bis Chef-Entscheid zu `main`):** Zweig `claude/kontakt-ebene` @ **`95787fb881`** (aufgebaut auf `992dc4aeed`).
+  - **Schichten-Cache behoben (`992dc4aeed`) & von Tübingen unabhängig bestätigt (`AUSTAUSCH.md:108-112`, `bericht.md` Abschn. 14):** **0 Abweichungen** über alle 17 Kämpfe (`186.323` Treffer bei G, `181.574` Ergebnisse + `6.415` Haltungen bei Tübingen, `< 1 µm`, 17/17 Kämpfe identisch). Rechenlast `1,27 → 1,1079` Zusatzläufe/Bild (am Rechner `412 → 419 µs`), Treffertest `33–35` (Tübingen) / `37/31` (G), Kerntest `230/230` (eigener Windows-Aufrufer).
+  - **Kerntest-Schutz ergänzt (`95787fb881`, noch nicht von Tübingen gegengelaufen):** `schichten_cache_vergleich.gd` (`BILDER=1200` per Env, `SkeletonModifier3D`-Whitelist) in `logik.txt:237` + 1 sperrende Zeile in `godot.yml:826`; lokal grün (`16,7 s`), beide Gegenproben rot.
+  - **Klärung B & Frage 8 erledigt (`AUSTAUSCH.md:60-73`):** Zweige 3 & 5 als Vorlagen aufheben, 7 & 10 überholt; `_picture` in `kampfort.gd` zieht Claude nach `main`-Merge nach.
+  - **Kleine Nacharbeiten für nach dem `main`-Entscheid vorgemerkt (`AUSTAUSCH.md` 23.12., 10:23):** Schwellen `0.001`/`0.02` aus `figur.gd:5745,5748` auslagern; Summenzeile in `tools/sim444/schichten_cache_vergleich.py:84-93` auch bei roten Läufen füllen; ggf. `_stopp_suche` Schritt 0→1 im Einblenden prüfen; danach Reste 3–6, `zweihand()` (`grak_gestalt.py`), `KopfDreher`-Schalter (`leute.gd`).
 
 ### B. A56-Budget, Qualität-zuerst-Regel & abgenommene Werkstatt-Pakete (22.12., 14:00–19:54)
 - **Festes A56-Budget (Chef-Go, im Projektplan):** Waffen/Handteile = **Stufe 2** (1 Netz, `512×512`, ca. 500–1.350 Tris, Spiel-Achsen); Dorf-NPCs = **`512²`** (Held/Nahansicht **`1024²`**); **ASTC 4×4** („Bilder gepackt in den Grafikspeicher“) ist fester Auftrag bei Claude nach Kampfstand (Vorabprobe `C:\Bornim\probe_umhang\astc_probe\` bestanden: **41 MB → 10,25 MB**, 0 sichtbarer Verlust; `T_Eye_*`/`<=256²` & Relief bleiben roh).
@@ -32,7 +35,7 @@ Beim Start einer neuen Conversation bitte **zuerst diese Datei lesen**. Verbindl
   - **NPC-Augen- & Brauen-Fix + Borins Bart v4 + Jorins Schulterstück v2:** abgenommen (`npc_augen_fix\`, `npc_stufe3\`).
 - **Gerade aktiv (`Werkstatt 11`, `384a32c3`):** `C:\Bornim\probe_umhang\npc_stufe4_v2\` — baut alle 13 Dorf-NPCs nach Claudes GO von 20:30 (`AUSTAUSCH.md:110-115`): Kleidung bleibt eigen (100 % abgenommenes Aussehen, Originalnamen & UVs für `relief.gd`), Haar/Standard-Haut nur mit Tag-/Nacht-Bildbeweis über `COLOR_0` teilen (Borin/Morwen/Gwenna gebacken, `COLOR.a == 1.0`), pauschale Ausschnitt-Löschung aus `npc_stufe4` entfernt + Borin/Bram am Kragen sauber, alle 13 gegen `npc_hybrid` + 3-Figuren-Bewegungsfilm.
 - **Technik- & Grafik-Analyse (22.12., 20:20, unabhängig gegengeprüft):** `docs/gemini/GRAFIK-PIPELINE-HEBEL-A56.md` + Vormerkung für **nach Kampf auf `main`** an Claude in `AUSTAUSCH.md:121-125` (Chef-Go 20:45): (1) ASTC 4×4 (`bildlager.gd`) + echte VRAM-Doppelhaltung abräumen (`gebiet.gd:503`, `bildteiler.gd`, `kampfort.gd:771-782`), (2) einmaliges Dorf-Pass-Profiling am **Galaxy A56** (USB/ADB) + manuelle APK-Gegenprobe am **Poco X8**, (3) 3 Hygienepunkte (`Shader.new()` → statische `.gdshader` für `shader_baker`, `tusche.gdshader:104`, Release-Preset ohne `x86_64`).
-- **Neuer Chef-Auftrag bei Gemini (Werkzeug, 22.12., 20:50, `AUSTAUSCH.md:129-151`):** Bau der Helden (`klassen`-Block aus `kauf_cache.py`) am Rechner lauffähig machen (WSL/Python-Werkzeuge), Ausgabe außerhalb des Repos (`C:\Bornim\bau_lokal\klassen-<Commit>\`).
+- **Lokaler Heldenbau (`Gemini-Werkzeug`, 22.12./23.12., erledigt, `AUSTAUSCH.md:341-425`):** Block `klassen` + `figur` am Stand `origin/main` `ffa7307d42` über `C:\Bornim\bau_lokal\build_klassen.py` + eigene Python-3.13-Umgebung `C:\Bornim\Werkzeuge\bl_py313\` (`bpy==5.2.3`, `numpy==2.5.5`, `pillow==13.0.0`, `pyyaml==6.0.5`) lokal gebaut. Ausgabe außerhalb des Repos unter `C:\Bornim\bau_lokal\klassen-ffa7307d42\godot\daten\` (**182 Dateien**: `179` Block `klassen` + `held.bin`/`held-info.json` + `kauf.txt`, `DATEIEN.txt`, Prüfbilder `bilder\erschaffung_mensch_m_v1.png` & `867_nachher.png`); zwei Windows-Funde zu `tools/blender348/v3/held_klassen.py` (`Z. 644` `os.symlink`, `Z. 1266/1268` `encoding='utf-8'`) an Claude gemeldet, nichts im Spielrepo geändert.
 
 ### C. Abgeschlossene Werkstatt-Pakete (früherer Bestand, außerhalb Git)
 - **Muss-Punkte (9), (7b)–(7d), (8):** Vorlagen in `docs/gemini/VORLAGEN-MUSS-PUNKTE.md` (auf `main`), Chef-Entscheidungen offen.
@@ -58,6 +61,7 @@ Beim Start einer neuen Conversation bitte **zuerst diese Datei lesen**. Verbindl
   - Blender: `blender_job.json` (`{"script", "env", "args"}`) → `python C:\Bornim\Werkzeuge\blender_run.py`
   - Godot: `godot_job.json` (`{"project", "scene", "args"}`) → `python C:\Bornim\Werkzeuge\godot_run.py`
   - FFmpeg: `ffmpeg_job.json` (`{"args"}`) → `python C:\Bornim\Werkzeuge\ffmpeg_run.py`
+  - WSL (Kerntests & Skripte): `wsl_job.json` (`{"action":"kerntest"|"script"|"uname", ...}`) → `python C:\Bornim\Werkzeuge\wsl_run.py` *(ohne Argumente, `BypassSandbox: true`)*
 - **Hinweis Spielrepo:** `GEMINI.md` und `docs/gemini/` sind nicht in `.gitignore` (`untracked`). Lokale Godot-Spieltests brauchen `godot/daten/*.json` aus `tools/godot/bau_am_rechner.py`.
 
 ---
