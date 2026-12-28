@@ -540,6 +540,15 @@ func _kosten(f: Variant, anker: Vector2, unten := false) -> void:
 	if ui.karte_rect.has_area() and box.end.x > ui.karte_rect.position.x - 4 * dp:
 		unten_frei = minf(unten_frei, ui.karte_rect.position.y - 4 * dp)
 	box.position.y = maxf(minf(box.position.y, unten_frei - box.size.y), ui.oben_frei())
+	if not karte:     # die Draufsicht liegt über Ansagen und Balken
+		var feld := Rect2(4 * dp, ui.oben_frei(), vr.size.x - 8 * dp, vr.size.y - float(ui.panel_height()) - 4 * dp - ui.oben_frei())
+		var sperren := belegt()
+		var nah: Vector2 = _freier_platz(box, feld, sperren)
+		var ohne_figur: Vector2 = _freier_platz(box, feld, sperren + _figuren())     # auch keine Figur verdeckt, wenn das höchstens eine Schildbreite weiter weg ist
+		if ohne_figur != Vector2.INF and ohne_figur.distance_to(box.position) <= nah.distance_to(box.position) + box.size.x:
+			box.position = ohne_figur
+		elif nah != Vector2.INF:     # alles belegt: der eigene Platz bleibt
+			box.position = nah
 	kosten_rect = box
 	o.draw_rect(box, Color(0, 0, 0, 0.8))
 	o.draw_rect(box, Color(GOLD if reicht() else GOLD_MATT, 0.75), false, 1.2 * dp)
@@ -558,6 +567,57 @@ func _kosten(f: Variant, anker: Vector2, unten := false) -> void:
 		o.draw_string(ui.font, Vector2(x, y - fs * 0.3), String(z[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, z[1])
 		if zeichen:
 			_deckung_zeichen(Vector2(x + w + fs * 0.95, y - fs * 0.3), fs * 0.55, z[1])
+
+
+## was das Kostenschild nicht verdecken darf: Ansagen, Lebensbalken, Zeichen und Namen der Figuren, Urteil und Schalter
+func belegt() -> Array:
+	var dp: float = ui.dp
+	var aus: Array = ui.sign_rects + ui.urteil_rects() + ui.name_rects.values()
+	for id: Variant in ui.balken_of:
+		aus.append(Rect2(ui.balken_of[id], Vector2(44 * dp, 4 * dp)))     # Maße wie kampf_ui.gd _draw_overlay
+	for z: Array in ui.status_rects:
+		aus.append(z[0])
+	aus.append_array([ui.karte_rect, ui.tempo_rect, ui.dice_rect, ui.hilfe_rect, ui.win_rect, ui.lose_rect])
+	return aus.filter(func(q: Rect2) -> bool: return q.has_area())
+
+
+## die stehenden Figuren am Schirm, Maße wie kampf_ui.gd _status_clash
+func _figuren() -> Array:
+	var k: Variant = ui.kampfort
+	var aus := []
+	for id: Variant in k.figures:
+		var fig: Variant = k.figures[id]
+		if fig.visible and k.shown.hp.get(id, fig.fighter.hp) > 0:
+			var fuss: Vector2 = ui._foot(fig)
+			var hoch: float = ui._tall(fig)
+			var halb: float = hoch * (0.8 if load("res://kampf/figur.gd").vier(fig.fighter) else 0.45)
+			aus.append(Rect2(fuss.x - halb, fuss.y - hoch, halb * 2.0, hoch))
+	return aus
+
+
+## der Platz für [box] in [feld], frei von [belegtes] und dem eigenen am nächsten (Bello 28.12.: Schild und Ansage lagen übereinander):
+## er stößt an etwas Belegtes; Vector2.INF, wenn alles belegt ist
+func _freier_platz(box: Rect2, feld: Rect2, belegtes: Array) -> Vector2:
+	var luft: float = 3.0 * ui.dp
+	var sperren: Array = belegtes.map(func(q: Rect2) -> Rect2: return q.grow(luft))
+	var frei := func(p: Vector2) -> bool: return not sperren.any(func(q: Rect2) -> bool: return q.intersects(Rect2(p, box.size)))
+	if frei.call(box.position):
+		return box.position
+	var xs: Array = [box.position.x]
+	var ys: Array = [box.position.y]
+	for q: Rect2 in sperren:
+		xs.append_array([q.position.x - box.size.x, q.end.x])
+		ys.append_array([q.position.y - box.size.y, q.end.y])
+	var bester := Vector2.INF
+	var weit := INF
+	for x: float in xs:
+		for y: float in ys:
+			var p := Vector2(x, y)
+			var d := p.distance_squared_to(box.position)
+			if d < weit and x >= feld.position.x and y >= feld.position.y and x + box.size.x <= feld.end.x + 0.5 and y + box.size.y <= feld.end.y + 0.5 and frei.call(p):
+				bester = p
+				weit = d
+	return bester
 
 
 ## das Deckungszeichen (Chef 15.12., 09:28 „ich wähle Nummer 3, die Mauer“): ein Mauerstück, drei Lagen Steine im Verband, Fuß bei
