@@ -1961,10 +1961,6 @@ func _fokus_kamera(dt: float) -> void:
 	var tau: float = 0.5
 	if fahrt_an and not _eigen_steht:
 		tau = float(kf_cfg.get("hin_s", 0.72) if not eigen else kf_cfg.get("zurueck_s", 0.85))
-		# nah: muss die Linse hinaus, weil ein Beteiligter sonst aus dem Bild fiele (Sprung der Spinne, Anlauf), folgt sie so schnell
-		# wie die Nahlinse ohne Fahrt; die Grenzen je Bild (max_dsize_je_bild_pct, max_doff_je_bild_px) gelten weiter
-		if bool(kf_cfg.get("nah_an", false)) and not eigen and float(ziel[0]) < fokus_z:
-			tau = minf(tau, float(nah.get("hin_s", tau)))
 	else:
 		tau = float(nah.get("hin_s", 0.35) if not fokus.is_empty() else nah.get("zurueck_s", 0.6))
 	tau *= 0.5     # zwei Federn hintereinander (wie beim Drehen)
@@ -2045,7 +2041,8 @@ func _fokus_kamera(dt: float) -> void:
 				var a_mx_h: Vector2 = (alle_h.mx as Vector2) + Vector2(pad_s_h, pad_o_h)
 				var a_box_h: Vector2 = (a_mx_h - a_mn_h).max(Vector2(0.0001, 0.0001))
 				var z_lim_h: float = maxf(minf(sz.x / a_box_h.x, sz.y / a_box_h.y), 0.1)
-				z_eff_ziel = minf(z_eff_ziel, z_lim_h)
+				# nah: die Linse steht schon am Rahmen (oder der Spieler hat näher gekniffen); der Schlag zieht sie dann nicht hinaus
+				z_eff_ziel = minf(z_eff_ziel, maxf(z_lim_h, z_basis_eff))
 			var hit_frac: float = clampf((z_eff_ziel - z_basis_eff) / maxf(z_basis_eff * (hit_z_raw - 1.0), 0.0001), 0.0, 1.0)
 			# Fassung A: der Schwenk zum Getroffenen kommt und geht mit dem Schlagzoom (hz); vorher hielt er voll bis zum letzten Bild
 			# des Schlags und sprang dann zurück (gemessen Späher, Saat 7: 25 px in einem Bild)
@@ -2055,8 +2052,11 @@ func _fokus_kamera(dt: float) -> void:
 				var c_lo_h: Vector2 = ((alle_h.mx as Vector2) + Vector2(pad_s_h, pad_o_h)) - half_h
 				var c_hi_h: Vector2 = ((alle_h.mn as Vector2) - Vector2(pad_s_h, pad_u_h)) + half_h
 				var mid_h: Vector2 = ((alle_h.mn as Vector2) + (alle_h.mx as Vector2)) * 0.5
-				c_eff_ziel.x = clampf(c_eff_ziel.x, c_lo_h.x, c_hi_h.x) if c_lo_h.x <= c_hi_h.x else mid_h.x
-				c_eff_ziel.y = clampf(c_eff_ziel.y, c_lo_h.y, c_hi_h.y) if c_lo_h.y <= c_hi_h.y else mid_h.y
+				# nah: das Klemmen auf den Rahmen kommt und geht mit dem Schlagzoom (hz); steht die Linse schon am Rahmen, sprang die
+				# Mitte sonst im ersten Bild des Schlags auf die Kastenmitte (gemessen Späher, Saat 7: 31 px in einem Bild)
+				var klemm := Vector2(clampf(c_eff_ziel.x, c_lo_h.x, c_hi_h.x) if c_lo_h.x <= c_hi_h.x else mid_h.x,
+					clampf(c_eff_ziel.y, c_lo_h.y, c_hi_h.y) if c_lo_h.y <= c_hi_h.y else mid_h.y)
+				c_eff_ziel = c_eff_ziel.lerp(klemm, float(hit.get("hz", 1.0)))
 		var size_neu: float = base_size / maxf(z_eff_ziel, 0.01)
 		off = c_eff_ziel - (sc - base_off) / maxf(z_eff_ziel, 0.01) + hit_jolt
 		if dt_s > 0.0 and _cam_prev_ok:
