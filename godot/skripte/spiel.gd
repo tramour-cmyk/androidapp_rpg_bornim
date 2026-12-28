@@ -1244,7 +1244,7 @@ var sammel_hin := false   # geht zum Kraut (sammel_stand)
 func sammle(t: Vector2i) -> void:
 	if held.sammelt() or sammel_hin: return   # schon dabei: genau einmal
 	var liste: Array = sammel_daten().get("arten", {}).get("kraut", {}).get("bewegungen", [])
-	var b := sammel_wahl(liste, held.hat_bewegung, sammel_zug)
+	var b := sammel_wahl(liste, held.kann_sammeln, sammel_zug)
 	sammel_zug += 1
 	if not await sammel_stand(t, String(b.get("name", "")), float(b.get("hand_s", 0.0))): return   # unterwegs abgebrochen
 	var dauer := held.sammle(String(b.get("name", "")), float(sammel_daten().get("ueberblendung_s", 0.0)), float(b.get("hand_s", 0.0)))

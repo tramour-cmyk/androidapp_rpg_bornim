@@ -284,6 +284,9 @@ func _handeln() -> void:
 	spiel._schleichen_takt()
 	pruefe(spiel.held.schleicht, "Anschlagbrett: er bleibt geduckt")
 	spiel._brett_wahl("")
+	# „Pfluecken“ (im Stehen gebückt) fehlt am Windows-Rechner; dort steht dafür das Stehen, auch darin kommt er nie so tief wie geduckt
+	var ap: AnimationPlayer = spiel.held.anim
+	if ap != null and ap.has_animation("Aufheben") and not ap.has_animation("Pfluecken"): ap.get_animation_library("").add_animation("Pfluecken", ap.get_animation("Stehen").duplicate())
 	# ein Kraut mit beiden Bewegungen: geduckt hin, geduckt wieder auf, der Verdacht der Gegner bleibt
 	for zug in 2:
 		var gepflueckt := false

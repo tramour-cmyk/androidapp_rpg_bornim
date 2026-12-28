@@ -241,7 +241,7 @@ func sammle(bewegung: String, blende: float, hand_s := 0.0) -> float:
 	return bis - sammeln_von
 
 ## Chef 28.12., 18:43 (Pflücken unterbricht das Schleichen nicht): der Teil einer stehend beginnenden Bewegung (von, bis in s), in dem das
-## Becken nicht höher ist als im geduckten Stand; davor und danach richtete er sich auf
+## Becken nicht höher ist als im geduckten Stand; davor und danach richtete er sich auf. (-1, -1), wenn es nie so tief kommt
 func _geduckt_teil(n: String) -> Vector2:
 	var an := anim.get_animation(n)
 	var ganz := Vector2(0.0, an.length)
@@ -258,7 +258,12 @@ func _geduckt_teil(n: String) -> Vector2:
 		if HeldFigur.knochen_lage(an, sp, sk, raum, becken, i * bild).origin.y > hoch: continue
 		if r.x < 0.0: r.x = i * bild
 		r.y = i * bild
-	return r if r.x >= 0.0 else ganz
+	return r
+
+## kann er so, wie er gerade steht, mit der Bewegung [n] sammeln? Geduckt nur mit einer, die so tief kommt: beim Pfluecken bückt er sich im
+## Stehen (Becken nie unter 0,72 m, geduckt 0,49 m), dafür richtete er sich auf (Bauserver 28.12.); er nimmt dann das Aufheben im Knien
+func kann_sammeln(n: String) -> bool:
+	return hat_bewegung(n) and (not schleicht or gang_s <= 0.01 or _geduckt_teil(n).x >= 0.0)
 
 func hat_bewegung(n: String) -> bool: return anim != null and anim.has_animation(n)
 
