@@ -203,7 +203,7 @@ Alle CC0 1.0, Lizenz auf der Quellseite geprüft am 16.10.2026. Geschnitten mit 
 | `rumble_1` | rockfall2a (389303), tiefer, nur unter 600 Hz, Höhlenhall | AlanCat, Freesound | https://freesound.org/people/AlanCat/sounds/389303/ |
 | `rumble_2` | S24-18 Landslide (675736), ebenso | craigsmith, Freesound | https://freesound.org/people/craigsmith/sounds/675736/ |
 | `rumble_3` | RockFall1b (381645), ebenso | AlanCat, Freesound | https://freesound.org/people/AlanCat/sounds/381645/ |
-| `bird_flap_1–3` | 2891, 2894 „Flight bird“, 0840 „Flight of a pigeon“, höher und kürzer | Joseph Sardin, BigSoundBank | https://bigsoundbank.com/ |
+| `bird_flap_1–3` | 2891, 2894 „Flight bird“, 0840 „Flight of a pigeon“, höher und kürzer; seit 28.12. Flügelschlag der auffliegenden Krähen, im Spiel tiefer abgespielt (`godot/daten/bodenleben.json` `kraehe_klang`) | Joseph Sardin, BigSoundBank | https://bigsoundbank.com/ |
 | `bird_scratch_1–3` | 3202 (Schritte auf Erde), viel höher, nur das Helle | Joseph Sardin, BigSoundBank | https://bigsoundbank.com/ |
 
 ## Runde 8 (D6.4 Fluss am Dorf)

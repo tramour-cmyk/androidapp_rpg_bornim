@@ -24,6 +24,9 @@ var kraehen_mm: Array[MultiMesh] = []   # Rumpf, angelegte Flügel, Kopf, Schwin
 var laub: CPUParticles3D
 var zeit := 0.0
 var zufall := RandomNumberGenerator.new()
+var klang_zufall := RandomNumberGenerator.new()   # eigener Zufall: der Klang ändert Flugrichtung und Picken nicht
+var auf_s := -INF            # Klang: wann (zeit) die letzte Krähe eines Schwarms zu hören ist
+var fern_s := -1.0           # Klang: Zeit bis zum nächsten fernen Ruf, unter 0 = noch nicht gewürfelt
 
 static var ein := true   # Testmenü Welt „Bodenleben“ (aus = alles wie vor dem 11.12.), gilt gleich am Ort
 # Build 319.5 (Chef: 22/23 Bilder/s aus, 20/21 an): das Testmenü schaltet reihum Teile weg, damit das Handy zeigt, was kostet
@@ -470,6 +473,7 @@ func _process(dt: float) -> void:
 		laub.visible = nacht < 0.6
 		if held: laub.global_position = Vector3(held.global_position.x, laub.position.y, held.global_position.z)
 	_kraehen(dt, nacht, held)
+	_ferner_ruf(dt, nacht)
 
 func _kraehen(dt: float, nacht: float, held: Node3D) -> void:
 	var c: Dictionary = daten()["c"]
@@ -480,13 +484,14 @@ func _kraehen(dt: float, nacht: float, held: Node3D) -> void:
 		var hp := held.global_position if held else Vector3(1e6, 0, 1e6)
 		match kr["zust"]:
 			"sitzt":
-				n.visible = nacht < 0.5
+				n.visible = nacht < float(c["kraehe_nacht_weg"])
 				var d := Vector2(hp.x - n.position.x, hp.z - n.position.z)
 				if d.length() < flieht and n.visible:
 					kr["zust"] = "fliegt"; kr["t"] = 0.0
 					var weg := Vector3(-d.x, 0, -d.y).normalized()
 					kr["weg"] = weg.rotated(Vector3.UP, zufall.randf_range(-0.6, 0.6))
 					n.rotation.y = atan2(kr["weg"].x, kr["weg"].z)
+					_auffliegen_klang(n.global_position)
 					continue
 				kr["t"] -= dt
 				# picken: Kopf nach vorn unten und zurück; ab und zu ein Hüpfer und eine Wendung
@@ -523,6 +528,44 @@ func _kraehen(dt: float, nacht: float, held: Node3D) -> void:
 				if kr["t"] <= 0.0 and fern:
 					n.position = kr["heim"]; kr["zust"] = "sitzt"; kr["t"] = 1.0
 	_kraehen_zeichnen()
+
+func _von_bis(a: Array) -> float:
+	return klang_zufall.randf_range(float(a[0]), float(a[1]))
+
+## der Klang-Knoten, wenn der Held gerade auf der Karte ist (nicht im Kampf, kein Menü), sonst null
+func _klang() -> Node:
+	var kl := get_node_or_null("/root/Klang")
+	return kl if kl != null and kl.ruhig() else null
+
+## Chef 28.12. (Entscheidung C): eine Krähe fliegt bei [wo] auf: Flügelschlag und Krächzen, im Schwarm versetzt; ohne Rufdateien
+## nur der Flügelschlag
+func _auffliegen_klang(wo: Vector3) -> void:
+	var kl := _klang()
+	if kl == null: return
+	var k: Dictionary = daten()["c"]["kraehe_klang"]
+	var erste := zeit - auf_s > float(k["schwarm_s"])
+	auf_s = zeit if erste else maxf(zeit, auf_s + _von_bis(k["staffel_s"]))
+	var nach := auf_s - zeit
+	var flug: Dictionary = k["flug"]; var ruf: Dictionary = k["ruf"]
+	var nr: int = kl.naechste_aufnahme(String(flug["klang"]))
+	if nr >= 0: kl.laut_bei(String(flug["klang"]), float(flug["pegel_nah"]), wo, _von_bis(flug["tempo"]), nach, nr)
+	if not erste and klang_zufall.randf() >= float(ruf["anteil"]): return
+	nr = kl.naechste_aufnahme(String(ruf["klang"]))
+	if nr >= 0: kl.laut_bei(String(ruf["klang"]), float(ruf["pegel_nah"]), wo, _von_bis(ruf["tempo"]), nach + _von_bis(ruf["nach_s"]), nr)
+
+## ab und zu ruft fern eine Krähe, auch wenn keine auffliegt: nur wo es Krähen gibt und am Tag; im Regen leiser bis still wie die Vögel
+func _ferner_ruf(dt: float, nacht: float) -> void:
+	if kraehen.is_empty() or nacht >= float(daten()["c"]["kraehe_nacht_weg"]): return
+	var f: Dictionary = daten()["c"]["kraehe_klang"]["fern"]
+	if fern_s < 0.0: fern_s = _von_bis(f["erst_s"])
+	fern_s -= dt
+	if fern_s > 0.0: return
+	fern_s = _von_bis(f["pause_s"])
+	var kl := _klang()
+	if kl == null: return   # Kampf oder Menü: dieser Ruf fällt aus
+	var nr: int = kl.naechste_aufnahme(String(f["klang"]))
+	var pegel := _von_bis(f["pegel"]) * Wetter.tiere_still()
+	if nr >= 0 and pegel > 0.0: kl.fern_effekt(String(f["klang"]), pegel, kl.seite(klang_zufall), nr)
 
 ## Lage jeder Krähe in die fünf MultiMeshes; wer nicht zu sehen ist, bekommt Größe null
 func _kraehen_zeichnen() -> void:
