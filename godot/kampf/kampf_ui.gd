@@ -763,7 +763,7 @@ func _stil_833() -> void:
 	var ende: bool = kampfort.mars.outcome != "ONGOING" and not kampfort.busy
 	zier_833.visible = a and not ende     # eine Zierlinie je Schirm: am Ende steht sie unter dem Titel
 	for l in linie_833:
-		l.visible = a
+		l.visible = a and (dice_on or l != linie_833[0])     # freier Schirm: ohne Bericht keine Linie unter ihm
 	# 833 A (Chef 12.11., 07:32): der ganze Bericht ohne Goldrand (549a); das kleine Erklärfenster seit 23.12. wie Muster 326 (oben)
 	if full_log:
 		full_log.add_theme_stylebox_override("panel", _box(Color.BLACK, Color(0, 0, 0, 0) if a else GOLD, 0 if a else 10, 0 if a else 10, 1.0))
