@@ -87,8 +87,7 @@ const ERKLAER := {
 	},
 	"volk": {   # [954.1.volk.…]
 		"Mensch": {"de": "Wandelbar: ein freier Punkt, wohin du willst, und eine Fertigkeit mehr zum Start.", "en": "Adaptable: one free point wherever you like, and one extra skill at the start."},
-		# Wortlaut wartet auf den Chef: seit 28.12. lähmt der Grabhund auch den Elfen, dafür überrascht ihn kein Hinterhalt (mars.gd _init)
-		"Elf": {"de": "Wachsame Sinne: dich lähmt nichts.", "en": "Watchful Senses: nothing can paralyze you."},
+		"Elf": {"de": "Wachsame Sinne: dich überrascht kein Hinterhalt.", "en": "Watchful Senses: no ambush can surprise you."},
 		"Zwerg": {"de": "Steinblut: Gift wehrst du oft ganz ab, und was durchkommt, schadet dir nur halb.",
 			"en": "Stoneblood: you often shrug off poison entirely, and what gets through hurts you only half as much."},
 		"Hügelvolk": {"de": "Glückskind: das Glück steht dir bei, wenn es darauf ankommt.", "en": "Child of Fortune: luck is on your side when it matters."},
