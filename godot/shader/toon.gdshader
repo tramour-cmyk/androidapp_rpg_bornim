@@ -4,7 +4,7 @@ render_mode cull_disabled, specular_disabled;
 uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float glow = 0.0;
 uniform float fill = 0.0;          // Held: Mindesthelligkeit im Schatten
-uniform float lampen_grenze = 0.0;   // Höhle als Karte (gebiet.gd figur_grenze): bremst helle Flächen unter einer Lampe, kleiner = dunkler, 0 = aus
+uniform float lampen_grenze = 0.0;   // Höhle als Karte (hoehlenlicht.gd figur_grenze): bremst helle Flächen unter einer Lampe, kleiner = dunkler, 0 = aus
 uniform float sway = 0.0;          // Laub: im Wind wiegen
 uniform float cut_on = 0.0;        // Durchsicht (DESIGN-STIL „Karte und Räume“, 353a): Laub vor dem Helden weich ausblenden
 uniform vec3 cut_pos = vec3(0.0);  // Brust des Helden
