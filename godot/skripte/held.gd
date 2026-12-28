@@ -285,6 +285,15 @@ func frei(p: Vector3) -> bool:
 		if is_instance_valid(l) and l.sperrt(p): return false
 	return true
 
+## kommt er geradeaus bis [ziel]? Mit demselben Abstand zu Unbegehbarem, mit dem _process ihn gehen lässt
+func kommt_hin(ziel: Vector3) -> bool:
+	var zu := Vector3(ziel.x - position.x, 0.0, ziel.z - position.z)
+	var n := maxi(1, ceili(zu.length() / 0.04))
+	for i in range(1, n + 1):
+		var p := position + zu * i / n
+		if not frei(p) or not frei(p + zu.normalized() * RAND): return false
+	return true
+
 # Tempo und Ueberblendung fuer Held, Leute, Tiere und den Film der Tragprobe (tragprobe.gd, 417). 416.4 (Chef 01.11., 13:1x: „von
 # Stehen zu Gehen oder Laufen muss weich sein. Egal, wer sich bewegt“): aus dem Stand mit ANLAUF des Gehtempos los (bisher sofort
 # voll), dann mit BESCHL schneller oder langsamer; am Ende des Wegs bremst bremse() auf ANLAUF herunter (bisher voller Schritt bis
