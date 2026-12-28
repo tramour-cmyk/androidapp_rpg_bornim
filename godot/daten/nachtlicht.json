@@ -27,11 +27,16 @@
     "winkel_abfall": 0.7
   },
   "lagerfeuer": {
-    "_": "Farbe und Deckkraft von Rauch und Flamme am Lagerfeuer, linear, geeicht im Renderer mobile (mischt linear, der PC-Renderer in sRGB: dort wirkt beides schwächer). rauch: Farbe und Deckkraft; flamme: mal dem Farbverlauf der Funken, kleiner = brennt vor dem Kessel nicht weiß aus.",
+    "_": "Farbe und Deckkraft von Rauch und Flamme am Lagerfeuer, linear, geeicht im Renderer mobile (mischt linear, der PC-Renderer in sRGB: dort wirkt beides schwächer). rauch: Farbe und Deckkraft; flamme: mal dem Farbverlauf der Flammen, kleiner = brennt nicht weiß aus. flamme_hoehe: Fuß über dem Boden (am Holz unter dem Kessel, vorher 0,4 mitten im Kessel), flamme_breit: halbe Breite des Fußes, flamme_gross: Breite und Höhe einer Zunge, flamme_tempo: Anstieg von bis, alles m. schein: Stärke der Lichtinsel am Boden bei Nacht (Laterne 0,95), nur am Lagerfeuer.",
     "rauch_tag": [0.16, 0.155, 0.15, 0.45],
     "rauch_nacht": [0.11, 0.106, 0.102, 0.45],
-    "flamme_tag": [0.4, 0.3, 0.2],
-    "flamme_nacht": [0.4, 0.26, 0.15]
+    "flamme_tag": [0.8, 0.28, 0.07],
+    "flamme_nacht": [1.3, 0.3, 0.05],
+    "flamme_hoehe": 0.22,
+    "flamme_breit": 0.2,
+    "flamme_gross": [0.16, 0.27],
+    "flamme_tempo": [0.5, 1.0],
+    "schein": 2.2
   },
   "insel_kraft": 1.6
 }

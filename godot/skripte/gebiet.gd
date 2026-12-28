@@ -799,7 +799,7 @@ func baue_lampen() -> void:
 		var art: String = l["art"]
 		if art == "feuer":   # 490 Lagerfeuer (dorf.py lagerfeuer): Licht flackert, Flammen und Rauch, Tag und Nacht
 			var fq := gpos(l["pos"])
-			inseln.append(Vector4(fq.x, fq.z, 3.2 * Karte.TS, 1.0))
+			inseln.append(Vector4(fq.x, fq.z, 3.2 * Karte.TS, float(nachtlicht()["lagerfeuer"]["schein"])))
 			baue_feuer(fq)
 			continue
 		if art != "laterne" and art != "fenster": continue
@@ -1095,12 +1095,12 @@ func _process(dt: float) -> void:
 
 # ---------------------------------------------------------------- 490 Lagerfeuer und Heilkraeuter
 func baue_feuer(at: Vector3) -> void:
-	var o := OmniLight3D.new()
+	var d: Dictionary = nachtlicht()["lagerfeuer"]
+	var o := OmniLight3D.new()   # leuchtet anders als die Laternen auch auf den Boden (BODEN_SCHICHT): im Renderer mobile ist die Insel allein zu schwach
 	o.position = at + Vector3(0, 0.35, 0)
 	o.omni_range = 4.5
 	o.light_color = Color(1.0, 0.62, 0.3)
 	o.omni_attenuation = 0.9
-	o.light_cull_mask = 0xFFFFF & ~BODEN_SCHICHT
 	o.shadow_enabled = false
 	add_child(o)
 	o.set_meta("reich", 3.2 * Karte.TS)
@@ -1108,17 +1108,17 @@ func baue_feuer(at: Vector3) -> void:
 	o.add_to_group("tuschelicht")
 	var fl := CPUParticles3D.new()   # Flammen: kurze, aufsteigende Funken in Orange bis Gelb, nach oben schmaler
 	fl.amount = 26; fl.lifetime = 0.7; fl.preprocess = 1.0
-	fl.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE; fl.emission_sphere_radius = 0.12
+	fl.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; fl.emission_box_extents = Vector3(float(d["flamme_breit"]), 0.03, float(d["flamme_breit"]))
 	fl.direction = Vector3.UP; fl.spread = 14.0; fl.gravity = Vector3(0, 0.6, 0)
-	fl.initial_velocity_min = 0.35; fl.initial_velocity_max = 0.7
+	fl.initial_velocity_min = float(d["flamme_tempo"][0]); fl.initial_velocity_max = float(d["flamme_tempo"][1])
 	fl.scale_amount_min = 1.6; fl.scale_amount_max = 2.6
 	var cv := Curve.new(); cv.add_point(Vector2(0, 1.0)); cv.add_point(Vector2(1, 0.15)); fl.scale_amount_curve = cv
 	var gr := Gradient.new(); gr.set_color(0, Color(1.0, 0.85, 0.45, 0.9)); gr.add_point(0.4, Color(1.0, 0.5, 0.15, 0.8)); gr.set_color(gr.get_point_count() - 1, Color(0.6, 0.15, 0.05, 0))
 	fl.color_ramp = gr
-	var qm := QuadMesh.new(); qm.size = Vector2(0.14, 0.18)
+	var qm := QuadMesh.new(); qm.size = Vector2(float(d["flamme_gross"][0]), float(d["flamme_gross"][1]))
 	qm.material = punkt_mat(true)
 	fl.mesh = qm
-	fl.position = at + Vector3(0, 0.08, 0)
+	fl.position = Vector3(at.x, float(d["flamme_hoehe"]), at.z)
 	add_child(fl)
 	var r := baue_rauch(at + Vector3(0, 0.5, 0))
 	rauch.append(r)
