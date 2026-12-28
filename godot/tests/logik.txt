@@ -47,6 +47,7 @@ licht_539
 schnellstart_1020
 testsperre_622
 export_presets_622
+sicherung_622
 blutstufe_vorgabe
 untote_506
 kapitelende_537
@@ -265,6 +266,7 @@ ruf_texte_33
 ruf_anzeige
 lehrmeister_einladung
 einladung_knoepfe
+lehrmeister_grenze
 worte_hauptmenue
 worte_erschaffung
 worte_held

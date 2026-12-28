@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 622, Android 10 und 11 (fullBackupContent): gesichert werden nur die Spielstände, siehe sicherung.py -->
+<full-backup-content>
+    <include domain="file" path="spielstand_1.json" />
+    <include domain="file" path="spielstand_2.json" />
+    <include domain="file" path="spielstand_3.json" />
+    <include domain="file" path="spielstand_4.json" />
+</full-backup-content>

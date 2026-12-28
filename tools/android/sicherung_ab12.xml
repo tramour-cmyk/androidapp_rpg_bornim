@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 622, ab Android 12 (dataExtractionRules): Google-Konto und Umzug auf ein neues Handy, nur die Spielstände, siehe sicherung.py -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="file" path="spielstand_1.json" />
+        <include domain="file" path="spielstand_2.json" />
+        <include domain="file" path="spielstand_3.json" />
+        <include domain="file" path="spielstand_4.json" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path="spielstand_1.json" />
+        <include domain="file" path="spielstand_2.json" />
+        <include domain="file" path="spielstand_3.json" />
+        <include domain="file" path="spielstand_4.json" />
+    </device-transfer>
+</data-extraction-rules>
