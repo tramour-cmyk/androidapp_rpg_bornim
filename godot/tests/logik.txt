@@ -302,6 +302,7 @@ krogg_prankenhieb_perfect_test
 koerper_kasten_334
 spinne_netz_334
 spinne_gift_334
+heilung_brechen
 soeldner_kleid_test
 wirkungen_vfx_test
 schwierigkeit_39

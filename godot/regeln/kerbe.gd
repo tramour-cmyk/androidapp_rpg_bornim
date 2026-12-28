@@ -2103,12 +2103,21 @@ func _umreissen(g: RefCounted, f: RefCounted) -> void:
 	m._say(m.fmt(m.pick("MSG547_STOSS" if m.sturz_zwischentext else "MSG130_POUNCEHITS"), m.lang, [g.name(m.lang), f.name(m.lang)]), g.id, f.id, 0, null, false, false, "POUNCED")
 
 
+## Regel 19 (Probe zum Chefentscheid, 28.12.): auch die angesagte Heilung bricht wie der große Schlag, wie der Tipp es sagt
+## ([870.14.ansage.gather], [1601.ansage.segen]): Grak „sammeln“, Schamane „heilen“
+const HEILUNG := ["heilen", "sammeln"]
+
+
+func _brechbar(p: Dictionary) -> bool:
+	return bool(p.get("gross", false)) or String(p.get("art", "")) in HEILUNG
+
+
 ## Regel 19 Taumeln (1352a A, Chef 16.11., 10:15: „wir schauen uns das mal im Kampf an“; DESIGN-GLUT.md 19): verliert [g] seit seiner
 ## Ansage eines großen Schlags taumeln_anteil seines Lebens, jeder Schaden zählt (auch Zustände), geht der Schlag ins Leere
 ## (mars.gd _hurt ruft es nach jedem Schaden an einem Gegner, der noch steht)
 func taumeln(g: Variant, schaden: int) -> bool:
 	var p: Dictionary = g.gl.get("plan", {})
-	if schaden <= 0 or p.is_empty() or not p.get("gross", false):
+	if schaden <= 0 or not _brechbar(p):
 		return false
 	g.gl.verlust_seit_ansage = int(g.gl.get("verlust_seit_ansage", 0)) + schaden
 	if float(g.gl.verlust_seit_ansage) < _f("taumeln_anteil") * float(g.max_hp):
@@ -2121,8 +2130,9 @@ func taumeln(g: Variant, schaden: int) -> bool:
 ## „taumelt“ (Netz verbrennen: die Zeile der Spinnseide)
 func brechen(g, zeile := "", von: Variant = null) -> bool:
 	var p: Dictionary = g.gl.get("plan", {})
-	if p.is_empty() or not p.get("gross", false):
+	if not _brechbar(p):
 		return false
+	var name: Array = (m.I_GATHER if String(p.art) in HEILUNG else m.I_HEAVY).name
 	p.gross = false
 	p.zeigt_gross = false
 	p.art = "gebrochen"
@@ -2130,7 +2140,7 @@ func brechen(g, zeile := "", von: Variant = null) -> bool:
 	if zeile != "":
 		m._say(zeile, von.id if von != null else null, g.id)
 	else:
-		m._say(m.fmt(m.pick("MSG72_BROKEN"), m.lang, [g.name(m.lang), m.I_HEAVY.name[m.lang]]), null, g.id)
+		m._say(m.fmt(m.pick("MSG72_BROKEN"), m.lang, [g.name(m.lang), name[m.lang]]), null, g.id)
 	return true
 
 
