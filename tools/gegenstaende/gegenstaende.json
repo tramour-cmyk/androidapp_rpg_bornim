@@ -3375,14 +3375,14 @@
     "en": "Holy Water"
    },
    "art": "wurf",
-   "wirkung": {"de": "Licht, nur gegen Untote", "en": "Light, undead only"},
+   "wirkung": {"de": "Licht, nur gegen Untote", "en": "Sunfire, undead only"},
    "ding": {
     "folge": 8,
     "art": "BOMB",
     "seltenheit": "COMMON",
     "kurz": {
      "de": "Licht",
-     "en": "Light"
+     "en": "Sunfire"
     }
    },
    "kampftasche": {
@@ -3422,7 +3422,7 @@
    "zustand": false,
    "text": {
     "de": "Wurfmittel. Licht; wirkt nur gegen Untote, dort aber hart.",
-    "en": "Thrown. Light; harms only the undead, but hard."
+    "en": "Thrown. Sunfire; harms only the undead, but hard."
    },
    "alt": {
     "preis": 25,

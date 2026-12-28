@@ -38,7 +38,7 @@ Texte ohne Würfel (Wirkung und Zahl stehen in den Regelwerten und in der Meldun
 - `potion` (955, Chef 11.11., 13:55; statt „Ein klassischer roter Heiltrank …“): Rot, mit einem Geschmack nach Eisen; schließt kleine Wunden. Wirkt sofort, auch im Kampf. / EN: Red, with a taste of iron; it closes small wounds. Works at once, even in battle.
 - `greater_potion`: „Doppelt so stark wie …“ → Stärker als der einfache Heiltrank. Wirkt sofort, auch im Kampf. / EN: Stronger than the plain healing potion. Works at once, even in battle. (Homer 11.11., 955: in den Kampf kommt heute nur `potion`, `aufruf.gd` 246; bis Großer und Kostbarer Heiltrank dort trinkbar sind, ohne „, auch im Kampf“ / „, even in battle“)
 - `alchemist_fire`: Wurfmittel. Feuer, setzt den Gegner in Brand. / EN: Thrown. Fire; sets the foe ablaze. („trifft immer“ nur, wenn 870.5 es so baut)
-- `holy_water`: Wurfmittel. Licht; wirkt nur gegen Untote, dort aber hart. / EN: Thrown. Light; harms only the undead, but hard.
+- `holy_water`: Wurfmittel. Licht; wirkt nur gegen Untote, dort aber hart. / EN: Thrown. Sunfire; harms only the undead, but hard.
 - `roast_meat`: Stärkt für den nächsten Kampf: du triffst leichter und schlägst härter. / EN: Fortifies you for the next battle: you land blows more easily and hit harder. (wie `[870.14.satt]`)
 - `spider_silk` (934): Fein und zäh wie Draht, aus dem Leib einer Riesenspinne. Feuer frisst sie im Nu. Händler zahlen gut dafür. / EN: Fine and tough as wire, from the body of a giant spider. Fire consumes it in an instant. Traders pay well for it. (Feuer verbrennt die Seide, `lohn.gd` 78)
 - `spider_gland` (934): „… Morwen kann daraus Alchemistenfeuer mischen.“ → Aus einer Riesenspinne. Morwen mischt daraus Brandflaschen. / EN: From a giant spider. Morwen mixes firebottles from it. (Rezept Morwen: Brandflasche aus 1 Giftdrüse, `Recipes.kt` 17)
@@ -53,7 +53,7 @@ Texte ohne Würfel (Wirkung und Zahl stehen in den Regelwerten und in der Meldun
 | `stamina_potion` | doppelter Atem bis zur Rast | double stamina until the next rest |
 | `spark_potion` | leuchtet bis zur Rast | glows until the next rest |
 | `alchemist_fire` | Feuer (wie heute `sprache.gd` „kurz“) | Fire |
-| `holy_water` | Licht, nur gegen Untote | Light, undead only |
+| `holy_water` | Licht, nur gegen Untote | Sunfire, undead only |
 
 Ohne Kurzzeile: Zutaten und Beute (Kräuter, rohes Fleisch, Fell, Hauer, Drüse, Flügel, Seide). `roast_meat` (Tasche und Verkaufen): heilt {0} Leben / heals {0} Life, {0} mit dem Bonus aus Kochen (`Laden.essen_bonus`). Kräutertrank ohne „alle“: im Kampf bleibt der Rausch (`mars.gd` 1579).
 

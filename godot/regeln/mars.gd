@@ -3400,7 +3400,7 @@ const WISSEN_GEGEN := {
 	"boar": ["Feuer macht es rasend", "fire sends it into a frenzy"],
 	"giant_spider": ["Feuer verbrennt die Seide", "fire burns the silk"],
 	"stirge": ["Blut lockt ihn", "blood draws it"],
-	"zombie": ["Feuer und Licht halten ihn liegen", "fire and light keep it down"],
+	"zombie": ["Feuer und Licht halten ihn liegen", "fire and sunfire keep it down"],
 	"ochre_jelly": ["Schnitt und Wucht teilen ihn", "slash and crush split it"],
 }
 

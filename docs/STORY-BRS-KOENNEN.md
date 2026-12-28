@@ -31,6 +31,6 @@ In `werte.json` stehen heute nur Funkenpfeil, Wundsegen, Bannschild; die übrige
 - `[870.14.zauber.haut]` Arkanhaut / Arcane Skin (Schutzmagie): Eine Haut aus Kraft, die Schläge dämpft; hält bis zum Ende des Kampfes. / EN: A skin of force that dulls blows; it lasts until the battle ends.
 - `[870.14.zauber.bann]` Bannschild / Ward (Schutzmagie): Einmal je Kampf: ein Schild aus Licht, der Schläge dämpft. / EN: Once per battle: a shield of light that dulls blows.
 - `[870.14.zauber.wund]` Wundsegen / Woundmend (Heilmagie): Legt sich auf eine Wunde und schließt sie. / EN: Settles on a wound and closes it.
-- `[870.14.zauber.gleiss]` Gleißstrahl / Glare Ray (Heilmagie): Ein Strahl grellen Lichts. Licht. / EN: A ray of harsh light. Light.
+- `[870.14.zauber.gleiss]` Gleißstrahl / Glare Ray (Heilmagie): Ein Strahl grellen Lichts. Licht. / EN: A ray of harsh light. Sunfire.
 - `[870.14.zauber.beistand]` Beistand / Succor (Heilmagie): Du triffst leichter, eine Weile lang. / EN: You land blows more easily for a while.
 - Der Goblin-Schamane heilt mit Wundsegen (`mars.gd` 1385); Meldung bleibt MSG72_HEALS.
