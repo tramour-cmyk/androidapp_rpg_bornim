@@ -1670,10 +1670,11 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 	else:
 		var wd := _waffe(f)
 		var gw = wd.get("grundwert")
-		grund = float(wd["schaden"]) * (1.0 if wd.zweite else float(f.b.get("waffe_faktor", 1.0))) + (float(f.b.werte.get(gw, 0)) if gw != null else 0.0)     # 870.6: Güte
+		grund = float(wd["schaden"]) * BrsKampf.faktor_held(f.b, wd.zweite) + (float(f.b.werte.get(gw, 0)) if gw != null else 0.0)     # 870.6: Güte
 		grund *= m.berserker_faktor(f)     # 2.3c: Berserkertrank, nur die Waffe
 		typ = wd.get("typ")
 		f.naechster = 0.0
+		f.zweite_benutzt = f.zweite_benutzt or wd.zweite     # 3.5: dann nutzt sie ab
 		f.geschlagen = true     # Stich aus dem Hinterhalt nur als erster eigener Schlag
 	var fw := float(f.b.fert.get(fert_name, 0))
 	f.gl.liegt = false     # Umreißen galt für diesen Angriff (treff_bonus)

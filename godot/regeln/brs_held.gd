@@ -559,6 +559,7 @@ func getragen() -> Dictionary:
 		"guete": Beute.guete_von(w_), "seltenheit": String(w_.get("rarity", "COMMON")) if w_ != null else "COMMON", "ruestung_guete": Beute.guete_von(ding("CHEST")), "schild_guete": Beute.guete_von(s),
 		# 3.5 „Leistung sinkt“ (Chef 28.12.): Faktor des Zustands; Defektes ist oben schon weg
 		"leistung": Abnutzung.leistung(w_), "ruestung_leistung": Abnutzung.leistung(ding("CHEST")) if r_ != "keine" else 1.0, "schild_leistung": Abnutzung.leistung(s),
+		"zweite_faktor": Abnutzung.faktor(zweite), "zweite_defekt": Abnutzung.defekt(zweite),   # Zweitwaffe: Guete mal Zustand wie die Hauptwaffe
 		"zusatz": {"schutz": bonus("AC"), "krit": bonus("CRIT"), "zauber": zauber_prozent(), "abwehr": abwehr_prozent()}}
 
 ## Alles, was der Kampf vom Helden braucht, nach dem BRS (ersetzt aufruf.gd blatt() aus den Heldwerten). [stufe_]: Heldenstufe;
@@ -595,6 +596,7 @@ func kampfblatt(stufe_ := 1, aus := {}, geuebt_ := {}) -> Dictionary:
 		"waffe": {"id": String(aus.get("waffe", "")), "gruppe": gruppe, "grundschaden": int(wd.get("schaden", 0)),
 			"grundwert": wd.get("grundwert"), "art": String(wd.get("art", "nah")), "guete": int(aus.get("guete", 0)), "seltenheit": String(aus.get("seltenheit", "COMMON")),
 			"guete_faktor": float(gf[int(aus.get("guete", 0))]) * float(aus.get("leistung", 1.0))},
+		"zweite": {"guete_faktor": 1.0 if bool(aus.get("zweite_defekt", false)) else float(aus.get("zweite_faktor", 1.0)), "defekt": bool(aus.get("zweite_defekt", false))},     # gezogene Zweitwaffe; defekt: Faustkampf
 		"ruestung": {"art": r_art, "schutzwert": int(ru.get(r_art, {}).get("wert", 0)), "fertigkeit": ru.get(r_art, {}).get("fertigkeit"),
 			"guete_faktor": float(gf[int(aus.get("ruestung_guete", 0))]) * float(aus.get("ruestung_leistung", 1.0))},
 		"schild": schild_, "faehigkeiten": faehig,

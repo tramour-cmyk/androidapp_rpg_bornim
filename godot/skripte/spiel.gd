@@ -908,7 +908,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 		if kampf and kampf.mars:
 			for f in kampf.mars.all:
 				if f != null and f.side == "FOES" and f.monster != null: gegner_stufe = maxi(gegner_stufe, int(load("res://regeln/brs_kampf.gd").gegner(f.monster).get("stufe", 1)))
-		Abnutzung.kampf_beginn(gegner_stufe if probe.is_empty() else 0, zustand.stufe())   # 3.5: fuer das Siegfenster (sieg_zeilen); Probekampf ohne
+		Abnutzung.kampf_beginn(gegner_stufe if probe.is_empty() else 0, zustand.stufe(), kampf.mars.find("hero") if kampf and kampf.mars else null)   # 3.5: fuer das Siegfenster (sieg_zeilen); Probekampf ohne
 		# 1104 (Chef 13.11., 09:09, t281.11): in der Hoehle hat lage kein „platz“ (seit 492 nur im Wald); der Fehler brach kampf_im_wald
 		# ab, nach jedem Hoehlenkampf blieb die Welt unsichtbar (schwarz). Name des Orts ersatzweise
 		Messung.kampf_beginn("%s, %s" % [gegner, String(lage.get("platz", ort))])   # 211.14: Leistung je Kampf am Gerät

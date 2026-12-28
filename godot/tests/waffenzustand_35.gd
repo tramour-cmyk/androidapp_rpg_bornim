@@ -9,6 +9,7 @@ const Mars = preload("res://regeln/mars.gd")
 const BrsKampf = preload("res://regeln/brs_kampf.gd")
 const Wuerfel = preload("res://regeln/wuerfel.gd")
 const Aufruf = preload("res://kampf/aufruf.gd")
+const Kerbe = preload("res://regeln/kerbe.gd")
 
 var fehler := 0
 
@@ -95,6 +96,7 @@ func _init() -> void:
 	pruefe("beschädigt gegen neu: schlechter", Vergleich.von(ohne, kaputt).urteil(), -1)
 	pruefe("neu gegen neu: gleich", Vergleich.von(ohne, stueck(9, "longsword")).zeilen.size(), 0)
 	_kampf()
+	_zweitwaffe()
 	print("WAFFENZUSTAND35 %d Fehler" % fehler)
 	quit(1 if fehler else 0)
 
@@ -133,3 +135,115 @@ func _kampf() -> void:
 	pruefe("Gleichlauf: makellos wie ohne Zustand", voll == _spur(-1.0), true)
 	pruefe("Beschädigt spielt anders", voll != _spur(30.0), true)
 	pruefe("Zustand vom Beginn gilt den ganzen Kampf", _spur(100.0, 30.0) == voll, true)
+
+# ---------------------------------------------------------------- Zweitwaffe (28.12.): Güte, Zustand und Abnutzung wie die Hauptwaffe
+
+## ein Gegner mit viel Leben und ohne Rüstung, sicherer Treffer: was der Held mit der Waffe in der Hand anrichtet; [kerben]: Rechnung der
+## Kerben (Kerbe.held_schlag), sonst die alte (Mars._brs_waffe). [zweit] gezogen über den Waffenwechsel des Kampfes
+func _aufbau(hw: BrsHeld, zieht: bool) -> Mars:
+	var tab := Tabellen.lade()
+	var wolf: Dictionary = {}
+	for m: Variant in tab.monsters:
+		if String(m.id) == "wolf": wolf = (m as Dictionary).duplicate(true)
+	var sheet: Dictionary = Aufruf.blatt(hw, Aufruf.ersatzwaffe(hw))
+	var hero: Variant = Mars.hero_fighter("hero", "PARTY", Vector2i(Mars.FRONT, 0), sheet, 99, sheet.second, {})
+	var foe: Variant = Mars.monster_fighter("g0", Vector2i(0, 0), wolf, 1)
+	var mars := Mars.new([hero], [foe], tab, Wuerfel.new(7), Wuerfel.new(8), 0, false, "NORMAL")
+	mars.brs_einrichten()
+	mars.kerbe = true
+	mars.gk = Kerbe.new(mars)
+	mars.gk._einrichten()
+	if zieht: mars._draw(hero)
+	return mars
+
+func _loese(mars: Mars) -> void:
+	if mars.ebene != null:
+		mars.ebene.mars = null
+		mars.ebene = null
+
+## Schaden über viele Schläge mit fester Saat, Leben jedes Mal wieder voll
+func _wucht(hw: BrsHeld, zieht: bool, kerben: bool) -> int:
+	var mars := _aufbau(hw, zieht)
+	var hero: Variant = mars.all[0]
+	var foe: Variant = mars.all[1]
+	var summe := 0
+	for i in 60:
+		foe.hp = 9999
+		mars.dice = Wuerfel.new(400 + i)
+		if kerben: mars.gk.held_schlag(hero, foe, Kerbe.WAFFE)
+		else: mars._brs_waffe(hero, foe, false, false, null)
+		summe += 9999 - int(foe.hp)
+	_loese(mars)
+	return summe
+
+func _mit_zweiter(haupt: Dictionary, zweit: Variant) -> BrsHeld:
+	var hw := held(-1.0)
+	hw.ausruestung.erase("OFF_HAND")
+	hw.ausruestung["MAIN_HAND"] = haupt
+	hw.zweite = zweit
+	return hw
+
+func _mit_punkten(g: Dictionary, punkte: float) -> Dictionary:
+	g["haltbar"] = punkte
+	return g
+
+func _zweitwaffe() -> void:
+	# dieselbe Waffe einmal als Hauptwaffe, einmal als gezogene Zweitwaffe: gleicher Schaden bei jeder Güte und jedem Zustand
+	for kerben: bool in [true, false]:
+		var art := "Kerben" if kerben else "alt"
+		for guete: int in [0, 1, 2]:
+			var voll := 0
+			for p: float in [100.0, 70.0, 30.0, 0.0]:
+				var name_ := "Zweitwaffe (%s), Güte %d, Punkte %d: " % [art, guete, p]
+				var als_haupt := _wucht(_mit_zweiter(_mit_punkten(stueck(1, "longsword", guete), p), null), false, kerben)
+				var als_zweite := _wucht(_mit_zweiter(stueck(2, "longsword"), _mit_punkten(stueck(1, "longsword", guete), p)), true, kerben)
+				pruefe(name_ + "wie als Hauptwaffe", als_zweite, als_haupt)
+				if p == 100.0: voll = als_zweite
+				else: pruefe(name_ + "schwächer als makellos", als_zweite < voll, true)
+		# Wechsel im Kampf: jede Waffe behält ihren eigenen Faktor, hin und zurück
+		var hw := _mit_zweiter(stueck(1, "longsword", 2), _mit_punkten(stueck(2, "longsword"), 30.0))
+		var mars := _aufbau(hw, false)
+		var hero: Variant = mars.all[0]
+		var foe: Variant = mars.all[1]
+		var reihe: Array = []
+		for i in 3:
+			var summe := 0
+			for j in 40:
+				foe.hp = 9999
+				mars.dice = Wuerfel.new(700 + j)
+				if kerben: mars.gk.held_schlag(hero, foe, Kerbe.WAFFE)
+				else: mars._brs_waffe(hero, foe, false, false, null)
+				summe += 9999 - int(foe.hp)
+			reihe.append(summe)
+			mars._draw(hero)
+		_loese(mars)
+		pruefe("Wechsel (%s): zurück bei der Hauptwaffe wie vorher" % art, reihe[2], reihe[0])
+		pruefe("Wechsel (%s): die beschädigte schlägt schwächer" % art, reihe[1] < reihe[0], true)
+	# Defekt gezogen: Faustkampf, auch für die Parade
+	var kaputt := _mit_zweiter(stueck(1, "longsword"), _mit_punkten(stueck(2, "longsword"), 0.0))
+	var b := BrsKampf.aus_blatt(kaputt.mein_kampfblatt())
+	pruefe("Zweitwaffe defekt: Faustkampf", BrsKampf.waffe_held(b, {"id": "longsword"}, true), "Faustkampf")
+	pruefe("Zweitwaffe defekt: die Hauptwaffe bleibt", BrsKampf.waffe_held(b, {"id": "longsword"}, false), "Einhänder")
+	# Abnutzung: nur wenn mit ihr geschlagen wurde; Siegfenster und Abrechnung gleich
+	for kerben: bool in [true, false]:
+		for fall: Array in [["im Platz gelassen", false, false], ["gezogen, nicht geschlagen", true, false], ["gezogen und geschlagen", true, true]]:
+			var hw := _mit_zweiter(stueck(1, "longsword"), _mit_punkten(stueck(2, "longsword"), 50.0))
+			var mars := _aufbau(hw, bool(fall[1]))
+			Abnutzung.kampf_beginn(2, 2, mars.all[0])
+			if not bool(fall[1]) or bool(fall[2]):     # im Platz gelassen: geschlagen wird mit der Hauptwaffe
+				if kerben: mars.gk.held_schlag(mars.all[0], mars.all[1], Kerbe.WAFFE)
+				else: mars._brs_waffe(mars.all[0], mars.all[1], false, false, null)
+			var name_ := "Abnutzung (%s), %s: " % ["Kerben" if kerben else "alt", fall[0]]
+			var warnt := 1 if bool(fall[2]) else 0
+			pruefe(name_ + "Zeilen im Siegfenster", Abnutzung.sieg_zeilen(hw).size(), warnt)
+			pruefe(name_ + "das Siegfenster ändert nichts", float(hw.zweite["haltbar"]), 50.0)
+			var vor := Abnutzung.punkte(hw.waffe())
+			pruefe(name_ + "Warnungen", Abnutzung.nach_kampf(hw, 2, 2).size(), warnt)
+			var verlust := vor - Abnutzung.punkte(hw.waffe())
+			pruefe(name_ + "die Hauptwaffe nutzt ab wie bisher", verlust > 0.0, true)
+			pruefe(name_ + "Zweitwaffe", 50.0 - float(hw.zweite["haltbar"]), verlust if bool(fall[2]) else 0.0)
+			_loese(mars)
+	Abnutzung.kampf_beginn(0, 1)
+	var ruht := _mit_zweiter(stueck(1, "longsword"), stueck(2, "longsword"))
+	Abnutzung.nach_kampf(ruht, 2, 2)
+	pruefe("neuer Kampf: vom vorigen bleibt nichts", Abnutzung.punkte(ruht.zweite), 100.0)

@@ -51,14 +51,13 @@ static func verlust(g: Dictionary, gegnerstufe: int, heldstufe: int) -> float:
 	var gname := String(GUETE.get(clampi(int(g.get("guete", 0)), -1, 2), "Normal"))
 	return float(d.get("je_kampf", 0)) * stufenfaktor(gegnerstufe, heldstufe) * float(d.get("guete", {}).get(gname, 1.0))
 
-## am Kampfende: alle angelegten Stuecke nutzen ab; Rueckgabe die Warnungen [[Marke, Stueck], …] (Wechsel nach Beschaedigt,
+## am Kampfende: alle angelegten Stuecke nutzen ab, die Zweitwaffe nur, wenn der Held mit ihr geschlagen hat; Rueckgabe die Warnungen [[Marke, Stueck], …] (Wechsel nach Beschaedigt,
 ## unter warnung_unter)
 ## [aendern] false: nur vorausrechnen (Siegfenster), die Stuecke bleiben
 static func nach_kampf(hw: BrsHeld, gegnerstufe: int, heldstufe: int, aendern := true) -> Array:
 	var r: Array = []
 	var unter := float(w().get("warnung_unter", 10))
-	for platz: Variant in hw.ausruestung:
-		var g: Variant = hw.ausruestung[platz]
+	for g: Variant in hw.ausruestung.values() + ([hw.zweite] if zweite_benutzt() else []):
 		if not nutzt_ab(g): continue
 		var alt := punkte(g)
 		var neu := maxf(0.0, alt - verlust(g, gegnerstufe, heldstufe))
@@ -81,9 +80,16 @@ static func warnung(marke: String, g: Dictionary) -> Dictionary:
 static var gegner_stufe := 0
 static var held_stufe := 1
 static var gezeigt := false
+static var _kaempfer: WeakRef = null   # der Held im Kampf (Mars.Fighter), weiss, ob er mit der Zweitwaffe geschlagen hat
 
-## spiel.gd zu Kampfbeginn: Stufe des staerksten Gegners und des Helden fuer diesen Kampf
-static func kampf_beginn(gegnerstufe: int, heldstufe: int) -> void:
+## hat der Held in diesem Kampf mit der Zweitwaffe geschlagen (getroffen oder nicht)?
+static func zweite_benutzt() -> bool:
+	var f: Variant = _kaempfer.get_ref() if _kaempfer != null else null
+	return f != null and bool(f.zweite_benutzt)
+
+## spiel.gd zu Kampfbeginn: Stufe des staerksten Gegners und des Helden fuer diesen Kampf, dazu der Held im Kampf
+static func kampf_beginn(gegnerstufe: int, heldstufe: int, kaempfer: Variant = null) -> void:
+	_kaempfer = weakref(kaempfer) if kaempfer != null else null
 	gegner_stufe = gegnerstufe
 	held_stufe = heldstufe
 	gezeigt = false
