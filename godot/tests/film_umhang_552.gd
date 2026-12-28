@@ -4,7 +4,8 @@ const Mars = preload("res://regeln/mars.gd")
 # Spiel, Hochformat. Der Held (Wachsoldat mit Umhang) geht im Wald an, rennt, wendet, bleibt stehen; dann ein Kampf gegen das Rudel
 # (spiel.kampf_im_wald, Kampfort und Kamera des Spiels), er schlägt zu (Figur.strike, das Ziel hurt, wie kampfort.gd bei einem Angriff).
 # Umgebung: SCHILD=0 ohne Schild (Vorgabe: Startausrüstung, Schild auf dem Rücken), OHNE=1 ohne Umhang (Vergleich), VOLK, G (m/w),
-#   HERKUNFT (Vorgabe Wachsoldat), SCHWERT=1 Langschwert in die Hand, KURZ=1 kurze Fassung,
+#   HERKUNFT (Vorgabe Wachsoldat), SCHWERT=1 Langschwert in die Hand, KURZ=1 kurze Fassung, FREI=1 Hieb ohne Beruhigung (feder.hieb),
+#   SAAT=<n> fester Hieb, LEBEN=<n> Leben des Helden (1: er fällt beim ersten Treffer),
 #   NUR=welt|kampf, GEGNER (Vorgabe RUDEL), UHR (Minuten, Vorgabe 600), BILDER=<ordner>: Einzelbilder an den Marken
 # Zum Schneiden druckt er „FILM552 <Marke> Bild n“ (Bild = Bild des Films).
 # Aufruf im Ordner godot, mit Kaufmodellen:
@@ -47,6 +48,7 @@ func _lauf() -> void:
 	if OS.get_environment("SCHWERT") != "": b.ausruestung["MAIN_HAND"] = {"uid": 9002, "base": "longsword", "rarity": "COMMON", "ilvl": 1, "rolls": []}
 	b.name = spiel.zustand.name
 	b.leben = b.max_leben(); b.mana = b.max_mana()
+	if OS.get_environment("LEBEN") != "": b.leben = int(OS.get_environment("LEBEN"))
 	spiel.werte = b
 	spiel.zustand.aussehen = HeldFigur.vorgabe(hk, g, volk)
 	var w: Dictionary = spiel.figur_wahl()
@@ -93,6 +95,11 @@ func _lauf() -> void:
 			print("FILM552 FEHLER kein Kampf"); quit(1); return
 		while kf.verhuellt: await process_frame
 		var held = kf.figures.get("hero")
+		var hsk := Gebiet.finde(held, "Skeleton3D") as Skeleton3D
+		if OS.get_environment("FREI") != "" and hsk and hsk.has_node("CapeDrape"): hsk.get_node("CapeDrape").hieb = {}   # Vergleich: ohne Beruhigung im Hieb
+		var hap := Gebiet.finde(held, "AnimationPlayer") as AnimationPlayer
+		var saat := int(OS.get_environment("SAAT")) if OS.get_environment("SAAT") != "" else -1
+		var schlaegt := false
 		var hiebe := 0
 		var seit := -1
 		for i in 1200:
@@ -102,6 +109,10 @@ func _lauf() -> void:
 				elif i - seit >= int(kf.RING_MS * kf.ring_faktor / 1000.0 * 30.0): kf._answer_ring(Mars.GOOD)
 			else: seit = -1
 			if kf.mars.outcome != "ONGOING": break
+			if hiebe > 0 and saat >= 0 and not schlaegt:   # SAAT: derselbe Hieb in jedem Lauf (wie tests/umhang_hieb_552.gd)
+				schlaegt = hap != null and String(hap.current_animation).contains("Attack")
+				if schlaegt: print("FILM552 hieb %s Bild %d" % [hap.current_animation, Engine.get_process_frames() - b0])
+				else: seed(saat)
 			if kf.busy or kf.playing or not kf.beats.is_empty(): continue
 			if kf.mars.current().side != "PARTY": continue   # erst wenn der Held am Zug ist
 			if hiebe >= (1 if kurz else 2): break

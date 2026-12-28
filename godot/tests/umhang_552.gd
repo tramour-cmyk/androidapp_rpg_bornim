@@ -439,6 +439,9 @@ func _koerper(volk: Array, g: String, herkunft: String) -> void:
 			var r := await _miss(m, sk, ap, String(e[1]), float(e[2]), tuch, koerper, deckt, innen, saum, waffen)
 			_zeile(k, String(e[0]), r)
 			if String(e[0]) == "Rennen": pruefe(float(r["schwung_cm"]) > 1.0, "%s: das Tuch schwingt im Rennen nicht (%.1f cm)" % [k, r["schwung_cm"]])
+			# die Beruhigung im Hieb (feder.hieb) greift nur dort: im Stehen, Gehen und Rennen schwingt das Tuch ganz frei
+			var halt := float(sk.get_node("CapeDrape").halt)
+			pruefe((halt > 0.0) == (String(e[0]) == "Hieb"), "%s %s: Beruhigung des Hiebs %.2f" % [k, e[0], halt])
 		sk.skeleton_updated.disconnect(_nach_update)
 		_sk = null
 		m.queue_free()

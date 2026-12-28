@@ -76,6 +76,9 @@ static func an(m: Node3D, sk: Skeleton3D, modell: String) -> bool:
 	var fall := Fall.new()
 	fall.name = "CapeDrape"
 	fall.werte = daten().get("fall", {})
+	fall.hieb = (daten().get("feder", {}) as Dictionary).get("hieb", {})
+	fall.steife = float((daten().get("feder", {}) as Dictionary).get("steife", 1.0))
+	fall.radius = float((daten().get("feder", {}) as Dictionary).get("radius", 0.01)) * float(ma.get("gs", 1.0))
 	sk.add_child(fall)
 	sk.add_child(_feder(sk, ma, daten().get("feder", {})))
 	# die Bewegung soll fertig sein, bevor das Tuch rechnet: was später ans Skelett kommt (Tragen, Abwehr, Kampf), steht davor
@@ -212,16 +215,58 @@ static func _farbe(c: Array) -> ImageTexture:
 ## von–bis: bei Sturz und tiefer Beuge nicht). Läuft vor CapeSpring, das von dieser Lage aus schwingt
 class Fall extends SkeletonModifier3D:
 	var werte: Dictionary = {}
+	var hieb: Dictionary = {}      # feder.hieb: im Hieb folgt das Tuch dem Rücken
+	var spieler: AnimationPlayer = null
+	var halt := 0.0                # so weit ist die Feder gerade auf die Steife im Hieb gestellt (0: gar nicht)
+	var steife := 0.0              # feder.steife
+	var radius := 0.0              # Radius der Tuchglieder (feder.radius mal Körpergröße)
+	var _bild := -1
+	var _name := ""
+	var _im_hieb := false
 	func _process_modification() -> void:
 		var sk := get_skeleton()
 		if sk == null: return
 		var b3 := sk.find_bone("spine_03")
 		if b3 < 0: return
+		_beruhige(sk)
 		var d := grad(sk.get_bone_global_pose(b3).basis, sk.get_bone_global_rest(b3).basis, werte)
 		for s: String in Umhang.KETTEN:
 			var i := sk.find_bone("cape_%s_02" % s)
 			if i < 0: continue
 			sk.set_bone_pose_rotation(i, sk.get_bone_rest(i).basis.get_rotation_quaternion() * Quaternion(Vector3.RIGHT, deg_to_rad(d)))
+
+	## Hieb (Bello 28.12.: „Beim Schwerthieb fliegt das Tuch … seitlich nach vorn über den Schwertarm“; Ziel: es „bleibt … hinter den
+	## Schultern und schwingt nur sichtbar mit“). Im Hieb dreht der Brustwirbel in wenigen Bildern um eine Viertelwendung, das frei
+	## schwingende Tuch bleibt dabei im Raum stehen und liegt dann vor der Schulter. Solange eine Bewegung aus feder.hieb.bewegungen
+	## läuft (Namensteile; Stehen, Gehen und Rennen gehören nicht dazu, dort bleibt halt genau 0 und nichts wird angefasst), zieht
+	## die Feder das Tuch stärker in seine Lage am Rücken (feder.hieb.steife statt feder.steife): es wird mitgeführt, schwingt um
+	## den Rest weiter, alle Sperren gelten wie immer. Weil es dabei dichter am Körper bleibt, halten die Glieder mehr Abstand zu
+	## den Sperren (feder.hieb.radius_mal). An der Drehung des Brustwirbels allein ist der Hieb nicht zu erkennen: im
+	## Rennen dreht er so schnell und so weit wie im Hieb (tests/umhang_hieb_552.gd, Kopf)
+	func _beruhige(sk: Skeleton3D) -> void:
+		if hieb.is_empty(): return
+		var bild := Engine.get_process_frames()
+		if bild == _bild: return   # das Gerüst rechnet in manchen Bildern mehrfach (Lagen für die Ebene), die Uhr läuft einmal je Bild
+		_bild = bild
+		if not is_instance_valid(spieler):   # der Kampf gibt der Figur einen eigenen Spieler: der nächste über dem Gerüst
+			spieler = null
+			var n := sk.get_parent()
+			for i in int(hieb.get("spieler_stufen", 0)):
+				if n == null or spieler != null: break
+				spieler = Gebiet.finde(n, "AnimationPlayer") as AnimationPlayer
+				n = n.get_parent()
+		var nm := String(spieler.current_animation) if spieler else ""
+		if nm != _name:
+			_name = nm
+			_im_hieb = (hieb.get("bewegungen", []) as Array).any(func(t: Variant) -> bool: return nm.contains(String(t)))
+		var neu := move_toward(halt, 1.0 if _im_hieb else 0.0, get_process_delta_time() / maxf(0.01, float(hieb.get("an_s" if _im_hieb else "aus_s", 0.1))))
+		if neu == halt: return
+		halt = neu
+		var sp := sk.get_node_or_null("CapeSpring") as SpringBoneSimulator3D
+		if sp == null: return
+		for i in sp.get_setting_count():
+			sp.set_stiffness(i, lerpf(steife, float(hieb.get("steife", steife)), halt))
+			sp.set_radius(i, lerpf(radius, radius * float(hieb.get("radius_mal", 1.0)), halt))
 
 	## Grad, um die das zweite Glied zurückdreht (negativ), aus Lage und Ruhelage des Brustwirbels
 	static func grad(lage: Basis, ruhe: Basis, w: Dictionary) -> float:
