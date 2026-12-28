@@ -2,13 +2,13 @@
 
 Nachschlagen (969, Chef 11.11., 15:49): jede Zahl des Bornimer Rollenspielsystems, mit der das Spiel heute rechnet, je Block die Regel als Satz (`DESIGN-BRS.md`), Formel und Erläuterung, die heutige Zahl und wo sie im Spiel gelesen wird. Aus `tools/sim444/werte.json` mit `python3 tools/regelwerte.py`.
 
-**Stand:** 36 Blöcke; die Seite gehört zu `werte.json` und zum Spielcode desselben Commits (der Bau prüft den Gleichstand mit `--pruefen`).
+**Stand:** 37 Blöcke; die Seite gehört zu `werte.json` und zum Spielcode desselben Commits (der Bau prüft den Gleichstand mit `--pruefen`).
 
 - **Ändern:** nur in `werte.json` auf einem Arbeitszweig (das Spiel liest die Datei, also testet der Chef); im selben Commit das Werkzeug laufen lassen und die Seite mit committen. Wer Einfluss nehmen will, nennt Block und Wert (z. B. `ueben.bedarf_teiler`).
 - **Herkunft** je Block: N = Nachschlagewerk DESIGN-BRS.md, B = LISTE-BESTIARIUM.md 'Werte 2.0', A = Annahme (im Nachschlagewerk ohne Zahl, hier gesetzt, damit gerechnet werden kann).
 - **wirkt in:** Dateien, die den Block lesen und den Schlüssel nennen (Spielcode ohne Tests, dazu die Simulation `tools/sim444`); Pfade unter `godot/`, „Sim.“ = die Simulation `tools/sim444` liest den Wert auch; „–“ heißt: im Code nicht unter diesem Namen gefunden (oft nur Simulation, über eine Hilfsfunktion gelesen oder noch nicht gebaut).
 
-**Blöcke:** [lauf](#lauf), [kerbe](#kerbe), [held](#held), [kampf](#kampf), [proben](#proben), [gegenwirkung](#gegenwirkung), [erfahrung](#erfahrung), [ueben](#ueben), [lehrmeister](#lehrmeister), [waffen](#waffen), [schulen](#schulen), [zauber](#zauber), [handlungen](#handlungen), [ruestungen](#ruestungen), [herkuenfte](#herkuenfte), [arena](#arena), [merkmale](#merkmale), [wirtschaft](#wirtschaft), [fortschritt](#fortschritt), [erschaffung](#erschaffung), [absichten](#absichten), [rast_1046](#rast_1046), [kampftraenke](#kampftraenke), [welt](#welt), [zustaende](#zustaende), [gegenstaende](#gegenstaende), [tragkraft](#tragkraft), [schwierigkeit](#schwierigkeit), [rueckenschild](#rueckenschild), [gang_volk](#gang_volk), [sammeln_haltung](#sammeln_haltung), [absicht_zusatz](#absicht_zusatz), [fx](#fx), [monster](#monster), [kennungen](#kennungen), [monsterregeln](#monsterregeln)
+**Blöcke:** [lauf](#lauf), [kerbe](#kerbe), [held](#held), [kampf](#kampf), [proben](#proben), [gegenwirkung](#gegenwirkung), [erfahrung](#erfahrung), [ueben](#ueben), [lehrmeister](#lehrmeister), [waffen](#waffen), [schulen](#schulen), [zauber](#zauber), [handlungen](#handlungen), [ruestungen](#ruestungen), [herkuenfte](#herkuenfte), [arena](#arena), [merkmale](#merkmale), [wirtschaft](#wirtschaft), [fortschritt](#fortschritt), [erschaffung](#erschaffung), [absichten](#absichten), [rast_1046](#rast_1046), [kampftraenke](#kampftraenke), [welt](#welt), [zustaende](#zustaende), [gegenstaende](#gegenstaende), [tragkraft](#tragkraft), [anzeige](#anzeige), [schwierigkeit](#schwierigkeit), [rueckenschild](#rueckenschild), [gang_volk](#gang_volk), [sammeln_haltung](#sammeln_haltung), [absicht_zusatz](#absicht_zusatz), [fx](#fx), [monster](#monster), [kennungen](#kennungen), [monsterregeln](#monsterregeln)
 
 ## lauf
 
@@ -3200,6 +3200,15 @@ Gelesen in: `regeln/tragkraft.gd`
 | `Stoff` | 1 | – | – |
 | `Erz` | 2 | – | – |
 | `Metall` | 2 | – | – |
+
+## anzeige
+
+- **Herkunft der Zahlen:** Anzeige am Handy, keine Spielregel. schrift_hoechstens: bis zu dieser Schriftgroesse des Handys (Einstellungen, Anzeige) waechst die Schrift des Spiels mit, darueber bleibt sie stehen (Chef im Chat 28.12.: Ja, Deckel ist bei 1,3-fach; davor: man kann jetzt nicht fuer jeden eine Sonderregel einbauen). Gelesen an einer Stelle: skripte/stil.gd schrift_vom_handy
+- **Gelesen von:** `skripte/stil.gd`
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `schrift_hoechstens` | 1,3 | – | `skripte/stil.gd` |
 
 ## schwierigkeit
 

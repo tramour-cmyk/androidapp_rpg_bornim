@@ -48,6 +48,7 @@ schnellstart_1020
 testsperre_622
 export_presets_622
 sicherung_622
+symbol_622
 blutstufe_vorgabe
 untote_506
 kapitelende_537
@@ -121,6 +122,7 @@ angriff_824
 parade_seite_662
 zustaende_870
 masse_498
+schrift_deckel
 tierflucht_591
 kraehen_klang
 nacht_607

@@ -42,9 +42,16 @@ static func _geraet():
 	var sp = tv.applyDimension(2, 16.0, m)   # COMPLEX_UNIT_SP
 	if typeof(dp) != TYPE_FLOAT or typeof(sp) != TYPE_FLOAT or float(dp) <= 0.0: return {}
 	var d := float(dp) / 16.0
-	var g := {"dichte": d, "faktor": clampf(float(sp) / float(dp), 0.85, 2.0), "breite_dp": DisplayServer.screen_get_size().x / d}
+	var g := {"dichte": d, "faktor": schrift_vom_handy(clampf(float(sp) / float(dp), 0.85, 2.0)), "breite_dp": DisplayServer.screen_get_size().x / d}
 	print("SCHRIFT498 ", g)
 	return g
+
+## Deckel der Handyschrift (Chef im Chat 28.12.: „Ja, Deckel ist bei 1,3-fach.“): die Schrift des Spiels wächst mit der des Handys
+## [roh] nur bis zum Wert aus werte.json „anzeige“ „schrift_hoechstens“; fehlt er, bleibt [roh]. Die eine Stelle, an der das Spiel
+## die Schrift des Handys annimmt (_geraet); Tests stellen eine Handyschrift über diese Funktion
+static func schrift_vom_handy(roh: float) -> float:
+	var a: Variant = Brs.lade().get("anzeige", {})
+	return minf(roh, float(a.get("schrift_hoechstens", roh))) if a is Dictionary else roh
 
 static var _schrift: FontFile
 static var _halbfett: FontFile

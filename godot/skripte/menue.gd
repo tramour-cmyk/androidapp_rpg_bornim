@@ -300,7 +300,7 @@ func zustaende_kurz() -> void:
 	for st in zd:   # wie Leiste: Reihenfolge Status.entries, betrunken bis zur Rast
 		if int(z.leiden.get(st, 0)) > 0 or (st == "DRUNK" and z.betrunken()): welche.append(st)
 	if welche.is_empty(): return
-	gruppe("Zustände" if de else "Conditions")   # [870.15.zustaende]
+	gruppe("Zustände" if de else "Afflictions")   # [870.15.zustaende]
 	for st in welche:
 		var r := HBoxContainer.new()
 		r.add_theme_constant_override("separation", int(8 * DP))

@@ -80,7 +80,7 @@ Die Truhe gibt die Waffe zur stärksten Waffenfertigkeit des Helden. Ist eine Ma
 | --- | --- |
 | Einhänder | Klinge von Bornim / Blade of Bornim |
 | Dolche | Flüsterklinge / Whisperblade (Text passt auch zu einem langen Dolch; Grundform entscheidet Jerry, 870.6) |
-| Stumpfe Waffen, Heil- oder Schutzmagie | Morgenröte / Dawnbringer |
+| Stumpfe Waffen, Heil- oder Schutzmagie | Morgenröte / Daybreak |
 | Evokation, Illusion, Beschwörung | Glutstab / Staff of Embers |
 
 Für die übrigen Waffengruppen fünf neue Einzelstücke (Werte, Modell: Jerry, 870.6; ohne sie gibt die Truhe die Waffe der nächststärkeren Fertigkeit mit Stück):
@@ -119,5 +119,5 @@ Gegenwirkung (beim ersten Mal, sichtbar):
 
 Vorher erkannt (Wissen) im Ziel-Tipp und im Bestiarium:
 - `[870.14.wissen]` Verwundbar: %s. Widersteht: %s. / EN: Vulnerable: %s. Resists: %s. (fehlt eins: „–“)
-- `[870.14.wissen.gegen]` (Art mit Gegenwirkung) Vorsicht: %s. / EN: Beware: %s. Kurztexte: Wolf „Feuer vertreibt das Rudel samt Beute und Erfahrung, sobald sein Leitwolf halb tot ist“ / “fire drives off the pack, loot, experience and all, once its leader is half dead” (899, 870c 3 A; 915); Wildschwein „Feuer macht es rasend“ / “fire sends it into a frenzy”; Spinne „Feuer verbrennt die Seide“ / “fire burns the silk”; Riesenegel „Blut lockt ihn“ / “blood draws it”; Wiedergänger „Feuer und Licht halten ihn liegen“ / “fire and light keep it down”; Säureschnecke „Schnitt und Wucht teilen sie“ / “slash and crush split it” (Namen nach 348.12c, Homer 12.11. aus der Fremdprüfung 1057; vorher Blutflügler, Zombie, Ockerschleim „teilen ihn“).
+- `[870.14.wissen.gegen]` (Art mit Gegenwirkung) Vorsicht: %s. / EN: Beware: %s. Kurztexte: Wolf „Feuer vertreibt das Rudel samt Beute und Erfahrung, sobald sein Leitwolf halb tot ist“ / “fire drives off the pack, loot, experience and all, once its leader is half dead” (899, 870c 3 A; 915); Wildschwein „Feuer macht es rasend“ / “fire sends it into a frenzy”; Spinne „Feuer verbrennt die Seide“ / “fire burns the silk”; Riesenegel „Blut lockt ihn“ / “blood draws it”; Wiedergänger „Feuer und Licht halten ihn liegen“ / “fire and sunfire keep it down”; Säureschnecke „Schnitt und Wucht teilen sie“ / “slash and crush split it” (Namen nach 348.12c, Homer 12.11. aus der Fremdprüfung 1057; vorher Blutflügler, Zombie, Ockerschleim „teilen ihn“).
 - `[870.14.wissen.unbekannt]` (nicht erkannt, noch nie bekämpft) Schwächen: unbekannt. / EN: Weaknesses: unknown.
