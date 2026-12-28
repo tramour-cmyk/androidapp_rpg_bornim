@@ -1,0 +1,18 @@
+{
+ "_": "Blumen im Waldkampf (Bello 28.12., 19:00): nicht in Wasser, Büsche und Steine, nicht vor die Startplätze der Gegner, Fleck je Ort anders. Menge, Größe und Farben wie bisher (skripte/grasbausatz.gd). Meter. zelle: Raster der gesperrten Grundfläche; rand: Abstand dazu; niedrig: was im Netz des Walds unter dieser Höhe beginnt, steht am Boden (Kronen nicht); davor: so weit vor Wasser, Büschen, Stämmen und Steinen zur Kamera hin keine Blumen, sonst sieht es aus, als wüchsen sie darin; gasse: vor jedem Gegner zur Kamera hin frei, lang und halb so breit nach jeder Seite; fleck_ab: ab diesem Wert des Musters lagen Blumen (bestimmt nur noch die Menge); fleck: Versatz des Musters je Ort, gewählt nach Messung: im Bild etwa so viel Blumenfläche wie vorher, keine beim Helden.",
+ "zelle": 0.2,
+ "rand": 0.3,
+ "niedrig": 0.9,
+ "davor": 2.4,
+ "gasse_lang": 2.2,
+ "gasse_halb": 0.9,
+ "fleck_ab": 0.62,
+ "fleck": {
+  "lichtung": [8.0, 10.0],
+  "waldrand": [2.0, 14.0],
+  "teich": [18.0, 6.0],
+  "baum": [26.0, 28.0],
+  "felsen": [0.0, 16.0],
+  "steinkreis": [12.0, 14.0]
+ }
+}

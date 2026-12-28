@@ -1025,17 +1025,20 @@ func _grass() -> void:
 		# Büschel daneben (der Bausatz nimmt jede dritte, so 1,5-mal so viele), und in Flecken von einigen Metern Blumenwiese (Bausatz:
 		# dort 30 % Blumen statt 1,5 %), damit sie als Gruppen zu sehen sind statt einzeln verstreut
 		var stellen: Array[Vector3] = []
-		var art := PackedByteArray()
 		var rb := RandomNumberGenerator.new()
 		rb.seed = 806
 		for i in xf.size():
 			var o: Vector3 = xf[i].origin
-			var fleck: bool = sin(o.x * 0.35 + 1.3) * sin(o.z * 0.41 + sin(o.x * 0.2)) > 0.62
 			stellen.append(o)
-			art.append(2 if fleck else 0)
 			if i % 2 == 0:
 				stellen.append(o + Vector3(rb.randf_range(-0.35, 0.35), 0.0, rb.randf_range(-0.35, 0.35)))
-				art.append(2 if fleck else 0)
+		var gegner: Array[Vector2] = []
+		if mars != null:
+			for f in mars.fighters():
+				if f.side == "FOES": gegner.append(Arena.punkt(mars, f))
+		var wiese := Kampfwiese.ordne(platz, _fern_wurzel as Node3D, stellen, gegner, cam_l)
+		stellen = wiese[0]
+		var art: PackedByteArray = wiese[1]
 		kit_gras = GrasBausatz.baue(forest, stellen, art)
 		# Standbild 10.11. (Jerry, vor der Vorlage): ohne unser Gras lag zwischen den Büscheln kahler Boden, und die hellen Spitzen der
 		# Büschel standen wie Stroh im Bild: unser Gras bleibt als Grund, die Spitzen dunkler (Lichtung im Wald, nicht Sommerwiese)
