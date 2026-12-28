@@ -1,19 +1,31 @@
 extends SceneTree
 # Chef 28.12. (Entscheidung C): Krähen sind zu hören: Flügelschlag und Krächzen beim Auffliegen, ab und zu ein ferner Ruf. Krähen
-# der Dorfkarte ohne Kaufmodelle; eine Unterklasse von klang.gd steht als /root/Klang und schreibt mit, was gestartet wird. Rufdateien sind
-# keine nötig: erst ohne (nur Flügel, kein Eintrag „keine Aufnahme“), dann mit Namen crow_caw_1–3 und crow_far_1–3 in der Liste.
+# der Dorfkarte ohne Kaufmodelle; eine Unterklasse von klang.gd steht als /root/Klang und schreibt mit, was gestartet wird, und
+# welche Datei wirklich im Spieler liegt. Erst ohne Rufdateien (nur Flügel, kein Eintrag „keine Aufnahme“), dann mit crow_caw_1–3 und
+# crow_far_1–3: alle sechs sind da (tools/klang/kraehen.py), laden und kommen dran, nie zweimal dieselbe hintereinander.
 # Braucht daten/klang/liste.json. Aufruf im Ordner godot: headless, -s res://tests/kraehen_klang.gd -> „KRAEHENKLANG …“
 
 const HORCHER := """extends "res://klang/klang.gd"
 var gehoert: Array = []
 var ferne: Array = []
+var dateien: Array = []   # Dateinamen, die in einen Spieler kamen, der Reihe nach
 var lage := "KARTE"
 func effekt(id: String, pegel := 0.8, tempo := 1.0, nr := -1) -> void:
 	gehoert.append([id, pegel, tempo, nr])
+	var vorher := _naechster
+	super.effekt(id, pegel, tempo, nr)
+	if _naechster != vorher: dateien.append(_effekte[vorher].stream.resource_path.get_file().get_basename())
 func fern_effekt(id: String, pegel: float, s: float, nr := -1) -> void:
 	ferne.append([id, pegel, s, nr])
+	_fern.stream = null
+	super.fern_effekt(id, pegel, s, nr)
+	if _fern.stream: dateien.append(_fern.stream.resource_path.get_file().get_basename())
 func _lage() -> String: return lage
 """
+
+const RUFE := ["crow_caw_1", "crow_caw_2", "crow_caw_3", "crow_far_1", "crow_far_2", "crow_far_3"]
+const NAH_HOECHST_S := 1.6    # nah: kurzer Schreck (Auftrag 28.12.: höchstens etwa 1,5 s)
+const FERN_HOECHST_S := 4.0   # fern: mit Hall
 
 var fehler := 0
 var kl
@@ -44,8 +56,7 @@ func scheuche(nacht := 0.0) -> Array:
 
 func liste_mit(rufe: bool) -> void:
 	var l: Array = kl.liste["sfx"].filter(func(n): return not String(n).begins_with("crow_"))
-	if rufe:
-		for i in 3: l.append("crow_caw_%d" % (i + 1)); l.append("crow_far_%d" % (i + 1))
+	if rufe: l.append_array(RUFE)
 	kl.liste["sfx"] = l
 
 func _lauf() -> void:
@@ -63,6 +74,11 @@ func _lauf() -> void:
 	var kd: Dictionary = BodenLeben.daten()["c"].get("kraehe_klang", {})
 	pruefe(not kd.is_empty(), "Werte in daten/bodenleben.json")
 	if kd.is_empty(): _ende(); return
+	for n in RUFE:
+		var st: AudioStream = kl._strom("sfx/" + n)
+		var hoechst := NAH_HOECHST_S if n.begins_with("crow_caw") else FERN_HOECHST_S
+		pruefe(kl.liste.get("sfx", []).has(n) and st != null and st.get_length() > 0.3 and st.get_length() <= hoechst, "%s ist da (%.2f s)" % [n, st.get_length() if st else 0.0])
+	kl.effekte_an = true   # Einstellung des Rechners zählt hier nicht (wird nicht gespeichert)
 	b.set_process(false); kl.set_process(false)   # nur der Test bewegt Krähen und Uhr
 	kl._held = held; kl._ort_k = 1.0
 	held.global_position = b.kraehen[0]["heim"] + Vector3(0.6, 0.0, 0.0)
@@ -74,19 +90,22 @@ func _lauf() -> void:
 	pruefe(von("bird_flap").size() == n and kl.gehoert.size() == n, "ohne Rufdateien je Krähe ein Flügelschlag, sonst nichts (%s)" % [kl.gehoert])
 	pruefe(r[0] == 1, "der erste Flügelschlag gleich, die übrigen versetzt (%d sofort)" % r[0])
 	pruefe(von("bird_flap").all(func(g): return g[1] > 0.0), "Flügel hörbar")
+	kl.dateien.clear()
 	# nie zweimal dieselbe Aufnahme, auch über mehrere Schwärme; Rufe spielen von selbst mit
 	liste_mit(true)
 	var letzte := {}
 	var doppelt := 0
 	var rufe := 0
 	var gewaehlt := {}
-	for i in 6:
+	var schwaerme := 0
+	while schwaerme < 6 or (schwaerme < 20 and _menge("crow_caw").size() < 3):   # Zufall: meist reichen 6
+		schwaerme += 1
 		b.zeit += 60.0
 		await scheuche()
 		if von("crow_caw").is_empty(): rufe -= 100
 		rufe += von("crow_caw").size()
 		for g in kl.gehoert: gewaehlt["%s_%d" % [g[0], g[3] + 1]] = true
-	pruefe(rufe >= 6, "mit Rufdateien krächzt jeder Schwarm (%d Rufe bei 6)" % rufe)
+	pruefe(rufe >= schwaerme, "mit Rufdateien krächzt jeder Schwarm (%d Rufe bei %d)" % [rufe, schwaerme])
 	pruefe(not gewaehlt.has("crow_caw_0") and not gewaehlt.has("bird_flap_0"), "Aufnahme bestimmt, nicht gewürfelt (%s)" % [gewaehlt.keys()])
 	for id in ["bird_flap", "crow_caw", "crow_far"]:
 		var menge := {}
@@ -96,6 +115,7 @@ func _lauf() -> void:
 			letzte[id] = nr; menge[nr] = true
 		pruefe(menge.size() == 3 and not menge.has(-1), "%s: alle drei Aufnahmen kommen dran" % id)
 	pruefe(doppelt == 0, "nie zweimal dieselbe Aufnahme hintereinander (%d)" % doppelt)
+	_dateien("crow_caw", "beim Auffliegen")
 	# leiser mit Abstand
 	kl.gehoert.clear()
 	var wo: Vector3 = held.global_position
@@ -112,9 +132,11 @@ func _lauf() -> void:
 	# ferner Ruf
 	var f: Dictionary = kd["fern"]
 	var lang: float = float(f["pause_s"][1]) * 20.0
+	kl.dateien.clear()
 	pruefe(_fern(lang, 0.0) > 5, "ferner Ruf ab und zu (%d in %.0f s)" % [kl.ferne.size(), lang])
 	pruefe(kl.ferne.size() <= lang / float(f["pause_s"][0]) + 1.0, "selten")
 	pruefe(kl.ferne.all(func(g): return g[0] == "crow_far" and g[1] > 0.0 and g[3] >= 0 and absf(g[2]) > 0.0), "von einer Seite, bestimmte Aufnahme")
+	_dateien("crow_far", "in der Ferne")
 	var hinter := 0
 	for i in range(1, kl.ferne.size()): if kl.ferne[i][3] == kl.ferne[i - 1][3]: hinter += 1
 	pruefe(hinter == 0, "ferne Rufe nie zweimal gleich hintereinander")
@@ -134,6 +156,19 @@ func _lauf() -> void:
 	pruefe(_fern(lang, 0.0) == 0, "ohne Krähen kein ferner Ruf")
 	b.kraehen = alle
 	_ende()
+
+func _menge(id: String) -> Dictionary:
+	var m := {}
+	for n in kl.dateien: if String(n).begins_with(id + "_"): m[n] = true
+	return m
+
+## alle drei Dateien von [id] kamen wirklich in einen Spieler, nie dieselbe zweimal hintereinander
+func _dateien(id: String, wo: String) -> void:
+	var d: Array = kl.dateien.filter(func(n): return String(n).begins_with(id + "_"))
+	var doppelt := 0
+	for i in d.size():
+		if i > 0 and d[i] == d[i - 1]: doppelt += 1
+	pruefe(_menge(id).size() == 3 and doppelt == 0, "%s: alle drei Dateien gespielt, nie zweimal gleich (%d Rufe, %d doppelt)" % [wo, d.size(), doppelt])
 
 func _fern(dauer: float, nacht: float) -> int:
 	kl.ferne.clear()
