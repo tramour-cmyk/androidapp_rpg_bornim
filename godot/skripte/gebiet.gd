@@ -410,7 +410,7 @@ static func fels(m: ShaderMaterial, teil: String) -> void:
 	m.shader = _fels[teil]
 	for k in tx: m.set_shader_parameter(k, load("res://addons/reeboo_surfaces/textures/%s.png" % tx[k]))
 	var d: Dictionary = _fels_daten[teil]
-	for k in d: m.set_shader_parameter(k, Color(d[k][0], d[k][1], d[k][2]) if d[k] is Array else d[k])
+	for k in d: m.set_shader_parameter(k, d[k] if not d[k] is Array else (Vector2(d[k][0], d[k][1]) if d[k].size() == 2 else Color(d[k][0], d[k][1], d[k][2])))
 
 static func toon_mark(k: int) -> Shader:
 	if toon == null: toon = load("res://shader/toon.gdshader")

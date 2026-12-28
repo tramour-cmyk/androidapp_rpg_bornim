@@ -85,17 +85,18 @@ void fragment() {
 	if (loch > 0.5 && !IN_SHADOW_PASS) discard;
 #endif
 	if (weg > 0.0 && fract(sin(dot(floor(FRAGCOORD.xy), vec2(12.9898, 78.233))) * 43758.5453) < weg) discard;
+#if defined(FELS) && !defined(FELS_BODEN)
+	vec4 t = textureLod(tex, UV, 20.0);     // letzte Mipstufe: vom gemalten Mauerbild nur der Farbton
+#else
 	vec4 t = texture(tex, UV);
-	if (schnitt > 0.0 && t.a < schnitt) discard;
-#ifdef FELS
-	t.rgb = mix(textureLod(tex, UV, 20.0).rgb, t.rgb, fels_bild);     // letzte Mipstufe: Mittel des Bilds
 #endif
+	if (schnitt > 0.0 && t.a < schnitt) discard;
 	ALBEDO = t.rgb * eckfarbe(COLOR.rgb);
 	// 1141 (Probebild 13.11.: gespiegelte Tote aus 596 fast schwarz): der Renderer Compatibility hält bei gespiegeltem Modell (scale.z < 0)
 	// die Vorderseiten für Rückseiten und dreht ihre Normale nach innen; dann zeigt sie von der Kamera weg und wird zurückgedreht
 	if (determinant(mat3(MODEL_MATRIX)) < 0.0 && dot(NORMAL, VIEW) < 0.0) NORMAL = -NORMAL;
 #ifdef FELS
-	fels_kampf(ALBEDO, NORMAL, wpos, VIEW_MATRIX, INV_VIEW_MATRIX);
+	fels_kampf(ALBEDO, NORMAL, wpos, 1.0 - COLOR.a, VIEW_MATRIX, INV_VIEW_MATRIX);
 #endif
 	v_glatt = NORMAL;
 	if (relief_tiefe > 0.0) {

@@ -111,6 +111,7 @@ func _netz_umbauen() -> void:
 			rest = zw
 		if stoff == "feldstein" and ort.has("wand_offen"): _oeffne(a, ort["wand_offen"])
 		if a[Mesh.ARRAY_INDEX].is_empty(): continue
+		if stoff == "feldstein": _kleine_stuecke(a, allg["klein_bis_m"])
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 		am.surface_set_material(am.get_surface_count() - 1, netz.mesh.surface_get_material(i))
 		var m := netz.get_active_material(i)
@@ -126,6 +127,36 @@ func _netz_umbauen() -> void:
 	if ort.has("draussen_ton"):
 		for d: MeshInstance3D in kf.forest.find_children("Draussen*", "MeshInstance3D", true, false):
 			for i in d.mesh.get_surface_count(): d.set_surface_override_material(i, _getoent(d.get_active_material(i), _c(ort["draussen_ton"])))
+
+## Kleine, frei stehende Stücke (Brocken, Steine am Feuer) an Eckfarbe Alpha 0 erkennbar: Fels mit kleinerem Muster (fels.gdshaderinc)
+static func _kleine_stuecke(a: Array, bis: float) -> void:
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var gleich := {}     # Lage → erste Ecke dort: an harten Kanten steht jede Ecke mehrfach im Netz
+	var zu := PackedInt32Array()
+	zu.resize(v.size())
+	for i in v.size():
+		var p := v[i].snappedf(0.001)
+		if not gleich.has(p): gleich[p] = i
+		zu[i] = gleich[p]
+	for d in range(0, ix.size(), 3):
+		var w := _wurzel(zu, ix[d])
+		zu[_wurzel(zu, ix[d + 1])] = w
+		zu[_wurzel(zu, ix[d + 2])] = w
+	var kasten := {}
+	for i in ix:
+		var w := _wurzel(zu, i)
+		kasten[w] = (kasten[w] as AABB).expand(v[i]) if kasten.has(w) else AABB(v[i], Vector3.ZERO)
+	var farbe: PackedColorArray = a[Mesh.ARRAY_COLOR]
+	for i in ix:
+		if (kasten[_wurzel(zu, i)] as AABB).get_longest_axis_size() <= bis: farbe[i].a = 0.0
+	a[Mesh.ARRAY_COLOR] = farbe
+
+static func _wurzel(zu: PackedInt32Array, i: int) -> int:
+	while zu[i] != i:
+		zu[i] = zu[zu[i]]     # Weg verkürzen
+		i = zu[i]
+	return i
 
 ## Felswand zwischen Kamera und Kämpfern (Stollen: sie verdeckte den dritten Gegner): Dreiecke ganz im Quader fallen weg, unten bleibt sie stehen
 func _oeffne(a: Array, quader: Dictionary) -> void:
@@ -205,6 +236,7 @@ func _schneide(s: Dictionary) -> Array:
 		if not stoff in allg["stoffe"][s["art"]]: continue
 		var a := _teil(n.mesh, i, s, stoff, true)
 		if a[Mesh.ARRAY_INDEX].is_empty(): continue
+		if stoff == "feldstein": _kleine_stuecke(a, allg["klein_bis_m"])
 		var am := ArrayMesh.new()
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 		aus.append([stoff, am, n.get_active_material(i)])
