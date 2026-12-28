@@ -137,6 +137,12 @@ func _draw() -> void:
 			zug.call(AktionsKnopf.bogen(Vector2(11, 14), Vector2(10.6, 10.5), Vector2(12, 8)))
 			zug.call(AktionsKnopf.blatt(Vector2(11.2, 10.8), Vector2(16.2, 6.8), 0.34))
 			zug.call(AktionsKnopf.blatt(Vector2(10.9, 11.8), Vector2(7, 8.2), 0.34), false, duenn)
+		"SNEAK":
+			# Schleichen: eine geduckte Gestalt, der Kopf vorn, ein Bein weit zurueck
+			draw_arc(P.call(16.6, 6.2), 2.5 * u, 0, TAU, 24, c, dick, true)
+			zug.call([Vector2(14, 8.6), Vector2(9.5, 9.6), Vector2(5.8, 13.6), Vector2(12.6, 14.2), Vector2(12, 20.5), Vector2(15.4, 20.5)])
+			zug.call([Vector2(5.8, 13.6), Vector2(7.6, 18), Vector2(2.6, 20.5)])
+			zug.call([Vector2(12.6, 9.4), Vector2(15.2, 13), Vector2(18.8, 12.4)])
 		"RUN":
 			AktionsKnopf.stiefel(self, o, u, c)
 

@@ -2584,10 +2584,10 @@ Gelesen in: Sim.
 | `volk_max` | 9 | E 78: das Volk hebt bis 9; 933 A (Chef 11.11., 13:07): senkt bis 2 (vorher nie unter 3) | `regeln/brs_held.gd` |
 | `volk_min` | 2 | – | `regeln/brs_held.gd` |
 | `wanderer_fertigkeiten` | 2 | – | `regeln/brs_held.gd` |
-| `nicht_waehlbar` | Bergbau, Illusion, Beschwörung, Wurfwaffen, Schleichen, Schlösser knacken, Fallen entschärfen, Tiere beruhigen, Angeln, Jagd, Schmieden, Schneidern, Runenkunde | Chef 28.12.2026, 15:29: Ja zu „Soll alles, was noch nichts bewirkt, bis dahin grau und nicht wählbar sein?“: alle Fertigkeiten aus „ohne_wirkung“, sichtbar, wieder wählbar, sobald sie wirken; gilt nur für die eigene Wahl, nicht für die feste Ausstattung der Herkünfte und nicht für Spielstände. Vorher 984.1 (Chef 11.11., 20:12 „984 A“): Illusion und Beschwörung in Kapitel 1 nicht zur Wahl wie Bergbau (461c) | `regeln/brs_held.gd` |
+| `nicht_waehlbar` | Bergbau, Illusion, Beschwörung, Wurfwaffen, Schlösser knacken, Fallen entschärfen, Tiere beruhigen, Angeln, Jagd, Schmieden, Schneidern, Runenkunde | Chef 28.12.2026, 15:29: Ja zu „Soll alles, was noch nichts bewirkt, bis dahin grau und nicht wählbar sein?“: alle Fertigkeiten aus „ohne_wirkung“, sichtbar, wieder wählbar, sobald sie wirken; gilt nur für die eigene Wahl, nicht für die feste Ausstattung der Herkünfte und nicht für Spielstände. Vorher 984.1 (Chef 11.11., 20:12 „984 A“): Illusion und Beschwörung in Kapitel 1 nicht zur Wahl wie Bergbau (461c) | `regeln/brs_held.gd` |
 | `im_menue_verborgen` | Bergbau, Illusion, Beschwörung | Was das Heldenmenü (Reiter „Fertigkeiten“) unter den ungeübten nicht nennt; Stand vor dem 28.12., als es dafür „nicht_waehlbar“ las | `skripte/menue.gd` |
 | `verborgen` | Bergbau | 461c: Bergbau zeigt sich erst ab Kapitel 2; die übrigen nicht wählbaren stehen bei der Erschaffung matt da (984.1, Fund t278.38) | `regeln/brs_held.gd` |
-| `ohne_wirkung` | Hügelvolk, Wurfwaffen, Schleichen, Schlösser knacken, Fallen entschärfen, Illusion, Beschwörung, Tiere beruhigen, Bergbau, Angeln, Jagd, Schmieden, Schneidern, Runenkunde | Release-Plan Block C (Chef 28.12.2026, 15:29: grau und nicht wählbar, bis es wirkt, siehe „nicht_waehlbar“): was in Kapitel 1 nichts bewirkt und in der Erschaffung den Satz [954.1.spaeter] trägt; vorher im Code (erschaffung_brs.gd OHNE_WIRKUNG). Am Code belegt 24.12.: keine Stelle liest den Wert dieser Fertigkeiten, zu Wurfwaffen gehört keine Waffe, Illusion und Beschwörung haben keinen Zauber. Aus der alten Liste entfallen, weil sie wirken: Überreden (Probe bei Pim), Einschüchtern (Späher verjagen), Heilkunde (Verband), Spähen (Gegner lesen). Neu: Bergbau | `skripte/erschaffung_brs.gd` |
+| `ohne_wirkung` | Hügelvolk, Wurfwaffen, Schlösser knacken, Fallen entschärfen, Illusion, Beschwörung, Tiere beruhigen, Bergbau, Angeln, Jagd, Schmieden, Schneidern, Runenkunde | Release-Plan Block C (Chef 28.12.2026, 15:29: grau und nicht wählbar, bis es wirkt, siehe „nicht_waehlbar“): was in Kapitel 1 nichts bewirkt und in der Erschaffung den Satz [954.1.spaeter] trägt; vorher im Code (erschaffung_brs.gd OHNE_WIRKUNG). Am Code belegt 24.12.: keine Stelle liest den Wert dieser Fertigkeiten, zu Wurfwaffen gehört keine Waffe, Illusion und Beschwörung haben keinen Zauber. Aus der alten Liste entfallen, weil sie wirken: Überreden (Probe bei Pim), Einschüchtern (Späher verjagen), Heilkunde (Verband), Spähen (Gegner lesen). Neu: Bergbau. Schleichen wirkt seit dem 28.12. (welt „schleichen“) | `skripte/erschaffung_brs.gd` |
 
 ### erschaffung.voelker
 
@@ -2853,6 +2853,34 @@ Gelesen in: `regeln/brs_held.gd`
 | `Schmiedelehrling` | quarterstaff, smith_shirt, wraps, leggings | – | Sim. |
 | `Herumtreiber` | dagger, leather, gloves, boots | – | – |
 | `Wanderer` | shortsword, wayfarer_shirt, wraps, leggings | – | `regeln/brs_held.gd` |
+
+### welt.schleichen
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `tempo` | 0,6 | – | – |
+| `ducken_ab` | 1,2 | – | – |
+| `vorn` | 0,75 | – | – |
+| `seite` | 0,5 | – | – |
+| `hinten` | 0,22 | – | – |
+| `vorn_grad` | 60 | – | – |
+| `hinten_grad` | 120 | – | – |
+| `je_fertigkeit` | 0,006 | – | – |
+| `still` | 0,55 | – | – |
+| `vorn_eile` | 2 | – | – |
+| `verdacht_ms` | 900 | – | – |
+| `verdacht_je_fertigkeit_ms` | 15 | – | – |
+| `vergessen` | 0,5 | – | – |
+| `herzschlag_ms` | 950 | – | – |
+| `herzschlag_pegel` | 0,8 | – | – |
+| `uebung` | 3 | – | Sim. |
+| `wachsam` | dire_wolf, bugbear, hobgoblin_captain | – | – |
+
+- **liesmich:** A, Vorschlag Schleichen (Chef 28.12., 15:46), Abnahme offen: geduckt geht der Held mit tempo mal Gehen; aus dem Rennen duckt er sich erst, wenn er hoechstens ducken_ab mal so schnell ist. weit: Voelker mit kurzen Beinen schwingen den Oberschenkel so viel weiter (weniger Schritte). Ein Gegner sieht ihn aus bemerken_felder (nach Gewandtheit, Leuchtfunke wie immer; ein Lauerer aus 2) mal vorn, seite oder hinten, je nach Winkel zu seinem Blick (vorn bis vorn_grad, hinten ab hinten_grad), mal 1 - je_fertigkeit x Schleichen, im Stehen mal still. Sieht er ihn, horcht er erst auf: er bleibt stehen, dreht sich hin, das Herz schlaegt (herzschlag_ms, herzschlag_pegel). Erst nach verdacht_ms + verdacht_je_fertigkeit_ms x Schleichen jagt er, von vorn vorn_eile mal so schnell; sieht er ihn solange nicht, vergisst er mit vergessen mal so schnell. Wer angreift, bevor er gejagt wird, beginnt den Kampf. wachsam: Bosse, die nur wie bisher bemerken und sich nicht ueberraschen lassen. uebung: Benutzungen, die ein gelungenes Anschleichen nach dem Sieg zaehlt
+
+| Eintrag | DWARF | HALFLING |
+|---|---|---|
+| weit | 1,35 | 1,3 |
 
 ## zustaende
 

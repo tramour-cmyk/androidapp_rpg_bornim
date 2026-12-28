@@ -604,6 +604,7 @@ static func _bewegungen_bau(m: Node3D, sk: Skeleton3D, art: String, waffen_renne
 			an.set_meta("sammel_k", ks)
 		if weit != 1.0 and n != SCHLEICH_GANG and (n == "Gehen" or n == "Rennen" or n.begins_with("Gehen_") or n.begins_with("Rennen_") or n in RICHTUNG_NEU):
 			schritt_weiten(an, sk, im_raum(m, sk), weit)
+		if n == SCHLEICH_GANG and schleich_weit(m) != 1.0: schritt_weiten(an, sk, im_raum(m, sk), schleich_weit(m))
 		if n == "Gehen" or n == "Rennen" or n.begins_with("Gehen_") or n.begins_with("Rennen_"):   # 416.4: Tritte fuer Held.wechsel
 			var key := n + "|" + (art if n == "Rennen" or mix else "") + ("|A" if mix else "") + ("|GA" if gmix else "")
 			if not tritt_cache.has(key): tritt_cache[key] = tritte(quelle, bew_sk, bew_raum)
@@ -851,6 +852,11 @@ static func mh_teil(base: String, g: String) -> String:
 	var t := String(MH_GEGENSTAND.get(base, ""))
 	if mh_fehlt or t == "" or not MH_SCHRANK.has(t) or not ResourceLoader.exists(String(MH_SCHRANK[t]["datei"]) % g): return ""
 	return t
+
+## Kurze Beine schleichen mit laengerem Schritt statt doppelt so vielen (Bello 28.12.): werte.json „schleichen“ „weit“ je Volk
+static func schleich_weit(m: Node3D) -> float:
+	var tr: Dictionary = lade_info().get("trachten", {}).get(String(m.get_meta("tracht", "")), {})
+	return float(BrsHeld.welt()["schleichen"]["weit"].get(String(tr.get("volk", "")), 1.0))
 
 ## Unter einer Robe fehlen die Beine (kleide: Leib_UNTERSCHENKEL aus); geduckt reicht der Rock nicht bis zum hinteren Fuss, der Stiefel
 ## schwebte, und Knie und Hosen staechen durch den Stoff. Solange der Held schleicht, zeigt die Figur darum nur das Bein bis knapp unter

@@ -74,9 +74,13 @@ var alarm_bis := 0
 var jagt := false
 var heimweg := false
 var ruhig_bis := 0
+var verdacht := 0.0               # schleichen.gd: 0 ahnt nichts, 1 hat den schleichenden Helden bemerkt
+var stutzt := false               # sieht ihn gerade
+var herz_ab := 0
 
 var figur: Node3D
 var ausruf: Label3D
+const AUSRUF_ROT := Color(0.85, 0.12, 0.08)       # Gegner rot (DESIGN-STIL Oberflaeche)
 var karte: Karte
 var gedreht := 0.0
 var tritt_dreht := false          # 2199: eine Wende auf der Stelle tritt bis zum Ziel
@@ -155,7 +159,7 @@ func _ready() -> void:
 	ausruf.text = "!"
 	ausruf.font_size = 96
 	ausruf.outline_size = 18
-	ausruf.modulate = Color(0.85, 0.12, 0.08)       # Gegner rot (DESIGN-STIL Oberflaeche)
+	ausruf.modulate = AUSRUF_ROT
 	ausruf.outline_modulate = Color(0, 0, 0)
 	ausruf.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	ausruf.no_depth_test = true
@@ -224,6 +228,16 @@ func gang_takt(jetzt: int, frei: Callable) -> void:
 		von = kachel
 		bewegt_ms = jetzt - schritt_ms - 1
 		gang = null
+
+## Schleichen: das Zeichen „!“, blass und mit dem Verdacht kräftiger; rot erst, wenn er ihn jagt (alarm_bis)
+func zeige_verdacht(jetzt: int) -> void:
+	if jetzt < alarm_bis or not stutzt:
+		ausruf.modulate = AUSRUF_ROT
+		ausruf.outline_modulate.a = 1.0
+		return
+	ausruf.visible = true
+	ausruf.modulate = Color(Stil.TEXT, 0.45 + 0.55 * verdacht)
+	ausruf.outline_modulate.a = ausruf.modulate.a
 
 ## 744: hört auf zu verweilen (Jagd, Flucht, Heimweg); ein laufender Gang endet weich auf der nächsten Kachel
 func auf(jetzt: int) -> void:

@@ -21,7 +21,6 @@ var renn_w := 0.0
 var schleicht := false
 var gang_s := 0.0                      # m/s ohne Gleiten von HeldFigur.SCHLEICH_GANG (0: ohne die Bewegung)
 const SCHLEICH_STAND := ["Stehen_Schleichen", "Stehen_Schleichen_R"]   # linker, rechter Fuß vorn
-const SCHLEICH_AB := 1.2               # so schnell gegen das Gehen darf er höchstens noch sein, bevor er sich aus dem Rennen duckt
 
 ## der geduckte Stand, in dem die Füße dem laufenden Schritt am nächsten sind
 func _schleich_stand() -> String:
@@ -635,7 +634,7 @@ func _process(dt: float) -> void:
 			elif not moving: want = "Stehen_Fackel" if anim.has_animation("Stehen_Fackel") else "Stehen"   # Fackel bleibt in der Hand
 		var v := ((renn_w if rennt else gang_w) if mit else (renn if rennt else gang))
 		# geduckt; Waffe und Fackel bleiben in der Hand (tragen.gd, richte_fackel); aus dem Rennen erst langsamer werden
-		var duckt := schleicht and gang_s > 0.01 and (not moving or tempo <= geh_t * SCHLEICH_AB or cur == HeldFigur.SCHLEICH_GANG)
+		var duckt := schleicht and gang_s > 0.01 and (not moving or tempo <= geh_t * float(BrsHeld.welt()["schleichen"]["ducken_ab"]) or cur == HeldFigur.SCHLEICH_GANG)
 		if duckt:
 			want = HeldFigur.SCHLEICH_GANG if moving else _schleich_stand()
 			v = gang_s
