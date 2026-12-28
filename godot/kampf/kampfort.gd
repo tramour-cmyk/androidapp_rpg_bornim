@@ -420,6 +420,7 @@ func _setup_world() -> void:
 	add_child(sun)
 	if ort == "hoehle":
 		_build_cave()
+		Hoehlenlicht.baue(self, env, sun)     # Chef 28.12., 16:17: Licht nur aus sichtbaren Quellen (daten/hoehlenlicht.json)
 	else:
 		_build_forest()
 	cam = Camera3D.new()

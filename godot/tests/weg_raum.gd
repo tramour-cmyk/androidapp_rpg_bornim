@@ -7,6 +7,8 @@
 #     er bleibt (R3), auch in den Regeln (mars.gd _fort).
 #  4. Daten (regeln/kampforte.json): jeder Kampfort (kampfort.gd PLAETZE, HOEHLENPLAETZE) hat Rand im Rechteck rand_m, Ausgänge,
 #     Hindernisse im Feld; alle Startplätze frei; von jedem Startplatz ein Weg hinaus und zu jedem Startplatz der anderen Seite.
+#  5. Requisiten des Höhlenlichts (daten/hoehlenlicht.json, Chef 28.12., 16:17): Feuer, Stein, Kisten, Pfosten und Standfackel im Feld
+#     sind Hindernisse: kein Weg führt hindurch, um jedes führt ein Weg herum, und kein Startplatz verschiebt sich ihretwegen.
 # Gegenprobe: WEG_GEGENPROBE=1 stellt in Fall 2 die Wegsuche ab (Regel gebrochen), der Test muss rot sein.
 # Run: godot --headless --path godot -s res://tests/weg_raum.gd   (Exit 0 = alles gut)
 extends SceneTree
@@ -33,6 +35,7 @@ func _initialize() -> void:
 	_regeln()
 	_arten()
 	_daten()
+	_requisiten()
 	print("WEGRAUM %d gut, %d falsch" % [gut, fehler])
 	quit(1 if fehler > 0 else 0)
 
@@ -456,3 +459,70 @@ func _daten() -> void:
 		ok("Daten " + kennung, mangel.is_empty(), "Rand %d Ecken, %d Ausgänge, %d Hindernisse; %s" % [e.rand.size(), e.ausgaenge.size(), e.hindernisse.size(),
 			("alle Startplätze mit Weg hinaus und zueinander; in der Kulisse, darum gerückt: %s" % (", ".join(gerueckt) if not gerueckt.is_empty() else "keiner")) if mangel.is_empty() else "; ".join(mangel)])
 	ok("Daten Hindernisse im Feld", im_feld >= 3, "%d Hindernisse stehen im Feld (Chef 13.12., 11:51: „Hindernisse oder Objekte sich in der Arena befinden“)" % im_feld)
+
+
+# ---------------------------------------------------------------- 5. Requisiten des Höhlenlichts
+const FREI_ART := ["pilz", "wandfackel"]     # sperrt nicht (Bodenlicht) oder hängt an der Wand
+const DAVOR_M := 2.2     # so weit vor und hinter der Requisite beginnt und endet der Probeweg
+
+func _requisiten() -> void:
+	var start: Dictionary = Arena.w()["start_je_platz"]
+	var orte: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/hoehlenlicht.json"))["orte"]
+	for platz: String in orte:
+		var kennung := "hoehle:" + platz
+		var mangel := PackedStringArray()
+		var dinge := 0
+		var wege := 0
+		for s: Dictionary in orte[platz]["stuecke"]:
+			if s["art"] in FREI_ART:
+				continue
+			dinge += 1
+			var p := Vector2(float(s["pos"][0]), float(s["pos"][2]))
+			for modell: String in [HELD, "Wolf"]:
+				for i in 8:
+					var e := Ebene.new(1)
+					e.ort_setzen(kennung)
+					var weit := Vector2.from_angle(TAU * i / 8.0) * DAVOR_M
+					var f := e.neu("probe", "PARTY", modell, p + weit)
+					var ziel := p - weit
+					if not (_steht_frei(e, f, f.p) and _steht_frei(e, f, ziel)):
+						continue     # Wand oder anderes Hindernis: von hier geht niemand los
+					wege += 1
+					var weg := e.weg_zum(f, ziel)
+					if weg.is_empty():
+						mangel.append("%s: %s kommt aus Richtung %d nicht herum" % [s["art"], modell, i * 45])
+					var a := f.p
+					for q: Vector2 in weg:
+						if Geometry2D.get_closest_point_to_segment(p, a, q).distance_to(p) < e.breite(f) - EPS:
+							mangel.append("%s: Weg von %s aus Richtung %d führt hindurch" % [s["art"], modell, i * 45])
+						a = q
+		# jeder Startplatz liegt mit den Requisiten genau dort, wo er ohne sie läge
+		var mitte := Vector2(float(start["PARTY:vorn:allein"][0]), float(start["PARTY:vorn:allein"][1]))
+		for stelle: String in start:
+			if not start[stelle] is Array:
+				continue
+			var q := Vector2(float(start[stelle][0]), float(start[stelle][1]))
+			var plaetze := []
+			for mit: bool in [true, false]:
+				var e := Ebene.new(1)
+				e.ort_setzen(kennung)
+				if not mit:
+					e.hindernisse = e.hindernisse.filter(func(h: Dictionary) -> bool: return not _ist_requisite(e, h, orte[platz]["stuecke"]))
+				var gruppe := stelle.begins_with("PARTY")
+				plaetze.append(e.freier_platz(e.neu(stelle, stelle.get_slice(":", 0), HELD if gruppe else "Wolf", q, 0.0 if gruppe else (mitte - q).angle())))
+			if (plaetze[0] as Vector2).distance_to(plaetze[1]) > EPS:
+				mangel.append("Startplatz %s rückt um %.1f m" % [stelle, (plaetze[0] as Vector2).distance_to(plaetze[1])])
+		ok("Requisiten " + kennung, mangel.is_empty() and (dinge == 0 or wege > 0), "%d im Feld, %d Probewege, keiner hindurch" % [dinge, wege] if mangel.is_empty() else "; ".join(mangel))
+
+
+func _steht_frei(e: Ebene, f: Ebene.Figur, q: Vector2) -> bool:
+	var k := e.kapsel_bei(f, q, 0.0)
+	return e.im_rand(k) and e.frei_fuer(f, k)
+
+
+func _ist_requisite(e: Ebene, h: Dictionary, stuecke: Array) -> bool:
+	for s: Dictionary in stuecke:
+		var p := Vector2(float(s["pos"][0]), float(s["pos"][2]))
+		if not s["art"] in FREI_ART and e._hindernis_abstand([p, p, EPS], h) < 0.0:
+			return true
+	return false
