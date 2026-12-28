@@ -3679,16 +3679,16 @@ Gelesen in: Sim.
 | Eintrag | sonder | typ | gift | immun |
 |---|---|---|---|---|
 | wolf | KNOCKDOWN | stich |  |  |
-| hobgoblin_captain | MARTIAL_ADVANTAGE | schnitt |  |  |
+| hobgoblin_captain | NONE | schnitt |  |  |
 | goblin | NONE | schnitt |  |  |
 | goblin_archer | NONE | stich |  |  |
 | giant_spider | POISON | stich | 1 |  |
 | dire_wolf | KNOCKDOWN | stich |  |  |
 | giant_rat | NONE | stich |  |  |
 | giant_bat | EVASIVE | stich |  |  |
-| kobold | PACK_TACTICS | stich |  |  |
+| kobold | NONE | stich |  |  |
 | goblin_shaman | SHAMAN | wucht |  |  |
-| boar | CHARGE | schnitt |  |  |
+| boar | NONE | schnitt |  |  |
 | giant_centipede | POISON | stich | 0,71 |  |
 | bugbear | SURPRISE_ATTACK | stich |  |  |
 | stirge | BLOOD_DRAIN | stich |  |  |

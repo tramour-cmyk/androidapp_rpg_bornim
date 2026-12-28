@@ -4,7 +4,7 @@ extends RefCounted
 # Spieler verteilt 9 Punkte bis hoechstens 8 (intern start 1, 21 Punkte, Untergrenze 3); das Volk gibt +1/+1/-1 (Mensch +1 frei) und
 # darf bis 9 heben und bis 2 senken (933 A, Chef 11.11., 13:07); die Herkunft verteilt vor (aenderbar) und gibt ihre Startfertigkeiten, der Wanderer verteilt selbst und waehlt
 # zwei, der Mensch waehlt eine mehr (Wandelbar); jede Startfertigkeit beginnt beim Startwert (10).
-# 870.4 (LISTE-UMZUG-BRS.md Schritt 4): BrsHeld ist die einzige Quelle fuer die Werte des Helden im Spiel; heldwerte.gd (SRD, Hero.kt)
+# 870.4 (LISTE-UMZUG-BRS.md Schritt 4): BrsHeld ist die einzige Quelle fuer die Werte des Helden im Spiel; heldwerte.gd (Hero.kt)
 # entfaellt. Dazu gehoeren Name, Heldenstufe (Spiegel von Zustand.brs_stufe, Brs.neuer_stand), Leben und Mana jetzt, was er traegt
 # (Ausruestung als Woerterbuch wie Gear: {uid, base, rarity, ilvl, plus, rolls, unique}, Grundformen aus dem Katalog, Feld form) und was er
 # seither geuebt hat (Zustand.fert). Jeder darf alles tragen (DESIGN-BRS.md 7); Leben, Mana, Schutzwert, Schaden nach Abschnitt 2,
