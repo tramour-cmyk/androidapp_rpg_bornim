@@ -1678,6 +1678,41 @@ func _cast(f: Fighter, s: String, t) -> void:
 		_brs_wirke(f, s, t)
 		return
 
+## wen [s] trifft, wenn [t] gewählt ist: Flammenfächer und Glutkugel eine Reihe, der Flammenfächer die vordere, solange dort einer steht;
+## Zauber und Vorschau (kerbe.gd aussicht) nehmen dieselben Ziele
+func getroffene(s: String, t: Fighter) -> Array:
+	if ziel_von(s) != "ROW":
+		return [t]
+	var row: int = FRONT if s == "Z_FAECHER" and all.any(func(x: Fighter) -> bool: return x.side == t.side and x.standing() and x.place.x == FRONT) else t.place.x
+	return all.filter(func(x: Fighter) -> bool: return x.side == t.side and x.standing() and x.angreifbar() and x.place.x == row)
+
+
+## wie oft [s] je Ziel würfelt: Glutstrahlen drei Strahlen, „Zwei auf einmal“ nach werte.json, sonst einmal
+func wuerfe_von(s: String) -> int:
+	match s:
+		"Z_STRAHLEN":
+			return 3
+		"H_ZWEI":
+			return int(_hw(s).get("wuerfe", 2))
+	return 1
+
+
+## Zuschläge einer Kampfhandlung auf ihren Schlag (werte.json „handlungen“); leer, wenn sie nicht schlägt
+func handlung_mod(s: String, h: Dictionary) -> Dictionary:
+	match s:
+		"H_HINTERHALT", "H_ZWEI":
+			return {"schaden": float(h.get("schaden_faktor", 1.0))}
+		"H_WUCHT":
+			return {"treffer": float(h.get("treffer", 0)), "schaden": float(h.get("schaden_faktor", 1.0))}
+		"H_ABSTAND", "H_SCHAEDEL":
+			return {"treffer": float(h.get("treffer", 0))}
+		"H_GRIFF":
+			return {"schaden": 0.5}
+		"H_DURCH":
+			return {"ruestung": float(h.get("ruestung_anteil", 1.0))}
+	return {}
+
+
 ## 870.5: ein Zauber nach dem BRS (werte.json „zauber“, wie tools/sim444/handlungen.py duell und sim.py kampf)
 func _brs_wirke(f: Fighter, s: String, t) -> void:
 	var W := BrsKampf.w()
@@ -1689,13 +1724,12 @@ func _brs_wirke(f: Fighter, s: String, t) -> void:
 			_brs_zauber(f, t, z)
 		"Z_STRAHLEN":
 			var tt = t
-			for i in 3:
+			for i in wuerfe_von(s):
 				tt = _again(f, tt, false) if tt != null else null
 				if outcome == "ONGOING" and tt != null:
 					_brs_zauber(f, tt, z)
 		"Z_FAECHER", "Z_GLUT":
-			var row: int = FRONT if s == "Z_FAECHER" and all.any(func(x): return x.side == t.side and x.standing() and x.place.x == FRONT) else t.place.x
-			for g in all.filter(func(x): return x.side == t.side and x.standing() and x.angreifbar() and x.place.x == row):
+			for g in getroffene(s, t):
 				if outcome == "ONGOING":
 					_brs_zauber(f, g, z)
 		"Z_WUND":
@@ -1747,28 +1781,28 @@ func _handlung_tun(f: Fighter, s: String, t: Variant, h: Dictionary) -> void:
 			f.schildwall = true
 		"H_HINTERHALT":
 			hinterhalt_jetzt = true
-			_weapon_attack(f, t, false, true, null, {"schaden": float(h.get("schaden_faktor", 1.0))})
+			_weapon_attack(f, t, false, true, null, handlung_mod(s, h))
 			hinterhalt_jetzt = false
 		"H_WUCHT":
-			_weapon_attack(f, t, false, true, null, {"treffer": float(h.get("treffer", 0)), "schaden": float(h.get("schaden_faktor", 1.0))})
+			_weapon_attack(f, t, false, true, null, handlung_mod(s, h))
 		"H_ABSTAND":
 			f.abstand = true
-			_weapon_attack(f, t, false, true, null, {"treffer": float(h.get("treffer", 0))})
+			_weapon_attack(f, t, false, true, null, handlung_mod(s, h))
 		"H_SCHAEDEL":
 			var hp0: int = t.hp
-			_weapon_attack(f, t, false, true, null, {"treffer": float(h.get("treffer", 0))})
+			_weapon_attack(f, t, false, true, null, handlung_mod(s, h))
 			if t.hp < hp0 and outcome == "ONGOING" and t.standing() and dice.chance(float(h.get("betaeubt_chance", 0))):
 				_inflict(t, "STUN", int(h.get("betaeubt_zuege", 1)))
 		"H_GRIFF":
 			t.gegriffen_von = f.id
-			_weapon_attack(f, t, false, true, null, {"schaden": 0.5})
+			_weapon_attack(f, t, false, true, null, handlung_mod(s, h))
 		"H_DURCH":
-			_weapon_attack(f, t, false, true, null, {"ruestung": float(h.get("ruestung_anteil", 1.0))})
+			_weapon_attack(f, t, false, true, null, handlung_mod(s, h))
 		"H_ZWEI":
 			var tt = t
-			for i in int(h.get("wuerfe", 2)):
+			for i in wuerfe_von(s):
 				if outcome == "ONGOING" and tt != null:
-					_weapon_attack(f, tt, false, true, null, {"schaden": float(h.get("schaden_faktor", 1.0))})
+					_weapon_attack(f, tt, false, true, null, handlung_mod(s, h))
 					tt = _again(f, tt, true)
 
 
@@ -3278,6 +3312,26 @@ func _schaden_faktor(f: Fighter) -> float:
 	return x
 
 
+## ob die Fledermaus [t] einem Schlag mit [wsheet] noch ausweichen kann (FLUTTER, nach dem Treffer gewürfelt)
+func flattert_vor(t: Fighter, wsheet: Dictionary) -> bool:
+	return t.monster != null and art_of(t.monster) == BAT and not bool(wsheet.get("ranged", false))
+
+
+## Zuschläge auf die Trefferchance eines Waffenschlags, ohne Größe, ohne Wirkung und ohne Würfel: Wurf (_brs_waffe) und Vorschau
+## (kerbe.gd aussicht) rechnen hier
+func waffe_bonus(f: Fighter, mode: int, wd: Dictionary, mod: Dictionary) -> float:
+	var bonus := _brs_bonus(mode, _treffer_mod(f))
+	if String(wd.get("art", "nah")) == "fern":
+		bonus += float(BrsKampf.w()["kampf"]["fernkampf_treffer_je_wahrnehmung"]) * float(f.b.werte.get("wahrnehmung", 0))
+	bonus += float(mod.get("treffer", 0.0)) + f.naechster + _beistand(f)     # 870.5: Kampfhandlung, Finte, Ruhige Hand, Beistand
+	return bonus
+
+
+## dasselbe für einen Zauber mit Angriff: Wurf (_brs_zauber) und Vorschau (kerbe.gd aussicht)
+func zauber_bonus(f: Fighter, mode: int) -> float:
+	return _brs_bonus(mode, _treffer_mod(f, true)) + _beistand(f)
+
+
 ## Held oder Söldner schlägt mit der Waffe: Fertigkeit der Waffengruppe gegen die Abwehr des Gegners, Schaden (Waffe + Grundwert)
 ## × (1 + Fertigkeit/100) × Stufenfaktor, kritisch nach zweitem Grundwert und Fertigkeit (952 D), minus Rüstung (sim.py kampf, Held handelt)
 func _brs_waffe(f: Fighter, t: Fighter, advantage: bool, cover: bool, with_weapon, mod := {}) -> void:
@@ -3291,10 +3345,7 @@ func _brs_waffe(f: Fighter, t: Fighter, advantage: bool, cover: bool, with_weapo
 	var wd: Dictionary = W["waffen"].get(gruppe, W["waffen"]["Faustkampf"])
 	var gw = wd.get("grundwert")
 	var grund := float(wd["schaden"]) * (1.0 if zweite else float(f.b.get("waffe_faktor", 1.0))) + (float(f.b.werte.get(gw, 0)) if gw != null else 0.0)     # 870.6: Güte
-	var bonus := _brs_bonus(mode, _treffer_mod(f))
-	if String(wd.get("art", "nah")) == "fern":
-		bonus += float(k["fernkampf_treffer_je_wahrnehmung"]) * float(f.b.werte.get("wahrnehmung", 0))
-	bonus += float(mod.get("treffer", 0.0)) + f.naechster + _beistand(f)     # 870.5: Kampfhandlung, Finte, Ruhige Hand, Beistand
+	var bonus := waffe_bonus(f, mode, wd, mod)
 	f.naechster = 0.0
 	f.geschlagen = true
 	grund *= float(mod.get("schaden", 1.0)) * berserker_faktor(f)     # 2.3c: Berserkertrank
@@ -3306,7 +3357,7 @@ func _brs_waffe(f: Fighter, t: Fighter, advantage: bool, cover: bool, with_weapo
 		e.kritisch = true
 		e.schaden = float(BrsKampf.Brs.runde(float(e.schaden) * float(k["kritisch_faktor"])))
 	var hit: bool = e.treffer
-	var flattert: bool = hit and t.monster != null and art_of(t.monster) == BAT and not bool(wsheet.get("ranged", false)) and dice.chance(FLUTTER)
+	var flattert: bool = hit and flattert_vor(t, wsheet) and dice.chance(FLUTTER)
 	if flattert:
 		hit = false
 	var info := ["BRS", e.wurf, 0, e.chance, hit, mode, cover and from_back(f), e.kritisch]
@@ -3351,7 +3402,7 @@ func _brs_zauber(f: Fighter, t: Fighter, z: Dictionary) -> void:
 	var e := {}
 	for i in 30:     # Testmenü „Rettung nie“: Gegner wehren keinen Zauber ab
 		e = BrsKampf.schlag(dice, fert, float(t.b.abwehr), grund,
-				float(int(f.b.stufe) - int(t.b.stufe)), float(t.b.ruestung), _brs_bonus(mode, _treffer_mod(f, true)) + _beistand(f) + groesse_bonus(f, t),
+				float(int(f.b.stufe) - int(t.b.stufe)), float(t.b.ruestung), zauber_bonus(f, mode) + groesse_bonus(f, t),
 				BrsKampf.krit_prozent(f.b.werte, schule, fert))     # 952 D
 		e = _deckung_schlag(f, t, e)
 		if e.treffer or not (gegner_ohne_rettung and t.side == "FOES"):

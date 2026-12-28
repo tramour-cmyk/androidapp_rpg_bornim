@@ -234,6 +234,8 @@ vorschlag_wirkung
 vor_treffer_typ
 kampf_lesbar
 angebot_gilt
+aussicht_angriff
+vorschau_schild_frei
 haltungsbogen_namen
 kerbe_bedienung_9307
 film_kerbe_9307
