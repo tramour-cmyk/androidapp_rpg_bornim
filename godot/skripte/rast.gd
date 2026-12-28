@@ -69,13 +69,53 @@ static func rasten(z: Zustand, hw: BrsHeld, art: String, ort: String, ort_jetzt:
 	var neu := ort_jetzt.duplicate()
 	if ort == "schenke" and String(ort_jetzt.get("karte", "")) == String(START["karte"]): neu = START.duplicate()
 	z.wiederkehr = neu.duplicate()
-	if ort == "feuer":
-		var fleisch := z.anzahl("raw_meat")
-		if fleisch > 0:   # rohes Fleisch kommt aufs Feuer, waehrend der Held rastet
-			z.weg("raw_meat", fleisch)
-			z.dazu("roast_meat", fleisch)
-			zeilen.append(Sprache.r("roasted", [fleisch]))
 	return {"zeilen": zeilen, "klang": klang, "ort": neu if neu != ort_jetzt else {}}
+
+# ---------------------------------------------------------------- Braten am Lagerfeuer (966, DESIGN-BRS.md 8 „Kochen“; Chef 28.12., 18:46:
+# „eine Aktion, die ich eigentlich willentlich auslösen will und nicht die automatisch geschieht“): der Held brät selbst, ein Ring
+# (bratring.gd) wie im Kampf; Texte 972 (STORY-K1-FERTIGKEITEN.md), Zahlen werte.json „welt“ „braten“
+const BRATEN_GUT := [   # [972.kochen.gut]
+	["Außen knusprig, innen saftig: {0}.", "Crisp outside, juicy within: {0}."],
+	["Du wendest im richtigen Augenblick. Fett zischt in der Glut: {0}.", "You turn it at just the right moment. Fat hisses in the embers: {0}."],
+	["Gut durch, nicht verbrannt: {0}.", "Cooked through, not burnt: {0}."]]
+const BRATEN_VERKOHLT := [   # [972.kochen.verkohlt]
+	["Zu lange. Das Fleisch ist schwarz und hart wie Rinde.", "Too long. The meat is black and hard as bark."],
+	["Die Flamme schlägt hoch, und das Stück verkohlt.", "The flame leaps up, and the meat chars."],
+	["Verkohlt. Selbst die Wölfe würden es liegen lassen.", "Charred. Even the wolves wouldn't touch it."]]
+const BRATEN_LEICHT := [["Das kannst du im Schlaf: {0}.", "You could do this in your sleep: {0}."]]   # [972.kochen.leicht]
+
+static func braten_werte() -> Dictionary: return BrsHeld.welt()["braten"]
+
+## liegt das Rezept unter dem Rang des Helden? Dann ohne Ring und fast ohne Uebung (966)
+static func braet_leicht(hw: BrsHeld) -> bool: return BrsFertigkeit.rang(hw.fertigkeit("Kochen")) > int(braten_werte()["rang"])
+
+## so viele ms darf der Tipp neben dem Schluss des Rings liegen
+static func braten_fenster(hw: BrsHeld) -> float:
+	return float(braten_werte()["fenster_ms"]) + float(braten_werte()["fenster_je_kochen"]) * hw.fertigkeit("Kochen")
+
+## Ausgang des Bratens: gelungen wird alles rohe Fleisch zu Braten (972: „bei mehreren mit Anzahl“; 966: Uebung „einmal je Mahlzeit,
+## nicht je Stück“); daneben ist „das Stück“ verloren (972), der Rest bleibt roh
+static func braten(z: Zustand, hw: BrsHeld, gut: bool, zu_frueh := false) -> String:
+	var n := z.anzahl("raw_meat")
+	if n < 1: return ""
+	var w := braten_werte()
+	if not gut:
+		z.weg("raw_meat", mini(n, int(w["verlust"])))
+		if zu_frueh: return _wortlaut(z, "972.kochen.verkohlt.frueh", BRATEN_VERKOHLT.slice(1))   # „Zu lange“ stimmt dann nicht
+		return _wortlaut(z, "972.kochen.verkohlt", BRATEN_VERKOHLT)
+	var leicht := braet_leicht(hw)
+	z.weg("raw_meat", n)
+	z.dazu("roast_meat", n)
+	z.uebe("Kochen", float(w["uebung"]) * (float(BrsFertigkeit.u()["leicht_min"]) if leicht else 1.0))
+	var t := _wortlaut(z, "972.kochen.leicht" if leicht else "972.kochen.gut", BRATEN_LEICHT if leicht else BRATEN_GUT)
+	var auf := z.fert_notiz()
+	return t.replace("{0}", Laden.name("roast_meat") + (" ×%d" % n if n > 1 else "")) + ("\n" + auf if auf != "" else "")
+
+## der naechste Wortlaut der Liste (504: nie zweimal derselbe hintereinander), gemerkt im Spielstand
+static func _wortlaut(z: Zustand, marke: String, liste: Array) -> String:
+	var i := Skript.wahl(z, marke, liste.size())
+	z.varianten[marke] = [int((z.varianten.get(marke, [0, -1]) as Array)[0]) + 1, i]
+	return String(liste[i][0 if Sprache.aktiv() == "de" else 1])
 
 # Game.drinkMead: Ausdauer voll; der fuenfte macht betrunken; betrunken schenkt Rowena nicht mehr nach
 static func met_trinken(z: Zustand, name: String) -> String:
