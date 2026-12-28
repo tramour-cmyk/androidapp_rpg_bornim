@@ -24,6 +24,21 @@ func setze(z: String) -> void:
 	zeichen = z
 	queue_redraw()
 
+## Das Zeichen „Ansehen“ (DESIGN-STIL.md „Zeichen“, LOOK) auf [ci]: ein Auge aus Lidern, Iris und Pupille; [o] ist die Ecke des
+## Rasters von 24, [u] eine Einheit davon. Auch der Schalter im Kampf malt es so (kampf_ui.gd _draw_switches)
+static func auge(ci: CanvasItem, o: Vector2, u: float, c: Color) -> void:
+	var lid := PackedVector2Array()
+	for k: int in range(17):
+		var t := k / 16.0
+		lid.append(o + Vector2(3 + 18 * t, 12 - 17 * 2 * t * (1 - t)) * u)     # quadratisch durch (12, 3,5)
+	for k: int in range(1, 17):
+		var t := 1.0 - k / 16.0
+		lid.append(o + Vector2(3 + 18 * t, 12 + 17 * 2 * t * (1 - t)) * u)
+	ci.draw_polyline(lid, c, 1.6 * u, true)
+	ci.draw_arc(o + Vector2(12, 12) * u, 3.2 * u, 0, TAU, 32, c, 1.6 * u, true)
+	ci.draw_circle(o + Vector2(12, 12) * u, 1.2 * u, c)
+
+
 func _draw() -> void:
 	var r := size.x / 2
 	var m := size / 2
@@ -61,17 +76,7 @@ func _draw() -> void:
 			l.call(8, 14, 8, 21); l.call(16, 14, 16, 21)
 			l.call(7, 7.5, 17, 7.5); l.call(7, 10.5, 14, 10.5)
 		"LOOK":
-			# ein Auge: die Lider, die Iris, die Pupille
-			var lid: Array = []
-			for k in range(17):
-				var t := k / 16.0
-				lid.append(Vector2(3 + 18 * t, 12 - 17 * 2 * t * (1 - t)))     # quadratisch durch (12, 3,5)
-			for k in range(1, 17):
-				var t := 1.0 - k / 16.0
-				lid.append(Vector2(3 + 18 * t, 12 + 17 * 2 * t * (1 - t)))
-			zug.call(lid)
-			draw_arc(P.call(12, 12), 3.2 * u, 0, TAU, 32, c, dick, true)
-			punkt.call(12, 12, 1.2)
+			auge(self, o, u, c)
 		"TALK":
 			# eine Sprechblase, der Schwanz nach links unten, drei Punkte
 			var b := Rect2(P.call(3, 4), Vector2(18, 12) * u)

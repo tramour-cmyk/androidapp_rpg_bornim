@@ -94,7 +94,7 @@ var tafel_us := 0
 var spell_seed := 0
 var dice_rect := Rect2()
 var karte_rect := Rect2()     # (6) Schalter Draufsicht
-var tempo_rect := Rect2()      # 600: Tempo (im Spiel), links neben den Würfeln
+var tempo_rect := Rect2()      # 600: Tempo (im Spiel), links neben dem Auge
 var win_rect := Rect2()        # 272 (Testmodus): Haken gewinnt, Kreuz verliert sofort
 var lose_rect := Rect2()
 var hilfe_rect := Rect2()      # Goslar 16.12. (Chef 16.12., 08:54/09:00): „?“ öffnet den Kampfteil des Handbuchs
@@ -400,6 +400,8 @@ func _scene_input(ev) -> void:
 		dice_on = not dice_on
 		Bedienung.kampfanzeigen = dice_on
 		Bedienung.speichere()
+		roll_shown = null     # was vor dem Umschalten kam, taucht danach nicht wieder auf
+		names_until = 0
 		refresh()     # der Kampfbericht geht auf oder zu
 	elif karte_rect.has_point(p) and kerbe != null:     # (6) Draufsicht auf und zu
 		kerbe.vs.karte = not kerbe.vs.karte
@@ -4338,7 +4340,7 @@ func _draw_bewegungen() -> void:
 		overlay.draw_string(font, Vector2(r.position.x + 6 * dp, r.position.y + 2 * dp + lh * (i + 0.78)), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, TEXT)
 
 
-## Schalter unten rechts in der Szene: Würfel (fünf Augen), 40 dp; das Raster ist entfernt (Chef 08.12.).
+## Schalter unten rechts in der Szene: das Auge (Anzeigen an und aus, Chef 28.12.), 40 dp; das Raster ist entfernt (Chef 08.12.).
 func _draw_switches(sr: Rect2) -> void:
 	# 1001 (alt 229.1, 260, SkirmishScreen.kt 1330: „away while the ring wants a tap anywhere or a tip is shown“): Raster, Würfel, Tempo
 	# und die Prüfknöpfe sind weg, solange der Ring auf ein Tippen wartet, ein Hinweis oder das Urteil des Rings steht
@@ -4359,12 +4361,7 @@ func _draw_switches(sr: Rect2) -> void:
 	var d := Rect2(dice_rect.position + Vector2(4, 4) * dp, Vector2(s, s))
 	_chip(d, Color.BLACK, GOLD if dice_on else RIM, 1.0)
 	var dc := Color(GOLD, 0.9 if dice_on else 0.5)
-	var sq := d.grow(-9 * dp)
-	overlay.draw_rect(sq, dc, false, 1.5 * dp)
-	var c := sq.get_center()
-	var o := sq.size.x * 0.27
-	for e in [Vector2.ZERO, Vector2(-o, -o), Vector2(o, -o), Vector2(-o, o), Vector2(o, o)]:
-		overlay.draw_circle(c + e, 1.8 * dp, dc)
+	AktionsKnopf.auge(overlay, d.get_center() - Vector2(12, 12) * dp, dp, dc)     # 24er-Raster zu 24 dp
 	# 600: Tempo wie Würfel und Raster, ein bis drei Spitzen für Ruhig, Normal, Schnell. t268.22 (Chef 07.11.: „Stufe 1 und 3 heller,
 	# Stufe 2 dunkler?“): kein Schalter mit an und aus, sondern ein Wert; jede Stufe gleich hell, nur die Zahl der Spitzen wechselt
 	tempo_rect = Rect2()
@@ -4412,7 +4409,7 @@ func _draw_switches(sr: Rect2) -> void:
 		var hb := Rect2(hilfe_rect.position + Vector2(4, 4) * dp, Vector2(s, s))
 		_chip(hb, Color.BLACK, RIM, 1.0)
 		overlay.draw_string(font, Vector2(hb.position.x, hb.position.y + hb.size.y * 0.5 + font.get_ascent(sp(20)) * 0.4), "?", HORIZONTAL_ALIGNMENT_CENTER, hb.size.x, sp(20), Color(GOLD, 0.9))
-	# 272 (Chef 20.10., nur im Testmodus, TestEndUi.kt): links neben den Würfeln Kreuz (verlieren) und Haken (gewinnen), solange
+	# 272 (Chef 20.10., nur im Testmodus, TestEndUi.kt): links neben dem Auge Kreuz (verlieren) und Haken (gewinnen), solange
 	# der Kampf läuft und kein Ring offen ist; das angetippte leuchtet, bis es gilt
 	win_rect = Rect2()
 	lose_rect = Rect2()

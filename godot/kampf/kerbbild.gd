@@ -393,9 +393,8 @@ func zeichnen_oben(sr: Rect2) -> void:
 		o.draw_polyline(linie, RAND, 1.2 * dp, true)
 	for e in _oben:
 		_kerbe_zeichnen(o, dp, e)
-	if ui.dice_on:
-		_ziehen_zeichnen(t)
-		_sinken_zeichnen(t)
+	_ziehen_zeichnen(t)     # auch bei freiem Schirm: Abgelaufenes geht, gemalt wird dann nichts
+	_sinken_zeichnen(t)
 	var wer = waehlender()
 	ziffer_rects.clear()
 	if wer != null:
@@ -539,7 +538,7 @@ func _ziehen_zeichnen(t: float) -> void:
 			continue
 		rest.append(z)
 		var fig = k.figures.get(z[0])
-		if fig == null:
+		if fig == null or not ui.dice_on:
 			continue
 		var gl: Dictionary = k.shown.get("gl", {}).get(z[0], {})
 		var von: Vector2 = k.screen_of(_stein(fig, int(z[1]), (gl.get("m", [0, 0, 0]) as Array).size())) + (_versatz.get(z[0], Vector2.ZERO) as Vector2)
@@ -560,7 +559,7 @@ func _sinken_zeichnen(t: float) -> void:
 			continue
 		rest.append(s)
 		var fig = k.figures.get(s[0])
-		if fig == null or not fig.visible:
+		if fig == null or not fig.visible or not ui.dice_on:
 			continue
 		var gl: Dictionary = (k.shown.get("gl", {}) as Dictionary).get(s[0], {})
 		var n := maxi(4, (gl.get("m", []) as Array).size())
