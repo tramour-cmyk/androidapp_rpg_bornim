@@ -412,6 +412,15 @@ static func fels(m: ShaderMaterial, teil: String) -> void:
 	var d: Dictionary = _fels_daten[teil]
 	for k in d: m.set_shader_parameter(k, d[k] if not d[k] is Array else (Vector2(d[k][0], d[k][1]) if d[k].size() == 2 else Color(d[k][0], d[k][1], d[k][2])))
 
+## 28.12.: die Höhle ist fünffach belichtet (licht.gd HOEHLE_BELICHTUNG), damit Fels fern der Quellen zu sehen ist; Haut und Haar nah an
+## Fackel und Tageslicht brannten dabei weiß aus. Nur die Figur [n] bekommt eine Grenze (daten/hoehlenlicht.json), der Raum bleibt gleich
+static func figur_grenze(n: Node) -> void:
+	var g: float = Hoehlenlicht.daten()["karte"]["lampen_grenze"]
+	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		for i: int in m.mesh.get_surface_count() if m.mesh else 0:
+			var s := m.get_active_material(i) as ShaderMaterial
+			if s: s.set_shader_parameter("lampen_grenze", g)
+
 static func toon_mark(k: int) -> Shader:
 	if toon == null: toon = load("res://shader/toon.gdshader")
 	if not markiert.has(k):

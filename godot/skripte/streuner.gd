@@ -186,6 +186,7 @@ func _baue() -> void:
 	add_child(figur)
 	figur.setup(f, figur.kampfort)
 	figur.rotation.y = 0.0     # die Figur blickt nach +z; gedreht wird dieser Knoten
+	if String(karte.daten.get("art", "")) == "CAVE": Gebiet.figur_grenze(figur)
 	figur.set_process(true)
 
 # Kampfort-Ersatz fuer figur.gd ausserhalb des Kampfs: Groesse wie im Kampf, kein Zittern
