@@ -217,7 +217,7 @@
       "prozent": false
     },
     "RADIANT": {
-      "name": {"de":"Lichtschaden","en":"Light damage"},
+      "name": {"de":"Lichtschaden","en":"Sunfire damage"},
       "vor_de": "Heilig",
       "vor_en": "Holy",
       "nach_de": "der Dämmerung",
