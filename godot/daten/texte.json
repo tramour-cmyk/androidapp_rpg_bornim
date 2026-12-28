@@ -437,6 +437,70 @@
         "en": "An open eye… I've never seen a sign like that. This goes to the Elder. Take this from the guardroom; it's more use on your head than on the shelf."
       },
       "nach": "krogg_defeated"
+    },
+    {
+      "id": "bw_morwen",
+      "geber": "morwen",
+      "geber_name": {"de":"Morwen","en":"Morwen"},
+      "probe": true,
+      "titel": {"de":"Was der Wald hergibt","en":"What the Forest Yields"},
+      "aushang": {
+        "de": "Morwen will sehen, ob du sammeln kannst. Bring ihr 10 Heilkräuter an ihr Feuer.",
+        "en": "Morwen wants to see whether you can gather. Bring 10 healing herbs to her fire."
+      },
+      "ding": "herbs",
+      "gold": 0,
+      "gaben": [],
+      "bringen": {
+        "de": "10 Heilkräuter, Morwen. Alle selbst gepflückt.",
+        "en": "10 healing herbs, Morwen. All picked by my own hand."
+      },
+      "dank": {
+        "de": "Du pflückst sauber. Die Wurzel bleibt, das Kraut kommt wieder. Das sehe ich selten.",
+        "en": "You pick cleanly. The root stays, the herb comes back. I rarely see that."
+      }
+    },
+    {
+      "id": "bw_osric",
+      "geber": "osric",
+      "geber_name": {"de":"Bruder Osric","en":"Brother Osric"},
+      "probe": true,
+      "titel": {"de":"Ruhige Hände","en":"Steady Hands"},
+      "aushang": {
+        "de": "Osric will sehen, ob du Wunden versorgen kannst. Lege 5 Verbände an und geh dann zu ihm in den Tempel.",
+        "en": "Osric wants to see whether you can tend wounds. Dress your wounds with 5 bandages, then go to him at the temple."
+      },
+      "gold": 0,
+      "gaben": [],
+      "bringen": {
+        "de": "5 Verbände, Bruder Osric. Alle haben gehalten.",
+        "en": "5 bandages, Brother Osric. They all held."
+      },
+      "dank": {
+        "de": "Ich habe gesehen, wie du Wunden versorgst. Du hast ein Gespür dafür, {name}. Es kommt der Tag, an dem ich dich mehr lehren kann als Verbände. Das Licht hat Geduld; hab sie auch.",
+        "en": "I've seen how you tend wounds. You have a feel for it, {name}. The day will come when I can teach you more than bandages. The light is patient; be patient too."
+      }
+    },
+    {
+      "id": "bw_thessa",
+      "geber": "thessa",
+      "geber_name": {"de":"Thessa","en":"Thessa"},
+      "probe": true,
+      "titel": {"de":"Ein guter Handel","en":"A Fair Bargain"},
+      "aushang": {
+        "de": "Thessa will sehen, ob du handeln kannst. Verkaufe 10 Stücke Beute an einen Händler und geh dann zu ihr in den Kramladen.",
+        "en": "Thessa wants to see whether you can trade. Sell 10 pieces of loot to a trader, then go to her at the general store."
+      },
+      "gold": 0,
+      "gaben": [],
+      "bringen": {
+        "de": "10 Stücke verkauft, Thessa. Und keiner hat mich über den Tisch gezogen.",
+        "en": "10 pieces sold, Thessa. And nobody fleeced me."
+      },
+      "dank": {
+        "de": "Du feilschst inzwischen wie jemand vom Fach, {name}. Wer so genau hinsieht, sieht auch anderes. Komm wieder, wenn du weiter herumgekommen bist. Dann zeig ich dir, was ich meine.",
+        "en": "You haggle like someone in the trade by now, {name}. Whoever looks that closely sees other things too. Come back once you've been around a bit more. Then I'll show you what I mean."
+      }
     }
   ],
   "schwierigkeit": {

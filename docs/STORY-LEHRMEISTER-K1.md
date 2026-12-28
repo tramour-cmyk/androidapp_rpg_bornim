@@ -88,17 +88,50 @@ Entwurf Homer, 01.11.; Vorgang 447.4, Besetzung entschieden in 447.4a (Vorgangsa
 
 ## Anklang in Kapitel 1 (abgenommen, noch nicht gebaut)
 
-**Abnahme:** Chef im Chat, 26.12.2026, von Bello weitergegeben, Wortlaut: „Frage 3 klingt gut, so machen.“ Frage 3 waren die drei deutschen Sätze unten, wörtlich aus Nachricht 1 der Vorlage `vorlage-chef-25-12-anklang-lehrmeister.md` (Story-Profil, 25.12.2026). Die englischen Fassungen stehen wörtlich im Teil der Vorlage für Bello; dem Chef lagen sie nicht vor.
+**Abnahme:** Chef im Chat, 26.12.2026, von Bello weitergegeben, Wortlaut: „Frage 3 klingt gut, so machen.“ Frage 3 waren die drei deutschen Sätze unten, wörtlich aus Nachricht 1 der Vorlage `vorlage-chef-25-12-anklang-lehrmeister.md` (Story-Profil, 25.12.2026). Die englischen Fassungen sind abgenommen: Chef, Daumen hoch auf Telegram am 27.12.2026 abends auf die Liste der 22 Zeilen (`lehrmeister-texte-deutsch-englisch-zum-lesen.txt`, Zeilen 20 bis 22), von Bello weitergegeben; sie stehen hier wortgleich zu dieser Liste.
 
 **Was es ist:** Wer eine Fertigkeit übt, hört von dem, der sie später lehren könnte, einmal einen Satz, vor dessen üblicher Zeile. Kein Knopf, keine Wahl, kein Versprechen. Der Satz ersetzt keine Zeile oben; sein Anfang ist jeweils aus den `…ruf`- und `…frage`-Zeilen oben genommen, neu ist nur der Ausblick am Ende.
 
 **Auslöser: offen.** Ab welchem Stand der Fertigkeit der Satz fällt, ist nicht entschieden; die Frage zu den Rängen in Kapitel 1 liegt beim Chef. Bis dahin wird nichts gebaut. Die Vorlage nannte „Geselle“; das ist nicht abgenommen.
 
-`[447.4.jorin.anklang]` (Schild) Du stehst wie einer, der Schläge eingesteckt hat und nicht umgefallen ist. Das lernt man nicht in der Schänke. Hier am Schlagbaum lernst du nicht mehr. Komm zu mir, wenn du weiter draußen warst. / EN: You stand like someone who's taken blows and stayed standing. You don't learn that at the inn. There's no more to learn here at the barrier. Come to me once you've been further out.
+`[447.4.jorin.anklang]` (Schild) Du stehst wie einer, der Schläge eingesteckt hat und nicht umgefallen ist. Das lernt man nicht in der Schänke. Hier am Schlagbaum lernst du nicht mehr. Komm zu mir, wenn du weiter draußen warst. / EN: You stand like someone who's taken blows and stayed standing. You don't learn that at the inn. There's nothing more for you to learn here at the barrier. Come to me once you've been further out.
 `[447.4.garrick.anklang]` (Bogen) Du triffst, bevor sie dich sehen. Das kann kaum einer. Bleib beim Bogen. Wenn du mehr gesehen hast als diesen Wald, zeig ich dir den Rest. / EN: You hit them before they see you. Hardly anyone can. Stick with the bow. Once you've seen more than these woods, I'll show you the rest.
-`[447.4.morwen.anklang]` (Kampfzauber, Evokation) Na sieh an. Du rufst, und es kommt. Ich weiß mehr davon, als ich im Dorf erzähle. Noch ist es zu früh. Aber üb weiter; eines Tages reden wir. / EN: Well, well. You call, and it comes. I know more of this than I tell in the village. It's too soon yet. But keep practising; one day we'll talk.
+`[447.4.morwen.anklang]` (Kampfzauber, Evokation) Na sieh an. Du rufst, und es kommt. Ich weiß mehr davon, als ich im Dorf erzähle. Noch ist es zu früh. Aber üb weiter; eines Tages reden wir. / EN: Well, well. You call, and it comes. I know more of this than I tell in the village. It's too soon yet. But keep practicing; one day we'll talk.
 
-Osric und Thessa haben hier keinen Satz; ihre Sätze gehören zu den Bewährungsproben und sind noch nicht abgenommen.
+Osric und Thessa haben hier keinen Satz; ihre Sätze gehören zu den Bewährungsproben außerhalb des Kampfs (Abschnitt unten) und sind abgenommen (Chef 27.12., Daumen 454514266).
+
+## Bewährungsproben außerhalb des Kampfs (abgenommen)
+
+**Abnahme deutsch:** Chef 27.12.2026, Daumen 454514263 (Aufgaben, Mengen 10, 5, 10) und 454514266 (Texte). **Abnahme englisch:** Chef, Daumen hoch auf Telegram am 27.12.2026 abends auf „Englische Texte zu den Bewährungsproben und zum Anklang … Daumen hoch heißt: Das Englische passt für alle 22 Zeilen“ (von Bello weitergegeben, 27.12., 23:21). **Vier Dinge vor dem Bau:** Chef, Daumen hoch auf Telegram am 27.12.2026 abends auf „Aufgaben bei Morwen, Osric und Thessa, vier Dinge vor dem Bau … Daumen hoch heißt: passt so“ (von Bello weitergegeben, 27.12., 23:21): Osric bekommt Ruf und ist nach dem Abliefern „Bekannt“, ohne Nachlass und Gruß; bei Morwen und Thessa wird die zweite Rufstufe erreichbar; bei Thessa zählt nicht, was seit Handeln 24 gekauft wurde; der Knopf nach „Noch nicht.“ trägt den Namen der Aufgabe.
+
+**Was es ist:** Steht Kräutersammeln, Heilkunde oder Handeln an der Decke 24, bietet Morwen, Osric oder Thessa eine kleine Aufgabe an (`…angebot`, darunter `[447.4.wahl.ja]` und `[447.4.wahl.nein]`). Nach „Ja.“ sagt die Person `…ja`, und die Aufgabe steht mit `…titel` und `…buch` im Aufgabenbuch. Nach „Noch nicht.“ sagt sie ihre vorhandene Zeile `[447.4.<person>.nein]` und fragt nicht von selbst wieder; im Gespräch bleibt ein Knopf mit `…titel`, er führt zum unveränderten `…angebot`. Beim Abliefern sagt der Held `…bringen`, die Person `…dank`; danach die Systemzeile `[k1r.probe.bestanden]` (`STORY-K1-RELEASE.md` Abschnitt 3) mit dem Namen der Fertigkeit an der Stelle von `{weg}`. Nie zwei Fragen im selben Gespräch: die Frage zum Pfad zuerst. Mengen in `werte.json` „lehrmeister“ „bewaehrung“.
+
+### Morwen · Kräutersammeln
+
+`[k1r.bw.morwen.titel]` Was der Wald hergibt / EN: What the Forest Yields
+`[k1r.bw.morwen.angebot]` Du bringst mehr Kraut aus dem Wald als die meisten, und weniger davon zertreten. Willst du zeigen, dass das kein Zufall ist? Bring mir 10 Heilkräuter, selbst gepflückt. / EN: You bring more herbs out of the woods than most, and fewer of them trampled. Want to show that's no accident? Bring me 10 healing herbs, picked by your own hand.
+`[k1r.bw.morwen.ja]` Gut. Die hellgrünen, du kennst sie. Lass die Wurzeln im Boden. / EN: Good. The light green ones, you know them. Leave the roots in the ground.
+`[k1r.bw.morwen.buch]` Morwen will sehen, ob du sammeln kannst. Bring ihr 10 Heilkräuter an ihr Feuer. / EN: Morwen wants to see whether you can gather. Bring 10 healing herbs to her fire.
+`[k1r.bw.morwen.bringen]` 10 Heilkräuter, Morwen. Alle selbst gepflückt. / EN: 10 healing herbs, Morwen. All picked by my own hand.
+`[k1r.bw.morwen.dank]` Du pflückst sauber. Die Wurzel bleibt, das Kraut kommt wieder. Das sehe ich selten. / EN: You pick cleanly. The root stays, the herb comes back. I rarely see that.
+
+### Osric · Heilkunde
+
+`[k1r.bw.osric.titel]` Ruhige Hände / EN: Steady Hands
+`[k1r.bw.osric.angebot]` Du verbindest deine Wunden selbst, {name}. Ich sehe es an den Knoten. Willst du dich darin beweisen? Lege 5 Verbände an, wenn du verwundet bist, und komm dann zu mir. / EN: You bind your own wounds, {name}. I can tell by the knots. Do you want to prove yourself in it? Dress your wounds with 5 bandages, then come to me.
+`[k1r.bw.osric.ja]` Gut. Nimm dir Zeit dabei. Eine Wunde verzeiht keine Eile. / EN: Good. Take your time with it. A wound forgives no haste.
+`[k1r.bw.osric.buch]` Osric will sehen, ob du Wunden versorgen kannst. Lege 5 Verbände an und geh dann zu ihm in den Tempel. / EN: Osric wants to see whether you can tend wounds. Dress your wounds with 5 bandages, then go to him at the temple.
+`[k1r.bw.osric.bringen]` 5 Verbände, Bruder Osric. Alle haben gehalten. / EN: 5 bandages, Brother Osric. They all held.
+`[k1r.bw.osric.dank]` Ich habe gesehen, wie du Wunden versorgst. Du hast ein Gespür dafür, {name}. Es kommt der Tag, an dem ich dich mehr lehren kann als Verbände. Das Licht hat Geduld; hab sie auch. / EN: I've seen how you tend wounds. You have a feel for it, {name}. The day will come when I can teach you more than bandages. The light is patient; be patient too.
+
+### Thessa · Handeln
+
+`[k1r.bw.thessa.titel]` Ein guter Handel / EN: A Fair Bargain
+`[k1r.bw.thessa.angebot]` Du handelst nicht schlecht, {name}. Aber von nicht schlecht wird hier keiner satt. Willst du zeigen, was du kannst? Verkauf 10 Stücke Beute, egal bei wem, und komm wieder. / EN: You're not bad at trading, {name}. But “not bad” never filled a belly here. Want to show what you can do? Sell 10 pieces of loot, to whoever you like, and come back.
+`[k1r.bw.thessa.ja]` Abgemacht. Und lass dich nicht übers Ohr hauen. Das fällt auf mich zurück. / EN: Deal. And don't let them fleece you. That reflects on me.
+`[k1r.bw.thessa.buch]` Thessa will sehen, ob du handeln kannst. Verkaufe 10 Stücke Beute an einen Händler und geh dann zu ihr in den Kramladen. / EN: Thessa wants to see whether you can trade. Sell 10 pieces of loot to a trader, then go to her at the general store.
+`[k1r.bw.thessa.bringen]` 10 Stücke verkauft, Thessa. Und keiner hat mich über den Tisch gezogen. / EN: 10 pieces sold, Thessa. And nobody fleeced me.
+`[k1r.bw.thessa.dank]` Du feilschst inzwischen wie jemand vom Fach, {name}. Wer so genau hinsieht, sieht auch anderes. Komm wieder, wenn du weiter herumgekommen bist. Dann zeig ich dir, was ich meine. / EN: You haggle like someone in the trade by now, {name}. Whoever looks that closely sees other things too. Come back once you've been around a bit more. Then I'll show you what I mean.
 
 ## Varianten (504)
 

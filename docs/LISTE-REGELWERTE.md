@@ -337,9 +337,36 @@ Gelesen in: `regeln/kerbe.gd`
 | `einladend` | jorin, morwen, osric, garrick | wer in Kapitel 1 einlaedt: Thessas Pfad ruht bis Kapitel 2 (Chef 25.12., Frage 5); Garrick laedt mit dem Bogen allein ein (Chef 27.12., Daumen 454514261, Weg A) | `regeln/lehrmeister.gd` |
 | `ablehnung` | 447.4.wahl.nein | Marken der Antworten, die selbst das Nein einer Wahl sind (Chef 27.12., Daumen 454514265 bis 454514274, Wahl A): steht so ein Knopf in der Wahl, entfaellt der Zusatzknopf Nicht jetzt [1074.zweit]; alle anderen Wahlen behalten ihn (Chef 12.11.) | `regeln/lehrmeister.gd` |
 
-| Eintrag | jorin | morwen | osric | garrick | thessa |
-|---|---|---|---|---|---|
-| personen | pfad waechter; kernfertigkeiten Schild, Schwere Rüstung | pfad magier; kernfertigkeiten Evokation, Schutzmagie | pfad heiler; kernfertigkeiten Heilmagie, Schutzmagie, Heilkunde | pfad waldlaeufer; kernfertigkeiten Bogen, Tiere beruhigen, Jagd; einladung_zaehlt Bogen; einladung_kernfertigkeiten 1; hinweis nein | pfad schatzjaeger; kernfertigkeiten Schlösser knacken, Fallen entschärfen, Spähen |
+### lehrmeister.bewaehrung
+
+| Eintrag | fertigkeit | anzahl | zaehlt |
+|---|---|---|---|
+| bw_morwen | Kräutersammeln | 10 |  |
+| bw_osric | Heilkunde | 5 | verband |
+| bw_thessa | Handeln | 10 | verkauf |
+
+### lehrmeister.personen
+
+Gelesen in: `regeln/lehrmeister.gd`
+
+| Eintrag | pfad | kernfertigkeiten |
+|---|---|---|
+| jorin | waechter | Schild, Schwere Rüstung |
+| morwen | magier | Evokation, Schutzmagie |
+| osric | heiler | Heilmagie, Schutzmagie, Heilkunde |
+| thessa | schatzjaeger | Schlösser knacken, Fallen entschärfen, Spähen |
+
+#### lehrmeister.personen.garrick
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `pfad` | waldlaeufer | – | `regeln/lehrmeister.gd` |
+| `kernfertigkeiten` | Bogen, Tiere beruhigen, Jagd | – | `regeln/lehrmeister.gd` |
+| `einladung_zaehlt` | Bogen | – | `regeln/lehrmeister.gd` |
+| `einladung_kernfertigkeiten` | 1 | – | `regeln/lehrmeister.gd` |
+| `hinweis` | nein | – | `regeln/lehrmeister.gd` |
+
+- **kapitel1:** Chef 27.12., Daumen 454514261 (Weg A): Garrick laedt in Kapitel 1 mit dem Bogen allein ein; Tiere beruhigen und Jagd bewirken dort nichts. Sein Hinweis-Satz nennt das Beruhigen und entfaellt bis Kapitel 2
 
 ## waffen
 

@@ -1329,6 +1329,13 @@ func sprich(l: Leute) -> void:
 	var abgabe := Auftraege.abgabe(zustand, String(l.daten["id"]))   # 399.1 Game.talk: Jobs.handIn vor dem Gespraech
 	spiele(abgabe if not abgabe.is_empty() else Geschichte.gespraech(String(l.daten["id"]), zustand))
 
+## Befehl „probe_bestanden“: Decke, Erfahrung und Puffer (Auftraege.probe_bestanden), die neue Heldenstufe gilt sofort; zurueck
+## kommt die Notiz (Ruf, „Bewährungsprobe bestanden“, Aufstieg der Fertigkeit)
+func probe_bestanden(c: Dictionary) -> String:
+	var t := Auftraege.probe_bestanden(zustand, c)
+	stufe_abgleichen()
+	return t
+
 # wie Game.enqueue: neue Befehle hinten an; laufen nur, wenn gerade kein Text offen ist (Mode.Explore)
 func spiele(befehle: Array) -> void:
 	szene.append_array(befehle)
@@ -1375,6 +1382,7 @@ func weiter() -> void:
 			"nehmen": zustand.weg(String(c["ding"]), int(c["anzahl"]))
 			"zahlen": zustand.gold = maxi(0, zustand.gold - int(c["anzahl"]))   # 1086: Gold geben ohne eigene Zeile (Pim)
 			"kurz": ui.kurz(Sprache.t(c["text"]))   # 3.3: Notiz „Ruf bei {person} ↑“ (Auftraege.abgabe)
+			"probe_bestanden": ui.kurz(probe_bestanden(c))   # Bewaehrungsprobe ausserhalb des Kampfs abgeliefert (Auftraege.abgabe)
 			"gold":
 				zustand.gold += int(c["anzahl"])
 				zeige({"text": Sprache.u("foundGold", [int(c["anzahl"])])})
