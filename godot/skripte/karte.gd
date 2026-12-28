@@ -232,6 +232,15 @@ func weg_eck(a: Vector2i, b: Vector2i) -> Array[Vector2i]:
 	var r := _weg(astar_eck, a, b)
 	return r if not r.is_empty() else weg(a, b)   # nimmt A* doch den teuren Weg hindurch: alte Regel
 
+# 28.12.: weg_eck um die Kachel sperr herum (dort steht, wer nicht zur Seite tritt, etwa die Wache auf ihrer Runde); leer, wenn es
+# so keinen Weg gibt
+func weg_eck_ohne(a: Vector2i, b: Vector2i, sperr: Vector2i) -> Array[Vector2i]:
+	if sperr == a or sperr == b or not begehbar(sperr): return weg_eck(a, b)
+	for g: AStarGrid2D in [astar, astar_eck]: g.set_point_solid(sperr, true)
+	var r := weg_eck(a, b)
+	for g: AStarGrid2D in [astar, astar_eck]: g.set_point_solid(sperr, false)
+	return r
+
 func _weg(g: AStarGrid2D, a: Vector2i, b: Vector2i) -> Array[Vector2i]:
 	var r: Array[Vector2i] = []
 	if not begehbar(a) or not begehbar(b): return r
