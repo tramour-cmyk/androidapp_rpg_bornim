@@ -63,6 +63,8 @@ jobs:
           python3 tools/titel_2134_test.py      # 2134 Titelform an festen Fällen, Schreibweg (neu, setze titel=) weist schlechten Titel ab, pruefen meldet ihn
           python3 tools/gegengelesen_test.py    # 1783 Gegengelesen mit Rufnamen
           python3 tools/kostenbericht_test.py   # 1739 Kosten in drei Teilen
+          python3 tools/kosten_lokal_test.py    # Sitzungen am Rechner buchen: ersetzen statt addieren
+          python3 tools/lauf_kosten_test.py     # lauf.py --kosten verliert keine Buchungszeile
           python3 tools/lehren_test.py          # 1739 Lehrenbuch
           python3 tools/betrieb_lehre_test.py   # 1999 Betriebsfehler roh ins Lehrenbuch, Sperre Vorlage ohne Abgleich, 461b ersetzt durch
           python3 tools/lieferung_test.py       # 1739 wartet auf leeren bei Lieferung
