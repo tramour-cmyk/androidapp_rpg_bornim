@@ -97,14 +97,14 @@ EN: **With the chronicle.** Which trials are open to you depends on how far the 
 
 ## Heldenstufe und Erfahrung
 
-`[423.stufe]` **Die Heldenstufe** bestimmt dein Leben und deine Stärke im Kampf. Sie steigt mit Erfahrung: aus gewonnenen Kämpfen, aus Quests, aus der Geschichte, aus bestandenen Bewährungsproben und aus dem Aufstieg deiner Fertigkeiten. Bloßes Üben bringt keine Erfahrung, erst der Aufstieg.
-EN: **Hero level** decides your life and your strength in battle. It rises with experience: from battles won, from quests, from the story, from provings passed, and from the rise of your skills. Mere practice brings no experience; only the rise does.
+`[423.stufe]` **Die Heldenstufe** bestimmt dein Leben und deine Stärke im Kampf. Sie steigt mit Erfahrung: aus gewonnenen Kämpfen, aus bestandenen Bewährungsproben und aus dem Aufstieg deiner Fertigkeiten. Bloßes Üben bringt keine Erfahrung, erst der Aufstieg.
+EN: **Hero level** decides your life and your strength in battle. It rises with experience: from battles won, from provings passed, and from the rise of your skills. Mere practice brings no experience; only the rise does.
 
-`[423.stufe.deckel]` **Nicht nur durch Üben.** Höchstens {erfahrung.fertigkeit_deckel|prozent} der Erfahrung für die nächste Stufe dürfen aus Fertigkeiten stammen; den Rest holst du dir in Kampf, Quest, Geschichte und Bewährungsproben.
-EN: **Not by practice alone.** At most {erfahrung.fertigkeit_deckel|prozent} of the experience for the next level may come from skills; the rest you earn in battle, quest, story and provings.
+`[423.stufe.deckel]` **Nicht nur durch Üben.** Höchstens {erfahrung.fertigkeit_deckel|prozent} der Erfahrung für die nächste Stufe dürfen aus Fertigkeiten stammen; den Rest holst du dir im Kampf und mit Bewährungsproben.
+EN: **Not by practice alone.** At most {erfahrung.fertigkeit_deckel|prozent} of the experience for the next level may come from skills; the rest you earn in battle and from provings.
 
 `[423.stufe.grenze]` **Jedes Kapitel hat seine Grenze,** in diesem Stufe {held.kapitelgrenze}. Bis dahin wächst du frei; bis zu {held.grenze_weich_stufen} Stufen darüber hinaus kommst du nur mühsam, mit {held.grenze_weich_anteil|prozent} der Erfahrung, und das nächste Kapitel hebt die Grenze.
 EN: **Every chapter has its limit,** in this one level {held.kapitelgrenze}. Up to it you grow freely; up to {held.grenze_weich_stufen} levels beyond it you climb only slowly, on {held.grenze_weich_anteil|prozent} of the experience, and the next chapter raises the limit.
 
-`[423.stufe.topf]` **Jedes Gebiet gibt, was es hat.** Hast du jede Quest erledigt und jeden Gegner einmal besiegt, hast du die Erfahrung des Kapitels ausgeschöpft. Wer dann weiterkämpft, findet Beute und Übung, aber kaum noch Erfahrung. Gegner, die 9 Stufen und mehr unter dir stehen, geben gar keine Erfahrung mehr.
-EN: **Every land gives what it has.** Once you have finished every quest and beaten every foe once, you have drawn all the chapter's experience. Fight on and you find loot and practice, but hardly any experience. Foes 9 levels or more below you give no experience at all.
+`[423.stufe.topf]` **Jedes Gebiet gibt, was es hat.** Hast du jeden Gegner einmal besiegt, hast du die Erfahrung des Kapitels ausgeschöpft. Wer dann weiterkämpft, findet Beute und Übung, aber kaum noch Erfahrung. Gegner, die 9 Stufen und mehr unter dir stehen, geben gar keine Erfahrung mehr.
+EN: **Every land gives what it has.** Once you have beaten every foe once, you have drawn all the chapter's experience. Fight on and you find loot and practice, but hardly any experience. Foes 9 levels or more below you give no experience at all.

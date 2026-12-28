@@ -825,8 +825,8 @@ func planzeilen() -> Array:
 	if f == null or f.gl.is_empty():
 		return []
 	var gk: Variant = _m().gk
-	if vs.steht() and bool(vs.r.get("flucht", false)):     # (6) Flucht: Chance und Nachsetzen stehen am Schild, Warnung wie beim Lösen
-		return [[text("warnung"), ZEICHEN]] if not (vs.r.get("nachsetzen", []) as Array).is_empty() and text("warnung") != "" else []
+	if vs.steht() and bool(vs.r.get("flucht", false)):     # (6) Flucht: Chance und Nachsetzen stehen am Schild; Wehr schützt hier nicht, darum eigener Satz
+		return [[text("warnung_flucht"), ZEICHEN]] if not (vs.r.get("nachsetzen", []) as Array).is_empty() and text("warnung_flucht") != "" else []
 	if vs.steht():     # (6) die stehende Vorschau: Zeilen aus der gemeinsamen Rechnung
 		var r: Dictionary = vs.r
 		var aus_v := []     # Chef 15.12., 09:45 („1 Nur unten“): die Kerben stehen nur in der Leiste, keine Zeile „Lösen 1 · …“ mehr

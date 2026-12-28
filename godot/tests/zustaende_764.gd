@@ -33,7 +33,7 @@ func _lauf() -> void:
 	await process_frame
 	var t := texte(m.inhalt)
 	pruefe(t.contains("ZUSTÄNDE") and t.contains("Gift") and t.contains("Schaden zu Beginn jeder Runde. Abwehr mit Zähigkeit."), "Gift mit Erklärung")
-	pruefe(t.contains("Blut") and t.contains("Schaden jede Runde, Heilung nur halb so stark."), "Blutung mit Erklärung")
+	pruefe(t.contains("Blut") and t.contains("Schaden jede Runde."), "Blutung mit Erklärung")
 	var frei := m.get_viewport_rect().size.x - 48 * Menue.DP
 	pruefe(m.inhalt.get_combined_minimum_size().x <= frei + 0.5, "passt auf den Schirm (%.0f von %.0f)" % [m.inhalt.get_combined_minimum_size().x, frei])
 	# t282.12 (Chef 13.11., 10:25): „Betrunken“ stand senkrecht, ein Buchstabe je Zeile; jedes Schild in einer Zeile, so breit wie sein Wort

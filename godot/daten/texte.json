@@ -593,8 +593,8 @@
       },
       {
         "kampf": true,
-        "de": "**Zustände.** Gift, Brand und Blutung kosten jede Runde Leben; Blutung halbiert dazu die Heilung. Wer betäubt ist, setzt eine Runde aus. Geblendet und Betrunken geben Ungunst. Gegen Gift hilft eine Abwehrprobe mit Zähigkeit. Gift und Blutung bleiben nach dem Kampf und wirken im nächsten weiter. Ein Kräutertrank, das Lange Ausruhen oder Bruder Osric heilen sie; Blutung stillt auch ein Verband. Betrunken vergeht mit jeder Rast.",
-        "en": "**Afflictions.** Poison, burning and bleeding cost life every round; bleeding also halves healing. Whoever is stunned loses a turn. Blinded and drunk put you at disfavor. A resistance roll with Toughness helps against poison. Poison and bleeding stay after the battle and go on working in the next one. An herbal remedy, a Long Repose or Brother Osric cures them; a bandage also stops bleeding. Drunkenness passes with any rest."
+        "de": "**Zustände.** Gift, Brand und Blutung kosten jede Runde Leben. Wer betäubt ist, setzt eine Runde aus. Geblendet und Betrunken geben Ungunst. Gegen Gift hilft eine Abwehrprobe mit Zähigkeit. Gift und Blutung bleiben nach dem Kampf und wirken im nächsten weiter. Ein Kräutertrank, das Lange Ausruhen oder Bruder Osric heilen sie; Blutung stillt auch ein Verband. Betrunken vergeht mit jeder Rast.",
+        "en": "**Afflictions.** Poison, burning and bleeding cost life every round. Whoever is stunned loses a turn. Blinded and drunk put you at disfavor. A resistance roll with Toughness helps against poison. Poison and bleeding stay after the battle and go on working in the next one. An herbal remedy, a Long Repose or Brother Osric cures them; a bandage also stops bleeding. Drunkenness passes with any rest."
       },
       {
         "kampf": true,
@@ -667,20 +667,20 @@
         "en": "**Abilities.** Anyone can Draw Strength: once per battle you win back some life. When a weapon skill reaches Journeyman, you learn its combat move, such as the Feint with a one-handed blade or the Crushing Swing with a two-hander. Spells come from the schools of magic and cost mana. Some things work only once per battle. In the battle list spells show their mana cost; what is locked is gray."
       },
       {
-        "de": "**Die Heldenstufe** bestimmt dein Leben und deine Stärke im Kampf. Sie steigt mit Erfahrung: aus gewonnenen Kämpfen, aus Quests, aus der Geschichte, aus bestandenen Bewährungsproben und aus dem Aufstieg deiner Fertigkeiten. Bloßes Üben bringt keine Erfahrung, erst der Aufstieg.",
-        "en": "**Hero level** decides your life and your strength in battle. It rises with experience: from battles won, from quests, from the story, from provings passed, and from the rise of your skills. Mere practice brings no experience; only the rise does."
+        "de": "**Die Heldenstufe** bestimmt dein Leben und deine Stärke im Kampf. Sie steigt mit Erfahrung: aus gewonnenen Kämpfen, aus bestandenen Bewährungsproben und aus dem Aufstieg deiner Fertigkeiten. Bloßes Üben bringt keine Erfahrung, erst der Aufstieg.",
+        "en": "**Hero level** decides your life and your strength in battle. It rises with experience: from battles won, from provings passed, and from the rise of your skills. Mere practice brings no experience; only the rise does."
       },
       {
-        "de": "**Nicht nur durch Üben.** Höchstens {erfahrung.fertigkeit_deckel|prozent} der Erfahrung für die nächste Stufe dürfen aus Fertigkeiten stammen; den Rest holst du dir in Kampf, Quest, Geschichte und Bewährungsproben.",
-        "en": "**Not by practice alone.** At most {erfahrung.fertigkeit_deckel|prozent} of the experience for the next level may come from skills; the rest you earn in battle, quest, story and provings."
+        "de": "**Nicht nur durch Üben.** Höchstens {erfahrung.fertigkeit_deckel|prozent} der Erfahrung für die nächste Stufe dürfen aus Fertigkeiten stammen; den Rest holst du dir im Kampf und mit Bewährungsproben.",
+        "en": "**Not by practice alone.** At most {erfahrung.fertigkeit_deckel|prozent} of the experience for the next level may come from skills; the rest you earn in battle and from provings."
       },
       {
         "de": "**Jedes Kapitel hat seine Grenze,** in diesem Stufe {held.kapitelgrenze}. Bis dahin wächst du frei; bis zu {held.grenze_weich_stufen} Stufen darüber hinaus kommst du nur mühsam, mit {held.grenze_weich_anteil|prozent} der Erfahrung, und das nächste Kapitel hebt die Grenze.",
         "en": "**Every chapter has its limit,** in this one level {held.kapitelgrenze}. Up to it you grow freely; up to {held.grenze_weich_stufen} levels beyond it you climb only slowly, on {held.grenze_weich_anteil|prozent} of the experience, and the next chapter raises the limit."
       },
       {
-        "de": "**Jedes Gebiet gibt, was es hat.** Hast du jede Quest erledigt und jeden Gegner einmal besiegt, hast du die Erfahrung des Kapitels ausgeschöpft. Wer dann weiterkämpft, findet Beute und Übung, aber kaum noch Erfahrung. Gegner, die 9 Stufen und mehr unter dir stehen, geben gar keine Erfahrung mehr.",
-        "en": "**Every land gives what it has.** Once you have finished every quest and beaten every foe once, you have drawn all the chapter's experience. Fight on and you find loot and practice, but hardly any experience. Foes 9 levels or more below you give no experience at all."
+        "de": "**Jedes Gebiet gibt, was es hat.** Hast du jeden Gegner einmal besiegt, hast du die Erfahrung des Kapitels ausgeschöpft. Wer dann weiterkämpft, findet Beute und Übung, aber kaum noch Erfahrung. Gegner, die 9 Stufen und mehr unter dir stehen, geben gar keine Erfahrung mehr.",
+        "en": "**Every land gives what it has.** Once you have beaten every foe once, you have drawn all the chapter's experience. Fight on and you find loot and practice, but hardly any experience. Foes 9 levels or more below you give no experience at all."
       },
       {
         "de": "**Die Stufe wiegt schwer.** Wie viel Schaden ankommt, entscheidet vor allem der Abstand der Stufen. Ein Gegner weit unter dir kann dir kaum schaden, und umgekehrt. Innerhalb dessen entscheiden Fertigkeit, Waffe und Grundwerte, ob du triffst und wie hart.",
@@ -696,12 +696,12 @@
         "en": "**Defense.** Whether a blow strikes you is decided by the best of your defenses: shield, dodge or, against melee, your own blade, counting half its skill. Against arrows and spells only shield and dodge help. If it lands, your armor takes part of it; the better you handle shield and armor, the more. If your armor is stronger than the blow, it stops it completely. When a blow misses you, you see how: you dodge, catch it on your shield or parry with your blade."
       },
       {
-        "de": "**Was sich ausschließt,** schließt sich aus: Zweihänder und Schild nie zugleich, Metall und die Magie der Umgebung nie zugleich, nie zwei Pfade.",
-        "en": "**What excludes itself** stays excluded: never two-hander and shield at once, never metal and the magic of the surroundings at once, never two paths."
+        "de": "**Was sich ausschließt,** schließt sich aus: Zweihänder und Schild nie zugleich, Metall am Leib und die Magie der Umgebung nie zugleich, nie zwei Pfade.",
+        "en": "**What excludes itself** stays excluded: never two-hander and shield at once, never metal on your body and the magic of the surroundings at once, never two paths."
       },
       {
-        "de": "**Metall und Magie.** Metall stört, wie der Körper die Magie aus der Umgebung aufnimmt. Darum gelingen Kampfmagie, Illusion und Beschwörung nur in Stoff oder Leder, für jeden. Heil- und Schutzmagie schöpfen aus dem eigenen Willen; sie gehen auch in Eisen.",
-        "en": "**Metal and magic.** Metal disturbs how the body draws magic from its surroundings. So Battle Magic, Illusion and Summoning work only in cloth or leather, for everyone. Healing and Warding draw on one's own will; they work in iron too."
+        "de": "**Metall und Magie.** Metall stört, wie der Körper die Magie aus der Umgebung aufnimmt. Darum gelingen Kampfmagie, Illusion und Beschwörung nur, wenn du am Leib Stoff oder Leder trägst, für jeden. Helm, Handschuhe, Beinschienen und Schild stören nicht. Heil- und Schutzmagie schöpfen aus dem eigenen Willen; sie gehen auch in Eisen.",
+        "en": "**Metal and magic.** Metal disturbs how the body draws magic from its surroundings. So Battle Magic, Illusion and Summoning work only when you wear cloth or leather on your body, for everyone. Helmet, gloves, greaves and shield do not interfere. Healing and Warding draw on one's own will; they work in iron too."
       },
       {
         "kampf": true,
@@ -747,6 +747,11 @@
       "de": "Ein schneller Gegner setzt dir nach und schlägt, mit Ring, außer du stehst in Wehr.",
       "en": "A fast foe follows and strikes, and the ring appears, unless you are on Guard.",
       "marke": "kl.warnung (Satz aus 1353.tip.loesen)"
+    },
+    "warnung_flucht": {
+      "de": "Misslingt die Flucht, setzt dir ein schneller Gegner nach und schlägt, mit Ring.",
+      "en": "If the escape fails, a fast foe follows and strikes, and the ring appears.",
+      "marke": "kl.warnung_flucht (28.12.)"
     },
     "erster_kampf": {
       "de": "Jeder Zug gibt dir drei Kerben, drei leere Plätze unten am Rand wie an einem Kerbholz. Was du tust, schlägt eine. Was übrig bleibt, setzt du ein. Willst du selbst planen, tippe unten auf ein Feld des Kerbholzes oder auf deinen Helden: eine Reaktion nimmt alle übrigen Kerben, Vertiefen und Zurück je eine pro Tipp. Jeder Knopf erklärt sich bei langem Druck.",
