@@ -141,9 +141,9 @@ const FLUTTER := 0.2
 ## Ausrüstung, Unerbittlichkeit der Orkblütigen, Einschüchtern zu Kampfbeginn (Perks.cowChance); Wortlaut aus Battle.kt Msg
 const MSG534_RELENTLESS = ["Letzter Atemzug: {0} bleibt stehen!", "Last Breath: {0} stays standing!"]     # [870.14.letzter.atemzug]
 const MSG534_COWED = ["{0} zögert, eingeschüchtert von {1}!", "{0} hesitates, cowed by {1}!"]
-## 506 (alt Battle.kt Msg.fortitude, Msg.elfImmune): Untotenzähigkeit des Wiedergängers (Monsters.kt zombie UNDEAD_FORTITUDE: ein
-## tödlicher Schlag ohne Krit, kein gleißender Schaden, W20 + Kon-Rettung ≥ 5 + Schaden, dann bleibt er mit 1 TP stehen) und die
-## Lähmung des Grabhunds (ghoul PARALYZE: jeder Treffer betäubt eine Runde, Kon-Rettung 10; Elfen sind immun)
+## 506 (alt Battle.kt Msg.fortitude, Msg.elfImmune): Untotenzähigkeit des Wiedergängers (UNDEAD_FORTITUDE: ein tödlicher Schlag
+## ohne Krit und ohne Gegenwirkung, dann bleibt er nach der Probe der Regelwerte mit 1 Leben stehen) und die Lähmung des Grabhunds
+## (PARALYZE: jeder Treffer betäubt eine Runde nach Abwehrprobe; die Wachsamen Sinne der Elfen widerstehen)
 const MSG506_FORTITUDE = ["{0} weigert sich zu fallen!", "{0} refuses to fall!"]
 const MSG506_ELF = ["Wachsame Sinne: {0} widersteht der Lähmung!", "Watchful Senses: {0} resists the paralysis!"]     # [870.14.wachsame.sinne]
 const COW_PER_CHA := 0.08
@@ -814,7 +814,7 @@ func _handlung_passt(f: Fighter, id: String) -> bool:
 	return BrsKampf.waffe_held(f.b, w if w != null else f.hero.main, f.zweite()) == String(fert)
 
 
-## 870.6: was früher in Würfeln des SRD rechnete (Zustände, Sammeln, Untotenzähigkeit, Schwächung, Sättigung), nach den Regelwerten
+## 870.6: was früher in Würfeln rechnete (Zustände, Sammeln, Untotenzähigkeit, Schwächung, Sättigung), nach den Regelwerten
 ## (werte.json „zustaende“, A bis 444); der Maßstab der alten Trefferpunkte entfällt
 func _zw() -> Dictionary:
 	return BrsKampf.w().get("zustaende", {})
@@ -1814,8 +1814,7 @@ func can_flee(f: Fighter) -> bool:
 
 
 ## 870.5 (870a 5 A): Flucht als Probe in Prozent, Gewandtheit gegen den schnellsten stehenden Gegner (werte.json „proben“); vorher
-## 296.2: the roll of the old fight (Battle flee): d20 + Dexterity (+2 for an elf) against 10 + the quickest standing
-## foe's Dexterity save; cunning action always gets away. On success the fight ends as "FLED".
+## 296.2: on success the fight ends as "FLED".
 ## (6) Vorschau der Flucht (Raum und Flucht Schritt 4): die Chance der Probe von _flee in Prozent, ohne Würfel (100: kein Gegner)
 func flucht_chance(f: Fighter) -> int:
 	var schnell = null
@@ -2186,7 +2185,7 @@ func _inflict(t: Fighter, st: String, turns: int, save: Variant = null, die: Var
 			_say(fmt(ST_DWARF, lang, [who]), null, t.id)
 			return false
 	else:
-		if Zustaende.immune(t.monster, st):     # 390: wie Status.immune im alten Kampf (Skelett, Zombie, Ockergallert bluten nicht)
+		if Zustaende.immune(t.monster, st):     # 390: wie Status.immune im alten Kampf (Skelett, Wiedergänger, Säureschnecke bluten nicht)
 			return false
 		if t.boss() and st == "STUN" and dice.chance(0.5):
 			_say(fmt(ST_SHAKES, lang, [who]), null, t.id)
@@ -3252,7 +3251,7 @@ func abwehr_name(id: String, art := "nah") -> String:
 	return nm if nm in ["Ausweichen", "Schild"] else "Waffe"
 
 
-## Vorteil und Nachteil des MARS (mode −1..1) und Segen, Sättigung, Schwächung (Punkte auf den W20) als Prozentpunkte der Trefferchance
+## Vorteil und Nachteil des MARS (mode −1..1) und Segen, Sättigung, Schwächung als Prozentpunkte der Trefferchance
 func _brs_bonus(mode: int, prozent: float) -> float:
 	return float(mode) * absf(BrsKampf.nachteil()) + prozent
 

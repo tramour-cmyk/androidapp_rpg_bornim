@@ -1,10 +1,10 @@
 class_name Tabellen
 extends RefCounted
-# 870.6 (LISTE-UMZUG-BRS.md Schritt 3, Sokrates 20:05: „tabellen.json löschen gehört in 870.6“): was regeln/tabellen.json (SRD, aus
+# 870.6 (LISTE-UMZUG-BRS.md Schritt 3, Sokrates 20:05: „tabellen.json löschen gehört in 870.6“): was regeln/tabellen.json (aus
 # Monsters.kt) dem Kampf lieferte, jetzt aus dem BRS. Gleiche Form wie bisher, damit MARS, Aufruf, Probe und Tests sie lesen wie
 # vorher: {monsters: [...], items: [...], skills: [], probe: {...}}.
 # - monsters: je Kennung aus „kennungen“ (seit 161 Schritt 4a im Figurenkatalog, über Brs.lade) (Name nach DESIGN-BRS.md 12), „monster“ (Leben, Boss) und „monsterregeln“
-#   (Sonderregel, Schadensart des Angriffs, Gift, immun, Gold, Beute); keine Würfel des SRD mehr: „hp“ ist das Leben nach BRS als
+#   (Sonderregel, Schadensart des Angriffs, Gift, immun, Gold, Beute); keine Würfel mehr: „hp“ ist das Leben nach BRS als
 #   fester Ausdruck [0, 0, Leben], „gold“ der gleichverteilte Wurf von min bis max.
 # - items: die Dinge mit Namen aus daten/texte.json (Sprache, mit Homers Namen 870.15); Heilung steht in werte.json „welt“ „heilung“;
 #   was im Kampf geht, sagt der Gegenstandskatalog, Feld kampftasche (161; 532, 935: kind, cures, brs).
