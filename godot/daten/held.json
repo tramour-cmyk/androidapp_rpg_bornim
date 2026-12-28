@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "haar_hell_max": 0.34,
   "voelker": {
     "HUMAN": {
       "haut": [

@@ -962,12 +962,19 @@ static func toene(m: Node3D, a: Dictionary, volk: String) -> void:
 			if z.r < 0.0: continue
 			var l := z.srgb_to_linear()
 			var t := Vector3(l.r, l.g, l.b)
+			if not ist_haut: t *= haar_mass(t)
 			if ist_haut:
 				t *= haut_eichung(volk)
 				sm.set_shader_parameter("toen_bild", hbild)
 				sm.set_shader_parameter("toen_farbe", haut_farbe())
 			sm.set_shader_parameter("toenung", t)
 			sm.set_shader_parameter("toen_hell", b)
+
+# Fund 28.12. (Elf am Feuer: Silberblond und Weißgrau leuchteten; DESIGN-STIL „nur Gold, Feuer und Magie glänzen oder leuchten“): die
+# hellen Strähnen des Bildes heben den Haarton bis auf das 1,6-Fache, damit lag er über GLUEHEN_SCHWELLE. Hellere Töne werden darum auf
+# haar_hell_max (held.json) gesenkt, Farbton und Strähnen bleiben; alle Töne darunter bleiben genau gleich
+static func haar_mass(t: Vector3) -> float:
+	return minf(1.0, float(BrsHeld.daten()["haar_hell_max"]) / maxf(0.01, 0.2126 * t.x + 0.7152 * t.y + 0.0722 * t.z))
 
 # Probe am Rechner (Klassenlauf): --hauteichung=r,g,b und --hautfarbe=x ersetzen die Konstanten
 static func haut_eichung(volk := "HUMAN") -> Vector3:
