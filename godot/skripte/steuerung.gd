@@ -226,7 +226,7 @@ func richte_ein() -> void:
 		c.set_anchors_preset(Control.PRESET_BOTTOM_LEFT if li else Control.PRESET_BOTTOM_RIGHT)
 	an_ecke(aktion_knopf, Vector2(22 if li else -98, -98) * dp)
 	an_ecke(lauf_knopf, Vector2(31 if li else -(31 + 58), -(112 + 58)) * dp)
-	an_ecke(schleich_knopf, Vector2(31 if li else -(31 + 58), -(112 + 58) - (58 + 14 if Bedienung.lauf_taste else 0)) * dp)
+	an_ecke(schleich_knopf, Vector2(31 if li else -(31 + 58), -(112 + 58) - (58 + float(Schleichen.werte()["knopf_abstand"]) if Bedienung.lauf_taste else 0)) * dp)
 	ort_schild.set_anchors_preset(Control.PRESET_BOTTOM_LEFT if li else Control.PRESET_BOTTOM_RIGHT)
 	ort_schild.grow_horizontal = Control.GROW_DIRECTION_END if li else Control.GROW_DIRECTION_BEGIN
 	ort_schild.offset_left = 106 * dp if li else -106 * dp

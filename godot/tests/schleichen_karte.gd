@@ -177,6 +177,30 @@ func _bemerken() -> void:
 	v = s.verdacht
 	schleiche(false); s.naechst_ms = h.jetzt + 500; h.schritt(0.001); schleiche(true)
 	pruefe(s.verdacht >= v, "Aus- und Einschalten beruhigt niemanden")
+	# aufrecht: vor seinen Augen bleibt der Verdacht, ungesehen vergeht er, und zwar nicht schneller als geduckt
+	s = stelle("goblin", t, Vector2i(0, 1), t + Vector2i(0, 1))
+	schleiche(false)
+	s.verdacht = 0.8
+	for i in 20: h._horche(s, 0.05, spiel.held.position, true)
+	pruefe(s.verdacht == 0.8, "aufrecht in seiner Sicht: der Verdacht bleibt (%.2f)" % s.verdacht)
+	var rest := []
+	for an in [false, true]:
+		s = stelle("goblin", t, Vector2i(0, -1), t + Vector2i(0, weit + 2))
+		schleiche(an)
+		s.verdacht = 0.8
+		for i in 10: h._horche(s, 0.05, spiel.held.position, true)
+		rest.append(s.verdacht)
+	pruefe(rest[0] < 0.8 and rest[0] > 0.0 and is_equal_approx(rest[0], rest[1]), "ungesehen vergeht er langsam, aufrecht wie geduckt: %s" % [rest])
+	schleiche(false)
+	s.verdacht = 0.8
+	for i in 200: h._horche(s, 0.05, spiel.held.position, true)
+	pruefe(s.verdacht == 0.0 and not s.ausruf.visible, "nach einer Weile ist er ganz vergangen, ohne Zeichen")
+	# ein Begleiter, der ihn sieht, hält den Verdacht wach
+	s = stelle("goblin", t, Vector2i(0, -1), t + Vector2i(0, weit + 2), 1)
+	wach(s.gefolge[0], Vector2(t) + Vector2(0.5, weit), 0.0)
+	s.verdacht = 0.8
+	for i in 10: h._horche(s, 0.05, spiel.held.position, true)
+	pruefe(s.verdacht == 0.8, "sein Begleiter sieht ihn noch: der Verdacht bleibt (%.2f)" % s.verdacht)
 
 func _beginn() -> void:
 	geuebt(10)

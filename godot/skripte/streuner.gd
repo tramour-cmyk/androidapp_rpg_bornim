@@ -261,7 +261,7 @@ func zeige_verdacht(jetzt: int) -> void:
 		ausruf.outline_modulate.a = 1.0
 		return
 	ausruf.visible = true
-	ausruf.modulate = Color(Stil.TEXT, 0.45 + 0.55 * verdacht)
+	ausruf.modulate = Color(Stil.TEXT, lerpf(float(Schleichen.werte()["zeichen_blass"]), 1.0, verdacht))
 	ausruf.outline_modulate.a = ausruf.modulate.a
 
 ## 744: hört auf zu verweilen (Jagd, Flucht, Heimweg); ein laufender Gang endet weich auf der nächsten Kachel

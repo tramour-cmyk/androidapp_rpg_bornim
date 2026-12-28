@@ -2870,6 +2870,8 @@ Gelesen in: `regeln/brs_held.gd`
 | `je_fertigkeit` | 0,006 | – | – |
 | `still` | 0,55 | – | – |
 | `vor_der_nase` | 1,9 | – | – |
+| `lauerer_felder` | 2 | – | – |
+| `sicht_proben_je_feld` | 4 | – | – |
 | `nacht` | 0,75 | – | – |
 | `nachtsicht` | wolf, goblin, goblin_archer, goblin_shaman, kobold, giant_rat, giant_bat, giant_spider, skeleton, zombie, ghoul | – | – |
 | `verdeckt` | TREE, WALL, CAVE_WALL, ROOF, ROOF_BLUE, GATE, SHELF | – | – |
@@ -2877,13 +2879,18 @@ Gelesen in: `regeln/brs_held.gd`
 | `verdacht_ms` | 900 | – | – |
 | `verdacht_je_fertigkeit_ms` | 15 | – | – |
 | `vergessen` | 0,5 | – | – |
+| `horchen_ms` | 400 | – | – |
+| `zeichen_blass` | 0,45 | – | – |
 | `herzschlag_ms` | 950 | – | – |
 | `herzschlag_pegel` | 0,8 | – | – |
 | `schritt_pegel` | 0,45 | – | – |
+| `boden_ms` | 1000 | – | – |
+| `rock_bein` | 0,6 | – | – |
+| `knopf_abstand` | 14 | – | – |
 | `uebung` | 3 | – | Sim. |
 | `wachsam` | dire_wolf, bugbear, hobgoblin_captain | – | – |
 
-- **liesmich:** A, Vorschlag Schleichen (Chef 28.12., 15:46), Abnahme offen: geduckt geht der Held mit tempo mal Gehen; aus dem Rennen duckt er sich erst, wenn er hoechstens ducken_ab mal so schnell ist. Ein Gegner sieht ihn aus bemerken_felder (nach Gewandtheit, Leuchtfunke wie immer; ein Lauerer aus 2) mal vorn, seite oder hinten, je nach Winkel zu seinem Blick (vorn bis vorn_grad, hinten ab hinten_grad), mal 1 - je_fertigkeit x Schleichen, im Stehen mal still; so nah (Felder) wie vor_der_nase sieht er ihn von vorn immer. volk, statur: so auffaellig ist der Koerper (Chef 16.12., 11:15). nacht: im Dunkeln ohne Fackel und Funke sieht so viel weniger weit, wer nicht in nachtsicht steht. verdeckt: Kacheln, hinter denen er ungesehen bleibt. Sieht er ihn, horcht er erst auf: er bleibt stehen, dreht sich hin, das Herz schlaegt (herzschlag_ms, herzschlag_pegel). Erst nach verdacht_ms + verdacht_je_fertigkeit_ms x Schleichen jagt er, von vorn vorn_eile mal so schnell; sieht er ihn solange nicht, vergisst er mit vergessen mal so schnell. schritt_pegel: so viel leiser klingt ein geduckter Schritt. Wer angreift, bevor er gejagt wird, beginnt den Kampf. wachsam: Bosse, die nur wie bisher bemerken und sich nicht ueberraschen lassen. uebung: Benutzungen, die ein gelungenes Anschleichen nach dem Sieg zaehlt
+- **liesmich:** A, Vorschlag Schleichen (Chef 28.12., 15:46), Abnahme offen: geduckt geht der Held mit tempo mal Gehen; aus dem Rennen duckt er sich erst, wenn er hoechstens ducken_ab mal so schnell ist. Ein Gegner sieht ihn aus bemerken_felder (nach Gewandtheit, Leuchtfunke wie immer; ein Lauerer aus lauerer_felder) mal vorn, seite oder hinten, je nach Winkel zu seinem Blick (vorn bis vorn_grad, hinten ab hinten_grad), mal 1 - je_fertigkeit x Schleichen, im Stehen mal still; so nah (Felder) wie vor_der_nase sieht er ihn von vorn immer. volk, statur: so auffaellig ist der Koerper (Chef 16.12., 11:15). nacht: im Dunkeln ohne Fackel und Funke sieht so viel weniger weit, wer nicht in nachtsicht steht. verdeckt: Kacheln, hinter denen er ungesehen bleibt, geprueft an sicht_proben_je_feld Stellen je Feld. Sieht er ihn, horcht er erst auf: er bleibt stehen, dreht sich hin, das Herz schlaegt (herzschlag_ms, herzschlag_pegel), mindestens horchen_ms lang; das Zeichen beginnt mit der Deckkraft zeichen_blass. Erst nach verdacht_ms + verdacht_je_fertigkeit_ms x Schleichen jagt er, von vorn vorn_eile mal so schnell; sieht er ihn solange nicht, vergisst er mit vergessen mal so schnell, auch wenn der Held aufrecht geht und ihn niemand aus dem Rudel sieht. boden_ms: so lange haelt das Aufrichten die Fuesse noch am Boden. rock_bein: so weit vom Knoechel zum Knie bleibt unter einer Robe das Bein. knopf_abstand: dp zwischen Schleich- und Renntaste. schritt_pegel: so viel leiser klingt ein geduckter Schritt. Wer angreift, bevor er gejagt wird, beginnt den Kampf. wachsam: Bosse, die nur wie bisher bemerken und sich nicht ueberraschen lassen. uebung: Benutzungen, die ein gelungenes Anschleichen nach dem Sieg zaehlt
 
 | Eintrag | Hügelvolk | Zwerg | Elf | Orkblütiger | schlank | kraeftig |
 |---|---|---|---|---|---|---|

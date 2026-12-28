@@ -29,7 +29,7 @@ static func licht(art: String, dunkel: bool, leuchtet: bool) -> float:
 static func verdeckt(karte: Karte, a: Vector3, b: Vector3) -> bool:
 	var ka := karte.pos_kachel(a)
 	var kb := karte.pos_kachel(b)
-	var n := maxi(1, ceili(a.distance_to(b) / Karte.TS * 4.0))
+	var n := maxi(1, ceili(a.distance_to(b) / Karte.TS * float(werte()["sicht_proben_je_feld"])))
 	for i in range(1, n):
 		var k := karte.pos_kachel(a.lerp(b, float(i) / n))
 		if k != ka and k != kb and String(karte.kacheln.get(karte.zeichen(k), {}).get("name", "")) in werte()["verdeckt"]: return true

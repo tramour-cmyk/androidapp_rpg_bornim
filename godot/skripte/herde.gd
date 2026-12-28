@@ -262,21 +262,29 @@ func schritt(dt: float) -> void:
 func _horche(s: Streuner, dt: float, hp: Vector3, frei_: bool) -> bool:
 	var sah := s.stutzt
 	s.stutzt = false
-	if not spiel.held.schleicht or Schleichen.wachsam(s.art) or s.jagt:
-		if s.jagt: s.verdacht = 0.0     # aufrecht bleibt der Verdacht stehen: Aus- und Einschalten beruhigt niemanden
+	var auf_: bool = not spiel.held.schleicht
+	if s.jagt: s.verdacht = 0.0
+	if s.jagt or Schleichen.wachsam(s.art) or (auf_ and s.verdacht <= 0.0):
 		s.zeige_verdacht(jetzt)
 		return false
 	var hw: BrsHeld = spiel.held_werte()
 	var fert: int = hw.fertigkeit(Schleichen.FERTIGKEIT) + hw.fertigkeit_bonus(Schleichen.FERTIGKEIT)
-	var weit := 2.0 if s.temper() == "LAUERER" else float(reichweite())
-	weit *= Schleichen.koerper(hw.volk, String(spiel.zustand.aussehen.get("statur", "normal"))) * Schleichen.licht(s.art, spiel.im_dunkeln(), spiel.zustand.funke or Menue.fackel(hw))
+	var weit := float(Schleichen.werte()["lauerer_felder"]) if s.temper() == "LAUERER" else float(reichweite())
 	var grad := 180.0
+	var augen: Array = [s]
+	augen.append_array(s.gefolge.filter(func(b): return b.wach and b.visible))     # Rudel auf der Karte
+	if auf_:
+		# aufrecht bleibt der Verdacht, solange ihn einer sieht (so weit wie ohne Schleichen), sonst vergeht er so langsam wie geduckt:
+		# Aus- und Einschalten beruhigt niemanden
+		if not frei_ or not augen.any(func(a): return _felder(a.position, hp) <= weit):
+			s.verdacht = Schleichen.verdacht(s.verdacht, dt * 1000.0, false, grad, fert)
+		s.zeige_verdacht(jetzt)
+		return false
+	weit *= Schleichen.koerper(hw.volk, String(spiel.zustand.aussehen.get("statur", "normal"))) * Schleichen.licht(s.art, spiel.im_dunkeln(), spiel.zustand.funke or Menue.fackel(hw))
 	if frei_ and not (aus or beachten_nicht or jetzt < s.ruhig_bis or jetzt < frieden_bis or s.heimweg):
-		var augen: Array = [s]
-		augen.append_array(s.gefolge.filter(func(b): return b.wach and b.visible))     # Rudel auf der Karte
 		for a in augen:
 			var g := Schleichen.winkel(a.position, a.gedreht, hp)
-			if Vector2(a.position.x - hp.x, a.position.z - hp.z).length() / Karte.TS <= Schleichen.reichweite(weit, g, fert, spiel.held.geht()) and not Schleichen.verdeckt(karte, a.position, hp):
+			if _felder(a.position, hp) <= Schleichen.reichweite(weit, g, fert, spiel.held.geht()) and not Schleichen.verdeckt(karte, a.position, hp):
 				s.stutzt = true
 				grad = minf(grad, g)
 	s.verdacht = Schleichen.verdacht(s.verdacht, dt * 1000.0, s.stutzt, grad, fert)
@@ -285,12 +293,15 @@ func _horche(s: Streuner, dt: float, hp: Vector3, frei_: bool) -> bool:
 			s.auf(jetzt)     # ein Gang endet weich auf der naechsten Kachel
 			s.plan.clear()
 		s.blick = _richtung(spiel.held.kachel - s.kachel)
-		if s.verdacht < 1.0: s.naechst_ms = maxi(s.naechst_ms, jetzt + 400)
+		if s.verdacht < 1.0: s.naechst_ms = maxi(s.naechst_ms, jetzt + int(Schleichen.werte()["horchen_ms"]))
 		if jetzt >= s.herz_ab:
 			s.herz_ab = jetzt + int(Schleichen.werte()["herzschlag_ms"])
 			spiel.klang("effekt", ["heartbeat", float(Schleichen.werte()["herzschlag_pegel"])])
 	s.zeige_verdacht(jetzt)
 	return s.verdacht < 1.0
+
+## Abstand in Feldern, Luftlinie
+func _felder(a: Vector3, b: Vector3) -> float: return Vector2(a.x - b.x, a.z - b.z).length() / Karte.TS
 
 ## wie der Kampf beginnt, wenn der Held angreift: von hinten (gleicher Blick) oder gegen einen Lauerer im Versteck er zuerst; ebenso,
 ## wenn er schleicht und nicht bemerkt ist

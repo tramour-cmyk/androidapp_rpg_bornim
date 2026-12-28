@@ -854,8 +854,7 @@ static func mh_teil(base: String, g: String) -> String:
 
 ## Unter einer Robe fehlen die Beine (kleide: Leib_UNTERSCHENKEL aus); geduckt reicht der Rock nicht bis zum hinteren Fuss, der Stiefel
 ## schwebte, und Knie und Hosen staechen durch den Stoff. Solange der Held schleicht, zeigt die Figur darum nur das Bein bis knapp unter
-## das Knie (rock_beine an), danach wieder alles wie vorher (aus). Ohne Robe geschieht nichts
-const ROCK_BEIN := 0.6                 # so weit vom Knoechel zum Knie bleibt das Bein
+## das Knie (rock_beine an, werte.json schleichen.rock_bein), danach wieder alles wie vorher (aus). Ohne Robe geschieht nichts
 static func rock_beine(m: Node3D, sk: Skeleton3D, an: bool) -> void:
 	var netze := m.find_children("*", "MeshInstance3D", true, false)
 	if not an:
@@ -871,7 +870,7 @@ static func rock_beine(m: Node3D, sk: Skeleton3D, an: bool) -> void:
 	var knie := sk.find_bone("calf_l")
 	var fuss := sk.find_bone("foot_l")
 	if knie < 0 or fuss < 0: return
-	var hoch := lerpf(sk.get_bone_global_rest(fuss).origin.y, sk.get_bone_global_rest(knie).origin.y, ROCK_BEIN)
+	var hoch := lerpf(sk.get_bone_global_rest(fuss).origin.y, sk.get_bone_global_rest(knie).origin.y, float(Schleichen.werte()["rock_bein"]))
 	var hose := netze.any(func(x): return x.visible and _ist_bein(String(x.name)) and not String(x.name).contains("Feet"))
 	for x: MeshInstance3D in netze:
 		var n := String(x.name)

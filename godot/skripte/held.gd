@@ -36,18 +36,19 @@ func _schleich_stand() -> String:
 ## es die Figur. Nur solange er schleicht und kurz danach
 var _ballen := PackedInt32Array()
 var _boden_bis := -1.0
+var _geruest: Skeleton3D               # der Figur, einmal gesucht (neu_figur leert es)
 func _am_boden() -> void:
 	if schleicht:
-		if _boden_bis < 0.0 and modell:
-			HeldFigur.rock_beine(modell, Gebiet.finde(modell, "Skeleton3D") as Skeleton3D, true)
-		_boden_bis = zeit + 1.0
+		if _geruest == null and modell: _geruest = Gebiet.finde(modell, "Skeleton3D") as Skeleton3D
+		if _boden_bis < 0.0 and modell: HeldFigur.rock_beine(modell, _geruest, true)
+		_boden_bis = zeit + float(Schleichen.werte()["boden_ms"]) / 1000.0
 	if modell == null or zeit > _boden_bis:
 		if modell and _boden_bis >= 0.0:
 			modell.position.y = 0.0
 			HeldFigur.rock_beine(modell, null, false)
 		_boden_bis = -1.0
 		return
-	var sk := Gebiet.finde(modell, "Skeleton3D") as Skeleton3D
+	var sk := _geruest
 	if sk == null: return
 	if _ballen.is_empty(): _ballen = PackedInt32Array([sk.find_bone("ball_l"), sk.find_bone("ball_r")])
 	var tief := 0.0
@@ -125,7 +126,7 @@ func neu_figur(w: Dictionary) -> void:
 	modell = null; anim = null; atem = null; fackel = null; flamme = null; last_beuge = null; feuerhaende = null; trinken_bis = -1.0; sammeln_bis = -1.0
 	mats.clear()
 	waffengang = ""; gang_w = 0.0; renn_w = 0.0
-	_ballen.clear(); _boden_bis = -1.0
+	_ballen.clear(); _boden_bis = -1.0; _geruest = null
 	wahl = w
 	baue_figur()
 	nacht(nacht_k)
