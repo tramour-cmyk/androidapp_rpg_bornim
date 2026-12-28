@@ -17,7 +17,7 @@ Schleichen mit Schleichtaste und Hinterhalt, Bosse wachsamer (E 55, E 47); Späh
 
 ## 1b. Chefwort 28.12., 18:43, zur Schleichtaste
 
-„Also die Schleichtaste ist super, aber wenn ich andere Aktionen ausführen kann, da muss ich das schon auch noch können, wie pflücken. Es nützt nichts, wenn da mein Schleichen unterbrochen ist. … Die Renntaste gibt es eh nicht mehr, die haben wir abgeschafft, dachte ich. … Also, wenn dann nur Schleichen, und die muss zusätzlich da sein, wenn ich die Fähigkeit habe. Die muss immer da sein, neben den ansonsten einzublendenden Aktionsknopf. … es braucht eine feste Position aus meiner Sicht.“ Offen (Bello klärt mit dem Chef): ob Helden ohne die Fertigkeit die Taste haben; bis dahin jeder (`schleichen.gd` `hat`).
+„Also die Schleichtaste ist super, aber wenn ich andere Aktionen ausführen kann, da muss ich das schon auch noch können, wie pflücken. Es nützt nichts, wenn da mein Schleichen unterbrochen ist. … Die Renntaste gibt es eh nicht mehr, die haben wir abgeschafft, dachte ich. … Also, wenn dann nur Schleichen, und die muss zusätzlich da sein, wenn ich die Fähigkeit habe. Die muss immer da sein, neben den ansonsten einzublendenden Aktionsknopf. … es braucht eine feste Position aus meiner Sicht.“ Wer die Taste hat (Chef 28.12., 20:10): „Alle Helden können schleifen verbessern.“, berichtigt: „Schleichen....“ Also jeder Held (`schleichen.gd` `hat`), und jeder wird durch gelungenes Anschleichen mit Sieg besser.
 
 ## 2. Last macht laut (Plan 2.8, Chef 10.12., 07:32)
 

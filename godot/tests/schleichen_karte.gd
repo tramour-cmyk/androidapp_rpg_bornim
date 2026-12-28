@@ -69,6 +69,7 @@ func _lauf() -> void:
 	await _leibwache()
 	await _enden()
 	_uebung()
+	_ungelernt()
 	print("SCHLEICHENKARTE %d Fehler" % fehler)
 	quit(1 if fehler else 0)
 
@@ -433,3 +434,39 @@ func _uebung() -> void:
 		u.zaehler.clear()
 		u.gutschreiben("WON", s, Brs.neuer_stand())
 	pruefe(int(s["werte"][Schleichen.FERTIGKEIT]) > 10, "gelungenes Anschleichen übt: %s" % [s["werte"]])
+
+## Jeder Held kann schleichen und wird besser (Chef 28.12., 20:10): einer ohne die Fertigkeit schleicht sich an, siegt, lernt sie und steigt
+func _ungelernt() -> void:
+	var f := Schleichen.FERTIGKEIT
+	var z: Zustand = spiel.zustand
+	var alt := [z.brs, z.fert, z.brs_stufe, spiel.werte]
+	var b := BrsHeld.neu("Mensch", "Wachsoldat")
+	b.ausstatten()
+	z.brs = b.als_daten(); z.fert = {}; z.brs_stufe = {}
+	spiel.werte = null
+	var stand := z.fertigkeiten_stand()
+	pruefe(Schleichen.hat(spiel.held_werte()) and not spiel.held_werte().fertigkeiten_jetzt().has(f) and not stand["bekannt"].has(f), "ein Wachsoldat hat Schleichen nicht, aber die Taste")
+	spiel.betrete("forest", Vector2i(16, 9), "DOWN")
+	h = spiel.herde
+	h.kampf.disconnect(spiel._kampf_auf_karte)
+	h.kampf.connect(func(m, e, w): angriffe.append([m, e, w]))
+	h.aus = false
+	var t := Vector2i(15, 9)
+	var notiz := []
+	for i in 12:
+		schleiche(true)
+		var s := stelle("goblin", t, Vector2i(0, -1), t + Vector2i(0, 3))
+		for n in 80:     # von hinten heran, so schnell wie geduckt
+			if not angriffe.is_empty() or s.jagt: break
+			spiel.held.position.z -= spiel.karte.gehen * Karte.TS * float(Schleichen.werte()["tempo"]) * 0.05
+			spiel.held.kachel = spiel.karte.pos_kachel(spiel.held.position)
+			h.schritt(0.05)
+		var gelang: bool = angriffe.size() == 1 and angriffe[0][1] == "HERO_FIRST" and h.erschlichen(s)
+		if i == 0: pruefe(gelang, "ohne die Fertigkeit von hinten angeschlichen: %s" % [angriffe])
+		var u := Kampfuebung.new()
+		u.gegner_hoechst = z.stufe()
+		if gelang: u.erschlichen = int(Schleichen.werte()["uebung"])
+		notiz.append(spiel.fertigkeiten_nach_kampf(u, "WON"))
+		if i == 0: pruefe(stand["bekannt"].has(f) and BrsFertigkeit.sichtbar(stand).has(f) and spiel.held_werte().fertigkeit(f) >= 1, "nach dem ersten Sieg kennt er Schleichen, es steht im Heldenblatt: Wert %d" % spiel.held_werte().fertigkeit(f))
+	pruefe(spiel.held_werte().fertigkeit(f) >= 10, "weitere Siege heben es: Wert %d nach 12 Siegen, Notizen %s" % [spiel.held_werte().fertigkeit(f), notiz])
+	z.brs = alt[0]; z.fert = alt[1]; z.brs_stufe = alt[2]; spiel.werte = alt[3]

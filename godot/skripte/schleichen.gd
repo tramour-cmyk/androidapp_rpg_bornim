@@ -11,8 +11,7 @@ const KLIRRT := {"de": "Schwere Rüstung: darin kannst du nicht schleichen.", "e
 
 static func werte() -> Dictionary: return BrsHeld.welt()["schleichen"]
 
-## Wer hat die Schleichtaste? Bis zum Chefwort jeder: geübt wird nur durch gelungenes Anschleichen, ohne Taste lernte es keiner mehr
-## (Bello 28.12., 18:52). Nur wer die Fertigkeit hat: return hw.fertigkeiten_jetzt().has(FERTIGKEIT)
+## Wer hat die Schleichtaste? Jeder: alle Helden können schleichen und werden durch Übung besser (Chef 28.12., 20:10)
 static func hat(_hw: BrsHeld) -> bool: return true
 
 ## warum er jetzt nicht schleichen kann (Text), sonst ""
