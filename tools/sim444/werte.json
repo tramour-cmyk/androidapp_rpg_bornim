@@ -398,6 +398,18 @@
     "zaehlt": "verkauf"
    }
   },
+  "_anklang": "Anklang in Kapitel 1 (docs/STORY-LEHRMEISTER-K1.md, Abschnitt dazu; Chef 26.12. Frage 3 klingt gut, so machen; Englisch Daumen 454514289): je Person die Fertigkeit, bei der sie einmal ihren Satz sagt. Der Ausloeser fehlt mit Absicht: erst mit einem Eintrag wert (Fertigkeitswert, ab dem der Satz faellt) je Person faellt er; den Wert entscheidet der Chef",
+  "anklang": {
+   "jorin": {
+    "fertigkeit": "Schild"
+   },
+   "garrick": {
+    "fertigkeit": "Bogen"
+   },
+   "morwen": {
+    "fertigkeit": "Evokation"
+   }
+  },
   "personen": {
    "jorin": {
     "pfad": "waechter",

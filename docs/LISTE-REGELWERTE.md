@@ -345,6 +345,16 @@ Gelesen in: `regeln/kerbe.gd`
 | bw_osric | Heilkunde | 5 | verband |
 | bw_thessa | Handeln | 10 | verkauf |
 
+### lehrmeister.anklang
+
+Gelesen in: `regeln/lehrmeister.gd`
+
+| Eintrag | fertigkeit |
+|---|---|
+| jorin | Schild |
+| garrick | Bogen |
+| morwen | Evokation |
+
 ### lehrmeister.personen
 
 Gelesen in: `regeln/lehrmeister.gd`
