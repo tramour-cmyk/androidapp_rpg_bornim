@@ -12,7 +12,7 @@ Namen und Tipps; Liste, Wirkung und Zahlen legt Jerry mit 444 fest (870.3). Frei
 - `[870.14.hand.zweihaender]` Wuchtschlag / Crushing Swing (Zweihänder): Ein Schlag mit ganzem Gewicht, langsam und schwer. / EN: A blow with all your weight behind it, slow and heavy.
 - `[870.14.hand.stange]` Auf Abstand / Hold at Bay (Stangenwaffen): Die Spitze hält den Gegner fern; wer trotzdem vorstürmt, läuft hinein. / EN: The point keeps the foe at bay; whoever charges anyway runs onto it.
 - `[870.14.hand.stumpf]` Schädelstoß / Skull Knock (Stumpfe Waffen): Ein Schlag auf den Kopf, der betäuben kann. / EN: A blow to the head that can stun.
-- `[870.14.hand.faust]` Griff / Grapple (Faustkampf): Du packst zu; der Gegner kommt nicht vom Fleck. / EN: You seize hold; the foe cannot move away.
+- `[870.14.hand.faust]` Griff / Clinch (Faustkampf): Du packst zu; der Gegner kommt nicht vom Fleck. / EN: You seize hold; the foe cannot move away.
 - `[870.14.hand.schild]` Schildwall / Shield Wall (Schild; Vorform von Decken): Einen Zug lang fängt dein Schild einen Schlag ab, der einem Freund neben dir gilt. / EN: For one turn your shield takes a blow meant for a friend beside you.
 - `[870.14.hand.bogen]` Ruhige Hand / Steady Hand (Bogen; Vorform von Zielschuss): Du hältst den Atem an; der nächste Pfeil trifft leichter. / EN: You hold your breath; your next arrow lands more easily.
 - `[870.14.hand.armbrust]` Durchschlag / Punch Through (Armbrust): Der Bolzen geht durch Rüstung, als wäre sie Leder. / EN: The bolt goes through armor as if it were leather.

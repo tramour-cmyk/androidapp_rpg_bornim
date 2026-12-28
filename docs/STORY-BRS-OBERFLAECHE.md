@@ -16,11 +16,11 @@ Entfallen mit `erschaffung.gd`, `heldwerte.gd` und den Klassen (Schritt 4), ohne
 ## Rast „rast“
 
 - `short`: Kurze Erholung · 2 Stunden / Short Respite · 2 hours
-- `long`: Langes Ausruhen · 9 Stunden / Long Rest · 9 hours
+- `long`: Langes Ausruhen · 9 Stunden / Long Repose · 9 hours
 - `shortDoes` (1038 R1, Homer 12.11., 1047): Ausdauer voll, kein Leben zurück / Full stamina, no life back
-- `longDoes`: Leben, Mana und Ausdauer voll, Zustände geheilt / Life, mana and stamina full, conditions cured
-- `longDone`: Das Lange Ausruhen hattest du heute schon. / You have already had your Long Rest today.
-- `roomDoes`: Ein Bett oben unter dem Dach: Langes Ausruhen / A bed upstairs under the roof: Long Rest
+- `longDoes`: Leben, Mana und Ausdauer voll, Zustände geheilt / Life, mana and stamina full, afflictions cured
+- `longDone`: Das Lange Ausruhen hattest du heute schon. / You have already had your Long Repose today.
+- `roomDoes`: Ein Bett oben unter dem Dach: Langes Ausruhen / A bed upstairs under the roof: Long Repose
 - `hourGone`: Zwei Stunden vergehen. / Two hours pass. · `hoursGone`: Neun Stunden vergehen. / Nine hours pass.
 - `shortRested` (1038 R1, ohne `{0}`): Zwei Stunden Ruhe. Die Ausdauer ist voll. / Two hours of rest. Your stamina is full.
 - `longRested`: Neun Stunden Schlaf. Leben, Mana und Ausdauer sind voll. / Nine hours of sleep. Life, mana and stamina are full.
@@ -48,7 +48,7 @@ Texte ohne Würfel (Wirkung und Zahl stehen in den Regelwerten und in der Meldun
 | Ding | Deutsch | Englisch |
 | --- | --- | --- |
 | `potion`, `greater_potion`, `superior_potion` | heilt {0} Leben | heals {0} Life |
-| `remedy` | heilt Zustände und {0} Leben | cures conditions, heals {0} Life |
+| `remedy` | heilt Zustände und {0} Leben | cures afflictions, heals {0} Life |
 | `bandage` | stillt Blutung, heilt {0} Leben | stops bleeding, heals {0} Life |
 | `stamina_potion` | doppelter Atem bis zur Rast | double stamina until the next rest |
 | `spark_potion` | leuchtet bis zur Rast | glows until the next rest |

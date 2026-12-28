@@ -95,8 +95,8 @@ Vorschlag Homer, 03.11.; Vorgang 504 (Chef 03.11., 07:52: „Mindestens 3 … Le
 
 `[504.borin]`
 1. bisher: „Hrmpf. Ein Zwerg weiß so etwas … / Streitkolben, Hammer, sogar ein Stab …“
-2. Gegen Knochen hilft keine Klinge. Nimm eine Wuchtwaffe: Streitkolben, Hammer, zur Not einen Stab. / Und wenn du heiliges Licht hast: Untotes brennt darin wie trockenes Holz. — EN: A blade's no use against bones. Take a bludgeoning weapon: a mace, a hammer, a staff if you must. / And if you have holy light: the undead burn in it like dry wood.
-3. Hrmpf. Du schon wieder. Merk's dir: Skelette zerschlägt man, man schneidet sie nicht. / Wuchtwaffen brechen Knochen. Und gegen alles Untote hilft heiliges Licht. — EN: Hrmph. You again. Mark my words: skeletons are smashed, not cut. / Bludgeoning weapons break bones. And holy light works against all undead.
+2. Gegen Knochen hilft keine Klinge. Nimm eine Wuchtwaffe: Streitkolben, Hammer, zur Not einen Stab. / Und wenn du heiliges Licht hast: Untotes brennt darin wie trockenes Holz. — EN: A blade's no use against bones. Take a blunt weapon: a mace, a hammer, a staff if you must. / And if you have holy light: the undead burn in it like dry wood.
+3. Hrmpf. Du schon wieder. Merk's dir: Skelette zerschlägt man, man schneidet sie nicht. / Wuchtwaffen brechen Knochen. Und gegen alles Untote hilft heiliges Licht. — EN: Hrmph. You again. Mark my words: skeletons are smashed, not cut. / Blunt weapons break bones. And holy light works against all undead.
 
 `[504.thessa.gruss]` / `[504.thessa.abschied]`
 1. bisher: „Willkommen in Thessas Kramladen! Was darf's sein?“ · „Komm bald wieder!“

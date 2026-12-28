@@ -80,7 +80,7 @@ Die Truhe gibt die Waffe zur stärksten Waffenfertigkeit des Helden. Ist eine Ma
 | --- | --- |
 | Einhänder | Klinge von Bornim / Blade of Bornim |
 | Dolche | Flüsterklinge / Whisperblade (Text passt auch zu einem langen Dolch; Grundform entscheidet Jerry, 870.6) |
-| Stumpfe Waffen, Heil- oder Schutzmagie | Morgenröte / Dawnbringer |
+| Stumpfe Waffen, Heil- oder Schutzmagie | Morgenröte / Daybreak |
 | Evokation, Illusion, Beschwörung | Glutstab / Staff of Embers |
 
 Für die übrigen Waffengruppen fünf neue Einzelstücke (Werte, Modell: Jerry, 870.6; ohne sie gibt die Truhe die Waffe der nächststärkeren Fertigkeit mit Stück):
