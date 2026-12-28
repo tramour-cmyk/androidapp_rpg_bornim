@@ -19,6 +19,8 @@ uniform float vib_freq = 28.0;
 uniform float vib_amp = 0.0;
 uniform float taper_ends = 0.0;
 uniform float alpha_max = 0.96;
+uniform float albedo_mul = 1.0;
+uniform vec3 albedo_tint = vec3(1.0, 1.0, 1.0);
 
 varying vec2 v_uv;
 varying float v_layer;
@@ -79,7 +81,7 @@ void fragment() {
 	float bump = ((1.0 - v * v) * 0.65 + twist * 0.35) * normal_strength;
 	NORMAL = normalize(NORMAL + vec3(dFdx(bump), dFdy(bump), 0.0) * 2.2);
 
-	ALBEDO = col;
+	ALBEDO = col * albedo_tint * albedo_mul;
 	ALPHA = alpha;
 	ROUGHNESS = 1.0;
 	METALLIC = 0.0;

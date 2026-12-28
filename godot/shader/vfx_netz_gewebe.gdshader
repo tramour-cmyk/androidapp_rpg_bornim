@@ -25,6 +25,9 @@ uniform float flutter_amp = 0.016;
 uniform float flutter_freq = 6.5;
 uniform float alpha_max = 0.92;
 uniform float flutter_scale = 1.0;
+uniform float albedo_mul = 1.0;
+uniform vec3 albedo_tint = vec3(1.0, 1.0, 1.0);
+uniform float sheet_mul = 0.24;
 
 varying vec2 v_uv;
 varying float v_layer;
@@ -92,7 +95,7 @@ void fragment() {
 		env = smoothstep(0.0, edge_feather, ex) * smoothstep(0.0, edge_feather, ey);
 	}
 
-	float raw_mask = clamp(max(fibers, sheet * 0.24), 0.0, 1.0);
+	float raw_mask = clamp(max(fibers, sheet * sheet_mul), 0.0, 1.0);
 	float alpha = raw_mask * env * fade * alpha_max;
 	if (alpha < 0.04) {
 		discard;
@@ -109,7 +112,7 @@ void fragment() {
 	float bump = (fibers * 0.70 + n_fine * 0.30) * normal_strength;
 	NORMAL = normalize(NORMAL + vec3(dFdx(bump), dFdy(bump), 0.0) * 2.2);
 
-	ALBEDO = col;
+	ALBEDO = col * albedo_tint * albedo_mul;
 	ALPHA = alpha;
 	ROUGHNESS = 1.0;
 	METALLIC = 0.0;

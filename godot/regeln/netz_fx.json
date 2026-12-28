@@ -1,5 +1,5 @@
 {
- "_quelle": "Spinnennetz-Effekt im Kampf (Auftrag Gemini 28.12., v2 nach Bello-Feedback): 100 % matte, helle Roh-Spinnseide (kein Selbstleuchten, 0 OmniLight3D, 0 EMISSION, 0 unshaded), groebere klar lesbare Straenge ohne graues Flirren im Wald, enger Abwurf direkt aus Abdomen_3 mit Entfaltung im Flug, Fesselung an echten Zustand gekoppelt.",
+ "_quelle": "Spinnennetz-Effekt im Kampf (Auftrag Gemini 28.12., v3 final nach Bello-Feedback): 100 % matte Roh-Spinnseide (0 OmniLight3D, 0 EMISSION, 0 unshaded), ortsabhaengige lineare Daempfung in der Hoehle (Wald-Flug/-Fessel/-Faden unveraendert 1.0), kleiner/dunkler Bodenklatsch frei von Zielring, Knoepfen & Feuerquellen.",
  "zeit": {
   "flug_s": 0.605,
   "krit_skala": 1.18,
@@ -27,6 +27,30 @@
   "staub_farbe": [0.54, 0.50, 0.43],
   "staub_seide": [0.76, 0.72, 0.63]
  },
+ "ort_daempfung": {
+  "wald": {
+   "tint": [1.0, 1.0, 1.0],
+   "flug_mul": 1.0,
+   "flug_sheet_mul": 0.24,
+   "fessel_mul": 1.0,
+   "klatsch_mul": 0.42,
+   "faden_flug_mul": 1.0,
+   "faden_klatsch_mul": 0.42,
+   "tether_mul": 1.0,
+   "staub_mul": 1.0
+  },
+  "hoehle": {
+   "tint": [0.92, 0.86, 0.78],
+   "flug_mul": 0.28,
+   "flug_sheet_mul": 0.08,
+   "fessel_mul": 0.48,
+   "klatsch_mul": 0.16,
+   "faden_flug_mul": 0.30,
+   "faden_klatsch_mul": 0.18,
+   "tether_mul": 0.34,
+   "staub_mul": 0.32
+  }
+ },
  "shader_gewebe": {
   "fbm_scale_u": 1.8,
   "fbm_scale_v": 1.6,
@@ -40,7 +64,8 @@
   "normal_strength": 0.18,
   "flutter_amp": 0.012,
   "flutter_freq": 5.5,
-  "alpha_max": 0.96
+  "alpha_max": 0.96,
+  "sheet_mul": 0.24
  },
  "shader_faden": {
   "fbm_scale": 4.0,
@@ -147,31 +172,42 @@
   "atmung_freq": 3.2
  },
  "bodenklatsch": {
-  "y_off_m": 0.026,
-  "r_innen_m": 0.62,
-  "r_aussen_m": 0.94,
-  "skala_start": 0.52,
-  "skala_peak": 1.16,
-  "skala_ende": 1.04,
-  "h_buckel_m": 0.068,
+  "y_off_m": 0.024,
+  "r_innen_m": 0.22,
+  "r_aussen_m": 0.34,
+  "skala_start": 0.55,
+  "skala_peak": 1.06,
+  "skala_ende": 0.96,
+  "h_buckel_m": 0.028,
   "radial_segs": 18,
   "ring_segs": 4,
-  "unruhe": 0.28,
-  "faeden_anz": 12,
+  "unruhe": 0.24,
+  "faeden_anz": 10,
   "faeden_segs": 8,
-  "faeden_lang_min_m": 0.54,
-  "faeden_lang_max_m": 1.16,
-  "faeden_breite_m": 0.040,
-  "faeden_quer_anz": 10,
-  "faeden_quer_breite_m": 0.030,
-  "fehlschuss_rueck_m": [0.45, 0.85, 1.25],
-  "fehlschuss_seit_m": [-0.75, 0.75, -1.1, 1.1, -1.45, 1.45],
-  "fehlschuss_rand_min": 0.08,
-  "fehlschuss_rand_max": 0.92,
-  "fehlschuss_klar_max_m": 0.85,
-  "fehlschuss_frei_abstand_m": 0.45,
-  "fehlschuss_tiefe_malus": 1.0,
-  "fehlschuss_lat_malus": 0.1
+  "faeden_lang_min_m": 0.24,
+  "faeden_lang_max_m": 0.44,
+  "faeden_breite_m": 0.022,
+  "faeden_quer_anz": 8,
+  "faeden_quer_breite_m": 0.017,
+  "fehlschuss_rueck_m": [0.60, 1.05, 1.50, 1.95],
+  "fehlschuss_seit_m": [-0.95, 0.95, -1.35, 1.35, -1.75, 1.75],
+  "fehlschuss_rand_min": 0.10,
+  "fehlschuss_rand_max": 0.90,
+  "fehlschuss_oben_min": 0.18,
+  "fehlschuss_unten_max": 0.78,
+  "fehlschuss_zielring_r_m": 0.55,
+  "fehlschuss_ring_rand_m": 0.22,
+  "fehlschuss_klar_max_m": 1.15,
+  "fehlschuss_frei_abstand_m": 0.75,
+  "fehlschuss_quelle_min_m": 1.45,
+  "fehlschuss_ui_rand_px": 28.0,
+  "fehlschuss_ui_rechts_anteil": 0.48,
+  "fehlschuss_ui_band_hoch_px": 108.0,
+  "fehlschuss_ui_boden_rand_px": 36.0,
+  "fehlschuss_tiefe_malus": 0.12,
+  "fehlschuss_lat_malus": 0.08,
+  "fehlschuss_ideal_dist_m": 1.45,
+  "fehlschuss_dist_malus": 0.30
  },
  "staub": {
   "count": 28,
@@ -183,10 +219,10 @@
   "hit_rad_max_m": 0.56,
   "hit_hoch_min_m": 0.08,
   "hit_hoch_max_m": 0.48,
-  "miss_rad_min_m": 0.20,
-  "miss_rad_max_m": 0.86,
-  "miss_hoch_min_m": 0.04,
-  "miss_hoch_max_m": 0.34,
+  "miss_rad_min_m": 0.12,
+  "miss_rad_max_m": 0.48,
+  "miss_hoch_min_m": 0.03,
+  "miss_hoch_max_m": 0.22,
   "flug_streu_m": 0.16
  },
  "licht_schutz": {

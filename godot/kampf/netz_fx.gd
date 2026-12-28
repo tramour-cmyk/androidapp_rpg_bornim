@@ -49,6 +49,7 @@ var _rng := RandomNumberGenerator.new()
 var _mat_proj: ShaderMaterial = null
 var _mat_wrap: ShaderMaterial = null
 var _mat_splat: ShaderMaterial = null
+var _mat_cords_proj: ShaderMaterial = null
 var _mat_cords_wrap: ShaderMaterial = null
 var _mat_cords_splat: ShaderMaterial = null
 var _mat_tether: ShaderMaterial = null
@@ -89,7 +90,7 @@ static func regel() -> Dictionary:
 			push_error("netz_fx: Regeldatei ungueltig: %s" % REGEL_PFAD)
 			return {}
 		var d: Dictionary = j as Dictionary
-		for pflicht: String in ["zeit", "farben", "shader_gewebe", "shader_faden", "shader_staub", "wurf", "zugfaden", "fessel", "bodenklatsch", "staub", "licht_schutz"]:
+		for pflicht: String in ["zeit", "farben", "ort_daempfung", "shader_gewebe", "shader_faden", "shader_staub", "wurf", "zugfaden", "fessel", "bodenklatsch", "staub", "licht_schutz"]:
 			if not d.has(pflicht):
 				push_error("netz_fx.json: Pflichtabschnitt '%s' fehlt" % pflicht)
 				return {}
@@ -202,25 +203,39 @@ func _set_all_visible(v: bool) -> void:
 		_mm_dust.visible = v
 
 
+func _is_hoehle() -> bool:
+	return _kampfort != null and is_instance_valid(_kampfort) and "ort" in _kampfort and String(_kampfort.get("ort")) == "hoehle"
+
+
+func _ort_cfg(reg: Dictionary) -> Dictionary:
+	var od: Dictionary = reg["ort_daempfung"] as Dictionary
+	var key: String = "hoehle" if _is_hoehle() else "wald"
+	return od[key] as Dictionary
+
+
 func _init_materials(reg: Dictionary) -> void:
 	var fb: Dictionary = reg["farben"] as Dictionary
 	var sg: Dictionary = reg["shader_gewebe"] as Dictionary
 	var sf: Dictionary = reg["shader_faden"] as Dictionary
 	var ss: Dictionary = reg["shader_staub"] as Dictionary
+	var oc: Dictionary = _ort_cfg(reg)
 
 	var c_hell: Color = _color3(fb["seide_hell"] as Array)
 	var c_mid: Color = _color3(fb["seide_mittel"] as Array)
 	var c_dunk: Color = _color3(fb["seide_dunkel"] as Array)
 	var c_kante: Color = _color3(fb["kante_dunkel"] as Array)
+	var t_arr: Array = oc["tint"] as Array
+	var tint_v := Vector3(float(t_arr[0]), float(t_arr[1]), float(t_arr[2]))
 	var seed_f: float = float(_seed_val % 997) * 0.031
 
-	_mat_proj = _make_gewebe_mat(sg, c_hell, c_mid, c_dunk, c_kante, seed_f, UNIT_ZERO, UNIT_ONE)
-	_mat_wrap = _make_gewebe_mat(sg, c_hell, c_mid, c_dunk, c_kante, seed_f + 1.7, UNIT_ZERO, 0.45)
-	_mat_splat = _make_gewebe_mat(sg, c_hell, c_mid, c_dunk, c_kante, seed_f + 3.1, UNIT_ONE, 0.25)
+	_mat_proj = _make_gewebe_mat(sg, c_hell, c_mid, c_dunk, c_kante, seed_f, UNIT_ZERO, UNIT_ONE, float(oc["flug_mul"]), tint_v, float(oc["flug_sheet_mul"]))
+	_mat_wrap = _make_gewebe_mat(sg, c_hell, c_mid, c_dunk, c_kante, seed_f + 1.7, UNIT_ZERO, 0.45, float(oc["fessel_mul"]), tint_v, float(sg["sheet_mul"]))
+	_mat_splat = _make_gewebe_mat(sg, c_hell, c_mid, c_dunk, c_kante, seed_f + 3.1, UNIT_ONE, 0.25, float(oc["klatsch_mul"]), tint_v, float(sg["sheet_mul"]))
 
-	_mat_cords_wrap = _make_faden_mat(sf, c_hell, c_mid, c_dunk, c_kante, seed_f + 0.8, UNIT_ONE)
-	_mat_cords_splat = _make_faden_mat(sf, c_hell, c_mid, c_dunk, c_kante, seed_f + 2.4, UNIT_ONE)
-	_mat_tether = _make_faden_mat(sf, c_hell, c_mid, c_dunk, c_kante, seed_f + 4.2, UNIT_ZERO)
+	_mat_cords_proj = _make_faden_mat(sf, c_hell, c_mid, c_dunk, c_kante, seed_f + 0.4, UNIT_ONE, float(oc["faden_flug_mul"]), tint_v)
+	_mat_cords_wrap = _make_faden_mat(sf, c_hell, c_mid, c_dunk, c_kante, seed_f + 0.8, UNIT_ONE, float(oc["fessel_mul"]), tint_v)
+	_mat_cords_splat = _make_faden_mat(sf, c_hell, c_mid, c_dunk, c_kante, seed_f + 2.4, UNIT_ONE, float(oc["faden_klatsch_mul"]), tint_v)
+	_mat_tether = _make_faden_mat(sf, c_hell, c_mid, c_dunk, c_kante, seed_f + 4.2, UNIT_ZERO, float(oc["tether_mul"]), tint_v)
 
 	_mat_dust = ShaderMaterial.new()
 	_mat_dust.shader = SH_STAUB
@@ -228,9 +243,11 @@ func _init_materials(reg: Dictionary) -> void:
 	_mat_dust.set_shader_parameter("noise_scale", float(ss["noise_scale"]))
 	_mat_dust.set_shader_parameter("soft_edge", float(ss["soft_edge"]))
 	_mat_dust.set_shader_parameter("alpha_max", float(ss["alpha_max"]))
+	_mat_dust.set_shader_parameter("albedo_mul", float(oc["staub_mul"]))
+	_mat_dust.set_shader_parameter("albedo_tint", tint_v)
 
 
-func _make_gewebe_mat(sg: Dictionary, c_hell: Color, c_mid: Color, c_dunk: Color, c_kante: Color, seed_f: float, mode_radial: float, flutter_scale: float) -> ShaderMaterial:
+func _make_gewebe_mat(sg: Dictionary, c_hell: Color, c_mid: Color, c_dunk: Color, c_kante: Color, seed_f: float, mode_radial: float, flutter_scale: float, albedo_mul: float, albedo_tint: Vector3, sheet_mul: float) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = SH_GEWEBE
 	m.render_priority = 1 if mode_radial > UNIT_HALF else 2
@@ -254,11 +271,14 @@ func _make_gewebe_mat(sg: Dictionary, c_hell: Color, c_mid: Color, c_dunk: Color
 	m.set_shader_parameter("flutter_freq", float(sg["flutter_freq"]))
 	m.set_shader_parameter("flutter_scale", flutter_scale)
 	m.set_shader_parameter("alpha_max", float(sg["alpha_max"]))
+	m.set_shader_parameter("albedo_mul", albedo_mul)
+	m.set_shader_parameter("albedo_tint", albedo_tint)
+	m.set_shader_parameter("sheet_mul", sheet_mul)
 	m.set_shader_parameter("fade", UNIT_ONE)
 	return m
 
 
-func _make_faden_mat(sf: Dictionary, c_hell: Color, c_mid: Color, c_dunk: Color, c_kante: Color, seed_f: float, taper_ends: float) -> ShaderMaterial:
+func _make_faden_mat(sf: Dictionary, c_hell: Color, c_mid: Color, c_dunk: Color, c_kante: Color, seed_f: float, taper_ends: float, albedo_mul: float, albedo_tint: Vector3) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = SH_FADEN
 	m.render_priority = 3
@@ -276,6 +296,8 @@ func _make_faden_mat(sf: Dictionary, c_hell: Color, c_mid: Color, c_dunk: Color,
 	m.set_shader_parameter("vib_amp", UNIT_ZERO)
 	m.set_shader_parameter("taper_ends", taper_ends)
 	m.set_shader_parameter("alpha_max", float(sf["alpha_max"]))
+	m.set_shader_parameter("albedo_mul", albedo_mul)
+	m.set_shader_parameter("albedo_tint", albedo_tint)
 	m.set_shader_parameter("fade", UNIT_ONE)
 	return m
 
@@ -330,6 +352,48 @@ func _floor_height(at: Vector3) -> float:
 	return _target_last_pos.y
 
 
+func _collect_ui_rects(sr: Rect2, bk: Dictionary) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var pad: float = float(bk["fehlschuss_ui_rand_px"])
+	var dp_est: float = maxf(sr.size.x / 412.0, 1.0)
+	if _kampfort != null and is_instance_valid(_kampfort) and "ui" in _kampfort:
+		var ui_v: Variant = _kampfort.get("ui")
+		if ui_v is Object:
+			var ui_o: Object = ui_v as Object
+			var dp_v: Variant = ui_o.get("dp")
+			if dp_v is float or dp_v is int:
+				dp_est = maxf(float(dp_v), 1.0)
+			for key: String in ["dice_rect", "tempo_rect", "karte_rect", "hilfe_rect", "win_rect", "lose_rect"]:
+				var rv: Variant = ui_o.get(key)
+				if rv is Rect2:
+					var r: Rect2 = rv as Rect2
+					if r.size.x > UNIT_ONE and r.size.y > UNIT_ONE:
+						out.append(r.grow(pad))
+	var band_h: float = float(bk["fehlschuss_ui_band_hoch_px"]) * (dp_est / 1.75)
+	var right_frac: float = float(bk["fehlschuss_ui_rechts_anteil"])
+	out.append(Rect2(sr.end.x * (UNIT_ONE - right_frac) - pad, sr.end.y - band_h - pad, sr.end.x * right_frac + pad * UNIT_TWO, band_h + pad * UNIT_TWO))
+	var bot_m: float = float(bk["fehlschuss_ui_boden_rand_px"]) * (dp_est / 1.75)
+	out.append(Rect2(sr.position.x, sr.end.y - bot_m, sr.size.x, bot_m + pad))
+	return out
+
+
+func _collect_light_sources() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	if _kampfort == null or not is_instance_valid(_kampfort) or not ("forest" in _kampfort):
+		return out
+	var f_v: Variant = _kampfort.get("forest")
+	if not (f_v is Node):
+		return out
+	var hl: Node = (f_v as Node).get_node_or_null("Hoehlenlicht")
+	if hl != null and "quellen" in hl:
+		var qv: Variant = hl.get("quellen")
+		if qv is Array:
+			for p_v: Variant in (qv as Array):
+				if p_v is Vector3:
+					out.append(p_v as Vector3)
+	return out
+
+
 func _pick_miss_point(reg: Dictionary) -> Vector3:
 	var bk: Dictionary = reg["bodenklatsch"] as Dictionary
 	var sp_p: Vector3 = _spider.global_position if is_instance_valid(_spider) else _spider_last_pos
@@ -338,18 +402,32 @@ func _pick_miss_point(reg: Dictionary) -> Vector3:
 	var dir: Vector3 = d_h.normalized() if d_h.length() > _eps_ortho else Vector3.RIGHT
 	var side := Vector3(-dir.z, UNIT_ZERO, dir.x)
 	var cam: Camera3D = null
-	var vp_size := Vector2(1280.0, 720.0)
+	var sr := Rect2(UNIT_ZERO, UNIT_ZERO, 1280.0, 720.0)
 	var vp: Viewport = get_viewport()
 	if vp != null:
 		cam = vp.get_camera_3d()
-		vp_size = vp.get_visible_rect().size
+		sr = vp.get_visible_rect()
+	if _kampfort != null and is_instance_valid(_kampfort) and _kampfort.has_method("scene_rect"):
+		sr = _kampfort.call("scene_rect") as Rect2
 	var backs: Array = bk["fehlschuss_rueck_m"] as Array
 	var lats: Array = bk["fehlschuss_seit_m"] as Array
 	var rand_min: float = float(bk["fehlschuss_rand_min"])
 	var rand_max: float = float(bk["fehlschuss_rand_max"])
+	var top_min: float = float(bk["fehlschuss_oben_min"])
+	var bot_max: float = float(bk["fehlschuss_unten_max"])
+	var ring_r: float = float(bk["fehlschuss_zielring_r_m"])
+	var ring_margin: float = float(bk["fehlschuss_ring_rand_m"])
+	var splat_outer_r: float = float(bk["r_aussen_m"]) * float(bk["skala_peak"]) * _scale_f
+	var min_tg_dist: float = ring_r + splat_outer_r + ring_margin
+	var min_other_dist: float = float(bk["fehlschuss_frei_abstand_m"]) + splat_outer_r * UNIT_HALF
+	var min_src_dist: float = float(bk["fehlschuss_quelle_min_m"])
 	var clear_max: float = float(bk["fehlschuss_klar_max_m"])
 	var depth_pen: float = float(bk["fehlschuss_tiefe_malus"])
 	var lat_pen: float = float(bk["fehlschuss_lat_malus"])
+	var ideal_dist: float = float(bk["fehlschuss_ideal_dist_m"])
+	var dist_pen: float = float(bk["fehlschuss_dist_malus"])
+	var ui_rects: Array[Rect2] = _collect_ui_rects(sr, bk)
+	var sources: Array[Vector3] = _collect_light_sources()
 	var figs_dict: Dictionary = {}
 	if _kampfort != null and "figures" in _kampfort:
 		var fv: Variant = _kampfort.get("figures")
@@ -359,16 +437,15 @@ func _pick_miss_point(reg: Dictionary) -> Vector3:
 	var best: Vector3 = tg_p + side * float(lats[0]) - dir * float(backs[0])
 	best.y = _floor_height(best)
 	var best_score: float = -INF
+	var best_hard_ok: bool = false
 	var d_on: float = _cam_depth(cam, tg_p)
 	for back_v: Variant in backs:
 		for lat_v: Variant in lats:
 			var q: Vector3 = tg_p - dir * float(back_v) + side * float(lat_v)
 			q.y = _floor_height(q)
-			if cam != null:
-				var sq: Vector2 = cam.unproject_position(q)
-				if sq.x < vp_size.x * rand_min or sq.x > vp_size.x * rand_max:
-					continue
+			var tg_dist: float = Vector2(q.x - tg_p.x, q.z - tg_p.z).length()
 			var clear: float = clear_max
+			var hard_ok: bool = tg_dist >= min_tg_dist
 			for id_k: Variant in figs_dict:
 				var o_v: Variant = figs_dict[id_k]
 				if o_v is Node3D:
@@ -376,8 +453,38 @@ func _pick_miss_point(reg: Dictionary) -> Vector3:
 					if o_n.visible:
 						var od: float = Vector2(q.x - o_n.global_position.x, q.z - o_n.global_position.z).length()
 						clear = minf(clear, od)
-			var score: float = minf(clear, clear_max) - maxf(_cam_depth(cam, q) - d_on, UNIT_ZERO) * depth_pen - absf(float(lat_v)) * lat_pen
-			if score > best_score:
+						if o_n != _target and od < min_other_dist:
+							hard_ok = false
+			var src_pen: float = UNIT_ZERO
+			for sp_src: Vector3 in sources:
+				var sd: float = Vector2(q.x - sp_src.x, q.z - sp_src.z).length()
+				if sd < min_src_dist:
+					hard_ok = false
+					src_pen += (min_src_dist - sd) * 4.0
+			var ui_pen: float = UNIT_ZERO
+			if cam != null:
+				var sq: Vector2 = cam.unproject_position(q)
+				if sq.x < sr.position.x + sr.size.x * rand_min or sq.x > sr.position.x + sr.size.x * rand_max:
+					hard_ok = false
+					ui_pen += 5.0
+				if sq.y < sr.position.y + sr.size.y * top_min or sq.y > sr.position.y + sr.size.y * bot_max:
+					hard_ok = false
+					ui_pen += 5.0
+				for rim_i: int in 9:
+					var rp: Vector3 = q
+					if rim_i > 0:
+						var ra: float = float(rim_i - 1) * (TAU / 8.0)
+						rp = q + Vector3(cos(ra) * splat_outer_r, UNIT_ZERO, sin(ra) * splat_outer_r)
+						rp.y = _floor_height(rp)
+					var srp: Vector2 = cam.unproject_position(rp)
+					for ur: Rect2 in ui_rects:
+						if ur.has_point(srp):
+							hard_ok = false
+							ui_pen += 10.0
+							break
+			var score: float = minf(clear, clear_max) - maxf(_cam_depth(cam, q) - d_on, UNIT_ZERO) * depth_pen - absf(float(lat_v)) * lat_pen - absf(tg_dist - ideal_dist) * dist_pen - src_pen - ui_pen
+			if (hard_ok and not best_hard_ok) or (hard_ok == best_hard_ok and score > best_score):
+				best_hard_ok = hard_ok
 				best_score = score
 				best = q
 	return best
@@ -561,7 +668,7 @@ func _build_projectile(reg: Dictionary) -> void:
 
 	var mi_c := MeshInstance3D.new()
 	mi_c.mesh = st_c.commit()
-	mi_c.material_override = _mat_cords_wrap
+	mi_c.material_override = _mat_cords_proj
 	mi_c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_proj_root.add_child(mi_c)
 
@@ -969,6 +1076,7 @@ func _update_state(local_t: float) -> bool:
 		_proj_root.scale = Vector3(s_xy, s_xy, s_z)
 		var f_in: float = _smoothstep(UNIT_ZERO, 0.06, u, _eps_div)
 		_mat_proj.set_shader_parameter("fade", f_in)
+		_mat_cords_proj.set_shader_parameter("fade", f_in)
 		_mat_cords_wrap.set_shader_parameter("fade", f_in)
 		_mat_tether.set_shader_parameter("fade", UNIT_ONE)
 		_mat_tether.set_shader_parameter("vib_amp", float(zf["flug_vib_m"]))

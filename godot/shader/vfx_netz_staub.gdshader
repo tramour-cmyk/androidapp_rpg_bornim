@@ -5,6 +5,8 @@ render_mode cull_disabled, depth_draw_never, blend_mix;
 uniform float noise_scale = 2.4;
 uniform float soft_edge = 0.52;
 uniform float alpha_max = 0.58;
+uniform float albedo_mul = 1.0;
+uniform vec3 albedo_tint = vec3(1.0, 1.0, 1.0);
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(127.1, 311.7));
@@ -49,7 +51,7 @@ void fragment() {
 	if (a < 0.015) {
 		discard;
 	}
-	ALBEDO = vec3(COLOR.r, COLOR.r * 0.94, COLOR.r * 0.82);
+	ALBEDO = vec3(COLOR.r, COLOR.r * 0.94, COLOR.r * 0.82) * albedo_tint * albedo_mul;
 	ALPHA = a;
 	ROUGHNESS = 1.0;
 	METALLIC = 0.0;
