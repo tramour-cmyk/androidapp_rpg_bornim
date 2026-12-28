@@ -644,6 +644,11 @@ static func lizenz_texte(box: VBoxContainer, de: bool) -> void:
 			for cr in teil["copyright"]: zeilen.append("© " + String(cr))
 			zeilen.append("License: " + String(teil["license"]))
 		klein.call("\n".join(zeilen))
+	# 622: Bausteine, die erst der Gradle-Bau ins Store-Paket legt; der Text der Apache-Lizenz steht unten bei den Lizenztexten
+	kopf.call("Android-Bausteine" if de else "Android components")
+	klein.call("AndroidX\n© The Android Open Source Project\nLicense: Apache-2.0")
+	klein.call("Kotlin, kotlinx.coroutines\n© JetBrains s.r.o. and Kotlin Programming Language contributors\nLicense: Apache-2.0")
+	klein.call("Guava ListenableFuture\n© The Guava Authors\nLicense: Apache-2.0")
 	# 804 (Grass & Wind Kit, Hoskins MIT): der Hinweis steht einmal fuer alle REEBOO-Pakete unten (781)
 	kopf.call("Lizenztexte" if de else "License texts")
 	var li := Engine.get_license_info()
