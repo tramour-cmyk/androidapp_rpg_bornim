@@ -233,7 +233,9 @@ static func gespraech(id: String, s: Zustand) -> Array:
 				k.heal()
 				k.flag(LYRA_RESCUED)
 	# 3.3 Ruf-Gruss, Auskunft, Preissatz; 3.1 davor die Zeilen des Lehrmeisters (Einladung, Nachfrage, Hinweis; regeln/lehrmeister.gd)
-	return Lehrmeister.einbauen(id, s, ruf_einbauen(id, s, k.befehle), LEHRMEISTER_WER.get(id, {}))
+	# danach das Angebot der Bewaehrungsprobe ausserhalb des Kampfs (nie im selben Gespraech wie die Frage zum Pfad)
+	var pfadfrage := Lehrmeister.fragt(id, s)
+	return Lehrmeister.bewaehrung(id, s, Lehrmeister.einbauen(id, s, ruf_einbauen(id, s, k.befehle), LEHRMEISTER_WER.get(id, {})), LEHRMEISTER_WER.get(id, {}), pfadfrage)
 
 ## 3.3: Flagge, dass [wer] seine Ruf-Auskunft gegeben hat (einmal)
 static func ruf_auskunft_flagge(wer: String) -> String: return "ruf_%s_auskunft" % wer
@@ -246,6 +248,7 @@ static func ruf_wer(wer: String) -> Dictionary:
 		"gwenna": return gwenna
 		"morwen": return morwen
 		"jorin": return jorin
+		"osric": return osric   # Ruf durch seine Bewaehrungsprobe; keine Ruf-Saetze, kein Nachlass
 	return {}
 
 ## 3.3: Meldung „Ruf bei {person} ↑“ fuer [wer]

@@ -24,8 +24,9 @@
     }
   },
   "hoehle": {
-    "_": "Ärger 2, 13.12. (A56, Build 321, Kampf messen in der Halle: 3D in 75 % spart 11 ms, 37 → 26 ms; Sokrates: auch in allen Höhlen-Kampforten): Faktor auf die 3D-Auflösung der Grafikstufe im Kampf, wie aufloesung_kampf im Wald.",
-    "aufloesung_kampf": 0.75
+    "_": "Ärger 2, 13.12. (A56, Build 321, Kampf messen in der Halle: 3D in 75 % spart 11 ms, 37 → 26 ms; Sokrates: auch in allen Höhlen-Kampforten): Faktor auf die 3D-Auflösung der Grafikstufe im Kampf, wie aufloesung_kampf im Wald. boss_fill (26.12.): leichte Schatten-Aufhellung für Krogg & Grak in der dunklen Höhle (datengetrieben statt Zahl im Code).",
+    "aufloesung_kampf": 0.75,
+    "boss_fill": 0.14
   },
   "proben": {
     "alt": {
