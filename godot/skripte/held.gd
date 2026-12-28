@@ -223,8 +223,8 @@ func _sammelt(moving: bool) -> bool:
 
 # 966 (Chef 28.12., 18:46): der Held hockt am Feuer und hält einen Stock in die Glut, solange er brät; Bewegungen und Arme wie Garrick
 # (ruhe.json „folgen“ Hocken und Schueren, feuerhaende.gd stochern)
-## hinhocken, zum Feuer [ort] (Welt) hin; Sekunden, bis er hockt (0 ohne die Bewegung)
-func hocke(ort: Vector3) -> float:
+## hinhocken, zum Feuer [ort] (Welt) hin, das Fleisch am Stock nach [brat_ort] (Welt); Sekunden, bis er hockt (0 ohne die Bewegung)
+func hocke(ort: Vector3, brat_ort: Vector3) -> float:
 	var f: Dictionary = Leute.ruhe_daten().get("folgen", {}).get("Hocken", {})
 	var rein := String(f.get("rein", ""))
 	if anim == null or not anim.has_animation(rein) or not anim.has_animation("Hocken"): return 0.0
@@ -235,14 +235,45 @@ func hocke(ort: Vector3) -> float:
 	sammeln_bis = INF
 	if feuerhaende:
 		feuerhaende.feuer = ort
-		feuerhaende.pose = String(Leute.ruhe_daten()["folgen"].get("Schueren", {}).get("arme", ""))
+		feuerhaende.brat_ort = brat_ort
+		feuerhaende.fleisch_roh()
+		feuerhaende.pose = "braten"
+		_lege_ab()
 		feuerhaende.aufrichten_grad = float(f.get("aufrichten_grad", 0.0))
 	return Leute.ruhe_laenge(anim, rein)
 
-## wieder aufstehen; Sekunden, bis er steht
+## die Haende frei: Waffe der Rechten an die Huefte, Bogen auf den Ruecken (feuerhaende.gd abgelegt); der Schild haengt schon dort
+func _lege_ab() -> void:
+	var sk := Gebiet.finde(modell, "Skeleton3D") as Skeleton3D
+	nimm_auf()
+	for t in sk.get_children():
+		if not (t is Tragen) or t.waffe == null or not t.active: continue
+		var anker: Node3D = null
+		if t.seite == "l":
+			var id := HeldFigur._modell((wahl.get("ausruestung", {}) as Dictionary).get("MAIN_HAND"))
+			HeldFigur.ruecken_tragen(modell, sk, [id])
+			var ba := sk.get_node_or_null("RueckenBogen")
+			if ba == null or ba.get_child_count() == 0: continue
+			anker = ba.get_child(0) as Node3D
+			anker.visible = false   # nur der Platz; der Bogen selbst kommt aus der Hand dorthin
+		t.active = false
+		feuerhaende.abgelegt.append({"ding": t.waffe, "von": t.waffe.global_transform, "anker": anker, "tragen": t})
+	feuerhaende.ablegen = true
+
+## steht er wieder: Waffe und Bogen zurueck in der Hand
+func nimm_auf() -> void:
+	if feuerhaende == null: return
+	for a in feuerhaende.abgelegt:
+		(a["tragen"] as Tragen).active = true
+		if a["anker"]: (a["anker"] as Node3D).get_parent().free()
+	feuerhaende.abgelegt.clear()
+	feuerhaende.ablegen = false
+
+## wieder aufstehen; Sekunden, bis er steht (dann nimm_auf)
 func steh_auf() -> float:
 	if feuerhaende:
 		feuerhaende.pose = ""
+		feuerhaende.ablegen = false
 		feuerhaende.aufrichten_grad = 0.0
 	if sammeln_bis != INF: return 0.0
 	var f: Dictionary = Leute.ruhe_daten()["folgen"]["Hocken"]

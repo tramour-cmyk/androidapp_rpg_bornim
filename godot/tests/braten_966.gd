@@ -71,6 +71,8 @@ func _lauf() -> void:
 		r.tippe()   # ein zweiter Tipp zählt nicht
 		pruefe("Ring bei %s" % fall[0], aus, [fall[1]])
 		r.queue_free()
+	# eine Fassung des Satzes unter dem Ring: der im Kampf (kampf_ui.gd) muss Wort für Wort derselbe sein
+	pruefe("Ringsatz wie im Kampf", FileAccess.get_file_as_string("res://kampf/kampf_ui.gd").contains('t("%s", "%s")' % [Bratring.SATZ["de"], Bratring.SATZ["en"]]), true)
 	# das Rastfeld
 	var spiel: Node = load("res://skripte/spiel.gd").new()
 	spiel.ui = Steuerung.new()

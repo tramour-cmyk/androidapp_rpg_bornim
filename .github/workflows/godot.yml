@@ -563,6 +563,11 @@ jobs:
           ls -l $D
           # 348.12i: gekauft, also nur verschluesselt ins APK
           (cd godot && ls daten/dorftiere/*.bin 2>/dev/null >> daten/kauf.txt) || true
+          # 966: das Fleisch am Stock des Helden (Medieval Market Asset Pack, gekauft); fehlt es, brät er mit leerem Stock
+          if OUT=$RUNNER_TEMP/dinge timeout 300 bl/bin/python -I tools/blender348/bratfleisch.py > $RUNNER_TEMP/bratfleisch.log 2>&1; then
+            grep FERTIG $RUNNER_TEMP/bratfleisch.log
+            mkdir -p godot/daten/dinge; cp $RUNNER_TEMP/dinge/bratfleisch.glb godot/daten/dinge/bratfleisch.bin; echo daten/dinge/bratfleisch.bin >> godot/daten/kauf.txt
+          else echo "::warning::966: Bratfleisch fehlt"; tail -20 $RUNNER_TEMP/bratfleisch.log; fi
       - name: Gebaute Kaufmodelle holen (854)
         if: env.KAUF_HOLEN == 'ja'
         env:

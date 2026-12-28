@@ -54,10 +54,10 @@ func _lauf() -> void:
 		await process_frame
 		if i > 20 and (kl == null or kl.schleier_pegel() >= 1.0): break
 	if spiel.ui.get("mess"): spiel.ui.mess.visible = false
-	await warte(0.7)
+	await warte(0.4)
 	print("FILM966 Start Bild ", Engine.get_frames_drawn(), " hockt ", spiel.held.hat_bewegung("Hocken_rein"), spiel.held.hat_bewegung("Hocken"))
 	spiel.oeffne_rast("feuer")
-	await warte(1.6)
+	await warte(1.2)
 	await bild("1-rast")
 	spiel._rast_wahl("braten")
 	for i in 200:
@@ -72,19 +72,20 @@ func _lauf() -> void:
 		br.tippe()
 	else:
 		while br.laeuft: await process_frame
+	await warte(0.55)
 	await bild("3-getippt")
 	print("FILM966 Tipp Bild ", Engine.get_frames_drawn())
 	while spiel.bratring: await process_frame
-	await warte(2.0)
+	await warte(1.4)
 	await bild("4-ausgang")
 	print("FILM966 ", spiel.rast_notiz, " | ", spiel.zustand.taschen, " | ", b.leben)
 	if spiel.zustand.anzahl("roast_meat") > 0:
 		spiel._rast_wahl("essen")
-		await warte(1.6)
+		await warte(1.2)
 		await bild("5-gegessen")
 		print("FILM966 ", spiel.rast_notiz, " | ", b.leben)
 	spiel._rast_wahl("")
-	await warte(0.8)
+	await warte(0.4)
 	await bild("6-danach")
 	print("FILM966 Ende Bild ", Engine.get_frames_drawn())
 	quit(0)

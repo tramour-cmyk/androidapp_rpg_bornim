@@ -185,7 +185,20 @@
 		"ruf_hoch_m": 0.1,
 		"ruf_vor_m": 0.15,
 		"ruf_quer_m": 0.3,
-		"ruf_ellbogen_tief": 0.6
+		"ruf_ellbogen_tief": 0.6,
+		"braten_zu_m": 0.2,
+		"braten_quer_m": 0.3,
+		"braten_hoch_m": 0.3,
+		"braten_spitze_m": 0.14,
+		"braten_hand_tief_m": 0.2,
+		"braten_arm_m": 0.32,
+		"braten_ellbogen_quer": 0.5,
+		"braten_blick_hoch_m": 0.45,
+		"braten_blick_s": 0.9,
+		"braten_huefte_ab": 0.3,
+		"braten_huefte_hinten": 1.0,
+		"fleisch_wenden_s": 0.45,
+		"fleisch_farben": {"roh": "96302c", "braun": "5a3012", "schwarz": "17120f"}
 	},
 	"ruf_zeichen": {
 		"_": "Das „!“ über dem Kopf (leute.gd rufe; Chef 28.12., 👍 zum Probebild): pixel_m Meter je Schriftpunkt (Größe), rand Breite des Rands in Schriftpunkten, ueber_kopf_m Mitte über dem Scheitel. vor_nebel_m: Vorzug beim Malen vor Nebel und Tusche, größer als jeder Abstand zur Kamera; vor_rand_m: das Zeichen vor seinem Rand",

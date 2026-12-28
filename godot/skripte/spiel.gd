@@ -2130,23 +2130,62 @@ func brate() -> void:
 	ui.visible = false
 	var ort := feuer_ort()
 	var werte_ := Rast.braten_werte()
-	await get_tree().create_timer(held.hocke(ort) if held else 0.0).timeout
+	var zurueck := _brat_blick(ort)
+	await get_tree().create_timer(held.hocke(ort, _brat_ort(ort)) if held else 0.0).timeout
 	var gut := true
 	if Rast.braet_leicht(held_werte()):
 		await get_tree().create_timer(float(werte_["leicht_s"])).timeout
+		if held and held.feuerhaende: held.feuerhaende.fleisch_fertig(true)
+		await get_tree().create_timer(float(werte_["urteil_s"])).timeout
 	else:
 		gut = await bratring.lauf(float(werte_["ring_ms"]), Rast.braten_fenster(held_werte()), ort + Vector3.UP * 0.3 if ort != Vector3.INF else ort)
 		klang("effekt", ["brand", 0.6] if gut else ["ring_daneben", 0.7])
+		if held and held.feuerhaende: held.feuerhaende.fleisch_fertig(gut)
 		await get_tree().create_timer(float(werte_["urteil_s"])).timeout
 	bratring.halt = false
 	bratring.queue_redraw()
 	rast_notiz = Rast.braten(zustand, held_werte(), gut, bratring.t_ms < bratring.ring_ms)
 	speichere()
-	if held: await get_tree().create_timer(held.steh_auf()).timeout
+	zurueck.call()
+	if held:
+		await get_tree().create_timer(held.steh_auf()).timeout
+		held.nimm_auf()
 	ebene.queue_free()
 	bratring = null
 	ui.visible = hud
 	zeige_rast()
+
+## Kamera sanft auf Held und Feuer (Nahstufe der Karte, kamera.gd folge zieht nach); gibt den Rueckweg
+func _brat_blick(ort: Vector3) -> Callable:
+	if held == null or kamera == null or ort == Vector3.INF: return func() -> void: pass
+	var war_zoom := kamera.zoom
+	var a: Dictionary = Leute.ruhe_daten()["arme"]
+	var s := float(a["braten_blick_s"])
+	var mitte := Node3D.new()
+	held.get_parent().add_child(mitte)
+	mitte.global_position = held.global_position
+	kamera.ziel = mitte
+	var hin := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	hin.tween_property(kamera, "zoom", Kamera.NAH, s)
+	hin.tween_property(mitte, "global_position", (held.global_position + ort) * 0.5 + Vector3.UP * float(a["braten_blick_hoch_m"]), s)
+	return func() -> void:
+		hin.kill()
+		var her := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		her.tween_property(kamera, "zoom", war_zoom, s)
+		her.tween_property(mitte, "global_position", held.global_position, s)
+		her.chain().tween_callback(func() -> void:
+			if kamera.ziel == mitte: kamera.ziel = held
+			mitte.queue_free())
+
+## wo das Fleisch liegt (Welt): in der Glut zum Helden hin und auf der Seite der Kamera, neben dem Kessel ueber der Feuermitte
+func _brat_ort(ort: Vector3) -> Vector3:
+	if held == null or ort == Vector3.INF: return ort
+	var a: Dictionary = Leute.ruhe_daten()["arme"]
+	var zu := held.global_position - ort
+	zu = Vector3(zu.x, 0.0, zu.z).normalized()
+	var quer := zu.cross(Vector3.UP)
+	if kamera and quer.dot(kamera.global_basis.z) < 0.0: quer = -quer
+	return ort + zu * float(a["braten_zu_m"]) + quer * float(a["braten_quer_m"]) + Vector3.UP * float(a["braten_hoch_m"])
 
 ## die Feuerstelle neben dem Helden (Welt), zuerst die vor ihm; INF ohne
 func feuer_ort() -> Vector3:
