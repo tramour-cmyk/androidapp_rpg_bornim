@@ -26,12 +26,13 @@ static func daten() -> Dictionary:
 
 ## 28.12.: die Höhle ist fünffach belichtet (licht.gd HOEHLE_BELICHTUNG), damit Fels fern der Quellen zu sehen ist; Haut und Haar nah an
 ## Fackel und Tageslicht brannten dabei weiß aus. Nur die Figur [n] bekommt eine Grenze (daten/hoehlenlicht.json), der Raum bleibt gleich
+static var _grenze := -1.0        # einmal gelesen: Begleiter entstehen mitten im Spiel
 static func figur_grenze(n: Node) -> void:
-	var g: float = daten()["karte"]["lampen_grenze"]
+	if _grenze < 0.0: _grenze = daten()["karte"]["lampen_grenze"]
 	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
 		for i: int in m.mesh.get_surface_count() if m.mesh else 0:
 			var s := m.get_active_material(i) as ShaderMaterial
-			if s: s.set_shader_parameter("lampen_grenze", g)
+			if s: s.set_shader_parameter("lampen_grenze", _grenze)
 
 static func baue(kampfort: Node3D, env: Environment, sonne: DirectionalLight3D) -> void:
 	var d := daten()
