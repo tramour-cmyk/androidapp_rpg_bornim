@@ -4,7 +4,7 @@ extends RefCounted
 # Abschnitt 7 und Entwurf A), mit denselben Formeln und Zahlen wie die Simulation 444 (tools/sim444/sim.py, daten/werte.json über
 # regeln/brs.gd). Hier stehen nur die Brücken: was ein Kämpfer nach dem BRS ist (Grundwerte, Fertigkeiten, Waffe, Rüstung, Schild,
 # Stufe) und ein Schlag mit allen Einzelheiten für Bericht, Bild und Zustände.
-# Seit 870.5 ohne Schalter: der SRD-Zweig der Angriffe in mars.gd ist weg.
+# Seit 870.5 ohne Schalter: der alte Zweig der Angriffe in mars.gd ist weg.
 # Annahmen (A), bis 2.3 und die Pfade sie ersetzen: ohne Spielstand nach BRS (Probekampf, Söldner) gilt die Herkunft der alten Klasse
 # mit ihren Startfertigkeiten; Waffen und Rüstungen des Helden (BrsHeld) zählen nach ihrer Gruppe, mit Güte (870.6). Seit 870.6 rechnet
 # nichts mehr im Maß der alten Trefferpunkte: Zustände, Heilung, Sammeln, Schwächung nach werte.json „zustaende“.
@@ -21,8 +21,6 @@ const KLASSE_HERKUNFT := {"FIGHTER": "Wachsoldat", "CLERIC": "Klosterschüler", 
 ## Waffe des Helden (Grundform) -> Waffengruppe: BrsHeld.WAFFE_GRUPPE (870.2)
 ## Gewicht der Brustrüstung (held.json „gewicht“) -> Rüstung des BRS
 const RUESTUNG := {"LIGHT": "Leichte Rüstung", "MEDIUM": "Mittlere Rüstung", "HEAVY": "Schwere Rüstung"}
-## alte Zauber -> Zauber des BRS (werte.json „zauber“)
-const ZAUBER_ANGRIFF := ["FIRE_BOLT", "SCORCHING_RAY"]
 ## Vorteil und Nachteil des MARS (Reihen, Deckung, Blind …) wie Umreißen: ±25 Prozentpunkte (werte.json „merkmale“)
 const NACHTEIL_SONST := -25.0
 

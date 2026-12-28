@@ -54,7 +54,7 @@ static func gegner(foe: String, monsters: Dictionary, dice) -> Array:
 		# 494 (von Tom, 492: Krogg bewacht in der Höhle den rostigen Schlüssel): Krogg allein wie im alten Spiel (Packs.kt ohne Rudel für
 		# bugbear), seine Regeln aus Monsters.kt (tabellen.json, Überraschungsschlag), Morwens Rauch in MARS (lage „rauch“)
 		"KROGG": [["krogg", "bugbear", Vector2i(0, 0)]],
-		# 494 (Kauf 348.12c): Riesenegel statt der Stirge, Säureschnecke statt der Ockergallerte, je allein wie im alten Spiel (kein Rudel),
+		# 494 (Kauf 348.12c): Riesenegel und Säureschnecke, je allein wie im alten Spiel (kein Rudel),
 		# Regeln aus Monsters.kt (stirge, ochre_jelly), Namen nach LISTE-FIGUREN; im Bild die gekauften (kauftier.py TIER=egel, schnecke)
 		"LEECHES": [["leech", "stirge", Vector2i(0, 0)]],
 		"SLUGS": [["slug", "ochre_jelly", Vector2i(0, 0)]],
@@ -86,8 +86,8 @@ static func gegner(foe: String, monsters: Dictionary, dice) -> Array:
 	for e in lineup:
 		var m: Dictionary = monsters[e[1]]
 		if e[0] == Figur.GRIMM:     # Name aus den Regeln (Monsters.kt dire_wolf)
-			# 533 (Abgleich 512, Sokrates; alt Monsters.kt dire_wolf): Grimmzahn mit seinen eigenen Werten (RK 14, 4W10+4 TP,
-			# Reißzähne +4, 2W6+1, Boss: keine Flucht, kein Autopilot; 450 EP, 4W10 Gold, großer Heiltrank zu 50 %); Bewegung,
+			# 533 (Abgleich 512, Sokrates; alt Monsters.kt dire_wolf): Grimmzahn mit seinen eigenen Werten (Boss:
+			# keine Flucht, kein Autopilot; Zahlen aus den Regelwerten); Bewegung,
 			# Texte und Modell bleiben die des Wolfs (id „wolf“), der Lohn zählt die Leibwache wie alt (pack „dire_wolf“, je 0,25)
 			m = (monsters.get("dire_wolf", m) as Dictionary).duplicate(true)
 			# 533 (Chef 04.11., 20:30: in der Blende „gelbe Augen“, ein Satz des Wolfs; Sokrates 20:58 „einmal umdrehen“ wie 577):
@@ -221,7 +221,7 @@ func starte(gegner_: String, held, soeldner = null, ort := "wald", tageszeit := 
 	var monsters := {}
 	for m in tabellen.monsters:
 		monsters[m.id] = m
-		if Brs.name(String(m.id)) != "":     # 870.3: Anzeigename aus werte.json „kennungen“ ([870.15.namen.monster]), nicht SRD
+		if Brs.name(String(m.id)) != "":     # 870.3: Anzeigename aus werte.json „kennungen“ ([870.15.namen.monster])
 			m.de = Brs.name(String(m.id))
 			m.en = Brs.name(String(m.id), 1)
 	var party := [_kaempfer("hero", held, held_tp, Vector2i(Mars.FRONT, 0), skills)]
