@@ -80,6 +80,7 @@ brs_held_834
 bausteine_806
 rueckfrage_526
 rast_557
+braten_966
 speichern_rast_erwachen
 gruppe_mass_557
 abstand_567
@@ -223,6 +224,7 @@ kerbe_930
 kerbe_regeln
 elf_grabhund
 zweite_waffe
+reichweite_hand
 ebene_faden_2188
 kerbe_arena_2152
 zurueck_raum
@@ -237,6 +239,8 @@ kampf_lesbar
 angebot_gilt
 aussicht_angriff
 vorschau_schild_frei
+freier_schirm
+freier_schirm_ablauf
 haltungsbogen_namen
 kerbe_bedienung_9307
 film_kerbe_9307

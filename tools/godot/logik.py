@@ -159,7 +159,9 @@ def main():
     rot = [r for r in rot if r[0] not in meldend]
     for name, rc, s, out in gemeldet + rot:
         print('%s %s (Exit %s, %.0f s):' % ('MELDET' if name in meldend else 'ROT', name, rc, s))
-        print('\n'.join('    ' + z for z in out.strip().splitlines()[-12:]))
+        # Bello 28.12. (Lauf 52351459210): die rote Zeile stand vor den letzten zwölf und fehlte; Zeilen mit FEHLER immer nennen
+        zeilen_aus = out.strip().splitlines()
+        print('\n'.join('    ' + z for z in [z for z in zeilen_aus[:-12] if 'FEHLER' in z or 'SCRIPT ERROR' in z][:20] + zeilen_aus[-12:]))
     gesamt = len(res) + len(einzeln_res)
     print('LOGIK %d gut, %d rot, %d meldend rot (%.0f s)' % (gesamt - len(rot) - len(gemeldet), len(rot), len(gemeldet),
                                                           time.time() - t0))

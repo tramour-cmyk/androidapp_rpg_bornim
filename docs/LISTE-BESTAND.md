@@ -218,7 +218,7 @@ Fehlt im Paket: Hund, Katze, Pferd, Schaf, Vögel außer Huhn und Gans.
 
 ## Dinge, Möbel, Waffen
 
-**RenderHub „Medieval Market Asset Pack“** (MagicCGIStudios), `medieval.market.asset.pack.zip` (681425039), privat, RenderHub Extended Use; nur `Medieval_Market_Asset_Pack.blend` (Blender 2.79, 233 MB, Texturen eingebettet), keine Einzeldateien. Objektnamen aus der Datei:
+**RenderHub „Medieval Market Asset Pack“** (MagicCGIStudios), `medieval.market.asset.pack.zip` (681425039), privat, RenderHub Extended Use; nur `Medieval_Market_Asset_Pack.blend` (Blender 2.79, 233 MB, Texturen eingebettet), keine Einzeldateien. **In Gebrauch** (966, Abnahme des Chefs offen): ein Stück aus `Meat_Hanging_Frame_1` als Fleisch am Stock beim Braten, nur die Form ohne das Foto darauf (`tools/blender348/bratfleisch.py`, `daten/dinge/bratfleisch.bin`). Objektnamen aus der Datei:
 
 | Gruppe | Objekte |
 |---|---|

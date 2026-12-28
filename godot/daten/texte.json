@@ -155,10 +155,7 @@
       "en": "The stamina draught lasts until your next rest."
     },
     "sparkFaded": {"de":"Dein Funke ist verglommen.","en":"Your spark has faded."},
-    "roasted": {
-      "de": "Du brätst {0}× Fleisch über dem Feuer. Fett tropft in die Glut.",
-      "en": "You roast {0}× meat over the fire. Fat drips into the embers."
-    }
+    "roastButton": {"de":"Braten (Kochen)","en":"Roast (Cooking)"}
   },
   "laden": {
     "brewed": {"de":"Morwen braut dir: {0}.","en":"Morwen brews for you: {0}."},
@@ -588,8 +585,8 @@
       },
       {
         "kampf": true,
-        "de": "**Treffen.** Vor jedem Angriff steht fest, wie gut deine Aussicht ist; die Vorschau zeigt sie in Prozent, bevor du bestätigst. Sie wächst mit deiner Fertigkeit und sinkt mit der Abwehr des Gegners; **Gunst** hebt sie, **Ungunst** senkt sie. Ein kritischer Treffer richtet mehr Schaden an; wie oft er gelingt, hängt an der Fertigkeit und an einem zweiten Grundwert: im Nahkampf Gewandtheit, mit Dolch und im Fernkampf Wahrnehmung, bei Angriffszaubern Wille. Manche Gegner sind verwundbar gegen eine Schadensart wie Feuer oder Wucht, andere widerstehen ihr. Nach dem Schlag zeigt der Kasten über dem Getroffenen, wie er ausging: Treffer, kritisch, Ausweichen, Parade, Schild oder Deckung. Das Würfelzeichen unten rechts schaltet ihn ein und aus.",
-        "en": "**Hitting.** Before every attack your chance is set; the preview shows it as a percentage before you confirm. It grows with your skill and falls with the foe's defense; **favor** raises it, **disfavor** lowers it. A critical hit deals extra damage; how often it happens depends on your skill and on a second attribute: Agility in melee, Perception with daggers and at range, Will for attack spells. Some foes are vulnerable to a kind of damage such as fire or crush, others resist it. After the blow, the box above the one struck shows how it ended: hit, critical, dodge, parry, shield or cover. The dice sign at the bottom right turns it on and off."
+        "de": "**Treffen.** Vor jedem Angriff steht fest, wie gut deine Aussicht ist; die Vorschau zeigt sie in Prozent, bevor du bestätigst. Sie wächst mit deiner Fertigkeit und sinkt mit der Abwehr des Gegners; **Gunst** hebt sie, **Ungunst** senkt sie. Ein kritischer Treffer richtet mehr Schaden an; wie oft er gelingt, hängt an der Fertigkeit und an einem zweiten Grundwert: im Nahkampf Gewandtheit, mit Dolch und im Fernkampf Wahrnehmung, bei Angriffszaubern Wille. Manche Gegner sind verwundbar gegen eine Schadensart wie Feuer oder Wucht, andere widerstehen ihr. Nach dem Schlag zeigt der Kasten über dem Getroffenen, wie er ausging: Treffer, kritisch, Ausweichen, Parade, Schild oder Deckung. Das Auge unten rechts blendet fast alle Anzeigen aus und wieder ein.",
+        "en": "**Hitting.** Before every attack your chance is set; the preview shows it as a percentage before you confirm. It grows with your skill and falls with the foe's defense; **favor** raises it, **disfavor** lowers it. A critical hit deals extra damage; how often it happens depends on your skill and on a second attribute: Agility in melee, Perception with daggers and at range, Will for attack spells. Some foes are vulnerable to a kind of damage such as fire or crush, others resist it. After the blow, the box above the one struck shows how it ended: hit, critical, dodge, parry, shield or cover. The eye at the bottom right hides almost all displays and shows them again."
       },
       {
         "kampf": true,

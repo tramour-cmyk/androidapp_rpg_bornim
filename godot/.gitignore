@@ -27,6 +27,8 @@ daten/*
 !daten/kampfort_licht.json
 # Höhlenlicht im Kampf (Chef 28.12., 16:17), Zahlen
 !daten/hoehlenlicht.json
+# Blumen im Waldkampf (Bello 28.12., 19:00), Zahlen
+!daten/kampfwiese.json
 !daten/kampfkamera.json
 # Rücken-Umhang 552 (Chef 19.12.): Zahlen und Stoffbild (Eigenbau, tools/blender348/v3/umhang_552.sh)
 !daten/umhang.json

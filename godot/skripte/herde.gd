@@ -598,7 +598,9 @@ func _im_blick(s: Streuner) -> bool:
 ## alle wachen Begleiter ein Bild weiter; Ergebnis: der Anführer, in dessen Begleiter der Held gerade läuft, sonst null
 func _gefolge(dt: float, hp: Vector3) -> Streuner:
 	var rudel := _rudel()
-	if not rudel.any(func(s): return not s.gefolge.is_empty()): return null
+	if not rudel.any(func(s): return not s.gefolge.is_empty()):
+		_leiber.clear()     # das letzte Rudel ist fort, seine Leiber gibt es nicht mehr (_zuegle)
+		return null
 	var w := Begleiter.werte()
 	_gast_lage()
 	for s in rudel:
@@ -607,7 +609,7 @@ func _gefolge(dt: float, hp: Vector3) -> Streuner:
 			s.spur.append(p)
 			if s.spur.size() > int(w["spur_lang"]): s.spur.pop_front()
 		var l: Array = s.lage_in(jetzt, 100)
-		s.lauf_v = (l[0] - p) / 0.1
+		s.lauf_v = (l[0] - p) / 0.1 * (s.fluss if s.gang != null else 1.0)     # hält er im Gang an, geht er nicht
 		if s.lauf_v.length() > float(w["tempo_min"]): s.lauf_yaw = s.gedreht
 		_pfad(s)
 	if _zu.is_empty(): _zu_neu()
