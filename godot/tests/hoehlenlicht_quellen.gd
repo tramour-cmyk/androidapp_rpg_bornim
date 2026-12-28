@@ -74,6 +74,16 @@ func _ort(o: String) -> void:
 		_pruef("%s: Licht bei %s hat eine Quelle" % [o, l.position], nah <= NAH, "%.2f m" % nah)
 	_pruef("%s: Figuren bekommen Licht aus Quellen" % o, auf_figuren >= 1, "%d" % auf_figuren)
 	_pruef("%s: Sonne trifft weder Figuren noch Höhle" % o, (sonne.light_cull_mask & (FIGUR | Hoehlenlicht.HOEHLE_EBENE)) == 0)
+	# jede Fläche wirft nur einmal Schatten: sonst zeichnet jedes Schattenlicht die Höhle doppelt
+	var wirft := {}
+	for g: MeshInstance3D in k.forest.find_children("*", "MeshInstance3D", true, false):
+		if g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF or g.mesh == null: continue
+		for i in g.mesh.get_surface_count():
+			var v: PackedVector3Array = g.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]
+			var flaeche := [v.size(), hash(v)]
+			wirft[flaeche] = wirft.get(flaeche, []) + [String(g.name)]
+	var doppelt: Array = wirft.values().filter(func(n: Array) -> bool: return n.size() > 1)
+	_pruef("%s: jede Fläche wirft einmal Schatten" % o, not wirft.is_empty() and doppelt.is_empty(), "%d Flächen, doppelt %s" % [wirft.size(), doppelt])
 	# Fackel in der Hand und Leuchtfunke kommen erst nach dem Aufbau dazu und laufen ebenso weich aus
 	var spaeter := OmniLight3D.new()
 	k.add_child(spaeter)
