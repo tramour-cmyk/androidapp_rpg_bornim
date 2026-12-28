@@ -99,6 +99,28 @@ func _lauf() -> void:
 			await create_timer(0.05).timeout
 		pruefe("%s: aus der Gegenrichtung gezündet, Blick zur Fackel" % f["id"], [Wandfackeln.brennt(spiel.karte, f), absf(angle_difference(spiel.held.rotation.y, atan2(hin.x, hin.z))) < deg_to_rad(20.0)], [true, true])
 		spiel.zustand.flaggen.erase(Wandfackeln.merker(f))
+	# Essen, Trinken, Braten und Anzünden beenden einander: eine Haltung, Waffe wieder in der Hand (Bello 29.12., 00:00)
+	var fg: Dictionary = alle[0]
+	for erst: String in ["essen", "trinken"]:
+		await _hin(Wandfackeln.kachel(fg["vor"]), "RIGHT")
+		var h: Held = spiel.held
+		if h.feuerhaende == null or h.anim == null: break
+		if erst == "essen": h.iss()
+		else: h.trinke("potion")
+		await create_timer(0.6).timeout
+		h.drehe_zu(-PI / 2)
+		spiel.zuende_an(fg)
+		pruefe("anzünden beendet %s" % erst, [h.essen_bis, h.trinken_bis, h.feuerhaende.abgelegt.size(), h.trage_weg], [-1.0, -1.0, 0, null])
+		for i in 60:
+			if h.feuerhaende.pose == "zuenden" or Wandfackeln.brennt(spiel.karte, fg): break
+			await create_timer(0.05).timeout
+		pruefe("nach %s: Hand geht zur Fackel" % erst, h.feuerhaende.pose, "zuenden")
+		if erst == "essen": h.trinke("potion")     # und umgekehrt: mittendrin getrunken oder gehockt, die Fackel bleibt dunkel
+		else: h.hocke(h.position + Vector3.LEFT, h.position + Vector3.LEFT)
+		pruefe("Anzünden abgebrochen", [h.feuerhaende.pose, h.sammeln_bis], ["trinken_hand", -1.0] if erst == "essen" else ["braten", INF])
+		if erst == "trinken": h.steh_auf(); h.nimm_auf()
+		await create_timer(1.2).timeout
+		pruefe("Fackel bleibt dunkel", Wandfackeln.brennt(spiel.karte, fg), false)
 	# losgegangen, bevor die Hand da ist: bleibt dunkel
 	await _hin(Vector2i(10, 13), "LEFT")
 	spiel._aktion()
