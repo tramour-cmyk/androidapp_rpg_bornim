@@ -405,7 +405,7 @@ static func fels(m: ShaderMaterial, teil: String) -> void:
 		if not ResourceLoader.exists("res://addons/reeboo_surfaces/textures/%s.png" % tx[k]): return
 	if not _fels.has(teil):
 		var sh := Shader.new()
-		sh.code = (m.shader as Shader).code.replace("shader_type spatial;", "shader_type spatial;\n#define FELS" + ("\n#define FELS_BODEN" if teil == "grund" else ""))
+		sh.code = (m.shader as Shader).code.replace("shader_type spatial;", "shader_type spatial;\n#define FELS" + ("\n#define FELS_BODEN" if teil.ends_with("grund") else ""))
 		_fels[teil] = sh
 	m.shader = _fels[teil]
 	for k in tx: m.set_shader_parameter(k, load("res://addons/reeboo_surfaces/textures/%s.png" % tx[k]))

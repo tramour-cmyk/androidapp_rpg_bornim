@@ -33,6 +33,38 @@
   "nass": 0.0,
   "fels_flecken": 0.55
  },
+ "kampf_wand": {
+  "fels_bild": 0.0,
+  "fels_mass": 8.0,
+  "fels_tiefe": 1.6,
+  "fels_hohl": 0.4,
+  "nass": 0.9,
+  "fels_flecken": 0.75,
+  "fels_verzug": 0.6,
+  "fels_verzug_mass": 5.0,
+  "fels_lage": 1.7,
+  "fels_ton": 1.1,
+  "fels_fein": 0.3,
+  "fels_fein_mass": 3.7,
+  "fels_gross": 0.4,
+  "fels_gross_mass": 13.0
+ },
+ "kampf_grund": {
+  "fels_bild": 0.6,
+  "fels_mass": 7.0,
+  "fels_tiefe": 0.8,
+  "fels_hohl": 0.22,
+  "nass": 0.0,
+  "fels_flecken": 1.0,
+  "fels_verzug": 0.7,
+  "fels_verzug_mass": 5.0,
+  "fels_lage": 1.0,
+  "fels_ton": 0.35,
+  "fels_fein": 0.25,
+  "fels_fein_mass": 2.9,
+  "fels_gross": 0.25,
+  "fels_gross_mass": 11.0
+ },
  "effekte": {
   "funken": {
    "an": true,
