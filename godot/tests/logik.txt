@@ -113,6 +113,7 @@ tipp_heran
 tipp_platz_3d
 kamera_eigen_zug
 kamera_v3_bedienung
+kamera_nah
 eingebung_840
 ring_785
 bericht_1031
