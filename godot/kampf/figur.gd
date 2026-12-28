@@ -100,6 +100,15 @@ const GOB_WAFFE := 0.8
 # Schatten. Gemessen im selben Augenblick (FILL_REIHE): der Goblin ist dunkler als der Weg, 0,3 verringert den Abstand von 42 auf
 # 38, 0,45 auf 36 (von 255) und hebt ihn damit weniger ab; Vorgabe darum 0, Probe GOB_FILL=<Wert>
 static var GOB_FILL := float(OS.get_environment("GOB_FILL")) if OS.has_environment("GOB_FILL") else 0.0
+static var _boss_fill_wert := -1.0
+
+static func boss_fill() -> float:
+	if OS.has_environment("BOSS_FILL"):
+		return float(OS.get_environment("BOSS_FILL"))
+	if _boss_fill_wert < 0.0:
+		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://daten/kampfort_licht.json"))
+		_boss_fill_wert = float(((j as Dictionary).get("hoehle", {}) as Dictionary).get("boss_fill", 0.0)) if j is Dictionary else 0.0
+	return _boss_fill_wert
 const GOB_SCHILD := 0.65
 const ALIAS := {"Biss": "Hauer", "Sprung": "Ansturm", "Lefzen": "Schnauben", "Heulen": "Drohen"}
 # Chef 25.10., 08:57 (2): halb seitlich (−35°) sah er aus, als wolle er weglaufen; jetzt fast zum Gegner
@@ -198,6 +207,9 @@ func setup(f, k) -> void:
 		tritt.figur = self
 		skw.add_child(tritt)
 	_atem_an()
+	var sk_fg: Skeleton3D = _find(model, "Skeleton3D") as Skeleton3D
+	if sk_fg != null and sk_fg.has_node("Faustgriff"):     # 2024: nach Kopfdreh/Atem ans Ende schieben, sonst zerrt atem_tier.gd (set_bone_global_pose) Waffe aus der Faust
+		sk_fg.move_child(sk_fg.get_node("Faustgriff"), -1)
 	# 2179 (Arne 18:09, abstand_567 ohne Kaufmodelle nach dem Mischen 39–40 dp statt 40): aufgestellt wird wie bisher, die Partei zur
 	# Achse des Kampforts (ihr Umriss bestimmt die Plätze der Gegner); zum Feind dreht sie danach mit der Drehbewegung (_partei_blick)
 	_face(kampfort.facing(false) if fighter.monster == null and kampfort else Vector3.ZERO, true)
@@ -1230,6 +1242,11 @@ func _toon(c: Color) -> ShaderMaterial:
 		# 348.13a (Prüfer r9: der hintere Goblin hebt sich vom Weg kaum ab; Tom: Goblins aufhellen): Mindesthelligkeit im Schatten
 		if GOB_FILL > 0.0 and fighter != null and fighter.monster != null and String(Mars.koerper_of(fighter.monster)).begins_with("goblin"):
 			m.set_shader_parameter("fill", GOB_FILL)
+		# Bosse (Krogg, Grak) in der dunklen Höhle leicht aufgehellt; Wert aus daten/kampfort_licht.json (hoehle.boss_fill)
+		elif fighter != null and fighter.monster != null and String(Mars.koerper_of(fighter.monster)) in [Mars.KROGG, Mars.GRAK]:
+			var bf := boss_fill()
+			if bf > 0.0:
+				m.set_shader_parameter("fill", bf)
 	else:
 		m.shader = load("res://kampf/toon.gdshader")
 	var img := Image.create(4, 4, false, Image.FORMAT_RGB8)
@@ -1631,7 +1648,7 @@ func _gang_ss(nm: String) -> String:
 
 var _schleifen := 0     # 453 r3: wie oft die Grundschleife neu begann (Versatz je Wolf, für Prüfläufe fest)
 
-func _idle() -> void:
+func _idle(blende := -1.0) -> void:
 	if down or liegt_lage != "":
 		return
 	# 2179-Ü45 (blick_2179: „steht auf“ und _idle_wenn_frei brachen die Wende des stehenden Helden bei 0,33–0,83 s ab, er drehte ohne
@@ -1644,20 +1661,20 @@ func _idle() -> void:
 	if not is_nan(blick_soll) and anim and String(anim.current_animation).begins_with("Drehen"):
 		return
 	if _ss():
-		_play("SS_IdleCombat", 0.2)
+		_play("SS_IdleCombat", blende if blende >= 0.0 else 0.2)
 		return
 	if _einhand_ohne_schild():
-		_play("P1_IdleCombat", 0.2)
+		_play("P1_IdleCombat", blende if blende >= 0.0 else 0.2)
 		return
 	if kauf and anim and anim.has_animation("Kampfstehen") and not _stab():
 		# 403: die Klinge liegt im Faustloch wie in kampf.py; in Stehen (UAL) zeigte sie waagerecht nach vorn auf Hüfthöhe
 		# (DESIGN-ABNAHME Silhouetten); Kampfstehen ist das erste und letzte Bild jeder Kampfbewegung
-		_play("Kampfstehen")
+		_play("Kampfstehen", blende if blende >= 0.0 else 0.15)
 		return
 	var grund := "Hocke" if pouncing else "Stehen"
 	# 453 r2: Hocke ↔ Stehen und aus einer Ruhebewegung weich (RUHE_BLENDE), alles andere wie bisher
 	var von: String = anim.current_animation if anim else ""
-	_play(grund, RUHE_BLENDE if (von in RUHE or von in RUHE_GESTEN) else 0.15)
+	_play(grund, blende if blende >= 0.0 else (RUHE_BLENDE if (von in RUHE or von in RUHE_GESTEN) else 0.15))
 	# 453 r3 (Prüfer Film r2: Umblicken und Knurren im selben Bild; gemessen tests/atem_bild_453.gd: alle Wölfe in Hocke bei 1,13 s
 	# ihrer Schleife): die Grundschleife selbst blickt um (Stehen = IdleA) oder wendet den Kopf (Hocke = IdleC); beginnt sie neu, dann
 	# je Wolf an anderer Stelle, sonst wendet das Rudel im Gleichtakt
@@ -6264,6 +6281,8 @@ func kapseln() -> Array:
 				continue
 			var nm := sk.get_bone_name(i)
 			var nl := nm.to_lower()
+			if nl in KOERPER_AUS:     # 2024: Hilfsknochen „waffe“/„axt“ unter hand_r (0 m Drift) liegen weit abseits der Faust
+				continue
 			var r := 0.05
 			for d in TIER_DICKE:
 				if nl.contains(d[0]):
@@ -7903,7 +7922,7 @@ func _kontakt_feuern() -> void:
 func waffe_stoppt(anlass: String, ziel: Variant, lands_ms: int) -> void:
 	_stopp_ende()
 	var r: Dictionary = _waffen_stopp_regel().get("kontakt", {})
-	if r.is_empty() or anim == null:
+	if r.is_empty() or anim == null or _ohne_waffe():
 		return
 	_stopp = {"regel": r, "ziel": ziel, "anlass": anlass, "phase": "suche", "uhr": -lands_ms / 1000.0, "rest": 0.0, "alt": [], "ort": position,
 			"nah": INF, "nah_t": 0.0, "ziel_halt": "", "blut": {}, "blut_alt": {}, "blut_frei": {}, "blut_weg": {}, "blut_ort": global_position, "blut_eng": INF, "blut_eng_stelle": Vector3.INF, "blut_fern": INF, "blut_naeher": false}
@@ -8042,12 +8061,37 @@ func _stopp_bild(dt: float) -> void:
 		return
 	if _stopp["phase"] == "halt":
 		_ziel_weiter()
-		anim.play(schlag_name, -1.0, -float(tempo.get(schlag_name, 1.0)) * float(r["tempo"]))
+		var base_t: float = float(tempo.get(schlag_name, 1.0))
+		var z_tempo: float = -float(r["tempo"])
+		var z_s: float = float(r["zurueck_s"])
+		var z_vor: float = _stopp_schlag_wert("zurueck_vorwaerts", schlag_name, -1.0)
+		if z_vor >= 0.0 and anim.has_animation(schlag_name):
+			z_tempo = z_vor
+			var rest_s: float = anim.get_animation(schlag_name).length - anim.current_animation_position
+			z_s = maxf(rest_s / maxf(base_t * z_tempo, 0.01), 0.0)
+		anim.play(schlag_name, -1.0, base_t * z_tempo)
 		_stopp["phase"] = "zurueck"
-		_stopp["rest"] = float(r["zurueck_s"])
+		_stopp["rest"] = z_s
 	else:
+		var blende_z: float = _stopp_schlag_wert("zurueck_blende_s", schlag_name, -1.0)
 		_stopp_ende()
-		_idle()
+		_idle(blende_z)
+
+
+func _stopp_schlag_wert(feld: String, schlag: String, vorgabe: float) -> float:
+	if fighter.monster == null:
+		return vorgabe
+	var d: Dictionary = _waffen_stopp_regel().get(feld, {})
+	if d.is_empty():
+		return vorgabe
+	var art_z: String = _gob_art()
+	var key_z: String = "%s:%s" % [art_z, schlag]
+	var key_kit_z: String = "%s:%s:%s" % [art_z, _gob_kit(), schlag]
+	if d.has(key_kit_z):
+		return float(d[key_kit_z])
+	if d.has(key_z):
+		return float(d[key_z])
+	return vorgabe
 
 
 ## berührt die Waffe das Objekt bis zum nächsten Bild oder kommt sie ihm knapp nahe und entfernt sich wieder, bleibt sie genau davor
@@ -9007,6 +9051,10 @@ func die() -> void:
 					tod_name = nm
 				elif randf() < 0.5 and not _haelt_etwas(): sterbe_spiegeln()
 				_waffe_faellt()
+			var ausweich_dy: float = _tod_ausweich_winkel(nm)
+			if absf(ausweich_dy) > 0.01:
+				var tw_d := create_tween()
+				tw_d.tween_property(self, "rotation:y", rotation.y + ausweich_dy, 0.55).set_delay(0.05).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 		anim.play(nm, TOD_BLEND)
 		if ragdoll != null:
 			ragdoll.sterben(maxf(sterbe_ms() * ragdoll.VORLAUF / 1000.0, ragdoll.VORLAUF_MIN_S), global_position.y, _ragdoll_hindernisse())
@@ -9037,6 +9085,11 @@ func die() -> void:
 func _haelt_etwas() -> bool:
 	if model == null:
 		return false
+	if fighter != null and fighter.monster != null and Mars.koerper_of(fighter.monster) in [Mars.GRAK, Mars.KROGG]:
+		return true
+	var sk := _find(model, "Skeleton3D") as Skeleton3D
+	if sk != null and (sk.find_bone("axt") >= 0 or sk.find_bone("waffe") >= 0 or sk.find_bone("Waffe") >= 0):
+		return true
 	for at in model.find_children("*", "BoneAttachment3D", true, false):
 		if String(at.get_meta("was", "")) != "":
 			return true
@@ -9150,6 +9203,99 @@ func _ragdoll_bereit():
 	r.schatten = get_node_or_null("Bodenschatten")
 	ragdoll = r
 	return r
+
+
+## Misst die waagerechte Endlage (Kopf/Rumpf relativ zum Ursprung) einer Sterbebewegung rein mathematisch ohne Live-Skelett zu veraendern.
+func _tod_liege_vektor(sk: Skeleton3D, a: Animation) -> Vector3:
+	var n_bones: int = sk.get_bone_count()
+	if n_bones <= 0:
+		return Vector3.ZERO
+	var pos_tr: Dictionary = {}
+	var rot_tr: Dictionary = {}
+	for i: int in a.get_track_count():
+		var tp: Animation.TrackType = a.track_get_type(i)
+		if tp != Animation.TYPE_POSITION_3D and tp != Animation.TYPE_ROTATION_3D:
+			continue
+		var bn: String = String(a.track_get_path(i).get_concatenated_subnames())
+		var bi: int = sk.find_bone(bn)
+		if bi < 0:
+			continue
+		if tp == Animation.TYPE_POSITION_3D:
+			pos_tr[bi] = i
+		else:
+			rot_tr[bi] = i
+	var ziel_idx: int = -1
+	for nm_k: String in ["Head", "head", "kopf", "Kopf", "spine_03", "pelvis"]:
+		var bk: int = sk.find_bone(nm_k)
+		if bk >= 0:
+			ziel_idx = bk
+			break
+	if ziel_idx < 0:
+		return Vector3.ZERO
+	var kette: Array[int] = []
+	var cur: int = ziel_idx
+	while cur >= 0:
+		kette.push_front(cur)
+		cur = sk.get_bone_parent(cur)
+	var t_end: float = a.length
+	var g_xf: Transform3D = Transform3D.IDENTITY
+	for bi: int in kette:
+		var rest: Transform3D = sk.get_bone_rest(bi)
+		var loc: Vector3 = a.position_track_interpolate(int(pos_tr[bi]), t_end) if pos_tr.has(bi) else rest.origin
+		var bas: Basis = Basis(a.rotation_track_interpolate(int(rot_tr[bi]), t_end).normalized()) if rot_tr.has(bi) else rest.basis
+		g_xf = g_xf * Transform3D(bas, loc)
+	var m_pos: Vector3 = model.transform * (sk.transform * g_xf.origin)
+	return Vector3(m_pos.x, 0.0, m_pos.z)
+
+
+## Dreht einen fallenden Gegner seitlich/weg, wenn seine Sterbebewegung sonst unter den Stiefeln eines stehenden Helden landet.
+func _tod_ausweich_winkel(nm: String) -> float:
+	if kampfort == null or anim == null or model == null or not anim.has_animation(nm):
+		return 0.0
+	var sk: Skeleton3D = _find(model, "Skeleton3D") as Skeleton3D
+	if sk == null:
+		return 0.0
+	var pv: Vector3 = _tod_liege_vektor(sk, anim.get_animation(nm))
+	if pv.length() < 0.55:
+		return 0.0
+	var fall_lok: Vector2 = Vector2(pv.x, pv.z)
+	var origin: Vector2 = Vector2(global_position.x, global_position.z)
+	var feinde: Array[Vector2] = []
+	for fid: Variant in kampfort.figures:
+		var o: Variant = kampfort.figures[fid]
+		if o != self and o != null and is_instance_valid(o) and not bool(o.down) and bool(o.visible) and o.fighter != null and String(o.fighter.side) == "PARTY":
+			feinde.append(Vector2(float(o.global_position.x), float(o.global_position.z)))
+	if feinde.is_empty():
+		return 0.0
+	var cur_yaw: float = rotation.y
+	var test_min: Callable = func(dy: float) -> float:
+		var ang: float = cur_yaw + dy
+		var ca: float = cos(ang)
+		var sa: float = sin(ang)
+		var fv: Vector2 = Vector2(fall_lok.x * ca + fall_lok.y * sa, -fall_lok.x * sa + fall_lok.y * ca)
+		var b_end: Vector2 = origin + fv
+		var ab: Vector2 = b_end - origin
+		var len_sq: float = maxf(ab.length_squared(), 0.0001)
+		var best_d: float = INF
+		for p: Vector2 in feinde:
+			var t: float = clampf((p - origin).dot(ab) / len_sq, 0.0, 1.0)
+			best_d = minf(best_d, p.distance_to(origin + ab * t))
+		return best_d
+	var min_frei: float = 1.05
+	var d0: float = float(test_min.call(0.0))
+	if d0 >= min_frei:
+		return 0.0
+	var best_dy: float = 0.0
+	var best_score: float = d0
+	for deg: float in [90.0, -90.0, 115.0, -115.0, 140.0, -140.0, 180.0]:
+		var dy: float = deg_to_rad(deg)
+		var d: float = float(test_min.call(dy))
+		if d >= min_frei:
+			return dy
+		if d > best_score:
+			best_score = d
+			best_dy = dy
+	return best_dy
 
 
 ## die Sterbebewegung, die in die Richtung des Stoßes fällt (Goblins: vornüber, rücklings, zu beiden Seiten; die Wurzel kippt)
