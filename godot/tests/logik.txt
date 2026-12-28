@@ -270,6 +270,8 @@ ruf_anzeige
 lehrmeister_einladung
 einladung_knoepfe
 lehrmeister_grenze
+lehrmeister_anklang
+lehrmeister_zeichen
 worte_hauptmenue
 worte_erschaffung
 worte_held
@@ -324,6 +326,7 @@ ausruestung_399
 ausweichen_test
 bedienung_test
 hoehle_farben_507
+wald_farben
 kasten_860
 metrausch_532
 rand_505
@@ -348,3 +351,4 @@ regeln_390
 sperre_756
 tempo_527
 zopf_431
+ruf_zeichen_deutlich
