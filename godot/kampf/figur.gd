@@ -8058,24 +8058,122 @@ func _stopp_bild(dt: float) -> void:
 		_stopp_frei(r)
 		return
 	if _stopp["rest"] > 0.0:
-		return
+		if _stopp["phase"] == "zurueck" and _stopp.get("modus", "") == "abprall":
+			var mc: Dictionary = _stopp["modus_cfg"]
+			var bt: float = float(tempo.get(schlag_name, 1.0))
+			_stopp["el_s"] = float(_stopp.get("el_s", 0.0)) + dt
+			var apos_now: float = anim.current_animation_position if anim != null else 0.0
+			var anim_len: float = anim.get_animation(schlag_name).length if (anim != null and anim.has_animation(schlag_name)) else 0.0
+			var ges: float = maxf(float(_stopp.get("ges_s", 0.01)), 0.001)
+			var u: float = clampf(float(_stopp["el_s"]) / ges, 0.0, 1.0)
+			var soll_ap: float = -float(mc["abprall_tempo"]) * maxf(1.0 - u, float(mc["abprall_end_anteil"]))
+			if apos_now <= float(mc["bis_min_apos"]):
+				_stopp["rest"] = 0.0
+			else:
+				var eff_ap: float = _stopp_tempo_cap(mc, soll_ap, bt, dt)
+				var t_next_ap: float = clampf(apos_now + dt * bt * eff_ap, float(mc["bis_min_apos"]), anim_len)
+				anim.seek(t_next_ap, true, true)
+		if _stopp["rest"] > 0.0:
+			return
 	if _stopp["phase"] == "halt":
 		_ziel_weiter()
 		var base_t: float = float(tempo.get(schlag_name, 1.0))
-		var z_tempo: float = -float(r["tempo"])
-		var z_s: float = float(r["zurueck_s"])
-		var z_vor: float = _stopp_schlag_wert("zurueck_vorwaerts", schlag_name, -1.0)
-		if z_vor >= 0.0 and anim.has_animation(schlag_name):
-			z_tempo = z_vor
-			var rest_s: float = anim.get_animation(schlag_name).length - anim.current_animation_position
-			z_s = maxf(rest_s / maxf(base_t * z_tempo, 0.01), 0.0)
-		anim.play(schlag_name, -1.0, base_t * z_tempo)
-		_stopp["phase"] = "zurueck"
-		_stopp["rest"] = z_s
+		var cfg_abp: Dictionary = _stopp_schlag_dict("zurueck_abprall", schlag_name)
+		if not cfg_abp.is_empty():
+			_stopp["modus"] = "abprall"
+			_stopp["modus_cfg"] = cfg_abp
+			_stopp["phase"] = "zurueck"
+			_stopp["rest"] = float(cfg_abp["abprall_s"])
+			_stopp["ges_s"] = float(cfg_abp["abprall_s"])
+			_stopp["el_s"] = 0.0
+			anim.play(schlag_name, -1.0, 0.0)
+		else:
+			var z_tempo: float = -float(r["tempo"])
+			var z_s: float = float(r["zurueck_s"])
+			var z_vor: float = _stopp_schlag_wert("zurueck_vorwaerts", schlag_name, -1.0)
+			if z_vor >= 0.0 and anim.has_animation(schlag_name):
+				z_tempo = z_vor
+				var rest_s: float = anim.get_animation(schlag_name).length - anim.current_animation_position
+				z_s = maxf(rest_s / maxf(base_t * z_tempo, 0.01), 0.0)
+			anim.play(schlag_name, -1.0, base_t * z_tempo)
+			_stopp["phase"] = "zurueck"
+			_stopp["rest"] = z_s
 	else:
 		var blende_z: float = _stopp_schlag_wert("zurueck_blende_s", schlag_name, -1.0)
+		var m_cfg: Dictionary = _stopp.get("modus_cfg", {})
+		if not m_cfg.is_empty():
+			blende_z = float(m_cfg.get("blende_s", blende_z))
 		_stopp_ende()
 		_idle(blende_z)
+
+
+func _stopp_schlag_dict(feld: String, schlag: String) -> Dictionary:
+	if fighter.monster == null:
+		return {}
+	var d: Dictionary = _waffen_stopp_regel().get(feld, {})
+	if d.is_empty():
+		return {}
+	var art_z: String = _gob_art()
+	var key_z: String = "%s:%s" % [art_z, schlag]
+	var key_kit_z: String = "%s:%s:%s" % [art_z, _gob_kit(), schlag]
+	if d.has(key_kit_z) and d[key_kit_z] is Dictionary:
+		return d[key_kit_z]
+	if d.has(key_z) and d[key_z] is Dictionary:
+		return d[key_z]
+	return {}
+
+
+func _stopp_tempo_cap(cfg: Dictionary, soll_faktor: float, base_t: float, frame_dt := -1.0) -> float:
+	var max_v: float = float(cfg.get("max_m_s", 0.0))
+	if max_v <= 0.0 or anim == null or not anim.has_animation(schlag_name):
+		return soll_faktor
+	var dt_eff: float = frame_dt if frame_dt > 0.0 else float(cfg.get("probe_dt_s", 0.01))
+	var min_t: float = float(cfg.get("min_tempo", 0.01))
+	var t0: float = anim.current_animation_position
+	var laenge: float = anim.get_animation(schlag_name).length
+	var dir: float = 1.0 if soll_faktor >= 0.0 else -1.0
+	var step_s: float = dt_eff * absf(base_t * soll_faktor)
+	var t1: float = clampf(t0 + dir * step_s, 0.0, laenge)
+	var real_step: float = absf(t1 - t0)
+	if real_step <= 0.0001:
+		return soll_faktor
+	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
+	var s_alt := _schichten_sichern(sk) if sk else []
+	_in_schichten += 1
+	var p0: Vector3 = _spitze_roh()
+	# Bis zu 8 Halbierungsschritte: garantiert dist(p0, p(t_next)) / dt_eff <= max_v
+	var cur_faktor: float = absf(soll_faktor)
+	for _it: int in 8:
+		var tt: float = clampf(t0 + dir * dt_eff * base_t * cur_faktor, 0.0, laenge)
+		anim.seek(tt, true, true)
+		if sk:
+			_schichten_anwenden(sk)
+		var p1: Vector3 = _spitze_roh()
+		var v_now: float = p0.distance_to(p1) / dt_eff
+		if v_now <= max_v or cur_faktor <= min_t + 0.0001:
+			break
+		var skal: float = clampf((max_v * 0.92) / maxf(v_now, 0.001), 0.1, 0.95)
+		cur_faktor = maxf(cur_faktor * skal, min_t)
+	anim.seek(t0, true, true)
+	if sk:
+		_schichten_zurueck(sk, s_alt)
+	_in_schichten -= 1
+	return cur_faktor * dir
+
+
+func _spitze_roh() -> Vector3:
+	var ks: Array = _waffe_kapseln(true)
+	if ks.is_empty():
+		return global_position
+	var best_p: Vector3 = ks[0][1]
+	var max_d := -1.0
+	for k: Array in ks:
+		var p: Vector3 = k[1]
+		var d: float = p.distance_to(global_position)
+		if d > max_d:
+			max_d = d
+			best_p = p
+	return best_p
 
 
 func _stopp_schlag_wert(feld: String, schlag: String, vorgabe: float) -> float:
@@ -8140,7 +8238,8 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 						(p[0] as Node3D).transform = p[1]
 			_in_schichten -= 1
 			_stopp["phase"] = "halt"
-			_stopp["rest"] = float(r["halt_s"])
+			var cfg_halt: Dictionary = _stopp_schlag_dict("zurueck_abprall", schlag_name)
+			_stopp["rest"] = float(cfg_halt["halt_s"]) if cfg_halt.has("halt_s") else float(r["halt_s"])
 			_ziel_halt()
 			# Auftrag 34: das Blut hier und jetzt, auch vor dem Soll-Aufschlag, an der Klinge, wie das Bild sie zeigt (die Suche rechnet
 			# das Ziel voraus; gemessen 24.12.: bei Fledermaus und Egel steht die Klinge im Bild bis 0,21 m vor dem Körper). Zeigt das

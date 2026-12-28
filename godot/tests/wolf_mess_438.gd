@@ -20,6 +20,7 @@ const DURCH_BILDER := 30
 const SCHRITTE := ["Gehen", "Rennen", "Zurück", "Sprungbiss", "Ausweichen zurück", "Ausweichen links", "Ausweichen"]
 const PFOTEN := ["vpfoteL", "vpfoteR", "hpfoteL", "hpfoteR"]
 
+var rand_bilder := {}     # Klasse -> Bilder, in denen die Kamera stand und Rand und Ansagen geprüft wurden
 var log_an := OS.get_environment("MESS_LOG") != ""
 var vor := {}         # id -> [Ort, Gier]
 var pf_vor := {}      # id+pfote -> Ort
@@ -488,6 +489,7 @@ func _r2(kf, n: int, k: String, figs: Array) -> void:
 	# keinen Sprung der Ansagen; steht sie nah, zählen nur Handelnder und Ziel (kf.fokus). Charlotte 15.12.: mit KAMPFKAMERA=aus
 	# fielen „Bildrand“ und „Leiste springt“ weg (6 statt 4 Befunde), die Messung kannte die Nahlinse nicht
 	var faehrt := bool(kf.get("kamera_faehrt"))
+	rand_bilder[k] = rand_bilder.get(k, 0) + (0 if faehrt else 1)
 	var nah: Array = kf.get("fokus") if kf.get("fokus") != null else []
 	var sr: Rect2 = kf.scene_rect()
 	for f in figs:
@@ -724,6 +726,10 @@ func _bilanz() -> void:
 			befund += 1
 			print("    Befund: verschwunden, bevor er gefallen ist und %.1f s gelegen hat" % LIEGT_S)
 	_bilanz_r2()
+	# Bello 28.12.: ohne ein gemessenes Bild (die Kamera meldet nie „steht“) beweisen „Bildrand“ und „Leiste springt“ nichts
+	for k in rand_bilder:
+		print("— Rand und Ansagen %s: %d Bilder gemessen%s" % [k, rand_bilder[k], "" if rand_bilder[k] > 0 else ", FEHLER: nichts gemessen"])
+		befund += 1 if rand_bilder[k] == 0 else 0
 	print("Befunde: %d" % befund)
 
 

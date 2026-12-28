@@ -270,10 +270,18 @@ func _waffe_meshes(fig) -> Array:
 
 # ---------------------------------------------------------------- Bild
 
+func _kerben_cfg() -> Dictionary:
+	var k: Variant = _k()
+	if k != null and k.has_method("ruhe_daten"):
+		return (k.ruhe_daten() as Dictionary).get("kamera_fahrt", {})
+	return {}
+
+
 ## Ort des Platzes [i] von [n] am Fußring von [fig]: zur Kamera hin, nebeneinander
 func _stein(fig, i: int, n: int) -> Vector3:
 	var k: Variant = _k()
-	var r := (0.75 if Figur.vier(fig.fighter) else 0.55) + VOR_RING_M
+	var vor_m: float = float(_kerben_cfg().get("kerben_vor_ring_m", VOR_RING_M))
+	var r := (0.75 if Figur.vier(fig.fighter) else 0.55) + vor_m
 	var cam_l: Vector3 = k.to_local(k.cam.global_position) if k.cam != null else fig.position + Vector3(0, 0, 10)
 	var d := Vector3(cam_l.x - fig.position.x, 0.0, cam_l.z - fig.position.z)
 	d = d.normalized() if d.length() > 0.01 else Vector3(0, 0, 1)
@@ -283,6 +291,7 @@ func _stein(fig, i: int, n: int) -> Vector3:
 
 var _oben: Array = []     # Plätze dieses Bilds für zeichnen_oben: [Bildpunkt, Art, Zeichen, Goldkerbe, Blitz, tief, Schnitt, Verstreichen]
 var _holz: Array = []     # je Figur die Bildpunkte ihrer Plätze (die Goldlinie des Kerbholzes)
+var _versatz: Dictionary = {}        # Kennung -> Schirm-Versatz (dp-Klemme, ohne die Kamera wegzurücken)
 
 ## Je Bild aus kampf_ui._draw_overlay vor dem Bau der Ringe: Stand der Plätze, frische Schnitte (mit Klang), Glanz der Waffe
 func zeichnen(sr: Rect2) -> void:
@@ -290,12 +299,17 @@ func zeichnen(sr: Rect2) -> void:
 	var m: Variant = _m()
 	_oben.clear()
 	_holz.clear()
+	_versatz.clear()
 	holz_rects.clear()
 	if not m.kerbe or m.gk == null:
 		return
 	var t := _jetzt()
 	var wer = waehlender()
 	var gl: Dictionary = m.gk.bild() if not k.busy else k.shown.get("gl", {})
+	var kf_cfg: Dictionary = _kerben_cfg()
+	var clamp_an: bool = bool(kf_cfg.get("kerben_clamp_an", false))
+	var rand_u: float = float(kf_cfg.get("kerben_clamp_unten_dp", 0.0)) * ui.dp
+	var rand_s: float = float(kf_cfg.get("kerben_clamp_seite_dp", 0.0)) * ui.dp
 	for id in gl:
 		var fig = k.figures.get(id)
 		if fig == null or not fig.visible or fig.down or k.shown.hp.get(id, fig.fighter.hp) <= 0:
@@ -304,11 +318,44 @@ func zeichnen(sr: Rect2) -> void:
 		var h := String(gl[id].get("h", ""))
 		if wer != null and wer.id == id:     # Chef 15.12., 09:45 („1 Nur unten“): wer plant, sieht seine Kerben nur unten im Kerbholz
 			continue
+		var i0 := _oben.size()
 		var folge := 0     # frische Schnitte dieses Bilds an dieser Figur, nacheinander
 		var punkte := PackedVector2Array()
 		for i in mk.size():
 			folge = _stein_zeichnen(fig, id, i, mk.size(), String(mk[i]), h, bool(gl[id].get("f", false)) and i == 3, t, folge)
 			punkte.append(_oben[-1][0])
+		if clamp_an and punkte.size() > 0:
+			var x_lo := INF
+			var x_hi := -INF
+			var y_hi := -INF
+			var z_y_dp: float = float(kf_cfg.get("kerben_zeichen_y_dp", 17.0))
+			var z_r_dp: float = float(kf_cfg.get("kerben_zeichen_r_dp", 7.0))
+			for j: int in range(i0, _oben.size()):
+				var e: Array = _oben[j]
+				var p: Vector2 = e[0]
+				var art_e := String(e[1])
+				var tief_e := bool(e[5])
+				var unten_dp := (_tiefe(tief_e) - _tiefe(false) * 0.5) + 2.5
+				if art_e == Kerbe.M_HALT and String(e[2]) != "":
+					unten_dp = z_y_dp + z_r_dp + 2.5
+				elif art_e == Kerbe.M_TIEF:
+					unten_dp = minf(16.0, z_y_dp) + minf(6.0, z_r_dp) + 2.5
+				x_lo = minf(x_lo, p.x - 9.0 * ui.dp)
+				x_hi = maxf(x_hi, p.x + 9.0 * ui.dp)
+				y_hi = maxf(y_hi, p.y + unten_dp * ui.dp)
+			var vx := 0.0
+			if x_lo < rand_s:
+				vx = rand_s - x_lo
+			elif x_hi > sr.size.x - rand_s:
+				vx = (sr.size.x - rand_s) - x_hi
+			var vy := minf(0.0, (sr.size.y - rand_u) - y_hi)
+			if vx != 0.0 or vy != 0.0:
+				var vv := Vector2(vx, vy)
+				_versatz[id] = vv
+				for j: int in range(i0, _oben.size()):
+					_oben[j][0] = (_oben[j][0] as Vector2) + vv
+				for j: int in punkte.size():
+					punkte[j] = punkte[j] + vv
 		_holz.append(punkte)
 		if fig.fighter.side == "PARTY" and punkte.size() > 0:     # Kampf lesbar: Fläche für den langen Druck, mit den Zeichen darunter
 			var r := Rect2(punkte[0], Vector2.ZERO)
@@ -402,13 +449,19 @@ func _kerbe_zeichnen(o: CanvasItem, dp: float, e: Array) -> void:
 		Kerbe.M_TUN, Kerbe.M_TIEF:     # beim Planen: wird geschlagen (hell umrissen, noch kein Schwarz)
 			_seiten(o, f, ZEICHEN, 1.7 * dp, dp)
 			if art == Kerbe.M_TIEF:
-				_zeichen(NACH, s + Vector2(0, 16 * dp), 6.0 * dp, ZEICHEN, true)
+				var kf_c: Dictionary = _kerben_cfg()
+				var ty: float = minf(16.0, float(kf_c.get("kerben_zeichen_y_dp", 16.0)))
+				var tr: float = minf(6.0, float(kf_c.get("kerben_zeichen_r_dp", 6.0)))
+				_zeichen(NACH, s + Vector2(0, ty * dp), tr * dp, ZEICHEN, true)
 		Kerbe.M_HALT:     # offen, mit dem Zeichen der Haltung
 			if gold:
 				o.draw_colored_polygon(f, Color(ZEICHEN, 0.35))
 			_seiten(o, f, ZEICHEN, 1.6 * dp, dp)
 			if String(e[2]) != "":
-				_zeichen(String(e[2]), s + Vector2(0, 17 * dp), 7.0 * dp, ZEICHEN, true)     # unter der Kerbe: darüber steht das Dreieck
+				var kf_h: Dictionary = _kerben_cfg()
+				var hy: float = float(kf_h.get("kerben_zeichen_y_dp", 17.0))
+				var hr: float = float(kf_h.get("kerben_zeichen_r_dp", 7.0))
+				_zeichen(String(e[2]), s + Vector2(0, hy * dp), hr * dp, ZEICHEN, true)     # unter der Kerbe: darüber steht das Dreieck
 		_:     # frei: ein leerer Platz am Holz
 			if gold:
 				o.draw_colored_polygon(f, Color(ZEICHEN, 0.45))
@@ -484,7 +537,7 @@ func _ziehen_zeichnen(t: float) -> void:
 		if fig == null:
 			continue
 		var gl: Dictionary = k.shown.get("gl", {}).get(z[0], {})
-		var von: Vector2 = k.screen_of(_stein(fig, int(z[1]), (gl.get("m", [0, 0, 0]) as Array).size()))
+		var von: Vector2 = k.screen_of(_stein(fig, int(z[1]), (gl.get("m", [0, 0, 0]) as Array).size())) + (_versatz.get(z[0], Vector2.ZERO) as Vector2)
 		var nach_p := _waffe_bild(fig)
 		var at := von.lerp(nach_p, q * q * (3.0 - 2.0 * q)) + Vector2(0, -sin(PI * q) * 16.0 * ui.dp)
 		ui.overlay.draw_circle(at, 5.0 * ui.dp, Color(ZEICHEN, 0.25))
@@ -507,7 +560,7 @@ func _sinken_zeichnen(t: float) -> void:
 		var gl: Dictionary = (k.shown.get("gl", {}) as Dictionary).get(s[0], {})
 		var n := maxi(4, (gl.get("m", []) as Array).size())
 		var von: Vector2 = k.screen_of(fig.head() + Vector3(0, 0.25, 0))
-		var nach_p: Vector2 = k.screen_of(_stein(fig, mini(3, n - 1), n))
+		var nach_p: Vector2 = k.screen_of(_stein(fig, mini(3, n - 1), n)) + (_versatz.get(s[0], Vector2.ZERO) as Vector2)
 		var e := q * q * (3.0 - 2.0 * q)
 		var at := von.lerp(nach_p, e)
 		for j in 4:     # kurze Spur nach oben
