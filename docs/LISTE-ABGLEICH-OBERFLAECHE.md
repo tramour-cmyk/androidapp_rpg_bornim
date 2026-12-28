@@ -138,8 +138,8 @@ Alt lief MARS nur als Probekampf im Systemmenü (`App.kt:124`), die Story-Kämpf
 | Zustände | Schilder mit Restrunden, Antippen erklärt | BS:1686–1697 | KU:245, 859–864, 1584–1675 | besser | 563 |
 | Bericht | 5 Zeilen, ganzer Bericht zum Blättern | SK:1360–1380, 1570–1581 | KU:298–425 | da | – |
 | Erklärfenster | 6 s, Antippen schließt, weg während des Rings | SK:340, 494–495, 1354–1358 | KU:812–823 | schlechter: lässt sich nicht wegtippen, bleibt beim Ring | 785.15 |
-| Schalter | Raster und Würfel unten rechts | SK:1330–1335 | KU:233–238, 1970–1996 | da | – |
-| Schalter | Raster und Würfel über Kämpfe gemerkt | GameViewModel:335–346 | KU:3, 14 (jeder Kampf neu) | schlechter | 785.16 |
+| Schalter | Raster und Würfel unten rechts | SK:1330–1335 | KU `_draw_switches` | anders (Chef): Raster entfernt (08.12.), statt des Würfels das Auge, es blendet fast alle Anzeigen aus und ein (28.12.) | – |
+| Schalter | Raster und Würfel über Kämpfe gemerkt | GameViewModel:335–346 | `Bedienung.kampfanzeigen` (28.12.) | da: das Auge bleibt über Kämpfe und Neustart gemerkt | 785.16 |
 | Tempo | Tempo im Kampf, gemerkt | BS:497, 609–622 | kampfort:208–224; KU:1992–2008 | besser | 600 |
 | Bedienung | Zurück-Taste schließt Untermenü bzw. ganzen Bericht | BS:631; SK:364 | zurueck:3–6 („Kampf tut sie nichts“) | schlechter | 785.17 |
 | Ende | Ergebnis, „Du bist entkommen.“, Lohn EP, Gold, Beute, Stufe; Söldner bewusstlos; Nochmal/Zurück | BS:389–403, 1560–1571; SK:1411–1421 | KU:638–669; lohn:81–103 | da | 833 |

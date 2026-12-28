@@ -517,9 +517,11 @@ func _kosten(f: Variant, anker: Vector2, unten := false) -> void:
 		for a: Dictionary in je:
 			var wer: String = _m().by_id(a["id"]).name(_m().lang) + "  " if je.size() > 1 else ""
 			zeilen.append([wer + prozente(a["chancen"]), GOLD, bool(a["deckung"])])
+	if not ui.dice_on and not karte:     # freier Schirm: am Ziel nur, warum es nicht geht
+		zeilen.clear()
 	if not reicht():
 		zeilen.append([kb.text("vorschau.reicht_nicht"), GOLD_MATT])
-	if bool(r.get("sackgasse", false)) or bool(r.get("durchbruch", false)):     # (5a) auch beim Befreien durch Feinde
+	if (ui.dice_on or karte) and (bool(r.get("sackgasse", false)) or bool(r.get("durchbruch", false))):     # (5a) auch beim Befreien durch Feinde
 		zeilen.append([kb.text("vorschau.durchbruch"), GOLD])
 	zeilen = zeilen.filter(func(z: Array) -> bool: return String(z[0]) != "")
 	var fs: int = ui.sp(12)
