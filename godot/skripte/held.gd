@@ -164,6 +164,7 @@ func baue_figur() -> void:
 	if anim: Gebiet.bewegungen(anim, ["Gehen", "Stehen", "Rennen", "Gehen_Fackel", "Stehen_Fackel", "Rennen_Fackel", "Stehen_2", "Stehen_3", "Stehen_2_Fackel", "Stehen_3_Fackel"])
 	gang_s = float(anim.get_animation(HeldFigur.SCHLEICH_GANG).get_meta("m_je_s", 0.0)) if anim and anim.has_animation(HeldFigur.SCHLEICH_GANG) else 0.0
 	if anim: baue_aus(anim)   # 416.4: RennenAus… fuer das Auslaufen
+	if anim and kauf: HeldFigur.schleich_spuren(anim, Gebiet.finde(modell, "Skeleton3D") as Skeleton3D)
 	if anim: anim.play("Stehen")
 	atem = Gebiet.atem_an(modell, anim, 4532)   # 453.2: eigene Atemschicht (gebiet.gd atem_an)
 	baue_fackel()

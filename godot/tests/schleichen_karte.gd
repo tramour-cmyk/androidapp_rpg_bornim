@@ -61,6 +61,7 @@ func _lauf() -> void:
 	h.kampf.connect(func(m, e, w): angriffe.append([m, e, w]))
 	spiel.set_process(false)
 	await _taste()
+	await _ruecken()
 	_bemerken()
 	await _handeln()
 	_beginn()
@@ -266,6 +267,30 @@ func kopf() -> float:
 	var sk := Gebiet.finde(spiel.held.modell, "Skeleton3D") as Skeleton3D
 	if sk == null or sk.find_bone("Head") < 0: return 0.0
 	return (sk.global_transform * sk.get_bone_global_pose(sk.find_bone("Head")).origin).y - spiel.held.global_position.y
+
+## Die Schleichbewegungen ändern keine andere Haltung: weder im Kampf (HeldFigur.baue) noch auf der Karte, auch nicht nach dem Schleichen
+func _ruecken() -> void:
+	var m := HeldFigur.baue({"herkunft": "Wanderer", "volk": "HUMAN", "aussehen": HeldFigur.vorgabe("Wanderer"), "ausruestung": {}}, [])
+	var ap := Gebiet.finde(m, "AnimationPlayer") as AnimationPlayer
+	var frisch := Gebiet.finde(m, "Skeleton3D") as Skeleton3D
+	var b := frisch.find_bone("spine_01")
+	var soll := frisch.get_bone_pose_rotation(b)
+	var an := ap.get_animation("Stehen")
+	var spur := range(an.get_track_count()).any(func(t): return String(an.track_get_path(t)).ends_with(":spine_01") and an.track_get_type(t) == Animation.TYPE_ROTATION_3D)
+	pruefe(ap.has_animation(HeldFigur.SCHLEICH_GANG) and not spur, "die Schleichbewegung gibt dem Stand im Kampf keine Rumpfspur")
+	m.free()
+	var sk := Gebiet.finde(spiel.held.modell, "Skeleton3D") as Skeleton3D
+	b = sk.find_bone("spine_01")
+	schleiche(false)
+	for i in 40: await process_frame
+	var vor := rad_to_deg(sk.get_bone_pose_rotation(b).angle_to(soll))
+	schleiche(true)
+	for i in 40: await process_frame
+	var duckt := rad_to_deg(sk.get_bone_pose_rotation(b).angle_to(soll))
+	schleiche(false)
+	for i in 60: await process_frame
+	var nach := rad_to_deg(sk.get_bone_pose_rotation(b).angle_to(soll))
+	pruefe(vor < 0.5 and nach < 0.5 and duckt > 1.0, "der Rumpf steht vor und nach dem Schleichen gleich (%.1f / %.1f Grad, geduckt %.1f)" % [vor, nach, duckt])
 
 ## Handeln beendet das Schleichen nicht (Chef 28.12., 18:43): lesen, ansehen, Truhe, pflücken
 func _handeln() -> void:
