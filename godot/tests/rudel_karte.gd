@@ -192,6 +192,20 @@ func _lauf() -> void:
 	var rg := _miss(120.0)
 	print("RUDELKARTE Streifen Grimmzahn: %s" % _zeile(rg))
 	pruefe(rg["rudel"] > 0.0 and rg["mitte"] > 0.0, "Grimmzahn mit Leibwache: nicht ineinander, nicht in Bäume")
+	# 2b. Engstelle (Streifen forest, Saat 1: 7,6 m): der Anführer geht um die Ecke und wartet im Gang auf den, der noch im schmalen
+	# Durchgang südlich steht. Der muss hindurch und nachkommen, statt davor hin und her zu laufen, bis der Anführer weitergeht
+	for saat in [1, 2, 3, 4]:
+		_herde("forest", Vector2i(10, 10), saat)
+		var se := _setze("goblin", Vector2i(2, 18), 1)
+		_miss(0.3)
+		var nach := se.gefolge[0]
+		nach.ort = Vector2(2.5, 20.45) * Karte.TS
+		nach.gedreht = PI
+		se.geh_gang([Vector2i(2, 18), Vector2i(3, 18), Vector2i(4, 18), Vector2i(5, 17), Vector2i(6, 16), Vector2i(6, 15)] as Array[Vector2i], h.jetzt, h._ms_kachel([Vector2i(2, 18), Vector2i(3, 18)] as Array[Vector2i], 420))
+		se.verweilen_bis = 1 << 40
+		var re := _miss(14.0)
+		pruefe(re["weit"] < 7.0 and se.gewartet_ms < int(werte["warte_auf_ms"]) and nach.ort.distance_to(nach._platz()) < float(werte["weit_ab"]),
+			"Engstelle, Saat %d: der Nachzügler kommt hindurch (weitester %.1f m, Anführer wartete %.1f s, am Ende %.1f m vom Platz)" % [saat, re["weit"], se.gewartet_ms / 1000.0, nach.ort.distance_to(nach._platz())])
 	Herde.beachten_nicht = false
 
 	# 3. Jagd: der Held flieht den Weg entlang, das Rudel läuft mit; angreifen kann nur der Anführer
@@ -302,6 +316,17 @@ func _lauf() -> void:
 	h.nach_kampf(w, "WON")
 	await process_frame
 	pruefe(h.liste.is_empty() and h.find_children("Begleiter*", "", false, false).is_empty() and h.get_children().filter(func(n: Node) -> bool: return n is Begleiter).is_empty(), "nach dem Sieg sind alle fort")
+
+	# 6b. Ist das letzte Rudel fort, regelt _zuegle die übrigen weiter (es brach an einem freigegebenen Begleiter ab)
+	_herde("forest", Vector2i(3, 18), 33)
+	w = _setze("goblin", Vector2i(15, 19), 2)
+	var allein_da := _setze("boar", Vector2i(12, 19))
+	_miss(1.0)
+	h.nach_kampf(w, "WON")
+	await process_frame
+	allein_da.fluss = 0.5
+	h.schritt(DT)
+	pruefe(allein_da.fluss > 0.5, "nach dem Sieg über das letzte Rudel kommen die übrigen wieder in Gang (Fluss %.2f)" % allein_da.fluss)
 
 	# 7. Schlaf und Höchstzahl: ferne Rudel ruhen, nie mehr als „hoechstens“
 	werte["hoechstens"] = 4
