@@ -463,6 +463,7 @@ func _process(_dt: float) -> void:
 			_planzeilen_alt = pz
 			log_area.queue_redraw()
 	_update_zauber_vfx()
+	_zauber_vorwaermen_schritt()
 
 
 # ---------------------------------------------------------------- the log: only whole lines, newest at the bottom
@@ -2437,15 +2438,321 @@ func _arkan_los(by, on, missed: bool, aw: Node3D = null) -> void:
 	if is_instance_valid(aw):
 		ziel = _abwehr_punkt(aw, von)
 	var s := maxf(Zauber.arrives("MISSILES") / 1000.0, 0.05)
-	var p := arkan_r2().instantiate()
+	var p: Node = arkan_r2().instantiate()
 	for kv in [["fly_on_ready", false], ["collision_mask", 0], ["impact_on_expire", true],
 			["speed", maxf(von.distance_to(ziel), 0.1) / s], ["lifetime", s]]:
 		if kv[0] in p:
 			p.set(kv[0], kv[1])
+	var cast_sz: Variant = p.get("cast_scene") if "cast_scene" in p else null
+	_arkan_daempfen(p)
+	if "cast_scene" in p:
+		p.set("cast_scene", null)
+	if p.has_signal("impact_spawned"):
+		p.connect("impact_spawned", func(imp: Node) -> void:
+			if is_instance_valid(imp):
+				_arkan_daempfen(imp))
 	k.add_child(p)
 	if p.has_method("launch"):
-		p.call("launch", von, ziel - von, -1.0, true)
+		p.call("launch", von, ziel - von, -1.0, false)
+	if cast_sz is PackedScene:
+		var cfx: Node = (cast_sz as PackedScene).instantiate()
+		_arkan_daempfen(cfx)
+		k.add_child(cfx)
+		if cfx is Node3D:
+			(cfx as Node3D).global_transform = (p as Node3D).global_transform
 	arkan_fluege.append([p, von, ziel, Time.get_ticks_msec() + s * 1000.0])
+
+
+func _arkan_daempfen(n: Node) -> void:
+	# StylizedProjectileFX speichert Light3D in _ready() in _light_energy; vor dem Loeschen leeren (sonst SCRIPT ERROR in play())
+	if "_light_energy" in n:
+		var le: Variant = n.get("_light_energy")
+		if le is Dictionary:
+			(le as Dictionary).clear()
+	TrefferFx.daempfe("arkan", n, {"lichter": false})
+
+
+# Gestaffelte Vorwaermung der im Kampf verfuegbaren Zauber unter kampfort.verhuellt (Fassung B).
+# 1 Gruppe/Frame + PAUSE zwischen MISSILES-Unterszenen, 0 sichtbares Aufblitzen.
+var _vorwaerm_phase: int = 0          # 0 = offen, 1 = laeuft, 2 = fertig
+var _vorwaerm_queue: Array[Dictionary] = []
+var _vorwaerm_idx: int = -1
+var _vorwaerm_sub_f: int = 0
+var _vorwaerm_t0_us: int = 0
+var _vorwaerm_knoten: Array[Node] = []
+var _vorwaerm_overlay_vfx: Array[Node] = []
+var _vorwaerm_trails: Array = []      # [proj_node, basis_pos]
+var _vorwaerm_arkan_subs: Dictionary = {}
+var _vorwaerm_tafel_aktiv: bool = false
+var vorwaerm_ms: float = 0.0
+var vorwaerm_frames: int = 0
+var vorwaerm_detail: String = ""
+
+
+func vorwaerm_fertig() -> bool:
+	if _vorwaerm_phase == 2:
+		return true
+	if kampfort == null or not kampfort.verhuellt or kampfort.cam == null or kampfort.figures.is_empty():
+		return true
+	return false
+
+
+func _kampf_zauber_sammeln() -> Dictionary:
+	var fx_arten: Dictionary = {}
+	var wirkungen: Dictionary = {}
+	var vfx_cast_fig: Dictionary = {}
+	if kampfort == null or kampfort.mars == null:
+		return {"fx": fx_arten, "wirkungen": wirkungen, "vfx_fig": vfx_cast_fig}
+	for f: Variant in kampfort.mars.fighters():
+		if f.side == "PARTY":
+			for zid_v: Variant in f.zauber:
+				var zid: String = String(zid_v)
+				var fx_k: String = String(Mars.ZAUBER_FX.get(zid, ""))
+				if fx_k != "":
+					fx_arten[fx_k] = true
+					if fx_k in ["RAYS", "BURNING_HANDS"] and kampfort.figures.has(f.id):
+						var fig: Variant = kampfort.figures[f.id]
+						if fig.kann_zauber_cast(fx_k) and not vfx_cast_fig.has(fx_k):
+							vfx_cast_fig[fx_k] = fig
+				if zid in ["Z_BANN", "Z_HAUT"]:
+					wirkungen["WARD"] = true
+		elif f.side == "FOES" and kampfort.figures.has(f.id):
+			var fig_f: Variant = kampfort.figures[f.id]
+			if fig_f.has_method("zauber_gegner"):
+				var zg: Dictionary = fig_f.zauber_gegner()
+				if zg.has("zauber"):
+					fx_arten[String(zg["zauber"])] = true
+	return {"fx": fx_arten, "wirkungen": wirkungen, "vfx_fig": vfx_cast_fig}
+
+
+func _vorwaerm_partikel_an(n: Node) -> void:
+	for p: Node in n.find_children("*", "GPUParticles3D", true, false):
+		var gp: GPUParticles3D = p as GPUParticles3D
+		gp.visible = true
+		gp.emitting = true
+
+
+func _vorwaerm_aufraeumen() -> void:
+	_vorwaerm_tafel_aktiv = false
+	for ov: Node in _vorwaerm_overlay_vfx:
+		if is_instance_valid(ov):
+			ov.call("cleanup_overlays")
+			ov.queue_free()
+	_vorwaerm_overlay_vfx.clear()
+	for n: Node in _vorwaerm_knoten:
+		if is_instance_valid(n):
+			n.queue_free()
+	_vorwaerm_knoten.clear()
+	_vorwaerm_trails.clear()
+
+
+func _vorwaerm_plan_bauen() -> void:
+	_vorwaerm_queue.clear()
+	var info: Dictionary = _kampf_zauber_sammeln()
+	var fx_arten: Dictionary = info["fx"]
+	var wirkungen: Dictionary = info["wirkungen"]
+	var vfx_fig: Dictionary = info["vfx_fig"]
+	var hatte_licht: bool = false
+
+	var brauch_tafel: bool = false
+	for fk: String in fx_arten:
+		if fk in ["BLESS", "HEAL", "SACRED_FLAME", "WEB", "BOMB_FIRE", "BOMB_HOLY", "BOMB_SMOKE"]:
+			brauch_tafel = true
+		elif fk in ["FIRE_BOLT", "FIREBALL"]:
+			var r1n: String = TrefferFx.fuer_zauber(fk)
+			if not (r1n != "" and String(TrefferFx.eintrag(r1n).get("art", "")) == "geschoss" and TrefferFx.szene(r1n) != null and TrefferFx.aktiv()):
+				brauch_tafel = true
+		elif fk == "MISSILES" and arkan_r2() == null:
+			brauch_tafel = true
+		elif fk in ["RAYS", "BURNING_HANDS"] and not (not Figur.zauber_cast_daten(fk).is_empty() and OS.get_environment("FX_AUS") == "" and vfx_fig.has(fk)):
+			brauch_tafel = true
+	if brauch_tafel:
+		_vorwaerm_queue.append({"typ": "TAFEL"})
+	if wirkungen.has("WARD"):
+		_vorwaerm_queue.append({"typ": "WARD"})
+	if fx_arten.has("MISSILES") and arkan_r2() != null:
+		_vorwaerm_queue.append({"typ": "MISSILES_R2_PROJ"})
+		_vorwaerm_queue.append({"typ": "PAUSE"})
+		_vorwaerm_queue.append({"typ": "MISSILES_R2_SUB", "sub": "cast_scene"})
+		_vorwaerm_queue.append({"typ": "PAUSE"})
+		_vorwaerm_queue.append({"typ": "MISSILES_R2_SUB", "sub": "impact_scene"})
+		_vorwaerm_queue.append({"typ": "PAUSE"})
+	for kind_v: String in ["RAYS", "BURNING_HANDS"]:
+		if fx_arten.has(kind_v) and not Figur.zauber_cast_daten(kind_v).is_empty() and OS.get_environment("FX_AUS") == "" and vfx_fig.has(kind_v):
+			_vorwaerm_queue.append({"typ": "VFX_" + kind_v})
+			hatte_licht = true
+	if TrefferFx.aktiv():
+		for kind_f: String in ["FIRE_BOLT", "FIREBALL"]:
+			if fx_arten.has(kind_f):
+				var r1f: String = TrefferFx.fuer_zauber(kind_f)
+				if r1f != "" and TrefferFx.szene(r1f) != null:
+					_vorwaerm_queue.append({"typ": "R1_" + kind_f, "r1": r1f})
+	var brauch_licht: bool = fx_arten.has("FIRE_BOLT") or fx_arten.has("FIREBALL") or fx_arten.has("RAYS") or fx_arten.has("BURNING_HANDS")
+	if brauch_licht and not hatte_licht:
+		_vorwaerm_queue.append({"typ": "OMNI2"})
+
+	var namen: PackedStringArray = []
+	for s: Dictionary in _vorwaerm_queue:
+		namen.append(String(s["typ"]))
+	vorwaerm_detail = ",".join(namen)
+
+
+func _vorwaerm_schritt_spawn(step: Dictionary) -> void:
+	var typ: String = String(step["typ"])
+	var fig0: Node3D = kampfort.figures.values()[0] as Node3D
+	var anker: Vector3 = fig0.global_position + Vector3(0.0, 0.9, 0.0)
+	match typ:
+		"TAFEL":
+			if tafel == null:
+				tafel = Tafel.new(kampfort, kampfort.cam)
+			_vorwaerm_tafel_aktiv = true
+		"PAUSE":
+			pass
+		"WARD":
+			var wfig: Variant = fig0
+			for fid: Variant in kampfort.figures:
+				var fc: Variant = kampfort.figures[fid]
+				if fc.fighter != null and fc.fighter.side == "PARTY" and ("Z_BANN" in fc.fighter.zauber or "Z_HAUT" in fc.fighter.zauber):
+					wfig = fc
+					break
+			var box_w: AABB = _koerper_kasten(wfig)
+			var kw: Dictionary = WirkungsVfx.kasten_werte()
+			var b_r: float = maxf(box_w.size.x * float(kw["radius_x_faktor"]), box_w.size.z * float(kw["radius_z_faktor"]))
+			var b_len: float = maxf(box_w.size.z, box_w.size.x * float(kw["laenge_x_faktor"]))
+			var is_quad: bool = wfig.fighter != null and Figur.vier(wfig.fighter)
+			var allg: Dictionary = WirkungsVfx.allgemein()
+			var cam_w: Camera3D = kampfort.cam as Camera3D
+			var cam_d: float = cam_w.global_position.distance_to((wfig as Node3D).global_position) if cam_w != null else float((allg["entfernung"] as Dictionary)["standard_m"])
+			var vfx_w: WirkungsVfx = WirkungsVfx.new()
+			(wfig as Node).add_child(vfx_w)
+			vfx_w.setup("WARD", box_w.size.y, b_r, b_len, is_quad, 1, box_w.get_center().z, cam_d, wfig as Node3D, cam_w, kampfort.blood_level())
+			vfx_w.set_process(false)
+			vfx_w.fade = 0.0
+			vfx_w._apply_fade()
+			_vorwaerm_overlay_vfx.append(vfx_w)
+		"MISSILES_R2_PROJ":
+			var proj: Node = arkan_r2().instantiate()
+			for kv: Array in [["fly_on_ready", false], ["autoplay", false], ["auto_free", false], ["collision_mask", 0], ["impact_on_expire", false]]:
+				if kv[0] in proj:
+					proj.set(kv[0], kv[1])
+			if "cast_scene" in proj:
+				_vorwaerm_arkan_subs["cast_scene"] = proj.get("cast_scene")
+			if "impact_scene" in proj:
+				_vorwaerm_arkan_subs["impact_scene"] = proj.get("impact_scene")
+			_arkan_daempfen(proj)
+			kampfort.add_child(proj)
+			if proj is Node3D:
+				(proj as Node3D).global_position = anker
+			proj.set_process(false)
+			_vorwaerm_partikel_an(proj)
+			for tr: Node in proj.find_children("*", "MeshInstance3D", true, false):
+				if "spiral_radius" in tr and "emitting" in tr:
+					tr.set("emitting", true)
+					tr.set_process(true)
+			_vorwaerm_knoten.append(proj)
+			_vorwaerm_trails.append([proj, anker])
+		"MISSILES_R2_SUB":
+			var sub_name: String = String(step["sub"])
+			var sub_res: Variant = _vorwaerm_arkan_subs.get(sub_name, null)
+			if not (sub_res is PackedScene):
+				var sub_pf: String = arkan_pfad().get_base_dir().path_join("arcane_cast.tscn" if sub_name == "cast_scene" else "arcane_impact.tscn")
+				sub_res = load(sub_pf) if ResourceLoader.exists(sub_pf) else null
+			if sub_res is PackedScene:
+				var sfx: Node = (sub_res as PackedScene).instantiate()
+				for kv2: Array in [["autoplay", false], ["auto_free", false]]:
+					if kv2[0] in sfx:
+						sfx.set(kv2[0], kv2[1])
+				_arkan_daempfen(sfx)
+				kampfort.add_child(sfx)
+				if sfx is Node3D:
+					(sfx as Node3D).global_position = anker
+				sfx.set_process(false)
+				_vorwaerm_partikel_an(sfx)
+				_vorwaerm_knoten.append(sfx)
+		"VFX_RAYS", "VFX_BURNING_HANDS":
+			var kind_s: String = "RAYS" if typ == "VFX_RAYS" else "BURNING_HANDS"
+			var zd: Dictionary = Figur.zauber_cast_daten(kind_s)
+			var dauer_s: float = float(zd.get("dauer_s", 0.8))
+			var arrive_s: float = float(zd.get("arrive_share", 0.22))
+			var flame_e: float = float(zd.get("flame_end", 0.72)) if kind_s == "BURNING_HANDS" else 0.0
+			var vz: Node3D = VfxZauberSkript.new()
+			var vk: int = VfxZauberSkript.Kind.RAYS if kind_s == "RAYS" else VfxZauberSkript.Kind.BURNING_HANDS
+			kampfort.add_child(vz)
+			vz.call("setup", vk, anker, anker + Vector3(1.5, 0.0, 0.0), 1, dauer_s, arrive_s, flame_e, fig0.position.y)
+			vz.call("set_progress", 0.5)
+			vz.call("orient_billboards", kampfort.cam)
+			_vorwaerm_knoten.append(vz)
+		"OMNI2":
+			for li: int in 2:
+				var ol: OmniLight3D = OmniLight3D.new()
+				ol.light_color = Color(1.0, 0.62, 0.3)
+				ol.omni_range = 3.0
+				ol.light_energy = 0.01
+				ol.shadow_enabled = false
+				kampfort.add_child(ol)
+				ol.position = anker + Vector3(float(li) * 0.5, 0.0, 0.0)
+				_vorwaerm_knoten.append(ol)
+		_:
+			if typ.begins_with("R1_"):
+				var pf: Node3D = TrefferFx.projektil(String(step["r1"]))
+				if pf != null:
+					kampfort.add_child(pf)
+					pf.global_position = anker
+					if pf.has_method("launch"):
+						pf.call("launch", anker, anker + Vector3(1.5, 0.0, 0.0))
+					for part_nm: String in ["Muzzle", "Body", "Impact"]:
+						var pn: Node = pf.get_node_or_null(part_nm)
+						if pn != null:
+							if pn.has_method("play"):
+								pn.call("play")
+							_vorwaerm_partikel_an(pn)
+					_vorwaerm_knoten.append(pf)
+
+
+func _zauber_vorwaermen_schritt() -> void:
+	if kampfort == null or _vorwaerm_phase == 2:
+		return
+	if _vorwaerm_phase == 0:
+		if not (kampfort.verhuellt and kampfort.cam != null and not kampfort.figures.is_empty()):
+			return
+		_vorwaerm_plan_bauen()
+		_vorwaerm_phase = 1
+		_vorwaerm_t0_us = Time.get_ticks_usec()
+		vorwaerm_frames = 0
+		_vorwaerm_idx = 0
+		_vorwaerm_sub_f = 0
+		if _vorwaerm_queue.is_empty():
+			_vorwaerm_phase = 2
+			return
+		_vorwaerm_schritt_spawn(_vorwaerm_queue[0])
+		return
+
+	vorwaerm_frames += 1
+	_vorwaerm_sub_f += 1
+	var cur: Dictionary = _vorwaerm_queue[_vorwaerm_idx]
+	var typ: String = String(cur["typ"])
+	var braucht_frames: int = 3 if typ == "MISSILES_R2_PROJ" else 1
+	# Zwischen Bild 1 und 2 Trails bewegen, damit ImmediateMesh (>=2 Punkte) kompiliert
+	if typ == "MISSILES_R2_PROJ" and _vorwaerm_sub_f in [1, 2]:
+		for tp: Array in _vorwaerm_trails:
+			var proj: Variant = tp[0]
+			if is_instance_valid(proj) and proj is Node3D:
+				(proj as Node3D).global_position = (tp[1] as Vector3) + Vector3(0.25 * float(_vorwaerm_sub_f), 0.0, 0.0)
+				for tr: Node in (proj as Node).find_children("*", "MeshInstance3D", true, false):
+					if "spiral_radius" in tr and "emitting" in tr:
+						tr.call("_process", 0.016)
+		return
+	if _vorwaerm_sub_f < braucht_frames:
+		return
+	_vorwaerm_aufraeumen()
+	_vorwaerm_idx += 1
+	_vorwaerm_sub_f = 0
+	if _vorwaerm_idx >= _vorwaerm_queue.size():
+		vorwaerm_ms = float(Time.get_ticks_usec() - _vorwaerm_t0_us) / 1000.0
+		_vorwaerm_arkan_subs.clear()
+		_vorwaerm_phase = 2
+		return
+	_vorwaerm_schritt_spawn(_vorwaerm_queue[_vorwaerm_idx])
 
 
 ## 601 (Chef 05.11., Build 266, t266.5: „Pfeil passt nicht“; 13.11., 17:06: „Der ominöse, selbstgebaute Pfeil. Haben wir da nicht
@@ -3161,6 +3468,11 @@ func _draw_spells() -> void:
 	spells = still
 	Zauber.nur_flug = false
 	_draw_zustaende()
+	if tafel.verts == 0 and _vorwaerm_tafel_aktiv and k.verhuellt and not k.figures.is_empty():
+		var wp: Vector2 = k.screen_of(k.figures.values()[0].global_position)
+		tafel.depth = 10.0
+		for _i: int in 3:
+			tafel._v(wp, Color(0, 0, 0, 0), Vector2.ZERO, 0.0, -1.0)
 	tafel.end()
 	if tafel.verts > 0:
 		tafel_ecken = tafel.verts

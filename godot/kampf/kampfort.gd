@@ -261,6 +261,7 @@ func _ready() -> void:
 		var zufall := RandomNumberGenerator.new()
 		zufall.randomize()
 		var kb := Kampfblende.new(String(progress.get("eroeffnung", "NORMAL")), Kampfblende.lage(mars), zufall)
+		kb.warte_auf = func() -> bool: return ui == null or not is_instance_valid(ui) or ui.vorwaerm_fertig()
 		verhuellt = true
 		kb.geht.connect(func():
 			verhuellt = false
