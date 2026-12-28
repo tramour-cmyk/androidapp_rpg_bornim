@@ -2670,6 +2670,7 @@ Gelesen in: `regeln/kerbe.gd`
 | `bugbear` | morningstar | – | `regeln/mars.gd` |
 | `boar` | tusks | – | `regeln/mars.gd` |
 | `giant_centipede` | poison_claws | – | – |
+| `giant_spider` | poison_claws | – | `regeln/mars.gd` |
 | `stirge` | sucker | – | `regeln/mars.gd` |
 | `ochre_jelly` | tongue | – | `regeln/mars.gd` |
 | `kobold` | stab | – | `regeln/mars.gd` |
