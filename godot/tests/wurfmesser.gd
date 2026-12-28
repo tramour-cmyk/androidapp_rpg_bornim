@@ -6,7 +6,9 @@ extends SceneTree
 # 3. nach dem letzten: Rest in der Wehr (Vorschau gleich Ausführung), am nächsten Zug die andere Waffe, ohne sie die Fäuste; das kostet
 #    weder Kerbe noch den freien Waffenwechsel
 # 4. nach dem Kampf alle wieder da; ein Spielstand ohne Bündel lädt wie bisher
-# 5. die Fertigkeit wirkt: wählbar, ohne den Satz „Wirkt erst später“, nicht im Handbuchsatz
+# 5. im Kampfort: der Spieler sieht vor dem Wurf, wie viele er hat; beim letzten Wurf fragt das Bild noch die Wurfwaffe ab, die neue
+#    Waffe steht erst bei der nächsten Wahl da
+# 6. die Fertigkeit wirkt: wählbar, ohne den Satz „Wirkt erst später“, nicht im Handbuchsatz
 # Aufruf: im Ordner godot mit -s res://tests/wurfmesser.gd   (Exit 0 = gut)
 
 const Mars = preload("res://regeln/mars.gd")
@@ -14,6 +16,7 @@ const Wuerfel = preload("res://regeln/wuerfel.gd")
 const Kerbe = preload("res://regeln/kerbe.gd")
 const Brs = preload("res://regeln/brs.gd")
 const Aufruf = preload("res://kampf/aufruf.gd")
+const KH := preload("res://tests/knopf_hilfe.gd")
 const MESSER := "throwing_knife"
 const GRUPPE := "Wurfwaffen"
 
@@ -82,6 +85,7 @@ func _lauf() -> void:
 	_leer(zahl)
 	_danach(zahl)
 	_fertigkeit()
+	await _im_kampfort(zahl)
 	print("WURFMESSER %d Fehler" % fehler)
 	quit(0 if fehler == 0 else 1)
 
@@ -178,6 +182,64 @@ func _danach(zahl: int) -> void:
 	pruefe(BrsHeld.aus_spiel_daten(alt).zweite["base"] == MESSER, "der Spielstand behält das Bündel")
 	alt.erase("zweite")
 	pruefe(BrsHeld.aus_spiel_daten(alt).zweite == null, "ein alter Spielstand lädt wie bisher, ohne Bündel")
+
+
+## wartet, bis der Held wählt und alles gezeigt ist; false: der Kampf ist aus oder es dauert zu lange
+func _warte(k: Node) -> bool:
+	for i in 3600:
+		await process_frame
+		if k.mars.outcome != "ONGOING":
+			return false
+		if k.ui != null and not k.busy and not k.playing and k.beats.is_empty() and k.mars.current() == k.mars.lead():
+			return true
+	return false
+
+
+func _knopf(k: Node, anfang: String) -> String:
+	k.ui.refresh()
+	for b in k.ui.orders.find_children("*", "Button", true, false):
+		var t: String = KH.text(b)
+		if t.to_upper().begins_with(anfang.to_upper()):
+			return t
+	return ""
+
+
+func _im_kampfort(zahl: int) -> void:
+	var a := Aufruf.new()
+	root.add_child(a)
+	var bh := BrsHeld.fuer_spiel("T", "Mensch", "Jägerkind")
+	pruefe(a.starte("GOBLINS", bh, null, "wald", "tag", 0, -1, -1, 5), "Kampf im Kampfort beginnt")
+	var k: Node = a.kampf
+	Engine.time_scale = 8.0
+	for f in k.mars.all:
+		f.max_hp = 5000
+		f.hp = 5000
+	if not await _warte(k):
+		pruefe(false, "der Held kommt zum Zug")
+		return
+	var h: Mars.Fighter = k.mars.lead()
+	pruefe(_knopf(k, "Angriff").to_upper() == "ANGRIFF", "mit dem Bogen steht keine Zahl am Angriff")
+	k.ui._set_pick("place")
+	pruefe(_knopf(k, "Waffe: ").ends_with("×%d" % zahl), "der Waffenwechsel nennt die Zahl (%s)" % _knopf(k, "Waffe: "))
+	k.ui._set_pick("main")
+	k.order(["draw"])
+	await _warte(k)
+	for i in zahl:
+		pruefe(_knopf(k, "Angriff").ends_with("×%d" % (zahl - i)), "vor Wurf %d steht „%s“" % [i + 1, _knopf(k, "Angriff")])
+		var ziel: String = k.mars.targets(h)[0].id
+		k.order(["KERBE", {"tun": Kerbe.WAFFE, "ziel": ziel, "haltung": Kerbe.WEHR}])
+		var immer := true
+		while k.busy or k.playing or not k.beats.is_empty():
+			if k.busy:
+				immer = immer and h.ranged() and h.weapon().id == MESSER
+			await process_frame
+		pruefe(immer, "Wurf %d: das Bild fragt durchweg die Wurfwaffe ab" % (i + 1))
+		await _warte(k)
+	pruefe(_knopf(k, "Angriff").to_upper() == "ANGRIFF" and h.weapon().id == "shortbow", "nach dem letzten steht der Bogen zur Wahl")
+	pruefe(int(h.gl.kerben) == k.mars.gk.zug_kerben(0, false) and not bool(h.gl.gewechselt), "mit allen Kerben und dem freien Wechsel")
+	Engine.time_scale = 1.0
+	a.queue_free()
+	await process_frame
 
 
 func _fertigkeit() -> void:
