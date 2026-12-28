@@ -187,6 +187,16 @@
 		"ruf_quer_m": 0.3,
 		"ruf_ellbogen_tief": 0.6
 	},
+	"ruf_zeichen": {
+		"_": "Das „!“ über dem Kopf (leute.gd rufe; Chef 28.12., 👍 zum Probebild): pixel_m Meter je Schriftpunkt (Größe), rand Breite des Rands in Schriftpunkten, ueber_kopf_m Mitte über dem Scheitel. vor_nebel_m: Vorzug beim Malen vor Nebel und Tusche, größer als jeder Abstand zur Kamera; vor_rand_m: das Zeichen vor seinem Rand",
+		"pixel_m": 0.0088,
+		"rand": 30,
+		"ueber_kopf_m": 0.62,
+		"farbe": "f0c850",
+		"rand_farbe": "201408",
+		"vor_nebel_m": 1000.0,
+		"vor_rand_m": 1.0
+	},
 	"tempo": {
 		"Hocken_rein": 0.5,
 		"Hocken_raus": 0.5,
