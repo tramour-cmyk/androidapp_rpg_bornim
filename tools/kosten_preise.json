@@ -1,0 +1,8 @@
+{
+  "_": "Listenpreise in $ je Million Token für tools/kosten_lokal.py. Beleg: docs/vorgang/1520-messung.md:4 und die Preisliste der Claude-Hilfe, Stand 10.12.2026; Gegenprobe 28.12.: Opus und Fable passen in allen 57 Fällen zum Betrag, den Claude Code selbst ins Protokoll schreibt; Haiku weicht in 6 von 8 Fällen ab, macht aber nur rund 5 $ aus. ab_token: Preis eines Aufrufs mit mehr Eingabe als diese Zahl.",
+  "claude-fable-5-2": {"eingabe": 8, "ausgabe": 40, "cache_lesen": 0.2, "cache_5min": 10, "cache_1std": 16},
+  "claude-opus-5-5": {"eingabe": 4, "ausgabe": 20, "cache_lesen": 0.2, "cache_5min": 5, "cache_1std": 8},
+  "claude-opus-5-6": {"eingabe": 4, "ausgabe": 20, "cache_lesen": 0.2, "cache_5min": 5, "cache_1std": 8},
+  "claude-haiku-5-5": {"eingabe": 0.1, "ausgabe": 0.5, "cache_lesen": 0.01, "cache_5min": 0.125, "cache_1std": 0.2,
+    "ab_token": 100000, "gross": {"eingabe": 0.5, "ausgabe": 2.5, "cache_lesen": 0.05, "cache_5min": 0.625, "cache_1std": 1.0}}
+}

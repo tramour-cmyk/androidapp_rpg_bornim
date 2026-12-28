@@ -71,10 +71,10 @@ Morgen bei Sonnenaufgang legt Lyra das Amulett zurück auf den Altar. Ganz Borni
 Ich verdanke dir mein Leben, {name}. Und Bornim sein Licht.
 
 `[68.lyra.2]`
-Graks Leute sprachen von einem Lager im Süden. Dort brachten sie, wen sie nicht selbst behalten wollten.
+Graks Leute sprachen von einem Lager im Süden. Dorthin brachten sie, wen sie nicht selbst behalten wollten.
 
 `[68.lyra.3]`
-Ich weiß nicht, was er von mir will. Aber ich träume seit Wochen von grauer Asche.
+Ich weiß nicht, was der Prophet von mir will. Aber ich träume seit Wochen von grauer Asche.
 
 `[68.chronik.lager]` (Chronik, Aufträge, nach Lyras Gespräch; ohne Kartenmarke, 68k/68m)
 **Das Lager im Süden**

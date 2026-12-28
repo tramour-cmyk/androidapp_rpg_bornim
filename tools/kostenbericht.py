@@ -7,7 +7,7 @@ Kosten zu gleichen Teilen auf ihre Commits (Zeile „Claude-Session: …“, all
 gehört zum Vorgang, dessen Nummer vorn in der Betreffzeile steht („Tom: 623.6 …“; Unternummer ohne eigene Zeile → Elternnummer),
 sein Datum ist der Tag des Commits (Berliner Zeit). Bereich = Feld der Zeile in der Vorgangsliste oder im Archiv, eingeordnet
 in die feste Liste (`tools/bereiche.py`); Commit ohne Nummer oder mit unbekannter: Bereich nach Rolle (Ford → B Steuerung …).
-Sitzungen, deren Commits meist von Ford sind, gehen ganz auf Vorgang „Betrieb“ (wie in der Liste). Optional dritte Spalte „Bereich“ in KOSTEN-GEBUCHT.tsv (gültiger Bereich aus bereiche.py, Chef 09.12., 18:34): gilt für alle Commits der Sitzung und ordnet auch Sitzungen ohne Commit zu. Übrige Sitzungen ohne Commit stehen gesondert. Die Spalte „Kosten“ der Liste (von Ford beim Neustart gebucht) läuft zum Vergleich mit.
+Sitzungen, deren Commits meist von Ford sind, gehen ganz auf Vorgang „Betrieb“ (wie in der Liste). Optional dritte Spalte „Bereich“ in KOSTEN-GEBUCHT.tsv (gültiger Bereich aus bereiche.py, Chef 09.12., 18:34): gilt für alle Commits der Sitzung und ordnet auch Sitzungen ohne Commit zu. Optional vierte Spalte „Tage“ (`2026-12-22=156.10 2026-12-23=…`, aus tools/kosten_lokal.py): Die Commits der Sitzungen am Rechner nennen keine Sitzung; Kosten im Verhältnis dieser Beträge auf die Tage, die Commits zählen dann nicht. Übrige Sitzungen ohne Commit stehen gesondert. Die Spalte „Kosten“ der Liste (von Ford beim Neustart gebucht) läuft zum Vergleich mit.
 
 1739 (1727, Archiv „Qualität eigener Kostenteil“ 20.11., 09:45; Gesamtbild 6d Nr. 6): Wochen und Tage zusätzlich in drei Teilen
 nach Bereich: Spiel (E, G), Qualität (Q), Verwaltung (B, M); dazu Qualitätskosten Prüfen gegen Nacharbeit. Nacharbeit = Commits
@@ -34,7 +34,11 @@ import startbar  # noqa: E402
 
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 DOCS = os.path.join(REPO, "docs")
-BERLIN = zoneinfo.ZoneInfo("Europe/Berlin")
+try:
+    BERLIN = zoneinfo.ZoneInfo("Europe/Berlin")
+except zoneinfo.ZoneInfoNotFoundError:  # Windows hat keine Zeitzonendaten, Git für Windows bringt sie mit
+    zoneinfo.reset_tzpath(["C:/Program Files/Git/ucrt64/share/zoneinfo"])
+    BERLIN = zoneinfo.ZoneInfo("Europe/Berlin")
 NR = r"[A-Za-z]?\d+[a-z]?(?:\.\d+[a-z]?)*"
 ROLLE_BEREICH = {"Ford": "B Steuerung", "Perikles": "B Abläufe", "Sokrates": "M Markt", "Diogenes": "Q QM", "Homer": "G Story",
                  "Tom": "E Technik", "Jerry": "E Technik", "Spike": "E Technik", "Tuffy": "E Technik", "Text": "G Story",
@@ -55,7 +59,21 @@ def nach_betreff(betreff):
     return next((b for r, b in BETREFF_BEREICH if r.search(betreff)), "? unbekannt")
 
 
-TEILE = (("Spiel", "EG"), ("Qualität", "Q"), ("Verwaltung", "BM"))  # 1739, Archiv 20.11., 09:45
+# Chef 28.12.: Leitung ist im Bericht ein eigener Posten neben Betrieb. Gebucht wird weiter „B Steuerung“, getrennt wird nur die Anzeige.
+LEITUNG = "B Steuerung"
+POSTEN = {}
+for _b, (_name, _teile) in bereiche.BEREICHE.items():
+    if _b == LEITUNG[:1]:
+        POSTEN["L"] = ("Leitung", [LEITUNG])
+    POSTEN[_b] = (_name, [f"{_b} {t}" for t in _teile if f"{_b} {t}" != LEITUNG])
+
+
+def posten(bereich):
+    """Bereich → Buchstabe des Postens im Bericht"""
+    return "L" if bereich == LEITUNG else bereich[:1]
+
+
+TEILE = (("Spiel", "EG"), ("Qualität", "Q"), ("Verwaltung", "LBM"))  # 1739, Archiv 20.11., 09:45
 NACHARBEIT_BETREFF = re.compile(r"\b(?:Rückläufer|Revert)\b|^\s*(?:\w+:\s*)?t\d+(?:\.\d+)*\b")
 TESTPUNKT = re.compile(r"\bt\d+(?:\.\d+)*\b")  # „t82.3 Rückläufer“: Test des Chefs → Q QS
 
@@ -83,6 +101,18 @@ def gebucht_bereiche():
         t = z.rstrip("\n").split("\t")
         if len(t) >= 3 and t[0].startswith("session_") and bereiche.gueltig(t[2]):
             aus[t[0]] = t[2].strip()
+    return aus
+
+
+def gebucht_tage():
+    """Sitzung → {Tag: Anteil} aus der vierten Spalte von KOSTEN-GEBUCHT.tsv (tools/kosten_lokal.py); die Anteile ergeben 1."""
+    aus = {}
+    for z in open(os.path.join(DOCS, "KOSTEN-GEBUCHT.tsv"), encoding="utf-8"):
+        t = z.rstrip("\n").split("\t")
+        if len(t) >= 4 and t[0].startswith("session_") and t[3].strip():
+            tage = {datetime.date.fromisoformat(x.split("=")[0]): float(x.split("=")[1]) for x in t[3].split()}
+            ges = sum(tage.values())
+            aus[t[0]] = {k: v / ges for k, v in tage.items()} if ges else {k: 1 / len(tage) for k in tage}
     return aus
 
 
@@ -198,10 +228,10 @@ def main():
         subprocess.run(["git", "-C", REPO, "fetch", "-q", "origin", "+refs/heads/claude/*:refs/remotes/origin/claude/*",
                         "+refs/heads/main:refs/remotes/origin/main"], capture_output=True, timeout=300)
     kosten, vg = gebucht(), vorgaenge()
-    fest = gebucht_bereiche()
+    fest, tage = gebucht_bereiche(), gebucht_tage()
     je_sitzung = collections.defaultdict(list)
     for c in commits():
-        if c[0] in kosten:
+        if c[0] in kosten and not (c[0] in fest and c[0] in tage):
             je_sitzung[c[0]].append(c)
     bereich_k = collections.defaultdict(float)
     vorgang_k = collections.defaultdict(float)
@@ -228,7 +258,7 @@ def main():
             else:
                 ohne_nr += teil
             bereich_k[b] += teil
-            tag_k[tag][b[:1]] += teil
+            tag_k[tag][posten(b)] += teil
             mo = tag - datetime.timedelta(days=tag.weekday())
             if ist_nacharbeit(nr, betreff, zp, vg, nein):
                 qk[mo]["Nacharbeit"] += teil
@@ -238,13 +268,18 @@ def main():
     for s, tag in ford_ohne.items():  # 685: Ford-Sitzung ohne Commit mit Sitzungszeile → Betrieb, Tag = Start der Sitzung
         if "Betrieb" in vg:
             vorgang_k["Betrieb"] += kosten[s]
-        bereich_k["B Steuerung"] += kosten[s]
-        tag_k[tag]["B"] += kosten[s]
+        bereich_k[LEITUNG] += kosten[s]
+        tag_k[tag][posten(LEITUNG)] += kosten[s]
         je_sitzung[s] = []
     for s, b in fest.items():  # Sitzung ohne Commit, aber mit Bereich in der Kostendatei
         if s in kosten and s not in je_sitzung:
             bereich_k[b] += kosten[s]
             je_sitzung[s] = []
+            for tag, anteil in tage.get(s, {}).items():
+                tag_k[tag][posten(b)] += kosten[s] * anteil
+                if b[:1] == "Q":
+                    qk[tag - datetime.timedelta(days=tag.weekday())]["Prüfen"] += kosten[s] * anteil
+    ohne_tag = [s for s, cs in je_sitzung.items() if not cs and s not in tage and s not in ford_ohne]
     summe = sum(kosten.values())
     zugeordnet = sum(bereich_k.values())
     ohne_commit = [s for s in kosten if s not in je_sitzung]
@@ -253,26 +288,28 @@ def main():
         if k:
             liste_k[b] += k
     liste_summe = sum(liste_k.values())
-    themen = list(bereiche.BEREICHE)
+    themen = list(POSTEN)
     out = [f"# Kosten je Bereich, Tag und Woche (651)", "",
            f"Erzeugt {heute:%d.%m., %H:%M} mit `python3 tools/kostenbericht.py` (nicht von Hand ändern; neu erzeugen). "
            "**Schätzung**, keine Rechnung: API-Preis je Sitzung (`KOSTEN-GEBUCHT.tsv`) zu gleichen Teilen auf ihre Commits verteilt; "
-           "Bereich aus dem Vorgang (feste Liste `tools/bereiche.py`), Tag aus dem Commit. Weg und Grenzen im Kopf des Werkzeugs.", "",
-           f"**Gebucht:** {geld(summe)} in {len(kosten)} Sitzungen · **über Commits zugeordnet:** {geld(zugeordnet)} "
+           "Bereich aus dem Vorgang (feste Liste `tools/bereiche.py`), Tag aus dem Commit. Leitung ist der Teilbereich „B Steuerung“, Betrieb der Rest von B. Weg und Grenzen im Kopf des Werkzeugs.", "",
+           f"**Gebucht:** {geld(summe)} in {len(kosten)} Sitzungen · **zugeordnet:** {geld(zugeordnet)} "
            f"({round(100 * zugeordnet / summe) if summe else 0} %), davon {geld(ohne_nr)} an Commits ohne Vorgangsnummer (Bereich nach Rolle) · "
-           f"davon {len(ford_ohne)} Ford-Sitzungen ohne Commit mit Sitzungszeile, {geld(sum(kosten[s] for s in ford_ohne))}, nach Startdatum auf „Betrieb“ (685) · "
+           f"davon {len(ford_ohne)} Ford-Sitzungen ohne Commit mit Sitzungszeile, {geld(sum(kosten[s] for s in ford_ohne))}, nach Startdatum auf Leitung (685) · "
+           f"{len(set(tage) & set(fest))} Sitzungen am Rechner, {geld(sum(kosten[s] for s in set(tage) & set(fest)))}, Bereich und Tage aus der Buchung · "
+           f"{len(ohne_tag)} Sitzungen mit Bereich, aber ohne Tag, {geld(sum(kosten[s] for s in ohne_tag))} (fehlen in Wochen und Tagen) · "
            f"**ohne Commit:** {len(ohne_commit)} Sitzungen, {geld(sum(kosten[s] for s in ohne_commit))} (keinem Bereich zuzuordnen) · "
            f"**Spalte „Kosten“ der Liste:** {geld(liste_summe)} in {sum(1 for v in vg.values() if v[1])} von {len(vg)} Zeilen. "
-           "Laufende Sitzungen zählen erst, wenn Ford sie beim Neustart bucht: der laufende Tag und die laufende Woche sind zu niedrig.", "",
+           "Laufende Sitzungen zählen bis zur letzten Buchung (`tools/kosten_lokal.py`): der laufende Tag und die laufende Woche sind zu niedrig. "
+           "**Kosten des Bauservers sind nicht enthalten**, ebenso Gemini und Online-Sitzungen, die niemand gebucht hat. Momentaufnahme, wird nicht gegen die heutige Buchung geprüft.", "",
            "## Je Bereich und Teilbereich", ""]
     zeilen = []
     for b in themen:
-        name, teile = bereiche.BEREICHE[b]
-        hs = sum(v for k, v in bereich_k.items() if k[:1] == b)
-        ls = sum(v for k, v in liste_k.items() if k[:1] == b)
+        name, teile = POSTEN[b]
+        hs = sum(v for k, v in bereich_k.items() if posten(k) == b)
+        ls = sum(v for k, v in liste_k.items() if posten(k) == b)
         zeilen.append([f"**{b} {name}**", f"**{geld(hs)}**", f"**{round(100 * hs / zugeordnet) if zugeordnet else 0} %**", geld(ls)])
-        for t in teile:
-            k = f"{b} {t}"
+        for k in teile:
             zeilen.append([f"{k} ({bereiche.ERKLAERUNG.get(k, '')})", geld(bereich_k.get(k, 0)),
                            f"{round(100 * bereich_k.get(k, 0) / zugeordnet) if zugeordnet else 0} %", geld(liste_k.get(k, 0))])
     rest = {k: v for k, v in bereich_k.items() if k not in bereiche.alle()}
@@ -285,7 +322,7 @@ def main():
         mo = tag - datetime.timedelta(days=tag.weekday())
         for b, v in d.items():
             wochen[mo][b] += v
-    kopf = ["Woche"] + [f"{b} {bereiche.BEREICHE[b][0]}" for b in themen] + ["zusammen"] + [f"{n} ({', '.join(bs)})" for n, bs in TEILE]
+    kopf = ["Woche"] + [f"{b} {POSTEN[b][0]}" for b in themen] + ["zusammen"] + [f"{n} ({', '.join(bs)})" for n, bs in TEILE]
 
     def zeile(titel, d):
         ges = sum(d.values())
@@ -321,7 +358,7 @@ def main():
                     [[nr, geld(vg[nr][1]), geld(vorgang_k.get(nr, 0)), ("+" if d > 0 else "−") + geld(abs(d))] for nr, d in diff[:15]]), ""]
     text = "\n".join(out) + "\n"
     if "--schreiben" in sys.argv:
-        open(os.path.join(DOCS, "LISTE-KOSTEN.md"), "w", encoding="utf-8").write(text)
+        open(os.path.join(DOCS, "LISTE-KOSTEN.md"), "w", encoding="utf-8", newline="\n").write(text)
         print("kostenbericht.py: docs/LISTE-KOSTEN.md geschrieben")
     else:
         print(text, end="")
