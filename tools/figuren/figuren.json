@@ -1689,7 +1689,7 @@
    "typ": "stich"
   },
   "hobgoblin_captain": {
-   "sonder": "MARTIAL_ADVANTAGE",
+   "sonder": "NONE",
    "typ": "schnitt"
   },
   "goblin": {
@@ -1718,7 +1718,7 @@
    "typ": "stich"
   },
   "kobold": {
-   "sonder": "PACK_TACTICS",
+   "sonder": "NONE",
    "typ": "stich"
   },
   "goblin_shaman": {
@@ -1726,7 +1726,7 @@
    "typ": "wucht"
   },
   "boar": {
-   "sonder": "CHARGE",
+   "sonder": "NONE",
    "typ": "schnitt"
   },
   "giant_centipede": {

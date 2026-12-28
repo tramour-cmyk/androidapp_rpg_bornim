@@ -69,10 +69,10 @@ Erzeugt von `tools/figuren.py` aus den Quellen, die das Spiel liest (Kopf des We
 | Kennung | Name | Gruppe | Stufe, Leben, Schutz, Angriff/Abwehr, Schaden | Art, Schwäche | Handlungen | Sonderregel, Beute | Auftritt | Kampfgruppe |
 |---|---|---|---|---|---|---|---|---|
 | `giant_rat` | Riesenratte / Giant Rat | Tier | 1, 20, 1, 10/5, 3 | nah, feuer ×1,5 | bite | NONE, stich; potion 8 %, raw_meat 30 % | forest Tag 22 %, cave Tag 6 % | RATTE: 1 × giant_rat |
-| `kobold` | Kobold / Kobold | Kobold | 1, 24, 1, 10/5, 3 | nah | stab | PACK_TACTICS, stich; potion 12 %, alchemist_fire 4 % | forest Tag 10 %, forest Nacht 10 %, deep_forest Tag 14 %, deep_forest Nacht 10 % | KOBOLDS: 3 × kobold |
+| `kobold` | Kobold / Kobold | Kobold | 1, 24, 1, 10/5, 3 | nah | stab | NONE, stich; potion 12 %, alchemist_fire 4 % | forest Tag 10 %, forest Nacht 10 %, deep_forest Tag 14 %, deep_forest Nacht 10 % | KOBOLDS: 3 × kobold |
 | `stirge` | Riesenegel / Giant Leech | Tier | 1, 18, 2, 15/9, 3 | nah, feuer ×1,5 | sucker | BLOOD_DRAIN, stich; potion 6 % | forest Tag 6 %, forest Nacht 10 %, deep_forest Tag 8 %, deep_forest Nacht 8 % | LEECHES: 1 × stirge |
 | `wolf` | Wolf / Wolf | Tier | 2, 25, 1, 15/12, 6 | nah, feuer ×1,5 | pounce, circle | KNOCKDOWN, stich; potion 12 %, raw_meat 60 %, wolf_pelt 45 % | forest Tag 20 %, forest Nacht 24 %, deep_forest Tag 22 %, deep_forest Nacht 22 % | RUDEL: Leitwolf mit 1–2 Jungwolf |
-| `boar` | Wildschwein / Boar | Tier | 2, 29, 0, 10/8, 3 | nah, stich ×1,5, schnitt ×0,5 | tusks | CHARGE, schnitt; potion 8 %, raw_meat 80 %, boar_tusk 50 % | forest Tag 10 %, deep_forest Tag 14 % | BOARS: 1 × boar |
+| `boar` | Wildschwein / Boar | Tier | 2, 29, 0, 10/8, 3 | nah, stich ×1,5, schnitt ×0,5 | tusks | NONE, schnitt; potion 8 %, raw_meat 80 %, boar_tusk 50 % | forest Tag 10 %, deep_forest Tag 14 % | BOARS: 1 × boar |
 | `giant_centipede` | Riesen-Hundertfüßer / Giant Centipede | Tier | 2, 22, 1, 15/12, 3 | nah, wucht ×1,5, stich ×0,5 | poison_claws | POISON, stich; potion 10 % | forest Tag 7 %, deep_forest Tag 8 % | CENTIPEDES: 1 × giant_centipede |
 | `goblin` | Goblin / Goblin | Goblin | 2, 18, 2, 15/16, 5 | nah | slash, flank | NONE, schnitt; potion 15 %, alchemist_fire 6 % | forest Tag 17 %, forest Nacht 10 %, deep_forest Tag 12 %, cave Tag 23 % | GOBLINS: 3 × goblin |
 | `goblin_archer` | Goblin-Späher / Goblin Scout | Goblin | 2, 22, 1, 15/12, 5 | fern | aim, shadow | NONE, stich; potion 15 %, alchemist_fire 5 % | forest Tag 8 %, deep_forest Tag 8 %, cave Tag 12 % | SCOUTS: 3 × goblin_archer |
@@ -85,7 +85,7 @@ Erzeugt von `tools/figuren.py` aus den Quellen, die das Spiel liest (Kopf des We
 | `ochre_jelly` | Säureschnecke / Acid Slug | Tier | 5, 44, 0, 30/17, 5 | nah, feuer ×1,5, saeure ×0 | tongue | ACID, wucht; greater_potion 20 % | cave Tag 3 % | SLUGS: 1 × ochre_jelly |
 | `bugbear` | Krogg der Grobian / Krogg the Brute | Bärenschrat | 4, 55, 2, 20/28, 7 | nah | morningstar, paw | SURPRISE_ATTACK, stich; rusty_key 100 % | – | KROGG: 1 × bugbear |
 | `dire_wolf` | Grimmzahn, der Leitwolf / Grimfang, the Pack Leader | Tier | 5, 55, 2, 22/29, 7 | nah | pounce, circle (wie wolf) | KNOCKDOWN, stich; greater_potion 50 %, wolf_pelt 100 %, raw_meat 100 % | – | GRIMM: mit Leibwache: 2 × Wolf |
-| `hobgoblin_captain` | Hauptmann Grak / Captain Grak | Goblin-Hauptmann | 6, 60, 2, 25/38, 7 | nah | heavy, breakthrough, call, gather | MARTIAL_ADVANTAGE, schnitt; sun_amulet 100 %, prophet_letter 100 %, grak_key 100 % | – | GRAK: 1 × hobgoblin_captain |
+| `hobgoblin_captain` | Hauptmann Grak / Captain Grak | Goblin-Hauptmann | 6, 60, 2, 25/38, 7 | nah | heavy, breakthrough, call, gather | NONE, schnitt; sun_amulet 100 %, prophet_letter 100 %, grak_key 100 % | – | GRAK: 1 × hobgoblin_captain |
 
 ### Klang, Aussehen, Bewegungen
 
