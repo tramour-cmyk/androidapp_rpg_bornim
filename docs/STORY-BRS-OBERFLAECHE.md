@@ -132,7 +132,7 @@ Ersetzt in `README.md` den ersten Absatz und den Abschnitt „Features“ (Kotli
 **Kampf**
 
 - **MARS**, unser Kampfsystem: Meisterschaft, Absicht, Reaktion, Stellung. Du siehst, was der Gegner vorhat, und antwortest darauf
-- **Aufstellung in Reihen**; Abwehr durch Ausweichen, Parieren oder Schild; Zauber der Evokation, der Heil- und der Schutzmagie
+- **Aufstellung in Reihen**; Abwehr durch Ausweichen, Parieren oder Schild; Zauber der Kampfmagie, der Heil- und der Schutzmagie
 - **Monster mit Schwächen und eigenen Fähigkeiten**, Rudel mit Anführer, Bossgegner; Gift, Brand und Blutung
 - **Kampforte in 3D**: Gefallene stürzen, wie es die Wucht will; Blut einstellbar
 

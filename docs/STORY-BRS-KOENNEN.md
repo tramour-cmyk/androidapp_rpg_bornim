@@ -23,11 +23,11 @@ Namen und Tipps; Liste, Wirkung und Zahlen legt Jerry mit 444 fest (870.3). Frei
 
 In `werte.json` stehen heute nur Funkenpfeil, Wundsegen, Bannschild; die übrigen gelten, sobald Jerry sie in die Fähigkeitentabelle aufnimmt (870.3). Tipps ohne Kosten und Zahlen; Wirkung wie heute im Code (`mars.gd`), weicht sie ab: Vorgang an Homer.
 
-- `[870.14.zauber.funken]` Funkenpfeil / Spark Bolt (Evokation): Ein Funke, der sticht wie ein Pfeil. Feuer. / EN: A spark that stings like an arrow. Fire.
-- `[870.14.zauber.arkan]` Arkanpfeil / Arcane Dart (Evokation): Ein Pfeil aus reiner Kraft; keine Art widersteht ihm. / EN: A dart of pure force; no kind resists it. (ohne Schadensart; Schaden zeigt keine Art)
-- `[870.14.zauber.strahlen]` Glutstrahlen / Ember Rays (Evokation; ersetzt Sengender Strahl, Name neu für `DESIGN-BRS.md` 12): Drei Strahlen Glut, jeder auf ein Ziel deiner Wahl. Feuer. / EN: Three rays of embers, each at a target of your choice. Fire.
-- `[870.14.zauber.faecher]` Flammenfächer / Flame Fan (Evokation): Feuer aus beiden Händen, gegen die ganze vordere Reihe. Feuer. / EN: Fire from both hands, against the whole front row. Fire.
-- `[870.14.zauber.glut]` Glutkugel / Ember Orb (Evokation): Eine Kugel Glut, die in einer Reihe der Gegner zerplatzt. Feuer. / EN: An orb of embers that bursts in one row of foes. Fire.
+- `[870.14.zauber.funken]` Funkenpfeil / Spark Bolt (Kampfmagie): Ein Funke, der sticht wie ein Pfeil. Feuer. / EN: A spark that stings like an arrow. Fire.
+- `[870.14.zauber.arkan]` Arkanpfeil / Arcane Dart (Kampfmagie): Ein Pfeil aus reiner Kraft; keine Art widersteht ihm. / EN: A dart of pure force; no kind resists it. (ohne Schadensart; Schaden zeigt keine Art)
+- `[870.14.zauber.strahlen]` Glutstrahlen / Ember Rays (Kampfmagie; ersetzt Sengender Strahl, Name neu für `DESIGN-BRS.md` 12): Drei Strahlen Glut, jeder auf ein Ziel deiner Wahl. Feuer. / EN: Three rays of embers, each at a target of your choice. Fire.
+- `[870.14.zauber.faecher]` Flammenfächer / Flame Fan (Kampfmagie): Feuer aus beiden Händen, gegen die ganze vordere Reihe. Feuer. / EN: Fire from both hands, against the whole front row. Fire.
+- `[870.14.zauber.glut]` Glutkugel / Ember Orb (Kampfmagie): Eine Kugel Glut, die in einer Reihe der Gegner zerplatzt. Feuer. / EN: An orb of embers that bursts in one row of foes. Fire.
 - `[870.14.zauber.haut]` Arkanhaut / Arcane Skin (Schutzmagie): Eine Haut aus Kraft, die Schläge dämpft; hält bis zum Ende des Kampfes. / EN: A skin of force that dulls blows; it lasts until the battle ends.
 - `[870.14.zauber.bann]` Bannschild / Ward (Schutzmagie): Einmal je Kampf: ein Schild aus Licht, der Schläge dämpft. / EN: Once per battle: a shield of light that dulls blows.
 - `[870.14.zauber.wund]` Wundsegen / Woundmend (Heilmagie): Legt sich auf eine Wunde und schließt sie. / EN: Settles on a wound and closes it.

@@ -96,7 +96,7 @@ func _lauf() -> void:
 	pruefe("Steinhaut: Schaden × (1 − schutz × Wirkung)", m.steinhaut_schaden(held, 1000), roundi(1000 * soll_stein))
 	pruefe("Steinhaut: nicht doppelt", [m.drink_helps(STEIN, held), m.drinkable().has(STEIN)], [false, false])
 	# Chef 25.12. (Story Frage 11 von 11): die Meldung nennt, wer trinkt, nicht mehr den Text aus dem Laden
-	var text: String = "%s trinkt (Steinhaut): Die Haut wird grau und hart wie Stein." % held.name(0)
+	var text: String = "%s trinkt (Felshaut): Die Haut wird grau und hart wie Stein." % held.name(0)
 	pruefe("Meldung beim Trinken: wer trinkt, kein Ladentext", bericht.any(func(e): return e.cue == "DRINK" and e.text == text), true)
 
 	# 3. herunterzählen: je eigenem Zugbeginn eine Runde, danach ohne Wirkung und wieder trinkbar
@@ -105,7 +105,7 @@ func _lauf() -> void:
 	pruefe("Steinhaut nach runden − 1 Zugbeginnen noch da", m.steinhaut_schaden(held, 1000), roundi(1000 * soll_stein))
 	var vor_ende: int = m._log.size()
 	m._traenke_zaehlen(held)
-	var ende: String = "Die Steinhaut von %s reißt auf und fällt ab." % held.name(0)
+	var ende: String = "Die Felshaut von %s reißt auf und fällt ab." % held.name(0)
 	pruefe("Meldung am Ende der Steinhaut, genau einmal", m._log.slice(vor_ende).filter(func(e): return e.text == ende).size(), 1)
 	pruefe("Steinhaut nach „runden“ Zugbeginnen weg", [held.trank.has("Steinhaut"), m.steinhaut_schaden(held, 1000), m.drink_helps(STEIN, held)], [false, 1000, true])
 
