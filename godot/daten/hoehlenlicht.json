@@ -31,8 +31,8 @@
   "abfall": 0.5,
   "staerke": 0.8,
   "gross": 0.5,
-  "glanz": 0.45,
-  "deckung": 0.6
+  "glanz": 0.8,
+  "deckung": 0.9
  },
  "orte": {
   "eingang": {
