@@ -143,9 +143,8 @@ const MSG534_RELENTLESS = ["Letzter Atemzug: {0} bleibt stehen!", "Last Breath: 
 const MSG534_COWED = ["{0} zögert, eingeschüchtert von {1}!", "{0} hesitates, cowed by {1}!"]
 ## 506 (alt Battle.kt Msg.fortitude, Msg.elfImmune): Untotenzähigkeit des Wiedergängers (UNDEAD_FORTITUDE: ein tödlicher Schlag
 ## ohne Krit und ohne Gegenwirkung, dann bleibt er nach der Probe der Regelwerte mit 1 Leben stehen) und die Lähmung des Grabhunds
-## (PARALYZE: jeder Treffer betäubt eine Runde nach Abwehrprobe; die Wachsamen Sinne der Elfen widerstehen)
+## (PARALYZE: jeder Treffer betäubt eine Runde nach Abwehrprobe; seit Chef 28.12. jeden, auch den Elfen)
 const MSG506_FORTITUDE = ["{0} weigert sich zu fallen!", "{0} refuses to fall!"]
-const MSG506_ELF = ["Wachsame Sinne: {0} widersteht der Lähmung!", "Watchful Senses: {0} resists the paralysis!"]     # [870.14.wachsame.sinne]
 const COW_PER_CHA := 0.08
 const BREAK_SHARE := 5
 ## 296.2: the lines of the old fight, the same words in MARS (Skirmish.kt Msg296, Zweig claude/build-89).
@@ -523,6 +522,10 @@ func _init(party: Array, foes: Array, tables: Dictionary, p_dice, p_words, p_lan
 	for s in tables.skills:
 		skills[s.id] = s
 	all = party + foes
+	# Wachsame Sinne (Chef 28.12.): „Ihn überrascht kein Hinterhalt“; es zählt der Held, der hineinläuft, nicht der Gefährte. Das Merkmal
+	# Überfall eines Gegners (_ueberfall) ist kein Hinterhalt und bleibt
+	if opening == "AMBUSHED" and _volk(party[0]) == "Elf":
+		opening = "NORMAL"
 	var kinds := {}
 	for f in foes:
 		# 399.2a: nach Art und Name, damit Wolf und Jungwölfe (beide „wolf“) je für sich zählen; sonst gleich wie nach Art
@@ -780,7 +783,7 @@ static func sp_nach(f) -> int:
 	return clampi(roundi(float(alt_max) * f.sp / f.max_sp), 0, alt_max)
 
 
-## 870.5: das Volk nach dem BRS (Kampfblatt „volk“), sonst aus dem alten Blatt; Merkmale Steinblut, Letzter Atemzug (DESIGN-BRS.md 2)
+## 870.5: das Volk nach dem BRS (Kampfblatt „volk“), sonst aus dem alten Blatt; Merkmale Steinblut, Letzter Atemzug, Wachsame Sinne (DESIGN-BRS.md 2)
 const VOLK_ALT := {"HUMAN": "Mensch", "ELF": "Elf", "DWARF": "Zwerg", "HALFLING": "Hügelvolk", "HALF_ORC": "Orkblütiger"}
 
 func _volk(f: Fighter) -> String:
@@ -2271,10 +2274,7 @@ func _foe_wounds(foe: Fighter, t: Fighter) -> void:
 			if dice.chance(0.3):
 				_inflict(t, "BLEED", 2, null, null, foe)
 		"PARALYZE":     # 506: Grabhund
-			if _volk(t) == "Elf":
-				_say(fmt(MSG506_ELF, lang, [t.name(lang)]), t.id)
-			else:
-				_inflict(t, "STUN", 1, ["zaehigkeit", 10])
+			_inflict(t, "STUN", 1, ["zaehigkeit", 10])
 
 
 func _foe_turn(foe: Fighter, react: Callable) -> void:
