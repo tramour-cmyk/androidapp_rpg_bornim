@@ -2862,10 +2862,10 @@ Gelesen in: `regeln/brs_held.gd`
 | `ducken_ab` | 1,2 | – | – |
 | `vorn` | 1 | – | – |
 | `seite` | 0,95 | – | – |
-| `hinten` | 0,82 | – | – |
+| `hinten` | 0,65 | – | – |
 | `vorn_grad` | 60 | – | – |
 | `hinten_grad` | 120 | – | – |
-| `je_fertigkeit` | 0,0043 | – | – |
+| `je_fertigkeit` | 0,0033 | – | – |
 | `still` | 0,55 | – | – |
 | `vor_der_nase` | 1,9 | – | – |
 | `lauerer_felder` | 2 | – | – |
@@ -2874,7 +2874,7 @@ Gelesen in: `regeln/brs_held.gd`
 | `nacht` | 0,75 | – | – |
 | `nachtsicht` | wolf, goblin, goblin_archer, goblin_shaman, kobold, giant_rat, giant_bat, giant_spider, skeleton, zombie, ghoul | – | – |
 | `verdeckt` | TREE, WALL, CAVE_WALL, ROOF, ROOF_BLUE, GATE, SHELF | – | – |
-| `vorn_eile` | 2 | – | – |
+| `vorn_eile` | 6 | – | – |
 | `verdacht_ms` | 600 | – | – |
 | `verdacht_je_fertigkeit_ms` | 0 | – | – |
 | `vergessen` | 0,5 | – | – |
@@ -2895,8 +2895,8 @@ Gelesen in: `regeln/brs_held.gd`
 
 | Eintrag | Hügelvolk | Zwerg | Elf | Orkblütiger | schlank | kraeftig |
 |---|---|---|---|---|---|---|
-| volk | 0,9 | 0,96 | 0,95 | 1,2 |  |  |
-| volk_gewinn | 1,1 | 1,05 | 1,05 | 0,75 |  |  |
+| volk | 0,94 | 0,97 | 0,96 | 1,16 |  |  |
+| volk_gewinn | 1,1 | 1,05 | 1,05 | 0,7 |  |  |
 | statur |  |  |  |  | 0,95 | 1,05 |
 
 ## zustaende
