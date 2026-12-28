@@ -9,9 +9,10 @@
 #     mehr, der Finger auf ihrer Mitte trifft sie (kerbbild._am_finger) und ein Tipp dort stellt die Vorschau auf sie als Ziel.
 #     Im laufenden Zug bleibt die Linse weit; nach dem Angriff rahmt der nächste eigene Zug wieder den Kern (Linse so nah wie vor
 #     dem Tipp, Zoom des Spielers wie vorher; in SCOUTS auch nach einem Doppeltipp auf die Marke). Im zweiten Kampf kneift der Test nach dem Tipp von Hand: dann bleibt dieser Zoom.
-# Kampfkamera v3 (Bello 28.12.): mit der Fahrt (regeln/ruhe_bewegung.json „kamera_fahrt“) steht von allein niemand mehr draußen. Darum
-# fährt der Test dort in jedem Zug erst mit dem Mausrad heran, bis ein Gegner eine Marke trägt (_heran), und prüft dann (1) bis (4),
-# in allen Kämpfen mit Pflicht zur Marke; danach laufen dieselben Kämpfe ohne die Fahrt, unverändert wie am 25.12.
+# Kampfkamera Fassung A (Chef 28.12., 12:27; regeln/ruhe_bewegung.json „kamera_fahrt“): die Fahrt gilt für die Angriffe, im eigenen Zug
+# rahmt die Linse den Kern wie ohne Fahrt, draußen steht wie am 25.12. der ferne Schütze mit Marke. Mit der Fahrt fährt der Test in
+# jedem Zug mit dem Mausrad heran, solange kein Gegner eine Marke trägt (_heran; in SCOUT und SPIDER steht sie von allein, dort tut
+# _heran nichts), und prüft dann (1) bis (4), in allen Kämpfen mit Pflicht zur Marke; danach laufen dieselben Kämpfe ohne die Fahrt.
 # In SCOUT und SPIDER muss mindestens einmal eine Marke gestanden haben und getippt worden sein (KAEMPFE). Gegenprobe RANDMARKE_GEGENPROBE=1: Marken aus (daten/ansagen.json
 # „randmarke“ an = false), (1) muss rot sein. Zeilen „RANDMARKE …“, Exit 1 bei Fehler.
 # Aufruf im Ordner godot: --headless --fixed-fps 30 -s res://tests/randmarke_ansagen.gd   (KAMPF=SCOUT nur dieser)
@@ -181,8 +182,6 @@ func _marke_tippen(name: String) -> void:
 	await _warte(30)
 	# (die Linse wiegt mit den Figuren höchstens um ruhe_anteil; je einmal für Halten und Messen wie in kamera_eigen_zug)
 	var wiegen: float = 2.0 * float((Kampfort.kamera_daten().get("eigen", {}) as Dictionary).get("ruhe_anteil"))
-	if _fahrt():     # die Linse atmet dazu, vom Halten bis zum Messen höchstens von der einen Grenze zur anderen
-		wiegen += 2.0 * float((Kampfort.ruhe_daten().get("kamera_fahrt") as Dictionary).get("atmen_zoom"))
 	_pruef(absf(float(kf.fokus_z) / z_tipp - 1.0) <= wiegen and kf.spieler_dran() and kf.ui.rand_marken.is_empty(),
 		"%s (4) im laufenden Zug bleibt die Linse weit (%.3f, nach dem Tipp %.3f), Marken %s" % [name, float(kf.fokus_z), z_tipp, str(kf.ui.rand_marken.keys())])
 	var hand: bool = name == "SPIDER"
@@ -199,9 +198,6 @@ func _marke_tippen(name: String) -> void:
 		_pruef(is_equal_approx(float(kf.spieler_z), sz_hand), "%s (4) von Hand gekniffen: Zoom des Spielers bleibt %.3f (jetzt %.3f)" % [name, sz_hand, float(kf.spieler_z)])
 		kf.spieler_z = sz_vor     # Test: zurück, damit die weiteren Züge wieder Marken prüfen
 		await _warte(5)
-	elif _fahrt():
-		_pruef(is_equal_approx(float(kf.spieler_z), sz_vor) and float(kf.spieler_z) > sz_tipp and absf(float(kf.fokus_z) / z_vor - 1.0) <= wiegen,
-			"%s (4) nächster eigener Zug steht wieder so nah wie vor dem Tipp: Linse %.3f (vorher %.3f), Zoom des Spielers %.2f (vorher %.2f)" % [name, float(kf.fokus_z), z_vor, float(kf.spieler_z), sz_vor])
 	else:
 		_pruef(is_equal_approx(float(kf.spieler_z), sz_vor) and float(kf.spieler_z) > sz_tipp and is_equal_approx(float(kf.fokus_z), float(kf.kern_z) * sz_vor),
 			"%s (4) nächster eigener Zug rahmt wieder den Kern: Linse %.3f (Kern %.3f × Spieler %.2f), Zoom des Spielers vor dem Tipp %.2f" % [name, float(kf.fokus_z), float(kf.kern_z), float(kf.spieler_z), sz_vor])

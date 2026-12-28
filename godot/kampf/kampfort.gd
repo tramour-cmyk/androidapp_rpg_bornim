@@ -1182,6 +1182,7 @@ func _hit_camera() -> void:
 		hz = 1.0 - _soft(minf((el - t_in - hold) / t_out, 1.0))
 	var jp_scale: float = float(hk.get("kill_jolt_anteil", 1.0)) if kill else 1.0
 	var jp := Wucht.jolt(el / Wucht.jolt_ms(w)) * jp_scale
+	hit["hz"] = hz     # Fassung A: Gewicht des Schlagzooms (0 bis 1) für den Schwenk der Fahrt zum Getroffenen (_fokus_kamera)
 	var z := 1.0 + hz * (0.10 if kill else Wucht.zoom(w)) + 0.03 * jp
 	if not hit.has("pivot"):
 		hit["pivot"] = _pivot(_near_of(on.position), 1.0 + (0.10 if kill else Wucht.zoom(w)) + 0.03 * jp_scale)
@@ -1881,15 +1882,25 @@ func _fokus_kamera(dt: float) -> void:
 	var nah: Dictionary = d.get("nah", {})
 	var dr: Dictionary = d.get("dreh", {})
 	var akz_w := _akzent_gewicht(kf_cfg) if fahrt_an else 0.0
+	# Fassung A (Chef 28.12., 12:27: „Der Kampfkamera, ja … am Schluss … Kamerafahrten, die nicht springen“): die Fahrt gilt für die
+	# Angriffe (Fokus oder Akzent); im eigenen Zug steht die Linse wie ohne Fahrt nah am Kern (_eigen_ziel), ohne Atmen, mit Kneifen,
+	# Randmarke und Einrasten. Dazwischen führen dieselben Federn; klingt ein Akzent im eigenen Zug aus, wandert das Ziel mit seinem
+	# Gewicht stetig von der Fahrt zur Kern-Rahmung. Steht die Linse dort, gelten für die Hand des Spielers die Zeiten ohne Fahrt.
+	var eigen: bool = not fahrt_an or (fokus.is_empty() and akz_w <= 0.0)
+	if not eigen or not fokus.is_empty():
+		_eigen_steht = false
 	var dreh_ziel := 0.0
 	if an:
-		dreh_ziel = _fahrt_dreh_ziel(kf_cfg, akz_w) if fahrt_an else (dreh_spieler if fokus.is_empty() else dreh_auto)
-	var td_base: float = float(kf_cfg.get("dreh_zeit_s", dr.get("zeit_s", 0.5))) if fahrt_an else float(dr.get("zeit_s", 0.5))
+		dreh_ziel = dreh_spieler if fokus.is_empty() else dreh_auto
+		if fahrt_an and not eigen:
+			var dreh_f := _fahrt_dreh_ziel(kf_cfg, akz_w)
+			dreh_ziel = dreh_f if not fokus.is_empty() else dreh_spieler + rad_to_deg(angle_difference(deg_to_rad(dreh_spieler), deg_to_rad(dreh_f))) * akz_w
+	var td_base: float = float(kf_cfg.get("dreh_zeit_s", dr.get("zeit_s", 0.5))) if fahrt_an and not _eigen_steht else float(dr.get("zeit_s", 0.5))
 	var td := td_base * 0.5
 	var dreh_snap: float = float(kf_cfg.get("dreh_snap_grad", 0.2)) if fahrt_an else 0.2
 	if dt_s > 0.0:
 		var dz := dreh_jetzt + rad_to_deg(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel)))
-		if is_nan(_g_dreh) or fokus.is_empty() and is_equal_approx(dreh_jetzt, dreh_ziel) and not fahrt_an:
+		if is_nan(_g_dreh) or fokus.is_empty() and is_equal_approx(dreh_jetzt, dreh_ziel) and eigen:
 			_g_dreh = dreh_jetzt
 		var g := _feder(_g_dreh, dz, _vg_dreh, td, dt_s)
 		_g_dreh = g[0]
@@ -1897,24 +1908,29 @@ func _fokus_kamera(dt: float) -> void:
 		var r := _feder(dreh_jetzt, _g_dreh, _v_dreh, td, dt_s)
 		dreh_jetzt = wrapf(r[0], -180.0, 180.0)
 		_v_dreh = r[1]
-		if not fahrt_an and absf(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel))) < deg_to_rad(dreh_snap):
+		if eigen and absf(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel))) < deg_to_rad(dreh_snap):
 			dreh_jetzt = dreh_ziel
 			_v_dreh = 0.0
 			_g_dreh = dreh_ziel
 			_vg_dreh = 0.0
 	_drehen_anwenden()
-	var ziel: Array = [1.0, sc]
-	if fahrt_an and an and not verhuellt:
-		ziel = _fahrt_ziel(kf_cfg, sc, sz, per, vs, akz_w)
-		weit_z = float(kf_cfg.get("grund_zoom", 1.0))
-	else:
-		ziel = _eigen_ziel(d, sc) if an else [1.0, sc]
-		weit_z = float(ziel[0])
-		if an and not fokus.is_empty() and not verhuellt:
-			ziel = _fokus_ziel(nah, sc)
+	var ziel: Array = _eigen_ziel(d, sc) if an else [1.0, sc]
+	weit_z = float(ziel[0])
+	if fahrt_an and an:
+		# wie ohne Fahrt verlässt die Linse im eigenen Zug den Ausschnitt der Grundstellung nie (sonst endet die Kulisse); dort klemmt
+		# erst das Anwenden, hier schon das Ziel, weil die Fahrt beim Anwenden nicht klemmt
+		var ez: float = float(ziel[0])
+		var frei := (Vector2((base_size - base_size / ez) * vs.x / vs.y, base_size - base_size / ez) / 2.0).abs()
+		var rest := (sc - base_off) / ez
+		ziel[1] = ((ziel[1] as Vector2) - rest).clamp(base_off - frei, base_off + frei) + rest
+		if not eigen and not verhuellt:
+			var fz: Array = _fahrt_ziel(kf_cfg, sc, sz, per, vs, akz_w)
+			ziel = fz if not fokus.is_empty() else [lerpf(float(ziel[0]), float(fz[0]), akz_w), (ziel[1] as Vector2).lerp(fz[1], akz_w)]
+	elif an and not fokus.is_empty() and not verhuellt:
+		ziel = _fokus_ziel(nah, sc)
 	var tau: float = 0.5
-	if fahrt_an:
-		tau = float(kf_cfg.get("hin_s", 0.72) if (not fokus.is_empty() or akz_w > 0.0) else kf_cfg.get("zurueck_s", 0.85))
+	if fahrt_an and not _eigen_steht:
+		tau = float(kf_cfg.get("hin_s", 0.72) if not eigen else kf_cfg.get("zurueck_s", 0.85))
 	else:
 		tau = float(nah.get("hin_s", 0.35) if not fokus.is_empty() else nah.get("zurueck_s", 0.6))
 	tau *= 0.5     # zwei Federn hintereinander (wie beim Drehen)
@@ -1940,7 +1956,11 @@ func _fokus_kamera(dt: float) -> void:
 		var ry := _feder(fokus_c.y, cz.y, _v_c.y, tau, dt_s)
 		fokus_c = Vector2(rx[0], ry[0])
 		_v_c = Vector2(rx[1], ry[1])
-		if not fahrt_an and fokus.is_empty() and absf(fokus_z - float(ziel[0])) < snap_z * float(ziel[0]) and absf(_v_z) < snap_v and fokus_c.distance_to(ziel[1]) < per:
+		# die Rückfahrt ist zu Ende, sobald der Zoom angekommen ist; die Mitte wiegt mit den Figuren (Krogg, Saat 7: das Ziel der
+		# Kern-Rahmung wechselt etwa jede Sekunde um einige Pixel) und fängt sich mit den Zeiten ohne Fahrt wie auf main
+		if eigen and fokus.is_empty() and absf(fokus_z - float(ziel[0])) < snap_z * float(ziel[0]) and absf(_v_z) < snap_v:
+			_eigen_steht = true
+		if eigen and fokus.is_empty() and absf(fokus_z - float(ziel[0])) < snap_z * float(ziel[0]) and absf(_v_z) < snap_v and fokus_c.distance_to(ziel[1]) < per:
 			fokus_z = float(ziel[0])
 			fokus_c = ziel[1]
 			_v_z = 0.0
@@ -1953,6 +1973,15 @@ func _fokus_kamera(dt: float) -> void:
 	var am_ziel: bool = absf(fokus_z - float(ziel[0])) < snap_z * float(ziel[0]) and fokus_c.distance_to(ziel[1]) < per \
 		and absf(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel))) < deg_to_rad(dreh_snap)
 	kamera_faehrt = _fokus_leer_rest > 0.0 or not stand.is_equal_approx(_stand_vor) or not am_ziel
+	if fahrt_an and an and not eigen and not verhuellt:
+		# bei den Angriffen atmet die Linse und erreicht ihr Ziel nie genau: „steht“ heißt dort, sie liegt innerhalb der Atemgrenzen
+		# um ihr Ziel und kein Akzent läuft (sonst messen rand_2071, wolf_mess_438 und zustaende_563 bei den Angriffen nichts mehr);
+		# dazu ruhe_anteil für das Wiegen der Figuren, wie in der Kern-Rahmung. Die Ansagen gleiten dann wieder (kampf_ui._gleiten)
+		var wieg: float = float((d.get("eigen", {}) as Dictionary).get("ruhe_anteil", 0.0))
+		var pan: float = float(kf_cfg.get("atmen_pan_dp", 0.0)) * vs.x / 412.0 * per + sz.x * wieg
+		var ab: Vector2 = (fokus_c - (ziel[1] as Vector2)).abs()
+		kamera_faehrt = _fokus_leer_rest > 0.0 or akz_w > 0.0 or absf(fokus_z / float(ziel[0]) - 1.0) > float(kf_cfg.get("atmen_zoom", 0.0)) + wieg or ab.x > pan or ab.y > pan \
+			or absf(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel))) > deg_to_rad(float(kf_cfg.get("atmen_dreh_grad", 0.0)))
 	_stand_vor = stand
 	if absf(fokus_z - 1.0) < 0.0001 and fokus_c.is_equal_approx(sc):
 		if dt_s > 0.0:
@@ -1984,7 +2013,9 @@ func _fokus_kamera(dt: float) -> void:
 				var z_lim_h: float = maxf(minf(sz.x / a_box_h.x, sz.y / a_box_h.y), 0.1)
 				z_eff_ziel = minf(z_eff_ziel, z_lim_h)
 			var hit_frac: float = clampf((z_eff_ziel - z_basis_eff) / maxf(z_basis_eff * (hit_z_raw - 1.0), 0.0001), 0.0, 1.0)
-			c_eff_ziel = fokus_c.lerp(cam_p, hit_frac * float(kf_cfg.get("hit_fokus_anteil", 0.5)))
+			# Fassung A: der Schwenk zum Getroffenen kommt und geht mit dem Schlagzoom (hz); vorher hielt er voll bis zum letzten Bild
+			# des Schlags und sprang dann zurück (gemessen Späher, Saat 7: 25 px in einem Bild)
+			c_eff_ziel = fokus_c.lerp(cam_p, hit_frac * float(hit.get("hz", 1.0)) * float(kf_cfg.get("hit_fokus_anteil", 0.5)))
 			if not alle_h.is_empty():
 				var half_h: Vector2 = sz / (2.0 * maxf(z_eff_ziel, 0.01))
 				var c_lo_h: Vector2 = ((alle_h.mx as Vector2) + Vector2(pad_s_h, pad_o_h)) - half_h
@@ -2035,6 +2066,7 @@ var dreh_auto := 0.0
 var dreh_jetzt := 0.0
 var spieler_z := 1.0
 var kamera_faehrt := false
+var _eigen_steht := false     # Fassung A: die Rückfahrt in den eigenen Zug ist zu Ende, der Zoom der Kern-Rahmung erreicht (bis zur nächsten Handlung)
 var _stand_vor := Vector4.ZERO
 var _v_dreh := 0.0
 var _g_dreh := NAN
