@@ -300,6 +300,8 @@ rapier_stich_333
 krogg_stamm_333
 krogg_prankenhieb_perfect_test
 koerper_kasten_334
+spinne_netz_334
+spinne_gift_334
 soeldner_kleid_test
 wirkungen_vfx_test
 schwierigkeit_39
