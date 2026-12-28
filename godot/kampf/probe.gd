@@ -276,12 +276,12 @@ func _still(path: String) -> void:
 	if OS.get_environment("ZAUBER") != "":
 		var by2 = dran
 		var on2 = fight.mars.fighters().filter(func(x): return x.side == "FOES" and x.standing())[0]
-		# Helfer Runde 2: Heilung auf einen Gefährten (sonst sieht man den Wirkenden nicht); Sengender Strahl dreimal, wie im
+		# Helfer Runde 2: Heilung auf einen Gefährten (sonst sieht man den Wirkenden nicht); Glutstrahlen dreimal, wie im
 		# Spiel je Meldung einer (SAY_MS auseinander), Bilder je Strahl
-		# Prüfer Runde 3: Bertram (Kämpfer) heilte; Heilung, Segen, Heilige Flamme wirkt der Kleriker, wie im Spiel
+		# Prüfer Runde 3: Bertram (Kämpfer) heilte; Heilung, Beistand, Gleißstrahl wirkt der Kleriker, wie im Spiel
 		var party: Array = fight.mars.fighters().filter(func(x): return x.side == "PARTY" and x.standing())
 		var cleric: Array = party.filter(func(x): return x.hero != null and x.hero.cls == "CLERIC")
-		# Prüfer Runde 3b (Strahl aus der Schildmitte): Feuerpfeil, Geschosse, Strahl, Feuerball wirkt der Magier, wie im Spiel
+		# Prüfer Runde 3b (Strahl aus der Schildmitte): Funkenpfeil, Arkanpfeil, Glutstrahlen, Glutkugel wirkt der Magier, wie im Spiel
 		var wizard: Array = party.filter(func(x): return x.hero != null and x.hero.cls == "WIZARD")
 		for kind in OS.get_environment("ZAUBER").split(","):
 			by2 = cleric[0] if kind in ["HEAL", "BLESS", "SACRED_FLAME"] and not cleric.is_empty() else dran

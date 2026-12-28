@@ -2,13 +2,13 @@
 
 Nachschlagen (969, Chef 11.11., 15:49): jede Zahl des Bornimer Rollenspielsystems, mit der das Spiel heute rechnet, je Block die Regel als Satz (`DESIGN-BRS.md`), Formel und Erläuterung, die heutige Zahl und wo sie im Spiel gelesen wird. Aus `tools/sim444/werte.json` mit `python3 tools/regelwerte.py`.
 
-**Stand:** 36 Blöcke; die Seite gehört zu `werte.json` und zum Spielcode desselben Commits (der Bau prüft den Gleichstand mit `--pruefen`).
+**Stand:** 37 Blöcke; die Seite gehört zu `werte.json` und zum Spielcode desselben Commits (der Bau prüft den Gleichstand mit `--pruefen`).
 
 - **Ändern:** nur in `werte.json` auf einem Arbeitszweig (das Spiel liest die Datei, also testet der Chef); im selben Commit das Werkzeug laufen lassen und die Seite mit committen. Wer Einfluss nehmen will, nennt Block und Wert (z. B. `ueben.bedarf_teiler`).
 - **Herkunft** je Block: N = Nachschlagewerk DESIGN-BRS.md, B = LISTE-BESTIARIUM.md 'Werte 2.0', A = Annahme (im Nachschlagewerk ohne Zahl, hier gesetzt, damit gerechnet werden kann).
 - **wirkt in:** Dateien, die den Block lesen und den Schlüssel nennen (Spielcode ohne Tests, dazu die Simulation `tools/sim444`); Pfade unter `godot/`, „Sim.“ = die Simulation `tools/sim444` liest den Wert auch; „–“ heißt: im Code nicht unter diesem Namen gefunden (oft nur Simulation, über eine Hilfsfunktion gelesen oder noch nicht gebaut).
 
-**Blöcke:** [lauf](#lauf), [kerbe](#kerbe), [held](#held), [kampf](#kampf), [proben](#proben), [gegenwirkung](#gegenwirkung), [erfahrung](#erfahrung), [ueben](#ueben), [lehrmeister](#lehrmeister), [waffen](#waffen), [schulen](#schulen), [zauber](#zauber), [handlungen](#handlungen), [ruestungen](#ruestungen), [herkuenfte](#herkuenfte), [arena](#arena), [merkmale](#merkmale), [wirtschaft](#wirtschaft), [fortschritt](#fortschritt), [erschaffung](#erschaffung), [absichten](#absichten), [rast_1046](#rast_1046), [kampftraenke](#kampftraenke), [welt](#welt), [zustaende](#zustaende), [gegenstaende](#gegenstaende), [tragkraft](#tragkraft), [schwierigkeit](#schwierigkeit), [rueckenschild](#rueckenschild), [gang_volk](#gang_volk), [sammeln_haltung](#sammeln_haltung), [absicht_zusatz](#absicht_zusatz), [fx](#fx), [monster](#monster), [kennungen](#kennungen), [monsterregeln](#monsterregeln)
+**Blöcke:** [lauf](#lauf), [kerbe](#kerbe), [held](#held), [kampf](#kampf), [proben](#proben), [gegenwirkung](#gegenwirkung), [erfahrung](#erfahrung), [ueben](#ueben), [lehrmeister](#lehrmeister), [waffen](#waffen), [schulen](#schulen), [zauber](#zauber), [handlungen](#handlungen), [ruestungen](#ruestungen), [herkuenfte](#herkuenfte), [arena](#arena), [merkmale](#merkmale), [wirtschaft](#wirtschaft), [fortschritt](#fortschritt), [erschaffung](#erschaffung), [absichten](#absichten), [rast_1046](#rast_1046), [kampftraenke](#kampftraenke), [welt](#welt), [zustaende](#zustaende), [gegenstaende](#gegenstaende), [tragkraft](#tragkraft), [anzeige](#anzeige), [schwierigkeit](#schwierigkeit), [rueckenschild](#rueckenschild), [gang_volk](#gang_volk), [sammeln_haltung](#sammeln_haltung), [absicht_zusatz](#absicht_zusatz), [fx](#fx), [monster](#monster), [kennungen](#kennungen), [monsterregeln](#monsterregeln)
 
 ## lauf
 
@@ -333,7 +333,7 @@ Gelesen in: `regeln/kerbe.gd`
 |---|---|---|---|
 | `einladung_wert` | 25 | – | `regeln/lehrmeister.gd` |
 | `einladung_kernfertigkeiten` | 2 | – | `regeln/lehrmeister.gd` |
-| `probe_wert` | 49 | – | – |
+| `probe_wert` | 49 | – | `regeln/lehrmeister.gd` |
 | `einladend` | jorin, morwen, osric, garrick | wer in Kapitel 1 einlaedt: Thessas Pfad ruht bis Kapitel 2 (Chef 25.12., Frage 5); Garrick laedt mit dem Bogen allein ein (Chef 27.12., Daumen 454514261, Weg A) | `regeln/lehrmeister.gd` |
 | `ablehnung` | 447.4.wahl.nein | Marken der Antworten, die selbst das Nein einer Wahl sind (Chef 27.12., Daumen 454514265 bis 454514274, Wahl A): steht so ein Knopf in der Wahl, entfaellt der Zusatzknopf Nicht jetzt [1074.zweit]; alle anderen Wahlen behalten ihn (Chef 12.11.) | `regeln/lehrmeister.gd` |
 
@@ -3201,6 +3201,15 @@ Gelesen in: `regeln/tragkraft.gd`
 | `Erz` | 2 | – | – |
 | `Metall` | 2 | – | – |
 
+## anzeige
+
+- **Herkunft der Zahlen:** Anzeige am Handy, keine Spielregel. schrift_hoechstens: bis zu dieser Schriftgroesse des Handys (Einstellungen, Anzeige) waechst die Schrift des Spiels mit, darueber bleibt sie stehen (Chef im Chat 28.12.: Ja, Deckel ist bei 1,3-fach; davor: man kann jetzt nicht fuer jeden eine Sonderregel einbauen). Gelesen an einer Stelle: skripte/stil.gd schrift_vom_handy
+- **Gelesen von:** `skripte/stil.gd`
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `schrift_hoechstens` | 1,3 | – | `skripte/stil.gd` |
+
 ## schwierigkeit
 
 - **Herkunft der Zahlen:** 39 Schwierigkeit (Vorgang 39.1, Chef 16.10.: '39.1 A, Build nach 38', drei Stufen; Chef 25.12. im Chat: Leicht 0,8, Schwer 'Faktor 1,2 fuer alle'; Chef 27.12.: 'Das ist schon entschieden.'). Je Stufe: gegner_leben und gegner_schaden als Faktor auf Leben und Schaden jedes Gegners, wenn er fuer den Kampf gebaut wird (brs.gd nach_schwierigkeit ueber brs_kampf.gd gegner); ziel_sofort_gold: das Ziel eines angenommenen Aushangs steht gleich auf der Karte (kartenreiter.gd). Nicht betroffen: Ring, Erfahrung, Beute, Tempo der Bewegungen, Goldverlust, Verschleiss. Die Wahl gilt je Held (zustand.gd schwierigkeit), ohne Wahl gilt voreinstellung; der Kampf nimmt die Stufe beim Aufruf, Umstellen wirkt ab dem naechsten Kampf
@@ -3679,16 +3688,16 @@ Gelesen in: Sim.
 | Eintrag | sonder | typ | gift | immun |
 |---|---|---|---|---|
 | wolf | KNOCKDOWN | stich |  |  |
-| hobgoblin_captain | MARTIAL_ADVANTAGE | schnitt |  |  |
+| hobgoblin_captain | NONE | schnitt |  |  |
 | goblin | NONE | schnitt |  |  |
 | goblin_archer | NONE | stich |  |  |
 | giant_spider | POISON | stich | 1 |  |
 | dire_wolf | KNOCKDOWN | stich |  |  |
 | giant_rat | NONE | stich |  |  |
 | giant_bat | EVASIVE | stich |  |  |
-| kobold | PACK_TACTICS | stich |  |  |
+| kobold | NONE | stich |  |  |
 | goblin_shaman | SHAMAN | wucht |  |  |
-| boar | CHARGE | schnitt |  |  |
+| boar | NONE | schnitt |  |  |
 | giant_centipede | POISON | stich | 0,71 |  |
 | bugbear | SURPRISE_ATTACK | stich |  |  |
 | stirge | BLOOD_DRAIN | stich |  |  |

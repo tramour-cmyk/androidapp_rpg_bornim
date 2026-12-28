@@ -4,7 +4,8 @@
 # Probekampf wie kampf_lesbar (Wachsoldat und Heiler gegen zwei Wölfe), der Held am Zug, der Bogen offen; je Lage:
 #   die vier Namen stehen; alle Namen kommen in der Zeichenfolge nach allen Kreisen; kein Name liegt auf einem anderen;
 #   kein Namenskasten berührt das Zeichen im Kreis eines Nachbarn (Bello 28.12., 00:50, Gegenprüfung Gemini: bei Schrift 1,3 deckte
-#   „Gegenschlag“ das Schild der Wehr oben zu). Je Bogen rechts und links, deutsch und englisch, Schrift 1,0, 1,3 und 2,0 (so weit
+#   „Gegenschlag“ das Schild der Wehr oben zu). Je Bogen rechts und links, deutsch und englisch, Handyschrift 1,0, 1,3 und 2,0 (2,0 kommt seit dem Deckel
+#   des Chefs vom 28.12. als 1,3 an, Stil.schrift_vom_handy; geprüft wird, dass das Bild dann dasselbe ist wie bei 1,3; so weit
 #   reicht die Schrift des Handys, stil.gd), der Held in der Mitte, am oberen und am unteren Rand des freien Bilds (Runde 2,
 #   Bello 28.12., 01:50): Kreise, Namen und Ziffern der Schlagfolge bleiben im freien Bild, die Abstände im Bogen bleiben.
 # Zeilen „BOGENNAMEN …“, Exit 1 bei Fehler. BILDER=<Ordner>: mit Fenster je Lage ein Bild.
@@ -73,6 +74,7 @@ func _lauf() -> void:
 	var fig: Variant = kf.figures[f.id]
 	var ort: Vector3 = fig.position
 	var abstand := {}     # Seite, Sprache, Schrift -> Abstände der Kreise in der Lage „mitte“
+	var bei_deckel := {}  # Seite, Rand, Sprache -> Stand des Bogens bei Handy 1,3
 	for links: bool in [false, true]:
 		for rand: String in ["mitte", "oben", "unten"]:
 			# nur die Figur im Bild verschoben, die Ebene bleibt: Bogen links heißt, der Held steht rechts der Bildmitte;
@@ -85,16 +87,23 @@ func _lauf() -> void:
 				continue
 			for sprache: int in [0, 1]:
 				kf.ui.lang = sprache
-				for schrift: float in [1.0, 1.3, 2.0]:
+				for handy: float in [1.0, 1.3, 2.0]:
+					# Chef 28.12.: das Spiel deckelt die Schrift des Handys (werte.json „anzeige“); 2,0 am Handy kommt als 1,3 an
+					var schrift: float = Stil.schrift_vom_handy(handy)
 					Stil.schriftfaktor = schrift
 					Stil.SP = AktionsKnopf.DP * 1.04 * schrift
 					await _zeichne(kf, kb)
-					var lage := "%s %s %s Schrift %.1f" % [seite, rand, ["de", "en"][sprache], schrift]
+					var lage := "%s %s %s Schrift %.1f" % [seite, rand, ["de", "en"][sprache], handy]
 					_pruef(_links(kb, f) == links, "%s: der Bogen steht auf der falschen Seite" % lage)
 					_lage(kf, kb, dp, lage)
 					# die Abstände im Bogen bleiben am Rand dieselben wie in der Mitte (der Bogen rückt als Ganzes)
 					var ab: Array = _abstaende(kb)
-					var k := "%s %d %.1f" % [seite, sprache, schrift]
+					var k := "%s %d %.1f" % [seite, sprache, handy]
+					# Handy 2,0 gibt dasselbe Bild wie Handy 1,3: Kreise, Namen und Zeichen stehen gleich
+					var stand: Array = _stand(kb)
+					var kb_key := "%s %s %d" % [seite, rand, sprache]
+					if is_equal_approx(handy, 1.3): bei_deckel[kb_key] = stand
+					elif handy > 1.3: _pruef(bei_deckel.has(kb_key) and _gleich(stand, bei_deckel[kb_key]), "%s: das Bild ist ein anderes als bei Handy 1,3 (%s statt %s)" % [lage, stand, bei_deckel.get(kb_key)])
 					if rand == "mitte":
 						abstand[k] = ab
 					elif abstand.has(k):
@@ -108,6 +117,27 @@ func _lauf() -> void:
 						root.get_texture().get_image().save_png("%s/bogen_%s.png" % [dir, lage.replace(" Schrift ", "_").replace(" ", "_")])
 	fig.position = ort
 	_ende()
+
+
+## was der Bogen zeichnet, als Liste von Rechtecken: Kreise, Namen, Zeichen. Die Ziffern der Schlagfolge zählen hier nicht mit:
+## sie hängen am Kopf des Helden, der sich von Bild zu Bild bewegt (gemessen bis 6 px); ihre Lage prüft _lage
+func _stand(kb: Variant) -> Array:
+	var r: Array = []
+	for d: Dictionary in [kb.symbol_rects, kb.name_rects, kb.zeichen_rects]:
+		for k: String in d:
+			r.append(d[k])
+	return r
+
+
+## gleich groß und gleich zueinander gestellt (gemessen ab dem ersten Kreis: der Held atmet, der Bogen hängt an seiner Mitte
+## und wandert mit ihm um einige Pixel)
+func _gleich(a: Array, b: Array) -> bool:
+	if a.size() != b.size() or a.is_empty(): return false
+	for i in a.size():
+		var pa: Vector2 = (a[i] as Rect2).position - (a[0] as Rect2).position
+		var pb: Vector2 = (b[i] as Rect2).position - (b[0] as Rect2).position
+		if pa.distance_to(pb) > 0.5 or (a[i] as Rect2).size.distance_to((b[i] as Rect2).size) > 0.5: return false
+	return true
 
 
 func _zeichne(kf: Variant, kb: Variant) -> void:
