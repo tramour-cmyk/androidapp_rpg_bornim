@@ -1,6 +1,6 @@
 extends "res://tests/am_zug_565.gd"
 # Wirkung-Anzeige bei großer Schrift (Gegenlesen 26.12. nach der Abnahme des Chefs): Probekampf (Held FIGHTER, Söldner FIGHTER,
-# Wölfe, Saat 7, 1080 × 2340) mit Schriftfaktor 2,0 (Stil.schriftfaktor, größte Stufe des Handys), der Held mit acht und mit
+# Wölfe, Saat 7, 1080 × 2340) mit der größten Schrift des Handys (2,0), wie das Spiel sie annimmt: gedeckelt bei 1,3 (Chef 28.12., Stil.schrift_vom_handy), der Held mit acht und mit
 # fünfzehn Wirkungen (acht Zustände, zwei Tränke, fünf gute Wirkungen), die Wölfe mit je zwei.
 # (1) Das Erklärfenster mit allen Wirkungen bleibt unter der Kopfzeile (kampf_ui.oben_frei) und über den Schaltern; passt der Text
 #     nicht, rollt er zeilenweise bis zur letzten Zeile (kampf_ui.tip_rolle).
@@ -11,7 +11,8 @@ extends "res://tests/am_zug_565.gd"
 # Zeilen „WIRKGROSS …“, Exit 1 bei Fehler. Aufruf im Ordner godot: --headless --fixed-fps 30 -s res://tests/wirkung_gross.gd
 
 const Mars = preload("res://regeln/mars.gd")
-const FAKTOR := 2.0
+const HANDY := 2.0     # größte Stufe des Handys; das Spiel deckelt sie (Chef 28.12., werte.json „anzeige“ „schrift_hoechstens“)
+var FAKTOR := 1.0      # die Schrift, die das Spiel daraus macht (Stil.schrift_vom_handy)
 const ZUSTAENDE := ["STUN", "POISON", "BLEED", "BURN", "BLIND", "SLOW", "WEAK", "DRUNK"]
 
 
@@ -88,6 +89,7 @@ func _kasten(k: Variant, n: int) -> void:
 func _lauf() -> void:
 	DisplayServer.window_set_size(Vector2i(1080, 2340))
 	root.size = Vector2i(1080, 2340)
+	FAKTOR = Stil.schrift_vom_handy(HANDY)
 	Stil.schriftfaktor = FAKTOR
 	Stil.SP = AktionsKnopf.DP * 1.04 * FAKTOR
 	var p: Variant = load("res://kampf/probe.tscn").instantiate()
