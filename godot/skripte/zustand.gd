@@ -62,6 +62,7 @@ func weg(ding: String, n: int = 1) -> void:
 	var rest := anzahl(ding) - n
 	if rest > 0: taschen[ding] = rest
 	else: taschen.erase(ding)
+	if gemerkt(BW_GEKAUFT, ding) > anzahl(ding): merke(BW_GEKAUFT, ding, anzahl(ding))   # Verbrauchtes zaehlt nie als Gekauftes
 
 func neue_uid() -> int:
 	uid_zaehler += 1
@@ -109,6 +110,47 @@ func uebe(f: String, menge := -1.0) -> void:   # 842: menge < 0 wie BrsFertigkei
 	if s.is_empty(): return
 	fert_ev.append_array(BrsFertigkeit.uebe(s, stufe_brs(), f, stufe(), menge))
 	spiegle()
+
+## Bewaehrungsprobe ausserhalb des Kampfs bestanden (Auftraege.probe_bestanden): Decke, Erfahrung, Puffer wie nach der Kampfprobe
+## (BrsFertigkeit.probe_bestanden); die Ereignisse sammeln sich fuer die naechste Notiz (fert_notiz)
+func probe_bestanden(f: String) -> void:
+	var s := fertigkeiten_stand()
+	if s.is_empty(): return
+	fert_ev.append_array(BrsFertigkeit.probe_bestanden(s, stufe_brs(), f))
+	spiegle()
+
+# Bewaehrungsproben ausserhalb des Kampfs (Auftraege.zaehle, Laden): Zaehler der Aufgaben und was seit der Decke gekauft wurde,
+# im Stand der Fertigkeiten unter eigenen Schluesseln, die erst entstehen, wenn sie gebraucht werden; kein neues Feld im Spielstand
+const BW_ZAEHLER := "bw_zaehler"           # Kennung der Aufgabe -> Zahl (angelegte Verbaende, verkaufte Stuecke)
+const BW_GEKAUFT := "bw_gekauft"           # Ding -> wie viele davon gekauft sind (zaehlen beim Verkaufen nicht)
+const BW_GEKAUFT_UID := "bw_gekauft_uid"   # Kennungen (uid) gekaufter Stuecke Ausruestung
+
+## die gemerkte Zahl [k] im Teil [teil]; ein fehlender Schluessel gilt als 0
+func gemerkt(teil: String, k: String) -> int:
+	var d: Variant = fert.get(teil)
+	return int((d as Dictionary).get(k, 0)) if d is Dictionary else 0
+
+## setzt die gemerkte Zahl [k] im Teil [teil] auf [n]; 0 loescht den Eintrag (ohne Fertigkeiten nach BRS geschieht nichts)
+func merke(teil: String, k: String, n: int) -> void:
+	if fertigkeiten_stand().is_empty(): return
+	if not fert.get(teil) is Dictionary:
+		if n <= 0: return
+		fert[teil] = {}
+	if n > 0: fert[teil][k] = n
+	else: (fert[teil] as Dictionary).erase(k)
+
+## ist das Stueck mit der Kennung [uid] als gekauft gemerkt?
+func stueck_gekauft(uid: int) -> bool:
+	var l: Variant = fert.get(BW_GEKAUFT_UID)
+	return l is Array and (l as Array).any(func(x: Variant) -> bool: return int(x) == uid)
+
+## merkt das Stueck [uid] als gekauft ([ja]) oder streicht es
+func merke_stueck(uid: int, ja: bool) -> void:
+	if fertigkeiten_stand().is_empty(): return
+	var l: Array = (fert.get(BW_GEKAUFT_UID, []) as Array).filter(func(x: Variant) -> bool: return int(x) != uid)
+	if ja: l.append(uid)
+	if l.is_empty(): fert.erase(BW_GEKAUFT_UID)
+	else: fert[BW_GEKAUFT_UID] = l
 
 ## 471: die geuebten Werte auch in brs.fertigkeiten (Heldenreiter 762 liest dort), nur Bekanntes
 func spiegle() -> void:

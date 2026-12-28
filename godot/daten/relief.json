@@ -16,7 +16,7 @@
   {"beginnt": "T_Noble", "relief": "noble", "tiefe": 1.5},
   {"beginnt": "T_Hair_1", "relief": "hair_1", "tiefe": 1.5},
   {"beginnt": "T_Hair_2", "relief": "hair_2", "tiefe": 1.5},
-  {"beginnt": "krogg_", "relief": "superhero_male", "tiefe": 2.2, "schatten": 0.55},
+  {"beginnt": "krogg_leib", "relief": "superhero_male", "tiefe": 1.5},
   {"beginnt": "grak_kopf", "relief": "superhero_male", "tiefe": 1.5},
   {"beginnt": "grak_haende", "relief": "regular_male", "tiefe": 1.5},
   {"beginnt": "grak_tracht", "relief": "ranger", "tiefe": 1.5},

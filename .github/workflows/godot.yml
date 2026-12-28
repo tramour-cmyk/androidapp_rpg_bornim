@@ -627,7 +627,7 @@ jobs:
             for t in keiler hundertfuesser egel schnecke; do auftrag kauftier-$t "TIER=$t KAUF=$KAUF timeout 900 $PY tools/blender348/kauftier.py"; done
             auftrag kaufschild "KAUF=$KAUF timeout 600 $PY tools/blender348/kaufschild.py"
           fi
-          auftrag grak "CC0=$HOME/cc0 WAFFEN=$OUT UAL='$PRO' TOD_QUELLE=$([ -n "$PRO" ] && echo Death02 || echo Death01) timeout 1500 $PY tools/blender348/grak_gestalt.py"
+          auftrag grak "CC0=$HOME/cc0 KAUF=${KAUF:-} WAFFEN=$OUT UAL='$PRO' TOD_QUELLE=$([ -n "$PRO" ] && echo Death02 || echo Death01) timeout 1500 $PY tools/blender348/grak_gestalt.py"
           if [ -n "$KOB" ]; then
             for k in kappe schild fell; do auftrag kobold-$k "KIT=$k CC0=$HOME/cc0 KAUF=$KAUF WAFFEN=$OUT timeout 900 $PY tools/blender348/kobold_gestalt.py"; done
           fi
@@ -690,7 +690,7 @@ jobs:
           fertig grak $RUNNER_TEMP/grak > grak.log 2>&1 || { tail -40 grak.log; exit 1; }
           grep -E "^(ZWEIHAND|BEWEGUNG|TOD|WEG|HIEB)" grak.log | cut -c1-200 || true
           cp $RUNNER_TEMP/grak/grak-gestalt.glb $D/hobgoblin_captain-hauptmann.bin
-          python3 -c "import json,sys; s=json.load(open(sys.argv[1])).get('spiel',{}); d={'waffen':[],'groesse_cm':186,'geruest':'cc0'}; d.update(s); json.dump({'hauptmann':d},open(sys.argv[2],'w'))" \
+          python3 -c "import json,sys; s=json.load(open(sys.argv[1])).get('spiel',{}); d={'waffen':[],'groesse_cm':200,'geruest':'cc0'}; d.update(s); json.dump({'hauptmann':d},open(sys.argv[2],'w'))" \
             $RUNNER_TEMP/grak/grak-gestalt-info.json $D/hobgoblin_captain-info.json
           [ -n "$PRO" ] && echo kampf/daten/hobgoblin_captain-hauptmann.bin >> $D/kauf.txt || true
           # Kobold nach der Sage auf gekauftem Körper (Chef 10.12., 14:53 „Zu 1 ja“; Filme gebilligt 10.12., 17:46 und 17:47, Telegram
@@ -769,7 +769,7 @@ jobs:
             fertig krogg $RUNNER_TEMP/krogg > krogg.log 2>&1 || { tail -40 krogg.log; exit 1; }
             grep -E "^(KOPF|BEWEGUNG|TOD|WEG|HIEB|PRANKE|STEHEN)" krogg.log | cut -c1-200 || true
             cp $RUNNER_TEMP/krogg/krogg-gestalt.glb $D/bugbear-krogg.bin
-            python3 -c "import json,sys; s=json.load(open(sys.argv[1])).get('spiel',{}); d={'waffen':[],'groesse_cm':212,'geruest':'cc0'}; d.update(s); json.dump({'krogg':d},open(sys.argv[2],'w'))" \
+            python3 -c "import json,sys; s=json.load(open(sys.argv[1])).get('spiel',{}); d={'waffen':[],'groesse_cm':214,'geruest':'cc0'}; d.update(s); json.dump({'krogg':d},open(sys.argv[2],'w'))" \
               $RUNNER_TEMP/krogg/krogg-gestalt-info.json $D/bugbear-info.json
             echo kampf/daten/bugbear-krogg.bin >> $D/kauf.txt
           fi
@@ -987,6 +987,8 @@ jobs:
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/balken_zeit_333.gd 2>&1 | grep -E "BALKEN333|HP_TRANSITION|FEHLER|SCRIPT ERROR"   # 333.1b Lebensbalken-Timing: shown.hp bleibt bis Aufschlag auf before
           set -o pipefail; timeout 120 ~/godot/godot --headless --fixed-fps 30 --path . -s res://tests/blick_angreifer_333.gd 2>&1 | grep -E "BLICK333|FEHLER|SCRIPT ERROR"   # Testbuild 333 (VORRANG 3): Ausrichtung zum aktuellen Angreifer und Ausweichrichtung
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/rapier_stich_333.gd 2>&1 | grep -E "FEHLER RAPIER333|RAPIER333|SCRIPT ERROR"   # Testbuild 333.5 Rapier-Stich (PIERCING, >= 2 Varianten) + Langschwert ohne Schild Abwechslung gegen Goblins
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/krogg_stamm_333.gd 2>&1 | grep -E "FEHLER KROGG_STAMM333|KROGG_STAMM333|SCRIPT ERROR"   # Testbuild 333 Krogg am Baumstamm: _absetzen_zum_drehen bei Hindernis/Stamm im Schwenk
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/krogg_prankenhieb_perfect_test.gd 2>&1 | grep -E "FEHLER KROGG_PERFECT|KROGG_PERFECT|SCRIPT ERROR"   # Auftrag C: bei RING=PERFECT gegen Krogg spielt Prankenhieb statt Hieb
           set -o pipefail; timeout 200 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/einschlag_6011.gd 2>&1 | grep -E "^(FEHLER|EINSCHLAG6011)|SCRIPT ERROR"   # 601.1 Geschoss trifft den Rumpf, wo der Getroffene zuckt (Jerry)
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/am_zug_565.gd 2>&1 | grep -E "^(FEHLER|AMZUG565)|SCRIPT ERROR"   # 565 A Kasten am Zug
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/schirm_833.gd 2>&1 | grep -E "^(FEHLER|SCHIRM833|Gegnerzug)|SCRIPT ERROR"   # 833 Vorschlag A unterer Kampfschirm
@@ -1296,6 +1298,7 @@ jobs:
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/vorschlag_wirkung.gd 2>&1 | grep -E "^(gut|FALSCH)|VORSCHLAGWIRKUNG|SCRIPT ERROR"   # Vorschlag mit Wirkung: bewirkt der vorgeschlagene Zug nichts, weicht er aus auf Zauber, Platz, Durchbruch; sonst unverändert (Bello 25.12.)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/vor_treffer_typ.gd 2>&1 | grep -E "^(gut|FALSCH)|VORTREFFERTYP|SCRIPT ERROR"   # Schadensart ohne Wert (Arkanpfeil) auf einen Zombie: kein Skriptfehler in mars.gd _vor_treffer
           set -o pipefail; timeout 120 ~/godot/godot --headless --fixed-fps 30 --path . -s res://tests/kampf_lesbar.gd 2>&1 | grep -E "^LESBAR (FEHLER|[0-9]+ Fehler)|SCRIPT ERROR"   # Kampf lesbar: Planzeilen, Warnung beim Lösen, Namen am Daumen, Tipps der Kerben, Entwürfe verborgen (Kampf lesbar)
+          timeout 120 ~/godot/godot --headless --fixed-fps 30 --path . -s res://tests/haltungsbogen_namen.gd 2>&1 | tee bogennamen.log | grep -E "^FALSCH|BOGENNAMEN|SCRIPT ERROR"; grep -q "^BOGENNAMEN 0 Fehler" bogennamen.log   # Haltungsbogen: die Namen werden zuletzt gezeichnet, jedes Wort ganz zu lesen (Chef 27.12., Weg A)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/kerbe_bedienung_9307.gd 2>&1 | grep -E "^(FALSCH)|KERBE9307B|SCRIPT ERROR"   # 930.7 Kerbmarken, Vorschau, Daumenmenü ohne Bild (Tuffy)
           set -o pipefail; timeout 180 ~/godot/godot --headless --fixed-fps 30 --path . -s res://tests/film_kerbe_9307.gd 2>&1 | grep -E "^KERBE9307 (FEHLER|Runde [0-9]+ [0-9]|Mittel|[0-9]+ Fehler)|SCRIPT ERROR"   # 930.7 Kerbbedienung durch die Oberfläche: Tipps auf Held, Daumen, Wolf spielen den Zug (Tuffy)
           set -o pipefail; timeout 600 ~/godot/godot --headless --path . -s res://tests/zweikampf_1025.gd 2>&1 | grep -E "^(ok|FALSCH)|ZWEIKAMPF1025|SCRIPT ERROR"   # 1025 ein Kampf zur Zeit, Kampfort danach abgebaut (Jerry)
@@ -1315,6 +1318,7 @@ jobs:
           timeout 300 ~/godot/godot --headless --path . -s res://tests/worte_erschaffung.gd 2>&1 | tee worteerschaffung.log | grep -E "^FALSCH|WORTEERSCHAFFUNG|SCRIPT ERROR"; grep -q "^WORTEERSCHAFFUNG 0 Fehler" worteerschaffung.log   # Erschaffung: kein Wort abgeschnitten oder mitten im Wort umbrochen bei Systemschrift 1,0 / 1,15 / 1,3 (Bello 27.12.)
           timeout 180 ~/godot/godot --headless --path . -s res://tests/worte_held.gd 2>&1 | tee worteheld.log | grep -E "^FALSCH|WORTEHELD|SCRIPT ERROR"; grep -q "^WORTEHELD 0 Fehler" worteheld.log   # Reiter Held: kein Wort abgeschnitten bei Systemschrift 1,0 / 1,15 / 1,3 (Bello 27.12.)
           timeout 120 ~/godot/godot --headless --path . -s res://tests/erfahrung_nach_sieg.gd 2>&1 | tee erfahrungnachsieg.log | grep -E "^FALSCH|ERFAHRUNGNACHSIEG|SCRIPT ERROR"; grep -q "^ERFAHRUNGNACHSIEG 0 Fehler" erfahrungnachsieg.log   # Erfahrung aus Fertigkeit und Probe bleibt nach dem Sieg im Stand (Fund Homer 27.12.)
+          timeout 180 ~/godot/godot --headless --path . -s res://tests/bewaehrung_ausserhalb.gd 2>&1 | tee bewaehrungausserhalb.log | grep -E "^FALSCH|BEWAEHRUNGAUSSERHALB|SCRIPT ERROR"; grep -q "^BEWAEHRUNGAUSSERHALB 0 Fehler" bewaehrungausserhalb.log   # Bewährungsproben außerhalb des Kampfs bei Morwen, Osric, Thessa (Auftrag Fassung 4; Chef 27.12.)
           timeout 300 ~/godot/godot --headless --path . -s res://tests/wald_490.gd 2>&1 | tee wald490.log | grep -E "FEHLER|WALD490|SCRIPT ERROR"; grep -q "^WALD490 0 Fehler" wald490.log   # 490
           timeout 120 ~/godot/godot --headless --path . -s res://tests/teich_509.gd 2>&1 | tee teich509.log | grep -E "FEHLER|TEICH509|SCRIPT ERROR"; grep -q "^TEICH509 gut, 0 Fehler" teich509.log   # 509 Frösche, Libellen am Teich (Ulrich 13.12.)
           timeout 120 ~/godot/godot --headless --path . -s res://tests/katze_gasthaus_test.gd 2>&1 | tee katzegasthaus.log | grep -E "FEHLER|KATZEGASTHAUS|SCRIPT ERROR"; grep -q "^KATZEGASTHAUS gut, 0 Fehler" katzegasthaus.log   # Gasthaus-Katze (Auftrag 14)
