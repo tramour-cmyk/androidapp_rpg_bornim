@@ -26,6 +26,7 @@ func _befehl(k: Variant, o: Array) -> void:
 
 func _kampf(spiel: Variant, hw: BrsHeld, schlaegt: bool) -> void:
 	var was := "geschlagen: " if schlaegt else "nur gezogen: "
+	hw.stufe = 20     # stark genug für den Sieg, vor jedem Kampf (danach gilt wieder die Stufe aus dem Spielstand, mit ihr rechnet der Stufenfaktor)
 	hw.leben = hw.max_leben()
 	hw.ding("MAIN_HAND")["haltbar"] = 100.0
 	hw.zweite = {"uid": 990, "base": "dagger", "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "name_seed": 0, "haltbar": 51.0}
@@ -45,10 +46,13 @@ func _kampf(spiel: Variant, hw: BrsHeld, schlaegt: bool) -> void:
 		await _befehl(k, ["wait"])     # Wehr, ohne Schlag; im nächsten Zug zurück zur Hauptwaffe
 		await _befehl(k, ["draw"])
 		pruefe(was + "zurück zur Hauptwaffe", not held_.zweite())
-	k.mars.set_autopilot(true)
 	t0 = Time.get_ticks_msec()
-	while k.mars.outcome == "ONGOING" and Time.get_ticks_msec() - t0 < 60000:
+	while k.mars.outcome == "ONGOING" and Time.get_ticks_msec() - t0 < 60000:     # wie feste_saat.gd: der Autopilot hält unterwegs an
+		k.mars.set_autopilot(true)
 		if k.mars.pilot_next(): k.go_on()
+		else:
+			var ts: Array = k.mars.targets(k.mars.current())
+			k.order(["attack", ts[0].id] if not ts.is_empty() else ["wait"])
 		await _ruhig(k)
 	await _ruhig(k)
 	pruefe(was + "Sieg", String(k.mars.outcome) == "WON", String(k.mars.outcome))
@@ -77,7 +81,6 @@ func _lauf() -> void:
 	for i in 5: await process_frame
 	spiel.probe_saat = func() -> int: return 35     # fester Würfel
 	var hw: BrsHeld = spiel.held_werte()
-	hw.stufe = 20     # stark genug für den Sieg; der Stufenfaktor rechnet mit der Stufe aus dem Spielstand
 	if hw.ding("MAIN_HAND") == null: pruefe("Held hat eine Waffe", false); quit(1); return
 	await _kampf(spiel, hw, true)
 	for i in 30: await process_frame
