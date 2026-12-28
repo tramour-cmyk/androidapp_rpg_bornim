@@ -108,14 +108,22 @@ static func nach_sieg(s: Dictionary, h: Dictionary, benutzt: Array, gegner_stufe
 		f = String(f)
 		if not probe_offen(s, f) or gegner_stufe < int(h["stufe"]): continue
 		s["probe"][f] = int(s["probe"].get(f, 0)) + 1
-		if int(s["probe"][f]) >= int(u()["probe_siege"]):
-			var i := decken().find(decke(s, f))
-			s["decke"][f] = int(decken()[i + 1])
-			s["probe"][f] = 0
-			var ep := float(Brs.gib_erfahrung(h, float(w()["erfahrung"]["probe_erfahrung_je_heldenstufe"]) * int(h["stufe"]), "probe")["gegeben"])
-			ev.append({"art": "probe", "fert": f, "wert": wert(s, f), "erfahrung": ep})
-			if not s["uebung"].has(f): s["uebung"][f] = 0.0
-			ev.append_array(steige(s, h, f))
+		if int(s["probe"][f]) >= int(u()["probe_siege"]): ev.append_array(probe_bestanden(s, h, f))
+	return ev
+
+## Die Bewaehrungsprobe von [f] ist bestanden (im Kampf: nach_sieg; ausserhalb: die Aufgabe beim Lehrmeister ist abgeliefert,
+## Auftraege.probe_bestanden): der naechste Rang ist offen, es gibt Erfahrung (25 x Heldenstufe), der Puffer wird umgesetzt.
+## Ohne offene Probe geschieht nichts
+static func probe_bestanden(s: Dictionary, h: Dictionary, f: String) -> Array:
+	var ev := []
+	if not probe_offen(s, f): return ev
+	var i := decken().find(decke(s, f))
+	s["decke"][f] = int(decken()[i + 1])
+	s["probe"][f] = 0
+	var ep := float(Brs.gib_erfahrung(h, float(w()["erfahrung"]["probe_erfahrung_je_heldenstufe"]) * int(h["stufe"]), "probe")["gegeben"])
+	ev.append({"art": "probe", "fert": f, "wert": wert(s, f), "erfahrung": ep})
+	if not s["uebung"].has(f): s["uebung"][f] = 0.0
+	ev.append_array(steige(s, h, f))
 	return ev
 
 ## Siege, die der Probe noch fehlen (Heldenblatt)

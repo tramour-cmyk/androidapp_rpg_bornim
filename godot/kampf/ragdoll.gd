@@ -123,6 +123,10 @@ static func _regel_laden() -> Dictionary:
 	return _regel
 
 
+static func _umhang_regel() -> Dictionary:
+	return _regel_laden().get("umhang", {}) as Dictionary
+
+
 static func _kollision_aus_paare() -> Array:
 	return _regel_laden().get("kollision_aus_paare", []) as Array
 
@@ -222,6 +226,51 @@ func einrichten(s: Skeleton3D, a: AnimationPlayer, groesse_m: float, modell_schl
 		glieder.append(g)
 		dinge += 1
 	if dinge > 0:
+		_lose.clear()
+		_besitz()
+	# Bosse mit Umhang-Knochen (umhang_<spalte>_1..N unter spine_03, grak_gestalt.py / krogg_gestalt.py): je Spalte ein leichter
+	# freier Kasten an seinem Elternglied (sonst hängen die Knochen starr an der Brust und stechen liegend 0,4–0,8 m durch den Boden)
+	var u_reg: Dictionary = _umhang_regel()
+	var umhang_n := 0
+	if not u_reg.is_empty():
+		var u_x: Array = u_reg["x"]
+		var u_m: float = float(u_reg["m"])
+		var u_y: float = float(u_reg["y"])
+		var u_z: float = float(u_reg["z"])
+		var u_r: float = float(u_reg["r"])
+		var u_fallback_lang: float = float(u_reg["fallback_lang_faktor"])
+		var u_min_lang: float = float(u_reg["min_lang_m"])
+		for b in sk.get_bone_count():
+			var bn: String = sk.get_bone_name(b)
+			if not (bn.begins_with("umhang_") and bn.ends_with("_1")):
+				continue
+			var praefix: String = bn.left(bn.length() - 1)
+			var seg_max := 1
+			var b_ende := b
+			for b2 in sk.get_bone_count():
+				var n2: String = sk.get_bone_name(b2)
+				if n2.begins_with(praefix):
+					var nr: int = int(n2.substr(praefix.length()))
+					if nr > seg_max:
+						seg_max = nr
+						b_ende = b2
+			var an_idx: int = _besitzer[b]
+			var mal: float = float(seg_max) / float(maxi(seg_max - 1, 1)) if seg_max > 1 else 1.0
+			var rest_u: Transform3D = sk.get_bone_global_rest(b)
+			var ende_u: Vector3 = sk.get_bone_global_rest(b_ende).origin
+			var ziel_u: Vector3 = rest_u.origin + (ende_u - rest_u.origin) * mal if seg_max > 1 else rest_u.origin + rest_u.basis.y.normalized() * u_fallback_lang * gross / skala
+			var dir_u: Vector3 = ziel_u - rest_u.origin
+			var lang_u: float = maxf(dir_u.length(), u_min_lang)
+			var g_u: Dictionary = {"n": praefix.trim_suffix("_"), "k": bn, "form": "kasten", "m": u_m, "umhang": true, "b": b,
+				"an": String(glieder[an_idx].n), "null": "ruhe", "x": [float(u_x[0]), float(u_x[1])], "y": u_y, "z": u_z, "r": u_r,
+				"lang": lang_u, "ruhe": Transform3D(_rahmen(dir_u / lang_u, vorn), rest_u.origin)}
+			if seg_max > 1:
+				g_u.ende = sk.get_bone_name(b_ende)
+				g_u.mal = mal
+			nach_name[g_u.n] = glieder.size()
+			glieder.append(g_u)
+			umhang_n += 1
+	if umhang_n > 0:
 		_lose.clear()
 		_besitz()
 	_vermessen()
@@ -374,6 +423,12 @@ func _mass(g: Dictionary, p: PackedVector3Array) -> Array:
 	var l: float = g.lang
 	var dick: float = l * (0.5 if g.form == "kasten" else 0.2)
 	if p.size() < 8:
+		if g.get("umhang", false):
+			var u_reg_m: Dictionary = _umhang_regel()
+			var u_min_h: float = float(u_reg_m["min_halb_m"])
+			var u_fb_b: float = float(u_reg_m["fallback_breite_anteil"])
+			var d_u: float = maxf(l * u_fb_b, u_min_h)
+			return [d_u, u_min_h, 0.0, l, Vector3(0.0, l * 0.5, 0.0), 0.0]
 		return [dick, dick * 0.7, 0.0, l, Vector3(0, l * 0.5, 0), maxf(dick, l * 0.5)]
 	var xs := []
 	var zs := []
@@ -404,6 +459,11 @@ func _mass(g: Dictionary, p: PackedVector3Array) -> Array:
 		y0 = q.call(ys, 0.01)
 		y1 = q.call(ys, 0.99)
 		return [maxf(q.call(xs, 0.98), 0.01), maxf(q.call(zs, 0.98), 0.01), y0, y1, Vector3(mitte.x, (y0 + y1) * 0.5, mitte.z), 0.0]
+	if g.get("umhang", false):     # Umhang-Spalte: volle Länge und Breite, damit kein Saum durch den Boden ragt
+		var u_min_h2: float = float(_umhang_regel()["min_halb_m"])
+		y0 = minf(float(q.call(ys, 0.0)), 0.0)
+		y1 = maxf(float(q.call(ys, 1.0)), l)
+		return [maxf(float(q.call(xs, 1.0)), u_min_h2), maxf(float(q.call(zs, 1.0)), u_min_h2), y0, y1, Vector3(mitte.x, (y0 + y1) * 0.5, mitte.z), 0.0]
 	var gr: float = gross / skala
 	y0 = maxf(y0, -0.8 * l)
 	y1 = minf(y1, maxf(1.8 * l, 0.28 * gr))
@@ -521,7 +581,7 @@ func _los(vorher: Array, jetzt: Array, dt: float) -> void:
 		k.collision_mask = SCHICHT
 		k.mass = maxf(float(g.m) * masse_ges, 0.05)
 		k.linear_damp = DAEMPF_LIN
-		k.angular_damp = DAEMPF_ROT
+		k.angular_damp = float(_umhang_regel()["angular_damp"]) if g.get("umhang", false) else DAEMPF_ROT
 		k.linear_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
 		k.angular_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
 		k.continuous_cd = true
@@ -611,7 +671,7 @@ func _los(vorher: Array, jetzt: Array, dt: float) -> void:
 					if (ni == pa and nj == pb) or (ni == pb and nj == pa):
 						paar_aus = true
 						break
-			if glieder[i].get("ding", false) or glieder[j].get("ding", false) or paar_aus or _nah(glieder[i], glieder[j]):     # Dinge fallen neben den Körper
+			if glieder[i].get("ding", false) or glieder[j].get("ding", false) or glieder[i].get("umhang", false) or glieder[j].get("umhang", false) or paar_aus or _nah(glieder[i], glieder[j]):     # Dinge und Umhang-Spalten fallen frei gegen Boden/Hindernisse
 				(glieder[i].koerper as RigidBody3D).add_collision_exception_with(glieder[j].koerper)
 	# je Knochen die Haltung im Rahmen seines Glieds, wie sie jetzt ist: so geht er starr mit
 	# Knochen ohne Glied über sich (Hüftknochen des eigenen Gerüsts, Graks Axt an der Wurzel): zum Glied, dem sie jetzt am nächsten sind
@@ -860,7 +920,7 @@ func _stoss() -> void:
 	var kipp := Vector3.UP.cross(richtung) * (1.0 - breit) * v / h_ziel
 	for n in koerper:
 		var k := koerper[n] as RigidBody3D
-		if String(n).begins_with("ding_"):
+		if String(n).begins_with("ding_") or String(n).begins_with("umhang_"):
 			continue
 		var h: float = (k.global_transform * k.center_of_mass).y - _boden_y
 		if art == "pfeil":

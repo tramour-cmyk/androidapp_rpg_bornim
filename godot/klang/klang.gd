@@ -1023,6 +1023,8 @@ func _ortsklang(dt_ms: float) -> void:
 		return
 	_ort_ms += dt_ms
 	var lage := _lage()
+	if _held != null and not is_instance_valid(_held):
+		_held = null
 	var ruhig := lage == "KARTE"
 	var k := ort_faktor(lage)
 	_ort_k = k
@@ -1038,7 +1040,8 @@ func _ortsklang(dt_ms: float) -> void:
 	var feuer := _schleife("feuer", "crackle", ziel(_feuer_weit, FEUER_WEIT, FEUER_NAH, FEUER_MAX) * k, FEUER_MAX, dt_ms, FADE_MS)
 	_fackeln(t, ruhig, k, dt_ms)     # 4.6
 	_becken(t, ruhig, dt_ms, k)
-	_leute_klang(dt_ms, k)
+	if lage != "STILL":
+		_leute_klang(dt_ms, k)
 	# fließendes Wasser rauscht, am lautesten am Ufer und auf der Brücke (RiverSound)
 	if ortsart == "OUTSIDE":
 		if ruhig and t != _fluss_bei:
@@ -1084,7 +1087,7 @@ func _irrlichter(dt_ms: float, k: float) -> void:
 		if i < liste.size():
 			var il: Dictionary = liste[i]
 			name = String(il.get("klang", ""))
-			if sichtbar and name != "" and is_instance_valid(il["fx"]):
+			if sichtbar and name != "" and is_instance_valid(il["fx"]) and _held != null and is_instance_valid(_held):
 				var w: Vector3 = (il["fx"] as Node3D).global_position - _held.global_position
 				soll = ziel(Vector2(w.x, w.z).length() / Karte.TS, float(kl["weit"]), float(kl["nah"]), float(kl["pegel"])) * k
 		if name == "" and _schleifen.has("irrlicht_%d" % i):
@@ -1254,11 +1257,20 @@ static func tier_pegel(d: float, hoechst: float) -> float:
 
 func _tierlaute(dt_ms: float, k := -1.0) -> void:
 	var faktor: float = _ort_k if k < 0.0 else k
+	if _held == null or not is_instance_valid(_held) or _held.get_parent() == null:
+		for alt_n in _tiere:
+			var sk_weg: String = String(_tiere[alt_n].get("schleife", ""))
+			if sk_weg != "" and _schleifen.has(sk_weg):
+				_schleife(sk_weg, "", 0.0, 1.0, dt_ms, FADE_MS)
+		_tiere.clear()
+		return
 	_tiere_suche -= dt_ms
 	if _tiere_suche <= 0.0 or _tiere.keys().any(func(n): return not is_instance_valid(n)):
 		_tiere_suche = 2000.0
 		var neu := {}
 		for n in _held.get_parent().find_children("*", "Node3D", true, false):
+			if not is_instance_valid(n):
+				continue
 			var d = n.get("daten")
 			if d is Dictionary and TIERLAUT.has(String(d.get("tier", ""))):
 				neu[n] = _tiere.get(n, {"pause": String(n.get("pause")), "nah": true, "fressen_ms": 0.0,
@@ -1509,18 +1521,25 @@ static func becken_naechst(k, von: Vector2i, kachel: String):
 ## zum Helden; Leute werden alle suche_ms neu gesucht
 func _leute_klang(dt_ms: float, k: float) -> void:
 	var tafel: Dictionary = umgebung.get("bewegung", {}).get(ortsart, {})
-	if tafel.is_empty() or _held == null or _held.get_parent() == null:
+	if _held == null or not is_instance_valid(_held) or _held.get_parent() == null:
+		_leute.clear()
+		return
+	if tafel.is_empty():
 		return
 	_leute_suche -= dt_ms
 	if _leute_suche <= 0.0 or _leute.keys().any(func(n): return not is_instance_valid(n)):
 		_leute_suche = float(umgebung.get("suche_ms", 0.0))
 		var neu := {}
 		for n in _held.get_parent().find_children("*", "Node3D", true, false):
+			if not is_instance_valid(n):
+				continue
 			var d = n.get("daten")
 			if d is Dictionary and d.has("aussehen") and n.get("pause") != null:
 				neu[n] = _leute.get(n, String(n.get("pause")))
 		_leute = neu
 	for n in _leute:
+		if not is_instance_valid(n):
+			continue
 		var jetzt := String(n.get("pause"))
 		if jetzt == String(_leute[n]):
 			continue
@@ -1601,9 +1620,11 @@ static func waehle_ereignis(e: Array, letztes: String, zufall: RandomNumberGener
 ## PlaceSound.present: das Aussehen der Leute, die auf der Karte zu sehen sind
 func _anwesend() -> Array:
 	var aus := []
-	if _held == null or _held.get_parent() == null:
+	if _held == null or not is_instance_valid(_held) or _held.get_parent() == null:
 		return aus
 	for n in _held.get_parent().find_children("*", "Node3D", true, false):
+		if not is_instance_valid(n):
+			continue
 		var d = n.get("daten")
 		if d is Dictionary and d.has("aussehen") and n.is_visible_in_tree():
 			aus.append(String(d["aussehen"]))

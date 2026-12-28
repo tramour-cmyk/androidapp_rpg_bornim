@@ -224,6 +224,7 @@ func _ready() -> void:
 	rolle = ScrollContainer.new()
 	rolle.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	rolle.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER   # wie alt ohne Balken (Helfer: grauer Balken klebte am Goldrand)
+	Spielstaende.rollhinweis(rolle)   # Chef 27.12. (👍 Telegram 454514280): Winkel, solange es nach unten weitergeht
 	rolle.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	spalte.add_child(Spielstaende.zier())   # 549a: genau eine Zierlinie unter dem Kopf (Held und was er ist)
 	spalte.add_child(rolle)
@@ -405,15 +406,35 @@ func kopf_neu() -> void:
 	kopf.add_child(txt("%s %d   %s %d" % [tx(T["leben"]), b.max_leben(1), tx(T["mana"]), b.max_mana()], 15, Stil.TEXT, true))   # 584: halbfett wie alt
 	kopf.add_child(luecke(4))
 	var gw := BrsHeld.grundwerte()
-	for i in range(0, gw.size(), 2):
+	# zu zweit, je Spalte wie alt mindestens 104 dp. Braucht ein Wort mehr (große Systemschrift: „4 Wahrnehm…“, Bello 27.12.), bekommt
+	# die rechte Spalte ihre Wortbreite und die linke den Rest; reicht der Platz neben dem Helden auch so nicht, stehen die Werte
+	# untereinander
+	var zeilen: Array = []
+	var breit := [0.0, 0.0]
+	for i in gw.size():
+		var l := txt("%d %s" % [b.wert(gw[i]), tx(GRUNDWERT[gw[i]])], 13)   # Zahl vorn: bleibt stehen, wenn der Name gekuerzt wird
+		l.autowrap_mode = TextServer.AUTOWRAP_OFF
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		zeilen.append(l)
+		breit[i % 2] = maxf(breit[i % 2], ceilf(l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x) + 1.0)
+	var spalte_ := 104 * DP   # wie alt; breiter schob die ganze Seite ueber den Rand (Pruefer 14:5x)
+	var platz := 2 * spalte_   # neben dem Helden: Bildbreite ohne Seitenrand, Drehteller und Abstand
+	if teller != null and is_inside_tree(): platz = maxf(platz, get_viewport_rect().size.x - 48 * DP - teller.get_combined_minimum_size().x - int(12 * DP))
+	var zu_zweit: bool = breit[0] + 6 * DP + breit[1] <= platz
+	var rechts: float = spalte_ if maxf(breit[0], breit[1]) <= spalte_ else breit[1]
+	for i in range(0, zeilen.size(), 2):
+		if not zu_zweit:
+			for l: Label in zeilen.slice(i, i + 2):
+				l.custom_minimum_size.x = minf(breit[0] if l == zeilen[i] else breit[1], platz)
+				kopf.add_child(l)
+			continue
 		var r := HBoxContainer.new()
 		r.add_theme_constant_override("separation", 0)
-		for g in gw.slice(i, i + 2):
-			var l := txt("%d %s" % [b.wert(g), tx(GRUNDWERT[g])], 13)   # Zahl vorn: bleibt stehen, wenn der Name gekuerzt wird
-			l.autowrap_mode = TextServer.AUTOWRAP_OFF
-			l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-			l.custom_minimum_size.x = 104 * DP   # wie alt; breiter schob die ganze Seite ueber den Rand (Pruefer 14:5x)
-			r.add_child(l)
+		(zeilen[i] as Label).custom_minimum_size.x = maxf(2 * spalte_ - rechts, breit[0] + 6 * DP)   # mit Abstand zur rechten Spalte
+		r.add_child(zeilen[i])
+		if i + 1 < zeilen.size():
+			(zeilen[i + 1] as Label).custom_minimum_size.x = rechts
+			r.add_child(zeilen[i + 1])
 		kopf.add_child(r)
 	# Pruefer 02.11., 14:5x (Chef 18:40 „Sokrates Bemerkungen berücksichtigen“): oben sichtbar, warum „Abenteuer beginnen“ gesperrt ist
 	var fehlt := []
@@ -461,7 +482,31 @@ func wahl(was: Array, gewaehlt: String, wort: Callable, nimm: Callable, spalten 
 		k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if art != "": haltbar(k, String(wort.call(x)), erklaerung(art, String(x)), gehalten)
 		g.add_child(k)
+	passe_raster(g)
 	return g
+
+## 549a „alles sichtbar“ (Bello 27.12., Fund Frankfurt: „SCHULTERLAN / G“, bei großer Systemschrift „HÜGELVOL / K“ …): kein Wort
+## eines Wahlfelds bricht mitten im Wort um. Je Feld bleibt die Schrift, wenn sein längstes Wort passt, sonst die kleinste erlaubte
+## (Stil.KLEIN_SP); passt ein Wort auch so nicht, bekommt das Raster [g] eine Spalte weniger (bis zu einer)
+func passe_raster(g: GridContainer) -> void:
+	var breite := get_viewport_rect().size.x - 48 * DP     # Inhaltsbreite: Seitenrand 24 dp
+	var luecke_ := g.get_theme_constant("h_separation")
+	var felder: Array = g.find_children("Text", "Label", true, false)
+	for n in range(g.columns, 0, -1):
+		var platz := floorf((breite - luecke_ * (n - 1)) / n) - 2 * DP
+		var klein: Array = []
+		var passt := true
+		for l: Label in felder:
+			var wort := 0.0     # das längste Wort bei der Schrift des Felds
+			for w in l.text.replace("-", "- ").split(" ", false):
+				wort = maxf(wort, l.get_theme_font("font").get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x)
+			if wort <= platz: continue
+			if wort * int(round(Stil.KLEIN_SP * Stil.SP)) / l.get_theme_font_size("font_size") <= platz: klein.append(l)
+			else: passt = false
+		if not passt and n > 1: continue
+		g.columns = n
+		for l: Label in klein: l.add_theme_font_size_override("font_size", int(round(Stil.KLEIN_SP * Stil.SP)))
+		return
 
 # 954 wie Zeichenknopf (425, 571): nach HALTEN Sekunden still gedrueckt oeffnet das Fenster mit [kopf_] und [satz], und das Loslassen
 # waehlt dann nicht (gehalten[0], von der Tat des Feldes gelesen; Spielstaende.tippbar ruft sie vor diesem Handler); wer weiter als
@@ -573,7 +618,8 @@ func fertigkeiten() -> void:
 				k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				haltbar(k, fert_name(String(f)), erklaerung("fert", String(f)), gehalten)   # 954: auch eine nicht waehlbare erklaert sich
 				g.add_child(k)
-			for i in (2 - liste.size() % 2) % 2: g.add_child(luecke_breit())   # Pruefer 02.11., 14:5x: „Tiere beruhigen“ allein in seiner Gruppe war breiter
+			passe_raster(g)   # „KRÄUTERSAMMELN“ bei großer Systemschrift: dann eine Spalte
+			for i in (g.columns - liste.size() % g.columns) % g.columns: g.add_child(luecke_breit())   # Pruefer 02.11., 14:5x: „Tiere beruhigen“ allein in seiner Gruppe war breiter
 			p.add_child(g)
 	inhalt.add_child(p)
 
@@ -630,6 +676,14 @@ func toene(wort: String, liste: Array, schluessel: String) -> Control:
 	l.custom_minimum_size.x = 52 * DP
 	r.add_child(l)
 	var gewaehlt := clampi(int(aussehen.get(schluessel, 0)), 0, maxi(0, liste.size() - 1))
+	# die Farbtöne nebeneinander, jeder so breit wie alt (gleiche Teile); braucht ein Name mehr (große Systemschrift: „Dunkelbraun“
+	# abgeschnitten, Bello 27.12.), bekommt er seine Wortbreite, und was nicht mehr in die Zeile passt, rückt in die nächste
+	var reihe := HFlowContainer.new()
+	reihe.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	reihe.add_theme_constant_override("h_separation", int(6 * DP))
+	reihe.add_theme_constant_override("v_separation", int(6 * DP))
+	r.add_child(reihe)
+	var teil := floorf((get_viewport_rect().size.x - 48 * DP - 52 * DP - int(6 * DP) * liste.size()) / maxi(liste.size(), 1)) - 1.0
 	for i in liste.size():
 		var t: Dictionary = liste[i]
 		var sp := VBoxContainer.new()
@@ -648,10 +702,11 @@ func toene(wort: String, liste: Array, schluessel: String) -> Control:
 		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		n.clip_text = true
 		sp.add_child(n)
+		sp.custom_minimum_size.x = maxf(teil, ceilf(n.get_theme_font("font").get_string_size(n.text, HORIZONTAL_ALIGNMENT_LEFT, -1, n.get_theme_font_size("font_size")).x) + 1.0)
 		var nr := i
 		sp.mouse_filter = Control.MOUSE_FILTER_STOP
 		sp.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed: aussehen[schluessel] = nr; aussehen_eigen = true; baue())
-		r.add_child(sp)
+		reihe.add_child(sp)
 	return r
 
 # ---------------------------------------------------------------- Bausteine aus erschaffung.gd (549a)
