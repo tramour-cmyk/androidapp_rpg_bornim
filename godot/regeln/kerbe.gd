@@ -906,6 +906,8 @@ func _absicht(p: Dictionary, kraft := false, g_art := "") -> Dictionary:
 	if bool(p.get("springt", false)) and p.zeigt_gross:     # der Sprung kommt mit Ring wie jeder große Schlag (Regel 16)
 		a.ring = true
 		a.strong = true
+	if not kraft and String(p.art) in ["heilen", "kraft"]:     # der Schamane heilt oder stärkt einen anderen: eigener Tipp (marstips.gd), Name und Bild bleiben
+		a.tipp = {"heilen": "segen", "kraft": "kraft"}[String(p.art)]
 	a.breakable = false
 	a.break_any = false
 	a.kerbe = p.duplicate()
@@ -2103,7 +2105,7 @@ func _umreissen(g: RefCounted, f: RefCounted) -> void:
 	m._say(m.fmt(m.pick("MSG547_STOSS" if m.sturz_zwischentext else "MSG130_POUNCEHITS"), m.lang, [g.name(m.lang), f.name(m.lang)]), g.id, f.id, 0, null, false, false, "POUNCED")
 
 
-## Regel 19 (Probe zum Chefentscheid, 28.12.): auch die angesagte Heilung bricht wie der große Schlag, wie der Tipp es sagt
+## Regel 19 (Chef 28.12., 15:43, Daumen): auch die angesagte Heilung bricht wie der große Schlag, wie der Tipp es sagt
 ## ([870.14.ansage.gather], [1601.ansage.segen]): Grak „sammeln“, Schamane „heilen“
 const HEILUNG := ["heilen", "sammeln"]
 

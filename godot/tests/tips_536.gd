@@ -106,7 +106,7 @@ func _lauf() -> void:
 		break
 	_soll(ziel != "", "eine Ansage im Bild")
 	if ziel != "":
-		var kennung := String(kf.shown.intents[ziel][0].id)
+		var kennung := String(kf.shown.intents[ziel][0].get("tipp", kf.shown.intents[ziel][0].id))
 		_touch(r.get_center(), true)
 		await create_timer(0.7).timeout
 		_touch(r.get_center(), false)

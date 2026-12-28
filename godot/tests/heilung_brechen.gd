@@ -1,12 +1,14 @@
-# Regel 19 für die Heilung (Probe zum Chefentscheid, Auftrag Bello 28.12., 15:13): verliert Grak nach „Kraft sammeln“ oder der
+# Regel 19 für die Heilung (Chef 28.12., 15:43, Daumen): verliert Grak nach „Kraft sammeln“ oder der
 # Schamane nach dem Wundsegen taumeln_anteil seines Lebens, bleibt die Heilung aus und der Bericht sagt „Kraft sammeln vereitelt“;
 # darunter heilt er; Hilfe rufen und der kleine Schlag brechen nie; der große Schlag bricht wie bisher.
+# Dazu der Tipp je Ansage wortgleich aus docs/STORY-BRS-KAMPF.md: Grak heilt sich, der Schamane heilt oder stärkt einen anderen.
 # Aufruf: godot --headless --path godot -s res://tests/heilung_brechen.gd
 extends SceneTree
 
 const Mars = preload("res://regeln/mars.gd")
 const Wuerfel = preload("res://regeln/wuerfel.gd")
 const Aufruf = preload("res://kampf/aufruf.gd")
+const Tips = preload("res://kampf/marstips.gd")
 const X = preload("res://regeln/mars_texte.gd")
 const LEBEN := 500
 
@@ -82,5 +84,15 @@ func _lauf() -> void:
 	_ok(_zug("GRAK", "schlag", grenze).plan == "schlag", "kleiner Schlag bricht nicht")
 	var gross := _zug("GRAK", "schlag", grenze, true)
 	_ok(gross.plan == "gebrochen" and _sagt(gross, "Schwerer Hieb"), "großer Schlag bricht wie bisher, Zeile „Schwerer Hieb vereitelt“")
+	var quelle := FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../docs/STORY-BRS-KAMPF.md"))
+	var m := _kampf("GRAK")
+	for f: Array in [["sammeln", "870.14.ansage.gather"], ["heilen", "1601.ansage.segen"], ["kraft", "870.14.ansage.gather.kraft"]]:
+		var a: Dictionary = m.gk._absicht({"gross": false, "zeigt_gross": false, "art": f[0]})
+		var tipp: Array = Tips.INTENTS.get(String(a.get("tipp", a.id)), ["", ""])
+		var zeile := ""
+		for z: String in quelle.split("\n"):
+			if z.begins_with("- `[%s]`" % f[1]):
+				zeile = z
+		_ok(String(a.id) == "gather" and tipp[0] != "" and zeile.contains(" %s / EN: %s" % [tipp[0], tipp[1]]), "Tipp zu „%s“ == [%s]" % [f[0], f[1]])
 	print("HEILUNGBRECHEN %d Fehler" % fehler)
 	quit(1 if fehler > 0 else 0)
