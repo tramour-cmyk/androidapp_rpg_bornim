@@ -28,8 +28,8 @@ const T := {
 	"schaffen": {"de": "Jeder Grundwert beginnt bei 3. Du verteilst 9 Punkte, kein Wert steigt dabei über 8: du kannst einen Wert stark machen oder mehrere ein wenig.",
 		"en": "Every attribute starts at 3. You spend 9 points, and none may go above 8 this way: make one value strong, or raise several a little."},   # [423.schaffen] (933.1)
 	"volk": {"de": "Dein Volk", "en": "Your people"},                                                        # [423.volk]
-	"volk_text": {"de": "Dein Volk gibt einen kleinen Vorteil, meist auch einen kleinen Nachteil, und ein Merkmal, das man merkt. Es kann Werte auf 9 heben oder auf 2 senken.",
-		"en": "Your people grant a small boon, usually a small flaw, and a trait you will notice. They may lift values to 9 or lower them to 2."},   # [423.volk] (933.1)
+	"volk_text": {"de": "Dein Volk gibt einen kleinen Vorteil, meist auch einen kleinen Nachteil, und ein Merkmal. Es kann Werte auf 9 heben oder auf 2 senken.",
+		"en": "Your people grant a small boon, usually a small flaw, and a trait. They may lift values to 9 or lower them to 2."},   # [423.volk] (933.1)
 	"herkunft": {"de": "Herkunft, wenn du willst", "en": "Origin, if you wish"},                              # [423.herkunft]
 	"herkunft_text": {"de": "Eine Herkunft verteilt die Punkte für dich vor, gibt dir zwei oder drei Fertigkeiten mit dem Wert {held.startfertigkeit} und die Ausrüstung dazu. Ein Satz sagt dir, wohin sie meist führt. Die Punkte darfst du danach noch ändern.",
 		"en": "An origin spends the points for you, gives you two or three skills at {held.startfertigkeit} and the gear to match. One line tells you where it usually leads. You may still move the points afterwards."},
@@ -78,8 +78,8 @@ const SPAETER := {"de": "In diesem Kapitel wirkt das noch nicht.", "en": "This h
 const ERKLAER := {
 	"wert": {   # [954.1.wert.…]
 		"kraft": {"de": "Mehr Schaden mit Nahkampfwaffen und Fäusten, außer mit Dolchen.", "en": "More damage with melee weapons and fists, except daggers."},
-		"gewandtheit": {"de": "Mehr Schaden mit Dolchen und Bögen, öfter kritisch mit Nahkampfwaffen und Fäusten außer Dolchen; dazu Ausweichen, wer zuerst handelt und ob du entkommst.",
-			"en": "More damage with daggers and bows, more critical hits with melee weapons and fists except daggers; also dodging, who acts first and whether you get away."},
+		"gewandtheit": {"de": "Mehr Schaden mit Dolchen und Bögen, öfter kritisch mit Nahkampfwaffen und Fäusten außer Dolchen; dazu Ausweichen und ob du entkommst.",
+			"en": "More damage with daggers and bows, more critical hits with melee weapons and fists except daggers; also dodging and whether you get away."},
 		"zaehigkeit": {"de": "Mehr Leben und Ausdauer; Gift, Betäubung und Blendung wehrst du leichter ab.", "en": "More life and stamina; you resist poison, stunning and blinding more easily."},
 		"verstand": {"de": "Mehr Schaden mit Kampfmagie.", "en": "More damage with Battle Magic."},
 		"wille": {"de": "Mehr Mana und Ausdauer, stärkere Heilmagie und öfter kritische Treffer mit Kampfmagie.",
@@ -102,8 +102,8 @@ const ERKLAER := {
 		"Jägerkind": {"de": "Du bist im Wald groß geworden: du triffst aus der Ferne und gerätst selten in einen Hinterhalt.",
 			"en": "You grew up in the woods: you strike from afar and rarely walk into an ambush."},
 		# Zauberlehrling: Satz wartet auf 954.2 (Homer; die Commit-Pruefung 870.11 haelt das Wort der alten Klasse an)
-		"Klosterschüler": {"de": "Im Kloster hast du heilen gelernt: mit Wundsegen schließt du Wunden, deine und die deiner Gefährten.",
-			"en": "You learned to heal in the cloister: with Woundmend you close wounds, your own and your companions'."},
+		"Klosterschüler": {"de": "Im Kloster hast du heilen gelernt: mit Wundsegen schließt du deine Wunden.",
+			"en": "You learned to heal in the cloister: with Woundmend you close your wounds."},
 		"Kräutersammler": {"de": "Du kennst die Kräuter am Wegrand: du findest mehr davon und holst beim Brauen mehr heraus.",
 			"en": "You know the herbs by the wayside: you find more of them and get more out of every brew."},
 		"Schmiedelehrling": {"de": "Am Amboss bist du stark geworden: Hammer und Hitze haben dich gehärtet, du schlägst kräftig zu.",
@@ -130,7 +130,7 @@ const ERKLAER := {
 		"Schwere Rüstung": {"de": "Der beste Schutz, doch ohne genug Kraft geht dir darin bald der Atem aus.", "en": "The best protection, but without enough Strength you soon run out of breath in it."},
 		"Ausweichen": {"de": "Du entgehst Hieben, statt sie abzufangen; Gewandtheit hilft dabei.", "en": "You slip blows instead of catching them; Agility helps."},
 		"Schleichen": {"de": "Ungesehen an Gegner herankommen und zuerst zuschlagen.", "en": "Get close to foes unseen and strike first."},
-		"Spähen": {"de": "Stehen bleiben und umsehen, um Verstecktes und Fallen zu finden.", "en": "Stop and look around to find hidden things and traps."},
+		"Spähen": {"de": "Im Kampf erkennen, was einen Gegner stärker oder schwächer macht.", "en": "Recognize in battle what makes a foe stronger or weaker."},
 		"Schlösser knacken": {"de": "Verschlossene Truhen und Türen ohne Schlüssel öffnen.", "en": "Open locked chests and doors without a key."},
 		"Fallen entschärfen": {"de": "Fallen unschädlich machen, bevor sie zuschnappen.", "en": "Render traps harmless before they spring."},
 		"Evokation": {"de": "Feuer und reine Kraft gegen deine Gegner.", "en": "Fire and pure force against your foes."},
@@ -139,8 +139,8 @@ const ERKLAER := {
 		"Illusion": {"de": "Trugbilder, die Gegner täuschen und verwirren.", "en": "Phantoms that deceive and confuse your foes."},
 		"Beschwörung": {"de": "Wesen rufen, die für dich kämpfen, bis hin zur Macht über die Toten.", "en": "Call up beings to fight for you, and even command the dead."},
 		"Tiere beruhigen": {"de": "Ein feindliches Tier vor dem Kampf besänftigen, damit es abzieht.", "en": "Soothe a hostile beast before battle so it moves off."},
-		"Überreden": {"de": "Andere mit Worten umstimmen, notfalls mit einer Lüge.", "en": "Win others over with words, with a lie if need be."},
-		"Einschüchtern": {"de": "Mit Blick und Drohung Gegner vertreiben, bevor es zum Kampf kommt.", "en": "Drive foes off with a look and a threat before it comes to blows."},
+		"Überreden": {"de": "Andere mit Worten umstimmen.", "en": "Win others over with words."},
+		"Einschüchtern": {"de": "Mit Blick und Drohung Gegner vertreiben, zu Beginn eines Kampfs.", "en": "Drive foes off with a look and a threat at the start of a fight."},
 		"Handeln": {"de": "Im Laden günstiger kaufen und teurer verkaufen.", "en": "Buy for less and sell for more in shops."},
 		"Kräutersammeln": {"de": "Kräuter am Wegrand finden und pflücken; je besser du bist, desto mehr.", "en": "Find and pick herbs by the wayside; the better you are, the more you get."},
 		"Angeln": {"de": "Fische fangen, an Bach und See.", "en": "Catch fish in streams and lakes."},

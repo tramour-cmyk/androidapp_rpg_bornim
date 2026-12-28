@@ -18,7 +18,7 @@ Homer 10.11.; Texte für Schritt 4 und 5 des Umzugs (`LISTE-UMZUG-BRS.md`; Vorg�
 - Schaden mit Dolchen und Bögen. / EN: Damage with daggers and bows. (1015: „und Wurfwaffen“ / “and throwing weapons” wie unten, sobald es eine Wurfwaffe gibt)
 - Wer ausweicht, ist schwerer zu treffen: +%d je Punkt. / EN: When you dodge, you are harder to hit: +%d per point.
 - Kritische Treffer (anderthalbfacher Schaden) mit Nahkampfwaffen und Fäusten, außer Dolchen; die Waffenfertigkeit zählt mit. / EN: Critical hits (half again as much damage) with melee weapons and fists, except daggers; weapon skill counts as well. (1008, nach 952 D; ohne Zahl, die Aussicht mit der Hauptwaffe zeigen die Kampfwerte `[870.14.kw.krit]`)
-- Wer im Kampf zuerst handelt, und die Aussicht zu fliehen. / EN: Who acts first in combat, and your chance to flee.
+- Die Aussicht zu fliehen. / EN: Your chance to flee.
 - ruht (Bauregel, 1008): „Abwehr gegen Flächenwirkungen wie Feuer.“ / “Resisting area effects such as fire.”; keine Abwehrprobe rechnet mit Gewandtheit (`mars.gd` `_inflict` nur Zähigkeit). Nicht bauen, bis sie wirkt.
 
 `[870.14.wert.zaehigkeit]` Zähigkeit / Toughness
