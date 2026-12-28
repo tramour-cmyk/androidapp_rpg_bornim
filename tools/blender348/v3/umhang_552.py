@@ -38,6 +38,7 @@ import json as _json
 MODELS = [(k, "held_%s.bin" % k) for k in _json.load(open(os.path.join(BAU_DATEN, "held-klassen.json"), encoding="utf-8"))["trachten"]]
 
 # der alte Umhang der Tracht zählt nicht; die Kleidung darunter (…_unter_CLOAK) bleibt mit dem neuen Umhang sichtbar und zählt
+VOLL_VERMESSEN = ("ROBE", "KLOSTER")   # Trachten, deren Kleid ohne unter_CLOAK vermessen wird (build_for_model)
 EXCLUDED_EXACT = {"Kleid_CLOAK", "Hauer", "Icosphere", "Leib_HAND", "Leib_FUSS"}
 
 
@@ -59,6 +60,13 @@ def build_for_model(key, fn):
     arm = next(o for o in objs if o.type == "ARMATURE")
     all_meshes = [o for o in objs if o.type == "MESH"]
     body_meshes = [o for o in all_meshes if is_body_cloth_mesh(o.name)]
+    # Die Roben (v8c2) liegen in der Datei mit unter_CLOAK = 1 (unter dem alten Umhang eingezogen), der Import übernimmt das. Mit
+    # dem Rücken-Umhang trägt der Held die Kleidung ganz (heldfigur.gd kleide: kein unter_CLOAK); eingezogen vermessen saß der
+    # Umhang an der Kapuzenwulst der Robe zu eng (Bauserver 28.12.: Zauberlehrling im Stehen 91 Ecken im Kleid)
+    # Nur die Roben: die übrigen Umhänge sind eingezogen vermessen, so abgenommen und im Test grün, sie bleiben Byte für Byte
+    for o in body_meshes if any(t in key for t in VOLL_VERMESSEN) else []:
+        kb = o.data.shape_keys.key_blocks.get("unter_CLOAK") if o.data.shape_keys else None
+        if kb: kb.value = 0.0
 
     # Build BVH of visible clothed torso/hips/legs/arms in rest pose
     deps = bpy.context.evaluated_depsgraph_get()
