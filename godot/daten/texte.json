@@ -643,8 +643,8 @@
         "en": "**Weapons**: One-handed, Two-handed, Polearms, Blunt Weapons, Daggers, Brawling, Shield, Bow, Crossbow, Throwing. **Armor**: Light, Medium, Heavy Armor, Dodge. **Shadow**: Stealth, Scouting, Lockpicking, Disarming Traps. **Magic**: Battle Magic, Warding, Healing Magic, Illusion, Summoning (with necromancy). **Wilds**: Calming Beasts. **Society**: Persuasion, Intimidation, Haggling. **Gathering**: Foraging, Mining, Fishing, Hunting (butchering, tracking). **Craft**: Smithing (metal, repairs, lockpicks), Tailoring (tanning, sewing, repairs), Alchemy, Cooking, Runecraft (enchanting), Medicine."
       },
       {
-        "de": "Erst später auf deiner Reise wirken: Wurfwaffen, Schleichen, Schlösser knacken, Fallen entschärfen, Illusion, Beschwörung, Tiere beruhigen, Bergbau, Angeln, Jagd, Schmieden, Schneidern, Runenkunde.",
-        "en": "These come into play only later on your journey: Throwing, Stealth, Lockpicking, Disarming Traps, Illusion, Summoning, Calming Beasts, Mining, Fishing, Hunting, Smithing, Tailoring, Runecraft."
+        "de": "Erst später auf deiner Reise wirken: Schleichen, Schlösser knacken, Fallen entschärfen, Illusion, Beschwörung, Tiere beruhigen, Bergbau, Angeln, Jagd, Schmieden, Schneidern, Runenkunde.",
+        "en": "These come into play only later on your journey: Stealth, Lockpicking, Disarming Traps, Illusion, Summoning, Calming Beasts, Mining, Fishing, Hunting, Smithing, Tailoring, Runecraft."
       },
       {
         "de": "**Erst wenn du es tust,** wächst eine Fertigkeit. Auf deinem Heldenblatt stehen die Fertigkeiten in Gruppen: was du kannst, mit Rang und Wert, das Übrige matt darunter. Hier im Handbuch stehen alle.",

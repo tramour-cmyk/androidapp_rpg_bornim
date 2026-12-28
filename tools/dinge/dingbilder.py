@@ -1589,6 +1589,7 @@ for _art, _f in (("amulet", schmuck), ("talisman", schmuck), ("holy_symbol", sch
     STUECKE[_art] = (lambda r="COMMON", _a=_art, _f=_f: _f(_a, r))
 for _art in KLINGEN:
     STUECKE[_art] = (lambda r="COMMON", _a=_art: klinge(_a, r))
+STUECKE["throwing_knife"] = (lambda r="COMMON": klinge("dagger", r))   # vorläufig (28.12.): Bild des Dolchs, bis das Wurfmesser ein eigenes hat
 # Aachen 15.12. (Chef 19:53/19:58, 92 und 94): neue Kleider aus dem Kaufpaket, zuerst mit dem Bild des naechsten alten Stuecks;
 # Mainz 24.12. (Release-Plan Block B): eigene Bilder
 for _art in ("noble_doublet", "mage_jacket", "cuffed_sleeves", "wide_sleeves"):

@@ -1233,6 +1233,8 @@ func _build_orders() -> void:
 	var f = _naechster_eigener() if matt else m.current()
 	if f == null:
 		return
+	if not matt and f.side == "PARTY":
+		m.leere_ablegen(f)     # die letzte Wurfwaffe ist geworfen: die Wahl gilt schon der anderen Waffe
 	var back := _button(t("Zurück", "Back"), true, func(): _set_pick("main"))
 	match "main" if matt else pick:
 		"main":
@@ -1325,7 +1327,7 @@ func _build_orders() -> void:
 				if spare != null:
 					items.append(_button(label + " + " + spare[["de", "en"][lang]], m.can_swap(f), func(): _handlung(f, ["swap", spot, true], label + " + " + spare[["de", "en"][lang]])))
 			if spare != null:
-				items.append(_button(t("Waffe: ", "Weapon: ") + spare[["de", "en"][lang]], m.can_draw(f) if m.kerbe else true, func(): _handlung(f, ["draw"], t("Waffe: ", "Weapon: ") + spare[["de", "en"][lang]])))     # 1275: einmal je Zug
+				items.append(_button(t("Waffe: ", "Weapon: ") + spare[["de", "en"][lang]] + _anzahl(f.wuerfe_von(spare, not f.drawn)), m.can_draw(f) if m.kerbe else true, func(): _handlung(f, ["draw"], t("Waffe: ", "Weapon: ") + spare[["de", "en"][lang]])))     # 1275: einmal je Zug
 			items.append(back)
 			_choices(items)
 		"skills":
@@ -1418,6 +1420,10 @@ func _build_orders() -> void:
 			_choices(items)
 
 
+func _anzahl(n: int) -> String:     # Wurfwaffen: wie viele noch da sind, Muster der Tasche („×3“); -1: keine Wurfwaffe
+	return " ×%d" % n if n >= 0 else ""
+
+
 ## (6) Auftrag F10 „Jeder Tipp, ob auf Gegner, Platz oder Handlung, zeigt eine Vorschau“: im Kerbensystem stellt eine Handlung der
 ## Knopfzeile erst ihre Vorschau (Kosten in Kerben, Name), ausgelöst wird mit „Bestätigen“ oder einem zweiten Tipp; sonst wie bisher
 ## Chef 14.12., 18:15 („ich habe mein B und kann aber auch C nutzen“), 18:17 („Das Bestätigen und Abbrechen sozusagen nur unten …
@@ -1454,7 +1460,7 @@ func _kerb_leiste(f: Variant, matt: bool, reach: Array) -> void:
 	# 2 Handlungen
 	var frei: bool = not matt and not plan
 	var mitte := [
-		_button(t("Angriff", "Attack"), frei and not reach.is_empty(), func() -> void:
+		_button(t("Angriff", "Attack") + _anzahl(f.wuerfe()), frei and not reach.is_empty(), func() -> void:
 			if vs.knopf(f, reach) == "liste":
 				_set_pick("target"), false, true, _kerb_tip("tip.angriff", Tips.ATTACK)),
 		_button(t("Können", "Abilities"), frei and not m.moves(f).is_empty(), func() -> void: _set_pick("skills"), false, true, Tips.SKILLS),

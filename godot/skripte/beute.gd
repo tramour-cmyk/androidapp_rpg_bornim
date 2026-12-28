@@ -297,6 +297,13 @@ static func ladenware(hw: BrsHeld, siege: int) -> Array:
 		g["guete"] = 0
 		g["uid"] = -(liste.size() + 1)
 		liste.append(g)
+	# Wurfmesser (28.12.): was laut Katalog immer da ist, hinten an und ohne Würfel; die übrige Ware und ihre Kennungen bleiben
+	for id in Katalog.immer("Thessa"):
+		if grundform_stufe(id) <= stufe:
+			var g := fackel(-(liste.size() + 1))
+			g["base"] = id
+			g["ilvl"] = grundform_stufe(id)
+			liste.append(g)
 	return liste
 
 # Loot.forHero (59e.1): fuer den Platz, an dem er am schlechtesten ausgeruestet ist (leer zuerst), mit seinem hoechsten Grundwert

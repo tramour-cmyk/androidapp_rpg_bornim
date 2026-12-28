@@ -554,8 +554,7 @@ func vorschau(f, p: Dictionary) -> Array:
 	if tun != WARTEN and tun != FLIEHEN and t != null and t.standing():
 		out.append(f.id)
 	var h := String(p.get("haltung", AUTO))
-	if h == AUTO:
-		h = vorschlag_haltung(f)
+	h = haltung_mit(f, h, wuerfe_fuer(tun))
 	var k := maxi(0, int(f.gl.kerben) - (0 if tun == WARTEN else _i("tun")) - maxi(0, int(p.get("vertiefen", 0))))
 	for g in gegner():
 		var gp: Dictionary = g.gl.plan if not (g.gl.plan as Dictionary).is_empty() else {"art": "schlag"}
@@ -570,6 +569,11 @@ func vorschau(f, p: Dictionary) -> Array:
 			k -= 1
 		out.append(g.id)
 	return out
+
+
+## wie viele Wurfwaffen [tun] wirft (nur gefragt, wenn eine in der Hand ist)
+func wuerfe_fuer(tun: String) -> int:
+	return int(m._hw(tun).get("wuerfe", 2)) if tun == "H_ZWEI" else (1 if tun == WAFFE else 0)
 
 
 ## 930.7 (DESIGN-GLUT.md 7.2): Rest nach dem Tun, den das Daumenmenü verteilt (Vertiefen oder Haltung)
@@ -717,6 +721,7 @@ func rechnung(f: Variant, p: Dictionary) -> Dictionary:
 		else:
 			r["tun"] = kosten
 			kerbe -= kosten
+			r["haltung"] = haltung_mit(f, h, wuerfe_fuer(tun))
 			if (tun == WAFFE or tun == "Z_FUNKEN") and t_ziel != null:     # (7) Teil A: Trefferchance mit Deckung, vom Platz nach dem Weg
 				var weg: PackedVector2Array = r["pfad"]
 				r["treffer"] = treffer_vorschau(f, t_ziel, tun, weg[weg.size() - 1] if weg.size() > 0 else Vector2.INF)
@@ -933,7 +938,7 @@ func aktion_fern(f) -> String:
 	var z: Dictionary = BrsKampf.w()["zauber"]["Funkenpfeil"]
 	if "Z_FUNKEN" in f.zauber and f.sp >= int(z["kosten"]):
 		return "Z_FUNKEN"
-	return WAFFE if _waffe(f).art == "fern" else ""
+	return WAFFE if _waffe(f).art == "fern" and f.wuerfe() != 0 else ""
 
 
 func _waffe(f) -> Dictionary:
@@ -1217,9 +1222,19 @@ func haltungen(f) -> Array:
 
 # ---------------------------------------------------------------- Zug des Helden (Regel 1–14)
 
+## Haltung [h] (AUTO: der Vorschlag), wie sie nach [werfe] weiteren Würfen gilt: ist die letzte Wurfwaffe fort, gibt es bis zum
+## nächsten eigenen Zug nichts zu werfen und nichts zu schlagen (mars.gd leere_ablegen), die Kerben warten in der Wehr
+func haltung_mit(f, h: String, werfe := 0) -> String:
+	if h == AUTO:
+		h = vorschlag_haltung(f)
+	if f.wuerfe() >= 0 and f.wuerfe() <= werfe and aktion_fern(f) in ["", WAFFE]:
+		return WEHR
+	return h
+
+
 func _setze_haltung(f, rest: int, h: String) -> void:
 	f.gl.bereit = maxi(0, rest)
-	f.gl.haltung = vorschlag_haltung(f) if h == AUTO else h
+	f.gl.haltung = haltung_mit(f, h)
 	var mk: Array = f.gl.get("marken", [])     # 930.7: was nicht in der Haltung wartet, ist verbraucht
 	var n := int(f.gl.bereit)
 	for i in range(mk.size() - 1, -1, -1):
@@ -1368,7 +1383,7 @@ func held_zug(f, p: Dictionary) -> void:
 	var nd := mini(maxi(0, int(p.get("vertiefen", 0))), kerbe - kosten)     # Regel 7: Vertiefen
 	_marke(f, M_FREI, M_TIEF, nd)
 	if kerbe - kosten - nd > 0:     # 930.7: im Bild liegt der Rest schon während des Schlags in der geplanten Haltung
-		f.gl.haltung_plan = vorschlag_haltung(f) if h == AUTO else h
+		f.gl.haltung_plan = haltung_mit(f, h, 1 if tun == WAFFE else 0)
 		_marke(f, M_FREI, M_HALT, kerbe - kosten - nd)
 	if nd > 0:
 		zaehler.vertieft += nd
@@ -1671,6 +1686,8 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 		grund = float(wd["schaden"]) * (1.0 if wd.zweite else float(f.b.get("waffe_faktor", 1.0))) + (float(f.b.werte.get(gw, 0)) if gw != null else 0.0)     # 870.6: Güte
 		grund *= m.berserker_faktor(f)     # 2.3c: Berserkertrank, nur die Waffe
 		typ = wd.get("typ")
+		if f.wuerfe() > 0:
+			f.geworfen[int(wd.zweite)] += 1
 		f.naechster = 0.0
 		f.geschlagen = true     # Stich aus dem Hinterhalt nur als erster eigener Schlag
 	var fw := float(f.b.fert.get(fert_name, 0))
@@ -1840,6 +1857,9 @@ func _wachschuss(f, g) -> void:
 		m._say("", f.id, g.id, 0, null, true, false, "KERBE_WACHSCHUSS")
 		var fa := aktion_fern(f)
 		held_schlag(f, g, fa, 0.0, antwort_faktor(float(f.b.fert.get(_fert_von(f, fa), 0))), true)
+		if int(f.gl.bereit) > 0 and m.outcome == "ONGOING" and haltung_mit(f, WACHSCHUSS) == WEHR:     # die letzte Wurfwaffe flog als Wachschuss
+			f.gl.haltung = WEHR
+			m._say("", f.id, null, 0, null, false, false, "KERBE_HALTUNG_" + WEHR.to_upper())
 
 
 ## Gegenschlag (Regel 7): kommt [g] nah heran oder schlägt er aus nah zu, schlägt der Held vorher. Paderborn (9), Folge von 169 B

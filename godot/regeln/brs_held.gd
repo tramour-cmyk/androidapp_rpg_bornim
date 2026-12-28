@@ -506,7 +506,9 @@ func ablegen_ausgeblendet() -> Array:
 func ausstatten(neue_uid: Callable = Callable()) -> void:
 	for id in welt().get("start", {}).get(herkunft, []):
 		if daten().get("grundformen", {}).has(id):
-			anlegen({"uid": neue_uid.call() if neue_uid.is_valid() else 0, "base": String(id), "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null})
+			var g := {"uid": neue_uid.call() if neue_uid.is_valid() else 0, "base": String(id), "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null}
+			if ist_waffe(g) and waffe() != null: zweite = g     # Jägerkind (28.12.): die zweite Waffe der Liste in den Platz „Zweitwaffe“
+			else: anlegen(g)
 
 ## Ein Held fuer das Spiel: erschaffen (BrsHeld.neu), benannt, ausgestattet, voll
 static func fuer_spiel(name_: String, v := "Mensch", hk := WANDERER, neue_uid: Callable = Callable()) -> BrsHeld:
