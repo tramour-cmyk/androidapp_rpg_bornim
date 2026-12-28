@@ -1050,7 +1050,7 @@ func _ortsklang(dt_ms: float) -> void:
 	if ruhig and t != _feuer_bei:
 		_feuer_bei = t
 		_feuer_weit = feuer_weit(_karte, t)
-	var feuer := _schleife("feuer", "crackle", ziel(_feuer_weit, FEUER_WEIT, FEUER_NAH, FEUER_MAX) * k, FEUER_MAX, dt_ms, FADE_MS)
+	var feuer := _schleife("feuer", "crackle", ziel(_feuer_weit, FEUER_WEIT, FEUER_NAH, FEUER_MAX) * k * _feuer_faktor(), FEUER_MAX, dt_ms, FADE_MS)
 	_fackeln(t, ruhig, k, dt_ms)     # 4.6
 	_becken(t, ruhig, dt_ms, k)
 	if lage != "STILL":
@@ -1071,6 +1071,8 @@ func _ortsklang(dt_ms: float) -> void:
 		_tropfen_ms = _ort_ms + TROPFEN_MS[0] + _zufall.randf_range(0.0, TROPFEN_MS[1])
 	if ortsart in ["OUTSIDE", "TAVERN"]:
 		_tierlaute(dt_ms, k)
+	else:
+		_schnurrt_beim_helden = false
 	_wildlaute(lage)
 	# Einzelklänge: Knarren im Holz der Häuser, ein Gast hustet (PlaceSound.events, gapMs 12–30 s)
 	if _ort_ms >= _ereignis_ms:
@@ -1080,6 +1082,15 @@ func _ortsklang(dt_ms: float) -> void:
 				effekt(e, EREIGNIS * k)
 				_letztes = e
 		_ereignis_ms = _ort_ms + 12000.0 + _zufall.randf_range(0.0, 18000.0)
+
+
+## Schnurrt die Katze beim Helden (Chef 28.12., 15:18: „schnurren nicht erkennbar“), tritt das Knistern ein wenig zurück; ein- und
+## ausgeblendet von _schleife. Zahlen in daten/klang/umgebung.json „schnurren“
+var _schnurrt_beim_helden := false
+func _schnurr_hoechst(im_schlaf: float) -> float:
+	return maxf(im_schlaf, float(umgebung.get("schnurren", {}).get("pegel_beim_helden", 0.0)))
+func _feuer_faktor() -> float:
+	return float(umgebung.get("schnurren", {}).get("feuer", 1.0)) if _schnurrt_beim_helden else 1.0
 
 
 ## 4.3 Irrlichter (Chef 10.12., 10:48): je Irrlicht seine Schleife (unheimlich oder kalt, im Wechsel), lauter zum Irrlicht hin,
@@ -1235,7 +1246,8 @@ const TIERLAUT := {
 	# 591: das fliehende Kaninchen huscht hoerbar durchs Gras (Schritt im Gras, hoch); Klopfen bleibt raus
 	"kaninchen": {"fressen": ["rabbit_munch", 0.2, 2500.0, 4000.0],
 		"held": [["step_grass", 0.7, 1.7], ["step_grass", 0.65, 1.9, 0.12], ["step_grass", 0.6, 1.8, 0.24], ["step_grass", 0.5, 2.0, 0.36]]},
-	# 28 (Chef 24.12., 12:23: Katzenlaute abgenommen): Schnurren als Schleife im Schlaf und beim Sitzen nahe am Helden,
+	# 28 (Chef 24.12., 12:23: Katzenlaute abgenommen): Schnurren als Schleife im Schlaf und beim Sitzen nahe am Helden (dort lauter,
+	# umgebung.json „schnurren“),
 	# Maunzen beim Aufwachen, seltenes Miauen im Wachen; Pegel hier in den Daten
 	"katze": {"schlaf": ["cat_purr", 0.28], "aufwachen": ["cat_wake", 0.32], "ruf": ["cat_meow", 0.35, 35000.0, 75000.0]},
 	# Hund (Auftrag 23, 24.12.): Bellen als seltener Ruf und bei Annäherung, Hecheln (180 Hz-HP) leise beim Stehen und nach Gehen,
@@ -1246,7 +1258,7 @@ const TIERLAUT := {
 		"ruf": ["dog_bark", 0.28, 45000.0, 90000.0],
 		"winseln": ["dog_whine", 0.18, 60000.0, 120000.0],
 		"knurren": ["dog_growl", 0.30, 12000.0, 26000.0, 8000.0],
-		"held": [["dog_bark", 0.45]]
+		"held": [["dog_bark", 0.45]], "bellt_ms": 750.0     # so lange klingt das Bellen: erst danach winselt er (28.12.)
 	},
 }
 var _tiere := {}                         # Tier (Knoten) -> {pause, nah, fressen_ms, ruf_ms, ...}
@@ -1270,8 +1282,16 @@ static func tier_pegel(d: float, hoechst: float) -> float:
 	return hoechst * t * t * (3.0 - 2.0 * t)
 
 
+## Hund oder Katze klagt, weil der Held dagegen läuft (Chef 28.12., 14:10): Laut und Pegel des Anlasses aus TIERLAUT; bellt der Hund
+## noch, weil der Held herankam, erst danach, sonst ginge das leise Winseln darin unter
+func tier_klagt(n: Node3D, anlass: String) -> void:
+	var l: Array = TIERLAUT[String(n.get("daten")["tier"])][anlass]
+	laut_bei(l[0], l[1], n.global_position, 1.0, float(_tiere.get(n, {}).get("bellt_ms", 0.0)) / 1000.0)
+
+
 func _tierlaute(dt_ms: float, k := -1.0) -> void:
 	var faktor: float = _ort_k if k < 0.0 else k
+	_schnurrt_beim_helden = false
 	if _held == null or not is_instance_valid(_held) or _held.get_parent() == null:
 		for alt_n in _tiere:
 			var sk_weg: String = String(_tiere[alt_n].get("schleife", ""))
@@ -1317,12 +1337,14 @@ func _tierlaute(dt_ms: float, k := -1.0) -> void:
 		if not sichtbar or faktor <= 0.0:
 			if art.has("schlaf") and _schleifen.has(sk_key):
 				var sl0: Array = art.schlaf
-				_schleife(sk_key, String(sl0[0]), 0.0, float(sl0[1]), dt_ms, FADE_MS)
+				_schleife(sk_key, String(sl0[0]), 0.0, _schnurr_hoechst(float(sl0[1])), dt_ms, FADE_MS)
 			continue
 		var d: float = Vector2(n.position.x - _held.position.x, n.position.z - _held.position.z).length() / 1.16     # Karte.TS
 		# 591: Huhn und Kaninchen fliehen schon vor der Nachbarkachel; der Laut kommt mit dem Losrennen (MapHen fled, HenSound)
 		var nah: bool = n.nah_am_held(n.kachel) or n.get("flucht") == true   # 603: Probetier ohne flucht (null)
-		if nah and not st.nah and art.has("held"):
+		st.bellt_ms = maxf(0.0, float(st.get("bellt_ms", 0.0)) - dt_ms)
+		if nah and not st.nah and art.has("held") and n.get("besuch") != true:     # kommt der Hund selbst zum Helden, bellt er nicht
+			st.bellt_ms = float(art.get("bellt_ms", 0.0))
 			for l in art.held:
 				var nach: float = float(l[3]) if l.size() > 3 else 0.0
 				if nach > 0.0: get_tree().create_timer(nach).timeout.connect(effekt.bind(l[0], tier_pegel(d, l[1]) * faktor, float(l[2])))
@@ -1343,9 +1365,13 @@ func _tierlaute(dt_ms: float, k := -1.0) -> void:
 				st.stehen_ms = _zufall.randf_range(art.stehen[2], art.stehen[3])
 		if art.has("schlaf"):
 			var sl: Array = art.schlaf
-			var schnurrt: bool = pause == "Schlafen" or (pause == "Sitzen" and nah)
-			var soll := tier_pegel(d, float(sl[1])) * faktor if schnurrt else 0.0
-			_schleife(sk_key, String(sl[0]), soll, float(sl[1]), dt_ms, FADE_MS)
+			var beim_helden: bool = nah and (pause == "Sitzen" or (pause == "Schlafen" and n.get("besuch") == true))
+			var laut := _schnurr_hoechst(float(sl[1]))
+			var soll := 0.0
+			if beim_helden: soll = tier_pegel(d, laut) * faktor
+			elif pause == "Schlafen": soll = tier_pegel(d, float(sl[1])) * faktor
+			_schnurrt_beim_helden = _schnurrt_beim_helden or beim_helden
+			_schleife(sk_key, String(sl[0]), soll, laut, dt_ms, FADE_MS)
 		if art.has("nach_gehen") and st.unterwegs and not unterwegs_jetzt:
 			var ng: Array = art.nach_gehen
 			var ng_nach: float = float(ng[2]) if ng.size() > 2 else 0.0

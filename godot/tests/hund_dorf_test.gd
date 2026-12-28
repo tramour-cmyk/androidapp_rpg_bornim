@@ -132,6 +132,38 @@ func _lauf() -> void:
 	var fehlende_zustaende := CLIPS_SOLL.filter(func(c): return not zustaende.has(c))
 	pruefe(fehlende_zustaende.is_empty(), "alle 9 Zustaende durchlaufen (fehlend: %s)" % [fehlende_zustaende])
 
+	# Chef 28.12., 14:10 („eckige Bade … die gleiche Frage stellt sich natürlich dann beim Hund“): er geht, wohin er schaut, biegt im
+	# Bogen ab und hält nicht an jeder Kachel; Maß ist die Katze (katze_gasthaus_test)
+	var grad_max := float(verh.get("laufrichtung_max_grad", 20.0))
+	var schraeg := 0.0
+	var knick := 0.0
+	var richtung := INF
+	var halte := 0
+	held.position = k.kachel_pos(Vector2i(2, 24))
+	var fein := 1.0 / 30.0
+	for _i in int(180.0 / fein):
+		vorher = h.position
+		h._process(fein)
+		var gang_m: Vector3 = h.position - vorher
+		if Vector2(gang_m.x, gang_m.z).length() < 0.001:
+			if richtung != INF: halte += 1
+			richtung = INF
+			continue
+		var r := atan2(gang_m.x, gang_m.z)
+		schraeg = maxf(schraeg, absf(rad_to_deg(angle_difference(r, h.rotation.y))))
+		if richtung != INF: knick = maxf(knick, absf(rad_to_deg(angle_difference(richtung, r))))
+		richtung = r
+	pruefe(schraeg <= grad_max, "geht, wohin er schaut: Laufrichtung höchstens %.0f Grad neben dem Blick (%.0f Grad)" % [grad_max, schraeg])
+	pruefe(knick <= grad_max, "biegt im Bogen ab: Laufrichtung springt je Bild höchstens %.0f Grad (%.0f Grad)" % [grad_max, knick])
+	pruefe(halte <= plaetze.size() * 3, "läuft in einem Zug zum Platz, ohne Halt an jeder Kachel (%d Halte in 180 s)" % halte)
+
+	if h.anim != null:
+		var falsch := {}
+		for _i in int(90.0 / fein):
+			h._process(fein)
+			if h.ziel.x < 0 and h.pause != "Gehen" and absf(h.anim.get_playing_speed() - 1.0) > 0.01: falsch[h.pause] = h.anim.get_playing_speed()
+		pruefe(falsch.is_empty(), "ruht in seinem eigenen Tempo %s" % falsch)
+
 	print("HUNDDORF %s (%s), %d Fehler" % ["gut" if fehler == 0 else "FALSCH", "mit Kaufmodell" if hat_kauf else "Fallback", fehler])
 	welt.queue_free()
 	await process_frame
