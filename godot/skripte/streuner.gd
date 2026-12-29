@@ -190,16 +190,54 @@ func _ready() -> void:
 	lauf_yaw = gedreht
 	rotation.y = gedreht
 
-## Am Rand der Sicht ein- und ausblenden, je Bild um [anteil]: das Raster, mit dem im Kampf die Toten verschwinden (toon.gdshader „weg“)
+## Am Rand der Sicht ein- und ausblenden, je Bild um [anteil]; nur solange es blendet, trägt die Figur den durchscheinenden Stoff
 func blende(fort: bool, anteil: float) -> void:
 	schwund = move_toward(schwund, 1.0 if fort else 0.0, anteil) if visible else 1.0
 	if figur == null or not visible or schwund == _schwund_bild: return
 	_schwund_bild = schwund
-	for m: ShaderMaterial in figur.mats: m.set_shader_parameter("weg", schwund)
+	if schwund > 0.0 and _weich.is_empty(): _weich_baue()
+	for w in _weich:
+		(w[0] as MeshInstance3D).set_surface_override_material(w[1], w[3] if schwund > 0.0 else w[2])
+		(w[4] as ShaderMaterial).set_shader_parameter("weg", schwund)
 	var sch := figur.get_node_or_null("Bodenschatten") as MeshInstance3D
 	if sch == null or not sch.material_override is ShaderMaterial: return
 	if not sch.has_meta("dichte"): sch.set_meta("dichte", (sch.material_override as ShaderMaterial).get_shader_parameter("dichte"))
 	(sch.material_override as ShaderMaterial).set_shader_parameter("dichte", float(sch.get_meta("dichte")) * (1.0 - schwund))
+
+var _weich: Array = []            # je Fläche: Netz, Nummer, eigener Stoff, durchscheinender Stoff, dessen Farbdurchgang
+static var _weich_shader: Array[Shader] = []
+static var _weich_geladen := {}   # Arten, deren durchscheinender Stoff schon einmal gezeichnet ist
+
+## einmal je Art ein Bild lang gleich nach dem Bau, sonst ruckelt das erste Ausblenden (am Rechner 0,8 s)
+func _weich_vorladen() -> void:
+	if _weich_geladen.has(art): return
+	_weich_geladen[art] = true
+	_weich_baue()
+	for w in _weich: (w[0] as MeshInstance3D).set_surface_override_material(w[1], w[3])
+	get_tree().process_frame.connect(func() -> void:
+		if _schwund_bild == 0.0:
+			for w in _weich: (w[0] as MeshInstance3D).set_surface_override_material(w[1], w[2]), CONNECT_ONE_SHOT)
+
+## wie die Durchsicht des Laubs (gebiet.gd durch_shaders): nach der Tusche erst nur die Tiefe, dann halbdurchsichtig die vorderste Lage
+func _weich_baue() -> void:
+	if _weich_shader.is_empty():
+		for art: String in ["depth_draw_always, unshaded,\n#define SCHWUND\n#define TIEFE\n", "depth_draw_never,\n#define SCHWUND\n"]:
+			var sh := Shader.new()
+			sh.code = (load("res://kampf/toon.gdshader") as Shader).code.replace("render_mode cull_disabled,", "render_mode cull_disabled, " + art)
+			_weich_shader.append(sh)
+	for mi: MeshInstance3D in figur.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null: continue
+		for i in mi.mesh.get_surface_count():
+			var m := mi.get_surface_override_material(i) as ShaderMaterial
+			if m == null or not m in figur.mats: continue
+			var lagen: Array[ShaderMaterial] = []
+			for k in _weich_shader.size():
+				var d := m.duplicate() as ShaderMaterial
+				d.shader = _weich_shader[k]
+				d.render_priority = k + 1
+				lagen.append(d)
+			lagen[0].next_pass = lagen[1]
+			_weich.append([mi, i, m, lagen[0], lagen[1]])
 
 ## die Figur des Kampforts dazu (Begleiter erst später, herde.gd _baue_weiter)
 func _baue() -> void:
@@ -214,6 +252,7 @@ func _baue() -> void:
 	figur.rotation.y = 0.0     # die Figur blickt nach +z; gedreht wird dieser Knoten
 	if String(karte.daten.get("art", "")) == "CAVE": Hoehlenlicht.figur_grenze(figur)
 	figur.set_process(true)
+	_weich_vorladen()
 
 # Kampfort-Ersatz fuer figur.gd ausserhalb des Kampfs: Groesse wie im Kampf, kein Zittern
 # 1007 (Tom 977): die Uhr blieb bei 0, figur._ruhebewegung wartete ewig, kein Monster der Karte zeigte im Stehen eine Ruhegeste.

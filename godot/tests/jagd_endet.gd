@@ -223,6 +223,20 @@ func _rudel_schaut(wo: String, hp: Vector2i, von: Vector2i, heim: Vector2i) -> v
 			eng = minf(eng, b.luft_zu(b.ort, b.gedreht, m - d * float(k["hinten"]), m + d * float(k["vorn"]), float(k["breit"])))
 	pruefe(eng > -0.05, "%s: auf dem Heimweg läuft er durch keinen der Seinen (engste Stelle %.2f m)" % [wo, eng])
 
+## wie weit die Flächen einer Figur im Bild ausgeblendet sind, jeder Wert einmal; 9: im Raster der Toten, das zerfällt sichtbar in Punkte
+func _fort_anteile(f: Streuner) -> Array:
+	var r := []
+	for mi: MeshInstance3D in f.figur.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			var m := mi.get_surface_override_material(i) as ShaderMaterial
+			if m == null: continue
+			var farbe := m.next_pass as ShaderMaterial
+			var x := 0.0
+			if farbe != null: x = float(farbe.get_shader_parameter("weg"))
+			elif m.get_shader_parameter("weg") != null and float(m.get_shader_parameter("weg")) > 0.0: x = 9.0
+			if not r.has(x): r.append(x)
+	return r
+
 ## Am Rand der Sicht: kein Tier ist im selben Augenblick weg, in dem es aus der Sicht tritt; das Rudel verschwindet zusammen. Wen der
 ## Spieler noch nicht gesehen hat, den zeigt auch ein Gefährte in Sicht nicht
 func _verschwindet() -> void:
@@ -244,7 +258,7 @@ func _verschwindet() -> void:
 			if n.zeigt(alle[k].kachel): zuletzt[k] = h.jetzt
 			if alle[k].visible:
 				fort[k] = -1
-				if alle[k].figur != null: stufen[k][snappedf(alle[k].figur.mats[0].get_shader_parameter("weg") if alle[k].figur.mats[0].get_shader_parameter("weg") != null else 0.0, 0.01)] = true
+				for x in _fort_anteile(alle[k]): stufen[k][snappedf(x, 0.01)] = true
 			elif fort[k] < 0: fort[k] = h.jetzt
 		if not fort.has(-1): break
 	var rest := range(alle.size()).map(func(k): return fort[k] - zuletzt[k])
@@ -262,7 +276,7 @@ func _verschwindet() -> void:
 	await process_frame
 	var erst: float = s.schwund
 	for i in 30: await process_frame
-	pruefe(s.visible and erst > 0.5 and s.schwund == 0.0 and s.figur.mats[0].get_shader_parameter("weg") == 0.0, "Rand der Sicht: taucht er auf, blendet er ein (%.2f, dann %.2f)" % [erst, s.schwund])
+	pruefe(s.visible and erst > 0.5 and _fort_anteile(s) == [0.0], "Rand der Sicht: taucht er auf, blendet er ein (%.2f, dann %.2f)" % [erst, s.schwund])
 	# neu im Nebel, ein Begleiter in Sicht: der Anführer bleibt verborgen
 	spiel.set_process(false)
 	var neu := jaeger("goblin", Vector2i(10, 21), Vector2i(10, 21), 2)
