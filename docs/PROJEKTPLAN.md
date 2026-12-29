@@ -301,7 +301,7 @@ Vom Chef heute entschieden und oben im Abschnitt eingetragen: Entscheidungsmatri
   - **In Arbeit:** Bodenschein von Laternen und Fenstern im Handy-Renderer (`claude/stuttgart-bodenschein`), Wandfackel anzünden trifft den Kopf (`claude/bello-wandfackel-treffen`), je Abnahme durch den Chef.
   - **Testbuild 335:** Bauserver jetzt ganz grün (52495470214, Teil 2 war ein Messwackler).
   - **Zurückgestellt (Bello):** `gleich_takten` vertauscht in Kampfschritten einzelne Schlüssel, im Mittel höchstens 2,3 cm Unterschied. Auf dem Handy nicht zu sehen, Gang ist abgenommen. Nur die Fehlermeldung ist behoben (`claude/stuttgart-takt-kegel`).
-  - **Schild bei einhändiger Zweitwaffe:** Regelfrage beim Chef, gebaut auf `claude/bello-schild-zweitwaffe`.
+  - **Schild bei einhändiger Zweitwaffe** (454514350, 29.12., 12:49): Der Schild schützt weiter, solange die gezogene Waffe mit einer Hand geführt wird, auch der Schildwall. Wird auf `claude/bello-schild-zweitwaffe` fertiggestellt.
   - **Wandfackeln, dunkler Halter** (454514341, Nachtrag zu 454514333).
   - **Wurfmesser im Kampf** (454514342): nur das Bild. Offen: Schaden, Preis und Texte, je eigene Frage.
 - **Testbuild 335 freigegeben (Chef im Chat, 29.12., 09:34: „Ja, bau Testbuild 335, sobald der Umhang drin ist“):** Mischung 18 (Schleichen, Spinnennetz, Höhleneingang) und Umhang. Prüfliste bei Stuttgart, jede Lage vorher gespielt. Wurfmesser, Glückskind, Kettenhemd und Lager Krogg folgen später.
