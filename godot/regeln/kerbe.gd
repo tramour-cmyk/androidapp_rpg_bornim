@@ -1910,7 +1910,7 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 		faktor *= _f("offen_faktor")
 	var wt = t.weapon()
 	var tw := BrsKampf.waffe_held(t.b, wt if wt != null else t.hero.main, t.zweite())
-	var abw: Array = BrsKampf.held_abwehr(t.b, String(g.b.get("art", "nah")), tw, not t.drawn)
+	var abw: Array = BrsKampf.held_abwehr(t.b, String(g.b.get("art", "nah")), tw, t.schild_in_hand())
 	bonus += _zustand_treffer(g)
 	bonus += m.groesse_bonus(g, t)     # Größe beim Treffen (Chef 10.12., 07:38)
 	var chance: float = m.deckung_chance(g, t, Brs.trefferchance(float(g.b.angriff), float(abw[1]), bonus))     # (7) Teil A
@@ -1956,7 +1956,7 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 		var sch := Brs.schaden_roh(float(g.b.schaden), float(g.b.angriff), float(int(g.b.stufe) - int(t.b.stufe)), zg, 1.0, zs) * faktor * anteil
 		sch *= m._gegenwirkung_schaden(g, t)     # 870.5 wie alt: rasend, Blutflügler gegen Blutende
 		sch *= m._schaden_faktor(g)     # wie alt (Mars._strike): Schwächung als Faktor
-		var n: int = m.steinhaut_schaden(t, int(Brs.endschaden(sch, BrsKampf.held_abzug(t.b, not t.drawn) + t.schutz)))     # 2.3c: Steinhaut
+		var n: int = m.steinhaut_schaden(t, int(Brs.endschaden(sch, BrsKampf.held_abzug(t.b, t.schild_in_hand()) + t.schutz)))     # 2.3c: Steinhaut
 		m._hurt(t, n, g.id, m.treffer_zeile(g, t, n), info, true)
 		# Sonderregel beim Treffer wie alt (Mars._foe_wounds): Gift, Blendung, Blutung, Lähmung; der Überfall betäubt nach Regel 4 (gegner_zug)
 		if m.statuses and m.outcome == "ONGOING" and t.standing() and g.monster != null and str(g.monster.get("special", "")) != "SURPRISE_ATTACK":

@@ -55,6 +55,18 @@ func _lauf() -> void:
 		Testmodus.lage_probe({"probe": g})   # Rest wieder wie vorgegeben
 		pruefe(Testmodus.probe_tasche == "zwei" and Testmodus.probe_zug == "" and not Testmodus.probe_ausweichen and Testmodus.probe_waffe == "*", "Vorgaben nicht zurück")
 		Testmodus.eroeffnung = "NORMAL"
+		# Wurfmesser (Fund 29.12.): als Haupt- und als zweite Waffe über die Lage, so wie der Testheld sie im Kampf führt
+		for fall: Array in [["throwing_knife", "longsword"], ["longsword", "throwing_knife"], ["shortbow", ""]]:
+			var lw := {"probe": g, "held": "test", "herkunft": "Wachsoldat", "waffe": fall[0], "zweite": fall[1]}
+			pruefe(Testmodus.lage_fehler(lw).is_empty(), "Lage mit zweiter Waffe abgelehnt: %s" % [Testmodus.lage_fehler(lw)])
+			Testmodus.lage_probe(lw)
+			var hz: BrsHeld = Testmodus.probe_aufbau("Wachsoldat", 1)["held"]
+			var bz: Dictionary = load("res://kampf/aufruf.gd").blatt(hz, hz.zweite)
+			pruefe(String(bz.main.id) == fall[0] and (String(bz.second.id) if bz.second != null else "") == fall[1], "im Kampf %s und %s" % [bz.main, bz.second])
+		pruefe(not Testmodus.lage_fehler({"probe": g, "zweite": "shield"}).is_empty(), "Schild als zweite Waffe nicht erkannt")
+		Testmodus.lage_probe({"probe": g})
+		var hj: BrsHeld = Testmodus.probe_aufbau("Jägerkind", 1)["held"]
+		pruefe(Testmodus.probe_zweite == "*" and hj.zweite != null and String(hj.zweite["base"]) == "throwing_knife", "Vorgabe: zweite Waffe der Herkunft bleibt")
 		# 964 (Fund t284.5): Zauberlehrling im Kettenhemd über die Lage; Metall sperrt dann Evokation, Illusion, Beschwörung
 		var lr := {"probe": g, "held": "test", "herkunft": "Zauberlehrling", "ruestung": "chain_shirt"}
 		pruefe(Testmodus.lage_fehler(lr).is_empty(), "Lage mit ruestung abgelehnt: %s" % [Testmodus.lage_fehler(lr)])

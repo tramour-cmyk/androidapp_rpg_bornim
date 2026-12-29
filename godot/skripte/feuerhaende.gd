@@ -243,7 +243,7 @@ func _process_modification_with_delta(delta: float) -> void:
 			_richte(sk, _b["upperarm_r"], _b["lowerarm_r"], ober, e)
 			_richte(sk, _b["lowerarm_r"], _b["hand_r"], unter, e)
 			_stock(sk, unter)
-		"zuenden":
+		"zuenden" when feuer.is_finite():   # INF: die eigene Flamme führt fackelarm.gd
 			var kopf: Vector3 = sk.global_transform.affine_inverse() * feuer
 			var ab := sk.get_bone_global_pose(_b["upperarm_l"]).origin - kopf
 			_greife(sk, "l", kopf + ab.normalized() * _zahl("zuenden_hand_m", 0.1) / sk.global_basis.get_scale().x, -oben - quer * _zahl("zuenden_ellbogen_quer", 0.4), e)

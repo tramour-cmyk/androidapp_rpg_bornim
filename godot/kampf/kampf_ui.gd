@@ -1162,6 +1162,21 @@ func _spot_name(s: Vector2i) -> String:
 	return t("vorn", "front") if s.x == Mars.FRONT else t("hinten", "back")
 
 
+## Fund 29.12. (leere Hand nach dem letzten Wurfmesser): die andere Waffe ist zu sehen, sobald er am Zug ist, nicht erst mit der
+## nächsten Meldung. waffe_ziehen richtet sie in der Ruhelage aus; von der Haltung davor blendet er in die neue, sonst spränge er
+func _waffe_nachziehen(fig: Figur, an: bool) -> void:
+	if fig.gezogen == an or fig.fighter.hero == null:
+		return
+	var a: AnimationPlayer = fig.anim
+	var davor := String(a.current_animation) if a != null else ""
+	var bei := a.current_animation_position if davor != "" else 0.0
+	fig.waffe_ziehen(an)
+	if davor != "":
+		a.play(davor, 0.0)
+		a.seek(bei, true)
+		fig._idle()
+
+
 func _build_orders() -> void:
 	# 532: Bericht und Befehle zusammen, so hoch wie jetzt; die Tasche nimmt beides ein, damit der Kasten (und die Kamera) nicht springt
 	var ganz_h: float = (log_box.size.y + orders.get_parent().get_theme_constant("separation") if log_box.visible else 0.0) + orders.size.y
@@ -1248,6 +1263,8 @@ func _build_orders() -> void:
 		return
 	if not matt and f.side == "PARTY":
 		m.leere_ablegen(f)     # die letzte Wurfwaffe ist geworfen: die Wahl gilt schon der anderen Waffe
+		if k.figures.has(f.id):
+			_waffe_nachziehen(k.figures[f.id], f.drawn)
 	var back := _button(t("Zurück", "Back"), true, func(): _set_pick("main"))
 	match "main" if matt else pick:
 		"main":

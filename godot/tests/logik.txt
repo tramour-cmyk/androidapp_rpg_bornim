@@ -226,6 +226,7 @@ kerbe_regeln
 elf_grabhund
 zweite_waffe
 wurfmesser
+schild_zweitwaffe
 wurfmesser_bild
 reichweite_hand
 ebene_faden_2188
