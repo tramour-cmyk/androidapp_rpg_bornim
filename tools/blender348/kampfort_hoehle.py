@@ -34,6 +34,12 @@ os.makedirs(OUT, exist_ok=True)
 TEX = os.path.join(OUT, 'tex')
 SPOT = os.environ.get('SPOT', 'halle')
 assert SPOT in ('eingang', 'gang', 'halle', 'teich', 'lager'), SPOT
+if SPOT == 'lager':
+    import sys as _sys
+    _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import kampfort_hoehle_lager
+    kampfort_hoehle_lager.build_lager(OUT)
+    raise SystemExit(0)
 rnd = random.Random({'eingang': 1, 'gang': 2, 'halle': 3, 'teich': 4, 'lager': 5}[SPOT] * 507)
 
 D0 = 15.0

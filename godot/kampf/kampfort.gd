@@ -2204,7 +2204,17 @@ func spieler_dran() -> bool:
 	return not busy and not playing and beats.is_empty() and not verhuellt and not ring_open
 
 
+var _dreh_grenze_fuer := ""
+var _dreh_grenze := 0.0
+
 func kamera_drehen(grad: float) -> void:
+	if ort == "hoehle":
+		if _dreh_grenze_fuer != platz:
+			_dreh_grenze_fuer = platz
+			_dreh_grenze = float(Hoehlenlicht.daten().get("orte", {}).get(platz, {}).get("dreh_max_grad", 0.0))
+		if _dreh_grenze > 0.0:
+			dreh_spieler = clampf(dreh_spieler + grad, -_dreh_grenze, _dreh_grenze)
+			return
 	dreh_spieler = wrapf(dreh_spieler + grad, -180.0, 180.0)
 
 
