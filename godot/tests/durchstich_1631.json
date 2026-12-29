@@ -119,15 +119,15 @@
 	},
 	"L_garrick": {
 		"Ruhe_Greifen": {
-			"durch": 28,
+			"durch": 14,
 			"zug": 24
 		},
 		"Ruhe_Trinken": {
-			"durch": 27,
+			"durch": 14,
 			"zug": 26
 		},
 		"Stehen": {
-			"durch": 27,
+			"durch": 13,
 			"zug": 17
 		},
 		"Stehen_2": {
