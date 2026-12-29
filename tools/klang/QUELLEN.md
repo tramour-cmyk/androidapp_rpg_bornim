@@ -402,12 +402,13 @@ Chef 28.12.2026, Entscheidung C: Flügelschlag und Krächzen beim Auffliegen, da
 | `crow_far_2` | 3465 „Carrion Crow #5“, 2,13–3,45 und 3,49–4,24 s, zwei Rufe auf gleiche Lautheit | Le tiroir du fond, BigSoundBank | CC0 (geprüft 28.12.2026) | https://bigsoundbank.com/carrion-crow-5-s3465.html |
 | `crow_far_3` | 0956 „Crows #2“, 0,06–1,95 s, zwei Krähen, drei Rufe | Joseph Sardin, BigSoundBank | CC0 (geprüft 28.12.2026) | https://bigsoundbank.com/crows-2-s0956.html |
 
-## Netztreffer der Riesenspinne (29.12., `tools/klang/netz.py`, Abnahme durch den Chef steht aus: `netz_treffer_1–3`)
+## Netz der Riesenspinne (29.12., `tools/klang/netz.py`, Abnahme durch den Chef steht aus: `netz_wurf_1–3`, `netz_treffer_1–3`)
 
-Keine neue Aufnahme, nur gemischt aus Klängen, die schon im Spiel sind (alle CC0, Lizenz bei der jeweiligen Zeile oben); Raumfassungen mit `tools/klang/raum.py netz_treffer`.
+Keine neue Aufnahme, nur gemischt aus Klängen, die schon im Spiel sind (alle CC0, Lizenz bei der jeweiligen Zeile oben); Raumfassungen mit `tools/klang/raum.py netz_`.
 
 | Klang im Spiel | Teile | Urheber, Paket | Quelle |
 |---|---|---|---|
+| `netz_wurf_1–3` | `wipe_3` (1104 „Synthetic coat rubbed“), tiefer, weich an- und abschwellend | Joseph Sardin, BigSoundBank | https://bigsoundbank.com/synthetic-coat-rubbed-s1104.html |
 | `netz_treffer_1–3` | Aufschlag `loot_2` (dropLeather), Fasern `step_tallgrass_1–3` (1843), Zuziehen `wipe_3` (1104 „Synthetic coat rubbed“), jeweils tiefer gestimmt | Kenney, RPG Audio; Joseph Sardin, BigSoundBank | https://kenney.nl/assets/rpg-audio , https://bigsoundbank.com/running-in-the-tall-grass-s1843.html , https://bigsoundbank.com/synthetic-coat-rubbed-s1104.html |
 
 ## Eigene Klänge (Synthese, keine fremde Aufnahme)
