@@ -623,7 +623,12 @@ func kampf(e: Dictionary, mars, treffer_ms := -1) -> void:
 							_bald(0, func(): zustand_klang("STUN", "tick"))
 			"GATHER": _bald(0, func(): effekt(_fx_klang("ENEMY_HEAL")))
 			"VENOM": _bald(0, func(): effekt("poison"))
-			"WEB": _bald(0, func(): effekt("throw"))
+			"WEB":     # Testbuild 334 (stumm beim Treffer, beim Wurf zerbrach Glas): das Netz verlässt die Spinne, dann haftet es
+				var flug: float = load("res://kampf/netz_fx.gd").arrives_ms()
+				for nk: Array in [["netz_wurf", treffer_ms - int(flug)], ["netz_treffer", treffer_ms]]:
+					var nt: Dictionary = kampftabelle.get(nk[0], {})
+					if not nt.is_empty():
+						_bald(nk[1], func(): effekt(String(nt["klang"]), float(nt["pegel"]), float(nt["tempo"])))
 			"THROW":     # 1222: das Rauchbündel fliegt hörbar los (die Flaschen klingen mit dem Treffer, 935)
 				if e.spell == "BOMB_SMOKE":
 					_bald(0, func(): effekt("throw"))
