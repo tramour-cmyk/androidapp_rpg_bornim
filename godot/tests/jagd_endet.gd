@@ -2,9 +2,10 @@ extends SceneTree
 # Garrick, Chef 29.12.: „hinterhergelaufen und dann haben sie einfach umgedreht … für den Spieler nicht nachvollziehbar“. Ohne Bild, im
 # Flüsterwald: rennt der Held ans Feuer, folgt der Jäger bis an den Rand des Schutzkreises und Garrick wehrt ihn dort ab, kein Kampf im
 # Kreis; geht der Held vorher wieder hinaus, geht die Jagd weiter. Entkommt er weit weg, bleibt das Tier stehen, sieht ihm mit seinem
-# Rudel nach, gibt Laut und geht dann heim. Aufruf: im Ordner godot mit --fixed-fps 30 -s res://tests/jagd_endet.gd; maßgeblich ist JAGDENDET.
+# Rudel nach, gibt Laut und geht dann heim. Ebenso an Morwens Feuer im Tiefen Wald; Hineinlaufen am Feuer ist kein Kampf, der
+# Aktionsknopf schon; bei zwei Verfolgern steht der Text einmal da. Aufruf: im Ordner godot mit --fixed-fps 30 -s res://tests/jagd_endet.gd; maßgeblich ist JAGDENDET.
 
-const FEUER := Vector2i(10, 9)
+var FEUER := Vector2i(10, 9)
 var fehler := 0
 var spiel
 var h: Herde
@@ -37,6 +38,18 @@ func _lauf() -> void:
 		_wieder_hinaus(art)
 		_weit_weg(art)
 	_kreis_ohne_text()
+	_am_rand("Garrick")
+	await _text_einmal()
+	spiel.betrete("deep_forest", Vector2i(21, 20), "DOWN")
+	for i in 5: await process_frame
+	while spiel.ui.spricht(): spiel.ui.weiter()
+	h = spiel.herde
+	h.kampf.disconnect(spiel._kampf_auf_karte)
+	h.kampf.connect(func(m, _e, _w): angriffe.append(m))
+	h.abgewehrt.connect(func(_z, wo): abwehr.append(wo))
+	spiel.set_process(false)
+	FEUER = Vector2i(21, 21)
+	_am_rand("Morwen")
 	print("JAGDENDET %d Fehler" % fehler)
 	quit(1 if fehler else 0)
 
@@ -81,13 +94,11 @@ func _ans_feuer(art: String) -> void:
 	held(Vector2i(10, 10))
 	var wo := fern(9)
 	var s := jaeger(art, wo, wo)
-	var am_rand := false
 	var t := 0.0
 	while t < 14.0 and s.jagt:
 		h.schritt(0.05); t += 0.05
-		if s.jagt and feld(s.kachel) == 5: am_rand = true
 	print("%s: Ende nach %.1f s auf %s, %d Felder vom Feuer" % [art, t, s.kachel, feld(s.kachel)])
-	pruefe(not s.jagt and s.heimweg and abwehr.size() == 1 and feld(s.kachel) == 5, "%s folgt bis an den Rand des Schutzkreises, dort Abwehr (%d mal)" % [art, abwehr.size()])
+	pruefe(not s.jagt and s.heimweg and abwehr.size() == 1 and feld(s.kachel) == 4 + int(BrsHeld.welt()["verfolgen"]["rand_felder"]), "%s folgt bis an den Rand des Schutzkreises, dort Abwehr (%d mal)" % [art, abwehr.size()])
 	pruefe(angriffe.is_empty(), "%s: kein Kampf im Schutzkreis" % art)
 	# kommt er nicht hin, endet es mit der Zeit, sichtbar
 	s = jaeger(art, wo, wo)
@@ -138,6 +149,52 @@ func _weit_weg(art: String) -> void:
 	pruefe(not zeichen, "%s: kein rotes Zeichen, die Jagd ist vorbei" % art)
 	for i in 160: h.schritt(0.05)
 	pruefe(absi(s.kachel.x - s.heim.x) + absi(s.kachel.y - s.heim.y) <= 1, "%s geht danach heim" % art)
+
+## Zwei Verfolger, der Held steht am Rand des Kreises und läuft in den ersten hinein: kein Kampf, beide werden abgewehrt; mit dem
+## Aktionsknopf greift er an
+func _am_rand(wer: String) -> void:
+	var paar := []
+	for y in spiel.karte.hoehe:
+		for x in spiel.karte.breite:
+			var p := Vector2i(x, y)
+			if feld(p) != 4 or not spiel.karte.begehbar(p): continue
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				held(p)
+				if paar.is_empty() and feld(p + d) == 5 and h.sicher(p + d).is_empty() and spiel.karte.begehbar(p + d) and spiel.karte.ausgang(p + d).is_empty(): paar = [p, p + d]
+	pruefe(not paar.is_empty(), "%s: Platz am Rand des Kreises" % wer)
+	if paar.is_empty(): return
+	held(paar[0])
+	var s := jaeger("goblin", paar[1], paar[1])
+	var zweiter := Vector2i(-1, -1)
+	for y in range(-4, 5):
+		for x in range(-4, 5):
+			var q: Vector2i = paar[1] + Vector2i(x, y)
+			if absi(x) + absi(y) in [2, 3] and h.frei(q): zweiter = q
+	var d := {"art": "wolf", "kachel": zweiter, "heim": zweiter, "blick": Vector2i(-1, 0), "nr": 2, "jagt": true, "begleiter": 0}
+	Herde.bestand[spiel.karte.id].append(d)
+	var s2: Streuner = h._zeige(d)
+	h._baue_alle()
+	s2.naechst_ms = h.jetzt
+	s.naechst_ms = h.jetzt + 1000
+	spiel.held.position = s.position + Vector3(0.3, 0, 0)     # mitten hinein, gezählt wird er noch im Kreis
+	for i in 10: h.schritt(0.05)
+	pruefe(s.jagt and angriffe.is_empty(), "%s: Hineinlaufen in den Jäger am Feuer ist kein Kampf %s" % [wer, angriffe])
+	held(paar[0])
+	h.greife_an(s)
+	pruefe(angriffe == ["goblin"], "%s: der bewusste Angriff bleibt %s" % [wer, angriffe])
+	angriffe.clear()
+	for i in 240: h.schritt(0.05)
+	pruefe(abwehr.size() == 2 and not s.jagt and not s2.jagt and angriffe.is_empty(), "%s: beide Verfolger abgewehrt (%d), kein Kampf %s" % [wer, abwehr.size(), angriffe])
+
+## zwei Tiere kurz nacheinander: derselbe Satz beginnt nicht von vorn
+func _text_einmal() -> void:
+	var satz: String = Sprache.t(h.sicher(FEUER)["text"])
+	h.gemeldet.emit(satz)
+	for i in 3: await process_frame
+	var bis: int = spiel.ui.notiz_bis
+	OS.delay_msec(50)
+	h.gemeldet.emit(satz)
+	pruefe(spiel.ui.zeigt_kurz(satz) and spiel.ui.notiz_bis == bis, "der Satz am Feuer steht einmal da und beginnt nicht neu")
 
 ## Schutzorte, an denen niemand etwas sagt (kein Text): wie bisher keine Verfolgung bis an den Rand
 func _kreis_ohne_text() -> void:

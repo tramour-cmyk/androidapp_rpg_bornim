@@ -313,7 +313,8 @@ func spricht() -> bool: return textfeld.visible
 # so lange wie werte.json „anzeige“ „meldung_ms“, umgebrochen „meldung_lang_ms“, „meldung_abstand_dp“ unter der Leiste
 var notiz_feld: PanelContainer
 var notiz_bis := 0
-func kurz(t: String) -> void:
+## [steht_ms] > 0: so lange statt der üblichen Zeit (Hinweis zu den Ausrufezeichen, spiel.gd schleichen_um)
+func kurz(t: String, steht_ms := 0) -> void:
 	if notiz_feld == null:
 		notiz_feld = PanelContainer.new()
 		var k := Stil.kasten(Color.BLACK, Stil.RIM, 1.0)
@@ -354,9 +355,13 @@ func kurz(t: String) -> void:
 	else:
 		notiz_feld.visible = false
 		get_tree().process_frame.connect(lege, CONNECT_ONE_SHOT)
-	var dauer := int(anzeige["meldung_ms" if passt else "meldung_lang_ms"])
+	var dauer := steht_ms if steht_ms > 0 else int(anzeige["meldung_ms" if passt else "meldung_lang_ms"])
 	notiz_bis = Time.get_ticks_msec() + dauer
 	get_tree().create_timer(dauer / 1000.0 + 0.05).timeout.connect(func(): if Time.get_ticks_msec() >= notiz_bis and notiz_feld: notiz_feld.visible = false)
+
+## steht gerade die kurze Meldung [t] da?
+func zeigt_kurz(t: String) -> bool:
+	return notiz_feld != null and notiz_feld.visible and (notiz_feld.get_child(0) as Label).text == t
 
 # ---------------------------------------------------------------- Wahlfeld (390, RestScreen): Titel gold, Zeilen darunter,
 # je Wahl ein Knopf und darunter matt, was sie tut oder warum nicht; unten „Weiter“

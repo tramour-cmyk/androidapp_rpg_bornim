@@ -176,6 +176,19 @@ func reichweite(geduckt := false) -> int:
 	if spiel.held.laeuft and spiel.held.geht(): r += Streuner.RUN_NOISE               # Stamina.RUN_NOISE
 	return r
 
+## Im Schein einer angezündeten Wandfackel fällt der Held weiter auf, geduckt wie aufrecht, auch wer Nachtsicht hat, auch im Rudel (Chef
+## 29.12., 16:21). Bosse sehen ihn wie bisher
+func _im_schein(s: Streuner) -> bool:
+	return not Schleichen.wachsam(s.art) and Wandfackeln.im_schein(karte, spiel.held.position)
+
+## So weit (Felder) sieht [s] den aufrechten Helden; im Schein aufgerundet, sonst merkte man ihn erst ab vier Feldern. Nie weiter, als
+## er in der Jagd noch folgt: er gäbe sie sofort wieder auf
+func sieht_weit(s: Streuner) -> int:
+	var r := 2 if s.temper() == "LAUERER" else reichweite()
+	return mini(ceili(r * float(Schleichen.werte()["schein"])), maxi(r, FOLGT)) if _im_schein(s) else r
+
+const FOLGT := 7     # Kacheln: weiter weg gibt er die Jagd auf
+
 ## der Held ist den Monstern dieser Karte weit überlegen: sie meiden ihn
 func _stark() -> bool: return spiel.held_werte().stufe >= int(karte.daten.get("stufe", 1)) + 5
 
@@ -187,6 +200,8 @@ func schritt(dt: float) -> void:
 	var stark := _stark()
 	var am_schutz := sicher(h)
 	var hp: Vector3 = spiel.held.position
+	# Am bewachten Feuer beginnt ein jagendes Tier keinen Kampf, auch nicht, wenn der Held hineinläuft; der Aktionsknopf bleibt sein
+	# bewusster Angriff (spiel.gd _aktion, greife_an)
 	var getroffen := _gefolge(dt, hp)
 	var bewacht := am_schutz.has("text")     # dort schirmt ihn jemand ab (Garrick, Morwen): wer ihn jagt, kommt nur bis an den Rand
 	if getroffen != null and not aus and not (bewacht and getroffen.jagt):     # der Held läuft in einen Begleiter: er läuft in das Rudel
@@ -209,7 +224,7 @@ func schritt(dt: float) -> void:
 					s.naechst_ms = jetzt + 250
 					var dg := absi(s.kachel.x - h.x) + absi(s.kachel.y - h.y)
 					var rg: bool = aus or beachten_nicht or jetzt < s.ruhig_bis or jetzt < frieden_bis
-					var sg := am_schutz.is_empty() and dg <= (2 if s.temper() == "LAUERER" else reichweite()) and not ahnt
+					var sg := am_schutz.is_empty() and dg <= sieht_weit(s) and not ahnt
 					if not rg and ((stark and not ahnt and dg <= 4 and am_schutz.is_empty()) or (not stark and s.temper() == "JAEGER" and sg)):
 						s.gang.kuerze(jetzt)
 				continue
@@ -220,7 +235,7 @@ func schritt(dt: float) -> void:
 		var ruhig: bool = aus or beachten_nicht or jetzt < s.ruhig_bis or jetzt < frieden_bis
 		s.flieht = false
 		var angst := stark and not ahnt                                                   # schwache Monster meiden einen viel staerkeren Helden
-		var sieht := am_schutz.is_empty() and dist <= (2 if s.temper() == "LAUERER" else reichweite()) and not ahnt
+		var sieht := am_schutz.is_empty() and dist <= sieht_weit(s) and not ahnt
 		if not ruhig and angst and dist <= 4 and am_schutz.is_empty():
 			s.jagt = false
 			s.flieht = true
@@ -229,14 +244,14 @@ func schritt(dt: float) -> void:
 		elif s.jagt:
 			if not bewacht: s.folgt_bis = 0
 			elif not ruhig and _ans_feuer(s, am_schutz, h): continue
-			if not am_schutz.is_empty() or ruhig or dist > 7 or vom_heim > 9:
+			if not am_schutz.is_empty() or ruhig or dist > FOLGT or vom_heim > 9:
 				s.jagt = false
 				s.heimweg = true
 				s.folgt_bis = 0
-				if not am_schutz.is_empty() and dist <= 7:
+				if not am_schutz.is_empty() and dist <= FOLGT:
 					if bewacht: gemeldet.emit(Sprache.t(am_schutz["text"]))
 					abgewehrt.emit(am_schutz, s.position)
-					_gib_auf(s, 1100, hp, dist)     # haelt kurz inne, waehrend die Fackel aus dem Feuer kommt, dann weicht es
+					_gib_auf(s, int(BrsHeld.welt()["verfolgen"]["am_feuer_ms"]), hp, dist)     # haelt kurz inne, waehrend die Fackel aus dem Feuer kommt, dann weicht es
 				elif ruhig: s.naechst_ms = jetzt + 600
 				else: _gib_auf(s, int(BrsHeld.welt()["verfolgen"]["aufgeben_ms"]), hp, dist)
 			elif dist == 1:
@@ -308,7 +323,7 @@ func _ans_feuer(s: Streuner, z: Dictionary, h: Vector2i) -> bool:
 	s.naechst_ms = s.bewegt_ms + s.schritt_ms + 40
 	return true
 
-## der kürzeste freie Weg an den Rand des Kreises, dort möglichst nah am Helden; ohne die Kachel, auf der es steht. Leer: es ist da oder
+## der kürzeste freie Weg vor den Kreis, dort möglichst nah am Helden; ohne die Kachel, auf der es steht. Leer: es ist da oder
 ## kommt nicht hin
 func _weg_ans_feuer(s: Streuner, z: Dictionary, h: Vector2i) -> Array[Vector2i]:
 	var woher := {s.kachel: s.kachel}
@@ -317,11 +332,13 @@ func _weg_ans_feuer(s: Streuner, z: Dictionary, h: Vector2i) -> Array[Vector2i]:
 	var ziel := s.kachel
 	var best := 1 << 30
 	var hoechstens := int(BrsHeld.welt()["verfolgen"]["ans_feuer_ms"]) / _jagd_ms(s)
+	var rand_ := int(z["radius"]) + int(BrsHeld.welt()["verfolgen"]["rand_felder"])     # nicht Nase an Nase mit dem Helden am Rand
+	if absi(s.kachel.x - int(z["x"])) + absi(s.kachel.y - int(z["y"])) <= rand_: return []
 	while not reihe.is_empty():
 		var p: Vector2i = reihe.pop_front()
 		var n: int = schritte[p]
 		if n >= mini(best, hoechstens): break
-		if absi(p.x - int(z["x"])) + absi(p.y - int(z["y"])) == int(z["radius"]) + 1:
+		if absi(p.x - int(z["x"])) + absi(p.y - int(z["y"])) == rand_:
 			var wert := n + absi(p.x - h.x) + absi(p.y - h.y)
 			if wert < best: best = wert; ziel = p
 		for d: Vector2i in [Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0)]:
@@ -349,7 +366,9 @@ func _horche(s: Streuner, dt: float, hp: Vector3, frei_: bool) -> bool:
 		return false
 	var hw: BrsHeld = spiel.held_werte()
 	var fert := Schleichen.koennen(hw)
+	var schein := _im_schein(s)
 	var weit := float(Schleichen.werte()["lauerer_felder"]) if s.temper() == "LAUERER" else float(reichweite())
+	if schein: weit = float(sieht_weit(s))
 	var grad := 180.0
 	var augen: Array = [s]
 	augen.append_array(s.gefolge.filter(func(b): return b.wach and b.visible))     # Rudel auf der Karte
@@ -362,7 +381,9 @@ func _horche(s: Streuner, dt: float, hp: Vector3, frei_: bool) -> bool:
 		return false
 	var aufrecht := weit     # geduckt sieht ihn keiner weiter als aufrecht
 	if s.temper() != "LAUERER": weit = float(reichweite(true))
-	weit *= s.aufmerksam * Schleichen.koerper(hw.volk, String(spiel.zustand.aussehen.get("statur", "normal"))) * Schleichen.licht(s.art, spiel.im_dunkeln(), spiel.zustand.funke or Menue.fackel(hw))
+	elif schein: weit = float(Schleichen.werte()["lauerer_felder"])
+	if schein: weit *= float(Schleichen.werte()["schein"])
+	weit *= s.aufmerksam * Schleichen.koerper(hw.volk, String(spiel.zustand.aussehen.get("statur", "normal"))) * Schleichen.licht(s.art, spiel.im_dunkeln(), schein or spiel.zustand.funke or Menue.fackel(hw))
 	# rot heißt entdeckt, er jagt (Chef 29.12.): nur, wo er auch den aufrechten jagte, dieselbe Entfernung in Feldern vom Anführer aus
 	# (schritt: „sieht“)
 	var ab: Vector2i = spiel.held.kachel - s.kachel
