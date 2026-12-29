@@ -17,9 +17,9 @@ Regel für jede Aufräumrunde:
 | `claude/tom-453-2-nachrennen` | `6a1808e1cd` | 04.11. | 23.12. | übernommen als `claude/sokrates-atmen-nachrennen` (`099f0fb968`); der alte Zweig ist damit erledigt | Chef 23.12.: „Ja, setz das mal so um mit Nummer 2.“ |
 | `claude/gemini-mass-stehen` | `06b1d3f521` | 25.12. | 29.12. | nicht übernehmen: Wegsuche ist auf `main` gleich gut gelöst; Rest (`im_rand`) steht im Gesamtprojektplan | technisch, kein Chefwort nötig (gemessen, Bello) |
 | `claude/gemini-speer-zweihand-armbrust` | `3bb7a79b75` | 27.12. | 29.12. | **offen**, wird zuerst abgearbeitet | Beleg im Bestand vom 29.12. |
-| `claude/gemini-zauber-vorwaermen-ladebild` | `2b48613dca` | 28.12. | 29.12. | **offen**, wird zuerst abgearbeitet | Beleg im Bestand vom 29.12. |
+| `claude/gemini-zauber-vorwaermen-ladebild` | `2b48613dca` | 28.12. | 29.12. | dieser Weg verworfen (ändert `project.godot`, Test rot, Lichter fehlen); **die Arbeit bleibt offen**: Vorbereiten unter der Kampfblende, Release-Plan „Aussetzer beim ersten Zauber“ | technisch (Bello, 29.12.) |
 | `claude/kassel-vorschlag-mana` | `35a6ab9e74` | 25.12. | 29.12. | **verworfen** (Chef 29.12., 👍 454514375 zu „Soll die Änderung wegbleiben?“): je 7000 Kämpfe ohne und mit Änderung, gegen Goblins schlechter, gegen Grak gleich; Nachbau `claude/bello-vorschlag-mana` `b3d08649e1` ebenso | keins nötig |
-| `claude/gemini-bogen-ruhe` | `2ba46dfa1f` | 25.12. | 29.12. | **offen**, wird zuerst abgearbeitet | Beleg im Bestand vom 29.12. |
+| `claude/gemini-bogen-ruhe` | `2ba46dfa1f` | 25.12. | 29.12. | **offen**, Gemini baut die Haltung auf heutigem `main` neu, Vergleichsbild an den Chef | noch keins |
 | `claude/gemini-ladebild-rand` | `4b7ed0c0e4` | 27.12. | 29.12. | übernommen mit Mischung 32: ohne ihn werden Häuser und Bäume in neuen Außen-Ladebildern schwarz, im Spiel ändert er nichts | technisch, kein Chefwort nötig (Bello); neue Ladebilder nimmt der Chef einzeln ab |
 | `claude/gemini-spinne-fix` | `5e9acc1513` | 27.12. | 29.12. | nicht mischen; Rest steht im Gesamtprojektplan | Beleg im Bestand vom 29.12. |
 | `claude/gemini-ruhe-1` | `6701edb23f` | 27.12. | 29.12. | nicht mischen; Rest steht im Gesamtprojektplan | Beleg im Bestand vom 29.12. |
@@ -42,7 +42,7 @@ Regel für jede Aufräumrunde:
 | `claude/rostock-name-bornim` | `090b1ddac9` | 28.12. | 29.12. | überholt, Inhalt ist auf `main` | Beleg im Bestand vom 29.12. |
 | `claude/kassel-haltungsbogen-deckel` | `d49de503db` | 28.12. | 29.12. | überholt, Inhalt ist auf `main` | Beleg im Bestand vom 29.12. |
 | `claude/fenja-1720-vordergrund` | `8cc43b3bd9` | 03.12. | 29.12. | übernommen, auf `main` mit Mischung 30 (`c3d109b14a`) | Chef 29.12., Daumen 454514378 |
-| `claude/ulla-1973-waffenmodelle` | `cf9ce7d27d` | 26.11. | 29.12. | **offen**, wird zuerst abgearbeitet | Beleg im Bestand vom 29.12. |
+| `claude/ulla-1973-waffenmodelle` | `cf9ce7d27d` | 26.11. | 29.12. | **offen**, nur Tests: `waffenmodelle_1973` kommt mit den fehlenden Waffenmodellen, vorher wäre er rot | technisch (Bello) |
 | `claude/technik-1270.7-texturen-laub` | `948e5d97d0` | 30.11. | 29.12. | nicht mischen; Rest steht im Gesamtprojektplan | Beleg im Bestand vom 29.12. |
 | `claude/jerry-709-1-film` | `d4a810daae` | 13.11. | 29.12. | nicht mischen; Rest steht im Gesamtprojektplan | Beleg im Bestand vom 29.12. |
 | `claude/figur-2074-flanke` | `95ea7b5c18` | 30.11. | 29.12. | **überholt**: Flanke am heutigen Stand glatt, am Bild geprüft; behoben, weil Garricks Kleidung mit den neu gebauten Leuten ersetzt wurde (Chef 29.12., 19:48; am Code bestätigt: sein Modell kommt fertig aus dem Kaufrepo) | Beleg im Bestand vom 29.12. |
