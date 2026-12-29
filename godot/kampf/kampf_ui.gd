@@ -3389,7 +3389,8 @@ func _draw_zustaende() -> void:
 	flares = still
 
 
-## 1036: Schaden eines Zustands zu Beginn des Zugs (mars.gd _tick: ohne Täter, Zeile nach ST_HURTS) flackert einmal auf
+## 1036: Schaden eines Zustands zu Beginn des Zugs (mars.gd _tick: ohne Täter, Zeile nach ST_HURTS) flackert einmal auf, aber nur
+## ohne eigenen Effekt (WirkungsVfx.hat): sonst lagen die alten Giftringe über dem neuen Rauch (Chef 29.12., Testbuild 335)
 var _flare_seen = null
 func _flare_merken() -> void:
 	var k = kampfort
@@ -3404,12 +3405,16 @@ func _flare_merken() -> void:
 		return
 	var sid := String(e.get("status_id", ""))
 	if sid != "" and String(e.get("status_art", "")) == "tick" and Mars.ST_HURTS.has(sid):
+		if WirkungsVfx.hat(sid):
+			return
 		spell_seed += 1
 		flares.append({"on": String(e.target), "st": sid, "seed": spell_seed * 7919, "t0": k.clock_ms})
 		return
 	var txt := String(e.get("text", ""))
 	for st in Mars.ST_HURTS:
 		if txt.begins_with(String(Mars.ST_HURTS[st][lang]).format([f.name(lang)])):
+			if WirkungsVfx.hat(st):
+				return
 			spell_seed += 1
 			flares.append({"on": String(e.target), "st": st, "seed": spell_seed * 7919, "t0": k.clock_ms})
 			return
