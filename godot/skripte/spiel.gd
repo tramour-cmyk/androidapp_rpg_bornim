@@ -430,7 +430,15 @@ func wandfackel_bei(sp: Vector2) -> Dictionary:
 		var h := Wandfackeln.halter(gebiet, f)
 		if h == null or not h.visible or not (nebel == null or nebel.zeigt(Wandfackeln.kachel(f["vor"]))): continue
 		var p := Wandfackeln.flamme_ort(gebiet, f)
-		if not kamera.is_position_behind(p) and kamera.unproject_position(p).distance_to(sp) <= float(Wandfackeln.daten()["tipp_dp"]) * AktionsKnopf.DP: return f
+		if kamera.is_position_behind(p): continue
+		var ab := kamera.unproject_position(p).distance_to(sp)
+		var nah := float(Wandfackeln.daten()["tipp_dp"])
+		if Wandfackeln.brennt(karte, f):     # an ihr geht er oft vorbei: nur der Tipp auf sie selbst, nicht auf den Boden daneben oder hinter ihrer Wand
+			var vorn: Vector2i = Wandfackeln.kachel(f["vor"]) - Wandfackeln.kachel(f["wand"])
+			if Vector2(vorn).dot(Vector2(kamera.global_basis.z.x, kamera.global_basis.z.z)) <= 0.0: continue
+			ab = Geometry2D.get_closest_point_to_segment(sp, kamera.unproject_position(h.global_position), kamera.unproject_position(p)).distance_to(sp)
+			nah = float(Wandfackeln.daten()["tipp_brennt_dp"])
+		if ab <= nah * AktionsKnopf.DP: return f
 	return {}
 
 ## Chef 28.12. (Daumen 454514324): der Held zündet die dunkle Wandfackel [f] an; sie brennt weiter und steht im Spielstand. Geht er vorher

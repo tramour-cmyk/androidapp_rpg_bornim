@@ -58,6 +58,7 @@ func _lauf() -> void:
 	await _ebenen()
 	await _schein()
 	await _anderswo()
+	await _tippen()
 	await _abbruch()
 	if lag.is_empty(): DirAccess.remove_absolute(ProjectSettings.globalize_path(stand))
 	else:
@@ -261,3 +262,31 @@ func _abbruch() -> void:
 	pruefe("Kampfbeginn: Hand frei", [spiel.im_kampf, spiel.held.sammeln_bis], [true, -1.0])
 	await create_timer(1.5).timeout
 	pruefe("Kampfbeginn: brennt weiter", wf.brennt(spiel.karte, f), true)
+
+## Tipp ins Bild: die brennende Fackel trifft nur, wer sie selbst antippt, der Boden im Umkreis der dunklen führt nicht mehr zu ihr
+func _tippen() -> void:
+	for f: Dictionary in wf.daten()["orte"]["cave"]:
+		await _hin("cave", wf.kachel(f["vor"]), "DOWN")
+		spiel.set_process(false)
+		var kam: Kamera = spiel.kamera
+		var fl: Vector3 = wf.flamme_ort(spiel.gebiet, f)
+		var vorn: Vector2i = wf.kachel(f["vor"]) - wf.kachel(f["wand"])     # Felder hinter der Wand verdeckt sie
+		var treffer := {}
+		for an: bool in [false, true]:
+			_setze(f, an)
+			var auf := 0; var daneben := 0; var boden := 0
+			for grad in range(0, 360, 45):
+				kam.gieren = grad; kam.gieren_ziel = grad; kam.zoom = Kamera.FERN; kam.size = Kamera.FERN
+				for i in 3: kam.folge(1.0)
+				var p := kam.unproject_position(fl)
+				if not spiel.wandfackel_bei(p).is_empty(): auf += 1
+				if not spiel.wandfackel_bei(p + Vector2(20, 0) * AktionsKnopf.DP).is_empty(): daneben += 1
+				for y in spiel.karte.hoehe:
+					for x in spiel.karte.breite:
+						if Vector2(Vector2i(x, y) - wf.kachel(f["wand"])).dot(vorn) > 0.0 and spiel.karte.begehbar(Vector2i(x, y)) and not spiel.wandfackel_bei(kam.unproject_position(spiel.karte.kachel_pos(Vector2i(x, y)))).is_empty(): boden += 1
+			treffer[an] = [auf, daneben, boden]
+		print("Tipp %s: dunkel %s, brennt %s [auf sie, 20 dp daneben, Feldmitten], je 8 Blicke" % [f["id"], treffer[false], treffer[true]])
+		pruefe("dunkel wie bisher", treffer[false].slice(0, 2), [8, 8])
+		pruefe("brennt: von vorn auf sie ja, daneben nein, kein Feld vor der Wand", [treffer[true][0] >= 3, treffer[true][1], treffer[true][2]], [true, 0, 0])
+		_setze(f, false)
+		spiel.set_process(true)
