@@ -433,6 +433,7 @@ func _handeln() -> void:
 		for i in 90: await process_frame
 		pruefe(spiel.held.schleicht and spiel.held.essen_bis < 0.0 and absf(kopf() - geduckt) < 0.05, "nach dem Essen (abgebrochen %s) wieder geduckt: Kopf %.2f m, vorher %.2f m, beim Essen bis %.2f m" % [bricht_ab, kopf(), geduckt, beim])
 		print("ESSEN GEDUCKT Kopf vorher %.2f, beim Essen %.2f, danach %.2f m" % [geduckt, beim, kopf()])
+	await _tasche(t)
 	h.aus = false
 	# „Pfluecken“ (im Stehen gebückt) fehlt am Windows-Rechner; dort steht dafür das Stehen, auch darin kommt er nie so tief wie geduckt
 	var ap: AnimationPlayer = spiel.held.anim
@@ -484,6 +485,73 @@ func _handeln() -> void:
 	kn.button_down.emit(); kn.button_up.emit()
 	pruefe(not spiel.held.schleicht and kn.matt, "noch einmal tippen: aufrecht")
 	schleiche(false)
+
+## Höhe des Beckens über dem Boden (m)
+func becken() -> float:
+	var sk := Gebiet.finde(spiel.held.modell, "Skeleton3D") as Skeleton3D
+	return (sk.global_transform * sk.get_bone_global_pose(sk.find_bone("pelvis")).origin).y - spiel.held.global_position.y
+
+## Essen und Trinken aus der Tasche: geduckt steht er nicht auf, in beiden Schrittstellungen, auch wenn Losgehen es abbricht oder die Taste
+## währenddessen umschaltet; danach ist nichts übrig (Pose, Waffe, Bewegung). Aufrecht laufen dieselben Bewegungen wie ohne Schleichen
+const TASCHE_HOCH_M := 0.03     # so viel höher als im geduckten Stand kommt das Becken höchstens
+const TASCHE_RUCK_M := 0.03     # so weit rücken Kopf und Becken in einem Bild (1/30 s) höchstens; beim Umschalten höchstens so viel mehr als ohne Essen
+func _tasche(t: Vector2i) -> void:
+	var held: Held = spiel.held
+	if held.anim == null or held.feuerhaende == null or not held.anim.has_animation("Ruhe_Trinken"):
+		print("ohne Kaufmodelle: Trinken beim Schleichen nicht geprüft")
+		return
+	var sk := Gebiet.finde(held.modell, "Skeleton3D")
+	var sonst := {}     # Ruck je Bild, wenn die Taste ohne Essen umschaltet
+	for fall in ["an", "aus"]:
+		schleiche(fall == "aus")
+		for i in 60: await process_frame
+		var vor := [becken(), kopf()]
+		spiel.schleichen_um()
+		sonst[fall] = 0.0
+		for i in 60:
+			await process_frame
+			var jetzt := [becken(), kopf()]
+			sonst[fall] = maxf(sonst[fall], maxf(absf(jetzt[0] - vor[0]), absf(jetzt[1] - vor[1])))
+			vor = jetzt
+	for was in ["essen", "trinken"]:
+		var aufrecht: String = "Stehen" if was == "essen" else "Ruhe_Trinken"
+		for fall in ["geduckt", "rechts", "losgehen", "aus", "an", "aufrecht"]:
+			held.richtung = Vector3.ZERO
+			held.setze(t, "DOWN")
+			var duckt: bool = fall not in ["an", "aufrecht"]
+			schleiche(duckt)
+			if fall == "rechts": held.anim.play(Held.SCHLEICH_STAND[1])
+			for i in 60: await process_frame
+			var stand := held.anim.current_animation
+			var tief := becken()
+			var hoch := 0.0
+			var ruck := 0.0
+			var vor := [becken(), kopf()]
+			var namen := {}
+			if was == "essen": held.iss()
+			else: held.trinke("potion")
+			for i in 170:
+				await process_frame
+				var jetzt := [becken(), kopf()]
+				ruck = maxf(ruck, maxf(absf(jetzt[0] - vor[0]), absf(jetzt[1] - vor[1])))
+				vor = jetzt
+				if held.essen_bis >= 0.0 or held.trinken_bis >= 0.0:     # danach geht er vielleicht, im Gang steht das Becken höher
+					hoch = maxf(hoch, jetzt[0])
+					namen[String(held.anim.current_animation)] = true
+				if i == 40:
+					if fall == "losgehen": held.richtung = Vector3(0, 0, -1)
+					if fall == "aus" or fall == "an": spiel.schleichen_um()
+				if i == 60: held.richtung = Vector3.ZERO
+			var wer := "%s, %s" % [was, fall]
+			var leer: bool = held.essen_bis < 0.0 and held.trinken_bis < 0.0 and held.feuerhaende.pose == "" and held.feuerhaende.w <= 0.0 and held.trage_weg == null and held.feuerhaende.abgelegt.is_empty()
+			pruefe(leer and sk.get_children().all(func(k): return not (k is Tragen) or k.active), wer + ": danach ist die Hand leer und die Waffe zurück")
+			var am_ende: bool = fall not in ["aus", "aufrecht"]
+			pruefe(held.schleicht == am_ende and held.anim.current_animation in (Held.SCHLEICH_STAND if am_ende else ["Stehen"]), "%s: danach %s" % [wer, held.anim.current_animation])
+			pruefe(ruck < TASCHE_RUCK_M + float(sonst.get(fall, 0.0)), "%s: kein Ruck (%.3f m je Bild, ohne Essen umgeschaltet %.3f)" % [wer, ruck, sonst.get(fall, 0.0)])
+			if fall in ["geduckt", "rechts"]: pruefe(held.anim.current_animation == stand, "%s: derselbe Fuß bleibt vorn (%s)" % [wer, stand])
+			if fall in ["geduckt", "rechts", "losgehen"]: pruefe(hoch < tief + TASCHE_HOCH_M, "%s: er steht nicht auf: Becken %.2f m, geduckt %.2f m" % [wer, hoch, tief])
+			if fall == "aufrecht": pruefe(namen.keys() == [aufrecht], "%s: die Bewegung wie bisher %s" % [wer, namen.keys()])
+	schleiche(true)
 
 ## Begleiter eines Rudels (begleiter.gd): sie sehen mit; wer unbemerkt in einen hineinschleicht, beginnt den Kampf
 func _rudel() -> void:

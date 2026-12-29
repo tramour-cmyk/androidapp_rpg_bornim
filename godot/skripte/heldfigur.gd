@@ -685,6 +685,27 @@ static func schleich_spuren(ap: AnimationPlayer, sk: Skeleton3D) -> void:
 			an.track_set_path(t, k)
 			an.rotation_track_insert_key(t, 0.0, sk.get_bone_pose_rotation(b))
 
+## Trinken im geduckten Stand, je Stand eine Bewegung SCHLEICH_TRINKEN + Stand: der Stand trägt Beine und Becken, TRINK_OBEN kommt aus Ruhe_Trinken
+const SCHLEICH_TRINKEN := "Trinken_"
+const TRINK_OBEN := ["spine_02", "spine_03", "neck_01", "Head"]   # dazu der rechte Arm (…_r über dem Becken)
+const BEINE := ["thigh", "calf", "foot", "ball"]
+static func schleich_trinken(ap: AnimationPlayer, staende: Array) -> void:
+	if not ap.has_animation("Ruhe_Trinken"): return
+	var trinken := ap.get_animation("Ruhe_Trinken")
+	for st: String in staende:
+		if not ap.has_animation(st): continue
+		var an := ap.get_animation(st).duplicate(true) as Animation
+		an.loop_mode = Animation.LOOP_NONE
+		an.length = trinken.length
+		for t in trinken.get_track_count():
+			var k := trinken.track_get_path(t)
+			var bn := String(k).get_slice(":", 1)
+			if not (bn in TRINK_OBEN or bn.ends_with("_r") and bn.get_slice("_", 0) not in BEINE): continue
+			var alt := an.find_track(k, trinken.track_get_type(t))
+			if alt >= 0: an.remove_track(alt)
+			trinken.copy_track(t, an)
+		ap.get_animation_library("").add_animation(SCHLEICH_TRINKEN + st, an)
+
 static func _pfad(m: Node, n: Node) -> NodePath:
 	var teile: PackedStringArray = []
 	var x := n
