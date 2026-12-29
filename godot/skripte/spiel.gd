@@ -438,14 +438,16 @@ func wandfackel_bei(sp: Vector2) -> Dictionary:
 func zuende_an(f: Dictionary) -> void:
 	var b: Dictionary = Wandfackeln.daten()["bewegung"]
 	var wer := held
+	var ort := Wandfackeln.flamme_ort(gebiet, f)
+	if wer.zuendet() and wer.zuend_ort.is_equal_approx(ort): return   # noch einmal gedrückt: dieselbe Fackel zündet er schon an
 	wer.haende_frei()   # isst oder trinkt er noch, liefe die Drehung erst danach
 	while wer.wende != "":   # erst zu Ende drehen, sonst stünde er seitlich zur Fackel
 		await get_tree().process_frame
 		if not is_instance_valid(wer) or wer != held or held.geht() or im_kampf: return
 	if held.sammelt(): return
-	if held.zuende(Wandfackeln.flamme_ort(gebiet, f), String(b["name"]), float(b["ueberblendung_s"])) > 0.0:
+	if held.zuende(ort, String(b["name"]), float(b["ueberblendung_s"]), float(b["hand_s"]), Wandfackeln.boden.bind(gebiet, f)) > 0.0:
 		var bis := held.sammeln_bis
-		await get_tree().create_timer(float(b["hand_s"])).timeout
+		await get_tree().create_timer(held.tritt_s + float(b["hand_s"])).timeout
 		if not is_instance_valid(held) or held.sammeln_bis != bis or Wandfackeln.brennt(karte, f): return   # losgegangen oder etwas anderes begonnen
 	zustand.setze(Wandfackeln.merker(f))
 	Wandfackeln.entfache(gebiet, f, true)
@@ -453,6 +455,14 @@ func zuende_an(f: Dictionary) -> void:
 	wandfackeln_sicht()
 	_steht_auf(held.kachel)
 	speichere()
+
+## zündet er gerade eine Wandfackel an, isst oder trinkt [was] er erst, wenn er zurückgetreten ist; geht er los, gar nicht mehr sichtbar
+func _nach_dem_zuenden(was: Callable) -> void:
+	var wer := held
+	if wer.zuendet():
+		while is_instance_valid(wer) and wer.zuendet(): await get_tree().process_frame
+		if not is_instance_valid(wer) or wer != held or wer.geht() or im_kampf: return
+	was.call()
 
 func wandfackeln_sicht() -> void:   # brennende lichten das Dunkel der Karte
 	for f: Dictionary in Wandfackeln.an(karte):
@@ -1727,8 +1737,8 @@ func oeffne_menue(reiter := "") -> void:
 		ui.richte_ein()      # 399.1 Bedienung aus dem Menue System
 		held_figur_neu(figur_vorher)
 		fackel_neu()
-		if m.getrunken != "" and held: held.trinke(m.getrunken)   # Samuel 14.12.: er trinkt sichtbar, sobald die Welt wieder laeuft
-		elif m.gegessen and held: held.iss()   # Chef 28.12., 21:08: und isst sichtbar; wie oft er aß, zeigt eine Bewegung
+		if m.getrunken != "" and held: _nach_dem_zuenden(held.trinke.bind(m.getrunken))   # Samuel 14.12.: er trinkt sichtbar, sobald die Welt wieder laeuft
+		elif m.gegessen and held: _nach_dem_zuenden(held.iss)   # Chef 28.12., 21:08: und isst sichtbar; wie oft er aß, zeigt eine Bewegung
 		kamera.fern_neu()
 		ui.leiste.zeige(held_werte(), zustand, licht.nacht > 0.65)
 		# 1670a A (Chef 18.11., 15:37; Fund 1670: „die Anpassung der Grafik ist nicht erfolgt, ich musste das Spiel neu starten“): Gras,
