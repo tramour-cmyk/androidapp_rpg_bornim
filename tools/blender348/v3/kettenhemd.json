@@ -1,0 +1,71 @@
+{
+ "_quelle": "Kettenhemd des Wachsoldaten (kettenhemd.py, kettenhemd_kappe.py). hemd/hose/weg: Netze, die getauscht werden oder entfallen. stoff: Name des Stoffs am Hemd im Modell. fassung: steht nach dem Einsetzen am Knoten des Hemds. modelle: je Modell die Maße für die Hose aus dem Leib (Meter am Modell in Ruhe; aus Geminis Bauskript build_wache_w_step23.py, vom Chef am Bild angenommen 29.12.): uv_fleck = Fleck im Bild des Modells mit der Farbe der Hose (u von, u bis, v von, v bis; je Modell gemessen, nie von einem anderen übernehmen), uv_fleck_dunkel = heller als das muss der Fleck überall sein, hose_farbe = Farbe, die der Fleck im Mittel haben muss (die am Bild angenommene), farbe_abstand = so weit darf sie je Kanal abweichen (packt der Bau das Bild des Modells anders, liegt dort ein anderer Stoff: dann bricht der Bau ab und uv_fleck ist neu zu messen), uv_unten_z = Höhe, bei der der Fleck unten beginnt, kappe_oben_z = obere Kante der Hose (unter dem Gürtel), abstand_m = Abstand zur Haut unten und oben, abstand_z = Höhen, zwischen denen er von unten nach oben wechselt, achse = Mitte des Schenkels (x, y), gilt unter achse_ab_z, darüber die Körpermitte, innen_z/innen_x/innen_weich = zwischen den Schenkeln (unter dieser Höhe, näher als x an der Mitte) schrumpft der Abstand, schritt_z = Höhen der Falte im Schritt, die geglättet wird, knie_z = unter dieser Höhe liegen die Ränder am Knie, wade = Mitte der Wade (x, y), glatt = Glätten der Gewichte in der Hüftfalte (runden, anteil der Nachbarn, z von-bis, z_aus: ruhe = Höhe an der Haut, netz = Höhe an der Hose), raender = so viele offene Ränder hat die Hose (Bund und zwei Knie).",
+ "hemd": [
+  "Kleid_CHEST",
+  "Kleid_CHEST_unter_CLOAK"
+ ],
+ "hose": "Kleid_LEGS",
+ "weg": [
+  "Kleid_LEGS_unter_CHEST",
+  "Kleid_LEGS_unter_CLOAK"
+ ],
+ "stoff": "kettenhemd",
+ "fassung": 1,
+ "modelle": {
+  "WACHE_W": {
+   "uv_fleck": [
+    0.1134,
+    0.1369,
+    0.1799,
+    0.2033
+   ],
+   "uv_fleck_dunkel": 0.14,
+   "hose_farbe": [
+    0.2043,
+    0.201,
+    0.2329
+   ],
+   "farbe_abstand": 0.02,
+   "uv_unten_z": 0.3,
+   "kappe_oben_z": 0.97,
+   "abstand_m": [
+    0.0045,
+    0.0025
+   ],
+   "abstand_z": [
+    0.78,
+    0.9
+   ],
+   "achse": [
+    0.1114,
+    0.0518
+   ],
+   "achse_ab_z": 0.848,
+   "innen_z": 0.868,
+   "innen_x": 0.032,
+   "innen_weich": [
+    0.002,
+    0.03
+   ],
+   "schritt_z": [
+    0.828,
+    0.938
+   ],
+   "knie_z": 0.62,
+   "wade": [
+    0.1114,
+    0.0323
+   ],
+   "glatt": {
+    "runden": 3,
+    "anteil": 0.45,
+    "z": [
+     0.78,
+     0.97
+    ],
+    "z_aus": "netz"
+   },
+   "raender": 3
+  }
+ }
+}

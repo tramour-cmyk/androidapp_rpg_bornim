@@ -847,6 +847,22 @@ jobs:
             || { echo "::warning::KAUF-CACHE aufräumen: Kennungen von main nicht gerechnet, nichts gelöscht"; exit 1; }
           echo "KAUF-CACHE aufräumen: main schont $S"
           KAUF_CACHE_SCHONEN="$S" python3 tools/godot/kauf_cache.py aufraeumen
+      # Kettenhemd des Wachsoldaten (Chef 29.12., Bild der Menschenfrau angenommen): das neue Hemd (tools/blender348/v3/kettenhemd/, eigene
+      # Form von Gemini) und die geschlossene Hose (kettenhemd_kappe.py, aus dem Leib des Modells) ersetzen drei Netze im fertig gebauten
+      # Helden; nach allen Blöcken des Kauf-Caches, damit die Völker und der Schrank (KETTE), die aus dem Wachsoldaten ableiten, bleiben
+      # wie sie sind. „vergleich“ bricht ab, wenn sich am Modell sonst etwas ändert
+      - name: Kettenhemd (Wachsoldat)
+        run: |
+          V=tools/blender348/v3
+          for m in $(ls $V/kettenhemd/*.glb | xargs -n1 basename | sed 's/\.glb$//'); do
+            f=godot/daten/held_$m.bin
+            [ -f "$f" ] && [ -x bl/bin/python ] || { echo "KETTENHEMD $m: ohne Kaufmodell bleibt der Held, wie er ist"; continue; }
+            cp $f $RUNNER_TEMP/held_$m.vorher
+            HELD=$f AUS=$RUNNER_TEMP/kappe_$m.glb MODELL=$m bl/bin/python -I $V/kettenhemd_kappe.py > kappe_$m.log 2>&1 || { tail -30 kappe_$m.log; exit 1; }
+            grep "^KETTENHEMD" kappe_$m.log | cut -c1-300
+            python3 $V/kettenhemd.py setze $f $V/kettenhemd/$m.glb $RUNNER_TEMP/kappe_$m.glb godot/daten/held-klassen.json $m
+            python3 $V/kettenhemd.py vergleich $RUNNER_TEMP/held_$m.vorher $f
+          done
       - name: Kaufmodelle verschluesseln (348.12i)
         run: |
           K=$(openssl rand -hex 32)
