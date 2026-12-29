@@ -364,6 +364,8 @@ func zuende(ort: Vector3, bewegung: String, ueberblendung: float, hand_s: float,
 	if ort.is_finite() and fackelarm and flamme and flamme.visible and hat_bewegung(bewegung) and hat_bewegung("Gehen"):
 		haende_frei()
 		_tritt_ab()
+		zuend_ort = ort
+		fackelarm.lampe_haelt(ort)
 		var hin := ort - global_position
 		var weit := Vector2(hin.x, hin.z).length()
 		var f := fackelarm.fehlt(knochen_bei(bewegung, hand_s, "upperarm_l"), weit, hin.y, boden)
@@ -944,6 +946,7 @@ func _process(dt: float) -> void:
 	# Schleichen, Essen, und Sammeln führen beide Arme selbst; ohne Flamme (344.1: in Räumen) hängt der Arm mit dem kalten Stiel
 	# Beim Anzünden führt dieselbe Schicht die brennende Flamme an die Wandfackel und danach zurück
 	if fackelarm:
+		fackelarm.lampe_vor = zuend_ort if zuendet() else Vector3.INF
 		fackelarm.ziel = zuend_ort if zuendet() and feuerhaende and feuerhaende.pose == "zuenden" else Vector3.INF
 		fackelarm.oben = flamme != null and flamme.visible and (zuendet() or essen_bis < 0.0 and not sammelt() and not (schleicht and gang_s > 0.01))
 	if fackel and traegt_fackel: richte_fackel()   # Runde 5b: erst nach dem Schritt (vorher blieb die Fackel ein Bild zurueck)

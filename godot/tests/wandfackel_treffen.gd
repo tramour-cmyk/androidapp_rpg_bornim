@@ -4,12 +4,14 @@ extends SceneTree
 # Hand davor, Ruck auf dem Weg, Füße am Boden, Platz zur Wand. Dazu: losgehen und Kampfbeginn beenden auch den Schritt heran.
 # Braucht die Kaufkörper. Aufruf im Ordner godot: --fixed-fps 30 -s res://tests/wandfackel_treffen.gd -> „WANDFACKELTREFFEN n Fehler“.
 # Gegenproben, beide müssen rot sein: GEGENPROBE=1 nimmt die Schicht weg (wie früher führt die Hand), GEGENPROBE=schritt verbietet
-# Schritt und Zehenspitzen.
+# Schritt und Zehenspitzen, GEGENPROBE=lampe lässt die Lampe der Fackel mit an den Fels.
 const TREFF_M := 0.09      # Mitte der Flamme zum Docht; sie ist 0,22 m hoch und 0,11 m breit
 const RUHE_M := 0.02       # so weit wandert die Hand in den letzten RUHE_BILDER vor dem Zünden höchstens
 const RUHE_BILDER := 6
 const RUCK_M := 0.12       # je Bild (1/30 s)
 const BODEN_M := 0.03      # Ballen höchstens so tief im Boden oder so hoch darüber, solange er zündet
+const LAMPE_M := 0.02      # so viel näher als zu Beginn kommt die Lampe der Fackel dem Kopf der Wandfackel höchstens; sonst wird der Fels dunkel
+const LAMPE_RUCK_M := 0.08 # je Bild
 const WAND_M := 0.3        # Körperachse zur Wand
 var fehler := 0
 var spiel
@@ -44,7 +46,7 @@ func _bild() -> void:
 	var s := Gebiet.finde(h.modell, "Skeleton3D") as Skeleton3D
 	var p := func(n: String) -> Vector3: return s.global_transform * s.get_bone_global_pose(s.find_bone(n)).origin
 	var mess := func() -> void:
-		m = {"hand": p.call("hand_l"), "flamme": h.flamme.global_position, "ballen": [p.call("ball_l").y - h.global_position.y, p.call("ball_r").y - h.global_position.y],
+		m = {"hand": p.call("hand_l"), "flamme": h.flamme.global_position, "lampe": h.fackel.global_position, "ballen": [p.call("ball_l").y - h.global_position.y, p.call("ball_r").y - h.global_position.y],
 			"ferse": p.call("foot_l").y - h.global_position.y}
 	s.skeleton_updated.connect(mess)
 	await process_frame
@@ -61,10 +63,14 @@ func _zuendet(wer: String, f: Dictionary) -> void:
 	var wege: Array[Vector3] = []
 	var ruck := 0.0
 	var ab := 0.0
+	var her := Wandfackeln.halter(spiel.gebiet, f).basis.z
+	var lampe: Array[Vector3] = [m["lampe"]]
+	var soll := minf((lampe[0] - ort).dot(her), Fackelarm.z("lampe_ab_m"))
 	for i in 120:
 		await _bild()
 		wege.append((m["hand"] as Vector3) - h.position)
 		if wege.size() > 1: ruck = maxf(ruck, wege[-1].distance_to(wege[-2]))
+		lampe.append(m["lampe"])
 		ab = (m["flamme"] as Vector3).distance_to(ort)
 		if Wandfackeln.brennt(spiel.karte, f): break
 	pruefe(Wandfackeln.brennt(spiel.karte, f), wer + ": zündet nicht")
@@ -74,6 +80,8 @@ func _zuendet(wer: String, f: Dictionary) -> void:
 	print("TREFFEN %s: Flamme zum Docht %.3f m, Hand wandert %.3f m, Ruck %.3f m, Schritt %.2f m, Boden %.2f m, Ferse +%.3f m, Wand %.2f m, Bilder %d" % [wer, ab, ruhe, ruck,
 		Vector2(h.position.x - los.x, h.position.z - los.z).length(), h.position.y, float(m["ferse"]) - ferse, platz, wege.size()])
 	pruefe(ab <= TREFF_M, "%s: Flamme trifft nicht (%.3f m)" % [wer, ab])
+	var nah: float = lampe.map(func(q: Vector3) -> float: return (q - ort).dot(her)).min()
+	pruefe(nah >= soll - LAMPE_M, "%s: Lampe zu nah am Fels (%.2f statt %.2f m vor dem Docht)" % [wer, nah, soll])
 	pruefe(ruhe <= RUHE_M, "%s: Hand unruhig (%.3f m)" % [wer, ruhe])
 	pruefe(ruck <= RUCK_M, "%s: Hand springt (%.3f m)" % [wer, ruck])
 	pruefe((m["ballen"] as Array).all(func(y: float) -> bool: return absf(y) <= BODEN_M), "%s: Ballen nicht am Boden %s" % [wer, m["ballen"]])
@@ -83,7 +91,12 @@ func _zuendet(wer: String, f: Dictionary) -> void:
 	for i in 70:
 		await _bild()
 		wege.append((m["hand"] as Vector3) - h.position)
+		lampe.append(m["lampe"])
 		ruck = maxf(ruck, wege[-1].distance_to(wege[-2]))
+	var sprung := 0.0
+	for i in range(1, lampe.size()): sprung = maxf(sprung, lampe[i].distance_to(lampe[i - 1]))
+	pruefe(sprung <= LAMPE_RUCK_M, "%s: Lampe springt (%.3f m)" % [wer, sprung])
+	print("LAMPE %s: nächste %.2f m vor dem Docht (zu Beginn %.2f), größter Schritt %.3f m" % [wer, nah, (lampe[0] - ort).dot(her), sprung])
 	pruefe(h.position.distance_to(los) < 0.01, "%s: nicht zurück getreten (%.2f m)" % [wer, h.position.distance_to(los)])
 	pruefe(ruck <= RUCK_M and not h.sammelt(), "%s: danach Sprung der Hand (%.3f m) oder nicht fertig" % [wer, ruck])
 	spiel.zustand.flaggen.erase(Wandfackeln.merker(f))
@@ -96,11 +109,14 @@ func _lauf() -> void:
 	if OS.get_environment("GEGENPROBE") == "schritt":
 		Fackelarm.daten()["zuenden_nah_m"] = 9.0
 		Fackelarm.daten()["zehen_grad"] = 0.0
+	if OS.get_environment("GEGENPROBE") == "lampe": Fackelarm.daten()["lampe_ab_m"] = -9.0
 	spiel = load("res://spiel.tscn").instantiate()
 	root.add_child(spiel)
 	for i in 5: await process_frame
 	spiel.betrete("cave", Vector2i(10, 13), "LEFT")
 	var alle: Array = Wandfackeln.an(spiel.karte)
+	var weg: Array = spiel.gebiet.raumlicht.waende.filter(func(w: Array) -> bool: return w[1] is MeshInstance3D and (w[1] as MeshInstance3D).layers == 0)
+	pruefe(weg.size() == 1, "nur der Sims am Teich ist unsichtbar, nicht %d Stücke" % weg.size())
 	for volk: String in HeldFigur.VOLK_MODELL:
 		for g in ["m", "w"]:
 			for f: Dictionary in alle:

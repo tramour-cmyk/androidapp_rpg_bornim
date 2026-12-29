@@ -16,6 +16,10 @@ var lage := ""            # Block in den Daten mit eigenen Zahlen für diese Ans
 var w := -1.0             # 0 Bewegung, 1 erhoben; -1: gleich in der gewünschten Lage beginnen
 var ziel := Vector3.INF   # Welt: Kopf der Wandfackel, die er anzündet
 var zehen := 0.0          # so weit (m) hebt er sich dabei auf die Zehen
+var lampe_vor := Vector3.INF   # Welt: Kopf der Wandfackel, vor dem die Lampe der Fackel Abstand hält, solange er zündet
+var _lampe := 0.0
+var _lampe_von := 0.0      # ihr Abstand zu Beginn: beim Herantreten nie näher
+var _lampe_ort := Vector3.ZERO
 var _hin := 0.0           # 0 getragen, 1 Flamme am Ziel
 var _hin_ort := Vector3.ZERO
 var _griff: Transform3D   # Handknochen: Mitte und Achse (+Y) der geschlossenen Faust
@@ -44,6 +48,8 @@ func _process_modification_with_delta(delta: float) -> void:
 	var sk := get_skeleton()
 	if sk == null or figur == null: return
 	var soll := 1.0 if oben else 0.0
+	if lampe_vor.is_finite(): _lampe_ort = lampe_vor
+	_lampe = move_toward(_lampe, 1.0 if lampe_vor.is_finite() else 0.0, maxf(delta, 0.0) / z("lampe_s"))
 	w = soll if w < 0.0 else move_toward(w, soll, maxf(delta, 0.0) / z("blende_s"))
 	if w <= 0.0: _hin = 0.0; return
 	if ziel.is_finite(): _hin_ort = ziel
@@ -174,6 +180,20 @@ func fehlt(s: Vector3, weit: float, hoch: float, boden: Callable) -> Vector3:
 func _richte_fackel() -> void:
 	if fackel == null or not is_instance_valid(fackel) or not fackel.is_inside_tree() or not fackel.is_visible_in_tree(): return
 	_fackel_an_faust(smoothstep(0.0, 1.0, maxf(w, 0.0)))
+	if _lampe <= 0.0: return
+	# sonst säße sie beim Anzünden im Fels: die Wand würde dunkel und fleckig. Die Flamme bleibt, wo sie ist
+	var her := _her(_lampe_ort)
+	var ab := (fackel.licht.global_position - _lampe_ort).dot(her)
+	var grenze := lerpf(_lampe_von if lampe_vor.is_finite() else ab, z("lampe_ab_m"), smoothstep(0.0, 1.0, _lampe))
+	fackel.licht.global_position += her * maxf(0.0, grenze - ab)
+
+func _her(ort: Vector3) -> Vector3:
+	var v := figur.global_position - ort
+	return Vector3(v.x, 0, v.z).normalized()
+
+## er beginnt, die Wandfackel mit dem Kopf [ort] anzuzünden
+func lampe_haelt(ort: Vector3) -> void:
+	_lampe_von = minf((fackel.licht.global_position - ort).dot(_her(ort)), z("lampe_ab_m"))
 
 func _fackel_an_faust(e: float) -> void:
 	var g := fackel.griff
