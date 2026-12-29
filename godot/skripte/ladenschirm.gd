@@ -215,11 +215,12 @@ func stueck_reihe(g: Dictionary, kauf: bool, matt: bool) -> void:
 	var p := Laden.kaufpreis_von(hw, g, laden.nachlass) if kauf else Laden.verkaufspreis_von(hw, g)
 	var u = Vergleich.von(hw, g).urteil() if hw.kann_tragen(g) else null
 	var bild := Menue.stueck_rahmen(g, 42)
-	var sperre := Menue.sperre_kurz(hw, g)
 	if Menue.nur_stufe_fehlt(hw, g): bild.modulate.a = 0.5
-	elif sperre != "": bild = LadenSchirm.mit_zeichen(bild, 42)
-	var unter := [Beute.listen_zeile(g), Menue.last_stueck(g)]
-	if sperre != "": unter.push_front(Stil.txt(sperre, Stil.KLEIN_SP, Spielstaende.mangel()))
+	elif not hw.kann_tragen(g): bild = LadenSchirm.mit_zeichen(bild, 42)
+	var unter: Array = [] + Menue.sperr_zeile(hw, g)
+	var werte := Beute.listen_zeile(g)
+	if werte != "": unter.append(Menue.punkt_zeile(Stil.txt(werte, 12, Stil.DIM), werte))   # Ring, Umhang ohne Kennwert: keine leere Zeile
+	unter.append(Menue.last_stueck(g))
 	reihe(bild, Beute.name(g), farbe_von(g), unter, preis_text(p), func(): stueck(g, kauf), matt, "" if kauf else "g:%d" % int(g["uid"]))
 	if u == 1 or u == -1:
 		var r := inhalt.get_child(inhalt.get_child_count() - 1) as HBoxContainer
@@ -272,7 +273,8 @@ func verkaufen() -> void:
 			var nr := i
 			# 525: wie alt (ShopScreen.kt 219) in der Farbe der Seltenheit, ohne Gold matt
 			var farbe := (farbe_von(g) if g is Dictionary else farbe_ding(String(s.get("ding", "")))) if z.gold >= p else Stil.DIM
-			reihe(bild, Laden.verkauft_name(s), farbe, [], preis_text(p), func(): sage(laden.zurueck(z, nr)); baue())
+			var sperre: Array = Menue.sperr_zeile(hw, g) if g is Dictionary else []
+			reihe(bild, Laden.verkauft_name(s), farbe, sperre, preis_text(p), func(): sage(laden.zurueck(z, nr)); baue())
 		luecke(8)
 	kopfzeile(Sprache.t(Laden.VORRAETE))
 	var verk := z.taschen.keys().filter(func(id): return Laden.verkaeuflich(String(id)))

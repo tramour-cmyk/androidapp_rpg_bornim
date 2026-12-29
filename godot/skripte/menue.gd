@@ -606,7 +606,7 @@ static func vor(a: Dictionary, b: Dictionary) -> bool:
 # 521, 523 (Chef 03.11., 23:23: „Leider kann man da die Items null unterscheiden … Zweihänder? Was überhaupt? Sind gesperrte
 # Gegenstände darunter?“; 23:26 „besser machen“): wie alt GearRow (GearUi.kt 119) in Tasche und Wechselschirm: Bild 42 dp, Name in
 # der Farbe der Seltenheit (bis zwei Zeilen), darunter listLine (Art, Waffe oder Platz, Kennwert), besser als alt dazu „zweihändig“;
-# nicht Tragbares „· nicht tragbar“ in Rot; rechts ▲ gruen besser in allem, ▼ rot schlechter (upgradeVerdict; Angelegtes nie)
+# nicht Tragbares mit der Sperre als eigener Zeile (sperr_zeile); rechts ▲ gruen besser in allem, ▼ rot schlechter (upgradeVerdict; Angelegtes nie)
 const BESSER := Color("2a8a3a")
 const AKZENT := Color("e05a3a")       # Colors.accent
 ## Chef 29.12., 16:15 („dass es ab Stufe X tragbar ist erst. Weil ansonsten verkaufe ich Sachen, die mir vielleicht was bringen würden“):
@@ -618,6 +618,25 @@ static func sperre_kurz(hw_: BrsHeld, g: Dictionary) -> String:
 	if hw_.kann_tragen(g): return ""
 	if nur_stufe_fehlt(hw_, g): return ("ab Stufe %d tragbar" if de else "wearable from Level %d").replace(" ", "\u00a0") % int(g.get("ilvl", 1))   # bricht nie mitten darin um
 	return "nicht tragbar" if de else "can't wear"
+## die Sperre als eigene Zeile gleich unter dem Namen, in Tasche, Wechselliste und Laden gleich; [] wenn tragbar
+static func sperr_zeile(hw_: BrsHeld, g: Dictionary) -> Array[Label]:
+	var t := sperre_kurz(hw_, g)
+	return [] if t == "" else [Stil.txt(t, Stil.KLEIN_SP, Spielstaende.mangel())]
+
+## Angaben mit „ · “ in [l]: umbrochen wird nur zwischen zwei Angaben, der Punkt dort entfällt (kein hängender „·“)
+static func punkt_zeile(l: Label, t: String) -> Label:
+	var ordne := func() -> void:
+		var f := l.get_theme_font("font")
+		var gr := l.get_theme_font_size("font_size")
+		var zeilen := PackedStringArray()
+		for teil in t.split(" · "):
+			var mehr := teil if zeilen.is_empty() else zeilen[-1] + " · " + teil
+			if zeilen.is_empty() or f.get_string_size(mehr, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > l.size.x - 1.0: zeilen.append(teil)
+			else: zeilen[-1] = mehr
+		var neu := "\n".join(zeilen)
+		if l.text != neu: l.text = neu
+	l.resized.connect(ordne)
+	return l
 
 func ausruestungszeile(g: Dictionary) -> HBoxContainer:
 	var de := de_()
@@ -638,8 +657,8 @@ func ausruestungszeile(g: Dictionary) -> HBoxContainer:
 	var unten := Menue.listen_zeile_b(g)
 	if unten == "": unten = Testmodus.gross_anfang(Sprache.t(BrsHeld.daten()["seltenheiten"][String(g["rarity"])].get("name", g["rarity"])))   # Ring, Amulett ohne Kennwert: alt leer
 	if zweihaendig(g) and not unten.containsn("zweih") and not Beute.name(g).containsn("zweih"): unten += " · " + ("zweihändig" if de else "two-handed")
-	if not ok: unten += " · " + Menue.sperre_kurz(hw, g)
-	s.add_child(Stil.txt(unten, Stil.KLEIN_SP, Stil.DIM if ok else (Spielstaende.mangel() if Menue.nur_stufe_fehlt(hw, g) else AKZENT)))
+	for sz in Menue.sperr_zeile(hw, g): s.add_child(sz)
+	s.add_child(Menue.punkt_zeile(Stil.txt(unten, Stil.KLEIN_SP, Stil.DIM), unten))
 	r.add_child(s)
 	var angelegt := false
 	for pl in PLATZ_REIHE:
@@ -1529,7 +1548,10 @@ func _waehle_b(platz: String) -> void:
 		jv.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		jv.add_child(jn)
 		var ju := Menue.listen_zeile_b(an)
-		if ju != "": jv.add_child(Stil.zeile(ju, 13, Stil.DIM))
+		if ju != "":
+			var jl := Menue.punkt_zeile(Stil.zeile(ju, 13, Stil.DIM), ju)
+			jl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			jv.add_child(jl)
 		jetzt.add_child(jv)
 	else: jetzt.add_child(jn)
 	spalte.add_child(jetzt)
@@ -1603,8 +1625,8 @@ func _wechsel_zeile_b(g: Dictionary, platz: String, zu: Callable, de: bool) -> C
 	elif u == 0: wort = "gemischt" if de else "mixed"
 	if wort != "": unten += " · " + wort
 	# 521 (Chef 03.11., 23:23, „nicht tragbar“ matt mit dem Grund; seit 644a A die Mindeststufe): wie die Zeile der Tasche
-	if not ok: unten += " · " + Menue.sperre_kurz(hw, g)
-	var ul := Stil.zeile(unten, 13, Stil.DIM if ok else (Spielstaende.mangel() if Menue.nur_stufe_fehlt(hw, g) else Color(Stil.DIM, 0.6)))
+	for sz in Menue.sperr_zeile(hw, g): v.add_child(sz)
+	var ul := Menue.punkt_zeile(Stil.zeile(unten, 13, Stil.DIM), unten)
 	ul.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ul.custom_minimum_size.x = 60 * DP
 	v.add_child(ul)

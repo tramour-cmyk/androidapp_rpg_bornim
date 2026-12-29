@@ -2,6 +2,8 @@ extends SceneTree
 # Chef 29.12., 16:15 („dass es ab Stufe X tragbar ist erst. Weil ansonsten verkaufe ich Sachen, die mir vielleicht was bringen würden,
 # wenn ich eine Stufe mehr hätte“): fehlt nur die Stufe, steht sie in der Zeile (Tasche, Wechselliste, Laden Kaufen und Verkaufen);
 # ein Stück an einem ausgeblendeten Platz (Umhang ruht) bleibt „nicht tragbar“. Im Laden zwei Gruppen. Handyschrift 1,0 und 1,3.
+# Bello 29.12., 16:28: überall eigene Zeile gleich unter dem Namen, nur sie in MANGEL; auch bei „Zurückkaufen“; kein „·“ am Anfang oder
+# Ende einer Zeile; im Laden keine leere Zeile.
 # Aufruf: im Ordner godot mit -s res://tests/stufe_tragbar.gd -> „STUFETRAGBAR n Fehler“
 
 var fehler := 0
@@ -93,6 +95,14 @@ func _runde(sp: String, faktor: float) -> void:
 		pruefe(zeichen(l.inhalt) == 2 and zeichen(zeile_mit(l.inhalt, Beute.name(hoch))) == 0, "%s: Verbotszeichen nur an „Nicht tragbar“ (%d)" % [wo, zeichen(l.inhalt)])
 		ganz_da(l.inhalt, spaeter, wo)
 		l.free()
+	z.beutel.clear()
+	var lz := LadenSchirm.new(hw, z, Laden.new(["potion"], false))
+	lz.laden.rueckkauf = [{"ausruestung": hoch, "preis": 5}, {"ausruestung": passt, "preis": 5}, {"ausruestung": ruht, "preis": 5}, {"ding": "potion", "anzahl": 2, "preis": 5}]
+	ebene.add_child(lz)
+	await process_frame
+	lz.seite = "verkaufen"; lz.baue()
+	for i in 3: await process_frame
+	_zeilen(lz.inhalt, "Zurückkaufen %s %.1f" % [sp, faktor], [hoch, passt, ruht], ab, nie)
 	ebene.free()
 
 ## [stuecke]: Stufe zu hoch, passend, dazu (wo er vorkommt) der ruhende Platz
@@ -104,4 +114,16 @@ func _zeilen(n: Node, wo: String, stuecke: Array, ab: String, nie: String) -> vo
 		var t := texte(h)
 		pruefe(t.contains(ab) == (i == 0), "%s: „%s“ %s: %s" % [wo, ab, "fehlt" if i == 0 else "zu viel", t])
 		pruefe(t.contains(nie) == (i == 2), "%s: „%s“ %s: %s" % [wo, nie, "fehlt" if i == 2 else "zu viel", t])
+		if i != 1:
+			var l := schilder(h)
+			var hier := ab if i == 0 else nie
+			pruefe(l.size() > 0 and l.any(func(x: Label) -> bool: return x.text.replace("\u00a0", " ") == hier and x.get_index() == 1 and x.get_theme_color("font_color").is_equal_approx(Spielstaende.MANGEL)),
+				"%s: „%s“ nicht als eigene Zeile in MANGEL gleich unter dem Namen: %s" % [wo, hier, t])
+			pruefe(l.filter(func(x: Label) -> bool: return x.get_theme_color("font_color").is_equal_approx(Spielstaende.MANGEL)).size() == 1, "%s: mehr als die Sperre in MANGEL: %s" % [wo, t])
+		pruefe(schilder(h).all(func(x: Label) -> bool: return x.text != ""), "%s: leere Zeile: %s" % [wo, t])
+	for l: Label in schilder(n):
+		if not l.text.contains("·"): continue
+		var teile := l.text.split("\n")
+		pruefe(l.get_line_count() == teile.size(), "%s: Umbruch nicht an einem „·“: %s" % [wo, l.text.c_escape()])
+		for t: String in teile: pruefe(not t.strip_edges().begins_with("·") and not t.strip_edges().ends_with("·"), "%s: hängender Punkt: %s" % [wo, l.text.c_escape()])
 	ganz_da(n, ab, wo)
