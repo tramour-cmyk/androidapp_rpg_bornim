@@ -2909,6 +2909,9 @@ func _zu_nah_in(x: RefCounted, ziel: RefCounted, px := Vector2.INF, pz := Vector
 
 
 func _zu_nah_fig(f: Figur, t: Figur) -> bool:
+	var fkey_z := f.kit if f.kit != "" else f.modell
+	if not Arena._ist_speer_key(fkey_z):
+		return false
 	var a := bester(f)
 	if a.is_empty():
 		return false
@@ -3154,7 +3157,7 @@ func _reicht_hier(f: Figur, t: Figur, mit_merk := true) -> bool:
 	var fkey_r := f.kit if f.kit != "" else f.modell
 	var ist_speer := Arena._ist_speer_key(fkey_r)
 	var speer_ohne_rueck := ist_speer or String(bester(f).get("name", "")) == "Speer"
-	var nutze_merk := mit_merk and not speer_ohne_rueck
+	var nutze_merk := mit_merk and not ist_speer
 	# Rechenzeit (Kerntest 16.12.: der volle Vorstoß je nah-Frage ließ brs_kampf_478, ring_597, ebene_2188 die Zeit reißen): gerader
 	# Vorstoß jeder gemessenen Bewegung (und ihres tiefsten Bilds) gegen den Körper in Kampfhaltung, ohne Abwehrbewegungen; gemerkt
 	# je Form des Angreifers, Form des Ziels, Richtung zum Ziel (auf dessen Blick bezogen), Abstand (arena.vorstoss.reicht_grad, reicht_m);
