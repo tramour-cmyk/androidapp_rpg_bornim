@@ -267,6 +267,9 @@ func _abbruch() -> void:
 func _tippen() -> void:
 	for f: Dictionary in wf.daten()["orte"]["cave"]:
 		await _hin("cave", wf.kachel(f["vor"]), "DOWN")
+		if wf.halter(spiel.gebiet, f) == null and OS.get_environment("KERNTEST") == "1":     # ohne gebaute Höhle hängt kein Halter; nur der Kerntest darf das (logik.py)
+			print("ohne gebaute Höhle: Antippen nicht geprüft")
+			return
 		spiel.set_process(false)
 		var kam: Kamera = spiel.kamera
 		var fl: Vector3 = wf.flamme_ort(spiel.gebiet, f)
