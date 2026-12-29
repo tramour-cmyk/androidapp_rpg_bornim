@@ -865,6 +865,7 @@ Gelesen in: `regeln/arena.gd`
 | Krogg | 0,58 | 1,04 | quer | 0,56 |
 | Grak | 0,58 | 0,06 | quer | 0,53 |
 | held:FIGHTER:rapier | 0,45 | 0,16 | laengs | 0,68 |
+| held:FIGHTER:spear | 0,45 | 0,16 | laengs | 0,68 |
 
 ### arena.reichweite_art
 
@@ -948,6 +949,7 @@ Gelesen in: `regeln/arena.gd`
 | Krogg | 1,6 | 8,77 |
 | Grak | 1,37 | 7,52 |
 | held:FIGHTER:rapier | 2,13 | 4,27 |
+| held:FIGHTER:spear | 2,13 | 4,27 |
 
 ### arena.startabstand
 
@@ -1066,6 +1068,7 @@ Gelesen in: `regeln/arena.gd`
 | `Skelett` | Schwerthieb | – | – |
 | `Wiedergänger` | Klaue | – | – |
 | `held:FIGHTER:rapier` | Schwerthieb, Stich | – | – |
+| `held:FIGHTER:spear` | Stich, Speer | – | – |
 
 ### arena.hoehe_je_art
 
@@ -1290,6 +1293,13 @@ Gelesen in: `regeln/arena.gd`
 |---|---|---|---|
 | `Schwerthieb` | 0,6 | – | – |
 | `Stich` | 0,8 | – | – |
+
+#### arena.reichweite_je_figur.held:FIGHTER:spear
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `Stich` | 1,34 | – | – |
+| `Speer` | 1,5 | – | – |
 
 ### arena.kit_je_nr
 
