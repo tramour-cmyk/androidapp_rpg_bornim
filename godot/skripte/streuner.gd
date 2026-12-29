@@ -71,6 +71,9 @@ var bewegt_ms := 0
 var schritt_ms := 300
 var naechst_ms := 0
 var alarm_bis := 0
+var gesehen_bis := 0     # so lange bleibt es nach dem letzten Blick auf es zu sehen (herde.gd zeige_sicht)
+var schwund := 0.0       # 0 ganz da, 1 ausgeblendet (blende)
+var _schwund_bild := 0.0
 var jagt := false
 var heimweg := false
 var schaut_bis := 0               # gibt auf und sieht dem Helden so lange nach (herde.gd _gib_auf)
@@ -186,6 +189,17 @@ func _ready() -> void:
 	gedreht = atan2(float(blick.x), float(blick.y))
 	lauf_yaw = gedreht
 	rotation.y = gedreht
+
+## Am Rand der Sicht ein- und ausblenden, je Bild um [anteil]: das Raster, mit dem im Kampf die Toten verschwinden (toon.gdshader „weg“)
+func blende(fort: bool, anteil: float) -> void:
+	schwund = move_toward(schwund, 1.0 if fort else 0.0, anteil) if visible else 1.0
+	if figur == null or not visible or schwund == _schwund_bild: return
+	_schwund_bild = schwund
+	for m: ShaderMaterial in figur.mats: m.set_shader_parameter("weg", schwund)
+	var sch := figur.get_node_or_null("Bodenschatten") as MeshInstance3D
+	if sch == null or not sch.material_override is ShaderMaterial: return
+	if not sch.has_meta("dichte"): sch.set_meta("dichte", (sch.material_override as ShaderMaterial).get_shader_parameter("dichte"))
+	(sch.material_override as ShaderMaterial).set_shader_parameter("dichte", float(sch.get_meta("dichte")) * (1.0 - schwund))
 
 ## die Figur des Kampforts dazu (Begleiter erst später, herde.gd _baue_weiter)
 func _baue() -> void:

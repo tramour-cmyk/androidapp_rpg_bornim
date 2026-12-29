@@ -2923,8 +2923,9 @@ Gelesen in: `regeln/brs_held.gd`
 | `am_feuer_ms` | 1100 | – | – |
 | `rand_felder` | 2 | – | – |
 | `laut_pegel` | 0,8 | – | – |
+| `sicht_blende_ms` | 400 | – | – |
 
-- **liesmich:** A, Vorschlag (Chef 29.12.: Tiere drehten einfach um, fuer den Spieler nicht nachvollziehbar), Abnahme offen: entkommt der Held, bleibt das Tier aufgeben_ms stehen, sieht ihm nach und gibt mit laut_pegel seinen Ruhelaut (leiser mit der Entfernung), dann geht es heim. Steht der Held an einem Schutzort, an dem ihn jemand abschirmt (Garrick, Morwen), folgt es hoechstens ans_feuer_ms bis rand_felder vor den Kreis, wird dort abgewehrt und haelt am_feuer_ms inne, waehrend die Fackel aus dem Feuer kommt
+- **liesmich:** A, Vorschlag (Chef 29.12.: Tiere drehten einfach um, fuer den Spieler nicht nachvollziehbar), Abnahme offen: entkommt der Held, bleibt das Tier aufgeben_ms stehen, sieht ihm nach und gibt mit laut_pegel seinen Ruhelaut (leiser mit der Entfernung), dann geht es heim. Steht der Held an einem Schutzort, an dem ihn jemand abschirmt (Garrick, Morwen), folgt es hoechstens ans_feuer_ms bis rand_felder vor den Kreis, wird dort abgewehrt und haelt am_feuer_ms inne, waehrend die Fackel aus dem Feuer kommt. sicht_blende_ms (Bello 29.12.): so lange blendet ein Monster am Rand der Sicht ein und aus
 
 ## zustaende
 

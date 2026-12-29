@@ -42,6 +42,7 @@ func _lauf() -> void:
 	_kreis_ohne_text()
 	_am_rand("Garrick")
 	await _text_einmal()
+	await _verschwindet()
 	spiel.betrete("deep_forest", Vector2i(21, 20), "DOWN")
 	for i in 5: await process_frame
 	while spiel.ui.spricht(): spiel.ui.weiter()
@@ -221,6 +222,57 @@ func _rudel_schaut(wo: String, hp: Vector2i, von: Vector2i, heim: Vector2i) -> v
 			var m := Vector2(s.position.x, s.position.z)
 			eng = minf(eng, b.luft_zu(b.ort, b.gedreht, m - d * float(k["hinten"]), m + d * float(k["vorn"]), float(k["breit"])))
 	pruefe(eng > -0.05, "%s: auf dem Heimweg läuft er durch keinen der Seinen (engste Stelle %.2f m)" % [wo, eng])
+
+## Am Rand der Sicht: kein Tier ist im selben Augenblick weg, in dem es aus der Sicht tritt; das Rudel verschwindet zusammen. Wen der
+## Spieler noch nicht gesehen hat, den zeigt auch ein Gefährte in Sicht nicht
+func _verschwindet() -> void:
+	var n: Nebel = spiel.nebel
+	var halt := int(Begleiter.werte()["sicht_halten_ms"])
+	held(Vector2i(10, 12))
+	var s := jaeger("goblin", Vector2i(10, 16), Vector2i(9, 26), 2)
+	spiel.set_process(true)
+	for i in 5: await process_frame
+	s.heimweg = true
+	s.naechst_ms = h.jetzt
+	var alle: Array = [s] + s.gefolge
+	var zuletzt := alle.map(func(_f): return -1)
+	var fort := alle.map(func(_f): return -1)
+	var stufen := alle.map(func(_f): return {})
+	for i in 400:
+		await process_frame
+		for k in alle.size():
+			if n.zeigt(alle[k].kachel): zuletzt[k] = h.jetzt
+			if alle[k].visible:
+				fort[k] = -1
+				if alle[k].figur != null: stufen[k][snappedf(alle[k].figur.mats[0].get_shader_parameter("weg") if alle[k].figur.mats[0].get_shader_parameter("weg") != null else 0.0, 0.01)] = true
+			elif fort[k] < 0: fort[k] = h.jetzt
+		if not fort.has(-1): break
+	var rest := range(alle.size()).map(func(k): return fort[k] - zuletzt[k])
+	pruefe(not zuletzt.has(-1) and not fort.has(-1) and rest.min() >= halt, "Rand der Sicht: keiner ist schlagartig weg (nach dem letzten Blick noch %s ms)" % [rest])
+	pruefe(fort.max() == fort.min(), "Rand der Sicht: das Rudel verschwindet zusammen (%s)" % [fort.map(func(x): return x - fort.min())])
+	var grob := stufen.map(func(d):
+		var w: Array = d.keys()
+		w.sort()
+		w.append(1.0)
+		return range(1, w.size()).map(func(i): return w[i] - w[i - 1]).max())
+	pruefe(grob.max() <= 0.25, "Rand der Sicht: jeder blendet aus, größter Sprung %s" % [grob])
+	# wieder in Sicht: er blendet ein und ist dann ganz da
+	s.position = spiel.karte.kachel_pos(Vector2i(10, 15)); s.kachel = Vector2i(10, 15); s.von = s.kachel; s.gang = null
+	s.naechst_ms = 1 << 40; s.bewegt_ms = -100000
+	await process_frame
+	var erst: float = s.schwund
+	for i in 30: await process_frame
+	pruefe(s.visible and erst > 0.5 and s.schwund == 0.0 and s.figur.mats[0].get_shader_parameter("weg") == 0.0, "Rand der Sicht: taucht er auf, blendet er ein (%.2f, dann %.2f)" % [erst, s.schwund])
+	# neu im Nebel, ein Begleiter in Sicht: der Anführer bleibt verborgen
+	spiel.set_process(false)
+	var neu := jaeger("goblin", Vector2i(10, 21), Vector2i(10, 21), 2)
+	var b: Begleiter = neu.gefolge[0]
+	b.wach = true
+	var p: Vector3 = spiel.karte.kachel_pos(Vector2i(10, 15))
+	b.ort = Vector2(p.x, p.z)
+	b.position = p
+	spiel._process(0.0)
+	pruefe(b.visible and not neu.visible and not n.zeigt(neu.kachel), "Rand der Sicht: ein Ungesehener bleibt im Nebel verborgen")
 
 ## zwei Tiere kurz nacheinander: derselbe Satz beginnt nicht von vorn
 func _text_einmal() -> void:

@@ -755,6 +755,23 @@ func _wecke() -> void:
 				b.wache(jetzt)
 				_leib_neu(b)
 
+## Je Bild (spiel.gd): wer in Sicht ist, ist zu sehen. Ein eben Gesehener ist am Rand der Sicht nicht schlagartig weg (Bello 29.12.): er geht
+## noch „sicht_halten_ms“ ins Dunkle weiter, blendet dort aus, und sein Rudel verschwindet zusammen. Wen der Spieler nicht gesehen hat, der bleibt verborgen
+func zeige_sicht(n: Nebel, dt: float) -> void:
+	var blende := int(BrsHeld.welt()["verfolgen"]["sicht_blende_ms"])
+	var anteil := dt * 1000.0 / blende
+	var halten := int(Begleiter.werte()["sicht_halten_ms"])
+	for s in _rudel():
+		var da: bool = n.zeigt(s.kachel)
+		var einer: bool = da or s.gefolge.any(func(b: Begleiter) -> bool: return b.wach and n.zeigt(b.kachel))
+		if not _gast_von.has(s):     # Leute der Geschichte zeigt spiel.gd
+			if da or einer and jetzt < s.gesehen_bis: s.gesehen_bis = jetzt + halten
+			s.visible = da or jetzt < s.gesehen_bis
+			s.blende(jetzt >= s.gesehen_bis - blende, anteil)
+		for b in s.gefolge:
+			b.zeige(n.zeigt(b.kachel) or einer and jetzt < b.sicht_bis, jetzt)
+			b.blende(jetzt >= b.sicht_bis - blende, anteil)
+
 func _gesehen(s: Streuner) -> bool: return _gast_von[s].visible if _gast_von.has(s) else s.is_visible_in_tree()
 
 ## taucht das Gefolge von s jetzt auf, sähe es der Spieler

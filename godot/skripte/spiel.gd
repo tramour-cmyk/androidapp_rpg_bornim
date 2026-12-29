@@ -2596,9 +2596,7 @@ func _process(dt: float) -> void:
 	if nebel and nebel.an:   # 505: Nebel nachziehen; Leute und Monster nur in Sicht (WorldScreen: fog != VISIBLE nicht gezeichnet)
 		nebel.schritt(dt)
 		if herde:
-			for s in herde.liste: s.visible = nebel.zeigt(s.kachel)
-			for s in herde.liste + herde.gaeste:
-				for b in s.gefolge: b.zeige(nebel.zeigt(b.kachel), herde.jetzt)
+			herde.zeige_sicht(nebel, dt)
 		for l in leute.get_children():
 			if l is Leute:
 				# 531: Garricks Fackel leuchtet, solange er abwehrt; so sieht man das Tier, das er vertreibt
