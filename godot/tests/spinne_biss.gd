@@ -2,6 +2,10 @@
 # heran, bis er die Spinne erreicht. Ihr Biss reicht kürzer, also blieb sie stehen, warf jede Runde ein Netz ohne Zug und biss nie.
 #  1. Der Held erreicht die Spinne, sie ihn nicht: sie sagt kein Netz an, rückt nach und beißt (Wurf auf den Helden aus der Nähe).
 #  2. Beide erreichen sich nicht: sie sagt weiter das Netz an.
+#  4. Brachte ihr letztes Netz ihn nicht näher (hier: perfekter Ring), geht sie auf freier Bahn heran und beißt statt wieder zu werfen (Chef
+#     29.12.: „Weil wenn sie mich nicht näher ranziehen kann, was bringt das Ganze?“).
+#  5. Hindernis: der Held erreicht sie, sie kommt am Baum aber nicht heran: sie wirft wieder, statt Runde um Runde nichts zu tun.
+#  6. Söldner als Ziel: dasselbe wie 1. gegen den Gefährten.
 #  3. Ganzer Kampf, der Held wartet in Wehr: keine Ansage „Netz“, solange er sie erreicht, und sie beißt in jedem Lauf.
 # Gegenprobe: SPINNE_BISS_GEGENPROBE=1 stellt die Bedingung ab (kerbe.gd spinne_biss), der Test muss rot sein.
 # Aufruf: godot --headless --path godot -s res://tests/spinne_biss.gd   (Exit 0 = alles gut)
@@ -14,6 +18,7 @@ const Aufruf = preload("res://kampf/aufruf.gd")
 const Arena = preload("res://regeln/arena.gd")
 const LEBEN := 500                          # der Held überlebt jede Lage
 const NAH_HELD := Vector2(0.994, 0.117)     # gemessener Haltepunkt des Netzes (ergebnisse/spinne_netz/bericht.md), Abstand 2,11 m
+const AM_BAUM := [Vector2(-5.855, -2.41), Vector2(-3.805, -2.41)]     # Held und Spinne neben dem Stamm der Lichtung, beide Plätze frei (ergebnisse/spinne_biss/hindernis.gd)
 const RUNDEN := 14
 
 var gut := 0
@@ -36,7 +41,7 @@ static func _ring(_t: Variant, _i: Variant) -> String:
 	return Mars.NONE
 
 
-func _baue(keim: int) -> Mars:
+func _baue(keim: int, mit_soeldner := false) -> Mars:
 	var tab: Dictionary = Tabellen.lade()
 	var skills := {}
 	for s in tab.skills:
@@ -49,7 +54,10 @@ func _baue(keim: int) -> Mars:
 	var blatt: Dictionary = Aufruf.blatt(h, Aufruf.ersatzwaffe(h))
 	var held := Mars.hero_fighter("hero", "PARTY", Vector2i(Mars.FRONT, 0), blatt, LEBEN, blatt.second, skills)
 	Mars.test_kerbe = true
-	var m := Mars.new([held], Aufruf.gegner("SPINNE", monsters, dice), tab, dice, Wuerfel.new(keim + 999), 0, false, "NORMAL")
+	var gruppe := [held]
+	if mit_soeldner:
+		gruppe.append(Mars.hero_fighter("merc", "PARTY", Vector2i(Mars.FRONT, 1), blatt.duplicate(true), LEBEN, null, skills))
+	var m := Mars.new(gruppe, Aufruf.gegner("SPINNE", monsters, dice), tab, dice, Wuerfel.new(keim + 999), 0, false, "NORMAL")
 	m.kerbe = true
 	m.kampfort = "wald:lichtung"
 	m.arena_an = true
@@ -67,9 +75,9 @@ static func _warten() -> Array:
 	return ["KERBE", {"tun": Kerbe.WARTEN, "haltung": Kerbe.WEHR}]
 
 
-## Würfe der Spinne auf den Helden mit dem Biss (nicht das Netz) in den Meldungen eines Zugs
-static func _bisse(evs: Array, art: String) -> int:
-	return 0 if art == "netz" else evs.filter(func(e: Dictionary) -> bool: return e.actor == "spider" and e.target == "hero" and e.roll != null).size()
+## Würfe der Spinne auf [ziel] mit dem Biss (nicht das Netz) in den Meldungen eines Zugs
+static func _bisse(evs: Array, art: String, ziel := "hero") -> int:
+	return 0 if art == "netz" else evs.filter(func(e: Dictionary) -> bool: return e.actor == "spider" and e.target == ziel and e.roll != null).size()
 
 
 func _lagen() -> void:
@@ -105,9 +113,58 @@ func _kaempfe() -> void:
 		ok("Kampf %d" % keim, netz_nah == 0 and bisse > 0, "%d Runden, %d Bisse, %d Netze trotz Nähe" % [runden, bisse, netz_nah])
 
 
+func _netz_ohne_zug() -> void:
+	var m := _baue(8)
+	var sp := _spinne(m)
+	m.gk.react = func(_t: Variant, _i: Variant) -> String: return Mars.PERFECT     # der Ring hält das Netz ab
+	var arten := PackedStringArray()
+	var bisse := 0
+	for i in 5:
+		arten.append(String(sp.gl.plan.art))
+		bisse += _bisse(m.act(_warten(), m.gk.react), arten[i])
+	ok("Netz ohne Zug", arten[0] == "netz" and not "netz" in arten.slice(1) and bisse > 0, "Ansagen %s, %d Bisse" % [arten, bisse])
+
+
+func _hindernis() -> void:
+	var m := _baue(8)
+	var sp := _spinne(m)
+	var h: Mars.Fighter = m.by_id("hero")
+	m.arena_punkte["hero"] = AM_BAUM[0]
+	m.arena_punkte["spider"] = AM_BAUM[1]
+	m.gk.planen()
+	ok("Lage am Baum", m.gk.ab(sp, h) > Kerbe.NAH and m.gk.ab(h, sp) == Kerbe.NAH, "der Held erreicht sie, sie ihn nicht")
+	var folge := ""
+	for i in 6:
+		var art := String(sp.gl.plan.art)
+		var wurf: bool = m.act(_warten(), _ring).any(func(e: Dictionary) -> bool: return e.actor == "spider" and e.roll != null)
+		folge += ("N" if art == "netz" else "B") if wurf else "0"
+	ok("am Baum untätig", not "00" in folge, "Runden %s (0 nichts, N Netz, B Biss)" % folge)
+
+
+func _soeldner() -> void:
+	var m := _baue(8, true)
+	var sp := _spinne(m)
+	var s: Mars.Fighter = m.by_id("merc")
+	m.arena_punkte["hero"] = Vector2(-5.5, 3.0)
+	m.arena_punkte["merc"] = NAH_HELD
+	m.arena_ziel["spider"] = "merc"
+	m.gk.planen()
+	ok("Lage Söldner", String(sp.gl.plan.ziel) == "merc" and m.gk.ab(sp, s) > Kerbe.NAH and m.gk.ab(s, sp) == Kerbe.NAH, "Ziel %s, er erreicht sie, sie ihn nicht" % sp.gl.plan.ziel)
+	var art := String(sp.gl.plan.art)
+	var bisse := 0
+	var runden := 0
+	while runden < 4 and m.outcome == "ONGOING":     # der Autopilot des Söldners greift nicht ein: beide warten
+		bisse += _bisse(m.act(_warten(), _ring), String(sp.gl.plan.art) if runden > 0 else art, "merc")
+		runden += 1
+	ok("Söldner gebissen", art != "netz" and bisse > 0, "Ansage %s, %d Bisse in %d Zügen" % [art, bisse, runden])
+
+
 func _lauf() -> void:
 	Kerbe.spinne_biss = OS.get_environment("SPINNE_BISS_GEGENPROBE") != "1"
 	_lagen()
 	_kaempfe()
+	_netz_ohne_zug()
+	_hindernis()
+	_soeldner()
 	print("SPINNEBISS %d gut, %d falsch" % [gut, fehler])
 	quit(1 if fehler > 0 else 0)

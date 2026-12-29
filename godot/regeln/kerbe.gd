@@ -18,6 +18,7 @@ const Brs = preload("res://regeln/brs.gd")
 const Arena = preload("res://regeln/arena.gd")
 const BrsKampf = preload("res://regeln/brs_kampf.gd")
 const X = preload("res://regeln/mars_texte.gd")
+const Weg = preload("res://regeln/weg.gd")
 
 const NAH := 0
 const FERN := 1
@@ -779,7 +780,7 @@ func planen() -> void:
 				p.gross = true
 			else:
 				p.art = "stab"
-		elif art == "Riesenspinne" and ab(g, z) > NAH and (not spinne_biss or ab(z, g) > NAH):     # erreicht das Ziel sie schon, zieht das Netz nicht näher (ihr Biss reicht kürzer): sie rückt nach und beißt
+		elif art == "Riesenspinne" and ab(g, z) > NAH and _netz_lohnt(g, z):
 			p.art = "netz"
 			p.gross = true
 		elif art == "Kobold" and ab(g, z) > NAH and not g.gl.gereizt and aktion_fern(z) == "":
@@ -824,6 +825,25 @@ func planen() -> void:
 		g.gl.plan = p
 		g.gl.verlust_seit_ansage = 0     # Regel 19 Taumeln (1352a A): Verlust seit dieser Ansage
 		m.intents[g.id] = [_absicht(p, bool(g.gl.kraft), String(g.monster.id)), [p.ziel]]     # Bild der alten Ansage, bis Stufe 3 sie nach der Lesestufe zeichnet
+
+
+## Riesenspinne (Chef 29.12.: „es macht keinen Sinn, nur Netze zu werfen, wenn ich vorstehe, ohne anzugreifen … Weil wenn sie mich nicht
+## näher ranziehen kann, was bringt das Ganze?“): sie wirft das Netz auf [z] nicht, wenn er sie schon erreicht (weiter zieht es nicht)
+## oder ihr letztes Netz ihn nicht näher brachte (gl.netz_leer) und die gerade Bahn zu ihm frei ist (um andere herum kommt sie seitlich an
+## und kann sich am Helden nicht mehr drehen, gemessen 29.12. mit Wolf); dann geht sie heran und beißt. Kam sie nicht näher oder stand
+## sie schon in seiner Reichweite und erreicht ihn doch nicht (gl.heran_fest: beide Punkte), wirft sie, bis einer der beiden anders steht
+func _netz_lohnt(g: RefCounted, z: RefCounted) -> bool:
+	if not spinne_biss or g.gl.get("heran_fest", []) == [Arena.punkt(m, g), Arena.punkt(m, z)]:
+		return true
+	return ab(z, g) > NAH and (String(g.gl.get("netz_leer", "")) != String(z.id) or not _bahn_frei(g, z))
+
+
+## führt der gerade Weg von [g] zu [z] an allen anderen und an den Hindernissen vorbei (Umkreis seiner Form, ebene.gd heranruecken)?
+func _bahn_frei(g: RefCounted, z: RefCounted) -> bool:
+	var e: RefCounted = m._ebene()
+	var f: Variant = e.finde(g.id)
+	var t: Variant = e.finde(z.id)
+	return f != null and t != null and Weg.frei(f.p, t.p, e.umkreis(f), e.sperren(f, [t]), e.waende(false), true, true)
 
 
 ## Ziel eines Gegners (Chef 08.12., 22:50 „3A“) wie im alten Kampf (Mars.announce): die Arena wählt nach der Denkweise
@@ -998,7 +1018,7 @@ static func _vor(a_begl: bool, a_hp: int, b_begl: bool, b_hp: int) -> bool:
 	return a_hp < b_hp
 
 
-static var spinne_biss := true     # nur Gegenprobe des Tests tests/spinne_biss.gd: aus wirft die Spinne auch dann Netze
+static var spinne_biss := true     # nur Gegenprobe des Tests tests/spinne_biss.gd: aus wirft die Spinne wie zuvor aus fern immer Netze
 ## nur für die Gegenprobe des Kerntests tests/vorschlag_wirkung.gd: aus gibt den Vorschlag ohne Blick auf die Wirkung (im Spiel immer an)
 static var vorschlag_wirkung := true
 
@@ -2111,6 +2131,7 @@ func gegner_zug() -> void:
 			continue
 		if art == "Riesenspinne" and p.art == "netz" and ab(g, f) > NAH:     # Netz: Ring, Treffer zieht heran und nimmt eine Kerbe
 			zaehler.netz += 1
+			var weit := Arena.punkt(m, g).distance_to(Arena.punkt(m, f))
 			var r = auf_held(g, f, 1.0, true, 0.0, true, false)
 			if r != null and float(r) > 0.0:
 				# Testbuild 334: erst fliegt das Netz (mit dem Wurf spielt das Bild den Netzwurf), dann zieht es, und die Zeile sagt es
@@ -2122,6 +2143,7 @@ func gegner_zug() -> void:
 				# der Getroffene ist der Handelnde der Meldung: das Bild wartet, bis er herangezogen ist
 				m._say(m.fmt(m.pick("MSG130_WEBHOLDS" if zieht else "MSG_NETZ_HAFTET"), m.lang, [g.name(m.lang), getroffen.name(m.lang)]),
 						getroffen.id, null, 0, null, false, false, "KERBE_NETZ")
+			g.gl.netz_leer = "" if Arena.punkt(m, g).distance_to(Arena.punkt(m, f)) < weit - Arena.GLEICH else String(f.id)
 			continue
 		if String(g.b.get("art", "nah")) != "nah":     # Schütze: aus nah zurück, dann Schuss
 			if ab(g, f) == NAH and kerbe >= 2:
@@ -2141,8 +2163,11 @@ func gegner_zug() -> void:
 		var fr := 99 if (hetzt and g.gl.herr == leit) else frei(String(g.gl.tempo))
 		if m._ebene_an():
 			m._ebene().klemme_reset(g.id)
+		var vorher := Arena.punkt(m, g).distance_to(Arena.punkt(m, f)) if art == "Riesenspinne" and ab(f, g) > NAH else 0.0
 		kerbe = _heran(g, f, kerbe, fr)
 		if not g.standing() or ab(g, f) > NAH:
+			if art == "Riesenspinne" and Arena.punkt(m, g).distance_to(Arena.punkt(m, f)) > vorher - Arena.GLEICH:
+				g.gl.heran_fest = [Arena.punkt(m, g), Arena.punkt(m, f)]
 			continue
 		if not bool(g.gl.gs_im_weg) or bool(g.gl.get("gs_nachholen", false)):     # 2152: wer schon nah stand, bekommt den Gegenschlag vor dem Schlag
 			_gegenschlag(f, g)     # die Antwort löst keine Antwort aus
