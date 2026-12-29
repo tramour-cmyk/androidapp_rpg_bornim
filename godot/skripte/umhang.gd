@@ -212,7 +212,8 @@ static func _farbe(c: Array) -> ImageTexture:
 
 ## Fall in Ruhe: der Brustwirbel neigt sich im Stehen und Gehen vor; ohne Ausgleich stünde das Tuch als Bogen nach hinten ab. Das
 ## zweite Glied jeder Kette dreht um die Vorneigung zurück (bis „hoechstens“ Grad), solange der Rumpf aufrecht ist („aufrecht“ Grad
-## von–bis: bei Sturz und tiefer Beuge nicht). Läuft vor CapeSpring, das von dieser Lage aus schwingt
+## von–bis: bei Sturz und tiefer Beuge nicht). Im geduckten Gehen gilt ein eigener Ausgleich (fall.schleichen, siehe _beruhige).
+## Läuft vor CapeSpring, das von dieser Lage aus schwingt
 class Fall extends SkeletonModifier3D:
 	var werte: Dictionary = {}
 	var hieb: Dictionary = {}      # feder.hieb: im Hieb folgt das Tuch dem Rücken
@@ -223,6 +224,8 @@ class Fall extends SkeletonModifier3D:
 	var _bild := -1
 	var _name := ""
 	var _im_hieb := false
+	var duck := 0.0                # so weit gilt gerade der Fall für das geduckte Schleichen (fall.schleichen; 0: gar nicht)
+	var _geduckt := false
 	func _process_modification() -> void:
 		var sk := get_skeleton()
 		if sk == null: return
@@ -230,6 +233,7 @@ class Fall extends SkeletonModifier3D:
 		if b3 < 0: return
 		_beruhige(sk)
 		var d := grad(sk.get_bone_global_pose(b3).basis, sk.get_bone_global_rest(b3).basis, werte)
+		if duck > 0.0: d = lerpf(d, grad_geduckt(sk.get_bone_global_pose(b3).basis, sk.get_bone_global_rest(b3).basis, werte.get("schleichen", {})), duck)
 		for s: String in Umhang.KETTEN:
 			var i := sk.find_bone("cape_%s_02" % s)
 			if i < 0: continue
@@ -244,7 +248,8 @@ class Fall extends SkeletonModifier3D:
 	## den Sperren (feder.hieb.radius_mal). An der Drehung des Brustwirbels allein ist der Hieb nicht zu erkennen: im
 	## Rennen dreht er so schnell und so weit wie im Hieb (tests/umhang_hieb_552.gd, Kopf)
 	func _beruhige(sk: Skeleton3D) -> void:
-		if hieb.is_empty(): return
+		var sl: Dictionary = werte.get("schleichen", {})
+		if hieb.is_empty() and sl.is_empty(): return
 		var bild := Engine.get_process_frames()
 		if bild == _bild: return   # das Gerüst rechnet in manchen Bildern mehrfach (Lagen für die Ebene), die Uhr läuft einmal je Bild
 		_bild = bild
@@ -259,6 +264,13 @@ class Fall extends SkeletonModifier3D:
 		if nm != _name:
 			_name = nm
 			_im_hieb = (hieb.get("bewegungen", []) as Array).any(func(t: Variant) -> bool: return nm.contains(String(t)))
+			_geduckt = (sl.get("bewegungen", []) as Array).any(func(t: Variant) -> bool: return nm.contains(String(t)))
+		# Schleichen (Bello 29.12.: geduckt stand das Tuch fast waagerecht ab): der Ausgleich oben endet bei „aufrecht“, der Brustwirbel
+		# neigt sich geduckt aber um 62 bis 74 Grad. Nur solange eine Bewegung aus fall.schleichen.bewegungen läuft, dreht das zweite
+		# Glied nach grad_geduckt zurück; sonst bleibt duck genau 0 und nichts wird angefasst. Geduckt im Stand hängt das Tuch von
+		# selbst (gemessen: der Ausgleich bringt dort nichts, an Roben steht es mit ihm weiter ab), darum nur das geduckte Gehen
+		if _geduckt or duck > 0.0:
+			duck = move_toward(duck, 1.0 if _geduckt else 0.0, get_process_delta_time() / maxf(0.01, float(sl.get("an_s" if _geduckt else "aus_s", 0.1))))
 		var neu := move_toward(halt, 1.0 if _im_hieb else 0.0, get_process_delta_time() / maxf(0.01, float(hieb.get("an_s" if _im_hieb else "aus_s", 0.1))))
 		if neu == halt: return
 		halt = neu
@@ -267,6 +279,11 @@ class Fall extends SkeletonModifier3D:
 		for i in sp.get_setting_count():
 			sp.set_stiffness(i, lerpf(steife, float(hieb.get("steife", steife)), halt))
 			sp.set_radius(i, lerpf(radius, radius * float(hieb.get("radius_mal", 1.0)), halt))
+
+	## Wie grad, für das geduckte Schleichen: ohne das Ausblenden bei tiefer Beuge, eigener Anteil und eigene Obergrenze
+	static func grad_geduckt(lage: Basis, ruhe: Basis, w: Dictionary) -> float:
+		var hinten := (lage * ruhe.inverse() * Vector3.FORWARD).normalized()
+		return -clampf(rad_to_deg(asin(clampf(hinten.y, -1.0, 1.0))) * float(w.get("anteil", 0.0)), 0.0, float(w.get("hoechstens", 0.0)))
 
 	## Grad, um die das zweite Glied zurückdreht (negativ), aus Lage und Ruhelage des Brustwirbels
 	static func grad(lage: Basis, ruhe: Basis, w: Dictionary) -> float:

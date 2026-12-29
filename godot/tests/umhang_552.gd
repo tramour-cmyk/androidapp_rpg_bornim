@@ -11,6 +11,9 @@
 #   Grenzen in tests/umhang_552.json (Sperrklinke: je Körper und Bewegung höchstens der gespeicherte Wert, fehlt er: 0 Ecken).
 #   Dazu: das Tuch schwingt (Saum bewegt sich im Rennen gegen den Rumpf), fällt nie nach vorn über den Bauch, bleibt über dem Boden;
 #   ohne Umhang hat der Held kein Stück davon und der Schild hängt wie bisher am mittleren Wirbel.
+#   Schleichen (Bello 29.12.), geduckt stehend und gehend, Wachsoldat und Zauberlehrling an allen zehn Körpern, mit und ohne Schild: das
+#   Tuch steht nicht ab („Fall“: Winkel Tuchmitte-Saum gegen das Lot), bleibt über dem Boden, der Schild liegt darauf („Schildspalt“);
+#   Grenzen daten/umhang.json pruefung.schleichen_*. Gegenprobe am Menschen: ohne fall.schleichen steht es im Gehen weiter ab.
 # godot --headless --path godot --fixed-fps 30 -s res://tests/umhang_552.gd [-- --nur=HUMAN_M --trachten --schreiben]
 #   -> „UMHANG552 0 Fehler“, Ende 0/1; ohne Kaufmodelle „UMHANG552 0 Fehler (ohne Kauf, nur Teil 1)“
 extends SceneTree
@@ -19,9 +22,11 @@ const ZELLE := 0.04
 const TOL := 0.002
 const VOELKER := [["HUMAN", "Mensch"], ["ELF", "Elf"], ["DWARF", "Zwerg"], ["HALFLING", "Hügelvolk"], ["HALF_ORC", "Orkblütiger"]]
 const GRENZEN := "res://tests/umhang_552.json"
-# Herkunft: Völker, an denen ohne --trachten auch der Hieb läuft (Bello 29.12.: der weite Ärmel der Robe berührt im Hieb die Tuchkante
-# bei Elf und Elfe, der Bauserver prüfte den Zauberlehrling nur am Menschen)
-const HIEB_AUCH := {"Zauberlehrling": ["ELF"]}
+const SCHLEICH_STAND := "Stehen_Schleichen"
+# Herkunft: Volk: was dort ohne --trachten auch läuft (Namensanfang der Messung). Hieb (Bello 29.12.): der weite Ärmel der Robe berührt
+# im Hieb die Tuchkante bei Elf und Elfe, der Bauserver prüfte den Zauberlehrling nur am Menschen. Schleichen (Bello 29.12.): alle fünf
+# Völker in Robe und Rüstung (die Rüstung trägt der Wachsoldat ohnehin an allen zehn Körpern)
+const AUCH := {"Zauberlehrling": {"ELF": ["Hieb", "Schleichen"], "DWARF": ["Schleichen"], "HALFLING": ["Schleichen"], "HALF_ORC": ["Schleichen"]}}
 const KEIN_KOERPER := ["Hauer", "Icosphere", "Leib_HAND", "Leib_FUSS"]
 const KEIN_TEIL := ["eye", "brow", "hair", "haar", "bart", "beard", "regular", "zopf"]
 
@@ -269,7 +274,7 @@ func _miss(m: Node3D, sk: Skeleton3D, ap: AnimationPlayer, bew: String, tempo: f
 	ap.play(bew, 0.15)
 	var bilder := 8
 	var schritt := maxi(1, int(an.length / dt / bilder))
-	var r := {"k2u": 0, "k2u_mm": 0.0, "u2k": 0, "u2k_mm": 0.0, "us": 0, "us_mm": 0.0, "ks_mm": 0.0, "boden_cm": 999.0, "vorn_cm": -999.0, "wo": {}}
+	var r := {"k2u": 0, "k2u_mm": 0.0, "u2k": 0, "u2k_mm": 0.0, "us": 0, "us_mm": 0.0, "ks_mm": 0.0, "boden_cm": 999.0, "vorn_cm": -999.0, "wo": {}, "ab_grad": 0.0, "spalt_mm": 0.0}
 	var saum_min := INF; var saum_max := -INF
 	var n := 0
 	for f in vorlauf + schritt * bilder:
@@ -293,6 +298,13 @@ func _miss(m: Node3D, sk: Skeleton3D, ap: AnimationPlayer, bew: String, tempo: f
 			sz += rel.z
 			r["vorn_cm"] = maxf(r["vorn_cm"], rel.z * 100.0)
 		sz /= maxi(1, saum.size())
+		# Fall: Winkel der Linie Tuchmitte-Saum gegen das Lot
+		var po := Vector3.ZERO; var ps := Vector3.ZERO
+		for j in (tuch.get("oben", []) as Array): po += Vc[j]
+		for j in saum: ps += Vc[j]
+		if not saum.is_empty() and not (tuch.get("oben", []) as Array).is_empty():
+			var linie := (ps / saum.size() - po / (tuch["oben"] as Array).size()).normalized()
+			r["ab_grad"] = maxf(r["ab_grad"], rad_to_deg(acos(clampf(-linie.y, -1.0, 1.0))))
 		saum_min = minf(saum_min, sz); saum_max = maxf(saum_max, sz)
 		var c := 0
 		for i in deckt:
@@ -329,6 +341,14 @@ func _miss(m: Node3D, sk: Skeleton3D, ap: AnimationPlayer, bew: String, tempo: f
 					r["us_mm"] = maxf(r["us_mm"], vor * 1000.0)
 					if OS.has_environment("UMHANG_WO"): print("  UMH_SCH %s Bild %d Schildraum %s %.1f mm" % [bew, f, str(ql.snappedf(0.01)), vor * 1000.0])
 			r["us"] = maxi(r["us"], c)
+			# Spalt: so weit liegt das Tuch unter dem Brett (nächste Ecke im Umriss des Bretts); 999: kein Tuch darunter
+			var nah := 0.999
+			for q in Vc:
+				var ql := inv * q
+				if Vector2(ql.x, ql.y).length() > float(sn["r"]): continue
+				var bis := _strahl(sn["vs"], sn["tris"], sn["g"], q, aussen, 0.5)
+				if bis >= 0.0: nah = minf(nah, bis)
+			r["spalt_mm"] = maxf(r["spalt_mm"], nah * 1000.0)
 			for p in Vb:
 				var pl := inv * p
 				if Vector2(pl.x, pl.y).length() > float(sn["r"]): continue
@@ -386,6 +406,10 @@ func _ueber(name: String, e: Variant, w: Array, u2k_mm: float) -> Array:
 	return m
 
 func _zeile(k: String, bew: String, r: Dictionary) -> void:
+	_zeile_alt(k, bew, r)
+	print("%-22s %-16s Fall %5.1f Grad  Schildspalt %5.1f mm" % [k, bew, r["ab_grad"], r["spalt_mm"]])
+
+func _zeile_alt(k: String, bew: String, r: Dictionary) -> void:
 	var name := "%s|%s" % [k, bew]
 	var w := [int(r["k2u"]), int(r["u2k"]), int(r["us"])]
 	werte[name] = w
@@ -398,7 +422,7 @@ func _zeile(k: String, bew: String, r: Dictionary) -> void:
 	pruefe(float(r["boden_cm"]) > 0.0, "%s: Tuch im Boden (%.1f cm)" % [name, r["boden_cm"]])
 	pruefe(float(r["vorn_cm"]) < 0.0, "%s: Saum vor dem Becken (%.1f cm), Tuch nach vorn gefallen" % [name, r["vorn_cm"]])
 
-func _koerper(volk: Array, g: String, herkunft: String, nur_hieb := false) -> void:
+func _koerper(volk: Array, g: String, herkunft: String, nur_das: Array = []) -> void:
 	var k := "%s_%s" % [volk[0], g]
 	if herkunft != "Wachsoldat": k += "/" + herkunft
 	# ohne Umhang: nichts davon am Helden, Schild wie bisher am mittleren Wirbel
@@ -413,7 +437,7 @@ func _koerper(volk: Array, g: String, herkunft: String, nur_hieb := false) -> vo
 	pruefe(rs0 != null and rs0.bone_name == "spine_02", "%s ohne Umhang: Rückenschild nicht am mittleren Wirbel" % k)
 	var schild_ohne: Transform3D = (rs0.get_child(0) as Node3D).transform if rs0 and rs0.get_child_count() > 0 else Transform3D.IDENTITY
 	m0.free()
-	for waffen in ([false] if nur_hieb else [false, true]):
+	for waffen in ([false, true] if nur_das.is_empty() or "Schleichen" in nur_das else [false]):
 		var m := _held(volk, g, herkunft, true, waffen)
 		var sk := Gebiet.finde(m, "Skeleton3D") as Skeleton3D
 		var ap := Gebiet.finde(m, "AnimationPlayer") as AnimationPlayer
@@ -441,8 +465,13 @@ func _koerper(volk: Array, g: String, herkunft: String, nur_hieb := false) -> vo
 		for i in (b0[0] as PackedVector3Array).size():
 			if _strahl(c0[0], tuch["tris"], g0, b0[0][i], Vector3.FORWARD, 0.16) >= 0.0: deckt.append(i)
 		var innen := []; var saum := []
-		var ymin := INF
-		for p in (c0[0] as PackedVector3Array): ymin = minf(ymin, p.y)
+		var ymin := INF; var ymax := -INF
+		for p in (c0[0] as PackedVector3Array):
+			ymin = minf(ymin, p.y); ymax = maxf(ymax, p.y)
+		var oben := []   # die Mitte der Tuchlänge: von dort bis zum Saum hängt das Tuch frei
+		for j in (c0[0] as PackedVector3Array).size():
+			if absf(c0[0][j].y - (ymin + ymax) * 0.5) < 0.03: oben.append(j)
+		tuch["oben"] = oben
 		for j in (c0[1] as PackedVector3Array).size():
 			if c0[1][j].z > 0.3: innen.append(j)
 			if c0[0][j].y < ymin + 0.03: saum.append(j)
@@ -451,13 +480,20 @@ func _koerper(volk: Array, g: String, herkunft: String, nur_hieb := false) -> vo
 		if not waffen:
 			_hieb_dazu(m, sk, ap)
 			liste = [["Stehen", "Stehen", 0.0], ["Gehen", "Gehen", HeldFigur.TAKT_GEHEN], ["Rennen", "Rennen", HeldFigur.TAKT_RENNEN]]
-			if nur_hieb: liste = []
 			if ap.has_animation("Hieb"): liste.append(["Hieb", "Hieb", 0.0])
 			else: pruefe(false, "%s: Hieb fehlt (kampf-bewegungen.bin)" % k)
 		else:
 			var rn := "Rennen_" + gang if gang != "" and ap.has_animation("Rennen_" + gang) else "Rennen"
 			var gn := "Gehen_" + gang if gang != "" and ap.has_animation("Gehen_" + gang) else "Gehen"
 			liste = [["Stehen+Schild", "Stehen", 0.0], ["Gehen+Schild", gn, HeldFigur.TAKT_GEHEN], ["Rennen+Schild", rn, HeldFigur.TAKT_RENNEN]]
+		# geduckt (Schleichen, schleich-bewegungen.bin): zuletzt, danach wird die Figur verworfen
+		var mit := "+Schild" if waffen else ""
+		var mit_fall := 0.0
+		if ap.has_animation(SCHLEICH_STAND) and ap.has_animation(HeldFigur.SCHLEICH_GANG):
+			liste.append(["Schleichen stehen" + mit, SCHLEICH_STAND, 0.0])
+			liste.append(["Schleichen gehen" + mit, HeldFigur.SCHLEICH_GANG, float(ap.get_animation(HeldFigur.SCHLEICH_GANG).get_meta("m_je_s", 0.0))])
+		else: pruefe(false, "%s: geduckte Bewegungen fehlen (schleich-bewegungen.bin)" % k)
+		if not nur_das.is_empty(): liste = liste.filter(func(e: Array) -> bool: return nur_das.any(func(t: Variant) -> bool: return String(e[0]).begins_with(String(t))))
 		for e in liste:
 			var r := await _miss(m, sk, ap, String(e[1]), float(e[2]), tuch, koerper, deckt, innen, saum, waffen)
 			_zeile(k, String(e[0]), r)
@@ -465,6 +501,26 @@ func _koerper(volk: Array, g: String, herkunft: String, nur_hieb := false) -> vo
 			# die Beruhigung im Hieb (feder.hieb) greift nur dort: im Stehen, Gehen und Rennen schwingt das Tuch ganz frei
 			var halt := float(sk.get_node("CapeDrape").halt)
 			pruefe((halt > 0.0) == (String(e[0]) == "Hieb"), "%s %s: Beruhigung des Hiebs %.2f" % [k, e[0], halt])
+			# der Fall für das Schleichen (fall.schleichen) greift nur in seinen Bewegungen; geduckt steht das Tuch nicht ab, bleibt über dem
+			# Boden, der Schild liegt darauf
+			var duck := float(sk.get_node("CapeDrape").duck)
+			var sl: Dictionary = (Umhang.daten()["fall"] as Dictionary).get("schleichen", {})
+			var faellt: bool = (sl.get("bewegungen", []) as Array).any(func(t: Variant) -> bool: return String(e[1]).contains(String(t)))
+			pruefe((duck > 0.0) == faellt, "%s %s: Fall des Schleichens %.2f" % [k, e[0], duck])
+			if String(e[0]).begins_with("Schleichen"):
+				var pr: Dictionary = Umhang.daten()["pruefung"]
+				pruefe(float(r["ab_grad"]) <= float(pr["schleichen_ab_grad"]), "%s %s: Tuch steht %.1f Grad vom Lot ab, Grenze %.1f" % [k, e[0], r["ab_grad"], float(pr["schleichen_ab_grad"])])
+				pruefe(float(r["boden_cm"]) >= float(pr["schleichen_boden_cm"]), "%s %s: Saum %.1f cm über dem Boden, Grenze %.1f" % [k, e[0], r["boden_cm"], float(pr["schleichen_boden_cm"])])
+				if waffen: pruefe(float(r["spalt_mm"]) <= float(pr["schleichen_schild_spalt_mm"]), "%s %s: Schild %.0f mm über dem Tuch, Grenze %.0f" % [k, e[0], r["spalt_mm"], float(pr["schleichen_schild_spalt_mm"])])
+				if String(e[1]) == HeldFigur.SCHLEICH_GANG: mit_fall = float(r["ab_grad"])
+		# Gegenprobe: ohne fall.schleichen steht das Tuch im geduckten Gehen deutlich weiter ab (pruefung.schleichen_gewinn_grad)
+		if k == "HUMAN_M" and not waffen and ap.has_animation(HeldFigur.SCHLEICH_GANG):
+			var fw: Dictionary = (sk.get_node("CapeDrape").werte as Dictionary).duplicate()
+			fw.erase("schleichen")
+			sk.get_node("CapeDrape").werte = fw
+			var rg := await _miss(m, sk, ap, HeldFigur.SCHLEICH_GANG, float(ap.get_animation(HeldFigur.SCHLEICH_GANG).get_meta("m_je_s", 0.0)), tuch, koerper, deckt, innen, saum, false)
+			print("%-22s %-16s Fall %5.1f Grad (Gegenprobe ohne fall.schleichen)" % [k, "Schleichen gehen", rg["ab_grad"]])
+			pruefe(float(rg["ab_grad"]) - mit_fall >= float(Umhang.daten()["pruefung"]["schleichen_gewinn_grad"]), "%s Gegenprobe: ohne fall.schleichen steht das Tuch nicht weiter ab (%.1f statt %.1f Grad)" % [k, rg["ab_grad"], mit_fall])
 		sk.skeleton_updated.disconnect(_nach_update)
 		_sk = null
 		m.queue_free()
@@ -490,12 +546,12 @@ func _lauf() -> void:
 	# Wachsoldat an allen Völkern, die übrigen Herkünfte am Menschen (jede Tracht einmal je Geschlecht); --trachten: alles (50 Körper)
 	for hk in ["Wachsoldat", "Zauberlehrling", "Jägerkind", "Klosterschüler", "Wanderer"]:
 		for v in VOELKER:
-			# dazu nur der Hieb, wo er auf dem Bauserver sonst ungeprüft bliebe (HIEB_AUCH)
-			var nur_hieb: bool = not "--trachten" in args and v[0] in (HIEB_AUCH.get(hk, []) as Array)
-			if hk != "Wachsoldat" and v[0] != "HUMAN" and not "--trachten" in args and not nur_hieb: continue
+			# dazu nur einzelne Messungen, wo sie auf dem Bauserver sonst ungeprüft blieben (AUCH)
+			var nur_das: Array = [] if "--trachten" in args or hk == "Wachsoldat" or v[0] == "HUMAN" else (AUCH.get(hk, {}) as Dictionary).get(v[0], [])
+			if hk != "Wachsoldat" and v[0] != "HUMAN" and not "--trachten" in args and nur_das.is_empty(): continue
 			for g in ["M", "W"]:
 				if nur != "" and not ("%s_%s" % [v[0], g]).begins_with(nur): continue
-				await _koerper(v, g, hk, nur_hieb)
+				await _koerper(v, g, hk, nur_das)
 	print("WERTE552 " + JSON.stringify(werte))
 	if "--schreiben" in args:
 		var f := FileAccess.open(GRENZEN, FileAccess.WRITE)
