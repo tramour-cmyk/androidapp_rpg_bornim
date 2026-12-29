@@ -47,4 +47,4 @@ Ein Weg: über Build 334 installieren. Mit 335.1 anfangen, denn der neue Held wi
 
 ## Ergebnis
 
-Noch offen.
+Chef 29.12., 16:40, im Chat: 335.1 bis 335.14 passen, 335.9 mit „siehe Chat“. Funde aus dem Chat (Spinne wirft nur Netze, alte Giftringe, Aussetzer beim ersten Netzwurf, Kamera hinter der Felswand, Rudel zappelt, Verfolger, Testschalter, Schwarzbild hinter der Schenke) stehen in `docs/PROJEKTPLAN.md`, „Testbuild 335“.

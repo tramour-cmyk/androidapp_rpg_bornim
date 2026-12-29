@@ -999,15 +999,16 @@ func _button(label: String, enabled := true, go: Callable = Callable(), selected
 	if not tip.is_empty():     # 536: langes Drücken zeigt, was der Knopf tut; losgelassen danach tut er nichts
 		# 564 (Chef 04.11., 17:06: „Lambda capture at index 0 was freed“): ein kurzer Druck baut die Knöpfe neu, bevor der Zeitgeber
 		# abläuft; der Zeitgeber hält den Knopf darum nur schwach (weakref), ein freigegebener Knopf ist dann einfach null
-		b.button_down.connect(func():
-			var t0 := Time.get_ticks_msec()
-			b.set_meta("unten", t0)
-			var schwach: WeakRef = weakref(b)
-			get_tree().create_timer(LANG_S, true, false, true).timeout.connect(func():
-				var bb = schwach.get_ref()
-				if bb != null and bb.is_pressed() and int(bb.get_meta("unten", -1)) == t0:
-					bb.set_meta("lang", true)
-					show_tip(str(tip[lang]))))
+		b.button_down.connect(func() -> void: _lang_druck(b, tip))
+		# ein gesperrter Knopf meldet kein button_down und kein pressed: hier zählt der Finger selbst, ausgelöst wird nichts
+		b.gui_input.connect(func(ev: InputEvent) -> void:
+			if not b.disabled:
+				return
+			if _pressed(ev):
+				_lang_druck(b, tip)
+			elif ((ev is InputEventScreenTouch or ev is InputEventMouseButton) and not ev.is_pressed()) \
+					or ((ev is InputEventScreenDrag or ev is InputEventMouseMotion) and not Rect2(Vector2.ZERO, b.size).has_point(ev.position)):
+				b.set_meta("unten", -1))
 	if go.is_valid():
 		b.pressed.connect(func():
 			if b.get_meta("lang", false):
@@ -1015,6 +1016,19 @@ func _button(label: String, enabled := true, go: Callable = Callable(), selected
 				return
 			go.call())
 	return b
+
+
+## Langes Drücken auf [b]: nach LANG_S steht [tip] da, wenn der Finger noch darauf liegt
+func _lang_druck(b: Button, tip_text: Array) -> void:
+	var t0 := Time.get_ticks_msec()
+	b.set_meta("unten", t0)
+	var schwach: WeakRef = weakref(b)
+	get_tree().create_timer(LANG_S, true, false, true).timeout.connect(func() -> void:
+		var bb: Button = schwach.get_ref()
+		if bb != null and (bb.disabled or bb.is_pressed()) and int(bb.get_meta("unten", -1)) == t0:
+			if not bb.disabled:
+				bb.set_meta("lang", true)
+			show_tip(str(tip_text[lang])))
 
 
 ## Eine Knopfzeile; Wörter werden nie getrennt; lange Aufschriften bekommen mehr Breite, erst dann wird der Text kleiner,
@@ -1379,7 +1393,7 @@ func _build_orders() -> void:
 					elif reach.size() == 1:
 						_handlung(f, ["use", skill, reach[0].id], [sk.de, sk.en][lang])
 					else:
-						_set_pick("skill_at", skill)))
+						_set_pick("skill_at", skill), false, false, koennen_tip(s)))
 			items.append(back)
 			_choices(items)
 		"skill_at":
@@ -1601,6 +1615,13 @@ func _handlung(f: Variant, o: Array, name: String) -> void:
 			_set_pick("main")
 	else:
 		kampfort.order(o)
+
+
+## Satz zu Kampfhandlung oder Zauber [s] aus texte.json „koennen“ als [de, en]; leer, solange er dort „entwurf“ ist
+static func koennen_tip(s: String) -> Array:
+	Sprache.lade()
+	var e: Dictionary = Sprache.texte.get("koennen", {}).get(s, {})
+	return [] if e.is_empty() or bool(e.get("entwurf", false)) else [e["de"], e["en"]]
 
 
 ## Kampf lesbar: Tipp [key] aus texte.json „kerben“ als [de, en] für _button, sonst [sonst]
@@ -3762,9 +3783,11 @@ const TRANK_SCHILD := "TRANK:"
 func _traenke(id: Variant) -> Array:
 	var k: Variant = kampfort
 	var out: Array = []
-	if not k.figures.has(id) or (k.figures[id].fighter.trank as Dictionary).is_empty():
+	if not k.figures.has(id):
 		return out
-	var wirkt: Dictionary = k.figures[id].fighter.trank
+	var wirkt: Dictionary = k.mars.trank_stand(k.figures[id].fighter)     # eigener Stand: der Faden der Regeln ändert den echten
+	if wirkt.is_empty():
+		return out
 	for ding: Variant in k.mars.items:
 		var def: Dictionary = k.mars.items[ding]
 		var regel: String = String(def.get("brs", ""))
@@ -3811,7 +3834,7 @@ func _draw_statuses(sr: Rect2) -> void:
 		return
 	var mit: Array = (k.shown.get("status", {}) as Dictionary).keys()
 	for id: Variant in k.figures:     # auch wer keinen Zustand trägt, aber einen wirkenden Kampftrank
-		if not mit.has(id) and not (k.figures[id].fighter.trank as Dictionary).is_empty():
+		if not mit.has(id) and not (k.mars.trank_stand(k.figures[id].fighter) as Dictionary).is_empty():
 			mit.append(id)
 	for id in mit:
 		if not k.figures.has(id):

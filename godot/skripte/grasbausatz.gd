@@ -76,6 +76,33 @@ static func heil(sh: Shader) -> Shader:
 		_heil[sh.resource_path] = neu
 	return _heil[sh.resource_path]
 
+# Schein der Laternen und Fenster auf dem Gras des Kits wie auf dem Boden (shader/bodenschein.gdshaderinc; Chef 07.12.: „Laternen nachts
+# ohne Lichtkreis“): vom echten Lampenlicht bekommt es im Renderer mobile je Netz nur 8 Lampen ab, die Halme standen sonst teils grell,
+# teils schwarz im hellen Fleck. Im Schein tritt die Insel an die Stelle des Lampenlichts, außerhalb bleibt das Gras, wie es ist.
+# Die Nähe zum Licht je Ecke, nicht je Bildpunkt (Bildzeit; das Kit rechnet die Ecken in Weltmaßen)
+static var _schein := {}
+static func mit_schein(sh: Shader) -> Shader:
+	if not _schein.has(sh):
+		var teile := sh.code.split("void vertex() {", true, 1)
+		var rest := teile[1] if teile.size() == 2 else ""
+		var ende := rest.rfind("}")
+		# Aufbau anders als erwartet (Kit neu): fragment() muss die letzte Funktion sein, sonst bleibt der Shader, wie er ist (Test bodenschein)
+		if ende < 0 or rest.count("\nvoid ") != 1 or not rest.contains("\nvoid fragment() {") or rest.rfind("\n}") != ende - 1:
+			_schein[sh] = sh
+			return sh
+		var neu := Shader.new()
+		neu.code = teile[0] + "#include \"res://shader/bodenschein.gdshaderinc\"\nvarying float insel_k;\nvoid vertex() {" \
+			+ "\n\tinsel_k = night > 0.0 ? insel_naehe(VERTEX.xz) : 0.0;" + rest.substr(0, ende) + """
+	if (night > 0.0) {
+		float insel_a = insel_anteil(insel_k) * night;
+		EMISSION += bodenschein(ALBEDO, insel_k, 0.0) * insel_anteil(insel_k) / max(insel_hell.x, 0.001);
+		ALBEDO *= 1.0 - insel_a; BACKLIGHT *= 1.0 - insel_a;
+	}
+}
+"""
+		_schein[sh] = neu
+	return _schein[sh]
+
 static func netz(name: String) -> Mesh:
 	var p := KIT + "meshes/%s.res" % name
 	return load(p) as Mesh if ResourceLoader.exists(p) else null

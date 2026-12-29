@@ -7,6 +7,10 @@
     0.16,
     0.2
   ],
+  "haustuer": [
+    "village"
+  ],
+  "_haustuer": "Orte, in die auch eine Haustür ein Ladebild zeigt, weil ihr Aufbau dauert (Chef 29.12.: Schenke verlassen, lange schwarz). Orte ohne Eintrag bleiben an Haustüren kurz schwarz.",
   "orte": {
     "village": [
       {

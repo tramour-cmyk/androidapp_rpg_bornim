@@ -33,7 +33,17 @@ OUT = os.environ.get('OUT', os.path.join(os.path.dirname(os.path.abspath(__file_
 os.makedirs(OUT, exist_ok=True)
 TEX = os.path.join(OUT, 'tex')
 SPOT = os.environ.get('SPOT', 'halle')
-assert SPOT in ('eingang', 'gang', 'halle', 'teich', 'lager'), SPOT
+assert SPOT in ('eingang', 'gang', 'halle', 'teich', 'lager', 'feuer'), SPOT
+# SPOT=feuer (Bello 29.12., 12:28): nur die Feuerstelle des früheren Lagers für Halle und Eingang (daten/hoehlenlicht.json), das Lager selbst
+# baut jetzt kampfort_hoehle_lager.py. Gerechnet wird das ganze frühere Lager, weil die Tönung vom Mittel aller Flächen abhängt
+NUR_FEUER = SPOT == 'feuer'
+if SPOT == 'lager':
+    import sys as _sys
+    _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import kampfort_hoehle_lager
+    kampfort_hoehle_lager.build_lager(OUT)
+    raise SystemExit(0)
+if NUR_FEUER: SPOT = 'lager'
 rnd = random.Random({'eingang': 1, 'gang': 2, 'halle': 3, 'teich': 4, 'lager': 5}[SPOT] * 507)
 
 D0 = 15.0
@@ -629,15 +639,15 @@ elif SPOT == 'lager':
     # Feuerstelle links (CaveScene camp): Steinkranz, Scheite, Glut; Kisten, Sack, Schlaflager, Knochen
     # Lauf 234: Kisten, Sack, Knochen lagen rechts außerhalb des Bilds, das Feuer hinter Felsen; jetzt im Blick der Kamera
     fc = auf_boden(2.6, -4.9)
-    with use('feldstein'):
+    with use('feldstein'), teil('feuer'):
         for k in range(9):
             t = 2 * math.pi * k / 9
             blob(fc + Vector((math.cos(t) * 0.75, math.sin(t) * 0.75, 0.05)), 0.17, rock_col(), sub=1, squash=0.6, seed=k)
-    with use('rinde'):
+    with use('rinde'), teil('feuer'):
         for k in range(4):
             t = 2 * math.pi * k / 4 + 0.4
             tube(fc + Vector((math.cos(t) * 0.55, math.sin(t) * 0.55, 0.06)), fc + Vector((math.cos(t) * 0.1, math.sin(t) * 0.1, 0.32)), 0.07, 6, lin(0x3A2A1C))
-    with use('glut'):
+    with use('glut'), teil('feuer'):
         blob(fc + Vector((0, 0, 0.03)), 0.35, lambda q, n: lin(0xC84A10), sub=1, squash=0.25, seed=3)
     flamme(fc + Vector((0, 0, 0.12)), 0.6, 'feuer')
     lampe(fc + Vector((0, 0, 0.9)), 0xFF9440, 11.0, 2.2, 'feuer')
@@ -793,7 +803,7 @@ def material(name):
 # Zwei Netze: die Höhle und draußen (Lauf 287): Godot hält von „Draussen“ die Lampen der Höhle fern (eigene Lichtebene) und den
 # Dunst, die Sonne zeichnet es im Toon-Licht wie den Wald
 def netz(name, nur):
-    ks = [k for k in range(len(P.F)) if nur(P.M[k])]
+    ks = [k for k in range(len(P.F)) if nur(P.M[k]) and (not NUR_FEUER or P.T[k] == 'feuer')]
     if not ks: return None
     me = bpy.data.meshes.new(name)
     me.from_pydata([tuple(v) for v in P.V], [], [tuple(P.F[k]) for k in ks])
@@ -818,8 +828,11 @@ names = sorted(set(P.M))
 tris = sum(len(f) - 2 for f in P.F)
 bpy.ops.object.select_all(action='DESELECT')
 for o in obs: o.select_set(True)
-bpy.ops.export_scene.gltf(filepath=OUT + '/kampfort-hoehle-%s.glb' % SPOT, export_format='GLB', use_selection=True,
+bpy.ops.export_scene.gltf(filepath=OUT + '/kampfort-hoehle-%s.glb' % ('feuer' if NUR_FEUER else SPOT), export_format='GLB', use_selection=True,
                           export_vertex_color='ACTIVE', export_yup=True, export_image_format='AUTO')
+if NUR_FEUER:
+    print('HOEHLE feuer Dreiecke', sum(len(f) - 2 for f, t in zip(P.F, P.T) if t == 'feuer'))
+    raise SystemExit(0)
 # Lampen in Godot-örtlich (Höhlen-Knoten wie der Wald-Knoten): x = Blender x, y = Blender z, z = -Blender y
 info = dict(ort=SPOT, dreiecke=tris, stoffe=names,
             lampen=[dict(pos=[round(p.x, 3), round(p.z, 3), round(-p.y, 3)], farbe='%06X' % c, reichweite=r, staerke=k, art=a)
@@ -858,7 +871,7 @@ for y in range(0, int(GH), 4):
 n_ = sum(anteil.values())
 # Bildplan (Lauf 287): je Feld von 15 Punkten der vorderste Teil, Figuren als @ (Rechteck wie oben), ohne Bild nachzusehen
 ZEICHEN = dict(wand='W', decke='D', boden='.', gang='G', dunkel='#', draussen='d', himmel='h', tropf='t', stein='s', fackel='f',
-               flamme='F', pilz='p', saeule='S', teich='~', joch='J', lager='L', laub=',')
+               flamme='F', feuer='F', pilz='p', saeule='S', teich='~', joch='J', lager='L', laub=',')
 FR = [figur_rechteck(f) for f in PROBE_FIGUREN]
 for y in range(0, int(GH), 15):
     zeile = ''

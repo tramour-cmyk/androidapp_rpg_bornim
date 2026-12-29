@@ -758,9 +758,10 @@ func _geh_hinaus(a: Dictionary) -> void:
 		var von := karte.id
 		var erster := not zustand.has("besucht:" + id)
 		# Chef 26.12. („Ja, dann Haustüren nicht.“): zu Fuß in ein anderes Gebiet steht das Ladebild des Ziels, passend zur
-		# Ankunftsstelle und Tageszeit (Ladebild.vorlade), während der Ort aufgebaut wird; Haustüren im Dorf bleiben schwarz
+		# Ankunftsstelle und Tageszeit (Ladebild.vorlade), während der Ort aufgebaut wird. Chef 29.12., 15:11 („nicht erst einen
+		# schwarzen Bildschirm anglotze“): auch durch die Haustür hinaus ins Dorf; hinein in die Räume bleibt es kurz schwarz
 		var bild := ""
-		if not Ortsblende.haustuer(von, id): bild = await ladeblende_vor(id, Vector2i(int(z["x"]), int(z["y"])))
+		if Ladebild.beim_wechsel(von, id): bild = await ladeblende_vor(id, Vector2i(int(z["x"]), int(z["y"])))
 		var duckt := held.schleicht
 		betrete(id, Vector2i(int(z["x"]), int(z["y"])), String(z["blick"]))
 		if duckt and herde != null: schleichen_an()   # Chef 28.12., 18:43: ein Ortswechsel unterbricht das Schleichen nicht
@@ -1970,7 +1971,7 @@ func einmessen(gezeigt := Callable()) -> void:
 # 4.5 (Chef 10.12., 18:12: „alle Szenarien, wo halt es länger dauert“): vor einem langen Ortsaufbau außerhalb des Hauptmenüs
 # (Rückkehr, nachdem Android das Spiel beendet hat; neues Spiel nach dem Vorspann; Erwachen nach einer Niederlage an einem anderen
 # Ort; Morgen nach dem Kapitelende) dieselbe Ladeblende wie nach „Weiter“: Schwarz, Name, Glut, Bild des Orts. Türen nicht (Chef 18:12);
-# seit Chef 26.12. („Ja, dann Haustüren nicht.“) auch beim Wechsel zu Fuß in ein anderes Gebiet (_geh_hinaus), nur Haustüren nicht.
+# seit Chef 26.12. („Ja, dann Haustüren nicht.“) auch beim Wechsel zu Fuß in ein anderes Gebiet (_geh_hinaus), seit Chef 29.12. auch hinaus ins Dorf (Ladebild.beim_wechsel).
 # Gibt das Bild zurück; danach betrete() und ortsworte(…, lange(), bild). Ohne Bildschirm (Tests) und ohne intro.json nichts.
 var _ladeblende: Control
 var ladeblende_fuer := []   # für welche Orte eine Ladeblende verlangt wurde, auch ohne Bildschirm (tests/ladebild_wechsel.gd)
@@ -2272,14 +2273,16 @@ func brate() -> void:
 	var ort := feuer_ort()
 	var werte_ := Rast.braten_werte()
 	var zurueck := _brat_blick(ort)
+	var leicht := Rast.braet_leicht(held_werte())
+	bratring.satz.visible = not leicht   # schon beim Hinhocken: der Ring ist zu schnell, um ihn dann erst zu lesen
 	await get_tree().create_timer(held.hocke(ort, _brat_ort(ort)) if held else 0.0).timeout
 	var gut := true
-	if Rast.braet_leicht(held_werte()):
+	if leicht:
 		await get_tree().create_timer(float(werte_["leicht_s"])).timeout
 		if held and held.feuerhaende: held.feuerhaende.fleisch_fertig(true)
 		await get_tree().create_timer(float(werte_["urteil_s"])).timeout
 	else:
-		gut = await bratring.lauf(float(werte_["ring_ms"]), Rast.braten_fenster(held_werte()), ort + Vector3.UP * 0.3 if ort != Vector3.INF else ort)
+		gut = await bratring.lauf(Rast.braten_ring(held_werte()), Rast.braten_fenster(held_werte()), ort + Vector3.UP * 0.3 if ort != Vector3.INF else ort)
 		klang("effekt", ["brand", 0.6] if gut else ["ring_daneben", 0.7])
 		if held and held.feuerhaende: held.feuerhaende.fleisch_fertig(gut)
 		await get_tree().create_timer(float(werte_["urteil_s"])).timeout
