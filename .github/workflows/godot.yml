@@ -853,6 +853,24 @@ jobs:
             || { echo "::warning::KAUF-CACHE aufräumen: Kennungen von main nicht gerechnet, nichts gelöscht"; exit 1; }
           echo "KAUF-CACHE aufräumen: main schont $S"
           KAUF_CACHE_SCHONEN="$S" python3 tools/godot/kauf_cache.py aufraeumen
+      # Kettenhemd des Wachsoldaten (Chef 29.12., Bilder der Menschenfrau, des Elfen und der Elfin angenommen): das neue Hemd (tools/blender348/v3/kettenhemd/, eigene
+      # Form von Gemini) und die geschlossene Hose (kettenhemd_kappe.py, aus dem Leib des Modells) ersetzen drei Netze im fertig gebauten
+      # Helden; nach allen Blöcken des Kauf-Caches, damit die Völker und der Schrank (KETTE), die aus dem Wachsoldaten ableiten, bleiben
+      # wie sie sind. „vergleich“ bricht ab, wenn sich am Modell sonst etwas ändert
+      - name: Kettenhemd (Wachsoldat)
+        run: |
+          V=tools/blender348/v3
+          for m in $(ls $V/kettenhemd/*.glb | xargs -n1 basename | sed 's/\.glb$//'); do
+            f=godot/daten/held_$m.bin
+            [ -f "$f" ] || { echo "KETTENHEMD $m: ohne Kaufmodell kein Held, nichts zu tun"; continue; }
+            cp $f $RUNNER_TEMP/held_$m.vorher
+            # Volksmodelle tragen die Bilder nicht selbst (held-klassen.json bilder_von): der Fleck der Hose wird im Bild des Menschen geprüft
+            b=$(python3 -c "import json,sys; print(json.load(open('godot/daten/held-klassen.json'))['trachten'][sys.argv[1]].get('bilder_von', sys.argv[1]))" $m)
+            HELD=$f BILD=godot/daten/held_$b.bin AUS=$RUNNER_TEMP/kappe_$m.glb MODELL=$m bl/bin/python -I $V/kettenhemd_kappe.py > $RUNNER_TEMP/kappe_$m.log 2>&1 || { tail -30 $RUNNER_TEMP/kappe_$m.log; exit 1; }
+            grep "^KETTENHEMD" $RUNNER_TEMP/kappe_$m.log | cut -c1-300
+            python3 $V/kettenhemd.py setze $f $V/kettenhemd/$m.glb $RUNNER_TEMP/kappe_$m.glb godot/daten/held-klassen.json $m
+            python3 $V/kettenhemd.py vergleich $RUNNER_TEMP/held_$m.vorher $f
+          done
       - name: Kaufmodelle verschluesseln (348.12i)
         run: |
           K=$(openssl rand -hex 32)
