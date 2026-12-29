@@ -41,6 +41,31 @@ static func flamme_ort(g: Gebiet, f: Dictionary) -> Vector3:
 	var h := halter(g, f)
 	return h.transform * _v(daten()["flamme"]) if h else Vector3.INF
 
+## Höhe des Felsfußes vor dem Halter, [weit] m (waagerecht) vom Docht weg: der Boden steigt zur Wand hin an (gemessen in _halter)
+static func boden(weit: float, g: Gebiet, f: Dictionary) -> float:
+	var h := halter(g, f)
+	var hoch: PackedFloat32Array = h.get_meta("boden", PackedFloat32Array()) if h else PackedFloat32Array()
+	return 0.0 if hoch.is_empty() else hoch[clampi(roundi(weit / BODEN_SCHRITT), 0, hoch.size() - 1)]
+
+const BODEN_SCHRITT := 0.05
+
+static func _boden(g: Gebiet, h: Node3D, wand: MeshInstance3D) -> PackedFloat32Array:
+	var netze: Array = [wand] + g.find_children("Grund_*", "MeshInstance3D", true, false)
+	var docht := h.transform * _v(daten()["flamme"])
+	var r := PackedFloat32Array()
+	for i in int(Karte.TS / BODEN_SCHRITT):
+		var p := docht + h.basis.z * i * BODEN_SCHRITT
+		var y := 0.0
+		for m: MeshInstance3D in netze:
+			var lage := HeldFigur.im_raum(g, m).affine_inverse()
+			var von := lage * Vector3(p.x, daten()["hoehe"], p.z)
+			var bis := lage * Vector3(p.x, 0.0, p.z)
+			if m.mesh == null or m.mesh.get_aabb().intersects_segment(von, bis) == null: continue
+			var t := m.mesh.generate_triangle_mesh().intersect_segment(von, bis)
+			if not t.is_empty(): y = maxf(y, (lage.affine_inverse() * (t["position"] as Vector3)).y)
+		r.append(y)
+	return r
+
 static func _v(a: Array) -> Vector3: return Vector3(a[0], a[1], a[2])
 
 static func _halter(g: Gebiet, f: Dictionary) -> Node3D:
@@ -66,6 +91,7 @@ static func _halter(g: Gebiet, f: Dictionary) -> Node3D:
 	h.basis = Basis(Vector3.UP, atan2(n.x, n.z))
 	h.position = treffer["p"]
 	h.set_meta("wand", String(an_der.name))
+	h.set_meta("boden", _boden(g, h, an_der as MeshInstance3D))
 	g.add_child(h)
 	Gebiet.male(h, null)
 	_dunkles_eisen(h)

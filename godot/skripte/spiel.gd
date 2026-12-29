@@ -443,9 +443,9 @@ func zuende_an(f: Dictionary) -> void:
 		await get_tree().process_frame
 		if not is_instance_valid(wer) or wer != held or held.geht() or im_kampf: return
 	if held.sammelt(): return
-	if held.zuende(Wandfackeln.flamme_ort(gebiet, f), String(b["name"]), float(b["ueberblendung_s"])) > 0.0:
+	if held.zuende(Wandfackeln.flamme_ort(gebiet, f), String(b["name"]), float(b["ueberblendung_s"]), float(b["hand_s"]), Wandfackeln.boden.bind(gebiet, f)) > 0.0:
 		var bis := held.sammeln_bis
-		await get_tree().create_timer(float(b["hand_s"])).timeout
+		await get_tree().create_timer(held.tritt_s + float(b["hand_s"])).timeout
 		if not is_instance_valid(held) or held.sammeln_bis != bis or Wandfackeln.brennt(karte, f): return   # losgegangen oder etwas anderes begonnen
 	zustand.setze(Wandfackeln.merker(f))
 	Wandfackeln.entfache(gebiet, f, true)

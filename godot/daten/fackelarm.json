@@ -1,5 +1,5 @@
 {
-	"_": "Linker Arm mit der Fackel (skripte/fackelarm.gd), Bello 29.12.: Faust gegen das linke Schultergelenk in m bei arm_m Armlänge (Schulter bis Handgelenk), kürzere Arme im Verhältnis. schwung: Anteil des Armschwungs der Bewegung. stiel_*: Neigung des Stiels gegen die Senkrechte (Tangens). unterarm_dreht: Anteil der Handdrehung, den der Unterarm übernimmt. blende_s: heben und senken. menue: eigene Zahlen für den Helden in der Ausrüstung, Gesicht und Brust bleiben frei.",
+	"_": "Linker Arm mit der Fackel (skripte/fackelarm.gd), Bello 29.12.: Faust gegen das linke Schultergelenk in m bei arm_m Armlänge (Schulter bis Handgelenk), kürzere Arme im Verhältnis. schwung: Anteil des Armschwungs der Bewegung. stiel_*: Neigung des Stiels gegen die Senkrechte (Tangens). unterarm_dreht: Anteil der Handdrehung, den der Unterarm übernimmt. blende_s: heben und senken. Wandfackel anzünden: zuenden_ab_m so weit steht die Mitte der Flamme vor dem Docht; zuenden_arm Anteil der Armlänge, mit dem der Schritt heran gerechnet wird; zuenden_steil_grad: steiler hebt er den Arm nicht, er stellt sich auf die Zehen (zehen_grad: so weit kippt der Fuß); zuenden_nah_m: so nah tritt er höchstens an den Kopf der Fackel (waagerecht); schritt_ab_m: weniger ist kein Schritt. menue: eigene Zahlen für den Helden in der Ausrüstung, Gesicht und Brust bleiben frei.",
 	"arm_m": 0.52,
 	"neben_m": 0.12,
 	"vor_m": 0.32,
@@ -11,5 +11,11 @@
 	"stiel_vor": 0.2,
 	"unterarm_dreht": 0.7,
 	"blende_s": 0.4,
+	"zuenden_ab_m": 0.05,
+	"zuenden_arm": 0.95,
+	"zuenden_steil_grad": 55,
+	"zehen_grad": 40,
+	"zuenden_nah_m": 0.15,
+	"schritt_ab_m": 0.03,
 	"menue": {"neben_m": 0.16, "vor_m": -0.05, "hoch_m": -0.44, "stiel_aussen": 0.2, "stiel_vor": 0.0}
 }
