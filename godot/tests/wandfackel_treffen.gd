@@ -101,6 +101,28 @@ func _zuendet(wer: String, f: Dictionary) -> void:
 	pruefe(ruck <= RUCK_M and not h.sammelt(), "%s: danach Sprung der Hand (%.3f m) oder nicht fertig" % [wer, ruck])
 	spiel.zustand.flaggen.erase(Wandfackeln.merker(f))
 
+## zweiter Druck auf „Anzünden“ im Schritt heran, mit der Hand am Docht und im Schritt zurück, dazu mitten im Schritt eine andere Fackel:
+## danach steht er wieder, wo er stand, und auf der Höhe der Kachel (Fund der Code-Prüfung 29.12.)
+func _noch_einmal(f: Dictionary) -> void:
+	await _held("Hügelvolk", "m", f)
+	for nach: int in [4, 10, 25, 60, 4]:
+		var andere := nach == 4 and Wandfackeln.brennt(spiel.karte, f)
+		spiel.zustand.flaggen.erase(Wandfackeln.merker(f))
+		var los: Vector3 = h.position
+		spiel.zuende_an(f)
+		for i in nach: await process_frame
+		var da: Vector3 = h.position
+		if andere: h.zuende(h.zuend_ort + Vector3(0.05, 0.0, 0.0), "Ruhe_Greifen", 0.3, 0.92, Wandfackeln.boden.bind(spiel.gebiet, f))
+		else: spiel.zuende_an(f)
+		await process_frame
+		pruefe(h.position.distance_to(da) < 0.1, "zweiter Druck nach %d Bildern: Sprung (%.2f m)" % [nach, h.position.distance_to(da)])
+		for i in 150: await process_frame
+		var ab: Vector3 = h.position - los
+		print("NOCHMAL nach %d Bildern%s: vor %.3f m, hoch %.3f m" % [nach, ", andere Fackel" if andere else "", Vector2(ab.x, ab.z).length(), ab.y])
+		pruefe(ab.length() < 0.01 and not h.sammelt(), "zweiter Druck nach %d Bildern: steht falsch %s" % [nach, ab])
+		pruefe(andere or Wandfackeln.brennt(spiel.karte, f), "zweiter Druck nach %d Bildern: Fackel bleibt dunkel" % nach)
+		h.position = los
+
 func _lauf() -> void:
 	if HeldFigur.lade_info().is_empty() or not HeldFigur.da("Wachsoldat"):
 		if OS.get_environment("KERNTEST") == "1": print("WANDFACKELTREFFEN ohne gebaute Modelle, nicht geprüft"); quit(0)
@@ -143,5 +165,6 @@ func _lauf() -> void:
 			pruefe(absf(h.position.y - von.y) < 0.001, was + ": steht nicht auf der Kachel (%.3f m)" % h.position.y)
 			pruefe(not Wandfackeln.brennt(spiel.karte, f), was + ": Fackel brennt trotzdem")
 			if was == "Kampfbeginn": pruefe(h.feuerhaende.pose == "" and not h.fackelarm.ziel.is_finite(), "Kampfbeginn: Hand nicht frei")
+	if OS.get_environment("GEGENPROBE") == "": await _noch_einmal(alle[1])
 	print("WANDFACKELTREFFEN %d Fehler" % fehler)
 	quit(1 if fehler else 0)

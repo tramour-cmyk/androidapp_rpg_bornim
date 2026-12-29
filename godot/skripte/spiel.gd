@@ -438,12 +438,14 @@ func wandfackel_bei(sp: Vector2) -> Dictionary:
 func zuende_an(f: Dictionary) -> void:
 	var b: Dictionary = Wandfackeln.daten()["bewegung"]
 	var wer := held
+	var ort := Wandfackeln.flamme_ort(gebiet, f)
+	if wer.zuendet() and wer.zuend_ort.is_equal_approx(ort): return   # noch einmal gedrückt: dieselbe Fackel zündet er schon an
 	wer.haende_frei()   # isst oder trinkt er noch, liefe die Drehung erst danach
 	while wer.wende != "":   # erst zu Ende drehen, sonst stünde er seitlich zur Fackel
 		await get_tree().process_frame
 		if not is_instance_valid(wer) or wer != held or held.geht() or im_kampf: return
 	if held.sammelt(): return
-	if held.zuende(Wandfackeln.flamme_ort(gebiet, f), String(b["name"]), float(b["ueberblendung_s"]), float(b["hand_s"]), Wandfackeln.boden.bind(gebiet, f)) > 0.0:
+	if held.zuende(ort, String(b["name"]), float(b["ueberblendung_s"]), float(b["hand_s"]), Wandfackeln.boden.bind(gebiet, f)) > 0.0:
 		var bis := held.sammeln_bis
 		await get_tree().create_timer(held.tritt_s + float(b["hand_s"])).timeout
 		if not is_instance_valid(held) or held.sammeln_bis != bis or Wandfackeln.brennt(karte, f): return   # losgegangen oder etwas anderes begonnen

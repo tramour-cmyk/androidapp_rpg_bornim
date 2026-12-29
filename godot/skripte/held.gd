@@ -351,7 +351,7 @@ func kann_sammeln(n: String) -> bool:
 var zuend_ort := Vector3.INF   # Welt: Kopf der Wandfackel, die er gerade anzündet
 var zuend_bis := -1.0          # sammeln_bis dieses Anzündens
 var tritt_s := 0.0             # so lange tritt er vorher näher heran und danach zurück
-var _tritt := {}               # der Schritt: von, weg (Welt, samt Höhe des Bodens), ab, gang; dann: Hand hin; um: zurück ab
+var _tritt := {}               # der Schritt: von (Stand), los (hier beginnt er), weg (Welt, samt Höhe des Bodens), ab, gang; dann: Hand hin; um: zurück ab
 
 ## true, solange er eine Wandfackel anzündet (Schritt heran, Hand hin, Schritt zurück)
 func zuendet() -> bool: return sammeln_bis >= 0.0 and sammeln_bis == zuend_bis
@@ -363,36 +363,43 @@ func zuende(ort: Vector3, bewegung: String, ueberblendung: float, hand_s: float,
 	tritt_s = 0.0
 	if ort.is_finite() and fackelarm and flamme and flamme.visible and hat_bewegung(bewegung) and hat_bewegung("Gehen"):
 		haende_frei()
-		_tritt_ab()
+		# steht er noch beim Schritt zu einer anderen Fackel, geht es von da los, gerechnet wird aber vom alten Stand aus: dorthin tritt er zurück
+		var los := position
+		if not _tritt.is_empty(): position = _tritt["von"]
+		_tritt = {}
 		zuend_ort = ort
 		fackelarm.lampe_haelt(ort)
 		var hin := ort - global_position
 		var weit := Vector2(hin.x, hin.z).length()
 		var f := fackelarm.fehlt(knochen_bei(bewegung, hand_s, "upperarm_l"), weit, hin.y, boden)
 		fackelarm.zehen = f.z
-		if f.x >= Fackelarm.z("schritt_ab_m"):
+		if f.x >= Fackelarm.z("schritt_ab_m") or not los.is_equal_approx(position):
 			var mit := waffengang != "" and hat_bewegung("Gehen_" + waffengang) and gang_w > 0.01
-			tritt_s = f.x / maxf(0.01, gang_w if mit else gang)
+			var weg := Vector3(hin.x, 0, hin.z) / weit * f.x + Vector3.UP * f.y
+			tritt_s = maxf(f.x, los.distance_to(position + weg)) / maxf(0.01, gang_w if mit else gang)
 			halt(); richtung = Vector3.ZERO
 			var dauer := tritt_s + maxf(anim.get_animation(bewegung).length, hand_s + ueberblendung + tritt_s)
-			_tritt = {"von": position, "weg": Vector3(hin.x, 0, hin.z) / weit * f.x + Vector3.UP * f.y, "ab": zeit, "gang": "Gehen_" + waffengang if mit else "Gehen",
+			_tritt = {"von": position, "los": los, "weg": weg, "ab": zeit, "gang": "Gehen_" + waffengang if mit else "Gehen",
 				"dann": _zuende_hand.bind(ort, bewegung, ueberblendung), "um": zeit + dauer - tritt_s}
 			anim.play(_tritt["gang"], minf(ueberblendung, tritt_s * 0.5))
 			anim.speed_scale = 1.0
 			sammeln_bis = zeit + dauer
 			zuend_bis = sammeln_bis
 			create_tween().tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, atan2(hin.x, hin.z)), tritt_s)
+			position = los
 			return dauer
 	return _zuende_hand(ort, bewegung, ueberblendung)
 
 func _tritt_bild() -> void:
 	var k := clampf((zeit - float(_tritt["ab"])) / tritt_s, 0.0, 1.0)
+	var von: Vector3 = _tritt["los"]
 	if zeit >= float(_tritt["um"]):
+		von = _tritt["von"]
 		if _tritt["gang"] != "":
 			anim.play(_tritt["gang"], minf(0.2, tritt_s * 0.5), -1.0, true)
 			_tritt["gang"] = ""
 		k = clampf((float(_tritt["um"]) + tritt_s - zeit) / tritt_s, 0.0, 1.0)
-	position = (_tritt["von"] as Vector3) + (_tritt["weg"] as Vector3) * k
+	position = von.lerp((_tritt["von"] as Vector3) + (_tritt["weg"] as Vector3), k)
 	if k >= 1.0 and _tritt.has("dann"):
 		var bis := sammeln_bis
 		var dann: Callable = _tritt["dann"]
