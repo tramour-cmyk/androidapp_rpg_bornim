@@ -296,7 +296,7 @@ func neu(id: String, seite: String, key: String, p: Vector2, blick := INF, liste
 		f.hoehe = float(A["hoehe_volk"]["Mensch"])
 	else:
 		f.hoehe = float(A["hoehe_je_art"].get(form_key, A["hoehe_je_art"].get(_erstes_kit(A["hoehe_je_art"], form_key), 1.0)))
-	f.form = Arena.form_von(key)
+	f.form = Arena.form_hand(key, Arena.form_von(key), false) if Arena._ist_speer_key(key) else Arena.form_von(key)
 	f.angriffe = Arena.angriffe_von(key)
 	var fk: Variant = A["fern_je_art"].get(key, A["fern_je_art"].get(key.split(":")[0], null))
 	f.fern = -1.0 if fk == null else float(A["schussweite_je"][fk])
@@ -3133,6 +3133,7 @@ func _trifft_zu(f: Figur, t: Figur) -> bool:
 ## nah: kein Würfel, die Vorschau zeigt kein Tun, er rückt weiter an seinen Platz. Ohne gemessene Hiebe (Faust, „*“) oder ohne
 ## gemessenen Körper des Ziels wie bisher. Die Abwehrfolge (wehr_nr) bleibt unberührt
 static var _reicht_merk := {}     # über Kämpfe hinweg: der Schlüssel nennt nur Formen, Richtung und Abstand
+static var _reicht_speer_merk := {}     # Speer (nur mit_merk=true, nie _zu_nah_fig): 0,1°-/1-mm-Raster statt 0,1-m-_reicht_merk
 ## Kennung der Form einer Figur für _reicht_merk: der Inhalt wird nur gehasht, wenn die Figur eine andere Form bekam
 var _form_kennung := {}
 func _form_merk(x: Figur) -> int:
@@ -3157,18 +3158,22 @@ func _reicht_hier(f: Figur, t: Figur, mit_merk := true) -> bool:
 	var fkey_r := f.kit if f.kit != "" else f.modell
 	var ist_speer := Arena._ist_speer_key(fkey_r)
 	var speer_ohne_rueck := ist_speer or String(bester(f).get("name", "")) == "Speer"
-	var nutze_merk := mit_merk and not ist_speer
 	# Rechenzeit (Kerntest 16.12.: der volle Vorstoß je nah-Frage ließ brs_kampf_478, ring_597, ebene_2188 die Zeit reißen): gerader
 	# Vorstoß jeder gemessenen Bewegung (und ihres tiefsten Bilds) gegen den Körper in Kampfhaltung, ohne Abwehrbewegungen; gemerkt
 	# je Form des Angreifers, Form des Ziels, Richtung zum Ziel (auf dessen Blick bezogen), Abstand (arena.vorstoss.reicht_grad, reicht_m);
-	# geschlagen wird mit Blick zum Ziel wie in schlag(). Speer und _zu_nah_fig prüfen exakt ohne 0,1-m-Merker.
+	# geschlagen wird mit Blick zum Ziel wie in schlag(). _zu_nah_fig prüft immer ohne Merker; Speer nutzt sonst 0,1°-/1-mm-_reicht_speer_merk.
 	var tb := _bild_blick(t)
 	var rel := wrapf(rad_to_deg((f.p - t.p).angle() - tb), 0.0, 360.0)
 	var grad := maxf(float(V.get("reicht_grad", 10.0)), 1.0)
 	var ab_m := maxf(float(V.get("reicht_m", 0.1)), 0.01)
 	var key := [_form_merk(f), _form_merk(t), roundi(rel / grad), roundi(f.p.distance_to(t.p) / ab_m)]
-	if nutze_merk and _reicht_merk.has(key):
-		return bool(_reicht_merk[key])
+	var sp_key := [_form_merk(f), _form_merk(t), f.seite, roundi(rel / 0.1), roundi(f.p.distance_to(t.p) / GLEICH)] if ist_speer else []
+	if mit_merk:
+		if ist_speer:
+			if _reicht_speer_merk.has(sp_key):
+				return bool(_reicht_speer_merk[sp_key])
+		elif _reicht_merk.has(key):
+			return bool(_reicht_merk[key])
 	var fb := (t.p - f.p).angle()     # geschlagen wird mit Blick zum Ziel (schlag: b)
 	var kt := kapsel_bei(t, t.p, tb)
 	var tief := klinge_tief(f, t)
@@ -3213,10 +3218,15 @@ func _reicht_hier(f: Figur, t: Figur, mit_merk := true) -> bool:
 			if not ja and not speer_ohne_rueck and stoesst and float(R.get("rueck_m", 0.0)) > 0.0 and float(_stoss(f, fb, a, false, R, leib_t, halt, t, kt, tb, false, max_m, float(V["suche_m"]), false, 0.0, -1.0, float(R["rueck_m"]))[1]) <= -float(R["tief"]) + float(V["suche_m"]) + GLEICH:
 				ja = true
 	eilt = war_eilt
-	if nutze_merk:
-		if _reicht_merk.size() > 4000:
-			_reicht_merk.clear()
-		_reicht_merk[key] = ja
+	if mit_merk:
+		if ist_speer:
+			if _reicht_speer_merk.size() > 8000:
+				_reicht_speer_merk.clear()
+			_reicht_speer_merk[sp_key] = ja
+		else:
+			if _reicht_merk.size() > 4000:
+				_reicht_merk.clear()
+			_reicht_merk[key] = ja
 	return ja
 
 
