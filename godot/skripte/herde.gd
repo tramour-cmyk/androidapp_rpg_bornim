@@ -304,10 +304,16 @@ func _gib_auf(s: Streuner, ms: int, hp: Vector3, dist: int) -> void:
 func _sieht_nach(s: Streuner, hp: Vector3) -> void:
 	var zu := hp - s.position
 	s.blick = Gang.RICHTUNGEN[Gang.richtung_nr(atan2(zu.x, zu.z))]
+	var bis := s.schaut_bis + int(PI / 2.0 / Streuner.DREH * 1000.0)     # der Anführer wendet zuerst, dann gehen sie mit
 	for b in s.gefolge:
 		var z := hp - b.position
 		b.blick = Gang.RICHTUNGEN[Gang.richtung_nr(atan2(z.x, z.z))]
-		b.ruhe_ms = s.schaut_bis     # bis dahin keine Ruhebewegung, kein anderer Blick
+		b.ruhe_ms = bis     # bis dahin keine Ruhebewegung, kein anderer Blick
+		b.denk_ms = bis     # und er hält an: seinen Platz hinter dem Anführer sucht er erst danach wieder
+		b.unterwegs = false
+		b.soll = 0.0
+		b.los_ms = 0
+		b.ruhig = false
 		b.sitzt = false
 
 ## Der Held steht im Schutzkreis z: ein Schritt weiter an dessen Rand. false: es ist da, kommt nicht hin, oder die Zeit ist um

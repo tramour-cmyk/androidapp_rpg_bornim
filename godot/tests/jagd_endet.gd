@@ -37,6 +37,8 @@ func _lauf() -> void:
 		_ans_feuer(art)
 		_wieder_hinaus(art)
 		_weit_weg(art)
+	_rudel_schaut("Heimgrenze", Vector2i(10, 15), Vector2i(10, 22), Vector2i(14, 25))
+	_rudel_schaut("Feuer", Vector2i(10, 12), Vector2i(10, 19), Vector2i(9, 26))
 	_kreis_ohne_text()
 	_am_rand("Garrick")
 	await _text_einmal()
@@ -185,6 +187,40 @@ func _am_rand(wer: String) -> void:
 	angriffe.clear()
 	for i in 240: h.schritt(0.05)
 	pruefe(abwehr.size() == 2 and not s.jagt and not s2.jagt and angriffe.is_empty(), "%s: beide Verfolger abgewehrt (%d), kein Kampf %s" % [wer, abwehr.size(), angriffe])
+
+## Mitten aus dem Lauf: das ganze Rudel steht und schaut zum Helden, bis der Anführer wendet; dann geht es heim, ohne dass er durch
+## einen der Seinen läuft
+func _rudel_schaut(wo: String, hp: Vector2i, von: Vector2i, heim: Vector2i) -> void:
+	held(hp)
+	var s := jaeger("goblin", von, heim, 2)
+	var t := 0.0
+	while t < 14.0 and s.jagt:
+		h.schritt(0.05); t += 0.05
+	pruefe(not s.jagt and s.gefolge.size() == 2 and s.gefolge.all(func(b): return b.wach), "%s: das Rudel gibt auf (%.1f s)" % [wo, t])
+	var zum := func(n: Node3D, grad: float) -> bool:
+		var zu: Vector3 = n.position.direction_to(spiel.held.position)
+		return absf(angle_difference(n.gedreht, atan2(zu.x, zu.z))) < deg_to_rad(grad)
+	var bis := 0.0
+	var weg := []
+	t = 0.0
+	while t < 4.0 and (t < 0.7 or zum.call(s, 45.0)):
+		var alt := s.gefolge.map(func(b): return b.position)
+		h.schritt(0.05); t += 0.05
+		if t < 0.7: continue     # auslaufen und hinwenden
+		bis = t
+		for i in 2:
+			var b: Begleiter = s.gefolge[i]
+			if not zum.call(b, 70.0) or b.position.distance_to(alt[i]) > 0.02: weg.append("%.2f s Nr. %d %.0f Grad %.2f m" % [t, i, rad_to_deg(b.gedreht), b.position.distance_to(alt[i])])
+	pruefe(bis >= 1.0 and weg.is_empty(), "%s: alle stehen und schauen zum Helden, bis der Anführer wendet (%.2f s), %d Verstöße %s" % [wo, bis, weg.size(), weg.slice(0, 4)])
+	var eng := INF
+	for i in 120:
+		h.schritt(0.05)
+		for b in s.gefolge:
+			var k := Begleiter.leib(s.art)
+			var d := Begleiter.achse(s.gedreht)
+			var m := Vector2(s.position.x, s.position.z)
+			eng = minf(eng, b.luft_zu(b.ort, b.gedreht, m - d * float(k["hinten"]), m + d * float(k["vorn"]), float(k["breit"])))
+	pruefe(eng > -0.05, "%s: auf dem Heimweg läuft er durch keinen der Seinen (engste Stelle %.2f m)" % [wo, eng])
 
 ## zwei Tiere kurz nacheinander: derselbe Satz beginnt nicht von vorn
 func _text_einmal() -> void:
