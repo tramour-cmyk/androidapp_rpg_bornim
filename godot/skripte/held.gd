@@ -108,6 +108,9 @@ func baue_figur() -> void:
 	# Kette 0,29, Gesicht 0,22: das Licht sass 9 cm ueber der Flamme seitlich am Kopf, traf die Brust von oben, das Gesicht streifend):
 	# Metall streut Lampenlicht wenig (kette_lampe), nachts weniger Umgebung (kette_umgebung in nacht()); Licht vor der Flamme (richte_fackel)
 	for m in mats: (m as ShaderMaterial).set_shader_parameter("kette_lampe", 0.35)
+	if not kauf and not FileAccess.file_exists("res://daten/held-info.json"):   # nur ohne gebaute Modelle (Kerntest): hier endet der Aufbau
+		push_error("Held ohne gebaute Modelle: held-info.json fehlt")
+		return
 	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/held-info.json")) if not kauf else \
 		{"gehen_m_je_s": modell.get_meta("gehen_m_je_s"), "rennen_m_je_s": modell.get_meta("rennen_m_je_s"), "faust_L": modell.get_meta("faust_L")}
 	volk_tempo = float(HeldFigur.gang_volk_modell(String(modell.get_meta("tracht", ""))).get("tempo", 1.0)) if kauf else 1.0
@@ -149,6 +152,7 @@ func trinke(id: String) -> float:
 	var tp := Feuerhaende.tz("tempo", 1.0)
 	var dauer := Feuerhaende.tz("dauer_s", 3.0) / tp
 	halt(); richtung = Vector3.ZERO
+	haende_frei()
 	feuerhaende.trank_farbe = Color(String(Feuerhaende.trinken_daten().get("farben", {}).get(id, Feuerhaende.trinken_daten().get("glas_farbe", "8a1418"))))
 	if feuerhaende.becher: feuerhaende.becher.queue_free(); feuerhaende.becher = null   # neue Farbe
 	feuerhaende.zug_t = 0.0
@@ -178,17 +182,77 @@ func _trinkt(moving: bool) -> bool:
 		return false
 	return true
 
+# Chef 28.12., 21:08 („Ja, Essbewegung bauen lassen“): er isst gebratenes Fleisch wie er trinkt (Fleisch in der Rechten, feuerhaende.gd
+# „essen“, Zahlen ruhe.json essen_*): in der Welt im Stehen, am Lagerfeuer in der Hocke (hocke_zum_essen). Wer losgeht, bricht ab
+var essen_bis := -1.0
+
+## Sekunden, die er isst; [hockt]: er sitzt schon am Feuer, dort endet es mit steh_auf
+func iss(hockt := false) -> float:
+	if anim == null or feuerhaende == null: return 0.0
+	var dauer := float(Leute.ruhe_daten()["arme"]["essen_dauer_s"])
+	if not hockt:
+		haende_frei()
+		halt(); richtung = Vector3.ZERO
+		_lege_ab(false)
+		anim.play("Stehen", 0.2, 1.0)
+		dauer += Feuerhaende.tz("guertel_s", 0.35)
+		essen_bis = zeit + dauer
+	feuerhaende.beginne_essen()
+	return dauer
+
+## hinhocken ohne Stock, das Fleisch kommt erst mit iss(true); Sekunden, bis er hockt
+func hocke_zum_essen(ort: Vector3) -> float:
+	_isst(true)
+	var s := hocke(ort, ort)
+	if feuerhaende: feuerhaende.pose = ""
+	return s
+
+## true, solange er in der Welt isst; losgehen bricht ab
+func _isst(moving: bool) -> bool:
+	if essen_bis < 0.0: return false
+	var ende := moving or zeit >= essen_bis
+	var greif := Feuerhaende.tz("guertel_s", 0.35)   # erst senkt er den Arm, dann kommt die Waffe von der Huefte in die Hand
+	if ende or zeit >= essen_bis - greif - float(Leute.ruhe_daten()["arme"]["blende_s"]): feuerhaende.pose = ""
+	if ende or zeit >= essen_bis - greif: feuerhaende.ablegen = false
+	if not ende: return true
+	essen_bis = -1.0
+	nimm_auf()
+	ruhe = "Stehen"; ruhe_bis = -1.0
+	return false
+
 # Mainz 23.12. (Chef: Sammeln „ist ein aktiver Ack … Nicht einfach doch rüberrödeln“): der Held sammelt mit einer Bewegung
 # (daten/sammeln.json je Art, spiel.gd sammle); gibt die Dauer, 0 ohne die Bewegung. Wer losgeht, bricht ab (wie trinke)
 var sammeln_bis := -1.0
 
+## Trinken, Essen und das Anzünden enden, bevor die Hände etwas Neues tun: Waffe zurück, nichts bleibt in der Hand hängen
+func haende_frei() -> void:
+	_trinkt(true); _isst(true)
+	if feuerhaende and feuerhaende.pose == "zuenden": _sammelt(true)
+
 func sammle(bewegung: String, ueberblendung: float) -> float:
 	if anim == null or not anim.has_animation(bewegung): return 0.0
+	haende_frei()
 	halt(); richtung = Vector3.ZERO
 	anim.play(bewegung, ueberblendung)
 	anim.speed_scale = 1.0   # nach dem Gehen zum Kraut stand noch dessen Takt (0,12): die Bewegung kroch und brach vor der Hand ab
 	sammeln_bis = zeit + anim.get_animation(bewegung).length
 	return anim.get_animation(bewegung).length
+
+## die linke Hand an den Kopf [ort] (Welt) der Wandfackel, der Körper gerade davor; trägt er selbst eine Fackel, zündet er mit ihr
+func zuende(ort: Vector3, bewegung: String, ueberblendung: float) -> float:
+	var dauer := sammle(bewegung, ueberblendung)
+	if dauer <= 0.0 or not ort.is_finite(): return dauer
+	var hin := ort - global_position
+	create_tween().tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, atan2(hin.x, hin.z)), ueberblendung)
+	if feuerhaende:
+		var sk := Gebiet.finde(modell, "Skeleton3D") as Skeleton3D
+		var lang := flamme.global_position.y - (sk.global_transform * sk.get_bone_global_pose(sk.find_bone("hand_l"))).origin.y if traegt_fackel and flamme else 0.0
+		feuerhaende.feuer = ort - Vector3.UP * lang
+		feuerhaende.pose = "zuenden"
+	return dauer
+
+func hand_zurueck() -> void:
+	if feuerhaende and feuerhaende.pose == "zuenden": feuerhaende.pose = ""
 
 func hat_bewegung(n: String) -> bool: return anim != null and anim.has_animation(n)
 
@@ -217,6 +281,8 @@ func _sammelt(moving: bool) -> bool:
 	if sammeln_bis < 0.0: return false
 	if moving or zeit >= sammeln_bis:
 		sammeln_bis = -1.0
+		hand_zurueck()
+		nimm_auf()   # nach dem Hocken: Waffe und Bogen wieder in der Hand
 		ruhe = "Stehen"; ruhe_bis = -1.0
 		return false
 	return true
@@ -228,6 +294,7 @@ func hocke(ort: Vector3, brat_ort: Vector3) -> float:
 	var f: Dictionary = Leute.ruhe_daten().get("folgen", {}).get("Hocken", {})
 	var rein := String(f.get("rein", ""))
 	if anim == null or not anim.has_animation(rein) or not anim.has_animation("Hocken"): return 0.0
+	haende_frei()
 	halt(); richtung = Vector3.ZERO
 	anim.speed_scale = 1.0
 	anim.play(rein, float(f.get("blende", 0.5)), Leute.ruhe_tempo(rein))
@@ -243,11 +310,13 @@ func hocke(ort: Vector3, brat_ort: Vector3) -> float:
 	return Leute.ruhe_laenge(anim, rein)
 
 ## die Haende frei: Waffe der Rechten an die Huefte, Bogen auf den Ruecken (feuerhaende.gd abgelegt); der Schild haengt schon dort
-func _lege_ab() -> void:
+## [hockt] false (Essen im Stehen): nur die Rechte, der Bogen bleibt in der Linken
+func _lege_ab(hockt := true) -> void:
 	var sk := Gebiet.finde(modell, "Skeleton3D") as Skeleton3D
 	nimm_auf()
+	feuerhaende.ablage_flach = hockt
 	for t in sk.get_children():
-		if not (t is Tragen) or t.waffe == null or not t.active: continue
+		if not (t is Tragen) or t.waffe == null or not t.active or (t.seite == "l" and not hockt): continue
 		var anker: Node3D = null
 		if t.seite == "l":
 			var id := HeldFigur._modell((wahl.get("ausruestung", {}) as Dictionary).get("MAIN_HAND"))
@@ -268,6 +337,7 @@ func nimm_auf() -> void:
 		if a["anker"]: (a["anker"] as Node3D).get_parent().free()
 	feuerhaende.abgelegt.clear()
 	feuerhaende.ablegen = false
+	feuerhaende._ab_w = 0.0
 
 ## wieder aufstehen; Sekunden, bis er steht (dann nimm_auf)
 func steh_auf() -> float:
@@ -634,7 +704,7 @@ func _process(dt: float) -> void:
 				break
 		rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), minf(1.0, dt * 12.0))
 	if moving and kopf_dreher and kopf_dreher.ziel != Vector3.INF: _kopf_zu(NAN)     # 2199-Ü10: im Gehen wieder geradeaus
-	if anim and not _trinkt(moving) and not _sammelt(moving) and not _wende_bild(dt, moving):
+	if anim and not _trinkt(moving) and not _isst(moving) and not _sammelt(moving) and not _wende_bild(dt, moving):
 		# Runde 4 (5): gegen Schlagbaum oder Wand (Text offen) stand der Held in Gehhaltung: nur gehen, wenn er vorankommt
 		if moving and (position - vorher).length() < tempo * dt * 0.2: moving = false
 		if not moving: tempo_jetzt = 0.0
@@ -830,6 +900,7 @@ var nacht_k := 0.0
 var in_hoehle := false   # 492: alt MapLight „dark = if (map.kind == CAVE) 1.0“: die Fackel brennt dort wie nachts
 func fackel_neu(traegt: bool, raum: bool, hoehle := false) -> void:
 	traegt_fackel = traegt; im_raum = raum; in_hoehle = hoehle
+	if in_hoehle and modell: Hoehlenlicht.figur_grenze(modell)
 	nacht(nacht_k)
 
 var mats: Array = []   # Held im Schatten nicht nur Umriss (Probe Build 11), nachts nicht (sonst leuchtet er)

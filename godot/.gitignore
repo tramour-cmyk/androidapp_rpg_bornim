@@ -35,6 +35,8 @@ daten/*
 !daten/umhang-wolle.bild
 # Leuchtfunke Welt und Kampfort (Chef 14.12., 10:28), Zahlen
 !daten/funke.json
+# Teiche im Kampf (Bello 28.12., 19:00), Zahlen
+!daten/kampfwasser.json
 # Nachtlicht im Dorf: Laternen, Fenster, Bodenschein (Chef 15.12., 21:50 „102“), Zahlen
 !daten/nachtlicht.json
 # W3/W4 Wetter und Spuren (Quelle 10.12.), Zahlen
@@ -51,6 +53,7 @@ daten/*
 !daten/trinken.json
 # Mainz 23.12.: Sammeln über den Aktionsknopf, Bewegung je Art und „Hand am Ding“ (held.gd sammle, spiel.gd sammle), Zahlen
 !daten/sammeln.json
+!daten/wandfackeln.json
 # Rostock 24.12.: Abstand, in dem die Pipeline-Ablage geheilt wird (pipelineablage.gd), Zahlen
 !daten/pipelineablage.json
 !daten/waldstreu.bild

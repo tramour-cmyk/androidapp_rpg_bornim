@@ -11,7 +11,10 @@ extends SkeletonModifier3D
 #   trinken_sitz: W12 (Release-Plan Block A; Chef 23.12., 11:17: Borin soll eine Trinkbewegung bekommen): ueber Sitzen hebt die
 #             rechte Hand den Becher an den Mund, der Kopf neigt sich zurueck, dann sinkt die Hand wieder
 #   wischen:  W12 (alt PlaceSound: Rowena wischt): ueber Ruhe_Tresen fuehrt die rechte Hand einen Lappen ueber den Tresen vor ihr
+#   zuenden:  28.12.: ueber Ruhe_Greifen fuehrt die linke Hand an den Kopf der Wandfackel (feuer), bei jedem Volk (held.gd zuende)
 #   braten:   966: der Held haelt am Lagerfeuer ein Stueck Fleisch am Stock in die Glut neben dem Kessel (held.gd hocke, brate)
+#   essen:    Chef 28.12., 21:08: der Held fuehrt das gebratene Fleisch zum Mund (held.gd iss), ueber Stehen und Hocken wie trinken_sitz
+#             ueber Sitzen. Consume der UAL2 am Bild verworfen: linke Hand leer vors Kinn, eine Sekunde, nur im Stehen
 # 11.12. Bildpruefer: Richtungen allein zeigten „ins Leere“ und „Hand an der Nase“; jetzt Zielpunkte mit Ellbogen (zwei Knochen).
 # Zahlen in daten/ruhe.json „arme“.
 
@@ -39,6 +42,9 @@ var fleisch_dreh := 0.0        # um den Stock (wenden)
 # (sonst lag er am Boden in den Steinen). Je Eintrag: ding, von (Welt, in der Hand), anker (Node3D am Ruecken oder null)
 var abgelegt: Array[Dictionary] = []
 var ablegen := false
+var ablage_flach := true       # Klinge fast waagerecht (Hocke), sonst wie beim Trinken
+var bissen: Node3D             # Essen: das Fleisch in der rechten Hand (dieselbe Form wie am Stock, braun)
+var ess_t := 0.0               # Sekunden seit Beginn des Essens
 var _ab_w := 0.0
 # Chef 25.12. (Testbuild 333, ueber Bello: „sitzt vor einem Krug … plötzlich manifestiert sich ein kleiner Krug in seiner Hand …
 # senkt er den Arm ab und verschwindet der Krug“): wer am Tisch sitzt, trinkt aus dem Krug, der vor ihm steht. raum.py baut ihn als
@@ -86,6 +92,8 @@ func _process_modification_with_delta(delta: float) -> void:
 	var gross := smoothstep(0.2, 1.0, w)   # Stock und Becher wachsen mit der Pose aus der Hand und schwinden mit ihr (Bildpruefer: „plötzlich da“)
 	if stock: stock.visible = _zeige in ["stochern", "braten"] and gross > 0.02
 	if fleisch: fleisch.visible = _zeige == "braten"
+	if bissen: bissen.visible = _zeige == "essen" and gross > 0.02
+	if pose == "essen": ess_t += maxf(delta, 0.0)
 	# der Becher waechst beim Greifen aus der Hand, beim Wegstecken bleibt er gross, bis die Hand am Guertel ist (Sokrates 11:12)
 	var becher_k := gross if pose in ["trinken", "trinken_sitz"] else (1.0 if w > _zahl("becher_weg_w", 0.15) else 0.0)
 	if _zeige == "trinken_hand":   # die Flasche kommt am Guertel in die Hand und verschwindet dort wieder
@@ -235,6 +243,10 @@ func _process_modification_with_delta(delta: float) -> void:
 			_richte(sk, _b["upperarm_r"], _b["lowerarm_r"], ober, e)
 			_richte(sk, _b["lowerarm_r"], _b["hand_r"], unter, e)
 			_stock(sk, unter)
+		"zuenden":
+			var kopf: Vector3 = sk.global_transform.affine_inverse() * feuer
+			var ab := sk.get_bone_global_pose(_b["upperarm_l"]).origin - kopf
+			_greife(sk, "l", kopf + ab.normalized() * _zahl("zuenden_hand_m", 0.1) / sk.global_basis.get_scale().x, -oben - quer * _zahl("zuenden_ellbogen_quer", 0.4), e)
 		"braten":
 			# die Hand auf der Linie vom Fleisch zur Schulter, so weit weg, wie der Stock reicht und der Arm noch gebeugt ist
 			var ort: Vector3 = sk.global_transform.affine_inverse() * brat_ort
@@ -248,6 +260,40 @@ func _process_modification_with_delta(delta: float) -> void:
 			_stock(sk, hin.normalized(), _zahl("stock_m", 0.85) - _zahl("braten_spitze_m", 0.14) - hin.length() / welt)
 			_fleisch(gross)
 
+		"essen":
+			# das obere Ende des Fleischs geht zum Mund, die Faust haelt das untere; dazwischen kaut er, das Fleisch vor der Brust
+			var bi := _bisse()
+			var hg := sk.get_bone_global_pose(_b["Head"])
+			hg.basis = Basis(quer, -deg_to_rad(_zahl("essen_kopf_grad", 8.0)) * bi.x * e) * hg.basis   # der Kopf kommt entgegen
+			sk.set_bone_global_pose(_b["Head"], hg)
+			var mund := _mund(sk, m)
+			var kv := mund.basis * Vector3(0, 0, 1)
+			var ko := mund.basis * Vector3(0, 1, 0)
+			var hoch := (ko * _zahl("essen_achse_hoch", 0.75) - kv * _zahl("essen_achse_hin", 0.55) - quer * _zahl("essen_achse_quer", 0.3)).normalized()   # Achse, oben am Mund
+			var hk := (sk.get_bone_global_pose(_b["middle_01_r"]).origin - sk.get_bone_global_pose(_b["hand_r"]).origin).length() / _zahl("essen_hand_m", 0.113)   # Zwerg: kurzer Arm, grosse Hand
+			var masse := _zahl("essen_fleisch_k", 0.67) * hk
+			var rest := 1.0 - bi.y * _zahl("essen_biss_anteil", 0.15)
+			var lang := _zahl("essen_fleisch_m", 0.25) * masse
+			var spitze := mund.origin + (kv * _zahl("essen_vor_m", 0.1) - ko * _zahl("essen_tief_m", 0.2) + quer * _zahl("essen_quer_m", 0.06)) * m * (1.0 - bi.x)
+			var griff := spitze - hoch * lang * (rest - _zahl("essen_griff_anteil", 0.25))
+			var mi: Array = trinken_daten()["griff_mitte"]
+			var faust := Vector3(mi[0], mi[1], mi[2]) * hk
+			# mehrmals: die Lage der Faustmitte haengt an der Drehung der Hand, die erst nach dem Greifen steht
+			var ziel := griff
+			for i in int(_zahl("essen_schritte", 5.0)):
+				_greife(sk, "r", ziel, -oben + quer * _zahl("essen_ellbogen_quer", 0.6), e if i == 0 else 1.0)
+				var hp := sk.get_bone_global_pose(_b["hand_r"])
+				ziel = hp.origin + (griff - hp * faust) * e
+			var c := sk.get_bone_global_pose(_b["hand_r"]) * faust
+			_faust(sk, c, hoch, e, _zahl("essen_griff_r_m", 0.027) * hk, INF)
+			if bissen:
+				var y := (sk.global_basis * hoch).normalized()
+				var x := y.cross(sk.global_basis * quer).normalized()
+				var k := masse * sk.global_basis.get_scale().x * maxf(gross, 0.01)
+				var laenge := _zahl("essen_fleisch_m", 0.25)
+				bissen.global_transform = Transform3D(Basis(x, y, x.cross(y)) * Basis.from_scale(Vector3(k, k * rest, k)),
+					sk.global_transform * c + y * laenge * k * (rest * 0.5 - _zahl("essen_griff_anteil", 0.25)))
+
 ## 966: das Fleisch nahe der Spitze des Stocks, der Stock geht der Laenge nach hindurch
 func _fleisch(k: float) -> void:
 	if fleisch == null: return
@@ -258,15 +304,48 @@ func _fleisch(k: float) -> void:
 ## 966: ein rohes Stueck an den Stock (vor dem Hinhocken)
 func fleisch_roh() -> void:
 	if fleisch == null and FileAccess.file_exists(FLEISCH):
-		fleisch = ModellSpeicher.kopie(FLEISCH)
+		fleisch_stoff = Licht.matt(StandardMaterial3D.new())
+		fleisch = _fleisch_bauen(fleisch_stoff)
 		if fleisch:
-			fleisch_stoff = Licht.matt(StandardMaterial3D.new())
-			for n in fleisch.find_children("*", "MeshInstance3D", true, false) + ([fleisch] if fleisch is MeshInstance3D else []):
-				(n as MeshInstance3D).material_override = fleisch_stoff
 			if stock == null: _stock_bauen()
 			stock.add_child(fleisch)
 	fleisch_dreh = 0.0
 	if fleisch_stoff: fleisch_stoff.albedo_color = _fleisch_farbe("roh")
+
+func _fleisch_bauen(stoff: StandardMaterial3D) -> Node3D:
+	var f := ModellSpeicher.kopie(FLEISCH)
+	if f:
+		for n in f.find_children("*", "MeshInstance3D", true, false) + ([f] if f is MeshInstance3D else []):
+			(n as MeshInstance3D).material_override = stoff
+	return f
+
+## Essen: gebratenes Fleisch in die Rechte, von vorn
+func beginne_essen() -> void:
+	if bissen == null and FileAccess.file_exists(FLEISCH):
+		var stoff := Licht.matt(StandardMaterial3D.new())
+		stoff.albedo_color = _fleisch_farbe("braun")
+		bissen = _fleisch_bauen(stoff)
+		if bissen:
+			bissen.visible = false
+			bissen.top_level = true
+			koerper.add_child(bissen)
+	ess_t = 0.0
+	pose = "essen"
+
+## wie nah das Fleisch am Mund ist (0 vor der Brust, 1 am Mund) und wie viele Bissen schon ab sind (ruhe.json essen_bisse_s)
+func _bisse() -> Vector2:
+	var nah := 0.0
+	var ab := 0.0
+	for b: float in Leute.ruhe_daten()["arme"]["essen_bisse_s"]:
+		nah = maxf(nah, 1.0 - smoothstep(_zahl("essen_am_mund_s", 0.1), _zahl("essen_heben_s", 0.4), absf(ess_t - b)))
+		ab += smoothstep(b, b + _zahl("essen_am_mund_s", 0.1), ess_t)
+	return Vector2(nah, ab)
+
+## Mund im Raum des Skeletts: am Kopfknochen, mit ihm gedreht (Hocke, Haltung der Voelker)
+func _mund(sk: Skeleton3D, m: float) -> Transform3D:
+	var kp := sk.get_bone_global_pose(_b["Head"])
+	var dreh := (kp.basis * sk.get_bone_global_rest(_b["Head"]).basis.inverse()).orthonormalized()
+	return Transform3D(dreh, kp.origin + dreh * Vector3(0.0, _zahl("essen_mund_hoch_m", 0.035), _zahl("essen_mund_vor_m", 0.11)) * m)
 
 func _fleisch_farbe(art: String) -> Color:
 	return Color(String((Leute.ruhe_daten()["arme"]["fleisch_farben"] as Dictionary)[art]))
@@ -286,7 +365,7 @@ func _lege_ab(sk: Skeleton3D, delta: float) -> void:
 	for a in abgelegt:
 		var von: Transform3D = a["von"]
 		var anker := a["anker"] as Node3D
-		var am := anker.global_transform if anker else _huefte(sk, _zahl("braten_huefte_ab", 0.3), _zahl("braten_huefte_hinten", 1.0))   # flacher: in der Hocke stach die Klinge in den Boden
+		var am := anker.global_transform if anker else (_huefte(sk, _zahl("braten_huefte_ab", 0.3), _zahl("braten_huefte_hinten", 1.0)) if ablage_flach else _huefte(sk))   # flacher: in der Hocke stach die Klinge in den Boden
 		am.basis = am.basis.orthonormalized().scaled(von.basis.get_scale())
 		(a["ding"] as Node3D).global_transform = von.interpolate_with(am, hin)
 

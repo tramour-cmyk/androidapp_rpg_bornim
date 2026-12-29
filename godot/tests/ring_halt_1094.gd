@@ -5,12 +5,19 @@ extends SceneTree
 # Rings, nach dem Tippen (perfekt, gut, verpasst nach Ablauf) steht sie; ein neuer Ring läuft wieder.
 # Aufruf: im Ordner godot --headless -s res://tests/ring_halt_1094.gd. Exit 0 = richtig.
 
+# im Spiel hat die Kampfanzeige immer einen Kampfort (kampfort.gd _ready); der Ring fragt ihn nur, welche Hinweise schon gesehen sind
+class Regeln:
+	var gesehen := {}
+class Kampfort:
+	var mars := Regeln.new()
+
 var jetzt := 10000
 
 func _initialize() -> void:
 	var fehler := 0
 	var ui = load("res://kampf/kampf_ui.gd").new()
 	ui.uhr = func(): return jetzt
+	ui.kampfort = Kampfort.new()
 	for fall in [[1100, "perfekt"], [1000, "gut"], [1500, "verpasst"]]:
 		ui.ring_open("wolf_1", {})
 		jetzt += 400
