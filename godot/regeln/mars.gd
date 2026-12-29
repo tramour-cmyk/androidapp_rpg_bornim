@@ -2138,8 +2138,10 @@ func _drink(f: Fighter, item: String, t: Fighter) -> void:
 	# die Meldung nennt, wer trinkt (X.MSG23C_TRINKT, Chef 25.12.); ohne Satz zur Regel bleibt der Text des Tranks aus dem Gegenstandskatalog
 	var dauer := _trank_dauer(item)
 	if not dauer.is_empty():
-		_trank_schloss.lock()
-		t.trank[String(def.brs)] = {"runden": int(dauer.runden), "wirkung": _trank_wirkung(f)}
+		var regel: String = String(def.brs)
+		var wirkt: Dictionary = {"runden": int(dauer.runden), "wirkung": _trank_wirkung(f)}
+		_trank_schloss.lock()     # in der Sperre nur die Zuweisung: bräche hier etwas ab, bliebe sie zu und das Bild hinge
+		t.trank[regel] = wirkt
 		_trank_schloss.unlock()
 		if X.MSG23C_TRINKT.has(String(def.brs)):
 			_say(fmt(X.MSG23C_TRINKT[String(def.brs)], lang, [t.name(lang), [def.de, def.en][lang]]), f.id, t.id, 0, null, false, false, "DRINK")
@@ -2208,11 +2210,14 @@ func trank_stand(f: Fighter) -> Dictionary:
 ## 2.3c: zu Beginn des eigenen Zugs zählt jeder wirkende Trank eine Runde herunter (kerbe.gd zug_beginnen; ohne Kerben _perform)
 func _traenke_zaehlen(f: Fighter) -> void:
 	for regel in f.trank.keys():
+		var stand: Dictionary = f.trank[regel]
+		var rest: int = int(stand.runden) - 1
+		var endet: bool = rest <= 0
 		_trank_schloss.lock()
-		f.trank[regel].runden = int(f.trank[regel].runden) - 1
-		var endet: bool = int(f.trank[regel].runden) <= 0
 		if endet:
 			f.trank.erase(regel)
+		else:
+			stand["runden"] = rest
 		_trank_schloss.unlock()
 		if endet and X.MSG23C_ENDET.has(String(regel)):
 			_say(fmt(X.MSG23C_ENDET[String(regel)], lang, [f.name(lang)]), f.id, f.id, 0, null, false, false, "STATUS")

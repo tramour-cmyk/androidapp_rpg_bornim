@@ -19,7 +19,8 @@ const Probe = preload("res://kampf/probe.gd")
 const Mars = preload("res://regeln/mars.gd")
 const TRAENKE := ["stoneskin_potion", "berserker_potion"]
 const ZUEGE := 4
-const WECHSEL := 1000     # so oft trinkt und verliert der Held Steinhaut in (6)
+const LESEN := 20000     # so oft liest die Anzeige in (6), so lange trinkt und verliert der Held Steinhaut
+const LESEN_FRIST_MS := 60000     # Zeitgrenze dafür
 
 
 func _pruef(ok: bool, was: String) -> void:
@@ -57,22 +58,25 @@ func _zeile(k: Variant) -> Control:
 ## also darf die Anzeige nie leer sein (vorher: Skriptfehler in _traenke und ein Bild ohne Tränke, seltener ein Absturz)
 func _zwei_faeden(k: Variant, m: Variant, h: Variant) -> void:
 	h.trank["Berserkertrank"] = {"runden": 1000000, "wirkung": 1.0}
+	var halt: Semaphore = Semaphore.new()
 	var faden: Thread = Thread.new()
 	faden.start(func() -> void:
-		for i: int in WECHSEL:
+		while not halt.try_wait():
 			m.potions[TRAENKE[0]] = 1
 			m._drink(h, TRAENKE[0], h)
 			while h.trank.has(String(m.items[TRAENKE[0]].brs)):
 				m._traenke_zaehlen(h))
 	var gelesen: int = 0
 	var leer: int = 0
-	while faden.is_alive():
+	var ab: int = Time.get_ticks_msec()
+	while gelesen < LESEN and Time.get_ticks_msec() - ab < LESEN_FRIST_MS:
 		gelesen += 1
 		if (k.ui._traenke("hero") as Array).is_empty():
 			leer += 1
+	halt.post()
 	faden.wait_to_finish()
 	h.trank.clear()
-	_pruef(gelesen > WECHSEL and leer == 0, "Anzeige liest, während die Regeln rechnen: %d-mal gelesen, %d-mal ohne Tränke (%d Wechsel)" % [gelesen, leer, WECHSEL])
+	_pruef(gelesen == LESEN and leer == 0, "Anzeige liest, während die Regeln rechnen: %d-mal gelesen, %d-mal ohne Tränke (%d ms)" % [gelesen, leer, Time.get_ticks_msec() - ab])
 
 
 func _lauf() -> void:
