@@ -12,12 +12,14 @@ extends "res://tests/am_zug_565.gd"
 # (4) Schlimmstfall: acht Wirkungen am Helden passen in die eine Zeile, der Rest steht als „+N“ und nichts fehlt.
 # (5) Am Gegner steht ein Zeichen und „+1“, in der Szene und auf keiner Ansage; der Tipp darauf und der lange Druck auf den Gegner
 #     nennen beide Zustände. Der Datenwert gegner_zeichen (regeln/wirkanzeige.json) nimmt die Zeichen aus der Arena.
+# (6) Die Anzeige liest die Tränke, während der Faden der Regeln sie ändert (Fund 29.12., kerntest-main zu b2c56483dc).
 # Zeilen „WIRKUNG …“, Exit 1 bei Fehler. Aufruf im Ordner godot: --headless --fixed-fps 30 -s res://tests/wirkung_anzeige.gd
 
 const Probe = preload("res://kampf/probe.gd")
 const Mars = preload("res://regeln/mars.gd")
 const TRAENKE := ["stoneskin_potion", "berserker_potion"]
 const ZUEGE := 4
+const WECHSEL := 1000     # so oft trinkt und verliert der Held Steinhaut in (6)
 
 
 func _pruef(ok: bool, was: String) -> void:
@@ -49,6 +51,28 @@ func _soll(k: Variant) -> Array:
 func _zeile(k: Variant) -> Control:
 	var v: Node = k.ui.party_row.get_child(0).get_child(0)
 	return v.get_child(v.get_child_count() - 1) as Control
+
+
+## (6) trinken und auslaufen im Faden der Regeln, dabei liest die Anzeige ununterbrochen: der Berserkertrank wirkt die ganze Zeit,
+## also darf die Anzeige nie leer sein (vorher: Skriptfehler in _traenke und ein Bild ohne Tränke, seltener ein Absturz)
+func _zwei_faeden(k: Variant, m: Variant, h: Variant) -> void:
+	h.trank["Berserkertrank"] = {"runden": 1000000, "wirkung": 1.0}
+	var faden: Thread = Thread.new()
+	faden.start(func() -> void:
+		for i: int in WECHSEL:
+			m.potions[TRAENKE[0]] = 1
+			m._drink(h, TRAENKE[0], h)
+			while h.trank.has(String(m.items[TRAENKE[0]].brs)):
+				m._traenke_zaehlen(h))
+	var gelesen: int = 0
+	var leer: int = 0
+	while faden.is_alive():
+		gelesen += 1
+		if (k.ui._traenke("hero") as Array).is_empty():
+			leer += 1
+	faden.wait_to_finish()
+	h.trank.clear()
+	_pruef(gelesen > WECHSEL and leer == 0, "Anzeige liest, während die Regeln rechnen: %d-mal gelesen, %d-mal ohne Tränke (%d Wechsel)" % [gelesen, leer, WECHSEL])
 
 
 func _lauf() -> void:
@@ -198,5 +222,6 @@ func _lauf() -> void:
 		soll = _soll(k)
 		_pruef(ist.size() == 1 + soll.size() and soll.all(func(s: String) -> bool: return ist.has(s)), "Zug %d: Wirkungen %s, Tränke nach Regelwerk %s" % [z + 3, str(ist), str(soll)])
 	_pruef(h.trank.is_empty() and _schilder(k).size() == 1, "am Ende wirkt kein Trank mehr und nur das Gift steht da: %s" % str(_schilder(k)))
+	_zwei_faeden(k, m, h)
 	print("WIRKUNG %s (%d Fehler)" % ["gut" if fehler == 0 else "FEHLER", fehler])
 	quit(1 if fehler > 0 else 0)
