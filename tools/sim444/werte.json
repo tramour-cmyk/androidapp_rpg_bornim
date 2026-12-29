@@ -56910,7 +56910,8 @@
   "_essen": "A: eine Mahlzeit heilt dazu 0,2 Leben je Punkt Kochen (alt: Modifikator Konstitution)",
   "braten": {
    "rang": 0,
-   "ring_ms": 3000,
+   "ring_ms": 1000,
+   "ring_je_kochen": 42,
    "fenster_ms": 260,
    "fenster_je_kochen": 10,
    "uebung": 1,
@@ -56918,7 +56919,7 @@
    "leicht_s": 1.5,
    "urteil_s": 0.6
   },
-  "_braten": "VORSCHLAG, nicht abgenommen (Chef 28.12., 18:46: Braten willentlich; Regel DESIGN-BRS.md 8 Kochen, 966): Grundrezept Gebratenes Fleisch am Lagerfeuer (rast.gd braten). rang: Schwierigkeit des Rezepts als Rang (0 Anfaenger); liegt der Rang des Helden in Kochen darueber, kein Ring und Uebung mal ueben leicht_min. ring_ms: so lange schliesst sich der Ring (966: etwa 3 s); fenster_ms: so weit darf der Tipp daneben liegen (wie Gut im Kampf), dazu fenster_je_kochen je Punkt Kochen. Ein Ring brät alles rohe Fleisch; uebung einmal je Mahlzeit, nur wenn es gelingt; daneben verkohlen verlust Stueck, der Rest bleibt roh. leicht_s: so lange hockt er ohne Ring am Feuer; urteil_s: so lange steht der Ring nach dem Tippen",
+  "_braten": "VORSCHLAG, nicht abgenommen (Chef 28.12., 18:46: Braten willentlich; Regel DESIGN-BRS.md 8 Kochen, 966): Grundrezept Gebratenes Fleisch am Lagerfeuer (rast.gd braten). rang: Schwierigkeit des Rezepts als Rang (0 Anfaenger); liegt der Rang des Helden in Kochen darueber, kein Ring und Uebung mal ueben leicht_min. ring_ms: so lange schliesst sich der Ring bei Kochen 0, dazu ring_je_kochen je Punkt Kochen (Chef 29.12., 15:36: schnell ist schwieriger, der Ring zeigt das Koennen; 966 wie Knacken: die Fertigkeit macht ihn langsamer; 16:00: 1,5 s sind immer noch zu langsam, darum 1 s, bei Kochen 24, dem letzten Wert mit Ring, etwa 2 s statt der etwa 3 s aus 966); fenster_ms: so weit darf der Tipp daneben liegen (wie Gut im Kampf), dazu fenster_je_kochen je Punkt Kochen. Ein Ring brät alles rohe Fleisch; uebung einmal je Mahlzeit, nur wenn es gelingt; daneben verkohlen verlust Stueck, der Rest bleibt roh. leicht_s: so lange hockt er ohne Ring am Feuer; urteil_s: so lange steht der Ring nach dem Tippen",
   "ausdauer": {
    "sekunden": 6,
    "je_punkt": 0.5,
