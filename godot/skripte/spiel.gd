@@ -2263,9 +2263,11 @@ func brate() -> void:
 	var ort := feuer_ort()
 	var werte_ := Rast.braten_werte()
 	var zurueck := _brat_blick(ort)
+	var leicht := Rast.braet_leicht(held_werte())
+	bratring.satz.visible = not leicht   # schon beim Hinhocken: der Ring ist zu schnell, um ihn dann erst zu lesen
 	await get_tree().create_timer(held.hocke(ort, _brat_ort(ort)) if held else 0.0).timeout
 	var gut := true
-	if Rast.braet_leicht(held_werte()):
+	if leicht:
 		await get_tree().create_timer(float(werte_["leicht_s"])).timeout
 		if held and held.feuerhaende: held.feuerhaende.fleisch_fertig(true)
 		await get_tree().create_timer(float(werte_["urteil_s"])).timeout

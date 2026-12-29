@@ -62,11 +62,13 @@ func _lauf() -> void:
 	await warte(1.2)
 	await bild("1-rast")
 	spiel._rast_wahl("braten")
+	var satz_bild := -1
 	for i in 200:
 		await process_frame
+		if satz_bild < 0 and spiel.bratring and spiel.bratring.satz.is_visible_in_tree(): satz_bild = Engine.get_frames_drawn()
 		if spiel.bratring and spiel.bratring.laeuft: break
 	var br: Bratring = spiel.bratring
-	print("FILM966 Ring Bild ", Engine.get_frames_drawn(), " Kochen ", spiel.held_werte().fertigkeit("Kochen"), " Ring ", br.ring_ms, " Fenster ", br.fenster)
+	print("FILM966 Satz Bild ", satz_bild, " Ring Bild ", Engine.get_frames_drawn(), " Kochen ", spiel.held_werte().fertigkeit("Kochen"), " Ring ", br.ring_ms, " Fenster ", br.fenster)
 	while br.t_ms < br.ring_ms * 0.5: await process_frame
 	await bild("2-ring")
 	if _e("AUSGANG", "gut") == "gut":
