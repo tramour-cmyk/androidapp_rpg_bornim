@@ -6,6 +6,11 @@ const FENSTER := 2.0          # s
 const GRENZE := 4.0           # s je Minute, in denen ein Begleiter zappeln darf (vor der Beruhigung 10 bis 14)
 const GRENZE_JAGD := 2.0
 const FERN := 15.0            # Prozent der Zeit über 4 m vom Anführer
+const KREIS := 4.0            # s: dreht er sich darin um KREIS_GRAD und kommt dabei keine KREIS_WEG weit, dreht er sich im Kreis
+const KREIS_GRAD := 270.0
+const KREIS_WEG := 3.5        # m
+const GRENZE_KREIS := 1.0     # s je Minute
+const GRENZE_HALT := 10.0     # s: so lange hält der Anführer im Gang höchstens am Stück für seine Begleiter
 const HUB := deg_to_rad(25.0) # so weit muss er zurückdrehen, damit es als Umkehr zählt
 
 class Akte extends RefCounted:
@@ -28,6 +33,15 @@ class Akte extends RefCounted:
 	var lauf_s := 0.0         # so lange geht er gerade
 	var anlaeufe := 0
 	var tippel := 0           # Anläufe unter 0,5 s
+	var kreis_d: Array[float] = []     # Drehung und Weg je Bild, letzte KREIS s
+	var kreis_w: Array[float] = []
+	var kreis_ds := 0.0
+	var kreis_ws := 0.0
+	var kreist := 0.0
+	var starr := 0.0          # steht gerade so lange fern vom Anführer
+	var starr_max := 0.0
+	var chef_geht := 0.0
+	var bleibt := 0.0         # steht, während der Anführer geht
 	var modi := {}
 	var stellen: Array = []
 
@@ -62,6 +76,18 @@ func _beobachte(name_: String) -> void:
 				a.kehren.append(h.jetzt)
 				a.kehr_zahl += 1
 			while not a.kehren.is_empty() and h.jetzt - a.kehren[0] > FENSTER * 1000.0: a.kehren.pop_front()
+			var w_ := b.ort.distance_to(a.orte[-1]) if not a.orte.is_empty() else 0.0
+			a.kreis_d.append(absf(d)); a.kreis_ds += absf(d)
+			a.kreis_w.append(w_); a.kreis_ws += w_
+			if a.kreis_d.size() > int(KREIS / DT): a.kreis_ds -= a.kreis_d.pop_front(); a.kreis_ws -= a.kreis_w.pop_front()
+			var kreist_: bool = rad_to_deg(a.kreis_ds) > KREIS_GRAD and a.kreis_ws < KREIS_WEG
+			if kreist_: a.kreist += DT
+			a.starr = a.starr + DT if w_ < 0.05 * DT and b.position.distance_to(s.position) > 3.0 and b.ort.distance_to(b._platz()) > 1.0 else 0.0
+			if s.lauf_v.length() > 0.5:
+				a.chef_geht += DT
+				if w_ < 0.05 * DT: a.bleibt += DT
+			a.starr_max = maxf(a.starr_max, a.starr)
+			if a.starr > 5.0 and a.starr - DT <= 5.0: print("RUDELSTARR %s %s liste=%d nr=%d t=%.1f ort=%s chef=%s" % [s.art, name_, h.liste.find(s), b.reihe, h.jetzt / 1000.0, b.ort.snappedf(0.1), s.kachel])
 			if not a.orte.is_empty():
 				var v := (b.ort - a.orte[-1]) / DT
 				a.weg += v.length() * DT
@@ -90,27 +116,35 @@ func _beobachte(name_: String) -> void:
 			var gr := ""
 			if a.kehren.size() >= 2: gr = "kehrt"
 			elif lauf > 0.6 and netto < lauf * 0.35: gr = "hin_her"
+			if gr != "": a.zappelt += DT
+			elif kreist_: gr = "kreist"
 			if gr != "":
-				a.zappelt += DT
 				if a.stellen.is_empty() or h.jetzt - int(a.stellen[-1][1]) > 500: a.stellen.append([h.jetzt, h.jetzt, name_, "%s liste=%d nr=%d ort=%s chef=%s" % [s.art, h.liste.find(s), b.reihe, b.ort.snappedf(0.1), s.kachel], {}, s.kachel])
 				a.stellen[-1][1] = h.jetzt
 				a.stellen[-1][4][gr + "/" + m] = int(a.stellen[-1][4].get(gr + "/" + m, 0)) + 1
 
 var chef_weg := 0.0
+var chef_halt := 0.0          # längster Halt eines Anführers im Gang
 func _laufe(sek: float, name_: String, tu := Callable()) -> void:
 	akten.clear()
 	chef_weg = 0.0
+	chef_halt = 0.0
+	var halt := {}
 	for i in int(sek / DT):
 		if tu.is_valid(): tu.call()
 		var vor := h.liste.map(func(s: Streuner) -> Vector3: return s.position)
 		h.schritt(DT)
 		for j in h.liste.size(): chef_weg += h.liste[j].position.distance_to(vor[j])
+		for s in h.liste:
+			halt[s] = float(halt.get(s, 0.0)) + DT if s.gang != null and s.fluss < 0.1 else 0.0
+			if halt[s] > 5.0 and halt[s] - DT <= 5.0: print("RUDELHALT %s %s liste=%d t=%.1f %s" % [s.art, name_, h.liste.find(s), h.jetzt / 1000.0, s.kachel])
+			chef_halt = maxf(chef_halt, halt[s])
 		_beobachte(name_)
 
 func _summe() -> Dictionary:
-	var r := {"zeit": 0.0, "zappelt": 0.0, "rueck": 0.0, "kehren": 0, "weg": 0.0, "dreh": 0.0, "wechsel": 0, "ab": 0.0, "fern": 0.0, "anlaeufe": 0, "tippel": 0, "chef": chef_weg, "modi": {}, "stellen": []}
+	var r := {"zeit": 0.0, "zappelt": 0.0, "rueck": 0.0, "kehren": 0, "weg": 0.0, "dreh": 0.0, "wechsel": 0, "kreist": 0.0, "starr": 0.0, "halt": chef_halt, "chef_geht": 0.0, "bleibt": 0.0, "ab": 0.0, "fern": 0.0, "anlaeufe": 0, "tippel": 0, "chef": chef_weg, "modi": {}, "stellen": []}
 	for a: Akte in akten.values():
-		r.zeit += a.zeit; r.zappelt += a.zappelt; r.rueck += a.rueck; r.kehren += a.kehr_zahl; r.weg += a.weg; r.dreh += a.dreh; r.wechsel += a.wechsel; r.ab += a.ab; r.fern += a.fern; r.anlaeufe += a.anlaeufe; r.tippel += a.tippel
+		r.zeit += a.zeit; r.zappelt += a.zappelt; r.kreist += a.kreist; r.chef_geht += a.chef_geht; r.bleibt += a.bleibt; r.starr = maxf(r.starr, a.starr_max); r.rueck += a.rueck; r.kehren += a.kehr_zahl; r.weg += a.weg; r.dreh += a.dreh; r.wechsel += a.wechsel; r.ab += a.ab; r.fern += a.fern; r.anlaeufe += a.anlaeufe; r.tippel += a.tippel
 		for m in a.modi: r.modi[m] = float(r.modi.get(m, 0.0)) + a.modi[m]
 		r.stellen.append_array(a.stellen)
 	return r
@@ -125,8 +159,8 @@ func _drucke(was: String, r: Dictionary) -> void:
 func _urteil(was: String, r: Dictionary, grenze: float) -> void:
 	var z: float = r.zappelt / maxf(r.zeit / 60.0, 0.001)
 	var f: float = 100.0 * r.fern / maxf(r.zeit, 0.001)
-	var gut: bool = r.zeit > 0.0 and z < grenze and f < FERN and r.weg > 0.8 * r.chef
-	print("RUDELRUHIG %s %s: zappelt %.1f von 60 s (unter %.0f), über 4 m vom Anführer %.1f %% (unter %.0f), geht mit (%.0f m, Anführer %.0f m)" % ["gut   " if gut else "FEHLER", was, z, grenze, f, FERN, r.weg, r.chef])
+	var gut: bool = r.zeit > 0.0 and z < grenze and f < FERN and r.kreist / maxf(r.zeit / 60.0, 0.001) < GRENZE_KREIS and r.halt < GRENZE_HALT and r.weg > 0.8 * r.chef
+	print("RUDELRUHIG %s %s: zappelt %.1f von 60 s (unter %.0f), im Kreis %.1f s (unter %.0f), Anführer hält im Gang höchstens %.1f s (unter %.0f), steht fern still höchstens %.1f s, über 4 m vom Anführer %.1f %% (unter %.0f), steht, während der Anführer geht %.0f %%, geht mit (%.0f m, Anführer %.0f m)" % ["gut   " if gut else "FEHLER", was, z, grenze, r.kreist / maxf(r.zeit / 60.0, 0.001), GRENZE_KREIS, r.halt, GRENZE_HALT, r.starr, f, FERN, 100.0 * r.bleibt / maxf(r.chef_geht, 0.001), r.weg, r.chef])
 	if not gut: fehler += 1
 
 func _plus(a: Dictionary, b: Dictionary) -> void:
@@ -134,6 +168,7 @@ func _plus(a: Dictionary, b: Dictionary) -> void:
 		if k == "modi":
 			for m in b.modi: a.modi[m] = float(a.modi.get(m, 0.0)) + b.modi[m]
 		elif k == "stellen": a.stellen.append_array(b.stellen)
+		elif k in ["starr", "halt"]: a[k] = maxf(a[k], b[k])
 		else: a[k] += b[k]
 
 const KARTEN := {"forest": [Vector2i(10, 10), 4], "deep_forest": [Vector2i(21, 20), 7], "cave": [Vector2i(10, 18), 4]}
@@ -156,6 +191,7 @@ func _lauf() -> void:
 		for k: String in KARTEN:
 			akten.clear()
 			chef_weg = 0.0
+			chef_halt = 0.0
 			var ges := _summe()
 			for saat in range(1, 3):
 				_herde(k, KARTEN[k][0], saat)
@@ -172,6 +208,7 @@ func _lauf() -> void:
 	for art in ["wolf", "goblin"]:
 		akten.clear()
 		chef_weg = 0.0
+		chef_halt = 0.0
 		var ges := _summe()
 		for saat in range(1, 9):
 			_herde("forest", Vector2i(9, 17), saat)
