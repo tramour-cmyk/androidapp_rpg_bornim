@@ -15,5 +15,6 @@ Regel für jede Aufräumrunde:
 | `claude/tom-1650-stiefel` | `6ab87322b6` | 18.11. | 23.12. | nicht übernehmen | Chef 23.12.: „Hose am Stiefel ist völlig unwichtig, das können wir echt wegschmeißen.“ |
 | `claude/technik-1270.6-stufe` | `fa3722f1d7` | 29.11. | 23.12. | ruht; beim Technikpaket (Grafik am A56) einmal mit ansehen, sonst nicht | Empfehlung Sokrates, kein Chefwort nötig (Einmessen ist auf `main`, der Zweig verfeinert nur) |
 | `claude/tom-453-2-nachrennen` | `6a1808e1cd` | 04.11. | 23.12. | übernommen als `claude/sokrates-atmen-nachrennen` (`099f0fb968`); der alte Zweig ist damit erledigt | Chef 23.12.: „Ja, setz das mal so um mit Nummer 2.“ |
+| `claude/gemini-mass-stehen` | `06b1d3f521` | 25.12. | 29.12. | nicht übernehmen: Wegsuche ist auf `main` gleich gut gelöst; Rest (`im_rand`) steht im Gesamtprojektplan | technisch, kein Chefwort nötig (gemessen, Bello) |
 
 Die große Zählung aller Zweige (Zwickau, 22.12.) liegt außerhalb des Repos in `C:\Bornim\ergebnisse\alte-zweige\zweige.md`: Zweige ohne eigene Commits oder mit Inhalt schon auf `main` brauchen keine Prüfung.

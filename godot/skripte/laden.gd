@@ -34,6 +34,7 @@ const ZURUECK := {"de": "Zurückkaufen", "en": "Buy back"}
 const RUECKKAUF := 5
 const AUSRUESTUNG := {"de": "Ausrüstung", "en": "Equipment"}
 const NICHT_TRAGBAR := {"de": "Nicht tragbar", "en": "Can't wear"}
+const SPAETER_TRAGBAR := {"de": "Später tragbar", "en": "Wearable later"}   # Chef 29.12., 16:15: es fehlt nur die Stufe
 const NEUE_WARE := {"de": "Neue Ware nach jeweils 8 Siegen.", "en": "New stock every 8 victories."}
 const GEWOEHNLICHE := {"de": "Gewöhnliche verkaufen", "en": "Sell common items"}
 const MENGE := {"de": "Menge", "en": "Quantity"}

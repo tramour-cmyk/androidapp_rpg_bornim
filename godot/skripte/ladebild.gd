@@ -21,6 +21,11 @@ static func daten() -> Dictionary:
 		if d is Dictionary: _daten = d
 	return _daten
 
+## zeigt der Wechsel zu Fuß [von] -> [nach] ein Ladebild? Jeder in ein anderes Gebiet (Chef 26.12.), durch eine Haustür nur in die
+## Orte der Liste „haustuer“ (Chef 29.12., 15:11: hinaus aus der Schenke das Ladebild, nicht erst lange Schwarz)
+static func beim_wechsel(von: String, nach: String) -> bool:
+	return not Ortsblende.haustuer(von, nach) or nach in daten().get("haustuer", [])
+
 ## wählt das Bild für den Ort, die Kachel und die Uhrzeit des Spielstands und liest es im Hintergrund; merkt die Wahl.
 ## 4.5 (Chef 10.12., 18:14 „Wir nehmen A.“): das Bild zeigt, wo man landet: die Ansichten des Orts, deren Kachel der Kachel des
 ## Spielstands am nächsten liegt (bis „teilort_spanne“ Kacheln weiter zählen mit, das gibt Blickwinkel); Abwechslung über Tag und Nacht

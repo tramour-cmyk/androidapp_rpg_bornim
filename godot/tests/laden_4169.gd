@@ -82,10 +82,19 @@ func _lauf() -> void:
 		print("Plaetze: ", belegt, " belegt, ", leer, " leer")
 
 	# 2. 644a A (DESIGN-BRS.md 11 „Mindeststufe“; vorher 870.4 „jeder darf alles tragen“): Stücke der Stufe 9 trägt der Held der Stufe 8
-	# (Grenze von Kapitel 1) nicht, gewöhnliche in der Stufe ihrer Grundform schon; jedes nicht Tragbare hat das Zeichen, dazu die Überschrift
+	# (Grenze von Kapitel 1) nicht, gewöhnliche in der Stufe ihrer Grundform schon; jedes davon sagt seine Stufe (Chef 29.12., 16:15), ohne Zeichen;
+	# das Zeichen hat, was an einen ausgeblendeten Platz gehört, dazu die Überschrift „Nicht tragbar“
 	var nicht := z.beutel.filter(func(g): return not hw.kann_tragen(g)).size()
 	pruefe(nicht > 0 and nicht < z.beutel.size(), "644a: Probe mit Tragbarem und nicht Tragbarem (%d von %d nicht)" % [nicht, z.beutel.size()])
-	pruefe(zaehle(l.inhalt, "kein_zeichen") == nicht + 1, "Zeichen %d, erwartet %d" % [zaehle(l.inhalt, "kein_zeichen"), nicht + 1])
+	pruefe(texte(l.inhalt).count("ab Stufe 9 tragbar") == nicht, "„ab Stufe 9 tragbar“ %d mal, erwartet %d" % [texte(l.inhalt).count("ab Stufe 9 tragbar"), nicht])
+	pruefe(zaehle(l.inhalt, "kein_zeichen") == 0, "Zeichen %d, erwartet 0" % zaehle(l.inhalt, "kein_zeichen"))
+	Beute.plaetze_aus_probe = ["CLOAK"]
+	z.ausruestung_dazu({"uid": 0, "base": "cloak", "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "name_seed": 0})
+	l.baue()
+	await process_frame
+	var ruht := z.beutel.filter(func(x): return not Beute.stueck_an(x)).size()
+	pruefe(ruht > 0 and zaehle(l.inhalt, "kein_zeichen") == ruht + 1, "Zeichen %d, erwartet %d" % [zaehle(l.inhalt, "kein_zeichen"), ruht + 1])
+	Beute.plaetze_aus_probe = null
 	pruefe(not texte(l.inhalt).contains("⊘"), "Schriftzeichen ⊘ noch da")
 
 	# 3. Vergleichswerte beim Antippen eines tragbaren Stuecks
