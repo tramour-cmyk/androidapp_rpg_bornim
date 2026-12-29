@@ -102,6 +102,9 @@ func _lauf() -> void:
 		var ort := grimm.position
 		pruefe(not g in spiel.herde.liste and Herde.bestand["deep_forest"].size() == 3, "er zählt nicht als Streuner")
 		pruefe(g.gefolge.all(func(b: Begleiter) -> bool: return b.wach and b.position.distance_to(grimm.position) < 4.0), "beide wach bei ihm: %s" % [g.gefolge.map(func(b: Begleiter) -> float: return snappedf(b.position.distance_to(grimm.position), 0.1))])
+		for x in spiel.herde.liste.duplicate():      # die anderen Rudel hier streunen dem Helden in den Weg, dann beginnt deren Kampf
+			spiel.herde.liste.erase(x)
+			spiel.herde._raeume(x)
 		# der Held kommt heran und geht um ihn herum: niemand steckt ineinander, kein Kampf durch die Wölfe
 		var kaempfe := [0]
 		spiel.herde.kampf.connect(func(_m: String, _e: String, _w: Streuner) -> void: kaempfe[0] += 1)
@@ -159,9 +162,6 @@ func _lauf() -> void:
 		pruefe(kaempfe[0] == 0 and not spiel.im_kampf, "und kein Kampf beginnt von selbst")
 		# der Held umrundet ihn nah (29.12.: seine Wölfe drehten sich dabei bis 24 von 53 s im Kreis und steckten bis 0,57 m in ihm)
 		var ring: Array[Vector2i] = []
-		for x in spiel.herde.liste.duplicate():      # die anderen Rudel hier liefen ihm dabei in den Weg
-			spiel.herde.liste.erase(x)
-			spiel.herde._raeume(x)
 		for r in [2, 3, 4]:
 			for i in 16:
 				var p := Vector2i(roundi(g.kachel.x + r * sin(i * TAU / 16)), roundi(g.kachel.y + r * cos(i * TAU / 16)))

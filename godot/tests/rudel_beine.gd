@@ -38,6 +38,12 @@ func _spiele(art: String, sek: float, gaenge: Array) -> int:
 				akte[b] = {"ort": b.ort, "gleit": 0.0, "weg": 0.0, "leer": 0.0, "leer_max": 0.0, "quer": 0.0, "quer_max": 0.0, "wo": 0.0, "kopf": 0.0, "steht": 0.0, "steht_max": 0.0}
 				continue
 			var a: Dictionary = akte[b]
+			if not b.is_visible_in_tree():      # ungesehen läuft nur der Weg weiter, die Bewegung ruht (begleiter.gd _bild)
+				a.ort = b.ort
+				a.leer = 0.0
+				a.quer = 0.0
+				a.steht = 0.0
+				continue
 			var v: Vector2 = (b.ort - a.ort) * 30.0
 			a.ort = b.ort
 			var nm := String(b.figur.anim.current_animation)
