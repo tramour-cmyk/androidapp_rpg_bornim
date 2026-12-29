@@ -375,6 +375,12 @@ func _zuegle(s: Streuner, dt: float) -> void:
 	s.stoss_ms = s.stoss_ms + ms if gleich < float(w["toleranz"]) else 0
 	if s.stoss_ms > 0: s.fluss = 0.0
 	if s.gang == null: return
+	if s.stoss_ms >= int(w["warte_auf_ms"]):     # er hält schon so lange, und keiner kommt weg: er geht ein Stück zurück und dann woanders hin
+		s.stoss_ms = 0
+		s.geh_zurueck(jetzt, _ms_kachel(s.gang.kacheln, 420) / float(w["zurueck_tempo"]))
+		s.verweilen_bis = s.gang.ende_ms() + Gang.verweile_ms(zufall)
+		s.plan_kehrt = true
+		return
 	var halt := roundi(ms * (1.0 - s.fluss))
 	s.gang.start_ms += halt
 	s.verweilen_bis += halt

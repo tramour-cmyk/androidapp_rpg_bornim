@@ -206,6 +206,26 @@ func kuerze_hier(jetzt: int) -> void:
 	dauer_ms = t + (laenge - s) / maxf(_vmax, 0.0001) + _td * 0.5
 
 
+## denselben Weg zurück bis auf die Mitte der Kachel davor (vorn steckt einer fest), langsam: neuer Gang, der jetzt genau hier ist
+func zurueck(jetzt: int, ms_kachel: float) -> Gang:
+	var s := weg_bei(jetzt)
+	var i := _stueck_bei(s)
+	var ab := maxi(i - 1, 0)
+	var um: Array[Vector2i] = kacheln.slice(ab, mini(i + 2, kacheln.size()))
+	um.reverse()
+	var g := Gang.neu(um, 0, ms_kachel)
+	var st: Array = g._stuecke[um.find(kacheln[i])]
+	var ziel := clampf(float(st[4]) + float(st[3]) - (s - float(_stuecke[i][4])), 0.0, g.laenge)
+	var a := 0
+	var b := ceili(g.dauer_ms)
+	while b - a > 1:
+		var m := (a + b) / 2
+		if g.weg_bei(m) < ziel: a = m
+		else: b = m
+	g.start_ms = jetzt - a
+	return g
+
+
 ## nächste Kachel, die der Gang betreten wird (für andere belegt), oder (-999, -999)
 func naechste(jetzt: int) -> Vector2i:
 	var i := index_bei(jetzt) + 1

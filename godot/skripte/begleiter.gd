@@ -8,7 +8,7 @@ extends Streuner
 # (17d5d605c3^): ein Platz schräg hinter dem Anführer, einer je Seite, er geht im eigenen Takt dorthin, bei Wendungen im Bogen.
 # Neu: Leib als Kapsel, freie Bewegung in Metern; er schaut voraus (Anführer nach seinem Gang) und weicht aus, reiht sich an Engstellen
 # auf der Spur des Anführers ein und macht ihm Platz. Kein Schritt und keine Drehung, die den Abstand unter „luft“ verkleinert.
-# Werte: regeln/rudel.json. Ruhegesten, Umsehen, Hinsetzen, Tritte beim Wenden: wie Streuner.
+# Werte: regeln/rudel.json. Ruhegesten, Hinsetzen, Tritte beim Wenden wie Streuner; umsehen im Stand, ohne den Leib zu drehen (_ruhe).
 
 static var _werte := {}
 static func werte() -> Dictionary:
@@ -273,7 +273,7 @@ func geh(jetzt: int, dt: float, held_pos: Vector3) -> void:
 		ruhig = not unterwegs and tempo <= 0.0 and luft(ort, gedreht) > float(w["luft_ruhig"])
 	# Tempo weich, im Gehen dreht er mit, weite Wenden erst fast auf der Stelle
 	var ziel := atan2(float(blick.x), float(blick.y))
-	if unterwegs: ziel = atan2(richtung.x, richtung.y) if soll > 0.0 and richtung != Vector2.ZERO and (not weicht or hof != Vector2.INF and not hof_seit) else gedreht     # wartet er oder rückt nur kurz zur Seite, dreht er sich nicht
+	if unterwegs: ziel = atan2(richtung.x, richtung.y) if richtung != Vector2.ZERO and (wache_steht or soll > 0.0 and not weicht or soll > 0.0 and hof != Vector2.INF and not hof_seit) else gedreht     # wartet er oder rückt nur kurz zur Seite, dreht er sich nicht
 	var rest := absf(angle_difference(gedreht, ziel))
 	var ging := 0.0
 	if not ruhig or rest > DREH_TRITT or tritt_dreht:
@@ -343,7 +343,7 @@ func _schiebe(dt: float) -> void:
 	if l >= noetig or n == Vector2.ZERO: return
 	n = n.normalized()
 	denk_ms = 0
-	var s := minf(float(werte()["weichen"]) * dt, noetig - l + float(werte()["toleranz"]))
+	var s := minf(float(werte()["wache_weichen" if wache_steht else "weichen"]) * dt, noetig - l + float(werte()["toleranz"]))
 	var wo := wand(ort, gedreht)
 	var lo := luft(ort, gedreht)
 	for a: float in werte()["winkel_schieben"]:
@@ -404,7 +404,7 @@ func _entscheide(jetzt: int) -> void:
 				var rest := ort.distance_to(hof)
 				if rest < float(w["mitte_ab"]): soll = 0.0      # ist da und wartet
 				elif not _steuere((hof - ort) / rest, minf(maxf(float(w["tempo_ruhe"]), wer.lauf_v.length()), rest * float(w["zug"]) + float(w["tempo_min"]))):
-					if wer.gang != null: _weiche()
+					if wer.gang != null or wache_steht: _weiche()
 					else: soll = 0.0      # er plant erst: ein Gefährte steht noch davor, also warten
 				return
 		elif wer == anfuehrer and float(v[0]) < float(w["warte_weg"]) and float(v[1]) > float(w["warte_ab"]) and not wer.flieht:
@@ -453,7 +453,7 @@ func _entscheide(jetzt: int) -> void:
 		fort_ort = ort
 	elif fuehrt < float(w["tempo_min"]) and jetzt - fort_ms > int(w["aufgeben_ms"]) * (1.0 if d.length() < float(w["weit_ab"]) else float(w["aufgeben_weit"])):
 		genug = platz
-		genug_bis = jetzt + int(w["genug_ms"])
+		genug_bis = jetzt + (0 if wache_steht else int(w["genug_ms"]))
 		_steh(jetzt)
 		return
 	var raus := jetzt >= kurs_bis or anfuehrer.flieht or luft(ort, gedreht) < float(w["luft"])     # sonst trippelt er vor einem Wartenden hin und her
@@ -479,9 +479,9 @@ func _entscheide(jetzt: int) -> void:
 
 ## Ruhe (Chef 29.12.: „ab gewissen Stellen ist dann so ein wildes Gedrehe“): Die Entscheidung fällt alle „entscheid_ms“ neu und kippte
 ## zwischen zwei fast gleich guten Richtungen. Wer eben deutlich umgeschwenkt ist, bleibt bis „kurs_ms“ dabei: Will er vorher wieder
-## zurück, wartet er so lange im Stand. Rückt ihm jemand auf den Leib, schiebt ihn _schiebe trotzdem weg
+## zurück, wartet er so lange im Stand. Die Leibwache nicht: Ihr Anführer dreht sich jederzeit nach dem Helden, sie muss gleich fort. Rückt ihm jemand auf den Leib, schiebt ihn _schiebe trotzdem weg
 func _halte_kurs(jetzt: int) -> void:
-	if jagt or not unterwegs or soll <= 0.0 or richtung == Vector2.ZERO: return
+	if jagt or wache_steht or not unterwegs or soll <= 0.0 or richtung == Vector2.ZERO: return
 	if absf(kurs.angle_to(richtung)) > float(werte()["kurs_ab"]):
 		if jetzt < kurs_bis and (hof == Vector2.INF or anfuehrer.gang == null) and not weicht and not anfuehrer.flieht:     # wer einem Gehenden Platz macht oder flieht, wartet nicht
 			soll = 0.0
@@ -501,7 +501,7 @@ func _steuere(r: Vector2, v: float, bis := INF) -> bool:
 	var treu := float(w["kurs_treu"]) if herde.jetzt < kurs_bis else 0.0
 	var lo: Array[float] = []
 	for k in zeiten.size(): lo.append(luft(ort, gedreht, k + 1))
-	var umweg := INF if jagt else float(w["umweg_hof" if hof != Vector2.INF else "umweg"])     # vom Ziel weg führt kein Umweg: dann wartet er
+	var umweg := INF if jagt or wache_steht else float(w["umweg_hof" if hof != Vector2.INF else "umweg"])     # vom Ziel weg führt kein Umweg: dann wartet er
 	for a: float in w["winkel"]:
 		if absf(a) > umweg: continue
 		var kosten := absf(a) + (float(w["seite_treu"]) if seite_vor * a < 0.0 else 0.0)
@@ -601,10 +601,12 @@ func _wegpunkt(p: Vector2, jetzt: int) -> Vector2:
 	var z := karte.pos_kachel(Vector3(p.x, 0.0, p.y))
 	var i0 := weg_pkt.find(kachel)
 	if i0 > 0: weg_pkt = weg_pkt.slice(i0)
-	if i0 < 0 or weg_pkt[-1] != z and jetzt >= weg_ms:
+	if i0 < 0 or (wache_steht or weg_pkt[-1] != z) and jetzt >= weg_ms:
 		weg_ms = jetzt + int(werte()["weg_neu_ms"])
-		var neu_ := herde.weg_rudel(kachel, z, [] as Array[Leib])
-		if i0 >= 0 and maxi(absi(weg_pkt[-1].x - z.x), absi(weg_pkt[-1].y - z.y)) == 1 and weg_pkt.size() < neu_.size() + 1 and not weg_pkt.has(z): weg_pkt.append(z)
+		var um: Array[Leib] = []
+		if wache_steht: um = nah     # die Leibwache steht oft hinter einem anderen: außen herum
+		var neu_ := herde.weg_rudel(kachel, z, um)
+		if i0 >= 0 and not wache_steht and maxi(absi(weg_pkt[-1].x - z.x), absi(weg_pkt[-1].y - z.y)) == 1 and weg_pkt.size() < neu_.size() + 1 and not weg_pkt.has(z): weg_pkt.append(z)
 		else: weg_pkt = neu_
 	for i in range(mini(weg_pkt.size() - 1, int(werte()["weg_voraus"])), 0, -1):
 		var q := karte.kachel_pos(weg_pkt[i])

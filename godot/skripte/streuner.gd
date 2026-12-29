@@ -106,6 +106,7 @@ var pfad: Array[Vector2] = []     # wohin er noch geht (m), ab hier: die Begleit
 var wendet := false               # dreht vor dem Losgehen erst auf der Stelle
 var plan: Array[Vector2i] = []    # Streifgang, der gleich beginnt: erst machen ihm seine Begleiter Platz
 var plan_ab := 0
+var rueck := false                # geht den Gang rückwärts, den Blick nach vorn: dort steckt einer fest
 var plan_kehrt := false           # der letzte fiel aus, weil sie im Weg blieben: jetzt in die Gegenrichtung
 var plan_seit := 0                # seit wann er für diesen Gang auf sie wartet
 var lauf_v := Vector2.ZERO        # m/s
@@ -237,12 +238,20 @@ func geh_gang(weg: Array[Vector2i], jetzt: int, ms_kachel: float) -> void:
 	var ab := jetzt + wende_ms(weg[1] - weg[0]) + (450 if sitzt else 0)
 	sitzt = false
 	gang = Gang.neu(weg, ab, ms_kachel)
+	rueck = false
 	fluss = 1.0
 	gewartet_ms = 0
 	gang_i = 0
 	von = kachel
 	bewegt_ms = ab
 	schritt_ms = int(ms_kachel)
+
+## vorn steckt einer fest: rückwärts auf die Kachel davor, ohne zu wenden
+func geh_zurueck(jetzt: int, ms_kachel: float) -> void:
+	gang = gang.zurueck(jetzt, ms_kachel)
+	gang_i = gang.index_bei(jetzt)
+	rueck = not rueck
+	fluss = 0.0
 
 ## 744: die Kachel nachziehen, auf der es im Gang zählt; ist die übernächste belegt (frei: Callable), endet es auf dieser.
 ## Am Ende steht es auf der letzten Kachel, Blick in Richtung des letzten Schritts.
@@ -257,7 +266,7 @@ func gang_takt(jetzt: int, frei: Callable) -> void:
 			gang.kuerze_hier(jetzt)
 	if not gang.laeuft(jetzt):
 		var n := gang.kacheln.size()
-		if n >= 2: blick = gang.kacheln[n - 1] - gang.kacheln[n - 2]
+		if n >= 2: blick = (gang.kacheln[n - 1] - gang.kacheln[n - 2]) * (-1 if rueck else 1)
 		kachel = gang.kacheln[n - 1]
 		von = kachel
 		bewegt_ms = jetzt - schritt_ms - 1
@@ -354,7 +363,7 @@ func lage_in(jetzt: int, ms: int) -> Array:
 	var t := jetzt + ms
 	if gang != null:
 		var p := gang.lage(t)
-		return [(p + Vector2(0.5, 0.5)) * Karte.TS, Leute.drehe(gedreht, gang.blick_bei(maxi(t, gang.start_ms)), DREH_GANG * ms / 1000.0)]
+		return [(p + Vector2(0.5, 0.5)) * Karte.TS, Leute.drehe(gedreht, gang.blick_bei(maxi(t, gang.start_ms)) + (PI if rueck else 0.0), DREH_GANG * ms / 1000.0)]
 	var q := karte.kachel_pos(von).lerp(karte.kachel_pos(kachel), clampf(float(t - bewegt_ms) / maxf(1.0, float(schritt_ms)), 0.0, 1.0))
 	return [Vector2(q.x, q.z), Leute.drehe(gedreht, atan2(float(blick.x), float(blick.y)), (DREH_JAGD if jagt else DREH) * ms / 1000.0)]
 
@@ -403,7 +412,7 @@ func _zeichne_gang(jetzt: int, dt: float) -> void:
 	var p := gang.lage(jetzt)
 	position = Vector3((p.x + 0.5) * Karte.TS, 0.0, (p.y + 0.5) * Karte.TS)
 	var vor := jetzt < gang.start_ms
-	var ziel := gang.blick_bei(gang.start_ms if vor else jetzt)
+	var ziel := gang.blick_bei(gang.start_ms if vor else jetzt) + (PI if rueck else 0.0)
 	var rest := absf(angle_difference(gedreht, ziel))
 	var mittel: bool = figur != null and figur.anim != null and figur.weg.has("Gehen")
 	if vor and mittel:     # 2199: vor dem Losgehen nur mit Tritten (wie stehen)
@@ -425,4 +434,4 @@ func _zeichne_gang(jetzt: int, dt: float) -> void:
 	if figur.weg.has("Gehen"):
 		var mps: float = figur._mps("Gehen")
 		var v := gang.tempo_bei(jetzt) * fluss * Karte.TS / (gang.ms_je_kachel / 1000.0)
-		if mps > 0.05: figur.anim.speed_scale = clampf(v / mps, 0.15, 2.5)
+		if mps > 0.05: figur.anim.speed_scale = clampf(v / mps, 0.15, 2.5) * (-1.0 if rueck else 1.0)

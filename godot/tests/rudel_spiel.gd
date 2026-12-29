@@ -105,20 +105,22 @@ func _lauf() -> void:
 		# der Held kommt heran und geht um ihn herum: niemand steckt ineinander, kein Kampf durch die Wölfe
 		var kaempfe := [0]
 		spiel.herde.kampf.connect(func(_m: String, _e: String, _w: Streuner) -> void: kaempfe[0] += 1)
-		var luft := INF
 		var bahn: Array[Vector2i] = [Vector2i(22, 8), Vector2i(22, 6), Vector2i(24, 5), Vector2i(24, 4), Vector2i(23, 6), Vector2i(20, 6), Vector2i(20, 4), Vector2i(22, 6)]
-		for i in range(1, bahn.size()):
-			for k in 45:
-				spiel.held.position = spiel.karte.kachel_pos(bahn[i - 1]).lerp(spiel.karte.kachel_pos(bahn[i]), k / 45.0)
-				spiel.held.kachel = spiel.karte.pos_kachel(spiel.held.position)
-				await process_frame
-				var kd := Begleiter.leib("dire_wolf")
-				var d := Begleiter.achse(grimm.rotation.y)
-				var m := Vector2(grimm.position.x, grimm.position.z)
-				for b in g.gefolge:
-					luft = minf(luft, b.luft_zu(b.ort, b.gedreht, m - d * float(kd["hinten"]), m + d * float(kd["vorn"]), float(kd["breit"])))
-				luft = minf(luft, g.gefolge[0].luft_zu(g.gefolge[0].ort, g.gefolge[0].gedreht, g.gefolge[1].ort - Begleiter.achse(g.gefolge[1].gedreht) * g.gefolge[1].hinten, g.gefolge[1].ort + Begleiter.achse(g.gefolge[1].gedreht) * g.gefolge[1].vorn, g.gefolge[1].breit))
-		pruefe(luft > 0.0, "Grimmzahn wendet, der Held geht um ihn herum: nie ineinander (%.2f m)" % luft)
+		# gemächlich und im Lauf: die Leibwache darf nie erst warten, bis sie Platz macht (29.12., im Lauf -0.06 m)
+		for schritte: int in [45, 30]:
+			var luft := INF
+			for i in range(1, bahn.size()):
+				for k in schritte:
+					spiel.held.position = spiel.karte.kachel_pos(bahn[i - 1]).lerp(spiel.karte.kachel_pos(bahn[i]), k / float(schritte))
+					spiel.held.kachel = spiel.karte.pos_kachel(spiel.held.position)
+					await process_frame
+					var kd := Begleiter.leib("dire_wolf")
+					var d := Begleiter.achse(grimm.rotation.y)
+					var m := Vector2(grimm.position.x, grimm.position.z)
+					for b in g.gefolge:
+						luft = minf(luft, b.luft_zu(b.ort, b.gedreht, m - d * float(kd["hinten"]), m + d * float(kd["vorn"]), float(kd["breit"])))
+					luft = minf(luft, g.gefolge[0].luft_zu(g.gefolge[0].ort, g.gefolge[0].gedreht, g.gefolge[1].ort - Begleiter.achse(g.gefolge[1].gedreht) * g.gefolge[1].hinten, g.gefolge[1].ort + Begleiter.achse(g.gefolge[1].gedreht) * g.gefolge[1].vorn, g.gefolge[1].breit))
+			pruefe(luft > 0.0, "Grimmzahn wendet, der Held geht um ihn herum (%d Bilder je Stück): nie ineinander (%.2f m)" % [schritte, luft])
 		pruefe(kaempfe[0] == 0 and grimm.position.is_equal_approx(ort), "kein Kampf durch die Leibwache, er steht, wo er stand")
 		var gespraech := Geschichte.gespraech("grimfang", spiel.zustand)
 		pruefe(gespraech.any(func(c: Dictionary) -> bool: return String(c.get("art", "")) == "kampf"), "angesprochen kämpft er wie bisher")
