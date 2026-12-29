@@ -132,6 +132,18 @@ func _lauf() -> void:
 		spiel.held.sammeln_bis = -1.0
 		await create_timer(1.0).timeout
 		pruefe("losgegangen: bleibt dunkel", Wandfackeln.brennende(spiel.karte).size(), 0)
+	# ein Kampf beginnt, bevor die Hand da ist (Fund Gemini 29.12.): Hand frei, die Fackel geht nicht im Kampf an. Zuletzt, der Kampf läuft noch
+	await _hin(Wandfackeln.kachel(fg["vor"]), "LEFT")
+	if spiel.held.feuerhaende and spiel.held.anim:
+		spiel.zuende_an(fg)
+		for i in 60:
+			if spiel.held.feuerhaende.pose == "zuenden": break
+			await create_timer(0.05).timeout
+		pruefe("Kampfbeginn: Hand war an der Fackel", spiel.held.feuerhaende.pose, "zuenden")
+		spiel._kampf_auf_karte("goblin", "", null)
+		pruefe("Kampfbeginn: Hand frei", [spiel.im_kampf, spiel.held.feuerhaende.pose, spiel.held.sammeln_bis], [true, "", -1.0])
+		await create_timer(1.5).timeout
+		pruefe("Kampfbeginn: Fackel bleibt dunkel", Wandfackeln.brennt(spiel.karte, fg), false)
 	if lag.is_empty(): DirAccess.remove_absolute(ProjectSettings.globalize_path(stand))
 	else:
 		var f := FileAccess.open(stand, FileAccess.WRITE)
