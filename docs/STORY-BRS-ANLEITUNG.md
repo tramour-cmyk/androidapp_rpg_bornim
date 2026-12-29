@@ -25,7 +25,7 @@ Homer 10.11.; Texte für Schritt 8 des Umzugs (`LISTE-UMZUG-BRS.md`; Vorgänge 8
 9. `[423.fert]`, `[423.fert.liste]`, `[423.fert.neu]`, `[423.fert.wachsen]`, `[423.rang]`, `[423.pruefung]` (Bewährungsproben zum Gesellen gibt es in Kapitel 1, `DESIGN-BRS.md` 5)
 10. `[870.15.koennen]` (ersetzt `[352.faehigkeiten]` und die vier Klassenabsätze)
 11. `[423.stufe]`, `[423.stufe.deckel]`, `[423.stufe.grenze]`, `[423.stufe.topf]`
-12. `[423.kampf]`, `[423.kampf.zufall]`, `[423.kampf.abwehr]`, `[423.kampf.schleichen]` (seit der Schleichtaste, Chef 28.12.), `[423.kampf.grenzen]`, `[423.metall]`
+12. `[423.kampf]`, `[423.kampf.zufall]`, `[423.kampf.abwehr]`, `[423.kampf.schleichen]` (seit der Schleichtaste, Chef 28.12.), `[423.kampf.zeichen]` (Chef 29.12.), `[423.kampf.grenzen]`, `[423.metall]`
 13. `[870.15.tasche]`, `[870.15.menue]`, `[870.15.handel]`, `[870.15.speichern]` (unten)
 
 Erst mit dem Bau, nicht in Kapitel 1: `[423.blick]` (nennt Pfad), `[423.schaffen]`, `[423.volk.liste]`, `[423.herkunft.liste]` (stehen schon in der Erschaffung), `[423.pruefung.takt]`, `[423.kampf.gebiet]` (Karte zeigt kein Stufenband), Pfad, Meisterschaften, `[423.spaehen]`, `[423.fallen]`, `[423.truhen]`, `[423.tiere]`, `[423.ruf]`, Herstellen, Abnutzung: je erst, wenn das Spiel es hat (Homer prüft dann den Wortlaut). Bewährungsprobe und Lehrmeister in `[423.pruefung]` erscheinen, sobald 447.4.1 sie baut; bis dahin entfällt der Absatz.
