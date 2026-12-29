@@ -797,6 +797,24 @@ func _volk(f: Fighter) -> String:
 	return String(VOLK_ALT.get(String(f.hero.get("race", "")), ""))
 
 
+## VERSUCH Glückskind (werte.json „voelker“ „Hügelvolk“ „glueck_versuch“, art leer: aus): wer sein Glück in diesem Kampf schon
+## gebraucht hat, und ob der neue Wurf anders ausging
+var glueck := {}
+
+func glueck_versuch(f: Fighter) -> Dictionary:
+	if f == null or f != lead():
+		return {}
+	return BrsKampf.w()["erschaffung"]["voelker"].get(_volk(f), {}).get("glueck_versuch", {})
+
+
+## ob [f] seinen Wurf der Art [art] jetzt neu würfeln darf; verbraucht das Glück des Kampfs
+func glueck_nimmt(f: Fighter, art: String) -> bool:
+	if String(glueck_versuch(f).get("art", "")) != art or glueck.has(f.id):
+		return false
+	glueck[f.id] = false
+	return true
+
+
 static func ziel_von(s: String) -> String:
 	return HANDLUNG_ZIEL.get(s, ZAUBER_ZIEL.get(s, ""))
 
@@ -3405,6 +3423,11 @@ func _brs_zauber(f: Fighter, t: Fighter, z: Dictionary) -> void:
 				float(int(f.b.stufe) - int(t.b.stufe)), float(t.b.ruestung), zauber_bonus(f, mode) + groesse_bonus(f, t),
 				BrsKampf.krit_prozent(f.b.werte, schule, fert))     # 952 D
 		e = _deckung_schlag(f, t, e)
+		if not e.treffer and int(e.chance) > 0 and glueck_nimmt(f, "fehlschlag"):     # Versuch Glückskind
+			e = _deckung_schlag(f, t, BrsKampf.schlag(dice, fert, float(t.b.abwehr), grund,
+					float(int(f.b.stufe) - int(t.b.stufe)), float(t.b.ruestung), zauber_bonus(f, mode) + groesse_bonus(f, t),
+					BrsKampf.krit_prozent(f.b.werte, schule, fert)))
+			glueck[f.id] = bool(e.treffer)
 		if e.treffer or not (gegner_ohne_rettung and t.side == "FOES"):
 			break
 	var info := ["BRS", e.wurf, 0, e.chance, e.treffer, mode, false, bool(e.kritisch)]

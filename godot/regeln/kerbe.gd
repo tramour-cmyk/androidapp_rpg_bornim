@@ -1758,6 +1758,9 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 	var z: float = m.dice.randf()
 	if tun == "Z_FUNKEN" and m.gegner_ohne_rettung and t.side == "FOES":     # Testmenü „Rettung nie“ wie alt (Mars._brs_zauber)
 		z = 0.0
+	if z >= chance and chance > 0.0 and m.glueck_nimmt(f, "fehlschlag"):     # Versuch Glückskind
+		z = m.dice.randf()
+		m.glueck[f.id] = z < chance
 	var info := ["BRS", int(floor(z * 100.0)) + 1, 0, roundi(chance * 100.0), z < chance, 0, false, false]
 	m.casting = null
 	if z >= chance:
@@ -1890,12 +1893,19 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 		m._say(m.fmt(m.pick("MSG_NETZ_RING"), m.lang, [g.name(m.lang), t.name(m.lang)]) if netz else m.fmt(m.pick("MSG72_EVADES"), m.lang, [t.name(m.lang)]),
 				g.id, t.id, 0, vorbei, false, false, "EVADED")
 	elif schaden:
-		var zg: float = m.dice.randf()
-		var zs: float = m.dice.randf()
-		var sch := Brs.schaden_roh(float(g.b.schaden), float(g.b.angriff), float(int(g.b.stufe) - int(t.b.stufe)), zg, 1.0, zs) * faktor * anteil
-		sch *= m._gegenwirkung_schaden(g, t)     # 870.5 wie alt: rasend, Blutflügler gegen Blutende
-		sch *= m._schaden_faktor(g)     # wie alt (Mars._strike): Schwächung als Faktor
-		var n: int = m.steinhaut_schaden(t, int(Brs.endschaden(sch, BrsKampf.held_abzug(t.b, not t.drawn) + t.schutz)))     # 2.3c: Steinhaut
+		var n := _treffer_schaden(g, t, faktor * anteil)
+		var glueck: Dictionary = m.glueck_versuch(t)     # Versuch Glückskind: der ganze Treffer neu, Wurf und Schaden; der Ring bleibt
+		if not glueck.is_empty() and n > 0:
+			var grenze: float = float(glueck["unter_leben"]) * float(t.max_hp)
+			if m.glueck_nimmt(t, "treffer") or (t.hp >= grenze and t.hp - n < grenze and m.glueck_nimmt(t, "haelfte")):
+				z = m.dice.randf()
+				info[1] = int(floor(z * 100.0)) + 1
+				info[4] = z < chance
+				m.glueck[t.id] = z >= chance
+				if z >= chance:
+					m._say(m.fehl_text(g, t, info), g.id, t.id, 0, info)
+					return null
+				n = _treffer_schaden(g, t, faktor * anteil)
 		m._hurt(t, n, g.id, m.treffer_zeile(g, t, n), info, true)
 		# Sonderregel beim Treffer wie alt (Mars._foe_wounds): Gift, Blendung, Blutung, Lähmung; der Überfall betäubt nach Regel 4 (gegner_zug)
 		if m.statuses and m.outcome == "ONGOING" and t.standing() and g.monster != null and str(g.monster.get("special", "")) != "SURPRISE_ATTACK":
@@ -1904,6 +1914,16 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 		m._eingebung("offen")     # [1367.offen], einmal je Spielstand
 	_gold(t)
 	return anteil
+
+
+## Schaden eines Treffers von [g] auf [t], gewürfelt, nach Abzug; [faktor]: großer Schlag, offen, Ring
+func _treffer_schaden(g: RefCounted, t: RefCounted, faktor: float) -> int:
+	var zg: float = m.dice.randf()
+	var zs: float = m.dice.randf()
+	var sch := Brs.schaden_roh(float(g.b.schaden), float(g.b.angriff), float(int(g.b.stufe) - int(t.b.stufe)), zg, 1.0, zs) * faktor
+	sch *= m._gegenwirkung_schaden(g, t)     # 870.5 wie alt: rasend, Blutflügler gegen Blutende
+	sch *= m._schaden_faktor(g)     # wie alt (Mars._strike): Schwächung als Faktor
+	return m.steinhaut_schaden(t, int(Brs.endschaden(sch, BrsKampf.held_abzug(t.b, not t.drawn) + t.schutz)))     # 2.3c: Steinhaut
 
 
 ## Wachschuss (Regel 7): rückt [g] ein Feld vor, schießt der Held vorher, eine Kerbe, halber Schaden bis Geselle, nie kritisch

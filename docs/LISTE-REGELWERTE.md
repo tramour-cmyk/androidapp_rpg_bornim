@@ -2574,13 +2574,13 @@ Gelesen in: Sim.
 
 - **Regel** (`DESIGN-BRS.md` „Heldenerschaffung“): der Spieler verteilt 9 Punkte, kein Wert über 8 (933 A, 11.11.; gleiche Rechnung wie Entscheidung 77: Start 1, 21 Punkte, 12 für die Untergrenze 3 gebunden), etwa Wille 8, Verstand 6, Zähigkeit 4, sonst 3.
 - **Herkunft der Zahlen:** 470 (Abnahme 1.1): N 2 'Heldenerschaffung', E 68-72, 77, 78; die Simulation rechnet die Voelker nicht. Grenzen 3 bis 8 und Startwert der Fertigkeiten stehen unter 'held'; die Herkunft verteilt 'plus' und 'plus_variante' vor (zusammen die 9 freien Punkte, Spalte '21' der Simulation)
-- **Gelesen von:** `regeln/brs_fertigkeit.gd`, `regeln/brs_held.gd`, `regeln/brs_kampf.gd`
+- **Gelesen von:** `regeln/brs_fertigkeit.gd`, `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, `regeln/mars.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `grundwerte` | kraft, gewandtheit, zaehigkeit, verstand, wille, wahrnehmung | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd` |
 | `start` | 1 | – | `regeln/brs_held.gd` |
-| `punkte` | 21 | E 77: jeder Grundwert beginnt bei 1, 21 Punkte, danach jeder zwischen 3 und 8 (12 gebunden, 9 frei) | `regeln/brs_held.gd` |
+| `punkte` | 21 | E 77: jeder Grundwert beginnt bei 1, 21 Punkte, danach jeder zwischen 3 und 8 (12 gebunden, 9 frei) | `regeln/brs_held.gd`, `regeln/mars.gd` |
 | `volk_max` | 9 | E 78: das Volk hebt bis 9; 933 A (Chef 11.11., 13:07): senkt bis 2 (vorher nie unter 3) | `regeln/brs_held.gd` |
 | `volk_min` | 2 | – | `regeln/brs_held.gd` |
 | `wanderer_fertigkeiten` | 2 | – | `regeln/brs_held.gd` |
@@ -2591,17 +2591,17 @@ Gelesen in: Sim.
 
 ### erschaffung.voelker
 
-Gelesen in: `regeln/brs_held.gd`
+Gelesen in: `regeln/brs_held.gd`, `regeln/mars.gd`
 
 - **voelker:** E 72: Mensch +1 frei und eine Startfertigkeit mehr (Wandelbar); sonst je +1, +1, -1 und ein Merkmal
 
-| Eintrag | plus | frei | fertigkeit_extra | merkmal |
-|---|---|---|---|---|
-| Mensch | – | 1 | 1 | Wandelbar |
-| Elf | gewandtheit 1; wahrnehmung 1; zaehigkeit -1 |  |  | Wachsame Sinne |
-| Zwerg | zaehigkeit 1; verstand 1; gewandtheit -1 |  |  | Steinblut |
-| Hügelvolk | gewandtheit 1; wille 1; kraft -1 |  |  | Glückskind |
-| Orkblütiger | kraft 1; zaehigkeit 1; wille -1 |  |  | Letzter Atemzug |
+| Eintrag | plus | frei | fertigkeit_extra | merkmal | glueck_versuch |
+|---|---|---|---|---|---|
+| Mensch | – | 1 | 1 | Wandelbar |  |
+| Elf | gewandtheit 1; wahrnehmung 1; zaehigkeit -1 |  |  | Wachsame Sinne |  |
+| Zwerg | zaehigkeit 1; verstand 1; gewandtheit -1 |  |  | Steinblut |  |
+| Hügelvolk | gewandtheit 1; wille 1; kraft -1 |  |  | Glückskind | art ; unter_leben 0,5 |
+| Orkblütiger | kraft 1; zaehigkeit 1; wille -1 |  |  | Letzter Atemzug |  |
 
 ### erschaffung.fertigkeiten
 

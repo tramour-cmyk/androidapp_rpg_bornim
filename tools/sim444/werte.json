@@ -56534,7 +56534,12 @@
      "wille": 1,
      "kraft": -1
     },
-    "merkmal": "Glückskind"
+    "merkmal": "Glückskind",
+    "glueck_versuch": {
+     "_info": "VERSUCH (Auftrag Bello 29.12.2026, nicht entschieden, aus): art leer = ohne Wirkung wie bisher; fehlschlag = sein erster Fehlschlag, treffer = der erste Treffer, der ihn Leben kostet, haelfte = der erste Treffer, der ihn unter den Anteil unter_leben brächte; je einmal im Kampf neu gewürfelt, nur der Held",
+     "art": "",
+     "unter_leben": 0.5
+    }
    },
    "Orkblütiger": {
     "plus": {
