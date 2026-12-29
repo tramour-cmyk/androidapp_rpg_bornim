@@ -11,6 +11,7 @@ const Probe = preload("res://kampf/probe.gd")
 const Mars = preload("res://regeln/mars.gd")
 
 const VERSUCHE := 80
+const WARTE_MS := 30000     # so lange höchstens, bis der Kampf begonnen hat (unter Last später als nach vier Bildern)
 
 var fehler := 0
 
@@ -45,6 +46,13 @@ func _run() -> void:
 		quit(1)
 		return
 	var m = kf.mars
+	var t0 := Time.get_ticks_msec()
+	while m.kerbe and m.gk == null and Time.get_ticks_msec() - t0 < WARTE_MS:
+		await process_frame
+	if m.kerbe and m.gk == null:
+		pruefe(false, "der Kampf hat nach %d ms nicht begonnen (mars.gk fehlt)" % WARTE_MS)
+		quit(1)
+		return
 	m.quick_run = true     # ohne Kampfort-Zuhörer, nur der Bericht der Regeln
 	var held = m.find("hero")
 	var stumm := 0
