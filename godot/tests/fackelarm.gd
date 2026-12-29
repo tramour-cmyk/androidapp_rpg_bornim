@@ -3,12 +3,19 @@ extends SceneTree
 # Ausrüstung. Gemessen nach allen Schichten (skeleton_updated). Hand vor der Schulter und über dem Ellbogen, Flamme frei von Kopf und
 # Rumpf, der Stiel in der Faust; An- und Ablegen, Schleichen und Essen ohne Sprung. Ohne Fackel bleibt jeder Knochen gleich, mit ihr
 # bewegt die Schicht nur den linken Arm. Braucht die Kaufkörper. Aufruf im Ordner godot: --fixed-fps 30 -s res://tests/fackelarm.gd
-# -> „FACKELARM n Fehler“. Gegenprobe: GEGENPROBE=1 nimmt die Schicht weg, dann muss er rot sein.
+# -> „FACKELARM n Fehler“. Gegenproben, beide müssen rot sein: GEGENPROBE=1 nimmt die Schicht weg, GEGENPROBE=menue hält die Fackel in
+# der Ausrüstung wie in der Welt.
 const KOPF_M := 0.22       # so weit bleibt die Mitte der Flamme mindestens von der Mitte des Kopfs
 const RUMPF_M := 0.2       # und von der Achse des Rumpfs
 const STIEL_M := 0.02      # so weit liegt die Mitte der Faust höchstens neben dem Stiel
 const FINGER_M := 0.06     # und die Mittelglieder von seiner Achse, bei der Hand des Menschen
 const RUCK_M := 0.12       # so weit rückt die Hand in einem Bild (1/30 s) höchstens gegen das Becken
+# Ausrüstung: sichtbare Flamme (fackel.gd form, mit Flackern) um ihre Mitte, halbe Breite des Kopfs, Höhe des Gesichts über dem Kopfknochen
+const FLAMME := Rect2(-0.055, -0.1, 0.11, 0.22)
+const KOPF_HALB_M := 0.11
+const KINN_M := 0.0
+const FRONT := 60          # bis zu so viel Grad gedreht bleibt auch die Brust frei
+const BRUST_M := 0.17      # so weit bleibt die Mitte der Flamme dann im Bild neben der Mitte der Brust
 var fehler := 0
 var spiel
 var h
@@ -69,7 +76,7 @@ func erhoben(r: Dictionary, wer: String) -> void:
 
 func neu(w: BrsHeld) -> void:
 	h.neu_figur(HeldFigur.wahl(w, spiel.zustand))
-	if OS.get_environment("GEGENPROBE") != "" and h.fackelarm: h.fackelarm.free(); h.fackelarm = null
+	if OS.get_environment("GEGENPROBE") == "1" and h.fackelarm: h.fackelarm.free(); h.fackelarm = null
 	spiel.fackel_neu()
 
 func _lauf() -> void:
@@ -145,14 +152,44 @@ func _held(volk: String, g: String) -> void:
 	pruefe(fk.size() == 1, wer + ": Ausrüstung ohne Fackel")
 	if fk.size() == 1:
 		var f := fk[0] as Fackel
-		if OS.get_environment("GEGENPROBE") != "": for x in d.find_children("Fackelarm", "", true, false): x.free()
+		for x in d.find_children("Fackelarm", "", true, false):
+			if OS.get_environment("GEGENPROBE") == "1": x.free()
+			elif OS.get_environment("GEGENPROBE") == "menue": (x as Fackelarm).lage = ""
 		var s := f.get_parent().get_parent() as Skeleton3D
 		m = {}
 		s.skeleton_updated.connect(func() -> void: miss(s, f.koerper, f), CONNECT_ONE_SHOT)
 		await process_frame
 		await process_frame
-		pruefe(m.get("vor", 0.0) > 0.08 and m.get("ueber", 0.0) > 0.0 and m.get("stiel", INF) < STIEL_M, "%s: Ausrüstung, Arm nicht erhoben %s" % [wer, m])
+		pruefe(m.get("seite", 0.0) > 0.25 and m.get("stiel", INF) < STIEL_M, "%s: Ausrüstung, Arm nicht erhoben %s" % [wer, m])
+		_teller(wer, d, s, f)
 	d.free()
+
+## Bild des Drehtellers, eine ganze Drehung (Bello 29.12., 11:59): die Flamme verdeckt nie das Gesicht, von vorn auch nicht die Brust, und
+## bleibt im schmalsten Rahmen (150 zu 230, Reiter Held und Spielstände). Wo die Flamme hinter dem Körper steht, verdeckt sie nichts
+func _teller(wer: String, d: Drehteller, s: Skeleton3D, f: Fackel) -> void:
+	var ort := func(n: String) -> Vector3: return s.global_transform * s.get_bone_global_pose(s.find_bone(n)).origin
+	var ms := s.global_basis.get_scale().y
+	var kopf: Vector3 = ort.call("Head")
+	var brust: Vector3 = ort.call("spine_03")
+	var flamme := f.flamme.global_position
+	var abstand := d._kam.position.z
+	var halb := Vector2(150.0 / 230.0, 1.0) * abstand * tan(deg_to_rad(d._kam.fov) * 0.5)
+	var bild := func(p: Vector3, grad: int) -> Vector3:   # Meter in der Ebene der Drehachse, z zur Kamera
+		var q := p.rotated(Vector3.UP, deg_to_rad(grad)) - Vector3(0, d._kam.position.y, 0)
+		return Vector3(q.x * abstand / (abstand - q.z), q.y * abstand / (abstand - q.z), q.z)
+	var gesicht := -INF
+	var rand := INF
+	var vorn := INF
+	for grad in range(-180, 180, 5):
+		var fl: Vector3 = bild.call(flamme, grad)
+		var k: Vector3 = bild.call(kopf, grad)
+		rand = minf(rand, minf(halb.x - absf(fl.x) + FLAMME.position.x, halb.y - fl.y - FLAMME.end.y))
+		if fl.z > k.z and absf(fl.x - k.x) < KOPF_HALB_M * ms + FLAMME.end.x: gesicht = maxf(gesicht, fl.y + FLAMME.end.y - k.y)
+		if absi(grad) <= FRONT and fl.z > 0.0: vorn = minf(vorn, absf(fl.x - (bild.call(brust, grad) as Vector3).x))
+	print("TELLER %s Gesicht %.3f Rand %.3f vorn %.3f" % [wer, gesicht, rand, vorn])
+	pruefe(gesicht <= KINN_M, "%s: Ausrüstung, Flamme %.3f m über dem Kinn vor dem Gesicht" % [wer, gesicht])
+	pruefe(vorn > BRUST_M, "%s: Ausrüstung, Flamme vor der Brust (%.3f m daneben)" % [wer, vorn])
+	pruefe(rand > 0.0, "%s: Ausrüstung, Flamme %.3f m aus dem Bild" % [wer, -rand])
 
 ## unten ändert die Schicht nichts, oben nur den linken Arm und die linke Hand, Zahl für Zahl
 func _nur_der_arm(wer: String) -> void:

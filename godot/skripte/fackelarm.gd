@@ -11,6 +11,7 @@ const FAUST := "bogen"
 var fackel: Fackel        # die Fackel in dieser Hand
 var figur: Node3D         # Wurzel des Modells: +Z vorn, +X links
 var oben := false         # erhoben gewünscht
+var lage := ""            # Block in den Daten mit eigenen Zahlen für diese Ansicht (Ausrüstung: „menue“), sonst die der Welt
 var w := -1.0             # 0 Bewegung, 1 erhoben; -1: gleich in der gewünschten Lage beginnen
 var _griff: Transform3D   # Handknochen: Mitte und Achse (+Y) der geschlossenen Faust
 
@@ -20,6 +21,9 @@ static func daten() -> Dictionary:
 	return _daten
 
 static func z(k: String) -> float: return float(daten()[k])
+
+## Zahl der Ansicht, sonst die der Welt
+func zl(k: String) -> float: return float((daten().get(lage, {}) as Dictionary).get(k, daten()[k]))
 
 static func an(sk: Skeleton3D, f: Fackel, m: Node3D) -> Fackelarm:
 	for n in ["upperarm_l", "lowerarm_l", "hand_l", "middle_01_l", "index_01_l", "pinky_01_l"]:
@@ -61,17 +65,17 @@ func _hebe(sk: Skeleton3D, iu: int, il: int, ih: int) -> void:
 	var l2 := sk.get_bone_rest(ih).origin.length()
 	var m := (l1 + l2) / z("arm_m")   # kurze Arme (Zwerg, Hügelvolk) im Verhältnis
 	var schwung := (sk.get_bone_global_pose(ih).origin - s).dot(vorn) * z("schwung")
-	var ziel := s + (links * z("neben_m") + vorn * z("vor_m") + hoch * z("hoch_m")) * m + vorn * schwung
+	var ziel := s + (links * zl("neben_m") + vorn * zl("vor_m") + hoch * zl("hoch_m")) * m + vorn * schwung
 	var d := ziel - s
 	var l := clampf(d.length(), absf(l1 - l2) + 0.01, (l1 + l2) * 0.995)
 	d = d.normalized()
-	var pol := links * z("ellbogen_aussen") - hoch - vorn * z("ellbogen_hinten")
+	var pol := links * zl("ellbogen_aussen") - hoch - vorn * zl("ellbogen_hinten")
 	pol = (pol - d * pol.dot(d)).normalized()
 	var ca := clampf((l1 * l1 + l * l - l2 * l2) / (2.0 * l1 * l), -1.0, 1.0)
 	Tragen._zeige(sk, iu, il, s + (d * ca + pol * sqrt(1.0 - ca * ca)) * l1)
 	Tragen._zeige(sk, il, ih, s + d * l)
 	# Hand: Mittelfinger in Richtung des Unterarms, Faustachse längs des Stiels
-	var y := (hoch + links * z("stiel_aussen") + vorn * z("stiel_vor")).normalized()
+	var y := (hoch + links * zl("stiel_aussen") + vorn * zl("stiel_vor")).normalized()
 	var hp := sk.get_bone_global_pose(ih)
 	var x := hp.origin - sk.get_bone_global_pose(il).origin
 	x = (x - y * x.dot(y)).normalized()

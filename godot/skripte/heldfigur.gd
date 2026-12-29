@@ -303,7 +303,7 @@ static func baue(w: Dictionary, mats: Array) -> Node3D:
 			fk.licht.visible = false
 			m.set_meta("stehen", "Stehen_Fackel")
 			var arm := Fackelarm.an(sk, fk, m)
-			if arm: arm.oben = true
+			if arm: arm.oben = true; arm.lage = "menue"   # Gesicht und Brust frei
 	# 417 Runde 4: mit Paketbewegung („gang“) Tempo ohne Gleiten aus held-klassen.json gang.<art> (held_klassen.py)
 	var g: Dictionary = info.get("gang", {}).get(String(m.get_meta("gang", "")), {})
 	if not g.is_empty():
