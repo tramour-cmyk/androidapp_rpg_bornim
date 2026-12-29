@@ -9,6 +9,11 @@ extends RefCounted
 
 const FERTIGKEIT := "Schleichen"
 const KLIRRT := {"de": "Schwere Rüstung: darin kannst du nicht schleichen.", "en": "Heavy armor: you cannot sneak in it."}   # [870.14.ding.klirrt]
+## was die Zeichen über den Gegnern heißen, einmal je Spielstand beim ersten Schleichen (Chef 29.12., 16:36); wortgetreu aus
+## docs/STORY-SCHLEICHEN-ZEICHEN.md [954a.5.hinweis]
+const HINWEIS := {"de": "Weißes Ausrufezeichen: Ein Gegner ahnt etwas. Rotes: Er hat dich entdeckt. Greifst du vorher an, bist du zuerst am Zug.",
+	"en": "White exclamation mark: a foe suspects something. Red: you are found. Attack before that and you act first."}
+const HINWEIS_FLAGGE := "kampf_hinweis_zeichen"     # im Spielstand (Zustand.flaggen) wie die Kampfhinweise (836); das Testmenü setzt sie mit zurück
 
 static func werte() -> Dictionary: return BrsHeld.welt()["schleichen"]
 

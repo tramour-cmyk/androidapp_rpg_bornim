@@ -17,11 +17,23 @@ static func kachel(a: Array) -> Vector2i: return Vector2i(int(a[0]), int(a[1]))
 static func merker(f: Dictionary) -> String: return "wandfackel_" + String(f["id"])
 static func brennt(karte, f: Dictionary) -> bool: return karte.flaggen.has(merker(f))
 
-## die dunkle Fackel an Wandkachel [wand], von [vor] aus zu erreichen; {} ohne
-static func dunkel(karte: Karte, wand: Vector2i, vor: Vector2i) -> Dictionary:
+## die Fackel an Wandkachel [wand], von [vor] aus zu erreichen, dunkel (anzünden) oder brennend (löschen); {} ohne
+static func bei(karte: Karte, wand: Vector2i, vor: Vector2i) -> Dictionary:
 	for f: Dictionary in an(karte):
-		if kachel(f["wand"]) == wand and kachel(f["vor"]) == vor and not brennt(karte, f): return f
+		if kachel(f["wand"]) == wand and kachel(f["vor"]) == vor: return f
 	return {}
+
+## wie bei, nur die dunkle
+static func dunkel(karte: Karte, wand: Vector2i, vor: Vector2i) -> Dictionary:
+	var f := bei(karte, wand, vor)
+	return {} if f.is_empty() or brennt(karte, f) else f
+
+## Steht, wer bei [p] steht, im Schein einer angezündeten Wandfackel? So weit, wie Boden und Figur sichtbar hell sind (schein), nicht durch Fels
+static func im_schein(karte: Karte, p: Vector3) -> bool:
+	for vor: Vector2i in brennende(karte):
+		var von := karte.kachel_pos(vor)
+		if Vector2(p.x - von.x, p.z - von.z).length() / Karte.TS <= float(daten()["schein"]) and not Schleichen.verdeckt(karte, von, p): return true
+	return false
 
 ## Kacheln vor den brennenden Fackeln (klang.gd: Knistern)
 static func brennende(karte) -> Array:
@@ -121,24 +133,55 @@ static func _an_wand(r: Raumlicht, wand: String, teile: Array) -> void: r.an_wan
 static func entfache(g: Gebiet, f: Dictionary, springt: bool) -> void:
 	var h := halter(g, f)
 	if h == null: return
+	_weg(g, h)     # sie erlischt noch und wird schon wieder angezündet
 	var l: Dictionary = daten()["licht"]
 	var p := flamme_ort(g, f)
 	var q: Vector3 = p + h.basis.z * float(l["vor_m"]) + Vector3(0, l["ueber_m"], 0)
 	var r := g.raumlicht
 	r.licht({"art": "fackel", "pos": [q.x, -q.z, q.y], "reich": l["reich"], "kraft": l["kraft"], "flammen": [[p.x, -p.z, p.y]], "wand": h.get_meta("wand")})
-	(r.feuer[-1][0] as Node3D).set_meta("vor_wand", h.basis.z)
+	var feuer: Array = r.feuer[-1]
+	(feuer[0] as Node3D).set_meta("vor_wand", h.basis.z)
+	h.set_meta("brand", {"feuer": feuer, "flamme": r.flammen[-1], "voll": feuer[1], "gross": (r.flammen[-1][0] as Node3D).scale})
 	if not springt: return
 	entlaste(g)
-	var feuer: Array = r.feuer[-1]
-	var kern: Node3D = r.flammen[-1][0]
-	var voll: float = feuer[1]
-	var gross := kern.scale
-	var wachse := func(k: float) -> void:
-		feuer[1] = voll * k
-		kern.scale = gross * maxf(k, 0.05)
 	(feuer[0] as OmniLight3D).light_energy = 0.0
-	wachse.call(0.0)
-	g.create_tween().tween_method(wachse, 0.0, 1.0, daten()["anspringen_s"]).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_stark(0.0, h)
+	_blende(g, h, 0.0, 1.0, "anspringen_s").set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+## Flamme und Licht gehen weich aus, dann sind sie weg; der Halter bleibt
+static func loesche(g: Gebiet, f: Dictionary) -> void:
+	var h := halter(g, f)
+	if h == null or not h.has_meta("brand"): return
+	var b: Dictionary = h.get_meta("brand")
+	var t := _blende(g, h, float(b["feuer"][1]) / float(b["voll"]), 0.0, "erloeschen_s")
+	t.set_trans(Tween.TRANS_SINE)
+	t.finished.connect(_weg.bind(g, h))
+
+static func _blende(g: Gebiet, h: Node3D, von: float, bis: float, dauer: String) -> Tween:
+	var b: Dictionary = h.get_meta("brand")
+	if b.has("tween"): (b["tween"] as Tween).kill()
+	var t := g.create_tween()
+	b["tween"] = t
+	t.tween_method(_stark.bind(h), von, bis, float(daten()[dauer]))
+	return t
+
+static func _stark(k: float, h: Node3D) -> void:
+	var b: Dictionary = h.get_meta("brand")
+	b["feuer"][1] = float(b["voll"]) * k
+	(b["flamme"][0] as Node3D).scale = (b["gross"] as Vector3) * maxf(k, 0.05)
+
+static func _weg(g: Gebiet, h: Node3D) -> void:
+	if not h.has_meta("brand"): return
+	var b: Dictionary = h.get_meta("brand")
+	h.remove_meta("brand")
+	if b.has("tween"): (b["tween"] as Tween).kill()
+	var r := g.raumlicht
+	r.feuer.erase(b["feuer"])
+	r.flammen.erase(b["flamme"])
+	for n: Node in [b["feuer"][0], b["flamme"][0]]:
+		(r.an_wand[h.get_meta("wand")] as Array).erase(n)
+		r.remove_child(n)     # sofort weg: entlaste zählt sie nicht mehr
+		n.queue_free()
 
 ## Höchstens acht Punktlichter je Netz (daten „flaeche“): Lichter, die ein überladenes Netz nicht erreichen, lassen es aus. Zu sehen ist
 ## davon nichts, nur fällt kein nahes Licht mehr weg
@@ -146,12 +189,19 @@ static func entlaste(g: Gebiet) -> void:
 	var z: Dictionary = daten()["flaeche"]
 	var lichter: Array = g.raumlicht.find_children("*", "OmniLight3D", true, false)
 	var ebenen: Array = z["ebenen"].duplicate()
+	var eigene := 0     # von vorn: nach Löschen und neuem Anzünden sind womöglich andere Netze überladen
+	for n: int in ebenen: eigene |= 1 << (n - 1)
+	for l: OmniLight3D in lichter: l.light_cull_mask |= eigene
 	for m: MeshInstance3D in g.find_children("*", "MeshInstance3D", true, false):
+		if m.has_meta("ebene"):
+			m.layers = m.get_meta("ebene")
+			m.remove_meta("ebene")
 		if m.mesh == null or m.layers == 0 or m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY or m.layers == Gebiet.BODEN_SCHICHT: continue
 		var kasten := m.global_transform * m.get_aabb()
 		var nah := lichter.filter(func(l: OmniLight3D) -> bool: return _erreicht(l, kasten))
 		if nah.size() <= int(z["fest_hoechstens"]) or ebenen.is_empty(): continue
 		var ebene := 1 << (int(ebenen.pop_front()) - 1)
+		m.set_meta("ebene", m.layers)
 		m.layers = ebene
 		var ecken := m.global_transform * m.mesh.get_faces()
 		for l: OmniLight3D in nah:

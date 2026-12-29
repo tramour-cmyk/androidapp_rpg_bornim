@@ -56,7 +56,7 @@ static func lage(monster: Array, reichweite: int, szene: String, stark := false,
 			continue
 		if bool(m.get("heimweg", false)):
 			continue
-		n = maxf(n, naehe(int(m.get("dist", 99)), reichweite))
+		n = maxf(n, naehe(int(m.get("dist", 99)), int(m.get("weit", reichweite))))     # weit: so weit sieht dieser (im Schein einer Wandfackel weiter)
 	return {"naehe": n, "bemerkt": bemerkt}
 
 
@@ -71,7 +71,7 @@ static func aus_herde(herde, szene: String) -> Dictionary:
 	var l := []
 	for s in herde.liste:
 		l.append({"temper": s.temper(), "dist": absi(s.kachel.x - h.x) + absi(s.kachel.y - h.y), "jagt": s.jagt,
-			"heimweg": s.heimweg, "ruhig": herde.jetzt < s.ruhig_bis})
+			"heimweg": s.heimweg, "ruhig": herde.jetzt < s.ruhig_bis, "weit": herde.sieht_weit(s)})
 	return lage(l, herde.reichweite(), szene, stark, not herde.sicher(h).is_empty(), still)
 
 

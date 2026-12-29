@@ -1,5 +1,5 @@
 {
- "_": "Wandfackeln zum Anzünden (Chef 28.12., Daumen 454514324, Weg 1: „In der Höhle zündest du dunkle Fackeln an der Wand selbst an, und sie brennen weiter“; Gang und Teich, keine bei Krogg). skripte/wandfackeln.gd. wand: Kachel der Wand, vor: Kachel, von der aus der Held zündet; der Halter sitzt auf der Felsfläche dazwischen, hoehe m über dem Boden. Merker im Spielstand: wandfackel_<id>. licht: reich in Kacheln, kraft wie die festen Fackeln der Höhle (cave-info.json); vor_m, ueber_m: Licht vor und über der Flamme, damit es Wand und Boden trifft. flamme: Punkt im Halter (Modell Gemini, muster_lager/wandfackel.glb „Flamme_Punkt“, der Fuß der Flamme liegt am Docht). sicht: so weit lichtet sie das Dunkel der Karte (Kacheln). bewegung: linke Hand nach oben an den Kopf der Fackel, der rechte Arm mit der Waffe bleibt unten; hand_s = Hand an der Fackel (feuerhaende.gd „zuenden“). anspringen_s: Flamme und Licht wachsen. sims_m: niedrige Nachbarwände, die am Halter in dieser Höhe stehen, werden nicht gezeichnet. tipp_dp: so nah darf neben sie getippt werden.",
+ "_": "Wandfackeln zum Anzünden (Chef 28.12., Daumen 454514324, Weg 1: „In der Höhle zündest du dunkle Fackeln an der Wand selbst an, und sie brennen weiter“; Gang und Teich, keine bei Krogg). skripte/wandfackeln.gd. wand: Kachel der Wand, vor: Kachel, von der aus der Held zündet; der Halter sitzt auf der Felsfläche dazwischen, hoehe m über dem Boden. Merker im Spielstand: wandfackel_<id>. licht: reich in Kacheln, kraft wie die festen Fackeln der Höhle (cave-info.json); vor_m, ueber_m: Licht vor und über der Flamme, damit es Wand und Boden trifft. flamme: Punkt im Halter (Modell Gemini, muster_lager/wandfackel.glb „Flamme_Punkt“, der Fuß der Flamme liegt am Docht). sicht: so weit lichtet sie das Dunkel der Karte (Kacheln). bewegung: linke Hand nach oben an den Kopf der Fackel, der rechte Arm mit der Waffe bleibt unten; hand_s = Hand an der Fackel (feuerhaende.gd „zuenden“). anspringen_s: Flamme und Licht wachsen. erloeschen_s: sie gehen aus, wenn der Held die brennende Fackel löscht (Chef 29.12., 16:17). schein: Umkreis in Kacheln, in dem der Held sichtbar im Licht steht und leichter bemerkt wird (Vorschlag; wie viel, sagt werte.json „schleichen“ schein); enger als sicht, dahinter ist es fürs Auge schon dunkel. sims_m: niedrige Nachbarwände, die am Halter in dieser Höhe stehen, werden nicht gezeichnet. tipp_dp: so nah darf neben die dunkle getippt werden; tipp_brennt_dp: neben die brennende (Halter bis Flamme), knapp, weil der Held an ihr vorbeiläuft.",
  "halter": "res://figuren/wandfackel_halter.glb",
  "_eisen": "Helligkeit des Eisens (Halter und Bänder), mal der Farbe seines Bildes; kleiner = dunkler",
  "eisen": 0.3,
@@ -10,9 +10,12 @@
  "_flaeche": "Der Renderer mobile rechnet je Netz nur 8 Punktlichter, gezählt nach dem Kasten des Netzes. Wo mehr als fest_hoechstens feste gemeldet sind (dazu kommen Fackel und Leuchtfunke des Helden), bekommt das Netz eine eigene Ebene (ebenen, Nummern der Lichtebenen), und Lichter, die es nicht erreichen, lassen es aus.",
  "flaeche": {"fest_hoechstens": 6, "ebenen": [11, 12]},
  "sicht": 4.2,
+ "schein": 3.0,
  "bewegung": {"name": "Ruhe_Greifen", "ueberblendung_s": 0.3, "hand_s": 0.92},
  "anspringen_s": 0.7,
+ "erloeschen_s": 0.6,
  "tipp_dp": 32,
+ "tipp_brennt_dp": 10,
  "orte": {
   "cave": [
    {"id": "gang", "wand": [9, 13], "vor": [10, 13]},

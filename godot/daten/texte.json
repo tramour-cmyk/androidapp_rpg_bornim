@@ -693,8 +693,12 @@
         "en": "**Defense.** Whether a blow strikes you is decided by the best of your defenses: shield, dodge or, against melee, your own blade, counting half its skill. Against arrows and spells only shield and dodge help. If it lands, your armor takes part of it; the better you handle shield and armor, the more. If your armor is stronger than the blow, it stops it completely. When a blow misses you, you see how: you dodge, catch it on your shield or parry with your blade."
       },
       {
-        "de": "**Aus dem Schatten.** Mit der Schleichtaste näherst du dich. Bleibst du unbemerkt, schlägst du zuerst, aus dem Hinterhalt. Viele Gegner sind schwerer zu überlisten als einer; Bosse sind wachsam. In schwerer Rüstung schleicht niemand: sie klirrt.",
-        "en": "**From the shadows.** With the sneak button you draw near. Stay unseen and you strike first, from ambush. Many foes are harder to fool than one; bosses are watchful. No one sneaks in heavy armor: it clanks."
+        "de": "**Aus dem Schatten.** Mit der Schleichtaste näherst du dich. Bleibst du unbemerkt, schlägst du zuerst, aus dem Hinterhalt. Viele Gegner sind schwerer zu überlisten als einer; Bosse sind wachsam. In schwerer Rüstung schleicht niemand: sie klirrt. Wer zu schwer trägt, ist zum Schleichen zu laut.",
+        "en": "**From the shadows.** With the sneak button you draw near. Stay unseen and you strike first, from ambush. Many foes are harder to fool than one; bosses are watchful. No one sneaks in heavy armor: it clanks. Carry too much and you are too loud to sneak."
+      },
+      {
+        "de": "**Zeichen über den Köpfen.** Ein weißes Ausrufezeichen über einem Gegner: Er ahnt etwas. Bleib stehen, dann beruhigt er sich manchmal. Solange es weiß ist, kannst du ihn noch überraschen. Rot heißt: entdeckt, er jagt dich, bis du weit genug weg bist. Ratten etwa jagen nie: Ihr Zeichen verschwindet, auch wenn sie dich entdeckt haben. Von hinten bemerkt er dich erst aus der Nähe. Ein goldenes Ausrufezeichen über Leuten: Sie haben dir Neues zu sagen.",
+        "en": "**Signs above their heads.** A white exclamation mark above a foe: the foe suspects something. Stand still and the foe may settle. As long as it is white, you can still take the foe by surprise. Red means found and hunted until you are far enough away. Rats, for one, never hunt: their mark vanishes even when they have found you. From behind you are noticed only at close range. A golden exclamation mark above people: they have news for you."
       },
       {
         "de": "**Was sich ausschließt,** schließt sich aus: Zweihänder und Schild nie zugleich, Metall am Leib und die Magie der Umgebung nie zugleich, nie zwei Pfade.",
