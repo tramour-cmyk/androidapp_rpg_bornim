@@ -12,6 +12,48 @@ func pruefe(was: String, ist, soll) -> void:
 	fehler += 1
 	print("FALSCH %s: %s statt %s" % [was, ist, soll])
 
+## Spähen (DESIGN-BRS.md 8, 954a.3): ein Merkmal, das der Kampf am Namen zeigt, übt einmal je Gegner; ohne Merkmal, ohne Lesen
+## und ohne Sieg nichts. Der Kampf [k] bleibt, wie er war
+func _spaehen(k: Variant, daten: Dictionary) -> void:
+	var held: Variant = k.mars.find("hero")
+	var feinde: Array = k.mars.all.filter(func(f) -> bool: return f.side == "FOES")
+	var blaetter: Array = feinde.map(func(f) -> Dictionary: return f.b)
+	var held_b: Dictionary = held.b
+	for f: Variant in feinde:
+		f.b = (f.b as Dictionary).duplicate()
+		f.b.erase("merkmal")
+	var f0: Variant = feinde[0]
+	var e := {"actor": "hero", "target": null, "damage": 0, "roll": null, "spell": null, "cue": null}
+	var wie_oft := func(u: Kampfuebung) -> int:
+		return int(u.zaehler.get("%s|%d" % [Kampfuebung.SPAEHEN, Kampfuebung.stufe_von(f0)], 0))
+	var u := Kampfuebung.new()
+	for i in 3: u.hoere(e, k.mars, daten)
+	pruefe("Spähen: gewöhnlicher Gegner übt nichts", u.zaehler, {})
+	f0.b["merkmal"] = "alt"
+	f0.b["merkmal_fak"] = {"leben": 0.9}
+	pruefe("Spähen: der Name zeigt das Merkmal", k.ui.merkmal_name(f0) != f0.name(k.ui.lang), true)
+	for i in 3: u.hoere(e, k.mars, daten)
+	pruefe("Spähen: derselbe Gegner übt einmal", int(wie_oft.call(u)), 1)
+	held.b = held_b.duplicate(true)
+	held.b["werte"]["wahrnehmung"] = -20
+	held.b["fert"].erase("Spähen")
+	pruefe("Spähen: ungelesen zeigt der Name nichts", k.ui.merkmal_name(f0), f0.name(k.ui.lang))
+	var blind := Kampfuebung.new()
+	blind.hoere(e, k.mars, daten)
+	pruefe("Spähen: ungelesen übt nichts", int(wie_oft.call(blind)), 0)
+	held.b = held_b
+	for i in feinde.size(): feinde[i].b = blaetter[i]
+	var s := BrsFertigkeit.neuer_stand({"Spähen": 10})
+	var h := Brs.neuer_stand()
+	u.zaehler = {Kampfuebung.SPAEHEN + "|1": 1}
+	u.gegner_hoechst = 1
+	u.gutschreiben("LOST", s, h)
+	pruefe("Spähen: ohne Sieg keine Übung", (s["uebung"] as Dictionary).has("Spähen"), false)
+	u.gutschreiben("WON", s, h)
+	pruefe("Spähen: nach dem Sieg geübt", float(s["uebung"]["Spähen"]), float(BrsFertigkeit.u()["uebung_je_benutzung"]))
+	u.zaehler = {Kampfuebung.SPAEHEN + "|1": 4}
+	pruefe("Spähen: Notiz", Kampfuebung.notiz(u.gutschreiben("WON", s, h)), ErschaffungBrs.fert_name("Spähen") + " ↑ 11")
+
 func _initialize() -> void:
 	Engine.time_scale = 30.0
 	_lauf.call_deferred()
@@ -104,6 +146,11 @@ func _lauf() -> void:
 			if vorher.is_valid(): vorher.call(e)
 		await process_frame
 		await process_frame
+		_spaehen(k, z.brs)
+		for f: Variant in k.mars.all: f.b.erase("merkmal")
+		var gezeichnet: Dictionary = k.mars.all.filter(func(f) -> bool: return f.side == "FOES")[0].b
+		gezeichnet["merkmal"] = "alt"     # genau ein Gegner trägt ein Merkmal (ohne Wirkung auf seine Werte)
+		gezeichnet["merkmal_fak"] = {}
 		k.mars.set_autopilot(true)
 		if not k.busy: k.go_on()
 		var t0 := Time.get_ticks_msec()
@@ -118,6 +165,10 @@ func _lauf() -> void:
 					k.order(["attack", ts[0].id] if not ts.is_empty() else ["wait"])
 		print("Kampf: %s, gezaehlt %s, Gegnerstufe hoechstens %d" % [k.mars.outcome, ku.zaehler, ku.gegner_hoechst])
 		pruefe("Kampf zaehlt Benutzungen", ku.zaehler.is_empty(), false)
+		var gespaeht := 0
+		for kn: String in ku.zaehler:
+			if kn.begins_with(Kampfuebung.SPAEHEN + "|"): gespaeht += int(ku.zaehler[kn])
+		pruefe("Spähen im echten Kampf je erkanntem Merkmal einmal", gespaeht, 1)
 		pruefe("Gegnerstufe erkannt", ku.gegner_hoechst >= 1, true)
 		var s2 := BrsFertigkeit.neuer_stand(z.brs["fertigkeiten"])
 		var vor := (s2["werte"] as Dictionary).duplicate()

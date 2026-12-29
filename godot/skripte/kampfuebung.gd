@@ -25,7 +25,12 @@ static func schule_von(fx: String) -> String:
 ## Helden nicht hat; Bannschild meldet im Kampf nichts). Die Schule steht in werte.json „zauber“
 const WIRKEN_UEBT := ["Z_WUND", "Z_BANN", "Z_HAUT", "Z_BEISTAND"]
 
+## Spähen übt, wer am Gegner etwas Neues erkennt (DESIGN-BRS.md 8 „steigt nur, wenn wirklich etwas Neues entdeckt wird“; 954a.3, Chef
+## 11.11.: je Entdecktem einmal): das Merkmal, das seinen Namen im Kampf begleitet (kampf_ui.gd merkmal_name, ab Lesestufe 1)
+const SPAEHEN := "Spähen"
+
 var zaehler := {}     # "Fertigkeit|Gegnerstufe" -> Benutzungen
+var erkannt := {}     # Kennung des Gegners -> sein Merkmal hat Spähen schon geübt
 var gewirkt_gezaehlt := {}     # Zauber aus WIRKEN_UEBT -> wie oft schon gezählt (mars.gd Fighter.gewirkt)
 var gegner_hoechst := 0
 var erschlichen := false     # der Held kam unbemerkt heran: Schleichen ist geübt (spiel.gd schleichen_geuebt), zählt hier nur für die Probe
@@ -37,6 +42,10 @@ func hoere(e: Dictionary, mars, daten := {}) -> void:
 	var b: Dictionary = held.b if not (held.b as Dictionary).is_empty() else BrsKampf.held(held.hero, daten)
 	for f in mars.all:
 		if f.side == "FOES" and f.monster != null: gegner_hoechst = maxi(gegner_hoechst, stufe_von(f))
+		if not erkannt.has(f.id) and erkennt(held.b, f, mars):
+			erkannt[f.id] = true
+			var ks := "%s|%d" % [SPAEHEN, stufe_von(f)]
+			zaehler[ks] = int(zaehler.get(ks, 0)) + 1
 	var ziel = mars.find(str(e.get("target", ""))) if e.get("target") != null else null
 	var wer = mars.find(str(e.get("actor", ""))) if e.get("actor") != null else null
 	var wt = held.weapon()
@@ -53,6 +62,11 @@ func hoere(e: Dictionary, mars, daten := {}) -> void:
 	for f in benutzt(e, b, lage):
 		var k := "%s|%d" % [f, gs]
 		zaehler[k] = int(zaehler.get(k, 0)) + 1
+
+## zeigt der Kampf dem Helden mit dem Blatt [b] ein Merkmal des Gegners [f]? Dieselbe Frage wie kampf_ui.gd merkmal_name
+static func erkennt(b: Dictionary, f: Variant, mars: Variant) -> bool:
+	return not b.is_empty() and f.side == "FOES" and f.b is Dictionary and (f.b as Dictionary).has("merkmal") \
+		and Mars.Kerbe.lesestufe(b, mars.merkmal_art(f), false) > 0
 
 static func stufe_von(f) -> int:
 	if f == null or f.monster == null: return 0
