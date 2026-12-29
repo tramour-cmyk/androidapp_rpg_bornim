@@ -330,7 +330,7 @@ func schaden() -> int:
 	var gruppe := waffengruppe()
 	var wd: Dictionary = lade()["waffen"].get(gruppe, lade()["waffen"]["Faustkampf"])
 	var gw = wd.get("grundwert")
-	var grund := float(wd["schaden"]) * Beute.guete_faktor(null if Abnutzung.defekt(waffe()) else waffe()) + (float(wert(String(gw))) if gw != null else 0.0)     # 870.6: Guete
+	var grund := float(wd["schaden"]) * Abnutzung.faktor(null if Abnutzung.defekt(waffe()) else waffe()) + (float(wert(String(gw))) if gw != null else 0.0)     # 870.6: Guete, 3.5: Zustand
 	return Brs.runde(grund * (1.0 + (fertigkeit(gruppe) + fertigkeit_bonus(gruppe)) * float(lade()["kampf"]["fertigkeit_im_schaden_je_punkt"])))
 
 ## Waffengruppe des BRS der Hauptwaffe (werte.json „waffen“), unbewaffnet Faustkampf
@@ -381,9 +381,9 @@ func schutzwert() -> int:
 	var r: Dictionary = ru.get("keine" if Abnutzung.defekt(ding("CHEST")) else ruestung(), ru["keine"])   # 3.5: Defekt wirkt nicht
 	var je := float(lade()["kampf"]["ruestungsfertigkeit_im_abzug_je_punkt"])
 	var f_ = r["fertigkeit"]
-	var a := float(r["wert"]) * Beute.guete_faktor(ding("CHEST")) * (1.0 + ((fertigkeit(String(f_)) + fertigkeit_bonus(String(f_))) if f_ != null else 0) * je)
-	if schild() != null and not Abnutzung.defekt(schild()): a += float(ru["schild_wert"]) * Beute.guete_faktor(schild()) * (1.0 + (fertigkeit("Schild") + fertigkeit_bonus("Schild")) * je)
-	return Brs.runde(a) + bonus("AC")     # 870.6: Guete der Stuecke, Schutzwert der Zusatzeigenschaften
+	var a := float(r["wert"]) * Abnutzung.faktor(ding("CHEST")) * (1.0 + ((fertigkeit(String(f_)) + fertigkeit_bonus(String(f_))) if f_ != null else 0) * je)
+	if schild() != null and not Abnutzung.defekt(schild()): a += float(ru["schild_wert"]) * Abnutzung.faktor(schild()) * (1.0 + (fertigkeit("Schild") + fertigkeit_bonus("Schild")) * je)
+	return Brs.runde(a) + bonus("AC")     # 870.6: Guete der Stuecke (3.5: und Zustand), Schutzwert der Zusatzeigenschaften
 
 ## Ausdauer: wie viele Sekunden der Held rennen kann (welt „ausdauer“, aus Zaehigkeit und Wille, 467)
 func ausdauer_s() -> float:
@@ -506,7 +506,9 @@ func ablegen_ausgeblendet() -> Array:
 func ausstatten(neue_uid: Callable = Callable()) -> void:
 	for id in welt().get("start", {}).get(herkunft, []):
 		if daten().get("grundformen", {}).has(id):
-			anlegen({"uid": neue_uid.call() if neue_uid.is_valid() else 0, "base": String(id), "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null})
+			var g := {"uid": neue_uid.call() if neue_uid.is_valid() else 0, "base": String(id), "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null}
+			if ist_waffe(g) and waffe() != null: zweite = g     # Jägerkind (28.12.): die zweite Waffe der Liste in den Platz „Zweitwaffe“
+			else: anlegen(g)
 
 ## Ein Held fuer das Spiel: erschaffen (BrsHeld.neu), benannt, ausgestattet, voll
 static func fuer_spiel(name_: String, v := "Mensch", hk := WANDERER, neue_uid: Callable = Callable()) -> BrsHeld:
@@ -557,11 +559,14 @@ func getragen() -> Dictionary:
 	var r_ := "keine" if Abnutzung.defekt(ding("CHEST")) else ruestung()
 	return {"waffe": String(w_["base"]) if w_ != null else "", "ruestung": r_, "schild": String(s["base"]) if s != null else "",
 		"guete": Beute.guete_von(w_), "seltenheit": String(w_.get("rarity", "COMMON")) if w_ != null else "COMMON", "ruestung_guete": Beute.guete_von(ding("CHEST")), "schild_guete": Beute.guete_von(s),
+		# 3.5 „Leistung sinkt“ (Chef 28.12.): Faktor des Zustands; Defektes ist oben schon weg
+		"leistung": Abnutzung.leistung(w_), "ruestung_leistung": Abnutzung.leistung(ding("CHEST")) if r_ != "keine" else 1.0, "schild_leistung": Abnutzung.leistung(s),
+		"zweite_faktor": Abnutzung.faktor(zweite), "zweite_defekt": Abnutzung.defekt(zweite),   # Zweitwaffe: Guete mal Zustand wie die Hauptwaffe
 		"zusatz": {"schutz": bonus("AC"), "krit": bonus("CRIT"), "zauber": zauber_prozent(), "abwehr": abwehr_prozent()}}
 
 ## Alles, was der Kampf vom Helden braucht, nach dem BRS (ersetzt aufruf.gd blatt() aus den Heldwerten). [stufe_]: Heldenstufe;
 ## [aus]: was er trägt (getragen()): {"waffe": Grundform, "" = unbewaffnet; "ruestung": Rüstung des BRS („keine“,
-## „Leichte Rüstung“ …); "schild": Grundform des Schilds, "" = keiner; "guete": Güte der Waffe; "ausdauer": Ausdauer}; fehlt ein
+## „Leichte Rüstung“ …); "schild": Grundform des Schilds, "" = keiner; "guete": Güte der Waffe; "leistung": Faktor ihres Zustands; "ausdauer": Ausdauer}; fehlt ein
 ## Feld, gilt die Ausrüstung der Herkunft (werte.json „herkuenfte“). [geuebt_]: Fertigkeiten, wie er sie seither geübt hat (zustand.fert).
 func kampfblatt(stufe_ := 1, aus := {}, geuebt_ := {}) -> Dictionary:
 	var W_ := lade()
@@ -581,7 +586,7 @@ func kampfblatt(stufe_ := 1, aus := {}, geuebt_ := {}) -> Dictionary:
 	var schild_ := {}
 	var s_id: String = String(aus["schild"]) if aus.has("schild") else ("shield" if bool(hk.get("schild", false)) else "")
 	if s_id != "":
-		schild_ = {"id": s_id, "schutzwert": int(ru.get("schild_wert", 0)), "guete_faktor": float(gf[int(aus.get("schild_guete", 0))])}
+		schild_ = {"id": s_id, "schutzwert": int(ru.get("schild_wert", 0)), "guete_faktor": float(gf[int(aus.get("schild_guete", 0))]) * float(aus.get("schild_leistung", 1.0))}
 	var faehig: Array = []
 	if merkmal() != "":
 		faehig.append(merkmal())
@@ -592,9 +597,10 @@ func kampfblatt(stufe_ := 1, aus := {}, geuebt_ := {}) -> Dictionary:
 		"ausdauer": aus.get("ausdauer", null),     # 467: Ausdauer nach BRS noch offen, bis dahin liefert sie der Spielstand
 		"waffe": {"id": String(aus.get("waffe", "")), "gruppe": gruppe, "grundschaden": int(wd.get("schaden", 0)),
 			"grundwert": wd.get("grundwert"), "art": String(wd.get("art", "nah")), "guete": int(aus.get("guete", 0)), "seltenheit": String(aus.get("seltenheit", "COMMON")),
-			"guete_faktor": float(gf[int(aus.get("guete", 0))])},
+			"guete_faktor": float(gf[int(aus.get("guete", 0))]) * float(aus.get("leistung", 1.0))},
+		"zweite": {"guete_faktor": 1.0 if bool(aus.get("zweite_defekt", false)) else float(aus.get("zweite_faktor", 1.0)), "defekt": bool(aus.get("zweite_defekt", false))},     # gezogene Zweitwaffe; defekt: Faustkampf
 		"ruestung": {"art": r_art, "schutzwert": int(ru.get(r_art, {}).get("wert", 0)), "fertigkeit": ru.get(r_art, {}).get("fertigkeit"),
-			"guete_faktor": float(gf[int(aus.get("ruestung_guete", 0))])},
+			"guete_faktor": float(gf[int(aus.get("ruestung_guete", 0))]) * float(aus.get("ruestung_leistung", 1.0))},
 		"schild": schild_, "faehigkeiten": faehig,
 		"zusatz": (aus.get("zusatz", {}) as Dictionary).duplicate()}     # 870.6: Schutzwert, kritisch, Zauberschaden, Abwehrprobe der Ausruestung
 

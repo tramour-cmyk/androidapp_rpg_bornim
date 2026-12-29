@@ -12,7 +12,9 @@
   "battleaxe": {"datei": "waffen_streitaxt.glb"},
   "morningstar": {"datei": "waffen_morgenstern.glb"},
   "halberd": {"datei": "waffen_hellebarde.glb"},
-  "spear": {"datei": "waffen_speer.glb"}
+  "spear": {"datei": "waffen_speer.glb"},
+  "throwing_knife": {"datei": "waffen_wurfmesser.glb"},
+  "throwing_knife_magpies": {"datei": "waffen_elstern_einzel.glb"}
  },
  "_zurueckgehalten": "Speer (Bello 27.12., 15:17): Modell Stufe 2 liegt vor, aber die Führung als Stoßwaffe fehlt (im Kampf steht er beim Hieb senkrecht, beim Stoß geht der Schaft durch das Ziel; Gemini). Hellebarde: fertig umsetzbar, aber im Kampf führt der Held sie einhändig (kein Zweihandsatz); bis dahin nicht im Spiel (Bello 24.12.). Zum Einbau im Katalog netz/modell füllen und die Ausnahme streichen, halt_653 --aus, waffen_522 und gang_1632 ergänzen."
 }
