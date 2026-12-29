@@ -305,6 +305,8 @@ func schnell() -> void:
 	if mars.outcome != "ONGOING" or not mars.easy() or (busy and tor == ""):
 		return
 	tor = ""
+	if mars.kerbe:
+		NetzFx.loese_kerbe(self)
 	_run(func() -> void:
 		var r: Dictionary = mars.quick(_react)
 		schnell_verlust = r.get("lost", {})
@@ -2607,8 +2609,10 @@ func _run(block: Callable) -> void:
 func order(o: Array) -> void:
 	if busy or mars.outcome != "ONGOING":
 		return
-	if mars.kerbe:
-		NetzFx.loese_kerbe(self)
+	if mars.kerbe and (o.is_empty() or not (String(o[0]) in ["drink", "swap", "draw"])):
+		var cur: Variant = mars.current()
+		if cur != null:
+			NetzFx.loese_kerbe(self, String(cur.id))
 	_run(func(): mars.act(o, _react))
 
 
@@ -2618,6 +2622,10 @@ func go_on() -> void:
 		return
 	if busy or mars.outcome != "ONGOING":
 		return
+	if mars.kerbe and mars.pilot_next() and not (mars.autopilot and mars.autopilot_blocked() != null):
+		var cur: Variant = mars.current()
+		if cur != null:
+			NetzFx.loese_kerbe(self, String(cur.id))
 	_run(func(): mars.proceed(_react))
 
 
@@ -2642,6 +2650,8 @@ func test_end(win: bool) -> void:
 ## 545: der Rest des laufenden Zugs ohne Bild: Worte fallen weg, Ringe gelten als gut (der Held fällt dabei nicht unnötig),
 ## am Ende („done“) wirkt der Knopf (_done)
 func _skip_beats() -> void:
+	if mars != null and mars.kerbe:
+		NetzFx.loese_kerbe(self)
 	beats_lock.lock()
 	var rest := beats.duplicate()
 	beats.clear()
@@ -2794,6 +2804,10 @@ func _play_say(e: Dictionary) -> void:
 	# halten den Kampf nur so lange an, wie ihr Bild dauert (F9: Rundenzeit nicht länger als heute), nicht SAY_MS
 	if ui != null and ui.kerbe != null:
 		ui.kerbe.meldung(vor_gl, e)
+	if mars != null and mars.kerbe and e.actor != null and e.text != "":
+		var af_st: Variant = mars.find(String(e.actor))
+		if af_st != null and e.text == mars.fmt(mars.ST_STUNNED, mars.lang, [af_st.name(mars.lang)]):
+			NetzFx.loese_kerbe(self, String(e.actor))
 	if e.text == "" and e.cue != null and String(e.cue).begins_with("KERBE_"):
 		shown = e
 		ui.refresh()

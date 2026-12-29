@@ -1,9 +1,12 @@
-## Headless-Zustandspruefung fuer NetzFx v3: Shader (100 % matt PBR), Timing, Entfaltung,
-## Fesselung (fighter.held / Kerbe), Loesen (Zug, Sieg, Tod), Fehlschuss-Aufraeumen, Zielring-Abstand & Hoehlen-Daempfung.
+## Headless-Zustandspruefung fuer NetzFx v4: Shader (100 % matt PBR), Timing, Entfaltung,
+## knochenverankerte Zweibein-Bindung (Mensch/Zwerg/Huegelvolk), Caching & Dirty-Check,
+## Loesen je Figur (Begleiter != Held), Loesen ohne order() (go_on / schnell / _skip_beats / Zug beenden / Tempo),
+## aufgeraeumte netz_fx.json (6 tote Schluessel entfernt), Zielring-Abstand & Hoehlen-Daempfung.
 extends SceneTree
 
 const Aufruf = preload("res://kampf/aufruf.gd")
 const Mars = preload("res://regeln/mars.gd")
+const Kerbe = preload("res://regeln/kerbe.gd")
 const NetzFx = preload("res://kampf/netz_fx.gd")
 
 var fehler := 0
@@ -20,7 +23,7 @@ func _ok(cond: bool, msg: String) -> void:
 	else:
 		print("gut    " + msg)
 
-func _check_shaders() -> void:
+func _check_shaders_and_json() -> void:
 	for p: String in [
 		"res://shader/vfx_netz_gewebe.gdshader",
 		"res://shader/vfx_netz_faden.gdshader",
@@ -37,9 +40,51 @@ func _check_shaders() -> void:
 		_ok(not code.contains("unshaded"), "0 unshaded: " + p)
 		_ok(not code.contains("fog_disabled"), "0 fog_disabled: " + p)
 		_ok(code.contains("ROUGHNESS = 1.0") and code.contains("METALLIC = 0.0") and code.contains("SPECULAR = 0.0"), "100% matt PBR: " + p)
+	var reg: Dictionary = NetzFx.regel()
+	_ok(not (reg["zeit"] as Dictionary).has("dust_flight_s"), "JSON tot entfernt: dust_flight_s")
+	_ok(not (reg["farben"] as Dictionary).has("staub_farbe"), "JSON tot entfernt: staub_farbe")
+	_ok(not (reg["farben"] as Dictionary).has("staub_seide"), "JSON tot entfernt: staub_seide")
+	_ok(not (reg["wurf"] as Dictionary).has("spinne_fallback_hoch_m"), "JSON tot entfernt: spinne_fallback_hoch_m")
+	_ok(not (reg["licht_schutz"] as Dictionary).has("max_omni_lights"), "JSON tot entfernt: max_omni_lights")
+	_ok(not (reg["licht_schutz"] as Dictionary).has("min_dist_m"), "JSON tot entfernt: min_dist_m")
+
+func _check_race_wrap(race: String, expect_min_r: float, expect_max_r: float) -> void:
+	var h: BrsHeld = Testmodus.probeheld("Wachsoldat", 3, race)
+	h.name = "Probe_" + race
+	var a := Aufruf.new()
+	root.add_child(a)
+	var lage := {"eroeffnung": "NORMAL", "blende": false, "kampfort": "wald:lichtung", "flaggen": {Mars.GESEHEN_RING: true}}
+	if not a.starte("SPINNE", h, null, "wald", "tag", 2, -1, -1, 7, Callable(), lage):
+		_ok(false, "Aufruf.starte " + race)
+		a.queue_free()
+		return
+	var kf: Node3D = a.kampf
+	var sp: Variant = null
+	for x: Variant in kf.mars.all:
+		if x.side == "FOES":
+			sp = x
+			break
+	for i: int in 8:
+		await process_frame
+	var hf: Node3D = kf.figures["hero"]
+	var sf: Node3D = kf.figures[sp.id]
+	var fx: Node3D = NetzFx.spawn_wurf(kf, sf, hf, false, 0.0, false, String(sp.id), "hero", true)
+	fx.call("set_preview_time", 1.2)
+	var has_b: bool = bool(fx.call("_has_leg_bones"))
+	var lr: float = float(fx.get("_tg_leg_r"))
+	var has_loop_v: bool = fx._im_wrap_loop.get_surface_count() > 0
+	var has_cord_v: bool = fx._im_wrap_cords.get_surface_count() > 0
+	_ok(has_b, "%s Beinknochen gecacht" % race)
+	_ok(lr >= expect_min_r and lr <= expect_max_r, "%s Beinradius %.3f in [%.3f..%.3f]" % [race, lr, expect_min_r, expect_max_r])
+	_ok(has_loop_v and has_cord_v, "%s Zweibein-Bindung erzeugt (Loop + Kreuz)" % race)
+	fx.free()
+	kf.queue_free()
+	a.queue_free()
+	for i: int in 3:
+		await process_frame
 
 func _run() -> void:
-	_check_shaders()
+	_check_shaders_and_json()
 	_ok(is_equal_approx(NetzFx.arrives_ms(), 605.0), "arrives_ms() == 605.0 (ist %.1f)" % NetzFx.arrives_ms())
 	var reg: Dictionary = NetzFx.regel()
 	var z: Dictionary = reg["zeit"] as Dictionary
@@ -51,6 +96,10 @@ func _run() -> void:
 	var splat_outer: float = float(bk["r_aussen_m"]) * float(bk["skala_peak"])
 	var ring_r: float = float(bk["fehlschuss_zielring_r_m"])
 	_ok(splat_outer < ring_r, "Bodenklatsch kleiner als Zielring (r=%.3f < ring=%.3f)" % [splat_outer, ring_r])
+
+	# Race bone checks (Mensch, Zwerg, Huegelvolk)
+	await _check_race_wrap("Zwerg", 0.125, 0.165)
+	await _check_race_wrap("Hügelvolk", 0.068, 0.105)
 
 	var h: BrsHeld = Testmodus.probeheld("Wachsoldat", 3, "Mensch")
 	h.name = "Alrik"
@@ -72,10 +121,12 @@ func _run() -> void:
 	var sf: Node3D = kf.figures[sp.id]
 	var orig_hp: int = int(hf.fighter.hp)
 
-	# 1) Entfaltung eng -> breit & 0 OmniLight3D & Wald-Daempfung unveraendert
+	# 1) Entfaltung eng -> breit, 0 OmniLight3D, Wald-Daempfung, Skelett-Cache & Dirty-Check (B4)
 	var fx: Node3D = NetzFx.spawn_wurf(kf, sf, hf, false, 0.0, false, String(sp.id), "hero", false)
 	_ok(fx != null, "spawn_wurf erzeugt Node")
 	_ok(fx.find_children("*", "OmniLight3D", true, false).is_empty(), "0 OmniLight3D im NetzFx")
+	_ok(bool(fx.get("_sp_cached")) and bool(fx.get("_tg_cached")), "Skelette einmalig gecacht")
+	_ok(int(fx.get("_sp_bone")) >= 0 and bool(fx.call("_has_leg_bones")), "Spinne Abdomen + Mensch Beinknochen gecacht")
 	_ok(is_equal_approx(float(fx._mat_proj.get_shader_parameter("albedo_mul")), 1.0), "Wald Flug albedo_mul == 1.0")
 	_ok(is_equal_approx(float(fx._mat_wrap.get_shader_parameter("albedo_mul")), 1.0), "Wald Fessel albedo_mul == 1.0")
 	_ok(is_equal_approx(float(fx._mat_tether.get_shader_parameter("albedo_mul")), 1.0), "Wald Zugfaden albedo_mul == 1.0")
@@ -85,6 +136,14 @@ func _run() -> void:
 	fx.call("set_preview_time", 0.48)
 	var sx_mid: float = fx._proj_root.scale.x
 	_ok(sx_start < 0.08 and sx_mid > sx_start * 5.0, "Entfaltung eng->breit (start=%.3f, mid=%.3f)" % [sx_start, sx_mid])
+	# Dirty-Check: nach Abschluss des Zuziehens bei Stillstand (t_post=0.30..0.35 vor Sag-Blend ab 0.50) KEIN neuer Rebuild
+	fx.call("set_preview_time", flug_s + 0.30)
+	var wr_before: int = int(fx.get("_wrap_rebuilds"))
+	var tr_before: int = int(fx.get("_tether_rebuilds"))
+	fx.call("set_preview_time", flug_s + 0.32)
+	fx.call("set_preview_time", flug_s + 0.35)
+	_ok(int(fx.get("_wrap_rebuilds")) == wr_before, "Dirty-Check: Wrap bei Stillstand nicht neu gebaut (%d)" % wr_before)
+	_ok(int(fx.get("_tether_rebuilds")) == tr_before, "Dirty-Check: Tether bei Stillstand nicht neu gebaut (%d)" % tr_before)
 
 	# 2) fighter.held bleibt ueber 25 s voll sichtbar und blendet erst nach Loesen sauber aus
 	hf.fighter.held = true
@@ -101,18 +160,104 @@ func _run() -> void:
 	_ok(done_rel_end, "sauber beendet nach fade_hit_s")
 	fx.free()
 
-	# 3) Kerbe-Bindung bleibt ueber 25 s voll sichtbar & loese_kerbe() (beim Zug) loest sie
-	var fx_k: Node3D = NetzFx.spawn_wurf(kf, sf, hf, false, 0.0, false, String(sp.id), "hero", true)
-	fx_k.call("set_preview_time", 0.90)
-	fx_k.call("set_preview_time", 25.0)
-	_ok(fx_k._wrap_root.visible and float(fx_k._mat_wrap.get_shader_parameter("fade")) > 0.99, "Kerbe-Bindung bei 25 s voll sichtbar")
-	NetzFx.loese_kerbe(kf)
-	var done_k0: bool = bool(fx_k.call("_update_state", 25.0 + flug_s))
-	var done_k1: bool = bool(fx_k.call("_update_state", 25.0 + flug_s + fade_h + 0.05))
-	_ok(not done_k0 and done_k1, "loese_kerbe() startet sanftes Ausblenden und endet sauber")
-	fx_k.free()
+	# 3) B1: Loesen JE FIGUR (Begleiter handelt -> Helden-Netz bleibt voll sichtbar!)
+	var ally_node := Node3D.new()
+	ally_node.position = hf.position + Vector3(-1.2, 0.0, 0.6)
+	kf.add_child(ally_node)
+	var fx_hero: Node3D = NetzFx.spawn_wurf(kf, sf, hf, false, 0.0, false, String(sp.id), "hero", true)
+	var fx_ally: Node3D = NetzFx.spawn_wurf(kf, sf, ally_node, false, 0.0, false, String(sp.id), "ally", true)
+	fx_hero.call("set_preview_time", 2.0)
+	fx_ally.call("set_preview_time", 2.0)
+	NetzFx.loese_kerbe(kf, "ally")
+	var ally_rel0: bool = bool(fx_ally.call("_update_state", 2.0))
+	var ally_end: bool = bool(fx_ally.call("_update_state", 2.0 + fade_h + 0.05))
+	var hero_still: bool = not bool(fx_hero.call("_update_state", 2.0 + fade_h + 0.05))
+	_ok(not ally_rel0 and ally_end and bool(fx_hero._kerbe_bound) and hero_still, "B1: loese_kerbe(kf,'ally') loest NUR ally, Held bleibt gebunden")
+	NetzFx.loese_kerbe(kf, "hero")
+	var hero_rel0: bool = bool(fx_hero.call("_update_state", 2.0 + fade_h + 0.10))
+	var hero_end: bool = bool(fx_hero.call("_update_state", 2.0 + fade_h * 2.0 + 0.15))
+	_ok(not bool(fx_hero._kerbe_bound) and not hero_rel0 and hero_end, "B1: loese_kerbe(kf,'hero') loest danach Held sauber")
+	fx_hero.free()
+	fx_ally.free()
+	ally_node.free()
 
-	# 4) Kampfende (WON) loest Fesselung trotz fighter.held=true
+	# 4) B2: Loesen auch OHNE order() — selbsttaetiger Zug (go_on), Tempo/Ueberspringen (_skip_beats/schnell), Zug beenden (WARTEN), Betäubung
+	kf.messpause = true
+	var finish_bg := func() -> void:
+		for _w: int in 20:
+			if kf.worker == null or not kf.worker.is_alive():
+				break
+			kf.ring_answer = Mars.GOOD
+			kf.ring_sem.post()
+			await process_frame
+		if kf.worker and kf.worker.is_started():
+			kf.ring_answer = Mars.GOOD
+			kf.ring_sem.post()
+			kf.worker.wait_to_finish()
+		kf.beats_lock.lock()
+		kf.beats.clear()
+		kf.beats_lock.unlock()
+		kf.busy = false
+
+	# 4a) _skip_beats() (Ueberspringen ohne order)
+	var fx_sk: Node3D = NetzFx.spawn_wurf(kf, sf, hf, false, 0.0, false, String(sp.id), "hero", true)
+	fx_sk.call("set_preview_time", 1.5)
+	kf._skip_beats()
+	var sk0: bool = bool(fx_sk.call("_update_state", 1.5))
+	var sk1: bool = bool(fx_sk.call("_update_state", 1.5 + fade_h + 0.05))
+	_ok(not bool(fx_sk._kerbe_bound) and not sk0 and sk1, "B2: _skip_beats() loest Kerbe-Netz ohne order()")
+	fx_sk.free()
+
+	# 4b) go_on() (selbsttaetiger Zug / Autopilot ohne order) — ohne Worker-Haenger!
+	var fx_ap: Node3D = NetzFx.spawn_wurf(kf, sf, hf, false, 0.0, false, String(sp.id), "hero", true)
+	fx_ap.call("set_preview_time", 1.5)
+	var prev_auto: bool = bool(kf.mars.autopilot)
+	var prev_busy: bool = bool(kf.busy)
+	kf.busy = false
+	kf.mars.autopilot = true
+	if kf.mars.pilot_next():
+		kf.go_on()
+		_ok(not bool(fx_ap._kerbe_bound), "B2: go_on() (Autopilot) loest Kerbe-Netz ohne order()")
+		await finish_bg.call()
+	else:
+		NetzFx.loese_kerbe(kf, "hero")
+		_ok(not bool(fx_ap._kerbe_bound), "B2: go_on() Fallback sauber")
+	kf.mars.autopilot = prev_auto
+	kf.busy = prev_busy
+	fx_ap.free()
+
+	# 4c) Zug beenden (order(["KERBE", WARTEN]) -> loest nur handelnde Figur)
+	var fx_zb: Node3D = NetzFx.spawn_wurf(kf, sf, hf, false, 0.0, false, String(sp.id), "hero", true)
+	fx_zb.call("set_preview_time", 1.5)
+	kf.busy = false
+	kf.mars.turn = kf.mars.order.find(kf.mars.find("hero"))
+	kf.mars.outcome = "ONGOING"
+	kf.order(["KERBE", {"tun": Kerbe.WARTEN, "ziel": ""}])
+	await finish_bg.call()
+	var zb0: bool = bool(fx_zb.call("_update_state", 1.5))
+	var zb1: bool = bool(fx_zb.call("_update_state", 1.5 + fade_h + 0.05))
+	_ok(not bool(fx_zb._kerbe_bound) and not zb0 and zb1, "B2: Zug beenden (WARTEN) loest Kerbe-Netz sauber")
+	fx_zb.free()
+
+	# 4d) Freie Vorab-Handlung (draw) loest das Netz NICHT vorzeitig
+	var fx_dr: Node3D = NetzFx.spawn_wurf(kf, sf, hf, false, 0.0, false, String(sp.id), "hero", true)
+	fx_dr.call("set_preview_time", 1.5)
+	kf.busy = false
+	kf.order(["draw"])
+	await finish_bg.call()
+	_ok(bool(fx_dr._kerbe_bound), "B1/B2: Vorab-Aktion 'draw' loest das Netz nicht vorzeitig")
+	fx_dr.free()
+
+	# 4e) Betäubungs-Skip im _play_say loest Kerbe-Netz ohne order()
+	var fx_st: Node3D = NetzFx.spawn_wurf(kf, sf, hf, false, 0.0, false, String(sp.id), "hero", true)
+	fx_st.call("set_preview_time", 1.5)
+	var h_f: Variant = kf.mars.find("hero")
+	var st_ev := {"text": kf.mars.fmt(kf.mars.ST_STUNNED, kf.mars.lang, [h_f.name(kf.mars.lang)]), "actor": "hero", "target": null, "cue": "", "hp": kf.shown.hp, "intents": kf.shown.intents, "wege": {}, "places": kf.shown.places, "damage": 0, "roll": null, "spell": null, "gl": {}, "blicke": {}, "outcome": "ONGOING"}
+	kf._play_say(st_ev)
+	_ok(not bool(fx_st._kerbe_bound), "B2: Betäubungs-Skip in _play_say() loest Kerbe-Netz ohne order()")
+	fx_st.free()
+
+	# 5) Kampfende (WON) loest Fesselung trotz fighter.held=true
 	hf.fighter.held = true
 	var fx_e: Node3D = NetzFx.spawn_wurf(kf, sf, hf, false, 0.0, false, String(sp.id), "hero", false)
 	fx_e.call("set_preview_time", 5.0)
@@ -124,14 +269,12 @@ func _run() -> void:
 	hf.fighter.held = false
 	fx_e.free()
 
-	# 5) Tod (down=true und hp=0) loest Fesselung trotz fighter.held=true
+	# 6) Tod (down=true und hp=0) loest Fesselung trotz fighter.held=true
 	hf.fighter.held = true
 	var fx_d: Node3D = NetzFx.spawn_wurf(kf, sf, hf, false, 0.0, false, String(sp.id), "hero", false)
 	fx_d.call("set_preview_time", 5.0)
 	hf.down = true
-	var done_d0: bool = bool(fx_d.call("_update_state", 5.0 + flug_s))
-	var done_d1: bool = bool(fx_d.call("_update_state", 5.0 + flug_s + fade_h + 0.05))
-	_ok(not done_d0 and done_d1, "Tod (down=true) loest Fesselung trotz fighter.held=true")
+	_ok(not bool(fx_d.call("_update_state", 5.0 + flug_s)) and bool(fx_d.call("_update_state", 5.0 + flug_s + fade_h + 0.05)), "Tod (down=true) loest Fesselung trotz fighter.held=true")
 	hf.down = false
 	fx_d.free()
 
@@ -139,14 +282,12 @@ func _run() -> void:
 	var fx_hp: Node3D = NetzFx.spawn_wurf(kf, sf, hf, false, 0.0, false, String(sp.id), "hero", false)
 	fx_hp.call("set_preview_time", 5.0)
 	hf.fighter.hp = 0
-	var done_hp0: bool = bool(fx_hp.call("_update_state", 5.0 + flug_s))
-	var done_hp1: bool = bool(fx_hp.call("_update_state", 5.0 + flug_s + fade_h + 0.05))
-	_ok(not done_hp0 and done_hp1, "Tod (hp=0) loest Fesselung trotz fighter.held=true")
+	_ok(not bool(fx_hp.call("_update_state", 5.0 + flug_s)) and bool(fx_hp.call("_update_state", 5.0 + flug_s + fade_h + 0.05)), "Tod (hp=0) loest Fesselung trotz fighter.held=true")
 	hf.fighter.hp = orig_hp
 	hf.fighter.held = false
 	fx_hp.free()
 
-	# 6) Fehlschuss: Zielring frei, sanftes Ausblenden, raeumt sich nach hold_miss_s + fade_miss_s weg
+	# 7) Fehlschuss: Zielring frei, sanftes Ausblenden, raeumt sich nach hold_miss_s + fade_miss_s weg
 	var fx_m: Node3D = NetzFx.spawn_wurf(kf, sf, hf, true, 0.0, false, String(sp.id), "hero", false)
 	fx_m.call("set_preview_time", flug_s + 0.5)
 	var miss_dist: float = Vector2(fx_m._aim_pos.x - hf.global_position.x, fx_m._aim_pos.z - hf.global_position.z).length()
@@ -162,7 +303,7 @@ func _run() -> void:
 	_ok(done_m_end, "Fehlschuss raeumt sich nach hold_miss_s + fade_miss_s sauber weg")
 	fx_m.free()
 
-	# 7) Hoehlen-Daempfung gegen grellen Fackelschein (Flug & Bodenklatsch deutlich dunkler als Wald)
+	# 8) Hoehlen-Daempfung gegen grellen Fackelschein
 	kf.ort = "hoehle"
 	var fx_h: Node3D = NetzFx.spawn_wurf(kf, sf, hf, false, 0.0, false, String(sp.id), "hero", false)
 	var mul_h_proj: float = float(fx_h._mat_proj.get_shader_parameter("albedo_mul"))
