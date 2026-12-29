@@ -2574,34 +2574,34 @@ Gelesen in: Sim.
 
 - **Regel** (`DESIGN-BRS.md` „Heldenerschaffung“): der Spieler verteilt 9 Punkte, kein Wert über 8 (933 A, 11.11.; gleiche Rechnung wie Entscheidung 77: Start 1, 21 Punkte, 12 für die Untergrenze 3 gebunden), etwa Wille 8, Verstand 6, Zähigkeit 4, sonst 3.
 - **Herkunft der Zahlen:** 470 (Abnahme 1.1): N 2 'Heldenerschaffung', E 68-72, 77, 78; die Simulation rechnet die Voelker nicht. Grenzen 3 bis 8 und Startwert der Fertigkeiten stehen unter 'held'; die Herkunft verteilt 'plus' und 'plus_variante' vor (zusammen die 9 freien Punkte, Spalte '21' der Simulation)
-- **Gelesen von:** `regeln/brs_fertigkeit.gd`, `regeln/brs_held.gd`, `regeln/brs_kampf.gd`
+- **Gelesen von:** `regeln/brs_fertigkeit.gd`, `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, `regeln/mars.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `grundwerte` | kraft, gewandtheit, zaehigkeit, verstand, wille, wahrnehmung | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd` |
 | `start` | 1 | – | `regeln/brs_held.gd` |
-| `punkte` | 21 | E 77: jeder Grundwert beginnt bei 1, 21 Punkte, danach jeder zwischen 3 und 8 (12 gebunden, 9 frei) | `regeln/brs_held.gd` |
+| `punkte` | 21 | E 77: jeder Grundwert beginnt bei 1, 21 Punkte, danach jeder zwischen 3 und 8 (12 gebunden, 9 frei) | `regeln/brs_held.gd`, `regeln/mars.gd` |
 | `volk_max` | 9 | E 78: das Volk hebt bis 9; 933 A (Chef 11.11., 13:07): senkt bis 2 (vorher nie unter 3) | `regeln/brs_held.gd` |
 | `volk_min` | 2 | – | `regeln/brs_held.gd` |
 | `wanderer_fertigkeiten` | 2 | – | `regeln/brs_held.gd` |
 | `nicht_waehlbar` | Bergbau, Illusion, Beschwörung, Wurfwaffen, Schlösser knacken, Fallen entschärfen, Tiere beruhigen, Angeln, Jagd, Schmieden, Schneidern, Runenkunde | Chef 28.12.2026, 15:29: Ja zu „Soll alles, was noch nichts bewirkt, bis dahin grau und nicht wählbar sein?“: alle Fertigkeiten aus „ohne_wirkung“, sichtbar, wieder wählbar, sobald sie wirken; gilt nur für die eigene Wahl, nicht für die feste Ausstattung der Herkünfte und nicht für Spielstände. Vorher 984.1 (Chef 11.11., 20:12 „984 A“): Illusion und Beschwörung in Kapitel 1 nicht zur Wahl wie Bergbau (461c) | `regeln/brs_held.gd` |
 | `im_menue_verborgen` | Bergbau, Illusion, Beschwörung | Was das Heldenmenü (Reiter „Fertigkeiten“) unter den ungeübten nicht nennt; Stand vor dem 28.12., als es dafür „nicht_waehlbar“ las | `skripte/menue.gd` |
 | `verborgen` | Bergbau | 461c: Bergbau zeigt sich erst ab Kapitel 2; die übrigen nicht wählbaren stehen bei der Erschaffung matt da (984.1, Fund t278.38) | `regeln/brs_held.gd` |
-| `ohne_wirkung` | Hügelvolk, Wurfwaffen, Schlösser knacken, Fallen entschärfen, Illusion, Beschwörung, Tiere beruhigen, Bergbau, Angeln, Jagd, Schmieden, Schneidern, Runenkunde | Release-Plan Block C (Chef 28.12.2026, 15:29: grau und nicht wählbar, bis es wirkt, siehe „nicht_waehlbar“): was in Kapitel 1 nichts bewirkt und in der Erschaffung den Satz [954.1.spaeter] trägt; vorher im Code (erschaffung_brs.gd OHNE_WIRKUNG). Am Code belegt 24.12.: keine Stelle liest den Wert dieser Fertigkeiten, zu Wurfwaffen gehört keine Waffe, Illusion und Beschwörung haben keinen Zauber. Aus der alten Liste entfallen, weil sie wirken: Überreden (Probe bei Pim), Einschüchtern (Späher verjagen), Heilkunde (Verband), Spähen (Gegner lesen). Neu: Bergbau. Schleichen wirkt seit dem 28.12. (welt „schleichen“) | `skripte/erschaffung_brs.gd` |
+| `ohne_wirkung` | Wurfwaffen, Schlösser knacken, Fallen entschärfen, Illusion, Beschwörung, Tiere beruhigen, Bergbau, Angeln, Jagd, Schmieden, Schneidern, Runenkunde | Release-Plan Block C (Chef 28.12.2026, 15:29: grau und nicht wählbar, bis es wirkt, siehe „nicht_waehlbar“): was in Kapitel 1 nichts bewirkt und in der Erschaffung den Satz [954.1.spaeter] trägt; vorher im Code (erschaffung_brs.gd OHNE_WIRKUNG). Am Code belegt 24.12.: keine Stelle liest den Wert dieser Fertigkeiten, zu Wurfwaffen gehört keine Waffe, Illusion und Beschwörung haben keinen Zauber. Aus der alten Liste entfallen, weil sie wirken: Überreden (Probe bei Pim), Einschüchtern (Späher verjagen), Heilkunde (Verband), Spähen (Gegner lesen). Neu: Bergbau. Schleichen wirkt seit dem 28.12. (welt „schleichen“), das Hügelvolk seit dem 29.12. (voelker „neue_wuerfe_je_kampf“) | `skripte/erschaffung_brs.gd` |
 
 ### erschaffung.voelker
 
-Gelesen in: `regeln/brs_held.gd`
+Gelesen in: `regeln/brs_held.gd`, `regeln/mars.gd`
 
-- **voelker:** E 72: Mensch +1 frei und eine Startfertigkeit mehr (Wandelbar); sonst je +1, +1, -1 und ein Merkmal
+- **voelker:** E 72: Mensch +1 frei und eine Startfertigkeit mehr (Wandelbar); sonst je +1, +1, -1 und ein Merkmal. neue_wuerfe_je_kampf (Glückskind, Chef 29.12.2026, 08:54): so viele Fehlschläge des Helden je Kampf werden neu gewürfelt, der erste zuerst, das zweite Ergebnis gilt; Angriff, Zauber, Kampfhandlung und Antwort zählen, volle Deckung nicht
 
-| Eintrag | plus | frei | fertigkeit_extra | merkmal |
-|---|---|---|---|---|
-| Mensch | – | 1 | 1 | Wandelbar |
-| Elf | gewandtheit 1; wahrnehmung 1; zaehigkeit -1 |  |  | Wachsame Sinne |
-| Zwerg | zaehigkeit 1; verstand 1; gewandtheit -1 |  |  | Steinblut |
-| Hügelvolk | gewandtheit 1; wille 1; kraft -1 |  |  | Glückskind |
-| Orkblütiger | kraft 1; zaehigkeit 1; wille -1 |  |  | Letzter Atemzug |
+| Eintrag | plus | frei | fertigkeit_extra | merkmal | neue_wuerfe_je_kampf |
+|---|---|---|---|---|---|
+| Mensch | – | 1 | 1 | Wandelbar |  |
+| Elf | gewandtheit 1; wahrnehmung 1; zaehigkeit -1 |  |  | Wachsame Sinne |  |
+| Zwerg | zaehigkeit 1; verstand 1; gewandtheit -1 |  |  | Steinblut |  |
+| Hügelvolk | gewandtheit 1; wille 1; kraft -1 |  |  | Glückskind | 1 |
+| Orkblütiger | kraft 1; zaehigkeit 1; wille -1 |  |  | Letzter Atemzug |  |
 
 ### erschaffung.fertigkeiten
 
@@ -3273,12 +3273,15 @@ Gelesen in: `regeln/tragkraft.gd`
 
 ## anzeige
 
-- **Herkunft der Zahlen:** Anzeige am Handy, keine Spielregel. schrift_hoechstens: bis zu dieser Schriftgroesse des Handys (Einstellungen, Anzeige) waechst die Schrift des Spiels mit, darueber bleibt sie stehen (Chef im Chat 28.12.: Ja, Deckel ist bei 1,3-fach; davor: man kann jetzt nicht fuer jeden eine Sonderregel einbauen). Gelesen an einer Stelle: skripte/stil.gd schrift_vom_handy
-- **Gelesen von:** `skripte/stil.gd`
+- **Herkunft der Zahlen:** Anzeige am Handy, keine Spielregel. schrift_hoechstens: bis zu dieser Schriftgroesse des Handys (Einstellungen, Anzeige) waechst die Schrift des Spiels mit, darueber bleibt sie stehen (Chef im Chat 28.12.: Ja, Deckel ist bei 1,3-fach; davor: man kann jetzt nicht fuer jeden eine Sonderregel einbauen). Gelesen an einer Stelle: skripte/stil.gd schrift_vom_handy. meldung_ms, meldung_lang_ms: so lange steht die kurze Meldung oben auf der Karte, in einer Zeile wie bisher, umgebrochen laenger (Bello 29.12., 10:29); meldung_abstand_dp: so weit unter der Kopfleiste, die mit der Schrift waechst (Bello 29.12., 10:40; bei Schrift 1,0 wie bisher 72 dp unter dem Rand); skripte/steuerung.gd kurz
+- **Gelesen von:** `skripte/steuerung.gd`, `skripte/stil.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `schrift_hoechstens` | 1,3 | – | `skripte/stil.gd` |
+| `meldung_ms` | 1800 | – | `skripte/steuerung.gd` |
+| `meldung_lang_ms` | 3000 | – | `skripte/steuerung.gd` |
+| `meldung_abstand_dp` | 8,917 | – | `skripte/steuerung.gd` |
 
 ## schwierigkeit
 

@@ -154,7 +154,7 @@ const ERKLAER := {
 		"Heilkunde": {"de": "Wunden verbinden; wer sich darauf versteht, holt aus einem Verband mehr heraus.", "en": "Bind wounds; the more you know of it, the more a bandage mends."},
 	},
 }
-# ohne Wirkung im Spiel (STORY-BRS-ERSCHAFFUNG.md „Mit Wirkung im Umzugszweig … Ohne“; Glückskind nur im alten klassisch.gd). 1017 (Homer 1015):
+# ohne Wirkung im Spiel (STORY-BRS-ERSCHAFFUNG.md „Mit Wirkung im Umzugszweig … Ohne“; Glückskind wirkt seit 29.12., mars.gd glueck_nimmt). 1017 (Homer 1015):
 # Verstand wirkt (Evokationsschaden) und steht nicht mehr hier; der Satz zum Wissen kommt erst mit 960 (kennt_schwaechen im Spiel)
 ## Release-Plan Block C: die Liste steht in den Daten (werte.json „erschaffung“ „ohne_wirkung“), am Code belegt 24.12.
 static func ohne_wirkung() -> Array: return BrsHeld.e().get("ohne_wirkung", [])

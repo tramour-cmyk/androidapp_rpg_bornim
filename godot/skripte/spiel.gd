@@ -1878,11 +1878,11 @@ func lage_herstellen(l: Dictionary) -> void:
 	if not fehler.is_empty():
 		ui.kurz(Sprache.t({"de": "Lage nicht herstellbar: ", "en": "Cannot set up: "}) + String(fehler[0]))
 		return
+	Herde.beachten_nicht = l.has("ruhig")   # 542: wie „Monster: beachten nicht“ im Reiter, kein Kampf auf dem Weg; gilt wie „unsterblich“ nur für diese Lage
 	Testmodus.lage_schalter(l)   # 1480
 	if l.has("stufe"): Testmodus.stufe_setzen(werte, zustand, int(l["stufe"]))
 	if l.has("vorraete"): Testmodus.vorraete(werte, zustand)
 	if l.has("einmaliges"): await test_tat("einmaliges", [])
-	if l.has("ruhig"): Herde.beachten_nicht = true   # 542: wie „Monster: beachten nicht“ im Reiter, kein Kampf auf dem Weg
 	if l.has("uhr"): zustand.minuten = Testmodus.lage_uhr(String(l["uhr"]))
 	var merker := func() -> void:
 		for w in String(l.get("merker", "")).split(",", false):
