@@ -3762,9 +3762,11 @@ const TRANK_SCHILD := "TRANK:"
 func _traenke(id: Variant) -> Array:
 	var k: Variant = kampfort
 	var out: Array = []
-	if not k.figures.has(id) or (k.figures[id].fighter.trank as Dictionary).is_empty():
+	if not k.figures.has(id):
 		return out
-	var wirkt: Dictionary = k.figures[id].fighter.trank
+	var wirkt: Dictionary = k.mars.trank_stand(k.figures[id].fighter)     # eigener Stand: der Faden der Regeln ändert den echten
+	if wirkt.is_empty():
+		return out
 	for ding: Variant in k.mars.items:
 		var def: Dictionary = k.mars.items[ding]
 		var regel: String = String(def.get("brs", ""))
@@ -3811,7 +3813,7 @@ func _draw_statuses(sr: Rect2) -> void:
 		return
 	var mit: Array = (k.shown.get("status", {}) as Dictionary).keys()
 	for id: Variant in k.figures:     # auch wer keinen Zustand trägt, aber einen wirkenden Kampftrank
-		if not mit.has(id) and not (k.figures[id].fighter.trank as Dictionary).is_empty():
+		if not mit.has(id) and not (k.mars.trank_stand(k.figures[id].fighter) as Dictionary).is_empty():
 			mit.append(id)
 	for id in mit:
 		if not k.figures.has(id):
