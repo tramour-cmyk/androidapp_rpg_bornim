@@ -1,6 +1,6 @@
 # Schleichen: die Zeichen über den Köpfen (Entwurf)
 
-**Entwurf Story-Profil, 29.12.2026, Fassung 4 nach zwei Prüfern (Text und Code). Nicht abgenommen, nicht im Spiel.** Auftrag Bello 29.12.; Anlass Chef 29.12. beim Testen von Testbuild 335: „Wird eigentlich irgendwo erklärt, was rote und weiße Rufezeichen bedeuten? Kann ich das irgendwo einsehen?“
+**Entwurf Story-Profil, 29.12.2026, Fassung 5 nach zwei Prüfern (Text und Code). Nicht abgenommen, nicht im Spiel.** Auftrag Bello 29.12.; Anlass Chef 29.12. beim Testen von Testbuild 335: „Wird eigentlich irgendwo erklärt, was rote und weiße Rufezeichen bedeuten? Kann ich das irgendwo einsehen?“
 
 ## Bestand
 
@@ -10,16 +10,16 @@
 
 ## Vorschlag
 
-Der neue Absatz steht direkt hinter „Aus dem Schatten“. „Aus dem Schatten“ bekommt einen Satz dazu (Nr. 8). Die Marken sind Vorschläge. Der Handbuch-Absatz hat deutsch 485 und englisch 466 Zeichen.
+Der neue Absatz steht direkt hinter „Aus dem Schatten“. „Aus dem Schatten“ bekommt einen Satz dazu (Nr. 8). Die Marken sind Vorschläge. Der Handbuch-Absatz hat deutsch 447 und englisch 439 Zeichen.
 
 ### Handbuch `[423.kampf.zeichen]`
 
 | Nr. | Deutsch | Englisch |
 | --- | --- | --- |
 | 1 | **Zeichen über den Köpfen.** Ein weißes Ausrufezeichen über einem Gegner: Er ahnt etwas. | **Signs above their heads.** A white exclamation mark above a foe: the foe suspects something. |
-| 2 | Bleib stehen oder geh hinter Baum oder Mauer, dann beruhigt er sich manchmal. | Stand still or step behind a tree or a wall, and the foe may settle. |
+| 2 | Bleib stehen, dann beruhigt er sich manchmal. | Stand still and the foe may settle. |
 | 3 | Solange es weiß ist, kannst du ihn noch überraschen. | As long as it is white, you can still take the foe by surprise. |
-| 4 | Rot heißt: entdeckt, er jagt dich; Verstecken hilft dann nicht mehr. | Red means found and hunted; hiding no longer helps. |
+| 4 | Rot heißt: entdeckt, er jagt dich, bis du weit genug weg bist. | Red means found and hunted until you are far enough away. |
 | 5 | Ratten etwa jagen nie: Ihr Zeichen verschwindet, auch wenn sie dich entdeckt haben. | Rats, for one, never hunt: their mark vanishes even when they have found you. |
 | 6 | Von hinten bemerkt er dich erst aus der Nähe. | From behind you are noticed only at close range. |
 | 7 | Ein goldenes Ausrufezeichen über Leuten: Sie haben dir Neues zu sagen. | A golden exclamation mark above people: they have news for you. |
@@ -41,9 +41,9 @@ Der neue Absatz steht direkt hinter „Aus dem Schatten“. „Aus dem Schatten�
 | Nr. | Beleg |
 | --- | --- |
 | 1 | `herde.gd` `_horche`: Wer den geduckten Helden sieht, stutzt, hält an, dreht sich hin. Aufrecht entsteht kein neuer Verdacht. `streuner.gd` `zeige_verdacht`: Zeichen in der Textfarbe. |
-| 2 | `schleichen.gd` `reichweite` (im Stehen sieht er weniger weit), `verdeckt` (Bäume, Mauern, Höhlenwand, Dächer, Tor, Regal; Felsen, Zäune und Fässer nicht), `verdacht` (ohne Sicht sinkt der Verdacht). „Manchmal“, weil das weiße Zeichen nur einen Bruchteil einer Sekunde steht und dicht vor seinen Augen Stillstehen nicht hilft. |
+| 2 | `schleichen.gd` `reichweite` (im Stehen sieht er weniger weit), `verdacht` (ohne Sicht sinkt der Verdacht). Deckung nennt der Satz nicht mehr: In der kurzen Zeit erreicht sie kaum jemand. „Manchmal“, weil das weiße Zeichen nur einen Bruchteil einer Sekunde steht und dicht vor seinen Augen Stillstehen nicht hilft. |
 | 3 | `herde.gd` `erschlichen`, `eroeffnung`: Der Held beginnt, solange der Verdacht nicht voll ist und der Gegner nicht jagt. Bosse ausgenommen, das steht in „Aus dem Schatten“. |
-| 4 | `zeige_verdacht`: rot bei vollem Verdacht eines Jägers und zu Beginn jeder Jagd. `herde.gd`: Wer jagt, lässt erst mit Abstand ab. |
+| 4 | `zeige_verdacht`: rot bei vollem Verdacht eines Jägers und zu Beginn jeder Jagd. `herde.gd`: Wer jagt, lässt ab, wenn der Held weit genug weg ist (auch an einem Schutzfeuer oder zu weit von seinem Platz). |
 | 5 | `herde.gd` `_horche`: Wanderer und deutlich Schwächere merken sich die Entdeckung (`weiss_es`), hören auf zu horchen und zeigen kein Zeichen mehr; `erschlichen` gilt dann nicht mehr. Test `schleichen_karte.gd` `_zeichen`. Die Riesenratte ist Wanderer (`streuner.gd` `temper`: weder Jäger noch Lauerer). |
 | 6 | `schleichen.gd` `reichweite`: Der Blick von hinten verkürzt die Entfernung, aus der er den Helden sieht. |
 | 7 | `ruf.gd`, `leute.gd` `rufe`: Wer schon mit dem Helden sprach und Neues hat, zeigt ein goldenes „!“. |
