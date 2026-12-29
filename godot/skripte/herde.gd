@@ -299,7 +299,10 @@ func _horche(s: Streuner, dt: float, hp: Vector3, frei_: bool) -> bool:
 	var aufrecht := weit     # geduckt sieht ihn keiner weiter als aufrecht
 	if s.temper() != "LAUERER": weit = float(reichweite(true))
 	weit *= s.aufmerksam * Schleichen.koerper(hw.volk, String(spiel.zustand.aussehen.get("statur", "normal"))) * Schleichen.licht(s.art, spiel.im_dunkeln(), spiel.zustand.funke or Menue.fackel(hw))
-	if frei_ and not (aus or beachten_nicht or jetzt < s.ruhig_bis or jetzt < frieden_bis or s.heimweg):
+	# rot heißt entdeckt, er jagt (Chef 29.12.): nur, wo er auch den aufrechten jagte, dieselbe Entfernung in Feldern vom Anführer aus
+	# (schritt: „sieht“)
+	var ab: Vector2i = spiel.held.kachel - s.kachel
+	if frei_ and absi(ab.x) + absi(ab.y) <= aufrecht and not (aus or beachten_nicht or jetzt < s.ruhig_bis or jetzt < frieden_bis or s.heimweg):
 		for a in augen:
 			var g := Schleichen.winkel(a.position, a.gedreht, hp)
 			if _felder(a.position, hp) <= minf(aufrecht, Schleichen.reichweite(weit, g, fert, spiel.held.geht())) and not Schleichen.verdeckt(karte, a.position, hp):

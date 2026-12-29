@@ -385,3 +385,4 @@ weg_frei_gasthaus
 bodenschein
 prueflage_schalter
 flucht_ortswechsel
+rot_heisst_jagd
