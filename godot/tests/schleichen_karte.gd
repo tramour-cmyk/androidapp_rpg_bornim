@@ -21,6 +21,7 @@ func stelle(art: String, t: Vector2i, blick: Vector2i, held: Vector2i, begleiter
 	Herde.bestand[spiel.karte.id] = []
 	angriffe.clear()
 	h.frieden_bis = 0
+	h.schonzeit = 1 << 30     # kein zufälliger Überfall im hohen Gras (herde.gd betreten)
 	var d := {"art": art, "kachel": t, "heim": t, "blick": blick, "nr": 1, "begleiter": begleiter, "aufmerksam": 1.0}     # einer wie im Mittel, sonst wäre jede Prüfung ein Wurf
 	Herde.bestand[spiel.karte.id].append(d)
 	var s: Streuner = h._zeige(d)
@@ -64,6 +65,7 @@ func _lauf() -> void:
 	await _ruecken()
 	_bemerken()
 	_aufmerksam()
+	_zeichen()
 	await _handeln()
 	_beginn()
 	_bosse()
@@ -263,6 +265,58 @@ func _aufmerksam() -> void:
 		h.liste.erase(n); h._raeume(n)
 	pruefe(folge[0] == folge[1], "der Wurf verschiebt keinen anderen")
 	geuebt(10)
+	schleiche(false)
+
+## Bilder (0,05 s) mit laufender Herde: [Zeichen je Bild: "" keins, "w" weiß, "r" rot; Herzschläge; Bild, in dem er zu jagen begann]
+func schau(s: Streuner, bilder: int, ende := Callable()) -> Array:
+	var z := []
+	var schlag := 0
+	var jagd := -1
+	for i in bilder:
+		var vor := s.herz_ab
+		h.schritt(0.05)
+		z.append("" if not s.ausruf.visible else ("r" if s.ausruf.modulate == Streuner.AUSRUF_ROT else "w"))
+		if s.herz_ab != vor: schlag += 1
+		if s.jagt and jagd < 0: jagd = i
+		if not angriffe.is_empty() or (ende.is_valid() and ende.call()): break
+	return [z, schlag, jagd]
+
+## Das Zeichen sagt die Wahrheit: rot, sobald er entdeckt ist, auch wenn die Jagd erst danach beginnt. Wer nicht jagt (Wanderer, oder der
+## Held ist ihm viel zu stark), hört nach dem Bemerken auf zu horchen und tut, was er ohne Schleichen täte
+func _zeichen() -> void:
+	geuebt(10)
+	h.aus = false
+	var t := Vector2i(15, 9)
+	var hw: BrsHeld = spiel.held_werte()
+	schleiche(true)
+	h.zufall.seed = 3
+	var s := stelle("goblin", t, Vector2i(0, 1), t + Vector2i(0, 2))
+	var a := schau(s, 60, func() -> bool: return s.jagt)
+	var voll: int = a[0].find("r")
+	pruefe(a[0][0] == "w" and voll > 0 and voll < a[2] and not a[0].slice(voll).has("w") and not a[0].has(""), "Jäger: erst weiß, rot ab der Entdeckung, vor der Jagd (Bild %d): %s" % [a[2], a[0]])
+	pruefe(a[2] >= 8, "die Jagd beginnt nicht früher als horchen_ms (Bild %d)" % a[2])
+	# Begegnung: Riesenratte; sie steht vor ihm, danach darf sie gehen
+	var stufe := hw.stufe
+	for fall in ["giant_rat", "goblin"]:
+		schleiche(true)
+		hw.stufe = int(spiel.karte.daten.get("stufe", 1)) + 5 if fall == "goblin" else stufe     # vor dem Starken hat der Goblin Angst
+		s = stelle(fall, t, Vector2i(0, 1), t + Vector2i(0, 2), 0)
+		a = schau(s, 60, func() -> bool: return s.verdacht >= 1.0)
+		pruefe(a[0][0] == "w" and a[1] == 1, "%s horcht auf wie die anderen: %s" % [fall, a])
+		pruefe(not h.erschlichen(s), "%s hat ihn bemerkt: Angreifen ist kein Anschleichen mehr" % fall)
+		s.blick = Vector2i(1, 0)     # nicht der Blick des Helden: von hinten begönne er auch aufrecht
+		pruefe(h.eroeffnung(s) == "NORMAL", "%s hat ihn bemerkt: der Held beginnt nicht" % fall)
+		s.blick = Vector2i(0, 1)
+		a = schau(s, 80, func() -> bool: return s.verdacht <= 0.0)     # danach dürfte er wieder aufhorchen
+		pruefe(not a[0].has("w") and not a[0].has("r") and a[1] == 0 and a[2] < 0, "%s: Zeichen weg, Herz still, keine Jagd: %s" % [fall, a])
+		pruefe(s.gang != null or s.kachel != t, "%s steht nicht länger gebannt (bei %s)" % [fall, s.kachel])
+		# außer Sicht vergisst sie, danach horcht sie von Neuem auf
+		spiel.held.setze(t + Vector2i(0, 7), "DOWN")
+		for i in 60: h._horche(s, 0.05, spiel.held.position, true)
+		pruefe(s.verdacht == 0.0 and h.erschlichen(s), "%s vergisst ihn außer Sicht (%.2f)" % [fall, s.verdacht])
+		s = stelle(fall, t, Vector2i(0, 1), t + Vector2i(0, 2), 0)
+		pruefe(schau(s, 1)[0] == ["w"], "%s horcht danach wieder auf" % fall)
+	hw.stufe = stufe
 	schleiche(false)
 
 func _beginn() -> void:

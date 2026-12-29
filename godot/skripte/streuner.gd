@@ -76,6 +76,7 @@ var heimweg := false
 var ruhig_bis := 0
 var verdacht := 0.0               # schleichen.gd: 0 ahnt nichts, 1 hat den schleichenden Helden bemerkt
 var stutzt := false               # sieht ihn gerade
+var weiss_es := false             # hat ihn bemerkt und jagt nicht (herde.gd _horche), bis er ihn vergessen hat
 var herz_ab := 0
 
 var figur: Node3D
@@ -258,13 +259,14 @@ func gang_takt(jetzt: int, frei: Callable) -> void:
 		bewegt_ms = jetzt - schritt_ms - 1
 		gang = null
 
-## Schleichen: das Zeichen „!“, blass und mit dem Verdacht kräftiger; rot erst, wenn er ihn jagt (alarm_bis)
+## Schleichen: das Zeichen „!“, blass und mit dem Verdacht kräftiger; rot, sobald er ihn entdeckt hat (die Jagd beginnt etwas später), und zu
+## Beginn der Jagd (alarm_bis)
 func zeige_verdacht(jetzt: int) -> void:
-	if jetzt < alarm_bis or not stutzt:
+	if stutzt: ausruf.visible = true
+	if jetzt < alarm_bis or not stutzt or verdacht >= 1.0:
 		ausruf.modulate = AUSRUF_ROT
 		ausruf.outline_modulate.a = 1.0
 		return
-	ausruf.visible = true
 	ausruf.modulate = Color(Stil.TEXT, lerpf(float(Schleichen.werte()["zeichen_blass"]), 1.0, verdacht))
 	ausruf.outline_modulate.a = ausruf.modulate.a
 
