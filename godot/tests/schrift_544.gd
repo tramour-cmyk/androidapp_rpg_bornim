@@ -4,7 +4,7 @@
 # Aufruf: im Ordner godot mit -s res://tests/schrift_544.gd
 extends SceneTree
 
-const Ui = preload("res://kampf/kampf_ui.gd")
+const Probe = preload("res://kampf/probe.gd")
 
 var fehler := 0
 
@@ -14,16 +14,22 @@ func _init() -> void:
 
 
 func _lauf() -> void:
-	# ohne Kampfort meldet kampf_ui.gd _ready Fehler nach dem Laden der Schrift; hier zählt nur die Schrift. Nachgestellt (03.11.,
-	# 23:57): ohne die rohe .ttf (wie im APK) gab die alte Fassung eine leere Schrift ohne Namen, die neue Alegreya
-	var ui = Ui.new()
-	root.add_child(ui)
+	# die Anzeige eines echten Probekampfs, wie im Spiel nie ohne Kampfort. Nachgestellt (03.11., 23:57):
+	# ohne die rohe .ttf (wie im APK) gab die alte Fassung eine leere Schrift ohne Namen, die neue Alegreya
+	var p: Variant = Probe.new()
+	p.hero_cls = "FIGHTER"
+	p.merc_cls = "CLERIC"
+	p.foe = "SPIDER"
+	root.add_child(p)
 	await process_frame
-	var f: Font = ui.font
+	p._start(7)
+	for i in 5:
+		await process_frame
+	var f: Font = p.fight.ui.font
 	if f == null or not f.get_font_name().to_lower().begins_with("alegreya"):
 		fehler += 1
 		print("FEHLER Kampfschrift: „%s“" % (f.get_font_name() if f != null else "keine"))
-	ui.queue_free()
+	p.queue_free()
 	# rohes Lesen einer Schrift nur aus daten/ (dort liegen die Dateien roh im APK)
 	for ordner in ["res://kampf", "res://skripte", "res://regeln"]:
 		for d in DirAccess.get_files_at(ordner):
