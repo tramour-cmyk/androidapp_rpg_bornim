@@ -1147,6 +1147,18 @@ func schleichen_um() -> void:
 		ui.kurz(nein)
 		return
 	schleichen_an()
+	_zeichen_hinweis()
+
+## der Hinweis zu den Ausrufezeichen: gemerkt erst, wenn er lange genug stand; verdrängt ihn vorher eine andere Meldung oder ein Kampf,
+## kommt er beim nächsten Schleichen wieder (Bello 29.12.)
+func _zeichen_hinweis() -> void:
+	var z := zustand
+	if z.has(Schleichen.HINWEIS_FLAGGE): return
+	var t := Sprache.t(Schleichen.HINWEIS)
+	var anzeige: Dictionary = Brs.lade()["anzeige"]
+	ui.kurz(t, int(anzeige["hinweis_zeichen_ms"]))
+	await get_tree().create_timer(int(anzeige["meldung_lang_ms"]) / 1000.0).timeout
+	if ui.zeigt_kurz(t) and not im_kampf: z.setze(Schleichen.HINWEIS_FLAGGE)
 
 func schleichen_an() -> void:
 	held.schleicht = true

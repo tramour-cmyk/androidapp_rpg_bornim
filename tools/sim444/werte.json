@@ -57412,10 +57412,11 @@
   "_last_stoff": "Sammelgut und Nahrung (nicht anlegbar) nach Katalog material, gilt auch fuer kuenftiges; Abweichung nur mit Spalte last im Gegenstandskatalog"
  },
  "anzeige": {
-  "_quelle": "Anzeige am Handy, keine Spielregel. schrift_hoechstens: bis zu dieser Schriftgroesse des Handys (Einstellungen, Anzeige) waechst die Schrift des Spiels mit, darueber bleibt sie stehen (Chef im Chat 28.12.: Ja, Deckel ist bei 1,3-fach; davor: man kann jetzt nicht fuer jeden eine Sonderregel einbauen). Gelesen an einer Stelle: skripte/stil.gd schrift_vom_handy. meldung_ms, meldung_lang_ms: so lange steht die kurze Meldung oben auf der Karte, in einer Zeile wie bisher, umgebrochen laenger (Bello 29.12., 10:29); meldung_abstand_dp: so weit unter der Kopfleiste, die mit der Schrift waechst (Bello 29.12., 10:40; bei Schrift 1,0 wie bisher 72 dp unter dem Rand); skripte/steuerung.gd kurz",
+  "_quelle": "Anzeige am Handy, keine Spielregel. schrift_hoechstens: bis zu dieser Schriftgroesse des Handys (Einstellungen, Anzeige) waechst die Schrift des Spiels mit, darueber bleibt sie stehen (Chef im Chat 28.12.: Ja, Deckel ist bei 1,3-fach; davor: man kann jetzt nicht fuer jeden eine Sonderregel einbauen). Gelesen an einer Stelle: skripte/stil.gd schrift_vom_handy. meldung_ms, meldung_lang_ms: so lange steht die kurze Meldung oben auf der Karte, in einer Zeile wie bisher, umgebrochen laenger (Bello 29.12., 10:29); hinweis_zeichen_ms: so lange steht der Hinweis zu den Ausrufezeichen beim ersten Schleichen, meldung_lang_ms davon muss er gestanden haben, sonst kommt er beim naechsten Schleichen wieder (Bello 29.12.; skripte/spiel.gd schleichen_um); meldung_abstand_dp: so weit unter der Kopfleiste, die mit der Schrift waechst (Bello 29.12., 10:40; bei Schrift 1,0 wie bisher 72 dp unter dem Rand); skripte/steuerung.gd kurz",
   "schrift_hoechstens": 1.3,
   "meldung_ms": 1800,
   "meldung_lang_ms": 3000,
+  "hinweis_zeichen_ms": 6000,
   "meldung_abstand_dp": 8.917
  },
  "schwierigkeit": {
