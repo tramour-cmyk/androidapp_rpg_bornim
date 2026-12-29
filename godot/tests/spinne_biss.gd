@@ -4,6 +4,7 @@
 #  2. Beide erreichen sich nicht: sie sagt weiter das Netz an.
 #  4. Brachte ihr letztes Netz ihn nicht näher (hier: perfekter Ring), geht sie auf freier Bahn heran und beißt statt wieder zu werfen (Chef
 #     29.12.: „Weil wenn sie mich nicht näher ranziehen kann, was bringt das Ganze?“).
+#  7. Nach dem Fehlwurf ist das Netz nicht für den ganzen Kampf aus: geht der Held weg oder hat sie gebissen, wirft sie aus fern wieder.
 #  5. Hindernis: der Held erreicht sie, sie kommt am Baum aber nicht heran: sie wirft wieder, statt Runde um Runde nichts zu tun.
 #  6. Söldner als Ziel: dasselbe wie 1. gegen den Gefährten.
 #  3. Ganzer Kampf, der Held wartet in Wehr: keine Ansage „Netz“, solange er sie erreicht, und sie beißt in jedem Lauf.
@@ -125,6 +126,32 @@ func _netz_ohne_zug() -> void:
 	ok("Netz ohne Zug", arten[0] == "netz" and not "netz" in arten.slice(1) and bisse > 0, "Ansagen %s, %d Bisse" % [arten, bisse])
 
 
+func _netz_wieder() -> void:
+	var m := _baue(8)
+	var sp := _spinne(m)
+	var h: Mars.Fighter = m.by_id("hero")
+	var platz := Arena.punkt(m, sp)
+	var held := Arena.punkt(m, h)
+	m.gk.react = func(_t: Variant, _i: Variant) -> String: return Mars.PERFECT
+	m.act(_warten(), m.gk.react)     # Fehlwurf
+	ok("nach Fehlwurf", String(sp.gl.plan.art) != "netz", "der Held steht noch: Ansage %s" % sp.gl.plan.art)
+	m.arena_punkte["hero"] = held + Vector2(0.0, 1.0)
+	m.gk.planen()
+	ok("Held wechselt den Platz", m.gk.ab(h, sp) > Kerbe.NAH and String(sp.gl.plan.art) == "netz", "ohne Biss: Ansage %s" % sp.gl.plan.art)
+	m.arena_punkte["hero"] = held
+	m.gk.planen()
+	var bisse := 0
+	for i in 5:
+		if bisse == 0:
+			bisse = _bisse(m.act(_warten(), m.gk.react), String(sp.gl.plan.art))
+	m.arena_punkte["hero"] = held     # beide wieder an den Plätzen des Fehlwurfs: nur der Biss gibt das Netz frei
+	m.arena_punkte["spider"] = platz
+	m.gk.planen()
+	var art := String(sp.gl.plan.art)
+	var netz: bool = m.act(_warten(), m.gk.react).any(func(e: Dictionary) -> bool: return e.actor == "spider" and e.roll != null)
+	ok("nach dem Biss weit weg", bisse > 0 and art == "netz" and netz, "%d Bisse, Ansage %s, geworfen %s" % [bisse, art, netz])
+
+
 func _hindernis() -> void:
 	var m := _baue(8)
 	var sp := _spinne(m)
@@ -164,6 +191,7 @@ func _lauf() -> void:
 	_lagen()
 	_kaempfe()
 	_netz_ohne_zug()
+	_netz_wieder()
 	_hindernis()
 	_soeldner()
 	print("SPINNEBISS %d gut, %d falsch" % [gut, fehler])

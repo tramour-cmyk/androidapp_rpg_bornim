@@ -829,13 +829,14 @@ func planen() -> void:
 
 ## Riesenspinne (Chef 29.12.: „es macht keinen Sinn, nur Netze zu werfen, wenn ich vorstehe, ohne anzugreifen … Weil wenn sie mich nicht
 ## näher ranziehen kann, was bringt das Ganze?“): sie wirft das Netz auf [z] nicht, wenn er sie schon erreicht (weiter zieht es nicht)
-## oder ihr letztes Netz ihn nicht näher brachte (gl.netz_leer) und die gerade Bahn zu ihm frei ist (um andere herum kommt sie seitlich an
-## und kann sich am Helden nicht mehr drehen, gemessen 29.12. mit Wolf); dann geht sie heran und beißt. Kam sie nicht näher oder stand
+## oder ihr letztes Netz ihn nicht näher brachte, er seitdem noch am selben Punkt steht, sie seitdem nicht gebissen hat (gl.netz_leer: Name
+## und Punkt) und die gerade Bahn zu ihm frei ist (um andere herum kommt sie seitlich an und kann sich am Helden nicht mehr drehen,
+## gemessen 29.12. mit Wolf); dann geht sie heran und beißt. Kam sie nicht näher oder stand
 ## sie schon in seiner Reichweite und erreicht ihn doch nicht (gl.heran_fest: beide Punkte), wirft sie, bis einer der beiden anders steht
 func _netz_lohnt(g: RefCounted, z: RefCounted) -> bool:
 	if not spinne_biss or g.gl.get("heran_fest", []) == [Arena.punkt(m, g), Arena.punkt(m, z)]:
 		return true
-	return ab(z, g) > NAH and (String(g.gl.get("netz_leer", "")) != String(z.id) or not _bahn_frei(g, z))
+	return ab(z, g) > NAH and (g.gl.get("netz_leer", []) != [String(z.id), Arena.punkt(m, z)] or not _bahn_frei(g, z))
 
 
 ## führt der gerade Weg von [g] zu [z] an allen anderen und an den Hindernissen vorbei (Umkreis seiner Form, ebene.gd heranruecken)?
@@ -2143,7 +2144,7 @@ func gegner_zug() -> void:
 				# der Getroffene ist der Handelnde der Meldung: das Bild wartet, bis er herangezogen ist
 				m._say(m.fmt(m.pick("MSG130_WEBHOLDS" if zieht else "MSG_NETZ_HAFTET"), m.lang, [g.name(m.lang), getroffen.name(m.lang)]),
 						getroffen.id, null, 0, null, false, false, "KERBE_NETZ")
-			g.gl.netz_leer = "" if Arena.punkt(m, g).distance_to(Arena.punkt(m, f)) < weit - Arena.GLEICH else String(f.id)
+			g.gl.netz_leer = [] if Arena.punkt(m, g).distance_to(Arena.punkt(m, f)) < weit - Arena.GLEICH else [String(f.id), Arena.punkt(m, f)]
 			continue
 		if String(g.b.get("art", "nah")) != "nah":     # Schütze: aus nah zurück, dann Schuss
 			if ab(g, f) == NAH and kerbe >= 2:
@@ -2173,6 +2174,7 @@ func gegner_zug() -> void:
 			_gegenschlag(f, g)     # die Antwort löst keine Antwort aus
 		if _abbruch(g):     # Regel 8 (Sokrates 01.12., 03:45): tot oder getaumelt, kein Schlag mehr, auch aus nah
 			continue
+		g.gl.erase("netz_leer")     # sie beißt: auf Abstand darf sie das Netz wieder versuchen (_netz_lohnt)
 		if p.art == "prankenhieb" and kerbe >= int(P["prankenhieb_kosten"]):     # Krogg: Ring zum Ausweichen, Wehr hilft nicht
 			kerbe -= int(P["prankenhieb_kosten"])
 			zaehler.prankenhieb += 1
