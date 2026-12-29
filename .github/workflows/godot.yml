@@ -856,7 +856,7 @@ jobs:
           V=tools/blender348/v3
           for m in $(ls $V/kettenhemd/*.glb | xargs -n1 basename | sed 's/\.glb$//'); do
             f=godot/daten/held_$m.bin
-            [ -f "$f" ] && [ -x bl/bin/python ] || { echo "KETTENHEMD $m: ohne Kaufmodell bleibt der Held, wie er ist"; continue; }
+            [ -f "$f" ] || { echo "KETTENHEMD $m: ohne Kaufmodell kein Held, nichts zu tun"; continue; }
             cp $f $RUNNER_TEMP/held_$m.vorher
             HELD=$f AUS=$RUNNER_TEMP/kappe_$m.glb MODELL=$m bl/bin/python -I $V/kettenhemd_kappe.py > kappe_$m.log 2>&1 || { tail -30 kappe_$m.log; exit 1; }
             grep "^KETTENHEMD" kappe_$m.log | cut -c1-300
