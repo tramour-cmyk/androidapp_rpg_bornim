@@ -75,7 +75,12 @@
   "wrap_flutter_mul": 0.45,
   "splat_flutter_mul": 0.25,
   "render_prio_radial": 1,
-  "render_prio_sheet": 2
+  "render_prio_sheet": 2,
+  "seed_mod": 997,
+  "seed_step": 0.031,
+  "proj_seed_offset": 0.0,
+  "wrap_seed_offset": 1.7,
+  "splat_seed_offset": 3.1
  },
  "shader_faden": {
   "fbm_scale": 4.0,
@@ -85,7 +90,12 @@
   "normal_strength": 0.14,
   "vib_freq": 26.0,
   "alpha_max": 0.99,
-  "render_prio": 3
+  "render_prio": 3,
+  "proj_seed_offset": 0.4,
+  "wrap_seed_offset": 0.8,
+  "loop_seed_offset": 1.3,
+  "splat_seed_offset": 2.4,
+  "tether_seed_offset": 4.2
  },
  "shader_staub": {
   "noise_scale": 2.2,
@@ -161,7 +171,16 @@
   "proj_schweif_wobble_x_m": 0.035,
   "proj_schweif_hang_y_m": 0.04,
   "proj_schweif_wobble_y_m": 0.025,
-  "proj_rand_unruhe_2_mul": 0.55
+  "proj_rand_unruhe_2_mul": 0.55,
+  "proj_schicht_lv": 0.5,
+  "proj_quer_lv_step": 0.27,
+  "proj_schweif_lv_step": 0.19,
+  "proj_schweif_wobble_x_freq": 5.0,
+  "proj_schweif_wobble_y_freq": 4.2,
+  "proj_unruhe_1_welle": 3.0,
+  "proj_unruhe_1_phase_mul": 5.1,
+  "proj_unruhe_2_welle": 5.0,
+  "proj_unruhe_2_phase_mul": 3.7
  },
  "zugfaden": {
   "segs": 14,
@@ -191,7 +210,8 @@
   "faecher_hoch_off_m": 0.03,
   "neben_durchhang_extra": 0.28,
   "boden_unterhang_m": 0.01,
-  "miss_ziel_y_off_m": 0.03
+  "miss_ziel_y_off_m": 0.03,
+  "lv_step": 0.31
  },
  "fessel": {
   "knochen_l_huefte": ["thigh_l", "LeftUpLeg", "hipL"],
@@ -278,7 +298,14 @@
   "stadium_t_wackel": 0.022,
   "manschette_achsen_dt": 0.25,
   "ribbon_breite_basis": 0.88,
-  "ribbon_breite_var": 0.24
+  "ribbon_breite_var": 0.24,
+  "kreuz_lv_step": 0.14,
+  "boden_anker_lv_step": 0.23,
+  "manschette_lv_mul": 0.4,
+  "stadium_t_wackel_welle": 2.0,
+  "stadium_wackel_welle": 3.0,
+  "ribbon_breite_welle": 7.0,
+  "ribbon_breite_lv_phase": 11.0
  },
  "bodenklatsch": {
   "y_off_m": 0.024,
@@ -346,7 +373,18 @@
   "r_mitte_min_m": 0.04,
   "buckel_pow": 1.4,
   "buckel_basis_anteil": 0.65,
-  "buckel_rand_anteil": 0.35
+  "buckel_rand_anteil": 0.35,
+  "faeden_wobble_freq": 9.0,
+  "faeden_quer_lv_step": 0.17,
+  "unruhe_1_welle": 3.0,
+  "unruhe_1_phase": 0.7,
+  "unruhe_2_welle": 5.0,
+  "unruhe_2_phase": 1.2,
+  "unruhe_3_welle": 7.0,
+  "r_rand_welle": 2.0,
+  "r_rand_phase": 1.4,
+  "buckel_rand_welle": 4.0,
+  "buckel_rand_phase": 0.5
  },
  "staub": {
   "count": 28,

@@ -1776,6 +1776,8 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 	var z: float = m.dice.randf()
 	if tun == "Z_FUNKEN" and m.gegner_ohne_rettung and t.side == "FOES":     # Testmenü „Rettung nie“ wie alt (Mars._brs_zauber)
 		z = 0.0
+	if z >= chance and m.glueck_nimmt(f, chance):     # Glückskind
+		z = m.dice.randf()
 	var info := ["BRS", int(floor(z * 100.0)) + 1, 0, roundi(chance * 100.0), z < chance, 0, false, false]
 	m.casting = null
 	if z >= chance:
@@ -2229,7 +2231,9 @@ func brechen(g, zeile := "", von: Variant = null) -> bool:
 	var p: Dictionary = g.gl.get("plan", {})
 	if not _brechbar(p):
 		return false
-	var name: Array = (m.I_GATHER if String(p.art) in HEILUNG else m.I_HEAVY).name
+	var echt := p.duplicate()     # der Name, den die Ansage trägt (Netz werfen, Anspringen …); bei einer Täuschung der des wahren Schlags
+	echt.zeigt_gross = p.gross
+	var name: Array = _absicht(echt, bool(g.gl.get("kraft", false)), String(g.monster.id)).name
 	p.gross = false
 	p.zeigt_gross = false
 	p.art = "gebrochen"

@@ -102,13 +102,25 @@ func gutschreiben(ende: String, s: Dictionary, h: Dictionary) -> Array:
 	ev.append_array(BrsFertigkeit.nach_sieg(s, h, namen, gegner_hoechst))
 	return ev
 
-## Die kurze Notiz nach dem Kampf: je gestiegene Fertigkeit „Bogen ↑ 12“, in der Reihenfolge des Steigens
+## Zum ersten Mal geübt (DESIGN-BRS.md 3); Mehrzahl und Englisch stehen in keiner Quelle, Vorschlag
+const NEU := {"de": "Neue Fertigkeit: ", "en": "New skill: "}
+const NEUE := {"de": "Neue Fertigkeiten: ", "en": "New skills: "}
+
+## Die kurze Notiz nach dem Kampf: je gestiegene Fertigkeit „Bogen ↑ 12“, in der Reihenfolge des Steigens; danach einmal
+## „Neue Fertigkeit: Schleichen“, mehrere mit Komma (der erste Kampf bringt bis zu drei), ohne Wert wie in der Quelle.
+## Ein Name aus zwei Wörtern bricht nicht um („Leichte Rüstung“, geschütztes Leerzeichen)
 static func notiz(ev: Array) -> String:
 	var hoch := {}
+	var neu := []
 	var folge := []
 	for e in ev:
-		if str(e["art"]) != "auf": continue
 		var f := str(e["fert"])
-		if not folge.has(f): folge.append(f)
-		hoch[f] = int(e["wert"])
-	return "  ·  ".join(folge.map(func(f): return "%s ↑ %d" % [ErschaffungBrs.fert_name(f), hoch[f]]))
+		if str(e["art"]) == "neu":
+			if not neu.has(f): neu.append(f)
+		elif str(e["art"]) == "auf":
+			if not folge.has(f): folge.append(f)
+			hoch[f] = int(e["wert"])
+	var fert := func(f: String) -> String: return ErschaffungBrs.fert_name(f).replace(" ", "\u00a0")
+	var teile := folge.filter(func(f): return not neu.has(f)).map(func(f): return "%s ↑ %d" % [fert.call(f), hoch[f]])
+	if not neu.is_empty(): teile.append(Sprache.t(NEU if neu.size() == 1 else NEUE) + ", ".join(neu.map(fert)))
+	return "  ·  ".join(teile)

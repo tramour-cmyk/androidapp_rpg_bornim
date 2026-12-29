@@ -149,6 +149,7 @@ func _lauf() -> void:
 	pruefe(Auftraege.erledigt(z, Auftraege.von("ring")) and z.anzahl(Auftraege.RING) == 0, "Gwenna nimmt den Ring: %s" % [t_g.slice(0, 2)])
 	# (7) Aldrics Ring: Lage Kapitelende, Aldric ansprechen
 	await tat(func(): await spiel.lage_herstellen({"station": "Kapitelende"}))
+	pruefe(not Herde.beachten_nicht, "Monster beachten wieder: „ruhig“ gilt nur für seine Lage")
 	await lies()
 	pruefe(spiel.karte.id == "elder", "bei Aldric in seinem Haus: " + spiel.karte.id)
 	if true:

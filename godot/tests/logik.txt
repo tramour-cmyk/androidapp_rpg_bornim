@@ -242,6 +242,7 @@ vor_treffer_typ
 kampf_lesbar
 angebot_gilt
 aussicht_angriff
+glueckskind
 vorschau_schild_frei
 freier_schirm
 freier_schirm_ablauf

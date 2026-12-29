@@ -56534,7 +56534,8 @@
      "wille": 1,
      "kraft": -1
     },
-    "merkmal": "Glückskind"
+    "merkmal": "Glückskind",
+    "neue_wuerfe_je_kampf": 1
    },
    "Orkblütiger": {
     "plus": {
@@ -56544,7 +56545,7 @@
     },
     "merkmal": "Letzter Atemzug"
    },
-   "_voelker": "E 72: Mensch +1 frei und eine Startfertigkeit mehr (Wandelbar); sonst je +1, +1, -1 und ein Merkmal"
+   "_voelker": "E 72: Mensch +1 frei und eine Startfertigkeit mehr (Wandelbar); sonst je +1, +1, -1 und ein Merkmal. neue_wuerfe_je_kampf (Glückskind, Chef 29.12.2026, 08:54): so viele Fehlschläge des Helden je Kampf werden neu gewürfelt, der erste zuerst, das zweite Ergebnis gilt; Angriff, Zauber, Kampfhandlung und Antwort zählen, volle Deckung nicht"
   },
   "fertigkeiten": {
    "Waffen": [
@@ -56627,7 +56628,6 @@
   ],
   "_verborgen": "461c: Bergbau zeigt sich erst ab Kapitel 2; die übrigen nicht wählbaren stehen bei der Erschaffung matt da (984.1, Fund t278.38)",
   "ohne_wirkung": [
-   "Hügelvolk",
    "Schlösser knacken",
    "Fallen entschärfen",
    "Illusion",
@@ -56640,7 +56640,7 @@
    "Schneidern",
    "Runenkunde"
   ],
-  "_ohne_wirkung": "Release-Plan Block C (Chef 28.12.2026, 15:29: grau und nicht wählbar, bis es wirkt, siehe „nicht_waehlbar“): was in Kapitel 1 nichts bewirkt und in der Erschaffung den Satz [954.1.spaeter] trägt; vorher im Code (erschaffung_brs.gd OHNE_WIRKUNG). Am Code belegt 24.12.: keine Stelle liest den Wert dieser Fertigkeiten, Illusion und Beschwörung haben keinen Zauber. Aus der alten Liste entfallen, weil sie wirken: Überreden (Probe bei Pim), Einschüchtern (Späher verjagen), Heilkunde (Verband), Spähen (Gegner lesen). Neu: Bergbau. 28.12.: Wurfwaffen entfallen, es gibt Wurfmesser (Chef 28.12., 15:46). Schleichen wirkt seit dem 28.12. (welt „schleichen“)"
+  "_ohne_wirkung": "Release-Plan Block C (Chef 28.12.2026, 15:29: grau und nicht wählbar, bis es wirkt, siehe „nicht_waehlbar“): was in Kapitel 1 nichts bewirkt und in der Erschaffung den Satz [954.1.spaeter] trägt; vorher im Code (erschaffung_brs.gd OHNE_WIRKUNG). Am Code belegt 24.12.: keine Stelle liest den Wert dieser Fertigkeiten, Illusion und Beschwörung haben keinen Zauber. Aus der alten Liste entfallen, weil sie wirken: Überreden (Probe bei Pim), Einschüchtern (Späher verjagen), Heilkunde (Verband), Spähen (Gegner lesen). Neu: Bergbau. 28.12.: Wurfwaffen entfallen, es gibt Wurfmesser (Chef 28.12., 15:46). Schleichen wirkt seit dem 28.12. (welt „schleichen“), das Hügelvolk seit dem 29.12. (voelker „neue_wuerfe_je_kampf“)"
  },
  "absichten": {
   "_quelle": "1049 (Sokrates 12.11.): was jede Art im MARS ansagt, als Tabelle statt Zweigen in mars.gd _pick_intent; je Eintrag [Absicht, Anzahl im Los, Bedingung]; gewuerfelt nur bei mehr als einer Absicht; Stand gleich dem Code vor 1049 (Test absicht_1049); Namen neuer Absichten von Homer (1057)",
@@ -57411,8 +57411,11 @@
   "_last_stoff": "Sammelgut und Nahrung (nicht anlegbar) nach Katalog material, gilt auch fuer kuenftiges; Abweichung nur mit Spalte last im Gegenstandskatalog"
  },
  "anzeige": {
-  "_quelle": "Anzeige am Handy, keine Spielregel. schrift_hoechstens: bis zu dieser Schriftgroesse des Handys (Einstellungen, Anzeige) waechst die Schrift des Spiels mit, darueber bleibt sie stehen (Chef im Chat 28.12.: Ja, Deckel ist bei 1,3-fach; davor: man kann jetzt nicht fuer jeden eine Sonderregel einbauen). Gelesen an einer Stelle: skripte/stil.gd schrift_vom_handy",
-  "schrift_hoechstens": 1.3
+  "_quelle": "Anzeige am Handy, keine Spielregel. schrift_hoechstens: bis zu dieser Schriftgroesse des Handys (Einstellungen, Anzeige) waechst die Schrift des Spiels mit, darueber bleibt sie stehen (Chef im Chat 28.12.: Ja, Deckel ist bei 1,3-fach; davor: man kann jetzt nicht fuer jeden eine Sonderregel einbauen). Gelesen an einer Stelle: skripte/stil.gd schrift_vom_handy. meldung_ms, meldung_lang_ms: so lange steht die kurze Meldung oben auf der Karte, in einer Zeile wie bisher, umgebrochen laenger (Bello 29.12., 10:29); meldung_abstand_dp: so weit unter der Kopfleiste, die mit der Schrift waechst (Bello 29.12., 10:40; bei Schrift 1,0 wie bisher 72 dp unter dem Rand); skripte/steuerung.gd kurz",
+  "schrift_hoechstens": 1.3,
+  "meldung_ms": 1800,
+  "meldung_lang_ms": 3000,
+  "meldung_abstand_dp": 8.917
  },
  "schwierigkeit": {
   "_quelle": "39 Schwierigkeit (Vorgang 39.1, Chef 16.10.: '39.1 A, Build nach 38', drei Stufen; Chef 25.12. im Chat: Leicht 0,8, Schwer 'Faktor 1,2 fuer alle'; Chef 27.12.: 'Das ist schon entschieden.'). Je Stufe: gegner_leben und gegner_schaden als Faktor auf Leben und Schaden jedes Gegners, wenn er fuer den Kampf gebaut wird (brs.gd nach_schwierigkeit ueber brs_kampf.gd gegner); ziel_sofort_gold: das Ziel eines angenommenen Aushangs steht gleich auf der Karte (kartenreiter.gd). Nicht betroffen: Ring, Erfahrung, Beute, Tempo der Bewegungen, Goldverlust, Verschleiss. Die Wahl gilt je Held (zustand.gd schwierigkeit), ohne Wahl gilt voreinstellung; der Kampf nimmt die Stufe beim Aufruf, Umstellen wirkt ab dem naechsten Kampf",
