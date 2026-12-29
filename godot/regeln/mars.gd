@@ -393,7 +393,7 @@ class Fighter:
 	func zweite() -> bool:
 		return drawn and second != null
 
-	## Vorschlag Schild bei Zweitwaffe: der Schild zählt, solange die geführte Waffe nicht zweihändig ist, so wie die Figur ihn am Arm
+	## Schild bei Zweitwaffe (Chef 29.12., 12:49): der Schild zählt, solange die geführte Waffe nicht zweihändig ist, so wie die Figur ihn am Arm
 	## zeigt (figur.gd _schild). Ob der Held einen Schild trägt, sagt b.schild
 	func schild_in_hand() -> bool:
 		var w = weapon()
