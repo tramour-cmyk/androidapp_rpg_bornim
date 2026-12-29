@@ -183,7 +183,7 @@ def kappe(arm, legs, becken, schenkel, bone_names):
     if schritt:
         bmesh.ops.smooth_vert(bm, verts=schritt, factor=0.20, use_axis_x=True, use_axis_y=True, use_axis_z=True)
 
-    # beide Knieränder 20 cm entlang der Wade in den Stiefel
+    # beide Knieränder zweimal stiefel_m entlang der Wade in den Stiefel
     bm.edges.ensure_lookup_table()
     knie_l = [e for e in bm.edges if e.is_boundary and all(v.co.z < W['knie_z'] and v.co.x > 0.0 for v in e.verts)]
     knie_r = [e for e in bm.edges if e.is_boundary and all(v.co.z < W['knie_z'] and v.co.x < 0.0 for v in e.verts)]
@@ -196,13 +196,13 @@ def kappe(arm, legs, becken, schenkel, bone_names):
         r1 = bmesh.ops.extrude_edge_only(bm, edges=kanten)
         e1 = [g for g in r1["geom"] if isinstance(g, bmesh.types.BMEdge)]
         for nv in [g for g in r1["geom"] if isinstance(g, bmesh.types.BMVert)]:
-            nv.co = nv.co + richtung * 0.10
+            nv.co = nv.co + richtung * W['stiefel_m']
             nv.co.x = cx + (nv.co.x - cx) * 0.94
             nv.co.y = (WADE_Y + 0.011) + (nv.co.y - (WADE_Y + 0.011)) * 0.94
             nv[marke] = seite
         r2 = bmesh.ops.extrude_edge_only(bm, edges=e1)
         for nv in [g for g in r2["geom"] if isinstance(g, bmesh.types.BMVert)]:
-            nv.co = nv.co + richtung * 0.10
+            nv.co = nv.co + richtung * W['stiefel_m']
             nv.co.x = cx + (nv.co.x - cx) * 0.88
             nv.co.y = (WADE_Y + 0.022) + (nv.co.y - (WADE_Y + 0.022)) * 0.88
             nv[marke] = seite
