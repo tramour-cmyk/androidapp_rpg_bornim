@@ -635,7 +635,7 @@ jobs:
           auftrag wald "$PY tools/blender348/kampfort_wald.py"
           for o in waldrand teich baum felsen steinkreis; do auftrag wald-$o "SPOT=$o $PY tools/blender348/kampfort_wald.py"; done   # 493 Kampforte im Wald wie alt
           # 507 Kampforte der Höhle wie alt; nacheinander in einem Auftrag: jeder Ort nimmt die Bilder, die der vorige in tex abgelegt hat
-          auftrag hoehle "for o in eingang gang halle teich lager; do SPOT=\$o $PY tools/blender348/kampfort_hoehle.py; done"
+          auftrag hoehle "for o in eingang gang halle teich feuer lager; do SPOT=\$o $PY tools/blender348/kampfort_hoehle.py; done"
           if [ -n "${KAUF:-}" ] && [ -d "$KAUF" ]; then
             auftrag kaufgrimm "ART=dire_wolf KAUF=$KAUF timeout 1200 $PY tools/blender348/kaufwolf.py"
             auftrag kaufwolf "KAUF=$KAUF timeout 1200 $PY tools/blender348/kaufwolf.py"
@@ -662,6 +662,7 @@ jobs:
           cp $OUT/kampfort-wald.glb $D/kampfort-wald.bin; cp $OUT/wald-maske.png $D/wald-maske.bild
           for o in waldrand teich baum felsen steinkreis; do cp $OUT/kampfort-wald-$o.glb $D/kampfort-wald-$o.bin; cp $OUT/wald-maske-$o.png $D/wald-maske-$o.bild; done
           for o in eingang gang halle teich lager; do cp $OUT/kampfort-hoehle-$o.glb $D/kampfort-hoehle-$o.bin; cp $OUT/hoehle-info-$o.json $D/; done   # 507
+          cp $OUT/kampfort-hoehle-feuer.glb $D/kampfort-hoehle-feuer.bin   # Feuerstelle für Halle und Eingang (hoehlenlicht.json)
           for w in dagger shortsword longsword quarterstaff shield round_shield scimitar handaxe scimitar-rost handaxe-rost dagger-rost dagger-kobold round_shield-grob shortbow longbow staff-schamane spear-rost wand staff; do cp $OUT/$w.glb $D/$w.bin; done
           for k in leder kappe helm; do cp $OUT/goblin-$k.glb $D/goblin-$k.bin; done; cp $OUT/goblin-info.json $D/
           for k in kapuze kappe fell; do cp $OUT/goblin_archer-$k.glb $D/goblin_archer-$k.bin; done; cp $OUT/goblin_archer-info.json $D/
@@ -940,6 +941,7 @@ jobs:
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/kamera_eigen_zug.gd 2>&1 | grep -E "KAMERAEIGEN|SCRIPT ERROR"   # Kampfkamera im eigenen Zug (Chef 25.12., 10:21): Kern-Rahmung gegen daten/kampfkamera.json „eigen“, wer draußen sein darf, Obergrenze, Gegenprobe ohne Kern
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/kamera_v3_bedienung.gd 2>&1 | grep -E "KAMERABEDIENUNG|SCRIPT ERROR"   # Kampfkamera v3: Kneifen und Tipp auf die Randmarke ändern das Bild (Auftrag Bello 28.12.), Gegenprobe ohne Fahrt
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/kamera_nah.gd 2>&1 | grep -E "KAMERANAH|SCRIPT ERROR"   # Kampfkamera nah (Chef 28.12., 14:20 und Daumen 454514315): im engen Haufen bleibt der Angriff so nah wie der eigene Zug
+          set -o pipefail; timeout 180 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/lager_kamera_grenze.gd 2>&1 | grep -E "LAGERKAMERA|SCRIPT ERROR"   # Lager Krogg Kamera-Grenze (±85 Grad auch bei Automatik, Fokus, Zuschlägen, Akzent und Atmen; andere Orte unverändert)
           set -o pipefail; timeout 600 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/randmarke_ansagen.gd 2>&1 | grep -E "RANDMARKE|^  [A-Z]|SCRIPT ERROR"   # Kampfkamera im eigenen Zug: je Figur außerhalb des Bilds genau eine Marke am Rand, keine zwei Ansagen oder Marken überdecken sich (Gegenprobe RANDMARKE_GEGENPROBE=1)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/eingebung_840.gd 2>&1 | grep -E "EINGEBUNG840|Kampf|SCRIPT ERROR"   # 840 Eingebung Wolfssprung einmal je Spielstand
           set -o pipefail; timeout 180 ~/godot/godot --headless --path . -s res://tests/ring_785.gd 2>&1 | grep -E "RING785|^\(|SCRIPT ERROR"   # 785.12 Ring erklärt (219T), Urteil in Farbe, „Gut“ bei Fehlschlag, Antwort der Klasse
