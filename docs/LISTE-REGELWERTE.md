@@ -2913,6 +2913,16 @@ Gelesen in: `regeln/brs_held.gd`
 | volk_gewinn | 1,1 | 1,05 | 1,05 | 0,7 |  |  |
 | statur |  |  |  |  | 0,95 | 1,05 |
 
+### welt.verfolgen
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `aufgeben_ms` | 1600 | – | – |
+| `ans_feuer_ms` | 10000 | – | – |
+| `laut_pegel` | 0,8 | – | – |
+
+- **liesmich:** A, Vorschlag (Chef 29.12.: Tiere drehten einfach um, fuer den Spieler nicht nachvollziehbar), Abnahme offen: entkommt der Held, bleibt das Tier aufgeben_ms stehen, sieht ihm nach und gibt mit laut_pegel seinen Ruhelaut (leiser mit der Entfernung), dann geht es heim. Steht der Held an einem Schutzort, an dem ihn jemand abschirmt (Garrick, Morwen), folgt es hoechstens ans_feuer_ms bis an den Rand des Kreises und wird dort abgewehrt
+
 ## zustaende
 
 - **Herkunft der Zahlen:** 870.6 (Zu 870.6 von Tom 11.11., 02:13; Sokrates 20:05): was im Kampf noch in Wuerfeln der alten Fassung rechnete (Gift, Brand, Blutung, Schwaechung, Saettigung, Sammeln des Schamanen, Untotenzaehigkeit) nach dem BRS, ohne Massstab der alten Trefferpunkte. Alle Zahlen A, bis 444 sie misst (dann Chef)

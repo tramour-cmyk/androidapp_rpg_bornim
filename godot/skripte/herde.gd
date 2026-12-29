@@ -188,15 +188,17 @@ func schritt(dt: float) -> void:
 	var am_schutz := sicher(h)
 	var hp: Vector3 = spiel.held.position
 	var getroffen := _gefolge(dt, hp)
-	if getroffen != null and not aus:     # der Held läuft in einen Begleiter: er läuft in das Rudel
+	var bewacht := am_schutz.has("text")     # dort schirmt ihn jemand ab (Garrick, Morwen): wer ihn jagt, kommt nur bis an den Rand
+	if getroffen != null and not aus and not (bewacht and getroffen.jagt):     # der Held läuft in einen Begleiter: er läuft in das Rudel
 		greife_an(getroffen)
 		return
 	for s in liste.duplicate():
 		if s.gang != null or not s.jagt and not s.flieht: _zuegle(s, dt)
+		if jetzt < s.schaut_bis: _sieht_nach(s, hp)
 		s.zeichne(jetzt, dt, hp)     # 1007: hp fuer den Ruhelaut
 		var ahnt := _horche(s, dt, hp, am_schutz.is_empty())     # Schleichen: true, solange er den Helden nicht bemerkt hat
 		# Held laeuft in ein Monster (Game.move: roamerAt): er greift an, von hinten zuerst; ein Lauerer in seinem Versteck auch
-		if s.position.distance_to(hp) < 0.8 and (s.gang != null or jetzt >= s.bewegt_ms + s.schritt_ms / 2):
+		if s.position.distance_to(hp) < 0.8 and not (bewacht and s.jagt) and (s.gang != null or jetzt >= s.bewegt_ms + s.schritt_ms / 2):
 			_los(s, eroeffnung(s))
 			return
 		# 744: im Gang die Kachel nachziehen; bemerkt ein Jaeger den Helden (oder meidet ihn), endet der Gang weich auf der naechsten Kachel
@@ -225,14 +227,18 @@ func schritt(dt: float) -> void:
 			s.auf(jetzt)
 			_auf(s, h, true, 360)
 		elif s.jagt:
+			if not bewacht: s.folgt_bis = 0
+			elif not ruhig and _ans_feuer(s, am_schutz, h): continue
 			if not am_schutz.is_empty() or ruhig or dist > 7 or vom_heim > 9:
 				s.jagt = false
 				s.heimweg = true
+				s.folgt_bis = 0
 				if not am_schutz.is_empty() and dist <= 7:
-					if am_schutz.has("text"): gemeldet.emit(Sprache.t(am_schutz["text"]))
+					if bewacht: gemeldet.emit(Sprache.t(am_schutz["text"]))
 					abgewehrt.emit(am_schutz, s.position)
-					s.naechst_ms = jetzt + 1100     # haelt kurz inne, waehrend die Fackel aus dem Feuer kommt, dann weicht es
-				else: s.naechst_ms = jetzt + 600
+					_gib_auf(s, 1100, hp, dist)     # haelt kurz inne, waehrend die Fackel aus dem Feuer kommt, dann weicht es
+				elif ruhig: s.naechst_ms = jetzt + 600
+				else: _gib_auf(s, int(BrsHeld.welt()["verfolgen"]["aufgeben_ms"]), hp, dist)
 			elif dist == 1:
 				# daneben: Angriff; von hinten ist es ein Ueberfall
 				var hb := _held_blick()
@@ -241,7 +247,7 @@ func schritt(dt: float) -> void:
 				_los(s, "AMBUSHED" if hinten else "NORMAL")
 				return
 			else:
-				_auf(s, h, false, 560 if s.art == "zombie" else 380)
+				_auf(s, h, false, _jagd_ms(s))
 		elif not ruhig and not angst and s.temper() != "WANDERER" and sieht and not s.heimweg:
 			s.jagt = true
 			if spiel.held.schleicht and not Schleichen.wachsam(s.art): bemerkt.emit(s)
@@ -270,6 +276,64 @@ func schritt(dt: float) -> void:
 		else:
 			_streife(s)
 		_merke(s)
+
+func _jagd_ms(s: Streuner) -> int: return 560 if s.art == "zombie" else 380
+
+## Die Jagd ist vorbei, und der Spieler sieht es (Chef 29.12.): es bleibt stehen, sieht dem Helden mit seinem Rudel nach und gibt Laut
+func _gib_auf(s: Streuner, ms: int, hp: Vector3, dist: int) -> void:
+	s.naechst_ms = jetzt + ms
+	s.schaut_bis = s.naechst_ms
+	_sieht_nach(s, hp)
+	spiel.klang("ruhelaut", [s.art, float(BrsHeld.welt()["verfolgen"]["laut_pegel"]) * _gehoert(dist)])
+
+func _sieht_nach(s: Streuner, hp: Vector3) -> void:
+	var zu := hp - s.position
+	s.blick = Gang.RICHTUNGEN[Gang.richtung_nr(atan2(zu.x, zu.z))]
+	for b in s.gefolge:
+		var z := hp - b.position
+		b.blick = Gang.RICHTUNGEN[Gang.richtung_nr(atan2(z.x, z.z))]
+		b.ruhe_ms = s.schaut_bis     # bis dahin keine Ruhebewegung, kein anderer Blick
+		b.sitzt = false
+
+## Der Held steht im Schutzkreis z: ein Schritt weiter an dessen Rand. false: es ist da, kommt nicht hin, oder die Zeit ist um
+func _ans_feuer(s: Streuner, z: Dictionary, h: Vector2i) -> bool:
+	if s.folgt_bis == 0:
+		s.folgt_bis = jetzt + int(BrsHeld.welt()["verfolgen"]["ans_feuer_ms"])
+		s.folgt_weg = _weg_ans_feuer(s, z, h)
+	if jetzt >= s.folgt_bis or s.folgt_weg.is_empty(): return false
+	if not frei(s.folgt_weg[0], s):     # da steht jetzt jemand: außen herum
+		s.folgt_weg = _weg_ans_feuer(s, z, h)
+		if s.folgt_weg.is_empty(): return false
+	_geh(s, s.folgt_weg.pop_front() - s.kachel, _jagd_ms(s))
+	s.naechst_ms = s.bewegt_ms + s.schritt_ms + 40
+	return true
+
+## der kürzeste freie Weg an den Rand des Kreises, dort möglichst nah am Helden; ohne die Kachel, auf der es steht. Leer: es ist da oder
+## kommt nicht hin
+func _weg_ans_feuer(s: Streuner, z: Dictionary, h: Vector2i) -> Array[Vector2i]:
+	var woher := {s.kachel: s.kachel}
+	var reihe: Array[Vector2i] = [s.kachel]
+	var schritte := {s.kachel: 0}
+	var ziel := s.kachel
+	var best := 1 << 30
+	var hoechstens := int(BrsHeld.welt()["verfolgen"]["ans_feuer_ms"]) / _jagd_ms(s)
+	while not reihe.is_empty():
+		var p: Vector2i = reihe.pop_front()
+		var n: int = schritte[p]
+		if n >= mini(best, hoechstens): break
+		if absi(p.x - int(z["x"])) + absi(p.y - int(z["y"])) == int(z["radius"]) + 1:
+			var wert := n + absi(p.x - h.x) + absi(p.y - h.y)
+			if wert < best: best = wert; ziel = p
+		for d: Vector2i in [Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0)]:
+			if schritte.has(p + d) or not frei(p + d, s): continue
+			schritte[p + d] = n + 1
+			woher[p + d] = p
+			reihe.append(p + d)
+	var w: Array[Vector2i] = []
+	while ziel != s.kachel:
+		w.push_front(ziel)
+		ziel = woher[ziel]
+	return w
 
 ## Schleichen (schleichen.gd): sieht s oder einer seiner Begleiter den geduckten Helden, bleibt es stehen, wendet sich hin, und das Herz
 ## schlaegt; nach und nach wird daraus Gewissheit. true: er schleicht und ist (noch) nicht bemerkt; Bosse sind wachsam. Wer nicht jagt
