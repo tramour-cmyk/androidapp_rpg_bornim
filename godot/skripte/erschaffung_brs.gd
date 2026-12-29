@@ -78,14 +78,14 @@ const SPAETER := {"de": "In diesem Kapitel wirkt das noch nicht.", "en": "This h
 const ERKLAER := {
 	"wert": {   # [954.1.wert.…]
 		"kraft": {"de": "Mehr Schaden mit Nahkampfwaffen und Fäusten, außer mit Dolchen.", "en": "More damage with melee weapons and fists, except daggers."},
-		"gewandtheit": {"de": "Mehr Schaden mit Dolchen und Bögen, öfter kritisch mit Nahkampfwaffen und Fäusten außer Dolchen; dazu Ausweichen und ob du entkommst.",
-			"en": "More damage with daggers and bows, more critical hits with melee weapons and fists except daggers; also dodging and whether you get away."},
+		"gewandtheit": {"de": "Mehr Schaden mit Dolchen, Bögen und Wurfwaffen, öfter kritisch mit Nahkampfwaffen und Fäusten außer Dolchen; dazu Ausweichen und ob du entkommst.",
+			"en": "More damage with daggers, bows and throwing weapons, more critical hits with melee weapons and fists except daggers; also dodging and whether you get away."},
 		"zaehigkeit": {"de": "Mehr Leben und Ausdauer; Gift, Betäubung und Blendung wehrst du leichter ab.", "en": "More life and stamina; you resist poison, stunning and blinding more easily."},
 		"verstand": {"de": "Mehr Schaden mit Kampfmagie.", "en": "More damage with Battle Magic."},
 		"wille": {"de": "Mehr Mana und Ausdauer, stärkere Heilmagie und öfter kritische Treffer mit Kampfmagie.",
 			"en": "More mana and stamina, stronger Healing Magic and more critical hits with Battle Magic."},
-		"wahrnehmung": {"de": "Du triffst besser mit Fernwaffen, öfter kritisch mit Dolchen, Bögen und Armbrüsten, gerätst seltener in einen Hinterhalt und findest mehr Kräuter.",
-			"en": "You hit better at range and land more critical hits with daggers, bows and crossbows; you fall into ambushes less often and find more herbs."},
+		"wahrnehmung": {"de": "Du triffst besser mit Fernwaffen, öfter kritisch mit Dolchen, Bögen, Armbrüsten und Wurfwaffen, gerätst seltener in einen Hinterhalt und findest mehr Kräuter.",
+			"en": "You hit better at range and land more critical hits with daggers, bows, crossbows and throwing weapons; you fall into ambushes less often and find more herbs."},
 	},
 	"volk": {   # [954.1.volk.…]
 		"Mensch": {"de": "Wandelbar: ein freier Punkt, wohin du willst, und eine Fertigkeit mehr zum Start.", "en": "Adaptable: one free point wherever you like, and one extra skill at the start."},
@@ -154,7 +154,7 @@ const ERKLAER := {
 		"Heilkunde": {"de": "Wunden verbinden; wer sich darauf versteht, holt aus einem Verband mehr heraus.", "en": "Bind wounds; the more you know of it, the more a bandage mends."},
 	},
 }
-# ohne Wirkung im Spiel (STORY-BRS-ERSCHAFFUNG.md „Mit Wirkung im Umzugszweig … Ohne“; Glückskind nur im alten klassisch.gd). 1017 (Homer 1015):
+# ohne Wirkung im Spiel (STORY-BRS-ERSCHAFFUNG.md „Mit Wirkung im Umzugszweig … Ohne“; Glückskind wirkt seit 29.12., mars.gd glueck_nimmt). 1017 (Homer 1015):
 # Verstand wirkt (Evokationsschaden) und steht nicht mehr hier; der Satz zum Wissen kommt erst mit 960 (kennt_schwaechen im Spiel)
 ## Release-Plan Block C: die Liste steht in den Daten (werte.json „erschaffung“ „ohne_wirkung“), am Code belegt 24.12.
 static func ohne_wirkung() -> Array: return BrsHeld.e().get("ohne_wirkung", [])

@@ -195,6 +195,7 @@ const ST_STUNNED := ["{0} ist betäubt und kann nicht handeln!", "{0} is stunned
 const ST_ENDS := ["{0} ist nicht mehr {1}.", "{0} is no longer {1}."]
 const ST_SHRUGS := ["{0} widersteht der Wirkung!", "{0} resists the effect!"]
 const ST_STEADFAST := ["{0} bleibt standhaft!", "{0} stands firm!"]
+const GLUECKSKIND := ["Glück gehabt! Neuer Wurf!", "Lucky! Reroll!"]     # [870.14.glueckskind]
 const ST_DWARF := ["Steinblut: {0} widersteht dem Gift!", "Stoneblood: {0} resists the poison!"]     # [870.14.steinblut]
 const ST_SHAKES := ["{0} schüttelt die Betäubung ab!", "{0} shrugs off the stun!"]
 const MSG296_DAMAGE := ["{0} Schaden.", "{0} damage."]
@@ -310,6 +311,7 @@ class Fighter:
 	var initiative := 0
 	var second = null
 	var drawn := false
+	var zweite_benutzt := false     # 3.5: hat mit der Zweitwaffe geschlagen (Abnutzung.zweite_benutzt)
 	var cover_from: Array = []
 	var auto := false
 	var taken_since_announce := 0
@@ -390,6 +392,17 @@ class Fighter:
 	## (edles und schlichtes Langschwert) sind dem Inhalt nach gleich und galten sonst beide als Hauptwaffe
 	func zweite() -> bool:
 		return drawn and second != null
+
+	## Wurfwaffen (Chef 28.12., 15:46): [geworfen] je Hauptwaffe und zweiter Waffe in diesem Kampf; der Spielstand kennt nur das
+	## Bündel, darum sind nach Sieg, Flucht und Niederlage alle wieder da. wuerfe: wie viele die Waffe in der Hand noch hat, -1: keine Wurfwaffe
+	var geworfen := [0, 0]
+	var wechsel_sagen := false
+
+	func wuerfe() -> int:
+		return wuerfe_von(weapon(), zweite())
+
+	func wuerfe_von(w: Variant, als_zweite: bool) -> int:
+		return maxi(0, int(w.wuerfe) - int(geworfen[int(als_zweite)])) if w != null and w.has("wuerfe") else -1
 
 	func ranged() -> bool:
 		var w = weapon()
@@ -797,6 +810,27 @@ func _volk(f: Fighter) -> String:
 	return String(VOLK_ALT.get(String(f.hero.get("race", "")), ""))
 
 
+## Glückskind des Hügelvolks (werte.json „voelker“ „neue_wuerfe_je_kampf“; Chef 29.12., 08:54): so viele Fehlschläge hat der Held in
+## diesem Kampf schon neu gewürfelt. Wie „relentless_used“ nur im Kampf: gespeichert wird mitten im Kampf nichts davon
+var glueck_genutzt := {}
+
+
+## Der Wurf von [f] ging mit [chance] fehl: ob er neu würfelt, nur der Held. Verbraucht das Glück und sagt es vor dem Schlag; den
+## ersten Wurf zeigt das Bild nicht, darum gibt es nur eine Bewegung
+func glueck_nimmt(f: Fighter, chance: float) -> bool:
+	if chance <= 0.0 or f != lead():     # volle Deckung: da hilft kein neuer Wurf
+		return false
+	var genutzt := int(glueck_genutzt.get(f.id, 0))
+	if genutzt >= int(BrsKampf.w()["erschaffung"]["voelker"].get(_volk(f), {}).get("neue_wuerfe_je_kampf", 0)):
+		return false
+	glueck_genutzt[f.id] = genutzt + 1
+	var zauber: Variant = casting     # die Zeile trägt den Zauber nicht, sonst zeigte ihn das Bild schon hier
+	casting = null
+	_say(GLUECKSKIND[lang], f.id)
+	casting = zauber
+	return true
+
+
 static func ziel_von(s: String) -> String:
 	return HANDLUNG_ZIEL.get(s, ZAUBER_ZIEL.get(s, ""))
 
@@ -1000,6 +1034,8 @@ func blocked(f: Fighter, s: String):
 		return X.MSG72_NOREST
 	if s == "Z_WUND" and wund_rest(f) <= 0:     # 1292 A
 		return X.MSG72_NOBATTLE
+	if s == "H_ZWEI" and f.wuerfe() >= 0 and f.wuerfe() < int(_hw(s).get("wuerfe", 2)):     # zu wenige Messer für zwei Würfe
+		return X.MSG72_NOBATTLE
 	if aim_at(f, s).is_empty():
 		return X.MSG72_NOTARGET
 	return null
@@ -1093,6 +1129,7 @@ func drink_helps(item: String, t: Fighter) -> bool:
 
 # 72.13: heal a friend below half, else a cantrip, else the weapon.
 func _auto_order(f: Fighter) -> Array:
+	leere_ablegen(f)
 	if kerbe and gk != null:     # 930.6: Vorschlag der Bedienung (DESIGN-GLUT.md 7.1, 7.6)
 		return ["KERBE", gk.vorschlag(f)]
 	var friend = null
@@ -1292,6 +1329,10 @@ func act(o: Array, react: Callable = Callable()) -> Array:
 	var f := current()
 	assert(f.side == "PARTY" and f.standing())
 	chosen = true
+	leere_ablegen(f)
+	if f.wechsel_sagen:
+		f.wechsel_sagen = false
+		_say(fmt(X.MSG72_DRAWS, lang, [f.name(lang), f.weapon()[["de", "en"][lang]]]), f.id)
 	if kerbe and o[0] == "drink":     # 1266 (Regel 10): Trank aus der Tasche, der Zug geht weiter (kerbe.gd trank_vorweg)
 		gk.trank_vorweg(f, String(o[1]), by_id(String(o[2])) if o.size() > 2 and o[2] != null else f)
 		return _take_log()
@@ -1837,6 +1878,27 @@ func from_back(f: Fighter) -> bool:
 ## Battle.fedBonus: +1, wenn der Held satt in den Kampf ging (nur der Held, nicht der Söldner)
 func _fed(f: Fighter) -> int:
 	return 1 if fed and f == lead() else 0
+
+
+## Wurfwaffen: ist die letzte geworfen, greift [f] zu Beginn seines nächsten Zugs zur anderen Waffe, ohne sie zu den Fäusten; das
+## ist kein Waffenwechsel des Spielers (kostet nichts, kerbe.gd „gewechselt“ bleibt). Erst dann und nicht gleich beim Wurf: die Regeln
+## rechnen dem Bild voraus, das Bild fragt beim letzten Wurf noch nach der Waffe (figur.gd ranged). Mehrfach aufrufbar: das Bedienfeld
+## fragt vor der Wahl (kampf_ui.gd), act vor jedem Befehl; act sagt den Wechsel an
+func leere_ablegen(f: Fighter) -> void:
+	if f == null or f.hero == null:
+		return
+	while f.wuerfe() == 0:
+		if f.zweite():
+			f.second = null
+			f.drawn = false
+		else:
+			f.hero = f.hero.duplicate()
+			f.hero.main = {"id": "", "de": "", "en": "", "ranged": false, "reach": false, "two": false, "type": "BLUDGEONING"}
+			f.b = f.b.duplicate()
+			f.b.waffe = "Faustkampf"
+			f.b.waffe_faktor = 1.0     # Güte und Zustand der Messer gelten nicht für die Fäuste
+			f.drawn = f.second != null
+		f.wechsel_sagen = f.weapon() != null
 
 
 func _draw(f: Fighter) -> void:
@@ -3344,22 +3406,31 @@ func _brs_waffe(f: Fighter, t: Fighter, advantage: bool, cover: bool, with_weapo
 	var gruppe := BrsKampf.waffe_held(f.b, wsheet, zweite)     # 870.2: Haupt- aus dem Kampfblatt
 	var wd: Dictionary = W["waffen"].get(gruppe, W["waffen"]["Faustkampf"])
 	var gw = wd.get("grundwert")
-	var grund := float(wd["schaden"]) * (1.0 if zweite else float(f.b.get("waffe_faktor", 1.0))) + (float(f.b.werte.get(gw, 0)) if gw != null else 0.0)     # 870.6: Güte
+	var grund := float(wd["schaden"]) * BrsKampf.faktor_held(f.b, zweite) + (float(f.b.werte.get(gw, 0)) if gw != null else 0.0)     # 870.6: Güte
+	if f.wuerfe() > 0:
+		f.geworfen[int(zweite)] += 1
 	var bonus := waffe_bonus(f, mode, wd, mod)
 	f.naechster = 0.0
+	f.zweite_benutzt = f.zweite_benutzt or zweite     # 3.5: dann nutzt sie ab
 	f.geschlagen = true
 	grund *= float(mod.get("schaden", 1.0)) * berserker_faktor(f)     # 2.3c: Berserkertrank
-	var e := BrsKampf.schlag(dice, float(f.b.fert.get(gruppe, 0)), float(t.b.abwehr), grund, float(int(f.b.stufe) - int(t.b.stufe)),
-			float(t.b.ruestung) * float(mod.get("ruestung", 1.0)), bonus + groesse_bonus(f, t), BrsKampf.krit_prozent(f.b.werte, gruppe, float(f.b.fert.get(gruppe, 0)))
-			+ float(f.b.get("zusatz", {}).get("krit", 0)))     # 870.6: kritisch der Zusatzeigenschaften
-	e = _deckung_schlag(f, t, e)
-	if held_immer_krit and f == lead() and e.treffer and not e.kritisch:     # Testmenü „Kritisch“
-		e.kritisch = true
-		e.schaden = float(BrsKampf.Brs.runde(float(e.schaden) * float(k["kritisch_faktor"])))
-	var hit: bool = e.treffer
-	var flattert: bool = hit and flattert_vor(t, wsheet) and dice.chance(FLUTTER)
-	if flattert:
-		hit = false
+	var e := {}
+	var hit := false
+	var flattert := false
+	while true:     # ein zweites Mal nur mit Glückskind
+		e = BrsKampf.schlag(dice, float(f.b.fert.get(gruppe, 0)), float(t.b.abwehr), grund, float(int(f.b.stufe) - int(t.b.stufe)),
+				float(t.b.ruestung) * float(mod.get("ruestung", 1.0)), bonus + groesse_bonus(f, t), BrsKampf.krit_prozent(f.b.werte, gruppe, float(f.b.fert.get(gruppe, 0)))
+				+ float(f.b.get("zusatz", {}).get("krit", 0)))     # 870.6: kritisch der Zusatzeigenschaften
+		e = _deckung_schlag(f, t, e)
+		if held_immer_krit and f == lead() and e.treffer and not e.kritisch:     # Testmenü „Kritisch“
+			e.kritisch = true
+			e.schaden = float(BrsKampf.Brs.runde(float(e.schaden) * float(k["kritisch_faktor"])))
+		hit = e.treffer
+		flattert = hit and flattert_vor(t, wsheet) and dice.chance(FLUTTER)
+		if flattert:
+			hit = false
+		if hit or not glueck_nimmt(f, float(e.chance)):
+			break
 	var info := ["BRS", e.wurf, 0, e.chance, hit, mode, cover and from_back(f), e.kritisch]
 	if flattert:
 		_say(fmt(MSG535_FLUTTERS, lang, [t.name(lang)]), f.id, t.id, 0, info)
@@ -3405,7 +3476,7 @@ func _brs_zauber(f: Fighter, t: Fighter, z: Dictionary) -> void:
 				float(int(f.b.stufe) - int(t.b.stufe)), float(t.b.ruestung), zauber_bonus(f, mode) + groesse_bonus(f, t),
 				BrsKampf.krit_prozent(f.b.werte, schule, fert))     # 952 D
 		e = _deckung_schlag(f, t, e)
-		if e.treffer or not (gegner_ohne_rettung and t.side == "FOES"):
+		if e.treffer or not (gegner_ohne_rettung and t.side == "FOES" or glueck_nimmt(f, float(e.chance))):
 			break
 	var info := ["BRS", e.wurf, 0, e.chance, e.treffer, mode, false, bool(e.kritisch)]
 	if not e.treffer:
