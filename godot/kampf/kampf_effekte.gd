@@ -67,8 +67,8 @@ static func nebel(eltern: Node3D, hoch := 1.0, dichte := 0.55, lagen := NEBEL_LA
 	eltern.add_child(mi)
 	return mi
 
-## Lichtschacht mit Staub an `wo` (örtlich zu `eltern`), `gross` skaliert den Schacht; ohne das Punktlicht des Effekts
-static func staub(eltern: Node3D, wo: Vector3, gross := 1.0) -> Node3D:
+## Lichtschacht mit Staub an `wo` (örtlich zu `eltern`), `gross` skaliert den Schacht, `tag` 0 bis 1 Licht und Menge des Staubs; ohne das Punktlicht des Effekts
+static func staub(eltern: Node3D, wo: Vector3, gross := 1.0, tag := 1.0) -> Node3D:
 	if not da_staub():
 		return null
 	var fx := (load(STAUB) as PackedScene).instantiate() as Node3D
@@ -80,8 +80,10 @@ static func staub(eltern: Node3D, wo: Vector3, gross := 1.0) -> Node3D:
 	var schacht := fx.get_node_or_null("Shaft") as MeshInstance3D
 	if schacht and schacht.material_override is ShaderMaterial:
 		var sm := (schacht.material_override as ShaderMaterial).duplicate() as ShaderMaterial
-		sm.set_shader_parameter("emission_energy", 0.14)     # Effekt 0,22: im Tageslicht der Lichtung sonst ein heller Zylinder
+		sm.set_shader_parameter("emission_energy", 0.14 * tag)     # Effekt 0,22: im Tageslicht der Lichtung sonst ein heller Zylinder
 		schacht.material_override = sm
+	if tag < 1.0:
+		for p: GPUParticles3D in fx.find_children("*", "GPUParticles3D", true, false): p.amount_ratio *= tag
 	fx.position = wo
 	fx.scale = Vector3.ONE * gross
 	eltern.add_child(fx)
