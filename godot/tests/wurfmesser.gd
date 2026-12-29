@@ -88,6 +88,7 @@ func _lauf() -> void:
 	_danach(zahl)
 	_zustand(zahl)
 	_fertigkeit()
+	_karte()
 	await _im_kampfort(zahl)
 	await _defekt_im_kampfort()
 	print("WURFMESSER %d Fehler" % fehler)
@@ -349,3 +350,28 @@ func _fertigkeit() -> void:
 	pruefe(not GRUPPE in ErschaffungBrs.ohne_wirkung(), "ohne „Wirkt erst später“")
 	var hb := FileAccess.get_file_as_string("res://daten/texte.json")
 	pruefe(hb.contains("Erst später auf deiner Reise wirken: ") and not hb.contains("Reise wirken: Wurfwaffen") and not hb.contains("on your journey: Throwing"), "das Handbuch nennt sie nicht mehr unter „erst später“")
+
+
+## Karte des Stücks (Laden, Tasche, Ausrüstung): Würfe je Kampf aus der Grundform gleich unter dem Grundwert, nur an der Wurfwaffe
+func _karte() -> void:
+	var bh := BrsHeld.fuer_spiel("Thora", "Mensch", "Jägerkind", func() -> int: return 1)
+	var n := int(Beute.grundform(MESSER)["wuerfe"])
+	for f: Array in [["de", "Würfe: %d je Kampf" % n, "Schaden mit ", "Würfe"], ["en", "Throws: %d per battle" % n, "Damage with ", "Throws"]]:
+		Sprache.setze(String(f[0]))
+		for karte: Callable in [Menue.stueck_zeilen_von, Menue.stueck_zeilen_b]:
+			var t := _zeilen(karte.call(bh, _stueck(MESSER)))
+			var i := t.find(String(f[1]))
+			pruefe(i > 0 and t[i - 1].begins_with(String(f[2])), "%s (%s): „%s“ unter dem Grundwert (%s)" % [karte.get_method(), f[0], f[1], t])
+			for base: String in ["longsword", "shortbow"]:
+				var o := _zeilen(karte.call(bh, _stueck(base)))
+				pruefe(not o.is_empty() and not " ".join(o).contains(String(f[3])), "%s (%s): %s ohne Würfe" % [karte.get_method(), f[0], base])
+	Sprache.setze("de")
+
+
+func _zeilen(karte: Array) -> PackedStringArray:
+	var aus: PackedStringArray = []
+	for c: Node in karte:
+		if c is Label: aus.append((c as Label).text.replace("\u00a0", " "))
+		for l: Label in c.find_children("*", "Label", true, false): aus.append(l.text.replace("\u00a0", " "))
+		c.free()
+	return aus
