@@ -272,12 +272,12 @@ def stoff_hinueber(q, qi, z):
                     if 'source' in t:
                         b = copy.deepcopy(q.j['images'][t['source']])
                         b['bufferView'] = z.sicht(q.bv[b['bufferView']])
-                        z.j['images'].append(b)
+                        z.j.setdefault('images', []).append(b)
                         t['source'] = len(z.j['images']) - 1
                     if 'sampler' in t:
                         z.j.setdefault('samplers', []).append(copy.deepcopy(q.j['samplers'][t['sampler']]))
                         t['sampler'] = len(z.j['samplers']) - 1
-                    z.j['textures'].append(t)
+                    z.j.setdefault('textures', []).append(t)
                     v['index'] = len(z.j['textures']) - 1
                 bilder(v)
     bilder(m)

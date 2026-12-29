@@ -5,12 +5,15 @@
 # build_wache_w_step23.py Stufe 2 für die Frau; vom Chef am Bild angenommen), hier eine Fassung für beide, die Zahlen je Modell
 # in kettenhemd.json. Ausgabe: nur Kleid_LEGS als eigene Datei, eingesetzt von kettenhemd.py. Die Farbe kommt aus einem Fleck im Bild
 # des Modells (uv_fleck, je Modell gemessen und hier geprüft).
-#   HELD=<held_WACHE_W.glb> AUS=<kappe.glb> MODELL=WACHE_W bl/bin/python -I kettenhemd_kappe.py   (oder blender -b -P …)
+#   HELD=<held_WACHE_W.glb> AUS=<kappe.glb> MODELL=WACHE_W [BILD=<Held des Menschen, für Volksmodelle>] bl/bin/python -I kettenhemd_kappe.py
+#   (oder blender -b -P …)
 import bpy
 import bmesh
 import json
 import math
 import os
+import sys
+import tempfile
 import numpy as np
 from mathutils import Vector
 from mathutils.kdtree import KDTree
@@ -55,9 +58,28 @@ def fleck(img):
     return [round(float(c), 4) for c in mu]
 
 
+def bild_vom_menschen():
+    """Volksmodelle tragen die Bilder der Kleidung nicht selbst (held-klassen.json „bilder_von“): das Bild der Hose aus dem Modell
+    des Menschen (BILD), nur um den Fleck zu prüfen"""
+    pfad = os.environ.get('BILD', '')
+    if not pfad:
+        return None
+    sys.path.insert(0, HIER)
+    import kettenhemd
+    g = kettenhemd.Glb(pfad)
+    netz = g.j['meshes'][g.j['nodes'][g.knoten('Kleid_LEGS')]['mesh']]
+    stoff = g.j['materials'][netz['primitives'][0]['material']]
+    bild = g.j['images'][g.j['textures'][stoff['pbrMetallicRoughness']['baseColorTexture']['index']]['source']]
+    ziel = os.path.join(tempfile.mkdtemp(), 'bild.png')
+    open(ziel, 'wb').write(g.bv[bild['bufferView']])
+    return bpy.data.images.load(ziel)
+
+
 def kappe(arm, legs, becken, schenkel, bone_names):
     stoff = legs.data.materials[0]
     img = next((n.image for n in stoff.node_tree.nodes if n.type == "TEX_IMAGE" and n.image is not None), None)
+    if img is None:
+        img = bild_vom_menschen()
     assert img is not None, "Kleid_LEGS ohne Bild"
     farbe = fleck(img)
 
