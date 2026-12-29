@@ -41,11 +41,13 @@ func _lauf() -> void:
 	var sheet_wm := {"id": "throwing_knife", "ranged": true, "two": false, "wuerfe": 3}
 	var f_wm := Mars.Fighter.new()
 	f_wm.id = "h"
-	f_wm.sheet = {"main": sheet_wm, "second": null}
+	f_wm.hero = {"main": sheet_wm}
+	f_wm.second = null
 	f_wm.drawn = false
 	var f_bow := Mars.Fighter.new()
 	f_bow.id = "b"
-	f_bow.sheet = {"main": {"id": "shortbow", "ranged": true, "two": true}, "second": null}
+	f_bow.hero = {"main": {"id": "shortbow", "ranged": true, "two": true}}
+	f_bow.second = null
 	f_bow.drawn = false
 	var f_foe := Mars.Fighter.new()
 	f_foe.id = "g0"
@@ -53,7 +55,8 @@ func _lauf() -> void:
 	pruefe(ko._fx_of(e, f_bow, f_foe, true) == "ARROW", "_fx_of liefert weiter ARROW für Bogen")
 	var f_wm_2 := Mars.Fighter.new()
 	f_wm_2.id = "h2"
-	f_wm_2.sheet = {"main": {"id": "shortbow", "ranged": true, "two": true}, "second": sheet_wm}
+	f_wm_2.hero = {"main": {"id": "shortbow", "ranged": true, "two": true}}
+	f_wm_2.second = sheet_wm
 	f_wm_2.drawn = true
 	pruefe(ko._fx_of(e, f_wm_2, f_foe, true) == "THROWING_KNIFE", "_fx_of liefert THROWING_KNIFE für Zweitwaffe")
 	ko.free()
@@ -62,8 +65,8 @@ func _lauf() -> void:
 	var fig := Figur.new()
 	var f_h := Mars.Fighter.new()
 	f_h.id = "hero"
-	f_h.sheet = {"main": sheet_wm, "second": {"id": "throwing_knife", "ranged": true, "two": false, "wuerfe": 3}}
-	f_h.hero = {"kleid": {"MAIN_HAND": {"base": "throwing_knife", "unique": "throwing_knife_magpies"}}}
+	f_h.hero = {"main": sheet_wm, "kleid": {"MAIN_HAND": {"base": "throwing_knife", "unique": "throwing_knife_magpies"}}}
+	f_h.second = {"id": "throwing_knife", "ranged": true, "two": false, "wuerfe": 3}
 	f_h.drawn = false
 	fig.fighter = f_h
 	fig.gezogen = false
@@ -82,7 +85,7 @@ func _lauf() -> void:
 	pruefe(fig._wuerfe_rest_bild() == 0, "Nach 3. Wurf ist Rest == 0")
 	pruefe(fig._waffe_id() == "", "Nach 3. Wurf ist _waffe_id() leer (leere Hand)")
 	# unique: false (bool, wie aufruf.gd:185 für nicht-einzigartige Stücke liefert) darf nie zu "false" werden
-	f_h.hero = {"kleid": {"MAIN_HAND": {"base": "throwing_knife", "unique": false}}}
+	f_h.hero = {"main": sheet_wm, "kleid": {"MAIN_HAND": {"base": "throwing_knife", "unique": false}}}
 	fig._wurf_gespielt_je["haupt"] = 0
 	pruefe(fig.wurfmesser_modell_id() == "throwing_knife", "unique: false (bool) -> Grundform throwing_knife (kein 'false')")
 	fig.free()
@@ -94,6 +97,7 @@ func _lauf() -> void:
 		fx.starten(Vector3(0, 1.5, 0), Vector3(3, 1.1, 0), "throwing_knife", art, null, 1.0)
 		pruefe(fx.get_phase() == "flug", "WurfmesserFx (%s) startet in 'flug'" % art)
 		if art == "treffer":
+			pruefe(fx._modell.basis.determinant() > 0.0, "Flug-Basis rechtshändig (det=%.2f > 0, keine invertierten Flächen)" % fx._modell.basis.determinant())
 			fx._setze_flug_pose(0.25 / fx._umdrehungen, Vector3(0.5, 1.5, 0))
 			var tip_dir := fx._modell.basis.y.normalized()
 			pruefe(tip_dir.y < -0.5, "Vorwärts-Salto kippt Spitze bei Vierteldrehung nach unten (y=%.2f)" % tip_dir.y)

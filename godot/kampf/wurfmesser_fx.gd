@@ -185,6 +185,7 @@ func _baue_spur() -> void:
 	_spur_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_spur_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_spur_mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+	_spur_mat.vertex_color_use_as_albedo = true
 	_spur_mat.roughness = 1.0
 	_spur_mat.metallic = 0.0
 	_spur_mat.metallic_specular = 0.0
@@ -212,9 +213,10 @@ func _setze_flug_pose(u: float, _pos: Vector3) -> void:
 		rechts = Vector3.RIGHT
 	rechts = rechts.normalized()
 	var hoch := rechts.cross(tang).normalized()
-	# Basis bei Winkel 0: +Y zeigt entlang tang (Spitze voraus), +X nach hoch (Schneide), +Z nach rechts (flache Seite)
-	var basis_grund := Basis(hoch, tang, rechts)
-	# Vorwärts-Salto um lokale Z-Achse (+Z = rechts): positiver Winkel kippt +Y (Spitze) über vorn nach unten
+	# Rechtshändige Basis (det = +1, keine invertierte Rückseiten-Ausblendung!):
+	# +X = hoch, +Y = tang (Spitze voraus), +Z = -rechts (links, flache Seite)
+	var basis_grund := Basis(hoch, tang, -rechts)
+	# Vorwärts-Salto: positiver Winkel um lokale +Z-Achse kippt +Y (Spitze) über vorn nach -X (unten)
 	var dreh_rad := TAU * _umdrehungen * u
 	# Endwinkel glatt auf 0 mod TAU (Spitze voraus in tang)
 	var spin := Basis(Vector3.BACK, dreh_rad)
@@ -236,20 +238,30 @@ func _aktualisiere_spur(neu_pos: Vector3) -> void:
 	var hex := String(_cfg.get("spur_farbe_elstern", "e2e6ee")) if _ist_elstern else String(_cfg.get("spur_farbe", "c8c2b8"))
 	var base_c := Color(hex)
 	_spur_im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	var cam := get_viewport().get_camera_3d() if get_viewport() != null else null
 	var n := _spur_verlauf.size()
 	for i in n:
 		var frac := float(i) / float(n - 1)
 		var p := _spur_verlauf[i]
 		var q: Vector3 = _spur_verlauf[mini(i + 1, n - 1)] - _spur_verlauf[maxi(i - 1, 0)]
-		var up_v := q.cross(Vector3.RIGHT)
-		if up_v.length() < 0.001:
-			up_v = Vector3.UP
+		var qn := q.normalized() if q.length() > 0.0001 else _dir
+		var up_v := Vector3.ZERO
+		if cam != null:
+			var to_cam := (cam.global_position - p).normalized()
+			up_v = qn.cross(to_cam)
+		if up_v.length() < 0.01:
+			up_v = Vector3.UP - qn * qn.dot(Vector3.UP)
+		if up_v.length() < 0.01:
+			up_v = Vector3.RIGHT
 		else:
 			up_v = up_v.normalized()
-		var w := breite_max * frac * 0.5
-		var c := Color(base_c, alpha_max * frac * frac)
+		var nrm := qn.cross(up_v).normalized()
+		var w := breite_max * maxf(0.18, frac) * 0.5
+		var c := Color(base_c, alpha_max * (0.20 + 0.80 * frac * frac))
+		_spur_im.surface_set_normal(nrm)
 		_spur_im.surface_set_color(c)
 		_spur_im.surface_add_vertex(p + up_v * w)
+		_spur_im.surface_set_normal(nrm)
 		_spur_im.surface_set_color(c)
 		_spur_im.surface_add_vertex(p - up_v * w)
 	_spur_im.surface_end()
@@ -277,7 +289,7 @@ func _spawne_funken(pos: Vector3, normal_dir: Vector3) -> void:
 	for i in n:
 		var mi := MeshInstance3D.new()
 		var sm := BoxMesh.new()
-		sm.size = Vector3(0.018, 0.018, 0.018)
+		sm.size = Vector3(0.028, 0.028, 0.028)
 		mi.mesh = sm
 		var mat := StandardMaterial3D.new()
 		mat.albedo_color = base_c
@@ -346,7 +358,8 @@ func _aufprall() -> void:
 		rechts = Vector3.RIGHT
 	rechts = rechts.normalized()
 	var hoch := rechts.cross(st_dir).normalized()
-	_end_basis = Basis(hoch, st_dir, rechts).scaled(Vector3.ONE * _skala)
+	# Rechtshändige Basis (det = +1!) -> äußere Normalen & Flächen korrekt beleuchtet
+	_end_basis = Basis(hoch, st_dir, -rechts).scaled(Vector3.ONE * _skala)
 	_modell.basis = _end_basis
 	var spitze_y := float(_cfg.get("spitze_y_m", 0.305))
 	global_position = _ziel - st_dir * (spitze_y * _skala - tiefe)
@@ -356,6 +369,7 @@ func _aufprall() -> void:
 	_ziel_tot = false
 	_phase = "steckt"
 	_t = 0.0
+	print("WURFMESSER_IMPACT art=%s model=%s pos=%s" % [("fehl" if _ist_boden else ("treffer" if _ist_treffer else "deckung")), ("elstern" if _ist_elstern else "std"), str(global_position)])
 
 
 func _setze_alpha(a: float) -> void:
