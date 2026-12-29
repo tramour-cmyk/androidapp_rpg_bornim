@@ -18,6 +18,7 @@ FAELLE = [
     ('Skriptfehler, Test endet mit 0', 'fehler', LOG + SAUBER + FEHLER + FEHLER + 'echo gut', 1,
      ['ROT fehler', '2-mal SCRIPT ERROR: Trying to assign value', 'res://skripte/probe.gd:91', 'LOGIK 0 gut, 1 rot']),
     ('Protokoll fehlt', 'ohne', 'echo gut', 1, ['ROT ohne', 'Protokoll fehlt', 'LOGIK 0 gut, 1 rot']),
+    ('Zeile startet Godot auf diesem Zweig nicht', 'aus', 'echo "PRUEFLISTE1020 aus (Teamzweig main, 1122)"', 0, ['LOGIK 1 gut, 0 rot']),
     ('meldet nur', 'meldet fehler', LOG + FEHLER + 'echo gut', 0, ['MELDET fehler', 'probe.gd:91', 'LOGIK 0 gut, 0 rot, 1 meldend rot']),
     ('Skriptfehler nur im ersten Lauf', 'erst', LOG + SAUBER + ERST % ('a', FEHLER) + 'echo gut', 1, ['ROT erst', 'probe.gd:91']),
     ('erster Lauf rot mit Skriptfehler, zweiter grün', 'erstrot', LOG + SAUBER + ERST % ('b', FEHLER + 'exit 1;') + 'echo gut', 1,

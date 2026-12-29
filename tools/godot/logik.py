@@ -69,13 +69,14 @@ def zeit(befehl):
     return max([ZEIT] + [int(x) for x in m])
 
 
-def skriptfehler(d, rc):
+def skriptfehler(d, rc, out):
     """Bello 29.12.: Godot endet auch nach einem Skriptfehler mit 0, und die Testzeilen filtern ihn oft weg. Er steht aber im Protokoll,
     das Godot je Lauf nach user://logs schreibt (project.godot, file_logging). Gibt je Stelle Anzahl, Meldung und Aufrufkette; leer
-    heißt sauber. Fehlt das Protokoll nach grünem Ende, ist das auch ein Befund, sonst würde die Prüfung unbemerkt blind."""
+    heißt sauber. Fehlt das Protokoll nach grünem Ende, ist das auch ein Befund, sonst würde die Prüfung unbemerkt blind;
+    außer die Zeile in godot.yml startet Godot auf diesem Zweig gar nicht und sagt das („aus (Teamzweig …)“, pruefliste_1020)."""
     protokolle = glob.glob(os.path.join(d, '**', 'logs', '*.log'), recursive=True)
     if not protokolle:
-        return ['Protokoll fehlt (user://logs): Skriptfehler nicht prüfbar'] if rc == 0 else []
+        return ['Protokoll fehlt (user://logs): Skriptfehler nicht prüfbar'] if rc == 0 and 'aus (Teamzweig' not in out else []
     funde = {}
     for p in protokolle:
         z = open(p, encoding='utf-8', errors='replace').read().splitlines()
@@ -111,7 +112,7 @@ def lauf(name, befehl, ablage):
         else:
             os.killpg(p.pid, signal.SIGKILL); out, _ = p.communicate()
         rc = 'Zeit'
-    befund = skriptfehler(d, rc)
+    befund = skriptfehler(d, rc, out)
     shutil.rmtree(d, ignore_errors=True)
     return name, 'Skriptfehler' if rc == 0 and befund else rc, time.time() - t, out, befund
 
