@@ -48,7 +48,7 @@ func _lauf() -> void:
 	var alle := " | ".join(texte(m))
 	print("Tasche: ", alle)
 	pruefe(alle.contains("zweihändig") or alle.containsn("zweih"), "Zweihänder als zweihändig erkennbar")
-	pruefe(not alle.contains("nicht tragbar"), "870.4: jeder darf alles tragen, kein „nicht tragbar“")
+	pruefe(not alle.contains("nicht tragbar") and not alle.contains("ab Stufe"), "870.4: jeder darf alles tragen, kein „nicht tragbar“, keine Stufensperre")
 	for h in r:
 		if not bool(h.get_meta("tragbar")): pruefe(int(h.get_meta("pfeil")) == 0, "kein ▲/▼ an nicht Tragbarem")
 	# Reihenfolge: Seltenheit, dann Platz (Kopf vor Ring, beide ungewoehnlich)
