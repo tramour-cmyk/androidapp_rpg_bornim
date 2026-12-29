@@ -9,6 +9,7 @@ const ModellSpeicher = preload("res://skripte/modellspeicher.gd")
 const REGEL := "res://regeln/wurf_held.json"
 const MESSER_STD := "throwing_knife"
 const MESSER_ELSTERN := "throwing_knife_magpies"
+const RUMPF_KNOCHEN: Array[String] = ["spine_03", "spine_02", "chest", "torso", "spine_01", "spine"]
 ## Testausgabe im Spiel standardmäßig aus (nur über Schalter oder WURFMESSER_DBG=1)
 static var debug_log := false
 static var _regel: Dictionary = {}
@@ -29,6 +30,8 @@ var _bogen_m := 0.0
 var _start := Vector3.ZERO
 var _ziel := Vector3.ZERO
 var _ziel_fig: Node3D = null
+var _ziel_sk: Skeleton3D = null
+var _ziel_bone_idx := -1
 var _ziel_lokal_xf := Transform3D.IDENTITY
 var _ziel_hat_bindung := false
 var _dir := Vector3.FORWARD
@@ -41,6 +44,10 @@ var _abprall_start := Vector3.ZERO
 var _abprall_vel := Vector3.ZERO
 var _abprall_basis := Basis.IDENTITY
 var _end_basis := Basis.IDENTITY
+var _st_dir := Vector3.FORWARD
+var _spitze_y := 0.0
+var _flug_end_grip := Vector3.ZERO
+var _end_grip := Vector3.ZERO
 var _steckt_s := 0.0
 var _fade_s := 0.0
 var _skala := 1.0
@@ -81,6 +88,86 @@ func _s(key: String) -> String:
 		push_error("wurf_held.json flug.%s fehlt" % key)
 		return ""
 	return String(_cfg[key])
+
+
+## Berechnet den exakten Einschlagpunkt an der Ziel-Oberfläche (Brust über treffpunkt_fern bzw.
+## Schild-Vorderseite in Wurfrichtung). Gemeinsame Quelle für kampfort.gd und Prüf-/Film-Skripte.
+static func berechne_ziel(raum: Node3D, start_p: Vector3, tf: Node3D, art: String, deckung_p: Vector3, abwehr_node: Node3D) -> Vector3:
+	var cfg := flug_daten()
+	if art == "deckung":
+		return deckung_p
+	if art == "abwehr" and abwehr_node != null and is_instance_valid(abwehr_node):
+		var sc: Vector3 = raum.to_local(abwehr_node.global_position)
+		var zum_werfer := Vector3(start_p.x - sc.x, 0.0, start_p.z - sc.z)
+		var off := float(cfg.get("abwehr_flaeche_m", 0.0))
+		if zum_werfer.length() > 0.01:
+			return sc + zum_werfer.normalized() * off
+		return sc
+	if art == "treffer" and tf != null and is_instance_valid(tf) and tf.has_method("treffpunkt_fern"):
+		# Horizontal auf Brusthöhe messen (nicht schräg von der erhobenen Wurfhand, sonst landet es am Kinn/Hals!)
+		var hoehe_t := maxf(0.5, float((tf.call("head") as Vector3).y) - tf.position.y) if tf.has_method("head") else 1.2
+		var brust_y := tf.position.y + hoehe_t * float(cfg.get("treff_hoehe_anteil", 0.64))
+		var von_w := raum.to_global(Vector3(start_p.x, brust_y, start_p.z))
+		var tp: Vector3 = tf.call("treffpunkt_fern", von_w)
+		if tp != Vector3.INF:
+			return raum.to_local(tp)
+	var hoehe := maxf(0.5, float((tf.call("head") as Vector3).y) - tf.position.y) if (tf != null and is_instance_valid(tf) and tf.has_method("head")) else 1.2
+	var base_p: Vector3 = (tf.position if (tf != null and is_instance_valid(tf)) else Vector3.ZERO) + Vector3.UP * (hoehe * float(cfg.get("treff_hoehe_anteil", 0.64)))
+	if art == "treffer":
+		var zum_w := Vector3(start_p.x - base_p.x, 0.0, start_p.z - base_p.z)
+		if zum_w.length() > 0.01:
+			return base_p + zum_w.normalized() * float(cfg.get("treff_radius_m", 0.0))
+	return base_p
+
+
+func _baue_messer_basis(achse_y: Vector3) -> Basis:
+	var a := achse_y.normalized()
+	var rechts := a.cross(Vector3.UP)
+	if rechts.length() < 0.001:
+		rechts = Vector3.RIGHT
+	rechts = rechts.normalized()
+	var hoch := rechts.cross(a).normalized()
+	# Rechtshändige Basis (det = +1!): +X = hoch, +Y = Spitze voraus, +Z = -rechts
+	return Basis(hoch, a, -rechts)
+
+
+func _finde_rumpf_knochen(fig: Node3D) -> void:
+	_ziel_sk = null
+	_ziel_bone_idx = -1
+	if fig == null or not is_instance_valid(fig):
+		return
+	var model_v: Variant = fig.get("model")
+	var such: Node = model_v as Node if model_v is Node else fig
+	var sks := such.find_children("*", "Skeleton3D", true, false)
+	if sks.is_empty():
+		return
+	var sk := sks[0] as Skeleton3D
+	if sk == null:
+		return
+	for bnm: String in RUMPF_KNOCHEN:
+		var bi := sk.find_bone(bnm)
+		if bi >= 0:
+			_ziel_sk = sk
+			_ziel_bone_idx = bi
+			return
+	for i: int in sk.get_bone_count():
+		var nl := sk.get_bone_name(i).to_lower()
+		if nl.contains("spine") or nl.contains("chest") or nl.contains("torso"):
+			_ziel_sk = sk
+			_ziel_bone_idx = i
+			return
+
+
+func _ziel_anker_xf() -> Transform3D:
+	if _ziel_sk != null and is_instance_valid(_ziel_sk) and _ziel_bone_idx >= 0:
+		return _ziel_sk.global_transform * _ziel_sk.get_bone_global_pose(_ziel_bone_idx)
+	return _ziel_fig.global_transform
+
+
+func get_tip_world() -> Vector3:
+	if _modell == null:
+		return global_position
+	return global_position + _modell.global_basis.y.normalized() * (_spitze_y * _skala)
 
 
 ## Startet ein fliegendes Wurfmesser im Raum des Kampforts.
@@ -129,6 +216,16 @@ func starten(
 	var u_je_m := _f("umdrehungen_je_m")
 	# Immer ganze Umdrehungen -> schlägt nahtlos mit der Spitze (+Y) voraus ein (kein 180°-Sprung)
 	_umdrehungen = clampf(roundf(dist * u_je_m), u_min, u_max)
+
+	# Spitze (+Y) soll exakt an der Oberfläche (_ziel) ankommen, nicht der Griff!
+	# Beim Abprall am Schild 0 m Eindringtiefe; beim Stecken sinkt die Klinge erst ab Einschlag leicht vorwärts ein.
+	_spitze_y = _f("spitze_y_elstern_m" if _ist_elstern else "spitze_y_m")
+	var ng := deg_to_rad(_f("boden_steckt_grad" if _ist_boden else "steckt_neig_grad"))
+	_st_dir = (_dir * cos(ng) + Vector3.DOWN * sin(ng)).normalized()
+	_end_basis = _baue_messer_basis(_st_dir).scaled(Vector3.ONE * _skala)
+	var einsink := 0.0 if _ist_abprall else _f("steckt_tiefe_m")
+	_flug_end_grip = _ziel - _st_dir * (_spitze_y * _skala)
+	_end_grip = _ziel - _st_dir * (_spitze_y * _skala - einsink)
 
 	_baue_modell(modell_id)
 	_baue_spur()
@@ -222,7 +319,8 @@ func _baue_spur() -> void:
 
 
 func _bahn_punkt(u: float) -> Vector3:
-	var p := _start.lerp(_ziel, u)
+	# Interpoliert den Griff bis _flug_end_grip, damit die Spitze bei u=1.0 exakt an _ziel ankommt (0 Durchfahren!).
+	var p := _start.lerp(_flug_end_grip, u)
 	p.y += 4.0 * _bogen_m * u * (1.0 - u)
 	return p
 
@@ -236,17 +334,14 @@ func _setze_flug_pose(u: float, _pos: Vector3) -> void:
 	if tang.length() < 0.0001:
 		tang = _dir
 	tang = tang.normalized()
-	var rechts := tang.cross(Vector3.UP)
-	if rechts.length() < 0.001:
-		rechts = Vector3.RIGHT
-	rechts = rechts.normalized()
-	var hoch := rechts.cross(tang).normalized()
-	# Rechtshändige Basis (det = +1, keine invertierte Rückseiten-Ausblendung!):
-	# +X = hoch, +Y = tang (Spitze voraus), +Z = -rechts (links, flache Seite)
-	var basis_grund := Basis(hoch, tang, -rechts)
+	var ab := _f("einschlag_ausricht_ab")
+	var blend := smoothstep(ab, 1.0, u)
+	var achse := tang.lerp(_st_dir, blend)
+	achse = achse.normalized() if achse.length() > 0.0001 else _st_dir
+	var basis_grund := _baue_messer_basis(achse)
 	# Vorwärts-Salto: positiver Winkel um lokale +Z-Achse kippt +Y (Spitze) über vorn nach -X (unten)
 	var dreh_rad := TAU * _umdrehungen * u
-	# Endwinkel glatt auf 0 mod TAU (Spitze voraus in tang)
+	# Endwinkel glatt auf 0 mod TAU (Spitze exakt in _st_dir, kein Winkelsprung am Einschlag)
 	var spin := Basis(Vector3.BACK, dreh_rad)
 	_modell.basis = (basis_grund * spin).scaled(Vector3.ONE * _skala)
 
@@ -375,42 +470,33 @@ func _update_funken(delta: float) -> void:
 
 func _aufprall() -> void:
 	_leere_spur()
-	var tiefe := _f("steckt_tiefe_m")
 	if _ist_abprall:
 		_spawne_funken(_ziel, -_dir)
 		_phase = "abprall"
 		_t = 0.0
-		_abprall_start = _ziel
+		# Spitze steht exakt auf der Schild-Vorderseite (_ziel), 0 mm Eindringtiefe, kein Sprung!
+		global_position = _flug_end_grip
+		_abprall_start = _flug_end_grip
+		_modell.basis = _end_basis
 		var side := Vector3(-_dir.z, 0.0, _dir.x).normalized()
 		_abprall_vel = -_dir * _f("abprall_weite_m") + side * _f("abprall_seite_m") + Vector3.UP * (_f("abprall_hoehe_m") * _f("abprall_vy_faktor"))
-		_abprall_basis = _modell.basis.orthonormalized()
+		_abprall_basis = _end_basis.orthonormalized()
 		return
 
 	_spawne_funken(_ziel, -_dir * _f("funken_normal_zurueck") + Vector3.UP * _f("funken_normal_hoch"))
-	# Messer steckt schräg mit der Spitze (+Y) voraus im Ziel / in der Deckung / im Boden
-	var st_dir := _dir
-	if _ist_boden:
-		var bg := deg_to_rad(_f("boden_steckt_grad"))
-		st_dir = (_dir * cos(bg) + Vector3.DOWN * sin(bg)).normalized()
-	else:
-		var ng := deg_to_rad(_f("steckt_neig_grad"))
-		st_dir = (_dir * cos(ng) + Vector3.DOWN * sin(ng)).normalized()
-	var rechts := st_dir.cross(Vector3.UP)
-	if rechts.length() < 0.001:
-		rechts = Vector3.RIGHT
-	rechts = rechts.normalized()
-	var hoch := rechts.cross(st_dir).normalized()
-	# Rechtshändige Basis (det = +1!) -> äußere Normalen & Flächen korrekt beleuchtet
-	_end_basis = Basis(hoch, st_dir, -rechts).scaled(Vector3.ONE * _skala)
+	# Messer steckt schräg mit der Spitze (+Y) voraus im Ziel / in der Deckung / im Boden (kein Rückwärtssprung!)
 	_modell.basis = _end_basis
-	var spitze_y := _f("spitze_y_m")
-	global_position = _ziel - st_dir * (spitze_y * _skala - tiefe)
+	global_position = _end_grip
 
 	_ziel_hat_bindung = false
+	_ziel_sk = null
+	_ziel_bone_idx = -1
 	if _ist_treffer and _ziel_fig != null and is_instance_valid(_ziel_fig):
-		if absf(_ziel_fig.global_transform.basis.determinant()) > 0.0001:
+		_finde_rumpf_knochen(_ziel_fig)
+		var anker_xf := _ziel_anker_xf()
+		if absf(anker_xf.basis.determinant()) > 0.0001:
 			var welt_xf := Transform3D(_modell.global_basis, global_position)
-			_ziel_lokal_xf = _ziel_fig.global_transform.affine_inverse() * welt_xf
+			_ziel_lokal_xf = anker_xf.affine_inverse() * welt_xf
 			_ziel_hat_bindung = true
 	_ziel_tot = false
 	_phase = "steckt"
@@ -468,7 +554,7 @@ func _process(delta: float) -> void:
 					_ziel_tot = true
 					_t = maxf(_t, _steckt_s)
 				if not _ziel_tot and _ziel_hat_bindung:
-					var neu_welt: Transform3D = _ziel_fig.global_transform * _ziel_lokal_xf
+					var neu_welt: Transform3D = _ziel_anker_xf() * _ziel_lokal_xf
 					global_position = neu_welt.origin
 					_modell.global_basis = neu_welt.basis
 			if _t > _steckt_s:

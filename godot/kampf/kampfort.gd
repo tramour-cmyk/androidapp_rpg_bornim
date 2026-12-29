@@ -3713,15 +3713,7 @@ func _start_wurfmesser_fx(actor: String, target: String, e: Dictionary, delay_ms
 			return
 		var hw: Variant = af.hand_welt("hand_r")
 		var start_p: Vector3 = to_local(hw) if hw != null else af.position + Vector3.UP * 1.45
-		var ziel_p: Vector3
-		var cfg: Dictionary = WurfmesserFx.flug_daten()
-		if art == "deckung":
-			ziel_p = deckung_p
-		elif art == "abwehr" and is_instance_valid(abwehr_node):
-			ziel_p = to_local(abwehr_node.global_position)
-		else:
-			var hoehe := maxf(0.5, tf.head().y - tf.position.y)
-			ziel_p = tf.position + Vector3.UP * (hoehe * float(cfg.get("treff_hoehe_anteil", 0.64)))
+		var ziel_p: Vector3 = WurfmesserFx.berechne_ziel(self, start_p, tf, art, deckung_p, abwehr_node)
 		var fx_node := WurfmesserFx.new()
 		fx_node.name = "WurfmesserFx"
 		add_child(fx_node)

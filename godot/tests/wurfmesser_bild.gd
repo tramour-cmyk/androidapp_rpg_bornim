@@ -35,8 +35,10 @@ func _lauf() -> void:
 	var flug_cfg: Dictionary = cfg.get("flug", {}) as Dictionary
 	pruefe(is_equal_approx(Zauber.duration("THROWING_KNIFE"), float(flug_cfg.get("dauer_ms", -1.0))), "Zauber.duration liest einzige Quelle wurf_held.json dauer_ms (%.1f ms)" % Zauber.duration("THROWING_KNIFE"))
 	pruefe(is_equal_approx(Zauber.arrives("THROWING_KNIFE"), WurfmesserFx.flug_dauer_ms()), "Zauber.arrives entspricht wurf_held.json dauer_ms (%.1f ms)" % Zauber.arrives("THROWING_KNIFE"))
-	for req_k: String in ["min_flug_s", "min_dist_m", "fehl_bogen_faktor", "tangente_du", "fade_min_s", "fade_alpha_schwelle", "abprall_min_dauer_s", "abprall_vy_faktor", "abprall_schwerkraft", "abprall_boden_y", "abprall_boden_daempfung", "abprall_fade_ab", "spur_breite_min_anteil", "spur_alpha_basis", "funken_dauer_min_faktor", "funken_dauer_max_faktor", "funken_groesse_m", "funken_roughness", "funken_normal_min", "funken_normal_max", "funken_normal_zurueck", "funken_normal_hoch", "funken_streu_xz", "funken_vy_min", "funken_vy_max", "funken_schwerkraft", "funken_alpha", "funken_skala_min", "matt_roughness_min", "fallback_groesse_m", "fallback_offset_y_m", "fallback_roughness", "fallback_farbe", "fallback_farbe_elstern"]:
+	for req_k: String in ["min_flug_s", "min_dist_m", "fehl_bogen_faktor", "treff_radius_m", "abwehr_flaeche_m", "spitze_y_elstern_m", "einschlag_ausricht_ab", "tangente_du", "fade_min_s", "fade_alpha_schwelle", "abprall_min_dauer_s", "abprall_vy_faktor", "abprall_schwerkraft", "abprall_boden_y", "abprall_boden_daempfung", "abprall_fade_ab", "spur_breite_min_anteil", "spur_alpha_basis", "funken_dauer_min_faktor", "funken_dauer_max_faktor", "funken_groesse_m", "funken_roughness", "funken_normal_min", "funken_normal_max", "funken_normal_zurueck", "funken_normal_hoch", "funken_streu_xz", "funken_vy_min", "funken_vy_max", "funken_schwerkraft", "funken_alpha", "funken_skala_min", "matt_roughness_min", "fallback_groesse_m", "fallback_offset_y_m", "fallback_roughness", "fallback_farbe", "fallback_farbe_elstern"]:
 		pruefe(flug_cfg.has(req_k), "wurf_held.json flug.%s vorhanden" % req_k)
+	pruefe(float(flug_cfg.get("skala", 0.0)) > 0.0 and float(flug_cfg.get("skala", 9.9)) <= 1.2, "Einheitliche Messergroesse skala=%.2f <= 1.2 (Hand=Flug=Ziel)" % float(flug_cfg.get("skala", 0.0)))
+	pruefe(cfg.has("nachschwung") and (cfg["nachschwung"] as Dictionary).has("hebung_grad"), "wurf_held.json nachschwung-Daempfung vorhanden")
 	pruefe(not WurfmesserFx.debug_log, "WurfmesserFx.debug_log standardmäßig aus")
 
 	# _fx_of Check (Wurfwaffe vs Bogen)
@@ -134,6 +136,51 @@ func _lauf() -> void:
 	pruefe(fx_rot._modell.global_basis.y.normalized().distance_to(soll_tip) < 0.005, "Ziel-Dreh-Test: Messerrichtung dreht mit (Abw=%.4f)" % fx_rot._modell.global_basis.y.normalized().distance_to(soll_tip))
 	fx_rot.queue_free()
 	ziel_dummy.queue_free()
+
+	# Einschlag-Geometrie (v4): Spitze durchdringt im Flug weder Körper noch Schild, kein Rückwärtssprung!
+	for art_p: String in ["treffer", "abwehr"]:
+		var fx_p := WurfmesserFx.new()
+		root.add_child(fx_p)
+		var st_p := Vector3(0.0, 1.5, 0.0)
+		var tg_p := Vector3(2.5, 0.9, 0.0)
+		fx_p.starten(st_p, tg_p, "throwing_knife", art_p, null, 1.0)
+		var dir_x := (tg_p - st_p)
+		dir_x.y = 0.0
+		dir_x = dir_x.normalized()
+		var max_ueber := -INF
+		for u_chk: float in [0.80, 0.88, 0.94, 0.98, 0.999]:
+			var gp := fx_p._bahn_punkt(u_chk)
+			fx_p.global_position = gp
+			fx_p._setze_flug_pose(u_chk, gp)
+			var ueber := (fx_p.get_tip_world() - tg_p).dot(dir_x)
+			max_ueber = maxf(max_ueber, ueber)
+		pruefe(max_ueber <= 0.002, "Flug-Spitze (%s) bleibt vor Zieloberflaeche (max_ueber=%.4f m)" % [art_p, max_ueber])
+		var vor_grip := fx_p.global_position
+		var vor_tip_y := fx_p._modell.global_basis.y.normalized()
+		fx_p._aufprall()
+		var sprung_vor := (fx_p.global_position - vor_grip).dot(dir_x)
+		var angle_diff := vor_tip_y.distance_to(fx_p._modell.global_basis.y.normalized())
+		if art_p == "abwehr":
+			pruefe(absf(sprung_vor) < 0.003, "Abprall-Einschlag: 0 m Sprung am Schild (dx=%.4f m)" % sprung_vor)
+			fx_p._process(1.0 / 30.0)
+			var nach1 := (fx_p.get_tip_world() - tg_p).dot(dir_x)
+			pruefe(nach1 <= 0.002, "Abprall t+1 bleibt vor Schildflaeche (ueber=%.4f m)" % nach1)
+		else:
+			pruefe(sprung_vor >= -0.002 and sprung_vor <= float(flug_cfg["steckt_tiefe_m"]) + 0.005, "Treffer-Einschlag: kein Rueckwaertssprung (dx=%.4f m)" % sprung_vor)
+			var steck_ueber := (fx_p.get_tip_world() - tg_p).dot(dir_x)
+			pruefe(steck_ueber <= float(flug_cfg["steckt_tiefe_m"]) + 0.005, "Treffer-Spitze ragt nicht hinten raus (ueber=%.4f m)" % steck_ueber)
+		pruefe(angle_diff < 0.03, "Einschlag-Ausrichtung (%s) ohne Winkelsprung (diff=%.4f)" % [art_p, angle_diff])
+		fx_p.queue_free()
+
+	# berechne_ziel nutzt Vorderseite (Schild-Abwehr & Fallback)
+	var raum := Node3D.new()
+	var sch_dummy := Node3D.new()
+	raum.add_child(sch_dummy)
+	root.add_child(raum)
+	sch_dummy.position = Vector3(2.5, 0.7, 0.0)
+	var zp_abw := WurfmesserFx.berechne_ziel(raum, Vector3(0.0, 1.5, 0.0), null, "abwehr", Vector3.INF, sch_dummy)
+	pruefe(zp_abw.distance_to(sch_dummy.position) <= float(flug_cfg["abwehr_flaeche_m"]) + 0.002 and zp_abw.x <= sch_dummy.position.x + 0.001, "berechne_ziel(abwehr) liegt auf Schild-Vorderseite (x=%.3f <= %.3f)" % [zp_abw.x, sch_dummy.position.x])
+	raum.queue_free()
 	await process_frame
 
 	# Taschenbild vorhanden
