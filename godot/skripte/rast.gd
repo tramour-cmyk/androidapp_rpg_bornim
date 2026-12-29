@@ -89,6 +89,10 @@ static func braten_werte() -> Dictionary: return BrsHeld.welt()["braten"]
 ## liegt das Rezept unter dem Rang des Helden? Dann ohne Ring und fast ohne Uebung (966)
 static func braet_leicht(hw: BrsHeld) -> bool: return BrsFertigkeit.rang(hw.fertigkeit("Kochen")) > int(braten_werte()["rang"])
 
+## so viele ms braucht der Ring, bis er sich schliesst: mit Kochen langsamer (966 „wie Knacken“; Chef 29.12., 15:36)
+static func braten_ring(hw: BrsHeld) -> float:
+	return float(braten_werte()["ring_ms"]) + float(braten_werte()["ring_je_kochen"]) * hw.fertigkeit("Kochen")
+
 ## so viele ms darf der Tipp neben dem Schluss des Rings liegen
 static func braten_fenster(hw: BrsHeld) -> float:
 	return float(braten_werte()["fenster_ms"]) + float(braten_werte()["fenster_je_kochen"]) * hw.fertigkeit("Kochen")

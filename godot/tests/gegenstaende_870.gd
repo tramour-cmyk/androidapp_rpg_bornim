@@ -78,6 +78,10 @@ func _funde() -> void:
 	var schwert := {"uid": 1, "base": "longsword", "rarity": "COMMON", "ilvl": 1, "guete": 2, "rolls": [], "unique": null, "name_seed": 0}
 	pruefe(Beute.kennwert(schwert, "de") == "Schaden 8 · Schnitt", "Kennwert meisterhaftes Langschwert: %s" % Beute.kennwert(schwert, "de"))
 	pruefe(not Beute.listen_zeile(schwert, "de").contains("Meisterhaft") and not Beute.listen_zeile(schwert, "en").contains("Masterwork"), "Listenzeile ohne Gütewort: %s" % Beute.listen_zeile(schwert, "de"))
+	# [870.14.ding.guete]: Namen der Stufen auf der Karte
+	for f: Array in [[true, ["Güte: Normal", "Güte: Gut", "Güte: Meisterhaft"]], [false, ["Quality: Common", "Quality: Fine", "Quality: Masterwork"]]]:
+		var namen: Array = range(3).map(func(n: int) -> String: return Menue.guete_text({"base": "longsword", "guete": n}, bool(f[0])))
+		pruefe(namen == f[1], "Güte auf der Karte: %s" % [namen])
 	pruefe(Menue.guete_text(schwert, true) == "Güte: Meisterhaft", "Fenster nennt die Güte: %s" % Menue.guete_text(schwert, true))
 
 func _held(stufe := 1) -> BrsHeld:
