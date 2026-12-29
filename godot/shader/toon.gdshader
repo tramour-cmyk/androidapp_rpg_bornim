@@ -15,11 +15,10 @@ uniform float cut_weit = 1.0;      // 491 (353a, Tiefer Wald: Held halb unter La
 uniform float cut_ab = 0.0;        // Rinde: erst ab dieser Hoehe (Stamm in der Krone), Laub: ganz
 // 1720 (Chef 18.11., 23:14; 03.12., 06:13 „Lösung 3 m bleibt“): Bäume, die zwischen Kamera und Held den Boden um ihn verdecken, weichen
 // als Ganzes, je Baum nach seinem Standort (UV2, dorf.py je_baum). Zahlen daten/vordergrund.json
-uniform vec4 vorn = vec4(0.0);         // Umkreis (0 aus), Höhe von cut_pos über dem Boden, weicher Übergang, 1 = am Bildpunkt statt je Baum
+uniform vec2 vorn = vec2(0.0);         // Umkreis (0 aus), weicher Übergang
 uniform vec2 vorn_ab = vec2(0.0, 1.0); // der Stamm steht so weit vor dem Helden: ab hier weicht der Baum, ab hier ganz
 uniform float vorn_krone = 1.0;        // Halbmesser einer Krone
 const float BAUM_NULL = 500.0, BAUM_TEIL = 1000.0;   // wie dorf.py
-uniform vec2 vorn_rausch = vec2(0.0, 1.0);   // Rand unregelmäßig: Stärke, Größe der Flecken
 uniform sampler2D vorn_nebel : filter_linear, repeat_disable, hint_default_black;   // Nebelkarte (nebel.gd), nur gelesen
 uniform vec4 vorn_nebel_m = vec4(0.0); // ihre Größe in Metern und Kacheln, 0 = ohne
 varying flat float v_vorn;             // so weit weicht dieser Baum (0 bis 1)
@@ -150,11 +149,9 @@ void vertex() {
 		vec3 zur = MAIN_CAM_INV_VIEW_MATRIX[2].xyz;
 		vec2 hin = normalize(zur.xz), b = vec2(mod(UV2.x, BAUM_TEIL), UV2.y) - vec2(BAUM_NULL) - cut_pos.xz;
 		float vor = dot(b, hin);
-		v_vorn = smoothstep(vorn_ab.x, vorn_ab.y, vor);
-		if (vorn.w < 0.5) {   // je Baum: verdeckt er mit Krone oder Stamm Boden im Umkreis?
-			vec2 rest = vec2(max(abs(dot(b, vec2(-hin.y, hin.x))) - vorn_krone, 0.0), max(vor - floor(UV2.x / BAUM_TEIL) * 0.1 * length(zur.xz) / zur.y, 0.0));
-			v_vorn *= 1.0 - smoothstep(vorn.x, vorn.x + vorn.z, length(rest));
-		}
+		// verdeckt er mit Krone oder Stamm Boden im Umkreis?
+		vec2 rest = vec2(max(abs(dot(b, vec2(-hin.y, hin.x))) - vorn_krone, 0.0), max(vor - floor(UV2.x / BAUM_TEIL) * 0.1 * length(zur.xz) / zur.y, 0.0));
+		v_vorn = smoothstep(vorn_ab.x, vorn_ab.y, vor) * (1.0 - smoothstep(vorn.x, vorn.x + vorn.y, length(rest)));
 	}
 	if (sway > 0.0) {
 		float h = clamp((wpos.y - 1.6) / 2.5, 0.0, 1.0);
@@ -187,14 +184,6 @@ vec3 eckfarbe(vec3 c) {
 	return mix(pow((c + vec3(0.055)) * (1.0 / 1.055), vec3(2.4)), c * (1.0 / 12.92), lessThan(c, vec3(0.04045)));
 #endif
 }
-// der Boden, den dieser Punkt längs der Sehachse verdeckt: Abstand zum Helden; hinter dem Helden zählt nur quer, damit Spitzen mitgehen
-float vorn_weit(vec3 w, vec3 zur) {
-	vec2 hin = normalize(zur.xz);
-	vec2 b = w.xz - cut_pos.xz - zur.xz * ((w.y - cut_pos.y + vorn.y) / zur.y);
-	vec2 q = b / vorn_rausch.y;
-	float k = sin(q.x * 1.9 + 1.3 * sin(q.y * 1.7)) * sin(q.y * 2.3 + 1.1 * sin(q.x * 1.3)) + 0.5 * sin(q.x * 5.1 + 2.0 * sin(q.y * 3.7)) * sin(q.y * 4.3);
-	return length(vec2(dot(b, vec2(-hin.y, hin.x)), max(dot(b, hin), 0.0))) + vorn_rausch.x * k;
-}
 // wie dunkel der Nebel die Stelle malt (nebel.gdshader, dieselbe Zeltmischung)
 float vorn_dunkel(vec3 w) {
 	if (vorn_nebel_m.x <= 0.0) return 0.0;
@@ -225,11 +214,8 @@ void fragment() {
 	// 1720: Kronen und Stämme vor dem Helden stehen auf Kacheln außer Sicht; der Nebel (nebel.gdshader) malt nach der vordersten Fläche und
 	// deckte so den hellen Boden dahinter schwarz ab. Der deckende Durchgang lässt sie aus, DURCH malt sie so dunkel wie der Nebel und
 	// nimmt sie weich weg. Der Schatten bleibt
-	if (v_vorn > 0.0) {
-		frei = v_vorn;
-		if (vorn.w > 0.5) frei *= 1.0 - smoothstep(vorn.x, vorn.x + vorn.z, vorn_weit(wpos, CAMERA_DIRECTION_WORLD));
-		if (frei > 0.0) { loch = 1.0; deck = 1.0; }
-	}
+	frei = v_vorn;
+	if (frei > 0.0) { loch = 1.0; deck = 1.0; }
 	if (weg > 0.5) { loch = 1.0; deck = 1.0; }
 #ifdef DURCH
 	if (deck < 0.5 || frei >= 1.0) discard;   // 1720: ganz frei, auch keine Tiefe

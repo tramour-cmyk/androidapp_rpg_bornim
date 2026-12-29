@@ -629,11 +629,9 @@ func durchsicht(m: ShaderMaterial, mark := 0) -> void:
 		x.set_shader_parameter("cut_on", 1.0)
 		if String(karte.daten.get("art", "")) == "FOREST": x.set_shader_parameter("cut_weit", 1.3)   # 491 (353a): Held ganz zu sehen
 		if not v.is_empty():
-			var a: Dictionary = v["arten"][v["art"]]
-			x.set_shader_parameter("vorn", Vector4(v["umkreis"], v["brust"], a["weich"], 1.0 if v["art"] == "rand" else 0.0))
+			x.set_shader_parameter("vorn", Vector2(v["umkreis"], v["weich"]))
 			x.set_shader_parameter("vorn_ab", Vector2(v["ab"][0], v["ab"][1]))
 			x.set_shader_parameter("vorn_krone", v["krone"])
-			x.set_shader_parameter("vorn_rausch", Vector2(a["rauschen"][0], a["rauschen"][1]))
 		laub.append(x)
 		x = x.next_pass as ShaderMaterial
 
@@ -706,8 +704,7 @@ static func zelle_vorn(box: AABB, fuss: Vector3, zur: Vector3, v: Dictionary) ->
 	var hin := Vector2(zur.x, zur.z).normalized()
 	var m := box.get_center() - fuss
 	var h := box.size * 0.5 + Vector3(1, 0, 1) * float(v["ast"])   # der Stamm kann neben der Zelle stehen
-	var a: Dictionary = v["arten"][v["art"]]
-	var weit: float = float(v["umkreis"]) + float(a["weich"]) + maxf(float(v["krone"]), 1.5 * float(a["rauschen"][0]))
+	var weit: float = float(v["umkreis"]) + float(v["weich"]) + float(v["krone"])
 	if absf(m.z * hin.x - m.x * hin.y) - absf(hin.y) * h.x - absf(hin.x) * h.z > weit: return false
 	var vor := m.x * hin.x + m.z * hin.y
 	var tief := absf(hin.x) * h.x + absf(hin.y) * h.z
