@@ -13,6 +13,11 @@ uniform float cut2_on = 0.0;
 uniform vec3 cut_pos2 = vec3(0.0);
 uniform float cut_weit = 1.0;      // 491 (353a, Tiefer Wald: Held halb unter Laub): Loch weiter und freier (Wald 1,3, Dorf 1)
 uniform float cut_ab = 0.0;        // Rinde: erst ab dieser Hoehe (Stamm in der Krone), Laub: ganz
+// 1720 (Chef 18.11., 23:14; 03.12., 06:13 „Lösung 3 m bleibt“): was zwischen Kamera und Held den Boden nah an ihm verdeckt, blendet aus;
+// Zahlen daten/vordergrund.json: ab (Meter vor dem Helden, < 0 aus), Deckkraft, Umkreis, Höhe von cut_pos über dem Boden
+uniform vec4 vorn = vec4(-1.0, 0.0, 0.0, 0.0);
+uniform vec2 vorn_weich = vec2(1.0);
+uniform vec4 vorn_kante = vec4(0.0);
 uniform float weg = 0.0;           // Durchsicht als Ganzes (gebiet.gd, Gruppe: Haus, Stand, Laterne verdeckt den Helden): deckend aus, nur DURCH
 uniform float durch_a = 0.5;       // dabei Deckkraft (alt WorldScreen: zusammen halb)
 uniform vec3 glow_col : source_color = vec3(1.0, 0.72, 0.38);          // Glas: nachts leuchtend
@@ -170,7 +175,7 @@ void fragment() {
 	// Laub zwischen Kamera und Held: innen fast frei, nach aussen weich dicht. Der deckende Durchgang laesst das Loch aus (Schatten bleibt),
 	// die Durchgaenge TIEFE und DURCH (gebiet.gd, nach der Tusche) malen es halbdurchsichtig, je Bildpunkt nur die vorderste Lage, und decken
 	// ueber den Lochrand hinaus deckend, damit die Tusche an der Lochkante (beidseitig) verschwindet.
-	float durch = 0.0, loch = 0.0, deck = 0.0;
+	float durch = 0.0, loch = 0.0, deck = 0.0, frei = 0.0;
 	if (cut_on > 0.5 && wpos.y > cut_ab) {
 		for (int i = 0; i < 2; i++) {
 			if (i == 1 && cut2_on < 0.5) break;
@@ -183,13 +188,29 @@ void fragment() {
 			deck = max(deck, step(side, 2.0 * cut_weit) * step(-1.15, along));
 		}
 	}
+	// 1720: der Nebel (nebel.gdshader) malt nach der Weltlage der vordersten Fläche; Kronen und Stämme vor dem Helden stehen auf Kacheln
+	// außer Sicht und deckten den hellen Boden dahinter schwarz ab. Der deckende Durchgang lässt sie dort aus, der Nebel sieht den Boden;
+	// der Schatten bleibt. Die Karte ist rechtwinklig (kamera.gd): der Sehstrahl läuft überall längs der Blickachse
+	if (cut_on > 0.5 && vorn.x >= 0.0) {
+		vec3 zur = CAMERA_DIRECTION_WORLD;   // zur Kamera hin
+		vec2 hin = normalize(zur.xz), ab = wpos.xz - cut_pos.xz;
+		float vor = dot(ab, hin);
+		// der Boden, den dieser Bildpunkt verdeckt, vom Helden aus: quer und zur Kamera hin. Hinter dem Helden zählt nur quer, sonst
+		// blieben die Spitzen der Bäume, die vor ihm stehen, als Fetzen in der Luft hängen
+		vec2 boden = ab - zur.xz * ((wpos.y - cut_pos.y + vorn.w) / zur.y);
+		float weit = length(vec2(dot(boden, vec2(-hin.y, hin.x)), max(dot(boden, hin), 0.0)));
+		frei = smoothstep(vorn.x, vorn.x + vorn_weich.x, vor) * (1.0 - smoothstep(vorn.z, vorn.z + vorn_weich.y, weit));
+		loch = max(loch, step(vorn.x + vorn_kante.x, vor) * step(weit, vorn.z + vorn_kante.y));
+		deck = max(deck, step(vorn.x - vorn_kante.z, vor) * step(weit, vorn.z + vorn_kante.w));
+	}
 	if (weg > 0.5) { loch = 1.0; deck = 1.0; }
 #ifdef DURCH
-	if (deck < 0.5) discard;
+	float vorn_deckt = mix(1.0, vorn.y, frei);
+	if (deck < 0.5 || vorn_deckt <= 0.0) discard;   // 1720: ganz frei, auch keine Tiefe
 #ifdef TIEFE
 	ALPHA = 0.0;
 #else
-	ALPHA = weg > 0.5 ? durch_a : 1.0 - (cut_weit > 1.0 ? 0.95 : 0.85) * durch;
+	ALPHA = min(weg > 0.5 ? durch_a : 1.0 - (cut_weit > 1.0 ? 0.95 : 0.85) * durch, vorn_deckt);
 #endif
 #else
 	if (loch > 0.5 && !IN_SHADOW_PASS) discard;

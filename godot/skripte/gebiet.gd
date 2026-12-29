@@ -613,7 +613,14 @@ static func kette(m: ShaderMaterial, sh: Array) -> ShaderMaterial:
 		vor = d
 	return vor
 
+# 1720 (Chef 03.12., 06:13: „Lösung 3 m bleibt“): Zahlen und Karten in daten/vordergrund.json; leer, wo der Vordergrund stehen bleibt
+static var _vorn_daten := {}
+static func vordergrund(id: String) -> Dictionary:
+	if _vorn_daten.is_empty(): _vorn_daten = JSON.parse_string(FileAccess.get_file_as_string("res://daten/vordergrund.json"))
+	return _vorn_daten if id in _vorn_daten["karten"] else {}
+
 func durchsicht(m: ShaderMaterial, mark := 0) -> void:
+	var v := vordergrund(karte.id)
 	var sh := durch_shaders(mark, "cull_back")
 	m.shader = sh[0]
 	kette(m, sh)
@@ -621,6 +628,10 @@ func durchsicht(m: ShaderMaterial, mark := 0) -> void:
 	while x:
 		x.set_shader_parameter("cut_on", 1.0)
 		if String(karte.daten.get("art", "")) == "FOREST": x.set_shader_parameter("cut_weit", 1.3)   # 491 (353a): Held ganz zu sehen
+		if not v.is_empty():
+			x.set_shader_parameter("vorn", Vector4(v["ab"], v["deckkraft"], v["umkreis"], v["brust"]))
+			x.set_shader_parameter("vorn_weich", Vector2(v["weich"][0], v["weich"][1]))
+			x.set_shader_parameter("vorn_kante", Vector4(v["kante"][0], v["kante"][1], v["kante"][2], v["kante"][3]))
 		laub.append(x)
 		x = x.next_pass as ShaderMaterial
 
@@ -679,6 +690,20 @@ func zelle_setzen(z: Dictionary, an: bool) -> void:
 # 1484a: Durchsicht in den Zellen, die das Loch beruehren koennen: Strecke vom Helden (1,2 m dahinter) zur Kamera bis 25 m ueber ihm,
 # Zelle um den Lochrand (toon.gdshader deck: 2 × cut_weit quer) und 0,5 m Spiel erweitert
 const ZELL_RAND := 2.0 * 1.3 + 0.5
+# 1720: kann der Shader in dieser Zelle etwas vor dem Helden ausblenden (toon.gdshader „vorn“ samt Rand)? Kiste nach quer und zur Kamera
+# hin zerlegt: Mitte und halbe Ausdehnung; „boden“ ist, was sie längs der Sehachse am Boden verdeckt
+static func zelle_vorn(box: AABB, fuss: Vector3, zur: Vector3, v: Dictionary) -> bool:
+	var hin := Vector2(zur.x, zur.z).normalized()
+	var m := box.get_center() - fuss
+	var h := box.size * 0.5
+	var weit: float = float(v["umkreis"]) + float(v["kante"][3])
+	if absf(m.z * hin.x - m.x * hin.y) - absf(hin.y) * h.x - absf(hin.x) * h.z > weit: return false
+	var vor := m.x * hin.x + m.z * hin.y
+	var tief := absf(hin.x) * h.x + absf(hin.y) * h.z
+	if vor + tief < float(v["ab"]) - float(v["kante"][2]): return false
+	var steil := Vector2(zur.x, zur.z).length() / zur.y
+	return vor - tief - (m.y + h.y) * steil <= weit
+
 func zellen_nah(held_pos: Vector3, wer_pos := held_pos) -> void:
 	if zellen.is_empty(): return
 	var cam := kamera if kamera else get_viewport().get_camera_3d()
@@ -688,9 +713,11 @@ func zellen_nah(held_pos: Vector3, wer_pos := held_pos) -> void:
 	for p in [held_pos, wer_pos]:
 		var mitte: Vector3 = p + Vector3(0, 0.9, 0)
 		strecken.append([mitte - zur * 1.2, mitte + zur * (25.0 / maxf(zur.y, 0.2))])
+	var v := vordergrund(karte.id)
 	for z in zellen:
 		var box := (z["box"] as AABB).grow(ZELL_RAND)
-		zelle_setzen(z, box.intersects_segment(strecken[0][0], strecken[0][1]) != null or box.intersects_segment(strecken[1][0], strecken[1][1]) != null)
+		zelle_setzen(z, box.intersects_segment(strecken[0][0], strecken[0][1]) != null or box.intersects_segment(strecken[1][0], strecken[1][1]) != null
+			or (not v.is_empty() and zelle_vorn(z["box"], held_pos, zur, v)))
 
 # ---------------------------------------------------------------- Durchsicht als Ganzes (DESIGN-STIL „Karte und Raeume“, alt WorldScreen.hides)
 # Haus, Stand, Brunnen, Laterne, Schild: verdeckt das Ding den Oberkoerper des Helden (Strahlen von Huefte bis Kopf zur Kamera),

@@ -1,0 +1,11 @@
+{
+ "_": "1720: Laub und Stämme zwischen Kamera und Held geben den Boden um ihn frei (toon.gdshader vorn, gebiet.gd durchsicht). Nur Laub und Rinde: Haus, Brunnen und Marktstand bleiben stehen. Längen in Metern",
+ "karten": ["village", "forest", "deep_forest"],
+ "ab": 1.0,
+ "deckkraft": 0.0,
+ "umkreis": 3.0,
+ "brust": 0.9,
+ "weich": [1.2, 0.6],
+ "kante": [0.05, 0.3, 0.3, 0.9],
+ "_kante": "Loch im deckenden Durchgang erst ab + [0], bis umkreis + [1]; TIEFE und DURCH malen schon ab - [2], bis umkreis + [3], damit die Tusche an der Kante verschwindet"
+}
