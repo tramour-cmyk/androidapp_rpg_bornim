@@ -7,7 +7,6 @@
 # Der Rest (Messungen mit Kaufmodellen, Bilder, Filme) bleibt in godot.yml und 918.
 import glob, os, re, shutil, signal, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
-import yaml
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 G = os.path.join(REPO, 'godot')
@@ -35,6 +34,7 @@ def namen_und_meldende():
 
 def zeilen():
     """Befehl je Testdatei aus godot.yml „Skripte pruefen“; nebenher-Zeilen ausgepackt."""
+    import yaml   # erst hier: pruefsatz.py nimmt skriptfehler() und braucht kein yaml
     st = yaml.safe_load(open(os.path.join(REPO, '.github/workflows/godot.yml'), encoding='utf-8'))['jobs']['apk']['steps']
     run = [s for s in st if s.get('name') == 'Skripte pruefen'][0]['run']
     aus = {}
