@@ -547,11 +547,9 @@ func _auffliegen_klang(wo: Vector3) -> void:
 	auf_s = zeit if erste else maxf(zeit, auf_s + _von_bis(k["staffel_s"]))
 	var nach := auf_s - zeit
 	var flug: Dictionary = k["flug"]; var ruf: Dictionary = k["ruf"]
-	var nr: int = kl.naechste_aufnahme(String(flug["klang"]))
-	if nr >= 0: kl.laut_bei(String(flug["klang"]), float(flug["pegel_nah"]), wo, _von_bis(flug["tempo"]), nach, nr)
+	kl.laut_bei_neu(String(flug["klang"]), float(flug["pegel_nah"]), wo, _von_bis(flug["tempo"]), nach)
 	if not erste and klang_zufall.randf() >= float(ruf["anteil"]): return
-	nr = kl.naechste_aufnahme(String(ruf["klang"]))
-	if nr >= 0: kl.laut_bei(String(ruf["klang"]), float(ruf["pegel_nah"]), wo, _von_bis(ruf["tempo"]), nach + _von_bis(ruf["nach_s"]), nr)
+	kl.laut_bei_neu(String(ruf["klang"]), float(ruf["pegel_nah"]), wo, _von_bis(ruf["tempo"]), nach + _von_bis(ruf["nach_s"]))
 
 ## ab und zu ruft fern eine Krähe, auch wenn keine auffliegt: nur wo es Krähen gibt und am Tag; im Regen leiser bis still wie die Vögel
 func _ferner_ruf(dt: float, nacht: float) -> void:

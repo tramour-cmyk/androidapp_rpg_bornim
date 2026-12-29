@@ -88,6 +88,9 @@ func _notification(what: int) -> void:
 
 func _ready() -> void:
 	var stamm := "res://daten/" + datei(karte.id)
+	if not FileAccess.file_exists(stamm + "-info.json"):   # nur ohne gebaute Modelle (Kerntest): hier endet der Aufbau
+		push_error("Gebiet ohne gebaute Modelle: %s-info.json fehlt" % stamm)
+		return
 	info = JSON.parse_string(FileAccess.get_file_as_string(stamm + "-info.json"))
 	var netz := lade_glb(stamm + ".bin")
 	Messung.schritt("Netz (glTF)")   # 1484 (b)
@@ -556,6 +559,7 @@ func nacht(k: float) -> void:
 	if teich: teich.nacht_k = k
 	if gasthaus: gasthaus.nacht(k)
 	for r in rauch: r.color = Color(0.70, 0.68, 0.65, 0.55).lerp(Color(0.31, 0.29, 0.28, 0.5), k)
+	for f in feuer: feuer_farbe(f, k)
 
 # Laub vor dem Helden, nach der Tusche (Prioritaet 1, 2 wie Rauch), sonst Tuschering an der Lochkante: erst nur Tiefe (vorderste
 # Lage gewinnt), dann halbdurchsichtig nur diese Lage; sonst malt eine innere, verschattete Kugel oder der Stamm dunkle Keile.
@@ -798,7 +802,7 @@ func baue_lampen() -> void:
 		var art: String = l["art"]
 		if art == "feuer":   # 490 Lagerfeuer (dorf.py lagerfeuer): Licht flackert, Flammen und Rauch, Tag und Nacht
 			var fq := gpos(l["pos"])
-			inseln.append(Vector4(fq.x, fq.z, 3.2 * Karte.TS, 1.0))
+			inseln.append(Vector4(fq.x, fq.z, 3.2 * Karte.TS, float(nachtlicht()["lagerfeuer"]["schein"])))
 			baue_feuer(fq)
 			continue
 		if art != "laterne" and art != "fenster": continue
@@ -841,6 +845,15 @@ static var _nachtlicht := {}
 static func nachtlicht() -> Dictionary:
 	if _nachtlicht.is_empty(): _nachtlicht = JSON.parse_string(FileAccess.get_file_as_string("res://daten/nachtlicht.json"))
 	return _nachtlicht
+
+## Rauch und Flamme am Lagerfeuer, Zahlen fürs Handy (Renderer mobile) aus daten/nachtlicht.json „lagerfeuer“
+static func feuer_farbe(f: Dictionary, k: float) -> void:
+	var d: Dictionary = nachtlicht()["lagerfeuer"]
+	var r: CPUParticles3D = f["rauch"]
+	r.color = farbe(d["rauch_tag"]).lerp(farbe(d["rauch_nacht"]), k)
+	r.color.a = lerpf(float(d["rauch_tag"][3]), float(d["rauch_nacht"][3]), k)
+	var fl: CPUParticles3D = f["flammen"]
+	fl.color = farbe(d["flamme_tag"]).lerp(farbe(d["flamme_nacht"]), k)
 
 static func farbe(a: Array) -> Color: return Color(float(a[0]), float(a[1]), float(a[2]))
 
@@ -1085,12 +1098,12 @@ func _process(dt: float) -> void:
 
 # ---------------------------------------------------------------- 490 Lagerfeuer und Heilkraeuter
 func baue_feuer(at: Vector3) -> void:
-	var o := OmniLight3D.new()
+	var d: Dictionary = nachtlicht()["lagerfeuer"]
+	var o := OmniLight3D.new()   # leuchtet anders als die Laternen auch auf den Boden (BODEN_SCHICHT): im Renderer mobile ist die Insel allein zu schwach
 	o.position = at + Vector3(0, 0.35, 0)
 	o.omni_range = 4.5
 	o.light_color = Color(1.0, 0.62, 0.3)
 	o.omni_attenuation = 0.9
-	o.light_cull_mask = 0xFFFFF & ~BODEN_SCHICHT
 	o.shadow_enabled = false
 	add_child(o)
 	o.set_meta("reich", 3.2 * Karte.TS)
@@ -1098,17 +1111,17 @@ func baue_feuer(at: Vector3) -> void:
 	o.add_to_group("tuschelicht")
 	var fl := CPUParticles3D.new()   # Flammen: kurze, aufsteigende Funken in Orange bis Gelb, nach oben schmaler
 	fl.amount = 26; fl.lifetime = 0.7; fl.preprocess = 1.0
-	fl.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE; fl.emission_sphere_radius = 0.12
+	fl.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; fl.emission_box_extents = Vector3(float(d["flamme_breit"]), 0.03, float(d["flamme_breit"]))
 	fl.direction = Vector3.UP; fl.spread = 14.0; fl.gravity = Vector3(0, 0.6, 0)
-	fl.initial_velocity_min = 0.35; fl.initial_velocity_max = 0.7
+	fl.initial_velocity_min = float(d["flamme_tempo"][0]); fl.initial_velocity_max = float(d["flamme_tempo"][1])
 	fl.scale_amount_min = 1.6; fl.scale_amount_max = 2.6
 	var cv := Curve.new(); cv.add_point(Vector2(0, 1.0)); cv.add_point(Vector2(1, 0.15)); fl.scale_amount_curve = cv
 	var gr := Gradient.new(); gr.set_color(0, Color(1.0, 0.85, 0.45, 0.9)); gr.add_point(0.4, Color(1.0, 0.5, 0.15, 0.8)); gr.set_color(gr.get_point_count() - 1, Color(0.6, 0.15, 0.05, 0))
 	fl.color_ramp = gr
-	var qm := QuadMesh.new(); qm.size = Vector2(0.14, 0.18)
+	var qm := QuadMesh.new(); qm.size = Vector2(float(d["flamme_gross"][0]), float(d["flamme_gross"][1]))
 	qm.material = punkt_mat(true)
 	fl.mesh = qm
-	fl.position = at + Vector3(0, 0.08, 0)
+	fl.position = Vector3(at.x, float(d["flamme_hoehe"]), at.z)
 	add_child(fl)
 	var r := baue_rauch(at + Vector3(0, 0.5, 0))
 	rauch.append(r)
