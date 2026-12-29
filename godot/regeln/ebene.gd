@@ -690,6 +690,7 @@ func platz_finden(f: Figur, t: Figur, a: Dictionary) -> Vector2:
 			var ok := trifft(f, a, t) and Arena.kapsel_abstand(kf, kg) >= -GLEICH and frei_fuer(f, kf) and im_rand(kf)
 			if ok and _stoesst(f) and not _reicht_hier(f, t):
 				var sx := float(W()["vorstoss"]["reicht_m"])
+				var gefunden := false
 				var x := rein - sx
 				while x >= -GLEICH:
 					var px := t.p + d * (hi + maxf(x, 0.0))
@@ -697,8 +698,19 @@ func platz_finden(f: Figur, t: Figur, a: Dictionary) -> Vector2:
 					var kx: Array = kapsel(f)
 					if trifft(f, a, t) and Arena.kapsel_abstand(kx, kg) >= -GLEICH and frei_fuer(f, kx) and im_rand(kx) and _reicht_hier(f, t):
 						p = px
+						gefunden = true
 						break
 					x -= sx
+				if not gefunden:
+					var x2 := rein + sx
+					while x2 <= float(a["reichweite"]) + GLEICH:
+						var px2 := t.p + d * (hi + x2)
+						f.p = px2
+						var kx2: Array = kapsel(f)
+						if trifft(f, a, t) and Arena.kapsel_abstand(kx2, kg) >= -GLEICH and frei_fuer(f, kx2) and im_rand(kx2) and _reicht_hier(f, t):
+							p = px2
+							break
+						x2 += sx
 			f.p = alt_p
 			f.blick = alt_b
 			if ok:
@@ -797,13 +809,6 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 	if rest > 0 and f.seite == "FOES" and not _stoesst(f) and trifft(f, a, t) and not _reicht_hier(f, t) and _stur_zurueck(f, t, zum):
 		n += 1
 		rest -= 1
-	# Speer-Nahfall (Bello 29.12., Weg B): steht ein Gruppenmitglied näher als sein Angriffsplatz und erreicht seinen Gegner von hier
-	# nicht (_reicht_hier false, z. B. Speer nach Bogenwechsel bei 0,3 m Lücke), tritt es frei auf den Angriffsplatz zurück (innerhalb rest)
-	if rest > 0 and f.seite == "PARTY" and not _reicht_hier(f, t):
-		var zr := _party_zurueck(f, t, zum, rest)
-		if zr > 0:
-			n += zr
-			rest -= zr
 	var platz := platz_finden(f, t, a)
 	var ziel := t.p if platz == Vector2.INF else platz
 	# 438a: wer nicht vorstößt, geht bis an seinen Platz (dort erreicht seine Spitze den Körper, _hinein), nicht nur in Reichweite
@@ -991,55 +996,6 @@ func _stur_zurueck(f: Figur, t: Figur, zum: Callable) -> bool:
 	f.p = p0
 	f.blick = b0
 	return false
-
-
-## Speer-Nahfall (Bello 29.12., Weg B): ein Gruppenmitglied, das näher als seine wirksame Schlagweite steht und das Ziel von hier nicht
-## erreicht (_reicht_hier false), tritt geradewegs (oder leicht seitlich) bis zum nächsten freien Abstand zurück, an dem es trifft und
-## _reicht_hier gilt (je Schritt höchstens schritt_m, gesamt <= rest). Gibt die gegangenen Schritte zurück (0: blockiert / keiner gefunden)
-func _party_zurueck(f: Figur, t: Figur, zum: Callable, rest: int) -> int:
-	var a := bester(f)
-	var d := f.p.distance_to(t.p)
-	if a.is_empty() or d < GLEICH:
-		return 0
-	var s := float(W()["schritt_m"])
-	var fein := maxf(float(W().get("vorstoss", {}).get("reicht_m", 0.1)), 0.05)
-	var max_d := d + s * float(rest)
-	var ap := _angriffsplatz_in(f, t, false)
-	if ap != INF:
-		max_d = minf(max_d, maxf(ap + float(a["reichweite"]) * 0.5, d + s))
-	var weg := (f.p - t.p).normalized()
-	var p0 := f.p
-	var b0 := f.blick
-	for g: float in AUSWEICH_GRAD:
-		var d_vec := weg.rotated(deg_to_rad(g))
-		var d_test := d + fein
-		while d_test <= max_d + GLEICH:
-			var q_ok := t.p + d_vec * d_test
-			var anzahl := maxi(1, ceili(p0.distance_to(q_ok) / s - GLEICH))
-			if anzahl > rest:
-				break
-			f.p = q_ok
-			f.blick = zum.call(q_ok)
-			var ok_ziel := trifft(f, a, t) and _reicht_hier(f, t)
-			f.p = p0
-			f.blick = b0
-			if ok_ziel:
-				var frei_weg := true
-				var schritte_p: Array[Vector2] = []
-				for i in range(1, anzahl + 1):
-					var qi := p0.lerp(q_ok, float(i) / float(anzahl))
-					if not stellung_frei(f, qi, zum.call(qi)):
-						frei_weg = false
-						break
-					schritte_p.append(qi)
-				if frei_weg:
-					for qi: Vector2 in schritte_p:
-						f.p = qi
-						f.blick = zum.call(qi)
-						_log("zurueck", f, "ziel=%s nahfall=ja" % t.id)
-					return anzahl
-			d_test += fein
-	return 0
 
 
 ## Angriff (Regelseite 3): zum Ziel drehen, trifft nach der Regel oder nicht; Zeile mit Lücke und Reichweite
@@ -2909,6 +2865,61 @@ func _nah_in(x: RefCounted, ziel: RefCounted, px: Vector2, pz: Vector2) -> bool:
 	return ja
 
 
+## Chef 29.12., 20:24 & 20:38: steht [x] näher als sein Angriffsplatz, sodass die Regelreichweite zwar gilt,
+## aber kein gemessener Angriff den Körper erreicht (z. B. Speer bei 0,3 m Lücke, auch mit Speer schon in der Hand)?
+func zu_nah(x: RefCounted, ziel: RefCounted, px := Vector2.INF, pz := Vector2.INF) -> bool:
+	_faden_schutz.lock()
+	var erg := _zu_nah_in(x, ziel, px, pz)
+	_faden_schutz.unlock()
+	return erg
+
+
+func _zu_nah_in(x: RefCounted, ziel: RefCounted, px := Vector2.INF, pz := Vector2.INF) -> bool:
+	_sync()
+	var f := finde(x.id)
+	var t := finde(ziel.id)
+	if f == null or t == null or bester(f).is_empty():
+		return false
+	if px != Vector2.INF:
+		f.p = px
+	if pz != Vector2.INF:
+		t.p = pz
+	return _zu_nah_fig(f, t)
+
+
+func _zu_nah_fig(f: Figur, t: Figur) -> bool:
+	var a := bester(f)
+	if a.is_empty():
+		return false
+	var b := f.blick
+	f.blick = (t.p - f.p).angle()
+	var tr := trifft(f, a, t)
+	var rh := _reicht_hier(f, t)
+	var zu_dicht := false
+	if tr and not rh:
+		var d0 := f.p.distance_to(t.p)
+		var p0 := f.p
+		var ap := _angriffsplatz_in(f, t, false)
+		if ap != INF and d0 < ap - GLEICH:
+			zu_dicht = true
+		elif d0 > GLEICH:
+			# Auch die Zone knapp über der Regelmitte ap, aber noch vor der echten Klinge (z. B. Speer 0,8..0,9 m), gilt als zu nah
+			var weg := (p0 - t.p) / d0
+			var kontakt := d0 - luecke_vorn(f, t)
+			var max_d := kontakt + float(a["reichweite"])
+			var step := maxf(float(W().get("vorstoss", {}).get("reicht_m", 0.1)), 0.05)
+			var dt := d0 + step
+			while dt <= max_d + GLEICH:
+				f.p = t.p + weg * dt
+				if trifft(f, a, t) and _reicht_hier(f, t):
+					zu_dicht = true
+					break
+				dt += step
+			f.p = p0
+	f.blick = b
+	return zu_dicht
+
+
 ## im Zug von [x] gegen [ziel]: Fernkampf die Schussbahn, sonst Heranrücken (Weg Arena.weg_schritte). Gibt true, wenn das Ziel in
 ## Reichweite ist und der Angriff (Schuss) stattfindet: nur dann würfelt MARS (Chef 05.12., 18:32, DESIGN-GEGNER.md 5)
 func zug(x: RefCounted, ziel: RefCounted) -> bool:
@@ -2941,7 +2952,7 @@ func _zug_in(x: RefCounted, ziel: RefCounted) -> bool:
 		# (Absetzen 2 Schritte, Chef 05.12., 13:59); das Bild spielt Angriff und Absetzen aus diesen Schritten
 		# Offenbach 17.12. (Chef 22:09 „198, ja.“; Prüfer 23:55: skel2 würfelte am Platz mit 0,10 m Lücke): ein Gegner würfelt nur, wenn
 		# sein Schlag von hier den Körper erreicht (_reicht_hier); sonst bleibt er, wo heranruecken ihn hinbrachte
-		if not bester(f).is_empty() and trifft(f, bester(f), t) and (f.seite != "FOES" or _reicht_hier(f, t)):
+		if not bester(f).is_empty() and trifft(f, bester(f), t) and (f.seite != "FOES" or _reicht_hier(f, t)) and not _zu_nah_fig(f, t):
 			ok = angriff(f, t)
 			if f.seite == "FOES":
 				absetzen(f, t)

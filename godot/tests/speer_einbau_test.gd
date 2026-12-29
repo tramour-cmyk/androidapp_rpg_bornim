@@ -173,7 +173,7 @@ func _lauf() -> void:
 		pruefe(fremd.is_empty() and ges.size() == SPEER_STOESSE.size(), "Figur(%s): 8x nur SPEER_STOESSE (alle 4 Varianten, fremd=%s, gesehen=%s)" % [cfg[0], str(fremd), str(ges)])
 		fg.queue_free()
 
-	# 3b. Schild+Speer-Ebenen-Abgleich & 0,3-m-Nahfall (Bello 29.12., Weg B)
+	# 3b. Schild+Speer-Ebenen-Abgleich & Chef-Regel 0,3 m (29.12., 20:24 & 20:38: kein Stoß bei zu nah, kein kostenloses Zurücktreten, Wand->Waffenwechsel)
 	var sp_form_raw: Dictionary = Arena.form_von("held:FIGHTER:spear")
 	var sp_form_oh: Array = (Arena.form_hand("held:FIGHTER:spear", sp_form_raw, false).get("angriffe", {}) as Dictionary).keys()
 	var sp_form_sh: Array = (Arena.form_hand("held:FIGHTER:spear", sp_form_raw, true).get("angriffe", {}) as Dictionary).keys()
@@ -182,37 +182,91 @@ func _lauf() -> void:
 	var nur_stoesse: bool = (not sp_form_sh.is_empty()) and sp_form_sh.all(func(n: Variant) -> bool: return String(n) in SPEER_STOESSE)
 	pruefe(sp_form_oh == sp_form_sh and nur_stoesse, "Schild+Speer-Ebenen-Abgleich: mit/ohne Schild identisch & nur SPEER_STOESSE (ohne=%s, mit=%s)" % [str(sp_form_oh), str(sp_form_sh)])
 	for mit_sh: bool in [false, true]:
-		var hw_n := BrsHeld.fuer_spiel("Probe", "Mensch", "Jägerkind")
-		hw_n.ausruestung["MAIN_HAND"] = {"uid": 1, "base": "shortbow", "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "name_seed": 0}
-		if mit_sh:
-			hw_n.ausruestung["OFF_HAND"] = {"uid": 2, "base": "round_shield", "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "name_seed": 0}
-		hw_n.zweite = {"uid": 3, "base": "spear", "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "name_seed": 0}
-		var bl_n: Dictionary = Aufruf.blatt(hw_n, hw_n.zweite)
-		var h_n := Mars.hero_fighter("hero", "PARTY", Vector2i(Mars.FRONT, 0), bl_n, 100000, bl_n.second, _skills)
-		var foes_n: Array = Aufruf.gegner("SKELETT", _monsters, Wuerfel.new(28))
-		var m_n := Mars.new([h_n], foes_n, _tab, Wuerfel.new(28), Wuerfel.new(12))
-		m_n.brs_einrichten()
-		m_n.kerbe = true
-		m_n.chosen = true
-		m_n.start(func(_t: Variant, _i: Variant) -> String: return Mars.PERFECT)
-		h_n.max_hp = 100000; h_n.hp = 100000
-		foes_n[0].max_hp = 100000; foes_n[0].hp = 100000
-		m_n.act(["draw"], func(_t: Variant, _i: Variant) -> String: return Mars.PERFECT)
-		var e_n: Variant = m_n._ebene()
-		e_n._sync()
-		var d03 := float(e_n.finde(h_n.id).k["vorn"]) + float(e_n.finde(foes_n[0].id).k["vorn"]) + 0.3
-		m_n.arena_punkte[h_n.id] = Vector2.ZERO
-		m_n.arena_punkte[foes_n[0].id] = Vector2(d03, 0.0)
-		e_n._sync()
-		var rech_n: Dictionary = m_n.gk.rechnung(h_n, {"tun": m_n.gk.WAFFE, "ziel": foes_n[0].id, "haltung": m_n.gk.AUTO})
-		var hp_n0: int = foes_n[0].hp
-		m_n.act(["attack", foes_n[0].id], func(_t: Variant, _i: Variant) -> String: return Mars.PERFECT)
-		var mv_n := Arena.punkt(m_n, h_n).length()
-		pruefe(int(rech_n.get("weg_kerben", -1)) == 0 and int(rech_n.get("tun", 0)) == 1 and bool(rech_n.get("reicht", false)) and mv_n >= 0.4 and foes_n[0].hp < hp_n0,
-			"0,3m-Nahfall (schild=%s): 0 Kerben, tun=1, tritt %.2f m zurück und trifft (%d->%d)" % [mit_sh, mv_n, hp_n0, foes_n[0].hp])
-		if m_n.ebene != null:
-			m_n.ebene.mars = null
-			m_n.ebene = null
+		for fall_cfg: Array in [["Bogen->Speer", "shortbow", "spear", true], ["Speer in der Hand", "spear", "", false]]:
+			var hw_n := BrsHeld.fuer_spiel("Probe", "Mensch", "Jägerkind")
+			hw_n.ausruestung["MAIN_HAND"] = {"uid": 1, "base": String(fall_cfg[1]), "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "name_seed": 0}
+			if mit_sh:
+				hw_n.ausruestung["OFF_HAND"] = {"uid": 2, "base": "round_shield", "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "name_seed": 0}
+			hw_n.zweite = {"uid": 3, "base": String(fall_cfg[2]), "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "name_seed": 0} if String(fall_cfg[2]) != "" else null
+			var bl_n: Dictionary = Aufruf.blatt(hw_n, hw_n.zweite)
+			var h_n := Mars.hero_fighter("hero", "PARTY", Vector2i(Mars.FRONT, 0), bl_n, 100000, bl_n.second, _skills)
+			var foes_n: Array = Aufruf.gegner("SKELETT", _monsters, Wuerfel.new(28))
+			var m_n := Mars.new([h_n], foes_n, _tab, Wuerfel.new(28), Wuerfel.new(12))
+			m_n.brs_einrichten()
+			m_n.kerbe = true
+			m_n.chosen = true
+			m_n.start(func(_t: Variant, _i: Variant) -> String: return Mars.PERFECT)
+			h_n.max_hp = 100000; h_n.hp = 100000
+			foes_n[0].max_hp = 100000; foes_n[0].hp = 100000
+			if bool(fall_cfg[3]):
+				m_n.act(["draw"], func(_t: Variant, _i: Variant) -> String: return Mars.PERFECT)
+			var e_n: Variant = m_n._ebene()
+			e_n._sync()
+			var d03 := float(e_n.finde(h_n.id).k["vorn"]) + float(e_n.finde(foes_n[0].id).k["vorn"]) + 0.3
+			m_n.arena_punkte[h_n.id] = Vector2.ZERO
+			m_n.arena_punkte[foes_n[0].id] = Vector2(d03, 0.0)
+			e_n.blicke[h_n.id] = 0.0
+			e_n.blicke[foes_n[0].id] = PI
+			e_n._sync()
+			var k_vor := int(h_n.gl.kerben)
+			var rech_n: Dictionary = m_n.gk.rechnung(h_n, {"tun": m_n.gk.WAFFE, "ziel": foes_n[0].id, "haltung": m_n.gk.AUTO})
+			var v_n: Dictionary = m_n.gk.vorschlag(h_n)
+			var vr_n: Dictionary = m_n.gk.rechnung(h_n, v_n)
+			var hp_n0: int = foes_n[0].hp
+			var log_n: Array = m_n.act(["KERBE", {"tun": m_n.gk.WAFFE, "ziel": foes_n[0].id, "haltung": m_n.gk.WEHR}], func(_t: Variant, _i: Variant) -> String: return Mars.PERFECT)
+			var cues_n: Array = log_n.map(func(e: Dictionary) -> String: return "" if e.get("cue") == null else str(e.get("cue")))
+			var mv_n := Arena.punkt(m_n, h_n).length()
+			pruefe(not e_n.nah(h_n, foes_n[0]) and e_n.zu_nah(h_n, foes_n[0]) and not bool(rech_n.get("reicht", true)) and bool(rech_n.get("zu_nah", false))
+					and int(rech_n.get("weg_kerben", -1)) == 0 and int(rech_n.get("frei", -1)) == 0 and int(rech_n.get("tun", -1)) == 0
+					and int(rech_n.get("halt", -1)) == k_vor and mv_n <= Arena.GLEICH and foes_n[0].hp == hp_n0
+					and not cues_n.is_empty() and String(cues_n[0]) == "KERBE_HALTUNG_WEHR" and not ("KERBE_GEHEN" in cues_n),
+				"Chef-Regel 0,3 m %s (schild=%s): nah=false, gesperrt ohne Kerben-/Schrittverlust, mv=%.2f m, hp=%d->%d" % [fall_cfg[0], mit_sh, mv_n, hp_n0, foes_n[0].hp])
+			pruefe(v_n.has("hin") and bool(vr_n.get("reicht", false)) and int(vr_n.get("tun", 0)) == 1,
+				"Chef-Regel 0,3 m %s (schild=%s): Vorschlag weicht zurück und greift an (%s)" % [fall_cfg[0], mit_sh, str(v_n)])
+			if m_n.ebene != null:
+				m_n.ebene.mars = null
+				m_n.ebene = null
+	# 3c. Wand im Rücken -> Autopilot/Vorschlag wechselt Waffe (nicht festgefahren); ohne Wechsel-Möglichkeit Warten ohne Kerbenverlust
+	for w_cfg: Array in [["spear", "longsword", false, "draw"], ["spear", "shortbow", false, "draw"], ["shortbow", "spear", true, "KERBE"], ["spear", "spear", false, "KERBE"]]:
+		var hw_w := BrsHeld.fuer_spiel("Probe", "Mensch", "Jägerkind")
+		hw_w.ausruestung["MAIN_HAND"] = {"uid": 1, "base": String(w_cfg[0]), "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "name_seed": 0}
+		hw_w.zweite = {"uid": 2, "base": String(w_cfg[1]), "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "name_seed": 0}
+		var bl_w: Dictionary = Aufruf.blatt(hw_w, hw_w.zweite)
+		var h_w := Mars.hero_fighter("hero", "PARTY", Vector2i(Mars.FRONT, 0), bl_w, 100000, bl_w.second, _skills)
+		var foes_w: Array = Aufruf.gegner("SKELETT", _monsters, Wuerfel.new(28))
+		var m_w := Mars.new([h_w], foes_w, _tab, Wuerfel.new(28), Wuerfel.new(12))
+		m_w.kampfort = ""
+		m_w.brs_einrichten()
+		m_w.kerbe = true
+		m_w.chosen = true
+		m_w.start(func(_t: Variant, _i: Variant) -> String: return Mars.PERFECT)
+		h_w.max_hp = 100000; h_w.hp = 100000
+		foes_w[0].max_hp = 100000; foes_w[0].hp = 100000
+		if bool(w_cfg[2]):
+			m_w.act(["draw"], func(_t: Variant, _i: Variant) -> String: return Mars.PERFECT)
+		var e_w: Variant = m_w._ebene()
+		e_w.rand = PackedVector2Array([Vector2(-0.5, -3.0), Vector2(6.0, -3.0), Vector2(6.0, 3.0), Vector2(-0.5, 3.0)])
+		e_w.ausgaenge = []
+		e_w._sync()
+		var d03_w := float(e_w.finde(h_w.id).k["vorn"]) + float(e_w.finde(foes_w[0].id).k["vorn"]) + 0.3
+		m_w.arena_punkte[h_w.id] = Vector2.ZERO
+		m_w.arena_punkte[foes_w[0].id] = Vector2(d03_w, 0.0)
+		e_w.blicke[h_w.id] = 0.0
+		e_w.blicke[foes_w[0].id] = PI
+		e_w._sync()
+		var ao_w: Array = m_w._auto_order(h_w)
+		pruefe(String(ao_w[0]) == String(w_cfg[3]), "Wand im Rücken (%s/%s, gewechselt=%s): Autopilot=%s (erwartet %s)" % [w_cfg[0], w_cfg[1], w_cfg[2], str(ao_w), w_cfg[3]])
+		if String(ao_w[0]) == "draw":
+			m_w.act(ao_w, func(_t: Variant, _i: Variant) -> String: return Mars.PERFECT)
+			var ao_w2: Array = m_w._auto_order(h_w)
+			var hp_w0: int = foes_w[0].hp
+			m_w.act(ao_w2, func(_t: Variant, _i: Variant) -> String: return Mars.PERFECT)
+			pruefe(foes_w[0].hp < hp_w0, "Wand im Rücken (%s->%s): nach Wechsel Treffer (%d->%d)" % [w_cfg[0], w_cfg[1], hp_w0, foes_w[0].hp])
+		else:
+			pruefe(String((ao_w[1] as Dictionary).get("tun", "")) == m_w.gk.WARTEN, "Wand im Rücken (%s/%s, gewechselt=%s): wartet ohne Kerbenverlust (%s)" % [w_cfg[0], w_cfg[1], w_cfg[2], str(ao_w)])
+		if m_w.ebene != null:
+			m_w.ebene.mars = null
+			m_w.ebene = null
 
 	# 4. Optionale 3D-Skelett-/Stopp-Prüfung mit echten Kaufmodellen (Bauserver / lokal mit modellsatz_aktuell)
 	if FileAccess.file_exists("res://kampf/daten/spear.bin") and FileAccess.file_exists("res://daten/held_WACHE_M.bin"):

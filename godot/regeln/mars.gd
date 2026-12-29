@@ -1141,7 +1141,10 @@ func drink_helps(item: String, t: Fighter) -> bool:
 func _auto_order(f: Fighter) -> Array:
 	leere_ablegen(f)
 	if kerbe and gk != null:     # 930.6: Vorschlag der Bedienung (DESIGN-GLUT.md 7.1, 7.6)
-		return ["KERBE", gk.vorschlag(f)]
+		var v: Dictionary = gk.vorschlag(f)
+		if bool(v.get("wechsel", false)) and can_draw(f):
+			return ["draw"]
+		return ["KERBE", v]
 	var friend = null
 	for x in all:
 		if x.side == f.side and x.standing() and x.hp * 2 < x.max_hp:

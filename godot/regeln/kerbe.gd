@@ -695,6 +695,13 @@ func rechnung(f: Variant, p: Dictionary) -> Dictionary:
 	var t_ziel: Variant = m.by_id(ziel_id) if ziel_id != "" else null
 	if tun != WARTEN and tun != WURF and t_ziel != null and not tun in OHNE_ZIEL and not hin is Vector2 and zurueck_ < 1 and not (m.ZAUBER.has(tun) or _waffe(f).art == "fern") \
 			and m._ebene_an() and not m._ebene().nah(f, t_ziel):     # Heranrücken wie held_zug (Regel 2): freie Felder, dann je Feld ein Schritt bis auf eine Kerbe
+		# Chef 29.12., 20:24 & 20:38: steht der Held zu nah (z. B. Speer bei 0,3 m), kein Stoß, kein kostenloses Zurücktreten, keine Kerbe verloren
+		if m._ebene().zu_nah(f, t_ziel):
+			r["reicht"] = false
+			r["zu_nah"] = true
+			r["heran"] = false
+			r["halt"] = kerbe
+			return r
 		var hr: Array = m._ebene().heran_felder(f, t_ziel, je, frei_ + ceili(float(maxi(0, kerbe - 1)) / float(maxi(1, _i("schritt")))))
 		# Chef 14.12., 15:44 („wenn ich … laufen will, soweit ich kann, dann will ich doch laufen, soweit ich kann und nicht, dass das
 		# Gerät dann aufhört zu laufen und mir irgendeine Kerbe reserviert“): kommt er nicht heran, läuft er mit allen Kerben
@@ -1055,14 +1062,52 @@ func _ausweichen(f: Variant, p: Dictionary) -> Dictionary:
 			if int(rechnung(f, q)["tun"]) > 0 and not wirkungslos(f, q):
 				return q
 	var tun := String(p.get("tun", WAFFE))
+	var r0 := rechnung(f, p)
+	var ist_zu_nah := bool(r0.get("zu_nah", false))
 	var von: Vector2 = Arena.punkt(m, f)
-	var n := int(w()["vorschlag"]["ausweich_richtungen"])
 	var weit := int(f.gl.frei) + int(f.gl.kerben) / maxi(1, _i("schritt"))
 	var platz := {}
 	var platz_chance := 0
+	var best_rueck := {}
 	var ohne_chance: bool = m.ZAUBER.has(tun) and tun != "Z_FUNKEN"     # Zauber ohne eigene Trefferrechnung (rechnung): der nächste Platz ohne volle Deckung
 	var durch := {}
 	var durch_chance := 0
+	if ist_zu_nah and not m.ZAUBER.has(tun):
+		# Chef 29.12., 20:24 & 20:38: bei zu nah erst normale kurze Rückzugsschritte (0° / ±SCHRAEG_GRAD, wie R2 am Rand) prüfen;
+		# mit genug Kerben Rückzug + Stoß in derselben Runde, sonst Rückzug in Reichweite für die nächste, bei Wand Waffenwechsel
+		var weg_dir := von - Arena.punkt(m, t)
+		weg_dir = weg_dir.normalized() if weg_dir.length() > Arena.GLEICH else Vector2(-1.0 if f.side == "PARTY" else 1.0, 0.0)
+		var schritt_m := float(Arena.w()["schritt_m"])
+		var max_schr := weit * int(Arena.w()["kerbe_weg_schritte"])
+		for st: int in range(1, max_schr + 1):
+			for g: float in [0.0, Arena.SCHRAEG_GRAD, -Arena.SCHRAEG_GRAD]:
+				var hin := von + weg_dir.rotated(deg_to_rad(g)) * float(st) * schritt_m
+				var q := {"tun": tun, "ziel": t.id, "hin": hin, "vertiefen": nl, "haltung": AUTO}
+				var r := rechnung(f, q)
+				if bool(r["kein_weg"]):
+					continue
+				if bool(r.get("durchbruch", false)):
+					if int(r["chance"]) > durch_chance:
+						durch_chance = int(r["chance"])
+						durch = {"tun": WARTEN, "hin": hin, "haltung": AUTO}
+				elif bool(r["reicht"]) and r.has("treffer") and int((r["treffer"] as Dictionary)["chance"]) > platz_chance:
+					platz_chance = int((r["treffer"] as Dictionary)["chance"])
+					platz = q
+				elif best_rueck.is_empty():
+					var qw := {"tun": WARTEN, "hin": hin, "haltung": AUTO}
+					var rw := rechnung(f, qw)
+					var wp: PackedVector2Array = rw["pfad"]
+					if not bool(rw["kein_weg"]) and bool(rw["reicht"]) and not bool(rw.get("durchbruch", false)) and not bool(rw.get("gekuerzt", false)) \
+							and not wp.is_empty() and m._ebene().nah(f, t, wp[wp.size() - 1]):
+						best_rueck = qw
+			if not platz.is_empty():
+				return platz
+		if not best_rueck.is_empty():
+			return best_rueck
+		if _wechsel_hilft(f, t):
+			return {"tun": WARTEN, "wechsel": true, "haltung": AUTO}
+		return durch if not durch.is_empty() else {"tun": WARTEN, "haltung": AUTO}
+	var n := int(w()["vorschlag"]["ausweich_richtungen"])
 	for k: int in range(1, weit + 1):     # nah zuerst: bei gleicher Chance gewinnt der kürzere Weg
 		for i: int in n:
 			var hin := von + Vector2.from_angle(TAU * float(i) / float(n)) * float(k) * feld_ebene_m()
@@ -1081,6 +1126,19 @@ func _ausweichen(f: Variant, p: Dictionary) -> Dictionary:
 				platz_chance = int((r["treffer"] as Dictionary)["chance"])
 				platz = q
 	return platz if not platz.is_empty() else durch
+
+
+## Prüft ohne dauerhafte Zustandsänderung, ob der Waffenwechsel gegen einen zu nahen Gegner [t] eine nutzbare Waffe in die Hand bringt
+func _wechsel_hilft(f: Variant, t: Variant) -> bool:
+	if not kann_wechseln(f) or not m._ebene_an():
+		return false
+	var alt_drawn: bool = f.drawn
+	f.drawn = not f.drawn
+	var wd := _waffe(f)
+	var ok: bool = (String(wd.art) == "fern" and f.wuerfe() != 0) or not bool(m._ebene().zu_nah(f, t))
+	f.drawn = alt_drawn
+	m._ebene()._sync()
+	return ok
 
 
 ## der Vorschlag ohne Blick auf die Wirkung (Stand vor Bello 25.12.; ihn nennt vorschlag in allen Fällen, in denen der Zug wirkt)
@@ -1314,6 +1372,8 @@ func held_zug(f, p: Dictionary) -> void:
 		if tun != WARTEN and not String(p.get("ziel", "")) in rechnung_ziele:     # vom Platz aus nicht erreichbar: nur die Haltung
 			_setze_haltung(f, kerbe, h)
 			return
+	if bool(p.get("wechsel", false)) and kann_wechseln(f):
+		waffe_vorweg(f)
 	if tun == WARTEN:
 		_setze_haltung(f, kerbe, h)
 		# 2188.4 (Chef 07.12., Testbuild 306: „Haltung“ gewählt, keine Zeile): der ganze Zug in Wehr sagt es mit den drei Wortlauten
@@ -1340,6 +1400,10 @@ func held_zug(f, p: Dictionary) -> void:
 	var fern: bool = m.ZAUBER.has(tun) or _waffe(f).art == "fern"
 	var gegangen_zug := false
 	if not fern and not _held_nah(f, t):
+		# Chef 29.12., 20:24 & 20:38: steht der Held zu nah (z. B. Speer bei 0,3 m), keinen freien Schritt und keine Kerbe verbrauchen, nicht ins Leere stoßen
+		if m._ebene_an() and m._ebene().zu_nah(f, t):
+			_setze_haltung(f, kerbe, h)
+			return
 		var von_zug: Vector2 = Arena.punkt(m, f)
 		while not _held_nah(f, t) and frei_ > 0:     # Regel 2: freier Schritt, je Stück ein Feld in Metern
 			frei_ -= 1
