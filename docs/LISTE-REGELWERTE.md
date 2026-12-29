@@ -2587,20 +2587,20 @@ Gelesen in: Sim.
 | `nicht_waehlbar` | Bergbau, Illusion, Beschwörung, Wurfwaffen, Schlösser knacken, Fallen entschärfen, Tiere beruhigen, Angeln, Jagd, Schmieden, Schneidern, Runenkunde | Chef 28.12.2026, 15:29: Ja zu „Soll alles, was noch nichts bewirkt, bis dahin grau und nicht wählbar sein?“: alle Fertigkeiten aus „ohne_wirkung“, sichtbar, wieder wählbar, sobald sie wirken; gilt nur für die eigene Wahl, nicht für die feste Ausstattung der Herkünfte und nicht für Spielstände. Vorher 984.1 (Chef 11.11., 20:12 „984 A“): Illusion und Beschwörung in Kapitel 1 nicht zur Wahl wie Bergbau (461c) | `regeln/brs_held.gd` |
 | `im_menue_verborgen` | Bergbau, Illusion, Beschwörung | Was das Heldenmenü (Reiter „Fertigkeiten“) unter den ungeübten nicht nennt; Stand vor dem 28.12., als es dafür „nicht_waehlbar“ las | `skripte/menue.gd` |
 | `verborgen` | Bergbau | 461c: Bergbau zeigt sich erst ab Kapitel 2; die übrigen nicht wählbaren stehen bei der Erschaffung matt da (984.1, Fund t278.38) | `regeln/brs_held.gd` |
-| `ohne_wirkung` | Hügelvolk, Wurfwaffen, Schlösser knacken, Fallen entschärfen, Illusion, Beschwörung, Tiere beruhigen, Bergbau, Angeln, Jagd, Schmieden, Schneidern, Runenkunde | Release-Plan Block C (Chef 28.12.2026, 15:29: grau und nicht wählbar, bis es wirkt, siehe „nicht_waehlbar“): was in Kapitel 1 nichts bewirkt und in der Erschaffung den Satz [954.1.spaeter] trägt; vorher im Code (erschaffung_brs.gd OHNE_WIRKUNG). Am Code belegt 24.12.: keine Stelle liest den Wert dieser Fertigkeiten, zu Wurfwaffen gehört keine Waffe, Illusion und Beschwörung haben keinen Zauber. Aus der alten Liste entfallen, weil sie wirken: Überreden (Probe bei Pim), Einschüchtern (Späher verjagen), Heilkunde (Verband), Spähen (Gegner lesen). Neu: Bergbau. Schleichen wirkt seit dem 28.12. (welt „schleichen“) | `skripte/erschaffung_brs.gd` |
+| `ohne_wirkung` | Wurfwaffen, Schlösser knacken, Fallen entschärfen, Illusion, Beschwörung, Tiere beruhigen, Bergbau, Angeln, Jagd, Schmieden, Schneidern, Runenkunde | Release-Plan Block C (Chef 28.12.2026, 15:29: grau und nicht wählbar, bis es wirkt, siehe „nicht_waehlbar“): was in Kapitel 1 nichts bewirkt und in der Erschaffung den Satz [954.1.spaeter] trägt; vorher im Code (erschaffung_brs.gd OHNE_WIRKUNG). Am Code belegt 24.12.: keine Stelle liest den Wert dieser Fertigkeiten, zu Wurfwaffen gehört keine Waffe, Illusion und Beschwörung haben keinen Zauber. Aus der alten Liste entfallen, weil sie wirken: Überreden (Probe bei Pim), Einschüchtern (Späher verjagen), Heilkunde (Verband), Spähen (Gegner lesen). Neu: Bergbau. Schleichen wirkt seit dem 28.12. (welt „schleichen“), das Hügelvolk seit dem 29.12. (voelker „neue_wuerfe_je_kampf“) | `skripte/erschaffung_brs.gd` |
 
 ### erschaffung.voelker
 
 Gelesen in: `regeln/brs_held.gd`, `regeln/mars.gd`
 
-- **voelker:** E 72: Mensch +1 frei und eine Startfertigkeit mehr (Wandelbar); sonst je +1, +1, -1 und ein Merkmal
+- **voelker:** E 72: Mensch +1 frei und eine Startfertigkeit mehr (Wandelbar); sonst je +1, +1, -1 und ein Merkmal. neue_wuerfe_je_kampf (Glückskind, Chef 29.12.2026, 08:54): so viele Fehlschläge des Helden je Kampf werden neu gewürfelt, der erste zuerst, das zweite Ergebnis gilt; Angriff, Zauber, Kampfhandlung und Antwort zählen, volle Deckung nicht
 
-| Eintrag | plus | frei | fertigkeit_extra | merkmal | glueck_versuch |
+| Eintrag | plus | frei | fertigkeit_extra | merkmal | neue_wuerfe_je_kampf |
 |---|---|---|---|---|---|
 | Mensch | – | 1 | 1 | Wandelbar |  |
 | Elf | gewandtheit 1; wahrnehmung 1; zaehigkeit -1 |  |  | Wachsame Sinne |  |
 | Zwerg | zaehigkeit 1; verstand 1; gewandtheit -1 |  |  | Steinblut |  |
-| Hügelvolk | gewandtheit 1; wille 1; kraft -1 |  |  | Glückskind | art ; unter_leben 0,5 |
+| Hügelvolk | gewandtheit 1; wille 1; kraft -1 |  |  | Glückskind | 1 |
 | Orkblütiger | kraft 1; zaehigkeit 1; wille -1 |  |  | Letzter Atemzug |  |
 
 ### erschaffung.fertigkeiten

@@ -20,7 +20,7 @@ Homer 11.11.; Vorgang 954.1 für den Bau 954 (Tom): Gedrückthalten auf Grundwer
 - `[954.1.volk.mensch]` Wandelbar: ein freier Punkt, wohin du willst, und eine Fertigkeit mehr zum Start. / EN: Adaptable: one free point wherever you like, and one extra skill at the start.
 - `[954.1.volk.elf]` Wachsame Sinne: dich überrascht kein Hinterhalt. / EN: Watchful Senses: no ambush can surprise you. (Chef 28.12.: der Grabhund lähmt jeden, dafür überrascht den Elfen kein Hinterhalt)
 - `[954.1.volk.zwerg]` Steinblut: Gift wehrst du oft ganz ab, und was durchkommt, schadet dir nur halb. / EN: Stoneblood: you often shrug off poison entirely, and what gets through hurts you only half as much.
-- `[954.1.volk.huegelvolk]` Glückskind: das Glück steht dir bei, wenn es darauf ankommt. / EN: Child of Fortune: luck is on your side when it matters. (im MARS ohne Wirkung, nur im alten `klassisch.gd`: heute mit `[954.1.spaeter]`; Chefsache 954a)
+- `[954.1.volk.huegelvolk]` Glückskind: das Glück steht dir bei, wenn es darauf ankommt. / EN: Child of Fortune: luck is on your side when it matters. (wirkt seit 29.12., Chef 08:54: der erste Fehlschlag des Helden je Kampf wird neu gewürfelt, Meldung `[870.14.glueckskind]`)
 - `[954.1.volk.orkbluetiger]` Letzter Atemzug: einmal je Kampf lässt dich ein tödlicher Treffer mit dem letzten Rest Leben stehen. / EN: Last Breath: once per battle, a killing blow leaves you standing with your last scrap of life.
 
 ## Herkünfte `[954.1.herkunft.…]` (Fertigkeiten und „führt zu“ stehen schon auf dem Schirm)
