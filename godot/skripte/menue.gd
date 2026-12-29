@@ -609,6 +609,16 @@ static func vor(a: Dictionary, b: Dictionary) -> bool:
 # nicht Tragbares „· nicht tragbar“ in Rot; rechts ▲ gruen besser in allem, ▼ rot schlechter (upgradeVerdict; Angelegtes nie)
 const BESSER := Color("2a8a3a")
 const AKZENT := Color("e05a3a")       # Colors.accent
+## Chef 29.12., 16:15 („dass es ab Stufe X tragbar ist erst. Weil ansonsten verkaufe ich Sachen, die mir vielleicht was bringen würden“):
+## true, wenn dem Helden für [g] nur die Stufe fehlt
+static func nur_stufe_fehlt(hw_: BrsHeld, g: Dictionary) -> bool: return Beute.stueck_an(g) and not hw_.kann_tragen(g)
+## warum [g] nicht tragbar ist, für die Zeile in Tasche, Wechselliste und Laden; „“, wenn es tragbar ist
+static func sperre_kurz(hw_: BrsHeld, g: Dictionary) -> String:
+	var de := Sprache.aktiv() == "de"
+	if hw_.kann_tragen(g): return ""
+	if nur_stufe_fehlt(hw_, g): return ("ab Stufe %d tragbar" if de else "wearable from Level %d").replace(" ", "\u00a0") % int(g.get("ilvl", 1))   # bricht nie mitten darin um
+	return "nicht tragbar" if de else "can't wear"
+
 func ausruestungszeile(g: Dictionary) -> HBoxContainer:
 	var de := de_()
 	var r := HBoxContainer.new()
@@ -628,8 +638,8 @@ func ausruestungszeile(g: Dictionary) -> HBoxContainer:
 	var unten := Menue.listen_zeile_b(g)
 	if unten == "": unten = Testmodus.gross_anfang(Sprache.t(BrsHeld.daten()["seltenheiten"][String(g["rarity"])].get("name", g["rarity"])))   # Ring, Amulett ohne Kennwert: alt leer
 	if zweihaendig(g) and not unten.containsn("zweih") and not Beute.name(g).containsn("zweih"): unten += " · " + ("zweihändig" if de else "two-handed")
-	if not ok: unten += " · " + ("nicht tragbar" if de else "can't wear")
-	s.add_child(Stil.txt(unten, Stil.KLEIN_SP, Stil.DIM if ok else AKZENT))
+	if not ok: unten += " · " + Menue.sperre_kurz(hw, g)
+	s.add_child(Stil.txt(unten, Stil.KLEIN_SP, Stil.DIM if ok else (Spielstaende.mangel() if Menue.nur_stufe_fehlt(hw, g) else AKZENT)))
 	r.add_child(s)
 	var angelegt := false
 	for pl in PLATZ_REIHE:
@@ -1593,8 +1603,8 @@ func _wechsel_zeile_b(g: Dictionary, platz: String, zu: Callable, de: bool) -> C
 	elif u == 0: wort = "gemischt" if de else "mixed"
 	if wort != "": unten += " · " + wort
 	# 521 (Chef 03.11., 23:23, „nicht tragbar“ matt mit dem Grund; seit 644a A die Mindeststufe): wie die Zeile der Tasche
-	if not ok: unten += " · " + ("nicht tragbar" if de else "can't wear")
-	var ul := Stil.zeile(unten, 13, Stil.DIM if ok else Color(Stil.DIM, 0.6))
+	if not ok: unten += " · " + Menue.sperre_kurz(hw, g)
+	var ul := Stil.zeile(unten, 13, Stil.DIM if ok else (Spielstaende.mangel() if Menue.nur_stufe_fehlt(hw, g) else Color(Stil.DIM, 0.6)))
 	ul.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ul.custom_minimum_size.x = 60 * DP
 	v.add_child(ul)
