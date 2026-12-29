@@ -629,11 +629,20 @@ func durchsicht(m: ShaderMaterial, mark := 0) -> void:
 		x.set_shader_parameter("cut_on", 1.0)
 		if String(karte.daten.get("art", "")) == "FOREST": x.set_shader_parameter("cut_weit", 1.3)   # 491 (353a): Held ganz zu sehen
 		if not v.is_empty():
-			x.set_shader_parameter("vorn", Vector4(v["ab"], v["deckkraft"], v["umkreis"], v["brust"]))
-			x.set_shader_parameter("vorn_weich", Vector2(v["weich"][0], v["weich"][1]))
-			x.set_shader_parameter("vorn_kante", Vector4(v["kante"][0], v["kante"][1], v["kante"][2], v["kante"][3]))
+			var a: Dictionary = v["arten"][v["art"]]
+			x.set_shader_parameter("vorn", Vector4(v["umkreis"], v["brust"], a["weich"], 1.0 if v["art"] == "rand" else 0.0))
+			x.set_shader_parameter("vorn_ab", Vector2(v["ab"][0], v["ab"][1]))
+			x.set_shader_parameter("vorn_krone", v["krone"])
+			x.set_shader_parameter("vorn_rausch", Vector2(a["rauschen"][0], a["rauschen"][1]))
 		laub.append(x)
 		x = x.next_pass as ShaderMaterial
+
+# 1720: ein Baum, der dem Helden weicht, liegt nicht mehr unter dem Nebel; er liest dessen Karte und bleibt so dunkel, bis er weg ist
+func vorn_nebel(t: Texture2D, mass: Vector4) -> void:
+	for m in laub:
+		if m.get_shader_parameter("vorn") == null: continue
+		m.set_shader_parameter("vorn_nebel", t)
+		m.set_shader_parameter("vorn_nebel_m", mass)
 
 # Cäsar 10.12. (Chef 10.12., 11:03: Knopf zum Sprechen da, Morwen nicht zu sehen; Kamera gedreht, Laub oder Huette davor): die Person
 # in Sprechweite (spiel.gd person_nah) bekommt dieselbe Durchsicht wie der Held, Laub und Haus als Ganzes
@@ -690,19 +699,20 @@ func zelle_setzen(z: Dictionary, an: bool) -> void:
 # 1484a: Durchsicht in den Zellen, die das Loch beruehren koennen: Strecke vom Helden (1,2 m dahinter) zur Kamera bis 25 m ueber ihm,
 # Zelle um den Lochrand (toon.gdshader deck: 2 × cut_weit quer) und 0,5 m Spiel erweitert
 const ZELL_RAND := 2.0 * 1.3 + 0.5
-# 1720: kann der Shader in dieser Zelle etwas vor dem Helden ausblenden (toon.gdshader „vorn“ samt Rand)? Kiste nach quer und zur Kamera
-# hin zerlegt: Mitte und halbe Ausdehnung; „boden“ ist, was sie längs der Sehachse am Boden verdeckt
+# 1720: kann in dieser Zelle ein Baum dem Helden weichen (toon.gdshader v_vorn, frei)? Kiste nach quer und zur Kamera hin zerlegt: Mitte
+# und halbe Ausdehnung; ein Baum verdeckt längs der Sehachse Boden bis Höhe mal „steil“ hinter sich
+const BAUM_MEHR := 4.0   # so viel höher als die Zelle kann ein Baum sein, von dem nur der Fuß in ihr liegt (Zellen teilen nur im Grundriss)
 static func zelle_vorn(box: AABB, fuss: Vector3, zur: Vector3, v: Dictionary) -> bool:
 	var hin := Vector2(zur.x, zur.z).normalized()
 	var m := box.get_center() - fuss
-	var h := box.size * 0.5
-	var weit: float = float(v["umkreis"]) + float(v["kante"][3])
+	var h := box.size * 0.5 + Vector3(1, 0, 1) * float(v["ast"])   # der Stamm kann neben der Zelle stehen
+	var a: Dictionary = v["arten"][v["art"]]
+	var weit: float = float(v["umkreis"]) + float(a["weich"]) + maxf(float(v["krone"]), 1.5 * float(a["rauschen"][0]))
 	if absf(m.z * hin.x - m.x * hin.y) - absf(hin.y) * h.x - absf(hin.x) * h.z > weit: return false
 	var vor := m.x * hin.x + m.z * hin.y
 	var tief := absf(hin.x) * h.x + absf(hin.y) * h.z
-	if vor + tief < float(v["ab"]) - float(v["kante"][2]): return false
-	var steil := Vector2(zur.x, zur.z).length() / zur.y
-	return vor - tief - (m.y + h.y) * steil <= weit
+	if vor + tief < float(v["ab"][0]): return false
+	return vor - tief - (m.y + h.y + BAUM_MEHR) * Vector2(zur.x, zur.z).length() / zur.y <= weit
 
 func zellen_nah(held_pos: Vector3, wer_pos := held_pos) -> void:
 	if zellen.is_empty(): return

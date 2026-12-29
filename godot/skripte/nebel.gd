@@ -167,6 +167,7 @@ var _wasser_ohne := false
 func wasser_nebel() -> void:
 	_wasser_ohne = Testmodus.alles_sichtbar
 	var g = spiel.get("gebiet")
+	if g and an: g.vorn_nebel(tex, Vector4.ZERO if _wasser_ohne else Vector4(breite * Karte.TS, hoehe * Karte.TS, breite, hoehe))   # 1720
 	if g == null or not an or not g.info.get("hoehle", false): return   # Karten mit „hoehle“ (Systemfrage 1566)
 	for mi in (g as Node).find_children("*Wasser*", "MeshInstance3D", true, false):
 		for s in (mi as MeshInstance3D).mesh.get_surface_count():
