@@ -759,7 +759,9 @@ def ausgang():
     # das Licht stand drei Kacheln draussen und reichte nur bis zur Zeile NR - 3 (gerechnet am Boden mittags 0,41 an der
     # Ausgangskachel, zwei Kacheln hinein 0,03); jetzt wie alt (EXIT 3,4 Kacheln um die Ausgangskachel): eine Kachel draussen,
     # weiter und breiter, bis in die erste Zeile des Raums vor dem Gang (Test tageslicht_1091)
-    LICHTER.append(dict(art='tageslicht', pos=[x, ty(NR + 1), 300], ziel=[x, ty(NR - 3), 0], kraft=1.2, reich=9.0, winkel=40))
+    # 29.12.: seit der Belichtung x5 (1303) brannte der Boden mit der Handfackel weiss aus (Kachel 10,18). Tageslicht nimmt auf dem kurzen
+    # Weg nicht ab (abfall 0): vorn schwaecher, hinten im Gang gleich hell; rand = spot_angle_attenuation; kraft_gebacken: indirektes Licht im Fels wie bisher
+    LICHTER.append(dict(art='tageslicht', pos=[x, ty(NR + 1), 300], ziel=[x, ty(NR - 3), 0], kraft=0.28, reich=9.0, winkel=40, abfall=0.0, rand=1.0, kraft_gebacken=1.2))
     # Ausblick am Ende des Gangs (alt MapEdge: draussen bleibt es hell): Lauf 2 stand er mit dem Ruecken zur Kamera (unsichtbar)
     # Lauf 1 (Pruefer: grosse hellgruene Flaeche ohne Quelle): kein stehender Ausblick mehr; draussen liegt der Boden im Tageslicht
     # (alt: goldener Boden am Ausgang, EXIT FFF4D8), eine Handbreit ueber dem Grund, leuchtet von selbst, nach aussen heller
@@ -993,7 +995,7 @@ def backen():
         f = lin(int(l.get('farbe', farbe.get(a, 'FFFFFF')), 16))
         if a == 'tageslicht':
             d = bpy.data.lights.new('b%d' % k, 'SPOT'); d.spot_size = math.radians(l.get('winkel', 30) * 2)
-            d.energy = 2000.0 * l.get('kraft', 1.0)
+            d.energy = 2000.0 * l.get('kraft_gebacken', l.get('kraft', 1.0))
         else:
             d = bpy.data.lights.new('b%d' % k, 'POINT'); d.shadow_soft_size = 0.1
             d.energy = 60.0 * l.get('kraft', 1.0)          # Godot OmniLight Kraft ~1 bei Reichweite 2,4–4,4 Kacheln, grob gleich hell
