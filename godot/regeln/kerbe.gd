@@ -779,7 +779,7 @@ func planen() -> void:
 				p.gross = true
 			else:
 				p.art = "stab"
-		elif art == "Riesenspinne" and ab(g, z) > NAH:
+		elif art == "Riesenspinne" and ab(g, z) > NAH and (not spinne_biss or ab(z, g) > NAH):     # erreicht das Ziel sie schon, zieht das Netz nicht näher (ihr Biss reicht kürzer): sie rückt nach und beißt
 			p.art = "netz"
 			p.gross = true
 		elif art == "Kobold" and ab(g, z) > NAH and not g.gl.gereizt and aktion_fern(z) == "":
@@ -998,6 +998,7 @@ static func _vor(a_begl: bool, a_hp: int, b_begl: bool, b_hp: int) -> bool:
 	return a_hp < b_hp
 
 
+static var spinne_biss := true     # nur Gegenprobe des Tests tests/spinne_biss.gd: aus wirft die Spinne auch dann Netze
 ## nur für die Gegenprobe des Kerntests tests/vorschlag_wirkung.gd: aus gibt den Vorschlag ohne Blick auf die Wirkung (im Spiel immer an)
 static var vorschlag_wirkung := true
 
