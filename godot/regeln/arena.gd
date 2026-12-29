@@ -194,8 +194,15 @@ static func form_figur(f: Mars.Fighter) -> Dictionary:
 ## Chef 20.12. („Ja, fang an“): die Form [form] (Modell [key]) für einen Helden oder Gefährten mit oder ohne Schild. Ohne Schild führt er
 ## die gekauften Einhand-Hiebe P1_ statt des selbst gebauten „Hieb“ und der Schwerthiebe des Schildsatzes SS_, mit Schild nie P1_ (und
 ## ohne „Hieb“, sobald SS_ da ist: sonst schlägt der alte Handhieb den Torso/Umhang bis 7,5 cm in den Schild).
+## Ausnahme Speer (Bello 29.12.): figur.gd spielt für Speer mit und ohne Schild immer SPEER_STOESSE — die Ebene rechnet dieselben Bewegungen.
 ## Formen ohne P1_ (Stab, Bogen) bleiben, wie sie sind. Gemerkt je Modell: ebene.gd _form_merk erkennt die Form am selben Objekt
+const SPEER_STOESSE := ["Stich", "P1_Stich_kurz", "P1_AttackB", "P1_AttackB_tief"]
 static var _form_hand := {}
+static func _ist_speer_key(key: String) -> bool:
+	var teil := key.get_slice(":", key.get_slice_count(":") - 1) if key.contains(":") else key
+	return teil == "spear" or teil.begins_with("spear_")
+
+
 static func form_hand(key: String, form: Dictionary, schild: bool) -> Dictionary:
 	var an: Dictionary = form.get("angriffe", {})
 	if not an.keys().any(func(n: String) -> bool: return n.begins_with("P1_")):
@@ -205,9 +212,14 @@ static func form_hand(key: String, form: Dictionary, schild: bool) -> Dictionary
 		var neu := form.duplicate()
 		var hat_ss: bool = an.keys().any(func(n: String) -> bool: return n.begins_with("SS_"))
 		neu["angriffe"] = {}
-		for n: String in an:
-			if (not n.begins_with("P1_") and (n != "Hieb" or not hat_ss)) if schild else (n != "Hieb" and not n.begins_with("SS_")):
-				neu["angriffe"][n] = an[n]
+		if _ist_speer_key(key):
+			for n: String in an:
+				if n in SPEER_STOESSE:
+					neu["angriffe"][n] = an[n]
+		else:
+			for n: String in an:
+				if (not n.begins_with("P1_") and (n != "Hieb" or not hat_ss)) if schild else (n != "Hieb" and not n.begins_with("SS_")):
+					neu["angriffe"][n] = an[n]
 		_form_hand[k] = neu
 	return _form_hand[k]
 

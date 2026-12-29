@@ -1106,7 +1106,7 @@ Gelesen in: `regeln/arena.gd`
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `Schwerthieb` | 0,6 | – | – |
-| `Stich` | 0,8 | – | – |
+| `Stich` | 0,8 | – | `regeln/arena.gd` |
 
 #### arena.reichweite_je_figur.soeldner:CLERIC:quarterstaff
 
@@ -1143,7 +1143,7 @@ Gelesen in: `regeln/arena.gd`
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `Schwerthieb` | 0,6 | – | – |
-| `Stich` | 0,8 | – | – |
+| `Stich` | 0,8 | – | `regeln/arena.gd` |
 
 #### arena.reichweite_je_figur.held:ROGUE:dagger
 
@@ -1292,13 +1292,13 @@ Gelesen in: `regeln/arena.gd`
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `Schwerthieb` | 0,6 | – | – |
-| `Stich` | 0,8 | – | – |
+| `Stich` | 0,8 | – | `regeln/arena.gd` |
 
 #### arena.reichweite_je_figur.held:FIGHTER:spear
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Stich` | 1,34 | – | – |
+| `Stich` | 1,34 | – | `regeln/arena.gd` |
 | `Speer` | 1,5 | – | – |
 
 ### arena.kit_je_nr

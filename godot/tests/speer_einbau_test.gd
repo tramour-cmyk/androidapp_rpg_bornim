@@ -173,6 +173,47 @@ func _lauf() -> void:
 		pruefe(fremd.is_empty() and ges.size() == SPEER_STOESSE.size(), "Figur(%s): 8x nur SPEER_STOESSE (alle 4 Varianten, fremd=%s, gesehen=%s)" % [cfg[0], str(fremd), str(ges)])
 		fg.queue_free()
 
+	# 3b. Schild+Speer-Ebenen-Abgleich & 0,3-m-Nahfall (Bello 29.12., Weg B)
+	var sp_form_raw: Dictionary = Arena.form_von("held:FIGHTER:spear")
+	var sp_form_oh: Array = (Arena.form_hand("held:FIGHTER:spear", sp_form_raw, false).get("angriffe", {}) as Dictionary).keys()
+	var sp_form_sh: Array = (Arena.form_hand("held:FIGHTER:spear", sp_form_raw, true).get("angriffe", {}) as Dictionary).keys()
+	sp_form_oh.sort()
+	sp_form_sh.sort()
+	var nur_stoesse: bool = (not sp_form_sh.is_empty()) and sp_form_sh.all(func(n: Variant) -> bool: return String(n) in SPEER_STOESSE)
+	pruefe(sp_form_oh == sp_form_sh and nur_stoesse, "Schild+Speer-Ebenen-Abgleich: mit/ohne Schild identisch & nur SPEER_STOESSE (ohne=%s, mit=%s)" % [str(sp_form_oh), str(sp_form_sh)])
+	for mit_sh: bool in [false, true]:
+		var hw_n := BrsHeld.fuer_spiel("Probe", "Mensch", "Jägerkind")
+		hw_n.ausruestung["MAIN_HAND"] = {"uid": 1, "base": "shortbow", "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "name_seed": 0}
+		if mit_sh:
+			hw_n.ausruestung["OFF_HAND"] = {"uid": 2, "base": "round_shield", "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "name_seed": 0}
+		hw_n.zweite = {"uid": 3, "base": "spear", "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "name_seed": 0}
+		var bl_n: Dictionary = Aufruf.blatt(hw_n, hw_n.zweite)
+		var h_n := Mars.hero_fighter("hero", "PARTY", Vector2i(Mars.FRONT, 0), bl_n, 100000, bl_n.second, _skills)
+		var foes_n: Array = Aufruf.gegner("SKELETT", _monsters, Wuerfel.new(28))
+		var m_n := Mars.new([h_n], foes_n, _tab, Wuerfel.new(28), Wuerfel.new(12))
+		m_n.brs_einrichten()
+		m_n.kerbe = true
+		m_n.chosen = true
+		m_n.start(func(_t: Variant, _i: Variant) -> String: return Mars.PERFECT)
+		h_n.max_hp = 100000; h_n.hp = 100000
+		foes_n[0].max_hp = 100000; foes_n[0].hp = 100000
+		m_n.act(["draw"], func(_t: Variant, _i: Variant) -> String: return Mars.PERFECT)
+		var e_n: Variant = m_n._ebene()
+		e_n._sync()
+		var d03 := float(e_n.finde(h_n.id).k["vorn"]) + float(e_n.finde(foes_n[0].id).k["vorn"]) + 0.3
+		m_n.arena_punkte[h_n.id] = Vector2.ZERO
+		m_n.arena_punkte[foes_n[0].id] = Vector2(d03, 0.0)
+		e_n._sync()
+		var rech_n: Dictionary = m_n.gk.rechnung(h_n, {"tun": m_n.gk.WAFFE, "ziel": foes_n[0].id, "haltung": m_n.gk.AUTO})
+		var hp_n0: int = foes_n[0].hp
+		m_n.act(["attack", foes_n[0].id], func(_t: Variant, _i: Variant) -> String: return Mars.PERFECT)
+		var mv_n := Arena.punkt(m_n, h_n).length()
+		pruefe(int(rech_n.get("weg_kerben", -1)) == 0 and int(rech_n.get("tun", 0)) == 1 and bool(rech_n.get("reicht", false)) and mv_n >= 0.4 and foes_n[0].hp < hp_n0,
+			"0,3m-Nahfall (schild=%s): 0 Kerben, tun=1, tritt %.2f m zurück und trifft (%d->%d)" % [mit_sh, mv_n, hp_n0, foes_n[0].hp])
+		if m_n.ebene != null:
+			m_n.ebene.mars = null
+			m_n.ebene = null
+
 	# 4. Optionale 3D-Skelett-/Stopp-Prüfung mit echten Kaufmodellen (Bauserver / lokal mit modellsatz_aktuell)
 	if FileAccess.file_exists("res://kampf/daten/spear.bin") and FileAccess.file_exists("res://daten/held_WACHE_M.bin"):
 		print("\n=== 3D-Prüfung mit Kaufmodellen ===")

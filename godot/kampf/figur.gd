@@ -1802,7 +1802,7 @@ func _ss() -> bool:
 
 const EINHAND_HIEBE := ["P1_AttackA", "P1_AttackB", "P1_AttackB_tief", "P1_Stich_kurz", "P1_AttackC"]     # ANIMSET 1 HANDED MELEE WEAPON (held_kampf.py) + tiefer/kurzer Stich (333.5)
 const EINHAND_STICHE := ["P1_AttackB", "P1_AttackB_tief", "P1_Stich_kurz"]     # Testbuild 333.5: Stich-Varianten fuer PIERCING / Rapier
-const SPEER_STOESSE := ["Stich", "P1_Stich_kurz", "P1_AttackB", "P1_AttackB_tief"]     # Speer: nur Stoßbewegungen, nie Schwert-Hiebe
+const SPEER_STOESSE := Arena.SPEER_STOESSE     # Speer: nur Stoßbewegungen (gemeinsame Quelle mit arena.gd form_hand), nie Schwert-Hiebe
 var stich_nr := 0
 
 

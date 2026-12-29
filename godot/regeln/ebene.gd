@@ -797,6 +797,13 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 	if rest > 0 and f.seite == "FOES" and not _stoesst(f) and trifft(f, a, t) and not _reicht_hier(f, t) and _stur_zurueck(f, t, zum):
 		n += 1
 		rest -= 1
+	# Speer-Nahfall (Bello 29.12., Weg B): steht ein Gruppenmitglied näher als sein Angriffsplatz und erreicht seinen Gegner von hier
+	# nicht (_reicht_hier false, z. B. Speer nach Bogenwechsel bei 0,3 m Lücke), tritt es frei auf den Angriffsplatz zurück (innerhalb rest)
+	if rest > 0 and f.seite == "PARTY" and not _reicht_hier(f, t):
+		var zr := _party_zurueck(f, t, zum, rest)
+		if zr > 0:
+			n += zr
+			rest -= zr
 	var platz := platz_finden(f, t, a)
 	var ziel := t.p if platz == Vector2.INF else platz
 	# 438a: wer nicht vorstößt, geht bis an seinen Platz (dort erreicht seine Spitze den Körper, _hinein), nicht nur in Reichweite
@@ -984,6 +991,55 @@ func _stur_zurueck(f: Figur, t: Figur, zum: Callable) -> bool:
 	f.p = p0
 	f.blick = b0
 	return false
+
+
+## Speer-Nahfall (Bello 29.12., Weg B): ein Gruppenmitglied, das näher als seine wirksame Schlagweite steht und das Ziel von hier nicht
+## erreicht (_reicht_hier false), tritt geradewegs (oder leicht seitlich) bis zum nächsten freien Abstand zurück, an dem es trifft und
+## _reicht_hier gilt (je Schritt höchstens schritt_m, gesamt <= rest). Gibt die gegangenen Schritte zurück (0: blockiert / keiner gefunden)
+func _party_zurueck(f: Figur, t: Figur, zum: Callable, rest: int) -> int:
+	var a := bester(f)
+	var d := f.p.distance_to(t.p)
+	if a.is_empty() or d < GLEICH:
+		return 0
+	var s := float(W()["schritt_m"])
+	var fein := maxf(float(W().get("vorstoss", {}).get("reicht_m", 0.1)), 0.05)
+	var max_d := d + s * float(rest)
+	var ap := _angriffsplatz_in(f, t, false)
+	if ap != INF:
+		max_d = minf(max_d, maxf(ap + float(a["reichweite"]) * 0.5, d + s))
+	var weg := (f.p - t.p).normalized()
+	var p0 := f.p
+	var b0 := f.blick
+	for g: float in AUSWEICH_GRAD:
+		var d_vec := weg.rotated(deg_to_rad(g))
+		var d_test := d + fein
+		while d_test <= max_d + GLEICH:
+			var q_ok := t.p + d_vec * d_test
+			var anzahl := maxi(1, ceili(p0.distance_to(q_ok) / s - GLEICH))
+			if anzahl > rest:
+				break
+			f.p = q_ok
+			f.blick = zum.call(q_ok)
+			var ok_ziel := trifft(f, a, t) and _reicht_hier(f, t)
+			f.p = p0
+			f.blick = b0
+			if ok_ziel:
+				var frei_weg := true
+				var schritte_p: Array[Vector2] = []
+				for i in range(1, anzahl + 1):
+					var qi := p0.lerp(q_ok, float(i) / float(anzahl))
+					if not stellung_frei(f, qi, zum.call(qi)):
+						frei_weg = false
+						break
+					schritte_p.append(qi)
+				if frei_weg:
+					for qi: Vector2 in schritte_p:
+						f.p = qi
+						f.blick = zum.call(qi)
+						_log("zurueck", f, "ziel=%s nahfall=ja" % t.id)
+					return anzahl
+			d_test += fein
+	return 0
 
 
 ## Angriff (Regelseite 3): zum Ziel drehen, trifft nach der Regel oder nicht; Zeile mit Lücke und Reichweite
