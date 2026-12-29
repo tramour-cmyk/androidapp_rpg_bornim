@@ -1054,7 +1054,6 @@ static func stueck_zeilen_von(hw: BrsHeld, g: Dictionary) -> Array:
 	if Beute.ist_waffe(b):
 		z_.append(fett.call(Stil.txt(schaden_text(g, de), 16)))
 		z_.append(Stil.txt(grundwert_text(g, de), 13, Stil.DIM))
-		if wuerfe_text(g, de) != "": z_.append(Stil.txt(wuerfe_text(g, de), 13, Stil.DIM))
 	elif hat_kennwert(g):
 		z_.append(fett.call(Stil.txt(("Schutzwert %d" if de else "Protection %d") % Beute.schutzwert(g), 16)))
 	if hat_kennwert(g): z_.append(Stil.txt(guete_text(g, de), 14, Stil.TEXT))
@@ -1805,7 +1804,6 @@ static func stueck_zeilen_b(hw: BrsHeld, g: Dictionary) -> Array:
 	if waffe:
 		z_.append(fett.call(satz.call(schaden_text(g, de), 16, Stil.TEXT)))
 		z_.append(satz.call(grundwert_text(g, de), 13, Stil.DIM))
-		if wuerfe_text(g, de) != "": z_.append(satz.call(wuerfe_text(g, de), 13, Stil.DIM))
 	elif hat_kennwert(g):
 		z_.append(fett.call(satz.call(("Schutzwert %d" if de else "Protection %d") % Beute.schutzwert(g), 16, Stil.TEXT)))
 	if hat_kennwert(g): z_.append(satz.call(guete_text(g, de), 14, Stil.TEXT))
@@ -2629,11 +2627,6 @@ static func grundwert_text(g: Dictionary, de: bool) -> String:
 	var gw = BrsHeld.lade()["waffen"].get(BrsHeld.fertigkeit_von(String(g["base"])), {}).get("grundwert")
 	if gw == null: return "Schaden ohne Grundwert." if de else "Damage without an attribute."
 	return ("Schaden mit %s" if de else "Damage with %s") % ErschaffungBrs.tx(ErschaffungBrs.GRUNDWERT.get(String(gw), {"de": gw, "en": gw}))
-
-# [870.14.ding.wuerfe]: Wuerfe je Kampf einer Wurfwaffe (Grundform „wuerfe“), "" sonst
-static func wuerfe_text(g: Dictionary, de: bool) -> String:
-	var n := int(Beute.grundform(String(g["base"])).get("wuerfe", 0))
-	return ("Würfe: %d je Kampf" if de else "Throws: %d per battle") % n if n > 0 else ""
 
 # 870.7: Stueck mit einer Zahl, die die Guete aendert (Beute.kennwert)
 static func hat_kennwert(g: Dictionary) -> bool:
