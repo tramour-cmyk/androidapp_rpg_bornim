@@ -14,6 +14,13 @@ func pruefe(ok: bool, was: String) -> void:
 
 func _initialize() -> void: _lauf.call_deferred()
 
+## Stehen die gebauten Modelle da? Ohne sie überspringen darf nur der Kerntest (tools/godot/logik.py setzt KERNTEST=1), sonst ein Fehler
+func gebaut(was: String) -> bool:
+	if ["forest", "deep_forest", "village"].all(func(k: String) -> bool: return FileAccess.file_exists("res://daten/" + Gebiet.datei(k) + ".bin")): return true
+	if OS.get_environment("KERNTEST") == "1": print("ohne gebaute Modelle: %s nicht geprüft" % was)
+	else: pruefe(false, "%s: die gebauten Modelle fehlen; überspringen darf nur der Kerntest (KERNTEST=1)" % was)
+	return false
+
 ## Gegner der Art [art] auf [t] mit Blick [blick], allein auf der Karte; der Held steht auf [held], ohne Bewegung
 func stelle(art: String, t: Vector2i, blick: Vector2i, held: Vector2i, begleiter := 0) -> Streuner:
 	for s in h.liste: h._raeume(s)
@@ -375,6 +382,7 @@ func kopf() -> float:
 
 ## Die Schleichbewegungen ändern keine andere Haltung: weder im Kampf (HeldFigur.baue) noch auf der Karte, auch nicht nach dem Schleichen
 func _ruecken() -> void:
+	if not gebaut("Rumpf nach dem Schleichen"): return
 	var m := HeldFigur.baue({"herkunft": "Wanderer", "volk": "HUMAN", "aussehen": HeldFigur.vorgabe("Wanderer"), "ausruestung": {}}, [])
 	var ap := Gebiet.finde(m, "AnimationPlayer") as AnimationPlayer
 	var frisch := Gebiet.finde(m, "Skeleton3D") as Skeleton3D
@@ -591,6 +599,7 @@ func _leibwache() -> void:
 	h.kampf.connect(func(m, e, w): angriffe.append([m, e, w]))
 	h.frieden_bis = 0
 	if h._zu.is_empty(): h._zu_neu()
+	if not gebaut("Grimmzahns Leibwache"): return     # ohne sein Modell steht er nicht auf der Karte (leute.gd alle)
 	pruefe(h.gaeste.size() == 1 and not h.gaeste[0].gefolge.is_empty(), "Grimmzahn hat seine Leibwache")
 	schleiche(true)
 	for b: Begleiter in h.gaeste[0].gefolge if h.gaeste.size() == 1 else []:
@@ -618,6 +627,7 @@ func _enden() -> void:
 	schleiche(true)
 	spiel.im_kampf = true; spiel._schleichen_takt(); spiel.im_kampf = false
 	pruefe(not spiel.held.schleicht, "Kampf beendet das Schleichen")
+	var zu_fuss := gebaut("zu Fuß in ein anderes Gebiet")     # ohne gebaute Karte führt der Weg in den Kampf statt ins Gebiet (spiel.gd _geh_hinaus)
 	# zu Fuß weiter: wo Gegner umgehen, kommt er geduckt an, im Dorf richtet er sich auf, die Taste ist dort grau
 	for e in [["forest", true], ["deep_forest", true], ["forest", true], ["village", false]]:
 		var ziel: String = e[0]
@@ -629,6 +639,10 @@ func _enden() -> void:
 				if a.has("ziel") and String(a["ziel"].get("karte", "")) == ziel: aus = a
 		pruefe(not aus.is_empty(), "Ausgang von %s nach %s" % [spiel.karte.id, ziel])
 		if aus.is_empty(): break
+		if not zu_fuss:
+			spiel.betrete(ziel, Vector2i(int(aus["ziel"]["x"]), int(aus["ziel"]["y"])), String(aus["ziel"]["blick"]))
+			while spiel.ui.spricht(): spiel.ui.weiter()
+			continue
 		await spiel.geh_hinaus(aus)
 		await process_frame
 		spiel._schleichen_takt()
