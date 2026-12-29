@@ -98,6 +98,7 @@ func _zuendet(wer: String, f: Dictionary) -> void:
 	pruefe(sprung <= LAMPE_RUCK_M, "%s: Lampe springt (%.3f m)" % [wer, sprung])
 	print("LAMPE %s: nächste %.2f m vor dem Docht (zu Beginn %.2f), größter Schritt %.3f m" % [wer, nah, (lampe[0] - ort).dot(her), sprung])
 	pruefe(h.position.distance_to(los) < 0.01, "%s: nicht zurück getreten (%.2f m)" % [wer, h.position.distance_to(los)])
+	_lampe_vorn(wer)
 	pruefe(ruck <= RUCK_M and not h.sammelt(), "%s: danach Sprung der Hand (%.3f m) oder nicht fertig" % [wer, ruck])
 	spiel.zustand.flaggen.erase(Wandfackeln.merker(f))
 
@@ -123,6 +124,40 @@ func _noch_einmal(f: Dictionary) -> void:
 		pruefe(andere or Wandfackeln.brennt(spiel.karte, f), "zweiter Druck nach %d Bildern: Fackel bleibt dunkel" % nach)
 		h.position = los
 
+## aus der Tasche gegessen oder getrunken, während er zündet: erst zündet er fertig und tritt zurück, dann isst oder trinkt er auf seinem
+## alten Stand (Bello 29.12., 13:31: er blieb am Fels stehen, die Fackel dunkel)
+func _dabei_gegessen(f: Dictionary) -> void:
+	await _held("Hügelvolk", "m", f)
+	while spiel.ui.spricht(): spiel.ui.weiter()   # sonst öffnet das Menü nicht
+	for was: String in ["isst", "trinkt"]:
+		for nach: int in [10, 25, 60]:
+			spiel.zustand.flaggen.erase(Wandfackeln.merker(f))
+			var los: Vector3 = h.position
+			spiel.zuende_an(f)
+			for i in nach: await process_frame
+			spiel.oeffne_menue()
+			var m: Menue = spiel.find_children("*", "Menue", true, false)[-1]
+			if was == "isst": m.gegessen = true
+			else: m.getrunken = "healing_potion"
+			m.zu.emit()
+			var dran := -1
+			for i in 150:
+				await process_frame
+				if (h.essen_bis if was == "isst" else h.trinken_bis) >= 0.0: dran = i; break
+			var ab: Vector3 = h.position - los
+			for i in 5: await process_frame
+			print("%s nach %d Bildern: beginnt %d Bilder später, %.3f m daneben" % [was, nach, dran, ab.length()])
+			pruefe(dran >= 0 and ab.length() < 0.01 and h.position.distance_to(los) < 0.01, "%s nach %d Bildern: gar nicht oder am falschen Ort %s" % [was, nach, ab])
+			pruefe(Wandfackeln.brennt(spiel.karte, f), "%s nach %d Bildern: Fackel bleibt dunkel" % [was, nach])
+			h.haende_frei()
+			for i in 30: await process_frame
+			h.position = los
+
+## die Lampe der erhobenen Fackel sitzt nicht weiter vor ihm als bei hängendem Arm: am Fels würden sonst die Buckel daneben schwarz
+func _lampe_vorn(wer: String) -> void:
+	var vor: float = (h.fackel.global_position - h.global_position).dot(h.global_basis.z.normalized())
+	pruefe(vor <= Fackelarm.z("lampe_vor_m") + 0.01, "%s: Lampe %.2f m vor ihm" % [wer, vor])
+
 func _lauf() -> void:
 	if HeldFigur.lade_info().is_empty() or not HeldFigur.da("Wachsoldat"):
 		if OS.get_environment("KERNTEST") == "1": print("WANDFACKELTREFFEN ohne gebaute Modelle, nicht geprüft"); quit(0)
@@ -147,6 +182,7 @@ func _lauf() -> void:
 				await _held(volk, g, f)
 				if Wandfackeln.halter(spiel.gebiet, f) == null: pruefe(false, "kein Halter"); continue
 				await _zuendet("%s %s %s" % [volk, g, f["id"]], f)
+	if OS.get_environment("GEGENPROBE") == "": await _dabei_gegessen(alle[1])   # vor dem Kampf, danach öffnet das Menü nicht
 	# mitten im Schritt heran: losgehen und Kampfbeginn beenden es, die Fackel bleibt dunkel
 	if OS.get_environment("GEGENPROBE") == "":
 		for was: String in ["losgegangen", "Kampfbeginn"]:
@@ -165,6 +201,7 @@ func _lauf() -> void:
 			pruefe(absf(h.position.y - von.y) < 0.001, was + ": steht nicht auf der Kachel (%.3f m)" % h.position.y)
 			pruefe(not Wandfackeln.brennt(spiel.karte, f), was + ": Fackel brennt trotzdem")
 			if was == "Kampfbeginn": pruefe(h.feuerhaende.pose == "" and not h.fackelarm.ziel.is_finite(), "Kampfbeginn: Hand nicht frei")
-	if OS.get_environment("GEGENPROBE") == "": await _noch_einmal(alle[1])
+	if OS.get_environment("GEGENPROBE") == "":
+		await _noch_einmal(alle[1])
 	print("WANDFACKELTREFFEN %d Fehler" % fehler)
 	quit(1 if fehler else 0)

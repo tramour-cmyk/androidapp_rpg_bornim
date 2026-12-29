@@ -456,6 +456,14 @@ func zuende_an(f: Dictionary) -> void:
 	_steht_auf(held.kachel)
 	speichere()
 
+## zündet er gerade eine Wandfackel an, isst oder trinkt [was] er erst, wenn er zurückgetreten ist; geht er los, gar nicht mehr sichtbar
+func _nach_dem_zuenden(was: Callable) -> void:
+	var wer := held
+	if wer.zuendet():
+		while is_instance_valid(wer) and wer.zuendet(): await get_tree().process_frame
+		if not is_instance_valid(wer) or wer != held or wer.geht() or im_kampf: return
+	was.call()
+
 func wandfackeln_sicht() -> void:   # brennende lichten das Dunkel der Karte
 	for f: Dictionary in Wandfackeln.an(karte):
 		if Wandfackeln.brennt(karte, f): nebel.licht(Wandfackeln.merker(f), Wandfackeln.kachel(f["vor"]), Wandfackeln.daten()["sicht"])
@@ -1729,8 +1737,8 @@ func oeffne_menue(reiter := "") -> void:
 		ui.richte_ein()      # 399.1 Bedienung aus dem Menue System
 		held_figur_neu(figur_vorher)
 		fackel_neu()
-		if m.getrunken != "" and held: held.trinke(m.getrunken)   # Samuel 14.12.: er trinkt sichtbar, sobald die Welt wieder laeuft
-		elif m.gegessen and held: held.iss()   # Chef 28.12., 21:08: und isst sichtbar; wie oft er aß, zeigt eine Bewegung
+		if m.getrunken != "" and held: _nach_dem_zuenden(held.trinke.bind(m.getrunken))   # Samuel 14.12.: er trinkt sichtbar, sobald die Welt wieder laeuft
+		elif m.gegessen and held: _nach_dem_zuenden(held.iss)   # Chef 28.12., 21:08: und isst sichtbar; wie oft er aß, zeigt eine Bewegung
 		kamera.fern_neu()
 		ui.leiste.zeige(held_werte(), zustand, licht.nacht > 0.65)
 		# 1670a A (Chef 18.11., 15:37; Fund 1670: „die Anpassung der Grafik ist nicht erfolgt, ich musste das Spiel neu starten“): Gras,

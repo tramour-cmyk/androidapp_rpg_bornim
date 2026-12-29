@@ -179,7 +179,11 @@ func fehlt(s: Vector3, weit: float, hoch: float, boden: Callable) -> Vector3:
 
 func _richte_fackel() -> void:
 	if fackel == null or not is_instance_valid(fackel) or not fackel.is_inside_tree() or not fackel.is_visible_in_tree(): return
-	_fackel_an_faust(smoothstep(0.0, 1.0, maxf(w, 0.0)))
+	var e := smoothstep(0.0, 1.0, maxf(w, 0.0))
+	_fackel_an_faust(e)
+	# die Lampe bleibt so weit vor ihm wie bei hängendem Arm: näher am Fels schiene sie nur noch streifend, die Buckel daneben wären schwarz
+	var blick := figur.global_basis.z.normalized()
+	fackel.licht.global_position -= blick * maxf(0.0, (fackel.licht.global_position - figur.global_position).dot(blick) - z("lampe_vor_m")) * e
 	if _lampe <= 0.0: return
 	# sonst säße sie beim Anzünden im Fels: die Wand würde dunkel und fleckig. Die Flamme bleibt, wo sie ist
 	var her := _her(_lampe_ort)

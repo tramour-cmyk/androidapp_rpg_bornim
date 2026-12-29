@@ -376,7 +376,7 @@ func zuende(ort: Vector3, bewegung: String, ueberblendung: float, hand_s: float,
 		if f.x >= Fackelarm.z("schritt_ab_m") or not los.is_equal_approx(position):
 			var mit := waffengang != "" and hat_bewegung("Gehen_" + waffengang) and gang_w > 0.01
 			var weg := Vector3(hin.x, 0, hin.z) / weit * f.x + Vector3.UP * f.y
-			tritt_s = maxf(f.x, los.distance_to(position + weg)) / maxf(0.01, gang_w if mit else gang)
+			tritt_s = maxf(maxf(f.x, los.distance_to(position + weg)) / maxf(0.01, gang_w if mit else gang), Fackelarm.z("schritt_s"))
 			halt(); richtung = Vector3.ZERO
 			var dauer := tritt_s + maxf(anim.get_animation(bewegung).length, hand_s + ueberblendung + tritt_s)
 			_tritt = {"von": position, "los": los, "weg": weg, "ab": zeit, "gang": "Gehen_" + waffengang if mit else "Gehen",
@@ -555,6 +555,7 @@ func stehplatz(t: Vector2i) -> Vector3:
 	return p
 
 func setze(t: Vector2i, blick := "DOWN") -> void:
+	_tritt = {}   # sonst zöge ihn der Schritt zur Wandfackel an den alten Ort zurück
 	position = stehplatz(t)
 	rotation.y = {"UP": PI, "DOWN": 0.0, "LEFT": -PI / 2, "RIGHT": PI / 2}.get(blick, 0.0)
 	weg.clear()
