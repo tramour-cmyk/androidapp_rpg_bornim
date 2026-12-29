@@ -72,6 +72,8 @@ var schritt_ms := 300
 var naechst_ms := 0
 var alarm_bis := 0
 var gesehen_bis := 0     # so lange bleibt es nach dem letzten Blick auf es zu sehen (herde.gd zeige_sicht)
+var erblickt := -(1 << 30)   # zuletzt selbst in Sicht
+var nachhall := false    # nur noch mit seinem Rudel zu sehen: zählt beim Schleichen nicht als Auge (herde.gd _horche)
 var schwund := 0.0       # 0 ganz da, 1 ausgeblendet (blende)
 var _schwund_bild := 0.0
 var jagt := false
@@ -198,32 +200,63 @@ func blende(fort: bool, anteil: float) -> void:
 	if schwund > 0.0 and _weich.is_empty(): _weich_baue()
 	for w in _weich:
 		(w[0] as MeshInstance3D).set_surface_override_material(w[1], w[3] if schwund > 0.0 else w[2])
-		(w[4] as ShaderMaterial).set_shader_parameter("weg", schwund)
-	var sch := figur.get_node_or_null("Bodenschatten") as MeshInstance3D
-	if sch == null or not sch.material_override is ShaderMaterial: return
-	if not sch.has_meta("dichte"): sch.set_meta("dichte", (sch.material_override as ShaderMaterial).get_shader_parameter("dichte"))
-	(sch.material_override as ShaderMaterial).set_shader_parameter("dichte", float(sch.get_meta("dichte")) * (1.0 - schwund))
+		for d: ShaderMaterial in w[4]: d.set_shader_parameter("weg", schwund)
+	for m in _flecken: m.set_shader_parameter("weg", schwund)
 
-var _weich: Array = []            # je Fläche: Netz, Nummer, eigener Stoff, durchscheinender Stoff, dessen Farbdurchgang
+var _weich: Array = []            # je Fläche: Netz, Nummer, eigener Stoff, durchscheinender Stoff, alle seine Durchgänge
+var _flecken: Array[ShaderMaterial] = []     # weicher Schatten unter Leib und Pfoten (figur.gd), blendet mit
 static var _weich_shader: Array[Shader] = []
+static var _fleck_shader: Shader
 static var _weich_geladen := {}   # Arten, deren durchscheinender Stoff schon einmal gezeichnet ist
+static var _weich_wartet := {}    # Art -> ihre Probe, die gerade vor der Kamera hängt
 
-## einmal je Art ein Bild lang gleich nach dem Bau, sonst ruckelt das erste Ausblenden (am Rechner 0,8 s)
-func _weich_vorladen() -> void:
-	if _weich_geladen.has(art): return
-	_weich_geladen[art] = true
-	_weich_baue()
-	for w in _weich: (w[0] as MeshInstance3D).set_surface_override_material(w[1], w[3])
-	get_tree().process_frame.connect(func() -> void:
-		if _schwund_bild == 0.0:
-			for w in _weich: (w[0] as MeshInstance3D).set_surface_override_material(w[1], w[2]), CONNECT_ONE_SHOT)
+## Den durchscheinenden Stoff je Art einmal zeichnen, sonst ruckelt das erste Blenden (am Rechner 0,7 s): das Tier selbst steht meist
+## ungesehen im Nebel, darum eine Probe seiner Netze vor der Kamera, kleiner als ein Bildpunkt. Erst wenn sie gezeichnet ist, gilt die
+## Art als geladen, sonst kommt sie wieder dran (herde.gd _process). true: die Probe hängt jetzt
+func weich_vorladen() -> bool:
+	if figur == null or _weich_geladen.has(art) or _weich_wartet.has(art): return false
+	var kam := get_viewport().get_camera_3d()
+	if kam == null: return false
+	if _weich.is_empty(): _weich_baue()
+	var probe := Node3D.new()
+	probe.name = "Weichprobe_" + art
+	probe.position.z = -lerpf(kam.near, kam.far, 0.5)
+	probe.scale = Vector3.ONE * PROBE_KLEIN
+	kam.add_child(probe)
+	var netze := {}
+	for w in _weich:
+		var mi: MeshInstance3D = w[0]
+		if not netze.has(mi):
+			var k := MeshInstance3D.new()
+			k.mesh = mi.mesh
+			k.skin = mi.skin
+			probe.add_child(k)
+			var sk := mi.get_node_or_null(mi.skeleton)
+			if sk != null: k.skeleton = k.get_path_to(sk)
+			netze[mi] = k
+		(netze[mi] as MeshInstance3D).set_surface_override_material(w[1], w[3])
+	_weich_wartet[art] = probe
+	if not RenderingServer.frame_post_draw.is_connected(_weich_gezeichnet): RenderingServer.frame_post_draw.connect(_weich_gezeichnet, CONNECT_ONE_SHOT)
+	return true
 
-## wie die Durchsicht des Laubs (gebiet.gd durch_shaders): nach der Tusche erst nur die Tiefe, dann halbdurchsichtig die vorderste Lage
+const PROBE_KLEIN := 0.0001
+
+static func _weich_gezeichnet() -> void:
+	for a: String in _weich_wartet:
+		var probe = _weich_wartet[a]
+		if not is_instance_valid(probe) or not probe.is_inside_tree(): continue     # der Ort ist gewechselt
+		var kam: Camera3D = probe.get_parent()
+		if kam.current and probe.is_visible_in_tree() and kam.is_position_in_frustum(probe.global_position): _weich_geladen[a] = true
+		probe.queue_free()
+	_weich_wartet.clear()
+
+## wie die Durchsicht des Laubs (gebiet.gd durch_shaders): erst nur die Tiefe, dann halbdurchsichtig die vorderste Lage; nach der Tusche
+## (kamera.gd, 126) und vor dem Nebel, sonst lägen die Linien dahinter mit dem ersten Bild auf dem Tier. Der erste Durchgang wirft den Schatten
 func _weich_baue() -> void:
 	if _weich_shader.is_empty():
-		for art: String in ["depth_draw_always, unshaded,\n#define SCHWUND\n#define TIEFE\n", "depth_draw_never,\n#define SCHWUND\n"]:
+		for zusatz: String in ["\n#define SCHWUND\n#define SCHATTEN\n", "depth_draw_always, unshaded,\n#define SCHWUND\n#define TIEFE\n", "depth_draw_never,\n#define SCHWUND\n"]:
 			var sh := Shader.new()
-			sh.code = (load("res://kampf/toon.gdshader") as Shader).code.replace("render_mode cull_disabled,", "render_mode cull_disabled, " + art)
+			sh.code = (load("res://kampf/toon.gdshader") as Shader).code.replace("render_mode cull_disabled,", "render_mode cull_disabled, " + zusatz)
 			_weich_shader.append(sh)
 	for mi: MeshInstance3D in figur.find_children("*", "MeshInstance3D", true, false):
 		if mi.mesh == null: continue
@@ -234,10 +267,22 @@ func _weich_baue() -> void:
 			for k in _weich_shader.size():
 				var d := m.duplicate() as ShaderMaterial
 				d.shader = _weich_shader[k]
-				d.render_priority = k + 1
+				if k > 0:
+					d.render_priority = Material.RENDER_PRIORITY_MAX - _weich_shader.size() + 1 + k
+					lagen[k - 1].next_pass = d
 				lagen.append(d)
-			lagen[0].next_pass = lagen[1]
-			_weich.append([mi, i, m, lagen[0], lagen[1]])
+			_weich.append([mi, i, m, lagen[0], lagen])
+
+## der weiche Schatten am Boden (figur.gd) mit einem Anteil „weg“ mehr; seine Dichte stellt figur.gd weiter selbst
+func _flecken_baue() -> void:
+	for mi: MeshInstance3D in figur.find_children("*", "MeshInstance3D", true, false):
+		var m := mi.material_override as ShaderMaterial
+		if m == null or m.shader != Figur.shadow_shader: continue
+		if _fleck_shader == null:
+			_fleck_shader = Shader.new()
+			_fleck_shader.code = Figur.shadow_shader.code.replace("uniform float dichte", "uniform float weg = 0.0;\nuniform float dichte").replace("ALPHA = dichte", "ALPHA = (1.0 - weg) * dichte")
+		m.shader = _fleck_shader
+		_flecken.append(m)
 
 ## die Figur des Kampforts dazu (Begleiter erst später, herde.gd _baue_weiter)
 func _baue() -> void:
@@ -252,7 +297,7 @@ func _baue() -> void:
 	figur.rotation.y = 0.0     # die Figur blickt nach +z; gedreht wird dieser Knoten
 	if String(karte.daten.get("art", "")) == "CAVE": Hoehlenlicht.figur_grenze(figur)
 	figur.set_process(true)
-	_weich_vorladen()
+	_flecken_baue()
 
 # Kampfort-Ersatz fuer figur.gd ausserhalb des Kampfs: Groesse wie im Kampf, kein Zittern
 # 1007 (Tom 977): die Uhr blieb bei 0, figur._ruhebewegung wartete ewig, kein Monster der Karte zeigte im Stehen eine Ruhegeste.

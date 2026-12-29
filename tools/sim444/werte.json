@@ -56994,7 +56994,8 @@
    "rand_felder": 2,
    "laut_pegel": 0.8,
    "sicht_blende_ms": 400,
-   "_liesmich": "A, Vorschlag (Chef 29.12.: Tiere drehten einfach um, fuer den Spieler nicht nachvollziehbar), Abnahme offen: entkommt der Held, bleibt das Tier aufgeben_ms stehen, sieht ihm nach und gibt mit laut_pegel seinen Ruhelaut (leiser mit der Entfernung), dann geht es heim. Steht der Held an einem Schutzort, an dem ihn jemand abschirmt (Garrick, Morwen), folgt es hoechstens ans_feuer_ms bis rand_felder vor den Kreis, wird dort abgewehrt und haelt am_feuer_ms inne, waehrend die Fackel aus dem Feuer kommt. sicht_blende_ms (Bello 29.12.): so lange blendet ein Monster am Rand der Sicht ein und aus"
+   "sicht_rudel_ms": 2000,
+   "_liesmich": "A, Vorschlag (Chef 29.12.: Tiere drehten einfach um, fuer den Spieler nicht nachvollziehbar), Abnahme offen: entkommt der Held, bleibt das Tier aufgeben_ms stehen, sieht ihm nach und gibt mit laut_pegel seinen Ruhelaut (leiser mit der Entfernung), dann geht es heim. Steht der Held an einem Schutzort, an dem ihn jemand abschirmt (Garrick, Morwen), folgt es hoechstens ans_feuer_ms bis rand_felder vor den Kreis, wird dort abgewehrt und haelt am_feuer_ms inne, waehrend die Fackel aus dem Feuer kommt. sicht_blende_ms (Bello 29.12.): so lange blendet ein Monster am Rand der Sicht ein und aus. sicht_rudel_ms (Bello 29.12.): hoechstens so lange nach dem letzten eigenen Blick bleibt eines zu sehen, weil ein anderes seines Rudels noch in Sicht ist"
   },
   "wissen_verstand_ab": 6,
   "_wissen": "870d Vorentscheid Sokrates (11.11., 02:00): Schwaechen und Staerken der Gegner vorher sehen ab Verstand 6 (alt INT 12)",

@@ -2589,14 +2589,15 @@ func _process(dt: float) -> void:
 	Wetter.uhr(zustand.minuten, wetter.rng)   # W3: Regen von selbst nach der Spieluhr
 	licht_nach_uhr()
 	# 490: Monster ziehen, solange der Held frei unterwegs ist (Mode.Explore); Kraeuter wachsen bei Sonnenaufgang nach
-	if not im_kampf and not ui.spricht() and rast_ort == "" and laden == null and not brett_offen and not get_tree().paused:
+	var monster_los: bool = not im_kampf and not ui.spricht() and rast_ort == "" and laden == null and not brett_offen and not get_tree().paused
+	if monster_los:
 		if herde: herde.schritt(dt)
 		else: Herde.uhr += int(dt * 1000.0)     # an Orten ohne Monster läuft ihre Uhr weiter (Ruhe nach der Flucht)
 	if kraut_tag != kraut_heute(): kraeuter_neu()
 	if nebel and nebel.an:   # 505: Nebel nachziehen; Leute und Monster nur in Sicht (WorldScreen: fog != VISIBLE nicht gezeichnet)
 		nebel.schritt(dt)
 		if herde:
-			herde.zeige_sicht(nebel, dt)
+			herde.zeige_sicht(nebel, dt if monster_los else 0.0)     # steht ihre Uhr, steht auch das Blenden
 		for l in leute.get_children():
 			if l is Leute:
 				# 531: Garricks Fackel leuchtet, solange er abwehrt; so sieht man das Tier, das er vertreibt

@@ -80,7 +80,15 @@ func _baue_alle() -> void:
 		for b in s.gefolge: b.baue_fertig()
 
 func _process(_dt: float) -> void:
+	_lade_weich()
 	if _spaeter_bauen(): _baue_weiter(spiel.verdeckt(), spiel.held != null and not spiel.held.geht())
+
+## je Bild höchstens eine Art (streuner.gd weich_vorladen)
+func _lade_weich() -> void:
+	for s in _rudel():
+		if s.weich_vorladen(): return
+		for b in s.gefolge:
+			if b.weich_vorladen(): return
 
 ## ein Schritt je Bild, die nächsten Rudel zuerst: unter der Ortsblende auch das Teure (Modell lesen), im Spiel nur kleine Stücke;
 ## ein noch nie gelesenes Modell wartet dort, bis der Held steht
@@ -377,7 +385,7 @@ func _horche(s: Streuner, dt: float, hp: Vector3, frei_: bool) -> bool:
 	if schein: weit = float(sieht_weit(s))
 	var grad := 180.0
 	var augen: Array = [s]
-	augen.append_array(s.gefolge.filter(func(b): return b.wach and b.visible))     # Rudel auf der Karte
+	augen.append_array(s.gefolge.filter(func(b): return b.wach and b.visible and not b.nachhall))     # Rudel auf der Karte
 	if auf_:
 		# aufrecht bleibt der Verdacht, solange ihn einer sieht (so weit wie ohne Schleichen), sonst vergeht er so langsam wie geduckt:
 		# Aus- und Einschalten beruhigt niemanden
@@ -758,18 +766,25 @@ func _wecke() -> void:
 ## Je Bild (spiel.gd): wer in Sicht ist, ist zu sehen. Ein eben Gesehener ist am Rand der Sicht nicht schlagartig weg (Bello 29.12.): er geht
 ## noch „sicht_halten_ms“ ins Dunkle weiter, blendet dort aus, und sein Rudel verschwindet zusammen. Wen der Spieler nicht gesehen hat, der bleibt verborgen
 func zeige_sicht(n: Nebel, dt: float) -> void:
-	var blende := int(BrsHeld.welt()["verfolgen"]["sicht_blende_ms"])
-	var anteil := dt * 1000.0 / blende
+	var w: Dictionary = BrsHeld.welt()["verfolgen"]
+	var blende := int(w["sicht_blende_ms"])
+	var anteil := 1.0 if _spaeter_bauen() and spiel.verdeckt() else dt * 1000.0 / blende     # hinter der Ortsblende gleich ganz
 	var halten := int(Begleiter.werte()["sicht_halten_ms"])
 	for s in _rudel():
-		var da: bool = n.zeigt(s.kachel)
-		var einer: bool = da or s.gefolge.any(func(b: Begleiter) -> bool: return b.wach and n.zeigt(b.kachel))
+		var alle: Array = [s] + s.gefolge.filter(func(b: Begleiter) -> bool: return b.wach)
+		var einer := false
+		for f: Streuner in alle:
+			if n.zeigt(f.kachel):
+				f.erblickt = jetzt
+				einer = true
+			f.nachhall = jetzt >= f.erblickt + halten
+		var mit := func(f: Streuner, bis: int) -> bool: return f.erblickt == jetzt or einer and jetzt < bis and jetzt < f.erblickt + int(w["sicht_rudel_ms"])
 		if not _gast_von.has(s):     # Leute der Geschichte zeigt spiel.gd
-			if da or einer and jetzt < s.gesehen_bis: s.gesehen_bis = jetzt + halten
-			s.visible = da or jetzt < s.gesehen_bis
+			if mit.call(s, s.gesehen_bis): s.gesehen_bis = jetzt + halten
+			s.visible = jetzt < s.gesehen_bis
 			s.blende(jetzt >= s.gesehen_bis - blende, anteil)
 		for b in s.gefolge:
-			b.zeige(n.zeigt(b.kachel) or einer and jetzt < b.sicht_bis, jetzt)
+			b.zeige(b.wach and mit.call(b, b.sicht_bis), jetzt)
 			b.blende(jetzt >= b.sicht_bis - blende, anteil)
 
 func _gesehen(s: Streuner) -> bool: return _gast_von[s].visible if _gast_von.has(s) else s.is_visible_in_tree()

@@ -43,6 +43,9 @@ func _lauf() -> void:
 	_am_rand("Garrick")
 	await _text_einmal()
 	await _verschwindet()
+	_hoechstens()
+	await _im_gespraech()
+	await _vorgeladen()
 	spiel.betrete("deep_forest", Vector2i(21, 20), "DOWN")
 	for i in 5: await process_frame
 	while spiel.ui.spricht(): spiel.ui.weiter()
@@ -230,12 +233,90 @@ func _fort_anteile(f: Streuner) -> Array:
 		for i in mi.mesh.get_surface_count():
 			var m := mi.get_surface_override_material(i) as ShaderMaterial
 			if m == null: continue
-			var farbe := m.next_pass as ShaderMaterial
+			var farbe := m
+			while farbe.next_pass is ShaderMaterial: farbe = farbe.next_pass
 			var x := 0.0
-			if farbe != null: x = float(farbe.get_shader_parameter("weg"))
+			if farbe != m:
+				x = float(farbe.get_shader_parameter("weg"))
+				if m.shader.code.count("#define SCHATTEN") != 1 or m.get_shader_parameter("weg") != farbe.get_shader_parameter("weg"): x = 8.0     # ohne seinen Schlagschatten
 			elif m.get_shader_parameter("weg") != null and float(m.get_shader_parameter("weg")) > 0.0: x = 9.0
 			if not r.has(x): r.append(x)
+	for mi: MeshInstance3D in f.figur.find_children("*schatten", "MeshInstance3D", true, false):     # unter Leib und Pfoten
+		var y = (mi.material_override as ShaderMaterial).get_shader_parameter("weg")
+		if not r.has(float(y if y != null else 0.0)): r.append(float(y if y != null else 0.0))
 	return r
+
+## ein Begleiter außer Sicht bleibt mit dem Anführer nur eine Weile zu sehen, und danach sieht er auch den Schleichenden nicht
+func _hoechstens() -> void:
+	var n: Nebel = spiel.nebel
+	held(Vector2i(10, 12))
+	var s := jaeger("wolf", Vector2i(10, 15), Vector2i(10, 15), 1)
+	var b: Begleiter = s.gefolge[0]
+	for x in [s, b]: x.kachel = Vector2i(10, 15)
+	n.schritt(1.0)
+	h.zeige_sicht(n, 1.0)
+	pruefe(s.visible and b.visible and not b.nachhall, "Obergrenze: beide in Sicht")
+	b.kachel = Vector2i(10, 24)
+	pruefe(n.zeigt(s.kachel) and not n.zeigt(b.kachel), "Obergrenze: nur der Anführer ist noch in Sicht")
+	var grenze := int(BrsHeld.welt()["verfolgen"]["sicht_rudel_ms"])
+	var halt := int(Begleiter.werte()["sicht_halten_ms"])
+	var weg_nach := -1
+	var auge_bis := 0
+	var stufe := 0.0
+	var sprung := 0.0
+	for t in range(50, 8000, 50):
+		h.jetzt += 50
+		h.zeige_sicht(n, 0.05)
+		if b.visible and not b.nachhall: auge_bis = t
+		if not b.visible and weg_nach < 0: weg_nach = t
+		if b.visible: sprung = maxf(sprung, b.schwund - stufe); stufe = b.schwund
+	pruefe(weg_nach > halt and weg_nach <= grenze + halt + 50 and s.visible, "Obergrenze: der Begleiter verschwindet nach %d ms (höchstens %d), der Anführer bleibt" % [weg_nach, grenze + halt])
+	pruefe(sprung <= 0.25 and stufe >= 0.75, "Obergrenze: auch dann blendet er aus (Sprung %.2f, zuletzt %.2f)" % [sprung, stufe])
+	pruefe(auge_bis <= halt, "Obergrenze: als Auge zählt er nur %d ms nach dem letzten Blick auf ihn" % auge_bis)
+
+## im Gespräch steht die Uhr der Tiere; das Blenden steht mit und läuft danach weiter
+func _im_gespraech() -> void:
+	held(Vector2i(10, 12))
+	var s := jaeger("goblin", Vector2i(10, 15), Vector2i(10, 15))
+	s.naechst_ms = 1 << 40
+	spiel.set_process(true)
+	for i in 40: await process_frame
+	s.kachel = Vector2i(10, 24); s.von = s.kachel; s.position = spiel.karte.kachel_pos(s.kachel); s.gang = null; s.bewegt_ms = -100000
+	for i in 100:
+		await process_frame
+		if s.schwund > 0.3: break
+	var vor := s.schwund
+	var uhr: int = h.jetzt
+	spiel.ui.sage([{"text": "…"}])
+	for i in 30: await process_frame
+	pruefe(spiel.ui.spricht() and vor > 0.3 and vor < 1.0 and s.schwund == vor and s.visible and h.jetzt == uhr, "im Gespräch stehen Uhr und Blenden (%.2f, dann %.2f)" % [vor, s.schwund])
+	while spiel.ui.spricht(): spiel.ui.weiter()
+	for i in 30: await process_frame
+	pruefe(not s.visible and h.jetzt > uhr, "nach dem Gespräch blendet es zu Ende")
+	spiel.set_process(false)
+
+## der durchscheinende Stoff gilt je Art erst als geladen, wenn er vor der Kamera gezeichnet ist; das Tier selbst steht im Nebel
+func _vorgeladen() -> void:
+	held(Vector2i(10, 12))
+	h.set_process(false)
+	for a in ["wolf", "giant_spider", "kobold"]:
+		Streuner._weich_geladen.erase(a); Streuner._weich_wartet.clear()
+		var s := jaeger(a, Vector2i(10, 24), Vector2i(10, 24))
+		s.visible = false
+		var kam := root.get_viewport().get_camera_3d()
+		pruefe(s.weich_vorladen() and not Streuner._weich_geladen.has(a), "%s im Nebel: vor dem Zeichnen nicht abgehakt" % a)
+		var probe: Node3D = Streuner._weich_wartet.get(a)
+		pruefe(probe != null and probe.get_parent() == kam and probe.is_visible_in_tree() and kam.is_position_in_frustum(probe.global_position) and probe.get_child_count() > 0, "%s: seine Netze liegen im Bild der Kamera" % a)
+		if probe == null: continue
+		probe.visible = false
+		Streuner._weich_gezeichnet()
+		pruefe(not Streuner._weich_geladen.has(a), "%s: eine unsichtbare Probe zählt nicht" % a)
+		s.weich_vorladen()
+		Streuner._weich_gezeichnet()
+		pruefe(Streuner._weich_geladen.has(a) and not s.weich_vorladen(), "%s: gezeichnet ist sie geladen, nur einmal" % a)
+		pruefe(_fort_anteile(s) == [0.0], "%s: das Tier selbst behält dabei seinen Stoff" % a)
+	h.set_process(true)
+	await process_frame
 
 ## Am Rand der Sicht: kein Tier ist im selben Augenblick weg, in dem es aus der Sicht tritt; das Rudel verschwindet zusammen. Wen der
 ## Spieler noch nicht gesehen hat, den zeigt auch ein Gefährte in Sicht nicht
