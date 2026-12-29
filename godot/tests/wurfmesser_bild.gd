@@ -35,7 +35,7 @@ func _lauf() -> void:
 	var flug_cfg: Dictionary = cfg.get("flug", {}) as Dictionary
 	pruefe(is_equal_approx(Zauber.duration("THROWING_KNIFE"), float(flug_cfg.get("dauer_ms", -1.0))), "Zauber.duration liest einzige Quelle wurf_held.json dauer_ms (%.1f ms)" % Zauber.duration("THROWING_KNIFE"))
 	pruefe(is_equal_approx(Zauber.arrives("THROWING_KNIFE"), WurfmesserFx.flug_dauer_ms()), "Zauber.arrives entspricht wurf_held.json dauer_ms (%.1f ms)" % Zauber.arrives("THROWING_KNIFE"))
-	for req_k: String in ["min_flug_s", "min_dist_m", "fehl_bogen_faktor", "treff_radius_m", "abwehr_flaeche_m", "spitze_y_elstern_m", "einschlag_ausricht_ab", "tangente_du", "fade_min_s", "fade_alpha_schwelle", "abprall_min_dauer_s", "abprall_vy_faktor", "abprall_schwerkraft", "abprall_boden_y", "abprall_boden_daempfung", "abprall_fade_ab", "spur_breite_min_anteil", "spur_alpha_basis", "funken_dauer_min_faktor", "funken_dauer_max_faktor", "funken_groesse_m", "funken_roughness", "funken_normal_min", "funken_normal_max", "funken_normal_zurueck", "funken_normal_hoch", "funken_streu_xz", "funken_vy_min", "funken_vy_max", "funken_schwerkraft", "funken_alpha", "funken_skala_min", "matt_roughness_min", "fallback_groesse_m", "fallback_offset_y_m", "fallback_roughness", "fallback_farbe", "fallback_farbe_elstern"]:
+	for req_k: String in ["min_flug_s", "min_dist_m", "fehl_bogen_faktor", "treff_radius_m", "abwehr_flaeche_m", "spitze_y_elstern_m", "einschlag_ausricht_ab", "tangente_du", "fade_min_s", "fade_alpha_schwelle", "abprall_min_dauer_s", "abprall_vy_faktor", "abprall_schwerkraft", "abprall_boden_y", "abprall_boden_daempfung", "abprall_boden_reibung", "abprall_boden_liege_s", "abprall_fade_s", "abprall_max_luft_s", "abprall_fade_ab", "boden_steckt_tiefe_m", "rumpf_knochen", "rumpf_knochen_teile", "treff_knochen_je_art", "steckt_tiefe_je_art", "tot_min_steckt_s", "tot_fade_s", "spur_breite_min_anteil", "spur_alpha_basis", "funken_dauer_min_faktor", "funken_dauer_max_faktor", "funken_groesse_m", "funken_roughness", "funken_normal_min", "funken_normal_max", "funken_normal_zurueck", "funken_normal_hoch", "funken_streu_xz", "funken_vy_min", "funken_vy_max", "funken_schwerkraft", "funken_alpha", "funken_skala_min", "matt_roughness_min", "fallback_groesse_m", "fallback_offset_y_m", "fallback_roughness", "fallback_farbe", "fallback_farbe_elstern"]:
 		pruefe(flug_cfg.has(req_k), "wurf_held.json flug.%s vorhanden" % req_k)
 	pruefe(is_equal_approx(float(flug_cfg.get("skala", 0.0)), 1.2), "wurf_held.json flug.skala exakt 1.2 (ist %.3f)" % float(flug_cfg.get("skala", 0.0)))
 	pruefe(is_equal_approx(Figur.wurf_skala(), 1.2) and is_equal_approx(Figur.wurf_skala(), float(flug_cfg.get("skala", 0.0))), "Hand-Skala Figur.wurf_skala()==%.3f entspricht flug.skala==%.3f" % [Figur.wurf_skala(), float(flug_cfg.get("skala", 0.0))])
@@ -265,6 +265,117 @@ func _lauf() -> void:
 
 	# Taschenbild vorhanden
 	pruefe(FileAccess.file_exists("res://daten/stueck-throwing_knife-COMMON.bild"), "Taschenbild stueck-throwing_knife-COMMON.bild vorhanden")
+
+	# v6 A1: Abwehr fuehrt Schildort live waehrend des Flugs nach (trifft hochgehobenen Schild, nicht Ort beim Loslassen!)
+	var raum_a1 := Node3D.new()
+	var sch_a1 := Node3D.new()
+	raum_a1.add_child(sch_a1)
+	root.add_child(raum_a1)
+	sch_a1.position = Vector3(2.5, 0.65, 0.0)
+	var fx_a1 := WurfmesserFx.new()
+	raum_a1.add_child(fx_a1)
+	fx_a1.starten(Vector3(0.0, 1.5, 0.0), sch_a1.position, "throwing_knife", "abwehr", null, 1.0, sch_a1)
+	fx_a1._process(0.10)
+	var ziel_hoch := Vector3(2.45, 1.08, 0.28)
+	sch_a1.position = ziel_hoch
+	fx_a1._process(0.35)
+	var tip_a1_abw: float = fx_a1._ziel.distance_to(WurfmesserFx.berechne_ziel(raum_a1, Vector3(0.0, 1.5, 0.0), null, "abwehr", Vector3.INF, sch_a1))
+	pruefe(fx_a1.get_phase() == "abprall" and tip_a1_abw < 0.005, "v6 A1: Abwehr folgt hochgehobenem Schild live beim Aufprall (Abw=%.4f m)" % tip_a1_abw)
+	# v6 B: Abprall bleibt in der Luft voll sichtbar (alpha == 1.0) und verblasst erst NACH Bodenkontakt + abprall_boden_liege_s
+	var luft_alpha := 1.0
+	var sah_luft := false
+	for step_i: int in 60:
+		fx_a1._process(1.0 / 30.0)
+		if not fx_a1._abprall_auf_boden and fx_a1.global_position.y > float(flug_cfg["abprall_boden_y"]) + 0.02:
+			sah_luft = true
+			if not fx_a1._basis_mats.is_empty():
+				luft_alpha = minf(luft_alpha, fx_a1._basis_mats[0].albedo_color.a)
+		else:
+			break
+	pruefe(sah_luft and is_equal_approx(luft_alpha, 1.0), "v6 B: Abprall bleibt in der Luft 100%% deckend (min_alpha=%.3f)" % luft_alpha)
+	var boden_alpha_start := fx_a1._basis_mats[0].albedo_color.a if not fx_a1._basis_mats.is_empty() else -1.0
+	pruefe(fx_a1._abprall_auf_boden and is_equal_approx(boden_alpha_start, 1.0), "v6 B: Abprall liegt mit alpha=1.0 am Boden auf (y=%.3f)" % fx_a1.global_position.y)
+	fx_a1._process(float(flug_cfg["abprall_boden_liege_s"]) + float(flug_cfg["abprall_fade_s"]) * 0.5)
+	var boden_alpha_fade := fx_a1._basis_mats[0].albedo_color.a if not fx_a1._basis_mats.is_empty() else -1.0
+	pruefe(boden_alpha_fade < 0.75 and boden_alpha_fade > 0.1, "v6 B: Abprall verblasst erst nach Liegezeit am Boden (alpha=%.3f)" % boden_alpha_fade)
+	fx_a1.queue_free()
+	raum_a1.queue_free()
+
+	# v6 A2: Bei Tod des Ziels folgt das steckende Messer dem fallenden & drehenden Rumpfknochen (kein Schweben!)
+	var tod_fig := Figur.new()
+	var tod_mdl := Node3D.new()
+	var tod_sk := Skeleton3D.new()
+	tod_sk.add_bone("root")
+	tod_sk.add_bone("spine_03")
+	tod_sk.set_bone_parent(1, 0)
+	tod_sk.set_bone_rest(0, Transform3D.IDENTITY)
+	tod_sk.set_bone_rest(1, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.8, 0.0)))
+	tod_sk.set_bone_pose_position(1, Vector3(0.0, 0.8, 0.0))
+	tod_sk.force_update_all_bone_transforms()
+	tod_mdl.add_child(tod_sk)
+	tod_fig.model = tod_mdl
+	tod_fig.add_child(tod_mdl)
+	root.add_child(tod_fig)
+	tod_fig.set_process(false)
+	tod_fig.global_position = Vector3(3.0, 0.0, 0.0)
+	var fx_tod := WurfmesserFx.new()
+	root.add_child(fx_tod)
+	fx_tod.starten(Vector3(0.0, 1.5, 0.0), Vector3(2.8, 0.8, 0.0), "throwing_knife", "treffer", tod_fig, 1.0)
+	fx_tod._process(0.55)
+	tod_fig.down = true
+	tod_fig.dead_at = 100
+	var xf_vor_fall: Transform3D = tod_sk.global_transform * tod_sk.get_bone_global_pose(1)
+	var rel_pos_vor: Vector3 = xf_vor_fall.basis.orthonormalized().inverse() * (fx_tod.global_position - xf_vor_fall.origin)
+	var rel_tip_vor: Vector3 = xf_vor_fall.basis.orthonormalized().inverse() * fx_tod._modell.global_basis.y.normalized()
+	fx_tod._process(0.05) # Tod erkannt, Bindung gespeichert
+	tod_sk.set_bone_pose_position(1, Vector3(0.45, 0.18, -0.10))
+	tod_sk.set_bone_pose_rotation(1, Quaternion(Vector3.FORWARD, deg_to_rad(82.0)))
+	tod_sk.force_update_all_bone_transforms()
+	fx_tod._process(0.15)
+	var xf_nach_fall: Transform3D = tod_sk.global_transform * tod_sk.get_bone_global_pose(1)
+	var soll_tod_pos: Vector3 = xf_nach_fall.origin + xf_nach_fall.basis.orthonormalized() * rel_pos_vor
+	var soll_tod_tip: Vector3 = (xf_nach_fall.basis.orthonormalized() * rel_tip_vor).normalized()
+	var tod_pos_abw: float = fx_tod.global_position.distance_to(soll_tod_pos)
+	var tod_tip_abw: float = fx_tod._modell.global_basis.y.normalized().distance_to(soll_tod_tip)
+	var tod_alpha: float = fx_tod._basis_mats[0].albedo_color.a if not fx_tod._basis_mats.is_empty() else -1.0
+	pruefe(tod_pos_abw < 0.005 and tod_tip_abw < 0.005, "v6 A2: Tod-Messer folgt fallendem Koerper in Ort+Drehung (pos=%.4f tip=%.4f)" % [tod_pos_abw, tod_tip_abw])
+	pruefe(is_equal_approx(tod_alpha, 1.0), "v6 A2: Tod-Messer bleibt waehrend des Sturzes deckend (alpha=%.3f)" % tod_alpha)
+	fx_tod.queue_free()
+	tod_fig.queue_free()
+
+	# v6 A3: Knochennamen aller K1-Tier-/Gegner-Rigs aus wurf_held.json + duenne steckt_tiefe_je_art
+	var k1_rigs := {
+		"giant_bat": ["root", "becken", "ruecken", "brust", "hals", "kopf"],
+		"wolf": ["root", "becken", "ruecken", "brust", "hals", "kopf"],
+		"giant_rat": ["ROOT_", "GIANT_RAT_ Pelvis", "GIANT_RAT_ Spine", "GIANT_RAT_ Spine1"],
+		"kaufwolf": ["Wolf_MAINSHJnt", "Wolf_ROOTSHJnt", "Wolf_Spine_01SHJnt", "Wolf_Spine_02SHJnt", "Wolf_Spine_03SHJnt"],
+		"giant_spider": ["DARKNESS_SPIDER_ROOT", "Abdomen_0", "Abdomen_1", "cephalothorax"],
+		"kauf_keiler": ["WildBoar_MAINSHJnt", "WildBoar_Spine_01SHJnt", "WildBoar_Spine_03SHJnt"],
+		"kauf_egel": ["Bone001", "Bone003", "Bone004", "Bone006"],
+		"kauf_schnecke": ["root", "GiantSlug_BodyFront1", "GiantSlug_BodyFront2", "GiantSlug_BodyFront3"],
+		"kauf_hundertfuesser": ["CATHub1", "CATHub1Spine", "CATHub4Spine"],
+		"ghoul": ["ROOT_", "BARGHEST_ Pelvis", "BARGHEST_ Spine", "BARGHEST_ Spine2"],
+		"skeleton": ["root", "SkeletonKnight_ Pelvis", "SkeletonKnight_ Spine", "SkeletonKnight_ Spine2"],
+		"goblin": ["root", "pelvis", "spine_01", "spine_02", "spine_03"],
+	}
+	for rig_nm: String in k1_rigs.keys():
+		var tf_rig := Node3D.new()
+		var mdl_rig := Node3D.new()
+		var sk_rig := Skeleton3D.new()
+		var blist: Array = k1_rigs[rig_nm] as Array
+		for bi: int in blist.size():
+			sk_rig.add_bone(String(blist[bi]))
+		mdl_rig.add_child(sk_rig)
+		tf_rig.add_child(mdl_rig)
+		var fx_r := WurfmesserFx.new()
+		fx_r._finde_rumpf_knochen(tf_rig)
+		var gefunden := fx_r._ziel_sk.get_bone_name(fx_r._ziel_bone_idx) if (fx_r._ziel_sk != null and fx_r._ziel_bone_idx >= 0) else ""
+		pruefe(gefunden != "", "v6 A3: Rumpfknochen gefunden fuer %s -> '%s'" % [rig_nm, gefunden])
+		fx_r.free()
+		tf_rig.free()
+	var je_art: Dictionary = flug_cfg.get("steckt_tiefe_je_art", {}) as Dictionary
+	pruefe(float(je_art.get("giant_bat", 9.0)) <= 0.06 and float(je_art.get("giant_rat", 9.0)) <= 0.09 and float(je_art.get("wolf", 9.0)) <= 0.10 and float(je_art.get("kaufwolf", 9.0)) <= 0.10, "v6 A3: duenne Tiere haben begrenzte Eindringtiefe (bat=%.3f rat=%.3f wolf=%.3f kaufwolf=%.3f)" % [float(je_art.get("giant_bat", -1.0)), float(je_art.get("giant_rat", -1.0)), float(je_art.get("wolf", -1.0)), float(je_art.get("kaufwolf", -1.0))])
+	await process_frame
 
 	print("WURFMESSER_BILD_TEST fehler=%d" % fehler)
 	quit(0 if fehler == 0 else 1)

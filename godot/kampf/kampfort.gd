@@ -3130,7 +3130,7 @@ func _play_say(e: Dictionary) -> void:
 			# 438 (Prüfer Film r2: Klinge durch Wolf 2 ohne Treffer): wer ausweicht, ist schon weg, wenn der Hieb ankommt
 			var af_d: Variant = figures.get(actor) if actor != null else null
 			var von_d: Vector3 = (to_global(af_d.angriff_von) if af_d.angriff_von != Vector3.INF else af_d.global_position) if af_d != null else Vector3.INF
-			figures[id].dodge(maxi(0, lands - AUSWEICH_VOR_MS) if lunge_ms > 0 and fx == null else lands, "", von_d)
+			figures[id].dodge(maxi(0, lands - AUSWEICH_VOR_MS) if (lunge_ms > 0 and fx == null) or fx == "THROWING_KNIFE" else lands, "", von_d)
 			if figures.has(actor) and art == "nah":
 				figures[actor].waffe_stoppt("ausweichen", figures[id], lands)
 			if OS.get_environment("SCHAU_FEHL") != "":
@@ -3641,7 +3641,7 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 		var anlass := "parade" if _fehl_art(actor) == "Schild" else "parade_waffe"     # (10) 2b: Gegner mit Schild wie der Held mit Schild
 		get_tree().create_timer(wann).timeout.connect(func() -> void: TrefferFx.zeige(TrefferFx.fuer_anlass(anlass), self, at2, 1.8, -richt))
 	elif _missed(e):
-		var ab: int = maxi(0, lands - AUSWEICH_VOR_MS) if lunge_ms > 0 and fx == null else lands
+		var ab: int = maxi(0, lands - AUSWEICH_VOR_MS) if (lunge_ms > 0 and fx == null) or fx == "THROWING_KNIFE" else lands
 		var halter := Node3D.new()
 		halter.name = "Luftzug"
 		halter.position = Vector3.UP * hoehe * 0.5
@@ -3717,7 +3717,7 @@ func _start_wurfmesser_fx(actor: String, target: String, e: Dictionary, delay_ms
 		var fx_node := WurfmesserFx.new()
 		fx_node.name = "WurfmesserFx"
 		add_child(fx_node)
-		fx_node.starten(start_p, ziel_p, modell_id, art, tf if art == "treffer" else null, seite_sign)
+		fx_node.starten(start_p, ziel_p, modell_id, art, tf if (art == "treffer" or art == "abwehr") else null, seite_sign, abwehr_node)
 	if delay_ms > 0.0:
 		get_tree().create_timer(delay_ms / 1000.0).timeout.connect(spawne)
 	else:

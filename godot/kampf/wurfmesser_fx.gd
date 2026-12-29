@@ -9,7 +9,6 @@ const ModellSpeicher = preload("res://skripte/modellspeicher.gd")
 const REGEL := "res://regeln/wurf_held.json"
 const MESSER_STD := "throwing_knife"
 const MESSER_ELSTERN := "throwing_knife_magpies"
-const RUMPF_KNOCHEN: Array[String] = ["spine_03", "spine_02", "chest", "torso", "spine_01", "spine"]
 ## Testausgabe im Spiel standardmäßig aus (nur über Schalter oder WURFMESSER_DBG=1)
 static var debug_log := false
 static var _regel: Dictionary = {}
@@ -30,10 +29,14 @@ var _bogen_m := 0.0
 var _start := Vector3.ZERO
 var _ziel := Vector3.ZERO
 var _ziel_fig: Node3D = null
+var _abwehr_node: Node3D = null
+var _raum: Node3D = null
 var _ziel_sk: Skeleton3D = null
 var _ziel_bone_idx := -1
 var _ziel_grip_offset_lokal := Vector3.ZERO
 var _ziel_basis_lokal := Basis.IDENTITY
+var _ziel_tot_off_lokal := Vector3.ZERO
+var _ziel_tot_basis_lokal := Basis.IDENTITY
 var _ziel_hat_bindung := false
 var _dir := Vector3.FORWARD
 var _umdrehungen := 0.0
@@ -44,6 +47,9 @@ var _ist_boden := false
 var _abprall_start := Vector3.ZERO
 var _abprall_vel := Vector3.ZERO
 var _abprall_basis := Basis.IDENTITY
+var _abprall_auf_boden := false
+var _abprall_boden_t := 0.0
+var _abprall_liege_basis := Basis.IDENTITY
 var _end_basis := Basis.IDENTITY
 var _st_dir := Vector3.FORWARD
 var _spitze_y := 0.0
@@ -51,6 +57,7 @@ var _flug_end_grip := Vector3.ZERO
 var _end_grip := Vector3.ZERO
 var _steckt_s := 0.0
 var _fade_s := 0.0
+var _t_tot := 0.0
 var _skala := 1.0
 var _cfg: Dictionary = {}
 var _basis_mats: Array[StandardMaterial3D] = []
@@ -104,6 +111,18 @@ static func berechne_ziel(raum: Node3D, start_p: Vector3, tf: Node3D, art: Strin
 		if zum_werfer.length() > 0.01:
 			return sc + zum_werfer.normalized() * off
 		return sc
+	if art == "treffer" and tf != null and is_instance_valid(tf):
+		var tk_map: Dictionary = cfg.get("treff_knochen_je_art", {}) as Dictionary
+		if not tk_map.is_empty():
+			for art_k: String in _ziel_art_keys(tf):
+				if tk_map.has(art_k):
+					var tk: Dictionary = tk_map[art_k] as Dictionary
+					var bp: Variant = _knochen_pos_von_name(tf, String(tk.get("knochen", "")))
+					if bp is Vector3:
+						var b_loc: Vector3 = raum.to_local(bp as Vector3)
+						var zum_t := Vector3(start_p.x - b_loc.x, 0.0, start_p.z - b_loc.z)
+						var dir_t := zum_t.normalized() if zum_t.length() > 0.01 else Vector3.FORWARD
+						return b_loc + dir_t * float(tk.get("vor_m", 0.0)) + Vector3.UP * float(tk.get("hoch_m", 0.0))
 	if art == "treffer" and tf != null and is_instance_valid(tf) and tf.has_method("treffpunkt_fern"):
 		# Horizontal auf Brusthöhe messen (nicht schräg von der erhobenen Wurfhand, sonst landet es am Kinn/Hals!)
 		var hoehe_t := maxf(0.5, float((tf.call("head") as Vector3).y) - tf.position.y) if tf.has_method("head") else 1.2
@@ -132,37 +151,93 @@ func _baue_messer_basis(achse_y: Vector3) -> Basis:
 	return Basis(hoch, a, -rechts)
 
 
+static func _knochen_pos_von_name(fig: Node3D, bnm: String) -> Variant:
+	if fig == null or not is_instance_valid(fig) or bnm == "":
+		return null
+	var model_v: Variant = fig.get("model")
+	var such: Node = model_v as Node if model_v is Node else fig
+	var sks: Array[Node] = such.find_children("*", "Skeleton3D", true, false)
+	if sks.is_empty():
+		return null
+	var sk := sks[0] as Skeleton3D
+	if sk == null:
+		return null
+	var bi := sk.find_bone(bnm)
+	if bi < 0:
+		return null
+	return (sk.global_transform * sk.get_bone_global_pose(bi)).origin
+
+
+static func _ziel_art_keys(fig: Node3D) -> Array[String]:
+	var keys: Array[String] = []
+	if fig == null or not is_instance_valid(fig):
+		return keys
+	if fig.has_method("_mein_ersatz"):
+		var e := String(fig.call("_mein_ersatz"))
+		if e != "":
+			keys.append(e)
+	var fi: Variant = fig.get("fighter")
+	if fi != null:
+		var mo: Variant = fi.get("monster")
+		if mo != null:
+			var mid := String(mo.get("id", ""))
+			if mid != "" and mid not in keys:
+				keys.append(mid)
+			var mk := String(mo.get("koerper", ""))
+			if mk != "" and mk not in keys:
+				keys.append(mk)
+	return keys
+
+
+static func steckt_tiefe_fuer(fig: Node3D) -> float:
+	var cfg := flug_daten()
+	var def_t := float(cfg.get("steckt_tiefe_m", 0.0))
+	var je_art: Dictionary = cfg.get("steckt_tiefe_je_art", {}) as Dictionary
+	for k: String in _ziel_art_keys(fig):
+		if je_art.has(k):
+			return float(je_art[k])
+	return def_t
+
+
 func _finde_rumpf_knochen(fig: Node3D) -> void:
 	_ziel_sk = null
 	_ziel_bone_idx = -1
 	if fig == null or not is_instance_valid(fig):
 		return
+	var cfg := _cfg if not _cfg.is_empty() else flug_daten()
+	var knochen_liste: Array = cfg.get("rumpf_knochen", []) as Array
+	var teile_liste: Array = cfg.get("rumpf_knochen_teile", []) as Array
 	var model_v: Variant = fig.get("model")
 	var such: Node = model_v as Node if model_v is Node else fig
-	var sks := such.find_children("*", "Skeleton3D", true, false)
+	var sks: Array[Node] = such.find_children("*", "Skeleton3D", true, false)
 	if sks.is_empty():
 		return
 	var sk := sks[0] as Skeleton3D
 	if sk == null:
 		return
-	for bnm: String in RUMPF_KNOCHEN:
-		var bi := sk.find_bone(bnm)
+	for bnm_v: Variant in knochen_liste:
+		var bi := sk.find_bone(String(bnm_v))
 		if bi >= 0:
 			_ziel_sk = sk
 			_ziel_bone_idx = bi
 			return
 	for i: int in sk.get_bone_count():
 		var nl := sk.get_bone_name(i).to_lower()
-		if nl.contains("spine") or nl.contains("chest") or nl.contains("torso"):
-			_ziel_sk = sk
-			_ziel_bone_idx = i
-			return
+		for teil_v: Variant in teile_liste:
+			if nl.contains(String(teil_v).to_lower()):
+				_ziel_sk = sk
+				_ziel_bone_idx = i
+				return
+
+
+func _ziel_anker_xf() -> Transform3D:
+	if _ziel_sk != null and is_instance_valid(_ziel_sk) and _ziel_bone_idx >= 0:
+		return _ziel_sk.global_transform * _ziel_sk.get_bone_global_pose(_ziel_bone_idx)
+	return _ziel_fig.global_transform
 
 
 func _ziel_anker_pos() -> Vector3:
-	if _ziel_sk != null and is_instance_valid(_ziel_sk) and _ziel_bone_idx >= 0:
-		return (_ziel_sk.global_transform * _ziel_sk.get_bone_global_pose(_ziel_bone_idx)).origin
-	return _ziel_fig.global_position
+	return _ziel_anker_xf().origin
 
 
 func get_tip_world() -> Vector3:
@@ -171,30 +246,8 @@ func get_tip_world() -> Vector3:
 	return global_position + _modell.global_basis.y.normalized() * (_spitze_y * _skala)
 
 
-## Startet ein fliegendes Wurfmesser im Raum des Kampforts.
-## [treffer_art]: "treffer" | "abwehr" | "deckung" | "fehl"
-func starten(
-	start_pos: Vector3,
-	ziel_pos: Vector3,
-	modell_id: String,
-	treffer_art: String,
-	ziel_fig: Node3D = null,
-	seite_sign := 1.0
-) -> void:
-	_cfg = flug_daten()
-	_ist_elstern = (modell_id == MESSER_ELSTERN)
-	_skala = _f("skala")
-	_steckt_s = _f("steckt_s")
-	_fade_s = _f("fade_s")
-	_flug_s = maxf(_f("min_flug_s"), flug_dauer_ms() / 1000.0)
-	_start = start_pos
+func _setze_ziel_punkte(ziel_pos: Vector3) -> void:
 	_ziel = ziel_pos
-	_ziel_fig = ziel_fig
-	_ziel_hat_bindung = false
-	_ist_treffer = (treffer_art == "treffer")
-	_ist_abprall = (treffer_art == "abwehr")
-	_ist_boden = (treffer_art == "fehl")
-
 	var min_dist := _f("min_dist_m")
 	var flat := Vector3(_ziel.x - _start.x, 0.0, _ziel.z - _start.z)
 	var dist := maxf(min_dist, flat.length())
@@ -203,7 +256,7 @@ func starten(
 
 	if _ist_boden:
 		var weite := _f("fehl_weite_m")
-		var seite := _f("fehl_seite_m") * seite_sign
+		var seite := _f("fehl_seite_m") * _seite_sign
 		_ziel = _ziel + _dir * weite + side * seite
 		_ziel.y = _f("fehl_boden_y")
 		dist = maxf(min_dist, (_ziel - _start).length())
@@ -224,9 +277,45 @@ func starten(
 	var ng := deg_to_rad(_f("boden_steckt_grad" if _ist_boden else "steckt_neig_grad"))
 	_st_dir = (_dir * cos(ng) + Vector3.DOWN * sin(ng)).normalized()
 	_end_basis = _baue_messer_basis(_st_dir).scaled(Vector3.ONE * _skala)
-	var einsink := 0.0 if _ist_abprall else _f("steckt_tiefe_m")
+	var einsink := 0.0 if _ist_abprall else (_f("boden_steckt_tiefe_m") if _ist_boden else (steckt_tiefe_fuer(_ziel_fig) if _ist_treffer else _f("steckt_tiefe_m")))
 	_flug_end_grip = _ziel - _st_dir * (_spitze_y * _skala)
 	_end_grip = _ziel - _st_dir * (_spitze_y * _skala - einsink)
+
+
+var _seite_sign := 1.0
+
+
+## Startet ein fliegendes Wurfmesser im Raum des Kampforts.
+## [treffer_art]: "treffer" | "abwehr" | "deckung" | "fehl"
+func starten(
+	start_pos: Vector3,
+	ziel_pos: Vector3,
+	modell_id: String,
+	treffer_art: String,
+	ziel_fig: Node3D = null,
+	seite_sign := 1.0,
+	abwehr_node: Node3D = null
+) -> void:
+	_cfg = flug_daten()
+	_ist_elstern = (modell_id == MESSER_ELSTERN)
+	_skala = _f("skala")
+	_steckt_s = _f("steckt_s")
+	_fade_s = _f("fade_s")
+	_flug_s = maxf(_f("min_flug_s"), flug_dauer_ms() / 1000.0)
+	_start = start_pos
+	_ziel_fig = ziel_fig
+	_abwehr_node = abwehr_node
+	_raum = get_parent() as Node3D
+	_seite_sign = seite_sign
+	_ziel_hat_bindung = false
+	_ist_treffer = (treffer_art == "treffer")
+	_ist_abprall = (treffer_art == "abwehr")
+	_ist_boden = (treffer_art == "fehl")
+	_abprall_auf_boden = false
+	_abprall_boden_t = 0.0
+	_t_tot = 0.0
+
+	_setze_ziel_punkte(ziel_pos)
 
 	_baue_modell(modell_id)
 	_baue_spur()
@@ -526,6 +615,10 @@ func _process(delta: float) -> void:
 	_t += delta
 	match _phase:
 		"flug":
+			if _ist_abprall and _abwehr_node != null and is_instance_valid(_abwehr_node) and _raum != null and is_instance_valid(_raum):
+				# Schild-/Waffenort live in der Haltung beim Aufprall nachführen (nicht eingefroren beim Loslassen).
+				var ziel_live: Vector3 = berechne_ziel(_raum, _start, _ziel_fig, "abwehr", Vector3.INF, _abwehr_node)
+				_setze_ziel_punkte(ziel_live)
 			var u := clampf(_t / _flug_s, 0.0, 1.0)
 			var p := _bahn_punkt(u)
 			global_position = p
@@ -534,36 +627,80 @@ func _process(delta: float) -> void:
 			if u >= 1.0:
 				_aufprall()
 		"abprall":
-			var d := maxf(_f("abprall_min_dauer_s"), _f("abprall_dauer_s"))
-			var u := clampf(_t / d, 0.0, 1.0)
-			_abprall_vel.y -= _f("abprall_schwerkraft") * delta
-			global_position += _abprall_vel * delta
 			var ab_y := _f("abprall_boden_y")
-			if global_position.y < ab_y:
+			if not _abprall_auf_boden:
+				_abprall_vel.y -= _f("abprall_schwerkraft") * delta
+				global_position += _abprall_vel * delta
+				if global_position.y <= ab_y or _t >= _f("abprall_max_luft_s"):
+					global_position.y = ab_y
+					_abprall_auf_boden = true
+					_abprall_boden_t = 0.0
+					var damp := _f("abprall_boden_daempfung")
+					_abprall_vel = Vector3(_abprall_vel.x * damp, 0.0, _abprall_vel.z * damp)
+					# Flach am Boden ablegen (Spitze waagerecht, Klingenfläche auf der Erde)
+					var flach_dir := Vector3(_abprall_vel.x, 0.0, _abprall_vel.z)
+					if flach_dir.length() < 0.01:
+						flach_dir = -_dir
+					flach_dir = flach_dir.normalized()
+					var flach_side := flach_dir.cross(Vector3.UP).normalized()
+					_abprall_liege_basis = Basis(flach_side, flach_dir, Vector3.UP).scaled(Vector3.ONE * _skala)
+					_modell.basis = _abprall_liege_basis
+				else:
+					var spin := Basis(Vector3.BACK, deg_to_rad(_f("abprall_dreh_s")) * _t)
+					_modell.basis = (_abprall_basis * spin).scaled(Vector3.ONE * _skala)
+			else:
+				_abprall_boden_t += delta
+				var reib := maxf(0.0, 1.0 - _f("abprall_boden_reibung") * delta)
+				_abprall_vel = Vector3(_abprall_vel.x * reib, 0.0, _abprall_vel.z * reib)
+				global_position += _abprall_vel * delta
 				global_position.y = ab_y
-				var damp := _f("abprall_boden_daempfung")
-				_abprall_vel = Vector3(_abprall_vel.x * damp, 0.0, _abprall_vel.z * damp)
-			var spin := Basis(Vector3.BACK, deg_to_rad(_f("abprall_dreh_s")) * _t)
-			_modell.basis = (_abprall_basis * spin).scaled(Vector3.ONE * _skala)
-			var fade_ab := _f("abprall_fade_ab")
-			if u > fade_ab:
-				_setze_alpha(1.0 - (u - fade_ab) / maxf(0.0001, 1.0 - fade_ab))
-			if u >= 1.0:
-				_beenden()
+				_modell.basis = _abprall_liege_basis
+				var liege_s := _f("abprall_boden_liege_s")
+				var fade_s := maxf(_f("fade_min_s"), _f("abprall_fade_s"))
+				if _abprall_boden_t > liege_s:
+					var ft_ab := (_abprall_boden_t - liege_s) / fade_s
+					_setze_alpha(1.0 - ft_ab)
+					if ft_ab >= 1.0:
+						_beenden()
 		"steckt":
+			var warte_s := _steckt_s
+			var ausblend_s := maxf(_f("fade_min_s"), _fade_s)
 			if _ist_treffer and _ziel_fig != null and is_instance_valid(_ziel_fig):
+				if not _ziel_fig.visible:
+					_beenden()
+					return
 				var down_val: Variant = _ziel_fig.get("down")
 				var dead_val: Variant = _ziel_fig.get("dead_at")
 				var tot_jetzt: bool = (bool(down_val) if down_val != null else false) or (int(dead_val) >= 0 if dead_val != null else false)
 				if tot_jetzt and not _ziel_tot:
 					_ziel_tot = true
-					_t = maxf(_t, _steckt_s)
-				if not _ziel_tot and _ziel_hat_bindung:
+					_t_tot = 0.0
+					# Ab Todeseintritt volle Bindung (Ort + Drehung) an Ankerknochen bzw. Körper, damit es mitfällt!
+					var xf0 := _ziel_anker_xf()
+					var b0 := xf0.basis.orthonormalized()
+					if absf(b0.determinant()) > 0.0001:
+						var inv0 := b0.inverse()
+						_ziel_tot_off_lokal = inv0 * (global_position - xf0.origin)
+						_ziel_tot_basis_lokal = inv0 * _modell.global_basis
+						_ziel_hat_bindung = true
+				if _ziel_tot:
+					_t_tot += delta
+					if _ziel_hat_bindung:
+						var xf_now := _ziel_anker_xf()
+						var b_now := xf_now.basis.orthonormalized()
+						global_position = xf_now.origin + b_now * _ziel_tot_off_lokal
+						_modell.global_basis = b_now * _ziel_tot_basis_lokal
+					var sterb_s := _f("tot_min_steckt_s")
+					if _ziel_fig.has_method("sterbe_ms"):
+						sterb_s = maxf(sterb_s, float(_ziel_fig.call("sterbe_ms")) / 1000.0)
+					warte_s = maxf(_steckt_s, sterb_s)
+					ausblend_s = maxf(_f("fade_min_s"), _f("tot_fade_s"))
+				elif _ziel_hat_bindung:
 					var fig_b := _ziel_fig.global_basis.orthonormalized()
 					global_position = _ziel_anker_pos() + fig_b * _ziel_grip_offset_lokal
 					_modell.global_basis = fig_b * _ziel_basis_lokal
-			if _t > _steckt_s:
-				var ft := (_t - _steckt_s) / maxf(_f("fade_min_s"), _fade_s)
+			if _t > warte_s:
+				var ft := (_t - warte_s) / ausblend_s
 				_setze_alpha(1.0 - ft)
 				if ft >= 1.0:
 					_beenden()
