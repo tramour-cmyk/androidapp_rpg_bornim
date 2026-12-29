@@ -613,7 +613,14 @@ static func kette(m: ShaderMaterial, sh: Array) -> ShaderMaterial:
 		vor = d
 	return vor
 
+# 1720 (Chef 03.12., 06:13: „Lösung 3 m bleibt“): Zahlen und Karten in daten/vordergrund.json; leer, wo der Vordergrund stehen bleibt
+static var _vorn_daten := {}
+static func vordergrund(id: String) -> Dictionary:
+	if _vorn_daten.is_empty(): _vorn_daten = JSON.parse_string(FileAccess.get_file_as_string("res://daten/vordergrund.json"))
+	return _vorn_daten if id in _vorn_daten["karten"] else {}
+
 func durchsicht(m: ShaderMaterial, mark := 0) -> void:
+	var v := vordergrund(karte.id)
 	var sh := durch_shaders(mark, "cull_back")
 	m.shader = sh[0]
 	kette(m, sh)
@@ -621,8 +628,30 @@ func durchsicht(m: ShaderMaterial, mark := 0) -> void:
 	while x:
 		x.set_shader_parameter("cut_on", 1.0)
 		if String(karte.daten.get("art", "")) == "FOREST": x.set_shader_parameter("cut_weit", 1.3)   # 491 (353a): Held ganz zu sehen
+		if not v.is_empty():
+			x.set_shader_parameter("vorn", Vector2(v["umkreis"], v["weich"]))
+			x.set_shader_parameter("vorn_ab", Vector2(v["ab"][0], v["ab"][1]))
+			x.set_shader_parameter("vorn_krone", v["krone"])
 		laub.append(x)
 		x = x.next_pass as ShaderMaterial
+
+# 1720: der Übergang zwischen Baum und frei ist beim Gehen und Drehen weich; steht der Held, wird er in „ruhe“ Sekunden scharf, damit
+# kein Baum halb durchsichtig stehen bleibt (toon.gdshader vorn_scharf)
+var vorn_scharf := 0.0
+var _vorn_lage := []
+func vorn_ruhe(held_pos: Vector3, zur: Vector3, dt: float) -> void:
+	var v := vordergrund(karte.id)
+	if v.is_empty(): return
+	var steht: bool = not _vorn_lage.is_empty() and held_pos.is_equal_approx(_vorn_lage[0]) and zur.is_equal_approx(_vorn_lage[1])
+	_vorn_lage = [held_pos, zur]
+	var alt := vorn_scharf
+	vorn_scharf = clampf(vorn_scharf + (-dt if steht else dt) / float(v["ruhe"]), float(v["scharf"]), 1.0)
+	# auch die deckenden Zwillinge: der Baum weicht in jeder Zelle, ohne sie auf die Durchsicht mit ihren drei Durchgängen umzustellen.
+	# Der freie Boden gilt um den Helden, nicht um den Gesprächspartner
+	for m in zwilling.values(): m.set_shader_parameter("cut_pos", held_pos + Vector3(0, 0.9, 0))
+	if vorn_scharf == alt: return
+	for m in laub: m.set_shader_parameter("vorn_scharf", vorn_scharf)
+	for m in zwilling.values(): m.set_shader_parameter("vorn_scharf", vorn_scharf)
 
 # Cäsar 10.12. (Chef 10.12., 11:03: Knopf zum Sprechen da, Morwen nicht zu sehen; Kamera gedreht, Laub oder Huette davor): die Person
 # in Sprechweite (spiel.gd person_nah) bekommt dieselbe Durchsicht wie der Held, Laub und Haus als Ganzes
@@ -633,6 +662,8 @@ func nah(_an: bool, held_pos: Vector3, wer: Node3D = null) -> void:
 		m.set_shader_parameter("cut_pos", held_pos + Vector3(0, 0.9, 0))
 		m.set_shader_parameter("cut2_on", 1.0 if wer else 0.0)
 		if wer: m.set_shader_parameter("cut_pos2", wer.global_position + Vector3(0, 0.9, 0))
+	var cam := kamera if kamera else get_viewport().get_camera_3d()
+	if cam: vorn_ruhe(held_pos, cam.global_basis.z, get_process_delta_time())
 	zellen_nah(held_pos, wer.global_position if wer else held_pos)
 
 # 1484a: Name ohne Zelle („Dorf_Netz_Z3_-2“ -> „Dorf_Netz“), sonst leer
