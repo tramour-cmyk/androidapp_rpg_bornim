@@ -27,7 +27,7 @@ EN: Whether the lines in a fight wait for your tap or run on by themselves after
 `[326.sys.steuerung]` (ersetzt hier `Ui.touchHint`, das nur Wischen erklärt) Wischen: Finger ziehen zum Laufen, weit ziehen zum Rennen, tippen zum Hinlaufen. Klassisch: Steuerkreuz und ein großer Knopf zum Handeln.
 EN: Swipe: drag to walk, drag far to run, tap to walk there. Classic: a D-pad and a big button to act.
 
-`[326.sys.rennen]` Wie du rennst. Ring: über den Ring des Joysticks hinausziehen. Taste: stattdessen ein eigener Knopf zum Rennen.
+*(entfällt mit der Renntaste, Chef 28.12., 18:43)* `[326.sys.rennen]` Wie du rennst. Ring: über den Ring des Joysticks hinausziehen. Taste: stattdessen ein eigener Knopf zum Rennen.
 EN: How you run. Ring: push past the joystick's ring. Button: a separate run button instead.
 
 `[326.sys.aktion]` Auf welcher Seite der Aktionsknopf steht: rechts, oder links für Linkshänder.
@@ -42,7 +42,7 @@ EN: Your hero's footsteps audible or silent; all other sounds stay.
 `[326.sys.ueber]` Wer das Spiel macht und worauf seine Regeln beruhen.
 EN: Who makes the game and what its rules are based on.
 
-`[326.abschnitt.bedienung]` (Überschrift über Steuerung, Joystick, Rennen, Aktion; statt „Steuerung“, das sonst doppelt steht) Bedienung
+`[326.abschnitt.bedienung]` (Überschrift über Steuerung, Joystick, Aktion; statt „Steuerung“, das sonst doppelt steht) Bedienung
 EN: Handling
 
 `[296.2.kampfsystem]` (Zeichen in der Gruppe Kampf, 296.2; Name „Kampfsystem“, EN „Battle system“; Werte „Klassisch“, „MARS“, EN „Classic“, „MARS“) Wie deine Kämpfe ablaufen. Klassisch: der bewährte Zugkampf. MARS: das neue Kampfsystem, mit Reihen, angesagten Absichten der Gegner und dem Ring zum Abwehren. Gilt ab dem nächsten Kampf.

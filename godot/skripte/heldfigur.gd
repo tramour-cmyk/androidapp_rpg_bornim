@@ -51,7 +51,11 @@ const HAUT_EICHUNG_VOLK := {"HALF_ORC": Vector3(0.2516, 0.2516, 0.2516)}
 const HAUT_FARBE := 0.5
 # Bewegungen, die sich wiederholen (wie held.gd Gebiet.bewegungen)
 const SCHLEIFEN := ["Stehen", "Gehen", "Rennen", "Stehen_2", "Stehen_3", "Sitzen", "Gesten", "Bodensitz", "Nicken", "Hocken",
-	"Rueckwaerts", "Rueckwaerts_L", "Rueckwaerts_R", "Seitschritt_L", "Seitschritt_R"]
+	"Rueckwaerts", "Rueckwaerts_L", "Rueckwaerts_R", "Seitschritt_L", "Seitschritt_R", "Stehen_Schleichen", "Stehen_Schleichen_R"]
+# Schleichen (Chef 28.12.): geduckter Gang und Stand aus der UAL Pro (schleich_gang.py), eigene Datei; fehlt sie, geht der Held beim
+# Schleichen aufrecht und langsam (held.gd)
+const SCHLEICH_BEW := "res://daten/schleich-bewegungen.bin"
+const SCHLEICH_GANG := "Gehen_Schleichen"
 # 1589.3 (Perikles 1600, DESIGN-GEGNER.md 5 und 11.2, Tom 17.11.): rueckwaerts gerade und schraeg, Seitschritt, das Gesicht bleibt vorn
 # (UAL2, held_klassen.py RICHTUNGEN). Wahl je Richtung wie ein BlendSpace2D im Modus „diskret“ (Godot: die Bewegung, deren Punkt am
 # naechsten liegt; Unity und Unreal: acht Richtungen zu je 45 Grad), einfachste Form: Achtel des Winkels zwischen Blick und Weg ->
@@ -559,6 +563,11 @@ static func _bewegungen_bau(m: Node3D, sk: Skeleton3D, art: String, waffen_renne
 		bew_becken = maxf(0.01, sk0.get_bone_rest(sk0.find_bone("pelvis")).origin.length())
 		bew_lib = AnimationLibrary.new()
 		for n in ap0.get_animation_list(): bew_lib.add_animation(n, ap0.get_animation(n).duplicate(true))
+		if FileAccess.file_exists(SCHLEICH_BEW):
+			var scs := Gebiet.lade_glb(SCHLEICH_BEW)
+			var aps := Gebiet.finde(scs, "AnimationPlayer") as AnimationPlayer
+			for n in aps.get_animation_list(): bew_lib.add_animation(n, aps.get_animation(n).duplicate(true))
+			scs.free()
 		bew_raum = im_raum(sc, sk0)
 		sk0.get_parent().remove_child(sk0)
 		bew_sk = sk0
@@ -616,15 +625,20 @@ static func _bewegungen_bau(m: Node3D, sk: Skeleton3D, art: String, waffen_renne
 			an.set_meta("v_quelle", v0); an.set_meta("v_figur", v)
 			var ziel: float = TAKT_RENNEN if n.begins_with("Rennen") else TAKT_GEHEN
 			if v > 0.01: umtakten(an, v / ziel)
-		if n in RICHTUNG_NEU:   # 1589.3: Tempo und Richtung ohne Gleiten an dieser Figur, nicht umgetaktet (Schrittfolge der Quelle)
+		if n in RICHTUNG_NEU or n == SCHLEICH_GANG:   # 1589.3: Tempo und Richtung ohne Gleiten an dieser Figur, nicht umgetaktet (Schrittfolge der Quelle)
 			var rk := "%s|%s|%.4f|%.4f|%.3f" % [n, m.get_meta("tracht", ""), f, _beinlaenge(sk), weit]
 			Messung.teil("Bew. kopieren")
 			if not stand_cache.has(rk): stand_cache[rk] = stand_vektor(an, sk, im_raum(m, sk))
 			var sv: Vector2 = stand_cache[rk]
-			var v := gleich_takten(an, sk, im_raum(m, sk), sv.normalized()) if sv.length() > 0.01 else 0.0
+			var v := gleich_takten(an, sk, im_raum(m, sk), sv.normalized(), 120, n == SCHLEICH_GANG) if sv.length() > 0.01 else 0.0
 			Messung.teil("Bew. Tempo messen")
 			an.set_meta("m_je_s", v)
 			an.set_meta("grad", rad_to_deg(atan2(sv.x, sv.y)))
+			if n == SCHLEICH_GANG:   # halber Umlauf (Stehen_Schleichen_R) nach dem Umlegen der Zeit
+				for t in an.get_track_count():
+					if an.track_get_key_count(t) > 2:
+						an.set_meta("halb", an.track_get_key_time(t, an.track_get_key_count(t) / 2))
+						break
 		lib.add_animation(n, an)
 	Messung.teil("Bew. kopieren")
 	ruhe_spuren(lib, sk)
@@ -638,6 +652,7 @@ static func _bewegungen_bau(m: Node3D, sk: Skeleton3D, art: String, waffen_renne
 static func ruhe_spuren(lib: AnimationLibrary, sk: Skeleton3D) -> void:
 	var alle := {}
 	for n in lib.get_animation_list():
+		if n.ends_with("_Schleichen") or n.ends_with("_Schleichen_R"): continue   # sonst neigte sich jede Figur, auch im Kampf (schleich_spuren)
 		var an := lib.get_animation(n)
 		for t in an.get_track_count():
 			var ty := an.track_get_type(t)
@@ -651,6 +666,45 @@ static func ruhe_spuren(lib: AnimationLibrary, sk: Skeleton3D) -> void:
 			var t := an.add_track(Animation.TYPE_ROTATION_3D)
 			an.track_set_path(t, k)
 			an.rotation_track_insert_key(t, 0.0, sk.get_bone_rest(b).basis.get_rotation_quaternion())
+
+## Nur für den Helden auf der Karte: was allein das Schleichen dreht (spine_01), hält jede andere Bewegung in der Haltung, die das frisch
+## gebaute Skelett [sk] hat; sonst bliebe er nach dem Schleichen gebeugt. Nicht die Ruhelage: die liegt dort 11 Grad daneben, und der
+## Magier stand damit auch im Kampf schief (arkan_993, Fund 28.12.)
+static func schleich_spuren(ap: AnimationPlayer, sk: Skeleton3D) -> void:
+	if not ap.has_animation(SCHLEICH_GANG): return
+	var gang := ap.get_animation(SCHLEICH_GANG)
+	for i in gang.get_track_count():
+		if gang.track_get_type(i) != Animation.TYPE_ROTATION_3D: continue
+		var k := gang.track_get_path(i)
+		var b := sk.find_bone(String(k).get_slice(":", 1))
+		if b < 0: continue
+		for n in ap.get_animation_list():
+			var an := ap.get_animation(n)
+			if an.find_track(k, Animation.TYPE_ROTATION_3D) >= 0: continue
+			var t := an.add_track(Animation.TYPE_ROTATION_3D)
+			an.track_set_path(t, k)
+			an.rotation_track_insert_key(t, 0.0, sk.get_bone_pose_rotation(b))
+
+## Trinken im geduckten Stand, je Stand eine Bewegung SCHLEICH_TRINKEN + Stand: der Stand trägt Beine und Becken, TRINK_OBEN kommt aus Ruhe_Trinken
+const SCHLEICH_TRINKEN := "Trinken_"
+const TRINK_OBEN := ["spine_02", "spine_03", "neck_01", "Head"]   # dazu der rechte Arm (…_r über dem Becken)
+const BEINE := ["thigh", "calf", "foot", "ball"]
+static func schleich_trinken(ap: AnimationPlayer, staende: Array) -> void:
+	if not ap.has_animation("Ruhe_Trinken"): return
+	var trinken := ap.get_animation("Ruhe_Trinken")
+	for st: String in staende:
+		if not ap.has_animation(st): continue
+		var an := ap.get_animation(st).duplicate(true) as Animation
+		an.loop_mode = Animation.LOOP_NONE
+		an.length = trinken.length
+		for t in trinken.get_track_count():
+			var k := trinken.track_get_path(t)
+			var bn := String(k).get_slice(":", 1)
+			if not (bn in TRINK_OBEN or bn.ends_with("_r") and bn.get_slice("_", 0) not in BEINE): continue
+			var alt := an.find_track(k, trinken.track_get_type(t))
+			if alt >= 0: an.remove_track(alt)
+			trinken.copy_track(t, an)
+		ap.get_animation_library("").add_animation(SCHLEICH_TRINKEN + st, an)
 
 static func _pfad(m: Node, n: Node) -> NodePath:
 	var teile: PackedStringArray = []
@@ -837,6 +891,68 @@ static func mh_teil(base: String, g: String) -> String:
 	var t := String(MH_GEGENSTAND.get(base, ""))
 	if mh_fehlt or t == "" or not MH_SCHRANK.has(t) or not ResourceLoader.exists(String(MH_SCHRANK[t]["datei"]) % g): return ""
 	return t
+
+## Unter einer Robe fehlen die Beine (kleide: Leib_UNTERSCHENKEL aus); geduckt reicht der Rock nicht bis zum hinteren Fuss, der Stiefel
+## schwebte, und Knie und Hosen staechen durch den Stoff. Solange der Held schleicht, zeigt die Figur darum nur das Bein bis knapp unter
+## das Knie (rock_beine an, werte.json schleichen.rock_bein), danach wieder alles wie vorher (aus). Ohne Robe geschieht nichts
+static func rock_beine(m: Node3D, sk: Skeleton3D, an: bool) -> void:
+	var netze := m.find_children("*", "MeshInstance3D", true, false)
+	if not an:
+		for x: MeshInstance3D in netze:
+			if x.has_meta("rock_netz"):
+				_netz(x, x.get_meta("rock_netz")[0])
+				x.visible = x.get_meta("rock_netz")[1]
+				x.remove_meta("rock_netz")
+		return
+	var eigen: bool = lade_info().get("trachten", {}).get(String(m.get_meta("tracht", "")), {}).has("rock")
+	if not netze.any(func(x): return x.visible and (String(x.name).begins_with("Teil_ROBE") or String(x.name).begins_with("Teil_MH_KUTTE")
+			or (eigen and x.name == "Kleid_CHEST"))): return
+	var knie := sk.find_bone("calf_l")
+	var fuss := sk.find_bone("foot_l")
+	if knie < 0 or fuss < 0: return
+	var hoch := lerpf(sk.get_bone_global_rest(fuss).origin.y, sk.get_bone_global_rest(knie).origin.y, float(Schleichen.werte()["rock_bein"]))
+	var hose := netze.any(func(x): return x.visible and _ist_bein(String(x.name)) and not String(x.name).contains("Feet"))
+	for x: MeshInstance3D in netze:
+		var n := String(x.name)
+		if not x.mesh is ArrayMesh or x.has_meta("rock_netz"): continue
+		if (x.visible and _ist_bein(n)) or (n == "Leib_UNTERSCHENKEL" and not hose):
+			x.set_meta("rock_netz", [x.mesh, x.visible])
+			_netz(x, unter_hoehe(x.mesh, hoch))
+			x.visible = true
+
+static func _ist_bein(n: String) -> bool:
+	return n.begins_with("Kleid_LEGS") or n.contains("_LEGS") or n.contains("_Legs") or n.contains("Feet") or n == "Leib_UNTERSCHENKEL" or n == "Leib_OBERSCHENKEL"
+
+## Netz tauschen; Formen und Stoffe der Figur bleiben
+static func _netz(x: MeshInstance3D, neu: Mesh) -> void:
+	var formen_ := []
+	for i in x.get_blend_shape_count(): formen_.append(x.get_blend_shape_value(i))
+	var stoffe := []
+	for i in x.get_surface_override_material_count(): stoffe.append(x.get_surface_override_material(i))
+	x.mesh = neu
+	for i in formen_.size(): x.set_blend_shape_value(i, formen_[i])
+	for i in stoffe.size(): x.set_surface_override_material(i, stoffe[i])
+
+## dasselbe Netz nur mit den Dreiecken, die in Ruhelage ganz unter der Hoehe [hoch] liegen
+static func unter_hoehe(me: ArrayMesh, hoch: float) -> ArrayMesh:
+	if me.has_meta("bis_knie"): return me.get_meta("bis_knie")   # je Netz einmal
+	var r := ArrayMesh.new()
+	r.blend_shape_mode = me.blend_shape_mode
+	for i in me.get_blend_shape_count(): r.add_blend_shape(me.get_blend_shape_name(i))
+	for f in me.get_surface_count():
+		var a := me.surface_get_arrays(f)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(v.size()))
+		var neu := PackedInt32Array()
+		for k in range(0, idx.size() - 2, 3):
+			if v[idx[k]].y < hoch and v[idx[k + 1]].y < hoch and v[idx[k + 2]].y < hoch: neu.append_array([idx[k], idx[k + 1], idx[k + 2]])
+		if neu.is_empty(): neu = PackedInt32Array([0, 0, 0])   # die Flaeche bleibt, damit die Stoffe zu ihrer Nummer passen
+		a[Mesh.ARRAY_INDEX] = neu
+		var weit := me.surface_get_format(f) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
+		r.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, me.surface_get_blend_shape_arrays(f), {}, weit)
+		r.surface_set_material(f, me.surface_get_material(f))
+	me.set_meta("bis_knie", r)
+	return r
 
 # Kapuze der Waldtracht (Head_Hood) nur, wenn die Herkunft sie traegt (Jaegerkind ja, Herumtreiber nein)
 static func kapuze(m: Node3D, an: bool) -> void:
@@ -2140,7 +2256,7 @@ static func stand_vektor(an: Animation, sk: Skeleton3D, raum: Transform3D, tol :
 # Mindestschritt der neuen Zeit (Anteil des Mittels): wo der Fuss beim Abheben vor- und zurueckzuckt, wuerde die Zeit sonst so stark
 # gestaucht, dass er springt (Messung Film 24.11., Standfuss 90 %: 0,1 -> 160 cm/s, 0,5 -> 111, 0,7 -> 97; Median 1,3 bis 1,8)
 const KLEMME := 0.7
-static func gleich_takten(an: Animation, sk: Skeleton3D, raum: Transform3D, r: Vector2, n := 120) -> float:
+static func gleich_takten(an: Animation, sk: Skeleton3D, raum: Transform3D, r: Vector2, n := 120, geordnet := false) -> float:
 	var sp := _spuren(an)
 	var L := maxf(0.001, an.length)
 	var bl := sk.find_bone("ball_l"); var br := sk.find_bone("ball_r")
@@ -2161,10 +2277,16 @@ static func gleich_takten(an: Animation, sk: Skeleton3D, raum: Transform3D, r: V
 	for j in n: summe += maxf(float(s[j]), KLEMME * mittel)
 	for j in n: neu.append(neu[j] + L * maxf(float(s[j]), KLEMME * mittel) / summe)
 	for t in an.get_track_count():
+		var zeiten := PackedFloat64Array()
 		for k in an.track_get_key_count(t):
 			var x := an.track_get_key_time(t, k) / L * n
 			var i := clampi(int(x), 0, n - 1)
-			an.track_set_key_time(t, k, lerpf(neu[i], neu[i + 1], x - i))
+			if geordnet: zeiten.append(lerpf(neu[i], neu[i + 1], x - i))
+			else: an.track_set_key_time(t, k, lerpf(neu[i], neu[i + 1], x - i))
+		# geordnet (Schleichen): erst alle Schlüssel hinter das Ende, dann an ihren Platz. Sonst rückt einer an seinem Nachbarn vorbei, sie
+		# tauschen die Nummern, und fällt er auf ihn, geht einer verloren. Die Kampfschritte bleiben, wie sie abgenommen sind (Fund 28.12.)
+		for k in range(zeiten.size() - 1, -1, -1): an.track_set_key_time(t, k, zeiten[k] + 2.0 * L)
+		for k in zeiten.size(): an.track_set_key_time(t, k, zeiten[k])
 	return summe / n   # Tempo des Standfusses nach dem Umlegen (ausser, wo der Mindestschritt greift)
 
 ## 1589.3: Bewegung fuer einen Weg im Winkel w (rad, gegen den Uhrzeigersinn von oben, 0 = in Blickrichtung) zur Blickrichtung, fuer

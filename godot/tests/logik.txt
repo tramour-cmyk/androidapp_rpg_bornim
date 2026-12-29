@@ -201,6 +201,7 @@ kampforte_493
 halt_872
 varianten_504
 story_k1_texte
+schleichen_karte
 wenden_560
 gang_744
 rudel_karte
@@ -256,7 +257,7 @@ gelenk_1215
 klick_78520
 zurueck_78521
 satt_78522
-renntaste_78523
+rennen_ring
 faecher_1309
 kartenhoehe_1295
 grafik_698
@@ -311,6 +312,7 @@ krogg_stamm_333
 krogg_prankenhieb_perfect_test
 koerper_kasten_334
 spinne_netz_334
+netz_fx_zustand
 spinne_gift_334
 heilung_brechen
 soeldner_kleid_test

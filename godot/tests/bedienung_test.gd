@@ -1,6 +1,6 @@
 extends SceneTree
 # 399.1 ohne Bild: Bedienung aus dem Menue System wie alt (MenuSigns.kt „Bedienung“, „Rückfragen“): nur Wischen (663, kein
-# Steuerkreuz), Aktionsknopf links, Joystick-Ring, Renntaste, Karte näher,
+# Steuerkreuz), Aktionsknopf links, Joystick-Ring, keine Renntaste (Chef 28.12., 18:43), Karte näher,
 # Rückfragen beim Wegwerfen und im Laden, gespeichert. Aufruf: im Ordner godot mit -s res://tests/bedienung_test.gd
 # Tests sichten (Chef 08.12.): Ladenfenster seit 549a (5a17827161) schwarz deckend (menue.gd:632), Knöpfe PanelContainer (spielstaende.gd:481); Helfer wie kopffeld_605
 
@@ -23,8 +23,8 @@ func _lauf() -> void:
 	Sprache.setze("de")
 	Bedienung.lade()
 	var vorher := {}
-	for k in ["ring", "lauf_taste", "links", "karte_nah", "rueckfragen"]: vorher[k] = Bedienung._wert(k)
-	Bedienung.ring = 1; Bedienung.lauf_taste = false; Bedienung.links = false
+	for k in ["ring", "links", "karte_nah", "rueckfragen"]: vorher[k] = Bedienung._wert(k)
+	Bedienung.ring = 1; Bedienung.links = false
 	Bedienung.karte_nah = false; Bedienung.rueckfragen = true
 	var dp := AktionsKnopf.DP
 	var ui := Steuerung.new()
@@ -37,22 +37,22 @@ func _lauf() -> void:
 	var tipps := []
 	ui.tippen.connect(func(p): tipps.append(p))
 	# Wischen: ohne Angebot kein Knopf; Angebot rechts unten, 22 dp vom Rand
-	pruefe("Wischen ohne Angebot", [ui.aktion_knopf.visible, ui.lauf_knopf.visible], [false, false])
+	pruefe("Wischen ohne Angebot", ui.aktion_knopf.visible, false)
 	ui.biete_an("ENTER", "Laden")
 	pruefe("Wischen Angebot", [ui.aktion_knopf.visible, ui.ort_schild.visible, ui.aktion_knopf.anchor_left], [true, true, 1.0])
 	pruefe("Wischen rechts", Vector2(ui.aktion_knopf.offset_left, ui.aktion_knopf.offset_top).is_equal_approx(Vector2(-98, -98) * dp), true)   # vom Anker aus (t139)
 	pruefe("Ring Normal", ui.JOY, 94.0 * dp)
 	# Linkshaender: Knopf und Schild links
-	Bedienung.links = true; Bedienung.ring = 0; Bedienung.lauf_taste = true
+	Bedienung.links = true; Bedienung.ring = 0
 	ui.richte_ein()
 	pruefe("links Knopf", [ui.aktion_knopf.anchor_left, Vector2(ui.aktion_knopf.offset_left, ui.aktion_knopf.offset_top).is_equal_approx(Vector2(22, -98) * dp)], [0.0, true])
 	pruefe("links Schild", [ui.ort_schild.anchor_left, is_equal_approx(ui.ort_schild.offset_left, 106 * dp)], [0.0, true])
 	pruefe("Ring Fein", ui.JOY, 76.0 * dp)
-	pruefe("Renntaste da", ui.lauf_knopf.visible, true)
-	ui.lauf_knopf.button_down.emit(); ui.lauf_knopf.button_up.emit()
-	pruefe("Renntaste schaltet an", [lauf, ui.lauf_knopf.matt], [[true], false])
-	ui.lauf_knopf.button_down.emit(); ui.lauf_knopf.button_up.emit()
-	pruefe("Renntaste schaltet aus", lauf, [true, false])
+	pruefe("keine Renntaste", "lauf_knopf" in ui, false)
+	ui.ring(true)
+	pruefe("Ring an: rennen", lauf, [true])
+	ui.ring(false)
+	pruefe("Ring aus: gehen", lauf, [true, false])
 	lauf.clear()
 	# 663 (Chef 08.11., 15:24): nur Touch, kein Steuerkreuz und keine Knopfleiste; ein Finger auf der Welt tippt (hingehen)
 	pruefe("kein Steuerkreuz", ui.find_children("*", "", true, false).filter(func(n): return String(n.name).to_lower().contains("kreuz")).size(), 0)
@@ -62,11 +62,13 @@ func _lauf() -> void:
 	w = w.duplicate(); w.pressed = false
 	ui._unhandled_input(w)
 	pruefe("Tippen geht hin", tipps.size(), 1)
-	# im Gespraech kein Aktionsknopf und keine Renntaste; Weiter schaltet die Zeile weiter, das Textfeld steht unten
+	# im Gespraech kein Aktionsknopf und keine Schleichtaste; Weiter schaltet die Zeile weiter, das Textfeld steht unten
 	var gelesen := [0]
 	ui.gelesen.connect(func(): gelesen[0] += 1)
+	ui.schleichen_da(true)
+	pruefe("Schleichtaste da", ui.schleich_knopf.visible, true)
 	ui.sage([{"text": "Eins"}])
-	pruefe("Gespräch ohne Knöpfe", [ui.aktion_knopf.visible, ui.lauf_knopf.visible], [false, false])
+	pruefe("Gespräch ohne Knöpfe", [ui.aktion_knopf.visible, ui.schleich_knopf.visible], [false, false])
 	ui.naechste()
 	pruefe("Weiter schliesst", [ui.textfeld.visible, gelesen[0]], [false, 1])
 	pruefe("Textfeld unten", ui.textfeld.offset_bottom, -60.0)
@@ -177,7 +179,6 @@ func _lauf() -> void:
 	for kk in vorher:
 		match kk:
 			"ring": Bedienung.ring = vorher[kk]
-			"lauf_taste": Bedienung.lauf_taste = vorher[kk]
 			"links": Bedienung.links = vorher[kk]
 			"karte_nah": Bedienung.karte_nah = vorher[kk]
 			"rueckfragen": Bedienung.rueckfragen = vorher[kk]

@@ -17,6 +17,59 @@ var renn := 0.0                        # m/s, mit denen „Rennen“ ohne Gleite
 var waffengang := ""                   # 417 Runde 4: Gehen_<gang>, Rennen_<gang> aus den Paketen (heldfigur.gd bewaffne), leer: ohne
 var gang_w := 0.0                      # m/s ohne Gleiten der Paketbewegungen
 var renn_w := 0.0
+# Schleichen (Chef 28.12., 15:46): geduckt und langsamer; schleichen.gd schaltet, hier nur Tempo (werte.json schleichen.tempo) und Bewegung
+var schleicht := false
+var gang_s := 0.0                      # m/s ohne Gleiten von HeldFigur.SCHLEICH_GANG (0: ohne die Bewegung)
+const SCHLEICH_STAND := ["Stehen_Schleichen", "Stehen_Schleichen_R"]   # linker, rechter Fuß vorn
+
+## der geduckte Stand, in dem die Füße dem laufenden Schritt am nächsten sind
+func _schleich_stand() -> String:
+	var cur := String(anim.assigned_animation)   # auch wenn sie eben zu Ende ging (Trinken)
+	if cur in SCHLEICH_STAND: return cur
+	if cur.begins_with(HeldFigur.SCHLEICH_TRINKEN): return cur.trim_prefix(HeldFigur.SCHLEICH_TRINKEN)
+	if cur != HeldFigur.SCHLEICH_GANG or not anim.has_animation(SCHLEICH_STAND[1]): return SCHLEICH_STAND[0]
+	var a := anim.get_animation(cur)
+	var halb := float(a.get_meta("halb", a.length / 2.0))
+	var t := anim.current_animation_position
+	return SCHLEICH_STAND[1] if t > halb * 0.5 and t < (halb + a.length) * 0.5 else SCHLEICH_STAND[0]
+
+## Bewegung unter dem Essen und Trinken aus der Tasche: geduckt bleibt er geduckt (Chef 28.12., 18:43: Handeln unterbricht das Schleichen nicht)
+func _haltung_zu(aufrecht: String) -> String:
+	if not schleicht or gang_s <= 0.01: return aufrecht
+	return HeldFigur.SCHLEICH_TRINKEN + _schleich_stand() if aufrecht == "Ruhe_Trinken" else _schleich_stand()
+
+## die Schleichtaste währenddessen: Beine und Rumpf wechseln, Arm und Kopf laufen an derselben Stelle weiter
+func _haltung_nach(aufrecht: String) -> void:
+	var cur := anim.current_animation
+	if cur == "" or (cur.trim_prefix(HeldFigur.SCHLEICH_TRINKEN) in SCHLEICH_STAND) == (schleicht and gang_s > 0.01): return
+	var soll := _haltung_zu(aufrecht)
+	var stelle := anim.current_animation_position
+	anim.play(soll, ueberblendung("Stehen", false), anim.get_playing_speed() / maxf(0.01, anim.speed_scale))
+	if aufrecht == "Ruhe_Trinken": anim.seek(stelle)
+
+## Beim Ducken und Aufrichten mischt die Überblendung zwei Beinstellungen, die Ballen sanken dabei bis 12 cm in den Boden: so weit hebt
+## es die Figur. Nur solange er schleicht und kurz danach
+var _ballen := PackedInt32Array()
+var _boden_bis := -1.0
+var _geruest: Skeleton3D               # der Figur, einmal gesucht (neu_figur leert es)
+func _am_boden() -> void:
+	if schleicht:
+		if _geruest == null and modell: _geruest = Gebiet.finde(modell, "Skeleton3D") as Skeleton3D
+		if _boden_bis < 0.0 and modell: HeldFigur.rock_beine(modell, _geruest, true)
+		_boden_bis = zeit + float(Schleichen.werte()["boden_ms"]) / 1000.0
+	if modell == null or zeit > _boden_bis:
+		if modell and _boden_bis >= 0.0:
+			modell.position.y = 0.0
+			HeldFigur.rock_beine(modell, null, false)
+		_boden_bis = -1.0
+		return
+	var sk := _geruest
+	if sk == null: return
+	if _ballen.is_empty(): _ballen = PackedInt32Array([sk.find_bone("ball_l"), sk.find_bone("ball_r")])
+	var tief := 0.0
+	for b in _ballen:
+		if b >= 0: tief = minf(tief, (sk.global_transform * sk.get_bone_global_pose(b).origin).y - modell.global_position.y)
+	modell.position.y = -tief
 static var schnell := 1.0              # 555 Testmenue „Schnell“: Gehen und Laufen dreifach, damit das Durchspielen flott geht
 var last_faktor := 1.0                 # 2.9 Tragkraft: wer mehr traegt als seine Grenze, geht langsamer (Tragkraft.tempo; spiel.gd setzt es)
 # Chef 10.12., 06:12 („nach Last … sieht dann beim Rennen wieder aus, als würde er in Zeitlupe rennen … ich bleibe in der Luft“): die Last
@@ -88,6 +141,7 @@ func neu_figur(w: Dictionary) -> void:
 	modell = null; anim = null; atem = null; fackel = null; flamme = null; last_beuge = null; feuerhaende = null; trinken_bis = -1.0; sammeln_bis = -1.0
 	mats.clear()
 	waffengang = ""; gang_w = 0.0; renn_w = 0.0
+	_ballen.clear(); _boden_bis = -1.0; _geruest = null
 	wahl = w
 	baue_figur()
 	nacht(nacht_k)
@@ -108,6 +162,9 @@ func baue_figur() -> void:
 	# Kette 0,29, Gesicht 0,22: das Licht sass 9 cm ueber der Flamme seitlich am Kopf, traf die Brust von oben, das Gesicht streifend):
 	# Metall streut Lampenlicht wenig (kette_lampe), nachts weniger Umgebung (kette_umgebung in nacht()); Licht vor der Flamme (richte_fackel)
 	for m in mats: (m as ShaderMaterial).set_shader_parameter("kette_lampe", 0.35)
+	if not kauf and not FileAccess.file_exists("res://daten/held-info.json"):   # nur ohne gebaute Modelle (Kerntest): hier endet der Aufbau
+		push_error("Held ohne gebaute Modelle: held-info.json fehlt")
+		return
 	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/held-info.json")) if not kauf else \
 		{"gehen_m_je_s": modell.get_meta("gehen_m_je_s"), "rennen_m_je_s": modell.get_meta("rennen_m_je_s"), "faust_L": modell.get_meta("faust_L")}
 	volk_tempo = float(HeldFigur.gang_volk_modell(String(modell.get_meta("tracht", ""))).get("tempo", 1.0)) if kauf else 1.0
@@ -123,7 +180,11 @@ func baue_figur() -> void:
 		faust_achse = fa["achse"] if fa["achse"] is Vector3 else Vector3(fa["achse"][0], fa["achse"][1], fa["achse"][2])
 	anim = Gebiet.finde(modell, "AnimationPlayer") as AnimationPlayer
 	if anim: Gebiet.bewegungen(anim, ["Gehen", "Stehen", "Rennen", "Gehen_Fackel", "Stehen_Fackel", "Rennen_Fackel", "Stehen_2", "Stehen_3", "Stehen_2_Fackel", "Stehen_3_Fackel"])
+	gang_s = float(anim.get_animation(HeldFigur.SCHLEICH_GANG).get_meta("m_je_s", 0.0)) if anim and anim.has_animation(HeldFigur.SCHLEICH_GANG) else 0.0
 	if anim: baue_aus(anim)   # 416.4: RennenAus… fuer das Auslaufen
+	if anim and kauf:
+		HeldFigur.schleich_spuren(anim, Gebiet.finde(modell, "Skeleton3D") as Skeleton3D)
+		HeldFigur.schleich_trinken(anim, SCHLEICH_STAND)
 	if anim: anim.play("Stehen")
 	atem = Gebiet.atem_an(modell, anim, 4532)   # 453.2: eigene Atemschicht (gebiet.gd atem_an)
 	baue_fackel()
@@ -149,7 +210,7 @@ func trinke(id: String) -> float:
 	var tp := Feuerhaende.tz("tempo", 1.0)
 	var dauer := Feuerhaende.tz("dauer_s", 3.0) / tp
 	halt(); richtung = Vector3.ZERO
-	_isst(true)
+	haende_frei()
 	feuerhaende.trank_farbe = Color(String(Feuerhaende.trinken_daten().get("farben", {}).get(id, Feuerhaende.trinken_daten().get("glas_farbe", "8a1418"))))
 	if feuerhaende.becher: feuerhaende.becher.queue_free(); feuerhaende.becher = null   # neue Farbe
 	feuerhaende.zug_t = 0.0
@@ -161,7 +222,8 @@ func trinke(id: String) -> float:
 			t.active = false
 			trage_weg = t
 	feuerhaende.pose = "trinken_hand"
-	anim.play("Ruhe_Trinken", 0.2, tp)
+	_takt_frei()
+	anim.play(_haltung_zu("Ruhe_Trinken"), 0.2, tp)
 	trinken_bis = zeit + dauer
 	var k := get_node_or_null("/root/Klang")   # Korken und Trank wie Kotlin (Chef 14.12., 20:06), wenn der Korken gezogen wird
 	if k: get_tree().create_timer(Feuerhaende.tz("klang_korken_s", 0.45)).timeout.connect(func() -> void: if trinken_bis > 0.0: k.effekt("potion"))
@@ -177,7 +239,14 @@ func _trinkt(moving: bool) -> bool:
 		trage_weg = null
 		ruhe = "Stehen"; ruhe_bis = -1.0
 		return false
+	_haltung_nach("Ruhe_Trinken")
 	return true
+
+## geduckt beginnt es nicht im Takt des Gangs oder des Anhaltens davor (wie sammle)
+func _takt_frei() -> void:
+	if not schleicht or gang_s <= 0.01: return
+	if anim.has_meta("halt"): anim.remove_meta("halt")
+	anim.speed_scale = 1.0
 
 # Chef 28.12., 21:08 („Ja, Essbewegung bauen lassen“): er isst gebratenes Fleisch wie er trinkt (Fleisch in der Rechten, feuerhaende.gd
 # „essen“, Zahlen ruhe.json essen_*): in der Welt im Stehen, am Lagerfeuer in der Hocke (hocke_zum_essen). Wer losgeht, bricht ab
@@ -188,10 +257,11 @@ func iss(hockt := false) -> float:
 	if anim == null or feuerhaende == null: return 0.0
 	var dauer := float(Leute.ruhe_daten()["arme"]["essen_dauer_s"])
 	if not hockt:
-		_trinkt(true); _isst(true)
+		haende_frei()
 		halt(); richtung = Vector3.ZERO
 		_lege_ab(false)
-		anim.play("Stehen", 0.2, 1.0)
+		_takt_frei()
+		anim.play(_haltung_zu("Stehen"), 0.2, 1.0)
 		dauer += Feuerhaende.tz("guertel_s", 0.35)
 		essen_bis = zeit + dauer
 	feuerhaende.beginne_essen()
@@ -211,7 +281,9 @@ func _isst(moving: bool) -> bool:
 	var greif := Feuerhaende.tz("guertel_s", 0.35)   # erst senkt er den Arm, dann kommt die Waffe von der Huefte in die Hand
 	if ende or zeit >= essen_bis - greif - float(Leute.ruhe_daten()["arme"]["blende_s"]): feuerhaende.pose = ""
 	if ende or zeit >= essen_bis - greif: feuerhaende.ablegen = false
-	if not ende: return true
+	if not ende:
+		_haltung_nach("Stehen")
+		return true
 	essen_bis = -1.0
 	nimm_auf()
 	ruhe = "Stehen"; ruhe_bis = -1.0
@@ -221,13 +293,71 @@ func _isst(moving: bool) -> bool:
 # (daten/sammeln.json je Art, spiel.gd sammle); gibt die Dauer, 0 ohne die Bewegung. Wer losgeht, bricht ab (wie trinke)
 var sammeln_bis := -1.0
 
-func sammle(bewegung: String, ueberblendung: float) -> float:
+## Trinken, Essen und das Anzünden enden, bevor die Hände etwas Neues tun: Waffe zurück, nichts bleibt in der Hand hängen
+func haende_frei() -> void:
+	_trinkt(true); _isst(true)
+	if feuerhaende and feuerhaende.pose == "zuenden": _sammelt(true)
+
+var sammeln_von := 0.0   # so weit in der Bewegung beginnt er (geduckt: dort, wo er schon so tief ist)
+## [hand_s]: wann die Hand am Ding ist, so lange läuft sie mindestens
+func sammle(bewegung: String, blende: float, hand_s := 0.0) -> float:
+	sammeln_von = 0.0
 	if anim == null or not anim.has_animation(bewegung): return 0.0
+	haende_frei()
 	halt(); richtung = Vector3.ZERO
-	anim.play(bewegung, ueberblendung)
+	var bis: float = anim.get_animation(bewegung).length
+	if schleicht and gang_s > 0.01:
+		var g := _geduckt_teil(bewegung)
+		if g.x >= 0.0:     # kommt sie nie so tief (Anzünden der Wandfackel), steht er auf und spielt sie ganz
+			sammeln_von = minf(g.x, hand_s)
+			bis = maxf(g.y, minf(hand_s + blende, bis))
+		if anim.has_meta("halt"): anim.remove_meta("halt")   # sonst kröche der geduckte Stand danach im Takt des Anhaltens
+	anim.play(bewegung, blende)
+	if sammeln_von > 0.0: anim.seek(sammeln_von, true)
 	anim.speed_scale = 1.0   # nach dem Gehen zum Kraut stand noch dessen Takt (0,12): die Bewegung kroch und brach vor der Hand ab
-	sammeln_bis = zeit + anim.get_animation(bewegung).length
-	return anim.get_animation(bewegung).length
+	sammeln_bis = zeit + bis - sammeln_von
+	return bis - sammeln_von
+
+## Chef 28.12., 18:43 (Pflücken unterbricht das Schleichen nicht): der Teil einer stehend beginnenden Bewegung (von, bis in s), in dem das
+## Becken nicht höher ist als im geduckten Stand; davor und danach richtete er sich auf. (-1, -1), wenn es nie so tief kommt
+func _geduckt_teil(n: String) -> Vector2:
+	var an := anim.get_animation(n)
+	var ganz := Vector2(0.0, an.length)
+	var sk := Gebiet.finde(modell, "Skeleton3D") as Skeleton3D
+	var becken := sk.find_bone("pelvis") if sk else -1
+	if becken < 0 or not anim.has_animation(SCHLEICH_STAND[0]): return ganz
+	var raum := HeldFigur.im_raum(self, sk)
+	var stand := anim.get_animation(SCHLEICH_STAND[0])
+	var hoch := HeldFigur.knochen_lage(stand, HeldFigur._spuren(stand), sk, raum, becken, 0.0).origin.y
+	var sp := HeldFigur._spuren(an)
+	var r := Vector2(-1.0, -1.0)
+	var bild := 1.0 / float(Engine.physics_ticks_per_second)
+	for i in int(an.length / bild) + 1:
+		if HeldFigur.knochen_lage(an, sp, sk, raum, becken, i * bild).origin.y > hoch: continue
+		if r.x < 0.0: r.x = i * bild
+		r.y = i * bild
+	return r
+
+## kann er so, wie er gerade steht, mit der Bewegung [n] sammeln? Geduckt nur mit einer, die so tief kommt: beim Pfluecken bückt er sich im
+## Stehen (Becken nie unter 0,72 m, geduckt 0,49 m), dafür richtete er sich auf (Bauserver 28.12.); er nimmt dann das Aufheben im Knien
+func kann_sammeln(n: String) -> bool:
+	return hat_bewegung(n) and (not schleicht or gang_s <= 0.01 or _geduckt_teil(n).x >= 0.0)
+
+## die linke Hand an den Kopf [ort] (Welt) der Wandfackel, der Körper gerade davor; trägt er selbst eine Fackel, zündet er mit ihr
+func zuende(ort: Vector3, bewegung: String, ueberblendung: float) -> float:
+	var dauer := sammle(bewegung, ueberblendung)
+	if dauer <= 0.0 or not ort.is_finite(): return dauer
+	var hin := ort - global_position
+	create_tween().tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, atan2(hin.x, hin.z)), ueberblendung)
+	if feuerhaende:
+		var sk := Gebiet.finde(modell, "Skeleton3D") as Skeleton3D
+		var lang := flamme.global_position.y - (sk.global_transform * sk.get_bone_global_pose(sk.find_bone("hand_l"))).origin.y if traegt_fackel and flamme else 0.0
+		feuerhaende.feuer = ort - Vector3.UP * lang
+		feuerhaende.pose = "zuenden"
+	return dauer
+
+func hand_zurueck() -> void:
+	if feuerhaende and feuerhaende.pose == "zuenden": feuerhaende.pose = ""
 
 func hat_bewegung(n: String) -> bool: return anim != null and anim.has_animation(n)
 
@@ -256,6 +386,8 @@ func _sammelt(moving: bool) -> bool:
 	if sammeln_bis < 0.0: return false
 	if moving or zeit >= sammeln_bis:
 		sammeln_bis = -1.0
+		hand_zurueck()
+		if schleicht: anim.play(anim.current_animation, -1.0, 0.0)   # sie liefe in der Überblendung weiter und richtete ihn auf
 		nimm_auf()   # nach dem Hocken: Waffe und Bogen wieder in der Hand
 		ruhe = "Stehen"; ruhe_bis = -1.0
 		return false
@@ -268,6 +400,7 @@ func hocke(ort: Vector3, brat_ort: Vector3) -> float:
 	var f: Dictionary = Leute.ruhe_daten().get("folgen", {}).get("Hocken", {})
 	var rein := String(f.get("rein", ""))
 	if anim == null or not anim.has_animation(rein) or not anim.has_animation("Hocken"): return 0.0
+	haende_frei()
 	halt(); richtung = Vector3.ZERO
 	anim.speed_scale = 1.0
 	anim.play(rein, float(f.get("blende", 0.5)), Leute.ruhe_tempo(rein))
@@ -581,7 +714,7 @@ func _process(dt: float) -> void:
 	if moving:
 		var kps := karte.laufen if laeuft else karte.gehen
 		# 1421 (Chef 16.11., 12:54: „Ja, so machen wir das“): zwei feste Tempi wie alt (WorldScreen.kt 726: der Joystick gibt nur die Richtung,
-		# Rennen über den Ring oder die Renntaste), statt Tempo nach Ausschlag (348.6: clampf(dir.length(), 0.5, 1.0); halber Ausschlag
+		# Rennen über den Ring), statt Tempo nach Ausschlag (348.6: clampf(dir.length(), 0.5, 1.0); halber Ausschlag
 		# gab halbes Tempo, das Gehen lief dann gedehnt, „große Schritte … wie in Zeitlupe“)
 		tempo = kps * Karte.TS / karte.schritt(karte.pos_kachel(position)) * schnell * last_faktor
 		# aus dem Stand mit ANLAUF los (416.4), schneller oder langsamer werden weich
@@ -591,7 +724,10 @@ func _process(dt: float) -> void:
 			tempo = minf(kps, karte.laufen * last_faktor) * ohne
 			geh_t = minf(karte.gehen, karte.laufen * last_faktor) * ohne
 		tempo *= volk_tempo; geh_t *= volk_tempo
-		var ab := ABBREMS   # 416.4: langsamer werden ohne Halt (Rennen -> Gehen) gut 1 s
+		if schleicht:
+			geh_t *= float(BrsHeld.welt()["schleichen"]["tempo"])
+			tempo = geh_t
+		var ab := BESCHL if schleicht else ABBREMS   # 416.4: langsamer werden ohne Halt (Rennen -> Gehen) gut 1 s
 		if richtung.length() <= 0.15 and weg.size() > 0:   # 416.4: vor dem Ende des Wegs langsamer
 			var bis := Vector2(weg[0].x - position.x, weg[0].z - position.z).length()
 			for i in range(1, weg.size()): bis += Vector2(weg[i].x - weg[i - 1].x, weg[i].z - weg[i - 1].z).length()
@@ -690,7 +826,7 @@ func _process(dt: float) -> void:
 		_last_haltung(dt, moving)
 		var cur := anim.current_animation
 		var paket := waffengang != "" and (cur.begins_with("Rennen_" + waffengang) or cur.begins_with("Gehen_" + waffengang))
-		var rennt := rennt_jetzt(anim, moving and renn > 0.0, tempo, soll_jetzt, geh_t, faellt, abbremsen, renn_w if paket else renn,
+		var rennt := rennt_jetzt(anim, moving and renn > 0.0 and not schleicht, tempo, soll_jetzt, geh_t, faellt, abbremsen, renn_w if paket else renn,
 			gang_w if paket else gang)
 		renn_s = renn_s + dt if rennt else 0.0
 		if atem != null:
@@ -708,10 +844,18 @@ func _process(dt: float) -> void:
 			if anim.has_animation(want + "_Fackel"): want += "_Fackel"
 			elif not moving: want = "Stehen_Fackel" if anim.has_animation("Stehen_Fackel") else "Stehen"   # Fackel bleibt in der Hand
 		var v := ((renn_w if rennt else gang_w) if mit else (renn if rennt else gang))
+		# geduckt; Waffe und Fackel bleiben in der Hand (tragen.gd, richte_fackel); aus dem Rennen erst langsamer werden
+		var duckt := schleicht and gang_s > 0.01 and (not moving or tempo <= geh_t * float(BrsHeld.welt()["schleichen"]["ducken_ab"]) or cur == HeldFigur.SCHLEICH_GANG)
+		if duckt:
+			want = HeldFigur.SCHLEICH_GANG if moving else _schleich_stand()
+			v = gang_s
 		# Gehen <-> Rennen im selben Schritt, Ueberblendung in echter Zeit, Tempo gleitend (416.4, wechsel, takt)
-		if anim.current_animation != want: wechsel(anim, want, moving, tempo / maxf(0.01, v) if moving else 1.0, true)
+		if anim.current_animation != want:
+			wechsel(anim, want, moving, tempo / maxf(0.01, v) if moving else 1.0, true)
+			if duckt and moving and cur.ends_with(SCHLEICH_STAND[1]): anim.seek(float(anim.get_animation(want).get_meta("halb", 0.0)))
 		if moving and anim.has_meta("halt"): anim.remove_meta("halt")
 		anim.speed_scale = takt(anim, tempo, v, dt) if moving else stand_takt(anim, dt)
+	if anim: _am_boden()
 	# Paula 10.12.: im Fuss einer Laterne zaehlt die naechste begehbare Kachel; steht_auf erst, wenn er wirklich auf einer steht
 	var k := karte.pos_kachel(position)
 	if karte.begehbar(k):
@@ -806,14 +950,16 @@ var wende := ""
 var wende_start := 0.0
 var wende_mass := 1.0
 var _wende_kurve = null
-func drehe_zu(yaw: float) -> void:
+## [ganz]: geduckt auch bei kleinem Winkel mit Schritten, damit er mit dem linken Fuß vorn steht
+func drehe_zu(yaw: float, ganz := false) -> void:
 	if _wende_kurve == null:
 		_wende_kurve = Leute.kauf_wende(anim) if anim else {}
 	var rest := angle_difference(rotation.y, yaw)
 	if (_wende_kurve as Dictionary).is_empty():
 		rotation.y = yaw
 		return
-	if absf(rest) <= Leute.WENDE_AB:
+	var duckt := schleicht and gang_s > 0.01
+	if absf(rest) <= Leute.WENDE_AB and not (duckt and ganz):
 		_kopf_zu(yaw)
 		return
 	var n := ""     # wie Leute.wende_von: ab WENDE_180 die halbe Drehung, darunter nie
@@ -823,8 +969,16 @@ func drehe_zu(yaw: float) -> void:
 		var ist_halb := String(k).begins_with("Drehen180")
 		if ist_halb and absf(rest) < Leute.WENDE_180: continue
 		if ist_halb or n == "": n = k
-	if n == "":
+	if n == "" and not duckt:
 		rotation.y = yaw
+		return
+	if duckt:   # die Kaufwenden stehen aufrecht: geduckt wendet er mit den Schritten des Schleichens
+		wende = HeldFigur.SCHLEICH_GANG
+		wende_start = rotation.y
+		wende_mass = rest
+		_kopf_zu(yaw)
+		if anim.current_animation != wende: wechsel(anim, wende, true, 1.0)
+		anim.speed_scale = float(Schleichen.werte()["wende_takt"])
 		return
 	var kn: PackedFloat32Array = _wende_kurve[n]
 	wende = n
@@ -852,6 +1006,10 @@ func _wende_bild(dt: float, moving: bool) -> bool:
 	if moving or anim.current_animation != wende:
 		wende = ""
 		return false
+	if wende == HeldFigur.SCHLEICH_GANG:
+		rotation.y = rotate_toward(rotation.y, wende_start + wende_mass, deg_to_rad(float(Schleichen.werte()["wende_grad_je_s"])) * dt)
+		if absf(angle_difference(rotation.y, wende_start + wende_mass)) < 0.001 and anim.current_animation_position + dt * anim.speed_scale >= anim.current_animation_length: wende = ""
+		return true     # bis der linke Fuß vorn ist (SCHLEICH_STAND[0]) und mit diesem Bild: von dort überblendet, was folgt (sammle)
 	var k: PackedFloat32Array = _wende_kurve[wende]
 	var t := minf(anim.current_animation_position + dt * anim.speed_scale, anim.current_animation_length)
 	rotation.y = wende_start + Leute.kurve(k, t) * wende_mass
@@ -873,6 +1031,7 @@ var nacht_k := 0.0
 var in_hoehle := false   # 492: alt MapLight „dark = if (map.kind == CAVE) 1.0“: die Fackel brennt dort wie nachts
 func fackel_neu(traegt: bool, raum: bool, hoehle := false) -> void:
 	traegt_fackel = traegt; im_raum = raum; in_hoehle = hoehle
+	if in_hoehle and modell: Hoehlenlicht.figur_grenze(modell)
 	nacht(nacht_k)
 
 var mats: Array = []   # Held im Schatten nicht nur Umriss (Probe Build 11), nachts nicht (sonst leuchtet er)

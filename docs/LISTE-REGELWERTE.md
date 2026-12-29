@@ -2584,10 +2584,10 @@ Gelesen in: Sim.
 | `volk_max` | 9 | E 78: das Volk hebt bis 9; 933 A (Chef 11.11., 13:07): senkt bis 2 (vorher nie unter 3) | `regeln/brs_held.gd` |
 | `volk_min` | 2 | – | `regeln/brs_held.gd` |
 | `wanderer_fertigkeiten` | 2 | – | `regeln/brs_held.gd` |
-| `nicht_waehlbar` | Bergbau, Illusion, Beschwörung, Wurfwaffen, Schleichen, Schlösser knacken, Fallen entschärfen, Tiere beruhigen, Angeln, Jagd, Schmieden, Schneidern, Runenkunde | Chef 28.12.2026, 15:29: Ja zu „Soll alles, was noch nichts bewirkt, bis dahin grau und nicht wählbar sein?“: alle Fertigkeiten aus „ohne_wirkung“, sichtbar, wieder wählbar, sobald sie wirken; gilt nur für die eigene Wahl, nicht für die feste Ausstattung der Herkünfte und nicht für Spielstände. Vorher 984.1 (Chef 11.11., 20:12 „984 A“): Illusion und Beschwörung in Kapitel 1 nicht zur Wahl wie Bergbau (461c) | `regeln/brs_held.gd` |
+| `nicht_waehlbar` | Bergbau, Illusion, Beschwörung, Wurfwaffen, Schlösser knacken, Fallen entschärfen, Tiere beruhigen, Angeln, Jagd, Schmieden, Schneidern, Runenkunde | Chef 28.12.2026, 15:29: Ja zu „Soll alles, was noch nichts bewirkt, bis dahin grau und nicht wählbar sein?“: alle Fertigkeiten aus „ohne_wirkung“, sichtbar, wieder wählbar, sobald sie wirken; gilt nur für die eigene Wahl, nicht für die feste Ausstattung der Herkünfte und nicht für Spielstände. Vorher 984.1 (Chef 11.11., 20:12 „984 A“): Illusion und Beschwörung in Kapitel 1 nicht zur Wahl wie Bergbau (461c) | `regeln/brs_held.gd` |
 | `im_menue_verborgen` | Bergbau, Illusion, Beschwörung | Was das Heldenmenü (Reiter „Fertigkeiten“) unter den ungeübten nicht nennt; Stand vor dem 28.12., als es dafür „nicht_waehlbar“ las | `skripte/menue.gd` |
 | `verborgen` | Bergbau | 461c: Bergbau zeigt sich erst ab Kapitel 2; die übrigen nicht wählbaren stehen bei der Erschaffung matt da (984.1, Fund t278.38) | `regeln/brs_held.gd` |
-| `ohne_wirkung` | Hügelvolk, Wurfwaffen, Schleichen, Schlösser knacken, Fallen entschärfen, Illusion, Beschwörung, Tiere beruhigen, Bergbau, Angeln, Jagd, Schmieden, Schneidern, Runenkunde | Release-Plan Block C (Chef 28.12.2026, 15:29: grau und nicht wählbar, bis es wirkt, siehe „nicht_waehlbar“): was in Kapitel 1 nichts bewirkt und in der Erschaffung den Satz [954.1.spaeter] trägt; vorher im Code (erschaffung_brs.gd OHNE_WIRKUNG). Am Code belegt 24.12.: keine Stelle liest den Wert dieser Fertigkeiten, zu Wurfwaffen gehört keine Waffe, Illusion und Beschwörung haben keinen Zauber. Aus der alten Liste entfallen, weil sie wirken: Überreden (Probe bei Pim), Einschüchtern (Späher verjagen), Heilkunde (Verband), Spähen (Gegner lesen). Neu: Bergbau | `skripte/erschaffung_brs.gd` |
+| `ohne_wirkung` | Hügelvolk, Wurfwaffen, Schlösser knacken, Fallen entschärfen, Illusion, Beschwörung, Tiere beruhigen, Bergbau, Angeln, Jagd, Schmieden, Schneidern, Runenkunde | Release-Plan Block C (Chef 28.12.2026, 15:29: grau und nicht wählbar, bis es wirkt, siehe „nicht_waehlbar“): was in Kapitel 1 nichts bewirkt und in der Erschaffung den Satz [954.1.spaeter] trägt; vorher im Code (erschaffung_brs.gd OHNE_WIRKUNG). Am Code belegt 24.12.: keine Stelle liest den Wert dieser Fertigkeiten, zu Wurfwaffen gehört keine Waffe, Illusion und Beschwörung haben keinen Zauber. Aus der alten Liste entfallen, weil sie wirken: Überreden (Probe bei Pim), Einschüchtern (Späher verjagen), Heilkunde (Verband), Spähen (Gegner lesen). Neu: Bergbau. Schleichen wirkt seit dem 28.12. (welt „schleichen“) | `skripte/erschaffung_brs.gd` |
 
 ### erschaffung.voelker
 
@@ -2786,7 +2786,7 @@ Gelesen in: Sim.
 | `kraut_je_kraeutersammeln` | 0,01 | A: Chance auf ein Kraut mehr: 1 % je Punkt Kraeutersammeln (875) und 5 % je Punkt Wahrnehmung ueber 3, darunter 5 % weniger (933: Volk senkt bis 2; alt 15 % je Punkt Mod(WEI)) | `skripte/laden.gd` |
 | `kraut_je_wahrnehmung` | 0,05 | – | `skripte/laden.gd` |
 | `kraut_wahrnehmung_ab` | 3 | – | `skripte/laden.gd` |
-| `bemerken_felder` | 4 | – | `regeln/brs_held.gd` |
+| `bemerken_felder` | 4 | – | `regeln/brs_held.gd`, `skripte/herde.gd` |
 | `bemerken_je_gewandtheit` | 0,2 | – | `regeln/brs_held.gd` |
 | `bemerken_min` | 2 | – | `regeln/brs_held.gd` |
 | `hinterhalt_je_wahrnehmung` | 0,075 | – | `regeln/brs_held.gd` |
@@ -2866,6 +2866,51 @@ Gelesen in: `regeln/brs_held.gd`
 | `Schmiedelehrling` | quarterstaff, smith_shirt, wraps, leggings | – | Sim. |
 | `Herumtreiber` | dagger, leather, gloves, boots | – | – |
 | `Wanderer` | shortsword, wayfarer_shirt, wraps, leggings | – | `regeln/brs_held.gd` |
+
+### welt.schleichen
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `tempo` | 0,6 | – | – |
+| `ducken_ab` | 1,2 | – | – |
+| `vorn` | 1 | – | – |
+| `seite` | 0,95 | – | – |
+| `hinten` | 0,65 | – | – |
+| `vorn_grad` | 60 | – | – |
+| `hinten_grad` | 120 | – | – |
+| `je_fertigkeit` | 0,0033 | – | – |
+| `still` | 0,55 | – | – |
+| `vor_der_nase` | 1,9 | – | – |
+| `lauerer_felder` | 2 | – | – |
+| `sicht_proben_je_feld` | 4 | – | – |
+| `aufmerksam` | 0,75, 1,25 | – | – |
+| `nacht` | 0,75 | – | – |
+| `nachtsicht` | wolf, goblin, goblin_archer, goblin_shaman, kobold, giant_rat, giant_bat, giant_spider, skeleton, zombie, ghoul | – | – |
+| `verdeckt` | TREE, WALL, CAVE_WALL, ROOF, ROOF_BLUE, GATE, SHELF | – | – |
+| `vorn_eile` | 6 | – | – |
+| `verdacht_ms` | 600 | – | – |
+| `verdacht_je_fertigkeit_ms` | 0 | – | – |
+| `vergessen` | 0,5 | – | – |
+| `horchen_ms` | 400 | – | – |
+| `zeichen_blass` | 0,45 | – | – |
+| `herzschlag_ms` | 950 | – | – |
+| `herzschlag_pegel` | 0,8 | – | – |
+| `schritt_pegel` | 0,45 | – | – |
+| `boden_ms` | 1000 | – | – |
+| `rock_bein` | 0,6 | – | – |
+| `wende_grad_je_s` | 200 | – | – |
+| `wende_takt` | 1,7 | – | – |
+| `uebung` | 3 | – | Sim. |
+| `uebung_bemerkt` | 1 | – | – |
+| `wachsam` | dire_wolf, bugbear, hobgoblin_captain | – | – |
+
+- **liesmich:** A, Vorschlag Schleichen (Chef 28.12., 15:46), Abnahme offen: geduckt geht der Held mit tempo mal Gehen; aus dem Rennen duckt er sich erst, wenn er hoechstens ducken_ab mal so schnell ist. Ein Gegner sieht ihn aus bemerken_felder (Leuchtfunke wie immer, die Gewandtheit zaehlt nur aufrecht; ein Lauerer aus lauerer_felder), mal einem Wert aus der Spanne aufmerksam, den jeder Gegner beim Erscheinen einmal zieht und behaelt, mal vorn, seite oder hinten, je nach Winkel zu seinem Blick (vorn bis vorn_grad, hinten ab hinten_grad), mal 1 - je_fertigkeit x Schleichen, im Stehen mal still; so nah (Felder) wie vor_der_nase sieht er ihn von vorn immer, nie weiter als aufrecht. volk, statur: so auffaellig ist der Koerper (Chef 16.12., 11:15). nacht: im Dunkeln ohne Fackel und Funke sieht so viel weniger weit, wer nicht in nachtsicht steht. verdeckt: Kacheln, hinter denen er ungesehen bleibt, geprueft an sicht_proben_je_feld Stellen je Feld. Sieht er ihn, horcht er erst auf: er bleibt stehen, dreht sich hin, das Herz schlaegt (herzschlag_ms, herzschlag_pegel), mindestens horchen_ms lang; das Zeichen beginnt mit der Deckkraft zeichen_blass. Erst nach verdacht_ms + verdacht_je_fertigkeit_ms x Schleichen jagt er, von vorn vorn_eile mal so schnell; sieht er ihn solange nicht, vergisst er mit vergessen mal so schnell, auch wenn der Held aufrecht geht und ihn niemand aus dem Rudel sieht. boden_ms: so lange haelt das Aufrichten die Fuesse noch am Boden. rock_bein: so weit vom Knoechel zum Knie bleibt unter einer Robe das Bein. wende_grad_je_s: so schnell wendet er sich geduckt im Stand. wende_takt: so viel schneller als im Gang tritt er dabei. schritt_pegel: so viel leiser klingt ein geduckter Schritt. Wer angreift, bevor er gejagt wird, beginnt den Kampf. wachsam: Bosse, die nur wie bisher bemerken und sich nicht ueberraschen lassen. volk_gewinn: so viel von jedem Punkt Schleichen kommt bei diesem Volk an (fehlt es: 1). uebung: Benutzungen, die ein gelungenes Anschleichen zaehlt, uebung_bemerkt: die ein Fehlschlag zaehlt (Chef 28.12., 22:40); beides sofort, jeder Gegner einmal, bis er neu erscheint
+
+| Eintrag | Hügelvolk | Zwerg | Elf | Orkblütiger | schlank | kraeftig |
+|---|---|---|---|---|---|---|
+| volk | 0,94 | 0,97 | 0,96 | 1,16 |  |  |
+| volk_gewinn | 1,1 | 1,05 | 1,05 | 0,7 |  |  |
+| statur |  |  |  |  | 0,95 | 1,05 |
 
 ## zustaende
 

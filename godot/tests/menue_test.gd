@@ -137,7 +137,7 @@ func _lauf() -> void:
 	if namen.slice(0, soll_.size()) != soll_: fehler += 1; print("FEHLER System Zeichen ", namen)
 	var ende_ := ["Handbuch", "Über", "Hauptmenü"] if de_ else ["Handbook", "About", "Main menu"]
 	if namen.slice(namen.size() - 3) != ende_: fehler += 1; print("FEHLER System Ende ", namen)
-	var bedienung := 3 + 1   # 663: Joystick, Rennen, Aktion; Karte (die Wahl „Steuerung“ ist weg; Rütteln ist ausgebaut, Chef 25.12.)
+	var bedienung := 2 + 1   # 663: Joystick, Aktion; Karte (Rennen ist weg, Chef 28.12.; die Wahl „Steuerung“ ist weg; Rütteln ist ausgebaut, Chef 25.12.)
 	if zk.size() != 7 + 3 + bedienung + (1 if root.has_node("Klang") else 0): fehler += 1; print("FEHLER System: %d Zeichen" % zk.size())
 	# keine Saetze mehr im Menue: nur Name und Wert unter den Zeichen (426 „Zeichen statt Textwände“)
 	for b in zk_knoten:

@@ -90,6 +90,7 @@ var _leute := {}                                 # sichtbare Person (Knoten) -> 
 var _leute_suche := 0.0
 var _fackel_bei := Vector2i(-99999, -99999)
 var _fackel_weit = null
+var _fackel_zahl := 0     # brennende Wandfackeln: nach dem Anzünden gleich neu messen
 var _becken_ms := 0.0
 var _ort_k := 1.0                                # 1750: Faktor der Lage (Karte 1, Kampf 0,5) für die Dorftiere
 # 1753: Streicherspur vor dem nahenden Jäger (spur.gd); die Spieler der Musik laufen über den Bus „Ortsmusik“ (unter „Musik“,
@@ -410,6 +411,7 @@ func effekt(id: String, pegel := 0.8, tempo := 1.0, nr := -1) -> void:
 	p.pitch_scale = tempo
 	p.volume_db = linear_to_db(maxf(pegel, 0.0001))
 	p.play()
+	_letzte_aufnahme[id] = take.substr(id.length() + 1).to_int() - 1
 	_merke(take, pegel, p, "")
 
 
@@ -804,7 +806,8 @@ func _process(dt: float) -> void:
 		var boden := String(_karte.kacheln.get(z, {}).get("name", ""))
 		if ist_pfuetze(_karte.daten, t): boden = "PFUETZE"
 		var rennt := anim.current_animation.begins_with("Rennen")
-		effekt(schritt_klang(String(_karte.daten.get("art", "")), _karte.id, boden), schritt_pegel(rennt, boden))
+		var leise := float(Schleichen.werte()["schritt_pegel"]) if _held.get("schleicht") == true and not rennt else 1.0     # geduckt setzt er leise auf
+		effekt(schritt_klang(String(_karte.daten.get("art", "")), _karte.id, boden), schritt_pegel(rennt, boden) * leise)
 	_phase = f
 
 
@@ -1223,6 +1226,7 @@ func fern_effekt(id: String, pegel: float, s: float, nr := -1) -> void:
 	_fern.stream = st
 	_fern.volume_db = linear_to_db(maxf(pegel, 0.0001))
 	_fern.play()
+	_letzte_aufnahme[id] = take.substr(id.length() + 1).to_int() - 1
 
 
 # ---------------------------------------------------------------- Dorftiere (HenSound.kt, 83c; 401)
@@ -1272,6 +1276,21 @@ func laut_bei(id: String, pegel_nah: float, wo: Vector3, tempo := 1.0, nach := 0
 	var p := tier_pegel(d, pegel_nah) * _ort_k
 	if nach > 0.0: get_tree().create_timer(nach).timeout.connect(effekt.bind(id, p, tempo, nr))
 	else: effekt(id, p, tempo, nr)
+
+
+## Wie laut_bei, wählt die nächste Aufnahme (nie dieselbe wie zuletzt) aber erst beim Abspielen nach [nach] s
+func laut_bei_neu(id: String, pegel_nah: float, wo: Vector3, tempo := 1.0, nach := 0.0) -> void:
+	if _held == null or not is_instance_valid(_held): return
+	var d: float = Vector2(wo.x - _held.global_position.x, wo.z - _held.global_position.z).length() / Karte.TS
+	var p: float = tier_pegel(d, pegel_nah) * _ort_k
+	if p <= 0.0: return
+	if nach > 0.0: get_tree().create_timer(nach).timeout.connect(_effekt_neu.bind(id, p, tempo))
+	else: _effekt_neu(id, p, tempo)
+
+
+func _effekt_neu(id: String, p: float, tempo: float) -> void:
+	var nr: int = naechste_aufnahme(id)
+	if nr >= 0: effekt(id, p, tempo, nr)
 
 
 ## HenSound.smooth: Pegel nach Abstand [d] (Kacheln), weich von TIER_WEIT bis TIER_NAH
@@ -1455,7 +1474,7 @@ func _schleife(schluessel: String, klang: String, soll: float, hoechst: float, d
 ## Ambience.nearestFire: Abstand in Kacheln zum nächsten Lagerfeuer oder Herd auf offenem Weg, um Wände herum, nie hindurch;
 ## schräg nur, wo keine Seite Wand ist; drinnen zählt der Weg kürzer; null, wenn keins in Reichweite. 4.6: [an_wand] für Feuer in
 ## einer Wandkachel (Fackel): gemessen bis zur offenen Kachel davor, dann ein Schritt dazu
-static func feuer_weit(k, von: Vector2i, ziele: Array = ["CAMPFIRE", "HEARTH"], weit := FEUER_WEIT, an_wand := false):
+static func feuer_weit(k, von: Vector2i, ziele: Array = ["CAMPFIRE", "HEARTH"], weit := FEUER_WEIT, an_wand := false, vor_wand := []):
 	var tragen := DRINNEN_TRAGEN if String(k.daten.get("art", "")) == "INTERIOR" else 1.0
 	var fern := weit * tragen
 	var r := int(fern) + 1
@@ -1475,7 +1494,7 @@ static func feuer_weit(k, von: Vector2i, ziele: Array = ["CAMPFIRE", "HEARTH"], 
 			continue
 		if _kachel(k, c) in ziele:
 			return d / tragen
-		if an_wand and _neben(k, c, ziele):
+		if c in vor_wand or (an_wand and _neben(k, c, ziele)):
 			return (d + 1.0) / tragen
 		# das Feuer steht dem Gehen im Weg, nicht dem Klang
 		for dy in [-1, 0, 1]:
@@ -1516,9 +1535,11 @@ func _fackeln(t: Vector2i, ruhig: bool, k: float, dt_ms: float) -> void:
 	var f: Dictionary = umgebung.get("fackel", {})
 	if f.is_empty() or not ortsart in f.get("orte", []):
 		return
-	if ruhig and t != _fackel_bei:
+	var wand := Wandfackeln.brennende(_karte)     # Chef 28.12.: selbst angezündete
+	if ruhig and (t != _fackel_bei or wand.size() != _fackel_zahl):
 		_fackel_bei = t
-		_fackel_weit = feuer_weit(_karte, t, f["kacheln"], float(f["weit"]), true)
+		_fackel_zahl = wand.size()
+		_fackel_weit = feuer_weit(_karte, t, f["kacheln"], float(f["weit"]), true, wand)
 	var h := float(f["hoechst"])
 	_schleife("fackel", String(f["klang"]), ziel(_fackel_weit, float(f["weit"]), float(f["nah"]), h) * k, h, dt_ms, FADE_MS)
 

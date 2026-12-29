@@ -56,7 +56,7 @@ func _lauf() -> void:
 	var te := texte(Menue.stueck_zeilen_von(kaempfer, episch))
 	pruefe(te.contains("+1 Dolche") and te.contains("+3 % kritisch"), "Episches Kurzschwert ohne Zusatzeigenschaften im Wortlaut: %s" % te)
 	pruefe(Beute.zusatz_text(["SKILL", 1, "Dolche"], "en") == "+1 Daggers", "„Fertigkeit +n“ englisch: %s" % Beute.zusatz_text(["SKILL", 1, "Dolche"], "en"))
-	pruefe(not t.contains("schleichen") and t.contains("Metall:"), "Kettenpanzer ohne Hinweis Metall oder mit „schleichen“ (ruht bis Schleichen wirkt, 963)")
+	pruefe(t.contains("Schwere Rüstung: darin kannst du nicht schleichen.") and t.contains("Metall:"), "Kettenpanzer ohne Hinweis Metall oder [870.14.ding.klirrt] (wach seit der Schleichtaste, Chef 28.12.)")
 	pruefe(not t.contains("Vielseitig"), "870.7: „Vielseitig“ entfällt (kein Kampf mit beiden Händen, STORY-BRS-HELD.md)")
 	var kugel := stueck(z, "orb", "COMMON")
 	t = texte(Menue.stueck_zeilen_von(kaempfer, kugel))

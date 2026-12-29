@@ -640,8 +640,8 @@
         "en": "**Weapons**: One-handed, Two-handed, Polearms, Blunt Weapons, Daggers, Brawling, Shield, Bow, Crossbow, Throwing. **Armor**: Light, Medium, Heavy Armor, Dodge. **Shadow**: Stealth, Scouting, Lockpicking, Disarming Traps. **Magic**: Battle Magic, Warding, Healing Magic, Illusion, Summoning (with necromancy). **Wilds**: Calming Beasts. **Society**: Persuasion, Intimidation, Haggling. **Gathering**: Foraging, Mining, Fishing, Hunting (butchering, tracking). **Craft**: Smithing (metal, repairs, lockpicks), Tailoring (tanning, sewing, repairs), Alchemy, Cooking, Runecraft (enchanting), Medicine."
       },
       {
-        "de": "Erst später auf deiner Reise wirken: Wurfwaffen, Schleichen, Schlösser knacken, Fallen entschärfen, Illusion, Beschwörung, Tiere beruhigen, Bergbau, Angeln, Jagd, Schmieden, Schneidern, Runenkunde.",
-        "en": "These come into play only later on your journey: Throwing, Stealth, Lockpicking, Disarming Traps, Illusion, Summoning, Calming Beasts, Mining, Fishing, Hunting, Smithing, Tailoring, Runecraft."
+        "de": "Erst später auf deiner Reise wirken: Wurfwaffen, Schlösser knacken, Fallen entschärfen, Illusion, Beschwörung, Tiere beruhigen, Bergbau, Angeln, Jagd, Schmieden, Schneidern, Runenkunde.",
+        "en": "These come into play only later on your journey: Throwing, Lockpicking, Disarming Traps, Illusion, Summoning, Calming Beasts, Mining, Fishing, Hunting, Smithing, Tailoring, Runecraft."
       },
       {
         "de": "**Erst wenn du es tust,** wächst eine Fertigkeit. Auf deinem Heldenblatt stehen die Fertigkeiten in Gruppen: was du kannst, mit Rang und Wert, das Übrige matt darunter. Hier im Handbuch stehen alle.",
@@ -691,6 +691,10 @@
         "kampf": true,
         "de": "**Abwehr.** Ob ein Hieb dich trifft, entscheidet die beste deiner Abwehren: Schild, Ausweichen oder, gegen Nahkampf, die eigene Klinge, die halb so viel zählt wie ihre Fertigkeit. Gegen Pfeile und Zauber helfen nur Schild und Ausweichen. Trifft er, nimmt deine Rüstung ihm einen Teil; je besser du Schild und Rüstung führst, desto mehr. Ist deine Rüstung stärker als der Schlag, fängt sie ihn ganz ab. Verfehlt dich ein Schlag, siehst du, wie: du weichst aus, fängst ihn mit dem Schild oder parierst mit der Klinge.",
         "en": "**Defense.** Whether a blow strikes you is decided by the best of your defenses: shield, dodge or, against melee, your own blade, counting half its skill. Against arrows and spells only shield and dodge help. If it lands, your armor takes part of it; the better you handle shield and armor, the more. If your armor is stronger than the blow, it stops it completely. When a blow misses you, you see how: you dodge, catch it on your shield or parry with your blade."
+      },
+      {
+        "de": "**Aus dem Schatten.** Mit der Schleichtaste näherst du dich. Bleibst du unbemerkt, schlägst du zuerst, aus dem Hinterhalt. Viele Gegner sind schwerer zu überlisten als einer; Bosse sind wachsam. In schwerer Rüstung schleicht niemand: sie klirrt.",
+        "en": "**From the shadows.** With the sneak button you draw near. Stay unseen and you strike first, from ambush. Many foes are harder to fool than one; bosses are watchful. No one sneaks in heavy armor: it clanks."
       },
       {
         "de": "**Was sich ausschließt,** schließt sich aus: Zweihänder und Schild nie zugleich, Metall am Leib und die Magie der Umgebung nie zugleich, nie zwei Pfade.",

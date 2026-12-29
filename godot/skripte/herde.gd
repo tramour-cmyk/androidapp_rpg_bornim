@@ -6,6 +6,7 @@ extends Node3D
 # der Held in eines, kommt das Signal kampf(monster, eroeffnung, streuner) (eroeffnung wie Opening: NORMAL, HERO_FIRST, AMBUSHED).
 
 signal kampf(monster: String, eroeffnung: String, wer: Streuner)
+signal bemerkt(wer: Streuner)      # Schleichen: dieser hat den geduckten Helden bemerkt und jagt ihn jetzt
 signal gemeldet(text: String)     # Schutzort: Garrick schwenkt die Fackel (SafeZone.notice)
 signal abgewehrt(schutz: Dictionary, wo: Vector3)   # 531: wer dort steht, schwenkt die Fackel gegen das Tier (lastWardOff)
 
@@ -21,6 +22,7 @@ var jetzt := 0                    # ms seit dem Betreten (App-Uhr wie Game.now)
 var frieden_bis := 0              # Game.peaceUntil: nach dem Kampf 2,5 s
 var schonzeit := 3                # Game.graceSteps
 var zufall := RandomNumberGenerator.new()
+var zufall_aufmerksam := RandomNumberGenerator.new()   # wie scharf ein Gegner auf einen Schleichenden achtet, eigener: sonst würfelte alles andere anders
 var zufall_rudel := RandomNumberGenerator.new()   # der Begleiter, eigener: der Anführer würfelt wie ohne sie
 var aus := false                  # Bilder: Monster lassen den Helden in Ruhe, auch Hineinlaufen kaempft nicht
 # 554 (Chef 04.11., 00:27) wie alt Game.monstersIgnoreHero (Testmenue): Monster laufen und stehen wie sonst, jagen und greifen nicht an,
@@ -37,6 +39,7 @@ func _init(k: Karte, s) -> void:
 func _ready() -> void:
 	zufall.randomize()
 	zufall_rudel.randomize()
+	zufall_aufmerksam.randomize()
 	if not bestand.has(karte.id):
 		bestand[karte.id] = []
 		for i in int(enc.get("streuner", 0)):
@@ -52,6 +55,7 @@ static func neues_spiel() -> void:
 func _zeige(d: Dictionary) -> Streuner:
 	if not Begleiter.an(): d.erase("begleiter")
 	elif int(d.get("begleiter", -1)) < 0: d["begleiter"] = maxi(0, Begleiter.gruppe(String(d["art"])).size() - 1)
+	if not d.has("aufmerksam"): d["aufmerksam"] = zufall_aufmerksam.randf_range(Schleichen.werte()["aufmerksam"][0], Schleichen.werte()["aufmerksam"][1])
 	var s := Streuner.aus_daten(d, karte)
 	s.naechst_ms = jetzt + 500 + zufall.randi_range(0, 2000)
 	add_child(s)
@@ -159,19 +163,22 @@ func frei(p: Vector2i, ohne: Streuner = null) -> bool:
 		if l is Leute and l.kachel == p: return false
 	return true
 
-func reichweite() -> int:
+## [geduckt]: beim Schleichen für jeden Helden gleich; die Gewandtheit zählt nur aufrecht, sie steigt mit dem Schleichen und zählte sonst doppelt
+func reichweite(geduckt := false) -> int:
 	var hw: BrsHeld = spiel.held_werte()
-	var r := hw.bemerkt_aus()                                                       # Perks.noticeRange (870.4: Gewandtheit)
+	var r := int(BrsHeld.welt()["bemerken_felder"]) if geduckt else hw.bemerkt_aus()     # Perks.noticeRange (870.4: Gewandtheit)
 	if spiel.im_dunkeln() and spiel.zustand.funke: r += Streuner.SPARK_NOTICE         # Light.noticeExtra
 	if spiel.held.laeuft and spiel.held.geht(): r += Streuner.RUN_NOISE               # Stamina.RUN_NOISE
 	return r
+
+## der Held ist den Monstern dieser Karte weit überlegen: sie meiden ihn
+func _stark() -> bool: return spiel.held_werte().stufe >= int(karte.daten.get("stufe", 1)) + 5
 
 func schritt(dt: float) -> void:
 	jetzt += int(dt * 1000.0)
 	if spiel.held == null: return
 	var h: Vector2i = spiel.held.kachel
-	var hw: BrsHeld = spiel.held_werte()
-	var stark: bool = hw.stufe >= int(karte.daten.get("stufe", 1)) + 5
+	var stark := _stark()
 	var am_schutz := sicher(h)
 	var hp: Vector3 = spiel.held.position
 	var getroffen := _gefolge(dt, hp)
@@ -181,10 +188,10 @@ func schritt(dt: float) -> void:
 	for s in liste.duplicate():
 		if s.gang != null or not s.jagt and not s.flieht: _zuegle(s, dt)
 		s.zeichne(jetzt, dt, hp)     # 1007: hp fuer den Ruhelaut
+		var ahnt := _horche(s, dt, hp, am_schutz.is_empty())     # Schleichen: true, solange er den Helden nicht bemerkt hat
 		# Held laeuft in ein Monster (Game.move: roamerAt): er greift an, von hinten zuerst; ein Lauerer in seinem Versteck auch
 		if s.position.distance_to(hp) < 0.8 and (s.gang != null or jetzt >= s.bewegt_ms + s.schritt_ms / 2):
-			var hb := _held_blick()
-			_los(s, "HERO_FIRST" if s.blick == hb or (s.temper() == "LAUERER" and not s.jagt) else "NORMAL")
+			_los(s, eroeffnung(s))
 			return
 		# 744: im Gang die Kachel nachziehen; bemerkt ein Jaeger den Helden (oder meidet ihn), endet der Gang weich auf der naechsten Kachel
 		if s.gang != null:
@@ -194,8 +201,8 @@ func schritt(dt: float) -> void:
 					s.naechst_ms = jetzt + 250
 					var dg := absi(s.kachel.x - h.x) + absi(s.kachel.y - h.y)
 					var rg: bool = aus or beachten_nicht or jetzt < s.ruhig_bis or jetzt < frieden_bis
-					var sg := am_schutz.is_empty() and dg <= (2 if s.temper() == "LAUERER" else reichweite())
-					if not rg and ((stark and dg <= 4 and am_schutz.is_empty()) or (not stark and s.temper() == "JAEGER" and sg)):
+					var sg := am_schutz.is_empty() and dg <= (2 if s.temper() == "LAUERER" else reichweite()) and not ahnt
+					if not rg and ((stark and not ahnt and dg <= 4 and am_schutz.is_empty()) or (not stark and s.temper() == "JAEGER" and sg)):
 						s.gang.kuerze(jetzt)
 				continue
 			s.naechst_ms = maxi(s.naechst_ms, jetzt)
@@ -204,8 +211,8 @@ func schritt(dt: float) -> void:
 		var vom_heim := absi(s.kachel.x - s.heim.x) + absi(s.kachel.y - s.heim.y)
 		var ruhig: bool = aus or beachten_nicht or jetzt < s.ruhig_bis or jetzt < frieden_bis
 		s.flieht = false
-		var angst := stark                                                   # schwache Monster meiden einen viel staerkeren Helden
-		var sieht := am_schutz.is_empty() and dist <= (2 if s.temper() == "LAUERER" else reichweite())
+		var angst := stark and not ahnt                                                   # schwache Monster meiden einen viel staerkeren Helden
+		var sieht := am_schutz.is_empty() and dist <= (2 if s.temper() == "LAUERER" else reichweite()) and not ahnt
 		if not ruhig and angst and dist <= 4 and am_schutz.is_empty():
 			s.jagt = false
 			s.flieht = true
@@ -231,6 +238,7 @@ func schritt(dt: float) -> void:
 				_auf(s, h, false, 560 if s.art == "zombie" else 380)
 		elif not ruhig and not angst and s.temper() != "WANDERER" and sieht and not s.heimweg:
 			s.jagt = true
+			if spiel.held.schleicht and not Schleichen.wachsam(s.art): bemerkt.emit(s)
 			s.auf(jetzt)
 			s.blick = _richtung(h - s.kachel)     # 560: bemerkt den Helden und wendet sich ihm zu, bevor es losgeht
 			s.alarm_bis = jetzt + 800
@@ -251,11 +259,73 @@ func schritt(dt: float) -> void:
 					_auf(s, s.heim, false, 420)
 					s.naechst_ms = jetzt + 520
 		elif s.temper() == "LAUERER":
-			if dist <= 4: s.blick = _richtung(h - s.kachel)        # 9i.2: bleibt, dreht sich zum Helden
+			if dist <= 4 and not ahnt: s.blick = _richtung(h - s.kachel)        # 9i.2: bleibt, dreht sich zum Helden
 			s.naechst_ms = jetzt + 1000
 		else:
 			_streife(s)
 		_merke(s)
+
+## Schleichen (schleichen.gd): sieht s oder einer seiner Begleiter den geduckten Helden, bleibt es stehen, wendet sich hin, und das Herz
+## schlaegt; nach und nach wird daraus Gewissheit. true: er schleicht und ist (noch) nicht bemerkt; Bosse sind wachsam. Wer nicht jagt
+## (Wanderer, oder der Held ist ihm zu stark), horcht nur bis zur Gewissheit; bis er ihn vergessen hat, tut er, was er sonst täte
+func _horche(s: Streuner, dt: float, hp: Vector3, frei_: bool) -> bool:
+	var sah := s.stutzt
+	s.stutzt = false
+	var auf_: bool = not spiel.held.schleicht
+	if s.jagt: s.verdacht = 0.0
+	if s.verdacht <= 0.0: s.weiss_es = false
+	if s.jagt or Schleichen.wachsam(s.art) or (auf_ and s.verdacht <= 0.0):
+		s.zeige_verdacht(jetzt)
+		return false
+	var hw: BrsHeld = spiel.held_werte()
+	var fert := Schleichen.koennen(hw)
+	var weit := float(Schleichen.werte()["lauerer_felder"]) if s.temper() == "LAUERER" else float(reichweite())
+	var grad := 180.0
+	var augen: Array = [s]
+	augen.append_array(s.gefolge.filter(func(b): return b.wach and b.visible))     # Rudel auf der Karte
+	if auf_:
+		# aufrecht bleibt der Verdacht, solange ihn einer sieht (so weit wie ohne Schleichen), sonst vergeht er so langsam wie geduckt:
+		# Aus- und Einschalten beruhigt niemanden
+		if not frei_ or not augen.any(func(a): return _felder(a.position, hp) <= weit):
+			s.verdacht = Schleichen.verdacht(s.verdacht, dt * 1000.0, false, grad, fert)
+		s.zeige_verdacht(jetzt)
+		return false
+	var aufrecht := weit     # geduckt sieht ihn keiner weiter als aufrecht
+	if s.temper() != "LAUERER": weit = float(reichweite(true))
+	weit *= s.aufmerksam * Schleichen.koerper(hw.volk, String(spiel.zustand.aussehen.get("statur", "normal"))) * Schleichen.licht(s.art, spiel.im_dunkeln(), spiel.zustand.funke or Menue.fackel(hw))
+	if frei_ and not (aus or beachten_nicht or jetzt < s.ruhig_bis or jetzt < frieden_bis or s.heimweg):
+		for a in augen:
+			var g := Schleichen.winkel(a.position, a.gedreht, hp)
+			if _felder(a.position, hp) <= minf(aufrecht, Schleichen.reichweite(weit, g, fert, spiel.held.geht())) and not Schleichen.verdeckt(karte, a.position, hp):
+				s.stutzt = true
+				grad = minf(grad, g)
+	s.verdacht = Schleichen.verdacht(s.verdacht, dt * 1000.0, s.stutzt, grad, fert)
+	if s.verdacht >= 1.0 and (s.temper() == "WANDERER" or _stark()): s.weiss_es = true
+	if s.weiss_es: s.stutzt = false
+	if s.stutzt:
+		if not sah:
+			s.auf(jetzt)     # ein Gang endet weich auf der naechsten Kachel
+			s.plan.clear()
+		s.blick = _richtung(spiel.held.kachel - s.kachel)
+		if s.verdacht < 1.0: s.naechst_ms = maxi(s.naechst_ms, jetzt + int(Schleichen.werte()["horchen_ms"]))
+		if jetzt >= s.herz_ab:
+			s.herz_ab = jetzt + int(Schleichen.werte()["herzschlag_ms"])
+			spiel.klang("effekt", ["heartbeat", float(Schleichen.werte()["herzschlag_pegel"])])
+	s.zeige_verdacht(jetzt)
+	return s.verdacht < 1.0 and not s.weiss_es
+
+## Abstand in Feldern, Luftlinie
+func _felder(a: Vector3, b: Vector3) -> float: return Vector2(a.x - b.x, a.z - b.z).length() / Karte.TS
+
+## wie der Kampf beginnt, wenn der Held angreift: von hinten (gleicher Blick) oder gegen einen Lauerer im Versteck er zuerst; ebenso,
+## wenn er schleicht und nicht bemerkt ist
+func eroeffnung(s: Streuner) -> String:
+	if spiel.held.schleicht and Schleichen.wachsam(s.art): return "NORMAL"
+	if erschlichen(s) or s.blick == _held_blick() or (s.temper() == "LAUERER" and not s.jagt): return "HERO_FIRST"
+	return "NORMAL"
+
+func erschlichen(s: Streuner) -> bool:
+	return s != null and spiel.held.schleicht and not s.jagt and s.verdacht < 1.0 and not s.weiss_es and not Schleichen.wachsam(s.art)
 
 ## Ein Gang wird langsamer oder hält inne, bevor er in einen Begleiter liefe, der nicht mehr ausweichen kann, und wenn eigene weit
 ## zurück sind (höchstens warte_auf_ms je Gang); im Stehen gilt es für die Wende. Nur im Streifen und auf dem Heimweg, nie in der Jagd
@@ -673,7 +743,7 @@ func _seiten(s: Streuner) -> void:
 
 # 541 Game.interact -> engage: mit dem Aktionsknopf angreifen; von hinten (gleicher Blick) oder ein Lauerer im Versteck: Held zuerst
 func greife_an(s: Streuner) -> void:
-	_los(s, "HERO_FIRST" if s.blick == _held_blick() or (s.temper() == "LAUERER" and not s.jagt) else "NORMAL")
+	_los(s, eroeffnung(s))
 
 func _merke(s: Streuner) -> void:
 	var i := liste.find(s)

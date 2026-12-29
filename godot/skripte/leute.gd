@@ -383,6 +383,7 @@ func platz_heute(n: String) -> Dictionary:
 func _ready() -> void:
 	Messung.teil("")   # 2086 (a): Bauzeit je Figur
 	_bau()
+	if modell and String(karte.daten.get("art", "")) == "CAVE": Hoehlenlicht.figur_grenze(modell)   # Lyra, Krogg, Grak
 	var st := plan_jetzt()   # 4.3: wer beim Betreten schon am Ort seiner Taetigkeit steht, ist gleich dabei
 	if st.size() > 5 and (kachel == Vector2i(int(st[1]), int(st[2])) or Karte.taetigkeiten.get(String(st[5]), {}).has("runde")):
 		setze_taetig(String(st[5]))
