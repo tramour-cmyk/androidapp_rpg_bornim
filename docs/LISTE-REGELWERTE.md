@@ -3704,11 +3704,32 @@ Gelesen in: `kampf/treffer_fx.gd`
 | Wiedergänger | Stur | nah |  | 2 | 44 | 0 | 3 | 10 | 2 | 0 | nah | Wald, Tiefer Wald, Höhle | feuer 1,5; gift 0 |  |  |  |  |
 | Riesenfledermaus | Instinkt | nah |  | 3 | 46 | 1 | 5 | 20 | 17 | 40 | nah | Wald, Tiefer Wald, Höhle | stich 1,5 |  |  |  |  |
 | Goblin-Schamane | List | zauber |  | 3 | 29 | 1 | 4 | 15 | 15 | 50 | zauber | Tiefer Wald, Höhle | stich 1,5; feuer 0,5 |  |  |  |  |
-| Riesenspinne | Instinkt | fern, nah |  | 4 | 43 | 2 | 7 | 25 | 24 | 40 | nah | Tiefer Wald, Höhle | feuer 1,5; gift 0,5 |  |  |  |  |
 | Grabhund | Stur | nah |  | 4 | 37 | 1 | 6 | 25 | 20 | 40 | nah | Tiefer Wald, Höhle | licht 1,5; gift 0 |  |  |  |  |
 | Säureschnecke | Stur | nah |  | 5 | 44 | 0 | 5 | 30 | 17 | 10 | nah | Höhle | feuer 1,5; saeure 0 |  |  |  |  |
 | Krogg | Plan | boss |  | 4 | 55 | 2 | 7 | 20 | 28 | 60 | nah | Höhle |  | ja | ja |  |  |
 | Grimmzahn | Plan | boss |  | 5 | 55 | 2 | 7 | 22 | 29 | 80 | nah | Tiefer Wald |  | ja |  | Leibwache | ja |
+
+### monster.Riesenspinne
+
+Gelesen in: Sim.
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `denkweise` | Instinkt | – | – |
+| `rolle` | fern, nah | – | – |
+| `stufe` | 4 | – | `regeln/brs.gd`, Sim. |
+| `leben` | 43 | – | `regeln/brs.gd`, Sim. |
+| `ruestung` | 2 | – | Sim. |
+| `schaden` | 5 | Vorschlag, Abnahme offen (Bello 29.12.): 7 -> 5, weil sie seit spinne_biss wirklich beisst statt nur Netze zu werfen | `regeln/brs.gd`, Sim. |
+| `angriff` | 25 | – | `regeln/brs.gd`, Sim. |
+| `abwehr` | 24 | – | Sim. |
+| `wachsamkeit` | 40 | – | – |
+| `art` | nah | – | `regeln/brs.gd`, Sim. |
+| `gebiet` | Tiefer Wald, Höhle | – | `regeln/brs.gd` |
+
+| Eintrag | feuer | gift |
+|---|---|---|
+| schwaeche | 1,5 | 0,5 |
 
 ### monster.Grak
 
