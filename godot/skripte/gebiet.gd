@@ -88,6 +88,9 @@ func _notification(what: int) -> void:
 
 func _ready() -> void:
 	var stamm := "res://daten/" + datei(karte.id)
+	if not FileAccess.file_exists(stamm + "-info.json"):   # nur ohne gebaute Modelle (Kerntest): hier endet der Aufbau
+		push_error("Gebiet ohne gebaute Modelle: %s-info.json fehlt" % stamm)
+		return
 	info = JSON.parse_string(FileAccess.get_file_as_string(stamm + "-info.json"))
 	var netz := lade_glb(stamm + ".bin")
 	Messung.schritt("Netz (glTF)")   # 1484 (b)

@@ -182,7 +182,7 @@ static func probe_gepaeck() -> Array:
 	var schlicht := ["light_crossbow", "shortbow", "shortsword", "dagger", "mace", "quarterstaff"]
 	for i: int in schlicht.size():
 		if BrsHeld.daten()["grundformen"].has(schlicht[i]):
-			out.append({"uid": -1 - i, "base": schlicht[i], "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": false})
+			out.append({"uid": -1 - i, "base": schlicht[i], "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null})
 	return out
 
 
