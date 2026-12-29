@@ -115,6 +115,7 @@ tipp_platz_3d
 kamera_eigen_zug
 kamera_v3_bedienung
 kamera_nah
+lager_kamera_grenze
 eingebung_840
 ring_785
 bericht_1031
@@ -218,6 +219,7 @@ tuer_1268
 klopfen_629
 halt_1268
 tasche_521
+stufe_tragbar
 wegwerfen_viktor
 obergrenze_701
 atem_4532
@@ -243,6 +245,7 @@ kampf_lesbar
 angebot_gilt
 aussicht_angriff
 glueckskind
+tun_wirkt
 vorschau_schild_frei
 freier_schirm
 freier_schirm_ablauf
@@ -334,6 +337,7 @@ wechsel_allein
 wirkung_tipp
 kampfbericht_test
 tips_536
+koennen_tipps
 wirkung_gross
 aktion_399
 lambda_564

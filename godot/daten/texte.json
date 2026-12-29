@@ -736,6 +736,115 @@
       }
     ]
   },
+  "koennen": {
+    "_quelle": "Sätze beim langen Drücken auf Kampfhandlungen und Zauber (kampf_ui.gd), wörtlich aus docs/STORY-BRS-KOENNEN.md; „entwurf“ bleibt verborgen: Glutstrahlen, der Satz verspricht je Strahl ein eigenes Ziel, das Spiel lässt nur eines wählen",
+    "H_KRAFT": {
+      "de": "Einmal je Kampf: du atmest durch und holst dir Leben zurück.",
+      "en": "Once per battle: you catch your breath and win back some life.",
+      "marke": "870.14.hand.kraft"
+    },
+    "H_FINTE": {
+      "de": "Ein angetäuschter Hieb öffnet die Deckung; der nächste Schlag trifft leichter.",
+      "en": "A feigned cut opens the guard; your next blow lands more easily.",
+      "marke": "870.14.hand.einhaender"
+    },
+    "H_HINTERHALT": {
+      "de": "Wer dich nicht kommen sieht, den trifft die Klinge härter.",
+      "en": "Against a foe who never saw you coming, the blade bites harder.",
+      "marke": "870.14.hand.dolche"
+    },
+    "H_WUCHT": {
+      "de": "Ein Schlag mit ganzem Gewicht, langsam und schwer.",
+      "en": "A blow with all your weight behind it, slow and heavy.",
+      "marke": "870.14.hand.zweihaender"
+    },
+    "H_ABSTAND": {
+      "de": "Die Spitze hält den Gegner fern; wer trotzdem vorstürmt, läuft hinein.",
+      "en": "The point keeps the foe at bay; whoever charges anyway runs onto it.",
+      "marke": "870.14.hand.stange"
+    },
+    "H_SCHAEDEL": {
+      "de": "Ein Schlag auf den Kopf, der betäuben kann.",
+      "en": "A blow to the head that can stun.",
+      "marke": "870.14.hand.stumpf"
+    },
+    "H_GRIFF": {
+      "de": "Du packst zu; der Gegner kommt nicht vom Fleck.",
+      "en": "You seize hold; the foe cannot move away.",
+      "marke": "870.14.hand.faust"
+    },
+    "H_SCHILDWALL": {
+      "de": "Einen Zug lang fängt dein Schild einen Schlag ab, der einem Freund neben dir gilt.",
+      "en": "For one turn your shield takes a blow meant for a friend beside you.",
+      "marke": "870.14.hand.schild"
+    },
+    "H_RUHIG": {
+      "de": "Du hältst den Atem an; der nächste Pfeil trifft leichter.",
+      "en": "You hold your breath; your next arrow lands more easily.",
+      "marke": "870.14.hand.bogen"
+    },
+    "H_DURCH": {
+      "de": "Der Bolzen geht durch Rüstung, als wäre sie Leder.",
+      "en": "The bolt goes through armor as if it were leather.",
+      "marke": "870.14.hand.armbrust"
+    },
+    "H_ZWEI": {
+      "de": "Zwei Würfe in einem Zug, jeder schwächer.",
+      "en": "Two throws in one turn, each weaker.",
+      "marke": "870.14.hand.wurf"
+    },
+    "Z_FUNKEN": {
+      "de": "Ein Funke, der sticht wie ein Pfeil. Feuer.",
+      "en": "A spark that stings like an arrow. Fire.",
+      "marke": "870.14.zauber.funken"
+    },
+    "Z_ARKAN": {
+      "de": "Ein Pfeil aus reiner Kraft; keine Art widersteht ihm.",
+      "en": "A dart of pure force; no kind resists it.",
+      "marke": "870.14.zauber.arkan"
+    },
+    "Z_STRAHLEN": {
+      "de": "Drei Strahlen Glut, jeder auf ein Ziel deiner Wahl. Feuer.",
+      "en": "Three rays of embers, each at a target of your choice. Fire.",
+      "marke": "870.14.zauber.strahlen",
+      "entwurf": true
+    },
+    "Z_FAECHER": {
+      "de": "Feuer aus beiden Händen, gegen die ganze vordere Reihe. Feuer.",
+      "en": "Fire from both hands, against the whole front row. Fire.",
+      "marke": "870.14.zauber.faecher"
+    },
+    "Z_GLUT": {
+      "de": "Eine Kugel Glut, die in einer Reihe der Gegner zerplatzt. Feuer.",
+      "en": "An orb of embers that bursts in one row of foes. Fire.",
+      "marke": "870.14.zauber.glut"
+    },
+    "Z_HAUT": {
+      "de": "Eine Haut aus Kraft, die Schläge dämpft; hält bis zum Ende des Kampfes.",
+      "en": "A skin of force that dulls blows; it lasts until the battle ends.",
+      "marke": "870.14.zauber.haut"
+    },
+    "Z_BANN": {
+      "de": "Einmal je Kampf: ein Schild aus Licht, der Schläge dämpft.",
+      "en": "Once per battle: a shield of light that dulls blows.",
+      "marke": "870.14.zauber.bann"
+    },
+    "Z_WUND": {
+      "de": "Legt sich auf eine Wunde und schließt sie.",
+      "en": "Settles on a wound and closes it.",
+      "marke": "870.14.zauber.wund"
+    },
+    "Z_GLEISS": {
+      "de": "Ein Strahl grellen Lichts. Licht.",
+      "en": "A ray of harsh light. Sunfire.",
+      "marke": "870.14.zauber.gleiss"
+    },
+    "Z_BEISTAND": {
+      "de": "Du triffst leichter, eine Weile lang.",
+      "en": "You land blows more easily for a while.",
+      "marke": "870.14.zauber.beistand"
+    }
+  },
   "kerben": {
     "_quelle": "Kampf lesbar (PROJEKTPLAN 2.3 (i), Chef 08.12., 15:04): Texte aus docs/STORY-BRS-KAMPF.md, wörtlich; alle abgenommen (Chef 08.12., 17:17: „Blatt abgenommen, alle Texte so.“)",
     "name.loesen": {"de":"Lösen","en":"Disengage","marke":"1267 Namen"},

@@ -16,9 +16,11 @@ Chef 11.12., 06:30: „wenn wir noch einen Wegwerfknopf hätten … Multi-Auswah
 
 ## 4. Ladeblende (Plan 4.1)
 
-Ladeblende mit Ortsbild auch bei Rückkehr nach Android-Beenden, neuem Spiel nach dem Vorspann, Niederlage und Morgen an anderem Ort; Türen nicht.
+Ladeblende mit Ortsbild auch bei Rückkehr nach Android-Beenden, neuem Spiel nach dem Vorspann, Niederlage und Morgen an anderem Ort; Türen: siehe unten.
 
 Geändert Chef 26.12. (im Chat auf „Sollen beim Wechsel zu Fuß in ein anderes Gebiet die Ladebilder gezeigt werden, während Haustüren im Dorf schwarz bleiben, ja oder nein?“: „Ja, dann Haustüren nicht.“): Beim Wechsel zu Fuß in ein anderes Gebiet (Dorf, Flüsterwald, Tiefer Wald, Höhle) steht das Ladebild des Ziels mit Name und Satz, passend zur Ankunftsstelle und Tageszeit. Haustüren im Dorf (Schenke, Laden, Tempel, Haus des Ältesten) bleiben kurz schwarz. Was Haustür ist, steht in den Daten (`intro.json` `blende.dorf`, `Ortsblende.haustuer`); Test `godot/tests/ladebild_wechsel.gd`.
+
+Geändert Chef 29.12., 15:11 (im Chat, Testbuild 335): „neuen Charakter angelegt, lande natürlich in der Schenke. So, jetzt gehe ich aus der Schenke raus, dann habe ich ewig lang ein schwarzes Bild. Dann irgendwann kommt mal der Ladebildschirm, der ist aber dann nur ganz kurz da … dass dann der Ladebildschirm kommt, der dann eine Zeit lang da ist, bis alles erledigt ist und ich dann draußen bin und nicht erst einen schwarzen Bildschirm anglotze.“ Durch eine Haustür hinaus ins Dorf steht das Ladebild des Dorfs sofort nach dem Abblenden, bis das Dorf steht. Hinein in Schenke, Laden, Tempel und Haus des Ältesten bleibt es kurz schwarz. Welcher Ort an Haustüren ein Ladebild bekommt, steht in `godot/daten/ladebild.json` `haustuer` (`Ladebild.beim_wechsel`).
 
 ## 5. Stapelpreis und Rückkauf im Laden (Entscheid Sokrates, kein Chefwort)
 

@@ -8,13 +8,7 @@ uniform sampler2D erde : source_color, filter_linear_mipmap_anisotropic, repeat_
 uniform sampler2D pflaster : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec2 karte = vec2(41.76, 37.12);   // Kartengroesse in Metern
 uniform float rand_m = 0.0;                 // 505c: so viele Meter reicht die Maske ueber den Kartenrand (<maske>-rand)
-// 348.6 (Befund 2): Lichtinseln nachts wie MapLight.add (Laterne Reichweite 2,6 Kacheln, Fenster 1,6; Abfall steiler als exp(-2 (d/r)^2), am Rechner gegen alt gemessen);
-// hier statt Lampen, weil der Mobile-Renderer je Netz nur 8 Lampen nimmt (Kirchenlaternen blieben dunkel). x, z, Reichweite, Staerke
-uniform vec4 inseln[64];
-uniform int inseln_n = 0;
-uniform float night = 0.0;
-uniform vec3 insel_farbe : source_color = vec3(1.0, 0.66, 0.3);   // Lauf 14: wirkte kalt, gruenlich
-uniform float insel_kraft = 0.6;   // 348.9 nachts wie alt
+#include "res://shader/bodenschein.gdshaderinc"
 // Wilhelm 11.12. (Probe A, bodenleben.gd): altes Laub, Nadeln, Zweige (waldstreu.bild) und Moos fleckweise auf der Wiese, dichter im
 // Schatten der Kronen (Maske b); 0: wie bisher
 uniform sampler2D streu : source_color, filter_linear_mipmap, repeat_enable;   // Build 319.5: ohne anisotrop (am Handy teuer)
@@ -48,15 +42,6 @@ float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); 
 float vnoise(vec2 p) {
 	vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y);
-}
-// 1289: Leuchten (EMISSION) wie im Renderer Compatibility, in dem alles abgenommen wurde (dort wirkt es wie sRGB, in mobile linear,
-// gemessen an den Kristallen der Blutzahnhöhle: ohne Umrechnung in mobile etwa achtmal so hell)
-vec3 eckfarbe(vec3 c) {
-#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
-	return c;
-#else
-	return mix(pow((c + vec3(0.055)) * (1.0 / 1.055), vec3(2.4)), c * (1.0 / 12.92), lessThan(c, vec3(0.04045)));
-#endif
 }
 void fragment() {
 	vec4 m = texture(maske, (wpos.xz + rand_m) / (karte + 2.0 * rand_m));   // 505c: Maske reicht rand_m ueber den Rand (dorf.py RAND_E)
@@ -97,12 +82,7 @@ void fragment() {
 	col *= rl;
 	ALBEDO = col;
 	if (night > 0.0) {
-		float k = 0.0;
-		for (int i = 0; i < inseln_n; i++) {
-			vec2 d = (wpos.xz - inseln[i].xy) / inseln[i].z;
-			k += inseln[i].w * exp(-3.5 * dot(d, d));
-		}
-		EMISSION = eckfarbe((col + vec3(0.05, 0.03, 0.008)) * insel_farbe * min(k, 1.6) * insel_kraft * night);   // etwas eigenes Warm, sonst nur Gruen aufgehellt
+		EMISSION = bodenschein(col, insel_naehe(wpos.xz), wpos.y);
 	}
 	ROUGHNESS = 1.0; SPECULAR = 0.0; METALLIC = 0.0;
 }

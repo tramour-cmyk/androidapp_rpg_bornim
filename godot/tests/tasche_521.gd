@@ -48,7 +48,7 @@ func _lauf() -> void:
 	var alle := " | ".join(texte(m))
 	print("Tasche: ", alle)
 	pruefe(alle.contains("zweihändig") or alle.containsn("zweih"), "Zweihänder als zweihändig erkennbar")
-	pruefe(not alle.contains("nicht tragbar"), "870.4: jeder darf alles tragen, kein „nicht tragbar“")
+	pruefe(not alle.contains("nicht tragbar") and not alle.contains("ab Stufe"), "870.4: jeder darf alles tragen, kein „nicht tragbar“, keine Stufensperre")
 	for h in r:
 		if not bool(h.get_meta("tragbar")): pruefe(int(h.get_meta("pfeil")) == 0, "kein ▲/▼ an nicht Tragbarem")
 	# Reihenfolge: Seltenheit, dann Platz (Kopf vor Ring, beide ungewoehnlich)
@@ -80,13 +80,13 @@ func _lauf() -> void:
 	await process_frame
 	var w := " | ".join(texte(m))
 	pruefe(w.contains(Beute.name(schwert)) and w.contains(Beute.name(gross)) and w.contains("Schnitt"), "Wechselschirm Haupthand: beide Waffen mit Angabe")
-	# 521 mit 644a A (Mindeststufe): eine Kappe der Stufe 6 steht für den Helden der Stufe 1 matt mit „nicht tragbar“
+	# 521 mit 644a A (Mindeststufe): eine Kappe der Stufe 6 steht für den Helden der Stufe 1 matt mit „ab Stufe 6 tragbar“ (Chef 29.12., 16:15)
 	var hoch := ding(z, "leather_cap")
 	hoch["ilvl"] = 6
 	m.waehle("HEAD")
 	await process_frame
 	w = " | ".join(texte(m))
 	pruefe(not w.contains("kannst du das nicht tragen"), "Wechselschirm Kopf ohne Sperre nach Klasse: %s" % w.right(160))
-	pruefe(w.count("nicht tragbar") == 1, "Wechselschirm Kopf: genau die Kappe der Stufe 6 „nicht tragbar“: %s" % w.right(200))
+	pruefe(w.count("ab Stufe 6 tragbar") == 1 and not w.contains("nicht tragbar"), "Wechselschirm Kopf: genau die Kappe der Stufe 6 „ab Stufe 6 tragbar“: %s" % w.right(200))
 	print("TASCHE521 %d Fehler" % fehler)
 	quit(1 if fehler else 0)
