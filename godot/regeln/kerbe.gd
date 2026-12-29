@@ -2208,7 +2208,9 @@ func brechen(g, zeile := "", von: Variant = null) -> bool:
 	var p: Dictionary = g.gl.get("plan", {})
 	if not _brechbar(p):
 		return false
-	var name: Array = (m.I_GATHER if String(p.art) in HEILUNG else m.I_HEAVY).name
+	var echt := p.duplicate()     # der Name, den die Ansage trägt (Netz werfen, Anspringen …); bei einer Täuschung der des wahren Schlags
+	echt.zeigt_gross = p.gross
+	var name: Array = _absicht(echt, bool(g.gl.get("kraft", false)), String(g.monster.id)).name
 	p.gross = false
 	p.zeigt_gross = false
 	p.art = "gebrochen"
