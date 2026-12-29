@@ -210,7 +210,7 @@ func trinke(id: String) -> float:
 	var tp := Feuerhaende.tz("tempo", 1.0)
 	var dauer := Feuerhaende.tz("dauer_s", 3.0) / tp
 	halt(); richtung = Vector3.ZERO
-	_isst(true)
+	haende_frei()
 	feuerhaende.trank_farbe = Color(String(Feuerhaende.trinken_daten().get("farben", {}).get(id, Feuerhaende.trinken_daten().get("glas_farbe", "8a1418"))))
 	if feuerhaende.becher: feuerhaende.becher.queue_free(); feuerhaende.becher = null   # neue Farbe
 	feuerhaende.zug_t = 0.0
@@ -257,7 +257,7 @@ func iss(hockt := false) -> float:
 	if anim == null or feuerhaende == null: return 0.0
 	var dauer := float(Leute.ruhe_daten()["arme"]["essen_dauer_s"])
 	if not hockt:
-		_trinkt(true); _isst(true)
+		haende_frei()
 		halt(); richtung = Vector3.ZERO
 		_lege_ab(false)
 		_takt_frei()
@@ -293,17 +293,24 @@ func _isst(moving: bool) -> bool:
 # (daten/sammeln.json je Art, spiel.gd sammle); gibt die Dauer, 0 ohne die Bewegung. Wer losgeht, bricht ab (wie trinke)
 var sammeln_bis := -1.0
 
+## Trinken, Essen und das Anzünden enden, bevor die Hände etwas Neues tun: Waffe zurück, nichts bleibt in der Hand hängen
+func haende_frei() -> void:
+	_trinkt(true); _isst(true)
+	if feuerhaende and feuerhaende.pose == "zuenden": _sammelt(true)
+
 var sammeln_von := 0.0   # so weit in der Bewegung beginnt er (geduckt: dort, wo er schon so tief ist)
 ## [hand_s]: wann die Hand am Ding ist, so lange läuft sie mindestens
 func sammle(bewegung: String, blende: float, hand_s := 0.0) -> float:
 	sammeln_von = 0.0
 	if anim == null or not anim.has_animation(bewegung): return 0.0
+	haende_frei()
 	halt(); richtung = Vector3.ZERO
 	var bis: float = anim.get_animation(bewegung).length
 	if schleicht and gang_s > 0.01:
 		var g := _geduckt_teil(bewegung)
-		sammeln_von = minf(g.x, hand_s)
-		bis = maxf(g.y, minf(hand_s + blende, bis))
+		if g.x >= 0.0:     # kommt sie nie so tief (Anzünden der Wandfackel), steht er auf und spielt sie ganz
+			sammeln_von = minf(g.x, hand_s)
+			bis = maxf(g.y, minf(hand_s + blende, bis))
 		if anim.has_meta("halt"): anim.remove_meta("halt")   # sonst kröche der geduckte Stand danach im Takt des Anhaltens
 	anim.play(bewegung, blende)
 	if sammeln_von > 0.0: anim.seek(sammeln_von, true)
@@ -336,6 +343,22 @@ func _geduckt_teil(n: String) -> Vector2:
 func kann_sammeln(n: String) -> bool:
 	return hat_bewegung(n) and (not schleicht or gang_s <= 0.01 or _geduckt_teil(n).x >= 0.0)
 
+## die linke Hand an den Kopf [ort] (Welt) der Wandfackel, der Körper gerade davor; trägt er selbst eine Fackel, zündet er mit ihr
+func zuende(ort: Vector3, bewegung: String, ueberblendung: float) -> float:
+	var dauer := sammle(bewegung, ueberblendung)
+	if dauer <= 0.0 or not ort.is_finite(): return dauer
+	var hin := ort - global_position
+	create_tween().tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, atan2(hin.x, hin.z)), ueberblendung)
+	if feuerhaende:
+		var sk := Gebiet.finde(modell, "Skeleton3D") as Skeleton3D
+		var lang := flamme.global_position.y - (sk.global_transform * sk.get_bone_global_pose(sk.find_bone("hand_l"))).origin.y if traegt_fackel and flamme else 0.0
+		feuerhaende.feuer = ort - Vector3.UP * lang
+		feuerhaende.pose = "zuenden"
+	return dauer
+
+func hand_zurueck() -> void:
+	if feuerhaende and feuerhaende.pose == "zuenden": feuerhaende.pose = ""
+
 func hat_bewegung(n: String) -> bool: return anim != null and anim.has_animation(n)
 
 ## Mainz 23.12. (Bello 21:50: die Hand soll am Kraut sein): Greifmitte der rechten Hand (Ansatz von Zeige-, Mittel- und kleinem Finger)
@@ -363,6 +386,7 @@ func _sammelt(moving: bool) -> bool:
 	if sammeln_bis < 0.0: return false
 	if moving or zeit >= sammeln_bis:
 		sammeln_bis = -1.0
+		hand_zurueck()
 		if schleicht: anim.play(anim.current_animation, -1.0, 0.0)   # sie liefe in der Überblendung weiter und richtete ihn auf
 		nimm_auf()   # nach dem Hocken: Waffe und Bogen wieder in der Hand
 		ruhe = "Stehen"; ruhe_bis = -1.0
@@ -376,6 +400,7 @@ func hocke(ort: Vector3, brat_ort: Vector3) -> float:
 	var f: Dictionary = Leute.ruhe_daten().get("folgen", {}).get("Hocken", {})
 	var rein := String(f.get("rein", ""))
 	if anim == null or not anim.has_animation(rein) or not anim.has_animation("Hocken"): return 0.0
+	haende_frei()
 	halt(); richtung = Vector3.ZERO
 	anim.speed_scale = 1.0
 	anim.play(rein, float(f.get("blende", 0.5)), Leute.ruhe_tempo(rein))
@@ -1006,6 +1031,7 @@ var nacht_k := 0.0
 var in_hoehle := false   # 492: alt MapLight „dark = if (map.kind == CAVE) 1.0“: die Fackel brennt dort wie nachts
 func fackel_neu(traegt: bool, raum: bool, hoehle := false) -> void:
 	traegt_fackel = traegt; im_raum = raum; in_hoehle = hoehle
+	if in_hoehle and modell: Hoehlenlicht.figur_grenze(modell)
 	nacht(nacht_k)
 
 var mats: Array = []   # Held im Schatten nicht nur Umriss (Probe Build 11), nachts nicht (sonst leuchtet er)

@@ -88,7 +88,8 @@ func _regel() -> void:
 	var w := Schleichen.werte()
 	var alt := 4.0
 	pruefe(Schleichen.reichweite(alt, 0, 10, true) < alt, "schon mit Startwert von vorn näher heran als aufrecht: %.2f" % Schleichen.reichweite(alt, 0, 10, true))
-	pruefe(Schleichen.reichweite(alt, 180, 10, true) <= 1.0, "von hinten bis auf das Nachbarfeld: %.2f" % Schleichen.reichweite(alt, 180, 10, true))
+	# Chef 29.12., 08:44 (Daumen 454514336): die Zahlen und diese angepasste Prüfung angenommen; vorher höchstens 1.0 (Nachbarfeld)
+	pruefe(absf(Schleichen.reichweite(alt, 180, 10, true) - 2.51) < 0.01, "von hinten so nah wie angenommen (2.51): %.2f" % Schleichen.reichweite(alt, 180, 10, true))
 	pruefe(Schleichen.reichweite(alt, 180, 10, true) < Schleichen.reichweite(alt, 90, 10, true) and Schleichen.reichweite(alt, 90, 10, true) < Schleichen.reichweite(alt, 0, 10, true), "hinten < Seite < vorn")
 	pruefe(Schleichen.reichweite(alt, 0, 60, true) < Schleichen.reichweite(alt, 0, 10, true) - 0.5, "die Fertigkeit kürzt spürbar")
 	pruefe(Schleichen.reichweite(alt, 0, 100, true) > 0.0, "auch der Meister ist nie unsichtbar")
