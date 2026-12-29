@@ -46,6 +46,8 @@ func _lauf() -> void:
 		if stand < fall[1] or stand > fall[1] + 600: print("FEHLER Standzeit %d ms statt %d" % [stand, fall[1]]); fehler += 1
 	# Umbruch: kein Name aus zwei Wörtern geteilt, der Kasten bleibt im Schirm, auch bei der größten Handyschrift
 	var sp := Stil.SP
+	var heute := 72 * AktionsKnopf.DP     # Oberkante bei Schrift 1,0 seit 490; unter der Leiste bleibt derselbe Abstand (Bello 29.12., 10:40)
+	var abstand := -1.0
 	for faktor: float in [1.0, float(Brs.lade()["anzeige"]["schrift_hoechstens"])]:
 		Stil.SP = sp * faktor
 		var s3 := Steuerung.new()
@@ -67,6 +69,21 @@ func _lauf() -> void:
 				print("Schrift %.1f: %d Zeilen, Kasten %s" % [faktor, l3.get_line_count(), k])
 				if not Rect2(Vector2.ZERO, root.size).encloses(k): print("FEHLER Kasten nicht im Schirm: %s" % k); fehler += 1
 				if l3.get_minimum_size().x > l3.size.x + 1 or l3.get_line_count() * l3.get_line_height() > l3.size.y + 1: print("FEHLER Text ragt aus dem Kasten"); fehler += 1
+		# Ort: bei 1,0 auf den Bildpunkt wie bisher, sonst mit demselben Abstand unter der Leiste; auch unter der Kamera des Handys
+		for rand: float in [0.0, 100.0]:
+			Rand.test_oben = rand; Rand.beim_start = rand
+			var s4 := Steuerung.new()
+			root.add_child(s4)
+			for i in 3: await process_frame
+			s4.kurz("Neue Fertigkeit: Schleichen")
+			var y := s4.notiz_feld.get_global_rect().position.y
+			var unten := s4.leiste.get_global_rect().end.y
+			if faktor == 1.0 and rand == 0.0: abstand = y - unten
+			print("Schrift %.1f, Rand %.0f: Leiste bis %.2f, Kasten ab %.2f" % [faktor, rand, unten, y])
+			if faktor == 1.0 and absf(y - rand - heute) > 0.01: print("FEHLER Kasten bei %.2f statt %.2f" % [y, rand + heute]); fehler += 1
+			if absf(y - unten - abstand) > 0.01 or abstand <= 0.0: print("FEHLER Abstand zur Leiste %.2f statt %.2f" % [y - unten, abstand]); fehler += 1
+			s4.queue_free()
+		Rand.test_oben = -1.0; Rand.beim_start = -1.0
 		s3.queue_free()
 	Stil.SP = sp
 	print("NOTIZ550 %d Fehler" % fehler)

@@ -304,7 +304,7 @@ func sage(neu: Array) -> void:
 func spricht() -> bool: return textfeld.visible
 
 # 490: kurze Notiz oben in der Mitte wie alt (App.kt toast, Game.notices): schwarz mit Goldrand, die naechste ersetzt sie; steht
-# so lange wie werte.json „anzeige“ „meldung_ms“, umgebrochen „meldung_lang_ms“
+# so lange wie werte.json „anzeige“ „meldung_ms“, umgebrochen „meldung_lang_ms“, „meldung_abstand_dp“ unter der Leiste
 var notiz_feld: PanelContainer
 var notiz_bis := 0
 func kurz(t: String) -> void:
@@ -324,6 +324,7 @@ func kurz(t: String) -> void:
 		add_child(notiz_feld)
 	var lb := notiz_feld.get_child(0) as Label
 	lb.text = t
+	var anzeige: Dictionary = Brs.lade()["anzeige"]
 	var vs := get_viewport().get_visible_rect().size
 	notiz_feld.custom_minimum_size = Vector2(0, 0)
 	notiz_feld.size = Vector2(0, 0)
@@ -340,14 +341,14 @@ func kurz(t: String) -> void:
 	var lege := func():
 		if notiz_feld == null: return
 		notiz_feld.reset_size()
-		notiz_feld.position = Vector2((vs.x - notiz_feld.size.x) / 2, maxf(0.0, Rand.beim_start) + 72 * AktionsKnopf.DP)
+		notiz_feld.position = Vector2((vs.x - notiz_feld.size.x) / 2, leiste.position.y + leiste.size.y + float(anzeige["meldung_abstand_dp"]) * AktionsKnopf.DP)
 		notiz_feld.visible = true
 	# bricht er um, kennt die Zeile ihre Hoehe erst nach dem ersten Bild mit der neuen Breite: so lange unsichtbar
 	if passt: lege.call()
 	else:
 		notiz_feld.visible = false
 		get_tree().process_frame.connect(lege, CONNECT_ONE_SHOT)
-	var dauer := int(Brs.lade()["anzeige"]["meldung_ms" if passt else "meldung_lang_ms"])
+	var dauer := int(anzeige["meldung_ms" if passt else "meldung_lang_ms"])
 	notiz_bis = Time.get_ticks_msec() + dauer
 	get_tree().create_timer(dauer / 1000.0 + 0.05).timeout.connect(func(): if Time.get_ticks_msec() >= notiz_bis and notiz_feld: notiz_feld.visible = false)
 
