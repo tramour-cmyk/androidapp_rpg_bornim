@@ -1,5 +1,5 @@
 {
- "_quelle": "Kettenhemd des Wachsoldaten (kettenhemd.py, kettenhemd_kappe.py). hemd/hose/weg: Netze, die getauscht werden oder entfallen. stoff: Name des Stoffs am Hemd im Modell. fassung: steht nach dem Einsetzen am Knoten des Hemds. modelle: je Modell die Maße für die Hose aus dem Leib (Meter am Modell in Ruhe; aus Geminis Bauskripten build_wache_w_step23.py , build_elf_step23.py mit presets_elf.json, build_dwarf_step23.py mit presets_dwarf.json und build_ork_step23.py mit presets_ork.json, vom Chef am Bild angenommen 29.12.): uv_fleck = Fleck im Bild des Modells mit der Farbe der Hose (u von, u bis, v von, v bis; je Modell gemessen, nie von einem anderen übernehmen), uv_fleck_dunkel = heller als das muss der Fleck überall sein, hose_farbe = Farbe, die der Fleck im Mittel haben muss (die am Bild angenommene), farbe_abstand = so weit darf sie je Kanal abweichen (packt der Bau das Bild des Modells anders, liegt dort ein anderer Stoff: dann bricht der Bau ab und uv_fleck ist neu zu messen), uv_unten_z = Höhe, bei der der Fleck unten beginnt, kappe_oben_z = obere Kante der Hose (unter dem Gürtel), abstand_m = Abstand zur Haut unten und oben, abstand_z = Höhen, zwischen denen er von unten nach oben wechselt, achse = Mitte des Schenkels (x, y), gilt unter achse_ab_z, darüber die Körpermitte, innen_z/innen_x/innen_weich = zwischen den Schenkeln (unter dieser Höhe, näher als x an der Mitte) schrumpft der Abstand, schritt_z = Höhen der Falte im Schritt, die geglättet wird, knie_z = unter dieser Höhe liegen die Ränder am Knie, stiefel_m = so weit reicht die Hose je Stufe (zwei Stufen) entlang der Wade in den Stiefel, wade = Mitte der Wade (x, y), glatt = Glätten der Gewichte in der Hüftfalte (runden, anteil der Nachbarn, z von-bis, z_aus: ruhe = Höhe an der Haut, netz = Höhe an der Hose), raender = so viele offene Ränder hat die Hose (Bund und zwei Knie). Volksmodelle (ELF_…) tragen kein eigenes Bild: uv_fleck gilt im Bild des Menschen (held-klassen.json bilder_von).",
+ "_quelle": "Kettenhemd des Wachsoldaten (kettenhemd.py, kettenhemd_kappe.py). hemd/hose/weg: Netze, die getauscht werden oder entfallen. stoff: Name des Stoffs am Hemd im Modell. fassung: steht nach dem Einsetzen am Knoten des Hemds. modelle: je Modell die Maße für die Hose aus dem Leib (Meter am Modell in Ruhe; aus Geminis Bauskripten build_wache_w_step23.py, build_v4_beckenkappe.py (Mann), build_elf_step23.py mit presets_elf.json, build_dwarf_step23.py mit presets_dwarf.json und build_ork_step23.py mit presets_ork.json, vom Chef am Bild angenommen 29.12.): uv_fleck = Fleck im Bild des Modells mit der Farbe der Hose (u von, u bis, v von, v bis; je Modell gemessen, nie von einem anderen übernehmen), uv_fleck_dunkel = heller als das muss der Fleck überall sein, hose_farbe = Farbe, die der Fleck im Mittel haben muss (die am Bild angenommene), farbe_abstand = so weit darf sie je Kanal abweichen (packt der Bau das Bild des Modells anders, liegt dort ein anderer Stoff: dann bricht der Bau ab und uv_fleck ist neu zu messen), uv_unten_z = Höhe, bei der der Fleck unten beginnt, kappe_oben_z = obere Kante der Hose (unter dem Gürtel), abstand_m = Abstand zur Haut unten und oben, abstand_z = Höhen, zwischen denen er von unten nach oben wechselt, achse = Mitte des Schenkels (x, y), gilt unter achse_ab_z, darüber die Körpermitte, innen_z/innen_x/innen_weich = zwischen den Schenkeln (unter dieser Höhe, näher als x an der Mitte) schrumpft der Abstand, schritt_z = Höhen der Falte im Schritt, die geglättet wird, knie_z = unter dieser Höhe liegen die Ränder am Knie, stiefel_m = so weit reicht die Hose je Stufe (zwei Stufen) entlang der Wade in den Stiefel, wade = Mitte der Wade (x, y), glatt = Glätten der Gewichte in der Hüftfalte (runden, anteil der Nachbarn, z von-bis, z_aus: ruhe = Höhe an der Haut, netz = Höhe an der Hose), raender = so viele offene Ränder hat die Hose (Bund und zwei Knie). Volksmodelle (ELF_…) tragen kein eigenes Bild: uv_fleck gilt im Bild des Menschen (held-klassen.json bilder_von).",
  "hemd": [
   "Kleid_CHEST",
   "Kleid_CHEST_unter_CLOAK"
@@ -68,6 +68,62 @@
    },
    "raender": 3
   },
+  "WACHE_M": {
+   "uv_fleck": [
+    0.1935,
+    0.2121,
+    0.6579,
+    0.6755
+   ],
+   "uv_fleck_dunkel": 0.16,
+   "hose_farbe": [
+    0.2696,
+    0.2657,
+    0.3089
+   ],
+   "farbe_abstand": 0.02,
+   "uv_unten_z": 0.49,
+   "kappe_oben_z": 0.992,
+   "abstand_m": [
+    0.0045,
+    0.0025
+   ],
+   "abstand_z": [
+    0.8,
+    0.92
+   ],
+   "achse": [
+    0.0906,
+    0.036
+   ],
+   "achse_ab_z": 0.87,
+   "innen_z": 0.895,
+   "innen_x": 0.03,
+   "innen_weich": [
+    0.002,
+    0.028
+   ],
+   "schritt_z": [
+    0.85,
+    0.96
+   ],
+   "knie_z": 0.62,
+   "stiefel_m": 0.1,
+   "wade": [
+    0.0906,
+    0.0361
+   ],
+   "glatt": {
+    "runden": 2,
+    "anteil": 0.35,
+    "z": [
+     0.8,
+     0.99
+    ],
+    "z_aus": "ruhe"
+   },
+   "raender": 3
+  },
   "ELF_WACHE_W": {
    "uv_fleck": [
     0.1134,
@@ -119,6 +175,62 @@
     "z": [
      0.716,
      0.922
+    ],
+    "z_aus": "netz"
+   },
+   "raender": 3
+  },
+  "ELF_WACHE_M": {
+   "uv_fleck": [
+    0.1935,
+    0.2121,
+    0.6579,
+    0.6755
+   ],
+   "uv_fleck_dunkel": 0.14,
+   "hose_farbe": [
+    0.2696,
+    0.2657,
+    0.3089
+   ],
+   "farbe_abstand": 0.02,
+   "uv_unten_z": 0.3,
+   "kappe_oben_z": 0.976,
+   "abstand_m": [
+    0.0045,
+    0.0025
+   ],
+   "abstand_z": [
+    0.792,
+    0.912
+   ],
+   "achse": [
+    0.0737,
+    0.0326
+   ],
+   "achse_ab_z": 0.862,
+   "innen_z": 0.882,
+   "innen_x": 0.03,
+   "innen_weich": [
+    0.002,
+    0.028
+   ],
+   "schritt_z": [
+    0.842,
+    0.952
+   ],
+   "knie_z": 0.6378,
+   "stiefel_m": 0.1,
+   "wade": [
+    0.0737,
+    0.0327
+   ],
+   "glatt": {
+    "runden": 3,
+    "anteil": 0.45,
+    "z": [
+     0.782,
+     0.976
     ],
     "z_aus": "netz"
    },
