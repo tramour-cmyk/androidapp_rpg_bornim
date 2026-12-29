@@ -202,6 +202,7 @@ halt_872
 varianten_504
 story_k1_texte
 schleichen_karte
+wandfackel_loeschen
 wenden_560
 gang_744
 rudel_karte

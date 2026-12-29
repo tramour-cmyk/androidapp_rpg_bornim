@@ -8,7 +8,7 @@ const HELL := Color(0.851, 0.737, 0.510)       # Veil.bright 0xD9BC82
 const GRAU := Color(0.45, 0.45, 0.45, 0.45)
 const DP := 1080.0 / 411.0                     # alt: dp auf einem Handy mit 411 dp Breite
 
-var zeichen := ""                              # ENTER, READ, LOOK, TALK, OPEN (ActionKind); ACT, NEXT, RUN (ActionSign); GATHER (Mainz 23.12.); LIGHT (Wandfackel)
+var zeichen := ""                              # ENTER, READ, LOOK, TALK, OPEN (ActionKind); ACT, NEXT, RUN (ActionSign); GATHER (Mainz 23.12.); LIGHT, DOUSE (Wandfackel)
 var gedrueckt := false
 var matt := false                              # 399.1 alt dim: Rand Veil.rim, Zeichen Gold zu 45 % (nichts zu tun, Rennen aus)
 var gesperrt := false                          # Chef 28.12. („grau, bis es wirkt“): hier ohne Wirkung, ganz grau, ohne Gold; gedrückt nichts
@@ -144,7 +144,7 @@ func _draw() -> void:
 			zug.call(AktionsKnopf.bogen(Vector2(11, 14), Vector2(10.6, 10.5), Vector2(12, 8)))
 			zug.call(AktionsKnopf.blatt(Vector2(11.2, 10.8), Vector2(16.2, 6.8), 0.34))
 			zug.call(AktionsKnopf.blatt(Vector2(10.9, 11.8), Vector2(7, 8.2), 0.34), false, duenn)
-		"LIGHT":
+		"LIGHT", "DOUSE":   # anzünden und löschen: derselbe Knopf
 			# Chef 28.12. (Wandfackel anzünden): eine Fackel, Flamme als Tropfen wie bei Rasten, darunter Kragen und schräger Stiel statt der Scheite
 			var tropfen: Array = AktionsKnopf.bogen(Vector2(15.5, 1.5), Vector2(22, 8), Vector2(15, 11))
 			tropfen.append_array(AktionsKnopf.bogen(Vector2(15, 11), Vector2(8.5, 7), Vector2(15.5, 1.5)).slice(1))

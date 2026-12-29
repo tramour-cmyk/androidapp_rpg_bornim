@@ -171,6 +171,19 @@ func reichweite(geduckt := false) -> int:
 	if spiel.held.laeuft and spiel.held.geht(): r += Streuner.RUN_NOISE               # Stamina.RUN_NOISE
 	return r
 
+## Im Schein einer angezündeten Wandfackel fällt der Held weiter auf, geduckt wie aufrecht, auch wer Nachtsicht hat (Chef 29.12., 16:21).
+## Bosse und Rudel sehen ihn wie bisher
+func _im_schein(s: Streuner) -> bool:
+	return s.gefolge.is_empty() and not Schleichen.wachsam(s.art) and Wandfackeln.im_schein(karte, spiel.held.position)
+
+## So weit (Felder) sieht [s] den aufrechten Helden; im Schein aufgerundet, sonst merkte man ihn erst ab vier Feldern. Nie weiter, als
+## er in der Jagd noch folgt: er gäbe sie sofort wieder auf
+func _sieht_weit(s: Streuner) -> int:
+	var r := 2 if s.temper() == "LAUERER" else reichweite()
+	return mini(ceili(r * float(Schleichen.werte()["schein"])), maxi(r, FOLGT)) if _im_schein(s) else r
+
+const FOLGT := 7     # Kacheln: weiter weg gibt er die Jagd auf
+
 ## der Held ist den Monstern dieser Karte weit überlegen: sie meiden ihn
 func _stark() -> bool: return spiel.held_werte().stufe >= int(karte.daten.get("stufe", 1)) + 5
 
@@ -201,7 +214,7 @@ func schritt(dt: float) -> void:
 					s.naechst_ms = jetzt + 250
 					var dg := absi(s.kachel.x - h.x) + absi(s.kachel.y - h.y)
 					var rg: bool = aus or beachten_nicht or jetzt < s.ruhig_bis or jetzt < frieden_bis
-					var sg := am_schutz.is_empty() and dg <= (2 if s.temper() == "LAUERER" else reichweite()) and not ahnt
+					var sg := am_schutz.is_empty() and dg <= _sieht_weit(s) and not ahnt
 					if not rg and ((stark and not ahnt and dg <= 4 and am_schutz.is_empty()) or (not stark and s.temper() == "JAEGER" and sg)):
 						s.gang.kuerze(jetzt)
 				continue
@@ -212,17 +225,17 @@ func schritt(dt: float) -> void:
 		var ruhig: bool = aus or beachten_nicht or jetzt < s.ruhig_bis or jetzt < frieden_bis
 		s.flieht = false
 		var angst := stark and not ahnt                                                   # schwache Monster meiden einen viel staerkeren Helden
-		var sieht := am_schutz.is_empty() and dist <= (2 if s.temper() == "LAUERER" else reichweite()) and not ahnt
+		var sieht := am_schutz.is_empty() and dist <= _sieht_weit(s) and not ahnt
 		if not ruhig and angst and dist <= 4 and am_schutz.is_empty():
 			s.jagt = false
 			s.flieht = true
 			s.auf(jetzt)
 			_auf(s, h, true, 360)
 		elif s.jagt:
-			if not am_schutz.is_empty() or ruhig or dist > 7 or vom_heim > 9:
+			if not am_schutz.is_empty() or ruhig or dist > FOLGT or vom_heim > 9:
 				s.jagt = false
 				s.heimweg = true
-				if not am_schutz.is_empty() and dist <= 7:
+				if not am_schutz.is_empty() and dist <= FOLGT:
 					if am_schutz.has("text"): gemeldet.emit(Sprache.t(am_schutz["text"]))
 					abgewehrt.emit(am_schutz, s.position)
 					s.naechst_ms = jetzt + 1100     # haelt kurz inne, waehrend die Fackel aus dem Feuer kommt, dann weicht es
@@ -279,7 +292,9 @@ func _horche(s: Streuner, dt: float, hp: Vector3, frei_: bool) -> bool:
 		return false
 	var hw: BrsHeld = spiel.held_werte()
 	var fert := Schleichen.koennen(hw)
+	var schein := _im_schein(s)
 	var weit := float(Schleichen.werte()["lauerer_felder"]) if s.temper() == "LAUERER" else float(reichweite())
+	if schein: weit = float(_sieht_weit(s))
 	var grad := 180.0
 	var augen: Array = [s]
 	augen.append_array(s.gefolge.filter(func(b): return b.wach and b.visible))     # Rudel auf der Karte
@@ -292,7 +307,9 @@ func _horche(s: Streuner, dt: float, hp: Vector3, frei_: bool) -> bool:
 		return false
 	var aufrecht := weit     # geduckt sieht ihn keiner weiter als aufrecht
 	if s.temper() != "LAUERER": weit = float(reichweite(true))
-	weit *= s.aufmerksam * Schleichen.koerper(hw.volk, String(spiel.zustand.aussehen.get("statur", "normal"))) * Schleichen.licht(s.art, spiel.im_dunkeln(), spiel.zustand.funke or Menue.fackel(hw))
+	elif schein: weit = float(Schleichen.werte()["lauerer_felder"])
+	if schein: weit *= float(Schleichen.werte()["schein"])
+	weit *= s.aufmerksam * Schleichen.koerper(hw.volk, String(spiel.zustand.aussehen.get("statur", "normal"))) * Schleichen.licht(s.art, spiel.im_dunkeln(), schein or spiel.zustand.funke or Menue.fackel(hw))
 	if frei_ and not (aus or beachten_nicht or jetzt < s.ruhig_bis or jetzt < frieden_bis or s.heimweg):
 		for a in augen:
 			var g := Schleichen.winkel(a.position, a.gedreht, hp)

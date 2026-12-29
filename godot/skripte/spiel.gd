@@ -424,18 +424,19 @@ func _tippen(sp: Vector2) -> void:
 	ziel_stoss = b
 	held.geh_zu(karte.kachel_pos(ziel))
 
-## die dunkle, sichtbare Wandfackel unter dem Tipp [sp]; {} ohne
+## die sichtbare Wandfackel unter dem Tipp [sp]; {} ohne
 func wandfackel_bei(sp: Vector2) -> Dictionary:
 	for f: Dictionary in Wandfackeln.an(karte):
 		var h := Wandfackeln.halter(gebiet, f)
-		if h == null or not h.visible or Wandfackeln.brennt(karte, f) or not (nebel == null or nebel.zeigt(Wandfackeln.kachel(f["vor"]))): continue
+		if h == null or not h.visible or not (nebel == null or nebel.zeigt(Wandfackeln.kachel(f["vor"]))): continue
 		var p := Wandfackeln.flamme_ort(gebiet, f)
 		if not kamera.is_position_behind(p) and kamera.unproject_position(p).distance_to(sp) <= float(Wandfackeln.daten()["tipp_dp"]) * AktionsKnopf.DP: return f
 	return {}
 
 ## Chef 28.12. (Daumen 454514324): der Held zündet die dunkle Wandfackel [f] an; sie brennt weiter und steht im Spielstand. Geht er vorher
-## los, bleibt sie dunkel (wie beim Sammeln); fehlt die Bewegung, brennt sie sofort
-func zuende_an(f: Dictionary) -> void:
+## los, bleibt sie dunkel (wie beim Sammeln); fehlt die Bewegung, brennt sie sofort. [loeschen] (Chef 29.12., 16:17): die brennende
+## geht mit derselben Bewegung aus und lässt sich wieder anzünden; was er im Dunkel schon gesehen hat, bleibt auf der Karte
+func zuende_an(f: Dictionary, loeschen := false) -> void:
 	var b: Dictionary = Wandfackeln.daten()["bewegung"]
 	var wer := held
 	var ort := Wandfackeln.flamme_ort(gebiet, f)
@@ -448,9 +449,13 @@ func zuende_an(f: Dictionary) -> void:
 	if held.zuende(ort, String(b["name"]), float(b["ueberblendung_s"]), float(b["hand_s"]), Wandfackeln.boden.bind(gebiet, f)) > 0.0:
 		var bis := held.sammeln_bis
 		await get_tree().create_timer(held.tritt_s + float(b["hand_s"])).timeout
-		if not is_instance_valid(held) or held.sammeln_bis != bis or Wandfackeln.brennt(karte, f): return   # losgegangen oder etwas anderes begonnen
-	zustand.setze(Wandfackeln.merker(f))
-	Wandfackeln.entfache(gebiet, f, true)
+		if not is_instance_valid(held) or held.sammeln_bis != bis or Wandfackeln.brennt(karte, f) != loeschen: return   # losgegangen oder etwas anderes begonnen
+	if loeschen:
+		zustand.flaggen.erase(Wandfackeln.merker(f))
+		Wandfackeln.loesche(gebiet, f)
+	else:
+		zustand.setze(Wandfackeln.merker(f))
+		Wandfackeln.entfache(gebiet, f, true)
 	held.hand_zurueck()
 	wandfackeln_sicht()
 	_steht_auf(held.kachel)
@@ -467,6 +472,7 @@ func _nach_dem_zuenden(was: Callable) -> void:
 func wandfackeln_sicht() -> void:   # brennende lichten das Dunkel der Karte
 	for f: Dictionary in Wandfackeln.an(karte):
 		if Wandfackeln.brennt(karte, f): nebel.licht(Wandfackeln.merker(f), Wandfackeln.kachel(f["vor"]), Wandfackeln.daten()["sicht"])
+		else: nebel.licht_aus(Wandfackeln.merker(f))
 
 ## Fehl-Tipp (Bello 25.12., Fund Gemini): das Kreuz zeigen; am laufenden Gang ändert sich nichts. [alt] = Ziel an Tür oder Schild,
 ## angetippte Person und Weg von vor dem Tipp: der Held läuft weiter zum alten Ziel und löst dort aus wie ohne den Fehl-Tipp.
@@ -523,7 +529,9 @@ func vor_ihm(t: Vector2i) -> Vector2i:
 	if not karte.ausgang(t).is_empty(): return t
 	var vorn := Vector2i(roundi(sin(held.rotation.y)), roundi(cos(held.rotation.y)))
 	for d in [vorn] + NACHBARN:
-		if karte.tuer(t + d) or zeichen_lesbar(t + d) or brett(t + d) or rast_kachel(t + d) != "" or kiste(t + d) != {} or ansehbar(t + d) or fund(t + d) or gitter_zu(t + d) or kraut_da(t + d) or not Wandfackeln.dunkel(karte, t + d, t).is_empty(): return t + d
+		if karte.tuer(t + d) or zeichen_lesbar(t + d) or brett(t + d) or rast_kachel(t + d) != "" or kiste(t + d) != {} or ansehbar(t + d) or fund(t + d) or gitter_zu(t + d) or kraut_da(t + d) or not Wandfackeln.dunkel(karte, t + d, t).is_empty() or d == vorn and not Wandfackeln.bei(karte, t + d, t).is_empty(): return t + d
+	for d in NACHBARN:     # eine brennende Wandfackel neben ihm zuletzt: Löschen verdeckt weder Truhe noch Tür
+		if not Wandfackeln.bei(karte, t + d, t).is_empty(): return t + d
 	return Vector2i(-1, -1)
 
 # wie Navigation.actionAt: Ausgang und Tuer (auch verschlossen) ENTER, Schild READ; dazu actionPlace: wohin, wenn offen
@@ -539,7 +547,8 @@ func angebot(t: Vector2i) -> Array:
 	if kiste(z) != {}: return ["OPEN", ""]   # 490 Tile.CHEST (Navigation: OPEN)
 	if fund(z): return ["LOOK", ""]   # 542 Jobs.findAt: Jorins Fetzen am Steinkreis
 	if kraut_da(z): return ["GATHER", ""]   # Mainz 23.12.: Heilkraut vor ihm (Zeichen Korb, aktionsknopf.gd)
-	if not Wandfackeln.dunkel(karte, z, t).is_empty(): return ["LIGHT", ""]   # Chef 28.12.: dunkle Wandfackel anzünden
+	var wf := Wandfackeln.bei(karte, z, t)
+	if not wf.is_empty(): return ["DOUSE" if Wandfackeln.brennt(karte, wf) else "LIGHT", ""]   # Chef 28.12.: dunkle Wandfackel anzünden; 29.12.: brennende löschen
 	if gitter_zu(z): return ["UNLOCK", ""]   # 492 Tile.GATE (Navigation: UNLOCK), bis gate_open
 	var rk := rast_kachel(z)
 	if rk != "": return ["REST" if rk in ["feuer", "zimmer"] else "LOOK", ""]
@@ -579,9 +588,9 @@ func _aktion() -> void:
 	if kiste(z) != {}:
 		oeffne_kiste(kiste(z))
 		return
-	var dunkle := Wandfackeln.dunkel(karte, z, held.kachel)
-	if not dunkle.is_empty():
-		zuende_an(dunkle)
+	var wf := Wandfackeln.bei(karte, z, held.kachel)
+	if not wf.is_empty():
+		zuende_an(wf, Wandfackeln.brennt(karte, wf))
 		return
 	if ansehbar(z):   # 541 Game.interact: Schlagbaum, Gitter, Brunnen, Regal, Altar …
 		match karte.zeichen(z):
@@ -2547,7 +2556,7 @@ func _process(dt: float) -> void:
 		ziel_stoss = Vector2i(-1, -1)
 		if (s - held.kachel).length_squared() == 1:
 			held.drehe_zu(atan2(float(s.x - held.kachel.x), float(s.y - held.kachel.y)))   # 2199: mit Schritten
-			if karte.tuer(s) or zeichen_lesbar(s) or rast_kachel(s) != "" or kiste(s) != {} or not Wandfackeln.dunkel(karte, s, held.kachel).is_empty(): ui.biete_an.callv(angebot(held.kachel))
+			if karte.tuer(s) or zeichen_lesbar(s) or rast_kachel(s) != "" or kiste(s) != {} or not Wandfackeln.bei(karte, s, held.kachel).is_empty(): ui.biete_an.callv(angebot(held.kachel))
 			else: _stoesst(s)
 	if rast_ort == "" and laden == null: zustand.uhr(dt)   # 390: in Rast und Laden steht die Uhr; die Rast stellt sie selbst weiter
 	Wetter.uhr(zustand.minuten, wetter.rng)   # W3: Regen von selbst nach der Spieluhr
