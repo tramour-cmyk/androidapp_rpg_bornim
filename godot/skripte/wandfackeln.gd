@@ -41,6 +41,31 @@ static func flamme_ort(g: Gebiet, f: Dictionary) -> Vector3:
 	var h := halter(g, f)
 	return h.transform * _v(daten()["flamme"]) if h else Vector3.INF
 
+## Höhe des Felsfußes vor dem Halter, [weit] m (waagerecht) vom Docht weg: der Boden steigt zur Wand hin an (gemessen in _halter)
+static func boden(weit: float, g: Gebiet, f: Dictionary) -> float:
+	var h := halter(g, f)
+	var hoch: PackedFloat32Array = h.get_meta("boden", PackedFloat32Array()) if h else PackedFloat32Array()
+	return 0.0 if hoch.is_empty() else hoch[clampi(roundi(weit / BODEN_SCHRITT), 0, hoch.size() - 1)]
+
+const BODEN_SCHRITT := 0.05
+
+static func _boden(g: Gebiet, h: Node3D, wand: MeshInstance3D) -> PackedFloat32Array:
+	var netze: Array = [wand] + g.find_children("Grund_*", "MeshInstance3D", true, false)
+	var docht := h.transform * _v(daten()["flamme"])
+	var r := PackedFloat32Array()
+	for i in int(Karte.TS / BODEN_SCHRITT):
+		var p := docht + h.basis.z * i * BODEN_SCHRITT
+		var y := 0.0
+		for m: MeshInstance3D in netze:
+			var lage := HeldFigur.im_raum(g, m).affine_inverse()
+			var von := lage * Vector3(p.x, daten()["hoehe"], p.z)
+			var bis := lage * Vector3(p.x, 0.0, p.z)
+			if m.mesh == null or m.mesh.get_aabb().intersects_segment(von, bis) == null: continue
+			var t := m.mesh.generate_triangle_mesh().intersect_segment(von, bis)
+			if not t.is_empty(): y = maxf(y, (lage.affine_inverse() * (t["position"] as Vector3)).y)
+		r.append(y)
+	return r
+
 static func _v(a: Array) -> Vector3: return Vector3(a[0], a[1], a[2])
 
 static func _halter(g: Gebiet, f: Dictionary) -> Node3D:
@@ -66,17 +91,21 @@ static func _halter(g: Gebiet, f: Dictionary) -> Node3D:
 	h.basis = Basis(Vector3.UP, atan2(n.x, n.z))
 	h.position = treffer["p"]
 	h.set_meta("wand", String(an_der.name))
+	h.set_meta("boden", _boden(g, h, an_der as MeshInstance3D))
 	g.add_child(h)
 	Gebiet.male(h, null)
 	_dunkles_eisen(h)
 	for m: MeshInstance3D in h.find_children("*", "MeshInstance3D", true, false): m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF     # sonst steht sein Schatten groß an der Wand
 	_an_wand(g.raumlicht, String(an_der.name), [h])
-	# die niedrige Fassung der Wand ragt als Sims in den Raum und würfe unter der Fackel ein schwarzes Band auf den Boden; den Schatten der
-	# Wand wirft schon ihre hohe Fassung (raumlicht.gd schattenfels)
-	var fuss := Vector3(h.position.x, 0, h.position.z)
+	# die niedrigen Fassungen der Nachbarwände ragen hier als Sims aus dem Fels in den Raum: sie würfen unter der Fackel ein schwarzes Band
+	# auf den Boden, schnitten dem Helden, der zum Anzünden herantritt, in 0,4 m Höhe die Beine ab und zögen eine Tuschelinie über die Wand.
+	# Darum ohne Bild und Schatten; den Schatten wirft schon die hohe Fassung (raumlicht.gd schattenfels)
+	var fuss := Vector3(h.position.x, float(daten()["sims_m"]), h.position.z)
 	for w: Array in g.raumlicht.waende:
 		var tief := w[1] as MeshInstance3D
-		if tief and (tief.transform * tief.mesh.get_aabb()).intersects_segment(fuss + Vector3.UP * float(daten()["hoehe"]), fuss + n * Karte.TS) != null: tief.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if tief == null or (w[3] as Vector3).dot(n) > 0.9 or not (tief.transform * tief.mesh.get_aabb()).has_point(fuss): continue
+		tief.layers = 0
+		tief.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return h
 
 ## Halter und Bänder matt und dunkel (daten „eisen“): neben der Flamme wurden sie fast weiß, der Chef will die Fackeln unauffällig
@@ -118,7 +147,7 @@ static func entlaste(g: Gebiet) -> void:
 	var lichter: Array = g.raumlicht.find_children("*", "OmniLight3D", true, false)
 	var ebenen: Array = z["ebenen"].duplicate()
 	for m: MeshInstance3D in g.find_children("*", "MeshInstance3D", true, false):
-		if m.mesh == null or m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY or m.layers == Gebiet.BODEN_SCHICHT: continue
+		if m.mesh == null or m.layers == 0 or m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY or m.layers == Gebiet.BODEN_SCHICHT: continue
 		var kasten := m.global_transform * m.get_aabb()
 		var nah := lichter.filter(func(l: OmniLight3D) -> bool: return _erreicht(l, kasten))
 		if nah.size() <= int(z["fest_hoechstens"]) or ebenen.is_empty(): continue

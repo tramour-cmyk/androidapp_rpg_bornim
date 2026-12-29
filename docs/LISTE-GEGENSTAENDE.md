@@ -4,6 +4,8 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 
 **Stand:** 120 Gegenstände, davon 101 vollständig; Waffen 22, Schilde 3, Rüstung 36, Schmuck 4, Zauberfokus 3, Licht 1, Einzelstücke 16, Tränke 8, Wurfgeschosse 2, Nahrung 1, Rohstoffe 14, Werkzeug 2, Handlungsgegenstände 8.
 
+**Güte** (je Fundstück, nicht je Gegenstand): Normal: Wirkung × 1, Preis × 1; Gut: Wirkung × 1,15, Preis × 1,5; Meisterhaft: Wirkung × 1,3, Preis × 2,5. Händler verkaufen Normal; in Kapitel 1 bringt gewöhnliche Beute höchstens Gut. Einzelstücke haben ihre feste Güte.
+
 ## Nach Art
 
 ### Waffen (22)

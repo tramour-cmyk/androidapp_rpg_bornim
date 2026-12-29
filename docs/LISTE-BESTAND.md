@@ -40,6 +40,8 @@ Namen aus `UAL1.glb` (Pro); `_Loop` weggelassen; **fett** = auch in Standard.
 
 **Essen des Helden** (Chef 28.12., 21:08: „Ja, Essbewegung bauen lassen und als Film zeigen“; Film noch nicht abgenommen): Eigenbau über Stehen und Hocken (`feuerhaende.gd` „essen“, `held.gd` iss, Zahlen `daten/ruhe.json` essen_*), Fleisch aus dem Braten. `Consume` (UAL2, CC0) am Bild verworfen: die leere linke Hand geht kurz vors Kinn, nur im Stehen.
 
+**Fackelarm des Helden** (Bello 29.12., 11:15; noch nicht abgenommen): Eigenbau über Stehen, Gehen, Rennen und Trinken (`fackelarm.gd`, Zahlen `daten/fackelarm.json`), Faust aus `daten/faust_bogen.json`; Test `fackelarm`.
+
 ### Menschen: Quaternius Universal Animation Library 2 (UAL2, gekauft 16.11., 09:41; geprüft 1386, Spike 16.11.)
 
 | Datei (Asset-Id) | Ort | Lizenz | Format |

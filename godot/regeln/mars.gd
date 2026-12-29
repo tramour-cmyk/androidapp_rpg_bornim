@@ -393,6 +393,12 @@ class Fighter:
 	func zweite() -> bool:
 		return drawn and second != null
 
+	## Schild bei Zweitwaffe (Chef 29.12., 12:49): der Schild zählt, solange die geführte Waffe nicht zweihändig ist, so wie die Figur ihn am Arm
+	## zeigt (figur.gd _schild). Ob der Held einen Schild trägt, sagt b.schild
+	func schild_in_hand() -> bool:
+		var w = weapon()
+		return w == null or not bool(w.get("two", false))
+
 	## Wurfwaffen (Chef 28.12., 15:46): [geworfen] je Hauptwaffe und zweiter Waffe in diesem Kampf; der Spielstand kennt nur das
 	## Bündel, darum sind nach Sieg, Flucht und Niederlage alle wieder da. wuerfe: wie viele die Waffe in der Hand noch hat, -1: keine Wurfwaffe
 	var geworfen := [0, 0]
@@ -846,7 +852,7 @@ func _handlung_passt(f: Fighter, id: String) -> bool:
 	if fert == null:
 		return true
 	if fert == "Schild":
-		return bool(f.b.get("schild", false)) and not f.drawn
+		return bool(f.b.get("schild", false)) and f.schild_in_hand()
 	var w = f.weapon()
 	return BrsKampf.waffe_held(f.b, w if w != null else f.hero.main, f.zweite()) == String(fert)
 
@@ -3289,7 +3295,7 @@ func fehl_art(id: String, roll: Variant, cue := "", art := "nah") -> String:
 		var aw := maxf(0.0, BrsKampf.ausweich_wert(ft2.b))
 		var u := (float(roll[1]) - float(roll[3]) - 1.0) / maxf(1.0, 100.0 - float(roll[3]))     # Lage im Fehlbereich, 0 = knapp verfehlt
 		return "Waffe" if u < pw / (pw + aw) else "Ausweichen"     # knapp verfehlt = pariert; kein neuer Wurf, die Trefferchance bleibt
-	var wert := float(BrsKampf.held_abwehr(ft2.b, art, tw2, not ft2.drawn)[1])
+	var wert := float(BrsKampf.held_abwehr(ft2.b, art, tw2, ft2.schild_in_hand())[1])
 	var ohne := float(roll[3]) + wert * float(BrsKampf.w()["kampf"]["trefferchance_je_punkt"])
 	return "Ausweichen" if float(roll[1]) > ohne else an
 
@@ -3340,7 +3346,7 @@ func abwehr_name(id: String, art := "nah") -> String:
 		return ""
 	var wt = t.weapon()
 	var tw := BrsKampf.waffe_held(t.b, wt if wt != null else t.hero.main, t.zweite())
-	var nm := String(BrsKampf.held_abwehr(t.b, art, tw, not t.drawn)[0])
+	var nm := String(BrsKampf.held_abwehr(t.b, art, tw, t.schild_in_hand())[0])
 	var ws: Variant = wt if wt != null else t.hero.main
 	if art == "nah" and nm == "Ausweichen" and BrsKampf.parade_bild_wert(t.b, tw, String(ws.get("id", "")) if ws is Dictionary else "") > 0.0:     # Regel 23: wer eine Nahkampfwaffe führt, pariert anteilig (fehl_art)
 		return "Waffe"
@@ -3676,7 +3682,7 @@ func _brs_auf_held(foe: Fighter, t: Fighter, intent: Dictionary, mode: int) -> D
 	var m: Dictionary = foe.monster
 	var wt = t.weapon()
 	var tw := BrsKampf.waffe_held(t.b, wt if wt != null else t.hero.main, t.zweite())     # 870.2
-	var in_hand := not t.drawn
+	var in_hand: bool = t.schild_in_hand()
 	var abw: Array = BrsKampf.held_abwehr(t.b, String(foe.b.get("art", "nah")), tw, in_hand)
 	var faktor := 1.0
 	if intent.extra != null:     # 870.6: Zusatzschaden der Absicht als Anteil am Schaden (werte.json „absicht_zusatz“)

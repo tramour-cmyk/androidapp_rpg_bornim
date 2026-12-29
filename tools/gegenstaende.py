@@ -248,6 +248,17 @@ def offen(g):
             and not (k == "zustand" and g["art"] not in ("waffe", "schild", "ruestung", "werkzeug", "einzelstueck"))]
 
 
+def guete_zeile():
+    """Güte (Chef 29.12., 14:12: „Haben wir jetzt unsere Qualität auch drin?“): gehört zum einzelnen Fundstück, darum oben statt je
+    Gegenstand; Zahlen aus werte.json, Namen und Deckel wie beute.gd"""
+    b = json.loads((WURZEL / "tools" / "sim444" / "werte.json").read_text(encoding="utf-8"))["gegenstaende"]
+    zahl = lambda x: f"{x:g}".replace(".", ",")
+    stufen = "; ".join(f"{n}: Wirkung × {zahl(f)}, Preis × {zahl(p)}"
+                       for n, f, p in zip(b["guete"], b["guete_faktor"], b["guete_preis"]))
+    return (f"**Güte** (je Fundstück, nicht je Gegenstand): {stufen}. Händler verkaufen {b['guete'][0]}; in Kapitel 1 bringt "
+            f"gewöhnliche Beute höchstens {b['guete_decke_kapitel1']}. Einzelstücke haben ihre feste Güte.")
+
+
 def erzeuge(gg):
     z = ["# Gegenstände (erzeugt, nicht von Hand ändern)", "",
          "Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (458). Ändern nur in der "
@@ -258,7 +269,7 @@ def erzeuge(gg):
     fertig = sum(1 for g in gg if not offen(g))
     z += [f"**Stand:** {len(gg)} Gegenstände, davon {fertig} vollständig; "
           + ", ".join(f"{ARTEN[a]} {sum(1 for g in gg if g['art'] == a)}" for a in ARTEN if any(g['art'] == a for g in gg))
-          + ".", "", "## Nach Art", ""]
+          + ".", "", guete_zeile(), "", "## Nach Art", ""]
     for a, titel in ARTEN.items():
         teil = [g for g in gg if g["art"] == a]
         if not teil:

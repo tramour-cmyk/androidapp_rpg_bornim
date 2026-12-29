@@ -11,6 +11,13 @@ const SOLL := {"Rueckwaerts": 180.0, "Rueckwaerts_L": 135.0, "Rueckwaerts_R": -1
 var fehler := 0
 var faelle := 0
 
+# Beim orkblütigen Mann verliert gleich_takten Schlüssel und griff danach ins Leere („Index 40 out of bounds“, 224 Meldungen je Bau der
+# Figur): die Meldungen kommen aus der Engine, das Skript läuft weiter; darum zählt sie ein Logger
+class Zaehler extends Logger:
+	var leer := 0
+	func _log_error(_f: String, _d: String, _z: int, code: String, _g: String, _n: bool, _t: int, _b: Array[ScriptBacktrace]) -> void:
+		if code.contains("out of bounds"): leer += 1
+
 func pruefe(ok: bool, was: String) -> void:
 	faelle += 1
 	if not ok:
@@ -23,11 +30,16 @@ func _init() -> void:
 		print("GANGWAHL ohne Daten (held-klassen.json, bewegungen.bin fehlen)")
 		quit(1)
 		return
+	var zaehler := Zaehler.new()
+	OS.add_logger(zaehler)
 	var figuren := []   # [Titel, Figur]
 	for k in info.get("herkuenfte", {}):
 		for g in ["m", "w"]:
 			var w := {"herkunft": String(k), "volk": "HUMAN", "aussehen": {"geschlecht": g}, "ausruestung": {}}
 			figuren.append(["%s %s" % [k, g], HeldFigur.baue(w, [])])
+	for k in info.get("herkuenfte", {}):
+		var m := HeldFigur.baue({"herkunft": String(k), "volk": "HALF_ORC", "aussehen": {"geschlecht": "m"}, "ausruestung": {}}, [])
+		if m: figuren.append(["Orkblut %s m" % k, m])
 	var leute: Variant = JSON.parse_string(FileAccess.get_file_as_string(HeldFigur.LEUTE_LISTE)) if FileAccess.file_exists(HeldFigur.LEUTE_LISTE) else {}
 	for id in (leute if leute is Dictionary else {}):
 		if String(id).begins_with("_") or HeldFigur.person_modell(String(id)) == "": continue
@@ -63,6 +75,8 @@ func _init() -> void:
 					"%s: %.0f Grad -> %s (%.0f Grad)" % [t, gw, r["name"], gr])
 		print("GANGWAHL ", t, ": ", ", ".join(zeile))
 		m.queue_free()
+	OS.remove_logger(zaehler)
+	pruefe(zaehler.leer == 0, "%d Zugriffe auf Schluessel, die es nicht gibt" % zaehler.leer)
 	# ohne Kaufbewegung (nur Gehen): wie bisher
 	var ap0 := AnimationPlayer.new()
 	var lib := AnimationLibrary.new()
