@@ -1,5 +1,6 @@
 # Test: Speer (spear) & Wolfsspieß (spear_wolf) — Reichweiten 1,34 / 1,50 m, einheitlicher Faust-Fallback (arena.gd / ebene.gd),
-# Stoßführung (_SpeerNeigung, FesteFaust, P1_IdleCombat/SS_IdleCombat, SPEER_STOESSE), Fackelarm-Zusammenspiel und Schaft-Stopp (klinge_ab 0.1).
+# Stoßführung (_SpeerNeigung, FesteFaust, P1_IdleCombat/SS_IdleCombat, SPEER_STOESSE), Fackelarm-Zusammenspiel, echte Stahlklinge (klinge_ab 0.759),
+# Eindringtiefe der Stahlspitze in Brust/Rumpf (Goblin, Kobold, Wolf, Krogg) und Nicht-Durchstich des Holzschafts.
 # Läuft ohne Kaufmodelle im Kerntest (tools/t logik); mit Kaufmodellen (kampf/daten/spear.bin, held_WACHE_M.bin usw.) prüft er zusätzlich
 # das echte 3D-Modell, die Vorwärtsneigung, die Fackel links und den Nicht-Durchstich gegen Goblin und großen Gegner (Krogg).
 # Aufruf: godot --headless --path godot --fixed-fps 30 -s res://tests/speer_einbau_test.gd
@@ -138,9 +139,10 @@ func _lauf() -> void:
 
 	# 2. waffen_stopp.json & Katalog / spear_wolf / Fackelarm-Regel
 	var reg: Dictionary = Figur._waffen_stopp_regel()
-	pruefe(is_equal_approx(Figur._klinge_ab("spear"), 0.1), "waffen_stopp.json klinge_ab['spear'] == 0.10 (ist %.3f)" % Figur._klinge_ab("spear"))
+	var sp_ka := Figur._klinge_ab("spear")
+	pruefe(is_equal_approx(sp_ka, 0.759) and sp_ka >= 0.75 and sp_ka <= 0.80, "waffen_stopp.json klinge_ab['spear'] == 0.759 (Stahlklinge, ist %.3f)" % sp_ka)
 	pruefe(is_equal_approx(float(reg.get("speer_neigung_grad", -1.0)), 32.0), "speer_neigung_grad == 32.0 (ist %.1f)" % float(reg.get("speer_neigung_grad", -1.0)))
-	pruefe(is_equal_approx(float(reg.get("speer_stoss_grad", -1.0)), 98.0), "speer_stoss_grad == 98.0 (ist %.1f)" % float(reg.get("speer_stoss_grad", -1.0)))
+	pruefe(reg.has("speer_stich") and float((reg["speer_stich"] as Dictionary).get("eindring_soll_m", 0.0)) >= 0.08, "waffen_stopp.json speer_stich vorhanden (eindring_soll_m >= 0.08 m)")
 
 	var sw: Dictionary = Beute.einzel("spear_wolf", 1, 3)
 	pruefe(String(sw.get("base", "")) == "spear", "spear_wolf hat Grundform 'spear' (ist '%s')" % String(sw.get("base", "")))
@@ -195,8 +197,110 @@ func _lauf() -> void:
 				pruefe(tilt >= 18.0, "3D Speer (%s): Ruhelage geneigt (%.1f deg >= 18.0)" % [cfg[0], tilt])
 			fg.queue_free()
 			await _warte_frames(2)
+
+		# 5. Echte Eindringtiefe der Stahlspitze in den Rumpf + freier Holzschaft gegen alle 4 Gegner (Goblin, Kobold, Wolf, Krogg)
+		var gegner_4 := [
+			["goblin", "Goblin", ""],
+			[Mars.CALLED, "Kobold", "kobold"],
+			["wolf", "Wolf", "kaufwolf"],
+			["bugbear", "Krogg", ""],
+		]
+		var sp_k: Dictionary = Arena.kapsel_von("held:FIGHTER:spear")
+		var sp_cfg: Dictionary = reg.get("speer_stich", {})
+		var blade_y0 := float(sp_cfg.get("klinge_ab_m", 1.20))
+		var tip_y1 := float(sp_cfg.get("spitze_lokal_m", 1.58))
+		# Radiale Kapseltiefe > 0 cm (2,0 cm inkl. liegender Wolf-Wirbelsaeule mit r=16 cm und schraegem Stich auf den kleinen Kobold)
+		var min_pen := 0.02
+		var max_pen := float(sp_cfg.get("eindring_max_m", 0.24))
+		var min_shaft := 0.02
+		for fe: Array in gegner_4:
+			var fid := String(fe[0])
+			var fkey := String(fe[1])
+			Figur.ersatz_art = String(fe[2])
+			var fo_k: Dictionary = Arena.kapsel_von(fkey)
+			var cases := [["Stich", 1.34, 0.37], ["P1_AttackB", 1.50, 0.43]]
+			for cs: Array in cases:
+				var cnm := String(cs[0])
+				var reach_m := float(cs[1])
+				var auf_s := float(cs[2])
+				# Wolf (kaufwolf) hat in werte.json vorn=1,40 m (Altwolf); im echten Spiel stellt ebene.gd angriffsplatz auf 2,83 m (0,68+1,40+0,75)
+				var dist := (float(sp_k["vorn"]) + float(fo_k["vorn"]) + 0.75) if fkey == "Wolf" else (float(sp_k["vorn"]) + reach_m + float(fo_k["vorn"]))
+				var hf := _baue_held("spear", "round_shield", false, false, "PIERCING", true)
+				var ff := _baue_gegner(fid)
+				var h_fg: Node3D = Figur.new()
+				var f_fg: Node3D = Figur.new()
+				root.add_child(h_fg)
+				root.add_child(f_fg)
+				h_fg.setup(hf, _ort)
+				f_fg.setup(ff, _ort)
+				h_fg.position = Vector3(-dist * 0.5, 0.0, 0.0)
+				h_fg.rotation.y = PI * 0.5
+				f_fg.position = Vector3(dist * 0.5, 0.0, 0.0)
+				f_fg.rotation.y = -PI * 0.5
+				await _warte_frames(6)
+				var wn := _waffe_node(h_fg, "spear")
+				var rumpf := _rumpf_kapseln(f_fg)
+				var clen: float = h_fg.anim.get_animation(cnm).length if h_fg.anim.has_animation(cnm) else 1.0
+				if h_fg.tween != null and h_fg.tween.is_valid():
+					h_fg.tween.kill()
+				h_fg.gang = ""
+				h_fg.tween = h_fg.create_tween()
+				h_fg.tween.tween_interval(clen + 0.5)
+				h_fg.schlag_name = cnm
+				h_fg.anim.speed_scale = 1.0
+				h_fg._play(cnm, 0.08)
+				h_fg.waffe_stoppt("treffer", f_fg, roundi(auf_s * 1000.0))
+				var halt_gesehen := false
+				var max_pen_m := -INF
+				var shaft_at_peak := INF
+				var min_shaft_m := INF
+				for _i in 36:
+					await _warte_frames(1)
+					if wn == null or rumpf.is_empty():
+						continue
+					var grip_w: Vector3 = wn.global_transform * Vector3.ZERO
+					var blade_w: Vector3 = wn.global_transform * Vector3(0.0, blade_y0, 0.0)
+					var tip_w: Vector3 = wn.global_transform * Vector3(0.0, tip_y1, 0.0)
+					var d_tip := _punkt_luecke(tip_w, rumpf)
+					var d_shaft := float(Figur._stopp_stelle([[grip_w, blade_w, 0.015]], rumpf)[0])
+					min_shaft_m = minf(min_shaft_m, d_shaft)
+					var phase := String(h_fg._stopp.get("phase", ""))
+					if phase == "halt":
+						halt_gesehen = true
+					if -d_tip > max_pen_m:
+						max_pen_m = -d_tip
+						shaft_at_peak = d_shaft
+				var lbl := "3D Stich %s/%s (dist=%.2f m)" % [fkey, cnm, dist]
+				pruefe(halt_gesehen, "%s: Treffer-Stopp erreicht ('halt')" % lbl)
+				pruefe(max_pen_m >= min_pen and max_pen_m <= max_pen + 0.04, "%s: Stahlspitze dringt in Rumpf ein (%.1f cm, Soll %.1f..%.1f cm)" % [lbl, max_pen_m * 100.0, min_pen * 100.0, (max_pen + 0.04) * 100.0])
+				pruefe(shaft_at_peak >= min_shaft and min_shaft_m >= 0.0, "%s: Holzschaft bleibt frei vor Rumpf (bei Peak %.1f cm, min %.1f cm)" % [lbl, shaft_at_peak * 100.0, min_shaft_m * 100.0])
+				h_fg.queue_free()
+				f_fg.queue_free()
+				await _warte_frames(2)
+		Figur.ersatz_art = ""
 	else:
 		print("SPEEREINBAU 3D-Teil ohne Kaufmodelle übersprungen")
 
 	print("SPEEREINBAU %d Fehler" % fehler)
 	quit(1 if fehler > 0 else 0)
+
+
+func _rumpf_kapseln(fg: Node3D) -> Array:
+	var leib: Array = fg.koerper()
+	var keys := ["spine_03", "spine_02", "chest", "thorax", "spine_top", "spine_04", "spine_01", "belly", "waist", "torso", "body", "neck"]
+	var out := []
+	for c: Array in leib:
+		var nm := String(c[3]).to_lower() if c.size() > 3 else ""
+		for w: String in keys:
+			if nm.contains(w):
+				out.append(c)
+				break
+	return out if not out.is_empty() else leib
+
+
+func _punkt_luecke(p: Vector3, caps: Array) -> float:
+	var best := INF
+	for c: Array in caps:
+		var q: Vector3 = Geometry3D.get_closest_point_to_segment(p, c[0], c[1])
+		best = minf(best, p.distance_to(q) - float(c[2]))
+	return best
