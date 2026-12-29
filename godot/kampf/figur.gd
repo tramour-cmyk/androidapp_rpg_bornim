@@ -740,18 +740,18 @@ func _wurf_slot() -> String:
 	return "zweite" if gezogen and fighter != null and fighter.second != null else "haupt"
 
 func _ist_wurfwaffe_hand() -> bool:
-	var w = _in_hand()
+	var w: Variant = _in_hand()
 	return w != null and w is Dictionary and w.has("wuerfe")
 
 func _wuerfe_rest_bild() -> int:
-	var w = _in_hand()
+	var w: Variant = _in_hand()
 	if not (w != null and w is Dictionary and w.has("wuerfe")):
 		return -1
 	return maxi(0, int(w["wuerfe"]) - int(_wurf_gespielt_je.get(_wurf_slot(), 0)))
 
 ## Modellkennung der Wurfwaffe in der Hand (inkl. Einzelstück Elstern in MAIN_HAND, schnittstelle-gemini.md:12)
 func wurfmesser_modell_id() -> String:
-	var w = _in_hand()
+	var w: Variant = _in_hand()
 	if not (w != null and w is Dictionary):
 		return ""
 	var grund := String(w.get("id", ""))
@@ -759,9 +759,9 @@ func wurfmesser_modell_id() -> String:
 		return grund
 	var uniq := String(w["unique"]) if w.get("unique") is String else ""
 	if uniq == "" and not gezogen and fighter != null and fighter.hero != null:
-		var kleid = fighter.hero.get("kleid")
+		var kleid: Variant = fighter.hero.get("kleid")
 		if kleid is Dictionary:
-			var mh = kleid.get("MAIN_HAND")
+			var mh: Variant = kleid.get("MAIN_HAND")
 			if mh is Dictionary and mh.get("unique") is String:
 				uniq = String(mh["unique"])
 	if uniq != "" and FileAccess.file_exists("res://kampf/daten/%s.bin" % uniq):
@@ -774,7 +774,7 @@ func _handwaffe_sichtbar(zeigen: bool) -> void:
 	var sk := _find(model, "Skeleton3D") as Skeleton3D
 	if sk == null:
 		return
-	for at in sk.find_children("*", "BoneAttachment3D", true, false):
+	for at: Node in sk.find_children("*", "BoneAttachment3D", true, false):
 		if at.has_meta("was") and String(at.get_meta("was")) == _wurf_hand_meta:
 			at.visible = zeigen
 
@@ -4183,7 +4183,7 @@ func _wurf_zeiten() -> Dictionary:
 		return {"name": "Hieb", "tempo": 1.0, "blende_s": 0.08, "los_s": lw * WURF_LOS, "zeige_wieder_s": lw * 0.82, "ende_s": lw}
 	return {"name": "Ausholen", "tempo": 1.0, "blende_s": 0.08, "los_s": 0.35, "zeige_wieder_s": 0.58, "ende_s": 0.70}
 
-func _wurf_strike(other) -> int:
+func _wurf_strike(other: Variant) -> int:
 	_schnaufen(0.75)
 	_face_klein(other.position - position)
 	var wz := _wurf_zeiten()

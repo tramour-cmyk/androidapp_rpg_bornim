@@ -3680,7 +3680,7 @@ func _fx_of(e: Dictionary, by, tg, across: bool):
 	# 601 (Chef 05.11., Build 266: „Bei Fehlschuss mit Bogen ist gar kein Pfeil zu sehen“): duckt sich das Ziel (MSG130_DUCKS, ohne
 	# Wurf), schoss der Späher (Figur.strike) ohne Pfeil; jetzt fliegt er daneben wie alt (BattleFx, DUCKED als Fehlschuss)
 	if across and (e.roll != null or e.cue == "DUCKED") and by.ranged():
-		var bw = by.weapon()
+		var bw: Variant = by.weapon()
 		if bw != null and bw is Dictionary and bw.has("wuerfe"):
 			return "THROWING_KNIFE"
 		return "ARROW"
@@ -3695,8 +3695,8 @@ func _fx_of(e: Dictionary, by, tg, across: bool):
 func _start_wurfmesser_fx(actor: String, target: String, e: Dictionary, delay_ms: float, deckung_p: Vector3, abwehr_node: Node3D) -> void:
 	if not figures.has(actor) or not figures.has(target):
 		return
-	var af = figures[actor]
-	var tf = figures[target]
+	var af: Variant = figures[actor]
+	var tf: Variant = figures[target]
 	var modell_id: String = af.wurfmesser_modell_id() if af.has_method("wurfmesser_modell_id") else "throwing_knife"
 	var missed: bool = _missed(e) or e.cue == "DUCKED"
 	var art := "treffer"
@@ -3711,7 +3711,7 @@ func _start_wurfmesser_fx(actor: String, target: String, e: Dictionary, delay_ms
 	var spawne := func() -> void:
 		if not is_instance_valid(self) or not is_instance_valid(af) or not is_instance_valid(tf):
 			return
-		var hw = af.hand_welt("hand_r")
+		var hw: Variant = af.hand_welt("hand_r")
 		var start_p: Vector3 = to_local(hw) if hw != null else af.position + Vector3.UP * 1.45
 		var ziel_p: Vector3
 		var cfg: Dictionary = WurfmesserFx.flug_daten()
