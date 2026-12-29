@@ -1,7 +1,7 @@
 extends SceneTree
 # Brennende Wandfackeln löschen, und ihr Schein verrät den Helden (Chef 29.12., 16:17 und 16:21: „Wandfackeln ja mit Wirkung“). Löschen mit
 # demselben Knopf, Flamme und Licht weich aus und weg, im Spielstand, wieder anzünden, Abbruch durch Losgehen und Kampf. Im Schein sehen
-# Gegner weiter, geduckt wie aufrecht, auch mit Nachtsicht; Bosse, Rudel, hinter Fels, ohne Fackel und andere Orte wie bisher.
+# Gegner weiter, geduckt wie aufrecht, auch mit Nachtsicht und im Rudel, und die nahende Musik passt dazu; Bosse, hinter Fels, ohne Fackel und andere Orte wie bisher.
 # Aufruf: im Ordner godot mit -s res://tests/wandfackel_loeschen.gd; maßgeblich ist die Zeile WANDFACKELLOESCHEN.
 
 var fehler := 0
@@ -190,17 +190,18 @@ func _schein() -> void:
 	var lage := func() -> Dictionary: return {
 		"nah": _jagt("goblin", held - Vector2i(0, r), held), "Goblin": _jagt("goblin", held - Vector2i(0, r + 1), held),
 		"fern": _jagt("goblin", held - Vector2i(0, r + 3), held), "Rudel": _jagt("goblin", held - Vector2i(0, r + 1), held, 1),
+		"Schütze": _jagt("goblin_archer", held - Vector2i(0, r + 1), held, 1), "Schamane": _jagt("goblin_shaman", held - Vector2i(0, r + 1), held, 1),
 		"Boss": _jagt("bugbear", held - Vector2i(0, r + 1), held), "Lauerer": _jagt("giant_spider", held - Vector2i(0, 3), held),
 		"geduckt": _stutzt("goblin", t, g * 1.1), "geduckt fern": _stutzt("goblin", t, g * 1.35), "geduckt Rudel": _stutzt("goblin", t, g * 1.1, 1),
 		"geduckt Lauerer": _stutzt("giant_spider", t, l * 1.1), "geduckt ohne Nachtsicht": _stutzt("ochre_jelly", t, l * 1.1), "geduckt Wanderer": _stutzt("giant_rat", t, g * 1.1)}
-	var ohne := {"nah": true, "Goblin": false, "fern": false, "Rudel": false, "Boss": false, "Lauerer": false, "geduckt": false, "geduckt fern": false, "geduckt Rudel": false,
+	var ohne := {"nah": true, "Goblin": false, "fern": false, "Rudel": false, "Schütze": false, "Schamane": false, "Boss": false, "Lauerer": false, "geduckt": false, "geduckt fern": false, "geduckt Rudel": false,
 		"geduckt Lauerer": false, "geduckt ohne Nachtsicht": false, "geduckt Wanderer": false}
 	var mit := ohne.duplicate()
-	for k in ["Goblin", "Lauerer", "geduckt", "geduckt Lauerer", "geduckt ohne Nachtsicht", "geduckt Wanderer"]: mit[k] = true
+	for k in ["Goblin", "Rudel", "Schütze", "Schamane", "Lauerer", "geduckt", "geduckt Rudel", "geduckt Lauerer", "geduckt ohne Nachtsicht", "geduckt Wanderer"]: mit[k] = true
 	_setze(f, false)
 	pruefe("dunkel: wie bisher", lage.call(), ohne)
 	_setze(f, true)
-	pruefe("im Schein: weiter bemerkt, Bosse und Rudel wie bisher", lage.call(), mit)
+	pruefe("im Schein: weiter bemerkt, auch vom Rudel, Bosse wie bisher", lage.call(), mit)
 	_setze(f, false)
 	pruefe("gelöscht: wieder wie bisher", lage.call(), ohne)
 	if mal > 1.0:
@@ -208,9 +209,18 @@ func _schein() -> void:
 		_schleiche(false)
 		spiel.zustand.funke = true
 		var s := _stelle("goblin", held - Vector2i(0, 3), held)
-		pruefe("mit Leuchtfunke höchstens so weit, wie er in der Jagd folgt", h._sieht_weit(s), maxi(7, h.reichweite()))
+		pruefe("mit Leuchtfunke höchstens so weit, wie er in der Jagd folgt", h.sieht_weit(s), maxi(7, h.reichweite()))
 		spiel.zustand.funke = false
 		pruefe("Schein im Gang, nicht hinter Fels, nicht in der Ferne", [Vector2i(10, 13), Vector2i(11, 15), Vector2i(7, 13), Vector2i(10, 17)].map(func(x): return wf.im_schein(spiel.karte, spiel.karte.kachel_pos(x))), [true, true, false, false])
+		# die Musik vor einem Jäger: ein Feld weiter weg klingt im Schein so nah wie sonst (spur.gd)
+		var spur = load("res://klang/spur.gd")
+		_schleiche(false)
+		_stelle("goblin", held - Vector2i(0, r + 1), held, 1)
+		var fern: float = spur.aus_herde(h, "CAVE")["naehe"]
+		_setze(f, false)
+		var dunkel: float = spur.aus_herde(h, "CAVE")["naehe"]
+		_stelle("goblin", held - Vector2i(0, r), held, 1)
+		pruefe("Musik passt zur Sicht (%.2f, dunkel %.2f)" % [fern, dunkel], [fern > dunkel, is_equal_approx(fern, spur.aus_herde(h, "CAVE")["naehe"])], [true, true])
 	_setze(f, false)
 	spiel.set_process(true)
 

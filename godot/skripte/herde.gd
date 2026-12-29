@@ -171,14 +171,14 @@ func reichweite(geduckt := false) -> int:
 	if spiel.held.laeuft and spiel.held.geht(): r += Streuner.RUN_NOISE               # Stamina.RUN_NOISE
 	return r
 
-## Im Schein einer angezündeten Wandfackel fällt der Held weiter auf, geduckt wie aufrecht, auch wer Nachtsicht hat (Chef 29.12., 16:21).
-## Bosse und Rudel sehen ihn wie bisher
+## Im Schein einer angezündeten Wandfackel fällt der Held weiter auf, geduckt wie aufrecht, auch wer Nachtsicht hat, auch im Rudel (Chef
+## 29.12., 16:21). Bosse sehen ihn wie bisher
 func _im_schein(s: Streuner) -> bool:
-	return s.gefolge.is_empty() and not Schleichen.wachsam(s.art) and Wandfackeln.im_schein(karte, spiel.held.position)
+	return not Schleichen.wachsam(s.art) and Wandfackeln.im_schein(karte, spiel.held.position)
 
 ## So weit (Felder) sieht [s] den aufrechten Helden; im Schein aufgerundet, sonst merkte man ihn erst ab vier Feldern. Nie weiter, als
 ## er in der Jagd noch folgt: er gäbe sie sofort wieder auf
-func _sieht_weit(s: Streuner) -> int:
+func sieht_weit(s: Streuner) -> int:
 	var r := 2 if s.temper() == "LAUERER" else reichweite()
 	return mini(ceili(r * float(Schleichen.werte()["schein"])), maxi(r, FOLGT)) if _im_schein(s) else r
 
@@ -214,7 +214,7 @@ func schritt(dt: float) -> void:
 					s.naechst_ms = jetzt + 250
 					var dg := absi(s.kachel.x - h.x) + absi(s.kachel.y - h.y)
 					var rg: bool = aus or beachten_nicht or jetzt < s.ruhig_bis or jetzt < frieden_bis
-					var sg := am_schutz.is_empty() and dg <= _sieht_weit(s) and not ahnt
+					var sg := am_schutz.is_empty() and dg <= sieht_weit(s) and not ahnt
 					if not rg and ((stark and not ahnt and dg <= 4 and am_schutz.is_empty()) or (not stark and s.temper() == "JAEGER" and sg)):
 						s.gang.kuerze(jetzt)
 				continue
@@ -225,7 +225,7 @@ func schritt(dt: float) -> void:
 		var ruhig: bool = aus or beachten_nicht or jetzt < s.ruhig_bis or jetzt < frieden_bis
 		s.flieht = false
 		var angst := stark and not ahnt                                                   # schwache Monster meiden einen viel staerkeren Helden
-		var sieht := am_schutz.is_empty() and dist <= _sieht_weit(s) and not ahnt
+		var sieht := am_schutz.is_empty() and dist <= sieht_weit(s) and not ahnt
 		if not ruhig and angst and dist <= 4 and am_schutz.is_empty():
 			s.jagt = false
 			s.flieht = true
@@ -294,7 +294,7 @@ func _horche(s: Streuner, dt: float, hp: Vector3, frei_: bool) -> bool:
 	var fert := Schleichen.koennen(hw)
 	var schein := _im_schein(s)
 	var weit := float(Schleichen.werte()["lauerer_felder"]) if s.temper() == "LAUERER" else float(reichweite())
-	if schein: weit = float(_sieht_weit(s))
+	if schein: weit = float(sieht_weit(s))
 	var grad := 180.0
 	var augen: Array = [s]
 	augen.append_array(s.gefolge.filter(func(b): return b.wach and b.visible))     # Rudel auf der Karte
