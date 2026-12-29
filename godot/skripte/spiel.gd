@@ -1147,6 +1147,9 @@ func schleichen_um() -> void:
 		ui.kurz(nein)
 		return
 	schleichen_an()
+	if not zustand.has(Schleichen.HINWEIS_FLAGGE):
+		zustand.setze(Schleichen.HINWEIS_FLAGGE)
+		ui.kurz(Sprache.t(Schleichen.HINWEIS))
 
 func schleichen_an() -> void:
 	held.schleicht = true

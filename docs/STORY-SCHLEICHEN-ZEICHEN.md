@@ -1,6 +1,6 @@
-# Schleichen: die Zeichen über den Köpfen (Entwurf)
+# Schleichen: die Zeichen über den Köpfen
 
-**Entwurf Story-Profil, 29.12.2026, Fassung 5 nach zwei Prüfern (Text und Code). Nicht abgenommen, nicht im Spiel.** Auftrag Bello 29.12.; Anlass Chef 29.12. beim Testen von Testbuild 335: „Wird eigentlich irgendwo erklärt, was rote und weiße Rufezeichen bedeuten? Kann ich das irgendwo einsehen?“
+**Abgenommen vom Chef am 29.12.2026, 16:36 (Telegram, Daumen 454514365).** Fassung 5 des Story-Profils nach zwei Prüfern (Text und Code). Auftrag Bello 29.12.; Anlass Chef 29.12. beim Testen von Testbuild 335: „Wird eigentlich irgendwo erklärt, was rote und weiße Rufezeichen bedeuten? Kann ich das irgendwo einsehen?“
 
 ## Bestand
 

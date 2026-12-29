@@ -203,6 +203,7 @@ halt_872
 varianten_504
 story_k1_texte
 schleichen_karte
+zeichen_erklaert
 wenden_560
 gang_744
 rudel_karte
