@@ -63,7 +63,7 @@ func _kampf(k: String, held: String, soeldner: String, seed := 7, waffe := "") -
 	await process_frame
 	if waffe != "":     # Held mit dieser Waffe (Herkunft der Klasse, Waffe wie aufruf.gd blatt)
 		var h := BrsHeld.fuer_spiel("Probe", "Mensch", String(load("res://regeln/brs_kampf.gd").KLASSE_HERKUNFT[held]))
-		var b2: Dictionary = Aufruf.blatt(h, {"uid": -9, "base": waffe, "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": false})
+		var b2: Dictionary = Aufruf.blatt(h, {"uid": -9, "base": waffe, "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null})
 		var bl: Dictionary = p.tables.probe[held].hero.hero.duplicate()
 		bl["main"] = b2["second"]
 		p.tables.probe[held].hero.hero = bl

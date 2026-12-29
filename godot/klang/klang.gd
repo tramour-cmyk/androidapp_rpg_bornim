@@ -410,6 +410,7 @@ func effekt(id: String, pegel := 0.8, tempo := 1.0, nr := -1) -> void:
 	p.pitch_scale = tempo
 	p.volume_db = linear_to_db(maxf(pegel, 0.0001))
 	p.play()
+	_letzte_aufnahme[id] = take.substr(id.length() + 1).to_int() - 1
 	_merke(take, pegel, p, "")
 
 
@@ -1224,6 +1225,7 @@ func fern_effekt(id: String, pegel: float, s: float, nr := -1) -> void:
 	_fern.stream = st
 	_fern.volume_db = linear_to_db(maxf(pegel, 0.0001))
 	_fern.play()
+	_letzte_aufnahme[id] = take.substr(id.length() + 1).to_int() - 1
 
 
 # ---------------------------------------------------------------- Dorftiere (HenSound.kt, 83c; 401)
@@ -1273,6 +1275,21 @@ func laut_bei(id: String, pegel_nah: float, wo: Vector3, tempo := 1.0, nach := 0
 	var p := tier_pegel(d, pegel_nah) * _ort_k
 	if nach > 0.0: get_tree().create_timer(nach).timeout.connect(effekt.bind(id, p, tempo, nr))
 	else: effekt(id, p, tempo, nr)
+
+
+## Wie laut_bei, wählt die nächste Aufnahme (nie dieselbe wie zuletzt) aber erst beim Abspielen nach [nach] s
+func laut_bei_neu(id: String, pegel_nah: float, wo: Vector3, tempo := 1.0, nach := 0.0) -> void:
+	if _held == null or not is_instance_valid(_held): return
+	var d: float = Vector2(wo.x - _held.global_position.x, wo.z - _held.global_position.z).length() / Karte.TS
+	var p: float = tier_pegel(d, pegel_nah) * _ort_k
+	if p <= 0.0: return
+	if nach > 0.0: get_tree().create_timer(nach).timeout.connect(_effekt_neu.bind(id, p, tempo))
+	else: _effekt_neu(id, p, tempo)
+
+
+func _effekt_neu(id: String, p: float, tempo: float) -> void:
+	var nr: int = naechste_aufnahme(id)
+	if nr >= 0: effekt(id, p, tempo, nr)
 
 
 ## HenSound.smooth: Pegel nach Abstand [d] (Kacheln), weich von TIER_WEIT bis TIER_NAH
