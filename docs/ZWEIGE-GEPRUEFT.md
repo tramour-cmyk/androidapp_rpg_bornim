@@ -20,7 +20,7 @@ Regel für jede Aufräumrunde:
 | `claude/gemini-zauber-vorwaermen-ladebild` | `2b48613dca` | 28.12. | 29.12. | **offen**, wird zuerst abgearbeitet | Beleg im Bestand vom 29.12. |
 | `claude/kassel-vorschlag-mana` | `35a6ab9e74` | 25.12. | 29.12. | **verworfen** (Chef 29.12., 👍 454514375 zu „Soll die Änderung wegbleiben?“): je 7000 Kämpfe ohne und mit Änderung, gegen Goblins schlechter, gegen Grak gleich; Nachbau `claude/bello-vorschlag-mana` `b3d08649e1` ebenso | keins nötig |
 | `claude/gemini-bogen-ruhe` | `2ba46dfa1f` | 25.12. | 29.12. | **offen**, wird zuerst abgearbeitet | Beleg im Bestand vom 29.12. |
-| `claude/gemini-ladebild-rand` | `4b7ed0c0e4` | 27.12. | 29.12. | **offen**, wird zuerst abgearbeitet | Beleg im Bestand vom 29.12. |
+| `claude/gemini-ladebild-rand` | `4b7ed0c0e4` | 27.12. | 29.12. | übernommen mit Mischung 32: ohne ihn werden Häuser und Bäume in neuen Außen-Ladebildern schwarz, im Spiel ändert er nichts | technisch, kein Chefwort nötig (Bello); neue Ladebilder nimmt der Chef einzeln ab |
 | `claude/gemini-spinne-fix` | `5e9acc1513` | 27.12. | 29.12. | nicht mischen; Rest steht im Gesamtprojektplan | Beleg im Bestand vom 29.12. |
 | `claude/gemini-ruhe-1` | `6701edb23f` | 27.12. | 29.12. | nicht mischen; Rest steht im Gesamtprojektplan | Beleg im Bestand vom 29.12. |
 | `claude/gemini-ruhe-2` | `d8a743c83a` | 27.12. | 29.12. | nicht mischen; Rest steht im Gesamtprojektplan | Beleg im Bestand vom 29.12. |

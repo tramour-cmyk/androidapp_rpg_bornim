@@ -140,6 +140,7 @@ ladebild_wechsel
 ladebild_fest
 bild_einmal
 bild_einmal_kampf
+ladebild_rand_test
 beenden_mit_stand
 kamin_501
 laden_4169

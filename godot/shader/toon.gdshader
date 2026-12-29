@@ -68,7 +68,9 @@ float rand_licht(vec3 w, mat4 iv) {
 // 1022 (Chef 12.11., 13:41 „1022 ja“: Sueden und Osten liefen als harte schwarze Wand mit gezackter Kronenkante): ein Baum
 // hinter dem Rand zur Kamera hin verdeckt hellen Boden weiter innen; sein Dunkel richtet sich darum nach dem Bodenpunkt, den er im
 // Bild verdeckt (Strahl der Kamera, orthogonal: entlang der Blickrichtung, bis zur Hoehe 0), nicht nach seinem eigenen Ort. So
-// schliesst jede Krone im Bild nahtlos an den Boden an, auf allen vier Seiten und bei jedem Gieren der Kamera
+// schliesst jede Krone im Bild nahtlos an den Boden an, auf allen vier Seiten und bei jedem Gieren der Kamera.
+// Bei perspektivischer Kamera (PROJECTION_MATRIX[3][3] < 0.5, z. B. Ladebilder) in fragment() abgeschaltet, weil w.y / -blick.y
+// hohe Gebaeude und Kronen weit hinter den Kartenrand projiziert; das orthogonale Spielbild bleibt unveraendert.
 vec3 rand_boden(vec3 w, vec3 blick) {
 	if (w.y <= 0.0 || blick.y > -0.05) return w;
 	return w + blick * (w.y / -blick.y);
@@ -279,7 +281,7 @@ void fragment() {
 	EMISSION += ALBEDO * ausgang_farbe * ausgang_hell * smoothstep(ausgang_lauf.x, ausgang_lauf.y, wpos.z - ausgang.y)
 		* (1.0 - smoothstep(ausgang_lauf.z, 1.0, abs(wpos.x - ausgang.x) / max(ausgang.z, 0.001)));
 #endif
-	float rl = rand_licht(rand_boden(wpos, -INV_VIEW_MATRIX[2].xyz), INV_VIEW_MATRIX);
+	float rl = PROJECTION_MATRIX[3][3] < 0.5 ? 1.0 : rand_licht(rand_boden(wpos, -INV_VIEW_MATRIX[2].xyz), INV_VIEW_MATRIX);
 	ALBEDO *= rl; EMISSION *= rl;
 	v_hinten = (rueckseite > 1.5 && !FRONT_FACING) ? 1.0 : 0.0;
 	v_innen = (innen_hell > 0.5 && !FRONT_FACING) ? 1.0 : 0.0;
