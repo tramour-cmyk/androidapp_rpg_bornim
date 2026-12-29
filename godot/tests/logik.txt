@@ -237,6 +237,7 @@ durchbruch_5a
 weg_rand
 deckung_form
 vorschlag_wirkung
+vorschlag_mana
 vor_treffer_typ
 kampf_lesbar
 angebot_gilt
