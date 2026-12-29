@@ -705,7 +705,8 @@ func _arm() -> void:
 		return
 	var main: String = _waffe_id()
 	if main != "":
-		_hold(sk, _waffenhand(), main)
+		var wm_skala := wurf_skala() if _ist_wurfwaffe_hand() else 1.0
+		_hold(sk, _waffenhand(), main, GRIP_CM * CM, PALM_CM * CM, wm_skala)
 	var off: String = _schild()
 	if off != "":
 		_hold(sk, "L", off)
@@ -735,6 +736,13 @@ static func wurf_regel() -> Dictionary:
 		if j is Dictionary:
 			_wurf_regel_cache = j
 	return _wurf_regel_cache
+
+static func wurf_skala() -> float:
+	var flug: Variant = wurf_regel().get("flug", {})
+	if flug is Dictionary and flug.has("skala"):
+		return float(flug["skala"])
+	push_error("wurf_held.json flug.skala fehlt")
+	return 1.0
 
 func _wurf_slot() -> String:
 	return "zweite" if gezogen and fighter != null and fighter.second != null else "haupt"
@@ -859,11 +867,12 @@ func _arm_kauf(gleich := false) -> void:
 			anim.seek(0.0, true)
 		sk.force_update_all_bone_transforms()
 	var main: String = _waffe_id()
+	var wm_skala := wurf_skala() if _ist_wurfwaffe_hand() else 1.0
 	if main != "" and _waffenhand() == "L":
-		_hold(sk, "L", main)
+		_hold(sk, "L", main, GRIP_CM * CM, PALM_CM * CM, wm_skala)
 	elif main != "":
 		var fr := HeldFigur.faust(sk, "r")
-		_hold(sk, "R", main, GRIP_CM * CM, PALM_CM * CM, 1.0, {}, fr)
+		_hold(sk, "R", main, GRIP_CM * CM, PALM_CM * CM, wm_skala, {}, fr)
 	var off: String = _schild()
 	if schild_faust != null:     # 999: ohne Schild (zweihändige Waffe) bleiben die Finger offen
 		schild_faust.active = off != ""
@@ -909,6 +918,7 @@ func _feste_faust(sk: Skeleton3D, main: String) -> void:
 			ff.welche = welche
 			ff.seite = s_
 			ff.modell = model
+			ff.waffe_skala = wurf_skala() if _ist_wurfwaffe_hand() else 1.0
 			ff.alt = ff.waffe.transform
 			sk.add_child(ff)
 			return

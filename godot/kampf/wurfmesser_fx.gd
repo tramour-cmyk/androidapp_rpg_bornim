@@ -32,7 +32,8 @@ var _ziel := Vector3.ZERO
 var _ziel_fig: Node3D = null
 var _ziel_sk: Skeleton3D = null
 var _ziel_bone_idx := -1
-var _ziel_lokal_xf := Transform3D.IDENTITY
+var _ziel_grip_offset_lokal := Vector3.ZERO
+var _ziel_basis_lokal := Basis.IDENTITY
 var _ziel_hat_bindung := false
 var _dir := Vector3.FORWARD
 var _umdrehungen := 0.0
@@ -158,10 +159,10 @@ func _finde_rumpf_knochen(fig: Node3D) -> void:
 			return
 
 
-func _ziel_anker_xf() -> Transform3D:
+func _ziel_anker_pos() -> Vector3:
 	if _ziel_sk != null and is_instance_valid(_ziel_sk) and _ziel_bone_idx >= 0:
-		return _ziel_sk.global_transform * _ziel_sk.get_bone_global_pose(_ziel_bone_idx)
-	return _ziel_fig.global_transform
+		return (_ziel_sk.global_transform * _ziel_sk.get_bone_global_pose(_ziel_bone_idx)).origin
+	return _ziel_fig.global_position
 
 
 func get_tip_world() -> Vector3:
@@ -493,10 +494,14 @@ func _aufprall() -> void:
 	_ziel_bone_idx = -1
 	if _ist_treffer and _ziel_fig != null and is_instance_valid(_ziel_fig):
 		_finde_rumpf_knochen(_ziel_fig)
-		var anker_xf := _ziel_anker_xf()
-		if absf(anker_xf.basis.determinant()) > 0.0001:
-			var welt_xf := Transform3D(_modell.global_basis, global_position)
-			_ziel_lokal_xf = anker_xf.affine_inverse() * welt_xf
+		# Dem Rumpfknochen nur im Ort folgen, nicht in seiner Drehung (beim Treffer-Zucken dreht sich spine_03 stark quer).
+		# Die Richtung zum Werfer bleibt erhalten; dreht sich die ganze Figur (_ziel_fig.global_basis), dreht das Messer mit.
+		var fig_b0 := _ziel_fig.global_basis.orthonormalized()
+		if absf(fig_b0.determinant()) > 0.0001:
+			var anker_p := _ziel_anker_pos()
+			var fig_inv := fig_b0.inverse()
+			_ziel_grip_offset_lokal = fig_inv * (global_position - anker_p)
+			_ziel_basis_lokal = fig_inv * _modell.global_basis
 			_ziel_hat_bindung = true
 	_ziel_tot = false
 	_phase = "steckt"
@@ -554,9 +559,9 @@ func _process(delta: float) -> void:
 					_ziel_tot = true
 					_t = maxf(_t, _steckt_s)
 				if not _ziel_tot and _ziel_hat_bindung:
-					var neu_welt: Transform3D = _ziel_anker_xf() * _ziel_lokal_xf
-					global_position = neu_welt.origin
-					_modell.global_basis = neu_welt.basis
+					var fig_b := _ziel_fig.global_basis.orthonormalized()
+					global_position = _ziel_anker_pos() + fig_b * _ziel_grip_offset_lokal
+					_modell.global_basis = fig_b * _ziel_basis_lokal
 			if _t > _steckt_s:
 				var ft := (_t - _steckt_s) / maxf(_f("fade_min_s"), _fade_s)
 				_setze_alpha(1.0 - ft)

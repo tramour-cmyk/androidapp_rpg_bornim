@@ -37,7 +37,8 @@ func _lauf() -> void:
 	pruefe(is_equal_approx(Zauber.arrives("THROWING_KNIFE"), WurfmesserFx.flug_dauer_ms()), "Zauber.arrives entspricht wurf_held.json dauer_ms (%.1f ms)" % Zauber.arrives("THROWING_KNIFE"))
 	for req_k: String in ["min_flug_s", "min_dist_m", "fehl_bogen_faktor", "treff_radius_m", "abwehr_flaeche_m", "spitze_y_elstern_m", "einschlag_ausricht_ab", "tangente_du", "fade_min_s", "fade_alpha_schwelle", "abprall_min_dauer_s", "abprall_vy_faktor", "abprall_schwerkraft", "abprall_boden_y", "abprall_boden_daempfung", "abprall_fade_ab", "spur_breite_min_anteil", "spur_alpha_basis", "funken_dauer_min_faktor", "funken_dauer_max_faktor", "funken_groesse_m", "funken_roughness", "funken_normal_min", "funken_normal_max", "funken_normal_zurueck", "funken_normal_hoch", "funken_streu_xz", "funken_vy_min", "funken_vy_max", "funken_schwerkraft", "funken_alpha", "funken_skala_min", "matt_roughness_min", "fallback_groesse_m", "fallback_offset_y_m", "fallback_roughness", "fallback_farbe", "fallback_farbe_elstern"]:
 		pruefe(flug_cfg.has(req_k), "wurf_held.json flug.%s vorhanden" % req_k)
-	pruefe(float(flug_cfg.get("skala", 0.0)) > 0.0 and float(flug_cfg.get("skala", 9.9)) <= 1.2, "Einheitliche Messergroesse skala=%.2f <= 1.2 (Hand=Flug=Ziel)" % float(flug_cfg.get("skala", 0.0)))
+	pruefe(is_equal_approx(float(flug_cfg.get("skala", 0.0)), 1.2), "wurf_held.json flug.skala exakt 1.2 (ist %.3f)" % float(flug_cfg.get("skala", 0.0)))
+	pruefe(is_equal_approx(Figur.wurf_skala(), 1.2) and is_equal_approx(Figur.wurf_skala(), float(flug_cfg.get("skala", 0.0))), "Hand-Skala Figur.wurf_skala()==%.3f entspricht flug.skala==%.3f" % [Figur.wurf_skala(), float(flug_cfg.get("skala", 0.0))])
 	pruefe(cfg.has("nachschwung") and (cfg["nachschwung"] as Dictionary).has("hebung_grad"), "wurf_held.json nachschwung-Daempfung vorhanden")
 	pruefe(not WurfmesserFx.debug_log, "WurfmesserFx.debug_log standardmäßig aus")
 
@@ -113,7 +114,86 @@ func _lauf() -> void:
 		pruefe(fx.get_phase() == erw, "WurfmesserFx (%s) wechselt nach Flug in '%s' (ist '%s')" % [art, erw, fx.get_phase()])
 		fx.queue_free()
 
-	# Steckendes Messer folgt Position UND Drehung des Ziels (Bello Punkt 3)
+	# Einhand-Skala in Hand (Standard & Elstern) == Flug == Ziel == 1.2 (auch mit FesteFaust-Modifikator)
+	for wm_test_id: String in ["throwing_knife", "throwing_knife_magpies"]:
+		var fig_sk := Figur.new()
+		var f_sk := Mars.Fighter.new()
+		f_sk.id = "hero_sk"
+		var uniq_val: Variant = "throwing_knife_magpies" if wm_test_id == "throwing_knife_magpies" else false
+		f_sk.hero = {"main": sheet_wm, "kleid": {"MAIN_HAND": {"base": "throwing_knife", "unique": uniq_val}}}
+		f_sk.second = null
+		f_sk.drawn = false
+		fig_sk.fighter = f_sk
+		var hand_sk: float = Figur.wurf_skala() if fig_sk._ist_wurfwaffe_hand() else 1.0
+		pruefe(is_equal_approx(hand_sk, 1.2), "Hand-Skala (%s) == 1.2 (ist %.3f)" % [wm_test_id, hand_sk])
+		var ff_script := load("res://kampf/feste_faust.gd") as GDScript
+		var ff_dummy = ff_script.new()
+		ff_dummy.waffe_skala = hand_sk
+		pruefe(is_equal_approx(float(ff_dummy.waffe_skala), 1.2), "FesteFaust.waffe_skala (%s) == 1.2 (ist %.3f)" % [wm_test_id, float(ff_dummy.waffe_skala)])
+		ff_dummy.free()
+		fig_sk.free()
+
+		var fx_sk := WurfmesserFx.new()
+		root.add_child(fx_sk)
+		fx_sk.starten(Vector3(0.0, 1.5, 0.0), Vector3(3.0, 1.0, 0.0), wm_test_id, "treffer", null, 1.0)
+		var flug_s_x: float = fx_sk._modell.global_basis.x.length()
+		var flug_s_y: float = fx_sk._modell.global_basis.y.length()
+		var flug_s_z: float = fx_sk._modell.global_basis.z.length()
+		pruefe(is_equal_approx(flug_s_x, 1.2) and is_equal_approx(flug_s_y, 1.2) and is_equal_approx(flug_s_z, 1.2), "Flug-Skala (%s) == 1.2 (%.3f, %.3f, %.3f)" % [wm_test_id, flug_s_x, flug_s_y, flug_s_z])
+		fx_sk._process(0.55)
+		var ziel_s_x: float = fx_sk._modell.global_basis.x.length()
+		var ziel_s_y: float = fx_sk._modell.global_basis.y.length()
+		var ziel_s_z: float = fx_sk._modell.global_basis.z.length()
+		pruefe(fx_sk.get_phase() == "steckt" and is_equal_approx(ziel_s_x, 1.2) and is_equal_approx(ziel_s_y, 1.2) and is_equal_approx(ziel_s_z, 1.2), "Ziel-Skala (%s) == 1.2 (%.3f, %.3f, %.3f)" % [wm_test_id, ziel_s_x, ziel_s_y, ziel_s_z])
+		fx_sk.queue_free()
+
+	# Steckendes Messer folgt Rumpfknochen NUR im Ort (nicht in Knochen-Drehung!), dreht aber mit ganzer Figur!
+	var ziel_fig_sk := Node3D.new()
+	var ziel_mdl := Node3D.new()
+	var ziel_skel := Skeleton3D.new()
+	ziel_skel.add_bone("root")
+	ziel_skel.add_bone("spine_03")
+	ziel_skel.set_bone_parent(1, 0)
+	ziel_skel.set_bone_rest(0, Transform3D.IDENTITY)
+	ziel_skel.set_bone_rest(1, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.8, 0.0)))
+	ziel_skel.set_bone_pose_position(1, Vector3(0.0, 0.8, 0.0))
+	ziel_skel.force_update_all_bone_transforms()
+	ziel_mdl.add_child(ziel_skel)
+	ziel_fig_sk.add_child(ziel_mdl)
+	root.add_child(ziel_fig_sk)
+	ziel_fig_sk.global_position = Vector3(3.0, 0.0, 0.0)
+	ziel_fig_sk.rotation.y = 0.0
+	var fx_bone := WurfmesserFx.new()
+	root.add_child(fx_bone)
+	fx_bone.starten(Vector3(0.0, 1.5, 0.0), Vector3(2.8, 0.8, 0.0), "throwing_knife", "treffer", ziel_fig_sk, 1.0)
+	fx_bone._process(0.55)
+	pruefe(fx_bone.get_phase() == "steckt" and fx_bone._ziel_bone_idx == 1, "Knochen-Test: bindet an spine_03 (idx=%d)" % fx_bone._ziel_bone_idx)
+	var b_pos0: Vector3 = fx_bone.global_position
+	var b_tip0: Vector3 = fx_bone._modell.global_basis.y.normalized()
+	var delta_bone := Vector3(0.05, 0.01, 0.02)
+	var bone_rot_y := deg_to_rad(70.0)
+	ziel_skel.set_bone_pose_position(1, Vector3(0.0, 0.8, 0.0) + delta_bone)
+	ziel_skel.set_bone_pose_rotation(1, Quaternion(Vector3.UP, bone_rot_y))
+	ziel_skel.force_update_all_bone_transforms()
+	fx_bone._process(0.05)
+	var pos_abw_bone: float = fx_bone.global_position.distance_to(b_pos0 + delta_bone)
+	var tip_abw_bone: float = fx_bone._modell.global_basis.y.normalized().distance_to(b_tip0)
+	pruefe(pos_abw_bone < 0.005, "Knochen-Test (nur Ort): Position folgt spine_03-Delta (Abw=%.4f m)" % pos_abw_bone)
+	pruefe(tip_abw_bone < 0.005, "Knochen-Test (keine Drehung): Richtung ignoriert 70-Grad-spine_03-Dreh (Abw=%.4f)" % tip_abw_bone)
+	var rel_fig0: Vector3 = fx_bone.global_position - ziel_fig_sk.global_position
+	var dreh_fig := PI * 0.5
+	ziel_fig_sk.global_position = Vector3(5.0, 0.2, -1.5)
+	ziel_fig_sk.rotation.y = dreh_fig
+	ziel_skel.force_update_all_bone_transforms()
+	fx_bone._process(0.05)
+	var soll_fig_pos: Vector3 = ziel_fig_sk.global_position + Basis(Vector3.UP, dreh_fig) * rel_fig0
+	var soll_fig_tip: Vector3 = (Basis(Vector3.UP, dreh_fig) * b_tip0).normalized()
+	pruefe(fx_bone.global_position.distance_to(soll_fig_pos) < 0.005, "Knochen+Figur-Test: Position dreht mit ganzer Figur (Abw=%.4f m)" % fx_bone.global_position.distance_to(soll_fig_pos))
+	pruefe(fx_bone._modell.global_basis.y.normalized().distance_to(soll_fig_tip) < 0.005, "Knochen+Figur-Test: Richtung dreht mit ganzer Figur (Abw=%.4f)" % fx_bone._modell.global_basis.y.normalized().distance_to(soll_fig_tip))
+	fx_bone.queue_free()
+	ziel_fig_sk.queue_free()
+
+	# Steckendes Messer folgt Position UND Drehung des Ziels (Fallback ohne Skeleton3D)
 	var ziel_dummy := Node3D.new()
 	root.add_child(ziel_dummy)
 	ziel_dummy.global_position = Vector3(3.0, 0.0, 0.0)
