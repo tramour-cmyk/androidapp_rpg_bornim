@@ -23,13 +23,12 @@ func _lauf() -> void:
 		var von := Engine.get_process_frames()
 		var k: int = await _spiele(f[0], float(f[3]), gaenge)
 		print("RUHIGFILM %s von=%d bis=%d umkehren=%d rest=%d" % [f[0], von, Engine.get_process_frames(), k, gaenge.size()])
-	quit(0)
+	_schluss()
 
-func _spiele(art: String, sek: float, gaenge: Array) -> int:
-	var s: Streuner = spiel.herde.liste[0]
-	var hub := deg_to_rad(25.0)
-	var a := {}               # je Begleiter: Summe, Umkehrpunkt, Sinn, letzter Blick
-	var kehren := 0
+func _schluss() -> void: quit(0)
+
+## der Anführer geht die Gänge nacheinander
+func _fuehre(s: Streuner, sek: float, gaenge: Array) -> void:
 	var naechst := 0.3        # wann der nächste Gang angesagt wird
 	var los := -1.0
 	for i in int(sek * 30.0):
@@ -44,6 +43,16 @@ func _spiele(art: String, sek: float, gaenge: Array) -> int:
 			s.plan.clear()
 			s.geh_gang(gaenge.pop_front(), spiel.herde.jetzt, 560.0)
 			los = -1.0
+
+func _spiele(art: String, sek: float, gaenge: Array) -> int:
+	var s: Streuner = spiel.herde.liste[0]
+	var hub := deg_to_rad(25.0)
+	var a := {}               # je Begleiter: Summe, Umkehrpunkt, Sinn, letzter Blick
+	var kehren := 0
+	_fuehre(s, sek, gaenge)
+	for i in int(sek * 30.0):
+		await process_frame
+		var t := i / 30.0
 		for b in s.gefolge:
 			if not b.wach: continue
 			if not a.has(b): a[b] = [0.0, 0.0, 1.0, b.gedreht]
@@ -55,5 +64,11 @@ func _spiele(art: String, sek: float, gaenge: Array) -> int:
 				z[2] = -z[2]
 				z[1] = z[0]
 				kehren += 1
-			if i % 3 == 0: print("SPUR %s nr=%d t=%.1f ort=(%.2f, %.2f) blick=%d %s kopf=%d chef=%s" % [art, s.gefolge.find(b), t, b.ort.x, b.ort.y, rad_to_deg(b.gedreht), b.figur.anim.current_animation if b.figur != null and b.figur.anim != null else "-", b.figur.neck.want if b.figur != null and b.figur.neck != null else 0.0, s.kachel])
+			if i % 3 == 0: print("SPUR %s nr=%d t=%.1f ort=(%.2f, %.2f) blick=%d %s kopf=%d chef=%s" % [art, s.gefolge.find(b), t, b.ort.x, b.ort.y, rad_to_deg(b.gedreht), b.figur.anim.current_animation if b.figur != null and b.figur.anim != null else "-", _kopf(b), s.kachel])
 	return kehren
+
+## um so viel Grad ist sein Kopf gegen den Leib gedreht
+func _kopf(b: Begleiter) -> float:
+	if b.figur == null: return 0.0
+	if b.figur._kopf_dreher is Leute.KopfDreher: return rad_to_deg(b.figur._kopf_dreher.winkel)
+	return b.figur.neck.turned if b.figur.neck != null else 0.0

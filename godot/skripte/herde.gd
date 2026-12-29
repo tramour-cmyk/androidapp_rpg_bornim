@@ -216,7 +216,7 @@ func schritt(dt: float) -> void:
 					var rg: bool = aus or beachten_nicht or jetzt < s.ruhig_bis or jetzt < frieden_bis
 					var sg := am_schutz.is_empty() and dg <= sieht_weit(s) and not ahnt
 					if not rg and ((stark and not ahnt and dg <= 4 and am_schutz.is_empty()) or (not stark and s.temper() == "JAEGER" and sg)):
-						s.gang.kuerze(jetzt)
+						s.brich_ab(jetzt)
 				continue
 			s.naechst_ms = maxi(s.naechst_ms, jetzt)
 		if jetzt < s.naechst_ms: continue
@@ -375,7 +375,9 @@ func _zuegle(s: Streuner, dt: float) -> void:
 	s.stoss_ms = s.stoss_ms + ms if gleich < float(w["toleranz"]) else 0
 	if s.stoss_ms > 0: s.fluss = 0.0
 	if s.gang == null: return
-	if s.stoss_ms >= int(w["warte_auf_ms"]):     # er hält schon so lange, und keiner kommt weg: er geht ein Stück zurück und dann woanders hin
+	# er hält schon so lange, und keiner kommt weg: er geht ein Stück zurück und dann woanders hin; steht hinter ihm der Held oder ein
+	# anderer, wartet er weiter
+	if s.stoss_ms >= int(w["warte_auf_ms"]) and frei(s.gang.dahinter(jetzt), s):
 		s.stoss_ms = 0
 		s.geh_zurueck(jetzt, _ms_kachel(s.gang.kacheln, 420) / float(w["zurueck_tempo"]))
 		s.verweilen_bis = s.gang.ende_ms() + Gang.verweile_ms(zufall)
@@ -527,6 +529,7 @@ func _gast_lage() -> void:
 	for g in gaeste:
 		var l: Leute = _gast_von[g]
 		g.position = l.position
+		if absf(angle_difference(g.gedreht, l.rotation.y)) > 0.002: g.dreht_bis = jetzt + int(Begleiter.werte()["wache_ruhe_ms"])
 		g.gedreht = l.rotation.y
 		g.blick = Gang.RICHTUNGEN[Gang.richtung_nr(g.gedreht)]
 		if l.held_abstand() <= Leute.MONSTER_SIEHT: g.alarm_bis = jetzt + int(Begleiter.werte()["wach_takt_ms"])     # sie sehen mit ihm zum Helden
@@ -645,6 +648,11 @@ func _pfad(s: Streuner) -> void:
 	s.pfad.clear()
 	s.wendet = false
 	var p := Vector2(s.position.x, s.position.z)
+	if jetzt < s.dreht_bis:      # Grimmzahn folgt dem Helden mit dem Blick: seine Leibwache bleibt so lange aus dem ganzen Kreis, den er dabei streift
+		s.pfad.append(p)
+		s.pfad.append(p)
+		s.wendet = true
+		return
 	if s.gang == null and not s.plan.is_empty():
 		s.pfad.append(p)
 		for i in range(1, s.plan.size()): s.pfad.append((Vector2(s.plan[i]) + Vector2(0.5, 0.5)) * Karte.TS)

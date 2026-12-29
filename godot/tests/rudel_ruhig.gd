@@ -193,7 +193,7 @@ func _lauf() -> void:
 			chef_weg = 0.0
 			chef_halt = 0.0
 			var ges := _summe()
-			for saat in range(1, 3):
+			for saat in range(1, 6):      # über mehrere Saaten gemittelt: eine einzelne schwankt um die Hälfte
 				_herde(k, KARTEN[k][0], saat)
 				h.enc = h.enc.duplicate()
 				h.enc["streuner"] = 0

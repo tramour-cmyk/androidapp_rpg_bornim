@@ -104,6 +104,7 @@ var gefolge: Array[Begleiter] = []
 var spur: Array[Vector2] = []     # wo er ging (m), für das Einreihen an Engstellen
 var pfad: Array[Vector2] = []     # wohin er noch geht (m), ab hier: die Begleiter bleiben aus diesem Weg
 var wendet := false               # dreht vor dem Losgehen erst auf der Stelle
+var dreht_bis := 0                # Stellvertreter eines Monsters der Geschichte: so lange gilt es nach einer Drehung noch als drehend
 var plan: Array[Vector2i] = []    # Streifgang, der gleich beginnt: erst machen ihm seine Begleiter Platz
 var plan_ab := 0
 var rueck := false                # geht den Gang rückwärts, den Blick nach vorn: dort steckt einer fest
@@ -201,6 +202,22 @@ func _baue() -> void:
 	figur.rotation.y = 0.0     # die Figur blickt nach +z; gedreht wird dieser Knoten
 	if String(karte.daten.get("art", "")) == "CAVE": Hoehlenlicht.figur_grenze(figur)
 	figur.set_process(true)
+	_atme()
+
+## Der Grundsatz der Leute gilt auch hier (453.1: „jede lebende Figur atmet immer“, kampf/atem.gd wie Gebiet.atem_an): Goblins und Kobolde
+## haben keine eigene Ruhebewegung, im Stehen wirkten sie aus der Entfernung des Spiels wie eingefroren (29.12.). Je Figur eigener Takt,
+## nach dem Gehen tiefer
+const ATMET := ["goblin", "goblin_archer", "goblin_shaman", "kobold"]
+var atem: Node = null
+func _atme() -> void:
+	if not String(figur.fighter.monster["id"]) in ATMET: return
+	var sk := Gebiet.finde(figur, "Skeleton3D") as Skeleton3D
+	if sk == null or sk.find_bone("spine_03") < 0 or sk.find_bone("upperarm_l") < 0: return
+	atem = load("res://kampf/atem.gd").new()
+	atem.name = "Atem"
+	atem.eigen(hash(get_instance_id()))
+	sk.add_child(atem)
+	if sk.has_node("Faustgriff"): sk.move_child(sk.get_node("Faustgriff"), -1)
 
 # Kampfort-Ersatz fuer figur.gd ausserhalb des Kampfs: Groesse wie im Kampf, kein Zittern
 # 1007 (Tom 977): die Uhr blieb bei 0, figur._ruhebewegung wartete ewig, kein Monster der Karte zeigte im Stehen eine Ruhegeste.
@@ -253,6 +270,21 @@ func geh_zurueck(jetzt: int, ms_kachel: float) -> void:
 	rueck = not rueck
 	fluss = 0.0
 
+## der Gang endet: vorwärts weich auf der nächsten Kachel, rückwärts gleich auf der Mitte der eigenen (der Held ist da, er muss herum)
+func brich_ab(jetzt: int) -> void:
+	if gang == null: return
+	if not rueck:
+		gang.kuerze(jetzt)
+		return
+	if gang.kacheln.size() < 2: return      # schon dabei
+	var hier := gang.lage(jetzt)
+	var hin := Vector2(kachel) - hier
+	rueck = hin.length() > 0.01 and hin.dot(Vector2(sin(gedreht), cos(gedreht))) < 0.0
+	gang = Gang.auf_mitte(hier, kachel, jetzt, schritt_ms)
+	gang_i = 0
+	fluss = 1.0
+	blick = Gang.RICHTUNGEN[Gang.richtung_nr(gedreht)]
+
 ## 744: die Kachel nachziehen, auf der es im Gang zählt; ist die übernächste belegt (frei: Callable), endet es auf dieser.
 ## Am Ende steht es auf der letzten Kachel, Blick in Richtung des letzten Schritts.
 func gang_takt(jetzt: int, frei: Callable) -> void:
@@ -288,7 +320,7 @@ func auf(jetzt: int) -> void:
 	plan.clear()
 	verweilen_bis = 0
 	sitzt = false
-	if gang != null: gang.kuerze(jetzt)
+	brich_ab(jetzt)
 
 func _grund() -> String:
 	return "Hocke" if sitzt and figur and figur.anim and figur.anim.has_animation("Hocke") else "Stehen"
@@ -422,6 +454,7 @@ func _zeichne_gang(jetzt: int, dt: float) -> void:
 	rotation.y = gedreht
 	ausruf.visible = jetzt < alarm_bis
 	if figur == null or figur.anim == null: return
+	if atem != null and not vor: atem.anstrengen(1.0)
 	if vor:
 		if tritt_dreht and figur.weg.has("Gehen"):
 			if figur.anim.current_animation != "Gehen": figur._play("Gehen", 0.2)
