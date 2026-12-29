@@ -829,22 +829,13 @@ func planen() -> void:
 
 ## Riesenspinne (Chef 29.12.: „es macht keinen Sinn, nur Netze zu werfen, wenn ich vorstehe, ohne anzugreifen … Weil wenn sie mich nicht
 ## näher ranziehen kann, was bringt das Ganze?“): sie wirft das Netz auf [z] nicht, wenn er sie schon erreicht (weiter zieht es nicht)
-## oder ihr letztes Netz ihn nicht näher brachte, er seitdem noch am selben Punkt steht, sie seitdem nicht gebissen hat (gl.netz_leer: Name
-## und Punkt) und die gerade Bahn zu ihm frei ist (um andere herum kommt sie seitlich an und kann sich am Helden nicht mehr drehen,
-## gemessen 29.12. mit Wolf); dann geht sie heran und beißt. Kam sie nicht näher oder stand
-## sie schon in seiner Reichweite und erreicht ihn doch nicht (gl.heran_fest: beide Punkte), wirft sie, bis einer der beiden anders steht
+## oder ihr letztes Netz ihn nicht näher brachte, er seitdem noch am selben Punkt steht und sie seitdem nicht gebissen hat (gl.netz_leer:
+## Name und Punkt); dann geht sie heran, notfalls um ihn herum (_sucht_herum), und beißt. Kam sie auch so nicht näher (gl.heran_fest:
+## beide Punkte), wirft sie, bis einer der beiden anders steht
 func _netz_lohnt(g: RefCounted, z: RefCounted) -> bool:
 	if not spinne_biss or g.gl.get("heran_fest", []) == [Arena.punkt(m, g), Arena.punkt(m, z)]:
 		return true
-	return ab(z, g) > NAH and (g.gl.get("netz_leer", []) != [String(z.id), Arena.punkt(m, z)] or not _bahn_frei(g, z))
-
-
-## führt der gerade Weg von [g] zu [z] an allen anderen und an den Hindernissen vorbei (Umkreis seiner Form, ebene.gd heranruecken)?
-func _bahn_frei(g: RefCounted, z: RefCounted) -> bool:
-	var e: RefCounted = m._ebene()
-	var f: Variant = e.finde(g.id)
-	var t: Variant = e.finde(z.id)
-	return f != null and t != null and Weg.frei(f.p, t.p, e.umkreis(f), e.sperren(f, [t]), e.waende(false), true, true)
+	return ab(z, g) > NAH and g.gl.get("netz_leer", []) != [String(z.id), Arena.punkt(m, z)]
 
 
 ## Ziel eines Gegners (Chef 08.12., 22:50 „3A“) wie im alten Kampf (Mars.announce): die Arena wählt nach der Denkweise
@@ -1991,18 +1982,110 @@ func _heran(g, f, kerbe: int, frei_: int) -> int:
 	if g.gegriffen_von != "":     # 870.5 Griff: kommt nicht vom Fleck
 		return kerbe
 	var besucht: Array[Vector2] = [Arena.punkt(m, g)]
+	_schaut_an(f, g)
 	while ab(g, f) > NAH and (frei_ > 0 or kerbe > 1):
 		if frei_ > 0:
 			frei_ -= 1
 		else:
 			kerbe -= _i("schritt")
-		if not _gegner_stueck(g, f):
+		if not _geht_herum(g, f) and not _gegner_stueck(g, f):
 			return kerbe
+		_schaut_an(f, g)
 		var neu_p: Vector2 = Arena.punkt(m, g)
 		if besucht.any(func(q: Vector2) -> bool: return neu_p.distance_to(q) < 0.05):
+			if _sucht_herum(g, f):
+				continue
 			return kerbe
 		besucht.append(neu_p)
 	return kerbe
+
+
+## Riesenspinne: ihr Biss reicht nur genau vor ihren Kopf (werte.json reichweite_je_figur 0). Das Bild zeigt den Angegriffenen zu ihr
+## gedreht, die Ebene rechnete mit seinem alten Laufblick: rund um ihn blieb kaum ein Platz, von dem sie trifft (gemessen 29.12.: 0 bis 3
+## von 72 Richtungen), sie stand 1,3 m vor ihm und biss nie. Darum sieht [f] sie auch in der Ebene an; steht sie dafür zu dicht, tritt sie
+## erst an ihren Angriffsplatz zurück
+func _schaut_an(f: RefCounted, g: RefCounted) -> void:
+	if not spinne_biss or String(g.gl.art) != "Riesenspinne" or not m._ebene_an() or _dreht_zu(f, g):
+		return
+	var e: RefCounted = m._ebene()
+	_gehe(g, e.loesen(g, f, e.angriffsplatz(e.finde(g.id), e.finde(f.id), false)))
+	_dreht_zu(f, g)
+
+
+## [f] dreht sich in der Ebene zu [g]; false: es ist kein Platz dafür
+func _dreht_zu(f: RefCounted, g: RefCounted) -> bool:
+	var e: RefCounted = m._ebene()
+	e._faden_schutz.lock()     # das Bild liest die Figuren in seinem Faden neu (ebene.gd nah)
+	var t: Variant = e.finde(f.id)
+	var s: Variant = e.finde(g.id)
+	var ja: bool = t == null or s == null or e.drehen(t, (s.p - t.p).angle(), false, s) >= 0
+	e._faden_schutz.unlock()
+	return ja
+
+
+## Riesenspinne: sie kommt aus ihrer Richtung nicht zum Biss (gemessen 29.12.: ein Fels steht auf dem einzigen Platz). Der auf ihrem Weg
+## nächste andere Platz rund um [f], von dem sie ihn beißen kann (gl.herum: sein Punkt, ihr Platz); false: keiner, oder sie sucht schon
+func _sucht_herum(g: RefCounted, f: RefCounted) -> bool:
+	if not spinne_biss or String(g.gl.art) != "Riesenspinne" or not m._ebene_an():
+		return false
+	var hier := Arena.punkt(m, f)
+	if (g.gl.get("herum", [Vector2.INF]) as Array)[0] == hier:
+		return false
+	var e: RefCounted = m._ebene()
+	var plaetze: Array[Vector2] = []
+	e._faden_schutz.lock()
+	var s: Variant = e.finde(g.id)
+	var t: Variant = e.finde(f.id)
+	if s != null and t != null:
+		var alt := [s.p, s.blick, t.blick]
+		var grad: float = e.SUCHE_GRAD
+		for i in int(360.0 / grad):
+			var d := Vector2.from_angle(deg_to_rad(grad * i))
+			t.blick = d.angle()
+			s.blick = (-d).angle()
+			s.p = t.p + d
+			s.p = t.p + d * e._angriffsplatz_in(s, t, false)
+			if e._trifft_zu(s, t) and e.frei_fuer(s, e.kapsel(s)) and e.im_rand(e.kapsel(s)) and e.frei_fuer(t, e.kapsel(t), [s]):
+				plaetze.append(s.p)
+		s.p = alt[0]
+		s.blick = alt[1]
+		t.blick = alt[2]
+	e._faden_schutz.unlock()
+	var best := Vector2.INF
+	var kurz := INF
+	for q: Vector2 in plaetze:
+		var w := _pfad_weit(g, q)
+		var n: int = e.pfad_schritte(w)
+		if w.size() > 1 and n < kurz:
+			kurz = n
+			best = q
+	g.gl.herum = [hier, best]
+	return best != Vector2.INF
+
+
+## wie ebene.gd pfad, aber so breit, dass [g] ihn mit jedem Blick gehen kann (mit ebene.gd breite eckte sie mit der Vorderkante am Fels an)
+func _pfad_weit(g: RefCounted, hin: Vector2) -> PackedVector2Array:
+	var e: RefCounted = m._ebene()
+	var s: Variant = e.finde(g.id)
+	var w := PackedVector2Array()
+	if s != null:
+		w = Weg.suche(s.p, PackedVector2Array([hin]), maxf(e.umkreis(s), float(s.k["vorn"]) + float(s.k["laenge"]) * 0.5), e.rand, e.sperren(s), e.waende(false))
+		if not w.is_empty():
+			w.insert(0, s.p)
+	return w
+
+
+## Riesenspinne: ein Feld auf dem Weg zu ihrem Platz aus _sucht_herum, solange [f] noch am selben Punkt steht; false: sie sucht keinen,
+## ist da oder kommt nicht weiter
+func _geht_herum(g: RefCounted, f: RefCounted) -> bool:
+	var herum: Array = g.gl.get("herum", [])
+	if herum.is_empty() or herum[0] != Arena.punkt(m, f) or herum[1] == Vector2.INF:
+		return false
+	var e: RefCounted = m._ebene()
+	if e.gehe(g, _pfad_weit(g, herum[1]), int(Arena.w()["kerbe_weg_schritte"])) == 0:
+		g.gl.herum = [herum[0], Vector2.INF]
+		return false
+	return true
 
 
 ## Ein Stück des Wegs von [g] zu [f]; das Stück wird an der Grenze der Schussweite bzw. der Reichweite geteilt, dort antwortet der

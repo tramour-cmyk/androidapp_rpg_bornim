@@ -5,7 +5,10 @@
 #  4. Brachte ihr letztes Netz ihn nicht näher (hier: perfekter Ring), geht sie auf freier Bahn heran und beißt statt wieder zu werfen (Chef
 #     29.12.: „Weil wenn sie mich nicht näher ranziehen kann, was bringt das Ganze?“).
 #  7. Nach dem Fehlwurf ist das Netz nicht für den ganzen Kampf aus: geht der Held weg oder hat sie gebissen, wirft sie aus fern wieder.
-#  5. Hindernis: der Held erreicht sie, sie kommt am Baum aber nicht heran: sie wirft wieder, statt Runde um Runde nichts zu tun.
+#  5. Hindernis: der Held steht am Baum und erreicht sie, sie ihn nicht: sie kommt heran und beißt, kein Netz.
+#  8. Reihe (Nacharbeit 29.12.): der Held wartet an einem zufälligen freien Platz, allein, mit Söldner und jedem Netz ausweichend, in Wald und
+#     Höhle: nie mehr als HOECHSTENS Netze hintereinander, ohne dass sich jemand bewegt, und nie zwei Runden ohne jede Tat. Vorher auf der
+#     Lichtung 4, 5 und 14 von 60: die Ebene kannte rund um den Helden keinen Platz für ihren Biss (kerbe.gd _schaut_an, _sucht_herum).
 #  6. Söldner als Ziel: dasselbe wie 1. gegen den Gefährten.
 #  3. Ganzer Kampf, der Held wartet in Wehr: keine Ansage „Netz“, solange er sie erreicht, und sie beißt in jedem Lauf.
 # Gegenprobe: SPINNE_BISS_GEGENPROBE=1 stellt die Bedingung ab (kerbe.gd spinne_biss), der Test muss rot sein.
@@ -21,6 +24,11 @@ const LEBEN := 500                          # der Held überlebt jede Lage
 const NAH_HELD := Vector2(0.994, 0.117)     # gemessener Haltepunkt des Netzes (ergebnisse/spinne_netz/bericht.md), Abstand 2,11 m
 const AM_BAUM := [Vector2(-5.855, -2.41), Vector2(-3.805, -2.41)]     # Held und Spinne neben dem Stamm der Lichtung, beide Plätze frei (ergebnisse/spinne_biss/hindernis.gd)
 const RUNDEN := 14
+const HOECHSTENS := 2                       # so viele Netze ohne Bewegung (Bello 29.12.)
+## [Ort, Fall, von, bis]: Fall „allein“, „soeldner“, „ausweichen“ (der Ring hält jedes Netz ab), Keime von bis bis (ausschließlich)
+const REIHE := [["wald:lichtung", "allein", 0, 60], ["wald:lichtung", "soeldner", 0, 60], ["wald:lichtung", "ausweichen", 0, 60],
+		["wald:felsen", "ausweichen", 36, 37], ["hoehle:eingang", "allein", 0, 40], ["hoehle:gang", "allein", 0, 40],
+		["hoehle:halle", "allein", 0, 40], ["hoehle:lager", "allein", 0, 40]]
 
 var gut := 0
 var fehler := 0
@@ -42,7 +50,7 @@ static func _ring(_t: Variant, _i: Variant) -> String:
 	return Mars.NONE
 
 
-func _baue(keim: int, mit_soeldner := false) -> Mars:
+func _baue(keim: int, mit_soeldner := false, ort := "wald:lichtung", ring := _ring) -> Mars:
 	var tab: Dictionary = Tabellen.lade()
 	var skills := {}
 	for s in tab.skills:
@@ -60,9 +68,9 @@ func _baue(keim: int, mit_soeldner := false) -> Mars:
 		gruppe.append(Mars.hero_fighter("merc", "PARTY", Vector2i(Mars.FRONT, 1), blatt.duplicate(true), LEBEN, null, skills))
 	var m := Mars.new(gruppe, Aufruf.gegner("SPINNE", monsters, dice), tab, dice, Wuerfel.new(keim + 999), 0, false, "NORMAL")
 	m.kerbe = true
-	m.kampfort = "wald:lichtung"
+	m.kampfort = ort
 	m.arena_an = true
-	m.start(_ring)
+	m.start(ring)
 	held.max_hp = LEBEN     # erst nach dem Beginn: start() setzt das Leben nach dem Regelwerk
 	held.hp = LEBEN
 	return m
@@ -165,7 +173,7 @@ func _hindernis() -> void:
 		var art := String(sp.gl.plan.art)
 		var wurf: bool = m.act(_warten(), _ring).any(func(e: Dictionary) -> bool: return e.actor == "spider" and e.roll != null)
 		folge += ("N" if art == "netz" else "B") if wurf else "0"
-	ok("am Baum untätig", not "00" in folge, "Runden %s (0 nichts, N Netz, B Biss)" % folge)
+	ok("am Baum", "B" in folge and not "N" in folge and not "00" in folge, "Runden %s (0 nichts, N Netz, B Biss)" % folge)
 
 
 func _soeldner() -> void:
@@ -186,6 +194,51 @@ func _soeldner() -> void:
 	ok("Söldner gebissen", art != "netz" and bisse > 0, "Ansage %s, %d Bisse in %d Zügen" % [art, bisse, runden])
 
 
+## ein zufälliger freier Platz für den Helden, von dem ein Weg hinausführt
+func _platz(m: Mars, keim: int) -> Vector2:
+	var e: RefCounted = m._ebene()
+	var f: Variant = e.finde("hero")
+	var kasten := Rect2(e.rand[0], Vector2.ZERO)
+	for q: Vector2 in e.rand:
+		kasten = kasten.expand(q)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77 + keim
+	for i in 400:
+		var q := kasten.position + Vector2(rng.randf() * kasten.size.x, rng.randf() * kasten.size.y)
+		if e.stellung_frei(f, q, f.blick) and e._angebunden(f, q):
+			return q
+	return f.p
+
+
+func _reihe() -> void:
+	for r: Array in REIHE:
+		var mit: bool = r[1] == "soeldner"
+		var ring := func(_t: Variant, _i: Variant) -> String: return Mars.PERFECT if r[1] == "ausweichen" else Mars.NONE
+		var schlecht := PackedStringArray()
+		var bisse := 0
+		for keim in range(int(r[2]), int(r[3])):
+			var m := _baue(1000 + keim, mit, r[0], ring)
+			m.arena_punkte["hero"] = _platz(m, keim)
+			m.gk.planen()
+			var wer: Array = [m.by_id("hero"), _spinne(m)] + ([m.by_id("merc")] if mit else [])
+			var folge := ""
+			while folge.length() < RUNDEN and m.outcome == "ONGOING":
+				var art := String(_spinne(m).gl.plan.get("art", ""))
+				var vor := wer.map(func(x: Mars.Fighter) -> Vector2: return Arena.punkt(m, x))
+				var evs: Array = m.act(_warten(), ring)
+				if mit:
+					evs += m.act(_warten(), ring)
+				var bewegt := false
+				for i in wer.size():
+					bewegt = bewegt or Arena.punkt(m, wer[i]).distance_to(vor[i]) > Arena.GLEICH
+				var wurf := evs.any(func(e: Dictionary) -> bool: return e.actor == "spider" and e.roll != null)
+				folge += "g" if bewegt else ("0" if not wurf else ("N" if art == "netz" else "B"))
+				bisse += 1 if wurf and art != "netz" else 0
+			if "N".repeat(HOECHSTENS + 1) in folge or "00" in folge:
+				schlecht.append("%d:%s" % [keim, folge])
+		ok("Reihe %s %s" % [r[0], r[1]], schlecht.is_empty() and bisse > 0, "%d von %d Kämpfen schlecht, %d Bisse %s" % [schlecht.size(), int(r[3]) - int(r[2]), bisse, " ".join(schlecht)])
+
+
 func _lauf() -> void:
 	Kerbe.spinne_biss = OS.get_environment("SPINNE_BISS_GEGENPROBE") != "1"
 	_lagen()
@@ -194,5 +247,6 @@ func _lauf() -> void:
 	_netz_wieder()
 	_hindernis()
 	_soeldner()
+	_reihe()
 	print("SPINNEBISS %d gut, %d falsch" % [gut, fehler])
 	quit(1 if fehler > 0 else 0)

@@ -89,7 +89,7 @@ Schadensarten Schnitt, Stich, Wucht, Feuer, Gift, Säure, Licht (Weihwasser, Gle
 | Zombie | beide Wälder (Nacht), Höhle | 2 | 44 | 0 | 3 | 10 | 2 | 0 |
 | Riesenfledermaus | beide Wälder (Nacht), Höhle | 3 | 46 | 1 | 5 | 20 | 17 | 40 |
 | Goblin-Schamane | Tiefer Wald, Höhle | 3 | 29 | 1 | 4 | 15 | 15 | 50 |
-| Riesenspinne | Tiefer Wald, Höhle | 4 | 43 | 2 | 5 (Vorschlag 29.12., Abnahme offen; bisher 7) | 25 | 24 | 40 |
+| Riesenspinne | Tiefer Wald, Höhle | 4 | 43 | 2 | 7 | 25 | 24 | 40 |
 | Ghul | Tiefer Wald (Nacht), Höhle | 4 | 37 | 1 | 6 | 25 | 20 | 40 |
 | Ockerschleim | Höhle | 5 | 44 | 0 | 5 | 30 | 17 | 10 |
 | Krogg (Boss) | Höhle | 4 | 55 | 2 | 7 | 20 | 28 | 60 |
