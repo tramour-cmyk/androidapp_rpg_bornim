@@ -331,7 +331,7 @@ func _weg_ans_feuer(s: Streuner, z: Dictionary, h: Vector2i) -> Array[Vector2i]:
 	var schritte := {s.kachel: 0}
 	var ziel := s.kachel
 	var best := 1 << 30
-	var hoechstens := int(BrsHeld.welt()["verfolgen"]["ans_feuer_ms"]) / _jagd_ms(s)
+	var hoechstens := int(BrsHeld.welt()["verfolgen"]["ans_feuer_ms"]) / int(_jagd_ms(s) * Streuner.PACE)
 	var rand_ := int(z["radius"]) + int(BrsHeld.welt()["verfolgen"]["rand_felder"])     # nicht Nase an Nase mit dem Helden am Rand
 	if absi(s.kachel.x - int(z["x"])) + absi(s.kachel.y - int(z["y"])) <= rand_: return []
 	while not reihe.is_empty():
