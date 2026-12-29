@@ -26,6 +26,7 @@ func sichtbar(m: Node3D, n: String) -> bool: return (m.get_node(n) as MeshInstan
 
 func _init() -> void:
 	Beute.plaetze_aus_probe = []   # prüft den Umhang, der in den Daten bleibt (Umhang ruht, Chef 14.12., 20:24): alle Plätze an
+	Umhang.aus_probe = true   # 552 (Chef 19.12.): der Held trägt jetzt den Rücken-Umhang (umhang.gd, geprüft in umhang_552); hier bleibt der alte Weg geprüft, der für Körper ohne Rücken-Umhang weiter gilt
 	var alt := HeldFigur.info
 	HeldFigur.info = {"trachten": {"T_M": {"geschlecht": "M", "eigen": ["leather"],
 			"teile": {"CLOAK": ["Umhang"], "CHEST": ["Brust"]}, "leib": {"Leib_BRUST": ["CHEST"]}}},
