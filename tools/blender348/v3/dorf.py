@@ -1602,19 +1602,21 @@ def kit_wahl(c, r):
     if x < tot + 0.12 and not dach_davor(c, r): return 'Pine_5'
     return None
 # 1720: jede Flaeche eines Baums kennt dessen Standort und Hoehe (zweite UV „Baum“, toon.gdshader), damit er vor dem Helden als Ganzes weicht
-BAUM_FUSS = [None]
+# (Fuss: Mitte der untersten Rindenpunkte; die Baeume des Bausatzes stehen bis 0,5 m neben der Mitte ihres Modells)
 def je_baum(fn):
     def bau(*a, **kw):
-        n0 = len(DORF.F); BAUM_FUSS[0] = None
-        fn(*a, **kw)
-        if BAUM_FUSS[0] is not None:
-            hoch = max((DORF.V[k][2] for f in DORF.F[n0:] for k in f), default=0.0)
-            for i in range(n0, len(DORF.F)): DORF.B[i] = (BAUM_FUSS[0].x, BAUM_FUSS[0].y, hoch)
+        n0 = len(DORF.F); fn(*a, **kw)
+        rinde = [DORF.V[k] for i in range(n0, len(DORF.F)) if DORF.M[i].startswith('rinde') for k in DORF.F[i]]
+        if not rinde: return
+        tief = min(v[2] for v in rinde); fuss = [v for v in rinde if v[2] <= tief + 5]
+        b = [(min(v[k] for v in fuss) + max(v[k] for v in fuss)) / 2 for k in (0, 1)]
+        b.append(max(DORF.V[k][2] for f in DORF.F[n0:] for k in f))
+        for i in range(n0, len(DORF.F)): DORF.B[i] = b
     return bau
 STAMM = {}                                                      # 348.6 Dinge: Stamm je Baumkachel (Felsen daneben, nicht darin)
 @je_baum
 def tree(c, r):
-    p = trocken(tile_c(c, r) + Vector((rnd.uniform(-20, 20), rnd.uniform(-20, 20), 0)), rad=1.0); STAMM[(c, r)] = p; BAUM_FUSS[0] = p   # Runde 10b/c: Stamm vor dem Wasser las sich als darin (0,6 reichte nicht)
+    p = trocken(tile_c(c, r) + Vector((rnd.uniform(-20, 20), rnd.uniform(-20, 20), 0)), rad=1.0); STAMM[(c, r)] = p   # Runde 10b/c: Stamm vor dem Wasser las sich als darin (0,6 reichte nicht)
     kit = kit_wahl(c, r)
     if kit:
         n0 = len(DORF.F); kit_baum(kit, p, h1(c, r, 833) * 6.283); print('BAUM831', kit, c, r, len(DORF.F) - n0, 'Flaechen'); return
@@ -1919,7 +1921,6 @@ def outer_tree(c, r, at=None, gen=None):
             weg_v = sum(weg_nah, Vector((0, 0, 0)))
             zufall = (weg_v.normalized() * 0.3 * TS if weg_v.length > 1 else Vector((0, 0, 0))) + zufall * 0.3
     p = trocken((at if at is not None else tile_c(c, r)) + zufall, rad=1.0)
-    BAUM_FUSS[0] = p
     if at is None: STAMM[(c, r)] = p
     k0 = 13 if at is not None else 0
     g = (0.82, 1.0, 1.15)[int(h1(c, r, 3 + k0) * 3)] * (0.85 if weg_nah else 1.0)
@@ -1962,7 +1963,6 @@ def young(c, r, k):
     """junge Fichte wie MapFlora.spruce(young): etwas groesser als ein Mensch, im Sueden der Kachel"""
     p = trocken(tile_c(c, r) + Vector(((h1(c, r, 18 + k) - 0.5) * TS * 0.6, -TS * (h1(c, r, 20 + k) * 0.3 - 0.05), 0)), rad=0.8)
     if fuss_verdeckt(p): return
-    BAUM_FUSS[0] = p
     RAND_NIEDRIG.add((c, r))
     hh = 190 + 50 * h1(c, r, 6 + k)
     spruce(DORF, p, hh / 3.5, c * 53 + r * 5 + k, tiers=4)
@@ -2594,21 +2594,25 @@ def material(name):
             rd = nt.nodes.new('ShaderNodeMath'); rd.operation = 'ROUND'
             nt.links.new(tn.outputs['Alpha'], rd.inputs[0]); nt.links.new(rd.outputs[0], bsdf.inputs['Alpha'])
     return m
-BAUM_NULL, BAUM_TEIL = 500.0, 1000.0   # wie toon.gdshader
+BAUM_NULL, BAUM_TEIL, BAUM_RASTER = 32.0, 128.0, 8.0   # wie toon.gdshader
+def baum_uv(b):
+    x, z = (BAUM_NULL + round(w * 0.01 * BAUM_RASTER) / BAUM_RASTER for w in (b[0], -b[1]))
+    assert 0 < x < BAUM_TEIL and 0 < z < BAUM_TEIL, ('Baum ausserhalb der Kennung', b)
+    return BAUM_TEIL * math.ceil(b[2] * 0.02) + x, 1.0 - z
 def build(P, name, laut=True):
     me = bpy.data.meshes.new(name); me.from_pydata([tuple(v * 0.01) for v in P.V], [], P.F)   # Modellregel 1: Ausgabe in Metern
     names = sorted(set(P.M)); idx = {n: k for k, n in enumerate(names)}
     for n in names: me.materials.append(material(n))
     ca = me.color_attributes.new('albedo', 'FLOAT_COLOR', 'CORNER'); uv = me.uv_layers.new(name='UVMap')
-    # 1720: Standort in Metern wie in Godot (x, z), je plus BAUM_NULL; vor dem Komma von x / BAUM_TEIL die Hoehe in Dezimetern, 0 = kein
-    # Baum; glTF schreibt 1 - v
+    # 1720: Standort in Metern wie in Godot (x, z), je plus BAUM_NULL und auf 1 / BAUM_RASTER gerundet; u dazu BAUM_TEIL mal die Hoehe in
+    # halben Metern; (0, 0) = kein Baum; glTF schreibt 1 - v. Zahlen klein: gebiet.gd lade_glb legt UV je Flaeche in 16 Bit ab (Stufe 0,06 m)
     fuss = me.uv_layers.new(name='Baum') if P.B else None
     if fuss:
         me.uv_layers.active_index = 0; aus = [0.0, 1.0] * len(me.loops)
         for k, poly in enumerate(me.polygons):
             b = P.B.get(k)
             if b:
-                for li in poly.loop_indices: aus[2 * li] = BAUM_TEIL * math.ceil(b[2] * 0.1) + BAUM_NULL + b[0] * 0.01; aus[2 * li + 1] = 1.0 - (BAUM_NULL - b[1] * 0.01)
+                for li in poly.loop_indices: aus[2 * li:2 * li + 2] = baum_uv(b)
         fuss.data.foreach_set('uv', aus)
         uv = me.uv_layers['UVMap']
     for k, poly in enumerate(me.polygons):

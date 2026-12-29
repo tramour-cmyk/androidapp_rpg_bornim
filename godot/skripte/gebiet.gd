@@ -635,12 +635,23 @@ func durchsicht(m: ShaderMaterial, mark := 0) -> void:
 		laub.append(x)
 		x = x.next_pass as ShaderMaterial
 
-# 1720: ein Baum, der dem Helden weicht, liegt nicht mehr unter dem Nebel; er liest dessen Karte und bleibt so dunkel, bis er weg ist
-func vorn_nebel(t: Texture2D, mass: Vector4) -> void:
-	for m in laub:
-		if m.get_shader_parameter("vorn") == null: continue
-		m.set_shader_parameter("vorn_nebel", t)
-		m.set_shader_parameter("vorn_nebel_m", mass)
+# 1720: der Übergang zwischen Baum und frei ist beim Gehen und Drehen weich; steht der Held, wird er in „ruhe“ Sekunden scharf, damit
+# kein Baum halb durchsichtig stehen bleibt (toon.gdshader vorn_scharf)
+var vorn_scharf := 0.0
+var _vorn_lage := []
+func vorn_ruhe(held_pos: Vector3, zur: Vector3, dt: float) -> void:
+	var v := vordergrund(karte.id)
+	if v.is_empty(): return
+	var steht: bool = not _vorn_lage.is_empty() and held_pos.is_equal_approx(_vorn_lage[0]) and zur.is_equal_approx(_vorn_lage[1])
+	_vorn_lage = [held_pos, zur]
+	var alt := vorn_scharf
+	vorn_scharf = clampf(vorn_scharf + (-dt if steht else dt) / float(v["ruhe"]), float(v["scharf"]), 1.0)
+	# auch die deckenden Zwillinge: der Baum weicht in jeder Zelle, ohne sie auf die Durchsicht mit ihren drei Durchgängen umzustellen.
+	# Der freie Boden gilt um den Helden, nicht um den Gesprächspartner
+	for m in zwilling.values(): m.set_shader_parameter("cut_pos", held_pos + Vector3(0, 0.9, 0))
+	if vorn_scharf == alt: return
+	for m in laub: m.set_shader_parameter("vorn_scharf", vorn_scharf)
+	for m in zwilling.values(): m.set_shader_parameter("vorn_scharf", vorn_scharf)
 
 # Cäsar 10.12. (Chef 10.12., 11:03: Knopf zum Sprechen da, Morwen nicht zu sehen; Kamera gedreht, Laub oder Huette davor): die Person
 # in Sprechweite (spiel.gd person_nah) bekommt dieselbe Durchsicht wie der Held, Laub und Haus als Ganzes
@@ -651,6 +662,8 @@ func nah(_an: bool, held_pos: Vector3, wer: Node3D = null) -> void:
 		m.set_shader_parameter("cut_pos", held_pos + Vector3(0, 0.9, 0))
 		m.set_shader_parameter("cut2_on", 1.0 if wer else 0.0)
 		if wer: m.set_shader_parameter("cut_pos2", wer.global_position + Vector3(0, 0.9, 0))
+	var cam := kamera if kamera else get_viewport().get_camera_3d()
+	if cam: vorn_ruhe(held_pos, cam.global_basis.z, get_process_delta_time())
 	zellen_nah(held_pos, wer.global_position if wer else held_pos)
 
 # 1484a: Name ohne Zelle („Dorf_Netz_Z3_-2“ -> „Dorf_Netz“), sonst leer
@@ -697,20 +710,6 @@ func zelle_setzen(z: Dictionary, an: bool) -> void:
 # 1484a: Durchsicht in den Zellen, die das Loch beruehren koennen: Strecke vom Helden (1,2 m dahinter) zur Kamera bis 25 m ueber ihm,
 # Zelle um den Lochrand (toon.gdshader deck: 2 × cut_weit quer) und 0,5 m Spiel erweitert
 const ZELL_RAND := 2.0 * 1.3 + 0.5
-# 1720: kann in dieser Zelle ein Baum dem Helden weichen (toon.gdshader v_vorn, frei)? Kiste nach quer und zur Kamera hin zerlegt: Mitte
-# und halbe Ausdehnung; ein Baum verdeckt längs der Sehachse Boden bis Höhe mal „steil“ hinter sich
-const BAUM_MEHR := 4.0   # so viel höher als die Zelle kann ein Baum sein, von dem nur der Fuß in ihr liegt (Zellen teilen nur im Grundriss)
-static func zelle_vorn(box: AABB, fuss: Vector3, zur: Vector3, v: Dictionary) -> bool:
-	var hin := Vector2(zur.x, zur.z).normalized()
-	var m := box.get_center() - fuss
-	var h := box.size * 0.5 + Vector3(1, 0, 1) * float(v["ast"])   # der Stamm kann neben der Zelle stehen
-	var weit: float = float(v["umkreis"]) + float(v["weich"]) + float(v["krone"])
-	if absf(m.z * hin.x - m.x * hin.y) - absf(hin.y) * h.x - absf(hin.x) * h.z > weit: return false
-	var vor := m.x * hin.x + m.z * hin.y
-	var tief := absf(hin.x) * h.x + absf(hin.y) * h.z
-	if vor + tief < float(v["ab"][0]): return false
-	return vor - tief - (m.y + h.y + BAUM_MEHR) * Vector2(zur.x, zur.z).length() / zur.y <= weit
-
 func zellen_nah(held_pos: Vector3, wer_pos := held_pos) -> void:
 	if zellen.is_empty(): return
 	var cam := kamera if kamera else get_viewport().get_camera_3d()
@@ -720,11 +719,9 @@ func zellen_nah(held_pos: Vector3, wer_pos := held_pos) -> void:
 	for p in [held_pos, wer_pos]:
 		var mitte: Vector3 = p + Vector3(0, 0.9, 0)
 		strecken.append([mitte - zur * 1.2, mitte + zur * (25.0 / maxf(zur.y, 0.2))])
-	var v := vordergrund(karte.id)
 	for z in zellen:
 		var box := (z["box"] as AABB).grow(ZELL_RAND)
-		zelle_setzen(z, box.intersects_segment(strecken[0][0], strecken[0][1]) != null or box.intersects_segment(strecken[1][0], strecken[1][1]) != null
-			or (not v.is_empty() and zelle_vorn(z["box"], held_pos, zur, v)))
+		zelle_setzen(z, box.intersects_segment(strecken[0][0], strecken[0][1]) != null or box.intersects_segment(strecken[1][0], strecken[1][1]) != null)
 
 # ---------------------------------------------------------------- Durchsicht als Ganzes (DESIGN-STIL „Karte und Raeume“, alt WorldScreen.hides)
 # Haus, Stand, Brunnen, Laterne, Schild: verdeckt das Ding den Oberkoerper des Helden (Strahlen von Huefte bis Kopf zur Kamera),

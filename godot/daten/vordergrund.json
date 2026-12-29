@@ -1,9 +1,10 @@
 {
- "_": "1720: Bäume zwischen Kamera und Held, die den Boden im Umkreis verdecken, weichen (toon.gdshader vorn, gebiet.gd durchsicht). Haus, Brunnen und Marktstand bleiben stehen. Längen in Metern: umkreis = so weit um den Helden ist der Boden frei, weich = Übergang dahinter, ab = Stamm so weit vor dem Helden (Beginn, ganz), krone = Halbmesser der Krone, ast = weitester Ast",
+ "_": "1720: Bäume zwischen Kamera und Held, die den Boden im Umkreis verdecken, weichen (toon.gdshader vorn, gebiet.gd durchsicht). Haus, Brunnen und Marktstand bleiben stehen. Längen in Metern: umkreis = so weit um den Helden ist der Boden frei, weich = Übergang dahinter, ab = Stamm so weit vor dem Helden (Beginn, ganz), krone = Halbmesser der Krone, ruhe = Sekunden, in denen der Übergang im Stand scharf wird, scharf = Rest davon",
  "karten": ["village", "forest", "deep_forest"],
  "umkreis": 3.0,
  "weich": 1.5,
  "ab": [0.5, 1.5],
  "krone": 1.4,
- "ast": 2.1
+ "ruhe": 0.4,
+ "scharf": 0.001
 }

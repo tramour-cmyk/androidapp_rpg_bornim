@@ -2,17 +2,21 @@ extends SceneTree
 # 1720 (Chef 18.11., 23:14: „Vordergrund deckt bis zur halben Bildfläche schwarz ab“; 03.12., 06:13: „Lösung 3 m bleibt“): im Wald gibt
 # ein Baum vor dem Helden, der den Boden um ihn verdeckt, als Ganzes frei (toon.gdshader „vorn“, Standort und Höhe je Baum in UV2 aus
 # dorf.py je_baum, Zahlen daten/vordergrund.json). Geprüft ohne Bild:
-# (1) nur die Karten der Datei bekommen die Werte, und dort nur das Laub: Haus, Brunnen und Stand (Gruppen) bleiben stehen; (2) an jeder Stelle und Drehung trägt jede Zelle,
-# von der der Shader etwas ausblenden würde, ihre Durchsicht: eine vergessene Zelle bliebe als schwarzes Stück stehen; (3) weit weg
-# bleiben Zellen deckend (Zeichenzeit); (4) die Bäume kennen ihren Standort, und was den Boden im Umkreis verdeckt, ist ganz weg, nicht
-# halb. Braucht godot/daten wie im Bau. Massgeblich ist die Zeile VORDERGRUND1720.
+# (1) nur die Karten der Datei bekommen die Werte, und dort nur das Laub: Haus, Brunnen und Stand (Gruppen) bleiben stehen; (2) an jeder Stelle und Drehung kennen die
+# Stoffe jeder Zelle, in der ein Baum weicht, den Helden: eine vergessene Zelle bliebe als schwarzes Stück stehen; (3) weit weg
+# bleiben Zellen bei einem Durchgang (Zeichenzeit); (4) die Bäume kennen ihren Standort, und was den Boden im Umkreis verdeckt, ist ganz weg, nicht
+# halb; (5) der Standort stimmt nach dem Laden (lade_glb verdichtet UV) mit dem Fuß des Stamms überein, und Stamm und Krone lesen denselben;
+# (6) steht der Held, ist jeder Baum ganz da oder ganz weg, geht er, ist der Übergang wieder weich. Braucht godot/daten wie im Bau. Massgeblich ist die Zeile VORDERGRUND1720.
 
 const JEDE := 11       # jede elfte begehbare Kachel
 const BETROFFEN := 5   # mindestens an jeder fünften Stelle steht Laub davor, sonst prüft der Test nichts
 const GANZ := 0.98     # so viel der verdeckenden Punkte gehört zu Bäumen, die ganz weg sind (einzelne Äste ragen über „krone“ hinaus)
 const BAEUME := 20     # so viele Bäume hat jede Karte der Datei mindestens
-const BAUM_NULL := 500.0
-const BAUM_TEIL := 1000.0
+const BAUM_NULL := 32.0     # wie toon.gdshader und dorf.py
+const BAUM_TEIL := 128.0
+const BAUM_RASTER := 8.0
+const DANEBEN := 0.2   # so weit (m) liegt der Standort höchstens neben der Mitte der untersten Rindenpunkte
+const UNTEN := 0.05    # so hoch (m) über dem tiefsten zählt ein Rindenpunkt zum Fuß
 var fehler := 0
 
 func pruefe(ok: bool, was: String) -> void:
@@ -44,31 +48,47 @@ func _lauf() -> void:
 				for e in g.gruppen[key]["mats"]:
 					if e["m"] not in g.laub and e["m"].get_shader_parameter("vorn") != null: haus += 1
 			pruefe(haus == 0, "%s: kein Haus, Brunnen oder Stand wird ausgeblendet (%d)" % [ort[0], haus])
-			if soll: _zellen(spiel, g, d, ort[0])
+			if soll:
+				_ruhe(g, d, ort[0])
+				_zellen(spiel, g, d, ort[0])
 	print("VORDERGRUND1720 %d Fehler" % fehler)
 	quit(1 if fehler else 0)
 
 func _zellen(spiel, g: Gebiet, d: Dictionary, id: String) -> void:
 	var ecken := []   # je Zelle: Standort (x, Höhe, z) je Baum -> Ecken in der Welt
-	var baeume := {}
+	var rinde := {}   # Standort -> Rindenpunkte, über alle Zellen (der Stamm kann in der Nachbarzelle liegen)
+	var krone := {}
+	var fremd := 0
 	for z in g.zellen:
 		var mi: MeshInstance3D = z["mi"]
 		var je := {}
 		for i in mi.mesh.get_surface_count():
-			if z["durch"][i] not in g.laub: continue
 			var f := mi.mesh.surface_get_arrays(i)
 			if f[Mesh.ARRAY_TEX_UV2] == null: continue
 			var p: PackedVector3Array = mi.global_transform * (f[Mesh.ARRAY_VERTEX] as PackedVector3Array)
 			var u: PackedVector2Array = f[Mesh.ARRAY_TEX_UV2]
+			var ist_rinde := mi.mesh.surface_get_material(i).resource_name.begins_with("rinde")
 			for k in p.size():
 				if u[k].x <= 0.0: continue
-				if u[k] not in je: je[u[k]] = PackedVector3Array()
-				je[u[k]].append(p[k])
-		var fertig := {}
-		for u in je: fertig[Vector3(fmod(u.x, BAUM_TEIL) - BAUM_NULL, floorf(u.x / BAUM_TEIL) * 0.1, u.y - BAUM_NULL)] = je[u]
-		baeume.merge(fertig)
-		ecken.append(fertig)
-	pruefe(baeume.size() >= BAEUME, "%s: %d Bäume kennen ihren Standort" % [id, baeume.size()])
+				if z["durch"][i] not in g.laub:
+					fremd += 1
+					continue
+				var w := (u[k] * BAUM_RASTER).round() / BAUM_RASTER
+				var b := Vector3(fmod(w.x, BAUM_TEIL) - BAUM_NULL, floorf(w.x / BAUM_TEIL) * 0.5, w.y - BAUM_NULL)
+				if b not in je: je[b] = PackedVector3Array()
+				je[b].append(p[k])
+				var art: Dictionary = rinde if ist_rinde else krone
+				if b not in art: art[b] = PackedVector3Array()
+				art[b].append(p[k])
+		ecken.append(je)
+	var ohne := 0
+	for b in krone: ohne += 0 if b in rinde else 1
+	var weit := 0.0
+	for b in rinde: weit = maxf(weit, _daneben(b, rinde[b]))
+	pruefe(rinde.size() >= BAEUME and krone.size() >= BAEUME, "%s: %d Bäume kennen ihren Standort, %d mit Krone" % [id, rinde.size(), krone.size()])
+	pruefe(ohne == 0, "%s: %d Kronen lesen einen anderen Standort als ihr Stamm" % [id, ohne])
+	pruefe(weit <= DANEBEN, "%s: Standort höchstens %.2f m neben dem Fuß des Stamms" % [id, weit])
+	pruefe(fremd == 0, "%s: %d Punkte eines Baums tragen keinen Laubstoff und blieben stehen" % [id, fremd])
 	var punkte := 0
 	var ganz := 0
 	var stellen := 0
@@ -85,7 +105,7 @@ func _zellen(spiel, g: Gebiet, d: Dictionary, id: String) -> void:
 			spiel.kamera.rotation_degrees = Vector3(spiel.kamera.neigung, spiel.kamera.NORD + 45.0 * (stellen % 8), 0)
 			spiel.kamera.force_update_transform()
 			var zur: Vector3 = spiel.kamera.global_basis.z
-			g.zellen_nah(fuss)
+			g.nah(true, fuss)
 			stellen += 1
 			for i in ecken.size():
 				if not g.zellen[i]["nah"]: deckend += 1
@@ -100,8 +120,8 @@ func _zellen(spiel, g: Gebiet, d: Dictionary, id: String) -> void:
 						if w > 0.999: ganz += k
 				if not frei: continue
 				betroffen += 1
-				if not g.zellen[i]["nah"]: vergessen += 1
-	pruefe(betroffen > stellen / BETROFFEN and vergessen == 0, "%s: %d Stellen, %d Zellen mit freiem Vordergrund, davon ohne Durchsicht %d" % [id, stellen, betroffen, vergessen])
+				if not _weichen(g.zellen[i], g, fuss, d): vergessen += 1
+	pruefe(betroffen > stellen / BETROFFEN and vergessen == 0, "%s: %d Stellen, %d Zellen mit freiem Vordergrund, davon mit Bäumen, die stehen bleiben, %d" % [id, stellen, betroffen, vergessen])
 	pruefe(deckend * 2 > stellen * ecken.size(), "%s: %d von %d Zellen bleiben deckend" % [id, deckend, stellen * ecken.size()])
 	pruefe(ganz >= GANZ * punkte and punkte > 0, "%s: %d von %d Punkten vor dem Boden im Umkreis sind ganz weg" % [id, ganz, punkte])
 
@@ -109,6 +129,38 @@ func _zellen(spiel, g: Gebiet, d: Dictionary, id: String) -> void:
 const FERN := 16.0
 func _nahe(box: AABB, fuss: Vector3) -> bool:
 	return box.grow(FERN).has_point(fuss)
+
+# die Baumstoffe, die die Zelle gerade trägt (Durchsicht oder deckender Zwilling), kennen Umkreis und Standort des Helden
+func _weichen(z: Dictionary, g: Gebiet, fuss: Vector3, d: Dictionary) -> bool:
+	for i in z["durch"].size():
+		if z["durch"][i] not in g.laub: continue
+		var m: ShaderMaterial = z["mi"].get_surface_override_material(i)
+		var pos = m.get_shader_parameter("cut_pos")
+		if m.get_shader_parameter("vorn") != Vector2(d["umkreis"], d["weich"]) or pos == null or not Vector2(pos.x, pos.z).is_equal_approx(Vector2(fuss.x, fuss.z)): return false
+	return true
+
+# so weit liegt der Standort neben der Mitte der untersten Rindenpunkte
+func _daneben(b: Vector3, p: PackedVector3Array) -> float:
+	var tief := INF
+	for e in p: tief = minf(tief, e.y)
+	var lo := Vector2(INF, INF)
+	var hi := -lo
+	for e in p:
+		if e.y > tief + UNTEN: continue
+		lo = lo.min(Vector2(e.x, e.z))
+		hi = hi.max(Vector2(e.x, e.z))
+	return ((lo + hi) * 0.5).distance_to(Vector2(b.x, b.z))
+
+# (6) vorn_scharf an den Stoffen: im Stand nach „ruhe“ Sekunden scharf, beim Gehen und Drehen wieder weich
+func _ruhe(g: Gebiet, d: Dictionary, id: String) -> void:
+	var fuss := Vector3(5, 0, 5)
+	var zur := Vector3(1, 1, 1).normalized()
+	var schritt: float = float(d["ruhe"]) / 8.0
+	var werte := []
+	for lage in [[Vector3(1, 0, 0), 0.0], [Vector3.ZERO, 0.0], [Vector3.ZERO, 0.1]]:   # gehen, stehen, nur drehen
+		for i in 10: g.vorn_ruhe(fuss + lage[0] * i, zur.rotated(Vector3.UP, lage[1] * i), schritt)
+		for liste in [g.laub, g.zwilling.values()]: werte.append(float(liste[0].get_shader_parameter("vorn_scharf")))
+	pruefe(werte.slice(0, 2) == [1.0, 1.0] and maxf(werte[2], werte[3]) < 0.01 and werte.slice(4) == [1.0, 1.0], "%s: Übergang beim Gehen %.3f, im Stand %.3f, beim Drehen %.3f" % [id, werte[0], werte[2], werte[4]])
 
 # so weit steht der Stamm vor dem Helden
 func _vor(b: Vector3, fuss: Vector3, zur: Vector3) -> float:

@@ -18,9 +18,8 @@ uniform float cut_ab = 0.0;        // Rinde: erst ab dieser Hoehe (Stamm in der 
 uniform vec2 vorn = vec2(0.0);         // Umkreis (0 aus), weicher Übergang
 uniform vec2 vorn_ab = vec2(0.0, 1.0); // der Stamm steht so weit vor dem Helden: ab hier weicht der Baum, ab hier ganz
 uniform float vorn_krone = 1.0;        // Halbmesser einer Krone
-const float BAUM_NULL = 500.0, BAUM_TEIL = 1000.0;   // wie dorf.py
-uniform sampler2D vorn_nebel : filter_linear, repeat_disable, hint_default_black;   // Nebelkarte (nebel.gd), nur gelesen
-uniform vec4 vorn_nebel_m = vec4(0.0); // ihre Größe in Metern und Kacheln, 0 = ohne
+uniform float vorn_scharf = 1.0;       // Breite des Übergangs: 1 beim Gehen, fast 0 im Stand, dann ist jeder Baum ganz da oder ganz weg (gebiet.gd nah)
+const float BAUM_NULL = 32.0, BAUM_TEIL = 128.0, BAUM_RASTER = 8.0;   // wie dorf.py baum_uv
 varying flat float v_vorn;             // so weit weicht dieser Baum (0 bis 1)
 uniform float weg = 0.0;           // Durchsicht als Ganzes (gebiet.gd, Gruppe: Haus, Stand, Laterne verdeckt den Helden): deckend aus, nur DURCH
 uniform float durch_a = 0.5;       // dabei Deckkraft (alt WorldScreen: zusammen halb)
@@ -145,13 +144,16 @@ void vertex() {
 	if (schild_an > 0.0) VERTEX = schild_schieben(VERTEX, MODEL_MATRIX);
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_vorn = 0.0;
-	if (cut_on > 0.5 && vorn.x > 0.0 && UV2.x > 0.0) {
+	if (vorn.x > 0.0 && UV2.x > 0.0) {   // auch ohne Durchsicht (cut_on), Zellen weit vom Helden bleiben so bei einem Durchgang
 		vec3 zur = MAIN_CAM_INV_VIEW_MATRIX[2].xyz;
-		vec2 hin = normalize(zur.xz), b = vec2(mod(UV2.x, BAUM_TEIL), UV2.y) - vec2(BAUM_NULL) - cut_pos.xz;
+		// auf das Raster gerundet lesen Stamm und Krone denselben Standort (lade_glb legt UV je Fläche in 16 Bit ab)
+		vec2 uv = round(UV2 * BAUM_RASTER) / BAUM_RASTER;
+		vec2 hin = normalize(zur.xz), b = vec2(mod(uv.x, BAUM_TEIL), uv.y) - vec2(BAUM_NULL) - cut_pos.xz;
 		float vor = dot(b, hin);
 		// verdeckt er mit Krone oder Stamm Boden im Umkreis?
-		vec2 rest = vec2(max(abs(dot(b, vec2(-hin.y, hin.x))) - vorn_krone, 0.0), max(vor - floor(UV2.x / BAUM_TEIL) * 0.1 * length(zur.xz) / zur.y, 0.0));
+		vec2 rest = vec2(max(abs(dot(b, vec2(-hin.y, hin.x))) - vorn_krone, 0.0), max(vor - floor(uv.x / BAUM_TEIL) * 0.5 * length(zur.xz) / zur.y, 0.0));
 		v_vorn = smoothstep(vorn_ab.x, vorn_ab.y, vor) * (1.0 - smoothstep(vorn.x, vorn.x + vorn.y, length(rest)));
+		v_vorn = clamp((v_vorn - 0.5) / vorn_scharf + 0.5, 0.0, 1.0);
 	}
 	if (sway > 0.0) {
 		float h = clamp((wpos.y - 1.6) / 2.5, 0.0, 1.0);
@@ -184,21 +186,13 @@ vec3 eckfarbe(vec3 c) {
 	return mix(pow((c + vec3(0.055)) * (1.0 / 1.055), vec3(2.4)), c * (1.0 / 12.92), lessThan(c, vec3(0.04045)));
 #endif
 }
-// wie dunkel der Nebel die Stelle malt (nebel.gdshader, dieselbe Zeltmischung)
-float vorn_dunkel(vec3 w) {
-	if (vorn_nebel_m.x <= 0.0) return 0.0;
-	vec2 st = 0.5 / vorn_nebel_m.zw, c = clamp(w.xz / vorn_nebel_m.xy, vec2(0.0), vec2(1.0));
-	float a = 0.0;
-	for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++)
-		a += (i == 0 ? 2.0 : 1.0) * (j == 0 ? 2.0 : 1.0) * texture(vorn_nebel, clamp(c + vec2(float(i), float(j)) * st, vec2(0.0), vec2(1.0))).r;
-	a /= 16.0;
-	return a > 0.95 ? a : a * 0.92;
-}
+// gleichmäßig gestreute Schwelle je Bildpunkt, 0 bis 1 (Jimenez 2014, „interleaved gradient noise“)
+float vorn_korn(vec2 px) { return fract(52.9829189 * fract(dot(px, vec2(0.06711056, 0.00583715)))); }
 void fragment() {
 	// Laub zwischen Kamera und Held: innen fast frei, nach aussen weich dicht. Der deckende Durchgang laesst das Loch aus (Schatten bleibt),
 	// die Durchgaenge TIEFE und DURCH (gebiet.gd, nach der Tusche) malen es halbdurchsichtig, je Bildpunkt nur die vorderste Lage, und decken
 	// ueber den Lochrand hinaus deckend, damit die Tusche an der Lochkante (beidseitig) verschwindet.
-	float durch = 0.0, loch = 0.0, deck = 0.0, frei = 0.0;
+	float durch = 0.0, loch = 0.0, deck = 0.0;
 	if (cut_on > 0.5 && wpos.y > cut_ab) {
 		for (int i = 0; i < 2; i++) {
 			if (i == 1 && cut2_on < 0.5) break;
@@ -212,17 +206,17 @@ void fragment() {
 		}
 	}
 	// 1720: Kronen und Stämme vor dem Helden stehen auf Kacheln außer Sicht; der Nebel (nebel.gdshader) malt nach der vordersten Fläche und
-	// deckte so den hellen Boden dahinter schwarz ab. Der deckende Durchgang lässt sie aus, DURCH malt sie so dunkel wie der Nebel und
-	// nimmt sie weich weg. Der Schatten bleibt
-	frei = v_vorn;
-	if (frei > 0.0) { loch = 1.0; deck = 1.0; }
+	// deckte so den hellen Boden dahinter schwarz ab. Der Baum fällt Bildpunkt für Bildpunkt weg, in allen Durchgängen dieselben: so
+	// sehen Nebel und Tusche je Bildpunkt Baum oder Boden, und ein fast verschwundener Baum stanzt keinen anderen aus. Im Quadrat, weil das
+	// Auge die Mitte sonst zu dunkel sieht. Der Schatten bleibt
+	if (!IN_SHADOW_PASS && v_vorn > 0.0 && vorn_korn(FRAGCOORD.xy) < v_vorn * v_vorn) discard;
 	if (weg > 0.5) { loch = 1.0; deck = 1.0; }
 #ifdef DURCH
-	if (deck < 0.5 || frei >= 1.0) discard;   // 1720: ganz frei, auch keine Tiefe
+	if (deck < 0.5) discard;
 #ifdef TIEFE
 	ALPHA = 0.0;
 #else
-	ALPHA = min(weg > 0.5 ? durch_a : 1.0 - (cut_weit > 1.0 ? 0.95 : 0.85) * durch, 1.0 - frei);
+	ALPHA = weg > 0.5 ? durch_a : 1.0 - (cut_weit > 1.0 ? 0.95 : 0.85) * durch;
 #endif
 #else
 	if (loch > 0.5 && !IN_SHADOW_PASS) discard;
@@ -287,9 +281,6 @@ void fragment() {
 #endif
 	float rl = rand_licht(rand_boden(wpos, -INV_VIEW_MATRIX[2].xyz), INV_VIEW_MATRIX);
 	ALBEDO *= rl; EMISSION *= rl;
-#ifdef DURCH
-	if (frei > 0.0) { float hell = 1.0 - vorn_dunkel(wpos); ALBEDO *= hell; EMISSION *= hell; }
-#endif
 	v_hinten = (rueckseite > 1.5 && !FRONT_FACING) ? 1.0 : 0.0;
 	v_innen = (innen_hell > 0.5 && !FRONT_FACING) ? 1.0 : 0.0;
 	// 2131 Ü3 (Bild 20:59, ba7c4e7ebf: grau blieb): die umgedrehte Normale der Innenseite zeigt am Kragen nach unten-vorn, weg von der
