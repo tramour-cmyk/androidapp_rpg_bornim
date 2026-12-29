@@ -62,9 +62,9 @@ func _init() -> void:
 	var a := Zustand.new()
 	var ware := Laden.ware(a, h)
 	pruefe("Ware gleich", JSON.stringify(Laden.ware(a, h)), JSON.stringify(ware))
-	# Umhang ruht (Chef 14.12., 20:24): je sichtbarem Platz ein Grundstück, dazu Fackel und fünf magische (alle neun Plätze: 15)
-	var soll: int = Beute.PLAETZE.filter(func(pl): return Beute.platz_an(pl)).size() + 6
-	pruefe("Ware je sichtbarem Platz ein Stueck + 6, eine Fackel", [ware.size(), ware.filter(func(g): return g["base"] == "torch").size()], [soll, 1])
+	# Umhang ruht (Chef 14.12., 20:24): je sichtbarem Platz ein Grundstück, dazu Fackel, fünf magische und ein Bündel Wurfmesser (28.12.; alle neun Plätze: 16)
+	var soll: int = Beute.PLAETZE.filter(func(pl): return Beute.platz_an(pl)).size() + 7
+	pruefe("Ware je sichtbarem Platz ein Stueck + 7, eine Fackel, ein Bündel Wurfmesser", [ware.size(), ware.filter(func(g): return g["base"] == "torch").size(), ware.filter(func(g): return g["base"] == "throwing_knife").size()], [soll, 1, 1])
 	a.siege = 7
 	pruefe("sieben Siege: gleich", JSON.stringify(Laden.ware(a, h)), JSON.stringify(ware))
 	a.siege = 8
@@ -92,7 +92,7 @@ func _init() -> void:
 	pruefe("zurueck", l2.zurueck(a, 0), "%s gekauft." % Beute.name(g))
 	pruefe("nach Rueckkauf", [a.gold, a.beutel.size()], [0, 2])
 	# Gewoehnliches auf einmal: Fackel und gewoehnliches Stueck weg, ein ungewoehnliches bleibt
-	a.ausruestung_dazu(ware[-1])
+	a.ausruestung_dazu(ware[-2])   # das letzte magische, dahinter das Bündel Wurfmesser
 	pruefe("gewoehnliche", [l2.verkaufe_gewoehnliches(a, h), a.beutel.size(), String(a.beutel[0]["rarity"])], [2, 1, "UNCOMMON"])
 	# gespeichert und geladen gleich
 	pruefe("Spielstand", JSON.stringify(Zustand.aus_daten(JSON.parse_string(JSON.stringify(a.als_daten()))).als_daten()) == JSON.stringify(a.als_daten()), true)
@@ -102,7 +102,7 @@ func _init() -> void:
 	# 870.6: kein Filter nach Klasse mehr (870a 6), die Prüfung „Fokus je Klasse“ entfällt
 	# 399.1 Bilder der Dinge (ThingArtExport): jede Grundform je Seltenheit, jeder Vorrat und das Gold
 	var fehlt := []
-	for id in BrsHeld.daten()["grundform_reihe"]:
+	for id in BrsHeld.daten()["grundform_reihe"] + ["throwing_knife"]:
 		for sel in ["COMMON", "UNCOMMON", "RARE", "VERY_RARE", "EPIC", "DIVINE"]:
 			if Kartenreiter.bild("stueck-%s-%s" % [id, sel]) == null: fehlt.append("%s-%s" % [id, sel])
 	for id in Sprache.texte["dinge"].keys() + ["gold"]:

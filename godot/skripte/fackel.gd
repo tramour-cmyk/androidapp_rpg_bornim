@@ -8,6 +8,9 @@ extends Node3D
 # die Fackel richtet sich jedes Bild selbst und flackert im eigenen Takt.
 
 const VOR := 0.25   # Licht 25 cm vor der Flamme in Blickrichtung (held.gd FACKEL_VOR)
+const ZULETZT := 1000.0   # weiter als jede Sichtweite der Karte: im selben Rang als Letzte gezeichnet
+
+static var nach_shader: Shader   # flamme.gdshader, nur wo eine durchsichtige Wand schon gemalt hat
 
 var flamme: MeshInstance3D
 var licht: OmniLight3D
@@ -30,6 +33,19 @@ static func an(sk: Skeleton3D, kn: String, gr: Vector3, ac: Vector3, wer: Node3D
 	f.knochen = kn; f.griff = gr; f.achse = ac; f.koerper = wer
 	ba.add_child(f)
 	teile(f)
+	# hinter einer durchsichtigen Wand (gebiet.gd kette, Rang 1 und 2, schreibt Tiefe) fehlte die Flamme mit Rang 100 ganz: in der Hand
+	# Rang 0 und darin zuletzt, also nach Gras und Wasser (beide ohne Tiefe) und vor der Wand. Liegt das Durchsichtige dicht hinter ihr
+	# (Laub am Helden), übermalte es sie: ein zweiter Durchgang danach malt sie nur dort nach (Schablone 3 der Wand, Tiefe geprüft)
+	if nach_shader == null:
+		nach_shader = Shader.new()
+		nach_shader.code = (load("res://shader/flamme.gdshader") as Shader).code.replace("stencil_mode write, compare_always, 1;", "stencil_mode read, compare_equal, 3;")
+	for k: MeshInstance3D in f.flamme.get_children():
+		var m := k.material_override as ShaderMaterial
+		var nach := m.duplicate() as ShaderMaterial   # Rang 100 wie bisher
+		nach.shader = nach_shader
+		m.render_priority = 0
+		m.next_pass = nach
+		k.sorting_offset = ZULETZT
 	return f
 
 ## Stiel, Pechkopf, Flamme und Licht unter f (Stiel längs +Y); auch für Garricks Abwehr (abwehr.gd, 531), die die Fackel selbst führt
@@ -136,7 +152,10 @@ func schein_sicht() -> void:
 	var hinter := -d.dot(cam.global_basis.z)            # > 0: weiter weg von der Kamera als die Körperachse
 	var seit := absf(d.dot(cam.global_basis.x))         # Abstand zur Körperachse im Bild
 	var weg := smoothstep(0.05, 0.15, hinter) * (1.0 - smoothstep(0.2, 0.3, seit))
-	(flamme.get_child(flamme.get_child_count() - 1).get("material_override") as ShaderMaterial).set_shader_parameter("kraft", 1.0 - weg)
+	var m := flamme.get_child(flamme.get_child_count() - 1).get("material_override") as ShaderMaterial
+	while m:   # beide Durchgänge (an)
+		m.set_shader_parameter("kraft", 1.0 - weg)
+		m = m.next_pass as ShaderMaterial
 
 ## Flackern von Licht und Kern (held.gd _process)
 func flackern() -> void:
