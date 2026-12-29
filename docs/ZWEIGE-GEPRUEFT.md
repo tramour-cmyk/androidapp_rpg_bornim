@@ -45,7 +45,7 @@ Regel für jede Aufräumrunde:
 | `claude/ulla-1973-waffenmodelle` | `cf9ce7d27d` | 26.11. | 29.12. | **offen**, wird zuerst abgearbeitet | Beleg im Bestand vom 29.12. |
 | `claude/technik-1270.7-texturen-laub` | `948e5d97d0` | 30.11. | 29.12. | nicht mischen; Rest steht im Gesamtprojektplan | Beleg im Bestand vom 29.12. |
 | `claude/jerry-709-1-film` | `d4a810daae` | 13.11. | 29.12. | nicht mischen; Rest steht im Gesamtprojektplan | Beleg im Bestand vom 29.12. |
-| `claude/figur-2074-flanke` | `95ea7b5c18` | 30.11. | 29.12. | **überholt**: Flanke am heutigen Stand glatt, am Bild geprüft; wodurch behoben, ist ungeklärt (nicht die Achselnaht, Garrick wird ohne sie gebaut) | Beleg im Bestand vom 29.12. |
+| `claude/figur-2074-flanke` | `95ea7b5c18` | 30.11. | 29.12. | **überholt**: Flanke am heutigen Stand glatt, am Bild geprüft; behoben, weil Garricks Kleidung mit den neu gebauten Leuten ersetzt wurde (Chef 29.12., 19:48; am Code bestätigt: sein Modell kommt fertig aus dem Kaufrepo) | Beleg im Bestand vom 29.12. |
 | `claude/jerry-1032-treffer` | `e97b7f6fe3` | 12.11. | 29.12. | **überholt**: enthält nur eine Messung; das Taumeln trat in sechs Kämpfen, drei mit Söldner, nicht mehr auf | Beleg im Bestand vom 29.12. |
 | `claude/spike-1621-griff` | `560dc884bf` | 18.11. | 29.12. | nicht übernehmen | Beleg im Bestand vom 29.12. |
 | `claude/jerry-1043-sprung` | `f13fab397f` | 13.11. | 29.12. | nicht übernehmen | Beleg im Bestand vom 29.12. |
