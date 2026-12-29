@@ -5,6 +5,8 @@ extends SceneTree
 # bewegt die Schicht nur den linken Arm. Braucht die Kaufkörper. Aufruf im Ordner godot: --fixed-fps 30 -s res://tests/fackelarm.gd
 # -> „FACKELARM n Fehler“. Gegenproben, beide müssen rot sein: GEGENPROBE=1 nimmt die Schicht weg, GEGENPROBE=menue hält die Fackel in
 # der Ausrüstung wie in der Welt.
+# Brennt die Flamme nicht (344.1: in Räumen), hängt der Arm: weich gesenkt und wieder gehoben, dazu einmal wirklich in die Schänke und
+# hinaus. Dritte Gegenprobe GEGENPROBE=raum hebt den Arm auch ohne Flamme.
 const KOPF_M := 0.22       # so weit bleibt die Mitte der Flamme mindestens von der Mitte des Kopfs
 const RUMPF_M := 0.2       # und von der Achse des Rumpfs
 const STIEL_M := 0.02      # so weit liegt die Mitte der Faust höchstens neben dem Stiel
@@ -89,6 +91,8 @@ func _lauf() -> void:
 	for i in 5: await process_frame
 	for volk: String in HeldFigur.VOLK_MODELL:
 		for g in ["m", "w"]: await _held(volk, g)
+	await _schaenke()
+	_speer()
 	print("FACKELARM %d Fehler" % fehler)
 	quit(1 if fehler else 0)
 
@@ -134,6 +138,16 @@ func _held(volk: String, g: String) -> void:
 			h.haende_frei()
 			r = await schau(30, 25)
 			erhoben(r, "%s nach %s" % [wer, was])
+	# Flamme aus, der Arm sinkt; Flamme an, er steigt
+	if h.fackelarm:
+		h.fackel_neu(true, true)
+		r = await kalt(20)
+		pruefe(h.fackelarm.w == 0.0, "%s: Arm ohne Flamme erhoben (%.2f)" % [wer, h.fackelarm.w])
+		pruefe(r["ruck"] < RUCK_M, "%s: Sprung beim Löschen (%.3f m)" % [wer, r["ruck"]])
+		h.fackel_neu(true, false)
+		r = await schau(30, 25)
+		erhoben(r, wer + " nach dem Raum")
+		pruefe(r["ruck"] < RUCK_M, "%s: Sprung beim Anbrennen (%.3f m)" % [wer, r["ruck"]])
 	# ablegen
 	w.ausruestung.erase("OFF_HAND")
 	neu(w)
@@ -190,6 +204,39 @@ func _teller(wer: String, d: Drehteller, s: Skeleton3D, f: Fackel) -> void:
 	pruefe(gesicht <= KINN_M, "%s: Ausrüstung, Flamme %.3f m über dem Kinn vor dem Gesicht" % [wer, gesicht])
 	pruefe(vorn > BRUST_M, "%s: Ausrüstung, Flamme vor der Brust (%.3f m daneben)" % [wer, vorn])
 	pruefe(rand > 0.0, "%s: Ausrüstung, Flamme %.3f m aus dem Bild" % [wer, -rand])
+
+## Bilder ohne Flamme; die Gegenprobe hält die Schicht dabei oben
+func kalt(bilder: int) -> Dictionary:
+	if OS.get_environment("GEGENPROBE") == "raum": h.flamme.visible = true
+	return await schau(bilder)
+
+## durch die Tür der Schänke und zurück ins Dorf, mit der Fackel in der Hand
+func _schaenke() -> void:
+	var w: BrsHeld = spiel.werte
+	w.ausruestung["OFF_HAND"] = Beute.fackel(9991)
+	for ort: String in ["village", "inn", "village"]:
+		spiel.betrete(ort, Vector2i(7, 3) if ort == "inn" else Vector2i(11, 7), "DOWN")
+		h = spiel.held
+		await kalt(30) if ort == "inn" else await schau(30)
+		pruefe(h.fackelarm != null, ort + ": keine Schicht am Arm")
+		if h.fackelarm == null: continue
+		var brennt := ort == "village"
+		if OS.get_environment("GEGENPROBE") != "raum": pruefe(h.flamme.visible == brennt, "%s: Flamme %s" % [ort, h.flamme.visible])
+		pruefe(h.fackelarm.w == (1.0 if brennt else 0.0), "%s: Arm %.2f, Flamme brennt %s" % [ort, h.fackelarm.w, brennt])
+
+## Speer und Fackel: die linke Hand ist belegt, der Speer geht einhändig wie mit Schild; ohne beides beidhändig. Erst mit gebautem Speer
+func _speer() -> void:
+	if not FileAccess.file_exists("res://daten/waffen/spear.bin"):
+		print("SPEER ohne Modell am Helden, nicht geprüft")
+		return
+	var w: BrsHeld = spiel.werte
+	w.ausruestung["MAIN_HAND"] = {"uid": 9993, "base": "spear", "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "name_seed": 0}
+	for mit: bool in [true, false]:
+		if mit: w.ausruestung["OFF_HAND"] = Beute.fackel(9991)
+		else: w.ausruestung.erase("OFF_HAND")
+		h.neu_figur(HeldFigur.wahl(w, spiel.zustand))
+		var gang := String(h.modell.get_meta("gang", ""))
+		pruefe(gang == ("einhand" if mit else "axt"), "Speer %s Fackel: Gang „%s“" % ["mit" if mit else "ohne", gang])
 
 ## unten ändert die Schicht nichts, oben nur den linken Arm und die linke Hand, Zahl für Zahl
 func _nur_der_arm(wer: String) -> void:
