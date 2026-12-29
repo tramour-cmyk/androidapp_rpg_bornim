@@ -98,11 +98,13 @@ static func _halter(g: Gebiet, f: Dictionary) -> Node3D:
 	for m: MeshInstance3D in h.find_children("*", "MeshInstance3D", true, false): m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF     # sonst steht sein Schatten groß an der Wand
 	_an_wand(g.raumlicht, String(an_der.name), [h])
 	# die niedrige Fassung der Wand ragt als Sims in den Raum und würfe unter der Fackel ein schwarzes Band auf den Boden; den Schatten der
-	# Wand wirft schon ihre hohe Fassung (raumlicht.gd schattenfels)
+	# Wand wirft schon ihre hohe Fassung (raumlicht.gd schattenfels). Er schnitte dem Helden, der zum Anzünden herantritt, in 0,4 m Höhe die Beine ab: unsichtbar
 	var fuss := Vector3(h.position.x, 0, h.position.z)
 	for w: Array in g.raumlicht.waende:
 		var tief := w[1] as MeshInstance3D
-		if tief and (tief.transform * tief.mesh.get_aabb()).intersects_segment(fuss + Vector3.UP * float(daten()["hoehe"]), fuss + n * Karte.TS) != null: tief.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if tief == null or (tief.transform * tief.mesh.get_aabb()).intersects_segment(fuss + Vector3.UP * float(daten()["hoehe"]), fuss + n * Karte.TS) == null: continue
+		tief.layers = 0
+		tief.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return h
 
 ## Halter und Bänder matt und dunkel (daten „eisen“): neben der Flamme wurden sie fast weiß, der Chef will die Fackeln unauffällig
@@ -144,7 +146,7 @@ static func entlaste(g: Gebiet) -> void:
 	var lichter: Array = g.raumlicht.find_children("*", "OmniLight3D", true, false)
 	var ebenen: Array = z["ebenen"].duplicate()
 	for m: MeshInstance3D in g.find_children("*", "MeshInstance3D", true, false):
-		if m.mesh == null or m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY or m.layers == Gebiet.BODEN_SCHICHT: continue
+		if m.mesh == null or m.layers == 0 or m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY or m.layers == Gebiet.BODEN_SCHICHT: continue
 		var kasten := m.global_transform * m.get_aabb()
 		var nah := lichter.filter(func(l: OmniLight3D) -> bool: return _erreicht(l, kasten))
 		if nah.size() <= int(z["fest_hoechstens"]) or ebenen.is_empty(): continue
