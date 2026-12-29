@@ -123,19 +123,22 @@ func _lauf() -> void:
 	pruefe(is_equal_approx(float(angs.get("Stich", -1.0)), 1.34), "held:FIGHTER:spear Stich == 1.34 m (ist %.2f)" % float(angs.get("Stich", -1.0)))
 	pruefe(is_equal_approx(float(angs.get("Speer", -1.0)), 1.5), "held:FIGHTER:spear Speer (Ausfallstoß) == 1.50 m (ist %.2f)" % float(angs.get("Speer", -1.0)))
 
-	# Fallback-Widerspruch: ungemessene Waffe (greatsword) muss in arena.gd UND ebene.gd auf Faust (0,40 m) fallen
-	var gs_f := _baue_held("greatsword", "", false, true, "SLASHING", false)
+	# Befund 2 (Bello 21:48): ungemessene Nahwaffen unverändert lassen (ebene.gd _sync wie origin/main: Stand-Reichweite 0,80 m, nicht Faust 0,40 m)
 	var gob_f := _baue_gegner("goblin")
-	var mars_gs := Mars.new([gs_f], [gob_f], _tab, Wuerfel.new(1), Wuerfel.new(2))
-	var e_gs := Ebene.new(1)
-	e_gs.mars = mars_gs
-	e_gs._sync()
-	var ef_gs := e_gs.finde("hero")
-	var eb_r := float(Ebene.bester(ef_gs).get("reichweite", -1.0)) if ef_gs != null else -1.0
-	var eb_nm := String(Ebene.bester(ef_gs).get("name", "")) if ef_gs != null else ""
-	pruefe(Arena.modell(gs_f) == "", "Ungemessene Waffe (greatsword): Arena.modell == ''")
-	pruefe(is_equal_approx(Arena.reichweite(gs_f), 0.4), "Ungemessene Waffe (greatsword): Arena.reichweite == 0.40 m (ist %.2f)" % Arena.reichweite(gs_f))
-	pruefe(eb_nm == "Faust" and is_equal_approx(eb_r, 0.4), "Ungemessene Waffe (greatsword): ebene.gd fällt wie arena.gd auf Faust 0.40 m (ist '%s' %.2f m)" % [eb_nm, eb_r])
+	for uw: String in ["mace", "battleaxe", "warhammer", "handaxe", "shortsword", "greatsword"]:
+		var uw_f := _baue_held(uw, "", false, uw == "greatsword", "SLASHING", false)
+		var mars_uw := Mars.new([uw_f], [gob_f], _tab, Wuerfel.new(1), Wuerfel.new(2))
+		var e_uw := Ebene.new(1)
+		e_uw.mars = mars_uw
+		e_uw._sync()
+		var ef_uw := e_uw.finde("hero")
+		var tf_uw := e_uw.finde(gob_f.id)
+		var eb_r := float(Ebene.bester(ef_uw).get("reichweite", -1.0)) if ef_uw != null else -1.0
+		var d08_uw := float(ef_uw.k["vorn"]) + float(tf_uw.k["vorn"]) + 0.8 if ef_uw != null and tf_uw != null else 0.0
+		var nah08_uw: bool = e_uw.nah(uw_f, gob_f, Vector2.ZERO, Vector2(d08_uw, 0.0))
+		pruefe(Arena.modell(uw_f) == "", "Ungemessene Waffe (%s): Arena.modell == ''" % uw)
+		pruefe(is_equal_approx(Arena.reichweite(uw_f), 0.4), "Ungemessene Waffe (%s): Arena.reichweite bleibt 0.40 m (ist %.2f)" % [uw, Arena.reichweite(uw_f)])
+		pruefe(is_equal_approx(eb_r, 0.8) and nah08_uw, "Ungemessene Waffe (%s): ebene.gd behält 0.80 m Stand-Reichweite (ist %.2f m, nah@0.8=%s)" % [uw, eb_r, nah08_uw])
 
 	# 2. waffen_stopp.json & Katalog / spear_wolf / Fackelarm-Regel
 	var reg: Dictionary = Figur._waffen_stopp_regel()
@@ -226,7 +229,7 @@ func _lauf() -> void:
 			if m_n.ebene != null:
 				m_n.ebene.mars = null
 				m_n.ebene = null
-	# 3c. Wand im Rücken -> Autopilot/Vorschlag wechselt Waffe (nicht festgefahren); ohne Wechsel-Möglichkeit Warten ohne Kerbenverlust
+	# 3c. Enge Ecke (weder nach hinten noch rundum Platz) -> Autopilot/Vorschlag wechselt Waffe; ohne Wechsel-Möglichkeit Warten ohne Kerbenverlust
 	for w_cfg: Array in [["spear", "longsword", false, "draw"], ["spear", "shortbow", false, "draw"], ["shortbow", "spear", true, "KERBE"], ["spear", "spear", false, "KERBE"]]:
 		var hw_w := BrsHeld.fuer_spiel("Probe", "Mensch", "Jägerkind")
 		hw_w.ausruestung["MAIN_HAND"] = {"uid": 1, "base": String(w_cfg[0]), "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "name_seed": 0}
@@ -245,7 +248,7 @@ func _lauf() -> void:
 		if bool(w_cfg[2]):
 			m_w.act(["draw"], func(_t: Variant, _i: Variant) -> String: return Mars.PERFECT)
 		var e_w: Variant = m_w._ebene()
-		e_w.rand = PackedVector2Array([Vector2(-0.5, -3.0), Vector2(6.0, -3.0), Vector2(6.0, 3.0), Vector2(-0.5, 3.0)])
+		e_w.rand = PackedVector2Array([Vector2(-0.5, -0.5), Vector2(3.0, -0.5), Vector2(3.0, 0.5), Vector2(-0.5, 0.5)])
 		e_w.ausgaenge = []
 		e_w._sync()
 		var d03_w := float(e_w.finde(h_w.id).k["vorn"]) + float(e_w.finde(foes_w[0].id).k["vorn"]) + 0.3
@@ -255,18 +258,113 @@ func _lauf() -> void:
 		e_w.blicke[foes_w[0].id] = PI
 		e_w._sync()
 		var ao_w: Array = m_w._auto_order(h_w)
-		pruefe(String(ao_w[0]) == String(w_cfg[3]), "Wand im Rücken (%s/%s, gewechselt=%s): Autopilot=%s (erwartet %s)" % [w_cfg[0], w_cfg[1], w_cfg[2], str(ao_w), w_cfg[3]])
+		pruefe(String(ao_w[0]) == String(w_cfg[3]), "Enge Ecke (%s/%s, gewechselt=%s): Autopilot=%s (erwartet %s)" % [w_cfg[0], w_cfg[1], w_cfg[2], str(ao_w), w_cfg[3]])
 		if String(ao_w[0]) == "draw":
 			m_w.act(ao_w, func(_t: Variant, _i: Variant) -> String: return Mars.PERFECT)
 			var ao_w2: Array = m_w._auto_order(h_w)
 			var hp_w0: int = foes_w[0].hp
 			m_w.act(ao_w2, func(_t: Variant, _i: Variant) -> String: return Mars.PERFECT)
-			pruefe(foes_w[0].hp < hp_w0, "Wand im Rücken (%s->%s): nach Wechsel Treffer (%d->%d)" % [w_cfg[0], w_cfg[1], hp_w0, foes_w[0].hp])
+			pruefe(foes_w[0].hp < hp_w0, "Enge Ecke (%s->%s): nach Wechsel Treffer (%d->%d)" % [w_cfg[0], w_cfg[1], hp_w0, foes_w[0].hp])
 		else:
-			pruefe(String((ao_w[1] as Dictionary).get("tun", "")) == m_w.gk.WARTEN, "Wand im Rücken (%s/%s, gewechselt=%s): wartet ohne Kerbenverlust (%s)" % [w_cfg[0], w_cfg[1], w_cfg[2], str(ao_w)])
+			pruefe(String((ao_w[1] as Dictionary).get("tun", "")) == m_w.gk.WARTEN, "Enge Ecke (%s/%s, gewechselt=%s): wartet ohne Kerbenverlust (%s)" % [w_cfg[0], w_cfg[1], w_cfg[2], str(ao_w)])
 		if m_w.ebene != null:
 			m_w.ebene.mars = null
 			m_w.ebene = null
+
+	# 3d. Befund 1 (Bello 21:48): Rand-Autopilot auf wald:lichtung (Speer ohne Zweitwaffe gegen Skelett, 4 Saaten) + _reicht_merk-Bucket-Schutz
+	for sd: int in [1, 2, 3, 4]:
+		var hw_r := BrsHeld.fuer_spiel("Probe", "Mensch", "Jägerkind")
+		hw_r.ausruestung["MAIN_HAND"] = {"uid": 1, "base": "spear", "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "name_seed": 0}
+		hw_r.zweite = null
+		var bl_r: Dictionary = Aufruf.blatt(hw_r, null)
+		var h_r := Mars.hero_fighter("hero", "PARTY", Vector2i(Mars.FRONT, 0), bl_r, 100000, null, _skills)
+		var d_r := Wuerfel.new(sd)
+		var foes_r: Array = Aufruf.gegner("SKELETT", _monsters, d_r)
+		var m_r := Mars.new([h_r], foes_r, _tab, d_r, Wuerfel.new(sd + 100))
+		m_r.kampfort = "wald:lichtung"
+		m_r.brs_einrichten()
+		m_r.kerbe = true
+		m_r.chosen = true
+		m_r.start(func(_t: Variant, _i: Variant) -> String: return Mars.PERFECT)
+		h_r.max_hp = 100000; h_r.hp = 100000
+		foes_r[0].max_hp = 100000; foes_r[0].hp = 100000
+		var waits_r := 0
+		for _z: int in 36:
+			var ao_r: Array = m_r._auto_order(h_r)
+			if String(ao_r[0]) == "KERBE" and String((ao_r[1] as Dictionary).get("tun", "")) == m_r.gk.WARTEN and not (ao_r[1] as Dictionary).has("hin"):
+				waits_r += 1
+			m_r.act(ao_r, func(_t: Variant, _i: Variant) -> String: return Mars.PERFECT)
+		pruefe(waits_r == 0, "Rand-Autopilot wald:lichtung (seed=%d): 0x reines Warten in 36 Zügen (ist %d)" % [sd, waits_r])
+		if m_r.ebene != null:
+			m_r.ebene.mars = null
+			m_r.ebene = null
+
+	# _reicht_merk darf bei Speer nicht über 0,1-m-Buckets entscheiden (Vorbelegen mit Nachbarabstand)
+	var hw_mk := BrsHeld.fuer_spiel("Probe", "Mensch", "Jägerkind")
+	hw_mk.ausruestung["MAIN_HAND"] = {"uid": 1, "base": "spear", "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "name_seed": 0}
+	var bl_mk: Dictionary = Aufruf.blatt(hw_mk, null)
+	var h_mk := Mars.hero_fighter("hero", "PARTY", Vector2i(Mars.FRONT, 0), bl_mk, 100000, null, _skills)
+	var foes_mk: Array = Aufruf.gegner("SKELETT", _monsters, Wuerfel.new(1))
+	var m_mk := Mars.new([h_mk], foes_mk, _tab, Wuerfel.new(1), Wuerfel.new(10))
+	m_mk.kampfort = ""; m_mk.brs_einrichten(); m_mk.kerbe = true; m_mk.chosen = true
+	m_mk.start(func(_t: Variant, _i: Variant) -> String: return Mars.PERFECT)
+	var e_mk: Variant = m_mk._ebene()
+	e_mk._sync()
+	var bd_mk := float(e_mk.finde(h_mk.id).k["vorn"]) + float(e_mk.finde(foes_mk[0].id).k["vorn"])
+	Ebene._reicht_merk.clear()
+	e_mk.nah(h_mk, foes_mk[0], Vector2.ZERO, Vector2(bd_mk + 0.90, 0.0))
+	var nh_96_after_lo: bool = e_mk.nah(h_mk, foes_mk[0], Vector2.ZERO, Vector2(bd_mk + 0.96, 0.0))
+	var zn_96_after_lo: bool = e_mk.zu_nah(h_mk, foes_mk[0], Vector2.ZERO, Vector2(bd_mk + 0.96, 0.0))
+	Ebene._reicht_merk.clear()
+	var nh_96_fresh: bool = e_mk.nah(h_mk, foes_mk[0], Vector2.ZERO, Vector2(bd_mk + 0.96, 0.0))
+	var zn_96_fresh: bool = e_mk.zu_nah(h_mk, foes_mk[0], Vector2.ZERO, Vector2(bd_mk + 0.96, 0.0))
+	pruefe(nh_96_after_lo == nh_96_fresh and zn_96_after_lo == zn_96_fresh and nh_96_fresh != zn_96_fresh,
+		"_reicht_merk-Schutz Speer (gap=0,96 nach 0,90): nah=%s/%s zu_nah=%s/%s" % [nh_96_after_lo, nh_96_fresh, zn_96_after_lo, zn_96_fresh])
+	if m_mk.ebene != null:
+		m_mk.ebene.mars = null
+		m_mk.ebene = null
+
+	# 3e. Befund 3 (Bello 21:48): Alle 7 Tiere bei 0,0 m und 0,3 m (mit/ohne Schild) — keine Ausnahme, kein freies rueck_m!
+	for tier_cfg: Array in [["Wolf", "WOLVES"], ["Grimmzahn", "GRIMM"], ["Keiler", "BOARS"], ["Spinne", "SPINNE"],
+			["Ratte", "RATTE"], ["Hundertfüßer", "CENTIPEDES"], ["Grabhund", "GRABHUND"]]:
+		for mit_sh_t: bool in [false, true]:
+			for gap_t: float in [0.0, 0.3]:
+				var hw_t := BrsHeld.fuer_spiel("Probe", "Mensch", "Jägerkind")
+				hw_t.ausruestung["MAIN_HAND"] = {"uid": 1, "base": "spear", "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "name_seed": 0}
+				if mit_sh_t:
+					hw_t.ausruestung["OFF_HAND"] = {"uid": 2, "base": "round_shield", "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "name_seed": 0}
+				var bl_t: Dictionary = Aufruf.blatt(hw_t, null)
+				var h_t := Mars.hero_fighter("hero", "PARTY", Vector2i(Mars.FRONT, 0), bl_t, 100000, null, _skills)
+				var foes_t: Array = Aufruf.gegner(String(tier_cfg[1]), _monsters, Wuerfel.new(28))
+				var m_t := Mars.new([h_t], foes_t, _tab, Wuerfel.new(28), Wuerfel.new(12))
+				m_t.kampfort = ""; m_t.brs_einrichten(); m_t.kerbe = true; m_t.chosen = true
+				m_t.start(func(_t: Variant, _i: Variant) -> String: return Mars.PERFECT)
+				h_t.max_hp = 100000; h_t.hp = 100000
+				var f0_t: Mars.Fighter = foes_t[0]
+				f0_t.max_hp = 100000; f0_t.hp = 100000
+				var e_t: Variant = m_t._ebene()
+				e_t._sync()
+				var d_t := float(e_t.finde(h_t.id).k["vorn"]) + float(e_t.finde(f0_t.id).k["vorn"]) + gap_t
+				m_t.arena_punkte[h_t.id] = Vector2.ZERO
+				m_t.arena_punkte[f0_t.id] = Vector2(d_t, 0.0)
+				e_t.blicke[h_t.id] = 0.0
+				e_t.blicke[f0_t.id] = PI
+				e_t._sync()
+				var k_vor_t := int(h_t.gl.kerben)
+				var r_t: Dictionary = m_t.gk.rechnung(h_t, {"tun": m_t.gk.WAFFE, "ziel": f0_t.id, "haltung": m_t.gk.AUTO})
+				var v_t: Dictionary = m_t.gk.vorschlag(h_t)
+				var hp_t0: int = f0_t.hp
+				var log_t: Array = m_t.act(["KERBE", {"tun": m_t.gk.WAFFE, "ziel": f0_t.id, "haltung": m_t.gk.WEHR}], func(_t: Variant, _i: Variant) -> String: return Mars.PERFECT)
+				var mv_t := Arena.punkt(m_t, h_t).length()
+				var cues_t: Array = log_t.map(func(e: Dictionary) -> String: return "" if e.get("cue") == null else str(e.get("cue")))
+				pruefe(not e_t.nah(h_t, f0_t) and e_t.zu_nah(h_t, f0_t) and not bool(r_t.get("reicht", true)) and bool(r_t.get("zu_nah", false))
+						and int(r_t.get("tun", -1)) == 0 and int(r_t.get("weg_kerben", -1)) == 0 and int(r_t.get("halt", -1)) == k_vor_t
+						and mv_t <= Arena.GLEICH and f0_t.hp == hp_t0 and not cues_t.is_empty() and String(cues_t[0]) == "KERBE_HALTUNG_WEHR"
+						and not ("KERBE_GEHEN" in cues_t) and v_t.has("hin"),
+					"Tier-Sperre %s %.1f m (schild=%s): zu_nah=true, kein Stoß/Schritt, Vorschlag weicht zurück (%s)" % [tier_cfg[0], gap_t, mit_sh_t, str(v_t)])
+				if m_t.ebene != null:
+					m_t.ebene.mars = null
+					m_t.ebene = null
 
 	# 4. Optionale 3D-Skelett-/Stopp-Prüfung mit echten Kaufmodellen (Bauserver / lokal mit modellsatz_aktuell)
 	if FileAccess.file_exists("res://kampf/daten/spear.bin") and FileAccess.file_exists("res://daten/held_WACHE_M.bin"):

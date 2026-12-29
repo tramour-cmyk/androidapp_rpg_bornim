@@ -1104,9 +1104,6 @@ func _ausweichen(f: Variant, p: Dictionary) -> Dictionary:
 				return platz
 		if not best_rueck.is_empty():
 			return best_rueck
-		if _wechsel_hilft(f, t):
-			return {"tun": WARTEN, "wechsel": true, "haltung": AUTO}
-		return durch if not durch.is_empty() else {"tun": WARTEN, "haltung": AUTO}
 	var n := int(w()["vorschlag"]["ausweich_richtungen"])
 	for k: int in range(1, weit + 1):     # nah zuerst: bei gleicher Chance gewinnt der kürzere Weg
 		for i: int in n:
@@ -1125,7 +1122,22 @@ func _ausweichen(f: Variant, p: Dictionary) -> Dictionary:
 			elif bool(r["reicht"]) and r.has("treffer") and int((r["treffer"] as Dictionary)["chance"]) > platz_chance:
 				platz_chance = int((r["treffer"] as Dictionary)["chance"])
 				platz = q
-	return platz if not platz.is_empty() else durch
+			elif ist_zu_nah and not m.ZAUBER.has(tun) and best_rueck.is_empty():
+				var qw := {"tun": WARTEN, "hin": hin, "haltung": AUTO}
+				var rw := rechnung(f, qw)
+				var wp: PackedVector2Array = rw["pfad"]
+				if not bool(rw["kein_weg"]) and bool(rw["reicht"]) and not bool(rw.get("durchbruch", false)) and not bool(rw.get("gekuerzt", false)) \
+						and not wp.is_empty() and m._ebene().nah(f, t, wp[wp.size() - 1]):
+					best_rueck = qw
+	if not platz.is_empty():
+		return platz
+	if ist_zu_nah and not m.ZAUBER.has(tun):
+		if not best_rueck.is_empty():
+			return best_rueck
+		if _wechsel_hilft(f, t):
+			return {"tun": WARTEN, "wechsel": true, "haltung": AUTO}
+		return durch if not durch.is_empty() else {"tun": WARTEN, "haltung": AUTO}
+	return durch
 
 
 ## Prüft ohne dauerhafte Zustandsänderung, ob der Waffenwechsel gegen einen zu nahen Gegner [t] eine nutzbare Waffe in die Hand bringt

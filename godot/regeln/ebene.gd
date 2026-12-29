@@ -1336,7 +1336,9 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 					erg = e7
 					seit[hn] = Vector2.from_angle(fb).orthogonal() * sm
 			# 438a Teil 2: reicht auch das nicht (oder klemmt bei w = 0 noch der Griff am Ziel) und es ist ein Hieb, tritt der Angreifer zurück
-			var rueck := 0.0 if biss or daneben or am_platz else float(R.get("rueck_m", 0.0))
+			# Chef 29.12., 20:24 & 20:38: kein freies Zurücktreten beim Speer (auch nicht Gegner mit Speer wie Kobold / Skelett:speer)
+			var speer_ohne_rueck := Arena._ist_speer_key(fkey) or String(bester(f).get("name", "")) == "Speer"
+			var rueck := 0.0 if biss or daneben or am_platz or speer_ohne_rueck else float(R.get("rueck_m", 0.0))
 			var griff_eng: bool = erg.size() > 4 and float(erg[4]) < float(R["luft"]) - GLEICH
 			if rueck > 0.0 and (float(erg[1]) > -float(R["tief"]) + fein + GLEICH or (float(erg[0]) <= GLEICH and griff_eng)) and not seit.has(hn):
 				var e5 := _stoss(f, fb, a, biss, R, lagen[name][0], lagen[name][1], t, kt, tb, false, max_m, fein, false, 0.0, -1.0, rueck)
@@ -1673,6 +1675,25 @@ func _stoss_roh(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, l
 		if not gr.is_empty():
 			sp_roh = kl
 			leib_roh = leib_roh + gr
+	elif not biss and bool(a.get("stich", false)) and Arena._ist_speer_key(fkey):
+		_stopp_laden()
+		var sp_st: Dictionary = _stopp_cfg.get("speer_stich", {})
+		var sp_m := float(sp_st.get("spitze_lokal_m", 0.0))
+		var kl_m := float(sp_st.get("klinge_ab_m", 0.0))
+		var sc_r := float(sp_st.get("schaft_r_m", _griff_r_von(fkey)))
+		if sp_m > kl_m and kl_m > 0.0:
+			var sc: Array = []
+			for c: Array in sp_roh:
+				var p0 := Vector3(float(c[0]), float(c[1]), float(c[2]))
+				var p1 := Vector3(float(c[3]), float(c[4]), float(c[5]))
+				var v := p1 - p0
+				if v.length() > GLEICH:
+					var u_sc := v.normalized()
+					var b0 := p1 - u_sc * (sp_m - kl_m)
+					var s0 := p1 - u_sc * sp_m
+					sc.append([s0.x, s0.y, s0.z, b0.x, b0.y, b0.z, sc_r])
+			if not sc.is_empty():
+				leib_roh = leib_roh + sc
 	if not biss:
 		var gb_roh: Array = a.get("griff_bahn", [])
 		if not gb_roh.is_empty():
@@ -2186,7 +2207,7 @@ func _sync() -> void:
 		var f := neu(x.id, x.side, key, Arena.punkt(mars, x), float(blicke.get(x.id, Arena.start_blick(mars, x))), bau)
 		if x.monster != null:
 			f.kit = Arena.kit_key(x)
-		if x.monster == null and Arena.modell(x) == "":
+		if x.monster == null and key.ends_with(":longsword") and x.main_weapon() == null:
 			f.angriffe = [W()["angriffsarten"]["Faust"].merged({"name": "Faust"})]
 		f.form = _form_fuer(x) if x.monster == null else Arena.form_figur(x)
 		f.tempo = Arena.tempo(mars, x)
@@ -2894,7 +2915,7 @@ func _zu_nah_fig(f: Figur, t: Figur) -> bool:
 	var b := f.blick
 	f.blick = (t.p - f.p).angle()
 	var tr := trifft(f, a, t)
-	var rh := _reicht_hier(f, t)
+	var rh := _reicht_hier(f, t, false)
 	var zu_dicht := false
 	if tr and not rh:
 		var d0 := f.p.distance_to(t.p)
@@ -2911,7 +2932,7 @@ func _zu_nah_fig(f: Figur, t: Figur) -> bool:
 			var dt := d0 + step
 			while dt <= max_d + GLEICH:
 				f.p = t.p + weg * dt
-				if trifft(f, a, t) and _reicht_hier(f, t):
+				if trifft(f, a, t) and _reicht_hier(f, t, false):
 					zu_dicht = true
 					break
 				dt += step
@@ -3121,7 +3142,7 @@ func _form_merk(x: Figur) -> int:
 
 ## Offenbach 17.12. (Chef 17.12., 22:09 „198, ja.“): 169 B gilt auch für Gegner mit gemessenen Waffenschlägen (Skelett, Kobold,
 ## Krogg, Goblin …); wer nur beißt (alle gemessenen Angriffe „biss“), wie bisher
-func _reicht_hier(f: Figur, t: Figur) -> bool:
+func _reicht_hier(f: Figur, t: Figur, mit_merk := true) -> bool:
 	if (t.form.get("koerper", []) as Array).is_empty():
 		return true
 	var angriffe: Dictionary = f.form.get("angriffe", {})
@@ -3130,16 +3151,20 @@ func _reicht_hier(f: Figur, t: Figur) -> bool:
 	var V: Dictionary = W().get("vorstoss", {})
 	if V.is_empty():
 		return true
+	var fkey_r := f.kit if f.kit != "" else f.modell
+	var ist_speer := Arena._ist_speer_key(fkey_r)
+	var speer_ohne_rueck := ist_speer or String(bester(f).get("name", "")) == "Speer"
+	var nutze_merk := mit_merk and not speer_ohne_rueck
 	# Rechenzeit (Kerntest 16.12.: der volle Vorstoß je nah-Frage ließ brs_kampf_478, ring_597, ebene_2188 die Zeit reißen): gerader
 	# Vorstoß jeder gemessenen Bewegung (und ihres tiefsten Bilds) gegen den Körper in Kampfhaltung, ohne Abwehrbewegungen; gemerkt
 	# je Form des Angreifers, Form des Ziels, Richtung zum Ziel (auf dessen Blick bezogen), Abstand (arena.vorstoss.reicht_grad, reicht_m);
-	# geschlagen wird mit Blick zum Ziel wie in schlag()
+	# geschlagen wird mit Blick zum Ziel wie in schlag(). Speer und _zu_nah_fig prüfen exakt ohne 0,1-m-Merker.
 	var tb := _bild_blick(t)
 	var rel := wrapf(rad_to_deg((f.p - t.p).angle() - tb), 0.0, 360.0)
 	var grad := maxf(float(V.get("reicht_grad", 10.0)), 1.0)
 	var ab_m := maxf(float(V.get("reicht_m", 0.1)), 0.01)
 	var key := [_form_merk(f), _form_merk(t), roundi(rel / grad), roundi(f.p.distance_to(t.p) / ab_m)]
-	if _reicht_merk.has(key):
+	if nutze_merk and _reicht_merk.has(key):
 		return bool(_reicht_merk[key])
 	var fb := (t.p - f.p).angle()     # geschlagen wird mit Blick zum Ziel (schlag: b)
 	var kt := kapsel_bei(t, t.p, tb)
@@ -3152,6 +3177,9 @@ func _reicht_hier(f: Figur, t: Figur) -> bool:
 	var max_m := float(V["max_m"]) if stoesst else 0.0
 	var pm := _angriffsplatz_in(f, t, false) if f.seite == "PARTY" else INF     # im Schlag heran treten nur Held und Gefährten (_vorstoss_in)
 	if pm != INF:
+		# Chef 29.12., 20:24 & 20:38: Speer darf näher als sein Angriffsplatz nie zustechen (auch bei Tieren kein Stich, kein freies Zurücktreten)
+		if ist_speer and f.p.distance_to(t.p) < pm - GLEICH:
+			return false
 		max_m += maxf(0.0, f.p.distance_to(t.p) - pm)
 	var oben_t := -INF
 	for c: Array in leib_t:
@@ -3174,14 +3202,18 @@ func _reicht_hier(f: Figur, t: Figur) -> bool:
 			if hn in nur_nied:
 				sms.append(-float((a["spitze"][0] as Array)[4]))
 			for sm: float in sms:
-				if not ja and float(_stoss(f, fb, a, false, R, leib_t, halt, t, kt, tb, false, max_m, float(V["suche_m"]), false, sm)[1]) <= -float(R["tief"]) + float(V["suche_m"]) + GLEICH:
-					ja = true
-			if not ja and stoesst and float(R.get("rueck_m", 0.0)) > 0.0 and float(_stoss(f, fb, a, false, R, leib_t, halt, t, kt, tb, false, max_m, float(V["suche_m"]), false, 0.0, -1.0, float(R["rueck_m"]))[1]) <= -float(R["tief"]) + float(V["suche_m"]) + GLEICH:
+				if not ja:
+					var e_st: Array = _stoss(f, fb, a, false, R, leib_t, halt, t, kt, tb, false, max_m, float(V["suche_m"]), false, sm)
+					if float(e_st[1]) <= -float(R["tief"]) + float(V["suche_m"]) + GLEICH \
+							and (not ist_speer or e_st.size() <= 4 or float(e_st[4]) >= float(R["luft"]) - GLEICH):
+						ja = true
+			if not ja and not speer_ohne_rueck and stoesst and float(R.get("rueck_m", 0.0)) > 0.0 and float(_stoss(f, fb, a, false, R, leib_t, halt, t, kt, tb, false, max_m, float(V["suche_m"]), false, 0.0, -1.0, float(R["rueck_m"]))[1]) <= -float(R["tief"]) + float(V["suche_m"]) + GLEICH:
 				ja = true
 	eilt = war_eilt
-	if _reicht_merk.size() > 4000:
-		_reicht_merk.clear()
-	_reicht_merk[key] = ja
+	if nutze_merk:
+		if _reicht_merk.size() > 4000:
+			_reicht_merk.clear()
+		_reicht_merk[key] = ja
 	return ja
 
 
