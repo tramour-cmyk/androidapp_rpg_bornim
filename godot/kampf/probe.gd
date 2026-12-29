@@ -1315,6 +1315,10 @@ func _start(seed := -1) -> void:
 	]
 	if ohne_soeldner:
 		party.pop_back()
+	# Kleidung wie im Spiel (aufruf.gd „kleid“): die Startausrüstung der Herkunft, sonst zeigte heldfigur.gd die ganze Tracht mit altem Umhang
+	for f: Mars.Fighter in party:
+		f.hero = f.hero.duplicate()
+		f.hero["kleid"] = BrsHeld.fuer_spiel(String(f.hero["name"]), "Mensch", String(f.hero["herkunft"])).ausruestung
 	if still_name != "":
 		party[0].hero = party[0].hero.duplicate()
 		party[0].hero.name = still_name
