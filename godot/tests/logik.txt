@@ -323,6 +323,7 @@ krogg_stamm_333
 krogg_prankenhieb_perfect_test
 koerper_kasten_334
 spinne_netz_334
+spinne_biss
 netz_fx_zustand
 spinne_gift_334
 heilung_brechen
@@ -386,3 +387,4 @@ tempo_527
 zopf_431
 ruf_zeichen_deutlich
 weg_frei_gasthaus
+netz_klang

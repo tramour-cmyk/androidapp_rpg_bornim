@@ -76,6 +76,6 @@ Regel für jede Aufräumrunde:
 | `claude/sokrates-t332-liste` | `03969e78fb` | 23.12. | 29.12. | überholt, spätere Fassung auf `main` oder reine Liste | technisch, am Code nachgesehen (Bello) |
 | `claude/bello-waffenzustand` | `33b9ec55d2` | 28.12. | 29.12. | überholt, spätere Fassung auf `main` oder reine Liste | technisch, am Code nachgesehen (Bello) |
 | `claude/gemini-dreh-2065-flucht` | `e02c41e557` | 26.12. | 29.12. | **offen**: Ausnahme im Test, gelockerte Tests nur mit Chefwort | noch keins |
-| `claude/stuttgart-fackel-flamme` | `66ecebfeab` | 29.12. | 29.12. | **offen**: Flamme der Fackel in der Hand bleibt vor hellem Stoff sichtbar; nicht auf `main`, Vorlage an den Chef nicht gefunden | noch keins |
+| `claude/stuttgart-fackel-flamme` | `66ecebfeab` | 29.12. | 29.12. | **verworfen** (29.12., Bello): neu eingebaut und gemessen, in Handygröße weder auf der Karte noch im Höhlenkampf noch im Ausrüstungsmenü ein deutlicher Unterschied | Bilder heute und neu angesehen, dem Chef gemeldet |
 
 Die große Zählung aller Zweige (Zwickau, 22.12.) liegt außerhalb des Repos in `C:\Bornim\ergebnisse\alte-zweige\zweige.md`: Zweige ohne eigene Commits oder mit Inhalt schon auf `main` brauchen keine Prüfung.

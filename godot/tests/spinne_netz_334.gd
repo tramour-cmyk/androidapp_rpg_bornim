@@ -145,9 +145,9 @@ func _netzzug(sd: int, lang: int, ring: String, platz := Vector2.INF) -> Diction
 	var sp = c["foe"]
 	var react := func(_t: Variant, _i: Variant) -> String: return ring
 	m.start(react)
-	if platz != Vector2.INF:
-		m.arena_punkte[h.id] = platz
 	m.gk.planen()
+	if platz != Vector2.INF:     # der Held geht nach der Ansage selbst heran: steht er schon nah, sagt die Spinne kein Netz mehr an (tests/spinne_biss.gd)
+		m.arena_punkte[h.id] = platz
 	var netz: bool = String((sp.gl.plan as Dictionary).get("art", "")) == "netz"
 	var vor: Vector2 = Arena.punkt(m, h)
 	var evs: Array = m.act(["KERBE", {"tun": Kerbe.WARTEN, "haltung": Kerbe.WEHR}], react)
