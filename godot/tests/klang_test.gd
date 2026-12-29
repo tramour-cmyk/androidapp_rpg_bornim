@@ -518,7 +518,7 @@ func _hoere_1750(k, n: int) -> Dictionary:
 	return {"l": aus, "e": e}
 
 
-## Eine kleine Karte wie skripte/karte.gd (zeichen, kacheln, daten, breite, hoehe) für feuer_weit
+## Eine kleine Karte wie skripte/karte.gd (zeichen, kacheln, daten, breite, hoehe, flaggen) für feuer_weit
 class _Probekarte:
 	var kacheln: Dictionary
 	var daten: Dictionary
@@ -526,6 +526,7 @@ class _Probekarte:
 	var hoehe: int
 	var zeilen: Array
 	var id := "probe"
+	var flaggen := {}     # wie karte.gd: ohne Merker brennt keine Wandfackel
 
 	func _init(d: Dictionary) -> void:
 		kacheln = d.kacheln
