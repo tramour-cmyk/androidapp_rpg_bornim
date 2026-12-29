@@ -27,6 +27,15 @@ func _alles() -> void:
 	_pruef("Zahlen: Anteil zwischen 0 und 1, beginnt erst nahe am Licht", soll[0] > 0.0 and soll[0] < 1.0 and soll[1] > 0.0 and soll[2] > soll[1], str(soll))
 	for n in ["boden", "halm"]:
 		_pruef(n + ".gdshader nimmt den gemeinsamen Schein", (load("res://shader/%s.gdshader" % n) as Shader).code.contains("EMISSION = bodenschein("))
+	# Kit neu und anders gebaut: der Shader bleibt, wie er ist (im Dorf fällt es dann unten auf, „Gras des Kits hat den Schein“)
+	var kopf := "shader_type spatial;\n"
+	var ecke := "void vertex() {\n}\n"
+	var punkt := "void fragment() {\n\tALBEDO = vec3(1.0);\n}\n"
+	for f in [["wie erwartet", kopf + ecke + punkt, true], ["ohne vertex", kopf + punkt, false], ["ohne fragment", kopf + ecke, false],
+			["fragment nicht am Ende", kopf + ecke + punkt + "void light() {\n}\n", false], ["fragment vorn", kopf + punkt + ecke, false]]:
+		var sh := Shader.new()
+		sh.code = f[1]
+		_pruef("Shader " + f[0], (GrasBausatz.mit_schein(sh) != sh) == f[2])
 	var spiel = load("res://spiel.tscn").instantiate()
 	root.add_child(spiel)
 	for i in 5: await process_frame

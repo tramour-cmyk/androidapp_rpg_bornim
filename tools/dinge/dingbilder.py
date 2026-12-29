@@ -1589,6 +1589,52 @@ for _art, _f in (("amulet", schmuck), ("talisman", schmuck), ("holy_symbol", sch
     STUECKE[_art] = (lambda r="COMMON", _a=_art, _f=_f: _f(_a, r))
 for _art in KLINGEN:
     STUECKE[_art] = (lambda r="COMMON", _a=_art: klinge(_a, r))
+def wurfmesser(r="COMMON"):
+    """Eigenes Taschenbild für das Wurfmesser-Bündel (3 schlanke Wurfmesser im Lederband mit Altbronze-Nieten, Signatur 302, matt)."""
+    teile, striche = [], []
+    stahl = _stahl(131)
+    griff_leder = stoff(0x52311f, 0.24, 132, 16)
+    band_leder = stoff(0x3a2417, 0.22, 133, 14)
+    bronze = farbe(0x9a7538)
+    for k, (ox, neig) in enumerate(((-0.19, -0.17), (0.0, 0.0), (0.19, 0.17))):
+        p0 = (0.50 + ox * 0.72, 0.85)
+        p1 = (0.50 + ox * 1.12, 0.14)
+        s, q, d, lang = achse(p0, p1)
+        s = s / lang
+        z_off = (1 if k == 1 else 0) * 6 + k * 0.5
+        # schlanke blattförmige Klinge (ohne Parierstange wie Wurfmesser B1)
+        sb = np.clip((s - 0.34) / 0.66, 0.0, 1.0)
+        breite = np.where(sb < 0.28, 0.022 + 0.020 * (sb / 0.28), 0.042 * np.clip(1.0 - (sb - 0.28) / 0.72, 0.0, 1.0) ** 0.72)
+        kl = (s >= 0.34) & (s <= 1.0) & (np.abs(q) <= breite)
+        hk = np.clip(1.0 - np.abs(q) / np.maximum(breite, 1e-4), 0.0, 1.0) * 0.018 * S + z_off
+        teile.append(Teil(kl, hk, stahl * (0.94 if k != 1 else 1.02), matt=0.52, k=1.0))
+        # Griff + Wicklung
+        gr = (s >= 0.07) & (s <= 0.35) & (np.abs(q) <= 0.022)
+        wick = 0.72 + 0.28 * (np.sin(s * 95.0) > 0)
+        teile.append(Teil(gr, aufblasen(gr, 0.022) + z_off, griff_leder * wick[..., None], matt=0.30))
+        # Bronze-Zwinge am Übergang
+        zw = (s >= 0.32) & (s <= 0.37) & (np.abs(q) <= 0.028)
+        teile.append(Teil(zw, aufblasen(zw, 0.018) + z_off + 2.0, bronze, matt=0.36))
+        # Ringknauf am Ende
+        kx, ky = p0[0] + d[0] * 0.03, p0[1] + d[1] * 0.03
+        kn_a = kreis(kx, ky, 0.026)
+        kn_i = kreis(kx, ky, 0.013)
+        ring = kn_a & (~kn_i)
+        teile.append(Teil(ring, aufblasen(kn_a, 0.02) + z_off, farbe(0x7c7b78), matt=0.40))
+        striche.append(strich([(p0[0] + d[0] * lang * 0.36, p0[1] + d[1] * lang * 0.36),
+                               (p1[0] - d[0] * 0.02, p1[1] - d[1] * 0.02)], 0.55, 0.55))
+    # Quergelegtes Lederband (Bündelhalter) + 3 Altbronze-Nieten
+    band = vieleck([(0.22, 0.44), (0.78, 0.44), (0.76, 0.55), (0.24, 0.55)])
+    teile.append(Teil(band, aufblasen(band, 0.028) + 18.0, band_leder, matt=0.30))
+    for nx in (0.31, 0.50, 0.69):
+        nt = kreis(nx, 0.495, 0.014)
+        teile.append(Teil(nt, aufblasen(nt, 0.014) + 22.0, bronze, matt=0.42))
+    striche.append(strich([(0.25, 0.46), (0.75, 0.46)], 0.45, 0.45))
+    striche.append(strich([(0.26, 0.53), (0.74, 0.53)], 0.45, 0.45))
+    return male(teile + steine(r), striche, saat=134)
+
+
+STUECKE["throwing_knife"] = wurfmesser
 # Aachen 15.12. (Chef 19:53/19:58, 92 und 94): neue Kleider aus dem Kaufpaket, zuerst mit dem Bild des naechsten alten Stuecks;
 # Mainz 24.12. (Release-Plan Block B): eigene Bilder
 for _art in ("noble_doublet", "mage_jacket", "cuffed_sleeves", "wide_sleeves"):

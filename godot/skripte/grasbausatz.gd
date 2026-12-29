@@ -83,11 +83,16 @@ static func heil(sh: Shader) -> Shader:
 static var _schein := {}
 static func mit_schein(sh: Shader) -> Shader:
 	if not _schein.has(sh):
-		var neu := Shader.new()
 		var teile := sh.code.split("void vertex() {", true, 1)
-		var ende := teile[1].rfind("}")
+		var rest := teile[1] if teile.size() == 2 else ""
+		var ende := rest.rfind("}")
+		# Aufbau anders als erwartet (Kit neu): fragment() muss die letzte Funktion sein, sonst bleibt der Shader, wie er ist (Test bodenschein)
+		if ende < 0 or rest.count("\nvoid ") != 1 or not rest.contains("\nvoid fragment() {") or rest.rfind("\n}") != ende - 1:
+			_schein[sh] = sh
+			return sh
+		var neu := Shader.new()
 		neu.code = teile[0] + "#include \"res://shader/bodenschein.gdshaderinc\"\nvarying float insel_k;\nvoid vertex() {" \
-			+ "\n\tinsel_k = night > 0.0 ? insel_naehe(VERTEX.xz) : 0.0;" + teile[1].substr(0, ende) + """
+			+ "\n\tinsel_k = night > 0.0 ? insel_naehe(VERTEX.xz) : 0.0;" + rest.substr(0, ende) + """
 	if (night > 0.0) {
 		float insel_a = insel_anteil(insel_k) * night;
 		EMISSION += bodenschein(ALBEDO, insel_k) * insel_anteil(insel_k) / max(insel_hell.x, 0.001);

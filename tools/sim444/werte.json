@@ -56607,7 +56607,6 @@
    "Bergbau",
    "Illusion",
    "Beschwörung",
-   "Wurfwaffen",
    "Schlösser knacken",
    "Fallen entschärfen",
    "Tiere beruhigen",
@@ -56629,7 +56628,6 @@
   ],
   "_verborgen": "461c: Bergbau zeigt sich erst ab Kapitel 2; die übrigen nicht wählbaren stehen bei der Erschaffung matt da (984.1, Fund t278.38)",
   "ohne_wirkung": [
-   "Wurfwaffen",
    "Schlösser knacken",
    "Fallen entschärfen",
    "Illusion",
@@ -56642,7 +56640,7 @@
    "Schneidern",
    "Runenkunde"
   ],
-  "_ohne_wirkung": "Release-Plan Block C (Chef 28.12.2026, 15:29: grau und nicht wählbar, bis es wirkt, siehe „nicht_waehlbar“): was in Kapitel 1 nichts bewirkt und in der Erschaffung den Satz [954.1.spaeter] trägt; vorher im Code (erschaffung_brs.gd OHNE_WIRKUNG). Am Code belegt 24.12.: keine Stelle liest den Wert dieser Fertigkeiten, zu Wurfwaffen gehört keine Waffe, Illusion und Beschwörung haben keinen Zauber. Aus der alten Liste entfallen, weil sie wirken: Überreden (Probe bei Pim), Einschüchtern (Späher verjagen), Heilkunde (Verband), Spähen (Gegner lesen). Neu: Bergbau. Schleichen wirkt seit dem 28.12. (welt „schleichen“), das Hügelvolk seit dem 29.12. (voelker „neue_wuerfe_je_kampf“)"
+  "_ohne_wirkung": "Release-Plan Block C (Chef 28.12.2026, 15:29: grau und nicht wählbar, bis es wirkt, siehe „nicht_waehlbar“): was in Kapitel 1 nichts bewirkt und in der Erschaffung den Satz [954.1.spaeter] trägt; vorher im Code (erschaffung_brs.gd OHNE_WIRKUNG). Am Code belegt 24.12.: keine Stelle liest den Wert dieser Fertigkeiten, Illusion und Beschwörung haben keinen Zauber. Aus der alten Liste entfallen, weil sie wirken: Überreden (Probe bei Pim), Einschüchtern (Späher verjagen), Heilkunde (Verband), Spähen (Gegner lesen). Neu: Bergbau. 28.12.: Wurfwaffen entfallen, es gibt Wurfmesser (Chef 28.12., 15:46). Schleichen wirkt seit dem 28.12. (welt „schleichen“), das Hügelvolk seit dem 29.12. (voelker „neue_wuerfe_je_kampf“)"
  },
  "absichten": {
   "_quelle": "1049 (Sokrates 12.11.): was jede Art im MARS ansagt, als Tabelle statt Zweigen in mars.gd _pick_intent; je Eintrag [Absicht, Anzahl im Los, Bedingung]; gewuerfelt nur bei mehr als einer Absicht; Stand gleich dem Code vor 1049 (Test absicht_1049); Namen neuer Absichten von Homer (1057)",
@@ -57010,6 +57008,7 @@
    ],
    "Jägerkind": [
     "shortbow",
+    "throwing_knife",
     "leather",
     "hood",
     "gloves",
@@ -57051,7 +57050,7 @@
     "leggings"
    ]
   },
-  "_start": "Klosterschueler und Schmiedelehrling bis 458.3 Kampfstab statt Streitkolben (870e Nachtrag, kein Modell). Startausruestung je Herkunft nach 'herkuenfte' (Waffe, Ruestung, Schild) als Grundform der Gegenstaende; 431h A (Chef 16.11., 10:08): dazu die Kleidung der Tracht in Kopf, Armen, Beinen, Umhang (der Held traegt, was in den Plaetzen steht), Kutte und Hemden (1401) mit den Werten der Lederruestung; Gold und Heiltraenke aus 'wirtschaft' (startgold, start_heiltraenke)"
+  "_start": "Klosterschueler und Schmiedelehrling bis 458.3 Kampfstab statt Streitkolben (870e Nachtrag, kein Modell). Startausruestung je Herkunft nach 'herkuenfte' (Waffe, Ruestung, Schild) als Grundform der Gegenstaende; 431h A (Chef 16.11., 10:08): dazu die Kleidung der Tracht in Kopf, Armen, Beinen, Umhang (der Held traegt, was in den Plaetzen steht), Kutte und Hemden (1401) mit den Werten der Lederruestung; Gold und Heiltraenke aus 'wirtschaft' (startgold, start_heiltraenke). Eine zweite Waffe in der Liste kommt in den Platz Zweitwaffe (brs_held.gd ausstatten): Jaegerkind ein Buendel Wurfmesser (STORY-K1-FERTIGKEITEN.md, Wurfwaffen)"
  },
  "zustaende": {
   "_quelle": "870.6 (Zu 870.6 von Tom 11.11., 02:13; Sokrates 20:05): was im Kampf noch in Wuerfeln der alten Fassung rechnete (Gift, Brand, Blutung, Schwaechung, Saettigung, Sammeln des Schamanen, Untotenzaehigkeit) nach dem BRS, ohne Massstab der alten Trefferpunkte. Alle Zahlen A, bis 444 sie misst (dann Chef)",
@@ -57340,7 +57339,7 @@
    ]
   },
   "_erlaubt": "A nach alt GearBases.affixesFor ohne Altwerte; Waffen mit Zauberkraft (Stab, Zauberstab) und Fokus wie FOKUS; SKILL kommt ab episch zu jeder Liste",
-  "_einzelstuecke": "161 Schritt 1 (Salzwedel 17.12.): die Werte je Einzelstueck stehen im Gegenstandskatalog, Feld einzel {seltenheit, guete, zusatz}, Grundform im Feld grundform. Frueher hier: 870.6 (870a 6 A: alt „+1“ wird Meisterhaft, Zusatzeigenschaften nur aus N 11): Werte A nach den alten Stuecken (Uniques.kt; Strahlen-, Feuer-, Blutungs- und Schadenswerte durch kritisch, Zauberschaden, Leben ersetzt); Namen und Texte im Gegenstandskatalog; Fluesterklinge als Dolch (Homer 870.14); vier neue Stuecke der Truhe cave_3 (STORY-BRS-HELD.md); Wurfwaffen (Elstern) fehlt noch eine Grundform",
+  "_einzelstuecke": "161 Schritt 1 (Salzwedel 17.12.): die Werte je Einzelstueck stehen im Gegenstandskatalog, Feld einzel {seltenheit, guete, zusatz}, Grundform im Feld grundform. Frueher hier: 870.6 (870a 6 A: alt „+1“ wird Meisterhaft, Zusatzeigenschaften nur aus N 11): Werte A nach den alten Stuecken (Uniques.kt; Strahlen-, Feuer-, Blutungs- und Schadenswerte durch kritisch, Zauberschaden, Leben ersetzt); Namen und Texte im Gegenstandskatalog; Fluesterklinge als Dolch (Homer 870.14); vier neue Stuecke der Truhe cave_3 (STORY-BRS-HELD.md); Wurfwaffen: Elstern, Grundform throwing_knife (28.12.)",
   "fertigkeit_grund": 10,
   "_fertigkeit_grund": "A (870a 6, kein Klassenfilter): Beute nach den Fertigkeiten des Helden gewichtet: Gewicht je Grundform = fertigkeit_grund + Wert der Fertigkeit, die sie braucht (Waffengruppe, Ruestung, Schild); ohne Fertigkeit fertigkeit_grund + fertigkeit_grund"
  },

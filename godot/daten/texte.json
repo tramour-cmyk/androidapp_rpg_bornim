@@ -640,8 +640,8 @@
         "en": "**Weapons**: One-handed, Two-handed, Polearms, Blunt Weapons, Daggers, Brawling, Shield, Bow, Crossbow, Throwing. **Armor**: Light, Medium, Heavy Armor, Dodge. **Shadow**: Stealth, Scouting, Lockpicking, Disarming Traps. **Magic**: Battle Magic, Warding, Healing Magic, Illusion, Summoning (with necromancy). **Wilds**: Calming Beasts. **Society**: Persuasion, Intimidation, Haggling. **Gathering**: Foraging, Mining, Fishing, Hunting (butchering, tracking). **Craft**: Smithing (metal, repairs, lockpicks), Tailoring (tanning, sewing, repairs), Alchemy, Cooking, Runecraft (enchanting), Medicine."
       },
       {
-        "de": "Erst später auf deiner Reise wirken: Wurfwaffen, Schlösser knacken, Fallen entschärfen, Illusion, Beschwörung, Tiere beruhigen, Bergbau, Angeln, Jagd, Schmieden, Schneidern, Runenkunde.",
-        "en": "These come into play only later on your journey: Throwing, Lockpicking, Disarming Traps, Illusion, Summoning, Calming Beasts, Mining, Fishing, Hunting, Smithing, Tailoring, Runecraft."
+        "de": "Erst später auf deiner Reise wirken: Schlösser knacken, Fallen entschärfen, Illusion, Beschwörung, Tiere beruhigen, Bergbau, Angeln, Jagd, Schmieden, Schneidern, Runenkunde.",
+        "en": "These come into play only later on your journey: Lockpicking, Disarming Traps, Illusion, Summoning, Calming Beasts, Mining, Fishing, Hunting, Smithing, Tailoring, Runecraft."
       },
       {
         "de": "**Erst wenn du es tust,** wächst eine Fertigkeit. Auf deinem Heldenblatt stehen die Fertigkeiten in Gruppen: was du kannst, mit Rang und Wert, das Übrige matt darunter. Hier im Handbuch stehen alle.",
@@ -703,6 +703,11 @@
       {
         "de": "**Metall und Magie.** Metall stört, wie der Körper die Magie aus der Umgebung aufnimmt. Darum gelingen Kampfmagie, Illusion und Beschwörung nur, wenn du am Leib Stoff oder Leder trägst, für jeden. Helm, Handschuhe, Beinschienen und Schild stören nicht. Heil- und Schutzmagie schöpfen aus dem eigenen Willen; sie gehen auch in Eisen.",
         "en": "**Metal and magic.** Metal disturbs how the body draws magic from its surroundings. So Battle Magic, Illusion and Summoning work only when you wear cloth or leather on your body, for everyone. Helmet, gloves, greaves and shield do not interfere. Healing and Warding draw on one's own will; they work in iron too."
+      },
+      {
+        "de": "**Nichts hält ewig.** Ausrüstung ist **makellos**, **benutzt**, **beschädigt** oder **defekt**, und mit ihrem Zustand sinkt, was sie leistet; das Spiel warnt dich rechtzeitig. Defekt heißt nutzlos, nicht verloren. Gegen viel schwächere Gegner nutzt sie sich kaum ab.",
+        "en": "**Nothing lasts forever.** Gear is **pristine**, **used**, **damaged** or **broken**, and as its state falls, so does what it does; the game warns you in time. Broken means useless, not lost. Against far weaker foes it hardly wears.",
+        "marke": "423.zustand"
       },
       {
         "kampf": true,
