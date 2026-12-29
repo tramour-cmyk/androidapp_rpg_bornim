@@ -767,6 +767,7 @@ def ausgang():
     P = part('Ding_' + stueck(MUND[0], NR - 1))
     for k in range(40 * len(MUND)):                                                           # Laub, vom Wind hereingeweht (alt 40 je Kachel)
         p = Vector((x + (h1(k, 1, 161) - 0.5) * TS * len(MUND), ty(NR - 2) - TS * (AUSSEN + 1.6) * h1(k, 2, 162) ** 0.7, 0.8))
+        if p.y < ty(NR + 0.3): continue   # draussen liegt es ohne Licht und staende schwarz auf dem hellen Boden (ausgang_schein)
         klumpen(P, p, 5 + 4 * h1(k, 3, 163), lambda q, nn: mixc(lin(0x5A4A20), lin(0x56643A), vn(q.x / 7, q.y / 7, 164)), 'weiss', seed=k, squash=0.1, n=6, lagen=3)
 
 DINGE = {'t': fackel, 'G': kristalle, 'i': tropfstein, '%': geroell, 'j': knochen, 'u': kisten, 'e': schlaflager, 'C': truhe,
@@ -945,6 +946,8 @@ for l in LICHTER:
 info = dict(kachel_m=TS / 100.0, spalten=NC, zeilen=NR, ursprung=dict(spalte=0, zeile=0), begehbar=walk, karte=ROWS, innen=True, hoehle=True,
             lichter=lichter, waende=WANDLISTE,
             hinweis='Meter; Blender: x = Spalte * Kachel, y = -Zeile * Kachel; in glTF/Godot: x gleich, z = +Zeile * Kachel')
+if MUND:   # gebiet.gd nacht(): Steinboden mittags zum Ausgang hin heller; ausgang = Mitte x, Kartenrand z, halbe Breite (Meter)
+    info['ausgang_schein'] = dict(BO['ausgang_schein'], ausgang=[(min(MUND) + max(MUND) + 1) / 2 * TS / 100.0, NR * TS / 100.0, len(MUND) / 2 * TS / 100.0])
 json.dump(info, open(os.path.join(OUT, ID + '-info.json'), 'w'), indent=0)
 json.dump(PRUEF_WASSER, open(os.path.join(OUT, ID + '-wasser.json'), 'w'))                 # 1564 pruef_wasser.py
 PX = 16                                                                                      # Bildpunkte je Kachel
