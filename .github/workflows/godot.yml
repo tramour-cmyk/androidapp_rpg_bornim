@@ -520,8 +520,8 @@ jobs:
             dinge=$(python3 -c "import json; l=json.load(open('tools/blender348/v3/leute.json')); print(' '.join(sorted({v['traegt'] for k, v in l.items() if k != '_liesmich' and v.get('traegt')})))")
             dinge="$dinge longsword shield shortsword quarterstaff round_shield"   # 376.1 Grundausruestung der vier Klassen (heldfigur.gd, auf dem Ruecken)
             # 522 (Chef 04.11., 11:55: „die alte Bewaffnung … war weg, aber die neue ist nicht sichtbar“): jede Waffe, die waffen.py bauen
-            # kann, auch fuer den Helden; Rapier, Kriegshammer, Streitkolben, Streitaxt und Morgenstern kommen aus Geminis Eigenbau
-            # (Schritt „Eigenbau-Waffen“), Speer, Zweihandwaffen, Hellebarde und Armbrust haben im Kampf noch kein Modell (BAU_AUSNAHMEN in tools/gegenstaende.py)
+            # kann, auch fuer den Helden; Rapier, Kriegshammer, Streitkolben, Streitaxt, Morgenstern und Speer kommen aus Geminis Eigenbau
+            # (Schritt „Eigenbau-Waffen“), Zweihandwaffen, Hellebarde und Armbrust haben im Kampf noch kein Modell (BAU_AUSNAHMEN in tools/gegenstaende.py)
             dinge="$dinge dagger scimitar handaxe shortbow longbow quiver wand staff"   # 643: Langbogen (auch Held) und Köcher (Garrick, Rücken); 1587 Zauber- und Magierstab
             mkdir -p godot/daten/waffen
             for w in $dinge; do
@@ -802,7 +802,7 @@ jobs:
           # 397: Held mit Pro-Ruhe ist ein Kaufmodell; dann steht daten/held.bin in daten/kauf.txt (Modelle bauen oder geholt mit figur)
           if grep -qx daten/held.bin godot/daten/kauf.txt; then grep -qx kampf/daten/held.bin $D/kauf.txt || echo kampf/daten/held.bin >> $D/kauf.txt; fi
           echo "Held im Kampfort: $(stat -c %s $D/held.bin) Bytes, $(grep -cx kampf/daten/held.bin $D/kauf.txt) Zeile in kampf/daten/kauf.txt"
-      # Release-Plan Block B: Rapier, Kriegshammer, Streitkolben, Streitaxt und Morgenstern aus Geminis Eigenbau (Speer und Hellebarde zurückgehalten, eigenbau_waffen.json) (docs/gemini/waffen, keine Kaufware, darum nicht in
+      # Release-Plan Block B: Rapier, Kriegshammer, Streitkolben, Streitaxt, Morgenstern und Speer aus Geminis Eigenbau (Hellebarde zurückgehalten, eigenbau_waffen.json) (docs/gemini/waffen, keine Kaufware, darum nicht in
       # kauf.txt), für Welt und Kampf; außerhalb der Blöcke wie der Held im Kampfort, ohne Blender (tools/gegenstaende/eigenbau_waffe.py)
       - name: Eigenbau-Waffen (Block B)
         run: python3 tools/gegenstaende/eigenbau_waffe.py godot/daten/waffen godot/kampf/daten
@@ -1008,6 +1008,7 @@ jobs:
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/balken_zeit_333.gd 2>&1 | grep -E "BALKEN333|HP_TRANSITION|FEHLER|SCRIPT ERROR"   # 333.1b Lebensbalken-Timing: shown.hp bleibt bis Aufschlag auf before
           set -o pipefail; timeout 120 ~/godot/godot --headless --fixed-fps 30 --path . -s res://tests/blick_angreifer_333.gd 2>&1 | grep -E "BLICK333|FEHLER|SCRIPT ERROR"   # Testbuild 333 (VORRANG 3): Ausrichtung zum aktuellen Angreifer und Ausweichrichtung
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/rapier_stich_333.gd 2>&1 | grep -E "FEHLER RAPIER333|RAPIER333|SCRIPT ERROR"   # Testbuild 333.5 Rapier-Stich (PIERCING, >= 2 Varianten) + Langschwert ohne Schild Abwechslung gegen Goblins
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/speer_einbau_test.gd 2>&1 | grep -E "FEHLER SPEEREINBAU|SPEEREINBAU|SCRIPT ERROR"   # Speer + Wolfsspieß: Reichweiten 1,34/1,50 m, Fallback Faust einheitlich, Stoßführung, Fackelarm einhändig, klinge_ab 0.1
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/krogg_stamm_333.gd 2>&1 | grep -E "FEHLER KROGG_STAMM333|KROGG_STAMM333|SCRIPT ERROR"   # Testbuild 333 Krogg am Baumstamm: _absetzen_zum_drehen bei Hindernis/Stamm im Schwenk
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/krogg_prankenhieb_perfect_test.gd 2>&1 | grep -E "FEHLER KROGG_PERFECT|KROGG_PERFECT|SCRIPT ERROR"   # Auftrag C: bei RING=PERFECT gegen Krogg spielt Prankenhieb statt Hieb
           set -o pipefail; timeout 200 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/einschlag_6011.gd 2>&1 | grep -E "^(FEHLER|EINSCHLAG6011)|SCRIPT ERROR"   # 601.1 Geschoss trifft den Rumpf, wo der Getroffene zuckt (Jerry)

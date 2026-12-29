@@ -2174,7 +2174,7 @@ func _sync() -> void:
 		var f := neu(x.id, x.side, key, Arena.punkt(mars, x), float(blicke.get(x.id, Arena.start_blick(mars, x))), bau)
 		if x.monster != null:
 			f.kit = Arena.kit_key(x)
-		if x.monster == null and key.ends_with(":longsword") and x.main_weapon() == null:
+		if x.monster == null and Arena.modell(x) == "":
 			f.angriffe = [W()["angriffsarten"]["Faust"].merged({"name": "Faust"})]
 		f.form = _form_fuer(x) if x.monster == null else Arena.form_figur(x)
 		f.tempo = Arena.tempo(mars, x)

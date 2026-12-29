@@ -891,6 +891,7 @@ func _arm_kauf(gleich := false) -> void:
 				schild_faust.tief_grad = float(OS.get_environment("TIEF1014"))
 	_fackel_kauf(sk)
 	_feste_faust(sk, main)
+	_waffe_zusatz_schichten(sk, main)
 	_schild_fest(sk, off)
 	if anim:
 		_idle()
@@ -902,7 +903,7 @@ func _feste_faust(sk: Skeleton3D, main: String) -> void:
 		var alt := sk.get_node("FesteFaust")
 		sk.remove_child(alt)
 		alt.queue_free()
-	var welche := "einhand" if Tragen.gang_von(main, false) == "einhand" else ("stab" if Tragen.art_von(main) == "stab" else "")
+	var welche := "einhand" if Tragen.gang_von(main, false) == "einhand" else ("stab" if Tragen.art_von(main) == "stab" or _ist_speer() else "")
 	var s_ := "r"
 	if _waffenhand() == "L":     # 4.4.1 Bogen links: eigene feste Faust, die linke Hand gespiegelt
 		welche = "bogen" if Tragen.art_von(main) == "bogen" else ""
@@ -922,6 +923,81 @@ func _feste_faust(sk: Skeleton3D, main: String) -> void:
 			ff.alt = ff.waffe.transform
 			sk.add_child(ff)
 			return
+
+
+## Zusatz-Schicht für Speer: Vorwärtsneigung in Ruhehaltung und zielgerichteter Stoß über FesteFaust.stab_richtung_lokal (kein move_child-Kampf, kein Flackern)
+class _SpeerNeigung extends SkeletonModifier3D:
+	var ff: SkeletonModifier3D = null
+	var anim: AnimationPlayer = null
+	var fig: Node3D = null
+	var grad := 32.0
+	var stoss_grad := 98.0
+	var stoss_min := 86.0
+	var stoss_max := 126.0
+
+	func _ziel_stoss_grad(sk: Skeleton3D) -> float:
+		if fig == null or not is_instance_valid(fig) or not (fig._stopp is Dictionary):
+			return stoss_grad
+		var z: Variant = (fig._stopp as Dictionary).get("ziel", null)
+		if z == null or not is_instance_valid(z) or not z.has_method("koerper"):
+			return stoss_grad
+		var leib: Array = z.koerper()
+		if leib.is_empty():
+			return stoss_grad
+		var ih := sk.find_bone("hand_r")
+		if ih < 0:
+			return stoss_grad
+		var hand_w := sk.global_transform * sk.get_bone_global_pose(ih).origin
+		var sum_p := Vector3.ZERO
+		for c: Array in leib:
+			sum_p += 0.5 * ((c[0] as Vector3) + (c[1] as Vector3))
+		var ziel_w := sum_p / float(leib.size())
+		var horiz := Vector2(ziel_w.x - hand_w.x, ziel_w.z - hand_w.z).length()
+		if horiz < 0.05:
+			return stoss_grad
+		var abwaerts_deg := rad_to_deg(atan2(hand_w.y - ziel_w.y, horiz))
+		return clampf(90.0 + abwaerts_deg, stoss_min, stoss_max)
+
+	func _process_modification() -> void:
+		if ff == null or not is_instance_valid(ff):
+			return
+		var nm := String(anim.current_animation) if anim else ""
+		var in_ruhe := nm == "SS_IdleCombat" or nm == "P1_IdleCombat" or nm == ""
+		var in_stoss := nm in SPEER_STOESSE
+		if in_ruhe:
+			var rad := deg_to_rad(grad)
+			ff.set("stab_richtung_lokal", Vector3(0.0, cos(rad), sin(rad)))
+		elif in_stoss:
+			var sk := get_skeleton()
+			var g := _ziel_stoss_grad(sk) if sk != null else stoss_grad
+			var rad_s := deg_to_rad(g)
+			ff.set("stab_richtung_lokal", Vector3(0.0, cos(rad_s), sin(rad_s)))
+		else:
+			ff.set("stab_richtung_lokal", Vector3.ZERO)
+
+
+func _waffe_zusatz_schichten(sk: Skeleton3D, main: String) -> void:
+	if sk.has_node("SpeerNeigung"):
+		var old := sk.get_node("SpeerNeigung")
+		sk.remove_child(old)
+		old.queue_free()
+	if main == "" or not _ist_speer():
+		return
+	var ff := sk.get_node_or_null("FesteFaust") as SkeletonModifier3D
+	if ff == null:
+		return
+	var reg := _waffen_stopp_regel()
+	var sp := _SpeerNeigung.new()
+	sp.name = "SpeerNeigung"
+	sp.ff = ff
+	sp.anim = anim
+	sp.fig = self
+	sp.grad = float(reg.get("speer_neigung_grad", 32.0))
+	sp.stoss_grad = float(reg.get("speer_stoss_grad", 98.0))
+	sp.stoss_min = float(reg.get("speer_stoss_grad_min", 86.0))
+	sp.stoss_max = float(reg.get("speer_stoss_grad_max", 126.0))
+	sk.add_child(sp)
+	sk.move_child(sp, ff.get_index())
 
 
 ## 4.4.1 Schild links (Chef 05.12., 22:5x „Ja“): Schild mit Griffstange (Tragen.SCHILD_STANGE) in der festen Faust wie unterwegs; das
@@ -1707,7 +1783,16 @@ func _ss() -> bool:
 
 const EINHAND_HIEBE := ["P1_AttackA", "P1_AttackB", "P1_AttackB_tief", "P1_Stich_kurz", "P1_AttackC"]     # ANIMSET 1 HANDED MELEE WEAPON (held_kampf.py) + tiefer/kurzer Stich (333.5)
 const EINHAND_STICHE := ["P1_AttackB", "P1_AttackB_tief", "P1_Stich_kurz"]     # Testbuild 333.5: Stich-Varianten fuer PIERCING / Rapier
+const SPEER_STOESSE := ["Stich", "P1_Stich_kurz", "P1_AttackB", "P1_AttackB_tief"]     # Speer: nur Stoßbewegungen, nie Schwert-Hiebe
 var stich_nr := 0
+
+
+func _ist_speer() -> bool:
+	var w: Variant = _in_hand()
+	if w == null or fighter.monster != null:
+		return false
+	var id := "" if w.get("id") == null else String(w.get("id"))
+	return id == "spear" or id.begins_with("spear_")
 
 
 func _ist_stichwaffe() -> bool:
@@ -1749,7 +1834,13 @@ func _idle(blende := -1.0) -> void:
 	if not is_nan(blick_soll) and anim and String(anim.current_animation).begins_with("Drehen"):
 		return
 	if _ss():
+		if _ist_speer():
+			anim.speed_scale = 1.0
 		_play("SS_IdleCombat", blende if blende >= 0.0 else 0.2)
+		return
+	if _ist_speer() and anim and anim.has_animation("P1_IdleCombat"):
+		anim.speed_scale = 1.0
+		_play("P1_IdleCombat", blende if blende >= 0.0 else 0.2)
 		return
 	if _einhand_ohne_schild():
 		_play("P1_IdleCombat", blende if blende >= 0.0 else 0.2)
@@ -4991,7 +5082,13 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	var winkel := 0.0     # Einhand-Hiebe: so weit dreht er sich in den Schlag, damit die Klinge geradeaus landet (form_je_art „winkel“)
 	var tief_wahl: Array = []     # Rudolf: [Weite, Aufschlag, Versatz] der tiefen Klinge (ebene.gd vorstoss „tief“)
 	if fighter.monster == null:
-		if _ss():
+		var ist_speer := _ist_speer()
+		if ist_speer:
+			var sp_h: Array = SPEER_STOESSE.filter(func(x: Variant) -> bool: return anim.has_animation(x))
+			if not sp_h.is_empty():
+				nm = String(sp_h[stich_nr % sp_h.size()])
+				stich_nr += 1
+		elif _ss():
 			var hiebe: Array = ["SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3"].filter(func(x: Variant) -> bool: return anim.has_animation(x))
 			if not hiebe.is_empty():
 				nm = hiebe[randi() % hiebe.size()]
@@ -5029,7 +5126,7 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 			reicht = geschnitten
 		elif reicht.is_empty() and not frei.is_empty():
 			reicht = frei
-		if not reicht.is_empty() and not nm in reicht:
+		if not ist_speer and not reicht.is_empty() and not nm in reicht:
 			var eigene: Array = reicht.filter(func(x: Variant) -> bool: return String(x).begins_with("SS_") == _ss())
 			var ist_st_r := _einhand_ohne_schild() and _ist_stichwaffe()
 			if ist_st_r:

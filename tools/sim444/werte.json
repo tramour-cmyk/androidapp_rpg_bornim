@@ -35079,6 +35079,12 @@
     "laenge": 0.16,
     "achse": "laengs",
     "vorn": 0.68
+   },
+   "held:FIGHTER:spear": {
+    "r": 0.45,
+    "laenge": 0.16,
+    "achse": "laengs",
+    "vorn": 0.68
    }
   },
   "_reichweite_je_angriff": "2170 Stufe 1: godot/tests/abstand_2170.gd mit Kaufmodellen, Ausgabe tools/sim444/abstand_2170_mess.txt (01.12.), ANGRIFF: m vor der eigenen Vorderkante; treffer = Spitze im Trefferbild, weiteste = im ganzen Angriff, stand = Stand im Spiel beim Aufschlag (bite/hieb [0]); Held und Söldner je Klasse und Waffe; Bogen: Hieb mit Bogen in der Hand (kein Nahangriff). Hauptwert je Art: reichweite_art",
@@ -35642,6 +35648,10 @@
    "held:FIGHTER:rapier": {
     "gehen": 2.13,
     "rennen": 4.27
+   },
+   "held:FIGHTER:spear": {
+    "gehen": 2.13,
+    "rennen": 4.27
    }
   },
   "_startabstand": "2170 Stufe 1: godot/tests/abstand_2170.gd mit Kaufmodellen, Ausgabe tools/sim444/abstand_2170_mess.txt (01.12.), START: Lücke Kapsel zu Kapsel, nächstes Paar Held/Gegner zu Kampfbeginn (Probekampf, Seed 7) Stand 10.12. (Chef 22:19: aktuelle Werte für die neuen Goblins und Kobolde auf gekauftem Körper): Goblin, Goblin-Späher, Goblin-Schamane und Kobold neu gemessen (mass_2188_mess.txt und abstand_2170_mess_2188.txt, Zeilen dieser Arten vom 10.12.), je Art die Gestalt aus Seed 7. Die übrigen Arten stehen noch mit dem Wert vom 01.12., vor dem Startabstand 6,3 m (Chef 06.12.); der Wert wird im Spiel nicht gelesen.",
@@ -35879,6 +35889,10 @@
    "held:FIGHTER:rapier": [
     "Schwerthieb",
     "Stich"
+   ],
+   "held:FIGHTER:spear": [
+    "Stich",
+    "Speer"
    ]
   },
   "_hoehe_je_art": "2188.1 (c): godot/tests/abstand_2170.gd HOEHE mit Kaufmodellen, Ausgabe tools/sim444/abstand_2170_mess_2188.txt (02.12.): höchster Punkt des gezeichneten Netzes ohne Waffe im Stand über dem Boden, gerundet auf 0,05 m; Schlüssel wie kapsel_je_art; Held und Söldner nach hoehe_volk. Mit Waffe höher Grak (3,54 m, Axt erhoben) und seit 10.12. der Goblin-Schamane (1,71 m, Stab) Stand 10.12. (Chef 22:19: aktuelle Werte für die neuen Goblins und Kobolde auf gekauftem Körper): Goblin, Goblin-Späher, Goblin-Schamane und Kobold neu gemessen (mass_2188_mess.txt und abstand_2170_mess_2188.txt, Zeilen dieser Arten vom 10.12.), je Art die Gestalt aus Seed 7.",
@@ -36003,6 +36017,10 @@
    "held:FIGHTER:rapier": {
     "Schwerthieb": 0.6,
     "Stich": 0.8
+   },
+   "held:FIGHTER:spear": {
+    "Stich": 1.34,
+    "Speer": 1.5
    }
   },
   "_kit_wie": "Prüfer 02.12., 17:50 (2188.1-Ü5), Regelseite 2188, 3 „Kobold … Kit „Dolch und Fell“: Dolch 0,6“ (figur.gd KOBOLD_KITS fell): Figuren je Kit ohne eigene Messung; Form (kapsel_je_art) und Höhe (hoehe_je_art) wie die genannte Figur, Angriffe eigen in angriffe_je_art",
