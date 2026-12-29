@@ -92,6 +92,17 @@ def skriptfehler(d, rc, out):
     return ['%d-mal %s' % (len(v), k) for k, v in funde.items()]
 
 
+PROTOKOLL = {}   # Test -> letzte Zeilen des Godot-Protokolls seines letzten Laufs mit Exit ungleich 0
+
+
+def protokoll_ende(d, zeilen=15):
+    """Letzte Zeilen des Protokolls unter user://logs: die Testzeile filtert mit grep, ein früh abgebrochener Lauf sagt sonst nichts."""
+    aus = []
+    for p in glob.glob(os.path.join(d, '**', 'logs', '*.log'), recursive=True):
+        aus += open(p, encoding='utf-8', errors='replace').read().strip().splitlines()[-zeilen:]
+    return aus
+
+
 def lauf(name, befehl, ablage):
     d = tempfile.mkdtemp(prefix='logik-')
     # user:// liegt am Windows-Rechner unter APPDATA. KERNTEST: Tests, die gebaute Modelle brauchen, dürfen nur hier überspringen
@@ -113,6 +124,8 @@ def lauf(name, befehl, ablage):
             os.killpg(p.pid, signal.SIGKILL); out, _ = p.communicate()
         rc = 'Zeit'
     befund = skriptfehler(d, rc, out)
+    if rc != 0:
+        PROTOKOLL[name] = protokoll_ende(d)
     shutil.rmtree(d, ignore_errors=True)
     return name, 'Skriptfehler' if rc == 0 and befund else rc, time.time() - t, out, befund
 
@@ -171,9 +184,16 @@ def main():
         if r[4]:   # ein Skriptfehler bleibt rot, auch wenn die Wiederholung sauber liefe
             rot.append(r)
             continue
+        erst = PROTOKOLL.get(r[0], [])   # vor der Wiederholung sichern
         r2 = lauf(r[0], befehle[r[0]], ablage)
         if r2[1] == 0:
             print('WACKELIG %s (nebeneinander Exit %s, allein grün)' % (r[0], r[1]))
+            # Bello 29.12. (spinne_biss): ohne die Ausgabe des roten Laufs war die Ursache nicht mehr zu finden
+            z = r[3].strip().splitlines()
+            print('    erster Lauf, %.0f s, Testzeilen %d:' % (r[2], len(z)))
+            print('\n'.join('    ' + x for x in [x for x in z[:-12] if 'FALSCH' in x or 'FEHLER' in x][:20] + z[-12:]))
+            print('    Godot-Protokoll, Ende:')
+            print('\n'.join('    ' + x for x in erst or ['(keins)']))
         else:
             rot.append(r2)
     einzeln_res = [lauf(n, befehle[n], ablage) for n in einzeln]
