@@ -108,6 +108,9 @@ func baue_figur() -> void:
 	# Kette 0,29, Gesicht 0,22: das Licht sass 9 cm ueber der Flamme seitlich am Kopf, traf die Brust von oben, das Gesicht streifend):
 	# Metall streut Lampenlicht wenig (kette_lampe), nachts weniger Umgebung (kette_umgebung in nacht()); Licht vor der Flamme (richte_fackel)
 	for m in mats: (m as ShaderMaterial).set_shader_parameter("kette_lampe", 0.35)
+	if not kauf and not FileAccess.file_exists("res://daten/held-info.json"):   # nur ohne gebaute Modelle (Kerntest): hier endet der Aufbau
+		push_error("Held ohne gebaute Modelle: held-info.json fehlt")
+		return
 	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/held-info.json")) if not kauf else \
 		{"gehen_m_je_s": modell.get_meta("gehen_m_je_s"), "rennen_m_je_s": modell.get_meta("rennen_m_je_s"), "faust_L": modell.get_meta("faust_L")}
 	volk_tempo = float(HeldFigur.gang_volk_modell(String(modell.get_meta("tracht", ""))).get("tempo", 1.0)) if kauf else 1.0
