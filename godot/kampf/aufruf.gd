@@ -202,9 +202,13 @@ static func blatt(h, zweite = null) -> Dictionary:
 
 static func _waffe(h, w) -> Dictionary:
 	var d: Dictionary = h.grundform(w["base"]) if w != null else {}
-	return {"id": String(w["base"]) if w != null else "", "de": String(d.get("de", "")), "en": String(d.get("en", "")),
+	var out := {"id": String(w["base"]) if w != null else "", "de": String(d.get("de", "")), "en": String(d.get("en", "")),
 		"ranged": bool(d.get("fern", false)), "reach": bool(d.get("reichweite", false)), "two": bool(d.get("zweihaendig", false)),
 		"type": String(d.get("schadensart", "BLUDGEONING"))}
+	if d.has("wuerfe"):     # Wurfwaffen (Chef 28.12., 15:46): so oft fliegt sie in diesem Kampf (Katalog form „wuerfe“); defekt fliegt keine
+		if Abnutzung.defekt(w): out["ranged"] = false
+		else: out["wuerfe"] = int(d["wuerfe"])
+	return out
 
 
 ## Kampf beginnen: [gegner] wie probe.gd FOES („WOLVES“ …), [held] BrsHeld oder MARS-Blatt (dann [held_tp] dazu), [soeldner]

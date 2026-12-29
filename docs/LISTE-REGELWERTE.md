@@ -380,7 +380,7 @@ Gelesen in: `regeln/lehrmeister.gd`
 
 ## waffen
 
-- **Regel** (`DESIGN-BRS.md` „4. Heldenstufe und Erfahrung“): Grundschaden der Waffe – Faustkampf 2, Wurfwaffe 4, Dolch 5 (Chef 25.12., vorher 4), Einhänder, Stumpfe Waffe und Bogen 6, Stangenwaffe und Armbrust 8, Zweihänder 10
+- **Regel** (`DESIGN-BRS.md` „4. Heldenstufe und Erfahrung“): Grundschaden der Waffe – Faustkampf 2, Wurfwaffe 4 (angenommen, Chef 29.12., Daumen 454514347; dazu drei Würfe je Kampf, 14 Gold bei Thessa, ab Stufe 1; das Jägerkind beginnt mit einem Bündel, Daumen 454514348), Dolch 5 (Chef 25.12., vorher 4), Einhänder, Stumpfe Waffe und Bogen 6, Stangenwaffe und Armbrust 8, …
 - **Herkunft der Zahlen:** N 4: Grundschaden und Grundwert; Klingen fuer Schleim-Widerstand A
 - **Gelesen von:** `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, `regeln/kerbe.gd`, `regeln/mars.gd`, `skripte/beute.gd`, `skripte/menue.gd`, `tools/sim444/sim.py`, `tools/sim444/handlungen.py`
 
@@ -2404,7 +2404,7 @@ Gelesen in: `regeln/abnutzung.gd`, Sim.
 
 #### wirtschaft.abnutzung.leistung
 
-Gelesen in: Sim.
+Gelesen in: `regeln/abnutzung.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -2584,10 +2584,10 @@ Gelesen in: Sim.
 | `volk_max` | 9 | E 78: das Volk hebt bis 9; 933 A (Chef 11.11., 13:07): senkt bis 2 (vorher nie unter 3) | `regeln/brs_held.gd` |
 | `volk_min` | 2 | – | `regeln/brs_held.gd` |
 | `wanderer_fertigkeiten` | 2 | – | `regeln/brs_held.gd` |
-| `nicht_waehlbar` | Bergbau, Illusion, Beschwörung, Wurfwaffen, Schlösser knacken, Fallen entschärfen, Tiere beruhigen, Angeln, Jagd, Schmieden, Schneidern, Runenkunde | Chef 28.12.2026, 15:29: Ja zu „Soll alles, was noch nichts bewirkt, bis dahin grau und nicht wählbar sein?“: alle Fertigkeiten aus „ohne_wirkung“, sichtbar, wieder wählbar, sobald sie wirken; gilt nur für die eigene Wahl, nicht für die feste Ausstattung der Herkünfte und nicht für Spielstände. Vorher 984.1 (Chef 11.11., 20:12 „984 A“): Illusion und Beschwörung in Kapitel 1 nicht zur Wahl wie Bergbau (461c) | `regeln/brs_held.gd` |
+| `nicht_waehlbar` | Bergbau, Illusion, Beschwörung, Schlösser knacken, Fallen entschärfen, Tiere beruhigen, Angeln, Jagd, Schmieden, Schneidern, Runenkunde | Chef 28.12.2026, 15:29: Ja zu „Soll alles, was noch nichts bewirkt, bis dahin grau und nicht wählbar sein?“: alle Fertigkeiten aus „ohne_wirkung“, sichtbar, wieder wählbar, sobald sie wirken; gilt nur für die eigene Wahl, nicht für die feste Ausstattung der Herkünfte und nicht für Spielstände. Vorher 984.1 (Chef 11.11., 20:12 „984 A“): Illusion und Beschwörung in Kapitel 1 nicht zur Wahl wie Bergbau (461c) | `regeln/brs_held.gd` |
 | `im_menue_verborgen` | Bergbau, Illusion, Beschwörung | Was das Heldenmenü (Reiter „Fertigkeiten“) unter den ungeübten nicht nennt; Stand vor dem 28.12., als es dafür „nicht_waehlbar“ las | `skripte/menue.gd` |
 | `verborgen` | Bergbau | 461c: Bergbau zeigt sich erst ab Kapitel 2; die übrigen nicht wählbaren stehen bei der Erschaffung matt da (984.1, Fund t278.38) | `regeln/brs_held.gd` |
-| `ohne_wirkung` | Wurfwaffen, Schlösser knacken, Fallen entschärfen, Illusion, Beschwörung, Tiere beruhigen, Bergbau, Angeln, Jagd, Schmieden, Schneidern, Runenkunde | Release-Plan Block C (Chef 28.12.2026, 15:29: grau und nicht wählbar, bis es wirkt, siehe „nicht_waehlbar“): was in Kapitel 1 nichts bewirkt und in der Erschaffung den Satz [954.1.spaeter] trägt; vorher im Code (erschaffung_brs.gd OHNE_WIRKUNG). Am Code belegt 24.12.: keine Stelle liest den Wert dieser Fertigkeiten, zu Wurfwaffen gehört keine Waffe, Illusion und Beschwörung haben keinen Zauber. Aus der alten Liste entfallen, weil sie wirken: Überreden (Probe bei Pim), Einschüchtern (Späher verjagen), Heilkunde (Verband), Spähen (Gegner lesen). Neu: Bergbau. Schleichen wirkt seit dem 28.12. (welt „schleichen“), das Hügelvolk seit dem 29.12. (voelker „neue_wuerfe_je_kampf“) | `skripte/erschaffung_brs.gd` |
+| `ohne_wirkung` | Schlösser knacken, Fallen entschärfen, Illusion, Beschwörung, Tiere beruhigen, Bergbau, Angeln, Jagd, Schmieden, Schneidern, Runenkunde | Release-Plan Block C (Chef 28.12.2026, 15:29: grau und nicht wählbar, bis es wirkt, siehe „nicht_waehlbar“): was in Kapitel 1 nichts bewirkt und in der Erschaffung den Satz [954.1.spaeter] trägt; vorher im Code (erschaffung_brs.gd OHNE_WIRKUNG). Am Code belegt 24.12.: keine Stelle liest den Wert dieser Fertigkeiten, Illusion und Beschwörung haben keinen Zauber. Aus der alten Liste entfallen, weil sie wirken: Überreden (Probe bei Pim), Einschüchtern (Späher verjagen), Heilkunde (Verband), Spähen (Gegner lesen). Neu: Bergbau. 28.12.: Wurfwaffen entfallen, es gibt Wurfmesser (Chef 28.12., 15:46). Schleichen wirkt seit dem 28.12. (welt „schleichen“), das Hügelvolk seit dem 29.12. (voelker „neue_wuerfe_je_kampf“) | `skripte/erschaffung_brs.gd` |
 
 ### erschaffung.voelker
 
@@ -2859,7 +2859,7 @@ Gelesen in: `regeln/brs_held.gd`
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `Wachsoldat` | longsword, chain_shirt, round_shield, wraps, boots, cloak | – | Sim. |
-| `Jägerkind` | shortbow, leather, hood, gloves, boots | – | – |
+| `Jägerkind` | shortbow, throwing_knife, leather, hood, gloves, boots | – | – |
 | `Zauberlehrling` | quarterstaff, robe, leggings | – | – |
 | `Klosterschüler` | quarterstaff, novice_habit, wraps, leggings | – | – |
 | `Kräutersammler` | dagger, forager_shirt, wraps, leggings | – | Sim. |
@@ -2987,7 +2987,7 @@ Gelesen in: `regeln/mars.gd`
 | `fertigkeit_grund` | 10 | A (870a 6, kein Klassenfilter): Beute nach den Fertigkeiten des Helden gewichtet: Gewicht je Grundform = fertigkeit_grund + Wert der Fertigkeit, die sie braucht (Waffengruppe, Ruestung, Schild); ohne Fertigkeit fertigkeit_grund + fertigkeit_grund | `skripte/beute.gd` |
 
 - **spanne:** 644a A mit Spanne (Chef 12.11., 08:21; DESIGN-BRS.md 11 'Gegenstandsstufe'): die Gegenstandsstufe hebt die Zusatzeigenschaften in Schritten von zusatz_schritt_stufen Stufen (1-3 einmal, 4-6 doppelt, 7-9 dreifach ...); 'spanne' [von, bis] mal Schritt, beim Fund gewuerfelt, am Stueck steht die Zahl, die wirkt; Schutzwert 'wert' mal Schritt; Grundwert je Stueck immer +1; Fertigkeit (episch) +1, ab Stufe 6 +2. Rechnung tools/sim444/stufe644a.py
-- **einzelstuecke:** 161 Schritt 1 (Salzwedel 17.12.): die Werte je Einzelstueck stehen im Gegenstandskatalog, Feld einzel {seltenheit, guete, zusatz}, Grundform im Feld grundform. Frueher hier: 870.6 (870a 6 A: alt „+1“ wird Meisterhaft, Zusatzeigenschaften nur aus N 11): Werte A nach den alten Stuecken (Uniques.kt; Strahlen-, Feuer-, Blutungs- und Schadenswerte durch kritisch, Zauberschaden, Leben ersetzt); Namen und Texte im Gegenstandskatalog; Fluesterklinge als Dolch (Homer 870.14); vier neue Stuecke der Truhe cave_3 (STORY-BRS-HELD.md); Wurfwaffen (Elstern) fehlt noch eine Grundform
+- **einzelstuecke:** 161 Schritt 1 (Salzwedel 17.12.): die Werte je Einzelstueck stehen im Gegenstandskatalog, Feld einzel {seltenheit, guete, zusatz}, Grundform im Feld grundform. Frueher hier: 870.6 (870a 6 A: alt „+1“ wird Meisterhaft, Zusatzeigenschaften nur aus N 11): Werte A nach den alten Stuecken (Uniques.kt; Strahlen-, Feuer-, Blutungs- und Schadenswerte durch kritisch, Zauberschaden, Leben ersetzt); Namen und Texte im Gegenstandskatalog; Fluesterklinge als Dolch (Homer 870.14); vier neue Stuecke der Truhe cave_3 (STORY-BRS-HELD.md); Wurfwaffen: Elstern, Grundform throwing_knife (28.12.)
 
 ### gegenstaende.zusatzzahl
 
