@@ -5,7 +5,7 @@
 # gehören nicht in die Liste). Vorher wie auf dem Bauserver „Karten und Texte“ und „Klang“, Import nur, wenn sich unter godot/
 # etwas geändert hat. Jeder Test bekommt ein eigenes user:// (XDG_DATA_HOME), darum laufen sie nebeneinander.
 # Der Rest (Messungen mit Kaufmodellen, Bilder, Filme) bleibt in godot.yml und 918.
-import os, re, shutil, signal, subprocess, sys, tempfile, time
+import glob, os, re, shutil, signal, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 import yaml
 
@@ -69,6 +69,28 @@ def zeit(befehl):
     return max([ZEIT] + [int(x) for x in m])
 
 
+def skriptfehler(d, rc):
+    """Bello 29.12.: Godot endet auch nach einem Skriptfehler mit 0, und die Testzeilen filtern ihn oft weg. Er steht aber im Protokoll,
+    das Godot je Lauf nach user://logs schreibt (project.godot, file_logging). Gibt je Stelle Anzahl, Meldung und Aufrufkette; leer
+    heißt sauber. Fehlt das Protokoll nach grünem Ende, ist das auch ein Befund, sonst würde die Prüfung unbemerkt blind."""
+    protokolle = glob.glob(os.path.join(d, '**', 'logs', '*.log'), recursive=True)
+    if not protokolle:
+        return ['Protokoll fehlt (user://logs): Skriptfehler nicht prüfbar'] if rc == 0 else []
+    funde = {}
+    for p in protokolle:
+        z = open(p, encoding='utf-8', errors='replace').read().splitlines()
+        for i, kopf in enumerate(z):
+            if not re.match(r'(USER )?SCRIPT ERROR:', kopf):
+                continue
+            kette = []
+            for w in z[i + 1:]:
+                if not w.startswith('   '):
+                    break
+                kette.append(w)
+            funde.setdefault('\n'.join([kopf] + kette), []).append(p)
+    return ['%d-mal %s' % (len(v), k) for k, v in funde.items()]
+
+
 def lauf(name, befehl, ablage):
     d = tempfile.mkdtemp(prefix='logik-')
     # user:// liegt am Windows-Rechner unter APPDATA. KERNTEST: Tests, die gebaute Modelle brauchen, dürfen nur hier überspringen
@@ -89,8 +111,9 @@ def lauf(name, befehl, ablage):
         else:
             os.killpg(p.pid, signal.SIGKILL); out, _ = p.communicate()
         rc = 'Zeit'
+    befund = skriptfehler(d, rc)
     shutil.rmtree(d, ignore_errors=True)
-    return name, rc, time.time() - t, out
+    return name, 'Skriptfehler' if rc == 0 and befund else rc, time.time() - t, out, befund
 
 
 # Bello 25.12.: die erzeugten Seiten unter docs/ müssen zu ihrer Quelle passen (dieselben Aufrufe wie godot.yml „Daten pruefen“)
@@ -144,6 +167,9 @@ def main():
     for r in res:
         if r[1] == 0:
             continue
+        if r[4]:   # ein Skriptfehler bleibt rot, auch wenn die Wiederholung sauber liefe
+            rot.append(r)
+            continue
         r2 = lauf(r[0], befehle[r[0]], ablage)
         if r2[1] == 0:
             print('WACKELIG %s (nebeneinander Exit %s, allein grün)' % (r[0], r[1]))
@@ -157,11 +183,12 @@ def main():
     shutil.rmtree(ablage, ignore_errors=True)
     gemeldet = [r for r in rot if r[0] in meldend]
     rot = [r for r in rot if r[0] not in meldend]
-    for name, rc, s, out in gemeldet + rot:
+    for name, rc, s, out, befund in gemeldet + rot:
         print('%s %s (Exit %s, %.0f s):' % ('MELDET' if name in meldend else 'ROT', name, rc, s))
         # Bello 28.12. (Lauf 52351459210): die rote Zeile stand vor den letzten zwölf und fehlte; Zeilen mit FEHLER immer nennen
         zeilen_aus = out.strip().splitlines()
         print('\n'.join('    ' + z for z in [z for z in zeilen_aus[:-12] if 'FEHLER' in z or 'SCRIPT ERROR' in z][:20] + zeilen_aus[-12:]))
+        print(''.join('    ' + z + '\n' for b in befund for z in b.splitlines()), end='')
     gesamt = len(res) + len(einzeln_res)
     print('LOGIK %d gut, %d rot, %d meldend rot (%.0f s)' % (gesamt - len(rot) - len(gemeldet), len(rot), len(gemeldet),
                                                           time.time() - t0))
