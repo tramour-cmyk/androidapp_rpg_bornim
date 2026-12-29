@@ -806,7 +806,8 @@ func _process(dt: float) -> void:
 		var boden := String(_karte.kacheln.get(z, {}).get("name", ""))
 		if ist_pfuetze(_karte.daten, t): boden = "PFUETZE"
 		var rennt := anim.current_animation.begins_with("Rennen")
-		effekt(schritt_klang(String(_karte.daten.get("art", "")), _karte.id, boden), schritt_pegel(rennt, boden))
+		var leise := float(Schleichen.werte()["schritt_pegel"]) if _held.get("schleicht") == true and not rennt else 1.0     # geduckt setzt er leise auf
+		effekt(schritt_klang(String(_karte.daten.get("art", "")), _karte.id, boden), schritt_pegel(rennt, boden) * leise)
 	_phase = f
 
 

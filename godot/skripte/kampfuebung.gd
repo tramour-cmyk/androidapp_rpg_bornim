@@ -28,6 +28,7 @@ const WIRKEN_UEBT := ["Z_WUND", "Z_BANN", "Z_HAUT", "Z_BEISTAND"]
 var zaehler := {}     # "Fertigkeit|Gegnerstufe" -> Benutzungen
 var gewirkt_gezaehlt := {}     # Zauber aus WIRKEN_UEBT -> wie oft schon gezählt (mars.gd Fighter.gewirkt)
 var gegner_hoechst := 0
+var erschlichen := false     # der Held kam unbemerkt heran: Schleichen ist geübt (spiel.gd schleichen_geuebt), zählt hier nur für die Probe
 
 ## Eine Meldung (mars._say) mit dem, was in dem Augenblick gilt; [mars] fuer Kaempfer und Waffe in der Hand, [daten] der Held nach BRS
 func hoere(e: Dictionary, mars, daten := {}) -> void:
@@ -90,7 +91,7 @@ static func benutzt(e: Dictionary, b: Dictionary, lage: Dictionary) -> Array:
 func gutschreiben(ende: String, s: Dictionary, h: Dictionary) -> Array:
 	var ev := []
 	if ende != "WON": return ev
-	var namen := []
+	var namen := [Schleichen.FERTIGKEIT] if erschlichen else []
 	var keys := zaehler.keys()
 	keys.sort()
 	for k in keys:

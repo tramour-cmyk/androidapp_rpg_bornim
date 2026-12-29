@@ -209,7 +209,7 @@ func _ein_stil() -> void:
 	var W := Spielstaende.WECHSEL
 	var klang := root.get_node_or_null("/root/Klang") != null     # „Schritte“ und die Lautstärke gibt es nur mit dem Klang-Knoten
 	var soll := [["Spielstand", Spielstaende.TAT], ["Sprache", W], [Schwierigkeit.titel(), W], ["Grafik", Spielstaende.WEITER], ["Blut", W], ["Tempo", W], ["Rückfragen", W],
-		["Joystick", W], ["Rennen", W], ["Aktion", W], ["Karte", W]] + ([["Schritte", W]] if klang else []) + [["Handbuch", Spielstaende.WEITER], ["Über", Spielstaende.WEITER], ["Hauptmenü", Spielstaende.WEITER]]
+		["Joystick", W], ["Aktion", W], ["Karte", W]] + ([["Schritte", W]] if klang else []) + [["Handbuch", Spielstaende.WEITER], ["Über", Spielstaende.WEITER], ["Hauptmenü", Spielstaende.WEITER]]
 	var ist: Array = zeilen.map(func(n: Node) -> Array: return [String(n.get_meta("einstell")["wort"]), String(n.get_meta("einstell")["art"])])
 	pruefe(ist == soll, "(S) Zeilen im Reiter „System“: %s statt %s" % [ist, soll])
 	var koepfe: Array = _labels(m.inhalt).map(func(l: Label) -> String: return l.text).filter(func(t: String) -> bool: return t in ["SPIELSTAND", "SPIEL", "KAMPF", "BEDIENUNG", "LAUTSTÄRKE", "HELLIGKEIT", "HILFE UND AUSGANG"])
