@@ -164,6 +164,7 @@ func starte(w: Dictionary) -> void:
 	Spielstand.platz = maxi(1, int(w.get("platz", 1)))   # 399.1: vier Plaetze wie alt; gespeichert wird in diesen
 	var stand := Spielstand.lade(Spielstand.platz) if w.get("laden", false) else {}
 	Herde.neues_spiel()   # 490: Game.herds gehoeren zum laufenden Spiel
+	Testmodus.lage_vorbei()
 	if not stand.is_empty():
 		zustand = Zustand.aus_daten(stand["zustand"])
 		werte = BrsHeld.aus_spiel_daten(stand["held"])   # 870.4
@@ -1889,8 +1890,7 @@ func lage_herstellen(l: Dictionary) -> void:
 	if not fehler.is_empty():
 		ui.kurz(Sprache.t({"de": "Lage nicht herstellbar: ", "en": "Cannot set up: "}) + String(fehler[0]))
 		return
-	Herde.beachten_nicht = l.has("ruhig")   # 542: wie „Monster: beachten nicht“ im Reiter, kein Kampf auf dem Weg; gilt wie „unsterblich“ nur für diese Lage
-	Testmodus.lage_schalter(l)   # 1480
+	Testmodus.lage_schalter(l)   # 1480; 542: ruhig wie „Monster: beachten nicht“ im Reiter, kein Kampf auf dem Weg; nur für diese Lage
 	if l.has("stufe"): Testmodus.stufe_setzen(werte, zustand, int(l["stufe"]))
 	if l.has("vorraete"): Testmodus.vorraete(werte, zustand)
 	if l.has("einmaliges"): await test_tat("einmaliges", [])
@@ -2556,7 +2556,9 @@ func _process(dt: float) -> void:
 	Wetter.uhr(zustand.minuten, wetter.rng)   # W3: Regen von selbst nach der Spieluhr
 	licht_nach_uhr()
 	# 490: Monster ziehen, solange der Held frei unterwegs ist (Mode.Explore); Kraeuter wachsen bei Sonnenaufgang nach
-	if herde and not im_kampf and not ui.spricht() and rast_ort == "" and laden == null and not brett_offen and not get_tree().paused: herde.schritt(dt)
+	if not im_kampf and not ui.spricht() and rast_ort == "" and laden == null and not brett_offen and not get_tree().paused:
+		if herde: herde.schritt(dt)
+		else: Herde.uhr += int(dt * 1000.0)     # an Orten ohne Monster läuft ihre Uhr weiter (Ruhe nach der Flucht)
 	if kraut_tag != kraut_heute(): kraeuter_neu()
 	if nebel and nebel.an:   # 505: Nebel nachziehen; Leute und Monster nur in Sicht (WorldScreen: fog != VISIBLE nicht gezeichnet)
 		nebel.schritt(dt)

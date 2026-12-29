@@ -33,6 +33,7 @@ signal schleichen()                      # getippt; spiel.gd entscheidet
 var ausdauer_balken: Ausdauer.Balken      # 399.1 StaminaBar
 var ort: Label
 var mess: Label
+var warnung: Label
 var textfeld: PanelContainer
 var sprecher: Label                     # 399.1: Name im Kasten, gesperrte Versalien in Gold
 var weiter_zeichen: Label               # ▼, blinkt wie alt alle 400 ms
@@ -74,6 +75,11 @@ func _ready() -> void:
 	mess.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	mess.custom_minimum_size.x = 1080 - 48
 	mess.visible = "--messen" in OS.get_cmdline_user_args()   # 399.1: im Spiel nur mit dem Testmodus (Bildrate, Standort), wie alt FrameMeter
+	warnung = schild(Vector2(24, oy + 60), int(round(14 * Stil.SP)))     # Testschalter, die Prüfpunkte verfälschen, unter dem Ortsnamen, links der Windrose
+	warnung.add_theme_color_override("font_color", Stil.WARN)
+	warnung.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	warnung.custom_minimum_size.x = 1080 - 48 - Windrose.GROESSE - 32 * AktionsKnopf.DP
+	warnung.visible = false
 	windrose = Windrose.new()                # 348.6 Runde 11 (Chefrunde 25.10., 11:48): rechts oben, Probeknoepfe darunter
 	windrose.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	windrose.position = Vector2(-Windrose.GROESSE - 16 * AktionsKnopf.DP, oy)
@@ -648,8 +654,19 @@ func ring(an: bool) -> void:
 
 var standort := ""                       # 399.1 Testmodus „Standort anzeigen“ (PlaceMeter): Karte und Kachel, von spiel.gd
 
+## solange ein Testschalter an ist, der Prüfpunkte verfälscht, sagt es eine Zeile auf der Karte; die Messwerte rücken darunter
+func _warne() -> void:
+	var w := Testmodus.verfaelscht(Sprache.aktiv() == "de") if Testmodus.ist_an() else ""
+	if w == warnung.text: return
+	warnung.text = w
+	warnung.visible = w != ""
+	warnung.size.y = 0.0
+	warnung.position.y = ort.position.y + ort.get_combined_minimum_size().y + 2 * AktionsKnopf.DP
+	mess.position.y = warnung.position.y + warnung.get_combined_minimum_size().y if warnung.visible else ort.position.y + 60
+
 func messe(times: Array) -> void:
 	if Engine.get_process_frames() % 15 == 0: Testmodus.leistung_anwenden(get_tree())   # 1145: Schalter „Messen ohne …“
+	if Engine.get_process_frames() % 15 == 0: _warne()
 	if not mess.visible or Engine.get_process_frames() % 15 != 0 or times.is_empty(): return
 	if not ("--messen" in OS.get_cmdline_user_args() or Testmodus.bildrate):
 		mess.text = standort if Testmodus.standort else ""

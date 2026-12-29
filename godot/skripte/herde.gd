@@ -18,7 +18,8 @@ var spiel                         # spiel.gd: Held, Zustand, BrsHeld, Licht
 var enc: Dictionary
 var schutz: Array = []
 var liste: Array[Streuner] = []
-var jetzt := 0                    # ms seit dem Betreten (App-Uhr wie Game.now)
+static var uhr := 0               # ms Spielzeit über alle Orte: ruhig_bis steht in „bestand“ und gälte sonst nach dem Ortswechsel falsch lang
+var jetzt := 0                    # diese Uhr, so weit sie hier ist (Game.now)
 var frieden_bis := 0              # Game.peaceUntil: nach dem Kampf 2,5 s
 var schonzeit := 3                # Game.graceSteps
 var zufall := RandomNumberGenerator.new()
@@ -32,6 +33,7 @@ static var beachten_nicht := false
 func _init(k: Karte, s) -> void:
 	karte = k
 	spiel = s
+	jetzt = uhr
 	name = "Herde"
 	enc = k.daten.get("begegnungen", {})
 	schutz = k.daten.get("schutz", [])
@@ -51,6 +53,8 @@ func _ready() -> void:
 static func neues_spiel() -> void:
 	bestand.clear()
 	wiederkehr.clear()
+	uhr = 0
+	Streuner.geste_zuletzt_ms = -Streuner.GESTE_ABSTAND_MS
 
 func _zeige(d: Dictionary) -> Streuner:
 	if not Begleiter.an(): d.erase("begleiter")
@@ -58,6 +62,7 @@ func _zeige(d: Dictionary) -> Streuner:
 	if not d.has("aufmerksam"): d["aufmerksam"] = zufall_aufmerksam.randf_range(Schleichen.werte()["aufmerksam"][0], Schleichen.werte()["aufmerksam"][1])
 	var s := Streuner.aus_daten(d, karte)
 	s.naechst_ms = jetzt + 500 + zufall.randi_range(0, 2000)
+	s.verweilen_bis = jetzt
 	add_child(s)
 	liste.append(s)
 	for i in maxi(0, s.begleiter):
@@ -176,6 +181,7 @@ func _stark() -> bool: return spiel.held_werte().stufe >= int(karte.daten.get("s
 
 func schritt(dt: float) -> void:
 	jetzt += int(dt * 1000.0)
+	uhr = jetzt
 	if spiel.held == null: return
 	var h: Vector2i = spiel.held.kachel
 	var stark := _stark()
