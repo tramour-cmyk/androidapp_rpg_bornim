@@ -116,7 +116,9 @@ func _lauf() -> void:
 	spiel.betrete("cave", Vector2i(10, 13), "LEFT")
 	var alle: Array = Wandfackeln.an(spiel.karte)
 	var weg: Array = spiel.gebiet.raumlicht.waende.filter(func(w: Array) -> bool: return w[1] is MeshInstance3D and (w[1] as MeshInstance3D).layers == 0)
-	pruefe(weg.size() == 1, "nur der Sims am Teich ist unsichtbar, nicht %d Stücke" % weg.size())
+	var namen: Array = weg.map(func(w: Array) -> String: return String((w[1] as MeshInstance3D).name))
+	print("SIMSE ", namen)
+	pruefe(weg.size() == 2, "nur die zwei Simse am Teich sind unsichtbar, nicht %s" % [namen])
 	for volk: String in HeldFigur.VOLK_MODELL:
 		for g in ["m", "w"]:
 			for f: Dictionary in alle:

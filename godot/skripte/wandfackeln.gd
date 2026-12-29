@@ -97,12 +97,13 @@ static func _halter(g: Gebiet, f: Dictionary) -> Node3D:
 	_dunkles_eisen(h)
 	for m: MeshInstance3D in h.find_children("*", "MeshInstance3D", true, false): m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF     # sonst steht sein Schatten groß an der Wand
 	_an_wand(g.raumlicht, String(an_der.name), [h])
-	# die niedrige Fassung der Wand ragt als Sims in den Raum und würfe unter der Fackel ein schwarzes Band auf den Boden; den Schatten der
-	# Wand wirft schon ihre hohe Fassung (raumlicht.gd schattenfels). Er schnitte dem Helden, der zum Anzünden herantritt, in 0,4 m Höhe die Beine ab: unsichtbar
-	var fuss := Vector3(h.position.x, 0, h.position.z)
+	# die niedrigen Fassungen der Nachbarwände ragen hier als Sims aus dem Fels in den Raum: sie würfen unter der Fackel ein schwarzes Band
+	# auf den Boden, schnitten dem Helden, der zum Anzünden herantritt, in 0,4 m Höhe die Beine ab und zögen eine Tuschelinie über die Wand.
+	# Darum ohne Bild und Schatten; den Schatten wirft schon die hohe Fassung (raumlicht.gd schattenfels)
+	var fuss := Vector3(h.position.x, float(daten()["sims_m"]), h.position.z)
 	for w: Array in g.raumlicht.waende:
 		var tief := w[1] as MeshInstance3D
-		if tief == null or (tief.transform * tief.mesh.get_aabb()).intersects_segment(fuss + Vector3.UP * float(daten()["hoehe"]), fuss + n * Karte.TS) == null: continue
+		if tief == null or (w[3] as Vector3).dot(n) > 0.9 or not (tief.transform * tief.mesh.get_aabb()).has_point(fuss): continue
 		tief.layers = 0
 		tief.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return h
