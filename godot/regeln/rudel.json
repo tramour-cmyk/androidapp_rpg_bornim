@@ -96,7 +96,7 @@
 	"plan_geduld_ms": 3500,
 	"stoss_ab_ms": 1000,
 	"zurueck_tempo": 0.6,
-	"hof_nah": 0.8,
+	"hof_nah": 1.0,
 	"umweg": 1.2,
 	"umweg_hof": 1.6,
 	"kopf_grad": 55,
