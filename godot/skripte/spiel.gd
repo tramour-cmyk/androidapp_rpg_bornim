@@ -2270,7 +2270,7 @@ func brate() -> void:
 		if held and held.feuerhaende: held.feuerhaende.fleisch_fertig(true)
 		await get_tree().create_timer(float(werte_["urteil_s"])).timeout
 	else:
-		gut = await bratring.lauf(float(werte_["ring_ms"]), Rast.braten_fenster(held_werte()), ort + Vector3.UP * 0.3 if ort != Vector3.INF else ort)
+		gut = await bratring.lauf(Rast.braten_ring(held_werte()), Rast.braten_fenster(held_werte()), ort + Vector3.UP * 0.3 if ort != Vector3.INF else ort)
 		klang("effekt", ["brand", 0.6] if gut else ["ring_daneben", 0.7])
 		if held and held.feuerhaende: held.feuerhaende.fleisch_fertig(gut)
 		await get_tree().create_timer(float(werte_["urteil_s"])).timeout

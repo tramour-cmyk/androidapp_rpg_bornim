@@ -2823,7 +2823,8 @@ Gelesen in: Sim.
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `rang` | 0 | – | Sim. |
-| `ring_ms` | 3000 | – | – |
+| `ring_ms` | 1500 | – | – |
+| `ring_je_kochen` | 60 | – | – |
 | `fenster_ms` | 260 | – | – |
 | `fenster_je_kochen` | 10 | – | – |
 | `uebung` | 1 | – | Sim. |

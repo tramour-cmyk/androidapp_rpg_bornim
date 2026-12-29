@@ -57,6 +57,13 @@ func _lauf() -> void:
 	pruefe("leicht Text", Rast.braten(z, hw, true), "Das kannst du im Schlaf: Gebratenes Fleisch ×2.")
 	pruefe("leicht Uebung", snappedf(float(z.fert["uebung"]["Kochen"]), 0.001), snappedf(float(w["uebung"]) * 0.1, 0.001))
 	pruefe("Fenster waechst", Rast.braten_fenster(neu(24, 1)[1]) > Rast.braten_fenster(neu(0, 1)[1]), true)
+	# Chef 29.12., 15:36: schlecht heißt schneller Ring, gut heißt langsamer; bei Kochen 24 die „etwa 3 s“ aus 966, nie schneller als im Kampf
+	var ringe := [0, 1, 10, 24].map(func(k: int) -> float: return Rast.braten_ring(neu(k, 1)[1]))
+	pruefe("Ring wird mit Kochen langsamer %s" % [ringe], ringe[0] < ringe[1] and ringe[1] < ringe[2] and ringe[2] < ringe[3], true)
+	pruefe("Ring bei Kochen 0 hoechstens halb so lang wie „etwa 3 s“ %s" % [ringe], ringe[0] <= 1500.0, true)
+	pruefe("Ring bei Kochen 24 etwa 3 s %s" % [ringe], absf(ringe[3] - 3000.0) <= 200.0, true)
+	pruefe("Ring nie schneller als im Kampf %s" % [ringe], ringe[0] >= float(load("res://kampf/kampfort.gd").RING_MS), true)
+	pruefe("Spiel nimmt Ring und Fenster nach Kochen", FileAccess.get_file_as_string("res://skripte/spiel.gd").contains("bratring.lauf(Rast.braten_ring(held_werte()), Rast.braten_fenster(held_werte()), "), true)
 	# der Ring: im Fenster gut, zu früh, zu spät, gar nicht
 	for fall: Array in [[1000.0, true], [850.0, true], [500.0, false], [-1.0, false]]:
 		var r := Bratring.new()
