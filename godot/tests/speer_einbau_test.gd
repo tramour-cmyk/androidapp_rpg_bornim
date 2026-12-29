@@ -391,22 +391,23 @@ func _lauf() -> void:
 			fg.queue_free()
 			await _warte_frames(2)
 
-		# 5. Echte Eindringtiefe der Stahlspitze in den Rumpf + freier Holzschaft gegen alle 4 Gegner (Goblin, Kobold, Wolf, Krogg)
-		var gegner_4 := [
+		# 5. Echte Eindringtiefe der Stahlspitze + freier Holzschaft gegen alle 3 Zweibeiner (Goblin, Kobold, Krogg)
+		# und alle 7 Tiere (Wolf, Grimmzahn, Keiler, Spinne, Ratte, Hundertfüßer, Grabhund).
+		var gegner_zwei := [
 			["goblin", "Goblin", ""],
 			[Mars.CALLED, "Kobold", "kobold"],
-			["wolf", "Wolf", "kaufwolf"],
 			["bugbear", "Krogg", ""],
 		]
 		var sp_k: Dictionary = Arena.kapsel_von("held:FIGHTER:spear")
 		var sp_cfg: Dictionary = reg.get("speer_stich", {})
 		var blade_y0 := float(sp_cfg.get("klinge_ab_m", 1.20))
 		var tip_y1 := float(sp_cfg.get("spitze_lokal_m", 1.58))
-		# Radiale Kapseltiefe > 0 cm (2,0 cm inkl. liegender Wolf-Wirbelsaeule mit r=16 cm und schraegem Stich auf den kleinen Kobold)
+		var sp_sr := float(sp_cfg.get("schaft_r_m", 0.015))
+		var sp_t_schr := int(sp_cfg.get("tier_klinge_schritte", 20))
 		var min_pen := 0.02
 		var max_pen := float(sp_cfg.get("eindring_max_m", 0.24))
 		var min_shaft := 0.02
-		for fe: Array in gegner_4:
+		for fe: Array in gegner_zwei:
 			var fid := String(fe[0])
 			var fkey := String(fe[1])
 			Figur.ersatz_art = String(fe[2])
@@ -416,8 +417,7 @@ func _lauf() -> void:
 				var cnm := String(cs[0])
 				var reach_m := float(cs[1])
 				var auf_s := float(cs[2])
-				# Wolf (kaufwolf) hat in werte.json vorn=1,40 m (Altwolf); im echten Spiel stellt ebene.gd angriffsplatz auf 2,83 m (0,68+1,40+0,75)
-				var dist := (float(sp_k["vorn"]) + float(fo_k["vorn"]) + 0.75) if fkey == "Wolf" else (float(sp_k["vorn"]) + reach_m + float(fo_k["vorn"]))
+				var dist := float(sp_k["vorn"]) + reach_m + float(fo_k["vorn"])
 				var hf := _baue_held("spear", "round_shield", false, false, "PIERCING", true)
 				var ff := _baue_gegner(fid)
 				var h_fg: Node3D = Figur.new()
@@ -455,7 +455,7 @@ func _lauf() -> void:
 					var blade_w: Vector3 = wn.global_transform * Vector3(0.0, blade_y0, 0.0)
 					var tip_w: Vector3 = wn.global_transform * Vector3(0.0, tip_y1, 0.0)
 					var d_tip := _punkt_luecke(tip_w, rumpf)
-					var d_shaft := float(Figur._stopp_stelle([[grip_w, blade_w, 0.015]], rumpf)[0])
+					var d_shaft := float(Figur._stopp_stelle([[grip_w, blade_w, sp_sr]], rumpf)[0])
 					min_shaft_m = minf(min_shaft_m, d_shaft)
 					var phase := String(h_fg._stopp.get("phase", ""))
 					if phase == "halt":
@@ -469,6 +469,83 @@ func _lauf() -> void:
 				pruefe(shaft_at_peak >= min_shaft and min_shaft_m >= 0.0, "%s: Holzschaft bleibt frei vor Rumpf (bei Peak %.1f cm, min %.1f cm)" % [lbl, shaft_at_peak * 100.0, min_shaft_m * 100.0])
 				h_fg.queue_free()
 				f_fg.queue_free()
+				await _warte_frames(2)
+
+		# 5b. Alle 7 Tiere: Erster-Kontakt-Eindringtiefe (inkl. Kopf/Schnauze/Kiefer/Hals/Beine) + Schaft/Tülle frei!
+		var t_max_pen := float(sp_cfg.get("tier_eindring_max_m", 0.13)) + 0.03
+		var t_min_shaft := 0.04
+		var tiere_7 := [
+			["Wolf", "WOLVES"], ["Grimmzahn", "GRIMM"], ["Keiler", "BOARS"],
+			["Spinne", "SPINNE"], ["Ratte", "RATTE"], ["Hundertfüßer", "CENTIPEDES"], ["Grabhund", "GRABHUND"],
+		]
+		for te: Array in tiere_7:
+			var tlbl := String(te[0])
+			var tenc := String(te[1])
+			var h_r := _baue_held("spear", "round_shield", false, false, "PIERCING", true)
+			var foes_r: Array = Aufruf.gegner(tenc, _monsters, Wuerfel.new(28))
+			var m_r := Mars.new([h_r], foes_r, _tab, Wuerfel.new(28), Wuerfel.new(12))
+			m_r.kampfort = ""; m_r.brs_einrichten(); m_r.kerbe = true; m_r.chosen = true
+			m_r.start(func(_t: Variant, _i: Variant) -> String: return Mars.PERFECT)
+			h_r.max_hp = 100000; h_r.hp = 100000; foes_r[0].max_hp = 100000; foes_r[0].hp = 100000
+			var e_r: Variant = m_r._ebene()
+			e_r._sync()
+			var d03_t := float(e_r.finde(h_r.id).k["vorn"]) + float(e_r.finde(foes_r[0].id).k["vorn"]) + 0.30
+			m_r.arena_punkte[h_r.id] = Vector2.ZERO
+			m_r.arena_punkte[foes_r[0].id] = Vector2(d03_t, 0.0)
+			e_r.blicke[h_r.id] = 0.0; e_r.blicke[foes_r[0].id] = PI
+			e_r._sync()
+			var v_r: Dictionary = m_r.gk.vorschlag(h_r)
+			var dist_t := (v_r["hin"] as Vector2).distance_to(Vector2(d03_t, 0.0)) if v_r.has("hin") else d03_t
+			if m_r.ebene != null:
+				m_r.ebene.mars = null; m_r.ebene = null
+			var tier_cases := [["P1_AttackB", 0.43, dist_t]]
+			if tlbl == "Wolf":
+				tier_cases.append(["Stich", 0.37, float(sp_k["vorn"]) + float(Arena.kapsel_von("Wolf")["vorn"]) + 0.75])
+			for tcs: Array in tier_cases:
+				var cnm_t := String(tcs[0])
+				var auf_t := float(tcs[1])
+				var d_use := float(tcs[2])
+				var foes_v: Array = Aufruf.gegner(tenc, _monsters, Wuerfel.new(28))
+				var h_v := _baue_held("spear", "round_shield", false, false, "PIERCING", true)
+				var h_fg: Node3D = Figur.new()
+				var f_fg: Node3D = Figur.new()
+				root.add_child(h_fg); root.add_child(f_fg)
+				h_fg.setup(h_v, _ort); f_fg.setup(foes_v[0], _ort)
+				h_fg.position = Vector3(-d_use * 0.5, 0.0, 0.0); h_fg.rotation.y = PI * 0.5
+				f_fg.position = Vector3(d_use * 0.5, 0.0, 0.0); f_fg.rotation.y = -PI * 0.5
+				await _warte_frames(6)
+				var clen_t: float = h_fg.anim.get_animation(cnm_t).length if h_fg.anim.has_animation(cnm_t) else 1.0
+				if h_fg.tween != null and h_fg.tween.is_valid(): h_fg.tween.kill()
+				h_fg.gang = ""
+				h_fg.tween = h_fg.create_tween(); h_fg.tween.tween_interval(clen_t + 0.5)
+				h_fg.schlag_name = cnm_t; h_fg.anim.speed_scale = 1.0
+				h_fg._play(cnm_t, 0.08)
+				h_fg.waffe_stoppt("treffer", f_fg, roundi(auf_t * 1000.0))
+				var halt_t := false
+				var pen_halt := -1.0
+				var hit_nm_t := ""
+				var min_sh_t := INF
+				var sh_halt_t := INF
+				for _i in 36:
+					await _warte_frames(1)
+					var pts_t: Array = h_fg._speer_punkte_live()
+					var caps_t: Array = Figur._speer_rumpf_kapseln_von(f_fg, false)
+					if pts_t.size() == 3 and not caps_t.is_empty():
+						var ds_t := float(Figur._stopp_luecke([[pts_t[0], pts_t[1], sp_sr]], caps_t, 0))
+						min_sh_t = minf(min_sh_t, ds_t)
+						if String(h_fg._stopp.get("phase", "")) == "halt":
+							halt_t = true
+							var ein_t: Array = Figur._speer_klinge_eintritt(pts_t[1], pts_t[2], caps_t, sp_t_schr)
+							if float(ein_t[0]) > pen_halt:
+								pen_halt = float(ein_t[0])
+								hit_nm_t = String(ein_t[2])
+								sh_halt_t = ds_t
+				var lbl_t := "3D Tier %s/%s (dist=%.2f m)" % [tlbl, cnm_t, d_use]
+				pruefe(halt_t, "%s: Treffer-Stopp erreicht ('halt')" % lbl_t)
+				pruefe(pen_halt >= min_pen and pen_halt <= t_max_pen, "%s: Stahlspitze stoppt sauber an erster Körperstelle '%s' (%.1f cm, Soll %.1f..%.1f cm)" % [lbl_t, hit_nm_t, pen_halt * 100.0, min_pen * 100.0, t_max_pen * 100.0])
+				pruefe(sh_halt_t >= t_min_shaft and min_sh_t >= t_min_shaft, "%s: Schaft & Tülle frei vor allen Körperteilen (Halt %.1f cm, min %.1f cm >= %.1f cm)" % [lbl_t, sh_halt_t * 100.0, min_sh_t * 100.0, t_min_shaft * 100.0])
+				h_fg.queue_free(); f_fg.queue_free()
+				Figur.ersatz_art = ""
 				await _warte_frames(2)
 		Figur.ersatz_art = ""
 	else:
