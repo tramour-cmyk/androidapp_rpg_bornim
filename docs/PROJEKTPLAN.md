@@ -294,6 +294,9 @@ Vom Chef heute entschieden und oben im Abschnitt eingetragen: Entscheidungsmatri
   - **Glückskind** des Hügelvolks (454514338): Fassung A, der erste Fehlschlag des Helden wird einmal je Kampf neu gewürfelt, Meldung „Glück gehabt! Neuer Wurf!“ Im Bau, `claude/bello-glueckskind`.
   - **Netz der Riesenspinne** (454514339) und **Tageslicht am Höhleneingang** (454514343): mit dem Schleichen auf `claude/bello-mischung-18` `ab53f4ee44`, kommt nach grünem Lauf auf `main`.
   - **Kettenhemd** (454514340): Muster am Menschen angenommen; Frau, andere Völker, Jorin, Ketten- und Schuppenpanzer bei Gemini, je mit Bild an den Chef.
+  - **Kettenhemd der Menschenfrau** (454514349, 29.12., 12:09): so ins Spiel. Einbau auf `claude/bello-kettenhemd-frau`; die anderen Völker, Ketten- und Schuppenpanzer bleiben unverändert, bis ihr Bild angenommen ist.
+  - **Mischung 20 auf `main`** (`8abb111d2e`): Meldung „Neue Fertigkeit“, Glückskind des Hügelvolks, fester Takt im Sterbetest. Gemini und Bauserver grün (52493820858).
+  - **Schild bei einhändiger Zweitwaffe:** Regelfrage beim Chef, gebaut auf `claude/bello-schild-zweitwaffe`.
   - **Wandfackeln, dunkler Halter** (454514341, Nachtrag zu 454514333).
   - **Wurfmesser im Kampf** (454514342): nur das Bild. Offen: Schaden, Preis und Texte, je eigene Frage.
 - **Testbuild 335 freigegeben (Chef im Chat, 29.12., 09:34: „Ja, bau Testbuild 335, sobald der Umhang drin ist“):** Mischung 18 (Schleichen, Spinnennetz, Höhleneingang) und Umhang. Prüfliste bei Stuttgart, jede Lage vorher gespielt. Wurfmesser, Glückskind, Kettenhemd und Lager Krogg folgen später.
