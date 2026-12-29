@@ -44,6 +44,8 @@ var _eps_div := 0.0001
 var _eps_len := 0.001
 var _eps_ortho := 0.01
 var _tg_leg_r := 0.11
+var _rb_basis := 0.88
+var _rb_var := 0.24
 var _last_wrap_sc := -1.0
 var _rng := RandomNumberGenerator.new()
 var _prev_target_pos := Vector3.ZERO
@@ -150,6 +152,8 @@ func _ready() -> void:
 		queue_free(); return
 	var ls: Dictionary = reg["licht_schutz"] as Dictionary
 	_eps_div = float(ls["eps_div"]); _eps_len = float(ls["eps_len"]); _eps_ortho = float(ls["eps_ortho"])
+	var fs_r: Dictionary = reg["fessel"] as Dictionary
+	_rb_basis = float(fs_r["ribbon_breite_basis"]); _rb_var = float(fs_r["ribbon_breite_var"])
 	_rng.seed = _seed_val
 	_init_materials(reg)
 	_cache_spider_bone(reg)
@@ -231,7 +235,7 @@ func _cache_target_bones(reg: Dictionary) -> void:
 		for k: String in LEG_KEYS: _tg_bones[k] = _find_bone_any(_tg_sk, fs["knochen_" + k] as Array)
 	var hw: float = float(fs["fallback_hip_w_m"])
 	if _tg_sk != null and int(_tg_bones.get("l_huefte", -1)) >= 0 and int(_tg_bones.get("r_huefte", -1)) >= 0:
-		hw = maxf(_bone_w(_tg_sk, int(_tg_bones["l_huefte"])).distance_to(_bone_w(_tg_sk, int(_tg_bones["r_huefte"]))), 0.05)
+		hw = maxf(_bone_w(_tg_sk, int(_tg_bones["l_huefte"])).distance_to(_bone_w(_tg_sk, int(_tg_bones["r_huefte"]))), float(fs["hip_min_w_m"]))
 	_tg_leg_r = clampf(hw * float(fs["radius_hip_mul"]), float(fs["radius_min_m"]), float(fs["radius_max_m"])) * _scale_f
 
 func _spinneret_pos(reg: Dictionary) -> Vector3:
@@ -287,7 +291,8 @@ func _interp_leg(pts: PackedVector3Array, off: int, t: float) -> Vector3:
 
 func _leg_radius(t: float, fs: Dictionary, sc: float) -> float:
 	var rs: Array = fs["radius_t_knochen"] as Array
-	var m: float = lerpf(float(rs[0]), float(rs[1]), clampf(t / 0.6, 0.0, 1.0)) if t <= 0.6 else (lerpf(float(rs[1]), float(rs[2]), (t - 0.6) / 0.4) if t <= 1.0 else lerpf(float(rs[2]), float(rs[3]), clampf((t - 1.0) / 0.65, 0.0, 1.0)))
+	var t_mid: float = float(fs["radius_t_mitte"])
+	var m: float = lerpf(float(rs[0]), float(rs[1]), clampf(t / maxf(t_mid, _eps_div), 0.0, 1.0)) if t <= t_mid else (lerpf(float(rs[1]), float(rs[2]), (t - t_mid) / maxf(1.0 - t_mid, _eps_div)) if t <= 1.0 else lerpf(float(rs[2]), float(rs[3]), clampf((t - 1.0) / maxf(float(fs["radius_t_oben_span"]), _eps_div), 0.0, 1.0)))
 	return _tg_leg_r * m * sc
 
 func _stadium_ring(p_l: Vector3, p_r: Vector3, r: float, fs: Dictionary) -> PackedVector3Array:
@@ -338,19 +343,19 @@ func _init_wrap_nodes(reg: Dictionary) -> void:
 	var eights := []; var en: int = int(fs["achter_anz"])
 	for ei: int in en:
 		var ef: float = float(ei) / maxf(float(en - 1), 1.0)
-		eights.append({"tc": lerpf(t_min + 0.10, t_max - 0.14, ef), "tilt": (_rng.randf() - 0.5) * 2.0 * float(fs["achter_span_t"]),
-			"w": float(fs["achter_breite_m"]) * lerpf(0.84, 1.18, _rng.randf()) * _scale_f, "lv": ef})
+		eights.append({"tc": lerpf(t_min + float(fs["achter_t_pad_unten"]), t_max - float(fs["achter_t_pad_oben"]), ef), "tilt": (_rng.randf() - 0.5) * 2.0 * float(fs["achter_span_t"]),
+			"w": float(fs["achter_breite_m"]) * lerpf(float(fs["achter_breite_min_mul"]), float(fs["achter_breite_max_mul"]), _rng.randf()) * _scale_f, "lv": ef})
 	var crosses := []; var xn: int = int(fs["kreuz_anz"])
 	for ci: int in xn:
-		crosses.append({"u0": float(ci) / float(xn) + (_rng.randf() - 0.5) * 0.08, "du": lerpf(0.14, 0.34, _rng.randf()) * (1.0 if ci % 2 == 0 else -1.0),
-			"t0": lerpf(t_min, 0.85, _rng.randf()), "t1": lerpf(0.95, t_max, _rng.randf()), "w": float(fs["kreuz_breite_m"]) * lerpf(0.80, 1.22, _rng.randf()) * _scale_f, "lv": float(ci) * 0.14})
+		crosses.append({"u0": float(ci) / float(xn) + (_rng.randf() - 0.5) * float(fs["kreuz_u_jitter"]), "du": lerpf(float(fs["kreuz_du_min"]), float(fs["kreuz_du_max"]), _rng.randf()) * (1.0 if ci % 2 == 0 else -1.0),
+			"t0": lerpf(t_min, float(fs["kreuz_t0_max"]), _rng.randf()), "t1": lerpf(float(fs["kreuz_t1_min"]), t_max, _rng.randf()), "w": float(fs["kreuz_breite_m"]) * lerpf(float(fs["kreuz_breite_min_mul"]), float(fs["kreuz_breite_max_mul"]), _rng.randf()) * _scale_f, "lv": float(ci) * 0.14})
 	var patches := []; var pn: int = int(fs["flicken_anz"])
 	for pi: int in pn:
-		patches.append({"u0": float(pi) / float(pn) + (_rng.randf() - 0.5) * 0.10, "us": lerpf(0.22, 0.34, _rng.randf()),
-			"t0": lerpf(t_min + 0.06, 0.90, _rng.randf()), "t_span": float(fs["flicken_t_span"]) * lerpf(0.75, 1.15, _rng.randf()), "lv": float(pi) / maxf(float(pn), 1.0)})
+		patches.append({"u0": float(pi) / float(pn) + (_rng.randf() - 0.5) * float(fs["flicken_u_jitter"]), "us": lerpf(float(fs["flicken_us_min"]), float(fs["flicken_us_max"]), _rng.randf()),
+			"t0": lerpf(t_min + float(fs["flicken_t0_pad"]), float(fs["flicken_t0_max"]), _rng.randf()), "t_span": float(fs["flicken_t_span"]) * lerpf(float(fs["flicken_span_min_mul"]), float(fs["flicken_span_max_mul"]), _rng.randf()), "lv": float(pi) / maxf(float(pn), 1.0)})
 	var anchors := []; var an: int = int(fs["boden_anker_anz"])
 	for ai: int in an:
-		anchors.append({"leg": 0 if ai % 2 == 0 else 3, "ang": float(ai) * TAU / float(an) + (_rng.randf() - 0.5) * 0.55,
+		anchors.append({"leg": 0 if ai % 2 == 0 else 3, "ang": float(ai) * TAU / float(an) + (_rng.randf() - 0.5) * float(fs["boden_anker_ang_jitter_rad"]),
 			"out": lerpf(float(fs["boden_anker_out_min_m"]), float(fs["boden_anker_out_max_m"]), _rng.randf()) * _scale_f, "lv": float(ai) * 0.23})
 	_wrap_spec = {"bands": bands, "eights": eights, "crosses": crosses, "patches": patches, "anchors": anchors}
 
@@ -365,7 +370,7 @@ func _rebuild_wrap(pts: PackedVector3Array, sc: float, reg: Dictionary) -> void:
 	var fs: Dictionary = reg["fessel"] as Dictionary
 	_wrap_rebuilds += 1; _last_wrap_pts = pts.duplicate(); _last_wrap_sc = sc
 	var t_min: float = float(fs["t_min"]); var t_max: float = float(fs["t_max"])
-	var wob_a: float = float(fs["stadium_wackel"]); var cr_m: float = float(fs["cross_ribbon_mul"])
+	var wob_a: float = float(fs["stadium_wackel"]); var wob_t: float = float(fs["stadium_t_wackel"]); var cr_m: float = float(fs["cross_ribbon_mul"])
 
 	_im_wrap_loop.clear_surfaces(); _im_wrap_loop.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	for bd: Dictionary in (_wrap_spec["bands"] as Array):
@@ -374,16 +379,16 @@ func _rebuild_wrap(pts: PackedVector3Array, sc: float, reg: Dictionary) -> void:
 		var strip := PackedVector3Array()
 		for si: int in int(float(rn) * (1.0 + float(fs["stadium_overlap_frac"]))) + 1:
 			var frac: float = float(si) / float(rn)
-			var tt: float = clampf(tc + sin(frac * TAU) * float(bd["slope"]) * 0.5 + 0.022 * sin(frac * TAU * 2.0 + wob), t_min, t_max)
+			var tt: float = clampf(tc + sin(frac * TAU) * float(bd["slope"]) * 0.5 + wob_t * sin(frac * TAU * 2.0 + wob), t_min, t_max)
 			var ring: PackedVector3Array = _stadium_ring(_interp_leg(pts, 0, tt), _interp_leg(pts, 3, tt), _leg_radius(tt, fs, sc) * (1.0 + wob_a * sin(frac * TAU * 3.0 + wob)), fs)
 			strip.append(to_local(ring[(si + int(float(bd["ph"]) * float(rn))) % rn]))
 		_ribbon(_im_wrap_loop, strip, float(bd["w"]), float(bd["lv"]), Vector3.UP, cr_m)
-	var cn: int = int(fs["manschette_segs"]); var c_clr: float = float(fs["manschette_clearance_m"]); var c_w: float = float(fs["manschette_breite_m"]) * _scale_f
+	var cn: int = int(fs["manschette_segs"]); var c_clr: float = float(fs["manschette_clearance_m"]); var c_w: float = float(fs["manschette_breite_m"]) * _scale_f; var c_dt: float = float(fs["manschette_achsen_dt"])
 	for tv: Variant in (fs["manschette_t"] as Array):
 		var tc: float = float(tv); var cr: float = _leg_radius(tc, fs, sc) + c_clr
 		for lo: int in [0, 3]:
 			var cp: Vector3 = _interp_leg(pts, lo, tc)
-			var ad: Vector3 = (_interp_leg(pts, lo, minf(tc + 0.25, t_max)) - _interp_leg(pts, lo, maxf(tc - 0.25, t_min))).normalized()
+			var ad: Vector3 = (_interp_leg(pts, lo, minf(tc + c_dt, t_max)) - _interp_leg(pts, lo, maxf(tc - c_dt, t_min))).normalized()
 			if ad.length_squared() < _eps_len: ad = Vector3.UP
 			var sa: Vector3 = ad.cross(Vector3.RIGHT)
 			if sa.length_squared() < _eps_ortho: sa = ad.cross(Vector3.FORWARD)
@@ -391,7 +396,7 @@ func _rebuild_wrap(pts: PackedVector3Array, sc: float, reg: Dictionary) -> void:
 			var cs := PackedVector3Array()
 			for si: int in cn + 2: cs.append(to_local(cp + (sa * cos(float(si) * TAU / float(cn)) + sb * sin(float(si) * TAU / float(cn))) * cr))
 			_ribbon(_im_wrap_loop, cs, c_w, tc * 0.4, ad, cr_m)
-	var en: int = int(fs["achter_segs"])
+	var en: int = int(fs["achter_segs"]); var a_clr: float = float(fs["achter_clearance_m"]); var a_zm: float = float(fs["achter_z_mul"])
 	for ed: Dictionary in (_wrap_spec["eights"] as Array):
 		var es := PackedVector3Array()
 		for si: int in en + 2:
@@ -399,20 +404,20 @@ func _rebuild_wrap(pts: PackedVector3Array, sc: float, reg: Dictionary) -> void:
 			var pl: Vector3 = _interp_leg(pts, 0, tt); var pr: Vector3 = _interp_leg(pts, 3, tt)
 			var ax := Vector3(pr.x - pl.x, 0.0, pr.z - pl.z)
 			var ua: Vector3 = ax.normalized() if ax.length() > _eps_ortho else _side_horiz
-			var r: float = _leg_radius(tt, fs, sc) + 0.008
-			es.append(to_local((pl + pr) * 0.5 + ua * (sin(a) * (ax.length() * 0.5 + r)) + Vector3(-ua.z, 0.0, ua.x) * (sin(a * 2.0) * r * 0.94)))
+			var r: float = _leg_radius(tt, fs, sc) + a_clr
+			es.append(to_local((pl + pr) * 0.5 + ua * (sin(a) * (ax.length() * 0.5 + r)) + Vector3(-ua.z, 0.0, ua.x) * (sin(a * 2.0) * r * a_zm)))
 		_ribbon(_im_wrap_loop, es, float(ed["w"]), float(ed["lv"]), Vector3.UP, cr_m)
 	_im_wrap_loop.surface_end()
 
 	_im_wrap_cords.clear_surfaces(); _im_wrap_cords.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-	var xs: int = int(fs["kreuz_segs"])
+	var xs: int = int(fs["kreuz_segs"]); var x_clr: float = float(fs["kreuz_clearance_m"])
 	for cd: Dictionary in (_wrap_spec["crosses"] as Array):
 		var xst := PackedVector3Array()
 		for si: int in xs + 1:
 			var f: float = float(si) / float(xs); var tt: float = lerpf(float(cd["t0"]), float(cd["t1"]), f)
-			xst.append(to_local(_sample_ring(_stadium_ring(_interp_leg(pts, 0, tt), _interp_leg(pts, 3, tt), _leg_radius(tt, fs, sc) + 0.012, fs), fposmod(float(cd["u0"]) + float(cd["du"]) * f, 1.0))))
+			xst.append(to_local(_sample_ring(_stadium_ring(_interp_leg(pts, 0, tt), _interp_leg(pts, 3, tt), _leg_radius(tt, fs, sc) + x_clr, fs), fposmod(float(cd["u0"]) + float(cd["du"]) * f, 1.0))))
 		_ribbon(_im_wrap_cords, xst, float(cd["w"]), float(cd["lv"]), Vector3.UP, cr_m)
-	var bt: float = float(fs["boden_seil_t"]); var byo: float = float(fs["boden_y_off_m"]); var ans: int = int(fs["boden_anker_segs"]); var aw: float = float(fs["boden_anker_breite_m"]) * _scale_f
+	var bt: float = float(fs["boden_seil_t"]); var byo: float = float(fs["boden_y_off_m"]); var ans: int = int(fs["boden_anker_segs"]); var aw: float = float(fs["boden_anker_breite_m"]) * _scale_f; var drop_m: float = float(fs["boden_anker_drop_mul"])
 	for anc: Dictionary in (_wrap_spec["anchors"] as Array):
 		var ps: Vector3 = _interp_leg(pts, int(anc["leg"]), bt)
 		var da := Vector3(cos(float(anc["ang"])), 0.0, sin(float(anc["ang"])))
@@ -421,7 +426,7 @@ func _rebuild_wrap(pts: PackedVector3Array, sc: float, reg: Dictionary) -> void:
 		var ast := PackedVector3Array()
 		for si: int in ans + 1:
 			var f: float = float(si) / float(ans); var p: Vector3 = pa.lerp(pe, f)
-			p.y = lerpf(pa.y, pe.y, minf(f * 2.2, 1.0))
+			p.y = lerpf(pa.y, pe.y, minf(f * drop_m, 1.0))
 			ast.append(to_local(p))
 		_ribbon(_im_wrap_cords, ast, aw, float(anc["lv"]), Vector3.UP, cr_m)
 	_im_wrap_cords.surface_end()
@@ -558,47 +563,52 @@ func _build_projectile(reg: Dictionary) -> void:
 	_proj_root = Node3D.new(); _proj_root.name = "Proj"; add_child(_proj_root)
 	var im_s := ImmediateMesh.new(); im_s.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	var us: int = int(wr["proj_u_segs"]); var vs: int = int(wr["proj_v_segs"]); var dome: float = float(wr["proj_woelbung_m"])
-	var wob: float = float(wr["proj_rand_unruhe"]); var oy: float = float(wr["proj_oval_y"]); var dm: float = float(wr["proj_dome_r_mul"]); var r2m: float = float(wr["proj_r2_max"])
+	var wob: float = float(wr["proj_rand_unruhe"]); var wob2: float = float(wr["proj_rand_unruhe_2_mul"]); var oy: float = float(wr["proj_oval_y"]); var dm: float = float(wr["proj_dome_r_mul"]); var r2m: float = float(wr["proj_r2_max"])
 	for iu: int in us:
 		var u0: float = float(iu) / float(us); var u1: float = float(iu + 1) / float(us)
 		for iv: int in vs:
 			var v0: float = float(iv) / float(vs); var v1: float = float(iv + 1) / float(vs)
-			var p00 := _proj_pt(u0, v0, dome, wob, 0.5, oy, dm, r2m); var p01 := _proj_pt(u0, v1, dome, wob, 0.5, oy, dm, r2m)
-			var p11 := _proj_pt(u1, v1, dome, wob, 0.5, oy, dm, r2m); var p10 := _proj_pt(u1, v0, dome, wob, 0.5, oy, dm, r2m)
+			var p00 := _proj_pt(u0, v0, dome, wob, wob2, 0.5, oy, dm, r2m); var p01 := _proj_pt(u0, v1, dome, wob, wob2, 0.5, oy, dm, r2m)
+			var p11 := _proj_pt(u1, v1, dome, wob, wob2, 0.5, oy, dm, r2m); var p10 := _proj_pt(u1, v0, dome, wob, wob2, 0.5, oy, dm, r2m)
 			var nrm: Vector3 = ((p01 - p00).cross(p10 - p00)).normalized()
 			_quad(im_s, p00, p01, p11, p10, Vector2(u0, v0), Vector2(u1, v1), Vector3.BACK if nrm.length_squared() < _eps_len else nrm, Color(0.5, 0.0, 0.0, 1.0))
 	im_s.surface_end(); _make_im_node(im_s, _mat_proj, 0.0, _proj_root)
 
 	var im_c := ImmediateMesh.new(); im_c.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rn: int = int(wr["proj_rippen"]); var rs: int = int(wr["proj_rippen_segs"]); var tips: Array[Vector3] = []
+	var raj: float = float(wr["proj_rippen_ang_jitter_rad"]); var rom: float = float(wr["proj_rippen_oval_min"]); var rox: float = float(wr["proj_rippen_oval_max"]); var rdm: float = float(wr["proj_rippen_dome_mul"])
+	var rbm: float = float(wr["proj_rippen_breite_min_mul"]); var rbx: float = float(wr["proj_rippen_breite_max_mul"])
 	for ri: int in rn:
-		var ba: float = float(ri) * TAU / float(rn) + (_rng.randf() - 0.5) * 0.42
+		var ba: float = float(ri) * TAU / float(rn) + (_rng.randf() - 0.5) * raj
 		var lr: float = lerpf(float(wr["proj_rippen_len_min"]), float(wr["proj_rippen_len_max"]), _rng.randf())
 		var bend: float = (_rng.randf() - 0.5) * float(wr["proj_rippen_bend_rad"]); var zt: float = lerpf(float(wr["proj_rippen_ztip_min"]), float(wr["proj_rippen_ztip_max"]), _rng.randf())
 		var pts := PackedVector3Array()
 		for si: int in rs + 1:
 			var t: float = float(si) / float(rs); var a: float = ba + sin(t * PI) * bend; var r: float = t * lr
-			pts.append(Vector3(cos(a) * r, sin(a) * r * lerpf(0.74, 1.05, float(ri % 3) * 0.5), -(1.0 - t * t) * dome * 0.7 + zt * t))
-		tips.append(pts[pts.size() - 1]); _ribbon(im_c, pts, float(wr["proj_rippen_breite_m"]) * lerpf(0.75, 1.35, _rng.randf()), float(ri) / float(rn), Vector3.FORWARD, cr_m)
-	var qn: int = int(wr["proj_quer_ringe"])
+			pts.append(Vector3(cos(a) * r, sin(a) * r * lerpf(rom, rox, float(ri % 3) * 0.5), -(1.0 - t * t) * dome * rdm + zt * t))
+		tips.append(pts[pts.size() - 1]); _ribbon(im_c, pts, float(wr["proj_rippen_breite_m"]) * lerpf(rbm, rbx, _rng.randf()), float(ri) / float(rn), Vector3.FORWARD, cr_m)
+	var qn: int = int(wr["proj_quer_ringe"]); var qj: float = float(wr["proj_quer_jitter"]); var qcm: float = float(wr["proj_quer_clamp_min"]); var qcx: float = float(wr["proj_quer_clamp_max"])
+	var qdm: float = float(wr["proj_quer_dome_mul"]); var qbm: float = float(wr["proj_quer_breite_min_mul"]); var qbx: float = float(wr["proj_quer_breite_max_mul"])
 	for qi: int in qn:
 		var fb: float = lerpf(float(wr["proj_quer_frac_min"]), float(wr["proj_quer_frac_max"]), float(qi) / maxf(float(qn - 1), 1.0)); var pr := PackedVector3Array()
 		for ri: int in rn + 1:
-			var fj: float = clampf(fb + (_rng.randf() - 0.5) * 0.16, 0.15, 0.98); var tp: Vector3 = tips[ri % rn] * fj; tp.z -= (1.0 - fj) * dome * 0.45; pr.append(tp)
-		_ribbon(im_c, pr, float(wr["proj_quer_breite_m"]) * lerpf(0.7, 1.25, _rng.randf()), float(qi) * 0.27, Vector3.FORWARD, cr_m)
-	var tn: int = int(wr["proj_schweif_anz"]); var ts: int = int(wr["proj_schweif_segs"])
+			var fj: float = clampf(fb + (_rng.randf() - 0.5) * qj, qcm, qcx); var tp: Vector3 = tips[ri % rn] * fj; tp.z -= (1.0 - fj) * dome * qdm; pr.append(tp)
+		_ribbon(im_c, pr, float(wr["proj_quer_breite_m"]) * lerpf(qbm, qbx, _rng.randf()), float(qi) * 0.27, Vector3.FORWARD, cr_m)
+	var tn: int = int(wr["proj_schweif_anz"]); var ts: int = int(wr["proj_schweif_segs"]); var saj: float = float(wr["proj_schweif_ang_jitter_rad"])
+	var srm: float = float(wr["proj_schweif_r_min"]); var srx: float = float(wr["proj_schweif_r_max"]); var slm: float = float(wr["proj_schweif_lang_min_mul"]); var slx: float = float(wr["proj_schweif_lang_max_mul"])
+	var stp: float = float(wr["proj_schweif_taper_pow"]); var swx: float = float(wr["proj_schweif_wobble_x_m"]); var shy: float = float(wr["proj_schweif_hang_y_m"]); var swy: float = float(wr["proj_schweif_wobble_y_m"])
 	for ti: int in tn:
-		var ta: float = float(ti) * TAU / float(tn) + _rng.randf() * 0.5; var rr: float = lerpf(0.18, 0.62, _rng.randf())
-		var tl: float = float(wr["proj_schweif_lang_m"]) * lerpf(0.75, 1.15, _rng.randf()); var pt := PackedVector3Array()
+		var ta: float = float(ti) * TAU / float(tn) + _rng.randf() * saj; var rr: float = lerpf(srm, srx, _rng.randf())
+		var tl: float = float(wr["proj_schweif_lang_m"]) * lerpf(slm, slx, _rng.randf()); var pt := PackedVector3Array()
 		for si: int in ts + 1:
-			var f: float = float(si) / float(ts); var pc: float = pow(1.0 - f, 1.35)
-			pt.append(Vector3(cos(ta) * rr * pc + sin(f * 5.0 + float(ti)) * 0.035 * f * (1.0 - f), sin(ta) * rr * pc - f * 0.04 + cos(f * 4.2 + float(ti)) * 0.025 * f * (1.0 - f), f * tl))
+			var f: float = float(si) / float(ts); var pc: float = pow(1.0 - f, stp)
+			pt.append(Vector3(cos(ta) * rr * pc + sin(f * 5.0 + float(ti)) * swx * f * (1.0 - f), sin(ta) * rr * pc - f * shy + cos(f * 4.2 + float(ti)) * swy * f * (1.0 - f), f * tl))
 		_ribbon(im_c, pt, float(wr["proj_schweif_breite_m"]), float(ti) * 0.19, Vector3.UP, cr_m)
 	im_c.surface_end(); _make_im_node(im_c, _mat_cords_proj, 0.0, _proj_root)
 
-func _proj_pt(u: float, v: float, dome: float, wob: float, lf: float, oy: float, dm: float, r2m: float) -> Vector3:
+func _proj_pt(u: float, v: float, dome: float, wob: float, wob2: float, lf: float, oy: float, dm: float, r2m: float) -> Vector3:
 	var sx: float = u * 2.0 - 1.0; var sy: float = v * 2.0 - 1.0; var ang: float = atan2(sy, sx)
-	var irr: float = 1.0 + wob * sin(ang * 3.0 + lf * 5.1) + wob * 0.55 * cos(ang * 5.0 - lf * 3.7)
+	var irr: float = 1.0 + wob * sin(ang * 3.0 + lf * 5.1) + wob * wob2 * cos(ang * 5.0 - lf * 3.7)
 	return Vector3(sx * irr, sy * irr * oy, -(1.0 - minf(sx * sx + sy * sy, r2m) * dm) * dome)
 
 func _build_splat(reg: Dictionary) -> void:
@@ -611,31 +621,35 @@ func _build_splat(reg: Dictionary) -> void:
 		var v0: float = float(ri) / float(rng_s); var v1: float = float(ri + 1) / float(rng_s)
 		for ai: int in rad_s:
 			var u0: float = float(ai) / float(rad_s); var u1: float = float(ai + 1) / float(rad_s)
-			_quad(im_m, _splat_pt(u0 * TAU, v0, ri_m, ro_m, hb, unr, yb), _splat_pt(u0 * TAU, v1, ri_m, ro_m, hb, unr, yb), _splat_pt(u1 * TAU, v1, ri_m, ro_m, hb, unr, yb), _splat_pt(u1 * TAU, v0, ri_m, ro_m, hb, unr, yb), Vector2(u0, v0), Vector2(u1, v1), Vector3.UP, Color(v0, 0.0, 0.0, 1.0))
+			_quad(im_m, _splat_pt(u0 * TAU, v0, ri_m, ro_m, hb, unr, yb, bk), _splat_pt(u0 * TAU, v1, ri_m, ro_m, hb, unr, yb, bk), _splat_pt(u1 * TAU, v1, ri_m, ro_m, hb, unr, yb, bk), _splat_pt(u1 * TAU, v0, ri_m, ro_m, hb, unr, yb, bk), Vector2(u0, v0), Vector2(u1, v1), Vector3.UP, Color(v0, 0.0, 0.0, 1.0))
 	im_m.surface_end(); _make_im_node(im_m, _mat_splat, 0.0, _splat_root)
 
 	var im_c := ImmediateMesh.new(); im_c.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	var fn: int = int(bk["faeden_anz"]); var fs_n: int = int(bk["faeden_segs"]); var ends: Array[Vector3] = []
+	var faj: float = float(bk["faeden_ang_jitter_rad"]); var fbr: float = float(bk["faeden_bend_rad"]); var fsr: float = float(bk["faeden_start_r_m"])
+	var fyo: float = float(bk["faeden_y_off_m"]); var fbm: float = float(bk["faeden_buckel_mul"]); var fwy: float = float(bk["faeden_wobble_y_m"])
+	var fwm: float = float(bk["faeden_breite_min_mul"]); var fwx: float = float(bk["faeden_breite_max_mul"])
 	for fi: int in fn:
-		var ang: float = float(fi) * TAU / float(fn) + (_rng.randf() - 0.5) * 0.45
+		var ang: float = float(fi) * TAU / float(fn) + (_rng.randf() - 0.5) * faj
 		var flen: float = lerpf(float(bk["faeden_lang_min_m"]), float(bk["faeden_lang_max_m"]), _rng.randf()) * _scale_f
-		var bend: float = (_rng.randf() - 0.5) * 0.36; var pts := PackedVector3Array()
+		var bend: float = (_rng.randf() - 0.5) * fbr; var pts := PackedVector3Array()
 		for si: int in fs_n + 1:
-			var t: float = float(si) / float(fs_n); var a: float = ang + sin(t * PI) * bend; var rr: float = lerpf(0.05, flen, t)
-			pts.append(Vector3(cos(a) * rr, yb + 0.008 + (1.0 - t) * hb * 0.68 + sin(t * 9.0 + float(fi)) * 0.009, sin(a) * rr))
-		ends.append(pts[pts.size() - 1]); _ribbon(im_c, pts, float(bk["faeden_breite_m"]) * lerpf(0.75, 1.35, _rng.randf()), float(fi) / float(fn), Vector3.UP, cr_m)
+			var t: float = float(si) / float(fs_n); var a: float = ang + sin(t * PI) * bend; var rr: float = lerpf(fsr, flen, t)
+			pts.append(Vector3(cos(a) * rr, yb + fyo + (1.0 - t) * hb * fbm + sin(t * 9.0 + float(fi)) * fwy, sin(a) * rr))
+		ends.append(pts[pts.size() - 1]); _ribbon(im_c, pts, float(bk["faeden_breite_m"]) * lerpf(fwm, fwx, _rng.randf()), float(fi) / float(fn), Vector3.UP, cr_m)
+	var qtm: float = float(bk["faeden_quer_t_min"]); var qtx: float = float(bk["faeden_quer_t_max"]); var qyo: float = float(bk["faeden_quer_y_off_m"]); var qbm_s: float = float(bk["faeden_quer_buckel_mul"]); var qby: float = float(bk["faeden_quer_bogen_y_m"])
 	for qi: int in int(bk["faeden_quer_anz"]):
 		var i0: int = _rng.randi() % ends.size(); var i1: int = (i0 + 1 + (_rng.randi() % maxi(ends.size() - 2, 1))) % ends.size()
-		var t0: float = lerpf(0.28, 0.88, _rng.randf()); var t1: float = lerpf(0.28, 0.88, _rng.randf())
-		var pa: Vector3 = ends[i0] * t0; pa.y = yb + 0.012 + (1.0 - t0) * hb * 0.45
-		var pb: Vector3 = ends[i1] * t1; pb.y = yb + 0.012 + (1.0 - t1) * hb * 0.45
-		_ribbon(im_c, PackedVector3Array([pa, pa.lerp(pb, 0.5) + Vector3(0.0, 0.018, 0.0), pb]), float(bk["faeden_quer_breite_m"]), float(qi) * 0.17, Vector3.UP, cr_m)
+		var t0: float = lerpf(qtm, qtx, _rng.randf()); var t1: float = lerpf(qtm, qtx, _rng.randf())
+		var pa: Vector3 = ends[i0] * t0; pa.y = yb + qyo + (1.0 - t0) * hb * qbm_s
+		var pb: Vector3 = ends[i1] * t1; pb.y = yb + qyo + (1.0 - t1) * hb * qbm_s
+		_ribbon(im_c, PackedVector3Array([pa, pa.lerp(pb, 0.5) + Vector3(0.0, qby, 0.0), pb]), float(bk["faeden_quer_breite_m"]), float(qi) * 0.17, Vector3.UP, cr_m)
 	im_c.surface_end(); _make_im_node(im_c, _mat_cords_splat, 0.0, _splat_root)
 
-func _splat_pt(ang: float, v: float, ri_m: float, ro_m: float, hb: float, unr: float, yb: float) -> Vector3:
-	var wave: float = 1.0 + unr * sin(ang * 3.0 + 0.7) + unr * 0.55 * cos(ang * 5.0 - 1.2) + unr * 0.25 * sin(ang * 7.0)
-	var rr: float = lerpf(0.04, lerpf(ri_m, ro_m, 0.5 + 0.5 * sin(ang * 2.0 + 1.4)), v) * wave
-	return Vector3(cos(ang) * rr, yb + pow(maxf(0.0, 1.0 - v * v), 1.4) * hb * (0.65 + 0.35 * sin(ang * 4.0 + 0.5)), sin(ang) * rr)
+func _splat_pt(ang: float, v: float, ri_m: float, ro_m: float, hb: float, unr: float, yb: float, bk: Dictionary) -> Vector3:
+	var wave: float = 1.0 + unr * sin(ang * 3.0 + 0.7) + unr * float(bk["unruhe_2_mul"]) * cos(ang * 5.0 - 1.2) + unr * float(bk["unruhe_3_mul"]) * sin(ang * 7.0)
+	var rr: float = lerpf(float(bk["r_mitte_min_m"]), lerpf(ri_m, ro_m, 0.5 + 0.5 * sin(ang * 2.0 + 1.4)), v) * wave
+	return Vector3(cos(ang) * rr, yb + pow(maxf(0.0, 1.0 - v * v), float(bk["buckel_pow"])) * hb * (float(bk["buckel_basis_anteil"]) + float(bk["buckel_rand_anteil"]) * sin(ang * 4.0 + 0.5)), sin(ang) * rr)
 
 func _quad(im: ImmediateMesh, p00: Vector3, p01: Vector3, p11: Vector3, p10: Vector3, uv0: Vector2, uv1: Vector2, nrm: Vector3, col: Color) -> void:
 	var pts: Array[Vector3] = [p00, p01, p11, p10]
@@ -659,7 +673,7 @@ func _ribbon(im: ImmediateMesh, pts: PackedVector3Array, width_m: float, lv: flo
 		s = s.normalized()
 		if prev_s.length_squared() > 0.5 and s.dot(prev_s) < 0.0: s = -s
 		prev_s = s; sides.append(s); norms.append(s.cross(t).normalized())
-		widths.append(hw * (0.88 + 0.24 * sin(float(i) / dn * 7.0 + lv * 11.0)))
+		widths.append(hw * (_rb_basis + _rb_var * sin(float(i) / dn * 7.0 + lv * 11.0)))
 	for i: int in n_pts - 1:
 		if pts[i].distance_squared_to(pts[i + 1]) < _eps_div: continue
 		var u0: float = float(i) / dn; var u1: float = float(i + 1) / dn
@@ -747,7 +761,7 @@ func _update_state(local_t: float) -> bool:
 			_mi_tether.visible = true; var sf: float = _smooth(ttm, ttm + tsn, _t_post, _eps_div)
 			_mat_tether.set_shader_parameter("fade", (1.0 - sf) * fo)
 			_mat_tether.set_shader_parameter("vib_amp", lerpf(float(zf["zug_vib_m"]), 0.0, clampf(_t_post / float(z["tether_miss_vib_s"]), 0.0, 1.0)))
-			_rebuild_tether(sp_origin, Vector3(_aim_pos.x, _floor_y + float(bk["y_off_m"]) + 0.03, _aim_pos.z), lerpf(float(zf["miss_durchhang_m"]), float(zf["snap_abfall_m"]), sf), sf * float(zf["snap_miss_f"]), true, zf)
+			_rebuild_tether(sp_origin, Vector3(_aim_pos.x, _floor_y + float(bk["y_off_m"]) + float(zf["miss_ziel_y_off_m"]), _aim_pos.z), lerpf(float(zf["miss_durchhang_m"]), float(zf["snap_abfall_m"]), sf), sf * float(zf["snap_miss_f"]), true, zf)
 		else: _mi_tether.visible = false
 		_update_dust_impact(_t_post, Vector3(_aim_pos.x, _floor_y, _aim_pos.z), true, reg)
 		return false
@@ -792,16 +806,17 @@ func _rebuild_tether(sp_w: Vector3, tg_w: Vector3, sag_m: float, snap_f: float, 
 	_tether_rebuilds += 1; _last_tether_key = [sp_w, tg_w, cp, sag_m, snap_f, fc]
 	var segs: int = int(zf["segs"]); var fy_sp: float = _floor_h(sp_w) + float(zf["boden_lift_m"]); var fy_tg: float = _floor_h(tg_w) + float(zf["boden_lift_m"])
 	_im_tether.clear_surfaces(); _im_tether.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	var fhm: float = float(zf["faecher_hoch_mul"]); var fho: float = float(zf["faecher_hoch_off_m"]); var ndx: float = float(zf["neben_durchhang_extra"]); var buh: float = float(zf["boden_unterhang_m"])
 	for si: int in int(zf["anzahl"]):
 		var sp_s: float = 0.0 if si == 0 else (-1.0 if si == 1 else 1.0)
 		var hw: float = (float(zf["haupt_breite_m"]) if si == 0 else float(zf["neben_breite_m"])) * 0.5 * _scale_f
 		var pa: Vector3 = sp_w + _side_horiz * (sp_s * float(zf["faecher_spinne_lat_m"])) + Vector3.UP * (sp_s * float(zf["faecher_spinne_hoch_m"]))
-		var pb: Vector3 = tg_w + _side_horiz * (sp_s * float(zf["faecher_seitlich_m"])) + Vector3.UP * (absf(sp_s) * float(zf["faecher_hoch_m"]) * 0.55 - absf(sp_s) * 0.03)
+		var pb: Vector3 = tg_w + _side_horiz * (sp_s * float(zf["faecher_seitlich_m"])) + Vector3.UP * (absf(sp_s) * float(zf["faecher_hoch_m"]) * fhm - absf(sp_s) * fho)
 		var prev := pa
 		for k: int in range(1, segs + 1):
 			var u: float = float(k) / float(segs); var cur: Vector3 = pa.lerp(pb, u); var ar: float = sin(u * PI)
-			cur.y -= sag_m * ar * (1.0 + absf(sp_s) * 0.28) + (snap_f * float(zf["snap_extra_hang_m"]) * ar if snap_f > 0.01 else 0.0)
-			cur.y = maxf(cur.y, lerpf(fy_sp, fy_tg, u) - (0.0 if fc else 0.01))
+			cur.y -= sag_m * ar * (1.0 + absf(sp_s) * ndx) + (snap_f * float(zf["snap_extra_hang_m"]) * ar if snap_f > 0.01 else 0.0)
+			cur.y = maxf(cur.y, lerpf(fy_sp, fy_tg, u) - (0.0 if fc else buh))
 			var a: Vector3 = to_local(prev); var b: Vector3 = to_local(cur); var d: Vector3 = b - a
 			if d.length_squared() >= _eps_div * 0.1:
 				var vl: Vector3 = to_local(cp) - (a + b) * 0.5; var sd: Vector3 = d.cross(vl)
@@ -825,13 +840,14 @@ func _update_dust_flight(u: float, pn: Vector3, reg: Dictionary) -> void:
 func _update_dust_impact(post_t: float, cw: Vector3, is_miss: bool, reg: Dictionary) -> void:
 	var z: Dictionary = reg["zeit"] as Dictionary; var st: Dictionary = reg["staub"] as Dictionary
 	var dur: float = maxf(float(z["dust_miss_s"]) if is_miss else float(z["dust_hit_s"]), _eps_div); var mm: MultiMesh = _mm_dust.multimesh
+	var rpow: float = float(st["hit_rad_pow"]); var afm: float = float(st["alpha_fade_mul"])
 	for i: int in _dust_seeds.size():
 		var sd: Dictionary = _dust_seeds[i]; var lt: float = clampf((post_t - float(sd["delay"])) / dur, 0.0, 1.0)
 		if lt <= 0.0 or lt >= 1.0:
 			mm.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.01), to_local(cw))); mm.set_instance_color(i, Color(0.5, float(sd["seed"]), 0.0, 0.0)); continue
-		var ang: float = float(sd["ang"]); var rad: float = float(sd["rad_miss"] if is_miss else sd["rad_hit"]) * pow(lt, 0.55)
+		var ang: float = float(sd["ang"]); var rad: float = float(sd["rad_miss"] if is_miss else sd["rad_hit"]) * pow(lt, rpow)
 		var wp: Vector3 = cw + Vector3(cos(ang) * rad, sin(lt * PI) * float(sd["h_miss"] if is_miss else sd["h_hit"]), sin(ang) * rad)
 		if is_miss: wp.y = maxf(wp.y, _floor_y + float(st["miss_floor_lift_m"]))
 		var sz: float = float(sd["size"]) * lerpf(float(st["hit_size_start"]), float(st["hit_size_end"]), lt)
 		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3(sz, sz, sz)), to_local(wp)))
-		mm.set_instance_color(i, Color(float(sd["tone"]), float(sd["seed"]), 0.0, sin(pow(lt, 0.5) * PI) * (1.0 - lt * 0.45)))
+		mm.set_instance_color(i, Color(float(sd["tone"]), float(sd["seed"]), 0.0, sin(pow(lt, 0.5) * PI) * (1.0 - lt * afm)))
