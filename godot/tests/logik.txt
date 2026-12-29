@@ -336,6 +336,7 @@ wechsel_allein
 wirkung_tipp
 kampfbericht_test
 tips_536
+koennen_tipps
 wirkung_gross
 aktion_399
 lambda_564
