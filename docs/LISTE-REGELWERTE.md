@@ -3273,12 +3273,14 @@ Gelesen in: `regeln/tragkraft.gd`
 
 ## anzeige
 
-- **Herkunft der Zahlen:** Anzeige am Handy, keine Spielregel. schrift_hoechstens: bis zu dieser Schriftgroesse des Handys (Einstellungen, Anzeige) waechst die Schrift des Spiels mit, darueber bleibt sie stehen (Chef im Chat 28.12.: Ja, Deckel ist bei 1,3-fach; davor: man kann jetzt nicht fuer jeden eine Sonderregel einbauen). Gelesen an einer Stelle: skripte/stil.gd schrift_vom_handy
-- **Gelesen von:** `skripte/stil.gd`
+- **Herkunft der Zahlen:** Anzeige am Handy, keine Spielregel. schrift_hoechstens: bis zu dieser Schriftgroesse des Handys (Einstellungen, Anzeige) waechst die Schrift des Spiels mit, darueber bleibt sie stehen (Chef im Chat 28.12.: Ja, Deckel ist bei 1,3-fach; davor: man kann jetzt nicht fuer jeden eine Sonderregel einbauen). Gelesen an einer Stelle: skripte/stil.gd schrift_vom_handy. meldung_ms, meldung_lang_ms: so lange steht die kurze Meldung oben auf der Karte, in einer Zeile wie bisher, umgebrochen laenger (Bello 29.12., 10:29); skripte/steuerung.gd kurz
+- **Gelesen von:** `skripte/steuerung.gd`, `skripte/stil.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `schrift_hoechstens` | 1,3 | – | `skripte/stil.gd` |
+| `meldung_ms` | 1800 | – | `skripte/steuerung.gd` |
+| `meldung_lang_ms` | 3000 | – | `skripte/steuerung.gd` |
 
 ## schwierigkeit
 

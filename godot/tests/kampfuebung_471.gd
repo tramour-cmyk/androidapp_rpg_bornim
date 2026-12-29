@@ -57,7 +57,7 @@ func _lauf() -> void:
 	pruefe("nur beim ersten Mal", Kampfuebung.notiz(neu.gutschreiben("WON", sn, h)).contains("Neue"), false)
 	var viele := [{"art": "neu", "fert": "Ausweichen", "wert": 0}, {"art": "auf", "fert": "Ausweichen", "wert": 1}, {"art": "auf", "fert": "Ausweichen", "wert": 2},
 		{"art": "auf", "fert": "Dolche", "wert": 11}, {"art": "neu", "fert": "Leichte Rüstung", "wert": 0}]
-	pruefe("mehrere in einer Meldung", Kampfuebung.notiz(viele), "Dolche ↑ 11  ·  Neue Fertigkeiten: Ausweichen, Leichte Rüstung")
+	pruefe("mehrere in einer Meldung", Kampfuebung.notiz(viele), "Dolche ↑ 11  ·  Neue Fertigkeiten: Ausweichen, Leichte\u00a0Rüstung")
 	pruefe("andere Ereignisse schweigen", Kampfuebung.notiz([{"art": "rangende", "fert": "Dolche", "wert": 24}]), "")
 	Sprache.setze("en")
 	pruefe("englisch", Kampfuebung.notiz([{"art": "neu", "fert": "Schleichen", "wert": 0}]), "New skill: Stealth")

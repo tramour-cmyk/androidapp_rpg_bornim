@@ -303,7 +303,8 @@ func sage(neu: Array) -> void:
 
 func spricht() -> bool: return textfeld.visible
 
-# 490: kurze Notiz oben in der Mitte wie alt (App.kt toast, Game.notices): schwarz mit Goldrand, 1,8 s, die naechste ersetzt sie
+# 490: kurze Notiz oben in der Mitte wie alt (App.kt toast, Game.notices): schwarz mit Goldrand, die naechste ersetzt sie; steht
+# so lange wie werte.json „anzeige“ „meldung_ms“, umgebrochen „meldung_lang_ms“
 var notiz_feld: PanelContainer
 var notiz_bis := 0
 func kurz(t: String) -> void:
@@ -346,8 +347,9 @@ func kurz(t: String) -> void:
 	else:
 		notiz_feld.visible = false
 		get_tree().process_frame.connect(lege, CONNECT_ONE_SHOT)
-	notiz_bis = Time.get_ticks_msec() + 1800
-	get_tree().create_timer(1.85).timeout.connect(func(): if Time.get_ticks_msec() >= notiz_bis and notiz_feld: notiz_feld.visible = false)
+	var dauer := int(Brs.lade()["anzeige"]["meldung_ms" if passt else "meldung_lang_ms"])
+	notiz_bis = Time.get_ticks_msec() + dauer
+	get_tree().create_timer(dauer / 1000.0 + 0.05).timeout.connect(func(): if Time.get_ticks_msec() >= notiz_bis and notiz_feld: notiz_feld.visible = false)
 
 # ---------------------------------------------------------------- Wahlfeld (390, RestScreen): Titel gold, Zeilen darunter,
 # je Wahl ein Knopf und darunter matt, was sie tut oder warum nicht; unten „Weiter“

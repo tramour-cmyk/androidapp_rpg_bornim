@@ -107,7 +107,8 @@ const NEU := {"de": "Neue Fertigkeit: ", "en": "New skill: "}
 const NEUE := {"de": "Neue Fertigkeiten: ", "en": "New skills: "}
 
 ## Die kurze Notiz nach dem Kampf: je gestiegene Fertigkeit „Bogen ↑ 12“, in der Reihenfolge des Steigens; danach einmal
-## „Neue Fertigkeit: Schleichen“, mehrere mit Komma (der erste Kampf bringt bis zu drei), ohne Wert wie in der Quelle
+## „Neue Fertigkeit: Schleichen“, mehrere mit Komma (der erste Kampf bringt bis zu drei), ohne Wert wie in der Quelle.
+## Ein Name aus zwei Wörtern bricht nicht um („Leichte Rüstung“, geschütztes Leerzeichen)
 static func notiz(ev: Array) -> String:
 	var hoch := {}
 	var neu := []
@@ -119,6 +120,7 @@ static func notiz(ev: Array) -> String:
 		elif str(e["art"]) == "auf":
 			if not folge.has(f): folge.append(f)
 			hoch[f] = int(e["wert"])
-	var teile := folge.filter(func(f): return not neu.has(f)).map(func(f): return "%s ↑ %d" % [ErschaffungBrs.fert_name(f), hoch[f]])
-	if not neu.is_empty(): teile.append(Sprache.t(NEU if neu.size() == 1 else NEUE) + ", ".join(neu.map(ErschaffungBrs.fert_name)))
+	var fert := func(f: String) -> String: return ErschaffungBrs.fert_name(f).replace(" ", "\u00a0")
+	var teile := folge.filter(func(f): return not neu.has(f)).map(func(f): return "%s ↑ %d" % [fert.call(f), hoch[f]])
+	if not neu.is_empty(): teile.append(Sprache.t(NEU if neu.size() == 1 else NEUE) + ", ".join(neu.map(fert)))
 	return "  ·  ".join(teile)
