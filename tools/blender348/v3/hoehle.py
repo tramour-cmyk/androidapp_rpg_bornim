@@ -762,24 +762,12 @@ def ausgang():
     # 29.12.: seit der Belichtung x5 (1303) brannte der Boden mit der Handfackel weiss aus (Kachel 10,18). Tageslicht nimmt auf dem kurzen
     # Weg nicht ab (abfall 0): vorn schwaecher, hinten im Gang gleich hell; rand = spot_angle_attenuation; kraft_gebacken: indirektes Licht im Fels wie bisher
     LICHTER.append(dict(art='tageslicht', pos=[x, ty(NR + 1), 300], ziel=[x, ty(NR - 3), 0], kraft=0.28, reich=9.0, winkel=40, abfall=0.0, rand=1.0, kraft_gebacken=1.2))
-    # Ausblick am Ende des Gangs (alt MapEdge: draussen bleibt es hell): Lauf 2 stand er mit dem Ruecken zur Kamera (unsichtbar)
-    # Lauf 1 (Pruefer: grosse hellgruene Flaeche ohne Quelle): kein stehender Ausblick mehr; draussen liegt der Boden im Tageslicht
-    # (alt: goldener Boden am Ausgang, EXIT FFF4D8), eine Handbreit ueber dem Grund, leuchtet von selbst, nach aussen heller
-    H = part('Himmel_Ausgang')
-    for r in range(NR + 1, NR + AUSSEN):
-        for c in MUND:
-            for i in range(4):
-                for j in range(4):
-                    x0 = tx(c) + TS * i / 4; x1 = x0 + TS / 4; y0 = ty(r) - TS * j / 4; y1 = y0 - TS / 4
-                    q = [Vector((x0, y1, 1.2)), Vector((x1, y1, 1.2)), Vector((x1, y0, 1.2)), Vector((x0, y0, 1.2))]
-                    # 505 (Pruefer 16:01: „hart umrandetes Rechteck mit fleckigem Muster, wie eine kaputte Textur“): ohne Rauschen, nach
-                    # aussen gleichmaessig heller, zu den Seiten weich ins Dunkel (keine Kante an den Waenden des Gangs); 1091 (Chef 13.11.,
-                    # 15:57: „identisch … egal ob 12 Uhr mittags oder 22 Uhr abends“): tags hell wie Boden im Tageslicht (0,08 -> 0,34)
-                    add_face(H, q, lambda p, n: sc(mixc(lin(0x8A7A50), lin(0xFFF4D8), mund_naehe(p)), (0.02 + 0.32 * mund_naehe(p) ** 1.5)
-                                                  * (1.0 - ss(0.35, 1.0, abs(p.x - x) / (TS * len(MUND) / 2)))), 'weiss')
+    # Draussen liegt keine leuchtende Flaeche mehr (Himmel_Ausgang, 492, 1091): eben ueber dem unebenen Boden stach er in grauen Flecken
+    # mit harten Kanten durch (Bello 29.12., 09:15)
     P = part('Ding_' + stueck(MUND[0], NR - 1))
     for k in range(40 * len(MUND)):                                                           # Laub, vom Wind hereingeweht (alt 40 je Kachel)
         p = Vector((x + (h1(k, 1, 161) - 0.5) * TS * len(MUND), ty(NR - 2) - TS * (AUSSEN + 1.6) * h1(k, 2, 162) ** 0.7, 0.8))
+        if p.y < ty(NR + 0.3): continue   # draussen liegt es ohne Licht und staende schwarz auf dem hellen Boden (ausgang_schein)
         klumpen(P, p, 5 + 4 * h1(k, 3, 163), lambda q, nn: mixc(lin(0x5A4A20), lin(0x56643A), vn(q.x / 7, q.y / 7, 164)), 'weiss', seed=k, squash=0.1, n=6, lagen=3)
 
 DINGE = {'t': fackel, 'G': kristalle, 'i': tropfstein, '%': geroell, 'j': knochen, 'u': kisten, 'e': schlaflager, 'C': truhe,
@@ -958,6 +946,8 @@ for l in LICHTER:
 info = dict(kachel_m=TS / 100.0, spalten=NC, zeilen=NR, ursprung=dict(spalte=0, zeile=0), begehbar=walk, karte=ROWS, innen=True, hoehle=True,
             lichter=lichter, waende=WANDLISTE,
             hinweis='Meter; Blender: x = Spalte * Kachel, y = -Zeile * Kachel; in glTF/Godot: x gleich, z = +Zeile * Kachel')
+if MUND:   # gebiet.gd nacht(): Steinboden mittags zum Ausgang hin heller; ausgang = Mitte x, Kartenrand z, halbe Breite (Meter)
+    info['ausgang_schein'] = dict(BO['ausgang_schein'], ausgang=[(min(MUND) + max(MUND) + 1) / 2 * TS / 100.0, NR * TS / 100.0, len(MUND) / 2 * TS / 100.0])
 json.dump(info, open(os.path.join(OUT, ID + '-info.json'), 'w'), indent=0)
 json.dump(PRUEF_WASSER, open(os.path.join(OUT, ID + '-wasser.json'), 'w'))                 # 1564 pruef_wasser.py
 PX = 16                                                                                      # Bildpunkte je Kachel

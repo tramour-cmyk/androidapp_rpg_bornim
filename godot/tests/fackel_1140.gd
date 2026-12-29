@@ -28,6 +28,18 @@ func _lauf() -> void:
 	pruefe(f.get_parent() is BoneAttachment3D and (f.get_parent() as BoneAttachment3D).bone_name == "foL-wrL", "Fackel nicht an der Faust")
 	pruefe(f.name == "Fackel", "Knoten heißt %s" % f.name)
 	pruefe(f.flamme != null and f.flamme.get_child_count() == 6, "Flamme ohne 5 Tropfen und Schein")
+	# die durchsichtige Wand vor dem Helden schreibt Tiefe: die Flamme muss vor ihr gezeichnet sein, sonst fehlt sie; nach Gras und Wasser (0)
+	if Gebiet.toon == null: Gebiet.toon = load("res://shader/toon.gdshader")
+	var wand := ShaderMaterial.new()
+	Gebiet.kette(wand, Gebiet.durch_shaders(0, "cull_disabled"))
+	var tiefe := wand.next_pass as ShaderMaterial
+	pruefe(tiefe != null and tiefe.shader.code.contains("depth_draw_always"), "erster Durchgang der Wand schreibt keine Tiefe")
+	for k: MeshInstance3D in f.flamme.get_children():
+		var rang := k.material_override.render_priority
+		pruefe(rang < tiefe.render_priority, "%s nach der durchsichtigen Wand gezeichnet (Rang %d)" % [k.name, rang])
+		pruefe(rang > 0 or (rang == 0 and k.sorting_offset > 100.0), "%s vor Gras und Wasser gezeichnet" % k.name)
+		var nach := k.material_override.next_pass as ShaderMaterial
+		pruefe(nach != null and nach.render_priority > (tiefe.next_pass as ShaderMaterial).render_priority and nach.shader.code.contains("compare_equal, 3;"), "%s: Laub dicht hinter der Flamme übermalt sie" % k.name)
 	pruefe(f.licht != null and f.licht.is_in_group("tuschelicht") and float(f.licht.get_meta("reich", 0.0)) == 4.0, "Licht ohne Tusche nach der Fackel")
 	await process_frame
 	f.richte()

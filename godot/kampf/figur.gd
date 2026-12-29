@@ -472,6 +472,10 @@ const STURZ_BEW := "res://daten/sturz-bewegungen.bin"
 const SCHUSS_BEW := "res://daten/schuss-bewegungen.bin"
 ## (9) 170 (Chef 16.12., 16:37): Dolch_oben (UAL2 Sword_Heavy_D, dolch_kampf.py), Dolchhieb von oben gegen flache Ziele
 const DOLCH_BEW := "res://daten/dolch-bewegungen.bin"
+## Wurfmesser (Chef 28.12., 15:46; Bello 15:47/22:55): Wurf_ueberkopf aus der UAL2 (CC0, wurf_kampf.py), Zeiten in regeln/wurf_held.json
+const WURF_BEW := "res://daten/wurf-bewegungen.bin"
+const WURF_REGEL := "res://regeln/wurf_held.json"
+static var _wurf_regel_cache: Dictionary = {}
 ## Paderborn 175 C (Chef 17.12., 08:15 „Also 175, beides genau als Abwechslung“): Stab_vor und Stab_sprung (stab_kampf.py, Satz
 ## „2 Handed Melee“), der Stab beidhändig nach vorn, die lange Seite schlägt auf; Griff, Aufschlag und Wechsel in regeln/stab.json
 const STAB_BEW := "res://daten/stab-bewegungen.bin"
@@ -541,7 +545,7 @@ func _kaufheld() -> Node3D:
 	if anim == null or sk == null:
 		return m
 	if kampf_bew.is_empty():
-		for datei: String in [KAMPF_BEW, STURZ_BEW, SCHUSS_BEW, DOLCH_BEW, STAB_BEW, ZAUBER_BEW]:     # 438a: Sturz und Aufstehen als eigene Datei (sturz_kampf.py); (7): Schuss; 22: Zauber
+		for datei: String in [KAMPF_BEW, STURZ_BEW, SCHUSS_BEW, DOLCH_BEW, WURF_BEW, STAB_BEW, ZAUBER_BEW]:     # 438a: Sturz und Aufstehen als eigene Datei (sturz_kampf.py); (7): Schuss; 22: Zauber
 			if not FileAccess.file_exists(datei):
 				continue
 			var sc := Gebiet.lade_glb(datei)
@@ -701,7 +705,8 @@ func _arm() -> void:
 		return
 	var main: String = _waffe_id()
 	if main != "":
-		_hold(sk, _waffenhand(), main)
+		var wm_skala := wurf_skala() if _ist_wurfwaffe_hand() else 1.0
+		_hold(sk, _waffenhand(), main, GRIP_CM * CM, PALM_CM * CM, wm_skala)
 	var off: String = _schild()
 	if off != "":
 		_hold(sk, "L", off)
@@ -719,10 +724,89 @@ func _in_hand():
 	return fighter.main_weapon()
 
 
+## 999: wie viele Würfe der aktive Held in diesem Bild bereits abgespielt hat (schnittstelle-gemini.md:26: Regeln laufen dem Bild voraus)
+var _wurf_gespielt_je := {"haupt": 0, "zweite": 0}
+var _wurf_versteckt := false
+var _wurf_hand_meta := ""
+var _wurf_gen := 0
+
+static func wurf_regel() -> Dictionary:
+	if _wurf_regel_cache.is_empty() and FileAccess.file_exists(WURF_REGEL):
+		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(WURF_REGEL))
+		if j is Dictionary:
+			_wurf_regel_cache = j
+	return _wurf_regel_cache
+
+static func wurf_skala() -> float:
+	var flug: Variant = wurf_regel().get("flug", {})
+	if flug is Dictionary and flug.has("skala"):
+		return float(flug["skala"])
+	push_error("wurf_held.json flug.skala fehlt")
+	return 1.0
+
+func _wurf_slot() -> String:
+	return "zweite" if gezogen and fighter != null and fighter.second != null else "haupt"
+
+func _ist_wurfwaffe_hand() -> bool:
+	var w: Variant = _in_hand()
+	return w != null and w is Dictionary and w.has("wuerfe")
+
+func _wuerfe_rest_bild() -> int:
+	var w: Variant = _in_hand()
+	if not (w != null and w is Dictionary and w.has("wuerfe")):
+		return -1
+	return maxi(0, int(w["wuerfe"]) - int(_wurf_gespielt_je.get(_wurf_slot(), 0)))
+
+## Modellkennung der Wurfwaffe in der Hand (inkl. Einzelstück Elstern in MAIN_HAND, schnittstelle-gemini.md:12)
+func wurfmesser_modell_id() -> String:
+	var w: Variant = _in_hand()
+	if not (w != null and w is Dictionary):
+		return ""
+	var grund := String(w.get("id", ""))
+	if not w.has("wuerfe"):
+		return grund
+	var uniq := String(w["unique"]) if w.get("unique") is String else ""
+	if uniq == "" and not gezogen and fighter != null and fighter.hero != null:
+		var kleid: Variant = fighter.hero.get("kleid")
+		if kleid is Dictionary:
+			var mh: Variant = kleid.get("MAIN_HAND")
+			if mh is Dictionary and mh.get("unique") is String:
+				uniq = String(mh["unique"])
+	if uniq != "" and FileAccess.file_exists("res://kampf/daten/%s.bin" % uniq):
+		return uniq
+	return grund
+
+func _handwaffe_sichtbar(zeigen: bool) -> void:
+	if _wurf_hand_meta == "" or model == null:
+		return
+	var sk := _find(model, "Skeleton3D") as Skeleton3D
+	if sk == null:
+		return
+	for at: Node in sk.find_children("*", "BoneAttachment3D", true, false):
+		if at.has_meta("was") and String(at.get_meta("was")) == _wurf_hand_meta:
+			at.visible = zeigen
+
 ## Kennung des Modells der Waffe in der Hand, "" ohne Waffe oder ohne Modell (die Armbrust hat noch keins)
 func _waffe_id() -> String:
 	var w = _in_hand()
-	if w == null or String(w.id) == "" or not FileAccess.file_exists("res://kampf/daten/%s.bin" % w.id):
+	if w == null or String(w.id) == "":
+		_wurf_hand_meta = ""
+		return ""
+	if w is Dictionary and w.has("wuerfe"):
+		if _wuerfe_rest_bild() <= 0 or _wurf_versteckt:
+			_wurf_hand_meta = ""
+			return ""
+		var wm := wurfmesser_modell_id()
+		if FileAccess.file_exists("res://kampf/daten/%s.bin" % wm):
+			_wurf_hand_meta = wm
+			return wm
+		if FileAccess.file_exists("res://kampf/daten/%s.bin" % w.id):
+			_wurf_hand_meta = String(w.id)
+			return String(w.id)
+		_wurf_hand_meta = ""
+		return ""
+	_wurf_hand_meta = ""
+	if not FileAccess.file_exists("res://kampf/daten/%s.bin" % w.id):
 		return ""
 	return String(w.id)
 
@@ -739,6 +823,8 @@ func waffe_ziehen(an: bool) -> void:
 	if fighter.hero == null or an == gezogen:
 		return
 	gezogen = an
+	_wurf_versteckt = false
+	_wurf_gen += 1
 	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
 	if sk == null:
 		return
@@ -781,11 +867,12 @@ func _arm_kauf(gleich := false) -> void:
 			anim.seek(0.0, true)
 		sk.force_update_all_bone_transforms()
 	var main: String = _waffe_id()
+	var wm_skala := wurf_skala() if _ist_wurfwaffe_hand() else 1.0
 	if main != "" and _waffenhand() == "L":
-		_hold(sk, "L", main)
+		_hold(sk, "L", main, GRIP_CM * CM, PALM_CM * CM, wm_skala)
 	elif main != "":
 		var fr := HeldFigur.faust(sk, "r")
-		_hold(sk, "R", main, GRIP_CM * CM, PALM_CM * CM, 1.0, {}, fr)
+		_hold(sk, "R", main, GRIP_CM * CM, PALM_CM * CM, wm_skala, {}, fr)
 	var off: String = _schild()
 	if schild_faust != null:     # 999: ohne Schild (zweihändige Waffe) bleiben die Finger offen
 		schild_faust.active = off != ""
@@ -831,6 +918,7 @@ func _feste_faust(sk: Skeleton3D, main: String) -> void:
 			ff.welche = welche
 			ff.seite = s_
 			ff.modell = model
+			ff.waffe_skala = wurf_skala() if _ist_wurfwaffe_hand() else 1.0
 			ff.alt = ff.waffe.transform
 			sk.add_child(ff)
 			return
@@ -4084,6 +4172,73 @@ func hand_welt(knochen: String):
 	return sk.global_transform * sk.get_bone_global_pose(sk.find_bone(knochen)).origin
 
 
+func _wurf_zeiten() -> Dictionary:
+	var r := wurf_regel()
+	var blende := float(r.get("blende_s", 0.08))
+	for e: Dictionary in r.get("bewegungen", []):
+		var nm := String(e.get("name", ""))
+		if anim != null and anim.has_animation(nm):
+			var tp := maxf(0.1, float(e.get("tempo", 0.8)))
+			var len_s := anim.get_animation(nm).length
+			return {
+				"name": nm,
+				"tempo": tp,
+				"blende_s": blende,
+				"los_s": float(e.get("los_s", len_s * 0.25)) / tp,
+				"zeige_wieder_s": float(e.get("zeige_wieder_s", len_s * 0.72)) / tp,
+				"ende_s": float(e.get("ende_s", len_s)) / tp,
+			}
+	if anim != null and anim.has_animation("Hieb"):
+		var lw := anim.get_animation("Hieb").length / float(tempo.get("Hieb", 1.0))
+		return {"name": "Hieb", "tempo": 1.0, "blende_s": 0.08, "los_s": lw * WURF_LOS, "zeige_wieder_s": lw * 0.82, "ende_s": lw}
+	return {"name": "Ausholen", "tempo": 1.0, "blende_s": 0.08, "los_s": 0.35, "zeige_wieder_s": 0.58, "ende_s": 0.70}
+
+func _wurf_strike(other: Variant) -> int:
+	_schnaufen(0.75)
+	_face_klein(other.position - position)
+	var wz := _wurf_zeiten()
+	var nm := String(wz["name"])
+	var tp := float(wz["tempo"])
+	var bl := float(wz["blende_s"])
+	var los_s := float(wz["los_s"])
+	var zeige_s := float(wz["zeige_wieder_s"])
+	var ende_s := float(wz["ende_s"])
+	if anim != null and anim.has_animation(nm):
+		_play(nm, bl)
+		anim.speed_scale = tp
+	elif anim != null and anim.has_animation("Ausholen"):
+		_play("Ausholen")
+	wurf_los_ms = int(los_s * 1000.0)
+	_wurf_gen += 1
+	var gen := _wurf_gen
+	var slot_k := _wurf_slot()
+	get_tree().create_timer(los_s).timeout.connect(func() -> void:
+		if gen != _wurf_gen or down or dead_at >= 0:
+			return
+		_wurf_gespielt_je[slot_k] = int(_wurf_gespielt_je.get(slot_k, 0)) + 1
+		_wurf_versteckt = true
+		_handwaffe_sichtbar(false)
+	)
+	get_tree().create_timer(zeige_s).timeout.connect(func() -> void:
+		if gen != _wurf_gen or down or dead_at >= 0:
+			return
+		if _wurf_slot() == slot_k and _wuerfe_rest_bild() > 0:
+			_wurf_versteckt = false
+			_handwaffe_sichtbar(true)
+	)
+	get_tree().create_timer(ende_s).timeout.connect(func() -> void:
+		if gen != _wurf_gen:
+			return
+		if anim != null and anim.speed_scale != 1.0:
+			anim.speed_scale = 1.0
+		if down or dead_at >= 0:
+			return
+		_face()
+		_idle_wenn_frei()
+	)
+	busy_ms = int(ende_s * 1000.0)
+	return wurf_los_ms
+
 func _schuss_fertig() -> void:
 	if schuss != null and schuss == schuss_held:     # (7) Teil B: gilt nur für diesen Schuss (der Held kann die Waffe wechseln)
 		schuss = null
@@ -4179,6 +4334,11 @@ func strike(other, e: Dictionary) -> int:
 				los = int(lw * WURF_LOS * 1000.0)
 				wurf_los_ms = v_ms + los
 				busy_ms = v_ms + int(lw * 1000.0)
+			elif ranged and not spell and _ist_wurfwaffe_hand():
+				var wz := _wurf_zeiten()
+				los = int(float(wz["los_s"]) * 1000.0)
+				wurf_los_ms = v_ms + los
+				busy_ms = v_ms + int(float(wz["ende_s"]) * 1000.0)
 			elif ranged and not spell and schuss != null:
 				los = int(schuss.LOS * 1000.0)
 				busy_ms = v_ms + int(schuss.DAUER * 1000.0)
@@ -4202,6 +4362,8 @@ func strike(other, e: Dictionary) -> int:
 		get_tree().create_timer(lw).timeout.connect(func(): _face(); _idle())
 		busy_ms = int(lw * 1000.0)
 		return wurf_los_ms
+	if ranged and not spell and _ist_wurfwaffe_hand():
+		return _wurf_strike(other)
 	if ranged and not spell and schuss != null:
 		# 601 (Chef 05.11., t266.5: „Schussanimation nicht vorhanden“): heben, Sehne ziehen, zielen, lösen (schuss.gd); der Pfeil
 		# fliegt beim Lösen (kampf_ui.gd _pfeil_flug)
@@ -6336,7 +6498,7 @@ func koerper() -> Array:
 ## (Pfeil, Wurf, Zauber), das trifft, in den Körper geht: die Oberfläche des Rumpfs (Mensch: Becken bis Hals, Brust oberhalb der
 ## Mitte; Tier: Rücken, Brust, Hals), die dem Schützen bei [von] am nächsten liegt; dort zuckt der Getroffene zurück
 ## (SS_GetHitLightFront, „Treffer“). Vector3.INF ohne Gerüst (dann wie bisher geschätzt)
-const RUMPF_TEILE := ["spine", "chest", "belly", "waist", "body", "torso", "abdomen", "thorax", "neck", "hals", "root", "pelvis"]
+const RUMPF_TEILE := ["spine", "chest", "belly", "waist", "body", "torso", "abdomen", "thorax", "neck", "hals", "root", "pelvis", "brust", "ruecken", "bone00"]
 const BRUST_AB := 0.45     # Mensch: von Becken zum Hals erst ab diesem Anteil (Brust, nicht Bauch)
 func treffpunkt_fern(von: Vector3) -> Vector3:
 	var rumpf: Array = []

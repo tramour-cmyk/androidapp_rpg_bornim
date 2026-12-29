@@ -768,7 +768,8 @@ func _zweite_waffe() -> void:
 	for hk in Brs.lade()["welt"]["start"]:
 		var h := BrsHeld.fuer_spiel("Probe", "Mensch", String(hk))
 		var b: Dictionary = Aufruf.blatt(h, Aufruf.ersatzwaffe(h))
-		ok("zweite", b.second == null, "Startgepäck %s: keine zweite Waffe" % hk)
+		var soll := "throwing_knife" if hk == "Jägerkind" else ""     # Wurfmesser (Chef 28.12., 15:46): das Jägerkind beginnt mit einem Bündel
+		ok("zweite", (String(b.second.id) if b.second != null else "") == soll, "Startgepäck %s: zweite Waffe „%s“" % [hk, soll])
 	var w := BrsHeld.fuer_spiel("Probe", "Mensch", "Wachsoldat")
 	ok("zweite", Aufruf.ersatzwaffe(w) == null, "ohne Wahl keine zweite Waffe (das Spiel sucht nicht mehr im Gepäck)")
 	w.zweite = stueck.call("dagger")

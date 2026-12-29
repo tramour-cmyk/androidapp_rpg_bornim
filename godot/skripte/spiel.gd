@@ -438,14 +438,16 @@ func wandfackel_bei(sp: Vector2) -> Dictionary:
 func zuende_an(f: Dictionary) -> void:
 	var b: Dictionary = Wandfackeln.daten()["bewegung"]
 	var wer := held
+	var ort := Wandfackeln.flamme_ort(gebiet, f)
+	if wer.zuendet() and wer.zuend_ort.is_equal_approx(ort): return   # noch einmal gedrückt: dieselbe Fackel zündet er schon an
 	wer.haende_frei()   # isst oder trinkt er noch, liefe die Drehung erst danach
 	while wer.wende != "":   # erst zu Ende drehen, sonst stünde er seitlich zur Fackel
 		await get_tree().process_frame
 		if not is_instance_valid(wer) or wer != held or held.geht() or im_kampf: return
 	if held.sammelt(): return
-	if held.zuende(Wandfackeln.flamme_ort(gebiet, f), String(b["name"]), float(b["ueberblendung_s"])) > 0.0:
+	if held.zuende(ort, String(b["name"]), float(b["ueberblendung_s"]), float(b["hand_s"]), Wandfackeln.boden.bind(gebiet, f)) > 0.0:
 		var bis := held.sammeln_bis
-		await get_tree().create_timer(float(b["hand_s"])).timeout
+		await get_tree().create_timer(held.tritt_s + float(b["hand_s"])).timeout
 		if not is_instance_valid(held) or held.sammeln_bis != bis or Wandfackeln.brennt(karte, f): return   # losgegangen oder etwas anderes begonnen
 	zustand.setze(Wandfackeln.merker(f))
 	Wandfackeln.entfache(gebiet, f, true)
@@ -453,6 +455,14 @@ func zuende_an(f: Dictionary) -> void:
 	wandfackeln_sicht()
 	_steht_auf(held.kachel)
 	speichere()
+
+## zündet er gerade eine Wandfackel an, isst oder trinkt [was] er erst, wenn er zurückgetreten ist; geht er los, gar nicht mehr sichtbar
+func _nach_dem_zuenden(was: Callable) -> void:
+	var wer := held
+	if wer.zuendet():
+		while is_instance_valid(wer) and wer.zuendet(): await get_tree().process_frame
+		if not is_instance_valid(wer) or wer != held or wer.geht() or im_kampf: return
+	was.call()
 
 func wandfackeln_sicht() -> void:   # brennende lichten das Dunkel der Karte
 	for f: Dictionary in Wandfackeln.an(karte):
@@ -960,7 +970,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 		if kampf and kampf.mars:
 			for f in kampf.mars.all:
 				if f != null and f.side == "FOES" and f.monster != null: gegner_stufe = maxi(gegner_stufe, int(load("res://regeln/brs_kampf.gd").gegner(f.monster).get("stufe", 1)))
-		Abnutzung.kampf_beginn(gegner_stufe if probe.is_empty() else 0, zustand.stufe())   # 3.5: fuer das Siegfenster (sieg_zeilen); Probekampf ohne
+		Abnutzung.kampf_beginn(gegner_stufe if probe.is_empty() else 0, zustand.stufe(), kampf.mars.find("hero") if kampf and kampf.mars else null)   # 3.5: fuer das Siegfenster (sieg_zeilen); Probekampf ohne
 		# 1104 (Chef 13.11., 09:09, t281.11): in der Hoehle hat lage kein „platz“ (seit 492 nur im Wald); der Fehler brach kampf_im_wald
 		# ab, nach jedem Hoehlenkampf blieb die Welt unsichtbar (schwarz). Name des Orts ersatzweise
 		Messung.kampf_beginn("%s, %s" % [gegner, String(lage.get("platz", ort))])   # 211.14: Leistung je Kampf am Gerät
@@ -1727,8 +1737,8 @@ func oeffne_menue(reiter := "") -> void:
 		ui.richte_ein()      # 399.1 Bedienung aus dem Menue System
 		held_figur_neu(figur_vorher)
 		fackel_neu()
-		if m.getrunken != "" and held: held.trinke(m.getrunken)   # Samuel 14.12.: er trinkt sichtbar, sobald die Welt wieder laeuft
-		elif m.gegessen and held: held.iss()   # Chef 28.12., 21:08: und isst sichtbar; wie oft er aß, zeigt eine Bewegung
+		if m.getrunken != "" and held: _nach_dem_zuenden(held.trinke.bind(m.getrunken))   # Samuel 14.12.: er trinkt sichtbar, sobald die Welt wieder laeuft
+		elif m.gegessen and held: _nach_dem_zuenden(held.iss)   # Chef 28.12., 21:08: und isst sichtbar; wie oft er aß, zeigt eine Bewegung
 		kamera.fern_neu()
 		ui.leiste.zeige(held_werte(), zustand, licht.nacht > 0.65)
 		# 1670a A (Chef 18.11., 15:37; Fund 1670: „die Anpassung der Grafik ist nicht erfolgt, ich musste das Spiel neu starten“): Gras,
@@ -1878,11 +1888,11 @@ func lage_herstellen(l: Dictionary) -> void:
 	if not fehler.is_empty():
 		ui.kurz(Sprache.t({"de": "Lage nicht herstellbar: ", "en": "Cannot set up: "}) + String(fehler[0]))
 		return
+	Herde.beachten_nicht = l.has("ruhig")   # 542: wie „Monster: beachten nicht“ im Reiter, kein Kampf auf dem Weg; gilt wie „unsterblich“ nur für diese Lage
 	Testmodus.lage_schalter(l)   # 1480
 	if l.has("stufe"): Testmodus.stufe_setzen(werte, zustand, int(l["stufe"]))
 	if l.has("vorraete"): Testmodus.vorraete(werte, zustand)
 	if l.has("einmaliges"): await test_tat("einmaliges", [])
-	if l.has("ruhig"): Herde.beachten_nicht = true   # 542: wie „Monster: beachten nicht“ im Reiter, kein Kampf auf dem Weg
 	if l.has("uhr"): zustand.minuten = Testmodus.lage_uhr(String(l["uhr"]))
 	var merker := func() -> void:
 		for w in String(l.get("merker", "")).split(",", false):

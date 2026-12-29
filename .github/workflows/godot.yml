@@ -452,6 +452,11 @@ jobs:
           KAUF=${KAUF:-/kein} ZIEL=$RUNNER_TEMP/klassen bl/bin/python -I tools/blender348/v3/dolch_kampf.py > dolch_kampf.log 2>&1 \
             && cp $RUNNER_TEMP/klassen/dolch-bewegungen.glb $D/dolch-bewegungen.bin \
             && grep "^DOLCH BEWEGUNGEN" dolch_kampf.log || { tail -5 dolch_kampf.log; echo "DOLCH BEWEGUNGEN fehlen"; }
+          # Wurfmesser (Chef 28.12., 15:46): OverhandThrow aus der UAL2 (CC0), echter Wurf aus Schulter und Huefte;
+          # ohne die Datei weicht figur.gd sauber auf Hieb/Ausholen aus (figur.gd WURF_BEW)
+          KAUF=${KAUF:-/kein} ZIEL=$RUNNER_TEMP/klassen bl/bin/python -I tools/blender348/v3/wurf_kampf.py > wurf_kampf.log 2>&1 \
+            && cp $RUNNER_TEMP/klassen/wurf-bewegungen.glb $D/wurf-bewegungen.bin \
+            && grep "^WURF BEWEGUNGEN" wurf_kampf.log || { tail -5 wurf_kampf.log; echo "WURF BEWEGUNGEN fehlen"; }
           # 175 C (Paderborn 17.12., Chef 08:15 „beides genau als Abwechslung“): Stabschläge aus Protofactor 2 Handed Melee
           # (AttackAForward, JumpAttack) auf den Helden, gekauft (kauf.txt); ohne die Datei bleibt der Stab bei den Kampf-Hieben
           KAUF=${KAUF:-/kein} ZIEL=$RUNNER_TEMP/klassen bl/bin/python -I tools/blender348/v3/stab_kampf.py > stab_kampf.log 2>&1 \
@@ -1312,6 +1317,7 @@ jobs:
           timeout 600 ~/godot/godot --headless --path . -s res://tests/waffe_hand_kampf.gd 2>&1 | tee waffehand.log | grep -E "^FEHLER|WAFFEHAND|SCRIPT ERROR"; grep -q "^WAFFEHAND 0 Fehler" waffehand.log   # je Waffe und Einzelstück hängt im Kampf ein Modell an der Hand des Helden (Chef 27.12. „welche Waffe hat denn der Held in der Hand?“)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/tragkraft_29.gd 2>&1 | grep -E "^FALSCH|TRAGKRAFT29|SCRIPT ERROR"   # 2.9 Tragkraft: Grenze aus Kraft und Nimmersatt-Beutel, Last je Art und Stoff, Tempo, Anzeige
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/abnutzung_35.gd 2>&1 | grep -E "^FALSCH|ABNUTZUNG35|SCRIPT ERROR"   # 3.5 Abnutzung am Kampfende, Warnungen, Defekt wirkt nicht (Chef 06.12.)
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/waffenzustand_35.gd 2>&1 | grep -E "^FALSCH|WAFFENZUSTAND35|SCRIPT ERROR"   # 3.5 „Leistung sinkt“: Benutzt und Beschädigt schwächer, Kampf und Anzeige gleich (Chef 28.12.)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/reparatur_35.gd 2>&1 | grep -E "^FALSCH|REPARATUR35|SCRIPT ERROR"   # 3.5 Borin repariert, Reparaturset (Chef 06.12.)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/ruf_33.gd 2>&1 | grep -E "^FALSCH|RUF33|SCRIPT ERROR"   # 3.3 Ruf je Person: Stufe, Aufstieg, Nachlass bei Borin und Händler (Chef 23.12.)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/ruf_texte_33.gd 2>&1 | grep -E "^FALSCH|RUFTEXTE33|SCRIPT ERROR"   # 3.3 Ruf-Texte: Gruß, Preissatz, Auskunft einmal, Meldung beim Aufstieg (Chef 24.12.)
@@ -1334,6 +1340,9 @@ jobs:
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/kerbe_regeln.gd 2>&1 | grep -E "^FALSCH|KERBEREGELN|SCRIPT ERROR"   # Regeln des alten Kampfs im Kerbenweg (docs/entwurf/kerben-regeln.md, Berta)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/elf_grabhund.gd 2>&1 | grep -E "^FALSCH|ELFGRABHUND|SCRIPT ERROR"   # Chef 28.12.: Grabhund lähmt auch den Elfen, kein Hinterhalt gegen ihn
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/zweite_waffe.gd 2>&1 | grep -E "^FEHLER|ZWEITEWAFFE|SCRIPT ERROR"   # Zweite Waffe (Chef 25.12., „B“): Platz im Ausrüstungsbild, Wahl im Kampf, Spielstand, gleiche Grundform (Stuttgart)
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/wurfmesser.gd 2>&1 | grep -E "^FEHLER|WURFMESSER|SCRIPT ERROR"   # Wurfmesser (Chef 28.12., 15:46): Bündel, Zahl im Kampf, Wechsel nach dem letzten, alle wieder da, Elstern
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/schild_zweitwaffe.gd 2>&1 | grep -E "^FEHLER|SCHILDZWEIT|SCRIPT ERROR"   # Schild zählt auch neben einer einhändigen Zweitwaffe (Chef 29.12., 12:49)
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/wurfmesser_bild.gd 2>&1 | grep -E "^FEHLER|WURFMESSER_BILD|SCRIPT ERROR"   # Wurfmesser Bildteil & Flugbild (ohne Kaufmodelle): wurf_held.json, FLYING, _fx_of, Wurfzähler, Elstern, wurfmesser_fx
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/reichweite_hand.gd 2>&1 | grep -E "^FALSCH|REICHWEITEHAND|SCRIPT ERROR"   # Fund 28.12.: Reichweite nach der Waffe in der Hand, jede Haupt- mit jeder Zweitwaffe, Wechsel nah am Gegner (Helfer Waffenzustand)
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/ebene_faden_2188.gd 2>&1 | grep -E "EBENEFADEN2188|FATAL|SCRIPT ERROR"   # Fund 5 Berta: _sync im Faden der Regeln, finde im Bild, kein Absturz
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/kerbe_arena_2152.gd 2>&1 | grep -E "^(FALSCH|offen)|KERBE2152|SCRIPT ERROR"   # 2152 Kerben in der Arena: Weg in Metern, Antwort im Weg (Katja)
@@ -1357,6 +1366,7 @@ jobs:
           set -o pipefail; timeout 180 ~/godot/godot --headless --fixed-fps 30 --path . -s res://tests/film_kerbe_9307.gd 2>&1 | grep -E "^KERBE9307 (FEHLER|Runde [0-9]+ [0-9]|Mittel|[0-9]+ Fehler)|SCRIPT ERROR"   # 930.7 Kerbbedienung durch die Oberfläche: Tipps auf Held, Daumen, Wolf spielen den Zug (Tuffy)
           set -o pipefail; timeout 600 ~/godot/godot --headless --path . -s res://tests/zweikampf_1025.gd 2>&1 | grep -E "^(ok|FALSCH)|ZWEIKAMPF1025|SCRIPT ERROR"   # 1025 ein Kampf zur Zeit, Kampfort danach abgebaut (Jerry)
           set -o pipefail; timeout 600 ~/godot/godot --headless --path . -s res://tests/abnutzung_kampf_35.gd 2>&1 | grep -E "^(ok|FALSCH)|ABNUTZUNGKAMPF35|Ausgang|SCRIPT ERROR"   # 3.5 Abnutzung und Warnung nach einem echten Kampf (Chef 06.12.)
+          set -o pipefail; timeout 600 ~/godot/godot --headless --path . -s res://tests/zweitwaffe_kampf_35.gd 2>&1 | grep -E "^(ok|FALSCH)|ZWEITWAFFEKAMPF35|Ausgang|SCRIPT ERROR"   # 3.5 Zweitwaffe im echten Ablauf: nutzt nur ab, wenn mit ihr geschlagen wurde (Bello 28.12.)
           set -o pipefail; timeout 600 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/feste_saat.gd 2>&1 | grep -E "^(ok|FALSCH)|FESTESAAT|SCRIPT ERROR"   # Feste Saat (Bello 25.12.): ohne Test würfelt der Kampf frei, mit spiel.probe_saat zweimal derselbe Kampf
           set -o pipefail; timeout 600 ~/godot/godot --headless --path . -s res://tests/welt_548.gd 2>&1 | grep -E "^(gut|FEHLER)|WELT_548|SCRIPT ERROR"   # 548, 1025: Kampf aus der Welt, Bedienung; lief in keinem Bauablauf (Laufnachweis 1128 A)
           set -o pipefail; timeout 400 ~/godot/godot --headless --path . -s res://tests/spinne_494.gd 2>&1 | grep -E "Spinne|SPINNE|FEHLER|SCRIPT ERROR"   # 494 Riesenspinne, drei Häute
@@ -1486,6 +1496,8 @@ jobs:
           set -o pipefail; timeout 600 ~/godot/godot --headless --path . -s res://tests/aufruf_399.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # Tests sichten (b): 399.2 jeder Aufruf endet, Blende LEITWOLF (1223)
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/tragen_417.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # Tests sichten (b): 417 Waffen in der Hand (feste Faust 4.4.1)
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/essen_held.gd 2>&1 | grep -E "^(FEHLER|ESSENHELD)|SCRIPT ERROR"   # Essbewegung in der Welt und am Feuer, Trinken unveraendert (Chef 28.12., 21:08)
+          set -o pipefail; timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/fackelarm.gd 2>&1 | grep -E "^(FEHLER|FACKELARM)|SCRIPT ERROR"   # Held trägt die Fackel links erhoben, alle Völker (Bello 29.12., 11:15)
+          set -o pipefail; timeout 600 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/wandfackel_treffen.gd 2>&1 | grep -E "^(FEHLER|WANDFACKELTREFFEN)|SCRIPT ERROR"   # Flamme trifft die Wandfackel, Schritt heran und zurück, zweiter Druck (Bello 29.12., 12:32)
           set -o pipefail; timeout 600 ~/godot/godot --headless --path . -s res://tests/tragen_pakete_417.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # Tests sichten (b): 417 Paketbewegungen, Schild auf dem Rücken (417a)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/fackel_hand_1571.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # Tests sichten (b): 1571 Fackel links
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/grimm_533.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # Tests sichten (b): 533 Grimmzahn, Leibwache flieht, Lohn (Sieg erzwungen, Chef 08.12.)

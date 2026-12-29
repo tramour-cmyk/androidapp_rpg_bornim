@@ -104,3 +104,5 @@ addons/water_kit/
 addons/pfeil_avr/
 # Kein Weg: Kreuz am Tipp-Punkt (Chef 25.12., Rütteln heraus), Zahlen
 !daten/keinweg.json
+# Linker Arm mit der Fackel (Bello 29.12.), Zahlen
+!daten/fackelarm.json

@@ -89,6 +89,7 @@ var laeuft := false
 var fackel: OmniLight3D
 var flamme: MeshInstance3D
 var fackel_teil: Fackel   # 1140: fackel.gd, auch im Menü und im Kampfort
+var fackelarm: Fackelarm   # hebt den linken Arm mit der Fackel (fackelarm.gd)
 var kachel := Vector2i(-1, -1)
 var auf := Vector2i(-1, -1)   # Paula 10.12.: Kachel, fuer die steht_auf zuletzt kam
 var zeit := 0.0
@@ -188,6 +189,10 @@ func baue_figur() -> void:
 	if anim: anim.play("Stehen")
 	atem = Gebiet.atem_an(modell, anim, 4532)   # 453.2: eigene Atemschicht (gebiet.gd atem_an)
 	baue_fackel()
+	if kauf and fackel_teil:   # beim An- und Ablegen (neu_figur) hebt und senkt er den Arm von dort, wo er war
+		var war := fackelarm.w if fackelarm else -1.0
+		fackelarm = Fackelarm.an(Gebiet.finde(modell, "Skeleton3D") as Skeleton3D, fackel_teil, modell)
+		if fackelarm: fackelarm.w = war
 	feuerhaende = null
 	var hsk := Gebiet.finde(modell, "Skeleton3D") as Skeleton3D
 	if kauf and hsk:   # Samuel 14.12.: die Flasche in der Hand beim Trinken (trinke), wie Borins Becher (leute.gd)
@@ -296,7 +301,7 @@ var sammeln_bis := -1.0
 ## Trinken, Essen und das Anzünden enden, bevor die Hände etwas Neues tun: Waffe zurück, nichts bleibt in der Hand hängen
 func haende_frei() -> void:
 	_trinkt(true); _isst(true)
-	if feuerhaende and feuerhaende.pose == "zuenden": _sammelt(true)
+	if zuendet(): _sammelt(true)
 
 var sammeln_von := 0.0   # so weit in der Bewegung beginnt er (geduckt: dort, wo er schon so tief ist)
 ## [hand_s]: wann die Hand am Ding ist, so lange läuft sie mindestens
@@ -343,16 +348,85 @@ func _geduckt_teil(n: String) -> Vector2:
 func kann_sammeln(n: String) -> bool:
 	return hat_bewegung(n) and (not schleicht or gang_s <= 0.01 or _geduckt_teil(n).x >= 0.0)
 
-## die linke Hand an den Kopf [ort] (Welt) der Wandfackel, der Körper gerade davor; trägt er selbst eine Fackel, zündet er mit ihr
-func zuende(ort: Vector3, bewegung: String, ueberblendung: float) -> float:
+var zuend_ort := Vector3.INF   # Welt: Kopf der Wandfackel, die er gerade anzündet
+var zuend_bis := -1.0          # sammeln_bis dieses Anzündens
+var tritt_s := 0.0             # so lange tritt er vorher näher heran und danach zurück
+var _tritt := {}               # der Schritt: von (Stand), los (hier beginnt er), weg (Welt, samt Höhe des Bodens), ab, gang; dann: Hand hin; um: zurück ab
+
+## true, solange er eine Wandfackel anzündet (Schritt heran, Hand hin, Schritt zurück)
+func zuendet() -> bool: return sammeln_bis >= 0.0 and sammeln_bis == zuend_bis
+
+## die linke Hand an den Kopf [ort] (Welt) der Wandfackel, der Körper gerade davor; trägt er selbst eine Fackel, zündet er mit ihr: die
+## Flamme trifft den Kopf (fackelarm.gd), dafür tritt er so weit heran, wie der Arm nach [hand_s] noch nicht reicht, und danach zurück.
+## [boden]: wie fackelarm.gd fehlt. Sekunden bis zum Ende
+func zuende(ort: Vector3, bewegung: String, ueberblendung: float, hand_s: float, boden: Callable) -> float:
+	tritt_s = 0.0
+	if ort.is_finite() and fackelarm and flamme and flamme.visible and hat_bewegung(bewegung) and hat_bewegung("Gehen"):
+		haende_frei()
+		# steht er noch beim Schritt zu einer anderen Fackel, geht es von da los, gerechnet wird aber vom alten Stand aus: dorthin tritt er zurück
+		var los := position
+		if not _tritt.is_empty(): position = _tritt["von"]
+		_tritt = {}
+		zuend_ort = ort
+		fackelarm.lampe_haelt(ort)
+		var hin := ort - global_position
+		var weit := Vector2(hin.x, hin.z).length()
+		var f := fackelarm.fehlt(knochen_bei(bewegung, hand_s, "upperarm_l"), weit, hin.y, boden)
+		fackelarm.zehen = f.z
+		if f.x >= Fackelarm.z("schritt_ab_m") or not los.is_equal_approx(position):
+			var mit := waffengang != "" and hat_bewegung("Gehen_" + waffengang) and gang_w > 0.01
+			var weg := Vector3(hin.x, 0, hin.z) / weit * f.x + Vector3.UP * f.y
+			tritt_s = maxf(maxf(f.x, los.distance_to(position + weg)) / maxf(0.01, gang_w if mit else gang), Fackelarm.z("schritt_s"))
+			halt(); richtung = Vector3.ZERO
+			var dauer := tritt_s + maxf(anim.get_animation(bewegung).length, hand_s + ueberblendung + tritt_s)
+			_tritt = {"von": position, "los": los, "weg": weg, "ab": zeit, "gang": "Gehen_" + waffengang if mit else "Gehen",
+				"dann": _zuende_hand.bind(ort, bewegung, ueberblendung), "um": zeit + dauer - tritt_s}
+			anim.play(_tritt["gang"], minf(ueberblendung, tritt_s * 0.5))
+			anim.speed_scale = 1.0
+			sammeln_bis = zeit + dauer
+			zuend_bis = sammeln_bis
+			create_tween().tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, atan2(hin.x, hin.z)), tritt_s)
+			position = los
+			return dauer
+	return _zuende_hand(ort, bewegung, ueberblendung)
+
+func _tritt_bild() -> void:
+	var k := clampf((zeit - float(_tritt["ab"])) / tritt_s, 0.0, 1.0)
+	var von: Vector3 = _tritt["los"]
+	if zeit >= float(_tritt["um"]):
+		von = _tritt["von"]
+		if _tritt["gang"] != "":
+			anim.play(_tritt["gang"], minf(0.2, tritt_s * 0.5), -1.0, true)
+			_tritt["gang"] = ""
+		k = clampf((float(_tritt["um"]) + tritt_s - zeit) / tritt_s, 0.0, 1.0)
+	position = von.lerp((_tritt["von"] as Vector3) + (_tritt["weg"] as Vector3), k)
+	if k >= 1.0 and _tritt.has("dann"):
+		var bis := sammeln_bis
+		var dann: Callable = _tritt["dann"]
+		_tritt.erase("dann")
+		sammeln_bis = -1.0
+		dann.call()
+		sammeln_bis = bis; zuend_bis = bis   # spiel.gd zuende_an erkennt daran, ob es noch dasselbe Anzünden ist
+
+## der Schritt ist zu Ende oder abgebrochen: wieder auf die Höhe der Kachel
+func _tritt_ab() -> void:
+	if _tritt.is_empty(): return
+	var tief: float = (_tritt["von"] as Vector3).y
+	_tritt = {}
+	if not is_equal_approx(position.y, tief): create_tween().tween_property(self, "position:y", tief, 0.15)
+
+func _zuende_hand(ort: Vector3, bewegung: String, ueberblendung: float) -> float:
 	var dauer := sammle(bewegung, ueberblendung)
 	if dauer <= 0.0 or not ort.is_finite(): return dauer
+	zuend_bis = sammeln_bis
+	zuend_ort = ort
 	var hin := ort - global_position
 	create_tween().tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, atan2(hin.x, hin.z)), ueberblendung)
 	if feuerhaende:
 		var sk := Gebiet.finde(modell, "Skeleton3D") as Skeleton3D
+		if traegt_fackel and fackel_teil: fackel_teil.richte()   # gemessen an der Hand der Bewegung, nicht am erhobenen Arm
 		var lang := flamme.global_position.y - (sk.global_transform * sk.get_bone_global_pose(sk.find_bone("hand_l"))).origin.y if traegt_fackel and flamme else 0.0
-		feuerhaende.feuer = ort - Vector3.UP * lang
+		feuerhaende.feuer = Vector3.INF if fackelarm and flamme and flamme.visible else ort - Vector3.UP * lang   # INF: fackelarm.gd führt die Flamme
 		feuerhaende.pose = "zuenden"
 	return dauer
 
@@ -365,6 +439,12 @@ func hat_bewegung(n: String) -> bool: return anim != null and anim.has_animation
 ## im Moment s der Bewegung n, im Raum des Helden (aus den Spuren, ohne Haltung des Volkes); INF ohne Skelett oder Bewegung
 const GREIF := ["index_01_r", "middle_01_r", "pinky_01_r"]
 func hand_bei(n: String, s: float) -> Vector3:
+	return _mitte_bei(n, s, GREIF)
+
+## ein Gelenk [bn] ebenso
+func knochen_bei(n: String, s: float, bn: String) -> Vector3: return _mitte_bei(n, s, [bn])
+
+func _mitte_bei(n: String, s: float, namen: Array) -> Vector3:
 	var sk := Gebiet.finde(modell, "Skeleton3D") as Skeleton3D if modell else null
 	if sk == null or not hat_bewegung(n): return Vector3.INF
 	var an := anim.get_animation(n)
@@ -372,7 +452,7 @@ func hand_bei(n: String, s: float) -> Vector3:
 	var raum := HeldFigur.im_raum(self, sk)
 	var summe := Vector3.ZERO
 	var zahl := 0
-	for bn in GREIF:
+	for bn: String in namen:
 		var b := sk.find_bone(bn)
 		if b < 0: continue
 		summe += HeldFigur.knochen_lage(an, sp, sk, raum, b, minf(s, an.length)).origin
@@ -384,6 +464,7 @@ func sammelt() -> bool: return sammeln_bis >= 0.0
 
 func _sammelt(moving: bool) -> bool:
 	if sammeln_bis < 0.0: return false
+	if not moving and not _tritt.is_empty(): _tritt_bild()
 	if moving or zeit >= sammeln_bis:
 		sammeln_bis = -1.0
 		hand_zurueck()
@@ -474,6 +555,7 @@ func stehplatz(t: Vector2i) -> Vector3:
 	return p
 
 func setze(t: Vector2i, blick := "DOWN") -> void:
+	_tritt = {}   # sonst zöge ihn der Schritt zur Wandfackel an den alten Ort zurück
 	position = stehplatz(t)
 	rotation.y = {"UP": PI, "DOWN": 0.0, "LEFT": -PI / 2, "RIGHT": PI / 2}.get(blick, 0.0)
 	weg.clear()
@@ -856,6 +938,7 @@ func _process(dt: float) -> void:
 		if moving and anim.has_meta("halt"): anim.remove_meta("halt")
 		anim.speed_scale = takt(anim, tempo, v, dt) if moving else stand_takt(anim, dt)
 	if anim: _am_boden()
+	if not _tritt.is_empty() and not zuendet(): _tritt_ab()
 	# Paula 10.12.: im Fuss einer Laterne zaehlt die naechste begehbare Kachel; steht_auf erst, wenn er wirklich auf einer steht
 	var k := karte.pos_kachel(position)
 	if karte.begehbar(k):
@@ -868,6 +951,12 @@ func _process(dt: float) -> void:
 	if flamme:
 		var innen := flamme.get_child(1) as Node3D
 		innen.scale = Vector3.ONE * (0.85 + 0.2 * sin(zeit * 17.0 + 1.3))
+	# Schleichen, Essen, und Sammeln führen beide Arme selbst; ohne Flamme (344.1: in Räumen) hängt der Arm mit dem kalten Stiel
+	# Beim Anzünden führt dieselbe Schicht die brennende Flamme an die Wandfackel und danach zurück
+	if fackelarm:
+		fackelarm.lampe_vor = zuend_ort if zuendet() else Vector3.INF
+		fackelarm.ziel = zuend_ort if zuendet() and feuerhaende and feuerhaende.pose == "zuenden" else Vector3.INF
+		fackelarm.oben = flamme != null and flamme.visible and (zuendet() or essen_bis < 0.0 and not sammelt() and not (schleicht and gang_s > 0.01))
 	if fackel and traegt_fackel: richte_fackel()   # Runde 5b: erst nach dem Schritt (vorher blieb die Fackel ein Bild zurueck)
 	richte_funke(dt)   # 677
 

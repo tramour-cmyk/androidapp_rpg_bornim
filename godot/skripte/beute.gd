@@ -297,6 +297,13 @@ static func ladenware(hw: BrsHeld, siege: int) -> Array:
 		g["guete"] = 0
 		g["uid"] = -(liste.size() + 1)
 		liste.append(g)
+	# Wurfmesser (28.12.): was laut Katalog immer da ist, hinten an und ohne Würfel; die übrige Ware und ihre Kennungen bleiben
+	for id in Katalog.immer("Thessa"):
+		if grundform_stufe(id) <= stufe:
+			var g := fackel(-(liste.size() + 1))
+			g["base"] = id
+			g["ilvl"] = grundform_stufe(id)
+			liste.append(g)
 	return liste
 
 # Loot.forHero (59e.1): fuer den Platz, an dem er am schlechtesten ausgeruestet ist (leer zuerst), mit seinem hoechsten Grundwert
@@ -391,21 +398,22 @@ static func wuerfel_text(e: Array, plus: int, de: bool) -> String:
 	var b := ("+%d" % bonus) if bonus > 0 else (str(bonus) if bonus < 0 else "")
 	return "%d%s%d%s" % [int(e[0]), "W" if de else "d", int(e[1]), b]
 
-## Grundschaden einer Waffe nach dem BRS: Grundschaden ihrer Gruppe (werte.json „waffen“) mal Guete, gerundet; 0 ohne Waffe
+## Grundschaden einer Waffe nach dem BRS: Grundschaden ihrer Gruppe (werte.json „waffen“) mal Guete und
+## Zustand (Abnutzung.faktor), gerundet; 0 ohne Waffe
 static func schaden(g: Dictionary) -> int:
 	var b := grundform(String(g["base"]))
 	if not ist_waffe(b): return 0
 	var wd: Dictionary = BrsHeld.lade()["waffen"].get(BrsHeld.fertigkeit_von(String(g["base"])), {})
-	return Brs.runde(float(wd.get("schaden", 0)) * guete_faktor(g))
+	return Brs.runde(float(wd.get("schaden", 0)) * Abnutzung.faktor(g))
 
 ## Schadensart einer Waffe nach dem BRS (werte.json „waffen“ „typ“: schnitt, stich, wucht …), "" ohne
 static func schadensart(g: Dictionary) -> String:
 	var wd: Dictionary = BrsHeld.lade()["waffen"].get(BrsHeld.fertigkeit_von(String(g["base"])), {})
 	return String(wd.get("typ", ""))
 
-## Schutzwert eines Stuecks nach dem BRS mal Guete (Brustruestung, Schild), gerundet; 0 sonst
+## Schutzwert eines Stuecks nach dem BRS mal Guete und Zustand (Brustruestung, Schild), gerundet; 0 sonst
 static func schutzwert(g: Dictionary) -> int:
-	return Brs.runde(float(BrsHeld.schutzwert_von(String(g["base"]))) * guete_faktor(g))
+	return Brs.runde(float(BrsHeld.schutzwert_von(String(g["base"]))) * Abnutzung.faktor(g))
 
 # Gear.keyValue: die eine Zahl, die am meisten sagt; "" wenn keine ([870.14.ding.schaden], [870.14.kw.schutz])
 static func kennwert(g: Dictionary, sprache: String = "") -> String:

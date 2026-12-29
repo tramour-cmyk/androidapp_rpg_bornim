@@ -216,12 +216,13 @@ func _lauf() -> void:
 	m.reiter = "test"; m.baue()
 	for i in 8: await process_frame
 	var worte: Array = m.inhalt.find_children("*", "Zeichenknopf", true, false).map(func(k): return String(k.wort))
-	for w in ["Held", "Herkunft", "Volk", "Waffe", "Andere Hand", "Söldner", "Tasche", "Leben", "Tageszeit", "Eröffnung", "Kampfort"]:   # 1034: „Held“
+	for w in ["Held", "Herkunft", "Volk", "Waffe", "Zweitwaffe", "Andere Hand", "Söldner", "Tasche", "Leben", "Tageszeit", "Eröffnung", "Kampfort"]:   # 1034: „Held“
 		pruefe("Schalter %s" % w, worte.has(w), str(worte))
 	# Nacht 22.12.: Knoepfe des Testmenues ohne Rahmen (Spielstaende.knopf, gewaehlt Spielstaende.wahl)
 	var knoepfe: Array = KH.alle(m.inhalt).filter(func(b): return not b.is_queued_for_deletion() and (b.has_meta("knopf") or b.has_meta("gewaehlt") or (b is Button and not b is Zeichenknopf)))
 	var texte: Array = knoepfe.map(func(b): return KH.text(b).to_upper())
 	pruefe("Bogen und Zweihänder in der Liste", texte.any(func(x): return x.begins_with("LANGBOGEN")) and texte.any(func(x): return x.begins_with("ZWEIHÄNDER")), str(texte))
+	pruefe("Wurfmesser in der Liste", texte.has("WURFMESSER"), str(texte))
 	var vor: Control = null
 	for c in m.inhalt.get_children():
 		if not (c is Control) or not c.visible: continue

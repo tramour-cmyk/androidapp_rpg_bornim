@@ -77,7 +77,8 @@ func zeile(text: String, preis: String, frei: bool, farbe: Color, tat: Callable)
 	return p
 
 ## Zeile eines Stuecks (Chef 07.12. ueber Sokrates 13:03), bei Borin und im Reparaturset: Bild wie in Tasche und Laden (stueck_rahmen mit
-## Zustandsbalken) · Name in der Farbe der Seltenheit, darunter das Zustandswort in seiner Farbe · Preis ([preis] leer: keiner) · „›“
+## Zustandsbalken) · Name in der Farbe der Seltenheit, darunter das Zustandswort in seiner Farbe,
+## darunter der Wert, den es so noch hat (Beute.kennwert, Chef 28.12.) · Preis ([preis] leer: keiner) · „›“
 static func stueck_zeile(g: Dictionary, preis: String, frei: bool, tat: Callable) -> Control:
 	var de := Sprache.aktiv() == "de"
 	var grau := Color(Stil.DIM, 0.75)
@@ -102,6 +103,10 @@ static func stueck_zeile(g: Dictionary, preis: String, frei: bool, tat: Callable
 	var zw := Stil.zeile(Menue.ZUSTAND[Menue.zustand_von(g)][0 if de else 1], 13, Menue.zustand_farbe(g) if frei else grau)
 	zw.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(zw)
+	if Beute.kennwert(g) != "":
+		var kw := Stil.zeile(Beute.kennwert(g), 13, Stil.DIM if frei else grau)
+		kw.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(kw)
 	h.add_child(v)
 	if preis != "":
 		var pl := Stil.txt(preis, 14, Spielstaende.ANGABE if frei else grau)

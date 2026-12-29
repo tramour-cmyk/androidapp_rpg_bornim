@@ -26,7 +26,7 @@ AUFBAU = {
     "gruppe": (False, "nur Waffen: Waffengruppe des BRS (werte.json „waffen“), liest BrsHeld.WAFFE_GRUPPE (161 Schritt 1)"),
     "kampftasche": (False, "im Kampf aus der Tasche (161 Schritt 1, früher werte.json kampftasche und spiel.gd KAMPF_TASCHE): {folge, art trinken/werfen/licht, heilt_zustaende, regel = Eintrag in werte.json kampftraenke}"),
     "ding": (False, "Ding im Beutel (161 Schritt 1, früher texte.json dinge und sprache.gd DINGE): {folge, art POTION/BOMB/KEY/…, seltenheit, kurz, heilt_leiden}; Name und Text aus name/text"),
-    "form": (False, "Ausrüstung als Grundform des BRS (161 Schritt 1, früher held.json grundformen und grundform_reihe): {folge, geschlecht, slot, art, gewicht, schadensart, finesse, fern, zweihaendig, fokus, vielseitig, reichweite, schaden, ruestung; beute: false = nicht in zufälliger Beute}; Name aus name, Preis/Stufe aus preis/stufe"),
+    "form": (False, "Ausrüstung als Grundform des BRS (161 Schritt 1, früher held.json grundformen und grundform_reihe): {folge, geschlecht, slot, art, gewicht, schadensart, finesse, fern, zweihaendig, fokus, vielseitig, reichweite, schaden, ruestung; wuerfe = Zahl im Kampf bei Waffen, die man wirft (Bündel), nach dem Kampf alle wieder da; beute: false = nicht in zufälliger Beute}; Name aus name, Preis/Stufe aus preis/stufe"),
     "wirkung": (False, "Kurzzeile der Wirkung im Laden {de, en}, {0} = Zahl aus den Regeln (161 Schritt 1, früher ladenschirm.gd KURZ)"),
     "tragart": (False, "wie die Waffe unterwegs getragen wird: stab, schulter, bogen (161 Schritt 1, früher tragen.gd ARTEN)"),
     "platz": (False, "eine aus PLAETZE oder null (nicht anlegbar)"),
@@ -37,7 +37,7 @@ AUFBAU = {
     "material": (False, "Material des Netzes (455); bei Sammelgut und Nahrung die Stoffart fuer die Last (werte.json tragkraft last_stoff, 2.9)"),
     "zeichen": (False, "Zeichnung/Tusche des Netzes (455)"),
     "modell": (False, "Quelle und Lizenz des Modells (LISTE-BESTAND.md)"),
-    "bezug": (True, "Liste von {weg, wo?, rezept?, gold?}; weg aus WEGE; gold = Lohn des Herstellers"),
+    "bezug": (True, "Liste von {weg, wo?, rezept?, gold?, immer?}; weg aus WEGE; gold = Lohn des Herstellers; immer: true = Ausrüstung liegt in jeder Ware (beute.gd ladenware)"),
     "last": (False, "2.9: Last dieses Stuecks, nur wenn sie vom Grundwert seiner Art abweicht (werte.json tragkraft)"),
     "zustand": (False, "true = nutzt sich ab (Abnutzung, Reparatur); null = offen"),
     "text": (False, "{de, en}, ein Satz (Homer)"),
@@ -248,6 +248,17 @@ def offen(g):
             and not (k == "zustand" and g["art"] not in ("waffe", "schild", "ruestung", "werkzeug", "einzelstueck"))]
 
 
+def guete_zeile():
+    """Güte (Chef 29.12., 14:12: „Haben wir jetzt unsere Qualität auch drin?“): gehört zum einzelnen Fundstück, darum oben statt je
+    Gegenstand; Zahlen aus werte.json, Namen und Deckel wie beute.gd"""
+    b = json.loads((WURZEL / "tools" / "sim444" / "werte.json").read_text(encoding="utf-8"))["gegenstaende"]
+    zahl = lambda x: f"{x:g}".replace(".", ",")
+    stufen = "; ".join(f"{n}: Wirkung × {zahl(f)}, Preis × {zahl(p)}"
+                       for n, f, p in zip(b["guete"], b["guete_faktor"], b["guete_preis"]))
+    return (f"**Güte** (je Fundstück, nicht je Gegenstand): {stufen}. Händler verkaufen {b['guete'][0]}; in Kapitel 1 bringt "
+            f"gewöhnliche Beute höchstens {b['guete_decke_kapitel1']}. Einzelstücke haben ihre feste Güte.")
+
+
 def erzeuge(gg):
     z = ["# Gegenstände (erzeugt, nicht von Hand ändern)", "",
          "Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (458). Ändern nur in der "
@@ -258,7 +269,7 @@ def erzeuge(gg):
     fertig = sum(1 for g in gg if not offen(g))
     z += [f"**Stand:** {len(gg)} Gegenstände, davon {fertig} vollständig; "
           + ", ".join(f"{ARTEN[a]} {sum(1 for g in gg if g['art'] == a)}" for a in ARTEN if any(g['art'] == a for g in gg))
-          + ".", "", "## Nach Art", ""]
+          + ".", "", guete_zeile(), "", "## Nach Art", ""]
     for a, titel in ARTEN.items():
         teil = [g for g in gg if g["art"] == a]
         if not teil:

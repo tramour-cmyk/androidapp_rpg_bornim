@@ -225,6 +225,9 @@ kerbe_930
 kerbe_regeln
 elf_grabhund
 zweite_waffe
+wurfmesser
+schild_zweitwaffe
+wurfmesser_bild
 reichweite_hand
 ebene_faden_2188
 kerbe_arena_2152
@@ -276,6 +279,7 @@ katalog_kampf_2188
 bank_1674
 tragkraft_29
 abnutzung_35
+waffenzustand_35
 reparatur_35
 ruf_33
 ruf_texte_33

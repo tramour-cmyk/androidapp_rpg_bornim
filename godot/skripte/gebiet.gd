@@ -490,7 +490,9 @@ static func male(n: Node, g: Gebiet = null, mark := 0, aus: Array = []) -> void:
 				if g and g.info.get("hoehle", false) and (nm.contains("Wand_") or nm.begins_with("Grund_")):
 					fels(m, "grund" if nm.begins_with("Grund_") else "wand")
 					# Boden wirft keinen Schatten (alle Lichter stehen darueber): spart die Schattendurchgaenge der Lichter fuer sein Relief
-					if nm.begins_with("Grund_"): mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					if nm.begins_with("Grund_"):
+						mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+						g.ausgang_schein(m)
 				aus.append(m)
 				var tex: Texture2D = null
 				if src is BaseMaterial3D: tex = (src as BaseMaterial3D).albedo_texture
@@ -532,6 +534,17 @@ static func male(n: Node, g: Gebiet = null, mark := 0, aus: Array = []) -> void:
 			g.himmel.append(sm)
 	for c in n.get_children(): male(c, g, mark, aus)
 
+## Höhlenausgang: der Steinboden wird mittags zum Ausgang hin heller (toon.gdshader ausgang, Zahlen aus hoehle.json über cave-info.json)
+func ausgang_schein(m: ShaderMaterial) -> void:
+	var a: Dictionary = info.get("ausgang_schein", {})
+	if a.is_empty(): return
+	var ts: float = info["kachel_m"]
+	m.set_shader_parameter("ausgang", Vector3(a["ausgang"][0], a["ausgang"][1], a["ausgang"][2]))
+	m.set_shader_parameter("ausgang_lauf", Vector3(float(a["ab"]) * ts, float(a["voll"]) * ts, a["seite"]))
+	m.set_shader_parameter("ausgang_farbe", Vector3(a["farbe"][0], a["farbe"][1], a["farbe"][2]))
+	ausgang_boden.append(m)
+
+var ausgang_boden: Array[ShaderMaterial] = []
 var nacht_jetzt := 0.0
 func nacht(k: float) -> void:
 	nacht_jetzt = k
@@ -542,6 +555,7 @@ func nacht(k: float) -> void:
 	for o in lampen: o.light_energy = float(o.get_meta("kraft_nacht")) * k
 	for s in fenster_lichter: s.light_energy = float(s.get_meta("kraft_nacht")) * k
 	for m in glut: m.set_shader_parameter("glow", 1.0 if info.get("hoehle", false) else 0.35 + 0.65 * k)   # 492: in der Hoehle ist immer Nacht
+	for m in ausgang_boden: m.set_shader_parameter("ausgang_hell", float(info["ausgang_schein"]["hell"]) * (1.0 - k))
 	for m in himmel:   # 492: tags hell, nachts Mond (alt SKYLIGHT, CAVE_EXIT: When.SUN / When.MOON)
 		var hell := lerpf(1.0, 0.18, k)
 		if m.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED: m.albedo_color = Color(hell, hell, hell * lerpf(1.0, 1.4, k))

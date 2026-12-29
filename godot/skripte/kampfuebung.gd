@@ -40,7 +40,7 @@ func hoere(e: Dictionary, mars, daten := {}) -> void:
 	var ziel = mars.find(str(e.get("target", ""))) if e.get("target") != null else null
 	var wer = mars.find(str(e.get("actor", ""))) if e.get("actor") != null else null
 	var wt = held.weapon()
-	var lage := {"waffe": BrsKampf.waffe_von(wt if wt != null else held.hero.main), "in_hand": not held.drawn,
+	var lage := {"waffe": BrsKampf.waffe_von(wt if wt != null else held.hero.main), "in_hand": held.schild_in_hand(),
 		"art": str(wer.b.get("art", "fern" if wer.ranged() else "nah")) if wer != null and wer.monster != null else "nah",
 		"feind": wer != null and wer.side == "FOES"}
 	for s: String in WIRKEN_UEBT:

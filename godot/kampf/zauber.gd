@@ -4,8 +4,9 @@ extends RefCounted
 ## Figuren, was hinter ihnen fliegt; Maße weiter in Bildpunkten. Nur, was MARS wirft: Funkenpfeil, Arkanpfeil, Glutstrahlen, Glutkugel, Gleißstrahl,
 ## Heilung, Beistand, Flammenfächer und der Pfeil. Maß wie alt: u = Höhe des Getroffenen / 40 (ein Wolf steht rund 40 Einheiten hoch).
 
+const WurfmesserFx = preload("res://kampf/wurfmesser_fx.gd")
 ## Was fliegt, geht beim Fehlschlag am Ziel vorbei (BattleFx.kt FLYING)
-const FLYING := ["ARROW", "FIRE_BOLT", "MISSILES", "RAYS", "FIREBALL", "SACRED_FLAME", "WEB", "BOMB_FIRE", "BOMB_HOLY", "BOMB_SMOKE"]
+const FLYING := ["ARROW", "THROWING_KNIFE", "FIRE_BOLT", "MISSILES", "RAYS", "FIREBALL", "SACRED_FLAME", "WEB", "BOMB_FIRE", "BOMB_HOLY", "BOMB_SMOKE"]
 ## 935 (Chef 11.11., 20:34: „kein Wurf … Keine Parabel, die geworfen wurde“): Brandflasche und
 ## Weihwasser fliegen wie alt (BattleFx.kt flask) als Flasche, die sich überschlägt, im hohen Bogen und zerschellen am Ziel;
 ## Scheitel bei FLASK_RISE der Weite über der Geraden (bei 6 m etwa 2 m), Flug die erste Hälfte der Dauer (BattleScreen flight 0,5)
@@ -82,6 +83,8 @@ static func duration(kind: String) -> float:
 			return 900.0
 		"MISSILES", "FIRE_BOLT", "ARROW", "HEAL", "BLESS", "BOMB_FIRE", "BOMB_HOLY":     # 935: wie alt 750
 			return 750.0
+		"THROWING_KNIFE":
+			return WurfmesserFx.flug_dauer_ms()
 		"WEB":     # 494: langsamer als der Pfeil, bleibt kurz am Ziel kleben
 			return 1100.0
 		"BOMB_SMOKE":     # 1222: die Wolke bleibt hängen
@@ -95,6 +98,8 @@ static func arrives(kind: String) -> float:
 	match kind:
 		"ARROW":
 			share = 0.6
+		"THROWING_KNIFE":
+			share = 1.0
 		"WEB":
 			share = 0.55
 		"BOMB_FIRE", "BOMB_HOLY":
@@ -811,6 +816,8 @@ func draw_fx(kind: String, sd: int, p: float, source: Vector2, target: Vector2, 
 	match kind:
 		"ARROW":
 			_arrow(p, source, hit, u)
+		"THROWING_KNIFE":
+			pass     # 3D-Wurfmesserflug uebernimmt kampfort.gd + wurfmesser_fx.gd
 		"WEB":
 			_web(p, source, hit, u)
 		"FIRE_BOLT":

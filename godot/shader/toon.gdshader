@@ -96,6 +96,13 @@ uniform float fels_kante = 0.25;    // Kanten so viel heller
 uniform float moos = 0.0;           // Anteil der Flaechen nach oben mit Moos
 uniform vec3 moos_farbe : source_color = vec3(0.16, 0.18, 0.09);
 uniform float nass = 0.0;
+#ifdef FELS_BODEN
+// Höhlenausgang: mittags hellt das Tageslicht den Steinboden zum Ausgang hin auf (gebiet.gd nacht(), Zahlen cave-info.json „ausgang_schein“)
+uniform float ausgang_hell = 0.0;
+uniform vec3 ausgang = vec3(0.0);        // Mitte x, Kartenrand z, halbe Breite in Metern
+uniform vec3 ausgang_lauf = vec3(0.0, 1.0, 0.0);   // ab, voll: Meter hinter dem Rand; seite: Anteil der halben Breite, ab dem es ausläuft
+uniform vec3 ausgang_farbe = vec3(1.0);
+#endif
 uniform float fels_flecken = 0.0; // Struktur nur fleckweise (Rauschen), sonst ueberall gleich wie Pflaster           // Wand unten feucht dunkel bis so viele Meter
 vec3 drei_w(vec3 n) { vec3 w = pow(abs(n), vec3(6.0)); return w / max(w.x + w.y + w.z, 1e-4); }
 // Handy (4.3 Messung): nur die staerkste der drei Seiten lesen (1 statt 3 Lesungen); bei Schaerfe 6 deckt sie fast ueberall allein
@@ -241,6 +248,10 @@ void fragment() {
 	SPECULAR = 0.0;      // kein Glanz aus der Umgebung (sonst Plastik)
 	METALLIC = 0.0;
 	EMISSION = eckfarbe(glow_col * glow);
+#ifdef FELS_BODEN
+	EMISSION += ALBEDO * ausgang_farbe * ausgang_hell * smoothstep(ausgang_lauf.x, ausgang_lauf.y, wpos.z - ausgang.y)
+		* (1.0 - smoothstep(ausgang_lauf.z, 1.0, abs(wpos.x - ausgang.x) / max(ausgang.z, 0.001)));
+#endif
 	float rl = rand_licht(rand_boden(wpos, -INV_VIEW_MATRIX[2].xyz), INV_VIEW_MATRIX);
 	ALBEDO *= rl; EMISSION *= rl;
 	v_hinten = (rueckseite > 1.5 && !FRONT_FACING) ? 1.0 : 0.0;
