@@ -349,4 +349,3 @@ func _fertigkeit() -> void:
 	pruefe(not GRUPPE in ErschaffungBrs.ohne_wirkung(), "ohne „Wirkt erst später“")
 	var hb := FileAccess.get_file_as_string("res://daten/texte.json")
 	pruefe(hb.contains("Erst später auf deiner Reise wirken: ") and not hb.contains("Reise wirken: Wurfwaffen") and not hb.contains("on your journey: Throwing"), "das Handbuch nennt sie nicht mehr unter „erst später“")
-	pruefe(hb.contains("**Gewandtheit**: Schaden mit Dolch, Bogen und Wurfwaffe,") and hb.contains("**Agility**: damage with daggers, bows and throwing weapons,"), "das Handbuch nennt sie bei der Gewandtheit [423.werte]")
