@@ -17,7 +17,9 @@ var _modell: Node3D = null
 var _spur_mi: MeshInstance3D = null
 var _spur_im: ImmediateMesh = null
 var _spur_mat: StandardMaterial3D = null
-var _spur_verlauf: Array[Vector3] = []
+var _spur_verlauf: Array[Dictionary] = []
+var _spur_alter := 0.0
+var _spur_nachkling := -1.0
 var _funken: Array[Dictionary] = []
 var _funken_parent: Node3D = null
 
@@ -322,7 +324,9 @@ func starten(
 	global_position = _start
 	_setze_flug_pose(0.0, _start)
 	_spur_verlauf.clear()
-	_spur_verlauf.append(_start)
+	_spur_alter = 0.0
+	_spur_nachkling = -1.0
+	_spur_verlauf.append({"p": _start, "t": 0.0})
 	_phase = "flug"
 	_t = 0.0
 	_aktiv = true
@@ -394,12 +398,13 @@ func _baue_spur() -> void:
 	_spur_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_spur_mi.top_level = true
 	_spur_mat = StandardMaterial3D.new()
-	var hex := _s("spur_farbe_elstern" if _ist_elstern else "spur_farbe")
-	_spur_mat.albedo_color = Color(Color(hex), _f("spur_alpha"))
+	# Keine Doppelmultiplikation mit vertex_color: Farbe & Deckkraft stehen ausschliesslich in surface_set_color()!
+	_spur_mat.albedo_color = Color(1.0, 1.0, 1.0, 1.0)
 	_spur_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_spur_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_spur_mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
 	_spur_mat.vertex_color_use_as_albedo = true
+	_spur_mat.emission_enabled = false
 	_spur_mat.roughness = 1.0
 	_spur_mat.metallic = 0.0
 	_spur_mat.metallic_specular = 0.0
@@ -436,33 +441,38 @@ func _setze_flug_pose(u: float, _pos: Vector3) -> void:
 	_modell.basis = (basis_grund * spin).scaled(Vector3.ONE * _skala)
 
 
-func _aktualisiere_spur(neu_pos: Vector3) -> void:
+func _zeichne_spur(fade_faktor: float) -> void:
 	if _spur_im == null:
 		return
-	var max_p := maxi(2, int(_f("spur_punkte")))
-	_spur_verlauf.append(neu_pos)
-	while _spur_verlauf.size() > max_p:
-		_spur_verlauf.pop_front()
 	_spur_im.clear_surfaces()
-	if _spur_verlauf.size() < 2:
+	var n := _spur_verlauf.size()
+	if n < 2 or fade_faktor <= 0.001:
 		return
 	var breite_max := _f("spur_breite_m")
 	var breite_min := _f("spur_breite_min_anteil")
-	var alpha_max := _f("spur_alpha")
+	var kopf_b := _f("spur_kopf_breite_anteil")
+	var kopf_a := _f("spur_kopf_alpha_anteil")
+	var alpha_max := _f("spur_alpha") * fade_faktor
 	var alpha_basis := _f("spur_alpha_basis")
 	var hex := _s("spur_farbe_elstern" if _ist_elstern else "spur_farbe")
 	var base_c := Color(hex)
 	_spur_im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
 	var cam := get_viewport().get_camera_3d() if get_viewport() != null else null
-	var n := _spur_verlauf.size()
+	var t_alt: float = float(_spur_verlauf[0]["t"])
+	var t_neu: float = float(_spur_verlauf[n - 1]["t"])
+	var span := maxf(0.001, t_neu - t_alt)
 	for i in n:
-		var frac := float(i) / float(n - 1)
-		var p := _spur_verlauf[i]
-		var q: Vector3 = _spur_verlauf[mini(i + 1, n - 1)] - _spur_verlauf[maxi(i - 1, 0)]
+		var p: Vector3 = _spur_verlauf[i]["p"] as Vector3
+		var ti: float = float(_spur_verlauf[i]["t"])
+		var frac := clampf((ti - t_alt) / span, 0.0, 1.0)
+		var p_prev: Vector3 = _spur_verlauf[maxi(i - 1, 0)]["p"] as Vector3
+		var p_next: Vector3 = _spur_verlauf[mini(i + 1, n - 1)]["p"] as Vector3
+		var q: Vector3 = p_next - p_prev
 		var qn := q.normalized() if q.length() > 0.0001 else _dir
 		var up_v := Vector3.ZERO
+		var to_cam := Vector3.UP
 		if cam != null:
-			var to_cam := (cam.global_position - p).normalized()
+			to_cam = (cam.global_position - p).normalized()
 			up_v = qn.cross(to_cam)
 		if up_v.length() < 0.01:
 			up_v = Vector3.UP - qn * qn.dot(Vector3.UP)
@@ -471,8 +481,12 @@ func _aktualisiere_spur(neu_pos: Vector3) -> void:
 		else:
 			up_v = up_v.normalized()
 		var nrm := qn.cross(up_v).normalized()
-		var w := breite_max * maxf(breite_min, frac) * 0.5
-		var c := Color(base_c, alpha_max * (alpha_basis + (1.0 - alpha_basis) * frac * frac))
+		if nrm.dot(to_cam) < 0.0:
+			nrm = -nrm
+		var kopf_t := smoothstep(0.75, 1.0, frac)
+		var w := breite_max * maxf(breite_min, frac) * lerpf(1.0, kopf_b, kopf_t) * 0.5
+		var a_val := alpha_max * (alpha_basis + (1.0 - alpha_basis) * frac * frac) * lerpf(1.0, kopf_a, kopf_t)
+		var c := Color(base_c, a_val)
 		_spur_im.surface_set_normal(nrm)
 		_spur_im.surface_set_color(c)
 		_spur_im.surface_add_vertex(p + up_v * w)
@@ -482,7 +496,37 @@ func _aktualisiere_spur(neu_pos: Vector3) -> void:
 	_spur_im.surface_end()
 
 
+func _aktualisiere_spur(neu_pos: Vector3) -> void:
+	if _spur_im == null:
+		return
+	var max_p := maxi(2, int(_f("spur_punkte")))
+	var max_alter := maxf(0.02, _f("spur_dauer_s"))
+	_spur_verlauf.append({"p": neu_pos, "t": _spur_alter})
+	while _spur_verlauf.size() > 2 and (_spur_alter - float(_spur_verlauf[0]["t"])) > max_alter:
+		_spur_verlauf.pop_front()
+	while _spur_verlauf.size() > max_p:
+		_spur_verlauf.pop_front()
+	_zeichne_spur(1.0)
+
+
+func _update_spur_nachkling(delta: float) -> void:
+	if _spur_nachkling < 0.0:
+		return
+	var nk_s := _f("spur_nachkling_s")
+	if nk_s <= 0.001:
+		_leere_spur()
+		return
+	_spur_nachkling += delta
+	if _spur_nachkling >= nk_s:
+		_leere_spur()
+		return
+	var f := 1.0 - (_spur_nachkling / nk_s)
+	_zeichne_spur(f)
+
+
 func _leere_spur() -> void:
+	_spur_nachkling = -1.0
+	_spur_verlauf.clear()
 	if _spur_im != null:
 		_spur_im.clear_surfaces()
 
@@ -559,7 +603,11 @@ func _update_funken(delta: float) -> void:
 
 
 func _aufprall() -> void:
-	_leere_spur()
+	if _f("spur_nachkling_s") > 0.001 and _spur_verlauf.size() >= 2:
+		_spur_verlauf.append({"p": _flug_end_grip, "t": _spur_alter})
+		_spur_nachkling = 0.0
+	else:
+		_leere_spur()
 	if _ist_abprall:
 		_spawne_funken(_ziel, -_dir)
 		_phase = "abprall"
@@ -612,7 +660,9 @@ func _process(delta: float) -> void:
 	if not _aktiv:
 		return
 	_update_funken(delta)
+	_update_spur_nachkling(delta)
 	_t += delta
+	_spur_alter += delta
 	match _phase:
 		"flug":
 			if _ist_abprall and _abwehr_node != null and is_instance_valid(_abwehr_node) and _raum != null and is_instance_valid(_raum):

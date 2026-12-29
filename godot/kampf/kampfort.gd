@@ -3629,17 +3629,19 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 			var dp := _deckung_welt(e)
 			get_tree().create_timer(wann).timeout.connect(func() -> void: TrefferFx.zeige(TrefferFx.fuer_anlass("parade"), self, dp, 1.8, -richt))
 	elif _missed(e) and tf.blockt() and e.cue != "EVADED" and _fehl_art(actor) != "Ausweichen":
-		var schild := tf.model.find_child("Schild", true, false) as Node3D if tf.model != null else null
-		var at: Vector3 = to_local(schild.global_position) if schild != null and schild.visible else tf.position + Vector3.UP * hoehe * 0.55 - richt * ui._girth(tf)
-		at -= richt * 0.1     # vor dem Schild, auf der Seite des Angreifers
-		get_tree().create_timer(wann).timeout.connect(func() -> void: TrefferFx.zeige(TrefferFx.fuer_anlass("parade"), self, at, 1.8, -richt))
+		if fx != "THROWING_KNIFE":     # Wurfmesser zeigt eigene kleine matte Funken in wurfmesser_fx.gd (kein gelber Parade-Blitz)
+			var schild := tf.model.find_child("Schild", true, false) as Node3D if tf.model != null else null
+			var at: Vector3 = to_local(schild.global_position) if schild != null and schild.visible else tf.position + Vector3.UP * hoehe * 0.55 - richt * ui._girth(tf)
+			at -= richt * 0.1     # vor dem Schild, auf der Seite des Angreifers
+			get_tree().create_timer(wann).timeout.connect(func() -> void: TrefferFx.zeige(TrefferFx.fuer_anlass("parade"), self, at, 1.8, -richt))
 	elif _missed(e) and e.cue != "EVADED" and _pariert_art(actor, target) and not tf.parade_liste(Vector3.INF).is_empty():
-		# (10) Parade: Funken an der Waffe des Ziels (wie am Schild)
-		var wf := tf.model.find_child("Schild" if _fehl_art(actor) == "Schild" else "Waffe", true, false) as Node3D if tf.model != null else null
-		var at2: Vector3 = to_local(wf.global_position) if wf != null and wf.visible else tf.position + Vector3.UP * hoehe * 0.6 - richt * ui._girth(tf)
-		at2 -= richt * 0.1
-		var anlass := "parade" if _fehl_art(actor) == "Schild" else "parade_waffe"     # (10) 2b: Gegner mit Schild wie der Held mit Schild
-		get_tree().create_timer(wann).timeout.connect(func() -> void: TrefferFx.zeige(TrefferFx.fuer_anlass(anlass), self, at2, 1.8, -richt))
+		if fx != "THROWING_KNIFE":     # Wurfmesser zeigt eigene kleine matte Funken in wurfmesser_fx.gd (kein gelber Parade-Blitz)
+			# (10) Parade: Funken an der Waffe des Ziels (wie am Schild)
+			var wf := tf.model.find_child("Schild" if _fehl_art(actor) == "Schild" else "Waffe", true, false) as Node3D if tf.model != null else null
+			var at2: Vector3 = to_local(wf.global_position) if wf != null and wf.visible else tf.position + Vector3.UP * hoehe * 0.6 - richt * ui._girth(tf)
+			at2 -= richt * 0.1
+			var anlass := "parade" if _fehl_art(actor) == "Schild" else "parade_waffe"     # (10) 2b: Gegner mit Schild wie der Held mit Schild
+			get_tree().create_timer(wann).timeout.connect(func() -> void: TrefferFx.zeige(TrefferFx.fuer_anlass(anlass), self, at2, 1.8, -richt))
 	elif _missed(e):
 		var ab: int = maxi(0, lands - AUSWEICH_VOR_MS) if (lunge_ms > 0 and fx == null) or fx == "THROWING_KNIFE" else lands
 		var halter := Node3D.new()

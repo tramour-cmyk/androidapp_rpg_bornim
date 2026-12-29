@@ -35,7 +35,7 @@ func _lauf() -> void:
 	var flug_cfg: Dictionary = cfg.get("flug", {}) as Dictionary
 	pruefe(is_equal_approx(Zauber.duration("THROWING_KNIFE"), float(flug_cfg.get("dauer_ms", -1.0))), "Zauber.duration liest einzige Quelle wurf_held.json dauer_ms (%.1f ms)" % Zauber.duration("THROWING_KNIFE"))
 	pruefe(is_equal_approx(Zauber.arrives("THROWING_KNIFE"), WurfmesserFx.flug_dauer_ms()), "Zauber.arrives entspricht wurf_held.json dauer_ms (%.1f ms)" % Zauber.arrives("THROWING_KNIFE"))
-	for req_k: String in ["min_flug_s", "min_dist_m", "fehl_bogen_faktor", "treff_radius_m", "abwehr_flaeche_m", "spitze_y_elstern_m", "einschlag_ausricht_ab", "tangente_du", "fade_min_s", "fade_alpha_schwelle", "abprall_min_dauer_s", "abprall_vy_faktor", "abprall_schwerkraft", "abprall_boden_y", "abprall_boden_daempfung", "abprall_boden_reibung", "abprall_boden_liege_s", "abprall_fade_s", "abprall_max_luft_s", "abprall_fade_ab", "boden_steckt_tiefe_m", "rumpf_knochen", "rumpf_knochen_teile", "treff_knochen_je_art", "steckt_tiefe_je_art", "tot_min_steckt_s", "tot_fade_s", "spur_breite_min_anteil", "spur_alpha_basis", "funken_dauer_min_faktor", "funken_dauer_max_faktor", "funken_groesse_m", "funken_roughness", "funken_normal_min", "funken_normal_max", "funken_normal_zurueck", "funken_normal_hoch", "funken_streu_xz", "funken_vy_min", "funken_vy_max", "funken_schwerkraft", "funken_alpha", "funken_skala_min", "matt_roughness_min", "fallback_groesse_m", "fallback_offset_y_m", "fallback_roughness", "fallback_farbe", "fallback_farbe_elstern"]:
+	for req_k: String in ["min_flug_s", "min_dist_m", "fehl_bogen_faktor", "treff_radius_m", "abwehr_flaeche_m", "spitze_y_elstern_m", "einschlag_ausricht_ab", "tangente_du", "fade_min_s", "fade_alpha_schwelle", "abprall_min_dauer_s", "abprall_vy_faktor", "abprall_schwerkraft", "abprall_boden_y", "abprall_boden_daempfung", "abprall_boden_reibung", "abprall_boden_liege_s", "abprall_fade_s", "abprall_max_luft_s", "abprall_fade_ab", "boden_steckt_tiefe_m", "rumpf_knochen", "rumpf_knochen_teile", "treff_knochen_je_art", "steckt_tiefe_je_art", "tot_min_steckt_s", "tot_fade_s", "spur_dauer_s", "spur_nachkling_s", "spur_breite_min_anteil", "spur_kopf_breite_anteil", "spur_kopf_alpha_anteil", "spur_alpha_basis", "funken_dauer_min_faktor", "funken_dauer_max_faktor", "funken_groesse_m", "funken_roughness", "funken_normal_min", "funken_normal_max", "funken_normal_zurueck", "funken_normal_hoch", "funken_streu_xz", "funken_vy_min", "funken_vy_max", "funken_schwerkraft", "funken_alpha", "funken_skala_min", "matt_roughness_min", "fallback_groesse_m", "fallback_offset_y_m", "fallback_roughness", "fallback_farbe", "fallback_farbe_elstern"]:
 		pruefe(flug_cfg.has(req_k), "wurf_held.json flug.%s vorhanden" % req_k)
 	pruefe(is_equal_approx(float(flug_cfg.get("skala", 0.0)), 1.2), "wurf_held.json flug.skala exakt 1.2 (ist %.3f)" % float(flug_cfg.get("skala", 0.0)))
 	pruefe(is_equal_approx(Figur.wurf_skala(), 1.2) and is_equal_approx(Figur.wurf_skala(), float(flug_cfg.get("skala", 0.0))), "Hand-Skala Figur.wurf_skala()==%.3f entspricht flug.skala==%.3f" % [Figur.wurf_skala(), float(flug_cfg.get("skala", 0.0))])
@@ -375,6 +375,31 @@ func _lauf() -> void:
 		tf_rig.free()
 	var je_art: Dictionary = flug_cfg.get("steckt_tiefe_je_art", {}) as Dictionary
 	pruefe(float(je_art.get("giant_bat", 9.0)) <= 0.06 and float(je_art.get("giant_rat", 9.0)) <= 0.09 and float(je_art.get("wolf", 9.0)) <= 0.10 and float(je_art.get("kaufwolf", 9.0)) <= 0.10, "v6 A3: duenne Tiere haben begrenzte Eindringtiefe (bat=%.3f rat=%.3f wolf=%.3f kaufwolf=%.3f)" % [float(je_art.get("giant_bat", -1.0)), float(je_art.get("giant_rat", -1.0)), float(je_art.get("wolf", -1.0)), float(je_art.get("kaufwolf", -1.0))])
+
+	# v7 1: Spurband 100% matt, kein EMISSION, kein unshaded, keine Doppelmultiplikation albedo*vertex_color, Nachklingzeit
+	var fx_sp := WurfmesserFx.new()
+	root.add_child(fx_sp)
+	fx_sp.starten(Vector3(0.0, 1.5, 0.0), Vector3(3.0, 1.0, 0.0), "throwing_knife", "treffer", null, 1.0)
+	var smat: StandardMaterial3D = fx_sp._spur_mat
+	pruefe(smat != null and smat.albedo_color.is_equal_approx(Color(1.0, 1.0, 1.0, 1.0)), "v7 Spur: albedo_color=WHITE (0 Doppelmultiplikation mit vertex_color)")
+	pruefe(smat != null and not smat.emission_enabled and smat.shading_mode == BaseMaterial3D.SHADING_MODE_PER_VERTEX, "v7 Spur: 0 EMISSION, SHADING_MODE_PER_VERTEX (kein unshaded-Glanz)")
+	pruefe(smat != null and smat.roughness >= 0.99 and smat.metallic == 0.0 and smat.metallic_specular == 0.0, "v7 Spur: 100%% matt (roughness=%.2f metallic=%.2f spec=%.2f)" % [smat.roughness if smat else -1.0, smat.metallic if smat else -1.0, smat.metallic_specular if smat else -1.0])
+	for st_i: int in 10:
+		fx_sp._process(0.03)
+	pruefe(fx_sp._spur_im.get_surface_count() > 0, "v7 Spur: waehrend Flug sichtbar (surfaces=%d)" % fx_sp._spur_im.get_surface_count())
+	fx_sp._process(0.20)
+	pruefe(fx_sp.get_phase() == "steckt" and fx_sp._spur_im.get_surface_count() > 0 and fx_sp._spur_nachkling >= 0.0, "v7 Spur: klingt nach Einschlag sichtbar aus (surfaces=%d nk=%.3f)" % [fx_sp._spur_im.get_surface_count(), fx_sp._spur_nachkling])
+	fx_sp._process(float(flug_cfg.get("spur_nachkling_s", 0.14)) + 0.05)
+	pruefe(fx_sp._spur_im.get_surface_count() == 0, "v7 Spur: nach spur_nachkling_s sauber geleert")
+	fx_sp.queue_free()
+
+	# v7 2: kampfort.gd schliesst THROWING_KNIFE bei blockt() und _pariert_art() von Parade-Blitz aus (Quellcode-Pruefung, andere Waffen unberuehrt)
+	var ko_src := FileAccess.get_file_as_string("res://kampf/kampfort.gd")
+	var idx_sz2 := ko_src.find("func _fx_szene2(")
+	var idx_sz2_end := ko_src.find("func fx_waffengruppe(", maxi(0, idx_sz2))
+	var sz2_txt := ko_src.substr(idx_sz2, idx_sz2_end - idx_sz2) if (idx_sz2 >= 0 and idx_sz2_end > idx_sz2) else ""
+	var n_tk_guard := sz2_txt.count("if fx != \"THROWING_KNIFE\":")
+	pruefe(n_tk_guard >= 2, "v7 Parade: _fx_szene2 hat %d THROWING_KNIFE-Schutzzweige (blockt + _pariert_art)" % n_tk_guard)
 	await process_frame
 
 	print("WURFMESSER_BILD_TEST fehler=%d" % fehler)
