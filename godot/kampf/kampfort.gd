@@ -822,8 +822,9 @@ func _toon_all(n: Node) -> void:
 				m.set_shader_parameter("tex", _plain(Color.WHITE))
 			if rn.begins_with("laub"):
 				m.set_shader_parameter("sway", 1.0)
-			if ort == "hoehle" and FELS_STOFF.has(rn):     # vor Hoehlenlicht, das die Tönung darauflegt
-				Gebiet.fels(m, FELS_STOFF[rn])
+			var fels_stoff: Dictionary = FELS_STOFF_LAGER if platz == "lager" else FELS_STOFF
+			if ort == "hoehle" and fels_stoff.has(rn):     # vor Hoehlenlicht, das die Tönung darauflegt
+				Gebiet.fels(m, fels_stoff[rn])
 				m.set_shader_parameter("fels_versatz", Gebiet._fels_daten["kampf_versatz"][platz])     # Risse je Ort woanders
 			mi.set_surface_override_material(i, m)
 	for c in n.get_children():
@@ -831,8 +832,9 @@ func _toon_all(n: Node) -> void:
 
 
 ## Fels im Höhlenkampf (Probe 28.12., Abnahme des Chefs offen): Bilder des Felspakets wie auf der Karte, eigene Rechnung kampf/fels.gdshaderinc;
-## Stoff → Teil in daten/hoehle_fels.json. Fehlt das Paket, bleibt das gemalte Bild
+## Stoff → Teil in daten/hoehle_fels.json (Lager getrennt, damit Halle/Stollen/Teich/Eingang unverändert bleiben). Fehlt das Paket, bleibt das gemalte Bild
 const FELS_STOFF := {"feldstein": "kampf_wand", "erde": "kampf_grund", "boden": "kampf_grund"}     # boden: neue Netze (Gemini)
+const FELS_STOFF_LAGER := {"feldstein": "kampf_lager_wand", "erde": "kampf_lager_grund", "boden": "kampf_lager_grund"}
 var _ohne_dunst: Shader = null
 ## 507 Lauf 287: Toon wie überall, aber ohne den Dunst der Höhle (der lag ab 24 m fast schwarz auf draußen)
 func _toon_ohne_dunst() -> Shader:
@@ -1713,9 +1715,9 @@ func _fahrt_ziel(kf: Dictionary, sc: Vector2, sz: Vector2, per: float, vs: Vecto
 
 func _fahrt_dreh_ziel(kf: Dictionary, akz_w: float) -> float:
 	if not bool(kf.get("dreh_an", false)):
-		return dreh_spieler if fokus.is_empty() else dreh_auto
+		return _dreh_klemmen(dreh_spieler if fokus.is_empty() else dreh_auto)
 	if bool(kf.get("dreh_nur_ohne_kulisse", true)) and _kulisse != null:
-		return dreh_spieler if fokus.is_empty() else dreh_auto
+		return _dreh_klemmen(dreh_spieler if fokus.is_empty() else dreh_auto)
 	var ziel := float(kf.get("dreh_grund_grad", 0.0)) + dreh_spieler
 	var ids: Array = _akzent_ids if akz_w > 0.0 and not _akzent_ids.is_empty() else fokus
 	if not ids.is_empty():
@@ -1733,7 +1735,7 @@ func _fahrt_dreh_ziel(kf: Dictionary, akz_w: float) -> float:
 	if bool(kf.get("atmen_an", false)):
 		var t_atm: float = maxf(float(kf.get("atmen_zeit_s", 1.0)), 0.1)
 		ziel += sin(_fahrt_atmen_s * TAU / t_atm * 0.5) * float(kf.get("atmen_dreh_grad", 0.0))
-	return ziel
+	return _dreh_klemmen(ziel)
 
 
 ## die Linse des letzten Bilds ohne Nahlinse (nur wenn seitdem niemand sonst die Linse gesetzt hat, etwa _fit_camera)
@@ -1945,6 +1947,7 @@ func _fokus_kamera(dt: float) -> void:
 		if fahrt_an and not eigen:
 			var dreh_f := _fahrt_dreh_ziel(kf_cfg, akz_w)
 			dreh_ziel = dreh_f if not fokus.is_empty() else dreh_spieler + rad_to_deg(angle_difference(deg_to_rad(dreh_spieler), deg_to_rad(dreh_f))) * akz_w
+		dreh_ziel = _dreh_klemmen(dreh_ziel)
 	var td_base: float = float(kf_cfg.get("dreh_zeit_s", dr.get("zeit_s", 0.5))) if fahrt_an and not _eigen_steht else float(dr.get("zeit_s", 0.5))
 	var td := td_base * 0.5
 	var dreh_snap: float = float(kf_cfg.get("dreh_snap_grad", 0.2)) if fahrt_an else 0.2
@@ -2174,9 +2177,11 @@ func _kamera_auf_ebene(w: float) -> Vector2:
 
 ## Teil 2 (b): der Winkel, aus dem die Figuren [ids] frei zu sehen sind (kampfblick.gd auf der Ebene), nahe beim Winkel des Spielers
 func _blick_waehlen(ids: Array) -> float:
+	var g := _dreh_max()
+	var basis_w := _dreh_klemmen(dreh_spieler)
 	var d: Dictionary = kamera_daten().get("dreh", {})
 	if mars == null or not mars._ebene_an():
-		return dreh_spieler
+		return basis_w
 	var e: Variant = mars._ebene()
 	var ziele: Array = []
 	var andere: Array = []
@@ -2189,15 +2194,19 @@ func _blick_waehlen(ids: Array) -> float:
 		else:
 			andere.append([p, float(d.get("figur_radius_m", 0.45))])
 	if ziele.is_empty():
-		return dreh_spieler
+		return basis_w
 	var kand: Array = []
 	var mx: float = float(d.get("auto_max_grad", 60.0))
 	var st: float = maxf(float(d.get("auto_schritt_grad", 15.0)), 1.0)
 	var w := -mx
 	while w <= mx + 0.001:
-		kand.append(dreh_spieler + w)
+		var cand := dreh_spieler + w
+		if g <= 0.0 or absf(cand) <= g + 0.0001:
+			kand.append(cand)
 		w += st
-	return Kampfblick.waehle(kand, _kamera_auf_ebene, ziele, andere, e.hindernisse, float(d.get("hindernis_hoehe_m", 1.0)), dreh_spieler)
+	if kand.is_empty():
+		return basis_w
+	return _dreh_klemmen(Kampfblick.waehle(kand, _kamera_auf_ebene, ziele, andere, e.hindernisse, float(d.get("hindernis_hoehe_m", 1.0)), basis_w))
 
 
 ## Teil 2 (a): Bedienung im Zug des Spielers (kampf_ui.gd): drehen um [grad], kneifen mit [faktor] (> 1 = Finger auseinander = näher)
@@ -2205,7 +2214,28 @@ func spieler_dran() -> bool:
 	return not busy and not playing and beats.is_empty() and not verhuellt and not ring_open
 
 
+var _dreh_grenze_fuer := ""
+var _dreh_grenze := 0.0
+
+func _dreh_max() -> float:
+	if ort != "hoehle":
+		return 0.0
+	if _dreh_grenze_fuer != platz:
+		_dreh_grenze_fuer = platz
+		_dreh_grenze = float(Hoehlenlicht.daten().get("orte", {}).get(platz, {}).get("dreh_max_grad", 0.0))
+	return _dreh_grenze
+
+
+func _dreh_klemmen(w: float) -> float:
+	var g := _dreh_max()
+	return clampf(w, -g, g) if g > 0.0 else w
+
+
 func kamera_drehen(grad: float) -> void:
+	var g := _dreh_max()
+	if g > 0.0:
+		dreh_spieler = clampf(dreh_spieler + grad, -g, g)
+		return
 	dreh_spieler = wrapf(dreh_spieler + grad, -180.0, 180.0)
 
 

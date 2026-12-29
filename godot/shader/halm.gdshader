@@ -4,12 +4,8 @@ render_mode cull_disabled, specular_disabled, depth_draw_never;   // ohne Tiefe 
 uniform sampler2D tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform float cut_on = 0.0;
 uniform vec3 cut_pos = vec3(0.0);
-uniform vec4 inseln[64];           // 348.6: Lichtinseln wie boden.gdshader, sonst nachts schwarze Halme im hellen Boden
-uniform int inseln_n = 0;
-uniform float night = 0.0;
+#include "res://shader/bodenschein.gdshaderinc"
 uniform float korn = 0.0;          // Runde 11: Kornfeld mit eigener Textur (tex.py korn)
-uniform vec3 insel_farbe : source_color = vec3(1.0, 0.66, 0.3);
-uniform float insel_kraft = 0.6;   // 348.9 nachts wie alt
 // 1022 (Chef 12.11., 08:26; 20:07 „sanfter Übergang und dann dunkel“; alt MapEdge.fade, 27m „super“): hinter dem Kartenrand laeuft
 // alles weich ins Schwarz, Boden, Wasser, Halme und alles darauf gleich (gebiet.gd rand_karte). Gemessen im Bild, nicht am Boden: alt war
 // der Boden im Bild unverkuerzt (eine Kachel tief = eine Kachel hoch), bei 30 Grad Blick ist eine Kachel in Blickrichtung nur halb so
@@ -38,15 +34,6 @@ void vertex() {
 	VERTEX += (inverse(MODEL_MATRIX) * vec4(d, 0.0)).xyz;
 	NORMAL = (inverse(MODEL_MATRIX) * vec4(0.0, 1.0, 0.0, 0.0)).xyz;   // Licht wie der Boden
 }
-// 1289: Leuchten (EMISSION) wie im Renderer Compatibility, in dem alles abgenommen wurde (dort wirkt es wie sRGB, in mobile linear,
-// gemessen an den Kristallen der Blutzahnhöhle: ohne Umrechnung in mobile etwa achtmal so hell)
-vec3 eckfarbe(vec3 c) {
-#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
-	return c;
-#else
-	return mix(pow((c + vec3(0.055)) * (1.0 / 1.055), vec3(2.4)), c * (1.0 / 12.92), lessThan(c, vec3(0.04045)));
-#endif
-}
 void fragment() {
 	vec4 c = texture(tex, UV);
 	if (c.a < 0.5) discard;
@@ -55,12 +42,7 @@ void fragment() {
 	float fuss = korn > 0.5 ? 0.3 + 0.7 * smoothstep(0.05, 0.8, 1.0 - UV.y) : 0.82 + 0.18 * (1.0 - UV.y);
 	ALBEDO = c.rgb * tint * fuss * mix(1.0, 0.45, night * korn);   // Runde 11 (Helfer: Korn nachts weiss wie Schnee)
 	if (night > 0.0) {
-		float k = 0.0;
-		for (int i = 0; i < inseln_n; i++) {
-			vec2 d = (wpos.xz - inseln[i].xy) / inseln[i].z;
-			k += inseln[i].w * exp(-3.5 * dot(d, d));
-		}
-		EMISSION = eckfarbe((ALBEDO + vec3(0.05, 0.03, 0.008)) * insel_farbe * min(k, 1.6) * insel_kraft * night);
+		EMISSION = bodenschein(ALBEDO, insel_naehe(wpos.xz), 0.0);
 	}
 	float rl = rand_licht(wpos, INV_VIEW_MATRIX);   // 1022: Halme hinter dem Rand schimmerten hell im Dunkel (Bilder 17:59)
 	ALBEDO *= rl; EMISSION *= rl;
