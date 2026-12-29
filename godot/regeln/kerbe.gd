@@ -1322,12 +1322,12 @@ func held_zug(f, p: Dictionary) -> void:
 		if tk.has(String(f.gl.haltung)) and int(f.gl.bereit) > 0:
 			m._say(m.fmt(m.pick(String(tk[String(f.gl.haltung)])), m.lang, [f.name(m.lang)]), f.id)
 		return
-	if tun in OHNE_ZIEL:     # Regel 11, Zauber ohne Ziel
-		if m.blocked(f, tun) != null:     # gesperrt wie in der Bedienung (kampf_ui.gd): nichts wirken, der Zug geht in die Haltung
-			_setze_haltung(f, kerbe, h)
-			return
+	if tun in OHNE_ZIEL:     # Regel 11, Zauber und Handlungen ohne Ziel
 		var name := String(m.HANDLUNG.get(tun, m.ZAUBER.get(tun, tun)))
 		var kk := (_i("kraft_schoepfen") if tun == "H_KRAFT" else tun_kosten(name))
+		if kerbe < kk or m.blocked(f, tun) != null:     # zu wenig Kerben oder gesperrt wie in der Bedienung (kampf_ui.gd): nichts wirken, der Zug geht in die Haltung
+			_setze_haltung(f, kerbe, h)
+			return
 		kerbe -= kk
 		_marke(f, M_FREI, M_TUN, kk)
 		m._use_skill(f, tun, m.by_id(String(p.get("ziel", f.id))))
@@ -1436,7 +1436,7 @@ func _zurueckweichen(f, felder: int, kerbe: int, frei_: int, h: String) -> Array
 ## erst die freien Felder, dann je Feld eine Kerbe; nie mehr, als die Rechnung zeigt. Gibt [Kerben, freie Felder]; leer, wenn der
 ## Held fiel, der Kampf aus ist oder die Kerben nicht reichen (dann geschieht nichts, das Bedienfeld sperrt so einen Plan)
 var rechnung_ziele: Array = []
-const OHNE_ZIEL := ["H_KRAFT", "Z_BANN", "Z_WUND", "Z_HAUT", "Z_BEISTAND"]     # Regel 11: ohne Heranrücken, ohne erreichbares Ziel
+const OHNE_ZIEL := ["H_KRAFT", "H_FINTE", "H_RUHIG", "H_SCHILDWALL", "Z_BANN", "Z_WUND", "Z_HAUT", "Z_BEISTAND"]     # Regel 11: ohne Heranrücken, ohne erreichbares Ziel
 func _gehen(f: Variant, p: Dictionary, kerbe: int, frei_: int, h: String) -> Array:
 	var r := rechnung(f, p)
 	rechnung_ziele = r["ziele"]

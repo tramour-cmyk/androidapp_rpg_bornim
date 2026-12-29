@@ -495,6 +495,7 @@ func _r11() -> void:
 	var h := _held()
 	var m := _kampf(h, ["goblin"], {"nur_einrichten": true})
 	_zug(m, h)
+	h.hp = h.max_hp - 10     # bei vollem Leben ist Kraft schöpfen gesperrt (mars.gd aim_at)
 	var uses: int = h.uses.get("H_KRAFT", 0)
 	m.gk.held_zug(h, {"tun": "H_KRAFT", "ziel": h.id, "haltung": Kerbe.WEHR})
 	ok("Regel 11", uses > 0 and int(h.uses["H_KRAFT"]) == uses - 1 and int(h.gl.bereit) == 2, "Kraft schöpfen kostet 1 (einmal je Kampf)")
