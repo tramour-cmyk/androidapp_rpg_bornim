@@ -53,7 +53,7 @@
    "stuecke": [
     {
      "art": "feuer",
-     "aus": "lager",
+     "aus": "feuer",
      "mitte": [2.6, 0.0, -4.9],
      "r": 1.2,
      "pos": [-0.82, 0.0, 2.5],
@@ -243,7 +243,7 @@
    "stuecke": [
     {
      "art": "feuer",
-     "aus": "lager",
+     "aus": "feuer",
      "mitte": [2.6, 0.0, -4.9],
      "r": 1.2,
      "pos": [1.6, -0.001, -3.6],

@@ -630,7 +630,7 @@ jobs:
           auftrag wald "$PY tools/blender348/kampfort_wald.py"
           for o in waldrand teich baum felsen steinkreis; do auftrag wald-$o "SPOT=$o $PY tools/blender348/kampfort_wald.py"; done   # 493 Kampforte im Wald wie alt
           # 507 Kampforte der Höhle wie alt; nacheinander in einem Auftrag: jeder Ort nimmt die Bilder, die der vorige in tex abgelegt hat
-          auftrag hoehle "for o in eingang gang halle teich lager; do SPOT=\$o $PY tools/blender348/kampfort_hoehle.py; done"
+          auftrag hoehle "for o in eingang gang halle teich feuer lager; do SPOT=\$o $PY tools/blender348/kampfort_hoehle.py; done"
           if [ -n "${KAUF:-}" ] && [ -d "$KAUF" ]; then
             auftrag kaufgrimm "ART=dire_wolf KAUF=$KAUF timeout 1200 $PY tools/blender348/kaufwolf.py"
             auftrag kaufwolf "KAUF=$KAUF timeout 1200 $PY tools/blender348/kaufwolf.py"
@@ -657,6 +657,7 @@ jobs:
           cp $OUT/kampfort-wald.glb $D/kampfort-wald.bin; cp $OUT/wald-maske.png $D/wald-maske.bild
           for o in waldrand teich baum felsen steinkreis; do cp $OUT/kampfort-wald-$o.glb $D/kampfort-wald-$o.bin; cp $OUT/wald-maske-$o.png $D/wald-maske-$o.bild; done
           for o in eingang gang halle teich lager; do cp $OUT/kampfort-hoehle-$o.glb $D/kampfort-hoehle-$o.bin; cp $OUT/hoehle-info-$o.json $D/; done   # 507
+          cp $OUT/kampfort-hoehle-feuer.glb $D/kampfort-hoehle-feuer.bin   # Feuerstelle für Halle und Eingang (hoehlenlicht.json)
           for w in dagger shortsword longsword quarterstaff shield round_shield scimitar handaxe scimitar-rost handaxe-rost dagger-rost dagger-kobold round_shield-grob shortbow longbow staff-schamane spear-rost wand staff; do cp $OUT/$w.glb $D/$w.bin; done
           for k in leder kappe helm; do cp $OUT/goblin-$k.glb $D/goblin-$k.bin; done; cp $OUT/goblin-info.json $D/
           for k in kapuze kappe fell; do cp $OUT/goblin_archer-$k.glb $D/goblin_archer-$k.bin; done; cp $OUT/goblin_archer-info.json $D/
