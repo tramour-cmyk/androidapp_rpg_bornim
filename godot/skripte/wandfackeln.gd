@@ -11,10 +11,11 @@ static func daten() -> Dictionary:
 	if _daten.is_empty(): _daten = JSON.parse_string(FileAccess.get_file_as_string(DATEI))
 	return _daten
 
-static func an(karte: Karte) -> Array: return daten()["orte"].get(karte.id, [])
+## [karte] ohne Typ in an, brennt und brennende: der Klang hört auch auf Probekarten (klang.gd feuer_weit ebenso)
+static func an(karte) -> Array: return daten()["orte"].get(karte.id, [])
 static func kachel(a: Array) -> Vector2i: return Vector2i(int(a[0]), int(a[1]))
 static func merker(f: Dictionary) -> String: return "wandfackel_" + String(f["id"])
-static func brennt(karte: Karte, f: Dictionary) -> bool: return karte.flaggen.has(merker(f))
+static func brennt(karte, f: Dictionary) -> bool: return karte.flaggen.has(merker(f))
 
 ## die dunkle Fackel an Wandkachel [wand], von [vor] aus zu erreichen; {} ohne
 static func dunkel(karte: Karte, wand: Vector2i, vor: Vector2i) -> Dictionary:
@@ -23,7 +24,7 @@ static func dunkel(karte: Karte, wand: Vector2i, vor: Vector2i) -> Dictionary:
 	return {}
 
 ## Kacheln vor den brennenden Fackeln (klang.gd: Knistern)
-static func brennende(karte: Karte) -> Array:
+static func brennende(karte) -> Array:
 	return an(karte).filter(func(f: Dictionary) -> bool: return brennt(karte, f)).map(func(f: Dictionary) -> Vector2i: return kachel(f["vor"]))
 
 ## Halter an jede Wandfackel der Karte, die brennenden mit Flamme und Licht (beim Betreten)
@@ -67,6 +68,7 @@ static func _halter(g: Gebiet, f: Dictionary) -> Node3D:
 	h.set_meta("wand", String(an_der.name))
 	g.add_child(h)
 	Gebiet.male(h, null)
+	_dunkles_eisen(h)
 	for m: MeshInstance3D in h.find_children("*", "MeshInstance3D", true, false): m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF     # sonst steht sein Schatten groß an der Wand
 	_an_wand(g.raumlicht, String(an_der.name), [h])
 	# die niedrige Fassung der Wand ragt als Sims in den Raum und würfe unter der Fackel ein schwarzes Band auf den Boden; den Schatten der
@@ -76,6 +78,13 @@ static func _halter(g: Gebiet, f: Dictionary) -> Node3D:
 		var tief := w[1] as MeshInstance3D
 		if tief and (tief.transform * tief.mesh.get_aabb()).intersects_segment(fuss + Vector3.UP * float(daten()["hoehe"]), fuss + n * Karte.TS) != null: tief.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return h
+
+## Halter und Bänder matt und dunkel (daten „eisen“): neben der Flamme wurden sie fast weiß, der Chef will die Fackeln unauffällig
+static func _dunkles_eisen(h: Node3D) -> void:
+	for m: MeshInstance3D in h.find_children("*", "MeshInstance3D", true, false):
+		for i: int in m.mesh.get_surface_count():
+			var stoff := m.mesh.surface_get_material(i)
+			if stoff and stoff.resource_name == "eisen": (m.get_surface_override_material(i) as ShaderMaterial).set_shader_parameter("toenung", Vector3.ONE * float(daten()["eisen"]))
 
 static func _an_wand(r: Raumlicht, wand: String, teile: Array) -> void: r.an_wand[wand] = r.an_wand.get(wand, []) + teile
 

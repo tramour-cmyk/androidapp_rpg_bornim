@@ -46,6 +46,10 @@ func _lauf() -> void:
 		if gebaut:
 			var h := Wandfackeln.halter(spiel.gebiet, f)
 			pruefe("%s: Halter hängt am Fels" % f["id"], h != null and h.position.distance_to(spiel.karte.kachel_pos(vor)) < 2.2, true)
+			var eisen := {}     # Halter und Bänder abgedunkelt, Holz und Tuch nicht
+			for m: MeshInstance3D in h.find_children("*", "MeshInstance3D", true, false):
+				for i: int in m.mesh.get_surface_count(): eisen[m.mesh.surface_get_material(i).resource_name == "eisen"] = (m.get_surface_override_material(i) as ShaderMaterial).get_shader_parameter("toenung")
+			pruefe("%s: nur das Eisen dunkel" % f["id"], eisen, {true: Vector3.ONE * float(Wandfackeln.daten()["eisen"]), false: null})
 		for d: Vector2i in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0)]:     # auch von der anderen Seite der Wand nicht
 			var t := wand + d
 			if spiel.karte.begehbar(t): pruefe("%s: Knopf von %s" % [f["id"], t], Wandfackeln.dunkel(spiel.karte, wand, t).is_empty(), t != vor)
