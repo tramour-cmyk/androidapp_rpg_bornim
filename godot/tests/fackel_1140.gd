@@ -40,6 +40,24 @@ func _lauf() -> void:
 		pruefe(rang > 0 or (rang == 0 and k.sorting_offset > 100.0), "%s vor Gras und Wasser gezeichnet" % k.name)
 		var nach := k.material_override.next_pass as ShaderMaterial
 		pruefe(nach != null and nach.render_priority > (tiefe.next_pass as ShaderMaterial).render_priority and nach.shader.code.contains("compare_equal, 3;"), "%s: Laub dicht hinter der Flamme übermalt sie" % k.name)
+	# nur in der Hand dunkelt eine gleich geformte Lage hinter jedem Tropfen den Hintergrund ab; Wand, Lager und Garrick (teile) ohne
+	for k in 5:
+		var lage := f.flamme.get_child(k) as MeshInstance3D
+		var d := lage.get_child(0) as MeshInstance3D if lage.get_child_count() == 1 else null
+		pruefe(d != null and d.mesh == lage.mesh, "Tropfen %d ohne deckende Lage" % k)
+		if d == null: continue
+		var hinten := d.material_override as ShaderMaterial
+		var vorn := lage.material_override as ShaderMaterial
+		pruefe(float(hinten.get_shader_parameter("deckung")) > 0.0 and hinten.render_priority == vorn.render_priority and d.sorting_offset > 100.0 and d.sorting_offset < lage.sorting_offset - 100.0, "Tropfen %d: Lage deckt nicht oder liegt vor der Flamme" % k)
+		var hinten2 := hinten.next_pass as ShaderMaterial
+		var vorn2 := vorn.next_pass as ShaderMaterial
+		pruefe(hinten2 != null and hinten2.shader.code.contains("compare_equal, 3;") and hinten2.render_priority < vorn2.render_priority and hinten2.render_priority > (tiefe.next_pass as ShaderMaterial).render_priority, "Tropfen %d: Lage fehlt hinter der durchsichtigen Wand" % k)
+		pruefe(hinten.get_shader_parameter("saat") == vorn.get_shader_parameter("saat") and hinten.get_shader_parameter("hoehe") == vorn.get_shader_parameter("hoehe"), "Tropfen %d: Lage züngelt anders als die Flamme" % k)
+	pruefe(f.flamme.get_child(5).get_child_count() == 0, "Schein deckt")
+	var andere := Fackel.new()
+	Fackel.teile(andere)
+	for k in andere.flamme.get_children(): pruefe(k.get_child_count() == 0, "Fackel außerhalb der Hand deckt")
+	andere.free()
 	pruefe(f.licht != null and f.licht.is_in_group("tuschelicht") and float(f.licht.get_meta("reich", 0.0)) == 4.0, "Licht ohne Tusche nach der Fackel")
 	await process_frame
 	f.richte()
