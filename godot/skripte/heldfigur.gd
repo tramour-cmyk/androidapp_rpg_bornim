@@ -2302,6 +2302,7 @@ static func gleich_takten(an: Animation, sk: Skeleton3D, raum: Transform3D, r: V
 	for t in an.get_track_count():
 		var zeiten := PackedFloat64Array()
 		for k in an.track_get_key_count(t):
+			if k >= an.track_get_key_count(t): break   # unterwegs ist einer weggefallen (siehe unten, Fund 28.12.): den letzten gibt es nicht mehr
 			var x := an.track_get_key_time(t, k) / L * n
 			var i := clampi(int(x), 0, n - 1)
 			if geordnet: zeiten.append(lerpf(neu[i], neu[i + 1], x - i))

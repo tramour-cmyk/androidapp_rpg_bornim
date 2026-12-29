@@ -27,11 +27,27 @@ static func am_boden(s: SpotLight3D, p: Vector3) -> float:
 	var cutoff := cos(deg_to_rad(s.spot_angle))
 	var scos := maxf(rel.normalized().dot(dir), cutoff)
 	var rim := maxf(0.0001, (1.0 - scos) / (1.0 - cutoff))
-	abfall *= 1.0 - pow(rim, s.spot_angle_attenuation)
+	abfall *= 1.0 - pow(rim, 1.0 / s.spot_angle_attenuation)     # Kehrwert: so zeichnet Godot (Probelampe unten)
 	var lambert := maxf(0.0, -rel.normalized().y)
 	return s.light_energy * abfall * lambert
 
+# Die Rechnung gegen eine Lampe, die im Handy-Renderer gemessen ist (29.12.: 4 m über dem Boden, Kegel 40 Grad, ohne Abfall, Punkt 1,9 m neben
+# der Mitte, Helligkeit gegen die Mitte ohne Einfallswinkel). Mit der Hochzahl statt des Kehrwerts kämen 0,41 und 0,83 heraus
+func _probelampe() -> void:
+	var s := SpotLight3D.new()
+	root.add_child(s)
+	s.look_at_from_position(Vector3(0, 4, 0), Vector3.ZERO, Vector3.FORWARD)
+	s.spot_range = 100.0; s.spot_angle = 40.0; s.spot_attenuation = 0.0; s.light_energy = 1.0
+	var p := Vector3(1.9, 0, 0)
+	var lambert := 4.0 / p.distance_to(s.global_position)
+	for m: Array in [[0.6, 0.767], [1.0, 0.583], [2.0, 0.357]]:
+		s.spot_angle_attenuation = m[0]
+		var e := am_boden(s, p) / lambert
+		pruefe(absf(e - m[1]) < 0.01, "Kegelrand %.1f wie gezeichnet (gerechnet %.3f, gemessen %.3f)" % [m[0], e, m[1]])
+	s.free()
+
 func _lauf() -> void:
+	_probelampe()
 	var spiel = load("res://spiel.tscn").instantiate()
 	root.add_child(spiel)
 	for i in 5: await process_frame
