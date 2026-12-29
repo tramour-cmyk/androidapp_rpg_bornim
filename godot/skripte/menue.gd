@@ -2404,6 +2404,7 @@ static func absaetze(v: VBoxContainer, teile: Array) -> void:
 		if not st.is_empty() and st[0][1]:
 			var h := Stil.zeile(String(st[0][0]).strip_edges(), 16, Stil.GOLD)
 			h.add_theme_font_override("font", halbfett)
+			h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # bei großer Schrift ist sie breiter als die Seite (englisch, 1,3)
 			absatz.add_child(h)
 			st = st.slice(1)
 		var rt := RichTextLabel.new()
