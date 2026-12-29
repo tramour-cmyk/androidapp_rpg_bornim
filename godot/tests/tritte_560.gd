@@ -27,6 +27,7 @@ func _lauf() -> void:
 	var t := Traeger.new()
 	root.add_child(t)
 	var f = Figur.new()
+	f.fighter = Streuner.kaempfer("wolf", 1)   # wie streuner.gd: im Spiel steht keine Figur ohne Kämpfer
 	f.kampfort = Streuner.Stub.new(null)   # auf der Karte wie streuner.gd und leute.gd (Grimmzahn)
 	f.model = Node3D.new()
 	f.add_child(f.model)
