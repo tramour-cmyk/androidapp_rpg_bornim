@@ -20,6 +20,10 @@
 #    nur in Teil 2 (vorher Teil 1, der damit 15 min länger brauchte als die übrigen); seine Dauer zählt mal KERNE zur Last des Teils;
 #  - rot nebeneinander: einmal allein wiederholt; grün allein heißt WACKELIG (genannt, nicht rot), rot allein geht nach rot.txt wie
 #    eine rote Zeile („test tests/x.gd: …“, ::error::918); Tests aus tools/godot/meldend.txt werden nicht wiederholt;
+#  - Skriptfehler (Bello 29.12.): nach jeder Testzeile wird Godots Protokoll gelesen (logik.py skriptfehler, dieselbe Prüfung wie im
+#    Kerntest); steht dort einer oder fehlt es, ist die Zeile rot, ohne Wiederholung. Einheiten haben dafür ihr eigenes user://, die
+#    übrigen Testzeilen (Stufe „start“, Reihe, Nachlauf) teilen sich user:// und bekommen je Zeile --log-file. Zeilen mit „|| true“
+#    bleiben geduldet;
 #  - vor der Warteschleife „909“ wartet das Skript, bis alle fertig sind, und zeigt je Einheit Ausgabe und Dauer (PRUEFSATZ …).
 # Weitere Aufrufe: --meldend rot.txt (Zeilen der Tests aus meldend.txt nur nennen, nicht rot), --dauer <Log> … (pruefsatz_dauer.json neu,
 # je Test der Median der genannten Logs)
@@ -27,6 +31,9 @@ import fnmatch, json, os, re, shlex, shutil, signal, statistics, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 
 HIER = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HIER)
+from logik import skriptfehler
+
 DAUER = os.path.join(HIER, "pruefsatz_dauer.json")
 MELDEND = os.path.join(HIER, "meldend.txt")
 UMGEBUNG = {"GITHUB_WORKSPACE", "RUNNER_TEMP", "HOME"}
@@ -39,6 +46,7 @@ ENDE = "918: Ende"
 GERUEST = ("NEBEN=", "nebenher() {", "while read pid n;")   # Zeilen der Reihe, die jeder Teil braucht
 REIHE = "_reihe"
 NACHLAUF = "_nachlauf"
+GODOT = "~/godot/godot "
 KERNE = 4   # Bauserver: im Nachlauf arbeitet nur ein Prozess, er belegt also so viele Plätze
 
 
@@ -102,13 +110,28 @@ def verteilen(satz, teile: int, d: dict):
     return teil
 
 
+def mit_protokoll(z: str, ordner: str) -> str:
+    """Testzeile außerhalb des Satzes: Godot schreibt sein Protokoll nach ordner, danach prüft --protokoll es. Der Aufruf steht in
+    derselben Zeile, damit die Falle ERR die richtige Zeile nennt; „|| true“ bleibt geduldet."""
+    s = z.strip()
+    if s.startswith(("#", ":")) or not TEST.search(s) or GODOT not in s or "|| true" in s:
+        return z
+    befehl, trenner, rest = z.partition("   #")
+    befehl = befehl.rstrip().replace(GODOT, GODOT + "--log-file %s/logs/godot.log " % ordner, 1)
+    pruefung = "; %s %s --protokoll %s $?" % (shlex.quote(sys.executable.replace("\\", "/")),
+                                             shlex.quote(os.path.join(HIER, "pruefsatz.py").replace("\\", "/")), ordner)
+    sonst = '; else echo "'   # „if Zweig …; then <Test>; else echo "… aus (Teamzweig …)"; fi“: prüfen nur, wenn Godot lief
+    vorn, mitte, hinten = befehl.partition(sonst)
+    return vorn + pruefung + mitte + hinten + trenner + rest
+
+
 def teile(text: str, teil: str = "", anzahl: int = 1):
     """(Skript für bash, [(Schlüssel, Name, Befehl)], Ordner). Schlüssel = (Zeilennummer im Original, Nr. in der Zeile)."""
     z = text.split("\n")
     a = next(i for i, l in enumerate(z) if l.strip() == VORN)
     b = next(i for i, l in enumerate(z) if HINTEN in l)
     e = next((i for i, l in enumerate(z) if ENDE in l and i > b), len(z))
-    los = os.path.join(os.environ.get("GITHUB_WORKSPACE", tempfile.gettempdir()), "pruefsatz")
+    los = os.path.join(os.environ.get("GITHUB_WORKSPACE", tempfile.gettempdir()), "pruefsatz").replace("\\", "/")   # am Windows-Rechner; steht so im Skript für bash
     satz = []
     for i in range(a + 1, b):
         ein = einheiten(z[i])
@@ -125,6 +148,7 @@ def teile(text: str, teil: str = "", anzahl: int = 1):
                 s = z[i].strip()
                 if s and not s.startswith("#") and not s.startswith(":") and not s.startswith(GERUEST) and HINTEN not in s:
                     z[i] = re.match(r"\s*", z[i]).group(0) + ":   # pruefsatz %s" % ("Reihe in Teil 1" if i < b else "Nachlauf in Teil " + teil_nachlauf(anzahl))
+    z = [mit_protokoll(l, "%s/protokoll/%d" % (los, i + 1)) for i, l in enumerate(z)]
     ein = re.match(r"\s*", z[a]).group(0)
     z[a] += "; touch %s/los" % los
     z[b] = (ein + 'echo "PRUEFSATZ Reihe bis hier nach $SECONDS s"; while [ ! -e %s/fertig ]; do sleep 2; done; cat %s/ausgabe.txt\n'
@@ -148,7 +172,7 @@ def meldet(name: str) -> bool:
 
 def lauf(name: str, befehl: str, cwd: str):
     d = tempfile.mkdtemp(prefix="pruefsatz-")
-    env = dict(os.environ, XDG_DATA_HOME=d)
+    env = dict(os.environ, XDG_DATA_HOME=d, APPDATA=d)   # user:// liegt am Windows-Rechner unter APPDATA (wie in logik.py)
     env.pop("PRUEFSATZ", None)
     t = time.time()
     p = subprocess.Popen(["bash", "-c", "set -o pipefail; " + befehl], cwd=cwd, env=env, stdout=subprocess.PIPE,
@@ -159,8 +183,9 @@ def lauf(name: str, befehl: str, cwd: str):
         out, _ = p.communicate(timeout=grenze); rc = p.returncode
     except subprocess.TimeoutExpired:
         os.killpg(p.pid, signal.SIGKILL); out, _ = p.communicate(); rc = 124
+    befund = skriptfehler(d, rc, out)
     shutil.rmtree(d, ignore_errors=True)
-    return rc, time.time() - t, out
+    return rc or int(bool(befund)), time.time() - t, out, befund
 
 
 def satz_laufen(satz, los: str, cwd: str, rot: str):
@@ -188,9 +213,9 @@ def _satz(satz, los: str, cwd: str, rot: str):
     nebeneinander = time.time() - t0
     zeilen = []
     for nr, name, befehl in satz:   # Ausgabe in der Reihenfolge des Skripts
-        rc, s, out = erg[nr]
-        if rc != 0 and not meldet(name):
-            rc2, s2, out2 = lauf(name, befehl, cwd)
+        rc, s, out, befund = erg[nr]
+        if rc != 0 and not befund and not meldet(name):
+            rc2, s2, out2, befund = lauf(name, befehl, cwd)
             if rc2 == 0:
                 zeilen.append("WACKELIG %s (nebeneinander Exit %s, allein grün)" % (name, rc))
             rc, s, out = rc2, s2, out2
@@ -200,11 +225,21 @@ def _satz(satz, los: str, cwd: str, rot: str):
             zeilen.append("::error::918 rot (test) tests/%s.gd" % name.split("[")[0])
         zeilen.append("── PRUEFSATZ %s Exit %s nach %.0f s" % (name, rc, s))
         zeilen.extend(out.rstrip("\n").split("\n") if out.strip() else [])
+        zeilen.extend(z for b in befund for z in b.split("\n"))
     zeilen.append("PRUEFSATZ %d Tests nebeneinander in %.0f s (%d Kerne), Wiederholungen bis %.0f s" %
                   (len(satz), nebeneinander, os.cpu_count() or 2, time.time() - t0))
     with open(os.path.join(los, "ausgabe.txt"), "w") as f:
         f.write("\n".join(zeilen) + "\n")
     open(os.path.join(los, "fertig"), "w").close()
+
+
+def protokoll_pruefen(ordner: str, rc: int) -> int:
+    """Nach einer Testzeile außerhalb des Satzes: Skriptfehler nennen. Ende 1 nur, wenn die Zeile selbst grün war (sonst steht sie
+    schon in rot.txt)."""
+    befund = skriptfehler(ordner, rc, "")
+    for b in befund:
+        print(b)
+    return 1 if befund and rc == 0 else 0
 
 
 def nur_melden(pfad: str) -> int:
@@ -248,6 +283,8 @@ def dauer_aus_logs(logs) -> int:
 def main():
     if sys.argv[1] == "--meldend":
         sys.exit(nur_melden(sys.argv[2]))
+    if sys.argv[1] == "--protokoll":
+        sys.exit(protokoll_pruefen(sys.argv[2], int(sys.argv[3])))
     if sys.argv[1] == "--dauer":
         sys.exit(dauer_aus_logs(sys.argv[2:]))
     quelle = sys.argv[1]
