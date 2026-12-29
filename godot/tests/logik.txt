@@ -386,4 +386,8 @@ tempo_527
 zopf_431
 ruf_zeichen_deutlich
 weg_frei_gasthaus
+prueflage_schalter
+flucht_ortswechsel
+rot_heisst_jagd
+jagd_endet
 netz_klang

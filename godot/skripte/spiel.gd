@@ -164,6 +164,7 @@ func starte(w: Dictionary) -> void:
 	Spielstand.platz = maxi(1, int(w.get("platz", 1)))   # 399.1: vier Plaetze wie alt; gespeichert wird in diesen
 	var stand := Spielstand.lade(Spielstand.platz) if w.get("laden", false) else {}
 	Herde.neues_spiel()   # 490: Game.herds gehoeren zum laufenden Spiel
+	Testmodus.lage_vorbei()
 	if not stand.is_empty():
 		zustand = Zustand.aus_daten(stand["zustand"])
 		werte = BrsHeld.aus_spiel_daten(stand["held"])   # 870.4
@@ -280,7 +281,7 @@ func betrete(id: String, t: Vector2i, blick: String) -> void:
 		add_child(herde)
 		herde.kampf.connect(_kampf_auf_karte)
 		herde.bemerkt.connect(_schleichen_bemerkt)
-		herde.gemeldet.connect(func(t): ui.kurz(t))
+		herde.gemeldet.connect(_am_schutz)
 		herde.abgewehrt.connect(_abwehr)
 	kraut_tag = -1
 	kraeuter_neu()
@@ -1862,7 +1863,7 @@ func test_tat(was: String, mit: Array) -> void:
 				add_child(herde)
 				herde.kampf.connect(_kampf_auf_karte)
 				herde.bemerkt.connect(_schleichen_bemerkt)
-				herde.gemeldet.connect(func(t): ui.kurz(t))
+				herde.gemeldet.connect(_am_schutz)
 			var de := Sprache.aktiv() == "de"
 			ui.kurz(("In der Nähe, 2 Minuten friedlich." if de else "Nearby, peaceful for 2 minutes.") if herde.hole(String(mit[0])) else ("Hier ist kein Platz." if de else "No room here."))
 		"zoom":   # 555 Kartenzoom wie alt: gleich sichtbar, auch nach Kneifen
@@ -1918,8 +1919,7 @@ func lage_herstellen(l: Dictionary) -> void:
 	if not fehler.is_empty():
 		ui.kurz(Sprache.t({"de": "Lage nicht herstellbar: ", "en": "Cannot set up: "}) + String(fehler[0]))
 		return
-	Herde.beachten_nicht = l.has("ruhig")   # 542: wie „Monster: beachten nicht“ im Reiter, kein Kampf auf dem Weg; gilt wie „unsterblich“ nur für diese Lage
-	Testmodus.lage_schalter(l)   # 1480
+	Testmodus.lage_schalter(l)   # 1480; 542: ruhig wie „Monster: beachten nicht“ im Reiter, kein Kampf auf dem Weg; nur für diese Lage
 	if l.has("stufe"): Testmodus.stufe_setzen(werte, zustand, int(l["stufe"]))
 	if l.has("vorraete"): Testmodus.vorraete(werte, zustand)
 	if l.has("einmaliges"): await test_tat("einmaliges", [])
@@ -2128,6 +2128,10 @@ func held_figur_neu(vorher: String) -> void:
 	var w := figur_wahl()
 	if held == null or JSON.stringify(w) == vorher: return
 	held.neu_figur(w)
+
+## Satz am Schutzort (Garrick, Morwen); wehren sie mehrere Tiere ab, bleibt er stehen, statt je Tier neu zu beginnen
+func _am_schutz(t: String) -> void:
+	if not ui.zeigt_kurz(t): ui.kurz(t)
 
 # 531 (wie alt WorldScreen lastWardOff: wer am Schutzort steht, npc.x == wo.x): die Person naechst der Mitte nimmt die Fackel
 func _abwehr(schutz: Dictionary, wo: Vector3) -> void:
@@ -2585,14 +2589,15 @@ func _process(dt: float) -> void:
 	Wetter.uhr(zustand.minuten, wetter.rng)   # W3: Regen von selbst nach der Spieluhr
 	licht_nach_uhr()
 	# 490: Monster ziehen, solange der Held frei unterwegs ist (Mode.Explore); Kraeuter wachsen bei Sonnenaufgang nach
-	if herde and not im_kampf and not ui.spricht() and rast_ort == "" and laden == null and not brett_offen and not get_tree().paused: herde.schritt(dt)
+	var monster_los: bool = not im_kampf and not ui.spricht() and rast_ort == "" and laden == null and not brett_offen and not get_tree().paused
+	if monster_los:
+		if herde: herde.schritt(dt)
+		else: Herde.uhr += int(dt * 1000.0)     # an Orten ohne Monster läuft ihre Uhr weiter (Ruhe nach der Flucht)
 	if kraut_tag != kraut_heute(): kraeuter_neu()
 	if nebel and nebel.an:   # 505: Nebel nachziehen; Leute und Monster nur in Sicht (WorldScreen: fog != VISIBLE nicht gezeichnet)
 		nebel.schritt(dt)
 		if herde:
-			for s in herde.liste: s.visible = nebel.zeigt(s.kachel)
-			for s in herde.liste + herde.gaeste:
-				for b in s.gefolge: b.zeige(nebel.zeigt(b.kachel), herde.jetzt)
+			herde.zeige_sicht(nebel, dt if monster_los else 0.0)     # steht ihre Uhr, steht auch das Blenden
 		for l in leute.get_children():
 			if l is Leute:
 				# 531: Garricks Fackel leuchtet, solange er abwehrt; so sieht man das Tier, das er vertreibt
