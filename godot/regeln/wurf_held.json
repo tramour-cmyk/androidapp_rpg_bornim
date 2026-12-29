@@ -150,6 +150,7 @@
   "spur_nachkling_s": 0.12,
   "spur_breite_m": 0.066,
   "spur_breite_min_anteil": 0.12,
+  "spur_kopf_ab": 0.75,
   "spur_kopf_breite_anteil": 0.55,
   "spur_kopf_alpha_anteil": 0.55,
   "spur_alpha": 0.46,

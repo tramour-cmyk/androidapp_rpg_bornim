@@ -450,6 +450,7 @@ func _zeichne_spur(fade_faktor: float) -> void:
 		return
 	var breite_max := _f("spur_breite_m")
 	var breite_min := _f("spur_breite_min_anteil")
+	var kopf_ab := _f("spur_kopf_ab")
 	var kopf_b := _f("spur_kopf_breite_anteil")
 	var kopf_a := _f("spur_kopf_alpha_anteil")
 	var alpha_max := _f("spur_alpha") * fade_faktor
@@ -483,7 +484,7 @@ func _zeichne_spur(fade_faktor: float) -> void:
 		var nrm := qn.cross(up_v).normalized()
 		if nrm.dot(to_cam) < 0.0:
 			nrm = -nrm
-		var kopf_t := smoothstep(0.75, 1.0, frac)
+		var kopf_t := smoothstep(kopf_ab, 1.0, frac)
 		var w := breite_max * maxf(breite_min, frac) * lerpf(1.0, kopf_b, kopf_t) * 0.5
 		var a_val := alpha_max * (alpha_basis + (1.0 - alpha_basis) * frac * frac) * lerpf(1.0, kopf_a, kopf_t)
 		var c := Color(base_c, a_val)

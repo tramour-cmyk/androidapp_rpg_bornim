@@ -35,7 +35,7 @@ func _lauf() -> void:
 	var flug_cfg: Dictionary = cfg.get("flug", {}) as Dictionary
 	pruefe(is_equal_approx(Zauber.duration("THROWING_KNIFE"), float(flug_cfg.get("dauer_ms", -1.0))), "Zauber.duration liest einzige Quelle wurf_held.json dauer_ms (%.1f ms)" % Zauber.duration("THROWING_KNIFE"))
 	pruefe(is_equal_approx(Zauber.arrives("THROWING_KNIFE"), WurfmesserFx.flug_dauer_ms()), "Zauber.arrives entspricht wurf_held.json dauer_ms (%.1f ms)" % Zauber.arrives("THROWING_KNIFE"))
-	for req_k: String in ["min_flug_s", "min_dist_m", "fehl_bogen_faktor", "treff_radius_m", "abwehr_flaeche_m", "spitze_y_elstern_m", "einschlag_ausricht_ab", "tangente_du", "fade_min_s", "fade_alpha_schwelle", "abprall_min_dauer_s", "abprall_vy_faktor", "abprall_schwerkraft", "abprall_boden_y", "abprall_boden_daempfung", "abprall_boden_reibung", "abprall_boden_liege_s", "abprall_fade_s", "abprall_max_luft_s", "abprall_fade_ab", "boden_steckt_tiefe_m", "rumpf_knochen", "rumpf_knochen_teile", "treff_knochen_je_art", "steckt_tiefe_je_art", "tot_min_steckt_s", "tot_fade_s", "spur_dauer_s", "spur_nachkling_s", "spur_breite_min_anteil", "spur_kopf_breite_anteil", "spur_kopf_alpha_anteil", "spur_alpha_basis", "funken_dauer_min_faktor", "funken_dauer_max_faktor", "funken_groesse_m", "funken_roughness", "funken_normal_min", "funken_normal_max", "funken_normal_zurueck", "funken_normal_hoch", "funken_streu_xz", "funken_vy_min", "funken_vy_max", "funken_schwerkraft", "funken_alpha", "funken_skala_min", "matt_roughness_min", "fallback_groesse_m", "fallback_offset_y_m", "fallback_roughness", "fallback_farbe", "fallback_farbe_elstern"]:
+	for req_k: String in ["min_flug_s", "min_dist_m", "fehl_bogen_faktor", "treff_radius_m", "abwehr_flaeche_m", "spitze_y_elstern_m", "einschlag_ausricht_ab", "tangente_du", "fade_min_s", "fade_alpha_schwelle", "abprall_min_dauer_s", "abprall_vy_faktor", "abprall_schwerkraft", "abprall_boden_y", "abprall_boden_daempfung", "abprall_boden_reibung", "abprall_boden_liege_s", "abprall_fade_s", "abprall_max_luft_s", "abprall_fade_ab", "boden_steckt_tiefe_m", "rumpf_knochen", "rumpf_knochen_teile", "treff_knochen_je_art", "steckt_tiefe_je_art", "tot_min_steckt_s", "tot_fade_s", "spur_dauer_s", "spur_nachkling_s", "spur_breite_min_anteil", "spur_kopf_ab", "spur_kopf_breite_anteil", "spur_kopf_alpha_anteil", "spur_alpha_basis", "funken_dauer_min_faktor", "funken_dauer_max_faktor", "funken_groesse_m", "funken_roughness", "funken_normal_min", "funken_normal_max", "funken_normal_zurueck", "funken_normal_hoch", "funken_streu_xz", "funken_vy_min", "funken_vy_max", "funken_schwerkraft", "funken_alpha", "funken_skala_min", "matt_roughness_min", "fallback_groesse_m", "fallback_offset_y_m", "fallback_roughness", "fallback_farbe", "fallback_farbe_elstern"]:
 		pruefe(flug_cfg.has(req_k), "wurf_held.json flug.%s vorhanden" % req_k)
 	pruefe(is_equal_approx(float(flug_cfg.get("skala", 0.0)), 1.2), "wurf_held.json flug.skala exakt 1.2 (ist %.3f)" % float(flug_cfg.get("skala", 0.0)))
 	pruefe(is_equal_approx(Figur.wurf_skala(), 1.2) and is_equal_approx(Figur.wurf_skala(), float(flug_cfg.get("skala", 0.0))), "Hand-Skala Figur.wurf_skala()==%.3f entspricht flug.skala==%.3f" % [Figur.wurf_skala(), float(flug_cfg.get("skala", 0.0))])
@@ -400,6 +400,54 @@ func _lauf() -> void:
 	var sz2_txt := ko_src.substr(idx_sz2, idx_sz2_end - idx_sz2) if (idx_sz2 >= 0 and idx_sz2_end > idx_sz2) else ""
 	var n_tk_guard := sz2_txt.count("if fx != \"THROWING_KNIFE\":")
 	pruefe(n_tk_guard >= 2, "v7 Parade: _fx_szene2 hat %d THROWING_KNIFE-Schutzzweige (blockt + _pariert_art)" % n_tk_guard)
+
+	# v8 1: 'becken' ist aus Figur.RUMPF_TEILE entfernt; 'brust', 'ruecken', 'bone00' bleiben
+	pruefe(not ("becken" in Figur.RUMPF_TEILE), "v8 RUMPF_TEILE: 'becken' entfernt")
+	for behalte: String in ["brust", "ruecken", "bone00"]:
+		pruefe(behalte in Figur.RUMPF_TEILE, "v8 RUMPF_TEILE: '%s' bleibt erhalten" % behalte)
+
+	# v8 1b: Fledermaus-Synthetiktest: tiefer Schuss < 0,8 m darf nicht auf root->becken-Kapsel nahe Boden einschlagen
+	var bat_fig := Figur.new()
+	var bat_f := Mars.Fighter.new()
+	bat_f.id = "bat_t"
+	bat_f.monster = {"id": "giant_bat", "koerper": "giant_bat"}
+	bat_fig.fighter = bat_f
+	var bat_mdl := Node3D.new()
+	var bat_sk := Skeleton3D.new()
+	bat_sk.add_bone("root")
+	bat_sk.add_bone("becken")
+	bat_sk.add_bone("ruecken")
+	bat_sk.add_bone("brust")
+	bat_sk.add_bone("hals")
+	bat_sk.set_bone_parent(1, 0)
+	bat_sk.set_bone_parent(2, 1)
+	bat_sk.set_bone_parent(3, 2)
+	bat_sk.set_bone_parent(4, 3)
+	bat_sk.set_bone_rest(0, Transform3D.IDENTITY)
+	bat_sk.set_bone_rest(1, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.85, 0.0)))
+	bat_sk.set_bone_rest(2, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.15, 0.0)))
+	bat_sk.set_bone_rest(3, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.15, 0.0)))
+	bat_sk.set_bone_rest(4, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.15, 0.0)))
+	for bi_t: int in 5:
+		bat_sk.set_bone_pose_position(bi_t, bat_sk.get_bone_rest(bi_t).origin)
+	bat_sk.force_update_all_bone_transforms()
+	bat_mdl.add_child(bat_sk)
+	bat_fig.model = bat_mdl
+	bat_fig.add_child(bat_mdl)
+	root.add_child(bat_fig)
+	bat_fig.set_process(false)
+	var tp_unten := bat_fig.treffpunkt_fern(Vector3(0.0, 0.3, 2.0))
+	pruefe(tp_unten != Vector3.INF and tp_unten.y >= 0.80, "v8 Fledermaus tiefer Schuss (y=0.3): Einschlag liegt am Rumpf (y=%.3f >= 0.80 m)" % tp_unten.y)
+	bat_fig.queue_free()
+
+	# v8 2: kampfort.gd uebergibt wm_einstich nur fuer THROWING_KNIFE an _fx_szene2 (3D-Blut) und ui.bleed (2D-Tropfen)
+	pruefe(sz2_txt.contains("elif fx == \"THROWING_KNIFE\" and not wm_einstich.is_empty()"), "v8 Blut: _fx_szene2 setzt Einstichpunkt nur fuer THROWING_KNIFE")
+	pruefe(ko_src.contains("if fx == \"THROWING_KNIFE\" and not wm_einstich.is_empty() and wm_einstich[0] != Vector3.INF:\n\t\t\t\t\tblut_ort = wm_einstich[0]"), "v8 Blut: ui.bleed setzt Einstichpunkt nur fuer THROWING_KNIFE")
+	pruefe(ko_src.contains("if art == \"treffer\" and not wm_einstich.is_empty():\n\t\t\twm_einstich[0] = ziel_p"), "v8 Blut: _start_wurfmesser_fx speichert realen berechne_ziel-Punkt bei treffer")
+
+	# v8 3: wurfmesser_fx.gd nutzt spur_kopf_ab aus wurf_held.json (keine harte 0.75 im Code)
+	var fx_src := FileAccess.get_file_as_string("res://kampf/wurfmesser_fx.gd")
+	pruefe(not fx_src.contains("smoothstep(0.75") and fx_src.contains("_f(\"spur_kopf_ab\")"), "v8 Formwert: wurfmesser_fx.gd liest spur_kopf_ab aus wurf_held.json")
 	await process_frame
 
 	print("WURFMESSER_BILD_TEST fehler=%d" % fehler)

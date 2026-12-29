@@ -2984,6 +2984,7 @@ func _play_say(e: Dictionary) -> void:
 	# 348.7 (Rest aus 249, BattleFxLayer): Zauber und Pfeile fliegen sichtbar, auch daneben; der Treffer fällt, wenn sie ankommen
 	var fx = _fx_of(e, by, tg, across)
 	var pfeil_los := 0
+	var wm_einstich: Array = [Vector3.INF]
 	if fx != null:
 		fx_zahl[fx] = int(fx_zahl.get(fx, 0)) + 1
 		var los: float = maxf(0.0, float(figures[actor].netz_los_ms)) if fx == "WEB" else 0.0     # 494: das Netz fliegt mitten im Netzwurf los
@@ -3001,7 +3002,7 @@ func _play_say(e: Dictionary) -> void:
 		var wm_abwehr: Node3D = ui.abwehr_ziel
 		var step: float = ui.cast(fx, actor, target, _crit(e), _missed(e) or e.cue == "DUCKED", los)
 		if fx == "THROWING_KNIFE" and OS.get_environment("FX_AUS") == "":
-			_start_wurfmesser_fx(actor, target, e, step + los, wm_deckung, wm_abwehr)
+			_start_wurfmesser_fx(actor, target, e, step + los, wm_deckung, wm_abwehr, wm_einstich)
 		var arrives_ms: float = Zauber.arrives(fx)
 		if figures[actor].zauber_los_ms >= 0:
 			var zd: Dictionary = Figur.zauber_cast_daten(fx)
@@ -3145,7 +3146,7 @@ func _play_say(e: Dictionary) -> void:
 				figures[id].ruckt_vom_biss(lands, figures[actor].global_position, figures[actor])
 			if art == "nah":
 				figures[actor].waffe_stoppt("ruestung", figures[id], lands)
-	_fx_szene2(e, actor, target, by, tg, across, lands, lunge_ms, fx, akt_kontakt)
+	_fx_szene2(e, actor, target, by, tg, across, lands, lunge_ms, fx, akt_kontakt, wm_einstich)
 	# 249 (wie im alten MARS, SkirmishScreen.kt): beim Aufschlag rückt ein kritischer oder tödlicher Schlag die Szene heran
 	# und ruckt sie in Schlagrichtung; ein Hieb, Biss oder Schuss, der trifft, lässt Blut spritzen, weg vom Schlagenden
 	if target != null and actor != null and e.damage > 0 and figures.has(target) and tg != null:
@@ -3182,7 +3183,10 @@ func _play_say(e: Dictionary) -> void:
 				var p0_: Vector2 = cam_p if not hit.is_empty() or rand_z >= 1.0 else rand_p
 				hit = {"by": actor, "on": target, "w": w, "t0": clock_ms, "z0": z0_, "p0": p0_}
 			if blutet:
-				ui.bleed(actor, target, w == Wucht.CRIT or (w == Wucht.KILL and crit), gore, tg.monster.id if tg.monster != null else "")
+				var blut_ort: Vector3 = Vector3.INF
+				if fx == "THROWING_KNIFE" and not wm_einstich.is_empty() and wm_einstich[0] != Vector3.INF:
+					blut_ort = wm_einstich[0]
+				ui.bleed(actor, target, w == Wucht.CRIT or (w == Wucht.KILL and crit), gore, tg.monster.id if tg.monster != null else "", blut_ort)
 		if akt_kontakt:
 			figures[actor].kontakt_rufen(treffer_fx_cb)
 		else:
@@ -3548,7 +3552,7 @@ const FX_SPUR_VOR_MS := 320     # die Klingenspur zeichnet so lange vor dem Aufs
 const FX_SPUR_NACH_MS := 90     # … und so lange danach
 const FX_LUFTZUG_MS := 450
 
-func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg: Variant, across: bool, lands: int, lunge_ms: int, fx: Variant, akt_kontakt := false) -> void:
+func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg: Variant, across: bool, lands: int, lunge_ms: int, fx: Variant, akt_kontakt := false, wm_einstich: Array = []) -> void:
 	if not TrefferFx.aktiv() or actor == null or target == null or not across or not figures.has(actor) or not figures.has(target):
 		return
 	var af: Variant = figures[actor]
@@ -3607,7 +3611,11 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 		var blut_name := TrefferFx.fuer_anlass("treffer")
 		var mal := [0]
 		var fx_cb: Callable = func(stelle := Vector3.INF) -> void:
-			var ort: Vector3 = to_local(stelle) if stelle != Vector3.INF else brust
+			var ort: Vector3 = brust
+			if stelle != Vector3.INF:
+				ort = to_local(stelle)
+			elif fx == "THROWING_KNIFE" and not wm_einstich.is_empty() and wm_einstich[0] != Vector3.INF:
+				ort = wm_einstich[0]
 			for n: String in namen:
 				if mal[0] == 0 or n == blut_name:
 					TrefferFx.zeige(n, self, ort, hoehe, richt)
@@ -3694,7 +3702,7 @@ func _fx_of(e: Dictionary, by, tg, across: bool):
 
 
 ## Wurfmesser-3D-Flug (wurfmesser_fx.gd): startet im Loslass-Augenblick (wurf_los_ms) aus der rechten Faust.
-func _start_wurfmesser_fx(actor: String, target: String, e: Dictionary, delay_ms: float, deckung_p: Vector3, abwehr_node: Node3D) -> void:
+func _start_wurfmesser_fx(actor: String, target: String, e: Dictionary, delay_ms: float, deckung_p: Vector3, abwehr_node: Node3D, wm_einstich: Array = []) -> void:
 	if not figures.has(actor) or not figures.has(target):
 		return
 	var af: Variant = figures[actor]
@@ -3716,6 +3724,8 @@ func _start_wurfmesser_fx(actor: String, target: String, e: Dictionary, delay_ms
 		var hw: Variant = af.hand_welt("hand_r")
 		var start_p: Vector3 = to_local(hw) if hw != null else af.position + Vector3.UP * 1.45
 		var ziel_p: Vector3 = WurfmesserFx.berechne_ziel(self, start_p, tf, art, deckung_p, abwehr_node)
+		if art == "treffer" and not wm_einstich.is_empty():
+			wm_einstich[0] = ziel_p
 		var fx_node := WurfmesserFx.new()
 		fx_node.name = "WurfmesserFx"
 		add_child(fx_node)
