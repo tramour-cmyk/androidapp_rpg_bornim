@@ -30,7 +30,26 @@ static func an(sk: Skeleton3D, kn: String, gr: Vector3, ac: Vector3, wer: Node3D
 	f.knochen = kn; f.griff = gr; f.achse = ac; f.koerper = wer
 	ba.add_child(f)
 	teile(f)
+	decke(f)
 	return f
+
+## nur in der Hand: hinter jeder Lage der Flamme dunkelt eine gleich geformte den Hintergrund ab (flamme_deckung.gdshader), damit sie vor
+## hellem Stoff nicht verschwindet. Kind der Lage: die Kinder der Flamme zählen (fackel_1140), der Schein bleibt das letzte
+static func decke(f: Fackel) -> void:
+	var staerke: float = JSON.parse_string(FileAccess.get_file_as_string("res://daten/fackel.json"))["deckung"]
+	for k in f.flamme.get_child_count() - 1:
+		var lage := f.flamme.get_child(k) as MeshInstance3D
+		var vorn := lage.material_override as ShaderMaterial
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shader/flamme_deckung.gdshader")
+		m.render_priority = vorn.render_priority - 1   # vor jeder Lage der Flamme gezeichnet
+		m.set_shader_parameter("deckung", staerke)
+		for w in ["hoehe", "saat"]: m.set_shader_parameter(w, vorn.get_shader_parameter(w))
+		var d := MeshInstance3D.new()
+		d.mesh = lage.mesh
+		d.material_override = m
+		d.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		lage.add_child(d)
 
 ## Stiel, Pechkopf, Flamme und Licht unter f (Stiel längs +Y); auch für Garricks Abwehr (abwehr.gd, 531), die die Fackel selbst führt
 static func teile(f: Fackel) -> void:
