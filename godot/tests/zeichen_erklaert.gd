@@ -1,7 +1,7 @@
 extends "res://tests/schleichen_karte.gd"
 # Weißes und rotes Ausrufezeichen erklärt (Chef 29.12.): der Hinweis einmal je Spielstand beim ersten Schleichen, der Absatz im Handbuch,
 # beides wortgetreu aus der Quelle, deutsch und englisch; und ob die Sätze an der echten Herde stimmen. Ohne Bild, im Flüsterwald.
-# Die Zahlen im Test sind nur Aufstellungen. Aufruf: im Ordner godot mit -s res://tests/zeichen_erklaert.gd; maßgeblich ist ZEICHENERKLAERT.
+# Die Zahlen im Test sind nur Aufstellungen. Aufruf: im Ordner godot ohne --fixed-fps (die Meldung zählt echte Zeit) mit -s res://tests/zeichen_erklaert.gd; maßgeblich ist ZEICHENERKLAERT.
 
 const QUELLE := "../docs/STORY-SCHLEICHEN-ZEICHEN.md"
 const HANDBUCH := "../docs/STORY-HANDBUCH-2.md"
@@ -28,6 +28,7 @@ func _lauf() -> void:
 	root.add_child(spiel)
 	for i in 5: await process_frame
 	_handbuch(q)     # die Texte lädt erst das Spiel
+	await _breite()
 	spiel.betrete("forest", Vector2i(16, 9), "DOWN")
 	for i in 5: await process_frame
 	while spiel.ui.spricht(): spiel.ui.weiter()
@@ -35,6 +36,7 @@ func _lauf() -> void:
 	h.kampf.disconnect(spiel._kampf_auf_karte)
 	h.kampf.connect(func(m, e, w): angriffe.append([m, e, w]))
 	spiel.set_process(false)
+	await _dauer(q[9])
 	await _hinweis(q[9])
 	# dasselbe mit der größten Schrift des Handys
 	var normal := [Stil.schriftfaktor, Stil.SP]
@@ -63,6 +65,48 @@ func _handbuch(q: Dictionary) -> void:
 		pruefe(quelle.contains(absatz) and davor != "" and quelle.contains(davor), "%s: docs/STORY-HANDBUCH-2.md gleich" % sp)
 	Sprache.setze("de")
 
+## keine Überschrift ist breiter als die Seite, bei keiner Schrift, auch im Kampfteil hinter „?“
+func _breite() -> void:
+	var normal := [Stil.schriftfaktor, Stil.SP]
+	var platz := 1080 - 2 * int(24 * AktionsKnopf.DP)
+	for f in [1.0, float(Brs.lade()["anzeige"]["schrift_hoechstens"])]:
+		Stil.schriftfaktor = f; Stil.SP = normal[1] * f / normal[0]
+		for sp in ["de", "en"]:
+			Sprache.setze(sp)
+			for kampf in [false, true]:
+				var v := VBoxContainer.new()
+				root.add_child(v)
+				v.size.x = platz
+				Menue.absaetze(v, Menue.anleitung_teile(kampf))
+				for i in 3: await process_frame
+				pruefe(v.size.x <= platz, "%s, Schrift %.1f, %s: Seite %d breit, Platz %d" % [sp, f, "Kampfteil" if kampf else "Handbuch", v.size.x, platz])
+				v.free()
+	Stil.schriftfaktor = normal[0]; Stil.SP = normal[1]
+	Sprache.setze("de")
+
+## er steht so lange wie in den Daten; verdrängt ihn vorher eine andere Meldung, kommt er beim nächsten Schleichen wieder
+func _dauer(soll: Dictionary) -> void:
+	var ui: Steuerung = spiel.ui
+	var a: Dictionary = Brs.lade()["anzeige"]
+	var kurz_s := int(a["meldung_lang_ms"]) / 1000.0
+	var neu: Dictionary = spiel.zustand.flaggen.duplicate()
+	schleiche(true)
+	await create_timer(kurz_s / 2).timeout
+	ui.kurz("-")
+	await create_timer(kurz_s).timeout
+	pruefe(not spiel.zustand.has(Schleichen.HINWEIS_FLAGGE), "zu früh verdrängt: nicht gemerkt")
+	schleiche(false)
+	var t0 := Time.get_ticks_msec()
+	schleiche(true)
+	pruefe(notiz() == soll["de"], "beim nächsten Schleichen kommt er wieder")
+	await create_timer(kurz_s + 0.5).timeout
+	pruefe(ui.zeigt_kurz(soll["de"]) and spiel.zustand.has(Schleichen.HINWEIS_FLAGGE), "nach %.1f s steht er noch und ist gemerkt" % (kurz_s + 0.5))
+	while ui.notiz_feld.visible and Time.get_ticks_msec() - t0 < 20000: await process_frame
+	var stand := Time.get_ticks_msec() - t0
+	pruefe(stand >= int(a["hinweis_zeichen_ms"]) and stand < int(a["hinweis_zeichen_ms"]) + 1500, "er steht %d ms, soll %d" % [stand, int(a["hinweis_zeichen_ms"])])
+	schleiche(false)
+	spiel.zustand.flaggen = neu
+
 func _hinweis(soll: Dictionary) -> void:
 	var ui: Steuerung = spiel.ui
 	var neu: Dictionary = spiel.zustand.flaggen.duplicate()
@@ -84,6 +128,8 @@ func _hinweis(soll: Dictionary) -> void:
 		pruefe(ui.notiz_feld.visible and ui.notiz_feld.mouse_filter == Control.MOUSE_FILTER_IGNORE and root.get_visible_rect().encloses(f) and not f.has_point(held_da)
 			and not f.intersects(ui.schleich_knopf.get_global_rect()) and not f.intersects(ui.leiste.get_global_rect()), "%s: sichtbar, fängt keinen Tipp ab, frei von Held, Taste und Leiste: %s" % [sp, f])
 		schleiche(false)
+		await create_timer(int(Brs.lade()["anzeige"]["meldung_lang_ms"]) / 1000.0 + 0.2).timeout
+		pruefe(ui.zeigt_kurz(soll[sp]) and spiel.zustand.has(Schleichen.HINWEIS_FLAGGE), "%s: lange genug gestanden, gemerkt" % sp)
 		ui.kurz("-")
 		schleiche(true)
 		pruefe(notiz() == "-", "%s: beim zweiten Mal nicht mehr" % sp)
