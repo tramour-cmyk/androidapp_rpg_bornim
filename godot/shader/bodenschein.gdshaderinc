@@ -10,8 +10,10 @@ uniform float insel_kraft = 0.6;   // 348.9 nachts wie alt
 // schwache Leuchten auf ein Viertel und macht es rosa. insel_hell: Anteil ohne diese Umrechnung, ab welcher und voll ab welcher Nähe zum
 // Licht; darunter bleibt jeder Bildpunkt, wie er war
 uniform vec3 insel_hell = vec3(0.0, 0.0, 1.0);
+uniform vec2 insel_ufer = vec2(-2.0, -1.0);   // Flussbett: unter der ersten Höhe (Meter) wie bisher, ab der zweiten im Schein; sonst schimmert es durch das Wasser
 // 1289: Leuchten (EMISSION) wie im Renderer Compatibility, in dem alles abgenommen wurde (dort wirkt es wie sRGB, in mobile linear,
 // gemessen an den Kristallen der Blutzahnhöhle: ohne Umrechnung in mobile etwa achtmal so hell)
+#ifndef ECKFARBE_DA   // toon.gdshader bringt sie mit (gebiet.gd steg_schein)
 vec3 eckfarbe(vec3 c) {
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 	return c;
@@ -19,6 +21,7 @@ vec3 eckfarbe(vec3 c) {
 	return mix(pow((c + vec3(0.055)) * (1.0 / 1.055), vec3(2.4)), c * (1.0 / 12.92), lessThan(c, vec3(0.04045)));
 #endif
 }
+#endif
 float insel_naehe(vec2 p) {
 	float k = 0.0;
 	for (int i = 0; i < inseln_n; i++) {
@@ -30,7 +33,7 @@ float insel_naehe(vec2 p) {
 float insel_anteil(float k) {
 	return insel_hell.x * smoothstep(insel_hell.y, insel_hell.z, k);
 }
-vec3 bodenschein(vec3 farbe, float k) {
+vec3 bodenschein(vec3 farbe, float k, float hoehe) {
 	vec3 c = (farbe + vec3(0.05, 0.03, 0.008)) * insel_farbe * min(k, 1.6) * insel_kraft * night;   // etwas eigenes Warm, sonst nur Gruen aufgehellt
-	return mix(eckfarbe(c), c, insel_anteil(k));
+	return mix(eckfarbe(c), c, insel_anteil(k) * smoothstep(insel_ufer.x, insel_ufer.y, hoehe));
 }

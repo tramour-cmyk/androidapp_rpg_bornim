@@ -17,7 +17,7 @@ var halme: ShaderMaterial
 var korn_mat: ShaderMaterial
 var halm_mmi: MultiMeshInstance3D       # 804: unser Gras, aus, solange das Gras des Kits steht (GrasBausatz)
 var kit_gras: Array[MultiMeshInstance3D] = []
-var kit_mat: Array[ShaderMaterial] = []   # Gras des Kits mit Bodenschein (kit_schein)
+var schein_mat: Array[ShaderMaterial] = []   # Gras des Kits und Bretter mit Bodenschein (kit_schein, steg_schein)
 var kit_stellen: Array[Vector3] = []
 var kit_art := PackedByteArray()
 var kit_nur_blumen := false           # 1205b: nur die Blumen des Kits (Grafik Niedrig), unser Gras bleibt
@@ -157,7 +157,7 @@ func insel_dazu(i: Vector4) -> void:
 
 func inseln_setzen(inseln: PackedVector4Array) -> void:
 	insel_liste = inseln
-	for m in [boden, halme, wasser, korn_mat] + kit_mat:
+	for m in [boden, halme, wasser, korn_mat] + schein_mat:
 		if m:
 			m.set_shader_parameter("inseln", inseln)
 			m.set_shader_parameter("inseln_n", inseln.size())
@@ -570,7 +570,7 @@ func nacht(k: float) -> void:
 	if boden: boden.set_shader_parameter("night", k)
 	if halme: halme.set_shader_parameter("night", k)
 	if korn_mat: korn_mat.set_shader_parameter("night", k)
-	for m in kit_mat: m.set_shader_parameter("night", k)
+	for m in schein_mat: m.set_shader_parameter("night", k)
 	for f in falter: (f["n"] as Node3D).visible = k < 0.5
 	if gluehwuermchen: gluehwuermchen.nacht = k
 	if teich: teich.nacht_k = k
@@ -857,6 +857,7 @@ func baue_lampen() -> void:
 			m.set_shader_parameter("inseln", inseln)
 			m.set_shader_parameter("inseln_n", inseln.size())
 	insel_liste = inseln
+	steg_schein()
 
 ## Bodenschein am Handy (Renderer mobile, shader/bodenschein.gdshaderinc): nur die Orte, die in nachtlicht.json „insel_handy“ stehen
 func insel_handy() -> Array:
@@ -866,19 +867,48 @@ func insel_hell(m: ShaderMaterial) -> void:
 	var a := insel_handy()
 	if a.is_empty(): return
 	m.set_shader_parameter("insel_hell", Vector3(a[0], a[1], a[2]))
+	var u: Array = nachtlicht()["insel_ufer"]
+	m.set_shader_parameter("insel_ufer", Vector2(u[0], u[1]))
 	m.set_shader_parameter("insel_kraft", float(nachtlicht()["insel_kraft"]))   # Halme sonst mit der Vorgabe 0,6 dunkler als der Boden
 
 func kit_schein() -> void:
 	if insel_handy().is_empty(): return
 	for g in kit_gras:
 		var m := g.material_override as ShaderMaterial
-		if kit_mat.has(m): continue
+		if schein_mat.has(m): continue
 		m.shader = GrasBausatz.mit_schein(m.shader)
-		m.set_shader_parameter("inseln", insel_liste)
-		m.set_shader_parameter("inseln_n", insel_liste.size())
-		m.set_shader_parameter("night", boden.get_shader_parameter("night") if boden else null)
-		insel_hell(m)
-		kit_mat.append(m)
+		schein_dazu(m)
+
+func schein_dazu(m: ShaderMaterial) -> void:
+	m.set_shader_parameter("inseln", insel_liste)
+	m.set_shader_parameter("inseln_n", insel_liste.size())
+	m.set_shader_parameter("night", boden.get_shader_parameter("night") if boden else null)
+	insel_hell(m)
+	schein_mat.append(m)
+
+## Die Brücke ist ein eigenes Netz: ihre Bretter blieben unter der Laterne dunkel, der Boden daneben hell (nachtlicht.json „insel_stoffe“)
+static var _steg: Shader
+func steg_schein() -> void:
+	if insel_handy().is_empty(): return
+	var stoffe: Dictionary = nachtlicht()["insel_stoffe"].get(karte.id, {})
+	for zs: String in zell_mat:
+		var hoch = stoffe.get(zs.get_slice("|", 1))
+		var m := zell_mat[zs] as ShaderMaterial
+		if hoch == null or m == null or m.shader != toon: continue
+		if _steg == null:
+			_steg = Shader.new()
+			_steg.code = toon.code.replace("void fragment() {", """#define ECKFARBE_DA
+#include "res://shader/bodenschein.gdshaderinc"
+uniform float insel_hoch = 0.0;
+void fragment() {""").replace("	EMISSION = eckfarbe(glow_col * glow);\n", """	EMISSION = eckfarbe(glow_col * glow);
+	if (night > 0.0 && wpos.y < insel_hoch && (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y > 0.8) {
+		float insel_k = insel_naehe(wpos.xz);
+		EMISSION += bodenschein(ALBEDO, insel_k, wpos.y) * insel_anteil(insel_k) / max(insel_hell.x, 0.001);
+	}
+""")
+		m.shader = _steg
+		m.set_shader_parameter("insel_hoch", float(hoch))
+		schein_dazu(m)
 
 ## Nachtlicht (Chef 15.12., 21:50 „102“): Zahlen aus daten/nachtlicht.json
 static var _nachtlicht := {}

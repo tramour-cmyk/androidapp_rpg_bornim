@@ -3,7 +3,7 @@ extends SceneTree
 # Zahlen daten/nachtlicht.json „insel_handy“): im Dorf bekommen Boden, Halme und das Gras des Kits denselben Schein, im Wald niemand.
 # Aufruf: im Ordner godot mit --headless --rendering-method mobile -s res://tests/bodenschein.gd; massgeblich ist die Zeile BODENSCHEIN.
 
-const WERTE := ["insel_hell", "insel_kraft", "inseln", "inseln_n", "night"]
+const WERTE := ["insel_hell", "insel_kraft", "insel_ufer", "inseln", "inseln_n", "night"]
 var fehler := 0
 
 func _initialize() -> void:
@@ -42,10 +42,16 @@ func _alles() -> void:
 
 	var g: Gebiet = await _gebiet(spiel, "village", Vector2i(13, 11))
 	_pruef("Dorf: Boden mit den Zahlen der Daten", g.boden.get_shader_parameter("insel_hell") == Vector3(soll[0], soll[1], soll[2]))
-	_pruef("Dorf: Gras des Kits hat den Schein", g.kit_gras.all(func(m): return g.kit_mat.has(m.material_override) and (m.material_override as ShaderMaterial).shader.code.contains("bodenschein(ALBEDO")),
-		"%d Netze, %d Stoffe" % [g.kit_gras.size(), g.kit_mat.size()])
+	_pruef("Dorf: Gras des Kits hat den Schein", g.kit_gras.all(func(m): return g.schein_mat.has(m.material_override) and (m.material_override as ShaderMaterial).shader.code.contains("bodenschein(ALBEDO")),
+		"%d Netze, %d Stoffe" % [g.kit_gras.size(), g.schein_mat.size()])
+	# Die Laterne der Brücke steht auf Brettern, nicht auf dem Boden: der Schein muss dort liegen, sonst bleiben sie dunkel
+	var stoffe: Dictionary = Gebiet.nachtlicht()["insel_stoffe"]["village"]
+	for n in stoffe:
+		var st: Array = g.zell_mat.keys().filter(func(z): return String(z).get_slice("|", 1) == n).map(func(z): return g.zell_mat[z])
+		_pruef("Dorf: Schein auf " + n, not st.is_empty() and st.all(func(m): return g.schein_mat.has(m) and m.shader.code.count("bodenschein(ALBEDO") == 1 and m.get_shader_parameter("insel_hoch") == float(stoffe[n])))
+	_pruef("Dorf: nur Gras und Bretter mit Schein", g.schein_mat.all(func(m): return g.kit_gras.any(func(k): return k.material_override == m) or g.zell_mat.values().has(m)))
 	g.insel_dazu(Vector4(1.0, 1.0, 2.0, 0.5))   # eine Lichtinsel später (Fackel der Schenke) muss überall ankommen
-	for m: ShaderMaterial in [g.halme, g.korn_mat] + g.kit_mat:
+	for m: ShaderMaterial in [g.halme, g.korn_mat] + g.schein_mat:
 		if m == null: continue
 		var ab := WERTE.filter(func(w): return m.get_shader_parameter(w) != g.boden.get_shader_parameter(w))
 		if not ab.is_empty(): _pruef("Dorf: Gras wie Boden", false, str(ab))
@@ -54,6 +60,6 @@ func _alles() -> void:
 
 	g = await _gebiet(spiel, "forest", Vector2i(12, 11))
 	_pruef("Wald: Boden wie bisher", g.boden.get_shader_parameter("insel_hell") == null)
-	_pruef("Wald: Gras des Kits wie bisher", g.kit_mat.is_empty() and g.kit_gras.all(func(m): return not (m.material_override as ShaderMaterial).shader.code.contains("bodenschein")))
+	_pruef("Wald: Gras des Kits wie bisher", g.schein_mat.is_empty() and g.kit_gras.all(func(m): return not (m.material_override as ShaderMaterial).shader.code.contains("bodenschein")))
 	print("BODENSCHEIN %s%s, %d Fehler" % ["gut" if fehler == 0 else "FEHLER", "" if kit else " ohne Paket", fehler])
 	quit(1 if fehler else 0)

@@ -82,7 +82,7 @@ void fragment() {
 	col *= rl;
 	ALBEDO = col;
 	if (night > 0.0) {
-		EMISSION = bodenschein(col, insel_naehe(wpos.xz));
+		EMISSION = bodenschein(col, insel_naehe(wpos.xz), wpos.y);
 	}
 	ROUGHNESS = 1.0; SPECULAR = 0.0; METALLIC = 0.0;
 }

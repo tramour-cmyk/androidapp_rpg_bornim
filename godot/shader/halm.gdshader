@@ -42,7 +42,7 @@ void fragment() {
 	float fuss = korn > 0.5 ? 0.3 + 0.7 * smoothstep(0.05, 0.8, 1.0 - UV.y) : 0.82 + 0.18 * (1.0 - UV.y);
 	ALBEDO = c.rgb * tint * fuss * mix(1.0, 0.45, night * korn);   // Runde 11 (Helfer: Korn nachts weiss wie Schnee)
 	if (night > 0.0) {
-		EMISSION = bodenschein(ALBEDO, insel_naehe(wpos.xz));
+		EMISSION = bodenschein(ALBEDO, insel_naehe(wpos.xz), 0.0);
 	}
 	float rl = rand_licht(wpos, INV_VIEW_MATRIX);   // 1022: Halme hinter dem Rand schimmerten hell im Dunkel (Bilder 17:59)
 	ALBEDO *= rl; EMISSION *= rl;

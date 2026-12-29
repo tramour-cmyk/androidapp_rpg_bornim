@@ -95,7 +95,7 @@ static func mit_schein(sh: Shader) -> Shader:
 			+ "\n\tinsel_k = night > 0.0 ? insel_naehe(VERTEX.xz) : 0.0;" + rest.substr(0, ende) + """
 	if (night > 0.0) {
 		float insel_a = insel_anteil(insel_k) * night;
-		EMISSION += bodenschein(ALBEDO, insel_k) * insel_anteil(insel_k) / max(insel_hell.x, 0.001);
+		EMISSION += bodenschein(ALBEDO, insel_k, 0.0) * insel_anteil(insel_k) / max(insel_hell.x, 0.001);
 		ALBEDO *= 1.0 - insel_a; BACKLIGHT *= 1.0 - insel_a;
 	}
 }
