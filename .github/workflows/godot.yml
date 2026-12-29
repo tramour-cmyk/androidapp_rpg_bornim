@@ -423,6 +423,10 @@ jobs:
           json.dump({"trachten": tr}, open(os.path.join(dst, "leute-kauf.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
           print("NPC_STUFE4 OK:", len(tr), "NPCs geladen (SHA256 geprueft)")
           PY
+            # 2074 (Runde alte Fehler, 29.12.): Garricks Brusthaut stach durch den Kittel; npc_haut.py nimmt am geladenen Modell die Dreiecke der Haut
+            # unter der Kleidung weg, nur fuer Personen mit leute.json kauf.haut_unter_kleid (sonst bleibt die Datei Byte fuer Byte)
+            bl/bin/python -I tools/blender348/v3/npc_haut.py $RUNNER_TEMP/leutekauf > npc_haut.log 2>&1 || { tail -20 npc_haut.log; exit 1; }
+            grep -E "^NPCHAUT" npc_haut.log | cut -c1-300 || true
           else
             LEUTE_KAUF=alle OUT=$RUNNER_TEMP/out ZIEL=$RUNNER_TEMP/leutekauf Q=~/cc0 timeout 2400 bl/bin/python -I tools/blender348/v3/held_klassen.py > leutekauf.log 2>&1 || { echo "LEUTE KAUF abgebrochen"; tail -40 leutekauf.log; python3 tools/godot/kauf_cache.py halb klassen "475 LEUTE KAUF abgebrochen"; }   # 1112: dann nicht ablegen
             grep -E "^LEUTE|^KOPFTEIL|^KOPFSITZ|^KOPFFREI|^WANGE|^FEHLT|^KAUFKLEID OK|^OHNE" leutekauf.log | cut -c1-300 || true
@@ -1381,6 +1385,7 @@ jobs:
           set -o pipefail; timeout 400 ~/godot/godot --headless --path . -s res://tests/spinne_494.gd 2>&1 | grep -E "Spinne|SPINNE|FEHLER|SCRIPT ERROR"   # 494 Riesenspinne, drei Häute
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/spinne_netz_334.gd 2>&1 | grep -E "^(FEHLER|Sprache|SPINNENETZ334)|SCRIPT ERROR"   # 334.7 Netz der Riesenspinne: Wurf, Weg, Kerbe, Sätze A–D
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/netz_fx_zustand.gd 2>&1 | grep -E "^(FEHLER|NETZ_FX_ZUSTAND)|SCRIPT ERROR"   # Spinnennetz-Effekt v3: 100 % matt, Entfaltung, Fesselung (held/Kerbe), Loesen (Zug/Sieg/Tod), Fehlschuss-Aufraeumen, Zielring-Abstand, Hoehlen-Daempfung
+          set -o pipefail; timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/netz_klang.gd 2>&1 | grep -E "^(FEHLER|NETZKLANG)|SCRIPT ERROR"   # 334.7 Klang, wenn das Netz haftet: einmal, beim Aufschlag
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/spinne_gift_334.gd 2>&1 | grep -E "^(FEHLER|SPINNE gegen|SPINNEGIFT334)|SCRIPT ERROR"   # 334.7 Biss der Riesenspinne vergiftet (Chef 28.12.)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/heilung_brechen.gd 2>&1 | grep -E "^(FEHLER|HEILUNGBRECHEN)|SCRIPT ERROR"   # Regel 19 auch für die angesagte Heilung (Grak, Schamane)
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/skelett_506.gd 2>&1 | grep -E "Skelett 506|SKELETT506|FEHLER|RUHE|SCRIPT ERROR"   # 506 Skelette: Regeln, drei Kits; 1006: RUHE (Stellen der Schleife)

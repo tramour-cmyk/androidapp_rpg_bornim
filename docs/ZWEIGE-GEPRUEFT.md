@@ -18,7 +18,7 @@ Regel für jede Aufräumrunde:
 | `claude/gemini-mass-stehen` | `06b1d3f521` | 25.12. | 29.12. | nicht übernehmen: Wegsuche ist auf `main` gleich gut gelöst; Rest (`im_rand`) steht im Gesamtprojektplan | technisch, kein Chefwort nötig (gemessen, Bello) |
 | `claude/gemini-speer-zweihand-armbrust` | `3bb7a79b75` | 27.12. | 29.12. | **offen**, wird zuerst abgearbeitet | Beleg im Bestand vom 29.12. |
 | `claude/gemini-zauber-vorwaermen-ladebild` | `2b48613dca` | 28.12. | 29.12. | **offen**, wird zuerst abgearbeitet | Beleg im Bestand vom 29.12. |
-| `claude/kassel-vorschlag-mana` | `35a6ab9e74` | 25.12. | 29.12. | **offen**, wird zuerst abgearbeitet | Beleg im Bestand vom 29.12. |
+| `claude/kassel-vorschlag-mana` | `35a6ab9e74` | 25.12. | 29.12. | **verworfen** (Chef 29.12., 👍 454514375 zu „Soll die Änderung wegbleiben?“): je 7000 Kämpfe ohne und mit Änderung, gegen Goblins schlechter, gegen Grak gleich; Nachbau `claude/bello-vorschlag-mana` `b3d08649e1` ebenso | keins nötig |
 | `claude/gemini-bogen-ruhe` | `2ba46dfa1f` | 25.12. | 29.12. | **offen**, wird zuerst abgearbeitet | Beleg im Bestand vom 29.12. |
 | `claude/gemini-ladebild-rand` | `4b7ed0c0e4` | 27.12. | 29.12. | **offen**, wird zuerst abgearbeitet | Beleg im Bestand vom 29.12. |
 | `claude/gemini-spinne-fix` | `5e9acc1513` | 27.12. | 29.12. | nicht mischen; Rest steht im Gesamtprojektplan | Beleg im Bestand vom 29.12. |
@@ -45,8 +45,8 @@ Regel für jede Aufräumrunde:
 | `claude/ulla-1973-waffenmodelle` | `cf9ce7d27d` | 26.11. | 29.12. | **offen**, wird zuerst abgearbeitet | Beleg im Bestand vom 29.12. |
 | `claude/technik-1270.7-texturen-laub` | `948e5d97d0` | 30.11. | 29.12. | nicht mischen; Rest steht im Gesamtprojektplan | Beleg im Bestand vom 29.12. |
 | `claude/jerry-709-1-film` | `d4a810daae` | 13.11. | 29.12. | nicht mischen; Rest steht im Gesamtprojektplan | Beleg im Bestand vom 29.12. |
-| `claude/figur-2074-flanke` | `95ea7b5c18` | 30.11. | 29.12. | **überholt**: Flanke am heutigen Stand glatt, behoben durch die Achselnaht (Build 320), am Bild geprüft | Beleg im Bestand vom 29.12. |
-| `claude/jerry-1032-treffer` | `e97b7f6fe3` | 12.11. | 29.12. | **offen**, am heutigen Stand klären | Beleg im Bestand vom 29.12. |
+| `claude/figur-2074-flanke` | `95ea7b5c18` | 30.11. | 29.12. | **überholt**: Flanke am heutigen Stand glatt, am Bild geprüft; behoben, weil Garricks Kleidung mit den neu gebauten Leuten ersetzt wurde (Chef 29.12., 19:48; am Code bestätigt: sein Modell kommt fertig aus dem Kaufrepo) | Beleg im Bestand vom 29.12. |
+| `claude/jerry-1032-treffer` | `e97b7f6fe3` | 12.11. | 29.12. | **überholt**: enthält nur eine Messung; das Taumeln trat in sechs Kämpfen, drei mit Söldner, nicht mehr auf | Beleg im Bestand vom 29.12. |
 | `claude/spike-1621-griff` | `560dc884bf` | 18.11. | 29.12. | nicht übernehmen | Beleg im Bestand vom 29.12. |
 | `claude/jerry-1043-sprung` | `f13fab397f` | 13.11. | 29.12. | nicht übernehmen | Beleg im Bestand vom 29.12. |
 | `claude/tom-861-umhang` | `69f81d519a` | 11.11. | 29.12. | nicht übernehmen | Beleg im Bestand vom 29.12. |
@@ -76,6 +76,6 @@ Regel für jede Aufräumrunde:
 | `claude/sokrates-t332-liste` | `03969e78fb` | 23.12. | 29.12. | überholt, spätere Fassung auf `main` oder reine Liste | technisch, am Code nachgesehen (Bello) |
 | `claude/bello-waffenzustand` | `33b9ec55d2` | 28.12. | 29.12. | überholt, spätere Fassung auf `main` oder reine Liste | technisch, am Code nachgesehen (Bello) |
 | `claude/gemini-dreh-2065-flucht` | `e02c41e557` | 26.12. | 29.12. | **offen**: Ausnahme im Test, gelockerte Tests nur mit Chefwort | noch keins |
-| `claude/stuttgart-fackel-flamme` | `66ecebfeab` | 29.12. | 29.12. | **offen**: Flamme der Fackel in der Hand bleibt vor hellem Stoff sichtbar; nicht auf `main`, Vorlage an den Chef nicht gefunden | noch keins |
+| `claude/stuttgart-fackel-flamme` | `66ecebfeab` | 29.12. | 29.12. | **verworfen** (29.12., Bello): neu eingebaut und gemessen, in Handygröße weder auf der Karte noch im Höhlenkampf noch im Ausrüstungsmenü ein deutlicher Unterschied | Bilder heute und neu angesehen, dem Chef gemeldet |
 
 Die große Zählung aller Zweige (Zwickau, 22.12.) liegt außerhalb des Repos in `C:\Bornim\ergebnisse\alte-zweige\zweige.md`: Zweige ohne eigene Commits oder mit Inhalt schon auf `main` brauchen keine Prüfung.
