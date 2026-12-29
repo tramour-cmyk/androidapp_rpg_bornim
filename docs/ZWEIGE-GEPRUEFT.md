@@ -18,7 +18,7 @@ Regel für jede Aufräumrunde:
 | `claude/gemini-mass-stehen` | `06b1d3f521` | 25.12. | 29.12. | nicht übernehmen: Wegsuche ist auf `main` gleich gut gelöst; Rest (`im_rand`) steht im Gesamtprojektplan | technisch, kein Chefwort nötig (gemessen, Bello) |
 | `claude/gemini-speer-zweihand-armbrust` | `3bb7a79b75` | 27.12. | 29.12. | **offen**, wird zuerst abgearbeitet | Beleg im Bestand vom 29.12. |
 | `claude/gemini-zauber-vorwaermen-ladebild` | `2b48613dca` | 28.12. | 29.12. | **offen**, wird zuerst abgearbeitet | Beleg im Bestand vom 29.12. |
-| `claude/kassel-vorschlag-mana` | `35a6ab9e74` | 25.12. | 29.12. | **offen**, wird zuerst abgearbeitet | Beleg im Bestand vom 29.12. |
+| `claude/kassel-vorschlag-mana` | `35a6ab9e74` | 25.12. | 29.12. | **verworfen** (Chef 29.12., 👍 454514375 zu „Soll die Änderung wegbleiben?“): je 7000 Kämpfe ohne und mit Änderung, gegen Goblins schlechter, gegen Grak gleich; Nachbau `claude/bello-vorschlag-mana` `b3d08649e1` ebenso | keins nötig |
 | `claude/gemini-bogen-ruhe` | `2ba46dfa1f` | 25.12. | 29.12. | **offen**, wird zuerst abgearbeitet | Beleg im Bestand vom 29.12. |
 | `claude/gemini-ladebild-rand` | `4b7ed0c0e4` | 27.12. | 29.12. | **offen**, wird zuerst abgearbeitet | Beleg im Bestand vom 29.12. |
 | `claude/gemini-spinne-fix` | `5e9acc1513` | 27.12. | 29.12. | nicht mischen; Rest steht im Gesamtprojektplan | Beleg im Bestand vom 29.12. |
