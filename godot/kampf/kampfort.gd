@@ -16,6 +16,7 @@ const Figur = preload("res://kampf/figur.gd")
 const Wucht = preload("res://regeln/trefferwucht.gd")
 const Zauber = preload("res://kampf/zauber.gd")
 const WurfmesserFx = preload("res://kampf/wurfmesser_fx.gd")
+const NetzFx = preload("res://kampf/netz_fx.gd")
 const Signatur = preload("res://kampf/signatur.gd")
 
 # FightCamera.kt
@@ -305,6 +306,8 @@ func schnell() -> void:
 	if mars.outcome != "ONGOING" or not mars.easy() or (busy and tor == ""):
 		return
 	tor = ""
+	if mars.kerbe:
+		NetzFx.loese_kerbe(self)
 	_run(func() -> void:
 		var r: Dictionary = mars.quick(_react)
 		schnell_verlust = r.get("lost", {})
@@ -2607,6 +2610,10 @@ func _run(block: Callable) -> void:
 func order(o: Array) -> void:
 	if busy or mars.outcome != "ONGOING":
 		return
+	if mars.kerbe and (o.is_empty() or not (String(o[0]) in ["drink", "swap", "draw"])):
+		var cur: Variant = mars.current()
+		if cur != null:
+			NetzFx.loese_kerbe(self, String(cur.id))
 	_run(func(): mars.act(o, _react))
 
 
@@ -2616,6 +2623,10 @@ func go_on() -> void:
 		return
 	if busy or mars.outcome != "ONGOING":
 		return
+	if mars.kerbe and mars.pilot_next() and not (mars.autopilot and mars.autopilot_blocked() != null):
+		var cur: Variant = mars.current()
+		if cur != null:
+			NetzFx.loese_kerbe(self, String(cur.id))
 	_run(func(): mars.proceed(_react))
 
 
@@ -2640,6 +2651,8 @@ func test_end(win: bool) -> void:
 ## 545: der Rest des laufenden Zugs ohne Bild: Worte fallen weg, Ringe gelten als gut (der Held fällt dabei nicht unnötig),
 ## am Ende („done“) wirkt der Knopf (_done)
 func _skip_beats() -> void:
+	if mars != null and mars.kerbe:
+		NetzFx.loese_kerbe(self)
 	beats_lock.lock()
 	var rest := beats.duplicate()
 	beats.clear()
@@ -2792,6 +2805,10 @@ func _play_say(e: Dictionary) -> void:
 	# halten den Kampf nur so lange an, wie ihr Bild dauert (F9: Rundenzeit nicht länger als heute), nicht SAY_MS
 	if ui != null and ui.kerbe != null:
 		ui.kerbe.meldung(vor_gl, e)
+	if mars != null and mars.kerbe and e.actor != null and e.text != "":
+		var af_st: Variant = mars.find(String(e.actor))
+		if af_st != null and e.text == mars.fmt(mars.ST_STUNNED, mars.lang, [af_st.name(mars.lang)]):
+			NetzFx.loese_kerbe(self, String(e.actor))
 	if e.text == "" and e.cue != null and String(e.cue).begins_with("KERBE_"):
 		shown = e
 		ui.refresh()
@@ -3000,10 +3017,16 @@ func _play_say(e: Dictionary) -> void:
 		ui.abwehr_ziel = _fern_abwehr(e, actor, target) if across else null     # Quakenbrück (10): am Schild oder an der Waffe, die abwehrt
 		var wm_deckung: Vector3 = ui.deckung_ziel
 		var wm_abwehr: Node3D = ui.abwehr_ziel
-		var step: float = ui.cast(fx, actor, target, _crit(e), _missed(e) or e.cue == "DUCKED", los)
-		if fx == "THROWING_KNIFE" and OS.get_environment("FX_AUS") == "":
-			_start_wurfmesser_fx(actor, target, e, step + los, wm_deckung, wm_abwehr, wm_einstich)
+		var step: float = 0.0
 		var arrives_ms: float = Zauber.arrives(fx)
+		if fx == "WEB" and OS.get_environment("FX_AUS") == "":
+			ui.abwehr_ziel = null
+			NetzFx.spawn_wurf(self, figures[actor], figures[target], _missed(e) or e.cue == "DUCKED", los, _crit(e), String(actor), String(target), bool(mars != null and mars.kerbe))
+			arrives_ms = NetzFx.arrives_ms()
+		else:
+			step = ui.cast(fx, actor, target, _crit(e), _missed(e) or e.cue == "DUCKED", los)
+			if fx == "THROWING_KNIFE" and OS.get_environment("FX_AUS") == "":
+				_start_wurfmesser_fx(actor, target, e, step + los, wm_deckung, wm_abwehr, wm_einstich)
 		if figures[actor].zauber_los_ms >= 0:
 			var zd: Dictionary = Figur.zauber_cast_daten(fx)
 			if not zd.is_empty():

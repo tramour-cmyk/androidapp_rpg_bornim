@@ -4,6 +4,7 @@ render_mode cull_disabled, specular_disabled;
 uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float glow = 0.0;
 uniform float fill = 0.0;          // Held: Mindesthelligkeit im Schatten
+uniform float lampen_grenze = 0.0;   // Höhle als Karte (hoehlenlicht.gd figur_grenze): bremst helle Flächen unter einer Lampe, kleiner = dunkler, 0 = aus
 uniform float sway = 0.0;          // Laub: im Wind wiegen
 uniform float cut_on = 0.0;        // Durchsicht (DESIGN-STIL „Karte und Räume“, 353a): Laub vor dem Helden weich ausblenden
 uniform vec3 cut_pos = vec3(0.0);  // Brust des Helden
@@ -265,6 +266,10 @@ void light() {
 	else b = ndl * smoothstep(0.0, 1.0, ATTENUATION) * mix(1.0, kette_lampe, v_kette + v_eisen);              // Lampen, Fackel: weicher Schein
 	if (LIGHT_IS_DIRECTIONAL) b = max(b, fill * (1.0 - v_hinten));   // 376.1: die Innenseite eines Kragens bleibt im Schatten
 	if (relief_tiefe > 0.0 && relief_schatten > 0.0) b *= 1.0 - relief_schatten * smoothstep(0.0, relief_kante, dot(v_glatt, LIGHT) - dot(NORMAL, LIGHT));
+	if (lampen_grenze > 0.0 && !LIGHT_IS_DIRECTIONAL) {   // helle Flächen gebremst, dunkle behalten ihr Licht; die Neigung zum Licht bleibt
+		vec3 h = ALBEDO * LIGHT_COLOR / PI * smoothstep(0.0, 1.0, ATTENUATION);
+		b /= 1.0 + max(h.r, max(h.g, h.b)) / lampen_grenze;
+	}
 	DIFFUSE_LIGHT += b * LIGHT_COLOR / PI;
 	if (v_eisen + v_kette > 0.0) {
 		float nh = clamp(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0, 1.0);

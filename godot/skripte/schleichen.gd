@@ -2,9 +2,10 @@ class_name Schleichen
 extends RefCounted
 # Schleichen auf der Gebietskarte (Chef 28.12.2026, 15:46: „Ja, beides, Schleichen und Wurfmesser vor der Veröffentlichung“; Plan
 # docs/STORY-K1-FERTIGKEITEN.md 1). Der Spieler schaltet um (spiel.gd schleichen_um), der Held geht geduckt und langsamer (held.gd).
-# Ein Gegner, der ihn sieht, horcht erst auf: er bleibt stehen, dreht sich hin, das Herz schlägt; hält der Held an oder weicht er
-# aus, beruhigt er sich wieder, sonst jagt er (herde.gd). Wer vorher angreift, beginnt den Kampf. Alle Zahlen in werte.json „welt“
-# „schleichen“, nichts steht im Spielstand.
+# Ein Gegner, der ihn sieht, horcht erst auf: er bleibt stehen, dreht sich hin, das Herz schlägt, über ihm steht ein weißes „!“. Verliert
+# er ihn aus der Sicht, beruhigt er sich wieder. Ist der Verdacht voll, hat er ihn entdeckt: das Zeichen wird rot, und nach horchen_ms
+# jagt er, wenn er ihn dann noch sieht; wer nie jagt, geht wieder seiner Wege (herde.gd). Wer vor der Entdeckung angreift, beginnt den
+# Kampf. Alle Zahlen in werte.json „welt“ „schleichen“, nichts steht im Spielstand.
 
 const FERTIGKEIT := "Schleichen"
 const KLIRRT := {"de": "Schwere Rüstung: darin kannst du nicht schleichen.", "en": "Heavy armor: you cannot sneak in it."}   # [870.14.ding.klirrt]
@@ -23,6 +24,10 @@ static func hindernis(hw: BrsHeld, z: Zustand) -> String:
 ## So auffällig ist sein Körper: Volk und Statur (Chef 16.12., 11:15: ein Halbling schleicht anders als ein Orkstämmiger)
 static func koerper(volk: String, statur: String) -> float:
 	return float(werte()["volk"].get(volk, 1.0)) * float(werte()["statur"].get(statur, 1.0))
+
+## Was der Held kann, samt Ausrüstung und mal dem Gewinn seines Volks je Punkt (volk_gewinn; wer dort fehlt, gewinnt voll)
+static func koennen(hw: BrsHeld) -> int:
+	return roundi((hw.fertigkeit(FERTIGKEIT) + hw.fertigkeit_bonus(FERTIGKEIT)) * float(werte()["volk_gewinn"].get(hw.volk, 1.0)))
 
 ## Im Dunkeln ohne eigenes Licht sieht ihn schlechter, wer keine Nachtsicht hat
 static func licht(art: String, dunkel: bool, leuchtet: bool) -> float:

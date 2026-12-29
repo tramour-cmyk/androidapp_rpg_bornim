@@ -14,6 +14,13 @@ func pruefe(ok: bool, was: String) -> void:
 
 func _initialize() -> void: _lauf.call_deferred()
 
+## Stehen die gebauten Modelle da? Ohne sie überspringen darf nur der Kerntest (tools/godot/logik.py setzt KERNTEST=1), sonst ein Fehler
+func gebaut(was: String) -> bool:
+	if ["forest", "deep_forest", "village"].all(func(k: String) -> bool: return FileAccess.file_exists("res://daten/" + Gebiet.datei(k) + ".bin")): return true
+	if OS.get_environment("KERNTEST") == "1": print("ohne gebaute Modelle: %s nicht geprüft" % was)
+	else: pruefe(false, "%s: die gebauten Modelle fehlen; überspringen darf nur der Kerntest (KERNTEST=1)" % was)
+	return false
+
 ## Gegner der Art [art] auf [t] mit Blick [blick], allein auf der Karte; der Held steht auf [held], ohne Bewegung
 func stelle(art: String, t: Vector2i, blick: Vector2i, held: Vector2i, begleiter := 0) -> Streuner:
 	for s in h.liste: h._raeume(s)
@@ -21,7 +28,8 @@ func stelle(art: String, t: Vector2i, blick: Vector2i, held: Vector2i, begleiter
 	Herde.bestand[spiel.karte.id] = []
 	angriffe.clear()
 	h.frieden_bis = 0
-	var d := {"art": art, "kachel": t, "heim": t, "blick": blick, "nr": 1, "begleiter": begleiter}
+	h.schonzeit = 1 << 30     # kein zufälliger Überfall im hohen Gras (herde.gd betreten)
+	var d := {"art": art, "kachel": t, "heim": t, "blick": blick, "nr": 1, "begleiter": begleiter, "aufmerksam": 1.0}     # einer wie im Mittel, sonst wäre jede Prüfung ein Wurf
 	Herde.bestand[spiel.karte.id].append(d)
 	var s: Streuner = h._zeige(d)
 	s.verweilen_bis = 1 << 40; s.geste_ab = 1 << 40     # er steht, wie er blickt
@@ -63,13 +71,15 @@ func _lauf() -> void:
 	await _taste()
 	await _ruecken()
 	_bemerken()
+	_aufmerksam()
+	_zeichen()
 	await _handeln()
 	_beginn()
 	_bosse()
 	_rudel()
 	await _leibwache()
 	await _enden()
-	_uebung()
+	pruefe(_uebung() == true, "Übung bis zum Ende geprüft")
 	_ungelernt()
 	print("SCHLEICHENKARTE %d Fehler" % fehler)
 	quit(1 if fehler else 0)
@@ -78,7 +88,8 @@ func _regel() -> void:
 	var w := Schleichen.werte()
 	var alt := 4.0
 	pruefe(Schleichen.reichweite(alt, 0, 10, true) < alt, "schon mit Startwert von vorn näher heran als aufrecht: %.2f" % Schleichen.reichweite(alt, 0, 10, true))
-	pruefe(Schleichen.reichweite(alt, 180, 10, true) <= 1.0, "von hinten bis auf das Nachbarfeld: %.2f" % Schleichen.reichweite(alt, 180, 10, true))
+	# Chef 29.12., 08:44 (Daumen 454514336): die Zahlen und diese angepasste Prüfung angenommen; vorher höchstens 1.0 (Nachbarfeld)
+	pruefe(absf(Schleichen.reichweite(alt, 180, 10, true) - 2.51) < 0.01, "von hinten so nah wie angenommen (2.51): %.2f" % Schleichen.reichweite(alt, 180, 10, true))
 	pruefe(Schleichen.reichweite(alt, 180, 10, true) < Schleichen.reichweite(alt, 90, 10, true) and Schleichen.reichweite(alt, 90, 10, true) < Schleichen.reichweite(alt, 0, 10, true), "hinten < Seite < vorn")
 	pruefe(Schleichen.reichweite(alt, 0, 60, true) < Schleichen.reichweite(alt, 0, 10, true) - 0.5, "die Fertigkeit kürzt spürbar")
 	pruefe(Schleichen.reichweite(alt, 0, 100, true) > 0.0, "auch der Meister ist nie unsichtbar")
@@ -214,6 +225,108 @@ func _bemerken() -> void:
 	for i in 10: h._horche(s, 0.05, spiel.held.position, true)
 	pruefe(s.verdacht == 0.8, "sein Begleiter sieht ihn noch: der Verdacht bleibt (%.2f)" % s.verdacht)
 
+## die Grundsicht ist geduckt für alle gleich, und jeder Gegner achtet verschieden scharf auf einen Schleichenden
+func _aufmerksam() -> void:
+	var hw: BrsHeld = spiel.held_werte()
+	var vert: Dictionary = hw.verteilt.duplicate()
+	var felder := int(BrsHeld.welt()["bemerken_felder"])
+	var auf_ := []
+	var ab := []
+	for g in [3, 12]:
+		hw.verteilt["gewandtheit"] = g
+		auf_.append(h.reichweite()); ab.append(h.reichweite(true))
+		pruefe(h.reichweite() - h.reichweite(true) == hw.bemerkt_aus() - felder, "Gewandtheit %d: aufrecht sehen sie ihn aus %d Feldern, wie ohne Schleichen" % [g, h.reichweite()])
+	pruefe(ab[0] == ab[1] and auf_[1] < auf_[0], "geduckt zählt die Gewandtheit nicht (%s), aufrecht schon (%s)" % [ab, auf_])
+	# der Gewandte, einen halben Schritt außer Sicht: auch der Schärfste sieht ihn geduckt nicht weiter als aufrecht
+	geuebt(0)
+	schleiche(true)
+	var t := Vector2i(15, 9)
+	var spanne: Array = Schleichen.werte()["aufmerksam"]
+	var s := stelle("goblin", t, Vector2i(0, 1), t)
+	s.aufmerksam = spanne[1]
+	spiel.held.richtung = Vector3(0, 0, 1)
+	h._horche(s, 0.05, s.position + Vector3(0, 0, (auf_[1] + 0.5) * Karte.TS), true)
+	pruefe(not s.stutzt, "geduckt sieht ihn keiner weiter als aufrecht (%d Felder)" % auf_[1])
+	hw.verteilt["gewandtheit"] = 3
+	# derselbe Platz hinter ihm: der Schärfste horcht auf, der Trägste nicht
+	var mitte := Schleichen.reichweite(felder, 180.0, Schleichen.koennen(hw), true) * Schleichen.koerper(hw.volk, String(spiel.zustand.aussehen.get("statur", "normal")))
+	var hoert := []
+	for x in spanne:
+		s = stelle("goblin", t, Vector2i(0, -1), t)
+		s.aufmerksam = x
+		spiel.held.richtung = Vector3(0, 0, 1)
+		h._horche(s, 0.05, s.position + Vector3(0, 0, mitte * Karte.TS), true)
+		hoert.append(s.stutzt)
+	pruefe(hoert == [false, true], "%.1f Felder hinter ihm horcht der Schärfste auf, der Trägste nicht: %s" % [mitte, hoert])
+	hw.verteilt = vert
+	# einmal gezogen, mit ihm gemerkt, und kein anderer Wurf verschiebt sich
+	var d: Dictionary = s.als_daten()
+	pruefe(Streuner.aus_daten(d, spiel.karte).aufmerksam == s.aufmerksam, "seine Aufmerksamkeit bleibt, wenn der Held die Karte verlässt")
+	var folge := []
+	for fest in [true, false]:
+		var e := d.duplicate()
+		if not fest: e.erase("aufmerksam")
+		h.zufall.seed = 5
+		var n: Streuner = h._zeige(e)
+		folge.append(h.zufall.state)
+		pruefe(n.aufmerksam >= spanne[0] and n.aufmerksam <= spanne[1] and e["aufmerksam"] == n.aufmerksam, "gezogen in der Spanne: %.2f" % n.aufmerksam)
+		h.liste.erase(n); h._raeume(n)
+	pruefe(folge[0] == folge[1], "der Wurf verschiebt keinen anderen")
+	geuebt(10)
+	schleiche(false)
+
+## Bilder (0,05 s) mit laufender Herde: [Zeichen je Bild: "" keins, "w" weiß, "r" rot; Herzschläge; Bild, in dem er zu jagen begann]
+func schau(s: Streuner, bilder: int, ende := Callable()) -> Array:
+	var z := []
+	var schlag := 0
+	var jagd := -1
+	for i in bilder:
+		var vor := s.herz_ab
+		h.schritt(0.05)
+		z.append("" if not s.ausruf.visible else ("r" if s.ausruf.modulate == Streuner.AUSRUF_ROT else "w"))
+		if s.herz_ab != vor: schlag += 1
+		if s.jagt and jagd < 0: jagd = i
+		if not angriffe.is_empty() or (ende.is_valid() and ende.call()): break
+	return [z, schlag, jagd]
+
+## Das Zeichen sagt die Wahrheit: rot, sobald er entdeckt ist, auch wenn die Jagd erst danach beginnt. Wer nicht jagt (Wanderer, oder der
+## Held ist ihm viel zu stark), hört nach dem Bemerken auf zu horchen und tut, was er ohne Schleichen täte
+func _zeichen() -> void:
+	geuebt(10)
+	h.aus = false
+	var t := Vector2i(15, 9)
+	var hw: BrsHeld = spiel.held_werte()
+	schleiche(true)
+	h.zufall.seed = 3
+	var s := stelle("goblin", t, Vector2i(0, 1), t + Vector2i(0, 2))
+	var a := schau(s, 60, func() -> bool: return s.jagt)
+	var voll: int = a[0].find("r")
+	pruefe(a[0][0] == "w" and voll > 0 and voll < a[2] and not a[0].slice(voll).has("w") and not a[0].has(""), "Jäger: erst weiß, rot ab der Entdeckung, vor der Jagd (Bild %d): %s" % [a[2], a[0]])
+	pruefe(a[2] >= 8, "die Jagd beginnt nicht früher als horchen_ms (Bild %d)" % a[2])
+	# Begegnung: Riesenratte; sie steht vor ihm, danach darf sie gehen
+	var stufe := hw.stufe
+	for fall in ["giant_rat", "goblin"]:
+		schleiche(true)
+		hw.stufe = int(spiel.karte.daten.get("stufe", 1)) + 5 if fall == "goblin" else stufe     # vor dem Starken hat der Goblin Angst
+		s = stelle(fall, t, Vector2i(0, 1), t + Vector2i(0, 2), 0)
+		a = schau(s, 60, func() -> bool: return s.verdacht >= 1.0)
+		pruefe(a[0][0] == "w" and a[1] == 1, "%s horcht auf wie die anderen: %s" % [fall, a])
+		pruefe(not h.erschlichen(s), "%s hat ihn bemerkt: Angreifen ist kein Anschleichen mehr" % fall)
+		s.blick = Vector2i(1, 0)     # nicht der Blick des Helden: von hinten begönne er auch aufrecht
+		pruefe(h.eroeffnung(s) == "NORMAL", "%s hat ihn bemerkt: der Held beginnt nicht" % fall)
+		s.blick = Vector2i(0, 1)
+		a = schau(s, 80, func() -> bool: return s.verdacht <= 0.0)     # danach dürfte er wieder aufhorchen
+		pruefe(not a[0].has("w") and not a[0].has("r") and a[1] == 0 and a[2] < 0, "%s: Zeichen weg, Herz still, keine Jagd: %s" % [fall, a])
+		pruefe(s.gang != null or s.kachel != t, "%s steht nicht länger gebannt (bei %s)" % [fall, s.kachel])
+		# außer Sicht vergisst sie, danach horcht sie von Neuem auf
+		spiel.held.setze(t + Vector2i(0, 7), "DOWN")
+		for i in 60: h._horche(s, 0.05, spiel.held.position, true)
+		pruefe(s.verdacht == 0.0 and h.erschlichen(s), "%s vergisst ihn außer Sicht (%.2f)" % [fall, s.verdacht])
+		s = stelle(fall, t, Vector2i(0, 1), t + Vector2i(0, 2), 0)
+		pruefe(schau(s, 1)[0] == ["w"], "%s horcht danach wieder auf" % fall)
+	hw.stufe = stufe
+	schleiche(false)
+
 func _beginn() -> void:
 	geuebt(10)
 	var t := Vector2i(15, 9)
@@ -270,6 +383,7 @@ func kopf() -> float:
 
 ## Die Schleichbewegungen ändern keine andere Haltung: weder im Kampf (HeldFigur.baue) noch auf der Karte, auch nicht nach dem Schleichen
 func _ruecken() -> void:
+	if not gebaut("Rumpf nach dem Schleichen"): return
 	var m := HeldFigur.baue({"herkunft": "Wanderer", "volk": "HUMAN", "aussehen": HeldFigur.vorgabe("Wanderer"), "ausruestung": {}}, [])
 	var ap := Gebiet.finde(m, "AnimationPlayer") as AnimationPlayer
 	var frisch := Gebiet.finde(m, "Skeleton3D") as Skeleton3D
@@ -309,6 +423,27 @@ func _handeln() -> void:
 	spiel._schleichen_takt()
 	pruefe(spiel.held.schleicht, "Anschlagbrett: er bleibt geduckt")
 	spiel._brett_wahl("")
+	# aus der Tasche gegessen: danach steht er wieder geduckt, auch wenn Losgehen es abbricht
+	for bricht_ab in [false, true]:
+		spiel.held.setze(t, "DOWN")
+		h.aus = true
+		for i in 60: await process_frame
+		var geduckt := kopf()
+		if spiel.held.iss() <= 0.0:
+			print("ohne Kaufmodelle: Essen beim Schleichen nicht geprüft")
+			break
+		var beim := 0.0
+		for i in 240:
+			await process_frame
+			beim = maxf(beim, kopf())
+			if bricht_ab and i == 30: spiel.held.richtung = Vector3(0, 0, -1)
+			if spiel.held.essen_bis < 0.0: break
+		spiel.held.richtung = Vector3.ZERO
+		for i in 90: await process_frame
+		pruefe(spiel.held.schleicht and spiel.held.essen_bis < 0.0 and absf(kopf() - geduckt) < 0.05, "nach dem Essen (abgebrochen %s) wieder geduckt: Kopf %.2f m, vorher %.2f m, beim Essen bis %.2f m" % [bricht_ab, kopf(), geduckt, beim])
+		print("ESSEN GEDUCKT Kopf vorher %.2f, beim Essen %.2f, danach %.2f m" % [geduckt, beim, kopf()])
+	await _tasche(t)
+	h.aus = false
 	# „Pfluecken“ (im Stehen gebückt) fehlt am Windows-Rechner; dort steht dafür das Stehen, auch darin kommt er nie so tief wie geduckt
 	var ap: AnimationPlayer = spiel.held.anim
 	if ap != null and ap.has_animation("Aufheben") and not ap.has_animation("Pfluecken"): ap.get_animation_library("").add_animation("Pfluecken", ap.get_animation("Stehen").duplicate())
@@ -360,6 +495,73 @@ func _handeln() -> void:
 	pruefe(not spiel.held.schleicht and kn.matt, "noch einmal tippen: aufrecht")
 	schleiche(false)
 
+## Höhe des Beckens über dem Boden (m)
+func becken() -> float:
+	var sk := Gebiet.finde(spiel.held.modell, "Skeleton3D") as Skeleton3D
+	return (sk.global_transform * sk.get_bone_global_pose(sk.find_bone("pelvis")).origin).y - spiel.held.global_position.y
+
+## Essen und Trinken aus der Tasche: geduckt steht er nicht auf, in beiden Schrittstellungen, auch wenn Losgehen es abbricht oder die Taste
+## währenddessen umschaltet; danach ist nichts übrig (Pose, Waffe, Bewegung). Aufrecht laufen dieselben Bewegungen wie ohne Schleichen
+const TASCHE_HOCH_M := 0.03     # so viel höher als im geduckten Stand kommt das Becken höchstens
+const TASCHE_RUCK_M := 0.03     # so weit rücken Kopf und Becken in einem Bild (1/30 s) höchstens; beim Umschalten höchstens so viel mehr als ohne Essen
+func _tasche(t: Vector2i) -> void:
+	var held: Held = spiel.held
+	if held.anim == null or held.feuerhaende == null or not held.anim.has_animation("Ruhe_Trinken"):
+		print("ohne Kaufmodelle: Trinken beim Schleichen nicht geprüft")
+		return
+	var sk := Gebiet.finde(held.modell, "Skeleton3D")
+	var sonst := {}     # Ruck je Bild, wenn die Taste ohne Essen umschaltet
+	for fall in ["an", "aus"]:
+		schleiche(fall == "aus")
+		for i in 60: await process_frame
+		var vor := [becken(), kopf()]
+		spiel.schleichen_um()
+		sonst[fall] = 0.0
+		for i in 60:
+			await process_frame
+			var jetzt := [becken(), kopf()]
+			sonst[fall] = maxf(sonst[fall], maxf(absf(jetzt[0] - vor[0]), absf(jetzt[1] - vor[1])))
+			vor = jetzt
+	for was in ["essen", "trinken"]:
+		var aufrecht: String = "Stehen" if was == "essen" else "Ruhe_Trinken"
+		for fall in ["geduckt", "rechts", "losgehen", "aus", "an", "aufrecht"]:
+			held.richtung = Vector3.ZERO
+			held.setze(t, "DOWN")
+			var duckt: bool = fall not in ["an", "aufrecht"]
+			schleiche(duckt)
+			if fall == "rechts": held.anim.play(Held.SCHLEICH_STAND[1])
+			for i in 60: await process_frame
+			var stand := held.anim.current_animation
+			var tief := becken()
+			var hoch := 0.0
+			var ruck := 0.0
+			var vor := [becken(), kopf()]
+			var namen := {}
+			if was == "essen": held.iss()
+			else: held.trinke("potion")
+			for i in 170:
+				await process_frame
+				var jetzt := [becken(), kopf()]
+				ruck = maxf(ruck, maxf(absf(jetzt[0] - vor[0]), absf(jetzt[1] - vor[1])))
+				vor = jetzt
+				if held.essen_bis >= 0.0 or held.trinken_bis >= 0.0:     # danach geht er vielleicht, im Gang steht das Becken höher
+					hoch = maxf(hoch, jetzt[0])
+					namen[String(held.anim.current_animation)] = true
+				if i == 40:
+					if fall == "losgehen": held.richtung = Vector3(0, 0, -1)
+					if fall == "aus" or fall == "an": spiel.schleichen_um()
+				if i == 60: held.richtung = Vector3.ZERO
+			var wer := "%s, %s" % [was, fall]
+			var leer: bool = held.essen_bis < 0.0 and held.trinken_bis < 0.0 and held.feuerhaende.pose == "" and held.feuerhaende.w <= 0.0 and held.trage_weg == null and held.feuerhaende.abgelegt.is_empty()
+			pruefe(leer and sk.get_children().all(func(k): return not (k is Tragen) or k.active), wer + ": danach ist die Hand leer und die Waffe zurück")
+			var am_ende: bool = fall not in ["aus", "aufrecht"]
+			pruefe(held.schleicht == am_ende and held.anim.current_animation in (Held.SCHLEICH_STAND if am_ende else ["Stehen"]), "%s: danach %s" % [wer, held.anim.current_animation])
+			pruefe(ruck < TASCHE_RUCK_M + float(sonst.get(fall, 0.0)), "%s: kein Ruck (%.3f m je Bild, ohne Essen umgeschaltet %.3f)" % [wer, ruck, sonst.get(fall, 0.0)])
+			if fall in ["geduckt", "rechts"]: pruefe(held.anim.current_animation == stand, "%s: derselbe Fuß bleibt vorn (%s)" % [wer, stand])
+			if fall in ["geduckt", "rechts", "losgehen"]: pruefe(hoch < tief + TASCHE_HOCH_M, "%s: er steht nicht auf: Becken %.2f m, geduckt %.2f m" % [wer, hoch, tief])
+			if fall == "aufrecht": pruefe(namen.keys() == [aufrecht], "%s: die Bewegung wie bisher %s" % [wer, namen.keys()])
+	schleiche(true)
+
 ## Begleiter eines Rudels (begleiter.gd): sie sehen mit; wer unbemerkt in einen hineinschleicht, beginnt den Kampf
 func _rudel() -> void:
 	geuebt(10)
@@ -368,7 +570,7 @@ func _rudel() -> void:
 	for sieht in [false, true]:
 		schleiche(true)
 		var s := stelle("goblin", t, Vector2i(0, -1), t + Vector2i(0, 3), 1)     # der Anführer sieht fort, drei Felder weit
-		wach(s.gefolge[0], mitte + Vector2(0, 1.6), 0.0 if sieht else PI)
+		wach(s.gefolge[0], mitte + Vector2(0, 1.0), 0.0 if sieht else PI)
 		h._horche(s, 0.05, spiel.held.position, true)
 		pruefe(s.stutzt == sieht, "der Anführer sieht fort, sein Begleiter %s: aufgehorcht %s" % ["her" if sieht else "auch", s.stutzt])
 	for an in [true, false]:
@@ -398,6 +600,7 @@ func _leibwache() -> void:
 	h.kampf.connect(func(m, e, w): angriffe.append([m, e, w]))
 	h.frieden_bis = 0
 	if h._zu.is_empty(): h._zu_neu()
+	if not gebaut("Grimmzahns Leibwache"): return     # ohne sein Modell steht er nicht auf der Karte (leute.gd alle)
 	pruefe(h.gaeste.size() == 1 and not h.gaeste[0].gefolge.is_empty(), "Grimmzahn hat seine Leibwache")
 	schleiche(true)
 	for b: Begleiter in h.gaeste[0].gefolge if h.gaeste.size() == 1 else []:
@@ -425,6 +628,7 @@ func _enden() -> void:
 	schleiche(true)
 	spiel.im_kampf = true; spiel._schleichen_takt(); spiel.im_kampf = false
 	pruefe(not spiel.held.schleicht, "Kampf beendet das Schleichen")
+	var zu_fuss := gebaut("zu Fuß in ein anderes Gebiet")     # ohne gebaute Karte führt der Weg in den Kampf statt ins Gebiet (spiel.gd _geh_hinaus)
 	# zu Fuß weiter: wo Gegner umgehen, kommt er geduckt an, im Dorf richtet er sich auf, die Taste ist dort grau
 	for e in [["forest", true], ["deep_forest", true], ["forest", true], ["village", false]]:
 		var ziel: String = e[0]
@@ -436,6 +640,10 @@ func _enden() -> void:
 				if a.has("ziel") and String(a["ziel"].get("karte", "")) == ziel: aus = a
 		pruefe(not aus.is_empty(), "Ausgang von %s nach %s" % [spiel.karte.id, ziel])
 		if aus.is_empty(): break
+		if not zu_fuss:
+			spiel.betrete(ziel, Vector2i(int(aus["ziel"]["x"]), int(aus["ziel"]["y"])), String(aus["ziel"]["blick"]))
+			while spiel.ui.spricht(): spiel.ui.weiter()
+			continue
 		await spiel.geh_hinaus(aus)
 		await process_frame
 		spiel._schleichen_takt()
@@ -450,20 +658,67 @@ func _enden() -> void:
 	pruefe(not spiel.held.schleicht, "wer angesprochen wird, sieht ihn aufrecht")
 	while spiel.ui.spricht(): spiel.ui.weiter()
 
-func _uebung() -> void:
+## Übung (Chef 28.12., 22:40): gelungen und bemerkt zählen sofort, jeder Gegner einmal; ein bloßes Aufhorchen zählt nicht
+func _uebung() -> bool:
+	var f := Schleichen.FERTIGKEIT
+	var w := Schleichen.werte()
+	var z: Zustand = spiel.zustand
+	var t := Vector2i(15, 9)
+	spiel.betrete("forest", Vector2i(16, 9), "DOWN")
+	h = spiel.herde
+	h.kampf.disconnect(spiel._kampf_auf_karte)
+	h.kampf.connect(func(m, e, wer): angriffe.append([m, e, wer]))
+	h.aus = false
+	var alt := [z.brs, z.fert, z.brs_stufe, spiel.werte]
+	var b := BrsHeld.neu("Mensch", "Wachsoldat")
+	b.ausstatten()
+	z.brs = b.als_daten(); z.fert = {}; z.brs_stufe = {}
+	spiel.werte = null
+	var stand := z.fertigkeiten_stand()
+	stand["werte"][f] = 10; stand["uebung"][f] = 0.0
+	var lauf := func() -> float: return float(stand["uebung"].get(f, 0.0)) + BrsFertigkeit.bedarf(10) * (int(stand["werte"][f]) - 10)
+	var je := func(s: Streuner) -> float: return BrsFertigkeit.faktor(Begleiter.gruppe(s.art).reduce(func(a, x): return maxi(a, Kampfuebung.stufe_von(x)), 0), z.stufe())
+	# aufhorchen: noch nichts
+	schleiche(true)
+	var s := stelle("goblin", t, Vector2i(0, 1), t + Vector2i(0, 2))
+	spiel.held.richtung = Vector3(0, 0, 1)     # er geht, sonst sieht ihn der Goblin dort nicht
+	h.schritt(0.05)
+	pruefe(s.stutzt and not s.jagt and lauf.call() == 0.0, "aufgehorcht: keine Übung")
+	# bemerkt: der Fehlschlag zählt ein wenig, einmal
+	for i in 200:
+		if s.jagt: break
+		h.schritt(0.05)
+	pruefe(s.jagt and is_equal_approx(lauf.call(), float(w["uebung_bemerkt"]) * je.call(s)), "bemerkt: Übung %.2f" % lauf.call())
+	var nach: float = lauf.call()
+	s.jagt = false; s.verdacht = 0.0
+	spiel.schleichen_geuebt(s, true)
+	pruefe(lauf.call() == nach and Herde.bestand[spiel.karte.id][0].get("geuebt", false), "derselbe Gegner zählt kein zweites Mal, auch nicht nach dem Verlassen der Karte")
+	# aufrecht bemerkt: kein Schleichen, keine Übung
+	schleiche(false)
+	s = stelle("goblin", t, Vector2i(0, 1), t + Vector2i(0, 2))
+	for i in 200:
+		if s.jagt: break
+		h.schritt(0.05)
+	pruefe(s.jagt and lauf.call() == nach, "aufrecht bemerkt: keine Übung")
+	# gelungen, an einem neuen Gegner
+	schleiche(true)
+	s = stelle("goblin", t, Vector2i(0, -1), t + Vector2i(0, 1))
+	spiel.schleichen_geuebt(s, true)
+	pruefe(is_equal_approx(lauf.call() - nach, float(w["uebung"]) * je.call(s)), "unbemerkt heran: Übung %.2f, vor dem Kampf" % (lauf.call() - nach))
+	z.fert_ev.clear()
+	# Bewährungsprobe: Siege, vor denen er sich angeschlichen hat; verloren zählt nicht
 	var u := Kampfuebung.new()
-	u.gegner_hoechst = 3
-	u.erschlichen = int(Schleichen.werte()["uebung"])
-	var s := BrsFertigkeit.neuer_stand({Schleichen.FERTIGKEIT: 10})
-	var vor := JSON.stringify(s)
-	u.gutschreiben("LOST", s, Brs.neuer_stand())
-	pruefe(JSON.stringify(s) == vor, "verloren: keine Übung")
-	for i in 40:
-		u.zaehler.clear()
-		u.gutschreiben("WON", s, Brs.neuer_stand())
-	pruefe(int(s["werte"][Schleichen.FERTIGKEIT]) > 10, "gelungenes Anschleichen übt: %s" % [s["werte"]])
+	u.gegner_hoechst = z.stufe(); u.erschlichen = true
+	stand["werte"][f] = BrsFertigkeit.decke(stand, f)
+	u.gutschreiben("LOST", stand, z.stufe_brs())
+	var probe := [int(stand["probe"].get(f, 0))]
+	u.gutschreiben("WON", stand, z.stufe_brs())
+	probe.append(int(stand["probe"].get(f, 0)))
+	pruefe(probe == [0, 1], "Bewährungsprobe: verloren, gewonnen %s" % [probe])
+	z.brs = alt[0]; z.fert = alt[1]; z.brs_stufe = alt[2]; spiel.werte = alt[3]
+	return true
 
-## Jeder Held kann schleichen und wird besser (Chef 28.12., 20:10): einer ohne die Fertigkeit schleicht sich an, siegt, lernt sie und steigt
+## Jeder Held kann schleichen und wird besser (Chef 28.12., 20:10): einer ohne die Fertigkeit schleicht sich an, lernt sie und steigt
 func _ungelernt() -> void:
 	var f := Schleichen.FERTIGKEIT
 	var z: Zustand = spiel.zustand
@@ -484,16 +739,20 @@ func _ungelernt() -> void:
 	for i in 12:
 		schleiche(true)
 		var s := stelle("goblin", t, Vector2i(0, -1), t + Vector2i(0, 3))
-		for n in 80:     # von hinten heran, so schnell wie geduckt
+		s.aufmerksam = Schleichen.werte()["aufmerksam"][0]     # der Trägste: bei ihm gelingt es auch Ungeübten
+		for n in 80:     # von hinten heran (richtung bleibt null, er zählt als stillhaltend: hier geht es um die Übung, nicht um die Quote)
 			if not angriffe.is_empty() or s.jagt: break
 			spiel.held.position.z -= spiel.karte.gehen * Karte.TS * float(Schleichen.werte()["tempo"]) * 0.05
 			spiel.held.kachel = spiel.karte.pos_kachel(spiel.held.position)
 			h.schritt(0.05)
+			var m: Streuner = spiel.monster_vorn()
+			if m != null and angriffe.is_empty(): h.greife_an(m)     # wie der Spieler: angreifen, sobald er vor ihm steht
 		var gelang: bool = angriffe.size() == 1 and angriffe[0][1] == "HERO_FIRST" and h.erschlichen(s)
 		if i == 0: pruefe(gelang, "ohne die Fertigkeit von hinten angeschlichen: %s" % [angriffe])
 		var u := Kampfuebung.new()
 		u.gegner_hoechst = z.stufe()
-		if gelang: u.erschlichen = int(Schleichen.werte()["uebung"])
+		u.erschlichen = gelang
+		if gelang: spiel.schleichen_geuebt(s, true)
 		notiz.append(spiel.fertigkeiten_nach_kampf(u, "WON"))
 		if i == 0: pruefe(stand["bekannt"].has(f) and BrsFertigkeit.sichtbar(stand).has(f) and spiel.held_werte().fertigkeit(f) >= 1, "nach dem ersten Sieg kennt er Schleichen, es steht im Heldenblatt: Wert %d" % spiel.held_werte().fertigkeit(f))
 	pruefe(spiel.held_werte().fertigkeit(f) >= 10, "weitere Siege heben es: Wert %d nach 12 Siegen, Notizen %s" % [spiel.held_werte().fertigkeit(f), notiz])

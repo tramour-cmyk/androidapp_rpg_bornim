@@ -76,6 +76,7 @@ var heimweg := false
 var ruhig_bis := 0
 var verdacht := 0.0               # schleichen.gd: 0 ahnt nichts, 1 hat den schleichenden Helden bemerkt
 var stutzt := false               # sieht ihn gerade
+var weiss_es := false             # hat ihn bemerkt und jagt nicht (herde.gd _horche), bis er ihn vergessen hat
 var herz_ab := 0
 
 var figur: Node3D
@@ -96,6 +97,8 @@ var sitzt := false                # Wölfe setzen sich beim langen Verweilen (Ho
 
 # Rudel auf der Karte (begleiter.gd, regeln/rudel.json): Begleiter wie in der Kampfgruppe, -1: keine gezeigt, der Kampf würfelt selbst
 var begleiter := -1
+var aufmerksam := 1.0   # so scharf achtet dieser auf einen Schleichenden (Faktor auf seine Sicht, herde.gd _zeige)
+var geuebt := false     # Schleichen hat an diesem schon geübt (spiel.gd schleichen_geuebt); wer neu erscheint, zählt wieder
 var gefolge: Array[Begleiter] = []
 var spur: Array[Vector2] = []     # wo er ging (m), für das Einreihen an Engstellen
 var pfad: Array[Vector2] = []     # wohin er noch geht (m), ab hier: die Begleiter bleiben aus diesem Weg
@@ -122,13 +125,15 @@ func temper() -> String:
 	return "WANDERER"
 
 func als_daten() -> Dictionary:
-	return {"art": art, "kachel": kachel, "heim": heim, "blick": blick, "nr": nr, "jagt": jagt, "heimweg": heimweg, "ruhig_bis": ruhig_bis, "begleiter": begleiter}
+	return {"art": art, "kachel": kachel, "heim": heim, "blick": blick, "nr": nr, "jagt": jagt, "heimweg": heimweg, "ruhig_bis": ruhig_bis, "begleiter": begleiter, "geuebt": geuebt, "aufmerksam": aufmerksam}
 
 static func aus_daten(d: Dictionary, k: Karte) -> Streuner:
 	var s := Streuner.new()
 	s.art = String(d["art"]); s.kachel = d["kachel"]; s.heim = d["heim"]; s.von = s.kachel; s.blick = d["blick"]; s.nr = int(d["nr"])
 	s.jagt = bool(d.get("jagt", false)); s.heimweg = bool(d.get("heimweg", false)); s.ruhig_bis = int(d.get("ruhig_bis", 0))
 	s.begleiter = int(d.get("begleiter", -1))
+	s.geuebt = bool(d.get("geuebt", false))
+	s.aufmerksam = float(d.get("aufmerksam", 1.0))
 	s.karte = k
 	return s
 
@@ -190,6 +195,7 @@ func _baue() -> void:
 	add_child(figur)
 	figur.setup(f, figur.kampfort)
 	figur.rotation.y = 0.0     # die Figur blickt nach +z; gedreht wird dieser Knoten
+	if String(karte.daten.get("art", "")) == "CAVE": Hoehlenlicht.figur_grenze(figur)
 	figur.set_process(true)
 
 # Kampfort-Ersatz fuer figur.gd ausserhalb des Kampfs: Groesse wie im Kampf, kein Zittern
@@ -254,13 +260,14 @@ func gang_takt(jetzt: int, frei: Callable) -> void:
 		bewegt_ms = jetzt - schritt_ms - 1
 		gang = null
 
-## Schleichen: das Zeichen „!“, blass und mit dem Verdacht kräftiger; rot erst, wenn er ihn jagt (alarm_bis)
+## Schleichen: das Zeichen „!“, blass und mit dem Verdacht kräftiger; rot, sobald er ihn entdeckt hat (die Jagd beginnt etwas später), und zu
+## Beginn der Jagd (alarm_bis)
 func zeige_verdacht(jetzt: int) -> void:
-	if jetzt < alarm_bis or not stutzt:
+	if stutzt: ausruf.visible = true
+	if jetzt < alarm_bis or not stutzt or verdacht >= 1.0:
 		ausruf.modulate = AUSRUF_ROT
 		ausruf.outline_modulate.a = 1.0
 		return
-	ausruf.visible = true
 	ausruf.modulate = Color(Stil.TEXT, lerpf(float(Schleichen.werte()["zeichen_blass"]), 1.0, verdacht))
 	ausruf.outline_modulate.a = ausruf.modulate.a
 
