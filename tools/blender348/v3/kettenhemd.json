@@ -515,6 +515,62 @@
     "z_aus": "netz"
    },
    "raender": 3
+  },
+  "HALFLING_WACHE_W": {
+   "uv_fleck": [
+    0.1134,
+    0.1369,
+    0.1799,
+    0.2033
+   ],
+   "uv_fleck_dunkel": 0.14,
+   "hose_farbe": [
+    0.2043,
+    0.201,
+    0.2329
+   ],
+   "farbe_abstand": 0.02,
+   "uv_unten_z": 0.08,
+   "kappe_oben_z": 0.496,
+   "abstand_m": [
+    0.0045,
+    0.0025
+   ],
+   "abstand_z": [
+    0.338,
+    0.458
+   ],
+   "achse": [
+    0.0865,
+    0.031
+   ],
+   "achse_ab_z": 0.408,
+   "innen_z": 0.428,
+   "innen_x": 0.038,
+   "innen_weich": [
+    0.002,
+    0.028
+   ],
+   "schritt_z": [
+    0.388,
+    0.498
+   ],
+   "knie_z": 0.385,
+   "stiefel_m": 0.07,
+   "wade": [
+    0.0865,
+    0.0215
+   ],
+   "glatt": {
+    "runden": 3,
+    "anteil": 0.45,
+    "z": [
+     0.328,
+     0.496
+    ],
+    "z_aus": "netz"
+   },
+   "raender": 3
   }
  }
 }
