@@ -224,13 +224,13 @@ def _build_hoehlengrund(tex_dir, n=512):
 
     # Multi-scale limestone grit + rocky grain (inspired by hoehle.py:890-905)
     g = 0.42 * rausch(9) + 0.30 * rausch(32) + 0.28 * rausch(112)
-    # Organic broken limestone fracture network (dark recessed crevices, sparse & varied — NO closed giraffe net!)
-    cells = 4
+    # Organic broken limestone fracture network (sparse, large-scale rock veins — NO closed paving grid!)
+    cells = 3
     prng = np.random.default_rng(4377)
-    pts = 0.14 + 0.72 * prng.random((cells, cells, 2)).astype(np.float32)
+    pts = 0.10 + 0.80 * prng.random((cells, cells, 2)).astype(np.float32)
     yy, xx = np.mgrid[0:n, 0:n].astype(np.float32) * cells / n
-    wx = (rausch(7, 1.5) - 0.5) * 0.62 + (rausch(21, 1.0) - 0.5) * 0.22
-    wy = (rausch(7, 1.5) - 0.5) * 0.62 + (rausch(21, 1.0) - 0.5) * 0.22
+    wx = (rausch(7, 1.5) - 0.5) * 0.72 + (rausch(21, 1.0) - 0.5) * 0.25
+    wy = (rausch(7, 1.5) - 0.5) * 0.72 + (rausch(21, 1.0) - 0.5) * 0.25
     xxw, yyw = xx + wx, yy + wy
     cx, cy = np.floor(xxw).astype(np.int32), np.floor(yyw).astype(np.int32)
     d1 = np.full((n, n), 9.0, np.float32)
@@ -249,18 +249,15 @@ def _build_hoehlengrund(tex_dir, n=512):
             idc = np.where(m1, idn, idc)
             d1 = np.where(m1, d, d1)
     edge = d2 - d1
-    # Fade fissures organically so they break up naturally instead of forming a closed tile grid
-    crack_mask = ss_np(0.32, 0.68, rausch(5, 2.0)) * (0.45 + 0.55 * ss_np(0.25, 0.70, rausch(11, 1.2)))
-    crack = ss_np(0.055, 0.008, edge) * crack_mask
-    # Subtle worn slightly brighter bevel edge alongside major dark fissures
-    lip = ss_np(0.028, 0.085, edge) * (1.0 - ss_np(0.095, 0.22, edge)) * 0.14 * crack_mask
-    stone_vals = prng.uniform(0.86, 1.12, cells * cells).astype(np.float32)
+    # Fade fissures heavily so they appear only in occasional bedrock patches, never like garden paving
+    crack_mask = ss_np(0.46, 0.80, rausch(5, 2.0)) * (0.35 + 0.65 * ss_np(0.32, 0.75, rausch(11, 1.2)))
+    crack = ss_np(0.042, 0.006, edge) * crack_mask
+    lip = ss_np(0.024, 0.075, edge) * (1.0 - ss_np(0.085, 0.19, edge)) * 0.11 * crack_mask
+    stone_vals = prng.uniform(0.90, 1.08, cells * cells).astype(np.float32)
     stone_tint = stone_vals[idc]
     splitt = ss_np(0.68, 0.88, rausch(168)) * 0.24 - ss_np(0.66, 0.86, rausch(196)) * 0.22
-    grit = (rausch(256) - 0.5) * 0.12
-    # Sharp primary Voronoi rock-plate fractures only (no wavy hair-like lines!)
-    v = (0.98 + 0.46 * (g - 0.5) + splitt + grit + lip) * stone_tint * (1.0 - 0.64 * crack)
-    # Slightly warmer earthy cave stone tone matching hoehle.py:905 (zero washed-out daylight!)
+    grit = (rausch(256) - 0.5) * 0.14
+    v = (0.98 + 0.48 * (g - 0.5) + splitt + grit + lip) * stone_tint * (1.0 - 0.50 * crack)
     rgb = np.stack([v * 0.46, v * 0.40, v * 0.34], axis=-1).clip(0.0, 1.0)
     _save_rgb(tex_dir, "hoehlengrund", rgb)
 
@@ -680,33 +677,76 @@ def add_faceted_rock(buf, center, rx, ry, rz, seed=0, rot_z=0.0, sub=2, flat_bot
     buf.add_bmesh(bm, col_fn, mat="feldstein", tag=tag, smooth=False, alpha=alpha)
 
 
-def add_flagstone_plate(buf, a, b, rx, ry, height_above, sink_depth, rot_z=0.0, tilt_a=0.0, tilt_b=0.0, seed=0, col_fn=None, rim_col_fn=None, alpha=0.0, tag="platte", segs=8):
-    """Crisp organic beveled flat-topped stone flagstone sunk into the floor.
-    - Side & chamfer faces are strictly flat-shaded (smooth=False) so grazing fire/torch light
-      catches unmistakable stone edges, fissures & reliefs!
-    - Uses 'feldstein' with alpha=0.0 (kleine Stuecke scale in hoehlenlicht.gd!).
+SAFE_A = 5.20
+SAFE_B = 3.55
+SAFE_Z_MAX = 0.011     # Strictly <= 11 mm -> >= 9 mm clear below RING_HOCH (20 mm) & Bodenschatten (20 mm), 11 mm below white ring (22 mm)!
+
+
+def _clamp_safe_pt(p):
+    # Clamp combat lane & back-row party zone (Hilde actually stands at a=-5.10, b=+0.35 -> 0.75m ring reaches -5.85!)
+    # so NO triangle can ever interpolate above SAFE_Z_MAX (11 mm).
+    in_main = (abs(p.x) <= SAFE_A + 0.15 and abs(p.y) <= SAFE_B + 0.15)
+    in_back = (-6.30 <= p.x <= -4.20 and abs(p.y) <= 2.45)
+    if in_main or in_back:
+        p.z = min(SAFE_Z_MAX, p.z)
+    return p
+
+
+def _clip_poly_halfplane(poly, nx, ny, d):
+    """Clip 2D polygon to half-plane nx*x + ny*y <= d (Sutherland-Hodgman)."""
+    if not poly:
+        return []
+    out = []
+    n = len(poly)
+    for i in range(n):
+        ax, ay = poly[i]
+        bx, by = poly[(i + 1) % n]
+        da = nx * ax + ny * ay - d
+        db = nx * bx + ny * by - d
+        ina = da <= 0.0
+        inb = db <= 0.0
+        if ina and inb:
+            out.append((bx, by))
+        elif ina and not inb:
+            t = da / (da - db) if abs(da - db) > 1e-9 else 0.0
+            out.append((ax + (bx - ax) * t, ay + (by - ay) * t))
+        elif not ina and inb:
+            t = da / (da - db) if abs(da - db) > 1e-9 else 0.0
+            out.append((ax + (bx - ax) * t, ay + (by - ay) * t))
+            out.append((bx, by))
+    return out
+
+
+def _build_plate_from_poly2d(buf, a, b, poly2d, height_above, sink_depth, rot_z=0.0, tilt_a=0.0, tilt_b=0.0,
+                             seed=0, col_fn=None, rim_col_fn=None, alpha=0.0, tag="platte",
+                             bevel_ratio=0.86, base_skirt=1.10, is_crack_edge=None):
+    """Extrude an arbitrary 2D convex-ish polygon (local x,y around a,b) into a beveled stone slab.
+    All vertices overlapping the extended ring safezone (SAFE_A x SAFE_B) are hard-capped <= SAFE_Z_MAX (11 mm).
     """
-    rl = random.Random(seed * 71 + 19)
+    if len(poly2d) < 3:
+        return
+    rl = random.Random(seed * 73 + 17)
     base_z = boden_z(a, b)
     R = Matrix.Rotation(rot_z, 3, "Z") @ Matrix.Rotation(tilt_a, 3, "Y") @ Matrix.Rotation(tilt_b, 3, "X")
-    # Strictly keep exposed combat-lane plate tops <= +0.014 m so selection rings & Bodenschatten (y=0.020 m) NEVER clip!
-    in_lane = (abs(a) < 4.15 and abs(b) < 2.65)
-    h_top = min(0.020, height_above) if in_lane else height_above
+    in_lane = (abs(a) < SAFE_A and abs(b) < SAFE_B)
+    h_top = min(SAFE_Z_MAX + 0.002, height_above) if in_lane else height_above
     c_pos = fight(a, b, base_z)
+    cx = sum(p[0] for p in poly2d) / len(poly2d)
+    cy = sum(p[1] for p in poly2d) / len(poly2d)
     ring_bot, ring_mid, ring_top = [], [], []
-    for k in range(segs):
-        ang = 2.0 * math.pi * k / segs + rl.uniform(-0.24, 0.24)
-        crag = rl.uniform(0.70, 1.24)
-        lx = math.cos(ang) * rx * crag
-        ly = math.sin(ang) * ry * crag
-        dz = rl.uniform(-0.004, 0.003) if in_lane else rl.uniform(-0.009, 0.009)
-        p_bot = c_pos + R @ Vector((lx * 1.12, ly * 1.12, -sink_depth))
-        p_mid = c_pos + R @ Vector((lx * 1.00, ly * 1.00, h_top * 0.42 + dz))
-        p_top = c_pos + R @ Vector((lx * 0.85, ly * 0.85, h_top + dz))
-        if abs(p_mid.x) < 4.35 and abs(p_mid.y) < 2.85:
-            p_mid.z = min(0.011, p_mid.z)
-        if abs(p_top.x) < 4.35 and abs(p_top.y) < 2.85:
-            p_top.z = min(0.014, p_top.z)
+    segs = len(poly2d)
+    for k, (lx, ly) in enumerate(poly2d):
+        dx_c, dy_c = lx - cx, ly - cy
+        cracked = bool(is_crack_edge and is_crack_edge[k])
+        br = 0.93 if cracked else bevel_ratio
+        dz = rl.uniform(-0.003, 0.002) if in_lane else rl.uniform(-0.008, 0.008)
+        p_bot = c_pos + R @ Vector((cx + dx_c * (1.03 if cracked else base_skirt), cy + dy_c * (1.03 if cracked else base_skirt), -sink_depth))
+        p_mid = c_pos + R @ Vector((cx + dx_c * (0.98 if cracked else 1.00), cy + dy_c * (0.98 if cracked else 1.00), h_top * 0.45 + dz))
+        p_top = c_pos + R @ Vector((cx + dx_c * br, cy + dy_c * br, h_top + dz))
+        _clamp_safe_pt(p_mid)
+        _clamp_safe_pt(p_top)
+        if abs(p_bot.x) <= SAFE_A + 0.15 and abs(p_bot.y) <= SAFE_B + 0.15:
+            p_bot.z = min(SAFE_Z_MAX - 0.015, p_bot.z)
         ring_bot.append(p_bot)
         ring_mid.append(p_mid)
         ring_top.append(p_top)
@@ -715,12 +755,137 @@ def add_flagstone_plate(buf, a, b, rx, ry, height_above, sink_depth, rot_z=0.0, 
         kn = (k + 1) % segs
         buf.add_face([ring_bot[k], ring_bot[kn], ring_mid[kn], ring_mid[k]], side_cfn, smooth=False, alpha=alpha, mat="feldstein", tag=tag)
         buf.add_face([ring_mid[k], ring_mid[kn], ring_top[kn], ring_top[k]], side_cfn, smooth=False, alpha=alpha, mat="feldstein", tag=tag)
-    top_c = c_pos + R @ Vector((0, 0, h_top + (0.002 if in_lane else 0.005)))
-    if abs(top_c.x) < 4.35 and abs(top_c.y) < 2.85:
-        top_c.z = min(0.014, top_c.z)
+    top_c = c_pos + R @ Vector((cx, cy, h_top + (0.001 if in_lane else 0.004)))
+    _clamp_safe_pt(top_c)
     for k in range(segs):
         kn = (k + 1) % segs
         buf.add_face([ring_top[k], ring_top[kn], top_c], col_fn, smooth=False, alpha=alpha, mat="feldstein", tag=tag)
+
+
+def add_flagstone_plate(buf, a, b, rx, ry, height_above, sink_depth, rot_z=0.0, tilt_a=0.0, tilt_b=0.0, seed=0,
+                        col_fn=None, rim_col_fn=None, alpha=0.0, tag="platte", segs=8, bevel_ratio=0.86, base_skirt=1.10):
+    """Crisp organic beveled flat-topped stone flagstone sunk into the floor.
+    - Uses 'feldstein' with alpha=0.0 (kleine Stuecke scale in hoehlenlicht.gd!).
+    - Hard-clamped <= SAFE_Z_MAX (11 mm) inside extended ring/shadow safezone.
+    """
+    rl = random.Random(seed * 71 + 19)
+    poly = []
+    for k in range(segs):
+        ang = 2.0 * math.pi * k / segs + rl.uniform(-0.26, 0.26)
+        crag = rl.uniform(0.62, 1.32)
+        poly.append((math.cos(ang) * rx * crag, math.sin(ang) * ry * crag))
+    _build_plate_from_poly2d(buf, a, b, poly, height_above, sink_depth, rot_z, tilt_a, tilt_b, seed,
+                             col_fn, rim_col_fn, alpha, tag, bevel_ratio, base_skirt)
+
+
+def _jagged_crack_subdivide(pp, cuts, seed):
+    """Subdivide straight clipped fracture edges into organic multi-segment jagged limestone breaks.
+    Displacement depends ONLY on position along the cut line (deterministic hash), so opposing
+    halves share matching jagged rock profiles without looking saw-cut!
+    """
+    out = []
+    n = len(pp)
+    for i in range(n):
+        p0 = pp[i]
+        p1 = pp[(i + 1) % n]
+        out.append(p0)
+        mx, my = 0.5 * (p0[0] + p1[0]), 0.5 * (p0[1] + p1[1])
+        elen = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
+        if elen < 0.22:
+            continue
+        hit_cut = None
+        for nx_c, ny_c, d_c, gap_c in cuts:
+            if abs(nx_c * p0[0] + ny_c * p0[1] - d_c) < gap_c * 2.2 and abs(nx_c * p1[0] + ny_c * p1[1] - d_c) < gap_c * 2.2:
+                hit_cut = (nx_c, ny_c)
+                break
+        if hit_cut is None:
+            continue
+        nx_c, ny_c = hit_cut
+        tx_c, ty_c = -ny_c, nx_c
+        steps = max(2, min(5, int(elen / 0.24)))
+        for s in range(1, steps):
+            t = s / float(steps)
+            bx = p0[0] + (p1[0] - p0[0]) * t
+            by = p0[1] + (p1[1] - p0[1]) * t
+            proj_t = bx * tx_c + by * ty_c
+            # Deterministic jagged offset shared by BOTH sides of the crack (no saw-blade straight line!)
+            j = (
+                0.042 * math.sin(proj_t * 6.8 + seed * 1.7)
+                + 0.024 * math.cos(proj_t * 15.3 - seed * 2.9)
+            )
+            out.append((bx + nx_c * j, by + ny_c * j))
+    return out
+
+
+def add_cracked_slab(buf, a, b, rx, ry, height_above, sink_depth, rot_z=0.0, split_ang=0.4,
+                     pieces=2, gap=0.055, seed=0, col_fn=None, rim_col_fn=None, crack_rim_fn=None,
+                     alpha=0.0, tag="platte", segs=11, bevel_ratio=0.84):
+    """Large irregular cave limestone slab shattered into 2 or 3 interlocking fractured pieces!
+    Uses deterministic jagged multi-segment fracture lines (NOT saw-cut straight lines!),
+    slight relative tilts, variable fissure gaps and rock splinters along the breaks.
+    """
+    rl = random.Random(seed * 89 + 31)
+    poly = []
+    for k in range(segs):
+        ang = 2.0 * math.pi * k / segs + rl.uniform(-0.18, 0.18)
+        crag = rl.uniform(0.70, 1.24)
+        poly.append((math.cos(ang) * rx * crag, math.sin(ang) * ry * crag))
+
+    nx, ny = math.cos(split_ang), math.sin(split_ang)
+    d0 = rl.uniform(-0.16, 0.16) * min(rx, ry)
+    p_a = _clip_poly_halfplane(poly, nx, ny, d0 - gap * 0.42)
+    p_b = _clip_poly_halfplane(poly, -nx, -ny, -d0 - gap * 0.58)
+    cuts = [(nx, ny, d0, gap)]
+    parts = [(p_a, -nx * gap * 0.25, -ny * gap * 0.25, 0.0), (p_b, nx * gap * 0.25, ny * gap * 0.25, 0.002)]
+
+    if pieces >= 3 and len(p_b) >= 4:
+        ang2 = split_ang + rl.uniform(1.15, 1.95)
+        n2x, n2y = math.cos(ang2), math.sin(ang2)
+        cxb = sum(p[0] for p in p_b) / len(p_b)
+        cyb = sum(p[1] for p in p_b) / len(p_b)
+        d2 = n2x * cxb + n2y * cyb + rl.uniform(-0.10, 0.10) * min(rx, ry)
+        gap2 = gap * rl.uniform(0.62, 1.28)
+        p_b1 = _clip_poly_halfplane(p_b, n2x, n2y, d2 - gap2 * 0.45)
+        p_b2 = _clip_poly_halfplane(p_b, -n2x, -n2y, -d2 - gap2 * 0.55)
+        if len(p_b1) >= 3 and len(p_b2) >= 3:
+            cuts.append((n2x, n2y, d2, gap2))
+            parts = [
+                (p_a, -nx * gap * 0.22, -ny * gap * 0.22, 0.000),
+                (p_b1, nx * gap * 0.18 - n2x * gap2 * 0.22, ny * gap * 0.18 - n2y * gap2 * 0.22, 0.0025),
+                (p_b2, nx * gap * 0.22 + n2x * gap2 * 0.30, ny * gap * 0.22 + n2y * gap2 * 0.30, -0.0015),
+            ]
+
+    R = Matrix.Rotation(rot_z, 3, "Z")
+    for pi, (pp, ox, oy, dh) in enumerate(parts):
+        if len(pp) < 3:
+            continue
+        jag_pp = _jagged_crack_subdivide(pp, cuts, seed)
+        shifted = [(vx + ox, vy + oy) for vx, vy in jag_pp]
+        ta = rl.uniform(-0.006, 0.006)
+        tb = rl.uniform(-0.006, 0.006)
+        cr_flags = [any(abs(nx_c * vx + ny_c * vy - d_c) < gap_c * 2.4 for nx_c, ny_c, d_c, gap_c in cuts) for vx, vy in jag_pp]
+        _build_plate_from_poly2d(
+            buf, a, b, shifted, height_above + dh, sink_depth,
+            rot_z=rot_z, tilt_a=ta, tilt_b=tb, seed=seed + pi * 17,
+            col_fn=col_fn, rim_col_fn=(crack_rim_fn or rim_col_fn),
+            alpha=alpha, tag=tag, bevel_ratio=bevel_ratio, base_skirt=1.08, is_crack_edge=cr_flags,
+        )
+    # Scatter 2-4 tiny fractured rock splinters right along the split line
+    tx, ty = -ny, nx
+    for si in range(rl.randint(2, 4)):
+        t_pos = rl.uniform(-0.55, 0.55) * max(rx, ry)
+        local_p = Vector((nx * d0 + tx * t_pos, ny * d0 + ty * t_pos, 0.0))
+        wp = R @ local_p
+        sa_, sb_ = a + wp.x, b + wp.y
+        if math.hypot(sa_ + 2.4, sb_ + 0.9) < 0.45 or math.hypot(sa_ + 3.9, sb_ - 0.35) < 0.48 or math.hypot(sa_ - 1.95, sb_) < 0.60:
+            continue
+        crx = rl.uniform(0.055, 0.135)
+        cry = crx * rl.uniform(0.55, 0.95)
+        crz = min(0.008, crx * 0.16)
+        bz = boden_z(sa_, sb_) - crz * 0.25
+        c_pos = fight(sa_, sb_, min(SAFE_Z_MAX - crz * 0.6, bz + crz * 0.4))
+        add_pebble_chip(buf, c_pos, crx, cry, crz, seed=seed * 19 + si, rot_z=rl.uniform(0, math.tau),
+                        col_fn=rock_col_fn(0.38, 0.66, wall_ao=False), alpha=0.0, tag="geroell")
 
 
 def add_wall_block(buf, ang, z_bot, z_top, width_m, depth_out, tilt=0.0, seed=0, col_fn=None, alpha=1.0, tag="wandblock"):
@@ -775,8 +940,8 @@ def add_pebble_chip(buf, center, rx, ry, rz, seed=0, rot_z=0.0, col_fn=None, alp
         tx = bx * rl.uniform(0.42, 0.68)
         ty = by * rl.uniform(0.42, 0.68)
         tz = rz * rl.uniform(0.78, 1.18)
-        ring_bot.append(center + Vector((bx * ca - by * sa, bx * sa + by * ca, -rz * 0.42)))
-        ring_top.append(center + Vector((tx * ca - ty * sa, tx * sa + ty * ca, tz)))
+        ring_bot.append(_clamp_safe_pt(center + Vector((bx * ca - by * sa, bx * sa + by * ca, -rz * 0.42))))
+        ring_top.append(_clamp_safe_pt(center + Vector((tx * ca - ty * sa, tx * sa + ty * ca, tz))))
     for k in range(segs):
         kn = (k + 1) % segs
         buf.add_face([ring_bot[k], ring_bot[kn], ring_top[kn], ring_top[k]], col_fn, smooth=False, alpha=alpha, mat="feldstein", tag=tag)
@@ -957,15 +1122,14 @@ def damp_mask(a, b):
 
 
 def steine_ab(a, b):
-    _, _, cid, edge = voronoi_ab(a, b, cell_m=0.88, seed=307)
-    # Recessed earth joints where edge is tiny, broad flat stone crowns inside!
-    plate = ss(0.032, 0.145, edge)
-    var = 0.76 + 0.24 * ((cid % 17) / 16.0)
+    _, _, cid, edge = voronoi_ab(a, b, cell_m=1.45, seed=307)
+    plate = ss(0.024, 0.125, edge)
+    var = 0.84 + 0.16 * ((cid % 17) / 16.0)
     return plate * var, edge, cid
 
 
 def flach_mask(a, b):
-    return ss(0.0, 1.0, max((abs(a) - 4.15) / 1.35, (abs(b) - 2.65) / 1.35))
+    return ss(0.0, 1.0, max((abs(a) - SAFE_A) / 1.15, (abs(b) - SAFE_B) / 1.15))
 
 
 def plinth_mask(a, b):
@@ -1022,8 +1186,8 @@ def boden_z(a, b):
     bank *= (1.0 - 0.58 * pm) * f * (1.0 - lvl)
 
     z = z_combat + z_outer + z_plinth + bank
-    if abs(a) < 4.15 and abs(b) < 2.65:
-        z = max(-0.022, min(-0.001, z))
+    if (abs(a) <= SAFE_A + 0.15 and abs(b) <= SAFE_B + 0.15) or (-6.40 <= a <= -4.20 and abs(b) <= 2.50):
+        z = max(-0.022, min(-0.002, z))
     return z
 
 
@@ -1056,17 +1220,18 @@ def floor_col_fn(p, n):
     wd = wall_dist(a, b)
     p_core, p_rim = path_mask(a, b)
 
-    # Natural warm earthy cave rock variation & crisp recessed joints (moody, NOT pale daylight!)
-    macro = 0.76 + 0.20 * (fbm(a * 0.45, b * 0.45, 25, 3) - 0.5)
-    crack_dark = ss(0.02, 0.14, edge)
+    # Natural warm earthy cave rock variation — sparse broken bedrock veins instead of a second uniform paving net!
+    macro = 0.76 + 0.22 * (fbm(a * 0.42, b * 0.42, 25, 3) - 0.5)
+    vein_mask = ss(0.45, 0.78, fbm(a * 0.55 + 2.1, b * 0.55 - 1.4, 141, 2))
+    crack_dark = 1.0 - (1.0 - ss(0.015, 0.11, edge)) * 0.48 * vein_mask
     warm_k = (cid % 5) / 4.0
-    stone_rgb = mixc((0.76, 0.72, 0.67), (0.90, 0.82, 0.72), warm_k)
-    joint_rgb = (0.28, 0.24, 0.20)
+    stone_rgb = mixc((0.68, 0.62, 0.56), (0.84, 0.76, 0.66), warm_k)
+    joint_rgb = (0.31, 0.27, 0.23)
     c = mixc(joint_rgb, stone_rgb, crack_dark)
     c = (c[0] * macro, c[1] * macro, c[2] * macro)
 
-    # Subtle dusty lip along rock fracture edges
-    lip = ss(0.06, 0.14, edge) * (1.0 - ss(0.16, 0.30, edge)) * 0.07
+    # Subtle dusty patch variation
+    lip = ss(0.05, 0.12, edge) * (1.0 - ss(0.14, 0.26, edge)) * 0.05 * vein_mask
     c = (min(1.0, c[0] + lip), min(1.0, c[1] + lip), min(1.0, c[2] + lip))
 
     # Trampled path subtly worn darker
@@ -1263,83 +1428,112 @@ def build_lager(out_dir):
         add_rock_slab_ledge(buf, ca, cb, zb, zt, la, lb, rot_z=rz, seed=sd,
                             col_fn=rock_col_fn(0.60, 0.95, wall_ao=True, moss_base=True), alpha=1.0)
 
-    # 3c. BELLO POINT 1: DENSE FRACTURED LIMESTONE FLAGSTONES RIGHT IN COMBAT LANE & FOREGROUND!
-    # Every slab inside |a|<4.15, |b|<2.65 stays strictly <= +0.022 m (total lane span <= 38 mm <= 40 mm!).
-    # Sharp flat-shaded bevel rims catch grazing campfire (2.70, -3.60) & standing-torch (-2.76, 2.62) light!
-    center_flagstones = [
-        # --- FOREGROUND (larger irregular fractured cave rock plates tightly nested between Hero & bottom edge!) ---
-        (-4.55,  0.30, 0.86, 0.64, 0.026, 0.4,  0.012, -0.010, 951),
-        (-4.25,  1.60, 0.78, 0.58, 0.028, 1.2, -0.010,  0.012, 952),
-        (-3.55, -0.55, 0.84, 0.62, 0.020, 0.2,  0.010, -0.008, 953),
-        (-3.40,  0.65, 0.76, 0.56, 0.019, 2.1, -0.008,  0.010, 954),
-        (-3.45,  1.92, 0.82, 0.62, 0.020, -0.6, 0.010,  0.010, 955),
-        (-3.10, -1.85, 0.74, 0.54, 0.019, 0.8,  0.008, -0.008, 956),
-        (-2.55,  1.78, 0.70, 0.52, 0.018, 1.6, -0.008,  0.008, 957),
-        (-2.25, -2.08, 0.78, 0.56, 0.020, -0.3, 0.009,  0.007, 958),
-        (-1.55,  2.22, 0.82, 0.60, 0.020, 0.5, -0.009,  0.009, 959),
-        (-0.80,  2.50, 0.86, 0.64, 0.022, 1.9,  0.012, -0.008, 960),
-        (-0.15,  1.95, 0.74, 0.54, 0.020, -0.7, 0.009,  0.010, 961),
-        (-4.05,  2.72, 0.84, 0.60, 0.028, 0.3,  0.012, -0.010, 962),
-        (-2.95,  3.25, 0.80, 0.58, 0.032, 1.1, -0.010,  0.012, 963),
-        (-4.45, -1.25, 0.80, 0.58, 0.026, -0.5, 0.010,  0.009, 964),
-        (-3.95, -2.35, 0.76, 0.54, 0.024, 0.9, -0.009, -0.010, 965),
-        # --- CENTER COMBAT LANE (broad weathered fractured bedrock slabs, strictly <= +14 mm!) ---
-        (-1.85, -0.05, 0.80, 0.62, 0.018, 0.4,  0.005, -0.004, 966),
-        (-1.35, -1.35, 0.74, 0.54, 0.018, 1.4, -0.005,  0.005, 967),
-        (-1.10,  0.98, 0.82, 0.60, 0.018, -0.4, 0.006,  0.004, 968),
-        (-0.55, -0.35, 0.88, 0.68, 0.020, 0.7, -0.006, -0.005, 969),
-        (-0.25, -1.75, 0.76, 0.56, 0.019, 2.2,  0.006,  0.004, 970),
-        ( 0.25,  0.65, 0.84, 0.64, 0.020, -0.8, 0.006, -0.005, 971),
-        ( 0.55, -0.95, 0.82, 0.60, 0.019, 0.2, -0.005,  0.006, 972),
-        ( 0.95,  1.65, 0.78, 0.58, 0.019, 1.3,  0.006,  0.005, 973),
-        ( 1.15,  0.15, 0.74, 0.56, 0.018, -0.5, 0.004, -0.004, 974),
-        ( 1.35, -1.98, 0.80, 0.58, 0.020, 0.9, -0.006,  0.006, 975),
-        ( 1.85,  1.15, 0.84, 0.60, 0.019, 1.8,  0.006, -0.005, 976),
-        ( 2.40,  0.05, 0.78, 0.56, 0.018, -0.3, -0.005, 0.005, 977),
-        ( 2.65, -1.48, 0.80, 0.60, 0.019, 0.6,  0.006,  0.004, 978),
-        ( 2.95,  1.58, 0.82, 0.58, 0.020, 1.5, -0.006, -0.005, 979),
-        ( 3.45, -0.55, 0.86, 0.62, 0.020, -0.7, 0.006,  0.005, 980),
-        ( 3.60,  0.85, 0.76, 0.54, 0.019, 0.3, -0.005,  0.005, 981),
-        ( 4.00, -1.80, 0.82, 0.60, 0.021, 1.2,  0.007, -0.005, 982),
-        # --- Under/near Hero (-2.4, -0.9), Merc (-2.4, +0.9), Krogg (1.9, 0.0) broad flat grounding rock ---
-        (-2.40, -0.90, 0.78, 0.66, 0.015, 0.1,  0.002,  0.002, 983),
-        (-2.40,  0.90, 0.78, 0.66, 0.015, 0.8, -0.002,  0.002, 984),
-        ( 1.95, -0.15, 0.90, 0.74, 0.015, -0.2, 0.002, -0.002, 985),
+    # 3c. BELLO V2 (Points 2 & 3): ORGANIC BROKEN LIMESTONE — NO 'GARDEN PATH'!
+    # Strongly mixed sizes (huge fractured 2/3-piece rock banks + fused overlapping slabs + elongated wedges + tiny chips
+    # + intentional open earth/gravel pockets!). Extended safezone |a|<=5.20, |b|<=3.55 capped <= +11 mm (zero ring clipping!).
+    def make_slab_cols(idx_seed, dm, soft_blend=False):
+        tint = mixc((0.90, 0.84, 0.77), (1.00, 0.90, 0.78), (idx_seed % 7) / 6.0)
+        if soft_blend:
+            # Seam-softened rock bank blending smoothly out of the cave earth (no cookie-cutter dark outline!)
+            return (
+                slab_col_fn(0.46, 0.69, tint=tint, damp=dm * 0.74),
+                slab_col_fn(0.37, 0.56, tint=tint, damp=dm * 0.76),
+                slab_col_fn(0.24, 0.42, tint=tint, damp=dm * 0.78),
+            )
+        return (
+            slab_col_fn(0.48, 0.72, tint=tint, damp=dm * 0.72),
+            slab_col_fn(0.24, 0.42, tint=tint, damp=dm * 0.78),
+            slab_col_fn(0.20, 0.36, tint=tint, damp=dm * 0.80),
+        )
+
+    # A) LARGE FRACTURED 2- & 3-PIECE ROCK BANKS (interlocking broken limestone slabs, NOT stepping stones!)
+    # (a, b, rx, ry, h, rot_z, split_ang, pieces, gap, seed, soft_blend)
+    cracked_banks = [
+        # Foreground-left under/behind Hilde (-3.9, +0.35): shattered huge bank, strictly <= 11 mm!
+        (-3.65,  0.42, 1.38, 1.02, 0.0095,  0.22,  0.65, 3, 0.048, 1201, True),
+        # Mid-left foreground under Ansgar (-2.4, +0.35) & sweeping forward into the frame!
+        (-2.10,  1.88, 1.24, 0.88, 0.0108, -0.35,  1.10, 2, 0.055, 1202, False),
+        # Center combat lane broad cracked bedrock bank (between Ansgar & Krogg, leaving open dirt around it!)
+        ( 0.48,  0.38, 1.48, 1.04, 0.0102,  0.48, -0.52, 3, 0.052, 1203, True),
+        # Front-right rocky shelf bridging into foreground near standing torch
+        (-0.32,  2.24, 1.16, 0.76, 0.0092,  0.14,  0.88, 2, 0.036, 1204, True),
+        # Krogg's broad fractured limestone perch (seamlessly fused with bank 1206 below!)
+        ( 2.38,  0.08, 1.34, 0.96, 0.0098, -0.20,  1.32, 2, 0.030, 1205, True),
+        # Rear-left rock ledge behind Ansgar towards campfire (cracked, earthy)
+        (-2.85, -1.78, 1.18, 0.74, 0.0104,  0.62, -0.78, 2, 0.068, 1206, False),
+        # Front-edge outcrop in front of Hilde (tight hairline crack, strictly <= 11 mm!)
+        (-4.58,  1.65, 1.08, 0.78, 0.0090, -0.45,  0.40, 2, 0.044, 1207, False),
     ]
-    outer_flagstones = [
-        ( 1.45, -3.10, 0.48, 0.36, 0.032, 0.3,  0.03, -0.02, 901),
-        ( 1.15, -4.45, 0.56, 0.42, 0.040, 1.1,  0.04,  0.03, 902),
-        ( 3.95, -4.95, 0.62, 0.44, 0.044, -0.5, 0.03, -0.03, 903),
-        ( 4.60, -3.35, 0.50, 0.38, 0.038, 0.7, -0.03,  0.02, 904),
-        ( 0.25, -2.55, 0.48, 0.36, 0.019, 0.2,  0.008, 0.008, 905),
-        (-0.85,  3.20, 0.56, 0.40, 0.032, -0.4, -0.02, 0.02, 906),
-        ( 2.35,  3.32, 0.56, 0.40, 0.036, 0.9,  0.025, -0.02, 907),
-        ( 3.55,  3.05, 0.48, 0.34, 0.032, -0.8, 0.02,  0.02, 908),
-        (-1.45,  3.60, 0.58, 0.40, 0.038, 0.5,  0.03,  0.02, 909),
-        (-3.65,  3.20, 0.52, 0.38, 0.034, -0.3, 0.02, -0.02, 910),
-        (-4.55, -2.95, 0.58, 0.42, 0.040, 0.6, -0.03,  0.025, 911),
-        (-2.15, -3.65, 0.56, 0.40, 0.036, 1.4,  0.03, -0.02, 912),
-        ( 4.95, -0.75, 0.58, 0.42, 0.038, 0.15, -0.03, 0.02, 913),
-        ( 4.90,  0.55, 0.54, 0.38, 0.036, -0.6, 0.025, 0.025, 914),
-        ( 5.35,  2.45, 0.64, 0.44, 0.046, 0.4,  0.04, -0.03, 915),
-        ( 3.75,  4.05, 0.60, 0.42, 0.042, -0.2, 0.03,  0.025, 916),
-        ( 1.25,  4.45, 0.56, 0.38, 0.040, 0.8, -0.025, 0.03, 917),
-        (-0.55,  4.15, 0.52, 0.36, 0.038, -1.0, 0.025, -0.025, 918),
+    for ci, (fa, fb, rx, ry, h_ab, rz, sp_a, pcs, gap, sd, sb) in enumerate(cracked_banks):
+        dm = damp_mask(fa, fb)
+        cfn, rfn, crfn = make_slab_cols(ci, dm, soft_blend=sb)
+        add_cracked_slab(
+            buf, fa, fb, rx, ry, h_ab, sink_depth=0.048,
+            rot_z=rz, split_ang=sp_a, pieces=pcs, gap=gap, seed=sd,
+            col_fn=cfn, rim_col_fn=rfn, crack_rim_fn=crfn,
+            alpha=0.0, tag="platte", segs=11, bevel_ratio=(0.80 if sb else 0.87),
+        )
+
+    # B) FUSED/OVERLAPPING SECONDARY SLABS (merge seamlessly into the cracked banks -> zero uniform grid!)
+    # + elongated wedges + small broken stones; intentional OPEN dirt pockets left at (-1.1, -1.4), (-4.4, -1.2), (1.0, -1.7), (3.8, 1.8)!
+    # (a, b, rx, ry, h_ab, rot_z, ta, tb, seed, soft_blend, segs, bevel_ratio)
+    mixed_slabs = [
+        # Fused extensions touching/overlapping cracked banks at gently stepped height (zero Z-fighting, zero dark seam!)
+        (-2.35, -0.48, 1.02, 0.62, 0.0080,  0.30,  0.002, -0.002, 1301, True,  10, 0.79),  # fuses bank 1201 -> center
+        ( 1.52, -0.58, 0.94, 0.56, 0.0084, -0.55, -0.002,  0.002, 1302, True,  10, 0.78),  # fuses bank 1203 -> 1205
+        ( 3.46, -0.22, 0.98, 0.68, 0.0082,  0.18,  0.003, -0.002, 1303, True,   9, 0.79),  # fuses bank 1205 outward
+        (-1.18,  1.62, 0.78, 0.44, 0.0078,  0.92,  0.003,  0.002, 1304, True,   8, 0.80),  # fuses 1202 <-> 1204
+        # Elongated asymmetric wedge slabs (aspect ratio up to ~2.3:1!)
+        (-3.62,  1.88, 0.66, 0.31, 0.011,  1.15,  0.004, -0.003, 1311, False,  7, 0.86),
+        (-1.42,  0.65, 0.58, 0.27, 0.010, -0.82, -0.003,  0.002, 1312, False,  7, 0.88),
+        ( 0.88,  1.58, 0.64, 0.32, 0.011,  0.42,  0.003,  0.003, 1313, False,  8, 0.85),
+        ( 1.88,  1.12, 0.48, 0.28, 0.010, -1.25, -0.003, -0.002, 1314, False,  6, 0.89),
+        (-4.52,  0.05, 0.54, 0.28, 0.010,  0.72,  0.002,  0.002, 1315, True,   7, 0.83),
+        (-3.98, -2.18, 0.68, 0.36, 0.011, -0.44,  0.004, -0.003, 1316, False,  7, 0.86),
+        ( 3.25, -1.48, 0.72, 0.34, 0.011,  0.34, -0.003,  0.003, 1317, False,  8, 0.85),
+        ( 4.22,  0.72, 0.62, 0.38, 0.011,  1.05,  0.003, -0.002, 1318, True,   7, 0.82),
+        # Sparse isolated small/medium broken stones sitting in open dirt pockets (NOT evenly spaced!)
+        (-0.52, -0.86, 0.26, 0.17, 0.010,  0.45,  0.004, -0.003, 1321, False,  6, 0.90),
+        (-0.18, -1.18, 0.19, 0.13, 0.009, -1.10, -0.004,  0.002, 1322, False,  5, 0.90),
+        (-0.88, -1.82, 0.32, 0.20, 0.010,  1.72,  0.005,  0.003, 1323, False,  6, 0.89),
+        ( 0.35, -1.55, 0.22, 0.14, 0.009, -0.25,  0.003, -0.003, 1324, False,  5, 0.90),
+        ( 1.28, -2.02, 0.36, 0.22, 0.011,  0.88, -0.004,  0.004, 1325, False,  6, 0.88),
+        (-4.72, -0.92, 0.28, 0.18, 0.010, -0.62,  0.003,  0.002, 1326, False,  6, 0.89),
+        (-4.28, -1.35, 0.17, 0.12, 0.009,  1.30, -0.002, -0.003, 1327, False,  5, 0.90),
+        (-3.28,  2.76, 0.38, 0.24, 0.011,  0.22,  0.005, -0.004, 1328, False,  6, 0.87),
+        (-2.72,  2.98, 0.21, 0.15, 0.010, -0.95, -0.003,  0.003, 1329, False,  5, 0.90),
+        ( 2.68,  1.65, 0.30, 0.19, 0.010,  1.42,  0.004,  0.002, 1330, False,  6, 0.88),
+        ( 3.12,  1.92, 0.18, 0.12, 0.009, -0.38, -0.003, -0.002, 1331, False,  5, 0.90),
+        (-1.58,  2.85, 0.27, 0.17, 0.010,  0.65,  0.003,  0.002, 1332, False,  6, 0.89),
+        ( 0.58,  2.88, 0.42, 0.24, 0.011, -0.48,  0.004, -0.003, 1333, False,  6, 0.87),
+        # Outer irregular transition rocks (strongly varied sizes; safezone clamp prevents any edge creep!)
+        ( 1.35, -3.15, 0.62, 0.34, 0.028,  0.30,  0.025, -0.02, 901, False, 7, 0.85),
+        ( 1.05, -4.48, 0.84, 0.52, 0.042,  1.10,  0.035,  0.03, 902, True,  9, 0.82),
+        ( 3.98, -4.98, 0.72, 0.42, 0.044, -0.50,  0.030, -0.03, 903, False, 8, 0.85),
+        ( 4.65, -3.55, 0.44, 0.28, 0.036,  0.70, -0.025,  0.02, 904, False, 6, 0.88),
+        (-0.85,  3.78, 0.78, 0.44, 0.034, -0.40, -0.020,  0.02, 906, True,  9, 0.82),
+        ( 2.38,  3.62, 0.52, 0.29, 0.036,  0.90,  0.025, -0.02, 907, False, 7, 0.86),
+        ( 3.68,  3.25, 0.68, 0.38, 0.034, -0.80,  0.020,  0.02, 908, True,  8, 0.83),
+        (-1.62,  4.08, 0.56, 0.34, 0.038,  0.50,  0.030,  0.02, 909, False, 7, 0.86),
+        (-3.85,  3.72, 0.76, 0.48, 0.036, -0.30,  0.020, -0.02, 910, True,  9, 0.82),
+        (-5.10, -2.95, 0.64, 0.40, 0.040,  0.60, -0.030,  0.025, 911, False, 8, 0.85),
+        (-2.22, -3.88, 0.70, 0.42, 0.036,  1.40,  0.030, -0.02, 912, True,  8, 0.83),
+        ( 5.05, -0.82, 0.66, 0.38, 0.038,  0.15, -0.025,  0.02, 913, True,  8, 0.83),
+        ( 5.38,  2.35, 0.74, 0.48, 0.046,  0.40,  0.038, -0.03, 915, False, 9, 0.84),
+        ( 3.82,  4.22, 0.54, 0.32, 0.042, -0.20,  0.030,  0.025, 916, False, 7, 0.86),
+        ( 1.25,  4.52, 0.46, 0.28, 0.040,  0.80, -0.025,  0.03, 917, False, 6, 0.88),
+        (-0.55,  4.32, 0.64, 0.38, 0.038, -1.00,  0.025, -0.025, 918, True,  8, 0.83),
     ]
-    all_flags = center_flagstones + outer_flagstones
-    for idx_f, (fa, fb, rx, ry, h_ab, rz, ta, tb, sd) in enumerate(all_flags):
-        # Skip front-left crate/standfackel footprint so crate stays flush on flat dirt
+    for idx_f, (fa, fb, rx, ry, h_ab, rz, ta, tb, sd, sb, segs_f, bev_r) in enumerate(mixed_slabs):
         if math.hypot(fa + 2.25, fb - 2.75) < 0.62 or math.hypot(fa - FIRE_POS_A, fb - FIRE_POS_B) < 0.90:
             continue
         dm = damp_mask(fa, fb)
-        # Warm earthy stone color matching cave floor (NO pale grey stepping-stone pancakes!)
-        tint = mixc((0.92, 0.86, 0.79), (1.00, 0.90, 0.78), (idx_f % 5) / 4.0)
+        cfn, rfn, _ = make_slab_cols(idx_f + 3, dm, soft_blend=sb)
         add_flagstone_plate(
             buf, fa, fb, rx, ry, h_ab, sink_depth=0.048,
             rot_z=rz, tilt_a=ta, tilt_b=tb, seed=sd,
-            col_fn=slab_col_fn(0.48, 0.72, tint=tint, damp=dm * 0.72),
-            rim_col_fn=slab_col_fn(0.24, 0.42, tint=tint, damp=dm * 0.78),
-            alpha=0.0, tag="platte", segs=8,
+            col_fn=cfn, rim_col_fn=rfn,
+            alpha=0.0, tag="platte", segs=segs_f, bevel_ratio=bev_r,
         )
 
     # Carved front edge stone curb defining Krogg's alcove plinth
@@ -1467,10 +1661,10 @@ def build_lager(out_dir):
                 continue
             if wall_dist(a, b) < -0.1:
                 continue
-            near_lane = (abs(a) < 4.25 and abs(b) < 2.75)
+            near_lane = (abs(a) < SAFE_A + 0.15 and abs(b) < SAFE_B + 0.15)
             rx = gravel_rng.uniform(smin, smax) * (0.85 if near_lane else 1.0)
             ry = rx * gravel_rng.uniform(0.68, 0.96)
-            rz = min(0.011, rx * 0.22) if near_lane else (rx * gravel_rng.uniform(0.32, hmul))
+            rz = min(0.009, rx * 0.19) if near_lane else (rx * gravel_rng.uniform(0.32, hmul))
             bz = boden_z(a, b) - rz * 0.28
             dm = damp_mask(a, b)
             lo = 0.36 - 0.12 * dm
@@ -1968,18 +2162,51 @@ def build_lager(out_dir):
     print(f"KISTEN_CUT_CHECK mitte={tuple(round(x,2) for x in k_ctr_g)} r={k_r}: crate_faces_in={k_in_crates}, crate_faces_missed={k_missed_crates}, foreign_faces_in={k_in_other}, min_z_blender={k_min_y:.3f}")
     assert k_missed_crates == 0 and k_in_other == 0, f"kisten cut sphere mismatch! missed={k_missed_crates}, foreign={k_in_other}"
 
-    # Check visible combat lane floor heights (boden grid + exposed plate/chip tops >= -0.022 m; skirts stay buried!)
+    # Check visible combat & back-row ring safezone (|a|<=5.20, |b|<=3.55 -> strictly <= +12 mm, 8+ mm clear under RING_HOCH 20 mm!)
     boden_vz = [buf.V[vi].z for fi, f in enumerate(buf.F) if buf.T[fi] == "boden"
-                for vi in f if abs(buf.V[vi].x) < 4.15 and abs(buf.V[vi].y) < 2.65]
+                for vi in f if abs(buf.V[vi].x) <= SAFE_A and abs(buf.V[vi].y) <= SAFE_B]
     top_vz = [buf.V[vi].z for fi, f in enumerate(buf.F) if buf.T[fi] in ("boden", "platte", "geroell")
-              for vi in f if abs(buf.V[vi].x) < 4.15 and abs(buf.V[vi].y) < 2.65 and buf.V[vi].z >= -0.023]
-    print(f"FLOOR RELIEF COMBAT LANE: boden=[{min(boden_vz)*1000:.1f}, {max(boden_vz)*1000:.1f}] mm, exposed_all=[{min(top_vz)*1000:.1f}, {max(top_vz)*1000:.1f}] mm, span={(max(top_vz)-min(top_vz))*1000:.1f} mm")
+              for vi in f if abs(buf.V[vi].x) <= SAFE_A and abs(buf.V[vi].y) <= SAFE_B and buf.V[vi].z >= -0.023]
+    print(f"FLOOR RELIEF COMBAT LANE (|a|<={SAFE_A},|b|<={SAFE_B}): boden=[{min(boden_vz)*1000:.1f}, {max(boden_vz)*1000:.1f}] mm, exposed_all=[{min(top_vz)*1000:.1f}, {max(top_vz)*1000:.1f}] mm, span={(max(top_vz)-min(top_vz))*1000:.1f} mm")
     assert (max(top_vz) - min(top_vz)) <= 0.041, f"Combat lane relief > 40 mm: {(max(top_vz)-min(top_vz))*1000:.1f} mm"
+    assert max(top_vz) <= 0.0125, f"Ring safezone ceiling breached (>12.5 mm): {max(top_vz)*1000:.2f} mm"
 
-    bad = [(buf.T[fi], buf.M[fi], tuple(round(c, 3) for c in buf.V[vi])) for fi, f in enumerate(buf.F) for vi in f
-           if abs(buf.V[vi].x) < 4.15 and abs(buf.V[vi].y) < 2.65 and 0.028 < buf.V[vi].z < 3.60]
-    print(f"SAFEZONE_VIOLATIONS (>28 mm..3.6 m): {len(bad)}")
-    assert len(bad) == 0, f"Combat safezone violated: {bad[:8]}"
+    bad_floor = [(buf.T[fi], buf.M[fi], tuple(round(c, 3) for c in buf.V[vi])) for fi, f in enumerate(buf.F) for vi in f
+                 if buf.T[fi] in ("boden", "platte", "geroell") and abs(buf.V[vi].x) <= SAFE_A and abs(buf.V[vi].y) <= SAFE_B and 0.0125 < buf.V[vi].z < 3.60]
+    bad_prop = [(buf.T[fi], buf.M[fi], tuple(round(c, 3) for c in buf.V[vi])) for fi, f in enumerate(buf.F) for vi in f
+                if abs(buf.V[vi].x) < 4.15 and abs(buf.V[vi].y) < 2.65 and 0.028 < buf.V[vi].z < 3.60]
+    print(f"SAFEZONE_VIOLATIONS floor(>12.5mm in {SAFE_A}x{SAFE_B})={len(bad_floor)}, props(>28mm in 4.15x2.65)={len(bad_prop)}")
+    assert len(bad_floor) == 0 and len(bad_prop) == 0, f"Combat/ring safezone violated: floor={bad_floor[:5]}, prop={bad_prop[:5]}"
+
+    # Exact triangle ring height check at actual live combat spots incl. Hilde merc (-5.10, +0.35)!
+    ring_spots = [(-5.10, 0.35), (-3.90, 0.35), (-3.20, 0.35), (-2.40, -0.90), (-2.40, 0.90), (-0.60, 0.12), (1.40, 0.00), (1.95, -0.15)]
+    floor_tris = []
+    for fi, f in enumerate(buf.F):
+        if buf.T[fi] not in ("boden", "platte", "geroell"):
+            continue
+        for k in range(1, len(f) - 1):
+            p0, p1, p2 = buf.V[f[0]], buf.V[f[k]], buf.V[f[k + 1]]
+            if max(p0.x, p1.x, p2.x) < -6.1 or min(p0.x, p1.x, p2.x) > 3.2:
+                continue
+            floor_tris.append((p0, p1, p2))
+    ring_max_y = -9.0
+    for ca, cb in ring_spots:
+        cy = -cb
+        for rr in (0.55, 0.75):
+            for k in range(36):
+                th = math.tau * k / 36.0
+                px, py = ca + rr * math.cos(th), cy + rr * math.sin(th)
+                for p0, p1, p2 in floor_tris:
+                    det = (p1.y - p2.y) * (p0.x - p2.x) + (p2.x - p1.x) * (p0.y - p2.y)
+                    if abs(det) < 1e-10:
+                        continue
+                    l1 = ((p1.y - p2.y) * (px - p2.x) + (p2.x - p1.x) * (py - p2.y)) / det
+                    l2 = ((p2.y - p0.y) * (px - p2.x) + (p0.x - p2.x) * (py - p2.y)) / det
+                    l3 = 1.0 - l1 - l2
+                    if l1 >= -1e-4 and l2 >= -1e-4 and l3 >= -1e-4:
+                        ring_max_y = max(ring_max_y, l1 * p0.z + l2 * p1.z + l3 * p2.z)
+    print(f"RING_CLEARANCE_CHECK max_floor_z={ring_max_y*1000:.2f} mm (RING_HOCH=20.0 mm, white=22.0 mm, clearance={(0.020-ring_max_y)*1000:.2f} mm)")
+    assert ring_max_y <= 0.0125, f"Floor intrudes near RING_HOCH: {ring_max_y*1000:.2f} mm"
 
     # Check vertex color brightness (hoehle_farben_507.gd: >= 0.30 for 'feldstein' & 'erde')
     for mat_chk in ("feldstein", "erde"):

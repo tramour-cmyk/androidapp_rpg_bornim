@@ -20,10 +20,11 @@ func _alles() -> void:
 	var lagen := {}
 	for o: String in KampfortS.HOEHLENPLAETZE: lagen[daten["kampf_versatz"].get(o)] = true
 	_pruef("jeder Ort hat einen eigenen Versatz", lagen.size() == KampfortS.HOEHLENPLAETZE.size() and not lagen.has(null), str(lagen.keys()))
-	for stoff: String in KampfortS.FELS_STOFF:
-		var teil: String = KampfortS.FELS_STOFF[stoff]
-		_pruef("%s: Zahlen für %s da" % [teil, stoff], daten.has(teil))
-		for k: String in daten.get(teil, {}): _pruef("%s: %s ist ein Regler" % [teil, k], regler.contains(" %s = " % k))
+	for tabelle: Dictionary in [KampfortS.FELS_STOFF, KampfortS.FELS_STOFF_LAGER]:
+		for stoff: String in tabelle:
+			var teil: String = tabelle[stoff]
+			_pruef("%s: Zahlen für %s da" % [teil, stoff], daten.has(teil))
+			for k: String in daten.get(teil, {}): _pruef("%s: %s ist ein Regler" % [teil, k], regler.contains(" %s = " % k))
 	if not FileAccess.file_exists("res://kampf/daten/kampfort-hoehle-halle.bin"):
 		print("HOEHLENFELS ohne Daten (kampf/daten fehlt), %d Fehler" % fehler)
 		quit(1 if fehler else 0)
@@ -56,6 +57,7 @@ func _ort(o: String, mit: bool) -> void:
 	var fremd := []
 	var klein := 0
 	var wand := AABB()
+	var fels_stoff: Dictionary = KampfortS.FELS_STOFF_LAGER if o == "lager" else KampfortS.FELS_STOFF
 	for g: MeshInstance3D in k.forest.find_children("*", "MeshInstance3D", true, false):
 		if g.mesh == null or g.name == "Schattenwerfer": continue
 		for i in g.mesh.get_surface_count():
@@ -64,9 +66,9 @@ func _ort(o: String, mit: bool) -> void:
 			var fels := m.shader.code.contains("#define FELS\n")
 			var src := g.mesh.surface_get_material(i)
 			var stoff := src.resource_name if src else ""
-			if fels and stoff != "" and not KampfortS.FELS_STOFF.has(stoff): fremd.append(stoff)
-			if not KampfortS.FELS_STOFF.has(stoff): continue
-			var teil: String = KampfortS.FELS_STOFF[stoff]
+			if fels and stoff != "" and not fels_stoff.has(stoff): fremd.append(stoff)
+			if not fels_stoff.has(stoff): continue
+			var teil: String = fels_stoff[stoff]
 			da[teil] = true
 			if mit: _pruef("%s: Muster um die Zahl des Orts verschoben" % fall, m.get_shader_parameter("fels_versatz") == Gebiet._fels_daten["kampf_versatz"][o])
 			if fels != mit or m.shader.code.contains("#define FELS_BODEN\n") != (mit and teil.ends_with("grund")) \
@@ -78,7 +80,7 @@ func _ort(o: String, mit: bool) -> void:
 			for e: int in a[Mesh.ARRAY_INDEX]:
 				if farbe[e].a < 0.5: klein += 1
 				else: wand = wand.expand(ecken[e]) if wand.size != Vector3.ZERO else AABB(ecken[e], Vector3.ONE * 0.001)
-	_pruef("%s: Wand und Boden gefunden" % fall, da.has("kampf_wand") and da.has("kampf_grund"), str(da.keys()))
+	_pruef("%s: Wand und Boden gefunden" % fall, da.has(fels_stoff["feldstein"]) and da.has(fels_stoff["erde"]), str(da.keys()))
 	_pruef("%s: %s" % [fall, "überall Fels" if mit else "überall das gemalte Bild"], falsch.is_empty(), str(falsch))
 	_pruef("%s: kein anderer Stoff mit Fels" % fall, fremd.is_empty(), str(fremd))
 	_pruef("%s: kleine Stücke markiert, Wand nicht" % fall, klein > 0 and wand.get_longest_axis_size() > 3.0 * float(Hoehlenlicht.daten()["allgemein"]["klein_bis_m"]), "%d Ecken klein, Wand %.1f m" % [klein, wand.get_longest_axis_size()])
