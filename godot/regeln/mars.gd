@@ -2142,7 +2142,11 @@ func _drink(f: Fighter, item: String, t: Fighter) -> void:
 	# die Meldung nennt, wer trinkt (X.MSG23C_TRINKT, Chef 25.12.); ohne Satz zur Regel bleibt der Text des Tranks aus dem Gegenstandskatalog
 	var dauer := _trank_dauer(item)
 	if not dauer.is_empty():
-		t.trank[String(def.brs)] = {"runden": int(dauer.runden), "wirkung": _trank_wirkung(f)}
+		var regel: String = String(def.brs)
+		var wirkt: Dictionary = {"runden": int(dauer.runden), "wirkung": _trank_wirkung(f)}
+		_trank_schloss.lock()     # in der Sperre nur die Zuweisung: bräche hier etwas ab, bliebe sie zu und das Bild hinge
+		t.trank[regel] = wirkt
+		_trank_schloss.unlock()
 		if X.MSG23C_TRINKT.has(String(def.brs)):
 			_say(fmt(X.MSG23C_TRINKT[String(def.brs)], lang, [t.name(lang), [def.de, def.en][lang]]), f.id, t.id, 0, null, false, false, "DRINK")
 			return
@@ -2194,14 +2198,33 @@ func berserker_faktor(f: Fighter) -> float:
 	return 1.0 + float(BrsKampf.w()["kampftraenke"]["Berserkertrank"]["schaden_plus"]) * float(f.trank["Berserkertrank"].wirkung)
 
 
+## die Regeln rechnen in einem eigenen Faden (kampfort.gd _run), die Anzeige liest die Tränke in jedem Bild (kampf_ui.gd _traenke): lief
+## ein Trank genau dazwischen aus, fehlten ihr die Zeichen, im schlimmsten Fall stürzte das Spiel ab (wirkung_anzeige, 29.12.)
+var _trank_schloss := Mutex.new()
+
+
+## für die Anzeige: die wirkenden Tränke von [f] als eigener Stand, den der Faden der Regeln nicht mehr ändert
+func trank_stand(f: Fighter) -> Dictionary:
+	_trank_schloss.lock()
+	var stand: Dictionary = f.trank.duplicate(true)
+	_trank_schloss.unlock()
+	return stand
+
+
 ## 2.3c: zu Beginn des eigenen Zugs zählt jeder wirkende Trank eine Runde herunter (kerbe.gd zug_beginnen; ohne Kerben _perform)
 func _traenke_zaehlen(f: Fighter) -> void:
 	for regel in f.trank.keys():
-		f.trank[regel].runden = int(f.trank[regel].runden) - 1
-		if int(f.trank[regel].runden) <= 0:
+		var stand: Dictionary = f.trank[regel]
+		var rest: int = int(stand.runden) - 1
+		var endet: bool = rest <= 0
+		_trank_schloss.lock()
+		if endet:
 			f.trank.erase(regel)
-			if X.MSG23C_ENDET.has(String(regel)):
-				_say(fmt(X.MSG23C_ENDET[String(regel)], lang, [f.name(lang)]), f.id, f.id, 0, null, false, false, "STATUS")
+		else:
+			stand["runden"] = rest
+		_trank_schloss.unlock()
+		if endet and X.MSG23C_ENDET.has(String(regel)):
+			_say(fmt(X.MSG23C_ENDET[String(regel)], lang, [f.name(lang)]), f.id, f.id, 0, null, false, false, "STATUS")
 
 
 ## 935 (alt Battle.useItem BOMB; gegenstaende.json: „ein Wurfgeschoss, das immer trifft“): der Wurf trifft immer; Schaden nach dem
