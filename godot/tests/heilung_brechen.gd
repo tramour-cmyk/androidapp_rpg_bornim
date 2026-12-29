@@ -2,6 +2,8 @@
 # Schamane nach dem Wundsegen taumeln_anteil seines Lebens, bleibt die Heilung aus und der Bericht sagt „Kraft sammeln vereitelt“;
 # darunter heilt er; Hilfe rufen und der kleine Schlag brechen nie; der große Schlag bricht wie bisher.
 # Dazu der Tipp je Ansage wortgleich aus docs/STORY-BRS-KAMPF.md: Grak heilt sich, der Schamane heilt oder stärkt einen anderen.
+# Und der Name (Fund Testbuild 335): gebrochen wird, was angesagt war. „Netz werfen“, „Anspringen“, „Prankenhieb“ hießen im Bericht
+# „Schwerer Hieb“. Gegen die Ansage gehalten, wie planen() sie stellt, über viele Runden je Gruppe.
 # Aufruf: godot --headless --path godot -s res://tests/heilung_brechen.gd
 extends SceneTree
 
@@ -70,6 +72,29 @@ func _sagt(r: Dictionary, was: String) -> bool:
 	return X.MSG72_BROKEN.any(func(v: Array) -> bool: return String(v[0]).format([r.name, was]) in r.bruch)
 
 
+## [gruppe] sagt an (planen), jeder brechbare Zug wird gebrochen: angesagte Namen -> [richtig, falsch]. Täuschungen (Regel 20) zeigen
+## den großen Schlag nicht und zählen nicht mit
+func _namen(gruppe: String, abstand := -1) -> Dictionary:
+	var e := {}
+	for saat in 60:
+		var m := _kampf(gruppe)
+		m.dice = Wuerfel.new(1000 + saat)
+		for g: Mars.Fighter in m.gk.gegner():
+			g.gl.kerben = 9
+			if abstand >= 0:
+				m.gk.stelle(g, abstand)
+		m.gk.planen()
+		for g: Mars.Fighter in m.gk.gegner():
+			if g.gl.taeuscht or not m.intents.has(g.id):
+				continue
+			var was := String(m.intents[g.id][0].name[0])
+			m._log.clear()
+			if m.gk.brechen(g):
+				var ok: bool = m._log.size() == 1 and _sagt({"name": g.name(0), "bruch": [String(m._log[0].text)]}, was)
+				e[was] = [int(e.get(was, [0, 0])[0]) + int(ok), int(e.get(was, [0, 0])[1]) + int(not ok)]
+	return e
+
+
 func _lauf() -> void:
 	tab = Tabellen.lade()
 	var grenze := roundi(100.0 * float(Brs.lade()["kerbe"]["taumeln_anteil"])) if (Brs.lade()["kerbe"] as Dictionary).has("taumeln_anteil") else 20
@@ -84,6 +109,10 @@ func _lauf() -> void:
 	_ok(_zug("GRAK", "schlag", grenze).plan == "schlag", "kleiner Schlag bricht nicht")
 	var gross := _zug("GRAK", "schlag", grenze, true)
 	_ok(gross.plan == "gebrochen" and _sagt(gross, "Schwerer Hieb"), "großer Schlag bricht wie bisher, Zeile „Schwerer Hieb vereitelt“")
+	for f: Array in [["SPINNE", "Netz werfen", 1], ["WOLVES", "Anspringen", -1], ["KROGG", "Prankenhieb", -1], ["GRAK", "Schwerer Hieb", -1],
+			["SHAMANS", "Kraft sammeln", -1], ["SCOUTS", "Anlegen", -1]]:
+		var n := _namen(f[0], f[2])
+		_ok(n.has(f[1]) and n.values().all(func(x: Array) -> bool: return x[1] == 0), "%s: Bericht nennt die Ansage (richtig, falsch) %s" % [f[0], n])
 	var quelle := FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../docs/STORY-BRS-KAMPF.md"))
 	var m := _kampf("GRAK")
 	for f: Array in [["sammeln", "870.14.ansage.gather"], ["heilen", "1601.ansage.segen"], ["kraft", "870.14.ansage.gather.kraft"]]:
