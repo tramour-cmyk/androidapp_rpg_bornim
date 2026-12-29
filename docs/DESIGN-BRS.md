@@ -103,7 +103,7 @@ Abgeleitet: **Leben** aus Zähigkeit und Stufe, **Ausdauer** aus Zähigkeit, Wil
 | Mensch | +1 frei | Wandelbar: eine zusätzliche Startfertigkeit |
 | Elf | Gewandtheit +1, Wahrnehmung +1, Zähigkeit −1 | Wachsame Sinne |
 | Zwerg | Zähigkeit +1, Verstand +1, Gewandtheit −1 | Steinblut |
-| Hügelvolk | Gewandtheit +1, Wille +1, Kraft −1 | Glückskind |
+| Hügelvolk | Gewandtheit +1, Wille +1, Kraft −1 | Glückskind: der erste Fehlschlag des Helden je Kampf wird neu gewürfelt (Chef 29.12., 08:54) |
 | Orkblütiger | Kraft +1, Zähigkeit +1, Wille −1 | Letzter Atemzug |
 | Aschgeborene (ab dem Bau nach dem Meilenstein) | Wille +1, Wahrnehmung +1, Gewandtheit −1 | Aschenerbe (Ashen Legacy; 432.3, Chef 02.11., 22:05): Zauberschaden von Gegnern −25 %; nahe dem Siegel von Aschfurt (Siegelstein, Amulett) ein Zeichen am Bildrand, ohne Probe (432.2) |
 

@@ -195,6 +195,7 @@ const ST_STUNNED := ["{0} ist betäubt und kann nicht handeln!", "{0} is stunned
 const ST_ENDS := ["{0} ist nicht mehr {1}.", "{0} is no longer {1}."]
 const ST_SHRUGS := ["{0} widersteht der Wirkung!", "{0} resists the effect!"]
 const ST_STEADFAST := ["{0} bleibt standhaft!", "{0} stands firm!"]
+const GLUECKSKIND := ["Glück gehabt! Neuer Wurf!", "Lucky! Reroll!"]     # [870.14.glueckskind]
 const ST_DWARF := ["Steinblut: {0} widersteht dem Gift!", "Stoneblood: {0} resists the poison!"]     # [870.14.steinblut]
 const ST_SHAKES := ["{0} schüttelt die Betäubung ab!", "{0} shrugs off the stun!"]
 const MSG296_DAMAGE := ["{0} Schaden.", "{0} damage."]
@@ -795,6 +796,27 @@ func _volk(f: Fighter) -> String:
 	if k is Dictionary and String(k.get("volk", "")) != "":
 		return String(k.volk)
 	return String(VOLK_ALT.get(String(f.hero.get("race", "")), ""))
+
+
+## Glückskind des Hügelvolks (werte.json „voelker“ „neue_wuerfe_je_kampf“; Chef 29.12., 08:54): so viele Fehlschläge hat der Held in
+## diesem Kampf schon neu gewürfelt. Wie „relentless_used“ nur im Kampf: gespeichert wird mitten im Kampf nichts davon
+var glueck_genutzt := {}
+
+
+## Der Wurf von [f] ging mit [chance] fehl: ob er neu würfelt, nur der Held. Verbraucht das Glück und sagt es vor dem Schlag; den
+## ersten Wurf zeigt das Bild nicht, darum gibt es nur eine Bewegung
+func glueck_nimmt(f: Fighter, chance: float) -> bool:
+	if chance <= 0.0 or f != lead():     # volle Deckung: da hilft kein neuer Wurf
+		return false
+	var genutzt := int(glueck_genutzt.get(f.id, 0))
+	if genutzt >= int(BrsKampf.w()["erschaffung"]["voelker"].get(_volk(f), {}).get("neue_wuerfe_je_kampf", 0)):
+		return false
+	glueck_genutzt[f.id] = genutzt + 1
+	var zauber: Variant = casting     # die Zeile trägt den Zauber nicht, sonst zeigte ihn das Bild schon hier
+	casting = null
+	_say(GLUECKSKIND[lang], f.id)
+	casting = zauber
+	return true
 
 
 static func ziel_von(s: String) -> String:
@@ -3349,17 +3371,23 @@ func _brs_waffe(f: Fighter, t: Fighter, advantage: bool, cover: bool, with_weapo
 	f.naechster = 0.0
 	f.geschlagen = true
 	grund *= float(mod.get("schaden", 1.0)) * berserker_faktor(f)     # 2.3c: Berserkertrank
-	var e := BrsKampf.schlag(dice, float(f.b.fert.get(gruppe, 0)), float(t.b.abwehr), grund, float(int(f.b.stufe) - int(t.b.stufe)),
-			float(t.b.ruestung) * float(mod.get("ruestung", 1.0)), bonus + groesse_bonus(f, t), BrsKampf.krit_prozent(f.b.werte, gruppe, float(f.b.fert.get(gruppe, 0)))
-			+ float(f.b.get("zusatz", {}).get("krit", 0)))     # 870.6: kritisch der Zusatzeigenschaften
-	e = _deckung_schlag(f, t, e)
-	if held_immer_krit and f == lead() and e.treffer and not e.kritisch:     # Testmenü „Kritisch“
-		e.kritisch = true
-		e.schaden = float(BrsKampf.Brs.runde(float(e.schaden) * float(k["kritisch_faktor"])))
-	var hit: bool = e.treffer
-	var flattert: bool = hit and flattert_vor(t, wsheet) and dice.chance(FLUTTER)
-	if flattert:
-		hit = false
+	var e := {}
+	var hit := false
+	var flattert := false
+	while true:     # ein zweites Mal nur mit Glückskind
+		e = BrsKampf.schlag(dice, float(f.b.fert.get(gruppe, 0)), float(t.b.abwehr), grund, float(int(f.b.stufe) - int(t.b.stufe)),
+				float(t.b.ruestung) * float(mod.get("ruestung", 1.0)), bonus + groesse_bonus(f, t), BrsKampf.krit_prozent(f.b.werte, gruppe, float(f.b.fert.get(gruppe, 0)))
+				+ float(f.b.get("zusatz", {}).get("krit", 0)))     # 870.6: kritisch der Zusatzeigenschaften
+		e = _deckung_schlag(f, t, e)
+		if held_immer_krit and f == lead() and e.treffer and not e.kritisch:     # Testmenü „Kritisch“
+			e.kritisch = true
+			e.schaden = float(BrsKampf.Brs.runde(float(e.schaden) * float(k["kritisch_faktor"])))
+		hit = e.treffer
+		flattert = hit and flattert_vor(t, wsheet) and dice.chance(FLUTTER)
+		if flattert:
+			hit = false
+		if hit or not glueck_nimmt(f, float(e.chance)):
+			break
 	var info := ["BRS", e.wurf, 0, e.chance, hit, mode, cover and from_back(f), e.kritisch]
 	if flattert:
 		_say(fmt(MSG535_FLUTTERS, lang, [t.name(lang)]), f.id, t.id, 0, info)
@@ -3405,7 +3433,7 @@ func _brs_zauber(f: Fighter, t: Fighter, z: Dictionary) -> void:
 				float(int(f.b.stufe) - int(t.b.stufe)), float(t.b.ruestung), zauber_bonus(f, mode) + groesse_bonus(f, t),
 				BrsKampf.krit_prozent(f.b.werte, schule, fert))     # 952 D
 		e = _deckung_schlag(f, t, e)
-		if e.treffer or not (gegner_ohne_rettung and t.side == "FOES"):
+		if e.treffer or not (gegner_ohne_rettung and t.side == "FOES" or glueck_nimmt(f, float(e.chance))):
 			break
 	var info := ["BRS", e.wurf, 0, e.chance, e.treffer, mode, false, bool(e.kritisch)]
 	if not e.treffer:

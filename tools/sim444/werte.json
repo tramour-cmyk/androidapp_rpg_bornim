@@ -56534,7 +56534,8 @@
      "wille": 1,
      "kraft": -1
     },
-    "merkmal": "Glückskind"
+    "merkmal": "Glückskind",
+    "neue_wuerfe_je_kampf": 1
    },
    "Orkblütiger": {
     "plus": {
@@ -56544,7 +56545,7 @@
     },
     "merkmal": "Letzter Atemzug"
    },
-   "_voelker": "E 72: Mensch +1 frei und eine Startfertigkeit mehr (Wandelbar); sonst je +1, +1, -1 und ein Merkmal"
+   "_voelker": "E 72: Mensch +1 frei und eine Startfertigkeit mehr (Wandelbar); sonst je +1, +1, -1 und ein Merkmal. neue_wuerfe_je_kampf (Glückskind, Chef 29.12.2026, 08:54): so viele Fehlschläge des Helden je Kampf werden neu gewürfelt, der erste zuerst, das zweite Ergebnis gilt; Angriff, Zauber, Kampfhandlung und Antwort zählen, volle Deckung nicht"
   },
   "fertigkeiten": {
    "Waffen": [
@@ -56628,7 +56629,6 @@
   ],
   "_verborgen": "461c: Bergbau zeigt sich erst ab Kapitel 2; die übrigen nicht wählbaren stehen bei der Erschaffung matt da (984.1, Fund t278.38)",
   "ohne_wirkung": [
-   "Hügelvolk",
    "Wurfwaffen",
    "Schlösser knacken",
    "Fallen entschärfen",
@@ -56642,7 +56642,7 @@
    "Schneidern",
    "Runenkunde"
   ],
-  "_ohne_wirkung": "Release-Plan Block C (Chef 28.12.2026, 15:29: grau und nicht wählbar, bis es wirkt, siehe „nicht_waehlbar“): was in Kapitel 1 nichts bewirkt und in der Erschaffung den Satz [954.1.spaeter] trägt; vorher im Code (erschaffung_brs.gd OHNE_WIRKUNG). Am Code belegt 24.12.: keine Stelle liest den Wert dieser Fertigkeiten, zu Wurfwaffen gehört keine Waffe, Illusion und Beschwörung haben keinen Zauber. Aus der alten Liste entfallen, weil sie wirken: Überreden (Probe bei Pim), Einschüchtern (Späher verjagen), Heilkunde (Verband), Spähen (Gegner lesen). Neu: Bergbau. Schleichen wirkt seit dem 28.12. (welt „schleichen“)"
+  "_ohne_wirkung": "Release-Plan Block C (Chef 28.12.2026, 15:29: grau und nicht wählbar, bis es wirkt, siehe „nicht_waehlbar“): was in Kapitel 1 nichts bewirkt und in der Erschaffung den Satz [954.1.spaeter] trägt; vorher im Code (erschaffung_brs.gd OHNE_WIRKUNG). Am Code belegt 24.12.: keine Stelle liest den Wert dieser Fertigkeiten, zu Wurfwaffen gehört keine Waffe, Illusion und Beschwörung haben keinen Zauber. Aus der alten Liste entfallen, weil sie wirken: Überreden (Probe bei Pim), Einschüchtern (Späher verjagen), Heilkunde (Verband), Spähen (Gegner lesen). Neu: Bergbau. Schleichen wirkt seit dem 28.12. (welt „schleichen“), das Hügelvolk seit dem 29.12. (voelker „neue_wuerfe_je_kampf“)"
  },
  "absichten": {
   "_quelle": "1049 (Sokrates 12.11.): was jede Art im MARS ansagt, als Tabelle statt Zweigen in mars.gd _pick_intent; je Eintrag [Absicht, Anzahl im Los, Bedingung]; gewuerfelt nur bei mehr als einer Absicht; Stand gleich dem Code vor 1049 (Test absicht_1049); Namen neuer Absichten von Homer (1057)",

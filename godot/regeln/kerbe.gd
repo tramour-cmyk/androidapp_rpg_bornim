@@ -1758,6 +1758,8 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 	var z: float = m.dice.randf()
 	if tun == "Z_FUNKEN" and m.gegner_ohne_rettung and t.side == "FOES":     # Testmenü „Rettung nie“ wie alt (Mars._brs_zauber)
 		z = 0.0
+	if z >= chance and m.glueck_nimmt(f, chance):     # Glückskind
+		z = m.dice.randf()
 	var info := ["BRS", int(floor(z * 100.0)) + 1, 0, roundi(chance * 100.0), z < chance, 0, false, false]
 	m.casting = null
 	if z >= chance:
