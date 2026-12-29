@@ -8,6 +8,9 @@
 # ZUG: Dreiecke, deren längste Kante gegen die Ruhelage über ZUG_FAKTOR wächst und über ZUG_LANG lang ist (Stoff hängt an der Hand,
 # 1515, 1535). Je Figur und Bewegung zählt das Bild mit den meisten Ecken bzw. Dreiecken.
 # Schwelle: durchstich_1631.json (Sperrklinke wie typen_1268.json): je Figur und Bewegung höchstens der gespeicherte Wert; fehlt er, 0.
+#   Leer seit dem Rücken-Umhang 552: die acht Grenzen „<Tracht>+Umhang“ (BAUER, KLOSTER, ROBE, WALD je M/W). Der Umhang hat kein
+#   Schrankteil mehr im Bau, der Held mit Umhang zählt hier wie ohne und wird nicht doppelt gemessen; die Werte bleiben stehen
+#   (Bello 28.12.: als leer kennzeichnen, nicht löschen), den Umhang misst umhang_552.
 # Rot (Ende 1), wenn ein Wert über Grenze plus Spielraum liegt (spielraum(), 1700); ohne Eintrag nur gemessen (NEU1631). Ohne die Datei nur Messung (Ende 0); die Werte des Laufs stehen in der Zeile SCHWELLE1631
 # (erste Schwelle aus dem Lauf des Bauservers am Stand von main, nicht am Rechner: der Kaufbau dort ist der des Spiels). Neu messen und Schwelle schreiben: -- --schreiben (nur nach Befund, nie um rot zu umgehen).
 # Run: godot --headless --path godot -s res://tests/durchstich_1631.gd [-- --nur=<Figur>]   (ohne Kaufdateien „ohne Kauf“, 0)
@@ -65,7 +68,9 @@ func _lauf() -> void:
 				var m := HeldFigur.baue({"herkunft": h, "volk": "HUMAN", "aussehen": {"geschlecht": g}, "ausruestung": aus}, [])
 				if m == null: continue
 				# ohne Umhangteil im Bau (Stück ohne Schrankteil) sieht der Held mit Umhang aus wie ohne: nicht doppelt messen
-				var sicht := ",".join(m.find_children("*", "MeshInstance3D", true, false).filter(func(x): return (x as MeshInstance3D).visible).map(func(x): return String(x.name)))
+				# 552: der Rücken-Umhang (Cape_*) schwingt an Federknochen, die unter seek steif am Brustwirbel hängen; hier zählt er nicht
+				# (wie bisher mit ruhendem Platz), ihn misst umhang_552 in echter Bewegung je Tracht
+				var sicht := ",".join(m.find_children("*", "MeshInstance3D", true, false).filter(func(x): return (x as MeshInstance3D).visible and not String(x.name).begins_with("Cape_")).map(func(x): return String(x.name)))
 				if um and sicht == start_netze:
 					m.free()
 					continue
@@ -202,7 +207,7 @@ func _sammle(sk: Skeleton3D) -> Dictionary:
 	var rand := PackedInt32Array()
 	for me_ in sk.find_children("*", "MeshInstance3D", true, false):
 		var me := me_ as MeshInstance3D
-		if me.skin == null or me.mesh == null or not me.is_visible_in_tree(): continue
+		if me.skin == null or me.mesh == null or not me.is_visible_in_tree() or String(me.name).begins_with("Cape_"): continue   # 552, siehe oben
 		var nm := String(me.name)
 		if AUSSER.any(func(x): return x in nm): continue
 		var bb := PackedInt32Array(); var bp := []

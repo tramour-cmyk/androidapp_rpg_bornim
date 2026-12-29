@@ -119,6 +119,10 @@ func _haut_lesen(sk: Skeleton3D) -> void:
 		var m := mi as MeshInstance3D
 		if m.skin == null or m.get_parent() is BoneAttachment3D:
 			continue
+		# 552: das Tuch des Rücken-Umhangs hängt an Federknochen, die bei diesem Sprung durch die Bewegung (seek) nicht rechnen; Tuch
+		# gegen Schildbrett misst umhang_552 am gehenden Helden (UMH_SCH, 0 Ecken). Hier zählt weiter der Körper mit seiner Kleidung
+		if String(m.name).begins_with("Cape_"):
+			continue
 		for s in m.mesh.get_surface_count():
 			var ar := m.mesh.surface_get_arrays(s)
 			if ar[Mesh.ARRAY_BONES] == null:
