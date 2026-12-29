@@ -5,7 +5,7 @@
 # Teil 1 (immer, ohne Kaufmodelle): Dateien und Maße aller 50 Trachten des Helden; die Datei bringt nur spine_03 und die Umhangknochen; ein
 #   Umhang im Platz CLOAK zeigt nie mehr das alte Teil der Tracht, kleide meldet „umhang“; ohne Umhang und mit ruhendem Platz nichts;
 #   Umhang.an hängt Netze, Knochen, Fall und Schwingen an ein Gerüst.
-# Teil 2 (mit Kaufmodellen: Wachsoldat an allen zehn Körpern, die vier anderen Herkünfte am Menschen; --trachten: alle 50): Stehen, Gehen, Rennen, Hieb und Rennen mit Rückenschild. Je Bild gezählt:
+# Teil 2 (mit Kaufmodellen: Wachsoldat an allen zehn Körpern, die vier anderen Herkünfte am Menschen, der Zauberlehrling im Hieb auch am Elfen; --trachten: alle 50): Stehen, Gehen, Rennen, Hieb und Rennen mit Rückenschild. Je Bild gezählt:
 #   K2U Ecken von Körper und Kleidung, die in Ruhe unter dem Tuch liegen und nun dahinter herausstehen (mm),
 #   U2K Ecken der Tuch-Innenseite im Körper (mm), UMH_SCH Tuch hinter dem Schildbrett, KRP_SCH Körper hinter dem Schildbrett.
 #   Grenzen in tests/umhang_552.json (Sperrklinke: je Körper und Bewegung höchstens der gespeicherte Wert, fehlt er: 0 Ecken).
@@ -19,6 +19,9 @@ const ZELLE := 0.04
 const TOL := 0.002
 const VOELKER := [["HUMAN", "Mensch"], ["ELF", "Elf"], ["DWARF", "Zwerg"], ["HALFLING", "Hügelvolk"], ["HALF_ORC", "Orkblütiger"]]
 const GRENZEN := "res://tests/umhang_552.json"
+# Herkunft: Völker, an denen ohne --trachten auch der Hieb läuft (Bello 29.12.: der weite Ärmel der Robe berührt im Hieb die Tuchkante
+# bei Elf und Elfe, der Bauserver prüfte den Zauberlehrling nur am Menschen)
+const HIEB_AUCH := {"Zauberlehrling": ["ELF"]}
 const KEIN_KOERPER := ["Hauer", "Icosphere", "Leib_HAND", "Leib_FUSS"]
 const KEIN_TEIL := ["eye", "brow", "hair", "haar", "bart", "beard", "regular", "zopf"]
 
@@ -110,6 +113,12 @@ func teil1() -> void:
 	mm.free()
 	HeldFigur.info = alt
 	Beute.plaetze_aus_probe = null
+	# Grenze für die Tiefe: nur Einträge, die u2k_mm nennen; gleiche Eckenzahl, aber tiefer, ist ein Fehler
+	var tief := {"ecken": [0, 6, 0], "u2k_mm": 25.0}
+	pruefe(_ueber("x", tief, [0, 6, 0], 19.6).is_empty(), "Tiefe unter der Grenze gilt als Fehler")
+	pruefe(_ueber("x", tief, [0, 6, 0], 25.1).size() == 1, "Gegenprobe: gleiche Eckenzahl, tiefer als die Grenze, bleibt grün")
+	pruefe(_ueber("x", tief, [0, 9, 0], 19.6).size() == 1, "Gegenprobe: mehr Ecken als die Grenze bleibt grün")
+	pruefe(_ueber("x", [0, 6, 0], [0, 6, 0], 99.0).is_empty() and _ueber("x", [0, 0, 0], [0, 1, 0], 1.0).size() == 1, "Einträge ohne u2k_mm zählen nicht wie bisher nur die Ecken")
 
 func _attrappe() -> Node3D:
 	var m := Node3D.new()
@@ -360,23 +369,36 @@ func _hieb_dazu(m: Node3D, sk: Skeleton3D, ap: AnimationPlayer) -> void:
 	ap.get_animation_library("").add_animation("Hieb", an)
 	sc.free()
 
+# Eintrag der Grenzen: [K2U, U2K, UMH_SCH(, Schild mm)] oder {"ecken": [...], "u2k_mm": Tiefe}. Nur wer u2k_mm nennt, hat neben der
+# Zahl der Ecken auch eine Grenze für die Tiefe, mit der das Tuch im Körper liegt (Bello 29.12.: die Tiefe wurde bloß gedruckt)
+func _ecken(e: Variant) -> Array:
+	return (e as Dictionary).get("ecken", [0, 0, 0]) if e is Dictionary else e
+
+func _ueber(name: String, e: Variant, w: Array, u2k_mm: float) -> Array:
+	var gr := _ecken(e)
+	var m := []
+	for i in 3:
+		# Spielraum über einer Grenze größer 0 wie durchstich_1631 (Rechenrauschen zwischen Rechner und Bauserver); Grenze 0 bleibt 0
+		var frei := maxi(2, ceili(int(gr[i]) * 0.02)) if int(gr[i]) > 0 else 0
+		if w[i] > int(gr[i]) + frei: m.append("%s: %s %d Ecken, Grenze %d + %d" % [name, ["K2U", "U2K", "UMH_SCH"][i], w[i], int(gr[i]), frei])
+	if e is Dictionary and (e as Dictionary).has("u2k_mm") and u2k_mm > float(e["u2k_mm"]):
+		m.append("%s: U2K %.1f mm tief, Grenze %.1f mm" % [name, u2k_mm, float(e["u2k_mm"])])
+	return m
+
 func _zeile(k: String, bew: String, r: Dictionary) -> void:
 	var name := "%s|%s" % [k, bew]
 	var w := [int(r["k2u"]), int(r["u2k"]), int(r["us"])]
 	werte[name] = w
-	var gr: Array = grenzen.get(name, [0, 0, 0])
 	print("%-22s %-16s K2U %4d / %5.1f mm  U2K %4d / %5.1f mm  UMH_SCH %4d / %5.1f mm  KRP_SCH %5.1f mm  Boden %5.1f cm  Schwung %5.1f cm  %s" % [
 		k, bew, r["k2u"], r["k2u_mm"], r["u2k"], r["u2k_mm"], r["us"], r["us_mm"], r["ks_mm"], r["boden_cm"], r["schwung_cm"], str(r["wo"]) if not r["wo"].is_empty() else ""])
-	for i in 3:
-		# Spielraum über einer Grenze größer 0 wie durchstich_1631 (Rechenrauschen zwischen Rechner und Bauserver); Grenze 0 bleibt 0
-		var frei := maxi(2, ceili(int(gr[i]) * 0.02)) if int(gr[i]) > 0 else 0
-		pruefe(w[i] <= int(gr[i]) + frei, "%s: %s %d Ecken, Grenze %d + %d" % [name, ["K2U", "U2K", "UMH_SCH"][i], w[i], int(gr[i]), frei])
+	var gr := _ecken(grenzen.get(name, [0, 0, 0]))
+	for m in _ueber(name, grenzen.get(name, [0, 0, 0]), w, float(r["u2k_mm"])): pruefe(false, m)
 	pruefe(float(r["ks_mm"]) <= float(gr[3]) if gr.size() > 3 else float(r["ks_mm"]) <= TOL * 1000.0, "%s: Körper %.1f mm hinter dem Schildbrett" % [name, r["ks_mm"]])
 	werte[name].append(snappedf(float(r["ks_mm"]), 0.1))
 	pruefe(float(r["boden_cm"]) > 0.0, "%s: Tuch im Boden (%.1f cm)" % [name, r["boden_cm"]])
 	pruefe(float(r["vorn_cm"]) < 0.0, "%s: Saum vor dem Becken (%.1f cm), Tuch nach vorn gefallen" % [name, r["vorn_cm"]])
 
-func _koerper(volk: Array, g: String, herkunft: String) -> void:
+func _koerper(volk: Array, g: String, herkunft: String, nur_hieb := false) -> void:
 	var k := "%s_%s" % [volk[0], g]
 	if herkunft != "Wachsoldat": k += "/" + herkunft
 	# ohne Umhang: nichts davon am Helden, Schild wie bisher am mittleren Wirbel
@@ -391,7 +413,7 @@ func _koerper(volk: Array, g: String, herkunft: String) -> void:
 	pruefe(rs0 != null and rs0.bone_name == "spine_02", "%s ohne Umhang: Rückenschild nicht am mittleren Wirbel" % k)
 	var schild_ohne: Transform3D = (rs0.get_child(0) as Node3D).transform if rs0 and rs0.get_child_count() > 0 else Transform3D.IDENTITY
 	m0.free()
-	for waffen in [false, true]:
+	for waffen in ([false] if nur_hieb else [false, true]):
 		var m := _held(volk, g, herkunft, true, waffen)
 		var sk := Gebiet.finde(m, "Skeleton3D") as Skeleton3D
 		var ap := Gebiet.finde(m, "AnimationPlayer") as AnimationPlayer
@@ -429,6 +451,7 @@ func _koerper(volk: Array, g: String, herkunft: String) -> void:
 		if not waffen:
 			_hieb_dazu(m, sk, ap)
 			liste = [["Stehen", "Stehen", 0.0], ["Gehen", "Gehen", HeldFigur.TAKT_GEHEN], ["Rennen", "Rennen", HeldFigur.TAKT_RENNEN]]
+			if nur_hieb: liste = []
 			if ap.has_animation("Hieb"): liste.append(["Hieb", "Hieb", 0.0])
 			else: pruefe(false, "%s: Hieb fehlt (kampf-bewegungen.bin)" % k)
 		else:
@@ -467,10 +490,12 @@ func _lauf() -> void:
 	# Wachsoldat an allen Völkern, die übrigen Herkünfte am Menschen (jede Tracht einmal je Geschlecht); --trachten: alles (50 Körper)
 	for hk in ["Wachsoldat", "Zauberlehrling", "Jägerkind", "Klosterschüler", "Wanderer"]:
 		for v in VOELKER:
-			if hk != "Wachsoldat" and v[0] != "HUMAN" and not "--trachten" in args: continue
+			# dazu nur der Hieb, wo er auf dem Bauserver sonst ungeprüft bliebe (HIEB_AUCH)
+			var nur_hieb: bool = not "--trachten" in args and v[0] in (HIEB_AUCH.get(hk, []) as Array)
+			if hk != "Wachsoldat" and v[0] != "HUMAN" and not "--trachten" in args and not nur_hieb: continue
 			for g in ["M", "W"]:
 				if nur != "" and not ("%s_%s" % [v[0], g]).begins_with(nur): continue
-				await _koerper(v, g, hk)
+				await _koerper(v, g, hk, nur_hieb)
 	print("WERTE552 " + JSON.stringify(werte))
 	if "--schreiben" in args:
 		var f := FileAccess.open(GRENZEN, FileAccess.WRITE)
@@ -478,7 +503,9 @@ func _lauf() -> void:
 		var rest := {}
 		for n in werte:
 			var w: Array = (werte[n] as Array).slice(0, 3)
-			if w.max() > 0: rest[n] = w
+			var alt_e: Variant = grenzen.get(n)
+			if alt_e is Dictionary and (alt_e as Dictionary).has("u2k_mm"): rest[n] = {"ecken": w, "u2k_mm": alt_e["u2k_mm"]}
+			elif w.max() > 0: rest[n] = w
 		f.store_string(JSON.stringify(rest, "\t", true) + "\n")
 		print("UMHANG552 Grenzen geschrieben")
 	print("UMHANG552 %d s" % ((Time.get_ticks_msec() - t0) / 1000))

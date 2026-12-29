@@ -159,11 +159,14 @@
 		2,
 		0
 	],
-	"ELF_M/Zauberlehrling|Gehen": [
-		0,
-		3,
-		0
-	],
+	"ELF_M/Zauberlehrling|Hieb": {
+		"ecken": [
+			0,
+			2,
+			0
+		],
+		"u2k_mm": 25.0
+	},
 	"ELF_W/Jägerkind|Gehen": [
 		0,
 		161,
@@ -224,6 +227,14 @@
 		9,
 		0
 	],
+	"ELF_W/Zauberlehrling|Hieb": {
+		"ecken": [
+			0,
+			4,
+			0
+		],
+		"u2k_mm": 25.0
+	},
 	"HALFLING_M/Jägerkind|Gehen": [
 		0,
 		78,
@@ -307,11 +318,6 @@
 	"HALFLING_W/Klosterschüler|Hieb": [
 		0,
 		4,
-		0
-	],
-	"HALFLING_W/Zauberlehrling|Hieb": [
-		0,
-		2,
 		0
 	],
 	"HALF_ORC_M/Wanderer|Gehen": [
@@ -424,11 +430,6 @@
 		1,
 		0
 	],
-	"HUMAN_M/Zauberlehrling|Gehen": [
-		0,
-		1,
-		0
-	],
 	"HUMAN_W/Jägerkind|Gehen": [
 		0,
 		18,
@@ -488,5 +489,13 @@
 		4,
 		8,
 		0
-	]
+	],
+	"HUMAN_W/Zauberlehrling|Hieb": {
+		"ecken": [
+			0,
+			6,
+			0
+		],
+		"u2k_mm": 25.0
+	}
 }

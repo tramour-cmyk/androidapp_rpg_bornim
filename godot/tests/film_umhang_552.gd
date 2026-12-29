@@ -6,7 +6,7 @@ const Mars = preload("res://regeln/mars.gd")
 # Umgebung: SCHILD=0 ohne Schild (Vorgabe: Startausrüstung, Schild auf dem Rücken), OHNE=1 ohne Umhang (Vergleich), VOLK, G (m/w),
 #   HERKUNFT (Vorgabe Wachsoldat), SCHWERT=1 Langschwert in die Hand, KURZ=1 kurze Fassung, FREI=1 Hieb ohne Beruhigung (feder.hieb),
 #   SAAT=<n> fester Hieb, LEBEN=<n> Leben des Helden (1: er fällt beim ersten Treffer), RING=0 der Spieler trifft den Ring nicht (der Held wird getroffen),
-#   NUR=welt|kampf, GEGNER (Vorgabe RUDEL), UHR (Minuten, Vorgabe 600), BILDER=<ordner>: Einzelbilder an den Marken
+#   NUR=welt|kampf|schleichen (geduckt auf der Karte), GEGNER (Vorgabe RUDEL), UHR (Minuten, Vorgabe 600), BILDER=<ordner>: Einzelbilder an den Marken
 # Zum Schneiden druckt er „FILM552 <Marke> Bild n“ (Bild = Bild des Films).
 # Aufruf im Ordner godot, mit Kaufmodellen:
 #   godot --rendering-driver vulkan --rendering-method mobile --path . --resolution 540x1170 --fixed-fps 30 --write-movie x.avi -s res://tests/film_umhang_552.gd
@@ -71,6 +71,21 @@ func _lauf() -> void:
 	for i in 30: await process_frame
 	b0 = Engine.get_process_frames()
 	print("FILM552 b0 %d" % b0)
+	if nur == "schleichen":   # geduckt auf der Karte: stehen, seitlich gehen, von der Kamera weg gehen, stehen
+		spiel.schleichen_an()
+		await _marke("schleicht_steht")
+		for i in 45: await process_frame
+		await _gehe(spiel, Vector3(-1, 0, 0), false, 2.5)
+		await _marke("schleicht_seite")
+		await _gehe(spiel, Vector3(0, 0, -1), false, 2.5)
+		await _marke("schleicht_weg")
+		for i in 45: await process_frame
+		await _marke("schleicht_steht_wieder")
+		spiel.schleichen_aus()
+		for i in 20: await process_frame
+		await _marke("fertig")
+		quit(0)
+		return
 	if nur != "kampf":
 		await _marke("welt_steht")
 		for i in 15: await process_frame
