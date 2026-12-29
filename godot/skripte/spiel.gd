@@ -441,7 +441,7 @@ func zuende_an(f: Dictionary) -> void:
 	wer.haende_frei()   # isst oder trinkt er noch, liefe die Drehung erst danach
 	while wer.wende != "":   # erst zu Ende drehen, sonst stünde er seitlich zur Fackel
 		await get_tree().process_frame
-		if not is_instance_valid(wer) or wer != held or held.geht(): return
+		if not is_instance_valid(wer) or wer != held or held.geht() or im_kampf: return
 	if held.sammelt(): return
 	if held.zuende(Wandfackeln.flamme_ort(gebiet, f), String(b["name"]), float(b["ueberblendung_s"])) > 0.0:
 		var bis := held.sammeln_bis
@@ -861,7 +861,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 			erg["held"] = aufruf.kampf.mars.find("hero")     # 532: ZP, Verbrauchtes, Zustände nach dem Kampf
 			erg["rauch"] = aufruf.kampf.mars.smoke_thrown     # 494: Morwens Rauchbündel geworfen (Battle.smokeBundle nimmt es weg)
 		erg["ende"] = String(o))
-	held.halt(); held.richtung = Vector3.ZERO
+	held.halt(); held.haende_frei(); held.richtung = Vector3.ZERO
 	# die Welt ruht unsichtbar; Kamera und Umgebung des Kampforts gelten (sonst zeichnet unsere Kamera, unsere Umgebung zuerst)
 	var umgebung: Array = find_children("*", "WorldEnvironment", true, false)
 	var env_alt := umgebung.map(func(we): return we.environment)
@@ -1162,7 +1162,7 @@ func _kampf_auf_karte(monster: String, eroeffnung: String, wer: Streuner) -> voi
 	# bemerkt, aber er stiess an ihn, bevor die Jagd begann: auch das ist ein Fehlschlag
 	if angeschlichen or (wer != null and held.schleicht and not wer.jagt and not Schleichen.wachsam(wer.art)): schleichen_geuebt(wer, angeschlichen)
 	schleichen_aus()
-	held.halt(); held.richtung = Vector3.ZERO
+	held.halt(); held.haende_frei(); held.richtung = Vector3.ZERO
 	ziel_person = null; ziel_stoss = Vector2i(-1, -1)
 	var hier := karte.id
 	blick_nach = held.blick()
@@ -1181,7 +1181,7 @@ var blick_nach := "DOWN"   # 490: Blick nach dem Kampf (Monster der Karte: wie v
 # geht weiter (Grimmzahn bricht zusammen …); verloren oder geflohen: die Szene endet (Game.endBattle)
 func _szenenkampf(monster: String, flagge: String) -> void:
 	im_kampf = true
-	held.halt(); held.richtung = Vector3.ZERO
+	held.halt(); held.haende_frei(); held.richtung = Vector3.ZERO
 	blick_nach = held.blick()
 	var ende := await kampf_im_wald(held.kachel, String(Streuner.GRUPPE[monster]))
 	blick_nach = "DOWN"
