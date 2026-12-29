@@ -9,6 +9,7 @@
   "geroell_breite_cm": 38,
   "pfuetze_tief_cm": 3.0,
   "pfuetze_spiegel_cm": -1.0,
+  "ausgang_schein": {"_": "mittags wird der Steinboden zum Ausgang hin heller, nachts nicht (toon.gdshader ausgang): hell = Stärke, farbe, ab und voll = Kacheln vor (-) und hinter dem Kartenrand, seite = Anteil der halben Gangbreite, ab dem es zur Wand hin ausläuft", "hell": 1.2, "farbe": [1.0, 0.9, 0.7], "ab": -0.5, "voll": 2.5, "seite": 0.35},
   "pfuetze_radius": [
    0.28,
    0.42
