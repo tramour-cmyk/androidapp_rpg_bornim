@@ -1,0 +1,14 @@
+{
+	"_": "Linker Arm mit der Fackel (skripte/fackelarm.gd), Bello 29.12.: Faust gegen das linke Schultergelenk in m bei arm_m Armlänge (Schulter bis Handgelenk), kürzere Arme im Verhältnis. schwung: Anteil des Armschwungs der Bewegung. stiel_*: Neigung des Stiels gegen die Senkrechte (Tangens). unterarm_dreht: Anteil der Handdrehung, den der Unterarm übernimmt. blende_s: heben und senken.",
+	"arm_m": 0.52,
+	"neben_m": 0.12,
+	"vor_m": 0.32,
+	"hoch_m": -0.15,
+	"schwung": 0.12,
+	"ellbogen_aussen": 0.35,
+	"ellbogen_hinten": 0.3,
+	"stiel_aussen": 0.15,
+	"stiel_vor": 0.2,
+	"unterarm_dreht": 0.7,
+	"blende_s": 0.4
+}

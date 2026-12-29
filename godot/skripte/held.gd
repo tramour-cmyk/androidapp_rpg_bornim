@@ -89,6 +89,7 @@ var laeuft := false
 var fackel: OmniLight3D
 var flamme: MeshInstance3D
 var fackel_teil: Fackel   # 1140: fackel.gd, auch im Menü und im Kampfort
+var fackelarm: Fackelarm   # hebt den linken Arm mit der Fackel (fackelarm.gd)
 var kachel := Vector2i(-1, -1)
 var auf := Vector2i(-1, -1)   # Paula 10.12.: Kachel, fuer die steht_auf zuletzt kam
 var zeit := 0.0
@@ -188,6 +189,10 @@ func baue_figur() -> void:
 	if anim: anim.play("Stehen")
 	atem = Gebiet.atem_an(modell, anim, 4532)   # 453.2: eigene Atemschicht (gebiet.gd atem_an)
 	baue_fackel()
+	if kauf and fackel_teil:   # beim An- und Ablegen (neu_figur) hebt und senkt er den Arm von dort, wo er war
+		var war := fackelarm.w if fackelarm else -1.0
+		fackelarm = Fackelarm.an(Gebiet.finde(modell, "Skeleton3D") as Skeleton3D, fackel_teil, modell)
+		if fackelarm: fackelarm.w = war
 	feuerhaende = null
 	var hsk := Gebiet.finde(modell, "Skeleton3D") as Skeleton3D
 	if kauf and hsk:   # Samuel 14.12.: die Flasche in der Hand beim Trinken (trinke), wie Borins Becher (leute.gd)
@@ -351,6 +356,7 @@ func zuende(ort: Vector3, bewegung: String, ueberblendung: float) -> float:
 	create_tween().tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, atan2(hin.x, hin.z)), ueberblendung)
 	if feuerhaende:
 		var sk := Gebiet.finde(modell, "Skeleton3D") as Skeleton3D
+		if traegt_fackel and fackel_teil: fackel_teil.richte()   # gemessen an der Hand der Bewegung, nicht am erhobenen Arm
 		var lang := flamme.global_position.y - (sk.global_transform * sk.get_bone_global_pose(sk.find_bone("hand_l"))).origin.y if traegt_fackel and flamme else 0.0
 		feuerhaende.feuer = ort - Vector3.UP * lang
 		feuerhaende.pose = "zuenden"
@@ -868,6 +874,8 @@ func _process(dt: float) -> void:
 	if flamme:
 		var innen := flamme.get_child(1) as Node3D
 		innen.scale = Vector3.ONE * (0.85 + 0.2 * sin(zeit * 17.0 + 1.3))
+	# Schleichen, Essen, Sammeln und Anzünden führen beide Arme selbst
+	if fackelarm: fackelarm.oben = traegt_fackel and essen_bis < 0.0 and not sammelt() and not (schleicht and gang_s > 0.01)
 	if fackel and traegt_fackel: richte_fackel()   # Runde 5b: erst nach dem Schritt (vorher blieb die Fackel ein Bild zurueck)
 	richte_funke(dt)   # 677
 
