@@ -73,6 +73,8 @@
     "SMOKE": "throw"
   },
   "elite_tempo": 0.9,
+  "netz_treffer_quelle": "Das Netz der Riesenspinne haftet am Ziel (Testbuild 334: stumm); Aufnahmen tools/klang/netz.py; Pegel und Tempo Startwert, Zeitpunkt aus dem Flug (kampfort.gd, netz_fx.json zeit.flug_s)",
+  "netz_treffer": {"klang":"netz_treffer","pegel":0.8,"tempo":1.0},
   "ruhelaut_quelle": "4.7 (Vorgang 18): Ruhegeste -> [Fassung von idle_<stimme> (0-2, -1 zufällig), Pegel]; Knurren und Hecheln wie bisher beim Wolf (figur.gd RUHE_LAUT), die übrigen Gesten Startwert; Wiedergabe klang.gd ruhelaut",
   "ruhelaut": {
     "Knurren": [1,0.4],
