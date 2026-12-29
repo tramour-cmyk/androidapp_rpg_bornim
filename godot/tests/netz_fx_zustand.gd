@@ -48,6 +48,27 @@ func _check_shaders_and_json() -> void:
 	_ok(not (reg["licht_schutz"] as Dictionary).has("max_omni_lights"), "JSON tot entfernt: max_omni_lights")
 	_ok(not (reg["licht_schutz"] as Dictionary).has("min_dist_m"), "JSON tot entfernt: min_dist_m")
 
+func _make_mock_humanoid(parent: Node3D, hip_w: float, knee_y: float, hip_y: float) -> Node3D:
+	var n := Node3D.new()
+	var sk := Skeleton3D.new()
+	sk.name = "Skeleton3D"
+	var bones := [
+		["thigh_l", Vector3(hip_w * 0.5, hip_y, 0.0)],
+		["calf_l", Vector3(hip_w * 0.5, knee_y, 0.12)],
+		["foot_l", Vector3(hip_w * 0.5, 0.08, 0.04)],
+		["thigh_r", Vector3(-hip_w * 0.5, hip_y, 0.0)],
+		["calf_r", Vector3(-hip_w * 0.5, knee_y, -0.08)],
+		["foot_r", Vector3(-hip_w * 0.5, 0.08, -0.14)],
+	]
+	for b: Array in bones:
+		var bi: int = sk.add_bone(String(b[0]))
+		sk.set_bone_rest(bi, Transform3D(Basis.IDENTITY, b[1] as Vector3))
+		sk.set_bone_pose_position(bi, b[1] as Vector3)
+	n.add_child(sk)
+	parent.add_child(n)
+	sk.force_update_all_bone_transforms()
+	return n
+
 func _check_race_wrap(race: String, expect_min_r: float, expect_max_r: float) -> void:
 	var h: BrsHeld = Testmodus.probeheld("Wachsoldat", 3, race)
 	h.name = "Probe_" + race
@@ -70,12 +91,15 @@ func _check_race_wrap(race: String, expect_min_r: float, expect_max_r: float) ->
 	var sf: Node3D = kf.figures[sp.id]
 	var fx: Node3D = NetzFx.spawn_wurf(kf, sf, hf, false, 0.0, false, String(sp.id), "hero", true)
 	fx.call("set_preview_time", 1.2)
-	var has_b: bool = bool(fx.call("_has_leg_bones"))
+	var has_sk: bool = fx.get("_tg_sk") != null
 	var lr: float = float(fx.get("_tg_leg_r"))
 	var has_loop_v: bool = fx._im_wrap_loop.get_surface_count() > 0
 	var has_cord_v: bool = fx._im_wrap_cords.get_surface_count() > 0
-	_ok(has_b, "%s Beinknochen gecacht" % race)
-	_ok(lr >= expect_min_r and lr <= expect_max_r, "%s Beinradius %.3f in [%.3f..%.3f]" % [race, lr, expect_min_r, expect_max_r])
+	if has_sk:
+		_ok(bool(fx.call("_has_leg_bones")), "%s Beinknochen gecacht (echtes Modell)" % race)
+		_ok(lr >= expect_min_r and lr <= expect_max_r, "%s Beinradius %.3f in [%.3f..%.3f]" % [race, lr, expect_min_r, expect_max_r])
+	else:
+		_ok(bool(fx.get("_tg_cached")) and lr > 0.05, "%s Fallback-Bindung ohne Kaufmodell (r=%.3f)" % [race, lr])
 	_ok(has_loop_v and has_cord_v, "%s Zweibein-Bindung erzeugt (Loop + Kreuz)" % race)
 	fx.free()
 	kf.queue_free()
@@ -126,7 +150,24 @@ func _run() -> void:
 	_ok(fx != null, "spawn_wurf erzeugt Node")
 	_ok(fx.find_children("*", "OmniLight3D", true, false).is_empty(), "0 OmniLight3D im NetzFx")
 	_ok(bool(fx.get("_sp_cached")) and bool(fx.get("_tg_cached")), "Skelette einmalig gecacht")
-	_ok(int(fx.get("_sp_bone")) >= 0 and bool(fx.call("_has_leg_bones")), "Spinne Abdomen + Mensch Beinknochen gecacht")
+	if fx.get("_sp_sk") != null and fx.get("_tg_sk") != null:
+		_ok(int(fx.get("_sp_bone")) >= 0 and bool(fx.call("_has_leg_bones")), "Spinne Abdomen + Mensch Beinknochen gecacht")
+	else:
+		# Synthetische Skeleton3D-Pruefung (laeuft auch in CI ohne Kaufmodelle!)
+		var mock_sp := Node3D.new(); var sp_sk := Skeleton3D.new(); sp_sk.name = "Skeleton3D"
+		var ab_i: int = sp_sk.add_bone("Abdomen_3")
+		sp_sk.set_bone_rest(ab_i, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.45, -0.3)))
+		sp_sk.set_bone_pose_position(ab_i, Vector3(0.0, 0.45, -0.3))
+		mock_sp.add_child(sp_sk); kf.add_child(mock_sp)
+		sp_sk.force_update_all_bone_transforms()
+		var mock_dw := _make_mock_humanoid(kf, 0.254, 0.29, 0.45)
+		var mock_hl := _make_mock_humanoid(kf, 0.148, 0.29, 0.48)
+		var fx_dw: Node3D = NetzFx.spawn_wurf(kf, mock_sp, mock_dw, false, 0.0, false, "sp_m", "dw_m", true)
+		var fx_hl: Node3D = NetzFx.spawn_wurf(kf, mock_sp, mock_hl, false, 0.0, false, "sp_m", "hl_m", true)
+		fx_dw.call("set_preview_time", 1.2); fx_hl.call("set_preview_time", 1.2)
+		var r_dw: float = float(fx_dw.get("_tg_leg_r")); var r_hl: float = float(fx_hl.get("_tg_leg_r"))
+		_ok(int(fx_dw.get("_sp_bone")) == ab_i and bool(fx_dw.call("_has_leg_bones")) and bool(fx_hl.call("_has_leg_bones")) and r_dw >= 0.125 and r_dw <= 0.165 and r_hl >= 0.068 and r_hl <= 0.105, "Synthetischer Knochen-Cache & Skalierung (Zwerg r=%.3f, Huegelvolk r=%.3f, Abdomen_3)" % [r_dw, r_hl])
+		fx_dw.free(); fx_hl.free(); mock_sp.free(); mock_dw.free(); mock_hl.free()
 	_ok(is_equal_approx(float(fx._mat_proj.get_shader_parameter("albedo_mul")), 1.0), "Wald Flug albedo_mul == 1.0")
 	_ok(is_equal_approx(float(fx._mat_wrap.get_shader_parameter("albedo_mul")), 1.0), "Wald Fessel albedo_mul == 1.0")
 	_ok(is_equal_approx(float(fx._mat_tether.get_shader_parameter("albedo_mul")), 1.0), "Wald Zugfaden albedo_mul == 1.0")
