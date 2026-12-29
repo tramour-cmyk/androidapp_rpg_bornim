@@ -152,7 +152,7 @@ func trinke(id: String) -> float:
 	var tp := Feuerhaende.tz("tempo", 1.0)
 	var dauer := Feuerhaende.tz("dauer_s", 3.0) / tp
 	halt(); richtung = Vector3.ZERO
-	_isst(true)
+	haende_frei()
 	feuerhaende.trank_farbe = Color(String(Feuerhaende.trinken_daten().get("farben", {}).get(id, Feuerhaende.trinken_daten().get("glas_farbe", "8a1418"))))
 	if feuerhaende.becher: feuerhaende.becher.queue_free(); feuerhaende.becher = null   # neue Farbe
 	feuerhaende.zug_t = 0.0
@@ -191,7 +191,7 @@ func iss(hockt := false) -> float:
 	if anim == null or feuerhaende == null: return 0.0
 	var dauer := float(Leute.ruhe_daten()["arme"]["essen_dauer_s"])
 	if not hockt:
-		_trinkt(true); _isst(true)
+		haende_frei()
 		halt(); richtung = Vector3.ZERO
 		_lege_ab(false)
 		anim.play("Stehen", 0.2, 1.0)
@@ -224,13 +224,35 @@ func _isst(moving: bool) -> bool:
 # (daten/sammeln.json je Art, spiel.gd sammle); gibt die Dauer, 0 ohne die Bewegung. Wer losgeht, bricht ab (wie trinke)
 var sammeln_bis := -1.0
 
+## Trinken, Essen und das Anzünden enden, bevor die Hände etwas Neues tun: Waffe zurück, nichts bleibt in der Hand hängen
+func haende_frei() -> void:
+	_trinkt(true); _isst(true)
+	if feuerhaende and feuerhaende.pose == "zuenden": _sammelt(true)
+
 func sammle(bewegung: String, ueberblendung: float) -> float:
 	if anim == null or not anim.has_animation(bewegung): return 0.0
+	haende_frei()
 	halt(); richtung = Vector3.ZERO
 	anim.play(bewegung, ueberblendung)
 	anim.speed_scale = 1.0   # nach dem Gehen zum Kraut stand noch dessen Takt (0,12): die Bewegung kroch und brach vor der Hand ab
 	sammeln_bis = zeit + anim.get_animation(bewegung).length
 	return anim.get_animation(bewegung).length
+
+## die linke Hand an den Kopf [ort] (Welt) der Wandfackel, der Körper gerade davor; trägt er selbst eine Fackel, zündet er mit ihr
+func zuende(ort: Vector3, bewegung: String, ueberblendung: float) -> float:
+	var dauer := sammle(bewegung, ueberblendung)
+	if dauer <= 0.0 or not ort.is_finite(): return dauer
+	var hin := ort - global_position
+	create_tween().tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, atan2(hin.x, hin.z)), ueberblendung)
+	if feuerhaende:
+		var sk := Gebiet.finde(modell, "Skeleton3D") as Skeleton3D
+		var lang := flamme.global_position.y - (sk.global_transform * sk.get_bone_global_pose(sk.find_bone("hand_l"))).origin.y if traegt_fackel and flamme else 0.0
+		feuerhaende.feuer = ort - Vector3.UP * lang
+		feuerhaende.pose = "zuenden"
+	return dauer
+
+func hand_zurueck() -> void:
+	if feuerhaende and feuerhaende.pose == "zuenden": feuerhaende.pose = ""
 
 func hat_bewegung(n: String) -> bool: return anim != null and anim.has_animation(n)
 
@@ -259,6 +281,7 @@ func _sammelt(moving: bool) -> bool:
 	if sammeln_bis < 0.0: return false
 	if moving or zeit >= sammeln_bis:
 		sammeln_bis = -1.0
+		hand_zurueck()
 		nimm_auf()   # nach dem Hocken: Waffe und Bogen wieder in der Hand
 		ruhe = "Stehen"; ruhe_bis = -1.0
 		return false
@@ -271,6 +294,7 @@ func hocke(ort: Vector3, brat_ort: Vector3) -> float:
 	var f: Dictionary = Leute.ruhe_daten().get("folgen", {}).get("Hocken", {})
 	var rein := String(f.get("rein", ""))
 	if anim == null or not anim.has_animation(rein) or not anim.has_animation("Hocken"): return 0.0
+	haende_frei()
 	halt(); richtung = Vector3.ZERO
 	anim.speed_scale = 1.0
 	anim.play(rein, float(f.get("blende", 0.5)), Leute.ruhe_tempo(rein))
