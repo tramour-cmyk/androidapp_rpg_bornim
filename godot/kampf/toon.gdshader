@@ -5,6 +5,7 @@ uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic, repeat_e
 uniform float glow = 0.0;
 uniform float glut = 0.0;          // 348.7 Grimmzahn: Eckfarbe mit Alpha 0 glüht (Augen, wolf.py)
 uniform float fill = 0.0;          // Held: Mindesthelligkeit im Schatten
+uniform float lampen_grenze = 0.0;   // Höhle als Karte (hoehlenlicht.gd figur_grenze): bremst helle Flächen unter einer Lampe, kleiner = dunkler, 0 = aus
 uniform float sway = 0.0;          // Laub: im Wind wiegen
 uniform float cut_on = 0.0;        // Durchsicht (DESIGN-STIL „Karte und Räume“, 353a): Laub vor dem Helden weich ausblenden
 uniform vec3 cut_pos = vec3(0.0);  // Brust des Helden
@@ -120,5 +121,9 @@ void light() {
 	else b = smoothstep(0.30, 0.42, l) * 0.45 + smoothstep(0.03, 0.10, l) * 0.55;
 	if (LIGHT_IS_DIRECTIONAL) b = max(b, fill);
 	if (relief_tiefe > 0.0 && relief_schatten > 0.0) b *= 1.0 - relief_schatten * smoothstep(0.0, relief_kante, dot(v_glatt, LIGHT) - dot(NORMAL, LIGHT));
+	if (lampen_grenze > 0.0 && !LIGHT_IS_DIRECTIONAL) {   // helle Flächen gebremst, dunkle behalten ihr Licht; die Neigung zum Licht bleibt
+		vec3 h = ALBEDO * LIGHT_COLOR / PI;
+		b /= 1.0 + max(h.r, max(h.g, h.b)) / lampen_grenze;
+	}
 	DIFFUSE_LIGHT += b * LIGHT_COLOR / PI;
 }

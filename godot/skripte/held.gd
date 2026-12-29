@@ -876,6 +876,7 @@ var nacht_k := 0.0
 var in_hoehle := false   # 492: alt MapLight „dark = if (map.kind == CAVE) 1.0“: die Fackel brennt dort wie nachts
 func fackel_neu(traegt: bool, raum: bool, hoehle := false) -> void:
 	traegt_fackel = traegt; im_raum = raum; in_hoehle = hoehle
+	if in_hoehle and modell: Hoehlenlicht.figur_grenze(modell)
 	nacht(nacht_k)
 
 var mats: Array = []   # Held im Schatten nicht nur Umriss (Probe Build 11), nachts nicht (sonst leuchtet er)
