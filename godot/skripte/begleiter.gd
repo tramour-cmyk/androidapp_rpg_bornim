@@ -48,6 +48,8 @@ var los_ms := 0
 var denk_ms := 0
 var ruhe_ms := 0
 var seite_vor := 0.0
+var kurs := Vector2.ZERO          # wohin er zuletzt wirklich ging
+var kurs_bis := 0                 # vorher kehrt er nicht wieder um
 var streu := Vector2.ZERO
 var weg_ms := 0
 var weg_pkt: Array[Vector2i] = []
@@ -264,10 +266,11 @@ func geh(jetzt: int, dt: float, held_pos: Vector3) -> void:
 		denk_ms = jetzt + int(w["entscheid_ms"])
 		nah = herde.leiber_um(self)
 		_entscheide(jetzt)
+		_halte_kurs(jetzt)
 		ruhig = not unterwegs and tempo <= 0.0 and luft(ort, gedreht) > float(w["luft_ruhig"])
 	# Tempo weich, im Gehen dreht er mit, weite Wenden erst fast auf der Stelle
 	var ziel := atan2(float(blick.x), float(blick.y))
-	if unterwegs: ziel = atan2(richtung.x, richtung.y) if richtung != Vector2.ZERO else gedreht
+	if unterwegs: ziel = atan2(richtung.x, richtung.y) if richtung != Vector2.ZERO and (not weicht or hof != Vector2.INF) else gedreht     # rückt er nur kurz zur Seite, dreht er sich nicht
 	var rest := absf(angle_difference(gedreht, ziel))
 	var ging := 0.0
 	if not ruhig or rest > DREH_TRITT or tritt_dreht:
@@ -441,7 +444,7 @@ func _entscheide(jetzt: int) -> void:
 		_steh(jetzt)
 		return
 	# er will, kommt aber nicht vom Fleck: im engen Gang fehlt ihm der Platz zum Wenden
-	if jetzt - fort_ms > int(w["eng_ms"]) and tempo < float(w["tempo_min"]) and _in_die_mitte(): return
+	if jetzt >= kurs_bis and jetzt - fort_ms > int(w["eng_ms"]) and tempo < float(w["tempo_min"]) and _in_die_mitte(): return
 	# Wunsch: mit dem Anführer mit, dazu der Zug zum Platz; ist der Weg verstellt, um das Hindernis herum
 	var hoechst := maxf(float(w["tempo_ruhe" if d.length() < float(w["weit_ab"]) else "tempo_weit"]), fuehrt * remap(clampf(d.length(), float(w["los_ab"]), float(w["weit_ab"])), float(w["los_ab"]), float(w["weit_ab"]), float(w["aufholen"]), float(w["aufholen_weit"])))
 	var wunsch := anfuehrer.lauf_v + d * float(w["zug"])
@@ -458,7 +461,20 @@ func _entscheide(jetzt: int) -> void:
 		v = float(w["tempo_min"])
 	if not _steuere(wunsch.normalized(), v, bis):
 		soll = 0.0
-		if jetzt - fort_ms > int(w["eng_ms"]) and not _in_die_mitte(): _weiche()      # eingeklemmt zwischen Wand und Gefährten: rückwärts oder seitlich heraus
+		if jetzt >= kurs_bis and jetzt - fort_ms > int(w["eng_ms"]) and not _in_die_mitte(): _weiche()      # eingeklemmt zwischen Wand und Gefährten: rückwärts oder seitlich heraus
+
+## Ruhe (Chef 29.12.: „ab gewissen Stellen ist dann so ein wildes Gedrehe“): Die Entscheidung fällt alle „entscheid_ms“ neu und kippte
+## zwischen zwei fast gleich guten Richtungen. Wer eben deutlich umgeschwenkt ist, bleibt bis „kurs_ms“ dabei: Will er vorher wieder
+## zurück, wartet er so lange im Stand. Rückt ihm jemand auf den Leib, schiebt ihn _schiebe trotzdem weg
+func _halte_kurs(jetzt: int) -> void:
+	if jagt or not unterwegs or soll <= 0.0 or richtung == Vector2.ZERO: return
+	if absf(kurs.angle_to(richtung)) > float(werte()["kurs_ab"]):
+		if jetzt < kurs_bis:
+			soll = 0.0
+			richtung = achse(gedreht)
+			return
+		kurs_bis = jetzt + int(werte()["kurs_ms" if platz.distance_to(ort) < float(werte()["weit_ab"]) else "kurs_weit_ms"])
+	kurs = richtung
 
 ## in Richtung r mit Tempo v, um alles herum, was in den nächsten Augenblicken im Weg ist; false: nirgends Platz. bis: so weit geht es
 ## geradeaus (Nase am Wegpunkt), was dahinter an Baum und Wand kommt, zählt nicht: dort biegt er ab
@@ -468,12 +484,15 @@ func _steuere(r: Vector2, v: float, bis := INF) -> bool:
 	var best := Vector2.ZERO
 	var bw := INF
 	var wo := wand(ort, gedreht)
+	var treu := float(w["kurs_treu"]) if herde.jetzt < kurs_bis else 0.0
 	var lo: Array[float] = []
 	for k in zeiten.size(): lo.append(luft(ort, gedreht, k + 1))
 	for a: float in w["winkel"]:
 		var kosten := absf(a) + (float(w["seite_treu"]) if seite_vor * a < 0.0 else 0.0)
 		if kosten >= bw: continue
 		var e := r.rotated(a)
+		kosten += treu * absf(kurs.angle_to(e))
+		if kosten >= bw: continue
 		var yaw := atan2(e.x, e.y)
 		# der erste Schritt und das erste Stück Drehung müssen gehen, dann die nächsten Augenblicke
 		var gut := _darf(ort + (e if weicht else achse(Leute.drehe(gedreht, yaw, float(w["probe_dreh"][0])))) * float(w["probe_schritt"]), Leute.drehe(gedreht, yaw, float(w["probe_dreh"][1])))
@@ -550,8 +569,7 @@ func _steh(jetzt: int) -> void:
 	soll = 0.0
 	seite_vor = 0.0
 	weg_pkt.clear()
-	var dr := herde.zufall_rudel.randi_range(-1, 1)
-	blick = Gang.RICHTUNGEN[posmod(Gang.richtung_nr(gedreht) + dr, 8)]
+	blick = Gang.RICHTUNGEN[Gang.richtung_nr(gedreht)]      # umsehen kommt später (verweile)
 	geste_ab = jetzt + herde.zufall_rudel.randi_range(int(werte()["geste_ms"][0]), int(werte()["geste_ms"][1]))
 
 func _wegpunkt(p: Vector2, jetzt: int) -> Vector2:
