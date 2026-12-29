@@ -4,6 +4,7 @@ extends RefCounted
 ## Figuren, was hinter ihnen fliegt; Maße weiter in Bildpunkten. Nur, was MARS wirft: Funkenpfeil, Arkanpfeil, Glutstrahlen, Glutkugel, Gleißstrahl,
 ## Heilung, Beistand, Flammenfächer und der Pfeil. Maß wie alt: u = Höhe des Getroffenen / 40 (ein Wolf steht rund 40 Einheiten hoch).
 
+const WurfmesserFx = preload("res://kampf/wurfmesser_fx.gd")
 ## Was fliegt, geht beim Fehlschlag am Ziel vorbei (BattleFx.kt FLYING)
 const FLYING := ["ARROW", "THROWING_KNIFE", "FIRE_BOLT", "MISSILES", "RAYS", "FIREBALL", "SACRED_FLAME", "WEB", "BOMB_FIRE", "BOMB_HOLY", "BOMB_SMOKE"]
 ## 935 (Chef 11.11., 20:34: „kein Wurf … Keine Parabel, die geworfen wurde“): Brandflasche und
@@ -83,7 +84,7 @@ static func duration(kind: String) -> float:
 		"MISSILES", "FIRE_BOLT", "ARROW", "HEAL", "BLESS", "BOMB_FIRE", "BOMB_HOLY":     # 935: wie alt 750
 			return 750.0
 		"THROWING_KNIFE":
-			return 420.0
+			return WurfmesserFx.flug_dauer_ms()
 		"WEB":     # 494: langsamer als der Pfeil, bleibt kurz am Ziel kleben
 			return 1100.0
 		"BOMB_SMOKE":     # 1222: die Wolke bleibt hängen

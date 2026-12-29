@@ -32,7 +32,12 @@ func _lauf() -> void:
 	pruefe(float(b0.get("los_s", 0.0)) > 0.1 and float(b0.get("los_s", 0.0)) < float(b0.get("zeige_wieder_s", 0.0)) and float(b0.get("zeige_wieder_s", 0.0)) < float(b0.get("ende_s", 0.0)), "Zeitfolge los_s < zeige_wieder_s < ende_s")
 
 	pruefe("THROWING_KNIFE" in Zauber.FLYING, "THROWING_KNIFE in Zauber.FLYING")
+	var flug_cfg: Dictionary = cfg.get("flug", {}) as Dictionary
+	pruefe(is_equal_approx(Zauber.duration("THROWING_KNIFE"), float(flug_cfg.get("dauer_ms", -1.0))), "Zauber.duration liest einzige Quelle wurf_held.json dauer_ms (%.1f ms)" % Zauber.duration("THROWING_KNIFE"))
 	pruefe(is_equal_approx(Zauber.arrives("THROWING_KNIFE"), WurfmesserFx.flug_dauer_ms()), "Zauber.arrives entspricht wurf_held.json dauer_ms (%.1f ms)" % Zauber.arrives("THROWING_KNIFE"))
+	for req_k: String in ["min_flug_s", "min_dist_m", "fehl_bogen_faktor", "tangente_du", "fade_min_s", "fade_alpha_schwelle", "abprall_min_dauer_s", "abprall_vy_faktor", "abprall_schwerkraft", "abprall_boden_y", "abprall_boden_daempfung", "abprall_fade_ab", "spur_breite_min_anteil", "spur_alpha_basis", "funken_dauer_min_faktor", "funken_dauer_max_faktor", "funken_groesse_m", "funken_roughness", "funken_normal_min", "funken_normal_max", "funken_normal_zurueck", "funken_normal_hoch", "funken_streu_xz", "funken_vy_min", "funken_vy_max", "funken_schwerkraft", "funken_alpha", "funken_skala_min", "matt_roughness_min", "fallback_groesse_m", "fallback_offset_y_m", "fallback_roughness", "fallback_farbe", "fallback_farbe_elstern"]:
+		pruefe(flug_cfg.has(req_k), "wurf_held.json flug.%s vorhanden" % req_k)
+	pruefe(not WurfmesserFx.debug_log, "WurfmesserFx.debug_log standardmäßig aus")
 
 	# _fx_of Check (Wurfwaffe vs Bogen)
 	var ko_script := load("res://kampf/kampfort.gd") as GDScript
@@ -105,6 +110,30 @@ func _lauf() -> void:
 		var erw := "abprall" if art == "abwehr" else "steckt"
 		pruefe(fx.get_phase() == erw, "WurfmesserFx (%s) wechselt nach Flug in '%s' (ist '%s')" % [art, erw, fx.get_phase()])
 		fx.queue_free()
+
+	# Steckendes Messer folgt Position UND Drehung des Ziels (Bello Punkt 3)
+	var ziel_dummy := Node3D.new()
+	root.add_child(ziel_dummy)
+	ziel_dummy.global_position = Vector3(3.0, 0.0, 0.0)
+	ziel_dummy.rotation.y = 0.0
+	var fx_rot := WurfmesserFx.new()
+	root.add_child(fx_rot)
+	fx_rot.starten(Vector3(0.0, 1.5, 0.0), Vector3(3.0, 1.1, 0.0), "throwing_knife", "treffer", ziel_dummy, 1.0)
+	fx_rot._process(0.55)
+	pruefe(fx_rot.get_phase() == "steckt", "Ziel-Dreh-Test: steckt nach Einschlag")
+	var rel0: Vector3 = fx_rot.global_position - ziel_dummy.global_position
+	var tip0: Vector3 = fx_rot._modell.global_basis.y.normalized()
+	var dreh := PI * 0.5
+	ziel_dummy.global_position = Vector3(5.0, 0.2, -1.5)
+	ziel_dummy.rotation.y = dreh
+	fx_rot._process(0.05)
+	var soll_pos: Vector3 = ziel_dummy.global_position + Basis(Vector3.UP, dreh) * rel0
+	var soll_tip: Vector3 = (Basis(Vector3.UP, dreh) * tip0).normalized()
+	pruefe(fx_rot.get_phase() == "steckt", "Ziel-Dreh-Test: bleibt stecken (kein falsches dead_at=null)")
+	pruefe(fx_rot.global_position.distance_to(soll_pos) < 0.005, "Ziel-Dreh-Test: Position dreht mit (Abw=%.4f m)" % fx_rot.global_position.distance_to(soll_pos))
+	pruefe(fx_rot._modell.global_basis.y.normalized().distance_to(soll_tip) < 0.005, "Ziel-Dreh-Test: Messerrichtung dreht mit (Abw=%.4f)" % fx_rot._modell.global_basis.y.normalized().distance_to(soll_tip))
+	fx_rot.queue_free()
+	ziel_dummy.queue_free()
 	await process_frame
 
 	# Taschenbild vorhanden
