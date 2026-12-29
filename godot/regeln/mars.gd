@@ -1063,6 +1063,10 @@ func aim_at(f: Fighter, s: String) -> Array:
 		return targets(f)
 	if (s == "Z_BANN" and f.bann_genutzt) or (s == "Z_HAUT" and f.haut_genutzt):     # einmal je Kampf
 		return []
+	# Chef 28.12.: was keine Wirkung hat, ist nicht wählbar. Volles Leben, der Zuschlag wartet schon, kein Gefährte daneben (_strike)
+	if (s == "H_KRAFT" and f.hp >= f.max_hp) or ((s == "H_FINTE" or s == "H_RUHIG") and f.naechster > 0.0) \
+			or (s == "H_SCHILDWALL" and not all.any(func(x: Fighter) -> bool: return x.side == f.side and x.standing() and x.place.x == f.place.x and absi(x.place.y - f.place.y) == 1)):
+		return []
 	if s == "Z_WUND":     # nur, wer nicht voll ist
 		return all.filter(func(x): return x.side == f.side and x.standing() and x.hp < x.max_hp)
 	match ziel_von(s):

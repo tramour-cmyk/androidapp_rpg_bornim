@@ -244,6 +244,7 @@ kampf_lesbar
 angebot_gilt
 aussicht_angriff
 glueckskind
+tun_wirkt
 vorschau_schild_frei
 freier_schirm
 freier_schirm_ablauf
