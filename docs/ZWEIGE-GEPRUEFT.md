@@ -41,7 +41,7 @@ Regel für jede Aufräumrunde:
 | `claude/gemini-spinne-gift-334` | `69ef1727e4` | 26.12. | 29.12. | überholt, Inhalt ist auf `main` | Beleg im Bestand vom 29.12. |
 | `claude/rostock-name-bornim` | `090b1ddac9` | 28.12. | 29.12. | überholt, Inhalt ist auf `main` | Beleg im Bestand vom 29.12. |
 | `claude/kassel-haltungsbogen-deckel` | `d49de503db` | 28.12. | 29.12. | überholt, Inhalt ist auf `main` | Beleg im Bestand vom 29.12. |
-| `claude/fenja-1720-vordergrund` | `8cc43b3bd9` | 03.12. | 29.12. | **offen**, wird zuerst abgearbeitet | Beleg im Bestand vom 29.12. |
+| `claude/fenja-1720-vordergrund` | `8cc43b3bd9` | 03.12. | 29.12. | übernommen, auf `main` mit Mischung 30 (`c3d109b14a`) | Chef 29.12., Daumen 454514378 |
 | `claude/ulla-1973-waffenmodelle` | `cf9ce7d27d` | 26.11. | 29.12. | **offen**, wird zuerst abgearbeitet | Beleg im Bestand vom 29.12. |
 | `claude/technik-1270.7-texturen-laub` | `948e5d97d0` | 30.11. | 29.12. | nicht mischen; Rest steht im Gesamtprojektplan | Beleg im Bestand vom 29.12. |
 | `claude/jerry-709-1-film` | `d4a810daae` | 13.11. | 29.12. | nicht mischen; Rest steht im Gesamtprojektplan | Beleg im Bestand vom 29.12. |

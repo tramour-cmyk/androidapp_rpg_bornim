@@ -63,7 +63,7 @@ class use:
     def __exit__(self, *a): CUR[0] = self.prev
 
 class Part:
-    def __init__(self): self.V = []; self.F = []; self.C = []; self.M = []; self.UV = []; self.S = set()   # S: rund schattierte Flaechen
+    def __init__(self): self.V = []; self.F = []; self.C = []; self.M = []; self.UV = []; self.S = set(); self.B = {}   # S: rund schattierte Flaechen, B: Flaeche -> Standort ihres Baums (cm)
 DORF = Part(); GLAS = Part(); WASSER = Part(); BODEN = Part()
 # Durchsicht wie alt (WorldScreen.hides): jedes hohe Ding ein eigenes Netz „Gruppe_<art>_<c>_<r>“, damit Godot es als Ganzes
 # halb durchsichtig zeichnet, wenn es den Oberkoerper des Helden verdeckt (Helfer an Runde 11b: Held hinter Stand, Dach, Laterne)
@@ -1034,13 +1034,14 @@ ZUSTAND = {(h_['x'], h_['y']): h_.get('zustand', '') for h_ in K['haeuser']}
 DACHSTOFF = {'stroh', 'schindel', 'schindel2', 'schindel3', 'schiefer', 'schiefer2', 'ziegel', 'ziegel2', 'ziegelgrau', 'ziegelbraun'}
 def verdichten(P, behalten):
     """nur die Flächen [behalten] (Indizes) bleiben, Punkte und Farben mit"""
-    V, C, F, UV, M, S = [], [], [], [], [], set()
+    V, C, F, UV, M, S, B = [], [], [], [], [], set(), {}
     for i in behalten:
         n0 = len(V); f = P.F[i]
         V += [P.V[k] for k in f]; C += [P.C[k] for k in f]; F.append(tuple(range(n0, n0 + len(f))))
         UV.append(P.UV[i]); M.append(P.M[i])
         if i in P.S: S.add(len(F) - 1)
-    P.V, P.C, P.F, P.UV, P.M, P.S = V, C, F, UV, M, S
+        if i in P.B: B[len(F) - 1] = P.B[i]
+    P.V, P.C, P.F, P.UV, P.M, P.S, P.B = V, C, F, UV, M, S, B
 BRENNT = [False]
 def ausgebrannt(cells, st, *bau):
     n = len(LIGHTS)
@@ -1600,7 +1601,20 @@ def kit_wahl(c, r):
     if x < tot: return 'DeadTree_3' if h1(c, r, 832) < 0.5 else 'DeadTree_5'
     if x < tot + 0.12 and not dach_davor(c, r): return 'Pine_5'
     return None
+# 1720: jede Flaeche eines Baums kennt dessen Standort und Hoehe (zweite UV „Baum“, toon.gdshader), damit er vor dem Helden als Ganzes weicht
+# (Fuss: Mitte der untersten Rindenpunkte; die Baeume des Bausatzes stehen bis 0,5 m neben der Mitte ihres Modells)
+def je_baum(fn):
+    def bau(*a, **kw):
+        n0 = len(DORF.F); fn(*a, **kw)
+        rinde = [DORF.V[k] for i in range(n0, len(DORF.F)) if DORF.M[i].startswith('rinde') for k in DORF.F[i]]
+        if not rinde: return
+        tief = min(v[2] for v in rinde); fuss = [v for v in rinde if v[2] <= tief + 5]
+        b = [(min(v[k] for v in fuss) + max(v[k] for v in fuss)) / 2 for k in (0, 1)]
+        b.append(max(DORF.V[k][2] for f in DORF.F[n0:] for k in f))
+        for i in range(n0, len(DORF.F)): DORF.B[i] = b
+    return bau
 STAMM = {}                                                      # 348.6 Dinge: Stamm je Baumkachel (Felsen daneben, nicht darin)
+@je_baum
 def tree(c, r):
     p = trocken(tile_c(c, r) + Vector((rnd.uniform(-20, 20), rnd.uniform(-20, 20), 0)), rad=1.0); STAMM[(c, r)] = p   # Runde 10b/c: Stamm vor dem Wasser las sich als darin (0,6 reichte nicht)
     kit = kit_wahl(c, r)
@@ -1892,6 +1906,7 @@ def yard(c, r):
             with use('bluete_korb'): cylinder(DORF, P(ki, kj), 0.1 * TS, 12 * U, 10, lin(0xA08050), r2=0.12 * TS)
         if v == 2 and kp:
             with use('bluete_korb'): cylinder(DORF, P(ki, kj), 0.1 * TS, 5 * U, 10, lin(0x9A8A64))
+@je_baum
 def outer_tree(c, r, at=None, gen=None):
     """Baum im Waldring; 348.6 (Befund 6: Klumpen, Staemme in Reihe): wie MapFlora.objects ein Drittel Fichten, Eichen in
     drei Groessen, in der Kachel um 0,35 versetzt. 505c: gen = eigener Zufall fuer neue Baeume (rnd bleibt fuer den Rest gleich)"""
@@ -1943,6 +1958,7 @@ def bush(c, r, rand=False):
                 q = p + Vector((math.cos(a) * d, math.sin(a) * d * 0.8, (20 + rnd.uniform(-4, 12)) * g))
                 blob(DORF, q, rnd.uniform(17, 27) * g, col, sub=1, squash=0.8, seed=k + c * 5 + r * 11 + s * 3, smooth=True, bump=0.3)
         for i in range(u0, len(DORF.UV)): DORF.UV[i] = [(u + ou, v + ov) for u, v in DORF.UV[i]]
+@je_baum
 def young(c, r, k):
     """junge Fichte wie MapFlora.spruce(young): etwas groesser als ein Mensch, im Sueden der Kachel"""
     p = trocken(tile_c(c, r) + Vector(((h1(c, r, 18 + k) - 0.5) * TS * 0.6, -TS * (h1(c, r, 20 + k) * 0.3 - 0.05), 0)), rad=0.8)
@@ -2578,11 +2594,27 @@ def material(name):
             rd = nt.nodes.new('ShaderNodeMath'); rd.operation = 'ROUND'
             nt.links.new(tn.outputs['Alpha'], rd.inputs[0]); nt.links.new(rd.outputs[0], bsdf.inputs['Alpha'])
     return m
+BAUM_NULL, BAUM_TEIL, BAUM_RASTER = 32.0, 128.0, 8.0   # wie toon.gdshader
+def baum_uv(b):
+    x, z = (BAUM_NULL + round(w * 0.01 * BAUM_RASTER) / BAUM_RASTER for w in (b[0], -b[1]))
+    assert 0 < x < BAUM_TEIL and 0 < z < BAUM_TEIL, ('Baum ausserhalb der Kennung', b)
+    return BAUM_TEIL * math.ceil(b[2] * 0.02) + x, 1.0 - z
 def build(P, name, laut=True):
     me = bpy.data.meshes.new(name); me.from_pydata([tuple(v * 0.01) for v in P.V], [], P.F)   # Modellregel 1: Ausgabe in Metern
     names = sorted(set(P.M)); idx = {n: k for k, n in enumerate(names)}
     for n in names: me.materials.append(material(n))
     ca = me.color_attributes.new('albedo', 'FLOAT_COLOR', 'CORNER'); uv = me.uv_layers.new(name='UVMap')
+    # 1720: Standort in Metern wie in Godot (x, z), je plus BAUM_NULL und auf 1 / BAUM_RASTER gerundet; u dazu BAUM_TEIL mal die Hoehe in
+    # halben Metern; (0, 0) = kein Baum; glTF schreibt 1 - v. Zahlen klein: gebiet.gd lade_glb legt UV je Flaeche in 16 Bit ab (Stufe 0,06 m)
+    fuss = me.uv_layers.new(name='Baum') if P.B else None
+    if fuss:
+        me.uv_layers.active_index = 0; aus = [0.0, 1.0] * len(me.loops)
+        for k, poly in enumerate(me.polygons):
+            b = P.B.get(k)
+            if b:
+                for li in poly.loop_indices: aus[2 * li:2 * li + 2] = baum_uv(b)
+        fuss.data.foreach_set('uv', aus)
+        uv = me.uv_layers['UVMap']
     for k, poly in enumerate(me.polygons):
         poly.material_index = idx[P.M[k]]; poly.use_smooth = k in P.S
         for j, li in enumerate(poly.loop_indices):
@@ -2622,6 +2654,7 @@ def zellen(P):
                 umb[v] = len(Q.V); Q.V.append(P.V[v]); Q.C.append(P.C[v])
             ix.append(umb[v])
         if k in P.S: Q.S.add(len(Q.F))
+        if k in P.B: Q.B[len(Q.F)] = P.B[k]
         Q.F.append(tuple(ix)); Q.UV.append(P.UV[k]); Q.M.append(P.M[k])
     return sorted((z, Q) for z, (Q, _) in teile.items())
 def build_zellen(P, name):
@@ -2664,6 +2697,7 @@ def klein_teilen(P, grenze):
                 umb[t][v] = len(Q.V); Q.V.append(P.V[v]); Q.C.append(P.C[v])
             ix.append(umb[t][v])
         if n in P.S: Q.S.add(len(Q.F))
+        if n in P.B: Q.B[len(Q.F)] = P.B[n]
         Q.F.append(tuple(ix)); Q.UV.append(P.UV[n]); Q.M.append(P.M[n])
     print('KLEIN', len(aus[1].F), 'von', len(P.F), 'Flaechen ohne Schatten (Teile unter %.2f m)' % (grenze * 0.01))
     return aus

@@ -13,6 +13,14 @@ uniform float cut2_on = 0.0;
 uniform vec3 cut_pos2 = vec3(0.0);
 uniform float cut_weit = 1.0;      // 491 (353a, Tiefer Wald: Held halb unter Laub): Loch weiter und freier (Wald 1,3, Dorf 1)
 uniform float cut_ab = 0.0;        // Rinde: erst ab dieser Hoehe (Stamm in der Krone), Laub: ganz
+// 1720 (Chef 18.11., 23:14; 03.12., 06:13 „Lösung 3 m bleibt“): Bäume, die zwischen Kamera und Held den Boden um ihn verdecken, weichen
+// als Ganzes, je Baum nach seinem Standort (UV2, dorf.py je_baum). Zahlen daten/vordergrund.json
+uniform vec2 vorn = vec2(0.0);         // Umkreis (0 aus), weicher Übergang
+uniform vec2 vorn_ab = vec2(0.0, 1.0); // der Stamm steht so weit vor dem Helden: ab hier weicht der Baum, ab hier ganz
+uniform float vorn_krone = 1.0;        // Halbmesser einer Krone
+uniform float vorn_scharf = 1.0;       // Breite des Übergangs: 1 beim Gehen, fast 0 im Stand, dann ist jeder Baum ganz da oder ganz weg (gebiet.gd nah)
+const float BAUM_NULL = 32.0, BAUM_TEIL = 128.0, BAUM_RASTER = 8.0;   // wie dorf.py baum_uv
+varying flat float v_vorn;             // so weit weicht dieser Baum (0 bis 1)
 uniform float weg = 0.0;           // Durchsicht als Ganzes (gebiet.gd, Gruppe: Haus, Stand, Laterne verdeckt den Helden): deckend aus, nur DURCH
 uniform float durch_a = 0.5;       // dabei Deckkraft (alt WorldScreen: zusammen halb)
 uniform vec3 glow_col : source_color = vec3(1.0, 0.72, 0.38);          // Glas: nachts leuchtend
@@ -135,6 +143,18 @@ void vertex() {
 	// liegt, hinter dessen Rueckseite (Feld je 2 cm: Rueckseite, Vorderseite, belegt; hauptmenue_helden.gd StoffHinterSchild)
 	if (schild_an > 0.0) VERTEX = schild_schieben(VERTEX, MODEL_MATRIX);
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_vorn = 0.0;
+	if (vorn.x > 0.0 && UV2.x > 0.0) {   // auch ohne Durchsicht (cut_on), Zellen weit vom Helden bleiben so bei einem Durchgang
+		vec3 zur = MAIN_CAM_INV_VIEW_MATRIX[2].xyz;
+		// auf das Raster gerundet lesen Stamm und Krone denselben Standort (lade_glb legt UV je Fläche in 16 Bit ab)
+		vec2 uv = round(UV2 * BAUM_RASTER) / BAUM_RASTER;
+		vec2 hin = normalize(zur.xz), b = vec2(mod(uv.x, BAUM_TEIL), uv.y) - vec2(BAUM_NULL) - cut_pos.xz;
+		float vor = dot(b, hin);
+		// verdeckt er mit Krone oder Stamm Boden im Umkreis?
+		vec2 rest = vec2(max(abs(dot(b, vec2(-hin.y, hin.x))) - vorn_krone, 0.0), max(vor - floor(uv.x / BAUM_TEIL) * 0.5 * length(zur.xz) / zur.y, 0.0));
+		v_vorn = smoothstep(vorn_ab.x, vorn_ab.y, vor) * (1.0 - smoothstep(vorn.x, vorn.x + vorn.y, length(rest)));
+		v_vorn = clamp((v_vorn - 0.5) / vorn_scharf + 0.5, 0.0, 1.0);
+	}
 	if (sway > 0.0) {
 		float h = clamp((wpos.y - 1.6) / 2.5, 0.0, 1.0);
 		float t = TIME * 1.3 + wpos.x * 0.35 + wpos.z * 0.27;
@@ -166,6 +186,8 @@ vec3 eckfarbe(vec3 c) {
 	return mix(pow((c + vec3(0.055)) * (1.0 / 1.055), vec3(2.4)), c * (1.0 / 12.92), lessThan(c, vec3(0.04045)));
 #endif
 }
+// gleichmäßig gestreute Schwelle je Bildpunkt, 0 bis 1 (Jimenez 2014, „interleaved gradient noise“)
+float vorn_korn(vec2 px) { return fract(52.9829189 * fract(dot(px, vec2(0.06711056, 0.00583715)))); }
 void fragment() {
 	// Laub zwischen Kamera und Held: innen fast frei, nach aussen weich dicht. Der deckende Durchgang laesst das Loch aus (Schatten bleibt),
 	// die Durchgaenge TIEFE und DURCH (gebiet.gd, nach der Tusche) malen es halbdurchsichtig, je Bildpunkt nur die vorderste Lage, und decken
@@ -183,6 +205,11 @@ void fragment() {
 			deck = max(deck, step(side, 2.0 * cut_weit) * step(-1.15, along));
 		}
 	}
+	// 1720: Kronen und Stämme vor dem Helden stehen auf Kacheln außer Sicht; der Nebel (nebel.gdshader) malt nach der vordersten Fläche und
+	// deckte so den hellen Boden dahinter schwarz ab. Der Baum fällt Bildpunkt für Bildpunkt weg, in allen Durchgängen dieselben: so
+	// sehen Nebel und Tusche je Bildpunkt Baum oder Boden, und ein fast verschwundener Baum stanzt keinen anderen aus. Im Quadrat, weil das
+	// Auge die Mitte sonst zu dunkel sieht. Der Schatten bleibt
+	if (!IN_SHADOW_PASS && v_vorn > 0.0 && vorn_korn(FRAGCOORD.xy) < v_vorn * v_vorn) discard;
 	if (weg > 0.5) { loch = 1.0; deck = 1.0; }
 #ifdef DURCH
 	if (deck < 0.5) discard;

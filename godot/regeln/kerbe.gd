@@ -18,6 +18,7 @@ const Brs = preload("res://regeln/brs.gd")
 const Arena = preload("res://regeln/arena.gd")
 const BrsKampf = preload("res://regeln/brs_kampf.gd")
 const X = preload("res://regeln/mars_texte.gd")
+const Weg = preload("res://regeln/weg.gd")
 
 const NAH := 0
 const FERN := 1
@@ -786,7 +787,7 @@ func planen() -> void:
 				p.gross = true
 			else:
 				p.art = "stab"
-		elif art == "Riesenspinne" and ab(g, z) > NAH:
+		elif art == "Riesenspinne" and ab(g, z) > NAH and _netz_lohnt(g, z):
 			p.art = "netz"
 			p.gross = true
 		elif art == "Kobold" and ab(g, z) > NAH and not g.gl.gereizt and aktion_fern(z) == "":
@@ -831,6 +832,17 @@ func planen() -> void:
 		g.gl.plan = p
 		g.gl.verlust_seit_ansage = 0     # Regel 19 Taumeln (1352a A): Verlust seit dieser Ansage
 		m.intents[g.id] = [_absicht(p, bool(g.gl.kraft), String(g.monster.id)), [p.ziel]]     # Bild der alten Ansage, bis Stufe 3 sie nach der Lesestufe zeichnet
+
+
+## Riesenspinne (Chef 29.12.: „es macht keinen Sinn, nur Netze zu werfen, wenn ich vorstehe, ohne anzugreifen … Weil wenn sie mich nicht
+## näher ranziehen kann, was bringt das Ganze?“): sie wirft das Netz auf [z] nicht, wenn er sie schon erreicht (weiter zieht es nicht)
+## oder ihr letztes Netz ihn nicht näher brachte, er seitdem noch am selben Punkt steht und sie seitdem nicht gebissen hat (gl.netz_leer:
+## Name und Punkt); dann geht sie heran, notfalls um ihn herum (_sucht_herum), und beißt. Kam sie auch so nicht näher (gl.heran_fest:
+## beide Punkte), wirft sie, bis einer der beiden anders steht
+func _netz_lohnt(g: RefCounted, z: RefCounted) -> bool:
+	if not spinne_biss or g.gl.get("heran_fest", []) == [Arena.punkt(m, g), Arena.punkt(m, z)]:
+		return true
+	return ab(z, g) > NAH and g.gl.get("netz_leer", []) != [String(z.id), Arena.punkt(m, z)]
 
 
 ## Ziel eines Gegners (Chef 08.12., 22:50 „3A“) wie im alten Kampf (Mars.announce): die Arena wählt nach der Denkweise
@@ -1005,6 +1017,7 @@ static func _vor(a_begl: bool, a_hp: int, b_begl: bool, b_hp: int) -> bool:
 	return a_hp < b_hp
 
 
+static var spinne_biss := true     # nur Gegenprobe des Tests tests/spinne_biss.gd: aus wirft die Spinne wie zuvor aus fern immer Netze
 ## nur für die Gegenprobe des Kerntests tests/vorschlag_wirkung.gd: aus gibt den Vorschlag ohne Blick auf die Wirkung (im Spiel immer an)
 static var vorschlag_wirkung := true
 
@@ -2045,18 +2058,110 @@ func _heran(g, f, kerbe: int, frei_: int) -> int:
 	if g.gegriffen_von != "":     # 870.5 Griff: kommt nicht vom Fleck
 		return kerbe
 	var besucht: Array[Vector2] = [Arena.punkt(m, g)]
+	_schaut_an(f, g)
 	while ab(g, f) > NAH and (frei_ > 0 or kerbe > 1):
 		if frei_ > 0:
 			frei_ -= 1
 		else:
 			kerbe -= _i("schritt")
-		if not _gegner_stueck(g, f):
+		if not _geht_herum(g, f) and not _gegner_stueck(g, f):
 			return kerbe
+		_schaut_an(f, g)
 		var neu_p: Vector2 = Arena.punkt(m, g)
 		if besucht.any(func(q: Vector2) -> bool: return neu_p.distance_to(q) < 0.05):
+			if _sucht_herum(g, f):
+				continue
 			return kerbe
 		besucht.append(neu_p)
 	return kerbe
+
+
+## Riesenspinne: ihr Biss reicht nur genau vor ihren Kopf (werte.json reichweite_je_figur 0). Das Bild zeigt den Angegriffenen zu ihr
+## gedreht, die Ebene rechnete mit seinem alten Laufblick: rund um ihn blieb kaum ein Platz, von dem sie trifft (gemessen 29.12.: 0 bis 3
+## von 72 Richtungen), sie stand 1,3 m vor ihm und biss nie. Darum sieht [f] sie auch in der Ebene an; steht sie dafür zu dicht, tritt sie
+## erst an ihren Angriffsplatz zurück
+func _schaut_an(f: RefCounted, g: RefCounted) -> void:
+	if not spinne_biss or String(g.gl.art) != "Riesenspinne" or not m._ebene_an() or _dreht_zu(f, g):
+		return
+	var e: RefCounted = m._ebene()
+	_gehe(g, e.loesen(g, f, e.angriffsplatz(e.finde(g.id), e.finde(f.id), false)))
+	_dreht_zu(f, g)
+
+
+## [f] dreht sich in der Ebene zu [g]; false: es ist kein Platz dafür
+func _dreht_zu(f: RefCounted, g: RefCounted) -> bool:
+	var e: RefCounted = m._ebene()
+	e._faden_schutz.lock()     # das Bild liest die Figuren in seinem Faden neu (ebene.gd nah)
+	var t: Variant = e.finde(f.id)
+	var s: Variant = e.finde(g.id)
+	var ja: bool = t == null or s == null or e.drehen(t, (s.p - t.p).angle(), false, s) >= 0
+	e._faden_schutz.unlock()
+	return ja
+
+
+## Riesenspinne: sie kommt aus ihrer Richtung nicht zum Biss (gemessen 29.12.: ein Fels steht auf dem einzigen Platz). Der auf ihrem Weg
+## nächste andere Platz rund um [f], von dem sie ihn beißen kann (gl.herum: sein Punkt, ihr Platz); false: keiner, oder sie sucht schon
+func _sucht_herum(g: RefCounted, f: RefCounted) -> bool:
+	if not spinne_biss or String(g.gl.art) != "Riesenspinne" or not m._ebene_an():
+		return false
+	var hier := Arena.punkt(m, f)
+	if (g.gl.get("herum", [Vector2.INF]) as Array)[0] == hier:
+		return false
+	var e: RefCounted = m._ebene()
+	var plaetze: Array[Vector2] = []
+	e._faden_schutz.lock()
+	var s: Variant = e.finde(g.id)
+	var t: Variant = e.finde(f.id)
+	if s != null and t != null:
+		var alt := [s.p, s.blick, t.blick]
+		var grad: float = e.SUCHE_GRAD
+		for i in int(360.0 / grad):
+			var d := Vector2.from_angle(deg_to_rad(grad * i))
+			t.blick = d.angle()
+			s.blick = (-d).angle()
+			s.p = t.p + d
+			s.p = t.p + d * e._angriffsplatz_in(s, t, false)
+			if e._trifft_zu(s, t) and e.frei_fuer(s, e.kapsel(s)) and e.im_rand(e.kapsel(s)) and e.frei_fuer(t, e.kapsel(t), [s]):
+				plaetze.append(s.p)
+		s.p = alt[0]
+		s.blick = alt[1]
+		t.blick = alt[2]
+	e._faden_schutz.unlock()
+	var best := Vector2.INF
+	var kurz := INF
+	for q: Vector2 in plaetze:
+		var w := _pfad_weit(g, q)
+		var n: int = e.pfad_schritte(w)
+		if w.size() > 1 and n < kurz:
+			kurz = n
+			best = q
+	g.gl.herum = [hier, best]
+	return best != Vector2.INF
+
+
+## wie ebene.gd pfad, aber so breit, dass [g] ihn mit jedem Blick gehen kann (mit ebene.gd breite eckte sie mit der Vorderkante am Fels an)
+func _pfad_weit(g: RefCounted, hin: Vector2) -> PackedVector2Array:
+	var e: RefCounted = m._ebene()
+	var s: Variant = e.finde(g.id)
+	var w := PackedVector2Array()
+	if s != null:
+		w = Weg.suche(s.p, PackedVector2Array([hin]), maxf(e.umkreis(s), float(s.k["vorn"]) + float(s.k["laenge"]) * 0.5), e.rand, e.sperren(s), e.waende(false))
+		if not w.is_empty():
+			w.insert(0, s.p)
+	return w
+
+
+## Riesenspinne: ein Feld auf dem Weg zu ihrem Platz aus _sucht_herum, solange [f] noch am selben Punkt steht; false: sie sucht keinen,
+## ist da oder kommt nicht weiter
+func _geht_herum(g: RefCounted, f: RefCounted) -> bool:
+	var herum: Array = g.gl.get("herum", [])
+	if herum.is_empty() or herum[0] != Arena.punkt(m, f) or herum[1] == Vector2.INF:
+		return false
+	var e: RefCounted = m._ebene()
+	if e.gehe(g, _pfad_weit(g, herum[1]), int(Arena.w()["kerbe_weg_schritte"])) == 0:
+		g.gl.herum = [herum[0], Vector2.INF]
+		return false
+	return true
 
 
 ## Ein Stück des Wegs von [g] zu [f]; das Stück wird an der Grenze der Schussweite bzw. der Reichweite geteilt, dort antwortet der
@@ -2186,6 +2291,7 @@ func gegner_zug() -> void:
 			continue
 		if art == "Riesenspinne" and p.art == "netz" and ab(g, f) > NAH:     # Netz: Ring, Treffer zieht heran und nimmt eine Kerbe
 			zaehler.netz += 1
+			var weit := Arena.punkt(m, g).distance_to(Arena.punkt(m, f))
 			var r = auf_held(g, f, 1.0, true, 0.0, true, false)
 			if r != null and float(r) > 0.0:
 				# Testbuild 334: erst fliegt das Netz (mit dem Wurf spielt das Bild den Netzwurf), dann zieht es, und die Zeile sagt es
@@ -2197,6 +2303,7 @@ func gegner_zug() -> void:
 				# der Getroffene ist der Handelnde der Meldung: das Bild wartet, bis er herangezogen ist
 				m._say(m.fmt(m.pick("MSG130_WEBHOLDS" if zieht else "MSG_NETZ_HAFTET"), m.lang, [g.name(m.lang), getroffen.name(m.lang)]),
 						getroffen.id, null, 0, null, false, false, "KERBE_NETZ")
+			g.gl.netz_leer = [] if Arena.punkt(m, g).distance_to(Arena.punkt(m, f)) < weit - Arena.GLEICH else [String(f.id), Arena.punkt(m, f)]
 			continue
 		if String(g.b.get("art", "nah")) != "nah":     # Schütze: aus nah zurück, dann Schuss
 			if ab(g, f) == NAH and kerbe >= 2:
@@ -2216,13 +2323,17 @@ func gegner_zug() -> void:
 		var fr := 99 if (hetzt and g.gl.herr == leit) else frei(String(g.gl.tempo))
 		if m._ebene_an():
 			m._ebene().klemme_reset(g.id)
+		var vorher := Arena.punkt(m, g).distance_to(Arena.punkt(m, f)) if art == "Riesenspinne" and ab(f, g) > NAH else 0.0
 		kerbe = _heran(g, f, kerbe, fr)
 		if not g.standing() or ab(g, f) > NAH:
+			if art == "Riesenspinne" and Arena.punkt(m, g).distance_to(Arena.punkt(m, f)) > vorher - Arena.GLEICH:
+				g.gl.heran_fest = [Arena.punkt(m, g), Arena.punkt(m, f)]
 			continue
 		if not bool(g.gl.gs_im_weg) or bool(g.gl.get("gs_nachholen", false)):     # 2152: wer schon nah stand, bekommt den Gegenschlag vor dem Schlag
 			_gegenschlag(f, g)     # die Antwort löst keine Antwort aus
 		if _abbruch(g):     # Regel 8 (Sokrates 01.12., 03:45): tot oder getaumelt, kein Schlag mehr, auch aus nah
 			continue
+		g.gl.erase("netz_leer")     # sie beißt: auf Abstand darf sie das Netz wieder versuchen (_netz_lohnt)
 		if p.art == "prankenhieb" and kerbe >= int(P["prankenhieb_kosten"]):     # Krogg: Ring zum Ausweichen, Wehr hilft nicht
 			kerbe -= int(P["prankenhieb_kosten"])
 			zaehler.prankenhieb += 1

@@ -85,7 +85,19 @@ void fragment() {
 #else
 	if (loch > 0.5 && !IN_SHADOW_PASS) discard;
 #endif
+#if defined(SCHWUND) && !defined(SCHATTEN)
+	// am Rand der Sicht auf der Karte (streuner.gd blende): weich statt Raster, nach der Tusche; erst nur Tiefe, dann nur die vorderste Lage
+#ifdef TIEFE
+	ALPHA = 0.0;
+#else
+	ALPHA = 1.0 - weg * weg;     // gemischt wird linear, fürs Auge gleichmäßig
+#endif
+#else
+#ifdef SCHATTEN
+	if (!IN_SHADOW_PASS) discard;     // dazu der Schlagschatten, als Raster (im weichen Schatten nicht zu sehen)
+#endif
 	if (weg > 0.0 && fract(sin(dot(floor(FRAGCOORD.xy), vec2(12.9898, 78.233))) * 43758.5453) < weg) discard;
+#endif
 #if defined(FELS) && !defined(FELS_BODEN)
 	vec4 t = textureLod(tex, UV, 20.0);     // letzte Mipstufe: vom gemalten Mauerbild nur der Farbton
 #else
