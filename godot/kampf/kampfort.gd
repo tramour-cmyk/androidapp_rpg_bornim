@@ -1965,9 +1965,13 @@ func _fokus_kamera(dt: float) -> void:
 	var td_base: float = float(kf_cfg.get("dreh_zeit_s", dr.get("zeit_s", 0.5))) if fahrt_an and not _eigen_steht else float(dr.get("zeit_s", 0.5))
 	var td := td_base * 0.5
 	var dreh_snap: float = float(kf_cfg.get("dreh_snap_grad", 0.2)) if fahrt_an else 0.2
+	var nutze_wisch: bool = eigen and fokus.is_empty() and _dreh_max() <= 0.0 and not is_nan(_dreh_wisch_ziel) and is_equal_approx(_dreh_wisch_wrap, dreh_spieler)
+	if not nutze_wisch:
+		_dreh_wisch_ziel = NAN
+		_dreh_wisch_wrap = NAN
 	if dt_s > 0.0:
-		var dz := dreh_jetzt + rad_to_deg(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel)))
-		if is_nan(_g_dreh) or fokus.is_empty() and is_equal_approx(dreh_jetzt, dreh_ziel) and eigen:
+		var dz := _dreh_wisch_ziel if nutze_wisch else (dreh_jetzt + rad_to_deg(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel))))
+		if is_nan(_g_dreh) or (fokus.is_empty() and is_equal_approx(dreh_jetzt, dreh_ziel) and eigen and not nutze_wisch):
 			_g_dreh = dreh_jetzt
 		var g := _feder(_g_dreh, dz, _vg_dreh, td, dt_s)
 		_g_dreh = g[0]
@@ -1977,12 +1981,17 @@ func _fokus_kamera(dt: float) -> void:
 		var shift: float = dreh_jetzt - float(r[0])
 		if shift != 0.0:
 			_g_dreh += shift
+			if nutze_wisch:
+				_dreh_wisch_ziel += shift
 		_v_dreh = r[1]
-		if eigen and absf(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel))) < deg_to_rad(dreh_snap):
+		var dreh_err_deg := absf(_dreh_wisch_ziel - dreh_jetzt) if nutze_wisch else rad_to_deg(absf(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel))))
+		if eigen and dreh_err_deg < dreh_snap:
 			dreh_jetzt = dreh_ziel
 			_v_dreh = 0.0
 			_g_dreh = dreh_ziel
 			_vg_dreh = 0.0
+			_dreh_wisch_ziel = NAN
+			_dreh_wisch_wrap = NAN
 	_drehen_anwenden()
 	var ziel: Array = _eigen_ziel(d, sc) if an else [1.0, sc]
 	weit_z = float(ziel[0])
@@ -2040,8 +2049,10 @@ func _fokus_kamera(dt: float) -> void:
 			_vg_z = 0.0
 			_vg_c = Vector2.ZERO
 	var stand := Vector4(fokus_z, fokus_c.x, fokus_c.y, dreh_jetzt)
+	var wisch_aktiv: bool = eigen and fokus.is_empty() and _dreh_max() <= 0.0 and not is_nan(_dreh_wisch_ziel) and is_equal_approx(_dreh_wisch_wrap, dreh_spieler)
+	var am_ziel_dreh: bool = (absf(_dreh_wisch_ziel - dreh_jetzt) < dreh_snap) if wisch_aktiv else (absf(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel))) < deg_to_rad(dreh_snap))
 	var am_ziel: bool = absf(fokus_z - float(ziel[0])) < snap_z * float(ziel[0]) and fokus_c.distance_to(ziel[1]) < per \
-		and absf(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel))) < deg_to_rad(dreh_snap)
+		and am_ziel_dreh
 	kamera_faehrt = _fokus_leer_rest > 0.0 or not stand.is_equal_approx(_stand_vor) or not am_ziel
 	if fahrt_an and an and not eigen and not verhuellt:
 		# bei den Angriffen atmet die Linse und erreicht ihr Ziel nie genau: „steht“ heißt dort, sie liegt innerhalb der Atemgrenzen
@@ -2147,6 +2158,8 @@ var _stand_vor := Vector4.ZERO
 var _v_dreh := 0.0
 var _g_dreh := NAN
 var _vg_dreh := 0.0
+var _dreh_wisch_ziel := NAN
+var _dreh_wisch_wrap := NAN
 var _g_z := NAN
 var _g_c := Vector2.ZERO
 var _vg_z := 0.0
@@ -2312,9 +2325,16 @@ func _dreh_klemmen(w: float) -> float:
 func kamera_drehen(grad: float) -> void:
 	var g := _dreh_max()
 	if g > 0.0:
+		_dreh_wisch_ziel = NAN
+		_dreh_wisch_wrap = NAN
 		dreh_spieler = clampf(dreh_spieler + grad, -g, g)
 		return
+	var vorher := dreh_spieler
 	dreh_spieler = wrapf(dreh_spieler + grad, -180.0, 180.0)
+	if is_nan(_dreh_wisch_ziel) or not is_equal_approx(_dreh_wisch_wrap, vorher):
+		_dreh_wisch_ziel = dreh_jetzt + rad_to_deg(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(vorher)))
+	_dreh_wisch_ziel += grad
+	_dreh_wisch_wrap = dreh_spieler
 
 
 func kamera_kneifen(faktor: float) -> void:
@@ -2336,7 +2356,7 @@ func kamera_auf_marke() -> void:
 
 ## steht die Kamera still (kein Heranfahren, kein Drehen)? Für Tests und Filme, die erst dann tippen
 func kamera_ruht() -> bool:
-	return fokus.is_empty() and _fokus_leer_rest <= 0.0 and is_equal_approx(dreh_jetzt, dreh_spieler) and is_equal_approx(fokus_z, weit_z if bool(kamera_daten().get("an", true)) else 1.0)
+	return fokus.is_empty() and _fokus_leer_rest <= 0.0 and is_nan(_dreh_wisch_ziel) and is_equal_approx(dreh_jetzt, dreh_spieler) and is_equal_approx(fokus_z, weit_z if bool(kamera_daten().get("an", true)) else 1.0)
 
 
 ## Wo [q] (Welt) auf der Nahebene der Kamera liegt, in deren Maß (wie frustum_offset).
