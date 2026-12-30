@@ -591,6 +591,16 @@ static func _load_shader(path: String) -> Shader:
 	return _shaders[path] as Shader
 
 
+## Shader der Wirkung [st], zum Vorbereiten unter der Kampfblende (vorbereiten.gd)
+static func shader_fuer(st: String) -> Array[Shader]:
+	var out: Array[Shader] = []
+	for pfad: Variant in (zustand_regel(st).get("shader", {}) as Dictionary).values():
+		var sh: Shader = _load_shader(String(pfad))
+		if sh != null:
+			out.append(sh)
+	return out
+
+
 static func _lerp_pair(arr: Array, t: float) -> float:
 	return lerpf(float(arr[0]), float(arr[1]), t)
 
