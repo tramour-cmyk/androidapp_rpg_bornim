@@ -1403,30 +1403,7 @@ func _knacke_truhe(k: Dictionary) -> void:
 # auf der Haelfte der Blumenkacheln, je Tag andere; gepflueckt mit dem Knopf (Mainz 23.12., sammle), nicht mehr im Darueberlaufen;
 # sie wachsen bei Sonnenaufgang (6:30) nach. K1-050: zusaetzlich 13 % aller f-Kacheln (26 % der leeren) als verborgene Kraeuter beim Spaehen.
 const SONNENAUFGANG := 6 * 60 + 30   # Game.SUNRISE_MIN
-const SPAEHEN_LEER := {
-	"fertigkeit": "Spähen",
-	"warte_max_s": 3.0,
-	"warte_min_s": 1.0,
-	"warte_spanne": 99,
-	"wieder_s": 2.0,
-	"basis_radius": 3,
-	"teiler": 10,
-	"blick_grad": 80.0,
-	"uebung": 1.0,
-	"marke_s": 3.0,
-	"kraut_von": 50,
-	"kraut_bis": 63,
-	"kopf_grad": 70.0,
-	"kopf_schritt_s": 0.85,
-	"raschel_pegel": 0.35,
-	"raschel_tempo": 0.9,
-}
-
-static func spaehen_werte() -> Dictionary:
-	var w: Variant = BrsHeld.welt().get("spaehen", {})
-	if w is Dictionary and not w.is_empty():
-		return w
-	return SPAEHEN_LEER
+static func spaehen_werte() -> Dictionary: return BrsHeld.welt()["spaehen"]
 
 var spaehen_still_s := 0.0
 var spaehen_wieder_s := 0.0
