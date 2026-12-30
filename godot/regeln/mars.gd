@@ -412,7 +412,7 @@ class Fighter:
 
 	func ranged() -> bool:
 		var w = weapon()
-		return (w != null and w.ranged) or (monster != null and (monster.id == "goblin_archer" or monster.id == "giant_spider"))
+		return (w != null and w.ranged) or (monster != null and (monster.id == "goblin_archer" or bool(Brs.kennung(String(monster.id)).get("netz", false))))
 
 	func reach() -> bool:
 		var w = weapon()
@@ -970,6 +970,10 @@ static func art_of(m) -> String:
 ## 577: der Körper, dessen Modell und Bewegungen eine Figur trägt (ohne „koerper“ ihre id)
 static func koerper_of(m) -> String:
 	return "" if m == null else String(m.get("koerper", m.id))
+
+
+static func hat_merkmal(m, merkmal: String) -> bool:
+	return m != null and bool(Brs.kennung(art_of(m)).get(merkmal, false))
 
 
 func wolf(f: Fighter, own: String, general: String) -> Array:
@@ -3661,8 +3665,13 @@ func wissen(t: Fighter, sprache: int) -> String:
 			teile.append(MSG960_WIDERSTEHT[sprache] % ", ".join(stark))
 		s = " ".join(teile)
 	var gegen_bekannt := alles or (art == WOLF and self.gesehen.has(GESEHEN_GEGEN_WOLF)) or schwaeche_gesagt.has("gegen|" + art)
-	if WISSEN_GEGEN.has(art) and gegen_bekannt:
-		s += " " + MSG960_GEGEN[sprache] % WISSEN_GEGEN[art][sprache]
+	var wt: Array = WISSEN_GEGEN.get(art, [])
+	if wt.is_empty() and hat_merkmal(t.monster, "netz"):
+		var vs: Dictionary = FigurenKatalog.figur("monster", art).get("vorsicht", {})
+		if vs.has("de") and vs.has("en"):
+			wt = [String(vs["de"]), String(vs["en"])]
+	if not wt.is_empty() and gegen_bekannt:
+		s += " " + MSG960_GEGEN[sprache] % wt[sprache]
 	return s
 
 
@@ -3701,9 +3710,9 @@ func _gegenwirkung(f: Fighter, t: Fighter, typ) -> void:
 		if not all.any(func(x): return x.side == "FOES" and x.standing()):
 			kein_lohn = all.all(func(x): return x.side != "FOES" or x.called_in or x.vor_feuer)
 			outcome = "WON"
-	elif art == "giant_spider" and ty == "feuer" and kerbe and gk != null and gk.netz_verbrennt(f, t):
+	elif hat_merkmal(t.monster, "netz") and ty == "feuer" and kerbe and gk != null and gk.netz_verbrennt(f, t):
 		pass     # 1541 (Regel 19): im Kerbensystem verbrennt Feuer das angesagte Netz, die Zeile der Seide sagt brechen()
-	elif art == "giant_spider" and ty == "feuer" and not t.seide_weg:
+	elif hat_merkmal(t.monster, "netz") and ty == "feuer" and not t.seide_weg:
 		t.seide_weg = true
 		_say(MSG870_GEGEN_SPINNE[lang], f.id, t.id)
 	elif art == "boar" and ty == "feuer" and t.standing() and not t.rasend:

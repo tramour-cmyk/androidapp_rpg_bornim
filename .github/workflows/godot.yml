@@ -651,7 +651,7 @@ jobs:
           if [ -n "$KOB" ]; then
             for k in kappe schild fell; do auftrag kobold-$k "KIT=$k CC0=$HOME/cc0 KAUF=$KAUF WAFFEN=$OUT timeout 900 $PY tools/blender348/kobold_gestalt.py"; done
           fi
-          if da DARKNESS_SPIDER.FBX; then auftrag spinne "KAUF=$KAUF timeout 1200 $PY tools/blender348/kaufspinne.py"; fi
+          if da DARKNESS_SPIDER.FBX; then auftrag spinne "ART=alle KAUF=$KAUF timeout 1200 $PY tools/blender348/kaufspinne.py"; fi
           if da SK_SkeletonKnight.FBX; then auftrag skelett "KAUF=$KAUF timeout 1200 $PY tools/blender348/kaufskelett.py"; fi
           if da evil.undead.zip; then auftrag untoter "KAUF=$KAUF timeout 1200 $PY tools/blender348/kaufuntoter.py"; fi
           if da BARGHEST_AllMeshes.FBX; then auftrag grabhund "KAUF=$KAUF timeout 1200 $PY tools/blender348/kaufgrabhund.py"; fi
@@ -752,8 +752,9 @@ jobs:
           if [ -n "$(find ${KAUF:-/kein} -name DARKNESS_SPIDER.FBX 2>/dev/null | head -1)" ]; then
             fertig spinne $RUNNER_TEMP/spinne > spinne.log 2>&1 || { tail -40 spinne.log; exit 1; }
             grep -E "^(DREIECKE|MASS|WEG|TEMPO|HALTUNG je|BODEN tiefster|BISS)" spinne.log | cut -c1-200 || true
-            for f in $RUNNER_TEMP/spinne/giant_spider-*.glb; do cp $f $D/$(basename $f .glb).bin; echo kampf/daten/$(basename $f .glb).bin >> $D/kauf.txt; done
+            for f in $RUNNER_TEMP/spinne/giant_spider-*.glb $RUNNER_TEMP/spinne/great_spider-*.glb; do [ -f "$f" ] || continue; cp $f $D/$(basename $f .glb).bin; echo kampf/daten/$(basename $f .glb).bin >> $D/kauf.txt; done
             cp $RUNNER_TEMP/spinne/giant_spider-info.json $D/
+            [ -f $RUNNER_TEMP/spinne/great_spider-info.json ] && cp $RUNNER_TEMP/spinne/great_spider-info.json $D/ || true
           fi
           # 506 Skelett (LISTE-FIGUREN „Skelett“, Kauf 348.12c A): Protofactor „Skeleton Knight“, drei Kits wie MonsterKit.kt (Kurzschwert
           # und Helm, Kurzschwert und Schild, Speer aus Ankers CC0-Paket und Helm), Knochen vergilbt, Eisen rostig; nur mit Kaufpaketen,
@@ -1404,6 +1405,7 @@ jobs:
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/netz_klang.gd 2>&1 | grep -E "^(FEHLER|NETZKLANG)|SCRIPT ERROR"   # 334.7 Klang, wenn das Netz haftet: einmal, beim Aufschlag
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/vorbereiten_335.gd 2>&1 | grep -E "^(FEHLER|VORBEREITEN)|SCRIPT ERROR"   # 334, 335: unter der Kampfblende nur Netz und gelernte Zauber dieses Kampfs vorbereitet, unsichtbar, fertig vor der Blende, Blende gleich lang
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/spinne_gift_334.gd 2>&1 | grep -E "^(FEHLER|SPINNE gegen|SPINNEGIFT334)|SCRIPT ERROR"   # 334.7 Biss der Riesenspinne vergiftet (Chef 28.12.)
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/grosse_spinne_k1_004.gd 2>&1 | grep -E "^(FEHLER|GROSSE_SPINNE_K1_004)|SCRIPT ERROR"   # K1-004 Große Spinne (WEG 1): Daten, Merkmale, 121/124 freie Kacheln, Netz/Gift/Seide
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/heilung_brechen.gd 2>&1 | grep -E "^(FEHLER|HEILUNGBRECHEN)|SCRIPT ERROR"   # Regel 19 auch für die angesagte Heilung (Grak, Schamane)
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/skelett_506.gd 2>&1 | grep -E "Skelett 506|SKELETT506|FEHLER|RUHE|SCRIPT ERROR"   # 506 Skelette: Regeln, drei Kits; 1006: RUHE (Stellen der Schleife)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/versatz_1006.gd 2>&1 | grep -E "^(FEHLER|VERSATZ1006)|SCRIPT ERROR"   # 1006 Grundschleife nie im Gleichklang (ohne Kauf)

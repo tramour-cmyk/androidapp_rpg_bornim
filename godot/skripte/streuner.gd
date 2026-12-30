@@ -15,13 +15,13 @@ const AufrufS = preload("res://kampf/aufruf.gd")
 const Wuerfel = preload("res://regeln/wuerfel.gd")
 
 const JAEGER := ["wolf", "goblin", "kobold", "boar", "ghoul", "skeleton", "zombie", "goblin_shaman", "goblin_archer"]
-const LAUERER := ["giant_spider", "giant_bat", "ochre_jelly"]
+const LAUERER := ["giant_spider", "great_spider", "giant_bat", "ochre_jelly"]
 ## Kampfgruppe (kampf/aufruf.gd gegner) je Monster der Karte; Jerry ergaenzt mit 494
 ## 494 (Jerry): Ratte, Fledermaus, Spinne je allein wie alt (Roamers.kt ein Monster, Packs.kt ohne Rudel für sie; drei Ratten gaben
 ## 75 EP statt 25), Wildschwein, Hundertfüßer, Riesenegel (stirge), Säureschnecke (ochre_jelly) allein; Krogg und Grak aus der
 ## Geschichte (geschichte.gd fight, spiel.gd „kampf“ fragt GRUPPE)
 static var GRUPPE := {"wolf": "RUDEL", "giant_rat": "RATTE", "goblin": "GOBLINS", "goblin_archer": "SCOUTS", "kobold": "KOBOLDS",
-	"goblin_shaman": "SHAMANS", "giant_bat": "FLEDERMAUS", "giant_spider": "SPINNE", "dire_wolf": "GRIMM",   # 491: Grimmzahn mit Leibwache (Packs.guard)
+	"goblin_shaman": "SHAMANS", "giant_bat": "FLEDERMAUS", "giant_spider": "SPINNE", "great_spider": "SPINNE2", "dire_wolf": "GRIMM",   # 491: Grimmzahn mit Leibwache (Packs.guard)
 	"boar": "BOARS", "giant_centipede": "CENTIPEDES", "stirge": "LEECHES", "ochre_jelly": "SLUGS", "bugbear": "KROGG", "hobgoblin_captain": "GRAK",
 	# 506: die Untoten der Nacht und der Höhle (Story.kt night, Höhle), je allein; Wiedergänger statt Zombie, Grabhund statt Ghul
 	"skeleton": "SKELETT", "zombie": "WIEDERGAENGER", "ghoul": "GRABHUND"}
@@ -44,7 +44,7 @@ const DREH_GANG := 4.0            # rad/s: im Bogen folgt der Blick dem Weg (der
 ## kaufgrabhund.py 53–55). Goblins, Kobold, Skelett, Krogg, Grak haben keine eigene Ruhebewegung (nur Stehen): sie sehen sich um.
 const RUHE_KARTE := {"wolf": ["Lefzen", "UmsehenL", "UmsehenR", "Scharren", "Hecheln", "Knurren"],
 	"dire_wolf": ["Lefzen", "UmsehenL", "UmsehenR", "Scharren", "Hecheln", "Knurren"], "giant_rat": ["Lefzen"], "giant_bat": ["Lefzen"],
-	"giant_spider": ["Lefzen"], "boar": ["Fressen"], "stirge": ["Umsehen"], "ochre_jelly": ["Umsehen"], "zombie": ["Lauern"],
+	"giant_spider": ["Lefzen"], "great_spider": ["Lefzen"], "boar": ["Fressen"], "stirge": ["Umsehen"], "ochre_jelly": ["Umsehen"], "zombie": ["Lauern"],
 	"ghoul": ["Lefzen", "Umsehen"]}
 ## sitzend (Hocke) beim langen Verweilen, mit den Gesten der Hocke
 const SITZ_KARTE := {"wolf": ["HockeUmsehenL", "HockeUmsehenR", "HockeHecheln", "HockeKnurren"],
@@ -134,6 +134,9 @@ static func laut_werte() -> Dictionary:
 static var helfer: Node3D         # Kampfort ohne Baum: nur foe_scale fuer die Groesse der Figur
 
 func temper() -> String:
+	var k := Brs.kennung(art)
+	if bool(k.get("jaeger", false)): return "JAEGER"
+	if bool(k.get("lauerer", false)): return "LAUERER"
 	if art in JAEGER: return "JAEGER"
 	if art in LAUERER: return "LAUERER"
 	return "WANDERER"
@@ -153,11 +156,12 @@ static func aus_daten(d: Dictionary, k: Karte) -> Streuner:
 
 ## Kampffigur dieses Monsters (wie aufruf.gd gegner die erste), oder null, wenn es keine Gruppe oder kein Modell gibt
 static func kaempfer(monster: String, nummer: int):
-	if not GRUPPE.has(monster): return null
+	var gruppe := String(Brs.kennung(monster).get("kartengruppe", GRUPPE.get(monster, "")))
+	if gruppe == "": return null
 	var tab: Dictionary = Tabellen.lade()
 	var monsters := {}
 	for m in tab.monsters: monsters[m.id] = m
-	var fs: Array = AufrufS.gegner(String(GRUPPE[monster]), monsters, Wuerfel.new(null))
+	var fs: Array = AufrufS.gegner(gruppe, monsters, Wuerfel.new(null))
 	if fs.is_empty(): return null
 	var f = fs[0]
 	f.nr = nummer
@@ -428,7 +432,8 @@ func _grund() -> String:
 	return "Hocke" if sitzt and figur and figur.anim and figur.anim.has_animation("Hocke") else "Stehen"
 
 func _gesten() -> Array:
-	var l: Array = SITZ_KARTE.get(art, []) if sitzt else RUHE_KARTE.get(art, [])
+	var k := Brs.kennung(art)
+	var l: Array = k.get("sitz", SITZ_KARTE.get(art, [])) if sitzt else k.get("ruhe", RUHE_KARTE.get(art, []))
 	return l.filter(func(g): return figur.anim.has_animation(g))
 
 ## 744: beim Verweilen (herde.gd ruft es etwa alle 0,3 s): eine Ruhebewegung der Art, nie zweimal dieselbe hintereinander und nie zwei
@@ -531,7 +536,7 @@ func zeichne(jetzt: int, dt: float, held_pos := Vector3.INF) -> void:
 			return
 		var gr := _grund()
 		var soll := "Gehen" if t < 1.0 else gr
-		var ruht: bool = figur.anim.current_animation in RUHE_KARTE.get(art, []) + SITZ_KARTE.get(art, []) + ["Lefzen", "Scharren", "ScharrenR"] + Figur.RUHE_GESTEN   # 1007: auch Knurren, Hecheln
+		var ruht: bool = figur.anim.current_animation in Brs.kennung(art).get("ruhe", RUHE_KARTE.get(art, [])) + Brs.kennung(art).get("sitz", SITZ_KARTE.get(art, [])) + ["Lefzen", "Scharren", "ScharrenR"] + Figur.RUHE_GESTEN   # 1007: auch Knurren, Hecheln
 		if figur.anim.current_animation != soll and not (soll == gr and ruht):
 			figur._play(soll, GESTE_BLENDE if soll == "Hocke" or figur.anim.current_animation == "Hocke" else 0.2)
 		# Gehen so schnell abgespielt, wie es geht (sonst gleiten die Pfoten): Kachel je Schritt durch die Schrittzeit
