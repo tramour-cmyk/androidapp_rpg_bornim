@@ -2,7 +2,7 @@ extends SceneTree
 # Stoß in der Ebene (Chef 30.12.: „da gehören alle Waffen rein“): die anderen Waffen treffen und reichen genau wie vorher. Kämpfe des
 # Helden mit Schwert, Axt, Dolch, Stab und Rapier (mit und ohne Schild) gegen acht Gegner, Automatik, fester Seed, Kerben und Ebene an;
 # alle Meldungen des Kampfs (Würfel, Wege, Vorstoß der Ebene je Schlag) als Prüfsumme. Die Prüfsummen in tests/stich_ebene_gleich.json
-# stammen vom Stand vor dem Umbau (origin/main 2036b92447, SCHREIBEN=1); jede Abweichung ist ein Fehler.
+# stammen vom Stand vor dem Umbau (origin/main 8092d66301, eingemischt 30.12., SCHREIBEN=1); jede Abweichung ist ein Fehler.
 # Aufruf im Ordner godot: --headless --path . -s res://tests/stich_ebene_gleich.gd   -> „STICHGLEICH n Kämpfe, 0 Fehler“
 
 const Mars = preload("res://regeln/mars.gd")
