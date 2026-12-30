@@ -1,12 +1,12 @@
 {
  "_": "Tracht Goblin-Schamane: Farben und Rezept, Bedeutung der Felder in tools/blender348/tracht_farben.py. Farbe geändert: godot/daten/relief.json mitziehen.",
- "stoff": {"kontrast": 0.5, "rest": 0.2, "rest_gehoben": false, "hell": [0.15, 2.2], "schmutz": [[0.85, 7, [0.55, 0.5, 0.38]], [0.5, 23, [0.35, 0.3, 0.25]]]},
- "eisen": {"kontrast": 0.6, "rest": 0.0, "rest_gehoben": false, "hell": [0.15, 2.2], "schmutz": [[0.85, 7, [0.55, 0.5, 0.38]], [0.5, 23, [0.35, 0.3, 0.25]]]},
- "eisen_farben": ["34363a", "3a3a3c"],
+ "stoff": {"kontrast": 0.45, "rest": 0.18, "rest_gehoben": true, "hell": [0.58, 1.85], "schmutz": [[0.35, 7, [0.55, 0.5, 0.38]]]},
+ "eisen": {"kontrast": 0.55, "rest": 0.0, "rest_gehoben": true, "hell": [0.58, 1.85], "schmutz": [[0.35, 7, [0.55, 0.5, 0.38]]]},
+ "eisen_farben": ["343538"],
  "kreuz_weg": {},
  "farben": {
-  "robe": {"Male_Wizard": "1e1c1a", "Male_Ranger_Head": "221c18"},
-  "fell": {"Male_Peasant": "2a241c", "Male_Wizard": "221e1a", "Male_Noble": "4a4032", "Male_Knight": "3c1c16"},
-  "beides": {"Male_Wizard": "2a1c1a", "Male_Ranger": "221a14", "Male_Knight_Head": "3a3a3c", "Male_Knight_Acc": "1e1c1a"}
+  "robe": {"Male_Wizard": "3e3832", "Male_Ranger_Head": "3e3026"},
+  "fell": {"Male_Peasant": "3a3328", "Male_Wizard": "3e362f", "Male_Noble": "342d23", "Male_Knight": "50241c"},
+  "beides": {"Male_Wizard": "44322e", "Male_Ranger": "3b2c22", "Male_Knight_Head": "343538", "Male_Knight_Acc": "3e352f"}
  }
 }

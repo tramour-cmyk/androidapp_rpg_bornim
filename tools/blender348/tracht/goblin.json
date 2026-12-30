@@ -1,12 +1,12 @@
 {
  "_": "Tracht Goblin: Farben und Rezept, Bedeutung der Felder in tools/blender348/tracht_farben.py. Farbe geändert: godot/daten/relief.json mitziehen.",
- "stoff": {"kontrast": 0.5, "rest": 0.2, "rest_gehoben": false, "hell": [0.15, 2.2], "schmutz": [[0.85, 7, [0.55, 0.5, 0.38]], [0.5, 23, [0.35, 0.3, 0.25]]]},
- "eisen": {"kontrast": 0.6, "rest": 0.0, "rest_gehoben": false, "hell": [0.15, 2.2], "schmutz": [[0.85, 7, [0.55, 0.5, 0.38]], [0.5, 23, [0.35, 0.3, 0.25]]]},
- "eisen_farben": ["34363a", "3a3a3c"],
- "kreuz_weg": {},
+ "stoff": {"kontrast": 0.45, "rest": 0.18, "rest_gehoben": true, "hell": [0.58, 1.85], "schmutz": [[0.35, 7, [0.55, 0.5, 0.38]]]},
+ "eisen": {"kontrast": 0.55, "rest": 0.0, "rest_gehoben": true, "hell": [0.58, 1.85], "schmutz": [[0.35, 7, [0.55, 0.5, 0.38]]]},
+ "eisen_farben": ["323438", "343538"],
+ "kreuz_weg": {"helm": ["Male_Knight_Body_Cloth"]},
  "farben": {
-  "leder": {"Male_Ranger": "3a2a1c", "Male_Peasant": "24221e", "Male_Knight": "34363a"},
-  "kappe": {"Male_Peasant": "2c2a20", "Male_Ranger_Legs": "30241a", "Male_Ranger_Head": "2a1e18", "Male_Knight": "3c1c16"},
-  "helm": {"Male_Knight_Body": "3a2420", "Male_Knight_Head": "3a3a3c", "Male_Peasant": "2a2a24", "Male_Ranger": "2e2418"}
+  "leder": {"Male_Ranger": "443122", "Male_Peasant": "3e3830", "Male_Knight": "323438"},
+  "kappe": {"Male_Peasant": "383529", "Male_Ranger_Legs": "443224", "Male_Ranger_Head": "402e22", "Male_Knight": "50241c"},
+  "helm": {"Male_Knight_Body": "4c2e28", "Male_Knight_Head": "343538", "Male_Peasant": "3a3830", "Male_Ranger": "3e2f20"}
  }
 }

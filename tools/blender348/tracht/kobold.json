@@ -1,10 +1,10 @@
 {
  "_": "Tracht Kobold: Farben und Rezept, Bedeutung der Felder in tools/blender348/tracht_farben.py.",
- "stoff": {"kontrast": 0.45, "rest": 0.2, "rest_gehoben": false, "hell": [0.15, 2.2], "schmutz": [[0.7, 7, [0.55, 0.5, 0.38]]]},
- "kapuze": {"kontrast": 0.5, "rest": 0.15, "rest_gehoben": false, "hell": [0.15, 2.2], "schmutz": [[0.7, 5, [0.55, 0.5, 0.38]]]},
+ "stoff": {"kontrast": 0.42, "rest": 0.18, "rest_gehoben": true, "hell": [0.58, 1.85], "schmutz": [[0.35, 7, [0.55, 0.5, 0.38]]]},
+ "kapuze": {"kontrast": 0.45, "rest": 0.15, "rest_gehoben": true, "hell": [0.58, 1.85], "schmutz": [[0.35, 5, [0.55, 0.5, 0.38]]]},
  "farben": {
-  "kappe": {"tracht": "2e2a22", "kapuze": "2a2620"},
-  "schild": {"tracht": "262c24"},
-  "fell": {"tracht": "3a2620"}
+  "kappe": {"tracht": "363128", "kapuze": "353028"},
+  "schild": {"tracht": "30372d"},
+  "fell": {"tracht": "422d26"}
  }
 }

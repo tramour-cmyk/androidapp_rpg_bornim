@@ -1,0 +1,6 @@
+{
+ "_": "tracht_relief.gd: Goblin, Schamane und Kobold. stoff = Kennzeichen der Stoffbilder im Namen, hell_mindestens = mittlere Helligkeit (0 bis 255) je Stoffbild an den Stellen, die das Netz benutzt; vorher lagen 16 von 25 darunter (dunkelstes 10,6), jetzt ist das dunkelste 31,6.",
+ "stoff": ["_tracht_", "_kapuze_"],
+ "hell_mindestens": 30,
+ "modelle": ["goblin-leder", "goblin-kappe", "goblin-helm", "goblin_shaman-robe", "goblin_shaman-fell", "goblin_shaman-beides", "kobold-kappe", "kobold-schild", "kobold-fell"]
+}
