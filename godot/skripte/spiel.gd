@@ -1274,6 +1274,20 @@ func oeffne_kiste(k: Dictionary) -> void:
 	if zustand.has(id):
 		ui.sage([{"text": Sprache.u("chestEmpty")}])
 		return
+	var stufe := int(k.get("schloss", 0))
+	if stufe > 0:
+		var sk := Skript.new()
+		sk.say_t({}, schloss_verschlossen(stufe))
+		sk.knopf(schloss_text("knopf_knacken"), [{"art": "truhe_knacken", "kiste": k}])
+		sk.knopf(schloss_text("knopf_aufbrechen"), [{"art": "truhe_aufbrechen", "kiste": k}])
+		spiele(sk.befehle)
+		return
+	var bef := _gib_kisteninhalt(k)
+	if bef.is_empty(): ui.sage([{"text": Sprache.u("chestEmpty")}])
+	spiele(bef)
+
+func _gib_kisteninhalt(k: Dictionary) -> Array:
+	var id := "kiste:" + String(k["id"])   # GameState.openedChests
 	zustand.setze(id)
 	klang("effekt", ["chest"])
 	var bef: Array = []
@@ -1282,8 +1296,108 @@ func oeffne_kiste(k: Dictionary) -> void:
 		if ding == Geschichte.CLASS_WEAPON: ding = Geschichte.truhen_waffe(held_werte().fertigkeiten_jetzt())   # 632, 870.4: nach der stärksten Fertigkeit
 		bef.append({"art": "geben", "ding": ding, "anzahl": int(k.get("anzahl", 1))})
 	if int(k.get("gold", 0)) > 0: bef.append({"art": "gold", "anzahl": int(k["gold"])})
-	if bef.is_empty(): ui.sage([{"text": Sprache.u("chestEmpty")}])
+	return bef
+
+# ---------------------------------------------------------------- K1-090 Verschlossene Truhen (ohne Fallen; Bratring + Kraft-Laerm)
+static func knacken_werte() -> Dictionary: return BrsHeld.welt()["knacken"]
+
+static func knacken_stufe_daten(stufe: int) -> Dictionary:
+	return (knacken_werte()["stufen"] as Dictionary).get(str(stufe), (knacken_werte()["stufen"] as Dictionary)["1"])
+
+static func knacken_ring_ms(hw: BrsHeld, stufe: int) -> float:
+	var cfg := knacken_werte()
+	var st := knacken_stufe_daten(stufe)
+	return float(st["ring_ms"]) + float(cfg["ring_je_knacken"]) * hw.fertigkeit(String(cfg["fertigkeit"]))
+
+static func knacken_fenster_ms(hw: BrsHeld, stufe: int) -> float:
+	var cfg := knacken_werte()
+	var st := knacken_stufe_daten(stufe)
+	var gew := maxi(0, hw.wert("gewandtheit") - int(cfg["gewandtheit_ab"]))
+	return float(st["fenster_ms"]) + float(cfg["fenster_je_knacken"]) * hw.fertigkeit(String(cfg["fertigkeit"])) + float(cfg["fenster_je_gewandtheit"]) * gew
+
+static func knackt_leicht(hw: BrsHeld, stufe: int) -> bool:
+	var fert := String(knacken_werte()["fertigkeit"])
+	return BrsFertigkeit.rang(hw.fertigkeit(fert)) > stufe - 1
+
+static func schloss_text(schluessel: String):
+	Sprache.lade()
+	return (Sprache.texte.get("schloss", {}) as Dictionary).get(schluessel, {})
+
+static func schloss_verschlossen(stufe: int) -> Dictionary:
+	var d: Dictionary = schloss_text("verschlossen")
+	return d.get(str(stufe), d.get("1", {}))
+
+static func _schloss_variante(sk: Skript, z: Zustand, schluessel: String) -> void:
+	var liste: Array = schloss_text(schluessel)
+	if liste.is_empty(): return
+	var erste: Array = [[String(liste[0]["de"]), String(liste[0]["en"])]]
+	var weitere: Array = []
+	for i in range(1, liste.size()):
+		weitere.append([[String(liste[i]["de"]), String(liste[i]["en"])]])
+	sk.variante(z, "954a.1." + schluessel, {}, erste, weitere)
+
+func truhe_knacken_ergebnis(k: Dictionary, gut: bool, leicht := false) -> Array:
+	var cfg := knacken_werte()
+	var stufe := int(k.get("schloss", 1))
+	var st := knacken_stufe_daten(stufe)
+	var sk := Skript.new()
+	if not gut:
+		zustand.weg(String(cfg["dietrich_id"]), 1)
+		_schloss_variante(sk, zustand, "gebrochen")
+		return sk.befehle
+	var menge := float(st["uebung"]) * (float(cfg["leicht_uebung_faktor"]) if leicht else 1.0)
+	zustand.uebe(String(cfg["fertigkeit"]), menge, int(karte.daten.get("stufe", 1)))
+	if leicht: sk.say_t({}, schloss_text("leicht"))
+	else: _schloss_variante(sk, zustand, "offen")
+	var bef := sk.befehle
+	bef.append_array(_gib_kisteninhalt(k))
+	return bef
+
+func truhe_aufbrechen_ergebnis(k: Dictionary) -> Array:
+	var cfg := knacken_werte()
+	var ort := Vector2i(int(k["x"]), int(k["y"]))
+	if herde != null: herde.laerm(ort, int(cfg["kraft_laerm_felder"]))
+	var sk := Skript.new()
+	_schloss_variante(sk, zustand, "aufgebrochen")
+	var bef := sk.befehle
+	bef.append_array(_gib_kisteninhalt(k))
+	return bef
+
+func _knacke_truhe(k: Dictionary) -> void:
+	if bratring != null: return
+	var cfg := knacken_werte()
+	var stufe := int(k.get("schloss", 1))
+	var st := knacken_stufe_daten(stufe)
+	var ringe := int(st["ringe"])
+	var hw := held_werte()
+	var ring_ms := knacken_ring_ms(hw, stufe)
+	var fenster_ms := knacken_fenster_ms(hw, stufe)
+	var ort := karte.kachel_pos(Vector2i(int(k["x"]), int(k["y"]))) + Vector3.UP * 0.6 if karte != null else Vector3.INF
+	if held: held.halt(); held.richtung = Vector3.ZERO
+	var ebene := CanvasLayer.new()
+	ebene.layer = 39
+	add_child(ebene)
+	bratring = Bratring.new()
+	ebene.add_child(bratring)
+	var hud := ui.visible
+	ui.visible = false
+	var gut := true
+	for _r in ringe:
+		var ok := await bratring.lauf(ring_ms, fenster_ms, ort)
+		if not ok:
+			klang("effekt", ["ring_daneben", 0.7])
+			gut = false
+		await get_tree().create_timer(float(cfg["urteil_s"])).timeout
+		if not gut: break
+	bratring.halt = false
+	bratring.queue_redraw()
+	ebene.queue_free()
+	bratring = null
+	ui.visible = hud
+	var bef := truhe_knacken_ergebnis(k, gut, false)
+	var auf := zustand.fert_notiz()
 	spiele(bef)
+	if auf != "": ui.kurz(auf)
 
 # ---------------------------------------------------------------- 490 Heilkraeuter (Game.herbAt, pickHerbs): auf Blumenwiesen der Wildnis,
 # auf der Haelfte der Blumenkacheln, je Tag andere; gepflueckt mit dem Knopf (Mainz 23.12., sammle), nicht mehr im Darueberlaufen;
@@ -1766,6 +1880,22 @@ func weiter() -> void:
 			"morgen":   # 537 Cmd.Morning: die Nacht ist vorbei, der Held erwacht am Ort des Morgens
 				morgen(c["ort"])
 				return
+			"truhe_knacken":   # K1-090: verschlossene Truhe mit Dietrich (Bratring)
+				var tk: Dictionary = c["kiste"]
+				var diet := String(knacken_werte()["dietrich_id"])
+				if zustand.anzahl(diet) <= 0:
+					szene.push_front({"art": "sagen", "text": schloss_text("kein")})
+				elif knackt_leicht(held_werte(), int(tk.get("schloss", 1))):
+					var lb := truhe_knacken_ergebnis(tk, true, true)
+					for i in range(lb.size() - 1, -1, -1): szene.push_front(lb[i])
+					var lauf := zustand.fert_notiz()
+					if lauf != "": ui.kurz(lauf)
+				else:
+					_knacke_truhe(tk)
+					return
+			"truhe_aufbrechen":   # K1-090: klappt immer, erzeugt Laerm (herde.gd)
+				var ab := truhe_aufbrechen_ergebnis(c["kiste"])
+				for i in range(ab.size() - 1, -1, -1): szene.push_front(ab[i])
 			_:
 				# Kampf (Jerry 348.7): in Kotlin wartet die Szene dort; bis er
 				# gebaut ist, endet sie hier, damit nichts danach (Flaggen, Saetze) ohne das Ereignis geschieht (Pruefer)
@@ -2355,11 +2485,15 @@ func stufe_abgleichen() -> void:
 		h.stufe = neu
 		h.begrenze()
 
-# 543, 870.4: Startgold und Heiltraenke fuer jede Herkunft gleich (werte.json „wirtschaft“ startgold, start_heiltraenke)
+# 543, 870.4: Startgold und Heiltraenke fuer jede Herkunft gleich (werte.json „wirtschaft“ startgold, start_heiltraenke);
+# K1-090: Herumtreiber startet mit 2 Dietrichen (werte.json „wirtschaft“ start_dietriche)
 static func startvorrat(z: Zustand) -> void:
 	var wi: Dictionary = BrsHeld.lade().get("wirtschaft", {})
 	z.gold = int(wi.get("startgold", 20))
 	z.dazu("potion", int(wi.get("start_heiltraenke", 2)))
+	var hk := String(z.brs.get("herkunft", ""))
+	var diet := int((wi.get("start_dietriche", {}) as Dictionary).get(hk, 0))
+	if diet > 0: z.dazu("lockpick", diet)
 
 func held_werte() -> BrsHeld:
 	if werte == null:

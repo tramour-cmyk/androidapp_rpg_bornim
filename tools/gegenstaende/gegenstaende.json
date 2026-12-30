@@ -3916,6 +3916,34 @@
    "en": "Wire, rivets, a scrap of leather and a small hammer. It holds until you reach a proper craftsman."
   }
  },
+ {
+  "id": "lockpick",
+  "name": {
+   "de": "Dietrich",
+   "en": "Lockpick"
+  },
+  "art": "werkzeug",
+  "wirkung": {"de": "Öffnet verschlossene Truhen.", "en": "Opens locked chests."},
+  "ding": {"folge": 29, "art": "LOCKPICK", "seltenheit": "COMMON"},
+  "platz": null,
+  "stufe": 1,
+  "preis": 5,
+  "netz": null,
+  "material": null,
+  "zeichen": null,
+  "modell": null,
+  "bezug": [
+   {
+    "weg": "laden",
+    "wo": "Thessa"
+   }
+  ],
+  "zustand": false,
+  "text": {
+   "de": "Ein gebogener Haken aus Federstahl. Billige brechen, gute verbiegen sich nur.",
+   "en": "A bent hook of spring steel. Cheap ones snap; good ones only bend."
+  }
+ },
   {
    "id": "smoke_bundle",
    "name": {

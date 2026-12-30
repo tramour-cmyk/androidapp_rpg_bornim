@@ -2381,10 +2381,14 @@ Gelesen in: `regeln/kerbe.gd`, `regeln/mars.gd`, Sim.
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `punkte_variante` | ja | gerechnet mit 21 Punkten (Entscheidung 77), also den Herkuenften mit plus_variante | Sim. |
-| `startgold` | 20 | alt: 15 bis 25 Gold, 1 bis 3 Heiltraenke je Klasse; hier Mittel | `skripte/spiel.gd`, Sim. |
+| `startgold` | 20 | alt: 15 bis 25 Gold, 1 bis 3 Heiltraenke je Klasse; hier Mittel. K1-090 (Chef Daumen 454514405): Herumtreiber startet mit 2 Dietrichen, alle anderen mit 0 | `skripte/spiel.gd`, Sim. |
 | `start_heiltraenke` | 2 | – | `skripte/spiel.gd`, Sim. |
 | `verkauf_anteil` | 0,5 | alt: Haendler zahlt den halben Ladenpreis (Game.kt sellPrice) | Sim. |
 | `dorf_alle_kaempfe` | 8 | A: der Held geht alle 8 Kaempfe ins Dorf, frueher, sobald ein Stueck 'Beschaedigt' ist (Warnung, N 11); dort verkaufen, reparieren, Traenke kaufen | Sim. |
+
+| Eintrag | Herumtreiber |
+|---|---|
+| start_dietriche | 2 |
 
 ### wirtschaft.kennung
 
@@ -2491,7 +2495,7 @@ Gelesen in: `regeln/ansehen.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `stufen` | Fremd, Bekannt, Geschätzt, Vertraut | Chef 23.12. (ueber Sokrates): „B, wie in den Daten“ | `regeln/ansehen.gd`, Sim. |
+| `stufen` | Fremd, Bekannt, Geschätzt, Vertraut | Chef 23.12. (ueber Sokrates): „B, wie in den Daten“ | `regeln/ansehen.gd`, `skripte/spiel.gd`, Sim. |
 | `je_auftrag` | 1 | Chef 23.12. (ueber Sokrates, „Nummer 4. Ja.“): jeder abgegebene Auftrag hebt die Stufe bei seinem Geber um eins | `regeln/ansehen.gd` |
 
 | Eintrag | Fremd | Bekannt | Geschätzt | Vertraut |
@@ -2643,10 +2647,10 @@ Gelesen in: Sim.
 | `volk_max` | 9 | E 78: das Volk hebt bis 9; 933 A (Chef 11.11., 13:07): senkt bis 2 (vorher nie unter 3) | `regeln/brs_held.gd` |
 | `volk_min` | 2 | – | `regeln/brs_held.gd` |
 | `wanderer_fertigkeiten` | 2 | – | `regeln/brs_held.gd` |
-| `nicht_waehlbar` | Bergbau, Illusion, Beschwörung, Schlösser knacken, Fallen entschärfen, Tiere beruhigen, Angeln, Jagd, Schmieden, Schneidern, Runenkunde | Chef 28.12.2026, 15:29: Ja zu „Soll alles, was noch nichts bewirkt, bis dahin grau und nicht wählbar sein?“: alle Fertigkeiten aus „ohne_wirkung“, sichtbar, wieder wählbar, sobald sie wirken; gilt nur für die eigene Wahl, nicht für die feste Ausstattung der Herkünfte und nicht für Spielstände. Vorher 984.1 (Chef 11.11., 20:12 „984 A“): Illusion und Beschwörung in Kapitel 1 nicht zur Wahl wie Bergbau (461c) | `regeln/brs_held.gd` |
+| `nicht_waehlbar` | Bergbau, Illusion, Beschwörung, Fallen entschärfen, Tiere beruhigen, Angeln, Jagd, Schmieden, Schneidern, Runenkunde | Chef 28.12.2026, 15:29: Ja zu „Soll alles, was noch nichts bewirkt, bis dahin grau und nicht wählbar sein?“: alle Fertigkeiten aus „ohne_wirkung“, sichtbar, wieder wählbar, sobald sie wirken; gilt nur für die eigene Wahl, nicht für die feste Ausstattung der Herkünfte und nicht für Spielstände. Vorher 984.1 (Chef 11.11., 20:12 „984 A“): Illusion und Beschwörung in Kapitel 1 nicht zur Wahl wie Bergbau (461c) | `regeln/brs_held.gd` |
 | `im_menue_verborgen` | Bergbau, Illusion, Beschwörung | Was das Heldenmenü (Reiter „Fertigkeiten“) unter den ungeübten nicht nennt; Stand vor dem 28.12., als es dafür „nicht_waehlbar“ las | `skripte/menue.gd` |
 | `verborgen` | Bergbau | 461c: Bergbau zeigt sich erst ab Kapitel 2; die übrigen nicht wählbaren stehen bei der Erschaffung matt da (984.1, Fund t278.38) | `regeln/brs_held.gd` |
-| `ohne_wirkung` | Schlösser knacken, Fallen entschärfen, Illusion, Beschwörung, Tiere beruhigen, Bergbau, Angeln, Jagd, Schmieden, Schneidern, Runenkunde | Release-Plan Block C (Chef 28.12.2026, 15:29: grau und nicht wählbar, bis es wirkt, siehe „nicht_waehlbar“): was in Kapitel 1 nichts bewirkt und in der Erschaffung den Satz [954.1.spaeter] trägt; vorher im Code (erschaffung_brs.gd OHNE_WIRKUNG). Am Code belegt 24.12.: keine Stelle liest den Wert dieser Fertigkeiten, Illusion und Beschwörung haben keinen Zauber. Aus der alten Liste entfallen, weil sie wirken: Überreden (Probe bei Pim), Einschüchtern (Späher verjagen), Heilkunde (Verband), Spähen (Gegner lesen). Neu: Bergbau. 28.12.: Wurfwaffen entfallen, es gibt Wurfmesser (Chef 28.12., 15:46). Schleichen wirkt seit dem 28.12. (welt „schleichen“), das Hügelvolk seit dem 29.12. (voelker „neue_wuerfe_je_kampf“) | `skripte/erschaffung_brs.gd` |
+| `ohne_wirkung` | Fallen entschärfen, Illusion, Beschwörung, Tiere beruhigen, Bergbau, Angeln, Jagd, Schmieden, Schneidern, Runenkunde | Release-Plan Block C (Chef 28.12.2026, 15:29: grau und nicht wählbar, bis es wirkt, siehe „nicht_waehlbar“): was in Kapitel 1 nichts bewirkt und in der Erschaffung den Satz [954.1.spaeter] trägt; vorher im Code (erschaffung_brs.gd OHNE_WIRKUNG). Am Code belegt 24.12.: keine Stelle liest den Wert dieser Fertigkeiten, Illusion und Beschwörung haben keinen Zauber. Aus der alten Liste entfallen, weil sie wirken: Überreden (Probe bei Pim), Einschüchtern (Späher verjagen), Heilkunde (Verband), Spähen (Gegner lesen). Neu: Bergbau. 28.12.: Wurfwaffen entfallen, es gibt Wurfmesser (Chef 28.12., 15:46). Schleichen wirkt seit dem 28.12. (welt „schleichen“), das Hügelvolk seit dem 29.12. (voelker „neue_wuerfe_je_kampf“), Schlösser knacken seit K1-090 (welt „knacken“, 4 verschlossene Truhen ohne Fallen) | `skripte/erschaffung_brs.gd` |
 
 ### erschaffung.voelker
 
@@ -2926,6 +2930,24 @@ Gelesen in: `regeln/brs_held.gd`
 | `Schmiedelehrling` | quarterstaff, smith_shirt, wraps, leggings | – | Sim. |
 | `Herumtreiber` | dagger, leather, gloves, boots | – | – |
 | `Wanderer` | shortsword, wayfarer_shirt, wraps, leggings | – | `regeln/brs_held.gd` |
+
+### welt.knacken
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `fertigkeit` | Schlösser knacken | – | `regeln/brs_held.gd`, `regeln/mars.gd`, Sim. |
+| `dietrich_id` | lockpick | – | – |
+| `ring_je_knacken` | 15 | – | – |
+| `fenster_je_knacken` | 6 | – | – |
+| `fenster_je_gewandtheit` | 12 | – | – |
+| `gewandtheit_ab` | 3 | – | – |
+| `leicht_uebung_faktor` | 0,1 | – | – |
+| `urteil_s` | 0,6 | – | – |
+| `kraft_laerm_felder` | 7 | – | – |
+
+| Eintrag | 1 | 2 |
+|---|---|---|
+| stufen | ringe 1; ring_ms 2600; fenster_ms 240; uebung 1 | ringe 2; ring_ms 2100; fenster_ms 190; uebung 2 |
 
 ### welt.schleichen
 
