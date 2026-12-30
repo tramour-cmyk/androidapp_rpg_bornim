@@ -79,6 +79,13 @@ static func regel() -> Dictionary:
 	return _reg
 
 
+## Shader eines Zaubers, zum Vorbereiten unter der Kampfblende (vorbereiten.gd)
+static func shader_fuer(p_kind: int) -> Array[Shader]:
+	if p_kind == Kind.RAYS:
+		return [SH_RAYS, SH_GROUND, SH_SPARK_V2, SH_SMOKE_V2]
+	return [SH_FAN, SH_GROUND, SH_SPARK_V1, SH_SMOKE_V1]
+
+
 static func _color3(arr: Array) -> Color:
 	return Color(float(arr[0]), float(arr[1]), float(arr[2]))
 

@@ -133,6 +133,17 @@ static func spawn_wurf(kampfort: Node3D, spider: Node3D, target: Node3D, missed:
 	kampfort.add_child(fx)
 	return fx
 
+## Vorbereiten unter der Kampfblende (vorbereiten.gd): ein Netz mit allen Teilen (Wurf, Bindung, Faden, Klatsch, Staub), das
+## unsichtbar unter [halter] haengt und nicht laeuft, damit der erste echte Wurf Shader und Pipelines schon findet.
+static func vorbereiten(kampfort: Node3D, halter: Node3D, spider: Node3D, target: Node3D) -> void:
+	var reg: Dictionary = regel()
+	if reg.is_empty():
+		return
+	var fx := NetzFx.new()
+	fx._kampfort = kampfort; fx._spider = spider; fx._target = target
+	halter.add_child(fx)
+	fx.set_preview_time(fx._flug_s + float((reg["zeit"] as Dictionary)["fade_hit_s"]))
+
 ## Loest die visuelle Kerbe-Netzbindung nur fuer [fighter_id] (oder alle, wenn leer).
 static func loese_kerbe(kampfort: Node3D, fighter_id: String = "") -> void:
 	if kampfort == null or not is_instance_valid(kampfort):
