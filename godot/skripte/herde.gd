@@ -626,8 +626,27 @@ func _gast_lage(dt: float) -> void:
 		# leute.gd dreht ihn erst nach der Herde: Seine Leibwache weicht der Lage, die er in diesem Bild noch einnimmt (stehen). Sonst war
 		# sie ein Bild zu spät, seine Nase schwenkt dabei 0,15 m (30.12., bis 0,03 m in ihm)
 		var hin: Vector3 = spiel.held.position - l.position
-		g.gleich_yaw = Leute.drehe(g.gedreht, atan2(hin.x, hin.z) if l.zugewandt_bis == 0 and l.held_abstand() <= Leute.MONSTER_SIEHT else l.blick, Streuner.DREH * dt)
+		var soll := atan2(hin.x, hin.z) if l.zugewandt_bis == 0 and l.held_abstand() <= Leute.MONSTER_SIEHT else l.blick
+		l.dreh_frei = _dreh_frei(g, Leute.drehe(g.gedreht, soll, Streuner.DREH * dt), dt)
+		g.gleich_yaw = Leute.drehe(g.gedreht, soll, Streuner.DREH * l.dreh_frei * dt)
 		if l.held_abstand() <= Leute.MONSTER_SIEHT: g.alarm_bis = jetzt + int(Begleiter.werte()["wach_takt_ms"])     # sie sehen mit ihm zum Helden
+
+## Grimmzahn dreht langsamer oder wartet, solange ihm einer seiner Leibwache im Weg steht (seine Nase schwenkt sonst mit 4,6 m/s, so
+## schnell geht keiner beiseite): 1 frei, 0 wartet. Kommt der nicht weg, dreht er nach wache_geduld_ms langsam weiter
+func _dreh_frei(g: Streuner, yaw: float, dt: float) -> float:
+	var w := Begleiter.werte()
+	var k := Begleiter.leib(g.art)
+	var m := Vector2(g.position.x, g.position.z)
+	var frei := 1.0
+	for b in g.gefolge:
+		if not b.wach: continue
+		var l: Array[float] = []
+		for y: float in [g.gedreht, yaw]:
+			var d := Begleiter.achse(y)
+			l.append(b.luft_zu(b.ort, b.gedreht, m - d * float(k["hinten"]), m + d * float(k["vorn"]), float(k["breit"])))
+		if l[1] < l[0]: frei = minf(frei, clampf(l[1] / float(w["wache_brems"]), 0.0, 1.0))
+	g.dreh_wart_ms = g.dreh_wart_ms + int(dt * 1000.0) if frei < float(w["wache_dreh_langsam"]) else 0
+	return maxf(frei, float(w["wache_dreh_langsam"])) if g.dreh_wart_ms > int(w["wache_geduld_ms"]) else frei
 
 func _exit_tree() -> void:
 	for g in gaeste: g.free()     # nie im Baum

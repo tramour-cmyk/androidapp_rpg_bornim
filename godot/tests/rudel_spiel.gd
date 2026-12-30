@@ -170,12 +170,14 @@ func _lauf() -> void:
 				else:      # Kachel für Kachel wie der Held; über gesperrte Ringpunkte hinweg glitt er durch den Fels und mitten durch die Wölfe; nie durch Grimmzahn
 					for qk: Vector2i in spiel.karte.weg_ohne(ring[-1], p, g.kachel):
 						if qk != ring[-1]: ring.append(qk)
-		for schritte: int in [45, 25]:
+		for schritte: int in [45, 25, 25, 25, 25]:
 			spiel.held.position = spiel.karte.kachel_pos(ring[0])
 			spiel.held.kachel = ring[0]
 			for i in 60: await process_frame
 			var luft := INF
 			var kreist := 0.0
+			var rutscht := 0.0      # m/s, die er schneller vom Fleck kommt als seine Schritte (30.12.: bis 3,9)
+			var pendelt := 0        # so oft kehrt er mit über 1 m/s um (bis 20)
 			var akte := {}
 			var zeit := 0.0
 			for i in range(1, ring.size()):
@@ -191,8 +193,14 @@ func _lauf() -> void:
 					var m := Vector2(grimm.position.x, grimm.position.z)
 					for b in g.gefolge:
 						luft = minf(luft, b.luft_zu(b.ort, b.gedreht, m - d * float(kd["hinten"]), m + d * float(kd["vorn"]), float(kd["breit"])))
-						if not akte.has(b): akte[b] = [b.gedreht, b.ort, []]
+						if not akte.has(b): akte[b] = [b.gedreht, b.ort, [], Vector2.ZERO, false]
 						var z: Array = akte[b]
+						var v: Vector2 = (b.ort - z[1]) / dt
+						var gang: String = b.figur.anim.current_animation
+						if b.is_visible_in_tree() and z[4]: rutscht = maxf(rutscht, v.length() - (absf(b.figur.anim.speed_scale) * b.figur._mps(gang) if gang in Begleiter.GANGARTEN else 0.0))
+						z[4] = b.is_visible_in_tree()
+						if v.length() > 1.0 and z[3].length() > 1.0 and v.dot(z[3]) < 0.0: pendelt += 1
+						z[3] = v
 						z[2].append([zeit, absf(angle_difference(z[0], b.gedreht)), b.ort.distance_to(z[1])])
 						z[0] = b.gedreht
 						z[1] = b.ort
@@ -204,6 +212,7 @@ func _lauf() -> void:
 							sw += x[2]
 						if sd > deg_to_rad(270.0) and sw < 3.5: kreist += dt
 			pruefe(luft > 0.0 and kreist < 0.1 * zeit, "der Held umrundet Grimmzahn auf 2 bis 4 Kacheln (%d Bilder je Kachel): seine Wölfe drehen %.1f von %.0f s im Kreis (unter einem Zehntel), nie in ihm (%.2f m)" % [schritte, kreist, zeit, luft])
+			pruefe(rutscht < 0.5 and pendelt <= 5, "und rücken sie ab, passen ihre Schritte zum Tempo: höchstens %.1f m/s schneller (unter 0.5), %d-mal kehren sie dabei im Lauf um (höchstens 5)" % [rutscht, pendelt])
 		spiel.zustand.setze(Geschichte.GRIMFANG_DEFEATED)
 		spiel.sichtbar_neu()
 		await process_frame

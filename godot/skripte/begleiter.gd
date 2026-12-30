@@ -339,7 +339,7 @@ func _bewege(jetzt: int, dt: float, ziel: float, rest: float) -> float:
 				var l := minf(wand(p, neu_yaw), luft(p, neu_yaw) - float(w["luft"]))
 				if l > bl and _darf(p, gedreht): bl = l; bp = p
 			if bp == ort: tritt_dreht = false
-			tempo = 0.0      # erst wenden, dann gehen, sonst schiebt ihn jeder Schritt wieder an die Wand
+			if tempo < float(w["tempo_ruhe"]): tempo = 0.0      # erst wenden, dann gehen (wer läuft, bremst von selbst), sonst schiebt ihn jeder Schritt wieder an die Wand
 			ort = bp
 		else:
 			tritt_dreht = false
@@ -351,8 +351,32 @@ func _bewege(jetzt: int, dt: float, ziel: float, rest: float) -> float:
 			tempo = 0.0
 			denk_ms = mini(denk_ms, jetzt + int(w["stoss_denk_ms"]))
 	_schiebe(dt)
+	if wache_steht: _zuegle_schub(alt, dt)
 	var ds := ort - alt
 	return ds.length() * (-1.0 if ds.dot(achse(gedreht)) < 0.0 else 1.0) / maxf(dt, 0.0001)
+
+## Die Leibwache kommt nie schneller vom Fleck, als ihre Beine mitgehen, und läuft an, statt zu springen (30.12.: bis 0,2 m in einem
+## Bild rückwärts); drängen Held und Grimmzahn sie abwechselnd, hebt sich das auf und sie steht, statt zu pendeln
+var schub := Vector2.ZERO      # m/s, zuletzt
+func _zuegle_schub(alt: Vector2, dt: float) -> void:
+	var w := werte()
+	var will := (ort - alt) / dt
+	var hoechst := float(w["wache_weichen"])
+	will = will.limit_length(hoechst)
+	schub = schub.move_toward(will, float(w["wache_anlauf" if will.length() > schub.length() else "wache_halt"]) * dt)
+	var p := alt + schub * dt
+	if _enger(alt, p):      # der Schwung trägt ihn an die Wand oder in Grimmzahn: nur so, wie er wollte, sonst bleibt er stehen
+		schub = will.limit_length(minf(hoechst, schub.length()))
+		p = alt + schub * dt
+		if _enger(alt, p):
+			schub = Vector2.ZERO
+			p = alt
+	ort = p
+
+## steckt er bei p tiefer in der Wand, in Grimmzahn oder im anderen Wolf als bei a (der Held zählt nicht: er läuft selbst in sie hinein)
+func _enger(a: Vector2, p: Vector2) -> bool:
+	if wand(p, gedreht) < minf(0.0, wand(a, gedreht)): return true
+	return luft(p, gedreht, 0, herde.spiel.held) < minf(float(werte()["wache_eng"]), luft(a, gedreht, 0, herde.spiel.held))
 
 ## ein Schritt oder eine Drehung ist erlaubt, wenn danach genug Luft ist oder es wenigstens nicht enger wird
 func _darf(p: Vector2, yaw: float) -> bool:
