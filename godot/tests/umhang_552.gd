@@ -14,7 +14,9 @@
 #   Schleichen (Bello 29.12.), geduckt stehend und gehend, Wachsoldat und Zauberlehrling an allen zehn Körpern, mit und ohne Schild: das
 #   Tuch steht nicht ab („Fall“: Winkel Tuchmitte-Saum gegen das Lot), bleibt über dem Boden, der Schild liegt darauf („Schildspalt“);
 #   Grenzen daten/umhang.json pruefung.schleichen_*. Gegenprobe am Menschen: ohne fall.schleichen steht es im Gehen weiter ab.
-# godot --headless --path godot --fixed-fps 30 -s res://tests/umhang_552.gd [-- --nur=HUMAN_M --trachten --schreiben]
+#   Dazu (Chef 30.12.: „wie ein Brett“) der Abstand zum oberen Rücken, höchstens der desselben Körpers im Stehen, und der Knick
+#   zwischen zwei Gliedern; nach dem Aufstehen hängt alles wie vorher, der Schild sitzt genau an seinem alten Platz.
+# godot --headless --path godot --fixed-fps 30 -s res://tests/umhang_552.gd [-- --nur=HUMAN_M --bew=Schleichen --trachten --schreiben]
 #   -> „UMHANG552 0 Fehler“, Ende 0/1; ohne Kaufmodelle „UMHANG552 0 Fehler (ohne Kauf, nur Teil 1)“
 extends SceneTree
 
@@ -274,7 +276,8 @@ func _miss(m: Node3D, sk: Skeleton3D, ap: AnimationPlayer, bew: String, tempo: f
 	ap.play(bew, 0.15)
 	var bilder := 8
 	var schritt := maxi(1, int(an.length / dt / bilder))
-	var r := {"k2u": 0, "k2u_mm": 0.0, "u2k": 0, "u2k_mm": 0.0, "us": 0, "us_mm": 0.0, "ks_mm": 0.0, "boden_cm": 999.0, "vorn_cm": -999.0, "wo": {}, "ab_grad": 0.0, "spalt_mm": 0.0}
+	var r := {"k2u": 0, "k2u_mm": 0.0, "u2k": 0, "u2k_mm": 0.0, "us": 0, "us_mm": 0.0, "ks_mm": 0.0, "boden_cm": 999.0, "vorn_cm": -999.0, "wo": {}, "ab_grad": 0.0, "spalt_mm": 0.0, "ruecken_mm": 0.0, "knick_grad": 0.0}
+	var ruecken: Array = koerper.get("ruecken", [])
 	var saum_min := INF; var saum_max := -INF
 	var n := 0
 	for f in vorlauf + schritt * bilder:
@@ -306,6 +309,18 @@ func _miss(m: Node3D, sk: Skeleton3D, ap: AnimationPlayer, bew: String, tempo: f
 			var linie := (ps / saum.size() - po / (tuch["oben"] as Array).size()).normalized()
 			r["ab_grad"] = maxf(r["ab_grad"], rad_to_deg(acos(clampf(-linie.y, -1.0, 1.0))))
 		saum_min = minf(saum_min, sz); saum_max = maxf(saum_max, sz)
+		# Abstand zum Rücken: von der Haut am oberen Rücken (so lang wie das oberste Glied) senkrecht zu ihr hinaus bis zum Tuch, der Wert, den 95 von 100
+		# Ecken einhalten (ohne einzelne Falten); Knick: größter Winkel zwischen zwei Gliedern der mittleren Kette
+		var ab := PackedFloat32Array()
+		for i: int in ruecken:
+			var w := _strahl(Vc, tuch["tris"], gc, Vb[i], (be[1] as PackedVector3Array)[i], 0.5)
+			if w >= 0.0: ab.append(w * 1000.0)
+		ab.sort()
+		if ab.size() < ruecken.size() / 2: r["ruecken_mm"] = 999.0   # über dem halben Rücken liegt kein Tuch mehr
+		elif not ab.is_empty(): r["ruecken_mm"] = maxf(r["ruecken_mm"], ab[int((ab.size() - 1) * 0.95)])
+		for q in range(2, 5):
+			var y0 := (_posen[sk.find_bone("cape_m_0%d" % (q - 1))] as Transform3D).basis.y
+			r["knick_grad"] = maxf(r["knick_grad"], rad_to_deg(y0.angle_to((_posen[sk.find_bone("cape_m_0%d" % q)] as Transform3D).basis.y)))
 		var c := 0
 		for i in deckt:
 			if _strahl(Vc, tuch["tris"], gc, Vb[i], hinten, 0.25) >= 0.0: continue
@@ -407,7 +422,7 @@ func _ueber(name: String, e: Variant, w: Array, u2k_mm: float) -> Array:
 
 func _zeile(k: String, bew: String, r: Dictionary) -> void:
 	_zeile_alt(k, bew, r)
-	print("%-22s %-16s Fall %5.1f Grad  Schildspalt %5.1f mm" % [k, bew, r["ab_grad"], r["spalt_mm"]])
+	print("%-22s %-16s Fall %5.1f Grad  Schildspalt %5.1f mm  Abstand zum Rücken %5.1f mm  Knick %4.1f Grad" % [k, bew, r["ab_grad"], r["spalt_mm"], r["ruecken_mm"], r["knick_grad"]])
 
 func _zeile_alt(k: String, bew: String, r: Dictionary) -> void:
 	var name := "%s|%s" % [k, bew]
@@ -452,6 +467,8 @@ func _koerper(volk: Array, g: String, herkunft: String, nur_das: Array = []) -> 
 			var rs := sk.get_node_or_null("RueckenSchild") as BoneAttachment3D
 			pruefe(rs != null and rs.bone_name == String(Umhang.daten()["schild"]["knochen"]) and sk.has_node("CapeSpring/ShieldPlane"), "%s mit Umhang: Schild nicht am Brustwirbel mit Sperrebene" % k)
 			pruefe(schild_ohne != Transform3D.IDENTITY, "%s: Schild ohne Umhang nicht gefunden" % k)
+		var schild_auf := ((sk.get_node("RueckenSchild") as Node3D).get_child(0) as Node3D).transform if waffen else Transform3D.IDENTITY
+		HeldFigur.schleich_spuren(ap, sk)   # wie im Spiel (held.gd): sonst bliebe er nach dem Schleichen gebeugt
 		root.add_child(m)
 		_sk = sk
 		sk.skeleton_updated.connect(_nach_update)
@@ -464,6 +481,11 @@ func _koerper(volk: Array, g: String, herkunft: String, nur_das: Array = []) -> 
 		var deckt := []
 		for i in (b0[0] as PackedVector3Array).size():
 			if _strahl(c0[0], tuch["tris"], g0, b0[0][i], Vector3.FORWARD, 0.16) >= 0.0: deckt.append(i)
+		var hoch: float = ruhe[sk.find_bone("cape_m_01")].origin.y; var tiefer: float = ruhe[sk.find_bone("cape_m_02")].origin.y
+		koerper["ruecken"] = deckt.filter(func(i: int) -> bool:
+			var p: Vector3 = b0[0][i]
+			return p.y > tiefer and p.y < hoch and b0[1][i].z < -0.5 and absf(p.x) < absf(ruhe[sk.find_bone("cape_l_02")].origin.x) * 0.7)
+		pruefe((koerper["ruecken"] as Array).size() > 10, "%s: Rücken unter dem Tuch nicht gefunden (%d Ecken)" % [k, koerper["ruecken"].size()])
 		var innen := []; var saum := []
 		var ymin := INF; var ymax := -INF
 		for p in (c0[0] as PackedVector3Array):
@@ -488,15 +510,20 @@ func _koerper(volk: Array, g: String, herkunft: String, nur_das: Array = []) -> 
 			liste = [["Stehen+Schild", "Stehen", 0.0], ["Gehen+Schild", gn, HeldFigur.TAKT_GEHEN], ["Rennen+Schild", rn, HeldFigur.TAKT_RENNEN]]
 		# geduckt (Schleichen, schleich-bewegungen.bin): zuletzt, danach wird die Figur verworfen
 		var mit := "+Schild" if waffen else ""
-		var mit_fall := 0.0
+		var aufrecht := -1.0   # Abstand zum Rücken im Stehen, das Maß für geduckt
+		var geduckt := {}   # Bewegung -> Messung, für die Gegenprobe
 		if ap.has_animation(SCHLEICH_STAND) and ap.has_animation(HeldFigur.SCHLEICH_GANG):
 			liste.append(["Schleichen stehen" + mit, SCHLEICH_STAND, 0.0])
 			liste.append(["Schleichen gehen" + mit, HeldFigur.SCHLEICH_GANG, float(ap.get_animation(HeldFigur.SCHLEICH_GANG).get_meta("m_je_s", 0.0))])
 		else: pruefe(false, "%s: geduckte Bewegungen fehlen (schleich-bewegungen.bin)" % k)
 		if not nur_das.is_empty(): liste = liste.filter(func(e: Array) -> bool: return nur_das.any(func(t: Variant) -> bool: return String(e[0]).begins_with(String(t))))
+		if not liste.any(func(e: Array) -> bool: return String(e[1]) == "Stehen") and liste.any(func(e: Array) -> bool: return String(e[0]).begins_with("Schleichen")):
+			aufrecht = float((await _miss(m, sk, ap, "Stehen", 0.0, tuch, koerper, deckt, innen, saum, false))["ruecken_mm"])
+			print("%-22s %-16s Abstand zum Rücken %5.1f mm" % [k, "aufrecht", aufrecht])
 		for e in liste:
 			var r := await _miss(m, sk, ap, String(e[1]), float(e[2]), tuch, koerper, deckt, innen, saum, waffen)
 			_zeile(k, String(e[0]), r)
+			if String(e[1]) == "Stehen": aufrecht = float(r["ruecken_mm"])
 			if String(e[0]) == "Rennen": pruefe(float(r["schwung_cm"]) > 1.0, "%s: das Tuch schwingt im Rennen nicht (%.1f cm)" % [k, r["schwung_cm"]])
 			# die Beruhigung im Hieb (feder.hieb) greift nur dort: im Stehen, Gehen und Rennen schwingt das Tuch ganz frei
 			var halt := float(sk.get_node("CapeDrape").halt)
@@ -512,15 +539,31 @@ func _koerper(volk: Array, g: String, herkunft: String, nur_das: Array = []) -> 
 				pruefe(float(r["ab_grad"]) <= float(pr["schleichen_ab_grad"]), "%s %s: Tuch steht %.1f Grad vom Lot ab, Grenze %.1f" % [k, e[0], r["ab_grad"], float(pr["schleichen_ab_grad"])])
 				pruefe(float(r["boden_cm"]) >= float(pr["schleichen_boden_cm"]), "%s %s: Saum %.1f cm über dem Boden, Grenze %.1f" % [k, e[0], r["boden_cm"], float(pr["schleichen_boden_cm"])])
 				if waffen: pruefe(float(r["spalt_mm"]) <= float(pr["schleichen_schild_spalt_mm"]), "%s %s: Schild %.0f mm über dem Tuch, Grenze %.0f" % [k, e[0], r["spalt_mm"], float(pr["schleichen_schild_spalt_mm"])])
-				if String(e[1]) == HeldFigur.SCHLEICH_GANG: mit_fall = float(r["ab_grad"])
-		# Gegenprobe: ohne fall.schleichen steht das Tuch im geduckten Gehen deutlich weiter ab (pruefung.schleichen_gewinn_grad)
-		if k == "HUMAN_M" and not waffen and ap.has_animation(HeldFigur.SCHLEICH_GANG):
-			var fw: Dictionary = (sk.get_node("CapeDrape").werte as Dictionary).duplicate()
+				var weit := aufrecht * float(pr["schleichen_ruecken_anteil"])   # Maß ist derselbe Körper im Stehen: Kapuze, Zopf und Taille stellen das Tuch verschieden weit ab
+				pruefe(aufrecht > 0.0 and float(r["ruecken_mm"]) <= weit, "%s %s: Tuch %.0f mm vom oberen Rücken weg, Grenze %.0f" % [k, e[0], r["ruecken_mm"], weit])
+				pruefe(float(r["knick_grad"]) <= float(pr["schleichen_knick_grad"]), "%s %s: Tuch knickt um %.0f Grad, Grenze %.0f" % [k, e[0], r["knick_grad"], float(pr["schleichen_knick_grad"])])
+				geduckt[String(e[1])] = r
+		# Gegenprobe: ohne fall.schleichen (Stand vor dem 30.12.) liegt das Tuch geduckt nicht am Rücken an, im Gehen steht es weiter ab
+		if k == "HUMAN_M" and not waffen and geduckt.size() == 2:
+			var fall := sk.get_node("CapeDrape")
+			ap.play("Stehen", 0.0)
+			while fall.duck > 0.0: await process_frame   # erst ausblenden, sonst bliebe die weiche Feder
+			var fw: Dictionary = (fall.werte as Dictionary).duplicate()
 			fw.erase("schleichen")
-			sk.get_node("CapeDrape").werte = fw
-			var rg := await _miss(m, sk, ap, HeldFigur.SCHLEICH_GANG, float(ap.get_animation(HeldFigur.SCHLEICH_GANG).get_meta("m_je_s", 0.0)), tuch, koerper, deckt, innen, saum, false)
-			print("%-22s %-16s Fall %5.1f Grad (Gegenprobe ohne fall.schleichen)" % [k, "Schleichen gehen", rg["ab_grad"]])
-			pruefe(float(rg["ab_grad"]) - mit_fall >= float(Umhang.daten()["pruefung"]["schleichen_gewinn_grad"]), "%s Gegenprobe: ohne fall.schleichen steht das Tuch nicht weiter ab (%.1f statt %.1f Grad)" % [k, rg["ab_grad"], mit_fall])
+			fall.werte = fw
+			var pr: Dictionary = Umhang.daten()["pruefung"]
+			for bew: String in geduckt:
+				var rg := await _miss(m, sk, ap, bew, float(ap.get_animation(bew).get_meta("m_je_s", 0.0)) if bew == HeldFigur.SCHLEICH_GANG else 0.0, tuch, koerper, deckt, innen, saum, false)
+				print("%-22s %-16s Fall %5.1f Grad  Abstand zum Rücken %5.1f mm  Knick %4.1f Grad (Gegenprobe ohne fall.schleichen)" % [k, bew, rg["ab_grad"], rg["ruecken_mm"], rg["knick_grad"]])
+				pruefe(float(rg["ruecken_mm"]) > aufrecht * float(pr["schleichen_ruecken_anteil"]), "%s %s Gegenprobe: ohne fall.schleichen liegt das Tuch auch an (%.0f mm)" % [k, bew, rg["ruecken_mm"]])
+				if bew == HeldFigur.SCHLEICH_GANG: pruefe(float(rg["ab_grad"]) - float(geduckt[bew]["ab_grad"]) >= float(pr["schleichen_gewinn_grad"]), "%s Gegenprobe: ohne fall.schleichen steht das Tuch nicht weiter ab (%.1f statt %.1f Grad)" % [k, rg["ab_grad"], geduckt[bew]["ab_grad"]])
+		# danach steht er wieder auf: das Tuch hängt wie zuvor, der Schild sitzt genau an seinem alten Platz
+		if geduckt.size() == 2:
+			var brett := (sk.get_node("RueckenSchild") as Node3D).get_child(0) as Node3D if waffen else null
+			pruefe(brett == null or not brett.transform.is_equal_approx(schild_auf), "%s: der Schild geht geduckt nicht mit" % k)
+			var ra := await _miss(m, sk, ap, "Stehen", 0.0, tuch, koerper, deckt, innen, saum, waffen)
+			pruefe(absf(float(ra["ruecken_mm"]) - aufrecht) < 2.0 and float(sk.get_node("CapeDrape").duck) == 0.0, "%s nach dem Schleichen: Tuch %.1f mm vom oberen Rücken, vorher %.1f" % [k, ra["ruecken_mm"], aufrecht])
+			pruefe(brett == null or brett.transform.is_equal_approx(schild_auf), "%s nach dem Schleichen: Schild nicht am alten Platz" % k)
 		sk.skeleton_updated.disconnect(_nach_update)
 		_sk = null
 		m.queue_free()
@@ -538,10 +581,11 @@ func _lauf() -> void:
 		var j = JSON.parse_string(FileAccess.get_file_as_string(GRENZEN))
 		if j is Dictionary: grenzen = j
 	Beute.plaetze_aus_probe = []
-	var nur := ""
+	var nur := ""; var bew_nur := []   # --bew=Schleichen: am Rechner nur die Messungen, deren Name so beginnt
 	var args := OS.get_cmdline_user_args()
 	for a in args:
 		if a.begins_with("--nur="): nur = a.substr(6)
+		if a.begins_with("--bew="): bew_nur = [a.substr(6)]
 	var t0 := Time.get_ticks_msec()
 	# Wachsoldat an allen Völkern, die übrigen Herkünfte am Menschen (jede Tracht einmal je Geschlecht); --trachten: alles (50 Körper)
 	for hk in ["Wachsoldat", "Zauberlehrling", "Jägerkind", "Klosterschüler", "Wanderer"]:
@@ -551,7 +595,7 @@ func _lauf() -> void:
 			if hk != "Wachsoldat" and v[0] != "HUMAN" and not "--trachten" in args and nur_das.is_empty(): continue
 			for g in ["M", "W"]:
 				if nur != "" and not ("%s_%s" % [v[0], g]).begins_with(nur): continue
-				await _koerper(v, g, hk, nur_das)
+				await _koerper(v, g, hk, nur_das if bew_nur.is_empty() else bew_nur)
 	print("WERTE552 " + JSON.stringify(werte))
 	if "--schreiben" in args:
 		var f := FileAccess.open(GRENZEN, FileAccess.WRITE)

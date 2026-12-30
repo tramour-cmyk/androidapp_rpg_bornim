@@ -78,6 +78,8 @@ static func an(m: Node3D, sk: Skeleton3D, modell: String) -> bool:
 	fall.werte = daten().get("fall", {})
 	fall.hieb = (daten().get("feder", {}) as Dictionary).get("hieb", {})
 	fall.steife = float((daten().get("feder", {}) as Dictionary).get("steife", 1.0))
+	fall.schwere = float((daten().get("feder", {}) as Dictionary).get("schwere", 0.0))
+	fall.gs = float(ma.get("gs", 1.0))
 	fall.radius = float((daten().get("feder", {}) as Dictionary).get("radius", 0.01)) * float(ma.get("gs", 1.0))
 	sk.add_child(fall)
 	sk.add_child(_feder(sk, ma, daten().get("feder", {})))
@@ -115,14 +117,20 @@ static func _feder(sk: Skeleton3D, ma: Dictionary, f: Dictionary) -> SpringBoneS
 	var be := sk.find_bone("pelvis")
 	if be >= 0:
 		var r := sk.get_bone_global_rest(be)
-		sp.add_child(ebene(sk, "pelvis", r, Vector3(0, r.origin.y, -float(ma.get("max_hip_d", 0.0)) + float(f.get("becken_ebene", 0.0)) * gs), Vector3.FORWARD))
+		var eb := ebene(sk, "pelvis", r, Vector3(0, r.origin.y, -float(ma.get("max_hip_d", 0.0)) + float(f.get("becken_ebene", 0.0)) * gs), Vector3.FORWARD)
+		eb.name = "BeckenPlane"
+		eb.set_meta("lage", eb.position_offset)
+		sp.add_child(eb)
 		# Robe (Lösung 5b von Gemini, Bello 28.12.): der Glockensaum stellt im Stand weiter nach hinten aus als die Hüfte. Zweite
 		# Sperrfläche nur für Körper mit gemessener Rocktiefe (masse.rock_d, tools/blender348/v3/umhang_rock.sh): hinter allen
 		# Ecken des Rocks im Stand, schräg vom Becken hinunter zum Saum
 		if ma.has("rock_d"):
 			var rd: Array = ma["rock_d"]   # [Tiefe auf Beckenhöhe, Tiefe auf Saumhöhe]
 			var n := Vector3(0, float(rd[1]) - float(rd[0]), float(ma.get("z_bottom", 0.0)) - r.origin.y).normalized()
-			sp.add_child(ebene(sk, "pelvis", r, Vector3(0, r.origin.y, -float(rd[0])) + n * float((f.get("rock", {}) as Dictionary).get("luft", 0.0)) * gs, n))
+			var er := ebene(sk, "pelvis", r, Vector3(0, r.origin.y, -float(rd[0])) + n * float((f.get("rock", {}) as Dictionary).get("luft", 0.0)) * gs, n)
+			er.name = "RockPlane"
+			er.set_meta("lage", [er.position_offset, er.rotation_offset, eb.position_offset, eb.rotation_offset])   # stehend, geduckt (Fall._beruhige)
+			sp.add_child(er)
 	var wu := sk.find_bone("root")
 	if wu >= 0: sp.add_child(ebene(sk, "root", sk.get_bone_global_rest(wu), Vector3(0, float(f.get("boden", 0.0)), 0), Vector3.UP))
 	sp.setting_count = KETTEN.size()
@@ -177,6 +185,7 @@ static func schild_ebene(sk: Skeleton3D, knochen: String, anker: Transform3D, t:
 	schild_weg(sk)
 	var e := ebene(sk, knochen, anker, t * Vector3(0, 0, -float(daten().get("schild", {}).get("ebene_vor", 0.0))), -t.basis.z)
 	e.name = "ShieldPlane"
+	e.set_meta("lage", Transform3D(Basis(e.rotation_offset), e.position_offset))
 	sp.add_child(e)
 
 
@@ -212,7 +221,7 @@ static func _farbe(c: Array) -> ImageTexture:
 
 ## Fall in Ruhe: der Brustwirbel neigt sich im Stehen und Gehen vor; ohne Ausgleich stünde das Tuch als Bogen nach hinten ab. Das
 ## zweite Glied jeder Kette dreht um die Vorneigung zurück (bis „hoechstens“ Grad), solange der Rumpf aufrecht ist („aufrecht“ Grad
-## von–bis: bei Sturz und tiefer Beuge nicht). Im geduckten Gehen gilt ein eigener Ausgleich (fall.schleichen, siehe _beruhige).
+## von–bis: bei Sturz und tiefer Beuge nicht). Geduckt gilt ein eigener Ausgleich (fall.schleichen, siehe _ducke und _beruhige).
 ## Läuft vor CapeSpring, das von dieser Lage aus schwingt
 class Fall extends SkeletonModifier3D:
 	var werte: Dictionary = {}
@@ -220,6 +229,8 @@ class Fall extends SkeletonModifier3D:
 	var spieler: AnimationPlayer = null
 	var halt := 0.0                # so weit ist die Feder gerade auf die Steife im Hieb gestellt (0: gar nicht)
 	var steife := 0.0              # feder.steife
+	var schwere := 0.0             # feder.schwere
+	var gs := 1.0                  # masse.gs
 	var radius := 0.0              # Radius der Tuchglieder (feder.radius mal Körpergröße)
 	var _bild := -1
 	var _name := ""
@@ -233,11 +244,46 @@ class Fall extends SkeletonModifier3D:
 		if b3 < 0: return
 		_beruhige(sk)
 		var d := grad(sk.get_bone_global_pose(b3).basis, sk.get_bone_global_rest(b3).basis, werte)
-		if duck > 0.0: d = lerpf(d, grad_geduckt(sk.get_bone_global_pose(b3).basis, sk.get_bone_global_rest(b3).basis, werte.get("schleichen", {})), duck)
+		var g := grad_geduckt(sk.get_bone_global_pose(b3).basis, sk.get_bone_global_rest(b3).basis, werte.get("schleichen", {})) if duck > 0.0 else 0.0
 		for s: String in Umhang.KETTEN:
 			var i := sk.find_bone("cape_%s_02" % s)
 			if i < 0: continue
-			sk.set_bone_pose_rotation(i, sk.get_bone_rest(i).basis.get_rotation_quaternion() * Quaternion(Vector3.RIGHT, deg_to_rad(d)))
+			var dreh := d
+			if duck > 0.0:
+				var a := _ducke(sk, i)
+				dreh = lerpf(d, g - a, duck)
+				if s == "m": _schild(sk, i, a * duck)
+			sk.set_bone_pose_rotation(i, sk.get_bone_rest(i).basis.get_rotation_quaternion() * Quaternion(Vector3.RIGHT, deg_to_rad(dreh)))
+
+	## Geduckt ist der Rücken rund: das oberste Glied hängt starr am Brustwirbel und stünde wie ein Brett über dem unteren Rücken. Es
+	## dreht darum dorthin, wo sein Ende läge, wenn es mit dem Wirbel darunter ginge (fall.schleichen.ruecken), um „oben“ dieses Wegs.
+	## [i]: das zweite Glied der Kette. Rückgabe: Grad, um die das oberste Glied (bei duck 1) schon zurückgedreht ist (negativ)
+	func _ducke(sk: Skeleton3D, i: int) -> float:
+		var sl: Dictionary = werte.get("schleichen", {})
+		var o := sk.get_bone_parent(i)
+		var w := sk.find_bone(String(sl.get("ruecken", "")))
+		if w < 0: return 0.0
+		var ziel := sk.get_bone_global_pose(w) * sk.get_bone_global_rest(w).affine_inverse() * sk.get_bone_global_rest(i).origin
+		var hier := (sk.get_bone_global_pose(sk.get_bone_parent(o)) * sk.get_bone_rest(o)).affine_inverse() * ziel
+		var a := clampf(rad_to_deg(atan2(hier.z, hier.y)) * float(sl.get("oben", 0.0)), -float(sl.get("oben_hoechstens", 0.0)), 0.0)
+		sk.set_bone_pose_rotation(o, sk.get_bone_rest(o).basis.get_rotation_quaternion() * Quaternion(Vector3.RIGHT, deg_to_rad(a * duck)))
+		return a
+
+	## Der Rückenschild geht geduckt mit dem obersten Glied mit (samt seiner Sperrebene), sonst schwebte er über dem anliegenden Tuch.
+	## [i]: das zweite Glied der mittleren Kette, [a]: Grad; 0 stellt ihn genau zurück
+	func _schild(sk: Skeleton3D, i: int, a: float) -> void:
+		var eb := sk.get_node_or_null("CapeSpring/ShieldPlane") as SpringBoneCollisionPlane3D
+		var ba := sk.get_node_or_null("RueckenSchild")
+		if eb == null or ba == null or ba.get_child_count() == 0: return
+		var brett := ba.get_child(0) as Node3D
+		if not brett.has_meta("lage"): brett.set_meta("lage", brett.transform)
+		var o := sk.get_bone_rest(sk.get_bone_parent(i))
+		var um := func(w: float) -> Transform3D: return o * Transform3D(Basis(Vector3.RIGHT, deg_to_rad(w)), Vector3.ZERO) * o.affine_inverse() if w != 0.0 else Transform3D.IDENTITY
+		brett.transform = um.call(a) * (brett.get_meta("lage") as Transform3D)
+		# die Ebene dreht etwas weniger weit (schild_ebene): sonst drückte sie das Tuch in den Rücken
+		var l: Transform3D = um.call(a * float((werte.get("schleichen", {}) as Dictionary).get("schild_ebene", 1.0))) * (eb.get_meta("lage") as Transform3D)
+		eb.position_offset = l.origin
+		eb.rotation_offset = l.basis.get_rotation_quaternion()
 
 	## Hieb (Bello 28.12.: „Beim Schwerthieb fliegt das Tuch … seitlich nach vorn über den Schwertarm“; Ziel: es „bleibt … hinter den
 	## Schultern und schwingt nur sichtbar mit“). Im Hieb dreht der Brustwirbel in wenigen Bildern um eine Viertelwendung, das frei
@@ -265,20 +311,32 @@ class Fall extends SkeletonModifier3D:
 			_name = nm
 			_im_hieb = (hieb.get("bewegungen", []) as Array).any(func(t: Variant) -> bool: return nm.contains(String(t)))
 			_geduckt = (sl.get("bewegungen", []) as Array).any(func(t: Variant) -> bool: return nm.contains(String(t)))
-		# Schleichen (Bello 29.12.: geduckt stand das Tuch fast waagerecht ab): der Ausgleich oben endet bei „aufrecht“, der Brustwirbel
-		# neigt sich geduckt aber um 62 bis 74 Grad. Nur solange eine Bewegung aus fall.schleichen.bewegungen läuft, dreht das zweite
-		# Glied nach grad_geduckt zurück; sonst bleibt duck genau 0 und nichts wird angefasst. Geduckt im Stand hängt das Tuch von
-		# selbst (gemessen: der Ausgleich bringt dort nichts, an Roben steht es mit ihm weiter ab), darum nur das geduckte Gehen
-		if _geduckt or duck > 0.0:
-			duck = move_toward(duck, 1.0 if _geduckt else 0.0, get_process_delta_time() / maxf(0.01, float(sl.get("an_s" if _geduckt else "aus_s", 0.1))))
+		# Schleichen (Chef 30.12.: geduckt stand der Umhang „wie ein Brett“ ab): der Ausgleich oben endet bei „aufrecht“, der Brustwirbel
+		# neigt sich geduckt aber um 62 bis 74 Grad. Nur solange eine Bewegung aus fall.schleichen.bewegungen läuft (geduckt gehen,
+		# stehen, trinken), liegt das Tuch oben am Rücken an (_ducke), dreht nach grad_geduckt zurück und hängt an einer weicheren,
+		# schwereren Feder; sonst bleibt duck genau 0 und nichts wird angefasst
+		var neu_duck := move_toward(duck, 1.0 if _geduckt else 0.0, get_process_delta_time() / maxf(0.01, float(sl.get("an_s" if _geduckt else "aus_s", 0.1))))
 		var neu := move_toward(halt, 1.0 if _im_hieb else 0.0, get_process_delta_time() / maxf(0.01, float(hieb.get("an_s" if _im_hieb else "aus_s", 0.1))))
-		if neu == halt: return
+		if neu == halt and neu_duck == duck: return
 		halt = neu
+		duck = neu_duck
 		var sp := sk.get_node_or_null("CapeSpring") as SpringBoneSimulator3D
 		if sp == null: return
 		for i in sp.get_setting_count():
-			sp.set_stiffness(i, lerpf(steife, float(hieb.get("steife", steife)), halt))
-			sp.set_radius(i, lerpf(radius, radius * float(hieb.get("radius_mal", 1.0)), halt))
+			sp.set_stiffness(i, lerpf(lerpf(steife, float(sl.get("steife", steife)), duck), float(hieb.get("steife", steife)), halt))
+			sp.set_gravity(i, lerpf(schwere, float(sl.get("schwere", schwere)), duck) * gs)
+			sp.set_radius(i, radius * lerpf(lerpf(1.0, float(sl.get("radius_mal", 1.0)), duck), float(hieb.get("radius_mal", 1.0)), halt))
+		# der Rock einer Robe steht nur aufrecht als Glocke nach hinten; geduckt fällt er am Gesäß herab, dort gilt die Ebene am Becken.
+		# Sie rückt geduckt etwas nach hinten (becken_luft): sonst stach die Gürteltasche des Jägerkinds durch das Tuch
+		var er := sp.get_node_or_null("RockPlane") as SpringBoneCollisionPlane3D
+		var eb := sp.get_node_or_null("BeckenPlane") as SpringBoneCollisionPlane3D
+		if eb: eb.position_offset = (eb.get_meta("lage") as Vector3) + Basis(eb.rotation_offset).y * float(sl.get("becken_luft", 0.0)) * gs * duck
+		if er:
+			var l: Array = er.get_meta("lage")
+			var u := duck * (1.0 - float(sl.get("rock", 1.0)))
+			er.position_offset = (l[0] as Vector3).lerp(l[2], u)
+			er.rotation_offset = (l[1] as Quaternion).slerp(l[3], u)
+		if duck <= 0.0: _schild(sk, sk.find_bone("cape_m_02"), 0.0)
 
 	## Wie grad, für das geduckte Schleichen: ohne das Ausblenden bei tiefer Beuge, eigener Anteil und eigene Obergrenze
 	static func grad_geduckt(lage: Basis, ruhe: Basis, w: Dictionary) -> float:

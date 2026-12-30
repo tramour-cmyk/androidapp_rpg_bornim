@@ -80,9 +80,9 @@ func _lauf() -> void:
 		spiel.schleichen_an()
 		await _marke("schleicht_steht")
 		for i in 45: await process_frame
-		await _gehe(spiel, Vector3(-1, 0, 0), false, 2.5)
+		await _gehe(spiel, Vector3(-1, 0, 0), false, 2.0)
 		await _marke("schleicht_seite")
-		await _gehe(spiel, Vector3(0, 0, -1), false, 2.5)
+		await _gehe(spiel, Vector3(0, 0, -1), false, 2.0)
 		await _marke("schleicht_weg")
 		for i in 45: await process_frame
 		await _marke("schleicht_steht_wieder")
