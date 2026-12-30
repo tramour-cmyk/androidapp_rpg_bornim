@@ -875,6 +875,14 @@ jobs:
             python3 $V/kettenhemd.py setze $f $V/kettenhemd/$m.glb $RUNNER_TEMP/kappe_$m.glb godot/daten/held-klassen.json $m
             python3 $V/kettenhemd.py vergleich $RUNNER_TEMP/held_$m.vorher $f
           done
+      # Kettenhemd des Wachmanns Jorin: neues Hemd und Wappenrock (tools/blender348/v3/kettenhemd_jorin/, eigene Form von Gemini) in das fertig
+      # gebaute Modell der Person; Hose, Haut am Hals und Handschuhe passt das Skript aus dem Modell selbst an, alles andere bleibt gleich
+      # (sonst bricht es ab)
+      - name: Kettenhemd (Jorin)
+        run: |
+          set -o pipefail
+          f=godot/daten/held_L_jorin_M.bin
+          if [ -f "$f" ]; then bl/bin/python -I tools/blender348/v3/kettenhemd_jorin.py $f L_jorin_M | cut -c1-300; else echo "KETTENHEMD L_jorin_M: ohne Kaufmodell keine Person, nichts zu tun"; fi
       - name: Kaufmodelle verschluesseln (348.12i)
         run: |
           K=$(openssl rand -hex 32)
@@ -1013,13 +1021,16 @@ jobs:
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/titel_585.gd 2>&1 | grep -E "TITEL585|SCRIPT ERROR"   # 585 Titel ausgewogen umgebrochen
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/sterben_596.gd 2>&1 | grep -E "STERBEN596|SCRIPT ERROR"   # 596 Sterben gespiegelt
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/tod_1141.gd 2>&1 | grep -E "TOD1141|SCRIPT ERROR"   # 1141 jeder Gegnerkörper hat „Tod“, Goblins drei, liegend und verschieden
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/tracht_relief.gd -- --daten=tracht_relief_goblin 2>&1 | grep -E "^(FEHLER|TRACHT)|SCRIPT ERROR"   # Kleidung von Goblin, Schamane und Kobold: jedes Stoffbild mit Relief und hell genug
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/teich_1566.gd 2>&1 | grep -E "TEICH1566|SCRIPT ERROR"   # 1566 Höhlenwasser ohne Eigenlicht (Jerry)
           set -o pipefail; timeout 60 ~/godot/godot --headless --path . -s res://tests/gelenk_1215.gd 2>&1 | grep -E "GELENK1215|SCRIPT ERROR"   # 1215 Gelenk des Physikservers: Vorzeichen der Grenzen, Lage fest, Motor als Reibung
           set -o pipefail; SCHAU_1340=1 timeout 1200 ~/godot/godot --headless --path . --fixed-fps 60 -s res://tests/tod_ragdoll_1215.gd 2>&1 | tee tr1215.log | grep -E "TODRAGDOLL1215 .*(FEHLER|Kosten|Tode|alles gut|Fehler$)|^1340 Gerüst|SCRIPT ERROR"; echo "TODRAGDOLL1215 Prüfsumme ohne Kosten: $(sed -n '/^TODRAGDOLL1215/{/ Kosten:/!p}' tr1215.log | sha256sum)"; grep -q "^TODRAGDOLL1215 alles gut" tr1215.log   # 1215 physikalisches Sterben am echten Gerüst: Goblin, Späher, Schamane, Kobold, Grak
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/uebernahme_1505.gd 2>&1 | grep -E "UEBERNAHME1505|SCRIPT ERROR"   # 1505 die Physik übernimmt den Sterbenden bei 30 und 60 Bildern im selben Takt mit derselben Geschwindigkeit
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/geruest_1215.gd 2>&1 | grep -E "GERUEST1215|SCRIPT ERROR" | cut -c1-400   # 1215 Gerüste aller Körper im Bau (Äste an der Wurzel, Gliedertafel), nur Auskunft
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/tracht_relief.gd -- --daten=tracht_relief_goblin_archer 2>&1 | grep -E "^(FEHLER|TRACHT)|SCRIPT ERROR"   # Kleidung des Bogengoblins: jedes Stoffbild mit Relief und hell genug
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/hieb_844.gd 2>&1 | grep -E "HIEB844|SCRIPT ERROR"   # 844 Goblins, Kobolde, Schamanen schlagen: über dem Boden, nicht durch sich selbst
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/pfeil_601.gd 2>&1 | grep -E "PFEIL601|SCRIPT ERROR"   # 601 Pfeil auch beim Ducken
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/schild_relief.gd 2>&1 | grep -E "^(FEHLER|SCHILD)|SCRIPT ERROR"   # Bretterschild von Goblin und Kobold trägt sein Holzbild mit Relief
           set -o pipefail; timeout 300 ~/godot/godot --headless --fixed-fps 30 --path . -s res://tests/ausholen_1000.gd 2>&1 | grep -E "^(gut|FEHLER|übersprungen)|AUSHOLEN1000|SCRIPT ERROR"   # 1000 Grak hält die Axt oben von der Ansage bis zum Hieb
           set -o pipefail; timeout 600 ~/godot/godot --headless --fixed-fps 30 --path . -s res://tests/stiel_2024.gd 2>&1 | grep -E "^(FEHLER|übersprungen)|STIEL2024|SCRIPT ERROR"   # 2024 Waffe am eigenen Knochen bleibt in der Faust (Krogg, Grak; außer Tod)
           set -o pipefail; timeout 600 ~/godot/godot --headless --fixed-fps 30 --path . -s res://tests/aufschlag_2024.gd 2>&1 | grep -E "^(FEHLER|übersprungen)|AUFSCHLAG2024|SCRIPT ERROR"   # 2024 Held zuckt im Bild des Aufschlags der Pranke (Chef 13:45)
@@ -1066,6 +1077,7 @@ jobs:
           timeout 300 ~/godot/godot --headless --path . -s res://tests/schild_menue_1417.gd 2>&1 | tee schild1417.log | grep -E "FEHLER|SCHILD1417|SCRIPT ERROR"; grep -q "^SCHILD1417 0 Fehler" schild1417.log   # 1417 Schild der Wachsoldatin im Hauptmenue nicht im Rock (Tom)
           timeout 300 ~/godot/godot --headless --path . -s res://tests/achsel_1515.gd 2>&1 | tee achsel1515.log | grep -E "FEHLER|ACHSEL1515|SCRIPT ERROR"; grep -q "^ACHSEL1515 0 Fehler" achsel1515.log   # 1515 Kleidung an der Achsel nicht am Unterarm (Tom)
           timeout 900 ~/godot/godot --headless --path . -s res://tests/durchstich_1631.gd 2>&1 | tee durch1631.log | grep -E "FEHLER|DURCH1631|SCHWELLE1631|SCRIPT ERROR" | cut -c1-400; grep -qE "^DURCH1631 (0 Fehler|ohne)" durch1631.log   # 1631 Kleidung sticht nicht durch, je Figur und Ruhebewegung (Tom)
+          set -o pipefail; timeout 60 ~/godot/godot --headless --path . -s res://tests/kettenhemd_jorin.gd 2>&1 | grep -E "^FEHLER|KETTENHEMDJORIN|SCRIPT ERROR"   # Jorin trägt im Spiel das Kettenhemd mit Wappenrock
           set -o pipefail; timeout 600 ~/godot/godot --headless --path . -s res://tests/kragen_2131.gd 2>&1 | grep -E "^(KRAGEN2131|\\|)|SCRIPT ERROR" | cut -c1-300   # 2131 keine graue Innenseite der Kleidung am Hals (toon.gdshader innen_hell; Zita, Arne)
           set -o pipefail; timeout 600 ~/godot/godot --headless --path . -s res://tests/handgelenk_2028.gd 2>&1 | grep -E "^(FEHLER|HAND2028)|SCRIPT ERROR"   # 2028 keine hohle Hand am Handgelenk (Nora)
           timeout 400 ~/godot/godot --headless --path . -s res://tests/stab_menue_1516.gd 2>&1 | tee stab1516.log | grep -E "FEHLER|STAB1516|SCRIPT ERROR"; grep -q "^STAB1516 0 Fehler" stab1516.log   # 1516 Stab in der Faust: Hauptmenue, Welt, Kampf (Tom)

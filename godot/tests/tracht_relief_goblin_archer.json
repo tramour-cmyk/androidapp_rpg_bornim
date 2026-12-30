@@ -1,0 +1,6 @@
+{
+ "_": "tracht_relief.gd: Bogengoblin. stoff = Kennzeichen der Stoffbilder im Namen, hell_mindestens = mittlere Helligkeit (0 bis 255) je Stoffbild an den Stellen, die das Netz benutzt.",
+ "stoff": ["_tracht_"],
+ "hell_mindestens": 30,
+ "modelle": ["goblin_archer-kapuze", "goblin_archer-kappe", "goblin_archer-fell"]
+}

@@ -19,6 +19,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, 'v3'))
 import kopf as K
 from glbquat import quat_stetig
+from tracht_farben import auf_farbe, entferne_ritterkreuz, faerbe, lies, schmutz
 
 OUT = os.environ.get('OUT', os.path.expanduser('~/gob'))
 CC0 = os.environ.get('CC0', os.path.expanduser('~/cc0'))
@@ -41,7 +42,6 @@ ARTEN = {'goblin': {
     'leder': dict(h=1.10, r='scimitar-rost', l='round_shield-grob',
                   teile=['Male_Ranger_Body', 'Male_Ranger_Body_Belt_1', 'Male_Ranger_Arms', 'Male_Ranger_Arms_Bracer', 'Male_Peasant_Legs',
                          'Male_Ranger_Feet_Boots', 'Male_Knight_Acc_Pauldron_Spike'],
-                  farbe={'Male_Ranger': 0x3A2A1C, 'Male_Peasant': 0x24221E, 'Male_Knight': 0x34363A},
                   haare=['Hair_Mohawk'], haarfarbe=0x181410, dick=1.15, bein=0.55, kopf=1.5, arm=1.15, beug='5,7,7,-6,-12',
                   haut=0x4A5A34, form=dict(breite=0.10, kiefer=0.22, nase=0.45, kinn=0.010, laenge=0.10), ohr=0.115, hauer=1.0, takt=1.0,
                   bew={'Stehen': 'Idle_Shield_Loop', 'Gehen': 'Walk_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
@@ -52,7 +52,6 @@ ARTEN = {'goblin': {
     'kappe': dict(h=1.00, r='handaxe-rost', l='',
                   teile=['Male_Peasant_Body', 'Male_Peasant_Arms', 'Male_Ranger_Legs', 'Male_Peasant_Feet', 'Male_Ranger_Head_Hood',
                          'Male_Knight_Acc_Scarf'],
-                  farbe={'Male_Peasant': 0x2C2A20, 'Male_Ranger_Legs': 0x30241A, 'Male_Ranger_Head': 0x2A1E18, 'Male_Knight': 0x3C1C16},
                   haare=[], haarfarbe=0x181410, dick=1.0, bein=0.52, kopf=1.6, arm=1.2, beug='6,8,8,-10,-16',
                   haut=0x4A5C46, form=dict(nase=0.85, hoecker=0.016, kinn=0.016, laenge=0.26, breite=-0.06, ohren=0.3), ohr=0.12, hauer=0.6, takt=0.9,
                   bew={'Stehen': 'Zombie_Idle_Loop', 'Gehen': 'Crouch_Fwd_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
@@ -63,7 +62,6 @@ ARTEN = {'goblin': {
     'helm': dict(h=1.18, r='scimitar-rost', l='dagger-rost',
                  teile=['Male_Knight_Body_Cloth', 'Male_Peasant_Arms', 'Male_Ranger_Legs', 'Male_Ranger_Feet_Boots', 'Male_Knight_Head_Horns',
                         'Male_Ranger_Acc_Pauldron'],
-                 farbe={'Male_Knight_Body': 0x3A2420, 'Male_Knight_Head': 0x3A3A3C, 'Male_Peasant': 0x2A2A24, 'Male_Ranger': 0x2E2418},
                  haare=[], haarfarbe=0x181410, dick=1.05, bein=0.60, kopf=1.45, arm=1.2, beug='3,5,5,-8,-14',
                  haut=0x5E6238, form=dict(nase=0.6, kinn=0.02, laenge=0.18, kiefer=0.08, brauen=0.014), ohr=0.105, hauer=0.8, takt=0.82,
                  bew={'Stehen': 'Sword_Idle', 'Gehen': 'Zombie_Walk_Fwd_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
@@ -77,8 +75,6 @@ ARTEN = {'goblin': {
     'kapuze': dict(h=1.08, r='', l='shortbow',
                    teile=['Male_Ranger_Body', 'Male_Ranger_Arms', 'Male_Ranger_Arms_Bracer', 'Male_Ranger_Legs', 'Male_Peasant_Feet',
                           'Male_Ranger_Head_Hood'],
-                   farbe={'Male_Ranger_Body': 0x34301E, 'Male_Ranger_Arms': 0x2E2416, 'Male_Ranger_Legs': 0x2A2620,
-                          'Male_Ranger_Head': 0x2E2C1C, 'Male_Peasant': 0x2A2018},
                    haare=[], haarfarbe=0x181410, dick=0.95, bein=0.60, kopf=1.5, arm=1.2, beug='4,6,6,-8,-12',
                    haut=0x566038, form=dict(nase=0.8, hoecker=0.012, kinn=0.014, laenge=0.22, breite=-0.04, ohren=0.3), ohr=0.12, hauer=0.5,
                    takt=1.0,
@@ -89,8 +85,6 @@ ARTEN = {'goblin': {
     # der Kleine mit dem Zopf: barhäuptig, flink, schießt schnell hintereinander
     'kappe': dict(h=0.98, r='', l='shortbow',
                   teile=['Male_Peasant_Body', 'Male_Ranger_Arms', 'Male_Peasant_Legs', 'Male_Ranger_Feet_Boots', 'Male_Knight_Acc_Scarf'],
-                  farbe={'Male_Peasant_Body': 0x3A2C1E, 'Male_Ranger_Arms': 0x2A2218, 'Male_Peasant_Legs': 0x26241E,
-                         'Male_Ranger_Feet': 0x241C14, 'Male_Knight': 0x40201A},
                   haare=['Hair_Ponytail_2'], haarfarbe=0x14100C, dick=1.0, bein=0.52, kopf=1.6, arm=1.15, beug='4,5,5,-16,-24',
                   haut=0x4A5A34, form=dict(breite=0.06, kiefer=0.14, nase=0.5, kinn=0.012, laenge=0.12), ohr=0.12, hauer=0.8, takt=0.85,
                   bew={'Stehen': 'Bow_Aim_Down', 'Gehen': 'Walk_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
@@ -101,7 +95,6 @@ ARTEN = {'goblin': {
     'fell': dict(h=1.14, r='', l='shortbow',
                  teile=['Male_Knight_Body_Cloth', 'Male_Peasant_Arms', 'Male_Ranger_Legs', 'Male_Ranger_Feet_Boots', 'Male_Ranger_Acc_Pauldron',
                         'Male_Ranger_Body_Belt_1'],
-                 farbe={'Male_Knight_Body': 0x2E2A1E, 'Male_Peasant': 0x2A261E, 'Male_Ranger_Legs': 0x30241A, 'Male_Ranger': 0x34281A},
                  haare=['Hair_Mohawk'], haarfarbe=0x2A1A12, dick=1.1, bein=0.58, kopf=1.45, arm=1.2, beug='3,5,5,-6,-10',
                  haut=0x5E6238, form=dict(nase=0.6, kinn=0.02, laenge=0.16, kiefer=0.16, brauen=0.012), ohr=0.11, hauer=1.0, takt=1.12,
                  bew={'Stehen': 'Idle_Loop', 'Gehen': 'Zombie_Walk_Fwd_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
@@ -115,7 +108,6 @@ ARTEN = {'goblin': {
     'robe': dict(h=1.04, r='', l='staff-schamane', auge=0x40D020, stab=dict(schaft='omie', lang=1.25, dunkel=0.45), stabarm_aus=40,
                  teile=['Male_Wizard_Body', 'Male_Wizard_Arms', 'Male_Wizard_Legs', 'Male_Wizard_Feet', 'Male_Wizard_Body_Belt',
                         'Male_Ranger_Head_Hood'],
-                 farbe={'Male_Wizard': 0x1E1C1A, 'Male_Ranger_Head': 0x221C18},
                  haare=[], haarfarbe=0x181410, dick=0.92, bein=0.56, kopf=1.55, arm=1.25, beug='6,8,8,-10,-16',
                  haut=0x4A5C46, form=dict(nase=0.9, hoecker=0.018, kinn=0.018, laenge=0.28, breite=-0.08, ohren=0.3), ohr=0.12, hauer=0.4,
                  takt=1.1,
@@ -128,7 +120,6 @@ ARTEN = {'goblin': {
     'fell': dict(h=1.10, r='', l='staff-schamane', auge=0x40D020, stab=dict(schaft='avra', lang=1.15, dick=1.5, schaedel='Skull', schaedel_f=0.75, dunkel=0.5), stabarm_aus=50,
                  teile=['Male_Peasant_Body', 'Male_Wizard_Arms', 'Male_Peasant_Legs', 'Male_Peasant_Feet', 'Male_Noble_Acc_Pauldron_Lion',
                         'Male_Knight_Acc_Scarf'],
-                 farbe={'Male_Peasant': 0x2A241C, 'Male_Wizard': 0x221E1A, 'Male_Noble': 0x4A4032, 'Male_Knight': 0x3C1C16},
                  haare=['Hair_Long'], haarfarbe=0x3A342C, dick=1.12, bein=0.54, kopf=1.5, arm=1.2, beug='2,3,3,-18,-26',
                  haut=0x5A5E3A, form=dict(breite=0.08, kiefer=0.18, nase=0.55, kinn=0.012, laenge=0.12), ohr=0.115, hauer=0.9, takt=0.95,
                  bew={'Stehen': 'Zombie_Idle_Loop', 'Gehen': 'Zombie_Walk_Fwd_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
@@ -140,7 +131,6 @@ ARTEN = {'goblin': {
     'beides': dict(h=1.16, r='', l='staff-schamane', auge=0x40D020, stab=dict(schaft='avra', lang=1.6, dick=1.5, schaedel='Skull_Top', schaedel_f=0.9, neig=25, dunkel=0.4), stabarm_aus=30,
                    teile=['Male_Wizard_Body', 'Male_Wizard_Arms', 'Male_Wizard_Legs', 'Male_Ranger_Feet_Boots', 'Male_Knight_Head_Horns',
                           'Male_Knight_Acc_Scarf'],
-                   farbe={'Male_Wizard': 0x2A1C1A, 'Male_Ranger': 0x221A14, 'Male_Knight_Head': 0x3A3A3C, 'Male_Knight_Acc': 0x1E1C1A},
                    haare=[], haarfarbe=0x181410, dick=1.0, bein=0.60, kopf=1.45, arm=1.2, beug='3,5,5,-6,-12',
                    haut=0x5E6238, form=dict(nase=0.6, kinn=0.02, laenge=0.18, kiefer=0.08, brauen=0.014), ohr=0.105, hauer=0.7, takt=1.2,
                    bew={'Stehen': 'Spell_Simple_Idle_Loop', 'Gehen': 'Walk_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
@@ -348,37 +338,11 @@ def speichere(a, name):
     return p
 
 
-def auf_farbe(a, ziel, kontrast=1.0, rest=0.0):
-    # Helligkeit des gekauften Bilds (Falten, Nähte, Poren, Strähnen) mal Zielfarbe; rest: Anteil der alten Farbe, der bleibt
-    lum = a.mean(2)
-    med = float(np.median(lum[lum > 0.08])) if (lum > 0.08).any() else 0.5
-    f = np.clip(lum / med, 0.15, 2.2) ** kontrast
-    b = srgb(ziel)[None, None, :] * f[..., None]
-    if rest: b = b * (1 - rest) + a * (srgb(ziel).mean() / max(med, 1e-3)) * rest
-    return b
-
-
-def schmutz(b, staerke, saat, ton=(0.55, 0.50, 0.38)):
-    # Dreck und Flecken: grobes und feines Rauschen dunkelt das Bild fleckig ab und zieht es ins Erdige (Lumpen, ungewaschen)
-    rs = np.random.RandomState(saat); Hh, Ww = b.shape[:2]
-    n = np.zeros((Hh, Ww), np.float32)
-    for k, g in ((6, 0.5), (14, 0.3), (40, 0.2)):
-        im = Image.fromarray((rs.rand(k, k) * 255).astype(np.uint8)).resize((Ww, Hh), Image.BICUBIC)
-        n += g * np.asarray(im, dtype=np.float32) / 255.0
-    n = np.clip((n - 0.35) / 0.4, 0, 1) ** 1.5
-    return b * (1 - staerke * n[..., None]) * (1 - 0.5 * staerke * n[..., None] * (1 - np.array(ton))[None, None, :])
-
-
 def faerbe_haut(a):
     b = schmutz(auf_farbe(a, HAUT, 1.25), 0.45, 3)
     lum = a.mean(2); med = float(np.median(lum[lum > 0.08]))
     b[..., 2] *= np.clip(0.92 + 0.2 * (lum / med - 1), 0.75, 1.1)     # Tiefen wärmer, Lichter kälter
     return b
-
-
-def faerbe_tracht(a):
-    # Lumpen: Stoff und Leder dunkel und stumpf, die eigene Farbe der Teile bleibt zu einem Drittel (Leder bleibt von Stoff verschieden)
-    return a
 
 
 def faerbe_auge(a):
@@ -428,9 +392,13 @@ def umfaerben(o, i, art, fn, kante=TEX):
 
 
 
+TRACHT = lies(ART)     # Farben und Rezept je Art und Kit: tracht/<art>.json
+
+
 def farbe_von(name):
-    for k in sorted(KITS['farbe'], key=len, reverse=True):
-        if name.startswith(k): return KITS['farbe'][k]
+    farben = TRACHT['farben'][KIT]
+    for k in sorted(farben, key=len, reverse=True):
+        if name.startswith(k): return farben[k]
     raise SystemExit('keine Farbe für ' + name)
 
 
@@ -439,8 +407,10 @@ for o in [KOPF] + list(T.values()):
         if m is None: continue
         if m.name.startswith('MI_Regular'): umfaerben(o, i, 'haut', faerbe_haut)
         else:
-            z_ = farbe_von(o.name); eisen = z_ in (0x34363A, 0x3A3A3C)
-            umfaerben(o, i, 'tracht_%06x' % z_, (lambda a, z_=z_, eisen=eisen: schmutz(schmutz(auf_farbe(a, z_, 0.6 if eisen else 0.5, 0.0 if eisen else 0.2), 0.85, 7), 0.5, 23, ton=(0.35, 0.3, 0.25))))
+            z_ = farbe_von(o.name); rezept = TRACHT['eisen' if z_ in TRACHT['eisen_farben'] else 'stoff']
+            kreuz = o.name in TRACHT['kreuz_weg'].get(KIT, [])
+            umfaerben(o, i, 'tracht_' + z_, lambda a, z_=z_, rezept=rezept, kreuz=kreuz:
+                      faerbe(entferne_ritterkreuz(a) if kreuz else a, int(z_, 16), rezept))
 umfaerben(AUGEN, 0, 'auge', faerbe_auge, 256)
 for h in HAARE:
     for i in range(len(h.data.materials)):     # Zotteln haben zwei Bilder
@@ -889,6 +859,13 @@ def waffe(kennung, s, name, groesse=1.0, schild=False, auf=False):     # auf: Ac
         bpy.context.view_layer.update()
         w.matrix_world = Matrix.Translation((0, 0, 0.05 - min((w.matrix_world @ v.co).z for v in w.data.vertices))) @ w.matrix_world
     if kennung == 'staff-schamane' and KITS.get('stab'): return w     # gekaufter Stab: eigene Bilder
+    if kennung == 'round_shield-grob':     # Bretterschild: eigenes Holzbild, die Eckfarbe tönt es nur
+        me = w.data
+        alt = me.color_attributes.get('Color') or me.color_attributes.get('albedo')
+        if alt is not None: alt.name = 'Col'
+        if 'Col' in me.color_attributes:
+            me.color_attributes.active_color = me.color_attributes['Col']; me.color_attributes.render_color_index = me.color_attributes.find('Col')
+        return w
     # Eckfarbe der Waffe („Color“, waffen.py) als „Col“ auf weißem Bild, wie der Shader liest
     me = w.data
     alt = me.color_attributes.get('Color')

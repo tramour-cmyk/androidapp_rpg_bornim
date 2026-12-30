@@ -1,0 +1,18 @@
+{
+ "_": "Kettenhemd und Wappenrock des Wachmanns Jorin (kettenhemd_jorin.py). Form, Bilder und Maße: Eigenbau (Gemini, serie_jorin_v5). Meter am Modell in Ruhe, z nach oben, y nach hinten, wie in Blender. neu = Netze aus L_jorin_M.glb. haut.stumpf: Stück der Haut weg, das unter unten_z beginnt, höchstens bis oben_z reicht und breiter als breit ist (Schulterstumpf unter dem Hemd). haut.einzug: Haut am Halsansatz unter bis_z, weiter als radius[0] von der Halsmitte (x 0, mitte_y), rückt nach innen (anteil) und nach unten (tiefer), voll ab radius[1] und unter hoehe[0], auslaufend bis hoehe[1]. handschuhe: nur Stücke von netz, die ganz weiter außen als ab_x liegen, bleiben (die Ärmel deckt das Hemd). hose.kappe: der offene Bund (Ränder ab ab_z) wird mit einer Fläche geschlossen, Mitte tiefer unter dem Bund, höchstens max_z, am Knochen knochen, Farbe aus uv (u, v). hose.bund: zwischen von_z und bis_z rückt die Hose unter das Hemd, abstand = [ab Höhe, Abstand] von oben nach unten, voll ab voll_z; strahl_z = Höhen, in denen das Hemd gesucht wird. soll: so viele Punkte (kappe: Dreiecke) trifft der Schritt; weicht es ab, ist das Modell ein anderes und der Bau bricht ab.",
+ "neu": ["Kleid_CHEST", "Kleid_CHEST_unter_CLOAK", "Kleid_WAPPENROCK"],
+ "hemd": ["Kleid_CHEST", "Kleid_CHEST_unter_CLOAK"],
+ "haut": {
+  "netz": "Haut",
+  "stumpf": {"unten_z": 1.45, "oben_z": 1.555, "breit": 0.25},
+  "einzug": {"bis_z": 1.578, "mitte_y": 0.032, "radius": [0.066, 0.095], "hoehe": [1.535, 1.578], "anteil": 0.35, "tiefer": 0.022}
+ },
+ "handschuhe": {"netz": "Kleid_3", "ab_x": 0.66},
+ "hose": {
+  "netz": "Kleid_5",
+  "kappe": {"ab_z": 0.88, "tiefer": 0.025, "max_z": 0.995, "uv": [0.0865, 0.23635], "knochen": "pelvis"},
+  "bund": {"von_z": 0.855, "bis_z": 1.1, "voll_z": 0.892, "mitte_y": 0.015, "ab_radius": 0.04, "strahl_z": [0.905, 1.06], "strahl_aussen": 0.35, "strahl_lang": 0.32,
+           "abstand": [[0.905, 0.029], [0.888, 0.024], [0.0, 0.014]]}
+ },
+ "soll": {"haut_weg": 144, "handschuhe": 3422, "kappe": 84}
+}
