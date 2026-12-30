@@ -77,6 +77,8 @@ def parse_fehler(p, godot_bin=None):
                  and os.path.isfile(os.path.join(p.wo, x))})
     godot = godot_bin or next((b for b in GODOT_BIN if os.path.isfile(b)), None)
     if not gd or not godot:  # ohne Godot nicht anhalten, sonst steht der Push ganz
+        if gd and not godot:
+            print("vorpush (464): WARNUNG – Godot nicht gefunden, GDScript-Prüfung (--check-only) übersprungen (nutze tools/vorflug.py).", file=sys.stderr)
         return None
     pfad = os.path.join(p.wo, "godot")
     vorher = set(git(p.wo, "ls-files", "--others", "--exclude-standard", "godot").stdout.split())

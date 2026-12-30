@@ -9,7 +9,7 @@ Danach python tools/kostenbericht.py --schreiben, beide Dateien committen.
 
 Eine Zeile je Sitzung: Kennung, Betrag, Bereich, Tage (Berliner Zeit). Wächst eine gebuchte Sitzung, wird ihr Betrag ersetzt, nicht
 addiert; ein kleinerer Betrag ersetzt nie einen größeren, denn Claude Code löscht alte Protokolle. Alle anderen Zeilen bleiben Zeichen
-für Zeichen. Ohne Bereich wird nicht gebucht, sondern gemeldet.
+für Zeichen. Neue Sitzung: Bereich = Anfang des Titels, z. B. „E Figuren: B1 · Bogen“. Ohne Bereich wird nicht gebucht, sondern gemeldet.
 Betrag = letzter Kostenstand, den Claude Code ins Protokoll schreibt (cost-state), dazu alles danach aus den Tokenzählern mal
 Listenpreis (kosten_preise.json). Ein Rechenwert, keine Rechnung.
 Gelesen werden nur die Projektordner des Spiels (C--Bornim*), nie andere; bei Gemini nur Unterhaltungen aus C:/Bornim. Titel stehen nur auf dem Bildschirm, nicht im Repo.
@@ -118,6 +118,12 @@ def tage_feld(tage):
     return " ".join(f"{t}={k:.2f}" for t, k in sorted(tage.items()) if k >= 0.005)
 
 
+def titel_bereich(titel):
+    """Bereich am Anfang des Titels, „E Figuren: B1 · Bogen“ → „E Figuren“, sonst leer (Chef 30.12.)"""
+    anfang = " ".join(re.split(r"[\s:]+", (titel or "").strip())[:2])
+    return anfang if bereiche.gueltig(anfang) else ""
+
+
 def buchen(zeilen, liste, neue_bereiche):
     """Buchungszeilen nach dem Buchen und die Meldungen dazu. neue_bereiche: Ende der Kennung → Bereich."""
     aus, wo = list(zeilen), {}
@@ -128,7 +134,7 @@ def buchen(zeilen, liste, neue_bereiche):
         name = f"…{kennung[-6:]} „{titel}“"
         alt = aus[wo[kennung]].split("\t") if kennung in wo else []
         wahl = [b for ende, b in neue_bereiche.items() if kennung.endswith(ende)]
-        bereich = wahl[0] if wahl else (alt[2] if len(alt) > 2 else "")
+        bereich = wahl[0] if wahl else (alt[2] if len(alt) > 2 else titel_bereich(titel))
         if not bereiche.gueltig(bereich):
             meldungen.append(f"OHNE BEREICH, nicht gebucht: {name} {betrag:.2f} $")
             continue
@@ -168,12 +174,11 @@ def gemini_lesen(ordner):
         if kennung not in titel:  # nicht aus einem Ordner C:/Bornim oder unbekannt: nie lesen
             continue
         name = re.sub(r"\s+", " ", titel[kennung] or "").strip()
-        anfang = " ".join(re.split(r"[\s:]+", name)[:2])
         for d in zeilen_json(f):
             if "output_tokens" not in d:
                 continue
             z = aus.setdefault((kennung, d.get("model") or "?"), [kennung, d.get("model") or "?", str(berliner_tag(d["created_at"])),
-                                                                   anfang if bereiche.gueltig(anfang) else "", name, 0, 0, 0])
+                                                                   titel_bereich(name), name, 0, 0, 0])
             for i, feld in enumerate(("input_tokens", "cache_read_tokens", "output_tokens"), 5):
                 z[i] += int(d.get(feld) or 0)
     return aus

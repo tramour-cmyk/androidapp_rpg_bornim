@@ -401,3 +401,6 @@ netz_klang
 vorbereiten_335
 stich_ebene
 stich_ebene_gleich
+bogenhaltung
+spaehen_k1_050
+ruestungen_k1_029

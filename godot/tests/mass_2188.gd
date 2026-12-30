@@ -192,7 +192,7 @@ func _halte(o, name: String) -> bool:
 
 func _figur(art: String, o) -> void:
 	var halt := "Stehen"
-	for h in (["SS_IdleCombat"] if o.fighter.monster == null and o._ss() else []) + ["Kampfstehen", "Pro_Sword_Idle", "Stehen", "Ruhelage"]:
+	for h in (["SS_IdleCombat"] if o.fighter.monster == null and o._ss() else []) + ([o.BOGEN_RUHE] if o._bogen_haltung() else []) + ["Kampfstehen", "Pro_Sword_Idle", "Stehen", "Ruhelage"]:
 		if o.anim and o.anim.has_animation(h):
 			halt = h
 			break

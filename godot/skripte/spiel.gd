@@ -285,6 +285,8 @@ func betrete(id: String, t: Vector2i, blick: String) -> void:
 		herde.abgewehrt.connect(_abwehr)
 	kraut_tag = -1
 	kraeuter_neu()
+	_spaehen_reset()
+	spaehen_lauerer_seen.clear()
 	sichtbar_neu()
 	gitter_neu()
 	nebel = Nebel.new(self, karte)   # 505
@@ -1285,8 +1287,32 @@ func oeffne_kiste(k: Dictionary) -> void:
 
 # ---------------------------------------------------------------- 490 Heilkraeuter (Game.herbAt, pickHerbs): auf Blumenwiesen der Wildnis,
 # auf der Haelfte der Blumenkacheln, je Tag andere; gepflueckt mit dem Knopf (Mainz 23.12., sammle), nicht mehr im Darueberlaufen;
-# sie wachsen bei Sonnenaufgang (6:30) nach
+# sie wachsen bei Sonnenaufgang (6:30) nach. K1-050: zusaetzlich 13 % aller f-Kacheln (26 % der leeren) als verborgene Kraeuter beim Spaehen.
 const SONNENAUFGANG := 6 * 60 + 30   # Game.SUNRISE_MIN
+const SPAEHEN_FERT := "Spähen"
+# K1-050: vorlaeufig hier benannt, weil werte.json fuer parallele Arbeiten gesperrt ist (spaeter nach werte.json welt.spaehen)
+const SPAEHEN_WARTE_MAX_S := 3.0
+const SPAEHEN_WARTE_MIN_S := 1.0
+const SPAEHEN_WIEDER_S := 2.0
+const SPAEHEN_BASIS_RADIUS := 3
+const SPAEHEN_TEILER := 10
+const SPAEHEN_BLICK_GRAD := 80.0       # 160-Grad-Kegel vorn (+-80 Grad um Blickrichtung)
+const SPAEHEN_UEBUNG := 1.0
+const SPAEHEN_MARKE_S := 3.0
+const SPAEHEN_KRAUT_VON := 50          # offene Kraeuter bleiben unveraendert < 50
+const SPAEHEN_KRAUT_BIS := 63          # 13 % aller f-Kacheln (26 % der leeren f-Kacheln)
+const SPAEHEN_KOPF_GRAD := 70.0        # passend zum 160-Grad-Blickfeld (KopfDreher.HOECHSTENS = 70 Grad)
+const SPAEHEN_KOPF_SCHRITT_S := 0.85   # 0..+70 Grad (~0,41 s) und Rueckschwung +70..-70 Grad (~0,81 s)
+const SPAEHEN_RASCHEL_PEGEL := 0.35
+const SPAEHEN_RASCHEL_TEMPO := 0.9
+
+var spaehen_still_s := 0.0
+var spaehen_wieder_s := 0.0
+var spaehen_kachel := Vector2i(-1, -1)
+var spaehen_ausgeloest := false
+var spaehen_kopf_s := -1.0
+var spaehen_kopf_basis := 0.0
+var spaehen_lauerer_seen := {}         # Laufzeit-Set: Instanz-ID -> true (lebende Lauerer nie doppelt ueben)
 
 func kraut_heute() -> int: return zustand.tag if zustand.minuten >= SONNENAUFGANG else zustand.tag - 1
 
@@ -1299,15 +1325,184 @@ static func _hash_text(t: String) -> int:   # String.hashCode
 	for i in t.length(): h = _i32(31 * h + t.unicode_at(i))
 	return h
 
-func kraut_da(t: Vector2i) -> bool:
-	if String(karte.daten.get("art", "")) != "FOREST" or karte.zeichen(t) != "f": return false
-	var tag := kraut_heute()
-	if int(zustand.gepflueckt.get("%s:%d:%d" % [karte.id, t.x, t.y], -999)) == tag: return false
+func _kraut_wert(t: Vector2i, tag: int) -> int:
 	var h := _i32(_i32(_i32(_i32(_hash_text(karte.id) * 31) + _i32(t.x * 73856093)) + _i32(t.y * 19349663)) + _i32(tag * 83492791))
 	h = _i32(h ^ ((h & 0xFFFFFFFF) >> 13)) * 0x5bd1e995
 	h = _i32(h)
 	h = _i32(h ^ ((h & 0xFFFFFFFF) >> 15))
-	return posmod(h, 100) < 50   # Game.HERB_CHANCE
+	return posmod(h, 100)
+
+func kraut_offen_da(t: Vector2i) -> bool:
+	if String(karte.daten.get("art", "")) != "FOREST" or karte.zeichen(t) != "f": return false
+	var tag := kraut_heute()
+	if int(zustand.gepflueckt.get("%s:%d:%d" % [karte.id, t.x, t.y], -999)) == tag: return false
+	return _kraut_wert(t, tag) < SPAEHEN_KRAUT_VON   # Game.HERB_CHANCE
+
+func spaeh_kraut_key(t: Vector2i) -> String: return "kraut:%s:%d:%d" % [karte.id, t.x, t.y]
+func spaeh_fackel_key(f: Dictionary) -> String: return "wf:%s:%s" % [karte.id, String(f["id"])]
+func spaeh_lauer_key(s: Streuner) -> String: return "lauer:%s:%s:%d:%d:%d" % [karte.id, s.art, s.nr, s.heim.x, s.heim.y]
+
+func kraut_verborgen_da(t: Vector2i) -> bool:
+	if String(karte.daten.get("art", "")) != "FOREST" or karte.zeichen(t) != "f": return false
+	var tag := kraut_heute()
+	if int(zustand.gepflueckt.get("%s:%d:%d" % [karte.id, t.x, t.y], -999)) == tag: return false
+	var w := _kraut_wert(t, tag)
+	return w >= SPAEHEN_KRAUT_VON and w < SPAEHEN_KRAUT_BIS
+
+func kraut_verborgen_entdeckt(t: Vector2i) -> bool:
+	return int(zustand.erspaeht.get(spaeh_kraut_key(t), -999)) == kraut_heute()
+
+func kraut_da(t: Vector2i) -> bool:
+	return kraut_offen_da(t) or (kraut_verborgen_da(t) and kraut_verborgen_entdeckt(t))
+
+# ---------------------------------------------------------------- K1-050 Spaehen durch Verweilen (ohne Bodenring)
+static func spaeh_radius(spaehen_wert: int, wahrnehmung_wert: int) -> int:
+	return SPAEHEN_BASIS_RADIUS + floori(float(maxi(0, spaehen_wert) + maxi(0, wahrnehmung_wert)) / float(SPAEHEN_TEILER))
+
+static func spaeh_warte_s(spaehen_wert: int) -> float:
+	return clampf(SPAEHEN_WARTE_MAX_S - (SPAEHEN_WARTE_MAX_S - SPAEHEN_WARTE_MIN_S) * (float(maxi(0, spaehen_wert - 1)) / 99.0), SPAEHEN_WARTE_MIN_S, SPAEHEN_WARTE_MAX_S)
+
+func _spaeh_radius_jetzt() -> int:
+	var hw := held_werte()
+	return spaeh_radius(hw.fertigkeit(SPAEHEN_FERT) + hw.fertigkeit_bonus(SPAEHEN_FERT), hw.wert("wahrnehmung"))
+
+func _spaehen_warte_jetzt() -> float:
+	var hw := held_werte()
+	return spaeh_warte_s(hw.fertigkeit(SPAEHEN_FERT) + hw.fertigkeit_bonus(SPAEHEN_FERT))
+
+func _spaehen_reset() -> void:
+	spaehen_still_s = 0.0
+	spaehen_wieder_s = 0.0
+	spaehen_ausgeloest = false
+	spaehen_kachel = held.kachel if held != null else Vector2i(-1, -1)
+	if spaehen_kopf_s >= 0.0:
+		spaehen_kopf_s = -1.0
+		if is_instance_valid(held): held._kopf_zu(NAN)
+
+func _spaehen_kopf_start() -> void:
+	if not is_instance_valid(held): return
+	spaehen_kopf_s = 0.0
+	spaehen_kopf_basis = held.rotation.y
+	held._kopf_zu(spaehen_kopf_basis + deg_to_rad(SPAEHEN_KOPF_GRAD))
+
+func _spaehen_kopf_takt(dt: float) -> void:
+	if spaehen_kopf_s < 0.0: return
+	spaehen_kopf_s += dt
+	if spaehen_kopf_s < SPAEHEN_KOPF_SCHRITT_S:
+		held._kopf_zu(spaehen_kopf_basis + deg_to_rad(SPAEHEN_KOPF_GRAD))
+	elif spaehen_kopf_s < SPAEHEN_KOPF_SCHRITT_S * 2.0:
+		held._kopf_zu(spaehen_kopf_basis - deg_to_rad(SPAEHEN_KOPF_GRAD))
+	else:
+		spaehen_kopf_s = -1.0
+		held._kopf_zu(NAN)
+
+func _spaeh_sichtbar(t: Vector2i) -> bool:
+	return nebel == null or not nebel.an or nebel.zeigt(t)
+
+func _spaeh_im_blick(t: Vector2i) -> bool:
+	if held == null: return false
+	if t == held.kachel: return true
+	var d := Vector2(t - held.kachel).normalized()
+	var blick := Vector2(sin(held.rotation.y), cos(held.rotation.y))
+	return d.dot(blick) >= cos(deg_to_rad(SPAEHEN_BLICK_GRAD)) - 1e-5
+
+func spaehen_suche() -> Array:
+	if karte == null or held == null: return []
+	var art := String(karte.daten.get("art", ""))
+	if art != "FOREST" and art != "CAVE": return []
+	var r := _spaeh_radius_jetzt()
+	var h := held.kachel
+	var funde: Array = []
+	var kraut_neu := false
+	var raschel := false
+	# (a) dunkle Wandfackeln (bleiben dunkel und unauffaellig, nur kurze Namensmarke ohne Leuchten/Ring)
+	for f: Dictionary in Wandfackeln.an(karte):
+		if Wandfackeln.brennt(karte, f): continue
+		var vor := Wandfackeln.kachel(f["vor"])
+		var wand := Wandfackeln.kachel(f["wand"])
+		if Vector2(vor - h).length() > r or not _spaeh_sichtbar(vor) or not _spaeh_im_blick(wand if vor == h else vor): continue
+		var fl := Wandfackeln.halter(gebiet, f) if gebiet != null else null
+		if fl != null and not fl.visible: continue
+		var key := spaeh_fackel_key(f)
+		if zustand.erspaeht.has(key): continue
+		zustand.erspaeht[key] = 1
+		var label := Sprache.t({"de": "Wandfackel (aus)", "en": "Wall torch (out)"})
+		if gebiet != null:
+			var pos := Wandfackeln.flamme_ort(gebiet, f)
+			if pos != Vector3.INF: gebiet.zeige_spaeh_marke(pos + Vector3(0, 0.35, 0), label, SPAEHEN_MARKE_S)
+		zustand.uebe(SPAEHEN_FERT, SPAEHEN_UEBUNG)
+		funde.append({"art": "fackel", "id": String(f["id"]), "kachel": vor, "name": label})
+	# (b) lauernde Gegner (Lauerer-Hinweis ueber dem Gegner, ohne „!“ zu verdecken)
+	if herde != null:
+		for s: Streuner in herde.liste:
+			if not is_instance_valid(s) or s.temper() != "LAUERER": continue
+			if Vector2(s.kachel - h).length() > r or not s.visible or not _spaeh_sichtbar(s.kachel) or not _spaeh_im_blick(s.kachel): continue
+			var key := spaeh_lauer_key(s)
+			if spaehen_lauerer_seen.has(s.get_instance_id()) or zustand.erspaeht.has(key): continue
+			spaehen_lauerer_seen[s.get_instance_id()] = true
+			zustand.erspaeht[key] = 1
+			var label := Sprache.t({"de": "lauert", "en": "lurking"})
+			var meldung := Sprache.t({"de": "Lauerer", "en": "Lurker"})
+			if gebiet != null: gebiet.zeige_spaeh_marke(s.position + Vector3(0, 2.35, 0), label, SPAEHEN_MARKE_S)
+			var gs: int = Begleiter.gruppe(s.art).reduce(func(a, ff): return maxi(a, Kampfuebung.stufe_von(ff)), 0)
+			zustand.uebe(SPAEHEN_FERT, SPAEHEN_UEBUNG, gs if gs > 0 else -1)
+			funde.append({"art": "lauerer", "id": key, "kachel": s.kachel, "name": meldung})
+			raschel = true
+	# (c) verborgene Heilkraeuter auf leeren f-Kacheln (13 % aller / 26 % der leeren f-Kacheln)
+	if art == "FOREST":
+		var tag := kraut_heute()
+		for y in range(maxi(0, h.y - r), mini(karte.hoehe, h.y + r + 1)):
+			for x in range(maxi(0, h.x - r), mini(karte.breite, h.x + r + 1)):
+				var t := Vector2i(x, y)
+				if Vector2(t - h).length() > r or not _spaeh_sichtbar(t) or not _spaeh_im_blick(t): continue
+				if not kraut_verborgen_da(t) or kraut_verborgen_entdeckt(t): continue
+				var key := spaeh_kraut_key(t)
+				zustand.erspaeht[key] = tag
+				var label := Sprache.t({"de": "Heilkraut", "en": "Healing herb"})
+				if gebiet != null: gebiet.zeige_spaeh_marke(gebiet.kraut_lage(t) + Vector3(0, 0.55, 0), label, SPAEHEN_MARKE_S)
+				zustand.uebe(SPAEHEN_FERT, SPAEHEN_UEBUNG)
+				funde.append({"art": "kraut", "id": key, "kachel": t, "name": label})
+				kraut_neu = true
+				raschel = true
+	if kraut_neu: kraeuter_neu()
+	if not funde.is_empty():
+		stufe_abgleichen()
+		if raschel: klang("effekt", ["step_tallgrass", SPAEHEN_RASCHEL_PEGEL, SPAEHEN_RASCHEL_TEMPO])
+		var auf := zustand.fert_notiz()
+		var namen: Array[String] = []
+		for f: Dictionary in funde:
+			var n := String(f["name"])
+			if not n in namen: namen.append(n)
+		var kopf := Sprache.t({"de": "Entdeckt: ", "en": "Spotted: "}) + ", ".join(namen)
+		if ui != null: ui.kurz(kopf + ("\n" + auf if auf != "" else ""))
+	return funde
+
+func spaehen_takt(dt: float) -> Array:
+	if held == null or karte == null: return []
+	var art := String(karte.daten.get("art", ""))
+	var frei := (art == "FOREST" or art == "CAVE") and not im_kampf and (ui == null or not ui.spricht()) \
+		and rast_ort == "" and laden == null and not brett_offen and not get_tree().paused \
+		and not held.geht() and not held.laeuft and not held.sammelt() and not held.zuendet() \
+		and not sammel_hin and not held.atemlos
+	if not frei or held.kachel != spaehen_kachel:
+		_spaehen_reset()
+		return []
+	_spaehen_kopf_takt(dt)
+	if not spaehen_ausgeloest:
+		spaehen_still_s += dt
+		if spaehen_still_s >= _spaehen_warte_jetzt():
+			spaehen_ausgeloest = true
+			spaehen_wieder_s = 0.0
+			_spaehen_kopf_start()
+			return spaehen_suche()
+		return []
+	spaehen_wieder_s += dt
+	if spaehen_wieder_s >= SPAEHEN_WIEDER_S:
+		spaehen_wieder_s = 0.0
+		var funde := spaehen_suche()
+		if not funde.is_empty(): _spaehen_kopf_start()
+		return funde
+	return []
 
 func kraeuter_neu() -> void:
 	kraut_tag = kraut_heute()
@@ -2604,6 +2799,7 @@ func _process(dt: float) -> void:
 				if l.abwehr and l.abwehr.laeuft(): nebel.licht("fackel_" + String(l.name), l.kachel, Nebel.TORCH_SIGHT)
 				else: nebel.licht_aus("fackel_" + String(l.name))
 				l.visible = l.da and not l.drinnen and nebel.zeigt(l.kachel)
+	spaehen_takt(dt)   # K1-050: Spaehen durch Verweilen ohne Bodenring
 	leiste_uhr -= dt
 	if leiste_uhr <= 0.0:   # 399.1 Leiste: viermal je Sekunde reicht fuer Uhr und Werte
 		leiste_uhr = 0.25

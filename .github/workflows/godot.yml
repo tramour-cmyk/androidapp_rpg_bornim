@@ -98,16 +98,16 @@ jobs:
     if: github.event_name != 'push' || github.ref != 'refs/heads/main'
     runs-on: ubuntu-24.04
     # Kaufmann (Chef 09.12., 18:59): „Skripte pruefen“ brauchte 75–93 min auf einem Bauserver (bis zu 17 Godot-Prozesse auf 4 Kernen).
-    # Jetzt baut Teil apk die APK, die Bilder und Filme (nur Stufe „start“ der Tests), die Teile 1–4 teilen sich die Tests
+    # Jetzt baut Teil apk die APK, die Bilder und Filme (nur Stufe „start“ der Tests), die Teile 1–5 teilen sich die Tests
     # (tools/godot/pruefsatz.py: Verteilung nach tools/godot/pruefsatz_dauer.json); öffentliches Repo, die Bauserver kosten nichts
     strategy:
       fail-fast: false
       matrix:
-        teil: [apk, "1", "2", "3", "4"]
+        teil: [apk, "1", "2", "3", "4", "5"]
     env:
       GODOT: "4.7.2"
       TEIL: ${{ matrix.teil }}
-      TEILE: "4"   # Zahl der Testteile in matrix.teil
+      TEILE: "5"   # Zahl der Testteile in matrix.teil
       VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.json   # 1290: Bilder und Filme im Renderer des Handys (mobile, Vulkan in Software)
       # Cäsar 13.12. (Prozessor-Probe cpu-probe.yml): OpenBLAS in numpy wählt je Prozessor andere Rechenkerne (AVX-512 oder AVX2); dann
       # weichen Gewichte in rig.py an der letzten Stelle ab, und der Held je Klasse baut andere Ecken (bis 0,39 m). Fest: Haswell, ein
@@ -883,6 +883,15 @@ jobs:
           set -o pipefail
           f=godot/daten/held_L_jorin_M.bin
           if [ -f "$f" ]; then bl/bin/python -I tools/blender348/v3/kettenhemd_jorin.py $f L_jorin_M | cut -c1-300; else echo "KETTENHEMD L_jorin_M: ohne Kaufmodell keine Person, nichts zu tun"; fi
+      # K1-029 (Chef Daumen 454514407, 30.12.): die 4 angenommenen Ruestungen im Kleiderschrank (M+W: KETTE, KETTE_SCHWER,
+      # SCHUPPE, KETTENBEINLINGE aus RANGER_LEGS_F2 + Eigenbau-Textur). Nach dem Kauf-Cache (0 Neubau der Helden, 0 Kaufmodelle im Repo).
+      - name: Ruestungen (K1-029 Schrank)
+        run: |
+          if [ -f godot/daten/schrank_M_KETTE.bin ] && [ -f godot/daten/schrank_W_KETTE.bin ] && [ -f godot/daten/held-klassen.json ]; then
+            python3 tools/blender348/v3/ruestungen_k1_029.py godot/daten godot/daten/held-klassen.json
+          else
+            echo "RUESTUNGEN K1-029: ohne Schrank/Kaufmodelle nichts zu tun"
+          fi
       - name: Kaufmodelle verschluesseln (348.12i)
         run: |
           K=$(openssl rand -hex 32)
@@ -1039,6 +1048,7 @@ jobs:
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/schuss_601.gd 2>&1 | grep -E "SCHUSS601|SCRIPT ERROR"   # 601 Schussbewegung des Spähers
           set -o pipefail; timeout 300 ~/godot/godot --headless --fixed-fps 30 --path . -s res://tests/bogenschuss_332.gd 2>&1 | grep -E "^(FEHLER|übersprungen)|BOGENSCHUSS332|SCRIPT ERROR"   # t332.9 Held mit Bogen: Pfeil ab Köchergriff in der Hand, Sehne zur Zughand, Flug startet an der Sehne
           set -o pipefail; BOGEN_WER=spaeher timeout 300 ~/godot/godot --headless --fixed-fps 30 --path . -s res://tests/bogenschuss_332.gd 2>&1 | grep -E "^(FEHLER|übersprungen)|BOGENSCHUSS332|SCRIPT ERROR"   # t332.9 Goblin-Späher: sein Pfeil fliegt am Bogen los
+          set -o pipefail; timeout 300 ~/godot/godot --headless --fixed-fps 30 --path . -s res://tests/bogenhaltung.gd 2>&1 | grep -E "^(FEHLER|übersprungen)|BOGENHALTUNG|SCRIPT ERROR"   # Held und Söldner mit Bogen stehen im Kampf in der Haltung des Schützen, jedes Volk, Übergänge ohne Sprung
           set -o pipefail; KLASSE=FIGHTER SOELDNER=FIGHTER GEGNER=GOBLINS SAAT=1 BILDER=1200 timeout 180 ~/godot/godot --headless --path . --fixed-fps 60 -s res://tests/schichten_cache_vergleich.gd 2>&1 | grep -E "CACHE_VERGLEICH|CACHE_DIFF|FEHLER|SCRIPT ERROR"   # Schichten-Cache gegen frisch + SkeletonModifier3D-Liste
           set -o pipefail; GEGENPROBE=1 KLASSE=FIGHTER SOELDNER=FIGHTER GEGNER=GOBLINS SAAT=1 BILDER=60 timeout 180 ~/godot/godot --headless --path . --fixed-fps 60 -s res://tests/schichten_cache_vergleich.gd 2>&1 | grep -E "CACHE_VERGLEICH|CACHE_DIFF|FEHLER|SCRIPT ERROR"   # Gegenprobe: eine Umhangschicht, die den Oberarm dreht, muss gemeldet werden
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/npc_stufe4_einbau.gd 2>&1 | grep -E "NPC_STUFE4_EINBAU|FEHLER|SCRIPT ERROR"   # normierte Stufe-4-NPCs (fertig: true), ohne Kaufdaten übersprungen
@@ -1070,6 +1080,7 @@ jobs:
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/held_start_2125.gd 2>&1 | grep -E "^(FEHLER|HELDSTART2125|Held |am Brunnen|Oberkörper)"   # 2125 Held ohne starte() (Bildskripte) mit Startausrüstung, am Brunnen bekleidet (Silke)
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/kleid_stufe2_431.gd 2>&1 | grep -E "^(FEHLER|KLEID2)|SCRIPT ERROR"   # 431h Stufe 2 fremde Rüstung sichtbar (Tom)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/umhang_1569.gd 2>&1 | grep -E "^(FEHLER|UMHANG1569)|SCRIPT ERROR"   # 1569 Umhang ohne Schrankteil zeigt das Teil der Tracht (Tom)
+          set -o pipefail; timeout 180 ~/godot/godot --headless --path . -s res://tests/ruestungen_k1_029.gd 2>&1 | tee ruestungen_k1_029.log | grep -E "^(FEHLER|RUESTUNGEN_K1_029)|SCRIPT ERROR"; grep -q "^RUESTUNGEN_K1_029 0 Fehler" ruestungen_k1_029.log   # K1-029 4 Ruestungen im Schrank (M+W)
           timeout 900 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/umhang_552.gd 2>&1 | tee umhang552.log | grep -E "FEHLER|UMHANG552|SCRIPT ERROR" | cut -c1-300; grep -q "^UMHANG552 0 Fehler" umhang552.log   # 552 Rücken-Umhang: Wachsoldat an zehn Körpern, die anderen Herkünfte am Menschen, der Zauberlehrling im Hieb auch an Elf und Elfe und geduckt an allen zehn; Stehen, Gehen, Rennen, Hieb, Schleichen, mit Schild: kein Durchstich, schwingt (Bello)
           timeout 600 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/umhang_hieb_552.gd 2>&1 | tee umhanghieb552.log | grep -E "HIEB552|SCRIPT ERROR" | cut -c1-300; grep -q "^HIEB552 0 Fehler" umhanghieb552.log   # 552 Rücken-Umhang: im Hieb bleibt der Saum hinter der Schulter (Bello 28.12.)
           set -o pipefail; timeout 1200 ~/godot/godot --headless --path . -s res://tests/voelker_431.gd 2>&1 | grep -E "^(FALSCH|BEZUG|KNIE|VOELKER431)|SCRIPT ERROR" | cut -c1-220   # 431 Held auf dem Volkskörper: 80 Fälle Erschaffung (Bart, Haar, Haut), 10 Platte, Vorschau (Wiebke, Britta)
@@ -1427,6 +1438,7 @@ jobs:
           timeout 180 ~/godot/godot --headless --path . -s res://tests/bewaehrung_ausserhalb.gd 2>&1 | tee bewaehrungausserhalb.log | grep -E "^FALSCH|BEWAEHRUNGAUSSERHALB|SCRIPT ERROR"; grep -q "^BEWAEHRUNGAUSSERHALB 0 Fehler" bewaehrungausserhalb.log   # Bewährungsproben außerhalb des Kampfs bei Morwen, Osric, Thessa (Auftrag Fassung 4; Chef 27.12.)
           timeout 300 ~/godot/godot --headless --path . -s res://tests/wald_490.gd 2>&1 | tee wald490.log | grep -E "FEHLER|WALD490|SCRIPT ERROR"; grep -q "^WALD490 0 Fehler" wald490.log   # 490
           timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/schleichen_karte.gd 2>&1 | tee schleichenkarte.log | grep -E "FEHLER|SCHLEICHENKARTE|SCRIPT ERROR"; grep -q "^SCHLEICHENKARTE 0 Fehler" schleichenkarte.log   # Schleichen auf der Gebietskarte (Chef 28.12.)
+          timeout 120 ~/godot/godot --headless --path . -s res://tests/spaehen_k1_050.gd 2>&1 | tee spaehenk1050.log | grep -E "^FEHLER|SPAEHEN_K1_050|SCRIPT ERROR"; grep -q "^SPAEHEN_K1_050 gut (0 Fehler)" spaehenk1050.log   # K1-050: Spähen durch Verweilen ohne Bodenring (Fackeln, Lauerer, verborgene Kräuter)
           set -o pipefail; timeout 240 ~/godot/godot --headless --path . -s res://tests/flucht_ortswechsel.gd 2>&1 | grep -E "FEHLER|FLUCHTORTSWECHSEL|SCRIPT ERROR"   # Ruhe nach der Flucht, auch über einen Ortswechsel
           set -o pipefail; timeout 240 ~/godot/godot --headless --path . -s res://tests/prueflage_schalter.gd 2>&1 | grep -E "FEHLER|PRUEFLAGESCHALTER|SCRIPT ERROR"   # Testschalter der Prüflage bleiben nicht hängen
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/rot_heisst_jagd.gd 2>&1 | grep -E "^FEHLER|ROTHEISSTJAGD|SCRIPT ERROR"   # rotes Ausrufezeichen: er jagt

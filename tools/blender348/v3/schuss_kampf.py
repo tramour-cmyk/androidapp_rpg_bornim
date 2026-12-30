@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(HIER))
 import kaufquelle
 import geruest as GE
 import zugarm
+import bogen_ruhe_pfeil
 
 KAUF = os.environ.get('KAUF', '')
 ZIEL = os.environ['ZIEL']
@@ -74,6 +75,10 @@ for e in json.load(open(REGEL, encoding='utf-8')).get('bewegungen', []):
         n = zugarm.anker(arm, e['name'], e['los_s'], e['kiefer_ab_s'], e['kiefer_voll_s'], e['zugarm_halten_bis_s'], e['zugarm_frei_s'],
                          e['kiefer_vor_m'], e['kiefer_seite_m'], e['kiefer_hoch_m'])
         print('SCHUSS KIEFER', e['name'], n[0], 'Bilder, Hand %.3f m gerueckt' % n[1])
+
+# K1-021 Haltung B (Chef 30.12.): die Ruhe mit aufgelegtem Pfeil umformen (bogen_ruhe_pfeil.py)
+if 'Bogen_ruhe_pfeil' in bpy.data.actions:
+    print('SCHUSS BOGEN_B', bogen_ruhe_pfeil.baue(arm, 'Bogen_ruhe_pfeil', fps=30))
 
 if arm.animation_data: arm.animation_data.action = None
 for pb in arm.pose.bones: pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0)
