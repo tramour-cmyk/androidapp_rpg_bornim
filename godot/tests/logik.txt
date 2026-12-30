@@ -209,6 +209,7 @@ wandfackel_loeschen
 wenden_560
 gang_744
 rudel_karte
+rudel_ruhig
 position_518
 sterben_596
 lohn_870

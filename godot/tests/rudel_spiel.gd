@@ -102,23 +102,28 @@ func _lauf() -> void:
 		var ort := grimm.position
 		pruefe(not g in spiel.herde.liste and Herde.bestand["deep_forest"].size() == 3, "er zählt nicht als Streuner")
 		pruefe(g.gefolge.all(func(b: Begleiter) -> bool: return b.wach and b.position.distance_to(grimm.position) < 4.0), "beide wach bei ihm: %s" % [g.gefolge.map(func(b: Begleiter) -> float: return snappedf(b.position.distance_to(grimm.position), 0.1))])
+		for x in spiel.herde.liste.duplicate():      # die anderen Rudel hier streunen dem Helden in den Weg, dann beginnt deren Kampf
+			spiel.herde.liste.erase(x)
+			spiel.herde._raeume(x)
 		# der Held kommt heran und geht um ihn herum: niemand steckt ineinander, kein Kampf durch die Wölfe
 		var kaempfe := [0]
 		spiel.herde.kampf.connect(func(_m: String, _e: String, _w: Streuner) -> void: kaempfe[0] += 1)
-		var luft := INF
 		var bahn: Array[Vector2i] = [Vector2i(22, 8), Vector2i(22, 6), Vector2i(24, 5), Vector2i(24, 4), Vector2i(23, 6), Vector2i(20, 6), Vector2i(20, 4), Vector2i(22, 6)]
-		for i in range(1, bahn.size()):
-			for k in 45:
-				spiel.held.position = spiel.karte.kachel_pos(bahn[i - 1]).lerp(spiel.karte.kachel_pos(bahn[i]), k / 45.0)
-				spiel.held.kachel = spiel.karte.pos_kachel(spiel.held.position)
-				await process_frame
-				var kd := Begleiter.leib("dire_wolf")
-				var d := Begleiter.achse(grimm.rotation.y)
-				var m := Vector2(grimm.position.x, grimm.position.z)
-				for b in g.gefolge:
-					luft = minf(luft, b.luft_zu(b.ort, b.gedreht, m - d * float(kd["hinten"]), m + d * float(kd["vorn"]), float(kd["breit"])))
-				luft = minf(luft, g.gefolge[0].luft_zu(g.gefolge[0].ort, g.gefolge[0].gedreht, g.gefolge[1].ort - Begleiter.achse(g.gefolge[1].gedreht) * g.gefolge[1].hinten, g.gefolge[1].ort + Begleiter.achse(g.gefolge[1].gedreht) * g.gefolge[1].vorn, g.gefolge[1].breit))
-		pruefe(luft > 0.0, "Grimmzahn wendet, der Held geht um ihn herum: nie ineinander (%.2f m)" % luft)
+		# gemächlich und im Lauf: die Leibwache darf nie erst warten, bis sie Platz macht (29.12., im Lauf -0.06 m)
+		for schritte: int in [45, 30]:
+			var luft := INF
+			for i in range(1, bahn.size()):
+				for k in schritte:
+					spiel.held.position = spiel.karte.kachel_pos(bahn[i - 1]).lerp(spiel.karte.kachel_pos(bahn[i]), k / float(schritte))
+					spiel.held.kachel = spiel.karte.pos_kachel(spiel.held.position)
+					await process_frame
+					var kd := Begleiter.leib("dire_wolf")
+					var d := Begleiter.achse(grimm.rotation.y)
+					var m := Vector2(grimm.position.x, grimm.position.z)
+					for b in g.gefolge:
+						luft = minf(luft, b.luft_zu(b.ort, b.gedreht, m - d * float(kd["hinten"]), m + d * float(kd["vorn"]), float(kd["breit"])))
+					luft = minf(luft, g.gefolge[0].luft_zu(g.gefolge[0].ort, g.gefolge[0].gedreht, g.gefolge[1].ort - Begleiter.achse(g.gefolge[1].gedreht) * g.gefolge[1].hinten, g.gefolge[1].ort + Begleiter.achse(g.gefolge[1].gedreht) * g.gefolge[1].vorn, g.gefolge[1].breit))
+			pruefe(luft > 0.0, "Grimmzahn wendet, der Held geht um ihn herum (%d Bilder je Stück): nie ineinander (%.2f m)" % [schritte, luft])
 		pruefe(kaempfe[0] == 0 and grimm.position.is_equal_approx(ort), "kein Kampf durch die Leibwache, er steht, wo er stand")
 		var gespraech := Geschichte.gespraech("grimfang", spiel.zustand)
 		pruefe(gespraech.any(func(c: Dictionary) -> bool: return String(c.get("art", "")) == "kampf"), "angesprochen kämpft er wie bisher")
@@ -155,11 +160,55 @@ func _lauf() -> void:
 		for i in 90: await process_frame
 		pruefe(spiel.herde.gaeste == [g] and g.gefolge.size() == 2 and grimm.visible and g.gefolge.all(func(b: Begleiter) -> bool: return b.wach and b.position.distance_to(grimm.position) < 4.0), "nach der Flucht stehen er und seine zwei Wölfe wieder da")
 		pruefe(kaempfe[0] == 0 and not spiel.im_kampf, "und kein Kampf beginnt von selbst")
+		# der Held umrundet ihn nah (29.12.: seine Wölfe drehten sich dabei bis 24 von 53 s im Kreis und steckten bis 0,57 m in ihm)
+		var ring: Array[Vector2i] = []
+		for r in [2, 3, 4]:
+			for i in 16:
+				var p := Vector2i(roundi(g.kachel.x + r * sin(i * TAU / 16)), roundi(g.kachel.y + r * cos(i * TAU / 16)))
+				if not spiel.karte.begehbar(p) or not ring.is_empty() and ring[-1] == p: continue
+				if ring.is_empty(): ring.append(p)
+				else:      # Kachel für Kachel wie der Held; über gesperrte Ringpunkte hinweg glitt er durch den Fels und mitten durch die Wölfe; nie durch Grimmzahn
+					for qk: Vector2i in spiel.karte.weg_ohne(ring[-1], p, g.kachel):
+						if qk != ring[-1]: ring.append(qk)
+		for schritte: int in [45, 25]:
+			spiel.held.position = spiel.karte.kachel_pos(ring[0])
+			spiel.held.kachel = ring[0]
+			for i in 60: await process_frame
+			var luft := INF
+			var kreist := 0.0
+			var akte := {}
+			var zeit := 0.0
+			for i in range(1, ring.size()):
+				for k in schritte:
+					spiel.held.position = spiel.karte.kachel_pos(ring[i - 1]).lerp(spiel.karte.kachel_pos(ring[i]), k / float(schritte))
+					spiel.held.kachel = spiel.karte.pos_kachel(spiel.held.position)
+					var vor: int = spiel.herde.jetzt
+					await process_frame
+					var dt: float = (spiel.herde.jetzt - vor) / 1000.0
+					zeit += dt
+					var kd := Begleiter.leib("dire_wolf")
+					var d := Begleiter.achse(grimm.rotation.y)
+					var m := Vector2(grimm.position.x, grimm.position.z)
+					for b in g.gefolge:
+						luft = minf(luft, b.luft_zu(b.ort, b.gedreht, m - d * float(kd["hinten"]), m + d * float(kd["vorn"]), float(kd["breit"])))
+						if not akte.has(b): akte[b] = [b.gedreht, b.ort, []]
+						var z: Array = akte[b]
+						z[2].append([zeit, absf(angle_difference(z[0], b.gedreht)), b.ort.distance_to(z[1])])
+						z[0] = b.gedreht
+						z[1] = b.ort
+						while zeit - float(z[2][0][0]) > 4.0: z[2].pop_front()
+						var sd := 0.0
+						var sw := 0.0
+						for x in z[2]:
+							sd += x[1]
+							sw += x[2]
+						if sd > deg_to_rad(270.0) and sw < 3.5: kreist += dt
+			pruefe(luft > 0.0 and kreist < 0.1 * zeit, "der Held umrundet Grimmzahn auf 2 bis 4 Kacheln (%d Bilder je Kachel): seine Wölfe drehen %.1f von %.0f s im Kreis (unter einem Zehntel), nie in ihm (%.2f m)" % [schritte, kreist, zeit, luft])
 		spiel.zustand.setze(Geschichte.GRIMFANG_DEFEATED)
 		spiel.sichtbar_neu()
 		await process_frame
 		await process_frame
-		pruefe(spiel.herde.gaeste.is_empty() and _begleiter(spiel).size() == 6 and not grimm.visible, "besiegt: er und seine Leibwache sind fort")
+		pruefe(spiel.herde.gaeste.is_empty() and _begleiter(spiel).is_empty() and not grimm.visible, "besiegt: er und seine Leibwache sind fort")
 
 	# der neue Spielstand trägt nichts von den Rudeln
 	Spielstand.speichere(spiel.zustand, spiel.held_werte(), spiel.platz())
