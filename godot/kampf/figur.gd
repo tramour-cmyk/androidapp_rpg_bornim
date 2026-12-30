@@ -4350,7 +4350,7 @@ func strike(other, e: Dictionary) -> int:
 	# 494 (Zu 494, kein Chefentscheid): die Spinne zählt in MARS als Fernkämpfer (Netz aus der hinteren Reihe), sie beißt aber wie im
 	# alten Spiel (SkirmishScreen: Pfeil nur bei attackFx ARROW, die Spinne hat BITE); nur „Netz werfen“ wirft, mit Netz statt Pfeil.
 	# Vorher spielte sie bei jedem Angriff „Ausholen“ (hat sie nicht: stand still) und ein Pfeil flog
-	if fighter.monster != null and fighter.monster.id == Mars.SPIDER and not spell:
+	if fighter.monster != null and Mars.hat_merkmal(fighter.monster, "netz") and not spell:
 		ranged = false
 		var netz: bool = angesagt != null and angesagt.get("effect", "") == "WEB"
 		angesagt = null

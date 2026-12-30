@@ -215,7 +215,10 @@ func _herde_kacheln() -> void:
 func _modell_optional() -> void:
 	var ip := "res://kampf/daten/great_spider-info.json"
 	if not FileAccess.file_exists(ip):
-		print("Hinweis: keine great_spider-info.json im Build (ohne Kaufpakete / lokales Staging)")
+		if OS.get_environment("KERNTEST") == "1":
+			print("Hinweis: ohne Daten (great_spider-info.json fehlt bei KERNTEST=1)")
+			return
+		_ok(false, "great_spider-info.json fehlt (ohne Kaufpakete / KERNTEST!=1)")
 		return
 	var j = JSON.parse_string(FileAccess.get_file_as_string(ip))
 	_ok(j is Dictionary and j.has("schwarzgelb"), "great_spider-info.json enthält schwarzgelb")

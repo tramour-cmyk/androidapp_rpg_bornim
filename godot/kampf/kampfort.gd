@@ -3835,7 +3835,7 @@ func _fx_of(e: Dictionary, by, tg, across: bool):
 		return null
 	if e.spell != null and (across or e.spell in ["HEAL", "BLESS"]):
 		return e.spell
-	if across and e.roll != null and by.monster != null and by.monster.id == Mars.SPIDER:
+	if across and e.roll != null and Mars.hat_merkmal(by.monster, "netz"):
 		var fs = figures.get(String(by.id))     # 494: nur der Netzwurf fliegt (Figur.strike), sonst beißt sie
 		return "WEB" if fs != null and fs.netz_los_ms >= 0 else null
 	# 601 (Chef 05.11., Build 266: „Bei Fehlschuss mit Bogen ist gar kein Pfeil zu sehen“): duckt sich das Ziel (MSG130_DUCKS, ohne
