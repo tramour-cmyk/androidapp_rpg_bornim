@@ -27,7 +27,8 @@ var _vmax := 0.0                  # Kacheln je ms
 var _ta := ANLAUF_MS
 var _td := BREMS_MS
 var _stuecke: Array = []          # je Stück [a, c, b, laenge, s0]; eine Gerade hat c in der Mitte
-# gekürzt (kuerze): ab _k_ms weich (kubisch) von _k_s mit _k_v zum Stand am neuen Ende
+# gekürzt (kuerze): ab _k_ms weich (kubisch) von _k_s mit _k_v zum Stand am neuen Ende; hält der Gang noch im selben Bild an (herde.gd
+# _zuegle), liegt die Zeit kurz davor und zählt als _k_ms (29.12.: er sprang dabei bis 1,1 m)
 var _k_ms := -1.0
 var _k_s := 0.0
 var _k_v := 0.0
@@ -56,9 +57,13 @@ func _baue(n: int) -> void:
 	for i in range(1, n - 1):
 		_stueck(m.call(i - 1), _p(i), m.call(i))
 	_stueck(m.call(n - 2), (m.call(n - 2) + _p(n - 1)) * 0.5, _p(n - 1))
+	_zeiten(ANLAUF_MS, BREMS_MS)
+
+
+func _zeiten(ta: float, td: float) -> void:
 	var v := 1.0 / ms_je_kachel
-	_ta = ANLAUF_MS
-	_td = BREMS_MS
+	_ta = ta
+	_td = td
 	if laenge >= v * (_ta + _td) * 0.5:
 		_vmax = v
 		dauer_ms = laenge / v + (_ta + _td) * 0.5
@@ -94,9 +99,9 @@ func laeuft(jetzt: int) -> bool: return jetzt < ende_ms()
 ## zurückgelegter Weg in Kacheln zur Zeit jetzt
 func weg_bei(jetzt: int) -> float:
 	var t := clampf(float(jetzt - start_ms), 0.0, dauer_ms)
-	if _k_ms >= 0.0 and t >= _k_ms:
+	if _k_ms >= 0.0:
 		var dk := maxf(dauer_ms - _k_ms, 1.0)
-		var u := (t - _k_ms) / dk
+		var u := maxf(t - _k_ms, 0.0) / dk
 		return (2.0 * u * u * u - 3.0 * u * u + 1.0) * _k_s + (u * u * u - 2.0 * u * u + u) * dk * _k_v + (-2.0 * u * u * u + 3.0 * u * u) * laenge
 	if t < _ta: return 0.5 * _vmax / _ta * t * t
 	if t <= dauer_ms - _td: return 0.5 * _vmax * _ta + _vmax * (t - _ta)
@@ -108,9 +113,9 @@ func weg_bei(jetzt: int) -> float:
 func tempo_bei(jetzt: int) -> float:
 	var t := clampf(float(jetzt - start_ms), 0.0, dauer_ms)
 	var v := 0.0
-	if _k_ms >= 0.0 and t >= _k_ms:
+	if _k_ms >= 0.0:
 		var dk := maxf(dauer_ms - _k_ms, 1.0)
-		var u := (t - _k_ms) / dk
+		var u := maxf(t - _k_ms, 0.0) / dk
 		v = ((6.0 * u * u - 6.0 * u) * _k_s + (3.0 * u * u - 4.0 * u + 1.0) * dk * _k_v + (-6.0 * u * u + 6.0 * u) * laenge) / dk
 	elif t < _ta: v = _vmax * t / _ta
 	elif t <= dauer_ms - _td: v = _vmax
@@ -172,7 +177,7 @@ func kuerze(jetzt: int) -> void:
 	var i := _stueck_bei(s)
 	var neu_n := i + 2
 	if neu_n >= kacheln.size(): return
-	var t := float(jetzt - start_ms)
+	var t := maxf(float(jetzt - start_ms), 0.0)      # auch vor dem Losgehen
 	kacheln.resize(neu_n)
 	# Stücke bis i bleiben, das letzte wird die Gerade von der Kantenmitte zur Mitte der neuen letzten Kachel
 	_stuecke.resize(i + 1)
@@ -193,7 +198,7 @@ func kuerze_hier(jetzt: int) -> void:
 	var v := tempo_bei(jetzt) / ms_je_kachel
 	var i := _stueck_bei(s)
 	if i + 1 >= kacheln.size(): return
-	var t := float(jetzt - start_ms)
+	var t := maxf(float(jetzt - start_ms), 0.0)      # auch vor dem Losgehen
 	var a: Vector2 = _stuecke[i][0]
 	kacheln.resize(i + 1)
 	_stuecke.resize(i)
@@ -204,6 +209,42 @@ func kuerze_hier(jetzt: int) -> void:
 	_k_s = s
 	_k_v = v
 	dauer_ms = t + (laenge - s) / maxf(_vmax, 0.0001) + _td * 0.5
+
+
+## denselben Weg zurück bis auf die Mitte der Kachel davor (vorn steckt einer fest), langsam: neuer Gang, der jetzt genau hier ist
+func zurueck(jetzt: int, ms_kachel: float) -> Gang:
+	var s := weg_bei(jetzt)
+	var i := _stueck_bei(s)
+	var ab := maxi(i - 1, 0)
+	var um: Array[Vector2i] = kacheln.slice(ab, mini(i + 2, kacheln.size()))
+	um.reverse()
+	var g := Gang.neu(um, 0, ms_kachel)
+	var st: Array = g._stuecke[um.find(kacheln[i])]
+	var ziel := clampf(float(st[4]) + float(st[3]) - (s - float(_stuecke[i][4])), 0.0, g.laenge)
+	var a := 0
+	var b := ceili(g.dauer_ms)
+	while b - a > 1:
+		var m := (a + b) / 2
+		if g.weg_bei(m) < ziel: a = m
+		else: b = m
+	g.start_ms = jetzt - a
+	return g
+
+
+## die Kachel, auf der dieser Gang endet, wenn er jetzt umkehrt (zurueck)
+func dahinter(jetzt: int) -> Vector2i: return kacheln[maxi(index_bei(jetzt) - 1, 0)]
+
+
+## von hier (Lage in Kachelmaß) gerade und zügig auf die Mitte der Kachel nach: bricht einen Gang ab, ohne dass jemand springt
+static func auf_mitte(hier: Vector2, nach: Vector2i, ab_ms: int, ms_kachel: float) -> Gang:
+	var g := Gang.new()
+	g.kacheln = [nach]
+	g.start_ms = ab_ms
+	g.ms_je_kachel = maxf(1.0, ms_kachel)
+	g._stueck(hier, (hier + Vector2(nach)) * 0.5, Vector2(nach))
+	var weich := float(Begleiter.werte()["abbruch_weich"])
+	g._zeiten(ANLAUF_MS * weich, BREMS_MS * weich)
+	return g
 
 
 ## nächste Kachel, die der Gang betreten wird (für andere belegt), oder (-999, -999)

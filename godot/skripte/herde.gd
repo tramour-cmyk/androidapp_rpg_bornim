@@ -234,7 +234,7 @@ func schritt(dt: float) -> void:
 					var rg: bool = aus or beachten_nicht or jetzt < s.ruhig_bis or jetzt < frieden_bis
 					var sg := am_schutz.is_empty() and dg <= sieht_weit(s) and not ahnt
 					if not rg and ((stark and not ahnt and dg <= 4 and am_schutz.is_empty()) or (not stark and s.temper() == "JAEGER" and sg)):
-						s.gang.kuerze(jetzt)
+						s.brich_ab(jetzt)
 				continue
 			s.naechst_ms = maxi(s.naechst_ms, jetzt)
 		if jetzt < s.naechst_ms: continue
@@ -444,7 +444,7 @@ func _zuegle(s: Streuner, dt: float) -> void:
 	var gleich := INF
 	var ms := int(dt * 1000.0)
 	var jetzt_da := s.lage_in(jetzt, 0)
-	var stufen := [s.lage_in(jetzt, ms), s.lage_in(jetzt, int(w["zuegle_ms"]))]
+	var stufen := [s.lage_in(jetzt, ceili(ms * float(w["zuegle_kriechen"]))), s.lage_in(jetzt, int(w["zuegle_ms"]))]
 	var d0 := Begleiter.achse(s.gedreht)
 	for o in _leiber:
 		if not o.wer is Begleiter or not o.wer.wach or o.mitte.distance_to(jetzt_da[0]) > float(w["blickweite"]) + float(k["vorn"]): continue
@@ -462,8 +462,18 @@ func _zuegle(s: Streuner, dt: float) -> void:
 		for b in s.gefolge:
 			if b.wach: soll = minf(soll, 1.0 - clampf(inverse_lerp(float(w["zuegle_weit"][0]), float(w["zuegle_weit"][1]), b.position.distance_to(s.position)), 0.0, 1.0))
 	s.fluss = move_toward(s.fluss, soll, float(w["zuegle_tempo"]) * dt)
-	if gleich < float(w["toleranz"]): s.fluss = 0.0
+	# geprüft mit dem Schritt, den er dabei wirklich macht: mit dem vollen hielt er schon, bevor der andere ihn spürte und wegrückte
+	s.stoss_ms = s.stoss_ms + ms if gleich < float(w["toleranz"]) else 0
+	if s.stoss_ms > 0: s.fluss = 0.0
 	if s.gang == null: return
+	# er hält schon so lange, und keiner kommt weg: er geht ein Stück zurück und dann woanders hin; steht hinter ihm der Held oder ein
+	# anderer, wartet er weiter
+	if s.stoss_ms >= int(w["warte_auf_ms"]) and s.gang.kacheln.size() >= 2 and frei(s.gang.dahinter(jetzt), s):
+		s.stoss_ms = 0
+		s.geh_zurueck(jetzt, _ms_kachel(s.gang.kacheln, 420) / float(w["zurueck_tempo"]))
+		s.verweilen_bis = s.gang.ende_ms() + Gang.verweile_ms(zufall)
+		s.plan_kehrt = true
+		return
 	var halt := roundi(ms * (1.0 - s.fluss))
 	s.gang.start_ms += halt
 	s.verweilen_bis += halt
@@ -501,14 +511,18 @@ func _streife(s: Streuner) -> void:
 		return
 	var w: Array[Vector2i] = s.plan.duplicate()
 	if w.is_empty():
-		w = Gang.streife(s.kachel, s.gedreht, s.heim, 3, _frei_fuer(s), zufall)
+		w = Gang.streife(s.kachel, s.gedreht + (PI if s.plan_kehrt else 0.0), s.heim, 3, _frei_fuer(s), zufall)
 		if not s.gefolge.is_empty() and w.size() >= 2 and _im_weg(s, w): return     # ein Rudel wartet, bis die eigenen aus dem Weg sind
 	elif not s.gefolge.is_empty():     # Einzelgänger gehen immer los, wie ohne Rudel in der Nähe
 		if jetzt < s.plan_ab: return
-		if _im_weg(s, w):     # es ging nicht: dieser Gang fällt aus, gleich sucht er sich einen anderen
-			s.plan.clear()
+		if _im_weg(s, w):     # sie sind noch nicht aus dem Weg: er bleibt eine Weile dabei (ein neuer Weg alle 0,7 s schickte sie hin und her)
+			if jetzt >= s.plan_seit + int(Begleiter.werte()["plan_geduld_ms"]):     # es ging nicht: gleich sucht er sich einen anderen, in der Gegenrichtung
+				s.plan.clear()
+				s.plan_kehrt = not s.plan_kehrt
+			else: s.plan_ab = jetzt
 			return
 	s.plan.clear()
+	s.plan_kehrt = false
 	w = Gang.bis_belegt(w, _frei_fuer(s), w.size())
 	if w.size() >= 2:
 		s.geh_gang(w, jetzt, _ms_kachel(w, 420))
@@ -577,6 +591,7 @@ func gaeste_neu() -> void:
 		if g != null and not l.da:
 			gaeste.erase(g)
 			_gast_von.erase(g)
+			l.dreh_frage = Callable()
 			_raeume(g)
 		elif g == null and l.da and Begleiter.an():
 			var art := String(l.daten["aussehen"]).trim_prefix("monster:")
@@ -595,6 +610,7 @@ func gaeste_neu() -> void:
 			g.blick = Gang.RICHTUNGEN[Gang.richtung_nr(g.gedreht)]
 			gaeste.append(g)
 			_gast_von[g] = l
+			l.dreh_frage = _dreh_frei.bind(g)
 			for i in zahl:
 				var b := Begleiter.neu(g, i, self)
 				b.wache_steht = true
@@ -602,13 +618,42 @@ func gaeste_neu() -> void:
 				add_child(b)
 			if not _spaeter_bauen(): _baue_alle()
 
-func _gast_lage() -> void:
+func _gast_lage(dt: float) -> void:
 	for g in gaeste:
 		var l: Leute = _gast_von[g]
 		g.position = l.position
+		if absf(angle_difference(g.gedreht, l.rotation.y)) > float(Begleiter.werte()["wache_dreht_ab"]): g.dreht_bis = jetzt + int(Begleiter.werte()["wache_ruhe_ms"])
 		g.gedreht = l.rotation.y
 		g.blick = Gang.RICHTUNGEN[Gang.richtung_nr(g.gedreht)]
+		# leute.gd dreht ihn erst nach der Herde: Seine Leibwache weicht der Lage, die er in diesem Bild noch einnimmt (stehen). Sonst war
+		# sie ein Bild zu spät, seine Nase schwenkt dabei 0,15 m (30.12., bis 0,03 m in ihm)
+		var hin: Vector3 = spiel.held.position - l.position
+		var soll := atan2(hin.x, hin.z) if l.zugewandt_bis == 0 and l.held_abstand() <= Leute.MONSTER_SIEHT else l.blick
+		g.gleich_yaw = Leute.drehe(g.gedreht, soll, Streuner.DREH * l.dreh_frei * dt)
 		if l.held_abstand() <= Leute.MONSTER_SIEHT: g.alarm_bis = jetzt + int(Begleiter.werte()["wach_takt_ms"])     # sie sehen mit ihm zum Helden
+
+## Grimmzahn dreht langsamer oder wartet, solange ihm einer seiner Leibwache im Weg steht (seine Nase schwenkt sonst mit 4,6 m/s, so
+## schnell geht keiner beiseite): 1 frei, 0 wartet. Durch ihn hindurch dreht er nie: Der Wolf geht heraus (begleiter.gd _geh_raus), so
+## lange folgt Grimmzahn dem Helden mit dem Kopf. leute.gd stehen fragt erst beim Drehen selbst: Vorher ist der Held in diesem Bild noch
+## nicht gegangen, und auch im Gespräch, wenn die Herde steht, gilt es. ist: sein Blick, yaw: nach dem nächsten Schritt
+func _dreh_frei(ist: float, yaw: float, dt: float, g: Streuner) -> float:
+	var w := Begleiter.werte()
+	var k := Begleiter.leib(g.art)
+	var m := Vector2(g.position.x, g.position.z)
+	var frei := 1.0
+	for b in g.gefolge:
+		if not b.wach:
+			b.im_weg_ms = 0
+			continue
+		var l: Array[float] = []
+		for y: float in [ist, yaw]:
+			var d := Begleiter.achse(y)
+			l.append(b.luft_zu(b.ort, b.gedreht, m - d * float(k["hinten"]), m + d * float(k["vorn"]), float(k["breit"])))
+		var f := clampf(l[1] / float(w["wache_brems"]), 0.0, 1.0) if l[1] < l[0] else 1.0
+		if f < float(w["wache_dreh_langsam"]): f = 0.0
+		b.im_weg_ms = b.im_weg_ms + int(dt * 1000.0) if f == 0.0 else 0
+		frei = minf(frei, f)
+	return frei
 
 func _exit_tree() -> void:
 	for g in gaeste: g.free()     # nie im Baum
@@ -671,7 +716,7 @@ func _leiber_neu(hp: Vector3) -> void:
 		var k := Begleiter.leib(s.art)
 		var o := _leib(s)
 		o.breit = float(k["breit"])
-		o.setze(Vector2(s.position.x, s.position.z), s.gedreht, float(k["vorn"]), float(k["hinten"]))
+		o.setze(Vector2(s.position.x, s.position.z), s.gleich_yaw if _gast_von.has(s) else s.gedreht, float(k["vorn"]), float(k["hinten"]))
 		for b in s.gefolge:
 			if b.wach: _leib_neu(b)
 	# Held und Leute stehen für die Vorausschau; dem Helden geht ein Begleiter nie von selbst nahe (kein Kampf durch ihn), er weicht
@@ -724,6 +769,11 @@ func _pfad(s: Streuner) -> void:
 	s.pfad.clear()
 	s.wendet = false
 	var p := Vector2(s.position.x, s.position.z)
+	if jetzt < s.dreht_bis:      # Grimmzahn folgt dem Helden mit dem Blick: seine Leibwache bleibt so lange aus dem ganzen Kreis, den er dabei streift
+		s.pfad.append(p)
+		s.pfad.append(p)
+		s.wendet = true
+		return
 	if s.gang == null and not s.plan.is_empty():
 		s.pfad.append(p)
 		for i in range(1, s.plan.size()): s.pfad.append((Vector2(s.plan[i]) + Vector2(0.5, 0.5)) * Karte.TS)
@@ -804,7 +854,7 @@ func _gefolge(dt: float, hp: Vector3) -> Streuner:
 		_leiber.clear()     # das letzte Rudel ist fort, seine Leiber gibt es nicht mehr (_zuegle)
 		return null
 	var w := Begleiter.werte()
-	_gast_lage()
+	_gast_lage(dt)
 	for s in rudel:
 		var p := Vector2(s.position.x, s.position.z)
 		if s.spur.is_empty() or s.spur[-1].distance_to(p) >= float(w["spur_schritt"]):
@@ -841,6 +891,7 @@ func _im_weg(s: Streuner, w: Array[Vector2i], merke := false) -> bool:
 		for b in o.gefolge:
 			if b.wach and b.position.distance_to(s.position) < Karte.TS * (w.size() + 2): nahe.append(b)
 	if nahe.is_empty(): return false
+	if s.plan.is_empty(): s.plan_seit = jetzt
 	s.plan = w.duplicate()
 	s.plan_ab = jetzt + int(Begleiter.werte()["vorlauf_ms"])
 	_pfad(s)

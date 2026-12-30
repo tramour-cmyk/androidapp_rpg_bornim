@@ -97,6 +97,7 @@ var tritt_dreht := false          # 2199: eine Wende auf der Stelle tritt bis zu
 var gang: Gang = null
 var fluss := 1.0                  # Anteil des Tempos im Gang (herde.gd _zuegle: vor einem Begleiter langsamer)
 var gewartet_ms := 0
+var stoss_ms := 0                  # so lange hält er schon unmittelbar vor einem Begleiter
 var gang_i := 0                   # Kachel des Gangs, auf der es gerade zählt
 var verweilen_bis := 0
 var geste_ab := 0
@@ -111,8 +112,13 @@ var gefolge: Array[Begleiter] = []
 var spur: Array[Vector2] = []     # wo er ging (m), für das Einreihen an Engstellen
 var pfad: Array[Vector2] = []     # wohin er noch geht (m), ab hier: die Begleiter bleiben aus diesem Weg
 var wendet := false               # dreht vor dem Losgehen erst auf der Stelle
+var dreht_bis := 0                # Stellvertreter eines Monsters der Geschichte: so lange gilt es nach einer Drehung noch als drehend
+var gleich_yaw := 0.0             # Stellvertreter: der Blick, den es am Ende dieses Bildes hat
 var plan: Array[Vector2i] = []    # Streifgang, der gleich beginnt: erst machen ihm seine Begleiter Platz
 var plan_ab := 0
+var rueck := false                # geht den Gang rückwärts, den Blick nach vorn: dort steckt einer fest
+var plan_kehrt := false           # der letzte fiel aus, weil sie im Weg blieben: jetzt in die Gegenrichtung
+var plan_seit := 0                # seit wann er für diesen Gang auf sie wartet
 var lauf_v := Vector2.ZERO        # m/s
 var lauf_yaw := 0.0               # Blick beim letzten Gehen: der Platz der Begleiter schwenkt nicht mit, wenn er sich im Stehen umsieht
 var sofort := false               # neben den Helden geholt (Testmenü): sein Rudel darf vor seinen Augen erscheinen
@@ -298,6 +304,22 @@ func _baue() -> void:
 	if String(karte.daten.get("art", "")) == "CAVE": Hoehlenlicht.figur_grenze(figur)
 	figur.set_process(true)
 	_flecken_baue()
+	_atme()
+
+## Der Grundsatz der Leute gilt auch hier (453.1: „jede lebende Figur atmet immer“, kampf/atem.gd wie Gebiet.atem_an): Goblins und Kobolde
+## haben keine eigene Ruhebewegung, im Stehen wirkten sie aus der Entfernung des Spiels wie eingefroren (29.12.). Je Figur eigener Takt,
+## nach dem Gehen tiefer
+const ATMET := ["goblin", "goblin_archer", "goblin_shaman", "kobold"]
+var atem: Node = null
+func _atme() -> void:
+	if not String(figur.fighter.monster["id"]) in ATMET: return
+	var sk := Gebiet.finde(figur, "Skeleton3D") as Skeleton3D
+	if sk == null or sk.find_bone("spine_03") < 0 or sk.find_bone("upperarm_l") < 0: return
+	atem = load("res://kampf/atem.gd").new()
+	atem.name = "Atem"
+	atem.eigen(hash(get_instance_id()))
+	sk.add_child(atem)
+	if sk.has_node("Faustgriff"): sk.move_child(sk.get_node("Faustgriff"), -1)
 
 # Kampfort-Ersatz fuer figur.gd ausserhalb des Kampfs: Groesse wie im Kampf, kein Zittern
 # 1007 (Tom 977): die Uhr blieb bei 0, figur._ruhebewegung wartete ewig, kein Monster der Karte zeigte im Stehen eine Ruhegeste.
@@ -335,12 +357,35 @@ func geh_gang(weg: Array[Vector2i], jetzt: int, ms_kachel: float) -> void:
 	var ab := jetzt + wende_ms(weg[1] - weg[0]) + (450 if sitzt else 0)
 	sitzt = false
 	gang = Gang.neu(weg, ab, ms_kachel)
+	rueck = false
 	fluss = 1.0
 	gewartet_ms = 0
 	gang_i = 0
 	von = kachel
 	bewegt_ms = ab
 	schritt_ms = int(ms_kachel)
+
+## vorn steckt einer fest: rückwärts auf die Kachel davor, ohne zu wenden
+func geh_zurueck(jetzt: int, ms_kachel: float) -> void:
+	gang = gang.zurueck(jetzt, ms_kachel)
+	gang_i = gang.index_bei(jetzt)
+	rueck = not rueck
+	fluss = 0.0
+
+## der Gang endet: vorwärts weich auf der nächsten Kachel, rückwärts gleich auf der Mitte der eigenen (der Held ist da, er muss herum)
+func brich_ab(jetzt: int) -> void:
+	if gang == null: return
+	if not rueck:
+		gang.kuerze(jetzt)
+		return
+	if gang.kacheln.size() < 2: return      # schon dabei
+	var hier := gang.lage(jetzt)
+	var hin := Vector2(kachel) - hier
+	rueck = hin.length() > 0.01 and hin.dot(Vector2(sin(gedreht), cos(gedreht))) < 0.0
+	gang = Gang.auf_mitte(hier, kachel, jetzt, schritt_ms)
+	gang_i = 0
+	fluss = 1.0
+	blick = Gang.RICHTUNGEN[Gang.richtung_nr(gedreht)]
 
 ## 744: die Kachel nachziehen, auf der es im Gang zählt; ist die übernächste belegt (frei: Callable), endet es auf dieser.
 ## Am Ende steht es auf der letzten Kachel, Blick in Richtung des letzten Schritts.
@@ -355,7 +400,7 @@ func gang_takt(jetzt: int, frei: Callable) -> void:
 			gang.kuerze_hier(jetzt)
 	if not gang.laeuft(jetzt):
 		var n := gang.kacheln.size()
-		if n >= 2: blick = gang.kacheln[n - 1] - gang.kacheln[n - 2]
+		if n >= 2: blick = (gang.kacheln[n - 1] - gang.kacheln[n - 2]) * (-1 if rueck else 1)
 		kachel = gang.kacheln[n - 1]
 		von = kachel
 		bewegt_ms = jetzt - schritt_ms - 1
@@ -377,7 +422,7 @@ func auf(jetzt: int) -> void:
 	plan.clear()
 	verweilen_bis = 0
 	sitzt = false
-	if gang != null: gang.kuerze(jetzt)
+	brich_ab(jetzt)
 
 func _grund() -> String:
 	return "Hocke" if sitzt and figur and figur.anim and figur.anim.has_animation("Hocke") else "Stehen"
@@ -452,7 +497,7 @@ func lage_in(jetzt: int, ms: int) -> Array:
 	var t := jetzt + ms
 	if gang != null:
 		var p := gang.lage(t)
-		return [(p + Vector2(0.5, 0.5)) * Karte.TS, Leute.drehe(gedreht, gang.blick_bei(maxi(t, gang.start_ms)), DREH_GANG * ms / 1000.0)]
+		return [(p + Vector2(0.5, 0.5)) * Karte.TS, Leute.drehe(gedreht, gang.blick_bei(maxi(t, gang.start_ms)) + (PI if rueck else 0.0), DREH_GANG * ms / 1000.0)]
 	var q := karte.kachel_pos(von).lerp(karte.kachel_pos(kachel), clampf(float(t - bewegt_ms) / maxf(1.0, float(schritt_ms)), 0.0, 1.0))
 	return [Vector2(q.x, q.z), Leute.drehe(gedreht, atan2(float(blick.x), float(blick.y)), (DREH_JAGD if jagt else DREH) * ms / 1000.0)]
 
@@ -501,7 +546,7 @@ func _zeichne_gang(jetzt: int, dt: float) -> void:
 	var p := gang.lage(jetzt)
 	position = Vector3((p.x + 0.5) * Karte.TS, 0.0, (p.y + 0.5) * Karte.TS)
 	var vor := jetzt < gang.start_ms
-	var ziel := gang.blick_bei(gang.start_ms if vor else jetzt)
+	var ziel := gang.blick_bei(gang.start_ms if vor else jetzt) + (PI if rueck else 0.0)
 	var rest := absf(angle_difference(gedreht, ziel))
 	var mittel: bool = figur != null and figur.anim != null and figur.weg.has("Gehen")
 	if vor and mittel:     # 2199: vor dem Losgehen nur mit Tritten (wie stehen)
@@ -511,6 +556,7 @@ func _zeichne_gang(jetzt: int, dt: float) -> void:
 	rotation.y = gedreht
 	ausruf.visible = jetzt < alarm_bis
 	if figur == null or figur.anim == null: return
+	if atem != null and not vor: atem.anstrengen(1.0)
 	if vor:
 		if tritt_dreht and figur.weg.has("Gehen"):
 			if figur.anim.current_animation != "Gehen": figur._play("Gehen", 0.2)
@@ -523,4 +569,4 @@ func _zeichne_gang(jetzt: int, dt: float) -> void:
 	if figur.weg.has("Gehen"):
 		var mps: float = figur._mps("Gehen")
 		var v := gang.tempo_bei(jetzt) * fluss * Karte.TS / (gang.ms_je_kachel / 1000.0)
-		if mps > 0.05: figur.anim.speed_scale = clampf(v / mps, 0.15, 2.5)
+		if mps > 0.05: figur.anim.speed_scale = clampf(v / mps, 0.15, 2.5) * (-1.0 if rueck else 1.0)
