@@ -3054,7 +3054,7 @@ Gelesen in: `regeln/brs_held.gd`
 
 ### welt.spaehen
 
-Herkunft: K1-050 (DESIGN-BRS.md 7 'Spaehen durch Verweilen'): im Wald und in Hoehlen schaut sich der Held beim Stehenbleiben nach warte_max_s (Spaehen 1) bis warte_min_s (Spaehen 100, linear ueber warte_spanne) im Radius basis_radius + floor((Spaehen + Wahrnehmung) / teiler) und Kegel +-blick_grad (160 Grad) um (Kopfschwenk +-kopf_grad je kopf_schritt_s); danach alle wieder_s. Funde: offene Kraeuter < kraut_von (50 %), verborgene Kraeuter kraut_von..kraut_bis-1 (13 % aller / 26 % der leeren f-Kacheln), dunkle Wandfackeln, Lauerer; je Fund uebung, Marke marke_s, Raschelklang raschel_pegel/raschel_tempo.
+Herkunft: K1-050 (DESIGN-BRS.md 7 'Spaehen durch Verweilen'): im Wald und in Hoehlen schaut sich der Held beim Stehenbleiben nach warte_max_s (Spaehen 1) bis warte_min_s (Spaehen 100, linear ueber warte_spanne) im Radius basis_radius + floor((Spaehen + Wahrnehmung) / teiler) und Kegel +-blick_grad (160 Grad) um (Kopfschwenk +-kopf_grad je kopf_schritt_s); danach alle wieder_s. Funde: offene Kraeuter < kraut_von (50 %), verborgene Kraeuter kraut_von..kraut_bis-1 (Chef 30.12., 23:45 „ich finde nie irgendwo irgendwas“, 23:50 „Ja, das Spähen so erweitern“: 25 % aller f-Kacheln, im Mittel gut fuenf statt knapp drei je Wald und Tag), dunkle Wandfackeln, Lauerer; dazu ungeoeffnete Truhen und Gegner in Sicht bis Umkreis mal sicht_mal, Gegner mit Namen, ab Spaehen stufe_ab auch mit Stufe; je Fund uebung, Marke marke_s, Raschelklang raschel_pegel/raschel_tempo.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -3065,11 +3065,13 @@ Herkunft: K1-050 (DESIGN-BRS.md 7 'Spaehen durch Verweilen'): im Wald und in Hoe
 | `wieder_s` | 2 | – | – |
 | `basis_radius` | 3 | – | – |
 | `teiler` | 10 | – | – |
+| `sicht_mal` | 2 | – | – |
+| `stufe_ab` | 15 | – | – |
 | `blick_grad` | 80 | – | – |
 | `uebung` | 1 | – | Sim. |
 | `marke_s` | 3 | – | – |
 | `kraut_von` | 50 | – | – |
-| `kraut_bis` | 63 | – | – |
+| `kraut_bis` | 75 | – | – |
 | `kopf_grad` | 70 | – | – |
 | `kopf_schritt_s` | 0,85 | – | – |
 | `raschel_pegel` | 0,35 | – | – |
