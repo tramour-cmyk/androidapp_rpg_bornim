@@ -87,6 +87,102 @@ func _test_wand_schnitt_daten() -> void:
 	var stoffe: Dictionary = ws.get("stoffe", {})
 	_pruef(stoffe.has("feldstein") and stoffe.has("balken") and not stoffe.has("erde") and not stoffe.has("boden"),
 		"wand_schnitt.stoffe enthaelt genau feldstein+balken (%s)" % str(stoffe.keys()))
+	_pruef(float(ws.get("aktiv_ab_grad", 0.0)) > 10.1,
+		"aktiv_ab_grad (%.1f°) liegt ueber maximalem Angriffswinkel (> 10.1°)" % float(ws.get("aktiv_ab_grad", 0.0)))
+	_pruef(ws.has("kaempfer") and ws.has("flamme_aus") and int(ws.get("vorwaerm_frames", 0)) >= 1,
+		"wand_schnitt hat kaempfer, flamme_aus und vorwaerm_frames")
+	var wand_fl := 0
+	for o: String in ["eingang", "gang", "halle"]:
+		for f: Dictionary in hl.get("orte", {}).get(o, {}).get("flammen", []):
+			if bool(f.get("wand", false)):
+				wand_fl += 1
+	_pruef(wand_fl >= 4, "Wandfackel-Flammen in hoehlenlicht.json markiert (%d)" % wand_fl)
+	var src_hl := FileAccess.get_file_as_string("res://kampf/hoehlenlicht.gd")
+	_pruef(not src_hl.contains("wall_cut_r_in = 2.6") and not src_hl.contains("wall_cut_r_out = 4.8") and not src_hl.contains("wall_cut_ziel_ab = 0.8") and not src_hl.contains("aktiv_ab_grad\", 5.0") and not src_hl.contains("ziel_hoehe_m\", 1.0"),
+		"hoehlenlicht.gd enthaelt keine doppelten Vorgabewerte (2.6/4.8/0.8/5.0/1.0)")
+
+
+func _test_zweiter_kampf_k1() -> void:
+	if not FileAccess.file_exists("res://kampf/daten/kampfort-hoehle-gang.bin"):
+		return
+	for o: String in ["gang", "halle"]:
+		for lauf in [1, 2]:
+			var kf: Variant = KampfortS.new()
+			kf.ort = "hoehle"
+			kf.platz = o
+			kf.cam = Camera3D.new()
+			kf.add_child(kf.cam)
+			kf.d0 = 15.625
+			kf.eye = 7.286
+			root.add_child(kf)
+			kf._build_cave()
+			var sonne := DirectionalLight3D.new()
+			kf.add_child(sonne)
+			Hoehlenlicht.baue(kf, Environment.new(), sonne)
+			kf.dreh_jetzt = 180.0
+			kf._drehen_anwenden()
+			var dup_cnt := 0
+			for mi: MeshInstance3D in kf.forest.find_children("*", "MeshInstance3D", true, false):
+				if mi.mesh == null or mi.name == "Schattenwerfer":
+					continue
+				for i in mi.mesh.get_surface_count():
+					var sm := mi.get_active_material(i) as ShaderMaterial
+					if sm == null or sm.shader == null:
+						continue
+					if sm.shader.code.count("uniform float wall_cut_on") > 1:
+						dup_cnt += 1
+			_pruef(dup_cnt == 0, "K1 %s Lauf %d: kein doppeltes wall_cut_on (%d)" % [o, lauf, dup_cnt])
+			# Bei gang zusaetzlich Bildbefund (a) Wandfackel-Flamme und (b) Pfosten vor Kaempfer testen
+			if o == "gang" and lauf == 2:
+				var hl: Hoehlenlicht = kf.forest.get_node_or_null("Hoehlenlicht")
+				if hl != null:
+					kf.dreh_jetzt = 0.0
+					kf._drehen_anwenden()
+					var fl_an_0 := 0
+					for fe: Dictionary in hl._wand_flammen:
+						if is_instance_valid(fe["node"]) and (fe["node"] as Node3D).visible:
+							fl_an_0 += 1
+					var pf_an_0 := 0
+					for pe: Dictionary in hl._pfosten:
+						if is_instance_valid(pe["node"]) and (pe["node"] as Node3D).visible:
+							pf_an_0 += 1
+					_pruef(fl_an_0 == hl._wand_flammen.size() and pf_an_0 == hl._pfosten.size(),
+						"gang @ 0°: alle Wandfackel-Flammen (%d) und Pfosten (%d) sichtbar" % [fl_an_0, pf_an_0])
+					# Drehe auf 168° (wand_stueck [1.916,2.548,-4.742] liegt direkt zwischen Kamera und Arena!) -> Flamme weg, Licht bleibt!
+					var licht_vor := hl.get_children().filter(func(n: Node) -> bool: return n is Light3D and (n as Light3D).visible).size()
+					kf.dreh_jetzt = 168.0
+					hl.wand_schnitt(168.0, Vector3(3.0, 7.3, -15.3), Vector3.ZERO, [])
+					var fl_weg := 0
+					for fe: Dictionary in hl._wand_flammen:
+						if is_instance_valid(fe["node"]) and not (fe["node"] as Node3D).visible:
+							fl_weg += 1
+					var licht_nach := hl.get_children().filter(func(n: Node) -> bool: return n is Light3D and (n as Light3D).visible).size()
+					_pruef(fl_weg >= 1 and licht_vor == licht_nach,
+						"gang @ 168°: Wandfackel-Flamme ausgeblendet (%d/%d), Lichter unveraendert (%d/%d)" % [fl_weg, hl._wand_flammen.size(), licht_nach, licht_vor])
+					# Pfosten vor Kaempfer abseits der Mitte -> bei Kaempfer exakt hinter dem echten Pfosten muss der ganze Pfosten weg!
+					var pf_pe: Dictionary = hl._pfosten[0]
+					var pf_kn: Node3D = pf_pe["node"]
+					var pf_g: Vector3 = pf_kn.global_position
+					var pf_mid_y: float = pf_g.y + (float(pf_pe["dy0"]) + float(pf_pe["dy1"])) * 0.5
+					var test_cam := Vector3(pf_g.x - 5.0, pf_mid_y + 2.5, pf_g.z + 5.0)
+					var test_kf := Vector3(pf_g.x + 5.0, pf_mid_y - 2.5 - 1.0, pf_g.z - 5.0)
+					hl.wand_schnitt(120.0, test_cam, Vector3.ZERO, [test_kf])
+					var pf_weg := 0
+					for pe: Dictionary in hl._pfosten:
+						var kn: Node3D = pe["node"]
+						if is_instance_valid(kn) and not kn.visible:
+							pf_weg += 1
+					_pruef(pf_weg >= 1, "gang @ 120° mit Kaempfer hinter Pfosten: ganzer Pfosten weg (%d/%d)" % [pf_weg, hl._pfosten.size()])
+					# Zurueck auf 0°: Pfosten und Flammen wieder sichtbar
+					kf.dreh_jetzt = 0.0
+					hl.wand_schnitt(0.0, Vector3(0.0, 7.3, 15.6), Vector3.ZERO, [])
+					var pf_zur := 0
+					for pe: Dictionary in hl._pfosten:
+						if is_instance_valid(pe["node"]) and (pe["node"] as Node3D).visible:
+							pf_zur += 1
+					_pruef(pf_zur == hl._pfosten.size(), "gang zurueck @ 0°: Pfosten wieder sichtbar (%d/%d)" % [pf_zur, hl._pfosten.size()])
+			kf.free()
+			await process_frame
 
 
 func _test_wand_schnitt_3d() -> void:
@@ -227,23 +323,38 @@ func _test_f29_und_lager() -> void:
 
 		# C1: lebendes Ziel gob1, hero verdeckt -> _blick_waehlen & _fahrt_dreh_ziel (auch ohne _kulisse!) muessen ausweichen
 		kf._kulisse = null
+		kf._ausweich_ids = []
+		kf._ausweich_winkel = NAN
 		g1.hp = 10
 		var blick_leb: float = kf._blick_waehlen(["merc", "gob1"])
 		kf.fokus = ["merc", "gob1"]
 		kf.dreh_auto = blick_leb
 		var fahrt_leb: float = kf._fahrt_dreh_ziel(kf_cfg, 0.0)
-		_pruef(absf(blick_leb) >= 15.0, "F29 lebendes Ziel: _blick_waehlen=%.1f° (|w|>=15°)" % blick_leb)
-		_pruef(absf(fahrt_leb) >= 15.0, "F29 ohne Kulisse (lebend): _fahrt_dreh_ziel=%.1f° (|w|>=15°)" % fahrt_leb)
+		_pruef(absf(blick_leb) >= 15.0, "F33 lebendes Ziel: _blick_waehlen=%.1f° (|w|>=15°)" % blick_leb)
+		_pruef(absf(fahrt_leb) > 0.0 and not kf._blick_verdeckt(fahrt_leb, ["merc", "gob1"]),
+			"F33 ohne Kulisse (lebend): _fahrt_dreh_ziel=%.1f° (frei, minimal ausgewichen)" % fahrt_leb)
+		# K3 Stabilitaet: selbst wenn hero mitten in der Handlung wegrueckt, bleibt _fahrt_dreh_ziel auf dem gewaehlten Winkel bis Zielwechsel!
+		var orig_hero: Vector2 = kf.mars.arena_punkte["hero"]
+		kf.mars.arena_punkte["hero"] = Vector2(-5.0, 5.0)
+		var fahrt_hold: float = kf._fahrt_dreh_ziel(kf_cfg, 0.0)
+		kf.mars.arena_punkte["hero"] = orig_hero
+		_pruef(is_equal_approx(fahrt_hold, fahrt_leb),
+			"K3 Zielruhe: innerhalb derselben Handlung bleibt Winkel stabil (%.1f° -> %.1f°)" % [fahrt_leb, fahrt_hold])
 
 		# C2: Todesstoss auf gob1 (mars hat gob1.hp=0 bereits gerechnet!) -> gob1 darf nicht aus ziele fallen!
+		kf._ausweich_ids = []
+		kf._ausweich_winkel = NAN
 		g1.hp = 0
 		var blick_tot: float = kf._blick_waehlen(["merc", "gob1"])
 		kf.dreh_auto = blick_tot
 		var fahrt_tot: float = kf._fahrt_dreh_ziel(kf_cfg, 0.0)
-		_pruef(absf(blick_tot) >= 15.0, "F29 Todesstoss (hp=0): _blick_waehlen=%.1f° (|w|>=15°)" % blick_tot)
-		_pruef(absf(fahrt_tot) >= 15.0, "F29 ohne Kulisse (Todesstoss): _fahrt_dreh_ziel=%.1f° (|w|>=15°)" % fahrt_tot)
+		_pruef(absf(blick_tot) >= 15.0, "F33 Todesstoss (hp=0): _blick_waehlen=%.1f° (|w|>=15°)" % blick_tot)
+		_pruef(absf(fahrt_tot) > 0.0 and not kf._blick_verdeckt(fahrt_tot, ["merc", "gob1"]),
+			"F33 ohne Kulisse (Todesstoss): _fahrt_dreh_ziel=%.1f° (frei, minimal ausgewichen)" % fahrt_tot)
 
-		# C3: Lager Krogg bleibt trotz F29-Fix strikt in [-85°, +85°]
+		# C3: Lager Krogg bleibt trotz F33-Fix strikt in [-85°, +85°]
+		kf._ausweich_ids = []
+		kf._ausweich_winkel = NAN
 		kf.ort = "hoehle"
 		kf.platz = "lager"
 		kf._dreh_grenze_fuer = ""
@@ -256,6 +367,8 @@ func _test_f29_und_lager() -> void:
 			"Lager Krogg Grenze unveraendert: blick=%.2f° fahrt=%.2f° in [-85°, +85°]" % [blick_l, fahrt_l])
 
 		# C4: Ohne Verdeckung (hero weit daneben) bleibt der bisherige Fahrt-Winkel unveraendert!
+		kf._ausweich_ids = []
+		kf._ausweich_winkel = NAN
 		kf.ort = "wald"
 		kf.platz = "lichtung"
 		kf._dreh_grenze_fuer = ""
@@ -282,6 +395,7 @@ func _test_f29_und_lager() -> void:
 func _lauf() -> void:
 	_test_wand_schnitt_daten()
 	await _test_wand_schnitt_3d()
+	await _test_zweiter_kampf_k1()
 	await _test_f29_und_lager()
 	print("HOEHLEKAMERA %d Fehler" % fehler)
 	quit(1 if fehler > 0 else 0)

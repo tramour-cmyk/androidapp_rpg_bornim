@@ -3,13 +3,32 @@
  "_karte": "Die Höhle als Karte (kampf/hoehlenlicht.gd figur_grenze): lampen_grenze bremst helle Flächen von Held und Gegnern unter einer Lampe, damit Haut, Haar und Knochen nicht ausbrennen; kleiner = dunkler, dunkle Kleidung bleibt fast gleich, Raum und Fels ohne Grenze.",
  "karte": {"lampen_grenze": 1.4},
  "wand_schnitt": {
-  "_": "Gerasterter Ausschnitt (Bayer 4x4, ohne Schatten) nur fuer feldstein und balken zwischen Kamera und Kampffeld; erde/boden bleiben unberuehrt.",
+  "_": "Gerasterter Ausschnitt (Bayer 4x4, ohne Schatten) nur fuer feldstein und balken zwischen Kamera und Kampffeld bzw. vor jedem Kaempfer; Wandfackel-Flammen samt Schein blenden mit ihrer Wand aus; erde/boden bleiben unberuehrt.",
   "stoffe": {
    "feldstein": {"r_in": 2.6, "r_out": 4.8, "abstand_ziel_m": 0.8},
-   "balken": {"r_in": 1.6, "r_out": 2.8, "abstand_ziel_m": 0.6}
+   "balken": {"r_in": 1.6, "r_out": 2.8, "abstand_ziel_m": 0.25}
+  },
+  "kaempfer": {
+   "feldstein_r_in": 1.3,
+   "feldstein_r_out": 2.3,
+   "balken_r_in": 1.6,
+   "balken_r_out": 2.4,
+   "abstand_m": 0.15,
+   "pfosten_weg_r": 1.4,
+   "hoehe_m": 1.0,
+   "max_punkte": 12
+  },
+  "flamme_aus": {
+   "r_in": 2.6,
+   "r_out": 4.8,
+   "abstand_ziel_m": 0.8,
+   "kaempfer_r": 1.5,
+   "weich_ab": 0.0,
+   "aus_ab": 0.5
   },
   "ziel_hoehe_m": 1.0,
-  "aktiv_ab_grad": 5.0
+  "aktiv_ab_grad": 12.0,
+  "vorwaerm_frames": 2
  },
  "allgemein": {
   "schatten_bias": 0.06,
@@ -74,7 +93,8 @@
     {
      "pos": [8.693, 2.648, -1.444],
      "gross": 1.9,
-     "funken": false
+     "funken": false,
+     "wand": true
     },
     {
      "pos": [-0.82, 0.507, 2.5],
@@ -176,12 +196,14 @@
     {
      "pos": [7.787, 2.448, -0.938],
      "gross": 1.9,
-     "funken": false
+     "funken": false,
+     "wand": true
     },
     {
      "pos": [1.916, 2.548, -4.742],
      "gross": 1.9,
-     "funken": false
+     "funken": false,
+     "wand": true
     },
     {
      "pos": [-2.393, 1.255, 2.864],
@@ -280,7 +302,8 @@
     {
      "pos": [7.98, 2.848, -8.957],
      "gross": 1.9,
-     "funken": false
+     "funken": false,
+     "wand": true
     },
     {
      "pos": [1.6, 0.605, -3.6],
