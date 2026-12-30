@@ -892,6 +892,15 @@ jobs:
           else
             echo "RUESTUNGEN K1-029: ohne Schrank/Kaufmodelle nichts zu tun"
           fi
+      # K1-032 (Chef Daumen 454514413, 30.12.): angenommene Lederkappe im Kleiderschrank (M+W: LEATHER_CAP,
+      # 0 Neubau der Helden, 0 Kaufmodelle im Repo; RANGER_HOOD bleibt unveraendert).
+      - name: Lederkappe (K1-032 Schrank)
+        run: |
+          if [ -f godot/daten/schrank_M_RANGER_HOOD.bin ] && [ -f godot/daten/schrank_W_RANGER_HOOD.bin ] && [ -f godot/daten/held-klassen.json ]; then
+            python3 tools/blender348/v3/lederkappe_k1_032.py godot/daten godot/daten/held-klassen.json
+          else
+            echo "LEDERKAPPE K1-032: ohne Schrank/Kaufmodelle nichts zu tun"
+          fi
       - name: Kaufmodelle verschluesseln (348.12i)
         run: |
           K=$(openssl rand -hex 32)
@@ -1081,6 +1090,7 @@ jobs:
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/kleid_stufe2_431.gd 2>&1 | grep -E "^(FEHLER|KLEID2)|SCRIPT ERROR"   # 431h Stufe 2 fremde Rüstung sichtbar (Tom)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/umhang_1569.gd 2>&1 | grep -E "^(FEHLER|UMHANG1569)|SCRIPT ERROR"   # 1569 Umhang ohne Schrankteil zeigt das Teil der Tracht (Tom)
           set -o pipefail; timeout 180 ~/godot/godot --headless --path . -s res://tests/ruestungen_k1_029.gd 2>&1 | tee ruestungen_k1_029.log | grep -E "^(FEHLER|RUESTUNGEN_K1_029)|SCRIPT ERROR"; grep -q "^RUESTUNGEN_K1_029 0 Fehler" ruestungen_k1_029.log   # K1-029 4 Ruestungen im Schrank (M+W)
+          set -o pipefail; timeout 180 ~/godot/godot --headless --path . -s res://tests/lederkappe_k1_032.gd 2>&1 | tee lederkappe_k1_032.log | grep -E "^(FEHLER|LEDERKAPPE_K1_032)|SCRIPT ERROR"; grep -q "^LEDERKAPPE_K1_032 0 Fehler" lederkappe_k1_032.log   # K1-032 Lederkappe im Schrank (M+W)
           timeout 900 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/umhang_552.gd 2>&1 | tee umhang552.log | grep -E "FEHLER|UMHANG552|SCRIPT ERROR" | cut -c1-300; grep -q "^UMHANG552 0 Fehler" umhang552.log   # 552 Rücken-Umhang: Wachsoldat an zehn Körpern, die anderen Herkünfte am Menschen, der Zauberlehrling im Hieb auch an Elf und Elfe; Stehen, Gehen, Rennen, Hieb, mit Schild: kein Durchstich, schwingt (Bello)
           timeout 600 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/umhang_hieb_552.gd 2>&1 | tee umhanghieb552.log | grep -E "HIEB552|SCRIPT ERROR" | cut -c1-300; grep -q "^HIEB552 0 Fehler" umhanghieb552.log   # 552 Rücken-Umhang: im Hieb bleibt der Saum hinter der Schulter (Bello 28.12.)
           set -o pipefail; timeout 1200 ~/godot/godot --headless --path . -s res://tests/voelker_431.gd 2>&1 | grep -E "^(FALSCH|BEZUG|KNIE|VOELKER431)|SCRIPT ERROR" | cut -c1-220   # 431 Held auf dem Volkskörper: 80 Fälle Erschaffung (Bart, Haar, Haut), 10 Platte, Vorschau (Wiebke, Britta)

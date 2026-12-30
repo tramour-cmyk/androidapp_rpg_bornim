@@ -88,13 +88,13 @@
    "platz": "kopf",
    "stufe": 1,
    "preis": 5,
-   "netz": "Kappe",
+   "netz": "Lederkappe (Schrank LEATHER_CAP, K1-032)",
    "teil": [
-    "RANGER_HOOD"
+    "LEATHER_CAP"
    ],
    "material": "Leder",
    "zeichen": "Farbe",
-   "modell": "Eigenbau, fehlt (LISTE-NETZE.md)",
+   "modell": "Eigenbau (tools/blender348/v3/lederkappe_k1_032/, K1-032)",
    "bezug": [
     {
      "weg": "laden",

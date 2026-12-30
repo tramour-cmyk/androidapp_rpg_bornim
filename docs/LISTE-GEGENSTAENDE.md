@@ -49,7 +49,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 |---|---|---|---|---|---|---|---|
 | `hood` | Kapuze | kopf | 1 | 2 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
 | `circlet` | Stirnreif | kopf | 2 | 15 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
-| `leather_cap` | Lederkappe | kopf | 1 | 5 | Eigenbau, fehlt (LISTE-NETZE.md) | Laden Thessa; Beute | – |
+| `leather_cap` | Lederkappe | kopf | 1 | 5 | Eigenbau (tools/blender348/v3/lederkappe_k1_032/, K1-032) | Laden Thessa; Beute | – |
 | `helmet` | Helm | kopf | 2 | 15 | MakeHuman hats02 templar_knight_helmet (javherre, CC0; godot/figuren/QUELLE.txt), 2029 | Laden Thessa; Beute | – |
 | `great_helm` | Topfhelm | kopf | 4 | 40 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
 | `robe` | Robe | oberkoerper | 1 | 5 | unser Netz auf dem Kaufkörper (held3.py, kauf_kleid.py; 376.1) | Laden Thessa; Beute | – |
