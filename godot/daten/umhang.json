@@ -147,6 +147,7 @@
    "radius_mal": 2.8,
    "rock": 0.0,
    "becken_luft": 0.008,
+   "ferse": [0.8, 0.14],
    "schild_ebene": 0.8,
    "an_s": 0.3,
    "aus_s": 0.3

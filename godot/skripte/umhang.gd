@@ -336,7 +336,26 @@ class Fall extends SkeletonModifier3D:
 			var u := duck * (1.0 - float(sl.get("rock", 1.0)))
 			er.position_offset = (l[0] as Vector3).lerp(l[2], u)
 			er.rotation_offset = (l[1] as Quaternion).slerp(l[3], u)
+		_fersen(sp, float((sl.get("ferse", [0.0, 0.0]) as Array)[0]), float((sl.get("ferse", [0.0, 0.0]) as Array)[1]) * gs * duck)
 		if duck <= 0.0: _schild(sk, sk.find_bone("cape_m_02"), 0.0)
+
+	## Beim geduckten Schritt hebt sich die hintere Ferse bis an den Saum: dort weicht das Tuch einer Kugel aus. Nur geduckt; bei 0 ist
+	## sie weg, aufrecht schwingt das Tuch wie ohne sie. [lage]: Mitte auf dem Weg vom Knie (0) zum Fuß (1), [r]: Radius
+	func _fersen(sp: SpringBoneSimulator3D, lage: float, r: float) -> void:
+		for k: String in ["calf_l", "calf_r"]:
+			var c := sp.get_node_or_null("Ferse_" + k) as SpringBoneCollisionSphere3D
+			if r <= 0.0:
+				if c:
+					sp.remove_child(c)
+					c.queue_free()
+				continue
+			if c == null:
+				c = SpringBoneCollisionSphere3D.new()
+				c.name = "Ferse_" + k
+				c.bone_name = k
+				c.position_offset = sp.get_skeleton().get_bone_rest(sp.get_skeleton().find_bone(k.replace("calf", "foot"))).origin * lage
+				sp.add_child(c)
+			c.radius = r
 
 	## Wie grad, für das geduckte Schleichen: ohne das Ausblenden bei tiefer Beuge, eigener Anteil und eigene Obergrenze
 	static func grad_geduckt(lage: Basis, ruhe: Basis, w: Dictionary) -> float:
