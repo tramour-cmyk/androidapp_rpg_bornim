@@ -258,7 +258,7 @@ func aufstellen_am_ort() -> Dictionary:
 		if q != Vector2.INF and q.distance_to(f.p) > GLEICH:
 			aus[f.id] = q.distance_to(f.p)
 			f.p = q
-			mars.arena_punkte[f.id] = q
+			mars.punkte_setzen({f.id: q})
 	return aus
 
 
@@ -2160,6 +2160,9 @@ static func fuer(m: RefCounted) -> RefCounted:
 ## liest die Figuren neu (_sync) und stellt Blick und Punkt kurz um. Seit die Regeln ihre Punkte aus der Ebene nehmen (teil, loesen),
 ## darf das nicht in ihre Rechnung fallen: es läuft immer nur ein Aufruf von außen zur selben Zeit
 var _faden_schutz := Mutex.new()
+## gedachte Plätze einer Vorschau (treffer_lage, geh_probe; unter _faden_schutz): Kennung → Punkt, gilt in _sync vor mars.arena_punkte.
+## Das Bild liest mars.arena_punkte zugleich und darf sie nie sehen
+var _probe := {}
 var blick_sync := {}     # Blick je Figur beim letzten _sync (2188.4 Sichtung: stille Drehung melden)
 func _sync() -> void:
 	for f: Figur in figuren:
@@ -2171,7 +2174,7 @@ func _sync() -> void:
 		if not x.standing():
 			continue
 		var key := _modell_key(x)
-		var f := neu(x.id, x.side, key, Arena.punkt(mars, x), float(blicke.get(x.id, Arena.start_blick(mars, x))), bau)
+		var f := neu(x.id, x.side, key, _probe[x.id] if _probe.has(x.id) else Arena.punkt(mars, x), float(blicke.get(x.id, Arena.start_blick(mars, x))), bau)
 		if x.monster != null:
 			f.kit = Arena.kit_key(x)
 		if x.monster == null and key.ends_with(":longsword") and x.main_weapon() == null:
@@ -2190,9 +2193,16 @@ func _sync() -> void:
 func _zurueck() -> void:
 	_zuwenden()
 	_drehungen_melden()
+	mars.punkte_setzen(_punkte_figuren())
 	for f: Figur in figuren:
-		mars.arena_punkte[f.id] = f.p
 		blicke[f.id] = f.blick
+
+
+func _punkte_figuren() -> Dictionary:
+	var punkte := {}
+	for f: Figur in figuren:
+		punkte[f.id] = f.p
+	return punkte
 
 
 ## 2188.4 (C, Chef 06.12., Staffel a): ein Feld des Kerbensystems in Schritten der Ebene: [x] rückt [schritte] Schritte zu [ziel]
@@ -2216,10 +2226,13 @@ func _feld_in(x: RefCounted, ziel: RefCounted, schritte: int) -> Vector2:
 	heranruecken(f, t, schritte)
 	_zuwenden()
 	_drehungen_melden()
+	var andere := {}
 	for g: Figur in figuren:
 		blicke[g.id] = g.blick
-		if g != f and mars != null:
-			mars.arena_punkte[g.id] = g.p     # Gerda 16.12. (109): ein Gegner, der zum Drehen abgesetzt hat (_absetzen_zum_drehen)
+		if g != f:
+			andere[g.id] = g.p     # Gerda 16.12. (109): ein Gegner, der zum Drehen abgesetzt hat (_absetzen_zum_drehen)
+	if mars != null:
+		mars.punkte_setzen(andere)
 	_feld["ziel"] = f.p
 	_feld["blick_ziel"] = f.blick
 	return f.p
@@ -2732,15 +2745,11 @@ func _deckung_in(x: RefCounted, ziel: RefCounted) -> Dictionary:
 ## (7) Vorschau: [Punkte der Größe, Deckung] von [x] gegen [ziel], als stünde [x] auf [px] (INF: wo er steht); ohne Wirkung
 func treffer_lage(x: RefCounted, ziel: RefCounted, px := Vector2.INF) -> Array:
 	_faden_schutz.lock()
-	var alt: Variant = mars.arena_punkte.get(x.id, null)
 	if px != Vector2.INF:
-		mars.arena_punkte[x.id] = px
+		_probe = {x.id: px}
 	var erg := [_groesse_in(x, ziel), _deckung_in(x, ziel)]
 	if px != Vector2.INF:
-		if alt == null:
-			mars.arena_punkte.erase(x.id)
-		else:
-			mars.arena_punkte[x.id] = alt
+		_probe = {}
 		_sync()
 	_faden_schutz.unlock()
 	return erg
@@ -3130,8 +3139,8 @@ func sackgasse_von(x: RefCounted, p: Vector2) -> bool:
 
 ## (6) freies Gehen: [x] geht höchstens [schritte] Schritte auf dem Weg [pfad] (aus pfad(), erster Punkt sein Punkt), je Schritt
 ## schritt_m auf dem Weg, Blick in Gehrichtung (weg vom nächsten Feind rückwärts mit Blick zu ihm, R1), jeder Schritt geprüft (Formen,
-## Rand); gibt die gegangenen Schritte zurück
-func gehe(x: RefCounted, pfad: PackedVector2Array, schritte: int, zuwenden := true) -> int:
+## Rand); gibt die gegangenen Schritte zurück. [probe]: nur gedacht (geh_probe), die Punkte gehen nach _probe
+func gehe(x: RefCounted, pfad: PackedVector2Array, schritte: int, zuwenden := true, probe := false) -> int:
 	_faden_schutz.lock()
 	_sync()
 	var f := finde(x.id)
@@ -3164,8 +3173,11 @@ func gehe(x: RefCounted, pfad: PackedVector2Array, schritte: int, zuwenden := tr
 			_zurueck()
 		else:     # Chef 14.12., 15:49 („ich klicke dahin, dass dann meine Figur auch dahin läuft“): unterwegs drehen sich die Gegner
 			# noch nicht zu; ihre langen Körper schoben sich sonst nach jedem Feld in den geplanten Weg und hielten ihn an
+			if probe:
+				_probe = _punkte_figuren()
+			else:
+				mars.punkte_setzen(_punkte_figuren())
 			for g: Figur in figuren:
-				mars.arena_punkte[g.id] = g.p
 				blicke[g.id] = g.blick
 	_faden_schutz.unlock()
 	return n
@@ -3181,12 +3193,11 @@ func geh_probe(x: RefCounted, pfad: PackedVector2Array, felder: int, je: int) ->
 	var bl := blicke.duplicate()
 	var bs := blick_sync.duplicate()
 	var fa := fall
-	var ap: Dictionary = mars.arena_punkte.duplicate()
 	var gegangen := 0
 	var benutzt := 0
 	var ende := Vector2.INF
 	for i in felder:
-		var n := gehe(x, _kerbe_pfad_ab(pfad, gegangen), je, false)
+		var n := gehe(x, _kerbe_pfad_ab(pfad, gegangen), je, false, true)
 		gegangen += n
 		if n > 0:
 			benutzt += 1
@@ -3202,7 +3213,7 @@ func geh_probe(x: RefCounted, pfad: PackedVector2Array, felder: int, je: int) ->
 	_blicke_der_figuren(bl)
 	blick_sync = bs
 	fall = fa
-	mars.arena_punkte = ap
+	_probe = {}
 	_sync()
 	_faden_schutz.unlock()
 	return [ende, benutzt, gegangen]

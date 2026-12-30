@@ -279,10 +279,10 @@ func stelle(g: RefCounted, stufe: int, f: RefCounted = null) -> void:
 		for s: float in ([1.0] if grad == 0.0 else [1.0, -1.0]):
 			var p := pf + d.normalized().rotated(deg_to_rad(grad * s)) * r
 			if andere.all(func(x: RefCounted) -> bool: return _luecke_bei(p, g, Arena.punkt(m, x), x) > 0.0):
-				m.arena_punkte[g.id] = p
+				m.punkte_setzen({g.id: p})
 				return
 		grad += Arena.RUDEL_SUCHE_GRAD
-	m.arena_punkte[g.id] = pf + d.normalized() * r
+	m.punkte_setzen({g.id: pf + d.normalized() * r})
 
 
 ## Ein Stück Weg: [x] geht auf [ziel] zu, höchstens ein Feld, nie näher als nah; der neue Punkt (ohne ihn zu setzen). Nie in einen
@@ -317,7 +317,7 @@ func _stueck_ziel(x: RefCounted, ziel: RefCounted) -> Vector2:
 
 func _gehe(x: RefCounted, nach: Vector2) -> void:
 	spur.append({"art": "weg", "wer": x.id, "von": Arena.punkt(m, x), "nach": nach})
-	m.arena_punkte[x.id] = nach
+	m.punkte_setzen({x.id: nach})
 
 
 ## Teil eines Stücks: [x] geht bis [nach]; ein Rest unter der Rechengenauigkeit ist kein eigenes Wegstück
@@ -327,7 +327,7 @@ func _teil(x: RefCounted, nach: Vector2) -> void:
 	if Arena.punkt(m, x).distance_to(nach) > Arena.GLEICH:
 		_gehe(x, nach)
 	else:
-		m.arena_punkte[x.id] = nach
+		m.punkte_setzen({x.id: nach})
 
 
 ## 2152 Antwort an der Grenze (Sokrates 01.12., 03:45): Anteil (0 bis 1) des Stücks [von] → [nach] von [x], an dem die Lücke zu [o]
@@ -393,7 +393,7 @@ func _einrichten() -> void:
 	var ueb_leit: bool = leit != null and bool(leit.b.get("ueberfall", false))
 	var start := NAH if ueb_leit or m.opening == "AMBUSHED" else FERN
 	for f: RefCounted in m.all:     # 2152: jeder bekommt seinen Punkt (Stellplatz), die Gegner stehen danach in ihrer Stufe (stelle)
-		m.arena_punkte[f.id] = Arena.punkt(m, f)
+		m.punkte_setzen({f.id: Arena.punkt(m, f)})
 	for f in m.all:
 		if f.side == "PARTY":
 			f.gl = {"kerben": 0, "frei": 0, "bereit": 0, "haltung": "", "minus": 0, "gold_da": int(f.b.get("stufe", 1)) >= _i("gold_ab_stufe"),
@@ -425,7 +425,7 @@ func _gl_gegner(f: RefCounted) -> String:
 ## Ein Gegner, der im Kampf dazukommt (der abgespaltene Schleim, Mars._gegenwirkung): Punkt und Stand; er plant mit der nächsten Runde
 func aufnehmen(f: RefCounted) -> void:
 	if not m.arena_punkte.has(f.id):
-		m.arena_punkte[f.id] = Arena.punkt(m, f)
+		m.punkte_setzen({f.id: Arena.punkt(m, f)})
 	_gl_gegner(f)
 	var held: Variant = _held()     # 986 (2) wie alt: auch der Neue sagt im Bericht an (einfacher Schlag, bis er mit der Runde plant)
 	f.gl.plan = {"gross": false, "art": "schlag", "zeigt_gross": false, "ziel": held.id if held != null else ""}

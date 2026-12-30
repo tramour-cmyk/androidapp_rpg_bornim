@@ -515,7 +515,17 @@ var retargeted := {}
 ## 1589.2 (DESIGN-GEGNER.md 1–3, 6): die Arena wählt Ziel und Flucht (arena.gd); arena_an false: alte Wahl (Beleglauf alt gegen neu);
 ## gesetzte Punkte (Tests, ab Stufe 3 die Wege), das Ziel je Gegner aus seiner letzten Ansage (Trägheit), der Grund seiner Flucht
 var arena_an := true
-var arena_punkte := {}
+## Punkte: der Faden der Regeln schreibt, das Bild liest zugleich (wie all): nie an Ort und Stelle ändern, nur über punkte_setzen
+var arena_punkte := {}:
+	get:
+		_liste_schutz.lock()
+		var punkte := arena_punkte
+		_liste_schutz.unlock()
+		return punkte
+	set(neu):
+		_liste_schutz.lock()
+		arena_punkte = neu
+		_liste_schutz.unlock()
 var arena_ziel := {}
 var flucht_grund := {}
 ## 2188.2 (d): die Ebene (regeln/ebene.gd) rückt heran, schießt und flieht im Zug der Figur und schreibt arena_punkte; aus, solange
@@ -1030,10 +1040,11 @@ func by_id(id: String) -> Fighter:
 
 ## The standing figures in the order of turns, the one acting now first (72.10a.4).
 func queue() -> Array:
-	var n := order.size()
+	var folge := order
+	var n := folge.size()
 	var out := []
 	for i in n:
-		var f: Fighter = order[(turn + i) % n]
+		var f: Fighter = folge[(turn + i) % n]
 		if f.standing():
 			out.append(f.id)
 	return out
@@ -1680,10 +1691,11 @@ func _perform(f: Fighter, o: Array) -> void:
 			if _ebene_an():     # 2188.4 Teil 2: der Tausch tauscht die Punkte der Ebene; auf einen leeren Platz an dessen Startpunkt
 				var pf: Variant = arena_punkte.get(f.id, null)
 				if mit != null and pf != null and arena_punkte.has(mit.id):
-					arena_punkte[f.id] = arena_punkte[mit.id]
-					arena_punkte[mit.id] = pf
+					punkte_setzen({f.id: arena_punkte[mit.id], mit.id: pf})
 				else:
-					arena_punkte.erase(f.id)
+					var ohne := arena_punkte.duplicate()
+					ohne.erase(f.id)
+					arena_punkte = ohne
 				_ebene().tausch()     # 2.3 (Chef 09.12., 17:56): die Ebene liest die getauschten Punkte sofort
 			var aimed_anew := reaim()
 			_say(fmt(pick("MSG72_SWAPS"), lang, [f.name(lang)]), f.id)
@@ -2981,6 +2993,11 @@ func _eingebung(id: String) -> void:
 		_say(EINGEBUNG[id][lang], null, null, 0, null, false, false, "EINGEBUNG")
 
 
+## [neu]: Kennung → Punkt; der einzige Weg, Punkte zu ändern: die gelesenen bleiben, die neuen gelten ab sofort (tests/mars_faden.gd)
+func punkte_setzen(neu: Dictionary) -> void:
+	arena_punkte = arena_punkte.merged(neu, true)
+
+
 ## [g] kommt in den Kampf, am Zug gleich nach [nach]
 func _einreihen(g: Fighter, nach: Fighter) -> void:
 	all = all + [g]
@@ -3716,7 +3733,7 @@ func _gegenwirkung(f: Fighter, t: Fighter, typ) -> void:
 		g.nr = maxi(top, t.nr) + 1
 		_einreihen(g, t)
 		if _ebene_an() and not arena_punkte.has(g.id):     # 2188.4 Sichtung (ablesen_2188 SLUGS S5): sein Punkt steht ab jetzt fest
-			arena_punkte[g.id] = Arena.punkt(self, g)
+			punkte_setzen({g.id: Arena.punkt(self, g)})
 		_say(MSG870_GEGEN_SCHLEIM[lang], t.id, g.id)
 		if kerbe and gk != null:     # im Kerbenweg plant er mit der nächsten Runde (kerbe.gd aufnehmen)
 			gk.aufnehmen(g)
