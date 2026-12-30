@@ -220,6 +220,33 @@ func sieht_weit(s: Streuner) -> int:
 
 const FOLGT := 7     # Kacheln: weiter weg gibt er die Jagd auf
 
+## K1-090: lautes Geräusch (z. B. Truhe mit Kraft aufbrechen) weckt alle nicht-wandernden Gegner im Manhattan-Radius [radius],
+## sofern kein Schutzort schützt und sie nicht gerade ruhig/im Frieden sind. Gibt die alarmierten Streuner zurück.
+func laerm(ort: Vector2i, radius: int) -> Array:
+	var geweckt: Array = []
+	if aus or beachten_nicht or jetzt < frieden_bis or radius < 0: return geweckt
+	var h: Vector2i = spiel.held.kachel if spiel.held != null else ort
+	if not sicher(h).is_empty(): return geweckt
+	for s in liste:
+		if s.temper() == "WANDERER" or s.jagt or s.flieht: continue
+		if jetzt < s.ruhig_bis: continue
+		var dist := absi(s.kachel.x - ort.x) + absi(s.kachel.y - ort.y)
+		if dist > radius: continue
+		if not sicher(s.kachel).is_empty(): continue
+		if s.gang != null: s.brich_ab(jetzt)
+		s.jagt = true
+		s.heimweg = false
+		s.auf(jetzt)
+		s.blick = _richtung(ort - s.kachel)
+		s.alarm_bis = jetzt + 800
+		s.naechst_ms = jetzt + 500
+		geweckt.append(s)
+	if not geweckt.is_empty():
+		var nah := radius
+		for s in geweckt: nah = mini(nah, absi(s.kachel.x - ort.x) + absi(s.kachel.y - ort.y))
+		spiel.klang("effekt", ["alert", 0.8 * _gehoert(nah)])
+	return geweckt
+
 ## der Held ist den Monstern dieser Karte weit überlegen: sie meiden ihn
 func _stark() -> bool: return spiel.held_werte().stufe >= int(karte.daten.get("stufe", 1)) + 5
 

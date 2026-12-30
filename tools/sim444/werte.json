@@ -58719,7 +58719,10 @@
   "_punkte": "gerechnet mit 21 Punkten (Entscheidung 77), also den Herkuenften mit plus_variante",
   "startgold": 20,
   "start_heiltraenke": 2,
-  "_start": "alt: 15 bis 25 Gold, 1 bis 3 Heiltraenke je Klasse; hier Mittel",
+  "start_dietriche": {
+   "Herumtreiber": 2
+  },
+  "_start": "alt: 15 bis 25 Gold, 1 bis 3 Heiltraenke je Klasse; hier Mittel. K1-090 (Chef Daumen 454514405): Herumtreiber startet mit 2 Dietrichen, alle anderen mit 0",
   "verkauf_anteil": 0.5,
   "_verkauf": "alt: Haendler zahlt den halben Ladenpreis (Game.kt sellPrice)",
   "dorf_alle_kaempfe": 8,
@@ -59021,7 +59024,6 @@
    "Bergbau",
    "Illusion",
    "Beschwörung",
-   "Schlösser knacken",
    "Fallen entschärfen",
    "Tiere beruhigen",
    "Angeln",
@@ -59042,7 +59044,6 @@
   ],
   "_verborgen": "461c: Bergbau zeigt sich erst ab Kapitel 2; die übrigen nicht wählbaren stehen bei der Erschaffung matt da (984.1, Fund t278.38)",
   "ohne_wirkung": [
-   "Schlösser knacken",
    "Fallen entschärfen",
    "Illusion",
    "Beschwörung",
@@ -59054,7 +59055,7 @@
    "Schneidern",
    "Runenkunde"
   ],
-  "_ohne_wirkung": "Release-Plan Block C (Chef 28.12.2026, 15:29: grau und nicht wählbar, bis es wirkt, siehe „nicht_waehlbar“): was in Kapitel 1 nichts bewirkt und in der Erschaffung den Satz [954.1.spaeter] trägt; vorher im Code (erschaffung_brs.gd OHNE_WIRKUNG). Am Code belegt 24.12.: keine Stelle liest den Wert dieser Fertigkeiten, Illusion und Beschwörung haben keinen Zauber. Aus der alten Liste entfallen, weil sie wirken: Überreden (Probe bei Pim), Einschüchtern (Späher verjagen), Heilkunde (Verband), Spähen (Gegner lesen). Neu: Bergbau. 28.12.: Wurfwaffen entfallen, es gibt Wurfmesser (Chef 28.12., 15:46). Schleichen wirkt seit dem 28.12. (welt „schleichen“), das Hügelvolk seit dem 29.12. (voelker „neue_wuerfe_je_kampf“)"
+  "_ohne_wirkung": "Release-Plan Block C (Chef 28.12.2026, 15:29: grau und nicht wählbar, bis es wirkt, siehe „nicht_waehlbar“): was in Kapitel 1 nichts bewirkt und in der Erschaffung den Satz [954.1.spaeter] trägt; vorher im Code (erschaffung_brs.gd OHNE_WIRKUNG). Am Code belegt 24.12.: keine Stelle liest den Wert dieser Fertigkeiten, Illusion und Beschwörung haben keinen Zauber. Aus der alten Liste entfallen, weil sie wirken: Überreden (Probe bei Pim), Einschüchtern (Späher verjagen), Heilkunde (Verband), Spähen (Gegner lesen). Neu: Bergbau. 28.12.: Wurfwaffen entfallen, es gibt Wurfmesser (Chef 28.12., 15:46). Schleichen wirkt seit dem 28.12. (welt „schleichen“), das Hügelvolk seit dem 29.12. (voelker „neue_wuerfe_je_kampf“), Schlösser knacken seit K1-090 (welt „knacken“, 4 verschlossene Truhen ohne Fallen)"
  },
  "absichten": {
   "_quelle": "1049 (Sokrates 12.11.): was jede Art im MARS ansagt, als Tabelle statt Zweigen in mars.gd _pick_intent; je Eintrag [Absicht, Anzahl im Los, Bedingung]; gewuerfelt nur bei mehr als einer Absicht; Stand gleich dem Code vor 1049 (Test absicht_1049); Namen neuer Absichten von Homer (1057)",
@@ -59336,6 +59337,32 @@
    "urteil_s": 0.6
   },
   "_braten": "Abgenommen (Chef 28.12., 18:46: Braten willentlich; Ringtempo 29.12., Daumen 454514366; Regel DESIGN-BRS.md 8 Kochen, 966): Grundrezept Gebratenes Fleisch am Lagerfeuer (rast.gd braten). rang: Schwierigkeit des Rezepts als Rang (0 Anfaenger); liegt der Rang des Helden in Kochen darueber, kein Ring und Uebung mal ueben leicht_min. ring_ms: so lange schliesst sich der Ring bei Kochen 0, dazu ring_je_kochen je Punkt Kochen (Chef 29.12., 15:36: schnell ist schwieriger, der Ring zeigt das Koennen; 966 wie Knacken: die Fertigkeit macht ihn langsamer; 16:00: 1,5 s sind immer noch zu langsam, darum 1 s, bei Kochen 24, dem letzten Wert mit Ring, etwa 2 s statt der etwa 3 s aus 966); fenster_ms: so weit darf der Tipp daneben liegen (wie Gut im Kampf), dazu fenster_je_kochen je Punkt Kochen. Ein Ring brät alles rohe Fleisch; uebung einmal je Mahlzeit, nur wenn es gelingt; daneben verkohlen verlust Stueck, der Rest bleibt roh. leicht_s: so lange hockt er ohne Ring am Feuer; urteil_s: so lange steht der Ring nach dem Tippen",
+  "knacken": {
+   "fertigkeit": "Schlösser knacken",
+   "dietrich_id": "lockpick",
+   "ring_je_knacken": 15,
+   "fenster_je_knacken": 6,
+   "fenster_je_gewandtheit": 12,
+   "gewandtheit_ab": 3,
+   "leicht_uebung_faktor": 0.1,
+   "urteil_s": 0.6,
+   "kraft_laerm_felder": 7,
+   "stufen": {
+    "1": {
+     "ringe": 1,
+     "ring_ms": 2600,
+     "fenster_ms": 240,
+     "uebung": 1
+    },
+    "2": {
+     "ringe": 2,
+     "ring_ms": 2100,
+     "fenster_ms": 190,
+     "uebung": 2
+    }
+   }
+  },
+  "_knacken": "K1-090 (Chef Daumen 454514405, Bello 30.12., 15:10): Vier verschlossene Truhen ohne Fallen (forest_1 leicht = Stufe 1; deep_3, deep_4, cave_2 mittel = Stufe 2), beide ab Anfaenger (Rang 0) per Bratring knackbar. Skalierung analog braten: +15 ms Ringzeit und +6 ms Fenster je Punkt Schlösser knacken, +12 ms Fenster je Punkt Gewandtheit über 3. Unter dem Rang (Rang > Stufe - 1) oeffnet ohne Ring mit uebung x 0,1. Kraft-Aufbrechen klappt immer (0 Uebung, 0 Dietrich-Verbrauch) und weckt Gegner in herde.gd im Manhattan-Radius 7.",
   "ausdauer": {
    "sekunden": 6,
    "je_punkt": 0.5,
@@ -59412,6 +59439,25 @@
    "sicht_blende_ms": 400,
    "sicht_rudel_ms": 2000,
    "_liesmich": "A (Chef 29.12.: Tiere drehten einfach um, fuer den Spieler nicht nachvollziehbar), abgenommen am Film (Chef 29.12., Daumen 454514380): entkommt der Held, bleibt das Tier aufgeben_ms stehen, sieht ihm nach und gibt mit laut_pegel seinen Ruhelaut (leiser mit der Entfernung), dann geht es heim. Steht der Held an einem Schutzort, an dem ihn jemand abschirmt (Garrick, Morwen), folgt es hoechstens ans_feuer_ms bis rand_felder vor den Kreis, wird dort abgewehrt und haelt am_feuer_ms inne, waehrend die Fackel aus dem Feuer kommt. sicht_blende_ms (Bello 29.12.): so lange blendet ein Monster am Rand der Sicht ein und aus. sicht_rudel_ms (Bello 29.12.): hoechstens so lange nach dem letzten eigenen Blick bleibt eines zu sehen, weil ein anderes seines Rudels noch in Sicht ist"
+  },
+  "spaehen": {
+   "_quelle": "K1-050 (DESIGN-BRS.md 7 'Spaehen durch Verweilen'): im Wald und in Hoehlen schaut sich der Held beim Stehenbleiben nach warte_max_s (Spaehen 1) bis warte_min_s (Spaehen 100, linear ueber warte_spanne) im Radius basis_radius + floor((Spaehen + Wahrnehmung) / teiler) und Kegel +-blick_grad (160 Grad) um (Kopfschwenk +-kopf_grad je kopf_schritt_s); danach alle wieder_s. Funde: offene Kraeuter < kraut_von (50 %), verborgene Kraeuter kraut_von..kraut_bis-1 (13 % aller / 26 % der leeren f-Kacheln), dunkle Wandfackeln, Lauerer; je Fund uebung, Marke marke_s, Raschelklang raschel_pegel/raschel_tempo.",
+   "fertigkeit": "Spähen",
+   "warte_max_s": 3.0,
+   "warte_min_s": 1.0,
+   "warte_spanne": 99,
+   "wieder_s": 2.0,
+   "basis_radius": 3,
+   "teiler": 10,
+   "blick_grad": 80.0,
+   "uebung": 1.0,
+   "marke_s": 3.0,
+   "kraut_von": 50,
+   "kraut_bis": 63,
+   "kopf_grad": 70.0,
+   "kopf_schritt_s": 0.85,
+   "raschel_pegel": 0.35,
+   "raschel_tempo": 0.9
   },
   "wissen_verstand_ab": 6,
   "_wissen": "870d Vorentscheid Sokrates (11.11., 02:00): Schwaechen und Staerken der Gegner vorher sehen ab Verstand 6 (alt INT 12)",

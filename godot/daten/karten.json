@@ -1190,7 +1190,7 @@
       ],
       "leute": [{"id":"garrick","x":10,"y":9,"aussehen":"hunter","blick":"RIGHT","streifen":0}],
       "kisten": [
-        {"id":"forest_1","x":16,"y":4,"ding":"@gear:UNCOMMON","anzahl":1,"gold":0},
+        {"id":"forest_1","x":16,"y":4,"ding":"@gear:UNCOMMON","anzahl":1,"gold":0,"schloss":1},
         {"id":"forest_2","x":16,"y":15,"ding":"potion","anzahl":2,"gold":0},
         {"id":"forest_3","x":2,"y":24,"anzahl":1,"gold":40}
       ],
@@ -1575,8 +1575,8 @@
       "kisten": [
         {"id":"deep_1","x":37,"y":7,"ding":"@gear:RARE","anzahl":1,"gold":0},
         {"id":"deep_2","x":9,"y":32,"ding":"remedy","anzahl":2,"gold":0},
-        {"id":"deep_3","x":39,"y":31,"anzahl":1,"gold":120},
-        {"id":"deep_4","x":27,"y":4,"ding":"@gear:VERY_RARE","anzahl":1,"gold":0}
+        {"id":"deep_3","x":39,"y":31,"anzahl":1,"gold":120,"schloss":2},
+        {"id":"deep_4","x":27,"y":4,"ding":"@gear:VERY_RARE","anzahl":1,"gold":0,"schloss":2}
       ],
       "schilder": [
         {
@@ -1701,7 +1701,7 @@
       ],
       "kisten": [
         {"id":"cave_1","x":3,"y":8,"ding":"greater_potion","anzahl":2,"gold":0},
-        {"id":"cave_2","x":18,"y":8,"ding":"@gear:RARE","anzahl":1,"gold":0},
+        {"id":"cave_2","x":18,"y":8,"ding":"@gear:RARE","anzahl":1,"gold":0,"schloss":2},
         {"id":"cave_3","x":4,"y":14,"ding":"@class_weapon","anzahl":1,"gold":0}
       ],
       "schilder": [],

@@ -640,8 +640,8 @@
         "en": "**Weapons**: One-handed, Two-handed, Polearms, Blunt Weapons, Daggers, Brawling, Shield, Bow, Crossbow, Throwing. **Armor**: Light, Medium, Heavy Armor, Dodge. **Shadow**: Stealth, Scouting, Lockpicking, Disarming Traps. **Magic**: Battle Magic, Warding, Healing Magic, Illusion, Summoning (with necromancy). **Wilds**: Calming Beasts. **Society**: Persuasion, Intimidation, Haggling. **Gathering**: Foraging, Mining, Fishing, Hunting (butchering, tracking). **Craft**: Smithing (metal, repairs, lockpicks), Tailoring (tanning, sewing, repairs), Alchemy, Cooking, Runecraft (enchanting), Medicine."
       },
       {
-        "de": "Erst später auf deiner Reise wirken: Schlösser knacken, Fallen entschärfen, Illusion, Beschwörung, Tiere beruhigen, Bergbau, Angeln, Jagd, Schmieden, Schneidern, Runenkunde.",
-        "en": "These come into play only later on your journey: Lockpicking, Disarming Traps, Illusion, Summoning, Calming Beasts, Mining, Fishing, Hunting, Smithing, Tailoring, Runecraft."
+        "de": "Erst später auf deiner Reise wirken: Fallen entschärfen, Illusion, Beschwörung, Tiere beruhigen, Bergbau, Angeln, Jagd, Schmieden, Schneidern, Runenkunde.",
+        "en": "These come into play only later on your journey: Disarming Traps, Illusion, Summoning, Calming Beasts, Mining, Fishing, Hunting, Smithing, Tailoring, Runecraft."
       },
       {
         "de": "**Erst wenn du es tust,** wächst eine Fertigkeit. Auf deinem Heldenblatt stehen die Fertigkeiten in Gruppen: was du kannst, mit Rang und Wert, das Übrige matt darunter. Hier im Handbuch stehen alle.",
@@ -1015,5 +1015,52 @@
       ],
       "_quelle": "Dortmund 15.12.: Durchbruch im Kampfbericht (Chef 15.12., 20:18; 21:46 „95 ja. 96 ja. 97 ja.“: drei Fassungen im Wechsel), Quelle STORY-BRS-KAMPF.md [5a.bericht.durchbruch]; {0} wer durchbricht, {1} der stärkste Sperrer"
     }
+  },
+  "schloss": {
+    "knopf_knacken": {"de":"Knacken (Schlösser knacken)","en":"Pick (Lockpicking)"},
+    "knopf_aufbrechen": {"de":"Aufbrechen (Kraft)","en":"Force (Strength)"},
+    "verschlossen": {
+      "1": {
+        "de": "Verschlossen. Das Schloss ist alt und schlicht.",
+        "en": "Locked. The lock is old and plain."
+      },
+      "2": {
+        "de": "Verschlossen. Ein ordentliches Schloss, zwei Zuhaltungen.",
+        "en": "Locked. A decent lock, two tumblers."
+      },
+      "3": {"de":"Verschlossen. Schweres Eisen, gute Arbeit.","en":"Locked. Heavy iron, good work."}
+    },
+    "offen": [
+      {"de":"Ein Klicken, und der Deckel gibt nach.","en":"A click, and the lid gives way."},
+      {"de":"Die letzte Zuhaltung springt. Offen.","en":"The last tumbler jumps. Open."},
+      {"de":"Das Schloss seufzt und gibt auf.","en":"The lock sighs and gives up."}
+    ],
+    "gebrochen": [
+      {"de":"Knack. Der Dietrich ist hin.","en":"Snap. The pick is done for."},
+      {
+        "de": "Die Spitze bricht ab und bleibt im Schloss.",
+        "en": "The tip breaks off and stays in the lock."
+      },
+      {"de":"Billiges Eisen. Er bricht.","en":"Cheap iron. It snaps."}
+    ],
+    "kein": {
+      "de": "Ohne Dietrich kommst du hier nicht weiter.",
+      "en": "Without a lockpick you get no further here."
+    },
+    "leicht": {"de":"Ein Handgriff, und es ist offen.","en":"One twist, and it's open."},
+    "aufgebrochen": [
+      {
+        "de": "Du stemmst den Deckel auf. Holz splittert, laut.",
+        "en": "You force the lid. Wood splinters, loudly."
+      },
+      {
+        "de": "Ein Tritt, ein Krachen. Das hat jeder gehört.",
+        "en": "A kick, a crash. Everyone heard that."
+      },
+      {
+        "de": "Das Schloss reißt aus dem Holz. Irgendwo antwortet ein Knurren.",
+        "en": "The lock tears out of the wood. Somewhere, a growl answers."
+      }
+    ]
   }
 }
