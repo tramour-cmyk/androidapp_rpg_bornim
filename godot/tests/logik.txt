@@ -234,6 +234,7 @@ schild_zweitwaffe
 wurfmesser_bild
 reichweite_hand
 ebene_faden_2188
+mars_faden
 kerbe_arena_2152
 zurueck_raum
 vorschau_6
