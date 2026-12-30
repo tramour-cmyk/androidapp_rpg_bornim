@@ -141,6 +141,7 @@ ladebild_wechsel
 ladebild_fest
 bild_einmal
 bild_einmal_kampf
+ladebild_rand_test
 beenden_mit_stand
 kamin_501
 laden_4169
@@ -235,6 +236,7 @@ schild_zweitwaffe
 wurfmesser_bild
 reichweite_hand
 ebene_faden_2188
+mars_faden
 kerbe_arena_2152
 zurueck_raum
 vorschau_6
