@@ -8381,8 +8381,11 @@ func _speer_ausgleich_setzen(off_neu: Vector3) -> void:
 		_stopp["speer_off"] = off_neu
 
 
-func _speer_ausgleich_planen() -> void:
-	_stopp["speer_planned"] = true
+func _speer_ausgleich_planen(budget_us: int = 0) -> void:
+	var t_plan_us0: int = Time.get_ticks_usec()
+	if _stopp.has("speer_plan_st"):
+		_speer_tier_plan_schritt(_stopp["speer_plan_st"] as Dictionary, budget_us, t_plan_us0)
+		return
 	_stopp["speer_need_m"] = 0.0
 	_stopp["speer_dir"] = Vector3.ZERO
 	_stopp["speer_peak_t"] = 0.35
@@ -8390,10 +8393,15 @@ func _speer_ausgleich_planen() -> void:
 	var cfg: Dictionary = _speer_stich_cfg()
 	var z: Variant = _stopp.get("ziel", null)
 	if cfg.is_empty() or z == null or not is_instance_valid(z) or anim == null or not anim.has_animation(schlag_name):
+		_stopp["speer_planned"] = true
+		_stopp["speer_plan_ms"] = float(Time.get_ticks_usec() - t_plan_us0) / 1000.0
 		return
+	var tier_z: bool = _ist_tier_ziel(z)
 	var rumpf: Array = _speer_rumpf_kapseln_von(z, false)
-	var brust: Array = _speer_rumpf_kapseln_von(z, true)
+	var brust: Array = _speer_brust_aus_rumpf(z, rumpf, cfg) if tier_z else _speer_rumpf_kapseln_von(z, true)
 	if rumpf.is_empty() or brust.is_empty():
+		_stopp["speer_planned"] = true
+		_stopp["speer_plan_ms"] = float(Time.get_ticks_usec() - t_plan_us0) / 1000.0
 		return
 	var sum_b: Vector3 = Vector3.ZERO
 	for c: Array in brust:
@@ -8401,13 +8409,11 @@ func _speer_ausgleich_planen() -> void:
 	var brust_ctr: Vector3 = sum_b / float(brust.size())
 	var dir_xz: Vector3 = Vector3(brust_ctr.x - global_position.x, 0.0, brust_ctr.z - global_position.z)
 	if dir_xz.length() < 0.05:
+		_stopp["speer_planned"] = true
+		_stopp["speer_plan_ms"] = float(Time.get_ticks_usec() - t_plan_us0) / 1000.0
 		return
 	dir_xz = dir_xz.normalized()
-	var tier_z: bool = _ist_tier_ziel(z)
 	var soll_d: float = -float(cfg.get("eindring_soll_m", 0.14))
-	var tier_soll: float = float(cfg.get("tier_eindring_soll_m", 0.11))
-	var tier_min: float = float(cfg.get("tier_eindring_min_m", 0.05))
-	var tier_schr: int = int(cfg.get("tier_klinge_schritte", 20))
 	var schaft_frei: float = float(cfg.get("tier_schaft_frei_m", 0.06)) if tier_z else float(cfg.get("schaft_frei_m", 0.04))
 	var schaft_r: float = float(cfg.get("schaft_r_m", 0.015))
 	var max_aus: float = float(cfg.get("max_ausgleich_m", 1.0))
@@ -8415,15 +8421,23 @@ func _speer_ausgleich_planen() -> void:
 	var t0: float = anim.current_animation_position
 	var ende: float = anim.get_animation(schlag_name).length
 	var base_spd: float = float(tempo.get(schlag_name, 1.0))
+	var best_t: float = clampf(t0 + 0.35, t0, maxf(t0, minf(ende - 0.02, t0 + 0.75)))
+	var t_bis: float = maxf(t0, minf(ende - 0.02, t0 + 0.75))
+	if tier_z:
+		var st: Dictionary = _speer_tier_plan_init(z, rumpf, brust, dir_xz, sk, t0, t_bis, best_t, cfg, schaft_frei, schaft_r, max_aus, base_spd)
+		_stopp["speer_plan_st"] = st
+		_stopp["speer_dir"] = dir_xz
+		_stopp["speer_t0"] = t0
+		_stopp["speer_peak_t"] = best_t
+		_speer_tier_plan_schritt(st, budget_us, t_plan_us0)
+		return
 	var s_alt: Array = _schichten_sichern(sk) if sk else []
 	_in_schichten += 1
 	var best_tip_d: float = INF
-	var best_pen: float = -1.0
-	var best_t: float = t0
-	var t_bis: float = maxf(t0, minf(ende - 0.02, t0 + 0.75))
-	var steps: int = maxi(1, int(ceil((t_bis - t0) * 30.0)))
+	best_t = t0
 	# Reinen Clip ohne laufende Ueberblendung (0.08 s aus Idle) abtasten, sonst liefert seek() noch die Idle-Haltung
 	anim.play(schlag_name, 0.0, 0.0)
+	var steps: int = maxi(1, int(ceil((t_bis - t0) * 30.0)))
 	for i: int in steps + 1:
 		var ts: float = minf(t0 + float(i) / 30.0, t_bis)
 		anim.seek(ts, true, false)
@@ -8432,32 +8446,12 @@ func _speer_ausgleich_planen() -> void:
 		var pts: Array = _speer_punkte_live()
 		if pts.is_empty():
 			continue
-		if tier_z:
-			var d_sh0: float = _stopp_luecke([[pts[0], pts[1], schaft_r]], rumpf, 0)
-			var ein0: Array = _speer_klinge_eintritt(pts[1] as Vector3, pts[2] as Vector3, rumpf, tier_schr)
-			var pen0: float = float(ein0[0])
-			var tl0: float = float(ein0[3])
-			if d_sh0 >= schaft_frei:
-				if pen0 > best_pen or (best_pen < 0.0 and tl0 < best_tip_d):
-					best_pen = pen0
-					best_tip_d = tl0
-					best_t = ts
-		else:
-			var dt_eff: float = _speer_punkt_luecke(pts[2] as Vector3, brust)
-			if dt_eff < best_tip_d:
-				best_tip_d = dt_eff
-				best_t = ts
+		var dt_eff: float = _speer_punkt_luecke(pts[2] as Vector3, brust)
+		if dt_eff < best_tip_d:
+			best_tip_d = dt_eff
+			best_t = ts
 	var need: float = 0.0
-	if tier_z:
-		var plan_t: Dictionary = _speer_tier_planen(z, rumpf, brust, dir_xz, sk, t0, t_bis, best_t, cfg, schaft_frei, schaft_r, max_aus)
-		if bool(plan_t.get("ok", false)):
-			best_t = float(plan_t["t"])
-			need = clampf(float(plan_t["w"]), 0.0, max_aus)
-			best_tip_d = -float(plan_t["pen"])
-			_stopp["speer_aim_z_lok"] = plan_t["aim_z_lok"]
-		else:
-			_stopp.erase("speer_aim_z_lok")
-	elif best_tip_d > soll_d and best_tip_d < INF:
+	if best_tip_d > soll_d and best_tip_d < INF:
 		# Kleinstes w entlang dir_xz mit echter Live-SpeerNeigung suchen (nie unter est_w abbrechen, max +0.28 m gegen seitliches Ueberziehen)
 		var base_pos: Vector3 = position
 		var est_w: float = maxf(best_tip_d - soll_d, 0.0)
@@ -8490,19 +8484,296 @@ func _speer_ausgleich_planen() -> void:
 	if sk:
 		_schichten_zurueck(sk, s_alt)
 	_in_schichten -= 1
+	var plan_ms: float = float(Time.get_ticks_usec() - t_plan_us0) / 1000.0
+	_stopp["speer_planned"] = true
+	_stopp["speer_plan_ms"] = plan_ms
 	if OS.get_environment("MESS") != "":
-		print("SPEER_PLAN %s t0=%.3f best_t=%.3f best_tip_d=%+.3f need=%.3f" % [schlag_name, t0, best_t, best_tip_d, need])
+		print("SPEER_PLAN %s t0=%.3f best_t=%.3f best_tip_d=%+.3f need=%.3f (%.2f ms)" % [schlag_name, t0, best_t, best_tip_d, need, plan_ms])
 	_stopp["speer_dir"] = dir_xz
 	_stopp["speer_need_m"] = need
 	_stopp["speer_peak_t"] = best_t
 	_stopp["speer_t0"] = t0
 
 
-## Allgemeine freie Zielstrahl-Wahl für Tiere (ohne Tier-Sonderregeln): sucht unter den vorderen
-## Brust-/Halskapseln (tier_ziel_teile) und kleinen Höhen-/Seitenversätzen (waffen_stopp.json)
-## den Stoß mit minimalem Ausfall, sauberer Eindringtiefe (tier_eindring_min..max) und durchgehend
-## freiem Schaft (auch entlang der Annäherung tier_aim_probe_u).
-func _speer_tier_planen(z: Variant, rumpf: Array, brust: Array, dir_xz: Vector3, sk: Skeleton3D, t0: float, t_bis: float, sweep_t: float, cfg: Dictionary, schaft_frei: float, schaft_r: float, max_aus: float) -> Dictionary:
+## Filtert Brust-/Zielkapseln direkt aus bereits gelesenen Tier-Rumpfkapseln (vermeidet doppeltes z.koerper()).
+static func _speer_brust_aus_rumpf(z: Variant, rumpf: Array, cfg: Dictionary) -> Array:
+	if rumpf.is_empty():
+		return []
+	var tkeys: Array = cfg.get("tier_ziel_teile", []) as Array
+	var z_out: Array = []
+	for c: Array in rumpf:
+		var nm2: String = String(c[3]).to_lower() if c.size() > 3 else ""
+		for w2: Variant in tkeys:
+			if nm2.contains(String(w2)):
+				z_out.append(c)
+				break
+	return z_out if not z_out.is_empty() else rumpf
+
+
+## Packt Kapseln für schnelle, typisierte AABB- und analytische Segmenttests
+static func _speer_kapseln_packen(caps: Array) -> Dictionary:
+	var n: int = caps.size()
+	var c0s := PackedVector3Array(); c0s.resize(n)
+	var a_s := PackedVector3Array(); a_s.resize(n)
+	var mns := PackedVector3Array(); mns.resize(n)
+	var mxs := PackedVector3Array(); mxs.resize(n)
+	var rs := PackedFloat32Array(); rs.resize(n)
+	var r2s := PackedFloat32Array(); r2s.resize(n)
+	var aas := PackedFloat32Array(); aas.resize(n)
+	var nms := PackedStringArray(); nms.resize(n)
+	var g_min := Vector3(INF, INF, INF)
+	var g_max := Vector3(-INF, -INF, -INF)
+	for i: int in n:
+		var c: Array = caps[i] as Array
+		var c0: Vector3 = c[0] as Vector3
+		var c1: Vector3 = c[1] as Vector3
+		var r: float = float(c[2])
+		var a: Vector3 = c1 - c0
+		var mn := Vector3(minf(c0.x, c1.x) - r, minf(c0.y, c1.y) - r, minf(c0.z, c1.z) - r)
+		var mx := Vector3(maxf(c0.x, c1.x) + r, maxf(c0.y, c1.y) + r, maxf(c0.z, c1.z) + r)
+		c0s[i] = c0
+		a_s[i] = a
+		mns[i] = mn
+		mxs[i] = mx
+		rs[i] = r
+		r2s[i] = r * r
+		aas[i] = a.dot(a)
+		nms[i] = String(c[3]) if c.size() > 3 else ""
+		g_min = Vector3(minf(g_min.x, mn.x), minf(g_min.y, mn.y), minf(g_min.z, mn.z))
+		g_max = Vector3(maxf(g_max.x, mx.x), maxf(g_max.y, mx.y), maxf(g_max.z, mx.z))
+	return {"n": n, "c0": c0s, "a": a_s, "mn": mns, "mx": mxs, "r": rs, "r2": r2s, "aa": aas, "nm": nms, "min": g_min, "max": g_max}
+
+
+## Analytischer erster Eintritt der Klinge (bp -> tp) in gepackte Körperkapseln: [pen_len_m (-1 ohne Kontakt), hit_r, hit_name]
+static func _speer_klinge_eintritt_fast(bp: Vector3, tp: Vector3, pk: Dictionary) -> Array:
+	var s_min := Vector3(minf(bp.x, tp.x), minf(bp.y, tp.y), minf(bp.z, tp.z))
+	var s_max := Vector3(maxf(bp.x, tp.x), maxf(bp.y, tp.y), maxf(bp.z, tp.z))
+	var gm: Vector3 = pk["min"] as Vector3
+	var gx: Vector3 = pk["max"] as Vector3
+	if s_max.x < gm.x or s_min.x > gx.x or s_max.y < gm.y or s_min.y > gx.y or s_max.z < gm.z or s_min.z > gx.z:
+		return [-1.0, 0.0, ""]
+	var d: Vector3 = tp - bp
+	var dd: float = d.dot(d)
+	if dd < 1e-6:
+		return [-1.0, 0.0, ""]
+	var best_t: float = 2.0
+	var hit_i: int = -1
+	var n: int = int(pk["n"])
+	var c0s: PackedVector3Array = pk["c0"]
+	var a_s: PackedVector3Array = pk["a"]
+	var mns: PackedVector3Array = pk["mn"]
+	var mxs: PackedVector3Array = pk["mx"]
+	var r2s: PackedFloat32Array = pk["r2"]
+	var aas: PackedFloat32Array = pk["aa"]
+	for i: int in n:
+		var mn: Vector3 = mns[i]
+		var mx: Vector3 = mxs[i]
+		if s_max.x < mn.x or s_min.x > mx.x or s_max.y < mn.y or s_min.y > mx.y or s_max.z < mn.z or s_min.z > mx.z:
+			continue
+		var c0: Vector3 = c0s[i]
+		var a: Vector3 = a_s[i]
+		var r2: float = r2s[i]
+		var m0: Vector3 = bp - c0
+		var m0_sq: float = m0.dot(m0)
+		var cq0: float = m0_sq - r2
+		if cq0 <= 0.0:
+			var rs0: PackedFloat32Array = pk["r"]
+			var nms0: PackedStringArray = pk["nm"]
+			return [sqrt(dd), rs0[i], nms0[i]]
+		var m1: Vector3 = m0 - a
+		var cq1: float = m1.dot(m1) - r2
+		if cq1 <= 0.0:
+			var rs1: PackedFloat32Array = pk["r"]
+			var nms1: PackedStringArray = pk["nm"]
+			return [sqrt(dd), rs1[i], nms1[i]]
+		var md: float = m0.dot(d)
+		var aa: float = aas[i]
+		if aa > 1e-10:
+			var ma: float = m0.dot(a)
+			var qc: float = aa * m0_sq - ma * ma - r2 * aa
+			if ma >= 0.0 and ma <= aa and qc <= 0.0:
+				var rs2: PackedFloat32Array = pk["r"]
+				var nms2: PackedStringArray = pk["nm"]
+				return [sqrt(dd), rs2[i], nms2[i]]
+			var da: float = d.dot(a)
+			var qa: float = aa * dd - da * da
+			if qa > 1e-10:
+				var qb: float = aa * md - da * ma
+				var disc: float = qb * qb - qa * qc
+				if disc >= 0.0:
+					var tc: float = (-qb - sqrt(disc)) / qa
+					if tc >= 0.0 and tc < best_t and tc <= 1.0:
+						var s_p: float = ma + tc * da
+						if s_p >= 0.0 and s_p <= aa:
+							best_t = tc
+							hit_i = i
+		var disc0: float = md * md - dd * cq0
+		if disc0 >= 0.0:
+			var t0_s: float = (-md - sqrt(disc0)) / dd
+			if t0_s >= 0.0 and t0_s < best_t and t0_s <= 1.0:
+				best_t = t0_s
+				hit_i = i
+		var b1: float = m1.dot(d)
+		var disc1: float = b1 * b1 - dd * cq1
+		if disc1 >= 0.0:
+			var t1_s: float = (-b1 - sqrt(disc1)) / dd
+			if t1_s >= 0.0 and t1_s < best_t and t1_s <= 1.0:
+				best_t = t1_s
+				hit_i = i
+	if best_t > 1.0 or hit_i < 0:
+		return [-1.0, 0.0, ""]
+	var rs: PackedFloat32Array = pk["r"]
+	var nms: PackedStringArray = pk["nm"]
+	return [(1.0 - best_t) * sqrt(dd), rs[hit_i], nms[hit_i]]
+
+
+## Allokationsfreier Segment-Segment-Mindestabstand (quadriert), nach Ericson 5.1.9
+static func _speer_seg_seg_dist_sq(p1: Vector3, d1: Vector3, a: float, p2: Vector3, d2: Vector3, e: float) -> float:
+	var r: Vector3 = p1 - p2
+	var c: float = d1.dot(r)
+	var f: float = d2.dot(r)
+	var s: float = 0.0
+	var t: float = 0.0
+	if a <= 1e-10 and e <= 1e-10:
+		return r.dot(r)
+	if a <= 1e-10:
+		s = 0.0
+		t = clampf(f / e, 0.0, 1.0)
+	elif e <= 1e-10:
+		t = 0.0
+		s = clampf(-c / a, 0.0, 1.0)
+	else:
+		var b: float = d1.dot(d2)
+		var denom: float = a * e - b * b
+		if denom > 1e-10:
+			s = clampf((b * f - c * e) / denom, 0.0, 1.0)
+		else:
+			s = 0.0
+		t = (b * s + f) / e
+		if t < 0.0:
+			t = 0.0
+			s = clampf(-c / a, 0.0, 1.0)
+		elif t > 1.0:
+			t = 1.0
+			s = clampf((b - c) / a, 0.0, 1.0)
+	var diff: Vector3 = r + d1 * s - d2 * t
+	return diff.dot(diff)
+
+
+## Schnelle Lücke von Segment (p0 -> p1, Radius sr) gegen gepackte Kapseln mit AABB-Filter & optionalem Frühabbruch (< abort_lt).
+## track_max_d: bis zu diesem Abstand exakt messen (damit Score/Puffer oberhalb abort_lt nie zu INF gekappt werden).
+static func _speer_luecke_fast(p0: Vector3, p1: Vector3, sr: float, pk: Dictionary, abort_lt: float = -INF, track_max_d: float = 10.0) -> float:
+	var best: float = INF
+	var has_abort: bool = abort_lt > -INF
+	var lim: float = maxf(abort_lt, -0.5) if has_abort else INF
+	var thresh: float = maxf(abort_lt, track_max_d) if has_abort else track_max_d
+	var pad: float = sr + thresh
+	var s_min := Vector3(minf(p0.x, p1.x), minf(p0.y, p1.y), minf(p0.z, p1.z))
+	var s_max := Vector3(maxf(p0.x, p1.x), maxf(p0.y, p1.y), maxf(p0.z, p1.z))
+	if has_abort:
+		var gm: Vector3 = pk["min"] as Vector3
+		var gx: Vector3 = pk["max"] as Vector3
+		if s_max.x + pad < gm.x or s_min.x - pad > gx.x or s_max.y + pad < gm.y or s_min.y - pad > gx.y or s_max.z + pad < gm.z or s_min.z - pad > gx.z:
+			return INF
+	var d1: Vector3 = p1 - p0
+	var a1: float = d1.dot(d1)
+	var n: int = int(pk["n"])
+	var c0s: PackedVector3Array = pk["c0"]
+	var a_s: PackedVector3Array = pk["a"]
+	var mns: PackedVector3Array = pk["mn"]
+	var mxs: PackedVector3Array = pk["mx"]
+	var rs: PackedFloat32Array = pk["r"]
+	var aas: PackedFloat32Array = pk["aa"]
+	for i: int in n:
+		var cap_pad: float = sr + minf(best, thresh)
+		if cap_pad < 5.0:
+			var mn: Vector3 = mns[i]
+			var mx: Vector3 = mxs[i]
+			if s_max.x + cap_pad < mn.x or s_min.x - cap_pad > mx.x or s_max.y + cap_pad < mn.y or s_min.y - cap_pad > mx.y or s_max.z + cap_pad < mn.z or s_min.z - cap_pad > mx.z:
+				continue
+		var d2: float = _speer_seg_seg_dist_sq(p0, d1, a1, c0s[i], a_s[i], aas[i])
+		var gap: float = sqrt(d2) - sr - rs[i]
+		if gap < best:
+			best = gap
+			if has_abort and best < lim:
+				return best
+	return best
+
+
+## Synchronisiert Knochenposen in vorberechneter topologischer Reihenfolge und wendet nur Schichten vor SpeerNeigung/FesteFaust an
+func _speer_schichten_vor_faust(sk: Skeleton3D, topo: PackedInt32Array, parents: PackedInt32Array) -> void:
+	sk.clear_bones_global_pose_override()
+	var n_b: int = sk.get_bone_count()
+	var g_buf: Array[Transform3D] = []
+	g_buf.resize(n_b)
+	var tn: int = topo.size()
+	for ti: int in tn:
+		var b_i: int = topo[ti]
+		var xf := Transform3D(Basis(sk.get_bone_pose_rotation(b_i)).scaled(sk.get_bone_pose_scale(b_i)), sk.get_bone_pose_position(b_i))
+		var pa: int = parents[b_i]
+		if pa >= 0:
+			xf = g_buf[pa] * xf
+		g_buf[b_i] = xf
+		if not sk.get_bone_global_pose(b_i).is_equal_approx(xf):
+			sk.set_bone_global_pose(b_i, xf)
+	for c in sk.get_children():
+		if not (c is SkeletonModifier3D) or not c.active or c.influence <= 0.0:
+			continue
+		var cnm := String(c.name)
+		if cnm == "SpeerNeigung" or cnm == "FesteFaust" or cnm == "CapeDrape" or cnm == "CapeSpring" or cnm == "SchildFaust" or cnm == "SchildFesteFaust":
+			continue
+		if c.has_method("_process_modification_with_delta"):
+			c._process_modification_with_delta(0.0)
+		elif c.has_method("_process_modification"):
+			if c is Leute.KopfDreher:
+				var kd: Leute.KopfDreher = c as Leute.KopfDreher
+				var w_alt: float = kd.winkel
+				var v_alt: Vector3 = kd.vor
+				kd._process_modification()
+				kd.winkel = w_alt
+				kd.vor = v_alt
+			else:
+				c._process_modification()
+
+
+## Exakte Nachbildung von _SpeerNeigung._ziel_stoss_richtung() + FesteFaust (welche == "stab") auf gecachter Pose
+static func _speer_punkte_aus_pose(pose: Array, ziel_w: Vector3, w_shift: Vector3, sk_origin_base: Vector3, sk_basis: Basis, mi_basis: Basis, mod_basis_inv: Basis, stoss_fallback: Vector3, max_yaw: float, tier_min_deg: float, tier_max_deg: float, klinge_ab: float, stab_hoch: float, kh_griff: Vector3, kh_spitze: Vector3) -> Array:
+	var hb0_origin: Vector3 = pose[0] as Vector3
+	var hand_w: Vector3 = (pose[1] as Vector3) + w_shift
+	var dir_w: Vector3 = ziel_w - hand_w
+	var soll_loc: Vector3 = stoss_fallback
+	if dir_w.length() >= 0.05:
+		var loc: Vector3 = (mod_basis_inv * dir_w).normalized()
+		if loc.z > 0.05:
+			var yaw: float = clampf(atan2(loc.x, loc.z), -max_yaw, max_yaw)
+			var horiz: float = maxf(Vector2(loc.x, loc.z).length(), 0.001)
+			var abwaerts_deg: float = rad_to_deg(atan2(-loc.y, horiz))
+			var pitch_rad: float = deg_to_rad(clampf(90.0 + abwaerts_deg, tier_min_deg, tier_max_deg))
+			var h_len: float = sin(pitch_rad)
+			soll_loc = Vector3(sin(yaw) * h_len, cos(pitch_rad), cos(yaw) * h_len).normalized()
+	var soll_sk: Vector3 = (mi_basis * soll_loc).normalized()
+	var a0: Vector3 = pose[4] as Vector3
+	var ax: Vector3 = a0.cross(soll_sk)
+	var ax_len_sq: float = ax.length_squared()
+	var r_sk: Basis = Basis.IDENTITY if ax_len_sq < 1e-12 else Basis(ax / sqrt(ax_len_sq), atan2(sqrt(ax_len_sq), a0.dot(soll_sk)))
+	var t_orig_sk: Vector3 = hb0_origin + r_sk * (pose[3] as Vector3)
+	var a_new: Vector3 = (r_sk * a0).normalized()
+	var griff_alt_sk: Vector3 = (pose[2] as Vector3) + soll_sk * stab_hoch
+	t_orig_sk += a_new * a_new.dot(griff_alt_sk - t_orig_sk)
+	var v_g: Vector3 = r_sk * (pose[6] as Vector3)
+	var v_s: Vector3 = r_sk * (pose[7] as Vector3)
+	if a_new.dot(soll_sk) < 0.0:
+		var flip: Basis = r_sk * ((pose[5] as Basis) * Basis(Vector3.RIGHT, PI))
+		v_g = flip * kh_griff
+		v_s = flip * kh_spitze
+	var sk_orig_w: Vector3 = sk_origin_base + w_shift
+	var gp: Vector3 = sk_orig_w + sk_basis * (t_orig_sk + v_g)
+	var tp: Vector3 = sk_orig_w + sk_basis * (t_orig_sk + v_s)
+	return [gp, gp.lerp(tp, klinge_ab), tp]
+
+
+## Initialisiert die zeitlich gestückelte Tier-Zielstrahl-Planung (Pose-Cache + Cursor über w_try / aims / ts).
+func _speer_tier_plan_init(z: Variant, rumpf: Array, brust: Array, dir_xz: Vector3, sk: Skeleton3D, t0: float, t_bis: float, sweep_t: float, cfg: Dictionary, schaft_frei: float, schaft_r: float, max_aus: float, base_spd: float) -> Dictionary:
 	var tier_soll: float = float(cfg.get("tier_eindring_soll_m", 0.09))
 	var tier_min: float = float(cfg.get("tier_eindring_min_m", 0.04))
 	var tier_max: float = float(cfg.get("tier_eindring_max_m", 0.13))
@@ -8520,7 +8791,7 @@ func _speer_tier_planen(z: Variant, rumpf: Array, brust: Array, dir_xz: Vector3,
 	var probe_dt: float = maxf(float(cfg.get("tier_aim_probe_dt_s", 0.03)), 0.015)
 	var r_k: Dictionary = _stopp.get("regel", {}) as Dictionary
 	var t_ab_off: float = maxf(0.0, float(r_k.get("ab_s", -0.18)) - float(_stopp.get("uhr", 0.0)))
-	var t_ab: float = t0 + t_ab_off * float(tempo.get(schlag_name, 1.0))
+	var t_ab: float = t0 + t_ab_off * base_spd
 	var ziel_keys: Array = cfg.get("tier_ziel_teile", []) as Array
 	var meiden_keys: Array = cfg.get("tier_meiden_teile", []) as Array
 	var meiden_caps: Array = []
@@ -8530,8 +8801,11 @@ func _speer_tier_planen(z: Variant, rumpf: Array, brust: Array, dir_xz: Vector3,
 			if cmn.contains(String(mk0)):
 				meiden_caps.append(cm)
 				break
+	var pk_rumpf: Dictionary = _speer_kapseln_packen(rumpf)
+	var pk_meiden: Dictionary = _speer_kapseln_packen(meiden_caps) if not meiden_caps.is_empty() else {}
 	var base_pos: Vector3 = position
-	var z_inv: Transform3D = (z as Node3D).global_transform.affine_inverse()
+	var z_xf: Transform3D = (z as Node3D).global_transform
+	var z_inv: Transform3D = z_xf.affine_inverse()
 	var side_xz: Vector3 = dir_xz.cross(Vector3.UP).normalized()
 	var sorted_b: Array = brust.duplicate()
 	sorted_b.sort_custom(func(a: Array, b: Array) -> bool:
@@ -8558,126 +8832,397 @@ func _speer_tier_planen(z: Variant, rumpf: Array, brust: Array, dir_xz: Vector3,
 			ts_list.append(tc)
 	if ts_list.is_empty():
 		ts_list.append(clampf(sweep_t, t0, t_bis))
-	var best_sc := -INF
-	var best_w := INF
-	var best_ziel := false
-	var best_res := {"ok": false}
-	var w_try := 0.0
+	var aims: Array = []
+	for base_mp: Variant in aim_bases:
+		var mp: Vector3 = base_mp as Vector3
+		for dy_v: Variant in dys:
+			var dy: float = float(dy_v)
+			for dz_v: Variant in dzs:
+				var dz: float = float(dz_v)
+				var cw := Vector3(mp.x, maxf(min_y, mp.y + dy), mp.z) + side_xz * dz
+				aims.append([cw, z_inv * cw, dy, dz])
+	var tp_start: float = maxf(t_ab, t0 + probe_dt)
+	var max_ts: float = t0
+	for ts_v: Variant in ts_list:
+		max_ts = maxf(max_ts, float(ts_v))
+	var tp_list: PackedFloat32Array = PackedFloat32Array()
+	var tp_c: float = tp_start
+	while tp_c < max_ts - 0.005:
+		tp_list.append(tp_c)
+		tp_c += probe_dt
+	var ts_poses: Array = []
+	ts_poses.resize(ts_list.size())
+	var tp_poses: Array = []
+	tp_poses.resize(tp_list.size())
+	var fast_pose_ok := false
+	var sk_origin_base := Vector3.ZERO
+	var sk_basis := Basis.IDENTITY
+	var mi_basis := Basis.IDENTITY
+	var mod_basis_inv := Basis.IDENTITY
+	var stoss_fallback := Vector3.ZERO
+	var max_yaw := 0.0
+	var tier_min_deg := 66.0
+	var tier_max_deg := 140.0
+	var klinge_ab := _klinge_ab(_waffe_id())
+	var stab_hoch := 0.0
+	var ff_alt := Transform3D.IDENTITY
+	var ff_seite := "r"
+	var ff_welche := "stab"
+	var ff_max_mass := 0.0
+	var ff_w_skala := 1.0
+	var ih := -1
+	var kh_griff := Vector3.ZERO
+	var kh_spitze := Vector3.ZERO
+	var ff: SkeletonModifier3D = sk.get_node_or_null("FesteFaust") as SkeletonModifier3D if sk != null else null
+	var sp_mod: SkeletonModifier3D = sk.get_node_or_null("SpeerNeigung") as SkeletonModifier3D if sk != null else null
+	if sk != null and ff != null and sp_mod != null and String(ff.get("welche")) == "stab" and model != null:
+		ih = sk.find_bone("hand_" + String(ff.get("seite")))
+		var wn_ff: Node3D = ff.get("waffe") as Node3D
+		var at_ff: BoneAttachment3D = wn_ff.get_parent() as BoneAttachment3D if wn_ff != null and wn_ff.get_parent() is BoneAttachment3D else null
+		if ih >= 0 and int(ff.get("knochen")) == ih and at_ff != null and at_ff.bone_idx == ih:
+			var kh: Dictionary = klinge_halt(at_ff)
+			if not kh.is_empty():
+				fast_pose_ok = true
+				ff_seite = String(ff.get("seite"))
+				ff_welche = String(ff.get("welche"))
+				ff_alt = ff.get("alt") as Transform3D
+				stab_hoch = float(ff.get("stab_griff_hoch_m"))
+				ff_max_mass = float(ff.get("stab_max_mass"))
+				ff_w_skala = float(ff.get("waffe_skala"))
+				kh_griff = kh["griff"] as Vector3
+				kh_spitze = kh["spitze"] as Vector3
+				var sk_xf: Transform3D = sk.global_transform
+				var mod_xf: Transform3D = model.global_transform
+				sk_origin_base = sk_xf.origin
+				sk_basis = sk_xf.basis
+				mi_basis = (sk_xf.affine_inverse() * mod_xf).basis
+				mod_basis_inv = mod_xf.basis.orthonormalized().inverse()
+				var sg_rad: float = deg_to_rad(float(sp_mod.get("stoss_grad")))
+				stoss_fallback = Vector3(0.0, cos(sg_rad), sin(sg_rad))
+				max_yaw = deg_to_rad(float(sp_mod.get("max_yaw_grad")))
+				tier_min_deg = float(sp_mod.get("tier_stoss_min"))
+				tier_max_deg = float(sp_mod.get("tier_stoss_max"))
+	var topo := PackedInt32Array()
+	var parents := PackedInt32Array()
+	if sk != null:
+		var nb: int = sk.get_bone_count()
+		parents.resize(nb)
+		var q_b: Array = Array(sk.get_parentless_bones())
+		var qi: int = 0
+		while qi < q_b.size():
+			var bi: int = int(q_b[qi])
+			qi += 1
+			topo.append(bi)
+			parents[bi] = sk.get_bone_parent(bi)
+			for ch: int in sk.get_bone_children(bi):
+				q_b.append(ch)
+	return {
+		"sk": sk, "topo": topo, "parents": parents, "rumpf": rumpf, "pk_rumpf": pk_rumpf, "pk_meiden": pk_meiden, "has_meiden": not meiden_caps.is_empty(),
+		"dir_xz": dir_xz, "base_pos": base_pos, "base_spd": base_spd, "t0": t0, "sweep_t": sweep_t,
+		"tier_soll": tier_soll, "tier_min": tier_min, "tier_max": tier_max, "tier_schr": tier_schr,
+		"schaft_frei": schaft_frei, "schaft_r": schaft_r, "max_aus": max_aus, "w_step": w_step,
+		"sh_puf": sh_puf, "meiden_frei": meiden_frei, "kern_min": kern_min, "kern_max": kern_max,
+		"ziel_keys": ziel_keys, "meiden_keys": meiden_keys, "aims": aims, "ts_list": ts_list, "tp_list": tp_list,
+		"ts_poses": ts_poses, "tp_poses": tp_poses, "seeks": 0,
+		"fast_pose_ok": fast_pose_ok, "sk_origin_base": sk_origin_base, "sk_basis": sk_basis,
+		"mi_basis": mi_basis, "mod_basis_inv": mod_basis_inv, "stoss_fallback": stoss_fallback,
+		"max_yaw": max_yaw, "tier_min_deg": tier_min_deg, "tier_max_deg": tier_max_deg,
+		"klinge_ab": klinge_ab, "stab_hoch": stab_hoch, "ff_alt": ff_alt, "ff_seite": ff_seite,
+		"ff_welche": ff_welche, "ff_max_mass": ff_max_mass, "ff_w_skala": ff_w_skala,
+		"ih": ih, "kh_griff": kh_griff, "kh_spitze": kh_spitze,
+		"w_try": 0.0, "aim_i": 0, "best_sc": -INF, "best_w": INF, "best_ziel": false,
+		"best_res": {"ok": false}, "slices": 0, "total_us": 0,
+	}
+
+
+## Tastet einen einzelnen Animationszeitpunkt einmalig ab (ohne SpeerNeigung/FesteFaust) und speichert ihn im Array-Cache.
+func _speer_pose_cache_fuellen(sk: Skeleton3D, t_val: float, st: Dictionary) -> Array:
+	anim.seek(t_val, true, false)
+	_speer_schichten_vor_faust(sk, st["topo"] as PackedInt32Array, st["parents"] as PackedInt32Array)
+	var ih: int = int(st["ih"])
+	var hb_xf: Transform3D = sk.get_bone_global_pose(ih)
+	var t0_wf: Transform3D = Tragen.faust_waffe(sk, String(st["ff_seite"]), String(st["ff_welche"]))
+	var ff_max_mass: float = float(st["ff_max_mass"])
+	if ff_max_mass > 0.0:
+		var cur_s: float = t0_wf.basis.x.length()
+		if cur_s > ff_max_mass:
+			t0_wf.basis = t0_wf.basis.orthonormalized() * ff_max_mass
+	var ff_w_skala: float = float(st["ff_w_skala"])
+	if ff_w_skala != 1.0:
+		t0_wf.basis = t0_wf.basis.scaled(Vector3.ONE * ff_w_skala)
+	var a0: Vector3 = t0_wf.basis.y.normalized()
+	var ff_alt: Transform3D = st["ff_alt"] as Transform3D
+	var sk_ob: Vector3 = st["sk_origin_base"] as Vector3
+	var sk_b: Basis = st["sk_basis"] as Basis
+	st["seeks"] = int(st["seeks"]) + 1
+	return [hb_xf.origin, sk_ob + sk_b * hb_xf.origin, hb_xf * ff_alt.origin, t0_wf.origin - hb_xf.origin, a0, t0_wf.basis, t0_wf.basis * (st["kh_griff"] as Vector3), t0_wf.basis * (st["kh_spitze"] as Vector3)]
+
+
+## Führt einen Budget-Abschnitt der Tier-Planung aus (budget_us <= 0: bis zum Ende synchron).
+func _speer_tier_plan_schritt(st: Dictionary, budget_us: int, t_slice_us0: int) -> void:
+	st["slices"] = int(st["slices"]) + 1
+	var sk: Skeleton3D = st["sk"] as Skeleton3D
+	var rumpf: Array = st["rumpf"] as Array
+	var pk_rumpf: Dictionary = st["pk_rumpf"] as Dictionary
+	var pk_meiden: Dictionary = st["pk_meiden"] as Dictionary
+	var has_meiden: bool = bool(st["has_meiden"])
+	var dir_xz: Vector3 = st["dir_xz"] as Vector3
+	var base_pos: Vector3 = st["base_pos"] as Vector3
+	var base_spd: float = float(st["base_spd"])
+	var t0: float = float(st["t0"])
+	var tier_soll: float = float(st["tier_soll"])
+	var tier_min: float = float(st["tier_min"])
+	var tier_max: float = float(st["tier_max"])
+	var tier_schr: int = int(st["tier_schr"])
+	var schaft_frei: float = float(st["schaft_frei"])
+	var schaft_r: float = float(st["schaft_r"])
+	var max_aus: float = float(st["max_aus"])
+	var w_step: float = float(st["w_step"])
+	var sh_puf: float = float(st["sh_puf"])
+	var meiden_frei: float = float(st["meiden_frei"])
+	var kern_min: float = float(st["kern_min"])
+	var kern_max: float = float(st["kern_max"])
+	var ziel_keys: Array = st["ziel_keys"] as Array
+	var meiden_keys: Array = st["meiden_keys"] as Array
+	var aims: Array = st["aims"] as Array
+	var ts_list: Array = st["ts_list"] as Array
+	var tp_list: PackedFloat32Array = st["tp_list"]
+	var ts_poses: Array = st["ts_poses"] as Array
+	var tp_poses: Array = st["tp_poses"] as Array
+	var fast_pose_ok: bool = bool(st["fast_pose_ok"])
+	var sk_origin_base: Vector3 = st["sk_origin_base"] as Vector3
+	var sk_basis: Basis = st["sk_basis"] as Basis
+	var mi_basis: Basis = st["mi_basis"] as Basis
+	var mod_basis_inv: Basis = st["mod_basis_inv"] as Basis
+	var stoss_fallback: Vector3 = st["stoss_fallback"] as Vector3
+	var max_yaw: float = float(st["max_yaw"])
+	var tier_min_deg: float = float(st["tier_min_deg"])
+	var tier_max_deg: float = float(st["tier_max_deg"])
+	var klinge_ab: float = float(st["klinge_ab"])
+	var stab_hoch: float = float(st["stab_hoch"])
+	var kh_griff: Vector3 = st["kh_griff"] as Vector3
+	var kh_spitze: Vector3 = st["kh_spitze"] as Vector3
+	var max_meiden_b: float = 0.31 if has_meiden else 0.0
+	var w_try: float = float(st["w_try"])
+	var aim_i: int = int(st["aim_i"])
+	var best_sc: float = float(st["best_sc"])
+	var best_w: float = float(st["best_w"])
+	var best_ziel: bool = bool(st["best_ziel"])
+	var best_res: Dictionary = st["best_res"] as Dictionary
+	var t_restore: float = anim.current_animation_position if anim != null else t0
+	var s_alt: Array = []
+	var seek_started := false
 	var gut_gefunden := false
-	var t_plan_us := Time.get_ticks_usec()
+	var fertig := false
+	var aims_n: int = aims.size()
+	var ts_n: int = ts_list.size()
+	var tp_n: int = tp_list.size()
 	while w_try <= max_aus + 0.0001:
 		if best_ziel and w_try > best_w + w_step + 0.001:
+			fertig = true
 			break
-		for base_mp: Variant in aim_bases:
-			var mp: Vector3 = base_mp as Vector3
-			for dy_v: Variant in dys:
-				var dy: float = float(dy_v)
-				for dz_v: Variant in dzs:
-					var dz: float = float(dz_v)
-					var cw := Vector3(mp.x, maxf(min_y, mp.y + dy), mp.z) + side_xz * dz
-					var z_lok: Vector3 = z_inv * cw
+		var w_shift: Vector3 = dir_xz * w_try
+		var w_ub_base: float = 0.40 + max_meiden_b - 0.35 * w_try
+		if w_ub_base + 0.45 + 0.06 <= best_sc - 1e-5:
+			fertig = true
+			break
+		while aim_i < aims_n:
+			var aim_e: Array = aims[aim_i] as Array
+			var cw: Vector3 = aim_e[0] as Vector3
+			var z_lok: Vector3 = aim_e[1] as Vector3
+			var dy: float = float(aim_e[2])
+			var dz: float = float(aim_e[3])
+			var base_ub: float = w_ub_base - 0.20 * absf(dy) - 0.15 * absf(dz)
+			if base_ub + 0.45 + 0.06 > best_sc - 1e-5:
+				if not fast_pose_ok:
 					_stopp["speer_aim_z_lok"] = z_lok
-					for ts_v: Variant in ts_list:
-						var ts: float = float(ts_v)
-						position = base_pos + dir_xz * w_try
+				for ts_i: int in ts_n:
+					var ts: float = float(ts_list[ts_i])
+					var pts: Array
+					if fast_pose_ok:
+						var ps_ts: Variant = ts_poses[ts_i]
+						if ps_ts == null:
+							if not seek_started:
+								seek_started = true
+								s_alt = _schichten_sichern(sk) if sk else []
+								_in_schichten += 1
+								anim.play(schlag_name, 0.0, 0.0)
+							ps_ts = _speer_pose_cache_fuellen(sk, ts, st)
+							ts_poses[ts_i] = ps_ts
+						pts = _speer_punkte_aus_pose(ps_ts as Array, cw, w_shift, sk_origin_base, sk_basis, mi_basis, mod_basis_inv, stoss_fallback, max_yaw, tier_min_deg, tier_max_deg, klinge_ab, stab_hoch, kh_griff, kh_spitze)
+					else:
+						if not seek_started:
+							seek_started = true
+							s_alt = _schichten_sichern(sk) if sk else []
+							_in_schichten += 1
+							anim.play(schlag_name, 0.0, 0.0)
+						position = base_pos + w_shift
 						anim.seek(ts, true, false)
 						if sk:
 							_schichten_anwenden(sk)
-						var pts: Array = _speer_punkte_live()
-						if pts.size() != 3:
-							continue
-						var ein: Array = _speer_klinge_eintritt(pts[1] as Vector3, pts[2] as Vector3, rumpf, tier_schr)
-						var pen: float = float(ein[0])
-						if pen < tier_min:
-							continue
-						var d_sh_end: float = _stopp_luecke([[pts[0], pts[1], schaft_r]], rumpf, 0)
-						if pen <= tier_max and d_sh_end < schaft_frei:
-							continue
-						var hit_nm: String = String(ein[2])
-						var eff_pen := pen
-						var eff_sh := d_sh_end
-						var eff_pts: Array = pts
-						var min_sh_pfad := d_sh_end
-						var frueh_halt := false
-						var ansatz_frei := true
-						var tp_start: float = maxf(t_ab, t0 + probe_dt)
-						var tp: float = tp_start
-						var span: float = maxf(ts - t0, 0.05)
-						while tp < ts - 0.005:
-							var u: float = clampf((tp - t0) / span, 0.0, 1.0)
-							var ease_u: float = u * u * (3.0 - 2.0 * u)
-							position = base_pos + dir_xz * (w_try * ease_u)
+						pts = _speer_punkte_live()
+					if pts.size() != 3:
+						continue
+					var ein: Array = _speer_klinge_eintritt_fast(pts[1] as Vector3, pts[2] as Vector3, pk_rumpf) if fast_pose_ok else _speer_klinge_eintritt(pts[1] as Vector3, pts[2] as Vector3, rumpf, tier_schr)
+					var pen: float = float(ein[0])
+					if pen < tier_min:
+						continue
+					var track_sh: float = schaft_frei + maxf(sh_puf, 0.12) + 0.005
+					var d_sh_end: float = _speer_luecke_fast(pts[0] as Vector3, pts[1] as Vector3, schaft_r, pk_rumpf, schaft_frei if pen <= tier_max else -INF, track_sh)
+					if pen <= tier_max and d_sh_end < schaft_frei:
+						continue
+					var hit_nm: String = String(ein[2])
+					var eff_pen := pen
+					var eff_sh := d_sh_end
+					var eff_pts: Array = pts
+					var min_sh_pfad := d_sh_end
+					var frueh_halt := false
+					var ansatz_frei := true
+					var span: float = maxf(ts - t0, 0.05)
+					for tp_i: int in tp_n:
+						var tp: float = tp_list[tp_i]
+						if tp >= ts - 0.005:
+							break
+						var u: float = clampf((tp - t0) / span, 0.0, 1.0)
+						var ease_u: float = u * u * (3.0 - 2.0 * u)
+						var wp_shift: Vector3 = dir_xz * (w_try * ease_u)
+						var p_u: Array
+						if fast_pose_ok:
+							var ps_tp: Variant = tp_poses[tp_i]
+							if ps_tp == null:
+								if not seek_started:
+									seek_started = true
+									s_alt = _schichten_sichern(sk) if sk else []
+									_in_schichten += 1
+									anim.play(schlag_name, 0.0, 0.0)
+								ps_tp = _speer_pose_cache_fuellen(sk, tp, st)
+								tp_poses[tp_i] = ps_tp
+							p_u = _speer_punkte_aus_pose(ps_tp as Array, cw, wp_shift, sk_origin_base, sk_basis, mi_basis, mod_basis_inv, stoss_fallback, max_yaw, tier_min_deg, tier_max_deg, klinge_ab, stab_hoch, kh_griff, kh_spitze)
+						else:
+							if not seek_started:
+								seek_started = true
+								s_alt = _schichten_sichern(sk) if sk else []
+								_in_schichten += 1
+								anim.play(schlag_name, 0.0, 0.0)
+							position = base_pos + wp_shift
 							anim.seek(tp, true, false)
 							if sk:
 								_schichten_anwenden(sk)
-							var p_u: Array = _speer_punkte_live()
-							if p_u.size() == 3:
-								var d_su: float = _stopp_luecke([[p_u[0], p_u[1], schaft_r]], rumpf, 0)
-								min_sh_pfad = d_su if tp == tp_start else minf(min_sh_pfad, d_su)
-								if d_su < schaft_frei:
-									ansatz_frei = false
-									break
-								var e_u: Array = _speer_klinge_eintritt(p_u[1] as Vector3, p_u[2] as Vector3, rumpf, tier_schr)
-								var pen_u: float = float(e_u[0])
-								if pen_u >= _speer_tier_soll_tiefe(tier_soll, float(e_u[1]), tier_min):
-									eff_pen = pen_u
-									eff_sh = d_su
-									eff_pts = p_u
-									hit_nm = String(e_u[2])
-									frueh_halt = true
-									break
-							tp += probe_dt
-						if not frueh_halt:
-							min_sh_pfad = minf(min_sh_pfad, d_sh_end)
-							if d_sh_end < schaft_frei:
+							p_u = _speer_punkte_live()
+						if p_u.size() == 3:
+							var d_su: float = _speer_luecke_fast(p_u[0] as Vector3, p_u[1] as Vector3, schaft_r, pk_rumpf, schaft_frei, track_sh)
+							min_sh_pfad = d_su if tp_i == 0 else minf(min_sh_pfad, d_su)
+							if d_su < schaft_frei:
 								ansatz_frei = false
-						if not ansatz_frei or eff_pen < tier_min or eff_pen > tier_max:
-							continue
-						var hnm: String = hit_nm.to_lower()
-						var ist_ziel := false
-						for zk: Variant in ziel_keys:
-							if hnm.contains(String(zk)):
-								ist_ziel = true
 								break
-						var ist_meiden := false
-						for mk: Variant in meiden_keys:
-							if hnm.contains(String(mk)):
-								ist_meiden = true
+							var cur_sh_term: float = 0.50 * minf(min_sh_pfad - schaft_frei, 0.12)
+							var cur_can_kern: bool = min_sh_pfad >= schaft_frei + sh_puf
+							if base_ub + (0.45 if cur_can_kern else -0.35) + cur_sh_term <= best_sc - 1e-5:
+								ansatz_frei = false
 								break
-						var d_meiden: float = _stopp_luecke([[eff_pts[0], eff_pts[2], schaft_r]], meiden_caps, 0) if not meiden_caps.is_empty() else 1.0
-						var meiden_ok: bool = meiden_caps.is_empty() or d_meiden >= meiden_frei
-						var im_kern: bool = eff_pen >= kern_min and eff_pen <= kern_max and min_sh_pfad >= schaft_frei + sh_puf
-						var eng_strafe: float = 0.35 if min_sh_pfad < schaft_frei + sh_puf else 0.0
-						var meiden_bonus: float = (0.25 if meiden_ok else -0.15) + 0.30 * minf(d_meiden, 0.20) if not meiden_caps.is_empty() else 0.0
-						var sc: float = (0.45 if im_kern else 0.0) + (0.40 if ist_ziel else 0.0) - (1.50 if ist_meiden else 0.0) - eng_strafe + meiden_bonus \
-							- 0.35 * w_try - 0.20 * absf(dy) - 0.15 * absf(dz) \
-							- 1.00 * absf(eff_pen - tier_soll) + 0.50 * minf(min_sh_pfad - schaft_frei, 0.12)
-						if sc > best_sc:
-							best_sc = sc
-							if (ist_ziel and not ist_meiden) or (not ist_meiden and min_sh_pfad >= schaft_frei + sh_puf):
-								best_ziel = true
-								best_w = minf(best_w, w_try)
-							best_res = {"ok": true, "t": ts, "w": w_try, "pen": eff_pen, "d_sh": eff_sh, "hit": hit_nm, "aim_z_lok": z_lok}
-							if im_kern and ist_ziel and not ist_meiden:
-								gut_gefunden = true
-					if gut_gefunden:
-						break
-				if gut_gefunden:
-					break
+							var e_u: Array = _speer_klinge_eintritt_fast(p_u[1] as Vector3, p_u[2] as Vector3, pk_rumpf) if fast_pose_ok else _speer_klinge_eintritt(p_u[1] as Vector3, p_u[2] as Vector3, rumpf, tier_schr)
+							var pen_u: float = float(e_u[0])
+							if pen_u >= _speer_tier_soll_tiefe(tier_soll, float(e_u[1]), tier_min):
+								eff_pen = pen_u
+								eff_sh = d_su
+								eff_pts = p_u
+								hit_nm = String(e_u[2])
+								frueh_halt = true
+								break
+					if not frueh_halt:
+						min_sh_pfad = minf(min_sh_pfad, d_sh_end)
+						if d_sh_end < schaft_frei:
+							ansatz_frei = false
+					if not ansatz_frei or eff_pen < tier_min or eff_pen > tier_max:
+						continue
+					var hnm: String = hit_nm.to_lower()
+					var ist_ziel := false
+					for zk: Variant in ziel_keys:
+						if hnm.contains(String(zk)):
+							ist_ziel = true
+							break
+					var ist_meiden := false
+					for mk: Variant in meiden_keys:
+						if hnm.contains(String(mk)):
+							ist_meiden = true
+							break
+					var pre_sc: float = (0.45 if (eff_pen >= kern_min and eff_pen <= kern_max and min_sh_pfad >= schaft_frei + sh_puf) else 0.0) \
+						+ (0.40 if ist_ziel else 0.0) - (1.50 if ist_meiden else 0.0) \
+						- (0.35 if min_sh_pfad < schaft_frei + sh_puf else 0.0) \
+						- 0.35 * w_try - 0.20 * absf(dy) - 0.15 * absf(dz) \
+						- 1.00 * absf(eff_pen - tier_soll) + 0.50 * minf(min_sh_pfad - schaft_frei, 0.12)
+					if pre_sc + max_meiden_b <= best_sc - 1e-5:
+						continue
+					var d_meiden: float = _speer_luecke_fast(eff_pts[0] as Vector3, eff_pts[2] as Vector3, schaft_r, pk_meiden) if has_meiden else 1.0
+					var meiden_ok: bool = not has_meiden or d_meiden >= meiden_frei
+					var im_kern: bool = eff_pen >= kern_min and eff_pen <= kern_max and min_sh_pfad >= schaft_frei + sh_puf
+					var meiden_bonus: float = (0.25 if meiden_ok else -0.15) + 0.30 * minf(d_meiden, 0.20) if has_meiden else 0.0
+					var sc: float = pre_sc + meiden_bonus
+					if sc > best_sc:
+						best_sc = sc
+						if (ist_ziel and not ist_meiden) or (not ist_meiden and min_sh_pfad >= schaft_frei + sh_puf):
+							best_ziel = true
+							best_w = minf(best_w, w_try)
+						best_res = {"ok": true, "t": ts, "w": w_try, "pen": eff_pen, "d_sh": eff_sh, "hit": hit_nm, "aim_z_lok": z_lok}
+						if im_kern and ist_ziel and not ist_meiden:
+							gut_gefunden = true
+							break
+			aim_i += 1
 			if gut_gefunden:
+				fertig = true
 				break
-		if gut_gefunden:
+			if budget_us > 0 and (Time.get_ticks_usec() - t_slice_us0) >= budget_us:
+				break
+		if fertig:
 			break
+		if aim_i < aims_n:
+			break
+		aim_i = 0
 		w_try += w_step
-	position = base_pos
-	if OS.get_environment("MESS") != "":
-		var dt_ms: float = float(Time.get_ticks_usec() - t_plan_us) / 1000.0
-		if bool(best_res.get("ok", false)):
-			print("TIER_PLAN_OK %s t=%.3f w=%.2f pen=%.1fcm('%s') sh=%.1fcm (%.1f ms)" % [schlag_name, float(best_res["t"]), float(best_res["w"]), float(best_res["pen"])*100.0, String(best_res["hit"]), float(best_res["d_sh"])*100.0, dt_ms])
-		else:
-			print("TIER_PLAN_FAIL %s (%.1f ms)" % [schlag_name, dt_ms])
+		if budget_us > 0 and (Time.get_ticks_usec() - t_slice_us0) >= budget_us:
+			break
+	if w_try > max_aus + 0.0001:
+		fertig = true
+	if seek_started:
+		if not fast_pose_ok:
+			position = base_pos
+		anim.play(schlag_name, 0.0, base_spd)
+		anim.seek(t_restore, true, false)
+		if sk:
+			_schichten_zurueck(sk, s_alt)
+		_in_schichten -= 1
 	_stopp.erase("speer_aim_z_lok")
-	return best_res
+	st["w_try"] = w_try
+	st["aim_i"] = aim_i
+	st["best_sc"] = best_sc
+	st["best_w"] = best_w
+	st["best_ziel"] = best_ziel
+	st["best_res"] = best_res
+	var slice_us: int = Time.get_ticks_usec() - t_slice_us0
+	st["total_us"] = int(st["total_us"]) + slice_us
+	_stopp["speer_plan_ms"] = float(slice_us) / 1000.0
+	if not fertig:
+		return
+	_stopp.erase("speer_plan_st")
+	_stopp["speer_planned"] = true
+	var best_t: float = float(st["sweep_t"])
+	var need: float = 0.0
+	var best_tip_d: float = INF
+	if bool(best_res.get("ok", false)):
+		best_t = float(best_res["t"])
+		need = clampf(float(best_res["w"]), 0.0, max_aus)
+		best_tip_d = -float(best_res["pen"])
+		_stopp["speer_aim_z_lok"] = best_res["aim_z_lok"]
+	_stopp["speer_dir"] = dir_xz
+	_stopp["speer_need_m"] = need
+	_stopp["speer_peak_t"] = best_t
+	_stopp["speer_t0"] = t0
+	if OS.get_environment("MESS") != "":
+		var tot_ms: float = float(st["total_us"]) / 1000.0
+		if bool(best_res.get("ok", false)):
+			print("TIER_PLAN_OK %s t=%.3f w=%.2f pen=%.1fcm('%s') sh=%.1fcm (%.2f ms total, %.2f ms last, seeks=%d, slices=%d)" % [schlag_name, float(best_res["t"]), float(best_res["w"]), float(best_res["pen"])*100.0, String(best_res["hit"]), float(best_res["d_sh"])*100.0, tot_ms, float(_stopp["speer_plan_ms"]), int(st["seeks"]), int(st["slices"])])
+		else:
+			print("TIER_PLAN_FAIL %s (%.2f ms total, %.2f ms last, seeks=%d, slices=%d)" % [schlag_name, tot_ms, float(_stopp["speer_plan_ms"]), int(st["seeks"]), int(st["slices"])])
 
 
 ## woran die Waffe hält, als [Kapseln, Zahl der Schildkapseln vorn]: der Körper, davor beim Schild der Schild, bei der Parade die Waffe.
@@ -8791,14 +9336,19 @@ func _stopp_bild(dt: float) -> void:
 	if _stopp["phase"] == "suche":
 		if _ist_speer_treffer() and String(anim.current_animation) == schlag_name:
 			if not bool(_stopp.get("speer_planned", false)):
-				_speer_ausgleich_planen()
-			var sp_need: float = float(_stopp.get("speer_need_m", 0.0))
-			if sp_need > 0.001:
-				var sp_t0: float = float(_stopp.get("speer_t0", 0.0))
-				var sp_peak: float = float(_stopp.get("speer_peak_t", sp_t0 + 0.35))
-				var sp_u: float = clampf((float(anim.current_animation_position) - sp_t0) / maxf(sp_peak - sp_t0, 0.05), 0.0, 1.0)
-				var sp_ease: float = sp_u * sp_u * (3.0 - 2.0 * sp_u)
-				_speer_ausgleich_setzen((_stopp.get("speer_dir", Vector3.ZERO) as Vector3) * (sp_need * sp_ease))
+				var sp_cfg_b: Dictionary = _speer_stich_cfg()
+				var vorlauf_s: float = float(sp_cfg_b.get("tier_plan_vorlauf_s", 0.04))
+				var budget_ms: float = float(sp_cfg_b.get("tier_plan_budget_ms", 2.0))
+				var budget_us: int = roundi(budget_ms * 1000.0) if float(_stopp["uhr"]) < float(r["ab_s"]) - vorlauf_s else 0
+				_speer_ausgleich_planen(budget_us)
+			if bool(_stopp.get("speer_planned", false)):
+				var sp_need: float = float(_stopp.get("speer_need_m", 0.0))
+				if sp_need > 0.001:
+					var sp_t0: float = float(_stopp.get("speer_t0", 0.0))
+					var sp_peak: float = float(_stopp.get("speer_peak_t", sp_t0 + 0.35))
+					var sp_u: float = clampf((float(anim.current_animation_position) - sp_t0) / maxf(sp_peak - sp_t0, 0.05), 0.0, 1.0)
+					var sp_ease: float = sp_u * sp_u * (3.0 - 2.0 * sp_u)
+					_speer_ausgleich_setzen((_stopp.get("speer_dir", Vector3.ZERO) as Vector3) * (sp_need * sp_ease))
 		if _stopp["uhr"] > float(r["bis_s"]):
 			_stopp_ende()
 		elif _stopp["uhr"] >= float(r["ab_s"]) and String(anim.current_animation) == schlag_name:

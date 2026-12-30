@@ -479,6 +479,9 @@ func _lauf() -> void:
 		var t_min_pen := float(sp_cfg.get("tier_eindring_min_m", 0.04))
 		var t_max_pen := float(sp_cfg.get("tier_eindring_max_m", 0.13))
 		var t_min_shaft := float(sp_cfg.get("tier_schaft_frei_m", 0.06))
+		var t_max_plan_ms := 4.0
+		var worst_plan_ms := 0.0
+		var worst_plan_lbl := ""
 		var tiere_7 := [
 			["Wolf", "WOLVES"], ["Grimmzahn", "GRIMM"], ["Keiler", "BOARS"],
 			["Spinne", "SPINNE"], ["Ratte", "RATTE"], ["Hundertfüßer", "CENTIPEDES"], ["Grabhund", "GRABHUND"],
@@ -553,6 +556,8 @@ func _lauf() -> void:
 				h_fg.schlag_name = cnm_t; h_fg.anim.speed_scale = 1.0
 				h_fg._play(cnm_t, 0.08)
 				h_fg.waffe_stoppt("treffer", f_fg, roundi(auf_t * 1000.0))
+				# Planungszeit je Einzelbild (<= 4 ms Worst-Case am PC) ueber den echten _stopp_bild-Pfad messen
+				var plan_ms := -1.0
 				var halt_t := false
 				var pen_halt := -1.0
 				var hit_nm_t := ""
@@ -560,6 +565,8 @@ func _lauf() -> void:
 				var sh_halt_t := INF
 				for _i in 36:
 					await _warte_frames(1)
+					if h_fg._stopp.has("speer_plan_ms"):
+						plan_ms = maxf(plan_ms, float(h_fg._stopp["speer_plan_ms"]))
 					var pts_t: Array = h_fg._speer_punkte_live()
 					var caps_t: Array = Figur._speer_rumpf_kapseln_von(f_fg, false)
 					if pts_t.size() == 3 and not caps_t.is_empty():
@@ -572,14 +579,46 @@ func _lauf() -> void:
 								pen_halt = float(ein_t[0])
 								hit_nm_t = String(ein_t[2])
 								sh_halt_t = ds_t
+				var planned_ok := bool(h_fg._stopp.get("speer_planned", false)) or halt_t
 				var extra := (" " + tag_t) if tag_t != "" else ""
 				var lbl_t := "3D Tier %s/%s%s (dist=%.2f m, schild=%s)" % [tlbl, cnm_t, extra, d_use, mit_sh_t]
+				if plan_ms > worst_plan_ms:
+					worst_plan_ms = plan_ms
+					worst_plan_lbl = lbl_t
 				pruefe(halt_t, "%s: Treffer-Stopp erreicht ('halt')" % lbl_t)
 				pruefe(pen_halt >= t_min_pen and pen_halt <= t_max_pen, "%s: Stahlspitze stoppt sauber an erster Körperstelle '%s' (%.1f cm, Soll %.1f..%.1f cm)" % [lbl_t, hit_nm_t, maxf(0.0, pen_halt) * 100.0, t_min_pen * 100.0, t_max_pen * 100.0])
 				pruefe(sh_halt_t >= t_min_shaft and min_sh_t >= t_min_shaft, "%s: Schaft & Tülle frei vor allen Körperteilen (Halt %.1f cm, min %.1f cm >= %.1f cm)" % [lbl_t, sh_halt_t * 100.0, min_sh_t * 100.0, t_min_shaft * 100.0])
+				pruefe(planned_ok and plan_ms >= 0.0 and plan_ms <= t_max_plan_ms, "%s: Planungszeit <= %.1f ms (ist %.2f ms)" % [lbl_t, t_max_plan_ms, plan_ms])
 				h_fg.queue_free(); f_fg.queue_free()
 				Figur.ersatz_art = ""
 				await _warte_frames(2)
+
+			# Worst-Case-Stresstest je Tier (zu großer Abstand -> vollständiger Durchlauf aller w_try/Zielstrahl-Kandidaten)
+			var foes_wc: Array = Aufruf.gegner(tenc, _monsters, Wuerfel.new(28))
+			var h_wc := _baue_held("spear", "round_shield", false, false, "PIERCING", true)
+			var h_wfg: Node3D = Figur.new()
+			var f_wfg: Node3D = Figur.new()
+			root.add_child(h_wfg); root.add_child(f_wfg)
+			h_wfg.setup(h_wc, _ort); f_wfg.setup(foes_wc[0], _ort)
+			h_wfg.position = Vector3(-2.5, 0.0, 0.0); h_wfg.rotation.y = PI * 0.5
+			f_wfg.position = Vector3(2.5, 0.0, 0.0); f_wfg.rotation.y = -PI * 0.5
+			await _warte_frames(6)
+			h_wfg.gang = ""
+			h_wfg.schlag_name = "P1_Stich_kurz"; h_wfg.anim.speed_scale = 1.0
+			h_wfg._play("P1_Stich_kurz", 0.08)
+			h_wfg.waffe_stoppt("treffer", f_wfg, 370)
+			var t_wc0 := Time.get_ticks_usec()
+			h_wfg._speer_ausgleich_planen()
+			var wc_ms := float(Time.get_ticks_usec() - t_wc0) / 1000.0
+			var wc_lbl := "3D Tier %s/WorstCase (voller Suchraum)" % tlbl
+			if wc_ms > worst_plan_ms:
+				worst_plan_ms = wc_ms
+				worst_plan_lbl = wc_lbl
+			pruefe(wc_ms <= t_max_plan_ms, "%s: Planungszeit <= %.1f ms (ist %.2f ms)" % [wc_lbl, t_max_plan_ms, wc_ms])
+			h_wfg.queue_free(); f_wfg.queue_free()
+			Figur.ersatz_art = ""
+			await _warte_frames(2)
+		print("SPEER_PLAN_MAX %.2f ms (%s, Grenze %.1f ms)" % [worst_plan_ms, worst_plan_lbl, t_max_plan_ms])
 		Figur.ersatz_art = ""
 	else:
 		print("SPEEREINBAU 3D-Teil ohne Kaufmodelle übersprungen")
