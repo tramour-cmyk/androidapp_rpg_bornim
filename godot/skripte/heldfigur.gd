@@ -805,7 +805,7 @@ static func kleide(m: Node3D, w: Dictionary, modell: String) -> Dictionary:
 	for t in fremd:
 		for lo in Array(sch[t].get("leib", [])): fremd_leib[lo] = true
 		fremd_platz[String(sch[t].get("platz", ""))] = true
-		if t in ["RANGER_HOOD", "KNIGHT_HELM"]: kap = true   # Haar darunter weg (Topfhelm deckt den ganzen Kopf)
+		if t in ["RANGER_HOOD", "KNIGHT_HELM", "LEATHER_CAP"]: kap = true   # Haar darunter weg (Topfhelm deckt den ganzen Kopf, Lederkappe liegt eng an)
 	if not fremd.is_empty(): schrank_an(m, String(tr.get("geschlecht", "M")), fremd, sch)
 	for t in mh:   # 2031: wie ein Schrankteil (Leib darunter weg, Kleidung darunter zieht unter_<PLATZ> ein, Kapuze deckt das Haar)
 		var e: Dictionary = MH_SCHRANK[t]

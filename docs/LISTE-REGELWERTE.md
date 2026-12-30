@@ -103,7 +103,7 @@ Gelesen in: `regeln/ebene.gd`, `regeln/kerbe.gd`
 | `Riesenfledermaus` | schnell | – | `regeln/kerbe.gd` |
 | `Goblin-Schamane` | normal | – | `regeln/kerbe.gd` |
 | `Riesenspinne` | normal | – | – |
-| `Große Spinne` | normal | – | – |
+| `Tiefwaldspinne` | normal | – | – |
 | `Grabhund` | normal | – | – |
 | `Säureschnecke` | langsam | – | – |
 | `Krogg` | normal | – | `regeln/kerbe.gd` |
@@ -125,7 +125,7 @@ Gelesen in: `regeln/kerbe.gd`
 | `groesse_ab` | 1 | – | `regeln/kerbe.gd` |
 | `gegenwert_sonst` | 3 | – | `regeln/kerbe.gd` |
 
-| Eintrag | Riesenratte | Wolf | Jungwolf | Wildschwein | Riesen-Hundertfüßer | Riesenspinne | Große Spinne | Riesenfledermaus | Riesenegel | Goblin | Goblin-Späher | Goblin-Schamane | Kobold | Skelett | Wiedergänger | Grabhund | Säureschnecke | Krogg | Grimmzahn | Grak |
+| Eintrag | Riesenratte | Wolf | Jungwolf | Wildschwein | Riesen-Hundertfüßer | Riesenspinne | Tiefwaldspinne | Riesenfledermaus | Riesenegel | Goblin | Goblin-Späher | Goblin-Schamane | Kobold | Skelett | Wiedergänger | Grabhund | Säureschnecke | Krogg | Grimmzahn | Grak |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | gegenwert | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 3 | 3 | 3 | 3 | 4 | 4 | 4 | 2 | 6 | 6 | 8 |
 
@@ -847,7 +847,7 @@ Gelesen in: `regeln/arena.gd`
 | Wolf | 0,38 | 1,49 | laengs | 1,4 |
 | Grimmzahn | 0,67 | 2,61 | laengs | 2,45 |
 | Riesenspinne | 0,81 | 0,09 | quer | 0,9 |
-| Große Spinne | 1,0935 | 0,1215 | quer | 1,215 |
+| Tiefwaldspinne | 1,0935 | 0,1215 | quer | 1,215 |
 | Goblin | 0,41 | 0,03 | quer | 0,49 |
 | Goblin-Späher | 0,3 | 0,13 | quer | 0,36 |
 | Kobold | 0,29 | 0,12 | laengs | 0,37 |
@@ -886,7 +886,7 @@ Gelesen in: `regeln/arena.gd`
 | `Riesenfledermaus` | -0,11 | – | – |
 | `Goblin-Schamane` | 0,3 | – | – |
 | `Riesenspinne` | 0,15 | – | – |
-| `Große Spinne` | 0,2025 | – | – |
+| `Tiefwaldspinne` | 0,2025 | – | – |
 | `Grabhund` | -0,04 | – | – |
 | `Säureschnecke` | 0,39 | – | – |
 | `Krogg` | 2,11 | – | – |
@@ -910,7 +910,7 @@ Gelesen in: `regeln/arena.gd`
 | `Riesenfledermaus` | Biss Trefferbild | – | – |
 | `Goblin-Schamane` | Hieb Trefferbild | – | – |
 | `Riesenspinne` | Biss Stand beim Aufschlag (keine Kopfknochen) | – | – |
-| `Große Spinne` | Biss Stand beim Aufschlag (1,35x Riesenspinne, keine Kopfknochen) | – | – |
+| `Tiefwaldspinne` | Biss Stand beim Aufschlag (1,35x Riesenspinne, keine Kopfknochen) | – | – |
 | `Grabhund` | Biss Trefferbild | – | – |
 | `Säureschnecke` | Biss Trefferbild | – | – |
 | `Krogg` | Hieb Trefferbild | – | – |
@@ -934,7 +934,7 @@ Gelesen in: `regeln/arena.gd`
 | Wolf | 1,31 | 5,36 |
 | Grimmzahn | 2,29 | 9,39 |
 | Riesenspinne | 1,46 | 2,2 |
-| Große Spinne | 1,97 | 2,2 |
+| Tiefwaldspinne | 1,97 | 2,2 |
 | Goblin | 1,3 | 3,1 |
 | Goblin-Späher | 1,3 | 3,25 |
 | Kobold | 1,03 | 2,57 |
@@ -964,7 +964,7 @@ Gelesen in: `regeln/arena.gd`
 | `Wolf` | 2,25 | – | – |
 | `Grimmzahn` | 1,42 | – | – |
 | `Riesenspinne` | 2,4 | – | – |
-| `Große Spinne` | 2,7 | – | – |
+| `Tiefwaldspinne` | 2,7 | – | – |
 | `Goblin-Späher` | 5,14 | – | – |
 | `Goblin` | 5,19 | – | `regeln/arena.gd` |
 | `Kobold` | 5,31 | – | `regeln/arena.gd` |
@@ -1053,7 +1053,7 @@ Gelesen in: `regeln/arena.gd`
 | `Wolf` | Biss | – | – |
 | `Grimmzahn` | Biss | – | – |
 | `Riesenspinne` | Biss | – | – |
-| `Große Spinne` | Biss | – | – |
+| `Tiefwaldspinne` | Biss | – | – |
 | `Goblin` | Schwerthieb | – | `regeln/arena.gd` |
 | `Goblin-Späher` | – | – | – |
 | `Kobold` | Speer | – | `regeln/arena.gd` |
@@ -1086,7 +1086,7 @@ Gelesen in: `regeln/arena.gd`
 | `Wolf` | 1,55 | – | – |
 | `Grimmzahn` | 2,45 | – | – |
 | `Riesenspinne` | 0,45 | – | – |
-| `Große Spinne` | 0,6075 | – | – |
+| `Tiefwaldspinne` | 0,6075 | – | – |
 | `Goblin` | 1,45 | – | `regeln/arena.gd` |
 | `Goblin-Späher` | 1,4 | – | – |
 | `Kobold` | 1 | – | `regeln/arena.gd` |
@@ -1178,7 +1178,7 @@ Gelesen in: `regeln/arena.gd`
 |---|---|---|---|
 | `Biss` | 0 | – | – |
 
-#### arena.reichweite_je_figur.Große Spinne
+#### arena.reichweite_je_figur.Tiefwaldspinne
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -1372,7 +1372,7 @@ Gelesen in: `regeln/arena.gd`
 | `soeldner:ROGUE:shortbow` | shortbow | – | – |
 | `held:ROGUE:shortbow` | shortbow | – | – |
 | `Riesenspinne` | giant_spider_netz | – | – |
-| `Große Spinne` | great_spider_netz | – | – |
+| `Tiefwaldspinne` | great_spider_netz | – | – |
 | `Goblin-Späher` | goblin_archer | – | – |
 | `Goblin-Schamane` | goblin_shaman | – | – |
 | `Säureschnecke` | ochre_jelly_saeure | – | – |
@@ -1954,14 +1954,14 @@ Gelesen in: `regeln/arena.gd`
 | `schild` | – | – | – |
 | `waffe` | – | – | – |
 
-#### arena.form_je_art.Große Spinne
+#### arena.form_je_art.Tiefwaldspinne
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `haltung` | Stehen | – | – |
 | `koerper` | (-0,014, 0, 0,189, -0,041, 0, 0,284, 0,081), (-0,068, 0, 0,338, -0,121, 0, 0,324, 0,095), (-0,176, 0, 0,324, -0,297, 0, 0,351, 0,189), (-0,378, 0, 0,351, -0,378, 0, 0,351, 0,243), (-0,486, 0, 0,351, -0,621, 0,041, 0,324, 0,176), (-0,486, 0, 0,351, -0,608, -0,041, 0,324, 0,203), (-0,054, 0, 0,338, -0,054, 0, 0,338, 0,095), (-0,014, 0, 0,338, 0,095, 0, 0,338, 0,135), (0,121, 0, 0,338, 0,257, 0,014, 0,324, 0,121), (0,135, 0, 0,324, 0,257, -0,027, 0,324, 0,108), (0,176, 0,095, 0,311, 0,216, 0,149, 0,297, 0,041), (0,257, 0,176, 0,338, 0,405, 0,257, 0,594, 0,041), (0,405, 0,257, 0,594, 0,581, 0,311, 0,581, 0,027), (0,581, 0,311, 0,581, 0,851, 0,392, 0,486, 0,027), (0,121, 0,081, 0,311, 0,149, 0,203, 0,284, 0,081), (0,149, 0,203, 0,297, 0,297, 0,419, 0,553, 0,041), (0,297, 0,419, 0,553, 0,392, 0,553, 0,472, 0,027), (0,392, 0,553, 0,472, 0,513, 0,729, 0,284, 0,027), (0,081, 0,041, 0,324, 0,041, 0,216, 0,284, 0,135), (0,041, 0,216, 0,297, 0,041, 0,472, 0,553, 0,041), (0,041, 0,472, 0,553, 0,041, 0,634, 0,472, 0,027), (0,041, 0,634, 0,472, 0,041, 0,864, 0,284, 0,027), (0,054, 0,054, 0,324, -0,068, 0,162, 0,284, 0,081), (-0,068, 0,162, 0,284, -0,297, 0,297, 0,553, 0,135), (-0,297, 0,297, 0,553, -0,446, 0,378, 0,513, 0,041), (-0,446, 0,378, 0,513, -0,661, 0,513, 0,365, 0,041), (0,176, -0,095, 0,311, 0,216, -0,149, 0,297, 0,041), (0,23, -0,149, 0,297, 0,378, -0,324, 0,581, 0,041), (0,378, -0,324, 0,581, 0,513, -0,432, 0,553, 0,027), (0,513, -0,432, 0,553, 0,729, -0,594, 0,432, 0,027), (0,121, -0,081, 0,311, 0,149, -0,203, 0,284, 0,081), (0,149, -0,203, 0,297, 0,297, -0,419, 0,553, 0,041), (0,297, -0,419, 0,553, 0,392, -0,553, 0,472, 0,027), (0,392, -0,553, 0,472, 0,513, -0,729, 0,284, 0,027), (0,081, -0,041, 0,324, 0,041, -0,216, 0,284, 0,135), (0,041, -0,216, 0,297, 0,041, -0,472, 0,553, 0,041), (0,041, -0,472, 0,553, 0,041, -0,634, 0,472, 0,027), (0,041, -0,634, 0,472, 0,041, -0,864, 0,284, 0,027), (0,054, -0,054, 0,324, -0,068, -0,162, 0,297, 0,081), (-0,068, -0,162, 0,284, -0,284, -0,311, 0,553, 0,108), (-0,284, -0,311, 0,553, -0,432, -0,392, 0,513, 0,041), (-0,432, -0,392, 0,513, -0,648, -0,527, 0,365, 0,027), (0,149, 0,027, 0,324, 0,27, 0,081, 0,284, 0,068), (0,27, 0,081, 0,297, 0,324, 0,108, 0,338, 0,149), (0,324, 0,108, 0,338, 0,419, 0,149, 0,351, 0,135), (0,149, -0,027, 0,324, 0,27, -0,081, 0,284, 0,054), (0,27, -0,081, 0,297, 0,324, -0,108, 0,338, 0,149), (0,324, -0,108, 0,338, 0,419, -0,162, 0,365, 0,135) | – | `regeln/arena.gd` |
 
-#### arena.form_je_art.Große Spinne.angriffe
+#### arena.form_je_art.Tiefwaldspinne.angriffe
 
 Gelesen in: `regeln/arena.gd`
 
@@ -1971,7 +1971,7 @@ Gelesen in: `regeln/arena.gd`
 | Bisskette | ja | – | ja | (0,851, -0,203, 0,324, 0,851, 0,203, 0,324, 0) | 1,4 |
 | Sprungbiss | ja | – | ja | (0,648, -0,176, 0,648, 0,648, 0,176, 0,648, 0) | 0,53 |
 
-#### arena.form_je_art.Große Spinne.kampf
+#### arena.form_je_art.Tiefwaldspinne.kampf
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -2320,7 +2320,7 @@ Gelesen in: `regeln/mars.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `arten` | Wolf, Jungwolf, Wildschwein, Riesen-Hundertfüßer, Riesenspinne, Große Spinne, Riesenegel | – | `regeln/kerbe.gd`, `regeln/mars.gd`, Sim. |
+| `arten` | Wolf, Jungwolf, Wildschwein, Riesen-Hundertfüßer, Riesenspinne, Tiefwaldspinne, Riesenegel | – | `regeln/kerbe.gd`, `regeln/mars.gd`, Sim. |
 
 | Eintrag | jung | alt | kräftig | angeschlagen |
 |---|---|---|---|---|
@@ -3865,7 +3865,7 @@ Gelesen in: `kampf/treffer_fx.gd`
 | Riesenfledermaus | Instinkt | nah |  | 3 | 46 | 1 | 5 | 20 | 17 | 40 | nah | Wald, Tiefer Wald, Höhle | stich 1,5 |  |  |  |  |
 | Goblin-Schamane | List | zauber |  | 3 | 29 | 1 | 4 | 15 | 15 | 50 | zauber | Tiefer Wald, Höhle | stich 1,5; feuer 0,5 |  |  |  |  |
 | Riesenspinne | Instinkt | fern, nah |  | 4 | 43 | 2 | 7 | 25 | 24 | 40 | nah | Tiefer Wald, Höhle | feuer 1,5; gift 0,5 |  |  |  |  |
-| Große Spinne | Instinkt | fern, nah |  | 5 | 56 | 2 | 8 | 28 | 27 | 45 | nah | Tiefer Wald | feuer 1,5; gift 0,5 |  |  |  |  |
+| Tiefwaldspinne | Instinkt | fern, nah |  | 5 | 56 | 2 | 8 | 28 | 27 | 45 | nah | Tiefer Wald | feuer 1,5; gift 0,5 |  |  |  |  |
 | Grabhund | Stur | nah |  | 4 | 37 | 1 | 6 | 25 | 20 | 40 | nah | Tiefer Wald, Höhle | licht 1,5; gift 0 |  |  |  |  |
 | Säureschnecke | Stur | nah |  | 5 | 44 | 0 | 5 | 30 | 17 | 10 | nah | Höhle | feuer 1,5; saeure 0 |  |  |  |  |
 | Krogg | Plan | boss |  | 4 | 55 | 2 | 7 | 20 | 28 | 60 | nah | Höhle |  | ja | ja |  |  |
@@ -3911,7 +3911,7 @@ Gelesen in: Sim.
 | giant_bat | Riesenfledermaus | Riesenfledermaus | Giant Bat | Tier | FLEDERMAUS | Lefzen | ja | braun, schwarz, grau | 0,98 | 0,9, 0,5, -0,04 |  | 0,7576 |  |  | ja |  |  |  |
 | goblin_shaman | Goblin-Schamane | Goblin-Schamane | Goblin Shaman | Goblin | SHAMANS |  |  |  |  |  |  |  | ja |  |  |  |  |  |
 | giant_spider | Riesenspinne | Riesenspinne | Giant Spider | Tier | SPINNE | Lefzen |  |  |  |  |  |  |  |  | ja | ja | ja |  |
-| great_spider | Große Spinne | Große Spinne | Great Spider | Tier | SPINNE2 | Lefzen |  |  |  |  |  |  |  |  | ja | ja | ja | ja |
+| great_spider | Tiefwaldspinne | Tiefwaldspinne | Deepwood Spider | Tier | SPINNE2 | Lefzen |  |  |  |  |  |  |  |  | ja | ja | ja | ja |
 | ghoul | Grabhund | Grabhund | Grave Hound | Untoter | GRABHUND | Lefzen, Umsehen |  |  |  |  |  |  | ja |  |  |  |  |  |
 | ochre_jelly | Säureschnecke | Säureschnecke | Acid Slug | Tier | SLUGS | Umsehen | ja |  |  |  |  |  |  |  | ja |  |  |  |
 | bugbear | Krogg | Krogg der Grobian | Krogg the Brute | Bärenschrat | KROGG |  |  |  |  |  |  |  |  |  |  |  |  |  |

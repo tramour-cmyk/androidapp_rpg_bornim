@@ -39,7 +39,7 @@ HAEUTE = {
     'braun': {'grund': 0x5A3E24, 'tief': 0x241A10, 'muster': 0xC2A273, 'zeichnung': 'streifen'},
     'grau': {'grund': 0x7E7A70, 'tief': 0x34322E, 'muster': 0xD2CEC2, 'zeichnung': 'winkel'},
 }
-# K1-004 Große Spinne (Chef Daumen 454514399, WEG 1): eigener Körper 1,35x, v3-Haut Ockergelb-Schwarz, 100 % matt
+# K1-004 Tiefwaldspinne (Chef Daumen 454514399, WEG 1): eigener Körper 1,35x, v3-Haut Ockergelb-Schwarz, 100 % matt
 GROSS_ID = 'great_spider'
 GROSS_FAKTOR = 1.35
 HAEUTE_GROSS = {

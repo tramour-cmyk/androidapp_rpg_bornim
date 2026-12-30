@@ -1,4 +1,4 @@
-# K1-004 Große Spinne (WEG 1): prüft Daten/Katalog, allgemeine Merkmale (ohne Monsternamen-Sonderfälle),
+# K1-004 Tiefwaldspinne (WEG 1): prüft Daten/Katalog, allgemeine Merkmale (ohne Monsternamen-Sonderfälle),
 # Herden-Platzwahl (124 hindernisfreie / 121 gültige Kacheln in deep_forest, Spawn + ruhiges Streunen),
 # Netz-/Gift-/Feuer-Regeln im Kerbenkampf sowie optional das gebaute Modell (great_spider-schwarzgelb.bin).
 # Aufruf: godot --headless --path godot -s res://tests/grosse_spinne_k1_004.gd
@@ -63,7 +63,7 @@ func _baue_kampf(foe_group: String, keim: int, start_hp := 500) -> Mars:
 func _daten() -> void:
 	var kg := Brs.kennung("great_spider")
 	var ks := Brs.kennung("giant_spider")
-	_ok(String(kg.get("de", "")) == "Große Spinne" and String(kg.get("en", "")) == "Great Spider", "Name Große Spinne / Great Spider")
+	_ok(String(kg.get("de", "")) == "Tiefwaldspinne" and String(kg.get("en", "")) == "Deepwood Spider", "Name Tiefwaldspinne / Deepwood Spider")
 	_ok(bool(kg.get("lauerer", false)) and bool(kg.get("spinnentier", false)) and bool(kg.get("netz", false)) and bool(kg.get("platz_frei_nachbarn", false)), "Merkmale great_spider")
 	_ok(bool(ks.get("lauerer", false)) and bool(ks.get("spinnentier", false)) and bool(ks.get("netz", false)) and not bool(ks.get("platz_frei_nachbarn", false)), "Merkmale giant_spider unverändert ohne 8-Nachbar-Sperre")
 
@@ -81,11 +81,11 @@ func _daten() -> void:
 	_ok(String(kat.get("hintergrund", {}).get("de", "")) != "" and String(kat.get("hintergrund", {}).get("en", "")) != "", "Hintergrund DE/EN vorhanden")
 
 	var a: Dictionary = Brs.lade().get("arena", {})
-	var kap: Dictionary = a.get("kapsel_je_art", {}).get("Große Spinne", {})
+	var kap: Dictionary = a.get("kapsel_je_art", {}).get("Tiefwaldspinne", {})
 	_ok(is_equal_approx(float(kap.get("r", 0)), 1.0935) and is_equal_approx(float(kap.get("laenge", 0)), 0.1215) and String(kap.get("achse", "")) == "quer" and is_equal_approx(float(kap.get("vorn", 0)), 1.215), "Kapsel 1,35x")
-	_ok(is_equal_approx(float(a.get("hoehe_je_art", {}).get("Große Spinne", 0)), 0.6075), "Höhe 0,6075 m")
-	_ok((a.get("form_je_art", {}) as Dictionary).has("Große Spinne"), "form_je_art enthält Große Spinne")
-	_ok(String(a.get("fern_je_art", {}).get("Große Spinne", "")) == "great_spider_netz" and is_equal_approx(float(a.get("schussweite_je", {}).get("great_spider_netz", 0)), 6.0), "Fernangriff great_spider_netz 6 m")
+	_ok(is_equal_approx(float(a.get("hoehe_je_art", {}).get("Tiefwaldspinne", 0)), 0.6075), "Höhe 0,6075 m")
+	_ok((a.get("form_je_art", {}) as Dictionary).has("Tiefwaldspinne"), "form_je_art enthält Tiefwaldspinne")
+	_ok(String(a.get("fern_je_art", {}).get("Tiefwaldspinne", "")) == "great_spider_netz" and is_equal_approx(float(a.get("schussweite_je", {}).get("great_spider_netz", 0)), 6.0), "Fernangriff great_spider_netz 6 m")
 
 	var karten: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/karten.json"))["karten"]
 	var df_tag: Array = karten["deep_forest"]["begegnungen"]["tabelle"]
@@ -129,7 +129,7 @@ func _kampf_und_merkmale() -> void:
 	var sp: Mars.Fighter = m.gk.gegner()[0]
 	var h: Mars.Fighter = m.by_id("hero")
 	m.gk.planen()
-	_ok(String(sp.gl.plan.get("art", "")) == "netz" and bool(sp.gl.plan.get("gross", false)), "Große Spinne plant Netz aus fern")
+	_ok(String(sp.gl.plan.get("art", "")) == "netz" and bool(sp.gl.plan.get("gross", false)), "Tiefwaldspinne plant Netz aus fern")
 
 	# Feuer verbrennt angesagtes Netz + Seide
 	var burnt: bool = m.gk.netz_verbrennt(h, sp)
@@ -157,7 +157,7 @@ func _kampf_und_merkmale() -> void:
 			gift += 1
 		else:
 			probe += 1
-	_ok(gift > 0 and probe >= 0, "Giftbiss Große Spinne wirkt (%d gift, %d abgewehrt)" % [gift, probe])
+	_ok(gift > 0 and probe >= 0, "Giftbiss Tiefwaldspinne wirkt (%d gift, %d abgewehrt)" % [gift, probe])
 
 
 class DummyHeld extends Node3D:

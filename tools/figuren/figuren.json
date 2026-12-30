@@ -1719,9 +1719,9 @@
    ]
   },
   "great_spider": {
-   "art": "Große Spinne",
-   "de": "Große Spinne",
-   "en": "Great Spider",
+   "art": "Tiefwaldspinne",
+   "de": "Tiefwaldspinne",
+   "en": "Deepwood Spider",
    "gruppe": "Tier",
    "kartengruppe": "SPINNE2",
    "lauerer": true,

@@ -81,7 +81,7 @@ Erzeugt von `tools/figuren.py` aus den Quellen, die das Spiel liest (Kopf des We
 | `giant_bat` | Riesenfledermaus / Giant Bat | Tier | 3, 46, 1, 20/17, 5 | nah, stich ×1,5 | bite | EVASIVE, stich; potion 10 %, bat_wing 60 % | forest Nacht 14 %, deep_forest Nacht 16 %, cave Tag 12 % | FLEDERMAUS: 1 × giant_bat |
 | `goblin_shaman` | Goblin-Schamane / Goblin Shaman | Goblin | 3, 29, 1, 15/15, 4 | zauber, stich ×1,5, feuer ×0,5 | slash, flank (wie goblin) | SHAMAN, wucht; potion 25 %, greater_potion 6 % | deep_forest Tag 6 %, cave Tag 8 % | SHAMANS: 3 × goblin_shaman |
 | `giant_spider` | Riesenspinne / Giant Spider | Tier | 4, 43, 2, 25/24, 7 | nah, feuer ×1,5, gift ×0,5 | venom, web | POISON, stich; greater_potion 15 %, spider_gland 60 %, spider_silk 50 % | deep_forest Tag 2 %, deep_forest Nacht 2 %, cave Tag 5 % | SPINNE: 1 × giant_spider |
-| `great_spider` | Große Spinne / Great Spider | Tier | 5, 56, 2, 28/27, 8 | nah, feuer ×1,5, gift ×0,5 | venom, web (wie giant_spider) | POISON, stich; greater_potion 15 %, spider_gland 60 %, spider_silk 50 % | deep_forest Tag 6 %, deep_forest Nacht 8 % | SPINNE2: 1 × great_spider |
+| `great_spider` | Tiefwaldspinne / Deepwood Spider | Tier | 5, 56, 2, 28/27, 8 | nah, feuer ×1,5, gift ×0,5 | venom, web (wie giant_spider) | POISON, stich; greater_potion 15 %, spider_gland 60 %, spider_silk 50 % | deep_forest Tag 6 %, deep_forest Nacht 8 % | SPINNE2: 1 × great_spider |
 | `ghoul` | Grabhund / Grave Hound | Untoter | 4, 37, 1, 25/20, 6 | nah, licht ×1,5, gift ×0 | bite | PARALYZE, schnitt; greater_potion 15 %, holy_water 6 % | deep_forest Nacht 6 %, cave Tag 6 % | GRABHUND: 1 × ghoul |
 | `ochre_jelly` | Säureschnecke / Acid Slug | Tier | 5, 44, 0, 30/17, 5 | nah, feuer ×1,5, saeure ×0 | tongue | ACID, wucht; greater_potion 20 % | cave Tag 3 % | SLUGS: 1 × ochre_jelly |
 | `bugbear` | Krogg der Grobian / Krogg the Brute | Bärenschrat | 4, 55, 2, 20/28, 7 | nah | morningstar, paw | SURPRISE_ATTACK, stich; rusty_key 100 % | – | KROGG: 1 × bugbear |
@@ -135,7 +135,6 @@ Aus `werte.json` „arena“ (Chef 02.12., 12:30, 13:14). Schlüssel wie `kapsel
 | `Grabhund` | Kapsel r 0,34 m, Länge 0,94 m, laengs, vorn 1,17 m | 1,35 m | 120°, Kopf drehen +90° | Biss (Linie, 0,1 m ab Vorderkante) | – |
 | `Grak` | Kapsel r 0,58 m, Länge 0,06 m, quer, vorn 0,53 m | 2,4 m | 120°, Kopf drehen +90° | große Waffe (Bogen −90° bis +90°, Treffer am Ende, 1,67 m ab Vorderkante) | – |
 | `Grimmzahn` | Kapsel r 0,67 m, Länge 2,61 m, laengs, vorn 2,45 m | 2,45 m | 120°, Kopf drehen +90° | Biss (Linie, 0,31 m ab Vorderkante) | – |
-| `Große Spinne` | Kapsel r 1,09 m, Länge 0,12 m, quer, vorn 1,22 m | 0,61 m | 120°, Kopf drehen +90° | Biss (Linie, 0 m ab Vorderkante) | great_spider_netz 6 m |
 | `Kobold` | Kapsel r 0,29 m, Länge 0,12 m, laengs, vorn 0,37 m | 1 m | 120°, Kopf drehen +90° | Speer (Linie, 0,8 m ab Vorderkante) | – |
 | `Kobold:fell` | Kapsel r 0,29 m, Länge 0,12 m, laengs, vorn 0,37 m | 1 m | 120°, Kopf drehen +90° | Dolch (Linie, 0,6 m ab Vorderkante) | – |
 | `Krogg` | Kapsel r 0,58 m, Länge 1,04 m, quer, vorn 0,56 m | 2,75 m | 120°, Kopf drehen +90° | große Waffe (Bogen −90° bis +90°, Treffer am Ende, 1,91 m ab Vorderkante) | – |
@@ -148,6 +147,7 @@ Aus `werte.json` „arena“ (Chef 02.12., 12:30, 13:14). Schlüssel wie `kapsel
 | `Skelett:schwert` | Kapsel r 0,21 m, Länge 0,27 m, quer, vorn 0,21 m | 2,35 m | 120°, Kopf drehen +90° | Schwerthieb (Bogen −60° bis +60°, Treffer am Anfang, 1,31 m ab Vorderkante) | – |
 | `Skelett:speer` | Kapsel r 0,2 m, Länge 0,47 m, quer, vorn 0,2 m | 2,4 m | 120°, Kopf drehen +90° | Speer (Linie, 1,45 m ab Vorderkante) | – |
 | `Säureschnecke` | Kapsel r 0,32 m, Länge 2,34 m, laengs, vorn 1,78 m | 0,7 m | 120°, Kopf drehen +90° | Biss (Linie, 0,07 m ab Vorderkante) | ochre_jelly_saeure 4 m |
+| `Tiefwaldspinne` | Kapsel r 1,09 m, Länge 0,12 m, quer, vorn 1,22 m | 0,61 m | 120°, Kopf drehen +90° | Biss (Linie, 0 m ab Vorderkante) | great_spider_netz 6 m |
 | `Wiedergänger:hemd` | Kapsel r 0,66 m, Länge 0,02 m, laengs, vorn 0,6 m | 2,1 m | 120°, Kopf drehen +90° | Klaue (Bogen −45° bis +45°, Treffer am Anfang, 1,12 m ab Vorderkante) | – |
 | `Wiedergänger:kette` | Kapsel r 0,64 m, Länge 0,03 m, laengs, vorn 0,6 m | 2,05 m | 120°, Kopf drehen +90° | Klaue (Bogen −45° bis +45°, Treffer am Anfang, 1,08 m ab Vorderkante) | – |
 | `Wiedergänger:lumpen` | Kapsel r 0,67 m, Länge 0,01 m, laengs, vorn 0,62 m | 2,15 m | 120°, Kopf drehen +90° | Klaue (Bogen −45° bis +45°, Treffer am Anfang, 1,16 m ab Vorderkante) | – |

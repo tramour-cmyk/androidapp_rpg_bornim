@@ -49,7 +49,7 @@
    "Riesenfledermaus": "schnell",
    "Goblin-Schamane": "normal",
    "Riesenspinne": "normal",
-   "Große Spinne": "normal",
+   "Tiefwaldspinne": "normal",
    "Grabhund": "normal",
    "Säureschnecke": "langsam",
    "Krogg": "normal",
@@ -114,7 +114,7 @@
     "Wildschwein": 1,
     "Riesen-Hundertfüßer": 1,
     "Riesenspinne": 1,
-    "Große Spinne": 1,
+    "Tiefwaldspinne": 1,
     "Riesenfledermaus": 1,
     "Riesenegel": 1,
     "Goblin": 3,
@@ -34968,7 +34968,7 @@
     "achse": "quer",
     "vorn": 0.9
    },
-   "Große Spinne": {
+   "Tiefwaldspinne": {
     "r": 1.0935,
     "laenge": 0.1215,
     "achse": "quer",
@@ -35501,7 +35501,7 @@
    "Riesenfledermaus": -0.11,
    "Goblin-Schamane": 0.3,
    "Riesenspinne": 0.15,
-   "Große Spinne": 0.2025,
+   "Tiefwaldspinne": 0.2025,
    "Grabhund": -0.04,
    "Säureschnecke": 0.39,
    "Krogg": 2.11,
@@ -35522,7 +35522,7 @@
    "Riesenfledermaus": "Biss Trefferbild",
    "Goblin-Schamane": "Hieb Trefferbild",
    "Riesenspinne": "Biss Stand beim Aufschlag (keine Kopfknochen)",
-   "Große Spinne": "Biss Stand beim Aufschlag (1,35x Riesenspinne, keine Kopfknochen)",
+   "Tiefwaldspinne": "Biss Stand beim Aufschlag (1,35x Riesenspinne, keine Kopfknochen)",
    "Grabhund": "Biss Trefferbild",
    "Säureschnecke": "Biss Trefferbild",
    "Krogg": "Hieb Trefferbild",
@@ -35583,7 +35583,7 @@
     "gehen": 1.46,
     "rennen": 2.2
    },
-   "Große Spinne": {
+   "Tiefwaldspinne": {
     "gehen": 1.97,
     "rennen": 2.2
    },
@@ -35674,7 +35674,7 @@
    "Wolf": 2.25,
    "Grimmzahn": 1.42,
    "Riesenspinne": 2.4,
-   "Große Spinne": 2.7,
+   "Tiefwaldspinne": 2.7,
    "Goblin-Späher": 5.14,
    "Goblin": 5.19,
    "Kobold": 5.31,
@@ -35841,7 +35841,7 @@
    "Riesenspinne": [
     "Biss"
    ],
-   "Große Spinne": [
+   "Tiefwaldspinne": [
     "Biss"
    ],
    "Goblin": [
@@ -35920,7 +35920,7 @@
    "Wolf": 1.55,
    "Grimmzahn": 2.45,
    "Riesenspinne": 0.45,
-   "Große Spinne": 0.6075,
+   "Tiefwaldspinne": 0.6075,
    "Goblin": 1.45,
    "Goblin-Späher": 1.4,
    "Kobold": 1.0,
@@ -35977,7 +35977,7 @@
    "Riesenspinne": {
     "Biss": 0.0
    },
-   "Große Spinne": {
+   "Tiefwaldspinne": {
     "Biss": 0.0
    },
    "Goblin": {
@@ -36142,7 +36142,7 @@
    "soeldner:ROGUE:shortbow": "shortbow",
    "held:ROGUE:shortbow": "shortbow",
    "Riesenspinne": "giant_spider_netz",
-   "Große Spinne": "great_spider_netz",
+   "Tiefwaldspinne": "great_spider_netz",
    "Goblin-Späher": "goblin_archer",
    "Goblin-Schamane": "goblin_shaman",
    "Säureschnecke": "ochre_jelly_saeure"
@@ -41924,7 +41924,7 @@
      ]
     ]
    },
-   "Große Spinne": {
+   "Tiefwaldspinne": {
     "angriffe": {
      "Biss": {
       "biss": true,
@@ -58601,7 +58601,7 @@
       "Wildschwein",
       "Riesen-Hundertfüßer",
       "Riesenspinne",
-      "Große Spinne",
+      "Tiefwaldspinne",
       "Riesenegel"
      ],
      "merkmale": {
