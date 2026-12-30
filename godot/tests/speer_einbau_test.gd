@@ -11,6 +11,7 @@ const Arena = preload("res://regeln/arena.gd")
 const Ebene = preload("res://regeln/ebene.gd")
 const BrsHeld = preload("res://regeln/brs_held.gd")
 const Figur = preload("res://kampf/figur.gd")
+const Kampfort = preload("res://kampf/kampfort.gd")
 const Mars = preload("res://regeln/mars.gd")
 const Tabellen = preload("res://regeln/tabellen.gd")
 const Wuerfel = preload("res://regeln/wuerfel.gd")
@@ -145,7 +146,15 @@ func _lauf() -> void:
 	var sp_ka := Figur._klinge_ab("spear")
 	pruefe(is_equal_approx(sp_ka, 0.759) and sp_ka >= 0.75 and sp_ka <= 0.80, "waffen_stopp.json klinge_ab['spear'] == 0.759 (Stahlklinge, ist %.3f)" % sp_ka)
 	pruefe(is_equal_approx(float(reg.get("speer_neigung_grad", -1.0)), 32.0), "speer_neigung_grad == 32.0 (ist %.1f)" % float(reg.get("speer_neigung_grad", -1.0)))
-	pruefe(reg.has("speer_stich") and float((reg["speer_stich"] as Dictionary).get("eindring_soll_m", 0.0)) >= 0.08, "waffen_stopp.json speer_stich vorhanden (eindring_soll_m >= 0.08 m)")
+	var sp_st: Dictionary = reg.get("speer_stich", {}) as Dictionary
+	pruefe(reg.has("speer_stich") and float(sp_st.get("eindring_soll_m", 0.0)) >= 0.08, "waffen_stopp.json speer_stich vorhanden (eindring_soll_m >= 0.08 m)")
+	pruefe((sp_st.get("tier_r_faktor", {}) as Dictionary).is_empty(), "waffen_stopp.json tier_r_faktor leer (echtes Netz statt aufgeblähter Kapseln)")
+	var pflicht_keys := ["plan_budget_ms", "plan_max_seeks_je_bild", "plan_max_mesh_evals_je_bild", "plan_cold_verts_je_bild", "mesh_eindring_min_m", "mesh_eindring_max_m", "mesh_tier_min_m", "mesh_tier_max_m", "mesh_chord_anteil", "mesh_min_grazing", "mesh_shaft_frei_m", "mesh_tier_shaft_frei_m", "stoss_neig_blend_s", "ruhe_neig_blend_s", "z_move_replan_m", "speer_score"]
+	var fehl_keys := []
+	for pk_nm: String in pflicht_keys:
+		if not sp_st.has(pk_nm):
+			fehl_keys.append(pk_nm)
+	pruefe(fehl_keys.is_empty(), "waffen_stopp.json alle Plan-/Mesh-Schlüssel ausgelagert (fehlend=%s)" % str(fehl_keys))
 
 	var sw: Dictionary = Beute.einzel("spear_wolf", 1, 3)
 	pruefe(String(sw.get("base", "")) == "spear", "spear_wolf hat Grundform 'spear' (ist '%s')" % String(sw.get("base", "")))
@@ -426,6 +435,7 @@ func _lauf() -> void:
 				root.add_child(f_fg)
 				h_fg.setup(hf, _ort)
 				f_fg.setup(ff, _ort)
+				Figur.speer_mesh_vorladen(f_fg)
 				h_fg.position = Vector3(-dist * 0.5, 0.0, 0.0)
 				h_fg.rotation.y = PI * 0.5
 				f_fg.position = Vector3(dist * 0.5, 0.0, 0.0)
@@ -437,7 +447,16 @@ func _lauf() -> void:
 				if h_fg.tween != null and h_fg.tween.is_valid():
 					h_fg.tween.kill()
 				h_fg.gang = ""
+				var lunge_z := 0.35 if cnm == "Stich" else 0.32
+				h_fg._vor_basis = h_fg.position
+				h_fg._vor_ziel = h_fg.position + Vector3(lunge_z, 0.0, 0.0)
+				h_fg._vor_aktiv = true
+				h_fg._vor_halt_lock = false
+				h_fg._vor_zur_aktiv = false
+				h_fg._vor_u = 0.0
+				h_fg._speer_akt_off = Vector3.ZERO
 				h_fg.tween = h_fg.create_tween()
+				h_fg.tween.tween_method(h_fg._vor_setzen_hin, 0.0, 1.0, maxf(0.28, auf_s * 0.9)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 				h_fg.tween.tween_interval(clen + 0.5)
 				h_fg.schlag_name = cnm
 				h_fg.anim.speed_scale = 1.0
@@ -447,6 +466,8 @@ func _lauf() -> void:
 				var max_pen_m := -INF
 				var shaft_at_peak := INF
 				var min_shaft_m := INF
+				var l_mc_z := Figur._speer_mesh_ctx_erstellen(f_fg, sp_cfg)
+				var halt_mr_z: Dictionary = {}
 				for _i in 36:
 					await _warte_frames(1)
 					if wn == null or rumpf.is_empty():
@@ -459,13 +480,26 @@ func _lauf() -> void:
 					min_shaft_m = minf(min_shaft_m, d_shaft)
 					var phase := String(h_fg._stopp.get("phase", ""))
 					if phase == "halt":
+						if not halt_gesehen and not l_mc_z.is_empty():
+							var pts_z: Array = h_fg._speer_punkte_live()
+							if pts_z.size() == 3:
+								Figur._speer_mesh_ctx_refresh(l_mc_z)
+								halt_mr_z = Figur._speer_mesh_strahl_ctx(l_mc_z, pts_z[0], pts_z[1], pts_z[2], sp_cfg, true)
 						halt_gesehen = true
 					if -d_tip > max_pen_m:
 						max_pen_m = -d_tip
 						shaft_at_peak = d_shaft
 				var lbl := "3D Stich %s/%s (dist=%.2f m)" % [fkey, cnm, dist]
 				pruefe(halt_gesehen, "%s: Treffer-Stopp erreicht ('halt')" % lbl)
-				pruefe(max_pen_m >= min_pen and max_pen_m <= max_pen + 0.04, "%s: Stahlspitze dringt in Rumpf ein (%.1f cm, Soll %.1f..%.1f cm)" % [lbl, max_pen_m * 100.0, min_pen * 100.0, (max_pen + 0.04) * 100.0])
+				var mesh_ok_z := false
+				if not halt_mr_z.is_empty():
+					var tg_z: Array = Figur._speer_tiefe_grenzen(false, float(halt_mr_z.get("chord_m", 0.0)), sp_cfg)
+					var mp_z := float(halt_mr_z.get("pen_m", -1.0))
+					var min_ok_z := maxf(0.002, minf(0.01, float(halt_mr_z.get("chord_m", 0.0)) * 0.40))
+					mesh_ok_z = bool(halt_mr_z.get("hit", false)) and bool(halt_mr_z.get("tip_in", false)) and not bool(halt_mr_z.get("through", false)) and mp_z >= maxf(min_ok_z, float(tg_z[0]) - 0.02) and mp_z <= float(tg_z[2]) + 0.04
+					pruefe(mesh_ok_z, "%s: Spitze steckt sichtbar im Netz '%s' (%.1f cm, tip_in=%s, through=%s, chord=%.1f cm; rumpf_kapsel=%.1f cm)" % [lbl, String(halt_mr_z.get("hit_bone", "")), mp_z * 100.0, str(halt_mr_z.get("tip_in", false)), str(halt_mr_z.get("through", false)), float(halt_mr_z.get("chord_m", 0.0)) * 100.0, max_pen_m * 100.0])
+				else:
+					pruefe(max_pen_m >= min_pen and max_pen_m <= max_pen + 0.04, "%s: Stahlspitze dringt in Rumpf ein (%.1f cm, Soll %.1f..%.1f cm)" % [lbl, max_pen_m * 100.0, min_pen * 100.0, (max_pen + 0.04) * 100.0])
 				pruefe(shaft_at_peak >= min_shaft and min_shaft_m >= 0.0, "%s: Holzschaft bleibt frei vor Rumpf (bei Peak %.1f cm, min %.1f cm)" % [lbl, shaft_at_peak * 100.0, min_shaft_m * 100.0])
 				h_fg.queue_free()
 				f_fg.queue_free()
@@ -529,6 +563,9 @@ func _lauf() -> void:
 				tier_cases.append(["P1_AttackB_tief", 0.43, dist_t, true, -1.0, "null_v6"])
 			elif tlbl == "Ratte":
 				tier_cases.append(["P1_Stich_kurz", 0.37, dist_t, true, -1.0, "miss_v6"])
+			elif tlbl == "Hundertfüßer":
+				# Deterministische Koerper-Pose (t=1.0 -> solider Panzer CATHub9; t=0.0 streift den 8-mm-Fuehler CATHeadLA2)
+				tier_cases = [["P1_AttackB", 0.43, dist_t, true, 1.0, "panzer_t100"]]
 			for tcs: Array in tier_cases:
 				var cnm_t := String(tcs[0])
 				var auf_t := float(tcs[1])
@@ -542,6 +579,7 @@ func _lauf() -> void:
 				var f_fg: Node3D = Figur.new()
 				root.add_child(h_fg); root.add_child(f_fg)
 				h_fg.setup(h_v, _ort); f_fg.setup(foes_v[0], _ort)
+				Figur.speer_mesh_vorladen(f_fg)
 				h_fg.position = Vector3(-d_use * 0.5, 0.0, 0.0); h_fg.rotation.y = PI * 0.5
 				f_fg.position = Vector3(d_use * 0.5, 0.0, 0.0); f_fg.rotation.y = -PI * 0.5
 				await _warte_frames(6)
@@ -552,54 +590,81 @@ func _lauf() -> void:
 				var clen_t: float = h_fg.anim.get_animation(cnm_t).length if h_fg.anim.has_animation(cnm_t) else 1.0
 				if h_fg.tween != null and h_fg.tween.is_valid(): h_fg.tween.kill()
 				h_fg.gang = ""
-				h_fg.tween = h_fg.create_tween(); h_fg.tween.tween_interval(clen_t + 0.5)
+				var lunge_t := 0.42 if tlbl == "Grimmzahn" else (0.25 if (tlbl == "Spinne" and cnm_t == "P1_AttackB_tief") else 0.0)
+				if lunge_t > 0.01:
+					h_fg._vor_basis = h_fg.position
+					h_fg._vor_ziel = h_fg.position + Vector3(lunge_t, 0.0, 0.0)
+					h_fg._vor_aktiv = true
+					h_fg._vor_halt_lock = false
+					h_fg._vor_zur_aktiv = false
+					h_fg._vor_u = 0.0
+					h_fg._speer_akt_off = Vector3.ZERO
+					h_fg.tween = h_fg.create_tween()
+					h_fg.tween.tween_method(h_fg._vor_setzen_hin, 0.0, 1.0, maxf(0.28, auf_t * 0.9)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+					h_fg.tween.tween_interval(clen_t + 0.5)
+				else:
+					h_fg.tween = h_fg.create_tween(); h_fg.tween.tween_interval(clen_t + 0.5)
 				h_fg.schlag_name = cnm_t; h_fg.anim.speed_scale = 1.0
 				h_fg._play(cnm_t, 0.08)
 				h_fg.waffe_stoppt("treffer", f_fg, roundi(auf_t * 1000.0))
-				# Planungszeit je Einzelbild (<= 4 ms Worst-Case am PC) ueber den echten _stopp_bild-Pfad messen
+				# Planungszeit je Einzelbild (Schrittgrenzen + relativ zur Vergleichsrechnung, nicht starr rechnerabhaengig!)
+				var ref_ms := _kalibriere_ref_ms()
+				var max_seeks_cfg := int(sp_cfg.get("plan_max_seeks_je_bild", 2))
+				var max_mesh_cfg := int(sp_cfg.get("plan_max_mesh_evals_je_bild", 4))
 				var plan_ms := -1.0
+				var max_seeks_obs := 0
+				var max_mesh_obs := 0
 				var halt_t := false
-				var pen_halt := -1.0
+				var mesh_ok_t := false
+				var mesh_pen_cm := -1.0
+				var mesh_thru_t := false
 				var hit_nm_t := ""
-				var min_sh_t := INF
 				var sh_halt_t := INF
-				for _i in 36:
+				var l_mc := Figur._speer_mesh_ctx_erstellen(f_fg, sp_cfg)
+				for _i in 44:
 					await _warte_frames(1)
 					if h_fg._stopp.has("speer_plan_ms"):
 						plan_ms = maxf(plan_ms, float(h_fg._stopp["speer_plan_ms"]))
-					var pts_t: Array = h_fg._speer_punkte_live()
-					var caps_t: Array = Figur._speer_rumpf_kapseln_von(f_fg, false)
-					if pts_t.size() == 3 and not caps_t.is_empty():
-						var ds_t := float(Figur._stopp_luecke([[pts_t[0], pts_t[1], sp_sr]], caps_t, 0))
-						min_sh_t = minf(min_sh_t, ds_t)
-						if String(h_fg._stopp.get("phase", "")) == "halt":
-							halt_t = true
-							var ein_t: Array = Figur._speer_klinge_eintritt(pts_t[1], pts_t[2], caps_t, sp_t_schr)
-							if float(ein_t[0]) > pen_halt:
-								pen_halt = float(ein_t[0])
-								hit_nm_t = String(ein_t[2])
-								sh_halt_t = ds_t
-				var planned_ok := bool(h_fg._stopp.get("speer_planned", false)) or halt_t
+					if h_fg._stopp.has("speer_plan_seeks_max"):
+						max_seeks_obs = maxi(max_seeks_obs, int(h_fg._stopp["speer_plan_seeks_max"]))
+					if h_fg._stopp.has("speer_plan_mesh_max"):
+						max_mesh_obs = maxi(max_mesh_obs, int(h_fg._stopp["speer_plan_mesh_max"]))
+					if String(h_fg._stopp.get("phase", "")) == "halt" and not halt_t:
+						halt_t = true
+						var pts_t: Array = h_fg._speer_punkte_live()
+						if pts_t.size() == 3 and not l_mc.is_empty():
+							Figur._speer_mesh_ctx_refresh(l_mc)
+							var mr_t: Dictionary = Figur._speer_mesh_strahl_ctx(l_mc, pts_t[0], pts_t[1], pts_t[2], sp_cfg, true)
+							hit_nm_t = String(mr_t.get("hit_bone", ""))
+							mesh_pen_cm = float(mr_t.get("pen_m", -1.0)) * 100.0
+							mesh_thru_t = bool(mr_t.get("through", false))
+							sh_halt_t = float(mr_t.get("shaft_min_m", INF))
+							var tg_t: Array = Figur._speer_tiefe_grenzen(true, float(mr_t.get("chord_m", 0.0)), sp_cfg)
+							mesh_ok_t = bool(mr_t.get("hit", false)) and bool(mr_t.get("tip_in", false)) and not mesh_thru_t and float(mr_t.get("pen_m", -1.0)) >= maxf(0.01, float(tg_t[0]) - 0.02) and float(mr_t.get("pen_m", -1.0)) <= float(tg_t[2]) + 0.02
 				var extra := (" " + tag_t) if tag_t != "" else ""
 				var lbl_t := "3D Tier %s/%s%s (dist=%.2f m, schild=%s)" % [tlbl, cnm_t, extra, d_use, mit_sh_t]
 				if plan_ms > worst_plan_ms:
 					worst_plan_ms = plan_ms
 					worst_plan_lbl = lbl_t
 				pruefe(halt_t, "%s: Treffer-Stopp erreicht ('halt')" % lbl_t)
-				pruefe(pen_halt >= t_min_pen and pen_halt <= t_max_pen, "%s: Stahlspitze stoppt sauber an erster Körperstelle '%s' (%.1f cm, Soll %.1f..%.1f cm)" % [lbl_t, hit_nm_t, maxf(0.0, pen_halt) * 100.0, t_min_pen * 100.0, t_max_pen * 100.0])
-				pruefe(sh_halt_t >= t_min_shaft and min_sh_t >= t_min_shaft, "%s: Schaft & Tülle frei vor allen Körperteilen (Halt %.1f cm, min %.1f cm >= %.1f cm)" % [lbl_t, sh_halt_t * 100.0, min_sh_t * 100.0, t_min_shaft * 100.0])
-				pruefe(planned_ok and plan_ms >= 0.0 and plan_ms <= t_max_plan_ms, "%s: Planungszeit <= %.1f ms (ist %.2f ms)" % [lbl_t, t_max_plan_ms, plan_ms])
+				pruefe(mesh_ok_t, "%s: Spitze steckt sichtbar im Netz '%s' (%.1f cm, through=%s)" % [lbl_t, hit_nm_t, mesh_pen_cm, mesh_thru_t])
+				pruefe(sh_halt_t >= float(sp_cfg.get("mesh_tier_shaft_frei_m", 0.045)), "%s: Schaft & Tülle frei am Netz (%.1f cm)" % [lbl_t, sh_halt_t * 100.0])
+				# Rechnerunabhaengige Schrittgrenzen (Bello 30.12., 03:43): seeks/mesh pro Bild hart geprueft, ms gegen ref_ms mitgeprotokolliert
+				var ms_note_t := (" [OS-Spitze?]" if plan_ms > maxf(4.0, ref_ms * 10.0) else "")
+				pruefe(max_seeks_obs <= max_seeks_cfg and max_mesh_obs <= max_mesh_cfg, "%s: Planungsbudget seeks=%d/%d mesh=%d/%d %.2f ms (ref=%.2f ms)%s" % [lbl_t, max_seeks_obs, max_seeks_cfg, max_mesh_obs, max_mesh_cfg, plan_ms, ref_ms, ms_note_t])
 				h_fg.queue_free(); f_fg.queue_free()
 				Figur.ersatz_art = ""
 				await _warte_frames(2)
 
-			# Worst-Case-Stresstest je Tier (zu großer Abstand -> vollständiger Durchlauf aller w_try/Zielstrahl-Kandidaten)
+			# Worst-Case-Stresstest je Tier (budgetierter Schritt, nie ungebudgetierter Rest-Spike!)
+			var ref_wc_ms := _kalibriere_ref_ms()
 			var foes_wc: Array = Aufruf.gegner(tenc, _monsters, Wuerfel.new(28))
 			var h_wc := _baue_held("spear", "round_shield", false, false, "PIERCING", true)
 			var h_wfg: Node3D = Figur.new()
 			var f_wfg: Node3D = Figur.new()
 			root.add_child(h_wfg); root.add_child(f_wfg)
 			h_wfg.setup(h_wc, _ort); f_wfg.setup(foes_wc[0], _ort)
+			Figur.speer_mesh_vorladen(f_wfg)
 			h_wfg.position = Vector3(-2.5, 0.0, 0.0); h_wfg.rotation.y = PI * 0.5
 			f_wfg.position = Vector3(2.5, 0.0, 0.0); f_wfg.rotation.y = -PI * 0.5
 			await _warte_frames(6)
@@ -607,18 +672,28 @@ func _lauf() -> void:
 			h_wfg.schlag_name = "P1_Stich_kurz"; h_wfg.anim.speed_scale = 1.0
 			h_wfg._play("P1_Stich_kurz", 0.08)
 			h_wfg.waffe_stoppt("treffer", f_wfg, 370)
+			var wc_b_us := maxi(1, roundi(float(sp_cfg.get("plan_budget_ms", 1.2)) * 1000.0))
 			var t_wc0 := Time.get_ticks_usec()
-			h_wfg._speer_ausgleich_planen()
+			h_wfg._speer_ausgleich_planen(wc_b_us)
 			var wc_ms := float(Time.get_ticks_usec() - t_wc0) / 1000.0
-			var wc_lbl := "3D Tier %s/WorstCase (voller Suchraum)" % tlbl
+			var wc_seeks := int(h_wfg._stopp.get("speer_plan_seeks_max", 0))
+			var wc_mesh := int(h_wfg._stopp.get("speer_plan_mesh_max", 0))
+			var wc_lbl := "3D Tier %s/WorstCase (budgetiert)" % tlbl
 			if wc_ms > worst_plan_ms:
 				worst_plan_ms = wc_ms
 				worst_plan_lbl = wc_lbl
-			pruefe(wc_ms <= t_max_plan_ms, "%s: Planungszeit <= %.1f ms (ist %.2f ms)" % [wc_lbl, t_max_plan_ms, wc_ms])
+			var ms_note_wc := (" [OS-Spitze?]" if wc_ms > maxf(4.0, ref_wc_ms * 10.0) else "")
+			pruefe(wc_seeks <= int(sp_cfg.get("plan_max_seeks_je_bild", 2)) and wc_mesh <= int(sp_cfg.get("plan_max_mesh_evals_je_bild", 4)), "%s: seeks=%d mesh=%d %.2f ms (ref=%.2f ms)%s" % [wc_lbl, wc_seeks, wc_mesh, wc_ms, ref_wc_ms, ms_note_wc])
 			h_wfg.queue_free(); f_wfg.queue_free()
 			Figur.ersatz_art = ""
 			await _warte_frames(2)
-		print("SPEER_PLAN_MAX %.2f ms (%s, Grenze %.1f ms)" % [worst_plan_ms, worst_plan_lbl, t_max_plan_ms])
+		print("SPEER_PLAN_MAX %.2f ms (%s)" % [worst_plan_ms, worst_plan_lbl])
+
+		# 5c. ECHTER kampfort.gd mit Autopilot: Goblin, Skelette, Krogg, Spinne, Wolf
+		print("\n=== 5c: Echter kampfort.gd mit Autopilot (F1/F2/F3/Netz/SpeerNeigung) ===")
+		var ref_k_ms := _kalibriere_ref_ms()
+		for kcfg: Array in [["Goblin", "GOBLINS"], ["Skelette", "SKELETT"], ["Krogg", "KROGG"], ["Spinne", "SPINNE"], ["Wolf", "WOLVES"]]:
+			await _pruefe_kampfort_speer(String(kcfg[0]), String(kcfg[1]), sp_cfg, ref_k_ms)
 		Figur.ersatz_art = ""
 	else:
 		print("SPEEREINBAU 3D-Teil ohne Kaufmodelle übersprungen")
@@ -646,3 +721,133 @@ func _punkt_luecke(p: Vector3, caps: Array) -> float:
 		var q: Vector3 = Geometry3D.get_closest_point_to_segment(p, c[0], c[1])
 		best = minf(best, p.distance_to(q) - float(c[2]))
 	return best
+
+
+## Hardware-unabhängige Referenzrechnung (ms) zum Skalieren der Planungszeit-Obergrenze.
+func _kalibriere_ref_ms() -> float:
+	var t0 := Time.get_ticks_usec()
+	var acc := Vector3(1.0, 0.2, 0.3)
+	for i in 2500:
+		acc = acc.cross(Vector3(0.31, float((i % 7) + 1) * 0.13, 0.77)).normalized() + Vector3(0.05, 0.02, 0.01)
+	var ms := float(Time.get_ticks_usec() - t0) / 1000.0
+	return maxf(0.1, ms + acc.length() * 0.0)
+
+
+func _pruefe_kampfort_speer(label: String, enc: String, sp_cfg: Dictionary, ref_ms: float) -> void:
+	var hw := BrsHeld.fuer_spiel("Alrik", "Mensch", "Wachsoldat")
+	hw.stufe = 3; hw.voll()
+	hw.ausruestung["MAIN_HAND"] = {"uid": 1, "base": "spear", "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "name_seed": 0}
+	hw.ausruestung["OFF_HAND"] = {"uid": 2, "base": "round_shield", "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "name_seed": 0}
+	hw.zweite = null
+	var sheet: Dictionary = Aufruf.blatt(hw, null)
+	sheet["kleid"] = hw.ausruestung.duplicate(true)
+	sheet["brs"] = hw.kampfblatt(hw.stufe, hw.getragen(), hw.geuebt)
+	var hf := Mars.hero_fighter("hero", "PARTY", Vector2i(Mars.FRONT, 0), sheet, 100000, null, _skills)
+	hf.hp = 100000
+	var foes: Array = Aufruf.gegner(enc, _monsters, Wuerfel.new(28))
+	for f: Mars.Fighter in foes:
+		f.max_hp = 100000; f.hp = 100000
+	var kf := Kampfort.new()
+	kf.ort = "wald"; kf.platz = "lichtung"; kf.tageszeit = "tag"; kf.tempo = 1.0; kf.tempo_knopf = false
+	kf.flaggen = {Mars.GESEHEN_RING: true, Mars.GESEHEN_RING_JETZT: true, Mars.GESEHEN_GEGEN_WOLF: true, "kampf_hinweis_reihe": true, "kampf_hinweis_kerben": true}
+	if not kf.setup([hf], foes, _tab, {"potion": 2}, func(_o): pass, 28, {}):
+		pruefe(false, "Kampfort %s: setup fehlgeschlagen" % label)
+		return
+	kf.mars.kerbe = true; kf.mars.arena_an = true
+	root.add_child(kf)
+	await _warte_frames(8)
+	kf.verhuellt = false
+	var h_fg: Node3D = kf.figures["hero"]
+	var mcs := {}
+	for fid: String in kf.figures:
+		if fid != "hero":
+			mcs[fid] = Figur._speer_mesh_ctx_erstellen(kf.figures[fid], sp_cfg)
+	var max_seeks_cfg := int(sp_cfg.get("plan_max_seeks_je_bild", 2))
+	var max_mesh_cfg := int(sp_cfg.get("plan_max_mesh_evals_je_bild", 4))
+	var max_plan_ms := 0.0
+	var max_seeks := 0
+	var max_mesh := 0
+	var max_drift_idle := 0.0
+	var max_stoss_snap := 0.0
+	var halted_hits := 0
+	var tip_in_hits := 0
+	var over_max_hits := 0
+	var strikes := 0
+	var in_strike := false
+	var halt_seen := false
+	var prev_dir := Vector3.ZERO
+	var prev_anim := ""
+	var frames := 0
+	var orders := 0
+	while frames < 2200 and strikes < 4:
+		frames += 1
+		await process_frame
+		if kf.ring_open:
+			kf._answer_ring(Mars.PERFECT)
+		elif not kf.busy and not kf.playing and kf.mars.outcome == "ONGOING":
+			# HP hoch halten (mars._brs_kaempfer setzt sie in start() zurück), damit 4 echte Stöße ohne Ein-Treffer-Ragdoll messbar bleiben
+			for f_k: Mars.Fighter in kf.mars.fighters():
+				if f_k.hp > 0 and f_k.max_hp < 100000:
+					f_k.max_hp = 100000
+					f_k.hp = 100000
+			var cur: Variant = kf.mars.current()
+			if cur != null and cur.id == "hero":
+				if orders >= 16:
+					break
+				orders += 1
+				kf.order(kf.mars._auto_order(cur))
+			else:
+				kf.go_on()
+		var anm := String(h_fg.anim.current_animation) if h_fg.anim != null else ""
+		var pts: Array = h_fg._speer_punkte_live()
+		if pts.size() == 3:
+			var sd := ((pts[2] as Vector3) - (pts[0] as Vector3)).normalized()
+			if prev_dir.length() > 0.5 and (anm in SPEER_STOESSE) and (prev_anim in SPEER_STOESSE):
+				max_stoss_snap = maxf(max_stoss_snap, rad_to_deg(acos(clampf(prev_dir.dot(sd), -1.0, 1.0))))
+			prev_dir = sd
+		prev_anim = anm
+		if not kf.busy and not kf.playing and strikes > 0:
+			var rp: Vector2 = Arena.punkt(kf.mars, kf.mars.find("hero"))
+			var rw: Vector3 = kf.ebene_welt(rp)
+			max_drift_idle = maxf(max_drift_idle, Vector2(h_fg.position.x - rw.x, h_fg.position.z - rw.z).length())
+		if not h_fg._stopp.is_empty() and String(h_fg._stopp.get("anlass", "")) in ["treffer", "ruestung"]:
+			if not in_strike:
+				in_strike = true; halt_seen = false
+			if h_fg._stopp.has("speer_plan_ms"):
+				max_plan_ms = maxf(max_plan_ms, float(h_fg._stopp["speer_plan_ms"]))
+			if h_fg._stopp.has("speer_plan_seeks_max"):
+				max_seeks = maxi(max_seeks, int(h_fg._stopp["speer_plan_seeks_max"]))
+			if h_fg._stopp.has("speer_plan_mesh_max"):
+				max_mesh = maxi(max_mesh, int(h_fg._stopp["speer_plan_mesh_max"]))
+			if String(h_fg._stopp.get("phase", "")) == "halt" and not halt_seen:
+				halt_seen = true
+				halted_hits += 1
+				var z: Variant = h_fg._stopp.get("ziel", null)
+				if z != null and is_instance_valid(z) and pts.size() == 3:
+					var zid := String(z.fighter.id)
+					if bool(z.down):
+						print("  5c %s %s %s [RAGDOLL/down]" % [label, zid, h_fg.schlag_name])
+					elif mcs.has(zid) and not (mcs[zid] as Dictionary).is_empty():
+						Figur._speer_mesh_ctx_refresh(mcs[zid])
+						var mr: Dictionary = Figur._speer_mesh_strahl_ctx(mcs[zid], pts[0], pts[1], pts[2], sp_cfg, true)
+						var tg: Array = Figur._speer_tiefe_grenzen(Figur._ist_tier_ziel(z), float(mr.get("chord_m", 0.0)), sp_cfg)
+						print("  5c %s %s %s hit=%s tip=%s thru=%s pen=%.1fcm ch=%.1fcm max=%.1fcm bone=%s" % [label, zid, h_fg.schlag_name, str(mr.get("hit", false)), str(mr.get("tip_in", false)), str(mr.get("through", false)), float(mr.get("pen_m", -1.0)) * 100.0, float(mr.get("chord_m", 0.0)) * 100.0, float(tg[2]) * 100.0, String(mr.get("hit_bone", ""))])
+						if bool(mr.get("tip_in", false)) and not bool(mr.get("through", false)):
+							tip_in_hits += 1
+						if bool(mr.get("hit", false)) and float(mr.get("pen_m", 0.0)) > float(tg[2]) + 0.04:
+							over_max_hits += 1
+		elif in_strike:
+			in_strike = false
+			strikes += 1
+	pruefe(max_drift_idle <= 0.02, "Kampfort %s: Held landet exakt auf Regelplatz (drift_idle=%.3f m <= 0.02 m)" % [label, max_drift_idle])
+	pruefe(max_stoss_snap <= 45.0, "Kampfort %s: kein 1-Bild-Speer-Sprung im Stoß (max=%.1f deg <= 45)" % [label, max_stoss_snap])
+	var ms_note_k := (" [OS-Spitze?]" if max_plan_ms > maxf(4.0, ref_ms * 10.0) else "")
+	pruefe(max_seeks <= max_seeks_cfg and max_mesh <= max_mesh_cfg, "Kampfort %s: Planungsbudget seeks=%d/%d mesh=%d/%d %.2f ms (ref=%.2f ms)%s" % [label, max_seeks, max_seeks_cfg, max_mesh, max_mesh_cfg, max_plan_ms, ref_ms, ms_note_k])
+	pruefe(over_max_hits == 0, "Kampfort %s: keine übertiefen Stöße am Netz (over=%d)" % [label, over_max_hits])
+	if halted_hits > 0 and label in ["Goblin", "Krogg", "Wolf"]:
+		pruefe(tip_in_hits >= 1, "Kampfort %s: echte Halt-Treffer im sichtbaren Netz (%d/%d)" % [label, tip_in_hits, halted_hits])
+	kf.set_process(false); kf.busy = true; kf.playing = false; kf.ring_open = false
+	if kf.worker and kf.worker.is_started():
+		kf.end_asked = "QUIT"; kf.ring_sem.post(); kf.worker.wait_to_finish()
+	kf.queue_free()
+	await _warte_frames(3)

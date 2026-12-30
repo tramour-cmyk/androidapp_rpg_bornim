@@ -242,6 +242,16 @@ func _ready() -> void:
 	shown = _state_now()
 	for fig in figures.values():
 		fig.snap_to(_spot_pos(fig.fighter, shown.places[fig.fighter.id]))
+	# Speer-Mesh-Cache vorab unter Kampfblende füllen (nur falls ein Held Speer trägt — 0 ms für alle anderen Waffen!)
+	var _hat_speer := false
+	for fig_p: Variant in figures.values():
+		if fig_p.fighter != null and fig_p.fighter.monster == null and fig_p._ist_speer():
+			_hat_speer = true
+			break
+	if _hat_speer:
+		for fig_f: Variant in figures.values():
+			if fig_f.fighter != null and fig_f.fighter.monster != null:
+				Figur.speer_mesh_vorladen(fig_f)
 	# 2188.4 Teil 2 (Chef 05.12., 21:40: „A“): wo das Bild die Figuren aufstellt, beginnt die Ebene (bis 2188.5)
 	if mars._ebene_an():
 		for fig: Variant in figures.values():
