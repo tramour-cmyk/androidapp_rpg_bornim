@@ -137,6 +137,7 @@ var fidget_at := 0      # Chef 08:57 (8): in Ruhe ab und zu Lefzen zeigen oder s
 var paws: Array = []    # Runde 14: Kontaktschatten je Pfote [Knochen, Länge, Fleck]
 var hurt_at := -1.0      # 249: seit wann (kampfort.clock_ms) der Getroffene zittert
 var zittern_von := Vector3.INF     # 2071: von wo der Treffer kam (Welt), das Zittern geht nie dorthin
+var zittern_max := INF     # Stoß: so weit (m) zittert er höchstens, solange die Spitze in ihm steckt (_stopp_bild des Angreifers)
 var model_rest := Vector3.ZERO
 var gob_h := 0.0        # Goblin: Scheitel in Modellmetern (goblin-info.json), für Namen und Ansage (head())
 ## 348.12f (Chef 27.10., 18:01, Archiv: „Bewegungen mit Ortswechsel im Kampfort, nicht auf der Stelle“): Wurzelweg je Bewegung
@@ -2070,6 +2071,8 @@ func _shake() -> void:
 				v = -v
 			if v.dot(d) > 0.0:
 				v -= d * v.dot(d)
+	if v.length() > zittern_max:
+		v = v.limit_length(zittern_max)
 	model.position = model_rest + inv * (v + Vector3(sway, 0, 0)) + stoss_off + hub_off
 
 
@@ -8189,12 +8192,20 @@ func _ziel_weiter() -> void:
 		(zt as Tween).play()
 
 
+## die Waffe ist vom Ziel weg: es bewegt sich weiter und zittert wieder frei (nur, wenn sie selbst in ihm steckte)
+func _ziel_los() -> void:
+	_ziel_weiter()
+	if _stopp.get("steckt", false) and is_instance_valid(_stopp.get("ziel")):
+		_stopp["ziel"].zittern_max = INF
+	_stopp.erase("steckt")
+
+
 ## Ende des Stopps
 func _stopp_ende() -> void:
 	_blut_ohne_kontakt()
 	_blut_cb.clear()
 	_kontakt_feuern()
-	_ziel_weiter()
+	_ziel_los()
 	_stopp = {}
 
 
@@ -8204,10 +8215,18 @@ func _stopp_bild(dt: float) -> void:
 	if down or not is_instance_valid(_stopp["ziel"]) or not lunging():
 		_stopp_ende()
 		return
-	# Stoß: Blut und Zucken erst, wenn die Spitze im Körper hält, nicht bei der ersten Berührung auf dem Weg hinein (das Ziel zuckte
-	# sonst vor der Spitze weg, je nach Bildrate verschieden weit)
-	if not (_stopp["phase"] == "suche" and _stoss_tiefe > 0.0 and _stopp["anlass"] == "treffer"):
-		_blut_bild(dt)
+	_blut_bild(dt)
+	# Stoß: Blut, Zucken, Zahl und Klang kommen mit der ersten Berührung wie bei jeder Waffe. Von da an steht das Ziel mit, wie im Halt,
+	# bis die Spitze wieder heraus ist, und zittert so lange nur wenig (werte.json arena.vorstoss.stoss „zitter_m“): das volle Zittern
+	# (bis 8 cm) zog es sonst von ihr herunter, je nach Bildrate verschieden weit
+	var steckt: bool = _stoss_tiefe > 0.0 and _stopp["anlass"] == "treffer" and not (_stopp["blut"] as Dictionary).is_empty() \
+			and (_stopp["phase"] != "zurueck" or _stopp_luecke(_waffe_kapseln(true), _stopp["ziel"].koerper(), 0) < 0.0)
+	if steckt:
+		_ziel_halt()
+		_stopp["ziel"].zittern_max = float(Arena.stoss_regel(_waffe_id()).get("zitter_m", INF))
+		_stopp["steckt"] = true
+	elif _stopp["phase"] == "zurueck":
+		_ziel_los()
 	# steht die Waffe am Halt, ohne dass das Bild eine Berührung zeigt: Blut, Zucken und Zahl zum Soll-Aufschlag, frühestens im Bild
 	# nach dem Halt und nach _blut_bild (gemessen 24.12., Goblin Hieb3: die Berührung im Schwung kommt ein Bild nach dem Halt)
 	if _stopp["phase"] != "suche" and float(_stopp["uhr"]) >= 0.0:
@@ -8254,7 +8273,8 @@ func _stopp_bild(dt: float) -> void:
 		if _stopp["rest"] > 0.0:
 			return
 	if _stopp["phase"] == "halt":
-		_ziel_weiter()
+		if not steckt:
+			_ziel_weiter()
 		var base_t: float = float(tempo.get(schlag_name, 1.0))
 		var cfg_abp: Dictionary = _stopp_schlag_dict("zurueck_abprall", schlag_name)
 		if not cfg_abp.is_empty():

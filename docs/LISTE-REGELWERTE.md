@@ -1703,7 +1703,7 @@ Gelesen in: `regeln/arena.gd`
 
 | Eintrag | spear | luft_m | nur_eng | eng_seit_m |
 |---|---|---|---|---|
-| stoss | neig_grad -40, 25; tief_m 0,25; ziel_anteil 0,9; rueck_m 0 |  |  |  |
+| stoss | neig_grad -40, 25; tief_m 0,25; ziel_anteil 0,9; rueck_m 0; zitter_m 0,01 |  |  |  |
 | schwung |  | 0,05 | Stich | 0,05, -0,05, 0,1, -0,1, 0,15, -0,15, 0,2, -0,2 |
 
 #### arena.vorstoss.biss
