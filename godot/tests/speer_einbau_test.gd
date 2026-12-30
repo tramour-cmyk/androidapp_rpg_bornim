@@ -472,8 +472,13 @@ func _lauf() -> void:
 				await _warte_frames(2)
 
 		# 5b. Alle 7 Tiere: Erster-Kontakt-Eindringtiefe (inkl. Kopf/Schnauze/Kiefer/Hals/Beine) + Schaft/Tülle frei!
-		var t_max_pen := float(sp_cfg.get("tier_eindring_max_m", 0.13)) + 0.03
-		var t_min_shaft := 0.04
+		# Verschärft (Bello 30.12., 00:47): echte Eindringtiefe strikt 4..13 cm (kein 0,0-cm-Luftstopp!), inkl.
+		# Wolf 1c/1d (t=3.00/3.52, dist=2.98 m, mit/ohne Schild), Wolf 1b (t=1.17, dist=3.08 m, Kopf zur Seite),
+		# der 3 misses aus diag_live_7_v6.log (Grimmzahn/P1_Stich_kurz, Keiler/Stich, Ratte/P1_Stich_kurz)
+		# sowie Keiler/P1_Stich_kurz und Spinne/P1_AttackB_tief.
+		var t_min_pen := float(sp_cfg.get("tier_eindring_min_m", 0.04))
+		var t_max_pen := float(sp_cfg.get("tier_eindring_max_m", 0.13))
+		var t_min_shaft := float(sp_cfg.get("tier_schaft_frei_m", 0.06))
 		var tiere_7 := [
 			["Wolf", "WOLVES"], ["Grimmzahn", "GRIMM"], ["Keiler", "BOARS"],
 			["Spinne", "SPINNE"], ["Ratte", "RATTE"], ["Hundertfüßer", "CENTIPEDES"], ["Grabhund", "GRABHUND"],
@@ -498,15 +503,38 @@ func _lauf() -> void:
 			var dist_t := (v_r["hin"] as Vector2).distance_to(Vector2(d03_t, 0.0)) if v_r.has("hin") else d03_t
 			if m_r.ebene != null:
 				m_r.ebene.mars = null; m_r.ebene = null
-			var tier_cases := [["P1_AttackB", 0.43, dist_t]]
+			# [clip, auf_s, dist, mit_schild, foe_t (-1 = laufendes Idle), zusatz_label]
+			var tier_cases := [["P1_AttackB", 0.43, dist_t, true, -1.0, ""]]
 			if tlbl == "Wolf":
-				tier_cases.append(["Stich", 0.37, float(sp_k["vorn"]) + float(Arena.kapsel_von("Wolf")["vorn"]) + 0.75])
+				var wolf_abstand := float(sp_k["vorn"]) + float(Arena.kapsel_von("Wolf")["vorn"]) + 0.90
+				tier_cases.append(["Stich", 0.37, float(sp_k["vorn"]) + float(Arena.kapsel_von("Wolf")["vorn"]) + 0.75, true, -1.0, ""])
+				tier_cases.append(["P1_AttackB", 0.43, wolf_abstand, true, 3.00, "1c_t300"])
+				tier_cases.append(["P1_AttackB", 0.43, wolf_abstand, true, 3.52, "1c_t352"])
+				tier_cases.append(["P1_AttackB", 0.43, wolf_abstand, false, 3.00, "1d_t300"])
+				tier_cases.append(["P1_AttackB", 0.43, wolf_abstand, false, 3.52, "1d_t352"])
+				tier_cases.append(["P1_AttackB", 0.43, dist_t, true, 1.17, "1b_t117"])
+				tier_cases.append(["P1_AttackB", 0.43, dist_t, true, 0.00, "idle_t000"])
+				tier_cases.append(["P1_AttackB", 0.43, dist_t, true, 1.76, "idle_t176"])
+				tier_cases.append(["P1_AttackB", 0.43, 3.08, true, 0.00, "2b_t000"])
+				tier_cases.append(["P1_AttackB", 0.43, 3.08, true, 1.76, "2b_t176"])
+			elif tlbl == "Grimmzahn":
+				tier_cases.append(["P1_Stich_kurz", 0.37, dist_t, true, -1.0, "miss_v6"])
+			elif tlbl == "Keiler":
+				tier_cases.append(["Stich", 0.37, dist_t, true, -1.0, "miss_v6"])
+				tier_cases.append(["P1_Stich_kurz", 0.37, dist_t, true, -1.0, "null_v6"])
+			elif tlbl == "Spinne":
+				tier_cases.append(["P1_AttackB_tief", 0.43, dist_t, true, -1.0, "null_v6"])
+			elif tlbl == "Ratte":
+				tier_cases.append(["P1_Stich_kurz", 0.37, dist_t, true, -1.0, "miss_v6"])
 			for tcs: Array in tier_cases:
 				var cnm_t := String(tcs[0])
 				var auf_t := float(tcs[1])
 				var d_use := float(tcs[2])
+				var mit_sh_t := bool(tcs[3])
+				var foe_t := float(tcs[4])
+				var tag_t := String(tcs[5])
 				var foes_v: Array = Aufruf.gegner(tenc, _monsters, Wuerfel.new(28))
-				var h_v := _baue_held("spear", "round_shield", false, false, "PIERCING", true)
+				var h_v := _baue_held("spear", "round_shield" if mit_sh_t else "", false, false, "PIERCING", true)
 				var h_fg: Node3D = Figur.new()
 				var f_fg: Node3D = Figur.new()
 				root.add_child(h_fg); root.add_child(f_fg)
@@ -514,6 +542,10 @@ func _lauf() -> void:
 				h_fg.position = Vector3(-d_use * 0.5, 0.0, 0.0); h_fg.rotation.y = PI * 0.5
 				f_fg.position = Vector3(d_use * 0.5, 0.0, 0.0); f_fg.rotation.y = -PI * 0.5
 				await _warte_frames(6)
+				if foe_t >= 0.0 and f_fg.anim != null:
+					f_fg.anim.seek(foe_t, true, false)
+					f_fg.anim.speed_scale = 0.0
+					await _warte_frames(2)
 				var clen_t: float = h_fg.anim.get_animation(cnm_t).length if h_fg.anim.has_animation(cnm_t) else 1.0
 				if h_fg.tween != null and h_fg.tween.is_valid(): h_fg.tween.kill()
 				h_fg.gang = ""
@@ -540,9 +572,10 @@ func _lauf() -> void:
 								pen_halt = float(ein_t[0])
 								hit_nm_t = String(ein_t[2])
 								sh_halt_t = ds_t
-				var lbl_t := "3D Tier %s/%s (dist=%.2f m)" % [tlbl, cnm_t, d_use]
+				var extra := (" " + tag_t) if tag_t != "" else ""
+				var lbl_t := "3D Tier %s/%s%s (dist=%.2f m, schild=%s)" % [tlbl, cnm_t, extra, d_use, mit_sh_t]
 				pruefe(halt_t, "%s: Treffer-Stopp erreicht ('halt')" % lbl_t)
-				pruefe(pen_halt >= min_pen and pen_halt <= t_max_pen, "%s: Stahlspitze stoppt sauber an erster Körperstelle '%s' (%.1f cm, Soll %.1f..%.1f cm)" % [lbl_t, hit_nm_t, pen_halt * 100.0, min_pen * 100.0, t_max_pen * 100.0])
+				pruefe(pen_halt >= t_min_pen and pen_halt <= t_max_pen, "%s: Stahlspitze stoppt sauber an erster Körperstelle '%s' (%.1f cm, Soll %.1f..%.1f cm)" % [lbl_t, hit_nm_t, maxf(0.0, pen_halt) * 100.0, t_min_pen * 100.0, t_max_pen * 100.0])
 				pruefe(sh_halt_t >= t_min_shaft and min_sh_t >= t_min_shaft, "%s: Schaft & Tülle frei vor allen Körperteilen (Halt %.1f cm, min %.1f cm >= %.1f cm)" % [lbl_t, sh_halt_t * 100.0, min_sh_t * 100.0, t_min_shaft * 100.0])
 				h_fg.queue_free(); f_fg.queue_free()
 				Figur.ersatz_art = ""
