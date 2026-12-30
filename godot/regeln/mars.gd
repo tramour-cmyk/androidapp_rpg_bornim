@@ -448,7 +448,19 @@ var monsters := {}
 var items := {}
 var skills := {}
 
-var all: Array = []
+## Kämpferliste und Zugfolge: die Regeln rechnen im Faden (kampfort.gd _run), das Bild liest beide zugleich (wie ebene.gd _liste_schutz).
+## Darum nie an Ort und Stelle ändern: neue Liste bauen und zuweisen (_einreihen, _streichen; tests/mars_faden.gd)
+var _liste_schutz := Mutex.new()
+var all: Array = []:
+	get:
+		_liste_schutz.lock()
+		var liste := all
+		_liste_schutz.unlock()
+		return liste
+	set(neu):
+		_liste_schutz.lock()
+		all = neu
+		_liste_schutz.unlock()
 var last_wording := {}
 var numbered := {}
 var easy_gap = null
@@ -471,7 +483,16 @@ var krit_jetzt := false
 var surprised := {}
 var intents := {}
 var autopilot := false
-var order: Array = []
+var order: Array = []:
+	get:
+		_liste_schutz.lock()
+		var liste := order
+		_liste_schutz.unlock()
+		return liste
+	set(neu):
+		_liste_schutz.lock()
+		order = neu
+		_liste_schutz.unlock()
 var turn := 0
 var _log: Array = []
 ## Hears every message as it is said: func(event: Dictionary).
@@ -575,13 +596,14 @@ func _init(party: Array, foes: Array, tables: Dictionary, p_dice, p_words, p_lan
 	var idx := {}
 	for i in all.size():
 		idx[all[i]] = i
-	order = all.duplicate()
-	order.sort_custom(func(a, b):
+	var folge := all.duplicate()
+	folge.sort_custom(func(a, b):
 		if a.initiative != b.initiative:
 			return a.initiative > b.initiative
 		if a.side != b.side:
 			return a.side == "PARTY"
 		return idx[a] < idx[b])
+	order = folge
 	if opening == "AMBUSHED":
 		order = order.filter(func(x): return x.side == "FOES") + order.filter(func(x): return x.side != "FOES")
 	elif opening == "HERO_FIRST":
@@ -2959,6 +2981,26 @@ func _eingebung(id: String) -> void:
 		_say(EINGEBUNG[id][lang], null, null, 0, null, false, false, "EINGEBUNG")
 
 
+## [g] kommt in den Kampf, am Zug gleich nach [nach]
+func _einreihen(g: Fighter, nach: Fighter) -> void:
+	all = all + [g]
+	var folge := order.duplicate()
+	folge.insert(folge.find(nach) + 1, g)
+	order = folge
+
+
+## [weg] (gefallen) verlässt Kämpferliste und Zugfolge, sein Platz wird neu besetzt
+func _streichen(weg: Fighter) -> void:
+	var alle := all.duplicate()
+	alle.erase(weg)
+	var folge := order.duplicate()
+	if folge.find(weg) < turn:
+		turn -= 1
+	folge.erase(weg)
+	all = alle
+	order = folge
+
+
 func _summon(by: Fighter) -> void:
 	var scout := called >= 1
 	var spot = _free_foe_spot(scout)
@@ -2966,10 +3008,7 @@ func _summon(by: Fighter) -> void:
 		return
 	for gone in all:
 		if gone.side == "FOES" and gone.place == spot:
-			if order.find(gone) < turn:
-				turn -= 1
-			all.erase(gone)
-			order.erase(gone)
+			_streichen(gone)
 			break
 	var m: Dictionary = monsters[SCOUT if scout else CALLED]
 	called += 1
@@ -2987,8 +3026,7 @@ func _summon(by: Fighter) -> void:
 			top = maxi(top, k.nr)
 		g.nr = maxi(numbered.get(m.id, 0), top) + 1
 	numbered[m.id] = maxi(numbered.get(m.id, 0), g.nr)
-	all.append(g)
-	order.insert(order.find(by) + 1, g)
+	_einreihen(g, by)
 	_say(fmt(X.MSG72_ANSWERS, lang, [[m.de, m.en][lang]]), g.id)
 	if kerbe and gk != null:     # im Kerbenweg plant der Gerufene mit der nächsten Runde (kerbe.gd aufnehmen)
 		gk.aufnehmen(g)
@@ -3659,12 +3697,9 @@ func _gegenwirkung(f: Fighter, t: Fighter, typ) -> void:
 		if spot == null:
 			return
 		t.geteilt = true
-		for gone in all.duplicate():
+		for gone in all:
 			if gone.side == "FOES" and gone.place == spot:
-				if order.find(gone) < turn:
-					turn -= 1
-				all.erase(gone)
-				order.erase(gone)
+				_streichen(gone)
 		var g := monster_fighter(t.id + "b", spot, t.monster, 1)
 		g.b = t.b
 		g.max_hp = t.max_hp
@@ -3679,8 +3714,7 @@ func _gegenwirkung(f: Fighter, t: Fighter, typ) -> void:
 		if t.nr == 0:
 			t.nr = 1
 		g.nr = maxi(top, t.nr) + 1
-		all.append(g)
-		order.insert(order.find(t) + 1, g)
+		_einreihen(g, t)
 		if _ebene_an() and not arena_punkte.has(g.id):     # 2188.4 Sichtung (ablesen_2188 SLUGS S5): sein Punkt steht ab jetzt fest
 			arena_punkte[g.id] = Arena.punkt(self, g)
 		_say(MSG870_GEGEN_SCHLEIM[lang], t.id, g.id)
