@@ -4,7 +4,7 @@
 # Ausrichtung: Klinge, Schaft nach glTF +Y (Blender +Z), Schneide quer nach ±X, Fläche nach ±Z;
 #              Schild: Vorderseite nach glTF +Z (Blender -Y), Ursprung an der Fessel (Griff innen).
 # Aufruf: OUT=<ordner> [WAFFE=longsword] python -I waffen.py  ->  <OUT>/<kennung>.glb, waffen-info.json
-import bpy, bmesh, math, os, json
+import bpy, bmesh, math, os, json, shutil, struct
 from mathutils import Vector, Matrix
 
 OUT = os.environ.get('OUT', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out'))
@@ -478,7 +478,25 @@ ROST = dict(STEEL=lin(0x847A70), EDGE=lin(0xA8A49A), DARK=lin(0x3A3028), BRASS=l
 NEU = dict(STEEL=STEEL, EDGE=EDGE, DARK=DARK, BRASS=BRASS, LEATHER=LEATHER, IRON=IRON, RUST=None)
 RUST = None
 
+# Bretterschild der Goblins und Kobolde: fertige Datei mit eigenem Holzbild (Eigenbau), sie ersetzt
+# build_crude_shield; Relief dazu godot/daten/relief/bretterschild_holz.bild. Der Pfad steht als ganze Zeichenkette hier, weil
+# kauf_cache.py die Eingaben des Blocks im Text sucht
+FERTIG = {'round_shield-grob': 'bretterschild/round_shield-grob.glb'}
+
+
+def fertig(name):
+    quelle = os.path.join(os.path.dirname(os.path.abspath(__file__)), FERTIG[name]); path = os.path.join(OUT, name + '.glb')
+    shutil.copyfile(quelle, path)
+    with open(path, 'rb') as f: b = f.read()
+    j = json.loads(b[20:20 + struct.unpack('<I', b[12:16])[0]])
+    tris = sum(j['accessors'][p['indices']]['count'] // 3 for m in j['meshes'] for p in m['primitives'])
+    print('GLB', path, len(b), tris, 'Dreiecke')
+    assert tris <= 800, name + ': mehr als 800 Dreiecke (Modellregel 7)'
+    return dict(dreiecke=tris)
+
+
 def export(name):
+    if name in FERTIG: return fertig(name)
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
     globals().update(ROST if name.endswith(('-rost', '-grob', '-kobold')) else NEU)
     P = Part(); KINDS[name](P)

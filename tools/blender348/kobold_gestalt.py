@@ -623,6 +623,13 @@ def waffe(kennung, s, name, groesse=1.0, schild=False):
     w.parent = ARM; w.parent_type = 'BONE'; w.parent_bone = 'hand_' + s
     bpy.context.view_layer.update()
     w.matrix_world = M
+    if kennung == 'round_shield-grob':     # Bretterschild: eigenes Holzbild, die Eckfarbe tönt es nur
+        me = w.data
+        alt = me.color_attributes.get('Color') or me.color_attributes.get('albedo')
+        if alt is not None: alt.name = 'Col'
+        if 'Col' in me.color_attributes:
+            me.color_attributes.active_color = me.color_attributes['Col']; me.color_attributes.render_color_index = me.color_attributes.find('Col')
+        return w
     # Eckfarbe der Waffe („Color“, waffen.py) als „Col“ auf weißem Bild, wie der Shader liest
     me = w.data
     alt = me.color_attributes.get('Color')
