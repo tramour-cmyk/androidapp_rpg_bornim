@@ -1071,19 +1071,27 @@ static func form_luecke(x: Array, y: Array) -> float:
 	# Rechenzeit (438a Teil 2, gemessen 13.12.: die Schnauzenbahn eines Bisses hat 91 Kapseln, ein Vorstoß kostete etwa 18 ms): ein
 	# Paar, dessen Hüllkugeln schon weiter auseinander liegen als die kleinste Lücke bisher, kann sie nicht mehr verkleinern und
 	# wird nicht gerechnet. Das Ergebnis bleibt dasselbe (FORM_GROB: Spielraum der Rechnung, keine Spielzahl)
-	var ym: Array[Vector3] = []
-	var yr := PackedFloat32Array()
-	for b: Array in y:
-		ym.append(((b[0] as Vector3) + (b[1] as Vector3)) * 0.5)
-		yr.append((b[0] as Vector3).distance_to(b[1]) * 0.5 + float(b[2]))
+	var xm: Array[Vector3] = []
+	var xr := PackedFloat64Array()
 	for a: Array in x:
-		var am: Vector3 = ((a[0] as Vector3) + (a[1] as Vector3)) * 0.5
-		var ar: float = (a[0] as Vector3).distance_to(a[1]) * 0.5 + float(a[2])
-		for j: int in y.size():
-			if am.distance_to(ym[j]) - ar - yr[j] >= m + FORM_GROB:
+		var a0: Vector3 = a[0]
+		var a1: Vector3 = a[1]
+		xm.append((a0 + a1) * 0.5)
+		xr.append(a0.distance_to(a1) * 0.5 + float(a[2]))
+	var n := x.size()
+	for b: Array in y:
+		var b0: Vector3 = b[0]
+		var b1: Vector3 = b[1]
+		var bm := (b0 + b1) * 0.5
+		var br := b0.distance_to(b1) * 0.5 + float(b[2]) + m + FORM_GROB
+		for i: int in n:
+			if bm.distance_to(xm[i]) - xr[i] >= br:
 				continue
-			var b: Array = y[j]
-			m = minf(m, _strecken_raum(a[0], a[1], b[0], b[1]) - float(a[2]) - float(b[2]))
+			var a: Array = x[i]
+			var d := _strecken_raum(a[0], a[1], b0, b1) - float(a[2]) - float(b[2])
+			if d < m:
+				m = d
+				br = b0.distance_to(b1) * 0.5 + float(b[2]) + m + FORM_GROB
 	return m
 const FORM_GROB := 0.001
 
@@ -1261,8 +1269,8 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool, nur_reicht :
 		var sr: Dictionary = {} if not a.has("dreh") else _stoss_regel(f)
 		if not sr.is_empty():
 			a = stoss_bild(a, sr, leib_t, f.p, fb)
-			if nur_reicht:
-				a["nur_reicht"] = true     # _stoss_roh: kommt die Spitze nirgends an, endet die Rechnung sofort
+			if nur_reicht:     # _stoss_roh: kommt die Spitze nirgends an, endet die Rechnung sofort; der Wert ist der weiteste Versatz
+				a["nur_reicht"] = (V.get("seit_m", []) as Array).reduce(func(m: float, sm: float) -> float: return maxf(m, absf(sm)), 0.0)
 			stoesse[hn] = a
 		if nied and a.has("tief") and not biss and sr.is_empty():
 			var t_nied := float(a["tief"]["t"])
@@ -1320,7 +1328,7 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool, nur_reicht :
 			# Steht der Angreifer schon in Reichweite und bräuchte geradeaus trotzdem Vorstoß (Klinge streift seitlich vorbei, Faust käme
 			# ans Ziel), wählt die Ebene den kürzeren Gesamtweg mit seitlichem Versatz statt unnötig tief in den Gegner vorzustoßen.
 			var in_rw := not bester(f).is_empty() and trifft(f, bester(f), t)
-			if not daneben and not am_platz and (float(erg[1]) > -float(R["tief"]) + fein + GLEICH or (not biss and in_rw and float(erg[0]) > GLEICH)):
+			if not daneben and not am_platz and float(erg[0]) < INF and (float(erg[1]) > -float(R["tief"]) + fein + GLEICH or (not biss and in_rw and float(erg[0]) > GLEICH)):
 				var traf := float(erg[1]) <= -float(R["tief"]) + fein + GLEICH
 				var best_weg := float(erg[0]) if traf else INF
 				for sm: float in (V.get("seit_m", []) as Array):
@@ -1627,7 +1635,7 @@ func _stoss(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, leib_
 		daneben: bool, max_m: float, fein: float, mit_waffe := false, seit := 0.0, luft_spitze := -1.0, rueck := 0.0) -> Array:
 	if eilt:     # der Rest des Zugs läuft ohne Bild: auch die laufende Rechnung endet sofort, ihr Ergebnis sieht niemand
 		return [0.0, INF, INF, INF, INF]
-	if diag_an:
+	if diag_an or a.has("nur_reicht"):
 		return _stoss_roh(f, fb, a, biss, R, leib_t, halt, t, kt, tb, daneben, max_m, fein, mit_waffe, seit, luft_spitze, rueck)
 	# 438a Teil 2 (gemessen 13.12.: ein Biss auf den Helden mit Schild rechnete 0,4 bis 0,9 s, dieselben Vorstöße je Angriff zwei-
 	# bis dreimal; Sokrates 15:41 nach Chef 12.12., 12:29 „flüssig entscheidet“): dieselbe Frage bei derselben Lage aller Figuren
@@ -1722,6 +1730,43 @@ static func _griff_bahn(sw: Dictionary, t_von: float, t_bis: float, ab_k: float,
 	return out
 
 
+## die erste Weite ab [w] in Schritten [fein], an der die Waffe [sp] (Bild der Bewegung, vor [ab] in Richtung [u]) dem Körper [leib]
+## auf [bis] nahe kommt; über [max_m], wenn an keiner. Je Schritt ändert sich die Lücke höchstens um fein: Schritte, die [bis] noch
+## nicht erreichen können, werden übersprungen. Auf dem ganzen Weg bleiben Höhe der Waffe und ihr Abstand quer zu ihm gleich:
+## Körperteile, die dort schon weiter als [bis] weg sind, werden gar nicht erst gerechnet
+static func _weite_bis(sp: Array, ab: Vector2, u: Vector2, fb: float, leib: Array, w: float, max_m: float, fein: float, bis: float) -> float:
+	var n := u.orthogonal()
+	var lo := Vector2.INF     # Raum der Waffe quer zum Weg und in der Höhe, um [bis] erweitert
+	var hi := -Vector2.INF
+	for c: Array in form_bei(sp, ab, fb):
+		var rand_c := Vector2.ONE * (float(c[2]) + bis + FORM_GROB)
+		for i: int in 2:
+			var e := Vector2(n.x * c[i].x + n.y * c[i].y, c[i].z)
+			lo = lo.min(e - rand_c)
+			hi = hi.max(e + rand_c)
+	var nah := []
+	for c: Array in leib:
+		var a: Vector3 = c[0]
+		var b: Vector3 = c[1]
+		var r: float = c[2]
+		if maxf(a.z, b.z) + r < lo.y or minf(a.z, b.z) - r > hi.y:
+			continue
+		var qa := n.x * a.x + n.y * a.y
+		var qb := n.x * b.x + n.y * b.y
+		if maxf(qa, qb) + r >= lo.x and minf(qa, qb) - r <= hi.x:
+			nah.append(c)
+	if nah.is_empty():
+		return INF
+	while w <= max_m + GLEICH:
+		var l := form_luecke(form_bei(sp, ab + u * w, fb), nah)
+		if l <= bis:
+			break
+		w += fein
+		for _j: int in maxi(0, int(floor((l - bis) / fein - 0.01))):
+			w += fein
+	return w
+
+
 const STOSS_MERK_MAX := 4000     # Einträge; darüber beginnt die Merkliste neu (Speicher, keine Spielzahl)
 var _stoss_merk := {}
 var _stoss_schloss := Mutex.new()
@@ -1739,18 +1784,6 @@ func _stoss_roh(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, l
 	var soll := -float(R["tief"])
 	if daneben:
 		soll = float(R["daneben_klein"]) if biss and f.hoehe < float(R["klein_m"]) else float(R["daneben"])
-	# 438a (sturz_kampf_438a, GRIMM: der Söldner stand 0,9 m neben dem Helden, der breite Umriss Grimmzahns kam an ihm nicht vorbei,
-	# der Biss endete 0,3 m vor dem Helden): andere Figuren sperren den Vorstoß mit ihrer gemessenen Körperform („luft“ davor), nur
-	# ohne Messung mit dem Umriss; Hindernisse wie bisher
-	var mit_form := [t]
-	var andere := []
-	for x: Figur in figuren:
-		if x != f and x != t and not x.fort and not (x.form.get("koerper", []) as Array).is_empty():
-			# Konrad 14.12. (wolf_mess_438 „Wolf in Wolf“ 0,10 m, „Wölfe durcheinander“): die eigene Seite sperrt den Vorstoß mit ihrem
-			# Umriss (frei_fuer), wie wolf_mess_438 und wege_15894 messen; die Form gilt nur für die andere Seite (438a, Söldner neben dem Helden)
-			if x.seite != f.seite:
-				mit_form.append(x)
-			andere += form_bei((x.form.get("koerper", []) as Array) + (x.form.get("glieder", []) as Array), x.p, _bild_blick(x))
 	# 438a, gemessen und zurückgenommen: ohne die Bedingung „eigener Punkt und Körpermitte vor dem Umriss des Ziels“ kämen Egel,
 	# Fledermaus, Ratte an den Körper (treffer_koerper_438a 390 → 340 offen), wege_15894 zählt das aber als „durch“ (56 statt 2)
 	# 438a Teil 2, Chef 12.12., 22:50 „Ja zu 1“ (Schalter arena.vorstoss.biss.im_umriss, an): im Biss dürfen eigener Punkt und Körpermitte
@@ -1785,30 +1818,22 @@ func _stoss_roh(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, l
 	var best_l := INF
 	var da := false
 	# Rechenzeit (Stoß, nur die Frage „kommt er an“, _reicht_hier): kommt die Spitze auf dem ganzen Weg nie so nah, wie ein Treffer
-	# zählt (soll und ein Schritt, _vorstoss_in), ist die Antwort nein; die engste Stelle zu suchen, ändert daran nichts. Übersprungen
-	# wird wie darunter
+	# zählt (soll und ein Schritt, _vorstoss_in), ist die Antwort nein; die engste Stelle zu suchen, ändert daran nichts. Bleibt sie
+	# noch um den weitesten seitlichen Versatz (a „nur_reicht“) weiter weg, kommt sie auch versetzt nicht an: Weite INF
 	if a.has("nur_reicht"):
 		var zaehlt := soll + fein + GLEICH
-		while w <= max_m + GLEICH:
-			var l0 := form_luecke(form_bei(sp_roh, ab + u * w, fb), leib_t)
-			if l0 <= zaehlt:
-				break
-			w += fein
-			for _j: int in maxi(0, int(floor((l0 - zaehlt) / fein - 0.01))):
-				w += fein
+		w = _weite_bis(sp_roh, ab, u, fb, leib_t, w, max_m, fein, zaehlt + float(a["nur_reicht"]))
+		if w > max_m + GLEICH:
+			return [INF, INF, INF, INF, -INF]
+		w = _weite_bis(sp_roh, ab, u, fb, leib_t, w, max_m, fein, zaehlt)
 		if w > max_m + GLEICH:
 			return [0.0, INF, INF, INF, -INF]
 	# Rechenzeit (438a Teil 2): die Spitze rückt je Schritt um fein vor, die Lücke ändert sich je Schritt höchstens um fein. Der
 	# erste Durchgang überspringt darum die Schritte, an denen sie soll noch nicht erreichen kann, und findet denselben ersten
 	# Schritt mit Lücke <= soll; erreicht er soll nie, rechnet der Durchgang darunter wie bisher jeden Schritt (kleinste Lücke)
-	while not diag_an and w <= max_m + GLEICH:
-		var l0 := form_luecke(form_bei(sp_roh, ab + u * w, fb), leib_t)
-		if l0 <= soll:
-			da = true
-			break
-		w += fein
-		for _j: int in maxi(0, int(floor((l0 - soll) / fein - 0.01))):
-			w += fein
+	if not diag_an:
+		w = _weite_bis(sp_roh, ab, u, fb, leib_t, w, max_m, fein, soll)
+		da = w <= max_m + GLEICH
 	if not da:
 		w = 0.0
 	while not da and w <= max_m + GLEICH:
@@ -1836,6 +1861,18 @@ func _stoss_roh(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, l
 			elif tief_x < 0.0 and tief_da > 0.0:
 				break
 		w = w_tief
+	# 438a (sturz_kampf_438a, GRIMM: der Söldner stand 0,9 m neben dem Helden, der breite Umriss Grimmzahns kam an ihm nicht vorbei,
+	# der Biss endete 0,3 m vor dem Helden): andere Figuren sperren den Vorstoß mit ihrer gemessenen Körperform („luft“ davor), nur
+	# ohne Messung mit dem Umriss; Hindernisse wie bisher
+	var mit_form := [t]
+	var andere := []
+	for x: Figur in (figuren if maxf(w, best) > GLEICH or rueck > 0.0 else []):     # Rechenzeit: ohne Weg fragt niemand danach
+		if x != f and x != t and not x.fort and not (x.form.get("koerper", []) as Array).is_empty():
+			# Konrad 14.12. (wolf_mess_438 „Wolf in Wolf“ 0,10 m, „Wölfe durcheinander“): die eigene Seite sperrt den Vorstoß mit ihrem
+			# Umriss (frei_fuer), wie wolf_mess_438 und wege_15894 messen; die Form gilt nur für die andere Seite (438a, Söldner neben dem Helden)
+			if x.seite != f.seite:
+				mit_form.append(x)
+			andere += form_bei((x.form.get("koerper", []) as Array) + (x.form.get("glieder", []) as Array), x.p, _bild_blick(x))
 	# 438a Teil 2 (Goblin von schräg, Grak von hinten: der Aufschlag ihres Hiebs liegt weiter vorn als das Ziel steht, die Klinge
 	# schlägt hinter dem Körper durch die Luft): [rueck] > 0 sucht rückwärts, bis die Spitze am Körper ist; nur, wenn der Platz frei ist
 	if not da and rueck > 0.0:
