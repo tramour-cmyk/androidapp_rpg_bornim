@@ -166,6 +166,7 @@ Eine Zeile je Quelle, die wir nutzen oder gekauft haben; was wir davon haben, st
 | Bretterschild der Goblins und Kobolde: Form, Holzbild und Relief (`tools/blender348/bretterschild/`, `godot/daten/relief/bretterschild_holz.bild`) | – | Eigenbau | – | Schild von Goblin und Kobold | ja |
 | Schriften: EB Garamond, Alegreya, Cinzel, IM Fell, Fondamento | `tools/schrift/QUELLEN.md` | OFL 1.1 | frei | Schrift | ja |
 | Blender, Godot, fontTools | https://www.blender.org, https://godotengine.org, https://github.com/fonttools/fonttools | Blender GPL (gilt nicht für unsere Modelle), Godot MIT, fontTools MIT | frei | Werkzeuge | ja (Godot im Spiel genannt, 497) |
+| Kettenhemd und Wappenrock des Wachmanns Jorin: Form und Bilder (`tools/blender348/v3/kettenhemd_jorin/`) | – | Eigenbau | – | Jorin | ja |
 
 ### Feste Fassungen der freien Quaternius-Pakete (Cäsar 12.12.)
 

@@ -1,0 +1,6 @@
+{
+ "_": "kettenhemd_jorin.gd: sichtbare Netze der Person mit ihren Dreiecken nach dem Einsetzen des Kettenhemds",
+ "person": "jorin",
+ "modell": "L_jorin_M",
+ "dreiecke": {"Kleid_CHEST": 2272, "Kleid_CHEST_unter_CLOAK": 1468, "Kleid_WAPPENROCK": 7256, "Kleid_3": 4496, "Kleid_5": 1572, "Haut": 2944}
+}
