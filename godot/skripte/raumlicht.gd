@@ -72,6 +72,8 @@ static func gpos(p: Array) -> Vector3:
 func licht(l: Dictionary) -> void:
 	var art := String(l["art"])
 	var ts := Karte.TS
+	var _gi: Variant = gebiet.get("info") if gebiet != null else null
+	var hoehle_ort: bool = _gi is Dictionary and bool((_gi as Dictionary).get("hoehle", false))
 	if art == "kamin" or art == "kerze":
 		var o := OmniLight3D.new()
 		o.position = gpos(l["pos"])
@@ -88,6 +90,7 @@ func licht(l: Dictionary) -> void:
 		o.shadow_enabled = art == "kamin" and Grafik.innen_schatten()   # 698: Niedrig ohne Innenschatten
 		if art == "kamin": o.add_to_group("grafik_schatten")
 		o.shadow_bias = 0.06
+		if hoehle_ort: o.light_specular = 0.0     # K1-117: weich auslaufend wie Hoehlenlicht (toon.gdshader)
 		add_child(o)
 		feuer.append([o, kraft, randf() * 10.0])
 		o.add_to_group("tuschelicht")   # 348.13b: Tusche nach dem Licht
@@ -110,6 +113,7 @@ func licht(l: Dictionary) -> void:
 		o.shadow_enabled = art == "fackel" and Grafik.innen_schatten()   # 698: Niedrig ohne Innenschatten
 		if art == "fackel": o.add_to_group("grafik_schatten")
 		o.shadow_bias = 0.06
+		if hoehle_ort: o.light_specular = 0.0     # K1-117: weich auslaufend wie Hoehlenlicht (toon.gdshader)
 		add_child(o)
 		if art == "schein":   # 492 (Abgleich, alt WorldScreen 2642): Pilze atmen langsam (0,65 + 0,35 sin t/0,9 s), Kristalle schneller und flacher
 			var pilz := String(l.get("farbe", "")) == "60E8D8"
@@ -137,6 +141,7 @@ func licht(l: Dictionary) -> void:
 		s.shadow_enabled = art == "tageslicht" and Grafik.innen_schatten()   # 698: Niedrig ohne Innenschatten
 		if art == "tageslicht": s.add_to_group("grafik_schatten")
 		s.shadow_bias = 0.05
+		if hoehle_ort: s.light_specular = 0.0     # K1-117: weich auslaufend wie Hoehlenlicht (toon.gdshader)
 		fenster.append([s, float(l.get("kraft", 0.55)) * (1.0 if art == "tageslicht" else TUER_ANTEIL), art == "tuer"])
 
 func flamme(p: Vector3, gross: float, kamin: bool) -> Node3D:
