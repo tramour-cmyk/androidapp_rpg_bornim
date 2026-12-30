@@ -463,7 +463,7 @@ static func eigene_haut(fi) -> bool:
 ## Kandidaten „Pro_…“ aus der UAL Pro), übertragen wie HeldFigur.bewegungen. Fehlen die Dateien (Bau ohne Kaufmodelle) oder
 ## steht ALTHELD=1, bleibt der bisherige Held (held.bin).
 const KAMPF_BEW := "res://daten/kampf-bewegungen.bin"
-const KAMPF_SCHLEIFEN := ["Kampfstehen", "P1_IdleCombat", "Pro_Sword_Idle", "SS_IdleCombat", "SS_WalkForward", "SS_RunForward", "SS_WalkBackwards"]
+const KAMPF_SCHLEIFEN := ["Kampfstehen", "P1_IdleCombat", "Pro_Sword_Idle", "SS_IdleCombat", "SS_WalkForward", "SS_RunForward", "SS_WalkBackwards", BOGEN_RUHE]
 ## 406: was held_kampf.py zu den Bewegungen misst (Tempo von Gehen und Rennen, Griff von Schild und Schwert, Aufschlag)
 const KAMPF_INFO := "res://daten/kampf-bewegungen.json"
 ## 438a: Sturz_<lage> und Auf_<lage> des Kaufhelden (sturz_kampf.py), Waffe und Schild schon beim Bau vom Körper freigerechnet
@@ -1512,7 +1512,8 @@ func _play(name: String, blend := 0.15) -> void:
 					rotation.y = _yaw_vor
 		# Chef 20.12. (Kampfstehen ohne Schild): Hieb, Treffer und Ausweichen beginnen in der Haltung mit Schild; aus der erhobenen Klinge
 		# sprang sie mit der kurzen Blende (0,03–0,08 s). Die Paraden P1_ beginnen schon in der neuen Haltung
-		if anim.current_animation == "P1_IdleCombat" and not name.begins_with("P1_"):
+		# (ebenso aus der Haltung mit Bogen)
+		if anim.current_animation == "P1_IdleCombat" and not name.begins_with("P1_") or anim.current_animation == BOGEN_RUHE and name != BOGEN_RUHE:
 			blend = maxf(blend, float(_parade_gegner_regel().get("held_stand_blende_s", 0.0)))
 		# rapier_schwenk_333: nach Drehen_L/R mit gehaltenen Armen (WAFFEN_ARME in SS_IdleCombat@0.0) darf die neue Bewegung nicht aus
 		# der verdeckten abgesenkten Drehen-Armpose überblenden; Rumpf und Beine blenden weich über (DREH_AUS_BLENDE_S), während
@@ -1534,7 +1535,7 @@ func _play(name: String, blend := 0.15) -> void:
 ## Ruhebewegung der UAL (Idle_Loop, aus ihr Kampfstehen in kampf.py) atmet selbst zweimal in 2,5 s (Schulter 2,1 cm, Kopf 4°; gemessen
 ## 01.11.), beide Helden im Gleichtakt: in den Ruhebewegungen des Kampfs bleibt darum ihr erstes Bild stehen (_ohne_atem), das auch
 ## Anfang und Ende jeder Kampfbewegung ist, und nur die Schicht atmet.
-const ATEM_RUHE := ["Kampfstehen", "P1_IdleCombat", "Stehen", "SS_IdleCombat"]
+const ATEM_RUHE := ["Kampfstehen", "P1_IdleCombat", "Stehen", "SS_IdleCombat", BOGEN_RUHE]
 var atem = null
 
 func _atem_an() -> void:
@@ -1728,6 +1729,13 @@ func _einhand_ohne_schild() -> bool:
 	return anim.has_animation("P1_Blocked") or anim.has_animation("P1_IdleBlock")
 
 
+## Haltung mit Bogen (Chef zu Build 332: die Grundhaltung mit Bogen „sieht nicht nach Schütze aus“): Held und Söldner stehen mit einem
+## Bogen in der Hand in der gekauften Ruhe des Schützen (schuss_kampf.py aus Bow & Arrow) statt in Kampfstehen, der Haltung für die Klinge
+const BOGEN_RUHE := "Bogen_ruhe"
+func _bogen_haltung() -> bool:
+	return kauf and fighter.monster == null and anim != null and anim.has_animation(BOGEN_RUHE) and Tragen.art_von(_waffe_id()) == "bogen"
+
+
 ## 406: Gehen, Rennen, rückwärts gehen mit Schild, wenn der Satz da ist
 func _gang_ss(nm: String) -> String:
 	var g: String = {"Gehen": "SS_WalkForward", "Rennen": "SS_RunForward", "Zurück": "SS_WalkBackwards"}.get(nm, nm)
@@ -1753,6 +1761,9 @@ func _idle(blende := -1.0) -> void:
 		return
 	if _einhand_ohne_schild():
 		_play("P1_IdleCombat", blende if blende >= 0.0 else 0.2)
+		return
+	if _bogen_haltung():
+		_play(BOGEN_RUHE, blende if blende >= 0.0 else 0.2)
 		return
 	if kauf and anim and anim.has_animation("Kampfstehen") and not _stab():
 		# 403: die Klinge liegt im Faustloch wie in kampf.py; in Stehen (UAL) zeigte sie waagerecht nach vorn auf Hüfthöhe
@@ -2256,7 +2267,7 @@ func _schritt_sync(dt: float) -> void:
 var wende := ""
 var wende_start := 0.0
 var _wende_kurve = null     # Leute.kauf_wende(anim), einmal je Figur
-const PARTEI_GRUND := ["SS_IdleCombat", "P1_IdleCombat", "Kampfstehen", "Stehen", "Pro_Sword_Idle"]
+const PARTEI_GRUND := ["SS_IdleCombat", "P1_IdleCombat", "Kampfstehen", "Stehen", "Pro_Sword_Idle", BOGEN_RUHE]
 ## 2179: Grad je Sekunde, mit denen Held und Gefährten zu einer neuen Richtung drehen (Losgehen, Ausholen): bei 30 Bildern/s 12° je Bild
 const PARTEI_DREH_DPS := 360.0
 ## 2179: so schnell dreht die Partei vor dem Losgehen mit der Drehbewegung (Spitze der weichen Wende, drehen_15894: 135°/s)
@@ -2291,7 +2302,9 @@ func _drehe_vor(dir: Vector3, t: float) -> void:
 	anim.play(n, Leute.WENDE_BLEND * (maxf(takt, 1.0) if anim.current_animation == "P1_IdleCombat" else 1.0))
 	anim.seek(0.0, true)
 	anim.speed_scale = takt
-	for g in PARTEI_GRUND:     # 2199: endet die Wende vor dem nächsten Tun, steht er in der Grundhaltung, nicht ohne Bewegung
+	if _bogen_haltung():     # die angehängte Haltung begänne sonst ohne Blende (Hand 21 cm in einem Bild)
+		anim.set_blend_time(n, BOGEN_RUHE, float(_parade_gegner_regel().get("held_stand_blende_s", 0.0)))
+	for g in ([BOGEN_RUHE] if _bogen_haltung() else PARTEI_GRUND):     # 2199: endet die Wende vor dem nächsten Tun, steht er in der Grundhaltung, nicht ohne Bewegung
 		if anim.has_animation(g):
 			anim.queue(g)
 			break
@@ -4369,7 +4382,7 @@ func strike(other, e: Dictionary) -> int:
 		# fliegt beim Lösen (kampf_ui.gd _pfeil_flug)
 		_schnaufen(0.6)
 		_face_klein(other.position - position)
-		_play("Stehen", 0.1)
+		_play(BOGEN_RUHE if schuss == schuss_held and _bogen_haltung() else "Stehen", 0.1)
 		schuss.schiessen(other.position + Vector3.UP * (other.head().y - other.position.y) * 0.7)
 		if not schuss.fertig.is_connected(_schuss_fertig):
 			schuss.fertig.connect(_schuss_fertig)
