@@ -17,6 +17,19 @@ var an_wand := {}            # hohe Fassung (Name) -> [Licht, Flammenkerne], geh
 var waende: Array = []       # [hoch, tief, glas, innen (Godot, waagrecht), was mit der hohen Fassung geht]
 var zeit := 0.0
 var nacht_k := 0.0
+var hoehle := false
+var _verdeckt: Array[bool] = []
+var _wand_netze: Array = []   # [AABB welt, Transform3D inv, TriangleMesh oder null]
+var _letzte_held_pos := Vector3.INF
+var _letzter_blick := Vector3.INF
+var _letztes_zur := Vector3.INF
+const VERDECK_RADIUS_M := 3.0
+const VERDECK_STRAHL_M := 25.0
+const VERDECK_HOEHEN := [0.1, 0.35, 0.7, 1.05, 1.4, 1.75]
+const VERDECK_BREITEN := [-0.35, 0.0, 0.35]
+const VERDECK_BODEN_Y := 0.08
+const VERDECK_BEWEG_EPS := 0.04
+const VERDECK_BLICK_EPS := 0.005
 static var flamme_shader: Shader
 const KERZE_WEIT := 2.0       # Lauf 6 (Lauf 1-5: Reichweite 1, Abfall 1)
 const KERZE_ABFALL := 2.0
@@ -29,6 +42,7 @@ static func baue(g: Node3D, info: Dictionary, netz: Node3D) -> Raumlicht:
 	var r := Raumlicht.new()
 	r.name = "Raumlicht"
 	r.gebiet = g
+	r.hoehle = bool(info.get("hoehle", false))
 	for l in info.get("lichter", []): r.licht(l)
 	for w in info.get("waende", []):
 		var h := netz.find_child(String(w["hoch"]), true, false) as Node3D
@@ -220,16 +234,108 @@ func _process(dt: float) -> void:
 		innen.scale = Vector3.ONE * (0.85 + 0.2 * sin(zeit * 17.0 + f[1]))
 	var kam := get_viewport().get_camera_3d()
 	if kam == null: return
+	aktualisiere_waende(kam)
+
+# K1-112: Hoehlenwaende (auch innere Trennwaende), die zwischen Kamera und Held oder begehbarem Boden
+# bis 3 m um ihn herum auf derselben Raumseite stehen, senken sich auf ihre niedrige Brüstung (_tief) ab.
+# Der beidseitige Schattenwerfer (schattenfels) und der Nebel (nebel.gdshader) bleiben unberuehrt.
+func aktualisiere_waende(kam: Camera3D) -> void:
 	var blick := -kam.global_basis.z
 	blick.y = 0.0
 	if blick.length() < 0.01: return
 	blick = blick.normalized()
-	for w in waende:
-		# Innenseite zur Kamera (die Wand steht hinter dem Raum): hoch; die Wand vor dem Raum (wir blicken auf ihre Aussenseite): tief
-		var hoch: bool = (w[3] as Vector3).dot(blick) < 0.3
+	if hoehle:
+		_aktualisiere_verdeckt(kam, blick)
+	for i in waende.size():
+		var w: Array = waende[i]
+		# Innenseite zur Kamera (die Wand steht hinter dem Raum): hoch; davor oder den Helden/3-m-Boden verdeckend: tief
+		var hoch: bool = (w[3] as Vector3).dot(blick) < 0.3 and not (i < _verdeckt.size() and _verdeckt[i])
 		if w[0]: (w[0] as Node3D).visible = hoch
 		if w[1]: (w[1] as Node3D).visible = not hoch
 		if w[2]: (w[2] as Node3D).visible = hoch
 		for x in w[4]: (x as Node3D).visible = hoch   # Kleinkram der Wand, Feuerloch
 		if w[0]:
 			for t in an_wand.get(String((w[0] as Node3D).name), []): (t as Node3D).visible = hoch
+
+func _aktualisiere_verdeckt(kam: Camera3D, blick: Vector3) -> void:
+	if _verdeckt.size() != waende.size():
+		_verdeckt.resize(waende.size())
+		_verdeckt.fill(false)
+	var held_node := gebiet.get("held") as Node3D if gebiet != null else null
+	var k := gebiet.get("karte") as Karte if gebiet != null else null
+	if held_node == null or not is_instance_valid(held_node) or k == null:
+		_verdeckt.fill(false)
+		_letzte_held_pos = Vector3.INF
+		return
+	var hp := held_node.global_position
+	var zur := kam.global_basis.z.normalized()
+	if _letzte_held_pos != Vector3.INF and hp.distance_to(_letzte_held_pos) < VERDECK_BEWEG_EPS and blick.distance_to(_letzter_blick) < VERDECK_BLICK_EPS and zur.distance_to(_letztes_zur) < VERDECK_BLICK_EPS:
+		return
+	_letzte_held_pos = hp
+	_letzter_blick = blick
+	_letztes_zur = zur
+	if _wand_netze.size() != waende.size():
+		_wand_netze.clear()
+		for w: Array in waende:
+			var mi := w[0] as MeshInstance3D
+			if mi == null or mi.mesh == null:
+				_wand_netze.append(null)
+			else:
+				var xf := mi.global_transform
+				_wand_netze.append([xf * mi.get_aabb(), xf.affine_inverse(), null])
+	var quer := kam.global_basis.x.normalized()
+	var strahlen: Array = []
+	for h: float in VERDECK_HOEHEN:
+		for s: float in VERDECK_BREITEN:
+			var von: Vector3 = hp + Vector3(0.0, h, 0.0) + quer * s
+			var r_dir := zur if kam.projection == Camera3D.PROJECTION_ORTHOGONAL else (kam.global_position - von).normalized()
+			strahlen.append([von, von + r_dir * VERDECK_STRAHL_M])
+	var hk := k.pos_kachel(hp)
+	var rk := int(ceilf(VERDECK_RADIUS_M / Karte.TS))
+	for dy in range(-rk, rk + 1):
+		for dx in range(-rk, rk + 1):
+			var kt := hk + Vector2i(dx, dy)
+			if not k.begehbar(kt): continue
+			var bp := k.kachel_pos(kt)
+			if Vector2(bp.x - hp.x, bp.z - hp.z).length() > VERDECK_RADIUS_M: continue
+			if not _freie_raumlinie(k, hk, kt): continue
+			var bvon := bp + Vector3(0.0, VERDECK_BODEN_Y, 0.0)
+			var b_dir := zur if kam.projection == Camera3D.PROJECTION_ORTHOGONAL else (kam.global_position - bvon).normalized()
+			strahlen.append([bvon, bvon + b_dir * VERDECK_STRAHL_M])
+	for i in waende.size():
+		var w: Array = waende[i]
+		if (w[3] as Vector3).dot(blick) >= 0.3 or _wand_netze[i] == null:
+			_verdeckt[i] = false
+			continue
+		var cache: Array = _wand_netze[i]
+		var box: AABB = cache[0]
+		var xf_inv: Transform3D = cache[1]
+		var hit := false
+		for st: Array in strahlen:
+			var von: Vector3 = st[0]
+			var bis: Vector3 = st[1]
+			if box.intersects_segment(von, bis) == null: continue
+			if cache[2] == null:
+				cache[2] = (w[0] as MeshInstance3D).mesh.generate_triangle_mesh()
+			var tmesh := cache[2] as TriangleMesh
+			if tmesh != null and not tmesh.intersect_segment(xf_inv * von, xf_inv * bis).is_empty():
+				hit = true
+				break
+		_verdeckt[i] = hit
+
+# Prueft per Bresenham, ob keine Hoehlenfels-Kachel zwischen a und b liegt (Nachbarraeume hinter Mauern bleiben unberuehrt).
+static func _freie_raumlinie(k: Karte, a: Vector2i, b: Vector2i) -> bool:
+	var x := a.x; var y := a.y
+	var dx := absi(b.x - a.x); var dy := -absi(b.y - a.y)
+	var sx := 1 if a.x < b.x else -1
+	var sy := 1 if a.y < b.y else -1
+	var err := dx + dy
+	while true:
+		if x == b.x and y == b.y: return true
+		if (x != a.x or y != a.y):
+			var nm := String(k.kacheln.get(k.zeichen(Vector2i(x, y)), {}).get("name", ""))
+			if nm in Nebel.HOEHLENFELS: return false
+		var e2 := 2 * err
+		if e2 >= dy: err += dy; x += sx
+		if e2 <= dx: err += dx; y += sy
+	return true
