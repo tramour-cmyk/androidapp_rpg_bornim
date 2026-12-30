@@ -19,6 +19,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, 'v3'))
 import kopf as K
 from glbquat import quat_stetig
+from tracht_farben import auf_farbe, faerbe, lies, schmutz
 
 OUT = os.environ.get('OUT', os.path.expanduser('~/koboldg'))
 CC0 = os.environ.get('CC0', os.path.expanduser('~/cc0'))
@@ -37,14 +38,14 @@ def zahl(name, vorgabe):
 # Chef 10.12., 16:04: „die sollen vor allem nicht alle gleich ausschauen … Uniformität ist schlecht. Lebendig.“: je Kit eigene Statur
 # (dick: Rumpf quer; bein; kopf), Haltung (beug), Haut, Haar, Kopfform (form: Regler aus kopf.py, über FORM gelegt), Tracht, Waffen
 KITS = {
-    'kappe':  dict(h=0.85, r='spear-rost', l='', tracht=0x2E2A22, bart='Hair_Beard', haar='kapuze', dick=0.92, bein=0.60, kopf=1.5,
+    'kappe':  dict(h=0.85, r='spear-rost', l='', bart='Hair_Beard', haar='kapuze', dick=0.92, bein=0.60, kopf=1.5,
                    beug='2,3,3,0,-6', haut=0x5E5846, haarfarbe=0x77736A, form={}, takt=1.0, arm_aus=10, gang=1.03,
                    bew={'Stehen': 'Sword_Idle', 'Gehen': 'Walk_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
                         'Hieb': 'Sword_Dash', 'Hieb2': 'Sword_Regular_A', 'Hieb3': 'Sword_Attack', 'Abwehr': 'Sword_Block',
                         'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left', 'Treffer': 'Hit_Chest',
                         'Treffer2': 'Hit_Stomach', 'Tod': 'Death01', 'Tod2': 'Death02', 'Tod3': 'Death01', 'Tod4': 'Death02'},
                    tod_dreh={'Tod3': 90, 'Tod4': 90}),
-    'schild': dict(h=0.78, r='spear-rost', l='round_shield-grob', tracht=0x262C24, bart='Hair_MuttonChops', haar='Hair_Balding',
+    'schild': dict(h=0.78, r='spear-rost', l='round_shield-grob', bart='Hair_MuttonChops', haar='Hair_Balding',
                    dick=1.18, bein=0.55, kopf=1.4, beug='0,2,2,0,-4', haut=0x545A44, haarfarbe=0x3E3A34,
                    form=dict(breite=0.08, kiefer=0.15, nase=0.3, ohren=0.7, laenge=0.05, kinn=0.004), takt=1.12, gang=1.03,
                    bew={'Stehen': 'Idle_Shield_Loop', 'Gehen': 'Walk_Formal_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
@@ -52,7 +53,7 @@ KITS = {
                         'Ausweichen': 'Jog_Right_Loop', 'Ausweichen links': 'Jog_Left_Loop', 'Treffer': 'Hit_Chest',
                         'Treffer2': 'Hit_Stomach', 'Tod': 'Death02', 'Tod2': 'Death01', 'Tod3': 'Death02', 'Tod4': 'Death01'},
                    tod_dreh={'Tod3': 90, 'Tod4': 90}),
-    'fell':   dict(h=0.89, r='dagger-kobold', l='', tracht=0x3A2620, bart='Hair_Moustache', haar='', dick=0.85, bein=0.66, kopf=1.6,
+    'fell':   dict(h=0.89, r='dagger-kobold', l='', bart='Hair_Moustache', haar='', dick=0.85, bein=0.66, kopf=1.6,
                    beug='6,9,9,-6,-16', haut=0x6A6258, haarfarbe=0x6A5A48, form=dict(nase=0.75, kinn=0.02, ohren=1.5, laenge=0.30), takt=0.88, gang=1.03,
                    bew={'Stehen': 'Zombie_Idle_Loop', 'Gehen': 'Crouch_Fwd_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
                         'Hieb': 'Sword_Light_C', 'Hieb2': 'Zombie_Scratch', 'Hieb3': 'Sword_UpperCut', 'Abwehr': 'Dodge_Left',
@@ -60,6 +61,7 @@ KITS = {
                         'Treffer2': 'Hit_Stomach', 'Tod': 'Death01', 'Tod2': 'Death02', 'Tod3': 'Death02', 'Tod4': 'Death01'},
                    tod_dreh={'Tod3': -90, 'Tod4': -90}),
 }[KIT]
+TRACHT = lies('kobold')     # Farben und Rezept je Kit: tracht/kobold.json
 HAUT = KITS['haut']     # steingrau mit Oliv (Entwurf A, Gesicht vom Chef für gut befunden)
 HAAR = KITS['haarfarbe']     # schmutzig grau
 AUGE = 0xD89A20                                         # bernstein
@@ -210,27 +212,6 @@ def speichere(a, name):
     return p
 
 
-def auf_farbe(a, ziel, kontrast=1.0, rest=0.0):
-    # Helligkeit des gekauften Bilds (Falten, Nähte, Poren, Strähnen) mal Zielfarbe; rest: Anteil der alten Farbe, der bleibt
-    lum = a.mean(2)
-    med = float(np.median(lum[lum > 0.08])) if (lum > 0.08).any() else 0.5
-    f = np.clip(lum / med, 0.15, 2.2) ** kontrast
-    b = srgb(ziel)[None, None, :] * f[..., None]
-    if rest: b = b * (1 - rest) + a * (srgb(ziel).mean() / max(med, 1e-3)) * rest
-    return b
-
-
-def schmutz(b, staerke, saat, ton=(0.55, 0.50, 0.38)):
-    # Dreck und Flecken: grobes und feines Rauschen dunkelt das Bild fleckig ab und zieht es ins Erdige (Lumpen, ungewaschen)
-    rs = np.random.RandomState(saat); Hh, Ww = b.shape[:2]
-    n = np.zeros((Hh, Ww), np.float32)
-    for k, g in ((6, 0.5), (14, 0.3), (40, 0.2)):
-        im = Image.fromarray((rs.rand(k, k) * 255).astype(np.uint8)).resize((Ww, Hh), Image.BICUBIC)
-        n += g * np.asarray(im, dtype=np.float32) / 255.0
-    n = np.clip((n - 0.35) / 0.4, 0, 1) ** 1.5
-    return b * (1 - staerke * n[..., None]) * (1 - 0.5 * staerke * n[..., None] * (1 - np.array(ton))[None, None, :])
-
-
 def faerbe_haut(a):
     b = schmutz(auf_farbe(a, HAUT, 1.25), 0.45, 3)
     lum = a.mean(2); med = float(np.median(lum[lum > 0.08]))
@@ -240,7 +221,7 @@ def faerbe_haut(a):
 
 def faerbe_tracht(a):
     # Lumpen: Stoff und Leder dunkel und stumpf, die eigene Farbe der Teile bleibt zu einem Drittel (Leder bleibt von Stoff verschieden)
-    return schmutz(auf_farbe(a, KITS['tracht'], 0.45, 0.2), 0.7, 7)
+    return faerbe(a, int(TRACHT['farben'][KIT]['tracht'], 16), TRACHT['stoff'])
 
 
 def faerbe_auge(a):
@@ -296,7 +277,7 @@ for o in [KOPF] + list(T.values()):
         elif m.name.startswith('MI_Peasant'): umfaerben(o, i, 'tracht', faerbe_tracht)
 umfaerben(AUGEN, 0, 'auge', faerbe_auge, 256)
 for h in HAARE:
-    if h.name.startswith('Male_Ranger'): umfaerben(h, 0, 'kapuze', lambda a: schmutz(auf_farbe(a, 0x2A2620, 0.5, 0.15), 0.7, 5))
+    if h.name.startswith('Male_Ranger'): umfaerben(h, 0, 'kapuze', lambda a: faerbe(a, int(TRACHT['farben'][KIT]['kapuze'], 16), TRACHT['kapuze']))
     else: umfaerben(h, 0, 'haar', lambda a: schmutz(auf_farbe(a, HAAR, 1.7), 0.25, 11), 512)
 # nur das Farbbild ins Spiel (der Toon-Shader liest keine Normalen, Rauheit, ORM)
 for m in bpy.data.materials:

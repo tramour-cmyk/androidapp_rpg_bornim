@@ -1,0 +1,12 @@
+{
+ "_": "Tracht Goblin: Farben und Rezept, Bedeutung der Felder in tools/blender348/tracht_farben.py. Farbe geändert: godot/daten/relief.json mitziehen.",
+ "stoff": {"kontrast": 0.5, "rest": 0.2, "rest_gehoben": false, "hell": [0.15, 2.2], "schmutz": [[0.85, 7, [0.55, 0.5, 0.38]], [0.5, 23, [0.35, 0.3, 0.25]]]},
+ "eisen": {"kontrast": 0.6, "rest": 0.0, "rest_gehoben": false, "hell": [0.15, 2.2], "schmutz": [[0.85, 7, [0.55, 0.5, 0.38]], [0.5, 23, [0.35, 0.3, 0.25]]]},
+ "eisen_farben": ["34363a", "3a3a3c"],
+ "kreuz_weg": {},
+ "farben": {
+  "leder": {"Male_Ranger": "3a2a1c", "Male_Peasant": "24221e", "Male_Knight": "34363a"},
+  "kappe": {"Male_Peasant": "2c2a20", "Male_Ranger_Legs": "30241a", "Male_Ranger_Head": "2a1e18", "Male_Knight": "3c1c16"},
+  "helm": {"Male_Knight_Body": "3a2420", "Male_Knight_Head": "3a3a3c", "Male_Peasant": "2a2a24", "Male_Ranger": "2e2418"}
+ }
+}
