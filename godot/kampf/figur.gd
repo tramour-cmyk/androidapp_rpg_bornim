@@ -137,6 +137,7 @@ var fidget_at := 0      # Chef 08:57 (8): in Ruhe ab und zu Lefzen zeigen oder s
 var paws: Array = []    # Runde 14: Kontaktschatten je Pfote [Knochen, Länge, Fleck]
 var hurt_at := -1.0      # 249: seit wann (kampfort.clock_ms) der Getroffene zittert
 var zittern_von := Vector3.INF     # 2071: von wo der Treffer kam (Welt), das Zittern geht nie dorthin
+var zittern_max := INF     # Stoß: so weit (m) zittert er höchstens, solange die Spitze in ihm steckt (_stopp_bild des Angreifers)
 var model_rest := Vector3.ZERO
 var gob_h := 0.0        # Goblin: Scheitel in Modellmetern (goblin-info.json), für Namen und Ansage (head())
 ## 348.12f (Chef 27.10., 18:01, Archiv: „Bewegungen mit Ortswechsel im Kampfort, nicht auf der Stelle“): Wurzelweg je Bewegung
@@ -902,7 +903,7 @@ func _feste_faust(sk: Skeleton3D, main: String) -> void:
 		var alt := sk.get_node("FesteFaust")
 		sk.remove_child(alt)
 		alt.queue_free()
-	var welche := "einhand" if Tragen.gang_von(main, false) == "einhand" else ("stab" if Tragen.art_von(main) == "stab" else "")
+	var welche := "einhand" if Tragen.gang_von(main, false) == "einhand" or not Arena.stoss_regel(main).is_empty() else ("stab" if Tragen.art_von(main) == "stab" else "")
 	var s_ := "r"
 	if _waffenhand() == "L":     # 4.4.1 Bogen links: eigene feste Faust, die linke Hand gespiegelt
 		welche = "bogen" if Tragen.art_von(main) == "bogen" else ""
@@ -1589,6 +1590,7 @@ func _atem_an() -> void:
 		stoss_hoehe.name = "StossHoehe"
 		stoss_hoehe.regel = stich_regel
 		stoss_hoehe.anim = anim
+		stoss_hoehe.atem = atem
 		sk.add_child(stoss_hoehe)
 
 
@@ -1723,7 +1725,7 @@ func _einhand_ohne_schild() -> bool:
 	var main: String = "" if w == null or w.get("id") == null else String(w.get("id"))
 	if main == "" or Tragen.art_von(main) == "bogen" or main in Tragen.GANG_BOGEN:
 		return false
-	if Tragen.art_von(main) == "stab" or Tragen.gang_von(main, false) == "axt":
+	if Tragen.art_von(main) == "stab" or (Tragen.gang_von(main, false) == "axt" and Arena.stoss_regel(main).is_empty()):     # wer stößt, führt einhändig
 		return false
 	return anim.has_animation("P1_Blocked") or anim.has_animation("P1_IdleBlock")
 
@@ -2069,6 +2071,8 @@ func _shake() -> void:
 				v = -v
 			if v.dot(d) > 0.0:
 				v -= d * v.dot(d)
+	if v.length() > zittern_max:
+		v = v.limit_length(zittern_max)
 	model.position = model_rest + inv * (v + Vector3(sway, 0, 0)) + stoss_off + hub_off
 
 
@@ -5150,8 +5154,17 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 		t_hin_s = float(_ebene_weg(von, gy, [basis], false, gy, [gy])[0])
 		auf += t_hin_s
 	_vor_hin_s = t_hin_s
+	# Stoß (Chef 30.12.: „Wir berechnen in der Ebene und stellen es 3D dar“): die Ebene nennt je Stoß die Neigung der Waffe auf die
+	# Höhe des Ziels und wie tief sie beim Treffer eindringt (ebene.gd vorstoss „neig“, „eindring“); das Bild rechnet kein Ziel
+	var neig_g := float((vor_ebene.get("neig", {}) as Dictionary).get(nm, 0.0))
+	_stoss_tiefe = 0.0 if daneben else float((vor_ebene.get("eindring", {}) as Dictionary).get(nm, 0.0))
+	_stoss_t = float(((Arena.form_figur(fighter).get("angriffe", {}) as Dictionary).get(nm, {}) as Dictionary).get("t", INF)) if _stoss_tiefe > 0.0 else INF
 	tween.tween_callback(func() -> void:
 		gang = "hieb"
+		if stoss_hoehe != null:
+			stoss_hoehe.neig_nm = nm_a if (vor_ebene.get("neig", {}) as Dictionary).has(nm_a) else ""
+			stoss_hoehe.neig_grad = neig_g
+			stoss_hoehe.neig_achse = Vector3(sin(gy), 0.0, cos(gy)).cross(Vector3.UP)
 		if oben and ausholer != null and ausholer.an:
 			_play("Hieb", 0.0)
 			anim.seek(t0, true)
@@ -5188,6 +5201,8 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	return [bl, auf]
 
 
+var _stoss_tiefe := 0.0     # Stoß: so tief (m) dringt die Waffe bei diesem Treffer ein, wie die Ebene es nennt (_ebene_angriff)
+var _stoss_t := INF     # Stoß: Stelle der Bewegung (s), an der die Ebene den Aufschlag rechnet (werte.json form_je_art „t“)
 var _biss_halt := false     # 438a Teil 2: nach einem Biss hält er die genannte Abwehr, bis der Beißer zurück ist
 var _biss_ruck := false     # 438a Teil 2: dieser Treffer ist ein Biss mit Ruck (hurt zuckt dann nicht aus der Abwehr)
 var _neig_tw: Tween
@@ -6311,7 +6326,8 @@ func _schichten_schluessel(sk: Skeleton3D) -> Array:
 	var kt: Variant = klinge_tief
 	var k_st: Array = [bool(kt.active), float(kt.ziel), float(kt.gewicht), bool(kt.im_sturz), String(kt.sturz_lage)] if kt != null else []
 	var sh: Variant = stoss_hoehe
-	var sh_st: Array = [bool(sh.active), cur_nm, float(anim.current_animation_position) if anim != null and (sh.regel.get("profile", {}) as Dictionary).has(cur_nm) else 0.0] if sh != null else []
+	var sh_st: Array = [bool(sh.active), cur_nm, float(anim.current_animation_position) if anim != null and (sh.regel.get("profile", {}) as Dictionary).has(cur_nm) else 0.0,
+			String(sh.neig_nm), float(sh.neig_grad), float(sh.neig_g), sh.neig_achse] if sh != null else []
 	var ao: Variant = ausholer
 	var a_st: Array = [bool(ao.active), bool(ao.an), float(ao.gewicht), float(ao.phase), bool(ao.fest)] if ao != null else []
 	var nk: Variant = neck
@@ -6319,7 +6335,7 @@ func _schichten_schluessel(sk: Skeleton3D) -> Array:
 	var kd: Variant = _kopf_dreher
 	var kd_st: Array = [bool(kd.active), kd.ziel, float(kd.winkel), kd.vor] if kd is Leute.KopfDreher else []
 	var at_m: Variant = atem
-	var at_st: Array = [bool(at_m.active), float(at_m.phase), float(at_m.tief_glatt), float(at_m.sicht), float(at_m.anstrengung), float(at_m.halten)] if at_m != null else []
+	var at_st: Array = [bool(at_m.active), float(at_m.phase), float(at_m.tief_glatt), float(at_m.sicht), float(at_m.anstrengung), float(at_m.halten), float(at_m.get("still")) if at_m.get("still") != null else 0.0] if at_m != null else []
 	var h_m: Variant = halt
 	var h_st: Array = [bool(h_m.active), bool(h_m.wirkt), bool(h_m.drehen), h_m._t.duplicate(), float(h_m._aus)] if h_m != null else []
 	var tr_m: Variant = tritt
@@ -7661,7 +7677,7 @@ func parade_liste(von: Vector3) -> Array:
 	var main: String = _waffe_id()
 	if main == "" or Tragen.art_von(main) == "bogen" or main in Tragen.GANG_BOGEN:
 		return []
-	var zwei := Tragen.art_von(main) == "stab" or Tragen.gang_von(main, false) == "axt"
+	var zwei := Tragen.art_von(main) == "stab" or (Tragen.gang_von(main, false) == "axt" and Arena.stoss_regel(main).is_empty())
 	var liste: Array
 	if zwei:
 		liste = ["P2_ParryFront", "P2_Blocked"]
@@ -8176,12 +8192,20 @@ func _ziel_weiter() -> void:
 		(zt as Tween).play()
 
 
+## die Waffe ist vom Ziel weg: es bewegt sich weiter und zittert wieder frei (nur, wenn sie selbst in ihm steckte)
+func _ziel_los() -> void:
+	_ziel_weiter()
+	if _stopp.get("steckt", false) and is_instance_valid(_stopp.get("ziel")):
+		_stopp["ziel"].zittern_max = INF
+	_stopp.erase("steckt")
+
+
 ## Ende des Stopps
 func _stopp_ende() -> void:
 	_blut_ohne_kontakt()
 	_blut_cb.clear()
 	_kontakt_feuern()
-	_ziel_weiter()
+	_ziel_los()
 	_stopp = {}
 
 
@@ -8192,6 +8216,17 @@ func _stopp_bild(dt: float) -> void:
 		_stopp_ende()
 		return
 	_blut_bild(dt)
+	# Stoß: Blut, Zucken, Zahl und Klang kommen mit der ersten Berührung wie bei jeder Waffe. Von da an steht das Ziel mit, wie im Halt,
+	# bis die Spitze wieder heraus ist, und zittert so lange nur wenig (werte.json arena.vorstoss.stoss „zitter_m“): das volle Zittern
+	# (bis 8 cm) zog es sonst von ihr herunter, je nach Bildrate verschieden weit
+	var steckt: bool = _stoss_tiefe > 0.0 and _stopp["anlass"] == "treffer" and not (_stopp["blut"] as Dictionary).is_empty() \
+			and (_stopp["phase"] != "zurueck" or _stopp_luecke(_waffe_kapseln(true), _stopp["ziel"].koerper(), 0) < 0.0)
+	if steckt:
+		_ziel_halt()
+		_stopp["ziel"].zittern_max = float(Arena.stoss_regel(_waffe_id()).get("zitter_m", INF))
+		_stopp["steckt"] = true
+	elif _stopp["phase"] == "zurueck":
+		_ziel_los()
 	# steht die Waffe am Halt, ohne dass das Bild eine Berührung zeigt: Blut, Zucken und Zahl zum Soll-Aufschlag, frühestens im Bild
 	# nach dem Halt und nach _blut_bild (gemessen 24.12., Goblin Hieb3: die Berührung im Schwung kommt ein Bild nach dem Halt)
 	if _stopp["phase"] != "suche" and float(_stopp["uhr"]) >= 0.0:
@@ -8238,7 +8273,8 @@ func _stopp_bild(dt: float) -> void:
 		if _stopp["rest"] > 0.0:
 			return
 	if _stopp["phase"] == "halt":
-		_ziel_weiter()
+		if not steckt:
+			_ziel_weiter()
 		var base_t: float = float(tempo.get(schlag_name, 1.0))
 		var cfg_abp: Dictionary = _stopp_schlag_dict("zurueck_abprall", schlag_name)
 		if not cfg_abp.is_empty():
@@ -8386,13 +8422,19 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 			var nah := _stopp_luecke(_stopp_zwischen(vorher, waffe, g, gang_v * f), _stopp_zwischen(wogegen, _stopp_weiter(alt, wogegen), f), ob[1])
 			var t := minf(t0 + lang * f, ende)
 			var vorbei: bool = _stopp["anlass"] != "ausweichen" and nah > float(_stopp["nah"]) and float(_stopp["nah"]) <= float(r["knapp_m"])
-			if nah > float(r["beruehrt_m"]) and not vorbei:
+			# Stoß (Chef 29.12.: die Spitze dringt sichtbar ein): beim Treffer hält die Waffe erst in der Tiefe, die die Ebene nennt,
+			# spätestens in ihrem Aufschlagbild (_stoss_t); was sie auf dem Weg dorthin streift, hält sie nicht auf
+			var stoss: bool = _stoss_tiefe > 0.0 and _stopp["anlass"] == "treffer"
+			var am_ziel := stoss and t >= _stoss_t
+			if stoss:
+				vorbei = false
+			if nah > float(r["beruehrt_m"]) - (_stoss_tiefe if stoss else 0.0) and not vorbei and not am_ziel:
 				_stopp["nah"] = nah
 				_stopp["nah_t"] = t
 				frei_t = t
 				continue
 			anim.play(schlag_name, -1.0, 0.0)
-			anim.seek(float(_stopp["nah_t"]) if vorbei else frei_t, true, true)
+			anim.seek(float(_stopp["nah_t"]) if vorbei else (t if am_ziel else frei_t), true, true)
 			if sk:
 				sk.clear_bones_global_pose_override()
 				for p: Array in s_alt[1]:
@@ -8435,7 +8477,8 @@ func _stopp_frei(r: Dictionary) -> void:
 	var ob := _stopp_objekte()
 	var t0: float = anim.current_animation_position
 	var t := t0
-	if _stopp_luecke(_waffe_kapseln(true), ob[0], ob[1]) >= float(r["beruehrt_m"]):
+	var frei_ab := float(r["beruehrt_m"]) - (_stoss_tiefe if _stopp["anlass"] == "treffer" else 0.0)     # Stoß: die Tiefe der Ebene bleibt
+	if _stopp_luecke(_waffe_kapseln(true), ob[0], ob[1]) >= frei_ab:
 		return
 	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
 	var s_alt := _schichten_sichern(sk) if sk else []
@@ -8450,7 +8493,7 @@ func _stopp_frei(r: Dictionary) -> void:
 		if sk:
 			_schichten_rufe_neu += 1
 			_schichten_anwenden(sk)
-		if _stopp_luecke(_waffe_kapseln(true), ob[0], ob[1]) >= float(r["beruehrt_m"]):
+		if _stopp_luecke(_waffe_kapseln(true), ob[0], ob[1]) >= frei_ab:
 			angepasst = true
 			break
 	if sk:

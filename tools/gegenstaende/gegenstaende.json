@@ -1480,10 +1480,10 @@
    "platz": "haupthand",
    "stufe": 1,
    "preis": 1,
-   "netz": null,
+   "netz": "eigenbau_waffe.py spear",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "Eigenbau Gemini (docs/gemini/waffen, keine Kaufware)",
    "bezug": [
     {
      "weg": "laden",
@@ -2727,10 +2727,10 @@
    "platz": "haupthand",
    "stufe": 3,
    "preis": 0,
-   "netz": null,
+   "netz": "eigenbau_waffe.py spear",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "Eigenbau Gemini (docs/gemini/waffen, keine Kaufware)",
    "bezug": [
     {
      "weg": "fund",

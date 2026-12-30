@@ -3,7 +3,8 @@ extends SceneTree
 # und die Zweitwaffe zieht, schlug nie zu, weil Arena die Hauptwaffe nahm). Jede Waffe des Katalogs als Haupt- und als Zweitwaffe:
 # 1. Maße: nicht gezogen wie die Hauptwaffe, gezogen wie dieselbe Waffe als Hauptwaffe
 # 2. Kampf, Ring immer perfekt: die Nahkampfwaffe in der Hand verwundet das Skelett, die Fernwaffe schießt schon aus der Ferne
-# 3. Wechsel nah am Gegner: niemand springt, der nächste Schlag geht nicht ins Leere
+# 3. Wechsel nah am Gegner: niemand springt, der nächste Schlag geht nicht ins Leere (Stoßwaffen: zu nah fällt kein Schlag, mit dem
+#    Vorschlag der Bedienung trifft der Stoß nach dem Zurückweichen)
 # 4. Ebene, Bogen als Haupt- und jede Nahkampfwaffe gezogen: Modell, Klingenform und Nahangriffe, nah(), vorstoss() und wehr_am_platz()
 #    wie mit derselben Waffe als Hauptwaffe am selben Platz
 # Aufruf im Ordner godot: --headless --path . -s res://tests/reichweite_hand.gd   (Ende 0 = gut)
@@ -91,6 +92,7 @@ func ebene_werte(hero: Mars.Fighter, gezogen: bool) -> Dictionary:
 	t.blick = PI
 	aus["vorstoss"] = e.vorstoss(f, t)
 	aus["wehr_am_platz"] = e.wehr_am_platz(f, t)
+	aus["zu_nah"] = e._zu_nah_fig(f, t)
 	ende(mars)
 	return aus
 
@@ -146,16 +148,27 @@ func _lauf() -> void:
 			if not bool(hero.weapon().ranged):
 				var hp := feind.hp
 				var ab := punkte(mars)
+				# Stoßwaffen (werte.json arena.vorstoss.stoss; Chef 29.12.: „zu nah heißt kein Stoß, erst zurückweichen oder die Waffe
+				# wechseln“, kein Ersatzschlag): steht der Held zu nah, fällt beim Angriff kein Schlag; mit dem Vorschlag der Bedienung
+				# (zurückweichen und stoßen) trifft er in denselben drei Zügen
+				var zu_nah: bool = not Arena.stoss_regel(Arena.modell(hero)).is_empty() and mars._ebene().zu_nah(hero, feind) > 0.0
+				if zu_nah:
+					mars.act(["attack", feind.id], react)
+					pruefe(feind.hp == hp, was + ": zu nah und doch ein Treffer")
 				for i in 3:
-					if feind.hp == hp: mars.act(["attack", feind.id], react)
+					if feind.hp == hp: mars.act(mars._auto_order(hero) if zu_nah else ["attack", feind.id], react)
 				pruefe(feind.hp < hp, was + ": Schlag ins Leere")
+				if zu_nah: pruefe(hero.zweite(), was + ": der Treffer kam nicht mit der gezogenen Waffe")
 				if OS.get_environment("ZEIGE") == "1": print(was, " Weg Held ", ab["hero"].distance_to(punkte(mars)["hero"]), " Feind ", ab[feind.id].distance_to(punkte(mars)[feind.id]))
 			ende(mars)
 	for w: String in waffen:
 		if bool(held(w, "").weapon().ranged): continue
 		var soll := ebene_werte(held(w, ""), false)
 		var ist := ebene_werte(held("shortbow", w), true)
-		pruefe(bool(ist["nah"]), "Ebene, %s neben dem Bogen gezogen: nah() sagt nein" % w)
+		if Arena.stoss_regel(Arena.modell(held(w, ""))).is_empty():
+			pruefe(bool(ist["nah"]), "Ebene, %s neben dem Bogen gezogen: nah() sagt nein" % w)
+		else:     # Stoßwaffe: auf [ABSTAND] steht der Held zu nah; die Ebene sagt es und nennt den Weg zurück
+			pruefe(not bool(ist["nah"]) and float(ist["zu_nah"]) > 0.0, "Ebene, %s neben dem Bogen gezogen: auf %.1f m weder nah noch zu nah" % [w, ABSTAND])
 		pruefe(not (ist["form"].get("angriffe", {}) as Dictionary).is_empty(), "Ebene, %s: keine Klingenform" % w)
 		pruefe(not (ist["vorstoss"] as Dictionary).is_empty(), "Ebene, %s: kein Vorstoß" % w)
 		for was: String in soll:

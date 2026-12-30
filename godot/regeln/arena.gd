@@ -186,6 +186,14 @@ static func _schwung_raum(h: Dictionary) -> Dictionary:
 	return {"s": float(h["s"]), "bahn": bahn, "weit": weit}
 
 
+## Stoß (Chef 30.12.: „Wir berechnen in der Ebene und stellen es 3D dar … da gehören alle Waffen rein“): die Stoßregel der Waffe von
+## [key] (werte.json arena.vorstoss.stoss; letzter Teil des Schlüssels wie waffen_stopp.json klinge_ab, also für jede Figur, die diese
+## Waffe führt). {}: die Waffe stößt nicht, für sie bleibt alles, wie es ist
+static func stoss_regel(key: String) -> Dictionary:
+	var lk := key.to_lower()
+	return ((w().get("vorstoss", {}) as Dictionary).get("stoss", {}) as Dictionary).get(lk.get_slice(":", lk.get_slice_count(":") - 1), {})
+
+
 ## die Schlagform einer Figur, wie die Ebene mit ihr rechnet
 static func form_figur(f: Mars.Fighter) -> Dictionary:
 	return form_schwung(kit_key(f), form_von(modell(f)))
@@ -198,7 +206,7 @@ static func form_figur(f: Mars.Fighter) -> Dictionary:
 static var _form_hand := {}
 static func form_hand(key: String, form: Dictionary, schild: bool) -> Dictionary:
 	var an: Dictionary = form.get("angriffe", {})
-	if not an.keys().any(func(n: String) -> bool: return n.begins_with("P1_")):
+	if not an.keys().any(func(n: String) -> bool: return n.begins_with("P1_")) or not stoss_regel(key).is_empty():     # wer stößt, hat nur Stöße gemessen
 		return form
 	var k := "%s|%s" % [key, schild]
 	if not _form_hand.has(k):

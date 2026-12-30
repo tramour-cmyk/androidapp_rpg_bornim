@@ -58,6 +58,9 @@ var ausgleich := false    # nur im Kampfort
 var phase := 0.0          # 0..1 im Atemzug
 var anstrengung := 0.0    # 0..1
 var tiefe := 0.0          # zuletzt angewandte Einatmung 0..1 mal Tiefe (Prüflauf)
+## Stoß (Chef 30.12.: „Wir berechnen in der Ebene und stellen es 3D dar“): im Stoß hält die Figur den Atem an (0..1, stoss_hoehe.gd),
+## sonst hebt der Atem die Waffe um bis zu 5° (Spitze 16 cm) über die Linie, mit der die Ebene rechnet. Ohne Stoß 0, alles wie bisher
+var still := 0.0
 var halten := 0.0         # so lange bleibt die Anstrengung noch oben (s)
 var tief_glatt := 1.0     # weich nachgeführte Tiefe
 ## 453.1 Feld 2 nur im Kampfort (eigen_kampf); unterwegs (held.gd ruft anstrengen je Bild beim Gehen und Rennen) wie
@@ -154,7 +157,7 @@ func _process_modification_with_delta(delta: float) -> void:
 	if ausgleich:
 		sicht = lerpf(sicht, _sicht_jetzt(sk), 1.0 - exp(-dt / SICHT_S))
 	var tief := minf(tief_glatt * sicht, TIEF_MAX)
-	tiefe = welle(phase) * tief
+	tiefe = welle(phase) * tief * (1.0 - still)
 	if tiefe < 0.0005:
 		return
 	# Achsen im Raum des Skeletts: oben aus der Welt, links aus den Oberarmen (der Rumpf kann gedreht sein), vorn daraus

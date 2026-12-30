@@ -399,3 +399,5 @@ rot_heisst_jagd
 jagd_endet
 netz_klang
 vorbereiten_335
+stich_ebene
+stich_ebene_gleich
