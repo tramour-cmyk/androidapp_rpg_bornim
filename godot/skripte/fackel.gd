@@ -113,6 +113,7 @@ static func teile(f: Fackel) -> void:
 	f.licht.omni_range = 8.0
 	f.licht.omni_attenuation = 2.0
 	f.licht.light_cull_mask = 0xFFFFF & ~2
+	f.licht.visibility_changed.connect(f._hoehle_glanz)
 	t.add_child(f.licht)
 	f.licht.set_meta("reich", 4.0)   # 348.13b: Tusche nach der Fackel (am Tag unsichtbar, zaehlt dann nicht)
 	f.licht.set_meta("kraft", 1.0)
@@ -139,8 +140,14 @@ func richte() -> void:
 	b = b.rotated(gb.x.normalized(), -minf(0.6, tempo * 0.12) + 0.1 * sin(zeit * 6.1))
 	b = b.rotated(gb.z.normalized(), 0.1 * sin(zeit * 8.3))
 	licht.global_position = flamme.global_position + blick * VOR
+	_hoehle_glanz()
 	flamme.global_basis = b * Basis.from_scale(Vector3(1.0 + 0.12 * sin(zeit * 9.3), 1.0 + 0.3 * sin(zeit * 13.0) * sin(zeit * 5.1), 1.0 + 0.12 * sin(zeit * 7.7)))
 	schein_sicht()
+
+## K1-117: in der Hoehle weich auslaufend (light_specular = 0.0 wie hoehlenlicht.gd), draussen unveraendert 0.5
+func _hoehle_glanz() -> void:
+	if licht and koerper and "in_hoehle" in koerper:
+		licht.light_specular = 0.0 if bool(koerper.get("in_hoehle")) else 0.5
 
 ## 2142 (Sokrates 04.12., 07:56, Wahl b): der Schein (Fläche 0,7 m, letztes Kind der Flamme) nur, wenn die Flamme sichtbar ist; steht sie
 ## von der Kamera aus hinter dem Körper, blendet er aus (sonst leuchtete er ohne sichtbaren Träger neben der Schulter)
