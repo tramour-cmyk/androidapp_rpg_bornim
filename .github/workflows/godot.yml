@@ -98,16 +98,16 @@ jobs:
     if: github.event_name != 'push' || github.ref != 'refs/heads/main'
     runs-on: ubuntu-24.04
     # Kaufmann (Chef 09.12., 18:59): „Skripte pruefen“ brauchte 75–93 min auf einem Bauserver (bis zu 17 Godot-Prozesse auf 4 Kernen).
-    # Jetzt baut Teil apk die APK, die Bilder und Filme (nur Stufe „start“ der Tests), die Teile 1–4 teilen sich die Tests
+    # Jetzt baut Teil apk die APK, die Bilder und Filme (nur Stufe „start“ der Tests), die Teile 1–6 teilen sich die Tests
     # (tools/godot/pruefsatz.py: Verteilung nach tools/godot/pruefsatz_dauer.json); öffentliches Repo, die Bauserver kosten nichts
     strategy:
       fail-fast: false
       matrix:
-        teil: [apk, "1", "2", "3", "4"]
+        teil: [apk, "1", "2", "3", "4", "5", "6"]
     env:
       GODOT: "4.7.2"
       TEIL: ${{ matrix.teil }}
-      TEILE: "4"   # Zahl der Testteile in matrix.teil
+      TEILE: "6"   # Zahl der Testteile in matrix.teil
       VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.json   # 1290: Bilder und Filme im Renderer des Handys (mobile, Vulkan in Software)
       # Cäsar 13.12. (Prozessor-Probe cpu-probe.yml): OpenBLAS in numpy wählt je Prozessor andere Rechenkerne (AVX-512 oder AVX2); dann
       # weichen Gewichte in rig.py an der letzten Stelle ab, und der Held je Klasse baut andere Ecken (bis 0,39 m). Fest: Haswell, ein
