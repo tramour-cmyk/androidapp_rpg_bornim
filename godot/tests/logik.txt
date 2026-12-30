@@ -327,6 +327,7 @@ krogg_prankenhieb_perfect_test
 koerper_kasten_334
 spinne_netz_334
 spinne_biss
+tiere_biss
 netz_fx_zustand
 spinne_gift_334
 heilung_brechen
