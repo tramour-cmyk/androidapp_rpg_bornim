@@ -1735,6 +1735,9 @@ func _fahrt_dreh_ziel(kf: Dictionary, akz_w: float) -> float:
 	if bool(kf.get("atmen_an", false)):
 		var t_atm: float = maxf(float(kf.get("atmen_zeit_s", 1.0)), 0.1)
 		ziel += sin(_fahrt_atmen_s * TAU / t_atm * 0.5) * float(kf.get("atmen_dreh_grad", 0.0))
+	if not ids.is_empty() and _blick_verdeckt(ziel, ids):
+		var frei: float = dreh_auto if not _blick_verdeckt(dreh_auto, ids) else _blick_waehlen(ids)
+		return _dreh_klemmen(frei)
 	return _dreh_klemmen(ziel)
 
 
@@ -1960,6 +1963,9 @@ func _fokus_kamera(dt: float) -> void:
 		_vg_dreh = g[1]
 		var r := _feder(dreh_jetzt, _g_dreh, _v_dreh, td, dt_s)
 		dreh_jetzt = wrapf(r[0], -180.0, 180.0)
+		var shift: float = dreh_jetzt - float(r[0])
+		if shift != 0.0:
+			_g_dreh += shift
 		_v_dreh = r[1]
 		if eigen and absf(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel))) < deg_to_rad(dreh_snap):
 			dreh_jetzt = dreh_ziel
@@ -2145,6 +2151,8 @@ static func _feder(x: float, z: float, v: float, t: float, dt: float) -> Array:
 	var tmp := (v + om * ch) * dt
 	return [z + (ch + tmp) * e, (v - om * tmp) * e]
 var _kulisse_gedreht := false
+var _hoehlenlicht: Hoehlenlicht = null
+var _hoehlenlicht_forest: Node3D = null
 
 
 ## die Kamera um die Mitte der Arena gedreht (die Grundstellung aus _fit_camera ist ungedreht: Auge über (0, 0), Blick längs −z)
@@ -2154,6 +2162,12 @@ func _drehen_anwenden() -> void:
 	m.y = 0.0
 	var b := Basis(Vector3.UP, deg_to_rad(dreh_jetzt))
 	cam.transform = Transform3D(b, m + b * (t0.origin - m))
+	if ort == "hoehle" and forest != null:
+		if _hoehlenlicht_forest != forest or not is_instance_valid(_hoehlenlicht):
+			_hoehlenlicht_forest = forest
+			_hoehlenlicht = forest.get_node_or_null("Hoehlenlicht") as Hoehlenlicht
+		if _hoehlenlicht != null:
+			_hoehlenlicht.wand_schnitt(dreh_jetzt, cam.position, m)
 	# die ferne Kulisse ist ein Bild für die ungedrehte Kamera: gedreht zeigt die Kamera die echten fernen Bäume
 	var gedreht := absf(dreh_jetzt) > 0.01
 	if gedreht != _kulisse_gedreht and _kulisse != null and not _kulisse_laeuft:
@@ -2186,12 +2200,12 @@ func _blick_waehlen(ids: Array) -> float:
 	var ziele: Array = []
 	var andere: Array = []
 	for f: Variant in mars.fighters():
-		if not f.standing() or not mars.arena_punkte.has(f.id):
+		if not mars.arena_punkte.has(f.id):
 			continue
 		var p: Vector2 = mars.arena_punkte[f.id]
 		if ids.has(f.id):
 			ziele.append(p)
-		else:
+		elif f.standing():
 			andere.append([p, float(d.get("figur_radius_m", 0.45))])
 	if ziele.is_empty():
 		return basis_w
@@ -2207,6 +2221,31 @@ func _blick_waehlen(ids: Array) -> float:
 	if kand.is_empty():
 		return basis_w
 	return _dreh_klemmen(Kampfblick.waehle(kand, _kamera_auf_ebene, ziele, andere, e.hindernisse, float(d.get("hindernis_hoehe_m", 1.0)), basis_w))
+
+
+func _blick_verdeckt(w: float, ids: Array) -> bool:
+	if mars == null or not mars._ebene_an() or ids.is_empty():
+		return false
+	var d: Dictionary = kamera_daten().get("dreh", {})
+	var e: Variant = mars._ebene()
+	var ziele: Array = []
+	var andere: Array = []
+	for f: Variant in mars.fighters():
+		if not mars.arena_punkte.has(f.id):
+			continue
+		var p: Vector2 = mars.arena_punkte[f.id]
+		if ids.has(f.id):
+			ziele.append(p)
+		elif f.standing():
+			andere.append([p, float(d.get("figur_radius_m", 0.45))])
+	if ziele.is_empty():
+		return false
+	var c: Vector2 = _kamera_auf_ebene(w)
+	var h_min: float = float(d.get("hindernis_hoehe_m", 1.0))
+	for z: Vector2 in ziele:
+		if Kampfblick.verdeckt(c, z, andere, e.hindernisse, h_min):
+			return true
+	return false
 
 
 ## Teil 2 (a): Bedienung im Zug des Spielers (kampf_ui.gd): drehen um [grad], kneifen mit [faktor] (> 1 = Finger auseinander = näher)

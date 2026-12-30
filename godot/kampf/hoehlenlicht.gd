@@ -19,6 +19,13 @@ var netz: MeshInstance3D          # die Höhle selbst
 var quellen: Array[Vector3] = []  # Orte der sichtbaren Quellen (tests/hoehlenlicht_quellen.gd)
 var _netze := {}                  # Ort → Netz, aus dem Requisiten kommen
 var _toene := {}                  # Shader → Fassung mit Ton
+var wand_schnitt_daten: Dictionary = {}
+var _wand_mats: Array[Dictionary] = []
+var _wand_aktiv := false
+static var _wand_cut_sh: Dictionary = {}
+const WAND_CUT_UNIFORMS := "uniform float wall_cut_on = 0.0;\nuniform vec3 wall_cut_cam = vec3(0.0);\nuniform vec3 wall_cut_ziel = vec3(0.0);\nuniform float wall_cut_r_in = 2.6;\nuniform float wall_cut_r_out = 4.8;\nuniform float wall_cut_ziel_ab = 0.8;\n"
+const WAND_CUT_ANKER := "\tif (weg > 0.0 && "
+const WAND_CUT_CODE := "\tif (!IN_SHADOW_PASS && wall_cut_on > 0.5) {\n\t\tvec3 wc_ab = wall_cut_ziel - wall_cut_cam;\n\t\tfloat wc_len = max(length(wc_ab), 0.001);\n\t\tvec3 wc_dir = wc_ab / wc_len;\n\t\tfloat wc_t = dot(wpos - wall_cut_cam, wc_dir);\n\t\tif (wc_t > 0.0 && wc_t < wc_len - wall_cut_ziel_ab) {\n\t\t\tvec3 wc_p = wall_cut_cam + wc_dir * wc_t;\n\t\t\tfloat wc_d = length(wpos - wc_p);\n\t\t\tfloat wc_fade = 1.0 - smoothstep(wall_cut_r_in, wall_cut_r_out, wc_d);\n\t\t\tif (wc_fade > 0.0) {\n\t\t\t\tconst float bayer[16] = float[16](\n\t\t\t\t\t0.0/16.0,  8.0/16.0,  2.0/16.0, 10.0/16.0,\n\t\t\t\t\t12.0/16.0, 4.0/16.0, 14.0/16.0,  6.0/16.0,\n\t\t\t\t\t3.0/16.0, 11.0/16.0,  1.0/16.0,  9.0/16.0,\n\t\t\t\t\t15.0/16.0, 7.0/16.0, 13.0/16.0,  5.0/16.0\n\t\t\t\t);\n\t\t\t\tivec2 bp = ivec2(mod(FRAGCOORD.xy, 4.0));\n\t\t\t\tif (wc_fade > bayer[bp.y * 4 + bp.x]) discard;\n\t\t\t}\n\t\t}\n\t}\n"
 
 static func daten() -> Dictionary:
 	var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATEI))
@@ -41,6 +48,7 @@ static func baue(kampfort: Node3D, env: Environment, sonne: DirectionalLight3D) 
 	h.kf = kampfort
 	h.allg = d["allgemein"]
 	h.ort = d["orte"][kampfort.platz]
+	h.wand_schnitt_daten = d.get("wand_schnitt", {})
 	h.set_meta("funke", d["funke"])
 	kampfort.forest.add_child(h)
 	h._baue(env, sonne)
@@ -136,6 +144,7 @@ func _netz_umbauen() -> void:
 		elif stoff == "pilz" and ort.has("pilz_glut"):
 			m = m.duplicate()
 			(m as ShaderMaterial).set_shader_parameter("glow", ort["pilz_glut"])
+		_merke_wand(m, stoff)
 		stoffe.append(m)
 	netz.mesh = am
 	for i in stoffe.size(): netz.set_surface_override_material(i, stoffe[i])
@@ -205,6 +214,56 @@ func _getoent(alt: Material, ton: Color, ohne_gruen := false) -> Material:
 		m.set_shader_parameter("gruen", Vector3(g["ab"], g["bis"], g["anteil"]))
 		m.set_shader_parameter("erdton", _v(g["ton"]))
 	return m
+
+static func _wand_cut_shader(base_sh: Shader) -> Shader:
+	var key: String = base_sh.code
+	if not _wand_cut_sh.has(key):
+		var sh := Shader.new()
+		sh.code = key.replace("void vertex() {", WAND_CUT_UNIFORMS + "void vertex() {").replace(WAND_CUT_ANKER, WAND_CUT_CODE + WAND_CUT_ANKER)
+		_wand_cut_sh[key] = sh
+	return _wand_cut_sh[key] as Shader
+
+func _merke_wand(mat: Material, stoff: String) -> void:
+	var stoffe: Dictionary = wand_schnitt_daten.get("stoffe", {})
+	if not stoffe.has(stoff):
+		return
+	var sm := mat as ShaderMaterial
+	if sm == null or sm.shader == null or not sm.shader.code.contains(WAND_CUT_ANKER):
+		return
+	var normal_sh: Shader = sm.shader
+	_wand_mats.append({
+		"mat": sm,
+		"normal": normal_sh,
+		"cut": _wand_cut_shader(normal_sh),
+		"cfg": stoffe[stoff] as Dictionary,
+	})
+
+## Schaltet nur feldstein und balken beim Drehen auf die Bayer-4x4-Ausschnitt-Variante (im Ausgangsblick bleibt der normale Shader ohne Zusatz-discard).
+func wand_schnitt(dreh_grad: float, cam_pos: Vector3, ziel_pos: Vector3) -> void:
+	if _wand_mats.is_empty():
+		return
+	var aktiv: bool = absf(dreh_grad) >= float(wand_schnitt_daten.get("aktiv_ab_grad", 5.0))
+	var ziel_w := Vector3(ziel_pos.x, float(wand_schnitt_daten.get("ziel_hoehe_m", 1.0)), ziel_pos.z)
+	if aktiv != _wand_aktiv:
+		_wand_aktiv = aktiv
+		for entry: Dictionary in _wand_mats:
+			var sm: ShaderMaterial = entry["mat"]
+			if not is_instance_valid(sm):
+				continue
+			sm.shader = (entry["cut"] if aktiv else entry["normal"]) as Shader
+			if aktiv:
+				var cfg: Dictionary = entry["cfg"]
+				sm.set_shader_parameter("wall_cut_on", 1.0)
+				sm.set_shader_parameter("wall_cut_r_in", float(cfg.get("r_in", 2.6)))
+				sm.set_shader_parameter("wall_cut_r_out", float(cfg.get("r_out", 4.8)))
+				sm.set_shader_parameter("wall_cut_ziel_ab", float(cfg.get("abstand_ziel_m", 0.8)))
+	if aktiv:
+		for entry: Dictionary in _wand_mats:
+			var sm: ShaderMaterial = entry["mat"]
+			if not is_instance_valid(sm):
+				continue
+			sm.set_shader_parameter("wall_cut_cam", cam_pos)
+			sm.set_shader_parameter("wall_cut_ziel", ziel_w)
 
 ## Die Höhle wirft nur für diese Lichter Schatten (Säulen, Pfosten), unsichtbar, ohne die leuchtenden Stoffe
 func _schattenwerfer() -> void:
@@ -278,10 +337,12 @@ func _stelle(s: Dictionary) -> void:
 		m.layers = PILZ_EBENE if s["art"] == "pilz" else HOEHLE_EBENE
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		m.material_override = schnitt[2]
+		m.set_meta("stoff", stoff)
 		if stoff == "feldstein": m.material_override = _getoent(m.material_override, _c(ort["wand_ton"]) * float(allg["stein_abdunkeln"]))
 		if s.has("glut"):
 			m.material_override = m.material_override.duplicate()
 			(m.material_override as ShaderMaterial).set_shader_parameter("glow", s["glut"])
+		_merke_wand(m.material_override, stoff)
 		k.add_child(m)
 	k.position = _v(s["pos"])
 	k.rotation_degrees = _v(s["dreh"])

@@ -116,6 +116,7 @@ kamera_eigen_zug
 kamera_v3_bedienung
 kamera_nah
 lager_kamera_grenze
+hoehle_kamera_360
 eingebung_840
 ring_785
 bericht_1031

@@ -2,6 +2,15 @@
  "_": "Höhlenlicht im Kampf (Chef 28.12., 16:17, Daumen: das neue Licht in alle fünf Höhlenorte; Fassung A: „Jeder Kampfort bekommt genug sichtbare Lichtquellen, damit man jeden Gegner erkennt.“). Gebaut von kampf/hoehlenlicht.gd. Orte in m im Raum des Kampforts (x zu den Gegnern, z quer nach rechts, y hoch), Farben 0–1, dreh und winkel in Grad. weg: vorhandene Quelle aus dem Netz nehmen (sie steht unter stuecke neu). wand_offen: Fels zwischen Kamera und Kämpfern in diesem Quader fällt weg. stuecke: Requisiten aus dem Netz des Orts „aus“ geschnitten (Kugel mitte, r); standfackel: Halter aus dem Dorf. flammen: Flamme der Handfackel, gross = Maßstab. lichter: trifft „figuren“, „hoehle“ (Boden, Wand; Lichtinsel) oder „beide“; mit ziel ein Kegel (Tageslicht im Eingang). Jedes Licht gehört zu einer sichtbaren Quelle (tests/hoehlenlicht_quellen.gd).",
  "_karte": "Die Höhle als Karte (kampf/hoehlenlicht.gd figur_grenze): lampen_grenze bremst helle Flächen von Held und Gegnern unter einer Lampe, damit Haut, Haar und Knochen nicht ausbrennen; kleiner = dunkler, dunkle Kleidung bleibt fast gleich, Raum und Fels ohne Grenze.",
  "karte": {"lampen_grenze": 1.4},
+ "wand_schnitt": {
+  "_": "Gerasterter Ausschnitt (Bayer 4x4, ohne Schatten) nur fuer feldstein und balken zwischen Kamera und Kampffeld; erde/boden bleiben unberuehrt.",
+  "stoffe": {
+   "feldstein": {"r_in": 2.6, "r_out": 4.8, "abstand_ziel_m": 0.8},
+   "balken": {"r_in": 1.6, "r_out": 2.8, "abstand_ziel_m": 0.6}
+  },
+  "ziel_hoehe_m": 1.0,
+  "aktiv_ab_grad": 5.0
+ },
  "allgemein": {
   "schatten_bias": 0.06,
   "flackern_mitte": 0.88,
