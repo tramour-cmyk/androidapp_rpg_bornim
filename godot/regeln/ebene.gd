@@ -691,14 +691,25 @@ func platz_finden(f: Figur, t: Figur, a: Dictionary) -> Vector2:
 			if ok and _stoesst(f) and not _reicht_hier(f, t):
 				var sx := float(W()["vorstoss"]["reicht_m"])
 				var x := rein - sx
+				var da := false
 				while x >= -GLEICH:
 					var px := t.p + d * (hi + maxf(x, 0.0))
 					f.p = px
 					var kx: Array = kapsel(f)
 					if trifft(f, a, t) and Arena.kapsel_abstand(kx, kg) >= -GLEICH and frei_fuer(f, kx) and im_rand(kx) and _reicht_hier(f, t):
 						p = px
+						da = true
 						break
 					x -= sx
+				# Stoß (Chef 30.12.): wer stößt, steht auf halber Reichweite zu nah (der Schaft wäre im Körper); sein Platz liegt weiter außen
+				x = rein + sx
+				while not da and not _stoss_regel(f).is_empty() and x <= float(a["reichweite"]) + GLEICH:
+					f.p = t.p + d * (hi + x)
+					var kx: Array = kapsel(f)
+					if trifft(f, a, t) and frei_fuer(f, kx) and im_rand(kx) and _reicht_hier(f, t):
+						p = f.p
+						da = true
+					x += sx
 			f.p = alt_p
 			f.blick = alt_b
 			if ok:
@@ -1228,6 +1239,8 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 	var alle_reicht := []
 	var sauber_reicht := []
 	var tief_alt := {}
+	var stoesse := {}     # Stoß (Chef 30.12.): je Bewegung das auf das Ziel geneigte Bild
+	var eindring := {}
 	# (9) 170 (Chef 16.12., 16:37 „169b und 170.“): Hiebe nur gegen niedrige Ziele (arena.vorstoss.hieb.nur_niedrig, der Schlag von
 	# oben mit dem Dolch); reichen sie, nennt die Ebene unter „niedrig“ nur sie
 	var nur_nied: Array = (V.get("hieb", {}) as Dictionary).get("nur_niedrig", [])
@@ -1242,7 +1255,12 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 		var ab_k := 0.0 if biss else _klinge_ab(fkey)
 		var gr_r := _griff_r_von(fkey)
 		var t_main := float(a.get("t", -1.0))
-		if nied and a.has("tief") and not biss:
+		# Stoß (Chef 30.12.): führt er eine Waffe mit Stoßregel, neigt die Ebene das gemessene Bild auf die Höhe des Ziels (stoss_bild)
+		var sr: Dictionary = {} if not a.has("dreh") else _stoss_regel(f)
+		if not sr.is_empty():
+			a = stoss_bild(a, sr, leib_t, f.p, fb)
+			stoesse[hn] = a
+		if nied and a.has("tief") and not biss and sr.is_empty():
 			var t_nied := float(a["tief"]["t"])
 			var sp_nied: Array = a["tief"]["spitze"]
 			var lb_nied: Array = a["tief"].get("leib", [])
@@ -1255,7 +1273,7 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 				lb_nied = a.get("leib", [])
 			nied_t[hn] = t_nied
 			a = {"biss": false, "spitze": sp_nied, "leib": lb_nied, "t": t_nied}
-		elif not biss and ab_k > 0.0 and t_main > 0.0 and (f.form.get("schwung", {}) as Dictionary).has(hn):
+		elif not biss and ab_k > 0.0 and t_main > 0.0 and (f.form.get("schwung", {}) as Dictionary).has(hn) and sr.is_empty():
 			var gb := _griff_bahn(f.form["schwung"][hn], maxf(0.0, t_main - _griff_vorlauf_s), t_main, ab_k, gr_r)
 			if not gb.is_empty():
 				a = a.duplicate()
@@ -1324,7 +1342,7 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 					erg = e7
 					seit[hn] = Vector2.from_angle(fb).orthogonal() * sm
 			# 438a Teil 2: reicht auch das nicht (oder klemmt bei w = 0 noch der Griff am Ziel) und es ist ein Hieb, tritt der Angreifer zurück
-			var rueck := 0.0 if biss or daneben or am_platz else float(R.get("rueck_m", 0.0))
+			var rueck := 0.0 if biss or daneben or am_platz else float(sr.get("rueck_m", R.get("rueck_m", 0.0)))     # Stoß: kein geschenkter Schritt zurück
 			var griff_eng: bool = erg.size() > 4 and float(erg[4]) < float(R["luft"]) - GLEICH
 			if rueck > 0.0 and (float(erg[1]) > -float(R["tief"]) + fein + GLEICH or (float(erg[0]) <= GLEICH and griff_eng)) and not seit.has(hn):
 				var e5 := _stoss(f, fb, a, biss, R, lagen[name][0], lagen[name][1], t, kt, tb, false, max_m, fein, false, 0.0, -1.0, rueck)
@@ -1350,10 +1368,13 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 				nied_reicht.append(hn)
 			if not daneben and hn != "*":
 				if float(erg[1]) <= -float(R["tief"]) + fein + GLEICH:
-					alle_reicht.append(hn)
+					if sr.is_empty():
+						alle_reicht.append(hn)
 					if erg.size() <= 4 or float(erg[4]) >= float(R["luft"]) - GLEICH:
 						sauber_reicht.append(hn)
-				elif not nied and not biss and (angriffe[hn] as Dictionary).has("tief"):
+						if not sr.is_empty():     # so tief dringt die Waffe ein: das Bild hält sie erst dort an (oder am Umkehrpunkt des Stoßes)
+							eindring[hn] = float(a["eindring"])
+				elif not nied and not biss and (angriffe[hn] as Dictionary).has("tief") and sr.is_empty():
 					var at: Dictionary = {"biss": false, "spitze": angriffe[hn]["tief"]["spitze"], "leib": angriffe[hn]["tief"].get("leib", [])}
 					if ab_k > 0.0 and (f.form.get("schwung", {}) as Dictionary).has(hn):
 						var t_bis := float(angriffe[hn]["tief"]["t"])
@@ -1401,6 +1422,11 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 		out["reicht"] = sauber_reicht if not sauber_reicht.is_empty() else alle_reicht
 		if not tief_alt.is_empty():
 			out["tief"] = tief_alt
+	if not stoesse.is_empty() and not out.is_empty():     # Stoß: Neigung je Bewegung und Tiefe je Treffer für das Bild, das kein Ziel rechnet
+		out["neig"] = {}
+		for hn: String in stoesse:
+			out["neig"][hn] = float(stoesse[hn]["neig"])
+		out["eindring"] = eindring
 	if not frei_seit.is_empty():
 		out["frei_seit"] = frei_seit
 	if f.form.has("schwung") and not out.is_empty():
@@ -1505,6 +1531,86 @@ static func schild_neigung(halt: Dictionary) -> float:
 	if n.length() < 1e-9:
 		return 90.0
 	return rad_to_deg(acos(clampf(absf(n.normalized().z), 0.0, 1.0)))
+
+
+## Stoß (Chef 30.12.): die Stoßregel der Waffe, die [f] führt (Arena.stoss_regel); {} = er stößt nicht
+static func _stoss_regel(f: Figur) -> Dictionary:
+	return Arena.stoss_regel(f.kit if f.kit != "" else f.modell)
+
+
+## Stoß (Chef 30.12.: „Das System muss per se abstrakt genug sein, um es auf jeden zu treffenden Körper und jede zu treffende Höhe
+## anzupassen“): das gemessene Bild [a] eines Stoßes (spitze: Waffenlinie vom Griff zur Spitze, dreh: Drehpunkt) für ein Ziel mit dem
+## Körper [leib_t] (Kapseln in der Ebene), gestoßen von [p] mit Blick [fb]. Die Waffenlinie wird um den Drehpunkt in der Ebene vor/hoch
+## geneigt, bis die Spitze auf der Höhe des Rumpfs liegt: von den Körperteilen, über die die Stoßlinie in der Draufsicht führt, die
+## dicksten (ab regel ziel_anteil des dicksten), davon das höchste; führt sie über keins, das nächste daneben. Höchstens regel
+## neig_grad. Dazu „neig“ (Grad, + nach oben) und „eindring“ (m)
+const ZIEL_PROBEN := [0.5, 0.25, 0.75, 0.0, 1.0]     # Stellen längs eines Körperteils, Rechengenauigkeit
+static func stoss_bild(a: Dictionary, sr: Dictionary, leib_t: Array, p: Vector2, fb: float) -> Dictionary:
+	var u := Vector2.from_angle(fb)
+	var hoch := NAN
+	var dick := 0.0     # das dickste Körperteil auf der Stoßlinie
+	var neben := INF     # ohne eins auf der Linie: so weit liegt das nächste neben ihr
+	var auf := []     # [Halbmesser, Höhe der Mitte]
+	for c: Array in leib_t:
+		var r := float(c[2])
+		var mitte := 0.5 * ((c[0] as Vector3).z + (c[1] as Vector3).z)
+		for g: float in ZIEL_PROBEN:
+			var q: Vector3 = (c[0] as Vector3).lerp(c[1], g)
+			var d := Vector2(q.x, q.y) - p
+			var quer := absf(d.cross(u))
+			if d.dot(u) <= 0.0:
+				continue
+			if quer <= r:
+				auf.append([r, mitte])
+				dick = maxf(dick, r)
+				break
+			elif auf.is_empty() and quer - r < neben - GLEICH:
+				neben = quer - r
+				hoch = mitte
+	if not auf.is_empty():
+		hoch = -INF
+		for e: Array in auf:
+			if float(e[0]) >= float(sr["ziel_anteil"]) * dick - GLEICH:
+				hoch = maxf(hoch, float(e[1]))
+	var dreh := Vector2(float(a["dreh"][0]), float(a["dreh"][2]))     # vor, hoch
+	var sp: Array = a["spitze"][0]
+	var arm := Vector2(float(sp[3]), float(sp[5])) - dreh     # vom Drehpunkt zur Spitze
+	var neig := 0.0
+	if not is_nan(hoch) and arm.length() > GLEICH:
+		neig = snappedf(clampf(rad_to_deg(asin(clampf((hoch - dreh.y) / arm.length(), -1.0, 1.0)) - arm.angle()),
+				float(sr["neig_grad"][0]), float(sr["neig_grad"][1])), 0.1)
+	var out := a.duplicate()
+	var linie := []
+	for c: Array in a["spitze"]:
+		var e := c.duplicate()
+		for i: int in [0, 3]:
+			var v := (Vector2(float(c[i]), float(c[i + 2])) - dreh).rotated(deg_to_rad(neig)) + dreh
+			e[i] = v.x
+			e[i + 2] = v.y
+		linie.append(e)
+	out["spitze"] = linie
+	out["neig"] = neig
+	out["eindring"] = float(sr["tief_m"])
+	return out
+
+
+## Stoß: so viel der Klinge [kl] (Kapseln in der Ebene, die erste von der Wurzel zur Spitze) steckt von der Spitze an ohne Lücke im
+## Körper [leib], gemessen in Schritten [fein]; -1: die Spitze selbst ist nicht im Körper
+static func klinge_im_leib(kl: Array, leib: Array, fein: float) -> float:
+	var spitze: Vector3 = kl[0][1]
+	var lang: float = (kl[0][0] as Vector3).distance_to(spitze)
+	var s := 0.0
+	while s <= lang + GLEICH:
+		var q := spitze.move_toward(kl[0][0], s)
+		var drin := false
+		for c: Array in leib:
+			if Geometry3D.get_closest_point_to_segment(q, c[0], c[1]).distance_to(q) <= float(c[2]):
+				drin = true
+				break
+		if not drin:
+			return s - fein if s > 0.0 else -1.0
+		s += fein
+	return lang
 
 
 ## ein Vorstoß von [f] (Blick [fb]) mit der Bewegung [a] gegen den Körper [leib_t] des Ziels [t] in der Haltung [halt] (schild,
@@ -1692,6 +1798,22 @@ func _stoss_roh(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, l
 			da = true
 			break
 		w += fein
+	# Stoß (Chef 29.12.: die Spitze dringt sichtbar ein): nach der ersten Berührung weiter, bis so viel Klinge im Körper steckt, wie
+	# die Waffe eindringt (a „eindring“, klinge_im_leib); tritt die Spitze vorher wieder aus (dünner Körper), bleibt sie am tiefsten Punkt
+	if da and not daneben and a.has("eindring"):
+		var w_tief := w
+		var tief_da := klinge_im_leib(form_bei(sp_roh, ab + u * w, fb), leib_t, fein)
+		var x := w
+		var klinge := Vector3(sp_roh[0][0], sp_roh[0][1], sp_roh[0][2]).distance_to(Vector3(sp_roh[0][3], sp_roh[0][4], sp_roh[0][5]))
+		while tief_da < float(a["eindring"]) and x + fein <= max_m + GLEICH and x - w <= klinge:
+			x += fein
+			var tief_x := klinge_im_leib(form_bei(sp_roh, ab + u * x, fb), leib_t, fein)
+			if tief_x > tief_da:
+				tief_da = tief_x
+				w_tief = x
+			elif tief_x < 0.0 and tief_da > 0.0:
+				break
+		w = w_tief
 	# 438a Teil 2 (Goblin von schräg, Grak von hinten: der Aufschlag ihres Hiebs liegt weiter vorn als das Ziel steht, die Klinge
 	# schlägt hinter dem Körper durch die Luft): [rueck] > 0 sucht rückwärts, bis die Spitze am Körper ist; nur, wenn der Platz frei ist
 	if not da and rueck > 0.0:
@@ -1742,6 +1864,9 @@ func _stoss_roh(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, l
 					and frei_fuer(f, kapsel_bei(f, qr, fb), mit_form) and form_luecke(lbr + spr, andere) >= luft:
 				return [wr, form_luecke(spr, leib_t), form_luecke(spr, schild), form_luecke(spr, waffe), eng_r]
 			wr -= fein
+	# Stoß: steckt die Spitze nicht im Körper (zu nah: sie ist hindurch; oder nur die Schneide streift ihn), ist das kein sauberer Stoß
+	if not daneben and a.has("eindring") and klinge_im_leib(sp, leib_t, fein) <= 0.0:
+		eng_w = -INF
 	return [w, form_luecke(sp, leib_t), form_luecke(sp, schild), form_luecke(sp, waffe), eng_w]
 
 
@@ -2862,6 +2987,42 @@ func _nah_in(x: RefCounted, ziel: RefCounted, px: Vector2, pz: Vector2) -> bool:
 	return ja
 
 
+## Stoß (Chef 29.12.: „zu nah heißt kein Stoß, erst zurückweichen oder die Waffe wechseln“): steht [x] mit einer Stoßwaffe so nah an
+## [ziel], dass kein Stoß sauber ankommt, obwohl es weiter weg (noch in Reichweite) einer täte? Gibt, wie weit er dafür gerade
+## zurück müsste (m); 0: nicht zu nah, auch für alle, die nicht stoßen
+func zu_nah(x: RefCounted, ziel: RefCounted) -> float:
+	_faden_schutz.lock()
+	_sync()
+	var f := finde(x.id)
+	var t := finde(ziel.id)
+	var weit := 0.0 if f == null or t == null else _zu_nah_fig(f, t)
+	_faden_schutz.unlock()
+	return weit
+
+
+func _zu_nah_fig(f: Figur, t: Figur) -> float:
+	var a := bester(f)
+	if a.is_empty() or _stoss_regel(f).is_empty():
+		return 0.0
+	var p0 := f.p
+	var b0 := f.blick
+	f.blick = (t.p - f.p).angle()
+	var weit := 0.0
+	if trifft(f, a, t) and not _reicht_hier(f, t):
+		var weg := (p0 - t.p).normalized() if p0.distance_to(t.p) > GLEICH else Vector2.from_angle(b0 + PI)
+		var x := float(W()["vorstoss"]["reicht_m"])
+		while weit == 0.0:
+			f.p = p0 + weg * x
+			if not trifft(f, a, t):
+				break
+			if _reicht_hier(f, t):
+				weit = x
+			x += float(W()["vorstoss"]["reicht_m"])
+	f.p = p0
+	f.blick = b0
+	return weit
+
+
 ## im Zug von [x] gegen [ziel]: Fernkampf die Schussbahn, sonst Heranrücken (Weg Arena.weg_schritte). Gibt true, wenn das Ziel in
 ## Reichweite ist und der Angriff (Schuss) stattfindet: nur dann würfelt MARS (Chef 05.12., 18:32, DESIGN-GEGNER.md 5)
 func zug(x: RefCounted, ziel: RefCounted) -> bool:
@@ -2894,7 +3055,8 @@ func _zug_in(x: RefCounted, ziel: RefCounted) -> bool:
 		# (Absetzen 2 Schritte, Chef 05.12., 13:59); das Bild spielt Angriff und Absetzen aus diesen Schritten
 		# Offenbach 17.12. (Chef 22:09 „198, ja.“; Prüfer 23:55: skel2 würfelte am Platz mit 0,10 m Lücke): ein Gegner würfelt nur, wenn
 		# sein Schlag von hier den Körper erreicht (_reicht_hier); sonst bleibt er, wo heranruecken ihn hinbrachte
-		if not bester(f).is_empty() and trifft(f, bester(f), t) and (f.seite != "FOES" or _reicht_hier(f, t)):
+		if not bester(f).is_empty() and trifft(f, bester(f), t) and (f.seite != "FOES" or _reicht_hier(f, t)) \
+				and (_stoss_regel(f).is_empty() or _reicht_hier(f, t)):     # Stoß: auch Held und Gefährten würfeln nur, wenn er ankommt
 			ok = angriff(f, t)
 			if f.seite == "FOES":
 				absetzen(f, t)
@@ -3072,6 +3234,19 @@ func _reicht_hier(f: Figur, t: Figur) -> bool:
 	var V: Dictionary = W().get("vorstoss", {})
 	if V.is_empty():
 		return true
+	# Stoß (Chef 30.12.; 29.12.: zu nah heißt kein Stoß): wer stößt, hat keinen Rückschritt und keinen Ersatz; hier gilt genau die
+	# Rechnung des Schlags (_vorstoss_in mit Blick zum Ziel), nicht das grobe Raster darunter. Die Abwehrfolge bleibt unberührt
+	if not _stoss_regel(f).is_empty():
+		var nr: Variant = wehr_nr.get(t.id)
+		var eilte := eilt
+		eilt = false
+		var vs := _vorstoss_in(f, t, (t.p - f.p).angle(), false)
+		eilt = eilte
+		if nr == null:
+			wehr_nr.erase(t.id)
+		else:
+			wehr_nr[t.id] = nr
+		return not (vs.get("reicht", []) as Array).is_empty()
 	# Rechenzeit (Kerntest 16.12.: der volle Vorstoß je nah-Frage ließ brs_kampf_478, ring_597, ebene_2188 die Zeit reißen): gerader
 	# Vorstoß jeder gemessenen Bewegung (und ihres tiefsten Bilds) gegen den Körper in Kampfhaltung, ohne Abwehrbewegungen; gemerkt
 	# je Form des Angreifers, Form des Ziels, Richtung zum Ziel (auf dessen Blick bezogen), Abstand (arena.vorstoss.reicht_grad, reicht_m);

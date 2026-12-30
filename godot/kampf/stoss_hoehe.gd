@@ -7,6 +7,33 @@ extends SkeletonModifier3D
 
 var regel := {}          # regeln/stich.json
 var anim: AnimationPlayer = null
+## Stoß (Chef 30.12.: „Wir berechnen in der Ebene und stellen es 3D dar“): die Neigung, die die Ebene für diesen Stoß nennt (ebene.gd
+## vorstoss „neig“, Grad, + nach oben), in der Bewegung [neig_nm] um die Querachse des Stoßes [neig_achse] (Welt) am Knochen
+## regel.neigung.knochen, dem Drehpunkt der Messung. Das Bild rechnet kein Ziel. Ein und aus nach der Zeit der Bewegung (ein_s, aus_s),
+## nicht nach Bildern; endet die Bewegung vorher (Halt am Ziel, Treffer), klingt die Neigung in aus_s aus statt zu springen
+var neig_grad := 0.0
+var neig_nm := ""
+var neig_achse := Vector3.ZERO
+var neig_g := 0.0     # Gewicht der Neigung im letzten Bild
+var atem: SkeletonModifier3D = null     # hält im Stoß still (atem.gd „still“), damit die Waffe auf der Linie der Ebene liegt
+
+
+func neig_gewicht(delta: float) -> float:
+	var n: Dictionary = regel.get("neigung", {})
+	if n.is_empty() or anim == null or (neig_nm == "" and neig_g <= 0.0):
+		return 0.0
+	var nm := String(anim.current_animation)
+	var ziel := 0.0
+	if nm != "" and nm == neig_nm:
+		var pos := anim.current_animation_position
+		var l := anim.get_animation(nm).length
+		ziel = smoothstep(0.0, maxf(float(n["ein_s"]), 0.001), pos) * (1.0 - smoothstep(l - float(n["aus_s"]), l, pos))
+	var g := maxf(ziel, neig_g - delta / maxf(float(n["aus_s"]), 0.001))
+	if delta > 0.0:     # 0: eine Messung außer der Reihe (figur.gd _schichten_anwenden) ändert nichts
+		neig_g = g
+		if atem != null and atem.get("still") != null:
+			atem.still = g
+	return g
 
 
 func gewicht_bei(nm: String, pos: float) -> float:
@@ -22,17 +49,20 @@ func gewicht_bei(nm: String, pos: float) -> float:
 	return smoothstep(0.0, maxf(ein, 0.001), u) * (1.0 - smoothstep(minf(aus, 0.999), 1.0, u))
 
 
-func _process_modification_with_delta(_delta: float) -> void:
+func _process_modification_with_delta(delta: float) -> void:
 	var sk := get_skeleton()
 	if sk == null or anim == null or regel.is_empty():
 		return
 	var nm := String(anim.current_animation)
-	if nm == "":
-		return
-	var g := gewicht_bei(nm, anim.current_animation_position)
-	if g < 0.001:
-		return
-	anwenden(sk, nm, g)
+	var g := gewicht_bei(nm, anim.current_animation_position) if nm != "" else 0.0
+	if g >= 0.001:
+		anwenden(sk, nm, g)
+	var ng := neig_gewicht(delta)     # nach den festen Profilen: die Ebene neigt das gemessene Bild samt Profil
+	var b := sk.find_bone(String((regel.get("neigung", {}) as Dictionary).get("knochen", ""))) if ng >= 0.001 else -1
+	if b >= 0 and neig_achse.length_squared() > 1e-6:
+		var p := sk.get_bone_global_pose(b)
+		p.basis = Basis((sk.global_basis.inverse() * neig_achse).normalized(), deg_to_rad(neig_grad) * ng) * p.basis
+		sk.set_bone_global_pose(b, p)
 
 
 func anwenden(sk: Skeleton3D, nm: String, g: float) -> void:

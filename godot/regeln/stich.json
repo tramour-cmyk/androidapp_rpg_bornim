@@ -1,5 +1,7 @@
 {
  "_": "Testbuild 333.5: Zielhoehen-Profile fuer Einhand-Hiebe/Stiche (kampf/stoss_hoehe.gd), damit P1_AttackA, P1_AttackB, P1_AttackB_tief und P1_Stich_kurz Goblins (0,90-1,11 m) wie Menschengrosse Ziele sauber treffen. Achsen wie regeln/klinge.json: vor = um Linksachse nach vorn/unten neigen (neck_01 negativ haelt den Blick am Ziel).",
+ "_neigung": "Stoß (Chef 30.12.): Waffen mit Stoßregel (werte.json arena.vorstoss.stoss) neigt die Ebene je Stoß auf die Höhe des Ziels (ebene.gd vorstoss neig). knochen: um ihn dreht das Bild (kampf/stoss_hoehe.gd), an ihm misst tests/mass_2188.gd den Drehpunkt (form_je_art angriffe dreh). ein_s: so lange nach Beginn der Bewegung ist die Neigung voll da (kürzer als der früheste Aufschlag eines Stoßes); aus_s: so lange klingt sie am Ende der Bewegung oder nach ihrem Abbruch aus.",
+ "neigung": {"knochen": "upperarm_r", "ein_s": 0.15, "aus_s": 0.25},
  "ein_anteil": 0.22,
  "aus_anteil": 0.72,
  "profile": {

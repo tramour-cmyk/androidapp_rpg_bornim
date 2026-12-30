@@ -524,8 +524,8 @@ jobs:
             dinge=$(python3 -c "import json; l=json.load(open('tools/blender348/v3/leute.json')); print(' '.join(sorted({v['traegt'] for k, v in l.items() if k != '_liesmich' and v.get('traegt')})))")
             dinge="$dinge longsword shield shortsword quarterstaff round_shield"   # 376.1 Grundausruestung der vier Klassen (heldfigur.gd, auf dem Ruecken)
             # 522 (Chef 04.11., 11:55: „die alte Bewaffnung … war weg, aber die neue ist nicht sichtbar“): jede Waffe, die waffen.py bauen
-            # kann, auch fuer den Helden; Rapier, Kriegshammer, Streitkolben, Streitaxt und Morgenstern kommen aus Geminis Eigenbau
-            # (Schritt „Eigenbau-Waffen“), Speer, Zweihandwaffen, Hellebarde und Armbrust haben im Kampf noch kein Modell (BAU_AUSNAHMEN in tools/gegenstaende.py)
+            # kann, auch fuer den Helden; Rapier, Kriegshammer, Streitkolben, Streitaxt, Morgenstern und Speer kommen aus Geminis Eigenbau
+            # (Schritt „Eigenbau-Waffen“), Zweihandwaffen, Hellebarde und Armbrust haben im Kampf noch kein Modell (BAU_AUSNAHMEN in tools/gegenstaende.py)
             dinge="$dinge dagger scimitar handaxe shortbow longbow quiver wand staff"   # 643: Langbogen (auch Held) und Köcher (Garrick, Rücken); 1587 Zauber- und Magierstab
             mkdir -p godot/daten/waffen
             for w in $dinge; do
@@ -807,7 +807,7 @@ jobs:
           # 397: Held mit Pro-Ruhe ist ein Kaufmodell; dann steht daten/held.bin in daten/kauf.txt (Modelle bauen oder geholt mit figur)
           if grep -qx daten/held.bin godot/daten/kauf.txt; then grep -qx kampf/daten/held.bin $D/kauf.txt || echo kampf/daten/held.bin >> $D/kauf.txt; fi
           echo "Held im Kampfort: $(stat -c %s $D/held.bin) Bytes, $(grep -cx kampf/daten/held.bin $D/kauf.txt) Zeile in kampf/daten/kauf.txt"
-      # Release-Plan Block B: Rapier, Kriegshammer, Streitkolben, Streitaxt und Morgenstern aus Geminis Eigenbau (Speer und Hellebarde zurückgehalten, eigenbau_waffen.json) (docs/gemini/waffen, keine Kaufware, darum nicht in
+      # Release-Plan Block B: Rapier, Kriegshammer, Streitkolben, Streitaxt, Morgenstern und Speer aus Geminis Eigenbau (Hellebarde zurückgehalten, eigenbau_waffen.json) (docs/gemini/waffen, keine Kaufware, darum nicht in
       # kauf.txt), für Welt und Kampf; außerhalb der Blöcke wie der Held im Kampfort, ohne Blender (tools/gegenstaende/eigenbau_waffe.py)
       - name: Eigenbau-Waffen (Block B)
         run: python3 tools/gegenstaende/eigenbau_waffe.py godot/daten/waffen godot/kampf/daten
@@ -1339,6 +1339,7 @@ jobs:
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/halt_872.gd 2>&1 | grep -E "^(gut|FALSCH)|HALT872|SCRIPT ERROR"   # 872 Klinge im Hiebplan nach Halt (Jerry)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/halt_1268.gd 2>&1 | grep -E "^(FEHLER|STELLE|HALT1268)|SCRIPT ERROR"   # 1268.1 Wächter Halt: Waffe an den Knochen nur über Halt (653) oder genannte Ausnahme, Maße je Modell in halt.json; nie abschalten
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/halt_653.gd 2>&1 | grep -E "^(FEHLER|OHNE)|HALT653|SCRIPT ERROR"   # 1268.1: Gegenprobe 653 sperrend (halt.json passt zum Modell, Griff in der Faust, nichts im Rumpf, Schild ohne Arm im Brett)
+          timeout 1500 ~/godot/godot --headless --fixed-fps 30 --path . -s res://tests/stich_ebene_kampf.gd 2>&1 | tee stichkampf.log | grep -E "FEHLER|STICHKAMPF|SCRIPT ERROR" | cut -c1-300; grep -q "^STICHKAMPF gesamt: [0-9]* Treffer, 0 Fehler" stichkampf.log   # Stoß in der Ebene im echten Kampfort (Chef 29.12.: die Spitze dringt sichtbar ein): je Treffer des Speers gegen acht Gegner steckt die Spitze im Körper, der Schaft nicht; kein Stoß in die Luft, kein Sprung (Bello)
           timeout 600 ~/godot/godot --headless --path . -s res://tests/waffe_hand_kampf.gd 2>&1 | tee waffehand.log | grep -E "^FEHLER|WAFFEHAND|SCRIPT ERROR"; grep -q "^WAFFEHAND 0 Fehler" waffehand.log   # je Waffe und Einzelstück hängt im Kampf ein Modell an der Hand des Helden (Chef 27.12. „welche Waffe hat denn der Held in der Hand?“)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/tragkraft_29.gd 2>&1 | grep -E "^FALSCH|TRAGKRAFT29|SCRIPT ERROR"   # 2.9 Tragkraft: Grenze aus Kraft und Nimmersatt-Beutel, Last je Art und Stoff, Tempo, Anzeige
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/abnutzung_35.gd 2>&1 | grep -E "^FALSCH|ABNUTZUNG35|SCRIPT ERROR"   # 3.5 Abnutzung am Kampfende, Warnungen, Defekt wirkt nicht (Chef 06.12.)
@@ -1351,6 +1352,8 @@ jobs:
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/ebene_2188.gd 2>&1 | grep -E "^(FALSCH)|EBENE2188|SCRIPT ERROR"   # 2188.2: Ebene rechnet allein, sieben Handlungen mit Kollision und Durchlauf jede Art × 20 Seeds
           set -o pipefail; timeout 240 ~/godot/godot --headless --path . -s res://tests/schwung_2012.gd 2>&1 | grep -E "SCHWUNG2012|SCRIPT ERROR"   # (10) Chef 20.12., 17:11: kein Gegnerhieb geht im ganzen Schwung durch einen Kumpel (jede Waffe gegen alle Figuren, Kampforte des Spiels)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/querhieb_332_5.gd 2>&1 | grep -E "^(FALSCH)|QUERHIEB3325|SCRIPT ERROR"   # 332.5: Langschwert gegen niedrige Ziele nutzt Dolch_oben (0,63 s), nie Querhieb P1_AttackA; schwung schneidet reicht; waffe_stoppt bei 0,63 s
+          set -o pipefail; timeout 240 ~/godot/godot --headless --path . -s res://tests/stich_ebene.gd 2>&1 | grep -E "^FALSCH|STICHEBENE|SCRIPT ERROR"   # Stoß in der Ebene (Chef 30.12.: „da gehören alle Waffen rein“): erfundene Körper anderer Höhe, zu nah heißt kein Stoß, jeder gewürfelte Stoß kommt in der Ebene an (Bello)
+          set -o pipefail; timeout 240 ~/godot/godot --headless --path . -s res://tests/stich_ebene_gleich.gd 2>&1 | grep -E "^FALSCH|STICHGLEICH|SCRIPT ERROR"   # Stoß in der Ebene: Schwert, Axt, Dolch, Stab und Rapier kämpfen bei gleichem Seed wie vor dem Umbau (96 Kämpfe, Prüfsummen) (Bello)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/treffer_koerper_438a.gd 2>&1 | grep -E "^TK438A|SCRIPT ERROR"   # 438a Schritt 5 (Chef 11.12., 11:08): jeder Treffer der Ebene endet am Körper, jede Art gegen jeden Helden aus acht Winkeln; ersetzt biss_1284, treffen_709 und die Vorstoß-Fälle von ebene_2188; sperrt
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/waffen_reichweite_33.gd 2>&1 | grep -E "^(FEHLER WAFFEN33|WAFFEN33)|SCRIPT ERROR"   # Auftrag 33: alle Waffen × Gegner erreichbar (insb. Stab vs Skelett & Wiedergänger)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/arena_15892.gd 2>&1 | grep -E "^FALSCH|ARENA15892|SCRIPT ERROR"   # 1589.2 Arena Stufe 1: Ziel je Denkweise, Trägheit, Versperren, Flucht (Moritz)

@@ -14,7 +14,7 @@ const Aufruf = preload("res://kampf/aufruf.gd")
 const Haut = preload("res://tests/haut_438a.gd")
 const KAEMPFE := ["WOLVES", "RATS", "GRIMM", "SPIDER", "SCOUT", "GOBLINS", "KOBOLDS", "SHAMANS", "BOARS", "CENTIPEDES",
 	"LEECHES", "SLUGS", "BATS", "SKELETONS", "WIEDERGAENGER3", "GRABHUNDE", "KROGG", "GRAK"]
-const PAARE := [["FIGHTER", "CLERIC"], ["WIZARD", "ROGUE"], ["ROGUE", "WIZARD"], ["CLERIC", "FIGHTER"], ["ROGUE", "WIZARD", "dagger"]]
+const PAARE := [["FIGHTER", "CLERIC"], ["WIZARD", "ROGUE"], ["ROGUE", "WIZARD"], ["CLERIC", "FIGHTER"], ["ROGUE", "WIZARD", "dagger"], ["FIGHTER", "CLERIC", "spear"]]
 const KITS := {"SKELETONS": 3, "WIEDERGAENGER3": 3}
 const ANGRIFFE := ["Biss", "Sprungbiss", "Bisskette", "Hauer", "Hieb", "Stich", "Schlag", "Ansturm", "Klaue", "Stachel",
 	"Prankenhieb", "SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3", "Dolch_oben", "Stab_vor", "Stab_sprung", "P1_AttackA", "P1_AttackB", "P1_AttackB_tief", "P1_Stich_kurz", "P1_AttackC"]
@@ -388,6 +388,21 @@ func _maul(o, hn: String, t: float) -> Array:
 	return [vorn, halb]
 
 
+## Stoß (Chef 30.12.): der Drehpunkt, um den die Ebene die Waffenlinie neigt (Knochen regeln/stich.json neigung.knochen), im Bild des
+## Aufschlags [t] der Bewegung [hn] samt ihrem Höhenprofil, im Raum der Form [vor, seit, hoch] (um [bw] gedreht wie die Bahn)
+func _dreh(o, hn: String, t: float, bw: float, halt: String) -> Array:
+	var sk := o._find(o.model, "Skeleton3D") as Skeleton3D
+	o.anim.play(hn, 0.0)
+	o.anim.seek(t, true)
+	sk.force_update_all_bone_transforms()
+	if o.stoss_hoehe != null and bool(o.stoss_hoehe.active):
+		o.stoss_hoehe.anwenden(sk, hn, o.stoss_hoehe.gewicht_bei(hn, t))
+	var b := sk.find_bone(String((o.stich_regel.get("neigung", {}) as Dictionary).get("knochen", "")))
+	var p: Vector3 = Transform3D(Basis(Vector3.UP, o.rotation.y - bw), o.global_position).affine_inverse() * (sk.global_transform * sk.get_bone_global_pose(b).origin)
+	_halte(o, halt)
+	return [snappedf(p.z, 0.01), snappedf(p.x, 0.01), snappedf(p.y, 0.01)]
+
+
 func _glieder(o) -> Array:
 	var out := []
 	var sk := o._find(o.model, "Skeleton3D") as Skeleton3D
@@ -553,6 +568,11 @@ func _formj(art: String, o, halt: String) -> void:
 		var st: Array = o.stab_schlaege()
 		if (hn in NUR_STAB and not st.has(hn)) or (not st.is_empty() and not hn in NUR_STAB):
 			continue
+		# Stoß (Chef 30.12.): wer eine Waffe mit Stoßregel führt (werte.json arena.vorstoss.stoss), stößt nur; gemessen wird die ganze
+		# Waffenlinie vom Griff bis zur Spitze (die Ebene teilt sie bei klinge_ab in Klinge und Schaft) und der Drehpunkt der Neigung
+		var stoss := o.fighter.monster == null and not Arena.stoss_regel(key).is_empty()
+		if stoss and not hn in STICHE:
+			continue
 		# Chef 20.12.: die gekauften Einhand-Hiebe nur mit einer Einhandwaffe, gemessen ohne Schild (sie gehören dem Schildlosen)
 		var p1 := String(hn).begins_with("P1_")
 		if p1 and (not o.stab_schlaege().is_empty() or not String(o.parade_liste(Vector3.INF)[0] if not o.parade_liste(Vector3.INF).is_empty() else ("P1_" if o._ss() else "")).begins_with("P1_")):
@@ -593,7 +613,7 @@ func _formj(art: String, o, halt: String) -> void:
 			o.hieb_bahn.erase(hn)
 			bahn = o._hieb_bahn(hn, bw)
 			o.hieb_bahn.erase(hn)
-			if hn in STICHE:     # ein Stich trifft nur mit der Spitze; mit der ganzen Klinge glitt er über den Kopf des Goblins
+			if hn in STICHE and not stoss:     # ein Stich trifft nur mit der Spitze; mit der ganzen Klinge glitt er über den Kopf des Goblins
 				for b: Array in bahn:
 					for w: Array in b[1]:
 						var e := 0 if (w[0] as Vector3).z > (w[1] as Vector3).z else 1
@@ -687,12 +707,14 @@ func _formj(art: String, o, halt: String) -> void:
 			"leib": lok.call((bahn[best][2] as Array).filter(func(c): return float(c[2]) >= KOERPER_AB * s or o.fighter.monster == null), Transform3D.IDENTITY)}
 		if p1:
 			form["angriffe"][hn]["winkel"] = snappedf(rad_to_deg(bw), 0.1)
-			if hn in STICHE:
+			if hn in STICHE and not stoss:
 				form["angriffe"][hn]["stich"] = true
+		if stoss:
+			form["angriffe"][hn]["dreh"] = _dreh(o, hn, float(bahn[best][0]), bw, halt)
 		# Theo (Chef 14.12., 20:04: gegen bodennahe Gegner „müssen wir von oben nach unten drauf schlagen“; 595, Chef 11.11., 20:09):
 		# für Held und Gefährten dazu das Bild, in dem die Klinge am tiefsten ist („tief“: t, spitze, leib). Die Ebene rechnet gegen
 		# ein niedriges Ziel damit (ebene.gd _vorstoss_in), das Bild schlägt zu dieser Zeit auf
-		if o.fighter.monster == null:
+		if o.fighter.monster == null and not stoss:     # wer stößt, braucht das tiefe Bild nicht: die Ebene neigt den Stoß auf das Ziel
 			var ti := -1
 			var unten := INF
 			for i in bahn.size():
