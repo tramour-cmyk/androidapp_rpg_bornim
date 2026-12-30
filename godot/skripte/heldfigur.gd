@@ -1238,6 +1238,7 @@ static func bewaffne(m: Node3D, sk: Skeleton3D, aus: Dictionary) -> void:
 	for alt in sk.get_children():
 		if alt is Tragen: alt.free()
 	var art := Tragen.art_von(waffe)
+	held_koecher(m, sk, art == "bogen", bool(sk.get_meta("koecher_voll", true)))   # K1-119: Rueckenkoecher bei Kurz-/Langbogen
 	var ap := Gebiet.finde(m, "AnimationPlayer") as AnimationPlayer
 	# die Fackel belegt die linke Hand wie ein Schild: den Speer führt dann die rechte allein (Bello 29.12., 12:17)
 	var fackel := neben is Dictionary and String(Beute.grundform(String(neben.get("base", ""))).get("art", "")) == "LIGHT"
@@ -1282,6 +1283,115 @@ static func bewaffne(m: Node3D, sk: Skeleton3D, aus: Dictionary) -> void:
 		var quer := Vector3.FORWARD
 		var t := Transform3D(Basis(achse.cross(quer).normalized(), achse, quer), griff)
 		_haenge(m, sk, bi, brust, waffe, t, "RueckenWaffe")
+
+# K1-119: Rueckenkoecher des Helden (eigenes Modell koecher_voll.bin / koecher_leer.bin, getrennt von Garricks RueckenKoecher)
+const HELD_KOECHER_NODE := "HeldKoecher"
+const HELD_KOECHER_HOCH := Vector3(-0.38, 1.0, 0.0)   # Ruhelage, −X rechts: Oeffnung ueber der rechten Schulter (Pfeilgriff hand_r)
+const HELD_KOECHER_LUFT := 0.008
+const HELD_KOECHER_LUFT_UMHANG := 0.014
+static var _koecher_korpus_ecken := PackedVector3Array()
+
+static func _held_koecher_ecken() -> PackedVector3Array:
+	if not _koecher_korpus_ecken.is_empty(): return _koecher_korpus_ecken
+	var aus := PackedVector3Array()
+	var d := Gebiet.lade_glb("res://daten/waffen/koecher_voll.bin")
+	if d == null: return aus
+	var korpus := d.find_child("Koecher_Korpus", true, false) as MeshInstance3D
+	if korpus != null and korpus.mesh != null:
+		var tr := im_raum(d, korpus)
+		for s in korpus.mesh.get_surface_count():
+			for v in korpus.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]: aus.append(tr * v)
+	d.free()
+	_koecher_korpus_ecken = aus
+	return aus
+
+static func ist_koecher_voll(sk: Skeleton3D) -> bool:
+	return true if sk == null else bool(sk.get_meta("koecher_voll", true))
+
+static func setze_koecher_voll(sk: Skeleton3D, voll: bool) -> void:
+	if sk == null: return
+	sk.set_meta("koecher_voll", voll)
+	var ba := sk.get_node_or_null(HELD_KOECHER_NODE)
+	if ba == null: return
+	var pf := ba.find_child("Koecher_Pfeile", true, false) as Node3D
+	if pf: pf.visible = voll
+
+static func held_koecher(m: Node3D, sk: Skeleton3D, an: bool, voll := true) -> void:
+	if sk == null: return
+	sk.set_meta("koecher_voll", voll)
+	var alt := sk.get_node_or_null(HELD_KOECHER_NODE)
+	if alt: alt.free()
+	if not an or m == null: return
+	if not FileAccess.file_exists("res://daten/waffen/koecher_voll.bin"): return
+	var bi := sk.find_bone("spine_03")
+	if bi < 0: return
+	var ecken := _held_koecher_ecken()
+	if ecken.is_empty(): return
+	var ks := im_raum(m, sk)
+	var lagen := haltung_lagen(m, sk, "Stehen")
+	if lagen.is_empty():
+		for b in sk.get_bone_count(): lagen.append(sk.get_bone_global_rest(b))
+	var mit_umhang := Umhang.traegt(sk)
+	var brust := ks * (lagen[bi] as Transform3D)
+	var y3 := brust.origin.y
+	var bip := sk.find_bone("pelvis")
+	var yp := (ks * (lagen[bip] as Transform3D)).origin.y if bip >= 0 else y3 - 0.363
+	var buar := sk.find_bone("upperarm_r")
+	var bual := sk.find_bone("upperarm_l")
+	var sh_w := (ks * (lagen[buar] as Transform3D)).origin.distance_to((ks * (lagen[bual] as Transform3D)).origin) if buar >= 0 and bual >= 0 else 0.376
+	var s_k := clampf((absf(y3 - yp) / 0.363) * 0.65 + (sh_w / 0.376) * 0.35, 0.55, 1.08)
+	s_k = minf(s_k, clampf((y3 - 0.14) / 0.78, 0.55, 1.08))
+	# Rumpf-/Ruestungspunkte ohne Kapuze, Haar, Bart und ohne steifes fall_lagen-Tuch (Umhang haengt im Spiel unter Schwerkraft enger am Ruecken)
+	var body_pts := PackedVector3Array()
+	for x in m.find_children("*", "MeshInstance3D", true, false):
+		var nm_l := String(x.name).to_lower()
+		if not (x as MeshInstance3D).skin or not (x as MeshInstance3D).visible: continue
+		if nm_l.begins_with("cape_") or nm_l.contains("hood") or nm_l.contains("hair") or nm_l.contains("bart") or nm_l.contains("beard") or nm_l == "gurt": continue
+		body_pts.append_array(haut_punkte(m, sk, true, x, lagen))
+	if body_pts.is_empty(): body_pts = haut_punkte(m, sk, true, null, lagen)
+	var li := ruecken_linie(body_pts, y3 - 0.24 * s_k, y3 + 0.10 * s_k)
+	var steig: float = clampf(float(li[1]) * 0.35 if not li.is_empty() else 0.0, -0.05, 0.04)
+	var ist_robe := String(m.get_meta("tracht", "")).contains("ROBE")
+	# Mit Umhang folgt der Koecher leicht der schraeg nach hinten fallenden Tuchlinie (0 mm Durchstich, kein abstehender Boden)
+	var z_neig: float = (0.15 if ist_robe else 0.11) if mit_umhang else steig
+	var up_dir := Vector3(HELD_KOECHER_HOCH.x, HELD_KOECHER_HOCH.y, z_neig).normalized()
+	# GLB +Z (Schnalle/Aussenseite) zeigt nach hinten (-Z im Modellraum); GLB -Z (abgeflachte Innenseite) liegt am Ruecken/Umhang an
+	var z_dir := (Vector3.FORWARD - up_dir * Vector3.FORWARD.dot(up_dir)).normalized()
+	var x_dir := up_dir.cross(z_dir).normalized()
+	var basis := Basis(x_dir, up_dir, z_dir).scaled(Vector3.ONE * s_k)
+	var mitte := Vector3(-0.025 * s_k, y3 - 0.02 * s_k, 0.0)
+	var feld := _feld(body_pts)
+	var luft := (0.052 + 0.065 * s_k if ist_robe else 0.042 + 0.055 * s_k) if mit_umhang else HELD_KOECHER_LUFT
+	var ziel_z := -0.18
+	var gefunden := false
+	for e in ecken:
+		var w := basis * e + mitte
+		var ix := floori(w.x / 0.015)
+		var iy := floori(w.y / 0.015)
+		for dx in range(-1, 2):
+			for dy in range(-1, 2):
+				var arr = feld.get(Vector2i(ix + dx, iy + dy))
+				if arr == null: continue
+				for pz: float in arr:
+					var req := pz - luft - w.z
+					if not gefunden or req < ziel_z:
+						ziel_z = req
+						gefunden = true
+	if not gefunden:
+		ziel_z = (float(li[0]) + steig * mitte.y - 0.05 * s_k - luft) if not li.is_empty() else -0.22
+	var t := Transform3D(basis, Vector3(mitte.x, mitte.y, ziel_z))
+	var ba := BoneAttachment3D.new()
+	ba.name = HELD_KOECHER_NODE
+	ba.bone_name = sk.get_bone_name(bi)
+	sk.add_child(ba)
+	var d := Gebiet.lade_glb("res://daten/waffen/koecher_voll.bin")
+	if d == null:
+		ba.free()
+		return
+	d.transform = brust.affine_inverse() * t
+	ba.add_child(d)
+	Gebiet.male(d, null, 2, [])
+	setze_koecher_voll(sk, voll)
 
 # 531 (Chef 03.11., 23:42: „Garrick wie alt …: Langbogen auf dem Rücken“): was eine Person ohne Hand auf dem Rücken trägt, Modelle aus
 # waffen.py (643: longbow.bin Griff am Ursprung, Wurfarme +Y, Rücken +X, Spitzen −X; quiver.bin Mitte, Öffnung +Y, Rückseite −Z).

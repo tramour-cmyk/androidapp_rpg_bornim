@@ -891,6 +891,7 @@ func _arm_kauf(gleich := false) -> void:
 			if OS.get_environment("TIEF1014") != "":
 				schild_faust.tief_grad = float(OS.get_environment("TIEF1014"))
 	_fackel_kauf(sk)
+	_koecher_aktualisieren(sk, main)
 	_feste_faust(sk, main)
 	_schild_fest(sk, off)
 	if anim:
@@ -1862,6 +1863,7 @@ func _process(_dt: float) -> void:
 		_paw_shadow_update()
 	_schritt_sync(_dt)
 	if fighter.monster == null:
+		_koecher_griff_takt()
 		_partei_blick(_dt)
 	# 2188.4 Sichtung (wege_15894 durch: der Grabhund drehte in Ruhe zum Helden, während der nah an ihm vorbei vorstieß): kein Drehen in
 	# Ruhe, solange ein Nachbar im Hieb oder Anlauf ist
@@ -4287,11 +4289,52 @@ func _wurf_strike(other: Variant) -> int:
 	busy_ms = int(ende_s * 1000.0)
 	return wurf_los_ms
 
+# K1-119: Koecher-Zustand (voll/leer) & Pfeilgriff nach dem Schuss (Schuss_ganz vor einstieg_s)
+var koecher_voll := true
+var _koecher_griff_laeuft := false
+
+func setze_koecher_voll(voll: bool) -> void:
+	koecher_voll = voll
+	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
+	if sk != null:
+		HeldFigur.setze_koecher_voll(sk, voll)
+
+func _koecher_aktualisieren(sk: Skeleton3D, main: String) -> void:
+	HeldFigur.held_koecher(model, sk, kauf and fighter.monster == null and Tragen.art_von(main) == "bogen", koecher_voll)
+
+func _koecher_einstieg_s() -> float:
+	for e: Dictionary in SchussHeld.lade().get("bewegungen", []):
+		if String(e.get("name", "")) == "Schuss_ganz":
+			return float(e.get("einstieg_s", 0.867))
+	return 0.867
+
+func _starte_koecher_griff() -> bool:
+	if down or not koecher_voll or not _bogen_haltung() or anim == null or not anim.has_animation("Schuss_ganz") or not is_visible_in_tree():
+		return false
+	if not is_nan(blick_soll) or wende != "":
+		return false
+	_koecher_griff_laeuft = true
+	anim.play("Schuss_ganz", 0.12)
+	anim.seek(0.0, true)
+	anim.speed_scale = 1.0
+	return true
+
+func _koecher_griff_takt() -> void:
+	if not _koecher_griff_laeuft:
+		return
+	if down or anim == null or String(anim.current_animation) != "Schuss_ganz" or not _bogen_haltung() or not koecher_voll:
+		_koecher_griff_laeuft = false
+		return
+	if anim.current_animation_position >= _koecher_einstieg_s():
+		_koecher_griff_laeuft = false
+		_play(BOGEN_RUHE, 0.30)
+
 func _schuss_fertig() -> void:
 	if schuss != null and schuss == schuss_held:     # (7) Teil B: gilt nur für diesen Schuss (der Held kann die Waffe wechseln)
 		schuss = null
 	_face()
-	_idle_wenn_frei()
+	if not _starte_koecher_griff():
+		_idle_wenn_frei()
 
 
 ## (7) Teil B (Chef 06.12., 19:28: Schuss für Held und Söldner): Held und Gefährten auf dem Kaufkörper mit einem Bogen in der Hand
