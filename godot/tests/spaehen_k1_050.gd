@@ -34,8 +34,10 @@ func _lauf() -> void:
 	pruefe(absf(spiel_script_warte(50) - 2.0) < 0.02, "Wartezeit bei Spaehen 50 ~ 2,0 s (%.3f s)" % spiel_script_warte(50))
 	pruefe(absf(spiel_script_warte(100) - 1.0) < 0.001, "Wartezeit bei Spaehen 100 = 1,0 s")
 	var sk_const = load("res://skripte/spiel.gd")
-	pruefe(absf(sk_const.SPAEHEN_BLICK_GRAD - 80.0) < 0.001, "Blickfeld-Halbwinkel = 80 Grad (160 Grad gesamt)")
-	pruefe(sk_const.SPAEHEN_KOPF_GRAD >= 65.0 and sk_const.SPAEHEN_KOPF_GRAD <= 75.0, "Kopfschwenk liegt in +-65..75 Grad (%.1f)" % sk_const.SPAEHEN_KOPF_GRAD)
+	var sw: Dictionary = sk_const.spaehen_werte()
+	pruefe(not BrsHeld.welt().get("spaehen", {}).is_empty(), "welt.spaehen in werte.json vorhanden")
+	pruefe(absf(float(sw["blick_grad"]) - 80.0) < 0.001, "Blickfeld-Halbwinkel = 80 Grad (160 Grad gesamt)")
+	pruefe(float(sw["kopf_grad"]) >= 65.0 and float(sw["kopf_grad"]) <= 75.0, "Kopfschwenk liegt in +-65..75 Grad (%.1f)" % float(sw["kopf_grad"]))
 
 	# Spiel starten (wie schleichen_karte.gd)
 	spiel = load("res://spiel.tscn").instantiate()

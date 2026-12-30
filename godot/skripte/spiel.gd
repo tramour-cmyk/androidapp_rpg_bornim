@@ -1403,22 +1403,30 @@ func _knacke_truhe(k: Dictionary) -> void:
 # auf der Haelfte der Blumenkacheln, je Tag andere; gepflueckt mit dem Knopf (Mainz 23.12., sammle), nicht mehr im Darueberlaufen;
 # sie wachsen bei Sonnenaufgang (6:30) nach. K1-050: zusaetzlich 13 % aller f-Kacheln (26 % der leeren) als verborgene Kraeuter beim Spaehen.
 const SONNENAUFGANG := 6 * 60 + 30   # Game.SUNRISE_MIN
-const SPAEHEN_FERT := "Spähen"
-# K1-050: vorlaeufig hier benannt, weil werte.json fuer parallele Arbeiten gesperrt ist (spaeter nach werte.json welt.spaehen)
-const SPAEHEN_WARTE_MAX_S := 3.0
-const SPAEHEN_WARTE_MIN_S := 1.0
-const SPAEHEN_WIEDER_S := 2.0
-const SPAEHEN_BASIS_RADIUS := 3
-const SPAEHEN_TEILER := 10
-const SPAEHEN_BLICK_GRAD := 80.0       # 160-Grad-Kegel vorn (+-80 Grad um Blickrichtung)
-const SPAEHEN_UEBUNG := 1.0
-const SPAEHEN_MARKE_S := 3.0
-const SPAEHEN_KRAUT_VON := 50          # offene Kraeuter bleiben unveraendert < 50
-const SPAEHEN_KRAUT_BIS := 63          # 13 % aller f-Kacheln (26 % der leeren f-Kacheln)
-const SPAEHEN_KOPF_GRAD := 70.0        # passend zum 160-Grad-Blickfeld (KopfDreher.HOECHSTENS = 70 Grad)
-const SPAEHEN_KOPF_SCHRITT_S := 0.85   # 0..+70 Grad (~0,41 s) und Rueckschwung +70..-70 Grad (~0,81 s)
-const SPAEHEN_RASCHEL_PEGEL := 0.35
-const SPAEHEN_RASCHEL_TEMPO := 0.9
+const SPAEHEN_LEER := {
+	"fertigkeit": "Spähen",
+	"warte_max_s": 3.0,
+	"warte_min_s": 1.0,
+	"warte_spanne": 99,
+	"wieder_s": 2.0,
+	"basis_radius": 3,
+	"teiler": 10,
+	"blick_grad": 80.0,
+	"uebung": 1.0,
+	"marke_s": 3.0,
+	"kraut_von": 50,
+	"kraut_bis": 63,
+	"kopf_grad": 70.0,
+	"kopf_schritt_s": 0.85,
+	"raschel_pegel": 0.35,
+	"raschel_tempo": 0.9,
+}
+
+static func spaehen_werte() -> Dictionary:
+	var w: Variant = BrsHeld.welt().get("spaehen", {})
+	if w is Dictionary and not w.is_empty():
+		return w
+	return SPAEHEN_LEER
 
 var spaehen_still_s := 0.0
 var spaehen_wieder_s := 0.0
@@ -1450,7 +1458,7 @@ func kraut_offen_da(t: Vector2i) -> bool:
 	if String(karte.daten.get("art", "")) != "FOREST" or karte.zeichen(t) != "f": return false
 	var tag := kraut_heute()
 	if int(zustand.gepflueckt.get("%s:%d:%d" % [karte.id, t.x, t.y], -999)) == tag: return false
-	return _kraut_wert(t, tag) < SPAEHEN_KRAUT_VON   # Game.HERB_CHANCE
+	return _kraut_wert(t, tag) < int(spaehen_werte()["kraut_von"])   # Game.HERB_CHANCE
 
 func spaeh_kraut_key(t: Vector2i) -> String: return "kraut:%s:%d:%d" % [karte.id, t.x, t.y]
 func spaeh_fackel_key(f: Dictionary) -> String: return "wf:%s:%s" % [karte.id, String(f["id"])]
@@ -1460,8 +1468,9 @@ func kraut_verborgen_da(t: Vector2i) -> bool:
 	if String(karte.daten.get("art", "")) != "FOREST" or karte.zeichen(t) != "f": return false
 	var tag := kraut_heute()
 	if int(zustand.gepflueckt.get("%s:%d:%d" % [karte.id, t.x, t.y], -999)) == tag: return false
+	var cfg := spaehen_werte()
 	var w := _kraut_wert(t, tag)
-	return w >= SPAEHEN_KRAUT_VON and w < SPAEHEN_KRAUT_BIS
+	return w >= int(cfg["kraut_von"]) and w < int(cfg["kraut_bis"])
 
 func kraut_verborgen_entdeckt(t: Vector2i) -> bool:
 	return int(zustand.erspaeht.get(spaeh_kraut_key(t), -999)) == kraut_heute()
@@ -1471,18 +1480,24 @@ func kraut_da(t: Vector2i) -> bool:
 
 # ---------------------------------------------------------------- K1-050 Spaehen durch Verweilen (ohne Bodenring)
 static func spaeh_radius(spaehen_wert: int, wahrnehmung_wert: int) -> int:
-	return SPAEHEN_BASIS_RADIUS + floori(float(maxi(0, spaehen_wert) + maxi(0, wahrnehmung_wert)) / float(SPAEHEN_TEILER))
+	var cfg := spaehen_werte()
+	return int(cfg["basis_radius"]) + floori(float(maxi(0, spaehen_wert) + maxi(0, wahrnehmung_wert)) / float(cfg["teiler"]))
 
 static func spaeh_warte_s(spaehen_wert: int) -> float:
-	return clampf(SPAEHEN_WARTE_MAX_S - (SPAEHEN_WARTE_MAX_S - SPAEHEN_WARTE_MIN_S) * (float(maxi(0, spaehen_wert - 1)) / 99.0), SPAEHEN_WARTE_MIN_S, SPAEHEN_WARTE_MAX_S)
+	var cfg := spaehen_werte()
+	var w_max := float(cfg["warte_max_s"])
+	var w_min := float(cfg["warte_min_s"])
+	return clampf(w_max - (w_max - w_min) * (float(maxi(0, spaehen_wert - 1)) / float(cfg["warte_spanne"])), w_min, w_max)
 
 func _spaeh_radius_jetzt() -> int:
 	var hw := held_werte()
-	return spaeh_radius(hw.fertigkeit(SPAEHEN_FERT) + hw.fertigkeit_bonus(SPAEHEN_FERT), hw.wert("wahrnehmung"))
+	var fert := String(spaehen_werte()["fertigkeit"])
+	return spaeh_radius(hw.fertigkeit(fert) + hw.fertigkeit_bonus(fert), hw.wert("wahrnehmung"))
 
 func _spaehen_warte_jetzt() -> float:
 	var hw := held_werte()
-	return spaeh_warte_s(hw.fertigkeit(SPAEHEN_FERT) + hw.fertigkeit_bonus(SPAEHEN_FERT))
+	var fert := String(spaehen_werte()["fertigkeit"])
+	return spaeh_warte_s(hw.fertigkeit(fert) + hw.fertigkeit_bonus(fert))
 
 func _spaehen_reset() -> void:
 	spaehen_still_s = 0.0
@@ -1497,15 +1512,18 @@ func _spaehen_kopf_start() -> void:
 	if not is_instance_valid(held): return
 	spaehen_kopf_s = 0.0
 	spaehen_kopf_basis = held.rotation.y
-	held._kopf_zu(spaehen_kopf_basis + deg_to_rad(SPAEHEN_KOPF_GRAD))
+	held._kopf_zu(spaehen_kopf_basis + deg_to_rad(float(spaehen_werte()["kopf_grad"])))
 
 func _spaehen_kopf_takt(dt: float) -> void:
 	if spaehen_kopf_s < 0.0: return
+	var cfg := spaehen_werte()
+	var schritt := float(cfg["kopf_schritt_s"])
+	var grad := float(cfg["kopf_grad"])
 	spaehen_kopf_s += dt
-	if spaehen_kopf_s < SPAEHEN_KOPF_SCHRITT_S:
-		held._kopf_zu(spaehen_kopf_basis + deg_to_rad(SPAEHEN_KOPF_GRAD))
-	elif spaehen_kopf_s < SPAEHEN_KOPF_SCHRITT_S * 2.0:
-		held._kopf_zu(spaehen_kopf_basis - deg_to_rad(SPAEHEN_KOPF_GRAD))
+	if spaehen_kopf_s < schritt:
+		held._kopf_zu(spaehen_kopf_basis + deg_to_rad(grad))
+	elif spaehen_kopf_s < schritt * 2.0:
+		held._kopf_zu(spaehen_kopf_basis - deg_to_rad(grad))
 	else:
 		spaehen_kopf_s = -1.0
 		held._kopf_zu(NAN)
@@ -1518,12 +1536,16 @@ func _spaeh_im_blick(t: Vector2i) -> bool:
 	if t == held.kachel: return true
 	var d := Vector2(t - held.kachel).normalized()
 	var blick := Vector2(sin(held.rotation.y), cos(held.rotation.y))
-	return d.dot(blick) >= cos(deg_to_rad(SPAEHEN_BLICK_GRAD)) - 1e-5
+	return d.dot(blick) >= cos(deg_to_rad(float(spaehen_werte()["blick_grad"]))) - 1e-5
 
 func spaehen_suche() -> Array:
 	if karte == null or held == null: return []
 	var art := String(karte.daten.get("art", ""))
 	if art != "FOREST" and art != "CAVE": return []
+	var cfg := spaehen_werte()
+	var fert := String(cfg["fertigkeit"])
+	var uebung := float(cfg["uebung"])
+	var marke_s := float(cfg["marke_s"])
 	var r := _spaeh_radius_jetzt()
 	var h := held.kachel
 	var funde: Array = []
@@ -1543,8 +1565,8 @@ func spaehen_suche() -> Array:
 		var label := Sprache.t({"de": "Wandfackel (aus)", "en": "Wall torch (out)"})
 		if gebiet != null:
 			var pos := Wandfackeln.flamme_ort(gebiet, f)
-			if pos != Vector3.INF: gebiet.zeige_spaeh_marke(pos + Vector3(0, 0.35, 0), label, SPAEHEN_MARKE_S)
-		zustand.uebe(SPAEHEN_FERT, SPAEHEN_UEBUNG)
+			if pos != Vector3.INF: gebiet.zeige_spaeh_marke(pos + Vector3(0, 0.35, 0), label, marke_s)
+		zustand.uebe(fert, uebung)
 		funde.append({"art": "fackel", "id": String(f["id"]), "kachel": vor, "name": label})
 	# (b) lauernde Gegner (Lauerer-Hinweis ueber dem Gegner, ohne „!“ zu verdecken)
 	if herde != null:
@@ -1557,9 +1579,9 @@ func spaehen_suche() -> Array:
 			zustand.erspaeht[key] = 1
 			var label := Sprache.t({"de": "lauert", "en": "lurking"})
 			var meldung := Sprache.t({"de": "Lauerer", "en": "Lurker"})
-			if gebiet != null: gebiet.zeige_spaeh_marke(s.position + Vector3(0, 2.35, 0), label, SPAEHEN_MARKE_S)
+			if gebiet != null: gebiet.zeige_spaeh_marke(s.position + Vector3(0, 2.35, 0), label, marke_s)
 			var gs: int = Begleiter.gruppe(s.art).reduce(func(a, ff): return maxi(a, Kampfuebung.stufe_von(ff)), 0)
-			zustand.uebe(SPAEHEN_FERT, SPAEHEN_UEBUNG, gs if gs > 0 else -1)
+			zustand.uebe(fert, uebung, gs if gs > 0 else -1)
 			funde.append({"art": "lauerer", "id": key, "kachel": s.kachel, "name": meldung})
 			raschel = true
 	# (c) verborgene Heilkraeuter auf leeren f-Kacheln (13 % aller / 26 % der leeren f-Kacheln)
@@ -1573,15 +1595,15 @@ func spaehen_suche() -> Array:
 				var key := spaeh_kraut_key(t)
 				zustand.erspaeht[key] = tag
 				var label := Sprache.t({"de": "Heilkraut", "en": "Healing herb"})
-				if gebiet != null: gebiet.zeige_spaeh_marke(gebiet.kraut_lage(t) + Vector3(0, 0.55, 0), label, SPAEHEN_MARKE_S)
-				zustand.uebe(SPAEHEN_FERT, SPAEHEN_UEBUNG)
+				if gebiet != null: gebiet.zeige_spaeh_marke(gebiet.kraut_lage(t) + Vector3(0, 0.55, 0), label, marke_s)
+				zustand.uebe(fert, uebung)
 				funde.append({"art": "kraut", "id": key, "kachel": t, "name": label})
 				kraut_neu = true
 				raschel = true
 	if kraut_neu: kraeuter_neu()
 	if not funde.is_empty():
 		stufe_abgleichen()
-		if raschel: klang("effekt", ["step_tallgrass", SPAEHEN_RASCHEL_PEGEL, SPAEHEN_RASCHEL_TEMPO])
+		if raschel: klang("effekt", ["step_tallgrass", float(cfg["raschel_pegel"]), float(cfg["raschel_tempo"])])
 		var auf := zustand.fert_notiz()
 		var namen: Array[String] = []
 		for f: Dictionary in funde:
@@ -1611,7 +1633,7 @@ func spaehen_takt(dt: float) -> Array:
 			return spaehen_suche()
 		return []
 	spaehen_wieder_s += dt
-	if spaehen_wieder_s >= SPAEHEN_WIEDER_S:
+	if spaehen_wieder_s >= float(spaehen_werte()["wieder_s"]):
 		spaehen_wieder_s = 0.0
 		var funde := spaehen_suche()
 		if not funde.is_empty(): _spaehen_kopf_start()

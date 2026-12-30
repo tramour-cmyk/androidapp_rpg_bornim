@@ -3009,6 +3009,29 @@ Gelesen in: `regeln/brs_held.gd`
 
 - **liesmich:** A (Chef 29.12.: Tiere drehten einfach um, fuer den Spieler nicht nachvollziehbar), abgenommen am Film (Chef 29.12., Daumen 454514380): entkommt der Held, bleibt das Tier aufgeben_ms stehen, sieht ihm nach und gibt mit laut_pegel seinen Ruhelaut (leiser mit der Entfernung), dann geht es heim. Steht der Held an einem Schutzort, an dem ihn jemand abschirmt (Garrick, Morwen), folgt es hoechstens ans_feuer_ms bis rand_felder vor den Kreis, wird dort abgewehrt und haelt am_feuer_ms inne, waehrend die Fackel aus dem Feuer kommt. sicht_blende_ms (Bello 29.12.): so lange blendet ein Monster am Rand der Sicht ein und aus. sicht_rudel_ms (Bello 29.12.): hoechstens so lange nach dem letzten eigenen Blick bleibt eines zu sehen, weil ein anderes seines Rudels noch in Sicht ist
 
+### welt.spaehen
+
+Herkunft: K1-050 (DESIGN-BRS.md 7 'Spaehen durch Verweilen'): im Wald und in Hoehlen schaut sich der Held beim Stehenbleiben nach warte_max_s (Spaehen 1) bis warte_min_s (Spaehen 100, linear ueber warte_spanne) im Radius basis_radius + floor((Spaehen + Wahrnehmung) / teiler) und Kegel +-blick_grad (160 Grad) um (Kopfschwenk +-kopf_grad je kopf_schritt_s); danach alle wieder_s. Funde: offene Kraeuter < kraut_von (50 %), verborgene Kraeuter kraut_von..kraut_bis-1 (13 % aller / 26 % der leeren f-Kacheln), dunkle Wandfackeln, Lauerer; je Fund uebung, Marke marke_s, Raschelklang raschel_pegel/raschel_tempo.
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `fertigkeit` | Spähen | – | `regeln/brs_held.gd`, `regeln/mars.gd`, Sim. |
+| `warte_max_s` | 3 | – | – |
+| `warte_min_s` | 1 | – | – |
+| `warte_spanne` | 99 | – | – |
+| `wieder_s` | 2 | – | – |
+| `basis_radius` | 3 | – | – |
+| `teiler` | 10 | – | – |
+| `blick_grad` | 80 | – | – |
+| `uebung` | 1 | – | Sim. |
+| `marke_s` | 3 | – | – |
+| `kraut_von` | 50 | – | – |
+| `kraut_bis` | 63 | – | – |
+| `kopf_grad` | 70 | – | – |
+| `kopf_schritt_s` | 0,85 | – | – |
+| `raschel_pegel` | 0,35 | – | – |
+| `raschel_tempo` | 0,9 | – | – |
+
 ## zustaende
 
 - **Herkunft der Zahlen:** 870.6 (Zu 870.6 von Tom 11.11., 02:13; Sokrates 20:05): was im Kampf noch in Wuerfeln der alten Fassung rechnete (Gift, Brand, Blutung, Schwaechung, Saettigung, Sammeln des Schamanen, Untotenzaehigkeit) nach dem BRS, ohne Massstab der alten Trefferpunkte. Alle Zahlen A, bis 444 sie misst (dann Chef)
