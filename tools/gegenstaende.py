@@ -320,7 +320,7 @@ def main():
         return 1 if fehler else 0
     if fehler:
         return 1
-    LISTE.write_text(text, encoding="utf-8")
+    LISTE.write_text(text, encoding="utf-8", newline="\n")
     print(f"{LISTE.relative_to(WURZEL)}: {len(gg)} Gegenstände")
     return 0
 
