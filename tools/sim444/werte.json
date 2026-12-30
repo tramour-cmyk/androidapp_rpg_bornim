@@ -59341,29 +59341,30 @@
   "knacken": {
    "fertigkeit": "Schlösser knacken",
    "dietrich_id": "lockpick",
-   "ring_je_knacken": 15,
-   "fenster_je_knacken": 6,
-   "fenster_je_gewandtheit": 12,
+   "ring_je_knacken": 5,
+   "fenster_je_knacken": 1,
+   "fenster_je_gewandtheit": 2,
    "gewandtheit_ab": 3,
    "leicht_uebung_faktor": 0.1,
    "urteil_s": 0.6,
+   "wechsel_s": 0.2,
    "kraft_laerm_felder": 7,
    "stufen": {
     "1": {
      "ringe": 1,
-     "ring_ms": 2600,
-     "fenster_ms": 240,
+     "ring_ms": 950,
+     "fenster_ms": 130,
      "uebung": 1
     },
     "2": {
      "ringe": 2,
-     "ring_ms": 2100,
-     "fenster_ms": 190,
+     "ring_ms": 800,
+     "fenster_ms": 110,
      "uebung": 2
     }
    }
   },
-  "_knacken": "K1-090 (Chef Daumen 454514405, Bello 30.12., 15:10): Vier verschlossene Truhen ohne Fallen (forest_1 leicht = Stufe 1; deep_3, deep_4, cave_2 mittel = Stufe 2), beide ab Anfaenger (Rang 0) per Bratring knackbar. Skalierung analog braten: +15 ms Ringzeit und +6 ms Fenster je Punkt Schlösser knacken, +12 ms Fenster je Punkt Gewandtheit über 3. Unter dem Rang (Rang > Stufe - 1) oeffnet ohne Ring mit uebung x 0,1. Kraft-Aufbrechen klappt immer (0 Uebung, 0 Dietrich-Verbrauch) und weckt Gegner in herde.gd im Manhattan-Radius 7.",
+  "_knacken": "K1-090 (Chef Daumen 454514405, Bello 30.12., 15:10): Vier verschlossene Truhen ohne Fallen (forest_1 leicht = Stufe 1; deep_3, deep_4, cave_2 mittel = Stufe 2), beide ab Anfaenger (Rang 0) per Bratring knackbar. Chef 30.12., 23:18, 23:21 (Testbuild 336: „Deutlich schneller und schwerer“, „Das schafft ein Zweijähriger“) und 23:23 („das probieren wir einfach aus“): je Zuhaltung (ringe) ein Ring hinein und einer von innen nach außen; der neue Herumtreiber (10 Punkte, Gewandtheit 8) hat leicht 1,0 s und 150 ms je Seite, mittel 0,85 s und 130 ms. +5 ms Ringzeit und +1 ms Fenster je Punkt Schlösser knacken, +2 ms Fenster je Punkt Gewandtheit über 3; wechsel_s: Pause zwischen hinein und hinaus, urteil_s nach jeder Zuhaltung. Unter dem Rang (Rang > Stufe - 1) oeffnet ohne Ring mit uebung x 0,1. Kraft-Aufbrechen klappt immer (0 Uebung, 0 Dietrich-Verbrauch) und weckt Gegner in herde.gd im Manhattan-Radius 7.",
   "ausdauer": {
    "sekunden": 6,
    "je_punkt": 0.5,

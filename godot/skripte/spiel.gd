@@ -1382,12 +1382,13 @@ func _knacke_truhe(k: Dictionary) -> void:
 	var hud := ui.visible
 	ui.visible = false
 	var gut := true
-	for _r in ringe:
-		var ok := await bratring.lauf(ring_ms, fenster_ms, ort)
+	for r in ringe * 2:   # je Zuhaltung einmal hinein, einmal von innen nach außen (Chef 30.12., 23:18 und 23:23)
+		var aussen := r % 2 == 1
+		var ok := await bratring.lauf(ring_ms, fenster_ms, ort, aussen)
 		if not ok:
 			klang("effekt", ["ring_daneben", 0.7])
 			gut = false
-		await get_tree().create_timer(float(cfg["urteil_s"])).timeout
+		await get_tree().create_timer(float(cfg["urteil_s" if aussen or not gut else "wechsel_s"])).timeout
 		if not gut: break
 	bratring.halt = false
 	bratring.queue_redraw()

@@ -2979,17 +2979,18 @@ Gelesen in: `regeln/brs_held.gd`
 |---|---|---|---|
 | `fertigkeit` | Schlösser knacken | – | `regeln/brs_held.gd`, `regeln/mars.gd`, Sim. |
 | `dietrich_id` | lockpick | – | – |
-| `ring_je_knacken` | 15 | – | – |
-| `fenster_je_knacken` | 6 | – | – |
-| `fenster_je_gewandtheit` | 12 | – | – |
+| `ring_je_knacken` | 5 | – | – |
+| `fenster_je_knacken` | 1 | – | – |
+| `fenster_je_gewandtheit` | 2 | – | – |
 | `gewandtheit_ab` | 3 | – | – |
 | `leicht_uebung_faktor` | 0,1 | – | – |
 | `urteil_s` | 0,6 | – | – |
+| `wechsel_s` | 0,2 | – | – |
 | `kraft_laerm_felder` | 7 | – | – |
 
 | Eintrag | 1 | 2 |
 |---|---|---|
-| stufen | ringe 1; ring_ms 2600; fenster_ms 240; uebung 1 | ringe 2; ring_ms 2100; fenster_ms 190; uebung 2 |
+| stufen | ringe 1; ring_ms 950; fenster_ms 130; uebung 1 | ringe 2; ring_ms 800; fenster_ms 110; uebung 2 |
 
 ### welt.schleichen
 
