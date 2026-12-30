@@ -18,6 +18,7 @@ const Brs = preload("res://regeln/brs.gd")
 const Arena = preload("res://regeln/arena.gd")
 const BrsKampf = preload("res://regeln/brs_kampf.gd")
 const X = preload("res://regeln/mars_texte.gd")
+const Weg = preload("res://regeln/weg.gd")
 
 const NAH := 0
 const FERN := 1
@@ -278,10 +279,10 @@ func stelle(g: RefCounted, stufe: int, f: RefCounted = null) -> void:
 		for s: float in ([1.0] if grad == 0.0 else [1.0, -1.0]):
 			var p := pf + d.normalized().rotated(deg_to_rad(grad * s)) * r
 			if andere.all(func(x: RefCounted) -> bool: return _luecke_bei(p, g, Arena.punkt(m, x), x) > 0.0):
-				m.arena_punkte[g.id] = p
+				m.punkte_setzen({g.id: p})
 				return
 		grad += Arena.RUDEL_SUCHE_GRAD
-	m.arena_punkte[g.id] = pf + d.normalized() * r
+	m.punkte_setzen({g.id: pf + d.normalized() * r})
 
 
 ## Ein Stück Weg: [x] geht auf [ziel] zu, höchstens ein Feld, nie näher als nah; der neue Punkt (ohne ihn zu setzen). Nie in einen
@@ -316,7 +317,7 @@ func _stueck_ziel(x: RefCounted, ziel: RefCounted) -> Vector2:
 
 func _gehe(x: RefCounted, nach: Vector2) -> void:
 	spur.append({"art": "weg", "wer": x.id, "von": Arena.punkt(m, x), "nach": nach})
-	m.arena_punkte[x.id] = nach
+	m.punkte_setzen({x.id: nach})
 
 
 ## Teil eines Stücks: [x] geht bis [nach]; ein Rest unter der Rechengenauigkeit ist kein eigenes Wegstück
@@ -326,7 +327,7 @@ func _teil(x: RefCounted, nach: Vector2) -> void:
 	if Arena.punkt(m, x).distance_to(nach) > Arena.GLEICH:
 		_gehe(x, nach)
 	else:
-		m.arena_punkte[x.id] = nach
+		m.punkte_setzen({x.id: nach})
 
 
 ## 2152 Antwort an der Grenze (Sokrates 01.12., 03:45): Anteil (0 bis 1) des Stücks [von] → [nach] von [x], an dem die Lücke zu [o]
@@ -392,7 +393,7 @@ func _einrichten() -> void:
 	var ueb_leit: bool = leit != null and bool(leit.b.get("ueberfall", false))
 	var start := NAH if ueb_leit or m.opening == "AMBUSHED" else FERN
 	for f: RefCounted in m.all:     # 2152: jeder bekommt seinen Punkt (Stellplatz), die Gegner stehen danach in ihrer Stufe (stelle)
-		m.arena_punkte[f.id] = Arena.punkt(m, f)
+		m.punkte_setzen({f.id: Arena.punkt(m, f)})
 	for f in m.all:
 		if f.side == "PARTY":
 			f.gl = {"kerben": 0, "frei": 0, "bereit": 0, "haltung": "", "minus": 0, "gold_da": int(f.b.get("stufe", 1)) >= _i("gold_ab_stufe"),
@@ -424,7 +425,7 @@ func _gl_gegner(f: RefCounted) -> String:
 ## Ein Gegner, der im Kampf dazukommt (der abgespaltene Schleim, Mars._gegenwirkung): Punkt und Stand; er plant mit der nächsten Runde
 func aufnehmen(f: RefCounted) -> void:
 	if not m.arena_punkte.has(f.id):
-		m.arena_punkte[f.id] = Arena.punkt(m, f)
+		m.punkte_setzen({f.id: Arena.punkt(m, f)})
 	_gl_gegner(f)
 	var held: Variant = _held()     # 986 (2) wie alt: auch der Neue sagt im Bericht an (einfacher Schlag, bis er mit der Runde plant)
 	f.gl.plan = {"gross": false, "art": "schlag", "zeigt_gross": false, "ziel": held.id if held != null else ""}
@@ -554,8 +555,7 @@ func vorschau(f, p: Dictionary) -> Array:
 	if tun != WARTEN and tun != FLIEHEN and t != null and t.standing():
 		out.append(f.id)
 	var h := String(p.get("haltung", AUTO))
-	if h == AUTO:
-		h = vorschlag_haltung(f)
+	h = haltung_mit(f, h, wuerfe_fuer(tun))
 	var k := maxi(0, int(f.gl.kerben) - (0 if tun == WARTEN else _i("tun")) - maxi(0, int(p.get("vertiefen", 0))))
 	for g in gegner():
 		var gp: Dictionary = g.gl.plan if not (g.gl.plan as Dictionary).is_empty() else {"art": "schlag"}
@@ -570,6 +570,11 @@ func vorschau(f, p: Dictionary) -> Array:
 			k -= 1
 		out.append(g.id)
 	return out
+
+
+## wie viele Wurfwaffen [tun] wirft (nur gefragt, wenn eine in der Hand ist)
+func wuerfe_fuer(tun: String) -> int:
+	return int(m._hw(tun).get("wuerfe", 2)) if tun == "H_ZWEI" else (1 if tun == WAFFE else 0)
 
 
 ## 930.7 (DESIGN-GLUT.md 7.2): Rest nach dem Tun, den das Daumenmenü verteilt (Vertiefen oder Haltung)
@@ -691,6 +696,13 @@ func rechnung(f: Variant, p: Dictionary) -> Dictionary:
 	var t_ziel: Variant = m.by_id(ziel_id) if ziel_id != "" else null
 	if tun != WARTEN and tun != WURF and t_ziel != null and not tun in OHNE_ZIEL and not hin is Vector2 and zurueck_ < 1 and not (m.ZAUBER.has(tun) or _waffe(f).art == "fern") \
 			and m._ebene_an() and not m._ebene().nah(f, t_ziel):     # Heranrücken wie held_zug (Regel 2): freie Felder, dann je Feld ein Schritt bis auf eine Kerbe
+		# Stoß (Chef 29.12.: „zu nah heißt kein Stoß, erst zurückweichen oder die Waffe wechseln“): kein Heranrücken, kein Tun
+		if m._ebene().zu_nah(f, t_ziel) > 0.0:
+			r["reicht"] = false
+			r["zu_nah"] = true
+			r["heran"] = false
+			r["halt"] = kerbe
+			return r
 		var hr: Array = m._ebene().heran_felder(f, t_ziel, je, frei_ + ceili(float(maxi(0, kerbe - 1)) / float(maxi(1, _i("schritt")))))
 		# Chef 14.12., 15:44 („wenn ich … laufen will, soweit ich kann, dann will ich doch laufen, soweit ich kann und nicht, dass das
 		# Gerät dann aufhört zu laufen und mir irgendeine Kerbe reserviert“): kommt er nicht heran, läuft er mit allen Kerben
@@ -717,6 +729,7 @@ func rechnung(f: Variant, p: Dictionary) -> Dictionary:
 		else:
 			r["tun"] = kosten
 			kerbe -= kosten
+			r["haltung"] = haltung_mit(f, h, wuerfe_fuer(tun))
 			if (tun == WAFFE or tun == "Z_FUNKEN") and t_ziel != null:     # (7) Teil A: Trefferchance mit Deckung, vom Platz nach dem Weg
 				var weg: PackedVector2Array = r["pfad"]
 				r["treffer"] = treffer_vorschau(f, t_ziel, tun, weg[weg.size() - 1] if weg.size() > 0 else Vector2.INF)
@@ -774,7 +787,7 @@ func planen() -> void:
 				p.gross = true
 			else:
 				p.art = "stab"
-		elif art == "Riesenspinne" and ab(g, z) > NAH:
+		elif art == "Riesenspinne" and ab(g, z) > NAH and _netz_lohnt(g, z):
 			p.art = "netz"
 			p.gross = true
 		elif art == "Kobold" and ab(g, z) > NAH and not g.gl.gereizt and aktion_fern(z) == "":
@@ -819,6 +832,17 @@ func planen() -> void:
 		g.gl.plan = p
 		g.gl.verlust_seit_ansage = 0     # Regel 19 Taumeln (1352a A): Verlust seit dieser Ansage
 		m.intents[g.id] = [_absicht(p, bool(g.gl.kraft), String(g.monster.id)), [p.ziel]]     # Bild der alten Ansage, bis Stufe 3 sie nach der Lesestufe zeichnet
+
+
+## Riesenspinne (Chef 29.12.: „es macht keinen Sinn, nur Netze zu werfen, wenn ich vorstehe, ohne anzugreifen … Weil wenn sie mich nicht
+## näher ranziehen kann, was bringt das Ganze?“): sie wirft das Netz auf [z] nicht, wenn er sie schon erreicht (weiter zieht es nicht)
+## oder ihr letztes Netz ihn nicht näher brachte, er seitdem noch am selben Punkt steht und sie seitdem nicht gebissen hat (gl.netz_leer:
+## Name und Punkt); dann geht sie heran, notfalls um ihn herum (_sucht_herum), und beißt. Kam sie auch so nicht näher (gl.heran_fest:
+## beide Punkte), wirft sie, bis einer der beiden anders steht
+func _netz_lohnt(g: RefCounted, z: RefCounted) -> bool:
+	if not spinne_biss or g.gl.get("heran_fest", []) == [Arena.punkt(m, g), Arena.punkt(m, z)]:
+		return true
+	return ab(z, g) > NAH and g.gl.get("netz_leer", []) != [String(z.id), Arena.punkt(m, z)]
 
 
 ## Ziel eines Gegners (Chef 08.12., 22:50 „3A“) wie im alten Kampf (Mars.announce): die Arena wählt nach der Denkweise
@@ -935,7 +959,7 @@ func aktion_fern(f) -> String:
 	var z: Dictionary = BrsKampf.w()["zauber"]["Funkenpfeil"]
 	if "Z_FUNKEN" in f.zauber and f.sp >= int(z["kosten"]):
 		return "Z_FUNKEN"
-	return WAFFE if _waffe(f).art == "fern" else ""
+	return WAFFE if _waffe(f).art == "fern" and f.wuerfe() != 0 else ""
 
 
 func _waffe(f) -> Dictionary:
@@ -993,6 +1017,7 @@ static func _vor(a_begl: bool, a_hp: int, b_begl: bool, b_hp: int) -> bool:
 	return a_hp < b_hp
 
 
+static var spinne_biss := true     # nur Gegenprobe des Tests tests/spinne_biss.gd: aus wirft die Spinne wie zuvor aus fern immer Netze
 ## nur für die Gegenprobe des Kerntests tests/vorschlag_wirkung.gd: aus gibt den Vorschlag ohne Blick auf die Wirkung (im Spiel immer an)
 static var vorschlag_wirkung := true
 
@@ -1051,6 +1076,21 @@ func _ausweichen(f: Variant, p: Dictionary) -> Dictionary:
 				return q
 	var tun := String(p.get("tun", WAFFE))
 	var von: Vector2 = Arena.punkt(m, f)
+	# Stoß (Chef 29.12.: „erst zurückweichen oder die Waffe wechseln“): zu nah weicht er gerade so weit zurück, dass der Stoß ankommt
+	# (Rechnung wie jedes Gehen: Lösen, freie Felder, Kerben); geht das nicht, nimmt er die zweite Waffe, sonst weicht er ohne Stoß
+	# zurück, so weit er kommt; geht auch das nicht, bleibt der Plan
+	var zn: float = m._ebene().zu_nah(f, t) if tun == WAFFE else 0.0
+	if zn > 0.0:
+		var weg := (von - Arena.punkt(m, t)).normalized()
+		var q := {"tun": tun, "ziel": t.id, "hin": von + weg * zn, "vertiefen": nl, "haltung": AUTO}
+		var r := rechnung(f, q)
+		if not bool(r["kein_weg"]) and bool(r["reicht"]) and int(r["tun"]) > 0:
+			return q
+		if kann_wechseln(f):
+			return {"tun": WARTEN, "wechsel": true, "haltung": AUTO}
+		if not bool(r["kein_weg"]) and (r["pfad"] as PackedVector2Array).size() > 1:
+			return {"tun": WARTEN, "hin": q["hin"], "haltung": AUTO}
+		return {}
 	var n := int(w()["vorschlag"]["ausweich_richtungen"])
 	var weit := int(f.gl.frei) + int(f.gl.kerben) / maxi(1, _i("schritt"))
 	var platz := {}
@@ -1219,9 +1259,19 @@ func haltungen(f) -> Array:
 
 # ---------------------------------------------------------------- Zug des Helden (Regel 1–14)
 
+## Haltung [h] (AUTO: der Vorschlag), wie sie nach [werfe] weiteren Würfen gilt: ist die letzte Wurfwaffe fort, gibt es bis zum
+## nächsten eigenen Zug nichts zu werfen und nichts zu schlagen (mars.gd leere_ablegen), die Kerben warten in der Wehr
+func haltung_mit(f, h: String, werfe := 0) -> String:
+	if h == AUTO:
+		h = vorschlag_haltung(f)
+	if f.wuerfe() >= 0 and f.wuerfe() <= werfe and aktion_fern(f) in ["", WAFFE]:
+		return WEHR
+	return h
+
+
 func _setze_haltung(f, rest: int, h: String) -> void:
 	f.gl.bereit = maxi(0, rest)
-	f.gl.haltung = vorschlag_haltung(f) if h == AUTO else h
+	f.gl.haltung = haltung_mit(f, h)
 	var mk: Array = f.gl.get("marken", [])     # 930.7: was nicht in der Haltung wartet, ist verbraucht
 	var n := int(f.gl.bereit)
 	for i in range(mk.size() - 1, -1, -1):
@@ -1307,12 +1357,12 @@ func held_zug(f, p: Dictionary) -> void:
 		if tk.has(String(f.gl.haltung)) and int(f.gl.bereit) > 0:
 			m._say(m.fmt(m.pick(String(tk[String(f.gl.haltung)])), m.lang, [f.name(m.lang)]), f.id)
 		return
-	if tun in OHNE_ZIEL:     # Regel 11, Zauber ohne Ziel
-		if m.blocked(f, tun) != null:     # gesperrt wie in der Bedienung (kampf_ui.gd): nichts wirken, der Zug geht in die Haltung
-			_setze_haltung(f, kerbe, h)
-			return
+	if tun in OHNE_ZIEL:     # Regel 11, Zauber und Handlungen ohne Ziel
 		var name := String(m.HANDLUNG.get(tun, m.ZAUBER.get(tun, tun)))
 		var kk := (_i("kraft_schoepfen") if tun == "H_KRAFT" else tun_kosten(name))
+		if kerbe < kk or m.blocked(f, tun) != null:     # zu wenig Kerben oder gesperrt wie in der Bedienung (kampf_ui.gd): nichts wirken, der Zug geht in die Haltung
+			_setze_haltung(f, kerbe, h)
+			return
 		kerbe -= kk
 		_marke(f, M_FREI, M_TUN, kk)
 		m._use_skill(f, tun, m.by_id(String(p.get("ziel", f.id))))
@@ -1324,6 +1374,9 @@ func held_zug(f, p: Dictionary) -> void:
 		return
 	var fern: bool = m.ZAUBER.has(tun) or _waffe(f).art == "fern"
 	var gegangen_zug := false
+	if not fern and m._ebene_an() and m._ebene().zu_nah(f, t) > 0.0:     # Stoß (Chef 29.12.): zu nah heißt kein Stoß, der Zug geht in die Haltung
+		_setze_haltung(f, kerbe, h)
+		return
 	if not fern and not _held_nah(f, t):
 		var von_zug: Vector2 = Arena.punkt(m, f)
 		while not _held_nah(f, t) and frei_ > 0:     # Regel 2: freier Schritt, je Stück ein Feld in Metern
@@ -1370,7 +1423,7 @@ func held_zug(f, p: Dictionary) -> void:
 	var nd := mini(maxi(0, int(p.get("vertiefen", 0))), kerbe - kosten)     # Regel 7: Vertiefen
 	_marke(f, M_FREI, M_TIEF, nd)
 	if kerbe - kosten - nd > 0:     # 930.7: im Bild liegt der Rest schon während des Schlags in der geplanten Haltung
-		f.gl.haltung_plan = vorschlag_haltung(f) if h == AUTO else h
+		f.gl.haltung_plan = haltung_mit(f, h, 1 if tun == WAFFE else 0)
 		_marke(f, M_FREI, M_HALT, kerbe - kosten - nd)
 	if nd > 0:
 		zaehler.vertieft += nd
@@ -1421,7 +1474,7 @@ func _zurueckweichen(f, felder: int, kerbe: int, frei_: int, h: String) -> Array
 ## erst die freien Felder, dann je Feld eine Kerbe; nie mehr, als die Rechnung zeigt. Gibt [Kerben, freie Felder]; leer, wenn der
 ## Held fiel, der Kampf aus ist oder die Kerben nicht reichen (dann geschieht nichts, das Bedienfeld sperrt so einen Plan)
 var rechnung_ziele: Array = []
-const OHNE_ZIEL := ["H_KRAFT", "Z_BANN", "Z_WUND", "Z_HAUT", "Z_BEISTAND"]     # Regel 11: ohne Heranrücken, ohne erreichbares Ziel
+const OHNE_ZIEL := ["H_KRAFT", "H_FINTE", "H_RUHIG", "H_SCHILDWALL", "Z_BANN", "Z_WUND", "Z_HAUT", "Z_BEISTAND"]     # Regel 11: ohne Heranrücken, ohne erreichbares Ziel
 func _gehen(f: Variant, p: Dictionary, kerbe: int, frei_: int, h: String) -> Array:
 	var r := rechnung(f, p)
 	rechnung_ziele = r["ziele"]
@@ -1744,10 +1797,13 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 	else:
 		var wd := _waffe(f)
 		var gw = wd.get("grundwert")
-		grund = float(wd["schaden"]) * (1.0 if wd.zweite else float(f.b.get("waffe_faktor", 1.0))) + (float(f.b.werte.get(gw, 0)) if gw != null else 0.0)     # 870.6: Güte
+		grund = float(wd["schaden"]) * BrsKampf.faktor_held(f.b, wd.zweite) + (float(f.b.werte.get(gw, 0)) if gw != null else 0.0)     # 870.6: Güte
 		grund *= m.berserker_faktor(f)     # 2.3c: Berserkertrank, nur die Waffe
 		typ = wd.get("typ")
+		if f.wuerfe() > 0:
+			f.geworfen[int(wd.zweite)] += 1
 		f.naechster = 0.0
+		f.zweite_benutzt = f.zweite_benutzt or wd.zweite     # 3.5: dann nutzt sie ab
 		f.geschlagen = true     # Stich aus dem Hinterhalt nur als erster eigener Schlag
 	var fw := float(f.b.fert.get(fert_name, 0))
 	f.gl.liegt = false     # Umreißen galt für diesen Angriff (treff_bonus)
@@ -1758,6 +1814,8 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 	var z: float = m.dice.randf()
 	if tun == "Z_FUNKEN" and m.gegner_ohne_rettung and t.side == "FOES":     # Testmenü „Rettung nie“ wie alt (Mars._brs_zauber)
 		z = 0.0
+	if z >= chance and m.glueck_nimmt(f, chance):     # Glückskind
+		z = m.dice.randf()
 	var info := ["BRS", int(floor(z * 100.0)) + 1, 0, roundi(chance * 100.0), z < chance, 0, false, false]
 	m.casting = null
 	if z >= chance:
@@ -1849,7 +1907,7 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 		faktor *= _f("offen_faktor")
 	var wt = t.weapon()
 	var tw := BrsKampf.waffe_held(t.b, wt if wt != null else t.hero.main, t.zweite())
-	var abw: Array = BrsKampf.held_abwehr(t.b, String(g.b.get("art", "nah")), tw, not t.drawn)
+	var abw: Array = BrsKampf.held_abwehr(t.b, String(g.b.get("art", "nah")), tw, t.schild_in_hand())
 	bonus += _zustand_treffer(g)
 	bonus += m.groesse_bonus(g, t)     # Größe beim Treffen (Chef 10.12., 07:38)
 	var chance: float = m.deckung_chance(g, t, Brs.trefferchance(float(g.b.angriff), float(abw[1]), bonus))     # (7) Teil A
@@ -1895,7 +1953,7 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 		var sch := Brs.schaden_roh(float(g.b.schaden), float(g.b.angriff), float(int(g.b.stufe) - int(t.b.stufe)), zg, 1.0, zs) * faktor * anteil
 		sch *= m._gegenwirkung_schaden(g, t)     # 870.5 wie alt: rasend, Blutflügler gegen Blutende
 		sch *= m._schaden_faktor(g)     # wie alt (Mars._strike): Schwächung als Faktor
-		var n: int = m.steinhaut_schaden(t, int(Brs.endschaden(sch, BrsKampf.held_abzug(t.b, not t.drawn) + t.schutz)))     # 2.3c: Steinhaut
+		var n: int = m.steinhaut_schaden(t, int(Brs.endschaden(sch, BrsKampf.held_abzug(t.b, t.schild_in_hand()) + t.schutz)))     # 2.3c: Steinhaut
 		m._hurt(t, n, g.id, m.treffer_zeile(g, t, n), info, true)
 		# Sonderregel beim Treffer wie alt (Mars._foe_wounds): Gift, Blendung, Blutung, Lähmung; der Überfall betäubt nach Regel 4 (gegner_zug)
 		if m.statuses and m.outcome == "ONGOING" and t.standing() and g.monster != null and str(g.monster.get("special", "")) != "SURPRISE_ATTACK":
@@ -1916,6 +1974,9 @@ func _wachschuss(f, g) -> void:
 		m._say("", f.id, g.id, 0, null, true, false, "KERBE_WACHSCHUSS")
 		var fa := aktion_fern(f)
 		held_schlag(f, g, fa, 0.0, antwort_faktor(float(f.b.fert.get(_fert_von(f, fa), 0))), true)
+		if int(f.gl.bereit) > 0 and m.outcome == "ONGOING" and haltung_mit(f, WACHSCHUSS) == WEHR:     # die letzte Wurfwaffe flog als Wachschuss
+			f.gl.haltung = WEHR
+			m._say("", f.id, null, 0, null, false, false, "KERBE_HALTUNG_" + WEHR.to_upper())
 
 
 ## Gegenschlag (Regel 7): kommt [g] nah heran oder schlägt er aus nah zu, schlägt der Held vorher. Paderborn (9), Folge von 169 B
@@ -1946,18 +2007,128 @@ func _heran(g, f, kerbe: int, frei_: int) -> int:
 	if g.gegriffen_von != "":     # 870.5 Griff: kommt nicht vom Fleck
 		return kerbe
 	var besucht: Array[Vector2] = [Arena.punkt(m, g)]
+	_schaut_an(f, g)
 	while ab(g, f) > NAH and (frei_ > 0 or kerbe > 1):
 		if frei_ > 0:
 			frei_ -= 1
 		else:
 			kerbe -= _i("schritt")
-		if not _gegner_stueck(g, f):
+		if not _geht_herum(g, f) and not _gegner_stueck(g, f):
 			return kerbe
+		_schaut_an(f, g)
 		var neu_p: Vector2 = Arena.punkt(m, g)
 		if besucht.any(func(q: Vector2) -> bool: return neu_p.distance_to(q) < 0.05):
+			if _sucht_herum(g, f):
+				continue
 			return kerbe
 		besucht.append(neu_p)
 	return kerbe
+
+
+## Nahbiss-Tiere ohne eigene Waffenreichweite (werte.json reichweite_je_figur 0,0: Riesenspinne, Riesenratte, Riesenfledermaus,
+## Riesen-Hundertfüßer, Riesenegel, Wildschwein). Für die Riesenspinne schaltet spinne_biss weiterhin die Gegenprobe in tests/spinne_biss.gd ab.
+func _nahbiss_tier(g: RefCounted) -> bool:
+	if not m._ebene_an():
+		return false
+	if String(g.gl.art) == "Riesenspinne" and not spinne_biss:
+		return false
+	var e: RefCounted = m._ebene()
+	e._faden_schutz.lock()
+	var s: Variant = e.finde(g.id)
+	if s == null:
+		e._sync()
+		s = e.finde(g.id)
+	var b: Dictionary = e.bester(s) if s != null else {}
+	e._faden_schutz.unlock()
+	return not b.is_empty() and float(b["reichweite"]) <= Arena.GLEICH
+
+
+## Nahbiss-Tiere (Reichweite 0,0): ihr Angriff reicht nur bis zur eigenen Vorderkante (werte.json reichweite_je_figur 0). Das Bild zeigt
+## den Angegriffenen zu ihnen gedreht, die Ebene rechnete mit seinem alten Laufblick: rund um ihn blieb kaum ein Platz, von dem sie treffen
+## (gemessen 29.12./30.12.: 1 von 72 Richtungen beim Wachsoldaten), sie standen davor und bissen nie (oder schoben sich seitlich in seinen
+## gezeigten Umriss). Darum sieht [f] sie auch in der Ebene an; steht das Tier dafür zu dicht, tritt es erst an seinen Angriffsplatz zurück
+func _schaut_an(f: RefCounted, g: RefCounted) -> void:
+	if not _nahbiss_tier(g) or _dreht_zu(f, g):
+		return
+	var e: RefCounted = m._ebene()
+	_gehe(g, e.loesen(g, f, e.angriffsplatz(e.finde(g.id), e.finde(f.id), false)))
+	_dreht_zu(f, g)
+
+
+## [f] dreht sich in der Ebene zu [g]; false: es ist kein Platz dafür
+func _dreht_zu(f: RefCounted, g: RefCounted) -> bool:
+	var e: RefCounted = m._ebene()
+	e._faden_schutz.lock()     # das Bild liest die Figuren in seinem Faden neu (ebene.gd nah)
+	var t: Variant = e.finde(f.id)
+	var s: Variant = e.finde(g.id)
+	var ja: bool = t == null or s == null or e.drehen(t, (s.p - t.p).angle(), false, s) >= 0
+	e._faden_schutz.unlock()
+	return ja
+
+
+## Nahbiss-Tiere (Reichweite 0,0): kommt [g] aus seiner Richtung nicht zum Biss (etwa ein Fels oder Hindernis auf dem einzigen Platz),
+## wählt es den auf seinem Weg nächsten anderen Platz rund um [f], von dem es ihn beißen kann (gl.herum: sein Punkt, dessen Platz)
+func _sucht_herum(g: RefCounted, f: RefCounted) -> bool:
+	if not _nahbiss_tier(g):
+		return false
+	var hier := Arena.punkt(m, f)
+	if (g.gl.get("herum", [Vector2.INF]) as Array)[0] == hier:
+		return false
+	var e: RefCounted = m._ebene()
+	var plaetze: Array[Vector2] = []
+	e._faden_schutz.lock()
+	var s: Variant = e.finde(g.id)
+	var t: Variant = e.finde(f.id)
+	if s != null and t != null:
+		var alt := [s.p, s.blick, t.blick]
+		var grad: float = e.SUCHE_GRAD
+		for i in int(360.0 / grad):
+			var d := Vector2.from_angle(deg_to_rad(grad * i))
+			t.blick = d.angle()
+			s.blick = (-d).angle()
+			s.p = t.p + d
+			s.p = t.p + d * e._angriffsplatz_in(s, t, false)
+			if e._trifft_zu(s, t) and e.frei_fuer(s, e.kapsel(s)) and e.im_rand(e.kapsel(s)) and e.frei_fuer(t, e.kapsel(t), [s]):
+				plaetze.append(s.p)
+		s.p = alt[0]
+		s.blick = alt[1]
+		t.blick = alt[2]
+	e._faden_schutz.unlock()
+	var best := Vector2.INF
+	var kurz := INF
+	for q: Vector2 in plaetze:
+		var w := _pfad_weit(g, q)
+		var n: int = e.pfad_schritte(w)
+		if w.size() > 1 and n < kurz:
+			kurz = n
+			best = q
+	g.gl.herum = [hier, best]
+	return best != Vector2.INF
+
+
+## wie ebene.gd pfad, aber so breit, dass [g] ihn mit jedem Blick gehen kann (mit ebene.gd breite eckte sie mit der Vorderkante am Fels an)
+func _pfad_weit(g: RefCounted, hin: Vector2) -> PackedVector2Array:
+	var e: RefCounted = m._ebene()
+	var s: Variant = e.finde(g.id)
+	var w := PackedVector2Array()
+	if s != null:
+		w = Weg.suche(s.p, PackedVector2Array([hin]), maxf(e.umkreis(s), float(s.k["vorn"]) + float(s.k["laenge"]) * 0.5), e.rand, e.sperren(s), e.waende(false))
+		if not w.is_empty():
+			w.insert(0, s.p)
+	return w
+
+
+## Riesenspinne: ein Feld auf dem Weg zu ihrem Platz aus _sucht_herum, solange [f] noch am selben Punkt steht; false: sie sucht keinen,
+## ist da oder kommt nicht weiter
+func _geht_herum(g: RefCounted, f: RefCounted) -> bool:
+	var herum: Array = g.gl.get("herum", [])
+	if herum.is_empty() or herum[0] != Arena.punkt(m, f) or herum[1] == Vector2.INF:
+		return false
+	var e: RefCounted = m._ebene()
+	if e.gehe(g, _pfad_weit(g, herum[1]), int(Arena.w()["kerbe_weg_schritte"])) == 0:
+		g.gl.herum = [herum[0], Vector2.INF]
+		return false
+	return true
 
 
 ## Ein Stück des Wegs von [g] zu [f]; das Stück wird an der Grenze der Schussweite bzw. der Reichweite geteilt, dort antwortet der
@@ -2087,6 +2258,7 @@ func gegner_zug() -> void:
 			continue
 		if art == "Riesenspinne" and p.art == "netz" and ab(g, f) > NAH:     # Netz: Ring, Treffer zieht heran und nimmt eine Kerbe
 			zaehler.netz += 1
+			var weit := Arena.punkt(m, g).distance_to(Arena.punkt(m, f))
 			var r = auf_held(g, f, 1.0, true, 0.0, true, false)
 			if r != null and float(r) > 0.0:
 				# Testbuild 334: erst fliegt das Netz (mit dem Wurf spielt das Bild den Netzwurf), dann zieht es, und die Zeile sagt es
@@ -2098,6 +2270,7 @@ func gegner_zug() -> void:
 				# der Getroffene ist der Handelnde der Meldung: das Bild wartet, bis er herangezogen ist
 				m._say(m.fmt(m.pick("MSG130_WEBHOLDS" if zieht else "MSG_NETZ_HAFTET"), m.lang, [g.name(m.lang), getroffen.name(m.lang)]),
 						getroffen.id, null, 0, null, false, false, "KERBE_NETZ")
+			g.gl.netz_leer = [] if Arena.punkt(m, g).distance_to(Arena.punkt(m, f)) < weit - Arena.GLEICH else [String(f.id), Arena.punkt(m, f)]
 			continue
 		if String(g.b.get("art", "nah")) != "nah":     # Schütze: aus nah zurück, dann Schuss
 			if ab(g, f) == NAH and kerbe >= 2:
@@ -2117,13 +2290,17 @@ func gegner_zug() -> void:
 		var fr := 99 if (hetzt and g.gl.herr == leit) else frei(String(g.gl.tempo))
 		if m._ebene_an():
 			m._ebene().klemme_reset(g.id)
+		var vorher := Arena.punkt(m, g).distance_to(Arena.punkt(m, f)) if art == "Riesenspinne" and ab(f, g) > NAH else 0.0
 		kerbe = _heran(g, f, kerbe, fr)
 		if not g.standing() or ab(g, f) > NAH:
+			if art == "Riesenspinne" and Arena.punkt(m, g).distance_to(Arena.punkt(m, f)) > vorher - Arena.GLEICH:
+				g.gl.heran_fest = [Arena.punkt(m, g), Arena.punkt(m, f)]
 			continue
 		if not bool(g.gl.gs_im_weg) or bool(g.gl.get("gs_nachholen", false)):     # 2152: wer schon nah stand, bekommt den Gegenschlag vor dem Schlag
 			_gegenschlag(f, g)     # die Antwort löst keine Antwort aus
 		if _abbruch(g):     # Regel 8 (Sokrates 01.12., 03:45): tot oder getaumelt, kein Schlag mehr, auch aus nah
 			continue
+		g.gl.erase("netz_leer")     # sie beißt: auf Abstand darf sie das Netz wieder versuchen (_netz_lohnt)
 		if p.art == "prankenhieb" and kerbe >= int(P["prankenhieb_kosten"]):     # Krogg: Ring zum Ausweichen, Wehr hilft nicht
 			kerbe -= int(P["prankenhieb_kosten"])
 			zaehler.prankenhieb += 1
@@ -2208,7 +2385,9 @@ func brechen(g, zeile := "", von: Variant = null) -> bool:
 	var p: Dictionary = g.gl.get("plan", {})
 	if not _brechbar(p):
 		return false
-	var name: Array = (m.I_GATHER if String(p.art) in HEILUNG else m.I_HEAVY).name
+	var echt := p.duplicate()     # der Name, den die Ansage trägt (Netz werfen, Anspringen …); bei einer Täuschung der des wahren Schlags
+	echt.zeigt_gross = p.gross
+	var name: Array = _absicht(echt, bool(g.gl.get("kraft", false)), String(g.monster.id)).name
 	p.gross = false
 	p.zeigt_gross = false
 	p.art = "gebrochen"

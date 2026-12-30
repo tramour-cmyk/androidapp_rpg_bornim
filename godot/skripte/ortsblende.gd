@@ -236,7 +236,8 @@ func _stelle() -> bool:
 	modulate.a = b[0]
 	if steht:
 		# 4.1: der Name steht, bis die Blende geht; der Satz kommt wie sonst; die Glut erlischt, während der Satz kommt
-		var geht := 1.0 - clampf((ms - verlassen) / maxf(1.0, float(art["aus_ms"])), 0.0, 1.0) if verlassen >= 0.0 else 1.0
+		# ohne Zeit zum Ausblenden (BLINK, hinaus ins Dorf) geht der Name mit dem Bild, statt vor ihm zu verschwinden
+		var geht := 1.0 - clampf((ms - verlassen) / float(art["aus_ms"]), 0.0, 1.0) if verlassen >= 0.0 and float(art["aus_ms"]) > 0.0 else 1.0
 		for i in worte.get_child_count(): (worte.get_child(i) as CanvasItem).modulate.a = glatt(geht) if i < KOPF else b[1]
 		glut.modulate.a = 1.0 - glatt(clampf(ms / maxf(1.0, float(art["ein_ms"])), 0.0, 1.0))
 	else: worte.modulate.a = b[1]

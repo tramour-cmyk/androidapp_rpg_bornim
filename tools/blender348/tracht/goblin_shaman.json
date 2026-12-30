@@ -1,0 +1,12 @@
+{
+ "_": "Tracht Goblin-Schamane: Farben und Rezept, Bedeutung der Felder in tools/blender348/tracht_farben.py. Farbe geändert: godot/daten/relief.json mitziehen.",
+ "stoff": {"kontrast": 0.45, "rest": 0.18, "rest_gehoben": true, "hell": [0.58, 1.85], "schmutz": [[0.35, 7, [0.55, 0.5, 0.38]]]},
+ "eisen": {"kontrast": 0.55, "rest": 0.0, "rest_gehoben": true, "hell": [0.58, 1.85], "schmutz": [[0.35, 7, [0.55, 0.5, 0.38]]]},
+ "eisen_farben": ["343538"],
+ "kreuz_weg": {},
+ "farben": {
+  "robe": {"Male_Wizard": "3e3832", "Male_Ranger_Head": "3e3026"},
+  "fell": {"Male_Peasant": "3a3328", "Male_Wizard": "3e362f", "Male_Noble": "342d23", "Male_Knight": "50241c"},
+  "beides": {"Male_Wizard": "44322e", "Male_Ranger": "3b2c22", "Male_Knight_Head": "343538", "Male_Knight_Acc": "3e352f"}
+ }
+}

@@ -46,6 +46,23 @@ func _lauf() -> void:
 	pruefe("nach Sieg gestiegen", BrsFertigkeit.wert(s, "Einhänder"), 12)
 	pruefe("Notiz", Kampfuebung.notiz(ev), ErschaffungBrs.fert_name("Einhänder") + " ↑ 12")
 
+	# Zum ersten Mal geübt: „Neue Fertigkeit: Schleichen“ (DESIGN-BRS.md 3), einmal, mehrere in einer Meldung hinter dem Gestiegenen
+	var sprache := Sprache.aktiv()
+	Sprache.setze("de")
+	var sn := BrsFertigkeit.neuer_stand({"Dolche": 10})
+	var neu := Kampfuebung.new()
+	neu.zaehler = {"Schleichen|1": 1}
+	neu.gegner_hoechst = 1
+	pruefe("Neue Fertigkeit", Kampfuebung.notiz(neu.gutschreiben("WON", sn, h)), "Neue Fertigkeit: Schleichen")
+	pruefe("nur beim ersten Mal", Kampfuebung.notiz(neu.gutschreiben("WON", sn, h)).contains("Neue"), false)
+	var viele := [{"art": "neu", "fert": "Ausweichen", "wert": 0}, {"art": "auf", "fert": "Ausweichen", "wert": 1}, {"art": "auf", "fert": "Ausweichen", "wert": 2},
+		{"art": "auf", "fert": "Dolche", "wert": 11}, {"art": "neu", "fert": "Leichte Rüstung", "wert": 0}]
+	pruefe("mehrere in einer Meldung", Kampfuebung.notiz(viele), "Dolche ↑ 11  ·  Neue Fertigkeiten: Ausweichen, Leichte\u00a0Rüstung")
+	pruefe("andere Ereignisse schweigen", Kampfuebung.notiz([{"art": "rangende", "fert": "Dolche", "wert": 24}]), "")
+	Sprache.setze("en")
+	pruefe("englisch", Kampfuebung.notiz([{"art": "neu", "fert": "Schleichen", "wert": 0}]), "New skill: Stealth")
+	Sprache.setze(sprache)
+
 	# Spielstand
 	var z := Zustand.new()
 	z.brs = BrsHeld.neu("Mensch", "Wachsoldat").als_daten()
@@ -62,7 +79,7 @@ func _lauf() -> void:
 	for i in 5: la.kaufe(z2, BrsHeld.fuer_spiel("Alrik", "Mensch", "Wachsoldat"), "potion")
 	pruefe("Handeln bekannt und gestiegen", BrsFertigkeit.wert(z2.fert, "Handeln"), 2)
 	pruefe("Heldenreiter liest Handeln", int(z2.brs["fertigkeiten"].get("Handeln", -1)), 2)
-	pruefe("Notiz Handeln", z2.fert_notiz(), ErschaffungBrs.fert_name("Handeln") + " ↑ 2")
+	pruefe("Notiz Handeln", z2.fert_notiz(), Sprache.t(Kampfuebung.NEU) + ErschaffungBrs.fert_name("Handeln"))
 	pruefe("Notiz danach leer", z2.fert_notiz(), "")
 	var ohne := Zustand.new()
 	ohne.gold = 500

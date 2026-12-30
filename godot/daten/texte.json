@@ -616,8 +616,8 @@
         "en": "**Your hero.** The Hero tab shows attributes, skills and combat stats; every attribute explains on a tap what it does. You grow stronger through your skills and your hero level, and slowly in your attributes too: once your best weapon skill or school of magic tied to an attribute reaches a threshold, it rises by one (“Strength ↑”). Each hero level brings more life and refills life and mana."
       },
       {
-        "de": "**Die sechs Grundwerte.** **Kraft**: Schaden im Nahkampf außer mit dem Dolch, Tragkraft, Ausdauer in schwerer Rüstung. **Gewandtheit**: Schaden mit Dolch und Bogen, freie Schritte im Kampf, Ausweichen, Flucht, kritische Treffer im Nahkampf (außer mit dem Dolch); Gegner bemerken dich später. **Zähigkeit**: Leben, Ausdauer, Widerstand gegen Gift, Betäubung und Blendung. **Verstand**: Schaden der Kampfmagie, Wissen über Gegner. **Wille**: Mana, Ausdauer, Stärke der Heilmagie, kritische Treffer mit Angriffszaubern. **Wahrnehmung**: Treffen im Fernkampf, kritische Treffer im Fernkampf und mit dem Dolch, Sichtweite, Hinterhalte bemerken, erkennen, was einen Gegner stärker oder schwächer macht.",
-        "en": "**The six attributes.** **Strength**: melee damage except with daggers, carrying, stamina in heavy armor. **Agility**: damage with daggers and bows, free steps in battle, dodging, fleeing, critical hits in melee (except with daggers); foes notice you later. **Toughness**: life, stamina, resisting poison, stun and blinding. **Wits**: Battle Magic damage, knowledge of foes. **Will**: mana, stamina, strength of Healing Magic, critical hits with attack spells. **Perception**: aim at range, critical hits at range and with daggers, sight, noticing ambushes, recognizing what makes a foe stronger or weaker."
+        "de": "**Die sechs Grundwerte.** **Kraft**: Schaden im Nahkampf außer mit dem Dolch, Tragkraft, Ausdauer in schwerer Rüstung. **Gewandtheit**: Schaden mit Dolch, Bogen und Wurfwaffe, freie Schritte im Kampf, Ausweichen, Flucht, kritische Treffer im Nahkampf (außer mit dem Dolch); Gegner bemerken dich später. **Zähigkeit**: Leben, Ausdauer, Widerstand gegen Gift, Betäubung und Blendung. **Verstand**: Schaden der Kampfmagie, Wissen über Gegner. **Wille**: Mana, Ausdauer, Stärke der Heilmagie, kritische Treffer mit Angriffszaubern. **Wahrnehmung**: Treffen im Fernkampf, kritische Treffer im Fernkampf und mit dem Dolch, Sichtweite, Hinterhalte bemerken, erkennen, was einen Gegner stärker oder schwächer macht.",
+        "en": "**The six attributes.** **Strength**: melee damage except with daggers, carrying, stamina in heavy armor. **Agility**: damage with daggers, bows and throwing weapons, free steps in battle, dodging, fleeing, critical hits in melee (except with daggers); foes notice you later. **Toughness**: life, stamina, resisting poison, stun and blinding. **Wits**: Battle Magic damage, knowledge of foes. **Will**: mana, stamina, strength of Healing Magic, critical hits with attack spells. **Perception**: aim at range, critical hits at range and with daggers, sight, noticing ambushes, recognizing what makes a foe stronger or weaker."
       },
       {
         "de": "**Leben, Ausdauer, Mana.** Leben kommt aus Zähigkeit und Stufe, Ausdauer aus Zähigkeit und Wille, Mana aus Wille. Eine Gabe, andere zu bezaubern, gibt es nicht: wie die Leute dir begegnen, hängt an deinem Ruf und an deinen Worten.",
@@ -640,8 +640,8 @@
         "en": "**Weapons**: One-handed, Two-handed, Polearms, Blunt Weapons, Daggers, Brawling, Shield, Bow, Crossbow, Throwing. **Armor**: Light, Medium, Heavy Armor, Dodge. **Shadow**: Stealth, Scouting, Lockpicking, Disarming Traps. **Magic**: Battle Magic, Warding, Healing Magic, Illusion, Summoning (with necromancy). **Wilds**: Calming Beasts. **Society**: Persuasion, Intimidation, Haggling. **Gathering**: Foraging, Mining, Fishing, Hunting (butchering, tracking). **Craft**: Smithing (metal, repairs, lockpicks), Tailoring (tanning, sewing, repairs), Alchemy, Cooking, Runecraft (enchanting), Medicine."
       },
       {
-        "de": "Erst später auf deiner Reise wirken: Wurfwaffen, Schlösser knacken, Fallen entschärfen, Illusion, Beschwörung, Tiere beruhigen, Bergbau, Angeln, Jagd, Schmieden, Schneidern, Runenkunde.",
-        "en": "These come into play only later on your journey: Throwing, Lockpicking, Disarming Traps, Illusion, Summoning, Calming Beasts, Mining, Fishing, Hunting, Smithing, Tailoring, Runecraft."
+        "de": "Erst später auf deiner Reise wirken: Schlösser knacken, Fallen entschärfen, Illusion, Beschwörung, Tiere beruhigen, Bergbau, Angeln, Jagd, Schmieden, Schneidern, Runenkunde.",
+        "en": "These come into play only later on your journey: Lockpicking, Disarming Traps, Illusion, Summoning, Calming Beasts, Mining, Fishing, Hunting, Smithing, Tailoring, Runecraft."
       },
       {
         "de": "**Erst wenn du es tust,** wächst eine Fertigkeit. Auf deinem Heldenblatt stehen die Fertigkeiten in Gruppen: was du kannst, mit Rang und Wert, das Übrige matt darunter. Hier im Handbuch stehen alle.",
@@ -693,8 +693,12 @@
         "en": "**Defense.** Whether a blow strikes you is decided by the best of your defenses: shield, dodge or, against melee, your own blade, counting half its skill. Against arrows and spells only shield and dodge help. If it lands, your armor takes part of it; the better you handle shield and armor, the more. If your armor is stronger than the blow, it stops it completely. When a blow misses you, you see how: you dodge, catch it on your shield or parry with your blade."
       },
       {
-        "de": "**Aus dem Schatten.** Mit der Schleichtaste näherst du dich. Bleibst du unbemerkt, schlägst du zuerst, aus dem Hinterhalt. Viele Gegner sind schwerer zu überlisten als einer; Bosse sind wachsam. In schwerer Rüstung schleicht niemand: sie klirrt.",
-        "en": "**From the shadows.** With the sneak button you draw near. Stay unseen and you strike first, from ambush. Many foes are harder to fool than one; bosses are watchful. No one sneaks in heavy armor: it clanks."
+        "de": "**Aus dem Schatten.** Mit der Schleichtaste näherst du dich. Bleibst du unbemerkt, schlägst du zuerst, aus dem Hinterhalt. Viele Gegner sind schwerer zu überlisten als einer; Bosse sind wachsam. In schwerer Rüstung schleicht niemand: sie klirrt. Wer zu schwer trägt, ist zum Schleichen zu laut.",
+        "en": "**From the shadows.** With the sneak button you draw near. Stay unseen and you strike first, from ambush. Many foes are harder to fool than one; bosses are watchful. No one sneaks in heavy armor: it clanks. Carry too much and you are too loud to sneak."
+      },
+      {
+        "de": "**Zeichen über den Köpfen.** Ein weißes Ausrufezeichen über einem Gegner: Er ahnt etwas. Bleib stehen, dann beruhigt er sich manchmal. Solange es weiß ist, kannst du ihn noch überraschen. Rot heißt: entdeckt, er jagt dich, bis du weit genug weg bist. Ratten etwa jagen nie: Ihr Zeichen verschwindet, auch wenn sie dich entdeckt haben. Von hinten bemerkt er dich erst aus der Nähe. Ein goldenes Ausrufezeichen über Leuten: Sie haben dir Neues zu sagen.",
+        "en": "**Signs above their heads.** A white exclamation mark above a foe: the foe suspects something. Stand still and the foe may settle. As long as it is white, you can still take the foe by surprise. Red means found and hunted until you are far enough away. Rats, for one, never hunt: their mark vanishes even when they have found you. From behind you are noticed only at close range. A golden exclamation mark above people: they have news for you."
       },
       {
         "de": "**Was sich ausschließt,** schließt sich aus: Zweihänder und Schild nie zugleich, Metall am Leib und die Magie der Umgebung nie zugleich, nie zwei Pfade.",
@@ -703,6 +707,11 @@
       {
         "de": "**Metall und Magie.** Metall stört, wie der Körper die Magie aus der Umgebung aufnimmt. Darum gelingen Kampfmagie, Illusion und Beschwörung nur, wenn du am Leib Stoff oder Leder trägst, für jeden. Helm, Handschuhe, Beinschienen und Schild stören nicht. Heil- und Schutzmagie schöpfen aus dem eigenen Willen; sie gehen auch in Eisen.",
         "en": "**Metal and magic.** Metal disturbs how the body draws magic from its surroundings. So Battle Magic, Illusion and Summoning work only when you wear cloth or leather on your body, for everyone. Helmet, gloves, greaves and shield do not interfere. Healing and Warding draw on one's own will; they work in iron too."
+      },
+      {
+        "de": "**Nichts hält ewig.** Ausrüstung ist **makellos**, **benutzt**, **beschädigt** oder **defekt**, und mit ihrem Zustand sinkt, was sie leistet; das Spiel warnt dich rechtzeitig. Defekt heißt nutzlos, nicht verloren. Gegen viel schwächere Gegner nutzt sie sich kaum ab.",
+        "en": "**Nothing lasts forever.** Gear is **pristine**, **used**, **damaged** or **broken**, and as its state falls, so does what it does; the game warns you in time. Broken means useless, not lost. Against far weaker foes it hardly wears.",
+        "marke": "423.zustand"
       },
       {
         "kampf": true,
@@ -730,6 +739,115 @@
         "en": "**Saving.** The game saves by itself when you enter or leave a place, rest, fall, take a quest or leave the game. Under System you can save yourself at any time. The main menu has four slots for heroes."
       }
     ]
+  },
+  "koennen": {
+    "_quelle": "Sätze beim langen Drücken auf Kampfhandlungen und Zauber (kampf_ui.gd), wörtlich aus docs/STORY-BRS-KOENNEN.md; „entwurf“ bleibt verborgen: Glutstrahlen, der Satz verspricht je Strahl ein eigenes Ziel, das Spiel lässt nur eines wählen",
+    "H_KRAFT": {
+      "de": "Einmal je Kampf: du atmest durch und holst dir Leben zurück.",
+      "en": "Once per battle: you catch your breath and win back some life.",
+      "marke": "870.14.hand.kraft"
+    },
+    "H_FINTE": {
+      "de": "Ein angetäuschter Hieb öffnet die Deckung; der nächste Schlag trifft leichter.",
+      "en": "A feigned cut opens the guard; your next blow lands more easily.",
+      "marke": "870.14.hand.einhaender"
+    },
+    "H_HINTERHALT": {
+      "de": "Wer dich nicht kommen sieht, den trifft die Klinge härter.",
+      "en": "Against a foe who never saw you coming, the blade bites harder.",
+      "marke": "870.14.hand.dolche"
+    },
+    "H_WUCHT": {
+      "de": "Ein Schlag mit ganzem Gewicht, langsam und schwer.",
+      "en": "A blow with all your weight behind it, slow and heavy.",
+      "marke": "870.14.hand.zweihaender"
+    },
+    "H_ABSTAND": {
+      "de": "Die Spitze hält den Gegner fern; wer trotzdem vorstürmt, läuft hinein.",
+      "en": "The point keeps the foe at bay; whoever charges anyway runs onto it.",
+      "marke": "870.14.hand.stange"
+    },
+    "H_SCHAEDEL": {
+      "de": "Ein Schlag auf den Kopf, der betäuben kann.",
+      "en": "A blow to the head that can stun.",
+      "marke": "870.14.hand.stumpf"
+    },
+    "H_GRIFF": {
+      "de": "Du packst zu; der Gegner kommt nicht vom Fleck.",
+      "en": "You seize hold; the foe cannot move away.",
+      "marke": "870.14.hand.faust"
+    },
+    "H_SCHILDWALL": {
+      "de": "Einen Zug lang fängt dein Schild einen Schlag ab, der einem Freund neben dir gilt.",
+      "en": "For one turn your shield takes a blow meant for a friend beside you.",
+      "marke": "870.14.hand.schild"
+    },
+    "H_RUHIG": {
+      "de": "Du hältst den Atem an; der nächste Pfeil trifft leichter.",
+      "en": "You hold your breath; your next arrow lands more easily.",
+      "marke": "870.14.hand.bogen"
+    },
+    "H_DURCH": {
+      "de": "Der Bolzen geht durch Rüstung, als wäre sie Leder.",
+      "en": "The bolt goes through armor as if it were leather.",
+      "marke": "870.14.hand.armbrust"
+    },
+    "H_ZWEI": {
+      "de": "Zwei Würfe in einem Zug, jeder schwächer.",
+      "en": "Two throws in one turn, each weaker.",
+      "marke": "870.14.hand.wurf"
+    },
+    "Z_FUNKEN": {
+      "de": "Ein Funke, der sticht wie ein Pfeil. Feuer.",
+      "en": "A spark that stings like an arrow. Fire.",
+      "marke": "870.14.zauber.funken"
+    },
+    "Z_ARKAN": {
+      "de": "Ein Pfeil aus reiner Kraft; keine Art widersteht ihm.",
+      "en": "A dart of pure force; no kind resists it.",
+      "marke": "870.14.zauber.arkan"
+    },
+    "Z_STRAHLEN": {
+      "de": "Drei Strahlen Glut, jeder auf ein Ziel deiner Wahl. Feuer.",
+      "en": "Three rays of embers, each at a target of your choice. Fire.",
+      "marke": "870.14.zauber.strahlen",
+      "entwurf": true
+    },
+    "Z_FAECHER": {
+      "de": "Feuer aus beiden Händen, gegen die ganze vordere Reihe. Feuer.",
+      "en": "Fire from both hands, against the whole front row. Fire.",
+      "marke": "870.14.zauber.faecher"
+    },
+    "Z_GLUT": {
+      "de": "Eine Kugel Glut, die in einer Reihe der Gegner zerplatzt. Feuer.",
+      "en": "An orb of embers that bursts in one row of foes. Fire.",
+      "marke": "870.14.zauber.glut"
+    },
+    "Z_HAUT": {
+      "de": "Eine Haut aus Kraft, die Schläge dämpft; hält bis zum Ende des Kampfes.",
+      "en": "A skin of force that dulls blows; it lasts until the battle ends.",
+      "marke": "870.14.zauber.haut"
+    },
+    "Z_BANN": {
+      "de": "Einmal je Kampf: ein Schild aus Licht, der Schläge dämpft.",
+      "en": "Once per battle: a shield of light that dulls blows.",
+      "marke": "870.14.zauber.bann"
+    },
+    "Z_WUND": {
+      "de": "Legt sich auf eine Wunde und schließt sie.",
+      "en": "Settles on a wound and closes it.",
+      "marke": "870.14.zauber.wund"
+    },
+    "Z_GLEISS": {
+      "de": "Ein Strahl grellen Lichts. Licht.",
+      "en": "A ray of harsh light. Sunfire.",
+      "marke": "870.14.zauber.gleiss"
+    },
+    "Z_BEISTAND": {
+      "de": "Du triffst leichter, eine Weile lang.",
+      "en": "You land blows more easily for a while.",
+      "marke": "870.14.zauber.beistand"
+    }
   },
   "kerben": {
     "_quelle": "Kampf lesbar (PROJEKTPLAN 2.3 (i), Chef 08.12., 15:04): Texte aus docs/STORY-BRS-KAMPF.md, wörtlich; alle abgenommen (Chef 08.12., 17:17: „Blatt abgenommen, alle Texte so.“)",

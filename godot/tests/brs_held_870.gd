@@ -34,7 +34,7 @@ func _lauf() -> void:
 	for hk in BrsHeld.herkuenfte():
 		var h := BrsHeld.fuer_spiel("Probe", "Mensch", hk)
 		var soll: Array = wl["start"][hk]
-		pruefe("%s: Start %s" % [hk, soll], soll.all(func(id): return h.ausruestung.values().any(func(g): return String(g["base"]) == id)), true)
+		pruefe("%s: Start %s" % [hk, soll], soll.all(func(id): return (h.ausruestung.values() + ([h.zweite] if h.zweite != null else [])).any(func(g): return String(g["base"]) == id)), true)
 		pruefe("%s: Waffengruppe wie die Herkunft" % hk, h.waffengruppe(), String(W["herkuenfte"][hk]["waffe"]))
 		pruefe("%s: Ruestung wie die Herkunft" % hk, h.ruestung(), String(W["herkuenfte"][hk]["ruestung"]))
 		pruefe("%s: voll" % hk, [h.leben, h.mana], [h.max_leben(), h.max_mana()])

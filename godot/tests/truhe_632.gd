@@ -23,7 +23,7 @@ func _lauf() -> void:
 		[{"Bogen": 12, "Dolche": 10}, "longbow_blackyew"], [{"Evokation": 10, "Schutzmagie": 10}, "staff_of_embers"], [{"Heilmagie": 10, "Stumpfe Waffen": 10}, "mace_of_dawn"],
 		[{"Heilmagie": 12, "Einhänder": 10}, "mace_of_dawn"], [{"Einhänder": 10, "Evokation": 10}, "longsword_oakford"], [{"Zweihänder": 20, "Stumpfe Waffen": 5}, "greatsword_nameless"],
 		[{"Stangenwaffen": 15, "Einhänder": 10}, "spear_wolf"], [{"Armbrust": 15, "Bogen": 10}, "crossbow_nightwatch"],
-		[{"Wurfwaffen": 20, "Dolche": 12}, "rapier_whisper"]]     # 870.6: vier neue Stücke; Wurfwaffen noch ohne, dann die nächststärkere
+		[{"Wurfwaffen": 20, "Dolche": 12}, "throwing_knife_magpies"]]     # 870.6: vier neue Stücke; Elstern seit 28.12.
 	for f in faelle:
 		var w := Geschichte.truhen_waffe(f[0])
 		pruefe(w == f[1], "%s bekommt %s (soll %s)" % [f[0], w, f[1]])

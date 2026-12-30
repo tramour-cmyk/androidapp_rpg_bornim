@@ -84,15 +84,21 @@ static func aus_blatt(k: Dictionary) -> Dictionary:
 		"waffe": String(k.get("waffe", {}).get("gruppe", "")), "seltenheit": String(k.get("waffe", {}).get("seltenheit", "COMMON")), "leben": int(k.get("leben", 0)), "volk": String(k.get("volk", "")),
 		# 870.6: Güte der getragenen Stücke als Faktor, Zusatzeigenschaften (Schutzwert, kritisch, Zauberschaden, Abwehrprobe), Mana
 		"waffe_faktor": float(k.get("waffe", {}).get("guete_faktor", 1.0)), "ruestung_faktor": float(k.get("ruestung", {}).get("guete_faktor", 1.0)),
+		"zweite_faktor": float(k.get("zweite", {}).get("guete_faktor", 1.0)), "zweite_defekt": bool(k.get("zweite", {}).get("defekt", false)),
 		"schild_faktor": float(k.get("schild", {}).get("guete_faktor", 1.0)), "zusatz": (k.get("zusatz", {}) as Dictionary).duplicate(),
 		"mana": int(k.get("mana", 0))}
 
 
-## 870.2: Waffengruppe, mit der der Held schlägt: die Hauptwaffe aus dem Blatt, eine gezogene Zweitwaffe ([zweite]) nach ihrer Grundform
+## 870.2: Waffengruppe, mit der der Held schlägt: die Hauptwaffe aus dem Blatt, eine gezogene Zweitwaffe ([zweite]) nach ihrer Grundform, defekt Faustkampf
 static func waffe_held(b: Dictionary, wsheet, zweite := false) -> String:
 	if not zweite and String(b.get("waffe", "")) != "":
 		return String(b.waffe)
-	return waffe_von(wsheet)
+	return waffe_von({} if zweite and bool(b.get("zweite_defekt", false)) else wsheet)
+
+
+## Güte mal Zustand der Waffe in der Hand: Hauptwaffe oder gezogene Zweitwaffe
+static func faktor_held(b: Dictionary, zweite: bool) -> float:
+	return float(b.get("zweite_faktor" if zweite else "waffe_faktor", 1.0))
 
 
 static func leben_held(b: Dictionary) -> int:

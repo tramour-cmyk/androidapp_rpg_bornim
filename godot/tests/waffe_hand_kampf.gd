@@ -1,23 +1,23 @@
 extends SceneTree
 # Chef 27.12. zu Testbuild 334, Zeile 334.5 (Kampfbild): „welche Waffe hat denn der Held in der Hand? Weil ich erkenne keine.“ und
 # „Ich dachte, die hat Gemini alle nachgemalt. Wir haben alle Waffen.“ Ursache: die Kampffigur hängt nur an, wofür es
-# kampf/daten/<kennung>.bin gibt (kampf/figur.gd _waffe_id); für Streitkolben, Streitaxt, Morgenstern und Speer baut der Bau keine.
+# kampf/daten/<kennung>.bin gibt (kampf/figur.gd _waffe_id); für Streitkolben, Streitaxt, Morgenstern und Speer baute der Bau keine.
 # Je Waffe am echten Spiel: Lage wie 334.5 (Probekampf Goblins, Lichtung, Testheld Wachsoldat mit dieser Waffe); danach hängt an einer
 # Hand des Helden ein sichtbares Modell dieser Waffe mit Netz und Größe.
 # WAFFEN: schon vorher im Bau. ANSCHLUSS: die drei aus Geminis Stufe 2 (Auftrag Bello 27.12., 13:47), vor dem Anschluss je 3 Fehler.
 # Braucht die gebauten Modelle (kampf/daten), läuft darum wie waffen_522 nur am Bauserver (godot.yml), nicht im Kerntest (logik.txt).
 # EINZEL: Einzelstücke mit einer dieser Grundformen (Chef 27.12.: „alle Waffen müssen den gleichen qualitativen Stand haben“;
 # „Morgenröte“ ist ein Fund in Kapitel 1): der Spielheld legt das Stück an, die Figur führt das Modell der Grundform.
-# SPAETER (nur mit WAFFEHAND_SPAETER=1): Speer und sein Einzelstück (zurückgehalten: Führung als Stoßwaffe fehlt, Bello 27.12.,
-# 15:17) und Einzelstücke, deren Grundform Zweihandwaffe oder Armbrust ist (Gemini).
+# SPAETER (nur mit WAFFEHAND_SPAETER=1): Einzelstücke, deren Grundform Zweihandwaffe oder Armbrust ist (Gemini). Der Speer und sein
+# Einzelstück sind seit 30.12. angeschlossen (Stoß über die Ebene, tests/stich_ebene.gd).
 # Nicht geprüft: wie die Waffe aussieht und ob der Griff in der Faust sitzt (Kampfbilder), Zweihandwaffen, Hellebarde, Armbrust.
 # Aufruf im Ordner godot: --headless -s res://tests/waffe_hand_kampf.gd -> „WAFFEHAND n Fehler“ (Exit 0 bei 0);
 # WAFFEHAND_NUR=mace,spear schränkt ein.
 
 const WAFFEN := ["longsword", "rapier", "warhammer"]
-const ANSCHLUSS := ["mace", "battleaxe", "morningstar"]
-const EINZEL := ["mace_of_dawn", "longsword_oakford"]     # Klinge von Bornim: Gegenprobe, Grundform mit altem Modell
-const SPAETER := ["spear", "spear_wolf", "greatsword_nameless", "crossbow_nightwatch"]
+const ANSCHLUSS := ["mace", "battleaxe", "morningstar", "spear"]
+const EINZEL := ["mace_of_dawn", "longsword_oakford", "spear_wolf"]     # Klinge von Bornim: Gegenprobe, Grundform mit altem Modell
+const SPAETER := ["greatsword_nameless", "crossbow_nightwatch"]
 const WARTEN_MS := 30000
 
 var fehler := 0

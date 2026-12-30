@@ -15,7 +15,7 @@ Homer 10.11.; Texte für Schritt 4 und 5 des Umzugs (`LISTE-UMZUG-BRS.md`; Vorg�
 - ruht (Bauregel, Tom 11.11.): „Wie viel du tragen kannst.“ / “How much you can carry.”; „Truhen und Türen aufbrechen.“ / “Forcing chests and doors.”; kommen dazu, sobald sie wirken.
 
 `[870.14.wert.gewandtheit]` Gewandtheit / Agility
-- Schaden mit Dolchen und Bögen. / EN: Damage with daggers and bows. (1015: „und Wurfwaffen“ / “and throwing weapons” wie unten, sobald es eine Wurfwaffe gibt)
+- Schaden mit Dolchen, Bögen und Wurfwaffen. / EN: Damage with daggers, bows and throwing weapons. (1015; Wurfwaffen seit 28.12., es gibt Wurfmesser)
 - Wer ausweicht, ist schwerer zu treffen: +%d je Punkt. / EN: When you dodge, you are harder to hit: +%d per point.
 - Kritische Treffer (anderthalbfacher Schaden) mit Nahkampfwaffen und Fäusten, außer Dolchen; die Waffenfertigkeit zählt mit. / EN: Critical hits (half again as much damage) with melee weapons and fists, except daggers; weapon skill counts as well. (1008, nach 952 D; ohne Zahl, die Aussicht mit der Hauptwaffe zeigen die Kampfwerte `[870.14.kw.krit]`)
 - Die Aussicht zu fliehen. / EN: Your chance to flee.
@@ -40,7 +40,7 @@ Homer 10.11.; Texte für Schritt 4 und 5 des Umzugs (`LISTE-UMZUG-BRS.md`; Vorg�
 
 `[870.14.wert.wahrnehmung]` Wahrnehmung / Perception
 - Treffen im Fernkampf: +%d %% je Punkt. / EN: Ranged accuracy: +%d%% per point.
-- Kritische Treffer (anderthalbfacher Schaden) mit Dolchen, Bögen und Armbrüsten; die Waffenfertigkeit zählt mit. / EN: Critical hits (half again as much damage) with daggers, bows and crossbows; weapon skill counts as well. (1008, nach 952 D; 1015: „und Wurfwaffen“ / “and throwing weapons” kommt dazu, sobald es eine Wurfwaffe gibt; heute keine Grundform, `werte.json` „Elstern“, Bauregel)
+- Kritische Treffer (anderthalbfacher Schaden) mit Dolchen, Bögen, Armbrüsten und Wurfwaffen; die Waffenfertigkeit zählt mit. / EN: Critical hits (half again as much damage) with daggers, bows, crossbows and throwing weapons; weapon skill counts as well. (1008, nach 952 D; 1015: Wurfwaffen seit 28.12., es gibt Wurfmesser)
 - Hinterhalte bemerken. / EN: Noticing ambushes.
 - Aussicht auf ein Kraut mehr beim Sammeln. / EN: A chance of an extra herb when foraging. (963: nur das wirkt, `laden.gd` `kraut_chance`; „Hilft dem Spähen, Verstecktes und Fallen zu finden.“ / “Helps Scouting find hidden things and traps.” kommt als eigene Zeile davor, sobald Spähen wirkt)
 
@@ -65,9 +65,11 @@ Homer 10.11.; Texte für Schritt 4 und 5 des Umzugs (`LISTE-UMZUG-BRS.md`; Vorg�
   - `[870.14.ding.klirrt]` Schwere Rüstung: darin kannst du nicht schleichen. / EN: Heavy armor: you cannot sneak in it. (963: ruhte bis zum Bau; wach mit der Schleichtaste, Chef 28.12.: an jedem schweren Brustteil und als Notiz, wenn der Held darin schleichen will)
   - `[870.14.ding.zweihand]` Braucht beide Hände: kein Schild dazu. / EN: Needs both hands: no shield with it.
   - `[870.14.ding.stufe]` Erst ab Heldenstufe %d. / EN: Only from Hero Level %d.
+- `[870.14.ding.ab_stufe]` (eigene Zeile unter dem Namen in Tasche, Wechselliste, Laden und Zurückkaufen, wenn nur die Stufe fehlt) ab Stufe %d tragbar / EN: wearable from Level %d; Überschrift der Gruppe im Laden: `[870.14.laden.spaeter]` Später tragbar / EN: Wearable later (Chef 29.12., 16:15, Bilder angenommen, Daumen 454514368 und 454514369)
 - „Ungeübt: kein Fertigkeitsbonus“ wird: `[870.14.ding.neu]` (Fertigkeit noch 0) Noch nie benutzt: du fängst bei null an. / EN: Never used: you start from nothing.
-- `[870.14.ding.guete]` (statt „Angriff +%d“ der alten Verbesserung) Güte: Schlecht / Normal / Gut / Meisterhaft. EN: Quality: Poor / Common / Fine / Masterwork. (976a A, Chef 11.11., 20:13; ersetzt Normal / Gut / Meisterhaft, EN Standard / Fine / Masterwork, heute noch in `beute.gd` `GUETE_DE`, `GUETE_EN`.) Am Ding steht nur, was von Normal abweicht, wie gebaut (`beute.gd` 404); „Common“ am Ding verwechselt man sonst mit der Seltenheit „common“ („Sell common items“).
+- `[870.14.ding.guete]` (statt „Angriff +%d“ der alten Verbesserung) Güte: Schlecht / Normal / Gut / Meisterhaft. EN: Quality: Poor / Common / Fine / Masterwork. (976a A, Chef 11.11., 20:13; ersetzt Normal / Gut / Meisterhaft, EN Standard / Fine / Masterwork; `beute.gd` `GUETE_DE`, `GUETE_EN`.) Am Ding steht nur, was von Normal abweicht, wie gebaut (`beute.gd` 404); „Common“ am Ding verwechselt man sonst mit der Seltenheit „common“ („Sell common items“).
 - `[870.14.ding.grundwert]` (statt „Finesse: trifft mit GES oder STÄ“, „Fernkampf: trifft mit GES“) Schaden mit %s / EN: Damage with %s (Kraft oder Gewandtheit nach `werte.json`); Armbrust: `[870.14.ding.armbrust]` Schaden ohne Grundwert. / EN: Damage without an attribute.
+- `[870.14.ding.wuerfe]` (nur Wurfwaffe, unter dem Grundwert; Zahl aus `wuerfe` der Grundform) Würfe: %d je Kampf / EN: Throws: %d per battle
 - Rüstung: nur „Schutzwert %d“ (ohne „+ GES (max 2)“ und ohne „Obergrenze“-Zeilen). „Vielseitig, mit beiden Händen“ samt Würfeltext, „Als %s kannst du das nicht tragen“ (Vergleich), „Zauberkraft +%d“ und „Zauberkraft nützt nur Zauberwirkern“ entfallen (Zauberkraft steht nicht in der Liste 11).
 - Zusatzeigenschaften nur nach `DESIGN-BRS.md` 11: „+%d Kraft“ usw., „+%d Schutzwert“, „+%d Leben“, „+%d Mana“, „+%d %% kritisch“, „+%d %% Zauberschaden“, „+%d %% Abwehrprobe“; EN „+%d Strength“, „+%d Protection“, „+%d Life“, „+%d Mana“, „+%d%% critical“, „+%d%% spell damage“, „+%d%% resistance roll“.
 - `[925.namen.abwehr]` **Namensteile der Zusatzeigenschaft Abwehrprobe** (Kennung ABWEHR; Muster wie die übrigen, `Gear.kt` `Affix`): Vorsilbe **Wehrhaft** (+ Endung je Geschlecht: Wehrhafter Umhang, Wehrhaftes Amulett), Endung **des Hexenjägers** (Schild des Hexenjägers). EN: Vorsilbe **Defiant** (Defiant Cloak), Endung **of the Witch Hunter** (Shield of the Witch Hunter). Abwehrprobe fällt heute an Schild, Umhang, Amulett (`werte.json`). Wehrhaft = wehrt ab, ohne Gefeitheit zu versprechen; der Hexenjäger trotzt Gift, Furcht und Zauber.

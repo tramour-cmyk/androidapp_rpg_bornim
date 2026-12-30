@@ -13,6 +13,14 @@ uniform float cut2_on = 0.0;
 uniform vec3 cut_pos2 = vec3(0.0);
 uniform float cut_weit = 1.0;      // 491 (353a, Tiefer Wald: Held halb unter Laub): Loch weiter und freier (Wald 1,3, Dorf 1)
 uniform float cut_ab = 0.0;        // Rinde: erst ab dieser Hoehe (Stamm in der Krone), Laub: ganz
+// 1720 (Chef 18.11., 23:14; 03.12., 06:13 „Lösung 3 m bleibt“): Bäume, die zwischen Kamera und Held den Boden um ihn verdecken, weichen
+// als Ganzes, je Baum nach seinem Standort (UV2, dorf.py je_baum). Zahlen daten/vordergrund.json
+uniform vec2 vorn = vec2(0.0);         // Umkreis (0 aus), weicher Übergang
+uniform vec2 vorn_ab = vec2(0.0, 1.0); // der Stamm steht so weit vor dem Helden: ab hier weicht der Baum, ab hier ganz
+uniform float vorn_krone = 1.0;        // Halbmesser einer Krone
+uniform float vorn_scharf = 1.0;       // Breite des Übergangs: 1 beim Gehen, fast 0 im Stand, dann ist jeder Baum ganz da oder ganz weg (gebiet.gd nah)
+const float BAUM_NULL = 32.0, BAUM_TEIL = 128.0, BAUM_RASTER = 8.0;   // wie dorf.py baum_uv
+varying flat float v_vorn;             // so weit weicht dieser Baum (0 bis 1)
 uniform float weg = 0.0;           // Durchsicht als Ganzes (gebiet.gd, Gruppe: Haus, Stand, Laterne verdeckt den Helden): deckend aus, nur DURCH
 uniform float durch_a = 0.5;       // dabei Deckkraft (alt WorldScreen: zusammen halb)
 uniform vec3 glow_col : source_color = vec3(1.0, 0.72, 0.38);          // Glas: nachts leuchtend
@@ -60,7 +68,9 @@ float rand_licht(vec3 w, mat4 iv) {
 // 1022 (Chef 12.11., 13:41 „1022 ja“: Sueden und Osten liefen als harte schwarze Wand mit gezackter Kronenkante): ein Baum
 // hinter dem Rand zur Kamera hin verdeckt hellen Boden weiter innen; sein Dunkel richtet sich darum nach dem Bodenpunkt, den er im
 // Bild verdeckt (Strahl der Kamera, orthogonal: entlang der Blickrichtung, bis zur Hoehe 0), nicht nach seinem eigenen Ort. So
-// schliesst jede Krone im Bild nahtlos an den Boden an, auf allen vier Seiten und bei jedem Gieren der Kamera
+// schliesst jede Krone im Bild nahtlos an den Boden an, auf allen vier Seiten und bei jedem Gieren der Kamera.
+// Bei perspektivischer Kamera (PROJECTION_MATRIX[3][3] < 0.5, z. B. Ladebilder) in fragment() abgeschaltet, weil w.y / -blick.y
+// hohe Gebaeude und Kronen weit hinter den Kartenrand projiziert; das orthogonale Spielbild bleibt unveraendert.
 vec3 rand_boden(vec3 w, vec3 blick) {
 	if (w.y <= 0.0 || blick.y > -0.05) return w;
 	return w + blick * (w.y / -blick.y);
@@ -96,6 +106,13 @@ uniform float fels_kante = 0.25;    // Kanten so viel heller
 uniform float moos = 0.0;           // Anteil der Flaechen nach oben mit Moos
 uniform vec3 moos_farbe : source_color = vec3(0.16, 0.18, 0.09);
 uniform float nass = 0.0;
+#ifdef FELS_BODEN
+// Höhlenausgang: mittags hellt das Tageslicht den Steinboden zum Ausgang hin auf (gebiet.gd nacht(), Zahlen cave-info.json „ausgang_schein“)
+uniform float ausgang_hell = 0.0;
+uniform vec3 ausgang = vec3(0.0);        // Mitte x, Kartenrand z, halbe Breite in Metern
+uniform vec3 ausgang_lauf = vec3(0.0, 1.0, 0.0);   // ab, voll: Meter hinter dem Rand; seite: Anteil der halben Breite, ab dem es ausläuft
+uniform vec3 ausgang_farbe = vec3(1.0);
+#endif
 uniform float fels_flecken = 0.0; // Struktur nur fleckweise (Rauschen), sonst ueberall gleich wie Pflaster           // Wand unten feucht dunkel bis so viele Meter
 vec3 drei_w(vec3 n) { vec3 w = pow(abs(n), vec3(6.0)); return w / max(w.x + w.y + w.z, 1e-4); }
 // Handy (4.3 Messung): nur die staerkste der drei Seiten lesen (1 statt 3 Lesungen); bei Schaerfe 6 deckt sie fast ueberall allein
@@ -128,6 +145,18 @@ void vertex() {
 	// liegt, hinter dessen Rueckseite (Feld je 2 cm: Rueckseite, Vorderseite, belegt; hauptmenue_helden.gd StoffHinterSchild)
 	if (schild_an > 0.0) VERTEX = schild_schieben(VERTEX, MODEL_MATRIX);
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_vorn = 0.0;
+	if (vorn.x > 0.0 && UV2.x > 0.0) {   // auch ohne Durchsicht (cut_on), Zellen weit vom Helden bleiben so bei einem Durchgang
+		vec3 zur = MAIN_CAM_INV_VIEW_MATRIX[2].xyz;
+		// auf das Raster gerundet lesen Stamm und Krone denselben Standort (lade_glb legt UV je Fläche in 16 Bit ab)
+		vec2 uv = round(UV2 * BAUM_RASTER) / BAUM_RASTER;
+		vec2 hin = normalize(zur.xz), b = vec2(mod(uv.x, BAUM_TEIL), uv.y) - vec2(BAUM_NULL) - cut_pos.xz;
+		float vor = dot(b, hin);
+		// verdeckt er mit Krone oder Stamm Boden im Umkreis?
+		vec2 rest = vec2(max(abs(dot(b, vec2(-hin.y, hin.x))) - vorn_krone, 0.0), max(vor - floor(uv.x / BAUM_TEIL) * 0.5 * length(zur.xz) / zur.y, 0.0));
+		v_vorn = smoothstep(vorn_ab.x, vorn_ab.y, vor) * (1.0 - smoothstep(vorn.x, vorn.x + vorn.y, length(rest)));
+		v_vorn = clamp((v_vorn - 0.5) / vorn_scharf + 0.5, 0.0, 1.0);
+	}
 	if (sway > 0.0) {
 		float h = clamp((wpos.y - 1.6) / 2.5, 0.0, 1.0);
 		float t = TIME * 1.3 + wpos.x * 0.35 + wpos.z * 0.27;
@@ -159,6 +188,8 @@ vec3 eckfarbe(vec3 c) {
 	return mix(pow((c + vec3(0.055)) * (1.0 / 1.055), vec3(2.4)), c * (1.0 / 12.92), lessThan(c, vec3(0.04045)));
 #endif
 }
+// gleichmäßig gestreute Schwelle je Bildpunkt, 0 bis 1 (Jimenez 2014, „interleaved gradient noise“)
+float vorn_korn(vec2 px) { return fract(52.9829189 * fract(dot(px, vec2(0.06711056, 0.00583715)))); }
 void fragment() {
 	// Laub zwischen Kamera und Held: innen fast frei, nach aussen weich dicht. Der deckende Durchgang laesst das Loch aus (Schatten bleibt),
 	// die Durchgaenge TIEFE und DURCH (gebiet.gd, nach der Tusche) malen es halbdurchsichtig, je Bildpunkt nur die vorderste Lage, und decken
@@ -176,6 +207,11 @@ void fragment() {
 			deck = max(deck, step(side, 2.0 * cut_weit) * step(-1.15, along));
 		}
 	}
+	// 1720: Kronen und Stämme vor dem Helden stehen auf Kacheln außer Sicht; der Nebel (nebel.gdshader) malt nach der vordersten Fläche und
+	// deckte so den hellen Boden dahinter schwarz ab. Der Baum fällt Bildpunkt für Bildpunkt weg, in allen Durchgängen dieselben: so
+	// sehen Nebel und Tusche je Bildpunkt Baum oder Boden, und ein fast verschwundener Baum stanzt keinen anderen aus. Im Quadrat, weil das
+	// Auge die Mitte sonst zu dunkel sieht. Der Schatten bleibt
+	if (!IN_SHADOW_PASS && v_vorn > 0.0 && vorn_korn(FRAGCOORD.xy) < v_vorn * v_vorn) discard;
 	if (weg > 0.5) { loch = 1.0; deck = 1.0; }
 #ifdef DURCH
 	if (deck < 0.5) discard;
@@ -241,7 +277,11 @@ void fragment() {
 	SPECULAR = 0.0;      // kein Glanz aus der Umgebung (sonst Plastik)
 	METALLIC = 0.0;
 	EMISSION = eckfarbe(glow_col * glow);
-	float rl = rand_licht(rand_boden(wpos, -INV_VIEW_MATRIX[2].xyz), INV_VIEW_MATRIX);
+#ifdef FELS_BODEN
+	EMISSION += ALBEDO * ausgang_farbe * ausgang_hell * smoothstep(ausgang_lauf.x, ausgang_lauf.y, wpos.z - ausgang.y)
+		* (1.0 - smoothstep(ausgang_lauf.z, 1.0, abs(wpos.x - ausgang.x) / max(ausgang.z, 0.001)));
+#endif
+	float rl = PROJECTION_MATRIX[3][3] < 0.5 ? 1.0 : rand_licht(rand_boden(wpos, -INV_VIEW_MATRIX[2].xyz), INV_VIEW_MATRIX);
 	ALBEDO *= rl; EMISSION *= rl;
 	v_hinten = (rueckseite > 1.5 && !FRONT_FACING) ? 1.0 : 0.0;
 	v_innen = (innen_hell > 0.5 && !FRONT_FACING) ? 1.0 : 0.0;

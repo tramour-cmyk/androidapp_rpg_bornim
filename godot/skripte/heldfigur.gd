@@ -302,6 +302,8 @@ static func baue(w: Dictionary, mats: Array) -> Node3D:
 			fk.kraft = 0.0
 			fk.licht.visible = false
 			m.set_meta("stehen", "Stehen_Fackel")
+			var arm := Fackelarm.an(sk, fk, m)
+			if arm: arm.oben = true; arm.lage = "menue"   # Gesicht und Brust frei
 	# 417 Runde 4: mit Paketbewegung („gang“) Tempo ohne Gleiten aus held-klassen.json gang.<art> (held_klassen.py)
 	var g: Dictionary = info.get("gang", {}).get(String(m.get_meta("gang", "")), {})
 	if not g.is_empty():
@@ -1237,7 +1239,9 @@ static func bewaffne(m: Node3D, sk: Skeleton3D, aus: Dictionary) -> void:
 		if alt is Tragen: alt.free()
 	var art := Tragen.art_von(waffe)
 	var ap := Gebiet.finde(m, "AnimationPlayer") as AnimationPlayer
-	var gang := Tragen.gang_von(waffe, schild != "")
+	# die Fackel belegt die linke Hand wie ein Schild: den Speer führt dann die rechte allein (Bello 29.12., 12:17)
+	var fackel := neben is Dictionary and String(Beute.grundform(String(neben.get("base", ""))).get("art", "")) == "LIGHT"
+	var gang := Tragen.gang_von(waffe, schild != "" or fackel)
 	# 417a (Chef 02.11., 21:24 „was gut funktioniert … das Schild darf halt weder da schweben, noch darf, wenn es am Arm ist, der Arm
 	# durchschauen“; Votum 1a): Kaempfer wie Kleriker, Schild flach auf dem Ruecken (oben), Schwert in der Hand mit dem Einhandgang;
 	# der Schildgang des Pakets hielt den Schild vor dem Bauch und die Klinge quer vor dem Hals (Pruefer Vergleichsfilm 19:1x, E3, E8)
@@ -2302,6 +2306,7 @@ static func gleich_takten(an: Animation, sk: Skeleton3D, raum: Transform3D, r: V
 	for t in an.get_track_count():
 		var zeiten := PackedFloat64Array()
 		for k in an.track_get_key_count(t):
+			if k >= an.track_get_key_count(t): break   # unterwegs ist einer weggefallen (siehe unten, Fund 28.12.): den letzten gibt es nicht mehr
 			var x := an.track_get_key_time(t, k) / L * n
 			var i := clampi(int(x), 0, n - 1)
 			if geordnet: zeiten.append(lerpf(neu[i], neu[i + 1], x - i))

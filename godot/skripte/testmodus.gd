@@ -49,11 +49,29 @@ static func _schalter() -> Dictionary:
 		"gras_kit": GrasBausatz.an, "bodenleben": BodenLeben.ein, "bodenleben_ohne": BodenLeben.ohne, "lichtschaechte": KampfEffekte.an, "zoom": Kamera.test_kacheln, "schnell_herkunft": schnell_herkunft,
 		"eroeffnung": eroeffnung, "kampfort": kampfort, "probe_gegner": probe_gegner, "probe_stufe": probe_stufe, "probe_held": probe_held}
 
+## Was eine Prüflage (lage_schalter) an diesen Schaltern verstellt, gilt nur für sie: hier steht, wie sie davor von Hand standen. Gespeichert
+## wird immer das (_schalter); vorbei ist die Lage mit einem neuen oder geladenen Spiel (lage_vorbei), je Schalter mit dem Antippen (von_hand)
+static var vor_lage := {}
+
+static func _lage_stand() -> Dictionary:
+	return {"unsterblich": load("res://regeln/mars.gd").held_unsterblich, "schnell": Held.schnell > 1.0, "beachten_nicht": Herde.beachten_nicht}
+
+static func _lage_setze(d: Dictionary) -> void:
+	load("res://regeln/mars.gd").held_unsterblich = bool(d["unsterblich"])
+	Held.schnell = 3.0 if bool(d["schnell"]) else 1.0
+	Herde.beachten_nicht = bool(d["beachten_nicht"])
+
+static func lage_vorbei() -> void:
+	_lage_setze(_lage_stand().merged(vor_lage, true))
+	vor_lage.clear()
+
+static func von_hand(schalter: String) -> void: vor_lage.erase(schalter)
+
 static func schalter_speichern(auch_ohne_fenster := false) -> void:
 	if not an or (DisplayServer.get_name() == "headless" and not auch_ohne_fenster): return   # Tests schreiben nichts in test.cfg
 	var c := ConfigFile.new()
 	c.load(DATEI)
-	var d := _schalter()
+	var d := _schalter().merged(vor_lage, true)
 	for k in d: c.set_value("schalter", k, d[k])
 	c.save(DATEI)
 
@@ -280,6 +298,8 @@ static var probe_tasche := "zwei"
 static var probe_leben := "voll"
 static var probe_zeit := ""             # "" nach der Spieluhr
 static var probe_waffen_auf := false
+static var probe_zweite := "*"          # Grundform der zweiten Waffe, "" keine, "*" wie die Herkunft
+static var probe_zweite_auf := false
 # 1020.2 C: einmal je Probekampf erzwungen (Mars.test_gegnerzug, Mars.test_ausweichen; spiel.gd kampf_im_wald setzt sie bei jedem Start)
 const PROBE_ZUEGE := ["", "pounce", "heavy", "reihe", "flucht"]
 static var probe_zug := ""
@@ -333,6 +353,7 @@ static func probe_ausstatten(h: BrsHeld) -> void:
 			var g: Dictionary = neu.call(probe_neben)
 			if Beute.ist_waffe(Beute.grundform(probe_neben)): h.anlegen_nebenhand(g)
 			else: h.anlegen(g)
+	if probe_zweite != "*": h.zweite = neu.call(probe_zweite) if probe_zweite != "" else null
 	if probe_ruestung != "*":
 		h.ablegen("CHEST")
 		if probe_ruestung != "": h.anlegen(neu.call(probe_ruestung))
@@ -342,11 +363,15 @@ static func probe_ausstatten(h: BrsHeld) -> void:
 static func brustruestungen() -> Array:
 	return Beute.grundformen().filter(func(id): var b := Beute.grundform(String(id)); return String(b["art"]) == "ARMOR" and String(b["slot"]) == "CHEST")
 
-static func probe_waffen() -> Array:
-	var alle: Array = ["*", ""]
-	for id in Beute.grundformen():
-		if Beute.ist_waffe(Beute.grundform(id)): alle.append(id)
+## alle Waffen der Listen im Reiter: die der zufälligen Beute, dazu Wurfwaffen (stehen nicht in Beute.grundformen, tests/wurfmesser.gd)
+static func alle_waffen() -> Array:
+	var alle: Array = Beute.grundformen().filter(func(id): return Beute.ist_waffe(Beute.grundform(String(id))))
+	for id: String in Katalog.lade():
+		var form: Variant = Katalog.eintrag(id).get("form")
+		if form is Dictionary and form.has("wuerfe") and not alle.has(id): alle.append(id)
 	return alle
+
+static func probe_waffen() -> Array: return ["*", ""] + alle_waffen()
 
 static func weiter(liste: Array, jetzt):
 	return liste[(liste.find(jetzt) + 1) % liste.size()]
@@ -388,20 +413,24 @@ static func waffe(hw: BrsHeld, z: Zustand, base: String, neben := false) -> void
 	var weg: Array = hw.anlegen_nebenhand(g) if neben and Beute.ist_waffe(Beute.grundform(base)) else hw.anlegen(g)
 	for x in weg: z.beutel.append(x)
 
-## 1480: Satz, wenn Unsterblich oder Schnell an ist (verfälscht Kampf bzw. Gehen beim Prüfen), sonst ""
+## 1480: Satz, wenn Unsterblich oder Schnell an ist (verfälscht Kampf bzw. Gehen beim Prüfen) oder die Monster ihn nicht beachten, sonst "";
+## im Reiter und auf der Karte (steuerung.gd)
 static func verfaelscht(de: bool) -> String:
 	var Mars = load("res://regeln/mars.gd")
 	var an := []
 	if Mars.held_unsterblich: an.append("Unsterblich" if de else "Immortal")
 	if Held.schnell > 1.0: an.append("Schnell" if de else "Fast")
-	if an.is_empty(): return ""
-	return ("%s an: verfälscht Prüfpunkte" if de else "%s on: skews checks") % (" + ".join(PackedStringArray(an)))
+	var teile := []
+	if not an.is_empty(): teile.append(" + ".join(PackedStringArray(an)) + (" an" if de else " on"))
+	if Herde.beachten_nicht: teile.append("Monster beachten nicht" if de else "Monsters ignore")
+	if teile.is_empty(): return ""
+	return ", ".join(PackedStringArray(teile)) + (": verfälscht Prüfpunkte" if de else ": skews checks")
 
-## 1480: „Lage herstellen“ schaltet Unsterblich und Schnell aus, außer die Lage verlangt sie (unsterblich, schnell)
+## 1480, 542: „Lage herstellen“ schaltet Unsterblich, Schnell und „Monster beachten nicht“ aus, außer die Lage verlangt sie (unsterblich,
+## schnell, ruhig); nur für diese Lage, gespeichert bleibt, was von Hand gesetzt ist (vor_lage)
 static func lage_schalter(l: Dictionary) -> void:
-	var Mars = load("res://regeln/mars.gd")
-	Mars.held_unsterblich = l.has("unsterblich")
-	Held.schnell = 3.0 if l.has("schnell") else 1.0
+	vor_lage.merge(_lage_stand())     # eine zweite Lage überschreibt den Stand von Hand nicht
+	_lage_setze({"unsterblich": l.has("unsterblich"), "schnell": l.has("schnell"), "beachten_nicht": l.has("ruhig")})
 	schalter_speichern()
 
 # 425 (Pruefer 01.11.: „Sehr Selten“): nur der erste Buchstabe gross, String.capitalize schreibt jedes Wort gross
@@ -505,16 +534,14 @@ static func reiter(m: Menue) -> void:
 			func(): waffe(hw, z, NEBENHAND[(maxi(NEBENHAND.find(nb), 0) + 1) % NEBENHAND.size()] if NEBENHAND.has(nb) else "", true), "SHIELD")])
 	var Mars = load("res://regeln/mars.gd")
 	m.zeichenreihe([zk.call(t.call("Unsterblich", "Immortal"), an_aus.call(Mars.held_unsterblich), t.call("Im Kampf fällt der Held nie unter 1 Leben; zum Durchspielen.",
-			"In a fight the hero never drops below 1 hit point; for playing through."), func(): Mars.held_unsterblich = not Mars.held_unsterblich, "", "∞", Mars.held_unsterblich),
+			"In a fight the hero never drops below 1 hit point; for playing through."), func(): Mars.held_unsterblich = not Mars.held_unsterblich; von_hand("unsterblich"), "", "∞", Mars.held_unsterblich),
 		zk.call(t.call("Schnell", "Fast"), an_aus.call(Held.schnell > 1.0), t.call("Gehen und Laufen dreimal so schnell, damit der Weg durch Kapitel 1 flott geht.",
-			"Walking and running three times as fast, to cross chapter 1 quickly."), func(): Held.schnell = 1.0 if Held.schnell > 1.0 else 3.0, "RUN", "", Held.schnell > 1.0)])
+			"Walking and running three times as fast, to cross chapter 1 quickly."), func(): Held.schnell = 1.0 if Held.schnell > 1.0 else 3.0; von_hand("schnell"), "RUN", "", Held.schnell > 1.0)])
 	# 470a B: die Seite „Neues Spiel“ nach BRS 1.1 bis 2.3 nur hier; 834: „Abenteuer beginnen“ beginnt ein neues Spiel mit diesem Helden, „Zurück“ fuehrt in die Welt zurueck
 	m.zeichenreihe([zk.call(t.call("Erschaffung BRS", "Creation BRS"), null, t.call("Neue Seite „Neues Spiel“ nach BRS 1.1. „Abenteuer beginnen“ speichert dieses Spiel und beginnt ein neues mit dem Helden nach BRS (Fertigkeiten, Übung); gekämpft wird bis 2.3 wie bisher.",
 		"New “New game” page after BRS 1.1. “Begin adventure” saves this game and starts a new one with the BRS hero (skills, practice); combat stays as before until 2.3."), func(): m.test.emit("erschaffung_brs", []), "RULES")])
 	if waffen_auf:
-		var alle: Array = [""]
-		for id in Beute.grundformen():
-			if Beute.ist_waffe(Beute.grundform(id)): alle.append(id)
+		var alle: Array = [""] + alle_waffen()
 		for i in range(0, alle.size(), 2):
 			var paar := []
 			for w in alle.slice(i, i + 2):
@@ -540,6 +567,7 @@ static func reiter(m: Menue) -> void:
 			"Monsters ignore me: they go about as ever but never hunt or attack, no ambush in tall grass either. Walk into one to fight."),
 		func():
 			Herde.beachten_nicht = not Herde.beachten_nicht
+			von_hand("beachten_nicht")
 			m.meldung(t.call("Monster laufen und stehen wie sonst, greifen aber nicht an. Wer selbst hineinläuft, kämpft.", "Monsters go about as ever but never attack. Walk into one to fight.")
 				if Herde.beachten_nicht else t.call("Monster jagen dich wieder.", "Monsters hunt you again.")), "HAND", "", Herde.beachten_nicht)]
 	if ResourceLoader.exists("res://skripte/nebel.gd"):
@@ -712,20 +740,26 @@ static func probekampf(m: Menue, t: Callable, zk: Callable, reihe: Callable, fs:
 			zk.call(t.call("Leben", "Life"), String(leben[probe_leben]), t.call("Leben des Testhelden zu Beginn: voll, halb oder knapp.", "The test hero's life at the start: full, half or low."),
 				func(): probe_leben = String(weiter(leben.keys(), probe_leben)), "HEAL")])
 		m.zeichenreihe([zk.call(t.call("Waffe", "Weapon"), waffe_name.call(probe_waffe), t.call("Öffnet die Liste aller Waffen, auch Bogen und Zweihänder.", "Opens the list of all weapons, bows and two-handers too."),
-				func(): probe_waffen_auf = not probe_waffen_auf, "SWORD", "", probe_waffen_auf or probe_waffe != "*"),
+				func(): probe_waffen_auf = not probe_waffen_auf; probe_zweite_auf = false, "SWORD", "", probe_waffen_auf or probe_waffe != "*"),
+			zk.call(t.call("Zweitwaffe", "Second weapon"), waffe_name.call(probe_zweite), t.call("Öffnet dieselbe Liste für die Waffe, die der Testheld im Kampf ziehen kann.", "Opens the same list for the weapon the test hero can draw in the fight."),
+				func(): probe_zweite_auf = not probe_zweite_auf; probe_waffen_auf = false, "SWORD", "", probe_zweite_auf or probe_zweite != "*"),
 			zk.call(t.call("Andere Hand", "Other hand"), neben_name, t.call("Andere Hand: wie die Herkunft, leer, Schild, Rundschild, Dolch. Bei zweihändiger Waffe bleibt sie leer.",
 				"Other hand: by origin, empty, shield, round shield, dagger. Stays empty with a two-handed weapon."), func(): probe_neben = String(weiter(["*"] + NEBENHAND, probe_neben)), "SHIELD"),
 			zk.call(t.call("Tasche", "Bag"), String(taschen[probe_tasche]), t.call("Was der Testheld im Kampf trinken oder werfen kann: 2 Heiltränke, nichts, oder Tränke und Brandflaschen.",
 				"What the test hero can drink or throw: 2 healing potions, nothing, or potions and firebottles."), func(): probe_tasche = String(weiter(taschen.keys(), probe_tasche)), "SUPPLY"),
 			zk.call(t.call("Tageszeit", "Time of day"), String(zeiten[probe_zeit]), t.call("Licht im Kampfort: nach der Spieluhr, Tag, Abend oder Nacht.", "Light at the battle place: by the game clock, day, evening or night."),
 				func(): probe_zeit = String(weiter(PROBE_ZEITEN, probe_zeit)), "CLOCK")])
-		if probe_waffen_auf:
+		if probe_waffen_auf or probe_zweite_auf:
+			var zweite_liste := probe_zweite_auf
 			var alle := probe_waffen()
 			for i in range(0, alle.size(), 2):
 				var paar := []
 				for w in alle.slice(i, i + 2):
 					var zwei: bool = w != "*" and w != "" and bool(Beute.grundform(w)["zweihaendig"])
-					paar.append([waffe_name.call(w) + (" ²" if zwei else ""), func(): probe_waffe = String(w); probe_waffen_auf = false; m.baue()])
+					paar.append([waffe_name.call(w) + (" ²" if zwei else ""), func():
+						if zweite_liste: probe_zweite = String(w)
+						else: probe_waffe = String(w)
+						probe_waffen_auf = false; probe_zweite_auf = false; m.baue()])
 				reihe.call(paar)
 	# (4) für beide: Kampfort, Eröffnung, Gegnerzug, Ausweichen, Tempo
 	var eroeffnungen := {"NORMAL": t.call("Normal", "Normal"), "AMBUSHED": t.call("Gegner zuerst", "Foe first"), "HERO_FIRST": t.call("Held zuerst", "Hero first")}
@@ -756,7 +790,7 @@ const LAGE_TASCHEN := ["zwei", "keine", "voll"]
 const LAGE_LEBEN := ["voll", "halb", "knapp"]
 const LAGE_EROEFFNUNGEN := ["NORMAL", "AMBUSHED", "HERO_FIRST"]
 const LAGE_SCHLUESSEL := ["station", "ort", "uhr", "merker", "stufe", "vorraete", "einmaliges", "probe", "held", "herkunft", "volk", "pstufe",
-	"waffe", "neben", "ruestung", "soeldner", "tasche", "leben", "zeit", "zug", "ausweichen", "eroeffnung", "kampfort", "ruhig",   # 542: ruhig = Monster beachten nicht
+	"waffe", "zweite", "neben", "ruestung", "soeldner", "tasche", "leben", "zeit", "zug", "ausweichen", "eroeffnung", "kampfort", "ruhig",   # 542: ruhig = Monster beachten nicht
 	"auftrag", "unerkundet",   # 785.8 (Fund t286.6): auftrag=<id> angenommen, nicht erledigt; unerkundet=<karte> ohne Erkundetes
 	"unsterblich", "schnell", "kerben", "zustand"]   # 1480: Lage verlangt den Schalter; ohne den Schlüssel schaltet „Lage herstellen“ ihn aus
 # 3.5 (Testbuild 308): zustand=<Punkte 0–100> setzt alles Angelegte, das abnutzt, auf diese Zustandspunkte
@@ -807,6 +841,7 @@ static func lage_fehler(l: Dictionary) -> Array:
 	in_.call("herkunft", BrsHeld.herkuenfte())
 	in_.call("volk", BrsHeld.voelker())
 	in_.call("waffe", probe_waffen())
+	in_.call("zweite", probe_waffen())
 	in_.call("neben", ["*"] + NEBENHAND)
 	in_.call("ruestung", ["*", ""] + brustruestungen())
 	in_.call("soeldner", ["*", ""] + BrsHeld.herkuenfte())
@@ -827,6 +862,7 @@ static func lage_probe(l: Dictionary) -> Array:
 	if l.has("volk"): probe_volk = String(l["volk"])
 	if l.has("pstufe"): probe_stufe = int(l["pstufe"])
 	probe_waffe = String(l.get("waffe", "*"))
+	probe_zweite = String(l.get("zweite", "*"))
 	probe_neben = String(l.get("neben", "*"))
 	probe_ruestung = String(l.get("ruestung", "*"))
 	probe_soeldner = String(l.get("soeldner", ""))

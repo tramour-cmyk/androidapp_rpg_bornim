@@ -17,6 +17,7 @@ var halme: ShaderMaterial
 var korn_mat: ShaderMaterial
 var halm_mmi: MultiMeshInstance3D       # 804: unser Gras, aus, solange das Gras des Kits steht (GrasBausatz)
 var kit_gras: Array[MultiMeshInstance3D] = []
+var schein_mat: Array[ShaderMaterial] = []   # Gras des Kits und Bretter mit Bodenschein (kit_schein, steg_schein)
 var kit_stellen: Array[Vector3] = []
 var kit_art := PackedByteArray()
 var kit_nur_blumen := false           # 1205b: nur die Blumen des Kits (Grafik Niedrig), unser Gras bleibt
@@ -31,6 +32,7 @@ func gras_neu() -> void:
 	if (GrasBausatz.aktiv() or GrasBausatz.nur_blumen()) and kit_gras.is_empty() and not kit_stellen.is_empty():
 		kit_nur_blumen = not GrasBausatz.aktiv()   # 1205b A: Grafik Niedrig, Blumen des Kits zu unserem Gras
 		kit_gras = GrasBausatz.baue(self, kit_stellen, kit_art, karte.id == "village", kit_nur_blumen)   # 1205: Blumen im Dorf kleiner
+		kit_schein()
 	for m in kit_gras: m.visible = GrasBausatz.an
 	if halm_mmi: halm_mmi.visible = kit_gras.is_empty() or not GrasBausatz.an or kit_nur_blumen
 	# 1205 (Chef 13.11., 18:48: „Blütenfelder, weil die dann nicht so komisch ausschauen wie unsere … geklecksten Blümchen“): steht das
@@ -155,7 +157,7 @@ func insel_dazu(i: Vector4) -> void:
 
 func inseln_setzen(inseln: PackedVector4Array) -> void:
 	insel_liste = inseln
-	for m in [boden, halme, wasser, korn_mat]:
+	for m in [boden, halme, wasser, korn_mat] + schein_mat:
 		if m:
 			m.set_shader_parameter("inseln", inseln)
 			m.set_shader_parameter("inseln_n", inseln.size())
@@ -490,7 +492,9 @@ static func male(n: Node, g: Gebiet = null, mark := 0, aus: Array = []) -> void:
 				if g and g.info.get("hoehle", false) and (nm.contains("Wand_") or nm.begins_with("Grund_")):
 					fels(m, "grund" if nm.begins_with("Grund_") else "wand")
 					# Boden wirft keinen Schatten (alle Lichter stehen darueber): spart die Schattendurchgaenge der Lichter fuer sein Relief
-					if nm.begins_with("Grund_"): mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					if nm.begins_with("Grund_"):
+						mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+						g.ausgang_schein(m)
 				aus.append(m)
 				var tex: Texture2D = null
 				if src is BaseMaterial3D: tex = (src as BaseMaterial3D).albedo_texture
@@ -532,6 +536,17 @@ static func male(n: Node, g: Gebiet = null, mark := 0, aus: Array = []) -> void:
 			g.himmel.append(sm)
 	for c in n.get_children(): male(c, g, mark, aus)
 
+## Höhlenausgang: der Steinboden wird mittags zum Ausgang hin heller (toon.gdshader ausgang, Zahlen aus hoehle.json über cave-info.json)
+func ausgang_schein(m: ShaderMaterial) -> void:
+	var a: Dictionary = info.get("ausgang_schein", {})
+	if a.is_empty(): return
+	var ts: float = info["kachel_m"]
+	m.set_shader_parameter("ausgang", Vector3(a["ausgang"][0], a["ausgang"][1], a["ausgang"][2]))
+	m.set_shader_parameter("ausgang_lauf", Vector3(float(a["ab"]) * ts, float(a["voll"]) * ts, a["seite"]))
+	m.set_shader_parameter("ausgang_farbe", Vector3(a["farbe"][0], a["farbe"][1], a["farbe"][2]))
+	ausgang_boden.append(m)
+
+var ausgang_boden: Array[ShaderMaterial] = []
 var nacht_jetzt := 0.0
 func nacht(k: float) -> void:
 	nacht_jetzt = k
@@ -542,6 +557,7 @@ func nacht(k: float) -> void:
 	for o in lampen: o.light_energy = float(o.get_meta("kraft_nacht")) * k
 	for s in fenster_lichter: s.light_energy = float(s.get_meta("kraft_nacht")) * k
 	for m in glut: m.set_shader_parameter("glow", 1.0 if info.get("hoehle", false) else 0.35 + 0.65 * k)   # 492: in der Hoehle ist immer Nacht
+	for m in ausgang_boden: m.set_shader_parameter("ausgang_hell", float(info["ausgang_schein"]["hell"]) * (1.0 - k))
 	for m in himmel:   # 492: tags hell, nachts Mond (alt SKYLIGHT, CAVE_EXIT: When.SUN / When.MOON)
 		var hell := lerpf(1.0, 0.18, k)
 		if m.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED: m.albedo_color = Color(hell, hell, hell * lerpf(1.0, 1.4, k))
@@ -554,6 +570,7 @@ func nacht(k: float) -> void:
 	if boden: boden.set_shader_parameter("night", k)
 	if halme: halme.set_shader_parameter("night", k)
 	if korn_mat: korn_mat.set_shader_parameter("night", k)
+	for m in schein_mat: m.set_shader_parameter("night", k)
 	for f in falter: (f["n"] as Node3D).visible = k < 0.5
 	if gluehwuermchen: gluehwuermchen.nacht = k
 	if teich: teich.nacht_k = k
@@ -596,7 +613,14 @@ static func kette(m: ShaderMaterial, sh: Array) -> ShaderMaterial:
 		vor = d
 	return vor
 
+# 1720 (Chef 03.12., 06:13: „Lösung 3 m bleibt“): Zahlen und Karten in daten/vordergrund.json; leer, wo der Vordergrund stehen bleibt
+static var _vorn_daten := {}
+static func vordergrund(id: String) -> Dictionary:
+	if _vorn_daten.is_empty(): _vorn_daten = JSON.parse_string(FileAccess.get_file_as_string("res://daten/vordergrund.json"))
+	return _vorn_daten if id in _vorn_daten["karten"] else {}
+
 func durchsicht(m: ShaderMaterial, mark := 0) -> void:
+	var v := vordergrund(karte.id)
 	var sh := durch_shaders(mark, "cull_back")
 	m.shader = sh[0]
 	kette(m, sh)
@@ -604,8 +628,30 @@ func durchsicht(m: ShaderMaterial, mark := 0) -> void:
 	while x:
 		x.set_shader_parameter("cut_on", 1.0)
 		if String(karte.daten.get("art", "")) == "FOREST": x.set_shader_parameter("cut_weit", 1.3)   # 491 (353a): Held ganz zu sehen
+		if not v.is_empty():
+			x.set_shader_parameter("vorn", Vector2(v["umkreis"], v["weich"]))
+			x.set_shader_parameter("vorn_ab", Vector2(v["ab"][0], v["ab"][1]))
+			x.set_shader_parameter("vorn_krone", v["krone"])
 		laub.append(x)
 		x = x.next_pass as ShaderMaterial
+
+# 1720: der Übergang zwischen Baum und frei ist beim Gehen und Drehen weich; steht der Held, wird er in „ruhe“ Sekunden scharf, damit
+# kein Baum halb durchsichtig stehen bleibt (toon.gdshader vorn_scharf)
+var vorn_scharf := 0.0
+var _vorn_lage := []
+func vorn_ruhe(held_pos: Vector3, zur: Vector3, dt: float) -> void:
+	var v := vordergrund(karte.id)
+	if v.is_empty(): return
+	var steht: bool = not _vorn_lage.is_empty() and held_pos.is_equal_approx(_vorn_lage[0]) and zur.is_equal_approx(_vorn_lage[1])
+	_vorn_lage = [held_pos, zur]
+	var alt := vorn_scharf
+	vorn_scharf = clampf(vorn_scharf + (-dt if steht else dt) / float(v["ruhe"]), float(v["scharf"]), 1.0)
+	# auch die deckenden Zwillinge: der Baum weicht in jeder Zelle, ohne sie auf die Durchsicht mit ihren drei Durchgängen umzustellen.
+	# Der freie Boden gilt um den Helden, nicht um den Gesprächspartner
+	for m in zwilling.values(): m.set_shader_parameter("cut_pos", held_pos + Vector3(0, 0.9, 0))
+	if vorn_scharf == alt: return
+	for m in laub: m.set_shader_parameter("vorn_scharf", vorn_scharf)
+	for m in zwilling.values(): m.set_shader_parameter("vorn_scharf", vorn_scharf)
 
 # Cäsar 10.12. (Chef 10.12., 11:03: Knopf zum Sprechen da, Morwen nicht zu sehen; Kamera gedreht, Laub oder Huette davor): die Person
 # in Sprechweite (spiel.gd person_nah) bekommt dieselbe Durchsicht wie der Held, Laub und Haus als Ganzes
@@ -616,6 +662,8 @@ func nah(_an: bool, held_pos: Vector3, wer: Node3D = null) -> void:
 		m.set_shader_parameter("cut_pos", held_pos + Vector3(0, 0.9, 0))
 		m.set_shader_parameter("cut2_on", 1.0 if wer else 0.0)
 		if wer: m.set_shader_parameter("cut_pos2", wer.global_position + Vector3(0, 0.9, 0))
+	var cam := kamera if kamera else get_viewport().get_camera_3d()
+	if cam: vorn_ruhe(held_pos, cam.global_basis.z, get_process_delta_time())
 	zellen_nah(held_pos, wer.global_position if wer else held_pos)
 
 # 1484a: Name ohne Zelle („Dorf_Netz_Z3_-2“ -> „Dorf_Netz“), sonst leer
@@ -836,9 +884,62 @@ func baue_lampen() -> void:
 	for m in [boden, halme, wasser]:
 		if m:
 			m.set_shader_parameter("insel_kraft", float(nachtlicht()["insel_kraft"]))
+			if m != wasser: insel_hell(m)
 			m.set_shader_parameter("inseln", inseln)
 			m.set_shader_parameter("inseln_n", inseln.size())
 	insel_liste = inseln
+	steg_schein()
+
+## Bodenschein am Handy (Renderer mobile, shader/bodenschein.gdshaderinc): nur die Orte, die in nachtlicht.json „insel_handy“ stehen
+func insel_handy() -> Array:
+	return [] if RenderingServer.get_current_rendering_method() == "gl_compatibility" else nachtlicht()["insel_handy"].get(karte.id, [])
+
+func insel_hell(m: ShaderMaterial) -> void:
+	var a := insel_handy()
+	if a.is_empty(): return
+	m.set_shader_parameter("insel_hell", Vector3(a[0], a[1], a[2]))
+	var u: Array = nachtlicht()["insel_ufer"]
+	m.set_shader_parameter("insel_ufer", Vector2(u[0], u[1]))
+	m.set_shader_parameter("insel_kraft", float(nachtlicht()["insel_kraft"]))   # Halme sonst mit der Vorgabe 0,6 dunkler als der Boden
+
+func kit_schein() -> void:
+	if insel_handy().is_empty(): return
+	for g in kit_gras:
+		var m := g.material_override as ShaderMaterial
+		if schein_mat.has(m): continue
+		m.shader = GrasBausatz.mit_schein(m.shader)
+		schein_dazu(m)
+
+func schein_dazu(m: ShaderMaterial) -> void:
+	m.set_shader_parameter("inseln", insel_liste)
+	m.set_shader_parameter("inseln_n", insel_liste.size())
+	m.set_shader_parameter("night", boden.get_shader_parameter("night") if boden else null)
+	insel_hell(m)
+	schein_mat.append(m)
+
+## Die Brücke ist ein eigenes Netz: ihre Bretter blieben unter der Laterne dunkel, der Boden daneben hell (nachtlicht.json „insel_stoffe“)
+static var _steg: Shader
+func steg_schein() -> void:
+	if insel_handy().is_empty(): return
+	var stoffe: Dictionary = nachtlicht()["insel_stoffe"].get(karte.id, {})
+	for zs: String in zell_mat:
+		var hoch = stoffe.get(zs.get_slice("|", 1))
+		var m := zell_mat[zs] as ShaderMaterial
+		if hoch == null or m == null or m.shader != toon: continue
+		if _steg == null:
+			_steg = Shader.new()
+			_steg.code = toon.code.replace("void fragment() {", """#define ECKFARBE_DA
+#include "res://shader/bodenschein.gdshaderinc"
+uniform float insel_hoch = 0.0;
+void fragment() {""").replace("	EMISSION = eckfarbe(glow_col * glow);\n", """	EMISSION = eckfarbe(glow_col * glow);
+	if (night > 0.0 && wpos.y < insel_hoch && (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y > 0.8) {
+		float insel_k = insel_naehe(wpos.xz);
+		EMISSION += bodenschein(ALBEDO, insel_k, wpos.y) * insel_anteil(insel_k) / max(insel_hell.x, 0.001);
+	}
+""")
+		m.shader = _steg
+		m.set_shader_parameter("insel_hoch", float(hoch))
+		schein_dazu(m)
 
 ## Nachtlicht (Chef 15.12., 21:50 „102“): Zahlen aus daten/nachtlicht.json
 static var _nachtlicht := {}
@@ -1037,6 +1138,7 @@ func halm_netz(xf: Array[Transform3D], cu: Array[Color], tex: String, korn: floa
 	m.set_shader_parameter("rand_karte", rand_karte())   # 1022: Halme hinter dem Rand ins Dunkel wie der Boden
 	m.set_shader_parameter("inseln", insel_liste)
 	m.set_shader_parameter("inseln_n", insel_liste.size())
+	insel_hell(m)
 	mmi.material_override = m
 	mmi.layers = BODEN_SCHICHT   # Licht der Laternen wie der Boden aus den Inseln
 	add_child(mmi)

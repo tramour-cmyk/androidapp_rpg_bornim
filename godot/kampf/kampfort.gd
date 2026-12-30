@@ -15,6 +15,7 @@ const Ui = preload("res://kampf/kampf_ui.gd")
 const Figur = preload("res://kampf/figur.gd")
 const Wucht = preload("res://regeln/trefferwucht.gd")
 const Zauber = preload("res://kampf/zauber.gd")
+const WurfmesserFx = preload("res://kampf/wurfmesser_fx.gd")
 const NetzFx = preload("res://kampf/netz_fx.gd")
 const Signatur = preload("res://kampf/signatur.gd")
 
@@ -821,8 +822,9 @@ func _toon_all(n: Node) -> void:
 				m.set_shader_parameter("tex", _plain(Color.WHITE))
 			if rn.begins_with("laub"):
 				m.set_shader_parameter("sway", 1.0)
-			if ort == "hoehle" and FELS_STOFF.has(rn):     # vor Hoehlenlicht, das die Tönung darauflegt
-				Gebiet.fels(m, FELS_STOFF[rn])
+			var fels_stoff: Dictionary = FELS_STOFF_LAGER if platz == "lager" else FELS_STOFF
+			if ort == "hoehle" and fels_stoff.has(rn):     # vor Hoehlenlicht, das die Tönung darauflegt
+				Gebiet.fels(m, fels_stoff[rn])
 				m.set_shader_parameter("fels_versatz", Gebiet._fels_daten["kampf_versatz"][platz])     # Risse je Ort woanders
 			mi.set_surface_override_material(i, m)
 	for c in n.get_children():
@@ -830,8 +832,9 @@ func _toon_all(n: Node) -> void:
 
 
 ## Fels im Höhlenkampf (Probe 28.12., Abnahme des Chefs offen): Bilder des Felspakets wie auf der Karte, eigene Rechnung kampf/fels.gdshaderinc;
-## Stoff → Teil in daten/hoehle_fels.json. Fehlt das Paket, bleibt das gemalte Bild
+## Stoff → Teil in daten/hoehle_fels.json (Lager getrennt, damit Halle/Stollen/Teich/Eingang unverändert bleiben). Fehlt das Paket, bleibt das gemalte Bild
 const FELS_STOFF := {"feldstein": "kampf_wand", "erde": "kampf_grund", "boden": "kampf_grund"}     # boden: neue Netze (Gemini)
+const FELS_STOFF_LAGER := {"feldstein": "kampf_lager_wand", "erde": "kampf_lager_grund", "boden": "kampf_lager_grund"}
 var _ohne_dunst: Shader = null
 ## 507 Lauf 287: Toon wie überall, aber ohne den Dunst der Höhle (der lag ab 24 m fast schwarz auf draußen)
 func _toon_ohne_dunst() -> Shader:
@@ -1712,9 +1715,9 @@ func _fahrt_ziel(kf: Dictionary, sc: Vector2, sz: Vector2, per: float, vs: Vecto
 
 func _fahrt_dreh_ziel(kf: Dictionary, akz_w: float) -> float:
 	if not bool(kf.get("dreh_an", false)):
-		return dreh_spieler if fokus.is_empty() else dreh_auto
+		return _dreh_klemmen(dreh_spieler if fokus.is_empty() else dreh_auto)
 	if bool(kf.get("dreh_nur_ohne_kulisse", true)) and _kulisse != null:
-		return dreh_spieler if fokus.is_empty() else dreh_auto
+		return _dreh_klemmen(dreh_spieler if fokus.is_empty() else dreh_auto)
 	var ziel := float(kf.get("dreh_grund_grad", 0.0)) + dreh_spieler
 	var ids: Array = _akzent_ids if akz_w > 0.0 and not _akzent_ids.is_empty() else fokus
 	if not ids.is_empty():
@@ -1729,10 +1732,21 @@ func _fahrt_dreh_ziel(kf: Dictionary, akz_w: float) -> float:
 				ziel = float(kf.get("dreh_hero_grad", 0.0)) + dreh_spieler
 	if akz_w > 0.0:
 		ziel += float(kf.get("akzent_dreh_plus_grad", 0.0)) * akz_w
+	var basis_ziel := ziel
 	if bool(kf.get("atmen_an", false)):
 		var t_atm: float = maxf(float(kf.get("atmen_zeit_s", 1.0)), 0.1)
 		ziel += sin(_fahrt_atmen_s * TAU / t_atm * 0.5) * float(kf.get("atmen_dreh_grad", 0.0))
-	return ziel
+	if not ids.is_empty():
+		var mit_hind: bool = ort != "hoehle"
+		if ids != _ausweich_ids:
+			_ausweich_ids = ids.duplicate()
+			_ausweich_winkel = NAN
+		if not is_nan(_ausweich_winkel):
+			return _dreh_klemmen(_ausweich_winkel)
+		if _blick_verdeckt(basis_ziel, ids, mit_hind):
+			_ausweich_winkel = _dreh_klemmen(_minimal_ausweichen(basis_ziel, ids, mit_hind))
+			return _ausweich_winkel
+	return _dreh_klemmen(ziel)
 
 
 ## die Linse des letzten Bilds ohne Nahlinse (nur wenn seitdem niemand sonst die Linse gesetzt hat, etwa _fit_camera)
@@ -1936,6 +1950,9 @@ func _fokus_kamera(dt: float) -> void:
 	# Kern-Rahmung draußen ließ, im Bild ist, wenn ihre Handlung beginnt
 	var kommt: bool = bool(kf_cfg.get("nah_an", false)) and not _fokus_einzel_ziel.is_empty()
 	var eigen: bool = not fahrt_an or (fokus.is_empty() and akz_w <= 0.0 and not kommt)
+	if eigen and fokus.is_empty() and akz_w <= 0.0:
+		_ausweich_ids = []
+		_ausweich_winkel = NAN
 	if not eigen or not fokus.is_empty():
 		_eigen_steht = false
 	var dreh_ziel := 0.0
@@ -1944,24 +1961,37 @@ func _fokus_kamera(dt: float) -> void:
 		if fahrt_an and not eigen:
 			var dreh_f := _fahrt_dreh_ziel(kf_cfg, akz_w)
 			dreh_ziel = dreh_f if not fokus.is_empty() else dreh_spieler + rad_to_deg(angle_difference(deg_to_rad(dreh_spieler), deg_to_rad(dreh_f))) * akz_w
+		dreh_ziel = _dreh_klemmen(dreh_ziel)
 	var td_base: float = float(kf_cfg.get("dreh_zeit_s", dr.get("zeit_s", 0.5))) if fahrt_an and not _eigen_steht else float(dr.get("zeit_s", 0.5))
 	var td := td_base * 0.5
 	var dreh_snap: float = float(kf_cfg.get("dreh_snap_grad", 0.2)) if fahrt_an else 0.2
+	var nutze_wisch: bool = eigen and fokus.is_empty() and _dreh_max() <= 0.0 and not is_nan(_dreh_wisch_ziel) and is_equal_approx(_dreh_wisch_wrap, dreh_spieler)
+	if not nutze_wisch:
+		_dreh_wisch_ziel = NAN
+		_dreh_wisch_wrap = NAN
 	if dt_s > 0.0:
-		var dz := dreh_jetzt + rad_to_deg(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel)))
-		if is_nan(_g_dreh) or fokus.is_empty() and is_equal_approx(dreh_jetzt, dreh_ziel) and eigen:
+		var dz := _dreh_wisch_ziel if nutze_wisch else (dreh_jetzt + rad_to_deg(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel))))
+		if is_nan(_g_dreh) or (fokus.is_empty() and is_equal_approx(dreh_jetzt, dreh_ziel) and eigen and not nutze_wisch):
 			_g_dreh = dreh_jetzt
 		var g := _feder(_g_dreh, dz, _vg_dreh, td, dt_s)
 		_g_dreh = g[0]
 		_vg_dreh = g[1]
 		var r := _feder(dreh_jetzt, _g_dreh, _v_dreh, td, dt_s)
 		dreh_jetzt = wrapf(r[0], -180.0, 180.0)
+		var shift: float = dreh_jetzt - float(r[0])
+		if shift != 0.0:
+			_g_dreh += shift
+			if nutze_wisch:
+				_dreh_wisch_ziel += shift
 		_v_dreh = r[1]
-		if eigen and absf(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel))) < deg_to_rad(dreh_snap):
+		var dreh_err_deg := absf(_dreh_wisch_ziel - dreh_jetzt) if nutze_wisch else rad_to_deg(absf(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel))))
+		if eigen and dreh_err_deg < dreh_snap:
 			dreh_jetzt = dreh_ziel
 			_v_dreh = 0.0
 			_g_dreh = dreh_ziel
 			_vg_dreh = 0.0
+			_dreh_wisch_ziel = NAN
+			_dreh_wisch_wrap = NAN
 	_drehen_anwenden()
 	var ziel: Array = _eigen_ziel(d, sc) if an else [1.0, sc]
 	weit_z = float(ziel[0])
@@ -2019,8 +2049,10 @@ func _fokus_kamera(dt: float) -> void:
 			_vg_z = 0.0
 			_vg_c = Vector2.ZERO
 	var stand := Vector4(fokus_z, fokus_c.x, fokus_c.y, dreh_jetzt)
+	var wisch_aktiv: bool = eigen and fokus.is_empty() and _dreh_max() <= 0.0 and not is_nan(_dreh_wisch_ziel) and is_equal_approx(_dreh_wisch_wrap, dreh_spieler)
+	var am_ziel_dreh: bool = (absf(_dreh_wisch_ziel - dreh_jetzt) < dreh_snap) if wisch_aktiv else (absf(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel))) < deg_to_rad(dreh_snap))
 	var am_ziel: bool = absf(fokus_z - float(ziel[0])) < snap_z * float(ziel[0]) and fokus_c.distance_to(ziel[1]) < per \
-		and absf(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel))) < deg_to_rad(dreh_snap)
+		and am_ziel_dreh
 	kamera_faehrt = _fokus_leer_rest > 0.0 or not stand.is_equal_approx(_stand_vor) or not am_ziel
 	if fahrt_an and an and not eigen and not verhuellt:
 		# bei den Angriffen atmet die Linse und erreicht ihr Ziel nie genau: „steht“ heißt dort, sie liegt innerhalb der Atemgrenzen
@@ -2117,6 +2149,8 @@ func _fokus_kamera(dt: float) -> void:
 var dreh_spieler := 0.0
 var dreh_auto := 0.0
 var dreh_jetzt := 0.0
+var _ausweich_ids: Array = []
+var _ausweich_winkel := NAN
 var spieler_z := 1.0
 var kamera_faehrt := false
 var _eigen_steht := false     # Fassung A: die Rückfahrt in den eigenen Zug ist zu Ende, der Zoom der Kern-Rahmung erreicht (bis zur nächsten Handlung)
@@ -2124,6 +2158,8 @@ var _stand_vor := Vector4.ZERO
 var _v_dreh := 0.0
 var _g_dreh := NAN
 var _vg_dreh := 0.0
+var _dreh_wisch_ziel := NAN
+var _dreh_wisch_wrap := NAN
 var _g_z := NAN
 var _g_c := Vector2.ZERO
 var _vg_z := 0.0
@@ -2141,6 +2177,8 @@ static func _feder(x: float, z: float, v: float, t: float, dt: float) -> Array:
 	var tmp := (v + om * ch) * dt
 	return [z + (ch + tmp) * e, (v - om * tmp) * e]
 var _kulisse_gedreht := false
+var _hoehlenlicht: Hoehlenlicht = null
+var _hoehlenlicht_forest: Node3D = null
 
 
 ## die Kamera um die Mitte der Arena gedreht (die Grundstellung aus _fit_camera ist ungedreht: Auge über (0, 0), Blick längs −z)
@@ -2150,6 +2188,16 @@ func _drehen_anwenden() -> void:
 	m.y = 0.0
 	var b := Basis(Vector3.UP, deg_to_rad(dreh_jetzt))
 	cam.transform = Transform3D(b, m + b * (t0.origin - m))
+	if ort == "hoehle" and forest != null:
+		if _hoehlenlicht_forest != forest or not is_instance_valid(_hoehlenlicht):
+			_hoehlenlicht_forest = forest
+			_hoehlenlicht = forest.get_node_or_null("Hoehlenlicht") as Hoehlenlicht
+		if _hoehlenlicht != null:
+			var k_pts: Array[Vector3] = []
+			for fig: Figur in figures.values():
+				if fig != null and fig.visible and fig.dead_at < 0:
+					k_pts.append(fig.global_position)
+			_hoehlenlicht.wand_schnitt(dreh_jetzt, cam.position, m, k_pts)
 	# die ferne Kulisse ist ein Bild für die ungedrehte Kamera: gedreht zeigt die Kamera die echten fernen Bäume
 	var gedreht := absf(dreh_jetzt) > 0.01
 	if gedreht != _kulisse_gedreht and _kulisse != null and not _kulisse_laeuft:
@@ -2173,30 +2221,83 @@ func _kamera_auf_ebene(w: float) -> Vector2:
 
 ## Teil 2 (b): der Winkel, aus dem die Figuren [ids] frei zu sehen sind (kampfblick.gd auf der Ebene), nahe beim Winkel des Spielers
 func _blick_waehlen(ids: Array) -> float:
+	var g := _dreh_max()
+	var basis_w := _dreh_klemmen(dreh_spieler)
 	var d: Dictionary = kamera_daten().get("dreh", {})
 	if mars == null or not mars._ebene_an():
-		return dreh_spieler
+		return basis_w
 	var e: Variant = mars._ebene()
 	var ziele: Array = []
 	var andere: Array = []
+	var punkte: Dictionary = mars.arena_punkte
 	for f: Variant in mars.fighters():
-		if not f.standing() or not mars.arena_punkte.has(f.id):
+		var p_v: Variant = punkte.get(f.id)
+		if p_v == null:
 			continue
-		var p: Vector2 = mars.arena_punkte[f.id]
+		var p: Vector2 = p_v
 		if ids.has(f.id):
 			ziele.append(p)
-		else:
+		elif f.standing():
 			andere.append([p, float(d.get("figur_radius_m", 0.45))])
 	if ziele.is_empty():
-		return dreh_spieler
+		return basis_w
 	var kand: Array = []
 	var mx: float = float(d.get("auto_max_grad", 60.0))
 	var st: float = maxf(float(d.get("auto_schritt_grad", 15.0)), 1.0)
 	var w := -mx
 	while w <= mx + 0.001:
-		kand.append(dreh_spieler + w)
+		var cand := dreh_spieler + w
+		if g <= 0.0 or absf(cand) <= g + 0.0001:
+			kand.append(cand)
 		w += st
-	return Kampfblick.waehle(kand, _kamera_auf_ebene, ziele, andere, e.hindernisse, float(d.get("hindernis_hoehe_m", 1.0)), dreh_spieler)
+	if kand.is_empty():
+		return basis_w
+	return _dreh_klemmen(Kampfblick.waehle(kand, _kamera_auf_ebene, ziele, andere, e.hindernisse, float(d.get("hindernis_hoehe_m", 1.0)), basis_w))
+
+
+func _minimal_ausweichen(basis_w: float, ids: Array, mit_hindernissen := true) -> float:
+	var g := _dreh_max()
+	var d: Dictionary = kamera_daten().get("dreh", {})
+	var mx: float = float(d.get("auto_max_grad", 45.0))
+	var st: float = maxf(float(d.get("ausweich_schritt_grad", 2.0)), 0.5)
+	var off := st
+	while off <= mx + 0.001:
+		for sgn: float in [1.0, -1.0]:
+			var cand := basis_w + sgn * off
+			if g > 0.0 and absf(cand) > g + 0.0001:
+				continue
+			if not _blick_verdeckt(cand, ids, mit_hindernissen):
+				return _dreh_klemmen(cand)
+		off += st
+	return _dreh_klemmen(basis_w)
+
+
+func _blick_verdeckt(w: float, ids: Array, mit_hindernissen := true) -> bool:
+	if mars == null or not mars._ebene_an() or ids.is_empty():
+		return false
+	var d: Dictionary = kamera_daten().get("dreh", {})
+	var e: Variant = mars._ebene()
+	var ziele: Array = []
+	var andere: Array = []
+	var punkte: Dictionary = mars.arena_punkte
+	for f: Variant in mars.fighters():
+		var p_v: Variant = punkte.get(f.id)
+		if p_v == null:
+			continue
+		var p: Vector2 = p_v
+		if ids.has(f.id):
+			ziele.append(p)
+		elif f.standing():
+			andere.append([p, float(d.get("figur_radius_m", 0.45))])
+	if ziele.is_empty():
+		return false
+	var c: Vector2 = _kamera_auf_ebene(w)
+	var h_min: float = float(d.get("hindernis_hoehe_m", 1.0))
+	var hind: Array = e.hindernisse if mit_hindernissen else []
+	for z: Vector2 in ziele:
+		if Kampfblick.verdeckt(c, z, andere, hind, h_min):
+			return true
+	return false
 
 
 ## Teil 2 (a): Bedienung im Zug des Spielers (kampf_ui.gd): drehen um [grad], kneifen mit [faktor] (> 1 = Finger auseinander = näher)
@@ -2204,8 +2305,36 @@ func spieler_dran() -> bool:
 	return not busy and not playing and beats.is_empty() and not verhuellt and not ring_open
 
 
+var _dreh_grenze_fuer := ""
+var _dreh_grenze := 0.0
+
+func _dreh_max() -> float:
+	if ort != "hoehle":
+		return 0.0
+	if _dreh_grenze_fuer != platz:
+		_dreh_grenze_fuer = platz
+		_dreh_grenze = float(Hoehlenlicht.daten().get("orte", {}).get(platz, {}).get("dreh_max_grad", 0.0))
+	return _dreh_grenze
+
+
+func _dreh_klemmen(w: float) -> float:
+	var g := _dreh_max()
+	return clampf(w, -g, g) if g > 0.0 else w
+
+
 func kamera_drehen(grad: float) -> void:
+	var g := _dreh_max()
+	if g > 0.0:
+		_dreh_wisch_ziel = NAN
+		_dreh_wisch_wrap = NAN
+		dreh_spieler = clampf(dreh_spieler + grad, -g, g)
+		return
+	var vorher := dreh_spieler
 	dreh_spieler = wrapf(dreh_spieler + grad, -180.0, 180.0)
+	if is_nan(_dreh_wisch_ziel) or not is_equal_approx(_dreh_wisch_wrap, vorher):
+		_dreh_wisch_ziel = dreh_jetzt + rad_to_deg(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(vorher)))
+	_dreh_wisch_ziel += grad
+	_dreh_wisch_wrap = dreh_spieler
 
 
 func kamera_kneifen(faktor: float) -> void:
@@ -2227,7 +2356,7 @@ func kamera_auf_marke() -> void:
 
 ## steht die Kamera still (kein Heranfahren, kein Drehen)? Für Tests und Filme, die erst dann tippen
 func kamera_ruht() -> bool:
-	return fokus.is_empty() and _fokus_leer_rest <= 0.0 and is_equal_approx(dreh_jetzt, dreh_spieler) and is_equal_approx(fokus_z, weit_z if bool(kamera_daten().get("an", true)) else 1.0)
+	return fokus.is_empty() and _fokus_leer_rest <= 0.0 and is_nan(_dreh_wisch_ziel) and is_equal_approx(dreh_jetzt, dreh_spieler) and is_equal_approx(fokus_z, weit_z if bool(kamera_daten().get("an", true)) else 1.0)
 
 
 ## Wo [q] (Welt) auf der Nahebene der Kamera liegt, in deren Maß (wie frustum_offset).
@@ -3000,10 +3129,11 @@ func _play_say(e: Dictionary) -> void:
 	# 348.7 (Rest aus 249, BattleFxLayer): Zauber und Pfeile fliegen sichtbar, auch daneben; der Treffer fällt, wenn sie ankommen
 	var fx = _fx_of(e, by, tg, across)
 	var pfeil_los := 0
+	var wm_einstich: Array = [Vector3.INF]
 	if fx != null:
 		fx_zahl[fx] = int(fx_zahl.get(fx, 0)) + 1
 		var los: float = maxf(0.0, float(figures[actor].netz_los_ms)) if fx == "WEB" else 0.0     # 494: das Netz fliegt mitten im Netzwurf los
-		if fx in Zauber.BOMBS:     # 935: die Flasche fliegt los, wenn der Arm über dem Kopf nach vorn geht
+		if fx in Zauber.BOMBS or fx == "THROWING_KNIFE":     # 935: die Flasche / das Wurfmesser fliegt los, wenn der Arm über dem Kopf nach vorn geht
 			los = maxf(0.0, float(figures[actor].wurf_los_ms))
 		elif fx != "WEB":     # 2199-Ü10 (1): Zauber erst nach der Wende der Partei (figur.gd strike, vordreh_ms)
 			los += float(figures[actor].vordreh_ms)
@@ -3013,6 +3143,8 @@ func _play_say(e: Dictionary) -> void:
 			los = float(figures[actor].zauber_los_ms)
 		ui.deckung_ziel = _deckung_welt(e)     # (7) Teil A: der Pfeil endet in der Deckung
 		ui.abwehr_ziel = _fern_abwehr(e, actor, target) if across else null     # Quakenbrück (10): am Schild oder an der Waffe, die abwehrt
+		var wm_deckung: Vector3 = ui.deckung_ziel
+		var wm_abwehr: Node3D = ui.abwehr_ziel
 		var step: float = 0.0
 		var arrives_ms: float = Zauber.arrives(fx)
 		if fx == "WEB" and OS.get_environment("FX_AUS") == "":
@@ -3021,6 +3153,8 @@ func _play_say(e: Dictionary) -> void:
 			arrives_ms = NetzFx.arrives_ms()
 		else:
 			step = ui.cast(fx, actor, target, _crit(e), _missed(e) or e.cue == "DUCKED", los)
+			if fx == "THROWING_KNIFE" and OS.get_environment("FX_AUS") == "":
+				_start_wurfmesser_fx(actor, target, e, step + los, wm_deckung, wm_abwehr, wm_einstich)
 		if figures[actor].zauber_los_ms >= 0:
 			var zd: Dictionary = Figur.zauber_cast_daten(fx)
 			if not zd.is_empty():
@@ -3084,7 +3218,7 @@ func _play_say(e: Dictionary) -> void:
 				var tt := {"art": "still", "anteil": float(was - e.hp[id]) / maxf(mx, 1), "kritisch": _crit(e)}
 				var taeter = figures.get(actor) if actor != null else null
 				if target == id and across and taeter != null:
-					tt.art = "sprung" if art == "sprung" else ("pfeil" if fx == "ARROW" else ("zauber" if fx != null else "nah"))
+					tt.art = "sprung" if art == "sprung" else ("pfeil" if fx in ["ARROW", "THROWING_KNIFE"] else ("zauber" if fx != null else "nah"))
 					if tt.art == "nah" and e.get("wucht") in ["schwer", "schild"]:     # 1333: Wuchtschlag, Zweihänder, Schildstoß (mars.gd wucht)
 						tt.art = String(e.wucht)
 					tt.von = to_global(taeter.angriff_von) if taeter.angriff_von != Vector3.INF else taeter.global_position
@@ -3148,7 +3282,7 @@ func _play_say(e: Dictionary) -> void:
 			# 438 (Prüfer Film r2: Klinge durch Wolf 2 ohne Treffer): wer ausweicht, ist schon weg, wenn der Hieb ankommt
 			var af_d: Variant = figures.get(actor) if actor != null else null
 			var von_d: Vector3 = (to_global(af_d.angriff_von) if af_d.angriff_von != Vector3.INF else af_d.global_position) if af_d != null else Vector3.INF
-			figures[id].dodge(maxi(0, lands - AUSWEICH_VOR_MS) if lunge_ms > 0 and fx == null else lands, "", von_d)
+			figures[id].dodge(maxi(0, lands - AUSWEICH_VOR_MS) if (lunge_ms > 0 and fx == null) or fx == "THROWING_KNIFE" else lands, "", von_d)
 			if figures.has(actor) and art == "nah":
 				figures[actor].waffe_stoppt("ausweichen", figures[id], lands)
 			if OS.get_environment("SCHAU_FEHL") != "":
@@ -3163,7 +3297,7 @@ func _play_say(e: Dictionary) -> void:
 				figures[id].ruckt_vom_biss(lands, figures[actor].global_position, figures[actor])
 			if art == "nah":
 				figures[actor].waffe_stoppt("ruestung", figures[id], lands)
-	_fx_szene2(e, actor, target, by, tg, across, lands, lunge_ms, fx, akt_kontakt)
+	_fx_szene2(e, actor, target, by, tg, across, lands, lunge_ms, fx, akt_kontakt, wm_einstich)
 	# 249 (wie im alten MARS, SkirmishScreen.kt): beim Aufschlag rückt ein kritischer oder tödlicher Schlag die Szene heran
 	# und ruckt sie in Schlagrichtung; ein Hieb, Biss oder Schuss, der trifft, lässt Blut spritzen, weg vom Schlagenden
 	if target != null and actor != null and e.damage > 0 and figures.has(target) and tg != null:
@@ -3200,7 +3334,10 @@ func _play_say(e: Dictionary) -> void:
 				var p0_: Vector2 = cam_p if not hit.is_empty() or rand_z >= 1.0 else rand_p
 				hit = {"by": actor, "on": target, "w": w, "t0": clock_ms, "z0": z0_, "p0": p0_}
 			if blutet:
-				ui.bleed(actor, target, w == Wucht.CRIT or (w == Wucht.KILL and crit), gore, tg.monster.id if tg.monster != null else "")
+				var blut_ort: Vector3 = Vector3.INF
+				if fx == "THROWING_KNIFE" and not wm_einstich.is_empty() and wm_einstich[0] != Vector3.INF:
+					blut_ort = wm_einstich[0]
+				ui.bleed(actor, target, w == Wucht.CRIT or (w == Wucht.KILL and crit), gore, tg.monster.id if tg.monster != null else "", blut_ort)
 		if akt_kontakt:
 			figures[actor].kontakt_rufen(treffer_fx_cb)
 		else:
@@ -3566,7 +3703,7 @@ const FX_SPUR_VOR_MS := 320     # die Klingenspur zeichnet so lange vor dem Aufs
 const FX_SPUR_NACH_MS := 90     # … und so lange danach
 const FX_LUFTZUG_MS := 450
 
-func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg: Variant, across: bool, lands: int, lunge_ms: int, fx: Variant, akt_kontakt := false) -> void:
+func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg: Variant, across: bool, lands: int, lunge_ms: int, fx: Variant, akt_kontakt := false, wm_einstich: Array = []) -> void:
 	if not TrefferFx.aktiv() or actor == null or target == null or not across or not figures.has(actor) or not figures.has(target):
 		return
 	var af: Variant = figures[actor]
@@ -3625,7 +3762,11 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 		var blut_name := TrefferFx.fuer_anlass("treffer")
 		var mal := [0]
 		var fx_cb: Callable = func(stelle := Vector3.INF) -> void:
-			var ort: Vector3 = to_local(stelle) if stelle != Vector3.INF else brust
+			var ort: Vector3 = brust
+			if stelle != Vector3.INF:
+				ort = to_local(stelle)
+			elif fx == "THROWING_KNIFE" and not wm_einstich.is_empty() and wm_einstich[0] != Vector3.INF:
+				ort = wm_einstich[0]
 			for n: String in namen:
 				if mal[0] == 0 or n == blut_name:
 					TrefferFx.zeige(n, self, ort, hoehe, richt)
@@ -3643,23 +3784,25 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 		if OS.get_environment("SCHAU_FEHL") != "":
 			print("RUESTUNG %s -> %s: ganz abgefangen" % [actor, target])
 	elif _missed(e) and _an_deckung(e):
-		if fx != "ARROW":     # (7) Teil A: der Pfeil steckt in der Deckung (kampf_ui.gd Pfeil); jeder andere Angriff schlägt dort Funken
+		if fx != "ARROW" and fx != "THROWING_KNIFE":     # (7) Teil A: der Pfeil / das Wurfmesser steckt in der Deckung; jeder andere Angriff schlägt dort Funken
 			var dp := _deckung_welt(e)
 			get_tree().create_timer(wann).timeout.connect(func() -> void: TrefferFx.zeige(TrefferFx.fuer_anlass("parade"), self, dp, 1.8, -richt))
 	elif _missed(e) and tf.blockt() and e.cue != "EVADED" and _fehl_art(actor) != "Ausweichen":
-		var schild := tf.model.find_child("Schild", true, false) as Node3D if tf.model != null else null
-		var at: Vector3 = to_local(schild.global_position) if schild != null and schild.visible else tf.position + Vector3.UP * hoehe * 0.55 - richt * ui._girth(tf)
-		at -= richt * 0.1     # vor dem Schild, auf der Seite des Angreifers
-		get_tree().create_timer(wann).timeout.connect(func() -> void: TrefferFx.zeige(TrefferFx.fuer_anlass("parade"), self, at, 1.8, -richt))
+		if fx != "THROWING_KNIFE":     # Wurfmesser zeigt eigene kleine matte Funken in wurfmesser_fx.gd (kein gelber Parade-Blitz)
+			var schild := tf.model.find_child("Schild", true, false) as Node3D if tf.model != null else null
+			var at: Vector3 = to_local(schild.global_position) if schild != null and schild.visible else tf.position + Vector3.UP * hoehe * 0.55 - richt * ui._girth(tf)
+			at -= richt * 0.1     # vor dem Schild, auf der Seite des Angreifers
+			get_tree().create_timer(wann).timeout.connect(func() -> void: TrefferFx.zeige(TrefferFx.fuer_anlass("parade"), self, at, 1.8, -richt))
 	elif _missed(e) and e.cue != "EVADED" and _pariert_art(actor, target) and not tf.parade_liste(Vector3.INF).is_empty():
-		# (10) Parade: Funken an der Waffe des Ziels (wie am Schild)
-		var wf := tf.model.find_child("Schild" if _fehl_art(actor) == "Schild" else "Waffe", true, false) as Node3D if tf.model != null else null
-		var at2: Vector3 = to_local(wf.global_position) if wf != null and wf.visible else tf.position + Vector3.UP * hoehe * 0.6 - richt * ui._girth(tf)
-		at2 -= richt * 0.1
-		var anlass := "parade" if _fehl_art(actor) == "Schild" else "parade_waffe"     # (10) 2b: Gegner mit Schild wie der Held mit Schild
-		get_tree().create_timer(wann).timeout.connect(func() -> void: TrefferFx.zeige(TrefferFx.fuer_anlass(anlass), self, at2, 1.8, -richt))
+		if fx != "THROWING_KNIFE":     # Wurfmesser zeigt eigene kleine matte Funken in wurfmesser_fx.gd (kein gelber Parade-Blitz)
+			# (10) Parade: Funken an der Waffe des Ziels (wie am Schild)
+			var wf := tf.model.find_child("Schild" if _fehl_art(actor) == "Schild" else "Waffe", true, false) as Node3D if tf.model != null else null
+			var at2: Vector3 = to_local(wf.global_position) if wf != null and wf.visible else tf.position + Vector3.UP * hoehe * 0.6 - richt * ui._girth(tf)
+			at2 -= richt * 0.1
+			var anlass := "parade" if _fehl_art(actor) == "Schild" else "parade_waffe"     # (10) 2b: Gegner mit Schild wie der Held mit Schild
+			get_tree().create_timer(wann).timeout.connect(func() -> void: TrefferFx.zeige(TrefferFx.fuer_anlass(anlass), self, at2, 1.8, -richt))
 	elif _missed(e):
-		var ab: int = maxi(0, lands - AUSWEICH_VOR_MS) if lunge_ms > 0 and fx == null else lands
+		var ab: int = maxi(0, lands - AUSWEICH_VOR_MS) if (lunge_ms > 0 and fx == null) or fx == "THROWING_KNIFE" else lands
 		var halter := Node3D.new()
 		halter.name = "Luftzug"
 		halter.position = Vector3.UP * hoehe * 0.5
@@ -3698,12 +3841,50 @@ func _fx_of(e: Dictionary, by, tg, across: bool):
 	# 601 (Chef 05.11., Build 266: „Bei Fehlschuss mit Bogen ist gar kein Pfeil zu sehen“): duckt sich das Ziel (MSG130_DUCKS, ohne
 	# Wurf), schoss der Späher (Figur.strike) ohne Pfeil; jetzt fliegt er daneben wie alt (BattleFx, DUCKED als Fehlschuss)
 	if across and (e.roll != null or e.cue == "DUCKED") and by.ranged():
+		var bw: Variant = by.weapon()
+		if bw != null and bw is Dictionary and bw.has("wuerfe"):
+			return "THROWING_KNIFE"
 		return "ARROW"
 	# Offenbach (10) C (Sokrates 17.12., 21:06): der Schamane greift in den Regeln aus der Ferne an (kerbe.gd); im Bild fliegt sein
 	# Zauber (regeln/zauber_gegner.json)
 	if across and e.roll != null and figures.has(String(by.id)) and figures[String(by.id)].fern_zauber() != "":
 		return figures[String(by.id)].fern_zauber()
 	return null
+
+
+## Wurfmesser-3D-Flug (wurfmesser_fx.gd): startet im Loslass-Augenblick (wurf_los_ms) aus der rechten Faust.
+func _start_wurfmesser_fx(actor: String, target: String, e: Dictionary, delay_ms: float, deckung_p: Vector3, abwehr_node: Node3D, wm_einstich: Array = []) -> void:
+	if not figures.has(actor) or not figures.has(target):
+		return
+	var af: Variant = figures[actor]
+	var tf: Variant = figures[target]
+	var modell_id: String = af.wurfmesser_modell_id() if af.has_method("wurfmesser_modell_id") else "throwing_knife"
+	var missed: bool = _missed(e) or e.cue == "DUCKED"
+	var art := "treffer"
+	if missed:
+		if deckung_p != Vector3.INF:
+			art = "deckung"
+		elif abwehr_node != null:
+			art = "abwehr"
+		else:
+			art = "fehl"
+	var seite_sign := 1.0 if int(fx_zahl.get("THROWING_KNIFE", 0)) % 2 == 0 else -1.0
+	var spawne := func() -> void:
+		if not is_instance_valid(self) or not is_instance_valid(af) or not is_instance_valid(tf):
+			return
+		var hw: Variant = af.hand_welt("hand_r")
+		var start_p: Vector3 = to_local(hw) if hw != null else af.position + Vector3.UP * 1.45
+		var ziel_p: Vector3 = WurfmesserFx.berechne_ziel(self, start_p, tf, art, deckung_p, abwehr_node)
+		if art == "treffer" and not wm_einstich.is_empty():
+			wm_einstich[0] = ziel_p
+		var fx_node := WurfmesserFx.new()
+		fx_node.name = "WurfmesserFx"
+		add_child(fx_node)
+		fx_node.starten(start_p, ziel_p, modell_id, art, tf if (art == "treffer" or art == "abwehr") else null, seite_sign, abwehr_node)
+	if delay_ms > 0.0:
+		get_tree().create_timer(delay_ms / 1000.0).timeout.connect(spawne)
+	else:
+		spawne.call()
 
 
 func _play_ring(target_id: String, intent: Dictionary) -> void:

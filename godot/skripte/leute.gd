@@ -87,6 +87,8 @@ const WENDE_BLEND := 0.2                # s Uebergang aus dem Stehen in die Wend
 const WENDE_180 := 2.356                # rad (135 Grad)
 var wende_kurve := {}                   # Name -> PackedFloat32Array, Drehung in rad je Bild (30 Bilder/s) seit Beginn
 var wende := ""                         # laufende Wende
+var dreh_frei := 1.0                    # Monster mit Leibwache: so schnell (Anteil) darf es sich gerade drehen (herde.gd _dreh_frei)
+var dreh_frage := Callable()
 var wende_start := 0.0                  # rotation.y beim Beginn der Wende
 var tier_platz := 0                      # Dorfhund: Index des aktuellen Platzes in daten.tier_runde
 var tier_ankunft := false                # Dorfhund: wartet am Zielplatz vor dem Hinsetzen
@@ -877,7 +879,7 @@ func _process(dt: float) -> void:
 	if anim and (nick > 0.0 or pause == "Bodensitz"): einnicken(dt)   # 11.12.
 	if ziel.x >= 0: return
 	tempo_jetzt = 0.0
-	if monster and anim and anim.has_animation("Gehen") and (absf(angle_difference(rotation.y, blick)) > Streuner.DREH_TRITT or Time.get_ticks_msec() < tritt_bis):
+	if monster and anim and anim.has_animation("Gehen") and (absf(angle_difference(rotation.y, blick)) > Streuner.DREH_TRITT and dreh_frei > 0.0 or Time.get_ticks_msec() < tritt_bis):
 		if anim.current_animation != "Gehen": anim.play("Gehen", 0.2)     # 560: wendet mit Tritten
 		anim.speed_scale = Streuner.TRITT_TEMPO
 		return
@@ -1116,7 +1118,12 @@ func stehen(dt: float) -> void:
 		blick = atan2(held.global_position.x - global_position.x, held.global_position.z - global_position.z)
 	if monster:
 		var vorher := rotation.y
-		rotation.y = drehe(rotation.y, blick, Streuner.DREH * dt)
+		dreh_frei = dreh_frage.call(rotation.y, drehe(rotation.y, blick, Streuner.DREH * dt), dt) if dreh_frage.is_valid() else 1.0
+		rotation.y = drehe(rotation.y, blick, Streuner.DREH * dreh_frei * dt)
+		# steht ihm seine Leibwache im Weg, folgt er nur mit dem Kopf
+		if "neck" in modell and modell.neck != null:
+			var kopf := float(Begleiter.werte()["kopf_grad"])
+			modell.neck.want = clampf(rad_to_deg(angle_difference(rotation.y, blick)), -kopf, kopf) if dreh_frei <= 0.0 else 0.0
 		tritt_bis = Streuner.tritt_bis(tritt_bis, angle_difference(vorher, rotation.y), dt, Time.get_ticks_msec())     # 1040
 	else:
 		spaeh_wende(dt)

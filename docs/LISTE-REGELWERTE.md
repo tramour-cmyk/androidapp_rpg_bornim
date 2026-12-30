@@ -380,7 +380,7 @@ Gelesen in: `regeln/lehrmeister.gd`
 
 ## waffen
 
-- **Regel** (`DESIGN-BRS.md` „4. Heldenstufe und Erfahrung“): Grundschaden der Waffe – Faustkampf 2, Wurfwaffe 4, Dolch 5 (Chef 25.12., vorher 4), Einhänder, Stumpfe Waffe und Bogen 6, Stangenwaffe und Armbrust 8, Zweihänder 10
+- **Regel** (`DESIGN-BRS.md` „4. Heldenstufe und Erfahrung“): Grundschaden der Waffe – Faustkampf 2, Wurfwaffe 4 (angenommen, Chef 29.12., Daumen 454514347; dazu drei Würfe je Kampf, 14 Gold bei Thessa, ab Stufe 1; das Jägerkind beginnt mit einem Bündel, Daumen 454514348), Dolch 5 (Chef 25.12., vorher 4), Einhänder, Stumpfe Waffe und Bogen 6, Stangenwaffe und Armbrust 8, …
 - **Herkunft der Zahlen:** N 4: Grundschaden und Grundwert; Klingen fuer Schleim-Widerstand A
 - **Gelesen von:** `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, `regeln/kerbe.gd`, `regeln/mars.gd`, `skripte/beute.gd`, `skripte/menue.gd`, `tools/sim444/sim.py`, `tools/sim444/handlungen.py`
 
@@ -865,6 +865,7 @@ Gelesen in: `regeln/arena.gd`
 | Krogg | 0,58 | 1,04 | quer | 0,56 |
 | Grak | 0,58 | 0,06 | quer | 0,53 |
 | held:FIGHTER:rapier | 0,45 | 0,16 | laengs | 0,68 |
+| held:FIGHTER:spear | 0,45 | 0,16 | laengs | 0,68 |
 
 ### arena.reichweite_art
 
@@ -948,6 +949,7 @@ Gelesen in: `regeln/arena.gd`
 | Krogg | 1,6 | 8,77 |
 | Grak | 1,37 | 7,52 |
 | held:FIGHTER:rapier | 2,13 | 4,27 |
+| held:FIGHTER:spear | 2,13 | 4,27 |
 
 ### arena.startabstand
 
@@ -1066,6 +1068,7 @@ Gelesen in: `regeln/arena.gd`
 | `Skelett` | Schwerthieb | – | – |
 | `Wiedergänger` | Klaue | – | – |
 | `held:FIGHTER:rapier` | Schwerthieb, Stich | – | – |
+| `held:FIGHTER:spear` | Stich, Speer | – | – |
 
 ### arena.hoehe_je_art
 
@@ -1290,6 +1293,13 @@ Gelesen in: `regeln/arena.gd`
 |---|---|---|---|
 | `Schwerthieb` | 0,6 | – | – |
 | `Stich` | 0,8 | – | – |
+
+#### arena.reichweite_je_figur.held:FIGHTER:spear
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `Stich` | 1,34 | – | – |
+| `Speer` | 1,5 | – | – |
 
 ### arena.kit_je_nr
 
@@ -1676,6 +1686,8 @@ Gelesen in: `regeln/arena.gd`
 
 ### arena.vorstoss
 
+Gelesen in: `regeln/arena.gd`
+
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `reicht_grad` | 10 | Oldenburg (9) 169 B: Raster der Richtung zum Ziel (Grad) und des Abstands (reicht_m), je Feld rechnet die Ebene einmal, ob ein Hieb des Helden den Körper erreicht (ebene.gd _reicht_hier) | – |
@@ -1689,9 +1701,10 @@ Gelesen in: `regeln/arena.gd`
 | `suche_m` | 0,02 | – | – |
 | `ersatz_hoehe` | 0,5 | – | – |
 
-| Eintrag | luft_m | nur_eng | eng_seit_m |
-|---|---|---|---|
-| schwung | 0,05 | Stich | 0,05, -0,05, 0,1, -0,1, 0,15, -0,15, 0,2, -0,2 |
+| Eintrag | spear | luft_m | nur_eng | eng_seit_m |
+|---|---|---|---|---|
+| stoss | neig_grad -40, 25; tief_m 0,25; ziel_anteil 0,9; rueck_m 0; zitter_m 0,01 |  |  |  |
+| schwung |  | 0,05 | Stich | 0,05, -0,05, 0,1, -0,1, 0,15, -0,15, 0,2, -0,2 |
 
 #### arena.vorstoss.biss
 
@@ -2198,6 +2211,52 @@ Gelesen in: `regeln/arena.gd`
 | SS_ParryLeft | (0,19, 0,1, 0,54, 0,04, 0,14, 0,11, 0,06), (0, -0,23, 0,52, -0,27, -0,16, 0,15, 0,06), (0,26, -0,12, 1,4, 0,2, -0,33, 1,27, 0,06), (0,2, -0,33, 1,27, 0,43, -0,3, 1,34, 0,05) | (0,04, -0,07, 0,9, 0,14, 0,01, 1,24, 0,17), (0,14, 0,01, 1,24, 0,21, 0,07, 1,44, 0,14), (0,21, 0,07, 1,44, 0,26, 0,09, 1,5, 0,08), (0,26, 0,09, 1,6, 0,26, 0,09, 1,6, 0,11), (0, 0,01, 0,92, 0,19, 0,1, 0,54, 0,08), (0,09, -0,15, 0,93, 0, -0,23, 0,52, 0,08) | (0,71, 0,57, 1,45, 0,23, 0,63, 1,08, 0,07), (0,62, 0,77, 1,1, 0,32, 0,43, 1,44, 0,07), (0,86, 0,74, 1,28, 0,08, 0,46, 1,26, 0,07), (0,55, 0,41, 1,62, 0,39, 0,79, 0,91, 0,07) | 0,333 | glieder (0,19, 0,1, 0,54, 0,04, 0,14, 0,11, 0,06), (0, -0,23, 0,52, -0,27, -0,16, 0,15, 0,06), (0,26, -0,12, 1,4, 0,2, -0,33, 1,27, 0,06), (0,2, -0,33, 1,27, 0,42, -0,3, 1,18, 0,05); waffe (0,37, -0,23, 1,1, 0,94, 0,06, 0,71, 0,03) | (0,53, -0,24, 1,36, 0,41, 0,06, 2,04, 0,03) |
 | SS_ParryRight | (0,21, 0,12, 0,54, 0,08, 0,26, 0,12, 0,06), (-0,09, -0,15, 0,55, -0,25, -0,24, 0,13, 0,06), (-0,07, -0,21, 1,19, -0,2, -0,16, 0,98, 0,06), (-0,2, -0,16, 0,98, -0,15, -0,38, 1,06, 0,05) | (0,09, 0,13, 0,91, 0,1, -0,06, 1,23, 0,17), (0,1, -0,06, 1,23, 0,06, -0,22, 1,36, 0,14), (0,06, -0,22, 1,36, 0,06, -0,29, 1,41, 0,08), (0,06, -0,29, 1,51, 0,06, -0,29, 1,51, 0,11), (0,14, 0,2, 0,96, 0,21, 0,12, 0,54, 0,08), (0,05, 0,05, 0,91, -0,09, -0,15, 0,55, 0,08) | (0,28, -0,38, 0,74, 0,46, -0,64, 1,24, 0,07), (0,55, -0,66, 0,85, 0,18, -0,36, 1,14, 0,07), (0,47, -0,52, 0,59, 0,27, -0,49, 1,39, 0,07), (0,09, -0,23, 0,88, 0,64, -0,79, 1,1, 0,07) | 0,4 | glieder (0,21, 0,12, 0,54, 0,08, 0,26, 0,12, 0,06), (-0,09, -0,15, 0,55, -0,25, -0,24, 0,13, 0,06), (-0,07, -0,21, 1,19, -0,2, -0,16, 0,98, 0,06), (-0,2, -0,16, 0,98, -0,15, -0,38, 0,9, 0,05); waffe (-0,06, -0,38, 0,82, -0,26, -0,95, 0,37, 0,03) | (-0,08, -0,47, 1,1, -0,16, -0,36, 1,84, 0,03) |
 
+#### arena.form_je_art.held:FIGHTER:spear
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `glieder` | (0,17, 0,08, 0,53, 0,04, 0,18, 0,1, 0,06), (-0,1, -0,29, 0,52, -0,3, -0,17, 0,12, 0,06), (0,02, -0,25, 1,31, -0,08, -0,33, 1,09, 0,06), (-0,08, -0,33, 1,09, 0,12, -0,44, 1,17, 0,05) | – | – |
+| `haltung` | SS_IdleCombat | – | – |
+| `koerper` | (-0,05, 0, 0,87, 0,03, -0,04, 1,23, 0,17), (0,03, -0,04, 1,23, 0,11, -0,1, 1,42, 0,14), (0,11, -0,1, 1,42, 0,15, -0,13, 1,49, 0,08), (0,15, -0,13, 1,59, 0,15, -0,13, 1,59, 0,11), (-0,05, 0,09, 0,9, 0,17, 0,08, 0,53, 0,08), (-0,05, -0,09, 0,9, -0,1, -0,29, 0,52, 0,08) | – | `regeln/arena.gd` |
+
+#### arena.form_je_art.held:FIGHTER:spear.abwehr
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `schild` | (0,05, -0,48, 1,17, 0,38, 0,01, 1,28, 0,07), (0,37, -0,29, 1, 0,06, -0,19, 1,46, 0,07), (0,21, -0,53, 0,94, 0,23, 0,06, 1,52, 0,07), (-0,1, -0,43, 1,4, 0,54, -0,04, 1,05, 0,07) | – | – |
+| `waffe` | (0,04, -0,52, 1,3, -0,28, -0,09, 2,79, 0,04) | – | – |
+
+#### arena.form_je_art.held:FIGHTER:spear.angriffe
+
+Gelesen in: `regeln/arena.gd`
+
+| Eintrag | biss | dreh | leib | spitze | t | winkel |
+|---|---|---|---|---|---|---|
+| P1_AttackB | nein | 0,63, 0,07, 1,06 | (0,15, -0,02, 0,8, 0,37, 0,09, 1,07, 0,17), (0,37, 0,09, 1,07, 0,53, 0,2, 1,15, 0,14), (0,59, 0,23, 1,3, 0,59, 0,23, 1,3, 0,11), (0,1, 0,04, 0,84, 0,42, 0,04, 0,56, 0,08), (0,23, -0,07, 0,8, 0, -0,1, 0,44, 0,08) | (1,09, -0,2, 0,88, 2,65, 0, 0,75, 0) | 0,47 | -4,5 |
+| P1_AttackB_tief | nein | 0,64, 0,09, 1 | (0,15, -0,02, 0,8, 0,38, 0,11, 1,04, 0,17), (0,38, 0,11, 1,04, 0,55, 0,23, 1,09, 0,14), (0,61, 0,26, 1,24, 0,61, 0,26, 1,24, 0,11), (0,1, 0,04, 0,84, 0,42, 0,04, 0,56, 0,08), (0,23, -0,07, 0,8, 0, -0,1, 0,44, 0,08) | (1,08, -0,19, 0,79, 2,6, 0, 0,41, 0) | 0,47 | -3,5 |
+| P1_Stich_kurz | nein | 0,34, -0,18, 1,2 | (0,11, -0,01, 0,72, 0,2, 0,01, 1,07, 0,17), (0,2, 0,01, 1,07, 0,3, 0,03, 1,26, 0,14), (0,31, 0,03, 1,44, 0,31, 0,03, 1,44, 0,11), (0,12, 0,08, 0,74, 0,51, 0,13, 0,57, 0,08), (0,1, -0,1, 0,74, 0,21, -0,2, 0,34, 0,08) | (0,78, -0,1, 1,19, 2,08, 0, 0,29, 0) | 0,33 | -2,8 |
+
+#### arena.form_je_art.held:FIGHTER:spear.kampf
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `schild` | (0,57, -0,33, 1, 0,6, 0,24, 1,17, 0,07), (0,7, 0,02, 0,84, 0,47, -0,11, 1,33, 0,07), (0,68, -0,26, 0,75, 0,49, 0,18, 1,42, 0,07), (0,45, -0,4, 1,25, 0,72, 0,31, 0,92, 0,07) | – | – |
+| `waffe` | (0,23, -0,44, 1,21, 0,04, -0,29, 2,77, 0,04) | – | – |
+
+#### arena.form_je_art.held:FIGHTER:spear.wehr
+
+| Eintrag | glieder | koerper | schild | t | waffe |
+|---|---|---|---|---|---|
+| SS_BlockHeavy1 | (0,13, 0,07, 0,55, 0,07, 0,18, 0,11, 0,06), (-0,1, -0,32, 0,58, -0,28, -0,2, 0,18, 0,06), (-0,21, -0,27, 1,34, -0,2, -0,46, 1,18, 0,06), (-0,2, -0,46, 1,18, -0,03, -0,55, 1,32, 0,05) | (-0,02, -0,05, 0,93, -0,1, -0,06, 1,29, 0,17), (-0,1, -0,06, 1,29, -0,18, -0,11, 1,48, 0,14), (-0,18, -0,11, 1,48, -0,2, -0,14, 1,56, 0,08), (-0,2, -0,14, 1,66, -0,2, -0,14, 1,66, 0,11), (-0,01, 0,05, 0,95, 0,13, 0,07, 0,55, 0,08), (-0,03, -0,13, 0,96, -0,1, -0,32, 0,58, 0,08) | (0,1, -0,45, 1,22, 0,38, -0,05, 1,57, 0,07), (0,48, -0,32, 1,27, -0,01, -0,18, 1,52, 0,07), (0,34, -0,51, 1,1, 0,13, 0,01, 1,69, 0,07), (-0,15, -0,38, 1,34, 0,62, -0,12, 1,45, 0,07) | 0,233 | (0,08, -0,55, 1,38, -0,33, -0,25, 2,87, 0,04) |
+| SS_BlockHeavy2 | (0,16, 0,07, 0,51, 0,03, 0,18, 0,09, 0,06), (-0,1, -0,31, 0,51, -0,31, -0,17, 0,13, 0,06), (-0,16, -0,29, 1,31, -0,15, -0,48, 1,15, 0,06), (-0,15, -0,48, 1,15, 0,02, -0,49, 1,31, 0,05) | (-0,04, -0,05, 0,87, -0,1, -0,07, 1,23, 0,17), (-0,1, -0,07, 1,23, -0,17, -0,11, 1,43, 0,14), (-0,17, -0,11, 1,43, -0,19, -0,13, 1,51, 0,08), (-0,19, -0,13, 1,61, -0,19, -0,13, 1,61, 0,11), (-0,04, 0,04, 0,89, 0,16, 0,07, 0,51, 0,08), (-0,04, -0,14, 0,9, -0,1, -0,31, 0,51, 0,08) | (0,3, -0,44, 1,43, 0,42, 0,14, 1,54, 0,07), (0,59, -0,17, 1,32, 0,13, -0,13, 1,65, 0,07), (0,52, -0,45, 1,26, 0,2, 0,16, 1,71, 0,07), (0,07, -0,42, 1,59, 0,65, 0,12, 1,37, 0,07) | 0,267 | (0,12, -0,45, 1,37, -0,4, -0,44, 2,86, 0,04) |
+| SS_BlockLight | (0,16, 0,08, 0,52, 0,03, 0,18, 0,09, 0,06), (-0,09, -0,3, 0,51, -0,3, -0,17, 0,13, 0,06), (-0,09, -0,29, 1,31, -0,12, -0,43, 1,11, 0,06), (-0,12, -0,43, 1,11, 0,07, -0,5, 1,24, 0,05) | (-0,04, -0,04, 0,88, -0,07, -0,06, 1,24, 0,17), (-0,07, -0,06, 1,24, -0,1, -0,11, 1,45, 0,14), (-0,1, -0,11, 1,45, -0,1, -0,13, 1,53, 0,08), (-0,1, -0,13, 1,63, -0,1, -0,13, 1,63, 0,11), (-0,05, 0,05, 0,9, 0,16, 0,08, 0,52, 0,08), (-0,04, -0,13, 0,9, -0,09, -0,3, 0,51, 0,08) | (0,35, -0,44, 1,39, 0,49, 0,13, 1,47, 0,07), (0,64, -0,19, 1,27, 0,2, -0,12, 1,6, 0,07), (0,57, -0,47, 1,22, 0,27, 0,17, 1,64, 0,07), (0,12, -0,41, 1,56, 0,72, 0,1, 1,31, 0,07) | 0,167 | (0,17, -0,49, 1,3, -0,35, -0,35, 2,79, 0,04) |
+| SS_BlockMedium1 | (0,12, 0,07, 0,53, 0,04, 0,18, 0,09, 0,06), (-0,12, -0,32, 0,53, -0,3, -0,18, 0,13, 0,06), (-0,11, -0,29, 1,35, -0,16, -0,41, 1,14, 0,06), (-0,16, -0,41, 1,14, 0,04, -0,48, 1,25, 0,05) | (-0,08, -0,05, 0,89, -0,08, -0,07, 1,26, 0,17), (-0,08, -0,07, 1,26, -0,08, -0,11, 1,47, 0,14), (-0,08, -0,11, 1,47, -0,06, -0,14, 1,54, 0,08), (-0,06, -0,14, 1,64, -0,06, -0,14, 1,64, 0,11), (-0,07, 0,04, 0,91, 0,12, 0,07, 0,53, 0,08), (-0,08, -0,14, 0,92, -0,12, -0,32, 0,53, 0,08) | (0,12, -0,46, 1,19, 0,44, 0,05, 1,25, 0,07), (0,4, -0,25, 0,97, 0,16, -0,16, 1,47, 0,07), (0,24, -0,5, 0,94, 0,32, 0,09, 1,51, 0,07), (0, -0,41, 1,44, 0,56, 0, 1, 0,07) | 0,267 | (0,16, -0,46, 1,28, 0,02, 0,01, 2,78, 0,04) |
+| SS_BlockMedium2 | (0,16, 0,09, 0,53, 0,04, 0,18, 0,1, 0,06), (-0,09, -0,29, 0,52, -0,3, -0,17, 0,13, 0,06), (-0,01, -0,27, 1,33, -0,12, -0,36, 1,12, 0,06), (-0,12, -0,36, 1,12, 0,08, -0,46, 1,19, 0,05) | (-0,05, -0,01, 0,88, 0, -0,05, 1,24, 0,17), (0, -0,05, 1,24, 0,05, -0,11, 1,44, 0,14), (0,05, -0,11, 1,44, 0,08, -0,14, 1,51, 0,08), (0,08, -0,14, 1,61, 0,08, -0,14, 1,61, 0,11), (-0,04, 0,08, 0,9, 0,16, 0,09, 0,53, 0,08), (-0,04, -0,11, 0,9, -0,09, -0,29, 0,52, 0,08) | (0,18, -0,39, 1,12, 0,52, 0,1, 1,12, 0,07), (0,39, -0,17, 0,85, 0,32, -0,12, 1,4, 0,07), (0,22, -0,41, 0,85, 0,49, 0,13, 1,4, 0,07), (0,14, -0,36, 1,4, 0,56, 0,08, 0,85, 0,07) | 0,133 | (0,2, -0,46, 1,23, 0,06, -0,32, 2,8, 0,04) |
+| SS_ParryHigh1 | (0,17, 0,08, 0,52, 0,04, 0,19, 0,09, 0,06), (-0,11, -0,3, 0,52, -0,3, -0,18, 0,12, 0,06), (-0,07, -0,29, 1,3, -0,18, -0,4, 1,11, 0,06), (-0,18, -0,4, 1,11, 0,02, -0,5, 1,19, 0,05) | (-0,04, 0, 0,87, -0,02, -0,06, 1,23, 0,17), (-0,02, -0,06, 1,23, 0, -0,15, 1,43, 0,14), (0, -0,15, 1,43, 0,03, -0,18, 1,5, 0,08), (0,03, -0,18, 1,6, 0,03, -0,18, 1,6, 0,11), (-0,04, 0,09, 0,9, 0,17, 0,08, 0,52, 0,08), (-0,04, -0,09, 0,89, -0,11, -0,3, 0,52, 0,08) | (0,6, -0,42, 1,29, 0,56, 0,1, 1,59, 0,07), (0,84, -0,09, 1,36, 0,32, -0,23, 1,53, 0,07), (0,86, -0,35, 1,2, 0,3, 0,03, 1,68, 0,07), (0,34, -0,49, 1,38, 0,82, 0,17, 1,51, 0,07) | 0,233 | (0,14, -0,5, 1,23, -0,01, -0,18, 2,77, 0,04) |
+| SS_ParryHigh2 | (0,19, 0,08, 0,51, 0,04, 0,19, 0,09, 0,06), (-0,07, -0,31, 0,56, -0,27, -0,2, 0,16, 0,06), (-0,06, -0,26, 1,3, -0,09, -0,39, 1,09, 0,06), (-0,09, -0,39, 1,09, 0,05, -0,48, 1,25, 0,05) | (0,03, -0,01, 0,89, 0,01, -0,05, 1,25, 0,17), (0,01, -0,05, 1,25, -0,03, -0,12, 1,45, 0,14), (-0,03, -0,12, 1,45, -0,03, -0,15, 1,53, 0,08), (-0,03, -0,15, 1,63, -0,03, -0,15, 1,63, 0,11), (0,05, 0,08, 0,92, 0,19, 0,08, 0,51, 0,08), (0,02, -0,1, 0,92, -0,07, -0,31, 0,56, 0,08) | (0,67, -0,4, 1,75, 0,35, 0,1, 1,84, 0,07), (0,74, -0,02, 1,9, 0,28, -0,28, 1,7, 0,07), (0,9, -0,28, 1,85, 0,12, -0,02, 1,75, 0,07), (0,43, -0,53, 1,66, 0,59, 0,23, 1,94, 0,07) | 0,267 | (0,14, -0,48, 1,33, -0,59, -0,04, 2,66, 0,04) |
+| SS_ParryLeft | (0,19, 0,1, 0,54, 0,04, 0,14, 0,11, 0,06), (0, -0,23, 0,52, -0,27, -0,16, 0,15, 0,06), (0,26, -0,12, 1,4, 0,2, -0,33, 1,27, 0,06), (0,2, -0,33, 1,27, 0,43, -0,3, 1,34, 0,05) | (0,04, -0,07, 0,9, 0,14, 0,01, 1,24, 0,17), (0,14, 0,01, 1,24, 0,21, 0,07, 1,44, 0,14), (0,21, 0,07, 1,44, 0,26, 0,09, 1,5, 0,08), (0,26, 0,09, 1,6, 0,26, 0,09, 1,6, 0,11), (0, 0,01, 0,92, 0,19, 0,1, 0,54, 0,08), (0,09, -0,15, 0,93, 0, -0,23, 0,52, 0,08) | (0,7, 0,59, 1,45, 0,24, 0,61, 1,08, 0,07), (0,63, 0,75, 1,08, 0,32, 0,45, 1,45, 0,07), (0,86, 0,74, 1,27, 0,08, 0,46, 1,26, 0,07), (0,55, 0,44, 1,63, 0,39, 0,76, 0,89, 0,07) | 0,333 | (0,53, -0,24, 1,36, 0,27, 0,39, 2,79, 0,04) |
+| SS_ParryRight | (0,21, 0,12, 0,54, 0,08, 0,26, 0,12, 0,06), (-0,09, -0,15, 0,55, -0,25, -0,24, 0,13, 0,06), (-0,07, -0,21, 1,19, -0,2, -0,16, 0,98, 0,06), (-0,2, -0,16, 0,98, -0,15, -0,38, 1,06, 0,05) | (0,09, 0,13, 0,91, 0,1, -0,06, 1,23, 0,17), (0,1, -0,06, 1,23, 0,06, -0,22, 1,36, 0,14), (0,06, -0,22, 1,36, 0,06, -0,29, 1,41, 0,08), (0,06, -0,29, 1,51, 0,06, -0,29, 1,51, 0,11), (0,14, 0,2, 0,96, 0,21, 0,12, 0,54, 0,08), (0,05, 0,05, 0,91, -0,09, -0,15, 0,55, 0,08) | (0,27, -0,39, 0,74, 0,47, -0,63, 1,25, 0,07), (0,57, -0,65, 0,85, 0,17, -0,37, 1,13, 0,07), (0,48, -0,53, 0,6, 0,26, -0,5, 1,39, 0,07), (0,07, -0,25, 0,88, 0,67, -0,77, 1,11, 0,07) | 0,4 | (-0,08, -0,47, 1,1, -0,25, -0,24, 2,66, 0,04) |
+
 ## merkmale
 
 - **Herkunft der Zahlen:** 427.1 (Jerry 02.11.): aus dem alten Spiel umgerechnet (core Packs.kt, Battle.kt, Monsters.kt), A; 1 Punkt W20 = 5 % = 10 Punkte Angriff (trefferchance_je_punkt 0,5)
@@ -2404,7 +2463,7 @@ Gelesen in: `regeln/abnutzung.gd`, Sim.
 
 #### wirtschaft.abnutzung.leistung
 
-Gelesen in: Sim.
+Gelesen in: `regeln/abnutzung.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -2574,34 +2633,34 @@ Gelesen in: Sim.
 
 - **Regel** (`DESIGN-BRS.md` „Heldenerschaffung“): der Spieler verteilt 9 Punkte, kein Wert über 8 (933 A, 11.11.; gleiche Rechnung wie Entscheidung 77: Start 1, 21 Punkte, 12 für die Untergrenze 3 gebunden), etwa Wille 8, Verstand 6, Zähigkeit 4, sonst 3.
 - **Herkunft der Zahlen:** 470 (Abnahme 1.1): N 2 'Heldenerschaffung', E 68-72, 77, 78; die Simulation rechnet die Voelker nicht. Grenzen 3 bis 8 und Startwert der Fertigkeiten stehen unter 'held'; die Herkunft verteilt 'plus' und 'plus_variante' vor (zusammen die 9 freien Punkte, Spalte '21' der Simulation)
-- **Gelesen von:** `regeln/brs_fertigkeit.gd`, `regeln/brs_held.gd`, `regeln/brs_kampf.gd`
+- **Gelesen von:** `regeln/brs_fertigkeit.gd`, `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, `regeln/mars.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `grundwerte` | kraft, gewandtheit, zaehigkeit, verstand, wille, wahrnehmung | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd` |
 | `start` | 1 | – | `regeln/brs_held.gd` |
-| `punkte` | 21 | E 77: jeder Grundwert beginnt bei 1, 21 Punkte, danach jeder zwischen 3 und 8 (12 gebunden, 9 frei) | `regeln/brs_held.gd` |
+| `punkte` | 21 | E 77: jeder Grundwert beginnt bei 1, 21 Punkte, danach jeder zwischen 3 und 8 (12 gebunden, 9 frei) | `regeln/brs_held.gd`, `regeln/mars.gd` |
 | `volk_max` | 9 | E 78: das Volk hebt bis 9; 933 A (Chef 11.11., 13:07): senkt bis 2 (vorher nie unter 3) | `regeln/brs_held.gd` |
 | `volk_min` | 2 | – | `regeln/brs_held.gd` |
 | `wanderer_fertigkeiten` | 2 | – | `regeln/brs_held.gd` |
-| `nicht_waehlbar` | Bergbau, Illusion, Beschwörung, Wurfwaffen, Schlösser knacken, Fallen entschärfen, Tiere beruhigen, Angeln, Jagd, Schmieden, Schneidern, Runenkunde | Chef 28.12.2026, 15:29: Ja zu „Soll alles, was noch nichts bewirkt, bis dahin grau und nicht wählbar sein?“: alle Fertigkeiten aus „ohne_wirkung“, sichtbar, wieder wählbar, sobald sie wirken; gilt nur für die eigene Wahl, nicht für die feste Ausstattung der Herkünfte und nicht für Spielstände. Vorher 984.1 (Chef 11.11., 20:12 „984 A“): Illusion und Beschwörung in Kapitel 1 nicht zur Wahl wie Bergbau (461c) | `regeln/brs_held.gd` |
+| `nicht_waehlbar` | Bergbau, Illusion, Beschwörung, Schlösser knacken, Fallen entschärfen, Tiere beruhigen, Angeln, Jagd, Schmieden, Schneidern, Runenkunde | Chef 28.12.2026, 15:29: Ja zu „Soll alles, was noch nichts bewirkt, bis dahin grau und nicht wählbar sein?“: alle Fertigkeiten aus „ohne_wirkung“, sichtbar, wieder wählbar, sobald sie wirken; gilt nur für die eigene Wahl, nicht für die feste Ausstattung der Herkünfte und nicht für Spielstände. Vorher 984.1 (Chef 11.11., 20:12 „984 A“): Illusion und Beschwörung in Kapitel 1 nicht zur Wahl wie Bergbau (461c) | `regeln/brs_held.gd` |
 | `im_menue_verborgen` | Bergbau, Illusion, Beschwörung | Was das Heldenmenü (Reiter „Fertigkeiten“) unter den ungeübten nicht nennt; Stand vor dem 28.12., als es dafür „nicht_waehlbar“ las | `skripte/menue.gd` |
 | `verborgen` | Bergbau | 461c: Bergbau zeigt sich erst ab Kapitel 2; die übrigen nicht wählbaren stehen bei der Erschaffung matt da (984.1, Fund t278.38) | `regeln/brs_held.gd` |
-| `ohne_wirkung` | Hügelvolk, Wurfwaffen, Schlösser knacken, Fallen entschärfen, Illusion, Beschwörung, Tiere beruhigen, Bergbau, Angeln, Jagd, Schmieden, Schneidern, Runenkunde | Release-Plan Block C (Chef 28.12.2026, 15:29: grau und nicht wählbar, bis es wirkt, siehe „nicht_waehlbar“): was in Kapitel 1 nichts bewirkt und in der Erschaffung den Satz [954.1.spaeter] trägt; vorher im Code (erschaffung_brs.gd OHNE_WIRKUNG). Am Code belegt 24.12.: keine Stelle liest den Wert dieser Fertigkeiten, zu Wurfwaffen gehört keine Waffe, Illusion und Beschwörung haben keinen Zauber. Aus der alten Liste entfallen, weil sie wirken: Überreden (Probe bei Pim), Einschüchtern (Späher verjagen), Heilkunde (Verband), Spähen (Gegner lesen). Neu: Bergbau. Schleichen wirkt seit dem 28.12. (welt „schleichen“) | `skripte/erschaffung_brs.gd` |
+| `ohne_wirkung` | Schlösser knacken, Fallen entschärfen, Illusion, Beschwörung, Tiere beruhigen, Bergbau, Angeln, Jagd, Schmieden, Schneidern, Runenkunde | Release-Plan Block C (Chef 28.12.2026, 15:29: grau und nicht wählbar, bis es wirkt, siehe „nicht_waehlbar“): was in Kapitel 1 nichts bewirkt und in der Erschaffung den Satz [954.1.spaeter] trägt; vorher im Code (erschaffung_brs.gd OHNE_WIRKUNG). Am Code belegt 24.12.: keine Stelle liest den Wert dieser Fertigkeiten, Illusion und Beschwörung haben keinen Zauber. Aus der alten Liste entfallen, weil sie wirken: Überreden (Probe bei Pim), Einschüchtern (Späher verjagen), Heilkunde (Verband), Spähen (Gegner lesen). Neu: Bergbau. 28.12.: Wurfwaffen entfallen, es gibt Wurfmesser (Chef 28.12., 15:46). Schleichen wirkt seit dem 28.12. (welt „schleichen“), das Hügelvolk seit dem 29.12. (voelker „neue_wuerfe_je_kampf“) | `skripte/erschaffung_brs.gd` |
 
 ### erschaffung.voelker
 
-Gelesen in: `regeln/brs_held.gd`
+Gelesen in: `regeln/brs_held.gd`, `regeln/mars.gd`
 
-- **voelker:** E 72: Mensch +1 frei und eine Startfertigkeit mehr (Wandelbar); sonst je +1, +1, -1 und ein Merkmal
+- **voelker:** E 72: Mensch +1 frei und eine Startfertigkeit mehr (Wandelbar); sonst je +1, +1, -1 und ein Merkmal. neue_wuerfe_je_kampf (Glückskind, Chef 29.12.2026, 08:54): so viele Fehlschläge des Helden je Kampf werden neu gewürfelt, der erste zuerst, das zweite Ergebnis gilt; Angriff, Zauber, Kampfhandlung und Antwort zählen, volle Deckung nicht
 
-| Eintrag | plus | frei | fertigkeit_extra | merkmal |
-|---|---|---|---|---|
-| Mensch | – | 1 | 1 | Wandelbar |
-| Elf | gewandtheit 1; wahrnehmung 1; zaehigkeit -1 |  |  | Wachsame Sinne |
-| Zwerg | zaehigkeit 1; verstand 1; gewandtheit -1 |  |  | Steinblut |
-| Hügelvolk | gewandtheit 1; wille 1; kraft -1 |  |  | Glückskind |
-| Orkblütiger | kraft 1; zaehigkeit 1; wille -1 |  |  | Letzter Atemzug |
+| Eintrag | plus | frei | fertigkeit_extra | merkmal | neue_wuerfe_je_kampf |
+|---|---|---|---|---|---|
+| Mensch | – | 1 | 1 | Wandelbar |  |
+| Elf | gewandtheit 1; wahrnehmung 1; zaehigkeit -1 |  |  | Wachsame Sinne |  |
+| Zwerg | zaehigkeit 1; verstand 1; gewandtheit -1 |  |  | Steinblut |  |
+| Hügelvolk | gewandtheit 1; wille 1; kraft -1 |  |  | Glückskind | 1 |
+| Orkblütiger | kraft 1; zaehigkeit 1; wille -1 |  |  | Letzter Atemzug |  |
 
 ### erschaffung.fertigkeiten
 
@@ -2823,7 +2882,8 @@ Gelesen in: Sim.
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `rang` | 0 | – | Sim. |
-| `ring_ms` | 3000 | – | – |
+| `ring_ms` | 1000 | – | – |
+| `ring_je_kochen` | 42 | – | – |
 | `fenster_ms` | 260 | – | – |
 | `fenster_je_kochen` | 10 | – | – |
 | `uebung` | 1 | – | Sim. |
@@ -2859,7 +2919,7 @@ Gelesen in: `regeln/brs_held.gd`
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `Wachsoldat` | longsword, chain_shirt, round_shield, wraps, boots, cloak | – | Sim. |
-| `Jägerkind` | shortbow, leather, hood, gloves, boots | – | – |
+| `Jägerkind` | shortbow, throwing_knife, leather, hood, gloves, boots | – | – |
 | `Zauberlehrling` | quarterstaff, robe, leggings | – | – |
 | `Klosterschüler` | quarterstaff, novice_habit, wraps, leggings | – | – |
 | `Kräutersammler` | dagger, forager_shirt, wraps, leggings | – | Sim. |
@@ -2885,6 +2945,7 @@ Gelesen in: `regeln/brs_held.gd`
 | `sicht_proben_je_feld` | 4 | – | – |
 | `aufmerksam` | 0,75, 1,25 | – | – |
 | `nacht` | 0,75 | – | – |
+| `schein` | 1,25 | – | – |
 | `nachtsicht` | wolf, goblin, goblin_archer, goblin_shaman, kobold, giant_rat, giant_bat, giant_spider, skeleton, zombie, ghoul | – | – |
 | `verdeckt` | TREE, WALL, CAVE_WALL, ROOF, ROOF_BLUE, GATE, SHELF | – | – |
 | `vorn_eile` | 6 | – | – |
@@ -2904,13 +2965,27 @@ Gelesen in: `regeln/brs_held.gd`
 | `uebung_bemerkt` | 1 | – | – |
 | `wachsam` | dire_wolf, bugbear, hobgoblin_captain | – | – |
 
-- **liesmich:** A, Vorschlag Schleichen (Chef 28.12., 15:46), Abnahme offen: geduckt geht der Held mit tempo mal Gehen; aus dem Rennen duckt er sich erst, wenn er hoechstens ducken_ab mal so schnell ist. Ein Gegner sieht ihn aus bemerken_felder (Leuchtfunke wie immer, die Gewandtheit zaehlt nur aufrecht; ein Lauerer aus lauerer_felder), mal einem Wert aus der Spanne aufmerksam, den jeder Gegner beim Erscheinen einmal zieht und behaelt, mal vorn, seite oder hinten, je nach Winkel zu seinem Blick (vorn bis vorn_grad, hinten ab hinten_grad), mal 1 - je_fertigkeit x Schleichen, im Stehen mal still; so nah (Felder) wie vor_der_nase sieht er ihn von vorn immer, nie weiter als aufrecht. volk, statur: so auffaellig ist der Koerper (Chef 16.12., 11:15). nacht: im Dunkeln ohne Fackel und Funke sieht so viel weniger weit, wer nicht in nachtsicht steht. verdeckt: Kacheln, hinter denen er ungesehen bleibt, geprueft an sicht_proben_je_feld Stellen je Feld. Sieht er ihn, horcht er erst auf: er bleibt stehen, dreht sich hin, das Herz schlaegt (herzschlag_ms, herzschlag_pegel), mindestens horchen_ms lang; das Zeichen beginnt mit der Deckkraft zeichen_blass. Erst nach verdacht_ms + verdacht_je_fertigkeit_ms x Schleichen jagt er, von vorn vorn_eile mal so schnell; sieht er ihn solange nicht, vergisst er mit vergessen mal so schnell, auch wenn der Held aufrecht geht und ihn niemand aus dem Rudel sieht. boden_ms: so lange haelt das Aufrichten die Fuesse noch am Boden. rock_bein: so weit vom Knoechel zum Knie bleibt unter einer Robe das Bein. wende_grad_je_s: so schnell wendet er sich geduckt im Stand. wende_takt: so viel schneller als im Gang tritt er dabei. schritt_pegel: so viel leiser klingt ein geduckter Schritt. Wer angreift, bevor er gejagt wird, beginnt den Kampf. wachsam: Bosse, die nur wie bisher bemerken und sich nicht ueberraschen lassen. volk_gewinn: so viel von jedem Punkt Schleichen kommt bei diesem Volk an (fehlt es: 1). uebung: Benutzungen, die ein gelungenes Anschleichen zaehlt, uebung_bemerkt: die ein Fehlschlag zaehlt (Chef 28.12., 22:40); beides sofort, jeder Gegner einmal, bis er neu erscheint
+- **liesmich:** A, Vorschlag Schleichen (Chef 28.12., 15:46), Abnahme offen: geduckt geht der Held mit tempo mal Gehen; aus dem Rennen duckt er sich erst, wenn er hoechstens ducken_ab mal so schnell ist. Ein Gegner sieht ihn aus bemerken_felder (Leuchtfunke wie immer, die Gewandtheit zaehlt nur aufrecht; ein Lauerer aus lauerer_felder), mal einem Wert aus der Spanne aufmerksam, den jeder Gegner beim Erscheinen einmal zieht und behaelt, mal vorn, seite oder hinten, je nach Winkel zu seinem Blick (vorn bis vorn_grad, hinten ab hinten_grad), mal 1 - je_fertigkeit x Schleichen, im Stehen mal still; so nah (Felder) wie vor_der_nase sieht er ihn von vorn immer, nie weiter als aufrecht. volk, statur: so auffaellig ist der Koerper (Chef 16.12., 11:15). nacht: im Dunkeln ohne Fackel und Funke sieht so viel weniger weit, wer nicht in nachtsicht steht. schein (Vorschlag Bello 29.12., Zahl nimmt der Chef ab): im Schein einer angezuendeten Wandfackel sieht so viel weiter, wer den Helden sieht, geduckt wie aufrecht, auch mit Nachtsicht und im Rudel; nicht Bosse (wachsam); aufrecht auf ganze Felder aufgerundet. verdeckt: Kacheln, hinter denen er ungesehen bleibt, geprueft an sicht_proben_je_feld Stellen je Feld. Sieht er ihn, horcht er erst auf: er bleibt stehen, dreht sich hin, das Herz schlaegt (herzschlag_ms, herzschlag_pegel), mindestens horchen_ms lang; das Zeichen beginnt mit der Deckkraft zeichen_blass. Erst nach verdacht_ms + verdacht_je_fertigkeit_ms x Schleichen jagt er, von vorn vorn_eile mal so schnell; sieht er ihn solange nicht, vergisst er mit vergessen mal so schnell, auch wenn der Held aufrecht geht und ihn niemand aus dem Rudel sieht. boden_ms: so lange haelt das Aufrichten die Fuesse noch am Boden. rock_bein: so weit vom Knoechel zum Knie bleibt unter einer Robe das Bein. wende_grad_je_s: so schnell wendet er sich geduckt im Stand. wende_takt: so viel schneller als im Gang tritt er dabei. schritt_pegel: so viel leiser klingt ein geduckter Schritt. Wer angreift, bevor er gejagt wird, beginnt den Kampf. wachsam: Bosse, die nur wie bisher bemerken und sich nicht ueberraschen lassen. volk_gewinn: so viel von jedem Punkt Schleichen kommt bei diesem Volk an (fehlt es: 1). uebung: Benutzungen, die ein gelungenes Anschleichen zaehlt, uebung_bemerkt: die ein Fehlschlag zaehlt (Chef 28.12., 22:40); beides sofort, jeder Gegner einmal, bis er neu erscheint
 
 | Eintrag | Hügelvolk | Zwerg | Elf | Orkblütiger | schlank | kraeftig |
 |---|---|---|---|---|---|---|
 | volk | 0,94 | 0,97 | 0,96 | 1,16 |  |  |
 | volk_gewinn | 1,1 | 1,05 | 1,05 | 0,7 |  |  |
 | statur |  |  |  |  | 0,95 | 1,05 |
+
+### welt.verfolgen
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `aufgeben_ms` | 1600 | – | – |
+| `ans_feuer_ms` | 10000 | – | – |
+| `am_feuer_ms` | 1100 | – | – |
+| `rand_felder` | 2 | – | – |
+| `laut_pegel` | 0,8 | – | – |
+| `sicht_blende_ms` | 400 | – | – |
+| `sicht_rudel_ms` | 2000 | – | – |
+
+- **liesmich:** A (Chef 29.12.: Tiere drehten einfach um, fuer den Spieler nicht nachvollziehbar), abgenommen am Film (Chef 29.12., Daumen 454514380): entkommt der Held, bleibt das Tier aufgeben_ms stehen, sieht ihm nach und gibt mit laut_pegel seinen Ruhelaut (leiser mit der Entfernung), dann geht es heim. Steht der Held an einem Schutzort, an dem ihn jemand abschirmt (Garrick, Morwen), folgt es hoechstens ans_feuer_ms bis rand_felder vor den Kreis, wird dort abgewehrt und haelt am_feuer_ms inne, waehrend die Fackel aus dem Feuer kommt. sicht_blende_ms (Bello 29.12.): so lange blendet ein Monster am Rand der Sicht ein und aus. sicht_rudel_ms (Bello 29.12.): hoechstens so lange nach dem letzten eigenen Blick bleibt eines zu sehen, weil ein anderes seines Rudels noch in Sicht ist
 
 ## zustaende
 
@@ -2987,7 +3062,7 @@ Gelesen in: `regeln/mars.gd`
 | `fertigkeit_grund` | 10 | A (870a 6, kein Klassenfilter): Beute nach den Fertigkeiten des Helden gewichtet: Gewicht je Grundform = fertigkeit_grund + Wert der Fertigkeit, die sie braucht (Waffengruppe, Ruestung, Schild); ohne Fertigkeit fertigkeit_grund + fertigkeit_grund | `skripte/beute.gd` |
 
 - **spanne:** 644a A mit Spanne (Chef 12.11., 08:21; DESIGN-BRS.md 11 'Gegenstandsstufe'): die Gegenstandsstufe hebt die Zusatzeigenschaften in Schritten von zusatz_schritt_stufen Stufen (1-3 einmal, 4-6 doppelt, 7-9 dreifach ...); 'spanne' [von, bis] mal Schritt, beim Fund gewuerfelt, am Stueck steht die Zahl, die wirkt; Schutzwert 'wert' mal Schritt; Grundwert je Stueck immer +1; Fertigkeit (episch) +1, ab Stufe 6 +2. Rechnung tools/sim444/stufe644a.py
-- **einzelstuecke:** 161 Schritt 1 (Salzwedel 17.12.): die Werte je Einzelstueck stehen im Gegenstandskatalog, Feld einzel {seltenheit, guete, zusatz}, Grundform im Feld grundform. Frueher hier: 870.6 (870a 6 A: alt „+1“ wird Meisterhaft, Zusatzeigenschaften nur aus N 11): Werte A nach den alten Stuecken (Uniques.kt; Strahlen-, Feuer-, Blutungs- und Schadenswerte durch kritisch, Zauberschaden, Leben ersetzt); Namen und Texte im Gegenstandskatalog; Fluesterklinge als Dolch (Homer 870.14); vier neue Stuecke der Truhe cave_3 (STORY-BRS-HELD.md); Wurfwaffen (Elstern) fehlt noch eine Grundform
+- **einzelstuecke:** 161 Schritt 1 (Salzwedel 17.12.): die Werte je Einzelstueck stehen im Gegenstandskatalog, Feld einzel {seltenheit, guete, zusatz}, Grundform im Feld grundform. Frueher hier: 870.6 (870a 6 A: alt „+1“ wird Meisterhaft, Zusatzeigenschaften nur aus N 11): Werte A nach den alten Stuecken (Uniques.kt; Strahlen-, Feuer-, Blutungs- und Schadenswerte durch kritisch, Zauberschaden, Leben ersetzt); Namen und Texte im Gegenstandskatalog; Fluesterklinge als Dolch (Homer 870.14); vier neue Stuecke der Truhe cave_3 (STORY-BRS-HELD.md); Wurfwaffen: Elstern, Grundform throwing_knife (28.12.)
 
 ### gegenstaende.zusatzzahl
 
@@ -3273,12 +3348,16 @@ Gelesen in: `regeln/tragkraft.gd`
 
 ## anzeige
 
-- **Herkunft der Zahlen:** Anzeige am Handy, keine Spielregel. schrift_hoechstens: bis zu dieser Schriftgroesse des Handys (Einstellungen, Anzeige) waechst die Schrift des Spiels mit, darueber bleibt sie stehen (Chef im Chat 28.12.: Ja, Deckel ist bei 1,3-fach; davor: man kann jetzt nicht fuer jeden eine Sonderregel einbauen). Gelesen an einer Stelle: skripte/stil.gd schrift_vom_handy
-- **Gelesen von:** `skripte/stil.gd`
+- **Herkunft der Zahlen:** Anzeige am Handy, keine Spielregel. schrift_hoechstens: bis zu dieser Schriftgroesse des Handys (Einstellungen, Anzeige) waechst die Schrift des Spiels mit, darueber bleibt sie stehen (Chef im Chat 28.12.: Ja, Deckel ist bei 1,3-fach; davor: man kann jetzt nicht fuer jeden eine Sonderregel einbauen). Gelesen an einer Stelle: skripte/stil.gd schrift_vom_handy. meldung_ms, meldung_lang_ms: so lange steht die kurze Meldung oben auf der Karte, in einer Zeile wie bisher, umgebrochen laenger (Bello 29.12., 10:29); hinweis_zeichen_ms: so lange steht der Hinweis zu den Ausrufezeichen beim ersten Schleichen, meldung_lang_ms davon muss er gestanden haben, sonst kommt er beim naechsten Schleichen wieder (Bello 29.12.; skripte/spiel.gd schleichen_um); meldung_abstand_dp: so weit unter der Kopfleiste, die mit der Schrift waechst (Bello 29.12., 10:40; bei Schrift 1,0 wie bisher 72 dp unter dem Rand); skripte/steuerung.gd kurz
+- **Gelesen von:** `skripte/spiel.gd`, `skripte/steuerung.gd`, `skripte/stil.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `schrift_hoechstens` | 1,3 | – | `skripte/stil.gd` |
+| `meldung_ms` | 1800 | – | `skripte/steuerung.gd` |
+| `meldung_lang_ms` | 3000 | – | `skripte/spiel.gd`, `skripte/steuerung.gd` |
+| `hinweis_zeichen_ms` | 6000 | – | `skripte/spiel.gd` |
+| `meldung_abstand_dp` | 8,917 | – | `skripte/steuerung.gd` |
 
 ## schwierigkeit
 

@@ -19,6 +19,18 @@ var netz: MeshInstance3D          # die Höhle selbst
 var quellen: Array[Vector3] = []  # Orte der sichtbaren Quellen (tests/hoehlenlicht_quellen.gd)
 var _netze := {}                  # Ort → Netz, aus dem Requisiten kommen
 var _toene := {}                  # Shader → Fassung mit Ton
+var wand_schnitt_daten: Dictionary = {}
+var _wand_mats: Array[Dictionary] = []
+var _wand_flammen: Array[Dictionary] = []
+var _pfosten: Array[Dictionary] = []
+var _wand_aktiv := false
+var _wand_nutze_cut := false
+var _vorwaerm_rest := 0
+var _vorwaerm_verbunden := false
+static var _wand_cut_sh: Dictionary = {}
+const WAND_CUT_UNIFORMS := "uniform float wall_cut_on = 0.0;\nuniform vec3 wall_cut_cam = vec3(0.0);\nuniform vec3 wall_cut_ziel = vec3(0.0);\nuniform float wall_cut_r_in = 0.0;\nuniform float wall_cut_r_out = 0.0;\nuniform float wall_cut_ziel_ab = 0.0;\nuniform float wall_cut_unten_y = 1.0;\nuniform float wall_cut_pf_fade = 0.0;\nuniform int wall_cut_n = 0;\nuniform vec3 wall_cut_pts[__MAX_PUNKTE__];\nuniform float wall_cut_kf_in = 0.0;\nuniform float wall_cut_kf_out = 0.0;\nuniform float wall_cut_kf_ab = 0.0;\n"
+const WAND_CUT_ANKER := "\tif (weg > 0.0 && "
+const WAND_CUT_CODE := "\tif (!IN_SHADOW_PASS && wall_cut_on > 0.5) {\n\t\tfloat wc_fade = wall_cut_pf_fade;\n\t\tvec3 wc_ab = wall_cut_ziel - wall_cut_cam;\n\t\tfloat wc_len = max(length(wc_ab), 0.001);\n\t\tvec3 wc_dir = wc_ab / wc_len;\n\t\tfloat wc_t = dot(wpos - wall_cut_cam, wc_dir);\n\t\tif (wc_t > 0.0 && wc_t < wc_len - wall_cut_ziel_ab) {\n\t\t\tvec3 wc_p = wall_cut_cam + wc_dir * wc_t;\n\t\t\tvec3 wc_dv = wpos - wc_p;\n\t\t\tif (wc_dv.y < 0.0) wc_dv.y *= wall_cut_unten_y;\n\t\t\tfloat wc_d = length(wc_dv);\n\t\t\twc_fade = max(wc_fade, 1.0 - smoothstep(wall_cut_r_in, wall_cut_r_out, wc_d));\n\t\t}\n\t\tfor (int i = 0; i < __MAX_PUNKTE__; i++) {\n\t\t\tif (i >= wall_cut_n) break;\n\t\t\tvec3 kf_ab = wall_cut_pts[i] - wall_cut_cam;\n\t\t\tfloat kf_len = max(length(kf_ab), 0.001);\n\t\t\tvec3 kf_dir = kf_ab / kf_len;\n\t\t\tfloat kf_t = dot(wpos - wall_cut_cam, kf_dir);\n\t\t\tif (kf_t > 0.0 && kf_t < kf_len - wall_cut_kf_ab) {\n\t\t\t\tvec3 kf_p = wall_cut_cam + kf_dir * kf_t;\n\t\t\t\tvec3 kf_dv = wpos - kf_p;\n\t\t\t\tif (kf_dv.y < 0.0) kf_dv.y *= wall_cut_unten_y;\n\t\t\t\tfloat kf_d = length(kf_dv);\n\t\t\t\twc_fade = max(wc_fade, 1.0 - smoothstep(wall_cut_kf_in, wall_cut_kf_out, kf_d));\n\t\t\t}\n\t\t}\n\t\tif (wc_fade > 0.0) {\n\t\t\tconst float bayer[16] = float[16](\n\t\t\t\t0.0/16.0,  8.0/16.0,  2.0/16.0, 10.0/16.0,\n\t\t\t\t12.0/16.0, 4.0/16.0, 14.0/16.0,  6.0/16.0,\n\t\t\t\t3.0/16.0, 11.0/16.0,  1.0/16.0,  9.0/16.0,\n\t\t\t\t15.0/16.0, 7.0/16.0, 13.0/16.0,  5.0/16.0\n\t\t\t);\n\t\t\tivec2 bp = ivec2(mod(FRAGCOORD.xy, 4.0));\n\t\t\tif (wc_fade > bayer[bp.y * 4 + bp.x]) discard;\n\t\t}\n\t}\n"
 
 static func daten() -> Dictionary:
 	var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATEI))
@@ -41,6 +53,8 @@ static func baue(kampfort: Node3D, env: Environment, sonne: DirectionalLight3D) 
 	h.kf = kampfort
 	h.allg = d["allgemein"]
 	h.ort = d["orte"][kampfort.platz]
+	h.wand_schnitt_daten = d.get("wand_schnitt", {})
+	h._vorwaerm_rest = maxi(int(h.wand_schnitt_daten.get("vorwaerm_frames", 0)), 0)
 	h.set_meta("funke", d["funke"])
 	kampfort.forest.add_child(h)
 	h._baue(env, sonne)
@@ -136,6 +150,9 @@ func _netz_umbauen() -> void:
 		elif stoff == "pilz" and ort.has("pilz_glut"):
 			m = m.duplicate()
 			(m as ShaderMaterial).set_shader_parameter("glow", ort["pilz_glut"])
+		if (wand_schnitt_daten.get("stoffe", {}) as Dictionary).has(stoff):
+			m = m.duplicate()
+		_merke_wand(m, stoff)
 		stoffe.append(m)
 	netz.mesh = am
 	for i in stoffe.size(): netz.set_surface_override_material(i, stoffe[i])
@@ -206,6 +223,198 @@ func _getoent(alt: Material, ton: Color, ohne_gruen := false) -> Material:
 		m.set_shader_parameter("erdton", _v(g["ton"]))
 	return m
 
+static func _wand_cut_shader(base_sh: Shader, max_punkte: int) -> Shader:
+	var key: String = base_sh.code
+	if key.contains("wall_cut_on"):
+		return base_sh
+	var n := maxi(max_punkte, 1)
+	var cache_key := [key, n]
+	if not _wand_cut_sh.has(cache_key):
+		var sh := Shader.new()
+		var n_s := str(n)
+		var u := WAND_CUT_UNIFORMS.replace("__MAX_PUNKTE__", n_s)
+		var c := WAND_CUT_CODE.replace("__MAX_PUNKTE__", n_s)
+		sh.code = key.replace("void vertex() {", u + "void vertex() {").replace(WAND_CUT_ANKER, c + WAND_CUT_ANKER)
+		_wand_cut_sh[cache_key] = sh
+	return _wand_cut_sh[cache_key] as Shader
+
+func _merke_wand(mat: Material, stoff: String) -> void:
+	var stoffe: Dictionary = wand_schnitt_daten.get("stoffe", {})
+	if not stoffe.has(stoff):
+		return
+	var sm := mat as ShaderMaterial
+	if sm == null or sm.shader == null or sm.shader.code.contains("wall_cut_on") or not sm.shader.code.contains(WAND_CUT_ANKER):
+		return
+	var normal_sh: Shader = sm.shader
+	var max_p: int = int((wand_schnitt_daten["kaempfer"] as Dictionary)["max_punkte"])
+	_wand_mats.append({
+		"mat": sm,
+		"stoff": stoff,
+		"normal": normal_sh,
+		"cut": _wand_cut_shader(normal_sh, max_p),
+		"cfg": stoffe[stoff] as Dictionary,
+	})
+
+func _nach_vorwaerm_draw() -> void:
+	_vorwaerm_verbunden = false
+	if _vorwaerm_rest > 0:
+		_vorwaerm_rest -= 1
+	if _vorwaerm_rest > 0 and not _wand_aktiv:
+		if not RenderingServer.frame_post_draw.is_connected(_nach_vorwaerm_draw):
+			RenderingServer.frame_post_draw.connect(_nach_vorwaerm_draw, CONNECT_ONE_SHOT)
+		_vorwaerm_verbunden = true
+		return
+	if not _wand_aktiv:
+		_wand_nutze_cut = false
+		for entry: Dictionary in _wand_mats:
+			var sm: ShaderMaterial = entry["mat"]
+			if is_instance_valid(sm):
+				sm.shader = entry["normal"] as Shader
+
+
+static func _strahl_abstand(p: Vector3, cam_pos: Vector3, ziel: Vector3, abstand_ziel_m: float) -> float:
+	var ab := ziel - cam_pos
+	var l := maxf(ab.length(), 0.001)
+	var dir := ab / l
+	var t := (p - cam_pos).dot(dir)
+	if t <= 0.0 or t >= l - abstand_ziel_m:
+		return INF
+	return (p - (cam_pos + dir * t)).length()
+
+static func _smoothstep(e0: float, e1: float, x: float) -> float:
+	var t := clampf((x - e0) / maxf(e1 - e0, 0.0001), 0.0, 1.0)
+	return t * t * (3.0 - 2.0 * t)
+
+func _wand_fade_punkt(p: Vector3, cam_pos: Vector3, ziel_w: Vector3, r_in: float, r_out: float, ab_ziel: float, pts: PackedVector3Array, pt_n: int, kf_r: float, kf_ab: float) -> float:
+	var fade := 0.0
+	var d0 := _strahl_abstand(p, cam_pos, ziel_w, ab_ziel)
+	if d0 < r_out:
+		fade = maxf(fade, 1.0 - _smoothstep(r_in, r_out, d0))
+	for i in pt_n:
+		var di := _strahl_abstand(p, cam_pos, pts[i], kf_ab)
+		if di < kf_r:
+			fade = 1.0
+			break
+	return fade
+
+## Schaltet nur feldstein und balken beim Drehen auf die Bayer-4x4-Ausschnitt-Variante (im Ausgangsblick bleibt der normale Shader ohne Zusatz-discard).
+## Hinter der Kampfblende waermt _vorwaerm_rest die Pipeline mit wall_cut_on=0.0 einmalig vor (0 px Aenderung).
+func wand_schnitt(dreh_grad: float, cam_pos: Vector3, ziel_pos: Vector3, kaempfer_pts: Array[Vector3] = []) -> void:
+	if _wand_mats.is_empty() or wand_schnitt_daten.is_empty():
+		return
+	var aktiv_ab: float = float(wand_schnitt_daten["aktiv_ab_grad"])
+	var ziel_h: float = float(wand_schnitt_daten["ziel_hoehe_m"])
+	var kf_cfg: Dictionary = wand_schnitt_daten["kaempfer"]
+	var kf_h: float = float(kf_cfg["hoehe_m"])
+	var kf_ab: float = float(kf_cfg["abstand_m"])
+	var kf_max: int = int(kf_cfg["max_punkte"])
+	var aktiv: bool = absf(dreh_grad) >= aktiv_ab
+	var ziel_w := Vector3(ziel_pos.x, ziel_h, ziel_pos.z)
+
+	var pts_arr := PackedVector3Array()
+	pts_arr.resize(kf_max)
+	var pt_n := 0
+	for kp: Vector3 in kaempfer_pts:
+		if pt_n >= kf_max:
+			break
+		pts_arr[pt_n] = Vector3(kp.x, kp.y + kf_h, kp.z)
+		pt_n += 1
+
+	var will_vorwaerm := (not aktiv) and _vorwaerm_rest > 0
+	if will_vorwaerm and not _vorwaerm_verbunden:
+		if not RenderingServer.frame_post_draw.is_connected(_nach_vorwaerm_draw):
+			RenderingServer.frame_post_draw.connect(_nach_vorwaerm_draw, CONNECT_ONE_SHOT)
+		_vorwaerm_verbunden = true
+	var nutze_cut := aktiv or will_vorwaerm
+	_wand_aktiv = aktiv
+	if nutze_cut != _wand_nutze_cut:
+		_wand_nutze_cut = nutze_cut
+		for entry: Dictionary in _wand_mats:
+			var sm: ShaderMaterial = entry["mat"]
+			if not is_instance_valid(sm):
+				continue
+			sm.shader = (entry["cut"] if nutze_cut else entry["normal"]) as Shader
+			if nutze_cut:
+				var cfg: Dictionary = entry["cfg"]
+				var is_b: bool = String(entry["stoff"]) == "balken"
+				sm.set_shader_parameter("wall_cut_on", 1.0 if aktiv else 0.0)
+				sm.set_shader_parameter("wall_cut_r_in", float(cfg["r_in"]))
+				sm.set_shader_parameter("wall_cut_r_out", float(cfg["r_out"]))
+				sm.set_shader_parameter("wall_cut_ziel_ab", float(cfg["abstand_ziel_m"]))
+				sm.set_shader_parameter("wall_cut_unten_y", float(cfg["unten_y_faktor"]))
+				sm.set_shader_parameter("wall_cut_pf_fade", 0.0)
+				sm.set_shader_parameter("wall_cut_kf_in", float(kf_cfg["balken_r_in" if is_b else "feldstein_r_in"]))
+				sm.set_shader_parameter("wall_cut_kf_out", float(kf_cfg["balken_r_out" if is_b else "feldstein_r_out"]))
+				sm.set_shader_parameter("wall_cut_kf_ab", kf_ab)
+	if nutze_cut:
+		for entry: Dictionary in _wand_mats:
+			var sm: ShaderMaterial = entry["mat"]
+			if not is_instance_valid(sm):
+				continue
+			sm.set_shader_parameter("wall_cut_on", 1.0 if aktiv else 0.0)
+			sm.set_shader_parameter("wall_cut_cam", cam_pos)
+			sm.set_shader_parameter("wall_cut_ziel", ziel_w)
+			sm.set_shader_parameter("wall_cut_n", pt_n)
+			sm.set_shader_parameter("wall_cut_pts", pts_arr)
+
+	# Ganze Stuetzbalken vor einem Kaempfer weich (Bayer 4x4, wall_cut_pf_fade) ausblenden statt hartem visible-Sprung.
+	var pf_r_in: float = float(kf_cfg["pfosten_r_in"])
+	var pf_r_out: float = float(kf_cfg["pfosten_r_out"])
+	for pe: Dictionary in _pfosten:
+		var kn: Node3D = pe["node"]
+		if not is_instance_valid(kn):
+			continue
+		var pf_fade := 0.0
+		if aktiv and pt_n > 0:
+			var wg := kn.global_position
+			var px := wg.x
+			var pz := wg.z
+			var y0 := wg.y + float(pe["dy0"])
+			var y1 := wg.y + float(pe["dy1"])
+			var min_d := INF
+			for i in pt_n:
+				var kp := pts_arr[i]
+				var dx := kp.x - cam_pos.x
+				var dz := kp.z - cam_pos.z
+				var t := clampf(((px - cam_pos.x) * dx + (pz - cam_pos.z) * dz) / maxf(dx * dx + dz * dz, 0.0001), 0.0, 1.0)
+				if t > 0.0 and t < 1.0:
+					var sx := cam_pos.x + dx * t
+					var sy := cam_pos.y + (kp.y - cam_pos.y) * t
+					var sz := cam_pos.z + dz * t
+					var py := clampf(sy, y0, y1)
+					min_d = minf(min_d, Vector3(sx - px, sy - py, sz - pz).length())
+			if min_d < pf_r_out:
+				pf_fade = 1.0 - _smoothstep(pf_r_in, pf_r_out, min_d)
+		kn.visible = pf_fade < 0.999
+		for sm: ShaderMaterial in pe["mats"]:
+			if is_instance_valid(sm):
+				sm.set_shader_parameter("wall_cut_pf_fade", pf_fade)
+
+	# Wandfackel-Flammen samt Schein mit ihrer Wand ausblenden; das Licht am Boden bleibt unberuehrt.
+	var fl_cfg: Dictionary = wand_schnitt_daten.get("flamme_aus", {})
+	if not fl_cfg.is_empty():
+		var fl_r_in: float = float(fl_cfg["r_in"])
+		var fl_r_out: float = float(fl_cfg["r_out"])
+		var fl_ab: float = float(fl_cfg["abstand_ziel_m"])
+		var fl_kf_r: float = float(fl_cfg["kaempfer_r"])
+		var fl_w0: float = float(fl_cfg["weich_ab"])
+		var fl_w1: float = float(fl_cfg["aus_ab"])
+		for fe: Dictionary in _wand_flammen:
+			var fl: MeshInstance3D = fe["node"]
+			if not is_instance_valid(fl):
+				continue
+			var vis := 1.0
+			if aktiv:
+				var fpos: Vector3 = fl.global_position
+				var fade := _wand_fade_punkt(fpos, cam_pos, ziel_w, fl_r_in, fl_r_out, fl_ab, pts_arr, pt_n, fl_kf_r, kf_ab)
+				if fade > 0.0:
+					vis = 1.0 - _smoothstep(fl_w0, fl_w1, fade)
+			fl.visible = vis > 0.001
+			for me: Dictionary in fe["mats"]:
+				var sm: ShaderMaterial = me["mat"]
+				if is_instance_valid(sm):
+					sm.set_shader_parameter("kraft", float(me["kraft"]) * vis)
+
 ## Die Höhle wirft nur für diese Lichter Schatten (Säulen, Pfosten), unsichtbar, ohne die leuchtenden Stoffe
 func _schattenwerfer() -> void:
 	var am := ArrayMesh.new()
@@ -270,6 +479,10 @@ func _stelle(s: Dictionary) -> void:
 		return
 	var k := Node3D.new()
 	k.name = "Stueck_" + String(s["art"])
+	var pf_y0 := INF
+	var pf_y1 := -INF
+	var pf_mats: Array[ShaderMaterial] = []
+	var gross_s := float(s["gross"])
 	for schnitt: Array in _schneide(s):
 		var stoff: String = schnitt[0]
 		var m := MeshInstance3D.new()
@@ -277,16 +490,26 @@ func _stelle(s: Dictionary) -> void:
 		m.position = -_v(s["mitte"])
 		m.layers = PILZ_EBENE if s["art"] == "pilz" else HOEHLE_EBENE
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		m.material_override = schnitt[2]
+		m.material_override = (schnitt[2] as Material).duplicate()
+		m.set_meta("stoff", stoff)
 		if stoff == "feldstein": m.material_override = _getoent(m.material_override, _c(ort["wand_ton"]) * float(allg["stein_abdunkeln"]))
 		if s.has("glut"):
 			m.material_override = m.material_override.duplicate()
 			(m.material_override as ShaderMaterial).set_shader_parameter("glow", s["glut"])
+		_merke_wand(m.material_override, stoff)
+		if s["art"] == "pfosten" and m.mesh != null:
+			var bb: AABB = m.mesh.get_aabb()
+			pf_y0 = minf(pf_y0, (bb.position.y + m.position.y) * gross_s)
+			pf_y1 = maxf(pf_y1, (bb.end.y + m.position.y) * gross_s)
+			if m.material_override is ShaderMaterial:
+				pf_mats.append(m.material_override as ShaderMaterial)
 		k.add_child(m)
 	k.position = _v(s["pos"])
 	k.rotation_degrees = _v(s["dreh"])
-	k.scale = Vector3.ONE * float(s["gross"])
+	k.scale = Vector3.ONE * gross_s
 	add_child(k, true)
+	if s["art"] == "pfosten" and pf_y0 <= pf_y1:
+		_pfosten.append({"node": k, "dy0": pf_y0, "dy1": pf_y1, "mats": pf_mats})
 	if s["art"] == "pilz": quellen.append(k.position)
 
 ## Flamme der Handfackel (skripte/fackel.gd), am Lagerfeuer mit den Funken des Dorffeuers
@@ -300,6 +523,18 @@ func _flamme(f: Dictionary) -> void:
 	fl.position = _v(f["pos"])
 	fl.scale = Vector3.ONE * float(f["gross"])
 	add_child(fl, true)
+	if bool(f.get("wand", false)):
+		var fl_mats: Array[Dictionary] = []
+		for ch: Node in fl.get_children():
+			var mi := ch as MeshInstance3D
+			if mi == null:
+				continue
+			var sm := mi.material_override as ShaderMaterial
+			if sm == null:
+				continue
+			var orig_k: Variant = sm.get_shader_parameter("kraft")
+			fl_mats.append({"mat": sm, "kraft": float(orig_k) if orig_k != null else 1.0})
+		_wand_flammen.append({"node": fl, "pos": fl.position, "mats": fl_mats})
 	quellen.append(fl.position)
 	if f["funken"] and Grafik.kits():
 		HoehlenEffekte.teil(self, HoehlenEffekte.FEUER, fl.position - Vector3(0, float(allg["flamme_ueber"]) * float(f["gross"]), 0), {"lagen": ["Embers"]})

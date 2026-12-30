@@ -38,5 +38,15 @@
     "flamme_tempo": [0.5, 1.0],
     "schein": 2.2
   },
-  "insel_kraft": 1.6
+  "insel_kraft": 1.6,
+  "insel_handy": {
+    "_": "Schein von Laternen und Fenstern auf Boden und Gras am Handy (Renderer mobile), je Ort; ohne Eintrag wie bisher. Anteil ohne die Umrechnung eckfarbe (0 = wie bisher, 1 = voll), ab welcher Nähe zum Licht (0 weit weg, etwa 1 darunter) er beginnt und ab welcher er ganz gilt.",
+    "village": [0.6, 0.03, 0.3]
+  },
+  "insel_ufer": [-0.06, -0.01],
+  "_insel_ufer": "Flussbett: unter der ersten Höhe in Metern kein stärkerer Schein (er schimmerte neben der Brücke durch das Wasser), ab der zweiten ganz.",
+  "insel_stoffe": {
+    "_": "Flächen aus einem anderen Netz als dem Boden, auf denen der Schein liegen muss (Bretter der Brücke), je Ort: Stoff und bis zu welcher Höhe in Metern.",
+    "village": {"bretter": 0.2}
+  }
 }

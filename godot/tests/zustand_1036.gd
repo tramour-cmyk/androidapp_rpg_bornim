@@ -1,8 +1,8 @@
 # 1036 (Chef 12.11., 14:48, Build 280: „da sieht man kein Brennen. Das hatten wir alles schon unter Kotlin, die ganzen Effekte,
 # die sichtbaren“): die Zustände an den Figuren im Probekampf (Kämpfer, Söldner Kleriker, Wölfe). Je Zustand trägt ihn der Held
-# und ein Wolf PHASE_MS lang (nur gezeigt, nicht gerechnet), dann flackert je Schadenszustand einmal der Schaden der Runde auf.
+# und ein Wolf PHASE_MS lang (nur gezeigt, nicht gerechnet), dann kommt je Schadenszustand einmal der Schaden der Runde.
 # Ohne Bild (Test im Bau): je Zustand zeichnet die Tafel etwas (Ecken > 0; Bluten nur mit Blut an), der betäubte Wolf schwankt
-# und steht nach dem Ende wieder an seinem Platz, das Aufflackern kommt; Exit = Zahl der Fehler. Mit Bild (Film, kampf=1036 in
+# und steht nach dem Ende wieder an seinem Platz, das alte Aufflackern kommt nur ohne eigenen Effekt; Exit = Zahl der Fehler. Mit Bild (Film, kampf=1036 in
 # godot.yml): dieselbe Folge, oben der Name des Zustands; 17:04 (Chef: „woher die Effekte?“) je Zustand zuerst der Effekt aus dem
 # Paket (Status Effects VFX, sonst Stylized VFX oder Combat VFX Mega; wo keiner passt, steht „Paket: keiner“), dann eigen
 # verstärkt (zustandsbild.gd KRAFT), der Chef wählt. Die Pakete liegen nur im Bau unter godot/addons (Lizenz: nie ins Repo).
@@ -131,7 +131,8 @@ func _lauf() -> void:
 		_fehler("nach dem Ende der Zustände hängen noch %d Effekte des Pakets" % ui._paket_fx.size())
 	if fig_w.model.position.distance_to(platz) > 0.001:
 		_fehler("der Wolf steht nach dem Betäuben nicht an seinem Platz (%.3f m)" % fig_w.model.position.distance_to(platz))
-	# je Schadenszustand einmal das Aufflackern der Runde (mars.gd _tick: ohne Täter, Zeile nach ST_HURTS)
+	# je Schadenszustand die Meldung der Runde (mars.gd _tick: ohne Täter, Zeile nach ST_HURTS): mit eigenem Effekt (WirkungsVfx.hat)
+	# hängt der am Wolf und nichts Altes flackert darüber (Chef 29.12., Testbuild 335), ohne eigenen Effekt flackert es einmal auf
 	for st in ["BURN", "POISON", "BLEED"]:
 		var f = kf.mars.find(wolf)
 		var e: Dictionary = kf.shown.duplicate()
@@ -148,9 +149,12 @@ func _lauf() -> void:
 		for fl in ui.flares:
 			if String(fl.on) == wolf and String(fl.st) == st:
 				da = true
-		print("Aufflackern %s: %s" % [st, "ja" if da else "nein"])
-		if not da:
-			_fehler("kein Aufflackern bei %s" % st)
+		var eigen: bool = WirkungsVfx.hat(st)
+		print("Aufflackern %s: %s, eigener Effekt %s" % [st, "ja" if da else "nein", "ja" if eigen else "nein"])
+		if da == eigen:
+			_fehler("%s bei %s" % ["altes Aufflackern über dem eigenen Effekt" if eigen else "kein Aufflackern", st])
+		if eigen and (st != "BLEED" or blut > 0) and not ui._paket_fx.has(wolf + "|" + st):
+			_fehler("%s: der eigene Effekt hängt in der Schadensrunde nicht am Wolf" % st)
 		await _bilder(int(FPS * 1.5) if film else 20)
 	print("Tafel höchstens %d µs je Bild" % max_us)
 	print("ZUSTAND1036 %d Fehler" % fehler)

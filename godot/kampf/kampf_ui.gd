@@ -11,6 +11,7 @@ const Figur = preload("res://kampf/figur.gd")     # 494: Figur.vier
 const Zauber = preload("res://kampf/zauber.gd")
 const VfxZauberSkript = preload("res://kampf/vfx_zauber.gd")
 const Tafel = preload("res://kampf/tafel.gd")
+const Vorbereiten = preload("res://kampf/vorbereiten.gd")
 const Zustandsbild = preload("res://kampf/zustandsbild.gd")     # 1036: Zustände an der Figur
 const Tips = preload("res://kampf/marstips.gd")
 const SchussHeld = preload("res://kampf/schuss_held.gd")     # t332.9: Zahlen zur Sehne (regeln/schuss_held.json)
@@ -455,7 +456,16 @@ var druck_pos := Vector2.ZERO
 var _planzeilen_alt := ""
 
 
+## Netz und Zauber dieses Kampfs, unter der Kampfblende vorbereitet (vorbereiten.gd); ohne Blende (Proben, Tests) nicht
+var vorbereiten: Node3D = null
+
 func _process(_dt: float) -> void:
+	if vorbereiten == null and kampfort.verhuellt:
+		vorbereiten = Vorbereiten.new(self, kampfort)
+		kampfort.add_child(vorbereiten)
+		vorbereiten.planen()     # der erste Schritt erst im nächsten Bild: das erste unter der Blende ist schon lang
+	elif vorbereiten != null:
+		vorbereiten.schritt()
 	if druck_t0 > 0 and int(uhr.call()) - druck_t0 >= int(LANG_S * 1000.0):
 		druck_t0 = 0
 		var was := scene_tip(druck_pos)
@@ -999,15 +1009,16 @@ func _button(label: String, enabled := true, go: Callable = Callable(), selected
 	if not tip.is_empty():     # 536: langes Drücken zeigt, was der Knopf tut; losgelassen danach tut er nichts
 		# 564 (Chef 04.11., 17:06: „Lambda capture at index 0 was freed“): ein kurzer Druck baut die Knöpfe neu, bevor der Zeitgeber
 		# abläuft; der Zeitgeber hält den Knopf darum nur schwach (weakref), ein freigegebener Knopf ist dann einfach null
-		b.button_down.connect(func():
-			var t0 := Time.get_ticks_msec()
-			b.set_meta("unten", t0)
-			var schwach: WeakRef = weakref(b)
-			get_tree().create_timer(LANG_S, true, false, true).timeout.connect(func():
-				var bb = schwach.get_ref()
-				if bb != null and bb.is_pressed() and int(bb.get_meta("unten", -1)) == t0:
-					bb.set_meta("lang", true)
-					show_tip(str(tip[lang]))))
+		b.button_down.connect(func() -> void: _lang_druck(b, tip))
+		# ein gesperrter Knopf meldet kein button_down und kein pressed: hier zählt der Finger selbst, ausgelöst wird nichts
+		b.gui_input.connect(func(ev: InputEvent) -> void:
+			if not b.disabled:
+				return
+			if _pressed(ev):
+				_lang_druck(b, tip)
+			elif ((ev is InputEventScreenTouch or ev is InputEventMouseButton) and not ev.is_pressed()) \
+					or ((ev is InputEventScreenDrag or ev is InputEventMouseMotion) and not Rect2(Vector2.ZERO, b.size).has_point(ev.position)):
+				b.set_meta("unten", -1))
 	if go.is_valid():
 		b.pressed.connect(func():
 			if b.get_meta("lang", false):
@@ -1015,6 +1026,19 @@ func _button(label: String, enabled := true, go: Callable = Callable(), selected
 				return
 			go.call())
 	return b
+
+
+## Langes Drücken auf [b]: nach LANG_S steht [tip] da, wenn der Finger noch darauf liegt
+func _lang_druck(b: Button, tip_text: Array) -> void:
+	var t0 := Time.get_ticks_msec()
+	b.set_meta("unten", t0)
+	var schwach: WeakRef = weakref(b)
+	get_tree().create_timer(LANG_S, true, false, true).timeout.connect(func() -> void:
+		var bb: Button = schwach.get_ref()
+		if bb != null and (bb.disabled or bb.is_pressed()) and int(bb.get_meta("unten", -1)) == t0:
+			if not bb.disabled:
+				bb.set_meta("lang", true)
+			show_tip(str(tip_text[lang])))
 
 
 ## Eine Knopfzeile; Wörter werden nie getrennt; lange Aufschriften bekommen mehr Breite, erst dann wird der Text kleiner,
@@ -1162,6 +1186,21 @@ func _spot_name(s: Vector2i) -> String:
 	return t("vorn", "front") if s.x == Mars.FRONT else t("hinten", "back")
 
 
+## Fund 29.12. (leere Hand nach dem letzten Wurfmesser): die andere Waffe ist zu sehen, sobald er am Zug ist, nicht erst mit der
+## nächsten Meldung. waffe_ziehen richtet sie in der Ruhelage aus; von der Haltung davor blendet er in die neue, sonst spränge er
+func _waffe_nachziehen(fig: Figur, an: bool) -> void:
+	if fig.gezogen == an or fig.fighter.hero == null:
+		return
+	var a: AnimationPlayer = fig.anim
+	var davor := String(a.current_animation) if a != null else ""
+	var bei := a.current_animation_position if davor != "" else 0.0
+	fig.waffe_ziehen(an)
+	if davor != "":
+		a.play(davor, 0.0)
+		a.seek(bei, true)
+		fig._idle()
+
+
 func _build_orders() -> void:
 	# 532: Bericht und Befehle zusammen, so hoch wie jetzt; die Tasche nimmt beides ein, damit der Kasten (und die Kamera) nicht springt
 	var ganz_h: float = (log_box.size.y + orders.get_parent().get_theme_constant("separation") if log_box.visible else 0.0) + orders.size.y
@@ -1246,6 +1285,10 @@ func _build_orders() -> void:
 	var f = _naechster_eigener() if matt else m.current()
 	if f == null:
 		return
+	if not matt and f.side == "PARTY":
+		m.leere_ablegen(f)     # die letzte Wurfwaffe ist geworfen: die Wahl gilt schon der anderen Waffe
+		if k.figures.has(f.id):
+			_waffe_nachziehen(k.figures[f.id], f.drawn)
 	var back := _button(t("Zurück", "Back"), true, func(): _set_pick("main"))
 	match "main" if matt else pick:
 		"main":
@@ -1338,7 +1381,7 @@ func _build_orders() -> void:
 				if spare != null:
 					items.append(_button(label + " + " + spare[["de", "en"][lang]], m.can_swap(f), func(): _handlung(f, ["swap", spot, true], label + " + " + spare[["de", "en"][lang]])))
 			if spare != null:
-				items.append(_button(t("Waffe: ", "Weapon: ") + spare[["de", "en"][lang]], m.can_draw(f) if m.kerbe else true, func(): _handlung(f, ["draw"], t("Waffe: ", "Weapon: ") + spare[["de", "en"][lang]])))     # 1275: einmal je Zug
+				items.append(_button(t("Waffe: ", "Weapon: ") + spare[["de", "en"][lang]] + _anzahl(f.wuerfe_von(spare, not f.drawn)), m.can_draw(f) if m.kerbe else true, func(): _handlung(f, ["draw"], t("Waffe: ", "Weapon: ") + spare[["de", "en"][lang]])))     # 1275: einmal je Zug
 			items.append(back)
 			_choices(items)
 		"skills":
@@ -1360,7 +1403,7 @@ func _build_orders() -> void:
 					elif reach.size() == 1:
 						_handlung(f, ["use", skill, reach[0].id], [sk.de, sk.en][lang])
 					else:
-						_set_pick("skill_at", skill)))
+						_set_pick("skill_at", skill), false, false, koennen_tip(s)))
 			items.append(back)
 			_choices(items)
 		"skill_at":
@@ -1431,6 +1474,10 @@ func _build_orders() -> void:
 			_choices(items)
 
 
+func _anzahl(n: int) -> String:     # Wurfwaffen: wie viele noch da sind, Muster der Tasche („×3“); -1: keine Wurfwaffe
+	return " ×%d" % n if n >= 0 else ""
+
+
 ## (6) Auftrag F10 „Jeder Tipp, ob auf Gegner, Platz oder Handlung, zeigt eine Vorschau“: im Kerbensystem stellt eine Handlung der
 ## Knopfzeile erst ihre Vorschau (Kosten in Kerben, Name), ausgelöst wird mit „Bestätigen“ oder einem zweiten Tipp; sonst wie bisher
 ## Chef 14.12., 18:15 („ich habe mein B und kann aber auch C nutzen“), 18:17 („Das Bestätigen und Abbrechen sozusagen nur unten …
@@ -1467,7 +1514,7 @@ func _kerb_leiste(f: Variant, matt: bool, reach: Array) -> void:
 	# 2 Handlungen
 	var frei: bool = not matt and not plan
 	var mitte := [
-		_button(t("Angriff", "Attack"), frei and not reach.is_empty(), func() -> void:
+		_button(t("Angriff", "Attack") + _anzahl(f.wuerfe()), frei and not reach.is_empty(), func() -> void:
 			if vs.knopf(f, reach) == "liste":
 				_set_pick("target"), false, true, _kerb_tip("tip.angriff", Tips.ATTACK)),
 		_button(t("Können", "Abilities"), frei and not m.moves(f).is_empty(), func() -> void: _set_pick("skills"), false, true, Tips.SKILLS),
@@ -1578,6 +1625,13 @@ func _handlung(f: Variant, o: Array, name: String) -> void:
 			_set_pick("main")
 	else:
 		kampfort.order(o)
+
+
+## Satz zu Kampfhandlung oder Zauber [s] aus texte.json „koennen“ als [de, en]; leer, solange er dort „entwurf“ ist
+static func koennen_tip(s: String) -> Array:
+	Sprache.lade()
+	var e: Dictionary = Sprache.texte.get("koennen", {}).get(s, {})
+	return [] if e.is_empty() or bool(e.get("entwurf", false)) else [e["de"], e["en"]]
 
 
 ## Kampf lesbar: Tipp [key] aus texte.json „kerben“ als [de, en] für _button, sonst [sonst]
@@ -2149,12 +2203,13 @@ func _draw_overlay() -> void:
 		var w := 44 * dp
 		var r := Rect2(p.x - w / 2, top, w, 4 * dp)
 		# Prüfer Runde 27: über dem Kopf des vorderen Wolfs lag der Balken auf den Pfoten des hinteren und las sich als dessen;
-		# dann unter die eigenen Pfoten
+		# dann unter die eigenen Pfoten. Nur neben Gegnern: der Held trägt keinen Balken über dem Kopf (29.12.: die Riesenspinne biss
+		# aus der Nähe, beim Gift sprang ihr Balken unter ihren Körper)
 		var unten := false
 		var below := p.y + 4 * dp + _tall(fig) * 0.1
 		for oid in k.figures:
 			var o = k.figures[oid]
-			if oid != id and o.visible and k.shown.hp.get(oid, o.fighter.hp) > 0:
+			if oid != id and o.fighter.side == "FOES" and o.visible and k.shown.hp.get(oid, o.fighter.hp) > 0:
 				var of := _foot(o)
 				var ot := _tall(o)
 				var half: float = ot * (0.8 if Figur.vier(o.fighter) else 0.45)
@@ -3366,7 +3421,8 @@ func _draw_zustaende() -> void:
 	flares = still
 
 
-## 1036: Schaden eines Zustands zu Beginn des Zugs (mars.gd _tick: ohne Täter, Zeile nach ST_HURTS) flackert einmal auf
+## 1036: Schaden eines Zustands zu Beginn des Zugs (mars.gd _tick: ohne Täter, Zeile nach ST_HURTS) flackert einmal auf, aber nur
+## ohne eigenen Effekt (WirkungsVfx.hat): sonst lagen die alten Giftringe über dem neuen Rauch (Chef 29.12., Testbuild 335)
 var _flare_seen = null
 func _flare_merken() -> void:
 	var k = kampfort
@@ -3381,12 +3437,16 @@ func _flare_merken() -> void:
 		return
 	var sid := String(e.get("status_id", ""))
 	if sid != "" and String(e.get("status_art", "")) == "tick" and Mars.ST_HURTS.has(sid):
+		if WirkungsVfx.hat(sid):
+			return
 		spell_seed += 1
 		flares.append({"on": String(e.target), "st": sid, "seed": spell_seed * 7919, "t0": k.clock_ms})
 		return
 	var txt := String(e.get("text", ""))
 	for st in Mars.ST_HURTS:
 		if txt.begins_with(String(Mars.ST_HURTS[st][lang]).format([f.name(lang)])):
+			if WirkungsVfx.hat(st):
+				return
 			spell_seed += 1
 			flares.append({"on": String(e.target), "st": st, "seed": spell_seed * 7919, "t0": k.clock_ms})
 			return
@@ -3739,9 +3799,11 @@ const TRANK_SCHILD := "TRANK:"
 func _traenke(id: Variant) -> Array:
 	var k: Variant = kampfort
 	var out: Array = []
-	if not k.figures.has(id) or (k.figures[id].fighter.trank as Dictionary).is_empty():
+	if not k.figures.has(id):
 		return out
-	var wirkt: Dictionary = k.figures[id].fighter.trank
+	var wirkt: Dictionary = k.mars.trank_stand(k.figures[id].fighter)     # eigener Stand: der Faden der Regeln ändert den echten
+	if wirkt.is_empty():
+		return out
 	for ding: Variant in k.mars.items:
 		var def: Dictionary = k.mars.items[ding]
 		var regel: String = String(def.get("brs", ""))
@@ -3788,7 +3850,7 @@ func _draw_statuses(sr: Rect2) -> void:
 		return
 	var mit: Array = (k.shown.get("status", {}) as Dictionary).keys()
 	for id: Variant in k.figures:     # auch wer keinen Zustand trägt, aber einen wirkenden Kampftrank
-		if not mit.has(id) and not (k.figures[id].fighter.trank as Dictionary).is_empty():
+		if not mit.has(id) and not (k.mars.trank_stand(k.figures[id].fighter) as Dictionary).is_empty():
 			mit.append(id)
 	for id in mit:
 		if not k.figures.has(id):

@@ -127,7 +127,7 @@ func preis_text(p: int) -> String: return Sprache.u("price", [p])
 func reihe(bild: Control, name_: String, farbe: Color, unter: Array, rechts: String, tat: Callable, matt := false, wahl := "") -> void:
 	var p := posten(name_, rechts, farbe, bild)
 	var sp: VBoxContainer = p.get_child(1 if bild else 0)
-	for u in unter: sp.add_child(Stil.txt(String(u), 12, Stil.DIM))
+	for u in unter: sp.add_child(u if u is Label else Stil.txt(String(u), 12, Stil.DIM))
 	if matt: p.modulate.a = 0.5
 	inhalt.add_child(p)
 	if wahl != "": mit_wahl(p, wahl, "")
@@ -153,10 +153,16 @@ func kaufen() -> void:
 	if ware.is_empty(): zeile(Sprache.u("nothing"), 14, Stil.DIM)
 	ware_liste(ware, true)
 
-# 59.2: was der Held tragen kann zuerst, der Rest darunter matt unter „Nicht tragbar“
+# 59.2: was der Held tragen kann zuerst; darunter „Später tragbar“ (Chef 29.12., 16:15: es fehlt nur die Stufe, sie steht in der Zeile;
+# ohne Verbotszeichen, Bild matt), zuletzt matt „Nicht tragbar“ (ausgeblendeter Platz)
 func ware_liste(liste: Array, kauf: bool) -> void:
-	var nicht := liste.filter(func(g): return not hw.kann_tragen(g))
+	var spaeter := liste.filter(func(g: Dictionary) -> bool: return Menue.nur_stufe_fehlt(hw, g))
+	var nicht := liste.filter(func(g): return not hw.kann_tragen(g) and not g in spaeter)
 	for g in liste.filter(func(g): return hw.kann_tragen(g)): stueck_reihe(g, kauf, false)
+	if not spaeter.is_empty():
+		luecke(6)
+		kopfzeile("%s (%d)" % [Sprache.t(Laden.SPAETER_TRAGBAR), spaeter.size()])
+		for g: Dictionary in spaeter: stueck_reihe(g, kauf, false)
 	if nicht.is_empty(): return
 	luecke(6)
 	# 416.9 (Chef 31.10., 22:20: nicht tragbare extra ausweisen): wie alt das Zeichen (NoEntry) vor der Ueberschrift und auf jedem Bild
@@ -209,8 +215,13 @@ func stueck_reihe(g: Dictionary, kauf: bool, matt: bool) -> void:
 	var p := Laden.kaufpreis_von(hw, g, laden.nachlass) if kauf else Laden.verkaufspreis_von(hw, g)
 	var u = Vergleich.von(hw, g).urteil() if hw.kann_tragen(g) else null
 	var bild := Menue.stueck_rahmen(g, 42)
-	if not hw.kann_tragen(g): bild = LadenSchirm.mit_zeichen(bild, 42)
-	reihe(bild, Beute.name(g), farbe_von(g), [Beute.listen_zeile(g), Menue.last_stueck(g)], preis_text(p), func(): stueck(g, kauf), matt, "" if kauf else "g:%d" % int(g["uid"]))
+	if Menue.nur_stufe_fehlt(hw, g): bild.modulate.a = 0.5
+	elif not hw.kann_tragen(g): bild = LadenSchirm.mit_zeichen(bild, 42)
+	var unter: Array = [] + Menue.sperr_zeile(hw, g)
+	var werte := Beute.listen_zeile(g)
+	if werte != "": unter.append(Menue.punkt_zeile(Stil.txt(werte, 12, Stil.DIM), werte))   # Ring, Umhang ohne Kennwert: keine leere Zeile
+	unter.append(Menue.last_stueck(g))
+	reihe(bild, Beute.name(g), farbe_von(g), unter, preis_text(p), func(): stueck(g, kauf), matt, "" if kauf else "g:%d" % int(g["uid"]))
 	if u == 1 or u == -1:
 		var r := inhalt.get_child(inhalt.get_child_count() - 1) as HBoxContainer
 		var pf := Stil.zeile("▲" if u == 1 else "▼", 18, AUF if u == 1 else Stil.WARN)
@@ -262,7 +273,8 @@ func verkaufen() -> void:
 			var nr := i
 			# 525: wie alt (ShopScreen.kt 219) in der Farbe der Seltenheit, ohne Gold matt
 			var farbe := (farbe_von(g) if g is Dictionary else farbe_ding(String(s.get("ding", "")))) if z.gold >= p else Stil.DIM
-			reihe(bild, Laden.verkauft_name(s), farbe, [], preis_text(p), func(): sage(laden.zurueck(z, nr)); baue())
+			var sperre: Array = Menue.sperr_zeile(hw, g) if g is Dictionary else []
+			reihe(bild, Laden.verkauft_name(s), farbe, sperre, preis_text(p), func(): sage(laden.zurueck(z, nr)); baue())
 		luecke(8)
 	kopfzeile(Sprache.t(Laden.VORRAETE))
 	var verk := z.taschen.keys().filter(func(id): return Laden.verkaeuflich(String(id)))

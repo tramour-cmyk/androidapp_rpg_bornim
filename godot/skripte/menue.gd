@@ -485,11 +485,11 @@ func gruppen_kopf(gr: String, geuebt: int, alle: int, offen: bool) -> Control:
 # Wirkung im Code steht. 989 (Homer 1008, nach 952 D): kritisch je Waffengruppe und Schule (werte.json „kritisch“) ohne Zahl, die
 # Aussicht mit der Hauptwaffe zeigen die Kampfwerte; Zauberschaden Evokation aus Verstand, Heilmagie aus Wille. Ruhen ohne Wirkung:
 # Gewandtheit „Flächenwirkungen“, Wille „Furcht und Zauber“, Verstand „Wissen“ (kennt_schwaechen ruft nur der Test) und „Handwerk“;
-# 963: Zähigkeit ohne Krankheit, Wahrnehmung nur Kraut (Laden.kraut_chance). 1017 (Homer 1015): ohne „Wurfwaffen“, solange es keine gibt
+# 963: Zähigkeit ohne Krankheit, Wahrnehmung nur Kraut (Laden.kraut_chance). 1017 (Homer 1015): „Wurfwaffen“ seit dem Wurfmesser (28.12.)
 const WERT_KOPF := ["Wert %d", "Value %d"]
 const WERT_TEXT := {
 	"kraft": [["Schaden mit Nahkampfwaffen und Fäusten, außer Dolchen.", "Damage with melee weapons and fists, except daggers."]],
-	"gewandtheit": [["Schaden mit Dolchen und Bögen.", "Damage with daggers and bows."],
+	"gewandtheit": [["Schaden mit Dolchen, Bögen und Wurfwaffen.", "Damage with daggers, bows and throwing weapons."],
 		["Wer ausweicht, ist schwerer zu treffen: +%d je Punkt.", "When you dodge, you are harder to hit: +%d per point.", "ausweichen"],
 		["Kritische Treffer (anderthalbfacher Schaden) mit Nahkampfwaffen und Fäusten, außer Dolchen; die Waffenfertigkeit zählt mit.",
 			"Critical hits (half again as much damage) with melee weapons and fists, except daggers; weapon skill counts as well."],
@@ -504,8 +504,8 @@ const WERT_TEXT := {
 			"Critical hits (half again as much damage) with Battle Magic; the skill counts as well."],
 		["Ausdauer, zusammen mit Zähigkeit.", "Stamina, together with Toughness."]],
 	"wahrnehmung": [["Treffen im Fernkampf: +%d %% je Punkt.", "Ranged accuracy: +%d%% per point.", "fern"],
-		["Kritische Treffer (anderthalbfacher Schaden) mit Dolchen, Bögen und Armbrüsten; die Waffenfertigkeit zählt mit.",
-			"Critical hits (half again as much damage) with daggers, bows and crossbows; weapon skill counts as well."],
+		["Kritische Treffer (anderthalbfacher Schaden) mit Dolchen, Bögen, Armbrüsten und Wurfwaffen; die Waffenfertigkeit zählt mit.",
+			"Critical hits (half again as much damage) with daggers, bows, crossbows and throwing weapons; weapon skill counts as well."],
 		["Hinterhalte bemerken.", "Noticing ambushes."],
 		["Aussicht auf ein Kraut mehr beim Sammeln.", "A chance of an extra herb when foraging."]],
 }
@@ -606,9 +606,38 @@ static func vor(a: Dictionary, b: Dictionary) -> bool:
 # 521, 523 (Chef 03.11., 23:23: „Leider kann man da die Items null unterscheiden … Zweihänder? Was überhaupt? Sind gesperrte
 # Gegenstände darunter?“; 23:26 „besser machen“): wie alt GearRow (GearUi.kt 119) in Tasche und Wechselschirm: Bild 42 dp, Name in
 # der Farbe der Seltenheit (bis zwei Zeilen), darunter listLine (Art, Waffe oder Platz, Kennwert), besser als alt dazu „zweihändig“;
-# nicht Tragbares „· nicht tragbar“ in Rot; rechts ▲ gruen besser in allem, ▼ rot schlechter (upgradeVerdict; Angelegtes nie)
+# nicht Tragbares mit der Sperre als eigener Zeile (sperr_zeile); rechts ▲ gruen besser in allem, ▼ rot schlechter (upgradeVerdict; Angelegtes nie)
 const BESSER := Color("2a8a3a")
 const AKZENT := Color("e05a3a")       # Colors.accent
+## Chef 29.12., 16:15 („dass es ab Stufe X tragbar ist erst. Weil ansonsten verkaufe ich Sachen, die mir vielleicht was bringen würden“):
+## true, wenn dem Helden für [g] nur die Stufe fehlt
+static func nur_stufe_fehlt(hw_: BrsHeld, g: Dictionary) -> bool: return Beute.stueck_an(g) and not hw_.kann_tragen(g)
+## warum [g] nicht tragbar ist, für die Zeile in Tasche, Wechselliste und Laden; „“, wenn es tragbar ist
+static func sperre_kurz(hw_: BrsHeld, g: Dictionary) -> String:
+	var de := Sprache.aktiv() == "de"
+	if hw_.kann_tragen(g): return ""
+	if nur_stufe_fehlt(hw_, g): return ("ab Stufe %d tragbar" if de else "wearable from Level %d").replace(" ", "\u00a0") % int(g.get("ilvl", 1))   # bricht nie mitten darin um
+	return "nicht tragbar" if de else "can't wear"
+## die Sperre als eigene Zeile gleich unter dem Namen, in Tasche, Wechselliste und Laden gleich; [] wenn tragbar
+static func sperr_zeile(hw_: BrsHeld, g: Dictionary) -> Array[Label]:
+	var t := sperre_kurz(hw_, g)
+	return [] if t == "" else [Stil.txt(t, Stil.KLEIN_SP, Spielstaende.mangel())]
+
+## Angaben mit „ · “ in [l]: umbrochen wird nur zwischen zwei Angaben, der Punkt dort entfällt (kein hängender „·“)
+static func punkt_zeile(l: Label, t: String) -> Label:
+	var ordne := func() -> void:
+		var f := l.get_theme_font("font")
+		var gr := l.get_theme_font_size("font_size")
+		var zeilen := PackedStringArray()
+		for teil in t.split(" · "):
+			var mehr := teil if zeilen.is_empty() else zeilen[-1] + " · " + teil
+			if zeilen.is_empty() or f.get_string_size(mehr, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x > l.size.x - 1.0: zeilen.append(teil)
+			else: zeilen[-1] = mehr
+		var neu := "\n".join(zeilen)
+		if l.text != neu: l.text = neu
+	l.resized.connect(ordne)
+	return l
+
 func ausruestungszeile(g: Dictionary) -> HBoxContainer:
 	var de := de_()
 	var r := HBoxContainer.new()
@@ -628,8 +657,8 @@ func ausruestungszeile(g: Dictionary) -> HBoxContainer:
 	var unten := Menue.listen_zeile_b(g)
 	if unten == "": unten = Testmodus.gross_anfang(Sprache.t(BrsHeld.daten()["seltenheiten"][String(g["rarity"])].get("name", g["rarity"])))   # Ring, Amulett ohne Kennwert: alt leer
 	if zweihaendig(g) and not unten.containsn("zweih") and not Beute.name(g).containsn("zweih"): unten += " · " + ("zweihändig" if de else "two-handed")
-	if not ok: unten += " · " + ("nicht tragbar" if de else "can't wear")
-	s.add_child(Stil.txt(unten, Stil.KLEIN_SP, Stil.DIM if ok else AKZENT))
+	for sz in Menue.sperr_zeile(hw, g): s.add_child(sz)
+	s.add_child(Menue.punkt_zeile(Stil.txt(unten, Stil.KLEIN_SP, Stil.DIM), unten))
 	r.add_child(s)
 	var angelegt := false
 	for pl in PLATZ_REIHE:
@@ -1054,6 +1083,7 @@ static func stueck_zeilen_von(hw: BrsHeld, g: Dictionary) -> Array:
 	if Beute.ist_waffe(b):
 		z_.append(fett.call(Stil.txt(schaden_text(g, de), 16)))
 		z_.append(Stil.txt(grundwert_text(g, de), 13, Stil.DIM))
+		if wuerfe_text(g, de) != "": z_.append(Stil.txt(wuerfe_text(g, de), 13, Stil.DIM))
 	elif hat_kennwert(g):
 		z_.append(fett.call(Stil.txt(("Schutzwert %d" if de else "Protection %d") % Beute.schutzwert(g), 16)))
 	if hat_kennwert(g): z_.append(Stil.txt(guete_text(g, de), 14, Stil.TEXT))
@@ -1519,7 +1549,10 @@ func _waehle_b(platz: String) -> void:
 		jv.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		jv.add_child(jn)
 		var ju := Menue.listen_zeile_b(an)
-		if ju != "": jv.add_child(Stil.zeile(ju, 13, Stil.DIM))
+		if ju != "":
+			var jl := Menue.punkt_zeile(Stil.zeile(ju, 13, Stil.DIM), ju)
+			jl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			jv.add_child(jl)
 		jetzt.add_child(jv)
 	else: jetzt.add_child(jn)
 	spalte.add_child(jetzt)
@@ -1593,8 +1626,8 @@ func _wechsel_zeile_b(g: Dictionary, platz: String, zu: Callable, de: bool) -> C
 	elif u == 0: wort = "gemischt" if de else "mixed"
 	if wort != "": unten += " · " + wort
 	# 521 (Chef 03.11., 23:23, „nicht tragbar“ matt mit dem Grund; seit 644a A die Mindeststufe): wie die Zeile der Tasche
-	if not ok: unten += " · " + ("nicht tragbar" if de else "can't wear")
-	var ul := Stil.zeile(unten, 13, Stil.DIM if ok else Color(Stil.DIM, 0.6))
+	for sz in Menue.sperr_zeile(hw, g): v.add_child(sz)
+	var ul := Menue.punkt_zeile(Stil.zeile(unten, 13, Stil.DIM), unten)
 	ul.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ul.custom_minimum_size.x = 60 * DP
 	v.add_child(ul)
@@ -1804,6 +1837,7 @@ static func stueck_zeilen_b(hw: BrsHeld, g: Dictionary) -> Array:
 	if waffe:
 		z_.append(fett.call(satz.call(schaden_text(g, de), 16, Stil.TEXT)))
 		z_.append(satz.call(grundwert_text(g, de), 13, Stil.DIM))
+		if wuerfe_text(g, de) != "": z_.append(satz.call(wuerfe_text(g, de), 13, Stil.DIM))
 	elif hat_kennwert(g):
 		z_.append(fett.call(satz.call(("Schutzwert %d" if de else "Protection %d") % Beute.schutzwert(g), 16, Stil.TEXT)))
 	if hat_kennwert(g): z_.append(satz.call(guete_text(g, de), 14, Stil.TEXT))
@@ -2372,6 +2406,7 @@ static func absaetze(v: VBoxContainer, teile: Array) -> void:
 		if not st.is_empty() and st[0][1]:
 			var h := Stil.zeile(String(st[0][0]).strip_edges(), 16, Stil.GOLD)
 			h.add_theme_font_override("font", halbfett)
+			h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # bei großer Schrift ist sie breiter als die Seite (englisch, 1,3)
 			absatz.add_child(h)
 			st = st.slice(1)
 		var rt := RichTextLabel.new()
@@ -2627,6 +2662,11 @@ static func grundwert_text(g: Dictionary, de: bool) -> String:
 	var gw = BrsHeld.lade()["waffen"].get(BrsHeld.fertigkeit_von(String(g["base"])), {}).get("grundwert")
 	if gw == null: return "Schaden ohne Grundwert." if de else "Damage without an attribute."
 	return ("Schaden mit %s" if de else "Damage with %s") % ErschaffungBrs.tx(ErschaffungBrs.GRUNDWERT.get(String(gw), {"de": gw, "en": gw}))
+
+# [870.14.ding.wuerfe]: Wuerfe je Kampf einer Wurfwaffe (Grundform „wuerfe“), "" sonst
+static func wuerfe_text(g: Dictionary, de: bool) -> String:
+	var n := int(Beute.grundform(String(g["base"])).get("wuerfe", 0))
+	return ("Würfe: %d je Kampf" if de else "Throws: %d per battle") % n if n > 0 else ""
 
 # 870.7: Stueck mit einer Zahl, die die Guete aendert (Beute.kennwert)
 static func hat_kennwert(g: Dictionary) -> bool:

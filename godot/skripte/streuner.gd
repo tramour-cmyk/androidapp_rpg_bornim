@@ -71,8 +71,16 @@ var bewegt_ms := 0
 var schritt_ms := 300
 var naechst_ms := 0
 var alarm_bis := 0
+var gesehen_bis := 0     # so lange bleibt es nach dem letzten Blick auf es zu sehen (herde.gd zeige_sicht)
+var erblickt := -(1 << 30)   # zuletzt selbst in Sicht
+var nachhall := false    # nur noch mit seinem Rudel zu sehen: zählt beim Schleichen nicht als Auge (herde.gd _horche)
+var schwund := 0.0       # 0 ganz da, 1 ausgeblendet (blende)
+var _schwund_bild := 0.0
 var jagt := false
 var heimweg := false
+var schaut_bis := 0               # gibt auf und sieht dem Helden so lange nach (herde.gd _gib_auf)
+var folgt_bis := 0                # der Held ist am Feuer: folgt höchstens so lange bis an den Rand des Schutzkreises; 0: nicht
+var folgt_weg: Array[Vector2i] = []
 var ruhig_bis := 0
 var verdacht := 0.0               # schleichen.gd: 0 ahnt nichts, 1 hat den schleichenden Helden bemerkt
 var stutzt := false               # sieht ihn gerade
@@ -89,6 +97,7 @@ var tritt_dreht := false          # 2199: eine Wende auf der Stelle tritt bis zu
 var gang: Gang = null
 var fluss := 1.0                  # Anteil des Tempos im Gang (herde.gd _zuegle: vor einem Begleiter langsamer)
 var gewartet_ms := 0
+var stoss_ms := 0                  # so lange hält er schon unmittelbar vor einem Begleiter
 var gang_i := 0                   # Kachel des Gangs, auf der es gerade zählt
 var verweilen_bis := 0
 var geste_ab := 0
@@ -103,8 +112,13 @@ var gefolge: Array[Begleiter] = []
 var spur: Array[Vector2] = []     # wo er ging (m), für das Einreihen an Engstellen
 var pfad: Array[Vector2] = []     # wohin er noch geht (m), ab hier: die Begleiter bleiben aus diesem Weg
 var wendet := false               # dreht vor dem Losgehen erst auf der Stelle
+var dreht_bis := 0                # Stellvertreter eines Monsters der Geschichte: so lange gilt es nach einer Drehung noch als drehend
+var gleich_yaw := 0.0             # Stellvertreter: der Blick, den es am Ende dieses Bildes hat
 var plan: Array[Vector2i] = []    # Streifgang, der gleich beginnt: erst machen ihm seine Begleiter Platz
 var plan_ab := 0
+var rueck := false                # geht den Gang rückwärts, den Blick nach vorn: dort steckt einer fest
+var plan_kehrt := false           # der letzte fiel aus, weil sie im Weg blieben: jetzt in die Gegenrichtung
+var plan_seit := 0                # seit wann er für diesen Gang auf sie wartet
 var lauf_v := Vector2.ZERO        # m/s
 var lauf_yaw := 0.0               # Blick beim letzten Gehen: der Platz der Begleiter schwenkt nicht mit, wenn er sich im Stehen umsieht
 var sofort := false               # neben den Helden geholt (Testmenü): sein Rudel darf vor seinen Augen erscheinen
@@ -184,6 +198,98 @@ func _ready() -> void:
 	lauf_yaw = gedreht
 	rotation.y = gedreht
 
+## Am Rand der Sicht ein- und ausblenden, je Bild um [anteil]; nur solange es blendet, trägt die Figur den durchscheinenden Stoff
+func blende(fort: bool, anteil: float) -> void:
+	schwund = move_toward(schwund, 1.0 if fort else 0.0, anteil) if visible else 1.0
+	if figur == null or not visible or schwund == _schwund_bild: return
+	_schwund_bild = schwund
+	if schwund > 0.0 and _weich.is_empty(): _weich_baue()
+	for w in _weich:
+		(w[0] as MeshInstance3D).set_surface_override_material(w[1], w[3] if schwund > 0.0 else w[2])
+		for d: ShaderMaterial in w[4]: d.set_shader_parameter("weg", schwund)
+	for m in _flecken: m.set_shader_parameter("weg", schwund)
+
+var _weich: Array = []            # je Fläche: Netz, Nummer, eigener Stoff, durchscheinender Stoff, alle seine Durchgänge
+var _flecken: Array[ShaderMaterial] = []     # weicher Schatten unter Leib und Pfoten (figur.gd), blendet mit
+static var _weich_shader: Array[Shader] = []
+static var _fleck_shader: Shader
+static var _weich_geladen := {}   # Arten, deren durchscheinender Stoff schon einmal gezeichnet ist
+static var _weich_wartet := {}    # Art -> ihre Probe, die gerade vor der Kamera hängt
+
+## Den durchscheinenden Stoff je Art einmal zeichnen, sonst ruckelt das erste Blenden (am Rechner 0,7 s): das Tier selbst steht meist
+## ungesehen im Nebel, darum eine Probe seiner Netze vor der Kamera, kleiner als ein Bildpunkt. Erst wenn sie gezeichnet ist, gilt die
+## Art als geladen, sonst kommt sie wieder dran (herde.gd _process). true: die Probe hängt jetzt
+func weich_vorladen() -> bool:
+	if figur == null or _weich_geladen.has(art) or _weich_wartet.has(art): return false
+	var kam := get_viewport().get_camera_3d()
+	if kam == null: return false
+	if _weich.is_empty(): _weich_baue()
+	var probe := Node3D.new()
+	probe.name = "Weichprobe_" + art
+	probe.position.z = -lerpf(kam.near, kam.far, 0.5)
+	probe.scale = Vector3.ONE * PROBE_KLEIN
+	kam.add_child(probe)
+	var netze := {}
+	for w in _weich:
+		var mi: MeshInstance3D = w[0]
+		if not netze.has(mi):
+			var k := MeshInstance3D.new()
+			k.mesh = mi.mesh
+			k.skin = mi.skin
+			probe.add_child(k)
+			var sk := mi.get_node_or_null(mi.skeleton)
+			if sk != null: k.skeleton = k.get_path_to(sk)
+			netze[mi] = k
+		(netze[mi] as MeshInstance3D).set_surface_override_material(w[1], w[3])
+	_weich_wartet[art] = probe
+	if not RenderingServer.frame_post_draw.is_connected(_weich_gezeichnet): RenderingServer.frame_post_draw.connect(_weich_gezeichnet, CONNECT_ONE_SHOT)
+	return true
+
+const PROBE_KLEIN := 0.0001
+
+static func _weich_gezeichnet() -> void:
+	for a: String in _weich_wartet:
+		var probe = _weich_wartet[a]
+		if not is_instance_valid(probe) or not probe.is_inside_tree(): continue     # der Ort ist gewechselt
+		var kam: Camera3D = probe.get_parent()
+		if kam.current and probe.is_visible_in_tree() and kam.is_position_in_frustum(probe.global_position): _weich_geladen[a] = true
+		probe.queue_free()
+	_weich_wartet.clear()
+
+## wie die Durchsicht des Laubs (gebiet.gd durch_shaders): erst nur die Tiefe, dann halbdurchsichtig die vorderste Lage; nach der Tusche
+## (kamera.gd, 126) und vor dem Nebel, sonst lägen die Linien dahinter mit dem ersten Bild auf dem Tier. Der erste Durchgang wirft den Schatten
+func _weich_baue() -> void:
+	if _weich_shader.is_empty():
+		for zusatz: String in ["\n#define SCHWUND\n#define SCHATTEN\n", "depth_draw_always, unshaded,\n#define SCHWUND\n#define TIEFE\n", "depth_draw_never,\n#define SCHWUND\n"]:
+			var sh := Shader.new()
+			sh.code = (load("res://kampf/toon.gdshader") as Shader).code.replace("render_mode cull_disabled,", "render_mode cull_disabled, " + zusatz)
+			_weich_shader.append(sh)
+	for mi: MeshInstance3D in figur.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null: continue
+		for i in mi.mesh.get_surface_count():
+			var m := mi.get_surface_override_material(i) as ShaderMaterial
+			if m == null or not m in figur.mats: continue
+			var lagen: Array[ShaderMaterial] = []
+			for k in _weich_shader.size():
+				var d := m.duplicate() as ShaderMaterial
+				d.shader = _weich_shader[k]
+				if k > 0:
+					d.render_priority = Material.RENDER_PRIORITY_MAX - _weich_shader.size() + 1 + k
+					lagen[k - 1].next_pass = d
+				lagen.append(d)
+			_weich.append([mi, i, m, lagen[0], lagen])
+
+## der weiche Schatten am Boden (figur.gd) mit einem Anteil „weg“ mehr; seine Dichte stellt figur.gd weiter selbst
+func _flecken_baue() -> void:
+	for mi: MeshInstance3D in figur.find_children("*", "MeshInstance3D", true, false):
+		var m := mi.material_override as ShaderMaterial
+		if m == null or m.shader != Figur.shadow_shader: continue
+		if _fleck_shader == null:
+			_fleck_shader = Shader.new()
+			_fleck_shader.code = Figur.shadow_shader.code.replace("uniform float dichte", "uniform float weg = 0.0;\nuniform float dichte").replace("ALPHA = dichte", "ALPHA = (1.0 - weg) * dichte")
+		m.shader = _fleck_shader
+		_flecken.append(m)
+
 ## die Figur des Kampforts dazu (Begleiter erst später, herde.gd _baue_weiter)
 func _baue() -> void:
 	var f = _kaempfer()
@@ -197,6 +303,23 @@ func _baue() -> void:
 	figur.rotation.y = 0.0     # die Figur blickt nach +z; gedreht wird dieser Knoten
 	if String(karte.daten.get("art", "")) == "CAVE": Hoehlenlicht.figur_grenze(figur)
 	figur.set_process(true)
+	_flecken_baue()
+	_atme()
+
+## Der Grundsatz der Leute gilt auch hier (453.1: „jede lebende Figur atmet immer“, kampf/atem.gd wie Gebiet.atem_an): Goblins und Kobolde
+## haben keine eigene Ruhebewegung, im Stehen wirkten sie aus der Entfernung des Spiels wie eingefroren (29.12.). Je Figur eigener Takt,
+## nach dem Gehen tiefer
+const ATMET := ["goblin", "goblin_archer", "goblin_shaman", "kobold"]
+var atem: Node = null
+func _atme() -> void:
+	if not String(figur.fighter.monster["id"]) in ATMET: return
+	var sk := Gebiet.finde(figur, "Skeleton3D") as Skeleton3D
+	if sk == null or sk.find_bone("spine_03") < 0 or sk.find_bone("upperarm_l") < 0: return
+	atem = load("res://kampf/atem.gd").new()
+	atem.name = "Atem"
+	atem.eigen(hash(get_instance_id()))
+	sk.add_child(atem)
+	if sk.has_node("Faustgriff"): sk.move_child(sk.get_node("Faustgriff"), -1)
 
 # Kampfort-Ersatz fuer figur.gd ausserhalb des Kampfs: Groesse wie im Kampf, kein Zittern
 # 1007 (Tom 977): die Uhr blieb bei 0, figur._ruhebewegung wartete ewig, kein Monster der Karte zeigte im Stehen eine Ruhegeste.
@@ -234,12 +357,35 @@ func geh_gang(weg: Array[Vector2i], jetzt: int, ms_kachel: float) -> void:
 	var ab := jetzt + wende_ms(weg[1] - weg[0]) + (450 if sitzt else 0)
 	sitzt = false
 	gang = Gang.neu(weg, ab, ms_kachel)
+	rueck = false
 	fluss = 1.0
 	gewartet_ms = 0
 	gang_i = 0
 	von = kachel
 	bewegt_ms = ab
 	schritt_ms = int(ms_kachel)
+
+## vorn steckt einer fest: rückwärts auf die Kachel davor, ohne zu wenden
+func geh_zurueck(jetzt: int, ms_kachel: float) -> void:
+	gang = gang.zurueck(jetzt, ms_kachel)
+	gang_i = gang.index_bei(jetzt)
+	rueck = not rueck
+	fluss = 0.0
+
+## der Gang endet: vorwärts weich auf der nächsten Kachel, rückwärts gleich auf der Mitte der eigenen (der Held ist da, er muss herum)
+func brich_ab(jetzt: int) -> void:
+	if gang == null: return
+	if not rueck:
+		gang.kuerze(jetzt)
+		return
+	if gang.kacheln.size() < 2: return      # schon dabei
+	var hier := gang.lage(jetzt)
+	var hin := Vector2(kachel) - hier
+	rueck = hin.length() > 0.01 and hin.dot(Vector2(sin(gedreht), cos(gedreht))) < 0.0
+	gang = Gang.auf_mitte(hier, kachel, jetzt, schritt_ms)
+	gang_i = 0
+	fluss = 1.0
+	blick = Gang.RICHTUNGEN[Gang.richtung_nr(gedreht)]
 
 ## 744: die Kachel nachziehen, auf der es im Gang zählt; ist die übernächste belegt (frei: Callable), endet es auf dieser.
 ## Am Ende steht es auf der letzten Kachel, Blick in Richtung des letzten Schritts.
@@ -254,7 +400,7 @@ func gang_takt(jetzt: int, frei: Callable) -> void:
 			gang.kuerze_hier(jetzt)
 	if not gang.laeuft(jetzt):
 		var n := gang.kacheln.size()
-		if n >= 2: blick = gang.kacheln[n - 1] - gang.kacheln[n - 2]
+		if n >= 2: blick = (gang.kacheln[n - 1] - gang.kacheln[n - 2]) * (-1 if rueck else 1)
 		kachel = gang.kacheln[n - 1]
 		von = kachel
 		bewegt_ms = jetzt - schritt_ms - 1
@@ -276,7 +422,7 @@ func auf(jetzt: int) -> void:
 	plan.clear()
 	verweilen_bis = 0
 	sitzt = false
-	if gang != null: gang.kuerze(jetzt)
+	brich_ab(jetzt)
 
 func _grund() -> String:
 	return "Hocke" if sitzt and figur and figur.anim and figur.anim.has_animation("Hocke") else "Stehen"
@@ -351,7 +497,7 @@ func lage_in(jetzt: int, ms: int) -> Array:
 	var t := jetzt + ms
 	if gang != null:
 		var p := gang.lage(t)
-		return [(p + Vector2(0.5, 0.5)) * Karte.TS, Leute.drehe(gedreht, gang.blick_bei(maxi(t, gang.start_ms)), DREH_GANG * ms / 1000.0)]
+		return [(p + Vector2(0.5, 0.5)) * Karte.TS, Leute.drehe(gedreht, gang.blick_bei(maxi(t, gang.start_ms)) + (PI if rueck else 0.0), DREH_GANG * ms / 1000.0)]
 	var q := karte.kachel_pos(von).lerp(karte.kachel_pos(kachel), clampf(float(t - bewegt_ms) / maxf(1.0, float(schritt_ms)), 0.0, 1.0))
 	return [Vector2(q.x, q.z), Leute.drehe(gedreht, atan2(float(blick.x), float(blick.y)), (DREH_JAGD if jagt else DREH) * ms / 1000.0)]
 
@@ -400,7 +546,7 @@ func _zeichne_gang(jetzt: int, dt: float) -> void:
 	var p := gang.lage(jetzt)
 	position = Vector3((p.x + 0.5) * Karte.TS, 0.0, (p.y + 0.5) * Karte.TS)
 	var vor := jetzt < gang.start_ms
-	var ziel := gang.blick_bei(gang.start_ms if vor else jetzt)
+	var ziel := gang.blick_bei(gang.start_ms if vor else jetzt) + (PI if rueck else 0.0)
 	var rest := absf(angle_difference(gedreht, ziel))
 	var mittel: bool = figur != null and figur.anim != null and figur.weg.has("Gehen")
 	if vor and mittel:     # 2199: vor dem Losgehen nur mit Tritten (wie stehen)
@@ -410,6 +556,7 @@ func _zeichne_gang(jetzt: int, dt: float) -> void:
 	rotation.y = gedreht
 	ausruf.visible = jetzt < alarm_bis
 	if figur == null or figur.anim == null: return
+	if atem != null and not vor: atem.anstrengen(1.0)
 	if vor:
 		if tritt_dreht and figur.weg.has("Gehen"):
 			if figur.anim.current_animation != "Gehen": figur._play("Gehen", 0.2)
@@ -422,4 +569,4 @@ func _zeichne_gang(jetzt: int, dt: float) -> void:
 	if figur.weg.has("Gehen"):
 		var mps: float = figur._mps("Gehen")
 		var v := gang.tempo_bei(jetzt) * fluss * Karte.TS / (gang.ms_je_kachel / 1000.0)
-		if mps > 0.05: figur.anim.speed_scale = clampf(v / mps, 0.15, 2.5)
+		if mps > 0.05: figur.anim.speed_scale = clampf(v / mps, 0.15, 2.5) * (-1.0 if rueck else 1.0)

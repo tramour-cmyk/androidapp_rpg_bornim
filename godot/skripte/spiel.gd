@@ -164,6 +164,7 @@ func starte(w: Dictionary) -> void:
 	Spielstand.platz = maxi(1, int(w.get("platz", 1)))   # 399.1: vier Plaetze wie alt; gespeichert wird in diesen
 	var stand := Spielstand.lade(Spielstand.platz) if w.get("laden", false) else {}
 	Herde.neues_spiel()   # 490: Game.herds gehoeren zum laufenden Spiel
+	Testmodus.lage_vorbei()
 	if not stand.is_empty():
 		zustand = Zustand.aus_daten(stand["zustand"])
 		werte = BrsHeld.aus_spiel_daten(stand["held"])   # 870.4
@@ -280,7 +281,7 @@ func betrete(id: String, t: Vector2i, blick: String) -> void:
 		add_child(herde)
 		herde.kampf.connect(_kampf_auf_karte)
 		herde.bemerkt.connect(_schleichen_bemerkt)
-		herde.gemeldet.connect(func(t): ui.kurz(t))
+		herde.gemeldet.connect(_am_schutz)
 		herde.abgewehrt.connect(_abwehr)
 	kraut_tag = -1
 	kraeuter_neu()
@@ -424,39 +425,63 @@ func _tippen(sp: Vector2) -> void:
 	ziel_stoss = b
 	held.geh_zu(karte.kachel_pos(ziel))
 
-## die dunkle, sichtbare Wandfackel unter dem Tipp [sp]; {} ohne
+## die sichtbare Wandfackel unter dem Tipp [sp]; {} ohne
 func wandfackel_bei(sp: Vector2) -> Dictionary:
 	for f: Dictionary in Wandfackeln.an(karte):
 		var h := Wandfackeln.halter(gebiet, f)
-		if h == null or not h.visible or Wandfackeln.brennt(karte, f) or not (nebel == null or nebel.zeigt(Wandfackeln.kachel(f["vor"]))): continue
+		if h == null or not h.visible or not (nebel == null or nebel.zeigt(Wandfackeln.kachel(f["vor"]))): continue
 		var p := Wandfackeln.flamme_ort(gebiet, f)
-		if not kamera.is_position_behind(p) and kamera.unproject_position(p).distance_to(sp) <= float(Wandfackeln.daten()["tipp_dp"]) * AktionsKnopf.DP: return f
+		if kamera.is_position_behind(p): continue
+		var ab := kamera.unproject_position(p).distance_to(sp)
+		var nah := float(Wandfackeln.daten()["tipp_dp"])
+		if Wandfackeln.brennt(karte, f):     # an ihr geht er oft vorbei: nur der Tipp auf sie selbst, nicht auf den Boden daneben oder hinter ihrer Wand
+			var vorn: Vector2i = Wandfackeln.kachel(f["vor"]) - Wandfackeln.kachel(f["wand"])
+			if Vector2(vorn).dot(Vector2(kamera.global_basis.z.x, kamera.global_basis.z.z)) <= 0.0: continue
+			ab = Geometry2D.get_closest_point_to_segment(sp, kamera.unproject_position(h.global_position), kamera.unproject_position(p)).distance_to(sp)
+			nah = float(Wandfackeln.daten()["tipp_brennt_dp"])
+		if ab <= nah * AktionsKnopf.DP: return f
 	return {}
 
 ## Chef 28.12. (Daumen 454514324): der Held zündet die dunkle Wandfackel [f] an; sie brennt weiter und steht im Spielstand. Geht er vorher
-## los, bleibt sie dunkel (wie beim Sammeln); fehlt die Bewegung, brennt sie sofort
-func zuende_an(f: Dictionary) -> void:
+## los, bleibt sie dunkel (wie beim Sammeln); fehlt die Bewegung, brennt sie sofort. [loeschen] (Chef 29.12., 16:17): die brennende
+## geht mit derselben Bewegung aus und lässt sich wieder anzünden; was er im Dunkel schon gesehen hat, bleibt auf der Karte
+func zuende_an(f: Dictionary, loeschen := false) -> void:
 	var b: Dictionary = Wandfackeln.daten()["bewegung"]
 	var wer := held
+	var ort := Wandfackeln.flamme_ort(gebiet, f)
+	if wer.zuendet() and wer.zuend_ort.is_equal_approx(ort): return   # noch einmal gedrückt: dieselbe Fackel zündet er schon an
 	wer.haende_frei()   # isst oder trinkt er noch, liefe die Drehung erst danach
 	while wer.wende != "":   # erst zu Ende drehen, sonst stünde er seitlich zur Fackel
 		await get_tree().process_frame
 		if not is_instance_valid(wer) or wer != held or held.geht() or im_kampf: return
 	if held.sammelt(): return
-	if held.zuende(Wandfackeln.flamme_ort(gebiet, f), String(b["name"]), float(b["ueberblendung_s"])) > 0.0:
+	if held.zuende(ort, String(b["name"]), float(b["ueberblendung_s"]), float(b["hand_s"]), Wandfackeln.boden.bind(gebiet, f)) > 0.0:
 		var bis := held.sammeln_bis
-		await get_tree().create_timer(float(b["hand_s"])).timeout
-		if not is_instance_valid(held) or held.sammeln_bis != bis or Wandfackeln.brennt(karte, f): return   # losgegangen oder etwas anderes begonnen
-	zustand.setze(Wandfackeln.merker(f))
-	Wandfackeln.entfache(gebiet, f, true)
+		await get_tree().create_timer(held.tritt_s + float(b["hand_s"])).timeout
+		if not is_instance_valid(held) or held.sammeln_bis != bis or Wandfackeln.brennt(karte, f) != loeschen: return   # losgegangen oder etwas anderes begonnen
+	if loeschen:
+		zustand.flaggen.erase(Wandfackeln.merker(f))
+		Wandfackeln.loesche(gebiet, f)
+	else:
+		zustand.setze(Wandfackeln.merker(f))
+		Wandfackeln.entfache(gebiet, f, true)
 	held.hand_zurueck()
 	wandfackeln_sicht()
 	_steht_auf(held.kachel)
 	speichere()
 
+## zündet er gerade eine Wandfackel an, isst oder trinkt [was] er erst, wenn er zurückgetreten ist; geht er los, gar nicht mehr sichtbar
+func _nach_dem_zuenden(was: Callable) -> void:
+	var wer := held
+	if wer.zuendet():
+		while is_instance_valid(wer) and wer.zuendet(): await get_tree().process_frame
+		if not is_instance_valid(wer) or wer != held or wer.geht() or im_kampf: return
+	was.call()
+
 func wandfackeln_sicht() -> void:   # brennende lichten das Dunkel der Karte
 	for f: Dictionary in Wandfackeln.an(karte):
 		if Wandfackeln.brennt(karte, f): nebel.licht(Wandfackeln.merker(f), Wandfackeln.kachel(f["vor"]), Wandfackeln.daten()["sicht"])
+		else: nebel.licht_aus(Wandfackeln.merker(f))
 
 ## Fehl-Tipp (Bello 25.12., Fund Gemini): das Kreuz zeigen; am laufenden Gang ändert sich nichts. [alt] = Ziel an Tür oder Schild,
 ## angetippte Person und Weg von vor dem Tipp: der Held läuft weiter zum alten Ziel und löst dort aus wie ohne den Fehl-Tipp.
@@ -513,7 +538,9 @@ func vor_ihm(t: Vector2i) -> Vector2i:
 	if not karte.ausgang(t).is_empty(): return t
 	var vorn := Vector2i(roundi(sin(held.rotation.y)), roundi(cos(held.rotation.y)))
 	for d in [vorn] + NACHBARN:
-		if karte.tuer(t + d) or zeichen_lesbar(t + d) or brett(t + d) or rast_kachel(t + d) != "" or kiste(t + d) != {} or ansehbar(t + d) or fund(t + d) or gitter_zu(t + d) or kraut_da(t + d) or not Wandfackeln.dunkel(karte, t + d, t).is_empty(): return t + d
+		if karte.tuer(t + d) or zeichen_lesbar(t + d) or brett(t + d) or rast_kachel(t + d) != "" or kiste(t + d) != {} or ansehbar(t + d) or fund(t + d) or gitter_zu(t + d) or kraut_da(t + d) or not Wandfackeln.dunkel(karte, t + d, t).is_empty() or d == vorn and not Wandfackeln.bei(karte, t + d, t).is_empty(): return t + d
+	for d in NACHBARN:     # eine brennende Wandfackel neben ihm zuletzt: Löschen verdeckt weder Truhe noch Tür
+		if not Wandfackeln.bei(karte, t + d, t).is_empty(): return t + d
 	return Vector2i(-1, -1)
 
 # wie Navigation.actionAt: Ausgang und Tuer (auch verschlossen) ENTER, Schild READ; dazu actionPlace: wohin, wenn offen
@@ -529,7 +556,8 @@ func angebot(t: Vector2i) -> Array:
 	if kiste(z) != {}: return ["OPEN", ""]   # 490 Tile.CHEST (Navigation: OPEN)
 	if fund(z): return ["LOOK", ""]   # 542 Jobs.findAt: Jorins Fetzen am Steinkreis
 	if kraut_da(z): return ["GATHER", ""]   # Mainz 23.12.: Heilkraut vor ihm (Zeichen Korb, aktionsknopf.gd)
-	if not Wandfackeln.dunkel(karte, z, t).is_empty(): return ["LIGHT", ""]   # Chef 28.12.: dunkle Wandfackel anzünden
+	var wf := Wandfackeln.bei(karte, z, t)
+	if not wf.is_empty(): return ["DOUSE" if Wandfackeln.brennt(karte, wf) else "LIGHT", ""]   # Chef 28.12.: dunkle Wandfackel anzünden; 29.12.: brennende löschen
 	if gitter_zu(z): return ["UNLOCK", ""]   # 492 Tile.GATE (Navigation: UNLOCK), bis gate_open
 	var rk := rast_kachel(z)
 	if rk != "": return ["REST" if rk in ["feuer", "zimmer"] else "LOOK", ""]
@@ -569,9 +597,9 @@ func _aktion() -> void:
 	if kiste(z) != {}:
 		oeffne_kiste(kiste(z))
 		return
-	var dunkle := Wandfackeln.dunkel(karte, z, held.kachel)
-	if not dunkle.is_empty():
-		zuende_an(dunkle)
+	var wf := Wandfackeln.bei(karte, z, held.kachel)
+	if not wf.is_empty():
+		zuende_an(wf, Wandfackeln.brennt(karte, wf))
 		return
 	if ansehbar(z):   # 541 Game.interact: Schlagbaum, Gitter, Brunnen, Regal, Altar …
 		match karte.zeichen(z):
@@ -739,9 +767,10 @@ func _geh_hinaus(a: Dictionary) -> void:
 		var von := karte.id
 		var erster := not zustand.has("besucht:" + id)
 		# Chef 26.12. („Ja, dann Haustüren nicht.“): zu Fuß in ein anderes Gebiet steht das Ladebild des Ziels, passend zur
-		# Ankunftsstelle und Tageszeit (Ladebild.vorlade), während der Ort aufgebaut wird; Haustüren im Dorf bleiben schwarz
+		# Ankunftsstelle und Tageszeit (Ladebild.vorlade), während der Ort aufgebaut wird. Chef 29.12., 15:11 („nicht erst einen
+		# schwarzen Bildschirm anglotze“): auch durch die Haustür hinaus ins Dorf; hinein in die Räume bleibt es kurz schwarz
 		var bild := ""
-		if not Ortsblende.haustuer(von, id): bild = await ladeblende_vor(id, Vector2i(int(z["x"]), int(z["y"])))
+		if Ladebild.beim_wechsel(von, id): bild = await ladeblende_vor(id, Vector2i(int(z["x"]), int(z["y"])))
 		var duckt := held.schleicht
 		betrete(id, Vector2i(int(z["x"]), int(z["y"])), String(z["blick"]))
 		if duckt and herde != null: schleichen_an()   # Chef 28.12., 18:43: ein Ortswechsel unterbricht das Schleichen nicht
@@ -960,7 +989,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 		if kampf and kampf.mars:
 			for f in kampf.mars.all:
 				if f != null and f.side == "FOES" and f.monster != null: gegner_stufe = maxi(gegner_stufe, int(load("res://regeln/brs_kampf.gd").gegner(f.monster).get("stufe", 1)))
-		Abnutzung.kampf_beginn(gegner_stufe if probe.is_empty() else 0, zustand.stufe())   # 3.5: fuer das Siegfenster (sieg_zeilen); Probekampf ohne
+		Abnutzung.kampf_beginn(gegner_stufe if probe.is_empty() else 0, zustand.stufe(), kampf.mars.find("hero") if kampf and kampf.mars else null)   # 3.5: fuer das Siegfenster (sieg_zeilen); Probekampf ohne
 		# 1104 (Chef 13.11., 09:09, t281.11): in der Hoehle hat lage kein „platz“ (seit 492 nur im Wald); der Fehler brach kampf_im_wald
 		# ab, nach jedem Hoehlenkampf blieb die Welt unsichtbar (schwarz). Name des Orts ersatzweise
 		Messung.kampf_beginn("%s, %s" % [gegner, String(lage.get("platz", ort))])   # 211.14: Leistung je Kampf am Gerät
@@ -1136,6 +1165,18 @@ func schleichen_um() -> void:
 		ui.kurz(nein)
 		return
 	schleichen_an()
+	_zeichen_hinweis()
+
+## der Hinweis zu den Ausrufezeichen: gemerkt erst, wenn er lange genug stand; verdrängt ihn vorher eine andere Meldung oder ein Kampf,
+## kommt er beim nächsten Schleichen wieder (Bello 29.12.)
+func _zeichen_hinweis() -> void:
+	var z := zustand
+	if z.has(Schleichen.HINWEIS_FLAGGE): return
+	var t := Sprache.t(Schleichen.HINWEIS)
+	var anzeige: Dictionary = Brs.lade()["anzeige"]
+	ui.kurz(t, int(anzeige["hinweis_zeichen_ms"]))
+	await get_tree().create_timer(int(anzeige["meldung_lang_ms"]) / 1000.0).timeout
+	if ui.zeigt_kurz(t) and not im_kampf: z.setze(Schleichen.HINWEIS_FLAGGE)
 
 func schleichen_an() -> void:
 	held.schleicht = true
@@ -1727,8 +1768,8 @@ func oeffne_menue(reiter := "") -> void:
 		ui.richte_ein()      # 399.1 Bedienung aus dem Menue System
 		held_figur_neu(figur_vorher)
 		fackel_neu()
-		if m.getrunken != "" and held: held.trinke(m.getrunken)   # Samuel 14.12.: er trinkt sichtbar, sobald die Welt wieder laeuft
-		elif m.gegessen and held: held.iss()   # Chef 28.12., 21:08: und isst sichtbar; wie oft er aß, zeigt eine Bewegung
+		if m.getrunken != "" and held: _nach_dem_zuenden(held.trinke.bind(m.getrunken))   # Samuel 14.12.: er trinkt sichtbar, sobald die Welt wieder laeuft
+		elif m.gegessen and held: _nach_dem_zuenden(held.iss)   # Chef 28.12., 21:08: und isst sichtbar; wie oft er aß, zeigt eine Bewegung
 		kamera.fern_neu()
 		ui.leiste.zeige(held_werte(), zustand, licht.nacht > 0.65)
 		# 1670a A (Chef 18.11., 15:37; Fund 1670: „die Anpassung der Grafik ist nicht erfolgt, ich musste das Spiel neu starten“): Gras,
@@ -1822,7 +1863,7 @@ func test_tat(was: String, mit: Array) -> void:
 				add_child(herde)
 				herde.kampf.connect(_kampf_auf_karte)
 				herde.bemerkt.connect(_schleichen_bemerkt)
-				herde.gemeldet.connect(func(t): ui.kurz(t))
+				herde.gemeldet.connect(_am_schutz)
 			var de := Sprache.aktiv() == "de"
 			ui.kurz(("In der Nähe, 2 Minuten friedlich." if de else "Nearby, peaceful for 2 minutes.") if herde.hole(String(mit[0])) else ("Hier ist kein Platz." if de else "No room here."))
 		"zoom":   # 555 Kartenzoom wie alt: gleich sichtbar, auch nach Kneifen
@@ -1878,11 +1919,10 @@ func lage_herstellen(l: Dictionary) -> void:
 	if not fehler.is_empty():
 		ui.kurz(Sprache.t({"de": "Lage nicht herstellbar: ", "en": "Cannot set up: "}) + String(fehler[0]))
 		return
-	Testmodus.lage_schalter(l)   # 1480
+	Testmodus.lage_schalter(l)   # 1480; 542: ruhig wie „Monster: beachten nicht“ im Reiter, kein Kampf auf dem Weg; nur für diese Lage
 	if l.has("stufe"): Testmodus.stufe_setzen(werte, zustand, int(l["stufe"]))
 	if l.has("vorraete"): Testmodus.vorraete(werte, zustand)
 	if l.has("einmaliges"): await test_tat("einmaliges", [])
-	if l.has("ruhig"): Herde.beachten_nicht = true   # 542: wie „Monster: beachten nicht“ im Reiter, kein Kampf auf dem Weg
 	if l.has("uhr"): zustand.minuten = Testmodus.lage_uhr(String(l["uhr"]))
 	var merker := func() -> void:
 		for w in String(l.get("merker", "")).split(",", false):
@@ -1951,7 +1991,7 @@ func einmessen(gezeigt := Callable()) -> void:
 # 4.5 (Chef 10.12., 18:12: „alle Szenarien, wo halt es länger dauert“): vor einem langen Ortsaufbau außerhalb des Hauptmenüs
 # (Rückkehr, nachdem Android das Spiel beendet hat; neues Spiel nach dem Vorspann; Erwachen nach einer Niederlage an einem anderen
 # Ort; Morgen nach dem Kapitelende) dieselbe Ladeblende wie nach „Weiter“: Schwarz, Name, Glut, Bild des Orts. Türen nicht (Chef 18:12);
-# seit Chef 26.12. („Ja, dann Haustüren nicht.“) auch beim Wechsel zu Fuß in ein anderes Gebiet (_geh_hinaus), nur Haustüren nicht.
+# seit Chef 26.12. („Ja, dann Haustüren nicht.“) auch beim Wechsel zu Fuß in ein anderes Gebiet (_geh_hinaus), seit Chef 29.12. auch hinaus ins Dorf (Ladebild.beim_wechsel).
 # Gibt das Bild zurück; danach betrete() und ortsworte(…, lange(), bild). Ohne Bildschirm (Tests) und ohne intro.json nichts.
 var _ladeblende: Control
 var ladeblende_fuer := []   # für welche Orte eine Ladeblende verlangt wurde, auch ohne Bildschirm (tests/ladebild_wechsel.gd)
@@ -2088,6 +2128,10 @@ func held_figur_neu(vorher: String) -> void:
 	var w := figur_wahl()
 	if held == null or JSON.stringify(w) == vorher: return
 	held.neu_figur(w)
+
+## Satz am Schutzort (Garrick, Morwen); wehren sie mehrere Tiere ab, bleibt er stehen, statt je Tier neu zu beginnen
+func _am_schutz(t: String) -> void:
+	if not ui.zeigt_kurz(t): ui.kurz(t)
 
 # 531 (wie alt WorldScreen lastWardOff: wer am Schutzort steht, npc.x == wo.x): die Person naechst der Mitte nimmt die Fackel
 func _abwehr(schutz: Dictionary, wo: Vector3) -> void:
@@ -2253,14 +2297,16 @@ func brate() -> void:
 	var ort := feuer_ort()
 	var werte_ := Rast.braten_werte()
 	var zurueck := _brat_blick(ort)
+	var leicht := Rast.braet_leicht(held_werte())
+	bratring.satz.visible = not leicht   # schon beim Hinhocken: der Ring ist zu schnell, um ihn dann erst zu lesen
 	await get_tree().create_timer(held.hocke(ort, _brat_ort(ort)) if held else 0.0).timeout
 	var gut := true
-	if Rast.braet_leicht(held_werte()):
+	if leicht:
 		await get_tree().create_timer(float(werte_["leicht_s"])).timeout
 		if held and held.feuerhaende: held.feuerhaende.fleisch_fertig(true)
 		await get_tree().create_timer(float(werte_["urteil_s"])).timeout
 	else:
-		gut = await bratring.lauf(float(werte_["ring_ms"]), Rast.braten_fenster(held_werte()), ort + Vector3.UP * 0.3 if ort != Vector3.INF else ort)
+		gut = await bratring.lauf(Rast.braten_ring(held_werte()), Rast.braten_fenster(held_werte()), ort + Vector3.UP * 0.3 if ort != Vector3.INF else ort)
 		klang("effekt", ["brand", 0.6] if gut else ["ring_daneben", 0.7])
 		if held and held.feuerhaende: held.feuerhaende.fleisch_fertig(gut)
 		await get_tree().create_timer(float(werte_["urteil_s"])).timeout
@@ -2537,20 +2583,21 @@ func _process(dt: float) -> void:
 		ziel_stoss = Vector2i(-1, -1)
 		if (s - held.kachel).length_squared() == 1:
 			held.drehe_zu(atan2(float(s.x - held.kachel.x), float(s.y - held.kachel.y)))   # 2199: mit Schritten
-			if karte.tuer(s) or zeichen_lesbar(s) or rast_kachel(s) != "" or kiste(s) != {} or not Wandfackeln.dunkel(karte, s, held.kachel).is_empty(): ui.biete_an.callv(angebot(held.kachel))
+			if karte.tuer(s) or zeichen_lesbar(s) or rast_kachel(s) != "" or kiste(s) != {} or not Wandfackeln.bei(karte, s, held.kachel).is_empty(): ui.biete_an.callv(angebot(held.kachel))
 			else: _stoesst(s)
 	if rast_ort == "" and laden == null: zustand.uhr(dt)   # 390: in Rast und Laden steht die Uhr; die Rast stellt sie selbst weiter
 	Wetter.uhr(zustand.minuten, wetter.rng)   # W3: Regen von selbst nach der Spieluhr
 	licht_nach_uhr()
 	# 490: Monster ziehen, solange der Held frei unterwegs ist (Mode.Explore); Kraeuter wachsen bei Sonnenaufgang nach
-	if herde and not im_kampf and not ui.spricht() and rast_ort == "" and laden == null and not brett_offen and not get_tree().paused: herde.schritt(dt)
+	var monster_los: bool = not im_kampf and not ui.spricht() and rast_ort == "" and laden == null and not brett_offen and not get_tree().paused
+	if monster_los:
+		if herde: herde.schritt(dt)
+		else: Herde.uhr += int(dt * 1000.0)     # an Orten ohne Monster läuft ihre Uhr weiter (Ruhe nach der Flucht)
 	if kraut_tag != kraut_heute(): kraeuter_neu()
 	if nebel and nebel.an:   # 505: Nebel nachziehen; Leute und Monster nur in Sicht (WorldScreen: fog != VISIBLE nicht gezeichnet)
 		nebel.schritt(dt)
 		if herde:
-			for s in herde.liste: s.visible = nebel.zeigt(s.kachel)
-			for s in herde.liste + herde.gaeste:
-				for b in s.gefolge: b.zeige(nebel.zeigt(b.kachel), herde.jetzt)
+			herde.zeige_sicht(nebel, dt if monster_los else 0.0)     # steht ihre Uhr, steht auch das Blenden
 		for l in leute.get_children():
 			if l is Leute:
 				# 531: Garricks Fackel leuchtet, solange er abwehrt; so sieht man das Tier, das er vertreibt

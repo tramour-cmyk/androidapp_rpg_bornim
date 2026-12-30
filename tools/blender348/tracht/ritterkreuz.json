@@ -1,0 +1,38 @@
+{
+ "_": "Kreuz auf der Brust der Ritter (T_Knight_BaseColor.png), gemessen im Bild: Anteile der Breite (u) und Höhe (v, 0 oben). fenster = Suchfeld, hals_v = darüber bleibt der Halsrand, borte_u = Abstand zur gelben Borte des roten Streifens, rot/gold = Grenzen der Farbe, schliessen_u = Lücken im Gold, korn_u/korn_v = glattes Rot als Muster für das Korn, korn = größter Ausschlag, korn_weich/kante = Unschärfe in Punkten bei Breite 1024, fuellen = Durchgänge bei Breite 1024.",
+ "fenster_u": [
+  0.056,
+  0.132
+ ],
+ "fenster_v": [
+  0.8,
+  0.916
+ ],
+ "hals_v": 0.808,
+ "borte_u": 0.004,
+ "rot": {
+  "r": 0.28,
+  "g": 0.19,
+  "b": 0.19,
+  "abstand": 0.22
+ },
+ "gold": {
+  "g": 0.2,
+  "b": 0.18,
+  "abstand": 0.24
+ },
+ "schliessen_u": 0.0045,
+ "fuellen": 450,
+ "fuellen_mindestens": 280,
+ "korn_u": [
+  0.083,
+  0.104
+ ],
+ "korn_v": [
+  0.922,
+  0.946
+ ],
+ "korn": 0.01,
+ "korn_weich": 2.5,
+ "kante": 1.0
+}

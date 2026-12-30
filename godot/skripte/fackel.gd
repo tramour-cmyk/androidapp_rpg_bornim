@@ -8,6 +8,9 @@ extends Node3D
 # die Fackel richtet sich jedes Bild selbst und flackert im eigenen Takt.
 
 const VOR := 0.25   # Licht 25 cm vor der Flamme in Blickrichtung (held.gd FACKEL_VOR)
+const ZULETZT := 1000.0   # weiter als jede Sichtweite der Karte: im selben Rang als Letzte gezeichnet
+
+static var nach_shader: Shader   # flamme.gdshader, nur wo eine durchsichtige Wand schon gemalt hat
 
 var flamme: MeshInstance3D
 var licht: OmniLight3D
@@ -30,6 +33,19 @@ static func an(sk: Skeleton3D, kn: String, gr: Vector3, ac: Vector3, wer: Node3D
 	f.knochen = kn; f.griff = gr; f.achse = ac; f.koerper = wer
 	ba.add_child(f)
 	teile(f)
+	# hinter einer durchsichtigen Wand (gebiet.gd kette, Rang 1 und 2, schreibt Tiefe) fehlte die Flamme mit Rang 100 ganz: in der Hand
+	# Rang 0 und darin zuletzt, also nach Gras und Wasser (beide ohne Tiefe) und vor der Wand. Liegt das Durchsichtige dicht hinter ihr
+	# (Laub am Helden), übermalte es sie: ein zweiter Durchgang danach malt sie nur dort nach (Schablone 3 der Wand, Tiefe geprüft)
+	if nach_shader == null:
+		nach_shader = Shader.new()
+		nach_shader.code = (load("res://shader/flamme.gdshader") as Shader).code.replace("stencil_mode write, compare_always, 1;", "stencil_mode read, compare_equal, 3;")
+	for k: MeshInstance3D in f.flamme.get_children():
+		var m := k.material_override as ShaderMaterial
+		var nach := m.duplicate() as ShaderMaterial   # Rang 100 wie bisher
+		nach.shader = nach_shader
+		m.render_priority = 0
+		m.next_pass = nach
+		k.sorting_offset = ZULETZT
 	return f
 
 ## Stiel, Pechkopf, Flamme und Licht unter f (Stiel längs +Y); auch für Garricks Abwehr (abwehr.gd, 531), die die Fackel selbst führt
@@ -97,6 +113,7 @@ static func teile(f: Fackel) -> void:
 	f.licht.omni_range = 8.0
 	f.licht.omni_attenuation = 2.0
 	f.licht.light_cull_mask = 0xFFFFF & ~2
+	f.licht.visibility_changed.connect(f._hoehle_glanz)
 	t.add_child(f.licht)
 	f.licht.set_meta("reich", 4.0)   # 348.13b: Tusche nach der Fackel (am Tag unsichtbar, zaehlt dann nicht)
 	f.licht.set_meta("kraft", 1.0)
@@ -123,8 +140,14 @@ func richte() -> void:
 	b = b.rotated(gb.x.normalized(), -minf(0.6, tempo * 0.12) + 0.1 * sin(zeit * 6.1))
 	b = b.rotated(gb.z.normalized(), 0.1 * sin(zeit * 8.3))
 	licht.global_position = flamme.global_position + blick * VOR
+	_hoehle_glanz()
 	flamme.global_basis = b * Basis.from_scale(Vector3(1.0 + 0.12 * sin(zeit * 9.3), 1.0 + 0.3 * sin(zeit * 13.0) * sin(zeit * 5.1), 1.0 + 0.12 * sin(zeit * 7.7)))
 	schein_sicht()
+
+## K1-117: in der Hoehle weich auslaufend (light_specular = 0.0 wie hoehlenlicht.gd), draussen unveraendert 0.5
+func _hoehle_glanz() -> void:
+	if licht and koerper and "in_hoehle" in koerper:
+		licht.light_specular = 0.0 if bool(koerper.get("in_hoehle")) else 0.5
 
 ## 2142 (Sokrates 04.12., 07:56, Wahl b): der Schein (Fläche 0,7 m, letztes Kind der Flamme) nur, wenn die Flamme sichtbar ist; steht sie
 ## von der Kamera aus hinter dem Körper, blendet er aus (sonst leuchtete er ohne sichtbaren Träger neben der Schulter)
@@ -136,7 +159,10 @@ func schein_sicht() -> void:
 	var hinter := -d.dot(cam.global_basis.z)            # > 0: weiter weg von der Kamera als die Körperachse
 	var seit := absf(d.dot(cam.global_basis.x))         # Abstand zur Körperachse im Bild
 	var weg := smoothstep(0.05, 0.15, hinter) * (1.0 - smoothstep(0.2, 0.3, seit))
-	(flamme.get_child(flamme.get_child_count() - 1).get("material_override") as ShaderMaterial).set_shader_parameter("kraft", 1.0 - weg)
+	var m := flamme.get_child(flamme.get_child_count() - 1).get("material_override") as ShaderMaterial
+	while m:   # beide Durchgänge (an)
+		m.set_shader_parameter("kraft", 1.0 - weg)
+		m = m.next_pass as ShaderMaterial
 
 ## Flackern von Licht und Kern (held.gd _process)
 func flackern() -> void:

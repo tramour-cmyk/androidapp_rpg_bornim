@@ -115,6 +115,9 @@ tipp_platz_3d
 kamera_eigen_zug
 kamera_v3_bedienung
 kamera_nah
+lager_kamera_grenze
+hoehle_kamera_360
+k1_114_hoehlenkamera
 eingebung_840
 ring_785
 bericht_1031
@@ -139,6 +142,7 @@ ladebild_wechsel
 ladebild_fest
 bild_einmal
 bild_einmal_kampf
+ladebild_rand_test
 beenden_mit_stand
 kamin_501
 laden_4169
@@ -202,9 +206,12 @@ halt_872
 varianten_504
 story_k1_texte
 schleichen_karte
+zeichen_erklaert
+wandfackel_loeschen
 wenden_560
 gang_744
 rudel_karte
+rudel_ruhig
 position_518
 sterben_596
 lohn_870
@@ -218,6 +225,7 @@ tuer_1268
 klopfen_629
 halt_1268
 tasche_521
+stufe_tragbar
 wegwerfen_viktor
 obergrenze_701
 atem_4532
@@ -225,8 +233,12 @@ kerbe_930
 kerbe_regeln
 elf_grabhund
 zweite_waffe
+wurfmesser
+schild_zweitwaffe
+wurfmesser_bild
 reichweite_hand
 ebene_faden_2188
+mars_faden
 kerbe_arena_2152
 zurueck_raum
 vorschau_6
@@ -239,6 +251,8 @@ vor_treffer_typ
 kampf_lesbar
 angebot_gilt
 aussicht_angriff
+glueckskind
+tun_wirkt
 vorschau_schild_frei
 freier_schirm
 freier_schirm_ablauf
@@ -275,6 +289,7 @@ katalog_kampf_2188
 bank_1674
 tragkraft_29
 abnutzung_35
+waffenzustand_35
 reparatur_35
 ruf_33
 ruf_texte_33
@@ -312,11 +327,14 @@ krogg_stamm_333
 krogg_prankenhieb_perfect_test
 koerper_kasten_334
 spinne_netz_334
+spinne_biss
+tiere_biss
 netz_fx_zustand
 spinne_gift_334
 heilung_brechen
 soeldner_kleid_test
 wirkungen_vfx_test
+zustand_flackern_335
 schwierigkeit_39
 klang_freigegeben_test
 reihe_1305
@@ -328,6 +346,7 @@ wechsel_allein
 wirkung_tipp
 kampfbericht_test
 tips_536
+koennen_tipps
 wirkung_gross
 aktion_399
 lambda_564
@@ -361,6 +380,7 @@ umhang_hieb_552
 decken_1004
 hoehle_507
 hoehlenlicht_quellen
+k1_117_hoehle_glanz
 kampfzustand_532
 kartennebel_505
 katalog_test
@@ -373,3 +393,11 @@ tempo_527
 zopf_431
 ruf_zeichen_deutlich
 weg_frei_gasthaus
+prueflage_schalter
+flucht_ortswechsel
+rot_heisst_jagd
+jagd_endet
+netz_klang
+vorbereiten_335
+stich_ebene
+stich_ebene_gleich

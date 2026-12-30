@@ -33,6 +33,7 @@ signal schleichen()                      # getippt; spiel.gd entscheidet
 var ausdauer_balken: Ausdauer.Balken      # 399.1 StaminaBar
 var ort: Label
 var mess: Label
+var warnung: Label
 var textfeld: PanelContainer
 var sprecher: Label                     # 399.1: Name im Kasten, gesperrte Versalien in Gold
 var weiter_zeichen: Label               # ▼, blinkt wie alt alle 400 ms
@@ -74,6 +75,11 @@ func _ready() -> void:
 	mess.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	mess.custom_minimum_size.x = 1080 - 48
 	mess.visible = "--messen" in OS.get_cmdline_user_args()   # 399.1: im Spiel nur mit dem Testmodus (Bildrate, Standort), wie alt FrameMeter
+	warnung = schild(Vector2(24, oy + 60), int(round(14 * Stil.SP)))     # Testschalter, die Prüfpunkte verfälschen, unter dem Ortsnamen, links der Windrose
+	warnung.add_theme_color_override("font_color", Stil.WARN)
+	warnung.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	warnung.custom_minimum_size.x = 1080 - 48 - Windrose.GROESSE - 32 * AktionsKnopf.DP
+	warnung.visible = false
 	windrose = Windrose.new()                # 348.6 Runde 11 (Chefrunde 25.10., 11:48): rechts oben, Probeknoepfe darunter
 	windrose.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	windrose.position = Vector2(-Windrose.GROESSE - 16 * AktionsKnopf.DP, oy)
@@ -303,10 +309,12 @@ func sage(neu: Array) -> void:
 
 func spricht() -> bool: return textfeld.visible
 
-# 490: kurze Notiz oben in der Mitte wie alt (App.kt toast, Game.notices): schwarz mit Goldrand, 1,8 s, die naechste ersetzt sie
+# 490: kurze Notiz oben in der Mitte wie alt (App.kt toast, Game.notices): schwarz mit Goldrand, die naechste ersetzt sie; steht
+# so lange wie werte.json „anzeige“ „meldung_ms“, umgebrochen „meldung_lang_ms“, „meldung_abstand_dp“ unter der Leiste
 var notiz_feld: PanelContainer
 var notiz_bis := 0
-func kurz(t: String) -> void:
+## [steht_ms] > 0: so lange statt der üblichen Zeit (Hinweis zu den Ausrufezeichen, spiel.gd schleichen_um)
+func kurz(t: String, steht_ms := 0) -> void:
 	if notiz_feld == null:
 		notiz_feld = PanelContainer.new()
 		var k := Stil.kasten(Color.BLACK, Stil.RIM, 1.0)
@@ -323,6 +331,7 @@ func kurz(t: String) -> void:
 		add_child(notiz_feld)
 	var lb := notiz_feld.get_child(0) as Label
 	lb.text = t
+	var anzeige: Dictionary = Brs.lade()["anzeige"]
 	var vs := get_viewport().get_visible_rect().size
 	notiz_feld.custom_minimum_size = Vector2(0, 0)
 	notiz_feld.size = Vector2(0, 0)
@@ -339,15 +348,20 @@ func kurz(t: String) -> void:
 	var lege := func():
 		if notiz_feld == null: return
 		notiz_feld.reset_size()
-		notiz_feld.position = Vector2((vs.x - notiz_feld.size.x) / 2, maxf(0.0, Rand.beim_start) + 72 * AktionsKnopf.DP)
+		notiz_feld.position = Vector2((vs.x - notiz_feld.size.x) / 2, leiste.position.y + leiste.size.y + float(anzeige["meldung_abstand_dp"]) * AktionsKnopf.DP)
 		notiz_feld.visible = true
 	# bricht er um, kennt die Zeile ihre Hoehe erst nach dem ersten Bild mit der neuen Breite: so lange unsichtbar
 	if passt: lege.call()
 	else:
 		notiz_feld.visible = false
 		get_tree().process_frame.connect(lege, CONNECT_ONE_SHOT)
-	notiz_bis = Time.get_ticks_msec() + 1800
-	get_tree().create_timer(1.85).timeout.connect(func(): if Time.get_ticks_msec() >= notiz_bis and notiz_feld: notiz_feld.visible = false)
+	var dauer := steht_ms if steht_ms > 0 else int(anzeige["meldung_ms" if passt else "meldung_lang_ms"])
+	notiz_bis = Time.get_ticks_msec() + dauer
+	get_tree().create_timer(dauer / 1000.0 + 0.05).timeout.connect(func(): if Time.get_ticks_msec() >= notiz_bis and notiz_feld: notiz_feld.visible = false)
+
+## steht gerade die kurze Meldung [t] da?
+func zeigt_kurz(t: String) -> bool:
+	return notiz_feld != null and notiz_feld.visible and (notiz_feld.get_child(0) as Label).text == t
 
 # ---------------------------------------------------------------- Wahlfeld (390, RestScreen): Titel gold, Zeilen darunter,
 # je Wahl ein Knopf und darunter matt, was sie tut oder warum nicht; unten „Weiter“
@@ -645,8 +659,19 @@ func ring(an: bool) -> void:
 
 var standort := ""                       # 399.1 Testmodus „Standort anzeigen“ (PlaceMeter): Karte und Kachel, von spiel.gd
 
+## solange ein Testschalter an ist, der Prüfpunkte verfälscht, sagt es eine Zeile auf der Karte; die Messwerte rücken darunter
+func _warne() -> void:
+	var w := Testmodus.verfaelscht(Sprache.aktiv() == "de") if Testmodus.ist_an() else ""
+	if w == warnung.text: return
+	warnung.text = w
+	warnung.visible = w != ""
+	warnung.size.y = 0.0
+	warnung.position.y = ort.position.y + ort.get_combined_minimum_size().y + 2 * AktionsKnopf.DP
+	mess.position.y = warnung.position.y + warnung.get_combined_minimum_size().y if warnung.visible else ort.position.y + 60
+
 func messe(times: Array) -> void:
 	if Engine.get_process_frames() % 15 == 0: Testmodus.leistung_anwenden(get_tree())   # 1145: Schalter „Messen ohne …“
+	if Engine.get_process_frames() % 15 == 0: _warne()
 	if not mess.visible or Engine.get_process_frames() % 15 != 0 or times.is_empty(): return
 	if not ("--messen" in OS.get_cmdline_user_args() or Testmodus.bildrate):
 		mess.text = standort if Testmodus.standort else ""

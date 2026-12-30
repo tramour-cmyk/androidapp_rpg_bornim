@@ -19,6 +19,7 @@ var nur_finger := false      # Schild im Kampf (06.12.): nur die Finger, die Lag
 var stab_richtung_lokal := Vector3.ZERO   # Auftrag 22: Ausweichrichtung fuer Nebenhand-Stab waehrend Einhand-Zauber (aus zauber_cast.json)
 var stab_max_mass := 0.0                  # > 0: begrenzt Massstab (z. B. 1.0 fuer Zwerg-Stab waehrend Zauber)
 var stab_griff_hoch_m := 0.0              # > 0: schiebt Stab in der Faust um m nach oben (Bodenfreiheit)
+var waffe_skala := 1.0                    # z. B. 1.2 fuer Wurfmesser aus regeln/wurf_held.json (Hand=Flug=Ziel)
 
 func _process(_dt: float) -> void:
 	var e := get_parent()
@@ -67,6 +68,8 @@ func _process_modification() -> void:
 		var a := T.basis.y.normalized()
 		T.origin += a * a.dot(griff_alt - T.origin)
 		if a.dot(soll) < 0.0: T.basis = T.basis * Basis(Vector3.RIGHT, PI)   # Modell oben bleibt oben (Kopf eines Zauberstabs)
+	if waffe_skala != 1.0:
+		T.basis = T.basis.scaled(Vector3.ONE * waffe_skala)
 	waffe.transform = kb.affine_inverse() * T
 
 # Oberarm um die Vorwärtsachse der Figur nach außen (wie Tragen._abspreizen unterwegs)
