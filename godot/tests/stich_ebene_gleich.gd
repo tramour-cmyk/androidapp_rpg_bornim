@@ -13,6 +13,7 @@ const DATEI := "res://tests/stich_ebene_gleich.json"
 const WAFFEN := ["longsword", "handaxe", "battleaxe", "dagger", "quarterstaff", "rapier"]
 const GEGNER := ["GOBLINS", "KOBOLDS", "WOLVES", "SPINNE", "CENTIPEDES", "RATTE", "KROGG", "SKELETT"]
 const ZUEGE := 30
+const SPIEL := 0.01   # erlaubter Unterschied der gewichteten Summe je Kampf (Meter), nur für die letzten Stellen
 const LEBEN := 400     # der Kampf dauert, niemand hält die Automatik an
 
 var tab: Dictionary
@@ -53,7 +54,24 @@ func _kampf(waffe: String, schild: bool, gegner: String) -> String:
 	if mars.ebene != null:
 		mars.ebene.mars = null
 		mars.ebene = null
-	return "%d %d" % [n, str(alles).hash()]
+	return _fassung(n, str(alles))
+
+
+## Meldungen ohne Kommazahlen als Prüfsumme (Würfel, Treffer, Reihenfolge: genau gleich), die Kommazahlen (Wege, Vorstoß) als
+## Anzahl und gewichtete Summe: ihre letzten Stellen rechnet Linux anders als Windows (Lauf 52752035695, 94 von 96 Kämpfen)
+func _fassung(n: int, text: String) -> String:
+	var zahl := RegEx.create_from_string("-?\\d+\\.\\d+(e-?\\d+)?")
+	var treffer := zahl.search_all(text)
+	var summe := 0.0
+	for i in treffer.size():
+		summe += float(treffer[i].get_string()) * float(i % 7 + 1)
+	return "%d %d %d %.4f" % [n, zahl.sub(text, "#", true).hash(), treffer.size(), summe]
+
+
+func _gleich(a: String, b: String) -> bool:
+	var x := a.split(" ")
+	var y := b.split(" ")
+	return x.size() == 4 and y.size() == 4 and x[0] == y[0] and x[1] == y[1] and x[2] == y[2] and absf(float(x[3]) - float(y[3])) <= SPIEL
 
 
 func _lauf() -> void:
@@ -79,7 +97,7 @@ func _lauf() -> void:
 	var soll: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATEI)) if FileAccess.file_exists(DATEI) else {}
 	var fehler := 0
 	for k: String in ist:
-		if String(soll.get(k, "")) != String(ist[k]):
+		if not _gleich(String(soll.get(k, "")), String(ist[k])):
 			fehler += 1
 			print("FALSCH %s: %s statt %s" % [k, ist[k], soll.get(k, "fehlt")])
 	if soll.size() != ist.size():
