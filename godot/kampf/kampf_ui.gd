@@ -2642,7 +2642,28 @@ func _pfeil_flug(by, on, missed: bool, los_ms: float, auf_ms: float, aw: Node3D 
 		p.add_child(tr)
 		p.spur = tr
 	pfeile.append(p)
+	if sh != null and float(sh.get("einstieg") if sh.get("einstieg") != null else 0.0) > 0.0:     # K1-021: er liegt schon auf der Sehne
+		p.auf_s = -INF
+		if is_instance_valid(by.ruhe_pfeil):
+			by.ruhe_pfeil.weg()
+		p.folge(by)
+		p.phase = "sehne"
 	print("601 Pfeil: %s, Spur %s, %s" % [p.koerper.get_meta("quelle"), "R3" if st != null else "ohne", "daneben" if missed else "Treffer"])
+
+
+## K1-021 (Chef 30.12., Haltung B): der Pfeil, der in der Bogenhaltung von [by] auf der Sehne liegt (figur.gd pfeil_liegt_auf)
+func ruhepfeil(by) -> Node3D:
+	var p := Ruhepfeil.new()
+	p.lang = by.schuss_held.pfeil_lang()
+	p.koerper = pfeil_koerper(p.lang)
+	p.add_child(p.koerper)
+	p.ui = self
+	p.by = by
+	p.phase = "ruhe"
+	p.visible = false
+	kampfort.add_child(p)
+	p.folge(by)
+	return p
 
 
 ## Chef 24.12. (t332.9: „… Zielen, spannen, schießen“; die Sehne blieb beim Spannen gerade am Bogen): der Bogen (waffen.py, ein
@@ -2746,6 +2767,7 @@ class Pfeil extends Node3D:
 	var sehne_gesucht := false
 	var ab := Vector3.ZERO     # Richtung des Pfeils auf der Sehne im Bild des Lösens (vom Zug durch den Bogengriff)
 	var ab_s := 0.0            # so lange (s) geht der Flug von dieser Richtung in die Bahn zum Ziel über; 0: gleich die Bahn
+	var folgt := false         # liegt nach der fertigen Pose auf (folge), nicht nach der rohen Bewegung
 	const MIT_SEHNE := "mit_sehne"     # am Netzknoten des Bogens: sein Netz mit Sehne, solange ein Pfeil sie zieht
 
 	func _process(delta: float) -> void:
@@ -2759,7 +2781,8 @@ class Pfeil extends Node3D:
 					_los()
 				elif t >= auf_s + 0.25:
 					phase = "sehne"
-					_auf_sehne()
+					if not folgt:
+						_auf_sehne()
 			"flug":
 				var x := clampf((t - los_s) / flug_s, 0.0, 1.0)
 				if is_instance_valid(abwehr):     # der Schild hebt sich noch, während der Pfeil fliegt
@@ -2777,6 +2800,17 @@ class Pfeil extends Node3D:
 					_skala = koerper.scale.x
 				if steckt <= 0.0:
 					queue_free()
+
+	## K1-021: Nocke und Sehne nach der Pose samt ihren Schichten (Atem, gehaltene Arme) stellen, im selben Bild wie der Bogen
+	func folge(f) -> void:
+		var sk := f._find(f.model, "Skeleton3D") as Skeleton3D
+		if sk != null:
+			folgt = true
+			sk.skeleton_updated.connect(_nach_pose.bind(sk))
+
+	func _nach_pose(_sk: Skeleton3D) -> void:
+		if phase == "sehne" and is_instance_valid(by):
+			_auf_sehne()
 
 	## Ort der Nocke im Flug: die Bahn zum Ziel; wer den Pfeil durch den Bogengriff aufgelegt hat (ab, ab_s), fliegt erst in
 	## dieser Richtung am Bogen vorbei und geht in ab_s weich in die Bahn über (Chef 24.12.: er fliegt „am Bogen“ los; ohne das
@@ -2820,13 +2854,11 @@ class Pfeil extends Node3D:
 		elif auszug > lang * 0.4 and absf(auszug - lang) > 0.01:
 			koerper.scale = Vector3.ONE * (auszug / lang)
 		_stelle(hand, d)
-		_sehne_ziehen(hand)
+		_sehne_ziehen(hand, sh.sehne_zug() if sh != null and sh.has_method("sehne_zug") else 0.0)
 
 	## die Sehne von den Spitzen des Bogens zur Zughand (schuss_held.gd sehne_zug: 0 gerade, 1 an der Hand); der Bogen zeigt
 	## solange das Netz ohne seine gerade Sehne
-	func _sehne_ziehen(hand: Vector3) -> void:
-		var sh: Variant = by.get("schuss")
-		var zug: float = sh.sehne_zug() if sh != null and sh.has_method("sehne_zug") else 0.0
+	func _sehne_ziehen(hand: Vector3, zug: float) -> void:
 		if zug <= 0.0:
 			return
 		if bogen_netz == null:
@@ -2956,6 +2988,39 @@ class Pfeil extends Node3D:
 			get_parent().remove_child(self)
 			on.add_child(self)
 			global_transform = g
+
+
+## K1-021: der Pfeil in der Bogenhaltung: Nocke und Sehne an den Fingern der Zughand, Schaft am Griff des Bogens
+class Ruhepfeil extends Pfeil:
+	func _process(_delta: float) -> void:
+		if not is_instance_valid(by):
+			queue_free()
+		elif not by.pfeil_liegt_auf():
+			weg()
+
+	func weg() -> void:
+		if visible:
+			visible = false
+			_sehne_los()
+			sehne_gesucht = false
+
+	func _nach_pose(sk: Skeleton3D) -> void:
+		if not is_instance_valid(by):
+			return
+		if not by.pfeil_liegt_auf():     # gibt die Sehne frei, bevor der Pfeil des Schusses sie nimmt
+			weg()
+			return
+		var hand: Variant = SchussHeld.zughand(sk)
+		var bogen: Variant = by.cast_point()
+		if hand == null or bogen == null:
+			return
+		if bogen_alt != null and not is_instance_valid(bogen_netz):     # ein anderer Bogen in der Hand
+			bogen_netz = null
+			bogen_alt = null
+			sehne_gesucht = false
+		visible = true
+		_stelle(hand, bogen - hand)
+		_sehne_ziehen(hand, 1.0)
 
 
 ## 348.7b (Chef 27.10., 19:49): wer einen eigenen Mann in der geraden Linie von Hand oder Stabspitze zum Ziel hat, tritt einen

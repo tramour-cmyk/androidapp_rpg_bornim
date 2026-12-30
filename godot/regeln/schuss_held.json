@@ -1,6 +1,10 @@
 {
  "_": "(7) Teil B: Schuss für Held und Gefährten mit Bogen (schuss_held.gd). bewegungen: in dieser Reihenfolge die erste, die der Kaufheld hat (daten/schuss-bewegungen.bin aus Bow & Arrow, schuss_kampf.py). Zeiten in s der Bewegung bei Tempo 1, gemessen am Abstand Zughand–Bogenhand (tests/film_schuss_held.gd MESS=1, 14.12.): Hand am Köcher 0,43; Hände beisammen (Pfeil auf der Sehne) 0,90; ausgezogen 1,25 bis 1,37; die Hand löst ab 1,40. pfeil_auf_s: ab hier hat die Zughand den Pfeil (Griff in den Köcher, Chef 24.12. t332.9); pfeil_sehne_s: ab hier liegt er auf der Sehne, davor trägt ihn die Hand zum Bogen; sehne_zieht_s: so lange greift die Hand die Sehne, danach liegt die Sehne bis zum Lösen an der Zughand (kampf_ui.gd Pfeil); los_s: der Pfeil verlässt die Sehne (Pfeil und Klang folgen dem); ende_s: danach wieder Ruhe.",
- "blende_s": 0.15,
+ "blende_s": 0.2,
+ "_ruhe_blende_s": "K1-021: so lange (s) gehen die Arme mindestens zwischen der Bogenhaltung und einer anderen Grundhaltung über (Wechsel Bogen und Klinge). Gemessen 30.12.: mit 0,2 s bis 19,5 cm je Bild (tests/bogenhaltung.gd).",
+ "_arme_ein_s": "K1-021: so lange (s) gehen die Arme bei einer Drehung gleich nach dem Schuss von der Hüfte in die Bogenhaltung (bogenhaltung.gd; ohne: 46 cm in einem Bild)",
+ "arme_ein_s": 0.35,
+ "ruhe_blende_s": 0.25,
  "_kiefer": "kiefer_ab_s, kiefer_voll_s, kiefer_vor_m, kiefer_seite_m, kiefer_hoch_m: nur für den Bau (tools/blender348/v3/zugarm.py anker). Die Zughand rückt ab kiefer_ab_s bis kiefer_voll_s an den Kieferwinkel und bleibt dort bis zugarm_halten_bis_s: Ziel der Fingerwurzel vom Kopfknochen aus vor, seitlich und höher (m). Gemessen 25.12. im Spiel: vorher 19 bis 25 cm seitlich neben dem Kopfknochen und bis 10 cm darunter, nachher 10 cm seitlich.",
  "_zugarm": "zugarm_halten_bis_s, zugarm_senken_s, zugarm_frei_s: nur für den Bau (tools/blender348/v3/zugarm.py, schuss_kampf.py). Der Zugarm bleibt vom Lösen (los_s) bis zugarm_halten_bis_s in der Haltung des Lösens an der Wange (der Pfeil trifft bei 1,80 bis 1,85 s) und geht bis zugarm_frei_s in das gekaufte Senken über, das in der Bewegung bei zugarm_senken_s beginnt; ohne den Eingriff stieg die Hand über den Kopf.",
  "_flug_blende_s": "Der Pfeil liegt auf der Sehne am Griff des Bogens und fliegt in dieser Richtung los; in dieser Zeit (s) geht sein Flug weich in die Bahn zum Ziel über (kampf_ui.gd Pfeil._ort). 0: er knickt im Bild des Lösens zum Ziel.",
@@ -9,6 +13,7 @@
  "sehne_anteil": 0.8,
  "_pfeil_je_spanne": "Länge des ganzen Pfeils: Arm (Schulter bis Hand) plus Schulterbreite des Schützen mal diese Zahl (schuss_held.gd pfeil_lang). Beim Menschen 0,95 m wie bisher; je Volk gemessen 24.12. ragt er im vollen Auszug 7 bis 14 cm über den Bogen.",
  "pfeil_je_spanne": 1.02,
+ "_einstieg_s": "K1-021 Haltung B (Chef 30.12.): Held und Gefährten stehen mit aufgelegtem Pfeil (Bogen_ruhe_pfeil); der Schuss beginnt hier (s der Bewegung), wo der Pfeil schon auf der Sehne liegt, ohne Griff in den Köcher. Gemessen: Bild 27 bei 30 Bildern/s, die Hände sind sich am nächsten (0,37 m). Ohne diese Ruhehaltung beginnt der Schuss am Anfang der Bewegung.",
  "bewegungen": [
   {
    "name": "Schuss_ganz",
@@ -21,6 +26,7 @@
    "zugarm_senken_s": 2.07,
    "zugarm_frei_s": 2.3,
    "kiefer_ab_s": 0.93, "kiefer_voll_s": 1.27, "kiefer_vor_m": 0.08, "kiefer_seite_m": 0.09, "kiefer_hoch_m": 0.06,
+   "einstieg_s": 0.867,
    "ende_s": 2.5
   }
  ]

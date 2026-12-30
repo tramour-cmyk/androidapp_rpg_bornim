@@ -1486,7 +1486,8 @@ func scharren_name() -> String:
 	return "Scharren" if local.x > 0.0 else "ScharrenR"
 
 
-func _play(name: String, blend := 0.15) -> void:
+## [ab]: ab dieser Stelle (s der Bewegung) statt vom Anfang
+func _play(name: String, blend := 0.15, ab := 0.0) -> void:
 	if anim and not anim.has_animation(name):
 		name = ALIAS.get(name, name)
 	if anim and name == "Sprung" and not anim.has_animation(name) and anim.has_animation("Sprungbiss"):
@@ -1516,6 +1517,8 @@ func _play(name: String, blend := 0.15) -> void:
 		# (ebenso aus der Haltung mit Bogen)
 		if anim.current_animation == "P1_IdleCombat" and not name.begins_with("P1_") or anim.current_animation == BOGEN_RUHE and name != BOGEN_RUHE:
 			blend = maxf(blend, float(_parade_gegner_regel().get("held_stand_blende_s", 0.0)))
+		if name in PARTEI_GRUND and (name == BOGEN_RUHE) != (anim.current_animation == BOGEN_RUHE):     # K1-021: zwischen Sehne und Klinge
+			blend = maxf(blend, float(SchussHeld.lade().get("ruhe_blende_s", 0.0)))
 		# rapier_schwenk_333: nach Drehen_L/R mit gehaltenen Armen (WAFFEN_ARME in SS_IdleCombat@0.0) darf die neue Bewegung nicht aus
 		# der verdeckten abgesenkten Drehen-Armpose überblenden; Rumpf und Beine blenden weich über (DREH_AUS_BLENDE_S), während
 		# schild_halt die Arme direkt aus SS_IdleCombat@0.0 in die reine Zielpose führt (kein ~20-cm-Sprung, kein falsches Blut auf Bild 0).
@@ -1525,10 +1528,12 @@ func _play(name: String, blend := 0.15) -> void:
 			_schild_dreht = false
 			if schild_halt != null and schild_halt.active:
 				blend = maxf(blend, DREH_AUS_BLENDE_S)
-				_schild_ausblenden(name, blend * maxf(absf(spd), 0.01))
+				_schild_ausblenden(name, blend * maxf(absf(spd), 0.01), ab)
 			else:
 				_schild_halten(false)
 		anim.play(name, blend, spd)
+		if ab > 0.0:
+			anim.seek(ab, true)
 
 
 ## 453.1 (Chef 01.11., 13:0x: „dass unsere Helden unsere zwei immer gleich atmen … nicht so heftig … nach einer Abwehr ein bisschen
@@ -1732,10 +1737,28 @@ func _einhand_ohne_schild() -> bool:
 
 
 ## Haltung mit Bogen (Chef zu Build 332: die Grundhaltung mit Bogen „sieht nicht nach Schütze aus“): Held und Söldner stehen mit einem
-## Bogen in der Hand in der gekauften Ruhe des Schützen (schuss_kampf.py aus Bow & Arrow) statt in Kampfstehen, der Haltung für die Klinge
-const BOGEN_RUHE := "Bogen_ruhe"
+## Bogen in der Hand in der Ruhe des Schützen statt in Kampfstehen, der Haltung für die Klinge. K1-021 Haltung B (Chef 30.12.): der Pfeil
+## liegt fast waagerecht auf der Sehne, der Held steht locker (tools/blender348/v3/bogen_ruhe_pfeil.py)
+const BOGEN_RUHE := "Bogen_ruhe_pfeil"
 func _bogen_haltung() -> bool:
 	return kauf and fighter.monster == null and anim != null and anim.has_animation(BOGEN_RUHE) and Tragen.art_von(_waffe_id()) == "bogen"
+
+
+## der Pfeil auf der Sehne in der Bogenhaltung (kampf_ui.gd Ruhepfeil), auch in der Drehung auf der Stelle, die die Arme hält
+## (_partei_blick), und im Zucken aus ihr (hurt); im Schuss zeigt ihn der Pfeil, der losfliegt
+const SchussHeld = preload("res://kampf/schuss_held.gd")
+var ruhe_pfeil: Node3D = null
+var _pfeil_im_treffer := false
+func pfeil_liegt_auf() -> bool:
+	if anim == null or not is_visible_in_tree() or (schuss_held != null and schuss_held.t >= 0.0):
+		return false
+	var nm := String(anim.current_animation)
+	return nm == BOGEN_RUHE or nm == "Treffer" and _pfeil_im_treffer or nm.begins_with("Drehen") and _bogen_haltung()
+
+
+func _ruhepfeil_auflegen() -> void:
+	if ruhe_pfeil == null and anim != null and anim.current_animation == BOGEN_RUHE and kampfort != null and kampfort.get("ui") != null and _schuss_held_da():
+		ruhe_pfeil = kampfort.ui.ruhepfeil(self)
 
 
 ## 406: Gehen, Rennen, rückwärts gehen mit Schild, wenn der Satz da ist
@@ -2327,13 +2350,21 @@ func _partei_blick(dt: float) -> void:
 	# beide Arme in der Haltung aus SS_IdleCombat (wie WAFFEN_ARME im Zucken, 1363/438a); Beine und Rumpf drehen wie bisher
 	if liegt_lage != "":
 		return     # 438a: wer liegt, dreht nicht
-	var dreht := _ss() and String(anim.current_animation).begins_with("Drehen")
+	# K1-021: ebenso beide Arme aus der Bogenhaltung, damit der Pfeil in der Wende auf der Sehne bleibt
+	_ruhepfeil_auflegen()
+	var bogen := anim != null and String(anim.current_animation).begins_with("Drehen") and _bogen_haltung()
+	var dreht := bogen or _ss() and String(anim.current_animation).begins_with("Drehen")
 	if dreht != _schild_dreht:
 		_schild_dreht = dreht
-		if dreht or not (String(anim.current_animation).begins_with("SS_GetHit") or anim.current_animation == "Treffer"):     # das Zucken hält den Arm selbst
+		if not dreht and anim.current_animation == BOGEN_RUHE:     # die angehängte Haltung: die Arme liegen schon in ihr
+			_schild_ausblenden(BOGEN_RUHE, DREH_AUS_BLENDE_S)
+		elif bogen:
+			_schild_halten(true, true, BOGEN_ARME, BOGEN_RUHE)
+			_arme_einblenden(float(SchussHeld.lade().get("arme_ein_s", 0.0)))
+		elif dreht or not (String(anim.current_animation).begins_with("SS_GetHit") or anim.current_animation == "Treffer"):     # das Zucken hält den Arm selbst
 			_schild_halten(dreht, true, WAFFEN_ARME)
 	elif not dreht and schild_halt != null and schild_halt.ziel_an != null:
-		if String(anim.current_animation) != schild_halt.ziel_name or float(anim.current_animation_position) >= schild_halt.aus_dauer:
+		if String(anim.current_animation) != schild_halt.ziel_name or float(anim.current_animation_position) >= schild_halt.aus_ab + schild_halt.aus_dauer:
 			_schild_halten(false)
 	_yaw_vor = rotation.y
 	_yaw_bild = Engine.get_process_frames()
@@ -4277,15 +4308,20 @@ func _schuss_waehlen(spell: bool, ranged: bool) -> void:
 	var w: Variant = _in_hand()
 	if w == null or not String(w.id).contains("bow") or String(w.id).contains("crossbow"):
 		return
+	if _schuss_held_da():
+		schuss = schuss_held
+
+
+func _schuss_held_da() -> bool:
 	if schuss_held == null:
-		var sh: Node = preload("res://kampf/schuss_held.gd").new()
+		var sh: Node = SchussHeld.new()
 		sh.name = "SchussHeld"
 		if not sh.einrichten(self, anim):
 			sh.free()
-			return
+			return false
 		add_child(sh)
 		schuss_held = sh
-	schuss = schuss_held
+	return true
 
 func spell_oder_fern(e: Dictionary) -> bool:
 	return e.spell != null or fighter.ranged()
@@ -4386,7 +4422,9 @@ func strike(other, e: Dictionary) -> int:
 		# fliegt beim Lösen (kampf_ui.gd _pfeil_flug)
 		_schnaufen(0.6)
 		_face_klein(other.position - position)
-		_play(BOGEN_RUHE if schuss == schuss_held and _bogen_haltung() else "Stehen", 0.1)
+		var steh := BOGEN_RUHE if schuss == schuss_held and _bogen_haltung() else "Stehen"
+		if steh != BOGEN_RUHE or anim.current_animation != BOGEN_RUHE:     # schon in ihr: nochmal anspielen nahm dem Schuss die Blende
+			_play(steh, 0.1)
 		schuss.schiessen(other.position + Vector3.UP * (other.head().y - other.position.y) * 0.7)
 		if not schuss.fertig.is_connected(_schuss_fertig):
 			schuss.fertig.connect(_schuss_fertig)
@@ -5895,22 +5933,40 @@ class ArmHold extends SkeletonModifier3D:
 	var ziel_an: Animation = null
 	var ziel_spuren := {}     # bi -> [rot_track_idx, pos_track_idx]
 	var aus_dauer := 0.0
+	var aus_ab := 0.0     # Stelle der Zielbewegung, an der sie beginnt (s)
+	# K1-021: die Arme gehen aus [von] (Pose beim Beginn des Haltens) über [ein_dauer] s der Bewegung [ein_name] in die gehaltene Pose
+	var von := {}
+	var ein_name := ""
+	var ein_ab := 0.0
+	var ein_dauer := 0.0
+	var ein_bis := 0.0     # so weit war es im letzten Bild; endet die Bewegung vorher, geht es von dort weiter
+	func ein_g() -> float:
+		if ein_dauer <= 0.0 or anim == null:
+			return 1.0
+		if String(anim.current_animation) == ein_name:
+			ein_bis = clampf((float(anim.current_animation_position) - ein_ab) / ein_dauer, 0.0, 1.0)
+		return ein_bis
+	func gehalten(bi: int, g: float) -> Transform3D:
+		return poses[bi] if g >= 1.0 or not von.has(bi) else (von[bi] as Transform3D).interpolate_with(poses[bi], g)
 	func aus_loeschen() -> void:
 		anim = null
 		ziel_name = ""
 		ziel_an = null
 		ziel_spuren.clear()
 		aus_dauer = 0.0
+		aus_ab = 0.0
+		ein_dauer = 0.0
 	func _process_modification_with_delta(_delta: float) -> void:
 		var sk := get_skeleton()
 		if sk == null:
 			return
 		if ziel_an == null or aus_dauer <= 0.0 or anim == null or String(anim.current_animation) != ziel_name:
+			var g := ein_g()
 			for bi in poses:
-				sk.set_bone_pose(bi, poses[bi])
+				sk.set_bone_pose(bi, gehalten(bi, g))
 			return
 		var t: float = float(anim.current_animation_position)
-		var u: float = clampf(t / aus_dauer, 0.0, 1.0)
+		var u: float = clampf((t - aus_ab) / aus_dauer, 0.0, 1.0)
 		if u >= 1.0:
 			return
 		for bi: int in poses:
@@ -5923,6 +5979,8 @@ class ArmHold extends SkeletonModifier3D:
 				p1.basis = Basis(ziel_an.rotation_track_interpolate(rt, t)).scaled(p0.basis.get_scale())
 			if pt >= 0:
 				p1.origin = ziel_an.position_track_interpolate(pt, t)
+			if aus_ab > 0.0:     # K1-021 Schuss vom aufgelegten Pfeil: am Ende die Pose samt Schichten davor (Haltung je Volk), sonst springt die Hand (Orkblütiger 21 cm)
+				p1 = p1.interpolate_with(sk.get_bone_pose(bi), u)
 			var q0: Quaternion = p0.basis.get_rotation_quaternion()
 			var q1: Quaternion = p1.basis.get_rotation_quaternion()
 			sk.set_bone_pose(bi, Transform3D(Basis(q0.slerp(q1, u)).scaled(p0.basis.get_scale()), p0.origin.lerp(p1.origin, u)))
@@ -6031,9 +6089,13 @@ func _guard(on: bool) -> void:
 const SCHILD_ARM := ["clavicle_l", "upperarm_l", "lowerarm_l", "hand_l"]
 var schild_halt: ArmHold
 const WAFFEN_ARME := ["clavicle_l", "upperarm_l", "lowerarm_l", "hand_l", "clavicle_r", "upperarm_r", "lowerarm_r", "hand_r"]
+## K1-021: dazu die Finger der Zughand, an denen Nocke und Sehne liegen (die Bogenhand schließt die feste Faust)
+const BOGEN_ARME := ["clavicle_l", "upperarm_l", "lowerarm_l", "hand_l", "clavicle_r", "upperarm_r", "lowerarm_r", "hand_r",
+	"thumb_01_r", "thumb_02_r", "thumb_03_r", "index_01_r", "index_02_r", "index_03_r", "middle_01_r", "middle_02_r", "middle_03_r",
+	"ring_01_r", "ring_02_r", "ring_03_r", "pinky_01_r", "pinky_02_r", "pinky_03_r"]
 const DREH_AUS_BLENDE_S := 0.2
-## [ruhe]: die Haltung aus SS_IdleCombat (Anfang) statt der laufenden (Wende, schild_406)
-func _schild_halten(an: bool, ruhe := false, arme: Array = SCHILD_ARM) -> void:
+## [ruhe]: die Haltung aus [ruhe_nm] (Anfang) statt der laufenden (Wende, schild_406)
+func _schild_halten(an: bool, ruhe := false, arme: Array = SCHILD_ARM, ruhe_nm := "SS_IdleCombat") -> void:
 	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
 	if sk == null or not kauf:
 		return
@@ -6043,12 +6105,14 @@ func _schild_halten(an: bool, ruhe := false, arme: Array = SCHILD_ARM) -> void:
 	schild_halt.aus_loeschen()
 	if an:
 		schild_halt.poses.clear()
-		var idle: Animation = anim.get_animation("SS_IdleCombat") if ruhe and anim and anim.has_animation("SS_IdleCombat") else null
+		schild_halt.von.clear()
+		var idle: Animation = anim.get_animation(ruhe_nm) if ruhe and anim and anim.has_animation(ruhe_nm) else null
 		for nm: String in arme:
 			var bi := sk.find_bone(nm)
 			if bi < 0:
 				continue
 			var p := sk.get_bone_pose(bi)
+			schild_halt.von[bi] = p
 			if idle != null:
 				for i: int in idle.get_track_count():
 					if String(idle.track_get_path(i)).get_slice(":", 1) != nm:
@@ -6062,15 +6126,30 @@ func _schild_halten(an: bool, ruhe := false, arme: Array = SCHILD_ARM) -> void:
 	_pose_ver += 1
 
 
+## K1-021: nach _schild_halten in der laufenden Bewegung weich in die gehaltene Pose statt in einem Bild (Drehung gleich nach dem Schuss)
+func _arme_einblenden(dauer: float) -> void:
+	if schild_halt == null or not schild_halt.active:
+		return
+	schild_halt.anim = anim
+	schild_halt.ein_name = String(anim.current_animation)
+	schild_halt.ein_ab = float(anim.current_animation_position)
+	schild_halt.ein_bis = 0.0
+	schild_halt.ein_dauer = dauer * absf(anim.get_playing_speed())
+	_pose_ver += 1
+
+
 ## rapier_schwenk_333: führt gehaltene Arme über [dauer] s direkt in die reine Zielbewegung [ziel] statt über die verdeckte Drehen-Armpose
-func _schild_ausblenden(ziel: String, dauer: float) -> void:
+func _schild_ausblenden(ziel: String, dauer: float, ab := 0.0) -> void:
 	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
 	if sk == null or schild_halt == null or not schild_halt.active or anim == null or not anim.has_animation(ziel) or dauer <= 0.0:
 		_schild_halten(false)
 		return
 	var an: Animation = anim.get_animation(ziel)
 	var spuren := {}
+	var g_ein: float = schild_halt.ein_g()     # noch nicht ganz in der gehaltenen Pose: von dort weiter
+	schild_halt.ein_dauer = 0.0
 	for bi: int in schild_halt.poses:
+		schild_halt.poses[bi] = schild_halt.gehalten(bi, g_ein)
 		var bn: String = sk.get_bone_name(bi)
 		var rt := -1
 		var pt := -1
@@ -6087,6 +6166,7 @@ func _schild_ausblenden(ziel: String, dauer: float) -> void:
 	schild_halt.ziel_an = an
 	schild_halt.ziel_spuren = spuren
 	schild_halt.aus_dauer = dauer
+	schild_halt.aus_ab = ab
 	_pose_ver += 1
 
 
@@ -6356,8 +6436,8 @@ func _schichten_schluessel(sk: Skeleton3D) -> Array:
 	var sch_m: Variant = schuss
 	var sch_st: Array = [bool(sch_m.active), float(sch_m.t), bool(sch_m._wartet), sch_m.ziel] if sch_m != null else []
 	var sd_m: ArmHold = schild_halt
-	var sd_t: float = float(sd_m.anim.current_animation_position) if sd_m != null and sd_m.ziel_an != null and sd_m.anim != null else 0.0
-	var sd_st: Array = [bool(sd_m.active), sd_m.ziel_name, float(sd_m.aus_dauer), sd_t] if sd_m != null else []
+	var sd_t: float = float(sd_m.anim.current_animation_position) if sd_m != null and (sd_m.ziel_an != null or sd_m.ein_dauer > 0.0) and sd_m.anim != null else 0.0
+	var sd_st: Array = [bool(sd_m.active), sd_m.ziel_name, float(sd_m.aus_dauer), float(sd_m.aus_ab), float(sd_m.ein_dauer), sd_t] if sd_m != null else []
 	var zm_st: Array = zustand_mod.call("cache_schluessel") if zustand_mod != null and is_instance_valid(zustand_mod) else []
 	var m_xf: Transform3D = model.global_transform if model != null else Transform3D.IDENTITY
 	return [sk.get_instance_id(), _pose_ver, _stab_zwei, anim_nm, cur_nm, f_rad, f_ax, f_act,
@@ -8930,7 +9010,10 @@ func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.
 		# wolf_mess_438 (Lauf 47347345086: im Zucken schwang der Kleriker den Stab 6 cm in den Wolf, der ihn gebissen hatte): wer eine
 		# Waffe trägt, hält im Zucken beide Arme in ihrer Haltung wie der Schildarm (1363); Rumpf und Kopf zucken wie bisher
 		var arme := not down and not traegt().is_empty()
-		if arme:
+		_pfeil_im_treffer = arme and pfeil_liegt_auf()
+		if _pfeil_im_treffer:
+			_schild_halten(true, true, BOGEN_ARME, BOGEN_RUHE)
+		elif arme:
 			_schild_halten(true, false, WAFFEN_ARME)
 		# 2.13 Kobold (Chef 10.12., 22:19 „Ja zu 1 und 2“; 14:44 „Mehrere Variationen, was Angriff, Verteidigung, Sterben betrifft“): wer
 		# eine zweite Trefferbewegung hat (Kobold, Goblin: Treffer2), zuckt abwechselnd, nie zweimal gleich
@@ -8939,10 +9022,12 @@ func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.
 			treffer_nr += 1
 			tn = "Treffer2" if treffer_nr % 2 == 0 else "Treffer"
 		if halt != null: _dreh_ab()
-		_play(tn, 0.05)
+		_play(tn, DREH_AUS_BLENDE_S if _pfeil_im_treffer else 0.05)     # sonst bis 12,3 cm Hand je Bild (bogenhaltung.gd)
 		var ts: float = maxf(0.45, anim.get_animation(tn).length / float(tempo.get(tn, 1.0)) - 0.1) if tn != "Treffer" else 0.45
 		get_tree().create_timer(ts).timeout.connect(func() -> void:
-			if arme:
+			if arme and anim.current_animation == tn and _bogen_haltung():     # weich aus den gehaltenen Armen (sonst 46 cm in einem Bild)
+				_schild_ausblenden(BOGEN_RUHE, DREH_AUS_BLENDE_S)
+			elif arme:
 				_schild_halten(false)
 			_idle_wenn_frei())
 
