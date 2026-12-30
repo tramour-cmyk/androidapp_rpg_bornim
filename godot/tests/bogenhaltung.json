@@ -1,0 +1,9 @@
+{
+ "_": "Grenzen für tests/bogenhaltung.gd. hand_je_bild_m: Weg einer Hand gegen das Becken je Bild bei 30 Bildern/s, je Übergang; gemessen am 30.12. über zehn Figuren höchstens 18,7 / 10,0 / 14,4 / 16,5 / 16,3 / 13,7 cm (davor, aus Kampfstehen und SS_IdleCombat: Drehung 64, Treffer 38, zurück zum Bogen 27 cm). Schuss: Griff in den Köcher, Teil der gekauften Bewegung.",
+ "hand_je_bild_m": {"Drehung": 0.2, "Treffer": 0.12, "Ausweichen": 0.16, "Schuss": 0.18, "Drehung nach dem Schuss": 0.2, "Klinge": 0.18, "Bogen": 0.16},
+ "fuss_steht_m": 0.005,
+ "_nocke_m": "K1-021: so weit darf die Nocke von den Fingern der Zughand und der Schaft vom Griff des Bogens liegen, in der fertigen Pose.",
+ "nocke_m": 0.02,
+ "_neigung_grad": "K1-021: „fast waagerecht“; gemessen am Modell je Volk −9,2 bis +6,9 Grad (EINBAU_ANLEITUNG.md 30.12.).",
+ "neigung_grad": 12.0
+}

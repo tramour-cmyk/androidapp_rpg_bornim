@@ -2,7 +2,7 @@
 
 Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (458). Ändern nur in der Datendatei, dann das Werkzeug laufen lassen und beides committen. Werte „alt“ stammen aus der alten Fassung (SRD) und gelten nicht für das Bornimer Rollenspielsystem; „–“ heißt noch offen. Wer füllt: Jerry Stufe, Preis, Zustand, Beute (458.2); Tom Netz, Modell, Läden (458.3); Homer Namen und Texte (458.4).
 
-**Stand:** 120 Gegenstände, davon 101 vollständig; Waffen 22, Schilde 3, Rüstung 36, Schmuck 4, Zauberfokus 3, Licht 1, Einzelstücke 16, Tränke 8, Wurfgeschosse 2, Nahrung 1, Rohstoffe 14, Werkzeug 2, Handlungsgegenstände 8.
+**Stand:** 120 Gegenstände, davon 103 vollständig; Waffen 22, Schilde 3, Rüstung 36, Schmuck 4, Zauberfokus 3, Licht 1, Einzelstücke 16, Tränke 8, Wurfgeschosse 2, Nahrung 1, Rohstoffe 14, Werkzeug 2, Handlungsgegenstände 8.
 
 **Güte** (je Fundstück, nicht je Gegenstand): Normal: Wirkung × 1, Preis × 1; Gut: Wirkung × 1,15, Preis × 1,5; Meisterhaft: Wirkung × 1,3, Preis × 2,5. Händler verkaufen Normal; in Kapitel 1 bringt gewöhnliche Beute höchstens Gut. Einzelstücke haben ihre feste Güte.
 
@@ -17,7 +17,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `scimitar` | Krummsäbel | haupthand | 1 | 25 | unser Netz (waffen.py, Jerry) | Laden Thessa; Beute | – |
 | `handaxe` | Handbeil | haupthand | 1 | 5 | unser Netz (waffen.py, Jerry) | Laden Thessa; Beute | – |
 | `mace` | Streitkolben | haupthand | 1 | 5 | Eigenbau Gemini (docs/gemini/waffen, keine Kaufware) | Laden Thessa; Beute | – |
-| `spear` | Speer | haupthand | 1 | 1 | – | Laden Thessa; Beute | netz, modell |
+| `spear` | Speer | haupthand | 1 | 1 | Eigenbau Gemini (docs/gemini/waffen, keine Kaufware) | Laden Thessa; Beute | – |
 | `quarterstaff` | Kampfstab | haupthand | 1 | 1 | unser Netz (waffen.py, Jerry) | Laden Thessa; Beute | – |
 | `rapier` | Rapier | haupthand | 2 | 25 | Eigenbau Gemini (docs/gemini/waffen, keine Kaufware) | Laden Thessa; Beute | – |
 | `longsword` | Langschwert | haupthand | 1 | 15 | unser Netz (waffen.py, Jerry) | Laden Thessa; Beute | – |
@@ -119,7 +119,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `rapier_whisper` | Flüsterklinge (dagger) | haupthand | 3 | 0 | unser Netz (waffen.py, Jerry) | Fund | – |
 | `mace_of_dawn` | Morgenröte (mace) | haupthand | 3 | 0 | Eigenbau Gemini (docs/gemini/waffen, keine Kaufware) | Fund | – |
 | `greatsword_nameless` | Die Namenlose (greatsword) | beide_haende | 3 | 0 | – | Fund Truhe in der Blutzahnhöhle (cave_3, 870.14) | netz, modell |
-| `spear_wolf` | Wolfsspieß (spear) | haupthand | 3 | 0 | – | Fund Truhe in der Blutzahnhöhle (cave_3, 870.14) | netz, modell |
+| `spear_wolf` | Wolfsspieß (spear) | haupthand | 3 | 0 | Eigenbau Gemini (docs/gemini/waffen, keine Kaufware) | Fund Truhe in der Blutzahnhöhle (cave_3, 870.14) | – |
 | `longbow_blackyew` | Schwarzeibe (longbow) | beide_haende | 3 | 0 | unser Netz (waffen.py, Jerry) | Fund Truhe in der Blutzahnhöhle (cave_3, 870.14) | – |
 | `throwing_knife_magpies` | Elstern (throwing_knife) | haupthand | 3 | 0 | Eigenbau (Gemini, docs/gemini/waffen/modelle/waffen_elstern_einzel.glb) | Fund Truhe in der Blutzahnhöhle (cave_3, 870.14) | – |
 | `crossbow_nightwatch` | Nachtwache (light_crossbow) | beide_haende | 3 | 0 | – | Fund Truhe in der Blutzahnhöhle (cave_3, 870.14) | netz, modell |

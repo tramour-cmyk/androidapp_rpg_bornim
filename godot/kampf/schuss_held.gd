@@ -20,6 +20,8 @@ var auf := 0.0
 var sehne := 0.0
 ## so lange (s) greift die Hand die Sehne, bis sie an ihr liegt
 var zieht := 0.0
+## ab hier (s der Bewegung) spielt der Schuss, wenn der Pfeil in der Ruhehaltung schon auf der Sehne liegt (einstieg_s); sonst 0
+var einstieg := 0.0
 var figur: Node3D = null
 var bewegung := ""
 var tempo := 1.0
@@ -50,6 +52,11 @@ static func waehle(ap: AnimationPlayer) -> String:
 	return ""
 
 
+## Godot schaltet _process beim Eintritt in den Baum selbst ein; bis zum ersten schiessen steht die Zeit still (sonst Leerschuss)
+func _ready() -> void:
+	set_process(t > -1.0)
+
+
 func einrichten(f: Node3D, ap: AnimationPlayer) -> bool:
 	figur = f
 	bewegung = waehle(ap)
@@ -64,7 +71,13 @@ func einrichten(f: Node3D, ap: AnimationPlayer) -> bool:
 			sehne = float(e.get("pfeil_sehne_s", e.get("pfeil_auf_s", 0.0))) / tempo
 			zieht = float(e.get("sehne_zieht_s", 0.0)) / tempo
 			DAUER = float(e.get("ende_s", l)) / tempo
-	set_process(false)
+			if ap.has_animation(f.BOGEN_RUHE) and float(e.get("einstieg_s", 0.0)) > 0.0:
+				einstieg = float(e["einstieg_s"])
+				LOS -= einstieg / tempo
+				DAUER -= einstieg / tempo
+				auf = 0.0
+				sehne = 0.0
+				zieht = 0.0
 	return true
 
 
@@ -83,7 +96,7 @@ func schiessen(_auf: Vector3) -> void:
 func _spiele() -> void:
 	if figur == null or not is_instance_valid(figur) or figur.anim == null:
 		return
-	figur._play(bewegung, float(lade().get("blende_s", 0.15)))
+	figur._play(bewegung, float(lade().get("blende_s", 0.15)), einstieg)
 	figur.anim.speed_scale = tempo
 
 
@@ -127,12 +140,25 @@ func sehne_zug() -> float:
 	return 1.0 if zieht <= 0.0 else clampf((t - sehne) / zieht, 0.0, 1.0)
 
 
+## wo Nocke und Sehne an der Zughand liegen (Welt): zwischen den Mittelgliedern von Zeige- und Mittelfinger, wie
+## bogen_ruhe_pfeil.py finger_anker_r; ohne Fingerknochen das Handgelenk, ohne Hand null
+static func zughand(sk: Skeleton3D) -> Variant:
+	var z := sk.find_bone("index_02_r")
+	var m := sk.find_bone("middle_02_r")
+	if z >= 0 and m >= 0:
+		return sk.global_transform * ((sk.get_bone_global_pose(z).origin + sk.get_bone_global_pose(m).origin) * 0.5)
+	var b := sk.find_bone("hand_r")
+	return null if b < 0 else sk.global_transform * sk.get_bone_global_pose(b).origin
+
+
 ## wie schuss.gd: Lage der Hand in der Welt; die Zughand erst, wenn sie den Pfeil hat (vorher null: kein Pfeil zu sehen)
 func hand_welt(sk: Skeleton3D, sd: String) -> Variant:
 	var rechts := sd == "arm_r"
 	if rechts and (t < auf or t < 0.0):
 		return null
-	var b := sk.find_bone("hand_r" if rechts else "hand_l")
+	if rechts:
+		return zughand(sk)
+	var b := sk.find_bone("hand_l")
 	if b < 0:
 		return null
 	return sk.global_transform * sk.get_bone_global_pose(b).origin

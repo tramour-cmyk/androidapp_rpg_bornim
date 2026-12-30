@@ -756,7 +756,7 @@
   "unterdrueck_ein_s": 0.15,
   "min_weight": 0.002,
   "min_ang_deg": 0.01,
-  "ruhe_anims": ["Stehen", "Hocke", "Kampfstehen", "SS_IdleCombat", "P1_IdleCombat"],
+  "ruhe_anims": ["Stehen", "Hocke", "Kampfstehen", "SS_IdleCombat", "P1_IdleCombat", "Bogen_ruhe_pfeil"],
   "ruhe_prefixe": ["Drehen"],
   "bones_quad": [
    "Wolf_Spine_02SHJnt", "Wolf_Spine_03SHJnt", "Wolf_Spine_04SHJnt", "Wolf_Spine_TopSHJnt",

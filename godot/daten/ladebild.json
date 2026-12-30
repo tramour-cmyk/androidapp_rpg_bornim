@@ -34,7 +34,24 @@
         "kachel": [
           15,
           24
-        ]
+        ],
+        "tag": true
+      },
+      {
+        "name": "dorf_schilf_tempel",
+        "kachel": [
+          15,
+          24
+        ],
+        "tag": true
+      },
+      {
+        "name": "dorf_schilf_ufer",
+        "kachel": [
+          15,
+          24
+        ],
+        "tag": true
       },
       {
         "name": "dorf_tempel",
@@ -49,6 +66,22 @@
         "kachel": [
           6,
           7
+        ],
+        "tag": true
+      },
+      {
+        "name": "dorf_schenke_winkel",
+        "kachel": [
+          6,
+          7
+        ],
+        "tag": true
+      },
+      {
+        "name": "dorf_aeltester",
+        "kachel": [
+          5,
+          21
         ],
         "tag": true
       },
@@ -71,6 +104,13 @@
       },
       {
         "name": "schenke_herd",
+        "kachel": [
+          4,
+          6
+        ]
+      },
+      {
+        "name": "schenke_borin",
         "kachel": [
           4,
           6
@@ -186,6 +226,20 @@
     "elder": [
       {
         "name": "aeltester_stube",
+        "kachel": [
+          4,
+          4
+        ]
+      },
+      {
+        "name": "aeltester_kamin",
+        "kachel": [
+          4,
+          4
+        ]
+      },
+      {
+        "name": "aeltester_pult",
         "kachel": [
           4,
           4

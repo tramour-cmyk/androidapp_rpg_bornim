@@ -132,8 +132,6 @@ BAU_AUSNAHMEN = {
     "light_crossbow": "Armbrust: Schuss und Haltung im Kampf fehlen (kampf/figur.gd, Gemini)",
     "greatsword_nameless": "Einzelstück mit Grundform Zweihänder (greatsword)",
     "crossbow_nightwatch": "Einzelstück mit Grundform Armbrust (light_crossbow)",
-    "spear": "Speer: Führung als Stoßwaffe fehlt (Gemini); Modell zurückgehalten (eigenbau_waffen.json)",
-    "spear_wolf": "Einzelstück mit Grundform Speer: Führung als Stoßwaffe fehlt (Gemini)",
     "greataxe_grak": "Einzelstück mit Grundform Großaxt (greataxe): Netz greataxe-grak kennt waffen.py, der Bau legt es nicht in den Kampf (Fund 27.12., gemeldet)",
     "tower_shield": "Turmschild: Modell liegt bei Gemini (waffen_turmschild.glb), Anschluss nicht beauftragt (gemeldet 27.12.)",
 }
@@ -320,7 +318,7 @@ def main():
         return 1 if fehler else 0
     if fehler:
         return 1
-    LISTE.write_text(text, encoding="utf-8")
+    LISTE.write_text(text, encoding="utf-8", newline="\n")
     print(f"{LISTE.relative_to(WURZEL)}: {len(gg)} Gegenstände")
     return 0
 

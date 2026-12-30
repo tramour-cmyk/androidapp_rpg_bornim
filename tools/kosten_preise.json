@@ -3,6 +3,7 @@
   "claude-fable-5-2": {"eingabe": 8, "ausgabe": 40, "cache_lesen": 0.2, "cache_5min": 10, "cache_1std": 16},
   "claude-opus-5-5": {"eingabe": 4, "ausgabe": 20, "cache_lesen": 0.2, "cache_5min": 5, "cache_1std": 8},
   "claude-opus-5-6": {"eingabe": 4, "ausgabe": 20, "cache_lesen": 0.2, "cache_5min": 5, "cache_1std": 8},
+  "claude-sonnet-5-6": {"eingabe": 2, "ausgabe": 10, "cache_lesen": 0.1, "cache_5min": 2.5, "cache_1std": 4},
   "claude-haiku-5-5": {"eingabe": 0.1, "ausgabe": 0.5, "cache_lesen": 0.01, "cache_5min": 0.125, "cache_1std": 0.2,
     "ab_token": 100000, "gross": {"eingabe": 0.5, "ausgabe": 2.5, "cache_lesen": 0.05, "cache_5min": 0.625, "cache_1std": 1.0}}
 }

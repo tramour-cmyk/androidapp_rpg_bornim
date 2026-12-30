@@ -117,6 +117,7 @@ kamera_v3_bedienung
 kamera_nah
 lager_kamera_grenze
 hoehle_kamera_360
+k1_114_hoehlenkamera
 eingebung_840
 ring_785
 bericht_1031
@@ -379,6 +380,7 @@ umhang_hieb_552
 decken_1004
 hoehle_507
 hoehlenlicht_quellen
+k1_117_hoehle_glanz
 kampfzustand_532
 kartennebel_505
 katalog_test
@@ -397,3 +399,7 @@ rot_heisst_jagd
 jagd_endet
 netz_klang
 vorbereiten_335
+stich_ebene
+stich_ebene_gleich
+bogenhaltung
+spaehen_k1_050
