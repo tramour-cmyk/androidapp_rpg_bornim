@@ -125,7 +125,7 @@ func _lauf() -> void:
 		print("BOGENSCHUSS332 FEHLER: der Held hat die Schussbewegung, aber kein Netz am Knoten „Waffe“ (Waffennetz fehlt)")
 		quit(1)
 		return
-	var ganz: Mesh = bogen.mesh
+	var ganz: Mesh = bogen.get_meta("mit_sehne") if bogen.has_meta("mit_sehne") else bogen.mesh     # in der Bogenhaltung liegt schon ein Pfeil auf
 	var enden: Dictionary = kf.ui.bogen_ohne_sehne(ganz)
 	var n := 0
 	var fertig := 0
@@ -139,7 +139,7 @@ func _lauf() -> void:
 	var kopf: float = fg.head().y - fg.global_position.y
 	var weit_start := 0.0
 	while n < BILDER and fertig < SCHUESSE:
-		await process_frame
+		await sk.skeleton_updated     # die Pose, die das Bild zeigt (Atem, gehaltene Arme); der Pfeil liegt nach ihr auf
 		n += 1
 		var sh: Variant = fg.schuss_held
 		var an: bool = sh != null and sh.t >= 0.0
@@ -158,6 +158,7 @@ func _lauf() -> void:
 			flieger = null
 		if an and pf != null:
 			var hand: Vector3 = sk.global_transform * sk.get_bone_global_pose(sk.find_bone("hand_r")).origin
+			var finger: Vector3 = SchussHeld.zughand(sk)     # K1-021: Nocke und Sehne liegen an den Fingern, nicht am Handgelenk
 			var bild: float = 1.0 / 30.0
 			if pf.phase != "flug":
 				if sh.t < sh.auf and pf.visible:
@@ -168,7 +169,7 @@ func _lauf() -> void:
 					_falsch("kein Pfeil bei %.2f s, die Hand kommt schon vom Köcher zurück" % sh.t)
 				if sh.t >= sh.auf + bild and sh.t < sh.LOS - bild:
 					gesehen["hand"] += 1
-					var ab: float = pf.global_position.distance_to(hand)
+					var ab: float = pf.global_position.distance_to(finger)
 					weit_hand = maxf(weit_hand, ab)
 					if not pf.visible:
 						_falsch("kein Pfeil bei %.2f s, die Hand hat ihn ab %.2f s" % [sh.t, sh.auf])
@@ -180,7 +181,7 @@ func _lauf() -> void:
 						_falsch("Sehne nicht an der Zughand bei %.2f s" % sh.t)
 					else:
 						var huelle: AABB = (pf.sehne_bild.mesh as ImmediateMesh).get_aabb().grow(float(regel["sehne_naehe_m"]))
-						for pt: Vector3 in [bogen.to_local(hand), enden["oben"], enden["unten"]]:
+						for pt: Vector3 in [bogen.to_local(finger), enden["oben"], enden["unten"]]:
 							if not huelle.has_point(pt):
 								_falsch("die gezeichnete Sehne reicht bei %.2f s nicht an Hand und Bogenspitzen" % sh.t)
 				elif sh.t < sh.sehne and bogen.mesh != ganz:
