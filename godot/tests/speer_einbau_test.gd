@@ -149,7 +149,13 @@ func _lauf() -> void:
 	var sp_st: Dictionary = reg.get("speer_stich", {}) as Dictionary
 	pruefe(reg.has("speer_stich") and float(sp_st.get("eindring_soll_m", 0.0)) >= 0.08, "waffen_stopp.json speer_stich vorhanden (eindring_soll_m >= 0.08 m)")
 	pruefe((sp_st.get("tier_r_faktor", {}) as Dictionary).is_empty(), "waffen_stopp.json tier_r_faktor leer (echtes Netz statt aufgeblähter Kapseln)")
-	var pflicht_keys := ["plan_budget_ms", "plan_max_seeks_je_bild", "plan_max_mesh_evals_je_bild", "plan_cold_verts_je_bild", "mesh_eindring_min_m", "mesh_eindring_max_m", "mesh_tier_min_m", "mesh_tier_max_m", "mesh_chord_anteil", "mesh_min_grazing", "mesh_shaft_frei_m", "mesh_tier_shaft_frei_m", "stoss_neig_blend_s", "ruhe_neig_blend_s", "z_move_replan_m", "speer_score"]
+	var pflicht_keys := ["plan_budget_ms", "plan_max_seeks_je_bild", "plan_max_mesh_evals_je_bild", "plan_cold_verts_je_bild",
+		"plan_prep_budget_anteil", "plan_mesh_budget_anteil", "mesh_cluster_pad_m", "mesh_through_min_m", "mesh_chord_min_m",
+		"frei_pen_tol_m", "fallback_vorbei_min_pen_m", "tp_ende_tol_s", "sofort_min_chord_m", "vorfilter_tip_m",
+		"tiefe_duenn_max_floor_m", "tiefe_duenn_min_floor_m", "tiefe_duenn_min_anteil", "tiefe_duenn_soll_anteil", "tiefe_min_von_soll_anteil",
+		"auszug_s", "auszug_extra_m", "auszug_min_m", "auszug_max_m", "aufricht_s", "aufricht_blende_s", "plan_ab_vor_s",
+		"mesh_eindring_min_m", "mesh_eindring_max_m", "mesh_tier_min_m", "mesh_tier_max_m", "mesh_chord_anteil", "mesh_min_grazing",
+		"mesh_shaft_frei_m", "mesh_tier_shaft_frei_m", "stoss_neig_blend_s", "ruhe_neig_blend_s", "z_move_replan_m", "speer_score"]
 	var fehl_keys := []
 	for pk_nm: String in pflicht_keys:
 		if not sp_st.has(pk_nm):
@@ -468,8 +474,12 @@ func _lauf() -> void:
 				var min_shaft_m := INF
 				var l_mc_z := Figur._speer_mesh_ctx_erstellen(f_fg, sp_cfg)
 				var halt_mr_z: Dictionary = {}
-				for _i in 36:
+				var sim_z := 0.0
+				var f_z := 0
+				while sim_z < 1.35 and f_z < 400:
 					await _warte_frames(1)
+					sim_z += h_fg.get_process_delta_time()
+					f_z += 1
 					if wn == null or rumpf.is_empty():
 						continue
 					var grip_w: Vector3 = wn.global_transform * Vector3.ZERO
@@ -564,8 +574,8 @@ func _lauf() -> void:
 			elif tlbl == "Ratte":
 				tier_cases.append(["P1_Stich_kurz", 0.37, dist_t, true, -1.0, "miss_v6"])
 			elif tlbl == "Hundertfüßer":
-				# Deterministische Koerper-Pose (t=1.0 -> solider Panzer CATHub9; t=0.0 streift den 8-mm-Fuehler CATHeadLA2)
-				tier_cases = [["P1_AttackB", 0.43, dist_t, true, 1.0, "panzer_t100"]]
+				# Beide Posen fest prüfen: t=0.0 (Bello 30.12., 07:37 wieder aufgenommen!) und t=1.0 (Panzer CATHub9)
+				tier_cases = [["P1_AttackB", 0.43, dist_t, true, 0.0, "idle_t000"], ["P1_AttackB", 0.43, dist_t, true, 1.0, "panzer_t100"]]
 			for tcs: Array in tier_cases:
 				var cnm_t := String(tcs[0])
 				var auf_t := float(tcs[1])
@@ -621,8 +631,12 @@ func _lauf() -> void:
 				var hit_nm_t := ""
 				var sh_halt_t := INF
 				var l_mc := Figur._speer_mesh_ctx_erstellen(f_fg, sp_cfg)
-				for _i in 44:
+				var sim_t := 0.0
+				var f_t := 0
+				while sim_t < 1.50 and f_t < 450:
 					await _warte_frames(1)
+					sim_t += h_fg.get_process_delta_time()
+					f_t += 1
 					if h_fg._stopp.has("speer_plan_ms"):
 						plan_ms = maxf(plan_ms, float(h_fg._stopp["speer_plan_ms"]))
 					if h_fg._stopp.has("speer_plan_seeks_max"):
@@ -689,11 +703,18 @@ func _lauf() -> void:
 			await _warte_frames(2)
 		print("SPEER_PLAN_MAX %.2f ms (%s)" % [worst_plan_ms, worst_plan_lbl])
 
-		# 5c. ECHTER kampfort.gd mit Autopilot: Goblin, Skelette, Krogg, Spinne, Wolf
-		print("\n=== 5c: Echter kampfort.gd mit Autopilot (F1/F2/F3/Netz/SpeerNeigung) ===")
+		# 5c. ECHTER kampfort.gd mit Autopilot: ALLE 5 Gegner, mehrere Startwerte, Gefährte (mit/ohne Schild), Spitzenweg beim Herausziehen!
+		print("\n=== 5c: Echter kampfort.gd mit Autopilot (F1/F2/F3/Netz/Spinne/Gefährte/Herausziehen) ===")
 		var ref_k_ms := _kalibriere_ref_ms()
-		for kcfg: Array in [["Goblin", "GOBLINS"], ["Skelette", "SKELETT"], ["Krogg", "KROGG"], ["Spinne", "SPINNE"], ["Wolf", "WOLVES"]]:
-			await _pruefe_kampfort_speer(String(kcfg[0]), String(kcfg[1]), sp_cfg, ref_k_ms)
+		for kcfg: Array in [
+			["Goblin", "GOBLINS", [28], false, true],
+			["Skelette", "SKELETT", [1, 14, 28], true, false],
+			["Krogg", "KROGG", [1, 14, 28], true, false],
+			["Spinne", "SPINNE", [1, 14, 28], false, true],
+			["Wolf", "WOLVES", [14, 28], false, true],
+		]:
+			for sd_k: int in (kcfg[2] as Array):
+				await _pruefe_kampfort_speer(String(kcfg[0]), String(kcfg[1]), sd_k, bool(kcfg[3]), bool(kcfg[4]), sp_cfg, ref_k_ms)
 		Figur.ersatz_art = ""
 	else:
 		print("SPEEREINBAU 3D-Teil ohne Kaufmodelle übersprungen")
@@ -733,34 +754,49 @@ func _kalibriere_ref_ms() -> float:
 	return maxf(0.1, ms + acc.length() * 0.0)
 
 
-func _pruefe_kampfort_speer(label: String, enc: String, sp_cfg: Dictionary, ref_ms: float) -> void:
+func _pruefe_kampfort_speer(label: String, enc: String, seed_i: int, mit_merc: bool, hero_schild: bool, sp_cfg: Dictionary, ref_ms: float) -> void:
 	var hw := BrsHeld.fuer_spiel("Alrik", "Mensch", "Wachsoldat")
 	hw.stufe = 3; hw.voll()
 	hw.ausruestung["MAIN_HAND"] = {"uid": 1, "base": "spear", "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "name_seed": 0}
-	hw.ausruestung["OFF_HAND"] = {"uid": 2, "base": "round_shield", "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "name_seed": 0}
+	if hero_schild:
+		hw.ausruestung["OFF_HAND"] = {"uid": 2, "base": "round_shield", "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "name_seed": 0}
 	hw.zweite = null
 	var sheet: Dictionary = Aufruf.blatt(hw, null)
 	sheet["kleid"] = hw.ausruestung.duplicate(true)
 	sheet["brs"] = hw.kampfblatt(hw.stufe, hw.getragen(), hw.geuebt)
 	var hf := Mars.hero_fighter("hero", "PARTY", Vector2i(Mars.FRONT, 0), sheet, 100000, null, _skills)
 	hf.hp = 100000
-	var foes: Array = Aufruf.gegner(enc, _monsters, Wuerfel.new(28))
+	var party := [hf]
+	var actors := ["hero"]
+	if mit_merc:
+		var mw := BrsHeld.fuer_spiel("Bera", "Mensch", "Wachsoldat")
+		mw.stufe = 3; mw.voll()
+		mw.ausruestung["MAIN_HAND"] = {"uid": 11, "base": "spear", "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "name_seed": 0}
+		mw.zweite = null
+		var ms: Dictionary = Aufruf.blatt(mw, null)
+		ms["kleid"] = mw.ausruestung.duplicate(true)
+		ms["brs"] = mw.kampfblatt(mw.stufe, mw.getragen(), mw.geuebt)
+		var mf := Mars.hero_fighter("merc", "PARTY", Vector2i(Mars.FRONT, 1), ms, 100000, null, _skills)
+		mf.hp = 100000
+		party.append(mf)
+		actors.append("merc")
+	var foes: Array = Aufruf.gegner(enc, _monsters, Wuerfel.new(seed_i))
 	for f: Mars.Fighter in foes:
 		f.max_hp = 100000; f.hp = 100000
 	var kf := Kampfort.new()
 	kf.ort = "wald"; kf.platz = "lichtung"; kf.tageszeit = "tag"; kf.tempo = 1.0; kf.tempo_knopf = false
 	kf.flaggen = {Mars.GESEHEN_RING: true, Mars.GESEHEN_RING_JETZT: true, Mars.GESEHEN_GEGEN_WOLF: true, "kampf_hinweis_reihe": true, "kampf_hinweis_kerben": true}
-	if not kf.setup([hf], foes, _tab, {"potion": 2}, func(_o): pass, 28, {}):
-		pruefe(false, "Kampfort %s: setup fehlgeschlagen" % label)
+	var lbl_full := "%s(s=%d%s)" % [label, seed_i, "+merc" if mit_merc else ""]
+	if not kf.setup(party, foes, _tab, {"potion": 2}, func(_o): pass, seed_i, {}):
+		pruefe(false, "Kampfort %s: setup fehlgeschlagen" % lbl_full)
 		return
 	kf.mars.kerbe = true; kf.mars.arena_an = true
 	root.add_child(kf)
 	await _warte_frames(8)
 	kf.verhuellt = false
-	var h_fg: Node3D = kf.figures["hero"]
 	var mcs := {}
 	for fid: String in kf.figures:
-		if fid != "hero":
+		if not (fid in actors):
 			mcs[fid] = Figur._speer_mesh_ctx_erstellen(kf.figures[fid], sp_cfg)
 	var max_seeks_cfg := int(sp_cfg.get("plan_max_seeks_je_bild", 2))
 	var max_mesh_cfg := int(sp_cfg.get("plan_max_mesh_evals_je_bild", 4))
@@ -769,83 +805,150 @@ func _pruefe_kampfort_speer(label: String, enc: String, sp_cfg: Dictionary, ref_
 	var max_mesh := 0
 	var max_drift_idle := 0.0
 	var max_stoss_snap := 0.0
+	var max_wd_tip_cm := 0.0
+	var max_wd_ang_deg := 0.0
+	var max_wd_lat_cm := 0.0
+	var min_wd_frames := 999
+	var max_raise_tip_cm := 0.0
 	var halted_hits := 0
 	var tip_in_hits := 0
+	var miss_or_thru_hits := 0
 	var over_max_hits := 0
+	var st_map := {}
+	for aid: String in actors:
+		st_map[aid] = {
+			"in": false, "halt": false, "prev_dir": Vector3.ZERO, "prev_anim": "", "prev_tip": Vector3.ZERO,
+			"wd_on": false, "wd_f": 0, "wd_axis": Vector3.ZERO, "wd_origin": Vector3.ZERO, "raise_f": 0, "strikes": 0,
+		}
 	var strikes := 0
-	var in_strike := false
-	var halt_seen := false
-	var prev_dir := Vector3.ZERO
-	var prev_anim := ""
 	var frames := 0
+	var sim_k := 0.0
 	var orders := 0
-	while frames < 2200 and strikes < 4:
+	var ziel_strikes := 6 if mit_merc else 3
+	while sim_k < 115.0 and frames < 18000 and strikes < ziel_strikes:
 		frames += 1
 		await process_frame
+		sim_k += kf.get_process_delta_time()
 		if kf.ring_open:
 			kf._answer_ring(Mars.PERFECT)
 		elif not kf.busy and not kf.playing and kf.mars.outcome == "ONGOING":
-			# HP hoch halten (mars._brs_kaempfer setzt sie in start() zurück), damit 4 echte Stöße ohne Ein-Treffer-Ragdoll messbar bleiben
 			for f_k: Mars.Fighter in kf.mars.fighters():
 				if f_k.hp > 0 and f_k.max_hp < 100000:
 					f_k.max_hp = 100000
 					f_k.hp = 100000
 			var cur: Variant = kf.mars.current()
-			if cur != null and cur.id == "hero":
-				if orders >= 16:
+			if cur != null and String(cur.id) in actors:
+				if orders >= 24:
 					break
 				orders += 1
 				kf.order(kf.mars._auto_order(cur))
 			else:
 				kf.go_on()
-		var anm := String(h_fg.anim.current_animation) if h_fg.anim != null else ""
-		var pts: Array = h_fg._speer_punkte_live()
-		if pts.size() == 3:
-			var sd := ((pts[2] as Vector3) - (pts[0] as Vector3)).normalized()
-			if prev_dir.length() > 0.5 and (anm in SPEER_STOESSE) and (prev_anim in SPEER_STOESSE):
-				max_stoss_snap = maxf(max_stoss_snap, rad_to_deg(acos(clampf(prev_dir.dot(sd), -1.0, 1.0))))
-			prev_dir = sd
-		prev_anim = anm
-		if not kf.busy and not kf.playing and strikes > 0:
-			var rp: Vector2 = Arena.punkt(kf.mars, kf.mars.find("hero"))
-			var rw: Vector3 = kf.ebene_welt(rp)
-			max_drift_idle = maxf(max_drift_idle, Vector2(h_fg.position.x - rw.x, h_fg.position.z - rw.z).length())
-		if not h_fg._stopp.is_empty() and String(h_fg._stopp.get("anlass", "")) in ["treffer", "ruestung"]:
-			if not in_strike:
-				in_strike = true; halt_seen = false
-			if h_fg._stopp.has("speer_plan_ms"):
-				max_plan_ms = maxf(max_plan_ms, float(h_fg._stopp["speer_plan_ms"]))
-			if h_fg._stopp.has("speer_plan_seeks_max"):
-				max_seeks = maxi(max_seeks, int(h_fg._stopp["speer_plan_seeks_max"]))
-			if h_fg._stopp.has("speer_plan_mesh_max"):
-				max_mesh = maxi(max_mesh, int(h_fg._stopp["speer_plan_mesh_max"]))
-			if String(h_fg._stopp.get("phase", "")) == "halt" and not halt_seen:
-				halt_seen = true
-				halted_hits += 1
-				var z: Variant = h_fg._stopp.get("ziel", null)
-				if z != null and is_instance_valid(z) and pts.size() == 3:
-					var zid := String(z.fighter.id)
-					if bool(z.down):
-						print("  5c %s %s %s [RAGDOLL/down]" % [label, zid, h_fg.schlag_name])
-					elif mcs.has(zid) and not (mcs[zid] as Dictionary).is_empty():
-						Figur._speer_mesh_ctx_refresh(mcs[zid])
-						var mr: Dictionary = Figur._speer_mesh_strahl_ctx(mcs[zid], pts[0], pts[1], pts[2], sp_cfg, true)
-						var tg: Array = Figur._speer_tiefe_grenzen(Figur._ist_tier_ziel(z), float(mr.get("chord_m", 0.0)), sp_cfg)
-						print("  5c %s %s %s hit=%s tip=%s thru=%s pen=%.1fcm ch=%.1fcm max=%.1fcm bone=%s" % [label, zid, h_fg.schlag_name, str(mr.get("hit", false)), str(mr.get("tip_in", false)), str(mr.get("through", false)), float(mr.get("pen_m", -1.0)) * 100.0, float(mr.get("chord_m", 0.0)) * 100.0, float(tg[2]) * 100.0, String(mr.get("hit_bone", ""))])
-						if bool(mr.get("tip_in", false)) and not bool(mr.get("through", false)):
-							tip_in_hits += 1
-						if bool(mr.get("hit", false)) and float(mr.get("pen_m", 0.0)) > float(tg[2]) + 0.04:
-							over_max_hits += 1
-		elif in_strike:
-			in_strike = false
-			strikes += 1
-	pruefe(max_drift_idle <= 0.02, "Kampfort %s: Held landet exakt auf Regelplatz (drift_idle=%.3f m <= 0.02 m)" % [label, max_drift_idle])
-	pruefe(max_stoss_snap <= 45.0, "Kampfort %s: kein 1-Bild-Speer-Sprung im Stoß (max=%.1f deg <= 45)" % [label, max_stoss_snap])
+		for aid: String in actors:
+			var h_fg: Node3D = kf.figures.get(aid)
+			if h_fg == null:
+				continue
+			var st_a: Dictionary = st_map[aid]
+			var anm := String(h_fg.anim.current_animation) if h_fg.anim != null else ""
+			var pts: Array = h_fg._speer_punkte_live()
+			var tip_w: Vector3 = pts[2] as Vector3 if pts.size() == 3 else Vector3.ZERO
+			var sd: Vector3 = ((pts[2] as Vector3) - (pts[0] as Vector3)).normalized() if pts.size() == 3 else Vector3.ZERO
+			var prev_dir: Vector3 = st_a["prev_dir"] as Vector3
+			var prev_tip: Vector3 = st_a["prev_tip"] as Vector3
+			var ang_d := rad_to_deg(acos(clampf(prev_dir.dot(sd), -1.0, 1.0))) if (pts.size() == 3 and prev_dir.length() > 0.5) else 0.0
+			var tip_d_cm := tip_w.distance_to(prev_tip) * 100.0 if (pts.size() == 3 and prev_dir.length() > 0.5) else 0.0
+			if pts.size() == 3 and prev_dir.length() > 0.5 and (anm in SPEER_STOESSE) and (String(st_a["prev_anim"]) in SPEER_STOESSE):
+				max_stoss_snap = maxf(max_stoss_snap, ang_d)
+			var ph := String(h_fg._stopp.get("phase", "")) if not h_fg._stopp.is_empty() else ""
+			if bool(st_a["wd_on"]):
+				if ph == "zurueck" and String(h_fg._stopp.get("speer_z_phase", "")) == "auszug":
+					st_a["wd_f"] = int(st_a["wd_f"]) + 1
+					max_wd_tip_cm = maxf(max_wd_tip_cm, tip_d_cm)
+					max_wd_ang_deg = maxf(max_wd_ang_deg, ang_d)
+					var w_ax: Vector3 = st_a["wd_axis"] as Vector3
+					var w_o: Vector3 = st_a["wd_origin"] as Vector3
+					var rel: Vector3 = tip_w - w_o
+					var lat_cm: float = (rel - w_ax * rel.dot(w_ax)).length() * 100.0
+					max_wd_lat_cm = maxf(max_wd_lat_cm, lat_cm)
+				elif ph == "zurueck" and not h_fg._stopp.has("speer_z_phase"):
+					# Altes Herausziehen ohne Auszug-Subphase (macht erst ROT sichtbar!)
+					st_a["wd_f"] = int(st_a["wd_f"]) + 1
+					max_wd_tip_cm = maxf(max_wd_tip_cm, tip_d_cm)
+					max_wd_ang_deg = maxf(max_wd_ang_deg, ang_d)
+					var w_ax2: Vector3 = st_a["wd_axis"] as Vector3
+					var w_o2: Vector3 = st_a["wd_origin"] as Vector3
+					var rel2: Vector3 = tip_w - w_o2
+					max_wd_lat_cm = maxf(max_wd_lat_cm, (rel2 - w_ax2 * rel2.dot(w_ax2)).length() * 100.0)
+				else:
+					if int(st_a["wd_f"]) > 0:
+						min_wd_frames = mini(min_wd_frames, int(st_a["wd_f"]))
+					st_a["wd_on"] = false
+					st_a["raise_f"] = 12
+			if int(st_a["raise_f"]) > 0:
+				if tip_d_cm > 28.0:
+					print("  RAISE_SPIKE %s %s rf=%d anim=%s t=%.3f tip_d=%.1fcm ang=%.1fdeg" % [lbl_full, aid, int(st_a["raise_f"]), anm, float(h_fg.anim.current_animation_position) if h_fg.anim else 0.0, tip_d_cm, ang_d])
+				max_raise_tip_cm = maxf(max_raise_tip_cm, tip_d_cm)
+				st_a["raise_f"] = int(st_a["raise_f"]) - 1
+			st_a["prev_dir"] = sd
+			st_a["prev_tip"] = tip_w
+			st_a["prev_anim"] = anm
+			if not kf.busy and not kf.playing and int(st_a["strikes"]) > 0:
+				var rp: Vector2 = Arena.punkt(kf.mars, kf.mars.find(aid))
+				var rw: Vector3 = kf.ebene_welt(rp)
+				max_drift_idle = maxf(max_drift_idle, Vector2(h_fg.position.x - rw.x, h_fg.position.z - rw.z).length())
+			if not h_fg._stopp.is_empty() and String(h_fg._stopp.get("anlass", "")) in ["treffer", "ruestung"]:
+				if not bool(st_a["in"]):
+					st_a["in"] = true; st_a["halt"] = false
+				if h_fg._stopp.has("speer_plan_ms"):
+					max_plan_ms = maxf(max_plan_ms, float(h_fg._stopp["speer_plan_ms"]))
+				if h_fg._stopp.has("speer_plan_seeks_max"):
+					max_seeks = maxi(max_seeks, int(h_fg._stopp["speer_plan_seeks_max"]))
+				if h_fg._stopp.has("speer_plan_mesh_max"):
+					max_mesh = maxi(max_mesh, int(h_fg._stopp["speer_plan_mesh_max"]))
+				if ph == "halt" and not bool(st_a["halt"]):
+					st_a["halt"] = true
+					var z: Variant = h_fg._stopp.get("ziel", null)
+					if z != null and is_instance_valid(z) and pts.size() == 3:
+						var zid := String(z.fighter.id)
+						if bool(z.down):
+							print("  5c %s %s->%s %s [RAGDOLL/down]" % [lbl_full, aid, zid, h_fg.schlag_name])
+						elif mcs.has(zid) and not (mcs[zid] as Dictionary).is_empty():
+							halted_hits += 1
+							Figur._speer_mesh_ctx_refresh(mcs[zid])
+							var mr: Dictionary = Figur._speer_mesh_strahl_ctx(mcs[zid], pts[0], pts[1], pts[2], sp_cfg, true)
+							var tg: Array = Figur._speer_tiefe_grenzen(Figur._ist_tier_ziel(z), float(mr.get("chord_m", 0.0)), sp_cfg)
+							var hit_ok := bool(mr.get("hit", false)) and bool(mr.get("tip_in", false)) and not bool(mr.get("through", false))
+							print("  5c %s %s->%s %s hit=%s tip=%s thru=%s pen=%.1fcm ch=%.1fcm max=%.1fcm bone=%s h=%.3f" % [lbl_full, aid, zid, h_fg.schlag_name, str(mr.get("hit", false)), str(mr.get("tip_in", false)), str(mr.get("through", false)), float(mr.get("pen_m", -1.0)) * 100.0, float(mr.get("chord_m", 0.0)) * 100.0, float(tg[2]) * 100.0, String(mr.get("hit_bone", "")), float(h_fg._stopp.get("speer_akt_hoch", 0.0))])
+							if hit_ok:
+								tip_in_hits += 1
+							else:
+								miss_or_thru_hits += 1
+							if bool(mr.get("hit", false)) and float(mr.get("pen_m", 0.0)) > float(tg[2]) + 0.04:
+								over_max_hits += 1
+							st_a["wd_axis"] = sd
+							st_a["wd_origin"] = tip_w
+				if ph == "zurueck" and bool(st_a["halt"]) and not bool(st_a["wd_on"]) and int(st_a["wd_f"]) == 0 and pts.size() == 3:
+					st_a["wd_on"] = true
+					# Messbasis exakt am ersten Bild des geraden Auszugs (nach Halt-Einpendeln/Clamping)
+					st_a["wd_axis"] = sd
+					st_a["wd_origin"] = tip_w
+			elif bool(st_a["in"]):
+				st_a["in"] = false
+				st_a["strikes"] = int(st_a["strikes"]) + 1
+				strikes += 1
+				st_a["wd_f"] = 0
+	pruefe(max_drift_idle <= 0.02, "Kampfort %s: Held landet exakt auf Regelplatz (drift_idle=%.3f m <= 0.02 m)" % [lbl_full, max_drift_idle])
+	pruefe(max_stoss_snap <= 45.0, "Kampfort %s: kein 1-Bild-Speer-Sprung im Stoß (max=%.1f deg <= 45)" % [lbl_full, max_stoss_snap])
 	var ms_note_k := (" [OS-Spitze?]" if max_plan_ms > maxf(4.0, ref_ms * 10.0) else "")
-	pruefe(max_seeks <= max_seeks_cfg and max_mesh <= max_mesh_cfg, "Kampfort %s: Planungsbudget seeks=%d/%d mesh=%d/%d %.2f ms (ref=%.2f ms)%s" % [label, max_seeks, max_seeks_cfg, max_mesh, max_mesh_cfg, max_plan_ms, ref_ms, ms_note_k])
-	pruefe(over_max_hits == 0, "Kampfort %s: keine übertiefen Stöße am Netz (over=%d)" % [label, over_max_hits])
-	if halted_hits > 0 and label in ["Goblin", "Krogg", "Wolf"]:
-		pruefe(tip_in_hits >= 1, "Kampfort %s: echte Halt-Treffer im sichtbaren Netz (%d/%d)" % [label, tip_in_hits, halted_hits])
+	pruefe(max_seeks <= max_seeks_cfg and max_mesh <= max_mesh_cfg, "Kampfort %s: Planungsbudget seeks=%d/%d mesh=%d/%d %.2f ms (ref=%.2f ms)%s" % [lbl_full, max_seeks, max_seeks_cfg, max_mesh, max_mesh_cfg, max_plan_ms, ref_ms, ms_note_k])
+	pruefe(over_max_hits == 0, "Kampfort %s: keine übertiefen Stöße am Netz (over=%d)" % [lbl_full, over_max_hits])
+	# Scharfgestellt (Bello 30.12., 07:37): echte Treffer im sichtbaren Netz fuer ALLE Gegner (kein Ausweichen bei hit=false / Spinne / Skelette)!
+	pruefe(halted_hits >= 1 and miss_or_thru_hits == 0 and tip_in_hits == halted_hits, "Kampfort %s: ALLE Halt-Treffer stecken sichtbar im Netz (%d/%d, miss/thru=%d)" % [lbl_full, tip_in_hits, halted_hits, miss_or_thru_hits])
+	# Scharfgestellt (Bello 30.12., 07:22): Spitzenweg beim geraden Herausziehen & weichen Aufrichten!
+	if halted_hits >= 1:
+		pruefe(min_wd_frames >= 4 and max_wd_tip_cm <= 12.0 and max_wd_ang_deg <= 2.0 and max_wd_lat_cm <= 1.5,
+			"Kampfort %s: gerades Herausziehen (frames>=%d, tip<=%.1fcm/B, ang<=%.1fdeg/B, lat<=%.1fcm)" % [lbl_full, min_wd_frames if min_wd_frames < 999 else 0, max_wd_tip_cm, max_wd_ang_deg, max_wd_lat_cm])
+		pruefe(max_raise_tip_cm <= 28.0, "Kampfort %s: weiches Aufrichten ohne Spitzen-Peitsche (max=%.1fcm/B <= 28 cm)" % [lbl_full, max_raise_tip_cm])
 	kf.set_process(false); kf.busy = true; kf.playing = false; kf.ring_open = false
 	if kf.worker and kf.worker.is_started():
 		kf.end_asked = "QUIT"; kf.ring_sem.post(); kf.worker.wait_to_finish()
