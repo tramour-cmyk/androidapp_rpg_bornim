@@ -113,7 +113,6 @@ var spur: Array[Vector2] = []     # wo er ging (m), für das Einreihen an Engste
 var pfad: Array[Vector2] = []     # wohin er noch geht (m), ab hier: die Begleiter bleiben aus diesem Weg
 var wendet := false               # dreht vor dem Losgehen erst auf der Stelle
 var dreht_bis := 0                # Stellvertreter eines Monsters der Geschichte: so lange gilt es nach einer Drehung noch als drehend
-var dreh_wart_ms := 0              # Stellvertreter: so lange wartet es schon mit dem Drehen auf seine Leibwache
 var gleich_yaw := 0.0             # Stellvertreter: der Blick, den es am Ende dieses Bildes hat
 var plan: Array[Vector2i] = []    # Streifgang, der gleich beginnt: erst machen ihm seine Begleiter Platz
 var plan_ab := 0

@@ -88,6 +88,7 @@ const WENDE_180 := 2.356                # rad (135 Grad)
 var wende_kurve := {}                   # Name -> PackedFloat32Array, Drehung in rad je Bild (30 Bilder/s) seit Beginn
 var wende := ""                         # laufende Wende
 var dreh_frei := 1.0                    # Monster mit Leibwache: so schnell (Anteil) darf es sich gerade drehen (herde.gd _dreh_frei)
+var dreh_frage := Callable()
 var wende_start := 0.0                  # rotation.y beim Beginn der Wende
 var tier_platz := 0                      # Dorfhund: Index des aktuellen Platzes in daten.tier_runde
 var tier_ankunft := false                # Dorfhund: wartet am Zielplatz vor dem Hinsetzen
@@ -1117,7 +1118,12 @@ func stehen(dt: float) -> void:
 		blick = atan2(held.global_position.x - global_position.x, held.global_position.z - global_position.z)
 	if monster:
 		var vorher := rotation.y
+		dreh_frei = dreh_frage.call(rotation.y, drehe(rotation.y, blick, Streuner.DREH * dt), dt) if dreh_frage.is_valid() else 1.0
 		rotation.y = drehe(rotation.y, blick, Streuner.DREH * dreh_frei * dt)
+		# steht ihm seine Leibwache im Weg, folgt er nur mit dem Kopf
+		if "neck" in modell and modell.neck != null:
+			var kopf := float(Begleiter.werte()["kopf_grad"])
+			modell.neck.want = clampf(rad_to_deg(angle_difference(rotation.y, blick)), -kopf, kopf) if dreh_frei <= 0.0 else 0.0
 		tritt_bis = Streuner.tritt_bis(tritt_bis, angle_difference(vorher, rotation.y), dt, Time.get_ticks_msec())     # 1040
 	else:
 		spaeh_wende(dt)

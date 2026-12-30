@@ -269,6 +269,7 @@ func _platz() -> Vector2:
 func geh(jetzt: int, dt: float, held_pos: Vector3) -> void:
 	var w := werte()
 	jagt = anfuehrer.jagt
+	if wache_steht and _geh_raus(jetzt, dt, held_pos): return
 	if jetzt >= denk_ms:
 		denk_ms = jetzt + int(w["entscheid_ms"])
 		nah = herde.leiber_um(self)
@@ -372,6 +373,113 @@ func _zuegle_schub(alt: Vector2, dt: float) -> void:
 			schub = Vector2.ZERO
 			p = alt
 	ort = p
+
+## Grimmzahn wartet mit dem Drehen, weil dieser Wolf ihm im Weg steht (herde.gd _dreh_frei): Klemmt der an der Wand, kommt er mit den
+## kleinen Schritten oben nicht frei (30.12.: Grimmzahn drehte dann durch ihn hindurch). Er sucht den kürzesten Weg aus dem Kreis, den
+## Grimmzahn beim Drehen streift, Schritt für Schritt mit Wenden, auch rückwärts und längs der Wand, und geht ihn in gewöhnlichem Tempo
+var im_weg_ms := 0      # so lange wartet Grimmzahn schon auf ihn
+var raus_weg: Array[Vector3] = []      # Ort (x, y) und Blick (z)
+var _such_offen: Array[Array] = []     # [Schätzung, Nummer], sortiert
+var _such_lage: Array[Vector3] = []
+var _such_von: PackedInt32Array = []
+var _such_kosten: PackedFloat32Array = []
+var _such_da := {}
+var _such_grenze := Vector3.ZERO
+var _such_ab := 0      # vorher sucht er nicht neu
+var raus_ms := 0       # zuletzt vorangekommen
+
+## true: er sucht noch oder geht hinaus, alles andere ruht
+func _geh_raus(jetzt: int, dt: float, held_pos: Vector3) -> bool:
+	var w := werte()
+	if raus_weg.is_empty() and (im_weg_ms < int(w["raus_ab_ms"]) or jetzt < _such_ab):
+		_such_offen.clear()
+		return false
+	nah = herde.leiber_um(self)
+	var alt := ort
+	if raus_weg.is_empty():
+		_such_raus(jetzt)
+	else:
+		var z := raus_weg[0]
+		var hin := Vector2(z.x, z.y) - ort
+		var dreh := angle_difference(gedreht, z.z)
+		var t := maxf(hin.length() / float(w["tempo_ruhe"]), absf(dreh) / float(w["drehen"]))
+		var k := minf(1.0, dt / maxf(t, 0.0001))
+		if _raus_frei(ort + hin * k, gedreht + dreh * k, _such_grenze - Vector3.ONE * float(w["toleranz"])):
+			ort += hin * k
+			gedreht += dreh * k
+			raus_ms = jetzt
+			if k >= 1.0: raus_weg.pop_front()
+		elif jetzt - raus_ms > int(w["eng_ms"]):      # jemand trat dazwischen: neu suchen
+			raus_weg.clear()
+		schub = (ort - alt) / maxf(dt, 0.0001)
+		if raus_weg.is_empty():
+			_steh(jetzt)
+			denk_ms = 0
+	tempo = 0.0
+	tritt_dreht = not raus_weg.is_empty() and jetzt - raus_ms < int(w["nach_ms"])
+	_stelle_hin()
+	var ds := ort - alt
+	_bild(jetzt, ds.length() * (-1.0 if ds.dot(achse(gedreht)) < 0.0 else 1.0) / maxf(dt, 0.0001), held_pos)
+	return true
+
+## so nah darf er Wand, Leibern und dem Helden dabei höchstens kommen (steht der schon in ihm, zählt er nicht): an der Wand um raus_wand enger als sonst, und steht er schon enger, nicht noch enger
+func _raus_grenze() -> Vector3:
+	var h: Node3D = herde.spiel.held
+	return Vector3(minf(-float(werte()["raus_wand"]), wand(ort, gedreht)), minf(float(werte()["wache_eng"]), luft(ort, gedreht, 0, h)), 0.0 if luft(ort, gedreht) >= 0.0 else -INF)
+
+func _raus_frei(p: Vector2, yaw: float, g: Vector3) -> bool:
+	return wand(p, yaw) >= g.x and luft(p, yaw, 0, herde.spiel.held) >= g.y and luft(p, yaw) >= g.z
+
+## was ihm bei dieser Lage noch bis aus dem Kreis fehlt (m)
+func _raus_rest(p: Vector2, yaw: float) -> float:
+	var k := leib(anfuehrer.art)
+	var m := Vector2(anfuehrer.position.x, anfuehrer.position.z)
+	return maxf(0.0, float(werte()["luft"]) - luft_zu(p, yaw, m, m, float(k["vorn"]) + float(k["breit"])))
+
+## je Bild ein Stück weiter, damit nichts ruckelt
+func _such_raus(jetzt: int) -> void:
+	var w := werte()
+	if _such_offen.is_empty():
+		_such_lage = [Vector3(ort.x, ort.y, gedreht)]
+		_such_von = [-1]
+		_such_kosten = [0.0]
+		_such_da = {Vector3i.ZERO: 0}
+		_such_offen = [[_raus_rest(ort, gedreht), 0]]
+		_such_grenze = _raus_grenze()
+	var grenze := _such_grenze
+	var weit := float(w["raus_schritt"])
+	var dreh := TAU / float(w["raus_richtungen"])
+	for i in int(w["raus_je_bild"]):
+		if _such_offen.is_empty() or _such_lage.size() > int(w["raus_hoechst"]):      # kein Weg hinaus: er bleibt, und Grimmzahn auch
+			_such_offen.clear()
+			_such_ab = jetzt + int(w["aufgeben_ms"])
+			return
+		var nr: int = _such_offen.pop_front()[1]
+		var l := _such_lage[nr]
+		var p := Vector2(l.x, l.y)
+		if _raus_rest(p, l.z) <= 0.0:
+			raus_weg.clear()
+			while _such_von[nr] >= 0:
+				raus_weg.push_front(_such_lage[nr])
+				nr = _such_von[nr]
+			raus_ms = jetzt
+			_such_offen.clear()
+			return
+		for sinn_: float in [0.0, 1.0, -1.0]:
+			for d: float in [0.0, dreh, -dreh]:
+				for s: float in [0.0, float(w["schraeg"]), -float(w["schraeg"])]:
+					if sinn_ == 0.0 and (d == 0.0 or s != 0.0) or d != 0.0 and s != 0.0: continue
+					var q := p + achse(l.z + d * 0.5 + s) * sinn_ * weit
+					var o := Vector3i(roundi((q.x - ort.x) / weit), roundi((q.y - ort.y) / weit), posmod(roundi((l.z + d - gedreht) / dreh), int(w["raus_richtungen"])))
+					var kosten := _such_kosten[nr] + absf(sinn_) * weit + absf(d) * float(w["hof_dreh"])
+					if _such_da.has(o) and _such_kosten[_such_da[o]] <= kosten + 0.0001: continue
+					if not _raus_frei(q, l.z + d, grenze) or not _raus_frei((p + q) * 0.5, l.z + d * 0.5, grenze): continue
+					_such_da[o] = _such_lage.size()
+					var e := [kosten + _raus_rest(q, l.z + d), _such_lage.size()]
+					_such_offen.insert(_such_offen.bsearch(e), e)
+					_such_lage.append(Vector3(q.x, q.y, l.z + d))
+					_such_von.append(nr)
+					_such_kosten.append(kosten)
 
 ## steckt er bei p tiefer in der Wand, in Grimmzahn oder im anderen Wolf als bei a (der Held zählt nicht: er läuft selbst in sie hinein)
 func _enger(a: Vector2, p: Vector2) -> bool:
