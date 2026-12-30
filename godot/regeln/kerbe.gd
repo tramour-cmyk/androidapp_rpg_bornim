@@ -2000,12 +2000,30 @@ func _heran(g, f, kerbe: int, frei_: int) -> int:
 	return kerbe
 
 
-## Riesenspinne: ihr Biss reicht nur genau vor ihren Kopf (werte.json reichweite_je_figur 0). Das Bild zeigt den Angegriffenen zu ihr
-## gedreht, die Ebene rechnete mit seinem alten Laufblick: rund um ihn blieb kaum ein Platz, von dem sie trifft (gemessen 29.12.: 0 bis 3
-## von 72 Richtungen), sie stand 1,3 m vor ihm und biss nie. Darum sieht [f] sie auch in der Ebene an; steht sie dafür zu dicht, tritt sie
-## erst an ihren Angriffsplatz zurück
+## Nahbiss-Tiere ohne eigene Waffenreichweite (werte.json reichweite_je_figur 0,0: Riesenspinne, Riesenratte, Riesenfledermaus,
+## Riesen-Hundertfüßer, Riesenegel, Wildschwein). Für die Riesenspinne schaltet spinne_biss weiterhin die Gegenprobe in tests/spinne_biss.gd ab.
+func _nahbiss_tier(g: RefCounted) -> bool:
+	if not m._ebene_an():
+		return false
+	if String(g.gl.art) == "Riesenspinne" and not spinne_biss:
+		return false
+	var e: RefCounted = m._ebene()
+	e._faden_schutz.lock()
+	var s: Variant = e.finde(g.id)
+	if s == null:
+		e._sync()
+		s = e.finde(g.id)
+	var b: Dictionary = e.bester(s) if s != null else {}
+	e._faden_schutz.unlock()
+	return not b.is_empty() and float(b["reichweite"]) <= Arena.GLEICH
+
+
+## Nahbiss-Tiere (Reichweite 0,0): ihr Angriff reicht nur bis zur eigenen Vorderkante (werte.json reichweite_je_figur 0). Das Bild zeigt
+## den Angegriffenen zu ihnen gedreht, die Ebene rechnete mit seinem alten Laufblick: rund um ihn blieb kaum ein Platz, von dem sie treffen
+## (gemessen 29.12./30.12.: 1 von 72 Richtungen beim Wachsoldaten), sie standen davor und bissen nie (oder schoben sich seitlich in seinen
+## gezeigten Umriss). Darum sieht [f] sie auch in der Ebene an; steht das Tier dafür zu dicht, tritt es erst an seinen Angriffsplatz zurück
 func _schaut_an(f: RefCounted, g: RefCounted) -> void:
-	if not spinne_biss or String(g.gl.art) != "Riesenspinne" or not m._ebene_an() or _dreht_zu(f, g):
+	if not _nahbiss_tier(g) or _dreht_zu(f, g):
 		return
 	var e: RefCounted = m._ebene()
 	_gehe(g, e.loesen(g, f, e.angriffsplatz(e.finde(g.id), e.finde(f.id), false)))
@@ -2023,10 +2041,10 @@ func _dreht_zu(f: RefCounted, g: RefCounted) -> bool:
 	return ja
 
 
-## Riesenspinne: sie kommt aus ihrer Richtung nicht zum Biss (gemessen 29.12.: ein Fels steht auf dem einzigen Platz). Der auf ihrem Weg
-## nächste andere Platz rund um [f], von dem sie ihn beißen kann (gl.herum: sein Punkt, ihr Platz); false: keiner, oder sie sucht schon
+## Nahbiss-Tiere (Reichweite 0,0): kommt [g] aus seiner Richtung nicht zum Biss (etwa ein Fels oder Hindernis auf dem einzigen Platz),
+## wählt es den auf seinem Weg nächsten anderen Platz rund um [f], von dem es ihn beißen kann (gl.herum: sein Punkt, dessen Platz)
 func _sucht_herum(g: RefCounted, f: RefCounted) -> bool:
-	if not spinne_biss or String(g.gl.art) != "Riesenspinne" or not m._ebene_an():
+	if not _nahbiss_tier(g):
 		return false
 	var hier := Arena.punkt(m, f)
 	if (g.gl.get("herum", [Vector2.INF]) as Array)[0] == hier:
