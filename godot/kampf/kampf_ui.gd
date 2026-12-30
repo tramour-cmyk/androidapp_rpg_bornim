@@ -11,6 +11,7 @@ const Figur = preload("res://kampf/figur.gd")     # 494: Figur.vier
 const Zauber = preload("res://kampf/zauber.gd")
 const VfxZauberSkript = preload("res://kampf/vfx_zauber.gd")
 const Tafel = preload("res://kampf/tafel.gd")
+const Vorbereiten = preload("res://kampf/vorbereiten.gd")
 const Zustandsbild = preload("res://kampf/zustandsbild.gd")     # 1036: Zustände an der Figur
 const Tips = preload("res://kampf/marstips.gd")
 const SchussHeld = preload("res://kampf/schuss_held.gd")     # t332.9: Zahlen zur Sehne (regeln/schuss_held.json)
@@ -455,7 +456,16 @@ var druck_pos := Vector2.ZERO
 var _planzeilen_alt := ""
 
 
+## Netz und Zauber dieses Kampfs, unter der Kampfblende vorbereitet (vorbereiten.gd); ohne Blende (Proben, Tests) nicht
+var vorbereiten: Node3D = null
+
 func _process(_dt: float) -> void:
+	if vorbereiten == null and kampfort.verhuellt:
+		vorbereiten = Vorbereiten.new(self, kampfort)
+		kampfort.add_child(vorbereiten)
+		vorbereiten.planen()     # der erste Schritt erst im nächsten Bild: das erste unter der Blende ist schon lang
+	elif vorbereiten != null:
+		vorbereiten.schritt()
 	if druck_t0 > 0 and int(uhr.call()) - druck_t0 >= int(LANG_S * 1000.0):
 		druck_t0 = 0
 		var was := scene_tip(druck_pos)
