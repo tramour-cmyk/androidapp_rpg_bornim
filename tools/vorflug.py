@@ -1,6 +1,13 @@
 #!/usr/bin/env python3
 """Ein-Befehl-Vorflug (Paket 1A): prüft Daten, Karten, Regeln, Diff-Sperren und neue Tests vor dem Push.
 
+WARNUNG – TEMP-ORDNER NIE REKURSIV LÖSCHEN:
+  Das Godot-Staging unter <temp>/bornim_vorflug_godot_<hash>/ enthält Verknüpfungen
+  (Windows-Junctions / Linux-Symlinks) für tools/ und docs/, die direkt in den
+  Arbeitsbaum des Repos zeigen! Rekursives Löschen dieses Temp-Ordners (z. B. rm -rf,
+  Remove-Item -Recurse, shutil.rmtree ohne Link-Prüfung) kann Dateien im Repo löschen!
+  Zum Aufräumen erst die Verknüpfungen tools/ und docs/ einzeln lösen (rmdir / unlink).
+
 Windows- & Linux-tauglich (nutzt sys.executable, kein bash/pipefail), 100 % read-only im Repo (unter 1 Minute):
   - 6 schnelle Datenprüfungen: figurenpruefung, gegenstaende, regelwerte, figuren, inhalt, regelcheck --namen
   - karten.py pruefen mit allen 6 JSON-Dateien aus godot.yml
@@ -309,14 +316,35 @@ def _sync_datei(src: str, dst: str) -> bool:
 
 
 def _schreibe_wenn_anders(pfad: str, inhalt: bytes) -> bool:
+    """Schreibt Inhalt atomar über eine Temp-Datei im Zielordner + os.replace() (bricht Hardlinks)."""
     if os.path.isfile(pfad):
         try:
-            if open(pfad, "rb").read() == inhalt:
-                return False
+            with open(pfad, "rb") as f:
+                if f.read() == inhalt:
+                    return False
         except OSError:
             pass
-    with open(pfad, "wb") as f:
-        f.write(inhalt)
+    ziel_dir = os.path.dirname(os.path.abspath(pfad))
+    os.makedirs(ziel_dir, exist_ok=True)
+    tmp_pfad = ""
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="wb",
+            dir=ziel_dir,
+            prefix=f".{os.path.basename(pfad)}.",
+            suffix=".tmp",
+            delete=False,
+        ) as tmp_f:
+            tmp_pfad = tmp_f.name
+            tmp_f.write(inhalt)
+        os.replace(tmp_pfad, pfad)
+    except Exception:
+        if tmp_pfad and os.path.exists(tmp_pfad):
+            try:
+                os.unlink(tmp_pfad)
+            except OSError:
+                pass
+        raise
     return True
 
 
