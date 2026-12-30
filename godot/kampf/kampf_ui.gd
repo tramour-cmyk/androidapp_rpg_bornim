@@ -1381,7 +1381,7 @@ func _build_orders() -> void:
 				if spare != null:
 					items.append(_button(label + " + " + spare[["de", "en"][lang]], m.can_swap(f), func(): _handlung(f, ["swap", spot, true], label + " + " + spare[["de", "en"][lang]])))
 			if spare != null:
-				items.append(_button(t("Waffe: ", "Weapon: ") + spare[["de", "en"][lang]] + _anzahl(f.wuerfe_von(spare, not f.drawn)), m.can_draw(f) if m.kerbe else true, func(): _handlung(f, ["draw"], t("Waffe: ", "Weapon: ") + spare[["de", "en"][lang]])))     # 1275: einmal je Zug
+				items.append(_button(t("Waffe: ", "Weapon: ") + spare[["de", "en"][lang]] + _anzahl(f.wuerfe_von(spare, not f.drawn)), m.can_draw(f) if m.kerbe else true, func(): _waffe_wechseln()))     # 1275: einmal je Zug
 			items.append(back)
 			_choices(items)
 		"skills":
@@ -1625,6 +1625,13 @@ func _handlung(f: Variant, o: Array, name: String) -> void:
 			_set_pick("main")
 	else:
 		kampfort.order(o)
+
+
+## Chef 30.12., 23:40 („habe ich gewechselt auf Wurfmesser, aber ich kann nicht damit werfen“): als Vorschau wartete der Wechsel auf
+## „Bestätigen“ und verfiel, sobald er den Gegner antippte. Er kostet nichts und beendet den Zug nicht, darum gilt er gleich
+func _waffe_wechseln() -> void:
+	_set_pick("main")
+	kampfort.order(["draw"])
 
 
 ## Satz zu Kampfhandlung oder Zauber [s] aus texte.json „koennen“ als [de, en]; leer, solange er dort „entwurf“ ist
