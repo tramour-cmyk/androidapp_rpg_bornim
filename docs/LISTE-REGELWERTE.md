@@ -3375,12 +3375,14 @@ Gelesen in: `regeln/tragkraft.gd`
 
 ## rueckenschild
 
-- **Herkunft der Zahlen:** Chef 11.12., 08:22 (Build 318, Ausrüstung: Schild schwebt in der Luft, nicht direkt am Rücken): der Rückenschild rückt an Körper und Kleidung heran, bis er an der nächsten Stelle so weit (Meter, Ruhehaltung Stehen; heldfigur.gd anlegen_ruecken, Xanthippe) frei steht; negativ: er drückt so tief in Umhang und Stoff (bei 0,005 blieb er am Umhang über den Schulterblättern hängen; bei -0,02 im Bild nichts durchgestochen)
+- **Herkunft der Zahlen:** Chef 11.12., 08:22 (Build 318, Ausrüstung) & K1-027 (30.12.): ohne Umhang hängt der Rückenschild wie mit Umhang an spine_03 mit Neigung -4,0° und rückt mit auch_zurueck=true auf luft=0,02 m an Körper und Kleidung heran (heldfigur.gd bewaffne / anlegen_ruecken), sodass Ober-/Unterarme bei keinem Volk durchstechen; mit Umhang gelten weiter daten/umhang.json schild
 - **Gelesen von:** `skripte/heldfigur.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `luft` | -0,02 | – | `skripte/heldfigur.gd` |
+| `knochen` | spine_03 | – | `skripte/heldfigur.gd` |
+| `luft` | 0,02 | – | `skripte/heldfigur.gd` |
+| `neigung` | -4 | – | `skripte/heldfigur.gd` |
 
 ## gang_volk
 

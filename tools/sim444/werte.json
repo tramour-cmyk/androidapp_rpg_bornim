@@ -59353,8 +59353,10 @@
   }
  },
  "rueckenschild": {
-  "_quelle": "Chef 11.12., 08:22 (Build 318, Ausrüstung: Schild schwebt in der Luft, nicht direkt am Rücken): der Rückenschild rückt an Körper und Kleidung heran, bis er an der nächsten Stelle so weit (Meter, Ruhehaltung Stehen; heldfigur.gd anlegen_ruecken, Xanthippe) frei steht; negativ: er drückt so tief in Umhang und Stoff (bei 0,005 blieb er am Umhang über den Schulterblättern hängen; bei -0,02 im Bild nichts durchgestochen)",
-  "luft": -0.02
+  "_quelle": "Chef 11.12., 08:22 (Build 318, Ausrüstung) & K1-027 (30.12.): ohne Umhang hängt der Rückenschild wie mit Umhang an spine_03 mit Neigung -4,0° und rückt mit auch_zurueck=true auf luft=0,02 m an Körper und Kleidung heran (heldfigur.gd bewaffne / anlegen_ruecken), sodass Ober-/Unterarme bei keinem Volk durchstechen; mit Umhang gelten weiter daten/umhang.json schild",
+  "knochen": "spine_03",
+  "luft": 0.02,
+  "neigung": -4.0
  },
  "gang_volk": {
   "_quelle": "Chef 10.12., 06:12 (Zwerg geht staksig): Fassungen des Gangs je Volk (heldfigur.gd gang_volk); wahl = gueltige Fassung, Vorgabe heute, bis der Chef waehlt. weit: der Oberschenkel schwingt so viel weiter (laengerer Schritt, weniger Schritte je Sekunde); tempo: Anteil am Tempo unterwegs (Gehen und Rennen)",
