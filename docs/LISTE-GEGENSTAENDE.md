@@ -61,11 +61,11 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `studded_leather` | Nietenleder | oberkoerper | 2 | 45 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
 | `noble_doublet` | Wams | oberkoerper | 2 | 15 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
 | `mage_jacket` | Magierjacke | oberkoerper | 2 | 12 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
-| `chain_shirt` | Kettenhemd | oberkoerper | 1 | 50 | unser Netz auf dem Kaufkörper (held3.py, kauf_kleid.py; 376.1) | Laden Thessa; Beute | – |
-| `scale_mail` | Schuppenpanzer | oberkoerper | 2 | 50 | unser Netz auf dem Kaufkörper (held3.py, kauf_kleid.py; 376.1) | Laden Thessa; Beute | – |
+| `chain_shirt` | Kettenhemd | oberkoerper | 1 | 50 | Eigenbau auf dem Kaufkörper (tools/blender348/v3/ruestungen_k1_029/, K1-029) | Laden Thessa; Beute | – |
+| `scale_mail` | Schuppenpanzer | oberkoerper | 2 | 50 | Eigenbau auf dem Kaufkörper (tools/blender348/v3/ruestungen_k1_029/, K1-029) | Laden Thessa; Beute | – |
 | `breastplate` | Brustplatte | oberkoerper | 4 | 400 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
 | `half_plate` | Halbplatte | oberkoerper | 6 | 750 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
-| `chain_mail` | Kettenpanzer | oberkoerper | 2 | 75 | unser Netz auf dem Kaufkörper (held3.py, kauf_kleid.py; 376.1) | Laden Thessa; Beute | – |
+| `chain_mail` | Kettenpanzer | oberkoerper | 2 | 75 | Eigenbau auf dem Kaufkörper (tools/blender348/v3/ruestungen_k1_029/, K1-029) | Laden Thessa; Beute | – |
 | `splint` | Schienenpanzer | oberkoerper | 4 | 200 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
 | `plate` | Plattenpanzer | oberkoerper | 7 | 1500 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
 | `wraps` | Armwickel | arme | 1 | 2 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
@@ -79,7 +79,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `scholars_trousers` | Gelehrtenhose | beine | 1 | 4 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
 | `pilgrims_trousers` | Pilgerhose | beine | 1 | 3 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
 | `boots` | Lederstiefel | beine | 1 | 5 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
-| `chain_leggings` | Kettenbeinlinge | beine | 2 | 20 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren); Eigenbau, falls Kette dort nicht trägt (455.1) | Laden Thessa; Beute | – |
+| `chain_leggings` | Kettenbeinlinge | beine | 2 | 20 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0) mit Eigenbau-Textur (K1-029) | Laden Thessa; Beute | – |
 | `greaves` | Beinschienen | beine | 3 | 40 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
 | `cloak` | Umhang | umhang | 1 | 5 | unser Netz auf dem Kaufkörper (held3.py, kauf_kleid.py; 376.1) | Laden Thessa; Beute | – |
 | `mantle` | Mantel | umhang | 3 | 30 | Eigenbau, fehlt (LISTE-NETZE.md) | Laden Thessa; Beute | – |
