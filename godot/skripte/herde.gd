@@ -591,6 +591,7 @@ func gaeste_neu() -> void:
 		if g != null and not l.da:
 			gaeste.erase(g)
 			_gast_von.erase(g)
+			l.dreh_frage = Callable()
 			_raeume(g)
 		elif g == null and l.da and Begleiter.an():
 			var art := String(l.daten["aussehen"]).trim_prefix("monster:")
@@ -609,6 +610,7 @@ func gaeste_neu() -> void:
 			g.blick = Gang.RICHTUNGEN[Gang.richtung_nr(g.gedreht)]
 			gaeste.append(g)
 			_gast_von[g] = l
+			l.dreh_frage = _dreh_frei.bind(g)
 			for i in zahl:
 				var b := Begleiter.neu(g, i, self)
 				b.wache_steht = true
@@ -626,8 +628,32 @@ func _gast_lage(dt: float) -> void:
 		# leute.gd dreht ihn erst nach der Herde: Seine Leibwache weicht der Lage, die er in diesem Bild noch einnimmt (stehen). Sonst war
 		# sie ein Bild zu spät, seine Nase schwenkt dabei 0,15 m (30.12., bis 0,03 m in ihm)
 		var hin: Vector3 = spiel.held.position - l.position
-		g.gleich_yaw = Leute.drehe(g.gedreht, atan2(hin.x, hin.z) if l.zugewandt_bis == 0 and l.held_abstand() <= Leute.MONSTER_SIEHT else l.blick, Streuner.DREH * dt)
+		var soll := atan2(hin.x, hin.z) if l.zugewandt_bis == 0 and l.held_abstand() <= Leute.MONSTER_SIEHT else l.blick
+		g.gleich_yaw = Leute.drehe(g.gedreht, soll, Streuner.DREH * l.dreh_frei * dt)
 		if l.held_abstand() <= Leute.MONSTER_SIEHT: g.alarm_bis = jetzt + int(Begleiter.werte()["wach_takt_ms"])     # sie sehen mit ihm zum Helden
+
+## Grimmzahn dreht langsamer oder wartet, solange ihm einer seiner Leibwache im Weg steht (seine Nase schwenkt sonst mit 4,6 m/s, so
+## schnell geht keiner beiseite): 1 frei, 0 wartet. Durch ihn hindurch dreht er nie: Der Wolf geht heraus (begleiter.gd _geh_raus), so
+## lange folgt Grimmzahn dem Helden mit dem Kopf. leute.gd stehen fragt erst beim Drehen selbst: Vorher ist der Held in diesem Bild noch
+## nicht gegangen, und auch im Gespräch, wenn die Herde steht, gilt es. ist: sein Blick, yaw: nach dem nächsten Schritt
+func _dreh_frei(ist: float, yaw: float, dt: float, g: Streuner) -> float:
+	var w := Begleiter.werte()
+	var k := Begleiter.leib(g.art)
+	var m := Vector2(g.position.x, g.position.z)
+	var frei := 1.0
+	for b in g.gefolge:
+		if not b.wach:
+			b.im_weg_ms = 0
+			continue
+		var l: Array[float] = []
+		for y: float in [ist, yaw]:
+			var d := Begleiter.achse(y)
+			l.append(b.luft_zu(b.ort, b.gedreht, m - d * float(k["hinten"]), m + d * float(k["vorn"]), float(k["breit"])))
+		var f := clampf(l[1] / float(w["wache_brems"]), 0.0, 1.0) if l[1] < l[0] else 1.0
+		if f < float(w["wache_dreh_langsam"]): f = 0.0
+		b.im_weg_ms = b.im_weg_ms + int(dt * 1000.0) if f == 0.0 else 0
+		frei = minf(frei, f)
+	return frei
 
 func _exit_tree() -> void:
 	for g in gaeste: g.free()     # nie im Baum
