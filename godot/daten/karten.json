@@ -1607,8 +1607,9 @@
         "streuner": 13,
         "kacheln": [","],
         "tabelle": [
-          ["wolf",22], ["boar",14], ["kobold",14], ["great_spider",6], ["giant_spider",2], ["goblin",12],
-          ["goblin_archer",8], ["giant_centipede",8], ["stirge",8], ["goblin_shaman",6]
+          ["wolf",22], ["boar",14], ["kobold",14], ["great_spider",6], ["giant_spider",2],
+          ["goblin",12], ["goblin_archer",8], ["giant_centipede",8], ["stirge",8],
+          ["goblin_shaman",6]
         ],
         "nacht": [
           ["wolf",22], ["skeleton",16], ["zombie",12], ["giant_bat",16], ["ghoul",6], ["kobold",10],
