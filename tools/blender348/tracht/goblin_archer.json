@@ -1,12 +1,12 @@
 {
  "_": "Tracht Goblin-Späher (Bogen): Farben und Rezept, Bedeutung der Felder in tools/blender348/tracht_farben.py. Farbe geändert: godot/daten/relief.json mitziehen.",
- "stoff": {"kontrast": 0.5, "rest": 0.2, "rest_gehoben": false, "hell": [0.15, 2.2], "schmutz": [[0.85, 7, [0.55, 0.5, 0.38]], [0.5, 23, [0.35, 0.3, 0.25]]]},
- "eisen": {"kontrast": 0.6, "rest": 0.0, "rest_gehoben": false, "hell": [0.15, 2.2], "schmutz": [[0.85, 7, [0.55, 0.5, 0.38]], [0.5, 23, [0.35, 0.3, 0.25]]]},
- "eisen_farben": ["34363a", "3a3a3c"],
- "kreuz_weg": {},
+ "stoff": {"kontrast": 0.45, "rest": 0.18, "rest_gehoben": true, "hell": [0.58, 1.85], "schmutz": [[0.35, 7, [0.55, 0.5, 0.38]]]},
+ "eisen": {"kontrast": 0.55, "rest": 0.0, "rest_gehoben": true, "hell": [0.58, 1.85], "schmutz": [[0.35, 7, [0.55, 0.5, 0.38]]]},
+ "eisen_farben": [],
+ "kreuz_weg": {"fell": ["Male_Knight_Body_Cloth"]},
  "farben": {
-  "kapuze": {"Male_Ranger_Body": "34301e", "Male_Ranger_Arms": "2e2416", "Male_Ranger_Legs": "2a2620", "Male_Ranger_Head": "2e2c1c", "Male_Peasant": "2a2018"},
-  "kappe": {"Male_Peasant_Body": "3a2c1e", "Male_Ranger_Arms": "2a2218", "Male_Peasant_Legs": "26241e", "Male_Ranger_Feet": "241c14", "Male_Knight": "40201a"},
-  "fell": {"Male_Knight_Body": "2e2a1e", "Male_Peasant": "2a261e", "Male_Ranger_Legs": "30241a", "Male_Ranger": "34281a"}
+  "kapuze": {"Male_Ranger_Body": "3a3523", "Male_Ranger_Arms": "3e3120", "Male_Ranger_Legs": "3b352d", "Male_Ranger_Head": "373421", "Male_Peasant": "3d2f23"},
+  "kappe": {"Male_Peasant_Body": "30251a", "Male_Ranger_Arms": "413425", "Male_Peasant_Legs": "3e3a30", "Male_Ranger_Feet": "3c2f22", "Male_Knight": "522820"},
+  "fell": {"Male_Knight_Body": "3c3626", "Male_Peasant": "3d372b", "Male_Ranger_Legs": "443224", "Male_Ranger": "3f301f"}
  }
 }
