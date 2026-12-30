@@ -403,4 +403,5 @@ stich_ebene
 stich_ebene_gleich
 bogenhaltung
 spaehen_k1_050
+schloss_truhen_515
 ruestungen_k1_029

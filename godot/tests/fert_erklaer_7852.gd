@@ -47,7 +47,7 @@ func _lauf() -> void:
 		m.reiter = reiter; m.baue()
 		for i in 6: await process_frame
 		var proben: Array = (z.brs["fertigkeiten"] as Dictionary).keys().slice(0, 1)
-		if reiter == "fertigkeiten": proben.append("Schlösser knacken")   # matt, ungeuebt, ohne Wirkung
+		if reiter == "fertigkeiten": proben.append("Fallen entschärfen")   # matt, ungeuebt, ohne Wirkung
 		for f in proben:
 			var c := m.inhalt.find_child("Fert_" + String(f), true, false) as Control
 			pruefe(c != null, "%s: Feld Fert_%s fehlt" % [reiter, f])
@@ -60,7 +60,7 @@ func _lauf() -> void:
 			var satz := ErschaffungBrs.erklaerung("fert", String(f)).replace(char(0xA0), " ")
 			pruefe(satz != "" and t.contains(satz), "%s: Satz zu %s fehlt: %s" % [reiter, f, t.left(160)])
 			pruefe(t.to_upper().contains(ErschaffungBrs.fert_name(String(f)).to_upper()), "%s: Kopf %s fehlt" % [reiter, f])
-			if f == "Schlösser knacken": pruefe(t.contains(ErschaffungBrs.tx(ErschaffungBrs.SPAETER).replace(char(0xA0), " ")), "Schlösser knacken ohne Satz spaeter")
+			if f == "Fallen entschärfen": pruefe(t.contains(ErschaffungBrs.tx(ErschaffungBrs.SPAETER).replace(char(0xA0), " ")), "Fallen entschärfen ohne Satz spaeter")
 			m.schliesse_erklaerung()
 			await process_frame
 	# Gotha 23.12.: auch Antippen eines Grundwerts zeigt den Kasten unten wie Muster 326, kein Fenster ueber allem
