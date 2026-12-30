@@ -1291,16 +1291,18 @@ func oeffne_kiste(k: Dictionary) -> void:
 const SONNENAUFGANG := 6 * 60 + 30   # Game.SUNRISE_MIN
 const SPAEHEN_FERT := "Spähen"
 # K1-050: vorlaeufig hier benannt, weil werte.json fuer parallele Arbeiten gesperrt ist (spaeter nach werte.json welt.spaehen)
-const SPAEHEN_WARTE_S := 1.5
+const SPAEHEN_WARTE_MAX_S := 3.0
+const SPAEHEN_WARTE_MIN_S := 1.0
 const SPAEHEN_WIEDER_S := 2.0
 const SPAEHEN_BASIS_RADIUS := 3
 const SPAEHEN_TEILER := 10
+const SPAEHEN_BLICK_GRAD := 80.0       # 160-Grad-Kegel vorn (+-80 Grad um Blickrichtung)
 const SPAEHEN_UEBUNG := 1.0
 const SPAEHEN_MARKE_S := 3.0
 const SPAEHEN_KRAUT_VON := 50          # offene Kraeuter bleiben unveraendert < 50
 const SPAEHEN_KRAUT_BIS := 63          # 13 % aller f-Kacheln (26 % der leeren f-Kacheln)
-const SPAEHEN_KOPF_GRAD := 35.0
-const SPAEHEN_KOPF_SCHRITT_S := 0.45
+const SPAEHEN_KOPF_GRAD := 70.0        # passend zum 160-Grad-Blickfeld (KopfDreher.HOECHSTENS = 70 Grad)
+const SPAEHEN_KOPF_SCHRITT_S := 0.85   # 0..+70 Grad (~0,41 s) und Rueckschwung +70..-70 Grad (~0,81 s)
 const SPAEHEN_RASCHEL_PEGEL := 0.35
 const SPAEHEN_RASCHEL_TEMPO := 0.9
 
@@ -1357,9 +1359,16 @@ func kraut_da(t: Vector2i) -> bool:
 static func spaeh_radius(spaehen_wert: int, wahrnehmung_wert: int) -> int:
 	return SPAEHEN_BASIS_RADIUS + floori(float(maxi(0, spaehen_wert) + maxi(0, wahrnehmung_wert)) / float(SPAEHEN_TEILER))
 
+static func spaeh_warte_s(spaehen_wert: int) -> float:
+	return clampf(SPAEHEN_WARTE_MAX_S - (SPAEHEN_WARTE_MAX_S - SPAEHEN_WARTE_MIN_S) * (float(maxi(0, spaehen_wert - 1)) / 99.0), SPAEHEN_WARTE_MIN_S, SPAEHEN_WARTE_MAX_S)
+
 func _spaeh_radius_jetzt() -> int:
 	var hw := held_werte()
 	return spaeh_radius(hw.fertigkeit(SPAEHEN_FERT) + hw.fertigkeit_bonus(SPAEHEN_FERT), hw.wert("wahrnehmung"))
+
+func _spaehen_warte_jetzt() -> float:
+	var hw := held_werte()
+	return spaeh_warte_s(hw.fertigkeit(SPAEHEN_FERT) + hw.fertigkeit_bonus(SPAEHEN_FERT))
 
 func _spaehen_reset() -> void:
 	spaehen_still_s = 0.0
@@ -1390,6 +1399,13 @@ func _spaehen_kopf_takt(dt: float) -> void:
 func _spaeh_sichtbar(t: Vector2i) -> bool:
 	return nebel == null or not nebel.an or nebel.zeigt(t)
 
+func _spaeh_im_blick(t: Vector2i) -> bool:
+	if held == null: return false
+	if t == held.kachel: return true
+	var d := Vector2(t - held.kachel).normalized()
+	var blick := Vector2(sin(held.rotation.y), cos(held.rotation.y))
+	return d.dot(blick) >= cos(deg_to_rad(SPAEHEN_BLICK_GRAD)) - 1e-5
+
 func spaehen_suche() -> Array:
 	if karte == null or held == null: return []
 	var art := String(karte.daten.get("art", ""))
@@ -1403,7 +1419,8 @@ func spaehen_suche() -> Array:
 	for f: Dictionary in Wandfackeln.an(karte):
 		if Wandfackeln.brennt(karte, f): continue
 		var vor := Wandfackeln.kachel(f["vor"])
-		if Vector2(vor - h).length() > r or not _spaeh_sichtbar(vor): continue
+		var wand := Wandfackeln.kachel(f["wand"])
+		if Vector2(vor - h).length() > r or not _spaeh_sichtbar(vor) or not _spaeh_im_blick(wand if vor == h else vor): continue
 		var fl := Wandfackeln.halter(gebiet, f) if gebiet != null else null
 		if fl != null and not fl.visible: continue
 		var key := spaeh_fackel_key(f)
@@ -1419,7 +1436,7 @@ func spaehen_suche() -> Array:
 	if herde != null:
 		for s: Streuner in herde.liste:
 			if not is_instance_valid(s) or s.temper() != "LAUERER": continue
-			if Vector2(s.kachel - h).length() > r or not s.visible or not _spaeh_sichtbar(s.kachel): continue
+			if Vector2(s.kachel - h).length() > r or not s.visible or not _spaeh_sichtbar(s.kachel) or not _spaeh_im_blick(s.kachel): continue
 			var key := spaeh_lauer_key(s)
 			if spaehen_lauerer_seen.has(s.get_instance_id()) or zustand.erspaeht.has(key): continue
 			spaehen_lauerer_seen[s.get_instance_id()] = true
@@ -1437,7 +1454,7 @@ func spaehen_suche() -> Array:
 		for y in range(maxi(0, h.y - r), mini(karte.hoehe, h.y + r + 1)):
 			for x in range(maxi(0, h.x - r), mini(karte.breite, h.x + r + 1)):
 				var t := Vector2i(x, y)
-				if Vector2(t - h).length() > r or not _spaeh_sichtbar(t): continue
+				if Vector2(t - h).length() > r or not _spaeh_sichtbar(t) or not _spaeh_im_blick(t): continue
 				if not kraut_verborgen_da(t) or kraut_verborgen_entdeckt(t): continue
 				var key := spaeh_kraut_key(t)
 				zustand.erspaeht[key] = tag
@@ -1473,7 +1490,7 @@ func spaehen_takt(dt: float) -> Array:
 	_spaehen_kopf_takt(dt)
 	if not spaehen_ausgeloest:
 		spaehen_still_s += dt
-		if spaehen_still_s >= SPAEHEN_WARTE_S:
+		if spaehen_still_s >= _spaehen_warte_jetzt():
 			spaehen_ausgeloest = true
 			spaehen_wieder_s = 0.0
 			_spaehen_kopf_start()
