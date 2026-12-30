@@ -63,6 +63,10 @@ with tempfile.TemporaryDirectory() as d:
     pruefe("doppelte Kennung: die erste Zeile gilt, wie in lauf.py", kl.buchen(doppelt, [("session_x", "x", 9.0, {datetime.date(2026, 12, 20): 9.0})], {})[0],
            ["session_x\t9.00\tE Kampf\t2026-12-20=9.00", doppelt[1]])
 
+    neu = [("session_t", "E Figuren: B1 · Bogen", 2.0, {datetime.date(2026, 12, 20): 2.0})]
+    pruefe("neue Sitzung: Bereich aus dem Titel", kl.buchen([], neu, {})[0], ["session_t\t2.00\tE Figuren\t2026-12-20=2.00"])
+    pruefe("gebuchter Bereich gilt vor dem Titel", kl.buchen(["session_t\t1.00\tE Kampf\t2026-12-20=1.00"], neu, {})[0][0].split("\t")[2], "E Kampf")
+    pruefe("Titel ohne Bereich wird nicht gebucht", kl.buchen([], [("session_u", "B1 · Bogen", 2.0, {})], {})[0], [])
     tag = datetime.date
     pruefe("letzte Buchung", kl.letzte_buchung(eins, tag(2026, 12, 24)), "Letzte Buchung reicht bis 21.12., vor 3 Tagen")
     pruefe("letzte Buchung zu alt", kl.letzte_buchung(eins, tag(2026, 12, 30)), "WARNUNG, zu lange her: Letzte Buchung reicht bis 21.12., vor 9 Tagen")
