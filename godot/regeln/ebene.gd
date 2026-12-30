@@ -1141,7 +1141,9 @@ func wehr_am_platz(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 	return out
 
 
-func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionary:
+## [nur_reicht]: nur die Frage, ob beim Treffer eine gemessene Bewegung ankommt (_reicht_hier); dieselbe Rechnung, sie endet bei der
+## ersten, die ankommt, und lässt weg, was darauf keinen Einfluss hat (Ersatz „*“, daneben, Schwung). Gibt nur „reicht“
+func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool, nur_reicht := false) -> Dictionary:
 	var out := {}
 	var V: Dictionary = W().get("vorstoss", {})
 	if V.is_empty():
@@ -1208,7 +1210,7 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 	var fein := float(V["suche_m"])
 	var angriffe: Dictionary = (f.form.get("angriffe", {}) as Dictionary).duplicate()
 	# für jede Bewegung ohne Messung („*“): die Spitze der Regeln (Vorderkante + Reichweite) auf Höhe des Ziels
-	if not bester(f).is_empty():
+	if not nur_reicht and not bester(f).is_empty():
 		var hoch := 0.0
 		for c: Array in leib_t:
 			hoch += 0.5 * (c[0].z + c[1].z) / leib_t.size()
@@ -1259,6 +1261,8 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 		var sr: Dictionary = {} if not a.has("dreh") else _stoss_regel(f)
 		if not sr.is_empty():
 			a = stoss_bild(a, sr, leib_t, f.p, fb)
+			if nur_reicht:
+				a["nur_reicht"] = true     # _stoss_roh: kommt die Spitze nirgends an, endet die Rechnung sofort
 			stoesse[hn] = a
 		if nied and a.has("tief") and not biss and sr.is_empty():
 			var t_nied := float(a["tief"]["t"])
@@ -1281,7 +1285,7 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 		var R: Dictionary = V["biss" if biss else "hieb"]
 		var paar := []
 		var gewaehlt := []
-		for daneben: bool in [false, true]:
+		for daneben: bool in ([false] if nur_reicht else [false, true]):
 			var erg := []
 			var name := ""
 			for i: int in (0 if daneben and art_ab == "Ausweichen" else namen.size()):
@@ -1387,6 +1391,10 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 						if float(e6[1]) <= -float(R["tief"]) + fein + GLEICH and (e6.size() <= 4 or float(e6[4]) >= float(R["luft"]) - GLEICH):
 							tief_alt[hn] = [snappedf(maxf(float(e6[0]), 0.0), 0.01), float(angriffe[hn]["tief"]["t"]), Vector2.from_angle(fb).orthogonal() * sm]
 							break
+		if nur_reicht:
+			if not sauber_reicht.is_empty() or not alle_reicht.is_empty():
+				return {"reicht": [hn]}
+			continue
 		gewaehlt.append(art_ab)
 		out[hn] = paar
 		if am_platz and hn != "*" and float(_stoss(f, fb, a, biss, R, lagen[String(gewaehlt[0])][0], lagen[String(gewaehlt[0])][1], t, kt, tb, false, max_m, fein)[1]) > -float(R["tief"]) + fein + GLEICH:
@@ -1776,6 +1784,20 @@ func _stoss_roh(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, l
 	var best := 0.0
 	var best_l := INF
 	var da := false
+	# Rechenzeit (Stoß, nur die Frage „kommt er an“, _reicht_hier): kommt die Spitze auf dem ganzen Weg nie so nah, wie ein Treffer
+	# zählt (soll und ein Schritt, _vorstoss_in), ist die Antwort nein; die engste Stelle zu suchen, ändert daran nichts. Übersprungen
+	# wird wie darunter
+	if a.has("nur_reicht"):
+		var zaehlt := soll + fein + GLEICH
+		while w <= max_m + GLEICH:
+			var l0 := form_luecke(form_bei(sp_roh, ab + u * w, fb), leib_t)
+			if l0 <= zaehlt:
+				break
+			w += fein
+			for _j: int in maxi(0, int(floor((l0 - zaehlt) / fein - 0.01))):
+				w += fein
+		if w > max_m + GLEICH:
+			return [0.0, INF, INF, INF, -INF]
 	# Rechenzeit (438a Teil 2): die Spitze rückt je Schritt um fein vor, die Lücke ändert sich je Schritt höchstens um fein. Der
 	# erste Durchgang überspringt darum die Schritte, an denen sie soll noch nicht erreichen kann, und findet denselben ersten
 	# Schritt mit Lücke <= soll; erreicht er soll nie, rechnet der Durchgang darunter wie bisher jeden Schritt (kleinste Lücke)
@@ -3240,7 +3262,7 @@ func _reicht_hier(f: Figur, t: Figur) -> bool:
 		var nr: Variant = wehr_nr.get(t.id)
 		var eilte := eilt
 		eilt = false
-		var vs := _vorstoss_in(f, t, (t.p - f.p).angle(), false)
+		var vs := _vorstoss_in(f, t, (t.p - f.p).angle(), false, true)
 		eilt = eilte
 		if nr == null:
 			wehr_nr.erase(t.id)
