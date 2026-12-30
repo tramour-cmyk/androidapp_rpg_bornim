@@ -964,6 +964,7 @@ Gelesen in: `regeln/arena.gd`
 | `Wolf` | 2,25 | – | – |
 | `Grimmzahn` | 1,42 | – | – |
 | `Riesenspinne` | 2,4 | – | – |
+| `Große Spinne` | 2,7 | – | – |
 | `Goblin-Späher` | 5,14 | – | – |
 | `Goblin` | 5,19 | – | `regeln/arena.gd` |
 | `Kobold` | 5,31 | – | `regeln/arena.gd` |

@@ -20,7 +20,7 @@ func _lauf() -> void:
 	for m in tab.monsters:
 		pruefe("Werte für %s" % m.id, Brs.monster(m.id).is_empty(), false)
 	var ken: Array = (Brs.lade().get("kennungen", {}) as Dictionary).keys().filter(func(k): return not String(k).begins_with("_"))
-	pruefe("18 Kennungen (870.3)", ken.size(), 18)
+	pruefe("19 Kennungen (870.3)", ken.size(), 19)
 	for id in ken:
 		pruefe("Kennung %s mit Name und Gruppe" % id, Brs.name(id) != "" and Brs.name(id, 1) != "" and String(Brs.kennung(id).get("gruppe", "")) != "", true)
 	pruefe("Stirge heißt Riesenegel, Ockergallerte Säureschnecke ([870.15.namen.monster])", [Brs.name("stirge"), Brs.name("ochre_jelly", 1)], ["Riesenegel", "Acid Slug"])
