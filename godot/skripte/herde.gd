@@ -468,7 +468,7 @@ func _zuegle(s: Streuner, dt: float) -> void:
 	if s.gang == null: return
 	# er hält schon so lange, und keiner kommt weg: er geht ein Stück zurück und dann woanders hin; steht hinter ihm der Held oder ein
 	# anderer, wartet er weiter
-	if s.stoss_ms >= int(w["warte_auf_ms"]) and frei(s.gang.dahinter(jetzt), s):
+	if s.stoss_ms >= int(w["warte_auf_ms"]) and s.gang.kacheln.size() >= 2 and frei(s.gang.dahinter(jetzt), s):
 		s.stoss_ms = 0
 		s.geh_zurueck(jetzt, _ms_kachel(s.gang.kacheln, 420) / float(w["zurueck_tempo"]))
 		s.verweilen_bis = s.gang.ende_ms() + Gang.verweile_ms(zufall)
@@ -616,13 +616,17 @@ func gaeste_neu() -> void:
 				add_child(b)
 			if not _spaeter_bauen(): _baue_alle()
 
-func _gast_lage() -> void:
+func _gast_lage(dt: float) -> void:
 	for g in gaeste:
 		var l: Leute = _gast_von[g]
 		g.position = l.position
-		if absf(angle_difference(g.gedreht, l.rotation.y)) > 0.002: g.dreht_bis = jetzt + int(Begleiter.werte()["wache_ruhe_ms"])
+		if absf(angle_difference(g.gedreht, l.rotation.y)) > float(Begleiter.werte()["wache_dreht_ab"]): g.dreht_bis = jetzt + int(Begleiter.werte()["wache_ruhe_ms"])
 		g.gedreht = l.rotation.y
 		g.blick = Gang.RICHTUNGEN[Gang.richtung_nr(g.gedreht)]
+		# leute.gd dreht ihn erst nach der Herde: Seine Leibwache weicht der Lage, die er in diesem Bild noch einnimmt (stehen). Sonst war
+		# sie ein Bild zu spät, seine Nase schwenkt dabei 0,15 m (30.12., bis 0,03 m in ihm)
+		var hin: Vector3 = spiel.held.position - l.position
+		g.gleich_yaw = Leute.drehe(g.gedreht, atan2(hin.x, hin.z) if l.zugewandt_bis == 0 and l.held_abstand() <= Leute.MONSTER_SIEHT else l.blick, Streuner.DREH * dt)
 		if l.held_abstand() <= Leute.MONSTER_SIEHT: g.alarm_bis = jetzt + int(Begleiter.werte()["wach_takt_ms"])     # sie sehen mit ihm zum Helden
 
 func _exit_tree() -> void:
@@ -686,7 +690,7 @@ func _leiber_neu(hp: Vector3) -> void:
 		var k := Begleiter.leib(s.art)
 		var o := _leib(s)
 		o.breit = float(k["breit"])
-		o.setze(Vector2(s.position.x, s.position.z), s.gedreht, float(k["vorn"]), float(k["hinten"]))
+		o.setze(Vector2(s.position.x, s.position.z), s.gleich_yaw if _gast_von.has(s) else s.gedreht, float(k["vorn"]), float(k["hinten"]))
 		for b in s.gefolge:
 			if b.wach: _leib_neu(b)
 	# Held und Leute stehen für die Vorausschau; dem Helden geht ein Begleiter nie von selbst nahe (kein Kampf durch ihn), er weicht
@@ -824,7 +828,7 @@ func _gefolge(dt: float, hp: Vector3) -> Streuner:
 		_leiber.clear()     # das letzte Rudel ist fort, seine Leiber gibt es nicht mehr (_zuegle)
 		return null
 	var w := Begleiter.werte()
-	_gast_lage()
+	_gast_lage(dt)
 	for s in rudel:
 		var p := Vector2(s.position.x, s.position.z)
 		if s.spur.is_empty() or s.spur[-1].distance_to(p) >= float(w["spur_schritt"]):

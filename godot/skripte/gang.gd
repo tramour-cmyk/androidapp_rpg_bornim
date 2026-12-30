@@ -242,7 +242,8 @@ static func auf_mitte(hier: Vector2, nach: Vector2i, ab_ms: int, ms_kachel: floa
 	g.start_ms = ab_ms
 	g.ms_je_kachel = maxf(1.0, ms_kachel)
 	g._stueck(hier, (hier + Vector2(nach)) * 0.5, Vector2(nach))
-	g._zeiten(ANLAUF_MS * 0.4, BREMS_MS * 0.4)
+	var weich := float(Begleiter.werte()["abbruch_weich"])
+	g._zeiten(ANLAUF_MS * weich, BREMS_MS * weich)
 	return g
 
 

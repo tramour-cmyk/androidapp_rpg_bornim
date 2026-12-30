@@ -68,6 +68,8 @@ var genug := Vector2.INF          # dieser Platz war nicht zu erreichen
 var genug_bis := 0                # danach versucht er es noch einmal
 var fern_ab := 0                  # seit wann er weit von seinem Platz ist
 var sicht_bis := 0                # so lange bleibt er nach dem letzten Blick auf ihn zu sehen
+var raus_vor := false             # Leibwache, zwischen Grimmzahn und Wand: nach vorn oder nach hinten heraus, bis raus_bis
+var raus_bis := 0
 var wache_steht := false          # Leibwache eines Monsters der Geschichte: steht neben ihm, weicht auch dem Helden
 
 ## Ein Körper, dem ein Begleiter ausweicht: Kapsel von a nach b; „spaeter“: Enden je „voraus_ms“, herde.gd rechnet sie bei Bedarf
@@ -371,6 +373,7 @@ func _schiebe_weg(dt: float, ohne: Node3D) -> bool:
 	var l := INF
 	var n := Vector2.ZERO
 	var d := achse(gedreht)
+	var bei := 0.0      # wo an seinem Leib (m vor der Mitte) der andere ihm am nächsten ist
 	for o in nah:
 		if not o.schiebt and not wache_steht or o.wer == ohne: continue
 		var q := Geometry2D.get_closest_points_between_segments(ort - d * hinten, ort + d * vorn, o.a, o.b)
@@ -378,12 +381,34 @@ func _schiebe_weg(dt: float, ohne: Node3D) -> bool:
 		if a < l:
 			l = a
 			n = (q[0] - q[1]) if q[0].distance_to(q[1]) > 0.01 else (ort - o.mitte)
+			bei = (q[0] - ort).dot(d)
 	if l >= noetig or n == Vector2.ZERO: return false
 	n = n.normalized()
 	denk_ms = 0
 	var s := minf(float(werte()["wache_weichen" if wache_steht else "weichen"]) * dt, noetig - l + float(werte()["toleranz"]))
 	var wo := wand(ort, gedreht)
 	var lo := luft(ort, gedreht, 0, ohne)
+	# zwischen Grimmzahn und der Wand: gleich längs des eigenen Leibs heraus, zum näheren Ende hin, sonst schwenkt der durch ihn hindurch
+	if wache_steht and ohne != null and wand(ort + n * s, gedreht) < minf(0.0, wo):
+		tempo = 0.0
+		if herde.jetzt >= raus_bis: raus_vor = vorn - bei >= bei + hinten
+		raus_bis = herde.jetzt + int(werte()["eng_ms"])      # bei der Richtung bleibt er, sonst rückt er davor nur hin und her
+		var e := d if raus_vor else -d
+		var schritt := float(werte()["wache_weichen"]) * dt
+		var dreh := float(werte()["drehen_jagd"]) * dt
+		var best := -INF
+		var bp := ort
+		var by := gedreht
+		for a: float in werte()["wache_raus"]:
+			for y: float in [0.0, dreh, -dreh]:
+				var p := ort + e.rotated(a) * schritt
+				if wand(p, gedreht + y) < minf(0.0, wo): continue
+				var lp := luft(p, gedreht + y, 0, ohne)
+				if lp > best and lp >= minf(lo, 0.0): best = lp; bp = p; by = gedreht + y      # nie selbst in ihn hinein
+		if best > -INF:
+			ort = bp
+			gedreht = by
+			return true
 	for a: float in werte()["winkel_schieben"]:
 		var p := ort + n.rotated(a) * s
 		var wn := wand(p, gedreht)
@@ -473,7 +498,7 @@ func _entscheide(jetzt: int) -> void:
 		if not unterwegs: soll = 0.0
 		return
 	if not unterwegs:
-		if d.length() < float(w["los_ab"]) or fuehrt < float(w["tempo_min"]) and jetzt < genug_bis and genug.distance_to(platz) < float(w["los_ab"]) and d.length() < float(w["weit_ab"]):
+		if d.length() < float(w["los_ab"]) or fuehrt < float(w["tempo_min"]) and jetzt < genug_bis and genug.distance_to(platz) < float(w["los_ab"]) and (wache_steht or d.length() < float(w["weit_ab"])):
 			los_ms = 0
 			return
 		if los_ms == 0:      # jeder geht in seinem eigenen Augenblick los; in der Jagd gleich
@@ -493,9 +518,9 @@ func _entscheide(jetzt: int) -> void:
 	if fort_ort.distance_to(ort) > float(w["fort_ab"]):
 		fort_ms = jetzt
 		fort_ort = ort
-	elif fuehrt < float(w["tempo_min"]) and jetzt - fort_ms > int(w["aufgeben_ms"]) * (1.0 if d.length() < float(w["weit_ab"]) else float(w["aufgeben_weit"])):
+	elif fuehrt < float(w["tempo_min"]) and jetzt - fort_ms > int(w["aufgeben_ms"]) * (1.0 if wache_steht or d.length() < float(w["weit_ab"]) else float(w["aufgeben_weit"])):
 		genug = platz
-		genug_bis = jetzt + (0 if wache_steht else int(w["genug_ms"]))
+		genug_bis = jetzt + (0 if _wache_nah() else int(w["genug_ms"]))
 		_steh(jetzt)
 		return
 	var raus := jetzt >= kurs_bis or anfuehrer.flieht or luft(ort, gedreht) < float(w["luft"])     # sonst trippelt er vor einem Wartenden hin und her
@@ -526,9 +551,9 @@ func _entscheide(jetzt: int) -> void:
 
 ## Ruhe (Chef 29.12.: „ab gewissen Stellen ist dann so ein wildes Gedrehe“): Die Entscheidung fällt alle „entscheid_ms“ neu und kippte
 ## zwischen zwei fast gleich guten Richtungen. Wer eben deutlich umgeschwenkt ist, bleibt bis „kurs_ms“ dabei: Will er vorher wieder
-## zurück, wartet er so lange im Stand. Die Leibwache nicht: Ihr Anführer dreht sich jederzeit nach dem Helden, sie muss gleich fort. Rückt ihm jemand auf den Leib, schiebt ihn _schiebe trotzdem weg
+## zurück, wartet er so lange im Stand. Die Leibwache nicht, solange ihr Anführer sie beim Drehen treffen kann (_wache_nah): Er dreht sich jederzeit nach dem Helden, sie muss gleich fort. Rückt ihm jemand auf den Leib, schiebt ihn _schiebe trotzdem weg
 func _halte_kurs(jetzt: int) -> void:
-	if jagt or wache_steht or not unterwegs or soll <= 0.0 or richtung == Vector2.ZERO: return
+	if jagt or _wache_nah() or not unterwegs or soll <= 0.0 or richtung == Vector2.ZERO: return
 	if absf(kurs.angle_to(richtung)) > float(werte()["kurs_ab"]):
 		if jetzt < kurs_bis and (hof == Vector2.INF or anfuehrer.gang == null) and not weicht and not anfuehrer.flieht:     # wer einem Gehenden Platz macht oder flieht, wartet nicht
 			soll = 0.0
@@ -536,6 +561,12 @@ func _halte_kurs(jetzt: int) -> void:
 			return
 		kurs_bis = jetzt + int(werte()["kurs_ms" if platz.distance_to(ort) < float(werte()["weit_ab"]) else "kurs_weit_ms"])
 	kurs = richtung
+
+## Leibwache, die Grimmzahn im Drehen treffen könnte; weiter weg (der Held drängte sie ab) sucht sie ihren Weg so ruhig wie jeder andere
+func _wache_nah() -> bool:
+	if not wache_steht: return false
+	var k := leib(anfuehrer.art)
+	return ort.distance_to(Vector2(anfuehrer.position.x, anfuehrer.position.z)) < float(k["vorn"]) + float(k["breit"]) + vorn + breit + float(werte()["luft"])
 
 func _probe(e: Vector2, yaw: float) -> Vector2:
 	var a := achse(yaw)
@@ -554,7 +585,7 @@ func _steuere(r: Vector2, v: float, bis := INF) -> bool:
 	var treu := float(w["kurs_treu"]) if herde.jetzt < kurs_bis else 0.0
 	var lo: Array[float] = []
 	for k in zeiten.size(): lo.append(luft(ort, gedreht, k + 1))
-	var umweg := INF if jagt or wache_steht else float(w["umweg_hof" if hof != Vector2.INF else "umweg"])     # vom Ziel weg führt kein Umweg: dann wartet er
+	var umweg := INF if jagt or _wache_nah() else float(w["umweg_hof" if hof != Vector2.INF else "umweg"])     # vom Ziel weg führt kein Umweg: dann wartet er
 	for a: float in w["winkel"]:
 		if absf(a) > umweg: continue
 		var kosten := absf(a) + (float(w["seite_treu"]) if seite_vor * a < 0.0 else 0.0)
@@ -679,6 +710,15 @@ func _wegpunkt(p: Vector2, jetzt: int) -> Vector2:
 	var e := karte.kachel_pos(kachel)
 	return Vector2(e.x, e.z)
 
+## kann er sich auf der Stelle um etwa w (rad, auf die nächste der acht Richtungen) drehen, ohne irgendwo anzustoßen
+func _wendet_frei(w: float) -> bool:
+	var r := Gang.RICHTUNGEN[Gang.richtung_nr(gedreht + w)]
+	var ganz := angle_difference(gedreht, atan2(float(r.x), float(r.y)))      # genau wie geh: bei einer halben Wende sonst andersherum
+	var n := ceili(absf(ganz) / float(werte()["wache_dreh_probe"]))
+	for i in range(1, n + 1):
+		if not _darf(ort, gedreht + ganz * i / n): return false
+	return true
+
 func _ruhe(jetzt: int) -> void:
 	if kopf_bis > 0 and (jetzt >= kopf_bis or jagt or anfuehrer.alarm_bis > jetzt):
 		_kopf(0.0)
@@ -687,7 +727,9 @@ func _ruhe(jetzt: int) -> void:
 		sitzt = false
 		var h: Vector3 = herde.spiel.held.position - position
 		var hin := angle_difference(gedreht, atan2(h.x, h.z))
-		if wache_steht and not jagt and absf(hin) < deg_to_rad(float(werte()["wache_blick"])):      # geht er um sie herum, folgt ihm erst der Kopf, dann der Leib
+		# geht er um sie herum, folgt ihm erst der Kopf, dann der Leib; steht dem eine Wand im Weg, bleibt es beim Kopf, sonst zittert der
+		# Leib davor hin und her (30.12.: bis 11,9 von 43 s)
+		if wache_steht and not jagt and (absf(hin) < deg_to_rad(float(werte()["wache_blick"])) or not _wendet_frei(hin)):
 			_kopf(hin)
 			kopf_bis = jetzt + 2 * int(werte()["ruhe_takt_ms"])
 			return
