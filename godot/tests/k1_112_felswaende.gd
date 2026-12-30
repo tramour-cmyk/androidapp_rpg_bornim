@@ -19,10 +19,39 @@ func _pruef(was: String, gut: bool, info := "") -> void:
 		fehler += 1
 
 
+func _warte_blende(rl: Raumlicht, max_s := 1.5) -> void:
+	var t0 := Time.get_ticks_msec()
+	var rahmen := 0
+	var kam := root.get_camera_3d()
+	while Time.get_ticks_msec() - t0 < int(max_s * 1000.0):
+		await process_frame
+		rahmen += 1
+		if rahmen < 3 or kam == null:
+			continue
+		var blick := -kam.global_basis.z
+		blick.y = 0.0
+		blick = blick.normalized()
+		var aktiv := false
+		for i in rl._wand_blend.size():
+			var w: Array = rl.waende[i]
+			var soll_hoch: bool = (w[3] as Vector3).dot(blick) < 0.3 and not (i < rl._verdeckt.size() and rl._verdeckt[i])
+			var ziel := 0.0 if soll_hoch else 1.0
+			if not is_equal_approx(rl._wand_blend[i], ziel):
+				aktiv = true
+				break
+		if not aktiv:
+			return
+
+
 func _alles() -> void:
 	if not FileAccess.file_exists("res://daten/cave-info.json") or not FileAccess.file_exists("res://daten/cave.bin"):
-		print("K1_112 ohne Daten (cave.bin/cave-info.json fehlt), 0 Fehler")
-		quit(0)
+		if OS.get_environment("KERNTEST") == "1":
+			print("K1_112 ohne Daten (cave.bin/cave-info.json fehlt), 0 Fehler")
+			quit(0)
+		else:
+			print("FEHLER K1_112 ohne Daten (cave.bin/cave-info.json fehlt); ueberspringen darf nur der Kerntest (KERNTEST=1)")
+			print("K1_112 FEHLER, 1 Fehler")
+			quit(1)
 		return
 
 	Testmodus.alles_sichtbar = false
@@ -58,6 +87,26 @@ func _alles() -> void:
 	_pruef("Lampen vorhanden", lampen_start > 0, "%d" % lampen_start)
 	_pruef("Schattenwerfer (schattenfels) vorhanden", schatten_start > 0, "%d" % schatten_start)
 
+	# 0. Vorbau beim Laden: alle TriangleMeshes sofort vorhanden (nicht erst beim ersten Treffer im Lauf)
+	var vorgebaut := 0
+	var mit_netz := 0
+	for i in rl.waende.size():
+		var mi := rl.waende[i][0] as MeshInstance3D
+		if mi != null and mi.mesh != null:
+			mit_netz += 1
+			if i < rl._wand_netze.size() and rl._wand_netze[i] != null and rl._wand_netze[i][2] is TriangleMesh:
+				vorgebaut += 1
+	_pruef("TriangleMeshes beim Laden vorgebaut", mit_netz > 0 and vorgebaut == mit_netz, "%d/%d" % [vorgebaut, mit_netz])
+
+	# 0b. Weicher Blenden-Shader (wand_weg) auf allen hohen Hoehlenwaenden vorhanden
+	var mit_blende := 0
+	for i in rl._wand_mats.size():
+		for m: ShaderMaterial in rl._wand_mats[i]:
+			if m.shader != null and m.shader.code.contains("wand_weg"):
+				mit_blende += 1
+				break
+	_pruef("Weiches Blenden (wand_weg) auf Hoehlenwaenden aktiv", mit_blende == mit_netz, "%d/%d" % [mit_blende, mit_netz])
+
 	kam.nah = false
 	kam.zoom = Kamera.FERN
 	kam.gieren_ziel = Kamera.NORD
@@ -83,8 +132,8 @@ func _alles() -> void:
 		if spiel.nebel != null:
 			spiel.nebel.neu = true
 		kam.springe()
-		for _f in 4:
-			await process_frame
+		await _warte_blende(rl, 1.5)
+		await process_frame
 
 		var hp: Vector3 = spiel.held.global_position
 		var zur := kam.global_basis.z.normalized()
@@ -146,24 +195,76 @@ func _alles() -> void:
 			var px := neb.bild.get_pixel(fern_k.x * Nebel.SUB + 1, fern_k.y * Nebel.SUB + 1).r
 			_pruef("%s: nie gesehene Kachel (%d,%d) bleibt schwarz" % [nm, fern_k.x, fern_k.y], stufe == 0 and px >= 0.99, "stufe=%d px=%.3f" % [stufe, px])
 
-	# 4. Weggehen vom Teich stellt die Trennwand wieder auf hoch
+	# 4. Weggehen vom Teich stellt die Trennwand weich (mit Haltezeit) wieder auf hoch
 	spiel.held.setze(Vector2i(7, 15), "LEFT")
 	kam.springe()
-	for _f in 4:
-		await process_frame
+	await _warte_blende(rl, 1.5)
 	var w0 := g.find_child("Gruppe_Wand_N_hoch_0", true, false) as Node3D
 	var w43 := g.find_child("Gruppe_Wand_W_hoch_43", true, false) as Node3D
 	_pruef("Teich (7,15): Trennwaende 0 & 43 abgesenkt", w0 != null and not w0.visible and w43 != null and not w43.visible)
 	spiel.held.setze(Vector2i(3, 8), "UP")
 	kam.springe()
-	for _f in 4:
+	# Direkt nach dem Verlassen pruefen: Haltezeit + weiche Blende verhindern sofortiges Hart-Umschalten
+	await process_frame
+	await process_frame
+	_pruef("Nach Weggehen (3,8) direkt: Trennwaende 0 & 43 bleiben waehrend Haltezeit/Blende noch unten", w0 != null and not w0.visible and w43 != null and not w43.visible)
+	await _warte_blende(rl, 1.5)
+	_pruef("Nach Weggehen (3,8) abgeklungen: Trennwaende 0 & 43 wieder hoch", w0 != null and w0.visible and w43 != null and w43.visible)
+
+	# 4b. Weicher Uebergang beim Wieder-Absenken (0 < wand_weg < 1 sichtbar, _tief darunter aktiv)
+	var i43 := -1
+	for i in rl.waende.size():
+		if rl.waende[i][0] == w43: i43 = i
+	spiel.held.setze(Vector2i(7, 15), "LEFT")
+	kam.springe()
+	var sah_mitte := false
+	for _f in 40:
 		await process_frame
-	_pruef("Nach Weggehen (3,8): Trennwaende 0 & 43 wieder hoch", w0 != null and w0.visible and w43 != null and w43.visible)
+		if i43 >= 0 and rl._wand_blend[i43] > 0.05 and rl._wand_blend[i43] < 0.95:
+			sah_mitte = w43.visible and (rl.waende[i43][1] as Node3D).visible
+			break
+	_pruef("Weiches Blenden zwischen 0 und 1 aktiv (hoch & tief zugleich)", sah_mitte, "blend=%.2f" % (rl._wand_blend[i43] if i43 >= 0 else -1.0))
+	await _warte_blende(rl, 1.5)
+
+	# 4c. Wandlicht bleibt AN, auch wenn die zugehoerige Wand weicht (Kamera gedreht + angezuendete Wandfackel)
+	var gang_fackeln := Wandfackeln.an(g.karte).filter(func(fd: Dictionary) -> bool: return String(fd["id"]) == "gang")
+	var erwartete_lampen := lampen_start
+	if not gang_fackeln.is_empty():
+		var gf: Dictionary = gang_fackeln[0]
+		if Wandfackeln.halter(g, gf) != null and not Wandfackeln.brennt(g.karte, gf):
+			Wandfackeln.entfache(g, gf, false)
+			erwartete_lampen += 1
+	var an_wand_lichter: Array = []
+	for wn: String in rl.an_wand.keys():
+		for t in rl.an_wand[wn]:
+			if t is Light3D:
+				an_wand_lichter.append([wn, t as Light3D])
+	_pruef("Wandlichter in an_wand vorhanden", an_wand_lichter.size() >= 2, "%d" % an_wand_lichter.size())
+	var aus_bei_weg := []
+	var gewichen := 0
+	for dreh in [45.0, 225.0]:
+		kam.gieren_ziel = dreh
+		kam.gieren = dreh
+		kam.springe()
+		await _warte_blende(rl, 1.5)
+		for paar: Array in an_wand_lichter:
+			var wn: String = paar[0]
+			var li: Light3D = paar[1]
+			var wnode := g.find_child(wn, true, false) as Node3D
+			if wnode != null and not wnode.visible:
+				gewichen += 1
+				if not li.visible:
+					aus_bei_weg.append(wn)
+	_pruef("Mindestens eine Wand mit Licht beim Drehen gewichen", gewichen > 0, "%d" % gewichen)
+	_pruef("Alle Wandlichter bleiben AN, wenn ihre Wand weicht", aus_bei_weg.is_empty(), str(aus_bei_weg))
+	kam.gieren_ziel = Kamera.NORD
+	kam.gieren = Kamera.NORD
+	kam.springe()
 
 	# 5. Zahl der Lampen und Schattenwerfer unveraendert
 	var lampen_ende: int = rl.find_children("*", "Light3D", true, false).size()
 	var schatten_ende: int = g.find_children("*_Schatten", "MeshInstance3D", true, false).size()
-	_pruef("Zahl der Lampen unveraendert", lampen_ende == lampen_start, "%d -> %d" % [lampen_start, lampen_ende])
+	_pruef("Zahl der Lampen unveraendert", lampen_ende == erwartete_lampen, "%d -> %d" % [erwartete_lampen, lampen_ende])
 	_pruef("Schattenwerfer unveraendert", schatten_ende == schatten_start, "%d -> %d" % [schatten_start, schatten_ende])
 
 	print("K1_112 %s, %d Fehler" % ["gut" if fehler == 0 else "FEHLER", fehler])
