@@ -498,13 +498,13 @@
    "platz": "oberkoerper",
    "stufe": 1,
    "preis": 50,
-   "netz": "Kettenhemd (Wachsoldat)",
+   "netz": "Neutrales Kettenhemd (Schrank KETTE, K1-029)",
    "teil": [
     "KETTE"
    ],
    "material": "Kette",
    "zeichen": "Farbe",
-   "modell": "unser Netz auf dem Kaufkörper (held3.py, kauf_kleid.py; 376.1)",
+   "modell": "Eigenbau auf dem Kaufkörper (tools/blender348/v3/ruestungen_k1_029/, K1-029)",
    "bezug": [
     {
      "weg": "laden",
@@ -536,13 +536,13 @@
    "platz": "oberkoerper",
    "stufe": 2,
    "preis": 50,
-   "netz": "Kettenhemd (Wachsoldat)",
+   "netz": "Schuppenpanzer (Schrank SCHUPPE, K1-029)",
    "teil": [
-    "KETTE"
+    "SCHUPPE"
    ],
    "material": "Schuppe",
    "zeichen": "Farbe",
-   "modell": "unser Netz auf dem Kaufkörper (held3.py, kauf_kleid.py; 376.1)",
+   "modell": "Eigenbau auf dem Kaufkörper (tools/blender348/v3/ruestungen_k1_029/, K1-029)",
    "bezug": [
     {
      "weg": "laden",
@@ -651,13 +651,13 @@
    "platz": "oberkoerper",
    "stufe": 2,
    "preis": 75,
-   "netz": "Kettenhemd (Wachsoldat)",
+   "netz": "Schwerer Kettenpanzer (Schrank KETTE_SCHWER, K1-029)",
    "teil": [
-    "KETTE"
+    "KETTE_SCHWER"
    ],
    "material": "Kette",
    "zeichen": "Wappenrock",
-   "modell": "unser Netz auf dem Kaufkörper (held3.py, kauf_kleid.py; 376.1)",
+   "modell": "Eigenbau auf dem Kaufkörper (tools/blender348/v3/ruestungen_k1_029/, K1-029)",
    "bezug": [
     {
      "weg": "laden",
@@ -1150,13 +1150,13 @@
    "platz": "beine",
    "stufe": 2,
    "preis": 20,
-   "netz": "Hose mit Stiefel (Ranger Legs, Feet_Boots)",
+   "netz": "Kettenbeinlinge (Ranger Legs/Feet_Boots mit Eigenbau-Kettengeflecht, K1-029)",
    "teil": [
-    "RANGER_LEGS_F2"
+    "KETTENBEINLINGE"
    ],
    "material": "Kette",
    "zeichen": "Farbe",
-   "modell": "Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren); Eigenbau, falls Kette dort nicht trägt (455.1)",
+   "modell": "Quaternius Modular Character Outfits – Fantasy (gekauft, CC0) mit Eigenbau-Textur (K1-029)",
    "bezug": [
     {
      "weg": "laden",
