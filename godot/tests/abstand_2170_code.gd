@@ -80,7 +80,7 @@ func _zeilen() -> Array:
 				var bis := "nah_bis – mittel_bis –"
 				if r >= 0.0:
 					var vv := float(kf["vorn"]) + float(kt["vorn"])
-					bis = "nah_bis %.2f mittel_bis %.2f" % [r + vv, r + weg * s + vv]
+					bis = "nah_bis %.3f mittel_bis %.3f" % [r + vv, r + weg * s + vv]
 				var wo := ""
 				for i in range(1, RASTER_N + 1):
 					var l: float = A.luecke_kapsel(Vector2.ZERO, kf, Vector2(0.25 * i, 0.0), kt)
