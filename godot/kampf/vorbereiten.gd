@@ -44,7 +44,7 @@ func planen() -> void:
 	if gruppe.is_empty() or feinde.is_empty():
 		return
 	for f: Object in feinde:
-		if not plan.has("NETZ") and String(f.monster.get("id", "")) == Mars.SPIDER:
+		if not plan.has("NETZ") and Mars.hat_merkmal(f.monster, "netz"):
 			plan.append("NETZ")
 			_shader([NetzFx.SH_GEWEBE, NetzFx.SH_FADEN, NetzFx.SH_STAUB])
 			var spinne: Node3D = k.figures[f.id]

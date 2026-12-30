@@ -34,6 +34,9 @@ PAAR held:FIGHTER:longsword -> Grimmzahn | gebunden | R 0.80 weg 0 | nah_bis 3.9
 PAAR held:FIGHTER:longsword -> Riesenspinne | aus | R 0.80 weg 6 | nah_bis 2.38 mittel_bis 6.58 | nnnnnnnnnmmmmmmmmmmmmmmmmmffffffffffffff
 PAAR held:FIGHTER:longsword -> Riesenspinne | an | R 0.80 weg 9 | nah_bis 2.38 mittel_bis 8.68 | nnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmffffff
 PAAR held:FIGHTER:longsword -> Riesenspinne | gebunden | R 0.80 weg 0 | nah_bis 2.38 mittel_bis 2.38 | nnnnnnnnnfffffffffffffffffffffffffffffff
+PAAR held:FIGHTER:longsword -> Große Spinne | aus | R 0.80 weg 6 | nah_bis 2.70 mittel_bis 6.89 | nnnnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffff
+PAAR held:FIGHTER:longsword -> Große Spinne | an | R 0.80 weg 9 | nah_bis 2.70 mittel_bis 8.99 | nnnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmfffff
+PAAR held:FIGHTER:longsword -> Große Spinne | gebunden | R 0.80 weg 0 | nah_bis 2.70 mittel_bis 2.70 | nnnnnnnnnnffffffffffffffffffffffffffffff
 PAAR held:FIGHTER:longsword -> Goblin | aus | R 0.80 weg 6 | nah_bis 1.97 mittel_bis 6.17 | nnnnnnnmmmmmmmmmmmmmmmmmffffffffffffffff
 PAAR held:FIGHTER:longsword -> Goblin | an | R 0.80 weg 9 | nah_bis 1.97 mittel_bis 8.27 | nnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmmfffffff
 PAAR held:FIGHTER:longsword -> Goblin | gebunden | R 0.80 weg 0 | nah_bis 1.97 mittel_bis 1.97 | nnnnnnnfffffffffffffffffffffffffffffffff
@@ -136,6 +139,9 @@ PAAR soeldner:CLERIC:quarterstaff -> Grimmzahn | gebunden | R 0.77 weg 0 | nah_b
 PAAR soeldner:CLERIC:quarterstaff -> Riesenspinne | aus | R 0.77 weg 6 | nah_bis 2.07 mittel_bis 6.27 | nnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffffff
 PAAR soeldner:CLERIC:quarterstaff -> Riesenspinne | an | R 0.77 weg 9 | nah_bis 2.07 mittel_bis 8.37 | nnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmfffffff
 PAAR soeldner:CLERIC:quarterstaff -> Riesenspinne | gebunden | R 0.77 weg 0 | nah_bis 2.07 mittel_bis 2.07 | nnnnnnnnffffffffffffffffffffffffffffffff
+PAAR soeldner:CLERIC:quarterstaff -> Große Spinne | aus | R 0.77 weg 6 | nah_bis 2.39 mittel_bis 6.58 | nnnnnnnnnmmmmmmmmmmmmmmmmmffffffffffffff
+PAAR soeldner:CLERIC:quarterstaff -> Große Spinne | an | R 0.77 weg 9 | nah_bis 2.39 mittel_bis 8.69 | nnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmffffff
+PAAR soeldner:CLERIC:quarterstaff -> Große Spinne | gebunden | R 0.77 weg 0 | nah_bis 2.39 mittel_bis 2.39 | nnnnnnnnnfffffffffffffffffffffffffffffff
 PAAR soeldner:CLERIC:quarterstaff -> Goblin | aus | R 0.77 weg 6 | nah_bis 1.66 mittel_bis 5.86 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
 PAAR soeldner:CLERIC:quarterstaff -> Goblin | an | R 0.77 weg 9 | nah_bis 1.66 mittel_bis 7.96 | nnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmfffffffff
 PAAR soeldner:CLERIC:quarterstaff -> Goblin | gebunden | R 0.77 weg 0 | nah_bis 1.66 mittel_bis 1.66 | nnnnnnffffffffffffffffffffffffffffffffff
@@ -238,6 +244,9 @@ PAAR Riesenratte -> Grimmzahn | gebunden | R 0.00 weg 0 | nah_bis 3.48 mittel_bi
 PAAR Riesenratte -> Riesenspinne | aus | R 0.00 weg 9 | nah_bis 1.93 mittel_bis 8.23 | nnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmffffffff
 PAAR Riesenratte -> Riesenspinne | an | R 0.00 weg 9 | nah_bis 1.93 mittel_bis 8.23 | nnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmffffffff
 PAAR Riesenratte -> Riesenspinne | gebunden | R 0.00 weg 0 | nah_bis 1.93 mittel_bis 1.93 | nnnnnnnfffffffffffffffffffffffffffffffff
+PAAR Riesenratte -> Große Spinne | aus | R 0.00 weg 9 | nah_bis 2.25 mittel_bis 8.54 | nnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmmffffff
+PAAR Riesenratte -> Große Spinne | an | R 0.00 weg 9 | nah_bis 2.25 mittel_bis 8.54 | nnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmmffffff
+PAAR Riesenratte -> Große Spinne | gebunden | R 0.00 weg 0 | nah_bis 2.25 mittel_bis 2.25 | nnnnnnnnffffffffffffffffffffffffffffffff
 PAAR Riesenratte -> Goblin | aus | R 0.00 weg 9 | nah_bis 1.52 mittel_bis 7.82 | nnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmfffffffff
 PAAR Riesenratte -> Goblin | an | R 0.00 weg 9 | nah_bis 1.52 mittel_bis 7.82 | nnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmfffffffff
 PAAR Riesenratte -> Goblin | gebunden | R 0.00 weg 0 | nah_bis 1.52 mittel_bis 1.52 | nnnnnnffffffffffffffffffffffffffffffffff
@@ -340,6 +349,9 @@ PAAR held:WIZARD:quarterstaff -> Grimmzahn | gebunden | R 0.69 weg 0 | nah_bis 3
 PAAR held:WIZARD:quarterstaff -> Riesenspinne | aus | R 0.69 weg 6 | nah_bis 2.08 mittel_bis 6.28 | nnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffffff
 PAAR held:WIZARD:quarterstaff -> Riesenspinne | an | R 0.69 weg 9 | nah_bis 2.08 mittel_bis 8.38 | nnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmfffffff
 PAAR held:WIZARD:quarterstaff -> Riesenspinne | gebunden | R 0.69 weg 0 | nah_bis 2.08 mittel_bis 2.08 | nnnnnnnnffffffffffffffffffffffffffffffff
+PAAR held:WIZARD:quarterstaff -> Große Spinne | aus | R 0.69 weg 6 | nah_bis 2.40 mittel_bis 6.59 | nnnnnnnnnmmmmmmmmmmmmmmmmmffffffffffffff
+PAAR held:WIZARD:quarterstaff -> Große Spinne | an | R 0.69 weg 9 | nah_bis 2.40 mittel_bis 8.70 | nnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmffffff
+PAAR held:WIZARD:quarterstaff -> Große Spinne | gebunden | R 0.69 weg 0 | nah_bis 2.40 mittel_bis 2.40 | nnnnnnnnnfffffffffffffffffffffffffffffff
 PAAR held:WIZARD:quarterstaff -> Goblin | aus | R 0.69 weg 6 | nah_bis 1.67 mittel_bis 5.87 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
 PAAR held:WIZARD:quarterstaff -> Goblin | an | R 0.69 weg 9 | nah_bis 1.67 mittel_bis 7.97 | nnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmfffffffff
 PAAR held:WIZARD:quarterstaff -> Goblin | gebunden | R 0.69 weg 0 | nah_bis 1.67 mittel_bis 1.67 | nnnnnnffffffffffffffffffffffffffffffffff
@@ -442,6 +454,9 @@ PAAR soeldner:ROGUE:shortbow -> Grimmzahn | gebunden | R – weg 0 | nah_bis –
 PAAR soeldner:ROGUE:shortbow -> Riesenspinne | aus | R – weg 6 | nah_bis – mittel_bis – | ffffffffffffffffffffffffffffffffffffffff
 PAAR soeldner:ROGUE:shortbow -> Riesenspinne | an | R – weg 9 | nah_bis – mittel_bis – | ffffffffffffffffffffffffffffffffffffffff
 PAAR soeldner:ROGUE:shortbow -> Riesenspinne | gebunden | R – weg 0 | nah_bis – mittel_bis – | ffffffffffffffffffffffffffffffffffffffff
+PAAR soeldner:ROGUE:shortbow -> Große Spinne | aus | R – weg 6 | nah_bis – mittel_bis – | ffffffffffffffffffffffffffffffffffffffff
+PAAR soeldner:ROGUE:shortbow -> Große Spinne | an | R – weg 9 | nah_bis – mittel_bis – | ffffffffffffffffffffffffffffffffffffffff
+PAAR soeldner:ROGUE:shortbow -> Große Spinne | gebunden | R – weg 0 | nah_bis – mittel_bis – | ffffffffffffffffffffffffffffffffffffffff
 PAAR soeldner:ROGUE:shortbow -> Goblin | aus | R – weg 6 | nah_bis – mittel_bis – | ffffffffffffffffffffffffffffffffffffffff
 PAAR soeldner:ROGUE:shortbow -> Goblin | an | R – weg 9 | nah_bis – mittel_bis – | ffffffffffffffffffffffffffffffffffffffff
 PAAR soeldner:ROGUE:shortbow -> Goblin | gebunden | R – weg 0 | nah_bis – mittel_bis – | ffffffffffffffffffffffffffffffffffffffff
@@ -544,6 +559,9 @@ PAAR held:ROGUE:shortbow -> Grimmzahn | gebunden | R – weg 0 | nah_bis – mit
 PAAR held:ROGUE:shortbow -> Riesenspinne | aus | R – weg 6 | nah_bis – mittel_bis – | ffffffffffffffffffffffffffffffffffffffff
 PAAR held:ROGUE:shortbow -> Riesenspinne | an | R – weg 9 | nah_bis – mittel_bis – | ffffffffffffffffffffffffffffffffffffffff
 PAAR held:ROGUE:shortbow -> Riesenspinne | gebunden | R – weg 0 | nah_bis – mittel_bis – | ffffffffffffffffffffffffffffffffffffffff
+PAAR held:ROGUE:shortbow -> Große Spinne | aus | R – weg 6 | nah_bis – mittel_bis – | ffffffffffffffffffffffffffffffffffffffff
+PAAR held:ROGUE:shortbow -> Große Spinne | an | R – weg 9 | nah_bis – mittel_bis – | ffffffffffffffffffffffffffffffffffffffff
+PAAR held:ROGUE:shortbow -> Große Spinne | gebunden | R – weg 0 | nah_bis – mittel_bis – | ffffffffffffffffffffffffffffffffffffffff
 PAAR held:ROGUE:shortbow -> Goblin | aus | R – weg 6 | nah_bis – mittel_bis – | ffffffffffffffffffffffffffffffffffffffff
 PAAR held:ROGUE:shortbow -> Goblin | an | R – weg 9 | nah_bis – mittel_bis – | ffffffffffffffffffffffffffffffffffffffff
 PAAR held:ROGUE:shortbow -> Goblin | gebunden | R – weg 0 | nah_bis – mittel_bis – | ffffffffffffffffffffffffffffffffffffffff
@@ -646,6 +664,9 @@ PAAR soeldner:WIZARD:quarterstaff -> Grimmzahn | gebunden | R 0.69 weg 0 | nah_b
 PAAR soeldner:WIZARD:quarterstaff -> Riesenspinne | aus | R 0.69 weg 6 | nah_bis 2.08 mittel_bis 6.28 | nnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffffff
 PAAR soeldner:WIZARD:quarterstaff -> Riesenspinne | an | R 0.69 weg 9 | nah_bis 2.08 mittel_bis 8.38 | nnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmfffffff
 PAAR soeldner:WIZARD:quarterstaff -> Riesenspinne | gebunden | R 0.69 weg 0 | nah_bis 2.08 mittel_bis 2.08 | nnnnnnnnffffffffffffffffffffffffffffffff
+PAAR soeldner:WIZARD:quarterstaff -> Große Spinne | aus | R 0.69 weg 6 | nah_bis 2.40 mittel_bis 6.59 | nnnnnnnnnmmmmmmmmmmmmmmmmmffffffffffffff
+PAAR soeldner:WIZARD:quarterstaff -> Große Spinne | an | R 0.69 weg 9 | nah_bis 2.40 mittel_bis 8.70 | nnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmffffff
+PAAR soeldner:WIZARD:quarterstaff -> Große Spinne | gebunden | R 0.69 weg 0 | nah_bis 2.40 mittel_bis 2.40 | nnnnnnnnnfffffffffffffffffffffffffffffff
 PAAR soeldner:WIZARD:quarterstaff -> Goblin | aus | R 0.69 weg 6 | nah_bis 1.67 mittel_bis 5.87 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
 PAAR soeldner:WIZARD:quarterstaff -> Goblin | an | R 0.69 weg 9 | nah_bis 1.67 mittel_bis 7.97 | nnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmfffffffff
 PAAR soeldner:WIZARD:quarterstaff -> Goblin | gebunden | R 0.69 weg 0 | nah_bis 1.67 mittel_bis 1.67 | nnnnnnffffffffffffffffffffffffffffffffff
@@ -748,6 +769,9 @@ PAAR held:CLERIC:quarterstaff -> Grimmzahn | gebunden | R 0.77 weg 0 | nah_bis 3
 PAAR held:CLERIC:quarterstaff -> Riesenspinne | aus | R 0.77 weg 6 | nah_bis 2.07 mittel_bis 6.27 | nnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffffff
 PAAR held:CLERIC:quarterstaff -> Riesenspinne | an | R 0.77 weg 9 | nah_bis 2.07 mittel_bis 8.37 | nnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmfffffff
 PAAR held:CLERIC:quarterstaff -> Riesenspinne | gebunden | R 0.77 weg 0 | nah_bis 2.07 mittel_bis 2.07 | nnnnnnnnffffffffffffffffffffffffffffffff
+PAAR held:CLERIC:quarterstaff -> Große Spinne | aus | R 0.77 weg 6 | nah_bis 2.39 mittel_bis 6.58 | nnnnnnnnnmmmmmmmmmmmmmmmmmffffffffffffff
+PAAR held:CLERIC:quarterstaff -> Große Spinne | an | R 0.77 weg 9 | nah_bis 2.39 mittel_bis 8.69 | nnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmffffff
+PAAR held:CLERIC:quarterstaff -> Große Spinne | gebunden | R 0.77 weg 0 | nah_bis 2.39 mittel_bis 2.39 | nnnnnnnnnfffffffffffffffffffffffffffffff
 PAAR held:CLERIC:quarterstaff -> Goblin | aus | R 0.77 weg 6 | nah_bis 1.66 mittel_bis 5.86 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
 PAAR held:CLERIC:quarterstaff -> Goblin | an | R 0.77 weg 9 | nah_bis 1.66 mittel_bis 7.96 | nnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmfffffffff
 PAAR held:CLERIC:quarterstaff -> Goblin | gebunden | R 0.77 weg 0 | nah_bis 1.66 mittel_bis 1.66 | nnnnnnffffffffffffffffffffffffffffffffff
@@ -850,6 +874,9 @@ PAAR soeldner:FIGHTER:longsword -> Grimmzahn | gebunden | R 0.80 weg 0 | nah_bis
 PAAR soeldner:FIGHTER:longsword -> Riesenspinne | aus | R 0.80 weg 6 | nah_bis 2.38 mittel_bis 6.58 | nnnnnnnnnmmmmmmmmmmmmmmmmmffffffffffffff
 PAAR soeldner:FIGHTER:longsword -> Riesenspinne | an | R 0.80 weg 9 | nah_bis 2.38 mittel_bis 8.68 | nnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmffffff
 PAAR soeldner:FIGHTER:longsword -> Riesenspinne | gebunden | R 0.80 weg 0 | nah_bis 2.38 mittel_bis 2.38 | nnnnnnnnnfffffffffffffffffffffffffffffff
+PAAR soeldner:FIGHTER:longsword -> Große Spinne | aus | R 0.80 weg 6 | nah_bis 2.70 mittel_bis 6.89 | nnnnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffff
+PAAR soeldner:FIGHTER:longsword -> Große Spinne | an | R 0.80 weg 9 | nah_bis 2.70 mittel_bis 8.99 | nnnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmfffff
+PAAR soeldner:FIGHTER:longsword -> Große Spinne | gebunden | R 0.80 weg 0 | nah_bis 2.70 mittel_bis 2.70 | nnnnnnnnnnffffffffffffffffffffffffffffff
 PAAR soeldner:FIGHTER:longsword -> Goblin | aus | R 0.80 weg 6 | nah_bis 1.97 mittel_bis 6.17 | nnnnnnnmmmmmmmmmmmmmmmmmffffffffffffffff
 PAAR soeldner:FIGHTER:longsword -> Goblin | an | R 0.80 weg 9 | nah_bis 1.97 mittel_bis 8.27 | nnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmmfffffff
 PAAR soeldner:FIGHTER:longsword -> Goblin | gebunden | R 0.80 weg 0 | nah_bis 1.97 mittel_bis 1.97 | nnnnnnnfffffffffffffffffffffffffffffffff
@@ -952,6 +979,9 @@ PAAR held:ROGUE:dagger -> Grimmzahn | gebunden | R 0.50 weg 0 | nah_bis 3.32 mit
 PAAR held:ROGUE:dagger -> Riesenspinne | aus | R 0.50 weg 6 | nah_bis 1.77 mittel_bis 5.97 | nnnnnnnmmmmmmmmmmmmmmmmfffffffffffffffff
 PAAR held:ROGUE:dagger -> Riesenspinne | an | R 0.50 weg 9 | nah_bis 1.77 mittel_bis 8.07 | nnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmffffffff
 PAAR held:ROGUE:dagger -> Riesenspinne | gebunden | R 0.50 weg 0 | nah_bis 1.77 mittel_bis 1.77 | nnnnnnnfffffffffffffffffffffffffffffffff
+PAAR held:ROGUE:dagger -> Große Spinne | aus | R 0.50 weg 6 | nah_bis 2.09 mittel_bis 6.28 | nnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffffff
+PAAR held:ROGUE:dagger -> Große Spinne | an | R 0.50 weg 9 | nah_bis 2.09 mittel_bis 8.38 | nnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmfffffff
+PAAR held:ROGUE:dagger -> Große Spinne | gebunden | R 0.50 weg 0 | nah_bis 2.09 mittel_bis 2.09 | nnnnnnnnffffffffffffffffffffffffffffffff
 PAAR held:ROGUE:dagger -> Goblin | aus | R 0.50 weg 6 | nah_bis 1.36 mittel_bis 5.56 | nnnnnmmmmmmmmmmmmmmmmmffffffffffffffffff
 PAAR held:ROGUE:dagger -> Goblin | an | R 0.50 weg 9 | nah_bis 1.36 mittel_bis 7.66 | nnnnnmmmmmmmmmmmmmmmmmmmmmmmmmffffffffff
 PAAR held:ROGUE:dagger -> Goblin | gebunden | R 0.50 weg 0 | nah_bis 1.36 mittel_bis 1.36 | nnnnnfffffffffffffffffffffffffffffffffff
@@ -1054,6 +1084,9 @@ PAAR Wolf -> Grimmzahn | gebunden | R 0.18 weg 0 | nah_bis 4.03 mittel_bis 4.03 
 PAAR Wolf -> Riesenspinne | aus | R 0.18 weg 9 | nah_bis 2.48 mittel_bis 8.78 | nnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmmfffff
 PAAR Wolf -> Riesenspinne | an | R 0.18 weg 9 | nah_bis 2.48 mittel_bis 8.78 | nnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmmfffff
 PAAR Wolf -> Riesenspinne | gebunden | R 0.18 weg 0 | nah_bis 2.48 mittel_bis 2.48 | nnnnnnnnnfffffffffffffffffffffffffffffff
+PAAR Wolf -> Große Spinne | aus | R 0.18 weg 9 | nah_bis 2.80 mittel_bis 9.09 | nnnnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmffff
+PAAR Wolf -> Große Spinne | an | R 0.18 weg 9 | nah_bis 2.80 mittel_bis 9.09 | nnnnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmffff
+PAAR Wolf -> Große Spinne | gebunden | R 0.18 weg 0 | nah_bis 2.80 mittel_bis 2.80 | nnnnnnnnnnnfffffffffffffffffffffffffffff
 PAAR Wolf -> Goblin | aus | R 0.18 weg 9 | nah_bis 2.07 mittel_bis 8.37 | nnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmfffffff
 PAAR Wolf -> Goblin | an | R 0.18 weg 9 | nah_bis 2.07 mittel_bis 8.37 | nnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmfffffff
 PAAR Wolf -> Goblin | gebunden | R 0.18 weg 0 | nah_bis 2.07 mittel_bis 2.07 | nnnnnnnnffffffffffffffffffffffffffffffff
@@ -1156,6 +1189,9 @@ PAAR Grimmzahn -> Wolf | gebunden | R 0.31 weg 0 | nah_bis 4.16 mittel_bis 4.16 
 PAAR Grimmzahn -> Riesenspinne | aus | R 0.31 weg 9 | nah_bis 3.66 mittel_bis 9.96 | nnnnnnnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmf
 PAAR Grimmzahn -> Riesenspinne | an | R 0.31 weg 12 | nah_bis 3.66 mittel_bis 12.06 | nnnnnnnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmm
 PAAR Grimmzahn -> Riesenspinne | gebunden | R 0.31 weg 0 | nah_bis 3.66 mittel_bis 3.66 | nnnnnnnnnnnnnnffffffffffffffffffffffffff
+PAAR Grimmzahn -> Große Spinne | aus | R 0.31 weg 9 | nah_bis 3.98 mittel_bis 10.27 | nnnnnnnnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmm
+PAAR Grimmzahn -> Große Spinne | an | R 0.31 weg 12 | nah_bis 3.98 mittel_bis 12.38 | nnnnnnnnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmm
+PAAR Grimmzahn -> Große Spinne | gebunden | R 0.31 weg 0 | nah_bis 3.98 mittel_bis 3.98 | nnnnnnnnnnnnnnnfffffffffffffffffffffffff
 PAAR Grimmzahn -> Goblin | aus | R 0.31 weg 9 | nah_bis 3.25 mittel_bis 9.55 | nnnnnnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmff
 PAAR Grimmzahn -> Goblin | an | R 0.31 weg 12 | nah_bis 3.25 mittel_bis 11.65 | nnnnnnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmmm
 PAAR Grimmzahn -> Goblin | gebunden | R 0.31 weg 0 | nah_bis 3.25 mittel_bis 3.25 | nnnnnnnnnnnnnfffffffffffffffffffffffffff
@@ -1258,6 +1294,9 @@ PAAR Riesenspinne -> Wolf | gebunden | R 0.00 weg 0 | nah_bis 2.30 mittel_bis 2.
 PAAR Riesenspinne -> Grimmzahn | aus | R 0.00 weg 6 | nah_bis 3.35 mittel_bis 7.55 | nnnnnnnnnnnnnmmmmmmmmmmmmmmmmmffffffffff
 PAAR Riesenspinne -> Grimmzahn | an | R 0.00 weg 6 | nah_bis 3.35 mittel_bis 7.55 | nnnnnnnnnnnnnmmmmmmmmmmmmmmmmmffffffffff
 PAAR Riesenspinne -> Grimmzahn | gebunden | R 0.00 weg 0 | nah_bis 3.35 mittel_bis 3.35 | nnnnnnnnnnnnnfffffffffffffffffffffffffff
+PAAR Riesenspinne -> Große Spinne | aus | R 0.00 weg 6 | nah_bis 2.12 mittel_bis 6.31 | nnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffffff
+PAAR Riesenspinne -> Große Spinne | an | R 0.00 weg 6 | nah_bis 2.12 mittel_bis 6.31 | nnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffffff
+PAAR Riesenspinne -> Große Spinne | gebunden | R 0.00 weg 0 | nah_bis 2.12 mittel_bis 2.12 | nnnnnnnnffffffffffffffffffffffffffffffff
 PAAR Riesenspinne -> Goblin | aus | R 0.00 weg 6 | nah_bis 1.39 mittel_bis 5.59 | nnnnnmmmmmmmmmmmmmmmmmffffffffffffffffff
 PAAR Riesenspinne -> Goblin | an | R 0.00 weg 6 | nah_bis 1.39 mittel_bis 5.59 | nnnnnmmmmmmmmmmmmmmmmmffffffffffffffffff
 PAAR Riesenspinne -> Goblin | gebunden | R 0.00 weg 0 | nah_bis 1.39 mittel_bis 1.39 | nnnnnfffffffffffffffffffffffffffffffffff
@@ -1324,6 +1363,111 @@ PAAR Riesenspinne -> Skelett | gebunden | R 0.00 weg 0 | nah_bis 1.11 mittel_bis
 PAAR Riesenspinne -> Wiedergänger | aus | R 0.00 weg 6 | nah_bis 1.50 mittel_bis 5.70 | nnnnnnmmmmmmmmmmmmmmmmffffffffffffffffff
 PAAR Riesenspinne -> Wiedergänger | an | R 0.00 weg 6 | nah_bis 1.50 mittel_bis 5.70 | nnnnnnmmmmmmmmmmmmmmmmffffffffffffffffff
 PAAR Riesenspinne -> Wiedergänger | gebunden | R 0.00 weg 0 | nah_bis 1.50 mittel_bis 1.50 | nnnnnnffffffffffffffffffffffffffffffffff
+PAAR Große Spinne -> held:FIGHTER:longsword | aus | R 0.00 weg 6 | nah_bis 1.90 mittel_bis 6.09 | nnnnnnnmmmmmmmmmmmmmmmmmffffffffffffffff
+PAAR Große Spinne -> held:FIGHTER:longsword | an | R 0.00 weg 6 | nah_bis 1.90 mittel_bis 6.09 | nnnnnnnmmmmmmmmmmmmmmmmmffffffffffffffff
+PAAR Große Spinne -> held:FIGHTER:longsword | gebunden | R 0.00 weg 0 | nah_bis 1.90 mittel_bis 1.90 | nnnnnnnfffffffffffffffffffffffffffffffff
+PAAR Große Spinne -> soeldner:CLERIC:quarterstaff | aus | R 0.00 weg 6 | nah_bis 1.62 mittel_bis 5.81 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> soeldner:CLERIC:quarterstaff | an | R 0.00 weg 6 | nah_bis 1.62 mittel_bis 5.81 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> soeldner:CLERIC:quarterstaff | gebunden | R 0.00 weg 0 | nah_bis 1.62 mittel_bis 1.62 | nnnnnnffffffffffffffffffffffffffffffffff
+PAAR Große Spinne -> Riesenratte | aus | R 0.00 weg 6 | nah_bis 2.25 mittel_bis 6.44 | nnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffffff
+PAAR Große Spinne -> Riesenratte | an | R 0.00 weg 6 | nah_bis 2.25 mittel_bis 6.44 | nnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffffff
+PAAR Große Spinne -> Riesenratte | gebunden | R 0.00 weg 0 | nah_bis 2.25 mittel_bis 2.25 | nnnnnnnnffffffffffffffffffffffffffffffff
+PAAR Große Spinne -> held:WIZARD:quarterstaff | aus | R 0.00 weg 6 | nah_bis 1.71 mittel_bis 5.90 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> held:WIZARD:quarterstaff | an | R 0.00 weg 6 | nah_bis 1.71 mittel_bis 5.90 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> held:WIZARD:quarterstaff | gebunden | R 0.00 weg 0 | nah_bis 1.71 mittel_bis 1.71 | nnnnnnffffffffffffffffffffffffffffffffff
+PAAR Große Spinne -> soeldner:ROGUE:shortbow | aus | R 0.00 weg 6 | nah_bis 1.76 mittel_bis 5.95 | nnnnnnnmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> soeldner:ROGUE:shortbow | an | R 0.00 weg 6 | nah_bis 1.76 mittel_bis 5.95 | nnnnnnnmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> soeldner:ROGUE:shortbow | gebunden | R 0.00 weg 0 | nah_bis 1.76 mittel_bis 1.76 | nnnnnnnfffffffffffffffffffffffffffffffff
+PAAR Große Spinne -> held:ROGUE:shortbow | aus | R 0.00 weg 6 | nah_bis 1.76 mittel_bis 5.95 | nnnnnnnmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> held:ROGUE:shortbow | an | R 0.00 weg 6 | nah_bis 1.76 mittel_bis 5.95 | nnnnnnnmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> held:ROGUE:shortbow | gebunden | R 0.00 weg 0 | nah_bis 1.76 mittel_bis 1.76 | nnnnnnnfffffffffffffffffffffffffffffffff
+PAAR Große Spinne -> soeldner:WIZARD:quarterstaff | aus | R 0.00 weg 6 | nah_bis 1.71 mittel_bis 5.90 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> soeldner:WIZARD:quarterstaff | an | R 0.00 weg 6 | nah_bis 1.71 mittel_bis 5.90 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> soeldner:WIZARD:quarterstaff | gebunden | R 0.00 weg 0 | nah_bis 1.71 mittel_bis 1.71 | nnnnnnffffffffffffffffffffffffffffffffff
+PAAR Große Spinne -> held:CLERIC:quarterstaff | aus | R 0.00 weg 6 | nah_bis 1.62 mittel_bis 5.81 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> held:CLERIC:quarterstaff | an | R 0.00 weg 6 | nah_bis 1.62 mittel_bis 5.81 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> held:CLERIC:quarterstaff | gebunden | R 0.00 weg 0 | nah_bis 1.62 mittel_bis 1.62 | nnnnnnffffffffffffffffffffffffffffffffff
+PAAR Große Spinne -> soeldner:FIGHTER:longsword | aus | R 0.00 weg 6 | nah_bis 1.90 mittel_bis 6.09 | nnnnnnnmmmmmmmmmmmmmmmmmffffffffffffffff
+PAAR Große Spinne -> soeldner:FIGHTER:longsword | an | R 0.00 weg 6 | nah_bis 1.90 mittel_bis 6.09 | nnnnnnnmmmmmmmmmmmmmmmmmffffffffffffffff
+PAAR Große Spinne -> soeldner:FIGHTER:longsword | gebunden | R 0.00 weg 0 | nah_bis 1.90 mittel_bis 1.90 | nnnnnnnfffffffffffffffffffffffffffffffff
+PAAR Große Spinne -> held:ROGUE:dagger | aus | R 0.00 weg 6 | nah_bis 1.59 mittel_bis 5.78 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> held:ROGUE:dagger | an | R 0.00 weg 6 | nah_bis 1.59 mittel_bis 5.78 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> held:ROGUE:dagger | gebunden | R 0.00 weg 0 | nah_bis 1.59 mittel_bis 1.59 | nnnnnnffffffffffffffffffffffffffffffffff
+PAAR Große Spinne -> Wolf | aus | R 0.00 weg 6 | nah_bis 2.62 mittel_bis 6.81 | nnnnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffff
+PAAR Große Spinne -> Wolf | an | R 0.00 weg 6 | nah_bis 2.62 mittel_bis 6.81 | nnnnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffff
+PAAR Große Spinne -> Wolf | gebunden | R 0.00 weg 0 | nah_bis 2.62 mittel_bis 2.62 | nnnnnnnnnnffffffffffffffffffffffffffffff
+PAAR Große Spinne -> Grimmzahn | aus | R 0.00 weg 6 | nah_bis 3.67 mittel_bis 7.86 | nnnnnnnnnnnnnnmmmmmmmmmmmmmmmmmfffffffff
+PAAR Große Spinne -> Grimmzahn | an | R 0.00 weg 6 | nah_bis 3.67 mittel_bis 7.86 | nnnnnnnnnnnnnnmmmmmmmmmmmmmmmmmfffffffff
+PAAR Große Spinne -> Grimmzahn | gebunden | R 0.00 weg 0 | nah_bis 3.67 mittel_bis 3.67 | nnnnnnnnnnnnnnffffffffffffffffffffffffff
+PAAR Große Spinne -> Riesenspinne | aus | R 0.00 weg 6 | nah_bis 2.12 mittel_bis 6.31 | nnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffffff
+PAAR Große Spinne -> Riesenspinne | an | R 0.00 weg 6 | nah_bis 2.12 mittel_bis 6.31 | nnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffffff
+PAAR Große Spinne -> Riesenspinne | gebunden | R 0.00 weg 0 | nah_bis 2.12 mittel_bis 2.12 | nnnnnnnnffffffffffffffffffffffffffffffff
+PAAR Große Spinne -> Goblin | aus | R 0.00 weg 6 | nah_bis 1.71 mittel_bis 5.90 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> Goblin | an | R 0.00 weg 6 | nah_bis 1.71 mittel_bis 5.90 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> Goblin | gebunden | R 0.00 weg 0 | nah_bis 1.71 mittel_bis 1.71 | nnnnnnffffffffffffffffffffffffffffffffff
+PAAR Große Spinne -> Goblin-Späher | aus | R 0.00 weg 6 | nah_bis 1.58 mittel_bis 5.77 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> Goblin-Späher | an | R 0.00 weg 6 | nah_bis 1.58 mittel_bis 5.77 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> Goblin-Späher | gebunden | R 0.00 weg 0 | nah_bis 1.58 mittel_bis 1.58 | nnnnnnffffffffffffffffffffffffffffffffff
+PAAR Große Spinne -> Kobold | aus | R 0.00 weg 6 | nah_bis 1.59 mittel_bis 5.78 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> Kobold | an | R 0.00 weg 6 | nah_bis 1.59 mittel_bis 5.78 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> Kobold | gebunden | R 0.00 weg 0 | nah_bis 1.59 mittel_bis 1.59 | nnnnnnffffffffffffffffffffffffffffffffff
+PAAR Große Spinne -> Goblin-Schamane | aus | R 0.00 weg 6 | nah_bis 1.76 mittel_bis 5.95 | nnnnnnnmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> Goblin-Schamane | an | R 0.00 weg 6 | nah_bis 1.76 mittel_bis 5.95 | nnnnnnnmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> Goblin-Schamane | gebunden | R 0.00 weg 0 | nah_bis 1.76 mittel_bis 1.76 | nnnnnnnfffffffffffffffffffffffffffffffff
+PAAR Große Spinne -> Wildschwein | aus | R 0.00 weg 6 | nah_bis 2.08 mittel_bis 6.27 | nnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffffff
+PAAR Große Spinne -> Wildschwein | an | R 0.00 weg 6 | nah_bis 2.08 mittel_bis 6.27 | nnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffffff
+PAAR Große Spinne -> Wildschwein | gebunden | R 0.00 weg 0 | nah_bis 2.08 mittel_bis 2.08 | nnnnnnnnffffffffffffffffffffffffffffffff
+PAAR Große Spinne -> Riesen-Hundertfüßer | aus | R 0.00 weg 6 | nah_bis 2.00 mittel_bis 6.19 | nnnnnnnmmmmmmmmmmmmmmmmmffffffffffffffff
+PAAR Große Spinne -> Riesen-Hundertfüßer | an | R 0.00 weg 6 | nah_bis 2.00 mittel_bis 6.19 | nnnnnnnmmmmmmmmmmmmmmmmmffffffffffffffff
+PAAR Große Spinne -> Riesen-Hundertfüßer | gebunden | R 0.00 weg 0 | nah_bis 2.00 mittel_bis 2.00 | nnnnnnnfffffffffffffffffffffffffffffffff
+PAAR Große Spinne -> Riesenegel | aus | R 0.00 weg 6 | nah_bis 1.75 mittel_bis 5.94 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> Riesenegel | an | R 0.00 weg 6 | nah_bis 1.75 mittel_bis 5.94 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> Riesenegel | gebunden | R 0.00 weg 0 | nah_bis 1.75 mittel_bis 1.75 | nnnnnnffffffffffffffffffffffffffffffffff
+PAAR Große Spinne -> Säureschnecke | aus | R 0.00 weg 6 | nah_bis 3.00 mittel_bis 7.19 | nnnnnnnnnnnmmmmmmmmmmmmmmmmmffffffffffff
+PAAR Große Spinne -> Säureschnecke | an | R 0.00 weg 6 | nah_bis 3.00 mittel_bis 7.19 | nnnnnnnnnnnmmmmmmmmmmmmmmmmmffffffffffff
+PAAR Große Spinne -> Säureschnecke | gebunden | R 0.00 weg 0 | nah_bis 3.00 mittel_bis 3.00 | nnnnnnnnnnnfffffffffffffffffffffffffffff
+PAAR Große Spinne -> Riesenfledermaus | aus | R 0.00 weg 6 | nah_bis 1.56 mittel_bis 5.76 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> Riesenfledermaus | an | R 0.00 weg 6 | nah_bis 1.56 mittel_bis 5.76 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> Riesenfledermaus | gebunden | R 0.00 weg 0 | nah_bis 1.56 mittel_bis 1.56 | nnnnnnffffffffffffffffffffffffffffffffff
+PAAR Große Spinne -> Skelett:schwert | aus | R 0.00 weg 6 | nah_bis 1.43 mittel_bis 5.62 | nnnnnmmmmmmmmmmmmmmmmmffffffffffffffffff
+PAAR Große Spinne -> Skelett:schwert | an | R 0.00 weg 6 | nah_bis 1.43 mittel_bis 5.62 | nnnnnmmmmmmmmmmmmmmmmmffffffffffffffffff
+PAAR Große Spinne -> Skelett:schwert | gebunden | R 0.00 weg 0 | nah_bis 1.43 mittel_bis 1.43 | nnnnnfffffffffffffffffffffffffffffffffff
+PAAR Große Spinne -> Skelett:schild | aus | R 0.00 weg 6 | nah_bis 1.56 mittel_bis 5.76 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> Skelett:schild | an | R 0.00 weg 6 | nah_bis 1.56 mittel_bis 5.76 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> Skelett:schild | gebunden | R 0.00 weg 0 | nah_bis 1.56 mittel_bis 1.56 | nnnnnnffffffffffffffffffffffffffffffffff
+PAAR Große Spinne -> Skelett:speer | aus | R 0.00 weg 6 | nah_bis 1.42 mittel_bis 5.61 | nnnnnmmmmmmmmmmmmmmmmmffffffffffffffffff
+PAAR Große Spinne -> Skelett:speer | an | R 0.00 weg 6 | nah_bis 1.42 mittel_bis 5.61 | nnnnnmmmmmmmmmmmmmmmmmffffffffffffffffff
+PAAR Große Spinne -> Skelett:speer | gebunden | R 0.00 weg 0 | nah_bis 1.42 mittel_bis 1.42 | nnnnnfffffffffffffffffffffffffffffffffff
+PAAR Große Spinne -> Wiedergänger:lumpen | aus | R 0.00 weg 6 | nah_bis 1.84 mittel_bis 6.03 | nnnnnnnmmmmmmmmmmmmmmmmmffffffffffffffff
+PAAR Große Spinne -> Wiedergänger:lumpen | an | R 0.00 weg 6 | nah_bis 1.84 mittel_bis 6.03 | nnnnnnnmmmmmmmmmmmmmmmmmffffffffffffffff
+PAAR Große Spinne -> Wiedergänger:lumpen | gebunden | R 0.00 weg 0 | nah_bis 1.84 mittel_bis 1.84 | nnnnnnnfffffffffffffffffffffffffffffffff
+PAAR Große Spinne -> Wiedergänger:hemd | aus | R 0.00 weg 6 | nah_bis 1.81 mittel_bis 6.01 | nnnnnnnmmmmmmmmmmmmmmmmmffffffffffffffff
+PAAR Große Spinne -> Wiedergänger:hemd | an | R 0.00 weg 6 | nah_bis 1.81 mittel_bis 6.01 | nnnnnnnmmmmmmmmmmmmmmmmmffffffffffffffff
+PAAR Große Spinne -> Wiedergänger:hemd | gebunden | R 0.00 weg 0 | nah_bis 1.81 mittel_bis 1.81 | nnnnnnnfffffffffffffffffffffffffffffffff
+PAAR Große Spinne -> Wiedergänger:kette | aus | R 0.00 weg 6 | nah_bis 1.81 mittel_bis 6.01 | nnnnnnnmmmmmmmmmmmmmmmmmffffffffffffffff
+PAAR Große Spinne -> Wiedergänger:kette | an | R 0.00 weg 6 | nah_bis 1.81 mittel_bis 6.01 | nnnnnnnmmmmmmmmmmmmmmmmmffffffffffffffff
+PAAR Große Spinne -> Wiedergänger:kette | gebunden | R 0.00 weg 0 | nah_bis 1.81 mittel_bis 1.81 | nnnnnnnfffffffffffffffffffffffffffffffff
+PAAR Große Spinne -> Grabhund | aus | R 0.00 weg 6 | nah_bis 2.38 mittel_bis 6.58 | nnnnnnnnnmmmmmmmmmmmmmmmmmffffffffffffff
+PAAR Große Spinne -> Grabhund | an | R 0.00 weg 6 | nah_bis 2.38 mittel_bis 6.58 | nnnnnnnnnmmmmmmmmmmmmmmmmmffffffffffffff
+PAAR Große Spinne -> Grabhund | gebunden | R 0.00 weg 0 | nah_bis 2.38 mittel_bis 2.38 | nnnnnnnnnfffffffffffffffffffffffffffffff
+PAAR Große Spinne -> Krogg | aus | R 0.00 weg 6 | nah_bis 1.78 mittel_bis 5.97 | nnnnnnnmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> Krogg | an | R 0.00 weg 6 | nah_bis 1.78 mittel_bis 5.97 | nnnnnnnmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> Krogg | gebunden | R 0.00 weg 0 | nah_bis 1.78 mittel_bis 1.78 | nnnnnnnfffffffffffffffffffffffffffffffff
+PAAR Große Spinne -> Grak | aus | R 0.00 weg 6 | nah_bis 1.75 mittel_bis 5.94 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> Grak | an | R 0.00 weg 6 | nah_bis 1.75 mittel_bis 5.94 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
+PAAR Große Spinne -> Grak | gebunden | R 0.00 weg 0 | nah_bis 1.75 mittel_bis 1.75 | nnnnnnffffffffffffffffffffffffffffffffff
+PAAR Große Spinne -> held:FIGHTER:rapier | aus | R 0.00 weg 6 | nah_bis 1.90 mittel_bis 6.09 | nnnnnnnmmmmmmmmmmmmmmmmmffffffffffffffff
+PAAR Große Spinne -> held:FIGHTER:rapier | an | R 0.00 weg 6 | nah_bis 1.90 mittel_bis 6.09 | nnnnnnnmmmmmmmmmmmmmmmmmffffffffffffffff
+PAAR Große Spinne -> held:FIGHTER:rapier | gebunden | R 0.00 weg 0 | nah_bis 1.90 mittel_bis 1.90 | nnnnnnnfffffffffffffffffffffffffffffffff
+PAAR Große Spinne -> held:FIGHTER:spear | aus | R 0.00 weg 6 | nah_bis 1.90 mittel_bis 6.09 | nnnnnnnmmmmmmmmmmmmmmmmmffffffffffffffff
+PAAR Große Spinne -> held:FIGHTER:spear | an | R 0.00 weg 6 | nah_bis 1.90 mittel_bis 6.09 | nnnnnnnmmmmmmmmmmmmmmmmmffffffffffffffff
+PAAR Große Spinne -> held:FIGHTER:spear | gebunden | R 0.00 weg 0 | nah_bis 1.90 mittel_bis 1.90 | nnnnnnnfffffffffffffffffffffffffffffffff
+PAAR Große Spinne -> Skelett | aus | R 0.00 weg 6 | nah_bis 1.43 mittel_bis 5.62 | nnnnnmmmmmmmmmmmmmmmmmffffffffffffffffff
+PAAR Große Spinne -> Skelett | an | R 0.00 weg 6 | nah_bis 1.43 mittel_bis 5.62 | nnnnnmmmmmmmmmmmmmmmmmffffffffffffffffff
+PAAR Große Spinne -> Skelett | gebunden | R 0.00 weg 0 | nah_bis 1.43 mittel_bis 1.43 | nnnnnfffffffffffffffffffffffffffffffffff
+PAAR Große Spinne -> Wiedergänger | aus | R 0.00 weg 6 | nah_bis 1.81 mittel_bis 6.01 | nnnnnnnmmmmmmmmmmmmmmmmmffffffffffffffff
+PAAR Große Spinne -> Wiedergänger | an | R 0.00 weg 6 | nah_bis 1.81 mittel_bis 6.01 | nnnnnnnmmmmmmmmmmmmmmmmmffffffffffffffff
+PAAR Große Spinne -> Wiedergänger | gebunden | R 0.00 weg 0 | nah_bis 1.81 mittel_bis 1.81 | nnnnnnnfffffffffffffffffffffffffffffffff
 PAAR Goblin -> held:FIGHTER:longsword | aus | R 0.40 weg 6 | nah_bis 1.57 mittel_bis 5.77 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
 PAAR Goblin -> held:FIGHTER:longsword | an | R 0.40 weg 6 | nah_bis 1.57 mittel_bis 5.77 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
 PAAR Goblin -> held:FIGHTER:longsword | gebunden | R 0.40 weg 0 | nah_bis 1.57 mittel_bis 1.57 | nnnnnnffffffffffffffffffffffffffffffffff
@@ -1363,6 +1507,9 @@ PAAR Goblin -> Grimmzahn | gebunden | R 0.40 weg 0 | nah_bis 3.34 mittel_bis 3.3
 PAAR Goblin -> Riesenspinne | aus | R 0.40 weg 6 | nah_bis 1.79 mittel_bis 5.99 | nnnnnnnmmmmmmmmmmmmmmmmfffffffffffffffff
 PAAR Goblin -> Riesenspinne | an | R 0.40 weg 6 | nah_bis 1.79 mittel_bis 5.99 | nnnnnnnmmmmmmmmmmmmmmmmfffffffffffffffff
 PAAR Goblin -> Riesenspinne | gebunden | R 0.40 weg 0 | nah_bis 1.79 mittel_bis 1.79 | nnnnnnnfffffffffffffffffffffffffffffffff
+PAAR Goblin -> Große Spinne | aus | R 0.40 weg 6 | nah_bis 2.11 mittel_bis 6.30 | nnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffffff
+PAAR Goblin -> Große Spinne | an | R 0.40 weg 6 | nah_bis 2.11 mittel_bis 6.30 | nnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffffff
+PAAR Goblin -> Große Spinne | gebunden | R 0.40 weg 0 | nah_bis 2.11 mittel_bis 2.11 | nnnnnnnnffffffffffffffffffffffffffffffff
 PAAR Goblin -> Goblin-Späher | aus | R 0.40 weg 6 | nah_bis 1.25 mittel_bis 5.45 | nnnnnmmmmmmmmmmmmmmmmfffffffffffffffffff
 PAAR Goblin -> Goblin-Späher | an | R 0.40 weg 6 | nah_bis 1.25 mittel_bis 5.45 | nnnnnmmmmmmmmmmmmmmmmfffffffffffffffffff
 PAAR Goblin -> Goblin-Späher | gebunden | R 0.40 weg 0 | nah_bis 1.25 mittel_bis 1.25 | nnnnnfffffffffffffffffffffffffffffffffff
@@ -1465,6 +1612,9 @@ PAAR Goblin-Späher -> Grimmzahn | gebunden | R – weg 0 | nah_bis – mittel_b
 PAAR Goblin-Späher -> Riesenspinne | aus | R – weg 6 | nah_bis – mittel_bis – | ffffffffffffffffffffffffffffffffffffffff
 PAAR Goblin-Späher -> Riesenspinne | an | R – weg 6 | nah_bis – mittel_bis – | ffffffffffffffffffffffffffffffffffffffff
 PAAR Goblin-Späher -> Riesenspinne | gebunden | R – weg 0 | nah_bis – mittel_bis – | ffffffffffffffffffffffffffffffffffffffff
+PAAR Goblin-Späher -> Große Spinne | aus | R – weg 6 | nah_bis – mittel_bis – | ffffffffffffffffffffffffffffffffffffffff
+PAAR Goblin-Späher -> Große Spinne | an | R – weg 6 | nah_bis – mittel_bis – | ffffffffffffffffffffffffffffffffffffffff
+PAAR Goblin-Späher -> Große Spinne | gebunden | R – weg 0 | nah_bis – mittel_bis – | ffffffffffffffffffffffffffffffffffffffff
 PAAR Goblin-Späher -> Goblin | aus | R – weg 6 | nah_bis – mittel_bis – | ffffffffffffffffffffffffffffffffffffffff
 PAAR Goblin-Späher -> Goblin | an | R – weg 6 | nah_bis – mittel_bis – | ffffffffffffffffffffffffffffffffffffffff
 PAAR Goblin-Späher -> Goblin | gebunden | R – weg 0 | nah_bis – mittel_bis – | ffffffffffffffffffffffffffffffffffffffff
@@ -1567,6 +1717,9 @@ PAAR Kobold -> Grimmzahn | gebunden | R 0.80 weg 0 | nah_bis 3.62 mittel_bis 3.6
 PAAR Kobold -> Riesenspinne | aus | R 0.80 weg 6 | nah_bis 2.07 mittel_bis 6.27 | nnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffffff
 PAAR Kobold -> Riesenspinne | an | R 0.80 weg 6 | nah_bis 2.07 mittel_bis 6.27 | nnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffffff
 PAAR Kobold -> Riesenspinne | gebunden | R 0.80 weg 0 | nah_bis 2.07 mittel_bis 2.07 | nnnnnnnnffffffffffffffffffffffffffffffff
+PAAR Kobold -> Große Spinne | aus | R 0.80 weg 6 | nah_bis 2.38 mittel_bis 6.58 | nnnnnnnnnmmmmmmmmmmmmmmmmmffffffffffffff
+PAAR Kobold -> Große Spinne | an | R 0.80 weg 6 | nah_bis 2.38 mittel_bis 6.58 | nnnnnnnnnmmmmmmmmmmmmmmmmmffffffffffffff
+PAAR Kobold -> Große Spinne | gebunden | R 0.80 weg 0 | nah_bis 2.38 mittel_bis 2.38 | nnnnnnnnnfffffffffffffffffffffffffffffff
 PAAR Kobold -> Goblin | aus | R 0.80 weg 6 | nah_bis 1.66 mittel_bis 5.86 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
 PAAR Kobold -> Goblin | an | R 0.80 weg 6 | nah_bis 1.66 mittel_bis 5.86 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
 PAAR Kobold -> Goblin | gebunden | R 0.80 weg 0 | nah_bis 1.66 mittel_bis 1.66 | nnnnnnffffffffffffffffffffffffffffffffff
@@ -1669,6 +1822,9 @@ PAAR Goblin-Schamane -> Grimmzahn | gebunden | R 0.89 weg 0 | nah_bis 3.88 mitte
 PAAR Goblin-Schamane -> Riesenspinne | aus | R 0.89 weg 6 | nah_bis 2.33 mittel_bis 6.53 | nnnnnnnnnmmmmmmmmmmmmmmmmmffffffffffffff
 PAAR Goblin-Schamane -> Riesenspinne | an | R 0.89 weg 6 | nah_bis 2.33 mittel_bis 6.53 | nnnnnnnnnmmmmmmmmmmmmmmmmmffffffffffffff
 PAAR Goblin-Schamane -> Riesenspinne | gebunden | R 0.89 weg 0 | nah_bis 2.33 mittel_bis 2.33 | nnnnnnnnnfffffffffffffffffffffffffffffff
+PAAR Goblin-Schamane -> Große Spinne | aus | R 0.89 weg 6 | nah_bis 2.65 mittel_bis 6.84 | nnnnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffff
+PAAR Goblin-Schamane -> Große Spinne | an | R 0.89 weg 6 | nah_bis 2.65 mittel_bis 6.84 | nnnnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffff
+PAAR Goblin-Schamane -> Große Spinne | gebunden | R 0.89 weg 0 | nah_bis 2.65 mittel_bis 2.65 | nnnnnnnnnnffffffffffffffffffffffffffffff
 PAAR Goblin-Schamane -> Goblin | aus | R 0.89 weg 6 | nah_bis 1.92 mittel_bis 6.12 | nnnnnnnmmmmmmmmmmmmmmmmmffffffffffffffff
 PAAR Goblin-Schamane -> Goblin | an | R 0.89 weg 6 | nah_bis 1.92 mittel_bis 6.12 | nnnnnnnmmmmmmmmmmmmmmmmmffffffffffffffff
 PAAR Goblin-Schamane -> Goblin | gebunden | R 0.89 weg 0 | nah_bis 1.92 mittel_bis 1.92 | nnnnnnnfffffffffffffffffffffffffffffffff
@@ -1771,6 +1927,9 @@ PAAR Wildschwein -> Grimmzahn | gebunden | R 0.00 weg 0 | nah_bis 3.31 mittel_bi
 PAAR Wildschwein -> Riesenspinne | aus | R 0.00 weg 9 | nah_bis 1.76 mittel_bis 8.06 | nnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmffffffff
 PAAR Wildschwein -> Riesenspinne | an | R 0.00 weg 9 | nah_bis 1.76 mittel_bis 8.06 | nnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmffffffff
 PAAR Wildschwein -> Riesenspinne | gebunden | R 0.00 weg 0 | nah_bis 1.76 mittel_bis 1.76 | nnnnnnnfffffffffffffffffffffffffffffffff
+PAAR Wildschwein -> Große Spinne | aus | R 0.00 weg 9 | nah_bis 2.08 mittel_bis 8.38 | nnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmfffffff
+PAAR Wildschwein -> Große Spinne | an | R 0.00 weg 9 | nah_bis 2.08 mittel_bis 8.38 | nnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmfffffff
+PAAR Wildschwein -> Große Spinne | gebunden | R 0.00 weg 0 | nah_bis 2.08 mittel_bis 2.08 | nnnnnnnnffffffffffffffffffffffffffffffff
 PAAR Wildschwein -> Goblin | aus | R 0.00 weg 9 | nah_bis 1.35 mittel_bis 7.65 | nnnnnmmmmmmmmmmmmmmmmmmmmmmmmmffffffffff
 PAAR Wildschwein -> Goblin | an | R 0.00 weg 9 | nah_bis 1.35 mittel_bis 7.65 | nnnnnmmmmmmmmmmmmmmmmmmmmmmmmmffffffffff
 PAAR Wildschwein -> Goblin | gebunden | R 0.00 weg 0 | nah_bis 1.35 mittel_bis 1.35 | nnnnnfffffffffffffffffffffffffffffffffff
@@ -1873,6 +2032,9 @@ PAAR Riesen-Hundertfüßer -> Grimmzahn | gebunden | R 0.00 weg 0 | nah_bis 3.23
 PAAR Riesen-Hundertfüßer -> Riesenspinne | aus | R 0.00 weg 6 | nah_bis 1.68 mittel_bis 5.88 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
 PAAR Riesen-Hundertfüßer -> Riesenspinne | an | R 0.00 weg 6 | nah_bis 1.68 mittel_bis 5.88 | nnnnnnmmmmmmmmmmmmmmmmmfffffffffffffffff
 PAAR Riesen-Hundertfüßer -> Riesenspinne | gebunden | R 0.00 weg 0 | nah_bis 1.68 mittel_bis 1.68 | nnnnnnffffffffffffffffffffffffffffffffff
+PAAR Riesen-Hundertfüßer -> Große Spinne | aus | R 0.00 weg 6 | nah_bis 2.00 mittel_bis 6.19 | nnnnnnnmmmmmmmmmmmmmmmmmffffffffffffffff
+PAAR Riesen-Hundertfüßer -> Große Spinne | an | R 0.00 weg 6 | nah_bis 2.00 mittel_bis 6.19 | nnnnnnnmmmmmmmmmmmmmmmmmffffffffffffffff
+PAAR Riesen-Hundertfüßer -> Große Spinne | gebunden | R 0.00 weg 0 | nah_bis 2.00 mittel_bis 2.00 | nnnnnnnfffffffffffffffffffffffffffffffff
 PAAR Riesen-Hundertfüßer -> Goblin | aus | R 0.00 weg 6 | nah_bis 1.27 mittel_bis 5.47 | nnnnnmmmmmmmmmmmmmmmmfffffffffffffffffff
 PAAR Riesen-Hundertfüßer -> Goblin | an | R 0.00 weg 6 | nah_bis 1.27 mittel_bis 5.47 | nnnnnmmmmmmmmmmmmmmmmfffffffffffffffffff
 PAAR Riesen-Hundertfüßer -> Goblin | gebunden | R 0.00 weg 0 | nah_bis 1.27 mittel_bis 1.27 | nnnnnfffffffffffffffffffffffffffffffffff
@@ -1975,6 +2137,9 @@ PAAR Riesenegel -> Grimmzahn | gebunden | R 0.00 weg 0 | nah_bis 2.98 mittel_bis
 PAAR Riesenegel -> Riesenspinne | aus | R 0.00 weg 9 | nah_bis 1.43 mittel_bis 7.73 | nnnnnmmmmmmmmmmmmmmmmmmmmmmmmmffffffffff
 PAAR Riesenegel -> Riesenspinne | an | R 0.00 weg 9 | nah_bis 1.43 mittel_bis 7.73 | nnnnnmmmmmmmmmmmmmmmmmmmmmmmmmffffffffff
 PAAR Riesenegel -> Riesenspinne | gebunden | R 0.00 weg 0 | nah_bis 1.43 mittel_bis 1.43 | nnnnnfffffffffffffffffffffffffffffffffff
+PAAR Riesenegel -> Große Spinne | aus | R 0.00 weg 9 | nah_bis 1.75 mittel_bis 8.04 | nnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmmffffffff
+PAAR Riesenegel -> Große Spinne | an | R 0.00 weg 9 | nah_bis 1.75 mittel_bis 8.04 | nnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmmffffffff
+PAAR Riesenegel -> Große Spinne | gebunden | R 0.00 weg 0 | nah_bis 1.75 mittel_bis 1.75 | nnnnnnffffffffffffffffffffffffffffffffff
 PAAR Riesenegel -> Goblin | aus | R 0.00 weg 9 | nah_bis 1.02 mittel_bis 7.32 | nnnnmmmmmmmmmmmmmmmmmmmmmmmmmfffffffffff
 PAAR Riesenegel -> Goblin | an | R 0.00 weg 9 | nah_bis 1.02 mittel_bis 7.32 | nnnnmmmmmmmmmmmmmmmmmmmmmmmmmfffffffffff
 PAAR Riesenegel -> Goblin | gebunden | R 0.00 weg 0 | nah_bis 1.02 mittel_bis 1.02 | nnnnffffffffffffffffffffffffffffffffffff
@@ -2077,6 +2242,9 @@ PAAR Säureschnecke -> Grimmzahn | gebunden | R 0.07 weg 0 | nah_bis 4.30 mittel
 PAAR Säureschnecke -> Riesenspinne | aus | R 0.07 weg 3 | nah_bis 2.75 mittel_bis 4.85 | nnnnnnnnnnnmmmmmmmmfffffffffffffffffffff
 PAAR Säureschnecke -> Riesenspinne | an | R 0.07 weg 3 | nah_bis 2.75 mittel_bis 4.85 | nnnnnnnnnnnmmmmmmmmfffffffffffffffffffff
 PAAR Säureschnecke -> Riesenspinne | gebunden | R 0.07 weg 0 | nah_bis 2.75 mittel_bis 2.75 | nnnnnnnnnnnfffffffffffffffffffffffffffff
+PAAR Säureschnecke -> Große Spinne | aus | R 0.07 weg 3 | nah_bis 3.06 mittel_bis 5.16 | nnnnnnnnnnnnmmmmmmmmffffffffffffffffffff
+PAAR Säureschnecke -> Große Spinne | an | R 0.07 weg 3 | nah_bis 3.06 mittel_bis 5.16 | nnnnnnnnnnnnmmmmmmmmffffffffffffffffffff
+PAAR Säureschnecke -> Große Spinne | gebunden | R 0.07 weg 0 | nah_bis 3.06 mittel_bis 3.06 | nnnnnnnnnnnnffffffffffffffffffffffffffff
 PAAR Säureschnecke -> Goblin | aus | R 0.07 weg 3 | nah_bis 2.34 mittel_bis 4.44 | nnnnnnnnnmmmmmmmmfffffffffffffffffffffff
 PAAR Säureschnecke -> Goblin | an | R 0.07 weg 3 | nah_bis 2.34 mittel_bis 4.44 | nnnnnnnnnmmmmmmmmfffffffffffffffffffffff
 PAAR Säureschnecke -> Goblin | gebunden | R 0.07 weg 0 | nah_bis 2.34 mittel_bis 2.34 | nnnnnnnnnfffffffffffffffffffffffffffffff
@@ -2179,6 +2347,9 @@ PAAR Riesenfledermaus -> Grimmzahn | gebunden | R 0.00 weg 0 | nah_bis 2.80 mitt
 PAAR Riesenfledermaus -> Riesenspinne | aus | R 0.00 weg 9 | nah_bis 1.25 mittel_bis 7.55 | nnnnnmmmmmmmmmmmmmmmmmmmmmmmmmffffffffff
 PAAR Riesenfledermaus -> Riesenspinne | an | R 0.00 weg 9 | nah_bis 1.25 mittel_bis 7.55 | nnnnnmmmmmmmmmmmmmmmmmmmmmmmmmffffffffff
 PAAR Riesenfledermaus -> Riesenspinne | gebunden | R 0.00 weg 0 | nah_bis 1.25 mittel_bis 1.25 | nnnnnfffffffffffffffffffffffffffffffffff
+PAAR Riesenfledermaus -> Große Spinne | aus | R 0.00 weg 9 | nah_bis 1.56 mittel_bis 7.87 | nnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmfffffffff
+PAAR Riesenfledermaus -> Große Spinne | an | R 0.00 weg 9 | nah_bis 1.56 mittel_bis 7.87 | nnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmfffffffff
+PAAR Riesenfledermaus -> Große Spinne | gebunden | R 0.00 weg 0 | nah_bis 1.56 mittel_bis 1.56 | nnnnnnffffffffffffffffffffffffffffffffff
 PAAR Riesenfledermaus -> Goblin | aus | R 0.00 weg 9 | nah_bis 0.84 mittel_bis 7.14 | nnnmmmmmmmmmmmmmmmmmmmmmmmmmffffffffffff
 PAAR Riesenfledermaus -> Goblin | an | R 0.00 weg 9 | nah_bis 0.84 mittel_bis 7.14 | nnnmmmmmmmmmmmmmmmmmmmmmmmmmffffffffffff
 PAAR Riesenfledermaus -> Goblin | gebunden | R 0.00 weg 0 | nah_bis 0.84 mittel_bis 0.84 | nnnfffffffffffffffffffffffffffffffffffff
@@ -2281,6 +2452,9 @@ PAAR Skelett:schwert -> Grimmzahn | gebunden | R 1.31 weg 0 | nah_bis 3.97 mitte
 PAAR Skelett:schwert -> Riesenspinne | aus | R 1.31 weg 6 | nah_bis 2.42 mittel_bis 6.62 | nnnnnnnnnmmmmmmmmmmmmmmmmmffffffffffffff
 PAAR Skelett:schwert -> Riesenspinne | an | R 1.31 weg 6 | nah_bis 2.42 mittel_bis 6.62 | nnnnnnnnnmmmmmmmmmmmmmmmmmffffffffffffff
 PAAR Skelett:schwert -> Riesenspinne | gebunden | R 1.31 weg 0 | nah_bis 2.42 mittel_bis 2.42 | nnnnnnnnnfffffffffffffffffffffffffffffff
+PAAR Skelett:schwert -> Große Spinne | aus | R 1.31 weg 6 | nah_bis 2.74 mittel_bis 6.93 | nnnnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffff
+PAAR Skelett:schwert -> Große Spinne | an | R 1.31 weg 6 | nah_bis 2.74 mittel_bis 6.93 | nnnnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffff
+PAAR Skelett:schwert -> Große Spinne | gebunden | R 1.31 weg 0 | nah_bis 2.74 mittel_bis 2.74 | nnnnnnnnnnffffffffffffffffffffffffffffff
 PAAR Skelett:schwert -> Goblin | aus | R 1.31 weg 6 | nah_bis 2.01 mittel_bis 6.21 | nnnnnnnnmmmmmmmmmmmmmmmmffffffffffffffff
 PAAR Skelett:schwert -> Goblin | an | R 1.31 weg 6 | nah_bis 2.01 mittel_bis 6.21 | nnnnnnnnmmmmmmmmmmmmmmmmffffffffffffffff
 PAAR Skelett:schwert -> Goblin | gebunden | R 1.31 weg 0 | nah_bis 2.01 mittel_bis 2.01 | nnnnnnnnffffffffffffffffffffffffffffffff
@@ -2383,6 +2557,9 @@ PAAR Skelett:schild -> Grimmzahn | gebunden | R 1.26 weg 0 | nah_bis 4.06 mittel
 PAAR Skelett:schild -> Riesenspinne | aus | R 1.26 weg 6 | nah_bis 2.51 mittel_bis 6.71 | nnnnnnnnnnmmmmmmmmmmmmmmmmffffffffffffff
 PAAR Skelett:schild -> Riesenspinne | an | R 1.26 weg 6 | nah_bis 2.51 mittel_bis 6.71 | nnnnnnnnnnmmmmmmmmmmmmmmmmffffffffffffff
 PAAR Skelett:schild -> Riesenspinne | gebunden | R 1.26 weg 0 | nah_bis 2.51 mittel_bis 2.51 | nnnnnnnnnnffffffffffffffffffffffffffffff
+PAAR Skelett:schild -> Große Spinne | aus | R 1.26 weg 6 | nah_bis 2.83 mittel_bis 7.02 | nnnnnnnnnnnmmmmmmmmmmmmmmmmmffffffffffff
+PAAR Skelett:schild -> Große Spinne | an | R 1.26 weg 6 | nah_bis 2.83 mittel_bis 7.02 | nnnnnnnnnnnmmmmmmmmmmmmmmmmmffffffffffff
+PAAR Skelett:schild -> Große Spinne | gebunden | R 1.26 weg 0 | nah_bis 2.83 mittel_bis 2.83 | nnnnnnnnnnnfffffffffffffffffffffffffffff
 PAAR Skelett:schild -> Goblin | aus | R 1.26 weg 6 | nah_bis 2.10 mittel_bis 6.30 | nnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffffff
 PAAR Skelett:schild -> Goblin | an | R 1.26 weg 6 | nah_bis 2.10 mittel_bis 6.30 | nnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffffff
 PAAR Skelett:schild -> Goblin | gebunden | R 1.26 weg 0 | nah_bis 2.10 mittel_bis 2.10 | nnnnnnnnffffffffffffffffffffffffffffffff
@@ -2485,6 +2662,9 @@ PAAR Skelett:speer -> Grimmzahn | gebunden | R 1.45 weg 0 | nah_bis 4.10 mittel_
 PAAR Skelett:speer -> Riesenspinne | aus | R 1.45 weg 6 | nah_bis 2.55 mittel_bis 6.75 | nnnnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffff
 PAAR Skelett:speer -> Riesenspinne | an | R 1.45 weg 6 | nah_bis 2.55 mittel_bis 6.75 | nnnnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffff
 PAAR Skelett:speer -> Riesenspinne | gebunden | R 1.45 weg 0 | nah_bis 2.55 mittel_bis 2.55 | nnnnnnnnnnffffffffffffffffffffffffffffff
+PAAR Skelett:speer -> Große Spinne | aus | R 1.45 weg 6 | nah_bis 2.87 mittel_bis 7.06 | nnnnnnnnnnnmmmmmmmmmmmmmmmmmffffffffffff
+PAAR Skelett:speer -> Große Spinne | an | R 1.45 weg 6 | nah_bis 2.87 mittel_bis 7.06 | nnnnnnnnnnnmmmmmmmmmmmmmmmmmffffffffffff
+PAAR Skelett:speer -> Große Spinne | gebunden | R 1.45 weg 0 | nah_bis 2.87 mittel_bis 2.87 | nnnnnnnnnnnfffffffffffffffffffffffffffff
 PAAR Skelett:speer -> Goblin | aus | R 1.45 weg 6 | nah_bis 2.14 mittel_bis 6.34 | nnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffffff
 PAAR Skelett:speer -> Goblin | an | R 1.45 weg 6 | nah_bis 2.14 mittel_bis 6.34 | nnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffffff
 PAAR Skelett:speer -> Goblin | gebunden | R 1.45 weg 0 | nah_bis 2.14 mittel_bis 2.14 | nnnnnnnnffffffffffffffffffffffffffffffff
@@ -2587,6 +2767,9 @@ PAAR Wiedergänger:lumpen -> Grimmzahn | gebunden | R 1.16 weg 0 | nah_bis 4.23 
 PAAR Wiedergänger:lumpen -> Riesenspinne | aus | R 1.16 weg 3 | nah_bis 2.68 mittel_bis 4.78 | nnnnnnnnnnmmmmmmmmmfffffffffffffffffffff
 PAAR Wiedergänger:lumpen -> Riesenspinne | an | R 1.16 weg 3 | nah_bis 2.68 mittel_bis 4.78 | nnnnnnnnnnmmmmmmmmmfffffffffffffffffffff
 PAAR Wiedergänger:lumpen -> Riesenspinne | gebunden | R 1.16 weg 0 | nah_bis 2.68 mittel_bis 2.68 | nnnnnnnnnnffffffffffffffffffffffffffffff
+PAAR Wiedergänger:lumpen -> Große Spinne | aus | R 1.16 weg 3 | nah_bis 3.00 mittel_bis 5.09 | nnnnnnnnnnnmmmmmmmmmffffffffffffffffffff
+PAAR Wiedergänger:lumpen -> Große Spinne | an | R 1.16 weg 3 | nah_bis 3.00 mittel_bis 5.09 | nnnnnnnnnnnmmmmmmmmmffffffffffffffffffff
+PAAR Wiedergänger:lumpen -> Große Spinne | gebunden | R 1.16 weg 0 | nah_bis 3.00 mittel_bis 3.00 | nnnnnnnnnnnfffffffffffffffffffffffffffff
 PAAR Wiedergänger:lumpen -> Goblin | aus | R 1.16 weg 3 | nah_bis 2.27 mittel_bis 4.37 | nnnnnnnnnmmmmmmmmfffffffffffffffffffffff
 PAAR Wiedergänger:lumpen -> Goblin | an | R 1.16 weg 3 | nah_bis 2.27 mittel_bis 4.37 | nnnnnnnnnmmmmmmmmfffffffffffffffffffffff
 PAAR Wiedergänger:lumpen -> Goblin | gebunden | R 1.16 weg 0 | nah_bis 2.27 mittel_bis 2.27 | nnnnnnnnnfffffffffffffffffffffffffffffff
@@ -2689,6 +2872,9 @@ PAAR Wiedergänger:hemd -> Grimmzahn | gebunden | R 1.12 weg 0 | nah_bis 4.17 mi
 PAAR Wiedergänger:hemd -> Riesenspinne | aus | R 1.12 weg 3 | nah_bis 2.62 mittel_bis 4.72 | nnnnnnnnnnmmmmmmmmffffffffffffffffffffff
 PAAR Wiedergänger:hemd -> Riesenspinne | an | R 1.12 weg 3 | nah_bis 2.62 mittel_bis 4.72 | nnnnnnnnnnmmmmmmmmffffffffffffffffffffff
 PAAR Wiedergänger:hemd -> Riesenspinne | gebunden | R 1.12 weg 0 | nah_bis 2.62 mittel_bis 2.62 | nnnnnnnnnnffffffffffffffffffffffffffffff
+PAAR Wiedergänger:hemd -> Große Spinne | aus | R 1.12 weg 3 | nah_bis 2.94 mittel_bis 5.04 | nnnnnnnnnnnmmmmmmmmmffffffffffffffffffff
+PAAR Wiedergänger:hemd -> Große Spinne | an | R 1.12 weg 3 | nah_bis 2.94 mittel_bis 5.04 | nnnnnnnnnnnmmmmmmmmmffffffffffffffffffff
+PAAR Wiedergänger:hemd -> Große Spinne | gebunden | R 1.12 weg 0 | nah_bis 2.94 mittel_bis 2.94 | nnnnnnnnnnnfffffffffffffffffffffffffffff
 PAAR Wiedergänger:hemd -> Goblin | aus | R 1.12 weg 3 | nah_bis 2.21 mittel_bis 4.31 | nnnnnnnnmmmmmmmmmfffffffffffffffffffffff
 PAAR Wiedergänger:hemd -> Goblin | an | R 1.12 weg 3 | nah_bis 2.21 mittel_bis 4.31 | nnnnnnnnmmmmmmmmmfffffffffffffffffffffff
 PAAR Wiedergänger:hemd -> Goblin | gebunden | R 1.12 weg 0 | nah_bis 2.21 mittel_bis 2.21 | nnnnnnnnffffffffffffffffffffffffffffffff
@@ -2791,6 +2977,9 @@ PAAR Wiedergänger:kette -> Grimmzahn | gebunden | R 1.08 weg 0 | nah_bis 4.13 m
 PAAR Wiedergänger:kette -> Riesenspinne | aus | R 1.08 weg 3 | nah_bis 2.58 mittel_bis 4.68 | nnnnnnnnnnmmmmmmmmffffffffffffffffffffff
 PAAR Wiedergänger:kette -> Riesenspinne | an | R 1.08 weg 3 | nah_bis 2.58 mittel_bis 4.68 | nnnnnnnnnnmmmmmmmmffffffffffffffffffffff
 PAAR Wiedergänger:kette -> Riesenspinne | gebunden | R 1.08 weg 0 | nah_bis 2.58 mittel_bis 2.58 | nnnnnnnnnnffffffffffffffffffffffffffffff
+PAAR Wiedergänger:kette -> Große Spinne | aus | R 1.08 weg 3 | nah_bis 2.90 mittel_bis 4.99 | nnnnnnnnnnnmmmmmmmmfffffffffffffffffffff
+PAAR Wiedergänger:kette -> Große Spinne | an | R 1.08 weg 3 | nah_bis 2.90 mittel_bis 4.99 | nnnnnnnnnnnmmmmmmmmfffffffffffffffffffff
+PAAR Wiedergänger:kette -> Große Spinne | gebunden | R 1.08 weg 0 | nah_bis 2.90 mittel_bis 2.90 | nnnnnnnnnnnfffffffffffffffffffffffffffff
 PAAR Wiedergänger:kette -> Goblin | aus | R 1.08 weg 3 | nah_bis 2.17 mittel_bis 4.27 | nnnnnnnnmmmmmmmmmfffffffffffffffffffffff
 PAAR Wiedergänger:kette -> Goblin | an | R 1.08 weg 3 | nah_bis 2.17 mittel_bis 4.27 | nnnnnnnnmmmmmmmmmfffffffffffffffffffffff
 PAAR Wiedergänger:kette -> Goblin | gebunden | R 1.08 weg 0 | nah_bis 2.17 mittel_bis 2.17 | nnnnnnnnffffffffffffffffffffffffffffffff
@@ -2893,6 +3082,9 @@ PAAR Grabhund -> Grimmzahn | gebunden | R 0.10 weg 0 | nah_bis 3.72 mittel_bis 3
 PAAR Grabhund -> Riesenspinne | aus | R 0.10 weg 6 | nah_bis 2.17 mittel_bis 6.37 | nnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffffff
 PAAR Grabhund -> Riesenspinne | an | R 0.10 weg 6 | nah_bis 2.17 mittel_bis 6.37 | nnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffffff
 PAAR Grabhund -> Riesenspinne | gebunden | R 0.10 weg 0 | nah_bis 2.17 mittel_bis 2.17 | nnnnnnnnffffffffffffffffffffffffffffffff
+PAAR Grabhund -> Große Spinne | aus | R 0.10 weg 6 | nah_bis 2.48 mittel_bis 6.68 | nnnnnnnnnmmmmmmmmmmmmmmmmmffffffffffffff
+PAAR Grabhund -> Große Spinne | an | R 0.10 weg 6 | nah_bis 2.48 mittel_bis 6.68 | nnnnnnnnnmmmmmmmmmmmmmmmmmffffffffffffff
+PAAR Grabhund -> Große Spinne | gebunden | R 0.10 weg 0 | nah_bis 2.48 mittel_bis 2.48 | nnnnnnnnnfffffffffffffffffffffffffffffff
 PAAR Grabhund -> Goblin | aus | R 0.10 weg 6 | nah_bis 1.76 mittel_bis 5.96 | nnnnnnnmmmmmmmmmmmmmmmmfffffffffffffffff
 PAAR Grabhund -> Goblin | an | R 0.10 weg 6 | nah_bis 1.76 mittel_bis 5.96 | nnnnnnnmmmmmmmmmmmmmmmmfffffffffffffffff
 PAAR Grabhund -> Goblin | gebunden | R 0.10 weg 0 | nah_bis 1.76 mittel_bis 1.76 | nnnnnnnfffffffffffffffffffffffffffffffff
@@ -2995,6 +3187,9 @@ PAAR Krogg -> Grimmzahn | gebunden | R 1.91 weg 0 | nah_bis 4.92 mittel_bis 4.92
 PAAR Krogg -> Riesenspinne | aus | R 1.91 weg 6 | nah_bis 3.37 mittel_bis 7.57 | nnnnnnnnnnnnnmmmmmmmmmmmmmmmmmffffffffff
 PAAR Krogg -> Riesenspinne | an | R 1.91 weg 9 | nah_bis 3.37 mittel_bis 9.67 | nnnnnnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmff
 PAAR Krogg -> Riesenspinne | gebunden | R 1.91 weg 0 | nah_bis 3.37 mittel_bis 3.37 | nnnnnnnnnnnnnfffffffffffffffffffffffffff
+PAAR Krogg -> Große Spinne | aus | R 1.91 weg 6 | nah_bis 3.69 mittel_bis 7.88 | nnnnnnnnnnnnnnmmmmmmmmmmmmmmmmmfffffffff
+PAAR Krogg -> Große Spinne | an | R 1.91 weg 9 | nah_bis 3.69 mittel_bis 9.98 | nnnnnnnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmf
+PAAR Krogg -> Große Spinne | gebunden | R 1.91 weg 0 | nah_bis 3.69 mittel_bis 3.69 | nnnnnnnnnnnnnnffffffffffffffffffffffffff
 PAAR Krogg -> Goblin | aus | R 1.91 weg 6 | nah_bis 2.96 mittel_bis 7.16 | nnnnnnnnnnnmmmmmmmmmmmmmmmmmffffffffffff
 PAAR Krogg -> Goblin | an | R 1.91 weg 9 | nah_bis 2.96 mittel_bis 9.26 | nnnnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmmfff
 PAAR Krogg -> Goblin | gebunden | R 1.91 weg 0 | nah_bis 2.96 mittel_bis 2.96 | nnnnnnnnnnnfffffffffffffffffffffffffffff
@@ -3097,6 +3292,9 @@ PAAR Grak -> Grimmzahn | gebunden | R 1.67 weg 0 | nah_bis 4.65 mittel_bis 4.65 
 PAAR Grak -> Riesenspinne | aus | R 1.67 weg 6 | nah_bis 3.10 mittel_bis 7.30 | nnnnnnnnnnnnmmmmmmmmmmmmmmmmmfffffffffff
 PAAR Grak -> Riesenspinne | an | R 1.67 weg 9 | nah_bis 3.10 mittel_bis 9.40 | nnnnnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmfff
 PAAR Grak -> Riesenspinne | gebunden | R 1.67 weg 0 | nah_bis 3.10 mittel_bis 3.10 | nnnnnnnnnnnnffffffffffffffffffffffffffff
+PAAR Grak -> Große Spinne | aus | R 1.67 weg 6 | nah_bis 3.42 mittel_bis 7.61 | nnnnnnnnnnnnnmmmmmmmmmmmmmmmmmffffffffff
+PAAR Grak -> Große Spinne | an | R 1.67 weg 9 | nah_bis 3.42 mittel_bis 9.71 | nnnnnnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmff
+PAAR Grak -> Große Spinne | gebunden | R 1.67 weg 0 | nah_bis 3.42 mittel_bis 3.42 | nnnnnnnnnnnnnfffffffffffffffffffffffffff
 PAAR Grak -> Goblin | aus | R 1.67 weg 6 | nah_bis 2.69 mittel_bis 6.89 | nnnnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffff
 PAAR Grak -> Goblin | an | R 1.67 weg 9 | nah_bis 2.69 mittel_bis 8.99 | nnnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmfffff
 PAAR Grak -> Goblin | gebunden | R 1.67 weg 0 | nah_bis 2.69 mittel_bis 2.69 | nnnnnnnnnnffffffffffffffffffffffffffffff
@@ -3199,6 +3397,9 @@ PAAR held:FIGHTER:rapier -> Grimmzahn | gebunden | R 0.80 weg 0 | nah_bis 3.93 m
 PAAR held:FIGHTER:rapier -> Riesenspinne | aus | R 0.80 weg 6 | nah_bis 2.38 mittel_bis 6.58 | nnnnnnnnnmmmmmmmmmmmmmmmmmffffffffffffff
 PAAR held:FIGHTER:rapier -> Riesenspinne | an | R 0.80 weg 9 | nah_bis 2.38 mittel_bis 8.68 | nnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmffffff
 PAAR held:FIGHTER:rapier -> Riesenspinne | gebunden | R 0.80 weg 0 | nah_bis 2.38 mittel_bis 2.38 | nnnnnnnnnfffffffffffffffffffffffffffffff
+PAAR held:FIGHTER:rapier -> Große Spinne | aus | R 0.80 weg 6 | nah_bis 2.70 mittel_bis 6.89 | nnnnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffff
+PAAR held:FIGHTER:rapier -> Große Spinne | an | R 0.80 weg 9 | nah_bis 2.70 mittel_bis 8.99 | nnnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmfffff
+PAAR held:FIGHTER:rapier -> Große Spinne | gebunden | R 0.80 weg 0 | nah_bis 2.70 mittel_bis 2.70 | nnnnnnnnnnffffffffffffffffffffffffffffff
 PAAR held:FIGHTER:rapier -> Goblin | aus | R 0.80 weg 6 | nah_bis 1.97 mittel_bis 6.17 | nnnnnnnmmmmmmmmmmmmmmmmmffffffffffffffff
 PAAR held:FIGHTER:rapier -> Goblin | an | R 0.80 weg 9 | nah_bis 1.97 mittel_bis 8.27 | nnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmmfffffff
 PAAR held:FIGHTER:rapier -> Goblin | gebunden | R 0.80 weg 0 | nah_bis 1.97 mittel_bis 1.97 | nnnnnnnfffffffffffffffffffffffffffffffff
@@ -3301,6 +3502,9 @@ PAAR held:FIGHTER:spear -> Grimmzahn | gebunden | R 1.50 weg 0 | nah_bis 4.63 mi
 PAAR held:FIGHTER:spear -> Riesenspinne | aus | R 1.50 weg 6 | nah_bis 3.08 mittel_bis 7.28 | nnnnnnnnnnnnmmmmmmmmmmmmmmmmmfffffffffff
 PAAR held:FIGHTER:spear -> Riesenspinne | an | R 1.50 weg 9 | nah_bis 3.08 mittel_bis 9.38 | nnnnnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmfff
 PAAR held:FIGHTER:spear -> Riesenspinne | gebunden | R 1.50 weg 0 | nah_bis 3.08 mittel_bis 3.08 | nnnnnnnnnnnnffffffffffffffffffffffffffff
+PAAR held:FIGHTER:spear -> Große Spinne | aus | R 1.50 weg 6 | nah_bis 3.40 mittel_bis 7.59 | nnnnnnnnnnnnnmmmmmmmmmmmmmmmmmffffffffff
+PAAR held:FIGHTER:spear -> Große Spinne | an | R 1.50 weg 9 | nah_bis 3.40 mittel_bis 9.70 | nnnnnnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmff
+PAAR held:FIGHTER:spear -> Große Spinne | gebunden | R 1.50 weg 0 | nah_bis 3.40 mittel_bis 3.40 | nnnnnnnnnnnnnfffffffffffffffffffffffffff
 PAAR held:FIGHTER:spear -> Goblin | aus | R 1.50 weg 6 | nah_bis 2.67 mittel_bis 6.87 | nnnnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffff
 PAAR held:FIGHTER:spear -> Goblin | an | R 1.50 weg 9 | nah_bis 2.67 mittel_bis 8.97 | nnnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmfffff
 PAAR held:FIGHTER:spear -> Goblin | gebunden | R 1.50 weg 0 | nah_bis 2.67 mittel_bis 2.67 | nnnnnnnnnnffffffffffffffffffffffffffffff
@@ -3403,6 +3607,9 @@ PAAR Skelett -> Grimmzahn | gebunden | R 1.29 weg 0 | nah_bis 3.95 mittel_bis 3.
 PAAR Skelett -> Riesenspinne | aus | R 1.29 weg 6 | nah_bis 2.40 mittel_bis 6.60 | nnnnnnnnnmmmmmmmmmmmmmmmmmffffffffffffff
 PAAR Skelett -> Riesenspinne | an | R 1.29 weg 6 | nah_bis 2.40 mittel_bis 6.60 | nnnnnnnnnmmmmmmmmmmmmmmmmmffffffffffffff
 PAAR Skelett -> Riesenspinne | gebunden | R 1.29 weg 0 | nah_bis 2.40 mittel_bis 2.40 | nnnnnnnnnfffffffffffffffffffffffffffffff
+PAAR Skelett -> Große Spinne | aus | R 1.29 weg 6 | nah_bis 2.71 mittel_bis 6.91 | nnnnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffff
+PAAR Skelett -> Große Spinne | an | R 1.29 weg 6 | nah_bis 2.71 mittel_bis 6.91 | nnnnnnnnnnmmmmmmmmmmmmmmmmmfffffffffffff
+PAAR Skelett -> Große Spinne | gebunden | R 1.29 weg 0 | nah_bis 2.71 mittel_bis 2.71 | nnnnnnnnnnffffffffffffffffffffffffffffff
 PAAR Skelett -> Goblin | aus | R 1.29 weg 6 | nah_bis 1.99 mittel_bis 6.19 | nnnnnnnmmmmmmmmmmmmmmmmmffffffffffffffff
 PAAR Skelett -> Goblin | an | R 1.29 weg 6 | nah_bis 1.99 mittel_bis 6.19 | nnnnnnnmmmmmmmmmmmmmmmmmffffffffffffffff
 PAAR Skelett -> Goblin | gebunden | R 1.29 weg 0 | nah_bis 1.99 mittel_bis 1.99 | nnnnnnnfffffffffffffffffffffffffffffffff
@@ -3505,6 +3712,9 @@ PAAR Wiedergänger -> Grimmzahn | gebunden | R 1.12 weg 0 | nah_bis 4.17 mittel_
 PAAR Wiedergänger -> Riesenspinne | aus | R 1.12 weg 3 | nah_bis 2.62 mittel_bis 4.72 | nnnnnnnnnnmmmmmmmmffffffffffffffffffffff
 PAAR Wiedergänger -> Riesenspinne | an | R 1.12 weg 3 | nah_bis 2.62 mittel_bis 4.72 | nnnnnnnnnnmmmmmmmmffffffffffffffffffffff
 PAAR Wiedergänger -> Riesenspinne | gebunden | R 1.12 weg 0 | nah_bis 2.62 mittel_bis 2.62 | nnnnnnnnnnffffffffffffffffffffffffffffff
+PAAR Wiedergänger -> Große Spinne | aus | R 1.12 weg 3 | nah_bis 2.94 mittel_bis 5.04 | nnnnnnnnnnnmmmmmmmmmffffffffffffffffffff
+PAAR Wiedergänger -> Große Spinne | an | R 1.12 weg 3 | nah_bis 2.94 mittel_bis 5.04 | nnnnnnnnnnnmmmmmmmmmffffffffffffffffffff
+PAAR Wiedergänger -> Große Spinne | gebunden | R 1.12 weg 0 | nah_bis 2.94 mittel_bis 2.94 | nnnnnnnnnnnfffffffffffffffffffffffffffff
 PAAR Wiedergänger -> Goblin | aus | R 1.12 weg 3 | nah_bis 2.21 mittel_bis 4.31 | nnnnnnnnmmmmmmmmmfffffffffffffffffffffff
 PAAR Wiedergänger -> Goblin | an | R 1.12 weg 3 | nah_bis 2.21 mittel_bis 4.31 | nnnnnnnnmmmmmmmmmfffffffffffffffffffffff
 PAAR Wiedergänger -> Goblin | gebunden | R 1.12 weg 0 | nah_bis 2.21 mittel_bis 2.21 | nnnnnnnnffffffffffffffffffffffffffffffff

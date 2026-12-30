@@ -26,6 +26,11 @@
    "de": "Sie spannt ihre Netze zwischen den Stämmen des Tiefen Flüsterwalds, wo kaum Licht durchkommt, und wartet. Morwen kauft ihre Spinnendrüsen, denn aus Gift macht sie Gegengift.",
    "en": "It spins its webs between the trunks of the Deep Whisperwood, where hardly any light gets through, and waits. Morwen buys its spider glands, for out of poison she makes antidote."
   },
+  "great_spider": {
+   "marke": "428.spinne",
+   "de": "Sie spannt ihre Netze zwischen den Stämmen des Tiefen Flüsterwalds, wo kaum Licht durchkommt, und wartet. Morwen kauft ihre Spinnendrüsen, denn aus Gift macht sie Gegengift.",
+   "en": "It spins its webs between the trunks of the Deep Whisperwood, where hardly any light gets through, and waits. Morwen buys its spider glands, for out of poison she makes antidote."
+  },
   "giant_bat": {
    "marke": "428.fledermaus",
    "de": "Bei Tag hängt sie zu Hunderten unter der Decke der Höhle, bei Nacht jagt sie über dem Wald. Sie sieht kaum etwas, aber sie hört jeden Schritt.",
@@ -458,6 +463,10 @@
    "de": "heilt die Seinen und stärkt sie",
    "en": "heals and strengthens his own"
   },
+  "great_spider": {
+   "de": "Feuer verbrennt die Seide",
+   "en": "fire burns the silk"
+  },
   "ghoul": {
    "de": "Weihwasser trifft ihn, sein Biss kann lähmen",
    "en": "holy water hurts it, its bite can paralyze"
@@ -734,6 +743,10 @@
     "de": "Schwarz",
     "en": "Black"
    },
+   "schwarzgelb": {
+    "de": "Schwarzgelb",
+    "en": "Black-yellow"
+   },
    "schwert": {
     "de": "Schwert",
     "en": "Sword"
@@ -963,6 +976,36 @@
    ]
   },
   "giant_spider": {
+   "gold": [
+    2,
+    20
+   ],
+   "dinge": [
+    [
+     "greater_potion",
+     0.15
+    ],
+    [
+     "spider_gland",
+     0.6
+    ],
+    [
+     "spider_silk",
+     0.5
+    ]
+   ],
+   "einzelstueck": [
+    [
+     "cloak_protection",
+     0.03
+    ]
+   ],
+   "zerlegen": [
+    "spider_gland",
+    "spider_silk"
+   ]
+  },
+  "great_spider": {
    "gold": [
     2,
     20
@@ -1377,6 +1420,28 @@
     "gift": 0.5
    }
   },
+  "great_spider": {
+   "denkweise": "Instinkt",
+   "rolle": [
+    "fern",
+    "nah"
+   ],
+   "stufe": 5,
+   "leben": 56,
+   "ruestung": 2,
+   "schaden": 8,
+   "angriff": 28,
+   "abwehr": 27,
+   "wachsamkeit": 45,
+   "art": "nah",
+   "gebiet": [
+    "Tiefer Wald"
+   ],
+   "schwaeche": {
+    "feuer": 1.5,
+    "gift": 0.5
+   }
+  },
   "ghoul": {
    "denkweise": "Stur",
    "rolle": [
@@ -1647,6 +1712,22 @@
    "gruppe": "Tier",
    "kartengruppe": "SPINNE",
    "lauerer": true,
+   "spinnentier": true,
+   "netz": true,
+   "ruhe": [
+    "Lefzen"
+   ]
+  },
+  "great_spider": {
+   "art": "Große Spinne",
+   "de": "Große Spinne",
+   "en": "Great Spider",
+   "gruppe": "Tier",
+   "kartengruppe": "SPINNE2",
+   "lauerer": true,
+   "spinnentier": true,
+   "netz": true,
+   "platz_frei_nachbarn": true,
    "ruhe": [
     "Lefzen"
    ]
@@ -1731,6 +1812,11 @@
    "typ": "stich"
   },
   "giant_spider": {
+   "sonder": "POISON",
+   "typ": "stich",
+   "gift": 1.0
+  },
+  "great_spider": {
    "sonder": "POISON",
    "typ": "stich",
    "gift": 1.0

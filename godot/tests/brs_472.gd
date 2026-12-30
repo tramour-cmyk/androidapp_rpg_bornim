@@ -16,7 +16,7 @@ func _lauf() -> void:
 	if Brs.lade().is_empty():
 		print("FALSCH daten/werte.json fehlt"); quit(1); return
 	pruefe("Grenzen", [Brs.grenze(), Brs.hoechste_stufe(), Brs.bedarf(1), Brs.bedarf(5)], [6, 8, 100.0, 500.0])
-	pruefe("Töpfe", [Brs.topf_voll("Wald"), Brs.topf_voll("Tiefer Wald"), Brs.topf_voll("Höhle")], [400.0, 800.0, 920.0])
+	pruefe("Töpfe", [Brs.topf_voll("Wald"), Brs.topf_voll("Tiefer Wald"), Brs.topf_voll("Höhle")], [400.0, 1050.0, 920.0])
 	# Aufstieg
 	var h := Brs.neuer_stand()
 	var r := Brs.gib_erfahrung(h, 100, "kampf")
@@ -37,7 +37,7 @@ func _lauf() -> void:
 	r = Brs.gib_erfahrung(h, 100, "kampf", "Wald")
 	pruefe("Topf leer", [r.gegeben, r.verfallen, r.topf_leer, h.toepfe["Wald"]], [55.0, 45.0, true, 0.0])
 	r = Brs.gib_erfahrung(h, 40, "kampf", "Tiefer Wald")
-	pruefe("anderes Gebiet voll", [r.gegeben, h.toepfe["Tiefer Wald"]], [40.0, 760.0])
+	pruefe("anderes Gebiet voll", [r.gegeben, h.toepfe["Tiefer Wald"]], [40.0, 1010.0])
 	r = Brs.gib_erfahrung(h, 300, "kampf", "Wald", true)
 	pruefe("Boss am Topf vorbei", [r.gegeben, h.toepfe["Wald"]], [300.0, 0.0])
 	# weiche Grenze: ab 6 ein Viertel, bei 8 nichts mehr

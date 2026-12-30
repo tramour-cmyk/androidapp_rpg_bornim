@@ -39,6 +39,12 @@ HAEUTE = {
     'braun': {'grund': 0x5A3E24, 'tief': 0x241A10, 'muster': 0xC2A273, 'zeichnung': 'streifen'},
     'grau': {'grund': 0x7E7A70, 'tief': 0x34322E, 'muster': 0xD2CEC2, 'zeichnung': 'winkel'},
 }
+# K1-004 Große Spinne (Chef Daumen 454514399, WEG 1): eigener Körper 1,35x, v3-Haut Ockergelb-Schwarz, 100 % matt
+GROSS_ID = 'great_spider'
+GROSS_FAKTOR = 1.35
+HAEUTE_GROSS = {
+    'schwarzgelb': {'grund': 0x2A2420, 'tief': 0x121010, 'muster': 0xC2A273, 'zeichnung': 'v3_schwarzgelb'},
+}
 AUGE = 0x151214             # Liste 3: acht Augen, zwei groß, matt (kein Leuchten)
 GIFT = 0x6A6A48             # Gifttropfen gedämpft, nicht grell grün
 KLAUE = 0x1C1A18
@@ -228,14 +234,68 @@ def bemale(mesh, tex_dir, haut):
     return np.clip(srgb(b), 0, 1), w_kl
 
 
-def material(mesh, png):
+def bemale_v3_schwarzgelb(mesh, tex_dir):
+    """v3-Haut (K1-004, Chef Daumen 454514399): schmutziges, gedämpftes Ockergelb auf tiefem Schwarz, 100 % matt."""
+    from PIL import Image, ImageFilter
+    global RNG
+    rng_alt = RNG
+    try:
+        RNG = np.random.default_rng(494)
+        arr_s, w_kl = bemale(mesh, tex_dir, HAEUTE['schwarz'])
+        RNG = np.random.default_rng(494)
+        arr_b, _ = bemale(mesh, tex_dir, HAEUTE['braun'])
+    finally:
+        RNG = rng_alt
+    H, W = arr_s.shape[:2]
+    lum_b = arr_b.mean(axis=2)
+    lum_s = arr_s.mean(axis=2)
+    redness_s = arr_s[..., 0] - arr_s[..., 2]
+    is_eye_neutral = (np.minimum(lum_s, lum_b) > 0.16) & (redness_s < 0.08)
+    rng = np.random.default_rng(1004)
+    n_coarse = np.asarray(
+        Image.fromarray((rng.random((28, 28)) * 255).astype(np.uint8))
+        .resize((W, H), Image.BILINEAR)
+        .filter(ImageFilter.GaussianBlur(14)),
+        dtype=np.float32,
+    ) / 255.0
+    n_med = np.asarray(
+        Image.fromarray((rng.random((110, 110)) * 255).astype(np.uint8))
+        .resize((W, H), Image.BILINEAR)
+        .filter(ImageFilter.GaussianBlur(3.0)),
+        dtype=np.float32,
+    ) / 255.0
+    n_fine = np.asarray(
+        Image.fromarray((rng.random((360, 360)) * 255).astype(np.uint8))
+        .resize((W, H), Image.BILINEAR),
+        dtype=np.float32,
+    ) / 255.0
+    dirt = np.clip(0.45 * n_coarse + 0.35 * n_med + 0.20 * n_fine, 0.0, 1.0)
+    base_lum = np.where(redness_s > 0.08, lum_s * 0.36, lum_s * 0.68)
+    dark_chitin = base_lum[..., None] * np.array([0.80, 0.79, 0.77], dtype=np.float32)
+    dark_chitin *= (0.84 + 0.24 * (1.0 - dirt))[..., None]
+    dark_col = np.where(is_eye_neutral[..., None], arr_s, dark_chitin)
+    raw_mask = np.clip((lum_b - 0.165) / 0.28, 0.0, 1.0) * (~is_eye_neutral).astype(np.float32)
+    erode = np.clip(0.76 + 0.30 * (lum_b / 0.45) - 0.32 * dirt, 0.22, 0.96)
+    w = (np.clip((raw_mask - 0.22) / 0.35, 0.0, 1.0) * erode)[..., None]
+    ochre_base = np.array([0.65, 0.515, 0.15], dtype=np.float32)
+    mud_ochre = np.array([0.36, 0.29, 0.105], dtype=np.float32)
+    grain = np.clip(lum_b / 0.37, 0.60, 0.98)[..., None]
+    mud_mix = np.clip(0.08 + 0.34 * dirt, 0.0, 0.42)[..., None]
+    stripe_col = (ochre_base * (1.0 - mud_mix) + mud_ochre * mud_mix) * grain
+    out = dark_col * (1.0 - w) + stripe_col * w
+    return np.clip(out, 0, 1), w_kl
+
+
+def material(mesh, png, roughness=0.6):
     mat = bpy.data.materials.new('Spinne')
     mat.use_nodes = True
     bsdf = mat.node_tree.nodes.get('Principled BSDF')
     ti = mat.node_tree.nodes.new('ShaderNodeTexImage')
     ti.image = bpy.data.images.load(png, check_existing=False)
     mat.node_tree.links.new(ti.outputs['Color'], bsdf.inputs['Base Color'])
-    bsdf.inputs['Roughness'].default_value = 0.6     # Panzer glänzt etwas, aber nicht nass
+    bsdf.inputs['Roughness'].default_value = roughness     # Panzer glänzt etwas, aber nicht nass (great_spider: 1,0 matt)
+    if roughness >= 1.0 and 'Specular IOR Level' in bsdf.inputs:
+        bsdf.inputs['Specular IOR Level'].default_value = 0.0
     mesh.data.materials.clear()
     mesh.data.materials.append(mat)
 
@@ -431,8 +491,9 @@ def wurzelweg(d, rig, s):
     return wege
 
 
-def baue(haut_name):
-    haut = HAEUTE[haut_name]
+def baue(haut_name, skala=1.0, haut=None, out_id=None):
+    haut = HAEUTE[haut_name] if haut is None else haut
+    out_id = ID if out_id is None else out_id
     fbx, d = quelle()
     tex_dir = d
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -452,12 +513,15 @@ def baue(haut_name):
     print('DREIECKE %d -> %d' % (vorher, tris([mesh])))
     INFO['dreiecke'] = tris([mesh])
     # ------------------------------------------------ Bemalen (vor dem Skalieren: die Muster sind im Kaufnetz gemessen)
-    b, _ = bemale(mesh, tex_dir, haut)
+    if haut.get('zeichnung') == 'v3_schwarzgelb':
+        b, _ = bemale_v3_schwarzgelb(mesh, tex_dir)
+    else:
+        b, _ = bemale(mesh, tex_dir, haut)
     from PIL import Image
     png = os.path.join(OUT, 'tex_spinne_%s.png' % haut_name)
     os.makedirs(OUT, exist_ok=True)
     Image.fromarray((b * 255).astype(np.uint8)).save(png)
-    material(mesh, png)
+    material(mesh, png, 1.0 if haut.get('zeichnung') == 'v3_schwarzgelb' else 0.6)
     # ------------------------------------------------ Bewegungen
     rig.animation_data_create()
     akt = aktionen(d, rig)
@@ -481,6 +545,7 @@ def baue(haut_name):
     if s_k * (hi[0] - lo[0]) <= SPANNE_MAX:
         print('MASS Körper des Kaufs %.3f m: Maßstab %.4f statt %.4f (Spannweite %.3f m)' % (k0, s_k, s, s_k * (hi[0] - lo[0])))
         s = s_k
+    s *= skala
     aussen = bpy.data.objects.new('Spinne', None)
     scn.collection.objects.link(aussen)
     rig.parent = aussen
@@ -630,7 +695,7 @@ def baue(haut_name):
     bpy.ops.object.select_all(action='DESELECT')
     for o in (aussen, rig, mesh):
         o.select_set(True)
-    pfad = os.path.join(OUT, '%s-%s.glb' % (ID, haut_name))
+    pfad = os.path.join(OUT, '%s-%s.glb' % (out_id, haut_name))
     bpy.ops.export_scene.gltf(filepath=pfad, export_format='GLB', use_selection=True, export_animations=True, export_skins=True,
                               export_animation_mode='NLA_TRACKS', export_yup=True, export_apply=False,
                               export_image_format='JPEG', export_jpeg_quality=88)
@@ -841,9 +906,20 @@ def glb_bewegen_haerten(pfad, schleifen=(), max_grad=55.0, naht_bilder=3, max_ru
 
 
 if __name__ == '__main__':
-    namen = [os.environ['FELL']] if os.environ.get('FELL') else list(HAEUTE)
-    info = {}
-    for n in namen:
-        info[n] = baue(n)
-    json.dump(info, open(os.path.join(OUT, '%s-info.json' % ID), 'w'), indent=1, ensure_ascii=False)
-    print('KAUFSPINNE FERTIG %.1f s, Häute %s' % (time.time() - T0, ', '.join(namen)))
+    art = os.environ.get('ART', ID)
+    gebaut = []
+    if art in (ID, 'alle'):
+        namen = [os.environ['FELL']] if os.environ.get('FELL') else list(HAEUTE)
+        info = {}
+        for n in namen:
+            info[n] = baue(n)
+        json.dump(info, open(os.path.join(OUT, '%s-info.json' % ID), 'w'), indent=1, ensure_ascii=False)
+        gebaut += [ID + ':' + n for n in namen]
+    if art in (GROSS_ID, 'alle'):
+        namen_g = [os.environ['FELL']] if os.environ.get('FELL') and art == GROSS_ID else list(HAEUTE_GROSS)
+        info_g = {}
+        for n in namen_g:
+            info_g[n] = baue(n, skala=GROSS_FAKTOR, haut=HAEUTE_GROSS[n], out_id=GROSS_ID)
+        json.dump(info_g, open(os.path.join(OUT, '%s-info.json' % GROSS_ID), 'w'), indent=1, ensure_ascii=False)
+        gebaut += [GROSS_ID + ':' + n for n in namen_g]
+    print('KAUFSPINNE FERTIG %.1f s, Häute %s' % (time.time() - T0, ', '.join(gebaut)))

@@ -14,6 +14,7 @@ Regeln der Rechnung (Vorschlag, Frage an Sokrates, nicht entschieden):
     Schritte mehr, wenn seine Waffe kürzer ist.
 """
 import json, math, os, random, re, statistics, sys
+from decimal import Decimal, ROUND_HALF_UP
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)
@@ -163,16 +164,20 @@ def tempo_kerben(W, key):
     return K["tempo_gegner"].get(art, "normal"), int(K["boss" if boss else "gegner"])
 
 
+def _fmt2(x: float) -> str:
+    return str(Decimal(f"{x:.16f}").quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+
+
 def zeile(A, f, t, modus, tempo, kerben):
     """Eine Zeile je Paar und Sicht: [f] am Zug sieht [t]; modus aus (Kerben aus), an (Kerben an), gebunden."""
     r = arena.reichweite(A, f)
     w = arena.weg_schritte(A, tempo, kerben if modus == "an" else 0, modus == "gebunden")
     s = float(A["schritt_m"])
-    vf, vt = arena.kapsel(A, f)["vorn"], arena.kapsel(A, t)["vorn"]
+    vv = arena.kapsel(A, f)["vorn"] + arena.kapsel(A, t)["vorn"]
     if r is None:
         bis = "nah_bis – mittel_bis –"
     else:
-        bis = f"nah_bis {r + vf + vt:.2f} mittel_bis {r + w * s + vf + vt:.2f}"
+        bis = f"nah_bis {_fmt2(r + vv)} mittel_bis {_fmt2(r + w * s + vv)}"
     wo = "".join(arena.wort(r, w, s, arena.luecke_gegenueber(A, f, t, d))[0] for d in RASTER)
     return f"PAAR {f} -> {t} | {modus} | R {'–' if r is None else f'{r:.2f}'} weg {w} | {bis} | {wo}"
 
@@ -201,7 +206,7 @@ def main():
     W = sim.lade(os.path.join(HIER, "werte.json"))
     if a.paare:
         z = paare(W)
-        open(PAARE, "w", encoding="utf-8").write("\n".join(z) + "\n")
+        open(PAARE, "w", encoding="utf-8", newline="\n").write("\n".join(z) + "\n")
         print(f"{len(z)} Zeilen in {os.path.relpath(PAARE)}")
         return
     H = sim.lade(os.path.join(HIER, "handgemenge.json"))

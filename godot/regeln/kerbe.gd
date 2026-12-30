@@ -166,6 +166,10 @@ func _held() -> Variant:
 	return g[0] if not g.is_empty() else null
 
 
+static func _hat_netz(g: Variant) -> bool:
+	return g != null and g.monster != null and bool(Brs.kennung(String(g.monster.id)).get("netz", false))
+
+
 ## Art eines Gegners nach werte.json (Kennung -> Art); Begleiter nach ihrem Körper (Jungwolf, Leibwache: Wolf)
 static func art_von(f: Variant) -> String:
 	if f.monster == null:
@@ -787,7 +791,7 @@ func planen() -> void:
 				p.gross = true
 			else:
 				p.art = "stab"
-		elif art == "Riesenspinne" and ab(g, z) > NAH and _netz_lohnt(g, z):
+		elif _hat_netz(g) and ab(g, z) > NAH and _netz_lohnt(g, z):
 			p.art = "netz"
 			p.gross = true
 		elif art == "Kobold" and ab(g, z) > NAH and not g.gl.gereizt and aktion_fern(z) == "":
@@ -2030,7 +2034,7 @@ func _heran(g, f, kerbe: int, frei_: int) -> int:
 func _nahbiss_tier(g: RefCounted) -> bool:
 	if not m._ebene_an():
 		return false
-	if String(g.gl.art) == "Riesenspinne" and not spinne_biss:
+	if _hat_netz(g) and not spinne_biss:
 		return false
 	var e: RefCounted = m._ebene()
 	e._faden_schutz.lock()
@@ -2256,7 +2260,7 @@ func gegner_zug() -> void:
 				if ab(g, f) > NAH:
 					_lauer_sagen(g, f, false)
 			continue
-		if art == "Riesenspinne" and p.art == "netz" and ab(g, f) > NAH:     # Netz: Ring, Treffer zieht heran und nimmt eine Kerbe
+		if _hat_netz(g) and p.art == "netz" and ab(g, f) > NAH:     # Netz: Ring, Treffer zieht heran und nimmt eine Kerbe
 			zaehler.netz += 1
 			var weit := Arena.punkt(m, g).distance_to(Arena.punkt(m, f))
 			var r = auf_held(g, f, 1.0, true, 0.0, true, false)
@@ -2290,10 +2294,10 @@ func gegner_zug() -> void:
 		var fr := 99 if (hetzt and g.gl.herr == leit) else frei(String(g.gl.tempo))
 		if m._ebene_an():
 			m._ebene().klemme_reset(g.id)
-		var vorher := Arena.punkt(m, g).distance_to(Arena.punkt(m, f)) if art == "Riesenspinne" and ab(f, g) > NAH else 0.0
+		var vorher := Arena.punkt(m, g).distance_to(Arena.punkt(m, f)) if _hat_netz(g) and ab(f, g) > NAH else 0.0
 		kerbe = _heran(g, f, kerbe, fr)
 		if not g.standing() or ab(g, f) > NAH:
-			if art == "Riesenspinne" and Arena.punkt(m, g).distance_to(Arena.punkt(m, f)) > vorher - Arena.GLEICH:
+			if _hat_netz(g) and Arena.punkt(m, g).distance_to(Arena.punkt(m, f)) > vorher - Arena.GLEICH:
 				g.gl.heran_fest = [Arena.punkt(m, g), Arena.punkt(m, f)]
 			continue
 		if not bool(g.gl.gs_im_weg) or bool(g.gl.get("gs_nachholen", false)):     # 2152: wer schon nah stand, bekommt den Gegenschlag vor dem Schlag
@@ -2402,7 +2406,7 @@ func brechen(g, zeile := "", von: Variant = null) -> bool:
 ## Regel 19 Netz verbrennen (1541, Rest aus 1275; DESIGN-GLUT.md 19): Feuer, das die Riesenspinne trifft, während sie das Netz
 ## angesagt hat, verbrennt es: das Netz geht ins Leere (Zeile [870.14.gegen.spinne]); false ohne angesagtes Netz
 func netz_verbrennt(f: Variant, t: Variant) -> bool:
-	if t.gl.get("art", "") != "Riesenspinne" or String((t.gl.get("plan", {}) as Dictionary).get("art", "")) != "netz" or not t.standing():
+	if not _hat_netz(t) or String((t.gl.get("plan", {}) as Dictionary).get("art", "")) != "netz" or not t.standing():
 		return false
 	if not brechen(t, m.MSG870_GEGEN_SPINNE[m.lang], f):
 		return false

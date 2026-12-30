@@ -179,6 +179,8 @@ def sammeln(modelle=None):
                 mit.append("mit Leibwache: %s × Wolf" % lw.get("anzahl", "?"))
             else:
                 mit.append("%d × %s" % (len(glieder), k) if len(set(glieder)) <= 1 else ", ".join(glieder))
+        elif gruppe:
+            mit.append("1 × %s" % k)
         aussehen = t.get("felle") or (gd_liste(fig, KITS[k]) if k in KITS else [])
         bew_karte = glb_bewegungen(TIERE / KARTENMODELL[k]) if k in KARTENMODELL and (TIERE / KARTENMODELL[k]).exists() else []
         bew_kampf = sorted({b for stem, bs in gebaut.items() if stem == k or stem.startswith(k + "-") for b in bs})
@@ -307,7 +309,7 @@ def stimme_person(p):
 KERBE = WURZEL / "godot/regeln/kerbe.gd"
 BLENDER = WURZEL / "tools/blender348"
 # Felle der gebauten Körper: Körper -> (Bauskript, Name der Tabelle); die Namen liest das Werkzeug dort (Prüfer A 10.12.)
-FELLE_BAU = {"giant_spider": ("kaufspinne.py", "HAEUTE"), "ghoul": ("kaufgrabhund.py", "HAEUTE")}
+FELLE_BAU = {"giant_spider": ("kaufspinne.py", "HAEUTE"), "great_spider": ("kaufspinne.py", "HAEUTE_GROSS"), "ghoul": ("kaufgrabhund.py", "HAEUTE")}
 
 
 def pruefe(treffer, was):
@@ -400,6 +402,8 @@ def kerben_handlungen(w):
         m = re.match(r"\t\t(?:el)?if (.*):\s*(#.*)?$", z)
         if m:
             arten = re.findall(r'art == "([^"]+)"', m.group(1))
+            for tr in re.findall(r"_hat_([a-z_]+)\(g\)", m.group(1)):
+                arten += [v["art"] for k, v in w["kennungen"].items() if not k.startswith("_") and v.get(tr)]
             if arten and re.fullmatch(r'art == "[^"]+"', m.group(1).strip()):
                 allein.update(arten)
             for f in re.findall(r"(_[a-z_]+)\(g, p\)", m.group(1)):

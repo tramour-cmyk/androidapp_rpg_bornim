@@ -145,12 +145,18 @@ func sicher(t: Vector2i) -> Dictionary:
 		if absi(t.x - int(z["x"])) + absi(t.y - int(z["y"])) <= int(z["radius"]): return z
 	return {}
 
-func neu(schon: Array) -> Dictionary:
-	var t := tabelle()
-	if t.is_empty(): return {}
-	var held: Vector2i = spiel.held.kachel if spiel.held else Vector2i(-99, -99)
+func _braucht_frei(art: String) -> bool:
+	return bool(Brs.kennung(art).get("platz_frei_nachbarn", false))
+
+func nachbarn_frei(p: Vector2i) -> bool:
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			var n := p + Vector2i(dx, dy)
+			if n.x < 0 or n.y < 0 or n.x >= karte.breite or n.y >= karte.hoehe or not karte.begehbar(n): return false
+	return true
+
+func _freie_orte(kacheln: Array, held: Vector2i, schon: Array, braucht: bool) -> Array[Vector2i]:
 	var orte: Array[Vector2i] = []
-	var kacheln: Array = enc.get("kacheln", [])
 	for y in karte.hoehe:
 		for x in karte.breite:
 			var p := Vector2i(x, y)
@@ -158,15 +164,32 @@ func neu(schon: Array) -> Dictionary:
 			if absi(x - held.x) + absi(y - held.y) < 7: continue
 			if schon.any(func(o): return absi(o["kachel"].x - x) + absi(o["kachel"].y - y) < 3): continue
 			if not sicher(p).is_empty(): continue
+			if braucht and not nachbarn_frei(p): continue
 			orte.append(p)
+	return orte
+
+func neu(schon: Array) -> Dictionary:
+	var t := tabelle()
+	if t.is_empty(): return {}
+	var held: Vector2i = spiel.held.kachel if spiel.held else Vector2i(-99, -99)
+	var kacheln: Array = enc.get("kacheln", [])
+	var art := ziehe(t)
+	var braucht := _braucht_frei(art)
+	var orte := _freie_orte(kacheln, held, schon, braucht)
+	if orte.is_empty() and braucht:
+		var ohne_breit := t.filter(func(e): return not _braucht_frei(String(e[0])))
+		if ohne_breit.is_empty(): return {}
+		art = ziehe(ohne_breit)
+		orte = _freie_orte(kacheln, held, schon, false)
 	if orte.is_empty(): return {}
 	var p := orte[zufall.randi_range(0, orte.size() - 1)]
 	var blicke := [Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0)]
-	return {"art": ziehe(t), "kachel": p, "heim": p, "blick": blicke[zufall.randi_range(0, 3)], "nr": zufall.randi_range(1, 4)}
+	return {"art": art, "kachel": p, "heim": p, "blick": blicke[zufall.randi_range(0, 3)], "nr": zufall.randi_range(1, 4)}
 
 # ---------------------------------------------------------------- wie updateRoamers
 func frei(p: Vector2i, ohne: Streuner = null) -> bool:
 	if not karte.begehbar(p) or not karte.ausgang(p).is_empty() or not sicher(p).is_empty(): return false
+	if ohne != null and not ohne.jagt and not ohne.heimweg and not ohne.flieht and _braucht_frei(ohne.art) and not nachbarn_frei(p): return false
 	if p == spiel.held.kachel: return false
 	for s in liste:
 		if s == ohne: continue
