@@ -214,6 +214,10 @@ func setup(f, k) -> void:
 	# Achse des Kampforts (ihr Umriss bestimmt die Plätze der Gegner); zum Feind dreht sie danach mit der Drehbewegung (_partei_blick)
 	_face(kampfort.facing(false) if fighter.monster == null and kampfort else Vector3.ZERO, true)
 	_idle()
+	if stoss_ruhe != null:
+		stoss_ruhe.ziel = _stoss_ruhe_ziel()
+		if stoss_ruhe.ziel > 0.0 and anim != null:
+			stoss_ruhe.sofort(String(anim.assigned_animation))
 	_ground_shadow()
 	_funke_kampf()
 	if art() == "dire_wolf":     # 348.7 Runde 7: Grimmzahns Augen glühen (Prüfer Runde 6: „flache rote Scheibe“)
@@ -1591,6 +1595,21 @@ func _atem_an() -> void:
 		stoss_hoehe.anim = anim
 		stoss_hoehe.atem = atem
 		sk.add_child(stoss_hoehe)
+	if stoss_ruhe_regel.is_empty() and FileAccess.file_exists(STOSS_RUHE_REGEL):
+		var srj: Variant = JSON.parse_string(FileAccess.get_file_as_string(STOSS_RUHE_REGEL))
+		if srj is Dictionary:
+			stoss_ruhe_regel = srj
+	if not stoss_ruhe_regel.is_empty():
+		stoss_ruhe = preload("res://kampf/stoss_ruhe.gd").new()
+		stoss_ruhe.name = "StossRuhe"
+		stoss_ruhe.regel = stoss_ruhe_regel
+		stoss_ruhe.anim = anim
+		sk.add_child(stoss_ruhe)
+
+
+const STOSS_RUHE_REGEL := "res://regeln/stoss_ruhe.json"
+static var stoss_ruhe_regel: Dictionary = {}
+var stoss_ruhe: Variant = null
 
 
 const STICH_REGEL := "res://regeln/stich.json"
@@ -1609,6 +1628,21 @@ static func _klinge_regel_laden() -> Dictionary:
 	return klinge_regel
 var klinge_tief: Variant = null
 var wehr_gegen: Variant = null     # der Angreifer, gegen den die laufende Abwehr gilt (kampfort.gd)
+
+
+## K1-036: greift die Kampf-Ruhehaltung für Stoßwaffen (kampf/stoss_ruhe.gd, regeln/stoss_ruhe.json)?
+## Nur in den gelisteten Ruhebewegungen und nur bei Waffen mit Stoßregel (Arena.stoss_regel(), keine Waffennamen im Code).
+func _stoss_ruhe_ziel() -> float:
+	if stoss_ruhe == null or anim == null or down or liegt_lage != "" or not kauf or fighter.monster != null:
+		return 0.0
+	var w: Variant = _in_hand()
+	var main: String = "" if w == null or w.get("id") == null else String(w.get("id"))
+	if main == "" or Arena.stoss_regel(main).is_empty():
+		return 0.0
+	var bew := String(anim.current_animation) if anim.is_playing() else String(anim.assigned_animation)
+	if not (stoss_ruhe.regel.get("profile", {}) as Dictionary).has(bew):
+		return 0.0
+	return 1.0
 
 
 ## 438a Teil 2: senkt er jetzt die Klinge? Nur in der Ruhe der Kampfhaltung (klinge.json bewegungen), mit der gemessenen Waffe und
@@ -1856,6 +1890,8 @@ func _process(_dt: float) -> void:
 		klinge_tief.ziel = _klinge_ziel()
 		klinge_tief.im_sturz = anim != null and String(anim.current_animation).begins_with("Sturz_")
 		klinge_tief.sturz_lage = String(anim.current_animation).substr(6) if klinge_tief.im_sturz else ""
+	if stoss_ruhe != null:
+		stoss_ruhe.ziel = _stoss_ruhe_ziel()
 
 
 ## 453 (Chef 01.11., 11:05: „Was mir aber völlig fehlt, sind diese Ruheanimationen. Also ich weiß nicht, ob die Wölfe atmen, ob die
@@ -6325,6 +6361,8 @@ func _schichten_schluessel(sk: Skeleton3D) -> Array:
 	var sh: Variant = stoss_hoehe
 	var sh_st: Array = [bool(sh.active), cur_nm, float(anim.current_animation_position) if anim != null and (sh.regel.get("profile", {}) as Dictionary).has(cur_nm) else 0.0,
 			String(sh.neig_nm), float(sh.neig_grad), float(sh.neig_g), sh.neig_achse] if sh != null else []
+	var sr: Variant = stoss_ruhe
+	var sr_st: Array = [bool(sr.active), float(sr.gewicht), String(sr.profil_nm)] if sr != null else []
 	var ao: Variant = ausholer
 	var a_st: Array = [bool(ao.active), bool(ao.an), float(ao.gewicht), float(ao.phase), bool(ao.fest)] if ao != null else []
 	var nk: Variant = neck
@@ -6345,7 +6383,7 @@ func _schichten_schluessel(sk: Skeleton3D) -> Array:
 	var zm_st: Array = zustand_mod.call("cache_schluessel") if zustand_mod != null and is_instance_valid(zustand_mod) else []
 	var m_xf: Transform3D = model.global_transform if model != null else Transform3D.IDENTITY
 	return [sk.get_instance_id(), _pose_ver, _stab_zwei, anim_nm, cur_nm, f_rad, f_ax, f_act,
-		k_st, sh_st, a_st, n_st, kd_st, at_st, h_st, tr_st, sch_st, sd_st, zm_st, sk.global_transform, m_xf]
+		k_st, sh_st, sr_st, a_st, n_st, kd_st, at_st, h_st, tr_st, sch_st, sd_st, zm_st, sk.global_transform, m_xf]
 
 func _mit_schichten(fn: Callable, tag: String = "") -> Variant:
 	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null

@@ -27,6 +27,7 @@ const BEKANNTE_SCHICHTEN_PFADE: Array[String] = [
 	"res://kampf/pfotenhalt.gd",
 	"res://kampf/schuss.gd",
 	"res://kampf/stoss_hoehe.gd",
+	"res://kampf/stoss_ruhe.gd",
 	"res://kampf/trittfest.gd",
 ]
 

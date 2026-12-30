@@ -184,6 +184,8 @@ func _halte(o, name: String) -> bool:
 		return false
 	o.anim.play(name, 0.0)
 	o.anim.seek(0.0, true)
+	if o.get("stoss_ruhe") != null:
+		o.stoss_ruhe.sofort(name if o._stoss_ruhe_ziel() > 0.0 else "")
 	var sk = o._find(o.model, "Skeleton3D")
 	if sk:
 		sk.force_update_all_bone_transforms()

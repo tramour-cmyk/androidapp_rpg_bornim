@@ -1,0 +1,33 @@
+{
+ "_": "K1-036: Kampf-Ruhehaltung für Stoßwaffen (figur.gd _stoss_ruhe_ziel, kampf/stoss_ruhe.gd). Aktiv ausschließlich für Waffen mit Stoßregel in werte.json arena.vorstoss.stoss (Arena.stoss_regel()). Nimmt den rechten Arm aus einer echten Stich-Ausgangshaltung (quelle_anim bei quelle_t), damit der Überhand-Stoß ohne Umgreifen startet und weich zurückkehrt; fein richtet Arm und Handgelenk seitlich frei von Schulter, Kopf, Umhang und Schild gerade nach vorn auf den Gegner aus (vor = um Linksachse abwärts, seit = um Vorwärtsachse, dreh = um Hochachse). ein_s/aus_s: sanftes Ein- und Ausblenden (aus_s kürzer als der früheste Aufschlag P1_Stich_kurz 0,33 s, damit der Aufschlag in der Ebene unberührt bleibt).",
+ "ein_s": 0.25,
+ "aus_s": 0.16,
+ "profile": {
+  "SS_IdleCombat": {
+   "quelle_anim": "Stich",
+   "quelle_t": 0.12,
+   "knochen": ["upperarm_r", "lowerarm_r", "hand_r"],
+   "fein": [
+    ["upperarm_r", "seit", -15.0],
+    ["upperarm_r", "dreh", -5.0],
+    ["lowerarm_r", "dreh", -30.0],
+    ["lowerarm_r", "vor", -20.0],
+    ["hand_r", "dreh", 45.0],
+    ["hand_r", "vor", 30.0]
+   ]
+  },
+  "P1_IdleCombat": {
+   "quelle_anim": "Stich",
+   "quelle_t": 0.12,
+   "knochen": ["upperarm_r", "lowerarm_r", "hand_r"],
+   "fein": [
+    ["upperarm_r", "seit", -15.0],
+    ["upperarm_r", "dreh", 5.0],
+    ["lowerarm_r", "dreh", -45.0],
+    ["lowerarm_r", "vor", -10.0],
+    ["hand_r", "dreh", 60.0],
+    ["hand_r", "vor", 30.0]
+   ]
+  }
+ }
+}
