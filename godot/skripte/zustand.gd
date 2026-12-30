@@ -35,6 +35,7 @@ var gespielt_ms := 0                   # 529 (GameState.playedMs, PlayClock): ge
 var varianten := {}                    # 504.1 Marke -> [wie oft gehoert, letzte Wahl] (Skript.variante)
 var erkundet := {}                     # 505 Karte -> hex, je Ziffer 4 Kacheln, die der Held je gesehen hat (GameState.explored)
 var gepflueckt := {}                   # 490 „Karte:x:y“ -> Tag, an dem dort Heilkraut gepflueckt wurde (GameState.picked)
+var erspaeht := {}                     # K1-050: „wf:<karte>:<id>“ -> 1, „kraut:<karte>:x:y“ -> Tag, „lauer:<karte>:...“ -> 1 (kein Farmen)
 var schwierigkeit := ""                # 39: gewählte Stufe (werte.json „schwierigkeit“ „stufen“); leer: nie gewählt, die Voreinstellung
 
 func has(f: String) -> bool: return flaggen.has(f)
@@ -89,7 +90,7 @@ func als_daten() -> Dictionary:
 		"ausdauer": ausdauer, "atemlos": atemlos, "ausdauer_trank": ausdauer_trank, "funke": funke, "satt": satt, "lange_rast_tag": lange_rast_tag,
 		"met": met, "leiden": leiden.duplicate(), "wiederkehr": wiederkehr.duplicate(), "beutel": beutel.duplicate(true), "siege": siege, "schritte": schritte,
 		"laden_verkauft": laden_verkauft.keys(), "uid_zaehler": uid_zaehler, "gehoert": gehoert.duplicate(true), "aussehen": aussehen.duplicate(),
-		"gepflueckt": gepflueckt.duplicate(), "brs": brs.duplicate(true), "fert": fert.duplicate(true), "brs_stufe": brs_stufe.duplicate(true), "gespielt_ms": gespielt_ms, "varianten": varianten.duplicate(true),
+		"gepflueckt": gepflueckt.duplicate(), "erspaeht": erspaeht.duplicate(), "brs": brs.duplicate(true), "fert": fert.duplicate(true), "brs_stufe": brs_stufe.duplicate(true), "gespielt_ms": gespielt_ms, "varianten": varianten.duplicate(true),
 		"erkundet": erkundet.duplicate(), "schwierigkeit": schwierigkeit}
 
 ## 471: Stand der Fertigkeiten nach BRS, beim ersten Mal aus den Startfertigkeiten des Helden (leer ohne BRS-Held)
@@ -191,6 +192,7 @@ static func aus_daten(d: Dictionary) -> Zustand:
 	for k in d.get("laden_verkauft", []): z.laden_verkauft[String(k)] = true
 	for k in d.get("gehoert", {}): z.gehoert[String(k)] = (d["gehoert"][k] as Array).map(func(x): return int(x))
 	for k in d.get("gepflueckt", {}): z.gepflueckt[String(k)] = int(d["gepflueckt"][k])
+	for k in d.get("erspaeht", {}): z.erspaeht[String(k)] = int(d["erspaeht"][k])
 	z.gespielt_ms = int(d.get("gespielt_ms", 0))
 	for k in d.get("varianten", {}): z.varianten[String(k)] = [int(d["varianten"][k][0]), int(d["varianten"][k][1])]   # 504.1
 	for k in d.get("erkundet", {}): z.erkundet[String(k)] = String(d["erkundet"][k])   # 505
