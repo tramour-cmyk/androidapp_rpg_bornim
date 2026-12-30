@@ -330,13 +330,16 @@ func _bewege(jetzt: int, dt: float, ziel: float, rest: float) -> float:
 		var neu_yaw := Leute.drehe(gedreht, ziel, float(w["drehen_jagd" if jagt or weicht else "drehen"]) * dt)
 		if _darf(ort, neu_yaw): gedreht = neu_yaw
 		elif unterwegs:      # stößt beim Wenden an: ein Stück dorthin, wo er dafür Platz hat
-			var bl := -INF
+			# nur, wenn er dort mehr Platz hat als hier, sonst springt er zwischen zwei gleich engen Flecken hin und her (30.12.: 588-mal in 78 s)
+			var bl := minf(wand(ort, neu_yaw), luft(ort, neu_yaw) - float(w["luft"]))
 			var bp := ort
 			var n := int(w["wende_richtungen"])
 			for i in n:
 				var p := ort + achse(i * TAU / n) * float(w["tempo_ruhe"]) * dt
 				var l := minf(wand(p, neu_yaw), luft(p, neu_yaw) - float(w["luft"]))
 				if l > bl and _darf(p, gedreht): bl = l; bp = p
+			if bp == ort: tritt_dreht = false
+			tempo = 0.0      # erst wenden, dann gehen, sonst schiebt ihn jeder Schritt wieder an die Wand
 			ort = bp
 		else:
 			tritt_dreht = false
