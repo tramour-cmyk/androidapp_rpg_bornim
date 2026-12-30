@@ -167,6 +167,16 @@
 		],
 		"u2k_mm": 25.0
 	},
+	"ELF_M|Schleichen stehen": [
+		0,
+		1,
+		0
+	],
+	"ELF_M|Schleichen stehen+Schild": [
+		0,
+		1,
+		0
+	],
 	"ELF_W/Jägerkind|Gehen": [
 		0,
 		161,
@@ -395,6 +405,38 @@
 		14,
 		0
 	],
+	"HUMAN_M/Jägerkind|Schleichen gehen": {
+		"ecken": [
+			0,
+			55,
+			0
+		],
+		"u2k_mm": 130.0
+	},
+	"HUMAN_M/Jägerkind|Schleichen gehen+Schild": {
+		"ecken": [
+			0,
+			55,
+			0
+		],
+		"u2k_mm": 130.0
+	},
+	"HUMAN_M/Jägerkind|Schleichen stehen": {
+		"ecken": [
+			0,
+			41,
+			0
+		],
+		"u2k_mm": 110.0
+	},
+	"HUMAN_M/Jägerkind|Schleichen stehen+Schild": {
+		"ecken": [
+			0,
+			41,
+			0
+		],
+		"u2k_mm": 110.0
+	},
 	"HUMAN_M/Klosterschüler|Gehen": [
 		5,
 		42,
@@ -430,6 +472,16 @@
 		1,
 		0
 	],
+	"HUMAN_M/Wanderer|Schleichen stehen": [
+		0,
+		3,
+		0
+	],
+	"HUMAN_M/Wanderer|Schleichen stehen+Schild": [
+		0,
+		3,
+		0
+	],
 	"HUMAN_W/Jägerkind|Gehen": [
 		0,
 		18,
@@ -453,6 +505,26 @@
 	"HUMAN_W/Jägerkind|Rennen+Schild": [
 		0,
 		88,
+		0
+	],
+	"HUMAN_W/Jägerkind|Schleichen gehen": [
+		0,
+		17,
+		0
+	],
+	"HUMAN_W/Jägerkind|Schleichen gehen+Schild": [
+		0,
+		17,
+		0
+	],
+	"HUMAN_W/Jägerkind|Schleichen stehen": [
+		0,
+		23,
+		0
+	],
+	"HUMAN_W/Jägerkind|Schleichen stehen+Schild": [
+		0,
+		23,
 		0
 	],
 	"HUMAN_W/Jägerkind|Stehen": [

@@ -1,5 +1,5 @@
 {
- "_quelle": "Rücken-Umhang des Helden (skripte/umhang.gd; Vorarbeit Gemini 552 vom 24.12., Einbau Bello 28.12.). masse: je Tracht des Helden (held-klassen.json trachten), gemessen beim Bau des Netzes (tools/blender348/v3/umhang_552.py, nicht von Hand ändern). feder: SpringBoneSimulator3D (steife, daempfung, schwere und radius mal Körpermaß gs; kapseln: [Knochen, Radius m, Maß des Radius, Höhe mal Rumpf, Versatz y mal Rumpf, Versatz x in Hüftbreiten]; bezug: Maße des Menschen, auf die sich die Kapseln beziehen; becken_ebene: Sperrebene so weit vor der hintersten Hüfte; boden: Sperrebene über dem Boden; ende: Länge des letzten Glieds in Gliedlängen). rock: zweite Sperrfläche nur für die Trachten mit diesen Namensteilen (Robe: der Glockensaum stellt im Stand nach hinten aus), hinter allen Ecken des Rocks, masse.rock_d = [Tiefe auf Beckenhöhe, Tiefe auf Saumhöhe] (gemessen im Stand, tools/blender348/v3/umhang_rock.sh; ab und unter: Messbereich unter dem Becken und unter dem Saum in Rumpflängen, bilder: Bilder von „Stehen“, luft: Abstand mal gs). hieb: solange eine Bewegung mit einem dieser Namensteile läuft (Hiebe und Stiche im Kampf; Stehen, Gehen und Rennen nie), gilt für die Feder steife statt feder.steife, das Tuch wird am Rücken mitgeführt und schwingt um den Rest, alle Sperren gelten weiter (radius_mal: so viel größer ist dabei der Radius der Tuchglieder gegen die Sperren; das mitgeführte Tuch lag bei der Wanderin sonst mit einer Ecke im Kleid: mal 1 7 mm, mal 2 3 mm, mal 3 frei; an_s, aus_s: Zeit zum Ein- und Ausblenden; spieler_stufen: so weit über dem Gerüst wird der AnimationPlayer gesucht; Bello 28.12.: im Hieb blieb das Tuch im Raum stehen und lag vor der Schulter; gemessen in tests/umhang_hieb_552.gd: steife 4 reicht nicht, 8 knapp, 16 mit 9 cm Abstand). pruefung: Grenzen von tests/umhang_hieb_552.gd (Saum waagerecht vor der Schulterlinie höchstens, Weg des Saums im Hieb mindestens). fall: Ausgleich der Vorneigung im Stehen (Grad; aufrecht von-bis blendet bei Sturz aus). schild: nur mit Umhang hängt der Rückenschild am Brustwirbel mit dieser Luft auf dem Tuch (Bello 24.12., 14:17; ohne Umhang unverändert werte.json rueckenschild, spine_02), ebene_vor: Sperrebene so weit vor dem Brett, neigung: Grad, um die sich das Brett um seine Mitte zum Nacken neigt, bevor es heranrückt (drehteller_499: oben sonst 6,5 cm vom Rücken). stoff: Bild (daten/<bild>.bild), Tönung des Kragens, Farbe der Spangen (matte Bronze).",
+ "_quelle": "Rücken-Umhang des Helden (skripte/umhang.gd; Vorarbeit Gemini 552 vom 24.12., Einbau Bello 28.12.). masse: je Tracht des Helden (held-klassen.json trachten), gemessen beim Bau des Netzes (tools/blender348/v3/umhang_552.py, nicht von Hand ändern). feder: SpringBoneSimulator3D (steife, daempfung, schwere und radius mal Körpermaß gs; kapseln: [Knochen, Radius m, Maß des Radius, Höhe mal Rumpf, Versatz y mal Rumpf, Versatz x in Hüftbreiten]; bezug: Maße des Menschen, auf die sich die Kapseln beziehen; becken_ebene: Sperrebene so weit vor der hintersten Hüfte; boden: Sperrebene über dem Boden; ende: Länge des letzten Glieds in Gliedlängen). rock: zweite Sperrfläche nur für die Trachten mit diesen Namensteilen (Robe: der Glockensaum stellt im Stand nach hinten aus), hinter allen Ecken des Rocks, masse.rock_d = [Tiefe auf Beckenhöhe, Tiefe auf Saumhöhe] (gemessen im Stand, tools/blender348/v3/umhang_rock.sh; ab und unter: Messbereich unter dem Becken und unter dem Saum in Rumpflängen, bilder: Bilder von „Stehen“, luft: Abstand mal gs). hieb: solange eine Bewegung mit einem dieser Namensteile läuft (Hiebe und Stiche im Kampf; Stehen, Gehen und Rennen nie), gilt für die Feder steife statt feder.steife, das Tuch wird am Rücken mitgeführt und schwingt um den Rest, alle Sperren gelten weiter (radius_mal: so viel größer ist dabei der Radius der Tuchglieder gegen die Sperren; das mitgeführte Tuch lag bei der Wanderin sonst mit einer Ecke im Kleid: mal 1 7 mm, mal 2 3 mm, mal 3 frei; an_s, aus_s: Zeit zum Ein- und Ausblenden; spieler_stufen: so weit über dem Gerüst wird der AnimationPlayer gesucht; Bello 28.12.: im Hieb blieb das Tuch im Raum stehen und lag vor der Schulter; gemessen in tests/umhang_hieb_552.gd: steife 4 reicht nicht, 8 knapp, 16 mit 9 cm Abstand). pruefung: Grenzen von tests/umhang_hieb_552.gd (Saum waagerecht vor der Schulterlinie höchstens, Weg des Saums im Hieb mindestens). fall: Ausgleich der Vorneigung im Stehen (Grad; aufrecht von-bis blendet bei Sturz aus). fall.schleichen: eigener Ausgleich nur, solange eine dieser Bewegungen läuft (Namensteile: geduckt gehen, stehen, trinken; Chef 30.12.: geduckt stand das Tuch wie ein Brett ab), ohne das Ausblenden. ruecken, oben, oben_hoechstens: das oberste Glied dreht um diesen Anteil (höchstens so viele Grad) dorthin, wo es mit diesem Wirbel läge, der Rückenschild geht mit; schild_ebene: um diesen Anteil davon dreht seine Sperrebene; steife, schwere, radius_mal: Feder geduckt; rock: 0 die Robe hat geduckt nur die Sperrebene am Becken, 1 die des Glockensaums; becken_luft: so weit rückt die Ebene am Becken geduckt nach hinten (m mal gs); an_s, aus_s: Zeit zum Ein- und Ausblenden. pruefung.schleichen_*: Grenzen der Messung geduckt (tests/umhang_552.gd; ruecken_anteil: Abstand zum oberen Rücken höchstens so viel mal dem Abstand desselben Körpers im Stehen). schild: nur mit Umhang hängt der Rückenschild am Brustwirbel mit dieser Luft auf dem Tuch (Bello 24.12., 14:17; ohne Umhang unverändert werte.json rueckenschild, spine_02), ebene_vor: Sperrebene so weit vor dem Brett, neigung: Grad, um die sich das Brett um seine Mitte zum Nacken neigt, bevor es heranrückt (drehteller_499: oben sonst 6,5 cm vom Rücken). stoff: Bild (daten/<bild>.bild), Tönung des Kragens, Farbe der Spangen (matte Bronze).",
  "feder": {
   "steife": 0.82,
   "daempfung": 0.5,
@@ -132,7 +132,26 @@
   "aufrecht": [
    29.0,
    36.0
-  ]
+  ],
+  "schleichen": {
+   "bewegungen": [
+    "_Schleichen"
+   ],
+   "anteil": 0.85,
+   "hoechstens": 60.0,
+   "ruecken": "spine_02",
+   "oben": 0.9,
+   "oben_hoechstens": 45.0,
+   "steife": 0.3,
+   "schwere": 4.0,
+   "radius_mal": 2.8,
+   "rock": 0.0,
+   "becken_luft": 0.008,
+   "ferse": [0.8, 0.14],
+   "schild_ebene": 0.8,
+   "an_s": 0.3,
+   "aus_s": 0.3
+  }
  },
  "schild": {
   "knochen": "spine_03",
@@ -1047,6 +1066,12 @@
  },
  "pruefung": {
   "saum_vor_schulter_cm": 0.0,
-  "hieb_schwung_cm": 10.0
+  "hieb_schwung_cm": 10.0,
+  "schleichen_ab_grad": 40.0,
+  "schleichen_schild_spalt_mm": 30.0,
+  "schleichen_boden_cm": 5.0,
+  "schleichen_gewinn_grad": 5.0,
+  "schleichen_ruecken_anteil": 1.02,
+  "schleichen_knick_grad": 45.0
  }
 }
