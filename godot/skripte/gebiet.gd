@@ -1253,21 +1253,27 @@ func zeige_kraeuter(da: Array[Vector2i]) -> void:
 
 ## K1-050: dezente kurzlebige Namensmarke beim Spaehen (Alegreya, gebrochenes Weiss, kein Bodenring, kein Leuchten)
 func zeige_spaeh_marke(pos: Vector3, text: String, dauer_s: float = 3.0) -> Label3D:
-	var lb := Label3D.new()
-	lb.text = text
-	lb.font = Stil.schrift()
-	lb.font_size = 48
-	lb.outline_size = 12
-	lb.pixel_size = 0.005
-	lb.modulate = Color(Stil.TEXT.r, Stil.TEXT.g, Stil.TEXT.b, 1.0)
-	lb.outline_modulate = Color(0.0, 0.0, 0.0, 0.92)
-	lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	lb.no_depth_test = true
-	lb.shaded = false
-	lb.render_priority = Material.RENDER_PRIORITY_MAX
-	lb.outline_render_priority = Material.RENDER_PRIORITY_MAX
-	lb.sorting_offset = 2.0
+	# Nebel (nebel.gd) malt schon mit RENDER_PRIORITY_MAX bei z=-0,9: wie leute.gd (ruf_zeichen) ueber sorting_offset > Kameradistanz davor ordnen
+	var mache := func(farbe: Color, rand_px: int, vor: float) -> Label3D:
+		var s := Label3D.new()
+		s.text = text
+		s.font = Stil.schrift()
+		s.font_size = 56
+		s.outline_size = rand_px
+		s.pixel_size = 0.006
+		s.modulate = farbe
+		s.outline_modulate = farbe
+		s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		s.no_depth_test = true
+		s.shaded = false
+		s.render_priority = Material.RENDER_PRIORITY_MAX
+		s.outline_render_priority = Material.RENDER_PRIORITY_MAX
+		s.sorting_offset = vor
+		return s
+	var lb: Label3D = mache.call(Color(Stil.TEXT.r, Stil.TEXT.g, Stil.TEXT.b, 1.0), 0, 1001.0)
+	var rand: Label3D = mache.call(Color(0.06, 0.05, 0.04, 0.96), 14, 1000.0)
 	lb.position = pos
+	lb.add_child(rand)
 	add_child(lb)
 	spaeh_marken.append(lb)
 	var halte := maxf(0.1, dauer_s * 0.65)
@@ -1275,7 +1281,8 @@ func zeige_spaeh_marke(pos: Vector3, text: String, dauer_s: float = 3.0) -> Labe
 	var tw := create_tween()
 	tw.tween_interval(halte)
 	tw.tween_property(lb, "modulate:a", 0.0, blende)
-	tw.parallel().tween_property(lb, "outline_modulate:a", 0.0, blende)
+	tw.parallel().tween_property(rand, "modulate:a", 0.0, blende)
+	tw.parallel().tween_property(rand, "outline_modulate:a", 0.0, blende)
 	tw.finished.connect(func():
 		spaeh_marken.erase(lb)
 		if is_instance_valid(lb): lb.queue_free())
