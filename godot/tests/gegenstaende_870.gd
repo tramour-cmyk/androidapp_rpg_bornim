@@ -52,7 +52,7 @@ func _funde() -> void:
 		var g := Beute.erzeuge(w, i, stufe, r, null, "", i % 2 == 0)
 		n += 1
 		pruefe(not g.has("plus"), "Fund %d hat noch „plus“" % i)
-		pruefe(int(g["guete"]) >= 0 and int(g["guete"]) <= 2, "Fund %d Güte %s" % [i, g["guete"]])
+		pruefe(int(g["guete"]) >= (-1 if i % 2 != 0 else 0) and int(g["guete"]) <= 2, "Fund %d Güte %s" % [i, g["guete"]])
 		pruefe((g["rolls"] as Array).size() == mini(Beute.zusatzzahl(r), Beute.zusatz_fuer(String(g["base"]), r).size()), "Fund %d: %d Zusatzeigenschaften bei %s" % [i, g["rolls"].size(), r])
 		for ro in g["rolls"]:
 			var a := String(ro[0])

@@ -3169,11 +3169,15 @@ Gelesen in: `regeln/mars.gd`
 | `beute_chance` | 0,38 | Chance, dass ein gewoehnlicher Gegner ein Stueck fallen laesst (Loot.drops); Bosse eins der Decke 'besonders' ab selten und 0 bis 2 weitere, Elite eins ab ungewoehnlich | `skripte/beute.gd` |
 | `preis_grund_plus` | 10 | – | `skripte/beute.gd` |
 | `preis_je_stufe` | 0,2 | – | `skripte/beute.gd` |
-| `guete` | Normal, Gut, Meisterhaft | A: Guete beim Fund (gewoehnliche Beute, Bosse und besondere Funde); in Kapitel 1 als gewoehnliche Beute hoechstens Gut; Haendler verkaufen Normal; Einzelstuecke fest. Alt 'plus' (+1 ab selten) geht in Guete auf (870a 6 A) | `regeln/brs_held.gd`, `skripte/beute.gd` |
+| `guete` | Normal, Gut, Meisterhaft | A: Guete beim Fund (-1 Schlecht mit guete_schlecht_*, 0 Normal, 1 Gut, 2 Meisterhaft); in Kapitel 1 als gewoehnliche Beute hoechstens Gut; Bosse ohne Schlecht; Haendler verkaufen Normal; Einzelstuecke fest. Alt 'plus' (+1 ab selten) geht in Guete auf (870a 6 A) | `regeln/brs_held.gd`, `skripte/beute.gd` |
 | `guete_faktor` | 1, 1,15, 1,3 | A: Faktor auf den Grundschaden der Waffe und den Schutzwert von Ruestung und Schild (N 11 'hebt die Werte der Grundform') | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +1 |
+| `guete_schlecht_faktor` | 0,85 | – | `skripte/beute.gd` |
 | `guete_preis` | 1, 1,5, 2,5 | – | `skripte/beute.gd` |
-| `guete_gewicht_beute` | 85, 12, 3 | – | `skripte/beute.gd` |
+| `guete_schlecht_preis` | 0,5 | – | `skripte/beute.gd` |
+| `guete_gewicht_beute` | 70, 12, 3 | – | `skripte/beute.gd` |
+| `guete_schlecht_gewicht_beute` | 15 | – | `skripte/beute.gd` |
 | `guete_gewicht_besonders` | 50, 35, 15 | – | `skripte/beute.gd` |
+| `guete_schlecht_gewicht_besonders` | 0 | – | `skripte/beute.gd` |
 | `guete_decke_kapitel1` | Gut | – | `skripte/beute.gd` |
 | `zusatz_schritt_stufen` | 3 | – | `skripte/beute.gd` |
 | `zusatz_gewicht` | 2 | 644a D: beim Fund wuerfeln Grundwerte als Zusatzeigenschaft mit halbem Gewicht (zusatz_gewicht x grundwert_gewicht) gegenueber den uebrigen (zusatz_gewicht) | `skripte/beute.gd` |

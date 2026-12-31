@@ -67,19 +67,32 @@ static func seltenheit_fuer(hw: BrsHeld, w, stufe: int, besonders: bool, boden: 
 		return "UNCOMMON" if w.d(1000) <= ungew else "COMMON"
 	return wuerfle_seltenheit(w, stufe, mf, boden, max_normal(hw.kapitel))
 
-# ---------------------------------------------------------------- Guete (N 11)
-static func guete_von(g) -> int: return clampi(int(g.get("guete", 0)), 0, 2) if g is Dictionary else 0
-static func guete_faktor(g) -> float: return float(r_()["guete_faktor"][guete_von(g)])
+# ---------------------------------------------------------------- Guete (N 11, K1-046: -1 Schlecht, 0 Normal, 1 Gut, 2 Meisterhaft)
+static func guete_von(g) -> int: return clampi(int(g.get("guete", 0)), -1, 2) if g is Dictionary else 0
+static func guete_faktor_von(gu: int) -> float:
+	var g := clampi(gu, -1, 2)
+	if g == -1: return float(r_().get("guete_schlecht_faktor", 0.85))
+	return float(r_().get("guete_faktor", [1.0, 1.15, 1.3])[g])
+static func guete_faktor(g) -> float: return guete_faktor_von(guete_von(g))
+static func guete_preis_von(gu: int) -> float:
+	var g := clampi(gu, -1, 2)
+	if g == -1: return float(r_().get("guete_schlecht_preis", 0.5))
+	return float(r_().get("guete_preis", [1.0, 1.5, 2.5])[g])
 static func guete_name(i: int, sprache: String = "") -> String:
 	if sprache == "": sprache = Sprache.aktiv()
-	return (GUETE_DE if sprache == "de" else GUETE_EN)[clampi(i, 0, 2)]
+	var g := clampi(i, -1, 2)
+	if g == -1: return "Schlecht" if sprache == "de" else "Poor"
+	return (GUETE_DE if sprache == "de" else GUETE_EN)[g]
 
-## Guete beim Fund: gewoehnliche Beute oder besonderer Fund (Boss, Auftrag); in Kapitel 1 hat gewoehnliche Beute eine Decke
+## Guete beim Fund: gewoehnliche Beute (inkl. Schlecht) oder besonderer Fund (Boss, Auftrag); in Kapitel 1 hat gewoehnliche Beute eine Decke
 static func wuerfle_guete(w, besonders: bool, kapitel: int) -> int:
-	var gw: Array = r_()["guete_gewicht_besonders" if besonders else "guete_gewicht_beute"]
+	var r := r_()
+	var gw: Array = r["guete_gewicht_besonders" if besonders else "guete_gewicht_beute"]
+	var schlecht_gw := int(r.get("guete_schlecht_gewicht_besonders" if besonders else "guete_schlecht_gewicht_beute", 0))
 	var hoechst := 2
-	if kapitel == 1 and not besonders: hoechst = GUETE_DE.find(String(r_().get("guete_decke_kapitel1", "Meisterhaft")))
+	if kapitel == 1 and not besonders: hoechst = GUETE_DE.find(String(r.get("guete_decke_kapitel1", "Meisterhaft")))
 	var eintraege: Array = []
+	if schlecht_gw > 0: eintraege.append([-1, schlecht_gw])
 	for i in hoechst + 1: eintraege.append([i, int(gw[i])])
 	return int(w.weighted(eintraege))
 
@@ -349,7 +362,7 @@ static func fuer_held(hw: BrsHeld, w, stufe: int, seltenheit: String, ohne_grund
 # Gear.price, mit der Guete
 static func preis(g: Dictionary) -> int:
 	var r := r_()
-	var mult := float(r["preis_faktor"].get(String(g["rarity"]), 1.0)) * float(r["guete_preis"][guete_von(g)])
+	var mult := float(r["preis_faktor"].get(String(g["rarity"]), 1.0)) * guete_preis_von(guete_von(g))
 	return int((int(grundform(String(g["base"]))["preis"]) + int(r["preis_grund_plus"])) * mult * (1 + int(g["ilvl"]) * float(r["preis_je_stufe"])))
 
 # Gear.name in [sprache] (de, en); Einzelstuecke heissen wie im Gegenstandskatalog (870.15: Kroggs Pranken, Wehrmantel)
