@@ -211,6 +211,8 @@ func setup(f, k) -> void:
 	var sk_fg: Skeleton3D = _find(model, "Skeleton3D") as Skeleton3D
 	if sk_fg != null and sk_fg.has_node("Faustgriff"):     # 2024: nach Kopfdreh/Atem ans Ende schieben, sonst zerrt atem_tier.gd (set_bone_global_pose) Waffe aus der Faust
 		sk_fg.move_child(sk_fg.get_node("Faustgriff"), -1)
+	if sk_fg != null and sk_fg.has_node("FackelFaust"):
+		sk_fg.move_child(sk_fg.get_node("FackelFaust"), -1)
 	# 2179 (Arne 18:09, abstand_567 ohne Kaufmodelle nach dem Mischen 39–40 dp statt 40): aufgestellt wird wie bisher, die Partei zur
 	# Achse des Kampforts (ihr Umriss bestimmt die Plätze der Gegner); zum Feind dreht sie danach mit der Drehbewegung (_partei_blick)
 	_face(kampfort.facing(false) if fighter.monster == null and kampfort else Vector3.ZERO, true)
@@ -959,7 +961,17 @@ func _schild_fest(sk: Skeleton3D, off: String) -> void:
 ## im Kampf in der linken Faust; bei zweihändiger Waffe und beim Bogen (linke Hand) ist sie weg, nach dem Wechsel wieder da. Licht
 ## nur im Dunkeln (Nacht, Höhle) wie in der Welt (held.gd fackel_kraft 2,2), am Abend halb, am Tag leuchtet nur die Flamme
 var fackel: Fackel = null
+var fackel_faust: SchildFaust = null
 const FACKEL_KRAFT := 2.2
+const FACKEL_HAND_DATEI := "res://daten/fackel_hand.json"
+static var _fackel_hand_d: Dictionary = {}
+
+static func _fackel_hand_daten() -> Dictionary:
+	if _fackel_hand_d.is_empty() and FileAccess.file_exists(FACKEL_HAND_DATEI):
+		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(FACKEL_HAND_DATEI))
+		if j is Dictionary:
+			_fackel_hand_d = j
+	return _fackel_hand_d
 
 func fackel_frei() -> bool:
 	if fighter.hero == null or not bool(fighter.hero.get("fackel", false)):
@@ -971,6 +983,13 @@ func fackel_frei() -> bool:
 
 
 func _fackel_kauf(sk: Skeleton3D) -> void:
+	if fackel_faust != null and is_instance_valid(fackel_faust):
+		if sk.skeleton_updated.is_connected(fackel_faust._richte_fackel):
+			sk.skeleton_updated.disconnect(fackel_faust._richte_fackel)
+		if fackel_faust.get_parent() == sk:
+			sk.remove_child(fackel_faust)
+		fackel_faust.queue_free()
+	fackel_faust = null
 	if fackel != null and is_instance_valid(fackel):
 		fackel.get_parent().queue_free()     # BoneAttachment3D samt Fackel (Fackel.an)
 	fackel = null
@@ -986,6 +1005,14 @@ func _fackel_kauf(sk: Skeleton3D) -> void:
 	var abend: bool = kampfort != null and kampfort.tageszeit == "abend"
 	fackel.kraft = FACKEL_KRAFT if dunkel else (FACKEL_KRAFT * 0.5 if abend else 0.0)
 	fackel.licht.visible = fackel.kraft > 0.0
+	var fh_cfg := _fackel_hand_daten()
+	if not fh_cfg.is_empty() and not Tragen.faust_daten(String(fh_cfg.get("faust", ""))).is_empty() and sk.find_bone("hand_l") >= 0 and sk.find_bone("lowerarm_l") >= 0 and sk.find_bone("middle_01_l") >= 0:
+		fackel_faust = SchildFaust.new()
+		fackel_faust.name = "FackelFaust"
+		fackel_faust.fackel = fackel
+		fackel_faust.fackel_cfg = fh_cfg
+		sk.add_child(fackel_faust)
+		sk.skeleton_updated.connect(fackel_faust._richte_fackel)
 
 
 ## Lauf 479 (Signatur 457): der Stiel aus fackel.gd ist in der Welt beleuchtetes StandardMaterial3D; im Kampfort Toon wie die Waffen
@@ -6168,9 +6195,17 @@ class SchildFaust extends SkeletonModifier3D:
 	var fest := false     # 4.4.1: Schild in der festen Faust (figur.gd _schild_fest), dann weder Knick noch Finger
 	var fuehr_achse := Vector3.ZERO     # (10) Schild zur Waffe (figur.gd _fuehr_bild): Achse im Raum des Skeletts
 	var fuehr_rad := 0.0     # und Winkel, um den der linke Oberarm den Schild zur Waffe dreht
+	var fackel: Fackel = null     # K1-122: Fackel in der linken Hand, dann fester Faustschluss um den Stiel
+	var fackel_cfg: Dictionary = {}
+	var _fackel_ac := Vector3.UP
+	var _fackel_griff := Transform3D.IDENTITY
+	var _fackel_ok := false
 	func _process_modification_with_delta(_delta: float) -> void:
 		var sk := get_skeleton()
 		if sk == null:
+			return
+		if fackel != null:
+			_fackel_faust(sk)
 			return
 		# 1014 (schild_406 Wachsoldat, Lauf 365 und 370, am Rechner mit Kaufmodellen Seed 1, 3 und 5): in SS_ParryLow schneidet der
 		# untere Rand des Kaufschilds bei 0,57–0,60 s bis 8 cm ins linke Knie, in SS_SwordAttack1 bei 0,60 s bis 7 cm; dort den linken
@@ -6204,6 +6239,77 @@ class SchildFaust extends SkeletonModifier3D:
 			var pg := sk.get_bone_global_pose(sk.get_bone_parent(b))
 			var achse := (pg.basis.inverse() * quer).normalized()
 			sk.set_bone_pose_rotation(b, Quaternion(achse, deg_to_rad(FAUST_GRAD)) * sk.get_bone_pose_rotation(b))
+
+	func _fackel_faust(sk: Skeleton3D) -> void:
+		_fackel_ok = false
+		if not is_instance_valid(fackel) or fackel_cfg.is_empty():
+			return
+		var ih := sk.find_bone("hand_l")
+		var il := sk.find_bone("lowerarm_l")
+		var im := sk.find_bone("middle_01_l")
+		if ih < 0 or il < 0 or im < 0:
+			return
+		var fa := HeldFigur.faust(sk, "l")
+		if not fa.has("achse"):
+			return
+		var welche := String(fackel_cfg.get("faust", ""))
+		if welche == "" or Tragen.faust_daten(welche).is_empty():
+			return
+		var hp0 := sk.get_bone_global_pose(ih)
+		var ac0_w := (sk.global_basis * hp0.basis * (fa["achse"] as Vector3)).normalized()
+		var min_ac := float(fackel_cfg["min_achse_laenge"])
+		var ac_pos := Vector3(ac0_w.x, maxf(ac0_w.y, 0.0), ac0_w.z)
+		ac_pos = Vector3.UP if ac_pos.length_squared() < min_ac * min_ac else ac_pos.normalized()
+		var y_w := ac_pos.lerp(Vector3.UP, float(fackel_cfg["aufricht_anteil"])).normalized()
+		var y := (sk.global_basis.inverse() * y_w).normalized()
+		_fackel_ac = (sk.global_basis.inverse() * ac_pos).normalized()
+		var hb := hp0.basis.orthonormalized()
+		var T0 := hp0.affine_inverse() * Tragen.faust_waffe(sk, "l", welche)
+		var fy := (hb * T0.basis.y).normalized()
+		var fx := sk.get_bone_global_pose(im).origin - hp0.origin
+		fx = (fx - fy * fx.dot(fy)).normalized()
+		var x := hp0.origin - sk.get_bone_global_pose(il).origin
+		x = x - y * x.dot(y)
+		var min_x := float(fackel_cfg["min_x_laenge"])
+		if x.length_squared() >= min_x * min_x:
+			x = x.normalized()
+		else:
+			var fx_alt := sk.get_bone_global_pose(im).origin - hp0.origin
+			fx_alt = fx_alt - y * fx_alt.dot(y)
+			x = fx_alt.normalized() if fx_alt.length_squared() >= min_ac * min_ac else Vector3.ZERO
+		if x != Vector3.ZERO and fx.length_squared() >= min_ac * min_ac:
+			var hand := Basis(x, y, x.cross(y)) * Basis(fx, fy, fx.cross(fy)).transposed() * hb
+			var unterarm_dreht := float(fackel_cfg["unterarm_dreht"])
+			if unterarm_dreht > 0.0:
+				var ub := sk.get_bone_global_pose(il).basis.orthonormalized()
+				var lang := (ub.inverse() * (hp0.origin - sk.get_bone_global_pose(il).origin)).normalized()
+				var q := (ub.inverse() * hand).get_rotation_quaternion() * sk.get_bone_pose_rotation(ih).inverse()
+				var max_rad := deg_to_rad(float(fackel_cfg["unterarm_max_grad"]))
+				var dreh := clampf(wrapf(2.0 * atan2(Vector3(q.x, q.y, q.z).dot(lang), q.w), -PI, PI) * unterarm_dreht, -max_rad, max_rad)
+				sk.set_bone_pose_rotation(il, sk.get_bone_pose_rotation(il) * Quaternion(lang, dreh))
+			var ub_now := sk.get_bone_global_pose(il).basis.orthonormalized()
+			sk.set_bone_pose_rotation(ih, (ub_now.inverse() * hand).get_rotation_quaternion())
+		if not Tragen.faust_feste(sk, "l", welche):
+			return
+		var hp_new := sk.get_bone_global_pose(ih)
+		_fackel_griff = hp_new.affine_inverse() * Tragen.faust_waffe(sk, "l", welche)
+		_fackel_ok = true
+
+	func _richte_fackel() -> void:
+		var sk := get_skeleton()
+		if not active or sk == null or fackel == null or not is_instance_valid(fackel) or not _fackel_ok:
+			return
+		var ih := sk.find_bone("hand_l")
+		if ih < 0:
+			return
+		var g_alt := fackel.griff
+		var a_alt := fackel.achse
+		fackel.griff = _fackel_griff.origin
+		var hp := sk.get_bone_global_pose(ih)
+		fackel.achse = (hp.basis.orthonormalized().inverse() * _fackel_ac).normalized()
+		fackel.richte()
+		fackel.griff = g_alt
+		fackel.achse = a_alt
 
 var schild_faust: SchildFaust
 const TIEF_GRAD := 12.0     # 1014: Abspreizen des linken Oberarms in der tiefen Parade (Grad, schild_406 je Wert gemessen)
@@ -6560,6 +6666,7 @@ func _schichten_schluessel(sk: Skeleton3D) -> Array:
 	var f_rad: float = float(schild_faust.fuehr_rad) if schild_faust != null else 0.0
 	var f_ax: Vector3 = schild_faust.fuehr_achse if schild_faust != null else Vector3.ZERO
 	var f_act: bool = schild_faust.active if schild_faust != null else false
+	var ff_act: bool = fackel_faust.active if fackel_faust != null and is_instance_valid(fackel_faust) else false
 	var kt: Variant = klinge_tief
 	var k_st: Array = [bool(kt.active), float(kt.ziel), float(kt.gewicht), bool(kt.im_sturz), String(kt.sturz_lage)] if kt != null else []
 	var sh: Variant = stoss_hoehe
@@ -6584,7 +6691,7 @@ func _schichten_schluessel(sk: Skeleton3D) -> Array:
 	var sd_st: Array = [bool(sd_m.active), sd_m.ziel_name, float(sd_m.aus_dauer), float(sd_m.aus_ab), float(sd_m.ein_dauer), sd_t] if sd_m != null else []
 	var zm_st: Array = zustand_mod.call("cache_schluessel") if zustand_mod != null and is_instance_valid(zustand_mod) else []
 	var m_xf: Transform3D = model.global_transform if model != null else Transform3D.IDENTITY
-	return [sk.get_instance_id(), _pose_ver, _stab_zwei, anim_nm, cur_nm, f_rad, f_ax, f_act,
+	return [sk.get_instance_id(), _pose_ver, _stab_zwei, anim_nm, cur_nm, f_rad, f_ax, f_act, ff_act,
 		k_st, sh_st, a_st, n_st, kd_st, at_st, h_st, tr_st, sch_st, sd_st, zm_st, sk.global_transform, m_xf]
 
 func _mit_schichten(fn: Callable, tag: String = "") -> Variant:
