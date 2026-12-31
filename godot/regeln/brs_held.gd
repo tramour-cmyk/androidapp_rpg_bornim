@@ -326,16 +326,21 @@ static func krit_von(werte: Dictionary, gruppe_oder_schule: String, fertigkeit: 
 
 ## Schaden eines Treffers mit der Hauptwaffe gegen einen Gegner gleicher Stufe ohne Ruestung, ohne Zufall (Modell D: (Grundschaden
 ## + Grundwert) x (1 + Fertigkeit/100), wie mars.gd _brs_waffe)
-func schaden() -> int:
-	var gruppe := waffengruppe()
+func schaden() -> int: return schaden_mit(waffe())
+
+## Dasselbe mit der Waffe [g] in der Hand (K1-081: Anzeige der Zweitwaffe); der Kampf nimmt fuer die gezogene Zweitwaffe dieselben
+## Groessen: ihre Gruppe, ihre Guete mal ihren Zustand, defekt Faustkampf (kerbe.gd held_schlag, BrsKampf.waffe_held, faktor_held)
+func schaden_mit(g: Variant) -> int:
+	var gruppe := gruppe_mit(g)
 	var wd: Dictionary = lade()["waffen"].get(gruppe, lade()["waffen"]["Faustkampf"])
 	var gw = wd.get("grundwert")
-	var grund := float(wd["schaden"]) * Abnutzung.faktor(null if Abnutzung.defekt(waffe()) else waffe()) + (float(wert(String(gw))) if gw != null else 0.0)     # 870.6: Guete, 3.5: Zustand
+	var grund := float(wd["schaden"]) * Abnutzung.faktor(null if Abnutzung.defekt(g) else g) + (float(wert(String(gw))) if gw != null else 0.0)     # 870.6: Guete, 3.5: Zustand
 	return Brs.runde(grund * (1.0 + (fertigkeit(gruppe) + fertigkeit_bonus(gruppe)) * float(lade()["kampf"]["fertigkeit_im_schaden_je_punkt"])))
 
 ## Waffengruppe des BRS der Hauptwaffe (werte.json „waffen“), unbewaffnet Faustkampf
-func waffengruppe() -> String:
-	var w_ = waffe()
+func waffengruppe() -> String: return gruppe_mit(waffe())
+
+func gruppe_mit(w_: Variant) -> String:
 	if Abnutzung.defekt(w_): w_ = null   # 3.5: Defekt wirkt nicht
 	return String(WAFFE_GRUPPE.get(String(w_["base"]) if w_ != null else "", "Einhänder"))
 
