@@ -99,6 +99,33 @@ Jede Art aus Kapitel 1 (GEGNER 9; Waffe aus `LISTE-BESTIARIUM.md` 26–68 und `f
 | Krogg | große Waffe (Morgenstern) | 1,5 | – |
 | Hauptmann Grak | große Waffe (Kriegsaxt) | 1,5 | – |
 
+## 3a. Waffe vermessen und treffen lassen: der Ablauf
+
+*Chef 31.12., 16:31: „Dann packt das doch mit dazu in die Messdatei, wo wir das festgelegt haben, wie das berechnet wird. … Nicht 5 Stellen.“ Dies ist die einzige Beschreibung des Ablaufs. Projektplan, Daten und Prüfprogramme verweisen hierher. Gilt für jede Waffe, ohne Ausnahme je Waffe oder Gegner; kein neues Messwerkzeug, keine neue Datei je Waffe.*
+
+**Grundsatz** (Chef 31.12., 13:29 und 16:13): Die Ebene rechnet, das Bild folgt. „Treffer, Kollision, Schaden.“ Im Hieb zählt jede Stelle des wirksamen Teils, nicht die Spitze; die Spitze trifft nur beim Stich.
+
+| Schritt | Was | Womit | Wohin |
+|---|---|---|---|
+| 1. Waffe messen | Am Netz, das im Spiel geladen wird: Länge ab Griffmitte, Beginn des wirksamen Teils, Halbmesser der Klinge | größter Abstand zur Achse zwischen 25 und 95 % der Länge, ohne Parierstange | `godot/regeln/waffen_stopp.json` `klinge_ab`; `godot/regeln/klinge.json` `halbmesser_m` |
+| 2. Reichweite des Trägers messen | Trefferbild jeder Angriffsbewegung mit dieser Waffe. Reichweite nach der Waffe, nicht nach Volk (Abschnitt 3) | `godot/tests/mass_2188.gd` mit Kaufmodellen | `tools/sim444/werte.json` `form_je_art` (eingetragen mit `tools/sim444/form_eintragen.py`, nie von Hand) und `reichweite_je_figur` (Zahl aus derselben Messung; ein Eintragewerkzeug wurde nicht gefunden) |
+| 3. Trefferbewegung messen | Der ganze Schwung, nicht nur das Bild des Aufschlags; Zeitpunkt des Aufschlags am Bild prüfen | `godot/tests/schwung_mess.gd` mit Kaufmodellen | `werte.json` `schwung_je_art` (`tools/sim444/schwung_eintragen.py`) |
+| 4. Ziel prüfen | Körper des Gegners in der Ebene so dick wie das sichtbare Netz, Beine eingeschlossen | `mass_2188.gd` | `werte.json` `form_je_art` |
+| 5. Treffen lassen | Die Ebene nennt die Hiebe, die reichen („reicht“, „tief“), das Bild wählt beim Treffer nur darunter und hält die Waffe an, wo sie den Körper sichtbar berührt | `ebene.gd` `vorstoss`, `figur.gd` `waffe_stoppt` | nichts eintragen |
+| 6. Prüfen | Ebene: Treffer endet am Körper. Echter Kampf: Lücke zwischen Waffe und Körper. Danach Einzelbilder ansehen, erst dann Film an den Chef | `godot/tests/treffer_koerper_438a.gd`, `godot/tests/treffen_709.gd` | – |
+
+**Womit eine Waffe trifft** (Chef 28.12., 10:48): Axt mit der breiten Schneide, Hammer mit der Schlagfläche, Schwert im Hieb näher als die Spitze, Stich mit Eindringtiefe. Waffen ohne Spitze vorn stechen nicht (`waffen_stopp.json` `ohne_stich`).
+
+**Woran es schon gescheitert ist; vor jeder Fehlersuche durchgehen:**
+
+1. Die Waffe hat keinen Eintrag in `reichweite_je_figur`: Der Held rechnet dann mit der Faust, 0,40 m (28.12.).
+2. Halbmesser samt Parierstange gemessen: Das Bild zählte Treffer 5 bis 10 cm neben der Klinge (17.12.).
+3. Der Körper des Gegners ist in der Ebene dicker als im Bild: Der Hieb zählt in der Luft (Skelett 7 bis 17 cm, 31.12.).
+4. Dem Gegner fehlen in der Ebene die Beine: Tiefe Hiebe gehen unter ihm durch (Skelett, Wiedergänger, 24.12.).
+5. Aufschlag zum falschen Zeitpunkt gemessen, bei Hieben mit zwei Schwüngen der falsche (`waffen_stopp.json` `spaeter_schwung`, 24.12.).
+6. Die Klinge kommt nur nah und entfernt sich wieder: Das Bild hält sie dann am engsten Punkt an (`kontakt.knapp_m`), ohne Berührung.
+7. Sonderweg je Waffe statt dieses Ablaufs: beim Speer (30.12.) und bei Großschwert und Großaxt (31.12.) vom Chef beanstandet.
+
 ## 4. Zug
 
 - **Reihenfolge** (`mars.gd` 522–543, 700–706): Initiative = 5 × Gewandtheit + 5 × Stufe + Zufall 0 bis 100, außer Atem −25 (`werte.json` `proben` 109–118). Höhere zuerst; bei Gleichstand Helden vor Gegnern, dann die Aufstellung. Überfall: Gegner zuerst; Held zuerst: Helden zuerst, Gegner überrascht. Krogg (Überfall) schlägt vor dem Helden. Nachgerufene bekommen eigene Initiative (`mars.gd` 2471). *Mit Kerben (im Spiel an) gilt das nicht: erst zieht die ganze Gruppe, dann die Gegner; Gegner zuerst nur bei Überfall oder Hinterhalt (`kerbe.gd` `start`/`_neue_runde`; Handbuch `[1267.handbuch.kampf]`). Befund Goslar 16.12.*
