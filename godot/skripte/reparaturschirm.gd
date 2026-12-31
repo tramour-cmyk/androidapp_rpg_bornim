@@ -13,7 +13,7 @@ const DP := AktionsKnopf.DP
 var hw: BrsHeld
 var z: Zustand
 var wer := "borin"
-var selbst := false   # K1-075: Metall fuer den Amboss, ohne Gold
+var selbst := false   # K1-075: Metall fuer den Amboss (Flicken), ohne Gold
 var repariert := false
 var offen: Control = null
 var _neu := false
@@ -47,7 +47,7 @@ func baue() -> void:
 		schliesse()))
 	for g: Dictionary in a["stuecke"]:
 		if selbst:
-			zeilen.append(ReparaturSchirm.stueck_zeile(g, "", true, func():
+			zeilen.append(ReparaturSchirm.stueck_zeile(g, "", not Flicken.zu_schwer(hw, g), func():   # ueber seinem Rang: grau
 				_fertig = true
 				gewaehlt.emit(g)))
 			continue

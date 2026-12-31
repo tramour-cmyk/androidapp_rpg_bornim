@@ -1,15 +1,16 @@
 """
-Ambossschläge fürs Flicken an Borins Amboss (K1-075; Chef 31.12.2026: „Vor allem brauchen wir auch ein Ambossgeräusch und am besten
+Ambossschläge fürs Flicken am Amboss vor Borins Schmiede (K1-075; Chef 31.12.2026: „Vor allem brauchen wir auch ein Ambossgeräusch und am besten
 3 verschiedene.“). Drei Aufnahmen von drei verschiedenen Ambossen, alle CC0 (QUELLEN.md „Ambossschläge“), Laden mit tools/klang/holen.sh.
 
-    python3 tools/klang/amboss.py <ordner mit den Aufnahmen> <ziel>    # Hörprobe als WAV (dazu der Vorschlag anvil_daneben)
-    python3 tools/klang/amboss.py <ordner> --spiel                     # nach godot/daten/klang/sfx und raum/tavern (nur dort steht ein Amboss)
+    python3 tools/klang/amboss.py <ordner mit den Aufnahmen> <ziel>    # Hörprobe als WAV
+    python3 tools/klang/amboss.py <ordner> --spiel                     # nach godot/daten/klang/sfx (der Amboss steht draußen: keine Raumfassung)
 
 - anvil_1: Schmied am Eisen: voller Schlag mit kurzem Singen.
 - anvil_2: trockener, harter Schlag, fast ohne Nachklang.
 - anvil_3: der Amboss klingt nach, tief gestimmt und früh gedämpft.
+- anvil_daneben: der Fehlschlag, stumpf und kurz, 4 dB leiser.
 Der Anschlag liegt am Anfang der Datei (VORLAUF_S): gespielt wird im Bild des Treffers (spiel.gd flicke_am_amboss).
-Pegel: gleiche Lautheit (lautheit) für alle drei, gemessen an der Raumfassung, ausgerichtet an den Nahklängen der Schenke (LAUT).
+Pegel: gleiche Lautheit (lautheit) für alle drei, gemessen in der Raumrechnung der Schenke, ausgerichtet an deren Nahklängen (LAUT); so abgenommen (Chef 31.12.), darum bleibt es dabei.
 """
 import os, subprocess, sys
 import numpy as np
@@ -70,7 +71,7 @@ def alle(d):
         "anvil_1": schlag(f("bsb_3590.flac"), 8.573, -4, 0.75, 1.0, 9, 6500),
         "anvil_2": schlag(f("fs_434339.mp3"), 13.781, -3, 0.45, 1.5, 6, 6000),
         "anvil_3": schlag(f("fs_321889.mp3"), 5.234, -6, 0.9, 0.9, 12, 5000),
-        # Vorschlag für den Fehlschlag, nicht im Spiel: der Hammer gleitet stumpf ab
+        # der Fehlschlag (Chef 31.12.: 👍 454514458): der Hammer gleitet stumpf ab
         "anvil_daneben": schlag(f("fs_434339.mp3"), 7.588, -7, 0.35, 0.6, 9, 1800),
     }
 
@@ -87,10 +88,7 @@ if __name__ == "__main__":
     for name, x in alle(sys.argv[1]).items():
         x = pegeln(x, LAUT if name != "anvil_daneben" else LAUT - 4)
         if ziel == "--spiel":
-            if name == "anvil_daneben":
-                continue
-            schreibe(os.path.join(KLANG, "sfx", name + ".ogg"), x)
-            schreibe(os.path.join(KLANG, "raum", "tavern", name + ".ogg"), raum(x, "tavern"))
+            schreibe(os.path.join(KLANG, "sfx", (name if name != "anvil_daneben" else name + "_1") + ".ogg"), x)
         else:
             os.makedirs(ziel, exist_ok=True)
             schreibe(os.path.join(ziel, name + ".wav"), x)

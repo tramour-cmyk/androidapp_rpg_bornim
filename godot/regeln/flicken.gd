@@ -1,8 +1,13 @@
 class_name Flicken
 extends RefCounted
-# K1-075 (gebilligt 11.11. „954a.3“, Chef 31.12.): wer Schmieden kann, flickt seine Metallsachen selbst an Borins Amboss, ohne Gold, je
-# Schlag ein Ring (bratring.gd wie beim Braten und Brauen). STORY-K1-FERTIGKEITEN.md „Schmiedelehrling“. Zahlen werte.json „welt“
+# K1-075 (gebilligt 11.11. „954a.3“, Chef 31.12., 20:57: „schmieden können halt dann nur Leute, die halt Schmiedelehrling sind“): der
+# Schmiedelehrling flickt seine Metallsachen selbst am Amboss vor Borins ausgebrannter Schmiede, ohne Gold, je Schlag ein Ring (bratring.gd wie beim Braten und Brauen). STORY-K1-FERTIGKEITEN.md „Schmiedelehrling“. Zahlen werte.json „welt“
 # „flicken“, Werkstoff und Rang je Art „wirtschaft“ „ausruestung“, Raenge „reparatur“ „rang_ab“.
+
+# die Wortlaute ohne Borin: am Amboss draussen steht er nicht dabei
+const GUT := [["Du schreckst das Eisen ab. Es zischt, und es hält.", "You quench the iron. It hisses, and it holds."]]
+const DANEBEN := [["Der Hammer prallt ab. Das Stück bleibt, wie es war.", "The hammer glances off. The piece stays as it was."]]
+const LEICHT := [["Ein paar Schläge, und es sitzt.", "A few blows, and it's done."]]
 
 static func w() -> Dictionary: return BrsHeld.welt()["flicken"]
 
@@ -34,7 +39,8 @@ static func rang(g: Dictionary) -> int:
 static func stuecke(hw: BrsHeld, z: Zustand) -> Array:
 	return Reparatur.alle_stuecke(hw, z).filter(func(g: Dictionary) -> bool: return Abnutzung.nutzt_ab(g) and Abnutzung.stufe(g) > 0 and metall(g) and not Reparatur.magisch(g))
 
-static func kann(hw: BrsHeld, z: Zustand) -> bool: return hw != null and hw.fertigkeit("Schmieden") > 0 and not stuecke(hw, z).is_empty()
+## dem Schmiedelehrling mit etwas zu flicken; für alle anderen ist der Amboss nur ein Ding im Weg
+static func kann(hw: BrsHeld, z: Zustand) -> bool: return hw != null and hw.herkunft == String(w()["herkunft"]) and not stuecke(hw, z).is_empty()
 static func zu_schwer(hw: BrsHeld, g: Dictionary) -> bool: return rang(g) > BrsFertigkeit.rang(hw.fertigkeit("Schmieden"))
 ## unter seinem Rang: ohne Ring, uebt nichts
 static func leicht(hw: BrsHeld, g: Dictionary) -> bool: return rang(g) < BrsFertigkeit.rang(hw.fertigkeit("Schmieden"))
@@ -45,10 +51,10 @@ static func fenster(hw: BrsHeld) -> float: return float(w()["fenster_ms"]) + flo
 
 ## Ausgang: gelungen makellos und einmal geuebt, daneben bleibt das Stueck, wie es war; der Satz dazu
 static func fertig(z: Zustand, hw: BrsHeld, g: Dictionary, gut: bool) -> String:
-	if not gut: return Rast._wortlaut(z, "954a.4.borin.daneben", Geschichte.FLICKEN_DANEBEN)
+	if not gut: return Rast._wortlaut(z, "954a.4.borin.daneben", DANEBEN)
 	var l := leicht(hw, g)
 	if not l: z.uebe("Schmieden", float(w()["uebung"][rang(g)]))
 	g.erase("haltbar")
-	var t := Rast._wortlaut(z, "954a.4.borin.leicht", Geschichte.FLICKEN_LEICHT) if l else Rast._wortlaut(z, "954a.4.borin.geflickt", Geschichte.FLICKEN_GUT)
+	var t := Rast._wortlaut(z, "954a.4.borin.leicht", LEICHT) if l else Rast._wortlaut(z, "954a.4.borin.geflickt", GUT)
 	var auf := z.fert_notiz()
 	return t + ("\n" + auf if auf != "" else "")

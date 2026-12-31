@@ -145,7 +145,7 @@ const ERKLAER := {
 		"Kräutersammeln": {"de": "Kräuter am Wegrand finden und pflücken; je besser du bist, desto mehr.", "en": "Find and pick herbs by the wayside; the better you are, the more you get."},
 		"Angeln": {"de": "Fische fangen, an Bach und See.", "en": "Catch fish in streams and lakes."},
 		"Jagd": {"de": "Erlegte Tiere zerlegen und Fährten lesen.", "en": "Dress slain beasts and read tracks."},
-		"Schmieden": {"de": "Waffen und Rüstung aus Metall flicken.", "en": "Mend metal weapons and armor."},   # K1-075: „fertigen“ und „Dietriche“ erst, wenn sie wirken (Bauregel 954)
+		"Schmieden": {"de": "Waffen und Rüstung aus Metall fertigen und flicken, auch Dietriche.", "en": "Make and mend metal weapons and armor, lockpicks too."},
 		"Schneidern": {"de": "Gerben, nähen, Leder und Stoff flicken, für leichte Rüstung, Roben, Taschen und Köcher.",
 			"en": "Tan, sew and mend leather and cloth, for light armor, robes, bags and quivers."},   # [954.1.fert.leder]; Name Schneidern (975a A, 1460)
 		"Alchemie": {"de": "Wer sich auf Tränke versteht, bekommt beim Brauen öfter einen zweiten dazu.", "en": "If you know your potions, a brew more often yields a second one."},

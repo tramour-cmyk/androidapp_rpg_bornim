@@ -246,7 +246,7 @@ func betrete(id: String, t: Vector2i, blick: String) -> void:
 	if nebel: nebel.queue_free()
 	Messung.schritt("aufräumen")
 	karte = Karte.lade(id, zustand.flaggen)   # 390: Schlagbaum, Tor, Ausgaenge und Wege lesen den Spielstand
-	if t == amboss_ort(): t += Vector2i(0, 1)   # K1-075: ein Spielstand von vor dem Amboss kann auf seiner Kachel liegen
+	if t == amboss_ort(): t += Vector2i(0, 1)   # K1-075: im Dorf war seine Kachel vorher frei, ein alter Spielstand kann dort liegen
 	zustand.setze("besucht:" + id)   # 399.1 Chronik „Die Blutzahnhöhle“ (alt GameState.explored)
 	licht.innen = String(karte.daten.get("art", "")) in ["INTERIOR", "CAVE"]   # 399.1 Grundriss; 492 die Hoehle wie ein Grundriss
 	licht.hoehle = String(karte.daten.get("art", "")) == "CAVE"
@@ -412,6 +412,11 @@ func _tippen(sp: Vector2) -> void:
 	if not fackel.is_empty():   # sie hängt über dem Boden: der Tipp träfe sonst eine Kachel hinter der Wand
 		ziel_stoss = Wandfackeln.kachel(fackel["wand"])
 		held.geh_zu(karte.kachel_pos(Wandfackeln.kachel(fackel["vor"])))
+		return
+	if amboss_bei(sp):   # K1-075: steht hoch, der Tipp traefe sonst die Wand dahinter
+		ziel_stoss = amboss_ort()
+		var davor := _amboss_platz()
+		if davor.x < 0 or not held.geh_zu(karte.kachel_pos(davor)): _fehl_tipp(sp, alt)
 		return
 	var p = kamera.boden(sp)
 	if p == null: _fehl_tipp(sp, alt); return   # unter dem Tipp liegt kein Boden
@@ -1825,7 +1830,7 @@ func sprich(l: Leute) -> void:
 	rufe.erase(spricht_mit)
 	stufe_abgleichen()   # 538: auch nach dem Testmenue (Stufe) sprechen die Leute zur wahren Stufe
 	var abgabe := Auftraege.abgabe(zustand, String(l.daten["id"]))   # 399.1 Game.talk: Jobs.handIn vor dem Gespraech
-	spiele(abgabe if not abgabe.is_empty() else Geschichte.mit_flicken(Geschichte.gespraech(String(l.daten["id"]), zustand), held_werte(), zustand))
+	spiele(abgabe if not abgabe.is_empty() else Geschichte.gespraech(String(l.daten["id"]), zustand))
 
 ## Befehl „probe_bestanden“: Decke, Erfahrung und Puffer (Auftraege.probe_bestanden), die neue Heldenstufe gilt sofort; zurueck
 ## kommt die Notiz (Ruf, „Bewährungsprobe bestanden“, Aufstieg der Fertigkeit)
@@ -1862,12 +1867,6 @@ func weiter() -> void:
 				for i in range(rb.size() - 1, -1, -1): szene.push_front(rb[i])
 			"reparatur_liste":   # 3.5 (Chef 07.12.): Liste „Was flicken?“ mit Einzelreparatur; die Szene geht weiter, wenn sie zu ist
 				oeffne_reparatur(String(c.get("wer", "borin")))
-				return
-			"flicken":   # K1-075: „Selbst flicken (Schmieden)“ bei Borin, danach die Liste
-				var fb: Array = Geschichte.flicken_befehle(zustand)
-				for i in range(fb.size() - 1, -1, -1): szene.push_front(fb[i])
-			"flicken_liste":
-				oeffne_reparatur("borin", true)
 				return
 			"flagge_weg":   # 1160: Morwens neues Bündel (Geschichte.SMOKE_DUE)
 				zustand.flaggen.erase(String(c["flagge"]))
@@ -2961,16 +2960,14 @@ func oeffne_reparatur(wer: String, selbst := false) -> void:
 	reparatur_schirm.zu.connect(func(rep: bool):
 		ebene.queue_free()
 		reparatur_schirm = null
-		_szene_vor(Geschichte.nach_liste_befehle(rep, held_werte(), zustand, wer) if not selbst else []))
+		if selbst: return
+		var nb: Array = Geschichte.nach_liste_befehle(rep, held_werte(), zustand, wer)
+		for i in range(nb.size() - 1, -1, -1): szene.push_front(nb[i])
+		weiter())
 	reparatur_schirm.gewaehlt.connect(func(g: Dictionary):
 		ebene.queue_free()
 		reparatur_schirm = null
-		if Flicken.zu_schwer(held_werte(), g): _szene_vor(Geschichte.nach_flicken_befehle("", held_werte(), zustand))
-		else: flicke_am_amboss(g))
-
-func _szene_vor(nb: Array) -> void:
-	for i in range(nb.size() - 1, -1, -1): szene.push_front(nb[i])
-	weiter()
+		flicke_am_amboss(g))
 
 ## die Kachel des Ambosses auf dieser Karte (karten.json „@“); (-1, -1) ohne
 func amboss_ort() -> Vector2i:
@@ -2979,8 +2976,23 @@ func amboss_ort() -> Vector2i:
 		if x >= 0: return Vector2i(x, y)
 	return Vector2i(-1, -1)
 
-## K1-075: der Held geht an Borins Amboss (Kachel „@“ neben ihm) und flickt [g], je Schlag ein Ring; danach der Ausgang und wieder Borins
-## Knoepfe. Gebucht und gespeichert wird erst nach dem letzten Ring: endet die App davor, bleibt das Stueck, wie es war
+## liegt der Tipp [sp] auf dem Amboss, und kann der Held dort etwas flicken?
+func amboss_bei(sp: Vector2) -> bool:
+	var f := amboss_ort()
+	if f.x < 0 or not Flicken.kann(held_werte(), zustand) or not (nebel == null or nebel.zeigt(f)): return false
+	var fuss := held.get_parent().to_global(karte.kachel_pos(f)) as Vector3
+	var oben := fuss + Vector3.UP * float(karte.kacheln["@"]["hoch_cm"]) / 100.0
+	if kamera.is_position_behind(fuss) or kamera.is_position_behind(oben): return false
+	var naechst := Geometry2D.get_closest_point_to_segment(sp, kamera.unproject_position(fuss), kamera.unproject_position(oben))
+	return naechst.distance_to(sp) <= float(Flicken.w()["tipp_dp"]) * AktionsKnopf.DP
+
+## vor der langen Seite der Bahn, nicht vor dem Horn; steht dort einer, daneben
+func _amboss_platz() -> Vector2i:
+	var t := _platz_neben(amboss_ort(), [Vector2i(0, 1), Vector2i(0, -1)])
+	return t if t.x >= 0 else _platz_neben(amboss_ort())
+
+## K1-075: der Held geht an den Amboss (Kachel „@“) und flickt [g], je Schlag ein Ring; danach der Satz zum Ausgang. Gebucht und
+## gespeichert wird erst nach dem letzten Ring: endet die App davor, bleibt das Stueck, wie es war
 func flicke_am_amboss(g: Dictionary) -> void:
 	if bratring != null: return
 	var hw := held_werte()
@@ -2993,9 +3005,7 @@ func flicke_am_amboss(g: Dictionary) -> void:
 	ebene.add_child(bratring)
 	var hud := ui.visible
 	ui.visible = false
-	var stand := _platz_neben(f, [Vector2i(0, 1), Vector2i(0, -1)])   # vor die lange Seite der Bahn, nicht vor das Horn
-	if stand.x < 0: stand = _platz_neben(f)
-	await _an_den_kessel(f, stand, float(w["geh_max_s"]))
+	await _an_den_kessel(f, _amboss_platz(), float(w["geh_max_s"]))
 	var ort := held.get_parent().to_global(karte.kachel_pos(f)) as Vector3
 	var bahn := ort + Vector3.UP * float(karte.kacheln["@"]["hoch_cm"]) / 100.0
 	var zurueck := _brat_blick(ort)
@@ -3015,7 +3025,7 @@ func flicke_am_amboss(g: Dictionary) -> void:
 		else: gut = await bratring.lauf(Flicken.ring(hw), Flicken.fenster(hw), bahn)
 		if held.feuerhaende: await get_tree().create_timer(held.feuerhaende.hiebe()).timeout
 		var kl := get_node_or_null("/root/Klang")   # drei Ambosse, nie derselbe Schlag zweimal hintereinander (Chef 31.12.)
-		klang("effekt", ["anvil", 0.8, 1.0, kl.naechste_aufnahme("anvil") if kl else -1] if gut else ["ring_daneben", 0.7])
+		klang("effekt", ["anvil", 0.8, 1.0, kl.naechste_aufnahme("anvil") if kl else -1] if gut else ["anvil_daneben", 0.7])
 		await get_tree().create_timer(float(w["urteil_s"])).timeout
 		if not gut: break
 	bratring.halt = false
@@ -3028,7 +3038,7 @@ func flicke_am_amboss(g: Dictionary) -> void:
 	ebene.queue_free()
 	bratring = null
 	ui.visible = hud
-	_szene_vor(Geschichte.nach_flicken_befehle(satz, hw, zustand))
+	ui.sage([{"text": satz}])
 
 func zeige_zeilen(z: Array) -> void:
 	held.halt()
@@ -3118,12 +3128,14 @@ func _process(dt: float) -> void:
 		if (s - held.kachel).length_squared() == 1:
 			held.drehe_zu(atan2(float(s.x - held.kachel.x), float(s.y - held.kachel.y)))   # 2199: mit Schritten
 			if karte.tuer(s) or zeichen_lesbar(s) or rast_kachel(s) != "" or kiste(s) != {} or not Wandfackeln.bei(karte, s, held.kachel).is_empty(): ui.biete_an.callv(angebot(held.kachel))
+			elif s == amboss_ort(): oeffne_reparatur("", true)
 			else: _stoesst(s)
 	if rast_ort == "" and laden == null: zustand.uhr(dt)   # 390: in Rast und Laden steht die Uhr; die Rast stellt sie selbst weiter
 	Wetter.uhr(zustand.minuten, wetter.rng)   # W3: Regen von selbst nach der Spieluhr
 	licht_nach_uhr()
 	# 490: Monster ziehen, solange der Held frei unterwegs ist (Mode.Explore); Kraeuter wachsen bei Sonnenaufgang nach
-	var monster_los: bool = not im_kampf and not ui.spricht() and rast_ort == "" and laden == null and not brett_offen and not get_tree().paused
+	var monster_los: bool = not im_kampf and not ui.spricht() and rast_ort == "" and laden == null and not brett_offen and not get_tree().paused \
+		and reparatur_schirm == null and bratring == null   # K1-075: auch am Amboss draussen
 	if monster_los:
 		if herde: herde.schritt(dt)
 		else: Herde.uhr += int(dt * 1000.0)     # an Orten ohne Monster läuft ihre Uhr weiter (Ruhe nach der Flucht)

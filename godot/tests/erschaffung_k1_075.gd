@@ -1,7 +1,7 @@
 extends SceneTree
-# K1-075 (Chef 31.12.2026): A der Schmiedelehrling flickt Metall selbst an Borins Amboss (STORY-K1-FERTIGKEITEN.md „Schmiedelehrling“),
+# K1-075 (Chef 31.12.2026): A nur der Schmiedelehrling flickt Metall selbst am Amboss vor Borins ausgebrannter Schmiede (STORY-K1-FERTIGKEITEN.md „Schmiedelehrling“),
 # B der Wanderer beginnt mit der Waffe, die er gelernt hat, C wer Schutzmagie frei waehlt, kann den Bannschild sofort.
-# Zuletzt der ganze Weg im Spiel (Schenke, Borin, Amboss).
+# Zuletzt der ganze Weg im Spiel (Dorf, Amboss antippen, Liste, Ringe).
 # Aufruf im Ordner godot: --headless --path . -s res://tests/erschaffung_k1_075.gd -> „ERSCHAFFUNGK1075 n Fehler“
 var fehler := 0
 var teile := 0
@@ -107,7 +107,10 @@ func amboss_regeln() -> void:
 	var dolch := ding("dagger", 40.0)
 	z.beutel.append(dolch)
 	pruefe("Dolch", [Flicken.kann(hw, z), Flicken.stuecke(hw, z).size()], [true, 1])
-	pruefe("ohne Schmieden nie", Flicken.kann(BrsHeld.fuer_spiel("Ida", "Mensch", "Wachsoldat"), z), false)
+	for hk: String in BrsHeld.herkuenfte():
+		var wer := BrsHeld.fuer_spiel("Ida", "Mensch", hk)
+		wer.geuebt = {"Schmieden": 30}
+		pruefe("%s: flicken nur als Schmiedelehrling, auch wenn er Schmieden geuebt hat" % hk, Flicken.kann(wer, z), hk == "Schmiedelehrling")
 	pruefe("Schlaege nach Zustand", [70.0, 40.0, 0.0].map(func(p: float) -> int: return Flicken.schlaege(ding("dagger", p))), [1, 2, 3])
 	pruefe("Schwert zu schwer, als Geselle nicht mehr", [Flicken.zu_schwer(hw, ding("longsword")), Flicken.zu_schwer(schmied(25)[1], ding("longsword"))], [true, false])
 	pruefe("Dolch leicht erst als Geselle", [Flicken.leicht(hw, dolch), Flicken.leicht(schmied(25)[1], dolch)], [false, true])
@@ -116,13 +119,14 @@ func amboss_regeln() -> void:
 	z.gold = 30
 	pruefe("daneben Text", Flicken.fertig(z, hw, dolch, false), "Der Hammer prallt ab. Das Stück bleibt, wie es war.")
 	pruefe("daneben Stand", [Abnutzung.punkte(dolch), uebung(z), z.gold], [40.0, 0.0, 30])
-	pruefe("gelungen Text", Flicken.fertig(z, hw, dolch, true).split("\n")[0], "Der letzte Schlag sitzt. Borin brummt; das ist fast ein Lob.")
+	pruefe("gelungen Text", Flicken.fertig(z, hw, dolch, true).split("\n")[0], "Du schreckst das Eisen ab. Es zischt, und es hält.")
 	pruefe("gelungen Stand", [Abnutzung.punkte(dolch), uebung(z), z.gold], [100.0, 1.0, 30])
 	n = schmied(25)
 	z = n[0]
 	dolch["haltbar"] = 0.0
 	pruefe("leicht: Text, makellos, uebt nichts", [Flicken.fertig(z, n[1], dolch, true), Abnutzung.punkte(dolch), uebung(z)], ["Ein paar Schläge, und es sitzt.", 100.0, 0.0])
-	pruefe("Schmieden waehlbar und ohne „wirkt noch nicht“", [BrsHeld.neu("Mensch", BrsHeld.WANDERER).kann_waehlen("Schmieden"), ErschaffungBrs.ohne_wirkung().has("Schmieden")], [true, false])
+	pruefe("am Amboss draussen spricht Borin nicht", (Flicken.GUT + Flicken.DANEBEN + Flicken.LEICHT).any(func(t: Array) -> bool: return t[0].contains("Borin") or t[1].contains("Borin")), false)
+	pruefe("Schmieden bleibt in der freien Wahl gesperrt", BrsHeld.neu("Mensch", BrsHeld.WANDERER).kann_waehlen("Schmieden"), false)
 	teile += 1
 
 func knoepfe(bef: Array) -> Array: return bef.filter(func(c: Dictionary) -> bool: return String(c["art"]) == "knopf").map(func(c: Dictionary) -> String: return Sprache.t(c["knopf"]))
@@ -130,20 +134,16 @@ func knoepfe(bef: Array) -> Array: return bef.filter(func(c: Dictionary) -> bool
 func amboss_gespraech() -> void:
 	var n := schmied(10)
 	var z: Zustand = n[0]
-	var bef := func() -> Array: return knoepfe(Geschichte.mit_flicken(Geschichte.gespraech("borin", z), n[1], z))
-	pruefe("ohne Schaden nur Borins Knopf", bef.call(), ["Kannst du mein Zeug flicken?"])
 	z.beutel.append(ding("dagger", 40.0))
-	pruefe("mit Schaden beide", bef.call(), ["Kannst du mein Zeug flicken?", "Selbst flicken (Schmieden)"])
-	pruefe("bei anderen nichts", knoepfe(Geschichte.mit_flicken(Geschichte.gespraech("jorin", z), n[1], z)), [])
-	var b: Array = Geschichte.flicken_befehle(z)
-	pruefe("erstes Mal: Satz zum Amboss", [b.size(), Sprache.t(b[0]["text"]), b[-1]["art"]], [3, "Hrmpf. Du willst selbst ran? Da ist der Amboss. Verbeul ihn mir nicht.", "flicken_liste"])
-	z.varianten["954a.4.borin.amboss"] = [1, 0]
-	pruefe("danach gleich die Liste", Geschichte.flicken_befehle(z), [{"art": "flicken_liste"}])
-	var s: Array = Geschichte.nach_flicken_befehle("", n[1], z)
-	pruefe("zu schwer", [Sprache.t(s[0]["text"]), knoepfe(s).size()], ["Hrmpf. Das ist nichts für deine Hände, noch nicht. Gib her.", 2])
+	pruefe("Borin flickt nur gegen Gold", knoepfe(Geschichte.gespraech("borin", z)), ["Kannst du mein Zeug flicken?"])
 	teile += 1
 
-## der ganze Weg im Spiel: Borin in der Schenke, Liste, der Held am Amboss, je Schlag ein Ring; einmal daneben, einmal gelungen
+func tippe_amboss(spiel: Node, f: Vector2i) -> void:
+	spiel.kamera.springe()
+	await process_frame
+	spiel._tippen(spiel.kamera.unproject_position(spiel.held.get_parent().to_global(spiel.karte.kachel_pos(f)) + Vector3.UP * 0.6))
+
+## der ganze Weg im Spiel: im Dorf den Amboss antippen, Liste, je Schlag ein Ring; einmal daneben, einmal gelungen; die anderen nichts
 func im_spiel() -> void:
 	var spiel: Node = load("res://spiel.tscn").instantiate()
 	root.add_child(spiel)
@@ -154,27 +154,62 @@ func im_spiel() -> void:
 	z.brs = (n[1] as BrsHeld).als_daten()
 	z.fert = (n[0] as Zustand).fert
 	z.gold = 7
-	var dolch := ding("dagger", 40.0)
-	z.beutel = [dolch] as Array[Dictionary]
-	spiel.betrete("inn", Vector2i(4, 4), "UP")
+	pruefe("kein Amboss in der Schenke", "".join(Karte.lade("inn", {}).zeilen).contains("@"), false)
+	spiel.szene = []
+	var start := Vector2i(29, 15)
+	spiel.betrete("village", start, "UP")
 	for i in 5: await process_frame
 	var f: Vector2i = spiel.amboss_ort()
-	pruefe("Amboss: feste Kachel bei Borin, Platz davor", [spiel.karte.begehbar(f), spiel._platz_neben(f)], [false, f + Vector2i(0, 1)])
-	# der Held geht hin und wird nicht versetzt: vom Startplatz, von der Tuer, vom Platz bei Borin
-	for von: Vector2i in [Vector2i(8, 2), Vector2i(4, 6), Vector2i(5, 3)]:
-		spiel.held.setze(von)
-		pruefe("Weg zum Amboss von %s" % von, spiel.held.geh_zu(spiel.karte.kachel_pos(f + Vector2i(0, 1))), true)
-		spiel.held.halt()
-	spiel.betrete("inn", f, "UP")
-	pruefe("alter Spielstand auf der Kachel des Ambosses: davor", spiel.held.kachel, f + Vector2i(0, 1))
-	spiel.betrete("inn", Vector2i(4, 4), "UP")
+	var davor := f + Vector2i(0, 1)
+	pruefe("Amboss: feste Kachel an der Schmiede, Platz davor", [spiel.karte.begehbar(f), spiel._amboss_platz()], [false, davor])
+	for x in range(24, 32): pruefe("Weg zur Tuer frei %d/14" % x, spiel.karte.begehbar(Vector2i(x, 14)), true)
+	pruefe("Klopfen an der Schmiede", spiel.angebot(Vector2i(30, 14))[0], "ENTER")
+	pruefe("um den Amboss herum", spiel.karte.weg_eck(Vector2i(31, 14), Vector2i(33, 14)).size() > 2, true)
+	pruefe("kein Knopf am Amboss", spiel.angebot(davor), ["", ""])
+	spiel.betrete("village", f, "UP")
+	pruefe("alter Spielstand auf der Kachel des Ambosses: davor", spiel.held.kachel, davor)
+	spiel.betrete("village", start, "UP")
 	for i in 5: await process_frame
+	var dolch := ding("dagger", 40.0)
+	var schwert := ding("longsword", 40.0, {"uid": 2})
+	spiel.ui.schliesse_text()   # der Tipp beim Betreten
+	# nichts zu flicken: wie jedes andere Ding
+	z.beutel = [] as Array[Dictionary]
+	await tippe_amboss(spiel, f)
+	for i in 90: await process_frame
+	pruefe("nichts zu flicken: nichts geschieht", [spiel.held.kachel, spiel.reparatur_schirm, spiel.ui.textfeld.visible], [start, null, false])
+	# jede andere Herkunft, auch mit geuebtem Schmieden
+	z.beutel = [dolch, schwert] as Array[Dictionary]
+	var wanderer_ := BrsHeld.fuer_spiel("Ida", "Mensch", BrsHeld.WANDERER)
+	wanderer_.geuebt = {"Schmieden": 30}
+	spiel.werte = wanderer_
+	await tippe_amboss(spiel, f)
+	for i in 90: await process_frame
+	pruefe("Wanderer tippt auf den Amboss: nichts geschieht", [spiel.held.kachel, spiel.reparatur_schirm, spiel.bratring, spiel.ui.textfeld.visible], [start, null, null, false])
+	spiel.werte = n[1]
+	# steht einer auf dem Platz davor, stellt er sich daneben
+	var wer: Leute = spiel.leute.get_children().filter(func(l: Node) -> bool: return l is Leute)[0]
+	var wo := wer.kachel
+	var sicht := wer.visible
+	wer.visible = true   # der Nebel blendet Ferne aus
+	wer.kachel = davor
+	var neben: Vector2i = spiel._amboss_platz()
+	pruefe("Platz davor besetzt: daneben", [neben != davor, spiel.karte.begehbar(neben), (neben - f).length_squared()], [true, true, 1])
+	wer.kachel = wo
+	wer.visible = sicht
 	for runde: String in ["daneben", "gut"]:
-		spiel.szene = [{"art": "flicken_liste"}]
-		spiel.weiter()
-		await process_frame
-		pruefe("Liste offen", spiel.reparatur_schirm != null, true)
+		if runde == "gut":   # nachts im Regen geht es genauso
+			z.minuten = 23 * 60
+			Wetter.art = Wetter.Art.REGEN
+			Wetter.stand = 1.0
+			spiel.licht.stelle(1.0)
+		await tippe_amboss(spiel, f)
+		for i in 300:
+			if spiel.reparatur_schirm != null: break
+			await process_frame
+		pruefe("%s: hingegangen, Liste offen" % runde, [spiel.held.kachel, spiel.reparatur_schirm != null], [davor, true])
 		if spiel.reparatur_schirm == null: break
+		pruefe("Schwert ueber dem Rang grau, Dolch frei, sonst keine Zeile", zeilen_frei(spiel.reparatur_schirm), [true, false])
 		spiel.reparatur_schirm.gewaehlt.emit(dolch)
 		pruefe("Oberflaeche weicht", [spiel.ui.visible, spiel.bratring != null], [false, true])
 		var schlaege := 0
@@ -182,9 +217,7 @@ func im_spiel() -> void:
 		while spiel.bratring != null and bilder < 3000:
 			bilder += 1
 			if spiel.bratring.laeuft:
-				if schlaege == 0:
-					var d: Vector2i = spiel.held.kachel - f
-					pruefe("Held am Amboss", absi(d.x) + absi(d.y), 1)
+				if schlaege == 0: pruefe("Held vor der langen Seite", spiel.held.kachel, davor)
 				pruefe("vor dem Ausgang nichts gebucht", Abnutzung.punkte(dolch), 40.0)
 				schlaege += 1
 				if runde == "gut": spiel.bratring.t_ms = spiel.bratring.ring_ms
@@ -193,11 +226,23 @@ func im_spiel() -> void:
 		pruefe("%s: Schlaege" % runde, schlaege, 2 if runde == "gut" else 1)
 		pruefe("%s: Zustand, Gold" % runde, [Abnutzung.punkte(dolch), z.gold], [100.0 if runde == "gut" else 40.0, 7])
 		pruefe("%s: Oberflaeche wieder da, Text steht" % runde, [spiel.ui.visible, spiel.ui.textfeld.visible], [true, true])
-		pruefe("%s: Knoepfe" % runde, spiel.ui.knopf_text.contains("Selbst flicken"), runde == "daneben")
 		spiel.ui.schliesse_text()
+	Wetter.art = Wetter.Art.AUS
+	Wetter.stand = 0.0
+	# danach geht er frei weiter
+	pruefe("Weg vom Amboss weg", spiel.held.geh_zu(spiel.karte.kachel_pos(start)), true)
+	for i in 300:
+		if spiel.held.kachel == start: break
+		await process_frame
+	pruefe("wieder am Start", spiel.held.kachel, start)
 	spiel.queue_free()
 	await process_frame
 	teile += 1
+
+func zeilen_frei(n: Node) -> Array:
+	var a := [n.get_meta("frei")] if n.has_meta("frei") else []
+	for k in n.get_children(): a += zeilen_frei(k)
+	return a
 
 ## der Hammer trifft die Ambossbahn, bei jedem Volk, Mann und Frau, der echte Weg im Spiel, gemessen, waehrend der
 ## Hammer liegt. Die Bahn ist eben, 80 cm hoch und reicht von der Mitte 7 cm nach Norden und Sueden (Anvil_Log im Bausatz)
@@ -213,9 +258,10 @@ func schlagbild() -> void:
 	var spiel: Node = load("res://spiel.tscn").instantiate()
 	root.add_child(spiel)
 	for i in 5: await process_frame
+	spiel.betrete("village", Vector2i(31, 15), "DOWN")
 	for volk: String in HeldFigur.VOLK_MODELL:
 		for g: String in ["m", "w"]:
-			await ein_schlag(spiel, volk, g, Vector2i(5, 3))
+			await ein_schlag(spiel, volk, g, Vector2i(31, 15))
 	spiel.queue_free()
 	await process_frame
 	teile += 1
@@ -226,7 +272,6 @@ func ein_schlag(spiel: Node, volk: String, g: String, stand: Vector2i) -> void:
 	spiel.werte = n[1]
 	spiel.zustand.brs = (n[1] as BrsHeld).als_daten()
 	spiel.zustand.fert = (n[0] as Zustand).fert
-	spiel.betrete("inn", stand, "DOWN")
 	var vm := HeldFigur.volk_modell(volk)
 	spiel.held.neu_figur({"herkunft": "Schmiedelehrling", "volk": vm, "aussehen": HeldFigur.vorgabe("Schmiedelehrling", g, vm), "ausruestung": spiel.werte.ausruestung})
 	spiel.held.setze(stand, "DOWN")

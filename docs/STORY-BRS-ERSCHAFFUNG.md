@@ -89,7 +89,7 @@ Mit Wirkung im Umzugszweig: Waffen außer Wurfwaffen, alle Rüstungen, Ausweiche
 - `[954.1.fert.jagd]` Jagd: erlegte Tiere zerlegen und Fährten lesen. / EN: Dress slain beasts and read tracks.
 
 **Handwerk**
-- `[954.1.fert.schmieden]` Schmieden: Waffen und Rüstung aus Metall flicken. / EN: Mend metal weapons and armor. (K1-075, 31.12.: Flicken wirkt an Borins Amboss; nach der Bauregel ohne die Teile, die noch nicht wirken. Ganzer Satz, sobald auch das Fertigen wirkt: „Waffen und Rüstung aus Metall fertigen und flicken, auch Dietriche.“ / “Make and mend metal weapons and armor, lockpicks too.”)
+- `[954.1.fert.schmieden]` Schmieden: Waffen und Rüstung aus Metall fertigen und flicken, auch Dietriche. / EN: Make and mend metal weapons and armor, lockpicks too.
 - `[954.1.fert.leder]` Schneidern: gerben, nähen, Leder und Stoff flicken, für leichte Rüstung, Roben, Taschen und Köcher. / EN: Tailoring: tan, sew and mend leather and cloth, for light armor, robes, bags and quivers.
 - `[954.1.fert.alchemie]` Alchemie: wer sich auf Tränke versteht, bekommt beim Brauen öfter einen zweiten dazu. / EN: If you know your potions, a brew more often yields a second one.
 - `[954.1.fert.kochen]` Kochen: was du isst, stärkt dich mehr. / EN: What you eat does you more good.
