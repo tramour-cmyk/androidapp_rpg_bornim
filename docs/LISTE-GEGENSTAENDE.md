@@ -276,6 +276,8 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `preis` | nein | Grundpreis in Gold (BRS, vor Ruf); 0 = unverkaeuflich; null = offen |
 | `netz` | nein | Modellnetz (455), z. B. Datei im Kaufrepo |
 | `teil` | nein | 431h Stufe 2: Teile im Kleiderschrank (held_klassen.py SCHRANK_TEILE), Liste; leer = das Teil der eigenen Tracht (1569) |
+| `cape_schnitt` | nein | K1-031: nur Umhänge: Schnitt aus godot/daten/umhang.json „schnitte“ (reise, soeldner, dieb, asche); ohne = der heutige Umhang |
+| `cape_textur` | nein | K1-031: nur Umhänge: Stoff, wenn er vom Schnitt abweicht (Name des Bilds godot/daten/<name>.bild) |
 | `material` | nein | Material des Netzes (455); bei Sammelgut und Nahrung die Stoffart fuer die Last (werte.json tragkraft last_stoff, 2.9) |
 | `zeichen` | nein | Zeichnung/Tusche des Netzes (455) |
 | `modell` | nein | Quelle und Lizenz des Modells (LISTE-BESTAND.md) |
