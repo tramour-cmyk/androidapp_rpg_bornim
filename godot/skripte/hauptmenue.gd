@@ -326,6 +326,16 @@ static func knopfreihe(knoepfe: Array, gesamt := 280 * DP) -> Control:
 		reihe.add_child(k)
 	return reihe
 
+## Knopf ohne Rahmen in gedämpftem Gold (DESIGN-STIL.md „Knöpfe“: Nebenwahl), leiser als die gerahmten; Größe, Schrift und Tippfläche
+## wie Stil.knopf
+static func leiser_knopf(t: String, was: Callable, breite: float) -> Button:
+	var b := Stil.knopf(t, was)
+	b.custom_minimum_size.x = breite
+	for z in ["font_color", "font_hover_color", "font_focus_color"]: b.add_theme_color_override(z, Stil.GOLD)
+	for z in ["normal", "hover", "focus", "disabled"]: b.add_theme_stylebox_override(z, StyleBoxEmpty.new())
+	b.add_theme_stylebox_override("pressed", Stil.kasten(Stil.RAISED, Stil.RAISED, 0.0))
+	return b
+
 func hauptknopf(t: String, unter: String, was: Callable) -> Button:
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(280 * DP, 62 * DP)
@@ -449,7 +459,9 @@ func titel() -> void:
 	# „Einstellungen“ neben „Über das Spiel“ öffnet Lautstärke, Helligkeit und Grafik wie im Systemmenü, auch ohne laufendes Spiel
 	var reihe2 := knopfreihe(paar2, gesamt)
 	box.add_child(reihe2)
-	abstand(18)
+	# K1-048 (Chef zu Build 334): „Spiel beenden“ sichtbar, bisher nur über Android-Zurück; dieselbe Rückfrage. Seine Tippfläche ersetzt
+	# den Abstand zu den runden Zeichen
+	mittig(leiser_knopf("Spiel beenden" if Sprache.aktiv() == "de" else "Quit game", frage_beenden, gesamt)).name = "Beenden"
 	# 489 (Chef 03.11., 07:07): wie alt (App.kt) Sprache, Musik und Effekte als drei kleine Zeichen, 22 dp Abstand; Musik und Effekte
 	# schalten stumm (Klang.schalte), die Regler im Spielmenü bleiben
 	var zeichen := HBoxContainer.new()
