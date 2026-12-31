@@ -325,9 +325,10 @@ func _paw_shadow_update() -> void:
 		# Sohle (geschätzt vorn 0,18 m unter, hinten 0,11 m über dem Boden), der Fleck blieb dicht, wenn die Pfote 0,26 m hoch war.
 		# Liegt die Schätzung im ersten Bild (Stehen) mehr als 8 cm daneben (Wolf 4 cm), zählt für diese Pfote der Knochenursprung über seiner
 		# Höhe im Stehen
+		var boden_y: float = _sprung_grund_y if sprung_fliegt else global_position.y
 		if pw.size() < 5:
-			var h0: float = tip.y - global_position.y
-			pw.append(g.origin.y - global_position.y if absf(h0) > 0.08 else INF)
+			var h0: float = tip.y - boden_y
+			pw.append(g.origin.y - boden_y if absf(h0) > 0.08 else INF)
 			# 348.12f r8 (Prüfer: schwarzer Fleck neben der Pfote des Kaufwolfs; 387 r5: zweite Ellipse neben dem Kaninchen): bei Janpec
 			# sitzt der Pfotenknochen schon am Ballen und zeigt waagerecht nach vorn, der Fleck lag 0,18 m (vorn) und 0,25 m (hinten) vor
 			# der Pfote (gemessen PFOTEN_MESS); zeigt der Knochen im Stehen fast waagerecht, liegt der Fleck unter seinem Ursprung
@@ -335,15 +336,15 @@ func _paw_shadow_update() -> void:
 				pw[2] = 0.0
 				tip = g.origin
 		if pw[4] != INF:
-			tip = Vector3(g.origin.x, global_position.y + g.origin.y - global_position.y - pw[4], g.origin.z)
-		var h: float = tip.y - global_position.y
+			tip = Vector3(g.origin.x, g.origin.y - pw[4], g.origin.z)
+		var h: float = tip.y - boden_y
 		if PFOTEN_MESS:     # 348.12f r8 (Prüfer: schwarzer Fleck neben einer Pfote nach der Drehung): Fleck fern vom Knochen der Pfote
 			var echt: Vector3 = (sk.global_transform * sk.get_bone_global_pose(pw[1])).origin
 			var fern := Vector2(tip.x - echt.x, tip.z - echt.z).length()
 			if fern > 0.1 and h < 0.15:
 				print("Pfotenfleck %s %s %.0f ms: %.2f m neben dem Knochen, gehalten %s, Ursprung statt Sohle %s, Fleck %s Knochen %s" % [fighter.id, sk.get_bone_name(pw[1]), kampfort.clock_ms, fern, halt != null and halt.wirkt, pw[4] != INF, tip, echt])
 		var mi: MeshInstance3D = pw[3]
-		mi.global_transform = Transform3D(Basis(Vector3.UP, rotation.y), Vector3(tip.x, global_position.y + 0.025, tip.z))
+		mi.global_transform = Transform3D(Basis(Vector3.UP, rotation.y), Vector3(tip.x, boden_y + 0.025, tip.z))
 		mi.visible = not down and dead_at < 0
 		if mi.material_override is ShaderMaterial:
 			(mi.material_override as ShaderMaterial).set_shader_parameter("dichte", 0.95 * clampf(1.0 - (h - 0.03) / 0.12, 0.0, 1.0))
@@ -4497,7 +4498,101 @@ func _schuss_held_da() -> bool:
 func spell_oder_fern(e: Dictionary) -> bool:
 	return e.spell != null or fighter.ranged()
 
+const Sprung = preload("res://kampf/sprung.gd")
+var sprung_gebaut := false
+var sprung_fliegt := false
+var _sprung_grund_y := 0.0
+
+
+## K1-093: Baut einmalig je Wolf/Grimmzahn „Sprungbiss“ (Hocke -> Galopp-Streckung -> Biss) aus wolf_sprung.json.
+func _sprung_bauen() -> void:
+	if sprung_gebaut or anim == null or _zweibeiner() or not anim.has_animation("Biss") or not bite.has("Biss"):
+		return
+	if fighter == null or fighter.monster == null or not Mars.wolfig(fighter.monster):
+		return
+	var sk := _find(model, "Skeleton3D") as Skeleton3D
+	var e: Dictionary = Sprung.bauen(anim.get_animation_library(""), sk, float(bite["Biss"][1]), float(tempo.get("Biss", 1.0)), weg_fps, model.scale.x if model != null else 1.0)
+	if e.is_empty():
+		return
+	if weg.has("Gehen"):
+		weg["Sprungbiss"] = e.weg
+	bite = bite.duplicate()
+	bite["Sprungbiss"] = [bite["Biss"][0], e.biss_t, bite["Biss"][2]]
+	sprung_gebaut = true
+
+
+## Chef 31.12., 11:14 („wenn er so nah ist, dann beißt er. Wenn er sich auf mich zubewegt, dann kann er den letzten Satz springen“): die
+## Ansage „Anspringen!“ bringt den Weg mit, der Schlag kommt mit der nächsten Meldung (kampfort.gd). [satz_ziel]: ihn springt er nach
+## diesem Weg an; dann endet der Weg im Bild um den letzten Satz früher ([satz_ab]), [satz_an] ist sein Punkt der Ebene. Ohne Weg beißt er
+var satz_ziel: Node3D = null
+var satz_ab := Vector3.INF
+var satz_an := Vector3.INF
+var satz_yaw := 0.0     # Blick beim Absprung
+
+
+## kürzt den Weg [pts] ab [von] um den letzten Satz und merkt Absprung und Punkt der Ebene; ist der Weg zu kurz, krumm oder führt er
+## nicht aufs Ziel zu, bleibt er ganz
+func _satz_vorbereiten(von: Vector3, pts: Array) -> void:
+	var d: Dictionary = Sprung.daten()
+	if d.is_empty() or satz_ziel == null or not is_instance_valid(satz_ziel) or pts.is_empty():
+		return
+	var ende: Vector3 = pts[pts.size() - 1]
+	var alle: Array = [von] + pts
+	var rest := float(d["satz_m"]) * sqrt(_scale())
+	var k := alle.size() - 1
+	while k > 0:
+		var l: float = (alle[k] as Vector3).distance_to(alle[k - 1])
+		if l >= rest:
+			break
+		rest -= l
+		k -= 1
+	if k == 0:
+		return
+	var ab: Vector3 = (alle[k] as Vector3).move_toward(alle[k - 1], rest)
+	if k == 1 and ab.distance_to(von) < float(d["anlauf_min_m"]):
+		return
+	var linie := Vector2(ende.x - ab.x, ende.z - ab.z)
+	var zu := Vector2(satz_ziel.position.x - ab.x, satz_ziel.position.z - ab.z)
+	if linie.length() < 0.05 or absf(linie.angle_to(zu)) > deg_to_rad(float(d["winkel_max_grad"])):
+		return
+	for q: Vector3 in alle.slice(k, alle.size() - 1):
+		if absf(linie.normalized().cross(Vector2(q.x - ab.x, q.z - ab.z))) > float(d["krumm_max_m"]):
+			return
+	pts.resize(k - 1)
+	pts.append(ab)
+	satz_ab = ab
+	satz_an = ende
+
+
+func _sprung_flug(t: float, absprung: Vector3, ziel_ort: Vector3, weite: float, gy: float) -> void:
+	sprung_fliegt = true
+	_sprung_grund_y = ziel_ort.y
+	var s := Sprung.flug(t)
+	var fliegt := s > 0.0 and s < 1.0
+	position = absprung.lerp(ziel_ort, s)
+	position.y = ziel_ort.y + (Sprung.hoehe(t, weite, _scale()) if fliegt else 0.0)
+	rotation.y = lerp_angle(satz_yaw, gy, smoothstep(0.0, 1.0, s))
+	if model != null:
+		model.rotation.x = Sprung.neigung(t, weite, _scale()) if fliegt else 0.0
+	var sh := get_node_or_null("Bodenschatten") as MeshInstance3D
+	if sh != null:
+		sh.position.y = 0.02 - (position.y - ziel_ort.y)
+
+
+func _sprung_ende() -> void:
+	if not sprung_fliegt:
+		return
+	sprung_fliegt = false
+	position.y = _sprung_grund_y
+	if model != null:
+		model.rotation.x = 0.0
+	var sh := get_node_or_null("Bodenschatten") as MeshInstance3D
+	if sh != null:
+		sh.position.y = 0.02
+
+
 func strike(other, e: Dictionary) -> int:
+	_sprung_ende()
 	schlag_name = ""
 	ebene_wehr = []     # 438a: gilt nur für den Angriff, zu dem die Ebene sie nennt
 	fehl_art = String(e.get("fehl", "")) if e.get("fehl") != null else ""
@@ -4610,7 +4705,7 @@ func strike(other, e: Dictionary) -> int:
 		get_tree().create_timer(0.6).timeout.connect(func(): _face(); _idle())
 		busy_ms = 700
 		return 700
-	var leap: bool = fighter.monster != null and pouncing and Mars.koerper_of(fighter.monster) == Mars.WOLF
+	var leap: bool = fighter.monster != null and (pouncing or sprung_bereit) and Mars.wolfig(fighter.monster)
 	letzter_sprung = leap or (sprung_bereit and fighter.monster != null)
 	sprung_bereit = false
 	# 2188.4 Teil 2 (Chef 05.12.: „Ebene rechnet, 3D spielt nur ab“): mit Schritten der Ebene spielt er nur diese, ohne eigenen Platz
@@ -4630,7 +4725,7 @@ func strike(other, e: Dictionary) -> int:
 		# Vorstoß B (Chef 10.12., 06:09): Punkt, Blick und Vorstoß stehen als „schlag“ in der Meldung (ebene.gd schlag); vorher las das
 		# Bild beides an sich selbst ab
 		var sg: Dictionary = e.get("schlag", {})
-		var hier: Vector2 = kampfort._arena(position)
+		var hier: Vector2 = kampfort._arena(satz_an if satz_an != Vector3.INF else position)     # K1-093: im Bild wartet er am Absprung
 		var b: float = (kampfort._arena(other.position) - hier).angle()
 		# wie beim Schritt „drehen“ (ebene_spielen: „gehört an einen anderen Ort (neu gestellt): nicht spielen“): steht die Figur im Bild
 		# weiter als EBENE_FREMD_M neben dem Punkt der Meldung, wurde sie nach der Meldung von Hand neu gestellt (Test, snap_to; dreh_2065:
@@ -4859,6 +4954,23 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 	var yaw := rotation.y
 	var i := 0
 	var fremd := false
+	var absprung := Vector3.INF     # K1-093: hier hebt der Wolf zum letzten Satz ab, sonst beißt er
+	var rest_an := Vector3.INF     # K1-093: angesagt, aber der Schlag ist kein Sprung mehr: er geht den letzten Satz zu Fuß
+	if satz_ab != Vector3.INF:
+		var tut := schritte.filter(func(x: Dictionary) -> bool: return String(x.h) != "drehen")
+		if not tut.is_empty():     # kommt nur Drehen, wartet er am Absprung weiter
+			if String(tut[0]["h"]) == "angriff":
+				if leap:
+					absprung = von
+				else:
+					rest_an = satz_an
+				von = satz_an
+			satz_ab = Vector3.INF
+			satz_an = Vector3.INF
+	if rest_an != Vector3.INF:
+		var rw: Array = _ebene_weg(position, yaw, [rest_an], false, yaw)
+		t += float(rw[0])
+		yaw = float(rw[1])
 	gang = "anlauf"
 	bahn = [kampfort.ebene_welt(schritte[schritte.size() - 1]["p"])]
 	while i < schritte.size():
@@ -4883,6 +4995,8 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 				i += 1
 			# 2188.4 Sichtung: im Gehen schaut das Bild in Gehrichtung (F2 kein Querlauf); die Ebene prüft jeden Schritt auch mit dieser
 			# Richtung (ebene.gd schritt), darum steht der Körper an keinem Zwischenpunkt in einem anderen (wolf_mess_438)
+			if satz_ziel != null and not rueck and schritte.slice(i).all(func(x: Dictionary) -> bool: return String(x.h) == "drehen"):
+				_satz_vorbereiten(von, pts)
 			var r: Array = _ebene_weg(von, yaw, pts, rueck, yb, yws if EBENE_BLICK_IM_GEHEN else [], h == "zurueck", h == "rennen")
 			t += float(r[0])
 			yaw = float(r[1])
@@ -4937,10 +5051,18 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 			# (<art>-info.json hieb/pranke [2], wie _hieb); die Form der Ebene legt die Spitze so geradeaus vor ihn (mass_2188)
 			_gegner_hieb_waehlen(schritte[i].get("vor", {}) if fighter.monster != null else {})
 			var yh := yb + _hieb_dreh()
-			t += _ebene_wende(yaw, yh, true)
+			if absprung != Vector3.INF:     # K1-093: er springt in Flugrichtung ab und dreht sich in der Luft zum Ziel (_sprung_flug)
+				var land := von - absprung + Vector3(sin(yb), 0.0, cos(yb)) * float((schritte[i].get("vor", {}).get("Biss", [0.0]) as Array)[0])
+				satz_yaw = atan2(land.x, land.z)
+				t += _ebene_wende(yaw, satz_yaw, true)
+			else:
+				t += _ebene_wende(yaw, yh, true)
 			yaw = yh
 			t_anlauf = t
-			var r: Array = _ebene_angriff(other, leap, von, daneben, schritte[i].get("vor", {}), yb)
+			if leap and fighter.monster != null and Mars.wolfig(fighter.monster):
+				letzter_sprung = absprung != Vector3.INF
+			var r: Array = _ebene_angriff(other, leap and letzter_sprung, von, daneben, schritte[i].get("vor", {}), yb, absprung)
+			absprung = Vector3.INF
 			# 438a: ab dann rückt der Angreifer in seinen Vorstoß; bis er ihn zum Anteil wehr_steht_anteil (sturz.json) gegangen ist,
 			# steht die Abwehr des Ziels
 			vorstoss_ab_ms = int((t + _vor_hin_s * float(sturz_regel.get("wehr_steht_anteil", 0.0))) * 1000.0)
@@ -5211,7 +5333,7 @@ func _gegner_hieb_waehlen(vor_ebene: Dictionary) -> void:
 	gegner_hieb = "Hieb" if da.is_empty() or (ausgeholt() and "Hieb" in da) else String(da[randi() % da.size()])
 
 
-func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := false, vor_ebene := {}, gier := NAN) -> Array:
+func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := false, vor_ebene := {}, gier := NAN, absprung := Vector3.INF) -> Array:
 	var nm := "Hieb"
 	var auf := -1.0
 	var winkel := 0.0     # Einhand-Hiebe: so weit dreht er sich in den Schlag, damit die Klinge geradeaus landet (form_je_art „winkel“)
@@ -5301,6 +5423,8 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 			h = [0.0, float(Arena.form_figur(fighter)["angriffe"][nm]["t"])]
 		auf = float(h[1]) / maxf(float(tempo.get(nm, 1.0)), 0.1) + HIEB_VERZUG
 	else:
+		if leap and fighter != null and fighter.monster != null and Mars.wolfig(fighter.monster):
+			_sprung_bauen()
 		nm = "Sprungbiss" if leap and anim and anim.has_animation("Sprungbiss") else "Biss"
 		if nm == "Biss" and bite.has("Bisskette") and anim and anim.has_animation("Bisskette"):
 			biss_nr += 1
@@ -5325,15 +5449,16 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	# Klinge am Körper des Ziels sind (daneben knapp davor), und kehrt bis zu ihrem Ende auf den Punkt der Ebene zurück.
 	# Vorstoß B (Chef 10.12., 06:09): wie weit, rechnet die Ebene aus der Körperform (ebene.gd vorstoss) und schreibt es je Bewegung in
 	# den Schritt ([Treffer, daneben] in m in Blickrichtung); das Bild liest es nur
+	var vor_nm := "Biss" if nm == "Sprungbiss" else nm
 	var vor := Vector3.ZERO
-	var weiten: Array = [] if nm.begins_with("Zauber") else vor_ebene.get(nm, vor_ebene.get("*", []))
+	var weiten: Array = [] if nm.begins_with("Zauber") else vor_ebene.get(vor_nm, vor_ebene.get("*", []))
 	if not tief_wahl.is_empty() and weiten.size() >= 2:
 		weiten = [float(tief_wahl[0]), weiten[1]]
 	# 438a (Chef 11.12., 08:28: „Das ist aus Arena, Ebenenberechnung, Rechnung nicht aus Bildern“): nennt die Ebene zu diesem Angriff
 	# die Abwehr des Ziels ([beim Treffer, daneben], ebene.gd vorstoss „wehr“), merkt sie sich der Angreifer; kampfort.gd lässt das
 	# Ziel genau sie spielen. Ohne Angabe leer, dann wählt das Ziel wie bisher
 	var ww: Dictionary = vor_ebene.get("wehr", {})
-	ebene_wehr = ww.get(nm, ww.get("*", []))
+	ebene_wehr = ww.get(vor_nm, ww.get("*", []))
 	schlag_name = nm
 	# beim Fehlschlag gilt der Ausgang der Regel (Meldung „fehl“); „daneben“ gibt es nicht (Chef 13.12., 12:20, DESIGN-KAMPF F10)
 	if daneben and fehl_art != "":
@@ -5344,19 +5469,21 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 		# 438a: seitlicher Versatz des Vorstoßes beim Treffer, wie die Ebene ihn rechnet (ebene.gd vorstoss „seit“)
 		var sv: Dictionary = vor_ebene.get("seit", {})
 		if not tief_wahl.is_empty():
-			sv = {nm: tief_wahl[2]}
+			sv = {vor_nm: tief_wahl[2]}
 		# Chef 21.12., 17:58: der enge Stich neben dem Kumpel geht den Versatz auch beim Fehlschlag („seit_immer“)
-		if (not daneben or nm in (vor_ebene.get("seit_immer", []) as Array)) and sv.has(nm) and kampfort != null and kampfort.has_method("ebene_welt"):
-			var s3: Vector3 = kampfort.ebene_welt(sv[nm]) - kampfort.ebene_welt(Vector2.ZERO)
+		if (not daneben or vor_nm in (vor_ebene.get("seit_immer", []) as Array)) and sv.has(vor_nm) and kampfort != null and kampfort.has_method("ebene_welt"):
+			var s3: Vector3 = kampfort.ebene_welt(sv[vor_nm]) - kampfort.ebene_welt(Vector2.ZERO)
 			vor += Vector3(s3.x, 0.0, s3.z)
 	_stoss_ziel = von + vor if von != Vector3.INF and vor.length() > 0.02 else Vector3.INF
 	var nm_a := nm
+	# K1-093: Wolf-Anspringen als echter Sprung auf den exakten Ebene-Zielpunkt (von + vor) mit Ducken, Parabelbogen und Rueckweg
+	var ist_sprung := nm == "Sprungbiss" and von != Vector3.INF and absprung != Vector3.INF
 	# Tiere gehen den Vorstoß mit Schritten hin und zurück (wolf_mess_438: der Rumpf gleitet nicht im Biss)
-	var schritte := fighter.monster != null and not _zweibeiner() and vor.length() > 0.02 and von != Vector3.INF
+	var schritte := not ist_sprung and fighter.monster != null and not _zweibeiner() and vor.length() > 0.02 and von != Vector3.INF
 	var t_hin_s := 0.0
 	# Chef 12.12., 22:50 (im Biss darf die Körpermitte in den Umriss des Ziels): solange der Beißer in seinem Vorstoß ist, nennt er
 	# sein Ziel (tests/wege_15894.gd nimmt genau das von „durch“ aus)
-	var im_biss: bool = bite.has(nm) and vor.length() > 0.02
+	var im_biss: bool = bite.has(nm) and (vor.length() > 0.02 or ist_sprung)
 	tween.tween_callback(func() -> void: biss_vorstoss_gegen = other if im_biss else null)
 	# 438a Teil 2 (Film 24, Tafel 06; Messung sturz_kampf_438a --nah: der Wolf stand im Biss 17° neben dem Blick der Ebene, weil er
 	# mit seitlichem Versatz in Gehrichtung schaute; die Schnauze blieb 15 cm vor dem Körper im Schild): er geht den Vorstoß mit dem
@@ -5378,9 +5505,23 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	_vor_hin_s = t_hin_s
 	# Stoß (Chef 30.12.: „Wir berechnen in der Ebene und stellen es 3D dar“): die Ebene nennt je Stoß die Neigung der Waffe auf die
 	# Höhe des Ziels und wie tief sie beim Treffer eindringt (ebene.gd vorstoss „neig“, „eindring“); das Bild rechnet kein Ziel
-	var neig_g := float((vor_ebene.get("neig", {}) as Dictionary).get(nm, 0.0))
-	_stoss_tiefe = 0.0 if daneben else float((vor_ebene.get("eindring", {}) as Dictionary).get(nm, 0.0))
-	_stoss_t = float(((Arena.form_figur(fighter).get("angriffe", {}) as Dictionary).get(nm, {}) as Dictionary).get("t", INF)) if _stoss_tiefe > 0.0 else INF
+	var neig_g := float((vor_ebene.get("neig", {}) as Dictionary).get(vor_nm, 0.0))
+	_stoss_tiefe = 0.0 if daneben else float((vor_ebene.get("eindring", {}) as Dictionary).get(vor_nm, 0.0))
+	_stoss_t = float(((Arena.form_figur(fighter).get("angriffe", {}) as Dictionary).get(vor_nm, {}) as Dictionary).get("t", INF)) if _stoss_tiefe > 0.0 else INF
+	if ist_sprung:
+		var ziel_ort := von + vor
+		var weite := Vector2(ziel_ort.x - absprung.x, ziel_ort.z - absprung.z).length()
+		var bl_sprung := bl     # der Rückweg kommt unten dazu
+		var bl_sp := float(Sprung.daten().get("blende_s", 0.08))
+		tween.tween_callback(func() -> void:
+			gang = "hieb"
+			_play(nm_a, bl_sp))
+		tween.tween_method(func(x: float) -> void: _sprung_flug(x, absprung, ziel_ort, weite, gy), 0.0, bl_sprung, bl_sprung)
+		tween.tween_callback(_sprung_ende)
+		if ziel_ort.distance_to(von) > 0.02:
+			bl += float(_ebene_weg(ziel_ort, gy, [von], true, gy)[0])
+		tween.tween_callback(func() -> void: biss_vorstoss_gegen = null)
+		return [bl, auf]
 	tween.tween_callback(func() -> void:
 		gang = "hieb"
 		if stoss_hoehe != null:
@@ -9659,6 +9800,7 @@ const AUSWEICHEN := [1.0, 0.0, 0.5, 0.9, 90.0, 120.0]     # r3c: mit Blick gerad
 
 
 func die() -> void:
+	_sprung_ende()
 	_dreh_ab()
 	down = true
 	ausholen(false)     # 1000: die Axt sinkt mit dem Fall (die Schicht gibt dem Tod nach)

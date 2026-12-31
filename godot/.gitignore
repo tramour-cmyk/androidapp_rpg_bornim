@@ -115,5 +115,7 @@ addons/pfeil_avr/
 !daten/koecher.json
 # K1-123: Aufklappbare Truhendeckel (Winkel, Dauer, Einzelwinkel je Truhe), Zahlen
 !daten/truhendeckel.json
+# K1-093: Wolf-Anspringen (Sprungbiss-Parameter fuer Wolf und Grimmzahn), Zahlen
+!daten/wolf_sprung.json
 # K1-122: Linker Faustschluss um die Fackel im Kampf, Zahlen
 !daten/fackel_hand.json

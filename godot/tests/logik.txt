@@ -408,4 +408,5 @@ ruestungen_k1_029
 lederkappe_k1_032
 koecher_k1_119
 truhendeckel_k1_123
+wolf_sprung_k1_093
 fackel_hand_k1_122
