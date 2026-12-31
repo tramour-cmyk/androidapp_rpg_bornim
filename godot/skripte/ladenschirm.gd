@@ -7,7 +7,10 @@ extends Menue
 # „Nicht tragbar“ matt darunter), „Gewöhnliche verkaufen“; unten die letzte Meldung und „Schließen“. Antippen oeffnet die Kaesten
 # wie alt: Menge (−, +, ×1, ×5, Alle), Stueck (Werte, Gold vorher → nachher), Rueckfragen (59e). Regeln in laden.gd.
 
+signal selbst(r: Dictionary, n: int)   # K1-051: der Held braut selbst (spiel.gd braue_am_kessel)
+
 var laden: Laden
+var am_kessel := false             # K1-051: das Feuer mit Morwens Kessel ist nah (spiel.gd); sonst braut nur sie
 var seite := "kaufen"              # kaufen, verkaufen, brauen
 var gold_: Label
 var notiz: Label
@@ -896,8 +899,22 @@ func braukasten_c(r: Dictionary, n: int, alle := false) -> void:
 		if int(r["gold"]) > 0:
 			v.add_child(Stil.txt("%d %s → %d %s" % [z.gold, Sprache.u("gold"), z.gold - int(r["gold"]) * n, Sprache.u("gold")], 14, Spielstaende.ANGABE))
 	v.add_child(Spielstaende.linie())
-	var brau := ("Brauen" if de else "Brew") + (" ×%d" % n if n > 1 else "")
-	v.add_child(Spielstaende.fuss(func(): schleier.queue_free(), "", brau, Stil.BRIGHT, func(): schleier.queue_free(); sage(laden.braue_mehr(z, hw, r, n)); baue(), oft >= 1))
+	var mal := " ×%d" % n if n > 1 else ""
+	var lassen := func(): schleier.queue_free(); sage(laden.braue_mehr(z, hw, r, n)); baue()
+	if not am_kessel:
+		v.add_child(Spielstaende.fuss(func(): schleier.queue_free(), "", ("Brauen" if de else "Brew") + mal, Stil.BRIGHT, lassen, oft >= 1))
+		return
+	# K1-051: selbst brauen mit Ring als Hauptwahl, darueber Morwens Brauen gegen Muenzen wie bisher (975)
+	var breite := v.custom_minimum_size.x - 8 * DP
+	var m_ := Spielstaende.knopf("neben", Sprache.t(Laden.SUD_LASSEN) + mal, lassen, false, oft >= 1)
+	m_.name = "BrauenLassen"
+	v.add_child(Spielstaende.knopfzeile(null, m_))
+	Menue.passe_knopf(m_, breite / 2.0)
+	var s_ := Spielstaende.knopf("haupt", Sprache.t(Laden.SUD_KNOPF) + mal, func(): schleier.queue_free(); selbst.emit(r, n), false, oft >= 1)
+	s_.name = "BrauenSelbst"
+	var unten := Spielstaende.knopfzeile(Spielstaende.knopf("neben", abbrechen(), func(): schleier.queue_free(), true), s_)
+	Menue.passe_knopfzeile(unten, breite)
+	v.add_child(unten)
 
 # 557 Runde 4 (Pruefer 17:12): was gerade nicht zu waehlen ist (×5 bei 3 Traenken, „+“ am Hoechstwert), lesbar gedaempft in Veil.dim
 # ohne Durchsicht statt fast unsichtbar; was zu waehlen ist, gleich hell („−“ und „+“ beide hell)

@@ -496,6 +496,32 @@ func hocke(ort: Vector3, brat_ort: Vector3) -> float:
 		feuerhaende.aufrichten_grad = float(f.get("aufrichten_grad", 0.0))
 	return Leute.ruhe_laenge(anim, rein)
 
+## K1-051: im Stehen ueber den Kessel gebeugt mit dem Stock ruehren, [topf] Mitte im Kessel (Welt); aus der Hocke reicht der Arm nicht
+## hoch genug, der Stock laege auf dem Rand. Sekunden, bis er ruehrt (0 ohne die Bewegung)
+func ruehre(topf: Vector3) -> float:
+	if anim == null or feuerhaende == null or not anim.has_animation("Stehen"): return 0.0
+	haende_frei()
+	halt(); richtung = Vector3.ZERO
+	anim.speed_scale = 1.0
+	anim.play("Stehen", 0.2)
+	sammeln_bis = INF
+	feuerhaende.brat_ort = topf
+	feuerhaende.pose = "ruehren"
+	feuerhaende.aufrichten_grad = -float(Leute.ruhe_daten()["arme"]["ruehren_beugen_grad"])
+	_lege_ab()
+	feuerhaende.ablage_flach = false
+	return Feuerhaende.tz("guertel_s", 0.35) + float(Leute.ruhe_daten()["arme"]["blende_s"])
+
+## Sekunden, bis er wieder aufrecht steht und die Waffen in der Hand sind (dann nimm_auf)
+func ruehre_aus() -> float:
+	if sammeln_bis != INF: return 0.0
+	feuerhaende.pose = ""
+	feuerhaende.ablegen = false
+	feuerhaende.aufrichten_grad = 0.0
+	var dauer := maxf(Feuerhaende.tz("guertel_s", 0.35), float(Leute.ruhe_daten()["arme"]["blende_s"]))
+	sammeln_bis = zeit + dauer
+	return dauer
+
 ## die Haende frei: Waffe der Rechten an die Huefte, Bogen auf den Ruecken (feuerhaende.gd abgelegt); der Schild haengt schon dort
 ## [hockt] false (Essen im Stehen): nur die Rechte, der Bogen bleibt in der Linken
 func _lege_ab(hockt := true) -> void:

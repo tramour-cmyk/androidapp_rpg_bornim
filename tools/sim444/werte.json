@@ -652,7 +652,8 @@
    "fertigkeit": "Einhänder",
    "ab": 25,
    "naechster_treffer": 30,
-   "_finte": "ganzer Zug ohne Schaden, der naechste Schlag +30 Prozentpunkte"
+   "naechster_schaden_faktor": 1.5,
+   "_finte": "ganzer Zug ohne Schaden, der naechste Schlag +30 Prozentpunkte und Schaden x 1,5 (K1-017, Chef 31.12.2026)"
   },
   "Stich aus dem Hinterhalt": {
    "fertigkeit": "Dolche",
@@ -695,7 +696,8 @@
    "fertigkeit": "Bogen",
    "ab": 25,
    "naechster_treffer": 30,
-   "_ruhig": "Vorform von Zielschuss (Scharfschuetze): ganzer Zug, der naechste Schuss +30 Prozentpunkte"
+   "naechster_schaden_faktor": 1.5,
+   "_ruhig": "Vorform von Zielschuss (Scharfschuetze): ganzer Zug, der naechste Schuss +30 Prozentpunkte und Schaden x 1,5 (K1-017, Chef 31.12.2026)"
   },
   "Durchschlag": {
    "fertigkeit": "Armbrust",
@@ -66557,6 +66559,37 @@
    "urteil_s": 0.6
   },
   "_braten": "Abgenommen (Chef 28.12., 18:46: Braten willentlich; Ringtempo 29.12., Daumen 454514366; Regel DESIGN-BRS.md 8 Kochen, 966): Grundrezept Gebratenes Fleisch am Lagerfeuer (rast.gd braten). rang: Schwierigkeit des Rezepts als Rang (0 Anfaenger); liegt der Rang des Helden in Kochen darueber, kein Ring und Uebung mal ueben leicht_min. ring_ms: so lange schliesst sich der Ring bei Kochen 0, dazu ring_je_kochen je Punkt Kochen (Chef 29.12., 15:36: schnell ist schwieriger, der Ring zeigt das Koennen; 966 wie Knacken: die Fertigkeit macht ihn langsamer; 16:00: 1,5 s sind immer noch zu langsam, darum 1 s, bei Kochen 24, dem letzten Wert mit Ring, etwa 2 s statt der etwa 3 s aus 966); fenster_ms: so weit darf der Tipp daneben liegen (wie Gut im Kampf), dazu fenster_je_kochen je Punkt Kochen. Ein Ring brät alles rohe Fleisch; uebung einmal je Mahlzeit, nur wenn es gelingt; daneben verkohlen verlust Stueck, der Rest bleibt roh. leicht_s: so lange hockt er ohne Ring am Feuer; urteil_s: so lange steht der Ring nach dem Tippen",
+  "sud": {
+   "rezepte": {
+    "potion": {
+     "rang": 0,
+     "uebung": 1
+    },
+    "remedy": {
+     "rang": 0,
+     "uebung": 1
+    },
+    "greater_potion": {
+     "rang": 1,
+     "uebung": 2
+    },
+    "alchemist_fire": {
+     "rang": 1,
+     "uebung": 2
+    }
+   },
+   "ring_ms": 1000,
+   "ring_je_alchemie": 42,
+   "fenster_ms": 260,
+   "fenster_je_alchemie": 10,
+   "perfekt_ms": 90,
+   "perfekt_zweiter": 0.25,
+   "kessel_felder": 3,
+   "geh_max_s": 4,
+   "leicht_s": 1.5,
+   "urteil_s": 0.6
+  },
+  "_sud": "K1-051, Regel DESIGN-BRS.md 8 Alchemie (966, Chef 11.11., 15:58: mit Ring): der Held braut selbst an Morwens Kessel (laden.gd braue_selbst, spiel.gd braue_am_kessel). VORSCHLAG, Abnahme Chef offen: rang und uebung je Rezept (Schwierigkeit: Heiltrank und Kraeutertrank leicht, Grosser Heiltrank und Brandflasche schwer nach DESIGN-BRS.md 10; Uebung einmal je Sud, nur wenn er gelingt; liegt der Rang des Helden darueber, kein Ring und Uebung mal ueben leicht_min) und perfekt_zweiter (Chance auf einen zweiten Trank, bei perfekt dazu zu brauen_je_alchemie). Uebernommen: ring_ms, ring_je_alchemie, fenster_ms, fenster_je_alchemie, leicht_s, urteil_s wie braten (Ringtempo Chef 29.12.), perfekt_ms wie der Ring im Kampf (kampfort.gd PERFECT_MS). kessel_felder: so weit darf das Feuer mit dem Kessel vom Helden weg sein, geh_max_s: so lange darf er hingehen",
   "knacken": {
    "fertigkeit": "Schlösser knacken",
    "dietrich_id": "lockpick",

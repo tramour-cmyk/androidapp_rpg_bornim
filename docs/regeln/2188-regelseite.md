@@ -99,6 +99,42 @@ Jede Art aus Kapitel 1 (GEGNER 9; Waffe aus `LISTE-BESTIARIUM.md` 26–68 und `f
 | Krogg | große Waffe (Morgenstern) | 1,5 | – |
 | Hauptmann Grak | große Waffe (Kriegsaxt) | 1,5 | – |
 
+## 3a. Waffe vermessen und treffen lassen: der Ablauf
+
+*Chef 31.12., 16:31: „Dann packt das doch mit dazu in die Messdatei, wo wir das festgelegt haben, wie das berechnet wird. … Nicht 5 Stellen.“ Dies ist die einzige Beschreibung des Ablaufs. Projektplan, Daten und Prüfprogramme verweisen hierher. Gilt für jede Waffe, ohne Ausnahme je Waffe oder Gegner; kein neues Messwerkzeug, keine neue Datei je Waffe.*
+
+**Grundsatz** (Chef 31.12., 13:29 und 16:13): Die Ebene rechnet, das Bild folgt. „Treffer, Kollision, Schaden.“ Im Hieb zählt jede Stelle des wirksamen Teils, nicht die Spitze; die Spitze trifft nur beim Stich.
+
+In den Daten heißt der treffende Teil „spitze“. Beim Hieb ist damit die ganze Klinge ab `klinge_ab` gemeint; so ist auch „mit der Spitze“ in Abschnitt 3 zu lesen.
+
+| Schritt | Was | Womit | Wohin |
+|---|---|---|---|
+| 1. Waffe messen | Am Netz, das im Spiel geladen wird: Länge, Beginn des treffenden Teils, Halbmesser. Gerade Klingen: größter Abstand zur Achse zwischen 25 und 95 % der Länge, ohne Parierstange. Axt, Hammer und Kolben des Helden haben auf `main` keinen gemessenen Halbmesser, dort gilt der zu dicke Kasten (offen); Weg für Axtblätter: am Netz über `waffen_stopp.json` `kapsel_bau`, wie bei Gegnerwaffen. Waffen ohne Spitze vorn in `ohne_stich`, breiter Griff in `griff_r_je` | Netz der Waffe | `godot/regeln/halt.json` (Maße); `godot/regeln/waffen_stopp.json` `klinge_ab`; `godot/regeln/klinge.json` `halbmesser_m` |
+| 2. Waffe anmelden | Ohne diesen Schritt misst Schritt 4 nichts und meldet es auch nicht | `mass_2188.gd`, Zeile FORM | Erst `PAARE` in `mass_2188.gd` ergänzen und einmal laufen lassen; Zeile FORM liefert die Werte für `kapsel_je_art` in `tools/sim444/werte.json` (Schlüssel `held:<KLASSE>:<waffe>`). Dann `angriffe_je_art` eintragen, bei Stoßwaffen auch `arena.vorstoss.stoss`. Für Schritt 5 `PAARE` in `schwung_mess.gd`; die Waffe je Paar kann das Werkzeug erst mit der Erweiterung aus `claude/bello-zweihand-treffer` |
+| 3. Ziel prüfen | Körper des Gegners in der Ebene so dick wie das sichtbare Netz, Beine eingeschlossen. Tiere misst das Werkzeug am Netz; alle anderen haben feste Dicken, die mit dem Netz zu vergleichen sind | `godot/tests/mass_2188.gd` | `werte.json` `form_je_art` |
+| 4. Reichweite und Form des Trägers messen | Jede Angriffsbewegung mit dieser Waffe, mit Kaufmodellen. Reichweite nach der Waffe, nicht nach Volk (Abschnitt 3) | `mass_2188.gd` | Aus der Zeile ANGRIFF **nur `reichweite_treffer`, nie `weiteste`** (das ist Ausholen oder Rückschwung) nach `reichweite_je_figur`. Vorher die Zeit hinter „treffer“ mit `t` aus FORMJ und dem Bild vergleichen; passt sie nicht, erst die Kontaktzeit berichtigen, nicht auf `weiteste` ausweichen. Die Zeit muss der Aufschlag im Spiel sein (Großschwert, 31.12.: das Werkzeug nahm die Zeit des Stabs). Hat ein Angriff mehrere Bewegungen, gilt die kleinste Weite, damit jede erreicht (Auslegung Bello, 31.12.). Zeile FORMJ mit `tools/sim444/form_eintragen.py` nach `form_je_art` |
+| 5. Trefferbewegung messen | Der ganze Schwung; Zeitpunkt des Aufschlags am Bild prüfen | `godot/tests/schwung_mess.gd` | `werte.json` `schwung_je_art` mit `tools/sim444/schwung_eintragen.py` |
+| 6. Übernehmen, läuft zwischen den anderen mit | Nach **jeder** Änderung an `werte.json` (Schritt 2, 3, 4, 5) sofort nach `godot/daten/` kopieren, sonst misst der nächste Schritt mit alten Daten. Am Ende `python tools/regelwerte.py` und die Sollwerte in `godot/tests/katalog_kampf_2188.gd` (`JE_FIGUR`, `WAFFE`) nachziehen; beides prüft der Bauserver. Im Unterschied zu `main` darf sich nur die neue Waffe geändert haben. `schwung_eintragen.py` schreibt LF, `werte.json` hat CRLF: vor dem Vergleich zurückstellen, sonst gilt die ganze Datei als geändert | `git diff` | – |
+| 7. Treffen lassen | Die Ebene nennt die Hiebe, die reichen („reicht“, „tief“); das Bild wählt beim Treffer nur darunter und hält die Waffe an, wo sie den Körper sichtbar berührt (`kampf-ebene-nachtraege.md` 25) | `ebene.gd` `vorstoss`, `figur.gd` `waffe_stoppt` | nichts eintragen |
+| 8. Prüfen | Waffe eines Gegners: `treffer_koerper_438a.gd`. Waffe des Helden: `waffen_reichweite_33.gd` (nur Ebene) und `blut_treffer_34.gd` (Bild), Stoß `stich_ebene_kampf.gd`. **Danach immer Einzelbilder des Aufschlags ansehen**, von der Seite und aus der Spielkamera: Berührt der treffende Teil, steckt kein Stiel im Körper, erst dann ein Film an den Chef | `godot/tests/` | – |
+
+`form_eintragen.py` ersetzt den ganzen Block `form_je_art`: Was nicht in `tools/sim444/mass_2188_mess.txt` steht, verschwindet. Vorher müssen dort alle Figuren stehen. Heute fehlen `held:FIGHTER:rapier`, `Tiefwaldspinne` und beim Langschwert `P1_AttackB_tief`, `P1_Stich_kurz`; erst nachmessen, dann eintragen. Je Schlüssel gilt die erste FORMJ-Zeile, alte also ersetzen.
+
+**Womit eine Waffe trifft** (Chef 28.12., 10:48): Axt mit der breiten Schneide, Hammer mit der Schlagfläche, Schwert im Hieb näher als die Spitze, Stich mit Eindringtiefe. Waffen ohne Spitze vorn stechen nicht (`waffen_stopp.json` `ohne_stich`).
+
+**Woran es schon gescheitert ist; vor jeder Fehlersuche durchgehen:**
+
+1. „weiteste“ statt „reichweite_treffer“ eingetragen: Der Held bleibt zu weit weg stehen (Großschwert und Großaxt, 31.12.).
+2. Kein Eintrag in `kapsel_je_art`: Der Held rechnet mit der Faust, 0,40 m. Kein Eintrag in `reichweite_je_figur`: Es gilt der Startwert der Angriffsart, nicht die Messung.
+3. Halbmesser samt Parierstange gemessen: Das Bild zählte Treffer 5 bis 10 cm neben der Klinge (17.12.).
+4. Der Körper des Gegners ist in der Ebene dicker als im Bild: Der Hieb zählt in der Luft (Skelett 7 bis 17 cm, 31.12.).
+5. Dem Gegner fehlen in der Ebene die Beine: Tiefe Hiebe gehen unter ihm durch (Skelett, Wiedergänger, 24.12.).
+6. Aufschlag zum falschen Zeitpunkt gemessen, etwa im Rückschwung (Krogg, 18.12.; Zweihandwaffen).
+7. Die Waffe kommt nur nah und entfernt sich wieder: Das Bild hält sie am engsten Punkt an (`waffen_stopp.json` `kontakt.knapp_m`), ohne Berührung.
+8. Sonderweg je Waffe statt dieses Ablaufs: beim Speer (30.12.) und bei Großschwert und Großaxt (31.12.) vom Chef beanstandet.
+
+**Offen:** Kein Test am Bauserver sperrt, wenn ein Hieb des Helden im Bild vorbeigeht; darum sind die Einzelbilder in Schritt 8 Pflicht.
+
 ## 4. Zug
 
 - **Reihenfolge** (`mars.gd` 522–543, 700–706): Initiative = 5 × Gewandtheit + 5 × Stufe + Zufall 0 bis 100, außer Atem −25 (`werte.json` `proben` 109–118). Höhere zuerst; bei Gleichstand Helden vor Gegnern, dann die Aufstellung. Überfall: Gegner zuerst; Held zuerst: Helden zuerst, Gegner überrascht. Krogg (Überfall) schlägt vor dem Helden. Nachgerufene bekommen eigene Initiative (`mars.gd` 2471). *Mit Kerben (im Spiel an) gilt das nicht: erst zieht die ganze Gruppe, dann die Gegner; Gegner zuerst nur bei Überfall oder Hinterhalt (`kerbe.gd` `start`/`_neue_runde`; Handbuch `[1267.handbuch.kampf]`). Befund Goslar 16.12.*

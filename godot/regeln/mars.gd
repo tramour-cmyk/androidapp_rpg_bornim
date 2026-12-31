@@ -334,6 +334,7 @@ class Fighter:
 	var wund_genutzt := 0     # 1292 A: so oft hat er in diesem Kampf Wundsegen gesprochen oder als Gebet geheilt
 	var gewirkt := {}     # Zauber ohne Wurf, die in diesem Kampf gewirkt haben: Kennung -> wie oft (kampfuebung.gd: Übung der Schule)
 	var naechster := 0.0
+	var naechster_schaden := 1.0     # K1-017 (Chef 31.12.): Faktor auf den Schaden desselben Schlags
 	var abstand := false
 	var schildwall := false
 	var gegner_schild := false     # (10) 2b (Chef 17.12., 11:38): der Gegner trägt einen Schild und blockt damit (figur.gd setzt es nach dem Kit)
@@ -1285,9 +1286,9 @@ func _erwartet_waffe(f: Fighter, t: Fighter) -> float:
 	var wd: Dictionary = W["waffen"].get(gruppe, W["waffen"]["Faustkampf"])
 	var gw = wd.get("grundwert")
 	var fert := float(f.b.fert.get(gruppe, 0))
-	var grund := (float(wd["schaden"]) + (float(f.b.werte.get(gw, 0)) if gw != null else 0.0)) * (1.0 + fert / 100.0)
+	var grund := (float(wd["schaden"]) + (float(f.b.werte.get(gw, 0)) if gw != null else 0.0)) * (1.0 + fert / 100.0) * f.naechster_schaden     # K1-017
 	var schw := float(t.b.get("schwaeche", {}).get(_typ(wd), 1.0))
-	return BrsKampf.Brs.trefferchance(fert, float(t.b.abwehr)) * maxf(0.0, grund * schw - float(t.b.ruestung))
+	return BrsKampf.Brs.trefferchance(fert, float(t.b.abwehr), f.naechster) * maxf(0.0, grund * schw - float(t.b.ruestung))
 
 
 func _min_hp(list: Array):
@@ -1869,6 +1870,7 @@ func _handlung_tun(f: Fighter, s: String, t: Variant, h: Dictionary) -> void:
 			_say(fmt(MSG870_KRAFT, lang, [f.name(lang), n]), f.id, f.id, 0, null, false, false, "HEAL")
 		"H_FINTE", "H_RUHIG":
 			f.naechster = float(h.get("naechster_treffer", 0))
+			f.naechster_schaden = float(h.get("naechster_schaden_faktor", 1.0))
 		"H_SCHILDWALL":
 			f.schildwall = true
 		"H_HINTERHALT":
@@ -3505,7 +3507,9 @@ func _brs_waffe(f: Fighter, t: Fighter, advantage: bool, cover: bool, with_weapo
 	if f.wuerfe() > 0:
 		f.geworfen[int(zweite)] += 1
 	var bonus := waffe_bonus(f, mode, wd, mod)
+	grund *= f.naechster_schaden     # K1-017: Finte, Ruhige Hand
 	f.naechster = 0.0
+	f.naechster_schaden = 1.0
 	f.zweite_benutzt = f.zweite_benutzt or zweite     # 3.5: dann nutzt sie ab
 	f.geschlagen = true
 	grund *= float(mod.get("schaden", 1.0)) * berserker_faktor(f)     # 2.3c: Berserkertrank

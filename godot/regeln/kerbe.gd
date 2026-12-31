@@ -1807,11 +1807,12 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 		var wd := _waffe(f)
 		var gw = wd.get("grundwert")
 		grund = float(wd["schaden"]) * BrsKampf.faktor_held(f.b, wd.zweite) + (float(f.b.werte.get(gw, 0)) if gw != null else 0.0)     # 870.6: Güte
-		grund *= m.berserker_faktor(f)     # 2.3c: Berserkertrank, nur die Waffe
+		grund *= m.berserker_faktor(f) * f.naechster_schaden     # 2.3c: Berserkertrank, nur die Waffe; K1-017: Finte, Ruhige Hand
 		typ = wd.get("typ")
 		if f.wuerfe() > 0:
 			f.geworfen[int(wd.zweite)] += 1
 		f.naechster = 0.0
+		f.naechster_schaden = 1.0
 		f.zweite_benutzt = f.zweite_benutzt or wd.zweite     # 3.5: dann nutzt sie ab
 		f.geschlagen = true     # Stich aus dem Hinterhalt nur als erster eigener Schlag
 	var fw := float(f.b.fert.get(fert_name, 0))
@@ -1826,9 +1827,14 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 	if z >= chance and m.glueck_nimmt(f, chance):     # Glückskind
 		z = m.dice.randf()
 	var info := ["BRS", int(floor(z * 100.0)) + 1, 0, roundi(chance * 100.0), z < chance, 0, false, false]
+	# Chef 31.12., 11:55 („wenn ich auf die Spinne dann tippe, dann läuft er hin“): die Meldung des Ausgangs trägt das Zauberbild wie in
+	# Mars._brs_zauber; ohne es spielte der Zauberer den Schlag mit der Waffe samt Hinlaufen. Die Zeilen dazwischen tragen es nicht
+	var zauberbild: Variant = m.casting
 	m.casting = null
 	if z >= chance:
+		m.casting = zauberbild
 		m._say(m.fehl_text(f, t, info), f.id, t.id, 0, info, antwort)
+		m.casting = null
 		return false
 	var krit := 0.0 if antwort else BrsKampf.krit_prozent(f.b.werte, fert_name, fw)
 	if not antwort and tun == WAFFE:
@@ -1847,7 +1853,9 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 	var n := int(Brs.endschaden(sch, float(t.b.ruestung), bool(info[7])))
 	m._vor_treffer(t, typ)     # 870.5: Wiedergänger bleibt nach Feuer oder Licht liegen
 	m.zauber_treffer = tun if tun != WAFFE else ""     # die Meldung trägt den Zauber (Übung der Schule)
+	m.casting = zauberbild
 	m._hurt(t, n, f.id, m.treffer_zeile(f, t, n), info, true)
+	m.casting = null
 	m.zauber_treffer = ""
 	if bool(info[7]) and tun == WAFFE:     # wie alt (Mars._brs_waffe): kritisch mit Klinge blutet, mit Wucht betäubt
 		var wf: Variant = f.weapon()

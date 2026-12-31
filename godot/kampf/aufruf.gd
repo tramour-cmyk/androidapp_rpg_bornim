@@ -22,8 +22,8 @@ var tabellen: Dictionary
 
 
 ## Die Gegner einer Gruppe (Aufstellung, Namen und Aussehen wie im Probekampf; probe.gd ruft das auch); [begleiter]: so viele
-## Jungwölfe, wie auf der Karte mitlaufen (begleiter.gd), -1 würfelt
-static func gegner(foe: String, monsters: Dictionary, dice, begleiter: int = -1) -> Array:
+## Jungwölfe, wie auf der Karte mitlaufen (begleiter.gd), -1 würfelt; [soeldner]: der Held hat einen dabei
+static func gegner(foe: String, monsters: Dictionary, dice, begleiter: int = -1, soeldner := false) -> Array:
 	var foes := []
 	var lineup: Array = {
 		"WOLVES": [["wolf1", Mars.WOLF, Vector2i(0, 0)], ["wolf2", Mars.WOLF, Vector2i(0, 1)], ["wolf3", Mars.WOLF, Vector2i(1, 0)]],
@@ -82,6 +82,9 @@ static func gegner(foe: String, monsters: Dictionary, dice, begleiter: int = -1)
 			if String(Brs.kennung(id).get("kartengruppe", "")) == foe:
 				lineup = [[id, id, Vector2i(0, 0)]]
 				break
+	# Testbuild 336.9 („schwer war es nicht“), Chef 31.12., 14:35 (Daumen): mit Söldner kämpft eine Riesenspinne neben der Tiefwaldspinne
+	if foe == "SPINNE2" and soeldner:
+		lineup.append(["spider", Mars.SPIDER, Vector2i(0, 1)])
 	Figur.ersatz_art = {"RATS": "giant_rat", "BATS": "giant_bat", "SHAMANS": Figur.SHAMAN, "KOBOLDS": Figur.KOBOLD, "BOARS": "kauf_keiler", "CENTIPEDES": "kauf_hundertfuesser", "LEECHES": "kauf_egel", "SLUGS": "kauf_schnecke", "RATTE": "giant_rat", "FLEDERMAUS": "giant_bat"}.get(foe, "")
 	# 348.12f eingebaut (Chef 28.10., 11:50: Kaufwolf abgenommen, Archiv 27.10., 21:51: „eigener entfällt“): Wölfe sind der gekaufte
 	# Wolf, sobald er gebaut beiliegt (godot-kampf.yml, abgeschaltet 16.12. „Modelle bauen“); ERSATZ geht weiter vor
@@ -261,7 +264,7 @@ func starte(gegner_: String, held, soeldner = null, ort := "wald", tageszeit := 
 		var mf: Mars.Fighter = _kaempfer("merc", soeldner, soeldner_tp, Vector2i(Mars.BACK, 0) if hinten else Vector2i(Mars.FRONT, 1), skills)
 		if soeldner is BrsHeld: mf.hero["kleid"] = soeldner.ausruestung.duplicate(true)   # 431h: im Kampf traegt auch der Soeldner, was in seinen Plaetzen steht
 		party.append(mf)
-	var foes := gegner(gegner_, monsters, dice, int(lage.get("begleiter", -1)))
+	var foes := gegner(gegner_, monsters, dice, int(lage.get("begleiter", -1)), soeldner != null)
 	Schwierigkeit.trage(foes, String(lage.get("schwierigkeit", "")))     # 39: Stufe des Helden für diesen Kampf; ohne Angabe (Proben) die Voreinstellung
 	if int(lage.get("nr", 0)) > 0 and not foes.is_empty():
 		foes[0].monster = (foes[0].monster as Dictionary).duplicate()     # nicht die Tabelle selbst ändern

@@ -81,6 +81,7 @@ bausteine_806
 rueckfrage_526
 rast_557
 braten_966
+brauen_k1_051
 speichern_rast_erwachen
 gruppe_mass_557
 abstand_567
@@ -414,4 +415,13 @@ stich_schild_k1_014
 zauberziel
 zweihand_k1
 zweihand_treffer
+finte_k1_017
 guete_schlecht_k1_046
+bosslaut_k1_007
+dorfklang_k1_006
+spinne_begleiter
+aufstieg_siegfenster_k1_088
+auskunft_k1_087
+kampf_englisch_k1_130
+grauer_knopf_k1_018
+griff_atem_k1_131

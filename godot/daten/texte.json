@@ -140,7 +140,7 @@
       "de": "Rowena: „Genug für heute, {name}. Geh schlafen, die Treppe ist links.“",
       "en": "Rowena: “Enough for today, {name}. Go to bed, the stairs are on the left.”"
     },
-    "meatSell": {"de":"Fleisch verkaufen · {0} Gold","en":"Sell meat · {0} gold"},
+    "meatSell": {"de":"Fleisch verkaufen · +{0} Gold","en":"Sell meat · +{0} gold"},
     "meatThanks": {
       "de": "Rowena: „Ehrlicher Preis für ehrliche Ware. Komm wieder, wenn du mehr erlegst.“",
       "en": "Rowena: “An honest price for honest goods. Come back when you've hunted more.”"
@@ -748,8 +748,8 @@
       "marke": "870.14.hand.kraft"
     },
     "H_FINTE": {
-      "de": "Ein angetäuschter Hieb öffnet die Deckung; der nächste Schlag trifft leichter.",
-      "en": "A feigned cut opens the guard; your next blow lands more easily.",
+      "de": "Ein angetäuschter Hieb öffnet die Deckung; der nächste Schlag trifft leichter und härter.",
+      "en": "A feigned cut opens the guard; your next blow lands more easily and hits harder.",
       "marke": "870.14.hand.einhaender"
     },
     "H_HINTERHALT": {
@@ -783,8 +783,8 @@
       "marke": "870.14.hand.schild"
     },
     "H_RUHIG": {
-      "de": "Du hältst den Atem an; der nächste Pfeil trifft leichter.",
-      "en": "You hold your breath; your next arrow lands more easily.",
+      "de": "Du hältst den Atem an; der nächste Pfeil trifft leichter und härter.",
+      "en": "You hold your breath; your next arrow lands more easily and hits harder.",
       "marke": "870.14.hand.bogen"
     },
     "H_DURCH": {
@@ -808,8 +808,8 @@
       "marke": "870.14.zauber.arkan"
     },
     "Z_STRAHLEN": {
-      "de": "Drei Strahlen Glut, jeder auf ein Ziel deiner Wahl. Feuer.",
-      "en": "Three rays of embers, each at a target of your choice. Fire.",
+      "de": "Drei Strahlen Glut auf dein Ziel. Fällt es, treffen die übrigen den nächsten Gegner. Feuer.",
+      "en": "Three rays of embers at your target. If it falls, the rest strike the next foe. Fire.",
       "marke": "870.14.zauber.strahlen",
       "entwurf": true
     },
@@ -860,6 +860,62 @@
     "name.schlag": {"de":"Schlag","en":"Strike","marke":"kl.plan"},
     "name.schuss": {"de":"Schuss","en":"Shot","marke":"kl.plan"},
     "name.weg": {"de":"Weg","en":"Path","marke":"kl.plan"},
+    "grund.plan": {
+      "de": "Erst bestätigen oder zurücknehmen.",
+      "en": "Confirm or take it back first.",
+      "marke": "k1018.grund.plan"
+    },
+    "grund.gewechselt": {
+      "de": "Die Waffe ist in diesem Zug schon gewechselt.",
+      "en": "The weapon has already been switched this turn.",
+      "marke": "k1018.grund.gewechselt"
+    },
+    "grund.keine_zweite": {
+      "de": "Keine zweite Waffe dabei.",
+      "en": "No second weapon carried.",
+      "marke": "k1018.grund.keine_zweite"
+    },
+    "grund.platztausch": {
+      "de": "Der Platztausch geht in diesem Zug nicht mehr.",
+      "en": "Switching places is no longer possible this turn.",
+      "marke": "k1018.grund.platztausch"
+    },
+    "grund.tasche_leer": {
+      "de": "Nichts in der Tasche, was jetzt hilft.",
+      "en": "Nothing in the bag that helps now.",
+      "marke": "k1018.grund.tasche_leer"
+    },
+    "grund.leben_voll": {"de":"Das Leben ist schon voll.","en":"Life is already full.","marke":"k1018.grund.leben_voll"},
+    "grund.nichts_gelernt": {
+      "de": "Noch keine Zauber und keine Kampfhandlungen gelernt.",
+      "en": "No spells or combat moves learned yet.",
+      "marke": "k1018.grund.nichts_gelernt"
+    },
+    "grund.wirkt_schon": {
+      "de": "Das wirkt schon auf den nächsten Schlag.",
+      "en": "This already applies to the next blow.",
+      "marke": "k1018.grund.wirkt_schon"
+    },
+    "grund.kein_freund": {
+      "de": "Dafür muss ein Freund daneben stehen.",
+      "en": "This needs a friend standing alongside.",
+      "marke": "k1018.grund.kein_freund"
+    },
+    "grund.messer": {
+      "de": "Dafür fehlen Wurfmesser.",
+      "en": "Not enough throwing knives for this.",
+      "marke": "k1018.grund.messer"
+    },
+    "grund.erster_schlag": {
+      "de": "Geht nur als erster Schlag oder gegen Überraschte.",
+      "en": "Only works as the first blow or against surprised foes.",
+      "marke": "k1018.grund.erster_schlag"
+    },
+    "grund.zu_nah": {
+      "de": "Der Gegner ist zu nah für diesen Stoß.",
+      "en": "The foe is too close for this thrust.",
+      "marke": "k1018.grund.zu_nah"
+    },
     "plan.trenner": {"de":" · ","en":" · ","marke":"kl.plan"},
     "zurueck_frei": {"de":"Zurück im freien Schritt","en":"Back within your free step","marke":"kl.zurueck_frei"},
     "warnung": {

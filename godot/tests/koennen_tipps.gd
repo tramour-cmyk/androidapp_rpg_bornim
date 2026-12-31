@@ -131,7 +131,7 @@ func _druck(kf: Variant, ui: Variant, f: Variant, s: String, sprache: int, grau:
 		and root.get_visible_rect().encloses(r), "%s: Satz läuft über (%s)" % [wo, r])
 
 
-## grau: kurz tippen und wegziehen zeigen nichts und lösen nichts aus
+## grau: kurz tippen nennt den Grund (K1-018, Chef 31.12., 18:26), wegziehen zeigt nichts; beides löst nichts aus
 func _kurz(kf: Variant, ui: Variant, f: Variant) -> void:
 	for weg: bool in [false, true]:
 		f.zauber = ["H_SCHILDWALL"]
@@ -152,7 +152,10 @@ func _kurz(kf: Variant, ui: Variant, f: Variant) -> void:
 		else:
 			_touch(c, false)
 		await create_timer(DRUCK_S).timeout
-		pruefe(not ui.tip_offen, "grau, %s: Satz steht da" % ("weggezogen" if weg else "kurz getippt"))
+		if weg:
+			pruefe(not ui.tip_offen, "grau, weggezogen: Satz steht da")
+		else:
+			pruefe(ui.tip_offen and ui.tip.text == String(Sprache.texte["kerben"]["grund.kein_freund"]["de"]), "grau, kurz getippt: Grund fehlt (offen %s: %s)" % [ui.tip_offen, ui.tip.text])
 		_touch(c - Vector2(0, 600) if weg else c, false)
 		await process_frame
 		pruefe(ui.pick == "skills" and not kf.busy, "grau: Tippen löst aus")
