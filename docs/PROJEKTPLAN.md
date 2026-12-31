@@ -23,7 +23,7 @@ Jeder Auftrag nennt höchstens drei davon. In der Release-Liste stehen sie an je
 
 | Thema | zuerst lesen |
 |---|---|
-| Waffe, Schild, Gegenstand | `docs/regeln/2188-regelseite.md` (Rechnung in der Ebene), `docs/profile/Kataloge.md` (Werte in den Katalog), `docs/profile/Figur.md` (Griff) |
+| Waffe, Schild, Gegenstand | `docs/regeln/2188-regelseite.md` (Rechnung in der Ebene; **messen nur nach Abschnitt 3a**, kein eigener Messweg, Vorhandenes nicht neu rechnen, Chef 31.12.: „Das ist Standard, was da zu machen ist für die Messungen“), `docs/profile/Kataloge.md` (Werte in den Katalog), `docs/profile/Figur.md` (Griff) |
 | Kampfregel, Gegner | `docs/profile/Kampf.md`, `docs/DESIGN-GEGNER.md`, `docs/DESIGN-BRS.md` |
 | Zauber, Kampfhandlung | `docs/STORY-BRS-KOENNEN.md`, `docs/regeln/draufsicht-und-kamera.md` (Vorschau, Bestätigen) |
 | Menü, Fenster, Laden | `docs/profile/Oberfläche.md`, `docs/DESIGN-STIL.md` „Oberfläche“, `docs/regeln/bedienung-tasche-laden.md` |
