@@ -111,3 +111,5 @@ addons/pfeil_avr/
 !daten/keinweg.json
 # Linker Arm mit der Fackel (Bello 29.12.), Zahlen
 !daten/fackelarm.json
+# K1-119 Rueckenkoecher & Pfeilgriff (Bello 30.12.), Zahlen
+!daten/koecher.json
