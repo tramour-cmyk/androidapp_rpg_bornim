@@ -1824,7 +1824,7 @@ func sprich(l: Leute) -> void:
 	rufe.erase(spricht_mit)
 	stufe_abgleichen()   # 538: auch nach dem Testmenue (Stufe) sprechen die Leute zur wahren Stufe
 	var abgabe := Auftraege.abgabe(zustand, String(l.daten["id"]))   # 399.1 Game.talk: Jobs.handIn vor dem Gespraech
-	spiele(abgabe if not abgabe.is_empty() else Geschichte.gespraech(String(l.daten["id"]), zustand))
+	spiele(abgabe if not abgabe.is_empty() else Geschichte.mit_flicken(Geschichte.gespraech(String(l.daten["id"]), zustand), held_werte(), zustand))
 
 ## Befehl „probe_bestanden“: Decke, Erfahrung und Puffer (Auftraege.probe_bestanden), die neue Heldenstufe gilt sofort; zurueck
 ## kommt die Notiz (Ruf, „Bewährungsprobe bestanden“, Aufstieg der Fertigkeit)
@@ -1861,6 +1861,12 @@ func weiter() -> void:
 				for i in range(rb.size() - 1, -1, -1): szene.push_front(rb[i])
 			"reparatur_liste":   # 3.5 (Chef 07.12.): Liste „Was flicken?“ mit Einzelreparatur; die Szene geht weiter, wenn sie zu ist
 				oeffne_reparatur(String(c.get("wer", "borin")))
+				return
+			"flicken":   # K1-075: „Selbst flicken (Schmieden)“ bei Borin, danach die Liste
+				var fb: Array = Geschichte.flicken_befehle(zustand)
+				for i in range(fb.size() - 1, -1, -1): szene.push_front(fb[i])
+			"flicken_liste":
+				oeffne_reparatur("borin", true)
 				return
 			"flagge_weg":   # 1160: Morwens neues Bündel (Geschichte.SMOKE_DUE)
 				zustand.flaggen.erase(String(c["flagge"]))
@@ -2855,13 +2861,24 @@ func kessel_platz() -> Array:
 		for dx in range(-weit, weit + 1):
 			var f := held.kachel + Vector2i(dx, dy)
 			if rast_kachel(f) != "feuer": continue
-			for d: Vector2i in NACHBARN:
-				var t := f + d
-				if not karte.begehbar(t) or leute_liste().any(func(l: Leute) -> bool: return l.kachel == t): continue
-				var w := Vector2(t - held.kachel).length()
-				if w < best_w:
-					best_w = w
-					best = [f, t]
+			var t := _platz_neben(f)
+			var w := Vector2(t - held.kachel).length()
+			if t.x >= 0 and w < best_w:
+				best_w = w
+				best = [f, t]
+	return best
+
+## die naechste freie Kachel neben [f], auf der der Held stehen kann; (-1, -1) ohne
+func _platz_neben(f: Vector2i) -> Vector2i:
+	var best := Vector2i(-1, -1)
+	var best_w := INF
+	for d: Vector2i in NACHBARN:
+		var t := f + d
+		if not karte.begehbar(t) or leute_liste().any(func(l: Leute) -> bool: return l.kachel == t): continue
+		var w := Vector2(t - held.kachel).length()
+		if w < best_w:
+			best_w = w
+			best = t
 	return best
 
 ## K1-051 (966 Alchemie „mit Ring“): der Laden weicht, der Held geht an den Kessel, beugt sich darueber und ruehrt, der Ring liegt um den
@@ -2931,21 +2948,79 @@ func _an_den_kessel(feuer: Vector2i, stand: Vector2i, max_s: float) -> void:
 
 # 3.5: Borins Liste ueber allem wie der Laden; zu: sein Satz danach, dann weiter
 var reparatur_schirm: ReparaturSchirm
-func oeffne_reparatur(wer: String) -> void:
+func oeffne_reparatur(wer: String, selbst := false) -> void:
 	held.halt()
 	held.richtung = Vector3.ZERO
 	var ebene := CanvasLayer.new()
 	ebene.layer = 40
 	add_child(ebene)
-	reparatur_schirm = ReparaturSchirm.new(held_werte(), zustand, wer)
+	reparatur_schirm = ReparaturSchirm.new(held_werte(), zustand, wer, selbst)
 	reparatur_schirm.bezahlt.connect(klang.bind("tat", ["muenzen"]))   # K1-083 (Chef 31.12.): Münzen, je Bezahlung einmal
 	ebene.add_child(reparatur_schirm)
 	reparatur_schirm.zu.connect(func(rep: bool):
 		ebene.queue_free()
 		reparatur_schirm = null
-		var nb: Array = Geschichte.nach_liste_befehle(rep, held_werte(), zustand, wer)
-		for i in range(nb.size() - 1, -1, -1): szene.push_front(nb[i])
-		weiter())
+		_szene_vor(Geschichte.nach_liste_befehle(rep, held_werte(), zustand, wer) if not selbst else []))
+	reparatur_schirm.gewaehlt.connect(func(g: Dictionary):
+		ebene.queue_free()
+		reparatur_schirm = null
+		if Flicken.zu_schwer(held_werte(), g): _szene_vor(Geschichte.nach_flicken_befehle("", held_werte(), zustand))
+		else: flicke_am_amboss(g))
+
+func _szene_vor(nb: Array) -> void:
+	for i in range(nb.size() - 1, -1, -1): szene.push_front(nb[i])
+	weiter()
+
+## die Kachel des Ambosses auf dieser Karte (karten.json „@“); (-1, -1) ohne
+func amboss_ort() -> Vector2i:
+	for y in karte.zeilen.size():
+		var x := karte.zeilen[y].find("@")
+		if x >= 0: return Vector2i(x, y)
+	return Vector2i(-1, -1)
+
+## K1-075: der Held geht an Borins Amboss (Kachel „@“ neben ihm) und flickt [g], je Schlag ein Ring; danach der Ausgang und wieder Borins
+## Knoepfe. Gebucht und gespeichert wird erst nach dem letzten Ring: endet die App davor, bleibt das Stueck, wie es war
+func flicke_am_amboss(g: Dictionary) -> void:
+	if bratring != null: return
+	var hw := held_werte()
+	var w := Flicken.w()
+	var f := amboss_ort()
+	var ebene := CanvasLayer.new()
+	ebene.layer = 39
+	add_child(ebene)
+	bratring = Bratring.new()   # deckt gleich alles ab: unterwegs lenkt niemand
+	ebene.add_child(bratring)
+	var hud := ui.visible
+	ui.visible = false
+	await _an_den_kessel(f, _platz_neben(f), float(w["geh_max_s"]))
+	var ort := held.get_parent().to_global(karte.kachel_pos(f)) as Vector3
+	var bahn := ort + Vector3.UP * float(karte.kacheln["@"]["hoch_cm"]) / 100.0
+	var zurueck := _brat_blick(ort)
+	# der Weg endet eine Handbreit zu weit weg (held.gd RAND vor festen Kacheln): beim Vorbeugen noch heran, sonst schluege er in die Luft
+	var nah := held.position - karte.kachel_pos(f)
+	nah = karte.kachel_pos(f) + Vector3(nah.x, 0.0, nah.z).normalized() * float(Leute.ruhe_daten()["arme"]["schmieden_stand_m"])
+	create_tween().set_trans(Tween.TRANS_SINE).tween_property(held, "position", Vector3(nah.x, held.position.y, nah.z), float(Leute.ruhe_daten()["arme"]["blende_s"]))
+	await get_tree().create_timer(held.schmiede(bahn)).timeout
+	var leicht := Flicken.leicht(hw, g)
+	var gut := true
+	for i in Flicken.schlaege(g):
+		if leicht: await get_tree().create_timer(float(w["leicht_s"])).timeout
+		else: gut = await bratring.lauf(Flicken.ring(hw), Flicken.fenster(hw), bahn)
+		if held.feuerhaende: await get_tree().create_timer(held.feuerhaende.hiebe()).timeout
+		klang("effekt", ["block", 0.8] if gut else ["ring_daneben", 0.7])
+		await get_tree().create_timer(float(w["urteil_s"])).timeout
+		if not gut: break
+	bratring.halt = false
+	bratring.queue_redraw()
+	var satz := Flicken.fertig(zustand, hw, g, gut)
+	speichere()
+	zurueck.call()
+	await get_tree().create_timer(held.ruehre_aus()).timeout
+	held.nimm_auf()
+	ebene.queue_free()
+	bratring = null
+	ui.visible = hud
+	_szene_vor(Geschichte.nach_flicken_befehle(satz, hw, zustand))
 
 func zeige_zeilen(z: Array) -> void:
 	held.halt()

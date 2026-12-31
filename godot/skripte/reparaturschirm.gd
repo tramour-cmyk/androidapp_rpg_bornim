@@ -6,19 +6,21 @@ extends Control
 
 signal zu(repariert: bool)
 signal bezahlt
+signal gewaehlt(g: Dictionary)   # K1-075: dieses Stueck will der Held selbst flicken (selbst); danach kein zu
 
 const DP := AktionsKnopf.DP
 
 var hw: BrsHeld
 var z: Zustand
 var wer := "borin"
+var selbst := false   # K1-075: Metall fuer den Amboss, ohne Gold
 var repariert := false
 var offen: Control = null
 var _neu := false
 var _fertig := false
 
-func _init(hw_: BrsHeld, z_: Zustand, wer_ := "borin") -> void:
-	hw = hw_; z = z_; wer = wer_
+func _init(hw_: BrsHeld, z_: Zustand, wer_ := "borin", selbst_ := false) -> void:
+	hw = hw_; z = z_; wer = wer_; selbst = selbst_
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -33,17 +35,22 @@ func baue() -> void:
 		_neu = true
 		offen.queue_free()
 		offen = null
-	var a := Reparatur.angebot(hw, z, wer)
+	var a := {"stuecke": Flicken.stuecke(hw, z), "preis": 0} if selbst else Reparatur.angebot(hw, z, wer)
 	if (a["stuecke"] as Array).is_empty():
 		schliesse()
 		return
 	var de := Sprache.aktiv() == "de"
 	var zeilen: Array = []
 	var alles_preis := int(a["preis"])
-	zeilen.append(zeile(Sprache.t(Geschichte.mit_gold(Geschichte.BORIN_REP["alles"], alles_preis)), "", z.gold >= alles_preis, Stil.BRIGHT, func():
+	if not selbst: zeilen.append(zeile(Sprache.t(Geschichte.mit_gold(Geschichte.BORIN_REP["alles"], alles_preis)), "", z.gold >= alles_preis, Stil.BRIGHT, func():
 		if Reparatur.alles(hw, z, wer): _bezahlt()
 		schliesse()))
 	for g: Dictionary in a["stuecke"]:
+		if selbst:
+			zeilen.append(ReparaturSchirm.stueck_zeile(g, "", true, func():
+				_fertig = true
+				gewaehlt.emit(g)))
+			continue
 		var p := Reparatur.preis(g, wer, z)
 		zeilen.append(ReparaturSchirm.stueck_zeile(g, "%d Gold" % p if de else "%d gold" % p, z.gold >= p, func():
 			if Reparatur.einzeln(z, g, wer): _bezahlt()

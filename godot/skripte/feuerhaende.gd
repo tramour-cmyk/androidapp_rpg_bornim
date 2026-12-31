@@ -14,6 +14,7 @@ extends SkeletonModifier3D
 #   zuenden:  28.12.: ueber Ruhe_Greifen fuehrt die linke Hand an den Kopf der Wandfackel (feuer), bei jedem Volk (held.gd zuende)
 #   braten:   966: der Held haelt am Lagerfeuer ein Stueck Fleisch am Stock in die Glut neben dem Kessel (held.gd hocke, brate)
 #   ruehren:  K1-051: die Hand hoch vor dem Kessel, der Stock steil hinein, sein Ende kreist im Sud (spiel.gd braue_am_kessel)
+#   schmieden: K1-075: der Hammer erhoben vor dem Amboss (brat_ort: seine Bahn), hiebe() schlaegt einmal zu (spiel.gd flicke_am_amboss)
 #   essen:    Chef 28.12., 21:08: der Held fuehrt das gebratene Fleisch zum Mund (held.gd iss), ueber Stehen und Hocken wie trinken_sitz
 #             ueber Sitzen. Consume der UAL2 am Bild verworfen: linke Hand leer vors Kinn, eine Sekunde, nur im Stehen
 # 11.12. Bildpruefer: Richtungen allein zeigten „ins Leere“ und „Hand an der Nase“; jetzt Zielpunkte mit Ellbogen (zwei Knochen).
@@ -92,6 +93,7 @@ func _process_modification_with_delta(delta: float) -> void:
 		w = move_toward(w, 0.0, delta / ein)
 	var gross := smoothstep(0.2, 1.0, w)   # Stock und Becher wachsen mit der Pose aus der Hand und schwinden mit ihr (Bildpruefer: „plötzlich da“)
 	if stock: stock.visible = _zeige in ["stochern", "braten", "ruehren"] and gross > 0.02
+	if hammer: hammer.visible = _zeige == "schmieden" and gross > 0.02
 	if fleisch: fleisch.visible = _zeige == "braten"
 	if bissen: bissen.visible = _zeige == "essen" and gross > 0.02
 	if pose == "essen": ess_t += maxf(delta, 0.0)
@@ -272,7 +274,35 @@ func _process_modification_with_delta(delta: float) -> void:
 			_richte(sk, _b["hand_r"], _b["middle_01_r"], topf - griff, e)
 			var rein := topf - sk.get_bone_global_pose(_b["hand_r"]).origin
 			_stock(sk, rein.normalized(), _zahl("stock_m", 0.85) - rein.length() * sk.global_basis.get_scale().x)
-
+		"schmieden":
+			# hub 1: der Hammer ueber der Schulter, 0: die Bahn getroffen; die Faust fasst das Ende des Stiels
+			var hub := _hub()
+			var zur := (koerper.global_position - brat_ort) * Vector3(1, 0, 1)
+			var her := zur.normalized()
+			var stiel := _zahl("hammer_stiel_m", 0.34)
+			var hin := (-her).rotated(her.cross(Vector3.UP).normalized(), deg_to_rad(_zahl("schmieden_neigung_grad", 14.0)))   # der Stiel faellt zum Kopf hin ab
+			var tief := brat_ort + Vector3.UP * _zahl("hammer_kopf_m", 0.12) * 0.5 - hin * stiel
+			var hoch := tief + Vector3.UP * _zahl("schmieden_hub_m", 0.42) + her * _zahl("schmieden_hub_her_m", 0.08) + her.cross(Vector3.UP) * -_zahl("schmieden_hub_quer_m", 0.18)
+			var achse := hin.slerp((Vector3.UP * _zahl("schmieden_auf", 1.0) + her * _zahl("schmieden_zurueck", 0.1)).normalized(), hub).normalized()
+			var inv_t := sk.global_transform.affine_inverse()
+			var soll: Vector3 = inv_t * tief.lerp(hoch, hub)
+			var ax: Vector3 = (sk.global_basis.inverse() * achse).normalized()
+			var mi: Array = trinken_daten()["griff_mitte"]
+			var mu: Array = trinken_daten()["griff_mund"]
+			var hk := (sk.get_bone_global_pose(_b["middle_01_r"]).origin - sk.get_bone_global_pose(_b["hand_r"]).origin).length() / _zahl("essen_hand_m", 0.113)
+			var faust := Vector3(mi[0], mi[1], mi[2]) * hk
+			var daumen := (Vector3(mu[0], mu[1], mu[2]) - Vector3(mi[0], mi[1], mi[2])).normalized()
+			# mehrmals wie beim Essen: die Faustmitte haengt an der Drehung der Hand
+			var ziel := soll
+			for i in int(_zahl("essen_schritte", 5.0)):
+				_greife(sk, "r", ziel, -oben + quer * _zahl("schmieden_ellbogen_quer", 0.5), e if i == 0 else 1.0)
+				var hp := sk.get_bone_global_pose(_b["hand_r"])
+				hp.basis = Basis(Quaternion.IDENTITY.slerp(Quaternion((hp.basis * daumen).normalized(), ax), e)) * hp.basis
+				sk.set_bone_global_pose(_b["hand_r"], hp)
+				ziel = hp.origin + (soll - hp * faust) * e
+			var c := sk.get_bone_global_pose(_b["hand_r"]) * faust
+			_faust(sk, c, ax, e, _zahl("hammer_stiel_r_m", 0.014) / sk.global_basis.get_scale().x, INF)
+			_hammer(sk.global_transform * c, achse, gross)
 		"essen":
 			# das obere Ende des Fleischs geht zum Mund, die Faust haelt das untere; dazwischen kaut er, das Fleisch vor der Brust
 			var bi := _bisse()
@@ -427,6 +457,50 @@ func _stock_bauen() -> void:
 	stock_glut.material_override = glm
 	stock_glut.position = Vector3(0.0, cm.height * 0.5, 0.0)
 	stock.add_child(stock_glut)
+
+## K1-075: ein Schlag auf den Amboss; der Hammer faellt, bleibt kurz liegen und geht wieder hoch. Sekunden, bis er trifft
+var hammer: Node3D = null
+var _hieb_t := -1.0
+func hiebe() -> float:
+	_hieb_t = t
+	return _zahl("schmieden_fall_s", 0.12)
+
+func _hub() -> float:
+	if _hieb_t < 0.0: return 1.0
+	var s := t - _hieb_t
+	var fall := _zahl("schmieden_fall_s", 0.12)
+	if s < fall: return 1.0 - pow(s / fall, 2.0)
+	return smoothstep(0.0, 1.0, (s - fall - _zahl("schmieden_liegt_s", 0.25)) / _zahl("schmieden_heben_s", 0.4))
+
+## [griff] Faustmitte, [achse] vom Griff zum Kopf (Welt); der Kopf steht quer zum Stiel, seine Bahn nach unten
+func _hammer(griff: Vector3, achse: Vector3, k: float) -> void:
+	if hammer == null: _hammer_bauen()
+	var kopf := (Vector3.UP - achse * achse.y)
+	if kopf.length() < 0.2: kopf = koerper.global_basis.z - achse * achse.dot(koerper.global_basis.z)
+	kopf = kopf.normalized()
+	hammer.global_transform = Transform3D(Basis(achse.cross(kopf), achse, achse.cross(kopf).cross(achse)).orthonormalized().scaled(Vector3.ONE * maxf(k, 0.01)), griff)
+
+func _hammer_bauen() -> void:
+	hammer = Node3D.new()
+	hammer.top_level = true
+	koerper.add_child(hammer)
+	var a: Dictionary = Leute.ruhe_daten()["arme"]
+	var stiel := _zahl("hammer_stiel_m", 0.34)
+	var hinten := _zahl("hammer_ende_m", 0.07)
+	var cm := CylinderMesh.new()
+	cm.top_radius = _zahl("hammer_stiel_r_m", 0.014); cm.bottom_radius = cm.top_radius; cm.height = stiel + hinten
+	cm.radial_segments = 8
+	var bm := BoxMesh.new()
+	var kd := _zahl("hammer_kopf_dick_m", 0.055)
+	bm.size = Vector3(kd, kd, _zahl("hammer_kopf_m", 0.12))
+	for x: Array in [[cm, (stiel - hinten) * 0.5, "stock_farbe"], [bm, stiel, "hammer_farbe"]]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = x[0]
+		mi.position.y = x[1]
+		var mt := Licht.matt(StandardMaterial3D.new())
+		mt.albedo_color = Color(String(a[x[2]]))
+		mi.material_override = mt
+		hammer.add_child(mi)
 
 ## W12: ein Lappen flach unter der rechten Hand (Groesse, Farbe in daten/ruhe.json „arme“), waechst mit der Pose aus der Hand
 func _lappen(sk: Skeleton3D, k: float) -> void:

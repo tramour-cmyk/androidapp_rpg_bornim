@@ -512,6 +512,15 @@ func ruehre(topf: Vector3) -> float:
 	feuerhaende.ablage_flach = false
 	return Feuerhaende.tz("guertel_s", 0.35) + float(Leute.ruhe_daten()["arme"]["blende_s"])
 
+## K1-075: am Amboss, den Hammer erhoben, [bahn] Mitte der Ambossbahn (Welt); Sekunden, bis er bereit steht (0 ohne die Bewegung).
+## Geschlagen wird mit feuerhaende.hiebe(), zurueck wie vom Kessel (ruehre_aus)
+func schmiede(bahn: Vector3) -> float:
+	var dauer := ruehre(bahn)
+	if feuerhaende and feuerhaende.pose == "ruehren":
+		feuerhaende.pose = "schmieden"
+		feuerhaende.aufrichten_grad = -float(Leute.ruhe_daten()["arme"]["schmieden_beugen_grad"])
+	return dauer
+
 ## Sekunden, bis er wieder aufrecht steht und die Waffen in der Hand sind (dann nimm_auf)
 func ruehre_aus() -> float:
 	if sammeln_bis != INF: return 0.0

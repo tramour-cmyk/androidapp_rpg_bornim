@@ -1,0 +1,54 @@
+class_name Flicken
+extends RefCounted
+# K1-075 (gebilligt 11.11. „954a.3“, Chef 31.12.): wer Schmieden kann, flickt seine Metallsachen selbst an Borins Amboss, ohne Gold, je
+# Schlag ein Ring (bratring.gd wie beim Braten und Brauen). STORY-K1-FERTIGKEITEN.md „Schmiedelehrling“. Zahlen werte.json „welt“
+# „flicken“, Werkstoff und Rang je Art „wirtschaft“ „ausruestung“, Raenge „reparatur“ „rang_ab“.
+
+static func w() -> Dictionary: return BrsHeld.welt()["flicken"]
+
+## Art des Stuecks in „ausruestung“: Waffengruppe, Schild oder Ruestung nach Gewicht; "" ohne (Fokus)
+static func art(g: Dictionary) -> String:
+	var k := Katalog.eintrag(String(g.get("base", "")))
+	match String(k.get("art", "")):
+		"waffe": return String(k["gruppe"])
+		"schild": return "Schild"
+		"ruestung": return String((w()["gewicht"] as Dictionary).get(String(k["form"]["gewicht"]), w()["gewicht"]["_sonst"]))
+	return ""
+
+static func _daten(g: Dictionary) -> Dictionary: return (BrsHeld.lade()["wirtschaft"]["ausruestung"] as Dictionary).get(art(g), {})
+
+## Metall: Ruestung nach ihrem Werkstoff im Katalog, Waffen und Schilde nach ihrer Art, ohne die hoelzernen
+static func metall(g: Dictionary) -> bool:
+	var id := String(g.get("base", ""))
+	var stoff: Variant = Katalog.eintrag(id).get("material")
+	if stoff != null: return (w()["metall"] as Array).has(String(stoff))
+	return String(_daten(g).get("material", "")) == "Metall" and not (w()["holz"] as Array).has(id)
+
+## Rang, den das Stueck verlangt (0 Anfaenger …); ein Meisterwerk mindestens Meister (DESIGN-BRS.md)
+static func rang(g: Dictionary) -> int:
+	var namen: Array = (Reparatur.w()["rang_ab"] as Dictionary).keys()
+	var r := namen.find(String(_daten(g).get("rang", namen[0])))
+	return maxi(r, namen.find(String(w()["meisterwerk_rang"]))) if Beute.guete_von(g) >= int(w()["meisterwerk_guete"]) else r
+
+## was er selbst flicken koennte: Metall, nicht makellos, nichts Magisches
+static func stuecke(hw: BrsHeld, z: Zustand) -> Array:
+	return Reparatur.alle_stuecke(hw, z).filter(func(g: Dictionary) -> bool: return Abnutzung.nutzt_ab(g) and Abnutzung.stufe(g) > 0 and metall(g) and not Reparatur.magisch(g))
+
+static func kann(hw: BrsHeld, z: Zustand) -> bool: return hw != null and hw.fertigkeit("Schmieden") > 0 and not stuecke(hw, z).is_empty()
+static func zu_schwer(hw: BrsHeld, g: Dictionary) -> bool: return rang(g) > BrsFertigkeit.rang(hw.fertigkeit("Schmieden"))
+## unter seinem Rang: ohne Ring, uebt nichts
+static func leicht(hw: BrsHeld, g: Dictionary) -> bool: return rang(g) < BrsFertigkeit.rang(hw.fertigkeit("Schmieden"))
+## so viele Schlaege (Ringe) braucht das Stueck, nach seinem Zustand
+static func schlaege(g: Dictionary) -> int: return int(w()["schlaege"][Abnutzung.stufe(g)])
+static func ring(hw: BrsHeld) -> float: return float(w()["ring_ms"]) + float(w()["ring_je_schmieden"]) * hw.fertigkeit("Schmieden")
+static func fenster(hw: BrsHeld) -> float: return float(w()["fenster_ms"]) + float(w()["fenster_je_schmieden"]) * hw.fertigkeit("Schmieden")
+
+## Ausgang: gelungen makellos und einmal geuebt, daneben bleibt das Stueck, wie es war; der Satz dazu
+static func fertig(z: Zustand, hw: BrsHeld, g: Dictionary, gut: bool) -> String:
+	if not gut: return Rast._wortlaut(z, "954a.4.borin.daneben", Geschichte.FLICKEN_DANEBEN)
+	var l := leicht(hw, g)
+	if not l: z.uebe("Schmieden", float(w()["uebung"][rang(g)]))
+	g.erase("haltbar")
+	var t := Rast._wortlaut(z, "954a.4.borin.leicht", Geschichte.FLICKEN_LEICHT) if l else Rast._wortlaut(z, "954a.4.borin.geflickt", Geschichte.FLICKEN_GUT)
+	var auf := z.fert_notiz()
+	return t + ("\n" + auf if auf != "" else "")

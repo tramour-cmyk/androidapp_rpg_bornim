@@ -732,4 +732,42 @@ static func nach_liste_befehle(repariert: bool, hw: BrsHeld, s: Zustand, wer := 
 			borin_sagt(k, s, "gold")
 	# Chef 07.12., 19:57: danach erscheinen Borins Knoepfe wieder, das Gespraech laeuft weiter (unter Borins Zeile; ohne Zeile endet es)
 	if not k.befehle.is_empty(): k.knopf(BORIN_REP["antwort"], [{"art": "reparatur", "wer": wer}])
+	return mit_flicken(k.befehle, hw, s)
+
+# ---------------------------------------------------------------- K1-075: der Held flickt selbst an Borins Amboss (STORY-K1-FERTIGKEITEN.md
+# „Schmiedelehrling“, [954a.4.borin.…]); Rechnung in regeln/flicken.gd, gespielt von spiel.gd („flicken“, flicke_am_amboss)
+const FLICKEN_KNOPF := {"de": "Selbst flicken (Schmieden)", "en": "Mend it yourself (Smithing)"}
+const FLICKEN_AMBOSS := ["Hrmpf. Du willst selbst ran? Da ist der Amboss. Verbeul ihn mir nicht.", "Hrmph. You want to do it yourself? There's the anvil. Don't dent it."]
+const FLICKEN_ZUSCHWER := {"de": "Hrmpf. Das ist nichts für deine Hände, noch nicht. Gib her.", "en": "Hrmph. That's not for your hands, not yet. Give it here."}
+const FLICKEN_GUT := [
+	["Der letzte Schlag sitzt. Borin brummt; das ist fast ein Lob.", "The last blow lands true. Borin grunts; that's almost praise."],
+	["Du schreckst das Eisen ab. Es zischt, und es hält.", "You quench the iron. It hisses, and it holds."],
+	["Borin brummt: „Hrmpf. Nicht schön, aber es hält.“", "Borin grunts: “Hrmph. Not pretty, but it holds.”"]]
+const FLICKEN_DANEBEN := [
+	["Der Hammer prallt ab. Das Stück bleibt, wie es war.", "The hammer glances off. The piece stays as it was."],
+	["„Zu kalt geschlagen“, sagt Borin. „Mach's warm und noch mal.“", "“Struck too cold,” says Borin. “Heat it and go again.”"],
+	["Daneben. Borin sagt nichts, aber er sieht hin.", "A miss. Borin says nothing, but he's watching."]]
+const FLICKEN_LEICHT := [["Ein paar Schläge, und es sitzt.", "A few blows, and it's done."]]
+
+## [bef] mit „Selbst flicken (Schmieden)“ unter Borins „Kannst du mein Zeug flicken?“, wenn der Held schmieden kann und Metall zu flicken hat
+static func mit_flicken(bef: Array, hw: BrsHeld, s: Zustand) -> Array:
+	for i in bef.size():
+		if String(bef[i]["art"]) != "knopf" or (bef[i].get("dann", []) as Array) != [{"art": "reparatur", "wer": "borin"}]: continue
+		if Flicken.kann(hw, s): bef.insert(i + 1, {"art": "knopf", "knopf": FLICKEN_KNOPF, "dann": [{"art": "flicken"}]})
+		break
+	return bef
+
+## „Selbst flicken“: beim ersten Mal Borins Satz zum Amboss, dann die Liste
+static func flicken_befehle(s: Zustand) -> Array:
+	var k := Skript.new()
+	if not s.varianten.has("954a.4.borin.amboss"): k.variante_eigen(s, "954a.4.borin.amboss", borin, [[FLICKEN_AMBOSS]])
+	k.befehle.append({"art": "flicken_liste"})
 	return k.befehle
+
+## danach: [satz] (der Ausgang am Amboss, erzaehlt) oder ohne ihn „nichts für deine Hände“, darunter wieder Borins Knoepfe
+static func nach_flicken_befehle(satz: String, hw: BrsHeld, s: Zustand) -> Array:
+	var k := Skript.new()
+	if satz == "": k.say_t(borin, FLICKEN_ZUSCHWER)
+	else: k.narrate(satz, satz)
+	k.knopf(BORIN_REP["antwort"], [{"art": "reparatur", "wer": "borin"}])
+	return mit_flicken(k.befehle, hw, s)

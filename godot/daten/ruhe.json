@@ -188,6 +188,8 @@
 		"ruf_ellbogen_tief": 0.6,
 		"zuenden_hand_m": 0.1, "zuenden_ellbogen_quer": 0.4, "braten_zu_m": 0.2,
 		"ruehren_hoch_m": 0.46, "ruehren_stand_m": 0.8, "ruehren_beugen_grad": 15, "ruehren_hand_her_m": 0.3, "ruehren_hand_hoch_m": 0.57, "ruehren_kreis_m": 0.07, "ruehren_runde_s": 1.6,
+		"schmieden_stand_m": 0.64, "schmieden_beugen_grad": 25, "schmieden_neigung_grad": 26, "schmieden_hub_m": 0.42, "schmieden_hub_her_m": 0.08, "schmieden_hub_quer_m": 0.18, "schmieden_auf": 1.0, "schmieden_zurueck": 0.1, "schmieden_ellbogen_quer": 0.5,
+		"schmieden_fall_s": 0.12, "schmieden_liegt_s": 0.25, "schmieden_heben_s": 0.4, "hammer_stiel_m": 0.34, "hammer_ende_m": 0.07, "hammer_stiel_r_m": 0.014, "hammer_kopf_m": 0.12, "hammer_kopf_dick_m": 0.055, "hammer_farbe": "4a4a4e",
 		"braten_quer_m": 0.3,
 		"braten_hoch_m": 0.3,
 		"braten_spitze_m": 0.14,

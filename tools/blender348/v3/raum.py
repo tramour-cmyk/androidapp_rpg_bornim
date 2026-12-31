@@ -834,6 +834,17 @@ def gestell(c, r):
     for i, w in enumerate(('Sword_Bronze', 'Axe_Bronze', 'Sword_Bronze')):
         stelle(P, w, p + Vector((-30 + 30 * i, 0, 0)) if abs(n.y) > 0.5 else p + Vector((0, -30 + 30 * i, 0)), a + 90, 0.9, z=8)
 
+def amboss(c, r):
+    """K1-075: Borins Amboss auf dem Klotz, Bahn hoch_cm (karten.json kacheln) ueber dem Boden, daran flickt der Held selbst (spiel.gd
+    flicke_am_amboss); ohne den Klotz im Bausatz der blanke Amboss auf einem Holzklotz"""
+    P = part('Ding_' + stueck(c, r)); p = mitte(c, r); hoch = float(KARTEN['kacheln'][ch(c, r)]['hoch_cm'])
+    if os.path.exists(os.path.join(PDIR, 'Anvil_Log.gltf')):
+        stelle(P, 'Anvil_Log', p, 0, hoch / masse('Anvil_Log').z)
+        return
+    ms = masse('Anvil'); s = min(1.0, hoch * 0.6 / ms.z); klotz = hoch - ms.z * s
+    zylinder(P, p, 24, klotz, 12, lambda p_, n_: sc(DUNKEL, 0.9), 'holz', achse=Vector((0, 0, 1)))
+    stelle(P, 'Anvil', p, 0, s, z=klotz)
+
 def kram(c, r):
     P = part('Ding_' + stueck(c, r))
     p = weg_von_wand(c, r, mitte(c, r)) + Vector(((hsh(c, r, 5) % 20) - 10, (hsh(c, r, 6) % 20) - 10, 0))
@@ -1002,7 +1013,7 @@ def weihwasser(c, r):
         kerze_licht(f + Vector((0, 0, 14)), 1.5, 0.45, [f])
 
 MOEBEL = {'K': theke, 'Y': tisch, 'n': bank, 'B': bett, 'Q': regal, 'U': gestell, 'J': kram, 'b': fass, 'u': kisten, 'a': truhe,
-          's': lehnstuhl, 'd': pult, 'V': wandtuch, 'A': altar, 'N': kerzen, '&': weihwasser}
+          's': lehnstuhl, 'd': pult, 'V': wandtuch, 'A': altar, 'N': kerzen, '&': weihwasser, '@': amboss}
 LEUTE = json.load(open(ROOT + '/tools/blender348/v3/leute.json'))
 STEHT_FREI = {(int(n['x']), int(n['y'])): LEUTE.get(n['id'], LEUTE.get(n.get('aussehen', ''), {})).get('steht', {}).get('tresen_frei', False) for n in K.get('leute', [])}
 for r in range(NR):
