@@ -58882,6 +58882,23 @@
     "material": "Metall",
     "rang": "Geselle"
    },
+   "_flicken": "K1-075: Zweihänder, Stangenwaffen, Wurfwaffen und Schwere Rüstung für den Amboss (flicken.gd), Ränge nach DESIGN-BRS.md 11",
+   "Zweihänder": {
+    "material": "Metall",
+    "rang": "Geselle"
+   },
+   "Stangenwaffen": {
+    "material": "Metall",
+    "rang": "Geselle"
+   },
+   "Wurfwaffen": {
+    "material": "Metall",
+    "rang": "Anfänger"
+   },
+   "Schwere Rüstung": {
+    "material": "Metall",
+    "rang": "Meister"
+   },
    "material_fertigkeit": {
     "Metall": "Schmieden",
     "Leder": "Schneidern",
@@ -59031,7 +59048,6 @@
    "Tiere beruhigen",
    "Angeln",
    "Jagd",
-   "Schmieden",
    "Schneidern",
    "Runenkunde"
   ],
@@ -59054,7 +59070,6 @@
    "Bergbau",
    "Angeln",
    "Jagd",
-   "Schmieden",
    "Schneidern",
    "Runenkunde"
   ],
@@ -59371,6 +59386,27 @@
    "urteil_s": 0.6
   },
   "_sud": "K1-051, Regel DESIGN-BRS.md 8 Alchemie (966, Chef 11.11., 15:58: mit Ring): der Held braut selbst an Morwens Kessel (laden.gd braue_selbst, spiel.gd braue_am_kessel). VORSCHLAG, Abnahme Chef offen: rang und uebung je Rezept (Schwierigkeit: Heiltrank und Kraeutertrank leicht, Grosser Heiltrank und Brandflasche schwer nach DESIGN-BRS.md 10; Uebung einmal je Sud, nur wenn er gelingt; liegt der Rang des Helden darueber, kein Ring und Uebung mal ueben leicht_min) und perfekt_zweiter (Chance auf einen zweiten Trank, bei perfekt dazu zu brauen_je_alchemie). Uebernommen: ring_ms, ring_je_alchemie, fenster_ms, fenster_je_alchemie, leicht_s, urteil_s wie braten (Ringtempo Chef 29.12.), perfekt_ms wie der Ring im Kampf (kampfort.gd PERFECT_MS). kessel_felder: so weit darf das Feuer mit dem Kessel vom Helden weg sein, geh_max_s: so lange darf er hingehen",
+  "flicken": {
+   "metall": ["Eisen", "Platte", "Kette", "Schuppe", "Schiene"],
+   "holz": ["quarterstaff", "staff", "wand"],
+   "gewicht": {
+    "MEDIUM": "Mittlere Rüstung",
+    "HEAVY": "Schwere Rüstung",
+    "_sonst": "Leichte Rüstung"
+   },
+   "meisterwerk_guete": 2,
+   "meisterwerk_rang": "Meister",
+   "schlaege": [0, 1, 2, 3],
+   "uebung": [1, 2, 3],
+   "ring_ms": 1000,
+   "ring_je_schmieden": 42,
+   "fenster_ms": 260,
+   "fenster_je_schmieden": 10,
+   "geh_max_s": 4,
+   "leicht_s": 0.7,
+   "urteil_s": 0.6
+  },
+  "_flicken": "K1-075 (gebilligt 11.11. 954a.3, Chef 31.12.): der Held flickt Metall selbst an Borins Amboss (flicken.gd, spiel.gd flicke_am_amboss), ohne Gold, je Schlag ein Ring. VORSCHLAG, Abnahme Chef offen: schlaege (Ringe nach Zustand: Makellos, Benutzt, Beschädigt, Defekt), uebung (je Rang des Stücks, einmal je Stück, nur wenn es gelingt). Übernommen: ring_ms, ring_je_schmieden, fenster_ms, fenster_je_schmieden, geh_max_s, urteil_s wie braten und sud. metall: Werkstoffe der Rüstung im Katalog; holz: Waffen aus Holz in Gruppen aus Metall; gewicht: Art der Rüstung in wirtschaft.ausruestung (dort Rang); leicht_s: Pause vor jedem Schlag ohne Ring",
   "knacken": {
    "fertigkeit": "Schlösser knacken",
    "dietrich_id": "lockpick",
@@ -59508,6 +59544,17 @@
    "cave": "Höhle"
   },
   "_gebiet": "Karte -> Gebiet fuer den Erfahrungstopf (lohn.gd, Brs.gib_erfahrung); andere Karten ohne Topf",
+  "start_waffe": {
+   "Wanderer": {
+    "Einhänder": "shortsword",
+    "Bogen": "shortbow",
+    "Dolche": "dagger",
+    "Stangenwaffen": "spear",
+    "Stumpfe Waffen": "quarterstaff",
+    "Wurfwaffen": "throwing_knife"
+   }
+  },
+  "_start_waffe": "K1-075 (Chef 31.12.): der Wanderer beginnt mit der Waffe, die er gelernt hat (brs_held.gd startausruestung); bei zwei die zuerst gewählte. Zweihänder (ab Stufe 3) und Armbrust (ab Stufe 2) fehlen: dann die Waffe aus start",
   "start": {
    "Wachsoldat": [
     "longsword",
