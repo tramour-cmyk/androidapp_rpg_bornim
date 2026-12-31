@@ -748,8 +748,8 @@
       "marke": "870.14.hand.kraft"
     },
     "H_FINTE": {
-      "de": "Ein angetäuschter Hieb öffnet die Deckung; der nächste Schlag trifft leichter.",
-      "en": "A feigned cut opens the guard; your next blow lands more easily.",
+      "de": "Ein angetäuschter Hieb öffnet die Deckung; der nächste Schlag trifft leichter und härter.",
+      "en": "A feigned cut opens the guard; your next blow lands more easily and hits harder.",
       "marke": "870.14.hand.einhaender"
     },
     "H_HINTERHALT": {
@@ -783,8 +783,8 @@
       "marke": "870.14.hand.schild"
     },
     "H_RUHIG": {
-      "de": "Du hältst den Atem an; der nächste Pfeil trifft leichter.",
-      "en": "You hold your breath; your next arrow lands more easily.",
+      "de": "Du hältst den Atem an; der nächste Pfeil trifft leichter und härter.",
+      "en": "You hold your breath; your next arrow lands more easily and hits harder.",
       "marke": "870.14.hand.bogen"
     },
     "H_DURCH": {
