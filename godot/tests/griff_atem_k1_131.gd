@@ -31,7 +31,9 @@ func _initialize() -> void:
 
 func _lauf() -> void:
 	if HeldFigur.lade_info().is_empty():
-		print("GRIFFATEM ohne Daten (held-klassen.json fehlt)"); quit(0); return
+		var kern := OS.get_environment("KERNTEST") == "1"     # nur der Kerntest überspringt ohne Kaufmodelle
+		print("GRIFFATEM übersprungen (KERNTEST=1, ohne Kaufmodelle)" if kern else "GRIFFATEM FEHLER held-klassen.json fehlt")
+		quit(0 if kern else 1); return
 	var spuren: Array = []; var atem: Array = []
 	for v in VOELKER:
 		for g in ["m", "w"]:

@@ -419,3 +419,7 @@ bosslaut_k1_007
 dorfklang_k1_006
 spinne_begleiter
 aufstieg_siegfenster_k1_088
+auskunft_k1_087
+kampf_englisch_k1_130
+grauer_knopf_k1_018
+griff_atem_k1_131
