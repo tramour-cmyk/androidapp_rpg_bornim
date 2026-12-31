@@ -1354,7 +1354,7 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool, nur_reicht :
 					erg = e7
 					seit[hn] = Vector2.from_angle(fb).orthogonal() * sm
 			# 438a Teil 2: reicht auch das nicht (oder klemmt bei w = 0 noch der Griff am Ziel) und es ist ein Hieb, tritt der Angreifer zurück
-			var rueck := 0.0 if biss or daneben or am_platz else float(sr.get("rueck_m", _rueck_m(fkey, R)))     # Stoß: kein geschenkter Schritt zurück
+			var rueck := 0.0 if biss or daneben or am_platz else float(sr.get("rueck_m", R.get("rueck_m", 0.0)))     # Stoß: kein geschenkter Schritt zurück
 			var griff_eng: bool = erg.size() > 4 and float(erg[4]) < float(R["luft"]) - GLEICH
 			if rueck > 0.0 and (float(erg[1]) > -float(R["tief"]) + fein + GLEICH or (float(erg[0]) <= GLEICH and griff_eng)) and not seit.has(hn):
 				var e5 := _stoss(f, fb, a, biss, R, lagen[name][0], lagen[name][1], t, kt, tb, false, max_m, fein, false, 0.0, -1.0, rueck)
@@ -1365,11 +1365,7 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool, nur_reicht :
 				eng[hn] = func(sm: float) -> float:
 					var e8 := _stoss(f, fb, a, biss, R, lage[0], lage[1], t, kt, tb, false, max_m, fein, false, sm)
 					return snappedf(maxf(float(e8[0]), 0.0), 0.01) if float(e8[1]) <= -float(R["tief"]) + fein + GLEICH else -1.0
-			var weite := maxf(float(erg[0]), -rueck)
-			# mit eigenem Rücktritt (rueck_m_je) steht er für den Fehlschlag am selben Platz wie für den Treffer: zu nah ist zu nah
-			if daneben and not biss and not am_platz and _rueck_m_eigen(fkey, R) and float(paar[0]) < 0.0:
-				weite = float(paar[0])
-			paar.append(snappedf(weite, 0.01))
+			paar.append(snappedf(maxf(float(erg[0]), -rueck), 0.01))
 			# Chef 21.12. („Schild zur Waffe führen“: die Axt hielt an der Schulterkante, der Schild stand vor der Brust): fängt der Schild
 			# nach der Regel, gilt die Abwehr, bei der die Waffe im Bild dem Schild am nächsten kommt (gemessen je Hieb, _schild_wahl).
 			# Ohne Messung wie bisher: passt keine Abwehr genau, nennt die Ebene trotzdem eine (die erste der Reihe)
@@ -1686,17 +1682,6 @@ static func _stopp_laden() -> void:
 			_griff_r = float(_stopp_cfg.get("griff_r_m", 0.0))
 			_griff_vorlauf_s = float(_stopp_cfg.get("griff_vorlauf_s", 0.0))
 			_griff_schritt_s = float(_stopp_cfg.get("griff_schritt_s", 0.03))
-
-
-## so weit darf [key] im Hieb zurücktreten, wenn das Ziel zu nah steht (werte.json arena.vorstoss.hieb rueck_m, je Waffe rueck_m_je)
-static func _rueck_m(key: String, R: Dictionary) -> float:
-	var lk := key.to_lower()
-	return float((R.get("rueck_m_je", {}) as Dictionary).get(lk.get_slice(":", lk.get_slice_count(":") - 1), R.get("rueck_m", 0.0)))
-
-
-static func _rueck_m_eigen(key: String, R: Dictionary) -> bool:
-	var lk := key.to_lower()
-	return (R.get("rueck_m_je", {}) as Dictionary).has(lk.get_slice(":", lk.get_slice_count(":") - 1))
 
 
 ## Anteil ab Griffmitte bis Spitze (regeln/waffen_stopp.json „klinge_ab“), ab dem die Klinge trifft; der Griff bleibt vor dem Körper
@@ -3367,7 +3352,7 @@ func _reicht_hier(f: Figur, t: Figur) -> bool:
 			for sm: float in sms:
 				if not ja and float(_stoss(f, fb, a, false, R, leib_t, halt, t, kt, tb, false, max_m, float(V["suche_m"]), false, sm)[1]) <= -float(R["tief"]) + float(V["suche_m"]) + GLEICH:
 					ja = true
-			if not ja and stoesst and _rueck_m(f.kit if f.kit != "" else f.modell, R) > 0.0 and float(_stoss(f, fb, a, false, R, leib_t, halt, t, kt, tb, false, max_m, float(V["suche_m"]), false, 0.0, -1.0, _rueck_m(f.kit if f.kit != "" else f.modell, R))[1]) <= -float(R["tief"]) + float(V["suche_m"]) + GLEICH:
+			if not ja and stoesst and float(R.get("rueck_m", 0.0)) > 0.0 and float(_stoss(f, fb, a, false, R, leib_t, halt, t, kt, tb, false, max_m, float(V["suche_m"]), false, 0.0, -1.0, float(R["rueck_m"]))[1]) <= -float(R["tief"]) + float(V["suche_m"]) + GLEICH:
 				ja = true
 	eilt = war_eilt
 	if _reicht_merk.size() > 4000:

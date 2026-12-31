@@ -1334,13 +1334,13 @@ Gelesen in: `regeln/arena.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `große Waffe` | 1,58 | – | – |
+| `große Waffe` | 1,36 | – | – |
 
 #### arena.reichweite_je_figur.held:FIGHTER:greataxe
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `große Waffe` | 1,37 | – | – |
+| `große Waffe` | 1,09 | – | – |
 
 ### arena.kit_je_nr
 
@@ -1772,10 +1772,6 @@ Gelesen in: `regeln/arena.gd`
 | `niedrig_m` | 0,8 | Chef 14.12., 20:04 (gegen bodennahe Gegner von oben nach unten schlagen); Zahl wie 595 vom 11.11. (figur.gd NIEDRIG_M: Egel 0,27, Ratte 0,56, Schnecke 0,69 m) | – |
 | `nur_niedrig` | Dolch_oben | Oldenburg (9) 170, Chef 16.12., 16:37 „169b und 170.“: der Schlag von oben (UAL2 Sword_Heavy_D, dolch_kampf.py) nur gegen niedrige Ziele; reicht er, nennt die Ebene unter niedrig nur ihn | – |
 | `nur_niedrig_waffen` | dagger, longsword | Neuss 196 (Chef 17.12., 20:44 „196 ja“): wer den Schlag von oben (nur_niedrig) führt, nach Waffe; das Langschwert kam mit seinen Schwerthieben nur bis 0,21 m über den Boden, der Hundertfüßer ist 0,26–0,28 m hoch (/mnt/project-files/neuss/fehleranalyse.md); gemessen in godot/tests/mass_2188.gd | – |
-
-| Eintrag | greataxe |
-|---|---|
-| rueck_m_je | 0,55 |
 
 ### arena.form_je_art
 

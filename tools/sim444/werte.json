@@ -42395,7 +42395,7 @@
    "Krogg": 2.75,
    "Grak": 2.4
   },
-  "_reichweite_je_figur": "2188.4 (Chef 05.12., wie _kapsel_je_art): je Figur die gemessene Spitze im Trefferbild ab der neuen Vorderkante (mass_2188_mess.txt), Werte unter 0 als 0 (Kopf kommt nicht über Schnurrhaare, Beine, Flügel hinaus), Kits je Kit, die Art ohne Kit der Median der Kits (Schwerthieb des Skeletts, Klaue des Wiedergängers); Schwerthieb, Stab, Dolch, Speer, Klaue, große Waffe aus „Hieb“, Stich aus „Stich“. Vorher: Antwort Sokrates 02.12., 15:48 (2188.1-Ü2) nach Chef 12:55: je Figur gilt die einmal gemessene Zahl statt des Startwerts aus angriffsarten (m ab Vorderkante): Krogg Morgenstern 1,9 (Messung 2188.1 mit Netz-Vorderkante 1,93), Grak Axt 1,4 (1,42); Messung tools/sim444/abstand_2170_mess_2188.txt NEU Stand 10.12. (Chef 22:19: aktuelle Werte für die neuen Goblins und Kobolde auf gekauftem Körper): Goblin, Goblin-Späher, Goblin-Schamane und Kobold neu gemessen (mass_2188_mess.txt und abstand_2170_mess_2188.txt, Zeilen dieser Arten vom 10.12.), je Art die Gestalt aus Seed 7. 438a (Sokrates 11.12., 10:50, Messkorrektur): Klaue des Wiedergängers aus dem Bild des Aufschlags im Spiel (0,53 s, mass_2188_mess.txt „weiteste“: hemd 1,12, kette 1,08, lumpen 1,16, Art = Median) statt 0,39–0,41 bei 0,37 s; diese Zeit der Bilddaten gilt für 30 Bilder/s, die Bewegung läuft im Spiel mit 24 (godot/tests/aufschlag_438a.gd)",
+  "_reichweite_je_figur": "2188.4 (Chef 05.12., wie _kapsel_je_art): je Figur die gemessene Spitze im Trefferbild ab der neuen Vorderkante (mass_2188_mess.txt), Werte unter 0 als 0 (Kopf kommt nicht über Schnurrhaare, Beine, Flügel hinaus), Kits je Kit, die Art ohne Kit der Median der Kits (Schwerthieb des Skeletts, Klaue des Wiedergängers); Schwerthieb, Stab, Dolch, Speer, Klaue, große Waffe aus „Hieb“, Stich aus „Stich“. Vorher: Antwort Sokrates 02.12., 15:48 (2188.1-Ü2) nach Chef 12:55: je Figur gilt die einmal gemessene Zahl statt des Startwerts aus angriffsarten (m ab Vorderkante): Krogg Morgenstern 1,9 (Messung 2188.1 mit Netz-Vorderkante 1,93), Grak Axt 1,4 (1,42); Messung tools/sim444/abstand_2170_mess_2188.txt NEU Stand 10.12. (Chef 22:19: aktuelle Werte für die neuen Goblins und Kobolde auf gekauftem Körper): Goblin, Goblin-Späher, Goblin-Schamane und Kobold neu gemessen (mass_2188_mess.txt und abstand_2170_mess_2188.txt, Zeilen dieser Arten vom 10.12.), je Art die Gestalt aus Seed 7. 438a (Sokrates 11.12., 10:50, Messkorrektur): Klaue des Wiedergängers aus dem Bild des Aufschlags im Spiel (0,53 s, mass_2188_mess.txt „weiteste“: hemd 1,12, kette 1,08, lumpen 1,16, Art = Median) statt 0,39–0,41 bei 0,37 s; diese Zeit der Bilddaten gilt für 30 Bilder/s, die Bewegung läuft im Spiel mit 24 (godot/tests/aufschlag_438a.gd) Großschwert und Großaxt (Bello 31.12.): wie das Langschwert die Spitze im Trefferbild, „große Waffe“ aus Stab_vor (reichweite_treffer 1,36 und 1,09); vorher stand dort „weiteste“ (1,58 und 1,37) aus dem Rückschwung, der Held blieb zu weit weg",
   "reichweite_je_figur": {
    "held:FIGHTER:longsword": {
     "Schwerthieb": 0.6,
@@ -42501,10 +42501,10 @@
     "Speer": 1.5
    },
    "held:FIGHTER:greatsword": {
-    "große Waffe": 1.58
+    "große Waffe": 1.36
    },
    "held:FIGHTER:greataxe": {
-    "große Waffe": 1.37
+    "große Waffe": 1.09
    }
   },
   "_kit_wie": "Prüfer 02.12., 17:50 (2188.1-Ü5), Regelseite 2188, 3 „Kobold … Kit „Dolch und Fell“: Dolch 0,6“ (figur.gd KOBOLD_KITS fell): Figuren je Kit ohne eigene Messung; Form (kapsel_je_art) und Höhe (hoehe_je_art) wie die genannte Figur, Angriffe eigen in angriffe_je_art",
@@ -42703,10 +42703,6 @@
     "luft": 0.02,
     "daneben": 0.3,
     "rueck_m": 0.4,
-    "_rueck_m_je": "Bello 31.12.: eigener Wert je Waffe (letzter Teil des Modellschlüssels, wie vorstoss.stoss spear rueck_m), sonst rueck_m; gilt auch, wenn das Ziel ausweicht oder pariert. Großaxt: das Blatt beginnt erst 0,61 m vor der Hand; mit 0,4 m lag am nahen Goblin der Stiel im Körper und das Blatt dahinter (tests/zweihand_treffer.gd)",
-    "rueck_m_je": {
-     "greataxe": 0.55
-    },
     "niedrig_m": 0.8,
     "nur_niedrig": [
      "Dolch_oben"
