@@ -121,7 +121,3 @@ addons/pfeil_avr/
 !daten/fackel_hand.json
 # K1-014: Stich mit Schwert und Rapier auch mit Schild, Zahlen
 !daten/stich_schild.json
-# K1-037: Zweihand-Grossschwert (Haltung, Hiebe, linke Stuetzhand an Grip_L), Zahlen
-!daten/zweihand_schwert.json
-# K1-038: Zweihand-Grossaxt (Haltung, Hiebe, linke Stuetzhand an Grip_L), Zahlen
-!daten/zweihand_grossaxt.json

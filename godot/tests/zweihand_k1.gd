@@ -1,21 +1,19 @@
 extends SceneTree
-# K1-037: Zweihand-Grossschwert (+ "Die Namenlose" aus der Truhe cave_3):
-#   Teil A (laeuft immer, auch in logik.txt mit KERNTEST=1 ohne Kaufmodelle):
-#     1. daten/zweihand_schwert.json vollstaendig, "greatsword" + P2_IdleBlock + Stab_vor/Stab_sprung.
-#     2. Katalog ("greatsword" und "greatsword_nameless" -> eigenbau_waffe.py greatsword),
-#        Geschichte.truhen_waffe -> "greatsword_nameless" -> Beute.einzel base "greatsword".
-#     3. Ebene (ebene.gd): Arena.modell == "held:FIGHTER:greatsword", form_von hat Stab_vor/Stab_sprung (+ tief),
-#        reichweite > 1.5 m, ebene.vorstoss liefert reicht/niedrig in der Ebene.
-#     4. Figur._zweihand_schwert/_idle/_ebene_angriff mit Mock-Animationen (waehlt P2_IdleBlock und Stab_*, nie P1_/SS_).
-#   Teil B (sperrend im CI mit Kaufmodellen; bei KERNTEST=1 oder ohne held.bin uebersprungen):
-#     1. greatsword.bin in daten/waffen/ und kampf/daten/ vorhanden.
-#     2. Alle 5 Voelker x 2 Geschlechter (HUMAN, ELF, DWARF, HALFLING, HALF_ORC):
-#        ZweiStuetzhand vor FesteFaust, beide Haende am Griff in Bereitschaft (P2_IdleBlock),
-#        Schritt (Gehen_axt, Rennen_axt, Drehen_L), Hieb (Stab_vor, Stab_sprung), Parade (P2_ParryFront)
-#        und Treffer (hr <= 0.005 m, hl <= 0.030 m), 0 Klingen-Durchdringung am Koerper/Boden.
-#     3. Echter Kampf mit "Die Namenlose" gegen GOBLINS und RATS + Waffenwechsel entfernt ZweiStuetzhand.
-#
-# Aufruf im Ordner godot: --headless --path . --fixed-fps 30 -s res://tests/grossschwert_k1_037.gd -> "GROSSSCHWERT_K1_037 0 Fehler"
+# K1-037, K1-038: jede Waffe, die der Held beidhändig führt (Gegenstandskatalog, Feld grip_l_lokal), in einem Test. Er ersetzt
+# grossschwert_k1_037.gd und grossaxt_k1_038.gd; jede Prüfung von dort steht hier. Eine neue Zweihandwaffe im Katalog braucht nur eine
+# Zeile in WAFFEN, ohne sie ist der Test rot.
+#   Teil A (läuft immer, auch im Kerntest ohne Kaufmodelle):
+#     1. gemeinsame Werte (werte.json zweihand_haltung) vollständig: P2_IdleBlock, Gehen_axt, Rennen_axt, Stab_vor/Stab_sprung;
+#        der Griffpunkt je Waffe steht im Katalog
+#     2. Katalog: Netz je Waffe; „Die Namenlose“ (greatsword_nameless) aus der Truhe ist ein greatsword; greataxe_grak unverändert
+#     3. Ebene (ebene.gd): Arena.modell, form_von mit Stab_vor/Stab_sprung (+ tief), Reichweite, vorstoss liefert reicht/niedrig
+#     4. Figur._zweihand_schwert/_idle/_ebene_angriff mit Mock-Animationen (wählt P2_IdleBlock und Stab_*, nie P1_/SS_)
+#   Teil B (sperrend im CI mit Kaufmodellen; bei KERNTEST=1 übersprungen):
+#     1. Modell in daten/waffen/ und kampf/daten/ vorhanden
+#     2. alle zehn Körper: ZweiStuetzhand vor FesteFaust, beide Hände am Griff in Bereitschaft, Gang, Rennen, Hieben, Parade, Drehung und
+#        Treffer (hr <= 0.005 m, hl <= 0.030 m), keine Durchdringung an Körper und Boden
+#     3. echter Kampf gegen GOBLINS; Waffenwechsel entfernt ZweiStuetzhand
+# Aufruf im Ordner godot: --headless --path . --fixed-fps 30 -s res://tests/zweihand_k1.gd -> "ZWEIHAND_K1 0 Fehler"
 
 const Aufruf = preload("res://kampf/aufruf.gd")
 const Figur = preload("res://kampf/figur.gd")
@@ -25,8 +23,12 @@ const Mars = preload("res://regeln/mars.gd")
 const Wuerfel = preload("res://regeln/wuerfel.gd")
 const ZweiStuetzhand = preload("res://kampf/zwei_stuetzhand.gd")
 
-const GRIP_L := Vector3(0.0, -0.14, 0.0)
-const SPITZE_LOKAL := Vector3(0.0, 1.24, 0.0)
+# je Waffe die Soll-Werte: Griff der linken Hand, Spitze und unteres Ende am Netz (m), Reichweite (m), Zeiten der beiden Hiebe (s),
+# Einzelstücke mit demselben Netz
+const WAFFEN := {
+	"greatsword": {"griff": Vector3(0.0, -0.14, 0.0), "spitze": Vector3(0.0, 1.24, 0.0), "unten": Vector3.ZERO, "reichweite": 1.5, "hiebe": [1.00, 1.60], "einzel": "greatsword_nameless"},
+	"greataxe": {"griff": Vector3(0.0, -0.26, 0.0), "spitze": Vector3(0.24, 0.98, 0.0), "unten": Vector3(0.0, -0.50, 0.0), "reichweite": 1.3, "hiebe": [1.03, 1.63], "einzel": ""},
+}
 const VOELKER := [
 	["Mensch", "m"], ["Mensch", "w"],
 	["Elf", "m"], ["Elf", "w"],
@@ -36,6 +38,8 @@ const VOELKER := [
 ]
 
 var falsch := 0
+var waffe := ""          # die gerade geprüfte
+var soll := {}
 
 
 func _initialize() -> void:
@@ -48,40 +52,55 @@ func pruefe(ok: bool, was: String) -> void:
 		print("FEHLER ", was)
 
 
-func _gs_stueck() -> Dictionary:
-	return {"uid": 9801, "base": "greatsword", "rarity": "COMMON", "ilvl": 3, "guete": 0, "rolls": [], "unique": null}
+## das Einzelstück der Waffe, wenn es eines gibt, sonst ein gewöhnliches Stück
+func _einzelstueck() -> Dictionary:
+	return Beute.einzel(soll["einzel"], 9802, 3) if soll["einzel"] != "" else _stueck()
 
 
-func _pruefe_teil_a() -> void:
-	pruefe(FileAccess.file_exists(ZweiStuetzhand.REGEL_PFAD), "zweihand_schwert.json fehlt")
-	var cfg := ZweiStuetzhand.lade_regel()
-	pruefe(not cfg.is_empty(), "zweihand_schwert.json leer/ungueltig")
-	for k: String in ["waffen", "ruhe", "gehen_vor", "rennen_vor", "hiebe", "grip_l_lokal", "pol_vorn", "pol_links", "pol_oben", "max_arm_anteil", "schluesselbein_max_grad", "einziehen_reserve_m", "ik_schritte"]:
-		pruefe(cfg.has(k), "zweihand_schwert.json Schluessel fehlt: " + k)
-	pruefe("greatsword" in (cfg.get("waffen", []) as Array), "greatsword fehlt in zweihand_schwert.json waffen")
-	pruefe(String(cfg.get("ruhe", "")) == "P2_IdleBlock", "zweihand_schwert.json ruhe != P2_IdleBlock")
-	pruefe(String(cfg.get("gehen_vor", "")) == "Gehen_axt", "zweihand_schwert.json gehen_vor != Gehen_axt")
-	pruefe(String(cfg.get("rennen_vor", "")) == "Rennen_axt", "zweihand_schwert.json rennen_vor != Rennen_axt")
-	pruefe(str(cfg.get("hiebe", [])) == str(["Stab_vor", "Stab_sprung"]), "zweihand_schwert.json hiebe != [Stab_vor, Stab_sprung]")
+func _stueck() -> Dictionary:
+	return {"uid": 9801, "base": waffe, "rarity": "COMMON", "ilvl": 3, "guete": 0, "rolls": [], "unique": null}
 
-	for wid: String in ["greatsword", "greatsword_nameless"]:
-		var ke: Dictionary = Katalog.eintrag(wid)
-		pruefe(not ke.is_empty(), "Katalog.eintrag fehlt: " + wid)
-		pruefe(String(ke.get("netz", "")) == "eigenbau_waffe.py greatsword", "%s netz != eigenbau_waffe.py greatsword (%s)" % [wid, ke.get("netz", "")])
 
+## was nicht je Waffe gilt
+func _pruefe_einmal() -> void:
+	var da: Array = ZweiStuetzhand.lade_regeln().keys()
+	for w: String in WAFFEN:
+		pruefe(w in da, w + " fehlt unter den Zweihandwaffen (Katalog grip_l_lokal)")
+	for w: String in da:
+		pruefe(WAFFEN.has(w), w + ": neue Zweihandwaffe ohne Zeile in WAFFEN")
 	var truhe_id := Geschichte.truhen_waffe({"Zweihänder": 3, "Einhänder": 1})
 	pruefe(truhe_id == "greatsword_nameless", "Geschichte.truhen_waffe(Zweihaender) -> " + truhe_id)
 	var nameless := Beute.einzel("greatsword_nameless", 9802, 3)
 	pruefe(String(nameless.get("base", "")) == "greatsword", "Die Namenlose base != greatsword")
 	pruefe(String(nameless.get("unique", "")) == "greatsword_nameless", "Die Namenlose unique != greatsword_nameless")
+	var ke_grak: Dictionary = Katalog.eintrag("greataxe_grak")
+	pruefe(String(ke_grak.get("netz", "")) == "waffen.py greataxe-grak", "greataxe_grak netz veraendert: %s" % ke_grak.get("netz", ""))
 
-	var form := Arena.form_von("held:FIGHTER:greatsword")
-	pruefe(not form.is_empty(), "Arena.form_von(held:FIGHTER:greatsword) fehlt")
+
+func _pruefe_teil_a() -> void:
+	var cfg: Dictionary = ZweiStuetzhand.lade_regeln().get(waffe, {})
+	pruefe(not cfg.is_empty(), waffe + ": Haltung fehlt (Katalog grip_l_lokal, werte.json zweihand_haltung)")
+	for k: String in ["ruhe", "gehen_vor", "rennen_vor", "hiebe", "grip_l_lokal", "pol_vorn", "pol_links", "pol_oben", "max_arm_anteil", "schluesselbein_max_grad", "einziehen_reserve_m", "ik_schritte"]:
+		pruefe(cfg.has(k), waffe + ": Schluessel fehlt: " + k)
+	pruefe(String(cfg.get("ruhe", "")) == "P2_IdleBlock", waffe + ": ruhe != P2_IdleBlock")
+	pruefe(String(cfg.get("gehen_vor", "")) == "Gehen_axt", waffe + ": gehen_vor != Gehen_axt")
+	pruefe(String(cfg.get("rennen_vor", "")) == "Rennen_axt", waffe + ": rennen_vor != Rennen_axt")
+	var gl: Array = cfg.get("grip_l_lokal", [0.0, 0.0, 0.0])
+	pruefe(Vector3(gl[0], gl[1], gl[2]).is_equal_approx(soll["griff"]), "%s: grip_l_lokal im Katalog %s statt %s" % [waffe, gl, soll["griff"]])
+	pruefe(str(cfg.get("hiebe", [])) == str(["Stab_vor", "Stab_sprung"]), waffe + ": hiebe != [Stab_vor, Stab_sprung]")
+
+	for wid: String in [waffe] + ([soll["einzel"]] if soll["einzel"] != "" else []):
+		var ke: Dictionary = Katalog.eintrag(wid)
+		pruefe(not ke.is_empty(), "Katalog.eintrag fehlt: " + wid)
+		pruefe(String(ke.get("netz", "")) == "eigenbau_waffe.py " + waffe, "%s netz != eigenbau_waffe.py %s (%s)" % [wid, waffe, ke.get("netz", "")])
+
+	var form := Arena.form_von("held:FIGHTER:" + waffe)
+	pruefe(not form.is_empty(), "Arena.form_von(held:FIGHTER:%s) fehlt" % waffe)
 	pruefe(String(form.get("haltung", "")) == "P2_IdleBlock", "form.haltung != P2_IdleBlock")
 	var ang: Dictionary = form.get("angriffe", {})
 	pruefe(ang.has("Stab_vor") and ang.has("Stab_sprung"), "form.angriffe fehlt Stab_vor/Stab_sprung")
 	pruefe(ang.get("Stab_vor", {}).has("tief") and ang.get("Stab_sprung", {}).has("tief"), "Stab_vor/Stab_sprung ohne tief")
-	pruefe(Arena.reichweite_von("held:FIGHTER:greatsword") > 1.5, "Arena.reichweite_von(held:FIGHTER:greatsword) <= 1.5")
+	pruefe(Arena.reichweite_von("held:FIGHTER:" + waffe) > float(soll["reichweite"]), "Arena.reichweite_von(held:FIGHTER:%s) <= %.1f" % [waffe, soll["reichweite"]])
 
 	var tab := Tabellen.lade()
 	var skills := {}
@@ -93,11 +112,11 @@ func _pruefe_teil_a() -> void:
 	var hw := BrsHeld.fuer_spiel("Probe", "Mensch", "Wachsoldat")
 	hw.stufe = 3
 	hw.voll()
-	hw.ausruestung["MAIN_HAND"] = nameless
+	hw.ausruestung["MAIN_HAND"] = _einzelstueck()
 	hw.ausruestung.erase("OFF_HAND")
 	var blatt := Aufruf.blatt(hw, null)
 	var hf := Mars.hero_fighter("hero", "PARTY", Vector2i(Mars.FRONT, 0), blatt, 120, null, skills)
-	pruefe(Arena.modell(hf) == "held:FIGHTER:greatsword", "Arena.modell(Die Namenlose) != held:FIGHTER:greatsword")
+	pruefe(Arena.modell(hf) == "held:FIGHTER:" + waffe, "Arena.modell(%s) != held:FIGHTER:%s" % [hw.ausruestung["MAIN_HAND"], waffe])
 
 	var rats := Aufruf.gegner("RATTE", monsters, Wuerfel.new(7))
 	var mars := Mars.new([hf], rats, tab, Wuerfel.new(7), Wuerfel.new(11))
@@ -158,12 +177,13 @@ func _miss_pose(hero: Node, sk: Skeleton3D, w_node: Node3D, label: String, anim_
 		var T_r := Tragen.faust_waffe(sk, "r", "einhand")
 		var T_l := Tragen.faust_waffe(sk, "l", "einhand")
 		var w_sk: Transform3D = sk.get_bone_global_pose(sk.find_bone("hand_r")) * w_node.transform
-		var gl_sk: Vector3 = T_r * GRIP_L
+		var gl_sk: Vector3 = T_r * (soll["griff"] as Vector3)
 		cap["hr"] = T_r.origin.distance_to(w_sk.origin)
 		cap["hl"] = T_l.origin.distance_to(gl_sk)
 		var g0: Vector3 = hero.global_transform * sk.transform * w_sk.origin
-		var tip: Vector3 = hero.global_transform * sk.transform * (w_sk * SPITZE_LOKAL)
-		cap["tip_y"] = tip.y - hero.global_position.y
+		var tip: Vector3 = hero.global_transform * sk.transform * (w_sk * (soll["spitze"] as Vector3))
+		var unten: Vector3 = hero.global_transform * sk.transform * (w_sk * (soll["unten"] as Vector3))
+		cap["tip_y"] = minf(tip.y, unten.y) - hero.global_position.y
 		var min_k := INF
 		if check_clip:
 			for c in hero.kapseln():
@@ -194,23 +214,23 @@ func _miss_pose(hero: Node, sk: Skeleton3D, w_node: Node3D, label: String, anim_
 		return
 	pruefe(float(cap["hr"]) <= 0.005, "%s %s: rechte Hand hr=%.4f m > 0.005" % [label, anim_nm, float(cap["hr"])])
 	pruefe(float(cap["hl"]) <= 0.030, "%s %s: linke Hand hl=%.4f m > 0.030" % [label, anim_nm, float(cap["hl"])])
-	pruefe(float(cap["tip_y"]) >= -0.04, "%s %s: Spitze unter Boden (tip_y=%.3f m)" % [label, anim_nm, float(cap["tip_y"])])
+	pruefe(float(cap["tip_y"]) >= -0.04, "%s %s: Waffe unter Boden (tip_y=%.3f m)" % [label, anim_nm, float(cap["tip_y"])])
 	if check_clip:
-		pruefe(float(cap["clip_d"]) >= -0.005, "%s %s: Klingen-Clipping am Koerper (dist=%.4f m)" % [label, anim_nm, float(cap["clip_d"])])
+		pruefe(float(cap["clip_d"]) >= -0.005, "%s %s: Waffe steckt am Koerper (dist=%.4f m)" % [label, anim_nm, float(cap["clip_d"])])
 
 
 func _pruefe_teil_b() -> void:
-	pruefe(FileAccess.file_exists("res://kampf/daten/greatsword.bin"), "kampf/daten/greatsword.bin fehlt")
-	pruefe(FileAccess.file_exists("res://daten/waffen/greatsword.bin"), "daten/waffen/greatsword.bin fehlt")
+	pruefe(FileAccess.file_exists("res://kampf/daten/%s.bin" % waffe), "kampf/daten/%s.bin fehlt" % waffe)
+	pruefe(FileAccess.file_exists("res://daten/waffen/%s.bin" % waffe), "daten/waffen/%s.bin fehlt" % waffe)
 
 	for i in VOELKER.size():
 		var volk: String = VOELKER[i][0]
 		var geschl: String = VOELKER[i][1]
-		var label := "%s_%s" % [volk, geschl]
+		var label := "%s %s_%s" % [waffe, volk, geschl]
 		var h := BrsHeld.fuer_spiel("Probe", volk, "Wachsoldat")
 		h.stufe = 3
 		h.ablegen("OFF_HAND")
-		h.anlegen(Beute.einzel("greatsword_nameless", 9802, 3) if i % 2 == 0 else _gs_stueck())
+		h.anlegen(_einzelstueck() if i % 2 == 0 else _stueck())
 		h.voll()
 		var a := Aufruf.new()
 		root.add_child(a)
@@ -246,11 +266,15 @@ func _pruefe_teil_b() -> void:
 		var w_node := zs.get("waffe") as Node3D
 		pruefe(w_node != null, label + ": ZweiStuetzhand.waffe == null")
 		if w_node != null:
+			var gl_n := w_node.find_child("Grip_L", true, false) as Node3D     # der Punkt im Modell gilt vor dem Katalog: beide müssen gleich sein
+			pruefe(gl_n == null or gl_n.position.is_equal_approx(soll["griff"]), "%s: Grip_L im Modell %s statt %s" % [label, gl_n.position if gl_n != null else Vector3.ZERO, soll["griff"]])
+			if gl_n != null and i == 0:
+				print("ZWEIHAND_K1 %s: Grip_L im Modell %s" % [waffe, gl_n.position])
 			await _miss_pose(hero, sk, w_node, label, "P2_IdleBlock", 0.0)
 			await _miss_pose(hero, sk, w_node, label, "Gehen_axt", 0.35)
 			await _miss_pose(hero, sk, w_node, label, "Rennen_axt", 0.25)
-			await _miss_pose(hero, sk, w_node, label, "Stab_vor", 1.00)
-			await _miss_pose(hero, sk, w_node, label, "Stab_sprung", 1.60)
+			await _miss_pose(hero, sk, w_node, label, "Stab_vor", soll["hiebe"][0])
+			await _miss_pose(hero, sk, w_node, label, "Stab_sprung", soll["hiebe"][1])
 			await _miss_pose(hero, sk, w_node, label, "P2_ParryFront", 0.25)
 			hero._schild_halten(true, true, hero.WAFFEN_ARME, hero._zwei_ruhe())
 			await _miss_pose(hero, sk, w_node, label, "Treffer", 0.20)
@@ -283,15 +307,19 @@ func _pruefe_teil_b() -> void:
 
 func _lauf() -> void:
 	Spr_init()
-	await _pruefe_teil_a()
+	_pruefe_einmal()
 	var hat_modelle := FileAccess.file_exists("res://daten/held.bin") and FileAccess.file_exists("res://daten/kampf-bewegungen.bin")
-	if hat_modelle and OS.get_environment("KERNTEST") != "1":
-		await _pruefe_teil_b()
-	elif OS.get_environment("KERNTEST") == "1":
-		print("GROSSSCHWERT_K1_037 Teil B uebersprungen (KERNTEST=1)")
-	else:
+	if OS.get_environment("KERNTEST") == "1":
+		print("ZWEIHAND_K1 Teil B uebersprungen (KERNTEST=1)")
+	elif not hat_modelle:
 		pruefe(false, "Kaufmodelle fehlen (held.bin / kampf-bewegungen.bin)")
-	print("GROSSSCHWERT_K1_037 %d Fehler" % falsch)
+	for w: String in WAFFEN:
+		waffe = w
+		soll = WAFFEN[w]
+		await _pruefe_teil_a()
+		if hat_modelle and OS.get_environment("KERNTEST") != "1":
+			await _pruefe_teil_b()
+	print("ZWEIHAND_K1 %d Fehler" % falsch)
 	quit(1 if falsch > 0 else 0)
 
 

@@ -412,6 +412,5 @@ wolf_sprung_k1_093
 fackel_hand_k1_122
 stich_schild_k1_014
 zauberziel
-grossschwert_k1_037
-grossaxt_k1_038
+zweihand_k1
 guete_schlecht_k1_046

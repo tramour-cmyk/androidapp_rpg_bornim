@@ -67179,6 +67179,23 @@
   },
   "_HALFLING": "Chef 10.12., 07:33 (der Halbling sollte theoretisch dann auch nicht so schnell sein wie ein Mensch): Film heute gegen gemach, Chef Daumen hoch auf Telegram 10.12., 07:52 (Nachricht 5507)"
  },
+ "zweihand_haltung": {
+  "_quelle": "K1-037, K1-038 (Chef 31.12., 13:29 „Die Waffen gehören im Gegenstandskatalog mit allen Werten“): so führt der Held jede Waffe, die im Gegenstandskatalog grip_l_lokal hat (kampf/zwei_stuetzhand.gd). ruhe, gehen_vor, rennen_vor, hiebe: Bewegungen; pol_*: Richtung des linken Ellbogens (vorn, links, oben); max_arm_anteil: so weit streckt sich der Arm höchstens; schluesselbein_max_grad, einziehen_reserve_m: Hilfe bei kurzen Armen; ik_schritte: Durchgänge der Stützhand",
+  "ruhe": "P2_IdleBlock",
+  "gehen_vor": "Gehen_axt",
+  "rennen_vor": "Rennen_axt",
+  "hiebe": [
+   "Stab_vor",
+   "Stab_sprung"
+  ],
+  "pol_vorn": -0.55,
+  "pol_links": 0.6,
+  "pol_oben": -0.55,
+  "max_arm_anteil": 0.9,
+  "schluesselbein_max_grad": 18.0,
+  "einziehen_reserve_m": 0.04,
+  "ik_schritte": 6
+ },
  "sammeln_haltung": {
   "_quelle": "Mainz 23.12. (Bello 21:50; Chef: beim Sammeln ist die Hand nicht am Ding; Messung tests/sammeln_hand_568.gd, Gemini korrektur/): je Volk und Bewegung (daten/sammeln.json) Schritte fuer heldfigur.gd beuge_daempfen (art kippen: fuss_kippen, knochen Fuss -> Spitze, der Fuss kippt im Knoechel, bis die Spitze nicht tiefer als min_m gegenueber dem ersten Bild liegt): die Drehung der Knochen weicht nur k-mal so weit vom ersten Bild ab, k so gross wie moeglich, bis messen (hand: tiefste Fingerspitze rechts ueber dem Boden; fuss: Fussspitzen gegenueber dem ersten Bild) nirgends unter min_m liegt. proben_je_s, teilungen: Messung und Suche von k. pruefung: Grenzen des Tests fuer alle zehn Koerper (Fuss: der Halbling tritt mit der Kaufbewegung 4,9 cm hinein, so bleibt er; hand_am_kraut_m: Greifmitte waagrecht vom Kraut im Moment hand_s, das Kraut ist 38 cm breit)",
   "proben_je_s": 30,

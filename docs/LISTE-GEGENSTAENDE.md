@@ -272,6 +272,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `wirkung` | nein | Kurzzeile der Wirkung im Laden {de, en}, {0} = Zahl aus den Regeln (161 Schritt 1, früher ladenschirm.gd KURZ) |
 | `tragart` | nein | wie die Waffe unterwegs getragen wird: stab, schulter, bogen (161 Schritt 1, früher tragen.gd ARTEN) |
 | `platz` | nein | eine aus PLAETZE oder null (nicht anlegbar) |
+| `grip_l_lokal` | nein | nur Waffen, die der Held beidhändig führt: Griffpunkt der linken Hand [x, y, z] in m ab der rechten Faust, y zur Spitze (K1-037, K1-038); Haltung, Gang und Hiebe für alle gemeinsam in werte.json zweihand_haltung |
 | `stufe` | nein | Heldenstufe ab der erhaeltlich (BRS); null = offen |
 | `preis` | nein | Grundpreis in Gold (BRS, vor Ruf); 0 = unverkaeuflich; null = offen |
 | `netz` | nein | Modellnetz (455), z. B. Datei im Kaufrepo |

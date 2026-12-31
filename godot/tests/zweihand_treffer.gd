@@ -7,7 +7,7 @@ extends SceneTree
 #      klinge_ab) und der sichtbaren Haut des Ziels, nicht an den Kapseln, mit denen das Bild den Halt sucht
 #   2. Treffpunkt der Ebene: die Stelle, an der die Klinge im Bild am Körper ist, liegt höchstens PUNKT_M neben der Stelle, an der die
 #      Ebene sie dort hat (werte.json form_je_art „spitze“ am Ende des Vorstoßes)
-# Teil A (läuft immer, auch mit KERNTEST=1 ohne Kaufmodelle): je Zweihandwaffe (daten/zweihand_*.json) steht der gemessene Halbmesser
+# Teil A (läuft immer, auch mit KERNTEST=1 ohne Kaufmodelle): je Zweihandwaffe (Gegenstandskatalog grip_l_lokal) steht der gemessene Halbmesser
 # der Klinge in regeln/klinge.json wie beim Langschwert; ohne ihn zählt die ganze Breite samt Parierstange als Klinge
 # Stand 31.12. (Form und Schwung ab dem ersten Höchstmaß gemessen): noch rot und darum nicht in godot.yml und logik.txt (152 Fehler bei
 # 295 Treffern). Offen: die Kapseln des Skeletts ragen am Rumpf 0,09 bis 0,14 m vor seine Knochen; mass_2188.gd misst nur Mensch m
@@ -58,7 +58,7 @@ func _env(n: String, d: String) -> PackedStringArray:
 func _lauf() -> void:
 	var waffen: Array = ZweiStuetzhand.lade_regeln().keys()
 	waffen.sort()
-	pruefe("greatsword" in waffen and "greataxe" in waffen, "greatsword oder greataxe fehlt in daten/zweihand_*.json")
+	pruefe("greatsword" in waffen and "greataxe" in waffen, "greatsword oder greataxe fehlt unter den Zweihandwaffen (Gegenstandskatalog grip_l_lokal)")
 	var hm: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string("res://regeln/klinge.json")) as Dictionary).get("halbmesser_m", {})
 	for w: String in waffen:
 		pruefe(hm.has(w) and float(hm.get(w, 0.0)) <= DICK_M, "%s: regeln/klinge.json halbmesser_m fehlt oder über %.2f m (%s)" % [w, DICK_M, hm.get(w, "–")])

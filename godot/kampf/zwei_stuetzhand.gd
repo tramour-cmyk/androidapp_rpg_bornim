@@ -4,9 +4,6 @@
 # bei kurzen Armen (Zwerg) vor dem endgueltigen Befestigen der Waffe in der rechten Faust wirkt.
 extends SkeletonModifier3D
 
-const REGEL_PFAD := "res://daten/zweihand_schwert.json"
-const REGEL_PFAD_AXT := "res://daten/zweihand_grossaxt.json"
-const REGEL_PFADE := [REGEL_PFAD, REGEL_PFAD_AXT]
 const AUS_BEW := ["Tod", "Pro_Death", "Sturz_", "Auf_", "Liegen_"]
 
 var waffe: Node3D = null
@@ -18,20 +15,18 @@ var _grip_l_cache := Vector3(0.0, -0.14, 0.0)
 var _grip_l_gelesen := false
 
 
-static func lade_regel(pfad := REGEL_PFAD) -> Dictionary:
-	if FileAccess.file_exists(pfad):
-		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(pfad))
-		if j is Dictionary:
-			return j
-	return {}
+## was fuer alle Zweihandwaffen gilt (werte.json zweihand_haltung)
+static func lade_regel() -> Dictionary:
+	return BrsHeld.lade().get("zweihand_haltung", {})
 
 
+## je Waffe, die der Gegenstandskatalog beidhaendig fuehren laesst (grip_l_lokal): Kennung -> gemeinsame Werte mit ihrem Griffpunkt
 static func lade_regeln() -> Dictionary:
 	var aus := {}
-	for p: String in REGEL_PFADE:
-		var cfg := lade_regel(p)
-		for w: Variant in (cfg.get("waffen", []) as Array):
-			aus[String(w)] = cfg
+	for w: String in Katalog.lade():
+		var gl: Variant = Katalog.eintrag(w).get("grip_l_lokal")
+		if gl is Array:
+			aus[w] = lade_regel().merged({"grip_l_lokal": gl})
 	return aus
 
 
