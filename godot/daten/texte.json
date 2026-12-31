@@ -140,7 +140,7 @@
       "de": "Rowena: „Genug für heute, {name}. Geh schlafen, die Treppe ist links.“",
       "en": "Rowena: “Enough for today, {name}. Go to bed, the stairs are on the left.”"
     },
-    "meatSell": {"de":"Fleisch verkaufen · +{0} G","en":"Sell meat · +{0} gold"},
+    "meatSell": {"de":"Fleisch verkaufen · +{0} Gold","en":"Sell meat · +{0} gold"},
     "meatThanks": {
       "de": "Rowena: „Ehrlicher Preis für ehrliche Ware. Komm wieder, wenn du mehr erlegst.“",
       "en": "Rowena: “An honest price for honest goods. Come back when you've hunted more.”"
