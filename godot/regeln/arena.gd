@@ -199,9 +199,36 @@ static func form_figur(f: Mars.Fighter) -> Dictionary:
 	return form_schwung(kit_key(f), form_von(modell(f)))
 
 
+const STICH_SCHILD_DATEI := "res://daten/stich_schild.json"
+static var _stich_schild: Dictionary = {}
+static var _stich_schild_geladen := false
+
+
+## K1-014: datengetriebene Vorgaben fuer Stich mit Schwert und Rapier auch mit Schild
+static func stich_schild_daten() -> Dictionary:
+	if not _stich_schild_geladen and FileAccess.file_exists(STICH_SCHILD_DATEI):
+		_stich_schild_geladen = true
+		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(STICH_SCHILD_DATEI))
+		if j is Dictionary:
+			_stich_schild = j
+	return _stich_schild
+
+
+## K1-014: die mit Schild erlaubten Stich-Bewegungen fuer [key] (leer fuer alle uebrigen Waffen)
+static func stich_schild_erlaubt(key: String) -> Array:
+	var sd := stich_schild_daten()
+	if sd.is_empty():
+		return []
+	var lk := key.to_lower()
+	var teil := lk.get_slice(":", lk.get_slice_count(":") - 1) if lk.contains(":") else lk
+	if teil in (sd.get("waffen_stich", []) as Array) or teil in (sd.get("waffen_nur_stich", []) as Array):
+		return sd.get("stiche", []) as Array
+	return []
+
+
 ## Chef 20.12. („Ja, fang an“): die Form [form] (Modell [key]) für einen Helden oder Gefährten mit oder ohne Schild. Ohne Schild führt er
-## die gekauften Einhand-Hiebe P1_ statt des selbst gebauten „Hieb“ und der Schwerthiebe des Schildsatzes SS_, mit Schild nie P1_ (und
-## ohne „Hieb“, sobald SS_ da ist: sonst schlägt der alte Handhieb den Torso/Umhang bis 7,5 cm in den Schild).
+## die gekauften Einhand-Hiebe P1_ statt des selbst gebauten „Hieb“ und der Schwerthiebe des Schildsatzes SS_, mit Schild neben SS_
+## für Schwert und Rapier auch die datengetriebenen Stiche aus daten/stich_schild.json (K1-014; nie „Hieb“, sobald SS_ da ist).
 ## Formen ohne P1_ (Stab, Bogen) bleiben, wie sie sind. Gemerkt je Modell: ebene.gd _form_merk erkennt die Form am selben Objekt
 static var _form_hand := {}
 static func form_hand(key: String, form: Dictionary, schild: bool) -> Dictionary:
@@ -212,9 +239,10 @@ static func form_hand(key: String, form: Dictionary, schild: bool) -> Dictionary
 	if not _form_hand.has(k):
 		var neu := form.duplicate()
 		var hat_ss: bool = an.keys().any(func(n: String) -> bool: return n.begins_with("SS_"))
+		var st_erlaubt: Array = stich_schild_erlaubt(key) if schild else []
 		neu["angriffe"] = {}
 		for n: String in an:
-			if (not n.begins_with("P1_") and (n != "Hieb" or not hat_ss)) if schild else (n != "Hieb" and not n.begins_with("SS_")):
+			if ((not n.begins_with("P1_") or n in st_erlaubt) and (n != "Hieb" or not hat_ss)) if schild else (n != "Hieb" and not n.begins_with("SS_")):
 				neu["angriffe"][n] = an[n]
 		_form_hand[k] = neu
 	return _form_hand[k]

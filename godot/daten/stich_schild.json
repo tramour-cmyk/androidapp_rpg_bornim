@@ -1,0 +1,14 @@
+{
+ "_quelle": "K1-014: Stich mit Schwert (Langschwert, Kurzschwert) und Rapier auch mit Schild. Steuert Waffenwahl, Stich-Bewegungen, gehaltene Schildarm-Pose (SS_IdleCombat@0.0 + weiches Auswaertsoeffnen um abspreiz_grad gegen Clipping bei allen 5 Voelkern) und Uebergangsblenden datengetrieben ohne magische Zahlen im Code.",
+ "waffen_stich": ["longsword"],
+ "waffen_nur_stich": ["rapier", "shortsword"],
+ "stiche": ["P1_AttackB", "P1_AttackB_tief"],
+ "schild_arm": ["clavicle_l", "upperarm_l", "lowerarm_l", "hand_l"],
+ "waffe_arm": ["clavicle_r", "upperarm_r", "lowerarm_r", "hand_r"],
+ "ruhe": "SS_IdleCombat",
+ "abspreiz_grad": 26.0,
+ "abspreiz_achse": [0.0, 0.9, 0.44],
+ "ein_blende_s": 0.08,
+ "aus_blende_s": 0.2,
+ "mindest_blende_s": 0.05
+}

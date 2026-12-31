@@ -115,3 +115,5 @@ addons/pfeil_avr/
 !daten/koecher.json
 # K1-123: Aufklappbare Truhendeckel (Winkel, Dauer, Einzelwinkel je Truhe), Zahlen
 !daten/truhendeckel.json
+# K1-014: Stich mit Schwert und Rapier auch mit Schild, Zahlen
+!daten/stich_schild.json

@@ -1525,7 +1525,49 @@ func _play(name: String, blend := 0.15, ab := 0.0) -> void:
 		# schild_halt die Arme direkt aus SS_IdleCombat@0.0 in die reine Zielpose führt (kein ~20-cm-Sprung, kein falsches Blut auf Bild 0).
 		var aus_dreh := (_schild_dreht or (schild_halt != null and schild_halt.ziel_an != null)) and not name.begins_with("Drehen") and not name.begins_with("SS_GetHit") and name != "Treffer"
 		var spd: float = float(tempo.get(name, 1.0))
-		if aus_dreh:
+		var stich_mit_schild := _ist_schild_stich_anim(name)
+		if stich_mit_schild:
+			var sd := _stich_schild_daten()
+			var s_arm: Array = sd.get("schild_arm", SCHILD_ARM)
+			var w_arm: Array = sd.get("waffe_arm", [])
+			var ruhe_nm := String(sd.get("ruhe", "SS_IdleCombat"))
+			var ein_b := float(sd.get("ein_blende_s", 0.12))
+			var aus_b := float(sd.get("aus_blende_s", DREH_AUS_BLENDE_S))
+			var asp := float(sd.get("abspreiz_grad", 0.0))
+			var ax_arr: Array = sd.get("abspreiz_achse", [0.0, 1.0, 0.0])
+			var ax := Vector3(float(ax_arr[0]), float(ax_arr[1]), float(ax_arr[2])).normalized() if ax_arr.size() >= 3 else Vector3.UP
+			_stich_schild_haelt = true
+			if aus_dreh and schild_halt != null and schild_halt.active:
+				_schild_dreht = false
+				blend = maxf(blend, aus_b)
+				var sk_h := _find(model, "Skeleton3D") as Skeleton3D if model else null
+				var kombi: Array = s_arm + w_arm
+				_schild_halten(true, true, kombi, ruhe_nm)
+				if sk_h != null:
+					for sn: String in s_arm:
+						var sbi := sk_h.find_bone(sn)
+						if sbi >= 0:
+							schild_halt.fest[sbi] = true
+				schild_halt.stich_rad = deg_to_rad(asp)
+				schild_halt.stich_achse = ax
+				_schild_ausblenden(name, blend * maxf(absf(spd), 0.01), ab)
+			else:
+				_schild_dreht = false
+				_schild_halten(true, true, s_arm, ruhe_nm)
+				if schild_halt != null:
+					schild_halt.stich_rad = deg_to_rad(asp)
+					schild_halt.stich_achse = ax
+		elif _stich_schild_haelt:
+			_stich_schild_haelt = false
+			if not name.begins_with("Drehen") and not name.begins_with("SS_GetHit") and name != "Treffer":
+				var min_b := float(_stich_schild_daten().get("mindest_blende_s", 0.05))
+				var sr_alt := schild_halt.stich_rad if schild_halt != null else 0.0
+				var sa_alt := schild_halt.stich_achse if schild_halt != null else Vector3.UP
+				_schild_ausblenden(name, maxf(blend, min_b) * maxf(absf(spd), 0.01), ab)
+				if schild_halt != null:
+					schild_halt.stich_rad = sr_alt
+					schild_halt.stich_achse = sa_alt
+		elif aus_dreh:
 			_schild_dreht = false
 			if schild_halt != null and schild_halt.active:
 				blend = maxf(blend, DREH_AUS_BLENDE_S)
@@ -1533,6 +1575,8 @@ func _play(name: String, blend := 0.15, ab := 0.0) -> void:
 			else:
 				_schild_halten(false)
 		anim.play(name, blend, spd)
+		if stich_mit_schild and not aus_dreh:
+			_arme_einblenden(float(_stich_schild_daten().get("ein_blende_s", 0.12)))
 		if ab > 0.0:
 			anim.seek(ab, true)
 
@@ -1722,6 +1766,39 @@ var stich_nr := 0
 func _ist_stichwaffe() -> bool:
 	var w: Variant = _in_hand()
 	return w != null and String(w.get("type")) == "PIERCING" and String(w.get("id")) != "dagger"
+
+
+static func _stich_schild_daten() -> Dictionary:
+	return Arena.stich_schild_daten()
+
+
+func _schild_stiche() -> Array:
+	return _stich_schild_daten().get("stiche", []) as Array
+
+
+func _hand_waffe_id() -> String:
+	var w: Variant = _in_hand()
+	return "" if w == null or w.get("id") == null else String(w.get("id"))
+
+
+func _ist_schild_nur_stich_waffe() -> bool:
+	var wid := _hand_waffe_id()
+	return wid != "" and wid in (_stich_schild_daten().get("waffen_nur_stich", []) as Array)
+
+
+func _ist_schild_stich_waffe() -> bool:
+	var wid := _hand_waffe_id()
+	if wid == "":
+		return false
+	var sd := _stich_schild_daten()
+	return wid in (sd.get("waffen_stich", []) as Array) or wid in (sd.get("waffen_nur_stich", []) as Array)
+
+
+func _ist_schild_stich_anim(nm: String) -> bool:
+	return _ss() and _ist_schild_stich_waffe() and nm in _schild_stiche()
+
+
+var _stich_schild_haelt := false
 
 ## Kampfstehen ohne Schild (Chef 20.12.): eine Klinge, die andere Hand leer; in Kampfstehen hielte der linke Arm einen unsichtbaren Schild
 ## Prüft die geführte Waffe direkt (_in_hand statt _waffe_id), damit Einhand-/Stichwahl auch ohne Kaufmodell-.bin (z. B. Kerntest/Linux) greift
@@ -2363,11 +2440,20 @@ func _partei_blick(dt: float) -> void:
 		elif bogen:
 			_schild_halten(true, true, BOGEN_ARME, BOGEN_RUHE)
 			_arme_einblenden(float(SchussHeld.lade().get("arme_ein_s", 0.0)))
-		elif dreht or not (String(anim.current_animation).begins_with("SS_GetHit") or anim.current_animation == "Treffer"):     # das Zucken hält den Arm selbst
+		elif dreht or (not _stich_schild_haelt and not (String(anim.current_animation).begins_with("SS_GetHit") or anim.current_animation == "Treffer")):     # das Zucken/Stich hält den Arm selbst
 			_schild_halten(dreht, true, WAFFEN_ARME)
 	elif not dreht and schild_halt != null and schild_halt.ziel_an != null:
 		if String(anim.current_animation) != schild_halt.ziel_name or float(anim.current_animation_position) >= schild_halt.aus_ab + schild_halt.aus_dauer:
-			_schild_halten(false)
+			if _stich_schild_haelt:
+				var sd := _stich_schild_daten()
+				var asp := float(sd.get("abspreiz_grad", 0.0))
+				var ax_arr: Array = sd.get("abspreiz_achse", [0.0, 1.0, 0.0])
+				_schild_halten(true, true, sd.get("schild_arm", SCHILD_ARM) as Array, String(sd.get("ruhe", "SS_IdleCombat")))
+				if schild_halt != null:
+					schild_halt.stich_rad = deg_to_rad(asp)
+					schild_halt.stich_achse = Vector3(float(ax_arr[0]), float(ax_arr[1]), float(ax_arr[2])).normalized() if ax_arr.size() >= 3 else Vector3.UP
+			else:
+				_schild_halten(false)
 	_yaw_vor = rotation.y
 	_yaw_bild = Engine.get_process_frames()
 	if anim and anim.speed_scale != 1.0 and String(anim.current_animation) in PARTEI_GRUND:
@@ -5191,9 +5277,15 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	var tief_wahl: Array = []     # Rudolf: [Weite, Aufschlag, Versatz] der tiefen Klinge (ebene.gd vorstoss „tief“)
 	if fighter.monster == null:
 		if _ss():
-			var hiebe: Array = ["SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3"].filter(func(x: Variant) -> bool: return anim.has_animation(x))
-			if not hiebe.is_empty():
-				nm = hiebe[randi() % hiebe.size()]
+			var ss_hiebe: Array = ["SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3"].filter(func(x: Variant) -> bool: return anim.has_animation(x))
+			var st_hiebe: Array = (_schild_stiche().filter(func(x: Variant) -> bool: return anim.has_animation(String(x)))) if _ist_schild_stich_waffe() else []
+			if _ist_schild_nur_stich_waffe() and not st_hiebe.is_empty():
+				nm = String(st_hiebe[stich_nr % st_hiebe.size()])
+				stich_nr += 1
+			else:
+				var hiebe: Array = ss_hiebe + st_hiebe
+				if not hiebe.is_empty():
+					nm = hiebe[randi() % hiebe.size()]
 		elif _einhand_ohne_schild():     # Chef 20.12. („Ja, fang an“): die gekauften Einhand-Hiebe; Testbuild 333.5: Stichwaffen (PIERCING / Rapier) stechen im Wechsel
 			var ist_st := _ist_stichwaffe()
 			var quelle: Array = EINHAND_STICHE if ist_st else EINHAND_HIEBE
@@ -5229,10 +5321,12 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 		elif reicht.is_empty() and not frei.is_empty():
 			reicht = frei
 		if not reicht.is_empty() and not nm in reicht:
-			var eigene: Array = reicht.filter(func(x: Variant) -> bool: return String(x).begins_with("SS_") == _ss())
-			var ist_st_r := _einhand_ohne_schild() and _ist_stichwaffe()
+			var st_list: Array = _schild_stiche() if (_ss() and _ist_schild_stich_waffe()) else []
+			var eigene: Array = reicht.filter(func(x: Variant) -> bool: return (String(x).begins_with("SS_") or String(x) in st_list) if _ss() else not String(x).begins_with("SS_"))
+			var ist_st_r := (_einhand_ohne_schild() and _ist_stichwaffe()) or (_ss() and _ist_schild_nur_stich_waffe())
 			if ist_st_r:
-				var st_eig: Array = eigene.filter(func(x: Variant) -> bool: return String(x) in EINHAND_STICHE)
+				var st_quell: Array = EINHAND_STICHE if _einhand_ohne_schild() else st_list
+				var st_eig: Array = eigene.filter(func(x: Variant) -> bool: return String(x) in st_quell)
 				if not st_eig.is_empty():
 					eigene = st_eig
 			var aus: Array = eigene if not eigene.is_empty() else reicht
@@ -6076,6 +6170,10 @@ class ArmHold extends SkeletonModifier3D:
 	var ziel_name := ""
 	var ziel_an: Animation = null
 	var ziel_spuren := {}     # bi -> [rot_track_idx, pos_track_idx]
+	var fest := {}     # bi -> true: bleibt auch beim Ausblenden fest in poses[bi] (K1-014 Schildarm im Stich)
+	var stich_rad := 0.0     # K1-014: linkes Schulter-Abspreizen (rad) waehrend Schild-Stich
+	var stich_achse := Vector3.UP
+	var stich_oberarm := -2
 	var aus_dauer := 0.0
 	var aus_ab := 0.0     # Stelle der Zielbewegung, an der sie beginnt (s)
 	# K1-021: die Arme gehen aus [von] (Pose beim Beginn des Haltens) über [ein_dauer] s der Bewegung [ein_name] in die gehaltene Pose
@@ -6097,6 +6195,8 @@ class ArmHold extends SkeletonModifier3D:
 		ziel_name = ""
 		ziel_an = null
 		ziel_spuren.clear()
+		fest.clear()
+		stich_rad = 0.0
 		aus_dauer = 0.0
 		aus_ab = 0.0
 		ein_dauer = 0.0
@@ -6104,30 +6204,41 @@ class ArmHold extends SkeletonModifier3D:
 		var sk := get_skeleton()
 		if sk == null:
 			return
+		if stich_oberarm == -2:
+			stich_oberarm = sk.find_bone("upperarm_l")
+		var stich_w := 0.0
 		if ziel_an == null or aus_dauer <= 0.0 or anim == null or String(anim.current_animation) != ziel_name:
 			var g := ein_g()
+			stich_w = g
 			for bi in poses:
 				sk.set_bone_pose(bi, gehalten(bi, g))
-			return
-		var t: float = float(anim.current_animation_position)
-		var u: float = clampf((t - aus_ab) / aus_dauer, 0.0, 1.0)
-		if u >= 1.0:
-			return
-		for bi: int in poses:
-			var p0: Transform3D = poses[bi]
-			var sp: Array = ziel_spuren.get(bi, [-1, -1])
-			var rt: int = int(sp[0])
-			var pt: int = int(sp[1])
-			var p1: Transform3D = p0
-			if rt >= 0:
-				p1.basis = Basis(ziel_an.rotation_track_interpolate(rt, t)).scaled(p0.basis.get_scale())
-			if pt >= 0:
-				p1.origin = ziel_an.position_track_interpolate(pt, t)
-			if aus_ab > 0.0:     # K1-021 Schuss vom aufgelegten Pfeil: am Ende die Pose samt Schichten davor (Haltung je Volk), sonst springt die Hand (Orkblütiger 21 cm)
-				p1 = p1.interpolate_with(sk.get_bone_pose(bi), u)
-			var q0: Quaternion = p0.basis.get_rotation_quaternion()
-			var q1: Quaternion = p1.basis.get_rotation_quaternion()
-			sk.set_bone_pose(bi, Transform3D(Basis(q0.slerp(q1, u)).scaled(p0.basis.get_scale()), p0.origin.lerp(p1.origin, u)))
+		else:
+			var t: float = float(anim.current_animation_position)
+			var u: float = clampf((t - aus_ab) / aus_dauer, 0.0, 1.0)
+			if u >= 1.0:
+				return
+			stich_w = 1.0 if not fest.is_empty() else (1.0 - u)
+			for bi: int in poses:
+				var p0: Transform3D = poses[bi]
+				if fest.has(bi):
+					sk.set_bone_pose(bi, p0)
+					continue
+				var sp: Array = ziel_spuren.get(bi, [-1, -1])
+				var rt: int = int(sp[0])
+				var pt: int = int(sp[1])
+				var p1: Transform3D = p0
+				if rt >= 0:
+					p1.basis = Basis(ziel_an.rotation_track_interpolate(rt, t)).scaled(p0.basis.get_scale())
+				if pt >= 0:
+					p1.origin = ziel_an.position_track_interpolate(pt, t)
+				if aus_ab > 0.0:     # K1-021 Schuss vom aufgelegten Pfeil: am Ende die Pose samt Schichten davor (Haltung je Volk), sonst springt die Hand (Orkblütiger 21 cm)
+					p1 = p1.interpolate_with(sk.get_bone_pose(bi), u)
+				var q0: Quaternion = p0.basis.get_rotation_quaternion()
+				var q1: Quaternion = p1.basis.get_rotation_quaternion()
+				sk.set_bone_pose(bi, Transform3D(Basis(q0.slerp(q1, u)).scaled(p0.basis.get_scale()), p0.origin.lerp(p1.origin, u)))
+		if stich_oberarm >= 0 and stich_rad != 0.0 and stich_w > 0.0:
+			var pf := sk.get_bone_global_pose(sk.get_bone_parent(stich_oberarm))
+			sk.set_bone_pose_rotation(stich_oberarm, Quaternion((pf.basis.inverse() * stich_achse).normalized(), stich_rad * stich_w) * sk.get_bone_pose_rotation(stich_oberarm))
 
 var arm_hold: ArmHold
 
