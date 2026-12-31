@@ -41283,6 +41283,39 @@
   "kerbe_weg_schritte": 3,
   "_reichweite_wert": "2170 Stufe 2: welcher Wert aus reichweite_je_angriff als Reichweite gilt, treffer (Spitze im Trefferbild) oder stand (Stand im Spiel beim Aufschlag); fehlt er, gilt der andere. OFFEN, Frage 2170 (f); Film in beiden Fassungen",
   "reichweite_wert": "treffer",
+  "_ziel_dicke_je_art": "Bello 31.12. (nach Chef 31.12., 13:21: „trifft das Skelett überhaupt nicht“): Halbmesser der Knochen als Ziel eines Hiebs je Modell und Knochen (Teil des Namens, das erste passende Paar gilt; m beim Maßstab 1, die Figur nimmt ihn mal Maßstab), wo die Kapsel aus der allgemeinen Dicke (figur.gd TIER_DICKE, ZIEL_DICKE) vor dem sichtbaren Netz steht. Gemessen als Vorderkante des Netzes vor der Knochenachse, Median über die Höhe des Knochens und die drei Kits, Kampfhaltung; vorher ragte die Kapsel auf 1,1 bis 1,6 m Höhe 0,07 bis 0,17 m vor die Knochen. Hals und obere Rippen (neck, hals) sind mitgemessen, sonst zielte der Stoß des Speers (vorstoss.stoss ziel_anteil: das dickste Teil) auf die Kehle statt auf die Brust. Das Bild (figur.gd koerper) und die Ebene (form_je_art koerper, tests/mass_2188.gd) nehmen dieselbe Zahl",
+  "ziel_dicke_je_art": {
+   "Skelett": [
+    [
+     "spine2",
+     0.091
+    ],
+    [
+     "spine1",
+     0.032
+    ],
+    [
+     "spine",
+     0.051
+    ],
+    [
+     "pelvis",
+     0.057
+    ],
+    [
+     "thigh",
+     0.057
+    ],
+    [
+     "neck",
+     0.127
+    ],
+    [
+     "hals",
+     0.069
+    ]
+   ]
+  },
   "_kapsel_je_art": "2188.4 (Chef 05.12.: „messen alles mal sauber durch“, Freigabe der Tabelle „Ja … mach weiter“): neu gemessen mit godot/tests/mass_2188.gd, Ausgabe tools/sim444/mass_2188_mess.txt; Netz in Kampfhaltung (Hülle über die Schleife), ohne Waffe und Schwanz, mit Schild (Kapsel bis zur Schildkante verlängert), Arme gehören dazu. Vorher: 2170 Stufe 1: godot/tests/abstand_2170.gd mit Kaufmodellen, Ausgabe tools/sim444/abstand_2170_mess.txt (01.12.), KAPSEL: Halbmesser r, Länge, Achse (laengs, quer, kreis), Vorderkante vorn (m, vom Punkt der Figur) Stand 10.12. (Chef 22:19: aktuelle Werte für die neuen Goblins und Kobolde auf gekauftem Körper): Goblin, Goblin-Späher, Goblin-Schamane und Kobold neu gemessen (mass_2188_mess.txt und abstand_2170_mess_2188.txt, Zeilen dieser Arten vom 10.12.), je Art die Gestalt aus Seed 7. Goblin: Kapsel des Körpers ohne Schild (gemessen mit Schild vorn 0,63): nur eine der drei Gestalten trägt einen, und die Körperform der Ebene (form_je_art) kennt den Schild im Modell noch nicht; mit der Schildkante hielt der Held 0,2 m vor der Reichweite seines Dolchs an (kerbe_arena_2152 Regel 17). Späher: der Bogen zählt nicht zum Körper.",
   "_kapsel_ruhe": "2188.4 Sichtung (Chef 07.12., 17:23, Punkt 7 b): Tiere mit Ruhegesten: Form über Kampfhaltung und alle Ruhehaltungen ohne Umsehen (tests/mass_2188.gd FORMRUHE), größter Umriss, vorn bleibt die Kampfhaltung (Reichweiten unverändert)",
   "kapsel_je_art": {
@@ -49697,75 +49730,75 @@
     "koerper": [
      [
       -0.06,
-      -0.06,
+      -0.07,
       1.21,
       -0.06,
-      -0.06,
+      -0.07,
       1.21,
-      0.2
+      0.08
      ],
      [
       -0.06,
-      -0.06,
+      -0.07,
       1.21,
       -0.05,
       0.05,
       1.21,
-      0.11
+      0.08
      ],
      [
       -0.06,
-      -0.06,
+      -0.07,
       1.21,
       -0.06,
-      -0.17,
+      -0.18,
       1.21,
-      0.11
+      0.08
      ],
      [
       -0.06,
-      -0.06,
+      -0.07,
       1.21,
       -0.06,
-      -0.06,
+      -0.07,
       1.34,
-      0.21
+      0.07
      ],
      [
       -0.06,
-      -0.06,
+      -0.07,
       1.34,
       -0.06,
-      -0.05,
+      -0.06,
       1.53,
-      0.21
-     ],
-     [
-      -0.06,
-      -0.05,
-      1.53,
-      -0.06,
-      -0.06,
-      1.72,
-      0.21
+      0.04
      ],
      [
       -0.06,
       -0.06,
+      1.53,
+      -0.06,
+      -0.07,
+      1.72,
+      0.12
+     ],
+     [
+      -0.06,
+      -0.07,
       1.72,
       -0.06,
-      -0.06,
+      -0.07,
       1.91,
-      0.15
+      0.17
      ],
      [
       -0.06,
-      -0.06,
+      -0.07,
       1.91,
       -0.04,
       -0.07,
       1.99,
-      0.15
+      0.09
      ],
      [
       -0.04,
@@ -49876,7 +49909,7 @@
       -0.06,
       -0.07,
       1.24,
-      0.2
+      0.08
      ],
      [
       -0.06,
@@ -49885,7 +49918,7 @@
       -0.05,
       0.05,
       1.24,
-      0.11
+      0.08
      ],
      [
       -0.06,
@@ -49894,7 +49927,7 @@
       -0.06,
       -0.18,
       1.24,
-      0.11
+      0.08
      ],
      [
       -0.06,
@@ -49903,7 +49936,7 @@
       -0.06,
       -0.07,
       1.37,
-      0.21
+      0.07
      ],
      [
       -0.06,
@@ -49912,7 +49945,7 @@
       -0.06,
       -0.06,
       1.56,
-      0.21
+      0.04
      ],
      [
       -0.06,
@@ -49921,7 +49954,7 @@
       -0.06,
       -0.07,
       1.76,
-      0.21
+      0.12
      ],
      [
       -0.06,
@@ -49930,7 +49963,7 @@
       -0.06,
       -0.07,
       1.96,
-      0.15
+      0.17
      ],
      [
       -0.06,
@@ -49939,7 +49972,7 @@
       -0.04,
       -0.07,
       2.04,
-      0.15
+      0.09
      ],
      [
       -0.04,
@@ -50050,7 +50083,7 @@
       -0.06,
       0.03,
       1.26,
-      0.2
+      0.08
      ],
      [
       -0.06,
@@ -50059,7 +50092,7 @@
       -0.05,
       0.14,
       1.26,
-      0.11
+      0.08
      ],
      [
       -0.06,
@@ -50068,7 +50101,7 @@
       -0.06,
       -0.09,
       1.26,
-      0.11
+      0.08
      ],
      [
       -0.06,
@@ -50077,7 +50110,7 @@
       -0.06,
       0.03,
       1.39,
-      0.21
+      0.07
      ],
      [
       -0.06,
@@ -50086,7 +50119,7 @@
       -0.06,
       0.03,
       1.59,
-      0.21
+      0.04
      ],
      [
       -0.06,
@@ -50095,7 +50128,7 @@
       -0.06,
       0.03,
       1.79,
-      0.21
+      0.12
      ],
      [
       -0.06,
@@ -50104,7 +50137,7 @@
       -0.06,
       0.03,
       1.99,
-      0.15
+      0.17
      ],
      [
       -0.06,
@@ -50113,7 +50146,7 @@
       -0.04,
       0.02,
       2.07,
-      0.15
+      0.09
      ],
      [
       -0.04,

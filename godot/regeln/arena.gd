@@ -194,6 +194,11 @@ static func stoss_regel(key: String) -> Dictionary:
 	return ((w().get("vorstoss", {}) as Dictionary).get("stoss", {}) as Dictionary).get(lk.get_slice(":", lk.get_slice_count(":") - 1), {})
 
 
+## Halbmesser der Knochen als Ziel eines Hiebs, am Netz gemessen (werte.json arena.ziel_dicke_je_art): [[Teil des Namens, m], …]
+static func ziel_dicke(key: String) -> Array:
+	return (w().get("ziel_dicke_je_art", {}) as Dictionary).get(key, [])
+
+
 ## die Schlagform einer Figur, wie die Ebene mit ihr rechnet
 static func form_figur(f: Mars.Fighter) -> Dictionary:
 	return form_schwung(kit_key(f), form_von(modell(f)))

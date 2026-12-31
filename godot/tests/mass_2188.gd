@@ -450,7 +450,9 @@ const ZIEL_NETZ_ANTEIL := 0.9
 const ZIEL_NETZ_PUNKTE := 3     # Knochen mit weniger Netzpunkten sind kein Ziel
 func _ziel(o, key: String, s: float) -> Array:
 	if not key in ZIEL_NETZ:
-		return o.koerper().filter(func(c): return float(c[2]) >= KOERPER_AB * s)
+		var am_netz: Array = Arena.ziel_dicke(key.get_slice(":", 0))     # dünne Knochen des Rumpfs bleiben Ziel
+		return o.koerper().filter(func(c): return float(c[2]) >= KOERPER_AB * s \
+				or (c.size() > 3 and am_netz.any(func(d: Array) -> bool: return String(c[3]).to_lower().contains(String(d[0])))))
 	var inv: Transform3D = Transform3D(Basis(Vector3.UP, o.rotation.y), o.global_position).affine_inverse()
 	var welt := inv.affine_inverse()
 	var ks: Array = []

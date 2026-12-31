@@ -7205,12 +7205,15 @@ func kapseln() -> Array:
 const ZIEL_DICKE := [["spine", 0.15], ["chest", 0.14], ["belly", 0.14], ["waist", 0.13], ["pelvis", 0.15], ["body", 0.15], ["torso", 0.15],
 	["abdomen", 0.15], ["thorax", 0.12], ["neck", 0.08], ["head", 0.1], ["thigh", 0.08], ["upperarm", 0.06], ["upl", 0.05], ["upr", 0.05]]
 const KOERPER_AUS := ["axt", "waffe"]
+var _ziel_dicke: Variant = null
 const FINGER_TEILE := ["thumb", "index", "middle", "ring", "pinky", "finger"]
 func koerper() -> Array:
 	var ks: Array = kapseln()
 	if fighter.monster == null:
 		return ks
 	var s := absf(model.global_transform.basis.get_scale().x) if model else 1.0
+	if _ziel_dicke == null:
+		_ziel_dicke = Arena.ziel_dicke(Arena.modell(fighter))
 	var out: Array = []
 	for c in ks:
 		var r: float = c[2]
@@ -7228,7 +7231,13 @@ func koerper() -> Array:
 				if nm.contains(w):
 					finger = true
 					break
-			if r <= 0.05 * s + 0.001 and not finger:
+			var netz := false
+			for d: Array in _ziel_dicke:     # am Netz gemessen (werte.json arena.ziel_dicke_je_art)
+				if nm.contains(String(d[0])):
+					r = float(d[1]) * s
+					netz = true
+					break
+			if not netz and r <= 0.05 * s + 0.001 and not finger:
 				for d in ZIEL_DICKE:
 					if nm.contains(String(d[0])):
 						r = float(d[1]) * s
