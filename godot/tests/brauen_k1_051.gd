@@ -149,9 +149,12 @@ func im_spiel() -> void:
 		spiel.braue_am_kessel(rezept("potion"), 1)
 		pruefe("Laden weicht", [spiel.laden_schirm.visible, spiel.bratring != null], [false, true])
 		var i := 0
+		var satz_vor_ring := false
 		while not spiel.bratring.laeuft and i < 3000:
+			satz_vor_ring = satz_vor_ring or spiel.bratring.satz.visible
 			i += 1
 			await process_frame
+		pruefe("Hinweis erst mit dem Ring", [satz_vor_ring, spiel.bratring.satz.visible, i > 1], [false, true, true])
 		pruefe("Ring laeuft, noch nichts verbraucht", [spiel.bratring.laeuft, stand(z)], [true, vor])
 		Zurueck.taste(self)
 		pruefe("Android-Taste im Ring: nichts verbraucht, Laden offen", [stand(z), spiel.laden != null], [vor, true])

@@ -2862,7 +2862,7 @@ func kessel_platz() -> Array:
 					best = [f, t]
 	return best
 
-## K1-051 (966 Alchemie „mit Ring“): der Laden weicht, der Held geht an den Kessel, hockt sich hin und ruehrt, der Ring liegt um den
+## K1-051 (966 Alchemie „mit Ring“): der Laden weicht, der Held geht an den Kessel, beugt sich darueber und ruehrt, der Ring liegt um den
 ## Kessel; danach wieder der Laden mit dem Ausgang. Gebucht und gespeichert wird erst nach dem Ring: endet die App davor, fehlt nichts.
 ## Solange bleibt laden gesetzt: Uhr und Monster stehen, das Menue geht nicht auf
 func braue_am_kessel(r: Dictionary, n: int) -> void:
@@ -2879,14 +2879,12 @@ func braue_am_kessel(r: Dictionary, n: int) -> void:
 	ui.visible = false
 	var w := Laden.sud_werte()
 	var leicht := Laden.sud_leicht(held_werte(), r)
-	bratring.satz.visible = not leicht
 	await _an_den_kessel(platz_[0], platz_[1], float(w["geh_max_s"]))
 	var ort := held.get_parent().to_global(karte.kachel_pos(platz_[0])) as Vector3
 	var a: Dictionary = Leute.ruhe_daten()["arme"]
-	var zu := (held.global_position - ort) * Vector3(1, 0, 1)
-	var topf := ort + zu.normalized() * float(a["ruehren_zu_m"]) + Vector3.UP * float(a["ruehren_hoch_m"])
+	var topf := ort + Vector3.UP * float(a["ruehren_hoch_m"])
 	var zurueck := _brat_blick(ort)
-	await get_tree().create_timer(held.hocke(ort, topf, "ruehren")).timeout
+	await get_tree().create_timer(held.ruehre(topf)).timeout
 	var guete := "leicht"
 	if leicht: await get_tree().create_timer(float(w["leicht_s"])).timeout
 	else:
@@ -2900,7 +2898,7 @@ func braue_am_kessel(r: Dictionary, n: int) -> void:
 	var satz := laden.braue_selbst(zustand, held_werte(), r, n, guete)
 	speichere()
 	zurueck.call()
-	await get_tree().create_timer(held.steh_auf()).timeout
+	await get_tree().create_timer(held.ruehre_aus()).timeout
 	held.nimm_auf()
 	ebene.queue_free()
 	bratring = null
@@ -2916,6 +2914,13 @@ func _an_den_kessel(feuer: Vector2i, stand: Vector2i, max_s: float) -> void:
 			max_s -= get_process_delta_time()
 		held.halt()
 	if held.kachel != stand: held.setze(stand)   # verstellt: er steht trotzdem am Kessel
+	var nah := karte.kachel_pos(stand) - karte.kachel_pos(feuer)   # dichter heran, auf seiner Kachel: sonst reicht der Stock nicht hinein
+	nah = karte.kachel_pos(feuer) + nah.normalized() * float(Leute.ruhe_daten()["arme"]["ruehren_stand_m"])
+	held.weg.append(Vector3(nah.x, held.position.y, nah.z))
+	while held.weg.size() > 0 and max_s > 0.0:
+		await get_tree().process_frame
+		max_s -= get_process_delta_time()
+	held.halt()
 	var hin := karte.kachel_pos(feuer) - held.position
 	var yaw := atan2(hin.x, hin.z)
 	held.drehe_zu(yaw, true)
