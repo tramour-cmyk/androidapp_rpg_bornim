@@ -42703,7 +42703,7 @@
     "luft": 0.02,
     "daneben": 0.3,
     "rueck_m": 0.4,
-    "_rueck_m_je": "Bello 31.12.: eigener Wert je Waffe (letzter Teil des Modellschlüssels, wie vorstoss.stoss spear rueck_m), sonst rueck_m. Großaxt: das Blatt beginnt erst 0,61 m vor der Hand; mit 0,4 m lag am nahen Goblin der Stiel im Körper und das Blatt dahinter (tests/zweihand_treffer.gd)",
+    "_rueck_m_je": "Bello 31.12.: eigener Wert je Waffe (letzter Teil des Modellschlüssels, wie vorstoss.stoss spear rueck_m), sonst rueck_m; gilt auch, wenn das Ziel ausweicht oder pariert. Großaxt: das Blatt beginnt erst 0,61 m vor der Hand; mit 0,4 m lag am nahen Goblin der Stiel im Körper und das Blatt dahinter (tests/zweihand_treffer.gd)",
     "rueck_m_je": {
      "greataxe": 0.55
     },

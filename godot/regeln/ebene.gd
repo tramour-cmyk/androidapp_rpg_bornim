@@ -1365,7 +1365,11 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool, nur_reicht :
 				eng[hn] = func(sm: float) -> float:
 					var e8 := _stoss(f, fb, a, biss, R, lage[0], lage[1], t, kt, tb, false, max_m, fein, false, sm)
 					return snappedf(maxf(float(e8[0]), 0.0), 0.01) if float(e8[1]) <= -float(R["tief"]) + fein + GLEICH else -1.0
-			paar.append(snappedf(maxf(float(erg[0]), -rueck), 0.01))
+			var weite := maxf(float(erg[0]), -rueck)
+			# mit eigenem Rücktritt (rueck_m_je) steht er für den Fehlschlag am selben Platz wie für den Treffer: zu nah ist zu nah
+			if daneben and not biss and not am_platz and _rueck_m_eigen(fkey, R) and float(paar[0]) < 0.0:
+				weite = float(paar[0])
+			paar.append(snappedf(weite, 0.01))
 			# Chef 21.12. („Schild zur Waffe führen“: die Axt hielt an der Schulterkante, der Schild stand vor der Brust): fängt der Schild
 			# nach der Regel, gilt die Abwehr, bei der die Waffe im Bild dem Schild am nächsten kommt (gemessen je Hieb, _schild_wahl).
 			# Ohne Messung wie bisher: passt keine Abwehr genau, nennt die Ebene trotzdem eine (die erste der Reihe)
@@ -1688,6 +1692,11 @@ static func _stopp_laden() -> void:
 static func _rueck_m(key: String, R: Dictionary) -> float:
 	var lk := key.to_lower()
 	return float((R.get("rueck_m_je", {}) as Dictionary).get(lk.get_slice(":", lk.get_slice_count(":") - 1), R.get("rueck_m", 0.0)))
+
+
+static func _rueck_m_eigen(key: String, R: Dictionary) -> bool:
+	var lk := key.to_lower()
+	return (R.get("rueck_m_je", {}) as Dictionary).has(lk.get_slice(":", lk.get_slice_count(":") - 1))
 
 
 ## Anteil ab Griffmitte bis Spitze (regeln/waffen_stopp.json „klinge_ab“), ab dem die Klinge trifft; der Griff bleibt vor dem Körper
