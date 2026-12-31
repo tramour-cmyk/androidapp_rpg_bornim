@@ -3007,7 +3007,8 @@ func flicke_am_amboss(g: Dictionary) -> void:
 		if leicht: await get_tree().create_timer(float(w["leicht_s"])).timeout
 		else: gut = await bratring.lauf(Flicken.ring(hw), Flicken.fenster(hw), bahn)
 		if held.feuerhaende: await get_tree().create_timer(held.feuerhaende.hiebe()).timeout
-		klang("effekt", ["block", 0.8] if gut else ["ring_daneben", 0.7])
+		var kl := get_node_or_null("/root/Klang")   # drei Ambosse, nie derselbe Schlag zweimal hintereinander (Chef 31.12.)
+		klang("effekt", ["anvil", 0.8, 1.0, kl.naechste_aufnahme("anvil") if kl else -1] if gut else ["ring_daneben", 0.7])
 		await get_tree().create_timer(float(w["urteil_s"])).timeout
 		if not gut: break
 	bratring.halt = false
