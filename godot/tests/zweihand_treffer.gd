@@ -203,8 +203,8 @@ static func ebene_stelle(a: Variant, b: Variant) -> Vector3:
 
 ## Kanten des sichtbaren Netzes der Waffe ab der wirksamen Klinge, im Raum des Netzes, je Netz einmal gelesen
 static var _kanten := {}
-static func kanten(mm: MeshInstance3D, ab: float) -> PackedVector3Array:
-	var key := "%s|%.3f" % [mm.mesh.get_rid(), ab]
+static func kanten(mm: MeshInstance3D, ab: float, stiel := false) -> PackedVector3Array:
+	var key := "%s|%.3f|%s" % [mm.mesh.get_rid(), ab, stiel]
 	if _kanten.has(key):
 		return _kanten[key]
 	var aus := PackedVector3Array()
@@ -221,9 +221,16 @@ static func kanten(mm: MeshInstance3D, ab: float) -> PackedVector3Array:
 			for j in 3:
 				var a: Vector3 = v[idx[i + j]] if idx != null else v[i + j]
 				var b: Vector3 = v[idx[i + (j + 1) % 3]] if idx != null else v[i + (j + 1) % 3]
-				if a[ax] < von and b[ax] < von:
+				if stiel:     # nur das Stück zwischen Hand und wirksamer Klinge
+					var lang := b[ax] - a[ax]
+					if (a[ax] <= 0.0 and b[ax] <= 0.0) or (a[ax] >= von and b[ax] >= von) or absf(lang) < 0.001:
+						continue
+					var a0 := a
+					a = a0.lerp(b, clampf((clampf(a0[ax], 0.0, von) - a0[ax]) / lang, 0.0, 1.0))
+					b = a0.lerp(b, clampf((clampf(b[ax], 0.0, von) - a0[ax]) / lang, 0.0, 1.0))
+				elif a[ax] < von and b[ax] < von:
 					continue
-				if a[ax] < von:     # nur das Stück ab der wirksamen Klinge
+				elif a[ax] < von:     # nur das Stück ab der wirksamen Klinge
 					a = b.lerp(a, (b[ax] - von) / (b[ax] - a[ax]))
 				elif b[ax] < von:
 					b = a.lerp(b, (a[ax] - von) / (a[ax] - b[ax]))
@@ -269,7 +276,7 @@ static func naechste(a: Variant, b: Variant) -> Array:
 ## [kleinster Abstand (m) des sichtbaren Netzes der Waffe von [a] ab der wirksamen Klinge zur sichtbaren Haut von [b], 0 wenn die Waffe
 ## eine Fläche schneidet; Stelle an der Waffe]. Die Kapseln des Skeletts ragen am Rumpf 0,09 bis 0,14 m vor seine Knochen (31.12.)
 static var _haut := {}
-static func haut_luecke(a: Variant, b: Variant) -> Array:
+static func haut_luecke(a: Variant, b: Variant, stiel := false) -> Array:
 	var sk := b._find(b.model, "Skeleton3D") as Skeleton3D
 	if not _haut.has(b.get_instance_id()):
 		_haut[b.get_instance_id()] = Haut.sammle(sk)
@@ -285,7 +292,9 @@ static func haut_luecke(a: Variant, b: Variant) -> Array:
 		for mm: Variant in at.find_children("*", "MeshInstance3D", true, false):
 			if mm.mesh == null or not mm.is_visible_in_tree():
 				continue
-			var welt: PackedVector3Array = mm.global_transform * kanten(mm, ab)
+			var welt: PackedVector3Array = mm.global_transform * kanten(mm, ab, stiel)
+			if welt.is_empty():
+				continue
 			var box := AABB(welt[0], Vector3.ZERO)
 			for p: Vector3 in welt:
 				box = box.expand(p)

@@ -1773,6 +1773,10 @@ Gelesen in: `regeln/arena.gd`
 | `nur_niedrig` | Dolch_oben | Oldenburg (9) 170, Chef 16.12., 16:37 „169b und 170.“: der Schlag von oben (UAL2 Sword_Heavy_D, dolch_kampf.py) nur gegen niedrige Ziele; reicht er, nennt die Ebene unter niedrig nur ihn | – |
 | `nur_niedrig_waffen` | dagger, longsword | Neuss 196 (Chef 17.12., 20:44 „196 ja“): wer den Schlag von oben (nur_niedrig) führt, nach Waffe; das Langschwert kam mit seinen Schwerthieben nur bis 0,21 m über den Boden, der Hundertfüßer ist 0,26–0,28 m hoch (/mnt/project-files/neuss/fehleranalyse.md); gemessen in godot/tests/mass_2188.gd | – |
 
+| Eintrag | greataxe |
+|---|---|
+| rueck_m_je | 0,55 |
+
 ### arena.form_je_art
 
 Gelesen in: `regeln/arena.gd`

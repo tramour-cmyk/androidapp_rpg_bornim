@@ -9370,8 +9370,9 @@ static func _mesh_strecken(mm: MeshInstance3D, ab: float) -> Array:
 	return out
 
 
+## Zweihandwaffen des Helden wie die der Gegner am Netz (_mesh_strecken: Klinge läuft spitz zu, Axt mit Schneide und Blatt)
 func _waffe_kapseln(nur_klinge := false) -> Array:
-	if fighter.monster == null:
+	if fighter.monster == null and not (nur_klinge and _zweihand_schwert()):
 		return _mit_schichten(func() -> Array:
 			var ks := klingen_kapseln()
 			if nur_klinge:
