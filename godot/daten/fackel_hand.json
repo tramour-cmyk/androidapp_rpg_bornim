@@ -1,0 +1,9 @@
+{
+	"_": "K1-122: Linker Faustschluss um die Fackel im Kampf (figur.gd _fackel_kauf / SchildFaust). Fingerhaltung aus faust_stab.json (Stieldurchmesser ~3,6 cm), Aufrichtanteil wie fackel.gd, Unterarmdrehung wie fackelarm.gd ohne Armbewegung und ohne 180-Grad-Umschlag.",
+	"faust": "stab",
+	"aufricht_anteil": 0.65,
+	"unterarm_dreht": 0.7,
+	"unterarm_max_grad": 50.0,
+	"min_x_laenge": 0.05,
+	"min_achse_laenge": 0.01
+}
