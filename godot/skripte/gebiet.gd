@@ -268,6 +268,12 @@ static func atem_an(modell: Node3D, anim: AnimationPlayer, seed: int) -> Node:
 	atem.name = "Atem"
 	atem.eigen(seed)
 	sk.add_child(atem)
+	# K1-131 (Chef 31.12.: „als würde er das Schwert nicht in der Hand halten“): erst atmen, dann greifen. Lief der Atem nach der
+	# tragenden Hand (tragen.gd), hob er die Faust bis 4 cm von der Waffe weg
+	for c in sk.get_children():
+		if c is Tragen:
+			sk.move_child(atem, c.get_index())
+			break
 	return atem
 
 # 1167 (Archivprüfung Sokrates, 453.1 Chef 01.11.: „als ob die Leute halt wirklich leben“; 453a B 02.11.: „gilt für alle Vierbeiner“):
