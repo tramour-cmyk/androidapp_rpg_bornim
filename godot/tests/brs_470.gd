@@ -45,7 +45,7 @@ func _lauf() -> void:
 	pruefe("nicht wählbar in Kapitel 1: Illusion, Beschwörung (984.1)", [BrsHeld.waehlbar()["Magie"].has("Illusion"), BrsHeld.waehlbar()["Magie"].has("Beschwörung"), b.kann_waehlen("Illusion")], [false, false, false])
 	var n := 0
 	for gr in BrsHeld.waehlbar(): n += (BrsHeld.waehlbar()[gr] as Array).size()
-	pruefe("37 Fertigkeiten, 10 ohne Wirkung in Kapitel 1 nicht wählbar (Chef 28.12.; Wurfwaffen und Schleichen wirken, K1-090 auch Schlösser knacken)", n, 27)
+	pruefe("37 Fertigkeiten, 9 ohne Wirkung in Kapitel 1 nicht wählbar (Chef 28.12.; Wurfwaffen und Schleichen wirken, K1-090 auch Schlösser knacken, K1-075 Schmieden)", n, 28)
 	pruefe("wählbar: Schlösser knacken (K1-090)", b.kann_waehlen("Schlösser knacken"), true)
 	# Herkunft verteilt vor wie sim444 (Spalte 21) und gibt ihre Fertigkeiten mit dem Startwert
 	var W := BrsHeld.lade()
