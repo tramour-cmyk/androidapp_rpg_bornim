@@ -403,7 +403,7 @@ func _aktualisiere_verdeckt(kam: Camera3D, blick: Vector3) -> void:
 			var von: Vector3 = hp + Vector3(0.0, h, 0.0) + quer * s
 			var r_dir := zur if ortho else (kam.global_position - von).normalized()
 			var bis: Vector3 = von + r_dir * VERDECK_STRAHL_M
-			strahlen_ein.append([von, bis])
+			strahlen_ein.append([von, bis, hp])
 			if not box_ein_init:
 				box_ein = AABB(von, Vector3.ZERO).expand(bis)
 				box_ein_init = true
@@ -423,10 +423,10 @@ func _aktualisiere_verdeckt(kam: Camera3D, blick: Vector3) -> void:
 			var b_dir := zur if ortho else (kam.global_position - bvon).normalized()
 			var bbis: Vector3 = bvon + b_dir * VERDECK_STRAHL_M
 			if dist <= VERDECK_RADIUS_M:
-				strahlen_ein.append([bvon, bbis])
+				strahlen_ein.append([bvon, bbis, bp])
 				box_ein = box_ein.expand(bvon).expand(bbis)
 			else:
-				strahlen_aus.append([bvon, bbis])
+				strahlen_aus.append([bvon, bbis, bp])
 				if not box_aus_init:
 					box_aus = AABB(bvon, Vector3.ZERO).expand(bbis)
 					box_aus_init = true
@@ -445,10 +445,15 @@ func _aktualisiere_verdeckt(kam: Camera3D, blick: Vector3) -> void:
 			_verdeckt[i] = false
 			continue
 		var hit := false
+		# Chef 30.12., 23:21 („darf nur ausblenden, wenn ich auf der anderen Seite“ bin; „nicht von innen nach außen“): steht der Held dicht
+		# vor der Wand, stecken seine aeusseren Strahlen in ihren Buckeln. Was auf ihrer Raumseite steht (Koerpermitte, Bodenkachel), verdeckt sie nicht
+		var innen := w[3] as Vector3
+		var kante := roundf((box.get_center().dot(innen) + absf(box.size.dot(innen)) * 0.5) / Karte.TS) * Karte.TS   # Felskante: Kachelgrenze, ohne die Buckel davor
 		if box_ein_init and box.intersects(box_ein):
 			for st: Array in strahlen_ein:
 				var von: Vector3 = st[0]
 				var bis: Vector3 = st[1]
+				if (st[2] as Vector3).dot(innen) > kante: continue
 				if box.intersects_segment(von, bis) == null: continue
 				if not tmesh.intersect_segment(xf_inv * von, xf_inv * bis).is_empty():
 					hit = true
@@ -458,6 +463,7 @@ func _aktualisiere_verdeckt(kam: Camera3D, blick: Vector3) -> void:
 			for st: Array in strahlen_aus:
 				var von: Vector3 = st[0]
 				var bis: Vector3 = st[1]
+				if (st[2] as Vector3).dot(innen) > kante: continue
 				if box.intersects_segment(von, bis) == null: continue
 				if not tmesh.intersect_segment(xf_inv * von, xf_inv * bis).is_empty():
 					hit = true

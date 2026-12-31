@@ -85,7 +85,9 @@ func _lauf() -> void:
 	var anteil := float(ges_verb) / maxf(1.0, float(ges_f))
 	print("STAT forest 100 Tage: verb=%d / f=%d (%.2f%% aller f, %.2f%% der leeren)" % [ges_verb, ges_f, anteil * 100.0, anteil * 200.0])
 	pruefe(ueberschneidung == 0, "offene und verborgene Kraeuter ueberschneiden sich nie")
-	pruefe(anteil >= 0.10 and anteil <= 0.15, "verborgene Kraeuter liegen im Korridor 10-15%% aller f-Kacheln (%.2f%%)" % (anteil * 100.0))
+	# Chef 30.12., 23:45 („ich finde nie irgendwo irgendwas“) und 23:50 („Ja, das Spähen so erweitern“): etwa fuenf statt zwei je Wald
+	pruefe(anteil >= 0.22 and anteil <= 0.28, "verborgene Kraeuter liegen im Korridor 22-28%% aller f-Kacheln (%.2f%%)" % (anteil * 100.0))
+	pruefe(float(ges_verb) / 100.0 >= 4.5 and float(ges_verb) / 100.0 <= 6.5, "im Mittel etwa fuenf versteckte Kraeuter je Tag (%.1f)" % (float(ges_verb) / 100.0))
 
 	# Tag 1: konkretes verborgenes Kraut finden
 	spiel.zustand.tag = 1
@@ -257,6 +259,47 @@ func _lauf() -> void:
 	pruefe(spiel.spaehen_suche().is_empty() and is_equal_approx(_uebung_spaehen(), nach_lauer), "Lauerer farmt weder beim Wiederholen noch nach 100 Schritten")
 	for st: Streuner in [s_nah, s_grenze, s_seite, s_hinten, s_fern]:
 		h.liste.erase(st); st.free()
+
+	# 4b. Gegner und Truhen in Sicht (Chef 30.12., 23:50): weiter als der Umkreis, nur vorn, nur sichtbar, jeder einmal; mit Koennen genauer
+	h.liste.clear()
+	spiel.held.setze(Vector2i(16, 9), "DOWN")
+	spiel.zustand.fert["werte"]["Spähen"] = 1
+	var rad: int = spiel._spaeh_radius_jetzt()
+	var woelfe := []
+	for e in [[0, rad + 1], [0, rad * 2 + 1], [0, -2]]:
+		var st := Streuner.new()
+		st.karte = spiel.karte; st.art = "wolf"; st.nr = 90 + woelfe.size(); st.visible = true
+		st.kachel = spiel.held.kachel + Vector2i(e[0], e[1]); st.heim = st.kachel
+		spiel.nebel.sichtbar[st.kachel.y * spiel.nebel.breite + st.kachel.x] = 1
+		h.liste.append(st); woelfe.append(st)
+	spiel.nebel.sichtbar[woelfe[0].kachel.y * spiel.nebel.breite + woelfe[0].kachel.x] = 0
+	pruefe(not spiel.spaehen_suche().any(func(f): return f["art"] == "gegner"), "Gegner im Nebel wird nicht genannt")
+	spiel.nebel.sichtbar[woelfe[0].kachel.y * spiel.nebel.breite + woelfe[0].kachel.x] = 1
+	var vor_g := _uebung_spaehen()
+	var f_g: Array = spiel.spaehen_suche().filter(func(f): return f["art"] == "gegner")
+	pruefe(f_g.size() == 1 and f_g[0]["kachel"] == woelfe[0].kachel and String(f_g[0]["name"]) == Brs.name("wolf"), "Gegner vorn in Sicht mit Namen, ohne Stufe, nicht der ferne und nicht der hinten (%s)" % [f_g])
+	var nach_g := _uebung_spaehen()
+	pruefe(nach_g > vor_g and spiel.spaehen_suche().filter(func(f): return f["art"] == "gegner").is_empty(), "jeder Gegner wird einmal genannt und uebt")
+	spiel.spaehen_lauerer_seen.clear()
+	spiel.zustand.fert["werte"]["Spähen"] = int(sw["stufe_ab"])
+	var f_g2: Array = spiel.spaehen_suche().filter(func(f): return f["art"] == "gegner")
+	pruefe(f_g2.size() >= 1 and String(f_g2[0]["name"]).begins_with(Brs.name("wolf") + ", Stufe "), "mit mehr Koennen dazu die Stufe (%s)" % [f_g2])
+	spiel.spaehen_lauerer_seen.clear()
+	woelfe[0].jagt = true
+	pruefe(not spiel.spaehen_suche().any(func(f): return f["kachel"] == woelfe[0].kachel), "wer schon jagt, wird nicht genannt")
+	for st in woelfe: h.liste.erase(st); st.free()
+	spiel.zustand.fert["werte"]["Spähen"] = 1
+	for kasten: Dictionary in spiel.karte.daten["kisten"]:
+		if String(kasten["id"]) != "forest_1": continue
+		var kt := Vector2i(int(kasten["x"]), int(kasten["y"]))
+		var truhe := func() -> Array: return spiel.spaehen_suche().filter(func(f): return f["art"] == "truhe" and f["kachel"] == kt)
+		spiel.held.setze(kt + Vector2i(0, 1), "UP")
+		spiel.nebel.sichtbar[kt.y * spiel.nebel.breite + kt.x] = 1
+		spiel.zustand.erspaeht.erase("truhe:forest_1")
+		spiel.zustand.setze("kiste:forest_1")
+		pruefe(truhe.call().is_empty(), "geoeffnete Truhe wird nicht genannt")
+		spiel.zustand.flaggen.erase("kiste:forest_1")
+		pruefe(truhe.call().size() == 1 and truhe.call().is_empty(), "ungeoeffnete Truhe wird einmal genannt")
 
 	# Save/Load-Roundtrip auf Zustand
 	var json_str := JSON.stringify(spiel.zustand.als_daten())

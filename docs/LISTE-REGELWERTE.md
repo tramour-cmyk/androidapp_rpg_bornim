@@ -2979,17 +2979,18 @@ Gelesen in: `regeln/brs_held.gd`
 |---|---|---|---|
 | `fertigkeit` | Schlösser knacken | – | `regeln/brs_held.gd`, `regeln/mars.gd`, Sim. |
 | `dietrich_id` | lockpick | – | – |
-| `ring_je_knacken` | 15 | – | – |
-| `fenster_je_knacken` | 6 | – | – |
-| `fenster_je_gewandtheit` | 12 | – | – |
+| `ring_je_knacken` | 5 | – | – |
+| `fenster_je_knacken` | 1 | – | – |
+| `fenster_je_gewandtheit` | 2 | – | – |
 | `gewandtheit_ab` | 3 | – | – |
 | `leicht_uebung_faktor` | 0,1 | – | – |
 | `urteil_s` | 0,6 | – | – |
+| `wechsel_s` | 0,2 | – | – |
 | `kraft_laerm_felder` | 7 | – | – |
 
 | Eintrag | 1 | 2 |
 |---|---|---|
-| stufen | ringe 1; ring_ms 2600; fenster_ms 240; uebung 1 | ringe 2; ring_ms 2100; fenster_ms 190; uebung 2 |
+| stufen | ringe 1; ring_ms 950; fenster_ms 130; uebung 1 | ringe 2; ring_ms 800; fenster_ms 110; uebung 2 |
 
 ### welt.schleichen
 
@@ -3053,7 +3054,7 @@ Gelesen in: `regeln/brs_held.gd`
 
 ### welt.spaehen
 
-Herkunft: K1-050 (DESIGN-BRS.md 7 'Spaehen durch Verweilen'): im Wald und in Hoehlen schaut sich der Held beim Stehenbleiben nach warte_max_s (Spaehen 1) bis warte_min_s (Spaehen 100, linear ueber warte_spanne) im Radius basis_radius + floor((Spaehen + Wahrnehmung) / teiler) und Kegel +-blick_grad (160 Grad) um (Kopfschwenk +-kopf_grad je kopf_schritt_s); danach alle wieder_s. Funde: offene Kraeuter < kraut_von (50 %), verborgene Kraeuter kraut_von..kraut_bis-1 (13 % aller / 26 % der leeren f-Kacheln), dunkle Wandfackeln, Lauerer; je Fund uebung, Marke marke_s, Raschelklang raschel_pegel/raschel_tempo.
+Herkunft: K1-050 (DESIGN-BRS.md 7 'Spaehen durch Verweilen'): im Wald und in Hoehlen schaut sich der Held beim Stehenbleiben nach warte_max_s (Spaehen 1) bis warte_min_s (Spaehen 100, linear ueber warte_spanne) im Radius basis_radius + floor((Spaehen + Wahrnehmung) / teiler) und Kegel +-blick_grad (160 Grad) um (Kopfschwenk +-kopf_grad je kopf_schritt_s); danach alle wieder_s. Funde: offene Kraeuter < kraut_von (50 %), verborgene Kraeuter kraut_von..kraut_bis-1 (Chef 30.12., 23:45 „ich finde nie irgendwo irgendwas“, 23:50 „Ja, das Spähen so erweitern“: 25 % aller f-Kacheln, im Mittel gut fuenf statt knapp drei je Wald und Tag), dunkle Wandfackeln, Lauerer; dazu ungeoeffnete Truhen und Gegner in Sicht bis Umkreis mal sicht_mal, Gegner mit Namen, ab Spaehen stufe_ab auch mit Stufe; je Fund uebung, Marke marke_s, Raschelklang raschel_pegel/raschel_tempo.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -3064,11 +3065,13 @@ Herkunft: K1-050 (DESIGN-BRS.md 7 'Spaehen durch Verweilen'): im Wald und in Hoe
 | `wieder_s` | 2 | – | – |
 | `basis_radius` | 3 | – | – |
 | `teiler` | 10 | – | – |
+| `sicht_mal` | 2 | – | – |
+| `stufe_ab` | 15 | – | – |
 | `blick_grad` | 80 | – | – |
 | `uebung` | 1 | – | Sim. |
 | `marke_s` | 3 | – | – |
 | `kraut_von` | 50 | – | – |
-| `kraut_bis` | 63 | – | – |
+| `kraut_bis` | 75 | – | – |
 | `kopf_grad` | 70 | – | – |
 | `kopf_schritt_s` | 0,85 | – | – |
 | `raschel_pegel` | 0,35 | – | – |
@@ -3894,7 +3897,7 @@ Gelesen in: Sim.
 
 - **Regel** (`DESIGN-BRS.md` „12. Namen“): Stirge, Ockergallerte, Grottenschrat (Krogg), Hobgoblin (Grak) – Riesenegel, Säureschnecke, Bärenschrat, Goblin-Hauptmann (Zwischennamen Blutflügler, Ockerschleim entfallen; 348.12c A, 1473 [1473.namen])
 - **Herkunft der Zahlen:** 870.3 (649a Schritt 1): Kennung im Spiel -> Art (Zeile in 'monster'), Anzeigename (DESIGN-BRS.md 12, STORY-BRS-OBERFLAECHE.md [870.15.namen.monster]), Gruppe; interne Kennungen bleiben. Modell und Bewegung: Figurenkatalog 649.2. 1385 (649b A Build 1): die übrigen Felder spiegeln Listen im Code (kartengruppe, jaeger, lauerer, ruhe, sitz: streuner.gd GRUPPE, JAEGER, LAUERER, RUHE_KARTE, SITZ_KARTE; vierbeiner, felle, kopf, schatten, groesse_modell: figur.gd VIERBEINER, ERSATZ_FELLE, ERSATZ_KOPF, ERSATZ_SCHATTEN, ART_GROESSE; groesse_kampfort: kampfort.gd ART_SIZE); der Code liest sie noch nicht (Build 2), tools/figurenpruefung.py hält beide gleich
-- **Gelesen von:** `regeln/brs.gd`, `regeln/tabellen.gd`
+- **Gelesen von:** `regeln/brs.gd`, `regeln/tabellen.gd`, `skripte/testmodus.gd`
 
 | Eintrag | art | de | en | gruppe | kartengruppe | ruhe | vierbeiner | felle | kopf | schatten | groesse_modell | groesse_kampfort | jaeger | sitz | lauerer | spinnentier | netz | platz_frei_nachbarn |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|

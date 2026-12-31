@@ -156,7 +156,7 @@ func _init() -> void:
 		print("LEDERKAPPE_K1_032 %d Fehler" % falsch)
 		quit(1 if falsch > 0 else 0)
 	elif OS.get_environment("KERNTEST") == "1":
-		print("LEDERKAPPE_K1_032 Teil B übersprungen (ohne Daten, KERNTEST=1, %d Fehler in Teil A)" % falsch)
+		print("LEDERKAPPE_K1_032 %d Fehler (nur Teil A; Teil B übersprungen: ohne Modelle, KERNTEST=1)" % falsch)
 		quit(1 if falsch > 0 else 0)
 	else:
 		falsch += 1

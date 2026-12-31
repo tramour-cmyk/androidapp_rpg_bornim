@@ -16,7 +16,7 @@ Windows- & Linux-tauglich (nutzt sys.executable, kein bash/pipefail), 100 % read
   - Diff gegen origin/main:
     (a) Verbotene Dateien (godot/project.godot, docs/firma/webseite/*, .claude/settings.local.json) -> ROT
         (mit --erlaube-verbotene nur nach ausdrücklicher Chef-Freigabe als Warnung)
-    (b) tools/sim444/werte.json geändert -> godot/tests/abstand_2170_code.gd lokal mit Godot headless
+    (b) tools/sim444/werte.json geändert -> godot/tests/abstand_2170_code.gd & godot/tests/brs_470.gd lokal mit Godot headless (brs_470.gd auch bei godot/regeln/*-Diff)
     (c) Neu hinzugefügte Tests (godot/tests/*.gd): sperrend & genau 1x in godot.yml, nicht doppelt in logik.txt,
         „ohne Daten / übersprungen“-Exit nur mit KERNTEST=1
     (d) Alle neu hinzugefügten Tests lokal mit Godot headless starten (ohne Modelle: bei Bedarf logik.txt prüfen)
@@ -546,10 +546,12 @@ def pruefe_godot_tests(
     yml_treffer_map: dict[str, list[str]],
     logik_counts: Counter,
 ) -> tuple[bool, list[str]]:
-    """(b) abstand_2170_code.gd bei werte.json-Diff + (d) alle neuen Tests lokal headless starten."""
+    """(b) abstand_2170_code.gd (werte.json) & brs_470.gd (werte.json oder godot/regeln/*) + (d) neue Tests lokal headless."""
     braucht_abstand = "tools/sim444/werte.json" in alle_diff
-    if not braucht_abstand and not neu_tests:
-        return True, ["OK   Godot-Lauf: weder werte.json geändert noch neue Tests"]
+    hat_regeln_diff = any(p.startswith("godot/regeln/") for p in alle_diff)
+    braucht_brs470 = braucht_abstand or hat_regeln_diff
+    if not braucht_abstand and not braucht_brs470 and not neu_tests:
+        return True, ["OK   Godot-Lauf: weder werte.json/regeln geändert noch neue Tests"]
 
     godot_bin = suche_godot()
     if not godot_bin:
@@ -562,15 +564,27 @@ def pruefe_godot_tests(
     meldungen.append(f"INFO Godot-Staging bereit in {dt_stage:.1f}s ({godot_bin})")
 
     ok = True
+    pflicht_tests: list[tuple[str, str]] = []
     if braucht_abstand:
-        rc, dt, stdout, out, sf = godot_test_laufen(godot_bin, g_dst, "res://tests/abstand_2170_code.gd", kerntest="0")
+        pflicht_tests.append(("abstand_2170_code.gd", "werte.json geändert"))
+    if braucht_brs470:
+        if braucht_abstand and hat_regeln_diff:
+            grund_brs = "werte.json & godot/regeln geändert"
+        elif braucht_abstand:
+            grund_brs = "werte.json geändert"
+        else:
+            grund_brs = "godot/regeln geändert"
+        pflicht_tests.append(("brs_470.gd", grund_brs))
+
+    for test_datei, grund in pflicht_tests:
+        rc, dt, stdout, out, sf = godot_test_laufen(godot_bin, g_dst, f"res://tests/{test_datei}", kerntest="0")
         if rc != 0 or sf:
             ok = False
-            meldungen.append(f"ROT  abstand_2170_code.gd (werte.json geändert, {dt:.1f}s): rc={rc}, sf={sf[:3]}")
+            meldungen.append(f"ROT  {test_datei} ({grund}, {dt:.1f}s): rc={rc}, sf={sf[:3]}")
             meldungen.extend("     " + z for z in out.splitlines()[-8:])
         else:
             letzte = stdout.splitlines()[-1] if stdout.splitlines() else "ok"
-            meldungen.append(f"OK   abstand_2170_code.gd ({dt:.1f}s): {letzte}")
+            meldungen.append(f"OK   {test_datei} ({dt:.1f}s): {letzte}")
 
     for rel in neu_tests:
         name = os.path.splitext(os.path.basename(rel))[0]

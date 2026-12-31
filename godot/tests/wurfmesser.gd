@@ -324,9 +324,16 @@ func _im_kampfort(zahl: int) -> void:
 	pruefe(_knopf(k, "Angriff").to_upper() == "ANGRIFF", "mit dem Bogen steht keine Zahl am Angriff")
 	k.ui._set_pick("place")
 	pruefe(_knopf(k, "Waffe: ").ends_with("×%d" % zahl), "der Waffenwechsel nennt die Zahl (%s)" % _knopf(k, "Waffe: "))
-	k.ui._set_pick("main")
-	k.order(["draw"])
+	# Chef 30.12., 23:40: „Waffe: Wurfmesser“ antippen, dann gleich den Gegner, ohne „Bestätigen“ dazwischen: er wirft und läuft nicht mit der alten Waffe hin
+	for b: Button in k.ui.orders.find_children("*", "Button", true, false):
+		if b.text.to_lower().begins_with("waffe: "): b.pressed.emit(); break
 	await _warte(k)
+	pruefe(h.weapon().id == MESSER and not k.ui.kerbe.vs.steht(), "der Wechsel gilt mit dem Antippen, nichts wartet auf „Bestätigen“")
+	var erster: String = k.mars.targets(h)[0].id
+	k.ui.kerbe.vs.tipp(h, k.ui.kerbe.plan(h, erster), erster)
+	pruefe(int(k.ui.kerbe.vs.r.get("tun", 0)) == 1 and int(k.ui.kerbe.vs.r.get("felder", -1)) == 0, "ein Tipp auf den Gegner plant den Wurf, keinen Weg (%s)" % [k.ui.kerbe.vs.r])
+	k.ui.kerbe.vs.leeren()
+	k.ui.refresh()
 	for i in zahl:
 		pruefe(_knopf(k, "Angriff").ends_with("×%d" % (zahl - i)), "vor Wurf %d steht „%s“" % [i + 1, _knopf(k, "Angriff")])
 		var ziel: String = k.mars.targets(h)[0].id

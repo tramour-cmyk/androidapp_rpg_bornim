@@ -9,10 +9,13 @@ signal getippt(gut: bool)
 const DP := AktionsKnopf.DP
 const LEUCHT := Color("#FFF2C8")   # kampf_ui.gd RING_LEUCHT
 const RADIUS_DP := 54.0
+# Chef 30.12., 23:18 („einmal Kreis rein und Kreis raus treffen“, „von innen nach außen“): beim Knacken waechst der zweite Ring von innen
+const SATZ_AUSSEN := {"de": "Tippen, wenn der kleine Ring auf dem großen liegt", "en": "Tap when the small ring lies on the large one"}
 const SATZ := {"de": "Tippen, wenn der große Ring auf dem kleinen liegt", "en": "Tap when the large ring lies on the small one"}
 
 var halt := false       # der Ring steht im Bild (laeuft oder nach dem Tippen fest)
 var laeuft := false
+var nach_aussen := false   # der bewegte Ring waechst aus der Mitte auf den festen zu
 var t_ms := 0.0
 var ring_ms := 1.0
 var fenster := 1.0
@@ -34,7 +37,9 @@ func _init() -> void:
 	add_child(satz)
 
 ## Ring auf, warten bis getippt oder vorbei; true, wenn der Tipp hoechstens fenster_ms neben dem Schluss lag
-func lauf(ring_ms_: float, fenster_ms: float, ort_: Vector3) -> bool:
+func lauf(ring_ms_: float, fenster_ms: float, ort_: Vector3, aussen := false) -> bool:
+	nach_aussen = aussen
+	satz.text = Sprache.t(SATZ_AUSSEN if aussen else SATZ)
 	ring_ms = ring_ms_; fenster = fenster_ms; ort = ort_
 	t_ms = 0.0
 	halt = true; laeuft = true
@@ -71,6 +76,6 @@ func _draw() -> void:
 	draw_arc(c, r0, 0, TAU, 64, Stil.BRIGHT.lerp(LEUCHT, jetzt), dick, true)
 	var k := maxf(1.0 - t_ms / ring_ms, -0.25)
 	var a := clampf(1.0 - absf(k) * 0.4, 0.3, 1.0)
-	var gross := r0 * (1.0 + 1.6 * k)
+	var gross := r0 * (1.0 - k if nach_aussen else 1.0 + 1.6 * k)
 	draw_arc(c, gross, 0, TAU, 64, Color(0, 0, 0, 0.5 * a), 6.0 * DP, true)
 	draw_arc(c, gross, 0, TAU, 64, Color(Stil.GOLD, a), 4.0 * DP, true)

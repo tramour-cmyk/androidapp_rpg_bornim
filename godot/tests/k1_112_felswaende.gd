@@ -261,6 +261,47 @@ func _alles() -> void:
 	kam.gieren = Kamera.NORD
 	kam.springe()
 
+	# 4d. Chef 30.12., 23:21 (Testbuild 336): dicht vor einer Wand (Held.RAND) bleibt sie stehen, von jeder Kachel und in jeder Drehung
+	var gestellt := 0
+	var falsch_weg: Array[String] = []
+	for dreh in range(0, 360, 15):   # mit zwei Fingern steht die Kamera in jedem Winkel (Bild des Chefs: etwa 52 Grad)
+		kam.gieren_ziel = float(dreh)
+		kam.gieren = float(dreh)
+		kam.springe()
+		var blick := -kam.global_basis.z
+		blick.y = 0.0
+		blick = blick.normalized()
+		for y in g.karte.hoehe:
+			for x in g.karte.breite:
+				var kt := Vector2i(x, y)
+				if not g.karte.begehbar(kt): continue
+				for i in rl.waende.size():
+					var n := rl.waende[i][3] as Vector3
+					if n.dot(blick) >= 0.3 or rl._wand_netze[i] == null: continue
+					if not String(g.karte.kacheln.get(g.karte.zeichen(kt - Vector2i(roundi(n.x), roundi(n.z))), {}).get("name", "")) in Nebel.HOEHLENFELS: continue
+					var box: AABB = rl._wand_netze[i][0]
+					var am_rand: Vector3 = g.karte.kachel_pos(kt) - n * (Karte.TS * 0.5 - Held.RAND)
+					# gehoert diese Wand zu dieser Kachel? Ihr Fels liegt unmittelbar hinter ihm
+					var hinter: Vector3 = am_rand - n * Karte.TS * 0.75 + Vector3.UP * 0.5
+					if not box.has_point(hinter): continue
+					spiel.held.global_position = g.karte.kachel_pos(kt)
+					rl._letzte_held_pos = Vector3.INF
+					rl._verdeckt.fill(false)
+					rl._aktualisiere_verdeckt(kam, blick)
+					if rl._verdeckt[i]: continue   # verdeckt hier schon von der Kachelmitte aus begehbaren Boden
+					for laengs: float in [-0.4, -0.2, 0.0, 0.2, 0.4]:   # die Buckel wechseln je Handbreit
+						spiel.held.global_position = am_rand + n.cross(Vector3.UP) * laengs * (Karte.TS - 0.01)
+						if g.karte.pos_kachel(spiel.held.global_position) != kt: continue
+						rl._letzte_held_pos = Vector3.INF
+						rl._verdeckt.fill(false)
+						rl._aktualisiere_verdeckt(kam, blick)
+						gestellt += 1
+						if rl._verdeckt[i]: falsch_weg.append("%s %s %+.1f %d Grad" % [rl.waende[i][0].name, kt, laengs, int(dreh)])
+	_pruef("Dicht vor der Wand bleibt sie stehen", gestellt > 0 and falsch_weg.is_empty(), "%d gestellt, %d weg, zuerst %s" % [gestellt, falsch_weg.size(), falsch_weg.slice(0, 6)])
+	kam.gieren_ziel = Kamera.NORD
+	kam.gieren = Kamera.NORD
+	kam.springe()
+
 	# 5. Zahl der Lampen und Schattenwerfer unveraendert
 	var lampen_ende: int = rl.find_children("*", "Light3D", true, false).size()
 	var schatten_ende: int = g.find_children("*_Schatten", "MeshInstance3D", true, false).size()

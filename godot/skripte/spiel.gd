@@ -1382,12 +1382,13 @@ func _knacke_truhe(k: Dictionary) -> void:
 	var hud := ui.visible
 	ui.visible = false
 	var gut := true
-	for _r in ringe:
-		var ok := await bratring.lauf(ring_ms, fenster_ms, ort)
+	for r in ringe * 2:   # je Zuhaltung einmal hinein, einmal von innen nach außen (Chef 30.12., 23:18 und 23:23)
+		var aussen := r % 2 == 1
+		var ok := await bratring.lauf(ring_ms, fenster_ms, ort, aussen)
 		if not ok:
 			klang("effekt", ["ring_daneben", 0.7])
 			gut = false
-		await get_tree().create_timer(float(cfg["urteil_s"])).timeout
+		await get_tree().create_timer(float(cfg["urteil_s" if aussen or not gut else "wechsel_s"])).timeout
 		if not gut: break
 	bratring.halt = false
 	bratring.queue_redraw()
@@ -1401,7 +1402,7 @@ func _knacke_truhe(k: Dictionary) -> void:
 
 # ---------------------------------------------------------------- 490 Heilkraeuter (Game.herbAt, pickHerbs): auf Blumenwiesen der Wildnis,
 # auf der Haelfte der Blumenkacheln, je Tag andere; gepflueckt mit dem Knopf (Mainz 23.12., sammle), nicht mehr im Darueberlaufen;
-# sie wachsen bei Sonnenaufgang (6:30) nach. K1-050: zusaetzlich 13 % aller f-Kacheln (26 % der leeren) als verborgene Kraeuter beim Spaehen.
+# sie wachsen bei Sonnenaufgang (6:30) nach. K1-050: zusaetzlich ein Teil der leeren f-Kacheln (kraut_bis) als verborgene Kraeuter beim Spaehen.
 const SONNENAUFGANG := 6 * 60 + 30   # Game.SUNRISE_MIN
 static func spaehen_werte() -> Dictionary: return BrsHeld.welt()["spaehen"]
 
@@ -1561,7 +1562,37 @@ func spaehen_suche() -> Array:
 			zustand.uebe(fert, uebung, gs if gs > 0 else -1)
 			funde.append({"art": "lauerer", "id": key, "kachel": s.kachel, "name": meldung})
 			raschel = true
-	# (c) verborgene Heilkraeuter auf leeren f-Kacheln (13 % aller / 26 % der leeren f-Kacheln)
+	# (d) Chef 30.12., 23:50 („Ja, das Spähen so erweitern“): ungeoeffnete Truhen und Gegner in Sicht, weiter weg als Verstecktes; jedes
+	# Stueck meldet er einmal, Gegner einmal je Begegnung. Mit mehr Koennen nennt er die Stufe des Gegners dazu
+	var weit := float(r) * float(cfg["sicht_mal"])
+	for k: Dictionary in karte.daten.get("kisten", []):
+		var t := Vector2i(int(k["x"]), int(k["y"]))
+		var key := "truhe:" + String(k["id"])
+		if zustand.has("kiste:" + String(k["id"])) or zustand.erspaeht.has(key): continue
+		if Vector2(t - h).length() > weit or not _spaeh_sichtbar(t) or not _spaeh_im_blick(t): continue
+		zustand.erspaeht[key] = 1
+		var label := Sprache.t({"de": "Truhe", "en": "Chest"})
+		if gebiet != null: gebiet.zeige_spaeh_marke(karte.kachel_pos(t) + Vector3(0, 1.0, 0), label, marke_s)
+		zustand.uebe(fert, uebung)
+		funde.append({"art": "truhe", "id": key, "kachel": t, "name": label})
+	if herde != null:
+		var hw := held_werte()
+		var genau: bool = hw.fertigkeit(fert) + hw.fertigkeit_bonus(fert) >= int(cfg["stufe_ab"])
+		for s: Streuner in herde.liste:
+			if not is_instance_valid(s) or s.temper() == "LAUERER" or s.jagt or spaehen_lauerer_seen.has(s.get_instance_id()): continue
+			if Vector2(s.kachel - h).length() > weit or not s.visible or not _spaeh_sichtbar(s.kachel) or not _spaeh_im_blick(s.kachel): continue
+			var label := Sprache.t({"de": Brs.name(s.art), "en": Brs.name(s.art, 1)})
+			if label == "": continue
+			spaehen_lauerer_seen[s.get_instance_id()] = true
+			var gs: int = Begleiter.gruppe(s.art).reduce(func(a, ff): return maxi(a, Kampfuebung.stufe_von(ff)), 0)
+			if genau and gs > 0: label += Sprache.t({"de": ", Stufe %d", "en": ", level %d"}) % gs
+			if gebiet != null: gebiet.zeige_spaeh_marke(s.position + Vector3(0, 2.35, 0), label, marke_s)
+			var key := spaeh_lauer_key(s)
+			if not zustand.erspaeht.has(key):     # geuebt wird jeder nur einmal
+				zustand.erspaeht[key] = 1
+				zustand.uebe(fert, uebung, gs if gs > 0 else -1)
+			funde.append({"art": "gegner", "id": key, "kachel": s.kachel, "name": label})
+	# (c) verborgene Heilkraeuter auf leeren f-Kacheln (Anteil kraut_von bis kraut_bis)
 	if art == "FOREST":
 		var tag := kraut_heute()
 		for y in range(maxi(0, h.y - r), mini(karte.hoehe, h.y + r + 1)):
