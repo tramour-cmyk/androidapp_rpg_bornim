@@ -1582,6 +1582,7 @@ jobs:
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/kampfbericht_test.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # Tests sichten (b): 416.5 Kampfbericht, 833 A neben die Spalte schließt
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/tips_536.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # Tests sichten (b): 536 langes Drücken erklärt (tip_schliessen 785.15)
           timeout 300 ~/godot/godot --headless --path . -s res://tests/auskunft_k1_087.gd 2>&1 | tee auskunftk1087.log | grep -E "^FEHLER|AUSKUNFT_K1_087|SCRIPT ERROR"; grep -q "^AUSKUNFT_K1_087 0 Fehler" auskunftk1087.log   # K1-087, K1-073 langer Druck auf Held oder Söldner: Name, Herkunft, Waffe und Wirkungen mit ihrem Satz
+          timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/kampf_englisch_k1_130.gd 2>&1 | tee kampfenglisch.log | grep -E "^FEHLER|KAMPF_ENGLISCH_K1_130|SCRIPT ERROR"; grep -q "^KAMPF_ENGLISCH_K1_130 0 Fehler" kampfenglisch.log   # K1-130 der Kampf folgt der Sprache des Spiels: Knöpfe, Bericht, Erklärtexte, Siegfenster
           set -o pipefail; timeout 180 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/koennen_tipps.gd 2>&1 | grep -E "^FEHLER|KOENNENTIPPS|SCRIPT ERROR"   # langes Drücken erklärt jede Kampfhandlung und jeden Zauber, auch auf grauen Knöpfen (Chef 29.12., 15:05)
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/messung_399.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # Tests sichten (b): 399.1 Gerät: Ort, Bilder, Blende, Ladezeit
           set -o pipefail; timeout 600 ~/godot/godot --headless --path . -s res://tests/aufruf_399.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # Tests sichten (b): 399.2 jeder Aufruf endet, Blende LEITWOLF (1223)
@@ -1897,11 +1898,11 @@ jobs:
           cd godot
           for o in lichtung waldrand teich baum felsen steinkreis; do
             PLATZ=$o VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json timeout 400 xvfb-run -a -s "-screen 0 1080x2340x24" \
-              ~/godot/godot --path . res://kampf/probe.tscn --rendering-driver vulkan --rendering-method mobile --resolution 540x1170 -- --bild=$GITHUB_WORKSPACE/bilder/kampforte/$o.png 2>&1 | grep -E "SCRIPT ERROR|^Dran" | cut -c1-300 || true
+              ~/godot/godot --path . res://kampf/probe.tscn --rendering-driver vulkan --rendering-method mobile --resolution 540x1170 -- --sprache=de --bild=$GITHUB_WORKSPACE/bilder/kampforte/$o.png 2>&1 | grep -E "SCRIPT ERROR|^Dran" | cut -c1-300 || true
           done
           # 806 (Chef 10.11., 08:58: „nächstes Mal Paar Nebel an/aus am selben Ort“): die Lichtung noch einmal ohne Nebel
           NEBEL_806=0 PLATZ=lichtung VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json timeout 400 xvfb-run -a -s "-screen 0 1080x2340x24" \
-            ~/godot/godot --path . res://kampf/probe.tscn --rendering-driver vulkan --rendering-method mobile --resolution 540x1170 -- --bild=$GITHUB_WORKSPACE/bilder/kampforte/lichtung-ohne-nebel.png 2>&1 | grep -E "SCRIPT ERROR" | cut -c1-300 || true
+            ~/godot/godot --path . res://kampf/probe.tscn --rendering-driver vulkan --rendering-method mobile --resolution 540x1170 -- --sprache=de --bild=$GITHUB_WORKSPACE/bilder/kampforte/lichtung-ohne-nebel.png 2>&1 | grep -E "SCRIPT ERROR" | cut -c1-300 || true
           ls -l $GITHUB_WORKSPACE/bilder/kampforte
       # 806 (278.19: Schatten und Bäume/Boden sind die Hebel): Lichtung vorher (ALT_806=1: Bäume mit Schlagschatten, Schattenkarte 4096)
       # und nachher (Baumschatten nur gemalt, Schattenkarte 2048) nebeneinander; nur von Hand mit kampf=806
@@ -1914,7 +1915,7 @@ jobs:
           sudo apt-get install -y -q mesa-vulkan-drivers xvfb > /dev/null || true
           for v in alt neu; do
             env $([ $v = alt ] && echo ALT_806=1) PLATZ=lichtung VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json timeout 400 xvfb-run -a -s "-screen 0 1080x2340x24" \
-              ~/godot/godot --path . res://kampf/probe.tscn --rendering-driver vulkan --rendering-method mobile --resolution 540x1170 -- --bild=$B/$v.png 2>&1 | grep -E "SCRIPT ERROR" | cut -c1-300 || true
+              ~/godot/godot --path . res://kampf/probe.tscn --rendering-driver vulkan --rendering-method mobile --resolution 540x1170 -- --sprache=de --bild=$B/$v.png 2>&1 | grep -E "SCRIPT ERROR" | cut -c1-300 || true
           done
           # links vorher, rechts nachher, 8 px schwarz dazwischen (ImageMagick aus „Bildwerkzeuge“)
           convert $B/alt.png \( -size 8x1 xc:black \) -gravity center $B/neu.png -background black +append $B/806-schatten-vorher-nachher.png || true
