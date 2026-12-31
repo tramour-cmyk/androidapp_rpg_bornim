@@ -257,7 +257,7 @@ func _alles() -> void:
 	await _wald_517(k)
 	_kampf_1750(k)
 	# Klang zur Tat (Kaufen, Brauen, Rasten): jede Tat hat Aufnahmen und klingt einmal
-	for was in ["muenzen", "brauen", "heilen"]:
+	for was in ["muenzen", "fund", "brauen", "heilen"]:
 		var soll: Array = k.umgebung.get("taten", {}).get(was, ["", 0.0])
 		k.protokoll.clear()
 		k.tat(was)

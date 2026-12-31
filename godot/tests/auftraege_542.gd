@@ -22,6 +22,55 @@ func lies(spiel) -> Array:
 		await process_frame
 	return gelesen
 
+## K1-082, K1-083 (Chef 31.12.): Gold und Gabe aus einem Gespräch klingen einmal, die Truhe nur mit ihrem eigenen Klang, jede
+## Bezahlung bei Borin einmal; ein leerer Beutel (0 Gold) schweigt
+func _klaenge() -> Array:
+	return root.get_node("Klang").protokoll.map(func(e): return String(e.was).get_slice("_", 0)).filter(func(w): return w in ["coins", "loot", "chest"])
+
+func _klang_082(spiel) -> void:
+	var k = root.get_node("Klang")
+	for fall in [["Gold im Gespräch", [{"art": "gold", "anzahl": 3}], ["coins"]], ["Gabe im Gespräch", [{"art": "geben", "ding": "herbs", "anzahl": 1}], ["loot"]],
+			["kein Gold", [{"art": "gold", "anzahl": 0}], []]]:
+		k.protokoll.clear()
+		spiel.spiele(fall[1])
+		await process_frame
+		pruefe("Klang " + String(fall[0]), _klaenge(), fall[2])
+		await lies(spiel)
+	k.protokoll.clear()
+	spiel.oeffne_kiste({"id": "probe_082", "ding": "herbs", "gold": 2})
+	await process_frame
+	await lies(spiel)
+	pruefe("Klang Truhe wie bisher", _klaenge(), ["chest"])
+	var z: Zustand = spiel.zustand
+	var gold := z.gold
+	z.gold = 500
+	var stuecke := []
+	for i in 2: stuecke.append({"uid": 9080 + i, "base": "longsword", "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "haltbar": 40.0})
+	z.beutel.append_array(stuecke)
+	for fall in [["einzeln", 1, ["coins"]], ["alles", 0, ["coins"]]]:
+		k.protokoll.clear()
+		spiel.oeffne_reparatur("borin")
+		await process_frame
+		var vor := z.gold
+		var rs = spiel.reparatur_schirm
+		if int(fall[1]) == 1:
+			if Reparatur.einzeln(z, stuecke[0], "borin"): rs._bezahlt()
+		elif Reparatur.alles(spiel.held_werte(), z, "borin"): rs._bezahlt()
+		pruefe("Reparatur %s bezahlt" % fall[0], z.gold < vor, true)
+		pruefe("Klang Reparatur " + String(fall[0]), _klaenge(), fall[2])
+		rs.schliesse()
+		await process_frame
+		await lies(spiel)
+	k.protokoll.clear()
+	spiel.oeffne_reparatur("borin")
+	await process_frame
+	if spiel.reparatur_schirm != null: spiel.reparatur_schirm.schliesse()
+	await process_frame
+	pruefe("Klang ohne Reparatur", _klaenge(), [])
+	await lies(spiel)
+	for g in stuecke: z.beutel.erase(g)
+	z.gold = gold
+
 func _lauf() -> void:
 	Sprache.lade()
 	if Sprache.aktiv() != "de": Sprache.wechsle()
@@ -41,6 +90,7 @@ func _lauf() -> void:
 	for i in 5: await process_frame
 	await lies(spiel)
 	var sz: Zustand = spiel.zustand
+	await _klang_082(spiel)
 	spiel.spiele([{"art": "geben", "ding": "ring_protection", "anzahl": 1}])
 	await process_frame
 	var t: Array = await lies(spiel)

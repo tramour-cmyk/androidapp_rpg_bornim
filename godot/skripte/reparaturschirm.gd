@@ -5,6 +5,7 @@ extends Control
 # antippbar; was das Gold nicht deckt, ausgegraut. Zu (Abbrechen, Android-Zurueck, daneben tippen, alles repariert): Signal zu.
 
 signal zu(repariert: bool)
+signal bezahlt
 
 const DP := AktionsKnopf.DP
 
@@ -23,6 +24,10 @@ func _init(hw_: BrsHeld, z_: Zustand, wer_ := "borin") -> void:
 
 func _ready() -> void: baue()
 
+func _bezahlt() -> void:
+	repariert = true
+	bezahlt.emit()
+
 func baue() -> void:
 	if offen != null and is_instance_valid(offen):
 		_neu = true
@@ -36,12 +41,12 @@ func baue() -> void:
 	var zeilen: Array = []
 	var alles_preis := int(a["preis"])
 	zeilen.append(zeile(Sprache.t(Geschichte.mit_gold(Geschichte.BORIN_REP["alles"], alles_preis)), "", z.gold >= alles_preis, Stil.BRIGHT, func():
-		if Reparatur.alles(hw, z, wer): repariert = true
+		if Reparatur.alles(hw, z, wer): _bezahlt()
 		schliesse()))
 	for g: Dictionary in a["stuecke"]:
 		var p := Reparatur.preis(g, wer, z)
 		zeilen.append(ReparaturSchirm.stueck_zeile(g, "%d Gold" % p if de else "%d gold" % p, z.gold >= p, func():
-			if Reparatur.einzeln(z, g, wer): repariert = true
+			if Reparatur.einzeln(z, g, wer): _bezahlt()
 			baue()))
 	offen = Menue.fenster(self, Sprache.t(Menue.SET_TEXT["wahl"]), Stil.GOLD, zeilen, [[Sprache.t(Menue.ABBRECHEN), func(): pass]])
 	for c: Control in zeilen: c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
