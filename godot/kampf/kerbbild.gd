@@ -1039,17 +1039,24 @@ func tippen(p: Vector2) -> bool:
 	# 322.6 (Chef 14.12., 14:18: „wenn die … Gegner eng beieinander stehen zu dritt, da den richtigen zu erwischen“): unter allen
 	# Figuren, die der Finger trifft, zählt die, deren Mitte ihm am nächsten liegt (gemessen an ihrer Größe), nicht die erste der Liste
 	var g: Variant = _am_finger(m.gk.gegner().filter(func(x: Variant) -> bool: return x.standing()), p)
+	if vs.zielt():     # Chef 31.12., 14:37 (nicht nur auf Gegner): wer Ziel sein kann, wird es, das gewählte Ziel löst aus; das gilt auch für Gefährten und ihn selbst
+		var o: Array = vs.plan["order"].duplicate()
+		var wen: Array = ui.ziele_von(f, o).filter(func(x: Variant) -> bool: return x != f or _trifft_selbst(f, p))
+		var z: Variant = _am_finger(wen, p)
+		if z != null and g != null and not g in wen and _naehe(g, p) < _naehe(z, p):     # der Finger meint den Gegner dahinter
+			z = null
+		if z != null and (f in wen or not _trifft_selbst(f, p) or _naehe(z, p) < _naehe(f, p)):
+			if vs.ziel_id() == z.id:
+				vs.bestaetigen(f)
+			else:
+				o[2] = z.id
+				vs.handlung(f, o, String(vs.plan["name"]))
+			return true
 	if _trifft_selbst(f, p) and (g == null or _naehe(f, p) <= _naehe(g, p)):
 		offen = not offen
 		ui.refresh()
 		return true
-	if g != null and vs.zielt():     # der gewählte Zauber bleibt gewählt: ein anderer Gegner wird sein Ziel, derselbe löst aus (vorher wurde daraus der Waffenschlag)
-		var o: Array = vs.plan["order"].duplicate()
-		if vs.marke == g.id:
-			vs.tipp(f, vs.plan, g.id)
-		elif ui.ziele_von(f, o).has(g):
-			o[2] = g.id
-			vs.handlung(f, o, String(vs.plan["name"]))
+	if g != null and vs.zielt():     # ein Gegner, der kein Ziel sein kann: der gewählte Zauber bleibt gewählt (vorher wurde daraus der Waffenschlag)
 		return true
 	var ziele: Array = m.targets(f)
 	var vom_geist: Array = vs.r.get("ziele", []) if vs.steht() and vs.plan.get("hin") is Vector2 else []

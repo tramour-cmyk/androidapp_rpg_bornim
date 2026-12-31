@@ -138,7 +138,7 @@ func tipp(f: Variant, p: Dictionary, mk: String) -> bool:
 func handlung(f: Variant, o: Array, name: String) -> void:
 	var g: Variant = _m().by_id(String(o[2])) if String(o[0]) in ["use", "throw"] and o.size() > 2 else null
 	# Chef 31.12., 11:55 („ich wähle einen Zauber … dann muss ich ja ein Ziel wählen dafür“): geht die Handlung auf einen Gegner, ist er
-	# das Ziel der Vorschau (roter Ring), und ein Tipp auf ihn löst sie aus; alles andere löst nur „Bestätigen“ aus
+	# das Ziel der Vorschau (roter Ring); der Tipp auf das Ziel löst aus, auch auf Gefährten oder ihn selbst (ziel_id, kerbbild.gd tippen)
 	var mk := String(g.id) if g != null and g.side == "FOES" else "h:" + var_to_str(o)
 	plan = {"order": o, "name": name}
 	marke = mk
@@ -146,9 +146,14 @@ func handlung(f: Variant, o: Array, name: String) -> void:
 	ui.refresh()
 
 
-## steht eine Handlung mit einem Gegner als Ziel (Zauber, Kampfhandlung, Wurf)?
+## das Ziel der stehenden Handlung (Zauber, Kampfhandlung, Wurf), Gegner, Gefährte oder er selbst; "": keine
+func ziel_id() -> String:
+	var o: Array = plan.get("order", [])
+	return String(o[2]) if o.size() > 2 and String(o[0]) in ["use", "throw"] else ""
+
+
 func zielt() -> bool:
-	return steht() and plan.has("order") and not marke.begins_with("h:")
+	return ziel_id() != ""
 
 
 ## Rechnung zu einer Handlung: Trank, Tausch und Waffe gehen vorweg, der Zug geht weiter (kerbe.gd trank_vorweg, tausch_vorweg,
