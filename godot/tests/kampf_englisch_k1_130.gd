@@ -5,7 +5,7 @@ extends SceneTree
 # Wechsel, Vorschau eines Zaubers, ein ganzer Zug, Siegfenster.
 # (1) Regeln und Oberfläche bekommen die Sprache von selbst (niemand setzt hier lang).
 # (2) en: kein Text trägt deutsche Wörter oder Umlaute, keiner steht wortgleich im deutschen Lauf (außer Namen und Wörtern, die in
-#     beiden Sprachen gleich sind, WORT_IN_BEIDEN). (3) de: die Knöpfe heißen wie bisher.
+#     beiden Sprachen gleich sind, GLEICH). (3) de: die Knöpfe heißen wie bisher.
 # (4) Die Merkmale der Gegner (jung, rostige Waffe …) haben ein englisches Wort.
 # Ohne Kaufmodelle überspringt nur der Kerntest (KERNTEST=1).
 # Aufruf im Ordner godot: --headless --fixed-fps 30 -s res://tests/kampf_englisch_k1_130.gd   -> „KAMPF_ENGLISCH_K1_130 0 Fehler“
@@ -15,7 +15,7 @@ const Probe = preload("res://kampf/probe.gd")
 const KampfUi = preload("res://kampf/kampf_ui.gd")
 const KNOEPFE := {"de": ["ANGRIFF", "KÖNNEN", "TASCHE", "WECHSEL", "FLUCHT"], "en": ["ATTACK", "ABILITIES", "BAG", "SWITCH", "RUN"]}
 const SIEG := {"de": "SIEG", "en": "VICTORY"}
-const WORT_IN_BEIDEN := ["elric", "brakka", "wolf", "mana", "gold", "auto"]
+const GLEICH := ["elric", "brakka", "wolf", "mana", "gold", "auto"]
 
 var fehler := 0
 var kf: Variant
@@ -182,7 +182,7 @@ func _lauf() -> void:
 				alle_de[x] = true
 		for s: String in en:
 			for x: String in en[s]:
-				var eigen: bool = wort.search_all(x).any(func(w: RegExMatch) -> bool: return not WORT_IN_BEIDEN.has(w.get_string().to_lower()))
+				var eigen: bool = wort.search_all(x).any(func(w: RegExMatch) -> bool: return not GLEICH.has(w.get_string().to_lower()))
 				_pruef(deutsch.search(x) == null and not (eigen and alle_de.has(x)), "en, %s: „%s“" % [s, x])
 	print("KAMPF_ENGLISCH_K1_130 %d Fehler" % fehler)
 	quit(1 if fehler else 0)
