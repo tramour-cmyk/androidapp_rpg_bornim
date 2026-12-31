@@ -119,3 +119,5 @@ addons/pfeil_avr/
 !daten/wolf_sprung.json
 # K1-122: Linker Faustschluss um die Fackel im Kampf, Zahlen
 !daten/fackel_hand.json
+# K1-014: Stich mit Schwert und Rapier auch mit Schild, Zahlen
+!daten/stich_schild.json
