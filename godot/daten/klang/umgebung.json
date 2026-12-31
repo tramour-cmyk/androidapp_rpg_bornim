@@ -31,6 +31,7 @@
 	"taten_quelle": "Klang zur Tat wie in der alten Fassung (Game.kt Sound.COINS, HEAL, POTION; Chef 26.12.): [Klang, Pegel]; muenzen: Kaufen, Verkaufen, Met, Fleisch, Zimmer; brauen: bei Morwen; heilen: nach jeder Rast und bei Osric. Gedämpft: sonst 0,8, heilen klingt lang und lauter, darum am leisesten",
 	"taten": {
 		"muenzen": ["coins", 0.7],
+		"fund": ["loot", 0.7],
 		"brauen": ["potion", 0.6],
 		"heilen": ["heal", 0.25]
 	}

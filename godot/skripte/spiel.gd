@@ -1296,8 +1296,8 @@ func _gib_kisteninhalt(k: Dictionary) -> Array:
 	if k.has("ding"):
 		var ding := String(k["ding"])
 		if ding == Geschichte.CLASS_WEAPON: ding = Geschichte.truhen_waffe(held_werte().fertigkeiten_jetzt())   # 632, 870.4: nach der stärksten Fertigkeit
-		bef.append({"art": "geben", "ding": ding, "anzahl": int(k.get("anzahl", 1))})
-	if int(k.get("gold", 0)) > 0: bef.append({"art": "gold", "anzahl": int(k["gold"])})
+		bef.append({"art": "geben", "ding": ding, "anzahl": int(k.get("anzahl", 1)), "truhe": true})
+	if int(k.get("gold", 0)) > 0: bef.append({"art": "gold", "anzahl": int(k["gold"]), "truhe": true})
 	return bef
 
 # ---------------------------------------------------------------- K1-090 Verschlossene Truhen (ohne Fallen; Bratring + Kraft-Laerm)
@@ -1868,7 +1868,8 @@ func weiter() -> void:
 				var vm := String(c["marke"])
 				var vv: Array = zustand.varianten.get(vm, [0, -1])
 				zustand.varianten[vm] = [int(vv[0]) + 1, int(c["wahl"])]
-			"geben":
+			"geben":   # K1-082 (Chef 31.12.): Gabe aus einem Gespräch hörbar; die Truhe hat ihren eigenen Klang
+				if not bool(c.get("truhe", false)): klang("tat", ["fund"])
 				if String(c["ding"]).begins_with("@gear:"):   # 399.1 Game.kt Cmd.Give „@gear:RARITY:SLOT“ (Jorins Kopfschutz)
 					zeige({"text": Sprache.u("found", [gear_gabe(String(c["ding"]))])})
 					return
@@ -1883,6 +1884,7 @@ func weiter() -> void:
 			"kurz": ui.kurz(Sprache.t(c["text"]))   # 3.3: Notiz „Ruf bei {person} ↑“ (Auftraege.abgabe)
 			"probe_bestanden": ui.kurz(probe_bestanden(c))   # Bewaehrungsprobe ausserhalb des Kampfs abgeliefert (Auftraege.abgabe)
 			"gold":
+				if not bool(c.get("truhe", false)) and int(c["anzahl"]) > 0: klang("tat", ["muenzen"])   # K1-082
 				zustand.gold += int(c["anzahl"])
 				zeige({"text": Sprache.u("foundGold", [int(c["anzahl"])])})
 				return
@@ -2849,6 +2851,7 @@ func oeffne_reparatur(wer: String) -> void:
 	ebene.layer = 40
 	add_child(ebene)
 	reparatur_schirm = ReparaturSchirm.new(held_werte(), zustand, wer)
+	reparatur_schirm.bezahlt.connect(klang.bind("tat", ["muenzen"]))   # K1-083 (Chef 31.12.): Münzen, je Bezahlung einmal
 	ebene.add_child(reparatur_schirm)
 	reparatur_schirm.zu.connect(func(rep: bool):
 		ebene.queue_free()
