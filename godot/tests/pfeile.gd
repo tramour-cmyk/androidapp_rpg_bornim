@@ -7,6 +7,7 @@ extends SceneTree
 # 5. Spielstand: Köcher bleibt, alter Stand mit Bogen bekommt einmal Pfeile, ohne Bogen keine; der Köcher fasst nur so viel
 # 6. Pfeile passen nie zur Armbrust und sind nicht verkäuflich
 # 7. Kauf bei Thessa im Bündel, nur was in den Köcher passt; Schnitzen am Feuer (Zeit, Jagd, Obergrenze); Beute des Spähers
+# 8. Ausrüstungsbild: Zeile nur mit Bogen, Felder klappen auf, Tippen wählt eine vorhandene Art, der Schaden folgt
 # Aufruf: im Ordner godot mit -s res://tests/pfeile.gd   (Exit 0 = gut)
 
 const Mars = preload("res://regeln/mars.gd")
@@ -93,6 +94,7 @@ func _lauf() -> void:
 	_kauf()
 	_schnitzen()
 	_beute()
+	await _bild_ausruestung()
 	print("PFEILE %d Fehler" % fehler)
 	quit(0 if fehler == 0 else 1)
 
@@ -285,3 +287,52 @@ func _beute() -> void:
 	pruefe(absf(oft / 200.0 - chance) < 0.12, "der Späher lässt Pfeile da: %d von 200" % oft)
 	pruefe(_mit_pfeilen("goblin_archer", null) == 0, "ohne Köcher (Probekampf) keine Pfeile als Beute")
 	pruefe(_mit_pfeilen("wolf", {HOLZ: 5}) == 0, "der Wolf trägt keine")
+
+
+func _tippe(c: Control) -> void:
+	for unten: bool in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = unten
+		c.gui_input.emit(e)
+	await create_timer(0.4).timeout
+
+
+func _alle_texte(n: Node) -> String:
+	return " | ".join(PackedStringArray(n.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text.replace(char(0xA0), " "))))
+
+
+func _bild_ausruestung() -> void:
+	var z := Zustand.new()
+	z.koecher = {HOLZ: 18, "arrow_steel": 12}
+	var hw := BrsHeld.fuer_spiel("T", "Mensch", "Jägerkind", z.neue_uid)
+	var m := Menue.new(hw, z)
+	root.add_child(m)
+	await process_frame
+	m.reiter = "ausruestung"
+	m.baue()
+	await process_frame
+	pruefe(_alle_texte(m).contains("Pfeile: Holzpfeil | Tippen: Pfeilart wählen | 18"), "die Zeile nennt Art und Zahl")
+	pruefe(m.find_child("Pfeil_arrow_steel", true, false) == null, "die Felder sind erst zu")
+	await _tippe(m.find_child("Pfeilzeile", true, false))
+	pruefe(m.find_children("Pfeil_*", "", true, false).size() == 5, "antippen klappt fünf Felder auf")
+	var gespeichert := [0]
+	m.speichern.connect(func() -> void: gespeichert[0] += 1)
+	var holz := m.schaden_mit_pfeil(hw.waffe())
+	await _tippe(m.find_child("Pfeil_arrow_poison", true, false))
+	pruefe(z.pfeil == "" and gespeichert[0] == 0, "eine Art ohne Vorrat ist nicht wählbar")
+	await _tippe(m.find_child("Pfeil_arrow_steel", true, false))
+	pruefe(z.pfeil == "arrow_steel" and gespeichert[0] == 1 and _alle_texte(m).contains("Pfeile: Pfeil mit Stahlspitze"), "ein Feld wählt die Art und speichert")
+	pruefe(m.schaden_mit_pfeil(hw.waffe()) > holz and m.schaden_mit_pfeil(_stueck("dagger")) == hw.schaden_mit(_stueck("dagger")), "der angezeigte Schaden folgt der Pfeilart, nur beim Bogen")
+	z.koecher = {}
+	m.baue()
+	pruefe(_alle_texte(m).contains("Köcher leer") and m.find_child("Pfeil*", true, false) == null and m.schaden_mit_pfeil(hw.waffe()) == hw.schaden(), "leerer Köcher wird gesagt")
+	m.queue_free()
+	m = Menue.new(BrsHeld.fuer_spiel("T", "Mensch", "Wachsoldat", z.neue_uid), Zustand.new())
+	root.add_child(m)
+	await process_frame
+	m.reiter = "ausruestung"
+	m.baue()
+	pruefe(m.find_child("Pfeilzeile", true, false) == null, "ohne Bogen keine Zeile")
+	m.queue_free()
+	await process_frame

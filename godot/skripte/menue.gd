@@ -245,7 +245,7 @@ func held() -> void:
 		var bis := roundi(Brs.bedarf(int(st["stufe"])))
 		balken(Sprache.u("xp"), int(st["ep"]), bis, Leiste.GOLD_HELL, ("St. " if de else "Lv ") + str(hw.stufe))   # 1448 A: bei Erfahrung die Stufe
 	luecke(8)
-	zeile("%s %d   %s %d   %s %d %%" % [KAMPFWERT["schutz"][0 if de else 1], hw.schutzwert(), KAMPFWERT["schaden"][0 if de else 1], hw.schaden(),
+	zeile("%s %d   %s %d   %s %d %%" % [KAMPFWERT["schutz"][0 if de else 1], hw.schutzwert(), KAMPFWERT["schaden"][0 if de else 1], schaden_mit_pfeil(hw.waffe()),
 		KAMPFWERT["krit"][0 if de else 1], hw.krit_prozent()], 15, Stil.TEXT, true)   # 584: MenuScreen.kt 605
 	if hw.waffe() != null: zeile(Beute.name(hw.waffe()), 14, Stil.DIM)
 	luecke(10)
@@ -1892,6 +1892,7 @@ func ausruestung() -> void:
 			t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			puppe.add_child(t)
 	inhalt.add_child(puppe)
+	if z.hat_bogen(hw): pfeil_zeile()   # K1-120
 	luecke(10)
 	inhalt.add_child(Spielstaende.linie())   # Leitfaden „Grund und Rahmen“: Zwischenüberschrift durch schlichte Linie getrennt (Nacht 22.12., Chef)
 	zeile(("Kampfwerte" if de else "Combat stats").to_upper(), 14, Stil.GOLD).add_theme_font_override("font", Stil.variante(3.0))
@@ -1901,9 +1902,9 @@ func ausruestung() -> void:
 	if hw.max_mana() > 0: wert_zeile(KAMPFWERT["mana"][i], "%d/%d" % [hw.mana, hw.max_mana()])
 	wert_zeile(KAMPFWERT["ausdauer"][i], str(roundi(hw.ausdauer_s())))
 	wert_zeile(KAMPFWERT["schutz"][i], str(hw.schutzwert()))
-	wert_zeile(KAMPFWERT["schaden"][i], str(hw.schaden()))
+	wert_zeile(KAMPFWERT["schaden"][i], str(schaden_mit_pfeil(hw.waffe())))
 	# K1-081: die Zweitwaffe darunter, gerechnet wie im Kampf nach dem Wechsel; ohne Zweitwaffe keine Zeile
-	if hw.zweite != null: wert_zeile("%s (%s)" % [KAMPFWERT["schaden"][i], platzname(BrsHeld.ZWEITE)], str(hw.schaden_mit(hw.zweite)))
+	if hw.zweite != null: wert_zeile("%s (%s)" % [KAMPFWERT["schaden"][i], platzname(BrsHeld.ZWEITE)], str(schaden_mit_pfeil(hw.zweite)))
 	wert_zeile(KAMPFWERT["krit"][i], ("%d %%" if de else "%d%%") % hw.krit_prozent())
 	if hw.zweite != null: wert_zeile("%s (%s)" % [KAMPFWERT["krit"][i], platzname(BrsHeld.ZWEITE)], ("%d %%" if de else "%d%%") % hw.krit_mit(hw.zweite))
 	# 785.6 (MenuScreen.kt 882–887): wie alt die Boni der getragenen Stuecke, die nicht schon in einem Wert stecken; Lebensraub,
@@ -1913,6 +1914,79 @@ func ausruestung() -> void:
 		if hw.bonus(a) > 0: wert_zeile(boni[a][i], ("+%d %%" if de else "+%d%%") % hw.bonus(a))
 	var ad: Dictionary = BrsHeld.daten()["affixdaten"]
 	if hw.bonus("MAGIC_FIND") > 0: wert_zeile(Sprache.t(ad["MAGIC_FIND"]["name"]), "+%d%%" % hw.bonus("MAGIC_FIND"))
+
+# K1-120 (Chef 30.12.): die Zeile mit der Pfeilart und ihrer Zahl unter der Figur; antippen klappt fünf Felder auf, ein Feld wählt die
+# Art. Texte Vorschlag vom 31.12., Abnahme offen. Aufbau nach DESIGN-STIL „Antippbar“ (Zeile ohne Rahmen, Winkel wie gruppen_kopf) und
+# „Grund und Rahmen“ (Rahmen nur am Behälter, gewählt BRIGHT auf RAISED)
+const PFEILE_WORT := {"de": "Pfeile", "en": "Arrows"}
+const PFEIL_TIPPEN := {"de": "Tippen: Pfeilart wählen", "en": "Tap to choose arrows"}
+const KOECHER_LEER := {"de": "Köcher leer", "en": "Quiver empty"}
+var pfeile_offen := false
+
+## die Art, die der Held jetzt verschiesst; "" bei leerem Köcher
+func pfeilart() -> String:
+	for id: String in Pfeile.arten(): return Pfeile.aktuelle(z.koecher, z.pfeil, String(Pfeile.art(id)["gruppe"]))
+	return ""
+
+## Schaden mit der Waffe [g] wie in der Anzeige, beim Bogen mit dem Faktor der gewählten Pfeilart (im Kampf mars.gd _brs_waffe)
+func schaden_mit_pfeil(g: Variant) -> int:
+	var id := pfeilart()
+	var n := hw.schaden_mit(g)
+	return Brs.runde(n * float(Pfeile.art(id).get("schaden", 1.0))) if g != null and Pfeile.passt(id, hw.gruppe_mit(g)) else n
+
+func pfeil_zeile() -> void:
+	var id := pfeilart()
+	var h := HBoxContainer.new()
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.custom_minimum_size.y = 48 * DP
+	h.add_theme_constant_override("separation", int(10 * DP))
+	h.add_child(Menue.vorrat_bild(id if id != "" else String(Pfeile.w()["ersatz"][0])))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	v.add_child(Stil.txt("%s: %s" % [Sprache.t(PFEILE_WORT), Laden.name(id)] if id != "" else Sprache.t(KOECHER_LEER), 15, Stil.TEXT if id != "" else Spielstaende.mangel()))
+	if id != "": v.add_child(Stil.txt(Sprache.t(PFEIL_TIPPEN), 13, Stil.DIM))
+	h.add_child(v)
+	var n := Stil.zeile(str(z.anzahl(id) if id != "" else 0), 15, Stil.BRIGHT)
+	n.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(n)
+	luecke(4)
+	if id == "":   # nichts zu wählen: nur die Auskunft
+		inhalt.add_child(h)
+		return
+	h.add_child(Bestiarium._winkel(pfeile_offen, DP))
+	var k := Spielstaende.tippbar(h, func(): pfeile_offen = not pfeile_offen; baue())
+	k.name = "Pfeilzeile"
+	inhalt.add_child(k)
+	if not pfeile_offen: return
+	var r := HBoxContainer.new()
+	r.add_theme_constant_override("separation", int(4 * DP))
+	for a: String in Pfeile.arten(): r.add_child(pfeil_feld(a, a == id))
+	inhalt.add_child(r)
+
+func pfeil_feld(id: String, gewaehlt: bool) -> Control:
+	var n := z.anzahl(id)
+	var p := PanelContainer.new()
+	p.name = "Pfeil_" + id
+	p.add_theme_stylebox_override("panel", Stil.kasten(Stil.RAISED if gewaehlt else Color.BLACK, Stil.LINE, 1.0))
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	p.custom_minimum_size.y = 56 * DP
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var b := Menue.vorrat_bild(id)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	if n < 1: b.modulate.a = 0.35
+	v.add_child(b)
+	var t := Stil.zeile(str(n), 14, Stil.BRIGHT if gewaehlt else (Stil.TEXT if n > 0 else Stil.DIM))
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(t)
+	p.add_child(v)
+	if n > 0: tippbar(p, func(): z.pfeil = id; speichern.emit(); baue())
+	return p
 
 func wert_zeile(wort: String, wert: String) -> void:
 	var r := HBoxContainer.new()
