@@ -64,6 +64,7 @@ var fehler := []
 var kaempfe := 0
 var zuege := 0
 var messungen := 0
+var abspruenge := 0    # K1-093: davon am Absprung eines angesagten Sprungs
 var figuren := {}
 var groesster := [0.0, ""]
 var pruef_punkte := 0   # wie oft mars.arena_punkte gegen die Ebene geprüft
@@ -134,6 +135,7 @@ func _run() -> void:
 	print("ABLESEN2188 Auskunft: nach %d Bildern noch im Gang (Kampfdauer, 2188.6): %d %s; längste Spanne ohne Meldung %.1f s (%s), hängend ab %.0f s" % [DAUER_BILDER, lang.size(), ", ".join(lang), float(luecke_max[0]) / 30.0, luecke_max[1], HAENGT_BILDER / 30.0])
 	print("ABLESEN2188 %d Kämpfe, %d Züge, %d Figuren (%d Messungen), größter Abstand %.3f m (%s), %d Verstöße; Punkte der Ebene %d-mal versetzt, zusammen %.1f m; arena_punkte %d-mal gegen die Ebene geprüft" % [kaempfe, zuege,
 			figuren.size(), messungen, groesster[0], groesster[1], fehler.size(), bewegt, weg_m, pruef_punkte])
+	print("ABLESEN2188 Auskunft: %d Messungen am Absprung" % abspruenge)
 	print("ABLESEN2188 " + ("gut" if fehler.is_empty() else "FEHLER"))
 	quit(1 if not fehler.is_empty() else 0)
 
@@ -261,6 +263,17 @@ func _messen(kf, foe: String, s: int, zug: int, w: int, wer) -> void:
 			continue
 		var pk: Vector2 = pk_e[f.id]
 		var ziel: Vector3 = kf._ground(pk.x, pk.y)
+		# K1-093: ein Wolf, der seinen Sprung angesagt hat, wartet zwischen Weg und Schlag an der Absprungstelle (figur.gd satz_ab). Dort
+		# muss sein Landepunkt der Punkt der Ebene sein, er steht genau am Absprung, und die nächste Meldung, die ihn nennt, ist sein Schlag
+		if fig.satz_ab != Vector3.INF:
+			abspruenge += 1
+			var wo_ab := "%s Seed %d Zug %d (von %s) %s am Absprung" % [foe, s, zug, wer, f.id]
+			var land := Vector2(fig.satz_an.x - ziel.x, fig.satz_an.z - ziel.z).length()
+			if land > GRENZE_M:
+				_fehler("%s: Landepunkt %.3f m neben dem Punkt der Ebene" % [wo_ab, land])
+			if not _schlag_folgt(kf, f.id):
+				_fehler("%s: auf den Anlauf folgt kein Schlag" % wo_ab)
+			ziel = fig.satz_ab
 		var d := Vector2(fig.position.x - ziel.x, fig.position.z - ziel.z).length()
 		messungen += 1
 		figuren["%s|%d|%s" % [foe, s, f.id]] = true
@@ -271,6 +284,15 @@ func _messen(kf, foe: String, s: int, zug: int, w: int, wer) -> void:
 			_fehler("%s: %.3f m neben seinem Punkt der Ebene %s (Bild %s, %s)" % [wo, d, pk, kf._arena(fig.position),
 					"noch unterwegs" if w >= RUHE_MAX else "steht"])
 	_punkte_pruefen(kf, foe, s, zug)
+
+
+func _schlag_folgt(kf, id: String) -> bool:
+	for b: Dictionary in kf.beats:
+		if not b.has("say"):
+			continue
+		if b.say.get("actor") == id or b.say.get("target") == id:
+			return b.say.get("actor") == id and b.say.get("roll") != null and b.say.has("schlag")
+	return false
 
 
 func _punkte_pruefen(kf, foe: String, s: int, zug: int) -> void:
