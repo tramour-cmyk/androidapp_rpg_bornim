@@ -273,3 +273,20 @@ Vorlage `C:\Bornim\ergebnisse\story\vorlage-chef-27-12-netz-der-spinne.md`. `{1}
 - `[netz.fehl]` 1 Das Netz fliegt an {1} vorbei und klatscht auf den Boden. / EN: The web sails past {1} and slaps onto the ground. · 2 Die Fäden greifen ins Leere. {1} bleibt frei. / EN: The threads close on nothing. {1} stays free. · 3 Die Spinne wirft ihr Netz zu kurz. Es fällt vor {1} in sich zusammen. / EN: The spider throws her web short. It collapses in front of {1}.
 - `[netz.ring]` 1 {1} taucht unter dem Netz weg. Es fliegt ins Leere. / EN: {1} ducks under the web. It flies on into nothing. · 2 {1} wirft sich zur Seite, die Fäden fassen nur Luft. / EN: {1} dives aside; the threads catch only air. · 3 Im letzten Augenblick dreht {1} sich aus dem Wurf. Das Netz fällt leer zu Boden. / EN: At the last moment {1} twists out of the throw. The web falls empty to the ground.
 - `[netz.haftet]` 1 Das Netz trifft {1} und klebt fest. Im nächsten Zug fehlt eine Kerbe. / EN: The web hits {1} and sticks fast. Next turn a notch is missing. · 2 Fäden legen sich um Arme und Beine von {1}. Das Losreißen kostet im nächsten Zug eine Kerbe. / EN: Threads wrap around {1}'s arms and legs. Tearing free costs a notch next turn. · 3 {1} steckt in den Fäden fest. Der nächste Zug hat eine Kerbe weniger. / EN: {1} is stuck in the threads. The next turn is one notch short.
+
+## Graue Knöpfe: der Grund beim kurzen Tipp (K1-018)
+
+Deutsch vom Chef freigegeben (31.12., 18:26, 👍 auf die Vorlage der zwölf Sätze), Englisch dazu übersetzt. Ein kurzer Tipp auf einen grauen Knopf zeigt den Satz im Erklärkasten, wenn die Figur am Zug ist; langer Druck erklärt weiter den Knopf. Im Bau `texte.json` „kerben“ `grund.…`, gewählt in `kampf_ui.gd`. Schon vorhandene Sätze gelten weiter: `[870.14.nosp]`, `[870.14.nobattle]`, `[870.14.norest]`, bei der Tasche nach einem Trank `[1267.tip.tasche]`.
+
+- `[k1018.grund.plan]` (ein Plan steht: Angriff, Können, Tasche, Wechsel, Flucht, Zurück) Erst bestätigen oder zurücknehmen. / EN: Confirm or take it back first.
+- `[k1018.grund.gewechselt]` (Wechsel) Die Waffe ist in diesem Zug schon gewechselt. / EN: The weapon has already been switched this turn.
+- `[k1018.grund.keine_zweite]` (Wechsel, ohne Gefährten und ohne zweite Waffe) Keine zweite Waffe dabei. / EN: No second weapon carried.
+- `[k1018.grund.platztausch]` (im Menü Wechsel der Platz; Wechsel, wenn auch keine zweite Waffe da ist) Der Platztausch geht in diesem Zug nicht mehr. / EN: Switching places is no longer possible this turn.
+- `[k1018.grund.tasche_leer]` (Tasche) Nichts in der Tasche, was jetzt hilft. / EN: Nothing in the bag that helps now.
+- `[k1018.grund.leben_voll]` (Trank für eine Figur, Kraft schöpfen, Wundsegen) Das Leben ist schon voll. / EN: Life is already full.
+- `[k1018.grund.nichts_gelernt]` (Können) Noch keine Zauber und keine Kampfhandlungen gelernt. / EN: No spells or combat moves learned yet.
+- `[k1018.grund.wirkt_schon]` (Finte, Ruhige Hand) Das wirkt schon auf den nächsten Schlag. / EN: This already applies to the next blow.
+- `[k1018.grund.kein_freund]` (Schildwall) Dafür muss ein Freund daneben stehen. / EN: This needs a friend standing alongside.
+- `[k1018.grund.messer]` (Zwei auf einmal) Dafür fehlen Wurfmesser. / EN: Not enough throwing knives for this.
+- `[k1018.grund.erster_schlag]` (Stich aus dem Hinterhalt) Geht nur als erster Schlag oder gegen Überraschte. / EN: Only works as the first blow or against surprised foes.
+- `[k1018.grund.zu_nah]` (Bestätigen, Stangenwaffe zu nah am Ziel) Der Gegner ist zu nah für diesen Stoß. / EN: The foe is too close for this thrust.
