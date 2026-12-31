@@ -1086,7 +1086,7 @@ static func stueck_zeilen_von(hw: BrsHeld, g: Dictionary) -> Array:
 		if wuerfe_text(g, de) != "": z_.append(Stil.txt(wuerfe_text(g, de), 13, Stil.DIM))
 	elif hat_kennwert(g):
 		z_.append(fett.call(Stil.txt(("Schutzwert %d" if de else "Protection %d") % Beute.schutzwert(g), 16)))
-	if hat_kennwert(g): z_.append(Stil.txt(guete_text(g, de), 14, Stil.TEXT))
+	if hat_kennwert(g): z_.append(Stil.txt(guete_text(g, de), 14, guete_farbe(g)))
 	if merkmale and zustand_von(g) > 0: z_.append(Stil.txt(zustand_text(g, de), 14, zustand_farbe(g)))   # 756
 	if fertigkeit_text(g, de) != "": z_.append(Stil.txt(fertigkeit_text(g, de), 13, Stil.DIM))
 	# Zusatzeigenschaften (870.7: Wortlaut Beute.zusatz_text, STORY-BRS-HELD.md), blau wie alt
@@ -1840,7 +1840,7 @@ static func stueck_zeilen_b(hw: BrsHeld, g: Dictionary) -> Array:
 		if wuerfe_text(g, de) != "": z_.append(satz.call(wuerfe_text(g, de), 13, Stil.DIM))
 	elif hat_kennwert(g):
 		z_.append(fett.call(satz.call(("Schutzwert %d" if de else "Protection %d") % Beute.schutzwert(g), 16, Stil.TEXT)))
-	if hat_kennwert(g): z_.append(satz.call(guete_text(g, de), 14, Stil.TEXT))
+	if hat_kennwert(g): z_.append(satz.call(guete_text(g, de), 14, guete_farbe(g)))
 	if merkmale and zustand_von(g) > 0: z_.append(satz.call(zustand_text(g, de), 14, zustand_farbe(g)))   # 756
 	if fertigkeit_text(g, de) != "": z_.append(satz.call(fertigkeit_text(g, de), 13, Stil.DIM))
 	# Boni: wirksam in Gold; was die Obergrenze ganz oder zum Teil schluckt, matt mit dem, was wirkt
@@ -2650,8 +2650,10 @@ static func schaden_text(g: Dictionary, de: bool) -> String:
 	return ("Schaden %d · %s" if de else "Damage %d · %s") % [n, art[0 if de else 1]]
 
 # 870.7 ([870.14.ding.guete], statt „Angriff +%d“): Guete jedes Stuecks, dessen Zahl sie aendert (Waffe, Brustruestung, Schild)
+static func guete_farbe(g: Dictionary) -> Color:
+	return SCHLECHT_FARBE if guete_zeichen_von(g) == -1 else Stil.TEXT
+
 static func guete_text(g: Dictionary, de: bool) -> String:
-	if guete_zeichen_von(g) == -1: return "Güte: Schlecht" if de else "Quality: Poor"   # 756.1: Schlecht kommt mit 976 (DESIGN-BRS.md 10)
 	return ("Güte: %s" if de else "Quality: %s") % Beute.guete_name(Beute.guete_von(g), "de" if de else "en")
 
 # 870.7 ([870.14.ding.fertigkeit]): die Fertigkeit, die das Stueck braucht (Waffe, Ruestung, Schild), "" sonst
