@@ -1,7 +1,7 @@
 {
   "_hinweis": "292.4 Hauptmenü am Feuer (Chef 10.12., 11:28: „Lagerfeuer, Ausrichtung, sonst das passt alles. Aber vielleicht nicht gar so heftig atmen“). Meter im Bild der vier Helden, Grad, Anteile. Gelesen von skripte/hauptmenue_feuer.gd.",
   "an": true,
-  "hoehe_dp": {"neu": 330, "stand": 268, "test": 237},
+  "hoehe_dp": {"neu": 330, "stand": 268, "test": 207},
   "kamera": {"fov": 30.0, "pos": [0.0, 1.35, 6.0], "neigung": -7.0},
   "umgebung": {"farbe": [0.10, 0.12, 0.19], "kraft": 0.55},
   "mond": {"farbe": [0.55, 0.65, 0.95], "kraft": 0.35, "richtung": [-35.0, 160.0, 0.0]},

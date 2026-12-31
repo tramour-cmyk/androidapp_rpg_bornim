@@ -68,7 +68,10 @@ func beenden(sv: SubViewport) -> void:
 			Sprache.setze(sprache)
 			for faktor in P.FAKTOREN:
 				P.schrift(faktor)
-				await _beenden_einmal(sv, "%s, Schrift %.2f, %s Spielstand" % [sprache, faktor, "mit" if mit else "ohne"], sprache, faktor)
+				for test in [false, true]:     # Chef 31.12., 11:06: auch mit Testmodus passt alles auf den Schirm
+					Testmodus.an = test
+					await _beenden_einmal(sv, "%s, Schrift %.2f, %s Spielstand%s" % [sprache, faktor, "mit" if mit else "ohne", ", Testmodus" if test else ""], sprache, faktor)
+				Testmodus.an = false
 	if eigener: Spielstand.loesche(PLATZ)
 
 func _beenden_einmal(sv: SubViewport, wo: String, sprache: String, faktor: float) -> void:
@@ -80,7 +83,7 @@ func _beenden_einmal(sv: SubViewport, wo: String, sprache: String, faktor: float
 	var da := hm.box.find_children("*", "Button", true, false).filter(func(b): return (b as Button).text == wort)
 	pruefe(da.size() == 1, "%d Knöpfe „%s“ statt 1 (%s)" % [da.size(), wort, wo])
 	print("HOEHE %s: Menü %d von %d" % [wo, int(hm.box.size.y), P.BILD.y])
-	if faktor == 1.0: pruefe(hm.box.size.y <= P.BILD.y, "Menü höher als der Schirm (%s)" % wo)
+	pruefe(hm.box.size.y <= P.BILD.y, "Menü höher als der Schirm (%s)" % wo)
 	if da.size() == 1:
 		var b := da[0] as Button
 		pruefe(b.size.y >= 48 * AktionsKnopf.DP - 1.0, "Tippfläche nur %d hoch (%s)" % [int(b.size.y), wo])

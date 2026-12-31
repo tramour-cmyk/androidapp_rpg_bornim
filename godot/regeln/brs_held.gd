@@ -307,8 +307,11 @@ func voll() -> void:
 	mana = max_mana()
 
 ## Kritische Treffer in Prozent mit der Hauptwaffe (952 D: zweiter Grundwert der Waffengruppe × Fertigkeit / 50, BrsKampf.krit_prozent)
-func krit_prozent() -> int:
-	var gruppe := waffengruppe()
+func krit_prozent() -> int: return krit_mit(waffe())
+
+## Dasselbe mit der Waffe [g] in der Hand (K1-081, Chef 31.12., 11:06): auch die gezogene Zweitwaffe trifft kritisch (kerbe.gd held_schlag)
+func krit_mit(g_: Variant) -> int:
+	var gruppe := gruppe_mit(g_)
 	var werte := {}
 	for g in ["kraft", "gewandtheit", "zaehigkeit", "verstand", "wille", "wahrnehmung"]: werte[g] = wert(g)
 	return roundi(krit_von(werte, gruppe, float(fertigkeit(gruppe) + fertigkeit_bonus(gruppe)))) + bonus("CRIT")

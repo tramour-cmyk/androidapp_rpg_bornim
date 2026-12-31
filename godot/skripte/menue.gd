@@ -1905,6 +1905,7 @@ func ausruestung() -> void:
 	# K1-081: die Zweitwaffe darunter, gerechnet wie im Kampf nach dem Wechsel; ohne Zweitwaffe keine Zeile
 	if hw.zweite != null: wert_zeile("%s (%s)" % [KAMPFWERT["schaden"][i], platzname(BrsHeld.ZWEITE)], str(hw.schaden_mit(hw.zweite)))
 	wert_zeile(KAMPFWERT["krit"][i], ("%d %%" if de else "%d%%") % hw.krit_prozent())
+	if hw.zweite != null: wert_zeile("%s (%s)" % [KAMPFWERT["krit"][i], platzname(BrsHeld.ZWEITE)], ("%d %%" if de else "%d%%") % hw.krit_mit(hw.zweite))
 	# 785.6 (MenuScreen.kt 882–887): wie alt die Boni der getragenen Stuecke, die nicht schon in einem Wert stecken; Lebensraub,
 	# Widerstand, Goldfund, EP entfallen im BRS (870.6), an ihrer Stelle Zauberschaden und Abwehrprobe (Wort wie Beute.zusatz_text)
 	var boni := {"SPELL": ["Zauberschaden", "Spell damage"], "TENACITY": ["Abwehrprobe", "Resistance roll"]}

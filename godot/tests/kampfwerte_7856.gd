@@ -53,7 +53,7 @@ func stueck(uid: int, base: String, guete := 0, punkte := 100.0) -> Dictionary:
 
 ## Schaden eines Treffers im Kampf, nachdem der Held die Zweitwaffe gezogen hat: Groessen des Kaempfers wie Kerbe.held_schlag, Rechnung
 ## Brs.schaden_roh, gleiche Stufe, kein Glueck, nicht kritisch, mittlere Streuung
-func im_kampf(hw: BrsHeld) -> int:
+func im_kampf(hw: BrsHeld) -> Array:
 	var tab := Tabellen.lade()
 	var wolf: Dictionary = {}
 	for m: Variant in tab.monsters:
@@ -71,10 +71,12 @@ func im_kampf(hw: BrsHeld) -> int:
 	var gw: Variant = wd.get("grundwert")
 	var grund := float(wd["schaden"]) * BrsKampf.faktor_held(f.b, wd.zweite) + (float(f.b.werte.get(gw, 0)) if gw != null else 0.0)
 	var n := Brs.runde(Brs.schaden_roh(grund, float(f.b.fert.get(wd.gruppe, 0)), 0.0, 1.0, 1.0, 0.5))
+	# kritisch in Prozent wie Kerbe.held_schlag: Gruppe der gezogenen Waffe, dazu die Zusatzeigenschaften
+	var krit := roundi(BrsKampf.krit_prozent(f.b.werte, wd.gruppe, float(f.b.fert.get(wd.gruppe, 0)))) + int(f.b.get("zusatz", {}).get("krit", 0))
 	if mars.ebene != null:
 		mars.ebene.mars = null
 		mars.ebene = null
-	return n
+	return [n, krit]
 
 func _zweitwaffe(ebene: CanvasLayer) -> void:
 	var z := Zustand.new()
@@ -95,6 +97,7 @@ func _zweitwaffe(ebene: CanvasLayer) -> void:
 		pruefe(o >= 0 and ohne[o + 1] == str(hw.schaden()) and ohne[o + 2] == sprache[3], "%s ohne Zweitwaffe: %s" % [sprache[0], ohne.slice(o, o + 3)])
 		pruefe(not ohne.has(sprache[2]), "%s: Zeile der Zweitwaffe ohne Zweitwaffe da" % sprache[0])
 		var werte := {}
+		var krits := {}
 		for base: String in ["dagger", "longsword", "shortbow", "quarterstaff", "throwing_knife"]:
 			for guete: int in [0, 2]:
 				for punkte: float in [100.0, 70.0, 30.0, 0.0]:
@@ -104,9 +107,15 @@ func _zweitwaffe(ebene: CanvasLayer) -> void:
 					await process_frame
 					var t := texte(m.inhalt)
 					var k := t.find(sprache[1])
-					var soll := str(im_kampf(hw))
+					var kampf := im_kampf(hw)
+					var soll := str(kampf[0])
 					werte[soll] = true
 					pruefe(t.slice(k, k + 5) == [sprache[1], str(hw.schaden()), sprache[2], soll, sprache[3]], "%s: %s, im Kampf %s" % [was, t.slice(k, k + 5), soll])
+					var zk := t.find("%s (%s" % [sprache[3], String(sprache[2]).get_slice("(", 1)])
+					var ks := ("%d %%" if sprache[0] == "de" else "%d%%") % kampf[1]
+					pruefe(zk == k + 6 and t[zk + 1] == ks, "%s: kritisch der Zweitwaffe %s, im Kampf %s" % [was, t.slice(k + 4, k + 8), ks])
+					krits[ks] = true
+		pruefe(krits.size() > 1, "kritisch ändert sich mit der Zweitwaffe nie: %s" % [krits.keys()])
 		pruefe(werte.size() > 3, "Güte, Zustand und Art ändern die Zahl nicht: %s" % [werte.keys()])
 	m.free()
 	Sprache.setze("de")

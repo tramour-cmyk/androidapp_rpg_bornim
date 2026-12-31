@@ -452,7 +452,7 @@ func titel() -> void:
 		var sn := Stil.knopf("Schnellstart · " + ErschaffungBrs.herkunft_name(Testmodus.schnell_herkunft) if Sprache.aktiv() == "de"
 			else "Quick start · " + ErschaffungBrs.herkunft_name(Testmodus.schnell_herkunft),
 			func(): fertig.emit(Testmodus.schnellstart()))
-		sn.custom_minimum_size.x = 280 * DP
+		sn.custom_minimum_size.x = maxf(gesamt, wortbreite(sn))   # so breit wie die Reihen; „QUICK START · WATCH SOLDIER“ braucht bei großer Schrift mehr
 		mittig(sn)
 		abstand(12)
 	# 292.4 (Chef 10.12., 10:22: Musik oder Gesamtlautstärke im Spiel auf 0 gedreht, „dann kriege ich das auch nicht mehr eingeschaltet“):
