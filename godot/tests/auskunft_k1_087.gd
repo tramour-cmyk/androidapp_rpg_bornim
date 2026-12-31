@@ -102,7 +102,7 @@ func _lauf() -> void:
 			var saetze: PackedStringArray = []
 			for e: Array in [["Z_BANN", Mars.ZAUBER_NAME["Z_BANN"][l]], ["Z_HAUT", Mars.ZAUBER_NAME["Z_HAUT"][l]],
 					["Z_BEISTAND", "%s 4" % Mars.ZAUBER_NAME["Z_BEISTAND"][l]], ["H_SCHILDWALL", Mars.HANDLUNG_NAME["H_SCHILDWALL"][l]]]:
-				saetze.append("%s: %s" % [e[1], Sprache.texte["koennen"][e[0]][SPRACHEN[l]]])
+				saetze.append("%s: %s" % [e[1], Sprache.texte["koennen"][e[0]][SPRACHEN[l]]] if id == "hero" else String(e[1]))     # Söldner nur Namen: die Sätze sagen „du“
 			var zeilen: PackedStringArray = ist.split("\n")
 			_pruef(zeilen.size() == 1 + saetze.size() and zeilen[0] == _zeile(f, f.weapon(), l) and Array(saetze).all(func(s: String) -> bool: return zeilen.has(s)),
 				"lang auf %s mit vier Wirkungen (%s): „%s“" % [id, SPRACHEN[l], ist.replace("\n", " | ")])

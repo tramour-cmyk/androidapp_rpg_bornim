@@ -1990,11 +1990,11 @@ func wirk_text(id: Variant) -> String:
 	for e: Array in wirkungen(id):
 		var kenn: String = e[0]
 		var runden: String = "" if int(e[1]) >= Mars.LASTING else " %d" % int(e[1])
-		if kenn.begins_with(SEGEN_SCHILD):     # K1-073: Name und Satz aus der Quelle (koennen_tip); ohne Satz dort (Satt) nur der Name
+		if kenn.begins_with(SEGEN_SCHILD):     # K1-073: Name und Satz aus der Quelle (koennen_tip); ohne Satz dort (Satt) und beim Söldner nur der Name, die Sätze sagen „du“
 			var was: String = kenn.trim_prefix(SEGEN_SCHILD)
 			var namen: Array = Leiste.SATT if was == SATT else (Mars.ZAUBER_NAME[was] if Mars.ZAUBER_NAME.has(was) else Mars.HANDLUNG_NAME[was])     # Satt: das Wort der Weltleiste
 			var satz: Array = koennen_tip(was)
-			zeilen.append("%s%s%s" % [namen[lang], runden, "" if satz.is_empty() else ": " + String(satz[lang])])
+			zeilen.append("%s%s%s" % [namen[lang], runden, "" if satz.is_empty() or String(id) != "hero" else ": " + String(satz[lang])])
 		elif kenn.begins_with(TRANK_SCHILD):
 			var ding: String = kenn.trim_prefix(TRANK_SCHILD)
 			var def: Dictionary = kampfort.mars.items.get(ding, {})
