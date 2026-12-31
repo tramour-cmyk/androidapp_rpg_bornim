@@ -141,7 +141,7 @@ static func reward(mars, stand: Dictionary, dice, gebiet := "", gear := [], prob
 	for it in items:
 		if not Pfeile.ist(it):
 			lines.append(_f(LOOT, lang, [[mars.items[it].de, mars.items[it].en][lang]]))
-	for it in Pfeile.arten():     # K1-120: Pfeile derselben Art in einer Zeile, „Beute: Holzpfeil ×3!“
+	for it: String in Pfeile.arten():     # K1-120: Pfeile derselben Art in einer Zeile, „Beute: Holzpfeil ×3!“
 		if it in items:
 			lines.append(_f(LOOT, lang, ["%s ×%d" % [Katalog.eintrag(it)["name"][["de", "en"][lang]], items.count(it)]]))
 	for g in gear:
