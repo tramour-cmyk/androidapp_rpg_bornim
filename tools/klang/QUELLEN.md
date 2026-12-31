@@ -267,6 +267,7 @@ BigSoundBank, Joseph Sardin, CC0 1.0 („CC0 (public domain): Free and royalty-f
 | `rain_1` | 0124 „Rain and storm“, ab 2 s (vor dem Gewitter) | https://bigsoundbank.com/rain-and-storm-s0124.html |
 | `rain_2` | 0740 „Rain and storm #2“, ab 30 s (zwischen den Donnern) | https://bigsoundbank.com/rain-and-storm-2-s0740.html |
 | `rain_3` | 1019 „Summer rain on terrace“, ab 42 s | https://bigsoundbank.com/summer-rain-on-terrace-s1019.html |
+| `rain_indoor_1–3` | `rain_1–3` unter 1500 Hz, gleich laut: Regen in den Häusern (K1-006, 31.12.; Rezept `tools/klang/regen_drinnen.py`) | wie `rain_1–3` |
 | `thunder_1` | 3116 „Thunder #5“ | https://bigsoundbank.com/thunder-5-s3116.html |
 | `thunder_2` | 3182 „Thunder #9“ | https://bigsoundbank.com/thunder-9-s3182.html |
 | `thunder_3` | 3179 „Thunder #6“ | https://bigsoundbank.com/thunder-6-s3179.html |

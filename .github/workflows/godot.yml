@@ -1013,6 +1013,7 @@ jobs:
           grep -q " EVADED" $RUNNER_TEMP/ring949_film.log && echo "RING949 Filmuhr gut" || { echo "RING949 Filmuhr FALSCH: kein Ausweichen mit langsamer Uhr"; grep -E "SCRIPT ERROR|Hieb" $RUNNER_TEMP/ring949_film.log | head || true; false; }   # 949 tests/sollbild_784.gd
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/ruhe_1007.gd 2>&1 | grep -E "RUHE1007|SCRIPT ERROR"   # 1007 Monster der Karte mit Ruhebewegung, Ruhelaut nur nah
           timeout 120 ~/godot/godot --headless --path . -s res://tests/bosslaut_k1_007.gd 2>&1 | tee bosslaut.log | grep -E "^FEHLER|BOSSLAUT_K1_007|SCRIPT ERROR"; grep -q "^BOSSLAUT_K1_007 0 Fehler" bosslaut.log   # K1-007 Ruhelaute von Krogg und Grak in der Höhle: nah, leiser mit der Entfernung, nicht im Kampf, nicht nach dem Tod
+          timeout 120 ~/godot/godot --headless --path . -s res://tests/dorfklang_k1_006.gd 2>&1 | tee dorfklang.log | grep -E "^FEHLER|DORFKLANG_K1_006|SCRIPT ERROR"; grep -q "^DORFKLANG_K1_006 0 Fehler" dorfklang.log   # K1-006 Fackeln im Dorf knistern, Regen in Häusern gedämpft, in der Höhle still
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/ruf_geste_w6.gd 2>&1 | grep -E "^(gut|FEHLER|RUFGESTEW6|ohne)|SCRIPT ERROR"   # W6 wer Neues hat, hebt zum Zeichen die Hand
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/ruf_zeichen_deutlich.gd 2>&1 | grep -E "^(gut|FEHLER)|RUFZEICHEN|SCRIPT ERROR"   # Ruf „!“ kräftiger (Chef 28.12.): Größe, Rand, Höhe, nach Nebel und Tusche gemalt
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/aldric_stab.gd 2>&1 | grep -E "^(gut|FEHLER|ALDRICSTAB|ohne)|SCRIPT ERROR"   # wer „traegt“ hat, hält sein Ding: Aldrics Stab im Stehen, Gehen und Rufen
@@ -1428,6 +1429,7 @@ jobs:
           set -o pipefail; timeout 180 ~/godot/godot --headless --path . -s res://tests/aussicht_angriff.gd 2>&1 | grep -E "^(gut|FALSCH)|AUSSICHT|SCRIPT ERROR"   # Vorschau in Prozent bei jedem Angriff gleich dem Wurf (28.12.)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/glueckskind.gd 2>&1 | grep -E "^FALSCH|GLUECKSKIND|SCRIPT ERROR"   # Glückskind (Hügelvolk): erster Fehlschlag je Kampf neu gewürfelt (29.12.)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/tun_wirkt.gd 2>&1 | grep -E "^FALSCH|TUNWIRKT|SCRIPT ERROR"   # jede wählbare Handlung und jeder Zauber wirkt im Kerbenkampf (Finte, Schildwall 29.12.)
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/finte_k1_017.gd 2>&1 | grep -E "^FALSCH|FINTE|SCRIPT ERROR"   # K1-017: der Schlag nach Finte und Ruhiger Hand macht den Schaden mal werte.json naechster_schaden_faktor, nur dieser (Chef 31.12.)
           set -o pipefail; timeout 180 ~/godot/godot --headless --path . -s res://tests/vorschau_schild_frei.gd 2>&1 | grep -E "^FALSCH|SCHILDFREI|SCRIPT ERROR"   # Schild der Vorschau liegt nie auf Ansage, Lebensbalken, Name oder Zugleiste (28.12.)
           set -o pipefail; timeout 240 ~/godot/godot --headless --path . -s res://tests/freier_schirm.gd 2>&1 | grep -E "^FALSCH|FREIERSCHIRM|SCRIPT ERROR"   # Schalter im Kampf blendet fast alle Anzeigen aus, Bedienung und Abwehr bleiben, die Wahl ist gespeichert (Chef 28.12.)
           set -o pipefail; timeout 400 ~/godot/godot --headless --path . -s res://tests/freier_schirm_ablauf.gd 2>&1 | grep -E "^FALSCH|FREIERSCHIRMABLAUF|SCRIPT ERROR"   # Freier Schirm: Umschalten mitten im Zug, nichts Altes läuft nach, Kampfende bedienbar, große Schrift, Söldner (28.12.)
@@ -1583,10 +1585,14 @@ jobs:
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/menue_test.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # Tests sichten (b): 399.1 Leiste und Menü (Grafik 698, Fach mit Bild 1309)
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/kampfbericht_test.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # Tests sichten (b): 416.5 Kampfbericht, 833 A neben die Spalte schließt
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/tips_536.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # Tests sichten (b): 536 langes Drücken erklärt (tip_schliessen 785.15)
+          timeout 300 ~/godot/godot --headless --path . -s res://tests/auskunft_k1_087.gd 2>&1 | tee auskunftk1087.log | grep -E "^FEHLER|AUSKUNFT_K1_087|SCRIPT ERROR"; grep -q "^AUSKUNFT_K1_087 0 Fehler" auskunftk1087.log   # K1-087, K1-073 langer Druck auf Held oder Söldner: Name, Herkunft, Waffe und Wirkungen mit ihrem Satz
+          timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/kampf_englisch_k1_130.gd 2>&1 | tee kampfenglisch.log | grep -E "^FEHLER|KAMPF_ENGLISCH_K1_130|SCRIPT ERROR"; grep -q "^KAMPF_ENGLISCH_K1_130 0 Fehler" kampfenglisch.log   # K1-130 der Kampf folgt der Sprache des Spiels: Knöpfe, Bericht, Erklärtexte, Siegfenster
+          timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/grauer_knopf_k1_018.gd 2>&1 | tee grauerknopf.log | grep -E "^FEHLER|GRAUER_KNOPF_K1_018|SCRIPT ERROR"; grep -q "^GRAUER_KNOPF_K1_018 0 Fehler" grauerknopf.log   # K1-018 kurzer Tipp auf einen grauen Kampfknopf nennt seinen Grund (Chef 31.12., 18:26)
           set -o pipefail; timeout 180 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/koennen_tipps.gd 2>&1 | grep -E "^FEHLER|KOENNENTIPPS|SCRIPT ERROR"   # langes Drücken erklärt jede Kampfhandlung und jeden Zauber, auch auf grauen Knöpfen (Chef 29.12., 15:05)
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/messung_399.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # Tests sichten (b): 399.1 Gerät: Ort, Bilder, Blende, Ladezeit
           set -o pipefail; timeout 600 ~/godot/godot --headless --path . -s res://tests/aufruf_399.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # Tests sichten (b): 399.2 jeder Aufruf endet, Blende LEITWOLF (1223)
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/tragen_417.gd 2>&1 | grep -vE "^(ERROR: [0-9]+ (RID|resources)|ERROR: Pages|WARNING: |   +at: )" | tail -15   # Tests sichten (b): 417 Waffen in der Hand (feste Faust 4.4.1)
+          set -o pipefail; timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/griff_atem_k1_131.gd 2>&1 | grep -E "^(FEHLER|GRIFFATEM)|SCRIPT ERROR"   # K1-131 Waffe bleibt beim Atmen in der Faust
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/essen_held.gd 2>&1 | grep -E "^(FEHLER|ESSENHELD)|SCRIPT ERROR"   # Essbewegung in der Welt und am Feuer, Trinken unveraendert (Chef 28.12., 21:08)
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/fackelarm.gd 2>&1 | grep -E "^(FEHLER|FACKELARM)|SCRIPT ERROR"   # Held trägt die Fackel links erhoben, alle Völker (Bello 29.12., 11:15)
           set -o pipefail; timeout 600 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/wandfackel_treffen.gd 2>&1 | grep -E "^(FEHLER|WANDFACKELTREFFEN)|SCRIPT ERROR"   # Flamme trifft die Wandfackel, Schritt heran und zurück, zweiter Druck (Bello 29.12., 12:32)
@@ -1898,11 +1904,11 @@ jobs:
           cd godot
           for o in lichtung waldrand teich baum felsen steinkreis; do
             PLATZ=$o VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json timeout 400 xvfb-run -a -s "-screen 0 1080x2340x24" \
-              ~/godot/godot --path . res://kampf/probe.tscn --rendering-driver vulkan --rendering-method mobile --resolution 540x1170 -- --bild=$GITHUB_WORKSPACE/bilder/kampforte/$o.png 2>&1 | grep -E "SCRIPT ERROR|^Dran" | cut -c1-300 || true
+              ~/godot/godot --path . res://kampf/probe.tscn --rendering-driver vulkan --rendering-method mobile --resolution 540x1170 -- --sprache=de --bild=$GITHUB_WORKSPACE/bilder/kampforte/$o.png 2>&1 | grep -E "SCRIPT ERROR|^Dran" | cut -c1-300 || true
           done
           # 806 (Chef 10.11., 08:58: „nächstes Mal Paar Nebel an/aus am selben Ort“): die Lichtung noch einmal ohne Nebel
           NEBEL_806=0 PLATZ=lichtung VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json timeout 400 xvfb-run -a -s "-screen 0 1080x2340x24" \
-            ~/godot/godot --path . res://kampf/probe.tscn --rendering-driver vulkan --rendering-method mobile --resolution 540x1170 -- --bild=$GITHUB_WORKSPACE/bilder/kampforte/lichtung-ohne-nebel.png 2>&1 | grep -E "SCRIPT ERROR" | cut -c1-300 || true
+            ~/godot/godot --path . res://kampf/probe.tscn --rendering-driver vulkan --rendering-method mobile --resolution 540x1170 -- --sprache=de --bild=$GITHUB_WORKSPACE/bilder/kampforte/lichtung-ohne-nebel.png 2>&1 | grep -E "SCRIPT ERROR" | cut -c1-300 || true
           ls -l $GITHUB_WORKSPACE/bilder/kampforte
       # 806 (278.19: Schatten und Bäume/Boden sind die Hebel): Lichtung vorher (ALT_806=1: Bäume mit Schlagschatten, Schattenkarte 4096)
       # und nachher (Baumschatten nur gemalt, Schattenkarte 2048) nebeneinander; nur von Hand mit kampf=806
@@ -1915,7 +1921,7 @@ jobs:
           sudo apt-get install -y -q mesa-vulkan-drivers xvfb > /dev/null || true
           for v in alt neu; do
             env $([ $v = alt ] && echo ALT_806=1) PLATZ=lichtung VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json timeout 400 xvfb-run -a -s "-screen 0 1080x2340x24" \
-              ~/godot/godot --path . res://kampf/probe.tscn --rendering-driver vulkan --rendering-method mobile --resolution 540x1170 -- --bild=$B/$v.png 2>&1 | grep -E "SCRIPT ERROR" | cut -c1-300 || true
+              ~/godot/godot --path . res://kampf/probe.tscn --rendering-driver vulkan --rendering-method mobile --resolution 540x1170 -- --sprache=de --bild=$B/$v.png 2>&1 | grep -E "SCRIPT ERROR" | cut -c1-300 || true
           done
           # links vorher, rechts nachher, 8 px schwarz dazwischen (ImageMagick aus „Bildwerkzeuge“)
           convert $B/alt.png \( -size 8x1 xc:black \) -gravity center $B/neu.png -background black +append $B/806-schatten-vorher-nachher.png || true

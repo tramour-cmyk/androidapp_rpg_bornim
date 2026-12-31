@@ -568,8 +568,9 @@ Gelesen in: `regeln/mars.gd`, Sim.
 | `fertigkeit` | Einhänder | – | `regeln/brs_held.gd`, `regeln/mars.gd`, Sim. |
 | `ab` | 25 | – | `regeln/brs_held.gd`, `regeln/mars.gd` |
 | `naechster_treffer` | 30 | – | `regeln/mars.gd`, Sim. |
+| `naechster_schaden_faktor` | 1,5 | – | `regeln/mars.gd`, Sim. |
 
-- **finte:** ganzer Zug ohne Schaden, der naechste Schlag +30 Prozentpunkte
+- **finte:** ganzer Zug ohne Schaden, der naechste Schlag +30 Prozentpunkte und Schaden x 1,5 (K1-017, Chef 31.12.2026)
 
 ### handlungen.Stich aus dem Hinterhalt
 
@@ -628,8 +629,9 @@ Gelesen in: `regeln/mars.gd`, Sim.
 | `fertigkeit` | Bogen | – | `regeln/brs_held.gd`, `regeln/mars.gd`, Sim. |
 | `ab` | 25 | – | `regeln/brs_held.gd`, `regeln/mars.gd` |
 | `naechster_treffer` | 30 | – | `regeln/mars.gd`, Sim. |
+| `naechster_schaden_faktor` | 1,5 | – | `regeln/mars.gd`, Sim. |
 
-- **ruhig:** Vorform von Zielschuss (Scharfschuetze): ganzer Zug, der naechste Schuss +30 Prozentpunkte
+- **ruhig:** Vorform von Zielschuss (Scharfschuetze): ganzer Zug, der naechste Schuss +30 Prozentpunkte und Schaden x 1,5 (K1-017, Chef 31.12.2026)
 
 ### handlungen.Wehrhaltung
 

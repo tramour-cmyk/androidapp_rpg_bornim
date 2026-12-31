@@ -254,7 +254,7 @@ def befunde():
     # alle übrigen Listen im Spielcode, die Kennungen enthalten: unbekannte Kennungen
     bekannte_listen = {(d, n) for _, d, n, _ in SPIEGEL}
     for p in sorted(GODOT.rglob("*.gd")):
-        rel = str(p.relative_to(GODOT))
+        rel = p.relative_to(GODOT).as_posix()
         if rel.startswith("tests/") or "/addons/" in rel:
             continue
         for name, (v, roh) in listen(rel, konst).items():

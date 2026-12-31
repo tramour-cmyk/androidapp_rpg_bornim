@@ -865,6 +865,11 @@ func merkmal_name(f: Variant) -> String:
 	return nm + merkmal_zusatz(f.b.merkmal, f.b.merkmal_fak, st, lang)
 
 
+## K1-130: englische Namen der Merkmale, der erste je Merkmal aus [1489.name.…] (STORY-MERKMALE-TIERE.md, STORY-MERKMALE-WAFFEN.md)
+const MERKMAL_EN := {"jung": "young", "alt": "old", "kräftig": "strong", "angeschlagen": "battered",
+	"rostige Waffe": "rusty weapon", "gute Waffe": "fine weapon", "brüchig": "brittle", "zäh": "tough"}
+
+
 ## 1488: Zusatz zum Namen für Merkmal [mk] mit Faktoren [fak] auf Lesestufe [st] (leer auf Stufe 0)
 static func merkmal_zusatz(mk: String, fak: Dictionary, st: int, sprache: int) -> String:
 	if st <= 0:
@@ -875,6 +880,8 @@ static func merkmal_zusatz(mk: String, fak: Dictionary, st: int, sprache: int) -
 		s += (float(fak[k]) - 1.0) * float(gewicht.get(k, 0.0))
 	if st == 1:
 		return " ▲" if s > 0.0 else " ▼"
+	if sprache != 0:
+		mk = String(MERKMAL_EN.get(mk, mk))
 	if st == 2:
 		return " · " + mk
 	var teile: PackedStringArray = []
@@ -967,7 +974,8 @@ func _balken_zeile(wert: int, max_wert: int, farbe: Color, zahl_w: float, zahl_f
 const LANG_S := 0.5
 
 
-func _button(label: String, enabled := true, go: Callable = Callable(), selected := false, small := false, tip := []) -> Button:
+## [grund] ([de, en]) (K1-018): warum der Knopf grau ist; ein kurzer Tipp darauf zeigt ihn im Erklärkasten, langes Drücken weiter [tip]
+func _button(label: String, enabled := true, go: Callable = Callable(), selected := false, small := false, tip := [], grund := []) -> Button:
 	var b := Button.new()
 	b.text = label.to_upper()
 	b.disabled = not enabled
@@ -995,6 +1003,17 @@ func _button(label: String, enabled := true, go: Callable = Callable(), selected
 		b.gui_input.connect(func(ev):
 			if b.disabled and kampfort.busy and _pressed(ev):
 				_wer_zieht())
+		if not grund.is_empty():     # K1-018: erst beim Loslassen auf dem Knopf; langes Drücken und Wegziehen bleiben, wie sie sind
+			b.gui_input.connect(func(ev: InputEvent) -> void:
+				if not b.disabled or kampfort.busy:
+					b.set_meta("kurz", false)
+				elif _pressed(ev):
+					b.set_meta("kurz", true)
+				elif (ev is InputEventScreenTouch or ev is InputEventMouseButton) and not ev.is_pressed():
+					var kurz: bool = b.get_meta("kurz", false)
+					b.set_meta("kurz", false)
+					if kurz and Rect2(Vector2.ZERO, b.size).has_point(ev.position):
+						show_tip(String(grund[lang])))
 	var n := _box(RAISED if selected else Color.BLACK, BRIGHT if selected else LINE, 6, 0, 1.5 if selected else 1.0)
 	if not _a833():
 		b.add_theme_stylebox_override("normal", n)
@@ -1038,6 +1057,7 @@ func _lang_druck(b: Button, tip_text: Array) -> void:
 		if bb != null and (bb.disabled or bb.is_pressed()) and int(bb.get_meta("unten", -1)) == t0:
 			if not bb.disabled:
 				bb.set_meta("lang", true)
+			bb.set_meta("kurz", false)
 			show_tip(str(tip_text[lang])))
 
 
@@ -1195,7 +1215,7 @@ func ziel_gewaehlt(f: Variant, id: String) -> void:
 
 
 func _spot_name(s: Vector2i) -> String:
-	return t("vorn", "front") if s.x == Mars.FRONT else t("hinten", "back")
+	return t("vorn", "front") if s.x == Mars.FRONT else t("hinten", "rear")
 
 
 ## Fund 29.12. (leere Hand nach dem letzten Wurfmesser): die andere Waffe ist zu sehen, sobald er am Zug ist, nicht erst mit der
@@ -1389,9 +1409,9 @@ func _build_orders() -> void:
 						continue
 				var label: String = _spot_name(s) + ((" ⇄ " + who.name(lang)) if who != null else t(" (frei)", " (free)"))
 				var spot: Vector2i = s
-				items.append(_button(label, m.can_swap(f), func(): _handlung(f, ["swap", spot, false], label)))
+				items.append(_button(label, m.can_swap(f), func(): _handlung(f, ["swap", spot, false], label), false, false, [], _grund("platztausch")))
 				if spare != null:
-					items.append(_button(label + " + " + spare[["de", "en"][lang]], m.can_swap(f), func(): _handlung(f, ["swap", spot, true], label + " + " + spare[["de", "en"][lang]])))
+					items.append(_button(label + " + " + spare[["de", "en"][lang]], m.can_swap(f), func(): _handlung(f, ["swap", spot, true], label + " + " + spare[["de", "en"][lang]]), false, false, [], _grund("platztausch")))
 			if spare != null:
 				items.append(_button(t("Waffe: ", "Weapon: ") + spare[["de", "en"][lang]] + _anzahl(f.wuerfe_von(spare, not f.drawn)), m.can_draw(f) if m.kerbe else true, func(): _waffe_wechseln()))     # 1275: einmal je Zug
 			items.append(back)
@@ -1415,7 +1435,7 @@ func _build_orders() -> void:
 					elif reach.size() == 1:
 						_handlung(f, ["use", skill, reach[0].id], [sk.de, sk.en][lang])
 					else:
-						_set_pick("skill_at", skill), false, false, koennen_tip(s)))
+						_set_pick("skill_at", skill), false, false, koennen_tip(s), _grund_koennen(f, s)))
 			items.append(back)
 			_choices(items)
 		"skill_at":
@@ -1472,7 +1492,7 @@ func _build_orders() -> void:
 					var id: String = tg.id
 					var item: String = pick_arg
 					# 532 (alt ALREADY_FULL): wem der Trank nichts bringt (volles Leben, beim Kräutertrank auch keine Zustände), der ist nicht wählbar
-					items.append(_button("%s  %d/%d" % [tg.name(lang), tg.hp, tg.max_hp], m.drink_helps(item, tg), func(): _handlung(f, ["drink", item, id], [m.items[item].de, m.items[item].en][lang])))
+					items.append(_button("%s  %d/%d" % [tg.name(lang), tg.hp, tg.max_hp], m.drink_helps(item, tg), func(): _handlung(f, ["drink", item, id], [m.items[item].de, m.items[item].en][lang]), false, false, [], _grund_trank(item, tg)))
 			items.append(back)
 			_choices(items)
 		"throw_at":
@@ -1515,7 +1535,7 @@ func _kerb_leiste(f: Variant, matt: bool, reach: Array) -> void:
 		var ii := i
 		holz.add_child(_kerbfeld(e, not matt and not bool(e[1]), func() -> void: kerbe.feld_tipp(f, ii), fs))
 	var zb := _button(kerbe.text("name.zurueck"), not matt and not (plan and vs.plan.has("order")), func() -> void: kerbe.zurueck_tipp(f),
-			false, true, _kerb_tip("tip.zurueck", []))
+			false, true, _kerb_tip("tip.zurueck", []), _grund("plan"))
 	zb.size_flags_stretch_ratio = 0.0
 	zb.custom_minimum_size = Vector2(64 * dp, 48 * dp)
 	zb.add_theme_font_size_override("font_size", fs)
@@ -1523,19 +1543,21 @@ func _kerb_leiste(f: Variant, matt: bool, reach: Array) -> void:
 	orders.add_child(holz)
 	# 2 Handlungen
 	var frei: bool = not matt and not plan
+	var steht := _grund("plan") if plan else []
 	var mitte := [
 		_button(t("Angriff", "Attack") + _anzahl(f.wuerfe()), frei and not reach.is_empty(), func() -> void:
 			if vs.knopf(f, reach) == "liste":
-				_set_pick("target"), false, true, _kerb_tip("tip.angriff", Tips.ATTACK)),
-		_button(t("Können", "Abilities"), frei and not m.moves(f).is_empty(), func() -> void: _set_pick("skills"), false, true, Tips.SKILLS),
+				_set_pick("target"), false, true, _kerb_tip("tip.angriff", Tips.ATTACK), steht),
+		_button(t("Können", "Abilities"), frei and not m.moves(f).is_empty(), func() -> void: _set_pick("skills"), false, true, Tips.SKILLS,
+				steht if plan else _grund_nichts(f)),
 		_button(t("Tasche", "Bag"), frei and not m.bag().is_empty() and (m.gk == null or f.gl.is_empty() or m.gk.kann_trinken(f)),
-				func() -> void: _set_pick("bag"), false, true, _kerb_tip("tip.tasche", Tips.BAG)),
+				func() -> void: _set_pick("bag"), false, true, _kerb_tip("tip.tasche", Tips.BAG), steht if plan else _grund_tasche(f)),
 		_button(t("Wechsel", "Switch"), frei and ((m.can_swap(f) and not _allein(f)) or m.can_draw(f)), func() -> void: _set_pick("place"), false, true,
-				_kerb_tip("tip.wechsel", Tips.PLACE)),
+				_kerb_tip("tip.wechsel", Tips.PLACE), steht if plan else _grund_wechsel(f)),
 	]
 	if not m.all.any(func(x: Variant) -> bool: return x.side == "FOES" and x.boss()):     # 296.2: nie vor einem Boss; (6) erst die Vorschau
 		mitte.append(_button(t("Flucht", "Run"), frei and m.can_flee(f), func() -> void:
-			kerbe.vs.tipp(f, {"tun": Kerbbild.Kerbe.FLIEHEN}, "flucht"), false, true, _kerb_tip("tip.flucht", [])))     # Jena 16.12. (Chef 10:45 „130 ja“)
+			kerbe.vs.tipp(f, {"tun": Kerbbild.Kerbe.FLIEHEN}, "flucht"), false, true, _kerb_tip("tip.flucht", []), steht))     # Jena 16.12. (Chef 10:45 „130 ja“)
 	if f.hero != null and String(f.hero.get("cls", "")) == "FIGHTER":
 		mitte.append(_button(t("Decken", "Cover"), frei and not m.guardable(f).is_empty(), func() -> void: _handlung(f, ["guard"], t("Decken", "Cover")),
 				false, true, Tips.COVER))
@@ -1543,7 +1565,8 @@ func _kerb_leiste(f: Variant, matt: bool, reach: Array) -> void:
 	var unten := []
 	if plan:
 		var ab := _button(t("Abbrechen", "Cancel"), true, func() -> void: kerbe.abbrechen(f), false, true, _kerb_tip("tip.abbrechen", []))     # Jena 16.12.
-		var ok := _button(t("Bestätigen", "Confirm"), vs.reicht(), func() -> void: vs.bestaetigen(f), true, false, _kerb_tip("tip.angriff", Tips.ATTACK))
+		var ok := _button(t("Bestätigen", "Confirm"), vs.reicht(), func() -> void: vs.bestaetigen(f), true, false, _kerb_tip("tip.angriff", Tips.ATTACK),
+				_grund("zu_nah") if bool(vs.r.get("zu_nah", false)) else [])
 		ok.size_flags_stretch_ratio = 2.0
 		unten = [ab, ok]
 	else:
@@ -1662,6 +1685,59 @@ func _kerb_tip(key: String, sonst: Array) -> Array:
 		out.append(kerbe.text(key))
 	lang = alt
 	return sonst if out[0] == "" else out
+
+
+## K1-018: Grund [key] ([k1018.grund.…] STORY-BRS-KAMPF.md) als [de, en] für einen grauen Knopf
+func _grund(key: String) -> Array:
+	return _kerb_tip("grund." + key, [])
+
+
+## warum „Wechsel“ in der Hauptzeile grau ist
+func _grund_wechsel(f: Variant) -> Array:
+	if f.spare() != null:
+		return _grund("gewechselt")
+	return _grund("keine_zweite" if _allein(f) else "platztausch")
+
+
+## warum „Können“ grau ist: nichts gelernt. Passt Gelerntes nur nicht zur Waffe in der Hand (mars.gd _handlung_passt), wäre der Satz falsch
+func _grund_nichts(f: Variant) -> Array:
+	return _grund("nichts_gelernt") if f.zauber.is_empty() and f.handlungen.is_empty() else []
+
+
+## warum die Tasche zu ist: nichts darin, was jetzt geht, sonst der Trank dieses Zugs oder keine Kerbe (beides sagt der Satz der Tasche)
+func _grund_tasche(f: Variant) -> Array:
+	return _grund("tasche_leer") if kampfort.mars.bag().is_empty() else _kerb_tip("tip.tasche", Tips.BAG)
+
+
+## warum Handlung oder Zauber [s] grau ist: der Grund aus den Regeln (mars.gd blocked); wo er nur „Kein Ziel in Sicht.“ oder bei
+## fehlenden Messern „schon genutzt“ sagt, der wahre
+func _grund_koennen(f: Variant, s: String) -> Array:
+	var m: Variant = kampfort.mars
+	var warum: Variant = m.blocked(f, s)
+	if warum == null:
+		return []
+	if warum == Mars.X.MSG72_NOBATTLE and s == "H_ZWEI" and String(m.skills[s].cost) != "PER_BATTLE":
+		return _grund("messer")
+	if warum == Mars.X.MSG72_NOTARGET:
+		match s:
+			"H_KRAFT", "Z_WUND":
+				return _grund("leben_voll")
+			"H_FINTE", "H_RUHIG":
+				return _grund("wirkt_schon")
+			"H_SCHILDWALL":
+				return _grund("kein_freund")
+			"H_HINTERHALT":
+				if f.geschlagen:     # sonst ist wirklich niemand in Reichweite
+					return _grund("erster_schlag")
+			"Z_BANN", "Z_HAUT":
+				return Mars.X.MSG72_NOBATTLE
+	return warum
+
+
+## warum [item] für [tg] grau ist; Leuchtfunke und Kampftränke gelten nur dem, der am Zug ist: dafür gibt es noch keinen Satz
+func _grund_trank(item: String, tg: Variant) -> Array:
+	var m: Variant = kampfort.mars
+	return [] if bool(m.items[item].get("licht", false)) or not m._trank_dauer(item).is_empty() else _grund("leben_voll")
 
 
 ## 930.7: Angriff auf [id]; im Kerbensystem mit dem Plan des Daumenmenüs (kerbbild.gd), sonst wie bisher. (6) Im Kerbensystem stellt
@@ -1956,7 +2032,7 @@ func show_roll(e: Dictionary) -> void:
 
 # ---------------------------------------------------------------- drawing over the scene
 ## 536: was langes Drücken an [p] in der Szene sagt: auf einer Ansage, was sie heißt und was hilft (MarsTips intent, 210T);
-## auf einem Gegner sein Name, seine Absicht und ihr Ziel (SkirmishScreen whoIs); sonst nichts.
+## auf einem Gegner sein Name, seine Absicht und ihr Ziel (SkirmishScreen whoIs); auf Held oder Söldner _eigener_tip; sonst nichts.
 ## 536 (Chef 04.11., 17:02: „Auch kein Hilfetext, wenn ich den Status-Text oder Status-Effekt anklicke.“): das Zustandsschild unter
 ## [p] erklärt sich mit Namen und Wirkung (Status.kt title und desc, wortgetreu in Mars.STATUS_DESC); sonst „“
 ## Chef 26.12.: ein Tipp auf ein Zeichen erklärt alle Wirkungen der Figur, auch die hinter „+N“
@@ -1990,10 +2066,11 @@ func wirk_text(id: Variant) -> String:
 	for e: Array in wirkungen(id):
 		var kenn: String = e[0]
 		var runden: String = "" if int(e[1]) >= Mars.LASTING else " %d" % int(e[1])
-		if kenn.begins_with(SEGEN_SCHILD):     # Name aus der Quelle; einen Erklärtext gibt es dort nicht, also keinen (Bello 26.12., 14:25)
+		if kenn.begins_with(SEGEN_SCHILD):     # K1-073: Name und Satz aus der Quelle (koennen_tip); ohne Satz dort (Satt) und beim Söldner nur der Name, die Sätze sagen „du“
 			var was: String = kenn.trim_prefix(SEGEN_SCHILD)
 			var namen: Array = Leiste.SATT if was == SATT else (Mars.ZAUBER_NAME[was] if Mars.ZAUBER_NAME.has(was) else Mars.HANDLUNG_NAME[was])     # Satt: das Wort der Weltleiste
-			zeilen.append("%s%s" % [namen[lang], runden])
+			var satz: Array = koennen_tip(was)
+			zeilen.append("%s%s%s" % [namen[lang], runden, "" if satz.is_empty() or String(id) != "hero" else ": " + String(satz[lang])])
 		elif kenn.begins_with(TRANK_SCHILD):
 			var ding: String = kenn.trim_prefix(TRANK_SCHILD)
 			var def: Dictionary = kampfort.mars.items.get(ding, {})
@@ -2003,6 +2080,20 @@ func wirk_text(id: Variant) -> String:
 		else:
 			zeilen.append("%s%s: %s" % [Mars.STATUS[kenn][0][lang], runden, Mars.STATUS_DESC.get(kenn, ["", ""])[lang]])
 	return "\n".join(zeilen)
+
+
+## K1-087 (Chef 20.10., 07:05 zu 211.15: Waffe und Klasse per langem Druck auf die Figur): „Name · Herkunft · Waffe“, darunter die
+## Wirkungen wie beim Gegner; was in den Daten fehlt (ohne Waffe), fällt weg
+func _eigener_tip(f: Variant) -> String:
+	var teile: PackedStringArray = [f.name(lang)]
+	var herkunft: Dictionary = ErschaffungBrs.HERKUNFT.get(String(f.hero.get("herkunft", "")), {})
+	if not herkunft.is_empty():
+		teile.append(String(herkunft[["de", "en"][lang]]))
+	var waffe: Variant = f.weapon()
+	if waffe != null:
+		teile.append(String(waffe[["de", "en"][lang]]))
+	var wt: String = wirk_text(f.id)
+	return " · ".join(teile) + ("\n" + wt if wt != "" else "")
 
 
 func scene_tip(p: Vector2) -> String:
@@ -2019,6 +2110,10 @@ func scene_tip(p: Vector2) -> String:
 				if tx[0] is Array:     # mehrere Fassungen ([de, en]-Paare): eine zufällig (Chef 15.12., 10:36 „Varianz“)
 					tx = (tx as Array).pick_random()
 				return str(tx[lang])
+	if kerbe != null:     # K1-087: Held und Söldner, getroffen wie beim Tipp (kerbbild.gd tippen): der Nächste am Finger, der eigene nur auf dem Körper
+		var eigen: Variant = kerbe._am_finger(k.mars.fighters(), p)
+		if eigen != null and eigen.side == "PARTY" and kerbe._trifft_selbst(eigen, p):
+			return _eigener_tip(eigen)
 	for id in k.figures:
 		var fig = k.figures[id]
 		var f = k.mars.find(id)

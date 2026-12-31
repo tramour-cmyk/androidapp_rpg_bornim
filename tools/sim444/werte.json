@@ -654,7 +654,8 @@
    "fertigkeit": "Einhänder",
    "ab": 25,
    "naechster_treffer": 30,
-   "_finte": "ganzer Zug ohne Schaden, der naechste Schlag +30 Prozentpunkte"
+   "naechster_schaden_faktor": 1.5,
+   "_finte": "ganzer Zug ohne Schaden, der naechste Schlag +30 Prozentpunkte und Schaden x 1,5 (K1-017, Chef 31.12.2026)"
   },
   "Stich aus dem Hinterhalt": {
    "fertigkeit": "Dolche",
@@ -697,7 +698,8 @@
    "fertigkeit": "Bogen",
    "ab": 25,
    "naechster_treffer": 30,
-   "_ruhig": "Vorform von Zielschuss (Scharfschuetze): ganzer Zug, der naechste Schuss +30 Prozentpunkte"
+   "naechster_schaden_faktor": 1.5,
+   "_ruhig": "Vorform von Zielschuss (Scharfschuetze): ganzer Zug, der naechste Schuss +30 Prozentpunkte und Schaden x 1,5 (K1-017, Chef 31.12.2026)"
   },
   "Durchschlag": {
    "fertigkeit": "Armbrust",

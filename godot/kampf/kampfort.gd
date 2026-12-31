@@ -173,7 +173,7 @@ func _platz_datei(name_: String, endung: String) -> String:
 	if platz != "lichtung" and FileAccess.file_exists(p):
 		return p
 	return "res://kampf/daten/%s.%s" % [name_, endung]
-var lang := 0
+var lang := 0 if Sprache.aktiv() == "de" else 1     # K1-130: Sprache des Spiels, einmal je Kampf; mars und ui bekommen sie von hier
 
 # the rules' thread and its beats (ProbeRun)
 var worker: Thread
@@ -232,6 +232,7 @@ func _ready() -> void:
 		get_tree().root.scaling_3d_scale = _aufl_vorher * faktor
 	ui = Ui.new()
 	ui.kampfort = self
+	ui.lang = lang
 	add_child(ui)
 	for f in mars.fighters():
 		var fig := Figur.new()
