@@ -5495,30 +5495,6 @@ func _gegner_hieb_waehlen(vor_ebene: Dictionary) -> void:
 	gegner_hieb = "Hieb" if da.is_empty() or (ausgeholt() and "Hieb" in da) else String(da[randi() % da.size()])
 
 
-## Zweihandwaffe: so viel (m) reicht die Klinge dieser Figur im Aufschlag [t] der Bewegung [hn] kürzer vor als in der Ebene (> 0) oder
-## weiter (< 0). Die Ebene misst die Form eines Helden am Menschen (werte.json form_je_art); Arme und Waffe wachsen mit dem Volk
-## (skripte/tragen.gd faust_waffe: Größe der Waffe nach der Hand), gemessen 31.12. am Großschwert: Orkblütige -0,25 m, Zwerg +0,29 m
-func _klinge_fehlt(hn: String, t: float) -> float:
-	var fa: Dictionary = (Arena.form_figur(fighter).get("angriffe", {}) as Dictionary).get(hn, {})
-	var tief: Dictionary = fa.get("tief", {})
-	if not tief.is_empty() and absf(float(tief["t"]) - t) < absf(float(fa.get("t", INF)) - t):
-		fa = tief
-	var soll := -INF
-	for c: Array in fa.get("spitze", []):
-		soll = maxf(soll, maxf(float(c[0]), float(c[3])))
-	var wi := deg_to_rad(float((Arena.form_figur(fighter)["angriffe"][hn] as Dictionary).get("winkel", 0.0))) if not fa.is_empty() else 0.0
-	var blick := Vector3(-sin(wi), 0.0, cos(wi))     # um den Winkel dreht er sich in den Schlag (_ebene_angriff „winkel“)
-	var ist := -INF
-	var nah := INF
-	for b: Array in _hieb_bahn(hn):
-		if absf(float(b[0]) - t) < nah:
-			nah = absf(float(b[0]) - t)
-			ist = -INF
-			for w: Array in b[1]:
-				ist = maxf(ist, maxf(blick.dot(w[0]), blick.dot(w[1])))
-	return soll - ist if is_finite(soll) and is_finite(ist) else 0.0
-
-
 func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := false, vor_ebene := {}, gier := NAN, absprung := Vector3.INF) -> Array:
 	var nm := "Hieb"
 	var auf := -1.0
@@ -5676,9 +5652,6 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 		if (not daneben or vor_nm in (vor_ebene.get("seit_immer", []) as Array)) and sv.has(vor_nm) and kampfort != null and kampfort.has_method("ebene_welt"):
 			var s3: Vector3 = kampfort.ebene_welt(sv[vor_nm]) - kampfort.ebene_welt(Vector2.ZERO)
 			vor += Vector3(s3.x, 0.0, s3.z)
-		# Chef 31.12., 13:29 „die Visualisierung folgt der Berechnung der Ebene“: was die Klinge dieser Figur der Ebene fehlt, stößt sie vor
-		if _zweihand_schwert():
-			vor += Vector3(sin(g), 0.0, cos(g)) * _klinge_fehlt(nm, auf)
 	_stoss_ziel = von + vor if von != Vector3.INF and vor.length() > 0.02 else Vector3.INF
 	var nm_a := nm
 	# K1-093: Wolf-Anspringen als echter Sprung auf den exakten Ebene-Zielpunkt (von + vor) mit Ducken, Parabelbogen und Rueckweg
