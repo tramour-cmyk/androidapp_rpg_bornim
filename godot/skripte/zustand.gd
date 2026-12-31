@@ -10,6 +10,9 @@ var fert := {}                         # 471: Fertigkeiten durch Tun (BrsFertigk
 var brs_stufe := {}                    # 471, 870.4: Heldenstufe und Erfahrung nach BRS (Brs.neuer_stand), einzige Quelle der Stufe
 var gold := 0
 var taschen := {}                      # Ding -> Anzahl (GameState.inventory)
+var koecher := {}                      # K1-120 Pfeilart -> Anzahl (Pfeile, werte.json „pfeile“), nicht im Rucksack
+var pfeil := ""                        # K1-120 im Ausruestungsbild gewaehlte Pfeilart; "" oder verschossen: die naechste der Folge
+var koecher_fehlt := false             # Spielstand von vor den Pfeilen (koecher_nachtragen)
 var flaggen := {}                      # Flagge -> true (GameState.flags)
 var minuten := 8 * 60                  # 390: Minute des Tages (GameState.minutes), eine Spielminute je Sekunde (Game.tickClock)
 var tag := 1
@@ -40,7 +43,7 @@ var schwierigkeit := ""                # 39: gewählte Stufe (werte.json „schw
 
 func has(f: String) -> bool: return flaggen.has(f)
 func setze(f: String) -> void: flaggen[f] = true
-func anzahl(ding: String) -> int: return int(taschen.get(ding, 0))
+func anzahl(ding: String) -> int: return int((koecher if Pfeile.ist(ding) else taschen).get(ding, 0))
 func stufe() -> int: return int(stufe_brs()["stufe"])   # 870.4: Heldenstufe nach BRS
 func betrunken() -> bool: return met >= Rast.BETRUNKEN
 # 39 (Chef 16.10. „39.1 A“, Chef 25.12.): die geltende Stufe dieses Helden; weiter: die nächste in der Reihenfolge der Daten
@@ -56,13 +59,38 @@ func uhr(dt: float) -> void:
 			minuten = 0
 			tag += 1
 
-func dazu(ding: String, n: int = 1) -> void: taschen[ding] = anzahl(ding) + n
+func dazu(ding: String, n: int = 1) -> void:
+	if Pfeile.ist(ding): n = mini(n, koecher_platz())
+	if n > 0 or not Pfeile.ist(ding): (koecher if Pfeile.ist(ding) else taschen)[ding] = anzahl(ding) + n
+
+# K1-120: so viele Pfeile passen noch in den Koecher
+func koecher_platz() -> int: return maxi(0, Pfeile.hoechstens() - koecher.values().reduce(func(a: int, b: int) -> int: return a + b, 0))
+
+## K1-120: nach dem Kampf fehlt, was [verschossen] ist; nach dem Sieg ([sieg]) kommt ein Teil zurueck. Gibt die Zahl der aufgesammelten
+func pfeile_abrechnen(verschossen: Dictionary, sieg: bool) -> int:
+	for id: String in verschossen: weg(id, int(verschossen[id]))
+	var n := 0
+	var wieder := Pfeile.zurueck(verschossen) if sieg else {}
+	for id: String in wieder:
+		dazu(id, wieder[id])
+		n += int(wieder[id])
+	return n
+
+## K1-120: ein Spielstand von vor den Pfeilen bekommt einmal Pfeile, wenn der Held [h] einen Bogen traegt, als Zweitwaffe oder im
+## Rucksack hat; danach steht das Feld im Spielstand
+func koecher_nachtragen(h: BrsHeld) -> void:
+	if not koecher_fehlt: return
+	koecher_fehlt = false
+	if (h.ausruestung.values() + [h.zweite] + beutel).any(func(g: Variant) -> bool: return g is Dictionary and Pfeile.braucht(String(BrsHeld.WAFFE_GRUPPE.get(String(g["base"]), "")))):
+		var neu: Dictionary = Pfeile.w()["alter_stand"]
+		for id: String in neu: dazu(id, int(neu[id]))
 
 # wie GameState.remove: nie unter null, leere Eintraege weg
 func weg(ding: String, n: int = 1) -> void:
 	var rest := anzahl(ding) - n
-	if rest > 0: taschen[ding] = rest
-	else: taschen.erase(ding)
+	var wo := koecher if Pfeile.ist(ding) else taschen
+	if rest > 0: wo[ding] = rest
+	else: wo.erase(ding)
 	if gemerkt(BW_GEKAUFT, ding) > anzahl(ding): merke(BW_GEKAUFT, ding, anzahl(ding))   # Verbrauchtes zaehlt nie als Gekauftes
 
 func neue_uid() -> int:
@@ -91,7 +119,7 @@ func als_daten() -> Dictionary:
 		"met": met, "leiden": leiden.duplicate(), "wiederkehr": wiederkehr.duplicate(), "beutel": beutel.duplicate(true), "siege": siege, "schritte": schritte,
 		"laden_verkauft": laden_verkauft.keys(), "uid_zaehler": uid_zaehler, "gehoert": gehoert.duplicate(true), "aussehen": aussehen.duplicate(),
 		"gepflueckt": gepflueckt.duplicate(), "erspaeht": erspaeht.duplicate(), "brs": brs.duplicate(true), "fert": fert.duplicate(true), "brs_stufe": brs_stufe.duplicate(true), "gespielt_ms": gespielt_ms, "varianten": varianten.duplicate(true),
-		"erkundet": erkundet.duplicate(), "schwierigkeit": schwierigkeit}
+		"erkundet": erkundet.duplicate(), "schwierigkeit": schwierigkeit, "pfeil": pfeil}.merged({} if koecher_fehlt else {"koecher": koecher.duplicate()})
 
 ## 471: Stand der Fertigkeiten nach BRS, beim ersten Mal aus den Startfertigkeiten des Helden (leer ohne BRS-Held)
 func fertigkeiten_stand() -> Dictionary:
@@ -179,6 +207,9 @@ static func aus_daten(d: Dictionary) -> Zustand:
 	z.spiegle()
 	z.name = String(d.get("name", z.name)); z.gold = int(d.get("gold", 0))
 	for k in d.get("taschen", {}): z.taschen[String(k)] = int(d["taschen"][k])
+	z.koecher_fehlt = not d.has("koecher")   # K1-120
+	for k in d.get("koecher", {}): z.koecher[String(k)] = int(d["koecher"][k])
+	z.pfeil = String(d.get("pfeil", ""))
 	for f in d.get("flaggen", []): z.flaggen[String(f)] = true
 	z.minuten = int(d.get("minuten", z.minuten)); z.tag = int(d.get("tag", 1))
 	z.ausdauer = float(d.get("ausdauer", 1.0)); z.atemlos = bool(d.get("atemlos", false)); z.ausdauer_trank = bool(d.get("ausdauer_trank", false))

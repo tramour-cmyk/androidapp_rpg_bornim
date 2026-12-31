@@ -72,10 +72,15 @@ static func ding(id: String) -> Dictionary:
 
 static func name(id: String) -> String: return Sprache.t(ding(id).get("name", id))
 static func preis(id: String) -> int: return Katalog.preis(id)
-static func verkaeuflich(id: String) -> bool: return String(ding(id).get("art", "")) != "KEY" and preis(id) > 0
+static func verkaeuflich(id: String) -> bool: return not String(ding(id).get("art", "")) in ["KEY", "ARROW"] and preis(id) > 0   # K1-120: Pfeile nicht, sonst wird Schnitzen zur Goldquelle
 static func kaufpreis(hw: BrsHeld, id: String, nachlass_ := 0.0) -> int: return buy_price(hw, preis(id), nachlass_)
 static func verkaufspreis(hw: BrsHeld, id: String) -> int: return sell_price(hw, preis(id) / 2)
 static func kann_kaufen(z: Zustand, hw: BrsHeld, id: String, nachlass_ := 0.0) -> int: return z.gold / kaufpreis(hw, id, nachlass_)
+
+# K1-120, Vorschlag vom 31.12., Chef-Abnahme offen
+const PFEILE_AUF := {"de": "%d Pfeile aufgesammelt.", "en": "%d arrows recovered."}
+const PFEIL_AUF := {"de": "1 Pfeil aufgesammelt.", "en": "1 arrow recovered."}
+static func pfeile_text(n: int) -> String: return Sprache.t(PFEIL_AUF) if n == 1 else Sprache.t(PFEILE_AUF) % n
 
 static func mit_anzahl(id: String, n: int) -> String: return name(id) + (" ×%d" % n if n > 1 else "")
 

@@ -234,6 +234,7 @@ kerbe_930
 kerbe_regeln
 elf_grabhund
 zweite_waffe
+pfeile
 wurfmesser
 schild_zweitwaffe
 wurfmesser_bild

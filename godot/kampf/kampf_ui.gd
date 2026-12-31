@@ -1318,8 +1318,13 @@ func _build_orders() -> void:
 	if f == null:
 		return
 	if not matt and f.side == "PARTY":
+		var waffe_vorher: Variant = f.weapon()
 		m.leere_ablegen(f)     # die letzte Wurfwaffe ist geworfen: die Wahl gilt schon der anderen Waffe
 		if k.figures.has(f.id):
+			if f.pfeile != null:     # K1-120: Köcher auf dem Rücken leer; ohne Zweitwaffe legt er auch den Bogen aus der Hand
+				k.figures[f.id].setze_koecher_voll(not f.pfeile.values().all(func(n: Variant) -> bool: return int(n) <= 0))
+				if f.weapon() == null and waffe_vorher != null:
+					k.figures[f.id].gezogen = not f.drawn
 			_waffe_nachziehen(k.figures[f.id], f.drawn)
 	var back := _button(t("Zurück", "Back"), true, func(): _set_pick("main"))
 	match "main" if matt else pick:

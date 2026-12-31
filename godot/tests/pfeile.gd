@@ -1,0 +1,212 @@
+extends SceneTree
+# K1-120 Pfeile zählen (Chef 30.12.2026, 18:02 bis 18:57). Geprüft, ohne Bild; Zahlen kommen aus werte.json „pfeile“ (vorläufig):
+# 1. Kampf: jeder Schuss (auch Wachschuss und Kampfhandlung) nimmt einen Pfeil der gewählten Art; ohne Köcher wird nicht gezählt
+# 2. Art leer: die nächste der Folge mit Meldung; alles leer: Zweitwaffe, sonst Fäuste; zurück zum leeren Bogen geht es nicht
+# 3. Pfeilart: Schaden, Rüstung, Gift und Brand beim selben Wurf; wer immun ist, bekommt den Zustand nicht
+# 4. nach dem Kampf: Hälfte aufgerundet, Gift und Brand weg, ohne Sieg nichts
+# 5. Spielstand: Köcher bleibt, alter Stand mit Bogen bekommt einmal Pfeile, ohne Bogen keine; der Köcher fasst nur so viel
+# 6. Pfeile passen nie zur Armbrust und sind nicht verkäuflich
+# Aufruf: im Ordner godot mit -s res://tests/pfeile.gd   (Exit 0 = gut)
+
+const Mars = preload("res://regeln/mars.gd")
+const Wuerfel = preload("res://regeln/wuerfel.gd")
+const Kerbe = preload("res://regeln/kerbe.gd")
+const Aufruf = preload("res://kampf/aufruf.gd")
+const HOLZ := "arrow_wood"
+
+var fehler := 0
+var tab: Dictionary
+var skills := {}
+var monsters := {}
+
+
+func _initialize() -> void:
+	_lauf.call_deferred()
+
+
+func pruefe(ok: bool, was: String) -> void:
+	if ok:
+		print("gut: ", was)
+	else:
+		fehler += 1
+		print("FEHLER ", was)
+
+
+func _stueck(base: String) -> Dictionary:
+	return {"uid": 1, "base": base, "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "name_seed": 0}
+
+
+## Jägerkind mit [haupt] und [zweite], Köcher [vorrat] (null: ohne Zählen), gewählt [art], gegen einen Gegner mit viel Leben
+func _kampf(vorrat: Variant, art := "", haupt := "shortbow", zweite := "", gegner := "wolf", saat := 7) -> Mars:
+	var bh := BrsHeld.fuer_spiel("T", "Mensch", "Jägerkind")
+	bh.zweite = _stueck(zweite) if zweite != "" else null
+	bh.anlegen(_stueck(haupt))
+	var sheet: Dictionary = Aufruf.blatt(bh, bh.zweite)
+	sheet.brs = bh.kampfblatt(2, bh.getragen(), {"Bogen": 60})
+	var held := Mars.hero_fighter("hero", "PARTY", Vector2i(Mars.FRONT, 0), sheet, 500, sheet.second, skills)
+	held.pfeile = vorrat.duplicate() if vorrat != null else null
+	held.pfeil = art
+	var g := Mars.monster_fighter("g0", Vector2i(0, 0), (monsters[gegner] as Dictionary).duplicate(true), 1)
+	var m := Mars.new([held], [g], tab, Wuerfel.new(saat), Wuerfel.new(saat + 1), 0, true)
+	m.kerbe = true
+	m.start(func(_t, _i) -> String: return Mars.NONE)
+	for f in [held, g]:
+		f.max_hp = 9999
+		f.hp = 9999
+	return m
+
+
+func _schuss(m: Mars) -> Array:
+	return m.act(["KERBE", {"tun": Kerbe.WAFFE, "ziel": "g0", "haltung": Kerbe.WEHR}])
+
+
+func _texte(l: Array) -> String:
+	return " | ".join(l.map(func(e: Variant) -> String: return String(e.text)))
+
+
+## der Schaden eines sicheren Treffers mit Art [art] bei gleicher Saat, Rüstung des Ziels [ruestung]
+func _treffer(art: String, ruestung: float) -> int:
+	var m := _kampf({art: 5}, art)
+	var g := m.by_id("g0")
+	g.b.ruestung = ruestung
+	g.b.abwehr = -1000.0
+	m.gk.held_schlag(m.lead(), g, Kerbe.WAFFE)
+	return 9999 - g.hp
+
+
+func _lauf() -> void:
+	Sprache.lade()
+	Sprache.setze("de")
+	tab = Tabellen.lade()
+	for s in tab.skills:
+		skills[s.id] = s
+	for mo in tab.monsters:
+		monsters[mo.id] = mo
+	_zaehlen()
+	_leer()
+	_arten()
+	_danach()
+	_stand()
+	_daten()
+	print("PFEILE %d Fehler" % fehler)
+	quit(0 if fehler == 0 else 1)
+
+
+func _zaehlen() -> void:
+	var m := _kampf({HOLZ: 3, "arrow_steel": 2}, "arrow_steel")
+	var h := m.lead()
+	pruefe(h.wuerfe() == 5 and h.pfeilart() == "arrow_steel", "fünf Pfeile, gewählt Stahlspitze")
+	_schuss(m)
+	pruefe(h.pfeile["arrow_steel"] == 1 and h.pfeile[HOLZ] == 3 and h.verschossen == {"arrow_steel": 1}, "ein Schuss nimmt einen Pfeil der gewählten Art")
+	h.gl.bereit = 1
+	h.gl.haltung = Kerbe.WACHSCHUSS
+	m.gk._wachschuss(h, m.by_id("g0"))
+	pruefe(h.wuerfe() == 3, "der Wachschuss nimmt einen Pfeil (%d)" % h.wuerfe())
+	m._weapon_attack(h, m.by_id("g0"))
+	pruefe(h.wuerfe() == 2 and h.verschossen == {"arrow_steel": 2, HOLZ: 1}, "eine Kampfhandlung mit dem Bogen nimmt einen Pfeil")
+	m = _kampf(null)
+	_schuss(m)
+	pruefe(m.lead().wuerfe() == -1 and m.lead().verschossen.is_empty(), "Gegenprobe: ohne Köcher (Söldner, Probekampf) wird nicht gezählt")
+	m = _kampf({HOLZ: 3}, HOLZ, "light_crossbow")
+	_schuss(m)
+	pruefe(m.lead().wuerfe() == -1 and m.lead().pfeile[HOLZ] == 3, "die Armbrust verschießt keine Pfeile")
+	m = _kampf({HOLZ: 3}, HOLZ, "throwing_knife")
+	_schuss(m)
+	pruefe(m.lead().wuerfe() == 2 and m.lead().pfeile[HOLZ] == 3, "Wurfmesser zählen weiter für sich")
+
+
+func _leer() -> void:
+	var m := _kampf({"arrow_poison": 1, "arrow_whittled": 1}, "arrow_poison", "shortbow", "throwing_knife")
+	var h := m.lead()
+	_schuss(m)
+	pruefe(h.pfeilart() == "arrow_whittled", "Giftpfeile leer: weiter mit geschnitzten")
+	var l := m.act(["KERBE", {"tun": Kerbe.WAFFE, "ziel": "g0", "haltung": Kerbe.WACHSCHUSS}])
+	var t := _texte(l)
+	pruefe(t.contains("Keine Giftpfeile mehr. Weiter mit geschnitzten Pfeilen."), "der Wechsel der Art wird gesagt")
+	pruefe(h.wuerfe() == 0 and l.any(func(e: Variant) -> bool: return e.cue == "KERBE_HALTUNG_WEHR") and not l.any(func(e: Variant) -> bool: return e.cue == "KERBE_HALTUNG_WACHSCHUSS"), "Köcher leer, der Rest wartet in der Wehr")
+	t = _texte(_schuss(m))
+	pruefe(t.contains("Der Köcher ist leer.") and h.drawn and h.weapon().id == "throwing_knife", "Köcher leer: die Zweitwaffe, mit Meldung")
+	pruefe(h.main_weapon() != null and h.main_weapon().id == "shortbow" and not m.can_draw(h) and not m.gk.kann_wechseln(h), "zurück zum leeren Bogen geht es nicht")
+	for i in 3:
+		_schuss(m)
+	pruefe(h.weapon() == null or h.wuerfe() != 0, "Messer und Pfeile fort: die Fäuste")
+	m = _kampf({HOLZ: 1}, HOLZ)
+	h = m.lead()
+	_schuss(m)
+	m.leere_ablegen(h)
+	pruefe(h.weapon() == null and m.gk._waffe(h).gruppe == "Faustkampf", "ohne Zweitwaffe bleiben die Fäuste")
+	m = _kampf({}, "", "dagger", "shortbow")
+	pruefe(not m.can_draw(m.lead()), "ein Bogen ohne Pfeile lässt sich nicht als Zweitwaffe ziehen")
+	pruefe(_kampf({HOLZ: 1}, "", "dagger", "shortbow").lead().kann_ziehen(), "Gegenprobe: mit Pfeilen schon")
+	m = _kampf({}, "", "shortbow", "shortbow")
+	m.leere_ablegen(m.lead())
+	pruefe(m.lead().weapon() == null, "zwei Bögen, kein Pfeil: kein endloser Wechsel")
+
+
+func _arten() -> void:
+	var r := 6.0
+	var holz := _treffer(HOLZ, r)
+	pruefe(_treffer("arrow_whittled", r) < holz and holz < _treffer("arrow_steel", r), "geschnitzt trifft schwächer, Stahlspitze härter als Holz")
+	var ohne := _treffer("arrow_steel", 0.0) - _treffer(HOLZ, 0.0)
+	pruefe(_treffer("arrow_steel", r) - holz > ohne, "der Vorsprung der Stahlspitze ist gegen Rüstung größer")
+	for a: Array in [["arrow_poison", "POISON"], ["arrow_fire", "BURN"], [HOLZ, ""]]:
+		var m := _kampf({a[0]: 5}, a[0])
+		var g := m.by_id("g0")
+		g.b.abwehr = -1000.0
+		m.gk.held_schlag(m.lead(), g, Kerbe.WAFFE, 0.0, 1.0, true)     # Antwort: nie kritisch, keine Blutung
+		pruefe(int(g.status.get(a[1], 0)) == int(Pfeile.art(a[0]).get("runden", 0)) and g.status.size() == (1 if a[1] != "" else 0), "%s: Zustand „%s“" % [a[0], a[1]])
+		g.b.abwehr = 1000.0
+		g.status.clear()
+		if not m.gk.held_schlag(m.lead(), g, Kerbe.WAFFE, 0.0, 1.0, true):
+			pruefe(g.status.is_empty(), "%s: daneben bleibt ohne Wirkung" % a[0])
+	var sk := _kampf({"arrow_poison": 5}, "arrow_poison", "shortbow", "", "skeleton")
+	sk.by_id("g0").b.abwehr = -1000.0
+	sk.gk.held_schlag(sk.lead(), sk.by_id("g0"), Kerbe.WAFFE, 0.0, 1.0, true)
+	pruefe(sk.by_id("g0").hp < 9999 and not sk.by_id("g0").status.has("POISON"), "das Skelett bleibt gegen Gift immun")
+
+
+func _danach() -> void:
+	var z := Zustand.new()
+	z.koecher = {HOLZ: 10, "arrow_steel": 4, "arrow_poison": 3, "arrow_fire": 3}
+	var v := {HOLZ: 5, "arrow_steel": 4, "arrow_poison": 2, "arrow_fire": 3}
+	pruefe(z.pfeile_abrechnen(v, true) == 5 and z.koecher == {HOLZ: 8, "arrow_steel": 2, "arrow_poison": 1}, "nach dem Sieg die Hälfte, aufgerundet; Gift und Brand sind weg (%s)" % str(z.koecher))
+	pruefe(z.pfeile_abrechnen({HOLZ: 5}, false) == 0 and z.anzahl(HOLZ) == 3, "ohne Sieg bleiben sie liegen")
+
+
+func _stand() -> void:
+	var z := Zustand.new()
+	z.dazu(HOLZ, 7)
+	z.pfeil = HOLZ
+	var neu := Zustand.aus_daten(JSON.parse_string(JSON.stringify(z.als_daten())))
+	pruefe(neu.koecher == {HOLZ: 7} and neu.pfeil == HOLZ and not neu.koecher_fehlt and neu.taschen.is_empty(), "der Köcher steht im Spielstand, nicht im Rucksack")
+	z.dazu("arrow_steel", 1000)
+	pruefe(z.anzahl(HOLZ) + z.anzahl("arrow_steel") == Pfeile.hoechstens() and z.koecher_platz() == 0, "der Köcher fasst nur %d" % Pfeile.hoechstens())
+	var alt := z.als_daten()
+	alt.erase("koecher")
+	alt.erase("pfeil")
+	for fall: Array in [["angelegt", true], ["Zweitwaffe", true], ["Rucksack", true], ["Armbrust", false], ["ohne", false]]:
+		var h := BrsHeld.fuer_spiel("T", "Mensch", "Wachsoldat")
+		var a := Zustand.aus_daten(JSON.parse_string(JSON.stringify(alt)))
+		match fall[0]:
+			"angelegt": h.anlegen(_stueck("shortbow"))
+			"Zweitwaffe": h.zweite = _stueck("longbow")
+			"Rucksack": a.beutel.append(_stueck("shortbow"))
+			"Armbrust": h.zweite = _stueck("light_crossbow")
+		var vorher := Zustand.aus_daten(a.als_daten())     # noch einmal gespeichert, bevor nachgetragen ist: gilt weiter als alt
+		a.koecher_nachtragen(h)
+		var soll: Dictionary = Pfeile.w()["alter_stand"] if fall[1] else {}
+		pruefe(a.koecher.size() == soll.size() and soll.keys().all(func(k: String) -> bool: return a.anzahl(k) == int(soll[k])) and vorher.koecher_fehlt, "alter Stand, Bogen %s: %s" % [fall[0], str(a.koecher)])
+		a.koecher.clear()
+		var wieder := Zustand.aus_daten(JSON.parse_string(JSON.stringify(a.als_daten())))
+		wieder.koecher_nachtragen(h)
+		pruefe(wieder.koecher.is_empty(), "nur einmal (%s)" % fall[0])
+
+
+func _daten() -> void:
+	pruefe(Pfeile.arten().size() == 5 and (Pfeile.w()["ersatz"] as Array).size() == 5, "fünf Arten, alle in der Ersatzfolge")
+	for id: String in Pfeile.arten():
+		pruefe(Katalog.hat(id) and Pfeile.passt(id, "Bogen") and not Pfeile.passt(id, "Armbrust") and not Laden.verkaeuflich(id), "%s: im Katalog, nur für den Bogen, nicht verkäuflich" % id)
+		for lang in 2:
+			pruefe(Pfeile.name_form(id, "keine", lang) != "" and Pfeile.name_form(id, "mit", lang) != "", "%s: Wortformen" % id)
+	pruefe(BrsHeld.WAFFE_GRUPPE["light_crossbow"] != "Bogen", "die Armbrust ist eine eigene Gruppe")
+	pruefe(Laden.pfeile_text(1) == "1 Pfeil aufgesammelt." and Laden.pfeile_text(3) == "3 Pfeile aufgesammelt.", "Einzahl und Mehrzahl")

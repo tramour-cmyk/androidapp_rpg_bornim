@@ -2,13 +2,13 @@
 
 Nachschlagen (969, Chef 11.11., 15:49): jede Zahl des Bornimer Rollenspielsystems, mit der das Spiel heute rechnet, je Block die Regel als Satz (`DESIGN-BRS.md`), Formel und Erläuterung, die heutige Zahl und wo sie im Spiel gelesen wird. Aus `tools/sim444/werte.json` mit `python3 tools/regelwerte.py`.
 
-**Stand:** 37 Blöcke; die Seite gehört zu `werte.json` und zum Spielcode desselben Commits (der Bau prüft den Gleichstand mit `--pruefen`).
+**Stand:** 38 Blöcke; die Seite gehört zu `werte.json` und zum Spielcode desselben Commits (der Bau prüft den Gleichstand mit `--pruefen`).
 
 - **Ändern:** nur in `werte.json` auf einem Arbeitszweig (das Spiel liest die Datei, also testet der Chef); im selben Commit das Werkzeug laufen lassen und die Seite mit committen. Wer Einfluss nehmen will, nennt Block und Wert (z. B. `ueben.bedarf_teiler`).
 - **Herkunft** je Block: N = Nachschlagewerk DESIGN-BRS.md, B = LISTE-BESTIARIUM.md 'Werte 2.0', A = Annahme (im Nachschlagewerk ohne Zahl, hier gesetzt, damit gerechnet werden kann).
 - **wirkt in:** Dateien, die den Block lesen und den Schlüssel nennen (Spielcode ohne Tests, dazu die Simulation `tools/sim444`); Pfade unter `godot/`, „Sim.“ = die Simulation `tools/sim444` liest den Wert auch; „–“ heißt: im Code nicht unter diesem Namen gefunden (oft nur Simulation, über eine Hilfsfunktion gelesen oder noch nicht gebaut).
 
-**Blöcke:** [lauf](#lauf), [kerbe](#kerbe), [held](#held), [kampf](#kampf), [proben](#proben), [gegenwirkung](#gegenwirkung), [erfahrung](#erfahrung), [ueben](#ueben), [lehrmeister](#lehrmeister), [waffen](#waffen), [schulen](#schulen), [zauber](#zauber), [handlungen](#handlungen), [ruestungen](#ruestungen), [herkuenfte](#herkuenfte), [arena](#arena), [merkmale](#merkmale), [wirtschaft](#wirtschaft), [fortschritt](#fortschritt), [erschaffung](#erschaffung), [absichten](#absichten), [rast_1046](#rast_1046), [kampftraenke](#kampftraenke), [welt](#welt), [zustaende](#zustaende), [gegenstaende](#gegenstaende), [tragkraft](#tragkraft), [anzeige](#anzeige), [schwierigkeit](#schwierigkeit), [rueckenschild](#rueckenschild), [gang_volk](#gang_volk), [sammeln_haltung](#sammeln_haltung), [absicht_zusatz](#absicht_zusatz), [fx](#fx), [monster](#monster), [kennungen](#kennungen), [monsterregeln](#monsterregeln)
+**Blöcke:** [lauf](#lauf), [kerbe](#kerbe), [held](#held), [kampf](#kampf), [proben](#proben), [gegenwirkung](#gegenwirkung), [erfahrung](#erfahrung), [ueben](#ueben), [lehrmeister](#lehrmeister), [waffen](#waffen), [schulen](#schulen), [zauber](#zauber), [handlungen](#handlungen), [ruestungen](#ruestungen), [herkuenfte](#herkuenfte), [arena](#arena), [merkmale](#merkmale), [wirtschaft](#wirtschaft), [fortschritt](#fortschritt), [erschaffung](#erschaffung), [absichten](#absichten), [rast_1046](#rast_1046), [kampftraenke](#kampftraenke), [welt](#welt), [zustaende](#zustaende), [gegenstaende](#gegenstaende), [tragkraft](#tragkraft), [anzeige](#anzeige), [schwierigkeit](#schwierigkeit), [rueckenschild](#rueckenschild), [gang_volk](#gang_volk), [sammeln_haltung](#sammeln_haltung), [absicht_zusatz](#absicht_zusatz), [fx](#fx), [pfeile](#pfeile), [monster](#monster), [kennungen](#kennungen), [monsterregeln](#monsterregeln)
 
 ## lauf
 
@@ -3869,6 +3869,22 @@ Gelesen in: `kampf/treffer_fx.gd`
 | parade_waffe | parade_funken | 0,5 |
 | funken | klirren | 0,5 |
 | Stumpfe Waffen/treffer | wuchtschlag | 0,5 |
+
+## pfeile
+
+- **Herkunft der Zahlen:** K1-120 (Chef 30.12., 18:02 bis 18:57: Pfeile werden gezählt, fünf Arten, die Hälfte der normalen kommt zurück). Alle Zahlen VORLÄUFIG, Chef-Abnahme offen; Vorschlag und Rechnung vom 31.12. Preise im Gegenstandskatalog (Preis des Bündels)
+- **Gelesen von:** `regeln/pfeile.gd`
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `hoechstens` | 50 | – | `regeln/pfeile.gd` |
+| `zurueck_anteil` | 0,5 | – | `regeln/pfeile.gd` |
+| `ersatz` | arrow_wood, arrow_whittled, arrow_steel, arrow_fire, arrow_poison | ist die gewählte Art verschossen, nimmt der Held die nächste aus dieser Folge | `regeln/pfeile.gd` |
+
+| Eintrag | arrow_wood | arrow_whittled | arrow_steel | arrow_poison | arrow_fire |
+|---|---|---|---|---|---|
+| alter_stand | 20 |  |  |  |  |
+| arten | gruppe Bogen; schaden 1; ruestung 1; zurueck ja; buendel 20 | gruppe Bogen; schaden 0,8; ruestung 1; zurueck ja | gruppe Bogen; schaden 1,15; ruestung 0,5; zurueck ja; buendel 10 | gruppe Bogen; schaden 1; ruestung 1; zustand POISON; runden 3; zurueck nein; buendel 5 | gruppe Bogen; schaden 1; ruestung 1; zustand BURN; runden 2; zurueck nein; buendel 5 |
 
 ## monster
 

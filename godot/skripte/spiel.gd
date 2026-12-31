@@ -168,6 +168,7 @@ func starte(w: Dictionary) -> void:
 	if not stand.is_empty():
 		zustand = Zustand.aus_daten(stand["zustand"])
 		werte = BrsHeld.aus_spiel_daten(stand["held"])   # 870.4
+		zustand.koecher_nachtragen(werte)   # K1-120
 		_ruhende_plaetze()
 		var neben_satz := nebenhand_ausraeumen()   # 1291
 		stufe_abgleichen()
@@ -928,6 +929,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	if probe.is_empty(): lage["tasche"] = tasche   # 532: die ganze Tasche (aufruf.gd starte)
 	else: lage["tasche"] = pa["tasche"]   # 1020.2 B: Tasche nach der Wahl im Reiter
 	if probe.is_empty(): lage["rauch"] = zustand.anzahl(Geschichte.SMOKE_BUNDLE)   # 494 (Jerry, D4.1): Morwens Rauchbündel gegen Krogg
+	if probe.is_empty(): lage.merge({"pfeile": zustand.koecher, "pfeil": zustand.pfeil})   # K1-120 (aufruf.gd kopiert)
 	if probe.is_empty(): lage["flaggen"] = zustand.flaggen   # 836: Hinweise einmal je Spielstand (Kampfort.flaggen, nicht kopiert)
 	if probe.is_empty(): lage["schwierigkeit"] = zustand.schwierigkeit_stufe()   # 39: Stufe des Helden, gilt für diesen Kampf (aufruf.gd)
 	var ort := "hoehle" if String(karte.daten.get("art", "")) == "CAVE" else "wald"   # 492: Kampforte der Hoehle (507, Jerry)
@@ -1015,6 +1017,10 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 		var funke_held = erg.get("held")
 		if funke_held != null and funke_held.hero != null and bool(funke_held.hero.get("funke", false)): zustand.funke = true
 	if probe.is_empty() and bool(erg.get("rauch", false)) and zustand.anzahl(Geschichte.SMOKE_BUNDLE) > 0: zustand.weg(Geschichte.SMOKE_BUNDLE, 1)   # 494: geworfen
+	var pfeile_da := 0   # K1-120: verschossen, nach dem Sieg zum Teil aufgesammelt
+	if probe.is_empty() and erg["held"] != null:
+		pfeile_da = zustand.pfeile_abrechnen(erg["held"].verschossen, String(erg["ende"]) in ["WON", "ENEMY_FLED"])
+		koecher_zeigen()
 	var lohn: Dictionary = erg["lohn"]
 	var ende := [String(erg["ende"])]
 	if ende[0] == "AGAIN": return ende[0]   # 1020.2 B: die Blende bleibt schwarz, test_tat startet denselben Probekampf neu
@@ -1063,6 +1069,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	held.setze(zurueck, blick_nach)
 	kamera.springe()
 	await abblenden(0.0)
+	if pfeile_da > 0: gestiegen = Laden.pfeile_text(pfeile_da) + ("\n" + gestiegen if gestiegen != "" else "")   # K1-120
 	if gestiegen != "": ui.kurz(gestiegen)   # 471: „Bogen ↑ 12“, wenn die Welt wieder zu sehen ist
 	# 3.5: Warnungen zur Abnutzung; im Kampf einer Szene (Grimmzahn) vor deren naechster Zeile
 	if not warn.is_empty() and not Abnutzung.gezeigt:   # 3.5: schon im Siegfenster gezeigt, dann kein Textkasten
@@ -2172,6 +2179,7 @@ func test_tat(was: String, mit: Array) -> void:
 			var von2 := karte.id
 			zustand = Zustand.aus_daten(stand["zustand"])
 			werte = BrsHeld.aus_spiel_daten(stand["held"])
+			zustand.koecher_nachtragen(werte)   # K1-120
 			_ruhende_plaetze()
 			stufe_abgleichen()
 			var o: Dictionary = stand["ort"]
@@ -2467,6 +2475,11 @@ func zwischenbild(art: String) -> void:
 func im_dunkeln() -> bool:
 	var art := String(karte.daten.get("art", ""))
 	return (licht.ist_nacht() and art != "INTERIOR") or art == "CAVE"   # 539 Game.isNight
+
+## K1-120: der Koecher auf dem Ruecken zeigt, ob noch Pfeile da sind
+func koecher_zeigen() -> void:
+	var sk := Gebiet.finde(held.modell, "Skeleton3D") as Skeleton3D if held.modell else null
+	if sk != null: HeldFigur.setze_koecher_voll(sk, not zustand.koecher.is_empty())
 
 ## 1168 (410, Chef 31.10., 21:17: Waffen „innen ausgeblendet“, nach 417 geblieben): in Schenke, Laden und Haus traegt die Figur keine
 ## Waffe, weder in der Haupthand noch eine Waffe in der Nebenhand (Dolch); Schild und Fackel bleiben. Die Ausruestung im Spielstand bleibt,

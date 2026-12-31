@@ -2,7 +2,7 @@
 
 Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (458). Ändern nur in der Datendatei, dann das Werkzeug laufen lassen und beides committen. Werte „alt“ stammen aus der alten Fassung (SRD) und gelten nicht für das Bornimer Rollenspielsystem; „–“ heißt noch offen. Wer füllt: Jerry Stufe, Preis, Zustand, Beute (458.2); Tom Netz, Modell, Läden (458.3); Homer Namen und Texte (458.4).
 
-**Stand:** 121 Gegenstände, davon 103 vollständig; Waffen 22, Schilde 3, Rüstung 36, Schmuck 4, Zauberfokus 3, Licht 1, Einzelstücke 16, Tränke 8, Wurfgeschosse 2, Nahrung 1, Rohstoffe 14, Werkzeug 3, Handlungsgegenstände 8.
+**Stand:** 126 Gegenstände, davon 103 vollständig; Waffen 22, Schilde 3, Rüstung 36, Schmuck 4, Zauberfokus 3, Licht 1, Einzelstücke 16, Tränke 8, Wurfgeschosse 2, Munition 5, Nahrung 1, Rohstoffe 14, Werkzeug 3, Handlungsgegenstände 8.
 
 **Güte** (je Fundstück, nicht je Gegenstand): Normal: Wirkung × 1, Preis × 1; Gut: Wirkung × 1,15, Preis × 1,5; Meisterhaft: Wirkung × 1,3, Preis × 2,5. Händler verkaufen Normal; in Kapitel 1 bringt gewöhnliche Beute höchstens Gut. Einzelstücke haben ihre feste Güte.
 
@@ -148,6 +148,16 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `alchemist_fire` | Brandflasche | – | 1 | 30 | – | Laden Thessa; Herstellen Morwen (1× Spinnendrüse, 5 Gold); Beute Goblin; Beute Goblin-Späher; Beute Kobold | – |
 | `holy_water` | Weihwasser | – | 1 | 25 | – | Laden Thessa; Laden Morwen; Beute Skelett; Beute Wiedergänger; Beute Grabhund | – |
 
+### Munition (5)
+
+| Kennung | Name | Platz | Stufe | Preis | Modell | Bezug | offen |
+|---|---|---|---|---|---|---|---|
+| `arrow_whittled` | Geschnitzter Pfeil | – | 1 | 0 | – | – | text |
+| `arrow_wood` | Holzpfeil | – | 1 | 10 | – | – | text |
+| `arrow_steel` | Pfeil mit Stahlspitze | – | 1 | 15 | – | – | text |
+| `arrow_poison` | Giftpfeil | – | 1 | 20 | – | – | text |
+| `arrow_fire` | Brandpfeil | – | 1 | 25 | – | – | text |
+
 ### Nahrung (1)
 
 | Kennung | Name | Platz | Stufe | Preis | Modell | Bezug | offen |
@@ -287,4 +297,4 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `einzel` | nein | bei Einzelstuecken: Werte nach dem BRS {seltenheit, guete, zusatz} (161 Schritt 1, frueher werte.json gegenstaende.einzelstuecke) |
 | `alt` | nein | Werte der alten Fassung (SRD), gelten nicht; Hilfe beim Uebertragen, faellt mit Stufe 6 |
 
-Arten: waffe, schild, ruestung, schmuck, fokus, licht, einzelstueck, trank, wurf, nahrung, rohstoff, werkzeug, handlung. Plätze: arme, beide_haende, beine, finger, hals, haupthand, kopf, nebenhand, oberkoerper, umhang. Bezugswege: laden, beute, herstellen, sammeln, fund, handlung, zerlegen.
+Arten: waffe, schild, ruestung, schmuck, fokus, licht, einzelstueck, trank, wurf, munition, nahrung, rohstoff, werkzeug, handlung. Plätze: arme, beide_haende, beine, finger, hals, haupthand, kopf, nebenhand, oberkoerper, umhang. Bezugswege: laden, beute, herstellen, sammeln, fund, handlung, zerlegen.

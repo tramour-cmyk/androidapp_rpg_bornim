@@ -4374,6 +4374,161 @@
     "de": "Drei Runden lang schlägst du mit der Waffe härter zu. Hilft nicht beim Zaubern. Nur im Kampf.",
     "en": "For three rounds your weapon strikes harder. No help with spells. Battle only."
    }
+  },
+  {
+   "id": "arrow_whittled",
+   "name": {
+    "de": "Geschnitzter Pfeil",
+    "en": "Whittled Arrow"
+   },
+   "art": "munition",
+   "ding": {
+    "folge": 30,
+    "art": "ARROW",
+    "seltenheit": "COMMON",
+    "keine": {
+     "de": "geschnitzten Pfeile",
+     "en": "whittled arrows"
+    },
+    "mit": {
+     "de": "geschnitzten Pfeilen",
+     "en": "whittled arrows"
+    }
+   },
+   "platz": null,
+   "stufe": 1,
+   "preis": 0,
+   "netz": null,
+   "material": null,
+   "zeichen": null,
+   "modell": null,
+   "bezug": [],
+   "zustand": false,
+   "text": null
+  },
+  {
+   "id": "arrow_wood",
+   "name": {
+    "de": "Holzpfeil",
+    "en": "Wooden Arrow"
+   },
+   "art": "munition",
+   "ding": {
+    "folge": 31,
+    "art": "ARROW",
+    "seltenheit": "COMMON",
+    "keine": {
+     "de": "Holzpfeile",
+     "en": "wooden arrows"
+    },
+    "mit": {
+     "de": "Holzpfeilen",
+     "en": "wooden arrows"
+    }
+   },
+   "platz": null,
+   "stufe": 1,
+   "preis": 10,
+   "netz": null,
+   "material": null,
+   "zeichen": null,
+   "modell": null,
+   "bezug": [],
+   "zustand": false,
+   "text": null
+  },
+  {
+   "id": "arrow_steel",
+   "name": {
+    "de": "Pfeil mit Stahlspitze",
+    "en": "Steel-Tipped Arrow"
+   },
+   "art": "munition",
+   "ding": {
+    "folge": 32,
+    "art": "ARROW",
+    "seltenheit": "COMMON",
+    "keine": {
+     "de": "Pfeile mit Stahlspitze",
+     "en": "steel-tipped arrows"
+    },
+    "mit": {
+     "de": "Pfeilen mit Stahlspitze",
+     "en": "steel-tipped arrows"
+    }
+   },
+   "platz": null,
+   "stufe": 1,
+   "preis": 15,
+   "netz": null,
+   "material": null,
+   "zeichen": null,
+   "modell": null,
+   "bezug": [],
+   "zustand": false,
+   "text": null
+  },
+  {
+   "id": "arrow_poison",
+   "name": {
+    "de": "Giftpfeil",
+    "en": "Poison Arrow"
+   },
+   "art": "munition",
+   "ding": {
+    "folge": 33,
+    "art": "ARROW",
+    "seltenheit": "COMMON",
+    "keine": {
+     "de": "Giftpfeile",
+     "en": "poison arrows"
+    },
+    "mit": {
+     "de": "Giftpfeilen",
+     "en": "poison arrows"
+    }
+   },
+   "platz": null,
+   "stufe": 1,
+   "preis": 20,
+   "netz": null,
+   "material": null,
+   "zeichen": null,
+   "modell": null,
+   "bezug": [],
+   "zustand": false,
+   "text": null
+  },
+  {
+   "id": "arrow_fire",
+   "name": {
+    "de": "Brandpfeil",
+    "en": "Fire Arrow"
+   },
+   "art": "munition",
+   "ding": {
+    "folge": 34,
+    "art": "ARROW",
+    "seltenheit": "COMMON",
+    "keine": {
+     "de": "Brandpfeile",
+     "en": "fire arrows"
+    },
+    "mit": {
+     "de": "Brandpfeilen",
+     "en": "fire arrows"
+    }
+   },
+   "platz": null,
+   "stufe": 1,
+   "preis": 25,
+   "netz": null,
+   "material": null,
+   "zeichen": null,
+   "modell": null,
+   "bezug": [],
+   "zustand": false,
+   "text": null
   }
  ]
 }

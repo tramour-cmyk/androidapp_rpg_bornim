@@ -1,0 +1,43 @@
+class_name Pfeile
+extends RefCounted
+# K1-120 (Chef 30.12., 18:02 bis 18:57): Pfeile werden gezählt und können ausgehen. Fünf Arten als Daten: Zahlen in werte.json
+# „pfeile“, Namen und Preis des Bündels im Gegenstandskatalog (art „munition“). Kein eigenes Treffersystem: die Art ändert nur Faktoren
+# desselben Schusses (mars.gd _brs_waffe, kerbe.gd held_schlag) und gibt nach dem Treffer einen vorhandenen Zustand. Jede Art nennt
+# ihre Waffengruppe: ein Pfeil passt nie zur Armbrust. Gegenprobe: tests/pfeile.gd
+
+static func w() -> Dictionary: return Brs.lade()["pfeile"]
+static func arten() -> Array: return (w()["arten"] as Dictionary).keys()
+static func ist(id: String) -> bool: return (w()["arten"] as Dictionary).has(id)
+static func art(id: String) -> Dictionary: return w()["arten"].get(id, {})
+static func hoechstens() -> int: return int(w()["hoechstens"])
+
+## braucht die Waffengruppe [gruppe] Munition, die gezählt wird?
+static func braucht(gruppe: String) -> bool:
+	return arten().any(func(id: String) -> bool: return passt(id, gruppe))
+
+static func passt(id: String, gruppe: String) -> bool: return String(art(id).get("gruppe", "")) == gruppe
+
+## wie viele Stück aus [vorrat] zu [gruppe] passen
+static func summe(vorrat: Dictionary, gruppe: String) -> int:
+	var n := 0
+	for id: String in vorrat:
+		if passt(id, gruppe): n += int(vorrat[id])
+	return n
+
+## die Art, die von [vorrat] geschossen wird: die gewählte [wahl], solange sie reicht, sonst die nächste der Folge „ersatz“; "" ohne
+static func aktuelle(vorrat: Dictionary, wahl: String, gruppe: String) -> String:
+	for id: String in [wahl] + (w()["ersatz"] as Array):
+		if passt(id, gruppe) and int(vorrat.get(id, 0)) > 0: return id
+	return ""
+
+## was von [verschossen] nach dem Sieg wieder im Köcher landet: je Art der Anteil, aufgerundet; Gift und Brand nie
+static func zurueck(verschossen: Dictionary) -> Dictionary:
+	var out := {}
+	for id: String in verschossen:
+		var n := ceili(int(verschossen[id]) * float(w()["zurueck_anteil"])) if bool(art(id).get("zurueck", false)) else 0
+		if n > 0: out[id] = n
+	return out
+
+## gebeugter Name für Sätze: [form] „keine“ („Keine {0} mehr“) oder „mit“ („Weiter mit {1}“), aus dem Gegenstandskatalog
+static func name_form(id: String, form: String, lang: int) -> String:
+	return String(Katalog.eintrag(id)["ding"][form][["de", "en"][lang]])
