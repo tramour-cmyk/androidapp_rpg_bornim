@@ -125,7 +125,6 @@ def pruefe(gg):
 # Chef 27.12. („Figurenkatalog, Gegenständekatalog ist das Maß aller Dinge. … das muss alles an einer Stelle zentral stehen.“):
 # Waffen, Schilde und ihre Einzelstücke ohne Modellnetz, die bis zu ihrem Anschluss fehlen dürfen: Kennung -> Grund
 BAU_AUSNAHMEN = {
-    "greataxe": "Zweihandwaffe: Zweihand-Führung im Kampf fehlt (kampf/figur.gd, Gemini)",
     "maul": "Zweihandwaffe: Zweihand-Führung im Kampf fehlt (kampf/figur.gd, Gemini)",
     "halberd": "zurückgehalten (eigenbau_waffen.json): im Kampf einhändig geführt, Zweihand-Führung fehlt (Gemini)",
     "light_crossbow": "Armbrust: Schuss und Haltung im Kampf fehlen (kampf/figur.gd, Gemini)",

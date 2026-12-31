@@ -5,7 +5,7 @@ extends "res://tests/drehteller_film_499.gd"
 # Schritte je Sekunde nicht über der Grenze der Gangart (kein Trippeln: vor 1619 ging das Einhandpaket 4,1 Schritte je s).
 # Ohne Kaufmodelle (daten/held.bin fehlt) übersprungen. Aufruf: godot --headless --path godot -s res://tests/gang_1632.gd -> „GANG1632 0 Fehler“
 
-const WAFFEN := ["", "longsword", "shortsword", "dagger", "scimitar", "handaxe", "quarterstaff", "staff", "shortbow", "longbow", "rapier", "warhammer", "mace", "battleaxe", "morningstar", "spear", "greatsword"]   # Streitkolben, Streitaxt, Morgenstern: Geminis Stufe 2 (27.12.); Speer als Stoßwaffe über die Ebene (30.12.); Zweihand-Grossschwert K1-037 (31.12.)
+const WAFFEN := ["", "longsword", "shortsword", "dagger", "scimitar", "handaxe", "quarterstaff", "staff", "shortbow", "longbow", "rapier", "warhammer", "mace", "battleaxe", "morningstar", "spear", "greatsword", "greataxe"]   # Streitkolben, Streitaxt, Morgenstern: Geminis Stufe 2 (27.12.); Speer als Stoßwaffe über die Ebene (30.12.); Zweihand-Grossschwert K1-037 (31.12.); Zweihand-Grossaxt K1-038 (31.12.)
 const GLEITEN_MAX := 0.10
 const SCHRITTE_MAX := {"Gehen": 3.4, "Rennen": 3.0}   # Messung 18.11.: Gehen 3,08, Rennen 2,40 je Gangart
 

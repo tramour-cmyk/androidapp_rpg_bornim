@@ -5,6 +5,8 @@
 extends SkeletonModifier3D
 
 const REGEL_PFAD := "res://daten/zweihand_schwert.json"
+const REGEL_PFAD_AXT := "res://daten/zweihand_grossaxt.json"
+const REGEL_PFADE := [REGEL_PFAD, REGEL_PFAD_AXT]
 const AUS_BEW := ["Tod", "Pro_Death", "Sturz_", "Auf_", "Liegen_"]
 
 var waffe: Node3D = null
@@ -16,12 +18,21 @@ var _grip_l_cache := Vector3(0.0, -0.14, 0.0)
 var _grip_l_gelesen := false
 
 
-static func lade_regel() -> Dictionary:
-	if FileAccess.file_exists(REGEL_PFAD):
-		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(REGEL_PFAD))
+static func lade_regel(pfad := REGEL_PFAD) -> Dictionary:
+	if FileAccess.file_exists(pfad):
+		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(pfad))
 		if j is Dictionary:
 			return j
 	return {}
+
+
+static func lade_regeln() -> Dictionary:
+	var aus := {}
+	for p: String in REGEL_PFADE:
+		var cfg := lade_regel(p)
+		for w: Variant in (cfg.get("waffen", []) as Array):
+			aus[String(w)] = cfg
+	return aus
 
 
 func _griff_l_lokal() -> Vector3:

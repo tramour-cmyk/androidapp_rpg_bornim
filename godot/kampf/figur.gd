@@ -488,30 +488,46 @@ const ZweiStuetzhand = preload("res://kampf/zwei_stuetzhand.gd")
 static var _zweihand_regel_cache: Dictionary = {}
 
 
-static func _zweihand_regel() -> Dictionary:
+static func _zweihand_regeln() -> Dictionary:
 	if _zweihand_regel_cache.is_empty():
-		_zweihand_regel_cache = ZweiStuetzhand.lade_regel()
+		_zweihand_regel_cache = ZweiStuetzhand.lade_regeln()
 	return _zweihand_regel_cache
 
 
+static func _zweihand_regel(waffe_id := "") -> Dictionary:
+	if waffe_id == "":
+		return ZweiStuetzhand.lade_regel()
+	return _zweihand_regeln().get(waffe_id, {})
+
+
 func _zwei_waffen() -> Array:
-	return _zweihand_regel().get("waffen", []) as Array
+	return _zweihand_regeln().keys()
+
+
+func _zwei_aktiv_id() -> String:
+	if fighter == null or fighter.hero == null:
+		return ""
+	var w: Variant = _in_hand()
+	return "" if w == null or w.get("id") == null else String(w.id)
+
+
+func _zwei_regel_aktiv() -> Dictionary:
+	return _zweihand_regel(_zwei_aktiv_id())
 
 
 func _zwei_ruhe() -> String:
-	return String(_zweihand_regel().get("ruhe", "P2_IdleBlock"))
+	return String(_zwei_regel_aktiv().get("ruhe", "P2_IdleBlock"))
 
 
 func _zwei_hiebe() -> Array:
-	return _zweihand_regel().get("hiebe", ["Stab_vor", "Stab_sprung"]) as Array
+	return _zwei_regel_aktiv().get("hiebe", ["Stab_vor", "Stab_sprung"]) as Array
 
 
 func _zweihand_schwert() -> bool:
 	if not kauf or fighter.monster != null or anim == null or _schild() != "":
 		return false
-	var w: Variant = _in_hand()
-	var main: String = "" if w == null or w.get("id") == null else String(w.id)
-	if main == "" or not (main in _zwei_waffen()):
+	var main := _zwei_aktiv_id()
+	if main == "" or not _zweihand_regeln().has(main):
 		return false
 	var r := _zwei_ruhe()
 	return r != "" and anim.has_animation(r)
@@ -959,7 +975,7 @@ func _feste_faust(sk: Skeleton3D, main: String) -> void:
 				zs.modell = model
 				zs.anim = anim
 				zs.welche = welche
-				zs.regel = _zweihand_regel()
+				zs.regel = _zweihand_regel(main)
 				sk.add_child(zs)
 			var ff = preload("res://kampf/feste_faust.gd").new()
 			ff.name = "FesteFaust"
@@ -5378,7 +5394,7 @@ func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float, ya
 				nm = "SS_WalkForward"
 				k = ANGRIFF_GANG
 			elif _zweihand_schwert():
-				var gv := String(_zweihand_regel().get("gehen_vor", "Gehen_axt"))
+				var gv := String(_zwei_regel_aktiv().get("gehen_vor", "Gehen_axt"))
 				if gv != "" and anim and anim.has_animation(gv):
 					nm = gv
 			v = (_held_mps(nm) if model != null else WALK_MPS) * k
@@ -5997,7 +6013,7 @@ func _held_schlag(other, weiter := 0.0) -> int:
 			gn = "SS_WalkForward"
 			gf = ANGRIFF_GANG
 		elif _zweihand_schwert() and gn == "Gehen":
-			var gv_h := String(_zweihand_regel().get("gehen_vor", "Gehen_axt"))
+			var gv_h := String(_zwei_regel_aktiv().get("gehen_vor", "Gehen_axt"))
 			if gv_h != "" and anim.has_animation(gv_h):
 				gn = gv_h
 		var von := position

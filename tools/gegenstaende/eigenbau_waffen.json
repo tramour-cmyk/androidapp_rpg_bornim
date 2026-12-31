@@ -14,6 +14,7 @@
   "halberd": {"datei": "waffen_hellebarde.glb"},
   "spear": {"datei": "waffen_speer.glb"},
   "greatsword": {"datei": "waffen_zweihaender.glb"},
+  "greataxe": {"datei": "waffen_grossaxt.glb"},
   "throwing_knife": {"datei": "waffen_wurfmesser.glb"},
   "throwing_knife_magpies": {"datei": "waffen_elstern_einzel.glb"}
  },

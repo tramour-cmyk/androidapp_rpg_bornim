@@ -15,7 +15,7 @@ extends SceneTree
 # WAFFEHAND_NUR=mace,spear schränkt ein.
 
 const WAFFEN := ["longsword", "rapier", "warhammer"]
-const ANSCHLUSS := ["mace", "battleaxe", "morningstar", "spear", "greatsword"]
+const ANSCHLUSS := ["mace", "battleaxe", "morningstar", "spear", "greatsword", "greataxe"]
 const EINZEL := ["mace_of_dawn", "longsword_oakford", "spear_wolf", "greatsword_nameless"]     # Klinge von Bornim: Gegenprobe, Grundform mit altem Modell
 const SPAETER := ["crossbow_nightwatch"]
 const WARTEN_MS := 30000
