@@ -106,7 +106,9 @@ func _besitz(zahl: int) -> void:
 		jk.stufe = stufe
 		for siege in [0, 8, 40]:
 			var ware := Beute.ladenware(jk, siege)
-			pruefe(ware.filter(func(g): return g["base"] == MESSER).size() == 1 and ware[-1]["base"] == MESSER and int(ware[-1]["uid"]) == -ware.size(), "Thessa hat ein Bündel, Stufe %d, %d Siege" % [stufe, siege])
+			# gleich hinter der gewürfelten Ware (Fackel, dann fünf magische), damit seine Kennung in alten Spielständen dieselbe bleibt (K1-031)
+			var i: int = ware.find_custom(func(g): return g["base"] == "torch") + 6
+			pruefe(ware.filter(func(g): return g["base"] == MESSER).size() == 1 and ware[i]["base"] == MESSER and int(ware[i]["uid"]) == -(i + 1), "Thessa hat ein Bündel, Stufe %d, %d Siege" % [stufe, siege])
 	pruefe(not MESSER in Beute.grundformen(), "nicht in zufälliger Beute und Ware")
 	pruefe(Beute.preis(_stueck(MESSER)) > 0, "Preis nach der Regel aller Waffen (%d)" % Beute.preis(_stueck(MESSER)))
 	var id := Geschichte.truhen_waffe({GRUPPE: 20, "Dolche": 12})

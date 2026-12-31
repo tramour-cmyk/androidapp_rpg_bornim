@@ -176,10 +176,10 @@ static func gewicht_fuer(held, id: String) -> int:
 	return grund + (held.fertigkeit(f) if f != "" else grund)
 
 # Loot.generate: ein zufaelliges Stueck; mit Held nach seinen Fertigkeiten gewichtet, sonst gleich
-static func erzeuge(w, uid: int, stufe: int, seltenheit: String, held = null, slot: String = "", besonders := false, ohne_grundwert := false) -> Dictionary:
+static func erzeuge(w, uid: int, stufe: int, seltenheit: String, held = null, slot: String = "", besonders := false, ohne_grundwert := false, formen := grundformen()) -> Dictionary:
 	stufe = maxi(stufe, 1)
 	var pool: Array = []
-	for id in grundformen():
+	for id in formen:
 		var b := grundform(id)
 		if String(b["art"]) != "LIGHT" and int(b["ab_stufe"]) <= stufe and (slot == "" or String(b["slot"]) == slot):
 			pool.append([id, gewicht_fuer(held, id)])
@@ -210,7 +210,16 @@ static func wuerfle(uid: int, id: String, stufe: int, seltenheit: String, w, gue
 		erlaubt.erase(a)
 		if a == "SKILL": rolls.append([a, zusatz_wert(a, stufe), _skill_fuer(id, w)])
 		else: rolls.append([a, zusatz_wert(a, stufe, w)])     # 644a: in der Spanne der Stufe
-	return {"uid": uid, "base": id, "rarity": seltenheit, "ilvl": stufe, "guete": guete, "rolls": rolls, "unique": null, "name_seed": w.d(10000)}
+	return mit_fest({"uid": uid, "base": id, "rarity": seltenheit, "ilvl": stufe, "guete": guete, "rolls": rolls, "unique": null, "name_seed": w.d(10000)})
+
+## feste Zusatzeigenschaften der Grundform (Katalog „form“ „zusatz“, K1-031): kommen beim Entstehen ohne Würfel zu den gewürfelten dazu und
+## stehen wie diese am Stück; eine schon gewürfelte wird um den festen Wert größer, damit jede höchstens einmal am Stück steht
+static func mit_fest(g: Dictionary) -> Dictionary:
+	for f in grundform(String(g["base"])).get("zusatz", []):
+		var da: Array = (g["rolls"] as Array).filter(func(r): return String(r[0]) == String(f[0]))
+		if da.is_empty(): g["rolls"].append([String(f[0]), int(f[1])])
+		else: da[0][1] = int(da[0][1]) + int(f[1])
+	return g
 
 # Loot.drops: was ein besiegtes Monster fallen laesst; [neue_uid] gibt die Kennung (GameState.nextUid)
 static func beute(hw: BrsHeld, w, stufe: int, boss: bool, elite: bool, neue_uid: Callable) -> Array:
@@ -281,13 +290,20 @@ static func einzel(id: String, uid: int, stufe: int) -> Dictionary:
 	return {"uid": uid, "base": String(e["grundform"]), "rarity": String(e["seltenheit"]), "ilvl": stufe, "guete": int(e.get("guete", 0)),
 		"rolls": rolls, "unique": id, "name_seed": 0}
 
+## ein gewöhnliches Stück der Grundform [id], ohne Würfel
+static func schlicht(id: String, uid: int) -> Dictionary:
+	return mit_fest({"uid": uid, "base": id, "rarity": "COMMON", "ilvl": grundform_stufe(id), "guete": 0, "rolls": [], "unique": null, "name_seed": 0})
+
 # Loot.torch: eine schlichte Fackel (84.1)
-static func fackel(uid: int) -> Dictionary:
-	return {"uid": uid, "base": "torch", "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "name_seed": 0}
+static func fackel(uid: int) -> Dictionary: return schlicht("torch", uid)
 
 # Loot.shopGear: Thessas Ware; neu alle acht Siege und mit jeder Stufe (59e.3: bleibt sonst); Haendler verkaufen Guete Normal.
 # 644a A, D: nur, was der Held tragen kann (Stufe hoechstens seine); vor Kapitel „laden_grundwert_ab_kapitel“ nichts mit Grundwert
 static func laden_ohne_grundwert(hw: BrsHeld) -> bool: return hw.kapitel < int(r_().get("laden_grundwert_ab_kapitel", 2))
+## Was Thessa würfelt: jede Grundform, die sie laut Katalog verkauft und die nicht ohnehin immer daliegt (Katalog.wechselnd)
+static func ladenformen() -> Array:
+	var da := Katalog.wechselnd("Thessa")
+	return grundformen().filter(func(id): return id in da)
 static func ladenware(hw: BrsHeld, siege: int) -> Array:
 	var stufe := hw.stufe
 	var ohne := laden_ohne_grundwert(hw)
@@ -296,7 +312,7 @@ static func ladenware(hw: BrsHeld, siege: int) -> Array:
 	# das Grundlegende jedes Platzes
 	for slot in PLAETZE:
 		var pool: Array = []
-		for id in grundformen():
+		for id in ladenformen():
 			var b := grundform(id)
 			if String(b["slot"]) == slot and int(b["ab_stufe"]) <= stufe and String(b["art"]) != "LIGHT": pool.append(id)
 		if not pool.is_empty(): liste.append(wuerfle(-(liste.size() + 1), w.pick(pool), stufe, "COMMON", w))
@@ -306,17 +322,13 @@ static func ladenware(hw: BrsHeld, siege: int) -> Array:
 	for k in 5:
 		var r := wuerfle_seltenheit(w, stufe, 0, "UNCOMMON", max_normal(hw.kapitel))
 		var g = fuer_held(hw, w, stufe, r, ohne) if k == 0 else null
-		if g == null: g = erzeuge(w, 0, stufe, r, null, "", false, ohne)
+		if g == null: g = erzeuge(w, 0, stufe, r, null, "", false, ohne, ladenformen())
 		g["guete"] = 0
 		g["uid"] = -(liste.size() + 1)
 		liste.append(g)
 	# Wurfmesser (28.12.): was laut Katalog immer da ist, hinten an und ohne Würfel; die übrige Ware und ihre Kennungen bleiben
 	for id in Katalog.immer("Thessa"):
-		if grundform_stufe(id) <= stufe:
-			var g := fackel(-(liste.size() + 1))
-			g["base"] = id
-			g["ilvl"] = grundform_stufe(id)
-			liste.append(g)
+		if grundform_stufe(id) <= stufe: liste.append(schlicht(id, -(liste.size() + 1)))
 	return liste
 
 # Loot.forHero (59e.1): fuer den Platz, an dem er am schlechtesten ausgeruestet ist (leer zuerst), mit seinem hoechsten Grundwert
@@ -331,7 +343,7 @@ static func fuer_held(hw: BrsHeld, w, stufe: int, seltenheit: String, ohne_grund
 	var haupt := hauptwert(hw)
 	var pool := func(slot: String) -> Array:
 		var p: Array = []
-		for id in grundformen():
+		for id in ladenformen():
 			var b := grundform(id)
 			if String(b["art"]) != "LIGHT" and String(b["slot"]) == slot and int(b["ab_stufe"]) <= stufe: p.append(id)
 		return p
@@ -387,6 +399,7 @@ static func name(g: Dictionary, sprache: String = "") -> String:
 			var gott: Dictionary = namen["goetter"][posmod(saat, namen["goetter"].size())]
 			return ("Göttlich%s %s %s" % [endung, grund, gott["de"]]) if de else ("Divine %s %s" % [grund, gott["en"]])
 	var rolls: Array = (g["rolls"] as Array).filter(func(r): return d_()["affixdaten"].has(String(r[0])))
+	if b.has("zusatz"): rolls = rolls.slice(0, zusatzzahl(String(g["rarity"])))   # K1-031: die feste Eigenschaft gehört zur Grundform, nicht in den Namen
 	var erster = d_()["affixdaten"][String(rolls[0][0])] if rolls.size() > 0 else null
 	var zweiter = d_()["affixdaten"][String(rolls[1][0])] if rolls.size() > 1 else null
 	var vor = null
