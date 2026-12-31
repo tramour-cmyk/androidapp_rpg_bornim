@@ -1269,6 +1269,7 @@ func oeffne_kiste(k: Dictionary) -> void:
 	if Auftraege.ring_in(zustand, String(k["id"])):   # 542 Jobs.ringIn: Gwennas Ring, auch in einer schon leeren Truhe
 		zustand.setze(id)
 		klang("effekt", ["chest"])
+		if gebiet: gebiet.truhe_oeffnen(String(k["id"]), false)
 		spiele([{"art": "sagen", "text": Auftraege.RING_FUND}, {"art": "geben", "ding": Auftraege.RING, "anzahl": 1}])
 		return
 	if zustand.has(id):
@@ -1290,6 +1291,7 @@ func _gib_kisteninhalt(k: Dictionary) -> Array:
 	var id := "kiste:" + String(k["id"])   # GameState.openedChests
 	zustand.setze(id)
 	klang("effekt", ["chest"])
+	if gebiet: gebiet.truhe_oeffnen(String(k["id"]), false)
 	var bef: Array = []
 	if k.has("ding"):
 		var ding := String(k["ding"])

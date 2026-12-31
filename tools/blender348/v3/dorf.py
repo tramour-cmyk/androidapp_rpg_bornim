@@ -63,17 +63,17 @@ class use:
     def __exit__(self, *a): CUR[0] = self.prev
 
 class Part:
-    def __init__(self): self.V = []; self.F = []; self.C = []; self.M = []; self.UV = []; self.S = set(); self.B = {}   # S: rund schattierte Flaechen, B: Flaeche -> Standort ihres Baums (cm)
+    def __init__(self): self.V = []; self.F = []; self.C = []; self.M = []; self.UV = []; self.S = set(); self.B = {}; self.O = None; self.ROT = 0.0   # S: rund schattierte Flaechen, B: Flaeche -> Standort ihres Baums (cm), O/ROT: Ursprung/Z-Drehung (K1-123)
 DORF = Part(); GLAS = Part(); WASSER = Part(); BODEN = Part()
 # Durchsicht wie alt (WorldScreen.hides): jedes hohe Ding ein eigenes Netz „Gruppe_<art>_<c>_<r>“, damit Godot es als Ganzes
 # halb durchsichtig zeichnet, wenn es den Oberkoerper des Helden verdeckt (Helfer an Runde 11b: Held hinter Stand, Dach, Laterne)
 GRUPPEN = []
 # eigene Netze (Name, Part), die gebiet.gd einzeln braucht: Vorlage des Heilkrauts (490, wechselt taeglich), Balken des Schlagbaums
-# zu und offen (530, wechselt mit barrier_open)
+# zu und offen (530, wechselt mit barrier_open), Truhendeckel (K1-123)
 EIGENE = []
-def eigenes(name, fn, *a):
+def eigenes(name, fn, *a, origin=None, rot_z=0.0):
     global DORF
-    alt = DORF; DORF = Part()
+    alt = DORF; DORF = Part(); DORF.O = origin; DORF.ROT = rot_z
     try: fn(*a)
     finally: EIGENE.append((name, DORF)); DORF = alt
 def gruppe(art, c, r, fn, *a, **kw):
@@ -2361,17 +2361,54 @@ def lagerfeuer(c, r):
              @ Matrix.Translation(Vector(db['kessel'])))   # Kessel über die Feuermitte (das Teil steht nicht mittig um ihn)
         setze_teil(db['teil'], M, db['ton']['entsaettigen'], db['ton']['hell'], W1, grenze=db['grenze'])
 def kiste(c, r):
-    """Truhe wie MapWoodIso CHEST: Bretter, Eisenbaender, Schloss; steht schraeg in der Kachel"""
+    """Truhe wie MapWoodIso CHEST: Bretter, Eisenbaender, Schloss; steht schraeg in der Kachel.
+    K1-123: Kasten innen hohl und dunkel; Deckel als eigenes Netz Truhe_Deckel_<c>_<r> mit Ursprung am hinteren Scharnier."""
     p = trocken(tile_c(c, r)); a = math.radians(-14 + 28 * h1(c, r, 671))
     M = Matrix.Translation(p) @ Matrix.Rotation(a, 4, 'Z')
     eisen = lin(0x2A2622)
+    holz_k = (0.95, 0.85, 0.72)
+    holz_d = (1.0, 0.9, 0.76)
+    innen = (0.36, 0.31, 0.26)
     with use('bretter'):
-        box(DORF, (-36, -23, 0), (36, 23, 30), (0.95, 0.85, 0.72), M=M)
-        box(DORF, (-37, -24, 30), (37, 24, 43), (1.0, 0.9, 0.76), M=M)
+        # Kasten: hohler Koerper (4 cm Wand-/Bodenstaerke) mit dunkler Innenauskleidung
+        box(DORF, (-36, -23, 0), (36, 23, 4), holz_k, M=M)
+        box(DORF, (-36, -23, 4), (36, -19, 30), holz_k, M=M)
+        box(DORF, (-36, 19, 4), (36, 23, 30), holz_k, M=M)
+        box(DORF, (-36, -19, 4), (-32, 19, 30), holz_k, M=M)
+        box(DORF, (32, -19, 4), (36, 19, 30), holz_k, M=M)
+        box(DORF, (-32, -19, 4), (32, 19, 4.8), innen, M=M)
+        box(DORF, (-32, -19, 4.8), (32, -18.2, 29.6), innen, M=M)
+        box(DORF, (-32, 18.2, 4.8), (32, 19, 29.6), innen, M=M)
+        box(DORF, (-32, -18.2, 4.8), (-31.2, 18.2, 29.6), innen, M=M)
+        box(DORF, (31.2, -18.2, 4.8), (32, 18.2, 29.6), innen, M=M)
     with use('weiss'):
         for x in (-25, 21):
-            box(DORF, (x, -24.5, -0.5), (x + 4, 24.5, 43.8), eisen, M=M)
-        box(DORF, (-5, -25.5, 22), (5, -24, 34), lin(0x6A5A3A), M=M)
+            box(DORF, (x, -24.5, -0.5), (x + 4, -22.6, 30.0), eisen, M=M)
+            box(DORF, (x, 22.6, -0.5), (x + 4, 24.5, 30.0), eisen, M=M)
+            box(DORF, (x, -22.6, -0.5), (x + 4, 22.6, 0.5), eisen, M=M)
+            box(DORF, (x, 23.0, 28.8), (x + 4, 24.6, 30.2), eisen, M=M)   # Scharnier hinten
+        box(DORF, (-5, -25.5, 22), (5, -24, 30.0), lin(0x6A5A3A), M=M)
+    scharnier = Vector((0, 24, 30))
+    ML = Matrix.Translation(-scharnier)
+    def deckel():
+        with use('bretter'):
+            box(DORF, (-37, -24, 36), (37, 24, 43), holz_d, M=ML)
+            box(DORF, (-37, -24, 30), (37, -20, 36), holz_d, M=ML)
+            box(DORF, (-37, 20, 30), (37, 24, 36), holz_d, M=ML)
+            box(DORF, (-37, -20, 30), (-33, 20, 36), holz_d, M=ML)
+            box(DORF, (33, -20, 30), (37, 20, 36), holz_d, M=ML)
+            box(DORF, (-33, -20, 35.2), (33, 20, 36.0), innen, M=ML)
+            box(DORF, (-33, -20, 30.4), (33, -19.2, 35.2), innen, M=ML)
+            box(DORF, (-33, 19.2, 30.4), (33, 20, 35.2), innen, M=ML)
+            box(DORF, (-33, -19.2, 30.4), (-32.2, 19.2, 35.2), innen, M=ML)
+            box(DORF, (32.2, -19.2, 30.4), (33, 19.2, 35.2), innen, M=ML)
+        with use('weiss'):
+            for x in (-25, 21):
+                box(DORF, (x, -24.5, 30.0), (x + 4, -23.4, 43.8), eisen, M=ML)
+                box(DORF, (x, 23.4, 30.0), (x + 4, 24.5, 43.8), eisen, M=ML)
+                box(DORF, (x, -23.4, 42.5), (x + 4, 23.4, 43.8), eisen, M=ML)
+            box(DORF, (-5, -25.5, 30.0), (5, -24, 34), lin(0x6A5A3A), M=ML)
+    eigenes('Truhe_Deckel_%d_%d' % (c, r), deckel, origin=M @ scharnier, rot_z=a)
 def hoehlenfels(c, r):
     """Felswand um den Hoehlenmund (CAVE_WALL): hohe Brocken, dahinter weiter Fels
     505 Lauf 2 (Pruefer 16:01: „Höhlenmund nur ein schmaler Schlitz“): neben dem Mund ruecken die vorderen Brocken vom Mund weg und
@@ -2621,6 +2658,8 @@ def build(P, name, laut=True):
             vi = me.loops[li].vertex_index; c = P.C[vi]
             ca.data[li].color = (c[0], c[1], c[2], 1.0); uv.data[li].uv = P.UV[k][j]
     o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+    if P.O is not None: o.location = P.O * 0.01
+    if P.ROT: o.rotation_euler = (0.0, 0.0, P.ROT)
     if laut: print('NETZ', name, len(me.polygons), 'Flaechen', names)
     return o
 # 1484a (Vorentscheid A 18.11.): die Welt in Zellen von ZELLE m, je Zelle ein Netz unter einem leeren Knoten mit dem alten Namen

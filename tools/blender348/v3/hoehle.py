@@ -76,7 +76,7 @@ BO = AUSBAU['boden']
 SCALE = dict(hoehlengrund=95, erde=140, feldstein=160, holz=100, balken=100, stoff=100, weiss=100, bretter=120, stroh=120)
 
 class Part:
-    def __init__(self): self.V = []; self.F = []; self.C = []; self.M = []; self.UV = []; self.O = None
+    def __init__(self): self.V = []; self.F = []; self.C = []; self.M = []; self.UV = []; self.O = None; self.ROT = 0.0; self.LOKAL = False
 PARTS = {}
 def part(name):
     if name not in PARTS: PARTS[name] = Part()
@@ -576,7 +576,8 @@ def schlaflager(c, r):
 def truhe(c, r):
     """Truhe (CHEST) steht schraeg; 492 Abgleich (Pruefer 03.11., 23:3x: „Truhe schlicht, alt mit Schaedel, Nieten“): drei Arten wie
     alt MapCaveIso.chest: 0 Bretter mit Eisenbaendern rundum und ueber den Deckel, Eckband, verbogenes Schlossblech mit Loch;
-    1 dunkles Holz ohne Eisen, ein Strick um die Truhe, wo das Schloss aufgebrochen ist; 2 Eisen, rote Hand vorn, Schaedel auf dem Deckel"""
+    1 dunkles Holz ohne Eisen, ein Strick um die Truhe, wo das Schloss aufgebrochen ist; 2 Eisen, rote Hand vorn, Schaedel auf dem Deckel.
+    K1-123: Kasten innen hohl und dunkel; Deckel (inkl. Eisen/Strick/Schaedel) als eigenes Netz Truhe_Deckel_<c>_<r> mit Ursprung am hinteren Scharnier."""
     P = part('Ding_' + stueck(c, r))
     v = art_alt(c, r)
     a = math.radians(-14 + 28 * h1(c, r, 101))
@@ -584,35 +585,82 @@ def truhe(c, r):
     M = Matrix.Translation(m_) @ Matrix.Rotation(a, 4, 'Z')
     schatten(m_, 56, 42, 0.25)                         # alt: weit um die Kiste, damit sie sich vom dunklen Boden abhebt
     hz = 1.0 if v != 1 else 0.7
-    box(P, (-36, -23, 0), (36, 23, 30), lambda q, nn: sc(HOLZ, 1.2 * hz * (0.85 + 0.3 * vn(q.x / 7, q.z / 3, 103))), 'bretter', M=M)
-    box(P, (-37, -24, 30), (37, 24, 36), lambda q, nn: sc(HOLZ, 1.3 * hz), 'bretter', M=M)               # Rand des Deckels
-    box(P, (-36, -20, 36), (36, 20, 43), lambda q, nn: sc(HOLZ, 1.3 * hz * (0.85 + 0.3 * vn(q.x / 7, q.y / 3, 104))), 'bretter', M=M)
-    for z in (10, 20): box(P, (-36.6, -23.6, z - 0.6), (36.6, 23.6, z + 0.6), sc(HOLZ_D, 0.7 * hz), 'holz', M=M)   # Fugen der Bretter
+    col_k = lambda q, nn: sc(HOLZ, 1.2 * hz * (0.85 + 0.3 * vn(q.x / 7, q.z / 3, 103)))
+    col_r = lambda q, nn: sc(HOLZ, 1.3 * hz)
+    col_d = lambda q, nn: sc(HOLZ, 1.3 * hz * (0.85 + 0.3 * vn(q.x / 7, q.y / 3, 104)))
+    innen = sc(HOLZ_D, 0.72 * hz)
+    # Kasten: hohler Koerper (4 cm Wand-/Bodenstaerke) mit dunkler Innenauskleidung
+    box(P, (-36, -23, 0), (36, 23, 4), col_k, 'bretter', M=M)
+    box(P, (-36, -23, 4), (36, -19, 30), col_k, 'bretter', M=M)
+    box(P, (-36, 19, 4), (36, 23, 30), col_k, 'bretter', M=M)
+    box(P, (-36, -19, 4), (-32, 19, 30), col_k, 'bretter', M=M)
+    box(P, (32, -19, 4), (36, 19, 30), col_k, 'bretter', M=M)
+    box(P, (-32, -19, 4), (32, 19, 4.8), innen, 'bretter', M=M)
+    box(P, (-32, -19, 4.8), (32, -18.2, 29.6), innen, 'bretter', M=M)
+    box(P, (-32, 18.2, 4.8), (32, 19, 29.6), innen, 'bretter', M=M)
+    box(P, (-32, -18.2, 4.8), (-31.2, 18.2, 29.6), innen, 'bretter', M=M)
+    box(P, (31.2, -18.2, 4.8), (32, 18.2, 29.6), innen, 'bretter', M=M)
+    for z in (10, 20):                                           # Fugen der Bretter (nur aussen, nicht durch den Hohlraum)
+        fuge = sc(HOLZ_D, 0.7 * hz)
+        box(P, (-36.6, -23.6, z - 0.6), (36.6, -22.9, z + 0.6), fuge, 'holz', M=M)
+        box(P, (-36.6, 22.9, z - 0.6), (36.6, 23.6, z + 0.6), fuge, 'holz', M=M)
+        box(P, (-36.6, -22.9, z - 0.6), (-35.9, 22.9, z + 0.6), fuge, 'holz', M=M)
+        box(P, (35.9, -22.9, z - 0.6), (36.6, 22.9, z + 0.6), fuge, 'holz', M=M)
+    scharnier = Vector((0, 24, 30))
+    ML = Matrix.Translation(-scharnier)
+    L = part('Truhe_Deckel_%d_%d' % (c, r))
+    L.O = M @ scharnier; L.ROT = a; L.LOKAL = True
+    # Deckel: Rand unten hohl (dunkle Unterseite), Krone darueber
+    box(L, (-37, -24, 30), (37, -20, 36), col_r, 'bretter', M=ML)
+    box(L, (-37, 20, 30), (37, 24, 36), col_r, 'bretter', M=ML)
+    box(L, (-37, -20, 30), (-33, 20, 36), col_r, 'bretter', M=ML)
+    box(L, (33, -20, 30), (37, 20, 36), col_r, 'bretter', M=ML)
+    box(L, (-36, -20, 36), (36, 20, 43), col_d, 'bretter', M=ML)
+    box(L, (-33, -20, 35.2), (33, 20, 36.0), innen, 'bretter', M=ML)
+    box(L, (-33, -20, 30.4), (33, -19.2, 35.2), innen, 'bretter', M=ML)
+    box(L, (-33, 19.2, 30.4), (33, 20, 35.2), innen, 'bretter', M=ML)
+    box(L, (-33, -19.2, 30.4), (-32.2, 19.2, 35.2), innen, 'bretter', M=ML)
+    box(L, (32.2, -19.2, 30.4), (33, 19.2, 35.2), innen, 'bretter', M=ML)
     if v != 1:
         for x in (-26, 22):                                      # Eisenbaender rundum und ueber den Deckel, mit Nieten
-            box(P, (x, -24.5, -0.5), (x + 4, 24.5, 36.6), EISEN, 'weiss', M=M)
-            box(P, (x, -20.6, 36), (x + 4, 20.6, 43.8), EISEN, 'weiss', M=M)
+            box(P, (x, -24.5, -0.5), (x + 4, -22.6, 30.0), EISEN, 'weiss', M=M)
+            box(P, (x, 22.6, -0.5), (x + 4, 24.5, 30.0), EISEN, 'weiss', M=M)
+            box(P, (x, -22.6, -0.5), (x + 4, 22.6, 0.5), EISEN, 'weiss', M=M)
+            box(P, (x, 23.0, 28.8), (x + 4, 24.6, 30.2), EISEN, 'weiss', M=M)   # Scharnier hinten
+            box(L, (x, -24.5, 30.0), (x + 4, -23.4, 36.6), EISEN, 'weiss', M=ML)
+            box(L, (x, 23.4, 30.0), (x + 4, 24.5, 36.6), EISEN, 'weiss', M=ML)
+            box(L, (x, -23.4, 35.6), (x + 4, -19.8, 36.6), EISEN, 'weiss', M=ML)
+            box(L, (x, 19.8, 35.6), (x + 4, 23.4, 36.6), EISEN, 'weiss', M=ML)
+            box(L, (x, -20.6, 36.0), (x + 4, -19.6, 43.8), EISEN, 'weiss', M=ML)
+            box(L, (x, 19.6, 36.0), (x + 4, 20.6, 43.8), EISEN, 'weiss', M=ML)
+            box(L, (x, -19.6, 42.5), (x + 4, 19.6, 43.8), EISEN, 'weiss', M=ML)
             for z in (6, 16, 26):
                 klumpen(P, M @ Vector((x + 2, -24.8, z)), 1.3, lambda q, nn: sc(EISEN, 1.4), 'weiss', seed=z, n=6, lagen=3)
-        box(P, (35.5, -24.5, -0.5), (37.2, -18, 36.6), EISEN, 'weiss', M=M)                           # Eckband
-        box(P, (-5, -25.5, 22), (5, -24, 34), sc(ROST, 1.1), 'weiss', M=M)                             # Schlossblech, verbogen
-        box(P, (-1.2, -25.9, 25), (1.2, -25.4, 28), lin(0x0C0A08), 'weiss', M=M)                       # Loch
+        box(P, (35.5, -24.5, -0.5), (37.2, -18, 30.0), EISEN, 'weiss', M=M)                           # Eckband unten
+        box(L, (35.5, -24.5, 30.0), (37.2, -18, 36.6), EISEN, 'weiss', M=ML)                          # Eckband am Deckel
+        box(P, (-5, -25.5, 22), (5, -24, 30.0), sc(ROST, 1.1), 'weiss', M=M)                          # Schlossblech unten
+        box(L, (-5, -25.5, 30.0), (5, -24, 34), sc(ROST, 1.1), 'weiss', M=ML)                         # Schlossueberwurf am Deckel
+        box(P, (-1.2, -25.9, 25), (1.2, -25.4, 28), lin(0x0C0A08), 'weiss', M=M)                      # Loch
     else:
         for x in (-14, 14):                                      # Strick statt Schloss
-            box(P, (x - 1.2, -24.6, -0.4), (x + 1.2, -23.8, 36.4), lin(0x8A7450), 'stoff', M=M)
-            box(P, (x - 1.2, -24.6, 36), (x + 1.2, 20.6, 43.6), lin(0x8A7450), 'stoff', M=M)
-        klumpen(P, M @ Vector((0, -25, 33)), 3.4, lambda q, nn: sc(lin(0x8A7450), 0.9), 'stoff', seed=5, squash=0.8)
-        for sg in (-1, 1): zylinder(P, M @ Vector((sg * 1.5, -25.4, 31)), 0.9, 10, 4, lin(0x7A6646), 'stoff', achse=Vector((sg * 0.25, 0, -1)))
+            box(P, (x - 1.2, -24.6, -0.4), (x + 1.2, -23.8, 30.0), lin(0x8A7450), 'stoff', M=M)
+            box(L, (x - 1.2, -24.6, 30.0), (x + 1.2, -23.8, 36.4), lin(0x8A7450), 'stoff', M=ML)
+            box(L, (x - 1.2, -24.6, 35.6), (x + 1.2, -19.8, 36.4), lin(0x8A7450), 'stoff', M=ML)
+            box(L, (x - 1.2, -20.6, 36.0), (x + 1.2, -19.8, 43.6), lin(0x8A7450), 'stoff', M=ML)
+            box(L, (x - 1.2, 19.8, 36.0), (x + 1.2, 20.6, 43.6), lin(0x8A7450), 'stoff', M=ML)
+            box(L, (x - 1.2, -19.8, 42.8), (x + 1.2, 19.8, 43.6), lin(0x8A7450), 'stoff', M=ML)
+        klumpen(L, ML @ Vector((0, -25, 33)), 3.4, lambda q, nn: sc(lin(0x8A7450), 0.9), 'stoff', seed=5, squash=0.8)
+        for sg in (-1, 1): zylinder(L, ML @ Vector((sg * 1.5, -25.4, 31)), 0.9, 10, 4, lin(0x7A6646), 'stoff', achse=Vector((sg * 0.25, 0, -1)))
     if v == 2:
         for k in range(5):                                       # rote Hand auf der Vorderseite
             dx = (-1.5 + k) * 2.4; h = 4 if k else 2.5
             box(P, (-26 + dx - 0.9, -24.2, 15 - (0 if k else 2)), (-26 + dx + 0.9, -23.8, 15 + h + (1 if k in (2, 3) else 0)), lin(0x7A1E14), 'weiss', M=M)
         box(P, (-30, -24.2, 9), (-20, -23.8, 15.5), lin(0x7A1E14), 'weiss', M=M)
-        sp = M @ Vector((10, 2, 52))                             # Schaedel auf dem Deckel
+        sp = Vector((10, 2, 52))                                 # Schaedel am Deckel (klappt sauber mit auf)
         ton = lambda q, nn: sc(mixc(KNOCHEN_D, KNOCHEN, 0.5 + 0.5 * max(0.0, nn.z)), 0.95)
-        klumpen(P, sp, 9, ton, 'weiss', seed=c + r, squash=0.85, rau=0.1)
-        klumpen(P, sp + Vector((0, -5.5, -5)), 5.4, ton, 'weiss', seed=3, squash=0.5, rau=0.1)
-        for sg in (-1, 1): klumpen(P, sp + Vector((sg * 3.6, -7.2, 1)), 2.5, lin(0x14100C), 'weiss', seed=sg, n=6, lagen=4)
+        klumpen(L, ML @ sp, 9, ton, 'weiss', seed=c + r, squash=0.85, rau=0.1)
+        klumpen(L, ML @ (sp + Vector((0, -5.5, -5))), 5.4, ton, 'weiss', seed=3, squash=0.5, rau=0.1)
+        for sg in (-1, 1): klumpen(L, ML @ (sp + Vector((sg * 3.6, -7.2, 1))), 2.5, lin(0x14100C), 'weiss', seed=sg, n=6, lagen=4)
     for k in range(4):                                           # Schleifspuren, wo sie hereingezogen wurde
         q = mitte(c, r) + M.to_3x3() @ Vector((-28 + k * 18, -34, 0))
         schatten(q, 7, 2.5, 0.75)
@@ -909,7 +957,8 @@ KANTE_WEICH = float(os.environ.get('KANTE_WEICH', '50'))   # 492: Fels weich sch
 def build(P, name):
     global DREIECKE
     o_ = P.O if P.O is not None else Vector((0, 0, 0))
-    me = bpy.data.meshes.new(name); me.from_pydata([tuple((v - o_) * 0.01) for v in P.V], [], P.F)
+    pts = [tuple(v * 0.01) for v in P.V] if P.LOKAL else [tuple((v - o_) * 0.01) for v in P.V]
+    me = bpy.data.meshes.new(name); me.from_pydata(pts, [], P.F)
     names = sorted(set(P.M)); idx = {n: k for k, n in enumerate(names)}
     for n in names: me.materials.append(material(n))
     ca = me.color_attributes.new('albedo', 'FLOAT_COLOR', 'CORNER'); uv = me.uv_layers.new(name='UVMap')
@@ -930,6 +979,7 @@ def build(P, name):
         me.set_sharp_from_angle(angle=math.radians(KANTE_WEICH))
     o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
     o.location = o_ * 0.01
+    if P.ROT: o.rotation_euler = (0.0, 0.0, P.ROT)
     DREIECKE += sum(len(p.vertices) - 2 for p in me.polygons)
     return o
 for name, P in sorted(PARTS.items()):
