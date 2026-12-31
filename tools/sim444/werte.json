@@ -60533,5 +60533,86 @@
     "sprung": "staubschlag"
    }
   }
+ },
+ "pfeile": {
+  "_quelle": "K1-120 (Chef 30.12., 18:02 bis 18:57: Pfeile werden gezählt, fünf Arten, die Hälfte der normalen kommt zurück). Alle Zahlen VORLÄUFIG, Chef-Abnahme offen; Vorschlag und Rechnung vom 31.12. Preise im Gegenstandskatalog (Preis des Bündels)",
+  "hoechstens": 50,
+  "zurueck_anteil": 0.5,
+  "_ersatz": "ist die gewählte Art verschossen, nimmt der Held die nächste aus dieser Folge",
+  "ersatz": [
+   "arrow_wood",
+   "arrow_whittled",
+   "arrow_steel",
+   "arrow_fire",
+   "arrow_poison"
+  ],
+  "_alter_stand": "Spielstände von vor den Pfeilen: einmal so viele, wenn der Held einen Bogen besitzt",
+  "alter_stand": {
+   "arrow_wood": 20
+  },
+  "_schnitzen": "am Lagerfeuer aus Brennholz (rast.gd): grund + 1 je jagd_je Punkte Jagd, höchstens so viele geschnitzte im Köcher; übt Jagd",
+  "schnitzen": {
+   "art": "arrow_whittled",
+   "minuten": 120,
+   "grund": 5,
+   "jagd_je": 10,
+   "hoechstens": 10
+  },
+  "_start": "Pfeile im Köcher eines neuen Helden je Herkunft (spiel.gd startvorrat)",
+  "start": {
+   "Jägerkind": {
+    "arrow_wood": 20
+   }
+  },
+  "_beute": "Pfeile, die ein Gegner als Beute lässt: Art: [Chance, Anzahl]. Stand nicht im Vorschlag vom 31.12.; hier gesetzt, weil der Späher mit dem Bogen schießt",
+  "beute": {
+   "goblin_archer": {
+    "arrow_wood": [
+     0.5,
+     3
+    ]
+   }
+  },
+  "_arten": "gruppe: Waffengruppe, zu der die Art passt; schaden: Faktor auf (Waffe x Güte x Abnutzung + Grundwert); ruestung: Anteil der Rüstung des Ziels, der zählt; zustand, runden: Wirkung beim Treffer (Stärke in zustaende); zurueck: nach dem Sieg wieder aufzusammeln; buendel: Stück je Kauf",
+  "arten": {
+   "arrow_whittled": {
+    "gruppe": "Bogen",
+    "schaden": 0.8,
+    "ruestung": 1.0,
+    "zurueck": true
+   },
+   "arrow_wood": {
+    "gruppe": "Bogen",
+    "schaden": 1.0,
+    "ruestung": 1.0,
+    "zurueck": true,
+    "buendel": 20
+   },
+   "arrow_steel": {
+    "gruppe": "Bogen",
+    "schaden": 1.15,
+    "ruestung": 0.5,
+    "zurueck": true,
+    "buendel": 10
+   },
+   "arrow_poison": {
+    "gruppe": "Bogen",
+    "schaden": 1.0,
+    "ruestung": 1.0,
+    "zustand": "POISON",
+    "runden": 3,
+    "zurueck": false,
+    "buendel": 5
+   },
+   "arrow_fire": {
+    "gruppe": "Bogen",
+    "schaden": 1.0,
+    "ruestung": 1.0,
+    "zustand": "BURN",
+    "runden": 2,
+    "zurueck": false,
+    "buendel": 5
+   }
+  }
  }
 }

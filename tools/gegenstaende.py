@@ -47,7 +47,7 @@ AUFBAU = {
 }
 ARTEN = {
     "waffe": "Waffen", "schild": "Schilde", "ruestung": "Rüstung", "schmuck": "Schmuck", "fokus": "Zauberfokus",
-    "licht": "Licht", "einzelstueck": "Einzelstücke", "trank": "Tränke", "wurf": "Wurfgeschosse",
+    "licht": "Licht", "einzelstueck": "Einzelstücke", "trank": "Tränke", "wurf": "Wurfgeschosse", "munition": "Munition",
     "nahrung": "Nahrung", "rohstoff": "Rohstoffe", "werkzeug": "Werkzeug", "handlung": "Handlungsgegenstände",
 }
 PLAETZE = {"kopf", "oberkoerper", "arme", "beine", "umhang", "hals", "finger", "haupthand", "nebenhand", "beide_haende"}
@@ -242,7 +242,7 @@ def bezug_text(b, namen=None):
 
 def offen(g):
     return [k for k in ("stufe", "preis", "netz", "modell", "zustand", "text") if g.get(k) is None
-            and not (k in ("netz", "modell") and g["art"] in ("trank", "wurf", "nahrung", "rohstoff", "handlung"))
+            and not (k in ("netz", "modell") and g["art"] in ("trank", "wurf", "munition", "nahrung", "rohstoff", "handlung"))
             and not (k == "zustand" and g["art"] not in ("waffe", "schild", "ruestung", "werkzeug", "einzelstueck"))]
 
 

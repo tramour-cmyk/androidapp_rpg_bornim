@@ -405,10 +405,47 @@ class Fighter:
 	var geworfen := [0, 0]
 	var wechsel_sagen := false
 
+	## K1-120 Pfeile (regeln/pfeile.gd): Vorrat im Köcher je Art (null: ohne Zählen, Gegner, Söldner und Probekampf), die gewählte Art,
+	## was in diesem Kampf verschossen ist, und der Wechsel der Art, den act noch ansagt ([alt, neu]; neu "": Köcher leer)
+	var pfeile: Variant = null
+	var pfeil := ""
+	var verschossen := {}
+	var pfeil_sagen: Array = []
+
+	func nutzt_pfeile(w: Variant, als_zweite: bool) -> bool:
+		return pfeile != null and w is Dictionary and String(w.id) != "" and Pfeile.braucht(BrsKampf.waffe_held(b, w, als_zweite))
+
+	## die Pfeilart des nächsten Schusses mit der Waffe in der Hand; "" ohne gezählte Pfeile
+	func pfeilart() -> String:
+		return Pfeile.aktuelle(pfeile, pfeil, BrsKampf.waffe_held(b, weapon(), zweite())) if nutzt_pfeile(weapon(), zweite()) else ""
+
+	## Ein Schuss oder Wurf verbraucht ein Stück; zurück die Regel der Pfeilart (werte.json „pfeile“), {} bei allem anderen
+	func verbrauche(als_zweite: bool) -> Dictionary:
+		if wuerfe() <= 0:
+			return {}
+		var id := pfeilart()
+		if id == "":
+			geworfen[int(als_zweite)] += 1
+			return {}
+		pfeile[id] = int(pfeile[id]) - 1
+		verschossen[id] = int(verschossen.get(id, 0)) + 1
+		pfeil = id
+		if int(pfeile[id]) == 0:
+			pfeil = pfeilart()
+			pfeil_sagen = [id, pfeil]
+		return Pfeile.art(id)
+
+	## hat die andere Waffe etwas zu verschießen (oder braucht nichts)?
+	func kann_ziehen() -> bool:
+		return spare() != null and wuerfe_von(spare(), not drawn) != 0
+
 	func wuerfe() -> int:
 		return wuerfe_von(weapon(), zweite())
 
+	## K1-120: beim Bogen die Pfeile, die zu ihm passen (alle Arten zusammen)
 	func wuerfe_von(w: Variant, als_zweite: bool) -> int:
+		if nutzt_pfeile(w, als_zweite):
+			return Pfeile.summe(pfeile, BrsKampf.waffe_held(b, w, als_zweite))
 		return maxi(0, int(w.wuerfe) - int(geworfen[int(als_zweite)])) if w != null and w.has("wuerfe") else -1
 
 	func ranged() -> bool:
@@ -1348,7 +1385,7 @@ func can_swap(f: Fighter) -> bool:
 func can_draw(f: Fighter) -> bool:
 	if kerbe and gk != null and not f.gl.is_empty():
 		return gk.kann_wechseln(f)
-	return not f.moved and f.spare() != null
+	return not f.moved and f.kann_ziehen()
 
 
 func _piloted(f: Fighter) -> bool:
@@ -1381,6 +1418,11 @@ func act(o: Array, react: Callable = Callable()) -> Array:
 	assert(f.side == "PARTY" and f.standing())
 	chosen = true
 	leere_ablegen(f)
+	if not f.pfeil_sagen.is_empty():     # K1-120
+		var alt := String(f.pfeil_sagen[0])
+		var neu := String(f.pfeil_sagen[1])
+		f.pfeil_sagen = []
+		_say(X.MSG120_LEER[lang] if neu == "" else fmt(X.MSG120_ART, lang, [Pfeile.name_form(alt, "keine", lang), Pfeile.name_form(neu, "mit", lang)]), f.id)
 	if f.wechsel_sagen:
 		f.wechsel_sagen = false
 		_say(fmt(X.MSG72_DRAWS, lang, [f.name(lang), f.weapon()[["de", "en"][lang]]]), f.id)
@@ -1941,7 +1983,9 @@ func leere_ablegen(f: Fighter) -> void:
 	if f == null or f.hero == null:
 		return
 	while f.wuerfe() == 0:
-		if f.zweite():
+		if f.nutzt_pfeile(f.weapon(), f.zweite()) and f.kann_ziehen():     # K1-120: der Bogen bleibt sein Bogen, nur der Köcher ist leer
+			f.drawn = not f.drawn
+		elif f.zweite():
 			f.second = null
 			f.drawn = false
 		else:
@@ -3504,8 +3548,8 @@ func _brs_waffe(f: Fighter, t: Fighter, advantage: bool, cover: bool, with_weapo
 	var wd: Dictionary = W["waffen"].get(gruppe, W["waffen"]["Faustkampf"])
 	var gw = wd.get("grundwert")
 	var grund := float(wd["schaden"]) * BrsKampf.faktor_held(f.b, zweite) + (float(f.b.werte.get(gw, 0)) if gw != null else 0.0)     # 870.6: Güte
-	if f.wuerfe() > 0:
-		f.geworfen[int(zweite)] += 1
+	var pfeil := f.verbrauche(zweite)
+	grund *= float(pfeil.get("schaden", 1.0))     # K1-120: die Pfeilart
 	var bonus := waffe_bonus(f, mode, wd, mod)
 	grund *= f.naechster_schaden     # K1-017: Finte, Ruhige Hand
 	f.naechster = 0.0
@@ -3518,7 +3562,7 @@ func _brs_waffe(f: Fighter, t: Fighter, advantage: bool, cover: bool, with_weapo
 	var flattert := false
 	while true:     # ein zweites Mal nur mit Glückskind
 		e = BrsKampf.schlag(dice, float(f.b.fert.get(gruppe, 0)), float(t.b.abwehr), grund, float(int(f.b.stufe) - int(t.b.stufe)),
-				float(t.b.ruestung) * float(mod.get("ruestung", 1.0)), bonus + groesse_bonus(f, t), BrsKampf.krit_prozent(f.b.werte, gruppe, float(f.b.fert.get(gruppe, 0)))
+				float(t.b.ruestung) * float(mod.get("ruestung", 1.0)) * float(pfeil.get("ruestung", 1.0)), bonus + groesse_bonus(f, t), BrsKampf.krit_prozent(f.b.werte, gruppe, float(f.b.fert.get(gruppe, 0)))
 				+ float(f.b.get("zusatz", {}).get("krit", 0)))     # 870.6: kritisch der Zusatzeigenschaften
 		e = _deckung_schlag(f, t, e)
 		if held_immer_krit and f == lead() and e.treffer and not e.kritisch:     # Testmenü „Kritisch“
@@ -3543,10 +3587,18 @@ func _brs_waffe(f: Fighter, t: Fighter, advantage: bool, cover: bool, with_weapo
 	_vor_treffer(t, wd.get("typ"))
 	_hurt(t, n, f.id, treffer_zeile(f, t, n), info, true)
 	_gegenwirkung(f, t, wd.get("typ"))
+	pfeil_wirkung(f, t, pfeil)
 	if not statuses or outcome != "ONGOING" or not t.standing():
 		return
 	if e.kritisch:
 		_krit_folgen(f, t, wsheet)
+
+
+## K1-120: was die Pfeilart [pfeil] beim Treffer außer dem Schaden tut: ein vorhandener Zustand mit seiner Stärke (werte.json
+## „zustaende“); ein neuer Treffer erneuert ihn, wer immun ist, bekommt ihn nicht (_inflict). Beide Wege wie _krit_folgen
+func pfeil_wirkung(f: Fighter, t: Fighter, pfeil: Dictionary) -> void:
+	if statuses and outcome == "ONGOING" and t.standing() and pfeil.has("zustand"):
+		_inflict(t, String(pfeil["zustand"]), int(pfeil["runden"]), null, 1.0, f)
 
 
 ## 296.2: was ein kritischer Waffentreffer außer dem Schaden tut: Klinge blutet, Wucht betäubt die Hälfte der Male (werte.json

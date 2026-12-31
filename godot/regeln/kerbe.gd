@@ -1238,7 +1238,7 @@ func tausch_vorweg(f: RefCounted, to: Vector2i, mit_waffe := false) -> bool:
 ## 1275 (Regel 10: „Kleines frei: Waffe wechseln … einmal je Zug“): plan_aus kannte „draw“ nicht, der Wechsel spielte den Vorschlag,
 ## also einen Angriff. Jetzt frei, einmal je Zug, der Zug geht weiter
 func kann_wechseln(f: RefCounted) -> bool:
-	return not bool(f.gl.get("gewechselt", false)) and f.spare() != null
+	return not bool(f.gl.get("gewechselt", false)) and f.kann_ziehen()
 
 
 func waffe_vorweg(f: RefCounted) -> bool:
@@ -1796,6 +1796,7 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 	bonus += float(tb[1])
 	var grund := 0.0
 	var typ = null
+	var pfeil := {}     # K1-120: Regel der Pfeilart dieses Schusses
 	if tun == "Z_FUNKEN":
 		var zb: Dictionary = W["zauber"]["Funkenpfeil"]
 		f.sp -= int(zb["kosten"])
@@ -1809,8 +1810,8 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 		grund = float(wd["schaden"]) * BrsKampf.faktor_held(f.b, wd.zweite) + (float(f.b.werte.get(gw, 0)) if gw != null else 0.0)     # 870.6: Güte
 		grund *= m.berserker_faktor(f) * f.naechster_schaden     # 2.3c: Berserkertrank, nur die Waffe; K1-017: Finte, Ruhige Hand
 		typ = wd.get("typ")
-		if f.wuerfe() > 0:
-			f.geworfen[int(wd.zweite)] += 1
+		pfeil = f.verbrauche(wd.zweite)
+		grund *= float(pfeil.get("schaden", 1.0))
 		f.naechster = 0.0
 		f.naechster_schaden = 1.0
 		f.zweite_benutzt = f.zweite_benutzt or wd.zweite     # 3.5: dann nutzt sie ab
@@ -1850,7 +1851,7 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 	sch *= m._schwaeche(f, t, typ, info)     # wie alt: Faktor, beim ersten Mal die Zeile (870a 8 A)
 	sch *= faktor
 	sch *= m._schaden_faktor(f)     # wie alt: Geschwächt, Sättigung
-	var n := int(Brs.endschaden(sch, float(t.b.ruestung), bool(info[7])))
+	var n := int(Brs.endschaden(sch, float(t.b.ruestung) * float(pfeil.get("ruestung", 1.0)), bool(info[7])))
 	m._vor_treffer(t, typ)     # 870.5: Wiedergänger bleibt nach Feuer oder Licht liegen
 	m.zauber_treffer = tun if tun != WAFFE else ""     # die Meldung trägt den Zauber (Übung der Schule)
 	m.casting = zauberbild
@@ -1861,6 +1862,7 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 		var wf: Variant = f.weapon()
 		m._krit_folgen(f, t, wf if wf != null else f.hero.main)
 	m._gegenwirkung(f, t, typ)     # 870.5 wie alt: Rudel flieht vor Feuer, Wildschwein rasend, Schleim teilt sich; Regel 19: Feuer verbrennt das Netz
+	m.pfeil_wirkung(f, t, pfeil)     # K1-120
 	return true
 
 

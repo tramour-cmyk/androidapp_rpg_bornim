@@ -185,7 +185,7 @@ static func da(herkunft_: String = "Wachsoldat", geschlecht := "m") -> bool:
 # Auswahl aus dem Spielstand (870.4: der Held nach BRS)
 static func wahl(w: BrsHeld, z: Zustand) -> Dictionary:
 	return {"herkunft": w.herkunft if w else "Wanderer", "volk": volk_modell(w.volk) if w else "HUMAN", "aussehen": z.aussehen if z else {},
-		"ausruestung": w.ausruestung if w else {}}
+		"ausruestung": w.ausruestung if w else {}, "koecher_voll": not z.koecher.is_empty() if z else true}   # K1-120
 
 static func vorgabe(herkunft_: String, geschlecht := "m", volk := "HUMAN") -> Dictionary:
 	var v := VORGABE.duplicate()
@@ -267,6 +267,7 @@ static func baue(w: Dictionary, mats: Array) -> Node3D:
 	if sk == null:   # 680: Datei ohne Skelett (verschluesselt ohne Schluessel, beschaedigt): nichts liegen lassen, alte Figur
 		m.free()
 		return null
+	sk.set_meta("koecher_voll", bool(w.get("koecher_voll", true)))   # K1-120
 	if "--ohneheben" not in OS.get_cmdline_user_args(): sk.add_child(FigurenProbe.KopfHeben.new())   # UAL senkt den Kopf (Helfer 20:2x)
 	haltung(sk, String(w.get("volk", "HUMAN")), String(t["modell"]))
 	var umhang := bool(kl.get("umhang", false)) and Umhang.an(m, sk, String(t["modell"]))   # Rücken-Umhang (umhang.gd), nach Haltung und KopfHeben
