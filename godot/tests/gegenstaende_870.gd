@@ -42,6 +42,18 @@ static func alt_in(t: String) -> String:
 	var r := RegEx.create_from_string("\\d+[Wd]\\d+")
 	return "Würfel" if r.search(t) != null else ""
 
+## K1-031: die gewürfelten Zusatzeigenschaften eines Stücks: ohne die festen seiner Grundform (Katalog „form“ „zusatz“), die jedes Stück
+## zusätzlich haben muss
+func _gewuerfelt(g: Dictionary) -> Array:
+	var rolls: Array = (g["rolls"] as Array).duplicate(true)
+	for f in Beute.grundform(String(g["base"])).get("zusatz", []):
+		var da: Array = rolls.filter(func(r): return String(r[0]) == String(f[0]))
+		pruefe(da.size() == 1 and int(da[0][1]) >= int(f[1]), "%s ohne seine feste Eigenschaft %s: %s" % [g["base"], f, g["rolls"]])
+		if da.is_empty(): continue
+		da[0][1] = int(da[0][1]) - int(f[1])
+		if int(da[0][1]) == 0: rolls.erase(da[0])
+	return rolls
+
 func _funde() -> void:
 	var w := KotlinZufall.new(870)
 	var zusatz: Dictionary = BrsHeld.lade()["gegenstaende"]["zusatz"]
@@ -53,8 +65,9 @@ func _funde() -> void:
 		n += 1
 		pruefe(not g.has("plus"), "Fund %d hat noch „plus“" % i)
 		pruefe(int(g["guete"]) >= (-1 if i % 2 != 0 else 0) and int(g["guete"]) <= 2, "Fund %d Güte %s" % [i, g["guete"]])
-		pruefe((g["rolls"] as Array).size() == mini(Beute.zusatzzahl(r), Beute.zusatz_fuer(String(g["base"]), r).size()), "Fund %d: %d Zusatzeigenschaften bei %s" % [i, g["rolls"].size(), r])
-		for ro in g["rolls"]:
+		var rolls := _gewuerfelt(g)
+		pruefe(rolls.size() == mini(Beute.zusatzzahl(r), Beute.zusatz_fuer(String(g["base"]), r).size()), "Fund %d: %d Zusatzeigenschaften bei %s" % [i, rolls.size(), r])
+		for ro in rolls:
 			var a := String(ro[0])
 			pruefe(zusatz.has(a), "Fund %d: Zusatzeigenschaft %s nicht in der Liste" % [i, a])
 			var spn: Array = Beute.zusatz_spanne(a, stufe)

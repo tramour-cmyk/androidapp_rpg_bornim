@@ -26,7 +26,7 @@ AUFBAU = {
     "gruppe": (False, "nur Waffen: Waffengruppe des BRS (werte.json „waffen“), liest BrsHeld.WAFFE_GRUPPE (161 Schritt 1)"),
     "kampftasche": (False, "im Kampf aus der Tasche (161 Schritt 1, früher werte.json kampftasche und spiel.gd KAMPF_TASCHE): {folge, art trinken/werfen/licht, heilt_zustaende, regel = Eintrag in werte.json kampftraenke}"),
     "ding": (False, "Ding im Beutel (161 Schritt 1, früher texte.json dinge und sprache.gd DINGE): {folge, art POTION/BOMB/KEY/…, seltenheit, kurz, heilt_leiden}; Name und Text aus name/text"),
-    "form": (False, "Ausrüstung als Grundform des BRS (161 Schritt 1, früher held.json grundformen und grundform_reihe): {folge, geschlecht, slot, art, gewicht, schadensart, finesse, fern, zweihaendig, fokus, vielseitig, reichweite, schaden, ruestung; wuerfe = Zahl im Kampf bei Waffen, die man wirft (Bündel), nach dem Kampf alle wieder da; beute: false = nicht in zufälliger Beute}; Name aus name, Preis/Stufe aus preis/stufe"),
+    "form": (False, "Ausrüstung als Grundform des BRS (161 Schritt 1, früher held.json grundformen und grundform_reihe): {folge, geschlecht, slot, art, gewicht, schadensart, finesse, fern, zweihaendig, fokus, vielseitig, reichweite, schaden, ruestung; wuerfe = Zahl im Kampf bei Waffen, die man wirft (Bündel), nach dem Kampf alle wieder da; beute: false = nicht in zufälliger Beute; zusatz = feste Zusatzeigenschaften [[Kennung, Wert]], die jedes Stück hat (beute.gd mit_fest)}; Name aus name, Preis/Stufe aus preis/stufe"),
     "wirkung": (False, "Kurzzeile der Wirkung im Laden {de, en}, {0} = Zahl aus den Regeln (161 Schritt 1, früher ladenschirm.gd KURZ)"),
     "tragart": (False, "wie die Waffe unterwegs getragen wird: stab, schulter, bogen (161 Schritt 1, früher tragen.gd ARTEN)"),
     "platz": (False, "eine aus PLAETZE oder null (nicht anlegbar)"),
@@ -112,6 +112,10 @@ def pruefe(gg):
     for g in gg:
         if g.get("gruppe") is not None and g["gruppe"] not in w.get("waffen", {}):
             fehler.append(f"{g.get('id')}: Gruppe {g['gruppe']} nicht in werte.json waffen")
+        erlaubt = w["gegenstaende"]["erlaubt"].get((g.get("form") or {}).get("slot"), [])
+        for z in (g.get("form") or {}).get("zusatz", []):
+            if len(z) != 2 or z[0] not in erlaubt or not isinstance(z[1], int) or z[1] < 1:
+                fehler.append(f"{g.get('id')}: fester Zusatz {z} nicht in werte.json gegenstaende erlaubt oder ohne ganze Zahl")
         r = (g.get("kampftasche") or {}).get("regel")
         if r is not None and r not in w.get("kampftraenke", {}):
             fehler.append(f"{g.get('id')}: Kampftaschenregel {r} nicht in werte.json kampftraenke")

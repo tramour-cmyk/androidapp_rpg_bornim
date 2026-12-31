@@ -42,6 +42,11 @@ static func immer(wo: String) -> Array:
 	return lade().keys().filter(func(id): return alle[id].get("platz") != null and (alle[id].get("bezug", []) as Array).any(
 		func(b): return b.get("weg") == "laden" and b.get("wo") == wo and bool(b.get("immer", false))))
 
+## Ausrüstung, die die Person [wo] mal führt und mal nicht (Bezug laden ohne „immer“): daraus würfelt der Laden (Beute.ladenformen)
+static func wechselnd(wo: String) -> Array:
+	return lade().keys().filter(func(id): return alle[id].get("platz") != null and (alle[id].get("bezug", []) as Array).any(
+		func(b): return b.get("weg") == "laden" and b.get("wo") == wo and not bool(b.get("immer", false))))
+
 ## 161 Schritt 1: Rezepte eines Herstellers (Bezug „herstellen“ mit wo), in der Folge des Bezugs, wie früher texte.json „rezepte“:
 ## [{ergebnis, gold, zutaten}]
 static func rezepte(wo: String) -> Array:

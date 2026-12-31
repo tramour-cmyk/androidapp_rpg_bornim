@@ -2,7 +2,7 @@
 
 Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (458). Ändern nur in der Datendatei, dann das Werkzeug laufen lassen und beides committen. Werte „alt“ stammen aus der alten Fassung (SRD) und gelten nicht für das Bornimer Rollenspielsystem; „–“ heißt noch offen. Wer füllt: Jerry Stufe, Preis, Zustand, Beute (458.2); Tom Netz, Modell, Läden (458.3); Homer Namen und Texte (458.4).
 
-**Stand:** 126 Gegenstände, davon 104 vollständig; Waffen 22, Schilde 3, Rüstung 36, Schmuck 4, Zauberfokus 3, Licht 1, Einzelstücke 16, Tränke 8, Wurfgeschosse 2, Munition 5, Nahrung 1, Rohstoffe 14, Werkzeug 3, Handlungsgegenstände 8.
+**Stand:** 130 Gegenstände, davon 108 vollständig; Waffen 22, Schilde 3, Rüstung 40, Schmuck 4, Zauberfokus 3, Licht 1, Einzelstücke 16, Tränke 8, Wurfgeschosse 2, Munition 5, Nahrung 1, Rohstoffe 14, Werkzeug 3, Handlungsgegenstände 8.
 
 **Güte** (je Fundstück, nicht je Gegenstand): Normal: Wirkung × 1, Preis × 1; Gut: Wirkung × 1,15, Preis × 1,5; Meisterhaft: Wirkung × 1,3, Preis × 2,5. Händler verkaufen Normal; in Kapitel 1 bringt gewöhnliche Beute höchstens Gut. Einzelstücke haben ihre feste Güte.
 
@@ -43,7 +43,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `round_shield` | Rundschild | nebenhand | 1 | 10 | unser Netz (waffen.py, Jerry) | Laden Thessa; Beute | – |
 | `tower_shield` | Turmschild | nebenhand | 5 | 60 | Eigenbau Gemini (docs/gemini/waffen, keine Kaufware) | Laden Thessa; Beute | – |
 
-### Rüstung (36)
+### Rüstung (40)
 
 | Kennung | Name | Platz | Stufe | Preis | Modell | Bezug | offen |
 |---|---|---|---|---|---|---|---|
@@ -83,6 +83,10 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `greaves` | Beinschienen | beine | 3 | 40 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
 | `cloak` | Umhang | umhang | 1 | 5 | unser Netz auf dem Kaufkörper (held3.py, kauf_kleid.py; 376.1) | Laden Thessa; Beute | – |
 | `mantle` | Mantel | umhang | 3 | 30 | Eigenbau, fehlt (LISTE-NETZE.md) | Laden Thessa; Beute | – |
+| `travel_cloak` | Reiseumhang | umhang | 1 | 35 | Eigenbau (tools/blender348/v3/umhang_schnitt.py, K1-031) | Laden Thessa; Beute | – |
+| `mercenary_cloak` | Söldnerumhang | umhang | 2 | 35 | Eigenbau (tools/blender348/v3/umhang_schnitt.py, K1-031) | Laden Thessa; Beute | – |
+| `scout_cloak` | Späherumhang | umhang | 2 | 35 | Eigenbau (tools/blender348/v3/umhang_schnitt.py, K1-031) | Laden Thessa; Beute | – |
+| `ashen_mantle` | Aschenmantel | umhang | 4 | 110 | Eigenbau (tools/blender348/v3/umhang_schnitt.py, K1-031) | Beute | – |
 
 ### Schmuck (4)
 
@@ -208,13 +212,13 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 
 ### Laden
 
-- **Thessa:** Kapuze, Stirnreif, Lederkappe, Helm, Topfhelm, Robe, Lederrüstung, Nietenleder, Wams, Magierjacke, Kettenhemd, Schuppenpanzer, Brustplatte, Halbplatte, Kettenpanzer, Schienenpanzer, Plattenpanzer, Armwickel, Stulpenärmel, Weite Ärmel, Lederhandschuhe, Armschienen, Panzerhandschuhe, Beinkleider, Reithose, Gelehrtenhose, Pilgerhose, Lederstiefel, Kettenbeinlinge, Beinschienen, Umhang, Mantel, Dolch, Kurzschwert, Krummsäbel, Handbeil, Streitkolben, Speer, Kampfstab, Rapier, Langschwert, Streitaxt, Morgenstern, Kriegshammer, Zauberstab, Zweihänder, Großaxt, Zweihandhammer, Hellebarde, Magierstab, Kurzbogen, Langbogen, Armbrust, Wurfmesser, Amulett, Talisman, Ring, Siegelring, Schild, Rundschild, Turmschild, Fackel, Zauberkugel, Foliant, Heiligensymbol, Heiltrank, Großer Heiltrank, Kostbarer Heiltrank, Kräutertrank, Verband, Ausdauertrank, Leuchtfunke, Brandflasche, Weihwasser, Reparaturset, Dietrich, Holzpfeil, Pfeil mit Stahlspitze, Giftpfeil, Brandpfeil
+- **Thessa:** Kapuze, Stirnreif, Lederkappe, Helm, Topfhelm, Robe, Lederrüstung, Nietenleder, Wams, Magierjacke, Kettenhemd, Schuppenpanzer, Brustplatte, Halbplatte, Kettenpanzer, Schienenpanzer, Plattenpanzer, Armwickel, Stulpenärmel, Weite Ärmel, Lederhandschuhe, Armschienen, Panzerhandschuhe, Beinkleider, Reithose, Gelehrtenhose, Pilgerhose, Lederstiefel, Kettenbeinlinge, Beinschienen, Umhang, Mantel, Dolch, Kurzschwert, Krummsäbel, Handbeil, Streitkolben, Speer, Kampfstab, Rapier, Langschwert, Streitaxt, Morgenstern, Kriegshammer, Zauberstab, Zweihänder, Großaxt, Zweihandhammer, Hellebarde, Magierstab, Kurzbogen, Langbogen, Armbrust, Wurfmesser, Reiseumhang, Söldnerumhang, Späherumhang, Amulett, Talisman, Ring, Siegelring, Schild, Rundschild, Turmschild, Fackel, Zauberkugel, Foliant, Heiligensymbol, Heiltrank, Großer Heiltrank, Kostbarer Heiltrank, Kräutertrank, Verband, Ausdauertrank, Leuchtfunke, Brandflasche, Weihwasser, Reparaturset, Dietrich, Holzpfeil, Pfeil mit Stahlspitze, Giftpfeil, Brandpfeil
 - **Morwen:** Heiltrank, Großer Heiltrank, Kräutertrank, Ausdauertrank, Weihwasser, Felshaut, Berserkertrank
 - **Osric:** Verband
 
 ### Beute
 
-- Kapuze, Stirnreif, Lederkappe, Helm, Topfhelm, Robe, Lederrüstung, Nietenleder, Wams, Magierjacke, Kettenhemd, Schuppenpanzer, Brustplatte, Halbplatte, Kettenpanzer, Schienenpanzer, Plattenpanzer, Armwickel, Stulpenärmel, Weite Ärmel, Lederhandschuhe, Armschienen, Panzerhandschuhe, Beinkleider, Reithose, Gelehrtenhose, Pilgerhose, Lederstiefel, Kettenbeinlinge, Beinschienen, Umhang, Mantel, Dolch, Kurzschwert, Krummsäbel, Handbeil, Streitkolben, Speer, Kampfstab, Rapier, Langschwert, Streitaxt, Morgenstern, Kriegshammer, Zauberstab, Zweihänder, Großaxt, Zweihandhammer, Hellebarde, Magierstab, Kurzbogen, Langbogen, Armbrust, Amulett, Talisman, Ring, Siegelring, Schild, Rundschild, Turmschild, Fackel, Zauberkugel, Foliant, Heiligensymbol
+- Kapuze, Stirnreif, Lederkappe, Helm, Topfhelm, Robe, Lederrüstung, Nietenleder, Wams, Magierjacke, Kettenhemd, Schuppenpanzer, Brustplatte, Halbplatte, Kettenpanzer, Schienenpanzer, Plattenpanzer, Armwickel, Stulpenärmel, Weite Ärmel, Lederhandschuhe, Armschienen, Panzerhandschuhe, Beinkleider, Reithose, Gelehrtenhose, Pilgerhose, Lederstiefel, Kettenbeinlinge, Beinschienen, Umhang, Mantel, Dolch, Kurzschwert, Krummsäbel, Handbeil, Streitkolben, Speer, Kampfstab, Rapier, Langschwert, Streitaxt, Morgenstern, Kriegshammer, Zauberstab, Zweihänder, Großaxt, Zweihandhammer, Hellebarde, Magierstab, Kurzbogen, Langbogen, Armbrust, Reiseumhang, Söldnerumhang, Späherumhang, Aschenmantel, Amulett, Talisman, Ring, Siegelring, Schild, Rundschild, Turmschild, Fackel, Zauberkugel, Foliant, Heiligensymbol
 - **Krogg:** Kroggs Pranken, Rostiger Schlüssel
 - **Grak:** Graks Kriegsaxt, Graks Schlüssel, Sonnenamulett, Versiegelter Brief
 - **Grimmzahn:** Grimmzahns Fang, Großer Heiltrank, Rohes Fleisch, Wolfsfell, Nimmersatt-Beutel
@@ -278,7 +282,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `gruppe` | nein | nur Waffen: Waffengruppe des BRS (werte.json „waffen“), liest BrsHeld.WAFFE_GRUPPE (161 Schritt 1) |
 | `kampftasche` | nein | im Kampf aus der Tasche (161 Schritt 1, früher werte.json kampftasche und spiel.gd KAMPF_TASCHE): {folge, art trinken/werfen/licht, heilt_zustaende, regel = Eintrag in werte.json kampftraenke} |
 | `ding` | nein | Ding im Beutel (161 Schritt 1, früher texte.json dinge und sprache.gd DINGE): {folge, art POTION/BOMB/KEY/…, seltenheit, kurz, heilt_leiden}; Name und Text aus name/text |
-| `form` | nein | Ausrüstung als Grundform des BRS (161 Schritt 1, früher held.json grundformen und grundform_reihe): {folge, geschlecht, slot, art, gewicht, schadensart, finesse, fern, zweihaendig, fokus, vielseitig, reichweite, schaden, ruestung; wuerfe = Zahl im Kampf bei Waffen, die man wirft (Bündel), nach dem Kampf alle wieder da; beute: false = nicht in zufälliger Beute}; Name aus name, Preis/Stufe aus preis/stufe |
+| `form` | nein | Ausrüstung als Grundform des BRS (161 Schritt 1, früher held.json grundformen und grundform_reihe): {folge, geschlecht, slot, art, gewicht, schadensart, finesse, fern, zweihaendig, fokus, vielseitig, reichweite, schaden, ruestung; wuerfe = Zahl im Kampf bei Waffen, die man wirft (Bündel), nach dem Kampf alle wieder da; beute: false = nicht in zufälliger Beute; zusatz = feste Zusatzeigenschaften [[Kennung, Wert]], die jedes Stück hat (beute.gd mit_fest)}; Name aus name, Preis/Stufe aus preis/stufe |
 | `wirkung` | nein | Kurzzeile der Wirkung im Laden {de, en}, {0} = Zahl aus den Regeln (161 Schritt 1, früher ladenschirm.gd KURZ) |
 | `tragart` | nein | wie die Waffe unterwegs getragen wird: stab, schulter, bogen (161 Schritt 1, früher tragen.gd ARTEN) |
 | `platz` | nein | eine aus PLAETZE oder null (nicht anlegbar) |

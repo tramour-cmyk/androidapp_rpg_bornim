@@ -59,6 +59,9 @@ func _gewoehnlich() -> void:
 	pruefe(int(u["ilvl"]) == 5, "ungewöhnlich behält die Fundstufe (%d)" % int(u["ilvl"]))
 	pruefe(not _held(6).kann_tragen(Beute.wuerfle(1, "plate", 1, "COMMON", w)), "Plattenpanzer (Stufe %d) erst ab seiner Stufe" % Katalog.stufe("plate"))
 
+# Einzige Ausnahme im Laden (Chef 01.01., 👍 454514472): der Späherumhang mit genau seinem festen +1 Gewandtheit
+func _darf_grundwert(g: Dictionary) -> bool: return String(g["base"]) == "scout_cloak" and g["rolls"] == [["DEX", 1]]
+
 func _hat_grundwert(g: Dictionary) -> bool:
 	return (g["rolls"] as Array).any(func(r): return Beute.ist_grundwert(String(r[0])))
 
@@ -72,10 +75,10 @@ func _laden() -> void:
 				for g in Beute.ladenware(h, siege).filter(func(x): return Beute.stueck_an(x)):   # wie Laden.ware: ausgeblendete Plätze (Umhang ruht, Chef 14.12., 20:24) bietet der Laden nicht an
 					stuecke += 1
 					pruefe(h.kann_tragen(g), "Laden %s Stufe %d: %s Stufe %d nicht tragbar" % [hk, s, Beute.name(g), int(g["ilvl"])])
-					pruefe(not _hat_grundwert(g), "Laden Kapitel 1 %s Stufe %d: %s mit Grundwert %s" % [hk, s, Beute.name(g), g["rolls"]])
+					pruefe(not _hat_grundwert(g) or _darf_grundwert(g), "Laden Kapitel 1 %s Stufe %d: %s mit Grundwert %s" % [hk, s, Beute.name(g), g["rolls"]])
 				h.kapitel = 2
 				for g in Beute.ladenware(h, siege):
-					if _hat_grundwert(g): mit += 1
+					if _hat_grundwert(g) and not _darf_grundwert(g): mit += 1
 	pruefe(stuecke > 100, "Laden geprüft: %d Stücke" % stuecke)
 	pruefe(mit > 0, "ab Kapitel 2 wieder Stücke mit Grundwert (%d)" % mit)
 

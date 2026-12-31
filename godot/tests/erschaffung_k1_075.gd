@@ -126,6 +126,8 @@ func amboss_regeln() -> void:
 	dolch["haltbar"] = 0.0
 	pruefe("leicht: Text, makellos, uebt nichts", [Flicken.fertig(z, n[1], dolch, true), Abnutzung.punkte(dolch), uebung(z)], ["Ein paar Schläge, und es sitzt.", 100.0, 0.0])
 	pruefe("am Amboss draussen spricht Borin nicht", (Flicken.GUT + Flicken.DANEBEN + Flicken.LEICHT).any(func(t: Array) -> bool: return t[0].contains("Borin") or t[1].contains("Borin")), false)
+	var spaeter := ErschaffungBrs.tx(ErschaffungBrs.SPAETER)
+	pruefe("Erklärung Schmieden: nur beim Lehrling ohne „noch nicht“", [ErschaffungBrs.erklaerung("fert", "Schmieden", "Schmiedelehrling"), ErschaffungBrs.erklaerung("fert", "Schmieden", BrsHeld.WANDERER).ends_with(spaeter), ErschaffungBrs.erklaerung("fert", "Runenkunde", "Schmiedelehrling").ends_with(spaeter)], ["Waffen und Rüstung aus Metall flicken.", true, true])
 	pruefe("Schmieden bleibt in der freien Wahl gesperrt", BrsHeld.neu("Mensch", BrsHeld.WANDERER).kann_waehlen("Schmieden"), false)
 	teile += 1
 
@@ -201,15 +203,21 @@ func im_spiel() -> void:
 	pruefe("Wanderer tippt auf den Amboss: nichts geschieht", [spiel.held.kachel, spiel.reparatur_schirm, spiel.bratring, spiel.ui.textfeld.visible], [start, null, null, false])
 	spiel.werte = n[1]
 	# steht einer auf dem Platz davor, stellt er sich daneben
-	var wer: Leute = spiel.leute.get_children().filter(func(l: Node) -> bool: return l is Leute)[0]
-	var wo := wer.kachel
-	var sicht := wer.visible
-	wer.visible = true   # der Nebel blendet Ferne aus
-	wer.kachel = davor
-	var neben: Vector2i = spiel._amboss_platz()
-	pruefe("Platz davor besetzt: daneben", [neben != davor, spiel.karte.begehbar(neben), (neben - f).length_squared()], [true, true, 1])
-	wer.kachel = wo
-	wer.visible = sicht
+	var leute: Array = spiel.leute.get_children().filter(func(l: Node) -> bool: return l is Leute)
+	if leute.is_empty():   # im Kerntest stehen ohne Kaufmodelle keine Dorfbewohner da; sonst ist das ein Fehler
+		var kern := OS.get_environment("KERNTEST") == "1"
+		print("Platz besetzt übersprungen (KERNTEST=1, ohne Kaufmodelle)" if kern else "Platz besetzt: keine Leute im Dorf")
+		pruefe("Leute im Dorf", kern, true)
+	else:
+		var wer: Leute = leute[0]
+		var wo := wer.kachel
+		var sicht := wer.visible
+		wer.visible = true   # der Nebel blendet Ferne aus
+		wer.kachel = davor
+		var neben: Vector2i = spiel._amboss_platz()
+		pruefe("Platz davor besetzt: daneben", [neben != davor, spiel.karte.begehbar(neben), (neben - f).length_squared()], [true, true, 1])
+		wer.kachel = wo
+		wer.visible = sicht
 	for runde: String in ["daneben", "gut"]:
 		if runde == "gut":   # nachts im Regen geht es genauso
 			z.minuten = 23 * 60

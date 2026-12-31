@@ -1646,6 +1646,49 @@ for _art in ("riding_breeches", "scholars_trousers", "pilgrims_trousers"):   # M
     STUECKE[_art] = (lambda r="COMMON", _a=_art: hose(_a, r))
 
 
+# K1-031 (31.12.): die vier Umhangschnitte, nach dem Modell (umhang_schnitt.py): dunkler Kragen mit zwei Spangen, Tuch in Länge und Farbe des
+# Schnitts. Je Art: oben, unten (halbe Breite), Länge, Tuch, Borte (0: keine), Zacken im Saum
+SCHNITTE = {
+    "travel_cloak": (0.19, 0.29, 0.70, 0x4c5a2e, 0x8a6632, False),
+    "mercenary_cloak": (0.17, 0.27, 0.78, 0x74301e, 0, True),
+    "scout_cloak": (0.19, 0.26, 0.60, 0x4a3820, 0, False),
+    "ashen_mantle": (0.15, 0.22, 0.82, 0x6c645a, 0, True),
+}
+
+
+def umhangschnitt(art, r="COMMON"):
+    oben, unten, lang, ton, borte, zacken = SCHNITTE[art]
+    y0 = 0.12
+    y1 = y0 + lang
+    if zacken:                    # zerfetzter Saum: ungleich tiefe Zacken
+        tief = [0.02, 0.10, 0.01, 0.075, 0.115, 0.03, 0.095, 0.0, 0.07, 0.02]
+        saum = [(0.5 + unten * (1 - 2 * i / (len(tief) - 1)), y1 - t) for i, t in enumerate(tief)]
+    else:
+        saum = [(0.5 + unten * math.cos(t), y1 - 0.04 + 0.04 * math.sin(t)) for t in np.linspace(0, math.pi, 20)]
+    m = vieleck([(0.5 - oben, y0), (0.5 + oben, y0)] + saum)
+    lauf = np.clip((UY - y0) / lang, 0, 1)
+    quer = (UX - 0.5) / (oben + (unten - oben) * lauf)      # -1 bis 1, Falten laufen mit dem Tuch auseinander
+    falte = np.sin(quer * 11 + 0.6)
+    tuch = farbe(ton)[None, None, :] * ((0.84 + 0.16 * (0.5 + 0.5 * falte)) * (0.86 + 0.14 * rauschen(12, 140, 2)))[..., None]
+    if zacken:                    # zum Saum hin versengt und schmutzig
+        tuch = tuch * (1 - 0.55 * np.clip((lauf - 0.62) / 0.38, 0, 1))[..., None]
+    if borte:
+        band = (np.abs(quer) > 0.86) & (np.abs(quer) < 0.93) | (np.abs(UY - (y1 - 0.075 + 0.04 * (1 - quer ** 2))) < 0.011)
+        tuch = np.where(band[..., None], farbe(borte)[None, None, :], tuch)
+    teile = [Teil(m, nd.gaussian_filter(aufblasen(m, 0.2) * 0.4, 4) + 7 * falte * lauf, tuch, matt=0.36)]
+    striche = [strich([(0.5 + q * oben * 1.05, y0 + 0.12), (0.5 + q * unten * 0.96, y1 - 0.14)], 0.6, 0.6) for q in (-0.55, 0.0, 0.55)]
+    kragen = vieleck([(0.5 - oben - 0.02, y0 - 0.03), (0.5, y0 - 0.015), (0.5 + oben + 0.02, y0 - 0.03), (0.5 + oben + 0.02, y0 + 0.035), (0.5, y0 + 0.05), (0.5 - oben - 0.02, y0 + 0.035)])
+    teile.append(Teil(kragen, aufblasen(kragen, 0.03) + 10, stoff(0x3a2c22, 0.2, 141, 14), matt=0.34))
+    for v in (-1, 1):
+        spange = kreis(0.5 + v * (oben - 0.02), y0 + 0.004, 0.027)
+        teile.append(Teil(spange, aufblasen(spange, 0.027) + 16, farbe(0x9a7538), matt=0.42))
+    return male(teile + steine(r), striche, saat=142)
+
+
+for _art in SCHNITTE:
+    STUECKE[_art] = (lambda r="COMMON", _a=_art: umhangschnitt(_a, r))
+
+
 def alle():
     for name, f in DINGE.items():
         yield name, f
