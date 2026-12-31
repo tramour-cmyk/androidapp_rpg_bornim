@@ -682,6 +682,16 @@ const BORIN_REP := {
 	"magisch": {"de": "Das da ist Zauberkram. Davon lass ich die Finger.", "en": "That one's spellwork. I keep my hands off it."},
 }
 
+## K1-075 (Chef 31.12., 👍 454514464): Borin sagt dem Schmiedelehrling [hw] einmal, wo der Amboss steht, sobald er Metall zu flicken hat,
+## statt seines Grußes; [bef] ist sein Gespräch
+const BORIN_AMBOSS := {"de": "Hrmpf. Du hast das Handwerk gelernt? Mein Amboss steht noch draußen vor der Schmiede. Verbeul ihn mir nicht.", "en": "Hrmph. You learned the trade? My anvil's still out in front of the smithy. Don't dent it."}
+static func mit_amboss(id: String, bef: Array, hw: BrsHeld, s: Zustand) -> Array:
+	if id != "borin" or s.has("amboss_gesagt") or not Flicken.kann(hw, s): return bef
+	s.setze("amboss_gesagt")
+	var k := Skript.new()
+	k.say_t(borin, BORIN_AMBOSS)
+	return k.befehle + bef.filter(func(b: Dictionary) -> bool: return String(b["art"]) == "knopf")
+
 ## 3.5 je zwei weitere Wortlaute (STORY-AUSRUESTUNG.md „Weitere Wortlaute Borin“, Chef 07.12., 13:39: „passt so“); der erste steht in BORIN_REP
 const BORIN_REP_MEHR := {
 	"angebot": [["Zeig mal her. Hm. {gold} Gold, dann hält's wieder.", "Let me see. Hm. {gold} gold, and it'll hold again."],

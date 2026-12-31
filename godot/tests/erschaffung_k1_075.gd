@@ -136,6 +136,13 @@ func amboss_gespraech() -> void:
 	var z: Zustand = n[0]
 	z.beutel.append(ding("dagger", 40.0))
 	pruefe("Borin flickt nur gegen Gold", knoepfe(Geschichte.gespraech("borin", z)), ["Kannst du mein Zeug flicken?"])
+	# der Satz zum Amboss: nur der Lehrling, nur mit Metall zu flicken, nur einmal, nur Borin
+	var sagt := func(wer: String, hw: BrsHeld, s: Zustand) -> Array: return [Geschichte.mit_amboss(wer, Geschichte.gespraech(wer, s), hw, s)].map(func(b: Array) -> Array: return [str(b).contains("draußen vor der Schmiede"), knoepfe(b).size()])[0]
+	pruefe("Wanderer: kein Satz zum Amboss", sagt.call("borin", BrsHeld.fuer_spiel("Ida", "Mensch", BrsHeld.WANDERER), z), [false, 1])
+	pruefe("Lehrling ohne Metall: kein Satz", sagt.call("borin", schmied(10)[1], schmied(10)[0]), [false, 1])
+	pruefe("Rowena sagt nichts dazu", sagt.call("rowena", n[1], z)[0], false)
+	pruefe("Lehrling: Borin zeigt ihm den Amboss, sein Knopf bleibt", sagt.call("borin", n[1], z), [true, 1])
+	pruefe("nur einmal", sagt.call("borin", n[1], z), [false, 1])
 	teile += 1
 
 func tippe_amboss(spiel: Node, f: Vector2i) -> void:
@@ -173,11 +180,17 @@ func im_spiel() -> void:
 	var dolch := ding("dagger", 40.0)
 	var schwert := ding("longsword", 40.0, {"uid": 2})
 	spiel.ui.schliesse_text()   # der Tipp beim Betreten
-	# nichts zu flicken: wie jedes andere Ding
+	# nichts zu flicken: er geht hin, ein Satz
 	z.beutel = [] as Array[Dictionary]
 	await tippe_amboss(spiel, f)
-	for i in 90: await process_frame
-	pruefe("nichts zu flicken: nichts geschieht", [spiel.held.kachel, spiel.reparatur_schirm, spiel.ui.textfeld.visible], [start, null, false])
+	for i in 300:
+		if spiel.ui.textfeld.visible: break
+		await process_frame
+	pruefe("nichts zu flicken: ein Satz, keine Liste", [spiel.held.kachel, spiel.reparatur_schirm, spiel.ui.textfeld.visible], [davor, null, true])
+	spiel.ui.schliesse_text()
+	spiel.betrete("village", start, "UP")
+	for i in 5: await process_frame
+	spiel.ui.schliesse_text()
 	# jede andere Herkunft, auch mit geuebtem Schmieden
 	z.beutel = [dolch, schwert] as Array[Dictionary]
 	var wanderer_ := BrsHeld.fuer_spiel("Ida", "Mensch", BrsHeld.WANDERER)
@@ -210,6 +223,12 @@ func im_spiel() -> void:
 		pruefe("%s: hingegangen, Liste offen" % runde, [spiel.held.kachel, spiel.reparatur_schirm != null], [davor, true])
 		if spiel.reparatur_schirm == null: break
 		pruefe("Schwert ueber dem Rang grau, Dolch frei, sonst keine Zeile", zeilen_frei(spiel.reparatur_schirm), [true, false])
+		if runde == "daneben":   # das graue Schwert: der Satz, nichts gebucht; danach die Liste wieder auf
+			spiel.reparatur_schirm.zu_schwer.emit()
+			for i in 3: await process_frame
+			pruefe("zu schwer: ein Satz, keine Liste", [spiel.reparatur_schirm, spiel.ui.textfeld.visible, Abnutzung.punkte(schwert)], [null, true, 40.0])
+			spiel.ui.schliesse_text()
+			spiel.oeffne_reparatur("", true)
 		spiel.reparatur_schirm.gewaehlt.emit(dolch)
 		pruefe("Oberflaeche weicht", [spiel.ui.visible, spiel.bratring != null], [false, true])
 		var schlaege := 0

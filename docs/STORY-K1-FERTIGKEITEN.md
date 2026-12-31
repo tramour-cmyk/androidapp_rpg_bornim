@@ -323,6 +323,11 @@ Bedingung: ein feindliches Tier (Wolf, Wildschwein, Riesenfledermaus) hat den He
 2. „Zu kalt geschlagen“, sagt Borin. „Mach's warm und noch mal.“ — EN: “Struck too cold,” says Borin. “Heat it and go again.”
 3. Daneben. Borin sagt nichts, aber er sieht hin. — EN: A miss. Borin says nothing, but he's watching.
 
+**Seit 31.12. (Chef, 20:57 und 👍 454514464)** steht der Amboss außen an der ausgebrannten Schmiede, ohne Borin. Dort gelten statt `amboss`, `knopf` und `zuschwer`:
+- Borin im Gasthaus, einmal, wenn der Schmiedelehrling Metall zu flicken hat: Hrmpf. Du hast das Handwerk gelernt? Mein Amboss steht noch draußen vor der Schmiede. Verbeul ihn mir nicht. / EN: Hrmph. You learned the trade? My anvil's still out in front of the smithy. Don't dent it.
+- Stück über dem Rang: Daran verdirbst du mehr, als du rettest. Noch. / EN: You'd ruin more than you'd save. For now.
+- nichts zu flicken: Der Amboss ist kalt. Du hast nichts, was ihn braucht. / EN: The anvil is cold. You have nothing that needs it.
+
 `[954a.4.borin.zuschwer]` (Stück über dem Rang) Hrmpf. Das ist nichts für deine Hände, noch nicht. Gib her. / EN: Hrmph. That's not for your hands, not yet. Give it here.
 
 `[954a.4.borin.leicht]` (weit unter dem Rang, ohne Ring) Ein paar Schläge, und es sitzt. / EN: A few blows, and it's done.

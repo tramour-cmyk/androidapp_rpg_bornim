@@ -1837,7 +1837,7 @@ func sprich(l: Leute) -> void:
 	rufe.erase(spricht_mit)
 	stufe_abgleichen()   # 538: auch nach dem Testmenue (Stufe) sprechen die Leute zur wahren Stufe
 	var abgabe := Auftraege.abgabe(zustand, String(l.daten["id"]))   # 399.1 Game.talk: Jobs.handIn vor dem Gespraech
-	spiele(abgabe if not abgabe.is_empty() else Geschichte.gespraech(String(l.daten["id"]), zustand))
+	spiele(abgabe if not abgabe.is_empty() else Geschichte.mit_amboss(spricht_mit, Geschichte.gespraech(spricht_mit, zustand), held_werte(), zustand))
 
 ## Befehl „probe_bestanden“: Decke, Erfahrung und Puffer (Auftraege.probe_bestanden), die neue Heldenstufe gilt sofort; zurueck
 ## kommt die Notiz (Ruf, „Bewährungsprobe bestanden“, Aufstieg der Fertigkeit)
@@ -3008,6 +3008,10 @@ func oeffne_reparatur(wer: String, selbst := false) -> void:
 		ebene.queue_free()
 		reparatur_schirm = null
 		flicke_am_amboss(g))
+	reparatur_schirm.zu_schwer.connect(func():
+		ebene.queue_free()
+		reparatur_schirm = null
+		ui.sage([{"text": Sprache.t(Flicken.ZU_SCHWER)}]))
 
 ## die Kachel des Ambosses auf dieser Karte (karten.json „@“); (-1, -1) ohne
 func amboss_ort() -> Vector2i:
@@ -3019,7 +3023,7 @@ func amboss_ort() -> Vector2i:
 ## liegt der Tipp [sp] auf dem Amboss, und kann der Held dort etwas flicken?
 func amboss_bei(sp: Vector2) -> bool:
 	var f := amboss_ort()
-	if f.x < 0 or not Flicken.kann(held_werte(), zustand) or not (nebel == null or nebel.zeigt(f)): return false
+	if f.x < 0 or not Flicken.lehrling(held_werte()) or not (nebel == null or nebel.zeigt(f)): return false
 	var fuss := held.get_parent().to_global(karte.kachel_pos(f)) as Vector3
 	var oben := fuss + Vector3.UP * float(karte.kacheln["@"]["hoch_cm"]) / 100.0
 	if kamera.is_position_behind(fuss) or kamera.is_position_behind(oben): return false
@@ -3168,7 +3172,9 @@ func _process(dt: float) -> void:
 		if (s - held.kachel).length_squared() == 1:
 			held.drehe_zu(atan2(float(s.x - held.kachel.x), float(s.y - held.kachel.y)))   # 2199: mit Schritten
 			if karte.tuer(s) or zeichen_lesbar(s) or rast_kachel(s) != "" or kiste(s) != {} or not Wandfackeln.bei(karte, s, held.kachel).is_empty(): ui.biete_an.callv(angebot(held.kachel))
-			elif s == amboss_ort(): oeffne_reparatur("", true)
+			elif s == amboss_ort() and Flicken.lehrling(held_werte()):
+				if Flicken.kann(held_werte(), zustand): oeffne_reparatur("", true)
+				else: ui.sage([{"text": Sprache.t(Flicken.NICHTS)}])
 			else: _stoesst(s)
 	if rast_ort == "" and laden == null: zustand.uhr(dt)   # 390: in Rast und Laden steht die Uhr; die Rast stellt sie selbst weiter
 	Wetter.uhr(zustand.minuten, wetter.rng)   # W3: Regen von selbst nach der Spieluhr

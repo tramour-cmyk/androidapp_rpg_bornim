@@ -8,6 +8,9 @@ extends RefCounted
 const GUT := [["Du schreckst das Eisen ab. Es zischt, und es hält.", "You quench the iron. It hisses, and it holds."]]
 const DANEBEN := [["Der Hammer prallt ab. Das Stück bleibt, wie es war.", "The hammer glances off. The piece stays as it was."]]
 const LEICHT := [["Ein paar Schläge, und es sitzt.", "A few blows, and it's done."]]
+# Chef 31.12., 👍 454514464
+const ZU_SCHWER := {"de": "Daran verdirbst du mehr, als du rettest. Noch.", "en": "You'd ruin more than you'd save. For now."}
+const NICHTS := {"de": "Der Amboss ist kalt. Du hast nichts, was ihn braucht.", "en": "The anvil is cold. You have nothing that needs it."}
 
 static func w() -> Dictionary: return BrsHeld.welt()["flicken"]
 
@@ -39,8 +42,9 @@ static func rang(g: Dictionary) -> int:
 static func stuecke(hw: BrsHeld, z: Zustand) -> Array:
 	return Reparatur.alle_stuecke(hw, z).filter(func(g: Dictionary) -> bool: return Abnutzung.nutzt_ab(g) and Abnutzung.stufe(g) > 0 and metall(g) and not Reparatur.magisch(g))
 
-## dem Schmiedelehrling mit etwas zu flicken; für alle anderen ist der Amboss nur ein Ding im Weg
-static func kann(hw: BrsHeld, z: Zustand) -> bool: return hw != null and hw.herkunft == String(w()["herkunft"]) and not stuecke(hw, z).is_empty()
+## der Schmiedelehrling; für alle anderen ist der Amboss nur ein Ding im Weg
+static func lehrling(hw: BrsHeld) -> bool: return hw != null and hw.herkunft == String(w()["herkunft"])
+static func kann(hw: BrsHeld, z: Zustand) -> bool: return lehrling(hw) and not stuecke(hw, z).is_empty()
 static func zu_schwer(hw: BrsHeld, g: Dictionary) -> bool: return rang(g) > BrsFertigkeit.rang(hw.fertigkeit("Schmieden"))
 ## unter seinem Rang: ohne Ring, uebt nichts
 static func leicht(hw: BrsHeld, g: Dictionary) -> bool: return rang(g) < BrsFertigkeit.rang(hw.fertigkeit("Schmieden"))

@@ -19,6 +19,8 @@ var offen: Control = null
 var _neu := false
 var _fertig := false
 
+signal zu_schwer   # K1-075: ein graues Stueck am Amboss angetippt
+
 func _init(hw_: BrsHeld, z_: Zustand, wer_ := "borin", selbst_ := false) -> void:
 	hw = hw_; z = z_; wer = wer_; selbst = selbst_
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -47,9 +49,11 @@ func baue() -> void:
 		schliesse()))
 	for g: Dictionary in a["stuecke"]:
 		if selbst:
-			zeilen.append(ReparaturSchirm.stueck_zeile(g, "", not Flicken.zu_schwer(hw, g), func():   # ueber seinem Rang: grau
+			zeilen.append(ReparaturSchirm.stueck_zeile(g, "", not Flicken.zu_schwer(hw, g), func():   # ueber seinem Rang: grau, der Tipp sagt warum
 				_fertig = true
-				gewaehlt.emit(g)))
+				gewaehlt.emit(g), func():
+					_fertig = true
+					zu_schwer.emit()))
 			continue
 		var p := Reparatur.preis(g, wer, z)
 		zeilen.append(ReparaturSchirm.stueck_zeile(g, "%d Gold" % p if de else "%d gold" % p, z.gold >= p, func():
@@ -91,7 +95,7 @@ func zeile(text: String, preis: String, frei: bool, farbe: Color, tat: Callable)
 ## Zeile eines Stuecks (Chef 07.12. ueber Sokrates 13:03), bei Borin und im Reparaturset: Bild wie in Tasche und Laden (stueck_rahmen mit
 ## Zustandsbalken) · Name in der Farbe der Seltenheit, darunter das Zustandswort in seiner Farbe,
 ## darunter der Wert, den es so noch hat (Beute.kennwert, Chef 28.12.) · Preis ([preis] leer: keiner) · „›“
-static func stueck_zeile(g: Dictionary, preis: String, frei: bool, tat: Callable) -> Control:
+static func stueck_zeile(g: Dictionary, preis: String, frei: bool, tat: Callable, sonst := Callable()) -> Control:
 	var de := Sprache.aktiv() == "de"
 	var grau := Color(Stil.DIM, 0.75)
 	var h := HBoxContainer.new()
@@ -127,7 +131,9 @@ static func stueck_zeile(g: Dictionary, preis: String, frei: bool, tat: Callable
 		pl.autowrap_mode = TextServer.AUTOWRAP_OFF
 		h.add_child(pl)
 	h.add_child(Spielstaende.pfeil(Stil.GOLD if frei else grau, false))
-	var p := Spielstaende.tippbar(h, func(): if frei: tat.call(), frei)
+	var p := Spielstaende.tippbar(h, func():
+		if frei: tat.call()
+		elif sonst.is_valid(): sonst.call(), frei or sonst.is_valid())
 	p.set_meta("frei", frei)   # fuer den Test
 	return p
 
