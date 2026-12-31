@@ -37,3 +37,5 @@ Ein Weg: über Build 335 installieren und mit 336.1 anfangen, denn der neue Held
 - 336.11: ort=village:11:7:DOWN uhr=23:00
 
 ## Ergebnis
+
+Chef 31.12., 12:04, im Chat: 336.1 bis 336.8, 336.10 und 336.11 passen; 336.7 „ruckelt beim ersten Werfen“; 336.9 nicht: „schwer war es nicht, geht auch easy automatisch“. Funde und Stand: `docs/PROJEKTPLAN.md`, „Testbuild 336 abgeschlossen“.
