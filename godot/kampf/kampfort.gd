@@ -2958,7 +2958,7 @@ func _play_say(e: Dictionary) -> void:
 			var w: Array = wege_offen.get(id, []) + e.wege[id]
 			wege_offen.erase(id)
 			if figures.has(id) and not figures[id].down and w.any(func(x: Dictionary) -> bool: return String(x.h) in Figur.EBENE_SPIELT):
-				figures[id].ebene_spielen(w, null)
+				_weg_spielen(id, w, e)
 				warte_ms = maxi(warte_ms, figures[id].busy_ms)
 		await get_tree().create_timer(warte_ms / 1000.0).timeout
 		return
@@ -3006,7 +3006,7 @@ func _play_say(e: Dictionary) -> void:
 		for id: Variant in e.intents:
 			if figures.has(id) and String((e.intents[id][0] as Dictionary).get("id", "")) == "heavy":
 				figures[id].ausholen(true)
-		figures[actor].ebene_spielen(wege_offen[actor], null)
+		_weg_spielen(actor, wege_offen[actor], e)
 		wege_offen.erase(actor)
 		await get_tree().create_timer(figures[actor].busy_ms / 1000.0).timeout
 		# 2.3 (punkte_2147 KOBOLDS: der Held stand 0,10 m vor seinem Punkt): die Uhr läuft ein Bild vor dem Weg; der Schlag brach den
@@ -3047,7 +3047,7 @@ func _play_say(e: Dictionary) -> void:
 				# dreht, wenn der am Zug wieder steht
 				figures[id].drehen_nach(w, figures[actor])
 			elif w.any(func(x: Dictionary) -> bool: return String(x.h) in Figur.EBENE_SPIELT):
-				figures[id].ebene_spielen(w, null)
+				_weg_spielen(id, w, e)
 			wege_offen.erase(id)
 			if id == actor or e.cue == "EBENE_WEG":     # die Meldung des Wegs ohne Angriff (ohne Handelnden) wartet, bis er gegangen ist
 				busy_ms = maxi(busy_ms, figures[id].busy_ms)
@@ -3593,6 +3593,40 @@ func _blut_bei_kontakt(actor: Variant, target: Variant, lands_ms: int, blut: Cal
 			return
 	if sonst.is_valid():
 		sonst.call()
+
+
+## K1-093 (Chef 31.12., 11:14 „Wenn er sich auf mich zubewegt, dann kann er den letzten Satz springen“): spielt den Weg [w] von [id]; hat
+## er „Anspringen“ angesagt und folgt auf den Weg gleich sein Schlag, endet der Weg im Bild um den letzten Satz früher (figur.gd satz_ziel)
+func _weg_spielen(id: String, w: Array, e: Dictionary) -> void:
+	var fig: Variant = figures[id]
+	var z := _springt_auf(id, e) if fig.fighter.monster != null and Mars.wolfig(fig.fighter.monster) and (fig.pouncing or fig.sprung_bereit) else ""
+	fig.satz_ziel = figures.get(z)
+	fig.ebene_spielen(w, null)
+	fig.satz_ziel = null
+
+
+## wen [id] mit der Meldung [e] oder der nächsten, die ihn angeht, angreift; leer, wenn vorher etwas anderes geschieht (Gegenschlag)
+func _springt_auf(id: String, e: Dictionary) -> String:
+	if str(e.get("cue")) == "KERBE_GEGENSCHLAG":
+		return ""
+	if e.get("actor") == id and e.get("target") != null and (e.get("roll") != null or str(e.get("cue")) == "FOE_STRIKES"):
+		return String(e.target)
+	var z := ""
+	beats_lock.lock()
+	for b: Dictionary in beats:
+		if b.has("ring"):
+			z = String(b.ring)
+			break
+		if not b.has("say"):
+			continue
+		var s: Dictionary = b.say
+		if s.get("actor") == id and s.get("target") != null and (s.get("roll") != null or str(s.get("cue")) == "FOE_STRIKES"):
+			z = String(s.target)
+			break
+		if s.get("target") == id or s.get("roll") != null or str(s.get("cue")) == "KERBE_GEGENSCHLAG":
+			break
+	beats_lock.unlock()
+	return z
 
 
 func _kommt(cue: String, target: String, actor_id := "") -> bool:

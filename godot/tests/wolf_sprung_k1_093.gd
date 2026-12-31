@@ -2,7 +2,7 @@
 #
 # Teil A (laeuft immer, auch in logik.txt ohne Kaufmodelle):
 #   1. Prueft res://daten/wolf_sprung.json (Vollstaendigkeit & gueltige Werte).
-#   2. Prueft Sprung-Kurven (flug, zurueck, hoehe, neigung) an Start, Scheitel und Landung.
+#   2. Prueft Sprung-Kurven (flug, hoehe, neigung) an Start, Scheitel und Landung.
 #   3. Prueft Sprung.bauen() am Eigenbau-Wolf (res://tiere/wolf.glb) -> Animation „Sprungbiss“ mit biss_t == duck_s + flug_s.
 #   4. Gegenprobe: Nicht-Wolf (Ratte/Goblin) nutzt bei POUNCE/Angriff niemals Sprungbiss.
 #
@@ -11,6 +11,8 @@
 #      Wolf hockt bei Ansage („Hocke“), fliegt in „Sprungbiss“ sichtbar ab (Scheitel >= 0,20 m, Vorwaertsweg >= 0,45 m,
 #      Rumpfneigung im Flug), Bodenschatten bleibt am Boden, Zähne erreichen das Ziel bei Treffer, danach sauber am Boden/Heim.
 #   2. Echter Kampf „GRIMM“ (Grimmzahn dire_wolf): springt bei „Anspringen“ ebenfalls in „Sprungbiss“ (Scheitel >= 0,30 m).
+#   3. Chef 31.12., 11:12/11:14: vor und im Sprung geht es nie zurueck (Ducken und Flug, hoechstens 2 cm); steht der Wolf schon am
+#      Ziel, beisst er am Boden. Der Sprung ist der letzte Satz des Anlaufs.
 #
 # Aufruf: godot --headless --path godot --fixed-fps 30 -s res://tests/wolf_sprung_k1_093.gd -> "WOLF_SPRUNG_K1_093 0 Fehler"
 extends SceneTree
@@ -38,7 +40,7 @@ func _pruefe_teil_a() -> void:
 	pruefe(FileAccess.file_exists(Sprung.DATEN_PFAD), "wolf_sprung.json fehlt")
 	var d: Dictionary = Sprung.daten()
 	pruefe(not d.is_empty(), "wolf_sprung.json nicht ladbar")
-	for k: String in ["duck_s", "flug_s", "satz_soll_m", "rueck_max_m", "bezug_weite_m", "hoch_m", "k_min", "k_max", "neigung", "ab_vor_s", "ab_nach_s", "biss_vor_s", "biss_da_s", "rand_an_s", "rand_aus_s"]:
+	for k: String in ["duck_s", "flug_s", "satz_m", "anlauf_min_m", "winkel_max_grad", "krumm_max_m", "bezug_weite_m", "hoch_m", "k_min", "k_max", "neigung", "ab_vor_s", "ab_nach_s", "biss_vor_s", "biss_da_s", "rand_an_s", "rand_aus_s"]:
 		pruefe(d.has(k), "wolf_sprung.json Schluessel '%s' fehlt" % k)
 	var duck := Sprung.duck_s()
 	var flug := Sprung.flug_s()
@@ -69,8 +71,8 @@ func _pruefe_teil_a() -> void:
 	pruefe(Mars.wolfig({"id": "wolf"}) and Mars.wolfig({"id": "dire_wolf"}), "wolf & dire_wolf muessen wolfig sein")
 
 
-func _pruefe_kampf(foe: String, min_hoehe: float, max_frames: int) -> void:
-	seed(760)
+func _pruefe_kampf(foe: String, min_hoehe: float, max_frames: int, saat: int) -> void:
+	seed(saat)
 	var p := Probe.new()
 	p.hero_cls = "FIGHTER"
 	p.merc_cls = "CLERIC"
@@ -78,7 +80,7 @@ func _pruefe_kampf(foe: String, min_hoehe: float, max_frames: int) -> void:
 	root.add_child(p)
 	await process_frame
 	Mars.test_gegnerzug = "pounce"
-	p._start(760)
+	p._start(saat)
 	for i in 6:
 		await process_frame
 	var kf: Variant = p.fight
@@ -97,6 +99,7 @@ func _pruefe_kampf(foe: String, min_hoehe: float, max_frames: int) -> void:
 	var schatten_ab := 0.0
 	var biss_nah_min := INF
 	var biss_treffer := 0
+	var boden_biss := 0     # Bilder, in denen ein angesagtes Anspringen am Boden gebissen wird (er stand schon am Ziel)
 	var n := 0
 	var letzte_sh: Variant = null
 	var treffer_liefen := {}
@@ -131,6 +134,9 @@ func _pruefe_kampf(foe: String, min_hoehe: float, max_frames: int) -> void:
 						"flug_ende": Vector2.INF,
 						"home": f.home,
 						"schatten_err": 0.0,
+						"rueck": 0.0,
+						"vorn": -INF,
+						"dir": Vector2(f._stoss_ziel.x - f.position.x, f._stoss_ziel.z - f.position.z).normalized(),
 					}
 				var st: Dictionary = aktiv[fid]
 				var dy: float = f.position.y - f.home.y
@@ -138,6 +144,10 @@ func _pruefe_kampf(foe: String, min_hoehe: float, max_frames: int) -> void:
 				if f.model != null:
 					st["max_pitch"] = maxf(float(st["max_pitch"]), absf(f.model.rotation.x))
 				var p2 := Vector2(f.position.x, f.position.z)
+				if f.sprung_fliegt:
+					var vorn := p2.dot(st["dir"])
+					st["vorn"] = maxf(float(st["vorn"]), vorn)
+					st["rueck"] = maxf(float(st["rueck"]), float(st["vorn"]) - vorn)
 				if dy > 0.03:
 					if st["flug_start"] == Vector2.INF:
 						st["flug_start"] = p2
@@ -151,14 +161,18 @@ func _pruefe_kampf(foe: String, min_hoehe: float, max_frames: int) -> void:
 					var tg_id: Variant = treffer_liefen[fid][1]
 					if tg_id != null and kf.figures.has(tg_id):
 						biss_nah_min = minf(biss_nah_min, f.schnauze_luecke(kf.figures[tg_id]))
-			elif aktiv.has(fid):
+			else:
+				if anim_n.begins_with("Biss") and f.pouncing:
+					boden_biss += 1
+					pruefe(absf(f.position.y - f.home.y) < 0.02, "%s %s: Biss aus der Naehe hebt ab" % [foe, fid])
+			if anim_n != "Sprungbiss" and aktiv.has(fid):
 				var st: Dictionary = aktiv[fid]
 				aktiv.erase(fid)
 				if not f.down:
 					pruefe(absf(f.position.y - f.home.y) < 0.02, "%s %s: nach Sprungbiss nicht am Boden (dy=%.3f)" % [foe, fid, f.position.y - f.home.y])
 					pruefe(f.model == null or absf(f.model.rotation.x) < 0.02, "%s %s: nach Sprungbiss nicht waagerecht (rx=%.3f)" % [foe, fid, f.model.rotation.x if f.model else 0.0])
 				var flug_weit := (st["flug_ende"] as Vector2).distance_to(st["flug_start"]) if st["flug_start"] != Vector2.INF else 0.0
-				spruenge.append([fid, float(st["max_dy"]), flug_weit, float(st["max_pitch"])])
+				spruenge.append([fid, float(st["max_dy"]), flug_weit, float(st["max_pitch"]), float(st["rueck"])])
 				if treffer_liefen.has(fid):
 					biss_treffer += 1
 					treffer_liefen.erase(fid)
@@ -167,7 +181,7 @@ func _pruefe_kampf(foe: String, min_hoehe: float, max_frames: int) -> void:
 				kf.go_on()
 			else:
 				kf.order(["wait"])
-		if spruenge.size() >= 2 and aktiv.is_empty():
+		if spruenge.size() >= 1 and aktiv.is_empty() and (boden_biss > 0 or foe != "WOLVES"):
 			break
 	# Nachlauf: warten bis heimgekehrt
 	for i in 90:
@@ -180,12 +194,14 @@ func _pruefe_kampf(foe: String, min_hoehe: float, max_frames: int) -> void:
 		pruefe(float(sp[1]) >= min_hoehe, "%s %s: Sprunghoehe zu flach (%.2f m < %.2f m)" % [foe, sp[0], float(sp[1]), min_hoehe])
 		pruefe(float(sp[2]) >= 0.45, "%s %s: Flugweite zu kurz (%.2f m < 0.45 m)" % [foe, sp[0], float(sp[2])])
 		pruefe(float(sp[3]) >= 0.08, "%s %s: Rumpfneigung im Flug fehlt (%.3f rad)" % [foe, sp[0], float(sp[3])])
+		pruefe(float(sp[4]) <= 0.02, "%s %s: rutscht vor dem Sprung zurueck (%.2f m)" % [foe, sp[0], float(sp[4])])
 	pruefe(schatten_ab < 0.03, "%s: Bodenschatten hob beim Sprung ab (abw=%.3f m)" % [foe, schatten_ab])
 	if biss_treffer > 0:
 		pruefe(biss_nah_min <= 0.08, "%s: Schnauze bei Treffer zu weit weg (min=%.3f m)" % [foe, biss_nah_min])
 	for f: Variant in kf.figures.values():
 		if f.fighter.monster != null and not f.down and Mars.wolfig(f.fighter.monster) and not f.unterwegs():
 			pruefe(Vector2(f.position.x - f.home.x, f.position.z - f.home.z).length() < 0.15, "%s %s: nach Sprung nicht wieder daheim" % [foe, f.fighter.id])
+	pruefe(boden_biss > 0 or foe != "WOLVES", "%s: wer schon am Ziel steht, muss am Boden beissen" % foe)
 	print("INFO %s: %d Sprungbisse %s, schatten_ab=%.3f, biss_min=%.3f" % [foe, spruenge.size(), spruenge, schatten_ab, biss_nah_min])
 	kf.queue_free()
 	p.queue_free()
@@ -196,8 +212,8 @@ func _lauf() -> void:
 	_pruefe_teil_a()
 	var hat_modelle := FileAccess.file_exists("res://kampf/daten/kaufwolf-info.json") and FileAccess.file_exists("res://kampf/daten/dire_wolf-info.json") and FileAccess.file_exists("res://daten/held_WALD_M.bin")
 	if hat_modelle:
-		await _pruefe_kampf("WOLVES", 0.20, 30 * 90)
-		await _pruefe_kampf("GRIMM", 0.30, 30 * 90)
+		await _pruefe_kampf("WOLVES", 0.20, 30 * 90, 2)
+		await _pruefe_kampf("GRIMM", 0.30, 30 * 90, 5)
 	elif OS.get_environment("KERNTEST") == "1":
 		print("WOLF_SPRUNG_K1_093 Teil B uebersprungen (KERNTEST=1, ohne Kaufmodelle)")
 	else:

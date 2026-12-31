@@ -1,9 +1,11 @@
 {
-	"_": "K1-093: Parameter fuer das Anspringen von Wolf und Grimmzahn (kampf/sprung.gd, kampf/figur.gd). duck_s: Ducken vor dem Absprung; flug_s: Flugdauer bis zum Aufkommen und Zuschnappen; satz_soll_m / rueck_max_m: Zielweite des Sprungs bzw. maximales Zurueckholen im Ducken (mal Modellskala); bezug_weite_m / hoch_m / k_min / k_max: Parabel-Scheitelhoehe (mal Modellskala); neigung: Anteil der Bahnneigung am Rumpf; ab_vor_s / ab_nach_s: Uebergang Hocke->Streckung; biss_vor_s / biss_da_s: Uebergang Streckung->Biss vor Landung; rand_an_s / rand_aus_s: Ausblenden der Bahnneigung an Start und Landung; ruck_such_schritte: Suchschritte fuer den freien Absprungplatz; blende_s: Ueberblendung in Sprungbiss.",
+	"_": "K1-093: Parameter fuer das Anspringen von Wolf und Grimmzahn (kampf/sprung.gd, kampf/figur.gd). duck_s: Ducken vor dem Absprung; flug_s: Flugdauer bis zum Aufkommen und Zuschnappen; satz_m: so viel vom Ende des Wegs springt er, mal Wurzel der Modellskala; anlauf_min_m: so viel Weg muss er davor noch laufen, sonst beisst er; winkel_max_grad / krumm_max_m: so weit darf das Ende des Wegs neben dem Ziel liegen und vom Geraden abweichen; bezug_weite_m / hoch_m / k_min / k_max: Parabel-Scheitelhoehe (mal Modellskala); neigung: Anteil der Bahnneigung am Rumpf; ab_vor_s / ab_nach_s: Uebergang Hocke->Streckung; biss_vor_s / biss_da_s: Uebergang Streckung->Biss vor Landung; rand_an_s / rand_aus_s: Ausblenden der Bahnneigung an Start und Landung; blende_s: Ueberblendung in Sprungbiss.",
 	"duck_s": 0.28,
 	"flug_s": 0.52,
-	"satz_soll_m": 1.15,
-	"rueck_max_m": 0.65,
+	"satz_m": 1.15,
+	"anlauf_min_m": 0.5,
+	"winkel_max_grad": 65.0,
+	"krumm_max_m": 0.45,
 	"bezug_weite_m": 1.2,
 	"hoch_m": 0.48,
 	"k_min": 0.25,
@@ -15,7 +17,6 @@
 	"biss_da_s": 0.02,
 	"rand_an_s": 0.16,
 	"rand_aus_s": 0.62,
-	"ruck_such_schritte": 8,
 	"blende_s": 0.08,
 	"fps": 30.0
 }

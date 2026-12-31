@@ -90,7 +90,7 @@ static func bauen(lib: AnimationLibrary, sk: Skeleton3D, biss_t: float, tempo_bi
 	if lib.has_animation("Sprungbiss"):
 		lib.remove_animation("Sprungbiss")
 	lib.add_animation("Sprungbiss", an)
-	var satz_m := float(d["satz_soll_m"])
+	var satz_m := float(d["satz_m"])
 	var w := []
 	for i in int(round(laenge * fps)) + 1:
 		var s := clampf((i / fps - t_ab) / t_flug, 0.0, 1.0)
@@ -101,11 +101,6 @@ static func bauen(lib: AnimationLibrary, sk: Skeleton3D, biss_t: float, tempo_bi
 static func flug(t: float) -> float:
 	var d := daten()
 	return clampf((t - float(d["duck_s"])) / maxf(float(d["flug_s"]), 0.01), 0.0, 1.0)
-
-
-static func zurueck(t: float) -> float:
-	var d := daten()
-	return smoothstep(0.0, maxf(float(d["duck_s"]) * 0.85, 0.01), t)
 
 
 static func hoehe(t: float, weite: float, skala := 1.0) -> float:

@@ -211,6 +211,8 @@ func setup(f, k) -> void:
 	var sk_fg: Skeleton3D = _find(model, "Skeleton3D") as Skeleton3D
 	if sk_fg != null and sk_fg.has_node("Faustgriff"):     # 2024: nach Kopfdreh/Atem ans Ende schieben, sonst zerrt atem_tier.gd (set_bone_global_pose) Waffe aus der Faust
 		sk_fg.move_child(sk_fg.get_node("Faustgriff"), -1)
+	if sk_fg != null and sk_fg.has_node("FackelFaust"):
+		sk_fg.move_child(sk_fg.get_node("FackelFaust"), -1)
 	# 2179 (Arne 18:09, abstand_567 ohne Kaufmodelle nach dem Mischen 39–40 dp statt 40): aufgestellt wird wie bisher, die Partei zur
 	# Achse des Kampforts (ihr Umriss bestimmt die Plätze der Gegner); zum Feind dreht sie danach mit der Drehbewegung (_partei_blick)
 	_face(kampfort.facing(false) if fighter.monster == null and kampfort else Vector3.ZERO, true)
@@ -960,7 +962,17 @@ func _schild_fest(sk: Skeleton3D, off: String) -> void:
 ## im Kampf in der linken Faust; bei zweihändiger Waffe und beim Bogen (linke Hand) ist sie weg, nach dem Wechsel wieder da. Licht
 ## nur im Dunkeln (Nacht, Höhle) wie in der Welt (held.gd fackel_kraft 2,2), am Abend halb, am Tag leuchtet nur die Flamme
 var fackel: Fackel = null
+var fackel_faust: SchildFaust = null
 const FACKEL_KRAFT := 2.2
+const FACKEL_HAND_DATEI := "res://daten/fackel_hand.json"
+static var _fackel_hand_d: Dictionary = {}
+
+static func _fackel_hand_daten() -> Dictionary:
+	if _fackel_hand_d.is_empty() and FileAccess.file_exists(FACKEL_HAND_DATEI):
+		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(FACKEL_HAND_DATEI))
+		if j is Dictionary:
+			_fackel_hand_d = j
+	return _fackel_hand_d
 
 func fackel_frei() -> bool:
 	if fighter.hero == null or not bool(fighter.hero.get("fackel", false)):
@@ -972,6 +984,13 @@ func fackel_frei() -> bool:
 
 
 func _fackel_kauf(sk: Skeleton3D) -> void:
+	if fackel_faust != null and is_instance_valid(fackel_faust):
+		if sk.skeleton_updated.is_connected(fackel_faust._richte_fackel):
+			sk.skeleton_updated.disconnect(fackel_faust._richte_fackel)
+		if fackel_faust.get_parent() == sk:
+			sk.remove_child(fackel_faust)
+		fackel_faust.queue_free()
+	fackel_faust = null
 	if fackel != null and is_instance_valid(fackel):
 		fackel.get_parent().queue_free()     # BoneAttachment3D samt Fackel (Fackel.an)
 	fackel = null
@@ -987,6 +1006,14 @@ func _fackel_kauf(sk: Skeleton3D) -> void:
 	var abend: bool = kampfort != null and kampfort.tageszeit == "abend"
 	fackel.kraft = FACKEL_KRAFT if dunkel else (FACKEL_KRAFT * 0.5 if abend else 0.0)
 	fackel.licht.visible = fackel.kraft > 0.0
+	var fh_cfg := _fackel_hand_daten()
+	if not fh_cfg.is_empty() and not Tragen.faust_daten(String(fh_cfg.get("faust", ""))).is_empty() and sk.find_bone("hand_l") >= 0 and sk.find_bone("lowerarm_l") >= 0 and sk.find_bone("middle_01_l") >= 0:
+		fackel_faust = SchildFaust.new()
+		fackel_faust.name = "FackelFaust"
+		fackel_faust.fackel = fackel
+		fackel_faust.fackel_cfg = fh_cfg
+		sk.add_child(fackel_faust)
+		sk.skeleton_updated.connect(fackel_faust._richte_fackel)
 
 
 ## Lauf 479 (Signatur 457): der Stiel aus fackel.gd ist in der Welt beleuchtetes StandardMaterial3D; im Kampfort Toon wie die Waffen
@@ -4494,66 +4521,62 @@ func _sprung_bauen() -> void:
 	sprung_gebaut = true
 
 
-func _sprung_absprung(von: Vector3, ziel_ort: Vector3, gy: float, other: Variant) -> Vector3:
+## Chef 31.12., 11:14 („wenn er so nah ist, dann beißt er. Wenn er sich auf mich zubewegt, dann kann er den letzten Satz springen“): die
+## Ansage „Anspringen!“ bringt den Weg mit, der Schlag kommt mit der nächsten Meldung (kampfort.gd). [satz_ziel]: ihn springt er nach
+## diesem Weg an; dann endet der Weg im Bild um den letzten Satz früher ([satz_ab]), [satz_an] ist sein Punkt der Ebene. Ohne Weg beißt er
+var satz_ziel: Node3D = null
+var satz_ab := Vector3.INF
+var satz_an := Vector3.INF
+var satz_yaw := 0.0     # Blick beim Absprung
+
+
+## kürzt den Weg [pts] ab [von] um den letzten Satz und merkt Absprung und Punkt der Ebene; ist der Weg zu kurz, krumm oder führt er
+## nicht aufs Ziel zu, bleibt er ganz
+func _satz_vorbereiten(von: Vector3, pts: Array) -> void:
 	var d: Dictionary = Sprung.daten()
-	if d.is_empty():
-		return von
-	var sk := _scale()
-	var vor_len := Vector2(ziel_ort.x - von.x, ziel_ort.z - von.z).length()
-	var satz_soll := float(d["satz_soll_m"]) * sk
-	var rueck_max := float(d["rueck_max_m"]) * sk
-	var rueck_soll := clampf(satz_soll - vor_len, 0.0, rueck_max)
-	if rueck_soll <= 0.02:
-		return von
-	var dir_g := Vector3(sin(gy), 0.0, cos(gy))
-	var schritte := maxi(1, int(d.get("ruck_such_schritte", 8)))
-	var eb: Variant = kampfort.mars._ebene() if _ebene_bild() and kampfort.has_method("_arena") else null
-	for i in range(schritte, 0, -1):
-		var q := von - dir_g * (rueck_soll * float(i) / float(schritte))
-		if not _strecke_frei(von, q, other) or _platz_luft(q, dir_g, other) < PLATZ_LUFT:
-			continue
-		if eb != null:
-			eb._faden_schutz.lock()
-			var ef: Variant = eb.finde(String(fighter.id))
-			var ok_eb := true
-			if ef != null:
-				var p_eb: Vector2 = kampfort._arena(q)
-				var z_eb: Vector2 = kampfort._arena(ziel_ort)
-				var b_eb: float = (z_eb - p_eb).angle() if p_eb.distance_to(z_eb) > 0.01 else ef.blick
-				ok_eb = eb.stellung_frei(ef, p_eb, b_eb)
-			eb._faden_schutz.unlock()
-			if not ok_eb:
-				continue
-		return q
-	return von
+	if d.is_empty() or satz_ziel == null or not is_instance_valid(satz_ziel) or pts.is_empty():
+		return
+	var ende: Vector3 = pts[pts.size() - 1]
+	var alle: Array = [von] + pts
+	var rest := float(d["satz_m"]) * sqrt(_scale())
+	var k := alle.size() - 1
+	while k > 0:
+		var l: float = (alle[k] as Vector3).distance_to(alle[k - 1])
+		if l >= rest:
+			break
+		rest -= l
+		k -= 1
+	if k == 0:
+		return
+	var ab: Vector3 = (alle[k] as Vector3).move_toward(alle[k - 1], rest)
+	if k == 1 and ab.distance_to(von) < float(d["anlauf_min_m"]):
+		return
+	var linie := Vector2(ende.x - ab.x, ende.z - ab.z)
+	var zu := Vector2(satz_ziel.position.x - ab.x, satz_ziel.position.z - ab.z)
+	if linie.length() < 0.05 or absf(linie.angle_to(zu)) > deg_to_rad(float(d["winkel_max_grad"])):
+		return
+	for q: Vector3 in alle.slice(k, alle.size() - 1):
+		if absf(linie.normalized().cross(Vector2(q.x - ab.x, q.z - ab.z))) > float(d["krumm_max_m"]):
+			return
+	pts.resize(k - 1)
+	pts.append(ab)
+	satz_ab = ab
+	satz_an = ende
 
 
-func _sprung_flug(t: float, von: Vector3, absprung: Vector3, ziel_ort: Vector3, weite: float) -> void:
+func _sprung_flug(t: float, absprung: Vector3, ziel_ort: Vector3, weite: float, gy: float) -> void:
 	sprung_fliegt = true
-	_sprung_grund_y = von.y
-	var d: Dictionary = Sprung.daten()
-	var t_ab := float(d["duck_s"])
-	var t_land := t_ab + float(d["flug_s"])
-	if t < t_ab:
-		var p := von.lerp(absprung, Sprung.zurueck(t))
-		p.y = von.y
-		position = p
-		if model != null:
-			model.rotation.x = 0.0
-	elif t <= t_land:
-		var s := Sprung.flug(t)
-		var p := absprung.lerp(ziel_ort, s)
-		p.y = von.y + Sprung.hoehe(t, weite, _scale())
-		position = p
-		if model != null:
-			model.rotation.x = Sprung.neigung(t, weite, _scale())
-	else:
-		position = Vector3(ziel_ort.x, von.y, ziel_ort.z)
-		if model != null:
-			model.rotation.x = 0.0
+	_sprung_grund_y = ziel_ort.y
+	var s := Sprung.flug(t)
+	var fliegt := s > 0.0 and s < 1.0
+	position = absprung.lerp(ziel_ort, s)
+	position.y = ziel_ort.y + (Sprung.hoehe(t, weite, _scale()) if fliegt else 0.0)
+	rotation.y = lerp_angle(satz_yaw, gy, smoothstep(0.0, 1.0, s))
+	if model != null:
+		model.rotation.x = Sprung.neigung(t, weite, _scale()) if fliegt else 0.0
 	var sh := get_node_or_null("Bodenschatten") as MeshInstance3D
 	if sh != null:
-		sh.position.y = 0.02 - (position.y - von.y)
+		sh.position.y = 0.02 - (position.y - ziel_ort.y)
 
 
 func _sprung_ende() -> void:
@@ -4702,7 +4725,7 @@ func strike(other, e: Dictionary) -> int:
 		# Vorstoß B (Chef 10.12., 06:09): Punkt, Blick und Vorstoß stehen als „schlag“ in der Meldung (ebene.gd schlag); vorher las das
 		# Bild beides an sich selbst ab
 		var sg: Dictionary = e.get("schlag", {})
-		var hier: Vector2 = kampfort._arena(position)
+		var hier: Vector2 = kampfort._arena(satz_an if satz_an != Vector3.INF else position)     # K1-093: im Bild wartet er am Absprung
 		var b: float = (kampfort._arena(other.position) - hier).angle()
 		# wie beim Schritt „drehen“ (ebene_spielen: „gehört an einen anderen Ort (neu gestellt): nicht spielen“): steht die Figur im Bild
 		# weiter als EBENE_FREMD_M neben dem Punkt der Meldung, wurde sie nach der Meldung von Hand neu gestellt (Test, snap_to; dreh_2065:
@@ -4931,6 +4954,23 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 	var yaw := rotation.y
 	var i := 0
 	var fremd := false
+	var absprung := Vector3.INF     # K1-093: hier hebt der Wolf zum letzten Satz ab, sonst beißt er
+	var rest_an := Vector3.INF     # K1-093: angesagt, aber der Schlag ist kein Sprung mehr: er geht den letzten Satz zu Fuß
+	if satz_ab != Vector3.INF:
+		var tut := schritte.filter(func(x: Dictionary) -> bool: return String(x.h) != "drehen")
+		if not tut.is_empty():     # kommt nur Drehen, wartet er am Absprung weiter
+			if String(tut[0]["h"]) == "angriff":
+				if leap:
+					absprung = von
+				else:
+					rest_an = satz_an
+				von = satz_an
+			satz_ab = Vector3.INF
+			satz_an = Vector3.INF
+	if rest_an != Vector3.INF:
+		var rw: Array = _ebene_weg(position, yaw, [rest_an], false, yaw)
+		t += float(rw[0])
+		yaw = float(rw[1])
 	gang = "anlauf"
 	bahn = [kampfort.ebene_welt(schritte[schritte.size() - 1]["p"])]
 	while i < schritte.size():
@@ -4955,6 +4995,8 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 				i += 1
 			# 2188.4 Sichtung: im Gehen schaut das Bild in Gehrichtung (F2 kein Querlauf); die Ebene prüft jeden Schritt auch mit dieser
 			# Richtung (ebene.gd schritt), darum steht der Körper an keinem Zwischenpunkt in einem anderen (wolf_mess_438)
+			if satz_ziel != null and not rueck and schritte.slice(i).all(func(x: Dictionary) -> bool: return String(x.h) == "drehen"):
+				_satz_vorbereiten(von, pts)
 			var r: Array = _ebene_weg(von, yaw, pts, rueck, yb, yws if EBENE_BLICK_IM_GEHEN else [], h == "zurueck", h == "rennen")
 			t += float(r[0])
 			yaw = float(r[1])
@@ -5009,10 +5051,18 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 			# (<art>-info.json hieb/pranke [2], wie _hieb); die Form der Ebene legt die Spitze so geradeaus vor ihn (mass_2188)
 			_gegner_hieb_waehlen(schritte[i].get("vor", {}) if fighter.monster != null else {})
 			var yh := yb + _hieb_dreh()
-			t += _ebene_wende(yaw, yh, true)
+			if absprung != Vector3.INF:     # K1-093: er springt in Flugrichtung ab und dreht sich in der Luft zum Ziel (_sprung_flug)
+				var land := von - absprung + Vector3(sin(yb), 0.0, cos(yb)) * float((schritte[i].get("vor", {}).get("Biss", [0.0]) as Array)[0])
+				satz_yaw = atan2(land.x, land.z)
+				t += _ebene_wende(yaw, satz_yaw, true)
+			else:
+				t += _ebene_wende(yaw, yh, true)
 			yaw = yh
 			t_anlauf = t
-			var r: Array = _ebene_angriff(other, leap, von, daneben, schritte[i].get("vor", {}), yb)
+			if leap and fighter.monster != null and Mars.wolfig(fighter.monster):
+				letzter_sprung = absprung != Vector3.INF
+			var r: Array = _ebene_angriff(other, leap and letzter_sprung, von, daneben, schritte[i].get("vor", {}), yb, absprung)
+			absprung = Vector3.INF
 			# 438a: ab dann rückt der Angreifer in seinen Vorstoß; bis er ihn zum Anteil wehr_steht_anteil (sturz.json) gegangen ist,
 			# steht die Abwehr des Ziels
 			vorstoss_ab_ms = int((t + _vor_hin_s * float(sturz_regel.get("wehr_steht_anteil", 0.0))) * 1000.0)
@@ -5283,7 +5333,7 @@ func _gegner_hieb_waehlen(vor_ebene: Dictionary) -> void:
 	gegner_hieb = "Hieb" if da.is_empty() or (ausgeholt() and "Hieb" in da) else String(da[randi() % da.size()])
 
 
-func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := false, vor_ebene := {}, gier := NAN) -> Array:
+func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := false, vor_ebene := {}, gier := NAN, absprung := Vector3.INF) -> Array:
 	var nm := "Hieb"
 	var auf := -1.0
 	var winkel := 0.0     # Einhand-Hiebe: so weit dreht er sich in den Schlag, damit die Klinge geradeaus landet (form_je_art „winkel“)
@@ -5427,7 +5477,7 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	_stoss_ziel = von + vor if von != Vector3.INF and vor.length() > 0.02 else Vector3.INF
 	var nm_a := nm
 	# K1-093: Wolf-Anspringen als echter Sprung auf den exakten Ebene-Zielpunkt (von + vor) mit Ducken, Parabelbogen und Rueckweg
-	var ist_sprung := nm == "Sprungbiss" and von != Vector3.INF
+	var ist_sprung := nm == "Sprungbiss" and von != Vector3.INF and absprung != Vector3.INF
 	# Tiere gehen den Vorstoß mit Schritten hin und zurück (wolf_mess_438: der Rumpf gleitet nicht im Biss)
 	var schritte := not ist_sprung and fighter.monster != null and not _zweibeiner() and vor.length() > 0.02 and von != Vector3.INF
 	var t_hin_s := 0.0
@@ -5460,13 +5510,13 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	_stoss_t = float(((Arena.form_figur(fighter).get("angriffe", {}) as Dictionary).get(vor_nm, {}) as Dictionary).get("t", INF)) if _stoss_tiefe > 0.0 else INF
 	if ist_sprung:
 		var ziel_ort := von + vor
-		var absprung := _sprung_absprung(von, ziel_ort, gy, other)
 		var weite := Vector2(ziel_ort.x - absprung.x, ziel_ort.z - absprung.z).length()
+		var bl_sprung := bl     # der Rückweg kommt unten dazu
 		var bl_sp := float(Sprung.daten().get("blende_s", 0.08))
 		tween.tween_callback(func() -> void:
 			gang = "hieb"
 			_play(nm_a, bl_sp))
-		tween.tween_method(func(x: float) -> void: _sprung_flug(x, von, absprung, ziel_ort, weite), 0.0, bl, bl)
+		tween.tween_method(func(x: float) -> void: _sprung_flug(x, absprung, ziel_ort, weite, gy), 0.0, bl_sprung, bl_sprung)
 		tween.tween_callback(_sprung_ende)
 		if ziel_ort.distance_to(von) > 0.02:
 			bl += float(_ebene_weg(ziel_ort, gy, [von], true, gy)[0])
@@ -6286,9 +6336,17 @@ class SchildFaust extends SkeletonModifier3D:
 	var fest := false     # 4.4.1: Schild in der festen Faust (figur.gd _schild_fest), dann weder Knick noch Finger
 	var fuehr_achse := Vector3.ZERO     # (10) Schild zur Waffe (figur.gd _fuehr_bild): Achse im Raum des Skeletts
 	var fuehr_rad := 0.0     # und Winkel, um den der linke Oberarm den Schild zur Waffe dreht
+	var fackel: Fackel = null     # K1-122: Fackel in der linken Hand, dann fester Faustschluss um den Stiel
+	var fackel_cfg: Dictionary = {}
+	var _fackel_ac := Vector3.UP
+	var _fackel_griff := Transform3D.IDENTITY
+	var _fackel_ok := false
 	func _process_modification_with_delta(_delta: float) -> void:
 		var sk := get_skeleton()
 		if sk == null:
+			return
+		if fackel != null:
+			_fackel_faust(sk)
 			return
 		# 1014 (schild_406 Wachsoldat, Lauf 365 und 370, am Rechner mit Kaufmodellen Seed 1, 3 und 5): in SS_ParryLow schneidet der
 		# untere Rand des Kaufschilds bei 0,57–0,60 s bis 8 cm ins linke Knie, in SS_SwordAttack1 bei 0,60 s bis 7 cm; dort den linken
@@ -6322,6 +6380,77 @@ class SchildFaust extends SkeletonModifier3D:
 			var pg := sk.get_bone_global_pose(sk.get_bone_parent(b))
 			var achse := (pg.basis.inverse() * quer).normalized()
 			sk.set_bone_pose_rotation(b, Quaternion(achse, deg_to_rad(FAUST_GRAD)) * sk.get_bone_pose_rotation(b))
+
+	func _fackel_faust(sk: Skeleton3D) -> void:
+		_fackel_ok = false
+		if not is_instance_valid(fackel) or fackel_cfg.is_empty():
+			return
+		var ih := sk.find_bone("hand_l")
+		var il := sk.find_bone("lowerarm_l")
+		var im := sk.find_bone("middle_01_l")
+		if ih < 0 or il < 0 or im < 0:
+			return
+		var fa := HeldFigur.faust(sk, "l")
+		if not fa.has("achse"):
+			return
+		var welche := String(fackel_cfg.get("faust", ""))
+		if welche == "" or Tragen.faust_daten(welche).is_empty():
+			return
+		var hp0 := sk.get_bone_global_pose(ih)
+		var ac0_w := (sk.global_basis * hp0.basis * (fa["achse"] as Vector3)).normalized()
+		var min_ac := float(fackel_cfg["min_achse_laenge"])
+		var ac_pos := Vector3(ac0_w.x, maxf(ac0_w.y, 0.0), ac0_w.z)
+		ac_pos = Vector3.UP if ac_pos.length_squared() < min_ac * min_ac else ac_pos.normalized()
+		var y_w := ac_pos.lerp(Vector3.UP, float(fackel_cfg["aufricht_anteil"])).normalized()
+		var y := (sk.global_basis.inverse() * y_w).normalized()
+		_fackel_ac = (sk.global_basis.inverse() * ac_pos).normalized()
+		var hb := hp0.basis.orthonormalized()
+		var T0 := hp0.affine_inverse() * Tragen.faust_waffe(sk, "l", welche)
+		var fy := (hb * T0.basis.y).normalized()
+		var fx := sk.get_bone_global_pose(im).origin - hp0.origin
+		fx = (fx - fy * fx.dot(fy)).normalized()
+		var x := hp0.origin - sk.get_bone_global_pose(il).origin
+		x = x - y * x.dot(y)
+		var min_x := float(fackel_cfg["min_x_laenge"])
+		if x.length_squared() >= min_x * min_x:
+			x = x.normalized()
+		else:
+			var fx_alt := sk.get_bone_global_pose(im).origin - hp0.origin
+			fx_alt = fx_alt - y * fx_alt.dot(y)
+			x = fx_alt.normalized() if fx_alt.length_squared() >= min_ac * min_ac else Vector3.ZERO
+		if x != Vector3.ZERO and fx.length_squared() >= min_ac * min_ac:
+			var hand := Basis(x, y, x.cross(y)) * Basis(fx, fy, fx.cross(fy)).transposed() * hb
+			var unterarm_dreht := float(fackel_cfg["unterarm_dreht"])
+			if unterarm_dreht > 0.0:
+				var ub := sk.get_bone_global_pose(il).basis.orthonormalized()
+				var lang := (ub.inverse() * (hp0.origin - sk.get_bone_global_pose(il).origin)).normalized()
+				var q := (ub.inverse() * hand).get_rotation_quaternion() * sk.get_bone_pose_rotation(ih).inverse()
+				var max_rad := deg_to_rad(float(fackel_cfg["unterarm_max_grad"]))
+				var dreh := clampf(wrapf(2.0 * atan2(Vector3(q.x, q.y, q.z).dot(lang), q.w), -PI, PI) * unterarm_dreht, -max_rad, max_rad)
+				sk.set_bone_pose_rotation(il, sk.get_bone_pose_rotation(il) * Quaternion(lang, dreh))
+			var ub_now := sk.get_bone_global_pose(il).basis.orthonormalized()
+			sk.set_bone_pose_rotation(ih, (ub_now.inverse() * hand).get_rotation_quaternion())
+		if not Tragen.faust_feste(sk, "l", welche):
+			return
+		var hp_new := sk.get_bone_global_pose(ih)
+		_fackel_griff = hp_new.affine_inverse() * Tragen.faust_waffe(sk, "l", welche)
+		_fackel_ok = true
+
+	func _richte_fackel() -> void:
+		var sk := get_skeleton()
+		if not active or sk == null or fackel == null or not is_instance_valid(fackel) or not _fackel_ok:
+			return
+		var ih := sk.find_bone("hand_l")
+		if ih < 0:
+			return
+		var g_alt := fackel.griff
+		var a_alt := fackel.achse
+		fackel.griff = _fackel_griff.origin
+		var hp := sk.get_bone_global_pose(ih)
+		fackel.achse = (hp.basis.orthonormalized().inverse() * _fackel_ac).normalized()
+		fackel.richte()
+		fackel.griff = g_alt
+		fackel.achse = a_alt
 
 var schild_faust: SchildFaust
 const TIEF_GRAD := 12.0     # 1014: Abspreizen des linken Oberarms in der tiefen Parade (Grad, schild_406 je Wert gemessen)
@@ -6678,6 +6807,7 @@ func _schichten_schluessel(sk: Skeleton3D) -> Array:
 	var f_rad: float = float(schild_faust.fuehr_rad) if schild_faust != null else 0.0
 	var f_ax: Vector3 = schild_faust.fuehr_achse if schild_faust != null else Vector3.ZERO
 	var f_act: bool = schild_faust.active if schild_faust != null else false
+	var ff_act: bool = fackel_faust.active if fackel_faust != null and is_instance_valid(fackel_faust) else false
 	var kt: Variant = klinge_tief
 	var k_st: Array = [bool(kt.active), float(kt.ziel), float(kt.gewicht), bool(kt.im_sturz), String(kt.sturz_lage)] if kt != null else []
 	var sh: Variant = stoss_hoehe
@@ -6702,7 +6832,7 @@ func _schichten_schluessel(sk: Skeleton3D) -> Array:
 	var sd_st: Array = [bool(sd_m.active), sd_m.ziel_name, float(sd_m.aus_dauer), float(sd_m.aus_ab), float(sd_m.ein_dauer), sd_t] if sd_m != null else []
 	var zm_st: Array = zustand_mod.call("cache_schluessel") if zustand_mod != null and is_instance_valid(zustand_mod) else []
 	var m_xf: Transform3D = model.global_transform if model != null else Transform3D.IDENTITY
-	return [sk.get_instance_id(), _pose_ver, _stab_zwei, anim_nm, cur_nm, f_rad, f_ax, f_act,
+	return [sk.get_instance_id(), _pose_ver, _stab_zwei, anim_nm, cur_nm, f_rad, f_ax, f_act, ff_act,
 		k_st, sh_st, a_st, n_st, kd_st, at_st, h_st, tr_st, sch_st, sd_st, zm_st, sk.global_transform, m_xf]
 
 func _mit_schichten(fn: Callable, tag: String = "") -> Variant:
