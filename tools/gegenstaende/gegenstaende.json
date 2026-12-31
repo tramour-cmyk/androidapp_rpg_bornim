@@ -4402,7 +4402,12 @@
    "material": null,
    "zeichen": null,
    "modell": null,
-   "bezug": [],
+   "bezug": [
+    {
+     "weg": "herstellen",
+     "wo": "Lagerfeuer"
+    }
+   ],
    "zustand": false,
    "text": null
   },
@@ -4433,7 +4438,16 @@
    "material": null,
    "zeichen": null,
    "modell": null,
-   "bezug": [],
+   "bezug": [
+    {
+     "weg": "laden",
+     "wo": "Thessa"
+    },
+    {
+     "weg": "beute",
+     "wo": "Goblin-Späher"
+    }
+   ],
    "zustand": false,
    "text": null
   },
@@ -4464,7 +4478,12 @@
    "material": null,
    "zeichen": null,
    "modell": null,
-   "bezug": [],
+   "bezug": [
+    {
+     "weg": "laden",
+     "wo": "Thessa"
+    }
+   ],
    "zustand": false,
    "text": null
   },
@@ -4495,7 +4514,12 @@
    "material": null,
    "zeichen": null,
    "modell": null,
-   "bezug": [],
+   "bezug": [
+    {
+     "weg": "laden",
+     "wo": "Thessa"
+    }
+   ],
    "zustand": false,
    "text": null
   },
@@ -4526,7 +4550,12 @@
    "material": null,
    "zeichen": null,
    "modell": null,
-   "bezug": [],
+   "bezug": [
+    {
+     "weg": "laden",
+     "wo": "Thessa"
+    }
+   ],
    "zustand": false,
    "text": null
   }

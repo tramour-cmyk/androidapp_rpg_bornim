@@ -38,6 +38,17 @@ static func zurueck(verschossen: Dictionary) -> Dictionary:
 		if n > 0: out[id] = n
 	return out
 
+## so viele Pfeile liegen in einem Bündel des Händlers (Preis im Gegenstandskatalog), bei allem anderen 1
+static func buendel(id: String) -> int: return int(art(id).get("buendel", 1))
+
+## so viele Pfeile schnitzt der Held mit Jagd [jagd] am Feuer: höchstens „hoechstens“ geschnitzte im Köcher, und nur, was noch hineinpasst
+static func schnitzbar(jagd: int, hat: int, platz: int) -> int:
+	var s: Dictionary = w()["schnitzen"]
+	return maxi(0, mini(int(s["grund"]) + jagd / int(s["jagd_je"]), mini(int(s["hoechstens"]) - hat, platz)))
+
+## Beute (werte.json „pfeile“ „beute“): was der Gegner [kennung] trägt, je Art [Chance, Anzahl]
+static func beute(kennung: String) -> Dictionary: return w()["beute"].get(kennung, {})
+
 ## gebeugter Name für Sätze: [form] „keine“ („Keine {0} mehr“) oder „mit“ („Weiter mit {1}“), aus dem Gegenstandskatalog
 static func name_form(id: String, form: String, lang: int) -> String:
 	return String(Katalog.eintrag(id)["ding"][form][["de", "en"][lang]])

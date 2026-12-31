@@ -152,11 +152,11 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 
 | Kennung | Name | Platz | Stufe | Preis | Modell | Bezug | offen |
 |---|---|---|---|---|---|---|---|
-| `arrow_whittled` | Geschnitzter Pfeil | – | 1 | 0 | – | – | text |
-| `arrow_wood` | Holzpfeil | – | 1 | 10 | – | – | text |
-| `arrow_steel` | Pfeil mit Stahlspitze | – | 1 | 15 | – | – | text |
-| `arrow_poison` | Giftpfeil | – | 1 | 20 | – | – | text |
-| `arrow_fire` | Brandpfeil | – | 1 | 25 | – | – | text |
+| `arrow_whittled` | Geschnitzter Pfeil | – | 1 | 0 | – | Herstellen Lagerfeuer | text |
+| `arrow_wood` | Holzpfeil | – | 1 | 10 | – | Laden Thessa; Beute Goblin-Späher | text |
+| `arrow_steel` | Pfeil mit Stahlspitze | – | 1 | 15 | – | Laden Thessa | text |
+| `arrow_poison` | Giftpfeil | – | 1 | 20 | – | Laden Thessa | text |
+| `arrow_fire` | Brandpfeil | – | 1 | 25 | – | Laden Thessa | text |
 
 ### Nahrung (1)
 
@@ -208,7 +208,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 
 ### Laden
 
-- **Thessa:** Kapuze, Stirnreif, Lederkappe, Helm, Topfhelm, Robe, Lederrüstung, Nietenleder, Wams, Magierjacke, Kettenhemd, Schuppenpanzer, Brustplatte, Halbplatte, Kettenpanzer, Schienenpanzer, Plattenpanzer, Armwickel, Stulpenärmel, Weite Ärmel, Lederhandschuhe, Armschienen, Panzerhandschuhe, Beinkleider, Reithose, Gelehrtenhose, Pilgerhose, Lederstiefel, Kettenbeinlinge, Beinschienen, Umhang, Mantel, Dolch, Kurzschwert, Krummsäbel, Handbeil, Streitkolben, Speer, Kampfstab, Rapier, Langschwert, Streitaxt, Morgenstern, Kriegshammer, Zauberstab, Zweihänder, Großaxt, Zweihandhammer, Hellebarde, Magierstab, Kurzbogen, Langbogen, Armbrust, Wurfmesser, Amulett, Talisman, Ring, Siegelring, Schild, Rundschild, Turmschild, Fackel, Zauberkugel, Foliant, Heiligensymbol, Heiltrank, Großer Heiltrank, Kostbarer Heiltrank, Kräutertrank, Verband, Ausdauertrank, Leuchtfunke, Brandflasche, Weihwasser, Reparaturset, Dietrich
+- **Thessa:** Kapuze, Stirnreif, Lederkappe, Helm, Topfhelm, Robe, Lederrüstung, Nietenleder, Wams, Magierjacke, Kettenhemd, Schuppenpanzer, Brustplatte, Halbplatte, Kettenpanzer, Schienenpanzer, Plattenpanzer, Armwickel, Stulpenärmel, Weite Ärmel, Lederhandschuhe, Armschienen, Panzerhandschuhe, Beinkleider, Reithose, Gelehrtenhose, Pilgerhose, Lederstiefel, Kettenbeinlinge, Beinschienen, Umhang, Mantel, Dolch, Kurzschwert, Krummsäbel, Handbeil, Streitkolben, Speer, Kampfstab, Rapier, Langschwert, Streitaxt, Morgenstern, Kriegshammer, Zauberstab, Zweihänder, Großaxt, Zweihandhammer, Hellebarde, Magierstab, Kurzbogen, Langbogen, Armbrust, Wurfmesser, Amulett, Talisman, Ring, Siegelring, Schild, Rundschild, Turmschild, Fackel, Zauberkugel, Foliant, Heiligensymbol, Heiltrank, Großer Heiltrank, Kostbarer Heiltrank, Kräutertrank, Verband, Ausdauertrank, Leuchtfunke, Brandflasche, Weihwasser, Reparaturset, Dietrich, Holzpfeil, Pfeil mit Stahlspitze, Giftpfeil, Brandpfeil
 - **Morwen:** Heiltrank, Großer Heiltrank, Kräutertrank, Ausdauertrank, Weihwasser, Felshaut, Berserkertrank
 - **Osric:** Verband
 
@@ -226,7 +226,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 - **Riesenfledermaus:** Heiltrank, Fledermausflügel
 - **Riesenegel:** Heiltrank
 - **Goblin:** Heiltrank, Brandflasche
-- **Goblin-Späher:** Heiltrank, Brandflasche
+- **Goblin-Späher:** Heiltrank, Brandflasche, Holzpfeil
 - **Goblin-Schamane:** Heiltrank, Großer Heiltrank
 - **Kobold:** Heiltrank, Brandflasche
 - **Skelett:** Heiltrank, Weihwasser
@@ -238,7 +238,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 ### Herstellen
 
 - **Morwen:** Heiltrank, Großer Heiltrank, Kräutertrank, Brandflasche
-- **Lagerfeuer:** Gebratenes Fleisch
+- **Lagerfeuer:** Gebratenes Fleisch, Geschnitzter Pfeil
 
 ### Sammeln
 

@@ -2579,6 +2579,8 @@ func zeige_rast() -> void:
 		k.append({"text": Sprache.r("long"), "info": Sprache.r("longDoes" if lang_ok else "longDone"), "an": lang_ok, "id": "lang"})
 		if z.anzahl("raw_meat") > 0:   # [972.kochen.knopf]
 			k.append({"text": Sprache.r("roastButton"), "info": "%d× %s" % [z.anzahl("raw_meat"), Laden.name("raw_meat")], "id": "braten"})
+		if z.hat_bogen(held_werte()):   # K1-120
+			k.append({"text": Sprache.t(Rast.SCHNITZEN), "info": Rast.schnitzen_info(z, held_werte()), "an": Rast.schnitzbar(z, held_werte()) > 0, "id": "schnitzen"})
 		if z.anzahl("roast_meat") > 0:   # Chef 28.12., 18:46: „wenn man isst, wäre die Aktion ja auch ganz schön“
 			k.append({"text": "Essen" if Sprache.aktiv() == "de" else "Eat", "id": "essen",   # wie der Knopf in der Tasche (menue.gd)
 				"info": " · ".join(["%d× %s" % [z.anzahl("roast_meat"), Laden.name("roast_meat")]] + LadenSchirm.kurz("roast_meat", held_werte()))})
@@ -2598,7 +2600,7 @@ func zeige_rast() -> void:
 # 549 in 557 (Archiv 05.11., 08:18: „557 wie gebaut“): die Rast im Stil B (rastfeld.gd) statt der allgemeinen Wahl; je Wahl Name und
 # Dauer oder Preis aus dem Text („Kurze Rast · 1 Stunde“), was sie bringt, und ein Zeichen wie in den Bildern 557 (Uhr, Mond, Krug,
 # Keule, Bett); Gold als kleine Angabe unter dem Titel, Rowenas Satz darunter, an der Theke das Wirtshausschild
-const RAST_ZEICHEN := {"kurz": "CLOCK", "lang": "MOON", "met": "MUG", "fleisch": "MEAT", "braten": "REST", "essen": "MEAT"}
+const RAST_ZEICHEN := {"kurz": "CLOCK", "lang": "MOON", "met": "MUG", "fleisch": "MEAT", "braten": "REST", "essen": "MEAT", "schnitzen": "CLOCK"}
 var rast_feld: Rastfeld
 
 func zeige_rastfeld(titel: String, zeilen_: Array, k: Array) -> void:
@@ -2651,10 +2653,28 @@ func _rast_wahl(id: String) -> void:
 			if ass: await iss_am_feuer()
 			else: zeige_rast()
 			return
+		"schnitzen":
+			await schnitze_am_feuer()
+			return
 		"kurz", "lang":
 			await raste(id)
 			return
 	if id != "" and zustand.gold != gold: klang("tat", ["muenzen"])   # Met, Fleisch
+
+## K1-120: Pfeile schnitzen, die Zeit vergeht unter der Blende wie bei der Rast; danach wieder das Rastfeld mit dem Ergebnis
+func schnitze_am_feuer() -> void:
+	rast_feld_zu()
+	ui.schliesse_wahl()
+	await abblenden(1.0)
+	await _rast_worte(Sprache.t(Rast.SCHNITZEN), Sprache.r("hourGone"))
+	rast_notiz = Rast.schnitze(zustand, held_werte())
+	stufe_abgleichen()
+	koecher_zeigen()
+	licht_nach_uhr(true)
+	kamera.springe()
+	speichere()
+	await abblenden(0.0)
+	zeige_rast()
 
 ## 966: der Held hockt sich ans Feuer und brät (held.gd hocke), der Ring liegt um das Feuer; danach wieder das Rastfeld mit dem Ausgang.
 ## Solange bleibt rast_ort gesetzt: Uhr und Monster stehen, das Menue geht nicht auf. Knoepfe und Leisten sind so lange weg
@@ -2801,22 +2821,7 @@ func raste(art: String) -> void:
 	ui.schliesse_wahl()
 	if ort != "feuer": klang("tat", ["muenzen"])   # das Zimmer, vor der Blende (darin schweigt alles)
 	await abblenden(1.0)
-	# 753 (Chef 09.11., 14:09: „klein und futzelig … nicht wie unser neues Design“): wie die Ortsblende (556) die Rast klein und
-	# gesperrt, Goldstrich, der Satz in Alegreya; die Worte kommen, stehen, gehen wie alt (RestScreen.kt: 500, 1300, 400 ms)
-	var mitte := CenterContainer.new()
-	mitte.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	mitte.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var worte := Ortsblende.worte_spalte(rast_name(art, ort), Sprache.r("hourGone" if art == "kurz" else "hoursGone"))
-	worte.custom_minimum_size.x = get_viewport().get_visible_rect().size.x - 2 * 36 * AktionsKnopf.DP
-	worte.modulate.a = 0.0
-	mitte.add_child(worte)
-	blende.add_child(mitte)
-	var tw := create_tween()
-	tw.tween_property(worte, "modulate:a", 1.0, 0.5)
-	tw.tween_interval(1.3)
-	tw.tween_property(worte, "modulate:a", 0.0, 0.4)
-	await tw.finished
-	mitte.queue_free()
+	await _rast_worte(rast_name(art, ort), Sprache.r("hourGone" if art == "kurz" else "hoursGone"))
 	var r := Rast.rasten(zustand, held_werte(), art, ort, platz())
 	if r.has("nein"):
 		rast_notiz = String(r["nein"])
@@ -2831,6 +2836,25 @@ func raste(art: String) -> void:
 	var zeilen_: Array = []
 	for t in r["zeilen"]: zeilen_.append({"text": t})
 	zeige_zeilen(zeilen_)
+
+## die Worte unter der Blende, waehrend Zeit vergeht (Rast, Schnitzen)
+func _rast_worte(name_: String, satz: String) -> void:
+	# 753 (Chef 09.11., 14:09: „klein und futzelig … nicht wie unser neues Design“): wie die Ortsblende (556) die Rast klein und
+	# gesperrt, Goldstrich, der Satz in Alegreya; die Worte kommen, stehen, gehen wie alt (RestScreen.kt: 500, 1300, 400 ms)
+	var mitte := CenterContainer.new()
+	mitte.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mitte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var worte := Ortsblende.worte_spalte(name_, satz)
+	worte.custom_minimum_size.x = get_viewport().get_visible_rect().size.x - 2 * 36 * AktionsKnopf.DP
+	worte.modulate.a = 0.0
+	mitte.add_child(worte)
+	blende.add_child(mitte)
+	var tw := create_tween()
+	tw.tween_property(worte, "modulate:a", 1.0, 0.5)
+	tw.tween_interval(1.3)
+	tw.tween_property(worte, "modulate:a", 0.0, 0.4)
+	await tw.finished
+	mitte.queue_free()
 
 # ---------------------------------------------------------------- Laden (390, ShopScreen.kt): Dinge kaufen (Menge waehlen, 59.5),
 # Verkaeufliches aus der Tasche verkaufen, die letzten fuenf Verkaeufe zurueckkaufen, bei Morwen brauen; Ausruestung bei Thessa
@@ -2852,6 +2876,7 @@ func oeffne_laden(waren: Array, brauen: bool, nur_vorraete := false, wer := "") 
 		ebene.queue_free()
 		laden = null
 		laden_schirm = null
+		koecher_zeigen()   # K1-120: vielleicht wieder voll
 		weiter()
 		var auf := zustand.fert_notiz()   # 471: „Handeln ↑ 3“ nach dem Laden
 		if auf != "": ui.kurz(auf)

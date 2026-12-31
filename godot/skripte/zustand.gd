@@ -81,9 +81,13 @@ func pfeile_abrechnen(verschossen: Dictionary, sieg: bool) -> int:
 func koecher_nachtragen(h: BrsHeld) -> void:
 	if not koecher_fehlt: return
 	koecher_fehlt = false
-	if (h.ausruestung.values() + [h.zweite] + beutel).any(func(g: Variant) -> bool: return g is Dictionary and Pfeile.braucht(String(BrsHeld.WAFFE_GRUPPE.get(String(g["base"]), "")))):
+	if hat_bogen(h):
 		var neu: Dictionary = Pfeile.w()["alter_stand"]
 		for id: String in neu: dazu(id, int(neu[id]))
+
+## K1-120: traegt der Held [h] eine Waffe, die Pfeile braucht, als Zweitwaffe oder im Rucksack?
+func hat_bogen(h: BrsHeld) -> bool:
+	return (h.ausruestung.values() + [h.zweite] + beutel).any(func(g: Variant) -> bool: return g is Dictionary and Pfeile.braucht(String(BrsHeld.WAFFE_GRUPPE.get(String(g["base"]), ""))))
 
 # wie GameState.remove: nie unter null, leere Eintraege weg
 func weg(ding: String, n: int = 1) -> void:

@@ -6,12 +6,14 @@ extends SceneTree
 # 4. nach dem Kampf: Hälfte aufgerundet, Gift und Brand weg, ohne Sieg nichts
 # 5. Spielstand: Köcher bleibt, alter Stand mit Bogen bekommt einmal Pfeile, ohne Bogen keine; der Köcher fasst nur so viel
 # 6. Pfeile passen nie zur Armbrust und sind nicht verkäuflich
+# 7. Kauf bei Thessa im Bündel, nur was in den Köcher passt; Schnitzen am Feuer (Zeit, Jagd, Obergrenze); Beute des Spähers
 # Aufruf: im Ordner godot mit -s res://tests/pfeile.gd   (Exit 0 = gut)
 
 const Mars = preload("res://regeln/mars.gd")
 const Wuerfel = preload("res://regeln/wuerfel.gd")
 const Kerbe = preload("res://regeln/kerbe.gd")
 const Aufruf = preload("res://kampf/aufruf.gd")
+const Lohn = preload("res://regeln/lohn.gd")
 const HOLZ := "arrow_wood"
 
 var fehler := 0
@@ -88,6 +90,9 @@ func _lauf() -> void:
 	_danach()
 	_stand()
 	_daten()
+	_kauf()
+	_schnitzen()
+	_beute()
 	print("PFEILE %d Fehler" % fehler)
 	quit(0 if fehler == 0 else 1)
 
@@ -210,3 +215,73 @@ func _daten() -> void:
 			pruefe(Pfeile.name_form(id, "keine", lang) != "" and Pfeile.name_form(id, "mit", lang) != "", "%s: Wortformen" % id)
 	pruefe(BrsHeld.WAFFE_GRUPPE["light_crossbow"] != "Bogen", "die Armbrust ist eine eigene Gruppe")
 	pruefe(Laden.pfeile_text(1) == "1 Pfeil aufgesammelt." and Laden.pfeile_text(3) == "3 Pfeile aufgesammelt.", "Einzahl und Mehrzahl")
+
+
+func _kauf() -> void:
+	var hw := BrsHeld.fuer_spiel("T", "Mensch", "Jägerkind")
+	var waren := Katalog.laden("Thessa")
+	for id: String in Pfeile.arten():
+		pruefe((id in waren) == (Pfeile.buendel(id) > 1), "%s: %s bei Thessa" % [id, "zu kaufen" if id in waren else "nicht"])
+	var laden := Laden.new(waren, false)
+	var b := Pfeile.buendel(HOLZ)
+	var z := Zustand.new()
+	z.gold = 1000
+	var p := Laden.kaufpreis(hw, HOLZ)
+	laden.kaufe(z, hw, HOLZ, 2)
+	pruefe(z.anzahl(HOLZ) == 2 * b and z.gold == 1000 - 2 * p and z.taschen.is_empty(), "zwei Bündel: %d Pfeile für %d Gold, im Köcher" % [z.anzahl(HOLZ), 1000 - z.gold])
+	pruefe(Laden.kann_kaufen(z, hw, HOLZ) == (Pfeile.hoechstens() - 2 * b) / b, "nur so viele Bündel, wie noch hineinpassen")
+	z.dazu(HOLZ, Pfeile.hoechstens())
+	z.weg(HOLZ, b - 1)
+	var vor := [z.gold, z.anzahl(HOLZ)]
+	pruefe(laden.kaufe(z, hw, HOLZ, 1) == "Der Köcher ist voll." and [z.gold, z.anzahl(HOLZ)] == vor and Laden.koecher_voll(z, HOLZ) and Laden.kann_kaufen(z, hw, HOLZ) == 0, "passt kein ganzes Bündel: kein Kauf, kein Gold weg")
+	z.weg(HOLZ, 1)
+	pruefe(Laden.kann_kaufen(z, hw, HOLZ) == 1 and not Laden.koecher_voll(z, HOLZ), "Gegenprobe: genau ein Bündel Platz")
+	z.gold = p - 1
+	pruefe(Laden.kann_kaufen(z, hw, HOLZ) == 0 and laden.kaufe(z, hw, HOLZ, 1) == Sprache.u("notEnoughGold"), "ohne Gold kein Kauf")
+	z.gold = 1000
+	pruefe(Laden.kann_kaufen(z, hw, "potion") == 1000 / Laden.kaufpreis(hw, "potion") and not Laden.koecher_voll(z, "potion"), "andere Waren hängen nicht am Köcher")
+
+
+func _schnitzen() -> void:
+	var s: Dictionary = Pfeile.w()["schnitzen"]
+	var id := String(s["art"])
+	var grund := int(s["grund"])
+	pruefe(Pfeile.schnitzbar(0, 0, 50) == grund and Pfeile.schnitzbar(int(s["jagd_je"]) * 2, 0, 50) == grund + 2, "je %d Punkte Jagd ein Pfeil mehr" % int(s["jagd_je"]))
+	pruefe(Pfeile.schnitzbar(100, 0, 50) == int(s["hoechstens"]) and Pfeile.schnitzbar(100, int(s["hoechstens"]), 40) == 0 and Pfeile.schnitzbar(100, 0, 2) == 2, "höchstens %d geschnitzte, nie mehr als Platz" % int(s["hoechstens"]))
+	var hw := BrsHeld.fuer_spiel("T", "Mensch", "Jägerkind")
+	var z := Zustand.new()
+	var n := Rast.schnitzbar(z, hw)
+	var t := z.tag * 1440 + z.minuten
+	pruefe(Rast.schnitzen_info(z, hw) == "2 Stunden, %d Pfeile" % n, "der Knopf nennt Zeit und Zahl")
+	var notiz := Rast.schnitze(z, hw)
+	pruefe(n > 0 and z.anzahl(id) == n and z.tag * 1440 + z.minuten == t + int(s["minuten"]) and notiz.begins_with(Laden.mit_anzahl(id, n)), "geschnitzt: %s" % notiz)
+	z.koecher = {id: int(s["hoechstens"])}
+	t = z.tag * 1440 + z.minuten
+	Rast.schnitze(z, hw)
+	pruefe(z.anzahl(id) == int(s["hoechstens"]) and z.tag * 1440 + z.minuten == t, "genug geschnitzte: keine Zeit vergeht")
+	pruefe(not z.hat_bogen(BrsHeld.fuer_spiel("T", "Mensch", "Wachsoldat")), "ohne Bogen kein Schnitzen")
+
+
+## wie viele von 200 gewonnenen Kämpfen gegen [gegner] Pfeile bringen
+func _mit_pfeilen(gegner: String, vorrat: Variant) -> int:
+	var n := 0
+	for i in 200:
+		var m := _kampf(vorrat, "", "shortbow", "", gegner)
+		m.outcome = "WON"
+		m.by_id("g0").hp = 0
+		var r: Dictionary = Lohn.reward(m, {}, Wuerfel.new(i))
+		var p: Array = r.items.filter(func(x: Variant) -> bool: return Pfeile.ist(String(x)))
+		if p.is_empty(): continue
+		n += 1
+		if n == 1:
+			var soll := int(Pfeile.beute(gegner)[HOLZ][1])
+			pruefe(p.size() == soll and r.lines.count("Beute: Holzpfeil ×%d!" % soll) == 1, "die Beute nennt %d Pfeile in einer Zeile" % soll)
+	return n
+
+
+func _beute() -> void:
+	var oft := _mit_pfeilen("goblin_archer", {HOLZ: 5})
+	var chance := float(Pfeile.beute("goblin_archer")[HOLZ][0])
+	pruefe(absf(oft / 200.0 - chance) < 0.12, "der Späher lässt Pfeile da: %d von 200" % oft)
+	pruefe(_mit_pfeilen("goblin_archer", null) == 0, "ohne Köcher (Probekampf) keine Pfeile als Beute")
+	pruefe(_mit_pfeilen("wolf", {HOLZ: 5}) == 0, "der Wolf trägt keine")

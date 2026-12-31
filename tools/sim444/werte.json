@@ -60550,6 +60550,23 @@
   "alter_stand": {
    "arrow_wood": 20
   },
+  "_schnitzen": "am Lagerfeuer aus Brennholz (rast.gd): grund + 1 je jagd_je Punkte Jagd, höchstens so viele geschnitzte im Köcher; übt Jagd",
+  "schnitzen": {
+   "art": "arrow_whittled",
+   "minuten": 120,
+   "grund": 5,
+   "jagd_je": 10,
+   "hoechstens": 10
+  },
+  "_beute": "Pfeile, die ein Gegner als Beute lässt: Art: [Chance, Anzahl]. Stand nicht im Vorschlag vom 31.12.; hier gesetzt, weil der Späher mit dem Bogen schießt",
+  "beute": {
+   "goblin_archer": {
+    "arrow_wood": [
+     0.5,
+     3
+    ]
+   }
+  },
   "_arten": "gruppe: Waffengruppe, zu der die Art passt; schaden: Faktor auf (Waffe x Güte x Abnutzung + Grundwert); ruestung: Anteil der Rüstung des Ziels, der zählt; zustand, runden: Wirkung beim Treffer (Stärke in zustaende); zurueck: nach dem Sieg wieder aufzusammeln; buendel: Stück je Kauf",
   "arten": {
    "arrow_whittled": {

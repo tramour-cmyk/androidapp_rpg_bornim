@@ -3881,10 +3881,43 @@ Gelesen in: `kampf/treffer_fx.gd`
 | `zurueck_anteil` | 0,5 | – | `regeln/pfeile.gd` |
 | `ersatz` | arrow_wood, arrow_whittled, arrow_steel, arrow_fire, arrow_poison | ist die gewählte Art verschossen, nimmt der Held die nächste aus dieser Folge | `regeln/pfeile.gd` |
 
-| Eintrag | arrow_wood | arrow_whittled | arrow_steel | arrow_poison | arrow_fire |
-|---|---|---|---|---|---|
-| alter_stand | 20 |  |  |  |  |
-| arten | gruppe Bogen; schaden 1; ruestung 1; zurueck ja; buendel 20 | gruppe Bogen; schaden 0,8; ruestung 1; zurueck ja | gruppe Bogen; schaden 1,15; ruestung 0,5; zurueck ja; buendel 10 | gruppe Bogen; schaden 1; ruestung 1; zustand POISON; runden 3; zurueck nein; buendel 5 | gruppe Bogen; schaden 1; ruestung 1; zustand BURN; runden 2; zurueck nein; buendel 5 |
+### pfeile.alter_stand
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `arrow_wood` | 20 | – | – |
+
+### pfeile.schnitzen
+
+Gelesen in: `regeln/pfeile.gd`
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `art` | arrow_whittled | – | – |
+| `minuten` | 120 | – | – |
+| `grund` | 5 | – | `regeln/pfeile.gd` |
+| `jagd_je` | 10 | – | `regeln/pfeile.gd` |
+| `hoechstens` | 10 | – | `regeln/pfeile.gd` |
+
+### pfeile.beute
+
+Gelesen in: `regeln/pfeile.gd`
+
+| Eintrag | arrow_wood |
+|---|---|
+| goblin_archer | 0,5, 3 |
+
+### pfeile.arten
+
+Gelesen in: `regeln/pfeile.gd`
+
+| Eintrag | gruppe | schaden | ruestung | zurueck | buendel | zustand | runden |
+|---|---|---|---|---|---|---|---|
+| arrow_whittled | Bogen | 0,8 | 1 | ja |  |  |  |
+| arrow_wood | Bogen | 1 | 1 | ja | 20 |  |  |
+| arrow_steel | Bogen | 1,15 | 0,5 | ja | 10 |  |  |
+| arrow_poison | Bogen | 1 | 1 | nein | 5 | POISON | 3 |
+| arrow_fire | Bogen | 1 | 1 | nein | 5 | BURN | 2 |
 
 ## monster
 

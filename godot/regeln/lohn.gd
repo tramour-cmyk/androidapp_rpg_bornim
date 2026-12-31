@@ -99,6 +99,12 @@ static func reward(mars, stand: Dictionary, dice, gebiet := "", gear := [], prob
 				continue
 			if dice.chance(float(e.chance) * halb) and mars.items.has(e.item) and not (probe and _schluessel(String(e.item))):
 				items.append(e.item)
+		if hero.pfeile != null:     # K1-120: Pfeile des Schützen, nur wenn der Held einen Köcher führt (nicht im Probekampf)
+			var pb := Pfeile.beute(String(m.get("id", "")))
+			for id: String in pb:
+				if dice.chance(float(pb[id][0]) * halb):
+					for i in int(pb[id][1]):
+						items.append(id)
 	var earned := roundi(float(r.gegeben))
 	var lines: Array = []
 	var grau: Array = []
@@ -133,7 +139,11 @@ static func reward(mars, stand: Dictionary, dice, gebiet := "", gear := [], prob
 	if gold > 0:
 		lines.append(_f(GAIN_GOLD, lang, [gold]))
 	for it in items:
-		lines.append(_f(LOOT, lang, [[mars.items[it].de, mars.items[it].en][lang]]))
+		if not Pfeile.ist(it):
+			lines.append(_f(LOOT, lang, [[mars.items[it].de, mars.items[it].en][lang]]))
+	for it in Pfeile.arten():     # K1-120: Pfeile derselben Art in einer Zeile, „Beute: Holzpfeil ×3!“
+		if it in items:
+			lines.append(_f(LOOT, lang, ["%s ×%d" % [Katalog.eintrag(it)["name"][["de", "en"][lang]], items.count(it)]]))
 	for g in gear:
 		selten[lines.size()] = _selten(g)
 		lines.append(_f(GEAR_LOOT, lang, [g.name, g.rarity]))
