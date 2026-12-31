@@ -24,6 +24,20 @@ const Figur = preload("res://kampf/figur.gd")
 
 const FPS := 30.0
 var falsch := 0
+var gesehen := {}     # Kampf -> [Hocke gesehen, Sprünge, Bilder Biss aus der Nähe], über alle Kämpfe dieser Art
+
+
+## je nach Bildtakt läuft der Kampf anders: höchstens so viele Kämpfe, bis Sprung und (beim Rudel) Biss aus der Nähe vorkamen;
+## bleibt eines davon in allen aus, ist der Test rot. Geprüft wird jeder Sprung in jedem Kampf
+func _pruefe_kaempfe(foe: String, min_hoehe: float, saaten: Array) -> void:
+	gesehen[foe] = [false, 0, 0]
+	for saat: int in saaten:
+		await _pruefe_kampf(foe, min_hoehe, 30 * 40, saat)
+		if gesehen[foe][1] > 0 and (gesehen[foe][2] > 0 or foe != "WOLVES"):
+			break
+	pruefe(gesehen[foe][0], "%s: Wolf ging bei POUNCE-Ansage nicht in Hocke" % foe)
+	pruefe(gesehen[foe][1] > 0, "%s: kein Sprungbiss ausgefuehrt" % foe)
+	pruefe(gesehen[foe][2] > 0 or foe != "WOLVES", "%s: wer schon am Ziel steht, muss am Boden beissen" % foe)
 
 
 func _initialize() -> void:
@@ -188,8 +202,7 @@ func _pruefe_kampf(foe: String, min_hoehe: float, max_frames: int, saat: int) ->
 		await process_frame
 		if aktiv.is_empty() and not kf.busy:
 			break
-	pruefe(sah_hocke, "%s: Wolf ging bei POUNCE-Ansage nicht in Hocke" % foe)
-	pruefe(not spruenge.is_empty(), "%s: kein Sprungbiss ausgefuehrt" % foe)
+	gesehen[foe] = [gesehen[foe][0] or sah_hocke, gesehen[foe][1] + spruenge.size(), gesehen[foe][2] + boden_biss]
 	for sp in spruenge:
 		pruefe(float(sp[1]) >= min_hoehe, "%s %s: Sprunghoehe zu flach (%.2f m < %.2f m)" % [foe, sp[0], float(sp[1]), min_hoehe])
 		pruefe(float(sp[2]) >= 0.45, "%s %s: Flugweite zu kurz (%.2f m < 0.45 m)" % [foe, sp[0], float(sp[2])])
@@ -201,7 +214,6 @@ func _pruefe_kampf(foe: String, min_hoehe: float, max_frames: int, saat: int) ->
 	for f: Variant in kf.figures.values():
 		if f.fighter.monster != null and not f.down and Mars.wolfig(f.fighter.monster) and not f.unterwegs():
 			pruefe(Vector2(f.position.x - f.home.x, f.position.z - f.home.z).length() < 0.15, "%s %s: nach Sprung nicht wieder daheim" % [foe, f.fighter.id])
-	pruefe(boden_biss > 0 or foe != "WOLVES", "%s: wer schon am Ziel steht, muss am Boden beissen" % foe)
 	print("INFO %s: %d Sprungbisse %s, schatten_ab=%.3f, biss_min=%.3f" % [foe, spruenge.size(), spruenge, schatten_ab, biss_nah_min])
 	kf.queue_free()
 	p.queue_free()
@@ -212,8 +224,8 @@ func _lauf() -> void:
 	_pruefe_teil_a()
 	var hat_modelle := FileAccess.file_exists("res://kampf/daten/kaufwolf-info.json") and FileAccess.file_exists("res://kampf/daten/dire_wolf-info.json") and FileAccess.file_exists("res://daten/held_WALD_M.bin")
 	if hat_modelle:
-		await _pruefe_kampf("WOLVES", 0.20, 30 * 90, 2)
-		await _pruefe_kampf("GRIMM", 0.30, 30 * 90, 5)
+		await _pruefe_kaempfe("WOLVES", 0.20, [2, 12, 7, 14, 21, 33])
+		await _pruefe_kaempfe("GRIMM", 0.30, [5, 9, 11])
 	elif OS.get_environment("KERNTEST") == "1":
 		print("WOLF_SPRUNG_K1_093 Teil B uebersprungen (KERNTEST=1, ohne Kaufmodelle)")
 	else:

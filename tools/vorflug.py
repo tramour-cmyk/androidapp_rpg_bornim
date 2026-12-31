@@ -519,10 +519,14 @@ def _skriptfehler_in_lauf(user_dir: str, rc: int, out: str) -> list[str]:
 def godot_test_laufen(godot_bin: str, g_dst: str, res_pfad: str, kerntest: str = "0", timeout: int = 120) -> tuple[int, float, str, str, list[str]]:
     with tempfile.TemporaryDirectory(prefix="vorflug-ud-") as ud:
         env = _sub_env({"APPDATA": ud, "XDG_DATA_HOME": ud, "KERNTEST": kerntest})
+        # nennt der Test in seinem Aufruf einen festen Bildtakt, gilt er auch hier wie im Bauserver (godot.yml)
+        with open(os.path.join(g_dst, res_pfad.removeprefix("res://")), encoding="utf-8", errors="replace") as f:
+            m = re.search(r"--fixed-fps (\d+)", f.read())
+        takt = ["--fixed-fps", m.group(1)] if m else []
         t0 = time.time()
         try:
             p = subprocess.run(
-                [godot_bin, "--headless", "--path", g_dst, "-s", res_pfad],
+                [godot_bin, "--headless", "--path", g_dst, *takt, "-s", res_pfad],
                 env=env,
                 capture_output=True,
                 text=True,
