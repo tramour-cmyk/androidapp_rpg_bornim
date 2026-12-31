@@ -11,7 +11,6 @@ extends Control
 signal gewaehlt(id: String)
 
 const DP := AktionsKnopf.DP
-const ENG := int(8 * DP)   # enger Abstand in einer Zeile: Name und Betrag, „Weiter“ und sein Pfeil
 
 var entwurf := "A"
 var kopf_zeichen := "REST"
@@ -163,18 +162,11 @@ func _wahl_zeile(w: Dictionary) -> Control:
 	mitte.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mitte.add_child(_satz(String(w["name"]), 20, Stil.TEXT if an else Stil.DIM))
 	if String(w.get("tut", "")) != "": mitte.add_child(_satz(String(w["tut"]), 14, Stil.DIM))
-	if String(w.get("dauer", "")) == "":
-		r.add_child(mitte)
-	else:   # K1-085: mit 14 dp brach „Fleisch verkaufen“ neben „+12 Gold“ bei 360 dp um
-		var paar := HBoxContainer.new()
-		paar.add_theme_constant_override("separation", ENG)
-		paar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		paar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		paar.add_child(mitte)
+	r.add_child(mitte)
+	if String(w.get("dauer", "")) != "":
 		var d := Stil.zeile(String(w["dauer"]), 17, Stil.GOLD if an else Stil.DIM)
 		d.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		paar.add_child(d)
-		r.add_child(paar)
+		r.add_child(d)
 	if Spielstaende.vorlage2: r.add_child(Spielstaende.wahl_b("", Stil.BRIGHT if an else Color(Stil.DIM, 0.6)))   # „›“ wie jede Zeile zum Antippen
 	var rand := MarginContainer.new()
 	rand.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -209,7 +201,7 @@ func _weiter(text: String) -> Control:
 	var r := HBoxContainer.new()
 	r.custom_minimum_size.y = 48 * DP
 	r.alignment = BoxContainer.ALIGNMENT_CENTER
-	r.add_theme_constant_override("separation", ENG)
+	r.add_theme_constant_override("separation", int(8 * DP))
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	r.add_child(Stil.zeile(text.to_upper(), 16, Stil.GOLD, 2.0))
 	var n := Rastzeichen.neu("NEXT", 18, Stil.GOLD)
