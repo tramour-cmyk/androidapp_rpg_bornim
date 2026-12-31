@@ -82,6 +82,8 @@ rueckfrage_526
 rast_557
 braten_966
 brauen_k1_051
+erschaffung_k1_075
+ambossklang
 speichern_rast_erwachen
 gruppe_mass_557
 abstand_567
@@ -234,6 +236,7 @@ kerbe_930
 kerbe_regeln
 elf_grabhund
 zweite_waffe
+pfeile
 wurfmesser
 schild_zweitwaffe
 wurfmesser_bild

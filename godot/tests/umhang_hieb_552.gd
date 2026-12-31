@@ -17,7 +17,7 @@ const Mars = preload("res://regeln/mars.gd")
 # Lage (Zwerg), im Hieb 660 °/s und 35°; deshalb gilt die Beruhigung für die Bewegungen aus feder.hieb.bewegungen.
 # HIEB_FOLGE=1 misst nach dem Hieb weiter und nennt je Bewegung des Helden den größten Wert (Treffer; mit HIEB_LEBEN=1 der Sturz).
 # Zeilen „HIEB552 …“, Ende 0/1. Mit Kaufmodellen (ohne: nur im Kerntest am Rechner kein Fehler).
-#   godot --headless --path godot --fixed-fps 30 -s res://tests/umhang_hieb_552.gd [-- --nur=1]
+#   godot --headless --path godot --fixed-fps 30 -s res://tests/umhang_hieb_552.gd [-- --nur=1 --schnitt=dieb]
 const HELDEN := [
 	["HUMAN", "w", "Zauberlehrling", "longsword", 1], ["HUMAN", "w", "Zauberlehrling", "longsword", 2],
 	["HUMAN", "m", "Wachsoldat", "longsword", 1], ["HUMAN", "m", "Wachsoldat", "greatsword", 1], ["HUMAN", "w", "Zauberlehrling", "staff", 1]]
@@ -43,6 +43,7 @@ func _lauf() -> void:
 	var nur := -1
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--nur="): nur = int(a.substr(6))
+		if a.begins_with("--schnitt="): Umhang.schnitt_probe = a.substr(10)   # K1-031: derselbe Hieb mit diesem Schnitt
 	for nr in HELDEN.size():
 		if nur >= 0 and nr != nur: continue
 		var h: Array = HELDEN[nr]

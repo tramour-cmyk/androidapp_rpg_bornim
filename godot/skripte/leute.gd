@@ -611,6 +611,13 @@ func baue_kauf(info_datei: String) -> bool:
 	ruhe_nacht = HeldFigur.ruhe_nacht_von(String(daten.get("person", daten["id"])))   # 11.12.
 	var hsk := Gebiet.finde(modell, "Skeleton3D")
 	if hsk: haltung = hsk.get_node_or_null("Haltung") as HeldFigur.Haltung
+	var auf: Dictionary = HeldFigur.person_daten(String(daten.get("person", daten["id"]))).get("tragen", {})
+	if hsk and not auf.is_empty():   # K1-076: Jorins Speer steht neben ihm wie Aldrics Stab, er geht damit wie ohne
+		HeldFigur.bewaffne(modell, hsk, {"MAIN_HAND": {"base": String(auf["ding"])}})   # nach der Haltung, wie HeldFigur.person es ordnet
+		if haltung: haltung.arme["R"] = "traegt"
+		for c in hsk.get_children():
+			if c is Tragen: (c as Tragen).stelle_auf(auf)
+		if modell.has_meta("gang"): modell.remove_meta("gang")
 	if hsk:   # 11.12.: Arme am Feuer (waermen, spaehen, stochern), nach der Haltung, damit sie darueber liegt
 		feuerhaende = Feuerhaende.new()
 		feuerhaende.name = "Feuerhaende"

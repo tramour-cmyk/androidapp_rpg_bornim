@@ -2,7 +2,7 @@
 
 Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (458). Ändern nur in der Datendatei, dann das Werkzeug laufen lassen und beides committen. Werte „alt“ stammen aus der alten Fassung (SRD) und gelten nicht für das Bornimer Rollenspielsystem; „–“ heißt noch offen. Wer füllt: Jerry Stufe, Preis, Zustand, Beute (458.2); Tom Netz, Modell, Läden (458.3); Homer Namen und Texte (458.4).
 
-**Stand:** 121 Gegenstände, davon 104 vollständig; Waffen 22, Schilde 3, Rüstung 36, Schmuck 4, Zauberfokus 3, Licht 1, Einzelstücke 16, Tränke 8, Wurfgeschosse 2, Nahrung 1, Rohstoffe 14, Werkzeug 3, Handlungsgegenstände 8.
+**Stand:** 126 Gegenstände, davon 104 vollständig; Waffen 22, Schilde 3, Rüstung 36, Schmuck 4, Zauberfokus 3, Licht 1, Einzelstücke 16, Tränke 8, Wurfgeschosse 2, Munition 5, Nahrung 1, Rohstoffe 14, Werkzeug 3, Handlungsgegenstände 8.
 
 **Güte** (je Fundstück, nicht je Gegenstand): Normal: Wirkung × 1, Preis × 1; Gut: Wirkung × 1,15, Preis × 1,5; Meisterhaft: Wirkung × 1,3, Preis × 2,5. Händler verkaufen Normal; in Kapitel 1 bringt gewöhnliche Beute höchstens Gut. Einzelstücke haben ihre feste Güte.
 
@@ -148,6 +148,16 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `alchemist_fire` | Brandflasche | – | 1 | 30 | – | Laden Thessa; Herstellen Morwen (1× Spinnendrüse, 5 Gold); Beute Goblin; Beute Goblin-Späher; Beute Kobold | – |
 | `holy_water` | Weihwasser | – | 1 | 25 | – | Laden Thessa; Laden Morwen; Beute Skelett; Beute Wiedergänger; Beute Grabhund | – |
 
+### Munition (5)
+
+| Kennung | Name | Platz | Stufe | Preis | Modell | Bezug | offen |
+|---|---|---|---|---|---|---|---|
+| `arrow_whittled` | Geschnitzter Pfeil | – | 1 | 0 | – | Herstellen Lagerfeuer | text |
+| `arrow_wood` | Holzpfeil | – | 1 | 10 | – | Laden Thessa; Beute Goblin-Späher | text |
+| `arrow_steel` | Pfeil mit Stahlspitze | – | 1 | 15 | – | Laden Thessa | text |
+| `arrow_poison` | Giftpfeil | – | 1 | 20 | – | Laden Thessa | text |
+| `arrow_fire` | Brandpfeil | – | 1 | 25 | – | Laden Thessa | text |
+
 ### Nahrung (1)
 
 | Kennung | Name | Platz | Stufe | Preis | Modell | Bezug | offen |
@@ -198,7 +208,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 
 ### Laden
 
-- **Thessa:** Kapuze, Stirnreif, Lederkappe, Helm, Topfhelm, Robe, Lederrüstung, Nietenleder, Wams, Magierjacke, Kettenhemd, Schuppenpanzer, Brustplatte, Halbplatte, Kettenpanzer, Schienenpanzer, Plattenpanzer, Armwickel, Stulpenärmel, Weite Ärmel, Lederhandschuhe, Armschienen, Panzerhandschuhe, Beinkleider, Reithose, Gelehrtenhose, Pilgerhose, Lederstiefel, Kettenbeinlinge, Beinschienen, Umhang, Mantel, Dolch, Kurzschwert, Krummsäbel, Handbeil, Streitkolben, Speer, Kampfstab, Rapier, Langschwert, Streitaxt, Morgenstern, Kriegshammer, Zauberstab, Zweihänder, Großaxt, Zweihandhammer, Hellebarde, Magierstab, Kurzbogen, Langbogen, Armbrust, Wurfmesser, Amulett, Talisman, Ring, Siegelring, Schild, Rundschild, Turmschild, Fackel, Zauberkugel, Foliant, Heiligensymbol, Heiltrank, Großer Heiltrank, Kostbarer Heiltrank, Kräutertrank, Verband, Ausdauertrank, Leuchtfunke, Brandflasche, Weihwasser, Reparaturset, Dietrich
+- **Thessa:** Kapuze, Stirnreif, Lederkappe, Helm, Topfhelm, Robe, Lederrüstung, Nietenleder, Wams, Magierjacke, Kettenhemd, Schuppenpanzer, Brustplatte, Halbplatte, Kettenpanzer, Schienenpanzer, Plattenpanzer, Armwickel, Stulpenärmel, Weite Ärmel, Lederhandschuhe, Armschienen, Panzerhandschuhe, Beinkleider, Reithose, Gelehrtenhose, Pilgerhose, Lederstiefel, Kettenbeinlinge, Beinschienen, Umhang, Mantel, Dolch, Kurzschwert, Krummsäbel, Handbeil, Streitkolben, Speer, Kampfstab, Rapier, Langschwert, Streitaxt, Morgenstern, Kriegshammer, Zauberstab, Zweihänder, Großaxt, Zweihandhammer, Hellebarde, Magierstab, Kurzbogen, Langbogen, Armbrust, Wurfmesser, Amulett, Talisman, Ring, Siegelring, Schild, Rundschild, Turmschild, Fackel, Zauberkugel, Foliant, Heiligensymbol, Heiltrank, Großer Heiltrank, Kostbarer Heiltrank, Kräutertrank, Verband, Ausdauertrank, Leuchtfunke, Brandflasche, Weihwasser, Reparaturset, Dietrich, Holzpfeil, Pfeil mit Stahlspitze, Giftpfeil, Brandpfeil
 - **Morwen:** Heiltrank, Großer Heiltrank, Kräutertrank, Ausdauertrank, Weihwasser, Felshaut, Berserkertrank
 - **Osric:** Verband
 
@@ -216,7 +226,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 - **Riesenfledermaus:** Heiltrank, Fledermausflügel
 - **Riesenegel:** Heiltrank
 - **Goblin:** Heiltrank, Brandflasche
-- **Goblin-Späher:** Heiltrank, Brandflasche
+- **Goblin-Späher:** Heiltrank, Brandflasche, Holzpfeil
 - **Goblin-Schamane:** Heiltrank, Großer Heiltrank
 - **Kobold:** Heiltrank, Brandflasche
 - **Skelett:** Heiltrank, Weihwasser
@@ -228,7 +238,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 ### Herstellen
 
 - **Morwen:** Heiltrank, Großer Heiltrank, Kräutertrank, Brandflasche
-- **Lagerfeuer:** Gebratenes Fleisch
+- **Lagerfeuer:** Gebratenes Fleisch, Geschnitzter Pfeil
 
 ### Sammeln
 
@@ -276,6 +286,8 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `preis` | nein | Grundpreis in Gold (BRS, vor Ruf); 0 = unverkaeuflich; null = offen |
 | `netz` | nein | Modellnetz (455), z. B. Datei im Kaufrepo |
 | `teil` | nein | 431h Stufe 2: Teile im Kleiderschrank (held_klassen.py SCHRANK_TEILE), Liste; leer = das Teil der eigenen Tracht (1569) |
+| `cape_schnitt` | nein | K1-031: nur Umhänge: Schnitt aus godot/daten/umhang.json „schnitte“ (reise, soeldner, dieb, asche); ohne = der heutige Umhang |
+| `cape_textur` | nein | K1-031: nur Umhänge: Stoff, wenn er vom Schnitt abweicht (Name des Bilds godot/daten/<name>.bild) |
 | `material` | nein | Material des Netzes (455); bei Sammelgut und Nahrung die Stoffart fuer die Last (werte.json tragkraft last_stoff, 2.9) |
 | `zeichen` | nein | Zeichnung/Tusche des Netzes (455) |
 | `modell` | nein | Quelle und Lizenz des Modells (LISTE-BESTAND.md) |
@@ -287,4 +299,4 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `einzel` | nein | bei Einzelstuecken: Werte nach dem BRS {seltenheit, guete, zusatz} (161 Schritt 1, frueher werte.json gegenstaende.einzelstuecke) |
 | `alt` | nein | Werte der alten Fassung (SRD), gelten nicht; Hilfe beim Uebertragen, faellt mit Stufe 6 |
 
-Arten: waffe, schild, ruestung, schmuck, fokus, licht, einzelstueck, trank, wurf, nahrung, rohstoff, werkzeug, handlung. Plätze: arme, beide_haende, beine, finger, hals, haupthand, kopf, nebenhand, oberkoerper, umhang. Bezugswege: laden, beute, herstellen, sammeln, fund, handlung, zerlegen.
+Arten: waffe, schild, ruestung, schmuck, fokus, licht, einzelstueck, trank, wurf, munition, nahrung, rohstoff, werkzeug, handlung. Plätze: arme, beide_haende, beine, finger, hals, haupthand, kopf, nebenhand, oberkoerper, umhang. Bezugswege: laden, beute, herstellen, sammeln, fund, handlung, zerlegen.

@@ -61,6 +61,11 @@ var faust_weite := 0.0          # m: Knoechel bis Mittelglieder quer zum Schaft 
 var fehl := 0.0                  # m: so weit liegt die Faust nach dem Stellen neben dem Ziel (Arm zu kurz)
 var axt_griff := AXT_GRIFF        # Probe 417 Runde 3 (tragprobe.gd): Fassungen nebeneinander
 var axt_haengt := true            # Blatt nach unten (Runde 3); false: Schneide oben wie Runde 2
+# K1-076 (Chef 31.12., 19:52: „Ja, Jorin bekommt seinen Speer“): wer in leute.json „tragen“ hat, stellt seine Waffe wie den Wanderstab
+# neben sich auf. Felder: „ding“ das Modell, „laenge“ Faktor längs des Schafts (Dicke bleibt), „faust“ wie LAGE, „fuss“ [aussen, vorn] m von der Faust,
+# „dreh_hub“ m, um die der Fuß beim Wenden vom Boden kommt (sonst schleift er im Kreis). Leer: alles wie bisher
+var eigen := {}
+var stab_hub := 0.0
 var zwei_winkel := 0.0            # Messung: Grad zwischen Schaft durch beide Faeuste und der Achse der rechten Hand
 
 static func art_von(base: String) -> String: return String(ARTEN.get(base, ""))
@@ -90,6 +95,11 @@ func _init(a := "", w: Node3D = null, m: Node3D = null, f := {}) -> void:
 	if waffe:
 		for mi in waffe.find_children("*", "MeshInstance3D", true, false):
 			unten = maxf(unten, -(mi as MeshInstance3D).get_aabb().position.y)
+
+func stelle_auf(e: Dictionary) -> void:
+	eigen = e
+	art = "stab"; gang = ""
+	unten *= float(e.get("laenge", 1.0))
 
 func _process_modification() -> void:
 	var sk := get_skeleton()
@@ -135,7 +145,7 @@ func _process_modification() -> void:
 	var ac := (R * (-links if seite == "r" else links)).normalized()
 	var S := sk.get_bone_global_pose(iu).origin
 	var lage: Dictionary = LAGE[art]
-	var f: Vector3 = lage["faust"]
+	var f: Vector3 = _v(eigen["faust"]) if eigen.has("faust") else lage["faust"]
 	# Armschwung der Bewegung: Faust vor/hinter der Schulter, ohne Mittel
 	var hand_a := sk.get_bone_global_pose(ih) * griff
 	var sw := (hand_a - S).dot(vorn)
@@ -151,6 +161,8 @@ func _process_modification() -> void:
 				d = (oc + vc * 0.30 - ac * 0.08).normalized()   # unten etwas nach aussen (+0,06: 0,6 cm am Oberschenkel, +0,14: 5 cm im Becken); Pruefer 417: bei 0,45 „wie eine Lanze, eher Angriff als Tragen“
 				stab_fuss = Vector3.INF
 			else:
+				var hub := float(eigen.get("dreh_hub", 0.0))
+				stab_hub = move_toward(stab_hub, hub if bew.begins_with("Drehen") else 0.0, hub * dt / STAB_SETZ)
 				d = _stab(G, P, vorn, ac, geht, dt)
 		"schulter":
 			var T := S + oc * 0.115 + ac * 0.03 - vc * 0.02   # oben auf der Schulter (0,10: Stiel 1,2 cm in der Schulter, Messung 417)
@@ -186,7 +198,7 @@ func _process_modification() -> void:
 	var ms := mass()
 	var o := G * mitte   # Mitte der geschlossenen Faust (Pruefer 417: an den Knoecheln lag die Hand nur auf)
 	if art == "stab":
-		if stab_fuss != Vector3.INF: o = stab_fuss + dw * unten * ms   # der Schaft laeuft durch die Faust, der Fuss steht
+		if stab_fuss != Vector3.INF: o = stab_fuss + Vector3.UP * stab_hub * ms + dw * unten * ms   # der Schaft laeuft durch die Faust, der Fuss steht
 		else: o = G * mitte + dw * 0.18 * ms                           # im Rennen unter der Mitte gefasst
 	elif art == "schulter": o = G * mitte + dw * axt_griff * ms
 	_stelle(x, dw, o)
@@ -206,6 +218,7 @@ func _stelle(z: Vector3, dw: Vector3, o: Vector3) -> void:
 	m["vorn"] = Vector3.RIGHT
 	var ziel := Transform3D(Basis(dw.cross(z), dw, z).scaled(Vector3.ONE * ms), o)
 	waffe.global_transform = ziel * Halt.griff_rahmen(m).affine_inverse()
+	if eigen.has("laenge"): waffe.global_transform *= Transform3D(Basis.from_scale(Vector3(1.0, float(eigen["laenge"]), 1.0)), Vector3.ZERO)
 
 # 417 Runde 5 (Pruefer 13:3x: Schwert durch Schild, Schild vor Brust und Gesicht, Bogen im Becken): die Waffe so in der Hand, wie die
 # Hersteller der Pakete sie in ihren Unity-Prefabs an die Hand haengen (Messung 3f, griff417b.py, Lauf 41310719427), umgerechnet in den
@@ -361,7 +374,8 @@ func _stab(G: Transform3D, P: Vector3, vorn: Vector3, ac: Vector3, geht: bool, d
 	var aw := (G.basis * ac); aw.y = 0; aw = aw.normalized()
 	var boden := modell.global_position.y
 	var ms := mass()   # 499: Masse in Metern der Figur (Drehteller verkleinert sie)
-	var ruhe := Vector3(pw.x, boden, pw.z) + (aw * STAB_AUSSEN + vw * 0.03) * ms
+	var ab := Vector2(float(eigen["fuss"][0]), float(eigen["fuss"][1])) if eigen.has("fuss") else Vector2(STAB_AUSSEN, 0.03)
+	var ruhe := Vector3(pw.x, boden, pw.z) + (aw * ab.x + vw * ab.y) * ms
 	# Pruefer 417 Runde 2 (im Film fehlte der Stab im Gehen): nach einem Sprung der Figur (Ortswechsel, Probe) stand der Fuss am alten
 	# Ort, die Faust kam nie mehr ueber ihn hinaus; weiter als einen Meter weg setzt er neu an
 	# 1304 (Chef 15.11., 17:13, Ausrüstung: „der Stab … zuckt ständig rauf runter, 10, 15 cm“): im Stehen dreht der Fuss mit der Figur
@@ -382,7 +396,7 @@ func _stab(G: Transform3D, P: Vector3, vorn: Vector3, ac: Vector3, geht: bool, d
 		stab_t = minf(1.0, stab_t + dt / STAB_SETZ)
 		stab_fuss = stab_von.lerp(stab_nach, smoothstep(0.0, 1.0, stab_t)) + Vector3.UP * 0.07 * ms * sin(PI * stab_t)
 	stab_lokal = modell.global_transform.affine_inverse() * stab_fuss
-	var y := pw - stab_fuss
+	var y := pw - stab_fuss - Vector3.UP * stab_hub * ms
 	y.y = maxf(y.y, 0.5 * ms)
 	return (G.basis.inverse() * y.normalized()).normalized()
 
