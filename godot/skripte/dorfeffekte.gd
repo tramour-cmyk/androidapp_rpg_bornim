@@ -212,6 +212,11 @@ func fackel(fuss: Vector3, seite: Vector3, neigung: float, lang: float) -> void:
 	add_child(o)
 	fackeln.append({"fx": fx, "licht": o, "ph": randf() * TAU, "brennt": true})
 
+## Kacheln der brennenden Fackeln am Ort des Helden (klang.gd: Knistern, K1-006)
+static func brennende() -> Array:
+	if jetzt == null: return []
+	return jetzt.fackeln.filter(func(f: Dictionary) -> bool: return f["brennt"]).map(func(f: Dictionary) -> Vector2i: return jetzt.gebiet.karte.pos_kachel((f["licht"] as Node3D).position))
+
 ## Schlagbaum: je eine Fackel auf dem Zaunpfosten links und rechts des Balkens (dorf.py „x“, 105 cm), nach aussen geneigt;
 ## daneben die Fahne am Pfosten links
 func baue_schlagbaum() -> void:

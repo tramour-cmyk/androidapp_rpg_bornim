@@ -417,6 +417,7 @@ stich_schild_k1_014
 zauberziel
 guete_schlecht_k1_046
 bosslaut_k1_007
+dorfklang_k1_006
 spinne_begleiter
 aufstieg_siegfenster_k1_088
 auskunft_k1_087
