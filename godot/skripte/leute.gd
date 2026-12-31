@@ -821,6 +821,26 @@ func frei_fuer_mich(t: Vector2i, held_da := false) -> bool:
 			return false
 	return true
 
+## K1-007: Bosse stehen als Leute auf der Karte, streuner.gd gibt nur seinen eigenen Monstern Laut; Krogg und Grak waren darum stumm.
+## Sie haben keine Ruhegeste: Der Laut kommt mit dem Beginn einer sichtbaren Bewegung (jede Runde des Stehens, erster Tritt beim
+## Wenden). Orte, Hörweite und Pause: kampfklang.json „ruhelaut_karte“ „bosse“
+var laut_pause := 0.0                   # s bis zum nächsten
+var laut_anim := ""
+var laut_stelle := 0.0
+func _ruhelaut(dt: float) -> void:
+	var w: Dictionary = Streuner.laut_werte()["bosse"]
+	var klang := get_node_or_null("/root/Klang")
+	if klang == null or held == null or anim == null or not String(karte.daten.get("art", "")) in w["orte"]: return
+	laut_pause -= dt
+	var beginnt := String(anim.current_animation) != laut_anim or anim.current_animation_position < laut_stelle
+	laut_anim = anim.current_animation
+	laut_stelle = anim.current_animation_position
+	if not beginnt or laut_pause > 0.0 or still or not is_visible_in_tree(): return
+	modell.kampfort.hoerer = held.global_position
+	modell.kampfort.hoerweite = w
+	if Streuner.gib_laut(klang, String(daten["aussehen"]).trim_prefix("monster:"), "Boss", modell.kampfort, global_position):
+		laut_pause = zufall.randf_range(float(w["pause_ms"][0]), float(w["pause_ms"][1])) / 1000.0
+
 # 416.4 (Chef 01.11., 13:1x: „von Stehen zu Gehen oder Laufen muss weich sein. Egal, wer sich bewegt“): wer auf der Runde von Kachel
 # zu Kachel weitergeht, stand bisher ein Bild lang (Stehen 0,25 s angespielt, dann Gehen 0,18 s an zufaelliger Stelle: Sprung je
 # Kachel). Jetzt entscheidet sie erst, ob sie weitergeht; nur wer stehen bleibt, blendet in die Pause
@@ -836,6 +856,7 @@ func _process(dt: float) -> void:
 	# stand darum ohne Ruhebewegung. Die Uhr läuft mit der Spielzeit (vor der Figur, die als Kind danach verarbeitet wird)
 	if monster and modell != null and "kampfort" in modell and modell.kampfort != null:
 		modell.kampfort.clock_ms = float(Time.get_ticks_msec())
+		_ruhelaut(dt)
 	if not sitzt.is_empty():
 		sitzen(dt)
 		return

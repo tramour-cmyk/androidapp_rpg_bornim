@@ -334,6 +334,7 @@ class Stub:
 	var clock_ms: float:
 		get: return float(Time.get_ticks_msec())
 	var hoerer := Vector3.INF      # wo der Held steht (herde.gd je Bild), INF: keiner
+	var hoerweite: Dictionary = Streuner.laut_werte()     # voll_bis, still_ab; ein Boss trägt weiter (leute.gd)
 	# 1012 (Lauf 373, wald_490 „Invalid access 'figures' on Stub“): figur._versatz_frei (1006) zählt die anderen Figuren des Kampforts;
 	# seit 1007 die Uhr läuft, endet eine Ruhegeste der Karte in _idle und fragt danach. Außerhalb des Kampfs keine anderen
 	var figures := {}
@@ -343,8 +344,8 @@ class Stub:
 	func ruhe_pegel(wo: Vector3) -> float:
 		if not hoerer.is_finite(): return 1.0
 		var d := roundi((absf(wo.x - hoerer.x) + absf(wo.z - hoerer.z)) / Karte.TS)
-		var nah := int(Streuner.laut_werte()["voll_bis"])
-		var fern := int(Streuner.laut_werte()["still_ab"])
+		var nah := int(hoerweite["voll_bis"])
+		var fern := int(hoerweite["still_ab"])
 		return clampf(float(fern - maxi(d, nah)) / float(fern - nah), 0.0, 1.0)
 	func foe_scale(f) -> float: return k.foe_scale(f)
 	func facing(_foe: bool) -> Vector3: return Vector3(0, 0, 1)
@@ -490,12 +491,18 @@ func _ruhelaut(jetzt: int) -> void:
 	if geste == "" or not is_visible_in_tree() or not String(karte.daten.get("art", "")) in w["orte"]: return
 	var pause: Array = w["pause_ms"]
 	if laut_ab == 0: laut_ab = jetzt + randi_range(0, int(pause[1]))   # nicht alle zugleich, wenn der Held kommt
-	var l: Array = klang.ruhelaut_geste(geste)
-	var pegel: float = float(l[1]) * figur.kampfort.ruhe_pegel(global_position)
-	if jetzt < laut_ab or pegel <= 0.0 or Time.get_ticks_msec() - Figur.ruhe_laut_ms < int(w["abstand_ms"]): return
-	Figur.ruhe_laut_ms = Time.get_ticks_msec()
+	if jetzt < laut_ab or not gib_laut(klang, art, geste, figur.kampfort, global_position): return
 	laut_ab = jetzt + randi_range(int(pause[0]), int(pause[1]))
-	klang.ruhelaut(art, pegel, int(l[0]))
+
+## der Ruhelaut selbst, für Monster der Karte und Bosse der Geschichte (leute.gd): so laut, wie der Held ihn an der Stelle [wo] hört;
+## false: zu weit weg, oder eben klang ein anderer
+static func gib_laut(klang: Node, id: String, geste: String, ersatz: Stub, wo: Vector3) -> bool:
+	var l: Array = klang.ruhelaut_geste(geste)
+	var pegel := float(l[1]) * ersatz.ruhe_pegel(wo)
+	if pegel <= 0.0 or Time.get_ticks_msec() - Figur.ruhe_laut_ms < int(laut_werte()["abstand_ms"]): return false
+	Figur.ruhe_laut_ms = Time.get_ticks_msec()
+	klang.ruhelaut(id, pegel, int(l[0]))
+	return true
 
 ## wo er in ms steht und wohin er dann schaut [Vector2 m, Blick], wie zeichne: danach weichen ihm seine Begleiter aus
 func lage_in(jetzt: int, ms: int) -> Array:
