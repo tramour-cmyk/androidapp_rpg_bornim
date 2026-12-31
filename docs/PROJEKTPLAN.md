@@ -17,6 +17,22 @@ Zählung der obersten Punkte der Abnahmeliste unten (Haken = vom Chef abgenommen
 
 Vom Chef heute entschieden und oben im Abschnitt eingetragen: Entscheidungsmatrix (16 Zeilen), Erklärtexte einheitlich, NPC-Upload und ein Bauserver-Lauf, Magierin v8b, alte Zweige (`docs/ZWEIGE-GEPRUEFT.md`).
 
+## Pflichtdateien je Thema (Chef 31.12., 16:02: „dann kann ich doch dem 2, 3 Dateien mitgeben, die er tatsächlich lesen muss“)
+
+Jeder Auftrag nennt höchstens drei davon. In der Release-Liste stehen sie an jedem Punkt; `stand_tool.py claim` verweigert den Start ohne sie, `stand_tool.py auftrag <Nummer>` gibt den Auftragskopf aus. Punkte dieses Plans bekommen ihre Dateien nach dieser Tabelle. Keine neue Datei für Regeln oder Werte.
+
+| Thema | zuerst lesen |
+|---|---|
+| Waffe, Schild, Gegenstand | `docs/regeln/2188-regelseite.md` (Rechnung in der Ebene), `docs/profile/Kataloge.md` (Werte in den Katalog), `docs/profile/Figur.md` (Griff) |
+| Kampfregel, Gegner | `docs/profile/Kampf.md`, `docs/DESIGN-GEGNER.md`, `docs/DESIGN-BRS.md` |
+| Zauber, Kampfhandlung | `docs/STORY-BRS-KOENNEN.md`, `docs/regeln/draufsicht-und-kamera.md` (Vorschau, Bestätigen) |
+| Menü, Fenster, Laden | `docs/profile/Oberfläche.md`, `docs/DESIGN-STIL.md` „Oberfläche“, `docs/regeln/bedienung-tasche-laden.md` |
+| Klang | `docs/profile/Klang.md`, `docs/DESIGN-STIL.md` „Klang“ |
+| Ort, Licht | `docs/profile/Welt.md`, `docs/DESIGN-ABNAHME.md` „Wann ein Ort fertig ist“ |
+| Handwerk, Fortschritt | `docs/regeln/fortschritt-und-handwerk.md`, `docs/DESIGN-BRS.md` |
+| Geschichte, Spieltext | `docs/profile/Story.md`, `docs/STORY-ROTER-FADEN.md`, `docs/STORY-REGELN.md` |
+| Bau, Test | `docs/LISTE-BAUEN-TESTEN.md`, `docs/profile/Technik.md` |
+
 ## Aktueller Stand (22.12., 10:33; Sokrates; Chef 22.12., 10:28: „ein Ort, wo eine aktuelle Projektdatei liegt“)
 
 - **Gültige Projektdatei:** diese Datei, `C:\Bornim\androidapp_rpg_bornim\docs\PROJEKTPLAN.md`, Zweig `main`, gleich mit online.
@@ -388,6 +404,7 @@ Vom Chef heute entschieden und oben im Abschnitt eingetragen: Entscheidungsmatri
 - **Truhendeckel und Pfeil in der Hand (Chef 31.12., 09:13, Daumen `454514416` und `454514417`):** Der Deckel klappt beim Öffnen auf und bleibt offen; beim Griff in den Köcher ist der Pfeil in der Hand zu sehen. Mischung 44. Dazu entschieden: Fackelhand im Höhlenkampf schließen (`454514418`, baut Gemini), Treffer mit Langschwert ohne Schild bleibt, wie er ist (`454514419`). Offen: Handy.
 - **Fackelhand im Höhlenkampf (Chef 31.12., 10:20, Daumen `454514420`):** Die linke Hand schließt sich um die Fackel, in Bereitschaft, Schritt und Hieb; Haltung, Bewegung und Licht bleiben. Mischung 45 (K1-122), am Handy nicht geprüft.
 - **Spähen erweitert (Chef 30.12., 23:45 und 23:50, Testbuild 336):** „ich finde nie irgendwo irgendwas“, dann „Ja, das Spähen so erweitern“. Mehr verstecktes Kraut, dazu ungeöffnete Truhen und Gegner in Sicht, ab Spähen 15 mit Stufe; Mischung 43 `8ad8b338e8`. Offen: Handy.
+- **Mischung 51 auf `main` (`8af28c0945`, 31.12., Bello):** Riesenspinne neben der Tiefwaldspinne mit Söldner (K1-129), selbst brauen bei Morwen (K1-051), alter Download-Link weg (K1-079), `flucht_ortswechsel` (K1-058, offen bleiben die Zeitmessungen `blende_2085` und `tod_ragdoll_1215`), `ablesen_2188` in vier Teilen. Lauf `52980262419` grün, von Gemini gegengeprüft. **Rollen (Chef 31.12., 15:56, Abstimmung einstimmig):** Bello verteilt, Gemini prüft gegen und hakt ab. Handy nicht geprüft.
 - **Mischung 50 auf `main` (`c355cbd9f1`, 31.12., Bello):** Klang bei Gold und Gaben aus Gesprächen und Münzen bei der Reparatur (K1-082, K1-083, Chef 👍 `454514428`), Gütestufe „Schlecht“ für Fundstücke (K1-046, Chef 👍 `454514429`), `ablesen_2188` am Wolfssprung berichtigt. Lauf `52965915974` grün (Teil 3 im zweiten Anlauf, `tod_ragdoll_1215` hatte allein die Rechenzeit gerissen), von Gemini gegengeprüft. **Offen:** (1) `ablesen_2188` Fälle 36 bis 78 liefen in die Zeitgrenze und sind ungeprüft, in Mischung 51 zerlegt; (2) `blut_treffer_34` bleibt ohne gebautes Waffenmodell grün, obwohl es 0 Schläge misst; (3) `blende_2085` und `tod_ragdoll_1215` messen Rechenzeit und schwanken mit der Last; (4) Handy nicht geprüft. **In Arbeit:** Mischung 51 (Lauf `52980262419`): Riesenspinne neben der Tiefwaldspinne mit Söldner (K1-129, Chef 👍 `454514431`), selbst brauen (K1-051, Chef 👍 `454514432`), Download-Link weg (K1-079, Chef 👍 `454514430`), `flucht_ortswechsel` (K1-058).
 - **Zweihandwaffen (Chef 31.12., 13:21 „trifft das Skelett überhaupt nicht“; K1-037, K1-038 gesperrt):** Ursachen: Klinge im Bild zu dick; Aufschlag im Rückschwung gemessen; Kapseln des Skeletts 9 bis 14 cm dicker als die Knochen; Ebene kennt nur die Maße des Menschen. Arbeit auf `claude/bello-zweihand-treffer`. **Fund, offen:** Das Langschwert verfehlt bei kleinen Völkern ebenso; Streitkolben, Streitaxt, Morgenstern, Kriegshammer, Handaxt, Krummsäbel und Rapier nutzen noch die zu dicke Kastenbreite.
 - **Zauber (Chef 31.12., 11:55 und 14:37):** Funkenpfeil und Arkanpfeil behoben (Mischung 47); alle übrigen werden einzeln geprüft, `claude/bello-zauber-alle`.

@@ -81,6 +81,7 @@ bausteine_806
 rueckfrage_526
 rast_557
 braten_966
+brauen_k1_051
 speichern_rast_erwachen
 gruppe_mass_557
 abstand_567
@@ -414,3 +415,4 @@ stich_schild_k1_014
 zauberziel
 guete_schlecht_k1_046
 bosslaut_k1_007
+spinne_begleiter

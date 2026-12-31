@@ -272,6 +272,51 @@ func braue(z: Zustand, hw: BrsHeld, r: Dictionary, wurf: float = randf()) -> Str
 		return Sprache.l("brewedTwo", [name(aus)])
 	return Sprache.l("brewed", [name(aus)])
 
+# ---------------------------------------------------------------- K1-051 (966, Chef 11.11., 15:58 „mit Ring“): der Held braut selbst an
+# Morwens Kessel, ein Ring (bratring.gd) fuer den ganzen Sud; Texte 972 (STORY-K1-FERTIGKEITEN.md), Zahlen werte.json „welt“ „sud“
+const SUD_KNOPF := {"de": "Brauen (Alchemie)", "en": "Brew (Alchemy)"}   # [972.brauen.knopf]
+const SUD_LASSEN := {"de": "Brauen lassen", "en": "Have it brewed"}   # [975.brauen.lassen]
+const SUD_GUT := [   # [972.brauen.gut]
+	["Der Sud wird klar und dunkel. Du füllst ab: {0}.", "The brew turns clear and dark. You bottle it: {0}."],
+	["Gerade genug Hitze. Morwen nickt: {0}.", "Just enough heat. Morwen nods: {0}."],
+	["Du ziehst den Kessel vom Feuer, bevor er kocht: {0}.", "You pull the cauldron off the fire before it boils: {0}."]]
+const SUD_ZWEI := [["Mit deinem Wissen reicht es für einen zweiten: {0}.", "Your know-how stretches it to a second one: {0}."]]   # [972.brauen.zwei]
+const SUD_VERDORBEN := [   # [972.brauen.verdorben]
+	["Zu heiß. Der Sud wird braun und stinkt. Alles ist hin.", "Too hot. The brew turns brown and stinks. It's all ruined."],
+	["Es schäumt über und zischt ins Feuer. Nichts zu retten.", "It foams over and hisses into the fire. Nothing to save."],
+	["Morwen schüttelt den Kopf. „Verkocht. Das kippst du weg, nicht in dich hinein.“", "Morwen shakes her head. “Boiled away. You pour that out, not down your throat.”"]]
+const SUD_LEICHT := [["Das geht dir leicht von der Hand: {0}.", "It comes easily to you: {0}."]]   # [972.brauen.leicht]
+
+static func sud_werte() -> Dictionary: return _wl()["sud"]
+static func sud_rezept(r: Dictionary) -> Dictionary: return sud_werte()["rezepte"][String(r["ergebnis"])]
+## liegt das Rezept unter dem Rang des Helden? Dann ohne Ring und fast ohne Uebung (wie Rast.braet_leicht)
+static func sud_leicht(hw: BrsHeld, r: Dictionary) -> bool: return BrsFertigkeit.rang(hw.fertigkeit("Alchemie")) > int(sud_rezept(r)["rang"])
+static func sud_ring(hw: BrsHeld) -> float: return float(sud_werte()["ring_ms"]) + float(sud_werte()["ring_je_alchemie"]) * hw.fertigkeit("Alchemie")
+static func sud_fenster(hw: BrsHeld) -> float: return float(sud_werte()["fenster_ms"]) + float(sud_werte()["fenster_je_alchemie"]) * hw.fertigkeit("Alchemie")
+## Guete des Suds: [gut] die Antwort des Rings, [neben_ms] so weit lag der Tipp neben seinem Schluss
+static func sud_guete(gut: bool, neben_ms: float) -> String:
+	return "daneben" if not gut else ("perfekt" if absf(neben_ms) <= float(sud_werte()["perfekt_ms"]) else "gut")
+
+## Ausgang des eigenen Suds von [n] Traenken, [guete] perfekt, gut, daneben oder leicht (ohne Ring). Daneben sind alle Zutaten des Suds
+## weg (972 „Alles ist hin“), das Gold bleibt; Uebung einmal je Sud, nur wenn er gelingt
+func braue_selbst(z: Zustand, hw: BrsHeld, r: Dictionary, n: int, guete: String, wurf: Callable = func(): return randf()) -> String:
+	n = mini(n, wie_oft(z, r))
+	if n < 1: return Sprache.l("missing")
+	for id in r["zutaten"]: z.weg(String(id), int(r["zutaten"][id]) * n)
+	if guete == "daneben": return Rast._wortlaut(z, "972.brauen.verdorben", SUD_VERDORBEN)
+	z.gold -= int(r["gold"]) * n
+	var chance := brau_chance(hw) + (float(sud_werte()["perfekt_zweiter"]) if guete == "perfekt" else 0.0)
+	var m := n
+	for i in n: m += 1 if float(wurf.call()) < chance else 0
+	var aus := String(r["ergebnis"])
+	z.dazu(aus, m)
+	var leicht := guete == "leicht"
+	z.uebe("Alchemie", float(sud_rezept(r)["uebung"]) * (float(BrsFertigkeit.u()["leicht_min"]) if leicht else 1.0))
+	var t := Rast._wortlaut(z, "972.brauen.leicht", SUD_LEICHT) if leicht else (
+		Rast._wortlaut(z, "972.brauen.zwei", SUD_ZWEI) if n == 1 and m == 2 else Rast._wortlaut(z, "972.brauen.gut", SUD_GUT))
+	var auf := z.fert_notiz()
+	return t.replace("{0}", mit_anzahl(aus, m)) + ("\n" + auf if auf != "" else "")
+
 # 525 (Sokrates 04.11.: „×1, ×5, so viele wie möglich“): n-mal brauen; die Meldung nennt, was herauskam („Morwen braut dir: Heiltrank ×3.“)
 func braue_mehr(z: Zustand, hw: BrsHeld, r: Dictionary, n: int, wurf: Callable = func(): return randf()) -> String:
 	n = mini(n, wie_oft(z, r))
