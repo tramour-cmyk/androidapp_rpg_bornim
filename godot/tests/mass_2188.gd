@@ -419,7 +419,13 @@ func _glieder(o) -> Array:
 		var i0 := sk.find_bone(c[0])
 		var i1 := sk.find_bone(c[1])
 		if i0 >= 0 and i1 >= 0:
-			out.append([sk.global_transform * sk.get_bone_global_pose(i0).origin, sk.global_transform * sk.get_bone_global_pose(i1).origin, float(c[2]) * s])
+			var r := float(c[2])
+			if o.fighter.monster != null:     # am Netz gemessen (werte.json arena.ziel_dicke_je_art), wie figur.gd koerper()
+				for d: Array in Arena.ziel_dicke(Arena.modell(o.fighter)):
+					if String(c[1]).to_lower().contains(String(d[0])):
+						r = float(d[1])
+						break
+			out.append([sk.global_transform * sk.get_bone_global_pose(i0).origin, sk.global_transform * sk.get_bone_global_pose(i1).origin, r * s])
 	return out
 const BISS_BAHN_BILDER := 8.0
 const GANG_BILDER := 4     # 438a Teil 2: so viele Bilder des Gangs zählen mit ihrer Schnauze zur Spitze des Bisses
@@ -454,9 +460,10 @@ const ZIEL_NETZ_ANTEIL := 0.9
 const ZIEL_NETZ_PUNKTE := 3     # Knochen mit weniger Netzpunkten sind kein Ziel
 func _ziel(o, key: String, s: float) -> Array:
 	if not key in ZIEL_NETZ:
-		var am_netz: Array = Arena.ziel_dicke(key.get_slice(":", 0))     # dünne Knochen des Rumpfs bleiben Ziel
+		var am_netz: Array = Arena.ziel_dicke(key.get_slice(":", 0))     # dünne Knochen des Rumpfs bleiben Ziel, die Beine stehen in „glieder“
+		var beine: Array = BEINE_SONST.get(String(o.fighter.monster.get("id", "")) if o.fighter.monster != null else "", []).map(func(b: Array) -> String: return b[1])
 		return o.koerper().filter(func(c): return float(c[2]) >= KOERPER_AB * s \
-				or (c.size() > 3 and am_netz.any(func(d: Array) -> bool: return String(c[3]).to_lower().contains(String(d[0])))))
+				or (c.size() > 3 and not String(c[3]) in beine and am_netz.any(func(d: Array) -> bool: return String(c[3]).to_lower().contains(String(d[0])))))
 	var inv: Transform3D = Transform3D(Basis(Vector3.UP, o.rotation.y), o.global_position).affine_inverse()
 	var welt := inv.affine_inverse()
 	var ks: Array = []

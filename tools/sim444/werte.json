@@ -41283,7 +41283,7 @@
   "kerbe_weg_schritte": 3,
   "_reichweite_wert": "2170 Stufe 2: welcher Wert aus reichweite_je_angriff als Reichweite gilt, treffer (Spitze im Trefferbild) oder stand (Stand im Spiel beim Aufschlag); fehlt er, gilt der andere. OFFEN, Frage 2170 (f); Film in beiden Fassungen",
   "reichweite_wert": "treffer",
-  "_ziel_dicke_je_art": "Bello 31.12. (nach Chef 31.12., 13:21: „trifft das Skelett überhaupt nicht“): Halbmesser der Knochen als Ziel eines Hiebs je Modell und Knochen (Teil des Namens, das erste passende Paar gilt; m beim Maßstab 1, die Figur nimmt ihn mal Maßstab), wo die Kapsel aus der allgemeinen Dicke (figur.gd TIER_DICKE, ZIEL_DICKE) vor dem sichtbaren Netz steht. Gemessen als Vorderkante des Netzes vor der Knochenachse, Median über die Höhe des Knochens und die drei Kits, Kampfhaltung; vorher ragte die Kapsel auf 1,1 bis 1,6 m Höhe 0,07 bis 0,17 m vor die Knochen. Hals und obere Rippen (neck, hals) sind mitgemessen, sonst zielte der Stoß des Speers (vorstoss.stoss ziel_anteil: das dickste Teil) auf die Kehle statt auf die Brust. Das Bild (figur.gd koerper) und die Ebene (form_je_art koerper, tests/mass_2188.gd) nehmen dieselbe Zahl",
+  "_ziel_dicke_je_art": "Bello 31.12. (nach Chef 31.12., 13:21: „trifft das Skelett überhaupt nicht“): Halbmesser der Knochen als Ziel eines Hiebs je Modell und Knochen (Teil des Namens, das erste passende Paar gilt; m beim Maßstab 1, die Figur nimmt ihn mal Maßstab), wo die Kapsel aus der allgemeinen Dicke (figur.gd TIER_DICKE, ZIEL_DICKE) vor dem sichtbaren Netz steht. Gemessen als Vorderkante des Netzes vor der Knochenachse, Median über die Höhe des Knochens und die drei Kits, Kampfhaltung; vorher ragte die Kapsel auf 1,1 bis 1,6 m Höhe 0,07 bis 0,17 m vor die Knochen. Hals und obere Rippen (neck, hals) sind mitgemessen, sonst zielte der Stoß des Speers (vorstoss.stoss ziel_anteil: das dickste Teil) auf die Kehle statt auf die Brust. Das Bild (figur.gd koerper) und die Ebene (form_je_art koerper, tests/mass_2188.gd) nehmen dieselbe Zahl Beine (calf: Oberschenkel, foot: Unterschenkel; Regelseite 2188 3a Schritt 3) ebenso, Ebene form_je_art glieder",
   "ziel_dicke_je_art": {
    "Skelett": [
     [
@@ -41313,6 +41313,14 @@
     [
      "hals",
      0.069
+    ],
+    [
+     "calf",
+     0.022
+    ],
+    [
+     "foot",
+     0.023
     ]
    ]
   },
@@ -49692,25 +49700,25 @@
       -0.06,
       0.07,
       0.61,
-      0.11
+      0.03
      ],
      [
       -0.06,
-      -0.17,
+      -0.18,
       1.21,
       -0.05,
       -0.19,
       0.61,
-      0.11
+      0.03
      ],
      [
       -0.06,
       0.07,
       0.61,
       -0.11,
-      0.09,
+      0.08,
       0.14,
-      0.08
+      0.03
      ],
      [
       -0.05,
@@ -49719,7 +49727,7 @@
       -0.09,
       -0.2,
       0.14,
-      0.08
+      0.03
      ]
     ],
     "haltung": "Stehen",
@@ -49866,7 +49874,7 @@
       -0.06,
       0.07,
       0.62,
-      0.11
+      0.03
      ],
      [
       -0.06,
@@ -49875,7 +49883,7 @@
       -0.05,
       -0.19,
       0.62,
-      0.11
+      0.03
      ],
      [
       -0.06,
@@ -49884,7 +49892,7 @@
       -0.11,
       0.09,
       0.14,
-      0.08
+      0.03
      ],
      [
       -0.05,
@@ -49893,7 +49901,7 @@
       -0.09,
       -0.2,
       0.14,
-      0.08
+      0.03
      ]
     ],
     "haltung": "Stehen",
@@ -50040,7 +50048,7 @@
       -0.06,
       0.16,
       0.63,
-      0.11
+      0.03
      ],
      [
       -0.06,
@@ -50049,7 +50057,7 @@
       -0.05,
       -0.1,
       0.63,
-      0.11
+      0.03
      ],
      [
       -0.06,
@@ -50058,7 +50066,7 @@
       -0.12,
       0.18,
       0.14,
-      0.08
+      0.03
      ],
      [
       -0.05,
@@ -50067,7 +50075,7 @@
       -0.09,
       -0.11,
       0.14,
-      0.08
+      0.03
      ]
     ],
     "haltung": "Stehen",
