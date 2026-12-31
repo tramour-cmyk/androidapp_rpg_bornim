@@ -7197,7 +7197,6 @@ func koerper() -> Array:
 	for c in ks:
 		var r: float = c[2]
 		var finger := false
-		var netz := false
 		if c.size() > 3:
 			var nm := String(c[3]).to_lower()
 			var aus := false
@@ -7211,6 +7210,7 @@ func koerper() -> Array:
 				if nm.contains(w):
 					finger = true
 					break
+			var netz := false
 			for d: Array in _ziel_dicke:     # am Netz gemessen (werte.json arena.ziel_dicke_je_art)
 				if nm.contains(String(d[0])):
 					r = float(d[1]) * s
@@ -7221,7 +7221,7 @@ func koerper() -> Array:
 					if nm.contains(String(d[0])):
 						r = float(d[1]) * s
 						break
-		if r >= 0.03 * s or finger or netz:
+		if r >= 0.03 * s or finger:
 			out.append([c[0], c[1], r, c[3]] if c.size() > 3 else [c[0], c[1], r])     # 709: der Name für _hieb_bahn
 	return out
 
