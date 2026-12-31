@@ -1,0 +1,16 @@
+{
+	"_": "K1-037 Großschwert 2-händig (kampf/figur.gd + kampf/zwei_stuetzhand.gd): Bereitschaft P2_IdleBlock, Gang Gehen_axt/Rennen_axt, Hiebe Stab_vor/Stab_sprung, linke Stützhand per 2-Knochen-IK an Grip_L.",
+	"waffen": ["greatsword"],
+	"ruhe": "P2_IdleBlock",
+	"gehen_vor": "Gehen_axt",
+	"rennen_vor": "Rennen_axt",
+	"hiebe": ["Stab_vor", "Stab_sprung"],
+	"grip_l_lokal": [0.0, -0.14, 0.0],
+	"pol_vorn": -0.55,
+	"pol_links": 0.60,
+	"pol_oben": -0.55,
+	"max_arm_anteil": 0.90,
+	"schluesselbein_max_grad": 18.0,
+	"einziehen_reserve_m": 0.04,
+	"ik_schritte": 6
+}

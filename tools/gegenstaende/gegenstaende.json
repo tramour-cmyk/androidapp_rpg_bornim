@@ -1769,10 +1769,10 @@
    "platz": "beide_haende",
    "stufe": 3,
    "preis": 50,
-   "netz": null,
+   "netz": "eigenbau_waffe.py greatsword",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "Eigenbau Gemini (docs/gemini/waffen, keine Kaufware)",
    "bezug": [
     {
      "weg": "laden",
@@ -2699,10 +2699,10 @@
    "platz": "beide_haende",
    "stufe": 3,
    "preis": 0,
-   "netz": null,
+   "netz": "eigenbau_waffe.py greatsword",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "Eigenbau Gemini (docs/gemini/waffen, keine Kaufware)",
    "bezug": [
     {
      "weg": "fund",

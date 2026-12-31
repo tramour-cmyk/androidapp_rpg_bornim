@@ -13,6 +13,7 @@
   "morningstar": {"datei": "waffen_morgenstern.glb"},
   "halberd": {"datei": "waffen_hellebarde.glb"},
   "spear": {"datei": "waffen_speer.glb"},
+  "greatsword": {"datei": "waffen_zweihaender.glb"},
   "throwing_knife": {"datei": "waffen_wurfmesser.glb"},
   "throwing_knife_magpies": {"datei": "waffen_elstern_einzel.glb"}
  },
