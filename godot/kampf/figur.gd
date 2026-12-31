@@ -1958,6 +1958,8 @@ func _process(_dt: float) -> void:
 		_stab_griff(anim.current_animation)
 	_shake()
 	_flughub()
+	if schild_faust != null:
+		_aufrecht_bild(_dt)
 	if not _fuehr.is_empty():
 		_fuehr_bild(_dt)
 	if not _stopp.is_empty():
@@ -6445,6 +6447,8 @@ class SchildFaust extends SkeletonModifier3D:
 	var oberarm := -2
 	var tief_grad := TIEF_GRAD
 	var fest := false     # 4.4.1: Schild in der festen Faust (figur.gd _schild_fest), dann weder Knick noch Finger
+	var aufrecht: Dictionary = {}     # K1-041: Haltung des Schildarms für einen hohen Schild (figur.gd _aufrecht_bild)
+	var aufrecht_g := 0.0     # und wie weit der Arm in ihr ist
 	var fuehr_achse := Vector3.ZERO     # (10) Schild zur Waffe (figur.gd _fuehr_bild): Achse im Raum des Skeletts
 	var fuehr_rad := 0.0     # und Winkel, um den der linke Oberarm den Schild zur Waffe dreht
 	var fackel: Fackel = null     # K1-122: Fackel in der linken Hand, dann fester Faustschluss um den Stiel
@@ -6464,7 +6468,9 @@ class SchildFaust extends SkeletonModifier3D:
 		# Oberarm um TIEF_GRAD abspreizen, weich ein und aus
 		if oberarm == -2:
 			oberarm = sk.find_bone("upperarm_l")
-		if oberarm >= 0 and anim != null and TIEF_KNIE.has(anim.current_animation):
+		if aufrecht_g > 0.0 and not aufrecht.is_empty():
+			_aufrecht(sk)
+		elif oberarm >= 0 and anim != null and TIEF_KNIE.has(anim.current_animation):
 			var mb: Array = TIEF_KNIE[anim.current_animation]
 			var w := clampf(1.0 - absf(anim.current_animation_position - mb[0]) / mb[1], 0.0, 1.0)
 			if w > 0.0:
@@ -6491,6 +6497,18 @@ class SchildFaust extends SkeletonModifier3D:
 			var pg := sk.get_bone_global_pose(sk.get_bone_parent(b))
 			var achse := (pg.basis.inverse() * quer).normalized()
 			sk.set_bone_pose_rotation(b, Quaternion(achse, deg_to_rad(FAUST_GRAD)) * sk.get_bone_pose_rotation(b))
+
+	## K1-041: der Oberarm steht im Raum des Skeletts wie im Kampfstehen, gleich wie der Rumpf kippt, Ellbogen und Hand wie dort; so
+	## bleibt der Schild aufrecht vor dem Leib und der Griff in der Faust. Mit der Drehung des Rumpfs geht er höchstens „dreh“ mit, sonst
+	## schwingt das Schwert hinein (SS_ParryLeft)
+	func _aufrecht(sk: Skeleton3D) -> void:
+		var d := sk.get_bone_global_pose(int(aufrecht["rumpf"])).basis.get_rotation_quaternion() * (aufrecht["rumpf_q"] as Quaternion).inverse()
+		var gier := clampf(wrapf(2.0 * atan2(d.y, d.w), -PI, PI), -float(aufrecht["dreh"]), float(aufrecht["dreh"]))
+		for b: int in aufrecht["lage"]:
+			var q: Quaternion = aufrecht["lage"][b]
+			if b == oberarm:
+				q = sk.get_bone_global_pose(sk.get_bone_parent(b)).basis.get_rotation_quaternion().inverse() * Quaternion(Vector3.UP, gier) * q
+			sk.set_bone_pose_rotation(b, sk.get_bone_pose_rotation(b).slerp(q, aufrecht_g))
 
 	func _fackel_faust(sk: Skeleton3D) -> void:
 		_fackel_ok = false
@@ -6918,6 +6936,7 @@ func _schichten_schluessel(sk: Skeleton3D) -> Array:
 	var f_rad: float = float(schild_faust.fuehr_rad) if schild_faust != null else 0.0
 	var f_ax: Vector3 = schild_faust.fuehr_achse if schild_faust != null else Vector3.ZERO
 	var f_act: bool = schild_faust.active if schild_faust != null else false
+	var f_auf: float = float(schild_faust.aufrecht_g) if schild_faust != null else 0.0
 	var ff_act: bool = fackel_faust.active if fackel_faust != null and is_instance_valid(fackel_faust) else false
 	var kt: Variant = klinge_tief
 	var k_st: Array = [bool(kt.active), float(kt.ziel), float(kt.gewicht), bool(kt.im_sturz), String(kt.sturz_lage)] if kt != null else []
@@ -6943,7 +6962,7 @@ func _schichten_schluessel(sk: Skeleton3D) -> Array:
 	var sd_st: Array = [bool(sd_m.active), sd_m.ziel_name, float(sd_m.aus_dauer), float(sd_m.aus_ab), float(sd_m.ein_dauer), sd_t] if sd_m != null else []
 	var zm_st: Array = zustand_mod.call("cache_schluessel") if zustand_mod != null and is_instance_valid(zustand_mod) else []
 	var m_xf: Transform3D = model.global_transform if model != null else Transform3D.IDENTITY
-	return [sk.get_instance_id(), _pose_ver, _stab_zwei, anim_nm, cur_nm, f_rad, f_ax, f_act, ff_act,
+	return [sk.get_instance_id(), _pose_ver, _stab_zwei, anim_nm, cur_nm, f_rad, f_ax, f_act, f_auf, ff_act,
 		k_st, sh_st, a_st, n_st, kd_st, at_st, h_st, tr_st, sch_st, sd_st, zm_st, sk.global_transform, m_xf]
 
 func _mit_schichten(fn: Callable, tag: String = "") -> Variant:
@@ -7338,6 +7357,55 @@ func schild_kapseln() -> Array:
 	, "schild")
 
 
+## K1-041 (die gekauften Paraden legen den Schild quer: am runden sieht man es nicht, der Turmschild lag wie ein Brett vor Held und
+## Wolf): ein Schild, der mindestens „hoch_ab“ mal so hoch wie breit ist, bleibt in Block, Parade und dem Zucken danach aufrecht mit
+## der Fläche nach vorn. Zahlen in werte.json „schild_block“. Nur Bild
+func _aufrecht_bild(dt: float) -> void:
+	var r: Dictionary = BrsHeld.lade().get("schild_block", {})
+	var off := _schild()
+	if r.is_empty() or off == "" or anim == null:
+		schild_faust.aufrecht_g = 0.0
+		return
+	if String(schild_faust.aufrecht.get("schild", "")) != off:
+		schild_faust.aufrecht = {"schild": off, "lage": {}}
+		var k: AABB = Halt.gegenstand(off).get("kasten", AABB())
+		if k.size.x > 0.0 and k.size.y >= float(r["hoch_ab"]) * k.size.x:
+			schild_faust.aufrecht["dreh"] = deg_to_rad(float(r["dreh_grad"]))
+			schild_faust.aufrecht["lage"] = _aufrecht_lage()
+	if (schild_faust.aufrecht["lage"] as Dictionary).is_empty():
+		schild_faust.aufrecht_g = 0.0
+		return
+	# der gehaltene Arm (Zucken, Wende) kommt vor dem aufrechten Schild, sonst legt er ihn wieder quer
+	if schild_halt != null and schild_halt.get_index() > schild_faust.get_index():
+		schild_halt.get_parent().move_child(schild_halt, schild_faust.get_index())
+	var g: float = schild_faust.aufrecht_g
+	var an := _schild_wehrt() or g > 0.0 and String(anim.assigned_animation).begins_with("SS_GetHit")
+	schild_faust.aufrecht_g = move_toward(g, 1.0 if an else 0.0, dt / float(r["ein_s"] if an else r["aus_s"]))
+
+
+func _schild_wehrt() -> bool:
+	var nm := String(anim.assigned_animation)
+	return nm.begins_with("SS_Block") or nm.begins_with("SS_Parry")
+
+
+## Drehungen des Schildarms im Kampfstehen: Oberarm im Raum des Skeletts, Schlüsselbein, Unterarm und Hand zum Knochen davor
+func _aufrecht_lage() -> Dictionary:
+	var out := {}
+	var alt := _pose_rein("SS_IdleCombat", 0.0)
+	if alt.is_empty():
+		return out
+	var sk: Skeleton3D = alt[0]
+	for nm: String in SCHILD_ARM:
+		var b := sk.find_bone(nm)
+		if nm == "clavicle_l" and b >= 0:
+			schild_faust.aufrecht["rumpf"] = sk.get_bone_parent(b)
+			schild_faust.aufrecht["rumpf_q"] = sk.get_bone_global_pose(sk.get_bone_parent(b)).basis.get_rotation_quaternion()
+		if b >= 0:
+			out[b] = sk.get_bone_global_pose(b).basis.get_rotation_quaternion() if nm == "upperarm_l" else sk.get_bone_pose_rotation(b)
+	_pose_zurueck(alt)
+	return out
+
+
 ## (10) Schild zur Waffe, Stufe 2 (Chef 21.12., 15:10): wer mit dem Schild abwehrt, führt ihn der Waffe von [von] entgegen, die in
 ## [lands_ms] ankommt. Nur der linke Oberarm dreht, um die Schulter, höchstens max_grad; Zahlen in regeln/waffen_stopp.json
 ## „schild_fuehren“. Nur Bild
@@ -7409,6 +7477,9 @@ func _pose_zurueck(alt: Array) -> void:
 func _schild_voraus(s: float) -> Array:
 	var rad := float(schild_faust.fuehr_rad)
 	schild_faust.fuehr_rad = 0.0
+	var g := float(schild_faust.aufrecht_g)
+	if anim != null and _schild_wehrt():     # K1-041: bis zum Kontakt steht er
+		schild_faust.aufrecht_g = 1.0
 	var alt := []
 	if anim != null and anim.is_playing() and s > 0.0:
 		var nm := String(anim.assigned_animation)
@@ -7419,6 +7490,7 @@ func _schild_voraus(s: float) -> Array:
 	var out := schild_kapseln()
 	_pose_zurueck(alt)
 	schild_faust.fuehr_rad = rad
+	schild_faust.aufrecht_g = g
 	return out
 
 
