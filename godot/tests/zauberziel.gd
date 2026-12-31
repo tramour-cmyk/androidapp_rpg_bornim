@@ -100,7 +100,7 @@ func _lauf() -> void:
 	root.size = Vector2i(540, 1170)
 	OS.set_environment("PLATZ", "lichtung")
 	for z: Array in [["Funkenpfeil", "Z_FUNKEN"], ["Arkanpfeil", "Z_ARKAN"]]:
-		var p: Variant = await _kampf("SPINNE2")
+		var p: Variant = await _kampf("SPINNE")
 		var vs: Variant = kf.ui.kerbe.vs
 		var f: Variant = kf.ui.kerbe.waehlender()
 		var g: Variant = kf.mars.gk.gegner()[0]
