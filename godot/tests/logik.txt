@@ -417,3 +417,4 @@ stich_schild_k1_014
 zauberziel
 guete_schlecht_k1_046
 spinne_begleiter
+aufstieg_siegfenster_k1_088
