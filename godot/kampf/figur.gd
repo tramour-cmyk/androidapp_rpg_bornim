@@ -8668,18 +8668,19 @@ func _blut_bild(dt: float) -> void:
 		for i in w.size():
 			weg = maxf(weg, maxf(((w[i][0] as Vector3) - (w_alt[i][0] as Vector3) - gang).length(), ((w[i][1] as Vector3) - (w_alt[i][1] as Vector3) - gang).length()))
 		if leib.is_empty():
-			leib = _stopp["ziel"].koerper()
+			leib = _ziel_koerper(_stopp["ziel"])
 		# gemessen wird die Stellung im Bild, nicht der Weg dazwischen: eine Klinge dreht sich im Schwung bis 2 m je Bild, die gerade
 		# Verbindung zweier Stellungen ginge durch Körper, die sie nie berührt (gemessen 24.12.: Goblin mit Helm, Hieb)
 		# das Tempo dieses oder des Bilds davor: viele Schwünge bewegen die Klinge nur jedes zweite Bild
 		var tempo_w: float = maxf(weg, float(_stopp["blut_weg"].get(gruppe, 0.0))) / dt
 		_stopp["blut_weg"][gruppe] = weg
+		var vor_schlag := gruppe == "haupt" and float(_stopp["uhr"]) < float(r["ab_s"]) and not (_waffen_stopp_regel().get("schwung_klang_s", {}) as Dictionary).has(schlag_name)
 		var m: Array = _stopp_stelle(w, leib)
 		if float(m[0]) > float(b["beruehrt_m"]):
 			_stopp["blut_frei"][gruppe] = true
 		# je Waffe einmal im Schwung; die Hauptwaffe noch einmal, wo der Waffenhalt sie anhält (steht sie seitdem am Körper, ist es
 		# dieselbe Berührung)
-		elif tempo_w >= float(b["tempo_m_s"]) and bool(_stopp["blut_frei"].get(gruppe, true)):
+		elif not vor_schlag and tempo_w >= float(b["tempo_m_s"]) and bool(_stopp["blut_frei"].get(gruppe, true)):
 			_stopp["blut_frei"][gruppe] = false
 			_blut_feuern(gruppe + "_schwung", m[1])
 	# ohne Berührung: die engste Stelle der Hauptwaffe um den Aufschlag merken (ab kontakt.ab_s, das Ausholen zählt nicht)
@@ -8687,7 +8688,7 @@ func _blut_bild(dt: float) -> void:
 		_stopp["blut_naeher"] = false
 		return
 	if leib.is_empty():
-		leib = _stopp["ziel"].koerper()
+		leib = _ziel_koerper(_stopp["ziel"])
 	var e: Array = _stopp_stelle(jetzt["haupt"], leib)
 	_stopp["blut_naeher"] = float(e[0]) < float(_stopp["blut_fern"])     # die Klinge kommt noch näher: der Aufschlag steht noch aus (Krogg: bis 0,24 s nach dem Soll-Aufschlag)
 	_stopp["blut_fern"] = e[0]
@@ -8826,13 +8827,72 @@ func waffe_stoppt(anlass: String, ziel: Variant, lands_ms: int) -> void:
 
 ## woran die Waffe hält, als [Kapseln, Zahl der Schildkapseln vorn]: der Körper, davor beim Schild der Schild, bei der Parade die Waffe.
 ## Beim Schild ohne die Arme: der Schildarm liegt an ihm, die Waffe hielte sonst am Arm statt am Schild
+func _ziel_koerper(z: Variant) -> Array:
+	var ks: Array = z.koerper()
+	if _stoss_tiefe > 0.0 or z.fighter == null or z.fighter.monster == null:
+		return ks
+	var art := Arena.modell(z.fighter)
+	if not art in ["Skelett", "Wolf", "Riesenratte"]:
+		return ks
+	var s := absf(z.model.global_transform.basis.get_scale().x) if z.model else 1.0
+	var out := []
+	for c: Array in ks:
+		if c.size() > 3:
+			var nl := String(c[3]).to_lower()
+			if art == "Skelett":
+				if nl == "skeletonknight_":
+					continue
+				if nl.contains("calf"):
+					out.append([c[0], c[1], 0.022 * s, c[3]])
+					continue
+				if nl.contains("foot"):
+					out.append([c[0], c[1], 0.023 * s, c[3]])
+					continue
+				if nl.contains("thigh"):
+					out.append([c[0], c[1], 0.022 * s, c[3]])
+					continue
+				if nl.contains("pelvis"):
+					out.append([c[0], c[1], 0.04 * s, c[3]])
+					continue
+				if nl.contains("neck") or nl.contains("hals"):
+					out.append([c[0], c[1], 0.04 * s, c[3]])
+					continue
+				if nl.contains("kopf"):
+					out.append([c[0], c[1], 0.06 * s, c[3]])
+					continue
+			elif art == "Wolf":
+				if nl.contains("head_top") or nl.contains("jaw"):
+					continue
+				if nl.contains("kopf"):
+					out.append([c[0], c[1], 0.022 * s, c[3]])
+					continue
+				if nl.contains("neck") or nl.contains("hals"):
+					out.append([c[0], c[1], 0.08 * s, c[3]])
+					continue
+				if nl.contains("spine"):
+					out.append([c[0], c[1], 0.125 * s, c[3]])
+					continue
+			elif art == "Riesenratte":
+				if nl.contains("root_nub") or nl.contains("tail"):
+					continue
+				if nl.contains("thigh"):
+					out.append([c[0], c[1], 0.04 * s, c[3]])
+					continue
+				if nl.contains("spine") or nl.contains("pelvis"):
+					out.append([c[0], c[1], 0.09 * s, c[3]])
+					continue
+		out.append(c)
+	return out
+
+
 func _stopp_objekte() -> Array:
 	var z: Variant = _stopp["ziel"]
 	var vorn: Array = z.schild_kapseln() if _stopp["anlass"] == "schild" else []
 	var n := vorn.size()
 	if _stopp["anlass"] == "parade":
 		vorn = z._waffe_kapseln(true)
-	return [vorn + (z._koerper_ohne_arme() if n > 0 else z.koerper()), n]
+	var leib: Array = z._koerper_ohne_arme() if n > 0 else _ziel_koerper(z)
+	return [vorn + leib, n]
 
 
 static func _arm_oder_finger(nm: String) -> bool:
@@ -8891,6 +8951,9 @@ func _ziel_halt() -> void:
 		if String(_stopp["ziel_halt"]).begins_with("Drehen") and z.tween != null and z.tween.is_running():
 			_stopp["ziel_tween"] = z.tween
 			z.tween.pause()
+	if _stopp["anlass"] == "treffer":
+		z.zittern_max = minf(z.zittern_max, 0.01)
+		_stopp["halt_zitter"] = true
 
 
 ## ein mit angehaltenes Ziel läuft weiter, wo es angehalten hat, nur wenn es noch steht und noch dieselbe Bewegung hat
@@ -8911,9 +8974,10 @@ func _ziel_weiter() -> void:
 ## die Waffe ist vom Ziel weg: es bewegt sich weiter und zittert wieder frei (nur, wenn sie selbst in ihm steckte)
 func _ziel_los() -> void:
 	_ziel_weiter()
-	if _stopp.get("steckt", false) and is_instance_valid(_stopp.get("ziel")):
+	if (_stopp.get("steckt", false) or _stopp.get("halt_zitter", false)) and is_instance_valid(_stopp.get("ziel")):
 		_stopp["ziel"].zittern_max = INF
 	_stopp.erase("steckt")
+	_stopp.erase("halt_zitter")
 
 
 ## Ende des Stopps
@@ -9167,10 +9231,11 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 			# Bild keine Berührung, spritzt es erst, wenn eine kommt (_blut_bild), sonst am Ende des Schlags (_blut_ohne_kontakt).
 			# Steckt die Klinge seit dem ersten Schwung noch im Körper (blut_frei), ist es dieselbe Berührung
 			if _beruehrung_gefragt() and bool(_stopp["blut_frei"].get("haupt", true)):
-				var im_bild: Array = _stopp_stelle(_waffe_kapseln(true), _stopp["ziel"].koerper())
+				var im_bild: Array = _stopp_stelle(_waffe_kapseln(true), _ziel_koerper(_stopp["ziel"]))
 				if float(im_bild[0]) <= float((_waffen_stopp_regel().get("blut", {}) as Dictionary).get("beruehrt_m", 0.0)):
 					_stopp["blut_frei"]["haupt"] = false
 					_blut_feuern("haupt", im_bild[1])
+			_ziel_halt()     # Zucken/Treffer nicht während des Halts weglaufen lassen
 			if OS.get_environment("MESS") != "":
 				print("STOPP %s %s %s bei %.3f s, %.3f s zum Aufschlag, Abstand %.3f" % [fighter.id, schlag_name, _stopp["anlass"], anim.current_animation_position, _stopp["uhr"], float(_stopp["nah"])])
 			return
