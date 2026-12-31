@@ -808,8 +808,8 @@
       "marke": "870.14.zauber.arkan"
     },
     "Z_STRAHLEN": {
-      "de": "Drei Strahlen Glut, jeder auf ein Ziel deiner Wahl. Feuer.",
-      "en": "Three rays of embers, each at a target of your choice. Fire.",
+      "de": "Drei Strahlen Glut auf dein Ziel. Fällt es, treffen die übrigen den nächsten Gegner. Feuer.",
+      "en": "Three rays of embers at your target. If it falls, the rest strike the next foe. Fire.",
       "marke": "870.14.zauber.strahlen",
       "entwurf": true
     },
