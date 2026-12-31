@@ -14,6 +14,7 @@ extends SkeletonModifier3D
 #   zuenden:  28.12.: ueber Ruhe_Greifen fuehrt die linke Hand an den Kopf der Wandfackel (feuer), bei jedem Volk (held.gd zuende)
 #   braten:   966: der Held haelt am Lagerfeuer ein Stueck Fleisch am Stock in die Glut neben dem Kessel (held.gd hocke, brate)
 #   ruehren:  K1-051: die Hand hoch vor dem Kessel, der Stock steil hinein, sein Ende kreist im Sud (spiel.gd braue_am_kessel)
+#   schmieden: K1-075: der Hammer erhoben vor dem Amboss (brat_ort: seine Bahn), hiebe() schlaegt einmal zu (spiel.gd flicke_am_amboss)
 #   essen:    Chef 28.12., 21:08: der Held fuehrt das gebratene Fleisch zum Mund (held.gd iss), ueber Stehen und Hocken wie trinken_sitz
 #             ueber Sitzen. Consume der UAL2 am Bild verworfen: linke Hand leer vors Kinn, eine Sekunde, nur im Stehen
 # 11.12. Bildpruefer: Richtungen allein zeigten „ins Leere“ und „Hand an der Nase“; jetzt Zielpunkte mit Ellbogen (zwei Knochen).
@@ -92,6 +93,7 @@ func _process_modification_with_delta(delta: float) -> void:
 		w = move_toward(w, 0.0, delta / ein)
 	var gross := smoothstep(0.2, 1.0, w)   # Stock und Becher wachsen mit der Pose aus der Hand und schwinden mit ihr (Bildpruefer: „plötzlich da“)
 	if stock: stock.visible = _zeige in ["stochern", "braten", "ruehren"] and gross > 0.02
+	if hammer: hammer.visible = _zeige == "schmieden" and gross > 0.02
 	if fleisch: fleisch.visible = _zeige == "braten"
 	if bissen: bissen.visible = _zeige == "essen" and gross > 0.02
 	if pose == "essen": ess_t += maxf(delta, 0.0)
@@ -108,6 +110,7 @@ func _process_modification_with_delta(delta: float) -> void:
 			if _b[n] < 0: _b.clear(); _fehlt = true; return
 		_b["middle_01_r"] = sk.find_bone("middle_01_r")   # darf fehlen
 		_b["middle_01_l"] = sk.find_bone("middle_01_l")
+	if pose == "schmieden": _masse_nehmen(sk)
 	_auf = move_toward(_auf, aufrichten_grad, delta * _zahl("aufrichten_grad_je_s", 40.0))
 	if absf(_auf) > 0.01: _aufrichten(sk, _auf)
 	if not abgelegt.is_empty(): _lege_ab(sk, delta)
@@ -272,7 +275,35 @@ func _process_modification_with_delta(delta: float) -> void:
 			_richte(sk, _b["hand_r"], _b["middle_01_r"], topf - griff, e)
 			var rein := topf - sk.get_bone_global_pose(_b["hand_r"]).origin
 			_stock(sk, rein.normalized(), _zahl("stock_m", 0.85) - rein.length() * sk.global_basis.get_scale().x)
-
+		"schmieden":
+			# hub 1: der Hammer ueber der Schulter, 0: die Bahn getroffen; die Faust fasst das Ende des Stiels
+			var hub := _hub()
+			var her := -Vector3(sin(r), 0.0, cos(r))   # von der Bahn zu ihm; er steht nicht mittig davor (amboss_platz)
+			var stiel := _zahl("hammer_stiel_m", 0.34)
+			_neigung = move_toward(_neigung, neigung_grad, delta * _zahl("aufrichten_grad_je_s", 40.0))
+			var hin := (-her).rotated(her.cross(Vector3.UP).normalized(), deg_to_rad(_neigung))   # der Stiel faellt zum Kopf hin ab
+			var tief := brat_ort + Vector3.UP * _zahl("hammer_kopf_m", 0.12) * 0.5 - hin * stiel
+			var hoch := tief + (Vector3.UP * _zahl("schmieden_hub_m", 0.42) + her * _zahl("schmieden_hub_her_m", 0.08) + her.cross(Vector3.UP) * -_zahl("schmieden_hub_quer_m", 0.18)) * m * sk.global_basis.get_scale().x
+			var achse := hin.slerp((Vector3.UP * _zahl("schmieden_auf", 1.0) + her * _zahl("schmieden_zurueck", 0.1)).normalized(), hub).normalized()
+			var inv_t := sk.global_transform.affine_inverse()
+			var soll: Vector3 = inv_t * tief.lerp(hoch, hub)
+			var ax: Vector3 = (sk.global_basis.inverse() * achse).normalized()
+			var mi: Array = trinken_daten()["griff_mitte"]
+			var mu: Array = trinken_daten()["griff_mund"]
+			var hk := (sk.get_bone_global_pose(_b["middle_01_r"]).origin - sk.get_bone_global_pose(_b["hand_r"]).origin).length() / _zahl("essen_hand_m", 0.113)
+			var faust := Vector3(mi[0], mi[1], mi[2]) * hk
+			var daumen := (Vector3(mu[0], mu[1], mu[2]) - Vector3(mi[0], mi[1], mi[2])).normalized()
+			# mehrmals wie beim Essen: die Faustmitte haengt an der Drehung der Hand
+			var ziel := soll
+			for i in int(_zahl("essen_schritte", 5.0)):
+				_greife(sk, "r", ziel, -oben + quer * _zahl("schmieden_ellbogen_quer", 0.5), e if i == 0 else 1.0)
+				var hp := sk.get_bone_global_pose(_b["hand_r"])
+				hp.basis = Basis(Quaternion.IDENTITY.slerp(Quaternion((hp.basis * daumen).normalized(), ax), e)) * hp.basis
+				sk.set_bone_global_pose(_b["hand_r"], hp)
+				ziel = hp.origin + (soll - hp * faust) * e
+			var c := sk.get_bone_global_pose(_b["hand_r"]) * faust
+			_faust(sk, c, ax, e, _zahl("hammer_stiel_r_m", 0.014) / sk.global_basis.get_scale().x, INF)
+			_hammer(sk.global_transform * c, achse, gross)
 		"essen":
 			# das obere Ende des Fleischs geht zum Mund, die Faust haelt das untere; dazwischen kaut er, das Fleisch vor der Brust
 			var bi := _bisse()
@@ -427,6 +458,92 @@ func _stock_bauen() -> void:
 	stock_glut.material_override = glm
 	stock_glut.position = Vector3(0.0, cm.height * 0.5, 0.0)
 	stock.add_child(stock_glut)
+
+## K1-075: ein Schlag auf den Amboss; der Hammer faellt, bleibt kurz liegen und geht wieder hoch. Sekunden, bis er trifft
+var hammer: Node3D = null
+var _hieb_t := -1.0
+func hiebe() -> float:
+	_hieb_t = t
+	return _zahl("schmieden_fall_s", 0.12)
+
+## K1-075: wo er vor der Mitte des Ambosses [bahn] (Welt) steht: x so weit nach links, dass der Hammer vor der rechten Schulter faellt und
+## nicht vor dem Gesicht, y so weit zurueck, dass sein Arm die Bahn erreicht. Aus Schulter und Armlaenge der Figur gerechnet, fuer jedes
+## Volk gleich: von allen Haltungen, die treffen, die mit wenig Beugung und flachem Stiel; setzt aufrichten_grad und neigung_grad
+func amboss_platz(bahn: Vector3) -> Vector2:
+	var nah := _zahl("schmieden_nah_m", 0.5)
+	if _masse.is_empty(): return Vector2(0.0, nah)
+	var stiel := _zahl("hammer_stiel_m", 0.34)
+	var beugen := _zahl("schmieden_beugen_grad", 40.0)
+	var neigen := _zahl("schmieden_neigung_grad", 26.0)
+	var best := INF
+	var platz := Vector2(0.0, nah)
+	for b in range(0, int(beugen) + 1, 2):
+		var s := _schulter(float(b))
+		for g in range(0, int(neigen) + 1, 2):
+			var griff := bahn.y - koerper.global_position.y + _zahl("hammer_kopf_m", 0.12) * 0.5 + stiel * sin(deg_to_rad(g))
+			var frei := pow(_masse["arm"], 2.0) - pow(s.y - griff - clampf(s.y - griff, 0.0, _masse["hand"]), 2.0)   # von oben kommt die Hand noch dazu
+			var weit := s.z + sqrt(maxf(0.0, frei)) + stiel * cos(deg_to_rad(g))
+			var preis := pow(b / beugen, 2.0) + pow(g / neigen, 2.0) + maxf(0.0, nah - weit) * 1000.0   # reicht er nirgends, die Haltung, bei der am wenigsten fehlt
+			if preis >= best: continue
+			best = preis
+			platz = Vector2(s.x, clampf(weit, nah, _zahl("schmieden_weit_m", 0.64)))
+			aufrichten_grad = -float(b)
+			neigung_grad = float(g)
+	return platz
+
+var neigung_grad := 0.0
+var _neigung := 0.0
+var _masse := {}   # Rueckenknochen und Schulter vor dem Beugen (x rechts, y hoch, z vorn, Meter ab Fuss); „arm“ fast gestreckt, „hand“ vom Gelenk zur Faust
+func _masse_nehmen(sk: Skeleton3D) -> void:
+	var zu := Transform3D(Basis(Vector3.UP, koerper.global_rotation.y + PI), koerper.global_position).affine_inverse() * sk.global_transform
+	for n: String in ["spine_02", "spine_03", "upperarm_r", "lowerarm_r", "hand_r", "middle_01_r"]:
+		var p: Vector3 = zu * sk.get_bone_global_pose(_b[n]).origin
+		_masse[n] = Vector3(p.x, p.y, -p.z)
+	_masse["arm"] = ((_masse["upperarm_r"] as Vector3).distance_to(_masse["lowerarm_r"]) + (_masse["lowerarm_r"] as Vector3).distance_to(_masse["hand_r"])) * _zahl("schmieden_arm_anteil", 0.95)
+	_masse["hand"] = (_masse["hand_r"] as Vector3).distance_to(_masse["middle_01_r"]) * _zahl("schmieden_hand_anteil", 0.6)
+
+## die rechte Schulter, um grad vorgebeugt (wie _aufrichten: je Rueckenknochen die Haelfte)
+func _schulter(grad: float) -> Vector3:
+	var beuge := Basis(Vector3.RIGHT, deg_to_rad(grad) * 0.5)
+	var o3: Vector3 = _masse["spine_02"] + beuge * (_masse["spine_03"] - _masse["spine_02"])
+	return o3 + beuge * beuge * (_masse["upperarm_r"] - _masse["spine_03"])
+
+func _hub() -> float:
+	if _hieb_t < 0.0: return 1.0
+	var s := t - _hieb_t
+	var fall := _zahl("schmieden_fall_s", 0.12)
+	if s < fall: return 1.0 - pow(s / fall, 2.0)
+	return smoothstep(0.0, 1.0, (s - fall - _zahl("schmieden_liegt_s", 0.25)) / _zahl("schmieden_heben_s", 0.4))
+
+## [griff] Faustmitte, [achse] vom Griff zum Kopf (Welt); der Kopf steht quer zum Stiel, seine Bahn nach unten
+func _hammer(griff: Vector3, achse: Vector3, k: float) -> void:
+	if hammer == null: _hammer_bauen()
+	var kopf := (Vector3.UP - achse * achse.y)
+	if kopf.length() < 0.2: kopf = koerper.global_basis.z - achse * achse.dot(koerper.global_basis.z)
+	kopf = kopf.normalized()
+	hammer.global_transform = Transform3D(Basis(achse.cross(kopf), achse, achse.cross(kopf).cross(achse)).orthonormalized().scaled(Vector3.ONE * maxf(k, 0.01)), griff)
+
+func _hammer_bauen() -> void:
+	hammer = Node3D.new()
+	hammer.top_level = true
+	koerper.add_child(hammer)
+	var a: Dictionary = Leute.ruhe_daten()["arme"]
+	var stiel := _zahl("hammer_stiel_m", 0.34)
+	var hinten := _zahl("hammer_ende_m", 0.07)
+	var cm := CylinderMesh.new()
+	cm.top_radius = _zahl("hammer_stiel_r_m", 0.014); cm.bottom_radius = cm.top_radius; cm.height = stiel + hinten
+	cm.radial_segments = 8
+	var bm := BoxMesh.new()
+	var kd := _zahl("hammer_kopf_dick_m", 0.055)
+	bm.size = Vector3(kd, kd, _zahl("hammer_kopf_m", 0.12))
+	for x: Array in [[cm, (stiel - hinten) * 0.5, "stock_farbe"], [bm, stiel, "hammer_farbe"]]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = x[0]
+		mi.position.y = x[1]
+		var mt := Licht.matt(StandardMaterial3D.new())
+		mt.albedo_color = Color(String(a[x[2]]))
+		mi.material_override = mt
+		hammer.add_child(mi)
 
 ## W12: ein Lappen flach unter der rechten Hand (Groesse, Farbe in daten/ruhe.json „arme“), waechst mit der Pose aus der Hand
 func _lappen(sk: Skeleton3D, k: float) -> void:

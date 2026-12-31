@@ -1364,6 +1364,25 @@ def markt_stand(c, r):
                     tt = dict(t)
                     if 'farben' in t: tt['farbe'] = t['farben'][k % len(t['farben'])]
                     eigen_teil(t['eigen'], M, tt)
+AMBOSS_EISEN = lin(0x8C8A8C)
+def amboss(c, r):
+    """K1-075 (Chef 31.12.): Borins Amboss auf dem Klotz vor der ausgebrannten Schmiede, die Bahn hoch_cm (karten.json kacheln) ueber dem
+    Boden und mit ihrer Mitte auf der Kachelmitte, lange Seite nach Sueden: dort schlaegt der Held (spiel.gd flicke_am_amboss)"""
+    hoch = float(KARTEN['kacheln'][ch(c, r)]['hoch_cm'])
+    pts = [q for f in props_netz('Anvil_Log', 4000) for q in f[0]]
+    oben = max(q.z for q in pts); s = hoch / oben
+    bahn = [q for q in pts if q.z > oben - 0.5]
+    m = Vector([(min(q[k] for q in bahn) + max(q[k] for q in bahn)) / 2 for k in range(2)] + [0])
+    M = Matrix.Translation(tile_c(c, r)) @ Matrix.Scale(s, 4) @ Matrix.Translation(-m)
+    for pts, cols, mn, sm in props_netz('Anvil_Log', 4000):
+        wp = [M @ q for q in pts]
+        nz = max(0.0, (wp[1] - wp[0]).cross(wp[-1] - wp[0]).normalized().z)
+        if mn == 'MI_Trim_Metal': mat, fs = 'weiss', [sc(AMBOSS_EISEN, 1.0 + 0.8 * nz)] * len(wp)   # Bahn blank geschlagen, Flanken dunkler
+        elif mn == 'MI_Trim_Furniture': mat, fs = 'holz', [W1] * len(wp)
+        else: mat, fs = 'weiss', [mixc(k, (sum(k) / 3,) * 3, 0.35) for k in cols]
+        with use(mat):
+            n0 = len(DORF.V); add_face(DORF, wp, W1); DORF.C[n0:] = fs
+        if sm: DORF.S.add(len(DORF.F) - 1)
 SACKSCHATTEN = []   # (Kachel x, y), Breite je Sack: weicher Fussschatten in boden-maske.png
 SACK = [(0, 0), (0, 23), (3, 27), (12, 28), (24, 27), (32, 24), (38, 17), (42, 11), (45, 9), (48, 9), (51, 12.5), (54, 15), (55, 10.5), (53, 0)]
 SACK_FRANSE = 8   # ab dieser Stufe (Schopf ueber der Schnur) franst der Rand aus
@@ -2039,6 +2058,7 @@ for r in range(R0, R1 + 1):
         elif t == 'l': gruppe('laterne', c, r, lamp, c, r)
         elif t == 'n': bench(c, r)
         elif t == 'b': barrel(c, r)
+        elif t == '@': gruppe('amboss', c, r, amboss, c, r)
         elif t == 'T': low(c, r, LOW[(c, r)]) if (c, r) in LOW else tree(c, r)
         elif t == 'f': flowers(c, r)
         elif t == 'q': qq.append((c, r))

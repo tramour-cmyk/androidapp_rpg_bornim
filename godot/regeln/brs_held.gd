@@ -511,8 +511,20 @@ func ablegen_ausgeblendet() -> Array:
 			ausruestung.erase(p)
 	return weg
 
+## was der Held zu Beginn traegt: die Liste seiner Herkunft (welt „start“). K1-075 (Chef 31.12.): der Wanderer beginnt mit der Waffe,
+## die er gelernt hat; je Fertigkeit eine Waffe (welt „start_waffe“), die zuerst gewaehlte zaehlt; ohne Eintrag bleibt die der Liste
+func startausruestung() -> Array:
+	var liste: Array = (welt().get("start", {}).get(herkunft, []) as Array).duplicate()
+	var je: Dictionary = welt().get("start_waffe", {}).get(herkunft, {})
+	for f: Variant in wahl:
+		if not je.has(f): continue
+		for i in liste.size():
+			if WAFFE_GRUPPE.has(liste[i]): liste[i] = je[f]
+		break
+	return liste
+
 func ausstatten(neue_uid: Callable = Callable()) -> void:
-	for id in welt().get("start", {}).get(herkunft, []):
+	for id in startausruestung():
 		if daten().get("grundformen", {}).has(id):
 			var g := {"uid": neue_uid.call() if neue_uid.is_valid() else 0, "base": String(id), "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null}
 			if ist_waffe(g) and waffe() != null: zweite = g     # Jägerkind (28.12.): die zweite Waffe der Liste in den Platz „Zweitwaffe“
