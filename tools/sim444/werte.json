@@ -572,6 +572,8 @@
    "schule": "Schutzmagie",
    "ruestung": 2,
    "kosten": 4,
+   "ab": 10,
+   "_ab": "K1-075 (Chef 31.12.): wer Schutzmagie frei wählt, kann ihn sofort",
    "_bannschild": "A: einmal je Kampf in Runde 1, Ruestung +2, Abzug mit Schutzmagie als Fertigkeit"
   },
   "_neu": "870.3 (870a 3 A, Namen STORY-BRS-KOENNEN.md [870.14.zauber.*]): Zahlen A, gemessen mit 444 Teil 7; 'ab' = Fertigkeitswert der Schule; 'ziele': eins, reihe (vordere oder gewaehlte Reihe), drei (drei Strahlen, je ein Ziel)",

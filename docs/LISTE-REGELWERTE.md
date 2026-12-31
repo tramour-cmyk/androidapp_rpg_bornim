@@ -447,6 +447,7 @@ Gelesen in: `regeln/mars.gd`, Sim.
 | `schule` | Schutzmagie | – | `regeln/brs_held.gd`, `regeln/kerbe.gd`, +2, Sim. |
 | `ruestung` | 2 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +3, Sim. |
 | `kosten` | 4 | – | `regeln/kerbe.gd`, `regeln/mars.gd`, Sim. |
+| `ab` | 10 | K1-075 (Chef 31.12.): wer Schutzmagie frei wählt, kann ihn sofort | `regeln/brs_held.gd`, `regeln/mars.gd` |
 
 - **bannschild:** A: einmal je Kampf in Runde 1, Ruestung +2, Abzug mit Schutzmagie als Fertigkeit
 
@@ -2416,7 +2417,7 @@ Gelesen in: `regeln/kerbe.gd`, `regeln/mars.gd`, Sim.
 - **Regel** (`DESIGN-BRS.md` „10. Herstellen und Sammeln“): Fleisch, Fell, Knochen, Sehnen, Zähne – erlegte Tiere – Jagd (Zerlegen nach dem Sieg; ohne Jagd weniger und schlechtere Teile, nie nichts)
 - **Regel** (`DESIGN-BRS.md` „11. Ausrüstung: Seltenheit, Abnutzung und Reparatur“): am Kampfende verliert jedes angelegte Stück, das laut Katalog abnutzt, 4 Punkte × Stufenfaktor (stärkster Gegner) × Güte (Schlecht 1,5, Normal 1, Gut 0,75, Meisterhaft 0,5): Normal gegen gleich Starke Beschädigt nach 13, Defekt nach 25 Kämpfen.
 - **Herkunft der Zahlen:** Stufe 3 (447.3): N 8 Tiere beruhigen, N 10 Zerlegen, N 11 Abnutzung und Reparatur; Gold, Beute, Preise, Startausruestung aus der alten Fassung (Monsters.kt, Items.kt, Rules.kt; Katalog 458 'alt'); alles Uebrige A
-- **Gelesen von:** `regeln/abnutzung.gd`, `regeln/ansehen.gd`, `regeln/reparatur.gd`, `skripte/spiel.gd`, `tools/sim444/sim.py`
+- **Gelesen von:** `regeln/abnutzung.gd`, `regeln/ansehen.gd`, `regeln/flicken.gd`, `regeln/reparatur.gd`, `skripte/spiel.gd`, `tools/sim444/sim.py`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -2565,8 +2566,9 @@ Gelesen in: `regeln/reparatur.gd`, `skripte/spiel.gd`, Sim.
 
 Herkunft: Startausruestung je Waffen- und Ruestungsart: Gegenstand als Kennung (Name und Ladenpreis aus dem Gegenstandskatalog, 161 Schritt 1), Material und Reparaturrang nach N 11 (A)
 
-Gelesen in: `skripte/spiel.gd`, Sim.
+Gelesen in: `regeln/flicken.gd`, `skripte/spiel.gd`, Sim.
 
+- **flicken:** K1-075: Zweihänder, Stangenwaffen, Wurfwaffen und Schwere Rüstung für den Amboss (flicken.gd), Ränge nach DESIGN-BRS.md 11
 - **holz:** A: Boegen repariert der Schmied (Geselle), N 11 nennt Boegen beim Gesellen ohne Werkstoff
 
 #### wirtschaft.ausruestung.Einhänder
@@ -2576,8 +2578,8 @@ Gelesen in: Sim.
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `kennung` | longsword | – | Sim. |
-| `material` | Metall | – | Sim. |
-| `rang` | Geselle | – | Sim. |
+| `material` | Metall | – | `regeln/flicken.gd`, Sim. |
+| `rang` | Geselle | – | `regeln/flicken.gd`, Sim. |
 
 #### wirtschaft.ausruestung.Bogen
 
@@ -2586,8 +2588,8 @@ Gelesen in: Sim.
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `kennung` | shortbow | – | Sim. |
-| `material` | Holz | – | Sim. |
-| `rang` | Geselle | – | Sim. |
+| `material` | Holz | – | `regeln/flicken.gd`, Sim. |
+| `rang` | Geselle | – | `regeln/flicken.gd`, Sim. |
 
 #### wirtschaft.ausruestung.Dolche
 
@@ -2596,8 +2598,8 @@ Gelesen in: Sim.
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `kennung` | dagger | – | Sim. |
-| `material` | Metall | – | Sim. |
-| `rang` | Anfänger | – | Sim. |
+| `material` | Metall | – | `regeln/flicken.gd`, Sim. |
+| `rang` | Anfänger | – | `regeln/flicken.gd`, Sim. |
 
 #### wirtschaft.ausruestung.Stumpfe Waffen
 
@@ -2606,8 +2608,8 @@ Gelesen in: Sim.
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `kennung` | mace | – | Sim. |
-| `material` | Metall | – | Sim. |
-| `rang` | Anfänger | – | Sim. |
+| `material` | Metall | – | `regeln/flicken.gd`, Sim. |
+| `rang` | Anfänger | – | `regeln/flicken.gd`, Sim. |
 
 #### wirtschaft.ausruestung.Mittlere Rüstung
 
@@ -2616,26 +2618,54 @@ Gelesen in: Sim.
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `kennung` | chain_shirt | – | Sim. |
-| `material` | Metall | – | Sim. |
-| `rang` | Geselle | – | Sim. |
+| `material` | Metall | – | `regeln/flicken.gd`, Sim. |
+| `rang` | Geselle | – | `regeln/flicken.gd`, Sim. |
 
 #### wirtschaft.ausruestung.Leichte Rüstung
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `kennung` | leather | – | Sim. |
-| `material` | Leder | – | Sim. |
-| `rang` | Anfänger | – | Sim. |
+| `material` | Leder | – | `regeln/flicken.gd`, Sim. |
+| `rang` | Anfänger | – | `regeln/flicken.gd`, Sim. |
 
 #### wirtschaft.ausruestung.Schild
 
-Gelesen in: Sim.
+Gelesen in: `regeln/flicken.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `kennung` | shield | – | Sim. |
-| `material` | Metall | – | Sim. |
-| `rang` | Geselle | – | Sim. |
+| `material` | Metall | – | `regeln/flicken.gd`, Sim. |
+| `rang` | Geselle | – | `regeln/flicken.gd`, Sim. |
+
+#### wirtschaft.ausruestung.Zweihänder
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `material` | Metall | – | `regeln/flicken.gd`, Sim. |
+| `rang` | Geselle | – | `regeln/flicken.gd`, Sim. |
+
+#### wirtschaft.ausruestung.Stangenwaffen
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `material` | Metall | – | `regeln/flicken.gd`, Sim. |
+| `rang` | Geselle | – | `regeln/flicken.gd`, Sim. |
+
+#### wirtschaft.ausruestung.Wurfwaffen
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `material` | Metall | – | `regeln/flicken.gd`, Sim. |
+| `rang` | Anfänger | – | `regeln/flicken.gd`, Sim. |
+
+#### wirtschaft.ausruestung.Schwere Rüstung
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `material` | Metall | – | `regeln/flicken.gd`, Sim. |
+| `rang` | Meister | – | `regeln/flicken.gd`, Sim. |
 
 #### wirtschaft.ausruestung.material_fertigkeit
 
@@ -2643,7 +2673,7 @@ Gelesen in: Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Metall` | Schmieden | – | – |
+| `Metall` | Schmieden | – | `regeln/flicken.gd` |
 | `Leder` | Schneidern | – | – |
 | `Stoff` | Schneidern | – | – |
 | `Holz` | Schmieden | – | – |
@@ -2687,10 +2717,10 @@ Gelesen in: Sim.
 | `volk_max` | 9 | E 78: das Volk hebt bis 9; 933 A (Chef 11.11., 13:07): senkt bis 2 (vorher nie unter 3) | `regeln/brs_held.gd` |
 | `volk_min` | 2 | – | `regeln/brs_held.gd` |
 | `wanderer_fertigkeiten` | 2 | – | `regeln/brs_held.gd` |
-| `nicht_waehlbar` | Bergbau, Illusion, Beschwörung, Fallen entschärfen, Tiere beruhigen, Angeln, Jagd, Schmieden, Schneidern, Runenkunde | Chef 28.12.2026, 15:29: Ja zu „Soll alles, was noch nichts bewirkt, bis dahin grau und nicht wählbar sein?“: alle Fertigkeiten aus „ohne_wirkung“, sichtbar, wieder wählbar, sobald sie wirken; gilt nur für die eigene Wahl, nicht für die feste Ausstattung der Herkünfte und nicht für Spielstände. Vorher 984.1 (Chef 11.11., 20:12 „984 A“): Illusion und Beschwörung in Kapitel 1 nicht zur Wahl wie Bergbau (461c) | `regeln/brs_held.gd` |
+| `nicht_waehlbar` | Bergbau, Illusion, Beschwörung, Fallen entschärfen, Tiere beruhigen, Angeln, Jagd, Schneidern, Runenkunde | Chef 28.12.2026, 15:29: Ja zu „Soll alles, was noch nichts bewirkt, bis dahin grau und nicht wählbar sein?“: alle Fertigkeiten aus „ohne_wirkung“, sichtbar, wieder wählbar, sobald sie wirken; gilt nur für die eigene Wahl, nicht für die feste Ausstattung der Herkünfte und nicht für Spielstände. Vorher 984.1 (Chef 11.11., 20:12 „984 A“): Illusion und Beschwörung in Kapitel 1 nicht zur Wahl wie Bergbau (461c) | `regeln/brs_held.gd` |
 | `im_menue_verborgen` | Bergbau, Illusion, Beschwörung | Was das Heldenmenü (Reiter „Fertigkeiten“) unter den ungeübten nicht nennt; Stand vor dem 28.12., als es dafür „nicht_waehlbar“ las | `skripte/menue.gd` |
 | `verborgen` | Bergbau | 461c: Bergbau zeigt sich erst ab Kapitel 2; die übrigen nicht wählbaren stehen bei der Erschaffung matt da (984.1, Fund t278.38) | `regeln/brs_held.gd` |
-| `ohne_wirkung` | Fallen entschärfen, Illusion, Beschwörung, Tiere beruhigen, Bergbau, Angeln, Jagd, Schmieden, Schneidern, Runenkunde | Release-Plan Block C (Chef 28.12.2026, 15:29: grau und nicht wählbar, bis es wirkt, siehe „nicht_waehlbar“): was in Kapitel 1 nichts bewirkt und in der Erschaffung den Satz [954.1.spaeter] trägt; vorher im Code (erschaffung_brs.gd OHNE_WIRKUNG). Am Code belegt 24.12.: keine Stelle liest den Wert dieser Fertigkeiten, Illusion und Beschwörung haben keinen Zauber. Aus der alten Liste entfallen, weil sie wirken: Überreden (Probe bei Pim), Einschüchtern (Späher verjagen), Heilkunde (Verband), Spähen (Gegner lesen). Neu: Bergbau. 28.12.: Wurfwaffen entfallen, es gibt Wurfmesser (Chef 28.12., 15:46). Schleichen wirkt seit dem 28.12. (welt „schleichen“), das Hügelvolk seit dem 29.12. (voelker „neue_wuerfe_je_kampf“), Schlösser knacken seit K1-090 (welt „knacken“, 4 verschlossene Truhen ohne Fallen) | `skripte/erschaffung_brs.gd` |
+| `ohne_wirkung` | Fallen entschärfen, Illusion, Beschwörung, Tiere beruhigen, Bergbau, Angeln, Jagd, Schneidern, Runenkunde | Release-Plan Block C (Chef 28.12.2026, 15:29: grau und nicht wählbar, bis es wirkt, siehe „nicht_waehlbar“): was in Kapitel 1 nichts bewirkt und in der Erschaffung den Satz [954.1.spaeter] trägt; vorher im Code (erschaffung_brs.gd OHNE_WIRKUNG). Am Code belegt 24.12.: keine Stelle liest den Wert dieser Fertigkeiten, Illusion und Beschwörung haben keinen Zauber. Aus der alten Liste entfallen, weil sie wirken: Überreden (Probe bei Pim), Einschüchtern (Späher verjagen), Heilkunde (Verband), Spähen (Gegner lesen). Neu: Bergbau. 28.12.: Wurfwaffen entfallen, es gibt Wurfmesser (Chef 28.12., 15:46). Schleichen wirkt seit dem 28.12. (welt „schleichen“), das Hügelvolk seit dem 29.12. (voelker „neue_wuerfe_je_kampf“), Schlösser knacken seit K1-090 (welt „knacken“, 4 verschlossene Truhen ohne Fallen) | `skripte/erschaffung_brs.gd` |
 
 ### erschaffung.voelker
 
@@ -2937,6 +2967,35 @@ Gelesen in: Sim.
 | `leicht_s` | 1,5 | – | – |
 | `urteil_s` | 0,6 | – | – |
 
+### welt.flicken
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `metall` | Eisen, Platte, Kette, Schuppe, Schiene | – | – |
+| `holz` | quarterstaff, staff, wand | – | – |
+| `meisterwerk_guete` | 2 | – | – |
+| `meisterwerk_rang` | Meister | – | – |
+| `schlaege` | 0, 1, 2, 3 | – | – |
+| `uebung` | 1, 2, 3 | – | Sim. |
+| `ring_ms` | 1000 | – | – |
+| `ring_je_schmieden` | 42 | – | – |
+| `fenster_ms` | 260 | – | – |
+| `fenster_je_schmieden` | 10 | – | – |
+| `geh_max_s` | 4 | – | – |
+| `leicht_s` | 0,7 | – | – |
+| `urteil_s` | 0,6 | – | – |
+
+#### welt.flicken.gewicht
+
+Gelesen in: `regeln/brs_held.gd`
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `MEDIUM` | Mittlere Rüstung | – | `regeln/brs_held.gd` |
+| `HEAVY` | Schwere Rüstung | – | `regeln/brs_held.gd` |
+
+- **sonst:** Leichte Rüstung
+
 ### welt.ausdauer
 
 Gelesen in: `regeln/brs_held.gd`
@@ -2957,6 +3016,14 @@ Gelesen in: `regeln/brs_held.gd`
 | `forest` | Wald | – | – |
 | `deep_forest` | Tiefer Wald | – | – |
 | `cave` | Höhle | – | – |
+
+### welt.start_waffe
+
+Gelesen in: `regeln/brs_held.gd`
+
+| Eintrag | Einhänder | Bogen | Dolche | Stangenwaffen | Stumpfe Waffen | Wurfwaffen |
+|---|---|---|---|---|---|---|
+| Wanderer | shortsword | shortbow | dagger | spear | quarterstaff | throwing_knife |
 
 ### welt.start
 
