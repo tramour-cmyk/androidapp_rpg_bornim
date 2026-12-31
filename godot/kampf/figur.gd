@@ -6449,6 +6449,7 @@ class SchildFaust extends SkeletonModifier3D:
 	var fest := false     # 4.4.1: Schild in der festen Faust (figur.gd _schild_fest), dann weder Knick noch Finger
 	var aufrecht: Dictionary = {}     # K1-041: Haltung des Schildarms für einen hohen Schild (figur.gd _aufrecht_bild)
 	var aufrecht_g := 0.0     # und wie weit der Arm in ihr ist
+	var weich_g := 0.0     # und wie weit er dabei für das Ausweichen zur Schildseite geöffnet ist
 	var fuehr_achse := Vector3.ZERO     # (10) Schild zur Waffe (figur.gd _fuehr_bild): Achse im Raum des Skeletts
 	var fuehr_rad := 0.0     # und Winkel, um den der linke Oberarm den Schild zur Waffe dreht
 	var fackel: Fackel = null     # K1-122: Fackel in der linken Hand, dann fester Faustschluss um den Stiel
@@ -6504,6 +6505,8 @@ class SchildFaust extends SkeletonModifier3D:
 	func _aufrecht(sk: Skeleton3D) -> void:
 		var d := sk.get_bone_global_pose(int(aufrecht["rumpf"])).basis.get_rotation_quaternion() * (aufrecht["rumpf_q"] as Quaternion).inverse()
 		var gier := clampf(wrapf(2.0 * atan2(d.y, d.w), -PI, PI), -float(aufrecht["dreh"]), float(aufrecht["dreh"]))
+		if weich_g > 0.0:     # Ausweichen: mit dem Rumpf ganz mit und offen zur Schildseite, sonst liegt das Schwert im Schild
+			gier = lerpf(gier, wrapf(2.0 * atan2(d.y, d.w), -PI, PI) + float(aufrecht["weich"]), weich_g)
 		for b: int in aufrecht["lage"]:
 			var q: Quaternion = aufrecht["lage"][b]
 			if b == oberarm:
@@ -6936,7 +6939,7 @@ func _schichten_schluessel(sk: Skeleton3D) -> Array:
 	var f_rad: float = float(schild_faust.fuehr_rad) if schild_faust != null else 0.0
 	var f_ax: Vector3 = schild_faust.fuehr_achse if schild_faust != null else Vector3.ZERO
 	var f_act: bool = schild_faust.active if schild_faust != null else false
-	var f_auf: float = float(schild_faust.aufrecht_g) if schild_faust != null else 0.0
+	var f_auf: Vector2 = Vector2(schild_faust.aufrecht_g, schild_faust.weich_g) if schild_faust != null else Vector2.ZERO
 	var ff_act: bool = fackel_faust.active if fackel_faust != null and is_instance_valid(fackel_faust) else false
 	var kt: Variant = klinge_tief
 	var k_st: Array = [bool(kt.active), float(kt.ziel), float(kt.gewicht), bool(kt.im_sturz), String(kt.sturz_lage)] if kt != null else []
@@ -7358,29 +7361,36 @@ func schild_kapseln() -> Array:
 
 
 ## K1-041 (die gekauften Paraden legen den Schild quer: am runden sieht man es nicht, der Turmschild lag wie ein Brett vor Held und
-## Wolf): ein Schild, der mindestens „hoch_ab“ mal so hoch wie breit ist, bleibt in Block, Parade und dem Zucken danach aufrecht mit
-## der Fläche nach vorn. Zahlen in werte.json „schild_block“. Nur Bild
+## Wolf): ein Schild, der mindestens „hoch_ab“ mal so hoch wie breit ist, bleibt in Block, Parade, Ausweichen und dem Zucken danach
+## aufrecht mit der Fläche nach vorn. Zahlen in werte.json „schild_block“. Nur Bild
 func _aufrecht_bild(dt: float) -> void:
 	var r: Dictionary = BrsHeld.lade().get("schild_block", {})
 	var off := _schild()
 	if r.is_empty() or off == "" or anim == null:
 		schild_faust.aufrecht_g = 0.0
+		schild_faust.weich_g = 0.0
 		return
 	if String(schild_faust.aufrecht.get("schild", "")) != off:
 		schild_faust.aufrecht = {"schild": off, "lage": {}}
 		var k: AABB = Halt.gegenstand(off).get("kasten", AABB())
 		if k.size.x > 0.0 and k.size.y >= float(r["hoch_ab"]) * k.size.x:
 			schild_faust.aufrecht["dreh"] = deg_to_rad(float(r["dreh_grad"]))
+			schild_faust.aufrecht["weich"] = deg_to_rad(float(r["ausweichen_offen_grad"]))
 			schild_faust.aufrecht["lage"] = _aufrecht_lage()
 	if (schild_faust.aufrecht["lage"] as Dictionary).is_empty():
 		schild_faust.aufrecht_g = 0.0
+		schild_faust.weich_g = 0.0
 		return
 	# der gehaltene Arm (Zucken, Wende) kommt vor dem aufrechten Schild, sonst legt er ihn wieder quer
 	if schild_halt != null and schild_halt.get_index() > schild_faust.get_index():
 		schild_halt.get_parent().move_child(schild_halt, schild_faust.get_index())
 	var g: float = schild_faust.aufrecht_g
-	var an := _schild_wehrt() or g > 0.0 and String(anim.assigned_animation).begins_with("SS_GetHit")
-	schild_faust.aufrecht_g = move_toward(g, 1.0 if an else 0.0, dt / float(r["ein_s"] if an else r["aus_s"]))
+	var weicht := String(anim.assigned_animation).begins_with("Ausweichen")
+	var an := weicht or _schild_wehrt() or g > 0.0 and String(anim.assigned_animation).begins_with("SS_GetHit")
+	var ein := float(r["ausweichen_ein_s"] if weicht else r["ein_s"])
+	var aus := float(r["ausweichen_aus_s"] if schild_faust.weich_g > 0.0 else r["aus_s"])
+	schild_faust.aufrecht_g = move_toward(g, 1.0 if an else 0.0, dt / (ein if an else aus))
+	schild_faust.weich_g = move_toward(schild_faust.weich_g, 1.0 if weicht else 0.0, dt / (ein if an else aus))
 
 
 func _schild_wehrt() -> bool:
@@ -7478,8 +7488,10 @@ func _schild_voraus(s: float) -> Array:
 	var rad := float(schild_faust.fuehr_rad)
 	schild_faust.fuehr_rad = 0.0
 	var g := float(schild_faust.aufrecht_g)
+	var wg := float(schild_faust.weich_g)
 	if anim != null and _schild_wehrt():     # K1-041: bis zum Kontakt steht er
 		schild_faust.aufrecht_g = 1.0
+		schild_faust.weich_g = 0.0
 	var alt := []
 	if anim != null and anim.is_playing() and s > 0.0:
 		var nm := String(anim.assigned_animation)
@@ -7491,6 +7503,7 @@ func _schild_voraus(s: float) -> Array:
 	_pose_zurueck(alt)
 	schild_faust.fuehr_rad = rad
 	schild_faust.aufrecht_g = g
+	schild_faust.weich_g = wg
 	return out
 
 

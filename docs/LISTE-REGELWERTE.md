@@ -3569,7 +3569,7 @@ Gelesen in: `regeln/tragkraft.gd`
 
 ## schild_block
 
-- **Herkunft der Zahlen:** K1-041 (Bello 31.12.: der Turmschild lag in der Parade quer wie ein Brett): ein Schild, der mindestens hoch_ab mal so hoch wie breit ist, bleibt bei Block und Parade aufrecht mit der Fläche nach vorn (figur.gd _aufrecht_bild); Rundschild 0,94, Drachenschild 1,13, Turmschild 2,18. dreh_grad: so weit geht er höchstens mit der Drehung des Rumpfs mit; ein_s, aus_s: Sekunden in diese Haltung und zurück
+- **Herkunft der Zahlen:** K1-041 (Bello 31.12.: der Turmschild lag in der Parade quer wie ein Brett): ein Schild, der mindestens hoch_ab mal so hoch wie breit ist, bleibt bei Block und Parade aufrecht mit der Fläche nach vorn (figur.gd _aufrecht_bild); Rundschild 0,94, Drachenschild 1,13, Turmschild 2,18. dreh_grad: so weit geht er höchstens mit der Drehung des Rumpfs mit; ein_s, aus_s: Sekunden in diese Haltung und zurück. Beim Ausweichen geht er mit dem Rumpf ganz mit und steht ausweichen_offen_grad weiter zur Schildseite (ohne geht das Schwert hindurch, gemessen), ausweichen_ein_s, ausweichen_aus_s: Sekunden dorthin und zurück
 - **Gelesen von:** `kampf/figur.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
@@ -3578,6 +3578,9 @@ Gelesen in: `regeln/tragkraft.gd`
 | `dreh_grad` | 30 | – | `kampf/figur.gd`, `skripte/leute.gd` |
 | `ein_s` | 0,12 | – | `kampf/figur.gd` |
 | `aus_s` | 0,2 | – | `kampf/figur.gd` |
+| `ausweichen_offen_grad` | 45 | – | `kampf/figur.gd` |
+| `ausweichen_ein_s` | 0,05 | – | `kampf/figur.gd` |
+| `ausweichen_aus_s` | 0,5 | – | `kampf/figur.gd` |
 
 ## gang_volk
 
