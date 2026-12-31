@@ -5686,6 +5686,7 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	var neig_g := float((vor_ebene.get("neig", {}) as Dictionary).get(vor_nm, 0.0))
 	_stoss_tiefe = 0.0 if daneben else float((vor_ebene.get("eindring", {}) as Dictionary).get(vor_nm, 0.0))
 	_stoss_t = float(((Arena.form_figur(fighter).get("angriffe", {}) as Dictionary).get(vor_nm, {}) as Dictionary).get("t", INF)) if _stoss_tiefe > 0.0 else INF
+	_knapp_ab = auf if _zweihand_schwert() and not daneben else -INF
 	if ist_sprung:
 		var ziel_ort := von + vor
 		var weite := Vector2(ziel_ort.x - absprung.x, ziel_ort.z - absprung.z).length()
@@ -5743,6 +5744,9 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 
 
 var _stoss_tiefe := 0.0     # Stoß: so tief (m) dringt die Waffe bei diesem Treffer ein, wie die Ebene es nennt (_ebene_angriff)
+# Zweihandwaffe beim Treffer: bis zu dieser Stelle der Bewegung (s, Aufschlag der Ebene) hält nur echte Berührung, kein knappes Vorbei. Am
+# Skelett ging die Klinge sonst zwischen Rippen und Becken 0,10 m vor der Wirbelsäule in den Halt, ehe sie das Bein der Ebene erreichte
+var _knapp_ab := -INF
 var _stoss_t := INF     # Stoß: Stelle der Bewegung (s), an der die Ebene den Aufschlag rechnet (werte.json form_je_art „t“)
 var _biss_halt := false     # 438a Teil 2: nach einem Biss hält er die genannte Abwehr, bis der Beißer zurück ist
 var _biss_ruck := false     # 438a Teil 2: dieser Treffer ist ein Biss mit Ruck (hurt zuckt dann nicht aus der Abwehr)
@@ -9131,7 +9135,7 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 			var f := (i - 1 + g) / n
 			var nah := _stopp_luecke(_stopp_zwischen(vorher, waffe, g, gang_v * f), _stopp_zwischen(wogegen, _stopp_weiter(alt, wogegen), f), ob[1])
 			var t := minf(t0 + lang * f, ende)
-			var vorbei: bool = _stopp["anlass"] != "ausweichen" and nah > float(_stopp["nah"]) and float(_stopp["nah"]) <= float(r["knapp_m"])
+			var vorbei: bool = _stopp["anlass"] != "ausweichen" and nah > float(_stopp["nah"]) and float(_stopp["nah"]) <= float(r["knapp_m"]) and t >= _knapp_ab
 			# Stoß (Chef 29.12.: die Spitze dringt sichtbar ein): beim Treffer hält die Waffe erst in der Tiefe, die die Ebene nennt,
 			# spätestens in ihrem Aufschlagbild (_stoss_t); was sie auf dem Weg dorthin streift, hält sie nicht auf
 			var stoss: bool = _stoss_tiefe > 0.0 and _stopp["anlass"] == "treffer"
