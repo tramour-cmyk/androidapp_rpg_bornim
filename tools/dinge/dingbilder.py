@@ -612,50 +612,53 @@ def rundschild(r="COMMON"):
 
 # ------------------------------------------------------------------ Wappenschild, Turmschild (1073)
 
+def turmschild(r="COMMON"):
+    """Nach dem Modell (docs/gemini/waffen/modelle/waffen_turmschild.glb, K1-041): Maße in Metern vom Griff aus."""
+    def X(m): return 0.5 + m * 0.69
+    def Y(m): return 0.507 - m * 0.69
+    bogen = [(x, 0.60 + 0.02 * (1 - (x / 0.28) ** 2)) for x in np.linspace(-0.28, 0.28, 20)]
+    form = vieleck([(X(x), Y(y)) for x, y in bogen] + [(X(0.25), Y(-0.60)), (X(-0.25), Y(-0.60))])
+    h0 = 0.07 * S * np.sqrt(np.clip(1 - ((UX - 0.5) / 0.23) ** 2, 0, 1))      # längs gewölbt
+    bretter = np.floor((UX - 0.5) / 0.065 + 10)
+    holz = farbe(0x7c5634)[None, None, :] * ((0.86 + 0.14 * ((bretter * 7919) % 5) / 4) * (0.78 + 0.22 * gestreckt(3, 30, 75)))[..., None]
+    eisen = stoff(0x8a8682, 0.14, 78, 16)
+    rippe = vieleck([(X(-0.02), Y(0.58)), (X(0.02), Y(0.58)), (X(0.02), Y(-0.56)), (X(-0.02), Y(-0.56))])
+    teile = [Teil(form, h0, holz, matt=0.30), Teil(rippe, h0 + aufblasen(rippe, 0.02) * 1.2, eisen * 0.92, matt=0.32)]
+    for y, b, nieten in ((0.50, 0.274, (0.096, 0.225)), (0.01, 0.266, (0.093, 0.218)), (-0.48, 0.243, (0.085, 0.199))):
+        band = vieleck([(X(-b), Y(y + 0.022)), (X(b), Y(y + 0.022)), (X(b), Y(y - 0.022)), (X(-b), Y(y - 0.022))])
+        teile.append(Teil(band, h0 + aufblasen(band, 0.02) * 1.2, eisen * 0.92, matt=0.32))
+        for x in nieten:
+            for v in (-1, 1):
+                m = kreis(X(v * x), Y(y), 0.009)
+                teile.append(Teil(m, h0 + 8, farbe(0x7a7570), matt=0.32, linie=0.6))
+    buckel = vieleck([(X(0.078 * math.cos(t)), Y(0.01 + 0.115 * math.sin(t))) for t in np.linspace(0, 2 * math.pi, 40)[:-1]])
+    teile.append(Teil(buckel, h0 + aufblasen(buckel, 0.07), eisen, matt=0.32, k=1.1))
+    striche = [strich([(0.5 + k * 0.065, Y(0.59)), (0.5 + k * 0.065, Y(-0.59))], 0.7, 0.7) for k in (-2, -1, 1, 2)]
+    return male(teile + steine(r), striche, saat=79)
+
+
 def schild(art, r="COMMON"):
-    if art == "shield":         # Dreieckschild: oben gerade, unten spitz
-        pts = [(0.16, 0.10), (0.84, 0.10)]
-        for t in np.linspace(0, 1, 30):
-            pts.append((0.5 + 0.34 * (1 - t ** 2.4), 0.10 + 0.82 * t))
-        pts += [(1 - x, y) for x, y in reversed(pts[2:])]
-    else:                       # Turmschild: hoch, oben gerundet, leicht gewölbt
-        pts = []
-        for t in np.linspace(math.pi, 2 * math.pi, 20):
-            pts.append((0.5 + 0.30 * math.cos(t), 0.20 + 0.10 * math.sin(t)))
-        pts += [(0.80, 0.90), (0.20, 0.90)]
+    if art == "tower_shield": return turmschild(r)
+    pts = [(0.16, 0.10), (0.84, 0.10)]     # Dreieckschild: oben gerade, unten spitz
+    for t in np.linspace(0, 1, 30):
+        pts.append((0.5 + 0.34 * (1 - t ** 2.4), 0.10 + 0.82 * t))
+    pts += [(1 - x, y) for x, y in reversed(pts[2:])]
     form = vieleck(pts)
     innen = nd.binary_erosion(form, iterations=int(0.035 * S))
     rand = form & ~innen
     h0 = aufblasen(form, 0.5) * 0.45
-    bretter = np.floor((UY if art == "tower_shield" else UX) * (8 if art == "tower_shield" else 6))
+    bretter = np.floor(UX * 6)
     ton = 0.86 + 0.14 * ((bretter * 7919) % 5) / 4
-    maser = 0.82 + 0.18 * gestreckt(30 if art == "tower_shield" else 3, 3 if art == "tower_shield" else 30, 75)
+    maser = 0.82 + 0.18 * gestreckt(3, 30, 75)
     holz = farbe(0x7c5634)[None, None, :] * (ton * maser)[..., None]
-    if art == "shield":         # oberes Feld in Ochsenblut, unten Holz; ein Balken quer, abgeschabt
-        feld = (UY < 0.42) & (rauschen(10, 76, 2) > 0.2)
-        holz = np.where(feld[..., None], farbe(0x8c3024)[None, None, :] * (0.85 + 0.15 * maser)[..., None], holz)
-    else:
-        feld = (np.abs(UX - 0.5) < 0.09) & (rauschen(10, 77, 2) > 0.2)
-        holz = np.where(feld[..., None], farbe(0x2c3a5a)[None, None, :] * (0.85 + 0.15 * maser)[..., None], holz)
+    # oberes Feld in Ochsenblut, unten Holz; ein Balken quer, abgeschabt
+    feld = (UY < 0.42) & (rauschen(10, 76, 2) > 0.2)
+    holz = np.where(feld[..., None], farbe(0x8c3024)[None, None, :] * (0.85 + 0.15 * maser)[..., None], holz)
     eisen = stoff(0x8a8682, 0.14, 78, 16)
     teile = [Teil(innen, h0, holz, matt=0.30), Teil(rand, h0 + aufblasen(rand, 0.02) * 1.3, eisen, matt=0.32)]
-    striche = []
-    if art == "tower_shield":
-        for y in (0.38, 0.70):
-            band = innen & (np.abs(UY - y) < 0.022)
-            teile.append(Teil(band, h0 + aufblasen(band, 0.02) * 1.2, eisen * 0.92, matt=0.32))
-            for x in (0.27, 0.5, 0.73):
-                m = kreis(x, y, 0.013)
-                teile.append(Teil(m, h0 + 8, farbe(0x7a7570), matt=0.32, linie=0.6))
-        for k in range(1, 8):
-            y = k / 8
-            striche.append(strich([(0.21, y), (0.79, y)], 0.7, 0.7))
-    else:
-        buckel = kreis(0.5, 0.40, 0.07)
-        teile.append(Teil(buckel, h0 + aufblasen(buckel, 0.07), eisen, matt=0.32, k=1.1))
-        for k in range(1, 6):
-            x = k / 6
-            striche.append(strich([(x, 0.13), (x, 0.95)], 0.7, 0.7))
+    buckel = kreis(0.5, 0.40, 0.07)
+    teile.append(Teil(buckel, h0 + aufblasen(buckel, 0.07), eisen, matt=0.32, k=1.1))
+    striche = [strich([(k / 6, 0.13), (k / 6, 0.95)], 0.7, 0.7) for k in range(1, 6)]
     return male(teile + steine(r), striche, saat=79)
 
 

@@ -3559,12 +3559,13 @@ Gelesen in: `regeln/tragkraft.gd`
 
 ## rueckenschild
 
-- **Herkunft der Zahlen:** Chef 11.12., 08:22 (Build 318, Ausrüstung: Schild schwebt in der Luft, nicht direkt am Rücken): der Rückenschild rückt an Körper und Kleidung heran, bis er an der nächsten Stelle so weit (Meter, Ruhehaltung Stehen; heldfigur.gd anlegen_ruecken, Xanthippe) frei steht; negativ: er drückt so tief in Umhang und Stoff (bei 0,005 blieb er am Umhang über den Schulterblättern hängen; bei -0,02 im Bild nichts durchgestochen)
+- **Herkunft der Zahlen:** Chef 11.12., 08:22 (Build 318, Ausrüstung: Schild schwebt in der Luft, nicht direkt am Rücken): der Rückenschild rückt an Körper und Kleidung heran, bis er an der nächsten Stelle so weit (Meter, Ruhehaltung Stehen; heldfigur.gd anlegen_ruecken, Xanthippe) frei steht; negativ: er drückt so tief in Umhang und Stoff (bei 0,005 blieb er am Umhang über den Schulterblättern hängen; bei -0,02 im Bild nichts durchgestochen). rumpf_hoechstens (K1-041, Turmschild): auf dem Rücken ist ein Schild höchstens so viele Rumpflängen (Schulter bis Hüfte) hoch, höhere werden dort kleiner; Rund- und Drachenschild liegen an allen Körpern darunter (höchstens 1,56, Drachenschild an der Orkblütigen)
 - **Gelesen von:** `skripte/heldfigur.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `luft` | -0,02 | – | `skripte/heldfigur.gd` |
+| `rumpf_hoechstens` | 1,57 | – | `skripte/heldfigur.gd` |
 
 ## gang_volk
 

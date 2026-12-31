@@ -697,7 +697,7 @@ const OFF_HAND := {"FIGHTER": "round_shield", "CLERIC": "shield"}
 ## 2,3 cm; Drachenschild mit der Schulter bei Abwehr bis 7,7 cm durch den oberen Innenrand, Verschieben allein half nicht.
 ## Lauf 168 (geneigt): Rundschild dazu Seite 20° vor: Körper -0,7, Schulter -4,1 cm (vorher kreuzte der Schwertarm 8,4 cm davor);
 ## Drachenschild Oberkante 15° und Seite 15° vor: Körper -2,1 (vorher 1,6), Schulter -3,6 cm (vorher 7,4)
-const SCHILD_LAGE := {"shield": [0.0, 0.045, 15.0, 1.0], "round_shield": [0.0, 0.05, 0.0, 4.0]}   # 06.12.: Brett weiter vor und gedreht, bis der Unterarm längs des Bretts liegt; Faust (feste_faust.gd) und Unterarm an Griff und Schlaufe (kaufschild.py)
+const SCHILD_LAGE := {"shield": [0.0, 0.045, 15.0, 1.0], "round_shield": [0.0, 0.05, 0.0, 4.0], "tower_shield": [0.0, 0.0, 20.0, 0.0]}   # 06.12.: Brett weiter vor und gedreht, bis der Unterarm längs des Bretts liegt; Faust (feste_faust.gd) und Unterarm an Griff und Schlaufe (kaufschild.py)
 const GRIP_CM := 15.7
 const PALM_CM := 2.4
 const CM := 0.01
@@ -939,7 +939,7 @@ func _schild_fest(sk: Skeleton3D, off: String) -> void:
 		alt.queue_free()
 	# 06.12. (Chef „Ja, … neu und vernünftig“): im Kampf hält der Satz „Sword & Shield“ den Schild am Unterarm (_hold, ss_griff), Armschlaufe
 	# und Griff liegen im Modell dort (kaufschild.py); keine feste Faust, keine eigene Armhaltung
-	var fest := off in ["shield", "round_shield"] and _ss() and not Tragen.faust_daten("schild").is_empty() and _waffenhand() != "L"
+	var fest := off in ["shield", "round_shield", "tower_shield"] and _ss() and not Tragen.faust_daten("schild").is_empty() and _waffenhand() != "L"
 	if schild_faust != null:
 		schild_faust.fest = fest
 	if not fest:
