@@ -577,6 +577,9 @@ func _formj(art: String, o, halt: String) -> void:
 		var p1 := String(hn).begins_with("P1_")
 		if p1 and (not o.stab_schlaege().is_empty() or not String(o.parade_liste(Vector3.INF)[0] if not o.parade_liste(Vector3.INF).is_empty() else ("P1_" if o._ss() else "")).begins_with("P1_")):
 			continue
+		# Großschwert und Großaxt (Bello 31.12.): die weiteste Stelle der Stabhiebe liegt im Rückschwung nach dem Schlag; der Aufschlag ist
+		# wie bei den Einhand-Hieben das erste Höchstmaß. Stab und Speer bleiben, wie sie gemessen sind
+		p1 = p1 or (hn in NUR_STAB and o._zweihand_schwert())
 		var schilde: Array = o.find_children("*", "BoneAttachment3D", true, false).filter(func(x: Variant) -> bool: return p1 and String(x.get_meta("was", "")).contains("shield"))
 		var was: Array = schilde.map(func(x: Variant) -> String: return String(x.get_meta("was")))
 		for x: Variant in schilde:

@@ -4,13 +4,13 @@ extends SceneTree
 # „Treffer am Körper“). Echter Kampf am Kampfort, je Treffer des Helden (hurt_at des Ziels springt, wie treffen_709.gd):
 #   1. sichtbarer Kontakt: Klinge oder Axtblatt berührt den Körper, kleinste Lücke im Fenster ±FENSTER Bilder um den Aufschlag
 #      höchstens LUFT_M (Maß und Fenster wie treffen_709.gd). Gemessen am sichtbaren Netz der Waffe (Kanten ab waffen_stopp.json
-#      klinge_ab), nicht an den Kapseln, mit denen das Bild den Halt sucht: die waren zu dick (halbe Parierstange, 0,17 bis 0,20 m)
+#      klinge_ab) und der sichtbaren Haut des Ziels, nicht an den Kapseln, mit denen das Bild den Halt sucht
 #   2. Treffpunkt der Ebene: die Stelle, an der die Klinge im Bild am Körper ist, liegt höchstens PUNKT_M neben der Stelle, an der die
 #      Ebene sie dort hat (werte.json form_je_art „spitze“ am Ende des Vorstoßes)
 # Teil A (läuft immer, auch mit KERNTEST=1 ohne Kaufmodelle): je Zweihandwaffe (daten/zweihand_*.json) steht der gemessene Halbmesser
 # der Klinge in regeln/klinge.json wie beim Langschwert; ohne ihn zählt die ganze Breite samt Parierstange als Klinge
-# Stand 31.12.: noch rot und darum nicht in godot.yml und logik.txt (136 von 293 Treffern über 5 cm oder neben dem Treffpunkt); offen ist
-# der Aufschlag der Ebene (werte.json form_je_art „t“ der Stab-Hiebe liegt im Rückschwung), Entscheidung bei Bello
+# Stand 31.12. (Form und Schwung ab dem ersten Höchstmaß gemessen): noch rot und darum nicht in godot.yml und logik.txt (152 Fehler bei
+# 295 Treffern). Offen: die Kapseln des Skeletts ragen am Rumpf 0,09 bis 0,14 m vor seine Knochen; mass_2188.gd misst nur Mensch m
 # Umgebung zum Eingrenzen: WAFFE, GEGNER, VOLK (Mensch:m,…), SAAT, RUNDEN; TREFF_LOG=1 druckt jeden Treffer
 # Aufruf im Ordner godot: --headless --path . --fixed-fps 30 -s res://tests/zweihand_treffer.gd -> "ZWEIHAND_TREFFER <n> Treffer, 0 Fehler"
 
@@ -23,6 +23,9 @@ const Tabellen = preload("res://regeln/tabellen.gd")
 const Wuerfel = preload("res://regeln/wuerfel.gd")
 const ZweiStuetzhand = preload("res://kampf/zwei_stuetzhand.gd")
 
+const Haut = preload("res://tests/haut_438a.gd")
+
+const NETZ_AB_M := 0.35      # erst so nah an den Kapseln wird die Haut des Ziels gerechnet (Rechenzeit)
 const LUFT_M := 0.05         # wie treffen_709.gd
 const FENSTER := 3           # Bilder, wie treffen_709.gd
 const PUNKT_M := 0.65       # Maß des Langschwerts: 159 Treffer (Mensch m, Zwerg m, Orkblütige w), höchstens 0,64 m (gemessen 31.12.)
@@ -135,7 +138,8 @@ func _kampf(waffe: String, gegner: String, volk: String, geschlecht: String, saa
 			if not held.lunging():
 				hurt = ziel.hurt_at
 				continue
-			ring.append([n] + naechste(held, ziel))
+			var kap := naechste(held, ziel)
+			ring.append([n] + (haut_luecke(held, ziel) if float(kap[0]) < NETZ_AB_M else kap) + [kap[0]])
 			if ziel.hurt_at >= 0.0 and ziel.hurt_at != hurt:
 				hurt = ziel.hurt_at
 				auf.append([n, String(held.schlag_name), held.anim.current_animation_position, Vector2(held.position.x - ziel.position.x, held.position.z - ziel.position.z).length(), ebene_stelle(held, ziel)])
@@ -143,6 +147,7 @@ func _kampf(waffe: String, gegner: String, volk: String, geschlecht: String, saa
 			continue
 		for a: Array in auf:
 			var klein := INF
+			var kapsel := INF
 			var beim := INF
 			var eng := INF
 			var wo := Vector3.INF
@@ -152,6 +157,7 @@ func _kampf(waffe: String, gegner: String, volk: String, geschlecht: String, saa
 					beim = x[1]
 				if absi(int(x[0]) - int(a[0])) <= FENSTER and float(x[1]) < klein:
 					klein = x[1]
+					kapsel = x[3]
 					wo = x[2]
 			var neben: float = Vector2(wo.x - a[4].x, wo.z - a[4].z).length() if wo != Vector3.INF else INF     # in der Ebene (Draufsicht)
 			treffer += 1
@@ -163,8 +169,8 @@ func _kampf(waffe: String, gegner: String, volk: String, geschlecht: String, saa
 			b[3] = minf(b[3], klein)
 			b[4] = maxf(b[4], neben)
 			bilanz[k] = b
-			var txt := "%s %s %s gegen %s, Saat %d, Runde %d: %s bei %.2f s, Lücke beim Aufschlag %.2f m, im Fenster %.2f m, im ganzen Hieb %.2f m, Entfernung %.2f m, neben dem Treffpunkt der Ebene %.2f m" \
-					% [volk, geschlecht, waffe, gegner, saat, r, a[1], a[2], beim, klein, eng, a[3], neben]
+			var txt := "%s %s %s gegen %s, Saat %d, Runde %d: %s bei %.2f s, Lücke beim Aufschlag %.2f m, im Fenster %.2f m, im ganzen Hieb %.2f m, Entfernung %.2f m, neben dem Treffpunkt der Ebene %.2f m, zu den Kapseln %.2f m" \
+					% [volk, geschlecht, waffe, gegner, saat, r, a[1], a[2], beim, klein, eng, a[3], neben, kapsel]
 			pruefe(klein <= LUFT_M and neben <= PUNKT_M, txt)
 			if OS.get_environment("TREFF_LOG") == "1":
 				print("TREFFER ", txt, " Bild ", wo - ziel.position, " Ebene ", (a[4] as Vector3) - ziel.position)
@@ -257,4 +263,51 @@ static func naechste(a: Variant, b: Variant) -> Array:
 					if d < best:
 						best = d
 						stelle = pq[0]
+	return [best, stelle]
+
+
+## [kleinster Abstand (m) des sichtbaren Netzes der Waffe von [a] ab der wirksamen Klinge zur sichtbaren Haut von [b], 0 wenn die Waffe
+## eine Fläche schneidet; Stelle an der Waffe]. Die Kapseln des Skeletts ragen am Rumpf 0,09 bis 0,14 m vor seine Knochen (31.12.)
+static var _haut := {}
+static func haut_luecke(a: Variant, b: Variant) -> Array:
+	var sk := b._find(b.model, "Skeleton3D") as Skeleton3D
+	if not _haut.has(b.get_instance_id()):
+		_haut[b.get_instance_id()] = Haut.sammle(sk)
+	var netz: Dictionary = _haut[b.get_instance_id()]
+	var ecken: PackedVector3Array = sk.global_transform * Haut.haut(netz, range(sk.get_bone_count()).map(func(i: int) -> Transform3D: return sk.get_bone_global_pose(i)))
+	var tri: PackedInt32Array = netz["tri"]
+	var best := INF
+	var stelle := Vector3.INF
+	var ab := Figur._klinge_ab(a._waffe_id())
+	for at: Variant in a.find_children("*", "BoneAttachment3D", true, false):
+		if a.klinge_halt(at).is_empty():
+			continue
+		for mm: Variant in at.find_children("*", "MeshInstance3D", true, false):
+			if mm.mesh == null or not mm.is_visible_in_tree():
+				continue
+			var welt: PackedVector3Array = mm.global_transform * kanten(mm, ab)
+			var box := AABB(welt[0], Vector3.ZERO)
+			for p: Vector3 in welt:
+				box = box.expand(p)
+			box = box.grow(NETZ_AB_M)
+			for k in range(0, tri.size(), 3):
+				var p0 := ecken[tri[k]]
+				var p1 := ecken[tri[k + 1]]
+				var p2 := ecken[tri[k + 2]]
+				if not box.has_point(p0):
+					continue
+				var mitte := (p0 + p1 + p2) / 3.0
+				var weit := maxf(mitte.distance_to(p0), maxf(mitte.distance_to(p1), mitte.distance_to(p2)))
+				for i in range(0, welt.size(), 2):
+					var q := Geometry3D.get_closest_point_to_segment(mitte, welt[i], welt[i + 1])
+					if q.distance_to(mitte) - weit >= best:
+						continue
+					if Geometry3D.segment_intersects_triangle(welt[i], welt[i + 1], p0, p1, p2) != null:
+						return [0.0, q]
+					for e: Array in [[p0, p1], [p1, p2], [p2, p0]]:
+						var pq := Geometry3D.get_closest_points_between_segments(welt[i], welt[i + 1], e[0], e[1])
+						var d := pq[0].distance_to(pq[1])
+						if d < best:
+							best = d
+							stelle = pq[0]
 	return [best, stelle]
