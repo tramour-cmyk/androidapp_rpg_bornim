@@ -1,0 +1,62 @@
+{
+ "_": "K1-119: Massen-, Abstands-, Neigungs- und Pfeilgriff-Werte fuer den Helden-Rueckenkoecher (heldfigur.gd held_koecher, figur.gd _koecher_*).",
+ "held_koecher": {
+  "node": "HeldKoecher",
+  "korpus_node": "Koecher_Korpus",
+  "pfeile_node": "Koecher_Pfeile",
+  "knochen": "spine_03",
+  "hoch_dir": [-0.38, 1.0, 0.0],
+  "skalierung": {
+   "ref_rumpf_m": 0.363,
+   "ref_schulter_m": 0.376,
+   "gewicht_rumpf": 0.65,
+   "gewicht_schulter": 0.35,
+   "boden_offset_m": 0.14,
+   "boden_norm_m": 0.78,
+   "min": 0.55,
+   "max": 1.08
+  },
+  "ruecken": {
+   "band_unten_m": -0.24,
+   "band_oben_m": 0.10,
+   "steigung_faktor": 0.35,
+   "steigung_min": -0.05,
+   "steigung_max": 0.04
+  },
+  "neigung_z": {
+   "umhang": 0.11,
+   "robe": 0.15
+  },
+  "mitte_faktor": [-0.025, -0.02, 0.0],
+  "abstand": {
+   "ohne_umhang_m": 0.008,
+   "umhang_basis_m": 0.042,
+   "umhang_skala_m": 0.055,
+   "robe_basis_m": 0.052,
+   "robe_skala_m": 0.065
+  },
+  "raster_m": 0.015,
+  "such_radius": 1,
+  "ersatz_z_start_m": -0.18,
+  "ersatz_z_ohne_linie_m": -0.22,
+  "ersatz_z_tiefe_m": 0.05,
+  "farb_modus": 2
+ },
+ "pfeilgriff": {
+  "bewegung": "Schuss_ganz",
+  "ein_blende_s": 0.12,
+  "aus_blende_s": 0.30,
+  "tempo": 1.0,
+  "einstieg_ersatz_s": 0.867,
+  "pfeil_in_hand": {
+   "node": "KoecherGriffPfeil",
+   "ab_s": 0.48,
+   "koecher_bis_s": 0.54,
+   "schwenk_bis_s": 0.68,
+   "koecher_dir": [-0.50, -0.55, -0.67],
+   "schwenk_dir": [-0.75, 0.15, 0.65],
+   "nocke_versatz_m": [0.0, 0.0, 0.0],
+   "senkrecht_schwelle": 0.95
+  }
+ }
+}

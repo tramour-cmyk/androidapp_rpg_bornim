@@ -4292,9 +4292,13 @@ func _wurf_strike(other: Variant) -> int:
 # K1-119: Koecher-Zustand (voll/leer) & Pfeilgriff nach dem Schuss (Schuss_ganz vor einstieg_s)
 var koecher_voll := true
 var _koecher_griff_laeuft := false
+var _griff_pfeil: Node3D = null
+var _griff_pfeil_sk: Skeleton3D = null
 
 func setze_koecher_voll(voll: bool) -> void:
 	koecher_voll = voll
+	if not voll:
+		_griff_pfeil_verbergen()
 	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
 	if sk != null:
 		HeldFigur.setze_koecher_voll(sk, voll)
@@ -4302,32 +4306,129 @@ func setze_koecher_voll(voll: bool) -> void:
 func _koecher_aktualisieren(sk: Skeleton3D, main: String) -> void:
 	HeldFigur.held_koecher(model, sk, kauf and fighter.monster == null and Tragen.art_von(main) == "bogen", koecher_voll)
 
+func _koecher_griff_daten() -> Dictionary:
+	return HeldFigur.koecher_daten().get("pfeilgriff", {})
+
 func _koecher_einstieg_s() -> float:
+	var gd := _koecher_griff_daten()
+	var bew := String(gd.get("bewegung", ""))
 	for e: Dictionary in SchussHeld.lade().get("bewegungen", []):
-		if String(e.get("name", "")) == "Schuss_ganz":
-			return float(e.get("einstieg_s", 0.867))
-	return 0.867
+		if String(e.get("name", "")) == bew:
+			return float(e.get("einstieg_s", gd.get("einstieg_ersatz_s", 0.0)))
+	return float(gd.get("einstieg_ersatz_s", 0.0))
+
+func _griff_pfeil_verbergen() -> void:
+	if _griff_pfeil != null and is_instance_valid(_griff_pfeil):
+		_griff_pfeil.visible = false
+
+func _griff_pfeil_vorbereiten() -> void:
+	if kampfort == null or kampfort.get("ui") == null or not _schuss_held_da():
+		return
+	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
+	if sk == null:
+		return
+	var lang: float = schuss_held.pfeil_lang()
+	if lang <= 0.0:
+		return
+	var pih: Dictionary = _koecher_griff_daten().get("pfeil_in_hand", {})
+	if _griff_pfeil == null or not is_instance_valid(_griff_pfeil):
+		_griff_pfeil = Node3D.new()
+		_griff_pfeil.name = String(pih.get("node", "KoecherGriffPfeil"))
+		_griff_pfeil.top_level = true
+		_griff_pfeil.visible = false
+		add_child(_griff_pfeil)
+	if absf(lang - float(_griff_pfeil.get_meta("lang", 0.0))) > 0.001:
+		for ch in _griff_pfeil.get_children():
+			ch.queue_free()
+		var koerper: Node3D = kampfort.ui.pfeil_koerper(lang)
+		if koerper != null:
+			_griff_pfeil.add_child(koerper)
+		_griff_pfeil.set_meta("lang", lang)
+	if _griff_pfeil_sk != sk:
+		if _griff_pfeil_sk != null and is_instance_valid(_griff_pfeil_sk) and _griff_pfeil_sk.skeleton_updated.is_connected(_koecher_griff_pfeil_pose):
+			_griff_pfeil_sk.skeleton_updated.disconnect(_koecher_griff_pfeil_pose)
+		_griff_pfeil_sk = sk
+		if not sk.skeleton_updated.is_connected(_koecher_griff_pfeil_pose):
+			sk.skeleton_updated.connect(_koecher_griff_pfeil_pose)
+
+func _koecher_griff_pfeil_pose() -> void:
+	if _griff_pfeil == null or not is_instance_valid(_griff_pfeil):
+		return
+	var gd := _koecher_griff_daten()
+	var bew := String(gd.get("bewegung", ""))
+	if gd.is_empty() or not _koecher_griff_laeuft or down or anim == null or String(anim.current_animation) != bew or not _bogen_haltung() or not koecher_voll or not is_visible_in_tree():
+		_griff_pfeil.visible = false
+		return
+	var pih: Dictionary = gd.get("pfeil_in_hand", {})
+	var ab_s := float(pih.get("ab_s", 0.0))
+	var t := float(anim.current_animation_position)
+	if t < ab_s:
+		_griff_pfeil.visible = false
+		return
+	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
+	if sk == null:
+		_griff_pfeil.visible = false
+		return
+	var hand: Variant = SchussHeld.zughand(sk)
+	var bogen: Variant = cast_point()
+	if hand == null or bogen == null:
+		_griff_pfeil.visible = false
+		return
+	var h_pos := hand as Vector3
+	var b_fig := global_transform.basis.orthonormalized()
+	var nv: Array = pih.get("nocke_versatz_m", [0.0, 0.0, 0.0])
+	if nv.size() >= 3:
+		h_pos += b_fig * Vector3(float(nv[0]), float(nv[1]), float(nv[2]))
+	var d_bogen := ((bogen as Vector3) - h_pos).normalized()
+	var kd: Array = pih.get("koecher_dir", [0.0, -1.0, 0.0])
+	var d_koecher := (b_fig * Vector3(float(kd[0]), float(kd[1]), float(kd[2]))).normalized()
+	var sd: Array = pih.get("schwenk_dir", [0.0, 0.0, 1.0])
+	var d_schwenk := (b_fig * Vector3(float(sd[0]), float(sd[1]), float(sd[2]))).normalized()
+	var k_bis := float(pih.get("koecher_bis_s", ab_s))
+	var s_bis := float(pih.get("schwenk_bis_s", k_bis))
+	var ein_s := _koecher_einstieg_s()
+	var d := d_bogen
+	if t <= k_bis:
+		d = d_koecher
+	elif t <= s_bis:
+		d = d_koecher.slerp(d_schwenk, smoothstep(k_bis, s_bis, t)).normalized()
+	elif t < ein_s:
+		d = d_schwenk.slerp(d_bogen, smoothstep(s_bis, ein_s, t)).normalized()
+	var schwelle := float(pih.get("senkrecht_schwelle", 0.95))
+	var up := Vector3.UP if absf(d.dot(Vector3.UP)) < schwelle else b_fig.z
+	_griff_pfeil.visible = true
+	_griff_pfeil.global_position = h_pos
+	_griff_pfeil.look_at(h_pos + d, up)
 
 func _starte_koecher_griff() -> bool:
-	if down or not koecher_voll or not _bogen_haltung() or anim == null or not anim.has_animation("Schuss_ganz") or not is_visible_in_tree():
+	var gd := _koecher_griff_daten()
+	var bew := String(gd.get("bewegung", ""))
+	if gd.is_empty() or down or not koecher_voll or not _bogen_haltung() or anim == null or not anim.has_animation(bew) or not is_visible_in_tree():
 		return false
 	if not is_nan(blick_soll) or wende != "":
 		return false
+	_griff_pfeil_vorbereiten()
+	_griff_pfeil_verbergen()
 	_koecher_griff_laeuft = true
-	anim.play("Schuss_ganz", 0.12)
+	anim.play(bew, float(gd.get("ein_blende_s", 0.0)))
 	anim.seek(0.0, true)
-	anim.speed_scale = 1.0
+	anim.speed_scale = float(gd.get("tempo", 1.0))
 	return true
 
 func _koecher_griff_takt() -> void:
 	if not _koecher_griff_laeuft:
+		_griff_pfeil_verbergen()
 		return
-	if down or anim == null or String(anim.current_animation) != "Schuss_ganz" or not _bogen_haltung() or not koecher_voll:
+	var gd := _koecher_griff_daten()
+	var bew := String(gd.get("bewegung", ""))
+	if gd.is_empty() or down or anim == null or String(anim.current_animation) != bew or not _bogen_haltung() or not koecher_voll:
 		_koecher_griff_laeuft = false
+		_griff_pfeil_verbergen()
 		return
 	if anim.current_animation_position >= _koecher_einstieg_s():
 		_koecher_griff_laeuft = false
-		_play(BOGEN_RUHE, 0.30)
+		_griff_pfeil_verbergen()
+		_play(BOGEN_RUHE, float(gd.get("aus_blende_s", 0.0)))
 
 func _schuss_fertig() -> void:
 	if schuss != null and schuss == schuss_held:     # (7) Teil B: gilt nur für diesen Schuss (der Held kann die Waffe wechseln)

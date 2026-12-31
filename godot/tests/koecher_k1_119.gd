@@ -30,6 +30,16 @@ func _stueck(base: String) -> Dictionary:
 	return {"uid": 8800 + base.length(), "base": base, "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null}
 
 func pruefe_teil_a() -> void:
+	pruefe(FileAccess.file_exists(HeldFigur.KOECHER_DATEN), "koecher.json fehlt")
+	var kd := HeldFigur.koecher_daten()
+	pruefe(not kd.is_empty(), "koecher.json nicht ladbar")
+	var hk: Dictionary = kd.get("held_koecher", {})
+	var pg: Dictionary = kd.get("pfeilgriff", {})
+	var pih: Dictionary = pg.get("pfeil_in_hand", {})
+	pruefe(not hk.is_empty() and hk.has("skalierung") and hk.has("ruecken") and hk.has("neigung_z") and hk.has("abstand"), "koecher.json held_koecher unvollstaendig")
+	pruefe(float(hk.get("abstand", {}).get("ohne_umhang_m", 0.0)) > 0.0 and float(hk.get("abstand", {}).get("umhang_basis_m", 0.0)) > 0.0, "koecher.json abstand ungueltig")
+	pruefe(not pg.is_empty() and float(pg.get("ein_blende_s", 0.0)) > 0.0 and float(pg.get("aus_blende_s", 0.0)) > 0.0 and float(pg.get("einstieg_ersatz_s", 0.0)) > 0.0, "koecher.json pfeilgriff unvollstaendig")
+	pruefe(not pih.is_empty() and float(pih.get("ab_s", 0.0)) > 0.0 and float(pih.get("schwenk_bis_s", 0.0)) > float(pih.get("koecher_bis_s", 0.0)), "koecher.json pfeil_in_hand unvollstaendig")
 	pruefe(Tragen.art_von("shortbow") == "bogen", "shortbow muss tragart 'bogen' haben")
 	pruefe(Tragen.art_von("longbow") == "bogen", "longbow muss tragart 'bogen' haben")
 	pruefe(Tragen.art_von("light_crossbow") != "bogen", "light_crossbow darf nicht tragart 'bogen' sein")
@@ -165,6 +175,7 @@ func pruefe_teil_b() -> void:
 			fig.strike(ziel, {"spell": null})
 			var sah_schuss := false
 			var sah_griff := false
+			var sah_griff_pfeil := false
 			var griff_min_y := 0.0
 			var sah_ruhe_nach_griff := false
 			var b_hr := sk_f.find_bone("hand_r")
@@ -175,11 +186,16 @@ func pruefe_teil_b() -> void:
 				if fig._koecher_griff_laeuft:
 					sah_griff = true
 					griff_min_y = maxf(griff_min_y, sk_f.get_bone_global_pose(b_hr).origin.y)
+					if is_instance_valid(fig._griff_pfeil) and fig._griff_pfeil.visible:
+						sah_griff_pfeil = true
 				if sah_griff and not fig._koecher_griff_laeuft and String(fig.anim.current_animation) == "Bogen_ruhe_pfeil":
 					sah_ruhe_nach_griff = true
 					break
 			pruefe(sah_schuss, "Kampf: kein Schuss erkannt")
 			pruefe(sah_griff, "Kampf: Pfeilgriff nach Schuss (voll) lief nicht")
+			pruefe(sah_griff_pfeil, "Kampf: Pfeil in der rechten Hand waehrend Pfeilgriff nicht sichtbar")
+			pruefe(is_instance_valid(fig._griff_pfeil) and not fig._griff_pfeil.visible, "Kampf: Hand-Pfeil nach Uebergang in Bogen_ruhe_pfeil nicht verborgen")
+			pruefe(is_instance_valid(fig.ruhe_pfeil) and fig.ruhe_pfeil.visible, "Kampf: Ruhepfeil nach Uebergang in Bogen_ruhe_pfeil nicht sichtbar")
 			pruefe(griff_min_y > 1.50, "Kampf: hand_r griff im Pfeilgriff nicht hoch zur Schulter (max_y=%.2f)" % griff_min_y)
 			pruefe(sah_ruhe_nach_griff, "Kampf: nach Pfeilgriff nicht sauber in Bogen_ruhe_pfeil")
 			# 2. Umschalten auf leer -> Koecher_Pfeile unsichtbar & kein Pfeilgriff nach Schuss
@@ -188,6 +204,7 @@ func pruefe_teil_b() -> void:
 			pruefe(pf_f != null and not pf_f.visible, "Kampf: leer blendet Koecher_Pfeile nicht aus")
 			fig.strike(ziel, {"spell": null})
 			var griff_leer := false
+			var griff_pfeil_leer := false
 			var schuss_leer := false
 			var ruhe_leer := false
 			for i in 120:
@@ -196,11 +213,14 @@ func pruefe_teil_b() -> void:
 					schuss_leer = true
 				if fig._koecher_griff_laeuft:
 					griff_leer = true
+				if is_instance_valid(fig._griff_pfeil) and fig._griff_pfeil.visible:
+					griff_pfeil_leer = true
 				if schuss_leer and (fig.schuss_held == null or fig.schuss_held.t < 0.0) and String(fig.anim.current_animation) == "Bogen_ruhe_pfeil":
 					ruhe_leer = true
 					break
 			pruefe(schuss_leer, "Kampf (leer): kein Schuss erkannt")
 			pruefe(not griff_leer, "Kampf (leer): Pfeilgriff darf bei leerem Koecher nicht starten")
+			pruefe(not griff_pfeil_leer, "Kampf (leer): Hand-Pfeil darf bei leerem Koecher nicht erscheinen")
 			pruefe(ruhe_leer, "Kampf (leer): nicht zurueck in Bogen_ruhe_pfeil")
 			kf.queue_free()
 		a.queue_free()

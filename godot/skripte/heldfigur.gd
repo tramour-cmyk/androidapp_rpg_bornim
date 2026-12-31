@@ -1285,18 +1285,29 @@ static func bewaffne(m: Node3D, sk: Skeleton3D, aus: Dictionary) -> void:
 		_haenge(m, sk, bi, brust, waffe, t, "RueckenWaffe")
 
 # K1-119: Rueckenkoecher des Helden (eigenes Modell koecher_voll.bin / koecher_leer.bin, getrennt von Garricks RueckenKoecher)
-const HELD_KOECHER_NODE := "HeldKoecher"
-const HELD_KOECHER_HOCH := Vector3(-0.38, 1.0, 0.0)   # Ruhelage, −X rechts: Oeffnung ueber der rechten Schulter (Pfeilgriff hand_r)
-const HELD_KOECHER_LUFT := 0.008
-const HELD_KOECHER_LUFT_UMHANG := 0.014
+const KOECHER_DATEN := "res://daten/koecher.json"
+const KOECHER_VOLL_BIN := "res://daten/waffen/koecher_voll.bin"
+static var _koecher_cfg := {}
 static var _koecher_korpus_ecken := PackedVector3Array()
+
+static func koecher_daten() -> Dictionary:
+	if _koecher_cfg.is_empty() and FileAccess.file_exists(KOECHER_DATEN):
+		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(KOECHER_DATEN))
+		if j is Dictionary:
+			_koecher_cfg = j
+	return _koecher_cfg
+
+static func _koecher_hk() -> Dictionary:
+	return koecher_daten().get("held_koecher", {})
 
 static func _held_koecher_ecken() -> PackedVector3Array:
 	if not _koecher_korpus_ecken.is_empty(): return _koecher_korpus_ecken
+	var hk := _koecher_hk()
+	var korpus_name := String(hk.get("korpus_node", "Koecher_Korpus"))
 	var aus := PackedVector3Array()
-	var d := Gebiet.lade_glb("res://daten/waffen/koecher_voll.bin")
+	var d := Gebiet.lade_glb(KOECHER_VOLL_BIN)
 	if d == null: return aus
-	var korpus := d.find_child("Koecher_Korpus", true, false) as MeshInstance3D
+	var korpus := d.find_child(korpus_name, true, false) as MeshInstance3D
 	if korpus != null and korpus.mesh != null:
 		var tr := im_raum(d, korpus)
 		for s in korpus.mesh.get_surface_count():
@@ -1311,19 +1322,22 @@ static func ist_koecher_voll(sk: Skeleton3D) -> bool:
 static func setze_koecher_voll(sk: Skeleton3D, voll: bool) -> void:
 	if sk == null: return
 	sk.set_meta("koecher_voll", voll)
-	var ba := sk.get_node_or_null(HELD_KOECHER_NODE)
+	var hk := _koecher_hk()
+	var ba := sk.get_node_or_null(String(hk.get("node", "HeldKoecher")))
 	if ba == null: return
-	var pf := ba.find_child("Koecher_Pfeile", true, false) as Node3D
+	var pf := ba.find_child(String(hk.get("pfeile_node", "Koecher_Pfeile")), true, false) as Node3D
 	if pf: pf.visible = voll
 
 static func held_koecher(m: Node3D, sk: Skeleton3D, an: bool, voll := true) -> void:
 	if sk == null: return
 	sk.set_meta("koecher_voll", voll)
-	var alt := sk.get_node_or_null(HELD_KOECHER_NODE)
+	var hk := _koecher_hk()
+	var node_name := String(hk.get("node", "HeldKoecher"))
+	var alt := sk.get_node_or_null(node_name)
 	if alt: alt.free()
-	if not an or m == null: return
-	if not FileAccess.file_exists("res://daten/waffen/koecher_voll.bin"): return
-	var bi := sk.find_bone("spine_03")
+	if not an or m == null or hk.is_empty(): return
+	if not FileAccess.file_exists(KOECHER_VOLL_BIN): return
+	var bi := sk.find_bone(String(hk.get("knochen", "spine_03")))
 	if bi < 0: return
 	var ecken := _held_koecher_ecken()
 	if ecken.is_empty(): return
@@ -1334,13 +1348,18 @@ static func held_koecher(m: Node3D, sk: Skeleton3D, an: bool, voll := true) -> v
 	var mit_umhang := Umhang.traegt(sk)
 	var brust := ks * (lagen[bi] as Transform3D)
 	var y3 := brust.origin.y
+	var sk_cfg: Dictionary = hk.get("skalierung", {})
+	var ref_rumpf := float(sk_cfg.get("ref_rumpf_m", 0.0))
+	var ref_schulter := float(sk_cfg.get("ref_schulter_m", 0.0))
 	var bip := sk.find_bone("pelvis")
-	var yp := (ks * (lagen[bip] as Transform3D)).origin.y if bip >= 0 else y3 - 0.363
+	var yp := (ks * (lagen[bip] as Transform3D)).origin.y if bip >= 0 else y3 - ref_rumpf
 	var buar := sk.find_bone("upperarm_r")
 	var bual := sk.find_bone("upperarm_l")
-	var sh_w := (ks * (lagen[buar] as Transform3D)).origin.distance_to((ks * (lagen[bual] as Transform3D)).origin) if buar >= 0 and bual >= 0 else 0.376
-	var s_k := clampf((absf(y3 - yp) / 0.363) * 0.65 + (sh_w / 0.376) * 0.35, 0.55, 1.08)
-	s_k = minf(s_k, clampf((y3 - 0.14) / 0.78, 0.55, 1.08))
+	var sh_w := (ks * (lagen[buar] as Transform3D)).origin.distance_to((ks * (lagen[bual] as Transform3D)).origin) if buar >= 0 and bual >= 0 else ref_schulter
+	var s_min := float(sk_cfg.get("min", 0.0))
+	var s_max := float(sk_cfg.get("max", 0.0))
+	var s_k := clampf((absf(y3 - yp) / ref_rumpf) * float(sk_cfg.get("gewicht_rumpf", 0.0)) + (sh_w / ref_schulter) * float(sk_cfg.get("gewicht_schulter", 0.0)), s_min, s_max)
+	s_k = minf(s_k, clampf((y3 - float(sk_cfg.get("boden_offset_m", 0.0))) / float(sk_cfg.get("boden_norm_m", 1.0)), s_min, s_max))
 	# Rumpf-/Ruestungspunkte ohne Kapuze, Haar, Bart und ohne steifes fall_lagen-Tuch (Umhang haengt im Spiel unter Schwerkraft enger am Ruecken)
 	var body_pts := PackedVector3Array()
 	for x in m.find_children("*", "MeshInstance3D", true, false):
@@ -1349,27 +1368,34 @@ static func held_koecher(m: Node3D, sk: Skeleton3D, an: bool, voll := true) -> v
 		if nm_l.begins_with("cape_") or nm_l.contains("hood") or nm_l.contains("hair") or nm_l.contains("bart") or nm_l.contains("beard") or nm_l == "gurt": continue
 		body_pts.append_array(haut_punkte(m, sk, true, x, lagen))
 	if body_pts.is_empty(): body_pts = haut_punkte(m, sk, true, null, lagen)
-	var li := ruecken_linie(body_pts, y3 - 0.24 * s_k, y3 + 0.10 * s_k)
-	var steig: float = clampf(float(li[1]) * 0.35 if not li.is_empty() else 0.0, -0.05, 0.04)
+	var rk_cfg: Dictionary = hk.get("ruecken", {})
+	var li := ruecken_linie(body_pts, y3 + float(rk_cfg.get("band_unten_m", 0.0)) * s_k, y3 + float(rk_cfg.get("band_oben_m", 0.0)) * s_k)
+	var steig: float = clampf(float(li[1]) * float(rk_cfg.get("steigung_faktor", 0.0)) if not li.is_empty() else 0.0, float(rk_cfg.get("steigung_min", 0.0)), float(rk_cfg.get("steigung_max", 0.0)))
 	var ist_robe := String(m.get_meta("tracht", "")).contains("ROBE")
+	var neig_cfg: Dictionary = hk.get("neigung_z", {})
 	# Mit Umhang folgt der Koecher leicht der schraeg nach hinten fallenden Tuchlinie (0 mm Durchstich, kein abstehender Boden)
-	var z_neig: float = (0.15 if ist_robe else 0.11) if mit_umhang else steig
-	var up_dir := Vector3(HELD_KOECHER_HOCH.x, HELD_KOECHER_HOCH.y, z_neig).normalized()
+	var z_neig: float = (float(neig_cfg.get("robe", 0.0)) if ist_robe else float(neig_cfg.get("umhang", 0.0))) if mit_umhang else steig
+	var hd: Array = hk.get("hoch_dir", [0.0, 1.0, 0.0])
+	var up_dir := Vector3(float(hd[0]), float(hd[1]), z_neig).normalized()
 	# GLB +Z (Schnalle/Aussenseite) zeigt nach hinten (-Z im Modellraum); GLB -Z (abgeflachte Innenseite) liegt am Ruecken/Umhang an
 	var z_dir := (Vector3.FORWARD - up_dir * Vector3.FORWARD.dot(up_dir)).normalized()
 	var x_dir := up_dir.cross(z_dir).normalized()
 	var basis := Basis(x_dir, up_dir, z_dir).scaled(Vector3.ONE * s_k)
-	var mitte := Vector3(-0.025 * s_k, y3 - 0.02 * s_k, 0.0)
+	var mf: Array = hk.get("mitte_faktor", [0.0, 0.0, 0.0])
+	var mitte := Vector3(float(mf[0]) * s_k, y3 + float(mf[1]) * s_k, float(mf[2]) * s_k)
 	var feld := _feld(body_pts)
-	var luft := (0.052 + 0.065 * s_k if ist_robe else 0.042 + 0.055 * s_k) if mit_umhang else HELD_KOECHER_LUFT
-	var ziel_z := -0.18
+	var ab_cfg: Dictionary = hk.get("abstand", {})
+	var luft := (float(ab_cfg.get("robe_basis_m", 0.0)) + float(ab_cfg.get("robe_skala_m", 0.0)) * s_k if ist_robe else float(ab_cfg.get("umhang_basis_m", 0.0)) + float(ab_cfg.get("umhang_skala_m", 0.0)) * s_k) if mit_umhang else float(ab_cfg.get("ohne_umhang_m", 0.0))
+	var ziel_z := float(hk.get("ersatz_z_start_m", 0.0))
+	var raster := float(hk.get("raster_m", 0.015))
+	var r_s := int(hk.get("such_radius", 1))
 	var gefunden := false
 	for e in ecken:
 		var w := basis * e + mitte
-		var ix := floori(w.x / 0.015)
-		var iy := floori(w.y / 0.015)
-		for dx in range(-1, 2):
-			for dy in range(-1, 2):
+		var ix := floori(w.x / raster)
+		var iy := floori(w.y / raster)
+		for dx in range(-r_s, r_s + 1):
+			for dy in range(-r_s, r_s + 1):
 				var arr = feld.get(Vector2i(ix + dx, iy + dy))
 				if arr == null: continue
 				for pz: float in arr:
@@ -1378,19 +1404,19 @@ static func held_koecher(m: Node3D, sk: Skeleton3D, an: bool, voll := true) -> v
 						ziel_z = req
 						gefunden = true
 	if not gefunden:
-		ziel_z = (float(li[0]) + steig * mitte.y - 0.05 * s_k - luft) if not li.is_empty() else -0.22
+		ziel_z = (float(li[0]) + steig * mitte.y - float(hk.get("ersatz_z_tiefe_m", 0.0)) * s_k - luft) if not li.is_empty() else float(hk.get("ersatz_z_ohne_linie_m", 0.0))
 	var t := Transform3D(basis, Vector3(mitte.x, mitte.y, ziel_z))
 	var ba := BoneAttachment3D.new()
-	ba.name = HELD_KOECHER_NODE
+	ba.name = node_name
 	ba.bone_name = sk.get_bone_name(bi)
 	sk.add_child(ba)
-	var d := Gebiet.lade_glb("res://daten/waffen/koecher_voll.bin")
+	var d := Gebiet.lade_glb(KOECHER_VOLL_BIN)
 	if d == null:
 		ba.free()
 		return
 	d.transform = brust.affine_inverse() * t
 	ba.add_child(d)
-	Gebiet.male(d, null, 2, [])
+	Gebiet.male(d, null, int(hk.get("farb_modus", 2)), [])
 	setze_koecher_voll(sk, voll)
 
 # 531 (Chef 03.11., 23:42: „Garrick wie alt …: Langbogen auf dem Rücken“): was eine Person ohne Hand auf dem Rücken trägt, Modelle aus
