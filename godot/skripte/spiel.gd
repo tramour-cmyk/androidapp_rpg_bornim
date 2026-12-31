@@ -2541,6 +2541,8 @@ static func startvorrat(z: Zustand) -> void:
 	var hk := String(z.brs.get("herkunft", ""))
 	var diet := int((wi.get("start_dietriche", {}) as Dictionary).get(hk, 0))
 	if diet > 0: z.dazu("lockpick", diet)
+	var pfeile: Dictionary = (Pfeile.w()["start"] as Dictionary).get(hk, {})   # K1-120
+	for id: String in pfeile: z.dazu(id, int(pfeile[id]))
 
 func held_werte() -> BrsHeld:
 	if werte == null:

@@ -60558,6 +60558,12 @@
    "jagd_je": 10,
    "hoechstens": 10
   },
+  "_start": "Pfeile im Köcher eines neuen Helden je Herkunft (spiel.gd startvorrat)",
+  "start": {
+   "Jägerkind": {
+    "arrow_wood": 20
+   }
+  },
   "_beute": "Pfeile, die ein Gegner als Beute lässt: Art: [Chance, Anzahl]. Stand nicht im Vorschlag vom 31.12.; hier gesetzt, weil der Späher mit dem Bogen schießt",
   "beute": {
    "goblin_archer": {

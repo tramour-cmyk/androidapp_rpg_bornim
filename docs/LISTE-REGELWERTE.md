@@ -3899,6 +3899,12 @@ Gelesen in: `regeln/pfeile.gd`
 | `jagd_je` | 10 | – | `regeln/pfeile.gd` |
 | `hoechstens` | 10 | – | `regeln/pfeile.gd` |
 
+### pfeile.start
+
+| Eintrag | arrow_wood |
+|---|---|
+| Jägerkind | 20 |
+
 ### pfeile.beute
 
 Gelesen in: `regeln/pfeile.gd`

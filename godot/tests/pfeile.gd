@@ -8,6 +8,7 @@ extends SceneTree
 # 6. Pfeile passen nie zur Armbrust und sind nicht verkäuflich
 # 7. Kauf bei Thessa im Bündel, nur was in den Köcher passt; Schnitzen am Feuer (Zeit, Jagd, Obergrenze); Beute des Spähers
 # 8. Ausrüstungsbild: Zeile nur mit Bogen, Felder klappen auf, Tippen wählt eine vorhandene Art, der Schaden folgt
+# 9. Neues Spiel: Startpfeile nach der Herkunft
 # Aufruf: im Ordner godot mit -s res://tests/pfeile.gd   (Exit 0 = gut)
 
 const Mars = preload("res://regeln/mars.gd")
@@ -93,6 +94,7 @@ func _lauf() -> void:
 	_daten()
 	_kauf()
 	_schnitzen()
+	_start()
 	_beute()
 	await _bild_ausruestung()
 	print("PFEILE %d Fehler" % fehler)
@@ -262,6 +264,17 @@ func _schnitzen() -> void:
 	Rast.schnitze(z, hw)
 	pruefe(z.anzahl(id) == int(s["hoechstens"]) and z.tag * 1440 + z.minuten == t, "genug geschnitzte: keine Zeit vergeht")
 	pruefe(not z.hat_bogen(BrsHeld.fuer_spiel("T", "Mensch", "Wachsoldat")), "ohne Bogen kein Schnitzen")
+
+
+func _start() -> void:
+	var start: Dictionary = Pfeile.w()["start"]
+	pruefe(start.has("Jägerkind"), "das Jägerkind hat Startpfeile")
+	for hk: String in ["Jägerkind", "Wachsoldat"]:
+		var z := Zustand.new()
+		z.brs = {"herkunft": hk}
+		load("res://skripte/spiel.gd").startvorrat(z)
+		var soll: Dictionary = start.get(hk, {})
+		pruefe(z.koecher.size() == soll.size() and soll.keys().all(func(k: String) -> bool: return z.anzahl(k) == int(soll[k])), "neues Spiel, %s: %s" % [hk, str(z.koecher)])
 
 
 ## wie viele von 200 gewonnenen Kämpfen gegen [gegner] Pfeile bringen
