@@ -416,5 +416,6 @@ fackel_hand_k1_122
 stich_schild_k1_014
 zauberziel
 guete_schlecht_k1_046
+bosslaut_k1_007
 spinne_begleiter
 aufstieg_siegfenster_k1_088

@@ -88,8 +88,16 @@
     "Umsehen": [-1,0.3],
     "Lauern": [-1,0.35],
     "Fressen": [-1,0.35],
-    "Drohen": [-1,0.4]
+    "Drohen": [-1,0.4],
+    "Boss": [-1,0.8]
   },
-  "ruhelaut_karte_quelle": "Monster der Karte, die nicht jagen (alt MonsterIdle.kt; Chef 26.12.): der Laut kommt mit der Ruhegeste (Pegel oben unter ruhelaut), wer keine hat, beim Umsehen. orte: Kartenarten; voll_bis und still_ab in Kacheln (gelten auch für Knurren und Hecheln aus figur.gd); pause_ms je Monster [von, bis]; abstand_ms zwischen zwei Lauten irgendeines Monsters",
-  "ruhelaut_karte": {"orte":["FOREST"],"voll_bis":2,"still_ab":7,"pause_ms":[7000,16000],"abstand_ms":1800}
+  "ruhelaut_karte_quelle": "Monster der Karte, die nicht jagen (alt MonsterIdle.kt; Chef 26.12.): der Laut kommt mit der Ruhegeste (Pegel oben unter ruhelaut), wer keine hat, beim Umsehen. orte: Kartenarten; voll_bis und still_ab in Kacheln (gelten auch für Knurren und Hecheln aus figur.gd); pause_ms je Monster [von, bis]; abstand_ms zwischen zwei Lauten irgendeines Monsters. bosse (K1-007): Monster der Geschichte (leute.gd) mit eigenen Orten, Hörweite und Pause (Startwerte), Pegel unter ruhelaut „Boss“ (keine Geste; 0,3 wie Umsehen ging in Schritten und Musik der Höhle unter); Grimmzahn im Wald bleibt, wie er ist",
+  "ruhelaut_karte": {
+    "orte": ["FOREST"],
+    "voll_bis": 2,
+    "still_ab": 7,
+    "pause_ms": [7000,16000],
+    "abstand_ms": 1800,
+    "bosse": {"orte":["CAVE"],"voll_bis":4,"still_ab":10,"pause_ms":[4000,8000]}
+  }
 }
