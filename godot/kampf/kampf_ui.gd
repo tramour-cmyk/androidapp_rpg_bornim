@@ -1182,6 +1182,18 @@ func _waehlbare(current: Variant) -> Array:
 	return []
 
 
+## die Ziele des Befehls [o] („use“ Können, „throw“ Wurf)
+func ziele_von(f: Variant, o: Array) -> Array:
+	return _zauberziele(f, String(o[1])) if String(o[0]) == "use" else kampfort.mars.throw_targets(String(o[1]))
+
+
+## das Ziel [id] zur offenen Zielliste (Zeile der Liste oder Tipp auf die Figur): stellt die Vorschau
+func ziel_gewaehlt(f: Variant, id: String) -> void:
+	var wurf: bool = pick == "throw_at"
+	var was: Dictionary = kampfort.mars.items[pick_arg] if wurf else kampfort.mars.skills[pick_arg]
+	_handlung(f, ["throw" if wurf else "use", pick_arg, id], [was.de, was.en][lang])
+
+
 func _spot_name(s: Vector2i) -> String:
 	return t("vorn", "front") if s.x == Mars.FRONT else t("hinten", "back")
 
@@ -1413,8 +1425,7 @@ func _build_orders() -> void:
 				if Mars.ziel_von(pick_arg) == "ROW":
 					row = t("Reihe vorn: ", "Front row: ") if tg.place.x == Mars.FRONT else t("Reihe hinten: ", "Back row: ")
 				var id: String = tg.id
-				var skill: String = pick_arg
-				items.append(_button(row + _target_label(tg), true, func(): _handlung(f, ["use", skill, id], [m.skills[skill].de, m.skills[skill].en][lang])))
+				items.append(_button(row + _target_label(tg), true, func(): ziel_gewaehlt(f, id)))
 			items.append(back)
 			_choices(items)
 		"bag":
@@ -1468,8 +1479,7 @@ func _build_orders() -> void:
 			var items := []
 			for tg in m.throw_targets(pick_arg):
 				var id: String = tg.id
-				var item: String = pick_arg
-				items.append(_button(_target_label(tg), true, func(): _handlung(f, ["throw", item, id], [m.items[item].de, m.items[item].en][lang])))
+				items.append(_button(_target_label(tg), true, func(): ziel_gewaehlt(f, id)))
 			items.append(back)
 			_choices(items)
 

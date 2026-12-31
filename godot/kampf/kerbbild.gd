@@ -105,10 +105,12 @@ func _jetzt() -> float:
 
 
 ## Wählt der Spieler gerade (kein Zug spielt, kein Ring, Hauptauswahl)? Dann der, der am Zug ist, sonst null
-func waehlender():
+## [auch_ziel]: auch solange die Zielliste eines Zaubers, einer Kampfhandlung oder eines Wurfs offen ist
+func waehlender(auch_ziel := false):
 	var k: Variant = _k()
 	var m: Variant = _m()
-	if not m.kerbe or m.gk == null or k.busy or k.playing or m.outcome != "ONGOING" or k.ring_open or k.tor != "" or ui.pick != "main":
+	if not m.kerbe or m.gk == null or k.busy or k.playing or m.outcome != "ONGOING" or k.ring_open or k.tor != "" \
+			or (ui.pick != "main" and not (auch_ziel and ui.pick in ["skill_at", "throw_at"])):
 		return null
 	var f: Variant = m.current()
 	if f == null or f.side != "PARTY" or not f.standing() or m.pilot_next():
@@ -999,9 +1001,14 @@ func losgelassen(p: Vector2) -> bool:
 ## einen Gegner oder Platz stellt die Vorschau, erst ein zweiter Tipp aufs selbe Ziel (oder „Bestätigen“) löst aus (Chef 13.12.,
 ## 22:09); ein Tipp außerhalb der Kampffläche nimmt die Vorschau weg
 func tippen(p: Vector2) -> bool:
-	var f = waehlender()
+	var f = waehlender(true)
 	if f == null:
 		return false
+	if ui.pick != "main":     # Chef 31.12., 11:55: das Ziel eines Zaubers ist auch die Figur im Bild, nicht nur die Zeile der Liste
+		var z: Variant = _am_finger(ui._waehlbare(f), p)
+		if z != null:
+			ui.ziel_gewaehlt(f, z.id)
+		return z != null
 	var k = _k()
 	var m = _m()
 	if vs.weg_rect.has_area() and vs.weg_rect.has_point(p):
@@ -1024,6 +1031,14 @@ func tippen(p: Vector2) -> bool:
 	if _trifft_selbst(f, p) and (g == null or _naehe(f, p) <= _naehe(g, p)):
 		offen = not offen
 		ui.refresh()
+		return true
+	if g != null and vs.zielt():     # der gewählte Zauber bleibt gewählt: ein anderer Gegner wird sein Ziel, derselbe löst aus (vorher wurde daraus der Waffenschlag)
+		var o: Array = vs.plan["order"].duplicate()
+		if vs.marke == g.id:
+			vs.tipp(f, vs.plan, g.id)
+		elif ui.ziele_von(f, o).has(g):
+			o[2] = g.id
+			vs.handlung(f, o, String(vs.plan["name"]))
 		return true
 	var ziele: Array = m.targets(f)
 	var vom_geist: Array = vs.r.get("ziele", []) if vs.steht() and vs.plan.get("hin") is Vector2 else []
