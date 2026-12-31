@@ -3977,12 +3977,24 @@ func _done() -> void:
 		# 870.5: Heldenstufe nach BRS (progress „stand“, Brs.neuer_stand) und Gebiet für den Erfahrungstopf (progress „gebiet“)
 		reward = Lohn.reward(mars, progress.get("stand", {}), mars.dice, String(progress.get("gebiet", "")),
 			beute.call(mars) if beute.is_valid() else [], ohne_folgen)     # 644a A, 633: die Welt liest Stufe und Boss der besiegten Gegner
+		reward["stufe"] = _stufen_zeilen()
 		_abnutzung_zeilen()
 		_sieg_klang()
 	if mars.outcome == "ONGOING" and mars.pilot_next():
 		go_on()
 	ui.refresh()
 	ui.panel_passt.call_deferred()     # 709: was während des Zugs an der Höhe des Kastens geschah
+
+
+## K1-088: Nummern der Lohnzeilen, die einen Stufenaufstieg melden (lohn.gd LEVEL_UP); kampf_ui.gd _ende_833 hebt sie hervor
+func _stufen_zeilen() -> Array:
+	var zeilen: Array = reward.get("lines", [])
+	var nr: Array = []
+	for i in int(reward.get("levels", 0)):
+		var z := zeilen.find(Lohn._f(Lohn.LEVEL_UP, mars.lang, [mars.all[0].name(mars.lang), int(reward.level) - i]))
+		if z >= 0:     # im Probekampf mit dem Testhelden stehen sie nicht da (1096)
+			nr.append(z)
+	return nr
 
 
 ## 3.5 Ausrüstung (Chef 07.12. über Sokrates): was dieser Kampf an Abnutzung bringt, je eine eigene Zeile unter der Beute; Abnutzung

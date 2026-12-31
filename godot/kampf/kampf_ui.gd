@@ -1714,12 +1714,19 @@ func _ende_833() -> void:
 	if m.knockouts > 0:
 		lohn.append(t("Söldner bewusstlos: ", "Mercenaries knocked out: ") + str(m.knockouts))
 	if not lohn.is_empty():
-		v.add_child(Stil.luecke(10))
+		var luft := 10.0
+		v.add_child(Stil.luecke(luft))
+		var stufe: Array = k.reward.get("stufe", [])     # K1-088: der Stufenaufstieg als Satz der Blende in BRIGHT, mit Luft darum
 		var selten: Dictionary = k.reward.get("selten", {})     # 785.10: Beute in Seltenheitsfarbe wie alt (BattleScreen.kt 1569)
 		for i in lohn.size():
 			var j := i - vorab
 			var farbe := DIM if grau.has(j) else (Color(Menue.SELTEN.get(String(selten[j]), "e6ddcb")) if selten.has(j) else TEXT)
-			v.add_child(_mittig(String(lohn[i]), 15, farbe, 0.0, breit))
+			if i > 0 and stufe.has(j) != stufe.has(j - 1):
+				v.add_child(Stil.luecke(luft))
+			if stufe.has(j):
+				v.add_child(_mittig(String(lohn[i]), Ortsblende.SATZ_SP, BRIGHT, 0.0, breit))
+			else:
+				v.add_child(_mittig(String(lohn[i]), 15, farbe, 0.0, breit))
 	v.add_child(Stil.luecke(12))
 	v.add_child(Spielstaende.linie())
 	var zurueck := Spielstaende.knopf("neben", t("Zurück", "Back"), func(): k.finish(), true)
