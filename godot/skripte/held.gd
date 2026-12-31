@@ -477,7 +477,7 @@ func _sammelt(moving: bool) -> bool:
 # 966 (Chef 28.12., 18:46): der Held hockt am Feuer und hält einen Stock in die Glut, solange er brät; Bewegungen und Arme wie Garrick
 # (ruhe.json „folgen“ Hocken und Schueren, feuerhaende.gd stochern)
 ## hinhocken, zum Feuer [ort] (Welt) hin, das Fleisch am Stock nach [brat_ort] (Welt); Sekunden, bis er hockt (0 ohne die Bewegung)
-func hocke(ort: Vector3, brat_ort: Vector3) -> float:
+func hocke(ort: Vector3, brat_ort: Vector3, pose := "braten") -> float:   # K1-051: „ruehren“: der Stock im Kessel
 	var f: Dictionary = Leute.ruhe_daten().get("folgen", {}).get("Hocken", {})
 	var rein := String(f.get("rein", ""))
 	if anim == null or not anim.has_animation(rein) or not anim.has_animation("Hocken"): return 0.0
@@ -490,8 +490,8 @@ func hocke(ort: Vector3, brat_ort: Vector3) -> float:
 	if feuerhaende:
 		feuerhaende.feuer = ort
 		feuerhaende.brat_ort = brat_ort
-		feuerhaende.fleisch_roh()
-		feuerhaende.pose = "braten"
+		if pose == "braten": feuerhaende.fleisch_roh()
+		feuerhaende.pose = pose
 		_lege_ab()
 		feuerhaende.aufrichten_grad = float(f.get("aufrichten_grad", 0.0))
 	return Leute.ruhe_laenge(anim, rein)

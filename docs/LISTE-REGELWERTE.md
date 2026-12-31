@@ -314,7 +314,7 @@ Gelesen in: `regeln/kerbe.gd`
 | `bedarf_basis` | 10 | Uebung fuer +1 Punkt = (Wert + 10) / 5: bei 10 sind es 4, bei 24 rund 7, bei 49 rund 12 | `regeln/brs_fertigkeit.gd`, Sim. |
 | `bedarf_teiler` | 5 | – | `regeln/brs_fertigkeit.gd`, Sim. |
 | `leicht_teiler` | 5 | Uebung x (1 + (Gegnerstufe - Heldenstufe) / 5), begrenzt 0,1 bis 1,5 (966 A, Chef 11.11., 15:58: „0,1 … die Belohnung sollte nicht so groß sein“) ('zu leichte Ziele bringen kaum etwas') | `regeln/brs_fertigkeit.gd`, Sim. |
-| `leicht_min` | 0,1 | – | `regeln/brs_fertigkeit.gd`, `skripte/rast.gd`, Sim. |
+| `leicht_min` | 0,1 | – | `regeln/brs_fertigkeit.gd`, `skripte/laden.gd`, +1, Sim. |
 | `leicht_max` | 1,5 | – | `regeln/brs_fertigkeit.gd`, Sim. |
 | `puffer_uebung` | 15 | an der Rangdecke werden bis zu 15 Uebung gemerkt | `regeln/brs_fertigkeit.gd`, Sim. |
 | `probe_siege` | 3 | Bewaehrungsprobe: 3 Siege gegen Gegner mindestens der eigenen Stufe, in denen die Fertigkeit benutzt wurde | `regeln/brs_fertigkeit.gd`, Sim. |
@@ -2972,6 +2972,25 @@ Gelesen in: `regeln/brs_held.gd`
 | `Schmiedelehrling` | quarterstaff, smith_shirt, wraps, leggings | – | Sim. |
 | `Herumtreiber` | dagger, leather, gloves, boots | – | – |
 | `Wanderer` | shortsword, wayfarer_shirt, wraps, leggings | – | `regeln/brs_held.gd` |
+
+### welt.sud
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `ring_ms` | 1000 | – | – |
+| `ring_je_alchemie` | 42 | – | – |
+| `fenster_ms` | 260 | – | – |
+| `fenster_je_alchemie` | 10 | – | – |
+| `perfekt_ms` | 90 | – | – |
+| `perfekt_zweiter` | 0,25 | – | – |
+| `kessel_felder` | 3 | – | – |
+| `geh_max_s` | 4 | – | – |
+| `leicht_s` | 1,5 | – | – |
+| `urteil_s` | 0,6 | – | – |
+
+| Eintrag | potion | remedy | greater_potion | alchemist_fire |
+|---|---|---|---|---|
+| rezepte | rang 0; uebung 1 | rang 0; uebung 1 | rang 1; uebung 2 | rang 1; uebung 2 |
 
 ### welt.knacken
 

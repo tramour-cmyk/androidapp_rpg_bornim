@@ -13,6 +13,7 @@ extends SkeletonModifier3D
 #   wischen:  W12 (alt PlaceSound: Rowena wischt): ueber Ruhe_Tresen fuehrt die rechte Hand einen Lappen ueber den Tresen vor ihr
 #   zuenden:  28.12.: ueber Ruhe_Greifen fuehrt die linke Hand an den Kopf der Wandfackel (feuer), bei jedem Volk (held.gd zuende)
 #   braten:   966: der Held haelt am Lagerfeuer ein Stueck Fleisch am Stock in die Glut neben dem Kessel (held.gd hocke, brate)
+#   ruehren:  K1-051: wie braten, ohne Fleisch: das Ende des Stocks kreist im Kessel ueber dem Feuer (spiel.gd braue_am_kessel)
 #   essen:    Chef 28.12., 21:08: der Held fuehrt das gebratene Fleisch zum Mund (held.gd iss), ueber Stehen und Hocken wie trinken_sitz
 #             ueber Sitzen. Consume der UAL2 am Bild verworfen: linke Hand leer vors Kinn, eine Sekunde, nur im Stehen
 # 11.12. Bildpruefer: Richtungen allein zeigten „ins Leere“ und „Hand an der Nase“; jetzt Zielpunkte mit Ellbogen (zwei Knochen).
@@ -90,7 +91,7 @@ func _process_modification_with_delta(delta: float) -> void:
 	else:
 		w = move_toward(w, 0.0, delta / ein)
 	var gross := smoothstep(0.2, 1.0, w)   # Stock und Becher wachsen mit der Pose aus der Hand und schwinden mit ihr (Bildpruefer: „plötzlich da“)
-	if stock: stock.visible = _zeige in ["stochern", "braten"] and gross > 0.02
+	if stock: stock.visible = _zeige in ["stochern", "braten", "ruehren"] and gross > 0.02
 	if fleisch: fleisch.visible = _zeige == "braten"
 	if bissen: bissen.visible = _zeige == "essen" and gross > 0.02
 	if pose == "essen": ess_t += maxf(delta, 0.0)
@@ -247,9 +248,13 @@ func _process_modification_with_delta(delta: float) -> void:
 			var kopf: Vector3 = sk.global_transform.affine_inverse() * feuer
 			var ab := sk.get_bone_global_pose(_b["upperarm_l"]).origin - kopf
 			_greife(sk, "l", kopf + ab.normalized() * _zahl("zuenden_hand_m", 0.1) / sk.global_basis.get_scale().x, -oben - quer * _zahl("zuenden_ellbogen_quer", 0.4), e)
-		"braten":
+		"braten", "ruehren":
 			# die Hand auf der Linie vom Fleisch zur Schulter, so weit weg, wie der Stock reicht und der Arm noch gebeugt ist
-			var ort: Vector3 = sk.global_transform.affine_inverse() * brat_ort
+			var kreis := Vector3.ZERO
+			if _zeige == "ruehren":
+				var wi := t * TAU / _zahl("ruehren_runde_s", 1.6)
+				kreis = Vector3(cos(wi), 0.0, sin(wi)) * _zahl("ruehren_kreis_m", 0.06)
+			var ort: Vector3 = sk.global_transform.affine_inverse() * (brat_ort + kreis)
 			var schulter := sk.get_bone_global_pose(_b["upperarm_r"]).origin - oben * _zahl("braten_hand_tief_m", 0.2) * m
 			var welt := 1.0 / sk.global_basis.get_scale().x   # der Stock ist so lang wie bei jedem Volk
 			var weg := minf((_zahl("stock_m", 0.85) - _zahl("stock_griff_m", 0.08)) * welt, maxf((ort - schulter).length() - _zahl("braten_arm_m", 0.32) * m, 0.2 * welt))
@@ -258,7 +263,7 @@ func _process_modification_with_delta(delta: float) -> void:
 			_richte(sk, _b["hand_r"], _b["middle_01_r"], ort - ziel, e)
 			var hin := ort - sk.get_bone_global_pose(_b["hand_r"]).origin
 			_stock(sk, hin.normalized(), _zahl("stock_m", 0.85) - _zahl("braten_spitze_m", 0.14) - hin.length() / welt)
-			_fleisch(gross)
+			if _zeige == "braten": _fleisch(gross)
 
 		"essen":
 			# das obere Ende des Fleischs geht zum Mund, die Faust haelt das untere; dazwischen kaut er, das Fleisch vor der Brust

@@ -2830,6 +2830,8 @@ func oeffne_laden(waren: Array, brauen: bool, nur_vorraete := false, wer := "") 
 	ebene.layer = 40
 	add_child(ebene)
 	laden_schirm = LadenSchirm.new(held_werte(), zustand, laden)
+	laden_schirm.am_kessel = brauen and not kessel_platz().is_empty()   # K1-051
+	laden_schirm.selbst.connect(braue_am_kessel)
 	ebene.add_child(laden_schirm)
 	laden_schirm.zu.connect(func():
 		ebene.queue_free()
@@ -2839,6 +2841,86 @@ func oeffne_laden(waren: Array, brauen: bool, nur_vorraete := false, wer := "") 
 		var auf := zustand.fert_notiz()   # 471: „Handeln ↑ 3“ nach dem Laden
 		if auf != "": ui.kurz(auf)
 		_steht_auf(held.kachel))
+
+## K1-051: [Feuerkachel, Kachel daneben, auf der der Held braut] beim naechsten Feuer in „sud“ kessel_felder; leer ohne. Steht er schon
+## daneben, bleibt er stehen; besetzte Kacheln (Morwen) zaehlen nicht
+func kessel_platz() -> Array:
+	if held == null or karte == null: return []
+	var weit := int(Laden.sud_werte()["kessel_felder"])
+	var best: Array = []
+	var best_w := INF
+	for dy in range(-weit, weit + 1):
+		for dx in range(-weit, weit + 1):
+			var f := held.kachel + Vector2i(dx, dy)
+			if rast_kachel(f) != "feuer": continue
+			for d: Vector2i in NACHBARN:
+				var t := f + d
+				if not karte.begehbar(t) or leute_liste().any(func(l: Leute) -> bool: return l.kachel == t): continue
+				var w := Vector2(t - held.kachel).length()
+				if w < best_w:
+					best_w = w
+					best = [f, t]
+	return best
+
+## K1-051 (966 Alchemie „mit Ring“): der Laden weicht, der Held geht an den Kessel, hockt sich hin und ruehrt, der Ring liegt um den
+## Kessel; danach wieder der Laden mit dem Ausgang. Gebucht und gespeichert wird erst nach dem Ring: endet die App davor, fehlt nichts.
+## Solange bleibt laden gesetzt: Uhr und Monster stehen, das Menue geht nicht auf
+func braue_am_kessel(r: Dictionary, n: int) -> void:
+	if bratring != null or laden == null: return
+	var platz_ := kessel_platz()
+	if platz_.is_empty(): return
+	var ebene := CanvasLayer.new()
+	ebene.layer = 39
+	add_child(ebene)
+	bratring = Bratring.new()   # deckt gleich alles ab: unterwegs lenkt niemand
+	ebene.add_child(bratring)
+	laden_schirm.visible = false
+	var hud := ui.visible
+	ui.visible = false
+	var w := Laden.sud_werte()
+	var leicht := Laden.sud_leicht(held_werte(), r)
+	bratring.satz.visible = not leicht
+	await _an_den_kessel(platz_[0], platz_[1], float(w["geh_max_s"]))
+	var ort := held.get_parent().to_global(karte.kachel_pos(platz_[0])) as Vector3
+	var a: Dictionary = Leute.ruhe_daten()["arme"]
+	var zu := (held.global_position - ort) * Vector3(1, 0, 1)
+	var topf := ort + zu.normalized() * float(a["ruehren_zu_m"]) + Vector3.UP * float(a["ruehren_hoch_m"])
+	var zurueck := _brat_blick(ort)
+	await get_tree().create_timer(held.hocke(ort, topf, "ruehren")).timeout
+	var guete := "leicht"
+	if leicht: await get_tree().create_timer(float(w["leicht_s"])).timeout
+	else:
+		var gut := await bratring.lauf(Laden.sud_ring(held_werte()), Laden.sud_fenster(held_werte()), topf)
+		guete = Laden.sud_guete(gut, bratring.t_ms - bratring.ring_ms)
+	if guete == "daneben": klang("effekt", ["ring_daneben", 0.7])
+	else: klang("tat", ["brauen"])
+	await get_tree().create_timer(float(w["urteil_s"])).timeout
+	bratring.halt = false
+	bratring.queue_redraw()
+	var satz := laden.braue_selbst(zustand, held_werte(), r, n, guete)
+	speichere()
+	zurueck.call()
+	await get_tree().create_timer(held.steh_auf()).timeout
+	held.nimm_auf()
+	ebene.queue_free()
+	bratring = null
+	ui.visible = hud
+	laden_schirm.visible = true
+	laden_schirm.sage(satz)
+	laden_schirm.baue()
+
+func _an_den_kessel(feuer: Vector2i, stand: Vector2i, max_s: float) -> void:
+	if held.kachel != stand and held.geh_zu(karte.kachel_pos(stand)):
+		while held.weg.size() > 0 and max_s > 0.0:
+			await get_tree().process_frame
+			max_s -= get_process_delta_time()
+		held.halt()
+	if held.kachel != stand: held.setze(stand)   # verstellt: er steht trotzdem am Kessel
+	var hin := karte.kachel_pos(feuer) - held.position
+	var yaw := atan2(hin.x, hin.z)
+	held.drehe_zu(yaw, true)
+	while held.wende != "": await get_tree().process_frame
+	held.rotation.y = yaw
 
 # 3.5: Borins Liste ueber allem wie der Laden; zu: sein Satz danach, dann weiter
 var reparatur_schirm: ReparaturSchirm
