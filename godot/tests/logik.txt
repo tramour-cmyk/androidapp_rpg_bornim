@@ -4,6 +4,8 @@
 # Kerne gleichmäßig voll sind. „meldet name“: läuft mit, Rot wird genannt, sperrt nicht (Chef 09.12., 09:06; wege_15894,
 # punkte_2147, drehschritt_kurz_2199, wolf_mess_438 bis „Bild rechnet nichts mehr selbst“ fertig ist, PROJEKTPLAN 2.3).
 # Neuer Test: in godot.yml (sperrend) und, wenn er ohne Modelle prüft und schnell ist, hier.
+handlungen_alle
+zauber_alle
 brs_kampf_478
 meldet wege_15894
 meldet punkte_2147
