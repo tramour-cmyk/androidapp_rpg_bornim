@@ -10,7 +10,7 @@ extends SceneTree
 const Probe = preload("res://kampf/probe.gd")
 const Arena = preload("res://regeln/arena.gd")
 const KAEMPFE := ["GOBLINS", "KOBOLDS", "SKELETONS", "WIEDERGAENGER3", "SHAMANS", "KROGG", "GRAK"]
-const PAARE := [["FIGHTER", "CLERIC"], ["ROGUE", "WIZARD"], ["WIZARD", "ROGUE"]]
+const PAARE := [["FIGHTER", "CLERIC"], ["ROGUE", "WIZARD"], ["WIZARD", "ROGUE"], ["FIGHTER", "CLERIC", "greatsword"]]
 const HIEBE := ["Hieb", "Hieb2", "Hieb3", "Stich"]
 const BAHN_M := 0.1
 const BILD_S := 1.0 / 480.0     # so dicht, dass auch die schnellste Klinge nicht weiter als etwa BAHN_M springt
@@ -28,14 +28,21 @@ func _initialize() -> void:
 
 
 func _lauf() -> void:
+	var liste: Array = KAEMPFE if OS.get_environment("GEGNER") == "" else OS.get_environment("GEGNER").split(",")
 	for i in PAARE.size():
-		for k: String in (KAEMPFE if i == 0 else [KAEMPFE[0]]):
+		for k: String in (liste if i == 0 else [liste[0]]):
 			var p: Variant = Probe.new()
 			p.hero_cls = PAARE[i][0]
 			p.merc_cls = PAARE[i][1]
 			p.foe = k
 			root.add_child(p)
 			await process_frame
+			if PAARE[i].size() > 2:
+				var h := BrsHeld.fuer_spiel("Probe", "Mensch", String(load("res://regeln/brs_kampf.gd").KLASSE_HERKUNFT[PAARE[i][0]]))
+				var b2: Dictionary = preload("res://kampf/aufruf.gd").blatt(h, {"uid": -9, "base": PAARE[i][2], "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null})
+				var bl: Dictionary = p.tables.probe[PAARE[i][0]].hero.hero.duplicate()
+				bl["main"] = b2["second"]
+				p.tables.probe[PAARE[i][0]].hero.hero = bl
 			p._start(7)
 			for j in 21:
 				await process_frame

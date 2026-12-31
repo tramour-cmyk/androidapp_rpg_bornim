@@ -14,7 +14,7 @@ const Aufruf = preload("res://kampf/aufruf.gd")
 const Haut = preload("res://tests/haut_438a.gd")
 const KAEMPFE := ["WOLVES", "RATS", "GRIMM", "SPIDER", "SCOUT", "GOBLINS", "KOBOLDS", "SHAMANS", "BOARS", "CENTIPEDES",
 	"LEECHES", "SLUGS", "BATS", "SKELETONS", "WIEDERGAENGER3", "GRABHUNDE", "KROGG", "GRAK"]
-const PAARE := [["FIGHTER", "CLERIC"], ["WIZARD", "ROGUE"], ["ROGUE", "WIZARD"], ["CLERIC", "FIGHTER"], ["ROGUE", "WIZARD", "dagger"], ["FIGHTER", "CLERIC", "spear"]]
+const PAARE := [["FIGHTER", "CLERIC"], ["WIZARD", "ROGUE"], ["ROGUE", "WIZARD"], ["CLERIC", "FIGHTER"], ["ROGUE", "WIZARD", "dagger"], ["FIGHTER", "CLERIC", "spear"], ["FIGHTER", "CLERIC", "greatsword"]]
 const KITS := {"SKELETONS": 3, "WIEDERGAENGER3": 3}
 const ANGRIFFE := ["Biss", "Sprungbiss", "Bisskette", "Hauer", "Hieb", "Stich", "Schlag", "Ansturm", "Klaue", "Stachel",
 	"Prankenhieb", "SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3", "Dolch_oben", "Stab_vor", "Stab_sprung", "P1_AttackA", "P1_AttackB", "P1_AttackB_tief", "P1_Stich_kurz", "P1_AttackC"]
@@ -192,7 +192,7 @@ func _halte(o, name: String) -> bool:
 
 func _figur(art: String, o) -> void:
 	var halt := "Stehen"
-	for h in (["SS_IdleCombat"] if o.fighter.monster == null and o._ss() else []) + ([o.BOGEN_RUHE] if o._bogen_haltung() else []) + ["Kampfstehen", "Pro_Sword_Idle", "Stehen", "Ruhelage"]:
+	for h in (["SS_IdleCombat"] if o.fighter.monster == null and o._ss() else []) + ([o._zwei_ruhe()] if o.fighter.monster == null and o.has_method("_zweihand_schwert") and o._zweihand_schwert() else []) + ([o.BOGEN_RUHE] if o._bogen_haltung() else []) + ["Kampfstehen", "Pro_Sword_Idle", "Stehen", "Ruhelage"]:
 		if o.anim and o.anim.has_animation(h):
 			halt = h
 			break
@@ -565,7 +565,7 @@ func _formj(art: String, o, halt: String) -> void:
 		if hn in NUR_DOLCH and not von_oben.any(func(w: Variant) -> bool: return key.ends_with(":" + String(w))):
 			continue
 		# 175 C: Stabschläge nur mit dem Stab, und wer sie hat (figur.gd stab_schlaege), schlägt nur sie
-		var st: Array = o.stab_schlaege()
+		var st: Array = o._zwei_hiebe() if o.has_method("_zweihand_schwert") and o._zweihand_schwert() else o.stab_schlaege()
 		if (hn in NUR_STAB and not st.has(hn)) or (not st.is_empty() and not hn in NUR_STAB):
 			continue
 		# Stoß (Chef 30.12.): wer eine Waffe mit Stoßregel führt (werte.json arena.vorstoss.stoss), stößt nur; gemessen wird die ganze

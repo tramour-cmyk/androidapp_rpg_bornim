@@ -117,3 +117,5 @@ addons/pfeil_avr/
 !daten/truhendeckel.json
 # K1-122: Linker Faustschluss um die Fackel im Kampf, Zahlen
 !daten/fackel_hand.json
+# K1-037: Zweihand-Grossschwert (Haltung, Hiebe, linke Stuetzhand an Grip_L), Zahlen
+!daten/zweihand_schwert.json
