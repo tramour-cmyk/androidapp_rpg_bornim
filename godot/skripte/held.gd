@@ -518,7 +518,7 @@ func schmiede(bahn: Vector3) -> float:
 	var dauer := ruehre(bahn)
 	if feuerhaende and feuerhaende.pose == "ruehren":
 		feuerhaende.pose = "schmieden"
-		feuerhaende.aufrichten_grad = -float(Leute.ruhe_daten()["arme"]["schmieden_beugen_grad"])
+		feuerhaende.aufrichten_grad = 0.0   # wie weit er sich beugt, sagt feuerhaende.amboss_platz
 	return dauer
 
 ## Sekunden, bis er wieder aufrecht steht und die Waffen in der Hand sind (dann nimm_auf)

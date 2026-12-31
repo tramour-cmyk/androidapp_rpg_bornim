@@ -110,6 +110,7 @@ func _process_modification_with_delta(delta: float) -> void:
 			if _b[n] < 0: _b.clear(); _fehlt = true; return
 		_b["middle_01_r"] = sk.find_bone("middle_01_r")   # darf fehlen
 		_b["middle_01_l"] = sk.find_bone("middle_01_l")
+	if pose == "schmieden": _masse_nehmen(sk)
 	_auf = move_toward(_auf, aufrichten_grad, delta * _zahl("aufrichten_grad_je_s", 40.0))
 	if absf(_auf) > 0.01: _aufrichten(sk, _auf)
 	if not abgelegt.is_empty(): _lege_ab(sk, delta)
@@ -277,12 +278,12 @@ func _process_modification_with_delta(delta: float) -> void:
 		"schmieden":
 			# hub 1: der Hammer ueber der Schulter, 0: die Bahn getroffen; die Faust fasst das Ende des Stiels
 			var hub := _hub()
-			var zur := (koerper.global_position - brat_ort) * Vector3(1, 0, 1)
-			var her := zur.normalized()
+			var her := -Vector3(sin(r), 0.0, cos(r))   # von der Bahn zu ihm; er steht nicht mittig davor (amboss_platz)
 			var stiel := _zahl("hammer_stiel_m", 0.34)
-			var hin := (-her).rotated(her.cross(Vector3.UP).normalized(), deg_to_rad(_zahl("schmieden_neigung_grad", 14.0)))   # der Stiel faellt zum Kopf hin ab
+			_neigung = move_toward(_neigung, neigung_grad, delta * _zahl("aufrichten_grad_je_s", 40.0))
+			var hin := (-her).rotated(her.cross(Vector3.UP).normalized(), deg_to_rad(_neigung))   # der Stiel faellt zum Kopf hin ab
 			var tief := brat_ort + Vector3.UP * _zahl("hammer_kopf_m", 0.12) * 0.5 - hin * stiel
-			var hoch := tief + Vector3.UP * _zahl("schmieden_hub_m", 0.42) + her * _zahl("schmieden_hub_her_m", 0.08) + her.cross(Vector3.UP) * -_zahl("schmieden_hub_quer_m", 0.18)
+			var hoch := tief + (Vector3.UP * _zahl("schmieden_hub_m", 0.42) + her * _zahl("schmieden_hub_her_m", 0.08) + her.cross(Vector3.UP) * -_zahl("schmieden_hub_quer_m", 0.18)) * m * sk.global_basis.get_scale().x
 			var achse := hin.slerp((Vector3.UP * _zahl("schmieden_auf", 1.0) + her * _zahl("schmieden_zurueck", 0.1)).normalized(), hub).normalized()
 			var inv_t := sk.global_transform.affine_inverse()
 			var soll: Vector3 = inv_t * tief.lerp(hoch, hub)
@@ -464,6 +465,48 @@ var _hieb_t := -1.0
 func hiebe() -> float:
 	_hieb_t = t
 	return _zahl("schmieden_fall_s", 0.12)
+
+## K1-075: wo er vor der Mitte des Ambosses [bahn] (Welt) steht: x so weit nach links, dass der Hammer vor der rechten Schulter faellt und
+## nicht vor dem Gesicht, y so weit zurueck, dass sein Arm die Bahn erreicht. Aus Schulter und Armlaenge der Figur gerechnet, fuer jedes
+## Volk gleich: von allen Haltungen, die treffen, die mit wenig Beugung und flachem Stiel; setzt aufrichten_grad und neigung_grad
+func amboss_platz(bahn: Vector3) -> Vector2:
+	var nah := _zahl("schmieden_nah_m", 0.5)
+	if _masse.is_empty(): return Vector2(0.0, nah)
+	var stiel := _zahl("hammer_stiel_m", 0.34)
+	var beugen := _zahl("schmieden_beugen_grad", 40.0)
+	var neigen := _zahl("schmieden_neigung_grad", 26.0)
+	var best := INF
+	var platz := Vector2(0.0, nah)
+	for b in range(0, int(beugen) + 1, 2):
+		var s := _schulter(float(b))
+		for g in range(0, int(neigen) + 1, 2):
+			var griff := bahn.y - koerper.global_position.y + _zahl("hammer_kopf_m", 0.12) * 0.5 + stiel * sin(deg_to_rad(g))
+			var frei := pow(_masse["arm"], 2.0) - pow(s.y - griff - clampf(s.y - griff, 0.0, _masse["hand"]), 2.0)   # von oben kommt die Hand noch dazu
+			var weit := s.z + sqrt(maxf(0.0, frei)) + stiel * cos(deg_to_rad(g))
+			var preis := pow(b / beugen, 2.0) + pow(g / neigen, 2.0) + maxf(0.0, nah - weit) * 1000.0   # reicht er nirgends, die Haltung, bei der am wenigsten fehlt
+			if preis >= best: continue
+			best = preis
+			platz = Vector2(s.x, clampf(weit, nah, _zahl("schmieden_weit_m", 0.64)))
+			aufrichten_grad = -float(b)
+			neigung_grad = float(g)
+	return platz
+
+var neigung_grad := 0.0
+var _neigung := 0.0
+var _masse := {}   # Rueckenknochen und Schulter vor dem Beugen (x rechts, y hoch, z vorn, Meter ab Fuss); „arm“ fast gestreckt, „hand“ vom Gelenk zur Faust
+func _masse_nehmen(sk: Skeleton3D) -> void:
+	var zu := Transform3D(Basis(Vector3.UP, koerper.global_rotation.y + PI), koerper.global_position).affine_inverse() * sk.global_transform
+	for n: String in ["spine_02", "spine_03", "upperarm_r", "lowerarm_r", "hand_r", "middle_01_r"]:
+		var p: Vector3 = zu * sk.get_bone_global_pose(_b[n]).origin
+		_masse[n] = Vector3(p.x, p.y, -p.z)
+	_masse["arm"] = ((_masse["upperarm_r"] as Vector3).distance_to(_masse["lowerarm_r"]) + (_masse["lowerarm_r"] as Vector3).distance_to(_masse["hand_r"])) * _zahl("schmieden_arm_anteil", 0.95)
+	_masse["hand"] = (_masse["hand_r"] as Vector3).distance_to(_masse["middle_01_r"]) * _zahl("schmieden_hand_anteil", 0.6)
+
+## die rechte Schulter, um grad vorgebeugt (wie _aufrichten: je Rueckenknochen die Haelfte)
+func _schulter(grad: float) -> Vector3:
+	var beuge := Basis(Vector3.RIGHT, deg_to_rad(grad) * 0.5)
+	var o3: Vector3 = _masse["spine_02"] + beuge * (_masse["spine_03"] - _masse["spine_02"])
+	return o3 + beuge * beuge * (_masse["upperarm_r"] - _masse["spine_03"])
 
 func _hub() -> float:
 	if _hieb_t < 0.0: return 1.0

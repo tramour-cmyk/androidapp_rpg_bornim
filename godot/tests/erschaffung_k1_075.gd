@@ -21,7 +21,8 @@ func _lauf() -> void:
 	amboss_regeln()
 	amboss_gespraech()
 	await im_spiel()
-	pruefe("alle Teile bis zum Ende gelaufen", teile, 5)   # ein Skriptfehler bricht einen Teil still ab
+	await schlagbild()
+	pruefe("alle Teile bis zum Ende gelaufen", teile, 6)   # ein Skriptfehler bricht einen Teil still ab
 	print("ERSCHAFFUNGK1075 %d Fehler" % fehler)
 	quit(1 if fehler else 0)
 
@@ -155,10 +156,19 @@ func im_spiel() -> void:
 	z.gold = 7
 	var dolch := ding("dagger", 40.0)
 	z.beutel = [dolch] as Array[Dictionary]
-	spiel.betrete("inn", Vector2i(6, 4), "UP")
+	spiel.betrete("inn", Vector2i(4, 4), "UP")
 	for i in 5: await process_frame
 	var f: Vector2i = spiel.amboss_ort()
-	pruefe("Amboss: feste Kachel neben Borin, Platz davor", [spiel.karte.begehbar(f), spiel._platz_neben(f).x >= 0], [false, true])
+	pruefe("Amboss: feste Kachel bei Borin, Platz davor", [spiel.karte.begehbar(f), spiel._platz_neben(f)], [false, f + Vector2i(0, 1)])
+	# der Held geht hin und wird nicht versetzt: vom Startplatz, von der Tuer, vom Platz bei Borin
+	for von: Vector2i in [Vector2i(8, 2), Vector2i(4, 6), Vector2i(5, 3)]:
+		spiel.held.setze(von)
+		pruefe("Weg zum Amboss von %s" % von, spiel.held.geh_zu(spiel.karte.kachel_pos(f + Vector2i(0, 1))), true)
+		spiel.held.halt()
+	spiel.betrete("inn", f, "UP")
+	pruefe("alter Spielstand auf der Kachel des Ambosses: davor", spiel.held.kachel, f + Vector2i(0, 1))
+	spiel.betrete("inn", Vector2i(4, 4), "UP")
+	for i in 5: await process_frame
 	for runde: String in ["daneben", "gut"]:
 		spiel.szene = [{"art": "flicken_liste"}]
 		spiel.weiter()
@@ -188,3 +198,63 @@ func im_spiel() -> void:
 	spiel.queue_free()
 	await process_frame
 	teile += 1
+
+## der Hammer trifft die Ambossbahn, bei jedem Volk, Mann und Frau, der echte Weg im Spiel, gemessen, waehrend der
+## Hammer liegt. Die Bahn ist eben, 80 cm hoch und reicht von der Mitte 7 cm nach Norden und Sueden (Anvil_Log im Bausatz)
+const LUFT_M := 0.01
+const BAHN_HALB_M := 0.07
+func schlagbild() -> void:
+	if not HeldFigur.da():
+		var kern := OS.get_environment("KERNTEST") == "1"
+		print("Schlagbild übersprungen (KERNTEST=1, ohne Kaufmodelle)" if kern else "Schlagbild ohne Kaufmodelle")
+		pruefe("Kaufmodelle da", kern, true)
+		teile += 1
+		return
+	var spiel: Node = load("res://spiel.tscn").instantiate()
+	root.add_child(spiel)
+	for i in 5: await process_frame
+	for volk: String in HeldFigur.VOLK_MODELL:
+		for g: String in ["m", "w"]:
+			await ein_schlag(spiel, volk, g, Vector2i(5, 3))
+	spiel.queue_free()
+	await process_frame
+	teile += 1
+
+func ein_schlag(spiel: Node, volk: String, g: String, stand: Vector2i) -> void:
+	var wer := "%s %s" % [volk, g]
+	var n := schmied(10)
+	spiel.werte = n[1]
+	spiel.zustand.brs = (n[1] as BrsHeld).als_daten()
+	spiel.zustand.fert = (n[0] as Zustand).fert
+	spiel.betrete("inn", stand, "DOWN")
+	var vm := HeldFigur.volk_modell(volk)
+	spiel.held.neu_figur({"herkunft": "Schmiedelehrling", "volk": vm, "aussehen": HeldFigur.vorgabe("Schmiedelehrling", g, vm), "ausruestung": spiel.werte.ausruestung})
+	spiel.held.setze(stand, "DOWN")
+	for i in 5: await process_frame
+	var bahn: Vector3 = spiel.held.get_parent().to_global(spiel.karte.kachel_pos(spiel.amboss_ort())) + Vector3.UP * float(spiel.karte.kacheln["@"]["hoch_cm"]) / 100.0
+	spiel.flicke_am_amboss(ding("dagger", 70.0))
+	var hoch := INF
+	var weit := 0.0
+	var stand_m := 0.0
+	var neig := 0.0
+	var beuge := 0.0
+	for i in 1500:
+		await process_frame
+		var fh: Feuerhaende = spiel.held.feuerhaende
+		if spiel.bratring == null: break
+		if spiel.bratring.laeuft:
+			spiel.bratring.t_ms = spiel.bratring.ring_ms
+			spiel.bratring.tippe()
+		if fh and fh.hammer and fh._hieb_t >= 0.0 and fh._hub() <= 0.0:
+			var kopf := fh.hammer.get_child(1) as MeshInstance3D
+			var tief := INF
+			for e in 8: tief = minf(tief, (kopf.global_transform * kopf.get_aabb().get_endpoint(e)).y - bahn.y)
+			hoch = tief if hoch == INF or absf(tief) > absf(hoch) else hoch   # das schlechteste Bild
+			stand_m = Vector2(spiel.held.global_position.x - bahn.x, spiel.held.global_position.z - bahn.z).length()
+			neig = fh._neigung
+			beuge = -fh._auf
+			weit = maxf(weit, Vector2(kopf.global_position.x - bahn.x, kopf.global_position.z - bahn.z).length())
+	if OS.get_environment("MESSEN") != "": print("SCHLAG %-22s Kopf ueber der Bahn %6.1f cm, neben der Mitte %5.1f cm, Stand %.2f, Neigung %.0f, Beugung %.0f" % [wer, hoch * 100.0, weit * 100.0, stand_m, neig, beuge])
+	pruefe("%s: Hammer auf der Bahn (Abstand %.1f cm)" % [wer, hoch * 100.0], absf(hoch) <= LUFT_M, true)
+	pruefe("%s: ueber der Bahn, nicht daneben (%.1f cm)" % [wer, weit * 100.0], weit <= BAHN_HALB_M, true)
+	spiel.ui.schliesse_text()

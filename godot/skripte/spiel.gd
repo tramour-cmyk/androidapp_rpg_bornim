@@ -246,6 +246,7 @@ func betrete(id: String, t: Vector2i, blick: String) -> void:
 	if nebel: nebel.queue_free()
 	Messung.schritt("aufräumen")
 	karte = Karte.lade(id, zustand.flaggen)   # 390: Schlagbaum, Tor, Ausgaenge und Wege lesen den Spielstand
+	if t == amboss_ort(): t += Vector2i(0, 1)   # K1-075: ein Spielstand von vor dem Amboss kann auf seiner Kachel liegen
 	zustand.setze("besucht:" + id)   # 399.1 Chronik „Die Blutzahnhöhle“ (alt GameState.explored)
 	licht.innen = String(karte.daten.get("art", "")) in ["INTERIOR", "CAVE"]   # 399.1 Grundriss; 492 die Hoehle wie ein Grundriss
 	licht.hoehle = String(karte.daten.get("art", "")) == "CAVE"
@@ -2869,10 +2870,10 @@ func kessel_platz() -> Array:
 	return best
 
 ## die naechste freie Kachel neben [f], auf der der Held stehen kann; (-1, -1) ohne
-func _platz_neben(f: Vector2i) -> Vector2i:
+func _platz_neben(f: Vector2i, seiten := NACHBARN) -> Vector2i:
 	var best := Vector2i(-1, -1)
 	var best_w := INF
-	for d: Vector2i in NACHBARN:
+	for d: Vector2i in seiten:
 		var t := f + d
 		if not karte.begehbar(t) or leute_liste().any(func(l: Leute) -> bool: return l.kachel == t): continue
 		var w := Vector2(t - held.kachel).length()
@@ -2992,15 +2993,21 @@ func flicke_am_amboss(g: Dictionary) -> void:
 	ebene.add_child(bratring)
 	var hud := ui.visible
 	ui.visible = false
-	await _an_den_kessel(f, _platz_neben(f), float(w["geh_max_s"]))
+	var stand := _platz_neben(f, [Vector2i(0, 1), Vector2i(0, -1)])   # vor die lange Seite der Bahn, nicht vor das Horn
+	if stand.x < 0: stand = _platz_neben(f)
+	await _an_den_kessel(f, stand, float(w["geh_max_s"]))
 	var ort := held.get_parent().to_global(karte.kachel_pos(f)) as Vector3
 	var bahn := ort + Vector3.UP * float(karte.kacheln["@"]["hoch_cm"]) / 100.0
 	var zurueck := _brat_blick(ort)
-	# der Weg endet eine Handbreit zu weit weg (held.gd RAND vor festen Kacheln): beim Vorbeugen noch heran, sonst schluege er in die Luft
-	var nah := held.position - karte.kachel_pos(f)
-	nah = karte.kachel_pos(f) + Vector3(nah.x, 0.0, nah.z).normalized() * float(Leute.ruhe_daten()["arme"]["schmieden_stand_m"])
-	create_tween().set_trans(Tween.TRANS_SINE).tween_property(held, "position", Vector3(nah.x, held.position.y, nah.z), float(Leute.ruhe_daten()["arme"]["blende_s"]))
-	await get_tree().create_timer(held.schmiede(bahn)).timeout
+	# der Weg endet zu weit weg (held.gd RAND vor festen Kacheln): beim Vorbeugen noch heran, so weit sein Arm es braucht
+	var bereit := held.schmiede(bahn)
+	if held.feuerhaende:
+		var blende := float(Leute.ruhe_daten()["arme"]["blende_s"])
+		await get_tree().create_timer(blende * 0.5).timeout   # erst steht er, dann ist seine Schulter zu messen
+		var platz := held.feuerhaende.amboss_platz(bahn)
+		var nah := karte.kachel_pos(f) - Basis(Vector3.UP, held.rotation.y) * Vector3(-platz.x, 0.0, platz.y)
+		create_tween().set_trans(Tween.TRANS_SINE).tween_property(held, "position", Vector3(nah.x, held.position.y, nah.z), blende)
+	await get_tree().create_timer(bereit).timeout
 	var leicht := Flicken.leicht(hw, g)
 	var gut := true
 	for i in Flicken.schlaege(g):
