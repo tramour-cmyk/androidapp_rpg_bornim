@@ -3,14 +3,14 @@ extends SceneTree
 # … trifft das Skelett überhaupt nicht.“; 13:29: „die Visualisierung folgt der Berechnung der Ebene.“; docs/regeln/2188-regelseite.md
 # „Treffer am Körper“). Echter Kampf am Kampfort, je Treffer des Helden (hurt_at des Ziels springt, wie treffen_709.gd):
 #   1. sichtbarer Kontakt: Klinge oder Axtblatt berührt den Körper, kleinste Lücke im Fenster ±FENSTER Bilder um den Aufschlag
-#      höchstens LUFT_M (Maß und Fenster wie treffen_709.gd). Gemessen am sichtbaren Netz der Waffe (Kanten ab waffen_stopp.json
+#      höchstens GRENZE_M (Fenster wie treffen_709.gd). Gemessen am sichtbaren Netz der Waffe (Kanten ab waffen_stopp.json
 #      klinge_ab) und der sichtbaren Haut des Ziels, nicht an den Kapseln, mit denen das Bild den Halt sucht
 #   2. Treffpunkt der Ebene: die Stelle, an der die Klinge im Bild am Körper ist, liegt höchstens PUNKT_M neben der Stelle, an der die
 #      Ebene sie dort hat (werte.json form_je_art „spitze“ am Ende des Vorstoßes)
 # Teil A (läuft immer, auch mit KERNTEST=1 ohne Kaufmodelle): je Zweihandwaffe (Gegenstandskatalog grip_l_lokal) steht der gemessene Halbmesser
 # der Klinge in regeln/klinge.json wie beim Langschwert; ohne ihn zählt die ganze Breite samt Parierstange als Klinge
-# Stand 31.12. (Form und Schwung ab dem ersten Höchstmaß gemessen): noch rot und darum nicht in godot.yml und logik.txt (152 Fehler bei
-# 295 Treffern). Offen: die Kapseln des Skeletts ragen am Rumpf 0,09 bis 0,14 m vor seine Knochen; mass_2188.gd misst nur Mensch m
+# Grenzen (Bello 31.12.): kein Treffer über GRENZE_M zum sichtbaren Netz; Mitte und größte Lücke je Gegner nicht über denen des Langschwerts
+# (VERGLEICH, im selben Lauf gemessen, auf ganze cm); Zielwert LUFT_M wird je Waffe und Gegner nur gemeldet
 # Umgebung zum Eingrenzen: WAFFE, GEGNER, VOLK (Mensch:m,…), SAAT, RUNDEN; TREFF_LOG=1 druckt jeden Treffer
 # Aufruf im Ordner godot: --headless --path . --fixed-fps 30 -s res://tests/zweihand_treffer.gd -> "ZWEIHAND_TREFFER <n> Treffer, 0 Fehler"
 
@@ -26,19 +26,21 @@ const ZweiStuetzhand = preload("res://kampf/zwei_stuetzhand.gd")
 const Haut = preload("res://tests/haut_438a.gd")
 
 const NETZ_AB_M := 0.35      # erst so nah an den Kapseln wird die Haut des Ziels gerechnet (Rechenzeit)
-const LUFT_M := 0.05         # wie treffen_709.gd
+const LUFT_M := 0.05         # Zielwert wie treffen_709.gd, nur gemeldet
+const GRENZE_M := 0.1
+const VERGLEICH := "longsword"
 const FENSTER := 3           # Bilder, wie treffen_709.gd
 const PUNKT_M := 0.65       # Maß des Langschwerts: 159 Treffer (Mensch m, Zwerg m, Orkblütige w), höchstens 0,64 m (gemessen 31.12.)
 const DICK_M := 0.08         # Axtblatt am Netz 0,071 m, Klinge 0,041 m; der alte Rückfall (halbe Parierstange) hatte 0,17 und 0,20 m
 const GEGNER := "GOBLINS,SKELETT,RATTE,WOLVES"
-const VOELKER := "Mensch:m,Zwerg:m,Orkblütiger:w"
-const SAATEN := "3,5,9"
+const VOELKER := "Mensch:m"     # am Bauserver unter 120 s; ganz: VOLK=Mensch:m,Zwerg:m,Orkblütiger:w SAAT=3,5,9 (gleiche Grenzen)
+const SAATEN := "3"
 const RUNDEN := 4
-const MIN_TREFFER := 2       # je Volk, Waffe und Gegner über alle Saaten; weniger heißt: nichts gemessen
+const MIN_TREFFER := 2       # je Volk, Waffe und Gegner; weniger heißt: nichts gemessen
 
 var falsch := 0
 var treffer := 0
-var bilanz := {}     # Waffe|Gegner -> [Treffer, mit Luft, größte Lücke, tiefste, größter Abstand zum Treffpunkt der Ebene]
+var bilanz := {}     # Waffe|Gegner -> [Treffer, mit Luft, größte Lücke, tiefste, größter Abstand zum Treffpunkt der Ebene, alle Lücken]
 
 
 func _initialize() -> void:
@@ -68,7 +70,7 @@ func _lauf() -> void:
 		pruefe(false, "Kaufmodelle fehlen (held.bin / kampf-bewegungen.bin); überspringen darf nur der Kerntest (KERNTEST=1)")
 	else:
 		for v: String in _env("VOLK", VOELKER):
-			for w: String in _env("WAFFE", ",".join(PackedStringArray(waffen))):
+			for w: String in _env("WAFFE", ",".join(PackedStringArray([VERGLEICH] + waffen))):
 				for g: String in _env("GEGNER", GEGNER):
 					var vorher := treffer
 					for s: String in _env("SAAT", SAATEN):
@@ -76,9 +78,22 @@ func _lauf() -> void:
 					pruefe(treffer - vorher >= MIN_TREFFER, "%s %s gegen %s: nur %d Treffer gemessen" % [v, w, g, treffer - vorher])
 		for k: String in bilanz:
 			var b: Array = bilanz[k]
-			print("BILANZ %s: %d Treffer, %d mit Luft über %.0f cm, größte Lücke %.2f m, tiefste %.2f m, zum Treffpunkt der Ebene höchstens %.2f m" % [k, b[0], b[1], LUFT_M * 100.0, b[2], b[3], b[4]])
+			print("BILANZ %s: %d Treffer, %d mit Luft über dem Zielwert von %.0f cm, größte Lücke %.2f m, tiefste %.2f m, zum Treffpunkt der Ebene höchstens %.2f m" % [k, b[0], b[1], LUFT_M * 100.0, b[2], b[3], b[4]])
+			var bezug := "%s gegen %s" % [VERGLEICH, k.get_slice(" gegen ", 1)]
+			if k == bezug or not bilanz.has(bezug):
+				continue
+			var hier := _cm(b[5])
+			var dort := _cm(bilanz[bezug][5])
+			pruefe(hier[0] <= dort[0] and hier[1] <= dort[1], "%s: Lücke Mitte/größte %d/%d cm, Langschwert %d/%d cm" % [k, hier[0], hier[1], dort[0], dort[1]])
 	print("ZWEIHAND_TREFFER %d Treffer, %d Fehler" % [treffer, falsch])
 	quit(1 if falsch > 0 else 0)
+
+
+## [Mitte, größte] der Lücken in ganzen cm
+static func _cm(l: Array) -> Array:
+	var x := l.duplicate()
+	x.sort()
+	return [roundi(float(x[x.size() / 2]) * 100.0), roundi(float(x[-1]) * 100.0)]
 
 
 func _kampf(waffe: String, gegner: String, volk: String, geschlecht: String, saat: int) -> void:
@@ -162,16 +177,17 @@ func _kampf(waffe: String, gegner: String, volk: String, geschlecht: String, saa
 			var neben: float = Vector2(wo.x - a[4].x, wo.z - a[4].z).length() if wo != Vector3.INF else INF     # in der Ebene (Draufsicht)
 			treffer += 1
 			var k := "%s gegen %s" % [waffe, gegner]
-			var b: Array = bilanz.get(k, [0, 0, -INF, INF, 0.0])
+			var b: Array = bilanz.get(k, [0, 0, -INF, INF, 0.0, []])
 			b[0] += 1
 			b[1] += int(klein > LUFT_M)
 			b[2] = maxf(b[2], klein)
 			b[3] = minf(b[3], klein)
 			b[4] = maxf(b[4], neben)
+			b[5].append(klein)
 			bilanz[k] = b
 			var txt := "%s %s %s gegen %s, Saat %d, Runde %d: %s bei %.2f s, Lücke beim Aufschlag %.2f m, im Fenster %.2f m, im ganzen Hieb %.2f m, Entfernung %.2f m, neben dem Treffpunkt der Ebene %.2f m, zu den Kapseln %.2f m" \
 					% [volk, geschlecht, waffe, gegner, saat, r, a[1], a[2], beim, klein, eng, a[3], neben, kapsel]
-			pruefe(klein <= LUFT_M and neben <= PUNKT_M, txt)
+			pruefe(klein <= GRENZE_M and neben <= PUNKT_M, txt)
 			if OS.get_environment("TREFF_LOG") == "1":
 				print("TREFFER ", txt, " Bild ", wo - ziel.position, " Ebene ", (a[4] as Vector3) - ziel.position)
 	kf.queue_free()

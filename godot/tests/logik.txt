@@ -413,4 +413,5 @@ fackel_hand_k1_122
 stich_schild_k1_014
 zauberziel
 zweihand_k1
+zweihand_treffer
 guete_schlecht_k1_046
