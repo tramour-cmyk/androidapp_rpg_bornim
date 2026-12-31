@@ -16,7 +16,13 @@
 #   Grenzen daten/umhang.json pruefung.schleichen_*. Gegenprobe am Menschen: ohne fall.schleichen steht es im Gehen weiter ab.
 #   Dazu (Chef 30.12.: „wie ein Brett“) der Abstand zum oberen Rücken, höchstens der desselben Körpers im Stehen, und der Knick
 #   zwischen zwei Gliedern; nach dem Aufstehen hängt alles wie vorher, der Schild sitzt genau an seinem alten Platz.
-# godot --headless --path godot --fixed-fps 30 -s res://tests/umhang_552.gd [-- --nur=HUMAN_M --bew=Schleichen --trachten --schreiben]
+# Schnitte (K1-031, daten/umhang.json „schnitte“): Teil 1 prüft Dateien, Knochenketten, Länge und die Wahl über den Gegenstand; Teil 2 misst jeden
+#   Schnitt am Wachsoldaten (SCHNITT_AUCH), mit --schnitt=reise alles für diesen Schnitt. Es gelten dieselben Grenzen wie für den
+#   heutigen Umhang am selben Körper.
+#   OFFEN (31.12., mit --schnitt= über alle Körper): dieb 43, reise 19, soeldner 7, asche 0 Fehler. 66 davon sind „schleichen_ab_grad“: das
+#   Maß nimmt an, dass das Tuch ab der halben Länge frei hängt; ein kurzes liegt dort noch auf dem gebeugten Rücken. Der heutige Umhang
+#   liegt, bis zur selben Länge gemessen, in allen 66 Fällen ebenso über der Grenze. Die Grenze entscheidet Bello, hier ist nichts gelockert.
+# godot --headless --path godot --fixed-fps 30 -s res://tests/umhang_552.gd [-- --nur=HUMAN_M --bew=Schleichen --trachten --schnitt=reise --schreiben]
 #   -> „UMHANG552 0 Fehler“, Ende 0/1; ohne Kaufmodelle „UMHANG552 0 Fehler (ohne Kauf, nur Teil 1)“
 extends SceneTree
 
@@ -29,6 +35,8 @@ const SCHLEICH_STAND := "Stehen_Schleichen"
 # im Hieb die Tuchkante bei Elf und Elfe, der Bauserver prüfte den Zauberlehrling nur am Menschen. Schleichen (Bello 29.12.): alle fünf
 # Völker in Robe und Rüstung (die Rüstung trägt der Wachsoldat ohnehin an allen zehn Körpern)
 const AUCH := {"Zauberlehrling": {"ELF": ["Hieb", "Schleichen"], "DWARF": ["Schleichen"], "HALFLING": ["Schleichen"], "HALF_ORC": ["Schleichen"]}}
+# Schnitte ohne --schnitt: nur der Wachsoldat (Mensch, Mann) in diesen Messungen
+const SCHNITT_AUCH := ["Rennen", "Hieb", "Schleichen"]
 const KEIN_KOERPER := ["Hauer", "Icosphere", "Leib_HAND", "Leib_FUSS"]
 const KEIN_TEIL := ["eye", "brow", "hair", "haar", "bart", "beard", "regular", "zopf"]
 
@@ -77,10 +85,12 @@ func teil1() -> void:
 	var alt := HeldFigur.info
 	HeldFigur.info = {"trachten": {"WACHE_M": {"geschlecht": "M", "eigen": ["leather"], "teile": {"CLOAK": ["Kleid_CLOAK"], "CHEST": ["Brust"]},
 		"unter": {"Brust_unter_CLOAK": ["CHEST", "CLOAK"]}, "leib": {"Leib_BRUST": ["CHEST"]}}}, "schrank": {"M": {}}}
+	_teil1_schnitte(d, trachten)
 	for b in ["cloak", "cloak_protection", "cloak_thessa", "mantle"]:
 		var m := _attrappe()
 		var kl := HeldFigur.kleide(m, {"ausruestung": {"CLOAK": {"base": b}, "CHEST": {"base": "leather"}}}, "WACHE_M")
 		pruefe(bool(kl.get("umhang", false)), "%s angelegt: kleide meldet keinen Umhang" % b)
+		pruefe(String(kl.get("schnitt", "-")) == "" and String(kl.get("stoff", "-")) == "", "%s angelegt: nicht mehr der heutige Umhang (%s, %s)" % [b, kl.get("schnitt"), kl.get("stoff")])
 		pruefe(not (m.get_node("Kleid_CLOAK") as MeshInstance3D).visible, "%s angelegt: altes Umhangteil der Tracht zu sehen" % b)
 		pruefe((m.get_node("Brust_unter_CLOAK") as MeshInstance3D).visible and (m.get_node("Brust") as MeshInstance3D).visible, "%s angelegt: Kleidung unter dem alten Umhang fehlt" % b)
 		m.free()
@@ -126,6 +136,40 @@ func teil1() -> void:
 	pruefe(_ueber("x", tief, [0, 6, 0], 25.1).size() == 1, "Gegenprobe: gleiche Eckenzahl, tiefer als die Grenze, bleibt grün")
 	pruefe(_ueber("x", tief, [0, 9, 0], 19.6).size() == 1, "Gegenprobe: mehr Ecken als die Grenze bleibt grün")
 	pruefe(_ueber("x", [0, 6, 0], [0, 6, 0], 99.0).is_empty() and _ueber("x", [0, 0, 0], [0, 1, 0], 1.0).size() == 1, "Einträge ohne u2k_mm zählen nicht wie bisher nur die Ecken")
+
+## je Schnitt Netze aller Trachten; der Gegenstand (cape_schnitt, cape_textur) bestimmt Netz und Stoff
+func _teil1_schnitte(d: Dictionary, trachten: Array) -> void:
+	var sch: Dictionary = d.get("schnitte", {})
+	pruefe(sch.size() == 4, "vier Schnitte erwartet, %d da" % sch.size())
+	var probe := "probe_k1_031"
+	for s: String in sch:
+		var bild := String(sch[s].get("bild", ""))
+		pruefe(FileAccess.file_exists("res://daten/%s.bild" % bild), "%s: Bild %s des Stoffs fehlt" % [s, bild])
+		for k: String in trachten:
+			pruefe(FileAccess.file_exists(Umhang.datei(k, s)), "%s %s: Datei fehlt" % [s, k])
+		var sz := Gebiet.lade_glb(Umhang.datei("WACHE_M", s))
+		var alt := Gebiet.lade_glb(Umhang.datei("WACHE_M"))
+		if sz and alt:
+			# gleiche Ketten wie der heutige Umhang (er schwingt wie angenommen), nur die Länge des Tuchs folgt dem Schnitt
+			var a := Gebiet.finde(sz, "Skeleton3D") as Skeleton3D; var b := Gebiet.finde(alt, "Skeleton3D") as Skeleton3D
+			pruefe(a.get_bone_count() == b.get_bone_count() and range(b.get_bone_count()).all(func(i: int) -> bool: return a.get_bone_name(i) == b.get_bone_name(i) and a.get_bone_rest(i) == b.get_bone_rest(i)), "%s: andere Knochenketten als der heutige Umhang" % s)
+			var la := (sz.find_child("Cape_Ruecken", true, false) as MeshInstance3D).mesh.get_aabb().size.y
+			var lb := (alt.find_child("Cape_Ruecken", true, false) as MeshInstance3D).mesh.get_aabb().size.y
+			pruefe(absf(la / lb - float(sch[s]["lang"])) < 0.08, "%s: Tuch %.2f so lang wie heute, Schnitt %.2f" % [s, la / lb, float(sch[s]["lang"])])
+		else: pruefe(false, "%s: Netz nicht lesbar" % s)
+		if sz: sz.free()
+		if alt: alt.free()
+		Katalog.lade()[probe] = {"id": probe, "cape_schnitt": s}
+		Katalog.lade()[probe + "_einzel"] = {"id": probe + "_einzel", "grundform": probe, "cape_textur": "umhang-wolle"}
+		pruefe(Umhang.wahl(probe) == [s, bild], "%s: Gegenstand trägt %s" % [s, Umhang.wahl(probe)])
+		var m := _attrappe()
+		var kl := HeldFigur.kleide(m, {"ausruestung": {"CLOAK": {"base": probe}}}, "WACHE_M")
+		pruefe(kl.get("schnitt", "") == s and kl.get("stoff", "") == bild, "%s angelegt: kleide meldet %s" % [s, kl])
+		m.free()
+		pruefe(Umhang.wahl(probe + "_einzel") == [s, "umhang-wolle"], "%s: Einzelstück trägt %s" % [s, Umhang.wahl(probe + "_einzel")])
+	Katalog.lade()[probe] = {"id": probe, "cape_schnitt": "gibt_es_nicht"}
+	pruefe(Umhang.wahl(probe) == ["", ""] and Umhang.wahl("cloak") == ["", ""], "unbekannter Schnitt oder cloak: nicht der heutige Umhang")
+	Katalog.lade().erase(probe); Katalog.lade().erase(probe + "_einzel")
 
 func _attrappe() -> Node3D:
 	var m := Node3D.new()
@@ -422,14 +466,16 @@ func _ueber(name: String, e: Variant, w: Array, u2k_mm: float) -> Array:
 
 func _zeile(k: String, bew: String, r: Dictionary) -> void:
 	_zeile_alt(k, bew, r)
-	print("%-22s %-16s Fall %5.1f Grad  Schildspalt %5.1f mm  Abstand zum Rücken %5.1f mm  Knick %4.1f Grad" % [k, bew, r["ab_grad"], r["spalt_mm"], r["ruecken_mm"], r["knick_grad"]])
+	print("%-22s %-16s Fall %5.1f Grad  Schildspalt %5.1f mm  Abstand zum Rücken %5.1f mm  Knick %4.1f Grad" % [_mit_schnitt(k), bew, r["ab_grad"], r["spalt_mm"], r["ruecken_mm"], r["knick_grad"]])
+
+func _mit_schnitt(k: String) -> String: return k if Umhang.schnitt_probe == "" else k + " " + Umhang.schnitt_probe
 
 func _zeile_alt(k: String, bew: String, r: Dictionary) -> void:
 	var name := "%s|%s" % [k, bew]
 	var w := [int(r["k2u"]), int(r["u2k"]), int(r["us"])]
 	werte[name] = w
 	print("%-22s %-16s K2U %4d / %5.1f mm  U2K %4d / %5.1f mm  UMH_SCH %4d / %5.1f mm  KRP_SCH %5.1f mm  Boden %5.1f cm  Schwung %5.1f cm  %s" % [
-		k, bew, r["k2u"], r["k2u_mm"], r["u2k"], r["u2k_mm"], r["us"], r["us_mm"], r["ks_mm"], r["boden_cm"], r["schwung_cm"], str(r["wo"]) if not r["wo"].is_empty() else ""])
+		_mit_schnitt(k), bew, r["k2u"], r["k2u_mm"], r["u2k"], r["u2k_mm"], r["us"], r["us_mm"], r["ks_mm"], r["boden_cm"], r["schwung_cm"], str(r["wo"]) if not r["wo"].is_empty() else ""])
 	var gr := _ecken(grenzen.get(name, [0, 0, 0]))
 	for m in _ueber(name, grenzen.get(name, [0, 0, 0]), w, float(r["u2k_mm"])): pruefe(false, m)
 	pruefe(float(r["ks_mm"]) <= float(gr[3]) if gr.size() > 3 else float(r["ks_mm"]) <= TOL * 1000.0, "%s: Körper %.1f mm hinter dem Schildbrett" % [name, r["ks_mm"]])
@@ -586,6 +632,8 @@ func _lauf() -> void:
 	for a in args:
 		if a.begins_with("--nur="): nur = a.substr(6)
 		if a.begins_with("--bew="): bew_nur = [a.substr(6)]
+		if a.begins_with("--schnitt="): Umhang.schnitt_probe = a.substr(10)
+	pruefe(Umhang.schnitt_probe == "" or Umhang.daten()["schnitte"].has(Umhang.schnitt_probe), "Schnitt %s unbekannt" % Umhang.schnitt_probe)
 	var t0 := Time.get_ticks_msec()
 	# Wachsoldat an allen Völkern, die übrigen Herkünfte am Menschen (jede Tracht einmal je Geschlecht); --trachten: alles (50 Körper)
 	for hk in ["Wachsoldat", "Zauberlehrling", "Jägerkind", "Klosterschüler", "Wanderer"]:
@@ -597,7 +645,14 @@ func _lauf() -> void:
 				if nur != "" and not ("%s_%s" % [v[0], g]).begins_with(nur): continue
 				await _koerper(v, g, hk, nur_das if bew_nur.is_empty() else bew_nur)
 	print("WERTE552 " + JSON.stringify(werte))
-	if "--schreiben" in args:
+	if Umhang.schnitt_probe == "" and nur == "" and bew_nur.is_empty():   # nach WERTE552: die Grenzen gehören dem heutigen Umhang
+		var heute := werte.duplicate()
+		for s: String in Umhang.daten()["schnitte"]:
+			Umhang.schnitt_probe = s
+			await _koerper(VOELKER[0], "M", "Wachsoldat", SCHNITT_AUCH)
+		Umhang.schnitt_probe = ""
+		werte = heute
+	if "--schreiben" in args and Umhang.schnitt_probe == "":
 		var f := FileAccess.open(GRENZEN, FileAccess.WRITE)
 		# nur was über 0 liegt (Rest an Robe, Kapuze und Schulterstück), nur die drei Zählwerte; alles andere bleibt bei Grenze 0
 		var rest := {}

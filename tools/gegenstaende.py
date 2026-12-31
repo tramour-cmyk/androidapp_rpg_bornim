@@ -34,6 +34,8 @@ AUFBAU = {
     "preis": (False, "Grundpreis in Gold (BRS, vor Ruf); 0 = unverkaeuflich; null = offen"),
     "netz": (False, "Modellnetz (455), z. B. Datei im Kaufrepo"),
     "teil": (False, "431h Stufe 2: Teile im Kleiderschrank (held_klassen.py SCHRANK_TEILE), Liste; leer = das Teil der eigenen Tracht (1569)"),
+    "cape_schnitt": (False, "K1-031: nur Umhänge: Schnitt aus godot/daten/umhang.json „schnitte“ (reise, soeldner, dieb, asche); ohne = der heutige Umhang"),
+    "cape_textur": (False, "K1-031: nur Umhänge: Stoff, wenn er vom Schnitt abweicht (Name des Bilds godot/daten/<name>.bild)"),
     "material": (False, "Material des Netzes (455); bei Sammelgut und Nahrung die Stoffart fuer die Last (werte.json tragkraft last_stoff, 2.9)"),
     "zeichen": (False, "Zeichnung/Tusche des Netzes (455)"),
     "modell": (False, "Quelle und Lizenz des Modells (LISTE-BESTAND.md)"),
