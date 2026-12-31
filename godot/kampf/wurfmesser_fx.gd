@@ -333,6 +333,13 @@ func starten(
 	set_process(true)
 
 
+## für kampf/vorbereiten.gd: Messer, Spur und Funken einmal bauen, jedes mit Fläche (ohne Fläche baut Godot keine Pipeline)
+func vorbereiten() -> void:
+	starten(Vector3.UP, Vector3.UP + Vector3.FORWARD, MESSER_STD, "deckung")
+	_aktualisiere_spur(Vector3.UP + Vector3.FORWARD * 0.5)
+	_spawne_funken(Vector3.UP, Vector3.BACK)
+
+
 func _baue_modell(modell_id: String) -> void:
 	if _modell != null:
 		_modell.queue_free()

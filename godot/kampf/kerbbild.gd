@@ -124,12 +124,18 @@ func waehlender(auch_ziel := false):
 		zurueck = 0
 		haltung = m.gk.vorschlag_haltung(f)
 		var wahl := String(gemerkt.get(f.id, ""))
-		if wahl != "" and (wahl != Kerbe.WACHSCHUSS or m.gk.aktion_fern(f) != ""):     # die Wahl bleibt, solange sie geht
+		if wahl != "" and (wahl != Kerbe.WACHSCHUSS or m.gk.wacht_lohnt(f)):     # die Wahl bleibt, solange sie geht
 			haltung = wahl
 			gewaehlt = true
 		_start = [haltung, gewaehlt, gemerkt.get(f.id)]     # Abbrechen stellt diesen Stand wieder her
 		vs.leeren()     # (6) jede Figur plant in ihrem eigenen Zug (Chef 13.12., 22:06)
 	return f
+
+
+## Wachschuss ohne Wirkung ist grau und nicht wählbar (Chef 28.12.; 31.12., 12:02 „Wachschuss scheint anscheinend nichts zu bringen“): alle
+## Gegner stehen schon nah. Geht der Held in diesem Zug von ihnen weg, rücken sie wieder vor, dann ist er wählbar
+func gesperrt(f: Variant, art: String) -> bool:
+	return art == Kerbe.WACHSCHUSS and zurueck == 0 and not (vs.steht() and vs.plan.has("hin")) and not _m().gk.wacht_lohnt(f)
 
 
 ## Der Plan, den ein Tipp auf [ziel_id] spielt (kerbe.gd held_zug); ohne Änderung am Daumen die Haltung nach dem Vorschlag (AUTO)
@@ -708,21 +714,26 @@ func _menue(sr: Rect2, f) -> void:
 		menue_folge.append("kreis:" + art)
 		ui.overlay.draw_circle(c, 24 * dp, Color(0, 0, 0, 0.82))
 		ui.overlay.draw_arc(c, 24 * dp, 0, TAU, 48, ZEICHEN if an else RAND, (2.0 if an else 1.2) * dp, true)
-		_zeichen(art, c - Vector2(0, 3 * dp), 9.5 * dp, ZEICHEN if an else ZEICHEN_MATT, false)
+		_zeichen(art, c - Vector2(0, 3 * dp), 9.5 * dp, ZEICHEN if an else _matt(f, art), false)
 		zeichen_rects[art] = zeichen_rahmen
 		# Chef 15.12., 09:45 („1 Nur unten“): keine kleinen Kerben mehr unter dem Zeichen; gewählt zeigt der helle Ring, die Kerben unten
 		symbol_rects[art] = Rect2(c - Vector2(26, 26) * dp, Vector2(52, 52) * dp)
-		namen.append([art, c, an])
+		namen.append([art, c, an, _matt(f, art)])
 	# Chef 27.12. (Weg A): die Namen zuletzt, über dem Rand des Nachbarkreises; vorher deckte der nächste Kreis das Wortende zu
 	for n: Array in namen:
-		_name_am_zeichen(n[0], n[1], n[2])
+		_name_am_zeichen(n[0], n[1], n[2], n[3])
+
+
+## Farbe eines Zeichens, das nicht gewählt ist; gesperrt noch schwächer
+func _matt(f: Variant, art: String) -> Color:
+	return Color(ZEICHEN_MATT, ZEICHEN_MATT.a * 0.4) if gesperrt(f, art) else ZEICHEN_MATT
 
 
 const MENUE_DP := 90.0     # Abstand der Zeichen von der Mitte des Helden (Bedienmaß wie FINGER_DP, keine Spielzahl)
 
 
 ## Kampf lesbar (Entwurf A ohne Zahl, Chef 08.12., 15:04): unter jedem Zeichen sein Name aus der Quelle (1267 Namen)
-func _name_am_zeichen(art: String, c: Vector2, an: bool) -> void:
+func _name_am_zeichen(art: String, c: Vector2, an: bool, matt: Color) -> void:
 	var wort := text("name." + ("vertiefen" if art == NACH else art))
 	if wort == "":
 		return
@@ -732,7 +743,7 @@ func _name_am_zeichen(art: String, c: Vector2, an: bool) -> void:
 	name_rects[art] = r
 	menue_folge.append("name:" + art)
 	ui.overlay.draw_rect(r, Color(0, 0, 0, 0.82))
-	ui.overlay.draw_string(ui.font, Vector2(r.position.x + 5 * dp, r.position.y + fs * 1.0), wort, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ZEICHEN if an else ZEICHEN_MATT)
+	ui.overlay.draw_string(ui.font, Vector2(r.position.x + 5 * dp, r.position.y + fs * 1.0), wort, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ZEICHEN if an else matt)
 
 
 ## der Kasten des Namens unter dem Zeichen [art] mit der Mitte [c]
@@ -809,11 +820,11 @@ func feld_tipp(f: Variant, i: int) -> void:
 	while erste > 0 and not bool(fl[erste - 1][1]):
 		erste -= 1
 	var haupt: String = _m().gk.haltungen(f)[0]
-	var folge := [haupt, Kerbe.WEHR]
+	var folge := [Kerbe.WEHR] if gesperrt(f, haupt) else [haupt, Kerbe.WEHR]
 	if vs.steht() and int(vs.r.get("tun", 0)) > 0:
 		folge.append(NACH)
 	var art := String(fl[i][0])
-	var nx: String = folge[(folge.find(art) + 1) % folge.size()] if art in folge else haupt
+	var nx: String = folge[(folge.find(art) + 1) % folge.size()] if art in folge else String(folge[0])
 	gewaehlt = true
 	if nx == NACH:
 		nach = i - erste + 1
@@ -1166,6 +1177,8 @@ func _trifft(fig, p: Vector2) -> bool:
 ## 7.2: je Tipp auf ein Zeichen wandert eine Kerbe dorthin; eine Art der Haltung je Zug (Regel 7): ein Tipp auf die andere Haltung
 ## nimmt deren Art und eine Kerbe aus dem Vertiefen dazu; Vertiefen nimmt eine aus der Haltung, ist sie leer, fällt alles zurück
 func _symbol(f, art: String) -> void:
+	if gesperrt(f, art):
+		return
 	gewaehlt = true
 	if art == ZURUECK:     # Raum und Flucht R1: je Tipp ein Feld mehr, bis die Kerben nach dem Tun alle im Weg sind, dann wieder 0
 		zurueck = zurueck + 1 if zurueck < int(f.gl.get("frei", 0)) + int(_m().gk.rest_nach_tun(f)) - _loesen_kerben(f) else 0

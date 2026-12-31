@@ -10,6 +10,7 @@ const Mars = preload("res://regeln/mars.gd")
 const Tafel = preload("res://kampf/tafel.gd")
 const Figur = preload("res://kampf/figur.gd")
 const NetzFx = preload("res://kampf/netz_fx.gd")
+const WurfmesserFx = preload("res://kampf/wurfmesser_fx.gd")
 const VfxZauberSkript = preload("res://kampf/vfx_zauber.gd")
 
 var ui: Node
@@ -50,6 +51,14 @@ func planen() -> void:
 			var spinne: Node3D = k.figures[f.id]
 			var ziel: Node3D = k.figures[gruppe[0].id]
 			_dann(func() -> void: NetzFx.vorbereiten(k, self, spinne, ziel))
+	# Chef 31.12., 12:04 (Testbuild 336: „ruckelt beim ersten Werfen“): Messer, Spur und Funken des Wurfs
+	for f: Object in gruppe:
+		if not plan.has("MESSER") and [f.weapon(), f.spare()].any(func(w: Variant) -> bool: return w is Dictionary and w.has("wuerfe")):
+			plan.append("MESSER")
+			_dann(func() -> void:
+				var fx: Node3D = WurfmesserFx.new()
+				add_child(fx)
+				fx.vorbereiten())
 	for f: Object in gruppe:
 		for z: String in f.zauber:
 			_zauber(z, k.figures[f.id], k.figures[feinde[0].id])

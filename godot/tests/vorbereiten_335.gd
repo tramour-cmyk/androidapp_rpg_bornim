@@ -24,6 +24,7 @@ func _lauf() -> void:
 	await _kampf("Spinne ohne Zauber", "SPINNE", ohne, ["NETZ"])
 	await _kampf("Wölfe ohne Zauber", "WOLVES", ohne, [])
 	await _kampf("Wölfe mit Magier", "WOLVES", ["Z_FUNKEN", "Z_ARKAN", "Z_STRAHLEN", "Z_FAECHER", "Z_BANN"], ["FIRE_BOLT", "MISSILES", "RAYS", "BURNING_HANDS", "WARD", "BLESS"])
+	await _kampf("Wölfe mit Wurfmessern", "WOLVES", ohne, ["MESSER"], true, "Jägerkind")
 	await _kampf("Spinne ohne Blende", "SPINNE", ohne, [], false)
 	print("VORBEREITEN %d Fehler" % fehler)
 	quit(mini(fehler, 1))
@@ -38,8 +39,8 @@ func _shader(wurzel: Node) -> Dictionary:
 			if m is ShaderMaterial and (m as ShaderMaterial).shader != null: out[(m as ShaderMaterial).shader.resource_path] = true
 	return out
 
-func _kampf(name: String, gegner: String, zauber: Array[String], soll: Array[String], blende := true) -> void:
-	var h: BrsHeld = Testmodus.probeheld("Wachsoldat", 3)
+func _kampf(name: String, gegner: String, zauber: Array[String], soll: Array[String], blende := true, herkunft := "Wachsoldat") -> void:
+	var h: BrsHeld = Testmodus.probeheld(herkunft, 3)
 	var s: Variant = Testmodus.probeheld("Wachsoldat", 3) if not zauber.is_empty() else null
 	var a := Aufruf.new()
 	root.add_child(a)
@@ -77,6 +78,11 @@ func _kampf(name: String, gegner: String, zauber: Array[String], soll: Array[Str
 		pruefe(not v.is_visible_in_tree() and not v.can_process(), name + ": Vorbereitetes ist sichtbar oder läuft")
 		var da := _shader(v)
 		if "NETZ" in soll: _netz(kf, v, da, name)
+		if "MESSER" in soll:     # Chef 31.12., 12:04: „ruckelt beim ersten Werfen“
+			var teile: Array = v.find_children("*", "MeshInstance3D", true, false)
+			for teil: String in ["MesserSpur", "MesserFunken"]:
+				pruefe(teile.any(func(n: Node) -> bool: return teil in [String(n.name), String(n.get_parent().name)]), name + ": fehlt " + teil)
+			pruefe(teile.size() >= 3 and teile.all(func(n: Node) -> bool: return n.mesh != null and n.mesh.get_surface_count() > 0), name + ": Teil des Wurfs ohne Fläche")
 		for z: String in zauber: _zauber(kf, da, z, name)
 		if s != null:
 			for n: Node in kf.figures["merc"].find_children("*", "MeshInstance3D", true, false):

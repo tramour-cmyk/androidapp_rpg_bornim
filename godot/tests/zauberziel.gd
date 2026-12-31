@@ -4,11 +4,17 @@ extends SceneTree
 #  1. ein Gegner: Zauber wählen stellt die Vorschau auf ihn, ohne Mana zu nehmen; ein Tipp auf ihn zaubert, der Magier bleibt stehen.
 #  2. mehrere Gegner: ein Tipp auf eine Figur bei offener Zielliste wählt sie; ein Tipp auf eine andere wechselt das Ziel und behält den
 #     Zauber; erst der zweite Tipp auf dieselbe zaubert, auf genau diese.
+#  4. Jägerkind (Chef 31.12., 12:02: „dann wechsle ich wieder auf Bogen, aber mache anscheinend mit dem Messer weiter“): Kurzbogen und
+#     Wurfmesser wechseln gleich beim Tipp, und der Tipp auf den Gegner nimmt die Waffe, die er jetzt führt, hin und im nächsten Zug zurück.
+#  5. Wachschuss ist grau und nicht wählbar, wenn alle Gegner schon nah stehen (er bringt dann nichts), sonst wählbar.
 #  3. ohne Zauber und nach „Abbrechen“ meint der Tipp auf den Gegner wie bisher die Waffe.
 # Run: godot --headless --path godot --fixed-fps 30 -s res://tests/zauberziel.gd   -> „ZAUBERZIEL 0 Fehler“
 
 const Probe = preload("res://kampf/probe.gd")
 const Mars = preload("res://regeln/mars.gd")
+const Aufruf = preload("res://kampf/aufruf.gd")
+const Arena = preload("res://regeln/arena.gd")
+const Kerbe = preload("res://regeln/kerbe.gd")
 const FPS := 30.0
 
 var kf: Variant
@@ -139,5 +145,63 @@ func _lauf() -> void:
 		var d: Array = await _danach(f, mana, ort)
 		ok(d[0] > 0 and d[1] < 0.01, "2 zweiter Tipp auf denselben zaubert: Mana −%d, %.2f m gelaufen" % d)
 		await _ende(p)
+	await _jaegerkind()
 	print("ZAUBERZIEL %d Fehler" % fehler)
 	quit(1 if fehler else 0)
+
+
+func _bis_dran() -> Variant:
+	for i in 1500:
+		await process_frame
+		var f: Variant = kf.ui.kerbe.waehlender()
+		if f != null and f.id == "hero" and kf.beats.is_empty() and not kf.verhuellt:
+			return f
+	return null
+
+
+func _jaegerkind() -> void:
+	var a := Aufruf.new()
+	root.add_child(a)
+	a.starte("GOBLINS", Testmodus.probeheld("Jägerkind", 5), null, "wald", "tag", 2, -1, -1, 7, Callable(), {"flaggen": {Mars.GESEHEN_RING: true}})
+	kf = a.kampf
+	await _warte(4)
+	kf.ui.uhr = func() -> int: return int(Engine.get_process_frames() * 1000.0 / FPS)
+	kf.ui.lang = 0
+	for x: Variant in kf.mars.all:
+		x.max_hp = 900
+		x.hp = 900
+	var f: Variant = await _bis_dran()
+	ok(f != null and f.weapon().id == "shortbow", "4 das Jägerkind beginnt mit dem Kurzbogen")
+	if f == null:
+		return
+	kf.ui.tip_schliessen()
+	for soll: String in ["throwing_knife", "shortbow"]:
+		f = await _bis_dran()
+		var vor: int = f.wuerfe_von(f.second, true)
+		await _knopf("Wechsel")
+		await _knopf("Waffe:")
+		f = await _bis_dran()
+		ok(f.weapon().id == soll and kf.figures["hero"].gezogen == f.zweite(), "4 Wechsel gilt gleich, in den Regeln und im Bild: %s" % soll)
+		var g: Variant = kf.mars.gk.gegner()[0]
+		kf.ui.kerbe.gewaehlt = true
+		kf.ui.kerbe.haltung = Kerbe.WEHR     # sonst fliegen die übrigen Messer als Wachschuss
+		kf.ui.kerbe.vs.tipp(f, kf.ui.kerbe.plan(f, g.id), g.id)
+		await _knopf("Bestätigen")
+		f = await _bis_dran()
+		var weg: int = vor - f.wuerfe_von(f.second, true)
+		ok(weg == (1 if soll == "throwing_knife" else 0), "4 mit %s angegriffen: %d Messer geworfen" % [soll, weg])
+	var kb: Variant = kf.ui.kerbe
+	var ph: Vector2 = Arena.punkt(kf.mars, f)
+	var i := 0
+	for g: Variant in kf.mars.gk.gegner():
+		kf.mars.arena_punkte[g.id] = ph + Vector2.from_angle(i * 1.2) * 0.9
+		i += 1
+	ok(kf.mars.gk.gegner().all(func(g: Variant) -> bool: return kf.mars.gk.ab(g, f) <= Kerbe.NAH), "5 alle Gegner stehen nah")
+	kb.haltung = Kerbe.WEHR
+	kb._symbol(f, Kerbe.WACHSCHUSS)
+	ok(kb.gesperrt(f, Kerbe.WACHSCHUSS) and kb.haltung == Kerbe.WEHR, "5 dann ist der Wachschuss gesperrt")
+	kf.mars.arena_punkte[kf.mars.gk.gegner()[0].id] = ph + Vector2(5.0, 0.0)
+	kb._symbol(f, Kerbe.WACHSCHUSS)
+	ok(not kb.gesperrt(f, Kerbe.WACHSCHUSS) and kb.haltung == Kerbe.WACHSCHUSS, "5 steht einer fern, ist er wählbar")
+	a.queue_free()
+	await _warte(5)

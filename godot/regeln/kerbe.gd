@@ -1261,6 +1261,11 @@ func haltungen(f) -> Array:
 	return out
 
 
+## bringt der Wachschuss etwas? Er wartet auf Gegner, die vorrücken: stehen alle schon nah, fällt kein Schuss
+func wacht_lohnt(f) -> bool:
+	return aktion_fern(f) != "" and gegner().any(func(g: RefCounted) -> bool: return ab(g, f) > NAH)
+
+
 # ---------------------------------------------------------------- Zug des Helden (Regel 1–14)
 
 ## Haltung [h] (AUTO: der Vorschlag), wie sie nach [werfe] weiteren Würfen gilt: ist die letzte Wurfwaffe fort, gibt es bis zum
