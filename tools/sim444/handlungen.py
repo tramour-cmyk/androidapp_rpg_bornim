@@ -66,7 +66,7 @@ def duell(W, held, mon, rng, handlung=None, zauber=None):
     leben, mana, mleben = lmax, held.mana_max(), mon["leben"]
     waffe = W["waffen"][held.waffe]
     schw = mon.get("schwaeche", {})
-    z = {"kraft": 0, "naechster": 0.0, "erster": True, "wehr": False, "abstand": False, "m_betaeubt": 0,
+    z = {"kraft": 0, "naechster": 0.0, "naechster_schaden": 1.0, "erster": True, "wehr": False, "abstand": False, "m_betaeubt": 0,
          "haut": 0.0, "bann": 0.0, "beistand": 0, "ueb": bool(mon.get("ueberfall"))}
     ueb = W["merkmale"]["ueberfall"] if z["ueb"] else None
 
@@ -135,6 +135,7 @@ def duell(W, held, mon, rng, handlung=None, zauber=None):
         elif h in ("Finte", "Ruhige Hand") and z["naechster"] == 0 and \
                 sim.trefferchance(W, held.f(held.waffe), mon["abwehr"], waffenbonus()) < 0.6:
             z["naechster"] = H[h]["naechster_treffer"]
+            z["naechster_schaden"] = H[h]["naechster_schaden_faktor"]
         elif h == "Wehrhaltung" and leben < lmax * 0.5:
             z["wehr"] = True
             schlag(held.waffe, waffengrund(), waffenbonus() + H[h]["treffer"], waffe["typ"])
@@ -142,7 +143,8 @@ def duell(W, held, mon, rng, handlung=None, zauber=None):
             if h == "Auf Abstand" and mon["art"] == "nah":
                 z["abstand"] = True
             bonus = waffenbonus() + z["naechster"]
-            z["naechster"] = 0.0
+            faktor = z["naechster_schaden"]     # K1-017
+            z["naechster"], z["naechster_schaden"] = 0.0, 1.0
             if h == "Stich aus dem Hinterhalt" and runde == 1:
                 schlag(held.waffe, waffengrund(), bonus, waffe["typ"], H[h]["schaden_faktor"])
             elif h == "Auf Abstand":
@@ -158,7 +160,7 @@ def duell(W, held, mon, rng, handlung=None, zauber=None):
                 for _ in range(H[h]["wuerfe"]):
                     schlag(held.waffe, waffengrund(), bonus, waffe["typ"], H[h]["schaden_faktor"])
             else:
-                schlag(held.waffe, waffengrund(), bonus, waffe["typ"])
+                schlag(held.waffe, waffengrund(), bonus, waffe["typ"], faktor)
         if mleben <= 0:
             return True, leben / lmax, runde
         gegner()

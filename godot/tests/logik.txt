@@ -415,6 +415,7 @@ wolf_sprung_k1_093
 fackel_hand_k1_122
 stich_schild_k1_014
 zauberziel
+finte_k1_017
 guete_schlecht_k1_046
 bosslaut_k1_007
 spinne_begleiter
