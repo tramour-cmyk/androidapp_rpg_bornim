@@ -865,6 +865,11 @@ func merkmal_name(f: Variant) -> String:
 	return nm + merkmal_zusatz(f.b.merkmal, f.b.merkmal_fak, st, lang)
 
 
+## K1-130: englische Namen der Merkmale, der erste je Merkmal aus [1489.name.…] (STORY-MERKMALE-TIERE.md, STORY-MERKMALE-WAFFEN.md)
+const MERKMAL_EN := {"jung": "young", "alt": "old", "kräftig": "strong", "angeschlagen": "battered",
+	"rostige Waffe": "rusty weapon", "gute Waffe": "fine weapon", "brüchig": "brittle", "zäh": "tough"}
+
+
 ## 1488: Zusatz zum Namen für Merkmal [mk] mit Faktoren [fak] auf Lesestufe [st] (leer auf Stufe 0)
 static func merkmal_zusatz(mk: String, fak: Dictionary, st: int, sprache: int) -> String:
 	if st <= 0:
@@ -875,6 +880,8 @@ static func merkmal_zusatz(mk: String, fak: Dictionary, st: int, sprache: int) -
 		s += (float(fak[k]) - 1.0) * float(gewicht.get(k, 0.0))
 	if st == 1:
 		return " ▲" if s > 0.0 else " ▼"
+	if sprache != 0:
+		mk = String(MERKMAL_EN.get(mk, mk))
 	if st == 2:
 		return " · " + mk
 	var teile: PackedStringArray = []
