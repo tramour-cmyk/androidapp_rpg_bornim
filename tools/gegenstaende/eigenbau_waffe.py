@@ -88,8 +88,9 @@ def setze_um(kennung):
             j["accessors"].append({"bufferView": len(j["bufferViews"]) - 1, "componentType": 5126, "count": n, "type": "VEC4"})
             p["attributes"]["COLOR_0"] = len(j["accessors"]) - 1
     # 2. Griff in den Ursprung, Schlagseite nach +X: Drehung um Y mit cos = vorn.x, sin = vorn.z
-    griff = next((k.get("translation", [0, 0, 0]) for k in knoten if k["name"] == "Grip_R"), None)
-    assert griff is not None, "%s: Marker Grip_R fehlt" % kennung
+    marker = {k["name"]: k.get("translation", [0, 0, 0]) for k in knoten}
+    griff = marker.get("Grip_R", marker.get("Grip_L"))   # Schilde hält die linke Hand: nur Grip_L
+    assert griff is not None, "%s: Marker Grip_R oder Grip_L fehlt" % kennung
     vx, _, vz = REGEL["vorn"]
     winkel = math.atan2(vz, vx)
     c, s = math.cos(winkel), math.sin(winkel)

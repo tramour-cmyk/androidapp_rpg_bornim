@@ -6,7 +6,7 @@ extends "res://tests/drehteller_499.gd"
 
 const HERKUENFTE := ["Wachsoldat", "Klosterschüler", "Herumtreiber", "Zauberlehrling", "Wanderer"]
 const VOELKER := ["Mensch", "Elf", "Zwerg", "Hügelvolk", "Orkblütiger"]
-const SCHILDE := ["round_shield", "shield"]
+const SCHILDE := ["round_shield", "shield", "tower_shield"]
 
 func _lauf() -> void:
 	Sprache.lade()

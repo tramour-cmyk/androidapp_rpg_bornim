@@ -135,7 +135,6 @@ BAU_AUSNAHMEN = {
     "greatsword_nameless": "Einzelstück mit Grundform Zweihänder (greatsword)",
     "crossbow_nightwatch": "Einzelstück mit Grundform Armbrust (light_crossbow)",
     "greataxe_grak": "Einzelstück mit Grundform Großaxt (greataxe): Netz greataxe-grak kennt waffen.py, der Bau legt es nicht in den Kampf (Fund 27.12., gemeldet)",
-    "tower_shield": "Turmschild: Modell liegt bei Gemini (waffen_turmschild.glb), Anschluss nicht beauftragt (gemeldet 27.12.)",
 }
 
 

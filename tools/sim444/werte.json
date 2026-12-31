@@ -60013,8 +60013,19 @@
   }
  },
  "rueckenschild": {
-  "_quelle": "Chef 11.12., 08:22 (Build 318, Ausrüstung: Schild schwebt in der Luft, nicht direkt am Rücken): der Rückenschild rückt an Körper und Kleidung heran, bis er an der nächsten Stelle so weit (Meter, Ruhehaltung Stehen; heldfigur.gd anlegen_ruecken, Xanthippe) frei steht; negativ: er drückt so tief in Umhang und Stoff (bei 0,005 blieb er am Umhang über den Schulterblättern hängen; bei -0,02 im Bild nichts durchgestochen)",
-  "luft": -0.02
+  "_quelle": "Chef 11.12., 08:22 (Build 318, Ausrüstung: Schild schwebt in der Luft, nicht direkt am Rücken): der Rückenschild rückt an Körper und Kleidung heran, bis er an der nächsten Stelle so weit (Meter, Ruhehaltung Stehen; heldfigur.gd anlegen_ruecken, Xanthippe) frei steht; negativ: er drückt so tief in Umhang und Stoff (bei 0,005 blieb er am Umhang über den Schulterblättern hängen; bei -0,02 im Bild nichts durchgestochen). rumpf_hoechstens (K1-041, Turmschild): auf dem Rücken ist ein Schild höchstens so viele Rumpflängen (Schulter bis Hüfte) hoch, höhere werden dort kleiner; Rund- und Drachenschild liegen an allen Körpern darunter (höchstens 1,56, Drachenschild an der Orkblütigen)",
+  "luft": -0.02,
+  "rumpf_hoechstens": 1.57
+ },
+ "schild_block": {
+  "_quelle": "K1-041 (Bello 31.12.: der Turmschild lag in der Parade quer wie ein Brett): ein Schild, der mindestens hoch_ab mal so hoch wie breit ist, bleibt bei Block und Parade aufrecht mit der Fläche nach vorn (figur.gd _aufrecht_bild); Rundschild 0,94, Drachenschild 1,13, Turmschild 2,18. dreh_grad: so weit geht er höchstens mit der Drehung des Rumpfs mit; ein_s, aus_s: Sekunden in diese Haltung und zurück. Beim Ausweichen geht er mit dem Rumpf ganz mit und steht ausweichen_offen_grad weiter zur Schildseite (ohne geht das Schwert hindurch, gemessen), ausweichen_ein_s, ausweichen_aus_s: Sekunden dorthin und zurück",
+  "hoch_ab": 1.5,
+  "dreh_grad": 30,
+  "ein_s": 0.12,
+  "aus_s": 0.2,
+  "ausweichen_offen_grad": 45,
+  "ausweichen_ein_s": 0.05,
+  "ausweichen_aus_s": 0.5
  },
  "gang_volk": {
   "_quelle": "Chef 10.12., 06:12 (Zwerg geht staksig): Fassungen des Gangs je Volk (heldfigur.gd gang_volk); wahl = gueltige Fassung, Vorgabe heute, bis der Chef waehlt. weit: der Oberschenkel schwingt so viel weiter (laengerer Schritt, weniger Schritte je Sekunde); tempo: Anteil am Tempo unterwegs (Gehen und Rennen)",

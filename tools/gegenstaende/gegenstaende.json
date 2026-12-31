@@ -2296,10 +2296,10 @@
    "platz": "nebenhand",
    "stufe": 5,
    "preis": 60,
-   "netz": null,
+   "netz": "eigenbau_waffe.py tower_shield",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "Eigenbau Gemini (docs/gemini/waffen, keine Kaufware)",
    "bezug": [
     {
      "weg": "laden",
