@@ -161,7 +161,8 @@ func _lauf() -> void:
 		"was den Zug nimmt, steht in der Zeile: %s" % str(felder.map(func(f: Array) -> String: return String(f[1][0]))))
 	_pruef(String(k.ui.wirk_text("hero")).split("\n").size() == alle.size(), "der Tipp nennt alle acht")
 	h.status = merke
-	# (4b) Bello 26.12., 14:25: gute Wirkungen aus Zauber und Kampfhandlung stehen mit Zeichen und dem Namen aus der Quelle da, ohne Erklärtext
+	# (4b) Bello 26.12., 14:25: gute Wirkungen aus Zauber und Kampfhandlung stehen mit Zeichen und dem Namen aus der Quelle da;
+	# K1-073 (31.12.): dahinter der Satz der Quelle (texte.json „koennen“), beide Sprachen; Satt bleibt ohne Satz
 	h.bann_genutzt = true
 	h.haut_genutzt = true
 	h.beistand = 4
@@ -171,8 +172,15 @@ func _lauf() -> void:
 	var stext: PackedStringArray = String(k.ui.wirk_text("hero")).split("\n")
 	_pruef(segen.size() == 5 and segen.all(func(e: Array) -> bool: return e[2] == true), "Bannschild, Arkanhaut, Beistand, Schildwall und Satt stehen als gute Wirkungen da: %d" % segen.size())
 	_pruef(stext.has(Leiste.SATT[0]) and not String(k.ui.wirk_text("merc")).split("\n").has(Leiste.SATT[0]), "Satt steht mit dem Wort der Weltleiste beim Helden, nicht beim Gefährten")
-	_pruef(stext.has(Mars.ZAUBER_NAME["Z_BANN"][0]) and stext.has(Mars.ZAUBER_NAME["Z_HAUT"][0]) and stext.has("%s 4" % Mars.ZAUBER_NAME["Z_BEISTAND"][0])
-		and stext.has(Mars.HANDLUNG_NAME["H_SCHILDWALL"][0]), "der Tipp nennt sie mit dem Namen aus der Quelle, Beistand mit Runden, ohne Erklärtext")
+	for sp: int in 2:
+		k.ui.lang = sp
+		var sz: PackedStringArray = String(k.ui.wirk_text("hero")).split("\n")
+		for e: Array in [["Z_BANN", Mars.ZAUBER_NAME["Z_BANN"][sp]], ["Z_HAUT", Mars.ZAUBER_NAME["Z_HAUT"][sp]], ["Z_BEISTAND", "%s 4" % Mars.ZAUBER_NAME["Z_BEISTAND"][sp]],
+				["H_SCHILDWALL", Mars.HANDLUNG_NAME["H_SCHILDWALL"][sp]]]:
+			var satz := String(Sprache.texte["koennen"][e[0]][["de", "en"][sp]])
+			_pruef(satz != "" and sz.has("%s: %s" % [e[1], satz]), "der Tipp nennt „%s: %s“" % [e[1], satz])
+		_pruef(sz.has(Leiste.SATT[sp]), "„%s“ steht ohne Satz da" % Leiste.SATT[sp])
+	k.ui.lang = 0
 	h.bann_genutzt = false
 	h.haut_genutzt = false
 	h.beistand = 0

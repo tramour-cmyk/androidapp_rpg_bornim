@@ -1956,7 +1956,7 @@ func show_roll(e: Dictionary) -> void:
 
 # ---------------------------------------------------------------- drawing over the scene
 ## 536: was langes Drücken an [p] in der Szene sagt: auf einer Ansage, was sie heißt und was hilft (MarsTips intent, 210T);
-## auf einem Gegner sein Name, seine Absicht und ihr Ziel (SkirmishScreen whoIs); sonst nichts.
+## auf einem Gegner sein Name, seine Absicht und ihr Ziel (SkirmishScreen whoIs); auf Held oder Söldner _eigener_tip; sonst nichts.
 ## 536 (Chef 04.11., 17:02: „Auch kein Hilfetext, wenn ich den Status-Text oder Status-Effekt anklicke.“): das Zustandsschild unter
 ## [p] erklärt sich mit Namen und Wirkung (Status.kt title und desc, wortgetreu in Mars.STATUS_DESC); sonst „“
 ## Chef 26.12.: ein Tipp auf ein Zeichen erklärt alle Wirkungen der Figur, auch die hinter „+N“
@@ -1990,10 +1990,11 @@ func wirk_text(id: Variant) -> String:
 	for e: Array in wirkungen(id):
 		var kenn: String = e[0]
 		var runden: String = "" if int(e[1]) >= Mars.LASTING else " %d" % int(e[1])
-		if kenn.begins_with(SEGEN_SCHILD):     # Name aus der Quelle; einen Erklärtext gibt es dort nicht, also keinen (Bello 26.12., 14:25)
+		if kenn.begins_with(SEGEN_SCHILD):     # K1-073: Name und Satz aus der Quelle (koennen_tip); ohne Satz dort (Satt) und beim Söldner nur der Name, die Sätze sagen „du“
 			var was: String = kenn.trim_prefix(SEGEN_SCHILD)
 			var namen: Array = Leiste.SATT if was == SATT else (Mars.ZAUBER_NAME[was] if Mars.ZAUBER_NAME.has(was) else Mars.HANDLUNG_NAME[was])     # Satt: das Wort der Weltleiste
-			zeilen.append("%s%s" % [namen[lang], runden])
+			var satz: Array = koennen_tip(was)
+			zeilen.append("%s%s%s" % [namen[lang], runden, "" if satz.is_empty() or String(id) != "hero" else ": " + String(satz[lang])])
 		elif kenn.begins_with(TRANK_SCHILD):
 			var ding: String = kenn.trim_prefix(TRANK_SCHILD)
 			var def: Dictionary = kampfort.mars.items.get(ding, {})
@@ -2003,6 +2004,20 @@ func wirk_text(id: Variant) -> String:
 		else:
 			zeilen.append("%s%s: %s" % [Mars.STATUS[kenn][0][lang], runden, Mars.STATUS_DESC.get(kenn, ["", ""])[lang]])
 	return "\n".join(zeilen)
+
+
+## K1-087 (Chef 20.10., 07:05 zu 211.15: Waffe und Klasse per langem Druck auf die Figur): „Name · Herkunft · Waffe“, darunter die
+## Wirkungen wie beim Gegner; was in den Daten fehlt (ohne Waffe), fällt weg
+func _eigener_tip(f: Variant) -> String:
+	var teile: PackedStringArray = [f.name(lang)]
+	var herkunft: Dictionary = ErschaffungBrs.HERKUNFT.get(String(f.hero.get("herkunft", "")), {})
+	if not herkunft.is_empty():
+		teile.append(String(herkunft[["de", "en"][lang]]))
+	var waffe: Variant = f.weapon()
+	if waffe != null:
+		teile.append(String(waffe[["de", "en"][lang]]))
+	var wt: String = wirk_text(f.id)
+	return " · ".join(teile) + ("\n" + wt if wt != "" else "")
 
 
 func scene_tip(p: Vector2) -> String:
@@ -2019,6 +2034,10 @@ func scene_tip(p: Vector2) -> String:
 				if tx[0] is Array:     # mehrere Fassungen ([de, en]-Paare): eine zufällig (Chef 15.12., 10:36 „Varianz“)
 					tx = (tx as Array).pick_random()
 				return str(tx[lang])
+	if kerbe != null:     # K1-087: Held und Söldner, getroffen wie beim Tipp (kerbbild.gd tippen): der Nächste am Finger, der eigene nur auf dem Körper
+		var eigen: Variant = kerbe._am_finger(k.mars.fighters(), p)
+		if eigen != null and eigen.side == "PARTY" and kerbe._trifft_selbst(eigen, p):
+			return _eigener_tip(eigen)
 	for id in k.figures:
 		var fig = k.figures[id]
 		var f = k.mars.find(id)
