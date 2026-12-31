@@ -1842,10 +1842,10 @@
    "platz": "beide_haende",
    "stufe": 4,
    "preis": 10,
-   "netz": null,
+   "netz": "eigenbau_waffe.py maul",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "Eigenbau Gemini (docs/gemini/waffen, keine Kaufware)",
    "bezug": [
     {
      "weg": "laden",

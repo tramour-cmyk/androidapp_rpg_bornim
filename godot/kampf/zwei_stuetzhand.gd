@@ -6,7 +6,8 @@ extends SkeletonModifier3D
 
 const REGEL_PFAD := "res://daten/zweihand_schwert.json"
 const REGEL_PFAD_AXT := "res://daten/zweihand_grossaxt.json"
-const REGEL_PFADE := [REGEL_PFAD, REGEL_PFAD_AXT]
+const REGEL_PFAD_HAMMER := "res://daten/zweihand_hammer.json"
+const REGEL_PFADE := [REGEL_PFAD, REGEL_PFAD_AXT, REGEL_PFAD_HAMMER]
 const AUS_BEW := ["Tod", "Pro_Death", "Sturz_", "Auf_", "Liegen_"]
 
 var waffe: Node3D = null
