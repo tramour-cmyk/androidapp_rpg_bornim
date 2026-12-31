@@ -1334,13 +1334,13 @@ Gelesen in: `regeln/arena.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `große Waffe` | 1,36 | – | – |
+| `große Waffe` | 1,4 | – | – |
 
 #### arena.reichweite_je_figur.held:FIGHTER:greataxe
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `große Waffe` | 1,09 | – | – |
+| `große Waffe` | 1,22 | – | – |
 
 ### arena.kit_je_nr
 

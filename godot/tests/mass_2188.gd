@@ -296,6 +296,10 @@ func _angriffe(art: String, o, vorn: float) -> void:
 		var t_hit := -1.0
 		if o.fighter.monster == null:
 			t_hit = float(o.kampf_info.get("kontakt", {}).get(hn, o.HELD_AUFSCHLAG))
+			# Zweihandwaffen (Bello 31.12.): im Spiel gilt für sie der Aufschlag der Ebene (figur.gd _ebene_angriff, form_je_art „t“), nicht
+			# die Kontaktzeit des Stabs (stab.json: sein tiefster Punkt, 0,07 bis 0,10 s später)
+			if o._zweihand_schwert() and hn in o._zwei_hiebe():
+				t_hit = float((Arena.form_figur(o.fighter)["angriffe"] as Dictionary)[hn]["t"])
 		elif o.bite.has(hn) or (hn == "Hauer" and o.bite.has("Biss")):
 			t_hit = float(o.bite[hn if o.bite.has(hn) else "Biss"][1])
 		elif o.hieb.size() >= 3 and hn == "Hieb":
