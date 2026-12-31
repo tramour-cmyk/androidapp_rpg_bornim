@@ -406,3 +406,4 @@ spaehen_k1_050
 schloss_truhen_515
 ruestungen_k1_029
 lederkappe_k1_032
+truhendeckel_k1_123

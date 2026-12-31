@@ -1,0 +1,6 @@
+{
+	"_": "K1-123: Aufklappbare Truhendeckel (dorf.py kiste(), hoehle.py truhe() -> Truhe_Deckel_<c>_<r>, Ursprung am hinteren Scharnier). offen_grad: Winkel nach hinten (negativ um lokale X-Achse in Godot). dauer_s: Dauer des Aufklappens passend zum Oeffnen-Klang sfx/chest_1..3.ogg (0,35-0,72 s). winkel_je_truhe: optionale Einzelwinkel je Truhen-ID bei Platzmangel nach hinten.",
+	"offen_grad": 105.0,
+	"dauer_s": 0.62,
+	"winkel_je_truhe": {}
+}

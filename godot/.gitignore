@@ -111,3 +111,5 @@ addons/pfeil_avr/
 !daten/keinweg.json
 # Linker Arm mit der Fackel (Bello 29.12.), Zahlen
 !daten/fackelarm.json
+# K1-123: Aufklappbare Truhendeckel (Winkel, Dauer, Einzelwinkel je Truhe), Zahlen
+!daten/truhendeckel.json

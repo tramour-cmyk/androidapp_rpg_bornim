@@ -109,6 +109,7 @@ func _ready() -> void:
 	baue_zellen(netz)
 	schlagbaum(karte.flaggen.has("barrier_open"))
 	altarsonne(karte.flaggen.has(Geschichte.CHAPTER1_DONE))
+	truhen(karte.flaggen)
 	Messung.schritt("Gruppen, Zellen")
 	var wiese := MeshInstance3D.new()          # Waldboden ausserhalb der Karte: Bodenmaske am Rand fortgesetzt
 	var pm := PlaneMesh.new()
@@ -740,6 +741,83 @@ func schlagbaum(offen: bool) -> void:
 	for n in find_children("Schlagbaum_*", "", true, false):
 		var nm := String(n.name)
 		if n is Node3D: (n as Node3D).visible = nm.begins_with("Schlagbaum_auf") == offen
+
+# K1-123: Aufklappbare Truhendeckel (dorf.py kiste(), hoehle.py truhe() -> „Truhe_Deckel_<c>_<r>“, Ursprung am hinteren Scharnier).
+# Winkel und Dauer aus daten/truhendeckel.json; Basis wird einmal gemerkt und lokal um X nach hinten gedreht (negativ).
+static var _truhen_cfg := {}
+var truhen_deckel := {}   # id -> {"node": Node3D, "basis_zu": Basis, "winkel_rad": float, "offen": bool, "tween": Tween}
+
+static func truhen_daten() -> Dictionary:
+	if _truhen_cfg.is_empty():
+		var pfad := "res://daten/truhendeckel.json"
+		if FileAccess.file_exists(pfad):
+			var j = JSON.parse_string(FileAccess.get_file_as_string(pfad))
+			if j is Dictionary: _truhen_cfg = j
+		if _truhen_cfg.is_empty(): _truhen_cfg = {"offen_grad": 105.0, "dauer_s": 0.62, "winkel_je_truhe": {}}
+	return _truhen_cfg
+
+static func truhen_winkel_grad(id: String) -> float:
+	var cfg := truhen_daten()
+	var einzeln: Dictionary = cfg.get("winkel_je_truhe", {})
+	return float(einzeln.get(id, cfg.get("offen_grad", 105.0)))
+
+static func truhen_dauer_s() -> float:
+	return float(truhen_daten().get("dauer_s", 0.62))
+
+func _truhe_eintrag(k: Dictionary) -> Dictionary:
+	var id := String(k.get("id", ""))
+	if id == "": return {}
+	if truhen_deckel.has(id) and is_instance_valid(truhen_deckel[id]["node"]):
+		return truhen_deckel[id]
+	var nm := "Truhe_Deckel_%d_%d" % [int(k["x"]), int(k["y"])]
+	var n := find_child(nm, true, false) as Node3D
+	if n == null: return {}
+	var e := {"node": n, "basis_zu": n.basis, "winkel_rad": 0.0, "offen": false, "tween": null}
+	truhen_deckel[id] = e
+	return e
+
+func truhen(flaggen: Dictionary) -> void:
+	if karte == null: return
+	for k in karte.daten.get("kisten", []):
+		var id := String(k["id"])
+		var offen := flaggen.has("kiste:" + id)
+		var e := _truhe_eintrag(k)
+		if e.is_empty(): continue
+		if e["tween"] is Tween and (e["tween"] as Tween).is_valid(): (e["tween"] as Tween).kill()
+		e["tween"] = null
+		var ziel := -deg_to_rad(truhen_winkel_grad(id)) if offen else 0.0
+		e["winkel_rad"] = ziel
+		e["offen"] = offen
+		(e["node"] as Node3D).basis = (e["basis_zu"] as Basis) * Basis(Vector3.RIGHT, ziel)
+
+func truhe_oeffnen(id: String, sofort := false) -> void:
+	if karte == null: return
+	var k_dat := {}
+	for k in karte.daten.get("kisten", []):
+		if String(k["id"]) == id: k_dat = k; break
+	if k_dat.is_empty(): return
+	var e := _truhe_eintrag(k_dat)
+	if e.is_empty(): return
+	var ziel := -deg_to_rad(truhen_winkel_grad(id))
+	if e["offen"] and is_equal_approx(float(e["winkel_rad"]), ziel): return
+	if e["tween"] is Tween and (e["tween"] as Tween).is_valid(): (e["tween"] as Tween).kill()
+	e["tween"] = null
+	e["offen"] = true
+	var n := e["node"] as Node3D
+	var basis_zu := e["basis_zu"] as Basis
+	var dauer := truhen_dauer_s()
+	if sofort or dauer <= 0.0 or not is_inside_tree():
+		e["winkel_rad"] = ziel
+		n.basis = basis_zu * Basis(Vector3.RIGHT, ziel)
+		return
+	var start := float(e["winkel_rad"])
+	var tw := create_tween()
+	e["tween"] = tw
+	tw.tween_method(func(w: float):
+		if not is_instance_valid(n): return
+		e["winkel_rad"] = w
+		n.basis = basis_zu * Basis(Vector3.RIGHT, w)
+	, start, ziel, dauer).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 # 29.3 der neue Aushang am Anschlagbrett wie alt (MapTownIso.noticeBoard fresh; dorf.py „Gruppe_brett_…_Zettel“): er hängt, solange
 # etwas Ungelesenes am Brett ist (Auftraege.frisch); spiel.gd zettel_neu
