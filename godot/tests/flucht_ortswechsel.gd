@@ -3,6 +3,8 @@ extends SceneTree
 # allen Orten weiter und beginnt nur mit einem neuen Spiel neu. Aufruf: im Ordner godot mit -s res://tests/flucht_ortswechsel.gd
 # -> „FLUCHTORTSWECHSEL n Fehler“
 
+const ZUEGE := 5     # so oft höchstens neu ziehen
+
 var fehler := 0
 var spiel
 
@@ -26,14 +28,22 @@ func _lauf() -> void:
 	for i in 5: await process_frame
 	for spielzeit: int in [0, 300000]:     # gleich zu Beginn und nach fünf Minuten im Wald
 		for im_dorf: int in [0, 5000, 20000]:
-			Herde.neues_spiel()
-			await hin("village", Vector2i(8, 9))
-			await hin("forest", Vector2i(13, 14))
+			# Die Herde wird gewürfelt, in etwa 1 von 260 Würfen ohne Jäger: dann neu ziehen, ohne Jäger in ZUEGE Würfen rot
+			var jaeger: Array = []
+			for zug in ZUEGE:
+				Herde.neues_spiel()
+				await hin("village", Vector2i(8, 9))
+				await hin("forest", Vector2i(13, 14))
+				jaeger = spiel.herde.liste.filter(func(x): return x.temper() == "JAEGER")
+				if not jaeger.is_empty(): break
+			if jaeger.is_empty():
+				pruefe(false, "kein Jäger im Wald in %d Würfen" % ZUEGE)
+				continue
 			spiel.set_process(false)
 			var h: Herde = spiel.herde
 			h.aus = true     # kein Kampf, während die Zeit vergeht
 			while h.jetzt < spielzeit: h.schritt(1.0)
-			var s: Streuner = h.liste.filter(func(x): return x.temper() == "JAEGER")[0]
+			var s: Streuner = jaeger[0]
 			var nr := h.liste.find(s)
 			h.nach_kampf(s, "FLED")
 			var ab: int = h.jetzt
