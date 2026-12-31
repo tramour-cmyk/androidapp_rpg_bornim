@@ -90,7 +90,7 @@ var _leute := {}                                 # sichtbare Person (Knoten) -> 
 var _leute_suche := 0.0
 var _fackel_bei := Vector2i(-99999, -99999)
 var _fackel_weit = null
-var _fackel_zahl := 0     # brennende Wandfackeln: nach dem Anzünden gleich neu messen
+var _fackel_zahl := 0     # brennende Wandfackeln und Fackeln im Dorf: nach dem Anzünden gleich neu messen
 var _becken_ms := 0.0
 var _ort_k := 1.0                                # 1750: Faktor der Lage (Karte 1, Kampf 0,5) für die Dorftiere
 # 1753: Streicherspur vor dem nahenden Jäger (spur.gd); die Spieler der Musik laufen über den Bus „Ortsmusik“ (unter „Musik“,
@@ -1059,7 +1059,7 @@ func _ortsklang(dt_ms: float) -> void:
 		_feuer_bei = t
 		_feuer_weit = feuer_weit(_karte, t)
 	var feuer := _schleife("feuer", "crackle", ziel(_feuer_weit, FEUER_WEIT, FEUER_NAH, FEUER_MAX) * k * _feuer_faktor(), FEUER_MAX, dt_ms, FADE_MS)
-	_fackeln(t, ruhig, k, dt_ms)     # 4.6
+	_fackeln(t, ruhig, k, dt_ms, feuer)     # 4.6
 	_becken(t, ruhig, dt_ms, k)
 	if lage != "STILL":
 		_leute_klang(dt_ms, k)
@@ -1070,8 +1070,12 @@ func _ortsklang(dt_ms: float) -> void:
 			_fluss_weit = fluss_weit(_karte, t)
 		_schleife("fluss", "river", ziel(_fluss_weit, FLUSS_WEIT, FLUSS_NAH, FLUSS_MAX) * k, FLUSS_MAX, dt_ms, FADE_MS)
 		_irrlichter(dt_ms, k)
-	# W3 Regen (Quelle 10.12.; alt RainSound): nur unter freiem Himmel, so stark, wie es regnet; der Donner kommt aus skripte/wetter.gd
-	_schleife("regen", "rain", (Wetter.regen_pegel() if ortsart == "OUTSIDE" else 0.0) * k, Wetter.regen_hoechst(), dt_ms, FADE_MS)
+	# W3 Regen (Quelle 10.12.; alt RainSound): unter freiem Himmel, so stark, wie es regnet; der Donner kommt aus skripte/wetter.gd
+	# K1-006 (Chef 31.12., 18:06): in den Häusern die dumpfe Fassung (umgebung.json „regen_drinnen“), in der Höhle still
+	var rd: Dictionary = umgebung.get("regen_drinnen", {})
+	var haus: bool = ortsart in rd.get("orte", [])
+	var regen := Wetter.regen_pegel() * (float(rd["anteil"]) if haus else (1.0 if ortsart == "OUTSIDE" else 0.0))
+	_schleife("regen", String(rd["klang"]) if haus else "rain", regen * k, Wetter.regen_hoechst(), dt_ms, FADE_MS)
 	# Tropfen in der Höhle, von selbst, der erste gleich
 	if ortsart == "CAVE" and _ort_ms >= _tropfen_ms:
 		if k > 0.0:
@@ -1478,8 +1482,8 @@ func _schleife(schluessel: String, klang: String, soll: float, hoechst: float, d
 
 ## Ambience.nearestFire: Abstand in Kacheln zum nächsten Lagerfeuer oder Herd auf offenem Weg, um Wände herum, nie hindurch;
 ## schräg nur, wo keine Seite Wand ist; drinnen zählt der Weg kürzer; null, wenn keins in Reichweite. 4.6: [an_wand] für Feuer in
-## einer Wandkachel (Fackel): gemessen bis zur offenen Kachel davor, dann ein Schritt dazu
-static func feuer_weit(k, von: Vector2i, ziele: Array = ["CAMPFIRE", "HEARTH"], weit := FEUER_WEIT, an_wand := false, vor_wand := []):
+## einer Wandkachel (Fackel): gemessen bis zur offenen Kachel davor, dann ein Schritt dazu; [stellen]: Kacheln, auf denen Feuer brennt
+static func feuer_weit(k, von: Vector2i, ziele: Array = ["CAMPFIRE", "HEARTH"], weit := FEUER_WEIT, an_wand := false, vor_wand := [], stellen := []):
 	var tragen := DRINNEN_TRAGEN if String(k.daten.get("art", "")) == "INTERIOR" else 1.0
 	var fern := weit * tragen
 	var r := int(fern) + 1
@@ -1497,7 +1501,7 @@ static func feuer_weit(k, von: Vector2i, ziele: Array = ["CAMPFIRE", "HEARTH"], 
 		var d: float = dist[c]
 		if d >= fern:
 			continue
-		if _kachel(k, c) in ziele:
+		if _kachel(k, c) in ziele or c in stellen:
 			return d / tragen
 		if c in vor_wand or (an_wand and _neben(k, c, ziele)):
 			return (d + 1.0) / tragen
@@ -1535,18 +1539,23 @@ static func _neben(k, c: Vector2i, ziele: Array) -> bool:
 
 # ---------------------------------------------------------------- 4.6 Umweltklang je Ort (598; daten/klang/umgebung.json)
 
-## Fackeln knistern wie das Feuer, lauter zur Fackel hin, um Wände herum; nur an den Orten der Tafel
-func _fackeln(t: Vector2i, ruhig: bool, k: float, dt_ms: float) -> void:
+## Fackeln knistern wie das Feuer, lauter zur Fackel hin, um Wände herum; nur an den Orten der Tafel. Es zählt die nächste, mehrere
+## werden nicht lauter. K1-006 (Chef 31.12., 18:06): auch die brennenden Fackeln im Dorf (dorfeffekte.gd); neben einem Lagerfeuer
+## [feuer] füllen sie nur auf, was ihm zu ihrem Pegel fehlt
+func _fackeln(t: Vector2i, ruhig: bool, k: float, dt_ms: float, feuer := 0.0) -> void:
 	var f: Dictionary = umgebung.get("fackel", {})
 	if f.is_empty() or not ortsart in f.get("orte", []):
 		return
 	var wand := Wandfackeln.brennende(_karte)     # Chef 28.12.: selbst angezündete
-	if ruhig and (t != _fackel_bei or wand.size() != _fackel_zahl):
+	var draussen := ortsart == "OUTSIDE"
+	var dorf := DorfEffekte.brennende() if draussen else []
+	if ruhig and (t != _fackel_bei or wand.size() + dorf.size() != _fackel_zahl):
 		_fackel_bei = t
-		_fackel_zahl = wand.size()
-		_fackel_weit = feuer_weit(_karte, t, f["kacheln"], float(f["weit"]), true, wand)
+		_fackel_zahl = wand.size() + dorf.size()
+		_fackel_weit = feuer_weit(_karte, t, f["kacheln"], float(f["weit"]), true, wand, dorf)
 	var h := float(f["hoechst"])
-	_schleife("fackel", String(f["klang"]), ziel(_fackel_weit, float(f["weit"]), float(f["nah"]), h) * k, h, dt_ms, FADE_MS)
+	var soll := ziel(_fackel_weit, float(f["weit"]), float(f["nah"]), h) * k
+	_schleife("fackel", String(f["klang"]), maxf(0.0, soll - feuer) if draussen else soll, h, dt_ms, FADE_MS)
 
 
 ## Tropfen fallen ins stehende Wasser, aus seiner Richtung: von der Wasserkachel, die dem Helden am nächsten ist;
