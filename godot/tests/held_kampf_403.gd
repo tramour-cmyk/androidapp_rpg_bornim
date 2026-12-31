@@ -81,7 +81,11 @@ func _run() -> void:
 		var teile: Array = fig.model.find_children("*", "BoneAttachment3D", true, false).filter(func(n): return not String(n.name).begins_with("Haar_"))
 		# 999: auch der Bogen hängt an der Hand (links), nicht nur eine Nahkampfwaffe (vorher ohne Fernwaffe in der Hand)
 		var in_hand: bool = fig.fighter.hero.has("main")
-		_check(teile.size() == (1 if in_hand else 0) + (1 if schild else 0), "%s: nur Hand und Arm tragen (%d Anhänge)" % [k, teile.size()])
+		# K1-119 (Chef 30.12., 22:51, Daumen): wer einen Bogen trägt, hat genau einen Köcher auf dem Rücken, sonst keiner
+		var bogen: bool = in_hand and Tragen.art_von(String(fig.fighter.hero.main.id)) == "bogen"
+		var koecher: int = teile.filter(func(n): return String(n.name) == "HeldKoecher").size()
+		_check(koecher == (1 if bogen else 0), "%s: Köcher nur beim Bogen (%d)" % [k, koecher])
+		_check(teile.size() - koecher == (1 if in_hand else 0) + (1 if schild else 0), "%s: sonst nur Hand und Arm tragen (%d Anhänge)" % [k, teile.size()])
 		# Kampf zu Ende auf Autopilot
 		var kf = p.fight
 		kf.mars.find("merc").auto = true
