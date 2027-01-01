@@ -11,7 +11,7 @@ const HOLZ := "arrow_wood"
 const STAHL := "arrow_steel"
 const BRAND := "arrow_fire"
 const ALLE := ["Z_FUNKEN", "Z_ARKAN", "Z_STRAHLEN", "Z_FAECHER", "Z_GLUT", "Z_GLEISS"]
-const SAATEN := 500
+const SAATEN := 250     # am 01.01. mit 500 grün; 250 halten den Vorflug unter seinen 120 s
 
 var fehler := 0
 var tab: Dictionary
