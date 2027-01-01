@@ -23,6 +23,10 @@ MESS = os.path.join(REPO, 'tools', 'sim444', 'mass_2188_mess.txt')
 SOLL = os.path.join(REPO, 'godot', 'tests', 'katalog_kampf_2188.gd')
 LISTE = os.path.join(REPO, 'docs', 'LISTE-REGELWERTE.md')
 REGELWERTE = os.path.join(REPO, 'tools', 'regelwerte.py')
+FIGUREN = os.path.join(REPO, 'tools', 'figuren.py')
+FIGURENLISTE = os.path.join(REPO, 'docs', 'LISTE-FIGUREN.md')
+ABSTAND = os.path.join(REPO, 'tools', 'sim444', 'abstand_2170.py')
+PAARE = os.path.join(REPO, 'tools', 'sim444', 'abstand_2170_paare.txt')
 GODOT = os.environ.get('GODOT') or next((p for p in ('C:/Bornim/Werkzeuge/Godot/Godot_v4.7.2-stable_win64.exe', os.path.expanduser('~/godot/godot')) if os.path.exists(p)), '')
 BLOECKE = ('form_je_art', 'kapsel_je_art', 'reichweite_je_figur', 'schwung_je_art')
 HALTE_BIS_SPERRE = 2
@@ -268,10 +272,16 @@ def messen(waffe, aus):
     return alt, neu, key, angriff, weiten, belege
 
 
+def figurenliste(text, abschnitt):
+    """docs/LISTE-FIGUREN.md mit dem neu erzeugten Abschnitt von figuren.py."""
+    anfang, ende = '<!-- figuren.py: Anfang', '<!-- figuren.py: Ende -->'
+    return text[:text.index(anfang)] + abschnitt.rstrip('\n') + text[text.index(ende) + len(ende):]
+
+
 def uebernehmen(neu, key, angriff, weite, belege):
     """Alle Dateien zusammen; geht eine nicht, bleiben alle, wie sie waren."""
     ziele = {MESS: messprotokoll(lies(MESS), key, belege), SOLL: sollwerte(lies(SOLL), key, angriff, weite), WERTE: neu}
-    vorher = {p: lies(p) for p in list(ziele) + [LISTE]}
+    vorher = {p: lies(p) for p in list(ziele) + [LISTE, FIGURENLISTE, PAARE]}
     try:
         for p, t in ziele.items():
             if t != vorher[p]:
@@ -280,6 +290,13 @@ def uebernehmen(neu, key, angriff, weite, belege):
         r = subprocess.run([sys.executable, REGELWERTE], cwd=REPO, capture_output=True, text=True, encoding='utf-8')
         if r.returncode != 0:
             raise Halt('Regelwerte', r.stderr[-300:])
+        # die Listen, die der Bauserver gegen werte.json prüft (Daten pruefen, abstand_2170_code.gd)
+        umg = dict(os.environ, PYTHONUTF8='1')
+        for name, befehl in (('Abstandspaare', [ABSTAND, '--paare']), ('Figurenliste', [FIGUREN])):
+            r = subprocess.run([sys.executable] + befehl, cwd=REPO, capture_output=True, text=True, encoding='utf-8', env=umg)
+            if r.returncode != 0:
+                raise Halt(name, r.stderr[-300:])
+        schreibe(FIGURENLISTE, figurenliste(vorher[FIGURENLISTE], r.stdout))
     except BaseException:
         for p, t in vorher.items():
             schreibe(p, t)
