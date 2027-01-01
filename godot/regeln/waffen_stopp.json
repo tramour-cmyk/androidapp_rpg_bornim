@@ -41,5 +41,6 @@
  "zurueck_abprall": {"bugbear:Hieb": {"halt_s": 0.1, "abprall_tempo": 0.25, "abprall_end_anteil": 0.15, "abprall_s": 0.24, "bis_min_apos": 0.305, "max_m_s": 8.0, "probe_dt_s": 0.015, "min_tempo": 0.005, "blende_s": 0.55}},
  "_zurueck_blende_s": "Überblendzeit (s) vom Ende des Waffenhalts in die Grundhaltung, begrenzt je Figur/Schlag (art:clip oder art:kit:clip); alle nicht genannten Figuren und Schläge bleiben bei den bisherigen Standardwerten in figur.gd _idle(-1.0) (0,20 bzw. 0,15 s).",
  "zurueck_blende_s": {"bugbear:Hieb": 0.35},
- "kontakt": {"ab_s": -0.18, "bis_s": 0.75, "beruehrt_m": 0.0, "knapp_m": 0.07, "schritte": 6, "halt_s": 0.1, "frei_schritt_s": 0.005, "frei_s": 0.2, "tempo": 0.6, "zurueck_s": 0.25}
+ "_kontakt_vorbei_s": "K1-037 bis K1-039: so weit (s) schaut die Haltesuche bei Zweihandwaffen voraus, ob die Waffe dem Ziel gleich noch näher kommt, bevor sie am engsten Punkt hält (2188-regelseite.md 3a)",
+"kontakt": {"ab_s": -0.18, "bis_s": 0.75, "beruehrt_m": 0.0, "knapp_m": 0.07, "vorbei_s": 0.066, "schritte": 6, "halt_s": 0.1, "frei_schritt_s": 0.005, "frei_s": 0.2, "tempo": 0.6, "zurueck_s": 0.25}
 }

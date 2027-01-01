@@ -132,7 +132,7 @@ In den Daten heißt der treffende Teil „spitze“. Beim Hieb ist damit die gan
 4. Der Körper des Gegners ist in der Ebene dicker als im Bild: Der Hieb zählt in der Luft (Skelett 7 bis 17 cm, 31.12.).
 5. Dem Gegner fehlen in der Ebene die Beine: Tiefe Hiebe gehen unter ihm durch (Skelett, Wiedergänger, 24.12.).
 6. Aufschlag zum falschen Zeitpunkt gemessen, etwa im Rückschwung (Krogg, 18.12.; Zweihandwaffen).
-7. Die Waffe kommt nur nah und entfernt sich wieder: Das Bild hält sie am engsten Punkt an (`waffen_stopp.json` `kontakt.knapp_m`), ohne Berührung. Die Zweihandwaffen halten dort erst, wenn sich die Waffe wieder um `blut.vorbei_m` entfernt hat: Auf ihrem weiten Weg kommen sie sonst schon an einer früheren Stelle in der Luft zum Stehen.
+7. Die Waffe kommt nur nah und entfernt sich wieder: Das Bild hält sie am engsten Punkt an (`waffen_stopp.json` `kontakt.knapp_m`), ohne Berührung. Bei Zweihandwaffen schaut die Suche dafür kurz voraus (`kontakt.vorbei_s`), ob sie gleich noch näher kommen: Auf ihrem weiten Weg blieben sie sonst schon an einer früheren Stelle in der Luft stehen.
 8. Sonderweg je Waffe statt dieses Ablaufs: beim Speer (30.12.) und bei Großschwert und Großaxt (31.12.) vom Chef beanstandet.
 
 **Offen:** Kein Test am Bauserver sperrt, wenn ein Hieb des Helden im Bild vorbeigeht; darum sind die Einzelbilder in Schritt 8 Pflicht.

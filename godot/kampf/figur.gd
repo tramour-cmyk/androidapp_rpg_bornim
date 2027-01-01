@@ -5852,7 +5852,7 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 
 var _stoss_tiefe := 0.0     # Stoß: so tief (m) dringt die Waffe bei diesem Treffer ein, wie die Ebene es nennt (_ebene_angriff)
 var _stoss_t := INF     # Stoß: Stelle der Bewegung (s), an der die Ebene den Aufschlag rechnet (werte.json form_je_art „t“)
-# Treffer mit der Zweihandwaffe: geht sie knapp vorbei, hält sie am engsten Punkt, sobald sie sich von ihm um blut.vorbei_m entfernt hat
+# Treffer mit der Zweihandwaffe: geht sie knapp vorbei, hält sie am engsten Punkt, wenn sie in den nächsten kontakt.vorbei_s nicht näher kommt
 # (docs/regeln/2188-regelseite.md 3a, K1-037 bis K1-039)
 var _knapp_engste := false
 var _biss_halt := false     # 438a Teil 2: nach einem Biss hält er die genannte Abwehr, bis der Beißer zurück ist
@@ -9369,6 +9369,23 @@ func _stopp_schlag_wert(feld: String, schlag: String, vorgabe: float) -> float:
 	return vorgabe
 
 
+## ab wann (Zeit in der Bewegung) die Waffe [wogegen] zwischen [von] und [bis] näher kommt als [nah_m], -1: gar nicht. Der Schlag wird
+## dazu in [n] Schritten voraus gestellt und gemessen und steht danach wieder bei [von]
+func _kommt_naeher(von: float, bis: float, n: int, wogegen: Array, nah_m: float, sk: Skeleton3D) -> float:
+	var wann := -1.0
+	for i in range(1, n + 2):     # der letzte Schritt stellt den Schlag zurück
+		var t: float = von if i > n or wann >= 0.0 else lerpf(von, bis, float(i) / n)
+		anim.seek(t, true, true)
+		if sk:
+			_schichten_rufe_neu += 1
+			_schichten_anwenden(sk)
+		if t == von:
+			break
+		if _stopp_luecke(_waffe_kapseln(true), wogegen, 0) < nah_m:
+			wann = t
+	return wann
+
+
 ## berührt die Waffe das Objekt bis zum nächsten Bild oder kommt sie ihm knapp nahe und entfernt sich wieder, bleibt sie genau davor
 ## stehen. Der Schlag wird dazu in Schritten voraus gestellt und gemessen (Graks Axt legt bis 1 m je Bild zurück, sie wäre sonst
 ## vorbei); Ziel und Vorstoß gehen weiter wie zuletzt
@@ -9388,7 +9405,6 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 	var w_start := vorher
 	var vor_blut_pt := Vector3.INF
 	var frei_t := t0
-	var vorbei_m: float = _waffen_stopp_regel()["blut"]["vorbei_m"]
 	var s_alt := _schichten_sichern(sk) if sk else []
 	_in_schichten += 1
 	for i in range(1, n + 1):
@@ -9408,7 +9424,10 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 				if nah < float(_stopp.get("eng", INF)):
 					_stopp["eng"] = nah
 					_stopp["eng_t"] = t
-				vorbei = float(_stopp["eng"]) <= float(r["knapp_m"]) and nah > float(_stopp["eng"]) + vorbei_m
+				vorbei = nah > float(_stopp["eng"]) and float(_stopp["eng"]) <= float(r["knapp_m"]) and t >= float(_stopp.get("eng_bis", 0.0))
+				if vorbei:
+					_stopp["eng_bis"] = _kommt_naeher(t_s, minf(t_s + float(r["vorbei_s"]), ende), n, wogegen, float(_stopp["eng"]), sk)
+					vorbei = float(_stopp["eng_bis"]) < 0.0
 			# Stoß (Chef 29.12.: die Spitze dringt sichtbar ein): beim Treffer hält die Waffe erst in der Tiefe, die die Ebene nennt,
 			# spätestens in ihrem Aufschlagbild (_stoss_t); was sie auf dem Weg dorthin streift, hält sie nicht auf
 			var stoss: bool = _stoss_tiefe > 0.0 and _stopp["anlass"] == "treffer"
