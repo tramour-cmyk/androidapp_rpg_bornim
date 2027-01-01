@@ -106,7 +106,7 @@ with tempfile.TemporaryDirectory() as t:
         pruefe(code == 1 and grund in aus and 'HALT' in aus, '%s: Ende %s, %s' % (was, code, aus))
         pruefe(stand() == vorher, was + ': hat geschrieben')
         pruefe(not os.path.exists(W.DATEN) or W.lies(W.DATEN) == vorher['WERTE'], was + ': daten/werte.json nicht zurückgestellt')
-        W.halt_merken(kw.get('waffe', 'axt'), None)
+        os.remove(W.halt_datei())
 
     # fremder Schlüssel
     try:
@@ -122,7 +122,14 @@ with tempfile.TemporaryDirectory() as t:
     pruefe('GESPERRT' in lauf(ende=1)[1], 'zweiter Halt sperrt nicht')
     code, aus = lauf()
     pruefe(code == 1 and 'GESPERRT' in aus and stand() == vorher, 'gesperrte Waffe läuft trotzdem')
-    W.halt_merken('axt', None)
+    # Freigabe: nichts wird gelöscht, gezählt wird ab der letzten Freigabe; ein guter Lauf räumt auch nichts weg
+    pruefe(lauf(arg=('--freigeben', ' '))[0] != 0 and len(W.offene_halte('axt')) == 2, 'Freigabe ohne Grund geht durch')
+    code, aus = lauf(arg=('--freigeben', 'Probe'))
+    e = W.halte()['axt']
+    pruefe(code == 0 and ['halt' in x for x in e] == [True, True, False] and e[2]['freigabe'] == 'Probe' and all(x['datum'] for x in e), 'Freigabe: Ende %s, %s' % (code, e))
+    pruefe(W.offene_halte('axt') == [] and lauf(arg=('--freigeben', 'Probe'))[0] != 0 and W.halte()['axt'] == e, 'zweite Freigabe ohne neuen Halt geht durch')
+    pruefe('GESPERRT' not in lauf(ende=1)[1] and len(W.offene_halte('axt')) == 1, 'nach der Freigabe zählen alte Halte mit')
+    halte_vorher = W.halte()
 
     # Vergleich schreibt nichts, der gute Lauf trägt nur die Waffe ein, der zweite ändert nichts
     code, aus = lauf(arg=('--pruefen',))
@@ -131,6 +138,7 @@ with tempfile.TemporaryDirectory() as t:
     nach = stand()
     a = json.loads(nach['WERTE'])['arena']
     pruefe(code == 0, 'guter Lauf: Ende %s, %s' % (code, aus))
+    pruefe(W.halte() == halte_vorher, 'guter Lauf löscht Halte')
     pruefe(a['reichweite_je_figur'][KEY] == {'große Waffe': 1.25}, 'nicht die kleinste reichweite_treffer: %s' % a['reichweite_je_figur'])
     pruefe(a['kapsel_je_art'][KEY] == {'r': 0.36, 'laenge': 0.18, 'achse': 'laengs', 'vorn': 0.38} and a['form_je_art'][KEY] == FORM and a['schwung_je_art'][KEY] == SCHWUNG, 'Werte falsch eingetragen')
     pruefe(nach['WERTE'].count('\n') == nach['WERTE'].count('\r\n') and '"r": 0.1\r\n' in nach['WERTE'], 'Zeilenenden oder fremde Zeilen geändert')

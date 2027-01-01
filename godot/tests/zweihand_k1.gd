@@ -22,13 +22,14 @@ const Ebene = preload("res://regeln/ebene.gd")
 const Mars = preload("res://regeln/mars.gd")
 const Wuerfel = preload("res://regeln/wuerfel.gd")
 const ZweiStuetzhand = preload("res://kampf/zwei_stuetzhand.gd")
+const SollKampf = preload("res://tests/katalog_kampf_2188.gd")
 
-# je Waffe die Soll-Werte: Griff der linken Hand, Spitze und unteres Ende am Netz (m), Reichweite (m), Zeiten der beiden Hiebe (s),
-# Einzelstücke mit demselben Netz
+# je Waffe die Soll-Werte: Griff der linken Hand, Spitze und unteres Ende am Netz (m), Zeiten der beiden Hiebe (s),
+# Einzelstücke mit demselben Netz; die Soll-Reichweite steht in katalog_kampf_2188.gd JE_FIGUR
 const WAFFEN := {
-	"greatsword": {"griff": Vector3(0.0, -0.14, 0.0), "spitze": Vector3(0.0, 1.24, 0.0), "unten": Vector3.ZERO, "reichweite": 1.4, "hiebe": [1.00, 1.60], "einzel": "greatsword_nameless"},
-	"greataxe": {"griff": Vector3(0.0, -0.26, 0.0), "spitze": Vector3(0.24, 0.98, 0.0), "unten": Vector3(0.0, -0.50, 0.0), "reichweite": 1.22, "hiebe": [1.03, 1.63], "einzel": ""},
-	"maul": {"griff": Vector3(0.0, -0.24, 0.0), "spitze": Vector3(0.0, 0.88, 0.0), "unten": Vector3(0.0, -0.42, 0.0), "reichweite": 1.05, "hiebe": [1.03, 1.63], "einzel": ""},
+	"greatsword": {"griff": Vector3(0.0, -0.14, 0.0), "spitze": Vector3(0.0, 1.24, 0.0), "unten": Vector3.ZERO, "hiebe": [1.00, 1.60], "einzel": "greatsword_nameless"},
+	"greataxe": {"griff": Vector3(0.0, -0.26, 0.0), "spitze": Vector3(0.24, 0.98, 0.0), "unten": Vector3(0.0, -0.50, 0.0), "hiebe": [1.03, 1.63], "einzel": ""},
+	"maul": {"griff": Vector3(0.0, -0.24, 0.0), "spitze": Vector3(0.0, 0.88, 0.0), "unten": Vector3(0.0, -0.42, 0.0), "hiebe": [1.03, 1.63], "einzel": ""},
 }
 const VOELKER := [
 	["Mensch", "m"], ["Mensch", "w"],
@@ -101,7 +102,8 @@ func _pruefe_teil_a() -> void:
 	var ang: Dictionary = form.get("angriffe", {})
 	pruefe(ang.has("Stab_vor") and ang.has("Stab_sprung"), "form.angriffe fehlt Stab_vor/Stab_sprung")
 	pruefe(ang.get("Stab_vor", {}).has("tief") and ang.get("Stab_sprung", {}).has("tief"), "Stab_vor/Stab_sprung ohne tief")
-	pruefe(is_equal_approx(Arena.reichweite_von("held:FIGHTER:" + waffe), float(soll["reichweite"])), "Arena.reichweite_von(held:FIGHTER:%s) != %.2f" % [waffe, soll["reichweite"]])
+	var weite := float(SollKampf.JE_FIGUR["held:FIGHTER:" + waffe]["große Waffe"])
+	pruefe(is_equal_approx(Arena.reichweite_von("held:FIGHTER:" + waffe), weite), "Arena.reichweite_von(held:FIGHTER:%s) != %.2f" % [waffe, weite])
 
 	var tab := Tabellen.lade()
 	var skills := {}

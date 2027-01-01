@@ -3,12 +3,14 @@
 # selbst ein, lässt die Prüfläufe laufen und macht die Bilder des Aufschlags. Niemand trägt Waffenmaße von Hand ein.
 #   python tools/sim444/waffe_messen.py <waffe>              messen, eintragen, prüfen, Bilder
 #   python tools/sim444/waffe_messen.py <waffe> --pruefen    nur messen und mit den eingetragenen Werten vergleichen, schreibt nichts
+#   python tools/sim444/waffe_messen.py <waffe> --freigeben "<Grund>"   nur Bello: Sperre aufheben, die Halte bleiben stehen
 # Reihenfolge: Form (mass_2188.gd), Reichweite (derselbe Lauf, beim Aufschlag dieser Form), Schwung (schwung_mess.gd mit der neuen Form).
 # Geschrieben wird erst, wenn alles gültig ist; bis dahin steht die neue Form nur in godot/daten/werte.json und geht bei einem Halt zurück.
-# Kann er nicht messen, hält er an, nennt Schritt und Grund (Ende 1); dann melden, nicht basteln. Zweimal Halt an derselben Waffe: gesperrt.
+# Kann er nicht messen, hält er an, nennt Schritt und Grund (Ende 1); dann melden, nicht basteln. Zweimal Halt an derselben Waffe seit der
+# letzten Freigabe: gesperrt. Halte und Freigaben werden nie gelöscht, auch nicht nach einem gelungenen Lauf.
 # Ende 0: eingetragen und alle Prüfläufe grün. 1: Halt oder Abweichung. 2: eingetragen, aber ein Prüflauf ist rot. 3: Umgebung fehlt.
 # Umgebung: GODOT (Programm), AUS (Ordner für Protokolle und Bilder; sonst ein neuer Ordner unter TEMP).
-import json, math, os, re, subprocess, sys, tempfile
+import datetime, json, math, os, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 from form_eintragen import WERTE, formen, lies, schreibe, setze
@@ -26,7 +28,7 @@ BLOECKE = ('form_je_art', 'kapsel_je_art', 'reichweite_je_figur', 'schwung_je_ar
 HALTE_BIS_SPERRE = 2
 LAUF_S = 900              # so lange darf ein Lauf höchstens dauern
 BILDER_GEGEN = ('SKELETT', 'WOLVES', 'GOBLINS')
-ZUGLEICH = 3              # Godot-Läufe nebeneinander
+ZUGLEICH = 2              # Godot-Läufe nebeneinander
 # Form und Schwung im Bild des Aufschlags: dieselben starren Teile. Die Werte sind auf 0,01 m gerundet, der Schwung steht alle 0,1 m Weg
 # (schwung_mess.gd BAHN_M) und die Zeit des Aufschlags ist auf 0,01 s gerundet
 LAENGE_GLEICH_M = 0.03
@@ -195,14 +197,20 @@ def halte():
     return json.loads(lies(p)) if os.path.exists(p) else {}
 
 
-def halt_merken(waffe, text):
+def offene_halte(waffe):
+    """Die Halte seit der letzten Freigabe."""
+    offen = []
+    for e in halte().get(waffe, []):
+        offen = [] if 'freigabe' in e else offen + [e]
+    return offen
+
+
+def vermerken(waffe, art, text):
+    """Hängt einen Halt oder eine Freigabe an („halt“, „freigabe“); gelöscht wird nie. Zahl der Halte seit der letzten Freigabe."""
     alle = halte()
-    if text is None:
-        alle.pop(waffe, None)
-    else:
-        alle.setdefault(waffe, []).append(text)
+    alle.setdefault(waffe, []).append({'datum': datetime.datetime.now().strftime('%d.%m.%Y, %H:%M'), art: text})
     schreibe(halt_datei(), json.dumps(alle, ensure_ascii=False, indent=1))
-    return len(alle.get(waffe, []))
+    return len(offene_halte(waffe))
 
 
 # ---- Läufe
@@ -281,11 +289,13 @@ def uebernehmen(neu, key, angriff, weite, belege):
 
 def prueflaeufe(waffe, aus, zweihand):
     """Schritt 8: [(Name, grün, Zeilen)]."""
-    laeufe = [('katalog_kampf_2188', {}), ('waffen_reichweite_33', {}), ('blut_treffer_34', {'BLUT34_NUR': 'WOLVES'})]
+    laeufe = [('katalog_kampf_2188', {}), ('waffen_reichweite_33', {})]
     if zweihand:
         laeufe += [('zweihand_k1', {}), ('zweihand_treffer', {'WAFFE': waffe})]
     with ThreadPoolExecutor(ZUGLEICH) as pool:
         fertig = list(pool.map(lambda l: godot(l[0], aus, **l[1]), laeufe))
+    laeufe.append(('blut_treffer_34', {'BLUT34_NUR': 'WOLVES'}))     # rechnet am längsten: allein, Zeitgrenze LAUF_S
+    fertig.append(godot(laeufe[-1][0], aus, **laeufe[-1][1]))
     erg = [(n, e == 0, [z for z in zs if z.startswith(('FEHLER', 'ZEIT')) or 'SCRIPT ERROR' in z]) for (n, _), (e, zs) in zip(laeufe, fertig)]
     r = subprocess.run([sys.executable, REGELWERTE, '--pruefen'], cwd=REPO, capture_output=True, text=True, encoding='utf-8')
     return erg + [('regelwerte.py --pruefen', r.returncode == 0, [r.stdout.strip()] if r.returncode else [])]
@@ -314,19 +324,25 @@ def zeige(alt, neu, key):
 
 
 def main():
+    if len(sys.argv) == 4 and sys.argv[2] == '--freigeben' and sys.argv[3].strip() and not sys.argv[1].startswith('-'):
+        if not offene_halte(sys.argv[1]):
+            sys.exit('Nichts freizugeben: %s hat keinen offenen Halt' % sys.argv[1])
+        vermerken(sys.argv[1], 'freigabe', sys.argv[3].strip())
+        print('FREIGEGEBEN %s, vermerkt in %s' % (sys.argv[1], halt_datei()))
+        return
     args = [a for a in sys.argv[1:] if a != '--pruefen']
     nur_pruefen = '--pruefen' in sys.argv
     if len(args) != 1 or args[0].startswith('-'):
-        sys.exit('Aufruf: waffe_messen.py <waffe> [--pruefen]')
+        sys.exit('Aufruf: waffe_messen.py <waffe> [--pruefen | --freigeben "<Grund>"]')
     waffe = args[0]
     if not GODOT:
         umgebung_fehlt('Godot nicht gefunden (GODOT setzen)')
     for p in ('daten/held.bin', 'daten/kampf-bewegungen.bin', 'daten/stab-bewegungen.bin', 'daten/gegenstaende.json'):
         if not os.path.exists(os.path.join(REPO, 'godot', p)):
             umgebung_fehlt('godot/%s fehlt (Kaufmodelle)' % p)
-    alte = halte().get(waffe, [])
+    alte = offene_halte(waffe)
     if len(alte) >= HALTE_BIS_SPERRE and not nur_pruefen:
-        print('GESPERRT: %s hielt schon %d-mal an. Bello klärt die Ursache und löscht den Eintrag in %s\n  %s' % (waffe, len(alte), halt_datei(), '\n  '.join(alte)))
+        print('GESPERRT: %s hielt schon %d-mal an. Bello klärt die Ursache und gibt mit --freigeben "<Grund>" frei (%s)\n  %s' % (waffe, len(alte), halt_datei(), '\n  '.join('%s: %s' % (e['datum'], e['halt']) for e in alte)))
         sys.exit(1)
     aus = os.environ.get('AUS') or tempfile.mkdtemp(prefix='waffe_%s_' % waffe)
     os.makedirs(aus, exist_ok=True)
@@ -342,10 +358,9 @@ def main():
         uebernehmen(neu, key, angriff, weite, belege)
     except Halt as h:
         print(h)
-        if not nur_pruefen and halt_merken(waffe, str(h)) >= HALTE_BIS_SPERRE:
+        if not nur_pruefen and vermerken(waffe, 'halt', str(h)) >= HALTE_BIS_SPERRE:
             print('GESPERRT: zweiter Halt an %s' % waffe)
         sys.exit(1)
-    halt_merken(waffe, None)
     print('EINGETRAGEN %s: %s' % (key, '%d Werte geändert' % anders if anders else 'dieselben Werte wie vorher'))
     rot = 0
     for name, gut, zeilen in prueflaeufe(waffe, aus, any(g['id'] == waffe and isinstance(g.get('grip_l_lokal'), list) for g in json.loads(lies(KATALOG))['gegenstaende'])):

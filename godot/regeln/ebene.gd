@@ -1734,7 +1734,11 @@ static func _griff_bahn(sw: Dictionary, t_von: float, t_bis: float, ab_k: float,
 		if t - letzt < _griff_schritt_s and absf(t - t_bis) > _griff_schritt_s:
 			continue
 		letzt = t
+		# Hat die Waffe eine Linie ohne Dicke, ist nur sie der Griff; die dicken Teile daneben sind das Blatt (Großaxt, K1-038)
+		var linie: bool = (bild[1] as Array).any(func(k: Array) -> bool: return float(k[2]) <= GLEICH)
 		for c: Array in (bild[1] as Array):
+			if linie and float(c[2]) > GLEICH:
+				continue
 			var p0: Vector3 = c[0]
 			var p1: Vector3 = c[1]
 			if p0.distance_to(p1) > GLEICH:
