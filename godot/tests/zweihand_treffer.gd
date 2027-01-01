@@ -154,7 +154,8 @@ func _kampf(waffe: String, gegner: String, volk: String, geschlecht: String, saa
 				hurt = ziel.hurt_at
 				continue
 			var kap := naechste(held, ziel)
-			ring.append([n] + (haut_luecke(held, ziel) if float(kap[0]) < NETZ_AB_M else kap) + [kap[0]])
+			var haut := haut_luecke(held, ziel) if float(kap[0]) < NETZ_AB_M else kap
+			ring.append([n, haut[0], haut[1], kap[0], haut[2] if haut.size() > 2 else []])
 			if ziel.hurt_at >= 0.0 and ziel.hurt_at != hurt:
 				hurt = ziel.hurt_at
 				auf.append([n, String(held.schlag_name), held.anim.current_animation_position, Vector2(held.position.x - ziel.position.x, held.position.z - ziel.position.z).length(), ebene_stelle(held, ziel)])
@@ -175,6 +176,14 @@ func _kampf(waffe: String, gegner: String, volk: String, geschlecht: String, saa
 					kapsel = x[3]
 					wo = x[2]
 			var neben: float = Vector2(wo.x - a[4].x, wo.z - a[4].z).length() if wo != Vector3.INF else INF     # in der Ebene (Draufsicht)
+			# liegt die Klinge an, berührt sie den Körper meist an mehreren Stellen; es zählt die, die dem Treffpunkt der Ebene am nächsten ist
+			for x: Array in ring:
+				if absi(int(x[0]) - int(a[0])) <= FENSTER and float(x[1]) <= klein:
+					for q: Vector3 in x[4]:
+						var dq := Vector2(q.x - a[4].x, q.z - a[4].z).length()
+						if dq < neben:
+							neben = dq
+							wo = q
 			treffer += 1
 			var k := "%s gegen %s" % [waffe, gegner]
 			var b: Array = bilanz.get(k, [0, 0, -INF, INF, 0.0, []])
@@ -301,6 +310,7 @@ static func haut_luecke(a: Variant, b: Variant, stiel := false) -> Array:
 	var tri: PackedInt32Array = netz["tri"]
 	var best := INF
 	var stelle := Vector3.INF
+	var kontakte: Array[Vector3] = []     # alle Stellen, an denen die Waffe durch die Haut geht
 	var ab := Figur._klinge_ab(a._waffe_id())
 	for at: Variant in a.find_children("*", "BoneAttachment3D", true, false):
 		if a.klinge_halt(at).is_empty():
@@ -327,12 +337,16 @@ static func haut_luecke(a: Variant, b: Variant, stiel := false) -> Array:
 					var q := Geometry3D.get_closest_point_to_segment(mitte, welt[i], welt[i + 1])
 					if q.distance_to(mitte) - weit >= best:
 						continue
-					if Geometry3D.segment_intersects_triangle(welt[i], welt[i + 1], p0, p1, p2) != null:
-						return [0.0, q]
+					var schnitt: Variant = Geometry3D.segment_intersects_triangle(welt[i], welt[i + 1], p0, p1, p2)
+					if schnitt != null:
+						best = 0.0
+						stelle = schnitt
+						kontakte.append(schnitt)
+						continue
 					for e: Array in [[p0, p1], [p1, p2], [p2, p0]]:
 						var pq := Geometry3D.get_closest_points_between_segments(welt[i], welt[i + 1], e[0], e[1])
 						var d := pq[0].distance_to(pq[1])
 						if d < best:
 							best = d
 							stelle = pq[0]
-	return [best, stelle]
+	return [best, stelle, kontakte]
