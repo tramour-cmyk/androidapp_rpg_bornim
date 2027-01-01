@@ -658,7 +658,7 @@ func kampf(e: Dictionary, mars, treffer_ms := -1) -> void:
 		if String(e.spell) in ["Z_BANN", "Z_HAUT"]:
 			_bald(0, func(): zustand_klang("WARD", "on"))
 		elif String(e.spell) in ["HEAL", "BLESS"] or (by != null and tg != null and by.side != tg.side):
-			_bald(0, func(): effekt(_fx_klang(String(e.spell), krit)))
+			_bald(pfeil_ab, func(): effekt(_fx_klang(String(e.spell), krit)))     # K1-137: mit dem Abflug wie der Pfeil
 		return
 	if by == null and tg != null and int(e.get("damage", 0)) > 0:
 		var sid_t: String = String(e.get("status_id", ""))

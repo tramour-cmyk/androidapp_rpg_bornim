@@ -17,11 +17,21 @@ const VfxZauberSkript = preload("res://kampf/vfx_zauber.gd")
 
 const FPS := 30.0
 const ANSATZ_MAX_M := 0.03
+const KLANG_BILDER := 2        # K1-137: so viele Bilder darf der Klang höchstens neben dem Abflug beginnen
 const START_MAX_M := 0.05      # K1-137: Startort zur Spitze oder Hand (wie arkan_993)
 const HAND_VOR_MIN := 0.25     # K1-137: so viele Körperhöhen ist die wirkende Hand beim Loslassen vor der Mitte; beim Ausholen höchstens 0,1
 const HOLD_DRIFT_MAX_M := 0.02
 
 var fehler := 0
+
+
+## hört statt des Autoloads Klang mit, rechnet aber wie das Spiel (wie tests/netz_klang.gd)
+class Zeuge extends "res://klang/klang.gd":
+	var gehoert: Array = []     # [Klang, Bild]
+	func effekt(id: String, _pegel := 0.8, _tempo := 1.0, _nr := -1) -> void:
+		gehoert.append([id, Engine.get_process_frames()])
+
+var zeuge: Zeuge
 
 
 func _initialize() -> void:
@@ -399,6 +409,13 @@ func _lauf() -> void:
 			])
 
 	p.queue_free()
+	var autoload: Node = root.get_node_or_null("Klang")
+	if autoload != null:
+		root.remove_child(autoload)
+		autoload.queue_free()
+	zeuge = Zeuge.new()
+	zeuge.name = "Klang"
+	root.add_child(zeuge)
 	for volk: String in ["Mensch", "Zwerg", "Hügelvolk"]:
 		for waffe: String in ["quarterstaff", "staff", "wand", "dagger"]:
 			await _pruefe_startort(volk, waffe)
@@ -440,6 +457,7 @@ func _pruefe_startort(volk: String, waffe: String) -> void:
 		kf.beats.clear()
 		kf.mars._say(art, "hero", on.fighter.id, 0, null)
 		kf.mars.casting = null
+		zeuge.gehoert.clear()
 		kf._play_say(kf.beats.pop_back().say)
 		var von := Vector3.INF
 		var vor: Array = []     # Hand und Spitze im Bild davor und danach: losgelassen wird dazwischen
@@ -463,6 +481,7 @@ func _pruefe_startort(volk: String, waffe: String) -> void:
 		if von == Vector3.INF:
 			_gut(false, "Startort %s %s %s: nichts losgeflogen" % [volk, waffe, art])
 			continue
+		var ab_bild: int = Engine.get_process_frames()
 		var ziel: Vector3 = ((on.position - f.position) * Vector3(1, 0, 1)).normalized()
 		var gross: float = f.hand_welt("Head").y - f.position.y     # am Knochen: Figur.head() ist für alle Völker gleich hoch
 		var hand_vor: float = (jetzt[0] - f.position).dot(ziel) / gross
@@ -473,6 +492,11 @@ func _pruefe_startort(volk: String, waffe: String) -> void:
 		_gut((art == "SACRED_FLAME" or weit <= START_MAX_M) and hand_vor >= HAND_VOR_MIN and (waffe == "dagger" or spitze_vor > 0.0),
 			"Startort %s %s %s: nach %d ms, %.3f m neben %s, Hand %.2f Körperhöhen vor, Spitze %.2f m vor der Hand" % [
 			volk, waffe, art, ms, weit, "Stabspitze" if an_spitze else "Hand", hand_vor, spitze_vor])
+		for i: int in KLANG_BILDER + 1:
+			await process_frame
+		var klang: String = zeuge._fx_klang(art)
+		var wann: Array = zeuge.gehoert.filter(func(x: Array) -> bool: return x[0] == klang).map(func(x: Array) -> int: return int(x[1]) - ab_bild)
+		_gut(wann.size() == 1 and absi(wann[0]) <= KLANG_BILDER, "Klang %s %s %s: %s einmal beim Abflug, Bilder daneben %s" % [volk, waffe, art, klang, wann])
 	a.queue_free()
 	for i: int in 5:
 		await process_frame
