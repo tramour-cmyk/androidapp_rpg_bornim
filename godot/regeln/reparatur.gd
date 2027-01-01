@@ -49,14 +49,19 @@ static func alles(hw: BrsHeld, z: Zustand, wer := "borin") -> bool:
 	var a := angebot(hw, z, wer)
 	if (a["stuecke"] as Array).is_empty() or z.gold < int(a["preis"]): return false
 	z.gold -= int(a["preis"])
-	for g: Dictionary in a["stuecke"]: g.erase("haltbar")
+	for g: Dictionary in a["stuecke"]: _wie_neu(z, g)
 	return true
+
+## auf 100, und der Held darf selbst wieder daran (K1-141, flicken.gd)
+static func _wie_neu(z: Zustand, g: Dictionary) -> void:
+	g.erase("haltbar")
+	Flicken.entsperre(z, g)
 
 ## ein Stueck (Chef 07.12. ueber Sokrates 11:28: Einzelreparatur): zahlt und setzt es auf 100; false, wenn das Gold nicht reicht
 static func einzeln(z: Zustand, g: Dictionary, wer := "borin") -> bool:
 	if not braucht(g) or magisch(g) or z.gold < preis(g, wer, z): return false
 	z.gold -= preis(g, wer, z)
-	g.erase("haltbar")
+	_wie_neu(z, g)
 	return true
 
 ## Reparaturset: welche Stuecke es heben kann (unter set_bis)

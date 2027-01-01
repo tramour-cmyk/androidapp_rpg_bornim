@@ -1,5 +1,6 @@
 extends SceneTree
-# K1-075 (Chef 31.12.2026): A nur der Schmiedelehrling flickt Metall selbst am Amboss vor Borins ausgebrannter Schmiede (STORY-K1-FERTIGKEITEN.md „Schmiedelehrling“),
+# K1-075 (Chef 31.12.2026): A der Schmiedelehrling flickt Metall selbst am Amboss vor Borins ausgebrannter Schmiede (STORY-K1-FERTIGKEITEN.md „Schmiedelehrling“);
+# seit K1-141 (Chef 01.01., „Jeder kann alles machen“) auch jeder andere, sobald Borin davon erzählt hat (tests/amboss_alle_k1_141.gd),
 # B der Wanderer beginnt mit der Waffe, die er gelernt hat, C wer Schutzmagie frei waehlt, kann den Bannschild sofort.
 # Zuletzt der ganze Weg im Spiel (Dorf, Amboss antippen, Liste, Ringe).
 # Aufruf im Ordner godot: --headless --path . -s res://tests/erschaffung_k1_075.gd -> „ERSCHAFFUNGK1075 n Fehler“
@@ -115,24 +116,25 @@ func amboss_regeln() -> void:
 	for hk: String in BrsHeld.herkuenfte():
 		var wer := BrsHeld.fuer_spiel("Ida", "Mensch", hk)
 		wer.geuebt = {"Schmieden": 30}
-		pruefe("%s: flicken nur als Schmiedelehrling, auch wenn er Schmieden geuebt hat" % hk, Flicken.kann(wer, z), hk == "Schmiedelehrling")
+		pruefe("%s: vor Borins Satz flickt nur der Schmiedelehrling, auch wenn er Schmieden geuebt hat" % hk, Flicken.kann(wer, z), hk == "Schmiedelehrling")
 	pruefe("Schlaege nach Zustand", [70.0, 40.0, 0.0].map(func(p: float) -> int: return Flicken.schlaege(ding("dagger", p))), [3, 3, 3])
 	pruefe("Schwert zu schwer, als Geselle nicht mehr", [Flicken.zu_schwer(hw, ding("longsword")), Flicken.zu_schwer(schmied(25)[1], ding("longsword"))], [true, false])
 	pruefe("Dolch leicht erst als Geselle", [Flicken.leicht(hw, dolch), Flicken.leicht(schmied(25)[1], dolch)], [false, true])
 	# K1-140: kurze Ringe, am Anfang knackig, mit Schmieden langsamer und breiter
 	pruefe("Ring und Fenster wachsen mit Schmieden", [0, 10, 24].map(func(k: int) -> Array: return [Flicken.ring(schmied(k)[1]), Flicken.fenster(schmied(k)[1])]), [[700.0, 95.0], [900.0, 140.0], [1180.0, 203.0]])
 	pruefe("Schmieden hat die kuerzesten Ringe", [0, 10, 24].all(func(k: int) -> bool: return Flicken.ring(schmied(k)[1]) < Laden.sud_ring(mit("Alchemie", k))[0] and Laden.sud_ring(mit("Alchemie", k))[0] < Rast.braten_ring(mit("Kochen", k))), true)
-	# daneben: wie es war, keine Uebung; gelungen: makellos, eine Uebung, kein Gold
+	# daneben (K1-141): eine Stufe schlechter, keine Uebung; gelungen: makellos, eine Uebung, kein Gold
 	z.gold = 30
-	pruefe("daneben Text", Flicken.fertig(z, hw, dolch, false), "Der Hammer prallt ab. Das Stück bleibt, wie es war.")
-	pruefe("daneben Stand", [Abnutzung.punkte(dolch), uebung(z), z.gold], [40.0, 0.0, 30])
+	pruefe("daneben Text", Flicken.fertig(z, hw, dolch, false), "Der Hammer rutscht ab. Jetzt ist es schlimmer als vorher. Das kann nur noch Borin richten.")
+	pruefe("daneben Stand", [Abnutzung.punkte(dolch), uebung(z), z.gold], [0.0, 0.0, 30])
 	pruefe("gelungen Text", Flicken.fertig(z, hw, dolch, true).split("\n")[0], "Du schreckst das Eisen ab. Es zischt, und es hält.")
 	pruefe("gelungen Stand", [Abnutzung.punkte(dolch), uebung(z), z.gold], [100.0, 1.0, 30])
 	n = schmied(25)
 	z = n[0]
 	dolch["haltbar"] = 0.0
 	pruefe("leicht: Text, makellos, uebt nichts", [Flicken.fertig(z, n[1], dolch, true), Abnutzung.punkte(dolch), uebung(z)], ["Ein paar Schläge, und es sitzt.", 100.0, 0.0])
-	pruefe("am Amboss draussen spricht Borin nicht", (Flicken.GUT + Flicken.DANEBEN + Flicken.LEICHT).any(func(t: Array) -> bool: return t[0].contains("Borin") or t[1].contains("Borin")), false)
+	# K1-141: die Saetze schicken den Helden zu Borin, er selbst sagt dort nichts (keine Rede, kein Hrmpf)
+	pruefe("am Amboss draussen spricht Borin nicht", (Flicken.GUT + Flicken.DANEBEN + Flicken.LEICHT + Flicken.ANSEHEN).any(func(t: Array) -> bool: return ["„", "“", "Hrm", "sagt Borin", "says Borin", "brummt", "grunts"].any(func(w: String) -> bool: return t[0].contains(w) or t[1].contains(w))), false)
 	var spaeter := ErschaffungBrs.tx(ErschaffungBrs.SPAETER)
 	pruefe("Erklärung Schmieden: nur beim Lehrling ohne „noch nicht“", [ErschaffungBrs.erklaerung("fert", "Schmieden", "Schmiedelehrling"), ErschaffungBrs.erklaerung("fert", "Schmieden", BrsHeld.WANDERER).ends_with(spaeter), ErschaffungBrs.erklaerung("fert", "Runenkunde", "Schmiedelehrling").ends_with(spaeter)], ["Waffen und Rüstung aus Metall flicken.", true, true])
 	pruefe("Schmieden bleibt in der freien Wahl gesperrt", BrsHeld.neu("Mensch", BrsHeld.WANDERER).kann_waehlen("Schmieden"), false)
@@ -145,9 +147,12 @@ func amboss_gespraech() -> void:
 	var z: Zustand = n[0]
 	z.beutel.append(ding("dagger", 40.0))
 	pruefe("Borin flickt nur gegen Gold", knoepfe(Geschichte.gespraech("borin", z)), ["Kannst du mein Zeug flicken?"])
-	# der Satz zum Amboss: nur der Lehrling, nur mit Metall zu flicken, nur einmal, nur Borin
+	# der Satz zum Amboss: nur mit Metall zu flicken, nur einmal, nur Borin; seit K1-141 auch fuer alle ohne Lehre, mit eigenem Wortlaut
 	var sagt := func(wer: String, hw: BrsHeld, s: Zustand) -> Array: return [Geschichte.mit_amboss(wer, Geschichte.gespraech(wer, s), hw, s)].map(func(b: Array) -> Array: return [str(b).contains("draußen vor der Schmiede"), knoepfe(b).size()])[0]
-	pruefe("Wanderer: kein Satz zum Amboss", sagt.call("borin", BrsHeld.fuer_spiel("Ida", "Mensch", BrsHeld.WANDERER), z), [false, 1])
+	var fremd := Zustand.new()
+	fremd.beutel.append(ding("dagger", 40.0))
+	var ohne_lehre := str(Geschichte.mit_amboss("borin", Geschichte.gespraech("borin", fremd), BrsHeld.fuer_spiel("Ida", "Mensch", BrsHeld.WANDERER), fremd))
+	pruefe("Wanderer: sein eigener Satz zum Amboss", [ohne_lehre.contains("Du willst selbst ran?"), ohne_lehre.contains("Du hast das Handwerk gelernt?")], [true, false])
 	pruefe("Lehrling ohne Metall: kein Satz", sagt.call("borin", schmied(10)[1], schmied(10)[0]), [false, 1])
 	pruefe("Rowena sagt nichts dazu", sagt.call("rowena", n[1], z)[0], false)
 	pruefe("Lehrling: Borin zeigt ihm den Amboss, sein Knopf bleibt", sagt.call("borin", n[1], z), [true, 1])
@@ -200,15 +205,19 @@ func im_spiel() -> void:
 	spiel.betrete("village", start, "UP")
 	for i in 5: await process_frame
 	spiel.ui.schliesse_text()
-	# jede andere Herkunft, auch mit geuebtem Schmieden
+	# jede andere Herkunft, auch mit geuebtem Schmieden: vor Borins Satz nur ansehen (K1-141)
 	z.beutel = [dolch, schwert] as Array[Dictionary]
 	var wanderer_ := BrsHeld.fuer_spiel("Ida", "Mensch", BrsHeld.WANDERER)
 	wanderer_.geuebt = {"Schmieden": 30}
 	spiel.werte = wanderer_
 	await tippe_amboss(spiel, f)
-	for i in 90: await process_frame
+	for i in 300:
+		if spiel.ui.textfeld.visible: break
+		await process_frame
 	pruefe("Wanderer: kein Knopf am Amboss", spiel.angebot(davor), ["", ""])
-	pruefe("Wanderer tippt auf den Amboss: nichts geschieht", [spiel.held.kachel, spiel.reparatur_schirm, spiel.bratring, spiel.ui.textfeld.visible], [start, null, null, false])
+	pruefe("Wanderer tippt auf den Amboss: er sieht ihn nur an", [spiel.held.kachel, spiel.reparatur_schirm, spiel.bratring, spiel.ui.textfeld.visible], [davor, null, null, true])
+	spiel.ui.schliesse_text()
+	spiel.held.setze(start, "UP")
 	spiel.werte = n[1]
 	# K1-133 (Chef 01.01., 337.2: „Keine Aktionstaste zum Schmieden / Flicken“): steht er davor, bietet der Aktionsknopf das Flicken an
 	pruefe("Lehrling mit Metall zu flicken: Knopf am Amboss", spiel.angebot(davor), ["MEND", ""])
@@ -267,9 +276,13 @@ func im_spiel() -> void:
 				spiel.bratring.tippe()
 			await process_frame
 		pruefe("%s: Schlaege" % runde, schlaege, 3 if runde == "gut" else 1)
-		pruefe("%s: Zustand, Gold" % runde, [Abnutzung.punkte(dolch), z.gold], [100.0 if runde == "gut" else 40.0, 7])
+		pruefe("%s: Zustand, Gold" % runde, [Abnutzung.punkte(dolch), z.gold], [100.0 if runde == "gut" else 0.0, 7])   # K1-141: misslungen eine Stufe schlechter
 		pruefe("%s: Oberflaeche wieder da, Text steht" % runde, [spiel.ui.visible, spiel.ui.textfeld.visible], [true, true])
 		spiel.ui.schliesse_text()
+		if runde == "daneben":   # K1-141: gesperrt, bis Borin es richtet; hier fuer die naechste Runde wie frisch verbeult
+			pruefe("daneben: der Dolch ist gesperrt", Flicken.gesperrt(z, dolch), true)
+			Flicken.entsperre(z, dolch)
+			dolch["haltbar"] = 40.0
 	Wetter.art = Wetter.Art.AUS
 	Wetter.stand = 0.0
 	# danach geht er frei weiter
