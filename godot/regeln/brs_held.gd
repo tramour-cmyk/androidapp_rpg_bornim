@@ -382,6 +382,10 @@ func schild():
 	var s = ding("OFF_HAND")
 	return s if s != null and String(grundform(s["base"])["art"]) == "SHIELD" else null
 
+func fokus():
+	var f = ding("OFF_HAND")
+	return f if f != null and String(grundform(f["base"])["art"]) == "FOCUS" else null
+
 ## Schutzwert: Abzug von jedem Treffer, Ruestung x (1 + Ruestungsfertigkeit/100) und Schild x (1 + Schild/100), gerundet (N 7,
 ## brs_kampf.gd held_abzug)
 func schutzwert() -> int:

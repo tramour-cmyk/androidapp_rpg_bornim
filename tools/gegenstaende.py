@@ -139,6 +139,8 @@ BAU_AUSNAHMEN = {
     "light_crossbow": "Armbrust: Schuss und Haltung im Kampf fehlen (kampf/figur.gd, Gemini)",
     "crossbow_nightwatch": "Einzelstück mit Grundform Armbrust (light_crossbow)",
     "greataxe_grak": "Einzelstück mit Grundform Großaxt (greataxe): Netz greataxe-grak kennt waffen.py, der Bau legt es nicht in den Kampf (Fund 27.12., gemeldet)",
+    "tome": "Fokus: Modell-Einbau nach K1-042 (K1-043, Gemini)",
+    "holy_symbol": "Fokus: Modell-Einbau nach K1-042 (K1-044, Gemini)",
 }
 
 
@@ -179,7 +181,7 @@ def bau(gg):
     genannt, blender = set(), set()
     for g in gg:
         form = nach_id.get(g.get("grundform"), g)
-        if form.get("art") not in ("waffe", "schild"):
+        if form.get("art") not in ("waffe", "schild", "fokus"):
             continue
         k, netz = g.get("id"), g.get("netz")
         hier = []

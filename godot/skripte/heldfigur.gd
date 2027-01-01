@@ -1151,6 +1151,7 @@ static func faust(sk: Skeleton3D, s: String) -> Dictionary:
 # ---------------------------------------------------------------- Ausruestung unterwegs: Schild und Waffe auf dem Ruecken
 static func bewaffne(m: Node3D, sk: Skeleton3D, aus: Dictionary) -> void:
 	for alt in sk.find_children("Ruecken*", "", false, false): alt.free()
+	for alt in sk.find_children("Fokus*", "", false, false): alt.free()
 	Umhang.schild_weg(sk)
 	var bi := sk.find_bone("spine_03")
 	if bi < 0: return
@@ -1247,11 +1248,14 @@ static func bewaffne(m: Node3D, sk: Skeleton3D, aus: Dictionary) -> void:
 	var ap := Gebiet.finde(m, "AnimationPlayer") as AnimationPlayer
 	# die Fackel belegt die linke Hand wie ein Schild: den Speer führt dann die rechte allein (Bello 29.12., 12:17)
 	var fackel := neben is Dictionary and String(Beute.grundform(String(neben.get("base", ""))).get("art", "")) == "LIGHT"
-	var gang := Tragen.gang_von(waffe, schild != "" or fackel)
+	var fokus := _modell(neben) if neben is Dictionary and String(Beute.grundform(String(neben.get("base", ""))).get("art", "")) == "FOCUS" else ""
+	var gang := Tragen.gang_von(waffe, schild != "" or fackel or fokus != "")
 	# 417a (Chef 02.11., 21:24 „was gut funktioniert … das Schild darf halt weder da schweben, noch darf, wenn es am Arm ist, der Arm
 	# durchschauen“; Votum 1a): Kaempfer wie Kleriker, Schild flach auf dem Ruecken (oben), Schwert in der Hand mit dem Einhandgang;
 	# der Schildgang des Pakets hielt den Schild vor dem Bauch und die Klinge quer vor dem Hals (Pruefer Vergleichsfilm 19:1x, E3, E8)
 	if gang == "schild": gang = "einhand"
+	if fokus != "" and gang != "bogen" and gang != "axt" and art != "bogen":
+		_fokus_anlegen(m, sk, fokus)
 	if gang != "" and ap and ap.has_animation("Gehen_" + gang):   # 417 Runde 4: Paketbewegung fuehrt den Arm, Waffe in der Hand
 		var paare := [[waffe, gang, "r"]] + ([[schild, "schildarm", "l"]] if gang == "schild" else [])
 		if gang == "bogen": paare[0][2] = "l"
@@ -1288,6 +1292,23 @@ static func bewaffne(m: Node3D, sk: Skeleton3D, aus: Dictionary) -> void:
 		var quer := Vector3.FORWARD
 		var t := Transform3D(Basis(achse.cross(quer).normalized(), achse, quer), griff)
 		_haenge(m, sk, bi, brust, waffe, t, "RueckenWaffe")
+
+## K1-042: Fokus (art == FOCUS) in der geschlossenen linken Faust im Menue und in der Welt
+static func _fokus_anlegen(m: Node3D, sk: Skeleton3D, fokus: String) -> void:
+	var bi := sk.find_bone("hand_l")
+	if bi < 0 or Tragen.faust_daten("einhand").is_empty(): return
+	var d := Halt.anlegen(sk, "faust_l", fokus, "FokusHand")     # 653: die eine Stelle für Gegenstände in der Hand
+	if d == null: return
+	Gebiet.male(d, null, 2, [])
+	var ff := preload("res://kampf/feste_faust.gd").new()
+	ff.name = "FokusFesteFaust"
+	ff.waffe = d
+	ff.knochen = bi
+	ff.welche = "einhand"
+	ff.seite = "l"
+	ff.modell = m
+	ff.alt = d.transform
+	sk.add_child(ff)
 
 # K1-119: Rueckenkoecher des Helden (eigenes Modell koecher_voll.bin / koecher_leer.bin, getrennt von Garricks RueckenKoecher)
 const KOECHER_DATEN := "res://daten/koecher.json"
