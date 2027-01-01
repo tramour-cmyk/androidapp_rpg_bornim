@@ -1297,15 +1297,9 @@ static func bewaffne(m: Node3D, sk: Skeleton3D, aus: Dictionary) -> void:
 static func _fokus_anlegen(m: Node3D, sk: Skeleton3D, fokus: String) -> void:
 	var bi := sk.find_bone("hand_l")
 	if bi < 0 or Tragen.faust_daten("einhand").is_empty(): return
-	var d := Gebiet.lade_glb("res://daten/waffen/%s.bin" % fokus)
+	var d := Halt.anlegen(sk, "faust_l", fokus, "FokusHand")     # 653: die eine Stelle für Gegenstände in der Hand
 	if d == null: return
 	Gebiet.male(d, null, 2, [])
-	var ba := BoneAttachment3D.new()
-	ba.name = "FokusHand"
-	ba.bone_name = sk.get_bone_name(bi)
-	ba.set_meta("was", fokus)
-	sk.add_child(ba)
-	ba.add_child(d)
 	var ff := preload("res://kampf/feste_faust.gd").new()
 	ff.name = "FokusFesteFaust"
 	ff.waffe = d
