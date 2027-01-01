@@ -90,6 +90,11 @@ func schmied(wert: int) -> Array:
 
 func uebung(z: Zustand) -> float: return float((z.fert.get("uebung", {}) as Dictionary).get("Schmieden", 0.0))
 
+func mit(fert: String, k: int) -> BrsHeld:
+	var hw := BrsHeld.fuer_spiel("Ida", "Mensch", BrsHeld.WANDERER)
+	hw.geuebt = {fert: k}
+	return hw
+
 func amboss_regeln() -> void:
 	# Metall und Rang je Stueck
 	for x: Array in [["dagger", true, 0], ["mace", true, 0], ["throwing_knife", true, 0], ["longsword", true, 1], ["greatsword", true, 1], ["spear", true, 1],
@@ -111,10 +116,12 @@ func amboss_regeln() -> void:
 		var wer := BrsHeld.fuer_spiel("Ida", "Mensch", hk)
 		wer.geuebt = {"Schmieden": 30}
 		pruefe("%s: flicken nur als Schmiedelehrling, auch wenn er Schmieden geuebt hat" % hk, Flicken.kann(wer, z), hk == "Schmiedelehrling")
-	pruefe("Schlaege nach Zustand", [70.0, 40.0, 0.0].map(func(p: float) -> int: return Flicken.schlaege(ding("dagger", p))), [1, 2, 3])
+	pruefe("Schlaege nach Zustand", [70.0, 40.0, 0.0].map(func(p: float) -> int: return Flicken.schlaege(ding("dagger", p))), [3, 3, 3])
 	pruefe("Schwert zu schwer, als Geselle nicht mehr", [Flicken.zu_schwer(hw, ding("longsword")), Flicken.zu_schwer(schmied(25)[1], ding("longsword"))], [true, false])
 	pruefe("Dolch leicht erst als Geselle", [Flicken.leicht(hw, dolch), Flicken.leicht(schmied(25)[1], dolch)], [false, true])
-	pruefe("Ring und Fenster wie beim Braten, wachsen mit Schmieden", [Flicken.ring(hw), Flicken.fenster(hw)], [1420.0, 360.0])
+	# K1-140: kurze Ringe, am Anfang knackig, mit Schmieden langsamer und breiter
+	pruefe("Ring und Fenster wachsen mit Schmieden", [0, 10, 24].map(func(k: int) -> Array: return [Flicken.ring(schmied(k)[1]), Flicken.fenster(schmied(k)[1])]), [[700.0, 95.0], [900.0, 140.0], [1180.0, 203.0]])
+	pruefe("Schmieden hat die kuerzesten Ringe", [0, 10, 24].all(func(k: int) -> bool: return Flicken.ring(schmied(k)[1]) < Laden.sud_ring(mit("Alchemie", k))[0] and Laden.sud_ring(mit("Alchemie", k))[0] < Rast.braten_ring(mit("Kochen", k))), true)
 	# daneben: wie es war, keine Uebung; gelungen: makellos, eine Uebung, kein Gold
 	z.gold = 30
 	pruefe("daneben Text", Flicken.fertig(z, hw, dolch, false), "Der Hammer prallt ab. Das Stück bleibt, wie es war.")
@@ -174,7 +181,7 @@ func im_spiel() -> void:
 	for x in range(24, 32): pruefe("Weg zur Tuer frei %d/14" % x, spiel.karte.begehbar(Vector2i(x, 14)), true)
 	pruefe("Klopfen an der Schmiede", spiel.angebot(Vector2i(30, 14))[0], "ENTER")
 	pruefe("um den Amboss herum", spiel.karte.weg_eck(Vector2i(31, 14), Vector2i(33, 14)).size() > 2, true)
-	pruefe("kein Knopf am Amboss", spiel.angebot(davor), ["", ""])
+	pruefe("nichts zu flicken: kein Knopf am Amboss", spiel.angebot(davor), ["", ""])
 	spiel.betrete("village", f, "UP")
 	pruefe("alter Spielstand auf der Kachel des Ambosses: davor", spiel.held.kachel, davor)
 	spiel.betrete("village", start, "UP")
@@ -200,8 +207,17 @@ func im_spiel() -> void:
 	spiel.werte = wanderer_
 	await tippe_amboss(spiel, f)
 	for i in 90: await process_frame
+	pruefe("Wanderer: kein Knopf am Amboss", spiel.angebot(davor), ["", ""])
 	pruefe("Wanderer tippt auf den Amboss: nichts geschieht", [spiel.held.kachel, spiel.reparatur_schirm, spiel.bratring, spiel.ui.textfeld.visible], [start, null, null, false])
 	spiel.werte = n[1]
+	# K1-133 (Chef 01.01., 337.2: „Keine Aktionstaste zum Schmieden / Flicken“): steht er davor, bietet der Aktionsknopf das Flicken an
+	pruefe("Lehrling mit Metall zu flicken: Knopf am Amboss", spiel.angebot(davor), ["MEND", ""])
+	spiel.held.setze(davor, "UP")
+	spiel._aktion()
+	pruefe("der Knopf öffnet die Liste", spiel.reparatur_schirm != null and spiel.reparatur_schirm.selbst, true)
+	spiel.reparatur_schirm.zu.emit(false)
+	await process_frame
+	spiel.held.setze(start, "UP")
 	# steht einer auf dem Platz davor, stellt er sich daneben
 	var leute: Array = spiel.leute.get_children().filter(func(l: Node) -> bool: return l is Leute)
 	if leute.is_empty():   # im Kerntest stehen ohne Kaufmodelle keine Dorfbewohner da; sonst ist das ein Fehler
@@ -250,7 +266,7 @@ func im_spiel() -> void:
 				if runde == "gut": spiel.bratring.t_ms = spiel.bratring.ring_ms
 				spiel.bratring.tippe()
 			await process_frame
-		pruefe("%s: Schlaege" % runde, schlaege, 2 if runde == "gut" else 1)
+		pruefe("%s: Schlaege" % runde, schlaege, 3 if runde == "gut" else 1)
 		pruefe("%s: Zustand, Gold" % runde, [Abnutzung.punkte(dolch), z.gold], [100.0 if runde == "gut" else 40.0, 7])
 		pruefe("%s: Oberflaeche wieder da, Text steht" % runde, [spiel.ui.visible, spiel.ui.textfeld.visible], [true, true])
 		spiel.ui.schliesse_text()

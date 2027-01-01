@@ -51,6 +51,23 @@ func _daten() -> void:
 	namen.append_array((t.get("zustand", {}) as Dictionary).values())
 	for m in t.get("monster", {}):
 		namen.append_array((t.monster[m] as Dictionary).values())
+	# K1-024: jede Axt des Helden und Grak ziehen den stahlgrauen Schweif, das Schwert seinen alten; auch eine Waffe, die selbst das
+	# Netz ist (Graks Axt), hat eine Klinge
+	for id in t.get("waffe", {}):
+		if t.waffe[id] is Dictionary:
+			namen.append_array((t.waffe[id] as Dictionary).values())
+	for g in JSON.parse_string(FileAccess.get_file_as_string("res://daten/gegenstaende.json")).get("gegenstaende", []):
+		if String(g.id).ends_with("axe") and TrefferFx.fuer_waffe("Einhänder", "hieb", String(g.id)) != "axtspur":
+			_fehler("Axt %s ohne Axtspur" % g.id)
+	if TrefferFx.fuer_monster(Mars.GRAK, "hieb") != "axtspur" or TrefferFx.fuer_waffe("Einhänder", "hieb", "longsword") != "klingenspur":
+		_fehler("Spur von Grak oder Langschwert falsch")
+	var stab := MeshInstance3D.new()
+	stab.mesh = BoxMesh.new()
+	(stab.mesh as BoxMesh).size = Vector3(0.1, 2.0, 0.1)
+	root.add_child(stab)
+	if TrefferFx.klinge(stab).size() != 2:
+		_fehler("Waffe, die selbst das Netz ist, ohne Klinge")
+	stab.queue_free()
 	for n in namen:
 		if not eff.has(String(n)):
 			_fehler("Verweis auf %s ohne Eintrag in effekte" % n)

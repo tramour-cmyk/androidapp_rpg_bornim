@@ -13,7 +13,9 @@ import kaufquelle
 
 KAUF = os.environ.get('KAUF', '')
 ZIEL = os.environ['ZIEL']
-BEW = {'Stab_vor': 'AttackAForward2HandMelee', 'Stab_sprung': 'JumpAttack2HandMelee'}     # Name im Spiel: Datei des Satzes
+# P2_IdleCombat (Chef 01.01., 12:00: nach dem Schlag „wie ganz am Anfang“, Hände nicht über Kreuz): Kampfstehen der Zweihandwaffen;
+# beginnt in derselben Haltung wie beide Schläge. Vorher stand dort P2_IdleBlock, die gehaltene Abwehr
+BEW = {'Stab_vor': 'AttackAForward2HandMelee', 'Stab_sprung': 'JumpAttack2HandMelee', 'P2_IdleCombat': 'IdleCombatB2HandMelee'}     # Name im Spiel: Datei des Satzes
 
 ual = sorted(__import__('glob').glob(os.path.join(KAUF, '**', 'Unreal-Godot', 'UAL1.glb'), recursive=True)) if KAUF else []
 if not ual: raise SystemExit('UAL1.glb fehlt (KAUF)')

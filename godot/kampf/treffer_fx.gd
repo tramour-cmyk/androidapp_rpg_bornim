@@ -32,9 +32,12 @@ static func fuer_anlass(anlass: String) -> String:
 	return String((tabelle().get("anlass", {}) as Dictionary).get(anlass, ""))
 
 
-## Name des Effekts der Waffengruppe [gruppe] für [anlass] (hieb, treffer, geschoss), "" ohne
-static func fuer_waffe(gruppe: String, anlass: String) -> String:
+## Name des Effekts der Waffe [id] (fx.waffe), sonst ihrer Waffengruppe [gruppe], für [anlass] (hieb, treffer, geschoss), "" ohne
+static func fuer_waffe(gruppe: String, anlass: String, id := "") -> String:
 	var n := String(((tabelle().get("waffengruppe", {}) as Dictionary).get(gruppe, {}) as Dictionary).get(anlass, ""))
+	var eigen: Variant = (tabelle().get("waffe", {}) as Dictionary).get(id)
+	if eigen is Dictionary:
+		n = String((eigen as Dictionary).get(anlass, n))
 	return _wahl(n, gruppe + "/" + anlass) if n != "" else n     # Ignaz 15.12.: Abwechslung je Waffengruppe (Stumpfe Waffen/treffer)
 
 
@@ -229,7 +232,10 @@ static func klinge(waffe: Node3D) -> Array:
 	var box := AABB()
 	var erst := true
 	var inv := waffe.global_transform.affine_inverse()
-	for m in waffe.find_children("*", "MeshInstance3D", true, false):
+	var netze := waffe.find_children("*", "MeshInstance3D", true, false)
+	if waffe is MeshInstance3D:     # Graks Axt ist selbst das Netz (K1-024)
+		netze.append(waffe)
+	for m in netze:
 		if (m as MeshInstance3D).top_level:     # eine Spur von vorhin
 			continue
 		var bb: AABB = (m as MeshInstance3D).get_aabb()

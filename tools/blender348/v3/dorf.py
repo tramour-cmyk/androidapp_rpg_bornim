@@ -1075,7 +1075,13 @@ def ausgebrannt(cells, st, *bau):
         for j, u in enumerate((-0.45, -0.15, 0.15, 0.45)):
             x = mx + u * rx; lang = 0.9 if j % 3 else 0.45
             box(DORF, (x - 7, my - ry * lang, dach_z - 6), (x + 7, my + ry * 0.9, dach_z + 8), holzkohle)
-        box(DORF, (mx - rx * 0.55, my - 8, max(zs) - 40), (mx + rx * 0.2, my + 8, max(zs) - 26), holzkohle)
+        # K1-134 (Chef 01.01.: „da schwebt ein Dachbalken bei Borins Schmiede im Nirgendwo“): er lag nach max(zs) auf Höhe des Schornsteins.
+        # Jetzt unter dem First des stehenden Dachs und in ihm verankert
+        dach = [DORF.V[k] for f, m in zip(DORF.F, DORF.M) if m in DACHSTOFF for k in f]
+        first = max(v.z for v in dach)
+        li = [v.x for v in dach if v.z > first - 30 and v.x < mx]; re_ = [v.x for v in dach if v.z > first - 30 and v.x > mx]
+        print('FIRST %.0f, Schornstein %.0f, links bis %s, rechts ab %s, mx %.0f rx %.0f' % (first, max(zs), max(li) if li else None, min(re_) if re_ else None, mx, rx))
+        box(DORF, (max(li) - 60, my - 8, first - 34), (min(re_) + 60, my + 8, first - 20), holzkohle)
     print('AUSGEBRANNT %d,%d Dach ab %.0f cm, %d Flächen' % (res[0], res[2], dach_z, len(DORF.F)))
     return res
 for cells in comps():

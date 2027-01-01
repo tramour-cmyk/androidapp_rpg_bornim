@@ -1767,12 +1767,13 @@
    "form": {"folge": 54, "geschlecht": "M", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "SLASHING", "finesse": false, "fern": false, "zweihaendig": true, "fokus": 0, "vielseitig": false, "reichweite": false},
    "gruppe": "Zweihänder",
    "platz": "beide_haende",
+   "grip_l_lokal": [0.0, -0.14, 0.0],
    "stufe": 3,
    "preis": 50,
-   "netz": null,
+   "netz": "eigenbau_waffe.py greatsword",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "Eigenbau Gemini (docs/gemini/waffen, keine Kaufware)",
    "bezug": [
     {
      "weg": "laden",
@@ -1804,12 +1805,13 @@
    "form": {"folge": 55, "geschlecht": "F", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "SLASHING", "finesse": false, "fern": false, "zweihaendig": true, "fokus": 0, "vielseitig": false, "reichweite": false},
    "gruppe": "Zweihänder",
    "platz": "beide_haende",
+   "grip_l_lokal": [0.0, -0.26, 0.0],
    "stufe": 3,
    "preis": 30,
-   "netz": null,
+   "netz": "eigenbau_waffe.py greataxe",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "Eigenbau Gemini (docs/gemini/waffen, keine Kaufware)",
    "bezug": [
     {
      "weg": "laden",
@@ -1837,15 +1839,17 @@
     "en": "Maul"
    },
    "art": "waffe",
+   "tragart": "schulter",
    "form": {"folge": 56, "geschlecht": "M", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": true, "fokus": 0, "vielseitig": false, "reichweite": false},
    "gruppe": "Zweihänder",
    "platz": "beide_haende",
+   "grip_l_lokal": [0.0, -0.24, 0.0],
    "stufe": 4,
    "preis": 10,
-   "netz": null,
+   "netz": "eigenbau_waffe.py maul",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "Eigenbau Gemini (docs/gemini/waffen, keine Kaufware)",
    "bezug": [
     {
      "weg": "laden",
@@ -2826,10 +2830,10 @@
    "platz": "beide_haende",
    "stufe": 3,
    "preis": 0,
-   "netz": null,
+   "netz": "eigenbau_waffe.py greatsword",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "Eigenbau Gemini (docs/gemini/waffen, keine Kaufware)",
    "bezug": [
     {
      "weg": "fund",

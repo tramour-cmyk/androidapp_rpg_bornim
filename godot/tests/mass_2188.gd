@@ -6,20 +6,25 @@
 #         und weiteste, Reichweite = Spitze minus vorn (neu); Körper ohne Ausrüstung: wie weit er über vorn hinaus vorschießt;
 #         Winkel (Grad, 0 vorn, + links) der Spitze über alle Bilder, in denen sie vor der Form liegt
 # Aufruf: godot --headless --path godot --fixed-fps 30 -s res://tests/mass_2188.gd   (mit Kaufmodellen)
+# WAFFE=<Kennung>: nur der Held mit dieser Waffe (tools/sim444/waffe_messen.py). Ende mit Fehlercode, wenn etwas nicht gemessen ist
 extends SceneTree
 
 const Probe = preload("res://kampf/probe.gd")
 const Arena = preload("res://regeln/arena.gd")
 const Aufruf = preload("res://kampf/aufruf.gd")
 const Haut = preload("res://tests/haut_438a.gd")
+const Figur = preload("res://kampf/figur.gd")
 const KAEMPFE := ["WOLVES", "RATS", "GRIMM", "SPIDER", "SCOUT", "GOBLINS", "KOBOLDS", "SHAMANS", "BOARS", "CENTIPEDES",
 	"LEECHES", "SLUGS", "BATS", "SKELETONS", "WIEDERGAENGER3", "GRABHUNDE", "KROGG", "GRAK"]
-const PAARE := [["FIGHTER", "CLERIC"], ["WIZARD", "ROGUE"], ["ROGUE", "WIZARD"], ["CLERIC", "FIGHTER"], ["ROGUE", "WIZARD", "dagger"], ["FIGHTER", "CLERIC", "spear"]]
+const PAARE := [["FIGHTER", "CLERIC"], ["WIZARD", "ROGUE"], ["ROGUE", "WIZARD"], ["CLERIC", "FIGHTER"], ["ROGUE", "WIZARD", "dagger"], ["FIGHTER", "CLERIC", "spear"], ["FIGHTER", "CLERIC", "greatsword"], ["FIGHTER", "CLERIC", "greataxe"], ["FIGHTER", "CLERIC", "maul"]]
 const KITS := {"SKELETONS": 3, "WIEDERGAENGER3": 3}
 const ANGRIFFE := ["Biss", "Sprungbiss", "Bisskette", "Hauer", "Hieb", "Stich", "Schlag", "Ansturm", "Klaue", "Stachel",
 	"Prankenhieb", "SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3", "Dolch_oben", "Stab_vor", "Stab_sprung", "P1_AttackA", "P1_AttackB", "P1_AttackB_tief", "P1_Stich_kurz", "P1_AttackC"]
 const MAX_PUNKTE := 3000     # Netzpunkte je Fläche (Rechenzeit); Waffen und Schilde haben weniger, ganz gezählt
 var gesehen := {}
+var formen := {}     # Schlüssel -> die in diesem Lauf gemessene Form (FORMJ)
+var nicht_gemessen := 0
+var nur_waffe := OS.get_environment("WAFFE")
 var diag := OS.get_environment("DIAG") != ""
 
 
@@ -28,6 +33,10 @@ func _initialize() -> void:
 
 
 func _lauf() -> void:
+	if nur_waffe != "":
+		await _kampf("WOLVES", held_mit(PAARE, nur_waffe), "CLERIC", 7, nur_waffe)
+		_ende()
+		return
 	var i := 0
 	var liste: Array = KAEMPFE if OS.get_environment("GEGNER") == "" else OS.get_environment("GEGNER").split(",")
 	for k in liste:
@@ -40,8 +49,25 @@ func _lauf() -> void:
 				if gesehen.keys().filter(func(x): return String(x).begins_with(pre)).size() >= int(KITS[k]):
 					break
 				await _kampf(k, PAARE[0][0], PAARE[0][1], sd)
-	print("MASS2188 %d Figuren" % gesehen.size())
-	quit(0)
+	_ende()
+
+
+func _ende() -> void:
+	print("MASS2188 %d Figuren, %d nicht gemessen" % [gesehen.size(), nicht_gemessen])
+	quit(1 if nicht_gemessen > 0 else 0)
+
+
+func _fehlt(was: String) -> void:
+	nicht_gemessen += 1
+	print("FEHLT ", was)
+
+
+## die Klasse, mit der die Waffe [waffe] gemessen wird: wie in [paare], sonst der Kämpfer
+static func held_mit(paare: Array, waffe: String) -> String:
+	for pa: Array in paare:
+		if pa.size() > 2 and pa[2] == waffe:
+			return pa[0]
+	return "FIGHTER"
 
 
 func _kampf(k: String, held: String, soeldner: String, seed := 7, waffe := "") -> void:
@@ -62,14 +88,22 @@ func _kampf(k: String, held: String, soeldner: String, seed := 7, waffe := "") -
 		await process_frame
 	var kf = p.fight
 	if kf == null:
-		print("FEHLT Kampf %s" % k)
+		_fehlt("Kampf %s" % k)
 	else:
 		for o in kf.figures.values():
 			var art := _art(o)
-			if gesehen.has(art):
+			if gesehen.has(art) or (nur_waffe != "" and o.fighter.id != "hero"):
 				continue
 			gesehen[art] = true
 			_figur(art, o)
+		if waffe != "":     # ohne Waffe in der Hand misst der Lauf nur den Körper und die Faust
+			var kh := "held:%s:%s" % [held, waffe]
+			if not formen.has(kh):
+				_fehlt("%s: keine Form, gesehen %s" % [kh, gesehen.keys()])
+			elif (formen[kh]["kampf"]["waffe"] as Array).is_empty():
+				_fehlt("%s: keine Waffe in der Hand" % kh)
+			elif (formen[kh]["angriffe"] as Dictionary).is_empty():
+				_fehlt("%s: kein Hieb" % kh)
 		kf.queue_free()
 	p.queue_free()
 	for j in 3:
@@ -179,11 +213,13 @@ func _kasten(pts: Array) -> Array:
 	return [lo, hi]
 
 
+const MESS_STELLE_S := 0.0     # Stelle der Bewegung, an der _halte misst
+const HALTUNGEN := {"POUNCE": "Hocke"}
 func _halte(o, name: String) -> bool:
 	if o.anim == null or not o.anim.has_animation(name):
 		return false
 	o.anim.play(name, 0.0)
-	o.anim.seek(0.0, true)
+	o.anim.seek(MESS_STELLE_S, true)
 	var sk = o._find(o.model, "Skeleton3D")
 	if sk:
 		sk.force_update_all_bone_transforms()
@@ -192,7 +228,7 @@ func _halte(o, name: String) -> bool:
 
 func _figur(art: String, o) -> void:
 	var halt := "Stehen"
-	for h in (["SS_IdleCombat"] if o.fighter.monster == null and o._ss() else []) + ([o.BOGEN_RUHE] if o._bogen_haltung() else []) + ["Kampfstehen", "Pro_Sword_Idle", "Stehen", "Ruhelage"]:
+	for h in (["SS_IdleCombat"] if o.fighter.monster == null and o._ss() else []) + ([o._zwei_ruhe()] if o.fighter.monster == null and o.has_method("_zweihand_schwert") and o._zweihand_schwert() else []) + ([o.BOGEN_RUHE] if o._bogen_haltung() else []) + ["Kampfstehen", "Pro_Sword_Idle", "Stehen", "Ruhelage"]:
 		if o.anim and o.anim.has_animation(h):
 			halt = h
 			break
@@ -215,7 +251,7 @@ func _figur(art: String, o) -> void:
 	var lo: Vector2 = kb[0]
 	var hi: Vector2 = kb[1]
 	if lo.x == INF:
-		print("FORM %s: kein Netz" % art)
+		_fehlt("FORM %s: kein Netz" % art)
 		return
 	var sx := hi.x - lo.x
 	var sz := hi.y - lo.y
@@ -232,8 +268,8 @@ func _figur(art: String, o) -> void:
 		(mit[1] as Vector2).y, (mit[0] as Vector2).x, (mit[1] as Vector2).x, heute, absf(o.scale.x)])
 	print("FORMX %s schwanz %s" % [art, schw])
 	_ruhe(art, o, nz["koerper"], vorn)
+	_formj(art, o, halt)     # zuerst die Form: die Reichweite gilt beim Aufschlag, den dieser Lauf gemessen hat
 	_angriffe(art, o, vorn)
-	_formj(art, o, halt)
 
 
 ## 2188.4 Sichtung (Chef 07.12., 17:04, Punkt 7, wolf_mess_438 „Wolf in Wolf“): die Form über alle Ruhehaltungen, der größte Umriss gilt;
@@ -296,6 +332,14 @@ func _angriffe(art: String, o, vorn: float) -> void:
 		var t_hit := -1.0
 		if o.fighter.monster == null:
 			t_hit = float(o.kampf_info.get("kontakt", {}).get(hn, o.HELD_AUFSCHLAG))
+			# Zweihandwaffen (Bello 31.12.): im Spiel gilt für sie der Aufschlag der Ebene (figur.gd _ebene_angriff, form_je_art „t“), nicht
+			# die Kontaktzeit des Stabs (stab.json: sein tiefster Punkt, 0,07 bis 0,10 s später)
+			if o._zweihand_schwert() and hn in o._zwei_hiebe():
+				var an: Dictionary = (formen.get(art, Arena.form_figur(o.fighter)) as Dictionary).get("angriffe", {})
+				if not an.has(hn):
+					_fehlt("%s %s: kein Aufschlag gemessen" % [art, hn])
+					continue
+				t_hit = float(an[hn]["t"])
 		elif o.bite.has(hn) or (hn == "Hauer" and o.bite.has("Biss")):
 			t_hit = float(o.bite[hn if o.bite.has(hn) else "Biss"][1])
 		elif o.hieb.size() >= 3 and hn == "Hieb":
@@ -450,18 +494,23 @@ const ZIEL_NETZ_ANTEIL := 0.9
 const ZIEL_NETZ_PUNKTE := 3     # Knochen mit weniger Netzpunkten sind kein Ziel
 func _ziel(o, key: String, s: float) -> Array:
 	if not key in ZIEL_NETZ:
-		return o.koerper().filter(func(c): return float(c[2]) >= KOERPER_AB * s)
+		var am_netz: Array = Arena.ziel_dicke(key.get_slice(":", 0))     # dünne Knochen des Rumpfs bleiben Ziel
+		return o.koerper().filter(func(c): return float(c[2]) >= KOERPER_AB * s \
+				or (c.size() > 3 and am_netz.any(func(d: Array) -> bool: return String(c[3]).to_lower().contains(String(d[0])))))
 	var inv: Transform3D = Transform3D(Basis(Vector3.UP, o.rotation.y), o.global_position).affine_inverse()
 	var welt := inv.affine_inverse()
 	var ks: Array = []
 	for c in o.kapseln():
 		if c.size() > 3 and (String(c[3]).to_lower().contains("tail") or String(c[3]).to_lower().contains("schwanz")):
 			continue
-		ks.append([inv * (c[0] as Vector3), inv * (c[1] as Vector3)])
+		ks.append([inv * (c[0] as Vector3), inv * (c[1] as Vector3), String(c[3]) if c.size() > 3 else ""])
 	var je: Array = []
 	for i in ks.size():
 		je.append([])
-	for q: Vector3 in _netz(o)["koerper"]:
+	# die Haut in derselben Haltung wie die Knochen: kapseln() rechnet mit Kopfdrehung und den übrigen Schichten (figur.gd _mit_schichten)
+	var haut: Array = o._mit_schichten(func() -> Array: return _netz(o)["koerper"])
+	var enden: Array = Figur.ziel_ende(key)
+	for q: Vector3 in haut:
 		var best := -1
 		var bd := INF
 		for i in ks.size():
@@ -486,7 +535,17 @@ func _ziel(o, key: String, s: float) -> Array:
 		ds.sort()
 		var ts: Array = je[i].map(func(x): return x[1])
 		var ab: Vector3 = ks[i][1] - ks[i][0]
-		out.append([welt * (ks[i][0] + ab * ts.min()), welt * (ks[i][0] + ab * ts.max()), ds[int(ZIEL_NETZ_ANTEIL * ds.size()) - 1]])
+		var r: float = ds[int(ZIEL_NETZ_ANTEIL * ds.size()) - 1]
+		var l: float = maxf(ab.length(), 0.001)
+		var weit := [-INF, -INF]     # so weit reicht die Haut in der Dicke der Kapsel über Anfang und Ende des Knochens hinaus
+		for q: Vector3 in haut:
+			var lang: float = (q - ks[i][0]).dot(ab) / l
+			if q.distance_to(ks[i][0] + ab / l * lang) <= r:
+				weit = [maxf(weit[0], -lang), maxf(weit[1], lang - l)]
+		print("ZIELENDE %s %s r %.3f: Haut über den Anfang %.3f m, über das Ende %.3f m hinaus (Maßstab 1)" % [key, ks[i][2], r / s, weit[0] / s, weit[1] / s])
+		var w: Array = Figur.ziel_rueck(ks[i][2], r, s, enden).map(func(x: float) -> float: return maxf(0.0, x))     # länger als das Netz wird sie hier nie
+		var t0: float = minf(maxf(ts.min(), float(w[0]) / l), 1.0)
+		out.append([welt * (ks[i][0] + ab * t0), welt * (ks[i][0] + ab * maxf(minf(ts.max(), 1.0 - float(w[1]) / l), t0)), r])
 	return out
 
 
@@ -555,6 +614,11 @@ func _formj(art: String, o, halt: String) -> void:
 				"glieder": lok.call(_glieder(o), inv), "schild": lok.call(o.schild_kapseln(), inv), "waffe": lok.call(o.klingen_kapseln() + o.stab_kapseln(), inv)}
 			if tief_an:
 				form["wehr"][nm]["tief"] = _tief(o, sk, lok, inv)
+	# K1-038: die Haltungen, die eine Ansage zeigt (figur.gd announce): derselbe Körper wie oben, in ihrer Grundschleife an derselben Stelle
+	form["stelle_s"] = MESS_STELLE_S
+	for wirkung: String in HALTUNGEN:
+		if o.fighter.monster != null and _halte(o, HALTUNGEN[wirkung]):
+			form.get_or_add("haltungen", {})[wirkung] = {"haltung": HALTUNGEN[wirkung], "koerper": lok.call(_ziel(o, key, s), inv), "stelle_s": MESS_STELLE_S}
 	_halte(o, halt)
 	for hn in FORM_ANGRIFFE:
 		if o.anim == null or not o.anim.has_animation(hn):
@@ -565,7 +629,7 @@ func _formj(art: String, o, halt: String) -> void:
 		if hn in NUR_DOLCH and not von_oben.any(func(w: Variant) -> bool: return key.ends_with(":" + String(w))):
 			continue
 		# 175 C: Stabschläge nur mit dem Stab, und wer sie hat (figur.gd stab_schlaege), schlägt nur sie
-		var st: Array = o.stab_schlaege()
+		var st: Array = o._zwei_hiebe() if o.has_method("_zweihand_schwert") and o._zweihand_schwert() else o.stab_schlaege()
 		if (hn in NUR_STAB and not st.has(hn)) or (not st.is_empty() and not hn in NUR_STAB):
 			continue
 		# Stoß (Chef 30.12.): wer eine Waffe mit Stoßregel führt (werte.json arena.vorstoss.stoss), stößt nur; gemessen wird die ganze
@@ -577,6 +641,9 @@ func _formj(art: String, o, halt: String) -> void:
 		var p1 := String(hn).begins_with("P1_")
 		if p1 and (not o.stab_schlaege().is_empty() or not String(o.parade_liste(Vector3.INF)[0] if not o.parade_liste(Vector3.INF).is_empty() else ("P1_" if o._ss() else "")).begins_with("P1_")):
 			continue
+		# Großschwert und Großaxt (Bello 31.12.): die weiteste Stelle der Stabhiebe liegt im Rückschwung nach dem Schlag; der Aufschlag ist
+		# wie bei den Einhand-Hieben das erste Höchstmaß. Stab und Speer bleiben, wie sie gemessen sind
+		p1 = p1 or (hn in NUR_STAB and o._zweihand_schwert())
 		var schilde: Array = o.find_children("*", "BoneAttachment3D", true, false).filter(func(x: Variant) -> bool: return p1 and String(x.get_meta("was", "")).contains("shield"))
 		var was: Array = schilde.map(func(x: Variant) -> String: return String(x.get_meta("was")))
 		for x: Variant in schilde:
@@ -764,4 +831,5 @@ func _formj(art: String, o, halt: String) -> void:
 			print("MAUL %s %s %.2f s: Daten %.2f m, Netz Mitte vorn %.2f (hoch %.2f), halbe Breite %.2f" % [key, hn, bt, float(o.bite[hn][0]) * s, d, h, halb])
 			form["angriffe"][hn] = {"t": snappedf(bt, 0.01), "biss": true, "ohne_weg": true, "spitze": [[d, -halb, h, d, halb, h, 0.0]], "leib": []}
 	_halte(o, halt)
+	formen[key] = form
 	print("FORMJ %s %s" % [key, JSON.stringify(form)])
