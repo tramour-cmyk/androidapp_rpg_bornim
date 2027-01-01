@@ -615,11 +615,21 @@ func _koerper(volk: Array, g: String, herkunft: String, nur_das: Array = []) -> 
 		m.queue_free()
 		await process_frame
 
+## K1-058: TEIL=i/n rechnet nur jeden n-ten Körper (godot.yml hat je Teil eine Zeile; am Stück lag der Test an seiner Zeitgrenze und
+## schlug zufällig an). Ohne TEIL und im Kerntest, der nur die erste Zeile je Test nimmt, läuft alles
+func _teil() -> Array:
+	var z := OS.get_environment("TEIL").split("/")
+	return [int(z[0]) - 1, int(z[1])] if z.size() == 2 and OS.get_environment("KERNTEST") != "1" else [0, 1]
+
+
 func _lauf() -> void:
+	var teil := _teil()
+	var nr := -1
+	var gemessen := 0
 	teil1()
 	if not HauptmenueHelden.da() or not FileAccess.file_exists("res://daten/kampf-bewegungen.bin"):
 		# nur im Kerntest am Rechner darf die Messung fehlen (logik.py KERNTEST); am Bauserver nach dem Bau ist das Fehlen ein Fehler
-		pruefe(OS.has_environment("KERNTEST"), "gebaute Helden oder kampf-bewegungen.bin fehlen: Teil 2 (Messung an zehn Körpern) lief nicht")
+		pruefe(OS.get_environment("KERNTEST") == "1", "gebaute Helden oder kampf-bewegungen.bin fehlen: Teil 2 (Messung an zehn Körpern) lief nicht")
 		print("UMHANG552 %d Fehler (ohne Kauf, nur Teil 1)" % fehler)
 		quit(1 if fehler else 0)
 		return
@@ -643,16 +653,23 @@ func _lauf() -> void:
 			if hk != "Wachsoldat" and v[0] != "HUMAN" and not "--trachten" in args and nur_das.is_empty(): continue
 			for g in ["M", "W"]:
 				if nur != "" and not ("%s_%s" % [v[0], g]).begins_with(nur): continue
+				nr += 1
+				if nr % int(teil[1]) != int(teil[0]): continue
+				gemessen += 1
 				await _koerper(v, g, hk, nur_das if bew_nur.is_empty() else bew_nur)
 	print("WERTE552 " + JSON.stringify(werte))
 	if Umhang.schnitt_probe == "" and nur == "" and bew_nur.is_empty():   # nach WERTE552: die Grenzen gehören dem heutigen Umhang
 		var heute := werte.duplicate()
 		for s: String in Umhang.daten()["schnitte"]:
+			nr += 1
+			if nr % int(teil[1]) != int(teil[0]): continue
+			gemessen += 1
 			Umhang.schnitt_probe = s
 			await _koerper(VOELKER[0], "M", "Wachsoldat", SCHNITT_AUCH)
 		Umhang.schnitt_probe = ""
 		werte = heute
-	if "--schreiben" in args and Umhang.schnitt_probe == "":
+	pruefe(gemessen > 0, "Teil %s: nichts gemessen" % OS.get_environment("TEIL"))
+	if "--schreiben" in args and Umhang.schnitt_probe == "" and int(teil[1]) == 1:
 		var f := FileAccess.open(GRENZEN, FileAccess.WRITE)
 		# nur was über 0 liegt (Rest an Robe, Kapuze und Schulterstück), nur die drei Zählwerte; alles andere bleibt bei Grenze 0
 		var rest := {}
@@ -663,6 +680,6 @@ func _lauf() -> void:
 			elif w.max() > 0: rest[n] = w
 		f.store_string(JSON.stringify(rest, "\t", true) + "\n")
 		print("UMHANG552 Grenzen geschrieben")
-	print("UMHANG552 %d s" % ((Time.get_ticks_msec() - t0) / 1000))
+	print("UMHANG552 %d s, %d Körper (Teil %d von %d)" % [(Time.get_ticks_msec() - t0) / 1000, gemessen, int(teil[0]) + 1, int(teil[1])])
 	print("UMHANG552 %d Fehler" % fehler)
 	quit(1 if fehler else 0)

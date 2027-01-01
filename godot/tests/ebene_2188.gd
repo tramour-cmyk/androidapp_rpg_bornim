@@ -34,7 +34,7 @@ func _initialize() -> void:
 		print(z)
 	# Fall Langsame (treffen im ersten Zug) entfällt: in der Ebene geht ein Langsamer je Zug nur seine Schritte (Chef 06.12.)
 	_durchlauf()
-	print("EBENE2188 %d gut, %d falsch" % [gut, fehler])
+	print("EBENE2188 %d gut, %d falsch (Teil %d von %d)" % [gut, fehler, int(_teil()[0]) + 1, int(_teil()[1])])
 	quit(1 if fehler > 0 else 0)
 
 
@@ -371,7 +371,16 @@ func _arten() -> Array:
 	return out
 
 
+## K1-058: TEIL=i/n rechnet nur jeden n-ten Kampf des Durchlaufs (godot.yml hat je Teil eine Zeile; am Stück lag der Test an seiner Zeitgrenze und
+## schlug zufällig an). Ohne TEIL und im Kerntest, der nur die erste Zeile je Test nimmt, läuft alles
+func _teil() -> Array:
+	var z := OS.get_environment("TEIL").split("/")
+	return [int(z[0]) - 1, int(z[1])] if z.size() == 2 and OS.get_environment("KERNTEST") != "1" else [0, 1]
+
+
 func _durchlauf() -> void:
+	var teil := _teil()
+	var nr := -1
 	var kaempfe := 0
 	var figuren := 0
 	var verstoss := 0
@@ -380,6 +389,9 @@ func _durchlauf() -> void:
 	var schritte := 0
 	for art: String in _arten():
 		for sd in range(1, SEEDS + 1):
+			nr += 1
+			if nr % int(teil[1]) != int(teil[0]):
+				continue
 			var p1 := _kampf(art, sd)
 			var p2 := _kampf(art, sd)
 			kaempfe += 1
@@ -404,7 +416,7 @@ func _durchlauf() -> void:
 	for k: String in je:
 		zj.append("%s %d" % [k, je[k]])
 	print("  Gruppe je Schlüssel (Figuren im Durchlauf): " + ", ".join(zj))
-	ok("Durchlauf", verstoss == 0 and je.values().min() > 0, "%d Arten mit Kits × %d Seeds = %d Kämpfe (%d Figuren), je zweimal gerechnet: %d Schritte, %d Treffer, %d fort, %d Verstöße" % [_arten().size(), SEEDS, kaempfe, figuren, schritte, treffer, fort, verstoss])
+	ok("Durchlauf", verstoss == 0 and kaempfe > 0 and je.values().min() > 0, "%d Arten mit Kits × %d Seeds = %d Kämpfe (%d Figuren), je zweimal gerechnet: %d Schritte, %d Treffer, %d fort, %d Verstöße" % [_arten().size(), SEEDS, kaempfe, figuren, schritte, treffer, fort, verstoss])
 
 
 ## Held- und Söldnerschlüssel aus kapsel_je_art, sortiert
