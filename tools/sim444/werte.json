@@ -67571,6 +67571,23 @@
     },
     "_": "Ignaz 16.12. (Vorauswahl 7, Chef 06:44): Spur epischer und göttlicher Waffen, Gold darf glänzen; Farbe gedämpft wie die Stahlspur"
    },
+   "axtspur": {
+    "art": "spur",
+    "pfad": "res://addons/reeboo_trails/presets/steel_slash.tres",
+    "farbe": [
+     0.58,
+     0.61,
+     0.65,
+     0.85
+    ],
+    "energie": 0.65,
+    "breite": 1.0,
+    "shader": {
+     "body_alpha": 0.7,
+     "edge_width": 0.06
+    },
+    "_": "K1-024 (Chef 31.12., 18:09, 454514446): matter, stahlgrauer Schweif für die Äxte des Helden und Graks Axt; der Staub bleibt"
+   },
    "stich": {
     "art": "teilchen",
     "pfad": "res://addons/reeboo_combat/effects/impacts/hit_stab.tscn",
@@ -67780,6 +67797,18 @@
     "geschoss": "pfeilspur"
    }
   },
+  "waffe": {
+   "_": "K1-024: einzelne Waffe statt ihrer Waffengruppe (treffer_fx.gd fuer_waffe)",
+   "handaxe": {
+    "hieb": "axtspur"
+   },
+   "battleaxe": {
+    "hieb": "axtspur"
+   },
+   "greataxe": {
+    "hieb": "axtspur"
+   }
+  },
   "spur_selten": {
    "_": "Ignaz 16.12.: Spur der Waffe nach Seltenheit (kampfort.gd _fx_szene2); sonst die der Waffengruppe",
    "EPIC": "goldspur",
@@ -67837,6 +67866,9 @@
    },
    "dire_wolf": {
     "sprung": "staubschlag"
+   },
+   "hobgoblin_captain": {
+    "hieb": "axtspur"
    }
   }
  },

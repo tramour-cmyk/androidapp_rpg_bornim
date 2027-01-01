@@ -3813,10 +3813,23 @@ Gelesen in: `kampf/treffer_fx.gd`
 
 Gelesen in: `kampf/treffer_fx.gd`
 
-| Eintrag | sprung |
-|---|---|
-| wolf | staubschlag |
-| dire_wolf | staubschlag |
+#### fx.monster.wolf
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `sprung` | staubschlag | – | – |
+
+#### fx.monster.dire_wolf
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `sprung` | staubschlag | – | – |
+
+#### fx.monster.hobgoblin_captain
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `hieb` | axtspur | – | – |
 
 ### fx.effekte
 
@@ -3912,6 +3925,20 @@ Gelesen in: `kampf/treffer_fx.gd`
 | `pfad` | res://addons/reeboo_trails/presets/holy_edge.tres | – | `kampf/treffer_fx.gd` |
 | `farbe` | 0,85, 0,66, 0,3, 0,8 | – | `kampf/treffer_fx.gd` |
 | `energie` | 0,9 | – | `kampf/treffer_fx.gd` |
+| `breite` | 1 | – | `kampf/treffer_fx.gd` |
+
+| Eintrag | body_alpha | edge_width |
+|---|---|---|
+| shader | 0,7 | 0,06 |
+
+#### fx.effekte.axtspur
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `art` | spur | K1-024 (Chef 31.12., 18:09, 454514446): matter, stahlgrauer Schweif für die Äxte des Helden und Graks Axt; der Staub bleibt | – |
+| `pfad` | res://addons/reeboo_trails/presets/steel_slash.tres | – | `kampf/treffer_fx.gd` |
+| `farbe` | 0,58, 0,61, 0,65, 0,85 | – | `kampf/treffer_fx.gd` |
+| `energie` | 0,65 | – | `kampf/treffer_fx.gd` |
 | `breite` | 1 | – | `kampf/treffer_fx.gd` |
 
 | Eintrag | body_alpha | edge_width |
@@ -4028,6 +4055,16 @@ Gelesen in: `kampf/treffer_fx.gd`
 |---|---|---|---|---|---|---|
 | schader | 1 | 0,85 | 0,25 | 0,4 |  |  |
 | teile |  |  |  |  | anzahl 22; groesse 0,5, 0,9 | groesse 0,7, 1,1 |
+
+### fx.waffe
+
+Gelesen in: `kampf/treffer_fx.gd`
+
+| Eintrag | hieb |
+|---|---|
+| handaxe | axtspur |
+| battleaxe | axtspur |
+| greataxe | axtspur |
 
 ### fx.spur_selten
 
