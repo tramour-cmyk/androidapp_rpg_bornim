@@ -619,7 +619,7 @@ func _koerper(volk: Array, g: String, herkunft: String, nur_das: Array = []) -> 
 ## schlug zufällig an). Ohne TEIL und im Kerntest, der nur die erste Zeile je Test nimmt, läuft alles
 func _teil() -> Array:
 	var z := OS.get_environment("TEIL").split("/")
-	return [int(z[0]) - 1, int(z[1])] if z.size() == 2 and not OS.has_environment("KERNTEST") else [0, 1]
+	return [int(z[0]) - 1, int(z[1])] if z.size() == 2 and OS.get_environment("KERNTEST") != "1" else [0, 1]
 
 
 func _lauf() -> void:
@@ -629,7 +629,7 @@ func _lauf() -> void:
 	teil1()
 	if not HauptmenueHelden.da() or not FileAccess.file_exists("res://daten/kampf-bewegungen.bin"):
 		# nur im Kerntest am Rechner darf die Messung fehlen (logik.py KERNTEST); am Bauserver nach dem Bau ist das Fehlen ein Fehler
-		pruefe(OS.has_environment("KERNTEST"), "gebaute Helden oder kampf-bewegungen.bin fehlen: Teil 2 (Messung an zehn Körpern) lief nicht")
+		pruefe(OS.get_environment("KERNTEST") == "1", "gebaute Helden oder kampf-bewegungen.bin fehlen: Teil 2 (Messung an zehn Körpern) lief nicht")
 		print("UMHANG552 %d Fehler (ohne Kauf, nur Teil 1)" % fehler)
 		quit(1 if fehler else 0)
 		return
