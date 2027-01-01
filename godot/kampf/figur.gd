@@ -9611,7 +9611,14 @@ static func _mesh_strecken(mm: MeshInstance3D, ab: float) -> Array:
 	if nur_garde:
 		# Breite Klinge mit Parierstange am Schnittpunkt (bins[0]): Klingenmitte mit Schaft-Halbmesser statt Phantom-Querblatt
 		var zm_g := 0.5 * (z0 + z1)
-		var out_g: Array = [mk.call(0.0, y_min, zm_g, 0.0, y_max, zm_g, float(cfg.get("schaft_r_m", 0.02)))]
+		# Krummer Stab (Goblin-Schamane): liegt die Grifflinie in keinem Abschnitt im Netz, läuft die Mitte vom ersten zum letzten (hieb_844)
+		var voll := bins.filter(func(b: Array) -> bool: return b[4] > 0)
+		var von_m := 0.0
+		var bis_m := 0.0
+		if not voll.any(func(b: Array) -> bool: return b[0] <= 0.0 and b[1] >= 0.0):
+			von_m = 0.5 * (voll[0][0] + voll[0][1])
+			bis_m = 0.5 * (voll[-1][0] + voll[-1][1])
+		var out_g: Array = [mk.call(von_m, y_min, zm_g, bis_m, y_max, zm_g, float(cfg.get("schaft_r_m", 0.02)))]
 		_mesh_kapsel_cache[key] = out_g
 		return out_g
 	if max_w <= breit_ab:
