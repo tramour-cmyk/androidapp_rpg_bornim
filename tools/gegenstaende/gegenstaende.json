@@ -1839,15 +1839,17 @@
     "en": "Maul"
    },
    "art": "waffe",
+   "tragart": "schulter",
    "form": {"folge": 56, "geschlecht": "M", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": true, "fokus": 0, "vielseitig": false, "reichweite": false},
    "gruppe": "Zweihänder",
    "platz": "beide_haende",
+   "grip_l_lokal": [0.0, -0.24, 0.0],
    "stufe": 4,
    "preis": 10,
-   "netz": null,
+   "netz": "eigenbau_waffe.py maul",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "Eigenbau Gemini (docs/gemini/waffen, keine Kaufware)",
    "bezug": [
     {
      "weg": "laden",

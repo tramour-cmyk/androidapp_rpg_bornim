@@ -14,7 +14,7 @@ const Aufruf = preload("res://kampf/aufruf.gd")
 const Haut = preload("res://tests/haut_438a.gd")
 const KAEMPFE := ["WOLVES", "RATS", "GRIMM", "SPIDER", "SCOUT", "GOBLINS", "KOBOLDS", "SHAMANS", "BOARS", "CENTIPEDES",
 	"LEECHES", "SLUGS", "BATS", "SKELETONS", "WIEDERGAENGER3", "GRABHUNDE", "KROGG", "GRAK"]
-const PAARE := [["FIGHTER", "CLERIC"], ["WIZARD", "ROGUE"], ["ROGUE", "WIZARD"], ["CLERIC", "FIGHTER"], ["ROGUE", "WIZARD", "dagger"], ["FIGHTER", "CLERIC", "spear"], ["FIGHTER", "CLERIC", "greatsword"], ["FIGHTER", "CLERIC", "greataxe"]]
+const PAARE := [["FIGHTER", "CLERIC"], ["WIZARD", "ROGUE"], ["ROGUE", "WIZARD"], ["CLERIC", "FIGHTER"], ["ROGUE", "WIZARD", "dagger"], ["FIGHTER", "CLERIC", "spear"], ["FIGHTER", "CLERIC", "greatsword"], ["FIGHTER", "CLERIC", "greataxe"], ["FIGHTER", "CLERIC", "maul"]]
 const KITS := {"SKELETONS": 3, "WIEDERGAENGER3": 3}
 const ANGRIFFE := ["Biss", "Sprungbiss", "Bisskette", "Hauer", "Hieb", "Stich", "Schlag", "Ansturm", "Klaue", "Stachel",
 	"Prankenhieb", "SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3", "Dolch_oben", "Stab_vor", "Stab_sprung", "P1_AttackA", "P1_AttackB", "P1_AttackB_tief", "P1_Stich_kurz", "P1_AttackC"]

@@ -10,5 +10,5 @@
  "heben_sturz_s": 0.4,
  "heben_sturz_je_lage": {"rueck": 0.2},
  "_halbmesser_m": "Neuss 196 (Chef 17.12., 20:44 „196 ja“; Fehleranalyse /mnt/project-files/neuss/fehleranalyse.md): Halbmesser der Klinge um ihre Achse in m (figur.gd klingen_kapseln), am Netz gemessen: größter Abstand zur Achse zwischen 25 und 95 % der Länge Griff–Spitze, also über der Parierstange. Vorher die halbe mittlere Kastenseite samt Parierstange (Langschwert 0,10 m): das Bild zählte Treffer 5–10 cm neben dem Netz. Nur gerade Klingen; Handaxt (Kopf 0,116 m neben der Achse) und Krummsäbel (0,085 m) behalten den Kasten (offen). Zweihänder seit 31.12. (Chef 13:21, 13:29) auf dieselbe Weise gemessen: Großschwert 0,041 (bei 25 % der Länge), Großaxt 0,071 (Schneide bei 70 %); vorher hielt das Bild sie 0,17 und 0,20 m vor dem Körper an (tests/zweihand_treffer.gd). Jede neue Zweihandwaffe braucht hier ihren Wert. Ablauf: docs/regeln/2188-regelseite.md 3a",
- "halbmesser_m": {"dagger": 0.028, "longsword": 0.026, "shortsword": 0.028, "greatsword": 0.041, "greataxe": 0.071}
+ "halbmesser_m": {"dagger": 0.028, "longsword": 0.026, "shortsword": 0.028, "greatsword": 0.041, "greataxe": 0.071, "maul": 0.062}
 }
