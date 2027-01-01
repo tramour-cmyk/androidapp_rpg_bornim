@@ -888,11 +888,11 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 ## (_formweg_suchen), und bleibt dabei, bis er am Platz steht. Gibt die Schritte zurück, 0: kein solcher Weg. Untote und Krogg
 ## (setzt_ab false) nicht: sie gehen nie weiter weg vom Feind (Chef 05.12., 22:03 „A“)
 func _formweg_gehen(f: Figur, t: Figur, a: Dictionary, schritte: int) -> int:
-	var alt: Array = _formweg.get(f.id, [])     # [Punkt des Ziels, übrige Lagen] vom letzten Mal
+	var alt: Array = _formweg.get(f.id, [])     # [Punkt des Ziels, übrige Lagen] vom letzten Mal; gilt nur, wenn er noch am Anfang steht (ein Wachschuss hält ihn unterwegs auf)
 	_formweg.erase(f.id)
 	if f.seite != "FOES" or not f.setzt_ab or not hat_raum() or schritte <= 0:
 		return 0
-	var weg: Array = alt[1] if not alt.is_empty() and t.p.distance_to(alt[0]) < GLEICH and stellung_frei(f, alt[1][0][0], alt[1][0][1]) else []
+	var weg: Array = alt[1] if not alt.is_empty() and t.p.distance_to(alt[0]) < GLEICH and f.p.distance_to(alt[1][0][0]) <= float(W()["schritt_m"]) + GLEICH and stellung_frei(f, alt[1][0][0], alt[1][0][1]) else []
 	if weg.is_empty():
 		weg = _formweg_neu(f, t, a)
 	var n := 0
