@@ -35,8 +35,8 @@ func _nach_update() -> void:
 
 func _lauf() -> void:
 	if not HauptmenueHelden.da():
-		print("HIEB552 %d Fehler (ohne Kauf)" % (0 if OS.has_environment("KERNTEST") else 1))
-		quit(0 if OS.has_environment("KERNTEST") else 1)
+		print("HIEB552 %d Fehler (ohne Kauf)" % (0 if OS.get_environment("KERNTEST") == "1" else 1))
+		quit(0 if OS.get_environment("KERNTEST") == "1" else 1)
 		return
 	var regel: Dictionary = Umhang.daten().get("pruefung", {})
 	var grenze := float(regel.get("saum_vor_schulter_cm", 0.0)); var mind := float(regel.get("hieb_schwung_cm", 0.0))
