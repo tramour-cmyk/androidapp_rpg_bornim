@@ -8,6 +8,8 @@
 #  2. Echte Headless-Kämpfe (14 Runden) für alle 5 Einzeltiere inkl. früherer 0-Biss-Saaten: kein Stehen/Stoppen wegen altem Laufblick,
 #     sowie Bisse > 0 (für Wildschwein wird zusätzlich min_gap_kg protokolliert).
 #  3. Rudel RATS und BATS (Start + zufällige Startplätze): kein Blick-Hänger (0 Runden blick_hang bei freier Drehung).
+#  5. K1-132 (Chef 01.01., 16:27: kein Gegner bleibt stehen, obwohl ein Weg frei ist): Wolfsrudel und Grimmzahn mit zwei Wölfen an jedem
+#     Höhlenort, offen und im Hinterhalt; der Held wartet auf seinem Startplatz. Jeder kommt heran und beißt, keiner steht vier Runden untätig.
 #  4. Kontrolle Riesenspinne: läuft weiterhin sauber durch _schaut_an/_sucht_herum (Detailbeleg bleibt tests/spinne_biss.gd).
 #
 # Aufruf: godot --headless --path godot -s res://tests/tiere_biss.gd   (Exit 0 = alles gut)
@@ -67,14 +69,14 @@ static func _ring_none(_t: Variant, _i: Variant) -> String:
 	return Mars.NONE
 
 
-func _baue(foe_key: String, keim: int, ort := "wald:lichtung") -> Mars:
+func _baue(foe_key: String, keim: int, ort := "wald:lichtung", eroeffnung := "NORMAL") -> Mars:
 	Kerbe.spinne_biss = true
 	var dice := Wuerfel.new(keim)
 	var h: BrsHeld = Testmodus.probeheld("Wachsoldat", 3, "Mensch")
 	var hb: Dictionary = Aufruf.blatt(h, Aufruf.ersatzwaffe(h))
 	var gruppe := [Mars.hero_fighter("hero", "PARTY", Vector2i(Mars.FRONT, 0), hb, LEBEN, hb.second, skills)]
 	Mars.test_kerbe = true
-	var m := Mars.new(gruppe, Aufruf.gegner(foe_key, monsters, dice), tab, dice, Wuerfel.new(keim + 999), 0, false, "NORMAL")
+	var m := Mars.new(gruppe, Aufruf.gegner(foe_key, monsters, dice), tab, dice, Wuerfel.new(keim + 999), 0, false, eroeffnung)
 	m.kerbe = true
 	m.kampfort = ort
 	m.arena_an = true
@@ -287,6 +289,38 @@ func _pruefe_spinne_kontrolle() -> void:
 	ok("Kontrolle Riesenspinne", m.gk.ab(sp, h) == Kerbe.NAH and biss, "nah=%s biss=%s" % [m.gk.ab(sp, h) == Kerbe.NAH, biss])
 
 
+func _pruefe_rudel() -> void:
+	for ort: String in ["hoehle:eingang", "hoehle:gang", "hoehle:halle", "hoehle:teich", "hoehle:lager"]:
+		for fk: String in ["WOLVES", "GRIMM"]:
+			var schlecht := PackedStringArray()
+			for eroeffnung: String in ["NORMAL", "AMBUSHED"]:
+				for keim: int in [1000, 1001]:
+					var m := _baue(fk, keim, ort, eroeffnung)
+					var tiere := _tiere_alle(m)
+					var bisse := {}
+					var still := {}
+					var laengste := {}
+					for r in RUNDEN:
+						if m.outcome != "ONGOING":
+							break
+						var vor := {}
+						for g: Mars.Fighter in tiere:
+							vor[g.id] = Arena.punkt(m, g)
+						var evs: Array = m.act(["KERBE", {"tun": Kerbe.WARTEN, "haltung": Kerbe.WEHR}], _ring_none)
+						for g: Mars.Fighter in tiere:
+							var seine := evs.filter(func(ev: Dictionary) -> bool: return str(ev.get("actor", "")) == g.id)
+							var biss := seine.any(func(ev: Dictionary) -> bool: return ev.get("roll", null) != null)
+							bisse[g.id] = int(bisse.get(g.id, 0)) + int(biss)
+							var tut := biss or (vor[g.id] as Vector2).distance_to(Arena.punkt(m, g)) > 0.05 \
+									or seine.any(func(ev: Dictionary) -> bool: return str(ev.get("text", "")) != "")
+							still[g.id] = 0 if tut else int(still.get(g.id, 0)) + 1
+							laengste[g.id] = maxi(int(laengste.get(g.id, 0)), int(still[g.id]))
+					for g: Mars.Fighter in tiere:
+						if int(bisse[g.id]) == 0 or int(laengste[g.id]) >= 4:
+							schlecht.append("%s %d %s: %d Bisse, steht %d Runden" % [eroeffnung, keim, g.id, bisse[g.id], laengste[g.id]])
+			ok("Rudel %s %s" % [fk, ort], schlecht.is_empty(), "4 Kämpfe %s" % ", ".join(schlecht))
+
+
 func _lauf() -> void:
 	Sprache.setze("de")
 	tab = Tabellen.lade()
@@ -297,5 +331,6 @@ func _lauf() -> void:
 	_pruefe_72()
 	_pruefe_kaempfe()
 	_pruefe_spinne_kontrolle()
+	_pruefe_rudel()
 	print("TIEREBISS %d gut, %d falsch" % [gut, fehler])
 	quit(1 if fehler > 0 else 0)

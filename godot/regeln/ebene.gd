@@ -51,6 +51,9 @@ var wege := {}
 ## Klemmen-Speicher je Zug und Figur (_klemme_zurueck, Osnabrück B): verhindert Pendeln über mehrere feld()-Aufrufe eines Zugs
 var _klemme_zahl: Dictionary = {}
 var _klemme_besucht: Dictionary = {}
+## K1-132 (Chef 01.01., 16:27): Gegner, die feststeckten und einen Weg für ihre ganze Form gehen (_formweg_gehen), bis sie am Platz sind
+var _formweg := {}          # Gegner → [Punkt des Ziels, übrige Lagen [Punkt, Blick]]
+var _formweg_ohne := {}     # Gegner → Lage aller Figuren, in der es keinen solchen Weg gab (nicht jeden Zug neu suchen)
 
 
 ## Klemmen-Speicher für den neuen Zug von [id] (leer: alle Figuren) leeren
@@ -794,6 +797,10 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 	var zum := func(q: Vector2) -> float: return (t.p - q).angle()
 	var rest := weg
 	var plaetze := PackedVector2Array()
+	if _formweg.has(f.id):
+		var g := _formweg_gehen(f, t, a, rest)
+		if g > 0:
+			return g
 	var k := drehen(f, zum.call(f.p), false, t)
 	rest -= maxi(k, 0)
 	var n := 0
@@ -856,17 +863,166 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 				bes.append(vor_klemme)
 				_klemme_besucht[f.id] = bes
 		if h == "":
-			_log("wartet", f)
+			var fw := _formweg_gehen(f, t, a, rest)
+			if fw == 0:
+				_log("wartet", f)
+			n += fw
 			break
 		n += 1
 		rest -= 1
 		if h != "zurueck" and _klemme_schon_besucht(f.id, f.p):
-			_log("wartet", f)
+			var fw := _formweg_gehen(f, t, a, rest)
+			if fw == 0:
+				_log("wartet", f)
+			n += fw
 			break
 		if bei_schritt.is_valid() and bool(bei_schritt.call(f, f.p)):
 			_log("unterbrochen", f)
 			break
 	return n
+
+
+## K1-132 (Chef 01.01., 16:27: ein Gegner bleibt nicht stehen, obwohl ein Weg frei ist): die Wegsuche rechnet mit einem Kreis. Für den
+## Umkreis einer langen Form ist oft jeder Weg zu schmal, für die halbe Breite führt er durch Lücken, in denen sie sich nicht drehen
+## kann. Wer so feststeckt, geht höchstens [schritte] Schritte auf einem Weg, auf dem seine ganze Form Lage für Lage frei ist
+## (_formweg_suchen), und bleibt dabei, bis er am Platz steht. Gibt die Schritte zurück, 0: kein solcher Weg. Untote und Krogg
+## (setzt_ab false) nicht: sie gehen nie weiter weg vom Feind (Chef 05.12., 22:03 „A“)
+func _formweg_gehen(f: Figur, t: Figur, a: Dictionary, schritte: int) -> int:
+	var alt: Array = _formweg.get(f.id, [])     # [Punkt des Ziels, übrige Lagen] vom letzten Mal; gilt nur, wenn er noch am Anfang steht (ein Wachschuss hält ihn unterwegs auf)
+	_formweg.erase(f.id)
+	if f.seite != "FOES" or not f.setzt_ab or not hat_raum() or schritte <= 0:
+		return 0
+	var weg: Array = alt[1] if not alt.is_empty() and t.p.distance_to(alt[0]) < GLEICH and f.p.distance_to(alt[1][0][0]) <= float(W()["schritt_m"]) + GLEICH and stellung_frei(f, alt[1][0][0], alt[1][0][1]) else []
+	if weg.is_empty():
+		weg = _formweg_neu(f, t, a)
+	var n := 0
+	var s := float(W()["schritt_m"]) + GLEICH
+	while not weg.is_empty() and n < schritte:
+		var lang := 0.0
+		while not weg.is_empty() and (lang == 0.0 or lang + f.p.distance_to(weg[0][0]) <= s):
+			if not stellung_frei(f, weg[0][0], weg[0][1]):     # inzwischen steht dort jemand
+				return n
+			lang += maxf(f.p.distance_to(weg[0][0]), GLEICH)
+			f.p = weg[0][0]
+			f.blick = weg[0][1]
+			_log("heranruecken", f)
+			weg = weg.slice(1)
+		n += 1
+		if bei_schritt.is_valid() and bool(bei_schritt.call(f, f.p)):
+			_log("unterbrochen", f)
+			break
+	if not weg.is_empty():
+		_formweg[f.id] = [t.p, weg]
+	return n
+
+
+func _formweg_neu(f: Figur, t: Figur, a: Dictionary) -> Array:
+	var raster := Vector2.ONE * float(W()["schritt_m"]) * 0.5
+	var lage := [f.p.snapped(raster)]
+	for x: Figur in figuren:
+		if x != f and not x.fort:
+			lage.append_array([x.id, x.p.snapped(raster)])
+	if _formweg_ohne.get(f.id) == lage:
+		return []
+	var weg := []
+	var platz := platz_finden(f, t, a)
+	if platz != Vector2.INF:
+		var plaetze := _plaetze(f, t, a, platz)
+		if not Weg.suche(f.p, plaetze, float(f.k["r"]), rand, sperren(f, [t]), waende(false)).is_empty():     # schon für die schmalste Seite zu: für die Form erst recht
+			weg = _formweg_suchen(f, t, plaetze)
+	if weg.is_empty():
+		_formweg_ohne[f.id] = lage
+	return weg
+
+
+## Weg für die ganze Form von [f] zu einem der [plaetze] am Ziel [t]: Lagen [Punkt, Blick] im Raster von schritt_m / 2 und 45°, vorwärts
+## (geradeaus oder mit einer Achteldrehung) oder rückwärts, jeder Übergang mit stellung_frei geprüft, kürzester zuerst (A*).
+## Höchstens arena.formweg_lagen Lagen; leer: keiner gefunden
+func _formweg_suchen(f: Figur, t: Figur, plaetze: PackedVector2Array) -> Array:
+	var p0 := f.p
+	var b0 := f.blick
+	var g := float(W()["schritt_m"]) * 0.5
+	var von := {}          # Lage (x, y, Achtel) → Lage davor
+	var kosten := {}
+	var faecher := {}      # Länge in halben Rasterschritten → offene Lagen
+	var frei := {}         # Lage → steht die Form dort frei
+	var luft := {}         # Rasterpunkt → Abstand zum nächsten Hindernis, zur nächsten Figur, zum Rand (spart die genaue Prüfung im Freien)
+	var hinder := sperren(f) + waende(false).map(func(w: Array) -> Dictionary: return {"kapsel": [w[0], w[1], 0.0]})
+	var weit := maxf(umkreis(f), float(f.k["vorn"])) + 2.0 * g
+	var start := Vector3i(0, 0, -1)
+	var rest_bis := func(q: Vector2) -> float:
+		var m := INF
+		for z: Vector2 in plaetze:
+			m = minf(m, q.distance_to(z))
+		return m
+	kosten[start] = 0.0
+	faecher[0] = [start]
+	var stufe := 0
+	var letzte := 0
+	var zu := {}
+	var ende := Vector3i.ZERO
+	var ziel := Vector2.INF
+	while stufe <= letzte and ziel == Vector2.INF and zu.size() < int(W()["formweg_lagen"]):
+		if not faecher.has(stufe) or (faecher[stufe] as Array).is_empty():
+			stufe += 1
+			continue
+		var c: Vector3i = (faecher[stufe] as Array).pop_front()
+		if zu.has(c):
+			continue
+		zu[c] = true
+		f.p = p0 + Vector2(c.x, c.y) * g
+		f.blick = b0 if c.z < 0 else c.z * TAU / 8.0
+		for z: Vector2 in plaetze:
+			if f.p.distance_to(z) <= 2.0 * g and stellung_frei(f, z, (t.p - z).angle()):
+				ziel = z
+				ende = c
+				break
+		if ziel != Vector2.INF:
+			break
+		var naechste: Array[Vector3i] = []
+		for d: int in (range(8) if c.z < 0 else [c.z, (c.z + 1) % 8, (c.z + 7) % 8]):
+			var v := Vector2i(Vector2.from_angle(d * TAU / 8.0).round())
+			naechste.append(Vector3i(c.x + v.x, c.y + v.y, d))
+			if c.z < 0 or d == c.z:
+				naechste.append(Vector3i(c.x - v.x, c.y - v.y, d))
+		for q: Vector3i in naechste:
+			if zu.has(q):
+				continue
+			var qp := p0 + Vector2(q.x, q.y) * g
+			var qb := q.z * TAU / 8.0
+			var neu: float = kosten[c] + f.p.distance_to(qp)
+			if neu >= float(kosten.get(q, INF)) - GLEICH:
+				continue
+			var punkt := Vector2i(q.x, q.y)
+			if not luft.has(punkt):
+				var m := INF if Geometry2D.is_point_in_polygon(qp, rand) else 0.0
+				for h: Dictionary in hinder:
+					m = minf(m, Weg.abstand(qp, qp, h))
+				luft[punkt] = m
+			if float(luft[punkt]) < float(f.k["r"]) - GLEICH:
+				continue
+			if float(luft[punkt]) < weit:
+				if not frei.has(q):
+					var k := kapsel_bei(f, qp, qb)
+					frei[q] = frei_fuer(f, k) and im_rand(k)
+				if not frei[q] or not stellung_frei(f, qp, qb):
+					continue
+			kosten[q] = neu
+			von[q] = c
+			var fach := maxi(stufe, int((neu + float(rest_bis.call(qp))) / (0.5 * g)))
+			if not faecher.has(fach):
+				faecher[fach] = []
+			(faecher[fach] as Array).append(q)
+			letzte = maxi(letzte, fach)
+	f.p = p0
+	f.blick = b0
+	if ziel == Vector2.INF:
+		return []
+	var aus := [[ziel, (t.p - ziel).angle()]]
+	while ende != start:
+		aus.push_front([p0 + Vector2(ende.x, ende.y) * g, ende.z * TAU / 8.0])
+		ende = von[ende]
+	return aus
 
 
 ## Osnabrück A: alle Plätze am Ziel [t] (wie platz_finden je SUCHE_GRAD rundum), an denen [f] mit [a] trifft und frei steht; [ziel]

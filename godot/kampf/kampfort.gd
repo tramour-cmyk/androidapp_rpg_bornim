@@ -102,6 +102,7 @@ var tageszeit := "tag"
 ## 493: welcher Kampfort im Wald (kampfort_wald.py SPOT): lichtung, waldrand, teich, baum, felsen, steinkreis; fehlt sein Modell im
 ## Bau, die Lichtung
 var platz := "lichtung"
+var lichtlage = null     # K1-132 (Chef 01.01., 19:25): was in der Welt um den Helden leuchtet (Hoehlenlicht.lage, aufruf.gd); null = ohne Welt, das Licht des Orts
 ## 836 (Homer 830): Flaggen des Spielstands (Zustand.flaggen, dasselbe Dictionary; aufruf.gd aus lage „flaggen“); Hinweise, die einmal
 ## je Spielstand kommen, merken sich hier, dass sie gezeigt sind. Proben und Tests: leer, je Kampf neu
 var flaggen := {}
@@ -425,7 +426,7 @@ func _setup_world() -> void:
 	add_child(sun)
 	if ort == "hoehle":
 		_build_cave()
-		Hoehlenlicht.baue(self, env, sun)     # Chef 28.12., 16:17: Licht nur aus sichtbaren Quellen (daten/hoehlenlicht.json)
+		Hoehlenlicht.baue(self, env, sun)     # Chef 01.01., 19:25: es leuchtet nur, was in der Welt leuchtet (daten/hoehlenlicht.json)
 	else:
 		_build_forest()
 	Kampfwasser.baue(forest, "hoehle" if ort == "hoehle" else "wald", _picture("erde", Color(0.42, 0.34, 0.24)))
@@ -1643,6 +1644,10 @@ func _fahrt_ziel(kf: Dictionary, sc: Vector2, sz: Vector2, per: float, vs: Vecto
 	var c_ziel := a_mid
 	if not ziel_ids.is_empty():
 		var f_box_d := _fahrt_box(ziel_ids, true)
+		if f_box_d.is_empty() and nah_an:     # K1-143 (Chef 01.01., 21:15): der Akzent gilt einem Gefallenen, der zählt nicht mehr; die Linse fuhr dann ganz hinaus
+			f_box_d = _fahrt_box(fokus, true)
+			if f_box_d.is_empty():
+				f_box_d = alle
 		if not f_box_d.is_empty():
 			var f_mn: Vector2 = f_box_d.mn
 			var f_mx: Vector2 = f_box_d.mx
@@ -3163,6 +3168,8 @@ func _play_say(e: Dictionary) -> void:
 		lands = int(step + los + arrives_ms)
 		if fx == "ARROW":     # Chef 10.12., 21:57: der Klang des Schusses kam vor dem Pfeil; er klingt, wenn der Pfeil die Sehne verlässt
 			pfeil_los = int(step + los)
+		elif not figures[actor].zauber_bewegung(fx).is_empty() and Figur.zauber_cast_daten(fx).is_empty():
+			pfeil_los = int(step + los)     # K1-137: ebenso der Klang des Zaubers, wenn er die Hand verlässt (zauber_cast.json „standard“)
 		busy_ms = maxi(busy_ms, figures[actor].busy_ms)     # 348.7b: Seitenschritt hin und zurück
 	# 438 (Prüfer Film 08:18: Würfelzeile, Schaden und Leiste 0:07,9, der Wolf trifft den Helden erst 0:09,7): Meldung, Würfel,
 	# Lebensleisten und Bedienfeld erst beim Aufschlag (DESIGN-ABNAHME: „Bewegung zuerst, dann eine einzige Textzeile mit Ausgang
