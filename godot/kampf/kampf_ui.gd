@@ -479,7 +479,7 @@ func _process(_dt: float) -> void:
 	# Die Erklärung im ersten Kampf (Kampf lesbar E2, Chef 08.12.) entfällt: Chef 16.12., 08:54 „dieser eingeblendete Text … ist so
 	# klein und futzelig … können wir mal … weglassen“, 09:00 „die einmalige Anzeige auch nicht brauchen“; dafür „?“ (handbuch_zeigen)
 	if kerbe != null and log_area != null:     # Kampf lesbar: die Planzeilen folgen jedem Tipp am Daumen
-		var pz := str(kerbe.planzeilen())
+		var pz := str([kerbe.planzeilen(), kerbe.gegner_zeile(), kerbe.gegner_warum()])
 		if pz != _planzeilen_alt:
 			_planzeilen_alt = pz
 			log_area.queue_redraw()
@@ -579,6 +579,7 @@ func _draw_log() -> void:
 		for z: Array in kerbe.planzeilen():
 			for row in _wrap(_words_farbe(String(z[0]), z[1]), w, fs):
 				plan_rows.append(row)
+		h -= kerbe.zeile_malen(log_area)     # K1-138: die Zeile des Menüs am Gegner
 	h -= plan_rows.size() * lh
 	# like SkirmishScreen: the lines above, „▴ ganzer Bericht“ under them on the right
 	var y := h - (fs2 * 1.3 if more else 0.0)
@@ -1545,7 +1546,7 @@ func _kerb_leiste(f: Variant, matt: bool, reach: Array) -> void:
 	var frei: bool = not matt and not plan
 	var steht := _grund("plan") if plan else []
 	var mitte := [
-		_button(t("Angriff", "Attack") + _anzahl(f.schuss_zahl()), frei and not reach.is_empty(), func() -> void:
+		_button(t("Angriff", "Attack") + _anzahl(kerbe.schuss_zahl(f)), frei and not reach.is_empty(), func() -> void:
 			if vs.knopf(f, reach) == "liste":
 				_set_pick("target"), false, true, _kerb_tip("tip.angriff", Tips.ATTACK), steht),
 		_button(t("Können", "Abilities"), frei and not m.moves(f).is_empty(), func() -> void: _set_pick("skills"), false, true, Tips.SKILLS,

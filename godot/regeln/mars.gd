@@ -3547,6 +3547,31 @@ func zauber_bonus(f: Fighter, mode: int) -> float:
 	return _brs_bonus(mode, _treffer_mod(f, true)) + _beistand(f)
 
 
+## K1-138 (Chef 01.01.: „klar muss da stehen, was ankommt“): der Schaden eines Schlags in zwei Teilen, vor den Würfeln (Grund) und
+## nach Streuung und Rüstung (Ende). Wurf (_brs_waffe, _brs_zauber, kerbe.gd held_schlag) und Anzeige (kerbe.gd spanne) rechnen hier.
+## Grund einer Waffe: Waffe × Güte und Abnutzung + Grundwert (870.6), dann Berserkertrank (2.3c), Finte und Ruhige Hand (K1-017),
+## Kampfhandlung [mod] und Pfeilart (K1-120)
+func waffe_grund(f: Fighter, wd: Dictionary, zweite: bool, pfeil: Dictionary, mod := {}) -> float:
+	var gw = wd.get("grundwert")
+	return (float(wd["schaden"]) * BrsKampf.faktor_held(f.b, zweite) + (float(f.b.werte.get(gw, 0)) if gw != null else 0.0)) \
+			* berserker_faktor(f) * f.naechster_schaden * float(mod.get("schaden", 1.0)) * float(pfeil.get("schaden", 1.0))
+
+
+## Grund eines Zaubers [z] (werte.json): Zauber + Grundwert der Schule (952 D), mal Zauberschaden der Ausrüstung (870.6)
+func zauber_grund(f: Fighter, z: Dictionary) -> float:
+	return (float(z["schaden"]) + float(f.b.werte.get(BrsKampf.zauber_grundwert(String(z["schule"])), 0))) * _zauber_faktor(f)
+
+
+## Ende einer Kampfhandlung: Schwäche [schw], dann Schwächung und Sättigung als Faktor (870.6)
+func waffe_ende(f: Fighter, schaden: float, schw: float) -> int:
+	var n := roundi(schaden * schw)
+	return maxi(0, roundi(n * _schaden_faktor(f)) if schw > 0.0 else n)
+
+
+func zauber_ende(f: Fighter, schaden: float, schw: float) -> int:
+	return maxi(0, roundi(schaden * schw * (_schaden_faktor(f) if schw > 0.0 else 1.0)))
+
+
 ## Held oder Söldner schlägt mit der Waffe: Fertigkeit der Waffengruppe gegen die Abwehr des Gegners, Schaden (Waffe + Grundwert)
 ## × (1 + Fertigkeit/100) × Stufenfaktor, kritisch nach zweitem Grundwert und Fertigkeit (952 D), minus Rüstung (sim.py kampf, Held handelt)
 func _brs_waffe(f: Fighter, t: Fighter, advantage: bool, cover: bool, with_weapon, mod := {}) -> void:
@@ -3558,17 +3583,13 @@ func _brs_waffe(f: Fighter, t: Fighter, advantage: bool, cover: bool, with_weapo
 	var zweite: bool = f.zweite() if with_weapon == null else w != f.main_weapon()
 	var gruppe := BrsKampf.waffe_held(f.b, wsheet, zweite)     # 870.2: Haupt- aus dem Kampfblatt
 	var wd: Dictionary = W["waffen"].get(gruppe, W["waffen"]["Faustkampf"])
-	var gw = wd.get("grundwert")
-	var grund := float(wd["schaden"]) * BrsKampf.faktor_held(f.b, zweite) + (float(f.b.werte.get(gw, 0)) if gw != null else 0.0)     # 870.6: Güte
 	var pfeil := f.verbrauche(zweite)
-	grund *= float(pfeil.get("schaden", 1.0))     # K1-120: die Pfeilart
+	var grund := waffe_grund(f, wd, zweite, pfeil, mod)
 	var bonus := waffe_bonus(f, mode, wd, mod)
-	grund *= f.naechster_schaden     # K1-017: Finte, Ruhige Hand
 	f.naechster = 0.0
 	f.naechster_schaden = 1.0
 	f.zweite_benutzt = f.zweite_benutzt or zweite     # 3.5: dann nutzt sie ab
 	f.geschlagen = true
-	grund *= float(mod.get("schaden", 1.0)) * berserker_faktor(f)     # 2.3c: Berserkertrank
 	var e := {}
 	var hit := false
 	var flattert := false
@@ -3594,8 +3615,7 @@ func _brs_waffe(f: Fighter, t: Fighter, advantage: bool, cover: bool, with_weapo
 		_say(fehl_text(f, t, info), f.id, t.id, 0, info)
 		return
 	var schw := _schwaeche(f, t, wd.get("typ"), info)     # 870.5 (870a 8 A)
-	var n := roundi(float(e.schaden) * schw)
-	n = maxi(0, roundi(n * _schaden_faktor(f)) if schw > 0.0 else n)     # 870.6: Schwächung, Sättigung als Faktor
+	var n := waffe_ende(f, float(e.schaden), schw)
 	_vor_treffer(t, wd.get("typ"))
 	_hurt(t, n, f.id, treffer_zeile(f, t, n), info, true)
 	_gegenwirkung(f, t, wd.get("typ"))
@@ -3632,7 +3652,7 @@ func _brs_zauber(f: Fighter, t: Fighter, z: Dictionary) -> void:
 	var mode := _row_mode(f, t, false)
 	var schule := String(z["schule"])
 	var fert := float(f.b.fert.get(schule, 0))
-	var grund := (float(z["schaden"]) + float(f.b.werte.get(BrsKampf.zauber_grundwert(schule), 0))) * _zauber_faktor(f)     # 870.6: Zauberschaden der Ausrüstung; 952 D
+	var grund := zauber_grund(f, z)
 	var e := {}
 	for i in 30:     # Testmenü „Rettung nie“: Gegner wehren keinen Zauber ab
 		e = BrsKampf.schlag(dice, fert, float(t.b.abwehr), grund,
@@ -3646,7 +3666,7 @@ func _brs_zauber(f: Fighter, t: Fighter, z: Dictionary) -> void:
 		_say(fehl_text(f, t, info), f.id, t.id, 0, info)
 		return
 	var schw := _schwaeche(f, t, z.get("typ"), info)     # 870.5 (870a 8 A)
-	var n := maxi(0, roundi(float(e.schaden) * schw * (_schaden_faktor(f) if schw > 0.0 else 1.0)))
+	var n := zauber_ende(f, float(e.schaden), schw)
 	_vor_treffer(t, z.get("typ"))
 	_hurt(t, n, f.id, treffer_zeile(f, t, n), info)
 	_gegenwirkung(f, t, z.get("typ"))
@@ -3697,11 +3717,9 @@ func kennt_schwaechen() -> bool:
 	return int(h.b["werte"].get("verstand", 0)) >= int(BrsKampf.w().get("welt", {}).get("wissen_verstand_ab", 6))
 
 
-func wissen(t: Fighter, sprache: int) -> String:
-	if t == null or t.monster == null:
-		return ""
-	var art := art_of(t.monster)
-	var alles := kennt_schwaechen()
+## kennt der Held, wie die Gegnerart von [t] die Schadensart [ty] verträgt? Tipp (wissen) und Schadensspanne (kerbe.gd spanne, Chef
+## 01.01., 19:53: „eine unbekannte Schwäche darf sich natürlich nicht in den Zahlen auswirken“) fragen hier
+func kennt_art(t: Fighter, ty: String) -> bool:
 	# Gedächtnis je Held (Chef 10.12., 13:23, Karte 13:27 „1: Verstand“, 13:35 „Ja zu 1, 2, 3, 4“): ohne Verstand 6 kennt der Held je
 	# Schadensart, was in diesem Kampf genannt wurde oder was er gelernt hat: so viele gewonnene Kämpfe, in denen es wirkte (Flaggen
 	# „gelernt:<art>|<typ>#<n>“, Kampfort._merke_wissen; Stärke und Treffer der Gefährten zählen mit), wie dem Verstand bis
@@ -3710,13 +3728,20 @@ func wissen(t: Fighter, sprache: int) -> String:
 	var h: Fighter = find("hero")
 	var verstand := int(h.b["werte"].get("verstand", 0)) if h != null and h.b.get("werte") is Dictionary else 0
 	var siege := maxi(int(welt.get("wissen_siege_min", 1)), int(welt.get("wissen_verstand_ab", 6)) - verstand)
-	var kennt := func(ty: String) -> bool:
-		return alles or schwaeche_gesagt.has(art + "|" + ty) or self.gesehen.has("gelernt:" + art + "|" + ty + "#" + str(siege))
+	var art := art_of(t.monster)
+	return kennt_schwaechen() or schwaeche_gesagt.has(art + "|" + ty) or self.gesehen.has("gelernt:" + art + "|" + ty + "#" + str(siege))
+
+
+func wissen(t: Fighter, sprache: int) -> String:
+	if t == null or t.monster == null:
+		return ""
+	var art := art_of(t.monster)
+	var alles := kennt_schwaechen()
 	var schwach := []
 	var stark := []
 	var sw: Dictionary = t.b.get("schwaeche", {}) if t.b.get("schwaeche") is Dictionary else {}
 	for ty in sw:
-		if not kennt.call(String(ty)):
+		if not kennt_art(t, String(ty)):
 			continue
 		var n: String = SCHADENSART.get(String(ty), [String(ty), String(ty)])[sprache]
 		if float(sw[ty]) > 1.0:

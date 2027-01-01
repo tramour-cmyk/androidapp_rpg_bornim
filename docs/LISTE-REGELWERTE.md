@@ -41,7 +41,7 @@ Nachschlagen (969, Chef 11.11., 15:49): jede Zahl des Bornimer Rollenspielsystem
 | `tun` | 1 | – | `regeln/kerbe.gd` |
 | `tun_schwer` | 2 | – | `regeln/kerbe.gd` |
 | `trank` | 1 | – | `regeln/kerbe.gd` |
-| `pfeil_wechseln` | 1 | – | `regeln/kerbe.gd` |
+| `pfeil_wechseln` | 1 | – | `kampf/kerbbild.gd`, `regeln/kerbe.gd` |
 | `kraft_schoepfen` | 1 | – | `regeln/kerbe.gd` |
 | `fliehen` | 3 | – | `regeln/kerbe.gd` |
 | `schwer` | Glutstrahlen, Flammenfächer, Glutkugel, Wuchtschlag, Schädelstoß, Durchschlag, Zwei auf einmal, Schildstoß | – | `regeln/kerbe.gd` |
@@ -415,7 +415,7 @@ Gelesen in: `regeln/lehrmeister.gd`
 
 - **Regel** (`DESIGN-BRS.md` „4. Heldenstufe und Erfahrung“): Zauber – Schaden wie Waffe mit Grundschaden des Zaubers, Fertigkeit = Schule
 - **Herkunft der Zahlen:** N 4: Zauber wie Waffe, Grundwert nach der Schule (schulen, 952 D), Fertigkeit = Schule; Grundschaden, Kosten, Heilung A
-- **Gelesen von:** `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, `regeln/kerbe.gd`, `regeln/mars.gd`, `skripte/kampfuebung.gd`, `tools/sim444/sim.py`, `tools/sim444/handlungen.py`
+- **Gelesen von:** `kampf/kerbbild.gd`, `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, `regeln/kerbe.gd`, `regeln/mars.gd`, `skripte/kampfuebung.gd`, `tools/sim444/sim.py`, `tools/sim444/handlungen.py`
 
 - **neu:** 870.3 (870a 3 A, Namen STORY-BRS-KOENNEN.md [870.14.zauber.*]): Zahlen A, gemessen mit 444 Teil 7; 'ab' = Fertigkeitswert der Schule; 'ziele': eins, reihe (vordere oder gewaehlte Reihe), drei (drei Strahlen, je ein Ziel)
 
@@ -459,12 +459,12 @@ Gelesen in: `regeln/mars.gd`, Sim.
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `schule` | Evokation | – | `regeln/brs_held.gd`, `regeln/kerbe.gd`, +2, Sim. |
-| `schaden` | 5 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +3, Sim. |
+| `schaden` | 5 | – | `kampf/kerbbild.gd`, `regeln/brs_held.gd`, +4, Sim. |
 | `kosten` | 3 | – | `regeln/kerbe.gd`, `regeln/mars.gd`, Sim. |
 | `art` | zauber | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +3, Sim. |
 | `typ` | – | – | `regeln/kerbe.gd`, `regeln/mars.gd`, Sim. |
 | `ab` | 10 | – | `regeln/brs_held.gd`, `regeln/mars.gd` |
-| `ziele` | eins | – | `regeln/kerbe.gd` |
+| `ziele` | eins | – | `kampf/kerbbild.gd`, `regeln/kerbe.gd` |
 
 - **arkan:** ohne Schadensart: keine Schwaeche, keine Staerke
 
@@ -4207,6 +4207,14 @@ Gelesen in: `regeln/pfeile.gd`
 | `grund` | 5 | – | `regeln/pfeile.gd` |
 | `jagd_je` | 10 | – | `regeln/pfeile.gd` |
 | `hoechstens` | 10 | – | `regeln/pfeile.gd` |
+
+### pfeile.probekampf
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `arrow_wood` | 14 | – | – |
+| `arrow_steel` | 6 | – | – |
+| `arrow_fire` | 5 | – | – |
 
 ### pfeile.start
 

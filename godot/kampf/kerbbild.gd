@@ -18,6 +18,7 @@ const Kerbe = preload("res://regeln/kerbe.gd")
 const Arena = preload("res://regeln/arena.gd")
 const Figur = preload("res://kampf/figur.gd")
 const Vorschau = preload("res://kampf/vorschau.gd")
+const Mars = preload("res://regeln/mars.gd")
 
 const GOLD := Color("#B59A6A")                  # kampf_ui GOLD: Rand einer geschlagenen Kerbe
 const ZEICHEN := Color("#D9BC82")               # kampf_ui BRIGHT: geplant, offen, Goldkerbe
@@ -128,6 +129,8 @@ func waehlender(auch_ziel := false):
 			haltung = wahl
 			gewaehlt = true
 		_start = [haltung, gewaehlt, gemerkt.get(f.id)]     # Abbrechen stellt diesen Stand wieder her
+		pfeil_vor = ""
+		gegner_grund = ""
 		vs.leeren()     # (6) jede Figur plant in ihrem eigenen Zug (Chef 13.12., 22:06)
 	return f
 
@@ -145,9 +148,32 @@ func plan(f, ziel_id: String, tun := Kerbe.WAFFE) -> Dictionary:
 		p = {"tun": tun, "ziel": ziel_id, "vertiefen": nach, "haltung": haltung}
 		if zurueck > 0:
 			p["zurueck"] = zurueck
+	var neu := _pfeil_vor()
+	if neu != "":     # K1-138: der gewählte Pfeilwechsel bleibt im Plan
+		p["pfeil_vor"] = neu
 	if tun == Kerbe.WAFFE and pfeil_text(f) != "":     # K1-135: das Schild am Ziel nennt Pfeilart und Zahl
-		p["name"] = pfeil_text(f)
+		p["name"] = pfeil_text(f, neu)
 	return p
+
+
+## K1-138 (wie Chef 30.12., 23:40 beim Waffenwechsel: er verfiel, sobald er den Gegner antippte): die Pfeilart, die unter „Wechsel“
+## gewählt, aber noch nicht bestätigt ist. Der Tipp auf einen Gegner oder Platz nimmt sie mit; ohne Vorschau gilt sie nicht mehr
+var pfeil_vor := ""
+
+
+func _pfeil_vor() -> String:
+	var o: Array = vs.plan.get("order", [])
+	if not vs.steht():
+		pfeil_vor = ""
+	elif not o.is_empty() and String(o[0]) == "arrow":
+		pfeil_vor = String(o[1])
+	return pfeil_vor
+
+
+## so viele Schüsse oder Würfe hat „Angriff“ noch, mit der gewählten Pfeilart; die eine Zahl für Knopf, Feld und Menü am Gegner
+func schuss_zahl(f: Variant) -> int:
+	var neu := _pfeil_vor()
+	return int(f.pfeile[neu]) if neu != "" else f.schuss_zahl()
 
 
 ## K1-135 (Chef 01.01.: „ich sehe auch nirgends, welche Pfeile ich überhaupt nutze“): Pfeilart [id] (sonst die eingelegte) und ihre
@@ -159,11 +185,13 @@ func pfeil_text(f: Variant, id := "") -> String:
 
 ## dazu die Zeile unten über den Lebensbalken: solange der Held wählt, schießt oder die Pfeilart wechselt (dann die neue)
 func _pfeil_zeile(f: Variant) -> Array:
-	var s := pfeil_text(f)
+	var s := pfeil_text(f, _pfeil_vor())
+	if ui.dice_on and not _angriff().is_empty():     # K1-138: die Zeile des Menüs am Gegner nennt den Pfeil
+		return []
 	if vs.steht():
 		var o: Array = vs.plan.get("order", [])
-		if not o.is_empty() and String(o[0]) == "arrow":
-			s = pfeil_text(f, String(o[1]))
+		if not o.is_empty() and String(o[0]) == "arrow" or vs.plan.has("pfeil_vor"):
+			pass
 		elif not o.is_empty() or String(vs.plan.get("tun", "")) != Kerbe.WAFFE:
 			s = ""
 	return [[s, ZIFFER]] if s != "" else []
@@ -194,7 +222,7 @@ func _loesen_kerben(f: Variant) -> int:
 
 
 func _rest(f: Variant) -> int:
-	return maxi(0, int(_m().gk.rest_nach_tun(f)) - zurueck_kerben(f))
+	return maxi(0, int(_m().gk.rest_nach_tun(f)) - zurueck_kerben(f) - (Kerbe._i("pfeil_wechseln") if _pfeil_vor() != "" else 0))
 
 
 ## Kerben, wie sie der Spieler beim Planen sieht: das erste ins Tun, dann vertieft, der Rest in der Haltung
@@ -205,6 +233,8 @@ func _plan_marken(f) -> Array:
 			out.append(Kerbe.M_GESCHLAGEN)
 	if vs.steht():     # (6) die stehende Vorschau: Kerben nach der gemeinsamen Rechnung (kerbe.gd rechnung)
 		var vor := out.size()
+		for i in int(vs.r.get("wechsel", 0)):
+			out.append(Kerbe.M_GESCHLAGEN)
 		for e: Array in vs.marken_plan(f):
 			out.append(e[0])
 		while out.size() - vor < int(f.gl.kerben):
@@ -796,6 +826,8 @@ func felder(f: Variant) -> Array:
 		for i in n:
 			aus.append(["handlung", true] if i < int(r.get("vorweg", 0)) else ["frei", true])
 		return aus
+	for i in int(r.get("wechsel", 0)):
+		aus.append(["wechsel", true])
 	for i in int(r.get("loesen", 0)):
 		aus.append(["loesen", true])
 	for i in int(r.get("weg_kerben", 0)):
@@ -825,11 +857,13 @@ func feld_wort(e: Array) -> String:
 			return ui.t("Flucht", "Run")
 		"frei":
 			return ui.t("frei", "free")
+		"wechsel":     # K1-138: der Pfeilwechsel vor dem Schuss, Wort wie sein Knopf
+			return ui.t("Wechsel", "Switch")
 		NACH:
 			return text("name.vertiefen")
 		"schuss":     # K1-135 (Chef 01.01.: „da sehe ich Schuss, da steht keine Zahl dabei“): beim Bogen mit Köcher die Zahl der Art
 			var f: Variant = waehlender()
-			return text("name.schuss") + (ui._anzahl(f.schuss_zahl()) if vs.steht() and f != null and f.pfeilart() != "" else "")
+			return text("name.schuss") + (ui._anzahl(schuss_zahl(f)) if vs.steht() and f != null and f.pfeilart() != "" else "")
 	return text("name." + String(e[0]))
 
 
@@ -878,6 +912,8 @@ func zug_beenden(f: Variant) -> void:
 ## „Abbrechen“: Vorschau weg, Wahl dieses Zugs zurück auf den Stand zu Zugbeginn
 func abbrechen(f: Variant) -> void:
 	vs.leeren()
+	pfeil_vor = ""
+	gegner_grund = ""
 	offen = false
 	nach = 0
 	zurueck = 0
@@ -948,6 +984,9 @@ func tip_an(p: Vector2) -> String:
 	for art: Variant in symbol_rects:
 		if (symbol_rects[art] as Rect2).has_point(p):
 			return text("tip." + ("vertiefen" if art == NACH else String(art)))
+	var tat := _gegner_zeichen_an(p)
+	if tat != "":     # K1-138: dieselben Tipps wie „Angriff“ und die Knöpfe unter „Können“
+		return text("tip.angriff") if tat == Kerbe.WAFFE else String((ui.koennen_tip(tat) + ["", ""])[clampi(int(ui.lang), 0, 1)])
 	for r: Rect2 in ziffer_rects:
 		if r.grow(8 * ui.dp).has_point(p):
 			return text("tip.ziffern")
@@ -1050,6 +1089,11 @@ func tippen(p: Vector2) -> bool:
 		vs.leeren()
 		ui.refresh()
 		return true
+	var tat := _gegner_zeichen_an(p)
+	if tat != "":     # K1-138: das Menü am Gegner vor der Gegnersuche, ein Zeichen kann vor einer Figur liegen
+		_gegner_wahl(f, tat)
+		return true
+	gegner_grund = ""
 	if offen:
 		for art in symbol_rects:
 			if (symbol_rects[art] as Rect2).has_point(p):
@@ -1085,6 +1129,7 @@ func tippen(p: Vector2) -> bool:
 	var ziele: Array = m.targets(f)
 	var vom_geist: Array = vs.r.get("ziele", []) if vs.steht() and vs.plan.get("hin") is Vector2 else []
 	if g != null:
+		offen = false     # K1-138: am Gegner geht sein Menü auf, das am Helden schließt; was dort gewählt ist, gilt
 		if g.id in vom_geist:     # vom Geisterplatz aus: hingehen und zuschlagen
 			var pg: Dictionary = plan(f, g.id)
 			pg["hin"] = vs.plan["hin"]
@@ -1164,7 +1209,21 @@ func _trifft_figur(x: Variant, p: Vector2) -> bool:
 ## (6) zuletzt, über allem: Draufsicht, Geisterfigur, Kosten, ✗; in der Draufsicht das Daumenmenü darüber
 func oberste(sr: Rect2) -> void:
 	var f = waehlender()
+	_gegner_plaetze(sr, f)
+	var ganz := [vs.plan, vs.r]
+	if f != null and _ohne_schild():     # K1-138: Chance und Name sagt die Zeile unten; am Ziel steht nur noch, warum es nicht geht
+		vs.plan = vs.plan.duplicate()
+		vs.plan["name"] = ""
+		vs.r = vs.r.duplicate()
+		vs.r["aussicht"] = []
+	for tun: String in gegner_rects:     # das Schild weicht den Kreisen aus wie den Namen (vorschau.gd belegt)
+		ui.name_rects["menue:" + tun] = gegner_rects[tun]
 	vs.zeichnen(sr, f)
+	for tun: String in gegner_rects:
+		ui.name_rects.erase("menue:" + tun)
+	vs.plan = ganz[0]
+	vs.r = ganz[1]
+	_gegner_menue(f)
 	if f != null and vs.karte:
 		symbol_rects.clear()
 		_menue(sr, f)
@@ -1226,3 +1285,324 @@ func _symbol(f, art: String) -> void:
 			nach -= 1
 	elif nach > 0:
 		nach -= 1
+
+# ---------------------------------------------------------------- Menü am Gegner (K1-138, Chef 01.01., 👍 454514489)
+
+## Chef 01.01., 17:35 („wenn Held oder Gefährte dran ist und ich habe aktiv die Steuerung“), 19:24 (halbrund wie am Helden, Mana und
+## „welche Schadensrange habe ich denn?“): steht die Vorschau eines Angriffs, liegen um den Gegner im Bogen die Waffe und die
+## Angriffszauber als Kreise; was das gewählte kostet und trifft, steht in einer festen Zeile über den Lebensbalken
+const MANA := Color("#6EA5F0")
+const MENUE_RADIUS := [90, 150, 260]     # Abstand vom Gegner in dp: nah, weiter weg, zur Not (Bedienmaß wie MENUE_DP, keine Spielzahl)
+const ZEILE_DP := 26.0     # feste Höhe einer Zeile des Menüs unten
+## Linien der Zauberzeichen im Maß 1 um die Mitte: [Linien, Punkte]
+const ZAUBER_LINIEN := {
+	"Z_FUNKEN": [[[Vector2(-1, 1), Vector2(-0.35, 0.35)], [Vector2(-1.05, 0.4), Vector2(-0.6, -0.05)]], []],     # Geschoss, der Kopf ist die Flamme
+	"Z_ARKAN": [[[Vector2(-1, 1), Vector2(0.1, -0.1)], [Vector2(0.1, -0.1), Vector2(0.2, -0.75), Vector2(0.95, -0.95), Vector2(0.75, -0.2), Vector2(0.1, -0.1)]], []],
+	"Z_STRAHLEN": [[[Vector2(-1, 0.3), Vector2(0.1, -0.8)], [Vector2(-0.75, 0.9), Vector2(0.6, -0.45)], [Vector2(-0.15, 1), Vector2(0.95, -0.1)]],
+		[Vector2(0.35, -1.05), Vector2(0.85, -0.7), Vector2(1.15, -0.3)]],
+}
+## Zeichen aus Wirkzeichen, [Kennung, Ecke, Größe] im selben Maß; Glutkugel und Gleißstrahl waren nicht im Entwurf: vorhandene Zeichen
+const ZAUBER_WIRK := {"Z_FUNKEN": ["BURN", Vector2(-0.3, -1.15), 1.5], "Z_GLUT": ["BURN", Vector2(-1.15, -1.15), 2.3], "Z_GLEISS": ["BEISTAND", Vector2(-1.15, -1.15), 2.3]}
+
+var gegner_rects := {}     # Tun -> Rect2 seines Kreises in diesem Bild, leer ohne Menü
+var gegner_grund := ""     # Tun des zuletzt angetippten gesperrten Zeichens; die Zeile sagt, warum es nicht geht
+var _gegner_ort: Array = []     # [Schlüssel, Mitte des Gegners, Mitten]: einmal gesucht, dann fest
+
+
+## der Angriff der stehenden Vorschau: [Gegner, Tun]; leer, wenn sie keinen Gegner trifft
+func _angriff() -> Array:
+	var o: Array = vs.plan.get("order", [])
+	var tun := String(vs.plan.get("tun", ""))
+	if not o.is_empty():
+		tun = String(o[1]) if String(o[0]) == "use" else ""
+	var g: Variant = _m().by_id(vs.ziel_id() if not o.is_empty() else String(vs.plan.get("ziel", ""))) if vs.steht() else null
+	return [g, tun] if g != null and g.side == "FOES" and g.standing() and not tun in ["", Kerbe.WARTEN, Kerbe.WURF, Kerbe.FLIEHEN] else []
+
+
+## Chance und Name stehen in der Zeile; mehrere Ziele und Deckung zeigt weiter das Schild am Ziel
+func _ohne_schild() -> bool:
+	var a: Array = vs.r.get("aussicht", [])
+	return ui.dice_on and not _angriff().is_empty() and (a.is_empty() or (a.size() == 1 and not bool(a[0]["deckung"])))
+
+
+## was [f] gegen [g] wählen kann: [[Tun, Grund der Sperre oder „“], …], die Waffe zuerst, dann die Angriffszauber
+func gegner_eintraege(f: Variant, g: Variant) -> Array:
+	var m: Variant = _m()
+	var aus := [[Kerbe.WAFFE, ""]]
+	for s: String in f.zauber:
+		if not (Mars.BrsKampf.w()["zauber"][m.ZAUBER[s]] as Dictionary).has("schaden"):
+			continue
+		var zu: Array = ui._grund_koennen(f, s)
+		if zu.is_empty() and not g in ui._zauberziele(f, s):
+			zu = Mars.X.MSG72_NOTARGET
+		var wort := String(zu[clampi(int(ui.lang), 0, 1)]) if not zu.is_empty() else ""
+		if wort == "" and not bool(m.gk.rechnung(f, m.gk.plan_aus(f, ["use", s, g.id]))["reicht"]):
+			wort = text("vorschau.reicht_nicht")
+		aus.append([s, wort])
+	return aus
+
+
+func _tun_name(f: Variant, tun: String) -> String:
+	if tun == Kerbe.WAFFE:
+		return text("name.schuss" if _m().gk._waffe(f).art == "fern" else "name.schlag")
+	return String(_m().skills[tun][["de", "en"][clampi(int(ui.lang), 0, 1)]])
+
+
+func _mana(tun: String) -> int:
+	var sk: Dictionary = _m().skills.get(tun, {})
+	return int(sk["amount"]) if String(sk.get("cost", "")) == "SPELL_POINTS" else 0
+
+
+## die Zeile zur Vorschau: [[Text oder Zahl der Kerben, Farbe], …]; leer ohne Angriff und bei freiem Schirm
+func gegner_zeile() -> Array:
+	var f: Variant = waehlender()
+	var a := _angriff()
+	if f == null or a.is_empty() or not ui.dice_on:
+		return []
+	var g: Variant = a[0]
+	var tun: String = a[1]
+	var r: Dictionary = vs.r
+	var name := _tun_name(f, tun)
+	var aus := [[name, ZEICHEN]]
+	if tun == Kerbe.WAFFE and f.pfeilart() != "":
+		aus.append([Pfeile.anzeige(_pfeil_vor() if _pfeil_vor() != "" else f.pfeilart(), ui.lang), ZIFFER])
+	for x: Dictionary in r.get("aussicht", []):
+		if x["id"] != g.id:
+			continue
+		aus.append([vs.prozente(x["chancen"]), ZIFFER])
+		var s: Array = _m().gk.spanne(f, g, tun, int(r.get("vertiefen", 0)), _pfeil_vor() if tun == Kerbe.WAFFE else "")
+		if not s.is_empty():
+			var mal: int = (x["chancen"] as Array).size()
+			aus.append(["%s%s %s" % ["%d × " % mal if mal > 1 else "", "%d–%d" % s if s[0] != s[1] else str(s[0]), ui.t(ui.MERKMAL_WORT["schaden"][0], ui.MERKMAL_WORT["schaden"][1])], ZIFFER])
+	var davor := aus.size()
+	for teil: Array in [["wechsel", "wechsel"], ["loesen", "loesen"], ["weg_kerben", "weg"]]:
+		if int(r.get(teil[0], 0)) > 0:
+			aus.append_array([[feld_wort([teil[1]]), ZEICHEN_MATT], [int(r[teil[0]]), GOLD]])
+	if r.get("heran", true) and not bool(r.get("ohne_tun", false)):
+		if aus.size() > davor:
+			aus.append([name, ZEICHEN_MATT])
+		aus.append([Kerbe.tun_kosten(String(_m().ZAUBER.get(tun, _m().HANDLUNG.get(tun, "")))), ZEICHEN])
+		if int(r.get("vertiefen", 0)) > 0:
+			aus.append_array([[text("name.vertiefen"), ZEICHEN_MATT], [int(r["vertiefen"]), ZEICHEN]])
+	if _mana(tun) > 0:
+		aus.append(["%d %s" % [_mana(tun), Sprache.texte["ui"]["sp"][["de", "en"][clampi(int(ui.lang), 0, 1)]]], MANA])
+	return aus
+
+
+## die zweite Zeile: warum das angetippte Zeichen gesperrt ist, sonst warum die Vorschau nicht geht
+func gegner_warum() -> String:
+	var a := _angriff()
+	if a.is_empty() or not ui.dice_on:
+		return ""
+	var f: Variant = waehlender()
+	for e: Array in gegner_eintraege(f, a[0]) if f != null and gegner_grund != "" else []:
+		if e[0] == gegner_grund and e[1] != "":
+			return "%s: %s" % [_tun_name(f, e[0]), e[1]]
+	if bool(vs.r.get("zu_nah", false)):
+		return text("grund.zu_nah")
+	return "" if vs.reicht() else text("vorschau.reicht_nicht")
+
+
+func _teil_breit(t: Array, fs: int) -> float:
+	return float(t[0]) * 13.0 * ui.dp if t[0] is int else ui.font.get_string_size(t[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+
+
+## die Zeile in Reihen umbrochen, die in [breit] passen (große Schrift); eine Kerbenzahl bleibt bei ihrem Wort
+func _reihen(zeile: Array, breit: float, fs: int) -> Array:
+	var aus := [[]]
+	var x := 0.0
+	for i in zeile.size():
+		var w: float = _teil_breit(zeile[i], fs) + 7.0 * ui.dp
+		var mit: float = _teil_breit(zeile[i + 1], fs) + 7.0 * ui.dp if i + 1 < zeile.size() and zeile[i + 1][0] is int else 0.0
+		if x > 0.0 and x + w + mit - 7.0 * ui.dp > breit and not zeile[i][0] is int:
+			aus.append([])
+			x = 0.0
+		aus[-1].append(zeile[i])
+		x += w
+	return aus
+
+
+## malt Zeile und Grund mittig an den Fuß von [o] (der Bericht, kampf_ui.gd _draw_log) und gibt ihre Höhe zurück; der Platz für den
+## Grund bleibt frei, damit beim Tippen nichts springt
+func zeile_malen(o: Control) -> float:
+	var zeile := gegner_zeile()
+	if zeile.is_empty():
+		return 0.0
+	var dp: float = ui.dp
+	var fs: int = ui.sp(15)
+	var reihen := _reihen(zeile, o.size.x, fs)
+	var warum := gegner_warum()
+	var hoch: float = (maxi(2, reihen.size() + (1 if warum != "" else 0))) * ZEILE_DP * dp
+	var y: float = o.size.y - hoch + ZEILE_DP * dp * 0.5
+	for reihe: Array in reihen:
+		var x: float = -7.0 * dp
+		for t: Array in reihe:
+			x += _teil_breit(t, fs) + 7.0 * dp
+		x = (o.size.x - x) * 0.5
+		for t: Array in reihe:
+			if t[0] is int:
+				for i: int in t[0]:
+					var kf := _form(Vector2(x + (6.0 + i * 13.0) * dp, y - 1.0 * dp), false, 1.0, dp)
+					o.draw_colored_polygon(kf, SCHNITT)
+					_seiten(o, kf, t[1], 1.3 * dp, dp)
+			else:
+				o.draw_string(ui.font, Vector2(x, y + fs * 0.33), t[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, t[1])
+			x += _teil_breit(t, fs) + 7.0 * dp
+		y += ZEILE_DP * dp
+	if warum != "":
+		o.draw_string(ui.font, Vector2(0, y + fs * 0.33), warum, HORIZONTAL_ALIGNMENT_CENTER, o.size.x, fs, ZEICHEN_MATT)
+	return hoch
+
+
+## das Zeichen des Menüs am Gegner unter dem Finger [p]: das nächste, dessen Kreis ihn deckt; „“ ohne
+func _gegner_zeichen_an(p: Vector2) -> String:
+	var best := ""
+	var nah: float = 26.0 * ui.dp
+	for tun: String in gegner_rects:
+		var d: float = (gegner_rects[tun] as Rect2).get_center().distance_to(p)
+		if d <= nah:
+			nah = d
+			best = tun
+	return best
+
+
+## Tipp auf das Zeichen [tun]: gesperrt nennt es den Grund und lässt den Plan, sonst wird es die Vorschau; ausgelöst wird wie überall mit
+## „Bestätigen“ oder dem zweiten Tipp auf den Gegner
+func _gegner_wahl(f: Variant, tun: String) -> void:
+	var a := _angriff()
+	gegner_grund = ""
+	if a.is_empty():
+		return
+	for e: Array in gegner_eintraege(f, a[0]):
+		if e[0] == tun and e[1] != "":
+			gegner_grund = tun
+	if gegner_grund == "" and tun != a[1]:
+		if tun == Kerbe.WAFFE:
+			vs.setzen(f, plan(f, a[0].id), a[0].id)
+		else:
+			_pfeil_vor()
+			ui._handlung(f, ["use", tun, a[0].id], _tun_name(f, tun))
+	ui.refresh()
+
+
+## die Kreise dieses Bilds: gegner_rects, leer ohne Angriff, bei offenem Menü am Helden und bei freiem Schirm
+func _gegner_plaetze(sr: Rect2, f: Variant) -> void:
+	gegner_rects.clear()
+	var a := _angriff()
+	if f == null or offen or a.is_empty() or not ui.dice_on:
+		return
+	var eintraege := gegner_eintraege(f, a[0])
+	var mitten := _gegner_mitten(sr, f, a[0], eintraege.size())
+	for j in mitten.size():
+		gegner_rects[eintraege[j][0]] = Rect2(mitten[j] - Vector2(26, 26) * ui.dp, Vector2(52, 52) * ui.dp)
+
+
+func _gegner_menue(f: Variant) -> void:
+	if gegner_rects.is_empty():
+		return
+	var a := _angriff()
+	var o: CanvasItem = ui.overlay
+	var dp: float = ui.dp
+	var zahl := schuss_zahl(f)
+	for e: Array in gegner_eintraege(f, a[0]):
+		var tun: String = e[0]
+		if not gegner_rects.has(tun):
+			continue
+		var zu: bool = e[1] != ""
+		var an: bool = tun == a[1]
+		var c: Vector2 = (gegner_rects[tun] as Rect2).get_center()
+		var wort := ui._anzahl(zahl).strip_edges() as String if tun == Kerbe.WAFFE else (str(_mana(tun)) if _mana(tun) > 0 else "")
+		o.draw_circle(c, 24 * dp, Color(0, 0, 0, 0.82))
+		o.draw_arc(c, 24 * dp, 0, TAU, 48, ZEICHEN if an else RAND, (2.0 if an else 1.2) * dp, true)
+		_gegner_zeichen(f, tun, c - Vector2(0, (7.5 if wort != "" else 0.0) * dp), 9.0 * dp, Color(ZEICHEN_MATT, 0.45) if zu else (ZEICHEN if an else ZEICHEN_MATT))
+		if wort != "":     # im Kreis ist für größere Schrift kein Platz: die Zeile unten wächst mit
+			var fs := int(15 * dp)
+			o.draw_string(ui.font, c + Vector2(-_teil_breit([wort], fs) * 0.5, 18 * dp), wort, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(ZIFFER if tun == Kerbe.WAFFE else MANA, 0.6 if zu else 1.0))
+
+
+func _gegner_zeichen(f: Variant, tun: String, c: Vector2, r: float, col: Color) -> void:
+	var o: CanvasItem = ui.overlay
+	if tun == Kerbe.WAFFE:
+		_zeichen(Kerbe.WACHSCHUSS if _m().gk._waffe(f).art == "fern" else Kerbe.GEGENSCHLAG, c, r, col, false)
+		return
+	if ZAUBER_WIRK.has(tun):
+		Wirkzeichen.mal(o, ZAUBER_WIRK[tun][0], c + ZAUBER_WIRK[tun][1] * r, ZAUBER_WIRK[tun][2] * r, col, ui.dp)
+	var linien: Array = (ZAUBER_LINIEN.get(tun, [[], []]) as Array)[0]
+	if tun == "Z_FAECHER":     # Fächer aus der Hand
+		var b := Wirkzeichen.bogen(Vector2(0, 1), 1.75, -144, -36, 12)
+		linien = [b, [Vector2(0, 1), b[0]], [Vector2(0, 1), b[6]], [Vector2(0, 1), b[12]]]
+	for l: Variant in linien:
+		var q := PackedVector2Array()
+		for p: Vector2 in l:
+			q.append(c + p * r)
+		o.draw_polyline(q, col, maxf(1.6 * ui.dp, r * 0.2), true)
+	for p: Vector2 in (ZAUBER_LINIEN.get(tun, [[], []]) as Array)[1]:
+		o.draw_circle(c + p * r, r * 0.14, col)
+
+
+## Umriss einer Figur im Bild, in der Draufsicht ihr Kreis
+func _umriss(x: Variant) -> Rect2:
+	var mr := _mitte_mass(x)
+	if vs.karte:
+		return Rect2(mr[0], Vector2.ZERO).grow(mr[1])
+	var fig: Variant = _k().figures.get(x.id)
+	if fig == null or not fig.visible:
+		return Rect2()
+	var h: float = ui._tall(fig)
+	var breit: bool = Figur.vier(fig.fighter) or (x.monster != null and _m().hat_merkmal(x.monster, "netz"))
+	var halb: float = h * (0.95 if breit else 0.45)
+	return Rect2(ui._foot(fig) - Vector2(halb, h), Vector2(halb * 2.0, h * 1.1))
+
+
+## die Mitten der [n] Kreise um den Gegner [g]: derselbe Bogen wie am Helden, gedreht und notfalls weiter weg, bis keiner eine Ansage,
+## einen Balken, einen Gegner, die Geisterfigur oder einen Schalter verdeckt und alle im freien Bild liegen; die Gruppe nur, wenn es
+## nicht anders geht. Einmal gesucht, dann fest, bis der Gegner im Bild wandert (Kamera)
+func _gegner_mitten(sr: Rect2, f: Variant, g: Variant, n: int) -> Array:
+	var dp: float = ui.dp
+	var c0: Vector2 = _mitte_mass(g)[0]
+	var oben := maxf(sr.position.y, ui.oben_frei())
+	var frei := Rect2(sr.position.x, oben, sr.size.x, minf(sr.end.y, ui.overlay.get_viewport_rect().size.y - ui.panel_height()) - oben)
+	var key := "%s %s %d %d %s %s" % [f.id, g.id, int(_m().gk.runde), n, vs.karte, frei.size.round()]
+	if not _gegner_ort.is_empty() and _gegner_ort[0] == key and (_gegner_ort[1] as Vector2).distance_to(c0) < 12.0 * dp:
+		return _gegner_ort[2]
+	var sperren: Array = vs.belegt()
+	for x: Variant in _m().gk.gegner():
+		if x.standing():
+			sperren.append(_umriss(x))
+	var pfad: PackedVector2Array = vs.r.get("pfad", PackedVector2Array())
+	if pfad.size() > 1 and not vs.karte and _k().figures.has(f.id):
+		var c: Vector2 = vs.bild_von(pfad[pfad.size() - 1])
+		var h: float = ui._tall(_k().figures[f.id])
+		sperren.append(Rect2(c.x - h * 0.16, c.y - h, h * 0.32, h * 1.06))
+	sperren = sperren.filter(func(q: Rect2) -> bool: return q.has_area())
+	var gruppe: Array = _m().fighters().filter(func(x: Variant) -> bool: return x.side == "PARTY" and x.standing()).map(_umriss)
+	var schritt := 36.0 if n > 4 else 45.0
+	var wunsch := 20.0 if c0.x <= frei.get_center().x else 160.0     # zur Seite mit mehr Platz
+	var best := []
+	var kosten := INF
+	for stufe in 2:
+		if kosten < 1000.0:     # frei: näher ist besser
+			break
+		for rad in range(MENUE_RADIUS[stufe], MENUE_RADIUS[stufe + 1] + 1, 5):
+			for dreh in range(0, 360, 6):
+				var k: float = (rad - MENUE_RADIUS[0]) * 2.0 + absf(rad_to_deg(angle_difference(deg_to_rad(wunsch), deg_to_rad(dreh))))
+				var mitten := []
+				for i in n:
+					if k >= kosten:
+						break
+					var w: float = deg_to_rad(dreh + (i - (n - 1) * 0.5) * schritt * (float(MENUE_RADIUS[0]) / rad))
+					var c := c0 + Vector2(cos(w), sin(w)) * rad * dp
+					mitten.append(c)
+					if not frei.grow(-27 * dp).has_point(c):
+						k = INF
+					for q: Rect2 in sperren:
+						k += 1000.0 if c.distance_to(c.clamp(q.position, q.end)) < 26 * dp else 0.0
+					for q: Rect2 in gruppe:
+						k += 25.0 if c.distance_to(c.clamp(q.position, q.end)) < 24 * dp else 0.0
+				if k < kosten:
+					kosten = k
+					best = mitten
+	if n > 1 and not best.is_empty() and best[0].y > best[-1].y:     # von oben nach unten wie am Helden
+		best.reverse()
+	_gegner_ort = [key, c0, best]
+	return best

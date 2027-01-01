@@ -595,13 +595,17 @@ func rechnung(f: Variant, p: Dictionary) -> Dictionary:
 	var kerbe := int(f.gl.kerben)
 	if p.has("pfeil"):     # K1-135: der Pfeilwechsel geht vorweg wie ein Trank, der Zug geht weiter
 		return {"vorweg": _i("pfeil_wechseln"), "reicht": kann_pfeil_wechseln(f, String(p["pfeil"])), "weiter": true, "tun": 0}
+	var wechsel := _i("pfeil_wechseln") if p.has("pfeil_vor") else 0     # K1-138: erst der Pfeilwechsel, dann Weg und Schuss (held_zug)
+	kerbe = maxi(0, kerbe - wechsel)
 	var frei_ := int(f.gl.frei)
 	var tun := String(p.get("tun", WAFFE))
 	var h := String(p.get("haltung", AUTO))
 	if h == AUTO:
 		h = vorschlag_haltung(f)
-	var r := {"loesen": 0, "felder": 0, "frei": 0, "weg_kerben": 0, "pfad": PackedVector2Array(), "tun": 0, "vertiefen": 0,
+	var r := {"wechsel": mini(wechsel, int(f.gl.kerben)), "loesen": 0, "felder": 0, "frei": 0, "weg_kerben": 0, "pfad": PackedVector2Array(), "tun": 0, "vertiefen": 0,
 		"halt": 0, "haltung": h, "reicht": true, "ziele": [], "sackgasse": false, "nachsetzen": [], "kein_weg": false}
+	if wechsel > 0 and not kann_pfeil_wechseln(f, String(p["pfeil_vor"])):
+		r["reicht"] = false
 	var nahe := gegner().filter(func(g: RefCounted) -> bool: return g.standing() and ab(g, f) == NAH)
 	var schnelle := nahe.filter(func(g: RefCounted) -> bool: return String(g.gl.get("tempo", "")) == "schnell")
 	if tun == FLIEHEN:     # Regel 13: alle Kerben, die Probe; ein schneller naher Gegner setzt nach (außer der Kampf ist aus)
@@ -1313,8 +1317,10 @@ func _setze_haltung(f, rest: int, h: String) -> void:
 		m._say("", f.id, null, 0, null, false, false, "KERBE_HALTUNG_" + String(f.gl.haltung).to_upper())
 
 
-## Ein Zug nach [p]: {tun: waffe | Z_… | H_… | warten | fliehen, ziel, loesen, trank, vertiefen, haltung}
+## Ein Zug nach [p]: {tun: waffe | Z_… | H_… | warten | fliehen, ziel, loesen, trank, vertiefen, haltung, pfeil_vor: Pfeilart, die vorher eingelegt wird}
 func held_zug(f, p: Dictionary) -> void:
+	if p.has("pfeil_vor"):     # K1-138: Wechsel und Schuss in einem Plan
+		pfeil_vorweg(f, String(p["pfeil_vor"]))
 	var kerbe := int(f.gl.kerben)
 	var frei_ := int(f.gl.frei)
 	var tun := String(p.get("tun", WAFFE))
@@ -1803,6 +1809,51 @@ func _lage_nach(f: RefCounted, t: RefCounted, von: Vector2) -> Array:
 	return lage
 
 
+## Ende eines Schlags mit Waffe oder Funkenpfeil (held_schlag und spanne): Schwäche [schw], Vertiefen oder Antwort [faktor],
+## Geschwächt und Sättigung, danach die Rüstung, von der eine Pfeilart nur einen Anteil zählen lässt
+func schlag_ende(f: RefCounted, t: RefCounted, sch: float, schw: float, faktor: float, pfeil: Dictionary, kritisch: bool) -> int:
+	sch *= schw
+	sch *= faktor
+	sch *= m._schaden_faktor(f)
+	return int(Brs.endschaden(sch, float(t.b.ruestung) * float(pfeil.get("ruestung", 1.0)), kritisch))
+
+
+## K1-138 (Chef 01.01., 19:24 „welche Schadensrange habe ich denn?“, 19:44 „klar muss da stehen, was ankommt“): [von, bis], was ein
+## nicht kritischer Treffer von [f] mit [tun] bei [t] abzieht, mit denselben Funktionen wie der Wurf; der Glückstreffer (brs.gd
+## schaden_roh) zählt zum oberen Ende. Eine Schwäche, Stärke oder Immunität zählt erst, wenn der Held sie kennt (19:53). [n] vertiefte
+## Kerben, [pfeil_id] die Pfeilart, sonst die eingelegte. Nur für die Anzeige: würfelt nicht, ändert nichts; leer ohne Angriff
+func spanne(f: RefCounted, t: RefCounted, tun: String, n := 0, pfeil_id := "") -> Array:
+	var W := BrsKampf.w()
+	var zauber: Dictionary = W["zauber"].get(String(m.ZAUBER.get(tun, "")), {})
+	var mod: Dictionary = m.handlung_mod(tun, m._hw(tun))
+	if t == null or t.side == f.side or (tun != WAFFE and not zauber.has("schaden") and mod.is_empty()):
+		return []
+	var wd := _waffe(f)
+	var pfeil: Dictionary = {} if zauber.has("schaden") else Pfeile.art(pfeil_id if pfeil_id != "" else f.pfeilart())
+	var typ: Variant = zauber.get("typ") if zauber.has("schaden") else wd.get("typ")
+	var fert := String(zauber["schule"]) if zauber.has("schaden") else String(wd.gruppe)
+	var schw := 1.0
+	if typ != null and m.kennt_art(t, String(typ)):
+		schw = float((t.b.get("schwaeche", {}) as Dictionary).get(String(typ), 1.0))
+	var gruende := [m.zauber_grund(f, zauber) if zauber.has("schaden") else m.waffe_grund(f, wd, wd.zweite, pfeil, mod)]
+	if not mod.is_empty() and m.wuerfe_von(tun) > 1:     # Finte und Ruhige Hand gelten nur für den ersten Wurf
+		gruende.append(gruende[0] / f.naechster_schaden)
+	var gemerkt := [Brs.letzter_streif, Brs.letzter_abgefangen]
+	var aus := []
+	for grund: float in gruende:
+		for z: Array in [[1.0, 0.0], [0.0, 1.0]]:     # [Glück, Streuung]: schwächster und stärkster Treffer
+			var d := float(int(f.b.stufe) - int(t.b.stufe))
+			var sch := Brs.schaden_roh(grund, float(f.b.fert.get(fert, 0)), d, z[0], 1.0, z[1])
+			if tun == WAFFE or tun == "Z_FUNKEN":
+				aus.append(schlag_ende(f, t, sch, schw, vertiefen_faktor(n), pfeil, false))
+				continue
+			sch = Brs.endschaden(sch, float(t.b.ruestung) * float(mod.get("ruestung", 1.0)) * float(pfeil.get("ruestung", 1.0)))
+			aus.append(m.zauber_ende(f, sch, schw) if zauber.has("schaden") else m.waffe_ende(f, sch, schw))
+	Brs.letzter_streif = gemerkt[0]
+	Brs.letzter_abgefangen = gemerkt[1]
+	return [aus.min(), aus.max()]
+
+
 ## Schlag des Helden mit [tun] (Waffe oder Funkenpfeil) wie glut2.py held_schlag: Treffer gegen die Abwehr, Schaden mal Schwäche
 ## und [faktor] (Vertiefen, Antwort), nach der Rüstung; Antworten nie kritisch und ohne Ungunst des Flatterns (Regel 7)
 func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := false) -> bool:
@@ -1821,18 +1872,15 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 	if tun == "Z_FUNKEN":
 		var zb: Dictionary = W["zauber"]["Funkenpfeil"]
 		f.sp -= int(zb["kosten"])
-		grund = (float(zb["schaden"]) + float(f.b.werte.get(BrsKampf.zauber_grundwert(fert_name), 0))) * m._zauber_faktor(f)     # 870.6: Zauberschaden der Ausrüstung
+		grund = m.zauber_grund(f, zb)
 		typ = zb.get("typ")
 		m.casting = m.ZAUBER_FX.get(tun)
 		m._say(m.fmt(X.MSG72_CASTS, m.lang, [f.name(m.lang), m.ZAUBER_NAME[tun][m.lang]]), f.id)
 	else:
 		var wd := _waffe(f)
-		var gw = wd.get("grundwert")
-		grund = float(wd["schaden"]) * BrsKampf.faktor_held(f.b, wd.zweite) + (float(f.b.werte.get(gw, 0)) if gw != null else 0.0)     # 870.6: Güte
-		grund *= m.berserker_faktor(f) * f.naechster_schaden     # 2.3c: Berserkertrank, nur die Waffe; K1-017: Finte, Ruhige Hand
 		typ = wd.get("typ")
 		pfeil = f.verbrauche(wd.zweite)
-		grund *= float(pfeil.get("schaden", 1.0))
+		grund = m.waffe_grund(f, wd, wd.zweite, pfeil)
 		f.naechster = 0.0
 		f.naechster_schaden = 1.0
 		f.zweite_benutzt = f.zweite_benutzt or wd.zweite     # 3.5: dann nutzt sie ab
@@ -1869,10 +1917,8 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 		zk = 0.0
 	info[7] = krit > 0.0 and zk * 100.0 < krit
 	var sch := Brs.schaden_roh(grund, fw, float(int(f.b.stufe) - int(t.b.stufe)), zg, zk, zs, krit)
-	sch *= m._schwaeche(f, t, typ, info)     # wie alt: Faktor, beim ersten Mal die Zeile (870a 8 A)
-	sch *= faktor
-	sch *= m._schaden_faktor(f)     # wie alt: Geschwächt, Sättigung
-	var n := int(Brs.endschaden(sch, float(t.b.ruestung) * float(pfeil.get("ruestung", 1.0)), bool(info[7])))
+	var schw: float = m._schwaeche(f, t, typ, info)     # wie alt: Faktor, beim ersten Mal die Zeile (870a 8 A)
+	var n := schlag_ende(f, t, sch, schw, faktor, pfeil, bool(info[7]))
 	m._vor_treffer(t, typ)     # 870.5: Wiedergänger bleibt nach Feuer oder Licht liegen
 	m.zauber_treffer = tun if tun != WAFFE else ""     # die Meldung trägt den Zauber (Übung der Schule)
 	m.casting = zauberbild

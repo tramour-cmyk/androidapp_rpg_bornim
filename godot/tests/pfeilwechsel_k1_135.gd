@@ -228,6 +228,10 @@ func _zeilen() -> Array:
 	return kf.ui.kerbe.planzeilen().map(func(z: Array) -> String: return String(z[0]))
 
 
+func _menuezeile() -> Array:
+	return kf.ui.kerbe.gegner_zeile().map(func(z: Array) -> String: return str(z[0]))
+
+
 func _bedienung() -> void:
 	root.size = Vector2i(540, 1170)
 	var a: Variant = await _starte({HOLZ: 14, STAHL: 6, BRAND: 5, "arrow_poison": 0}, HOLZ, "dagger")
@@ -237,7 +241,8 @@ func _bedienung() -> void:
 	ok("Holzpfeil ×14" in _zeilen(), "Pfeilart und Zahl stehen unten (%s)" % [_zeilen()])
 	var g: Variant = kf.mars.gk.gegner()[0]
 	await _tipp(g)
-	ok(ui.kerbe.vs.steht() and "Holzpfeil ×14" in _zeilen() and "Schuss ×14" in _worte() and String(ui.kerbe.vs.plan.get("name", "")) == "Holzpfeil ×14",
+	# K1-138: beim Zielen nennt die Zeile des Menüs am Gegner die Art, die Zahl steht im Feld, am Knopf und am Kreis
+	ok(ui.kerbe.vs.steht() and "Holzpfeil" in _menuezeile() and _finde("Angriff ×14") != null and "Schuss ×14" in _worte() and String(ui.kerbe.vs.plan.get("name", "")) == "Holzpfeil ×14",
 			"Gegner angetippt: Art und Zahl am Gegner, im Feld und unten (%s, %s)" % [_worte(), ui.kerbe.vs.plan])
 	await _druecke("Abbrechen")
 
@@ -281,7 +286,7 @@ func _bedienung() -> void:
 	ok(_finde("Waffe: ") != null and not _finde("Waffe: ").disabled, "die Zweitwaffe ist danach noch frei")
 	await _druecke("Zurück")
 	await _tipp(g)
-	ok("Schuss ×5" in _worte() and "Brandpfeil ×5" in _zeilen(), "der nächste Schuss zeigt den neuen Pfeil (%s)" % [_worte()])
+	ok("Schuss ×5" in _worte() and "Brandpfeil" in _menuezeile(), "der nächste Schuss zeigt den neuen Pfeil (%s)" % [_worte()])
 	await _druecke("Bestätigen")
 	f = await _wahl()
 	ok(int(f.verschossen.get(BRAND, 0)) >= 1 and int(f.verschossen.get(HOLZ, 0)) == 0, "verschossen ist die neue Art (%s)" % f.verschossen)

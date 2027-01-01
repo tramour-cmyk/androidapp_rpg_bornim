@@ -122195,6 +122195,12 @@
    "jagd_je": 10,
    "hoechstens": 10
   },
+  "_probekampf": "K1-138: Köcher im Probekampf des Testmenüs, mehrere Arten, damit der Pfeilwechsel zu sehen ist (spiel.gd); kein Spielwert",
+  "probekampf": {
+   "arrow_wood": 14,
+   "arrow_steel": 6,
+   "arrow_fire": 5
+  },
   "_start": "Pfeile im Köcher eines neuen Helden je Herkunft (spiel.gd startvorrat)",
   "start": {
    "Jägerkind": {

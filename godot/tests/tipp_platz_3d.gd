@@ -264,7 +264,10 @@ func _lauf() -> void:
 	if not woelfe.is_empty():
 		await _tipp(K._mitte_mass(woelfe[0])[0])
 		await _warte(3)
+	# K1-138: statt des Schilds stehen die Kreise des Menüs am Gegner, für sie gilt dasselbe
 	var kr: Rect2 = vs.kosten_rect
+	if not K.gegner_rects.is_empty():
+		kr = (K.gegner_rects.values()[0] as Rect2).grow(-2 * kf.ui.dp)
 	var boden: float = root.get_visible_rect().size.y - float(kf.ui.panel_height())
 	_pruef(vs.marke != "" and kr.has_area() and kr.end.y <= boden and not kr.intersects(kf.ui.karte_rect) and not kr.intersects(kf.ui.dice_rect),
 		"Kostenschild %s bei %s: %s, Szene endet bei %.0f, Schalter %s %s" % [vs.marke, root.size, kr, boden, kf.ui.karte_rect, kf.ui.dice_rect])

@@ -96,7 +96,8 @@ func _lage(kf: Variant) -> String:
 func _bild(ui: Variant) -> Dictionary:
 	return {"ansagen": ui.sign_rects.size(), "zeichen": ui.sign_of.size(), "balken": ui.balken_of.size(), "namen": ui.name_rects.size(),
 		"zustand": ui.status_rects.size(), "zugleiste": ui.turns_bottom > 0.0, "kerben": ui.kerbe._oben.size(),
-		"kerbflaechen": ui.kerbe.holz_rects.size(), "bericht": ui.log_box.visible, "prozente": ui.kerbe.vs.kosten_rect.has_area(),
+		"kerbflaechen": ui.kerbe.holz_rects.size(), "bericht": ui.log_box.visible, "prozente": ui.kerbe.vs.kosten_rect.has_area() or not ui.kerbe.gegner_zeile().is_empty(),     # K1-138: die Chance steht in der Zeile unten
+		"menue": not ui.kerbe.gegner_rects.is_empty(),
 		"hilfe": ui.hilfe_rect.has_area(), "draufsicht": ui.karte_rect.has_area(), "kasten": roundi(ui.panel.size.y)}
 
 
@@ -114,7 +115,7 @@ func _lauf() -> void:
 	var wolf: String = await _lage(kf)
 	var vorher := _bild(ui)
 	ok(ui.dice_on and vorher.ansagen > 0 and vorher.balken > 0 and vorher.zustand > 0 and vorher.zugleiste and vorher.kerben > 0 and vorher.bericht
-		and vorher.prozente and vorher.hilfe and vorher.draufsicht, "Vorgabe an, alles steht: %s" % vorher)
+		and vorher.prozente and vorher.menue and vorher.hilfe and vorher.draufsicht, "Vorgabe an, alles steht: %s" % vorher)
 	var ring_vor: int = _bodenringe(ui)
 	# --- aus
 	await _tipp(ui, ui.dice_rect.get_center())
@@ -122,7 +123,7 @@ func _lauf() -> void:
 	ok(not ui.dice_on, "ein Tipp auf den Schalter stellt aus")
 	for was: String in ["ansagen", "zeichen", "balken", "namen", "zustand", "kerben", "kerbflaechen"]:
 		ok(aus[was] == 0, "aus: %s %d" % [was, aus[was]])
-	for was: String in ["zugleiste", "bericht", "prozente", "hilfe", "draufsicht"]:
+	for was: String in ["zugleiste", "bericht", "prozente", "menue", "hilfe", "draufsicht"]:
 		ok(not aus[was], "aus: %s weg" % was)
 	ok(int(aus.kasten) < int(vorher.kasten), "aus: der Kasten wird niedriger (%d statt %d), das Bild größer" % [aus.kasten, vorher.kasten])
 	ok(ui.dice_rect.has_area() and ui.dice_rect.end.y <= ui.panel.get_global_rect().position.y + 1.0, "aus: der Schalter steht über dem Kasten")

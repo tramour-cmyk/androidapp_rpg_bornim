@@ -89,6 +89,20 @@ func _pruefe(kf: Variant, wo: String) -> void:
 		return     # er kommt nur heran und greift diesmal nicht an: kein Schild
 	var kr: Rect2 = ui.kerbe.vs.kosten_rect
 	var auf := []
+	# K1-138: bei einem Ziel ohne Deckung ersetzt die Zeile unten das Schild; dann gelten dieselben Grenzen für die Kreise am Gegner
+	var dp: float = ui.dp
+	var ohne: bool = ui.kerbe._ohne_schild() and ui.kerbe.vs.reicht()
+	if ui.kerbe.gegner_rects.is_empty() or ui.kerbe.gegner_zeile().is_empty():
+		auf.append("kein Menü am Gegner")
+	for tun: String in ui.kerbe.gegner_rects:
+		var c: Vector2 = (ui.kerbe.gegner_rects[tun] as Rect2).get_center()
+		var liegt := func(q: Rect2) -> bool: return c.distance_to(c.clamp(q.position, q.end)) < 24 * dp
+		if (ui.sign_rects as Array).any(liegt) or (ui.name_rects.values() as Array).any(liegt) or (ui.balken_of.values() as Array).any(func(p: Vector2) -> bool: return liegt.call(Rect2(p, Vector2(44, 4) * dp))):
+			auf.append("Kreis %s auf Ansage, Name oder Balken" % tun)
+		if c.y - 24 * dp < ui.turns_bottom or c.y + 24 * dp > root.get_visible_rect().size.y - float(ui.panel_height()) or c.x < 24 * dp or c.x > root.get_visible_rect().size.x - 24 * dp:
+			auf.append("Kreis %s außerhalb" % tun)
+		if kr.has_area() and liegt.call(kr):
+			auf.append("Kreis %s auf dem Schild" % tun)
 	for q: Rect2 in ui.sign_rects:
 		if kr.intersects(q):
 			auf.append("Ansage %s" % q)
@@ -98,14 +112,14 @@ func _pruefe(kf: Variant, wo: String) -> void:
 	for id: Variant in ui.name_rects:
 		if kr.intersects(ui.name_rects[id]):
 			auf.append("Name %s" % id)
-	if kr.position.y < ui.turns_bottom:
+	if not ohne and kr.position.y < ui.turns_bottom:
 		auf.append("Zugleiste")
 	if kr.end.y > root.get_visible_rect().size.y - float(ui.panel_height()):
 		auf.append("Kasten")
 	if kr.position.x < 0.0 or kr.end.x > root.get_visible_rect().size.x:
 		auf.append("Bildrand")
-	if not kr.has_area():
-		auf.append("kein Schild")
+	if kr.has_area() == ohne:
+		auf.append("Schild da: %s" % kr.has_area())
 	if not ui.kerbe.vs.reicht():
 		zu_teuer += 1
 	if (ui.kerbe.vs.r.get("aussicht", []) as Array).size() >= 3:
