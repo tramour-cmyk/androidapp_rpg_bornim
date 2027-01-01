@@ -174,7 +174,7 @@ func im_spiel() -> void:
 	for x in range(24, 32): pruefe("Weg zur Tuer frei %d/14" % x, spiel.karte.begehbar(Vector2i(x, 14)), true)
 	pruefe("Klopfen an der Schmiede", spiel.angebot(Vector2i(30, 14))[0], "ENTER")
 	pruefe("um den Amboss herum", spiel.karte.weg_eck(Vector2i(31, 14), Vector2i(33, 14)).size() > 2, true)
-	pruefe("kein Knopf am Amboss", spiel.angebot(davor), ["", ""])
+	pruefe("nichts zu flicken: kein Knopf am Amboss", spiel.angebot(davor), ["", ""])
 	spiel.betrete("village", f, "UP")
 	pruefe("alter Spielstand auf der Kachel des Ambosses: davor", spiel.held.kachel, davor)
 	spiel.betrete("village", start, "UP")
@@ -200,8 +200,17 @@ func im_spiel() -> void:
 	spiel.werte = wanderer_
 	await tippe_amboss(spiel, f)
 	for i in 90: await process_frame
+	pruefe("Wanderer: kein Knopf am Amboss", spiel.angebot(davor), ["", ""])
 	pruefe("Wanderer tippt auf den Amboss: nichts geschieht", [spiel.held.kachel, spiel.reparatur_schirm, spiel.bratring, spiel.ui.textfeld.visible], [start, null, null, false])
 	spiel.werte = n[1]
+	# K1-133 (Chef 01.01., 337.2: „Keine Aktionstaste zum Schmieden / Flicken“): steht er davor, bietet der Aktionsknopf das Flicken an
+	pruefe("Lehrling mit Metall zu flicken: Knopf am Amboss", spiel.angebot(davor), ["MEND", ""])
+	spiel.held.setze(davor, "UP")
+	spiel._aktion()
+	pruefe("der Knopf öffnet die Liste", spiel.reparatur_schirm != null and spiel.reparatur_schirm.selbst, true)
+	spiel.reparatur_schirm.zu.emit(false)
+	await process_frame
+	spiel.held.setze(start, "UP")
 	# steht einer auf dem Platz davor, stellt er sich daneben
 	var leute: Array = spiel.leute.get_children().filter(func(l: Node) -> bool: return l is Leute)
 	if leute.is_empty():   # im Kerntest stehen ohne Kaufmodelle keine Dorfbewohner da; sonst ist das ein Fehler

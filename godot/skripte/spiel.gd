@@ -547,7 +547,7 @@ func vor_ihm(t: Vector2i) -> Vector2i:
 	if not karte.ausgang(t).is_empty(): return t
 	var vorn := Vector2i(roundi(sin(held.rotation.y)), roundi(cos(held.rotation.y)))
 	for d in [vorn] + NACHBARN:
-		if karte.tuer(t + d) or zeichen_lesbar(t + d) or brett(t + d) or rast_kachel(t + d) != "" or kiste(t + d) != {} or ansehbar(t + d) or fund(t + d) or gitter_zu(t + d) or kraut_da(t + d) or not Wandfackeln.dunkel(karte, t + d, t).is_empty() or d == vorn and not Wandfackeln.bei(karte, t + d, t).is_empty(): return t + d
+		if karte.tuer(t + d) or zeichen_lesbar(t + d) or brett(t + d) or rast_kachel(t + d) != "" or kiste(t + d) != {} or ansehbar(t + d) or fund(t + d) or gitter_zu(t + d) or flickt_an(t + d) or kraut_da(t + d) or not Wandfackeln.dunkel(karte, t + d, t).is_empty() or d == vorn and not Wandfackeln.bei(karte, t + d, t).is_empty(): return t + d
 	for d in NACHBARN:     # eine brennende Wandfackel neben ihm zuletzt: Löschen verdeckt weder Truhe noch Tür
 		if not Wandfackeln.bei(karte, t + d, t).is_empty(): return t + d
 	return Vector2i(-1, -1)
@@ -564,6 +564,7 @@ func angebot(t: Vector2i) -> Array:
 	if zeichen_lesbar(z) or brett(z): return ["READ", ""]
 	if kiste(z) != {}: return ["OPEN", ""]   # 490 Tile.CHEST (Navigation: OPEN)
 	if fund(z): return ["LOOK", ""]   # 542 Jobs.findAt: Jorins Fetzen am Steinkreis
+	if flickt_an(z): return ["MEND", ""]   # K1-133 (Chef 01.01., 337.2: „Keine Aktionstaste zum Schmieden / Flicken“)
 	if kraut_da(z): return ["GATHER", ""]   # Mainz 23.12.: Heilkraut vor ihm (Zeichen Korb, aktionsknopf.gd)
 	var wf := Wandfackeln.bei(karte, z, t)
 	if not wf.is_empty(): return ["DOUSE" if Wandfackeln.brennt(karte, wf) else "LIGHT", ""]   # Chef 28.12.: dunkle Wandfackel anzünden; 29.12.: brennende löschen
@@ -599,6 +600,9 @@ func _aktion() -> void:
 		return
 	if fund(z):
 		spiele(Auftraege.fund_bei(zustand, karte.id, karte.zeichen(z)))
+		return
+	if flickt_an(z):
+		oeffne_reparatur("", true)
 		return
 	if kraut_da(z):
 		sammle(z)
@@ -3019,6 +3023,9 @@ func amboss_ort() -> Vector2i:
 		var x := karte.zeilen[y].find("@")
 		if x >= 0: return Vector2i(x, y)
 	return Vector2i(-1, -1)
+
+## K1-133: steht auf [t] der Amboss, und hat der Schmiedelehrling etwas zu flicken? Ohne das kein Knopf (er bewirkte nichts)
+func flickt_an(t: Vector2i) -> bool: return karte.zeichen(t) == "@" and Flicken.kann(held_werte(), zustand)
 
 ## liegt der Tipp [sp] auf dem Amboss, und kann der Held dort etwas flicken?
 func amboss_bei(sp: Vector2) -> bool:
