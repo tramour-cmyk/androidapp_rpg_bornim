@@ -169,16 +169,17 @@ static func _feder(sk: Skeleton3D, ma: Dictionary, f: Dictionary) -> SpringBoneS
 
 ## Lagen der Knochen (HeldFigur.haltung_lagen, Raum des Skeletts) mit dem Fall des Tuchs: dort hängt es steif am Brustwirbel, im Bild
 ## fällt es (Fall). Der Rückenschild wird an das Tuch gelegt, wie der Spieler es sieht
-static func fall_lagen(sk: Skeleton3D, lagen: Array) -> void:
+## [anlage]: Grad, um die sich das oberste Glied unter dem Schild an den Rücken legt (schild_werte)
+static func fall_lagen(sk: Skeleton3D, lagen: Array, anlage := 0.0) -> void:
 	var b3 := sk.find_bone("spine_03")
 	if b3 < 0 or lagen.size() != sk.get_bone_count(): return
 	var d := Fall.grad((lagen[b3] as Transform3D).basis, sk.get_bone_global_rest(b3).basis, daten().get("fall", {}))
 	for s in KETTEN:
-		for i in range(2, 5):
+		for i in range(1, 5):
 			var b := sk.find_bone("cape_%s_0%d" % [s, i])
 			if b < 0: break
 			var l := sk.get_bone_rest(b)
-			if i == 2: l.basis = Basis(l.basis.get_rotation_quaternion() * Quaternion(Vector3.RIGHT, deg_to_rad(d)))
+			if i < 3: l.basis = Basis(l.basis.get_rotation_quaternion() * Quaternion(Vector3.RIGHT, deg_to_rad(-anlage if i == 1 else d + anlage)))
 			lagen[b] = (lagen[sk.get_bone_parent(b)] as Transform3D) * l
 
 
@@ -195,10 +196,17 @@ static func ebene(sk: Skeleton3D, knochen: String, lage: Transform3D, punkt: Vec
 	return e
 
 
+## Werte des Rückenschilds auf dem Umhang (daten/umhang.json „schild“, darüber „schild.voelker“: das Volk, darüber die Tracht)
+static func schild_werte(volk: String, tracht: String) -> Dictionary:
+	var s: Dictionary = daten().get("schild", {})
+	var v: Dictionary = s.get("voelker", {})
+	return s.merged(v.get(volk, {}), true).merged(v.get(tracht, {}), true)
+
+
 ## Rückenschild auf dem Umhang (Bello 24.12., 14:17, nur mit Umhang; ohne bleibt der abgenommene Sitz): Knochen und Luft aus
 ## daten/umhang.json „schild“; dazu eine Sperrebene knapp vor dem Brett, damit das Tuch zwischen Rücken und Schild bleibt.
-## [t]: Lage des Schilds, [anker]: Lage des Knochens, beide im Raum des Skeletts
-static func schild_ebene(sk: Skeleton3D, knochen: String, anker: Transform3D, t: Transform3D) -> void:
+## [t]: Lage des Schilds, [anker]: Lage des Knochens, beide im Raum des Skeletts; [werte]: schild_werte
+static func schild_ebene(sk: Skeleton3D, knochen: String, anker: Transform3D, t: Transform3D, werte := {}) -> void:
 	var sp := sk.get_node_or_null("CapeSpring")
 	if sp == null: return
 	schild_weg(sk)
@@ -206,6 +214,10 @@ static func schild_ebene(sk: Skeleton3D, knochen: String, anker: Transform3D, t:
 	e.name = "ShieldPlane"
 	e.set_meta("lage", Transform3D(Basis(e.rotation_offset), e.position_offset))
 	sp.add_child(e)
+	var fall := sk.get_node_or_null("CapeDrape") as Fall
+	if fall:
+		fall.anlage = float(werte.get("anlage", 0.0))
+		fall.anlage_geduckt = float(werte.get("anlage_geduckt", 1.0))
 
 
 ## Das Tuch des heutigen Umhangs: danach sitzt der Rückenschild bei jedem Schnitt (fuer_schild)
@@ -231,6 +243,10 @@ static func fuer_schild(sk: Skeleton3D, an_: bool) -> void:
 static func schild_weg(sk: Skeleton3D) -> void:
 	var alt := sk.get_node_or_null("CapeSpring/ShieldPlane")
 	if alt: alt.free()
+	var fall := sk.get_node_or_null("CapeDrape") as Fall
+	if fall == null or fall.anlage == 0.0: return
+	fall.anlage = 0.0
+	for s in KETTEN: sk.reset_bone_pose(sk.find_bone("cape_%s_01" % s))
 
 
 ## nach Gebiet.male: Wolle matt (nur Gold, Feuer, Magie glänzen), Kragen abgesetzt, Spangen dunkle Bronze (daten/umhang.json „stoff“)
@@ -278,6 +294,8 @@ class Fall extends SkeletonModifier3D:
 	var ueberhang := 0.0           # so weit reicht der Schnitt unter die Ketten hinaus (m; der heutige Umhang: 0)
 	var duck := 0.0                # so weit gilt gerade der Fall für das geduckte Schleichen (fall.schleichen; 0: gar nicht)
 	var _geduckt := false
+	var anlage := 0.0              # unter dem Rückenschild: so viele Grad liegt das oberste Glied näher am Rücken (schild.voelker)
+	var anlage_geduckt := 1.0      # dieser Teil davon gilt geduckt (dort liegt das oberste Glied schon an, _ducke)
 	func _process_modification() -> void:
 		var sk := get_skeleton()
 		if sk == null: return
@@ -286,20 +304,22 @@ class Fall extends SkeletonModifier3D:
 		_beruhige(sk)
 		var d := grad(sk.get_bone_global_pose(b3).basis, sk.get_bone_global_rest(b3).basis, werte)
 		var g := grad_geduckt(sk.get_bone_global_pose(b3).basis, sk.get_bone_global_rest(b3).basis, werte.get("schleichen", {})) if duck > 0.0 else 0.0
+		var an := anlage * lerpf(1.0, anlage_geduckt, duck)
 		for s: String in Umhang.KETTEN:
 			var i := sk.find_bone("cape_%s_02" % s)
 			if i < 0: continue
 			var dreh := d
 			if duck > 0.0:
-				var a := _ducke(sk, i)
+				var a := _ducke(sk, i, an)
 				dreh = lerpf(d, g - a, duck)
-				if s == "m": _schild(sk, i, a * duck)
-			sk.set_bone_pose_rotation(i, sk.get_bone_rest(i).basis.get_rotation_quaternion() * Quaternion(Vector3.RIGHT, deg_to_rad(dreh)))
+				if s == "m": _schild(sk, i, a * duck, anlage - an)
+			elif anlage > 0.0: _lege_oben(sk, sk.get_bone_parent(i), -an)
+			sk.set_bone_pose_rotation(i, sk.get_bone_rest(i).basis.get_rotation_quaternion() * Quaternion(Vector3.RIGHT, deg_to_rad(dreh + an)))   # an: das Tuch darunter fällt wie ohne Schild
 
 	## Geduckt ist der Rücken rund: das oberste Glied hängt starr am Brustwirbel und stünde wie ein Brett über dem unteren Rücken. Es
 	## dreht darum dorthin, wo sein Ende läge, wenn es mit dem Wirbel darunter ginge (fall.schleichen.ruecken), um „oben“ dieses Wegs.
 	## [i]: das zweite Glied der Kette. Rückgabe: Grad, um die das oberste Glied (bei duck 1) schon zurückgedreht ist (negativ)
-	func _ducke(sk: Skeleton3D, i: int) -> float:
+	func _ducke(sk: Skeleton3D, i: int, an: float) -> float:
 		var sl: Dictionary = werte.get("schleichen", {})
 		var o := sk.get_bone_parent(i)
 		var w := sk.find_bone(String(sl.get("ruecken", "")))
@@ -307,12 +327,16 @@ class Fall extends SkeletonModifier3D:
 		var ziel := sk.get_bone_global_pose(w) * sk.get_bone_global_rest(w).affine_inverse() * sk.get_bone_global_rest(i).origin
 		var hier := (sk.get_bone_global_pose(sk.get_bone_parent(o)) * sk.get_bone_rest(o)).affine_inverse() * ziel
 		var a := clampf(rad_to_deg(atan2(hier.z, hier.y)) * float(sl.get("oben", 0.0)), -float(sl.get("oben_hoechstens", 0.0)), 0.0)
-		sk.set_bone_pose_rotation(o, sk.get_bone_rest(o).basis.get_rotation_quaternion() * Quaternion(Vector3.RIGHT, deg_to_rad(a * duck)))
+		_lege_oben(sk, o, a * duck - an)
 		return a
 
+	func _lege_oben(sk: Skeleton3D, o: int, grad_: float) -> void:
+		sk.set_bone_pose_rotation(o, sk.get_bone_rest(o).basis.get_rotation_quaternion() * Quaternion(Vector3.RIGHT, deg_to_rad(grad_)))
+
 	## Der Rückenschild geht geduckt mit dem obersten Glied mit (samt seiner Sperrebene), sonst schwebte er über dem anliegenden Tuch.
-	## [i]: das zweite Glied der mittleren Kette, [a]: Grad; 0 stellt ihn genau zurück
-	func _schild(sk: Skeleton3D, i: int, a: float) -> void:
+	## [i]: das zweite Glied der mittleren Kette, [a]: Grad; 0 stellt ihn genau zurück. [v]: Grad, um die das oberste Glied geduckt
+	## weniger angelegt ist als im Stehen (anlage_geduckt); so weit gehen Schild und Ebene gleich zurück
+	func _schild(sk: Skeleton3D, i: int, a: float, v := 0.0) -> void:
 		var eb := sk.get_node_or_null("CapeSpring/ShieldPlane") as SpringBoneCollisionPlane3D
 		var ba := sk.get_node_or_null("RueckenSchild")
 		if eb == null or ba == null or ba.get_child_count() == 0: return
@@ -320,9 +344,9 @@ class Fall extends SkeletonModifier3D:
 		if not brett.has_meta("lage"): brett.set_meta("lage", brett.transform)
 		var o := sk.get_bone_rest(sk.get_bone_parent(i))
 		var um := func(w: float) -> Transform3D: return o * Transform3D(Basis(Vector3.RIGHT, deg_to_rad(w)), Vector3.ZERO) * o.affine_inverse() if w != 0.0 else Transform3D.IDENTITY
-		brett.transform = um.call(a) * (brett.get_meta("lage") as Transform3D)
+		brett.transform = um.call(a + v) * (brett.get_meta("lage") as Transform3D)
 		# die Ebene dreht etwas weniger weit (schild_ebene): sonst drückte sie das Tuch in den Rücken
-		var l: Transform3D = um.call(a * float((werte.get("schleichen", {}) as Dictionary).get("schild_ebene", 1.0))) * (eb.get_meta("lage") as Transform3D)
+		var l: Transform3D = um.call(a * float((werte.get("schleichen", {}) as Dictionary).get("schild_ebene", 1.0)) + v) * (eb.get_meta("lage") as Transform3D)
 		eb.position_offset = l.origin
 		eb.rotation_offset = l.basis.get_rotation_quaternion()
 

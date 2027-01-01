@@ -1158,7 +1158,9 @@ static func bewaffne(m: Node3D, sk: Skeleton3D, aus: Dictionary) -> void:
 	# Rückenschild auf dem Umhang (Bello 24.12., 14:17; Messung 552: am mittleren Wirbel stach das Tuch im Rennen bei allen zehn Körpern
 	# durch das Brett): nur mit Umhang hängt der Schild am Brustwirbel und liegt mit eigener Luft auf dem Tuch (daten/umhang.json
 	# „schild“), eine Sperrebene hält das Tuch davor. Ohne Umhang bleibt alles wie abgenommen (spine_02, werte.json rueckenschild.luft)
-	var um: Dictionary = Umhang.daten().get("schild", {}) if Umhang.traegt(sk) else {}
+	# K1-142: je Volk liegt das Tuch unter dem Schild näher am Rücken („schild.voelker“ „anlage“)
+	var tracht := String(m.get_meta("tracht", ""))
+	var um := Umhang.schild_werte(String(lade_info().get("trachten", {}).get(tracht, {}).get("volk", "")), tracht) if Umhang.traegt(sk) else {}
 	var brust := im_raum(m, sk) * sk.get_bone_global_rest(bi)
 	Umhang.fuer_schild(sk, true)
 	var pts := haut_punkte(m, sk, false)
@@ -1196,7 +1198,7 @@ static func bewaffne(m: Node3D, sk: Skeleton3D, aus: Dictionary) -> void:
 		var anker := im_raum(m, sk) * sk.get_bone_global_rest(mi)
 		var k := rueckenschild_faktor(m, sk, schild)   # 431: am kleineren Volkskoerper kleiner (Sokrates 25.11., 08:08)
 		var lagen := haltung_lagen(m, sk, probe_schildpose)   # Berta-Probe (nur Messung, Vorgabe „Stehen“ wie bisher)
-		if not um.is_empty(): Umhang.fall_lagen(sk, lagen)   # das Tuch, wie es im Stehen fällt
+		if not um.is_empty(): Umhang.fall_lagen(sk, lagen, float(um.get("anlage", 0.0)))   # das Tuch, wie es im Stehen fällt
 		if not lagen.is_empty():
 			# Mitte 29 cm unter spine_03 wie oben; die Neigung nach dem ganzen Schild: die Gerade, die hinter allem zwischen Unter- und
 			# Oberkante liegt und in der Mitte am naechsten am Ruecken ist (am Rechner Kaempfer unten 3,6 cm, oben 1,9 cm; Kleriker oben
@@ -1234,7 +1236,7 @@ static func bewaffne(m: Node3D, sk: Skeleton3D, aus: Dictionary) -> void:
 			# mit ihm blieb das Brett 3 bis 5 cm vom Rücken (Bild Xanthippe 11.12.: von der Seite schwebt das Brett auf dem Griff)
 			t = anlegen_ruecken(t, brett_punkte(schild, weg), haut_punkte(m, sk, true, null, lagen, INF), float(um.get("luft", NAN)))   # ganze Breite: sonst stach beim Zwerg der Umhang durch
 		_haenge(m, sk, mi, anker, schild, t, "RueckenSchild")
-		if not um.is_empty(): Umhang.schild_ebene(sk, sk.get_bone_name(mi), anker, t)
+		if not um.is_empty(): Umhang.schild_ebene(sk, sk.get_bone_name(mi), anker, t, um)
 		aussen = minf(aussen, (oben.z + unten.z) * 0.5) - 0.10 - weg   # Schild mit Buckel (376.1 Lauf 2: bei 7 cm durchdrang der Buckel das Schwert)
 	Umhang.fuer_schild(sk, false)
 	# 417 Runde 6: Godot benennt den zweiten gleichnamigen Knoten „@Getragen@…“ bzw. „@Tragen@…“; „Getragen*“ fand ihn nicht, beim
