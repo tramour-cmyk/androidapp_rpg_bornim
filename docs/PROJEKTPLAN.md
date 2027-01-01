@@ -35,6 +35,7 @@ Jeder Auftrag nennt höchstens drei davon. In der Release-Liste stehen sie an je
 
 ## Aktueller Stand (22.12., 10:33; Sokrates; Chef 22.12., 10:28: „ein Ort, wo eine aktuelle Projektdatei liegt“)
 
+- **Testbuild 337 fertig (01.01., Bello; Chef 01.01., 11:35 im Chat: „ja, bau das Testbild“):** Lauf 53127153007, alle Prüfungen grün, `bornim-build-337-0.348.1512.apk`, Prüfliste `docs/entwurf/t337-amboss-schloesser-pfeile.md`. Antworten des Chefs zu sieben Zeilen offen. Ohne die vier Zweihandwaffen: Haltung vom Chef angenommen (01.01., 12:13 „Die letzten 2 Filme sind genau richtig.“), fester Messablauf im Bau (12:21 „wir brauchen doch diese Regel“), Zweig `claude/bello-k1-038-axtblatt`. **Offen, Frage beim Chef:** Kampfarenen Halle, Gang, Teich und Eingang der Höhle haben die neue Form aus Kroggs Lager nicht bekommen.
 - **Gültige Projektdatei:** diese Datei, `C:\Bornim\androidapp_rpg_bornim\docs\PROJEKTPLAN.md`, Zweig `main`, gleich mit online.
 - **Wochenziel „Kampf passt“, Punkt (10):** Durchschlagen in den Körper gelöst (Chef 21.12., 15:10). Schild zur Waffe abgenommen (Chef 22.12., 10:21 „Film 3 reicht mir.“), auf `main`.
 - **Zweige `claude/kontakt-ebene` und `claude/parade-abprall` (22.12.):** Erledigt: `claude/kontakt-ebene` auf `main` `79b5c5344d` (23.12.), `claude/parade-abprall` inhaltsgleich auf `main` `cb4549634b`. Wortlaut im Archiv.
