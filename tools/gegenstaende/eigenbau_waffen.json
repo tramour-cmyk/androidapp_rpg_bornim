@@ -19,6 +19,5 @@
   "throwing_knife": {"datei": "waffen_wurfmesser.glb"},
   "throwing_knife_magpies": {"datei": "waffen_elstern_einzel.glb"},
   "tower_shield": {"datei": "waffen_turmschild.glb"}
- },
- "_zurueckgehalten": "Hellebarde: fertig umsetzbar, aber im Kampf führt der Held sie einhändig (kein Zweihandsatz); bis dahin nicht im Spiel (Bello 24.12.). Zum Einbau im Katalog netz/modell füllen und die Ausnahme streichen, halt_653 --aus, waffen_522 und gang_1632 ergänzen."
+ }
 }
