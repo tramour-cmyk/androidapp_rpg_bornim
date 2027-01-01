@@ -35,8 +35,6 @@ const FIRE_HOT := Color("ffe27a")
 const FIRE_DARK := Color("d83a1a")
 const HOLY := Color("fff2a8")
 const SMOKE := Color("2e2a28")
-const FORCE := Color("8c6cff")
-const FORCE_CORE := Color("ede6ff")
 const HEAL_LIGHT := Color("ffe2a0")
 const GOLD_LIGHT := Color("ffe6a8")
 ## Helfer Runde 2 (Gleißstrahl: weiße Splitter „wie Eis“): heiliges Licht warmweiß statt reinweiß
@@ -367,8 +365,11 @@ func _fire_bolt(p: float, from: Vector2, to: Vector2, u: float) -> void:
 		_clinging_fire(to, s, u, 1.35)
 
 
-## Arkanpfeil: drei schmale Splitter kalten violetten Lichts, jeder auf eigener Bahn, nacheinander
+## Arkanpfeil: drei schmale Splitter in den Farben aus werte.json fx „arkan“ (K1-139: Gold, Glutorange), jeder auf eigener Bahn, nacheinander
 func _force_dart(sd: int, p: float, i: int, from: Vector2, to0: Vector2, u: float) -> void:
+	var fa: Array = TrefferFx.eintrag("arkan")["farben"]
+	var kern := Color(float(fa[0][0]), float(fa[0][1]), float(fa[0][2]))
+	var mitte := Color(float(fa[1][0]), float(fa[1][1]), float(fa[1][2]))
 	var r := RandomNumberGenerator.new()
 	r.seed = sd + i * 977
 	var to := Vector2(to0.x + (r.randf() - 0.5) * 16 * u, to0.y + (r.randf() - 0.5) * 20 * u)
@@ -381,21 +382,21 @@ func _force_dart(sd: int, p: float, i: int, from: Vector2, to0: Vector2, u: floa
 		var prev := _arc(from, to, maxf(t - 0.22, 0.0), bend, 0.0, true)
 		for k in range(1, 9):
 			var pt := _arc(from, to, maxf(t - 0.22 + k * 0.0275, 0.0), bend, 0.0, true)
-			ci.draw_line(prev, pt, _a(FORCE, 0.06 * k), (0.6 + 0.35 * k) * u, true)
+			ci.draw_line(prev, pt, _a(mitte, 0.06 * k), (0.6 + 0.35 * k) * u, true)
 			prev = pt
 		var back := _arc(from, to, maxf(t - 0.07, 0.0), bend, 0.0, true)
 		var head := _arc(from, to, t, bend, 0.0, true)
-		_glow(head, 12 * u, [_a(FORCE, 0.4), NONE])
-		ci.draw_line(back, head, FORCE, 3.2 * u, true)
-		ci.draw_line(back.lerp(head, 0.4), head, FORCE_CORE, 1.4 * u, true)
+		_glow(head, 12 * u, [_a(mitte, 0.4), NONE])
+		ci.draw_line(back, head, mitte, 3.2 * u, true)
+		ci.draw_line(back.lerp(head, 0.4), head, kern, 1.4 * u, true)
 	var s := (p - delay - travel) / 0.32
 	if s > 0.0 and s < 1.0:
 		_at_hit()
-		_glow(to, 14 * u, [_a(FORCE_CORE, 0.85 * (1 - s)), _a(FORCE, 0.4 * (1 - s)), NONE])
+		_glow(to, 14 * u, [_a(kern, 0.85 * (1 - s)), _a(mitte, 0.4 * (1 - s)), NONE])
 		for k in 6:
 			var a := k * PI / 3 + r.randf() * 0.5
 			var ln := (6 + 12 * s) * u
-			ci.draw_line(to + Vector2(cos(a), sin(a)) * ln * 0.4, to + Vector2(cos(a), sin(a)) * ln, _a(FORCE_CORE, 1 - s), 1.2 * u, true)
+			ci.draw_line(to + Vector2(cos(a), sin(a)) * ln * 0.4, to + Vector2(cos(a), sin(a)) * ln, _a(kern, 1 - s), 1.2 * u, true)
 
 
 ## Glutstrahlen: ein Feuerstrahl, flackernd in der eigenen Hitze, außen dunkelrot, im Kern weißgelb; das Ziel glimmt

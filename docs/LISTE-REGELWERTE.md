@@ -3945,7 +3945,6 @@ Gelesen in: `kampf/treffer_fx.gd`
 | pfeilspur | spur | res://addons/reeboo_trails/presets/arrow_streak.tres | 0,8, 0,77, 0,7, 0,55 | 0,55 |  |  |  |  |  |  |  |  |
 | kritisch | teilchen | res://addons/reeboo_vfx/effects/critical_hit.tscn |  |  |  |  | 0,3 | 0,55 | 0,85, 0,62, 0,3 | nein | 0,55 |  |
 | parade | teilchen | res://addons/reeboo_vfx/effects/parry_block.tscn |  |  |  |  | 0,3 | 0,75 | 0,9, 0,74, 0,45 | nein | 0,25 | Flash, Ring, Arc, Shield |
-| arkan | geschoss | res://addons/reeboo_projectiles/elements/arcane/arcane_projectile.tscn |  |  |  |  |  |  |  |  |  |  |
 | rauch | teilchen | res://addons/reeboo_vfx/effects/smoke_poof.tscn, res://addons/reeboo_vfx/pack3_effects/smoke_poof.tscn |  |  |  |  |  |  |  |  |  |  |
 | brennend | teilchen | res://addons/reeboo_vfx/effects/burning.tscn |  |  |  |  |  |  |  |  |  |  |
 | vergiftet | teilchen | res://addons/reeboo_vfx/status_effects/poisoned.tscn |  |  |  |  |  |  |  |  |  |  |
@@ -4154,6 +4153,19 @@ Gelesen in: `kampf/treffer_fx.gd`
 |---|---|---|---|---|---|---|
 | schader | 1 | 0,85 | 0,25 | 0,4 |  |  |
 | teile |  |  |  |  | anzahl 22; groesse 0,5, 0,9 | groesse 0,7, 1,1 |
+
+#### fx.effekte.arkan
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `art` | geschoss | K1-139 (Chef 01.01., 17:37: statt der lila Blase „so dieses goldene, rötliche, funkelnde“; 19:27: „Farblich ging es mir darum“): das Paket bleibt in Form, Größe, Bewegung und Dauer, nur die Farben sind Gold, Glutorange und Dunkelrot wie bei Glutstrahlen und Flammenfächer. farben = Kern, Mitte, Rand; teile nennt Ausnahmen je „Szene/Knoten“; rauchspur ist das einzige neue Teil | – |
+| `pfad` | res://addons/reeboo_projectiles/elements/arcane/arcane_projectile.tscn | – | `kampf/treffer_fx.gd` |
+| `farben` | (1, 0,72, 0,3), (1, 0,42, 0,08), (0,7, 0,12, 0,03) | – | `kampf/treffer_fx.gd` |
+
+| Eintrag | ArcaneProjectile/Halo | ArcaneProjectile/Wake | ArcaneImpact/Shell | ArcaneImpact/Ring | vorlage | schader_pfad | breite_m | dauer_s | punkte | rang | breite_verlauf | stellen | farben | schader |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| teile | farben (1, 0,38, 0,07), (1, 0,38, 0,07), (1, 0,38, 0,07) | farben (1, 0,25, 0,04), (0,8, 0,12, 0,02), (0,5, 0,04, 0,02) | farben (1, 0,62, 0,2), (0,95, 0,24, 0,04), (0,7, 0,12, 0,03) | farben (1, 0,45, 0,1), (0,85, 0,13, 0,03), (0,7, 0,12, 0,03) |  |  |  |  |  |  |  |  |  |  |
+| rauchspur |  |  |  |  | Wake | res://addons/reeboo_projectiles/shaders/sp_trail_mix.gdshader | 0,55 | 0,9 | 120 | -1 | 0,3, 0,6, 0,85, 1 | 0, 0,04, 0,45, 1 | (0,3, 0,14, 0,06, 0), (0,2, 0,13, 0,09, 0,85), (0,18, 0,15, 0,13, 0,58), (0,16, 0,14, 0,13, 0) | style 3; emission_energy 1; breakup 0,7; noise_along 4; scroll_speed 0,25 |
 
 ### fx.waffe
 

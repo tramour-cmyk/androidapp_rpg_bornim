@@ -15,6 +15,7 @@ const SPUR_SKRIPT := "res://addons/reeboo_trails/trail_3d.gd"
 static var an := true
 static var _szenen := {}       # Name -> PackedScene oder false
 static var _stile := {}        # Name -> TrailStyle (gedämpft) oder false
+static var _r2 := {}           # Name -> PackedScene (gefärbt, samt Mündung und Einschlag) oder false
 static var _gedaempft := {}    # "<Name>|<Ressource-ID>" -> gedämpfte Kopie (je Effekt einmal, dann geteilt)
 ## für Tests und Meldungen: je Name, wie oft gezeigt
 static var gezeigt := {}
@@ -188,6 +189,105 @@ static func projektil(name: String) -> Node3D:
 	fx.set("effect_scale", float(e.get("groesse", 1.0)))
 	gezeigt[name] = int(gezeigt.get(name, 0)) + 1
 	return fx as Node3D
+
+
+## K1-139: ein Geschoss aus R2 (Körper, dazu Mündung „cast_scene“ und Einschlag „impact_scene“ als eigene Szenen), alle drei einmal nach
+## der Tabelle gefärbt und wieder verpackt: jeder Wurf und vorbereiten.gd nehmen dieselbe Fassung. null ohne Paket
+static func szene_r2(name: String) -> PackedScene:
+	if not _r2.has(name):
+		_r2[name] = _r2_packen(name, szene(name))
+	return _r2[name] if _r2[name] is PackedScene else null
+
+
+static func _r2_packen(name: String, sz: PackedScene) -> Variant:
+	if sz == null:
+		return false
+	var e := eintrag(name)
+	var fx: Node = sz.instantiate()
+	for teil: String in ["cast_scene", "impact_scene"]:
+		if teil in fx and fx.get(teil) is PackedScene:
+			fx.set(teil, _r2_packen(name, fx.get(teil)))
+	daempfe(name, fx, e)
+	if e.has("farben"):
+		_faerbe(name, fx, e)
+	if e.has("rauchspur"):
+		_rauchspur(fx, e["rauchspur"])
+	var neu := PackedScene.new()
+	var gut: bool = neu.pack(fx) == OK
+	fx.free()
+	return neu if gut else sz
+
+
+static func _farbe(a: Array) -> Color:
+	return Color(float(a[0]), float(a[1]), float(a[2]), float(a[3]) if a.size() > 3 else 1.0)
+
+
+## K1-139: nur die Farben des Pakets ersetzen, Form, Größe, Bewegung und Dauer bleiben: „farben“ = Kern, Mitte, Rand. Verläufe laufen
+## von Kern über Mitte nach Rand (die Deckung bleibt), die Schader nehmen Kern und Mitte, Lichter die Mitte. „teile“ nennt für einzelne
+## Knoten, „<Szene>/<Knoten>“, eigene Farben und Schaderwerte
+static func _faerbe(name: String, fx: Node, e: Dictionary) -> void:
+	for n: Node in fx.find_children("*", "", true, false):
+		var schl := "%s/%s" % [fx.name, n.name]
+		var T: Dictionary = (e.get("teile", {}) as Dictionary).get(schl, {})
+		var f: Array = (T.get("farben", e["farben"]) as Array).map(func(a: Array) -> Color: return _farbe(a))
+		var verlauf := func(r: Resource) -> void:
+			var g := r as Gradient
+			for i in g.get_point_count():
+				var t := 2.0 * g.get_offset(i)
+				var c: Color = f[0].lerp(f[1], t) if t < 1.0 else f[1].lerp(f[2], t - 1.0)
+				g.set_color(i, Color(c.r, c.g, c.b, g.get_color(i).a))
+		if n is Light3D:
+			(n as Light3D).light_color = f[1]
+		if "color_ramp" in n and n.get("color_ramp") is Gradient:
+			n.set("color_ramp", _kopie("%s|%s" % [name, schl], n.get("color_ramp"), verlauf))
+		if n is GPUParticles3D and (n as GPUParticles3D).process_material is ParticleProcessMaterial:
+			var gp := n as GPUParticles3D
+			gp.process_material = _kopie("%s|%s" % [name, schl], gp.process_material, func(r: Resource) -> void:
+				var gt := (r as ParticleProcessMaterial).color_ramp as GradientTexture1D
+				if gt != null and gt.gradient != null:
+					gt = gt.duplicate() as GradientTexture1D
+					gt.gradient = gt.gradient.duplicate() as Gradient
+					verlauf.call(gt.gradient)
+					(r as ParticleProcessMaterial).color_ramp = gt)
+		if n is GeometryInstance3D and (n as GeometryInstance3D).material_override is ShaderMaterial:
+			var gi := n as GeometryInstance3D
+			gi.material_override = _kopie("%s|%s" % [name, schl], gi.material_override, func(r: Resource) -> void:
+				var sm := r as ShaderMaterial
+				for kv: Array in [["core_color", f[0]], ["color", f[1]]]:
+					if sm.get_shader_parameter(kv[0]) is Color:
+						sm.set_shader_parameter(kv[0], kv[1])
+				for k: String in T.get("schader", {}):
+					sm.set_shader_parameter(k, T["schader"][k]))
+
+
+## K1-139: ein zusammenhängendes Rauchband hinter dem Geschoss, nach dem Band „vorlage“ des Pakets gebaut (Mündung und Einschlag haben
+## keins und bleiben ohne); es liegt unter dem Leuchten, damit es nichts verdeckt
+static func _rauchspur(fx: Node, R: Dictionary) -> void:
+	var alt := fx.get_node_or_null(String(R["vorlage"])) as MeshInstance3D
+	if alt == null or not ResourceLoader.exists(String(R["schader_pfad"])):
+		return
+	var b := alt.duplicate() as MeshInstance3D
+	b.name = "Rauchspur"
+	b.set("width", float(R["breite_m"]))
+	b.set("lifetime", float(R["dauer_s"]))
+	b.set("max_points", int(R["punkte"]))
+	var bv: Array = R["breite_verlauf"]     # vom Kopf zum Ende, gleichmäßig verteilte Stützen
+	var kurve := Curve.new()
+	for i in bv.size():
+		kurve.add_point(Vector2(float(i) / (bv.size() - 1), float(bv[i])))
+	b.set("width_curve", kurve)
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array(R["stellen"])
+	g.colors = PackedColorArray((R["farben"] as Array).map(func(a: Array) -> Color: return _farbe(a)))
+	b.set("color_ramp", g)
+	var m := alt.material_override.duplicate() as ShaderMaterial
+	m.shader = load(String(R["schader_pfad"]))
+	m.render_priority = int(R["rang"])
+	for k: String in R["schader"]:
+		m.set_shader_parameter(k, R["schader"][k])
+	b.material_override = m
+	fx.add_child(b)
+	b.owner = fx
 
 
 ## hängt die Spur [name] (R3) an [an_knoten]: als Klinge zwischen [base] und [tip] (lokal), sonst als Band hinter dem Knoten;

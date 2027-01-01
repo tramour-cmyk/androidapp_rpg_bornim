@@ -2696,15 +2696,11 @@ func cast(kind: String, by: String, on: String, crit: bool, missed: bool, after_
 static func arkan_pfad() -> String:
 	return TrefferFx.pfad(TrefferFx.fuer_zauber("MISSILES"))
 
-static var _arkan_szene = null     # PackedScene, false: nicht da
 ## 993, für den Test arkan_993: je Flug [Knoten, Start, Ziel, Ankunft in ms Uhrzeit]
 var arkan_fluege: Array = []
 
 static func arkan_r2() -> PackedScene:
-	if _arkan_szene == null:
-		var pf := arkan_pfad()
-		_arkan_szene = load(pf) if pf != "" and ResourceLoader.exists(pf) else false
-	return _arkan_szene if _arkan_szene is PackedScene else null
+	return TrefferFx.szene_r2(TrefferFx.fuer_zauber("MISSILES"))     # K1-139: in Gold und Rot nach werte.json fx „arkan“
 
 
 func _arkan_flug(by, on, missed: bool, after_ms: float, aw: Node3D = null) -> void:

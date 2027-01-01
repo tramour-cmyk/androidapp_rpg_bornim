@@ -115,8 +115,8 @@ func _zauber(z: String, by: Node3D, on: Node3D) -> void:
 				float(zd["dauer_s"]), float(zd["arrive_share"]), float(zd.get("flame_end", 0.0)), by.position.y))
 		return
 	if kind == "MISSILES" and ui.arkan_pfad() != "" and ResourceLoader.exists(ui.arkan_pfad()):
-		_szene(ui.arkan_pfad(), func(sz: PackedScene) -> void:
-			var p: Node = sz.instantiate()
+		_szene(ui.arkan_pfad(), func(_sz: PackedScene) -> void:
+			var p: Node = ui.arkan_r2().instantiate()     # K1-139: die gefärbte Fassung, wie im Kampf
 			for teil: String in ["cast_scene", "impact_scene"]:
 				var t: Variant = p.get(teil)
 				if t is PackedScene:
