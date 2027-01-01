@@ -5,7 +5,8 @@ extends SceneTree
 #   Plan     solange der Zug des Bestätigten läuft, stehen dort die Wörter der Vorschau (die Regeln führen hier jeden Plan ganz aus)
 #   Marken   was die Regeln melden (kerbe.gd bild), steht auch da: wartende Reaktion mit ihrem Wort und hell, Verbrauchtes nie „frei“
 # Lagen: Nahkampf mit Weg, Gefährte von Hand, Zauber, Bogen, Trank vorweg, Abbrechen, Platzwechsel, Gefährte auf Auto, Schnell, drei
-# in der Gruppe. Aufruf im Ordner godot: --headless --fixed-fps 30 -s res://tests/kerbenfelder_k1_136.gd -> „KERBENFELDER 0 Fehler“
+# in der Gruppe; Gegenschlag und Wachschuss, die den ziehenden Gegner fällen; Netz und Betäubung; letztes Wurfmesser auf Auto; die
+# Knöpfe der Automatik bleiben beim Fortschreiben stehen. Aufruf im Ordner godot: --headless --fixed-fps 30 -s res://tests/kerbenfelder_k1_136.gd -> „KERBENFELDER 0 Fehler“
 
 const Aufruf = preload("res://kampf/aufruf.gd")
 const Kampfort = preload("res://kampf/kampfort.gd")
@@ -198,6 +199,11 @@ func _ziel() -> Variant:
 	return g[0]
 
 
+func _auto_knoepfe() -> Array:
+	return kf.ui.orders.find_children("*", "Button", true, false).filter(func(b: Button) -> bool:
+		return (b.text.to_upper().begins_with("SÖLDNER") or b.text.to_upper().begins_with("HELD")) and not b.is_queued_for_deletion())
+
+
 func _lauf() -> void:
 	root.size = Vector2i(540, 1170)
 	var a: Variant = await _kampf("Nahkampf", "SPINNE2", ["Wachsoldat", "Wachsoldat"])
@@ -277,6 +283,103 @@ func _lauf() -> void:
 			await _knopf("Abbrechen")
 		await _tipp(_ziel())
 		await _zug_pruefen(f)
+	await _ende(a)
+
+	# Gegenprüfung 01.01.: die Antwort fällt den ziehenden Gegner, der Nächste rückt sofort nach vorn; es war kein Zugbeginn
+	for art: Array in [["hero", "Wachsoldat", "gegenschlag"], ["hero", "Jägerkind", "wachschuss"], ["merc", "Wachsoldat", "gegenschlag"]]:
+		a = await _kampf("Tödliche Antwort %s %s" % [art[0], art[2]], "WOLF2", [art[1]] if art[0] == "hero" else ["Wachsoldat", art[1]])
+		f = await _bis_wahl("hero")
+		var er: Variant = kf.mars.find(art[0])
+		var letzter: Variant = kf.mars.order.filter(func(x: Variant) -> bool: return x.side == "FOES").back()
+		letzter.hp = 1
+		letzter.b = letzter.b.duplicate()
+		letzter.b.abwehr = 0
+		er.b = er.b.duplicate()
+		er.b.fert = (er.b.fert as Dictionary).duplicate()
+		for k: Variant in er.b.fert:
+			er.b.fert[k] = 95
+		kf.mars.order.erase(er)     # in der Zugfolge folgt er auf den, der fällt
+		kf.mars.order.append(er)
+		kf.mars.turn = kf.mars.order.find(f)
+		var wort: String = kf.ui.kerbe.text("name." + String(art[2]))
+		var tot := 0
+		var falsch: Array = []
+		for zug in 12:
+			kf.order(["KERBE", {"tun": "warten", "haltung": art[2] if f == er else "wehr"}])
+			for i in 1500:
+				await _warte(1)
+				if not kf.busy and kf.ui.kerbe.waehlender() != null:
+					break
+				if kf.busy and kf.shown.hp.get(letzter.id, 1) <= 0 and kf.shown.get("queue", [""])[0] == er.id:
+					tot += 1
+					var da: Array = kf.ui.kerb_stand[er.id].w.map(func(e: Array) -> String: return e[2])
+					if da != [wort, wort, wort] or (kf.ui._naechster_eigener() == er and _worte() != da):
+						falsch = da
+			if tot > 0 or kf.mars.outcome != "ONGOING":
+				break
+			f = kf.ui.kerbe.waehlender()
+		ok(tot > 0 and falsch.is_empty(), "nach dem Fall des Gegners bleibt „%s“ (%d Bilder, falsch %s)" % [wort, tot, falsch])
+		await _ende(a)
+
+	for netz: bool in [true, false]:
+		a = await _kampf("Betäubt durch " + ("Netz" if netz else "Zustand"), "SPINNE2", ["Wachsoldat"])
+		f = await _bis_wahl("hero")
+		if netz:
+			f.gl.betaeubt = 1
+		else:
+			kf.mars.statuses = true
+			f.status["STUN"] = 1
+		await _tipp(_ziel())
+		await _bestaetige(f)
+		var n := 0
+		var falsch: Array = []
+		for i in 2400:
+			await _warte(1)
+			if not kf.busy and kf.ui.kerbe.waehlender() != null:
+				break
+			if kf.busy and "betäubt und kann" in String(kf.shown.get("text", "")):
+				n += 1
+				if _worte() != ["Betäubt", "Betäubt", "Betäubt"]:
+					falsch = _worte()
+		ok(n > 0 and falsch.is_empty(), "die Felder sagen „Betäubt“ (%d Bilder, falsch %s)" % [n, falsch])
+		await _ende(a)
+
+	a = await _kampf("Letztes Wurfmesser auf Auto", "SPINNE2", ["Wachsoldat", "Wachsoldat"], true)
+	f = await _bis_wahl("hero")
+	var mc: Variant = kf.mars.find("merc")
+	mc.hero = mc.hero.duplicate()
+	mc.hero.main = Aufruf._waffe(BrsHeld.fuer_spiel("T", "Mensch", "Jägerkind"), {"uid": 1, "base": "throwing_knife", "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": []})
+	mc.b = mc.b.duplicate()
+	mc.b.waffe = ""     # die Gruppe sagt das Messer
+	mc.second = null
+	mc.drawn = false
+	mc.geworfen = [maxi(0, mc.wuerfe() - 1), 0]
+	ok(mc.wuerfe() == 1, "der Gefährte hat noch ein Messer")
+	await _tipp(_ziel())
+	await _bestaetige(f)
+	var wurf: Array = []
+	for i in 2400:
+		await _warte(1)
+		if not kf.busy and kf.ui.kerbe.waehlender() != null:
+			break
+		var w: Array = (kf.ui.kerb_stand as Dictionary).get("merc", {}).get("w", []).map(func(e: Array) -> String: return e[2])
+		if "Schuss" in w or "Schlag" in w:
+			wurf = w if wurf.is_empty() else wurf
+	ok(mc.wuerfe() <= 0 and "Schuss" in wurf and not "Schlag" in wurf, "der letzte Wurf heißt „Schuss“ (%s, noch %d)" % [wurf, mc.wuerfe()])
+	await _ende(a)
+
+	# eine Meldung mit neuen Marken tauscht nur die Felder; kampfort.gd baut die Leiste beim Treffer weiterhin ganz neu (refresh)
+	a = await _kampf("Knöpfe bleiben stehen", "WOLF2", ["Wachsoldat", "Wachsoldat"])
+	f = await _bis_wahl("hero")
+	kf.order(["KERBE", {"tun": "warten", "haltung": "gegenschlag"}])
+	for stufe: Array in [[["halt", "halt", "halt"], "gegenschlag"], [["geschlagen", "halt", "halt"], "gegenschlag"], [["geschlagen", "halt", "halt"], "wehr"]]:
+		var auto_da := _auto_knoepfe()
+		var vorher := _felder()
+		kf.ui._kerb_meldung({"text": "", "actor": "hero", "cue": null, "queue": ["hero"], "roll": null, "gl": {"hero": {"m": stufe[0], "h": stufe[1], "f": false}}})
+		ok(_felder() != vorher and auto_da.size() == 2 and _auto_knoepfe() == auto_da, "%s: neue Felder %s, %d Knöpfe der Automatik bleiben" % [stufe, _worte(), auto_da.size()])
+		vorher = _felder()
+		kf.ui._kerb_meldung({"text": "", "actor": "hero", "cue": null, "queue": ["hero"], "roll": null, "gl": {"hero": {"m": stufe[0], "h": stufe[1], "f": false}}})
+		ok(_felder() == vorher, "dieselbe Meldung noch einmal: nichts wird gebaut")
 	await _ende(a)
 
 	print("KERBENFELDER %d Fehler" % fehler)
