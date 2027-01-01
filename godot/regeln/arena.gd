@@ -194,9 +194,31 @@ static func stoss_regel(key: String) -> Dictionary:
 	return ((w().get("vorstoss", {}) as Dictionary).get("stoss", {}) as Dictionary).get(lk.get_slice(":", lk.get_slice_count(":") - 1), {})
 
 
+## Halbmesser der Knochen als Ziel eines Hiebs, am Netz gemessen (werte.json arena.ziel_dicke_je_art): [[Teil des Namens, m], …]
+static func ziel_dicke(key: String) -> Array:
+	return (w().get("ziel_dicke_je_art", {}) as Dictionary).get(key, [])
+
+
 ## die Schlagform einer Figur, wie die Ebene mit ihr rechnet
 static func form_figur(f: Mars.Fighter) -> Dictionary:
 	return form_schwung(kit_key(f), form_von(modell(f)))
+
+
+## K1-038: die Form [form] des Modells [key], solange es zur Ansage [wirkung] eine andere Haltung zeigt (form „haltungen“, gemessen mit
+## tests/mass_2188.gd: der Wolf hockt bei „POUNCE“): ihr Körper statt dem der Grundhaltung. Ohne Messung dieselbe Form. Gemerkt:
+## dasselbe Objekt je Form (ebene.gd _form_merk)
+static var _form_haltung := {}
+static func form_haltung(key: String, form: Dictionary, wirkung: String) -> Dictionary:
+	var h: Dictionary = (form.get("haltungen", {}) as Dictionary).get(wirkung, {})
+	if h.is_empty():
+		return form
+	var k := "%s|%s" % [key, wirkung]
+	_form_schutz.lock()
+	if not _form_haltung.has(k):
+		_form_haltung[k] = form.merged(h, true)
+	var aus: Dictionary = _form_haltung[k]
+	_form_schutz.unlock()
+	return aus
 
 
 const STICH_SCHILD_DATEI := "res://daten/stich_schild.json"

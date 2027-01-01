@@ -28,6 +28,7 @@ const BEKANNTE_SCHICHTEN_PFADE: Array[String] = [
 	"res://kampf/schuss.gd",
 	"res://kampf/stoss_hoehe.gd",
 	"res://kampf/trittfest.gd",
+	"res://kampf/zwei_stuetzhand.gd",
 ]
 
 var _umhang: Dictionary = {}   # "Figur|Gerüst|Schicht" -> [Durchläufe gemessen, Durchläufe mit geändertem Körperknochen, erster Knochen]
