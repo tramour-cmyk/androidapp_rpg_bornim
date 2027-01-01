@@ -132,7 +132,7 @@ Auftrag Chef 10:02: „Kennst du die Spiele XCOM oder Jagged Alliance? Die arbei
 - **Güte** (Schlecht bis Meisterhaft, `DESIGN-BRS.md` 11) gilt für jedes Stück; Pfeile mit Güte passen ohne neue Regel.
 - **Holz:** Die Sammeltabelle (`DESIGN-BRS.md` 10) kennt Kräuter, Erz, Fisch, Tierteile, **kein Holz** und kein Handwerk für Bogen und Pfeil (Bogner, Pfeilmacher). Federn und Sehnen kämen aus der Jagd, Spitzen aus Erz über den Schmied.
 
-**Was es für die Aktionspunkte heißt:** Pfeilart wählen ist ein **Kleines Tun** oder frei (wie Waffe wechseln, D19); ein Zauber wie Feuerwand ist ein großes Tun (I3: kostet Tun und Bewegen). Die Liste wächst also, ohne neue Gruppe.
+**Was es für die Aktionspunkte heißt:** Pfeilart wählen kostet eine Kerbe (Chef 01.01., vorher offen); ein Zauber wie Feuerwand ist ein großes Tun (I3: kostet Tun und Bewegen). Die Liste wächst also, ohne neue Gruppe.
 
 **Stärkstes Gegenargument:** Munition heißt Zählen, Nachkaufen, Tasche voll; viele Spieler empfinden Pfeile zählen als Pflicht ohne Spaß (darum haben viele Spiele unendliche Grundpfeile). Und jede neue Schadensart braucht Schwächen, Stärken und Bilder je Monster. **Antwort:** Grundpfeile unbegrenzt, nur besondere Pfeile gezählt (wie Kampftränke heute); Gift und Feuer nutzen vorhandene Schadensarten.
 
@@ -186,7 +186,8 @@ Warum das preiswürdig sein kann: Ansage (Into the Breach), aufgesparte Punkte f
 | | leichte Kampfhandlung (Finte, Ruhige Hand, Griff, Stich aus dem Hinterhalt) | 1 |
 | Tun, schwer | schwerer Zauber (Glutstrahlen, Flammenfächer, Glutkugel; später Feuerwand) | 2 |
 | | schwere Kampfhandlung (Wuchtschlag, Schädelstoß, Durchschlag, Zwei auf einmal, Schildstoß) | 2 |
-| Kleines | Waffe wechseln, Pfeilart wählen (einmal je Zug) | 0 |
+| Kleines | Waffe wechseln (einmal je Zug) | 0 |
+| | andere Pfeile oder Bolzen einlegen (Chef 01.01. und 02.01., 00:07) | 1 |
 | | Trank trinken oder geben | 1 |
 | Haltung | Decken (Schläge auf einen Freund auf sich ziehen) | 1 |
 | | Auf Abstand (Stangenwaffe): Bereitschaft wird Gegenstoß | wie Bereitschaft |

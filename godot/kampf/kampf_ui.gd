@@ -1430,7 +1430,7 @@ func _build_orders() -> void:
 						if da:
 							_set_pick("main")
 						else:
-							_handlung(f, ["arrow", id], t("Wechsel", "Switch")), da, false, [], _kerb_tip("vorschau.reicht_nicht", [])))
+							_handlung(f, ["arrow", id], t("Wechsel", "Switch")), da, false, [], _grund("keine_kerbe")))
 				items.append(back)
 				for i in range(0, items.size(), 2):     # zwei je Zeile: „Pfeil mit Stahlspitze ×6“ passt zu dritt nicht in 13 sp
 					_choices(items.slice(i, i + 2))
