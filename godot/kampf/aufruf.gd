@@ -257,7 +257,7 @@ func starte(gegner_: String, held, soeldner = null, ort := "wald", tageszeit := 
 	elif not (lage.get("brs_fert", {}) as Dictionary).is_empty():
 		party[0].hero["brs_fert"] = lage.brs_fert     # 471: geuebte Werte ohne Spielstand nach BRS (brs_kampf.gd held „brs_fert“)
 	leiden_auf(party[0], lage.get("leiden", {}))     # 532
-	if lage.has("pfeile"):     # K1-120: Köcher des Helden (Zustand.koecher); ohne ihn (Söldner, Probekampf) wird nicht gezählt
+	if lage.has("pfeile"):     # K1-120: Köcher des Helden (Zustand.koecher); ohne ihn (Söldner) wird nicht gezählt
 		party[0].pfeile = (lage.pfeile as Dictionary).duplicate()
 		party[0].pfeil = String(lage.get("pfeil", ""))
 	if bool(lage.get("betrunken", false)):     # 532 Metrausch wie alt (Battle.drunk): bis zur Rast, im Kampf ohne Ende

@@ -1293,6 +1293,7 @@ func _symbol(f, art: String) -> void:
 ## Angriffszauber als Kreise; was das gewählte kostet und trifft, steht in einer festen Zeile über den Lebensbalken
 const MANA := Color("#6EA5F0")
 const MENUE_RADIUS := [90, 150, 260]     # Abstand vom Gegner in dp: nah, weiter weg, zur Not (Bedienmaß wie MENUE_DP, keine Spielzahl)
+const LISTE_MS := 500
 const ZEILE_DP := 26.0     # feste Höhe einer Zeile des Menüs unten
 ## Linien der Zauberzeichen im Maß 1 um die Mitte: [Linien, Punkte]
 const ZAUBER_LINIEN := {
@@ -1306,6 +1307,7 @@ const ZAUBER_WIRK := {"Z_FUNKEN": ["BURN", Vector2(-0.3, -1.15), 1.5], "Z_GLUT":
 
 var gegner_rects := {}     # Tun -> Rect2 seines Kreises in diesem Bild, leer ohne Menü
 var gegner_grund := ""     # Tun des zuletzt angetippten gesperrten Zeichens; die Zeile sagt, warum es nicht geht
+var _gegner_liste: Array = []     # [Schlüssel, Zeit, Einträge], siehe _liste
 var _gegner_ort: Array = []     # [Schlüssel, Mitte des Gegners, Mitten]: einmal gesucht, dann fest
 
 
@@ -1340,6 +1342,15 @@ func gegner_eintraege(f: Variant, g: Variant) -> Array:
 			wort = text("vorschau.reicht_nicht")
 		aus.append([s, wort])
 	return aus
+
+
+## dieselbe Liste fürs Zeichnen: Chance und Weg je Zauber zu rechnen kostet am Rechner rund 1 ms, darum nur neu, wenn ein Zug etwas
+## geändert hat, sonst alle LISTE_MS
+func _liste(f: Variant, g: Variant) -> Array:
+	var key := "%s %s %d %d %d %d" % [f.id, g.id, int(_m().gk.runde), int(f.sp), int(f.gl.kerben), int(ui.lang)]
+	if _gegner_liste.is_empty() or _gegner_liste[0] != key or Time.get_ticks_msec() - int(_gegner_liste[1]) > LISTE_MS:
+		_gegner_liste = [key, Time.get_ticks_msec(), gegner_eintraege(f, g)]
+	return _gegner_liste[2]
 
 
 func _tun_name(f: Variant, tun: String) -> String:
@@ -1395,7 +1406,7 @@ func gegner_warum() -> String:
 	if a.is_empty() or not ui.dice_on:
 		return ""
 	var f: Variant = waehlender()
-	for e: Array in gegner_eintraege(f, a[0]) if f != null and gegner_grund != "" else []:
+	for e: Array in _liste(f, a[0]) if f != null and gegner_grund != "" else []:
 		if e[0] == gegner_grund and e[1] != "":
 			return "%s: %s" % [_tun_name(f, e[0]), e[1]]
 	if bool(vs.r.get("zu_nah", false)):
@@ -1471,6 +1482,7 @@ func _gegner_zeichen_an(p: Vector2) -> String:
 func _gegner_wahl(f: Variant, tun: String) -> void:
 	var a := _angriff()
 	gegner_grund = ""
+	_gegner_liste = []
 	if a.is_empty():
 		return
 	for e: Array in gegner_eintraege(f, a[0]):
@@ -1491,7 +1503,7 @@ func _gegner_plaetze(sr: Rect2, f: Variant) -> void:
 	var a := _angriff()
 	if f == null or offen or a.is_empty() or not ui.dice_on:
 		return
-	var eintraege := gegner_eintraege(f, a[0])
+	var eintraege := _liste(f, a[0])
 	var mitten := _gegner_mitten(sr, f, a[0], eintraege.size())
 	for j in mitten.size():
 		gegner_rects[eintraege[j][0]] = Rect2(mitten[j] - Vector2(26, 26) * ui.dp, Vector2(52, 52) * ui.dp)
@@ -1504,7 +1516,7 @@ func _gegner_menue(f: Variant) -> void:
 	var o: CanvasItem = ui.overlay
 	var dp: float = ui.dp
 	var zahl := schuss_zahl(f)
-	for e: Array in gegner_eintraege(f, a[0]):
+	for e: Array in _liste(f, a[0]):
 		var tun: String = e[0]
 		if not gegner_rects.has(tun):
 			continue

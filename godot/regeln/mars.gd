@@ -405,7 +405,7 @@ class Fighter:
 	var geworfen := [0, 0]
 	var wechsel_sagen := false
 
-	## K1-120 Pfeile (regeln/pfeile.gd): Vorrat im Köcher je Art (null: ohne Zählen, Gegner, Söldner und Probekampf), die gewählte Art,
+	## K1-120 Pfeile (regeln/pfeile.gd): Vorrat im Köcher je Art (null: ohne Zählen, Gegner und Söldner), die gewählte Art,
 	## was in diesem Kampf verschossen ist, und der Wechsel der Art, den act noch ansagt ([alt, neu]; neu "": Köcher leer)
 	var pfeile: Variant = null
 	var pfeil := ""
