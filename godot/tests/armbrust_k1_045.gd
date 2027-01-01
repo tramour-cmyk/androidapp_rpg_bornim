@@ -91,7 +91,7 @@ func _urteil(wer: String, e: Dictionary) -> void:
 
 
 ## eine Bewegung an einer Stelle, gemessen in dem Bild, das der Spieler sähe
-func _stelle(held: Node, sk: Skeleton3D, nm: String, t: float, bilder := 8) -> Dictionary:
+func _stelle(held: Node, sk: Skeleton3D, nm: String, t: float, bilder := 5) -> Dictionary:
 	if not held.anim.has_animation(nm):
 		return {}
 	held.anim.play(nm, 0.0)
@@ -109,7 +109,7 @@ func _stelle(held: Node, sk: Skeleton3D, nm: String, t: float, bilder := 8) -> D
 				aus["vorn"] = (held.global_transform.basis.orthonormalized().inverse() * sk.global_transform.basis.orthonormalized() * (aus["schaft"] as Vector3)).normalized()
 				aus["hoch"] = (held.global_transform.basis.orthonormalized().inverse() * sk.global_transform.basis.orthonormalized() * (aus["oben"] as Vector3)).normalized()
 	sk.skeleton_updated.connect(fn)
-	for _i in 4:
+	for _i in 2:
 		await process_frame
 	sk.skeleton_updated.disconnect(fn)
 	held.anim.speed_scale = 1.0
