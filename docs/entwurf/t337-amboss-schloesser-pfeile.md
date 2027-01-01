@@ -1,0 +1,31 @@
+# Amboss, Schlösser, Pfeile · Build 337 · 0.348 · Amboss, schwere Schlösser, Pfeile, Netz, Zauber
+Amboss, Schlösser, Pfeile · Bello · im Bau, APK folgt
+
+Gegengelesen: Bello, 01.01. (Inhalt, Reihenfolge und Lagen). Jede Lage ist am Rechner hergestellt, nicht am Handy.
+
+Auftrag: Chef, 01.01., 11:35 im Chat: „ja, bau das Testbild“. Ohne die vier Zweihandwaffen.
+
+Hier steht nur, wofür du selbst spielen musst. Was du auf Bild oder Film angenommen hast, fehlt mit Absicht.
+
+Ein Weg: über Build 336 installieren und mit 337.1 anfangen, denn der neue Held wird für 337.2 bis 337.4 gebraucht. Danach der Reihe nach: Reiter „Test“, Zeile wählen, „Lage herstellen“.
+
+| # | Team | Nr. | Art | Wo und wie | Passt | Falsch |
+|---|---|---|---|---|---|---|
+| 337.1 | Spiel | K1-075 | Handy | Hauptmenü → „Neues Spiel“. Mensch und Schmiedelehrling wählen, das Abenteuer beginnen. Dann „Lage herstellen“ (Thessas Laden), einen Streitkolben kaufen und anlegen | Du findest alles ohne Suchen | Du musst suchen; er lässt sich nicht kaufen oder nicht anlegen |
+| 337.2 | Spiel | K1-075 | Handy | „Lage herstellen“ (vor Borins ausgebrannter Schmiede, dein Streitkolben ist beschädigt). Den Amboss antippen und flicken. Tippen, wenn der große Ring auf dem kleinen liegt | Du verstehst sofort, was zu tun ist. Ring, Hammerschlag und Klang passen zusammen | Der Amboss reagiert nicht; der Schlag kommt zu früh oder zu spät; du weißt nicht, was du tun sollst |
+| 337.3 | Spiel | K1-090 | Handy | „Lage herstellen“ (Truhe im Flüsterwald). Truhe antippen, „Knacken“. Erst kommt ein Ring von außen, dann einer von innen | Schwerer als im letzten Build, aber zu schaffen | Zu leicht oder zu schwer. Bitte sagen, was davon |
+| 337.4 | Spiel | K1-090 | Handy | „Lage herstellen“ (Truhe in der Höhle, schweres Schloss). „Knacken“, bis sie aufgeht | Spürbar schwerer als die erste, aber zu schaffen | Nach mehreren Versuchen nur noch ärgerlich |
+| 337.5 | Kampf | K1-120 | Handy | „Lage herstellen“ (Jägerkind, drei Goblins). Den Kampf mit dem Bogen zu Ende spielen und auf die Zahl am „Angriff“ achten | Die Zahl sinkt mit jedem Schuss. Pfeile zu zählen macht den Kampf spannender | Die Zahl stimmt nicht; das Zählen nervt nur |
+| 337.6 | Kampf | K1-013 | Handy | „Lage herstellen“ (Tiefwaldspinne, du bist Zauberer auf Stufe 5 mit einem Wachsoldaten). Zu Ende kämpfen, dabei zaubern | Beim ersten Netz und beim ersten Zauber stockt nichts. Mit der zweiten Spinne ist es ein harter Kampf | Das Bild bleibt beim ersten Netz oder Zauber stehen; der Kampf ist zu leicht oder nicht zu schaffen |
+| 337.7 | Spiel | K1-003 | Handy | Wenn du Zeit hast: „Neues Spiel“ und Kapitel 1 ganz durchspielen, ohne den Reiter „Test“ | Du kommst ohne Hilfe bis zum Ende | Du hängst fest, langweilst dich oder etwas passt nicht zur Geschichte. Bitte die Stelle nennen |
+
+## Lagen
+
+- 337.1: ort=shop:4:4:UP uhr=12:00
+- 337.2: ort=village:32:15:UP uhr=12:00 zustand=30
+- 337.3: ort=forest:15:4:RIGHT uhr=12:00 vorraete ruhig
+- 337.4: ort=cave:18:9:UP vorraete ruhig
+- 337.5: probe=GOBLINS kampfort=lichtung herkunft=Jägerkind
+- 337.6: probe=SPINNE2 kampfort=lichtung herkunft=Zauberlehrling pstufe=5 soeldner=Wachsoldat
+
+## Ergebnis
