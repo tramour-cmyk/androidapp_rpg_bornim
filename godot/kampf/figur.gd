@@ -878,6 +878,7 @@ func _arm_kauf(gleich := false) -> void:
 		var fr := HeldFigur.faust(sk, "r")
 		_hold(sk, "R", main, GRIP_CM * CM, PALM_CM * CM, wm_skala, {}, fr)
 	var off: String = _schild()
+	var fokus_id: String = _fokus()
 	if schild_faust != null:     # 999: ohne Schild (zweihändige Waffe) bleiben die Finger offen
 		schild_faust.active = off != ""
 	if off != "":
@@ -893,10 +894,13 @@ func _arm_kauf(gleich := false) -> void:
 			schild_faust.anim = anim
 			if OS.get_environment("TIEF1014") != "":
 				schild_faust.tief_grad = float(OS.get_environment("TIEF1014"))
+	elif fokus_id != "":
+		_hold(sk, "L", fokus_id, GRIP_CM * CM, PALM_CM * CM, 1.0, {}, HeldFigur.faust(sk, "l"))
 	_fackel_kauf(sk)
 	_koecher_aktualisieren(sk, main)
 	_feste_faust(sk, main)
 	_schild_fest(sk, off)
+	_fokus_fest(sk, fokus_id)
 	if anim:
 		_idle()
 
@@ -953,6 +957,28 @@ func _schild_fest(sk: Skeleton3D, off: String) -> void:
 			ff.welche = "schild" if OS.get_environment("SCHILD_ALT") == "" else "-"   # SCHILD_ALT: alte Lage, nur zum Messen
 			ff.seite = "l"
 			ff.nur_finger = true   # der Schild bleibt, wo der Satz ihn hält; nur die Finger aus der Faust um den Griff
+			ff.alt = ff.waffe.transform
+			sk.add_child(ff)
+			return
+
+
+## K1-042: Fokus (art == FOCUS) in der geschlossenen linken Faust im Kampf (ohne _ss()-Zwang)
+func _fokus_fest(sk: Skeleton3D, fokus_id: String) -> void:
+	if sk.has_node("FokusFesteFaust"):
+		var alt := sk.get_node("FokusFesteFaust")
+		sk.remove_child(alt)
+		alt.queue_free()
+	if fokus_id == "" or Tragen.faust_daten("einhand").is_empty():
+		return
+	for at in sk.find_children("*", "BoneAttachment3D", true, false):
+		if at.has_meta("was") and String(at.get_meta("was")) == fokus_id and at.get_child_count() > 0:
+			var ff = preload("res://kampf/feste_faust.gd").new()
+			ff.name = "FokusFesteFaust"
+			ff.waffe = at.get_child(0) as Node3D
+			ff.knochen = sk.find_bone((at as BoneAttachment3D).bone_name)
+			ff.welche = "einhand"
+			ff.seite = "l"
+			ff.modell = model
 			ff.alt = ff.waffe.transform
 			sk.add_child(ff)
 			return
@@ -1049,9 +1075,22 @@ func _schild() -> String:
 	var w = _in_hand()
 	if w != null and bool(w.get("two", false)):     # 999 (268): eine zweihändige Waffe braucht die Schildhand
 		return ""
+	if fighter.hero != null and String(fighter.hero.get("fokus", "")) != "":
+		return ""
 	if fighter.hero.has("schild"):
 		return String(fighter.hero["schild"])
 	return OFF_HAND.get(fighter.hero.get("cls", ""), "")
+
+
+func _fokus() -> String:
+	if fighter.hero == null:
+		return ""
+	var w = _in_hand()
+	if w != null and bool(w.get("two", false)):
+		return ""
+	if _waffenhand() == "L":
+		return ""
+	return String(fighter.hero.get("fokus", ""))
 
 
 ## Goblin, Späher oder (Probe „Schamanen“) Schamane: Kennung der Modelle und der info.json
@@ -1285,7 +1324,8 @@ func _hold(sk: Skeleton3D, side: String, what: String, grip := GRIP_CM * CM, pal
 		o = Vector3(0, grip, 0) + inward * palm
 	w.transform = Transform3D(Basis(b.x * size, b.y * size, b.z * size), o)
 	# 999: der Bogen des Helden links ist seine Waffe (cast_point: der Pfeil geht vom Bogen aus); beim Späher bleibt es, wie es war
-	w.name = "Waffe" if side == "R" or (fighter.monster == null and what.contains("bow")) else "Schild"
+	var ist_fokus := String(Katalog.eintrag(what).get("art", "")) == "fokus"
+	w.name = "Waffe" if side == "R" or (fighter.monster == null and what.contains("bow")) else ("Fokus" if ist_fokus else "Schild")
 	w.set_meta("stab", what in STAFFS or what in ["staff-schamane", "wand"])     # 348.7b: Zauber ab der Stabspitze (cast_point); 1587 Zauberstab
 	# 175 C (Chef 17.12., 08:15; Griff am Ende, Sokrates 08:16 „Punkt 1, der Griff am Ende … passen so“): in Stab_vor und Stab_sprung hält
 	# der Held den Stab wie der Satz sein Schwert (regeln/stab.json, Handrahmen wie der Schild oben), die Mitte mitte_m vor der Hand;
@@ -7668,7 +7708,7 @@ func klingen_kapseln() -> Array:
 ## Stab (beide Enden schlagen), Waffen im Modell und ohne Maße; dann gilt der Netzkasten wie bisher
 func klinge_halt(at: Node) -> Dictionary:
 	var was := String(at.get_meta("was", ""))
-	if was == "" or was == "waffe-im-modell" or was.contains("shield") or was.contains("bow") or was in STAFFS or was.begins_with("staff"):
+	if was == "" or was == "waffe-im-modell" or was.contains("shield") or was.contains("bow") or was in STAFFS or was.begins_with("staff") or String(Katalog.eintrag(was).get("art", "")) == "fokus":
 		return {}
 	if at.get_child_count() == 0 or not (at.get_child(0) is Node3D):
 		return {}

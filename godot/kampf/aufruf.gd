@@ -198,9 +198,11 @@ static func probe_gepaeck() -> Array:
 ## das Kampfblatt nach BRS („brs“, BrsHeld.kampfblatt, Schritt 2); [zweite]: die Ersatzwaffe (ersatzwaffe)
 static func blatt(h, zweite = null) -> Dictionary:
 	var schild = h.schild()
+	var fokus = h.fokus()
 	return {"name": h.name, "race": HeldFigur.volk_modell(h.volk), "herkunft": h.herkunft, "level": h.stufe,
 		"sp": h.mana, "sp_max": h.max_mana(), "skills": [], "main": _waffe(h, h.waffe()), "second": _waffe(h, zweite) if zweite != null else null,
 		"schild": String(schild["base"]) if schild != null else "",   # 406: Modell in der Hand (figur.gd)
+		"fokus": String(fokus["base"]) if fokus != null else "",   # K1-042: Fokus in der linken Faust (figur.gd)
 		# 999.1: Fackel in der Nebenhand, im Kampf in der linken Faust (figur.gd _fackel_kauf)
 		"fackel": h.ding("OFF_HAND") != null and String(Beute.grundform(String(h.ding("OFF_HAND")["base"])).get("art", "")) == "LIGHT",
 		# 870.6: Lebensraub, Schadensminderung, Standhaftigkeit, Gift-/Blutungs-/Betäubungschance der alten Ausrüstung entfallen

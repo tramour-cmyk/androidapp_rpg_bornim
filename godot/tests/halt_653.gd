@@ -36,7 +36,7 @@ func _lauf() -> void:
 	var feld := {}
 	for id in Katalog.lade():
 		var e: Dictionary = Katalog.eintrag(id)
-		if not String(e.get("art", "")) in ["waffe", "schild"]: continue
+		if not String(e.get("art", "")) in ["waffe", "schild", "fokus"]: continue
 		if Halt.datei(id) == "":
 			print("OHNE MODELL ", id)
 			continue
@@ -81,7 +81,8 @@ func _lauf() -> void:
 		var ganz := HeldFigur.haut_punkte(m, sk, true, null, lagen, INF)   # mit den Armen (Schild am Unterarm)
 		for id in ids:
 			var schild := String(Katalog.eintrag(id).get("art", "")) == "schild"
-			var platz := "unterarm_l" if schild else "faust_r"
+			var fokus := String(Katalog.eintrag(id).get("art", "")) == "fokus"
+			var platz := "unterarm_l" if schild else ("faust_l" if fokus else "faust_r")
 			var hl := Halt.halterung(sk, platz, t)   # 967: mit der Korrektur des Körpertyps
 			if hl.is_empty():
 				pruefe(false, "%s: kein Platz %s" % [t, platz])

@@ -2493,10 +2493,10 @@
    "platz": "nebenhand",
    "stufe": 1,
    "preis": 20,
-   "netz": null,
+   "netz": "eigenbau_waffe.py orb",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "Eigenbau Gemini (docs/gemini/waffen, keine Kaufware)",
    "bezug": [
     {
      "weg": "laden",
