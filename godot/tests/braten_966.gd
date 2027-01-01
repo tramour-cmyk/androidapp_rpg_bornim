@@ -24,6 +24,47 @@ func neu(kochen: int, fleisch: int) -> Array:
 func ids(f: Node) -> Array:
 	return f.find_children("*", "PanelContainer", true, false).filter(func(p: Node) -> bool: return p.has_meta("id")).map(func(p: Node) -> String: return String(p.get_meta("id")))
 
+func band_breite(ring: float, fenster: float) -> float:
+	var r := Bratring.new()
+	root.add_child(r)
+	r.set_process(false)
+	r.lauf(ring, fenster, Vector3.INF)
+	var b: Vector2 = r.band_radien()
+	r.free()
+	return b.y - b.x
+
+## K1-140: was im gezeichneten Band liegt, gilt als Treffer, was daneben liegt nicht; hinein (Kochen, Schmieden) und hinaus (Brauen)
+func band_ist_toleranz() -> void:
+	for fall: Array in [[900.0, 100.0], [700.0, 95.0], [2004.0, 316.0]]:
+		for hinaus: bool in [false, true]:
+			var falsch := []
+			var treffer := 0
+			for ms in range(0, int(fall[0] + fall[1]), 7):
+				var r := Bratring.new()
+				root.add_child(r)
+				r.set_process(false)
+				var aus := []
+				r.getippt.connect(func(g: bool) -> void: aus.append(g))
+				r.lauf(fall[0], fall[1], Vector3.INF)
+				r.starte(fall[0], fall[1], Vector3.INF, hinaus)
+				r.t_ms = ms
+				var b: Vector2 = r.band_radien()
+				var im_band: bool = r.radius(r.t_ms) >= b.x and r.radius(r.t_ms) <= b.y
+				r.tippe()
+				treffer += 1 if aus[0] else 0
+				if aus[0] != im_band: falsch.append(ms)
+				if not r.band: falsch.append("kein Band")
+				r.free()
+			pruefe("Band = Toleranz, %s hinaus %s" % [fall, hinaus], [falsch, treffer > 0], [[], true])
+	# die Schlösser bleiben, wie sie sind (ohne Band): sie nennen die Richtung selbst
+	var s := Bratring.new()
+	root.add_child(s)
+	s.lauf(1000.0, 150.0, Vector3.INF, false)
+	pruefe("Schloss ohne Band", [s.band, s.nach_aussen], [false, false])
+	s.lauf(1000.0, 150.0, Vector3.INF, true)
+	pruefe("Schloss hinaus ohne Band", [s.band, s.nach_aussen], [false, true])
+	s.free()
+
 func _lauf() -> void:
 	Sprache.lade()
 	if Sprache.aktiv() != "de": Sprache.wechsle()
@@ -62,6 +103,14 @@ func _lauf() -> void:
 	pruefe("Ring wird mit Kochen langsamer %s" % [ringe], ringe[0] < ringe[1] and ringe[1] < ringe[2] and ringe[2] < ringe[3], true)
 	pruefe("Ring bei Kochen 0 hoechstens 1 s %s" % [ringe], ringe[0] <= 1000.0, true)
 	pruefe("Ring bei Kochen 24 etwa 2 s %s" % [ringe], absf(ringe[3] - 2000.0) <= 100.0, true)
+	# K1-140 (Chef 01.01., 👍 454514483): am Anfang knackig, nie leichter als vorher, mit Kochen wird das Band sichtbar breiter; Mass ist das
+	# leichte Schloss (1,0 s und 150 ms bei Können 10)
+	var fe := [0, 10, 24].map(func(k: int) -> float: return Rast.braten_fenster(neu(k, 1)[1]))
+	pruefe("Fenster bei Kochen 0 enger als am leichten Schloss bei 10 %s" % [fe], fe[0] < 150.0, true)
+	pruefe("Fenster bei 0, 10, 24 enger als vor K1-140 %s" % [fe], fe[0] < 260.0 and fe[1] < 360.0 and fe[2] < 500.0, true)
+	var breit := [0, 10, 24].map(func(k: int) -> float: return band_breite(Rast.braten_ring(neu(k, 1)[1]), Rast.braten_fenster(neu(k, 1)[1])))
+	pruefe("Band wird mit Kochen breiter %s" % [breit], breit[0] < breit[1] and breit[1] < breit[2], true)
+	band_ist_toleranz()
 	pruefe("Spiel nimmt Ring und Fenster nach Kochen", FileAccess.get_file_as_string("res://skripte/spiel.gd").contains("bratring.lauf(Rast.braten_ring(held_werte()), Rast.braten_fenster(held_werte()), "), true)
 	var brate := FileAccess.get_file_as_string("res://skripte/spiel.gd").get_slice("func brate()", 1)
 	var satz_da := brate.find("bratring.satz.visible = not leicht")
