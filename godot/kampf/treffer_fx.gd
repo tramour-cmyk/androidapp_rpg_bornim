@@ -280,9 +280,12 @@ static func daempfe(name: String, fx: Node, e: Dictionary) -> void:
 			fx.color_main = Color(float(fa[1][0]), float(fa[1][1]), float(fa[1][2]))
 			fx.color_edge = Color(float(fa[2][0]), float(fa[2][1]), float(fa[2][2]))
 		fx.intensity = float(k.get("staerke", 1.0))
+	# K1-137: die Punktlichter eines Pakets leuchten nur, wo der Eintrag sie will und die Grafikstufe die gekauften Effekte zeigt;
+	# auf Niedrig fliegt das Geschoss ohne sie
+	var lichter: bool = bool(e.get("lichter", true)) and Grafik.kits()
 	var weg: Array = e.get("weg", [])
 	for n in fx.find_children("*", "", true, false):
-		if (n is Light3D and not bool(e.get("lichter", true))) or String(n.name) in weg:
+		if (n is Light3D and not lichter) or String(n.name) in weg:
 			n.get_parent().remove_child(n)
 			n.free()
 	# 438a Teil 2 (Sokrates 13.12., 08:30: das Blut des Bisses „wie eine flache, glatte rote Fläche … nicht wie Spritzer“): je Teil des

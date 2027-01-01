@@ -98,6 +98,12 @@ func _stufe(stufe: int) -> void:
 		var on: String = held.id if art in ["WEB", "HEAL", "BLESS"] else feind.id
 		var n: int = await _wirke(kf, art, by, on)
 		pruefe(n >= MIND_BILDER, "%s: %s in %d Bildern bis zur Ankunft zu sehen" % [name, art, n])
+	var pfeil: Node3D = TrefferFx.projektil(TrefferFx.fuer_zauber("FIRE_BOLT"))
+	if pfeil != null:     # Chef 01.01., 20:34: in der Größe des Pakets, mit dessen Licht; die Lichter spart Niedrig wie bei allen Paketen
+		var lichter: int = pfeil.find_children("*", "Light3D", true, false).size()
+		pruefe(is_equal_approx(float(pfeil.get("effect_scale")), 1.0) and (lichter > 0) == (stufe > Grafik.NIEDRIG),
+			"%s: Funkenpfeil in Paketgröße (%.1f) mit %d Lichtern" % [name, float(pfeil.get("effect_scale")), lichter])
+		pfeil.free()
 	for z: String in Mars.ZAUBER_FX:
 		var fx := TrefferFx.fuer_zauber(String(Mars.ZAUBER_FX[z]))
 		if fx == "" or String(Mars.ZAUBER_FX[z]) == "MISSILES" or TrefferFx.szene(fx) == null:
