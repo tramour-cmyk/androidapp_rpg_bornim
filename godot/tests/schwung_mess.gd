@@ -230,7 +230,7 @@ static func _griff_linie(o: Variant) -> Array:
 			if hm.is_empty():
 				continue
 			hm = hm.duplicate()
-			hm["spitze"] = (hm["griff"] as Vector3) + ((hm["spitze"] as Vector3) - (hm["griff"] as Vector3)).project(hm["achse"])
+			hm["spitze"] = (hm["griff"] as Vector3) + ((hm["spitze"] as Vector3) - (hm["griff"] as Vector3)).project(hm["achse"]) * o._klinge_bis(o._waffe_id())
 			out.append(o._strecke(sk, [at.bone_idx, at.global_transform.affine_inverse() * (at.get_child(0) as Node3D).global_transform, hm], Transform3D.IDENTITY))
 		return out
 	, "schwung_griff")

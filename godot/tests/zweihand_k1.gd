@@ -30,7 +30,7 @@ const WAFFEN := {
 	"greatsword": {"griff": Vector3(0.0, -0.14, 0.0), "spitze": Vector3(0.0, 1.24, 0.0), "unten": Vector3.ZERO, "hiebe": [1.00, 1.60], "einzel": "greatsword_nameless"},
 	"greataxe": {"griff": Vector3(0.0, -0.26, 0.0), "spitze": Vector3(0.24, 0.98, 0.0), "unten": Vector3(0.0, -0.50, 0.0), "hiebe": [1.03, 1.63], "einzel": ""},
 	"maul": {"griff": Vector3(0.0, -0.24, 0.0), "spitze": Vector3(0.0, 0.88, 0.0), "unten": Vector3(0.0, -0.42, 0.0), "hiebe": [1.03, 1.63], "einzel": ""},
-	"halberd": {"griff": Vector3(0.0, -0.26, 0.0), "spitze": Vector3(0.0, 1.63, 0.0), "unten": Vector3(0.0, -0.59, 0.0), "hiebe": [1.03, 1.63], "einzel": ""},
+	"halberd": {"griff": Vector3(0.0, -0.26, 0.0), "spitze": Vector3(0.0, 1.63, 0.0), "unten": Vector3(0.0, -0.57, 0.0), "hiebe": [1.03, 1.63], "einzel": ""},
 }
 const VOELKER := [
 	["Mensch", "m"], ["Mensch", "w"],

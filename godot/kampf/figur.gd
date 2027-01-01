@@ -7465,11 +7465,11 @@ func _hieb_bahn(hn: String, versatz := 0.0) -> Array:
 			var blatt := _zweihand_schwert() and was in (_waffen_stopp_regel().get("ohne_stich", []) as Array)
 			if blatt:
 				hm = hm.duplicate()
-				hm["spitze"] = (hm["griff"] as Vector3) + ((hm["spitze"] as Vector3) - (hm["griff"] as Vector3)).project(hm["achse"])
+				hm["spitze"] = (hm["griff"] as Vector3) + ((hm["spitze"] as Vector3) - (hm["griff"] as Vector3)).project(hm["achse"]) * _klinge_bis(was)
 			klinge.append([at.bone_idx, at.global_transform.affine_inverse() * (at.get_child(0) as Node3D).global_transform, hm])
 			if blatt:
 				for mm: Variant in at.find_children("*", "MeshInstance3D", true, false):
-					klinge.append([at.bone_idx, at.global_transform.affine_inverse() * mm.global_transform, _mesh_strecken(mm, _klinge_ab(was))])
+					klinge.append([at.bone_idx, at.global_transform.affine_inverse() * mm.global_transform, _mesh_strecken(mm, _klinge_ab(was), _klinge_bis(was))])
 			continue
 		for mm: Variant in at.find_children("*", "MeshInstance3D", true, false):
 			var rel: Transform3D = at.global_transform.affine_inverse() * mm.global_transform
@@ -9535,6 +9535,11 @@ static func _klinge_ab(was: String) -> float:
 	return float(ka.get(was, ka.get("*", 0.0)))
 
 
+## Anteil ab Griffmitte bis Ende des Netzes, an dem der treffende Teil im Hieb endet (regeln/waffen_stopp.json „klinge_bis“, sonst 1)
+static func _klinge_bis(was: String) -> float:
+	return float((_waffen_stopp_regel().get("klinge_bis", {}) as Dictionary).get(was, 1.0))
+
+
 func _waffen_schluessel(was: String) -> String:
 	if was == "waffe-im-modell" and fighter.monster != null:
 		return "%s:%s" % [_gob_art(), _gob_kit()]
@@ -9544,11 +9549,11 @@ func _waffen_schluessel(was: String) -> String:
 ## Waffe in der Hand als Strecken [a, b, r]: beim Helden klingen_kapseln und stab_kapseln; die kennen die Waffen der Gegner nicht.
 ## [nur_klinge]: für den Waffenhalt nur die wirksame Klinge/Schneide ab „klinge_ab“, ohne Griff und Parierstange
 static var _mesh_kapsel_cache := {}
-static func _mesh_strecken(mm: MeshInstance3D, ab: float) -> Array:
+static func _mesh_strecken(mm: MeshInstance3D, ab: float, bis := 1.0) -> Array:
 	var m := mm.mesh
 	if m == null:
 		return []
-	var key := "%s|%.3f" % [str(m.get_rid()), ab]
+	var key := "%s|%.3f|%.3f" % [str(m.get_rid()), ab, bis]
 	if _mesh_kapsel_cache.has(key):
 		return _mesh_kapsel_cache[key]
 	var cfg: Dictionary = _waffen_stopp_regel().get("kapsel_bau", {})
@@ -9560,8 +9565,10 @@ static func _mesh_strecken(mm: MeshInstance3D, ab: float) -> Array:
 	var y_max := box.end[ax]
 	if ab > 0.0:
 		if absf(y_max) >= absf(y_min):
+			y_max *= bis
 			y_min = maxf(y_min, y_max * ab)
 		else:
+			y_min *= bis
 			y_max = minf(y_max, y_min * ab)
 	var span := maxf(y_max - y_min, 0.001)
 	var pts: Array[Vector3] = []
@@ -9698,7 +9705,7 @@ func _waffe_kapseln(nur_klinge := false) -> Array:
 					var tr: Transform3D = sk.global_transform * sk.get_bone_global_pose(at.bone_idx) * rel
 					var sc := absf(tr.basis.get_scale().x)
 					var ab := _klinge_ab(_waffen_schluessel(was)) if nur_klinge else 0.0
-					for s_k: Array in _mesh_strecken(mm, ab):
+					for s_k: Array in _mesh_strecken(mm, ab, _klinge_bis(was)):
 						out.append([tr * (s_k[0] as Vector3), tr * (s_k[1] as Vector3), float(s_k[2]) * sc])
 		return out
 	, "waffe_m_%d" % int(nur_klinge))
