@@ -903,6 +903,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	# die Welt ruht unsichtbar; Kamera und Umgebung des Kampforts gelten (sonst zeichnet unsere Kamera, unsere Umgebung zuerst)
 	var umgebung: Array = find_children("*", "WorldEnvironment", true, false)
 	var env_alt := umgebung.map(func(we): return we.environment)
+	var belichtung_alt := umgebung.map(func(we): return we.camera_attributes)   # K1-132: die Höhle belichtet fünffach (licht.gd), der Kampfort nicht
 	# 399.2a (Chef 14:19 „a“): Wolf mit 1–2 Jungwölfen wie im alten Spiel
 	klang("verhuelle", [true])   # 402 (Jerry): unter der Blende vor dem Kampf schweigt alles; sie bringt den Klang des Kampfbeginns
 	# 399.2 (Jerry 3b9fb3116): Ausruestung als Beute nach einem Sieg wie Battle.finishWin (Loot.drops, einmal je Kampf). 644a A: in der
@@ -990,7 +991,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 				uebung.hoere(e, m_leb, daten)
 			if vorher.is_valid(): vorher.call(e)
 	if gestartet:
-		for we in umgebung: we.environment = null
+		for we in umgebung: we.environment = null; we.camera_attributes = null
 		visible = false; ui.visible = false
 		while aufruf.kampf != null and not aufruf.kampf.is_inside_tree() and erg["ende"] == "": await get_tree().process_frame
 		kampf = aufruf.kampf
@@ -1011,7 +1012,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	kampf = null
 	if not OS.get_cmdline_user_args().size(): PipelineAblage.heile()   # Rostock 24.12.: im Kampf entstehen neue Pipelines
 	if kampf_mess: kampf_mess.get_parent().visible = false
-	for k in umgebung.size(): umgebung[k].environment = env_alt[k]
+	for k in umgebung.size(): umgebung[k].environment = env_alt[k]; umgebung[k].camera_attributes = belichtung_alt[k]
 	kamera.make_current()
 	visible = true; ui.visible = true
 	if grafik_satz != "": ui.kurz(grafik_satz)   # 698: gesenkt, gesagt zurück in der Welt

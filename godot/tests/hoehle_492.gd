@@ -201,13 +201,47 @@ func _lauf() -> void:
 		await process_frame
 	pruefe(gestartet and fertig[0] and String(fertig[1]) == "WON", "Kampf in der Hoehle endet: gestartet %s, zurueck %s mit %s" % [gestartet, fertig[0], fertig[1]])
 	pruefe(spiel.visible and spiel.ui.visible and spiel.karte.id == "cave", "nach dem Kampf: Hoehle wieder zu sehen (Welt %s, Bedienung %s)" % [spiel.visible, spiel.ui.visible])
+	for e: String in ["AGAIN", "FLED", "WON"]: await belichtung_im_kampf(spiel, e)
 	# zurueck
 	var raus: Dictionary = spiel.karte.ausgang(Vector2i(10, 19))
 	pruefe(String(raus.get("ziel", {}).get("karte", "")) == "forest", "Ausgang (10, 19) in den Wald")
 	await spiel.geh_hinaus(raus)
 	for i in 5: await process_frame
 	pruefe(spiel.karte.id == "forest" and spiel.held.kachel == Vector2i(10, 1), "zurueck im Flüsterwald (10, 1): %s %s" % [spiel.karte.id, spiel.held.kachel])
+	spiel.betrete("cave", Vector2i(10, 18), "UP")     # zuletzt: die Niederlage führt aus der Höhle fort
+	if spiel.herde: spiel.herde.aus = true
+	for i in 5: await process_frame
+	await belichtung_im_kampf(spiel, "LOST")
 	_ende()
+
+# K1-132 (Chef, t337: in der Höhle „mit 2 Fackeln schon sehr hell“): ein Kampf aus der Höhle mit dem Ausgang [ende]; im Kampf gilt keine
+# Belichtung der Welt, danach wieder die des Orts
+func belichtung_im_kampf(spiel, ende: String) -> void:
+	var welt: WorldEnvironment = spiel.licht.welt
+	var vorher := welt.camera_attributes
+	pruefe(vorher != null, "K1-132 %s: vor dem Kampf belichtet die Hoehle laenger" % ende)
+	var fertig := [false]
+	var kf := func():
+		await spiel.kampf_im_wald(spiel.held.kachel, "WOLF")
+		fertig[0] = true
+	kf.call()
+	var im_kampf := false
+	for i in 300:
+		await process_frame
+		var a: Array = spiel.get_children().filter(func(n): return n.has_method("_fertig") and n.get("kampf") != null)
+		if not a.is_empty() and a[0].kampf.is_inside_tree():
+			im_kampf = true
+			for j in 20:
+				await process_frame
+				im_kampf = im_kampf and welt.camera_attributes == null and welt.environment == null
+			a[0]._fertig(ende)
+			break
+	pruefe(im_kampf, "K1-132 %s: im Kampf gilt keine Belichtung der Welt (%s)" % [ende, welt.camera_attributes])
+	for i in 1200:
+		if fertig[0]: break
+		if spiel.ui.spricht(): spiel.ui.naechste()
+		await process_frame
+	pruefe(fertig[0] and welt.environment != null and welt.camera_attributes == (vorher if spiel.licht.hoehle else null), "K1-132 %s: danach gilt wieder die Belichtung des Orts (%s, %s)" % [ende, spiel.karte.id, welt.camera_attributes])
 
 func _ende() -> void:
 	print("HOEHLE492 %d Fehler" % fehler)
