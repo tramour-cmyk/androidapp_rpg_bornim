@@ -121,6 +121,7 @@ func _kampf(waffe: String, gegner: String, volk: String, geschlecht: String, saa
 		f.max_hp = 4000
 		f.hp = 4000
 	root.add_child(kf)
+	kf.ui.uhr = func() -> int: return int(Engine.get_process_frames() * 1000.0 / FPS)     # der Abwehrring zählt Bilder, nicht echte Zeit
 	for _i in 20:
 		await process_frame
 	var held: Variant = kf.figures["hero"]
@@ -136,7 +137,7 @@ func _kampf(waffe: String, gegner: String, volk: String, geschlecht: String, saa
 				if c != null and c.id == "hero":
 					break
 				kf.go_on()
-			await process_frame
+			await _bild(kf)
 		if kf.mars.outcome != "ONGOING":
 			break
 		kf.order(["attack", fid])
@@ -146,7 +147,7 @@ func _kampf(waffe: String, gegner: String, volk: String, geschlecht: String, saa
 		var hp0: int = kf.mars.find(fid).hp
 		var n := 0
 		while n < 400:
-			await process_frame
+			await _bild(kf)
 			n += 1
 			if n > 5 and not kf.busy and not kf.playing and kf.beats.is_empty():
 				break
@@ -202,6 +203,22 @@ func _kampf(waffe: String, gegner: String, volk: String, geschlecht: String, saa
 	kf.queue_free()
 	for _j in 5:
 		await process_frame
+
+
+## ein Bild, gleichlaufend: die Regeln rechnen in einem eigenen Faden (kampfort.worker). Das Bild steht, bis er fertig ist oder auf den Ring
+## wartet; sonst liefe es je nach Last des Rechners verschieden viele Bilder weiter und derselbe Hieb träfe bis 27 cm anders (wie blut_treffer_34)
+const RECHNEN_MAX_MS := 20000
+const FPS := 30.0     # wie --fixed-fps im Aufruf
+func _bild(kf: Variant) -> void:
+	var bis := Time.get_ticks_msec() + RECHNEN_MAX_MS
+	while kf.busy and not kf.ring_open and kf.worker != null and kf.worker.is_alive() and Time.get_ticks_msec() < bis:
+		kf.beats_lock.lock()
+		var fragt: bool = kf.beats.any(func(b: Dictionary) -> bool: return b.has("ring"))
+		kf.beats_lock.unlock()
+		if fragt:
+			break
+		OS.delay_msec(1)
+	await process_frame
 
 
 ## Stelle (Welt), an der die Ebene die Klinge am Körper hat: gemessene Waffenlinie beim Aufschlag (form_je_art angriffe „spitze“, gegen
