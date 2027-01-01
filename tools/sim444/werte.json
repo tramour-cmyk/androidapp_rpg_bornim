@@ -95105,6 +95105,8 @@
   "absetzen_schritte": 2,
   "_klemme_zurueck_schritte": "Osnabrück (Chef 17.12., 18:30 „193. A und B“, B: „Wenn er festsitzt, darf er einen Schritt zurück und neu ansetzen“): so viele Schritte tritt ein Gegner beim Heranrücken zurück, wenn kein Schritt zum Ziel und kein Umweg frei ist (ebene.gd _klemme_zurueck), je Heranrücken",
   "klemme_zurueck_schritte": 1,
+  "_formweg_lagen": "K1-132 (Chef 01.01., 16:27: ein Gegner bleibt nicht stehen, obwohl ein Weg frei ist): Rechenzeit, keine Spielzahl. So viele Lagen prüft die Suche nach einem Weg für die ganze Form höchstens, wenn ein Gegner feststeckt (ebene.gd _formweg_suchen)",
+  "formweg_lagen": 1300,
   "_loesen_schritte": "Vorschlag 2188.2, Leitung entscheidet (Regelseite 4): so viele Schritte geht, wer sich aus dem Nahkampf löst (ohne Flucht), Blick zum Gegner",
   "loesen_schritte": 1,
   "_drehen": "Vorschlag 2188.2, Leitung entscheidet (Regelseite 4): Drehen kostet je angefangene 90 Grad so viele Schritte vom Weg des Zugs (kreis: Menschengestalt, kapsel: Länge über 0); eine Kapsel dreht nur, wo jede Zwischenstellung in Stufen von pruef_grad frei ist (Anstoßen langer Kapseln), sonst bleibt der Blick",

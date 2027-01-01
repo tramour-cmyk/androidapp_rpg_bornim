@@ -5,7 +5,7 @@ extends SceneTree
 #   prueft daten/fackel_hand.json, faust_stab.json und SchildFaust-Fackel-Schnittstelle.
 # Teil B (sperrend im CI mit Kaufmodellen; ohne Modelle nur bei KERNTEST=1 uebersprungen):
 #   1. Hoehlenkampf (hoehle/halle, nacht, held_WACHE_M mit Langschwert + Fackel):
-#      FackelFaust vorhanden, Fackellicht unveraendert (kraft=2.2, light_specular=0.0, sichtbar).
+#      FackelFaust vorhanden, Fackellicht wie in der Welt (kraft=2.2 mal hoehlenlicht.json mass.handfackel, light_specular=0.0, sichtbar).
 #   2. P1_IdleCombat: Fackelschaft exakt in der geschlossenen linken Handflaeche (< 2 mm Abstand, < 1 Grad zur Faustachse),
 #      alle 5 Finger (index/middle/ring/pinky/thumb_03_l) eng um den Schaft (< 4.5 cm), Armgelenk-Position unveraendert.
 #   3. Schritt + Hieb + Rueckkehr zu P1_IdleCombat: kein Konflikt, Schaft bleibt sauber in der geschlossenen Faust.
@@ -123,7 +123,9 @@ func _pruefe_teil_b() -> void:
 		return
 	pruefe(hero.fackel.licht != null and hero.fackel.licht.visible, "HUMAN: Fackellicht nicht sichtbar")
 	pruefe(hero.fackel.licht != null and is_zero_approx(hero.fackel.licht.light_specular), "HUMAN: Fackellicht light_specular != 0.0")
-	pruefe(is_equal_approx(hero.fackel.kraft, 2.2), "HUMAN: Fackel kraft != 2.2")
+	# K1-132 (Chef 01.01., 19:25: im Höhlenkampf nicht heller als in der Welt): die 2,2 der Welt mal dem gemessenen Maß der Handfackel
+	var mass: float = float(Hoehlenlicht.daten()["welt"]["mass"]["handfackel"]) * Licht.HOEHLE_BELICHTUNG
+	pruefe(mass > 0.0 and is_equal_approx(hero.fackel.kraft, 2.2 * mass), "HUMAN: Fackel kraft %.3f != 2.2 x Maß der Höhle %.3f" % [hero.fackel.kraft, mass])
 
 	# 2. P1_IdleCombat Messung + Vergleich hand_l Position gegen deaktivierten Modifier
 	var idle := await _miss_hand(sk, hero.fackel, faust_name)

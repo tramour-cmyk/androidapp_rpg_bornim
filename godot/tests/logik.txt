@@ -319,7 +319,6 @@ hund_dorf_test
 tiere_held_28
 kampftraenke_23c
 zauber_vfx_einbau
-zauber_stufen_k1_137
 kerbenfelder_k1_136
 pfeilwechsel_k1_135
 gegnermenue_k1_138
@@ -388,6 +387,7 @@ umhang_hieb_552
 decken_1004
 hoehle_507
 hoehlenlicht_quellen
+hoehlenlicht_welt
 k1_117_hoehle_glanz
 kampfzustand_532
 kartennebel_505

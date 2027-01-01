@@ -786,6 +786,7 @@ Gelesen in: `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim.
 | `frau_faktor` | 0,93 | – | – |
 | `absetzen_schritte` | 2 | Chef 05.12., 13:59: 2 Schritte (damit am Handy eine Lücke zu sehen ist). So viele Schritte geht, wer sich nach dem Angriff absetzt, rückwärts oder schräg rückwärts (Arena.SCHRAEG_GRAD), Blick zum Gegner; nie Untote, nie Krogg (Arena.setzt_ab) | `regeln/ebene.gd` |
 | `klemme_zurueck_schritte` | 1 | Osnabrück (Chef 17.12., 18:30 „193. A und B“, B: „Wenn er festsitzt, darf er einen Schritt zurück und neu ansetzen“): so viele Schritte tritt ein Gegner beim Heranrücken zurück, wenn kein Schritt zum Ziel und kein Umweg frei ist (ebene.gd _klemme_zurueck), je Heranrücken | `regeln/ebene.gd` |
+| `formweg_lagen` | 1300 | K1-132 (Chef 01.01., 16:27: ein Gegner bleibt nicht stehen, obwohl ein Weg frei ist): Rechenzeit, keine Spielzahl. So viele Lagen prüft die Suche nach einem Weg für die ganze Form höchstens, wenn ein Gegner feststeckt (ebene.gd _formweg_suchen) | `regeln/ebene.gd` |
 | `loesen_schritte` | 1 | Vorschlag 2188.2, Leitung entscheidet (Regelseite 4): so viele Schritte geht, wer sich aus dem Nahkampf löst (ohne Flucht), Blick zum Gegner | – |
 | `ausholen_ohne_messung` | 0,3, 0,38 | – | `regeln/arena.gd` |
 | `meldung_fremd_m` | 0,3 | Vorstoß B: steht eine Figur im Bild weiter als so (m) neben dem Punkt ihrer Meldung, wurde sie danach von Hand neu gestellt (Tests, snap_to); dann gilt für Schlag und Drehung ihr Stand im Bild (figur.gd EBENE_FREMD_M). Rechengrenze, keine Spielzahl. | `kampf/figur.gd` |

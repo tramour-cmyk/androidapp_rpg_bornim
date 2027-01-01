@@ -93,10 +93,10 @@ func _test_wand_schnitt_daten() -> void:
 		"wand_schnitt hat kaempfer, flamme_aus und vorwaerm_frames")
 	var wand_fl := 0
 	for o: String in ["eingang", "gang", "halle"]:
-		for f: Dictionary in hl.get("orte", {}).get(o, {}).get("flammen", []):
-			if bool(f.get("wand", false)):
+		for f: Dictionary in hl.get("orte", {}).get(o, {}).get("plaetze", []):
+			if f.has("wand"):
 				wand_fl += 1
-	_pruef(wand_fl >= 4, "Wandfackel-Flammen in hoehlenlicht.json markiert (%d)" % wand_fl)
+	_pruef(wand_fl >= 4, "Plaetze fuer Wandfackeln in hoehlenlicht.json (%d)" % wand_fl)
 	var src_hl := FileAccess.get_file_as_string("res://kampf/hoehlenlicht.gd")
 	_pruef(not src_hl.contains("wall_cut_r_in = 2.6") and not src_hl.contains("wall_cut_r_out = 4.8") and not src_hl.contains("wall_cut_ziel_ab = 0.8") and not src_hl.contains("aktiv_ab_grad\", 5.0") and not src_hl.contains("ziel_hoehe_m\", 1.0"),
 		"hoehlenlicht.gd enthaelt keine doppelten Vorgabewerte (2.6/4.8/0.8/5.0/1.0)")
@@ -110,6 +110,7 @@ func _test_zweiter_kampf_k1() -> void:
 			var kf: Variant = KampfortS.new()
 			kf.ort = "hoehle"
 			kf.platz = o
+			kf.flaggen = {"wandfackel_gang": true}     # Chef 01.01., 19:25: die Fackel im Gang brennt nur, wenn der Held sie angezuendet hat
 			kf.cam = Camera3D.new()
 			kf.add_child(kf.cam)
 			kf.d0 = 15.625
@@ -146,19 +147,21 @@ func _test_zweiter_kampf_k1() -> void:
 					for pe: Dictionary in hl._pfosten:
 						if is_instance_valid(pe["node"]) and (pe["node"] as Node3D).visible:
 							pf_an_0 += 1
-					_pruef(fl_an_0 == hl._wand_flammen.size() and pf_an_0 == hl._pfosten.size(),
+					_pruef(fl_an_0 >= 1 and fl_an_0 == hl._wand_flammen.size() and pf_an_0 == hl._pfosten.size(),
 						"gang @ 0°: alle Wandfackel-Flammen (%d) und Pfosten (%d) sichtbar" % [fl_an_0, pf_an_0])
-					# Drehe auf 168° (wand_stueck [1.916,2.548,-4.742] liegt direkt zwischen Kamera und Arena!) -> Flamme weg, Licht bleibt!
-					var licht_vor := hl.get_children().filter(func(n: Node) -> bool: return n is Light3D and (n as Light3D).visible).size()
-					kf.dreh_jetzt = 168.0
-					hl.wand_schnitt(168.0, Vector3(3.0, 7.3, -15.3), Vector3.ZERO, [])
+					# Drehe, bis die Wandfackel direkt zwischen Kamera und Arena liegt (Abstand und Hoehe der Kamera wie bei 0°) -> Flamme weg, Licht bleibt!
+					var fl_ort: Vector3 = (hl._wand_flammen[0]["node"] as Node3D).global_position
+					var fl_grad := rad_to_deg(atan2(fl_ort.x, fl_ort.z))
+					var licht_vor := hl.find_children("*", "Light3D", true, false).filter(func(n: Node) -> bool: return (n as Light3D).visible).size()
+					kf.dreh_jetzt = fl_grad
+					hl.wand_schnitt(fl_grad, Vector3(15.6 * sin(deg_to_rad(fl_grad)), 7.3, 15.6 * cos(deg_to_rad(fl_grad))), Vector3.ZERO, [])
 					var fl_weg := 0
 					for fe: Dictionary in hl._wand_flammen:
 						if is_instance_valid(fe["node"]) and not (fe["node"] as Node3D).visible:
 							fl_weg += 1
-					var licht_nach := hl.get_children().filter(func(n: Node) -> bool: return n is Light3D and (n as Light3D).visible).size()
+					var licht_nach := hl.find_children("*", "Light3D", true, false).filter(func(n: Node) -> bool: return (n as Light3D).visible).size()
 					_pruef(fl_weg >= 1 and licht_vor == licht_nach,
-						"gang @ 168°: Wandfackel-Flamme ausgeblendet (%d/%d), Lichter unveraendert (%d/%d)" % [fl_weg, hl._wand_flammen.size(), licht_nach, licht_vor])
+						"gang @ %.0f°: Wandfackel-Flamme ausgeblendet (%d/%d), Lichter unveraendert (%d/%d)" % [fl_grad, fl_weg, hl._wand_flammen.size(), licht_nach, licht_vor])
 					# Pfosten vor Kaempfer abseits der Mitte -> bei Kaempfer exakt hinter dem echten Pfosten muss der ganze Pfosten weg!
 					var pf_pe: Dictionary = hl._pfosten[0]
 					var pf_kn: Node3D = pf_pe["node"]

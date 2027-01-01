@@ -2217,6 +2217,14 @@ func _geht_herum(g: RefCounted, f: RefCounted) -> bool:
 	return true
 
 
+## hat [g] einen Platz rund um [f] im Blick oder findet er jetzt einen? Dann ist er unterwegs, nicht festgefahren
+func _unterwegs(g: RefCounted, f: RefCounted) -> bool:
+	var herum: Array = g.gl.get("herum", [])
+	if herum.is_empty() or herum[0] != Arena.punkt(m, f):
+		return _sucht_herum(g, f)
+	return herum[1] != Vector2.INF
+
+
 ## Ein Stück des Wegs von [g] zu [f]; das Stück wird an der Grenze der Schussweite bzw. der Reichweite geteilt, dort antwortet der
 ## Held (Sokrates 01.12., 03:45). false: der Angriff bricht ab (Regel 8; g.gl.abgebrochen, gegner_zug schlägt dann nicht)
 func _gegner_stueck(g: RefCounted, f: RefCounted) -> bool:
@@ -2379,7 +2387,7 @@ func gegner_zug() -> void:
 		var vorher := Arena.punkt(m, g).distance_to(Arena.punkt(m, f)) if _hat_netz(g) and ab(f, g) > NAH else 0.0
 		kerbe = _heran(g, f, kerbe, fr)
 		if not g.standing() or ab(g, f) > NAH:
-			if _hat_netz(g) and Arena.punkt(m, g).distance_to(Arena.punkt(m, f)) > vorher - Arena.GLEICH:
+			if _hat_netz(g) and Arena.punkt(m, g).distance_to(Arena.punkt(m, f)) > vorher - Arena.GLEICH and not _unterwegs(g, f):
 				g.gl.heran_fest = [Arena.punkt(m, g), Arena.punkt(m, f)]
 			continue
 		if not bool(g.gl.gs_im_weg) or bool(g.gl.get("gs_nachholen", false)):     # 2152: wer schon nah stand, bekommt den Gegenschlag vor dem Schlag

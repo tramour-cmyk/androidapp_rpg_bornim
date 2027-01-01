@@ -5,7 +5,7 @@ extends SceneTree
 
 const KampfortS = preload("res://kampf/kampfort.gd")
 
-const ALTES_FEUER := ["halle", "eingang"]     # Bello 29.12., 12:28: hier bleibt die frühere Feuerstelle, gleich was im Lager steht
+const OHNE_FEUER := ["halle", "eingang"]     # Chef 01.01., 19:25: ein Feuer nur, wo in der Welt eines brennt; die Feuerstellen vom 28.12. sind weg
 
 var fehler := 0
 
@@ -86,27 +86,6 @@ func _ort(o: String, mit: bool) -> void:
 	_pruef("%s: %s" % [fall, "überall Fels" if mit else "überall das gemalte Bild"], falsch.is_empty(), str(falsch))
 	_pruef("%s: kein anderer Stoff mit Fels" % fall, fremd.is_empty(), str(fremd))
 	_pruef("%s: kleine Stücke markiert, Wand nicht" % fall, klein > 0 and wand.get_longest_axis_size() > 3.0 * float(Hoehlenlicht.daten()["allgemein"]["klein_bis_m"]), "%d Ecken klein, Wand %.1f m" % [klein, wand.get_longest_axis_size()])
-	if o in ALTES_FEUER: _feuer(k, fall)
+	if o in OHNE_FEUER: _pruef("%s: keine Feuerstelle" % fall, k.find_children("Stueck_feuer*", "", true, false).is_empty())
 	k.free()
 	await process_frame
-
-## Das Feuer kommt aus eigener Quelle und ist sie ganz: aus einem Ort herausgeschnitten bliebe dort etwas übrig (und hier ein halber Brocken)
-func _feuer(k: Node, fall: String) -> void:
-	var da := 0
-	for m: MeshInstance3D in k.find_children("*", "MeshInstance3D", true, false):
-		if String(m.get_parent().name).begins_with("Stueck_feuer"): da += _dreiecke(m.mesh)
-	var ganz := 0
-	for s: Dictionary in Hoehlenlicht.daten()["orte"][k.platz]["stuecke"]:
-		if s["art"] != "feuer": continue
-		var doc := GLTFDocument.new()
-		var st := GLTFState.new()
-		if doc.append_from_buffer(FileAccess.get_file_as_bytes("res://kampf/daten/kampfort-hoehle-%s.bin" % s["aus"]), "", st) != OK: continue
-		var w := doc.generate_scene(st)
-		for m: MeshInstance3D in w.find_children("*", "MeshInstance3D", true, false): ganz += _dreiecke(m.mesh)
-		w.free()
-	_pruef("%s: Feuerstelle ganz aus eigener Quelle" % fall, da > 0 and da == ganz, "%d von %d Dreiecken" % [da, ganz])
-
-func _dreiecke(m: Mesh) -> int:
-	var n := 0
-	for i in m.get_surface_count(): n += m.surface_get_arrays(i)[Mesh.ARRAY_INDEX].size() / 3
-	return n

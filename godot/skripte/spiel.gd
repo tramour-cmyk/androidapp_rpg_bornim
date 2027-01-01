@@ -907,6 +907,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	# die Welt ruht unsichtbar; Kamera und Umgebung des Kampforts gelten (sonst zeichnet unsere Kamera, unsere Umgebung zuerst)
 	var umgebung: Array = find_children("*", "WorldEnvironment", true, false)
 	var env_alt := umgebung.map(func(we): return we.environment)
+	var belichtung_alt := umgebung.map(func(we): return we.camera_attributes)   # K1-132: die Höhle belichtet fünffach (licht.gd), der Kampfort nicht
 	# 399.2a (Chef 14:19 „a“): Wolf mit 1–2 Jungwölfen wie im alten Spiel
 	klang("verhuelle", [true])   # 402 (Jerry): unter der Blende vor dem Kampf schweigt alles; sie bringt den Klang des Kampfbeginns
 	# 399.2 (Jerry 3b9fb3116): Ausruestung als Beute nach einem Sieg wie Battle.finishWin (Loot.drops, einmal je Kampf). 644a A: in der
@@ -955,7 +956,9 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 		ort = "hoehle"
 		lage["platz"] = test_ort.trim_prefix("hoehle:")
 	elif ort == "wald": lage["platz"] = test_ort if test_ort != "" else load("res://kampf/kampfort.gd").platz_fuer(karte, held.kachel)
-	else: lage["platz"] = load("res://kampf/kampfort.gd").hoehlenplatz_fuer(karte, held.kachel)
+	else:
+		lage["platz"] = load("res://kampf/kampfort.gd").hoehlenplatz_fuer(karte, held.kachel)
+		lage["licht"] = Hoehlenlicht.lage(karte, held.kachel)   # Chef 01.01., 19:25: im Kampf leuchtet nur, was hier leuchtet
 	var zeit := tageszeit() if probe.is_empty() or String(pa["zeit"]) == "" else String(pa["zeit"])   # 1020.2 B: Tageszeit nach Wahl
 	var grafik_satz := Grafik.ladepunkt(get_tree(), Sprache.aktiv() == "de")   # 698: der Kampfort ist ein Ladepunkt
 	var gestartet: bool = aufruf.starte(gegner, hw, soeldner, ort, zeit, zustand.anzahl("potion") if probe.is_empty() else 2, -1, -1, int(probe_saat.call()) if probe_saat.is_valid() else -1, beute, lage)
@@ -994,7 +997,8 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 				uebung.hoere(e, m_leb, daten)
 			if vorher.is_valid(): vorher.call(e)
 	if gestartet:
-		for we in umgebung: we.environment = null
+		for we in umgebung: we.environment = null; we.camera_attributes = null
+		licht.set_process(false)   # K1-132: die Uhr läuft im Kampf weiter; in der Dämmerung setzte licht.stelle sonst die Belichtung der Höhle wieder
 		visible = false; ui.visible = false
 		while aufruf.kampf != null and not aufruf.kampf.is_inside_tree() and erg["ende"] == "": await get_tree().process_frame
 		kampf = aufruf.kampf
@@ -1015,7 +1019,9 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	kampf = null
 	if not OS.get_cmdline_user_args().size(): PipelineAblage.heile()   # Rostock 24.12.: im Kampf entstehen neue Pipelines
 	if kampf_mess: kampf_mess.get_parent().visible = false
-	for k in umgebung.size(): umgebung[k].environment = env_alt[k]
+	for k in umgebung.size(): umgebung[k].environment = env_alt[k]; umgebung[k].camera_attributes = belichtung_alt[k]
+	licht.set_process(true)
+	licht.stelle(licht.ziel)   # K1-132: gleich das Licht zur Uhrzeit nach dem Kampf
 	kamera.make_current()
 	visible = true; ui.visible = true
 	if grafik_satz != "": ui.kurz(grafik_satz)   # 698: gesenkt, gesagt zurück in der Welt
