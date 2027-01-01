@@ -992,6 +992,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 			if vorher.is_valid(): vorher.call(e)
 	if gestartet:
 		for we in umgebung: we.environment = null; we.camera_attributes = null
+		licht.set_process(false)   # K1-132: die Uhr läuft im Kampf weiter; in der Dämmerung setzte licht.stelle sonst die Belichtung der Höhle wieder
 		visible = false; ui.visible = false
 		while aufruf.kampf != null and not aufruf.kampf.is_inside_tree() and erg["ende"] == "": await get_tree().process_frame
 		kampf = aufruf.kampf
@@ -1013,6 +1014,8 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	if not OS.get_cmdline_user_args().size(): PipelineAblage.heile()   # Rostock 24.12.: im Kampf entstehen neue Pipelines
 	if kampf_mess: kampf_mess.get_parent().visible = false
 	for k in umgebung.size(): umgebung[k].environment = env_alt[k]; umgebung[k].camera_attributes = belichtung_alt[k]
+	licht.set_process(true)
+	licht.stelle(licht.ziel)   # K1-132: gleich das Licht zur Uhrzeit nach dem Kampf
 	kamera.make_current()
 	visible = true; ui.visible = true
 	if grafik_satz != "": ui.kurz(grafik_satz)   # 698: gesenkt, gesagt zurück in der Welt
