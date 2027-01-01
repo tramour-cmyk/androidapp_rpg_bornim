@@ -323,7 +323,10 @@ static func haut_luecke(a: Variant, b: Variant, stiel := false) -> Array:
 	if not _haut.has(b.get_instance_id()):
 		_haut[b.get_instance_id()] = Haut.sammle(sk)
 	var netz: Dictionary = _haut[b.get_instance_id()]
-	var ecken: PackedVector3Array = sk.global_transform * Haut.haut(netz, range(sk.get_bone_count()).map(func(i: int) -> Transform3D: return sk.get_bone_global_pose(i)))
+	# die Haut, wie sie zu sehen ist: mit Kopfdrehung und den übrigen Schichten (figur.gd _mit_schichten). Ohne sie lag der Kopf des
+	# Wolfs bis 0,26 m neben dem sichtbaren (gemessen 01.01.)
+	var posen: Array = b._mit_schichten(func() -> Array: return range(sk.get_bone_count()).map(func(i: int) -> Transform3D: return sk.get_bone_global_pose(i)))
+	var ecken: PackedVector3Array = sk.global_transform * Haut.haut(netz, posen)
 	var tri: PackedInt32Array = netz["tri"]
 	var best := INF
 	var stelle := Vector3.INF
