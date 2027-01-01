@@ -4,7 +4,7 @@ extends SceneTree
 # „Treffer am Körper“). Echter Kampf am Kampfort, je Treffer des Helden (hurt_at des Ziels springt, wie treffen_709.gd):
 #   1. sichtbarer Kontakt: Klinge oder Axtblatt berührt den Körper, kleinste Lücke im Fenster ±FENSTER Bilder um den Aufschlag
 #      höchstens GRENZE_M (Fenster wie treffen_709.gd). Gemessen am sichtbaren Netz der Waffe (Kanten ab waffen_stopp.json
-#      klinge_ab) und der sichtbaren Haut des Ziels, nicht an den Kapseln, mit denen das Bild den Halt sucht
+#      klinge_ab bis klinge_bis) und der sichtbaren Haut des Ziels, nicht an den Kapseln, mit denen das Bild den Halt sucht
 #   2. Treffpunkt der Ebene: die Stelle, an der die Klinge im Bild am Körper ist, liegt höchstens PUNKT_M neben der Stelle, an der die
 #      Ebene sie dort hat (werte.json form_je_art „spitze“ am Ende des Vorstoßes)
 # Teil A (läuft immer, auch mit KERNTEST=1 ohne Kaufmodelle): je Zweihandwaffe (Gegenstandskatalog grip_l_lokal) steht der gemessene Halbmesser
@@ -245,14 +245,15 @@ static func ebene_stelle(a: Variant, b: Variant) -> Vector3:
 
 ## Kanten des sichtbaren Netzes der Waffe ab der wirksamen Klinge, im Raum des Netzes, je Netz einmal gelesen
 static var _kanten := {}
-static func kanten(mm: MeshInstance3D, ab: float, stiel := false) -> PackedVector3Array:
-	var key := "%s|%.3f|%s" % [mm.mesh.get_rid(), ab, stiel]
+static func kanten(mm: MeshInstance3D, ab: float, stiel := false, bis := 1.0) -> PackedVector3Array:
+	var key := "%s|%.3f|%s|%.3f" % [mm.mesh.get_rid(), ab, stiel, bis]
 	if _kanten.has(key):
 		return _kanten[key]
 	var aus := PackedVector3Array()
 	var box := mm.get_aabb()
 	var ax := box.get_longest_axis_index()
-	var von := box.end[ax] * ab
+	var ende := box.end[ax] * bis     # der Spieß vor dem Blatt zählt nicht (waffen_stopp.json klinge_bis)
+	var von := ende * ab
 	var da := {}
 	for si in mm.mesh.get_surface_count():
 		var arr := mm.mesh.surface_get_arrays(si)
@@ -276,6 +277,13 @@ static func kanten(mm: MeshInstance3D, ab: float, stiel := false) -> PackedVecto
 					a = b.lerp(a, (b[ax] - von) / (b[ax] - a[ax]))
 				elif b[ax] < von:
 					b = a.lerp(b, (a[ax] - von) / (a[ax] - b[ax]))
+				if bis < 1.0 and not stiel:
+					if a[ax] > ende and b[ax] > ende:
+						continue
+					if a[ax] > ende:
+						a = b.lerp(a, (ende - b[ax]) / (a[ax] - b[ax]))
+					elif b[ax] > ende:
+						b = a.lerp(b, (ende - a[ax]) / (b[ax] - a[ax]))
 				var ka := a.snapped(Vector3.ONE * 0.002)
 				var kb := b.snapped(Vector3.ONE * 0.002)
 				if da.has([ka, kb]) or da.has([kb, ka]):
@@ -293,6 +301,7 @@ static func naechste(a: Variant, b: Variant) -> Array:
 	var stelle := Vector3.INF
 	var leib: Array = b.koerper()
 	var ab := Figur._klinge_ab(a._waffe_id())
+	var bis := Figur._klinge_bis(a._waffe_id())
 	for at: Variant in a.find_children("*", "BoneAttachment3D", true, false):
 		if a.klinge_halt(at).is_empty():
 			continue
@@ -300,7 +309,7 @@ static func naechste(a: Variant, b: Variant) -> Array:
 			if mm.mesh == null or not mm.is_visible_in_tree():
 				continue
 			var tr: Transform3D = mm.global_transform
-			var welt: PackedVector3Array = tr * kanten(mm, ab)
+			var welt: PackedVector3Array = tr * kanten(mm, ab, false, bis)
 			var box: AABB = tr * (mm.get_aabb() as AABB)
 			for c: Array in leib:
 				var kbox := AABB(c[0], Vector3.ZERO).expand(c[1]).grow(float(c[2]) + minf(maxf(best, 0.0), 0.6))
@@ -332,13 +341,14 @@ static func haut_luecke(a: Variant, b: Variant, stiel := false) -> Array:
 	var stelle := Vector3.INF
 	var kontakte: Array[Vector3] = []     # alle Stellen, an denen die Waffe durch die Haut geht
 	var ab := Figur._klinge_ab(a._waffe_id())
+	var bis := Figur._klinge_bis(a._waffe_id())
 	for at: Variant in a.find_children("*", "BoneAttachment3D", true, false):
 		if a.klinge_halt(at).is_empty():
 			continue
 		for mm: Variant in at.find_children("*", "MeshInstance3D", true, false):
 			if mm.mesh == null or not mm.is_visible_in_tree():
 				continue
-			var welt: PackedVector3Array = mm.global_transform * kanten(mm, ab, stiel)
+			var welt: PackedVector3Array = mm.global_transform * kanten(mm, ab, stiel, bis)
 			if welt.is_empty():
 				continue
 			var box := AABB(welt[0], Vector3.ZERO)

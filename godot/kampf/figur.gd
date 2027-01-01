@@ -9426,8 +9426,14 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 					_stopp["eng_t"] = t
 				vorbei = nah > float(_stopp["eng"]) and float(_stopp["eng"]) <= float(r["knapp_m"]) and t >= float(_stopp.get("eng_bis", 0.0))
 				if vorbei:
+					var gewartet := _stopp.has("eng_bis")
 					_stopp["eng_bis"] = _kommt_naeher(t_s, minf(t_s + float(r["vorbei_s"]), ende), n, wogegen, float(_stopp["eng"]), sk)
 					vorbei = float(_stopp["eng_bis"]) < 0.0
+					# hat sie schon einmal auf eine engere Stelle gewartet und blutet es schon, hält sie hier: sonst fährt sie dem zuckenden
+					# Körper von Stelle zu Stelle nach (K1-040: Hellebarde am Skelett von der Wirbelsäule bis zu den Oberschenkeln)
+					if not vorbei and gewartet and not (_stopp["blut"] as Dictionary).is_empty():
+						vorbei = true
+						_stopp["eng_t"] = maxf(float(_stopp["eng_t"]), t0)     # nicht hinter das gezeigte Bild zurück
 			# Stoß (Chef 29.12.: die Spitze dringt sichtbar ein): beim Treffer hält die Waffe erst in der Tiefe, die die Ebene nennt,
 			# spätestens in ihrem Aufschlagbild (_stoss_t); was sie auf dem Weg dorthin streift, hält sie nicht auf
 			var stoss: bool = _stoss_tiefe > 0.0 and _stopp["anlass"] == "treffer"
