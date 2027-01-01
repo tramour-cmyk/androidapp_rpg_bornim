@@ -17,6 +17,7 @@ const HAND_R_M := 0.005      # Griff der Waffe zur Mitte der Faust
 const HAND_L_M := 0.02       # Mitte der linken Hand zu ihrem Platz am Schaft
 const LUFT_M := -0.005       # so tief darf der Schaft in eine Kapsel von Kopf und Rumpf (wie zweihand_k1.gd)
 const KOLBEN_M := -0.03      # der Kolben (hinter dem Griff) liegt im Anschlag an der Schulter an
+const STOFF_M := 0.0         # die Mitte des Schafts liegt in der Welt vor der Kleidung
 const ZIEL_GRAD := 8.0       # Zielen: Schaft gegen vorn
 
 var falsch := 0
@@ -190,7 +191,7 @@ func _kampf(volk: String, g: String, einzel: bool) -> void:
 func _welt(volk: String, g: String, einzel: bool) -> void:
 	var wer := "%s %s Welt" % [volk, g]
 	var v_id := String(HeldFigur.VOLK_MODELL.get(volk, "HUMAN"))
-	var m := HeldFigur.baue({"herkunft": "Wachsoldat", "volk": v_id, "aussehen": HeldFigur.vorgabe("Wachsoldat", g, v_id), "ausruestung": {"MAIN_HAND": _stueck(einzel)}}, [])
+	var m := HeldFigur.baue({"herkunft": "Wachsoldat", "volk": v_id, "aussehen": HeldFigur.vorgabe("Wachsoldat", g, v_id), "ausruestung": _angezogen(volk, einzel)}, [])
 	root.add_child(m)
 	await process_frame
 	var sk := m.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
@@ -203,6 +204,7 @@ func _welt(volk: String, g: String, einzel: bool) -> void:
 		m.queue_free()
 		return
 	var ap := m.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	var stoff := _stoff(m, sk)
 	for s: Array in [["Stehen", 0.3], ["Gehen", 0.1], ["Gehen", 0.4], ["Gehen", 0.7], ["Rennen", 0.1], ["Rennen", 0.3], ["Rennen", 0.5]]:
 		ap.play(s[0])
 		ap.seek(s[1], true)
@@ -210,13 +212,66 @@ func _welt(volk: String, g: String, einzel: bool) -> void:
 		var aus := {}
 		var fn := func() -> void:
 			if aus.is_empty():
-				aus.merge(_miss(sk, sk.global_transform.affine_inverse() * t.waffe.global_transform, _koerper(sk)))
+				var W := sk.global_transform.affine_inverse() * t.waffe.global_transform
+				aus.merge(_miss(sk, W, _koerper(sk)))
+				aus["stoff"] = _im_stoff(sk, W, stoff, (sk.global_basis.inverse() * m.global_basis.z).normalized())
 		sk.skeleton_updated.connect(fn)
 		for _i in 3:
 			await process_frame
 		sk.skeleton_updated.disconnect(fn)
 		_urteil("%s %s %.1f" % [wer, s[0], s[1]], aus)
+		if OS.get_environment("STOFF") != "": print("STOFF %s %s %.1f: %.3f" % [wer, s[0], s[1], aus.get("stoff", -1.0)])
+		pruefe(float(aus.get("stoff", 1.0)) < STOFF_M, "%s %s %.1f: Schaft %.1f cm unter der Kleidung" % [wer, s[0], s[1], float(aus.get("stoff", 1.0)) * 100.0])
 	m.queue_free()
+
+
+func _angezogen(volk: String, einzel: bool) -> Dictionary:
+	var h := BrsHeld.fuer_spiel("Probe", volk, "Wachsoldat")
+	h.ablegen("OFF_HAND")
+	h.anlegen(_stueck(einzel))
+	return h.ausruestung
+
+
+## Ecken von Rumpf und Kleidung, die vor allem an Becken und Wirbeln hängen: [Ort, [Knochen, Bindung, Gewicht] ...]
+func _stoff(m: Node3D, sk: Skeleton3D) -> Array:
+	var aus := []
+	for mi: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
+		if not mi.visible or mi.skin == null or String(mi.name).begins_with("Cape"): continue
+		var bind := []
+		for i in mi.skin.get_bind_count():
+			var bi := mi.skin.get_bind_bone(i)
+			bind.append(bi if bi >= 0 else sk.find_bone(mi.skin.get_bind_name(i)))
+		for f in mi.mesh.get_surface_count():
+			var arr := mi.mesh.surface_get_arrays(f)
+			if arr[Mesh.ARRAY_BONES] == null: continue
+			var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var k: int = (arr[Mesh.ARRAY_BONES] as PackedInt32Array).size() / maxi(1, vs.size())
+			for i in vs.size():
+				var l := []
+				var rumpf := 0.0
+				for j in k:
+					var w: float = arr[Mesh.ARRAY_WEIGHTS][i * k + j]
+					if w <= 0.01: continue
+					var b: int = arr[Mesh.ARRAY_BONES][i * k + j]
+					l.append([bind[b], mi.skin.get_bind_pose(b), w])
+					if sk.get_bone_name(bind[b]) in ["pelvis", "spine_01", "spine_02", "spine_03"]: rumpf += w
+				if rumpf > 0.6: aus.append([vs[i], l])
+	return aus
+
+
+## wie tief der Schaft (Kolben bis Bogen) hinter der Vorderseite der Kleidung liegt, in m; negativ: davor
+func _im_stoff(sk: Skeleton3D, W: Transform3D, stoff: Array, vorn: Vector3) -> float:
+	var orte := []
+	for i in 13: orte.append(W * Vector3(0, -0.2 + 0.05 * i, 0))
+	var tief := -1.0
+	for e: Array in stoff:
+		var v := Vector3.ZERO
+		for g: Array in e[1]: v += (sk.get_bone_global_pose(g[0]) * (g[1] as Transform3D) * (e[0] as Vector3)) * float(g[2])
+		for o: Vector3 in orte:
+			var d := v - o
+			var a := d.dot(vorn)
+			if (d - vorn * a).length() < 0.03: tief = maxf(tief, a)
+	return tief
 
 
 ## Kopf, Rumpf und Beine als Kapseln im Skelettraum, Dicke nach Kopfhöhe und Schulterbreite des Körpers (figur.gd MENSCH_KAPSELN hat

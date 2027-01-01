@@ -784,8 +784,18 @@ func _armbrust(sk: Skeleton3D) -> void:
 	# reicht der linke Arm nicht bis an den Schaft, kommt die Waffe zu ihm
 	var la := sk.get_bone_global_pose(sk.find_bone("upperarm_l")).origin
 	var l_ziel := P + ziel * (_v(armbrust_regel()["hand_l"]["mitte"]) * Vector3(1, 0, 1) + Vector3.UP * float(armbrust_regel()["hand_l"]["y_min"])) * T.basis.get_scale().y
-	var fehlt := la.distance_to(l_ziel) - gross * float(r["links_reicht"])
-	if fehlt > 0.0: P += (la - l_ziel).normalized() * fehlt
+	# nur seitlich und in der Höhe, nie nach hinten: sonst steckt der Schaft bei kurzen Armen im Bauch
+	var vor := float(r["vor"])
+	var tracht := String(modell.get_meta("tracht", ""))
+	for v: String in r["vor_je"]:
+		if tracht.begins_with(v + "_"): vor = float(r["vor_je"][v][1 if tracht.ends_with("_W") else 0])   # Mann, Frau
+	P += R.z * vor
+	l_ziel += R.z * vor
+	var weg := la - l_ziel
+	var tief := weg.dot(R.z)
+	var flach := weg - R.z * tief
+	var reicht := sqrt(maxf(0.0, pow(gross * float(r["links_reicht"]), 2.0) - tief * tief))
+	if flach.length() > reicht: P += flach.normalized() * (flach.length() - reicht)
 	armbrust_arm(sk, iu, il, ih, P - versatz, hb, (rechts * _v(armbrust_regel()["ellbogen"])).normalized())
 	armbrust_links(sk, Basis(R.x, R.z, R.y))
 	faust_feste(sk, "r", "einhand")
