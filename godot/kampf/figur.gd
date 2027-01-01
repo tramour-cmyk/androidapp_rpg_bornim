@@ -467,7 +467,7 @@ static func eigene_haut(fi) -> bool:
 ## Kandidaten „Pro_…“ aus der UAL Pro), übertragen wie HeldFigur.bewegungen. Fehlen die Dateien (Bau ohne Kaufmodelle) oder
 ## steht ALTHELD=1, bleibt der bisherige Held (held.bin).
 const KAMPF_BEW := "res://daten/kampf-bewegungen.bin"
-const KAMPF_SCHLEIFEN := ["Kampfstehen", "P1_IdleCombat", "P2_IdleBlock", "Pro_Sword_Idle", "SS_IdleCombat", "SS_WalkForward", "SS_RunForward", "SS_WalkBackwards", BOGEN_RUHE]
+const KAMPF_SCHLEIFEN := ["Kampfstehen", "P1_IdleCombat", "P2_IdleCombat", "P2_IdleBlock", "Pro_Sword_Idle", "SS_IdleCombat", "SS_WalkForward", "SS_RunForward", "SS_WalkBackwards", BOGEN_RUHE]
 ## 406: was held_kampf.py zu den Bewegungen misst (Tempo von Gehen und Rennen, Griff von Schild und Schwert, Aufschlag)
 const KAMPF_INFO := "res://daten/kampf-bewegungen.json"
 ## 438a: Sturz_<lage> und Auf_<lage> des Kaufhelden (sturz_kampf.py), Waffe und Schild schon beim Bau vom Körper freigerechnet
@@ -516,7 +516,7 @@ func _zwei_regel_aktiv() -> Dictionary:
 
 
 func _zwei_ruhe() -> String:
-	return String(_zwei_regel_aktiv().get("ruhe", "P2_IdleBlock"))
+	return String(_zwei_regel_aktiv().get("ruhe", "P2_IdleCombat"))
 
 
 func _zwei_hiebe() -> Array:
@@ -1696,7 +1696,7 @@ func _play(name: String, blend := 0.15, ab := 0.0) -> void:
 ## Ruhebewegung der UAL (Idle_Loop, aus ihr Kampfstehen in kampf.py) atmet selbst zweimal in 2,5 s (Schulter 2,1 cm, Kopf 4°; gemessen
 ## 01.11.), beide Helden im Gleichtakt: in den Ruhebewegungen des Kampfs bleibt darum ihr erstes Bild stehen (_ohne_atem), das auch
 ## Anfang und Ende jeder Kampfbewegung ist, und nur die Schicht atmet.
-const ATEM_RUHE := ["Kampfstehen", "P1_IdleCombat", "P2_IdleBlock", "Stehen", "SS_IdleCombat", BOGEN_RUHE]
+const ATEM_RUHE := ["Kampfstehen", "P1_IdleCombat", "P2_IdleCombat", "P2_IdleBlock", "Stehen", "SS_IdleCombat", BOGEN_RUHE]
 var atem = null
 
 func _atem_an() -> void:
@@ -2488,7 +2488,7 @@ func _schritt_sync(dt: float) -> void:
 var wende := ""
 var wende_start := 0.0
 var _wende_kurve = null     # Leute.kauf_wende(anim), einmal je Figur
-const PARTEI_GRUND := ["SS_IdleCombat", "P1_IdleCombat", "P2_IdleBlock", "Kampfstehen", "Stehen", "Pro_Sword_Idle", BOGEN_RUHE]
+const PARTEI_GRUND := ["SS_IdleCombat", "P1_IdleCombat", "P2_IdleCombat", "P2_IdleBlock", "Kampfstehen", "Stehen", "Pro_Sword_Idle", BOGEN_RUHE]
 ## 2179: Grad je Sekunde, mit denen Held und Gefährten zu einer neuen Richtung drehen (Losgehen, Ausholen): bei 30 Bildern/s 12° je Bild
 const PARTEI_DREH_DPS := 360.0
 ## 2179: so schnell dreht die Partei vor dem Losgehen mit der Drehbewegung (Spitze der weichen Wende, drehen_15894: 135°/s)
@@ -8508,14 +8508,14 @@ func parade_liste(von: Vector3) -> Array:
 		return []
 	var zwei := Tragen.art_von(main) == "stab" or (Tragen.gang_von(main, false) == "axt" and Arena.stoss_regel(main).is_empty())
 	var liste: Array
-	if zwei:
-		liste = ["P2_ParryFront", "P2_Blocked"]
+	if zwei:     # ohne P2_Blocked (Chef 01.01., 12:04: „auch die Abwehrhaltung ist falsch, weil so kann kein Mensch das halten“): Hände über Kreuz
+		liste = ["P2_ParryFront"]
 		if von != Vector3.INF:
 			var ang := parade_winkel(global_transform.basis.z, von - global_position)
 			if ang > PARADE_SEITE:
-				liste = ["P2_ParryLeft", "P2_Blocked"]
+				liste = ["P2_ParryLeft"]
 			elif ang < -PARADE_SEITE:
-				liste = ["P2_ParryRight", "P2_Blocked"]
+				liste = ["P2_ParryRight"]
 	else:
 		liste = ["P1_Blocked"] if anim.has_animation("P1_Blocked") else ["P1_IdleBlock"]     # Chef 19.12.: die starre Haltung nur als Ersatz
 	return liste.filter(func(x): return anim.has_animation(x))

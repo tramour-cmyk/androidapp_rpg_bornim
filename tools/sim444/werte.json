@@ -69925,7 +69925,7 @@
  },
  "zweihand_haltung": {
   "_quelle": "K1-037, K1-038 (Chef 31.12., 13:29 „Die Waffen gehören im Gegenstandskatalog mit allen Werten“): so führt der Held jede Waffe, die im Gegenstandskatalog grip_l_lokal hat (kampf/zwei_stuetzhand.gd). ruhe, gehen_vor, rennen_vor, hiebe: Bewegungen; pol_*: Richtung des linken Ellbogens (vorn, links, oben); max_arm_anteil: so weit streckt sich der Arm höchstens; schluesselbein_max_grad, einziehen_reserve_m: Hilfe bei kurzen Armen; ik_schritte: Durchgänge der Stützhand",
-  "ruhe": "P2_IdleBlock",
+  "ruhe": "P2_IdleCombat",
   "gehen_vor": "Gehen_axt",
   "rennen_vor": "Rennen_axt",
   "hiebe": [

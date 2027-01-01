@@ -3,11 +3,11 @@ extends SceneTree
 # grossschwert_k1_037.gd und grossaxt_k1_038.gd; jede Prüfung von dort steht hier. Eine neue Zweihandwaffe im Katalog braucht nur eine
 # Zeile in WAFFEN, ohne sie ist der Test rot.
 #   Teil A (läuft immer, auch im Kerntest ohne Kaufmodelle):
-#     1. gemeinsame Werte (werte.json zweihand_haltung) vollständig: P2_IdleBlock, Gehen_axt, Rennen_axt, Stab_vor/Stab_sprung;
+#     1. gemeinsame Werte (werte.json zweihand_haltung) vollständig: P2_IdleCombat, Gehen_axt, Rennen_axt, Stab_vor/Stab_sprung;
 #        der Griffpunkt je Waffe steht im Katalog
 #     2. Katalog: Netz je Waffe; „Die Namenlose“ (greatsword_nameless) aus der Truhe ist ein greatsword; greataxe_grak unverändert
 #     3. Ebene (ebene.gd): Arena.modell, form_von mit Stab_vor/Stab_sprung (+ tief), Reichweite, vorstoss liefert reicht/niedrig
-#     4. Figur._zweihand_schwert/_idle/_ebene_angriff mit Mock-Animationen (wählt P2_IdleBlock und Stab_*, nie P1_/SS_)
+#     4. Figur._zweihand_schwert/_idle/_ebene_angriff mit Mock-Animationen (wählt P2_IdleCombat und Stab_*, nie P1_/SS_)
 #   Teil B (sperrend im CI mit Kaufmodellen; bei KERNTEST=1 übersprungen):
 #     1. Modell in daten/waffen/ und kampf/daten/ vorhanden
 #     2. alle zehn Körper: ZweiStuetzhand vor FesteFaust, beide Hände am Griff in Bereitschaft, Gang, Rennen, Hieben, Parade, Drehung und
@@ -83,7 +83,7 @@ func _pruefe_teil_a() -> void:
 	pruefe(not cfg.is_empty(), waffe + ": Haltung fehlt (Katalog grip_l_lokal, werte.json zweihand_haltung)")
 	for k: String in ["ruhe", "gehen_vor", "rennen_vor", "hiebe", "grip_l_lokal", "pol_vorn", "pol_links", "pol_oben", "max_arm_anteil", "schluesselbein_max_grad", "einziehen_reserve_m", "ik_schritte"]:
 		pruefe(cfg.has(k), waffe + ": Schluessel fehlt: " + k)
-	pruefe(String(cfg.get("ruhe", "")) == "P2_IdleBlock", waffe + ": ruhe != P2_IdleBlock")
+	pruefe(String(cfg.get("ruhe", "")) == "P2_IdleCombat", waffe + ": ruhe != P2_IdleCombat")
 	pruefe(String(cfg.get("gehen_vor", "")) == "Gehen_axt", waffe + ": gehen_vor != Gehen_axt")
 	pruefe(String(cfg.get("rennen_vor", "")) == "Rennen_axt", waffe + ": rennen_vor != Rennen_axt")
 	var gl: Array = cfg.get("grip_l_lokal", [0.0, 0.0, 0.0])
@@ -97,7 +97,7 @@ func _pruefe_teil_a() -> void:
 
 	var form := Arena.form_von("held:FIGHTER:" + waffe)
 	pruefe(not form.is_empty(), "Arena.form_von(held:FIGHTER:%s) fehlt" % waffe)
-	pruefe(String(form.get("haltung", "")) == "P2_IdleBlock", "form.haltung != P2_IdleBlock")
+	pruefe(String(form.get("haltung", "")) == "P2_IdleCombat", "form.haltung != P2_IdleCombat")
 	var ang: Dictionary = form.get("angriffe", {})
 	pruefe(ang.has("Stab_vor") and ang.has("Stab_sprung"), "form.angriffe fehlt Stab_vor/Stab_sprung")
 	pruefe(ang.get("Stab_vor", {}).has("tief") and ang.get("Stab_sprung", {}).has("tief"), "Stab_vor/Stab_sprung ohne tief")
@@ -144,7 +144,7 @@ func _pruefe_teil_a() -> void:
 	var mf := Figur.new()
 	var ap := AnimationPlayer.new()
 	var lib := AnimationLibrary.new()
-	for an_nm: String in ["P2_IdleBlock", "P1_IdleCombat", "P1_Blocked", "Stab_vor", "Stab_sprung", "P1_AttackA", "Gehen", "Gehen_axt"]:
+	for an_nm: String in ["P2_IdleCombat", "P1_IdleCombat", "P1_Blocked", "Stab_vor", "Stab_sprung", "P1_AttackA", "Gehen", "Gehen_axt"]:
 		var a := Animation.new()
 		a.length = 1.7
 		lib.add_animation(an_nm, a)
@@ -159,7 +159,7 @@ func _pruefe_teil_a() -> void:
 	root.add_child(mf)
 	pruefe(mf._zweihand_schwert(), "Figur._zweihand_schwert() == false mit Mock")
 	mf._idle(0.0)
-	pruefe(String(ap.assigned_animation) == "P2_IdleBlock", "Mock _idle != P2_IdleBlock (%s)" % ap.assigned_animation)
+	pruefe(String(ap.assigned_animation) == "P2_IdleCombat", "Mock _idle != P2_IdleCombat (%s)" % ap.assigned_animation)
 	mf.tween = mf.create_tween()
 	var w1 := mf._ebene_angriff(null, false, Vector3.INF, false, vor)
 	pruefe(mf.schlag_name in ["Stab_vor", "Stab_sprung"], "Mock _ebene_angriff waehlte %s statt Stab_vor/Stab_sprung" % mf.schlag_name)
@@ -263,7 +263,7 @@ func _pruefe_teil_b() -> void:
 			a.queue_free()
 			continue
 		pruefe(zs.get_index() < ff.get_index(), label + ": ZweiStuetzhand liegt nicht vor FesteFaust")
-		pruefe(String(hero.anim.current_animation) == "P2_IdleBlock", label + ": Ruhehaltung != P2_IdleBlock (%s)" % hero.anim.current_animation)
+		pruefe(String(hero.anim.current_animation) == "P2_IdleCombat", label + ": Ruhehaltung != P2_IdleCombat (%s)" % hero.anim.current_animation)
 		var w_node := zs.get("waffe") as Node3D
 		pruefe(w_node != null, label + ": ZweiStuetzhand.waffe == null")
 		if w_node != null:
@@ -271,7 +271,7 @@ func _pruefe_teil_b() -> void:
 			pruefe(gl_n == null or gl_n.position.is_equal_approx(soll["griff"]), "%s: Grip_L im Modell %s statt %s" % [label, gl_n.position if gl_n != null else Vector3.ZERO, soll["griff"]])
 			if gl_n != null and i == 0:
 				print("ZWEIHAND_K1 %s: Grip_L im Modell %s" % [waffe, gl_n.position])
-			await _miss_pose(hero, sk, w_node, label, "P2_IdleBlock", 0.0)
+			await _miss_pose(hero, sk, w_node, label, "P2_IdleCombat", 0.0)
 			await _miss_pose(hero, sk, w_node, label, "Gehen_axt", 0.35)
 			await _miss_pose(hero, sk, w_node, label, "Rennen_axt", 0.25)
 			await _miss_pose(hero, sk, w_node, label, "Stab_vor", soll["hiebe"][0])
