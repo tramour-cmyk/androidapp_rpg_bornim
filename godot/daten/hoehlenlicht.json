@@ -151,31 +151,12 @@
   },
   "gang": {
    "umgebung": [0.6, 0.57, 0.54],
-   "umgebung_staerke": 0.8,
-   "boden_ton": [0.638, 0.59, 0.571],
-   "wand_ton": [0.335, 0.307, 0.298],
+   "umgebung_staerke": 0.68,
+   "boden_ton": [0.50, 0.455, 0.425],
+   "wand_ton": [0.235, 0.21, 0.198],
    "ohne_gruen": false,
-   "wand_offen": {
-    "von": [-14.0, 0.9, 2.2],
-    "bis": [4.5, 20.0, 12.0]
-   },
-   "weg": [
-    {
-     "art": "wandfackel",
-     "mitte": [2.17, 2.4, -4.323],
-     "r": 0.75
-    }
-   ],
+   "weg": [],
    "stuecke": [
-    {
-     "art": "wandfackel",
-     "aus": "gang",
-     "mitte": [2.17, 2.4, -4.323],
-     "r": 0.75,
-     "pos": [1.916, 2.3, -4.742],
-     "dreh": [0.0, 4.655, 0.0],
-     "gross": 1.0
-    },
     {
      "art": "pfosten",
      "aus": "gang",
@@ -195,13 +176,13 @@
    ],
    "flammen": [
     {
-     "pos": [7.787, 2.448, -0.938],
+     "pos": [7.422, 2.447, -0.911],
      "gross": 1.9,
      "funken": false,
      "wand": true
     },
     {
-     "pos": [1.916, 2.548, -4.742],
+     "pos": [1.879, 2.569, -4.652],
      "gross": 1.9,
      "funken": false,
      "wand": true
@@ -214,7 +195,7 @@
    ],
    "lichter": [
     {
-     "pos": [7.539, 2.55, -0.908],
+     "pos": [7.172, 2.6, -0.94],
      "farbe": [1.0, 0.88, 0.74],
      "staerke": 2.0,
      "trifft": "beide",
