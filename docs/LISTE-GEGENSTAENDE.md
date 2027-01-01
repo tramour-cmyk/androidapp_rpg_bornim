@@ -2,7 +2,7 @@
 
 Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (458). Ändern nur in der Datendatei, dann das Werkzeug laufen lassen und beides committen. Werte „alt“ stammen aus der alten Fassung (SRD) und gelten nicht für das Bornimer Rollenspielsystem; „–“ heißt noch offen. Wer füllt: Jerry Stufe, Preis, Zustand, Beute (458.2); Tom Netz, Modell, Läden (458.3); Homer Namen und Texte (458.4).
 
-**Stand:** 130 Gegenstände, davon 114 vollständig; Waffen 22, Schilde 3, Rüstung 40, Schmuck 4, Zauberfokus 3, Licht 1, Einzelstücke 16, Tränke 8, Wurfgeschosse 2, Munition 5, Nahrung 1, Rohstoffe 14, Werkzeug 3, Handlungsgegenstände 8.
+**Stand:** 130 Gegenstände, davon 116 vollständig; Waffen 22, Schilde 3, Rüstung 40, Schmuck 4, Zauberfokus 3, Licht 1, Einzelstücke 16, Tränke 8, Wurfgeschosse 2, Munition 5, Nahrung 1, Rohstoffe 14, Werkzeug 3, Handlungsgegenstände 8.
 
 **Güte** (je Fundstück, nicht je Gegenstand): Normal: Wirkung × 1, Preis × 1; Gut: Wirkung × 1,15, Preis × 1,5; Meisterhaft: Wirkung × 1,3, Preis × 2,5. Händler verkaufen Normal; in Kapitel 1 bringt gewöhnliche Beute höchstens Gut. Einzelstücke haben ihre feste Güte.
 
@@ -32,7 +32,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `staff` | Magierstab | beide_haende | 2 | 40 | unser Netz (waffen.py, Jerry) | Laden Thessa; Beute | – |
 | `shortbow` | Kurzbogen | beide_haende | 1 | 25 | unser Netz (waffen.py, Jerry) | Laden Thessa; Beute | – |
 | `longbow` | Langbogen | beide_haende | 3 | 50 | unser Netz (waffen.py, Jerry) | Laden Thessa; Beute | – |
-| `light_crossbow` | Armbrust | beide_haende | 2 | 25 | – | Laden Thessa; Beute | netz, modell |
+| `light_crossbow` | Armbrust | beide_haende | 2 | 25 | Eigenbau Gemini (docs/gemini/waffen, keine Kaufware) | Laden Thessa; Beute | – |
 | `throwing_knife` | Wurfmesser | haupthand | 1 | 2 | Eigenbau (Gemini, docs/gemini/waffen/modelle/waffen_wurfmesser.glb) | Laden Thessa | text |
 
 ### Schilde (3)
@@ -126,7 +126,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `spear_wolf` | Wolfsspieß (spear) | haupthand | 3 | 0 | Eigenbau Gemini (docs/gemini/waffen, keine Kaufware) | Fund Truhe in der Blutzahnhöhle (cave_3, 870.14) | – |
 | `longbow_blackyew` | Schwarzeibe (longbow) | beide_haende | 3 | 0 | unser Netz (waffen.py, Jerry) | Fund Truhe in der Blutzahnhöhle (cave_3, 870.14) | – |
 | `throwing_knife_magpies` | Elstern (throwing_knife) | haupthand | 3 | 0 | Eigenbau (Gemini, docs/gemini/waffen/modelle/waffen_elstern_einzel.glb) | Fund Truhe in der Blutzahnhöhle (cave_3, 870.14) | – |
-| `crossbow_nightwatch` | Nachtwache (light_crossbow) | beide_haende | 3 | 0 | – | Fund Truhe in der Blutzahnhöhle (cave_3, 870.14) | netz, modell |
+| `crossbow_nightwatch` | Nachtwache (light_crossbow) | beide_haende | 3 | 0 | Eigenbau Gemini (docs/gemini/waffen, keine Kaufware) | Fund Truhe in der Blutzahnhöhle (cave_3, 870.14) | – |
 | `amulet_grimfang` | Grimmzahns Fang (amulet) | hals | 5 | 0 | keins: nur Bild im Inventar (455) | Beute Grimmzahn | – |
 | `cloak_protection` | Wehrmantel (cloak) | umhang | 4 | 0 | unser Netz auf dem Kaufkörper (held3.py, kauf_kleid.py; 376.1) | Beute Riesenspinne | – |
 | `cloak_thessa` | Thessas Pelzumhang (cloak) | umhang | 1 | 0 | unser Netz auf dem Kaufkörper (held3.py, kauf_kleid.py; 376.1) | Handlung Thessa, Auftrag Felle für den Winter (356.2) | text |
@@ -284,7 +284,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `ding` | nein | Ding im Beutel (161 Schritt 1, früher texte.json dinge und sprache.gd DINGE): {folge, art POTION/BOMB/KEY/…, seltenheit, kurz, heilt_leiden}; Name und Text aus name/text |
 | `form` | nein | Ausrüstung als Grundform des BRS (161 Schritt 1, früher held.json grundformen und grundform_reihe): {folge, geschlecht, slot, art, gewicht, schadensart, finesse, fern, zweihaendig, fokus, vielseitig, reichweite, schaden, ruestung; wuerfe = Zahl im Kampf bei Waffen, die man wirft (Bündel), nach dem Kampf alle wieder da; beute: false = nicht in zufälliger Beute; zusatz = feste Zusatzeigenschaften [[Kennung, Wert]], die jedes Stück hat (beute.gd mit_fest)}; Name aus name, Preis/Stufe aus preis/stufe |
 | `wirkung` | nein | Kurzzeile der Wirkung im Laden {de, en}, {0} = Zahl aus den Regeln (161 Schritt 1, früher ladenschirm.gd KURZ) |
-| `tragart` | nein | wie die Waffe unterwegs getragen wird: stab, schulter, bogen (161 Schritt 1, früher tragen.gd ARTEN) |
+| `tragart` | nein | wie die Waffe unterwegs getragen wird: stab, schulter, bogen, armbrust (161 Schritt 1, früher tragen.gd ARTEN) |
 | `platz` | nein | eine aus PLAETZE oder null (nicht anlegbar) |
 | `grip_l_lokal` | nein | nur Waffen, die der Held beidhändig führt: Griffpunkt der linken Hand [x, y, z] in m ab der rechten Faust, y zur Spitze (K1-037, K1-038); Haltung, Gang und Hiebe für alle gemeinsam in werte.json zweihand_haltung |
 | `stufe` | nein | Heldenstufe ab der erhaeltlich (BRS); null = offen |

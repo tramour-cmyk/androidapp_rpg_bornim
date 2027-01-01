@@ -1,6 +1,6 @@
 # 999 (alt 72.10a.11, 268; Skirmish.looks): nach „Waffe wechseln“ hält der Held im Kampfort die andere Waffe; eine zweihändige
-# nimmt den Schild weg, zurück kommt er mit der ersten; ein Bogen steht in der linken Faust; eine Waffe ohne Modell (Armbrust) lässt
-# die Hand leer statt der alten Waffe. Ohne Bild, mit dem Helden, den der Bau hat (Kaufheld oder held.bin).
+# nimmt den Schild weg, zurück kommt er mit der ersten; ein Bogen steht in der linken Faust, die Armbrust (K1-045)
+# in der rechten. Ohne Bild, mit dem Helden, den der Bau hat (Kaufheld oder held.bin).
 # Run: godot --headless --path godot -s res://tests/waffenwechsel_999.gd   (exit code 0 = alles richtig)
 extends SceneTree
 
@@ -141,10 +141,13 @@ func _run() -> void:
 	_check("longsword" in _was(fig) and (schild == "" or schild in _was(fig)), "Anfang: Langschwert und Schild (%s)" % [_was(fig)])
 	var anfang: int = _teile(fig).size()
 
-	# die Armbrust der Probe hat kein Modell: Schwert und Schild weg, die Hand leer
+	# die Armbrust (K1-045): Schwert und Schild weg, sie liegt allein in der rechten Hand
 	fig.waffe_ziehen(true)
 	await process_frame
-	_check(_teile(fig).is_empty(), "Armbrust (zweihändig, ohne Modell): nichts in den Händen (%s)" % [_was(fig)])
+	var arm: Array = _teile(fig)
+	_check(arm.size() == 1 and arm[0][0] == "light_crossbow", "Armbrust (zweihändig) in der Hand, sonst nichts (%s)" % [_was(fig)])
+	if arm.size() == 1:
+		_check(arm[0][1] == "hand_r" and arm[0][2] == "Waffe", "Armbrust rechts, heißt Waffe (%s)" % [arm[0]])
 	if fig.schild_faust != null:
 		_check(not fig.schild_faust.active, "Armbrust: Schildfaust aus")
 	fig.waffe_ziehen(false)

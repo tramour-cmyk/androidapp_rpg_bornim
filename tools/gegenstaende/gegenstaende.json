@@ -2026,15 +2026,16 @@
     "en": "Light Crossbow"
    },
    "art": "waffe",
+   "tragart": "armbrust",
    "form": {"folge": 61, "geschlecht": "F", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "PIERCING", "finesse": false, "fern": true, "zweihaendig": true, "fokus": 0, "vielseitig": false, "reichweite": false},
    "gruppe": "Armbrust",
    "platz": "beide_haende",
    "stufe": 2,
    "preis": 25,
-   "netz": null,
+   "netz": "eigenbau_waffe.py light_crossbow",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "Eigenbau Gemini (docs/gemini/waffen, keine Kaufware)",
    "bezug": [
     {
      "weg": "laden",
@@ -2944,10 +2945,10 @@
    "platz": "beide_haende",
    "stufe": 3,
    "preis": 0,
-   "netz": null,
+   "netz": "eigenbau_waffe.py light_crossbow",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "Eigenbau Gemini (docs/gemini/waffen, keine Kaufware)",
    "bezug": [
     {
      "weg": "fund",

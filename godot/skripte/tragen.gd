@@ -7,6 +7,7 @@ extends SkeletonModifier3D
 #             (wie Aldric, leute.gd richte_ding), im Rennen schraeg vorn in der Faust
 #   schulter: Kriegsaxt, Speer geschultert: rechte Faust vor der Brust, der Schaft liegt auf der rechten Schulter, Kopf hinten, Blatt haengt
 #   bogen:    Bogen in der linken Faust neben dem Bein, oben etwas nach aussen, der Ruecken des Bogens nach vorn
+#   armbrust: (K1-045) rechte Faust am Griff, linke Hand unter dem Schaft, die Spitze schraeg nach unten vor dem Koerper
 # Die UAL hat keine Tragebewegung: nach jeder Bewegung stellt dieser Knoten den tragenden Arm (zwei Knochen, Ellbogen nach hinten
 # aussen) an ein Ziel vor der Brust, das mit der Brust geht; vom Armschwung der Bewegung bleibt SCHWUNG je Tragart. Die Waffe
 # haengt nicht am Knochen, sondern wird danach an die Faust gestellt (Griff = Ursprung, Schaft +Y, waffen.py).
@@ -24,6 +25,7 @@ const LAGE := {
 	"stab": {"seite": "r", "faust": Vector3(0.10, 0.24, -0.34), "schwung": 0.25},
 	"schulter": {"seite": "r", "faust": Vector3(0.06, 0.35, -0.12), "schwung": 0.12},
 	"bogen": {"seite": "l", "faust": Vector3(0.10, 0.06, -0.43), "schwung": 0.45},
+	"armbrust": {"seite": "r"},   # regeln/waffen_stopp.json armbrust
 }
 const STAB_VOR := 0.16        # m: so weit geht die Faust im Gehen ueber den stehenden Stabfuss hinaus, dann wird er umgesetzt
 const STAB_SETZ := 0.24       # s: Umsetzen
@@ -74,9 +76,9 @@ static func art_von(base: String) -> String: return String(ARTEN.get(base, ""))
 # (waffengang.py, bewegungen.bin „Gehen_<gang>“, „Rennen_<gang>“). Die Bewegung fuehrt Arm und Hand; dieser Knoten stellt nur die Waffe
 # in die Faust (Schaft laengs Kleinfinger-Zeigefinger der Hand, wie die Bewegung sie haelt). Stab bleibt beim Wanderstab (Runde 2 passt).
 const GANG_ZWEI :=["greatsword", "greataxe", "maul", "halberd"]
-const GANG_BOGEN := ["shortbow", "longbow", "light_crossbow"]
+const GANG_BOGEN := ["shortbow", "longbow"]
 static func gang_von(base: String, schild: bool) -> String:
-	if base == "" or ARTEN.get(base, "") == "stab": return ""
+	if base == "" or ARTEN.get(base, "") in ["stab", "armbrust"]: return ""
 	if base in GANG_BOGEN: return "bogen"
 	if base in GANG_ZWEI or (base == "spear" and not schild): return "axt"
 	return "schild" if schild else "einhand"
@@ -106,6 +108,9 @@ func _process_modification() -> void:
 	if sk == null or modell == null or (art == "" and gang == ""): return
 	if gang == "schildarm":
 		_schildarm(sk)
+		return
+	if art == "armbrust" and gang == "":
+		_armbrust(sk)
 		return
 	var iu := sk.find_bone("upperarm_" + seite)
 	var il := sk.find_bone("lowerarm_" + seite)
@@ -641,3 +646,152 @@ static func faust_waffe(sk: Skeleton3D, s: String, welche := "einhand") -> Trans
 	x = (x - y * x.dot(y)).normalized()
 	return Transform3D(Basis(x, y, x.cross(y)).scaled(Vector3.ONE * ms), F * _v(d["waffe_ursprung"]))
 
+# ---------------------------------------------------------------- K1-045 Armbrust, Kampf (figur.gd) und Welt
+const ARMBRUST_REGEL := "res://regeln/waffen_stopp.json"
+const ARMBRUST_BEW := "res://regeln/armbrust_schuss.json"
+const ARMBRUST_RUMPF := ["spine_01", "spine_02", "spine_03", "neck_01", "Head"]
+const ARMBRUST_ARME := ["clavicle_l", "upperarm_l", "lowerarm_l", "hand_l", "clavicle_r", "upperarm_r", "lowerarm_r", "hand_r"]
+static var _armbrust_r := {}
+static var _armbrust_b := {}
+static func armbrust_regel() -> Dictionary:
+	if _armbrust_r.is_empty() and FileAccess.file_exists(ARMBRUST_REGEL):
+		_armbrust_r = (JSON.parse_string(FileAccess.get_file_as_string(ARMBRUST_REGEL)) as Dictionary).get("armbrust", {})
+	return _armbrust_r
+
+static func armbrust_bewegung() -> Dictionary:
+	if _armbrust_b.is_empty() and FileAccess.file_exists(ARMBRUST_BEW):
+		_armbrust_b = JSON.parse_string(FileAccess.get_file_as_string(ARMBRUST_BEW))
+	return _armbrust_b
+
+## Drehung hinter den Schluesseln der rechten Hand: jede Faust haelt die Waffe etwas anders; damit liegt der Schaft an jedem Koerper im
+## Zielen (Bild ziel_bild der Bewegung) waagerecht genau nach vorn, die Schiene oben
+static func armbrust_hand(sk: Skeleton3D) -> Quaternion:
+	if sk.has_meta("armbrust_hand"): return sk.get_meta("armbrust_hand")
+	if faust_daten("einhand").is_empty(): return Quaternion.IDENTITY
+	var k: Dictionary = armbrust_bewegung()["knochen"]
+	var hand := Basis()
+	var b := sk.find_bone("hand_r")
+	while b >= 0:
+		var n := sk.get_bone_name(b)
+		var q := sk.get_bone_rest(b).basis.orthonormalized().get_rotation_quaternion()
+		if k.has(n): q = _q(k[n][mini(int(armbrust_regel()["ziel_bild"]), (k[n] as Array).size() - 1)])
+		hand = Basis(q) * hand
+		b = sk.get_bone_parent(b)
+	var ist := sk.get_bone_global_pose(sk.find_bone("hand_r")).basis.orthonormalized().inverse() * faust_waffe(sk, "r", "einhand").basis.orthonormalized()
+	var aus := (hand.inverse() * Basis(Vector3.RIGHT, Vector3.BACK, Vector3.DOWN) * ist.inverse()).get_rotation_quaternion()
+	sk.set_meta("armbrust_hand", aus)
+	return aus
+
+## die Schussbewegung als Animation fuer das Skelett unter [pfad]; [nur_ruhe]: ihr erstes Bild als stehende Haltung
+static func armbrust_animation(sk: Skeleton3D, pfad: String, becken: float, nur_ruhe := false) -> Animation:
+	var d := armbrust_bewegung()
+	var an := Animation.new()
+	var hand := armbrust_hand(sk)
+	var bilder := 1
+	for bn: String in d.get("knochen", {}):
+		if sk.find_bone(bn) < 0: continue
+		var k: Array = d["knochen"][bn]
+		var t := an.add_track(Animation.TYPE_ROTATION_3D)
+		an.track_set_path(t, NodePath("%s:%s" % [pfad, bn]))
+		bilder = maxi(bilder, k.size())
+		for i in (1 if nur_ruhe else k.size()):
+			an.rotation_track_insert_key(t, i / float(d["fps"]), _q(k[i]) * (hand if bn == "hand_r" else Quaternion.IDENTITY))
+	var p := an.add_track(Animation.TYPE_POSITION_3D)
+	an.track_set_path(p, NodePath(pfad + ":pelvis"))
+	an.position_track_insert_key(p, 0.0, _v(d["becken"]) * becken)
+	an.length = (bilder - 1) / float(d["fps"])
+	return an
+
+static func _q(a: Array) -> Quaternion: return Quaternion(float(a[0]), float(a[1]), float(a[2]), float(a[3])).normalized()
+
+## Arme und Rumpf aus der laufenden Bewegung in die Haltung der Armbrust ([bild] der Schussbewegung, 0 = Ruhe), Anteil [arme] und
+## [rumpf]; Beine und Becken bleiben
+static func armbrust_haltung(sk: Skeleton3D, arme: float, rumpf: float, bild := 0.0) -> void:
+	var k: Dictionary = armbrust_bewegung().get("knochen", {})
+	for paar: Array in [[ARMBRUST_RUMPF, rumpf], [ARMBRUST_ARME, arme]]:
+		if float(paar[1]) <= 0.0: continue
+		for bn: String in paar[0]:
+			var bi := sk.find_bone(bn)
+			if bi < 0 or not k.has(bn): continue
+			var l: Array = k[bn]
+			var q := _q(l[mini(int(bild), l.size() - 1)]).slerp(_q(l[mini(int(bild) + 1, l.size() - 1)]), fmod(bild, 1.0))
+			if bn == "hand_r": q *= armbrust_hand(sk)
+			sk.set_bone_pose_rotation(bi, sk.get_bone_pose_rotation(bi).slerp(q, float(paar[1])))
+
+## linke Hand unter den Schaft der Armbrust, die in der rechten Faust liegt; [seiten]: Rahmen der Figur (aussen links, vorn, oben)
+static func armbrust_links(sk: Skeleton3D, seiten: Basis, anteil := 1.0) -> void:
+	var iu := sk.find_bone("upperarm_l"); var il := sk.find_bone("lowerarm_l"); var ih := sk.find_bone("hand_l")
+	if anteil <= 0.0 or iu < 0 or il < 0 or ih < 0: return
+	var r: Dictionary = armbrust_regel()["hand_l"]
+	var W := faust_waffe(sk, "r", "einhand")
+	var alt := [sk.get_bone_pose_rotation(iu), sk.get_bone_pose_rotation(il), sk.get_bone_pose_rotation(ih)]
+	# Hand, wie sie in der Bewegung unter dem Schaft liegt: Finger (Handgelenk -> Mittelfinger) und quer (kleiner -> Zeigefinger)
+	var hg := sk.get_bone_global_pose(ih)
+	var ist := faust_rahmen(sk, "l").basis.orthonormalized()
+	var f := (W.basis * _v(r["finger"])).normalized()
+	var q := W.basis * _v(r["quer"]); q = (q - f * q.dot(f)).normalized()
+	var hb := (Basis(f, q, f.cross(q) * -1.0) * ist.inverse()).orthonormalized() * hg.basis.orthonormalized()
+	var mitte := (sk.get_bone_global_pose(sk.find_bone("index_01_l")).origin + sk.get_bone_global_pose(sk.find_bone("pinky_01_l")).origin) * 0.5
+	var versatz := hb * (hg.basis.orthonormalized().inverse() * (mitte - hg.origin))
+	# am Schaft so weit vorn, wie der Arm reicht
+	var A := sk.get_bone_global_pose(iu).origin
+	var weit := (sk.get_bone_rest(il).origin.length() + sk.get_bone_rest(ih).origin.length()) * 0.97
+	var m := _v(r["mitte"])
+	var H := W * m - versatz
+	while A.distance_to(H) > weit and m.y > float(r["y_min"]):
+		m.y -= 0.01
+		H = W * m - versatz
+	var e: Array = armbrust_regel()["ellbogen"]
+	armbrust_arm(sk, iu, il, ih, H, hb, (seiten * _v(e)).normalized())
+	if anteil < 1.0:
+		var n := 0
+		for i: int in [iu, il, ih]:
+			sk.set_bone_pose_rotation(i, (alt[n] as Quaternion).slerp(sk.get_bone_pose_rotation(i), anteil))
+			n += 1
+
+## zwei Knochen: Handgelenk nach [H], Hand in die Lage [hb], Ellbogen Richtung [pol]
+static func armbrust_arm(sk: Skeleton3D, iu: int, il: int, ih: int, H: Vector3, hb: Basis, pol: Vector3) -> void:
+	var l1 := sk.get_bone_rest(il).origin.length()
+	var l2 := sk.get_bone_rest(ih).origin.length()
+	var A := sk.get_bone_global_pose(iu).origin
+	var dist := clampf(A.distance_to(H), absf(l1 - l2) + 0.01, (l1 + l2) * 0.995)
+	var dir := (H - A).normalized()
+	var ca := clampf((l1 * l1 + dist * dist - l2 * l2) / (2.0 * l1 * dist), -1.0, 1.0)
+	var q := (pol - dir * pol.dot(dir)).normalized()
+	_zeige(sk, iu, il, A + dir * (l1 * ca) + q * (l1 * sqrt(maxf(0.0, 1.0 - ca * ca))))
+	_zeige(sk, il, ih, A + dir * dist)
+	sk.set_bone_pose_rotation(ih, (sk.get_bone_global_pose(il).basis.orthonormalized().inverse() * hb).get_rotation_quaternion())
+
+## unterwegs: rechte Faust vor dem Bauch, die Spitze schraeg nach unten zur anderen Seite, die linke Hand unter dem Schaft
+func _armbrust(sk: Skeleton3D) -> void:
+	var r: Dictionary = armbrust_regel()["unterwegs"]
+	var mi := (sk.global_transform.affine_inverse() * modell.global_transform).basis.orthonormalized()
+	var ic := sk.find_bone("spine_03"); var iu := sk.find_bone("upperarm_r"); var il := sk.find_bone("lowerarm_r"); var ih := sk.find_bone("hand_r")
+	if ic < 0 or iu < 0 or il < 0 or ih < 0: return
+	# Brustrahmen wie bei den anderen Tragarten: die halbe Drehung der Brust gegen die Ruhe
+	var cr := sk.get_bone_global_rest(ic).basis.orthonormalized()
+	var R := Basis(Quaternion.IDENTITY.slerp((sk.get_bone_global_pose(ic).basis.orthonormalized() * cr.inverse()).get_rotation_quaternion(), 0.5)) * mi
+	var rechts := Basis(-R.x, R.z, R.y)      # [aussen rechts, vorn, oben]
+	var y := (rechts * _v(r["schaft"])).normalized()
+	var oben := (R.y - y * R.y.dot(y)).normalized()
+	var ziel := Basis(y.cross(-oben), y, -oben)
+	var hg := sk.get_bone_global_pose(ih)
+	var T := faust_waffe(sk, "r", "einhand")
+	var hb := ziel * T.basis.orthonormalized().inverse() * hg.basis.orthonormalized()
+	var versatz := hb * (hg.basis.orthonormalized().inverse() * (T.origin - hg.origin))
+	var gross := sk.get_bone_rest(il).origin.length() + sk.get_bone_rest(ih).origin.length()
+	var P := sk.get_bone_global_pose(iu).origin + rechts * _v(r["faust"]) * (gross / 0.5)
+	# reicht der linke Arm nicht bis an den Schaft, kommt die Waffe zu ihm
+	var la := sk.get_bone_global_pose(sk.find_bone("upperarm_l")).origin
+	var l_ziel := P + ziel * (_v(armbrust_regel()["hand_l"]["mitte"]) * Vector3(1, 0, 1) + Vector3.UP * float(armbrust_regel()["hand_l"]["y_min"])) * T.basis.get_scale().y
+	var fehlt := la.distance_to(l_ziel) - gross * float(r["links_reicht"])
+	if fehlt > 0.0: P += (la - l_ziel).normalized() * fehlt
+	armbrust_arm(sk, iu, il, ih, P - versatz, hb, (rechts * _v(armbrust_regel()["ellbogen"])).normalized())
+	armbrust_links(sk, Basis(R.x, R.z, R.y))
+	faust_feste(sk, "r", "einhand")
+	if merken:
+		posen.resize(sk.get_bone_count())
+		for i in sk.get_bone_count(): posen[i] = sk.get_bone_global_pose(i)
+	var W := faust_waffe(sk, "r", "einhand")
+	faust_welt = sk.global_transform * W.origin; schaft_welt = (sk.global_transform.basis * W.basis.y).normalized()
+	if waffe != null: waffe.global_transform = sk.global_transform * W

@@ -11,7 +11,7 @@ extends RefCounted
 # Alt: core/art/Dress.kt held (Griff je Grundform GRIP_BACK, eine Funktion für alle Körper), weaponThroughShield/Body (nichts im Körper).
 
 const WAFFEN := "res://daten/waffen/%s.bin"
-const BOGEN := ["shortbow", "longbow", "light_crossbow"]   # Korrektur je Gegenstand (nie je Paar): Fläche in x statt z
+const BOGEN := ["shortbow", "longbow"]   # Korrektur je Gegenstand (nie je Paar): Fläche in x statt z
 ## Chef 10.11., 13:39 (Prüfbild 653: „im Seitprofil der Unterarm durch das Schild“): die Fessel (Ursprung des Schilds) liegt auf der
 ## Rückseite des Bretts; die Faust um sie herum, der Unterarm dahinter. Das Brett steht darum so weit außen vor der Faustmitte
 const SCHILD_AUSSEN := 0.055
