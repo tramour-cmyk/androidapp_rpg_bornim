@@ -41,6 +41,7 @@ Nachschlagen (969, Chef 11.11., 15:49): jede Zahl des Bornimer Rollenspielsystem
 | `tun` | 1 | – | `regeln/kerbe.gd` |
 | `tun_schwer` | 2 | – | `regeln/kerbe.gd` |
 | `trank` | 1 | – | `regeln/kerbe.gd` |
+| `pfeil_wechseln` | 1 | – | – |
 | `kraft_schoepfen` | 1 | – | `regeln/kerbe.gd` |
 | `fliehen` | 3 | – | `regeln/kerbe.gd` |
 | `schwer` | Glutstrahlen, Flammenfächer, Glutkugel, Wuchtschlag, Schädelstoß, Durchschlag, Zwei auf einmal, Schildstoß | – | `regeln/kerbe.gd` |
@@ -51,7 +52,7 @@ Nachschlagen (969, Chef 11.11., 15:49): jede Zahl des Bornimer Rollenspielsystem
 | `wehr_ring_faktor` | 1,5 | – | `regeln/kerbe.gd` |
 | `offen_faktor` | 1,25 | 1366 (1288b A, Chef 16.11.): wer in Gegenschlag steht, wenn ein grosser Schlag kommt, steht offen: Gunst fuer den Schlag (wie ungunst, umgekehrt), Schaden mal offen_faktor; Wehr gegen kleine Schlaege nur wehr_klein_anteil von wehr_ungunst (15 statt 25 Punkte) | `regeln/kerbe.gd` |
 | `wehr_klein_anteil` | 0,6 | – | `regeln/kerbe.gd` |
-| `gross_kosten` | 2 | Regel 2, 3, 6, 10, 11, 13: je weiteres Feld, Loesen aus nah, Tun, schweres Tun (festes Vertiefen ohne Schadensplus), Trank, Kraft schoepfen, Fliehen (alle Kerben) | `regeln/kerbe.gd` |
+| `gross_kosten` | 2 | Regel 2, 3, 6, 10, 11, 13: je weiteres Feld, Loesen aus nah, Tun, schweres Tun (festes Vertiefen ohne Schadensplus), Trank, Pfeil wechseln (K1-135, Chef 01.01.: kein Waffenwechsel, kostet eine Kerbe), Kraft schoepfen, Fliehen (alle Kerben) | `regeln/kerbe.gd` |
 | `gross_faktor` | 1,6 | – | `regeln/kerbe.gd` |
 | `ringe_je_gegnerzug` | 2 | Regel 9, 16: grosser Schlag kostet gross_kosten und kommt mit Ring, Schaden mal gross_faktor; hoechstens ringe_je_gegnerzug Ringe je Gegnerzug, weitere ohne Ring | `regeln/kerbe.gd` |
 | `taumeln_anteil` | 0,2 | Regel 19 (1352a A, Chef 16.11.): verliert ein Gegner seit seiner Ansage eines grossen Schlags diesen Anteil seines Lebens (jeder Schaden), geht der Schlag ins Leere | `regeln/kerbe.gd` |

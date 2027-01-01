@@ -1419,8 +1419,23 @@ func _build_orders() -> void:
 					items.append(_button(label + " + " + spare[["de", "en"][lang]], m.can_swap(f), func(): _handlung(f, ["swap", spot, true], label + " + " + spare[["de", "en"][lang]]), false, false, [], _grund("platztausch")))
 			if spare != null:
 				items.append(_button(t("Waffe: ", "Weapon: ") + spare[["de", "en"][lang]] + _anzahl(f.wuerfe_von(spare, not f.drawn)), m.can_draw(f) if m.kerbe else true, func(): _waffe_wechseln()))     # 1275: einmal je Zug
-			items.append(back)
-			_choices(items)
+			if m.kerbe and f.pfeilarten().size() > 1:     # K1-135: jede Art im Köcher mit ihrer Zahl, die eingelegte hervorgehoben; leere fehlen wie leere Waffen
+				if not items.is_empty():
+					_choices(items)
+				items = []
+				for id: String in f.pfeilarten():
+					var da: bool = id == f.pfeilart()
+					items.append(_button(kerbe.pfeil_text(f, id), da or m.gk.kann_pfeil_wechseln(f, id), func() -> void:
+						if da:
+							_set_pick("main")
+						else:
+							_handlung(f, ["arrow", id], t("Wechsel", "Switch")), da, false, [], _kerb_tip("vorschau.reicht_nicht", [])))
+				items.append(back)
+				for i in range(0, items.size(), 2):     # zwei je Zeile: „Pfeil mit Stahlspitze ×6“ passt zu dritt nicht in 13 sp
+					_choices(items.slice(i, i + 2))
+			else:
+				items.append(back)
+				_choices(items)
 		"skills":
 			var items := []
 			for s in m.moves(f):
@@ -1530,14 +1545,14 @@ func _kerb_leiste(f: Variant, matt: bool, reach: Array) -> void:
 	var frei: bool = not matt and not plan
 	var steht := _grund("plan") if plan else []
 	var mitte := [
-		_button(t("Angriff", "Attack") + _anzahl(f.wuerfe()), frei and not reach.is_empty(), func() -> void:
+		_button(t("Angriff", "Attack") + _anzahl(f.schuss_zahl()), frei and not reach.is_empty(), func() -> void:
 			if vs.knopf(f, reach) == "liste":
 				_set_pick("target"), false, true, _kerb_tip("tip.angriff", Tips.ATTACK), steht),
 		_button(t("Können", "Abilities"), frei and not m.moves(f).is_empty(), func() -> void: _set_pick("skills"), false, true, Tips.SKILLS,
 				steht if plan else _grund_nichts(f)),
 		_button(t("Tasche", "Bag"), frei and not m.bag().is_empty() and (m.gk == null or f.gl.is_empty() or m.gk.kann_trinken(f)),
 				func() -> void: _set_pick("bag"), false, true, _kerb_tip("tip.tasche", Tips.BAG), steht if plan else _grund_tasche(f)),
-		_button(t("Wechsel", "Switch"), frei and ((m.can_swap(f) and not _allein(f)) or m.can_draw(f)), func() -> void: _set_pick("place"), false, true,
+		_button(t("Wechsel", "Switch"), frei and ((m.can_swap(f) and not _allein(f)) or m.can_draw(f) or f.pfeilarten().size() > 1), func() -> void: _set_pick("place"), false, true,
 				_kerb_tip("tip.wechsel", Tips.PLACE), steht if plan else _grund_wechsel(f)),
 	]
 	if not m.all.any(func(x: Variant) -> bool: return x.side == "FOES" and x.boss()):     # 296.2: nie vor einem Boss; (6) erst die Vorschau
@@ -1689,7 +1704,7 @@ func _kerb_meldung(e: Dictionary) -> void:
 		var vor: Array = st.m
 		# Ein Zug beginnt, wenn eine geschlagene Kerbe wieder etwas anderes ist. Sind schon in seiner ersten Meldung alle geschlagen, sagt
 		# es nur das Stichwort. Wer in der Reihe vorn steht, sagt es nicht: fällt der ziehende Gegner, rückt der Nächste sofort nach vorn
-		var beginnt: bool = vor.size() != marken.size() or (bool(st.neu) and actor == id and cue in ["KERBE_GEHEN", "KERBE_LOESEN", "DRINK"])
+		var beginnt: bool = vor.size() != marken.size() or (bool(st.neu) and actor == id and cue in ["KERBE_GEHEN", "KERBE_LOESEN", "KERBE_PFEIL", "DRINK"])
 		for i in mini(vor.size(), marken.size()):
 			beginnt = beginnt or (vor[i] == K.M_GESCHLAGEN and marken[i] != K.M_GESCHLAGEN)
 		if beginnt:
@@ -1715,7 +1730,7 @@ func _kerb_meldung(e: Dictionary) -> void:
 				K.M_GESCHLAGEN:
 					if vor[i] == K.M_HALT:     # die Reaktion ist verbraucht, das Wort bleibt
 						w[i][1] = true
-					elif vor[i] == K.M_FREI and not art in ["weg", "loesen", "flucht", "betaeubt"] and not (art == "handlung" and cue == "DRINK"):
+					elif vor[i] == K.M_FREI and not art in ["weg", "loesen", "flucht", "betaeubt"] and not (art == "handlung" and cue in ["DRINK", "KERBE_PFEIL"]):
 						w[i] = _kerb_verbraucht(actor == id or (dran == id and actor != ""), e, cue)
 		st.m = marken.duplicate()
 		kerb_stand[id] = st
@@ -1778,12 +1793,14 @@ func _kerb_tat(id: String, e: Dictionary) -> Array:
 	return [art, true, kerbe.feld_wort([art])]
 
 
-## wofür eine Kerbe ohne Tun weg ist: Lösen, Trank, sonst Weg; nicht im eigenen Zug: ohne Wort
+## wofür eine Kerbe ohne Tun weg ist: Lösen, Trank, Pfeilwechsel, sonst Weg; nicht im eigenen Zug: ohne Wort
 func _kerb_verbraucht(im_zug: bool, e: Dictionary, cue: String) -> Array:
 	var m: Variant = kampfort.mars
 	if cue == "DRINK" and m.items.has(String(e.get("item", ""))):
 		var it: Dictionary = m.items[String(e.item)]
 		return ["handlung", true, String([it.de, it.en][lang])]
+	if cue == "KERBE_PFEIL":
+		return ["handlung", true, t("Wechsel", "Switch")]
 	if not im_zug:
 		return ["", true, ""]
 	var art := "loesen" if cue == "KERBE_LOESEN" else "weg"
@@ -4680,6 +4697,7 @@ func panel_passt() -> void:
 		_passt_warte = 0
 		fitted_h = panel.size.y
 		kampfort._fit_camera()
+		_schnell_knopf_setzen()     # K1-135: refresh setzt ihn vor dem Ordnen; wächst der Kasten (Pfeilarten), lag er sonst darin
 
 
 ## Zugleiste (TurnBar) oben links: „▶ “ vor dem, der dran ist, dann alle in Zugfolge, „|“ und der Erste der nächsten Runde.

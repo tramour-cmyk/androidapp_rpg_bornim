@@ -140,12 +140,33 @@ func gesperrt(f: Variant, art: String) -> bool:
 
 ## Der Plan, den ein Tipp auf [ziel_id] spielt (kerbe.gd held_zug); ohne Änderung am Daumen die Haltung nach dem Vorschlag (AUTO)
 func plan(f, ziel_id: String, tun := Kerbe.WAFFE) -> Dictionary:
-	if not gewaehlt:
-		return {"tun": tun, "ziel": ziel_id, "vertiefen": 0, "haltung": Kerbe.AUTO}
-	var p := {"tun": tun, "ziel": ziel_id, "vertiefen": nach, "haltung": haltung}
-	if zurueck > 0:
-		p["zurueck"] = zurueck
+	var p := {"tun": tun, "ziel": ziel_id, "vertiefen": 0, "haltung": Kerbe.AUTO}
+	if gewaehlt:
+		p = {"tun": tun, "ziel": ziel_id, "vertiefen": nach, "haltung": haltung}
+		if zurueck > 0:
+			p["zurueck"] = zurueck
+	if tun == Kerbe.WAFFE and pfeil_text(f) != "":     # K1-135: das Schild am Ziel nennt Pfeilart und Zahl
+		p["name"] = pfeil_text(f)
 	return p
+
+
+## K1-135 (Chef 01.01.: „ich sehe auch nirgends, welche Pfeile ich überhaupt nutze“): Pfeilart [id] (sonst die eingelegte) und ihre
+## Zahl, „Holzpfeil ×14“; die eine Stelle für Schild, Zeile und „Wechsel“. Leer, wenn die Waffe in der Hand keine gezählten Pfeile nutzt
+func pfeil_text(f: Variant, id := "") -> String:
+	var art: String = id if id != "" else f.pfeilart()
+	return Pfeile.anzeige(art, ui.lang) + ui._anzahl(int(f.pfeile[art])) if art != "" else ""
+
+
+## dazu die Zeile unten über den Lebensbalken: solange der Held wählt, schießt oder die Pfeilart wechselt (dann die neue)
+func _pfeil_zeile(f: Variant) -> Array:
+	var s := pfeil_text(f)
+	if vs.steht():
+		var o: Array = vs.plan.get("order", [])
+		if not o.is_empty() and String(o[0]) == "arrow":
+			s = pfeil_text(f, String(o[1]))
+		elif not o.is_empty() or String(vs.plan.get("tun", "")) != Kerbe.WAFFE:
+			s = ""
+	return [[s, ZIFFER]] if s != "" else []
 
 
 ## „Haltung“ (7.5, statt „Abwehr“): kein Tun, alle Kerben in die gewählte Haltung (ohne Wahl: Wehr wie die alte Abwehr)
@@ -806,6 +827,9 @@ func feld_wort(e: Array) -> String:
 			return ui.t("frei", "free")
 		NACH:
 			return text("name.vertiefen")
+		"schuss":     # K1-135 (Chef 01.01.: „da sehe ich Schuss, da steht keine Zahl dabei“): beim Bogen mit Köcher die Zahl der Art
+			var f: Variant = waehlender()
+			return text("name.schuss") + (ui._anzahl(f.schuss_zahl()) if vs.steht() and f != null and f.pfeilart() != "" else "")
 	return text("name." + String(e[0]))
 
 
@@ -902,7 +926,7 @@ func planzeilen() -> Array:
 		var aus_v := []     # Chef 15.12., 09:45 („1 Nur unten“): die Kerben stehen nur in der Leiste, keine Zeile „Lösen 1 · …“ mehr
 		if not (r.get("nachsetzen", []) as Array).is_empty() and text("warnung") != "":
 			aus_v.append([text("warnung"), ZEICHEN])
-		return aus_v
+		return aus_v + _pfeil_zeile(f)
 	var n := int(f.gl.kerben)
 	var nahe: Array = gk.gegner().filter(func(g: Variant) -> bool: return g.standing() and gk.ab(g, f) == Kerbe.NAH)
 	var loesen := 1 if zurueck > 0 and not nahe.is_empty() and n >= Kerbe._i("loesen") else 0
@@ -913,7 +937,7 @@ func planzeilen() -> Array:
 		out.append([text("zurueck_frei"), ZEICHEN_MATT])
 	if loesen > 0 and h != Kerbe.WEHR and nahe.any(func(g: Variant) -> bool: return String(g.gl.get("tempo", "")) == "schnell"):
 		out.append([text("warnung"), ZEICHEN])     # helles Gold wie die Zeile darüber (Chef 08.12., 17:2x); Warnfarbe nur für Zerstörendes
-	return out.filter(func(z: Array) -> bool: return String(z[0]) != "")
+	return out.filter(func(z: Array) -> bool: return String(z[0]) != "") + _pfeil_zeile(f)
 
 
 ## Kampf lesbar: langer Druck auf ein Zeichen am Daumen oder auf die Kerben am Fuß: Tipp aus der Quelle ([1267.tip.*]); sonst leer

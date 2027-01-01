@@ -593,6 +593,8 @@ func rest_nach_tun(f) -> int:
 ## „reicht“ false: die Kerben reichen nicht (Bestätigen gesperrt)
 func rechnung(f: Variant, p: Dictionary) -> Dictionary:
 	var kerbe := int(f.gl.kerben)
+	if p.has("pfeil"):     # K1-135: der Pfeilwechsel geht vorweg wie ein Trank, der Zug geht weiter
+		return {"vorweg": _i("pfeil_wechseln"), "reicht": kann_pfeil_wechseln(f, String(p["pfeil"])), "weiter": true, "tun": 0}
 	var frei_ := int(f.gl.frei)
 	var tun := String(p.get("tun", WAFFE))
 	var h := String(p.get("haltung", AUTO))
@@ -1174,6 +1176,8 @@ func plan_aus(f, o: Array) -> Dictionary:
 			return {"tun": WARTEN, "haltung": WEHR}
 		"swap":
 			return {"tun": WARTEN, "tausch": o[1], "haltung": AUTO}
+		"arrow":     # K1-135: nur für die Vorschau (rechnung), ausgeführt wird er vorweg (pfeil_vorweg)
+			return {"tun": WARTEN, "pfeil": String(o[1])}
 		"draw":     # 1275: über mars.act geht der Wechsel vorweg (waffe_vorweg); hier nur, falls ein Plan ihn trägt
 			waffe_vorweg(f)
 			return {"tun": WARTEN, "haltung": AUTO}
@@ -1246,6 +1250,23 @@ func waffe_vorweg(f: RefCounted) -> bool:
 		return false
 	f.gl.gewechselt = true
 	m._draw(f)
+	return true
+
+
+## K1-135 (Chef 01.01.: „im Köcher was austauschen … Pfeil wechseln kostet eine Kerbe“): kein Waffenwechsel, darum so oft, wie Kerben da
+## sind. Nicht für die Art, die schon eingelegt ist, und nicht für eine, die im Köcher fehlt. Das Nachlegen einer leeren Art bleibt
+## frei (mars.gd verbrauche)
+func kann_pfeil_wechseln(f: RefCounted, id: String) -> bool:
+	return int(f.gl.kerben) >= _i("pfeil_wechseln") and id in f.pfeilarten() and id != f.pfeilart()
+
+
+func pfeil_vorweg(f: RefCounted, id: String) -> bool:
+	if not kann_pfeil_wechseln(f, id):
+		return false
+	f.gl.kerben = int(f.gl.kerben) - _i("pfeil_wechseln")
+	_marke(f, M_FREI, M_GESCHLAGEN, _i("pfeil_wechseln"))
+	f.pfeil = id
+	m._say("", f.id, null, 0, null, false, false, "KERBE_PFEIL")
 	return true
 
 

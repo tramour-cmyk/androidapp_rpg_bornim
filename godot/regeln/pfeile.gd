@@ -30,6 +30,13 @@ static func aktuelle(vorrat: Dictionary, wahl: String, gruppe: String) -> String
 		if passt(id, gruppe) and int(vorrat.get(id, 0)) > 0: return id
 	return ""
 
+## K1-135: die Arten in [vorrat], die zu [gruppe] passen und von denen noch etwas da ist, in der Folge der Daten
+static func vorhanden(vorrat: Dictionary, gruppe: String) -> Array:
+	return arten().filter(func(id: String) -> bool: return passt(id, gruppe) and int(vorrat.get(id, 0)) > 0)
+
+## Anzeigename der Art aus dem Gegenstandskatalog, [lang] 0 deutsch, 1 englisch
+static func anzeige(id: String, lang: int) -> String: return String(Katalog.eintrag(id)["name"][["de", "en"][lang]])
+
 ## was von [verschossen] nach dem Sieg wieder im Köcher landet: je Art der Anteil, aufgerundet; Gift und Brand nie
 static func zurueck(verschossen: Dictionary) -> Dictionary:
 	var out := {}

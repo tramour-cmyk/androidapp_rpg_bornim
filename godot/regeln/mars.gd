@@ -419,6 +419,15 @@ class Fighter:
 	func pfeilart() -> String:
 		return Pfeile.aktuelle(pfeile, pfeil, BrsKampf.waffe_held(b, weapon(), zweite())) if nutzt_pfeile(weapon(), zweite()) else ""
 
+	## K1-135: so oft trifft die Wahl „Angriff“ noch: beim Bogen die Pfeile der eingelegten Art, sonst wie wuerfe (-1: wird nicht gezählt)
+	func schuss_zahl() -> int:
+		var id := pfeilart()
+		return int(pfeile[id]) if id != "" else wuerfe()
+
+	## K1-135: die Pfeilarten, die jetzt im Köcher liegen und zur Waffe in der Hand passen; leer ohne gezählte Pfeile
+	func pfeilarten() -> Array:
+		return Pfeile.vorhanden(pfeile, BrsKampf.waffe_held(b, weapon(), zweite())) if nutzt_pfeile(weapon(), zweite()) else []
+
 	## Ein Schuss oder Wurf verbraucht ein Stück; zurück die Regel der Pfeilart (werte.json „pfeile“), {} bei allem anderen
 	func verbrauche(als_zweite: bool) -> Dictionary:
 		if wuerfe() <= 0:
@@ -1410,7 +1419,7 @@ func _take_log() -> Array:
 
 
 ## Plays the party figure's [o] (["attack", id], ["swap", Vector2i, draw], ["draw"], ["wait"], ["guard"],
-## ["use", skill, target or null], ["drink", item, target]), then on until a party figure must choose again.
+## ["use", skill, target or null], ["drink", item, target], ["arrow", kind]), then on until a party figure must choose again.
 ## [react] func(Fighter, intent) -> reaction gives the ring for a party figure hit by an intent.
 func act(o: Array, react: Callable = Callable()) -> Array:
 	assert(outcome == "ONGOING")
@@ -1428,6 +1437,9 @@ func act(o: Array, react: Callable = Callable()) -> Array:
 		_say(fmt(X.MSG72_DRAWS, lang, [f.name(lang), f.weapon()[["de", "en"][lang]]]), f.id)
 	if kerbe and o[0] == "drink":     # 1266 (Regel 10): Trank aus der Tasche, der Zug geht weiter (kerbe.gd trank_vorweg)
 		gk.trank_vorweg(f, String(o[1]), by_id(String(o[2])) if o.size() > 2 and o[2] != null else f)
+		return _take_log()
+	if kerbe and o[0] == "arrow":     # K1-135: Pfeilart wechseln, der Zug geht weiter (kerbe.gd pfeil_vorweg)
+		gk.pfeil_vorweg(f, String(o[1]))
 		return _take_log()
 	if kerbe and (o[0] == "swap" or o[0] == "draw"):     # 1275 (Regel 5, 10): Platztausch und Waffe wechseln, der Zug geht weiter
 		if o[0] == "swap":
