@@ -1877,15 +1877,17 @@
     "en": "Halberd"
    },
    "art": "waffe",
+   "tragart": "schulter",
    "form": {"folge": 57, "geschlecht": "F", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "SLASHING", "finesse": false, "fern": false, "zweihaendig": true, "fokus": 0, "vielseitig": false, "reichweite": true},
    "gruppe": "Stangenwaffen",
    "platz": "beide_haende",
+   "grip_l_lokal": [0.0, -0.26, 0.0],
    "stufe": 2,
    "preis": 20,
-   "netz": null,
+   "netz": "eigenbau_waffe.py halberd",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "Eigenbau Gemini (docs/gemini/waffen, keine Kaufware)",
    "bezug": [
     {
      "weg": "laden",

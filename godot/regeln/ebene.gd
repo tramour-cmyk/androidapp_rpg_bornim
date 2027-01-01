@@ -1314,7 +1314,15 @@ static func _rueck_weit(f: Figur, sr: Dictionary, ab_k: float, R: Dictionary) ->
 	var fkey := f.kit if f.kit != "" else f.modell
 	var wid := fkey.get_slice(":", fkey.get_slice_count(":") - 1) if fkey.contains(":") else fkey
 	if base > 0.0 and ab_k > 0.0 and String(Katalog.eintrag(wid).get("platz", "")) == "beide_haende":
-		return maxf(base, float((R.get("zweihand", {}) as Dictionary).get("rueck_m", 0.0)))
+		# K1-040: beginnt der treffende Teil weiter vorn als griff_m, tritt er um dieses Mehr weiter zurück. Gemessen an der Linie vom
+		# Griff (form angriffe spitze, erste Strecke), die ab_k in Griff und treffenden Teil teilt
+		var zh: Dictionary = R.get("zweihand", {})
+		var beginn := 0.0
+		for hn: String in f.form.get("angriffe", {}):
+			var sp: Array = (f.form["angriffe"][hn] as Dictionary).get("spitze", [])
+			if not sp.is_empty():
+				beginn = maxf(beginn, Vector3(sp[0][0], sp[0][1], sp[0][2]).distance_to(Vector3(sp[0][3], sp[0][4], sp[0][5])) * ab_k)
+		return maxf(base, float(zh.get("rueck_m", 0.0)) + maxf(0.0, beginn - float(zh.get("griff_m", INF))))
 	return base
 
 

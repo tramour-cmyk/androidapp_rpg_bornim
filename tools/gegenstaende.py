@@ -135,7 +135,6 @@ def pruefe(gg):
 # Chef 27.12. („Figurenkatalog, Gegenständekatalog ist das Maß aller Dinge. … das muss alles an einer Stelle zentral stehen.“):
 # Waffen, Schilde und ihre Einzelstücke ohne Modellnetz, die bis zu ihrem Anschluss fehlen dürfen: Kennung -> Grund
 BAU_AUSNAHMEN = {
-    "halberd": "zurückgehalten (eigenbau_waffen.json): im Kampf einhändig geführt, Zweihand-Führung fehlt (Gemini)",
     "light_crossbow": "Armbrust: Schuss und Haltung im Kampf fehlen (kampf/figur.gd, Gemini)",
     "crossbow_nightwatch": "Einzelstück mit Grundform Armbrust (light_crossbow)",
     "greataxe_grak": "Einzelstück mit Grundform Großaxt (greataxe): Netz greataxe-grak kennt waffen.py, der Bau legt es nicht in den Kampf (Fund 27.12., gemeldet)",
