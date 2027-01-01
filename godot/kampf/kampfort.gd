@@ -102,6 +102,7 @@ var tageszeit := "tag"
 ## 493: welcher Kampfort im Wald (kampfort_wald.py SPOT): lichtung, waldrand, teich, baum, felsen, steinkreis; fehlt sein Modell im
 ## Bau, die Lichtung
 var platz := "lichtung"
+var lichtlage = null     # K1-132 (Chef 01.01., 19:25): was in der Welt um den Helden leuchtet (Hoehlenlicht.lage, aufruf.gd); null = ohne Welt, das Licht des Orts
 ## 836 (Homer 830): Flaggen des Spielstands (Zustand.flaggen, dasselbe Dictionary; aufruf.gd aus lage „flaggen“); Hinweise, die einmal
 ## je Spielstand kommen, merken sich hier, dass sie gezeigt sind. Proben und Tests: leer, je Kampf neu
 var flaggen := {}
@@ -425,7 +426,7 @@ func _setup_world() -> void:
 	add_child(sun)
 	if ort == "hoehle":
 		_build_cave()
-		Hoehlenlicht.baue(self, env, sun)     # Chef 28.12., 16:17: Licht nur aus sichtbaren Quellen (daten/hoehlenlicht.json)
+		Hoehlenlicht.baue(self, env, sun)     # Chef 01.01., 19:25: es leuchtet nur, was in der Welt leuchtet (daten/hoehlenlicht.json)
 	else:
 		_build_forest()
 	Kampfwasser.baue(forest, "hoehle" if ort == "hoehle" else "wald", _picture("erde", Color(0.42, 0.34, 0.24)))

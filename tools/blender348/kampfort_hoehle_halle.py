@@ -295,8 +295,8 @@ def floor_col_fn(p, n):
     moss_w = moss_n * max(dm * 0.26, _lg.ss(1.90, 0.25, wd) * 0.58)
     c = _lg.mixc(c, (0.29, 0.35, 0.26), min(0.36, moss_w))
 
-    # Campfire soot & ash around (1.60, -3.60)
-    df = math.hypot((a - FIRE_POS_A) * 0.88, (b - FIRE_POS_B) * 0.96)
+    # Kein Feuer in der Welt, keine Asche am Boden (Chef 01.01., 19:25; K1-132); der Rest der Rechnung bleibt fuer den gleichen Boden
+    df = 99.0
     ash_n = _lg.fbm(a * 2.1, b * 2.1, 188, 3)
     char_core = 1.0 - _lg.ss(0.35, 0.96, df - 0.20 * (ash_n - 0.5))
     ash_ring = (1.0 - _lg.ss(0.62, 2.05, df - 0.35 * (ash_n - 0.5))) * (1.0 - char_core * 0.65)
@@ -616,12 +616,11 @@ def add_halle_column(buf, a, b, r_base, height_m, seed=0, col_fn=None):
 
 
 def add_wall_torch(buf, a, b, z_h, yaw_in):
-    """Wall torch bracket + wooden shaft + flame cone (flamme stripped by hoehlenlicht.gd, replaced by shader flame)."""
+    """Nur der Flammenkegel, den hoehlenlicht.gd immer wegnimmt. Halter und Schaft haengt das Spiel selbst auf, und nur wo in der Welt eine
+    Fackel haengt (Chef 01.01., 19:25; K1-132)."""
     p = _lg.fight(a, b, z_h)
     inn = Vector((math.cos(yaw_in), math.sin(yaw_in), 0.0)).normalized()
     q = p + inn * 0.52 + Vector((0, 0, 0.16))
-    _lg.add_tube(buf, q - Vector((0, 0, 0.56)) - inn * 0.12, q, 0.068, 0.056, 7, (0.92, 0.86, 0.78), "balken", "fackel", rings=2)
-    _lg.add_tube(buf, p - inn * 0.05 - Vector((0, 0, 0.34)), q - Vector((0, 0, 0.28)), 0.032, 0.028, 6, (0.24, 0.22, 0.20), "feldstein", "fackel", rings=1)
     # Small flame cone marker (stripped by hoehlenlicht.gd)
     r_fl = 0.11
     h_fl = 0.42

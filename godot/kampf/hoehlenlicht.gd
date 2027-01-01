@@ -1,22 +1,24 @@
 class_name Hoehlenlicht
 extends Node3D
-# Höhlenlicht im Kampf (Chef 28.12., 16:17, Daumen auf „Soll das neue Licht in alle fünf Höhlenorte?“): Licht nur aus sichtbaren
-# Quellen, helle Inseln um Feuer, Fackeln und Pilze, dunkle Ecken. Alle Zahlen in daten/hoehlenlicht.json. Hängt am Ort
-# (kampfort.gd forest), ersetzt die Lampen aus _build_cave und nimmt der Sonne die Höhle; außerhalb der Höhle wird nichts gebaut.
-# Figuren und Boden haben getrennte Lichter (wie die Laternen im Dorf, Gebiet.BODEN_SCHICHT): so überstrahlt nichts neben der Flamme.
+# Höhlenlicht im Kampf. Chef 01.01., 19:25: „wenn der Held kein Licht mitnimmt, dann steht er in einer Höhle … im Dunkeln. Außer es gibt
+# irgendwelche natürlichen Lichtquellen oder ich entzünde halt eine Fackel an der Wand.“ Hier brennt darum nur, was in der Welt um den
+# Helden leuchtet (lage, von spiel.gd beim Kampfbeginn), mit dem Licht der Welt (raumlicht.gd), nicht heller als dort. Plätze und Maß in
+# daten/hoehlenlicht.json. Hängt am Ort (kampfort.gd forest), ersetzt die Lampen aus _build_cave und nimmt der Sonne die Höhle.
 # Die Mindesthelligkeit der Figuren (toon.gdshader fill) zählt nur bei Sonnenlicht; ohne Sonne in der Höhle leuchtet keine Figur selbst.
 
 const DATEI := "res://daten/hoehlenlicht.json"
 const HOEHLE_EBENE := 1 << 6      # Netz der Höhle und Requisiten
 const SCHATTEN_EBENE := 1 << 7    # Schattenwerfer der Höhle
-const PILZ_EBENE := 1 << 17       # Pilze, die selbst Quelle sind: ihr eigenes Licht überstrahlt sie nicht
 const FARBE := "ALBEDO = t.rgb * eckfarbe(COLOR.rgb);"     # toon.gdshader
 
 var kf: Node3D                    # Kampfort
 var ort: Dictionary
 var allg: Dictionary
 var netz: MeshInstance3D          # die Höhle selbst
-var quellen: Array[Vector3] = []  # Orte der sichtbaren Quellen (tests/hoehlenlicht_quellen.gd)
+var quellen: Array[Vector3] = []  # Orte der sichtbaren Quellen (netz_fx.gd, tests/hoehlenlicht_quellen.gd)
+var welt: Dictionary              # daten „welt“
+var belegt: Array = []            # [Platz, Quelle der Welt], die nächste zuerst
+var raum: Raumlicht               # baut die Lichter wie in der Welt und lässt sie flackern
 var _netze := {}                  # Ort → Netz, aus dem Requisiten kommen
 var _toene := {}                  # Shader → Fassung mit Ton
 var wand_schnitt_daten: Dictionary = {}
@@ -46,12 +48,47 @@ static func figur_grenze(n: Node) -> void:
 			var s := m.get_active_material(i) as ShaderMaterial
 			if s: s.set_shader_parameter("lampen_grenze", _grenze)
 
+## Die Lichtlage der Welt um Kachel [t]: je Quelle {art, weit (m vom Helden), an, licht (wie cave-info.json)}, die nächste zuerst. Nur was ohne
+## Fels dazwischen zu sehen ist; das Lagerfeuer auch sonst, denn ein Kampfort Lager liegt immer an ihm. Leuchtfunke und Handfackel trägt
+## der Held selbst (figur.gd)
+static func lage(karte: Karte, t: Vector2i) -> Array:
+	var aus := []
+	var p := karte.kachel_pos(t)
+	var datei := "res://daten/%s-info.json" % karte.id     # nur gebaut vorhanden
+	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(datei)) if FileAccess.file_exists(datei) else {}
+	for l: Dictionary in info.get("lichter", []):
+		var art := String(l["art"])
+		if art == "schein": art = "pilz" if Color.html(String(l["farbe"])).g > Color.html(String(l["farbe"])).r else "kristall"
+		elif art == "tageslicht": art = "himmel" if _kachel(karte, Raumlicht.gpos(l["ziel"])) == "SKYLIGHT" else "ausgang"
+		elif not art in ["fackel", "kamin"]: continue     # Rauch, Sporen, Staub
+		aus.append({"art": art, "ort": Raumlicht.gpos(l["ziel"] if l.has("ziel") else l["pos"]), "an": true, "licht": l})
+	for f: Dictionary in Wandfackeln.an(karte):
+		aus.append({"art": "fackel", "ort": karte.kachel_pos(Wandfackeln.kachel(f["vor"])), "an": Wandfackeln.brennt(karte, f),
+			"licht": {"art": "fackel", "reich": Wandfackeln.daten()["licht"]["reich"], "kraft": Wandfackeln.daten()["licht"]["kraft"]}})
+	for q: Dictionary in aus:
+		var o: Vector3 = q["ort"]
+		o.y = 0.0
+		q["weit"] = o.distance_to(p)
+		q["da"] = q["weit"] <= float(daten()["welt"]["reichweite_m"]) and (q["art"] == "kamin" or not Schleichen.verdeckt(karte, o, p))
+	aus = aus.filter(func(q: Dictionary) -> bool: return q["da"])
+	aus.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["weit"] < b["weit"])
+	return aus
+
+static func _kachel(karte: Karte, p: Vector3) -> String:
+	return String(karte.kacheln.get(karte.zeichen(karte.pos_kachel(p)), {}).get("name", ""))
+
+## Ohne Welt (Probekampf, Testmodus): das Licht, das die Höhle am Ort [platz] hat
+static func lage_am(platz: String, flaggen: Dictionary) -> Array:
+	var t: Array = daten()["welt"]["kachel"][platz]
+	return lage(Karte.lade("cave", flaggen), Vector2i(int(t[0]), int(t[1])))
+
 static func baue(kampfort: Node3D, env: Environment, sonne: DirectionalLight3D) -> void:
 	var d := daten()
 	var h := Hoehlenlicht.new()
 	h.name = "Hoehlenlicht"
 	h.kf = kampfort
 	h.allg = d["allgemein"]
+	h.welt = d["welt"]
 	h.ort = d["orte"][kampfort.platz]
 	h.wand_schnitt_daten = d.get("wand_schnitt", {})
 	h._vorwaerm_rest = maxi(int(h.wand_schnitt_daten.get("vorwaerm_frames", 0)), 0)
@@ -60,32 +97,59 @@ static func baue(kampfort: Node3D, env: Environment, sonne: DirectionalLight3D) 
 	h._baue(env, sonne)
 
 func _baue(env: Environment, sonne: DirectionalLight3D) -> void:
-	env.ambient_light_color = _c(ort["umgebung"])
-	env.ambient_light_energy = ort["umgebung_staerke"]
+	env.ambient_light_color = _c(welt["rest_farbe"])
+	env.ambient_light_energy = Licht.HOEHLE_UMGEBUNG * _mass("rest")
 	var draussen: Dictionary = ort.get("sonne_draussen", {})
 	sonne.light_cull_mask = kf.LICHTEBENE_DRAUSSEN
 	sonne.shadow_enabled = false
-	sonne.light_energy = draussen.get("staerke", 0.0)
+	sonne.light_energy = float(draussen.get("staerke", 0.0)) * float(welt["draussen"][kf.tageszeit])
 	if not draussen.is_empty(): sonne.light_color = _c(draussen["farbe"])
 	kf._flackern.clear()
 	for l: Node in kf.forest.find_children("*", "OmniLight3D", true, false): l.free()
 	var alle: Array = kf.forest.find_children("Hoehle*", "MeshInstance3D", true, false)
 	if alle.is_empty(): return     # ohne gebaute Daten
 	netz = alle[0]
+	_belege(kf.lichtlage if kf.lichtlage is Array else lage_am(kf.platz, kf.flaggen))
 	_netz_umbauen()
 	_schattenwerfer()
 	for s: Dictionary in ort["stuecke"]: _stelle(s)
-	for f: Dictionary in ort["flammen"]: _flamme(f)
-	for l: Dictionary in ort["lichter"]: _licht(l)
+	raum = Raumlicht.new()
+	raum.name = "Lichter"
+	add_child(raum)
+	for b: Array in belegt: _entfache(b[0], b[1])
 	for n: MeshInstance3D in _netze.values():
 		n.get_meta("wurzel").free()
 	_netze.clear()
 	get_tree().node_added.connect(_dazu)
 
-## Fackel in der Hand und Leuchtfunke kommen später (figur.gd): in der Höhle laufen sie ebenso weich aus
+## Anteil der Helligkeit der Welt (daten „mass“) mal deren Belichtung (licht.gd), die der Kampf nicht hat
+func _mass(art: String) -> float: return float(welt["mass"][art]) * Licht.HOEHLE_BELICHTUNG
+
+## Jede Quelle der Welt, die nächste zuerst, auf einen freien Platz ihrer Art: nie näher an der Mitte, als sie in der Welt am Helden ist
+## (sonst wäre es heller als dort), sonst so nah wie möglich; liegt kein Platz so weit, der fernste. Ohne freien Platz fehlt sie
+func _belege(quellen_welt: Array) -> void:
+	var frei: Array = ort["plaetze"].duplicate()
+	var weit := func(p: Dictionary) -> float: return Vector2(p["pos"][0], p["pos"][2]).length()
+	frei.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return weit.call(a) < weit.call(b))
+	for q: Dictionary in quellen_welt:
+		var passt := frei.filter(func(p: Dictionary) -> bool: return p["art"] == q["art"])
+		if passt.is_empty(): continue
+		var fern := passt.filter(func(p: Dictionary) -> bool: return weit.call(p) >= float(q["weit"]))
+		var platz: Dictionary = passt[-1] if fern.is_empty() else fern[0]
+		frei.erase(platz)
+		belegt.append([platz, q])
+
+## Fackel in der Hand und Leuchtfunke kommen später (figur.gd): in der Höhle laufen sie ebenso weich aus und leuchten wie in der Welt
 func _dazu(n: Node) -> void:
-	if n is OmniLight3D and kf.is_ancestor_of(n): (n as OmniLight3D).light_specular = 0.0
-	elif n is Funke and kf.is_ancestor_of(n): _funke.call_deferred(n)
+	if not kf.is_ancestor_of(n): return
+	if n is OmniLight3D: (n as OmniLight3D).light_specular = 0.0
+	elif n is Funke: _funke.call_deferred(n)
+	elif n is Fackel: _handfackel.call_deferred(n)
+
+func _handfackel(f: Fackel) -> void:
+	if not is_instance_valid(f): return
+	f.kraft *= _mass("handfackel")
+	f.licht.light_cull_mask &= ~int(kf.LICHTEBENE_DRAUSSEN)
 
 func _c(a: Array) -> Color: return Color(a[0], a[1], a[2])
 func _v(a: Array) -> Vector3: return Vector3(a[0], a[1], a[2])
@@ -93,20 +157,18 @@ func _stoff(n: MeshInstance3D, i: int) -> String:
 	var m := n.mesh.surface_get_material(i)
 	return m.resource_name if m else ""
 
-## Dreiecke einer Fläche ganz in der Kugel (drin) oder alle übrigen; Fackel: vom Fels nur der schmale Halter, Pfosten: ganze Höhe
-func _teil(m: Mesh, i: int, s: Dictionary, stoff: String, drin: bool) -> Array:
+## Dreiecke einer Fläche ganz in der Kugel (drin) oder alle übrigen; Pfosten: ganze Höhe
+func _teil(m: Mesh, i: int, s: Dictionary, drin: bool) -> Array:
 	var a := m.surface_get_arrays(i)
 	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 	var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
 	var mitte := _v(s["mitte"])
 	var r: float = s["r"]
 	var eben := Vector3(1, 0, 1) if s["art"] == "pfosten" else Vector3.ONE
-	var kante: float = allg["halter_kante_m"] if s["art"] == "wandfackel" and stoff == "feldstein" else INF
 	var neu := PackedInt32Array()
 	for d in range(0, ix.size(), 3):
 		var p := v[ix[d]]; var q := v[ix[d + 1]]; var t := v[ix[d + 2]]
 		var innen := (p * eben).distance_to(mitte) <= r and (q * eben).distance_to(mitte) <= r and (t * eben).distance_to(mitte) <= r
-		if innen: innen = minf(p.distance_to(q), minf(q.distance_to(t), p.distance_to(t))) < kante
 		if innen == drin: neu.append_array([ix[d], ix[d + 1], ix[d + 2]])
 	a[Mesh.ARRAY_INDEX] = neu
 	return a
@@ -126,10 +188,11 @@ func _netz_umbauen() -> void:
 		var stoff := _stoff(netz, i)
 		if stoff == "flamme": continue
 		var a := netz.mesh.surface_get_arrays(i)
+		if stoff == "pilz": a[Mesh.ARRAY_INDEX] = _pilze(i)
 		var rest := netz.mesh
 		for s: Dictionary in ort["weg"]:
 			if not stoff in allg["stoffe"][s["art"]]: continue
-			a = _teil(rest, i if rest == netz.mesh else 0, s, stoff, false)
+			a = _teil(rest, i if rest == netz.mesh else 0, s, false)
 			var zw := ArrayMesh.new()
 			if a[Mesh.ARRAY_INDEX].is_empty(): break
 			zw.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
@@ -150,6 +213,9 @@ func _netz_umbauen() -> void:
 		elif stoff == "pilz" and ort.has("pilz_glut"):
 			m = m.duplicate()
 			(m as ShaderMaterial).set_shader_parameter("glow", ort["pilz_glut"])
+		elif stoff == "teichwasser" and _pilzplaetze().is_empty():     # der Schimmer kommt von den Pilzen
+			m = m.duplicate()
+			(m as ShaderMaterial).set_shader_parameter("glow", 0.0)
 		if (wand_schnitt_daten.get("stoffe", {}) as Dictionary).has(stoff):
 			m = m.duplicate()
 		_merke_wand(m, stoff)
@@ -157,9 +223,31 @@ func _netz_umbauen() -> void:
 	netz.mesh = am
 	for i in stoffe.size(): netz.set_surface_override_material(i, stoffe[i])
 	netz.layers = HOEHLE_EBENE
+	_himmel()
 	if ort.has("draussen_ton"):
 		for d: MeshInstance3D in kf.forest.find_children("Draussen*", "MeshInstance3D", true, false):
 			for i in d.mesh.get_surface_count(): d.set_surface_override_material(i, _getoent(d.get_active_material(i), _c(ort["draussen_ton"])))
+
+func _pilzplaetze() -> Array: return belegt.map(func(b: Array) -> Dictionary: return b[0]).filter(func(p: Dictionary) -> bool: return p["art"] in ["pilz", "kristall"])
+
+## Dreiecke der Pilze, die in der Welt auch stehen
+func _pilze(i: int) -> PackedInt32Array:
+	var aus := PackedInt32Array()
+	for p: Dictionary in _pilzplaetze(): aus.append_array(_teil(netz.mesh, i, {"art": "pilz", "mitte": p["pos"], "r": p["r"]}, true)[Mesh.ARRAY_INDEX])
+	return aus
+
+## der gemalte Himmel vor dem Ausgang folgt der Tageszeit
+func _himmel() -> void:
+	var hell := float(welt["draussen"][kf.tageszeit])
+	if hell == 1.0: return
+	for d: MeshInstance3D in kf.forest.find_children("*", "MeshInstance3D", true, false):
+		for i in d.get_surface_override_material_count():
+			var m := d.get_surface_override_material(i) as ShaderMaterial
+			if m == null or m != kf._draussen: continue
+			m = m.duplicate()
+			m.shader = m.shader.duplicate()
+			m.shader.code = m.shader.code.replace("COLOR.rgb", "COLOR.rgb * %f" % hell)
+			d.set_surface_override_material(i, m)
 
 ## Kleine, frei stehende Stücke (Brocken, Steine am Feuer) an Eckfarbe Alpha 0 erkennbar: Fels mit kleinerem Muster (fels.gdshaderinc)
 static func _kleine_stuecke(a: Array, bis: float) -> void:
@@ -400,7 +488,7 @@ func wand_schnitt(dreh_grad: float, cam_pos: Vector3, ziel_pos: Vector3, kaempfe
 		var fl_w0: float = float(fl_cfg["weich_ab"])
 		var fl_w1: float = float(fl_cfg["aus_ab"])
 		for fe: Dictionary in _wand_flammen:
-			var fl: MeshInstance3D = fe["node"]
+			var fl: Node3D = fe["node"]
 			if not is_instance_valid(fl):
 				continue
 			var vis := 1.0
@@ -459,7 +547,7 @@ func _schneide(s: Dictionary) -> Array:
 	for i in n.mesh.get_surface_count():
 		var stoff := _stoff(n, i)
 		if not stoff in allg["stoffe"][s["art"]]: continue
-		var a := _teil(n.mesh, i, s, stoff, true)
+		var a := _teil(n.mesh, i, s, true)
 		if a[Mesh.ARRAY_INDEX].is_empty(): continue
 		if stoff == "feldstein": _kleine_stuecke(a, allg["klein_bis_m"])
 		var am := ArrayMesh.new()
@@ -469,14 +557,6 @@ func _schneide(s: Dictionary) -> Array:
 	return aus
 
 func _stelle(s: Dictionary) -> void:
-	if s["art"] == "standfackel":
-		var h := DorfEffekte.halter(s["lang"])
-		h.position = _v(s["pos"])
-		h.basis = Basis(_v(s["achse"]).normalized(), deg_to_rad(s["neigung"]))
-		Gebiet.male(h, null)
-		h.layers = HOEHLE_EBENE
-		add_child(h)
-		return
 	var k := Node3D.new()
 	k.name = "Stueck_" + String(s["art"])
 	var pf_y0 := INF
@@ -488,7 +568,7 @@ func _stelle(s: Dictionary) -> void:
 		var m := MeshInstance3D.new()
 		m.mesh = schnitt[1]
 		m.position = -_v(s["mitte"])
-		m.layers = PILZ_EBENE if s["art"] == "pilz" else HOEHLE_EBENE
+		m.layers = HOEHLE_EBENE
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		m.material_override = (schnitt[2] as Material).duplicate()
 		m.set_meta("stoff", stoff)
@@ -510,9 +590,66 @@ func _stelle(s: Dictionary) -> void:
 	add_child(k, true)
 	if s["art"] == "pfosten" and pf_y0 <= pf_y1:
 		_pfosten.append({"node": k, "dy0": pf_y0, "dy1": pf_y1, "mats": pf_mats})
-	if s["art"] == "pilz": quellen.append(k.position)
 
-## Flamme der Handfackel (skripte/fackel.gd), am Lagerfeuer mit den Funken des Dorffeuers
+## Eine Quelle der Welt [q] an ihrem Platz: Licht wie dort (raumlicht.gd), nur der Ort ist der des Kampforts
+func _entfache(platz: Dictionary, q: Dictionary) -> void:
+	var l: Dictionary = (q["licht"] as Dictionary).duplicate()
+	l.erase("wand"); l.erase("flammen")
+	var ort_licht := _v(platz["pos"])
+	if platz["art"] == "fackel":
+		var d := Wandfackeln.daten()
+		var h := _halter(platz, d)
+		if not q["an"]: return
+		var docht := h.transform * _v(d["flamme"])
+		_merke_flamme(raum.flamme(docht, 1.2, false))
+		quellen.append(docht)
+		ort_licht = docht + h.basis.z * float(d["licht"]["vor_m"]) + Vector3(0, d["licht"]["ueber_m"], 0)
+	elif platz.has("flamme"): _flamme(platz["flamme"])
+	else: quellen.append(ort_licht)
+	l["pos"] = _blender(ort_licht)
+	if platz.has("ziel"): l["ziel"] = _blender(_v(platz["ziel"]))
+	raum.licht(l)
+	var liste: Array = {"schein": raum.schein, "tageslicht": raum.fenster}.get(l["art"], raum.feuer)
+	liste[-1][1] = float(liste[-1][1]) * _mass(l["art"])
+	if l["art"] == "tageslicht": raum.nacht(float(welt["nacht"][kf.tageszeit]))
+	var o: Light3D = liste[-1][0]
+	o.light_energy = liste[-1][1] if l["art"] != "tageslicht" else o.light_energy
+	if platz.has("ziel"): o.transform = Transform3D(Basis.looking_at(_v(platz["ziel"]) - ort_licht), ort_licht)     # raumlicht.gd richtet im Raum der Welt aus, der Ort ist gedreht
+	o.light_specular = 0.0     # weich auslaufend (toon.gdshader)
+	o.light_cull_mask = 0xFFFFF & ~int(kf.LICHTEBENE_DRAUSSEN)
+	o.set_meta("welt", platz["art"])
+	if o.is_in_group("tuschelicht"): o.remove_from_group("tuschelicht")     # die Tusche der Welt ruht, die des Kampfs liest sie nicht
+	if not o.is_in_group("grafik_schatten"): return
+	o.shadow_bias = allg["schatten_bias"]
+	if raum.find_children("*", "Light3D", true, false).filter(func(x: Node) -> bool: return x.is_in_group("grafik_schatten")).size() > int(welt["schatten_hoechstens"]):
+		o.shadow_enabled = false
+		o.remove_from_group("grafik_schatten")
+	elif o is OmniLight3D: (o as OmniLight3D).omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
+
+static func _blender(p: Vector3) -> Array: return [p.x, -p.z, p.y]     # Gegenstück zu Raumlicht.gpos
+
+## derselbe Halter wie in der Welt (wandfackeln.gd)
+func _halter(platz: Dictionary, d: Dictionary) -> Node3D:
+	var n := _v(platz["wand"])
+	var h: Node3D = (load(d["halter"]) as PackedScene).instantiate() if ResourceLoader.exists(d["halter"]) else Node3D.new()     # Modell nur gebaut vorhanden
+	h.name = "Halter"
+	h.basis = Basis(Vector3.UP, atan2(n.x, n.z))
+	h.position = _v(platz["pos"])
+	add_child(h, true)
+	Gebiet.male(h, null)
+	Wandfackeln._dunkles_eisen(h)
+	for m: MeshInstance3D in h.find_children("*", "MeshInstance3D", true, false): m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return h
+
+## Flamme einer Wandfackel: geht mit ihrer Wand, wenn die Kamera dahinter steht (wand_schnitt)
+func _merke_flamme(fl: Node3D) -> void:
+	var fl_mats: Array[Dictionary] = []
+	for mi: MeshInstance3D in fl.get_children():
+		var sm := mi.material_override as ShaderMaterial
+		fl_mats.append({"mat": sm, "kraft": float(sm.get_shader_parameter("kraft"))})
+	_wand_flammen.append({"node": fl, "pos": fl.position, "mats": fl_mats})
+
+## Flamme des Lagerfeuers (skripte/fackel.gd) mit den Funken des Dorffeuers
 func _flamme(f: Dictionary) -> void:
 	var fackel := Fackel.new()
 	Fackel.teile(fackel)
@@ -523,55 +660,16 @@ func _flamme(f: Dictionary) -> void:
 	fl.position = _v(f["pos"])
 	fl.scale = Vector3.ONE * float(f["gross"])
 	add_child(fl, true)
-	if bool(f.get("wand", false)):
-		var fl_mats: Array[Dictionary] = []
-		for ch: Node in fl.get_children():
-			var mi := ch as MeshInstance3D
-			if mi == null:
-				continue
-			var sm := mi.material_override as ShaderMaterial
-			if sm == null:
-				continue
-			var orig_k: Variant = sm.get_shader_parameter("kraft")
-			fl_mats.append({"mat": sm, "kraft": float(orig_k) if orig_k != null else 1.0})
-		_wand_flammen.append({"node": fl, "pos": fl.position, "mats": fl_mats})
 	quellen.append(fl.position)
 	if f["funken"] and Grafik.kits():
 		HoehlenEffekte.teil(self, HoehlenEffekte.FEUER, fl.position - Vector3(0, float(allg["flamme_ueber"]) * float(f["gross"]), 0), {"lagen": ["Embers"]})
 
-func _licht(d: Dictionary) -> void:
-	var l: Light3D
-	if d.has("ziel"):
-		var s := SpotLight3D.new()
-		s.spot_range = d["reichweite"]; s.spot_angle = d["winkel"]; s.spot_attenuation = d["abfall"]; s.spot_angle_attenuation = d["rand"]
-		s.basis = Basis.looking_at(_v(d["ziel"]) - _v(d["pos"]))
-		l = s
-	else:
-		var o := OmniLight3D.new()
-		o.omni_range = d["reichweite"]; o.omni_attenuation = d["abfall"]
-		o.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
-		l = o
-	l.name = "Licht"
-	l.position = _v(d["pos"])
-	l.light_color = _c(d["farbe"])
-	l.light_energy = d["staerke"]
-	l.light_specular = 0.0     # weich auslaufend (toon.gdshader)
-	var figuren: int = 0xFFFFF & ~kf.LICHTEBENE_DRAUSSEN & ~HOEHLE_EBENE & ~PILZ_EBENE
-	l.light_cull_mask = {"figuren": figuren, "hoehle": HOEHLE_EBENE, "beide": figuren | HOEHLE_EBENE}[d["trifft"]]
-	if d["schatten"]:
-		l.shadow_enabled = Grafik.innen_schatten()
-		l.shadow_bias = allg["schatten_bias"]
-		l.add_to_group("grafik_schatten")
-	add_child(l, true)
-	if d["flackert"]: kf._flackern.append([l, float(d["staerke"]) / float(allg["flackern_mitte"]), l.position.x * float(allg["flackern_versatz"])])     # das Flackern schwankt um flackern_mitte
-
-## Leuchtfunke kleiner und weicher, sonst überstrahlt er den Helden zwischen den Lichtinseln
+## Leuchtfunke kleiner als in der Welt, sonst überstrahlt er den Helden; sein Licht ist das der Welt
 func _funke(f: Funke) -> void:
 	if not is_instance_valid(f): return
 	var d: Dictionary = get_meta("funke")
 	f._hd = d["hoehe"]
-	f.grund = d["staerke"]
-	f.licht.omni_attenuation = d["abfall"]
+	f.grund *= _mass("funke")
 	var m := f.kern.material_override as StandardMaterial3D     # ohne Tiefe, sonst zieht die Tusche einen Ring um ihn
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED

@@ -952,7 +952,9 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 		ort = "hoehle"
 		lage["platz"] = test_ort.trim_prefix("hoehle:")
 	elif ort == "wald": lage["platz"] = test_ort if test_ort != "" else load("res://kampf/kampfort.gd").platz_fuer(karte, held.kachel)
-	else: lage["platz"] = load("res://kampf/kampfort.gd").hoehlenplatz_fuer(karte, held.kachel)
+	else:
+		lage["platz"] = load("res://kampf/kampfort.gd").hoehlenplatz_fuer(karte, held.kachel)
+		lage["licht"] = Hoehlenlicht.lage(karte, held.kachel)   # Chef 01.01., 19:25: im Kampf leuchtet nur, was hier leuchtet
 	var zeit := tageszeit() if probe.is_empty() or String(pa["zeit"]) == "" else String(pa["zeit"])   # 1020.2 B: Tageszeit nach Wahl
 	var grafik_satz := Grafik.ladepunkt(get_tree(), Sprache.aktiv() == "de")   # 698: der Kampfort ist ein Ladepunkt
 	var gestartet: bool = aufruf.starte(gegner, hw, soeldner, ort, zeit, zustand.anzahl("potion") if probe.is_empty() else 2, -1, -1, int(probe_saat.call()) if probe_saat.is_valid() else -1, beute, lage)
