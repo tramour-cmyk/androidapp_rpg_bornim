@@ -35,3 +35,4 @@ Ein Weg: über Build 336 installieren und mit 337.1 anfangen, denn der neue Held
 - **Nebenbei** (Chef 01.01. im Chat): Dachbalken an Borins Schmiede schwebt. Behoben auf demselben Zweig (K1-134), Bild liegt beim Chef.
 - **337.5** (Chef 01.01. im Chat): am Schuss keine Zahl, Pfeilart nirgends zu sehen, kein Wechsel der Art. Mit „Lage herstellen“ nicht prüfbar: der Probekampf zählt keine Pfeile. Neuer Punkt K1-135.
 - **Nebenbei** (Chef 01.01. im Chat): der Gang in der Höhle ist am Handy sehr hell, kaum dunkle Stellen. Ursache offen, Vergleichsbild folgt (K1-132).
+- **337.6** (Chef 01.01. im Chat): greift der Gefährte an, steht während der Ausführung in allen Kerbenfeldern „frei“ (K1-136). Idee, nicht beauftragt: Gegner antippen und dort wählen, womit man angreift, beim Zauberer die Zauber. Stocken und Schwierigkeit: Urteil offen.
