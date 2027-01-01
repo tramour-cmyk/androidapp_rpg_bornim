@@ -8,7 +8,7 @@ const HELL := Color(0.851, 0.737, 0.510)       # Veil.bright 0xD9BC82
 const GRAU := Color(0.45, 0.45, 0.45, 0.45)
 const DP := 1080.0 / 411.0                     # alt: dp auf einem Handy mit 411 dp Breite
 
-var zeichen := ""                              # ENTER, READ, LOOK, TALK, OPEN (ActionKind); ACT, NEXT, RUN (ActionSign); GATHER (Mainz 23.12.); LIGHT, DOUSE (Wandfackel)
+var zeichen := ""                              # ENTER, READ, LOOK, TALK, OPEN (ActionKind); ACT, NEXT, RUN (ActionSign); GATHER (Mainz 23.12.); LIGHT, DOUSE (Wandfackel); MEND (Amboss)
 var gedrueckt := false
 var matt := false                              # 399.1 alt dim: Rand Veil.rim, Zeichen Gold zu 45 % (nichts zu tun, Rennen aus)
 var gesperrt := false                          # Chef 28.12. („grau, bis es wirkt“): hier ohne Wirkung, ganz grau, ohne Gold; gedrückt nichts
@@ -151,6 +151,12 @@ func _draw() -> void:
 			zug.call(tropfen)
 			l.call(10.2, 11.6, 17, 15)
 			l.call(12.6, 13.4, 7.6, 22.3)
+		"MEND":
+			# K1-133 (Chef 01.01., 337.2): flicken, ein Amboss mit Horn, darüber der Hammer
+			zug.call([Vector2(2, 12.5), Vector2(7.5, 11.5), Vector2(21, 11.5), Vector2(21, 14.5), Vector2(15.5, 16), Vector2(15.5, 18), Vector2(18.5, 21.5),
+				Vector2(7, 21.5), Vector2(10, 18), Vector2(10, 16), Vector2(6, 15)], true)
+			zug.call([Vector2(8.5, 2), Vector2(12.5, 2), Vector2(12.5, 8), Vector2(8.5, 8)], true)
+			l.call(12.5, 5, 21.5, 3.5)
 		"SNEAK":
 			# Schleichen: eine geduckte Gestalt, der Rücken rund, die Knie gebeugt, eine Hand voraus
 			draw_arc(P.call(17.4, 5.2), 2.6 * u, 0, TAU, 24, c, dick, true)

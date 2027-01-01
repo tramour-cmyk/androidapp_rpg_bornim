@@ -29,3 +29,12 @@ Ein Weg: über Build 336 installieren und mit 337.1 anfangen, denn der neue Held
 - 337.6: probe=SPINNE2 kampfort=lichtung herkunft=Zauberlehrling pstufe=5 soeldner=Wachsoldat
 
 ## Ergebnis
+
+- **337.1** (Chef 01.01. im Chat): Streitkolben gekauft und angelegt, im Ausrüstungsbildschirm am Helden zu sehen. In Thessas Laden und im Wirtshaus nicht in der Hand, draußen schon. Kein Fehler: In Innenräumen trägt der Held keine Waffe (Vorgang 1168, Chef 31.10. „innen ausgeblendet“, Build 285 bestanden; `spiel.gd` `figur_wahl`). Das Gold reichte nicht für den Streitkolben (über 20 Gold; Chef: „wurscht“), er hat es im Testmenü ergänzt.
+- **337.2** (Chef 01.01. im Chat): „Keine Aktionstaste zum Schmieden / Flicken“; Antippen des Ambosses öffnet die Liste. Behoben auf Zweig `claude/bello-amboss-knopf` (K1-133): Aktionsknopf mit Amboss und Hammer. Ring, Schlag und Klang: Urteil offen.
+- **Nebenbei** (Chef 01.01. im Chat): Dachbalken an Borins Schmiede schwebt. Behoben auf demselben Zweig (K1-134), Bild liegt beim Chef.
+- **337.5** (Chef 01.01. im Chat): am Schuss keine Zahl, Pfeilart nirgends zu sehen, kein Wechsel der Art. Mit „Lage herstellen“ nicht prüfbar: der Probekampf zählt keine Pfeile. Neuer Punkt K1-135.
+- **Nebenbei** (Chef 01.01. im Chat): der Gang in der Höhle ist am Handy sehr hell, kaum dunkle Stellen. Ursache offen, Vergleichsbild folgt (K1-132).
+- **337.6** (Chef 01.01. im Chat): greift der Gefährte an, steht während der Ausführung in allen Kerbenfeldern „frei“ (K1-136). Idee, nicht beauftragt: Gegner antippen und dort wählen, womit man angreift, beim Zauberer die Zauber. Stocken und Schwierigkeit: Urteil offen.
+- **337.6** Nachtrag (Chef 01.01. im Chat): kein Stocken, aber der Funkenpfeil ist nicht zu sehen. Nachgestellt: auf Grafikstufe Niedrig fehlt er, auf Hoch fliegt er (K1-137). Arkanpfeil ist sichtbar, das Lila soll zur Signatur passen (K1-139). Gegner antippen soll zeigen, was Held oder Gefährte tun kann: erst Entwurf (K1-138).
+- **Gesamt** (Chef 01.01. im Chat): 337.1 ✓, 337.2 ✓, 337.3 ✓ „deutlich besser“, bei niedriger Fertigkeit darf der Ring noch schneller laufen, 337.4 ✓ „deutlich besser“, bei niedrigerer Fertigkeit darf es schwerer sein, 337.5 ✗ (K1-135), 337.6 ✓; 337.7 offen, macht er später.
