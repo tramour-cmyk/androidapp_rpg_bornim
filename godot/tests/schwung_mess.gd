@@ -10,7 +10,7 @@ extends SceneTree
 const Probe = preload("res://kampf/probe.gd")
 const Arena = preload("res://regeln/arena.gd")
 const KAEMPFE := ["GOBLINS", "KOBOLDS", "SKELETONS", "WIEDERGAENGER3", "SHAMANS", "KROGG", "GRAK"]
-const PAARE := [["FIGHTER", "CLERIC"], ["ROGUE", "WIZARD"], ["WIZARD", "ROGUE"], ["FIGHTER", "CLERIC", "greatsword"], ["FIGHTER", "CLERIC", "greataxe"]]
+const PAARE := [["FIGHTER", "CLERIC"], ["ROGUE", "WIZARD"], ["WIZARD", "ROGUE"], ["FIGHTER", "CLERIC", "greatsword"], ["FIGHTER", "CLERIC", "greataxe"], ["FIGHTER", "CLERIC", "maul"]]
 const HIEBE := ["Hieb", "Hieb2", "Hieb3", "Stich"]
 const BAHN_M := 0.1
 const BILD_S := 1.0 / 480.0     # so dicht, dass auch die schnellste Klinge nicht weiter als etwa BAHN_M springt
