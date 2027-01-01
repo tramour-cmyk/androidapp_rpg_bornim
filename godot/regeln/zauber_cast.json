@@ -3,7 +3,7 @@
  "blende_s": 0.12,
  "rueck_blende_s": 0.15,
  "standard": {
-  "_": "K1-137 (Chef 01.01., 20:35: kein Zauber im Nirgendwo): gilt für jeden gewirkten Zauber von Held und Gefährten ohne eigenen Eintrag unter zauber. Er geht erst bei t_hold_s los, wenn Hand und Stab nach vorn zeigen; dauer_s: so lange bleibt die Haltung danach stehen. startort: knochen = immer die wirkende Hand; spitze = oberes Ende des Stabs (Figur.cast_point), ohne Stab die Hand. Entscheidung des Chefs offen; spitze passt beim Magierstab noch nicht, in dieser Bewegung zeigt sein Kristall nach unten",
+  "_": "K1-137 (Chef 01.01., 20:35: kein Zauber im Nirgendwo): gilt für jeden gewirkten Zauber von Held und Gefährten ohne eigenen Eintrag unter zauber. Er geht erst bei t_hold_s los, wenn Hand und Stab nach vorn zeigen; dauer_s: so lange bleibt die Haltung danach stehen. startort: knochen = immer die wirkende Hand; spitze = oberes Ende des Stabs (Figur.cast_point), ohne Stab die Hand. Chef 01.01., 21:26 (Daumen 454514500): immer aus der Hand, egal welche Waffe",
   "clip": "Wiz_Cast02",
   "knochen": "hand_r",
   "startort": "knochen",
