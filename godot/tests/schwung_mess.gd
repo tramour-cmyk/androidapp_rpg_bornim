@@ -12,7 +12,7 @@ const Probe = preload("res://kampf/probe.gd")
 const Arena = preload("res://regeln/arena.gd")
 const Mass = preload("res://tests/mass_2188.gd")
 const KAEMPFE := ["GOBLINS", "KOBOLDS", "SKELETONS", "WIEDERGAENGER3", "SHAMANS", "KROGG", "GRAK"]
-const PAARE := [["FIGHTER", "CLERIC"], ["ROGUE", "WIZARD"], ["WIZARD", "ROGUE"], ["FIGHTER", "CLERIC", "greatsword"], ["FIGHTER", "CLERIC", "greataxe"], ["FIGHTER", "CLERIC", "maul"]]
+const PAARE := [["FIGHTER", "CLERIC"], ["ROGUE", "WIZARD"], ["WIZARD", "ROGUE"], ["FIGHTER", "CLERIC", "greatsword"], ["FIGHTER", "CLERIC", "greataxe"], ["FIGHTER", "CLERIC", "maul"], ["FIGHTER", "CLERIC", "halberd"]]
 const HIEBE := ["Hieb", "Hieb2", "Hieb3", "Stich"]
 const BAHN_M := 0.1
 const BILD_S := 1.0 / 480.0     # so dicht, dass auch die schnellste Klinge nicht weiter als etwa BAHN_M springt
@@ -230,7 +230,7 @@ static func _griff_linie(o: Variant) -> Array:
 			if hm.is_empty():
 				continue
 			hm = hm.duplicate()
-			hm["spitze"] = (hm["griff"] as Vector3) + ((hm["spitze"] as Vector3) - (hm["griff"] as Vector3)).project(hm["achse"])
+			hm["spitze"] = (hm["griff"] as Vector3) + ((hm["spitze"] as Vector3) - (hm["griff"] as Vector3)).project(hm["achse"]) * o._klinge_bis(o._waffe_id())
 			out.append(o._strecke(sk, [at.bone_idx, at.global_transform.affine_inverse() * (at.get_child(0) as Node3D).global_transform, hm], Transform3D.IDENTITY))
 		return out
 	, "schwung_griff")
