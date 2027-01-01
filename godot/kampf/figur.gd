@@ -5793,7 +5793,7 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	var neig_g := float((vor_ebene.get("neig", {}) as Dictionary).get(vor_nm, 0.0))
 	_stoss_tiefe = 0.0 if daneben else float((vor_ebene.get("eindring", {}) as Dictionary).get(vor_nm, 0.0))
 	_stoss_t = float(((Arena.form_figur(fighter).get("angriffe", {}) as Dictionary).get(vor_nm, {}) as Dictionary).get("t", INF)) if _stoss_tiefe > 0.0 else INF
-	_knapp_voraus = _zweihand_schwert() and not daneben
+	_knapp_engste = _zweihand_schwert() and not daneben
 	if ist_sprung:
 		var ziel_ort := von + vor
 		var weite := Vector2(ziel_ort.x - absprung.x, ziel_ort.z - absprung.z).length()
@@ -5852,9 +5852,9 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 
 var _stoss_tiefe := 0.0     # Stoß: so tief (m) dringt die Waffe bei diesem Treffer ein, wie die Ebene es nennt (_ebene_angriff)
 var _stoss_t := INF     # Stoß: Stelle der Bewegung (s), an der die Ebene den Aufschlag rechnet (werte.json form_je_art „t“)
-# Treffer mit der Zweihandwaffe: knappes Vorbeigehen hält sie erst dort an, wo sie dem Ziel im ganzen Hieb am nächsten ist, nicht schon
-# davor in der Luft (docs/regeln/2188-regelseite.md 3a, K1-037 bis K1-039)
-var _knapp_voraus := false
+# Treffer mit der Zweihandwaffe: geht sie knapp vorbei, hält sie am engsten Punkt, sobald sie sich von ihm um blut.vorbei_m entfernt hat
+# (docs/regeln/2188-regelseite.md 3a, K1-037 bis K1-039)
+var _knapp_engste := false
 var _biss_halt := false     # 438a Teil 2: nach einem Biss hält er die genannte Abwehr, bis der Beißer zurück ist
 var _biss_ruck := false     # 438a Teil 2: dieser Treffer ist ein Biss mit Ruck (hurt zuckt dann nicht aus der Abwehr)
 var _neig_tw: Tween
@@ -9369,26 +9369,6 @@ func _stopp_schlag_wert(feld: String, schlag: String, vorgabe: float) -> float:
 	return vorgabe
 
 
-## kommt die Waffe [wogegen] im Rest des Hiebs (Zeit in der Bewegung [von] bis [bis]) noch näher als [nah_m]? Der Schlag wird dazu in
-## Schritten voraus gestellt und gemessen (wie _voraus_messen) und steht danach wieder bei [von]
-func _kommt_naeher(von: float, bis: float, wogegen: Array, nah_m: float, sk: Skeleton3D) -> bool:
-	var schritt_s: float = float(_waffen_stopp_regel()["blut"]["voraus_schritt_s"]) / float(_stopp["regel"]["schritte"])
-	var naeher := false
-	var t := von
-	while t < bis and not naeher:
-		t += schritt_s
-		anim.seek(t, true, true)
-		if sk:
-			_schichten_rufe_neu += 1
-			_schichten_anwenden(sk)
-		naeher = _stopp_luecke(_waffe_kapseln(true), wogegen, 0) < nah_m
-	anim.seek(von, true, true)
-	if sk:
-		_schichten_rufe_neu += 1
-		_schichten_anwenden(sk)
-	return naeher
-
-
 ## berührt die Waffe das Objekt bis zum nächsten Bild oder kommt sie ihm knapp nahe und entfernt sich wieder, bleibt sie genau davor
 ## stehen. Der Schlag wird dazu in Schritten voraus gestellt und gemessen (Graks Axt legt bis 1 m je Bild zurück, sie wäre sonst
 ## vorbei); Ziel und Vorstoß gehen weiter wie zuletzt
@@ -9408,6 +9388,7 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 	var w_start := vorher
 	var vor_blut_pt := Vector3.INF
 	var frei_t := t0
+	var vorbei_m: float = _waffen_stopp_regel()["blut"]["vorbei_m"]
 	var s_alt := _schichten_sichern(sk) if sk else []
 	_in_schichten += 1
 	for i in range(1, n + 1):
@@ -9423,11 +9404,16 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 			var nah := _stopp_luecke(_stopp_zwischen(vorher, waffe, g, gang_v * f), _stopp_zwischen(wogegen, _stopp_weiter(alt, wogegen), f), ob[1])
 			var t := minf(t0 + lang * f, ende)
 			var vorbei: bool = _stopp["anlass"] != "ausweichen" and nah > float(_stopp["nah"]) and float(_stopp["nah"]) <= float(r["knapp_m"])
+			if _knapp_engste and _stopp["anlass"] == "treffer":
+				if nah < float(_stopp.get("eng", INF)):
+					_stopp["eng"] = nah
+					_stopp["eng_t"] = t
+				vorbei = float(_stopp["eng"]) <= float(r["knapp_m"]) and nah > float(_stopp["eng"]) + vorbei_m
 			# Stoß (Chef 29.12.: die Spitze dringt sichtbar ein): beim Treffer hält die Waffe erst in der Tiefe, die die Ebene nennt,
 			# spätestens in ihrem Aufschlagbild (_stoss_t); was sie auf dem Weg dorthin streift, hält sie nicht auf
 			var stoss: bool = _stoss_tiefe > 0.0 and _stopp["anlass"] == "treffer"
 			var am_ziel := stoss and t >= _stoss_t
-			if stoss or (vorbei and _stopp["anlass"] == "treffer" and _knapp_voraus and _kommt_naeher(t_s, minf(t_s + float(r["frei_s"]), ende), wogegen, float(_stopp["nah"]), sk)):
+			if stoss:
 				vorbei = false
 			if nah > float(r["beruehrt_m"]) - (_stoss_tiefe if stoss else 0.0) and not vorbei and not am_ziel:
 				_stopp["nah"] = nah
@@ -9435,7 +9421,7 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 				frei_t = t
 				continue
 			anim.play(schlag_name, -1.0, 0.0)
-			anim.seek(float(_stopp["nah_t"]) if vorbei else (t if am_ziel else frei_t), true, true)
+			anim.seek(float(_stopp["eng_t"] if _knapp_engste and _stopp["anlass"] == "treffer" else _stopp["nah_t"]) if vorbei else (t if am_ziel else frei_t), true, true)
 			if sk:
 				sk.clear_bones_global_pose_override()
 				for p: Array in s_alt[1]:
@@ -9443,7 +9429,7 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 						(p[0] as Node3D).transform = p[1]
 			_in_schichten -= 1
 			_stopp["phase"] = "halt"
-			if is_instance_valid(klingenspur):     # die Klinge steht: ihr Band läuft aus, sonst knickt es an der Spitze (K1-037)
+			if _knapp_engste and is_instance_valid(klingenspur):     # die Klinge steht: ihr Band läuft aus, sonst knickt es an der Spitze (K1-037)
 				klingenspur.set("emitting", false)
 			var cfg_halt: Dictionary = _stopp_schlag_dict("zurueck_abprall", schlag_name)
 			_stopp["rest"] = float(cfg_halt["halt_s"]) if cfg_halt.has("halt_s") else float(r["halt_s"])
