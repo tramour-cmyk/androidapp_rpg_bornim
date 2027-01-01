@@ -5667,15 +5667,6 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	if weiten.size() >= 2 and von != Vector3.INF:
 		var g := rotation.y if is_nan(gier) else gier
 		vor = Vector3(sin(g), 0.0, cos(g)) * float(weiten[1 if daneben else 0])
-		if fighter.monster == null and _zweihand_schwert() and not daneben and _waffenhand() != "L" and not (vor_ebene.get("niedrig", {}) as Dictionary).is_empty():
-			var sk_2 := _find(model, "Skeleton3D") as Skeleton3D if model else null
-			var ms_2 := Tragen.faust_waffe(sk_2, "r", "einhand").basis.x.length() if sk_2 != null and sk_2.find_bone("hand_r") >= 0 and sk_2.find_bone("middle_01_r") >= 0 else 1.0
-			var vor_nied := clampf(1.14 - ms_2, 0.0, 0.14)
-			if vor_nied > 0.0 and other is Node3D:
-				var z_2d := Vector2((other as Node3D).position.x, (other as Node3D).position.z)
-				var e_2d := Vector2(von.x + vor.x, von.z + vor.z)
-				vor_nied = minf(vor_nied, maxf(0.0, e_2d.distance_to(z_2d) - 0.85))
-			vor += Vector3(sin(g), 0.0, cos(g)) * vor_nied
 		# 438a: seitlicher Versatz des Vorstoßes beim Treffer, wie die Ebene ihn rechnet (ebene.gd vorstoss „seit“)
 		var sv: Dictionary = vor_ebene.get("seit", {})
 		if not tief_wahl.is_empty():

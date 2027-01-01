@@ -762,7 +762,7 @@ func _hinein(f: Figur, t: Figur, a: Dictionary, d: Vector2, kontakt: float) -> f
 		return voll
 	# Offenbach 17.12. (198): derselbe Körper wie beim Schlag und bei „reicht“ (_vorstoss_in, _reicht_hier): Glieder in Kampfhaltung;
 	# mit den Gliedern im Stehen fehlten dem Skelett am Platz 0,07 m, und es griff nie an
-	var leib_t := form_bei((t.form.get("koerper", []) as Array) + _ziel_glieder(f, t, gesenkt(t.form.get("kampf", {}), klinge_tief(f, t))), t.p, _bild_blick(t))
+	var leib_t := form_bei((t.form.get("koerper", []) as Array) + (gesenkt(t.form.get("kampf", {}), klinge_tief(f, t)).get("glieder", t.form.get("glieder", [])) as Array), t.p, _bild_blick(t))
 	if leib_t.is_empty():
 		return voll
 	var fein := float(V["suche_m"])
@@ -806,7 +806,8 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 	# Offenbach 17.12. (198 A, Entscheid Sokrates 23:41): steht ein Sturer (setzt_ab false) so nah, dass sein Schlag hinter dem Körper
 	# durchgeht (_reicht_hier), tritt er einen Schritt zurück an seinen Platz und schlägt dann (wie 193 B)
 	if rest > 0 and f.seite == "FOES" and not _stoesst(f) and trifft(f, a, t) and not _reicht_hier(f, t) and _stur_zurueck(f, t, zum):
-		return n + 1
+		n += 1
+		rest -= 1
 	var platz := platz_finden(f, t, a)
 	var ziel := t.p if platz == Vector2.INF else platz
 	# 438a: wer nicht vorstößt, geht bis an seinen Platz (dort erreicht seine Spitze den Körper, _hinein), nicht nur in Reichweite
@@ -1148,10 +1149,6 @@ func wehr_am_platz(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 	return out
 
 
-static func _ziel_glieder(_f: Figur, t: Figur, h: Dictionary) -> Array:
-	return h.get("glieder", t.form.get("glieder", []))
-
-
 static func _rueck_weit(f: Figur, sr: Dictionary, ab_k: float, R: Dictionary) -> float:
 	if not sr.is_empty():
 		return float(sr.get("rueck_m", 0.0))
@@ -1176,7 +1173,7 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool, nur_reicht :
 	# 438a Teil 2 (Sokrates 12.12., 22:08, nach Chef 11.12., 08:26/08:28 „Die Ebene rechnet, das 3D-Bild zeigt nur“): senkt das Ziel
 	# gegen diesen Angreifer die Klinge (klinge_tief), rechnet die Ebene Waffe und Arme in der gesenkten Haltung (form „tief“)
 	var tief := klinge_tief(f, t)
-	var leib_t := form_bei((t.form.get("koerper", []) as Array) + _ziel_glieder(f, t, gesenkt(t.form.get("kampf", {}), tief)), t.p, tb)
+	var leib_t := form_bei((t.form.get("koerper", []) as Array) + (gesenkt(t.form.get("kampf", {}), tief).get("glieder", t.form.get("glieder", [])) as Array), t.p, tb)
 	if leib_t.is_empty():     # Ziel ohne gemessenen Körper (ohne Gerüst, etwa der Egel): sein Umriss auf halber Höhe
 		var eh := float(V["ersatz_hoehe"]) * t.hoehe
 		leib_t = [[Vector3(kt[0].x, kt[0].y, eh), Vector3(kt[1].x, kt[1].y, eh), float(kt[2])]]
@@ -1217,7 +1214,7 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool, nur_reicht :
 	var lagen := {"": [leib_t, halt]}
 	for nm: String in namen:
 		var wl: Dictionary = gesenkt(wehr[nm], tief)
-		lagen[nm] = [form_bei((wl.get("koerper", []) as Array) + _ziel_glieder(f, t, wl), t.p, tb), wl]
+		lagen[nm] = [form_bei((wl.get("koerper", []) as Array) + (wl.get("glieder", []) as Array), t.p, tb), wl]
 	var max_m := 0.0 if am_platz else float(V["max_m"])
 	# Oldenburg (Chef 16.12., 12:54 „148 ja“, Leipzigs Fehleranalyse: der Held hält beim Heranrücken am Rand der Reichweite, sobald
 	# trifft wahr ist, bis 0,75 m vor seinem Platz; von dort reichte der Vorstoß mit max_m nicht): Held und Gefährten treten im Schlag
@@ -3337,7 +3334,7 @@ func _reicht_hier(f: Figur, t: Figur) -> bool:
 	var fb := (t.p - f.p).angle()     # geschlagen wird mit Blick zum Ziel (schlag: b)
 	var kt := kapsel_bei(t, t.p, tb)
 	var tief := klinge_tief(f, t)
-	var leib_t := form_bei((t.form.get("koerper", []) as Array) + _ziel_glieder(f, t, gesenkt(t.form.get("kampf", {}), tief)), t.p, tb)
+	var leib_t := form_bei((t.form.get("koerper", []) as Array) + (gesenkt(t.form.get("kampf", {}), tief).get("glieder", t.form.get("glieder", [])) as Array), t.p, tb)
 	var halt: Dictionary = gesenkt(t.form.get("kampf", {}), tief)
 	# Offenbach 17.12. (Chef 22:09 „198, ja.“; Messung 23:35: Skelett und Krogg meldeten „reicht“ mit Vorstoß, schlagen aber vom
 	# Platz): wer nicht vorstößt (_stoesst), wird wie sein Schlag gerechnet (wehr_am_platz): vom Platz, ohne Versatz und Rückschritt
