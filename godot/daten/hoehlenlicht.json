@@ -266,10 +266,10 @@
    ]
   },
   "halle": {
-   "umgebung": [0.6, 0.57, 0.54],
-   "umgebung_staerke": 0.85,
-   "boden_ton": [0.577, 0.595, 0.67],
-   "wand_ton": [0.35, 0.345, 0.375],
+   "umgebung": [0.58, 0.55, 0.53],
+   "umgebung_staerke": 0.58,
+   "boden_ton": [0.48, 0.43, 0.38],
+   "wand_ton": [0.26, 0.23, 0.21],
    "ohne_gruen": false,
    "weg": [],
    "stuecke": [
@@ -292,14 +292,14 @@
    ],
    "flammen": [
     {
-     "pos": [8.099, 2.313, -7.775],
-     "gross": 1.9,
+     "pos": [7.252, 2.77, -8.827],
+     "gross": 2.3,
      "funken": false,
      "wand": true
     },
     {
      "pos": [1.6, 0.605, -3.6],
-     "gross": 4.3,
+     "gross": 4.5,
      "funken": true
     },
     {
@@ -310,19 +310,19 @@
    ],
    "lichter": [
     {
-     "pos": [7.95, 2.45, -7.6],
-     "farbe": [1.0, 0.88, 0.74],
-     "staerke": 1.4,
+     "pos": [7.05, 2.88, -8.58],
+     "farbe": [1.0, 0.80, 0.52],
+     "staerke": 1.9,
      "trifft": "beide",
      "schatten": false,
-     "reichweite": 9.0,
-     "abfall": 1.2,
+     "reichweite": 8.5,
+     "abfall": 1.15,
      "flackert": true
     },
     {
-     "pos": [7.05, 0.454, -6.55],
+     "pos": [6.3, 0.505, -6.7],
      "farbe": [0.6, 0.82, 0.9],
-     "staerke": 0.6,
+     "staerke": 0.45,
      "trifft": "beide",
      "schatten": false,
      "reichweite": 3.0,
@@ -330,9 +330,9 @@
      "flackert": false
     },
     {
-     "pos": [8.45, 0.457, -4.15],
+     "pos": [8.8, 0.459, -2.5],
      "farbe": [0.6, 0.82, 0.9],
-     "staerke": 0.6,
+     "staerke": 0.45,
      "trifft": "beide",
      "schatten": false,
      "reichweite": 3.0,
@@ -341,8 +341,8 @@
     },
     {
      "pos": [1.0, 2.299, -3.4],
-     "farbe": [1.0, 0.88, 0.74],
-     "staerke": 2.6,
+     "farbe": [1.0, 0.85, 0.66],
+     "staerke": 2.4,
      "trifft": "figuren",
      "schatten": false,
      "reichweite": 13.0,
@@ -350,19 +350,19 @@
      "flackert": true
     },
     {
-     "pos": [1.9, 2.299, -2.6],
-     "farbe": [1.0, 0.88, 0.74],
-     "staerke": 6.4,
+     "pos": [1.9, 1.35, -2.6],
+     "farbe": [1.0, 0.80, 0.54],
+     "staerke": 4.8,
      "trifft": "hoehle",
      "schatten": true,
-     "reichweite": 11.0,
-     "abfall": 0.8,
+     "reichweite": 10.5,
+     "abfall": 0.95,
      "flackert": true
     },
     {
      "pos": [-3.811, 1.187, 2.421],
-     "farbe": [1.0, 0.88, 0.74],
-     "staerke": 1.3,
+     "farbe": [1.0, 0.85, 0.66],
+     "staerke": 1.25,
      "trifft": "figuren",
      "schatten": false,
      "reichweite": 5.2,
@@ -371,12 +371,12 @@
     },
     {
      "pos": [-2.811, 1.187, 2.721],
-     "farbe": [1.0, 0.88, 0.74],
-     "staerke": 0.8,
+     "farbe": [1.0, 0.80, 0.56],
+     "staerke": 0.9,
      "trifft": "hoehle",
      "schatten": false,
-     "reichweite": 3.6,
-     "abfall": 0.5,
+     "reichweite": 4.0,
+     "abfall": 0.55,
      "flackert": true
     }
    ]

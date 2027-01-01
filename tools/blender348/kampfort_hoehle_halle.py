@@ -67,15 +67,28 @@ TACTICAL_ROCKS = [
 ROCK_LEVEL_CENTERS = [(a, b, max(rx, ry) + 0.35) for _, a, b, rx, ry, _, _, _, _ in TACTICAL_ROCKS]
 
 
+def _build_steinplatte(tex_dir, n=512):
+    """Procedural dark-warm limestone flagstone texture for 'boden' (distinct from earthy 'erde', never stark white)."""
+    rng = np.random.default_rng(51237)
+    g1 = _lg._fbm_img(n, n, 6, 6, 3, 601)
+    g2 = _lg._fbm_img(n, n, 24, 24, 3, 617)
+    speck = _lg._fbm_img(n, n, 64, 64, 2, 631)
+    pore = np.clip((speck - 0.64) * 3.0, 0.0, 1.0) * 0.14
+    v = 0.56 + 0.14 * (g1 - 0.5) + 0.12 * (g2 - 0.5) - pore
+    rgb = np.stack([v * 0.94, v * 0.87, v * 0.78], axis=-1).clip(0.0, 1.0)
+    _lg._save_rgb(tex_dir, "steinplatte", rgb)
+
+
 def generate_halle_textures(tex_dir):
     os.makedirs(tex_dir, exist_ok=True)
-    needed = ("hoehlengrund", "balken")
+    needed = ("hoehlengrund", "steinplatte", "balken")
     if not _HAS_PIL:
         missing = [n for n in needed if not os.path.exists(os.path.join(tex_dir, n + ".png"))]
         if missing:
             raise RuntimeError(f"PIL missing and textures not pre-generated: {missing}")
         return
     _lg._build_hoehlengrund(tex_dir, 512)
+    _build_steinplatte(tex_dir, 512)
     # Dark cave-beam texture for wall torch handle ('balken')
     n = 512
     yy, xx = np.mgrid[0:n, 0:n].astype(np.float32) / n
@@ -89,7 +102,7 @@ def generate_halle_textures(tex_dir):
 
 def make_halle_materials(tex_dir):
     mats = {}
-    for name in ("erde", "feldstein", "balken", "pilz", "flamme"):
+    for name in ("erde", "boden", "feldstein", "balken", "pilz", "flamme"):
         m = bpy.data.materials.new(name)
         m.use_nodes = True
         nt = m.node_tree
@@ -105,6 +118,13 @@ def make_halle_materials(tex_dir):
                 tn = nt.nodes.new("ShaderNodeTexImage")
                 tn.image = img
                 nt.links.new(tn.outputs["Color"], bsdf.inputs["Base Color"])
+        elif name == "boden":
+            tp = os.path.join(tex_dir, "steinplatte.png")
+            if os.path.exists(tp):
+                img = bpy.data.images.load(tp, check_existing=True)
+                tn = nt.nodes.new("ShaderNodeTexImage")
+                tn.image = img
+                nt.links.new(tn.outputs["Color"], bsdf.inputs["Base Color"])
         elif name == "balken":
             tp = os.path.join(tex_dir, "balken.png")
             if os.path.exists(tp):
@@ -113,7 +133,7 @@ def make_halle_materials(tex_dir):
                 tn.image = img
                 nt.links.new(tn.outputs["Color"], bsdf.inputs["Base Color"])
         elif name == "feldstein":
-            bsdf.inputs["Base Color"].default_value = (0.48, 0.46, 0.44, 1.0)
+            bsdf.inputs["Base Color"].default_value = (0.38, 0.34, 0.30, 1.0)
         else:
             bsdf.inputs["Base Color"].default_value = (0.85, 0.85, 0.85, 1.0)
         mats[name] = m
@@ -126,13 +146,15 @@ def shell_r(ang):
     w_left = _lg.ss(-52.0, -84.0, adeg)
     w_right = _lg.ss(48.0, 78.0, adeg)
     w_back = max(w_left, w_right)
-    # Wide grand cavern hall (~12.4 m rear/sides, ~16.8 m behind camera)
+    # Keep left wall near -48 deg at ~12.4 m for wall torch framing, while receding rear cavern to ~16.0 m for deep column silhouette!
+    recess = _lg.ss(-42.0, -18.0, adeg) * (1.0 - _lg.ss(14.0, 38.0, adeg))
     r_hall = (
         12.4
+        + 3.6 * recess
         + 0.55 * math.cos(ang * 2.0 + 0.3)
         + 0.45 * (_lg.fbm(math.cos(ang) * 2.1, math.sin(ang) * 2.1, 151, 2) - 0.5)
     )
-    r_outer = 16.8 + 0.65 * (_lg.fbm(math.cos(ang) * 2.4 + 2.7, math.sin(ang) * 2.4, 152, 2) - 0.5)
+    r_outer = 17.5 + 0.65 * (_lg.fbm(math.cos(ang) * 2.4 + 2.7, math.sin(ang) * 2.4, 152, 2) - 0.5)
     return r_hall * (1.0 - w_back) + r_outer * w_back
 
 
@@ -291,26 +313,26 @@ def floor_col_fn(p, n):
     return (max(0.16, min(1.0, c[0] * k)), max(0.16, min(1.0, c[1] * k)), max(0.16, min(1.0, c[2] * k)))
 
 
-def rock_col_fn(base_lo=0.58, base_hi=0.95, wall_ao=True, moss_base=False):
+def rock_col_fn(base_lo=0.40, base_hi=0.68, wall_ao=True, moss_base=False):
     def fn(p, n):
         strata = 0.5 + 0.5 * math.sin(p.z * 1.55 + _lg.fbm(p.x * 0.28, p.y * 0.28, 131) * 3.1)
         crag = _lg.ridged_fbm(p.x * 0.44 + p.z * 0.18, p.y * 0.44 + p.z * 0.26, 117, 3)
         t = 0.38 + 0.26 * max(0.0, n.z) + 0.16 * strata + 0.16 * (crag - 0.42)
         if wall_ao:
-            base_dark = _lg.ss(0.0, 1.15, p.z) * 0.28 + 0.72
-            under_dark = 1.0 - 0.20 * max(0.0, -n.z)
+            base_dark = _lg.ss(0.0, 1.35, p.z) * 0.32 + 0.68
+            under_dark = 1.0 - 0.24 * max(0.0, -n.z)
             t *= base_dark * under_dark
         t = max(0.0, min(1.0, t))
         v = base_lo + (base_hi - base_lo) * t
-        c = (v * 0.98, v * 0.97, v * 1.00)
+        c = (v * 1.00, v * 0.94, v * 0.87)
         if moss_base:
             mw = _lg.ss(0.75, 0.05, p.z) * _lg.ss(0.50, 0.80, _lg.fbm(p.x * 0.9, p.y * 0.9, 124, 2))
-            c = _lg.mixc(c, (0.32, 0.39, 0.27), mw * 0.52)
+            c = _lg.mixc(c, (0.28, 0.34, 0.21), mw * 0.52)
         return c
     return fn
 
 
-def slab_col_fn(base_lo=0.68, base_hi=0.96, tint=(0.95, 0.96, 1.0), damp=0.0):
+def slab_col_fn(base_lo=0.48, base_hi=0.72, tint=(0.95, 0.90, 0.84), damp=0.0):
     def fn(p, n):
         crag = _lg.ridged_fbm(p.x * 0.9 + p.z * 0.4, p.y * 0.9, 117, 2)
         side_ao = 0.58 + 0.42 * max(0.0, n.z)
@@ -362,13 +384,13 @@ def _build_plate_from_poly2d(buf, a, b, poly2d, height_above, sink_depth, rot_z=
     side_cfn = rim_col_fn or col_fn
     for k in range(segs):
         kn = (k + 1) % segs
-        buf.add_face([ring_bot[k], ring_bot[kn], ring_mid[kn], ring_mid[k]], side_cfn, smooth=False, alpha=alpha, mat="feldstein", tag=tag)
-        buf.add_face([ring_mid[k], ring_mid[kn], ring_top[kn], ring_top[k]], side_cfn, smooth=False, alpha=alpha, mat="feldstein", tag=tag)
+        buf.add_face([ring_bot[k], ring_bot[kn], ring_mid[kn], ring_mid[k]], side_cfn, smooth=False, alpha=alpha, mat="boden", tag=tag)
+        buf.add_face([ring_mid[k], ring_mid[kn], ring_top[kn], ring_top[k]], side_cfn, smooth=False, alpha=alpha, mat="boden", tag=tag)
     top_c = c_pos + R @ Vector((cx, cy, h_top + (0.001 if in_lane else 0.004)))
     _clamp_safe_pt(top_c)
     for k in range(segs):
         kn = (k + 1) % segs
-        buf.add_face([ring_top[k], ring_top[kn], top_c], col_fn, smooth=False, alpha=alpha, mat="feldstein", tag=tag)
+        buf.add_face([ring_top[k], ring_top[kn], top_c], col_fn, smooth=False, alpha=alpha, mat="boden", tag=tag)
 
 
 def add_flagstone_plate(buf, a, b, rx, ry, height_above, sink_depth, rot_z=0.0, tilt_a=0.0, tilt_b=0.0, seed=0,
@@ -581,9 +603,9 @@ def add_wall_torch(buf, a, b, z_h, yaw_in):
     """Wall torch bracket + wooden shaft + flame cone (flamme stripped by hoehlenlicht.gd, replaced by shader flame)."""
     p = _lg.fight(a, b, z_h)
     inn = Vector((math.cos(yaw_in), math.sin(yaw_in), 0.0)).normalized()
-    q = p + inn * 0.36 + Vector((0, 0, 0.12))
-    _lg.add_tube(buf, q - Vector((0, 0, 0.45)) - inn * 0.10, q, 0.052, 0.044, 7, (0.90, 0.86, 0.82), "balken", "fackel", rings=2)
-    _lg.add_tube(buf, p + inn * 0.02 - Vector((0, 0, 0.30)), q - Vector((0, 0, 0.25)), 0.026, 0.024, 6, (0.28, 0.26, 0.25), "feldstein", "fackel", rings=1)
+    q = p + inn * 0.52 + Vector((0, 0, 0.16))
+    _lg.add_tube(buf, q - Vector((0, 0, 0.56)) - inn * 0.12, q, 0.068, 0.056, 7, (0.92, 0.86, 0.78), "balken", "fackel", rings=2)
+    _lg.add_tube(buf, p - inn * 0.05 - Vector((0, 0, 0.34)), q - Vector((0, 0, 0.28)), 0.032, 0.028, 6, (0.24, 0.22, 0.20), "feldstein", "fackel", rings=1)
     # Small flame cone marker (stripped by hoehlenlicht.gd)
     r_fl = 0.11
     h_fl = 0.42
@@ -638,14 +660,14 @@ def build_halle(out_dir):
 
     rows = [[wand_punkt(ang, i / (U_N - 1)) for ang in ang_vals] for i in range(U_N)]
     shell_pts = [p for row in rows for p in row]
-    buf.add_grid(rows, rock_col_fn(base_lo=0.58, base_hi=0.94, wall_ao=True, moss_base=True),
+    buf.add_grid(rows, rock_col_fn(base_lo=0.32, base_hi=0.56, wall_ao=True, moss_base=True),
                  smooth=True, alpha=1.0, mat="feldstein", tag="wand", closed_u=True, flip=False)
     top_hub = _lg.fight(-1.8, 0.0, HOCH_OUTER + 1.05)
     top_row = rows[-1]
     for j in range(len(ang_vals)):
         jn = (j + 1) % len(ang_vals)
         buf.add_face([top_row[j], top_row[jn], top_hub],
-                     rock_col_fn(base_lo=0.54, base_hi=0.76, wall_ao=False),
+                     rock_col_fn(base_lo=0.34, base_hi=0.52, wall_ao=False),
                      smooth=True, alpha=1.0, mat="feldstein", tag="decke")
         shell_pts.append(top_hub)
 
@@ -667,15 +689,15 @@ def build_halle(out_dir):
 
     # 3. SCULPTED CAVERN WALL ROCK MASSES & OUTER LEDGES (outside 14 x 10 m field)
     wall_blocks = [
-        (-48.0, -0.35, 3.60, 2.50, 1.00,  0.07, 1701),
-        (-34.0, -0.35, 3.20, 2.20, 0.90, -0.06, 1702),
+        (-56.0, -0.35, 3.60, 2.50, 1.00,  0.07, 1701),
+        (-33.0, -0.35, 3.20, 2.20, 0.90, -0.06, 1702),
         (-18.0, -0.35, 4.10, 2.40, 1.05,  0.08, 1703),
         ( -2.0, -0.35, 3.80, 2.60, 1.00, -0.05, 1704),
         ( 16.0, -0.35, 3.40, 2.30, 0.95,  0.06, 1705),
         ( 33.0, -0.35, 4.30, 2.50, 1.05, -0.07, 1706),
         ( 52.0, -0.35, 3.70, 2.80, 0.95,  0.05, 1707),
         ( 74.0, -0.35, 4.20, 3.20, 1.05, -0.08, 1708),
-        (-70.0, -0.35, 4.10, 3.10, 1.00,  0.06, 1709),
+        (-74.0, -0.35, 4.10, 3.10, 1.00,  0.06, 1709),
         (-95.0,  0.00, 4.50, 3.60, 1.05, -0.05, 1710),
         ( 95.0,  0.00, 4.40, 3.50, 1.00,  0.06, 1711),
         (-125.0, 0.40, 5.00, 4.00, 0.95, -0.06, 1712),
@@ -686,7 +708,7 @@ def build_halle(out_dir):
     ]
     for adeg, zb, zt, wm, dout, tlt, sd in wall_blocks:
         add_wall_block(buf, math.radians(adeg), zb, zt, wm, dout, tilt=tlt, seed=sd,
-                       col_fn=rock_col_fn(0.56, 0.94, wall_ao=True, moss_base=True), alpha=1.0, tag="wandblock")
+                       col_fn=rock_col_fn(0.38, 0.64, wall_ao=True, moss_base=True), alpha=1.0, tag="wandblock")
 
     # Outer stepped rock shelves (strictly outside 14x10 arena)
     ledge_specs = [
@@ -699,32 +721,32 @@ def build_halle(out_dir):
     ]
     for ca, cb, zb, zt, la, lb, rz, sd in ledge_specs:
         _lg.add_rock_slab_ledge(buf, ca, cb, zb, zt, la, lb, rot_z=rz, seed=sd,
-                                 col_fn=rock_col_fn(0.58, 0.93, wall_ao=True, moss_base=True), alpha=1.0)
+                                 col_fn=rock_col_fn(0.40, 0.66, wall_ao=True, moss_base=True), alpha=1.0)
 
-    # 3b. GRAND STALACTITE-STALAGMITE COLUMNS (framing the hall outside 14x10, clear of wall torch & mushrooms)
+    # 3b. GRAND STALACTITE-STALAGMITE COLUMNS (framing the hall outside 14x10, clear of wall torch & mushrooms, deep dark wall behind!)
     hall_columns = [
-        ( 9.4, -8.4, 0.78, HOCH_HALLE * 1.12, 2101),
-        (10.8, -1.8, 0.85, HOCH_HALLE * 1.15, 2102),
-        (11.2, -4.8, 0.68, HOCH_HALLE * 1.12, 2103),
-        ( 8.6,  6.4, 0.76, HOCH_HALLE * 1.12, 2104),
+        ( 7.35, -6.25, 0.72, HOCH_HALLE * 1.12, 2101),
+        ( 8.85, -4.35, 0.68, HOCH_HALLE * 1.15, 2102),
+        ( 8.55,  1.15, 0.72, HOCH_HALLE * 1.14, 2103),
+        ( 7.90,  5.80, 0.70, HOCH_HALLE * 1.12, 2104),
     ]
     for ca, cb, cr, ch, sd in hall_columns:
         add_halle_column(buf, ca, cb, cr, ch, seed=sd,
-                         col_fn=rock_col_fn(0.56, 0.94, wall_ao=True, moss_base=True))
+                         col_fn=rock_col_fn(0.46, 0.74, wall_ao=True, moss_base=True))
 
-    # 3c. ORGANIC BROKEN LIMESTONE FLOOR SLABS (combat lane strictly <= 11 mm!)
+    # 3c. ORGANIC BROKEN LIMESTONE FLOOR SLABS (material 'boden', combat lane strictly <= 11 mm!)
     def make_slab_cols(idx_seed, dm, soft_blend=False):
-        tint = _lg.mixc((0.90, 0.90, 0.92), (0.98, 0.95, 0.92), (idx_seed % 7) / 6.0)
+        tint = _lg.mixc((0.90, 0.85, 0.79), (0.98, 0.91, 0.83), (idx_seed % 7) / 6.0)
         if soft_blend:
             return (
-                slab_col_fn(0.46, 0.68, tint=tint, damp=dm * 0.72),
-                slab_col_fn(0.36, 0.55, tint=tint, damp=dm * 0.74),
-                slab_col_fn(0.24, 0.42, tint=tint, damp=dm * 0.76),
+                slab_col_fn(0.44, 0.64, tint=tint, damp=dm * 0.72),
+                slab_col_fn(0.35, 0.52, tint=tint, damp=dm * 0.74),
+                slab_col_fn(0.24, 0.40, tint=tint, damp=dm * 0.76),
             )
         return (
-            slab_col_fn(0.48, 0.71, tint=tint, damp=dm * 0.70),
-            slab_col_fn(0.24, 0.42, tint=tint, damp=dm * 0.76),
-            slab_col_fn(0.20, 0.36, tint=tint, damp=dm * 0.78),
+            slab_col_fn(0.46, 0.67, tint=tint, damp=dm * 0.70),
+            slab_col_fn(0.24, 0.40, tint=tint, damp=dm * 0.76),
+            slab_col_fn(0.20, 0.35, tint=tint, damp=dm * 0.78),
         )
 
     cracked_banks = [
@@ -794,12 +816,12 @@ def build_halle(out_dir):
         if kind == "monolith":
             add_tactical_monolith(
                 buf, ra, rb, rx, ry, h_m, seed=sd, rot_z=rz,
-                col_fn=rock_col_fn(0.58, 0.95, wall_ao=True, moss_base=True), tag="hindernis",
+                col_fn=rock_col_fn(0.40, 0.67, wall_ao=True, moss_base=True), tag="hindernis",
             )
         else:
             add_tactical_boulder(
                 buf, ra, rb, rx, ry, h_m, seed=sd, rot_z=rz,
-                col_fn=rock_col_fn(0.58, 0.94, wall_ao=True, moss_base=True), tag="hindernis",
+                col_fn=rock_col_fn(0.40, 0.67, wall_ao=True, moss_base=True), tag="hindernis",
             )
 
     # Outer talus boulders & stalagmites (strictly outside 14x10 arena so they never clutter combat!)
@@ -816,7 +838,7 @@ def build_halle(out_dir):
     for a, b, rx, ry, rz, sd in outer_talus:
         bz = boden_z(a, b) - 0.25
         _lg.add_faceted_rock(buf, _lg.fight(a, b, bz + rz * 0.44), rx, ry, rz, seed=sd, rot_z=sd * 0.83, sub=1,
-                             col_fn=rock_col_fn(0.56, 0.92, wall_ao=True, moss_base=True), alpha=1.0, tag="stein")
+                             col_fn=rock_col_fn(0.38, 0.64, wall_ao=True, moss_base=True), alpha=1.0, tag="stein")
 
     for a, b, r, h, sd in [
         ( 7.4, -7.9, 0.28, 1.55, 3201),
@@ -825,7 +847,7 @@ def build_halle(out_dir):
         (-3.4,  9.1, 0.30, 1.65, 3204),
     ]:
         _lg.add_stalagmite(buf, auf_boden(a, b, -0.25), r, h, seed=sd,
-                           col_fn=rock_col_fn(0.58, 0.92, wall_ao=True, moss_base=True), alpha=1.0, tag="tropf")
+                           col_fn=rock_col_fn(0.40, 0.65, wall_ao=True, moss_base=True), alpha=1.0, tag="tropf")
 
     # 4. CEILING STALACTITES
     ceiling_stalactites = [
@@ -845,7 +867,7 @@ def build_halle(out_dir):
         z_ceil = _lg.find_ceiling_anchor_z(shell_pts, a_st, b_st, fallback_z=10.2)
         anchor = _lg.fight(a_st, b_st, z_ceil + 0.85)
         _lg.add_stalactite_natural(buf, anchor, r_st, l_st + 0.85, seed=sd,
-                                   col_fn=rock_col_fn(0.54, 0.86, wall_ao=True), alpha=1.0, tag="tropf", segs=9, rings=6, flare_mul=0.90, root_tuck=0.55)
+                                   col_fn=rock_col_fn(0.36, 0.60, wall_ao=True), alpha=1.0, tag="tropf", segs=9, rings=6, flare_mul=0.90, root_tuck=0.55)
 
     # 5. CLUSTERED GRAVEL & ANGULAR RUBBLE CHIPS (<= 11 mm in combat lane; ring around tactical boulders!)
     gravel_rng = random.Random(9605)
@@ -886,21 +908,24 @@ def build_halle(out_dir):
             rz = min(0.009, rx * 0.19) if near_lane else min(0.18, rx * gravel_rng.uniform(0.32, hmul))
             bz = boden_z(a, b) - rz * 0.28
             dm = damp_mask(a, b)
-            lo = 0.38 - 0.10 * dm
-            hi = 0.64 - 0.14 * dm
+            lo = 0.42 - 0.10 * dm
+            hi = 0.64 - 0.12 * dm
+            prev_m = buf._cur_m
+            buf._cur_m = "boden"
             _lg.add_pebble_chip(buf, _lg.fight(a, b, bz + rz * 0.45), rx, ry, rz, seed=2000 + chip_idx,
                                 rot_z=gravel_rng.uniform(0, math.pi * 2),
                                 col_fn=rock_col_fn(lo, hi, wall_ao=False), alpha=0.0, tag="geroell")
+            buf._cur_m = prev_m
 
-    # 6. WALL TORCH (mounted flush on left-rear cavern wall, visible in 0° camera) & CAVE MUSHROOM CLUSTERS
-    wt_ang = math.radians(-42.0)
-    wt_u = min((i / 40.0 for i in range(41)), key=lambda u: abs(wand_punkt(wt_ang, u).z - 2.05))
+    # 6. WALL TORCH (mounted cleanly on left-rear cavern wall, visible in 0° camera) & CAVE MUSHROOM CLUSTERS
+    wt_ang = math.radians(-48.0)
+    wt_u = min((i / 40.0 for i in range(41)), key=lambda u: abs(wand_punkt(wt_ang, u).z - 2.60))
     wt_wall = wand_punkt(wt_ang, wt_u)
     wt_q = add_wall_torch(buf, wt_wall.x, -wt_wall.y, wt_wall.z, wt_ang + math.pi)
     wt_pos_g = [round(wt_q.x, 3), round(wt_q.z, 3), round(-wt_q.y, 3)]
 
-    p1_a, p1_b = 7.05, -6.55
-    p2_a, p2_b = 8.45, -4.15
+    p1_a, p1_b = 6.30, -6.70
+    p2_a, p2_b = 8.80, -2.50
     add_mushroom_cluster(buf, p1_a, p1_b, cyan=True, seed=71)
     add_mushroom_cluster(buf, p2_a, p2_b, cyan=False, seed=72)
     p1_g = [round(p1_a, 3), round(boden_z(p1_a, p1_b) + 0.15, 3), round(p1_b, 3)]
@@ -918,7 +943,7 @@ def build_halle(out_dir):
     assert (max(top_vz) - min(top_vz)) <= 0.041, f"Combat lane relief > 40 mm: {(max(top_vz)-min(top_vz))*1000:.1f} mm"
     assert max(top_vz) <= 0.0125, f"Ring safezone ceiling breached (>12.5 mm): {max(top_vz)*1000:.2f} mm"
 
-    for mat_chk in ("feldstein", "erde"):
+    for mat_chk in ("feldstein", "erde", "boden"):
         ls = [0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
               for fi, cols in enumerate(buf.C) if buf.M[fi] == mat_chk for c in cols]
         mean_l = sum(ls) / max(1, len(ls))
