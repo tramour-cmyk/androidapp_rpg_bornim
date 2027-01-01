@@ -6469,7 +6469,7 @@ class SchildFaust extends SkeletonModifier3D:
 		# Oberarm um TIEF_GRAD abspreizen, weich ein und aus
 		if oberarm == -2:
 			oberarm = sk.find_bone("upperarm_l")
-		if aufrecht_g > 0.0 and not aufrecht.is_empty():
+		if aufrecht_g > 0.0 and aufrecht.has("rumpf"):     # nur ein hoher Schild hat die Lage (_aufrecht_lage)
 			_aufrecht(sk)
 		elif oberarm >= 0 and anim != null and TIEF_KNIE.has(anim.current_animation):
 			var mb: Array = TIEF_KNIE[anim.current_animation]
@@ -7489,7 +7489,7 @@ func _schild_voraus(s: float) -> Array:
 	schild_faust.fuehr_rad = 0.0
 	var g := float(schild_faust.aufrecht_g)
 	var wg := float(schild_faust.weich_g)
-	if anim != null and _schild_wehrt():     # K1-041: bis zum Kontakt steht er
+	if anim != null and schild_faust.aufrecht.has("rumpf") and _schild_wehrt():     # K1-041: bis zum Kontakt steht er, nur der hohe Schild
 		schild_faust.aufrecht_g = 1.0
 		schild_faust.weich_g = 0.0
 	var alt := []
