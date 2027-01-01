@@ -42707,6 +42707,12 @@
     "luft": 0.02,
     "daneben": 0.3,
     "rueck_m": 0.4,
+    "_zweihand": "K1-037, K1-038: Waffen für beide Hände (Katalog platz beide_haende) sind länger; damit ihr treffender Teil einen nahen Gegner erreicht, tritt der Angreifer im Hieb bis rueck_m zurück. Steckt er am Platz mehr als eng_m im Gegner, genügt danach luft_m Abstand statt luft",
+    "zweihand": {
+     "rueck_m": 0.6,
+     "eng_m": 0.1,
+     "luft_m": 0.06
+    },
     "niedrig_m": 0.8,
     "nur_niedrig": [
      "Dolch_oben"

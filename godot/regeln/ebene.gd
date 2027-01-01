@@ -806,8 +806,9 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 	# Offenbach 17.12. (198 A, Entscheid Sokrates 23:41): steht ein Sturer (setzt_ab false) so nah, dass sein Schlag hinter dem Körper
 	# durchgeht (_reicht_hier), tritt er einen Schritt zurück an seinen Platz und schlägt dann (wie 193 B)
 	if rest > 0 and f.seite == "FOES" and not _stoesst(f) and trifft(f, a, t) and not _reicht_hier(f, t) and _stur_zurueck(f, t, zum):
-		n += 1
-		rest -= 1
+		# er steht jetzt, wo sein Schlag ankommt (_stur_zurueck prüft _reicht_hier); ginge er weiter, liefe er über den Platz hinaus vom
+		# Helden weg (ebene_2188, Skelett Seed 8: 1,42 auf 1,74 m; K1-037)
+		return n + 1
 	var platz := platz_finden(f, t, a)
 	var ziel := t.p if platz == Vector2.INF else platz
 	# 438a: wer nicht vorstößt, geht bis an seinen Platz (dort erreicht seine Spitze den Körper, _hinein), nicht nur in Reichweite
@@ -1149,14 +1150,15 @@ func wehr_am_platz(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 	return out
 
 
+## so weit (m) darf [f] im Hieb zurücktreten: Stoß nach seiner Regel [sr], Waffe für beide Hände nach arena.vorstoss.hieb.zweihand
 static func _rueck_weit(f: Figur, sr: Dictionary, ab_k: float, R: Dictionary) -> float:
 	if not sr.is_empty():
 		return float(sr.get("rueck_m", 0.0))
 	var base := float(R.get("rueck_m", 0.0))
 	var fkey := f.kit if f.kit != "" else f.modell
 	var wid := fkey.get_slice(":", fkey.get_slice_count(":") - 1) if fkey.contains(":") else fkey
-	if base > 0.0 and ab_k > 0.0 and wid != "greataxe_grak" and String(Katalog.eintrag(wid).get("platz", "")) == "beide_haende":
-		return maxf(base, 0.6)
+	if base > 0.0 and ab_k > 0.0 and String(Katalog.eintrag(wid).get("platz", "")) == "beide_haende":
+		return maxf(base, float((R.get("zweihand", {}) as Dictionary).get("rueck_m", 0.0)))
 	return base
 
 
@@ -1924,7 +1926,8 @@ func _stoss_roh(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, l
 	var sp := form_bei(sp_roh, ab + u * w, fb)
 	var eng_w := minf(form_luecke(lb_w, leib_t + hind), form_luecke(sp, hind))
 	if not biss and not daneben and rueck > 0.0 and w <= GLEICH and (eng_w < luft or form_luecke(sp, leib_t) > soll):
-		var luft_r := 0.06 if rueck >= 0.6 and eng_w < -0.1 else luft
+		var zh: Dictionary = R.get("zweihand", {})
+		var luft_r := float(zh["luft_m"]) if not zh.is_empty() and rueck >= float(zh["rueck_m"]) and eng_w < -float(zh["eng_m"]) else luft
 		var wr := -fein
 		while wr >= -rueck - GLEICH:
 			var qr := ab + u * wr
