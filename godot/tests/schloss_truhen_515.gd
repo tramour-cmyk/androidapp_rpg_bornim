@@ -128,16 +128,27 @@ func _lauf() -> void:
 	pruefe(int(spiel_sk.knacken_stufe_daten(1)["ringe"]) == 1 and int(spiel_sk.knacken_stufe_daten(2)["ringe"]) == 2, "Zuhaltungen: leicht=1, mittel=2")
 	var h0 := BrsHeld.neu("Mensch", "Wachsoldat")
 	h0.verteilt["gewandtheit"] = 3; h0.mensch_frei = "kraft"; h0.geuebt = {"Schlösser knacken": 0}
-	pruefe(is_equal_approx(spiel_sk.knacken_ring_ms(h0, 1), 950.0) and is_equal_approx(spiel_sk.knacken_fenster_ms(h0, 1), 130.0), "leicht bei 0/Gew 3: 950/130 ms")
-	pruefe(is_equal_approx(spiel_sk.knacken_ring_ms(h0, 2), 800.0) and is_equal_approx(spiel_sk.knacken_fenster_ms(h0, 2), 110.0), "mittel bei 0/Gew 3: 800/110 ms")
+	pruefe(is_equal_approx(spiel_sk.knacken_ring_ms(h0, 1), 750.0) and is_equal_approx(spiel_sk.knacken_fenster_ms(h0, 1), 130.0), "leicht bei 0/Gew 3: 750/130 ms")
+	pruefe(is_equal_approx(spiel_sk.knacken_ring_ms(h0, 2), 630.0) and is_equal_approx(spiel_sk.knacken_fenster_ms(h0, 2), 110.0), "mittel bei 0/Gew 3: 630/110 ms")
 	h0.verteilt["gewandtheit"] = 5; h0.geuebt = {"Schlösser knacken": 10}
-	pruefe(is_equal_approx(spiel_sk.knacken_ring_ms(h0, 1), 1000.0) and is_equal_approx(spiel_sk.knacken_fenster_ms(h0, 1), 144.0), "leicht bei 10/Gew 5: 1000/144 ms")
-	pruefe(is_equal_approx(spiel_sk.knacken_ring_ms(h0, 2), 850.0) and is_equal_approx(spiel_sk.knacken_fenster_ms(h0, 2), 124.0), "mittel bei 10/Gew 5: 850/124 ms")
+	pruefe(is_equal_approx(spiel_sk.knacken_ring_ms(h0, 1), 800.0) and is_equal_approx(spiel_sk.knacken_fenster_ms(h0, 1), 144.0), "leicht bei 10/Gew 5: 800/144 ms")
+	pruefe(is_equal_approx(spiel_sk.knacken_ring_ms(h0, 2), 680.0) and is_equal_approx(spiel_sk.knacken_fenster_ms(h0, 2), 124.0), "mittel bei 10/Gew 5: 680/124 ms")
+	# Chef 01.01., 17:42 (Testbuild 337): auf niedriger Fertigkeit schneller; von 10 bis 25 gleichmaessig auf die Zeiten, die er dort gespielt hat
+	for k: int in range(0, 60):
+		h0.geuebt = {"Schlösser knacken": k}
+		var vorher := [950.0 + 5.0 * k, 800.0 + 5.0 * k]
+		for st in 2:
+			var ms: float = spiel_sk.knacken_ring_ms(h0, st + 1)
+			pruefe(ms <= vorher[st] + 0.01 and (k < 25 or is_equal_approx(ms, vorher[st])), "Ring bei %d, Stufe %d: %.0f, vorher %.0f" % [k, st + 1, ms, vorher[st]])
+			if k > 0:
+				h0.geuebt = {"Schlösser knacken": k - 1}
+				pruefe(spiel_sk.knacken_ring_ms(h0, st + 1) < ms, "Ring bei %d langsamer als bei %d" % [k, k - 1])
+				h0.geuebt = {"Schlösser knacken": k}
 	# Chef 30.12., 23:18 und 23:23: so trifft es der neue Herumtreiber
 	var ht := BrsHeld.neu("Mensch", "Herumtreiber")
 	if ht.kann_waehlen("Schlösser knacken"): ht.waehle("Schlösser knacken")
-	pruefe(is_equal_approx(spiel_sk.knacken_ring_ms(ht, 1), 1000.0) and is_equal_approx(spiel_sk.knacken_fenster_ms(ht, 1), 150.0), "neuer Herumtreiber leicht 1000/150 ms: %s/%s" % [spiel_sk.knacken_ring_ms(ht, 1), spiel_sk.knacken_fenster_ms(ht, 1)])
-	pruefe(is_equal_approx(spiel_sk.knacken_ring_ms(ht, 2), 850.0) and is_equal_approx(spiel_sk.knacken_fenster_ms(ht, 2), 130.0), "neuer Herumtreiber mittel 850/130 ms: %s/%s" % [spiel_sk.knacken_ring_ms(ht, 2), spiel_sk.knacken_fenster_ms(ht, 2)])
+	pruefe(is_equal_approx(spiel_sk.knacken_ring_ms(ht, 1), 800.0) and is_equal_approx(spiel_sk.knacken_fenster_ms(ht, 1), 150.0), "neuer Herumtreiber leicht 800/150 ms: %s/%s" % [spiel_sk.knacken_ring_ms(ht, 1), spiel_sk.knacken_fenster_ms(ht, 1)])
+	pruefe(is_equal_approx(spiel_sk.knacken_ring_ms(ht, 2), 680.0) and is_equal_approx(spiel_sk.knacken_fenster_ms(ht, 2), 130.0), "neuer Herumtreiber mittel 680/130 ms: %s/%s" % [spiel_sk.knacken_ring_ms(ht, 2), spiel_sk.knacken_fenster_ms(ht, 2)])
 	h0.verteilt["gewandtheit"] = 2; h0.geuebt = {"Schlösser knacken": 0}
 	pruefe(is_equal_approx(spiel_sk.knacken_fenster_ms(h0, 1), 130.0), "Gewandtheit 2 senkt Fenster nicht unter 130 ms")
 	h0.geuebt = {"Schlösser knacken": 0}

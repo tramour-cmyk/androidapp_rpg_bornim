@@ -3245,6 +3245,8 @@ Gelesen in: `regeln/brs_held.gd`
 | `fertigkeit` | Schlösser knacken | – | `regeln/brs_held.gd`, `regeln/mars.gd`, Sim. |
 | `dietrich_id` | lockpick | – | – |
 | `ring_je_knacken` | 5 | – | – |
+| `schneller_bis` | 10 | – | – |
+| `schneller_unter` | 25 | – | – |
 | `fenster_je_knacken` | 1 | – | – |
 | `fenster_je_gewandtheit` | 2 | – | – |
 | `gewandtheit_ab` | 3 | – | – |
@@ -3255,7 +3257,7 @@ Gelesen in: `regeln/brs_held.gd`
 
 | Eintrag | 1 | 2 |
 |---|---|---|
-| stufen | ringe 1; ring_ms 950; fenster_ms 130; uebung 1 | ringe 2; ring_ms 800; fenster_ms 110; uebung 2 |
+| stufen | ringe 1; ring_ms 950; schneller_ms 200; fenster_ms 130; uebung 1 | ringe 2; ring_ms 800; schneller_ms 170; fenster_ms 110; uebung 2 |
 
 ### welt.schleichen
 

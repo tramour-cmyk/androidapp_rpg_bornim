@@ -1333,7 +1333,10 @@ static func knacken_stufe_daten(stufe: int) -> Dictionary:
 static func knacken_ring_ms(hw: BrsHeld, stufe: int) -> float:
 	var cfg := knacken_werte()
 	var st := knacken_stufe_daten(stufe)
-	return float(st["ring_ms"]) + float(cfg["ring_je_knacken"]) * hw.fertigkeit(String(cfg["fertigkeit"]))
+	var k: float = hw.fertigkeit(String(cfg["fertigkeit"]))
+	var unter := float(cfg["schneller_unter"])   # Chef 01.01., 17:42: auf niedriger Fertigkeit laeuft der Ring schneller
+	var anteil := clampf((unter - k) / (unter - float(cfg["schneller_bis"])), 0.0, 1.0)
+	return float(st["ring_ms"]) + float(cfg["ring_je_knacken"]) * k - float(st["schneller_ms"]) * anteil
 
 static func knacken_fenster_ms(hw: BrsHeld, stufe: int) -> float:
 	var cfg := knacken_werte()
