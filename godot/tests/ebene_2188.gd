@@ -375,7 +375,7 @@ func _arten() -> Array:
 ## schlug zufällig an). Ohne TEIL und im Kerntest, der nur die erste Zeile je Test nimmt, läuft alles
 func _teil() -> Array:
 	var z := OS.get_environment("TEIL").split("/")
-	return [int(z[0]) - 1, int(z[1])] if z.size() == 2 and not OS.has_environment("KERNTEST") else [0, 1]
+	return [int(z[0]) - 1, int(z[1])] if z.size() == 2 and OS.get_environment("KERNTEST") != "1" else [0, 1]
 
 
 func _durchlauf() -> void:
