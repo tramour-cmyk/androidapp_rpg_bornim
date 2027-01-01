@@ -58,7 +58,7 @@ Vom Chef schon gesagt: Aktionspunkte ja (14.11., 00:25); Richtung „Lesen, Plan
    - Haltung verfällt mit dem eigenen nächsten Zug.
 8. **Antworten lösen keine Antworten aus.** Ein Gegenschlag, der tötet oder taumeln lässt, bricht den Angriff ab.
 9. **Höchstens zwei große Schläge je Runde**, jeder mit Ring; einen dritten gibt es nicht (Chef 01.12., 11:12, Punkt 9).
-10. **Kleines frei:** Waffe wechseln, Pfeilart wählen, einmal je Zug. **Trank** trinken oder geben kostet 1 (ist kein Tun: Trank, Schlag und eine Haltung gehen in einem Zug).
+10. **Kleines frei:** Waffe wechseln, einmal je Zug. Andere Pfeile oder Bolzen einlegen kostet 1 (Chef 01.01. und 02.01., 00:07). **Trank** trinken oder geben kostet 1 (ist kein Tun: Trank, Schlag und eine Haltung gehen in einem Zug).
 11. **Kraft schöpfen** (einmal je Kampf) kostet 1. Einschüchtern und Hinterhalt zu Beginn kosten nichts.
 12. **Goldkerbe** ab Heldenstufe 4, einmal je Kampf: entsteht durch einen perfekten Ring oder wenn das Leben unter die Hälfte fällt; gibt im nächsten Zug eine vierte Kerbe.
 13. **Fliehen** kostet alle übrigen Kerben (Chef 01.12., 11:12, Punkt 10), Probe wie heute, nie vor einem Boss; ein schneller naher Gegner setzt nach *(außer er hat schon frei geschlagen; ohne freien Weg Durchbruch: `regeln/raum-flucht.md` R3, (5a) 14.12.)*.

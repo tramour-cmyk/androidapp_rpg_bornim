@@ -304,7 +304,7 @@ func _bedienung() -> void:
 			ev.position = zu.size / 2.0
 			ev.pressed = an
 			zu.gui_input.emit(ev)
-		ok(ui.tip_offen and ui.tip.text == ui.kerbe.text("vorschau.reicht_nicht"), "und der Tipp darauf nennt den Grund (%s)" % ui.tip.text)
+		ok(ui.tip_offen and ui.tip.text == "Dafür ist keine Kerbe mehr frei.", "und der Tipp darauf nennt den Grund (%s)" % ui.tip.text)
 	await _ende(a)
 
 
