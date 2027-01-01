@@ -332,6 +332,22 @@ def rock_col_fn(base_lo=0.40, base_hi=0.68, wall_ao=True, moss_base=False):
     return fn
 
 
+def monolith_col_fn(base_lo=0.68, base_hi=0.95):
+    """Moderately lighter, warm matte limestone tone for the tall cover monolith so it separates from the dark cave rear wall."""
+    def fn(p, n):
+        strata = 0.5 + 0.5 * math.sin(p.z * 2.10 + _lg.fbm(p.x * 0.45, p.y * 0.45, 137) * 2.8)
+        crag = _lg.ridged_fbm(p.x * 0.72 + p.z * 0.24, p.y * 0.72 + p.z * 0.30, 119, 3)
+        ridge = max(0.0, crag - 0.36) * 0.45
+        top_lift = _lg.ss(0.15, 1.75, p.z) * 0.16
+        t = 0.42 + 0.22 * max(0.0, n.z) + 0.16 * strata + ridge + top_lift
+        base_ao = _lg.ss(0.0, 0.48, p.z) * 0.10 + 0.90
+        under_ao = 1.0 - 0.14 * max(0.0, -n.z)
+        t = max(0.0, min(1.0, t * base_ao * under_ao))
+        v = base_lo + (base_hi - base_lo) * t
+        return (min(1.0, v * 1.00), min(1.0, v * 0.92), min(1.0, v * 0.81))
+    return fn
+
+
 def slab_col_fn(base_lo=0.48, base_hi=0.72, tint=(0.95, 0.90, 0.84), damp=0.0):
     def fn(p, n):
         crag = _lg.ridged_fbm(p.x * 0.9 + p.z * 0.4, p.y * 0.9, 117, 2)
@@ -816,7 +832,7 @@ def build_halle(out_dir):
         if kind == "monolith":
             add_tactical_monolith(
                 buf, ra, rb, rx, ry, h_m, seed=sd, rot_z=rz,
-                col_fn=rock_col_fn(0.40, 0.67, wall_ao=True, moss_base=True), tag="hindernis",
+                col_fn=monolith_col_fn(), tag="hindernis",
             )
         else:
             add_tactical_boulder(
