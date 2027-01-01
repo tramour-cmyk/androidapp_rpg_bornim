@@ -2078,6 +2078,133 @@
    "text": null
   },
   {
+   "id": "travel_cloak",
+   "name": {
+    "de": "Reiseumhang",
+    "en": "Travel Cloak"
+   },
+   "art": "ruestung",
+   "form": {"folge": 70, "geschlecht": "M", "slot": "CLOAK", "art": "ARMOR", "gewicht": "NONE", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false, "zusatz": [["HP", 4]]},
+   "platz": "umhang",
+   "stufe": 1,
+   "preis": 35,
+   "netz": "Rücken-Umhang, Schnitt reise (godot/figuren/umhang_reise_*.bin)",
+   "teil": ["UMHANG"],
+   "cape_schnitt": "reise",
+   "material": "Stoff",
+   "zeichen": "Farbe",
+   "modell": "Eigenbau (tools/blender348/v3/umhang_schnitt.py, K1-031)",
+   "bezug": [
+    {
+     "weg": "laden",
+     "wo": "Thessa",
+     "immer": true
+    },
+    {
+     "weg": "beute"
+    }
+   ],
+   "zustand": true,
+   "text": {
+    "de": "Kurz genug zum Laufen, warm genug für eine Nacht im Freien.",
+    "en": "Short enough to walk in, warm enough for a night in the open."
+   }
+  },
+  {
+   "id": "mercenary_cloak",
+   "name": {
+    "de": "Söldnerumhang",
+    "en": "Mercenary's Cloak"
+   },
+   "art": "ruestung",
+   "form": {"folge": 71, "geschlecht": "M", "slot": "CLOAK", "art": "ARMOR", "gewicht": "NONE", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false, "zusatz": [["AC", 1]]},
+   "platz": "umhang",
+   "stufe": 2,
+   "preis": 35,
+   "netz": "Rücken-Umhang, Schnitt soeldner (godot/figuren/umhang_soeldner_*.bin)",
+   "teil": ["UMHANG"],
+   "cape_schnitt": "soeldner",
+   "material": "Stoff",
+   "zeichen": "Farbe",
+   "modell": "Eigenbau (tools/blender348/v3/umhang_schnitt.py, K1-031)",
+   "bezug": [
+    {
+     "weg": "laden",
+     "wo": "Thessa",
+     "immer": true
+    },
+    {
+     "weg": "beute"
+    }
+   ],
+   "zustand": true,
+   "text": {
+    "de": "Rostrot, der Saum zerfetzt. Er hat schon einen Herrn überlebt.",
+    "en": "Rust-red, its hem in tatters. It has already outlived one master."
+   }
+  },
+  {
+   "id": "scout_cloak",
+   "name": {
+    "de": "Späherumhang",
+    "en": "Scout's Cloak"
+   },
+   "art": "ruestung",
+   "form": {"folge": 72, "geschlecht": "M", "slot": "CLOAK", "art": "ARMOR", "gewicht": "NONE", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false, "zusatz": [["DEX", 1]]},
+   "platz": "umhang",
+   "stufe": 2,
+   "preis": 35,
+   "netz": "Rücken-Umhang, Schnitt dieb (godot/figuren/umhang_dieb_*.bin)",
+   "teil": ["UMHANG"],
+   "cape_schnitt": "dieb",
+   "material": "Stoff",
+   "zeichen": "Farbe",
+   "modell": "Eigenbau (tools/blender348/v3/umhang_schnitt.py, K1-031)",
+   "bezug": [
+    {
+     "weg": "laden",
+     "wo": "Thessa",
+     "immer": true
+    },
+    {
+     "weg": "beute"
+    }
+   ],
+   "zustand": true,
+   "text": {
+    "de": "Dunkles Öltuch, kurz geschnitten. Der Regen perlt ab.",
+    "en": "Dark oilcloth, cut short. The rain beads off it."
+   }
+  },
+  {
+   "id": "ashen_mantle",
+   "name": {
+    "de": "Aschenmantel",
+    "en": "Ashen Mantle"
+   },
+   "art": "ruestung",
+   "form": {"folge": 73, "geschlecht": "M", "slot": "CLOAK", "art": "ARMOR", "gewicht": "NONE", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false, "zusatz": [["TENACITY", 6], ["CHA", 1]]},
+   "platz": "umhang",
+   "stufe": 4,
+   "preis": 110,
+   "netz": "Rücken-Umhang, Schnitt asche (godot/figuren/umhang_asche_*.bin)",
+   "teil": ["UMHANG"],
+   "cape_schnitt": "asche",
+   "material": "Stoff",
+   "zeichen": "Farbe",
+   "modell": "Eigenbau (tools/blender348/v3/umhang_schnitt.py, K1-031)",
+   "bezug": [
+    {
+     "weg": "beute"
+    }
+   ],
+   "zustand": true,
+   "text": {
+    "de": "Grau wie kalte Asche, der Saum versengt. Wem er gehörte, sagt keiner.",
+    "en": "Grey as cold ash, its hem scorched. No one will say whose it was."
+   }
+  },
+  {
    "id": "amulet",
    "name": {
     "de": "Amulett",
@@ -2298,10 +2425,10 @@
    "platz": "nebenhand",
    "stufe": 5,
    "preis": 60,
-   "netz": null,
+   "netz": "eigenbau_waffe.py tower_shield",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "Eigenbau Gemini (docs/gemini/waffen, keine Kaufware)",
    "bezug": [
     {
      "weg": "laden",

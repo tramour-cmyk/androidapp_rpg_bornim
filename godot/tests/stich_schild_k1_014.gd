@@ -281,6 +281,8 @@ func _teil_b() -> void:
 		faelle.append([v, "rapier", "round_shield"])
 	faelle.append(["HUMAN", "shortsword", "round_shield"])
 	faelle.append(["HUMAN", "longsword", "shield"])
+	for v: String in VOELKER:     # K1-041 Turmschild
+		faelle.append([v, "longsword", "tower_shield"])
 
 	for f_cfg: Array in faelle:
 		var res := await _baue_fig_szene(String(f_cfg[0]), String(f_cfg[1]), String(f_cfg[2]))

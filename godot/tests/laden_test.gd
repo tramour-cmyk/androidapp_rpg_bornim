@@ -62,9 +62,11 @@ func _init() -> void:
 	var a := Zustand.new()
 	var ware := Laden.ware(a, h)
 	pruefe("Ware gleich", JSON.stringify(Laden.ware(a, h)), JSON.stringify(ware))
-	# Umhang ruht (Chef 14.12., 20:24): je sichtbarem Platz ein Grundstück, dazu Fackel, fünf magische und ein Bündel Wurfmesser (28.12.; alle neun Plätze: 16)
-	var soll: int = Beute.PLAETZE.filter(func(pl): return Beute.platz_an(pl)).size() + 7
-	pruefe("Ware je sichtbarem Platz ein Stueck + 7, eine Fackel, ein Bündel Wurfmesser", [ware.size(), ware.filter(func(g): return g["base"] == "torch").size(), ware.filter(func(g): return g["base"] == "throwing_knife").size()], [soll, 1, 1])
+	# Umhang ruht (Chef 14.12., 20:24): je sichtbarem Platz ein Grundstück, dazu Fackel, fünf magische (alle neun Plätze: 15), dahinter,
+	# was laut Katalog immer da ist: ein Bündel Wurfmesser (28.12.), die Umhänge seiner Stufe (K1-031)
+	var immer: int = Katalog.immer("Thessa").filter(func(id): return Katalog.stufe(id) <= h.stufe).size()
+	var soll: int = Beute.PLAETZE.filter(func(pl): return Beute.platz_an(pl)).size() + 6 + immer
+	pruefe("Ware je sichtbarem Platz ein Stueck + 6 + immer da, eine Fackel, ein Bündel Wurfmesser", [ware.size(), ware.filter(func(g): return g["base"] == "torch").size(), ware.filter(func(g): return g["base"] == "throwing_knife").size()], [soll, 1, 1])
 	a.siege = 7
 	pruefe("sieben Siege: gleich", JSON.stringify(Laden.ware(a, h)), JSON.stringify(ware))
 	a.siege = 8
@@ -92,7 +94,7 @@ func _init() -> void:
 	pruefe("zurueck", l2.zurueck(a, 0), "%s gekauft." % Beute.name(g))
 	pruefe("nach Rueckkauf", [a.gold, a.beutel.size()], [0, 2])
 	# Gewoehnliches auf einmal: Fackel und gewoehnliches Stueck weg, ein ungewoehnliches bleibt
-	a.ausruestung_dazu(ware[-2])   # das letzte magische, dahinter das Bündel Wurfmesser
+	a.ausruestung_dazu(ware[-1 - immer])   # das letzte magische, dahinter, was immer da ist
 	pruefe("gewoehnliche", [l2.verkaufe_gewoehnliches(a, h), a.beutel.size(), String(a.beutel[0]["rarity"])], [2, 1, "UNCOMMON"])
 	# gespeichert und geladen gleich
 	pruefe("Spielstand", JSON.stringify(Zustand.aus_daten(JSON.parse_string(JSON.stringify(a.als_daten()))).als_daten()) == JSON.stringify(a.als_daten()), true)

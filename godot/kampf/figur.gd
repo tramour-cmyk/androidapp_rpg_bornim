@@ -744,7 +744,7 @@ const OFF_HAND := {"FIGHTER": "round_shield", "CLERIC": "shield"}
 ## 2,3 cm; Drachenschild mit der Schulter bei Abwehr bis 7,7 cm durch den oberen Innenrand, Verschieben allein half nicht.
 ## Lauf 168 (geneigt): Rundschild dazu Seite 20° vor: Körper -0,7, Schulter -4,1 cm (vorher kreuzte der Schwertarm 8,4 cm davor);
 ## Drachenschild Oberkante 15° und Seite 15° vor: Körper -2,1 (vorher 1,6), Schulter -3,6 cm (vorher 7,4)
-const SCHILD_LAGE := {"shield": [0.0, 0.045, 15.0, 1.0], "round_shield": [0.0, 0.05, 0.0, 4.0]}   # 06.12.: Brett weiter vor und gedreht, bis der Unterarm längs des Bretts liegt; Faust (feste_faust.gd) und Unterarm an Griff und Schlaufe (kaufschild.py)
+const SCHILD_LAGE := {"shield": [0.0, 0.045, 15.0, 1.0], "round_shield": [0.0, 0.05, 0.0, 4.0], "tower_shield": [0.0, 0.0, 20.0, 0.0]}   # 06.12.: Brett weiter vor und gedreht, bis der Unterarm längs des Bretts liegt; Faust (feste_faust.gd) und Unterarm an Griff und Schlaufe (kaufschild.py)
 const GRIP_CM := 15.7
 const PALM_CM := 2.4
 const CM := 0.01
@@ -1021,7 +1021,7 @@ func _schild_fest(sk: Skeleton3D, off: String) -> void:
 		alt.queue_free()
 	# 06.12. (Chef „Ja, … neu und vernünftig“): im Kampf hält der Satz „Sword & Shield“ den Schild am Unterarm (_hold, ss_griff), Armschlaufe
 	# und Griff liegen im Modell dort (kaufschild.py); keine feste Faust, keine eigene Armhaltung
-	var fest := off in ["shield", "round_shield"] and _ss() and not Tragen.faust_daten("schild").is_empty() and _waffenhand() != "L"
+	var fest := off in ["shield", "round_shield", "tower_shield"] and _ss() and not Tragen.faust_daten("schild").is_empty() and _waffenhand() != "L"
 	if schild_faust != null:
 		schild_faust.fest = fest
 	if not fest:
@@ -2043,6 +2043,8 @@ func _process(_dt: float) -> void:
 		_stab_griff(anim.current_animation)
 	_shake()
 	_flughub()
+	if schild_faust != null:
+		_aufrecht_bild(_dt)
 	if not _fuehr.is_empty():
 		_fuehr_bild(_dt)
 	if not _stopp.is_empty():
@@ -5716,9 +5718,7 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	var neig_g := float((vor_ebene.get("neig", {}) as Dictionary).get(vor_nm, 0.0))
 	_stoss_tiefe = 0.0 if daneben else float((vor_ebene.get("eindring", {}) as Dictionary).get(vor_nm, 0.0))
 	_stoss_t = float(((Arena.form_figur(fighter).get("angriffe", {}) as Dictionary).get(vor_nm, {}) as Dictionary).get("t", INF)) if _stoss_tiefe > 0.0 else INF
-	var t_ebene := float(((Arena.form_figur(fighter).get("angriffe", {}) as Dictionary).get(nm, {}) as Dictionary).get("t", -INF))
-	t_ebene = float((vor_ebene.get("niedrig", {}) as Dictionary).get("t", {}).get(nm, t_ebene))
-	_knapp_ab = -INF if daneben or not _zweihand_schwert() else (float(tief_wahl[1]) if not tief_wahl.is_empty() else t_ebene)
+	_knapp_ab = INF if _zweihand_schwert() else -INF
 	if ist_sprung:
 		var ziel_ort := von + vor
 		var weite := Vector2(ziel_ort.x - absprung.x, ziel_ort.z - absprung.z).length()
@@ -6582,6 +6582,9 @@ class SchildFaust extends SkeletonModifier3D:
 	var oberarm := -2
 	var tief_grad := TIEF_GRAD
 	var fest := false     # 4.4.1: Schild in der festen Faust (figur.gd _schild_fest), dann weder Knick noch Finger
+	var aufrecht: Dictionary = {}     # K1-041: Haltung des Schildarms für einen hohen Schild (figur.gd _aufrecht_bild)
+	var aufrecht_g := 0.0     # und wie weit der Arm in ihr ist
+	var weich_g := 0.0     # und wie weit er dabei für das Ausweichen zur Schildseite geöffnet ist
 	var fuehr_achse := Vector3.ZERO     # (10) Schild zur Waffe (figur.gd _fuehr_bild): Achse im Raum des Skeletts
 	var fuehr_rad := 0.0     # und Winkel, um den der linke Oberarm den Schild zur Waffe dreht
 	var fackel: Fackel = null     # K1-122: Fackel in der linken Hand, dann fester Faustschluss um den Stiel
@@ -6601,7 +6604,9 @@ class SchildFaust extends SkeletonModifier3D:
 		# Oberarm um TIEF_GRAD abspreizen, weich ein und aus
 		if oberarm == -2:
 			oberarm = sk.find_bone("upperarm_l")
-		if oberarm >= 0 and anim != null and TIEF_KNIE.has(anim.current_animation):
+		if aufrecht_g > 0.0 and aufrecht.has("rumpf"):     # nur ein hoher Schild hat die Lage (_aufrecht_lage)
+			_aufrecht(sk)
+		elif oberarm >= 0 and anim != null and TIEF_KNIE.has(anim.current_animation):
 			var mb: Array = TIEF_KNIE[anim.current_animation]
 			var w := clampf(1.0 - absf(anim.current_animation_position - mb[0]) / mb[1], 0.0, 1.0)
 			if w > 0.0:
@@ -6628,6 +6633,20 @@ class SchildFaust extends SkeletonModifier3D:
 			var pg := sk.get_bone_global_pose(sk.get_bone_parent(b))
 			var achse := (pg.basis.inverse() * quer).normalized()
 			sk.set_bone_pose_rotation(b, Quaternion(achse, deg_to_rad(FAUST_GRAD)) * sk.get_bone_pose_rotation(b))
+
+	## K1-041: der Oberarm steht im Raum des Skeletts wie im Kampfstehen, gleich wie der Rumpf kippt, Ellbogen und Hand wie dort; so
+	## bleibt der Schild aufrecht vor dem Leib und der Griff in der Faust. Mit der Drehung des Rumpfs geht er höchstens „dreh“ mit, sonst
+	## schwingt das Schwert hinein (SS_ParryLeft)
+	func _aufrecht(sk: Skeleton3D) -> void:
+		var d := sk.get_bone_global_pose(int(aufrecht["rumpf"])).basis.get_rotation_quaternion() * (aufrecht["rumpf_q"] as Quaternion).inverse()
+		var gier := clampf(wrapf(2.0 * atan2(d.y, d.w), -PI, PI), -float(aufrecht["dreh"]), float(aufrecht["dreh"]))
+		if weich_g > 0.0:     # Ausweichen: mit dem Rumpf ganz mit und offen zur Schildseite, sonst liegt das Schwert im Schild
+			gier = lerpf(gier, wrapf(2.0 * atan2(d.y, d.w), -PI, PI) + float(aufrecht["weich"]), weich_g)
+		for b: int in aufrecht["lage"]:
+			var q: Quaternion = aufrecht["lage"][b]
+			if b == oberarm:
+				q = sk.get_bone_global_pose(sk.get_bone_parent(b)).basis.get_rotation_quaternion().inverse() * Quaternion(Vector3.UP, gier) * q
+			sk.set_bone_pose_rotation(b, sk.get_bone_pose_rotation(b).slerp(q, aufrecht_g))
 
 	func _fackel_faust(sk: Skeleton3D) -> void:
 		_fackel_ok = false
@@ -7057,6 +7076,7 @@ func _schichten_schluessel(sk: Skeleton3D) -> Array:
 	var f_rad: float = float(schild_faust.fuehr_rad) if schild_faust != null else 0.0
 	var f_ax: Vector3 = schild_faust.fuehr_achse if schild_faust != null else Vector3.ZERO
 	var f_act: bool = schild_faust.active if schild_faust != null else false
+	var f_auf: Vector2 = Vector2(schild_faust.aufrecht_g, schild_faust.weich_g) if schild_faust != null else Vector2.ZERO
 	var ff_act: bool = fackel_faust.active if fackel_faust != null and is_instance_valid(fackel_faust) else false
 	var kt: Variant = klinge_tief
 	var k_st: Array = [bool(kt.active), float(kt.ziel), float(kt.gewicht), bool(kt.im_sturz), String(kt.sturz_lage)] if kt != null else []
@@ -7084,7 +7104,7 @@ func _schichten_schluessel(sk: Skeleton3D) -> Array:
 	var zs_m: Variant = sk.get_node_or_null("ZweiStuetzhand")
 	var zs_st: Array = zs_m.call("cache_schluessel") if zs_m != null and is_instance_valid(zs_m) else []
 	var m_xf: Transform3D = model.global_transform if model != null else Transform3D.IDENTITY
-	return [sk.get_instance_id(), _pose_ver, _stab_zwei, anim_nm, cur_nm, f_rad, f_ax, f_act, ff_act,
+	return [sk.get_instance_id(), _pose_ver, _stab_zwei, anim_nm, cur_nm, f_rad, f_ax, f_act, f_auf, ff_act,
 		k_st, sh_st, a_st, n_st, kd_st, at_st, h_st, tr_st, sch_st, sd_st, zm_st, zs_st, sk.global_transform, m_xf]
 
 func _mit_schichten(fn: Callable, tag: String = "") -> Variant:
@@ -7488,6 +7508,62 @@ func schild_kapseln() -> Array:
 	, "schild")
 
 
+## K1-041 (die gekauften Paraden legen den Schild quer: am runden sieht man es nicht, der Turmschild lag wie ein Brett vor Held und
+## Wolf): ein Schild, der mindestens „hoch_ab“ mal so hoch wie breit ist, bleibt in Block, Parade, Ausweichen und dem Zucken danach
+## aufrecht mit der Fläche nach vorn. Zahlen in werte.json „schild_block“. Nur Bild
+func _aufrecht_bild(dt: float) -> void:
+	var r: Dictionary = BrsHeld.lade().get("schild_block", {})
+	var off := _schild()
+	if r.is_empty() or off == "" or anim == null:
+		schild_faust.aufrecht_g = 0.0
+		schild_faust.weich_g = 0.0
+		return
+	if String(schild_faust.aufrecht.get("schild", "")) != off:
+		schild_faust.aufrecht = {"schild": off, "lage": {}}
+		var k: AABB = Halt.gegenstand(off).get("kasten", AABB())
+		if k.size.x > 0.0 and k.size.y >= float(r["hoch_ab"]) * k.size.x:
+			schild_faust.aufrecht["dreh"] = deg_to_rad(float(r["dreh_grad"]))
+			schild_faust.aufrecht["weich"] = deg_to_rad(float(r["ausweichen_offen_grad"]))
+			schild_faust.aufrecht["lage"] = _aufrecht_lage()
+	if (schild_faust.aufrecht["lage"] as Dictionary).is_empty():
+		schild_faust.aufrecht_g = 0.0
+		schild_faust.weich_g = 0.0
+		return
+	# der gehaltene Arm (Zucken, Wende) kommt vor dem aufrechten Schild, sonst legt er ihn wieder quer
+	if schild_halt != null and schild_halt.get_index() > schild_faust.get_index():
+		schild_halt.get_parent().move_child(schild_halt, schild_faust.get_index())
+	var g: float = schild_faust.aufrecht_g
+	var weicht := String(anim.assigned_animation).begins_with("Ausweichen")
+	var an := weicht or _schild_wehrt() or g > 0.0 and String(anim.assigned_animation).begins_with("SS_GetHit")
+	var ein := float(r["ausweichen_ein_s"] if weicht else r["ein_s"])
+	var aus := float(r["ausweichen_aus_s"] if schild_faust.weich_g > 0.0 else r["aus_s"])
+	schild_faust.aufrecht_g = move_toward(g, 1.0 if an else 0.0, dt / (ein if an else aus))
+	schild_faust.weich_g = move_toward(schild_faust.weich_g, 1.0 if weicht else 0.0, dt / (ein if an else aus))
+
+
+func _schild_wehrt() -> bool:
+	var nm := String(anim.assigned_animation)
+	return nm.begins_with("SS_Block") or nm.begins_with("SS_Parry")
+
+
+## Drehungen des Schildarms im Kampfstehen: Oberarm im Raum des Skeletts, Schlüsselbein, Unterarm und Hand zum Knochen davor
+func _aufrecht_lage() -> Dictionary:
+	var out := {}
+	var alt := _pose_rein("SS_IdleCombat", 0.0)
+	if alt.is_empty():
+		return out
+	var sk: Skeleton3D = alt[0]
+	for nm: String in SCHILD_ARM:
+		var b := sk.find_bone(nm)
+		if nm == "clavicle_l" and b >= 0:
+			schild_faust.aufrecht["rumpf"] = sk.get_bone_parent(b)
+			schild_faust.aufrecht["rumpf_q"] = sk.get_bone_global_pose(sk.get_bone_parent(b)).basis.get_rotation_quaternion()
+		if b >= 0:
+			out[b] = sk.get_bone_global_pose(b).basis.get_rotation_quaternion() if nm == "upperarm_l" else sk.get_bone_pose_rotation(b)
+	_pose_zurueck(alt)
+	return out
+
+
 ## (10) Schild zur Waffe, Stufe 2 (Chef 21.12., 15:10): wer mit dem Schild abwehrt, führt ihn der Waffe von [von] entgegen, die in
 ## [lands_ms] ankommt. Nur der linke Oberarm dreht, um die Schulter, höchstens max_grad; Zahlen in regeln/waffen_stopp.json
 ## „schild_fuehren“. Nur Bild
@@ -7559,6 +7635,11 @@ func _pose_zurueck(alt: Array) -> void:
 func _schild_voraus(s: float) -> Array:
 	var rad := float(schild_faust.fuehr_rad)
 	schild_faust.fuehr_rad = 0.0
+	var g := float(schild_faust.aufrecht_g)
+	var wg := float(schild_faust.weich_g)
+	if anim != null and schild_faust.aufrecht.has("rumpf") and _schild_wehrt():     # K1-041: bis zum Kontakt steht er, nur der hohe Schild
+		schild_faust.aufrecht_g = 1.0
+		schild_faust.weich_g = 0.0
 	var alt := []
 	if anim != null and anim.is_playing() and s > 0.0:
 		var nm := String(anim.assigned_animation)
@@ -7569,6 +7650,8 @@ func _schild_voraus(s: float) -> Array:
 	var out := schild_kapseln()
 	_pose_zurueck(alt)
 	schild_faust.fuehr_rad = rad
+	schild_faust.aufrecht_g = g
+	schild_faust.weich_g = wg
 	return out
 
 
@@ -8706,13 +8789,13 @@ func _blut_bild(dt: float) -> void:
 		for i in w.size():
 			weg = maxf(weg, maxf(((w[i][0] as Vector3) - (w_alt[i][0] as Vector3) - gang).length(), ((w[i][1] as Vector3) - (w_alt[i][1] as Vector3) - gang).length()))
 		if leib.is_empty():
-			leib = _ziel_koerper(_stopp["ziel"], true)
+			leib = _ziel_koerper(_stopp["ziel"])
 		# gemessen wird die Stellung im Bild, nicht der Weg dazwischen: eine Klinge dreht sich im Schwung bis 2 m je Bild, die gerade
 		# Verbindung zweier Stellungen ginge durch Körper, die sie nie berührt (gemessen 24.12.: Goblin mit Helm, Hieb)
 		# das Tempo dieses oder des Bilds davor: viele Schwünge bewegen die Klinge nur jedes zweite Bild
 		var tempo_w: float = maxf(weg, float(_stopp["blut_weg"].get(gruppe, 0.0))) / dt
 		_stopp["blut_weg"][gruppe] = weg
-		var vor_schlag := gruppe == "haupt" and float(_stopp["uhr"]) < float(r["ab_s"]) and not (_waffen_stopp_regel().get("schwung_klang_s", {}) as Dictionary).has(schlag_name)
+		var vor_schlag := _zweihand_schwert() and gruppe == "haupt" and float(_stopp["uhr"]) < float(r["ab_s"]) and not (_waffen_stopp_regel().get("schwung_klang_s", {}) as Dictionary).has(schlag_name)
 		var m: Array = _stopp_stelle(w, leib)
 		if float(m[0]) > float(b["beruehrt_m"]):
 			_stopp["blut_frei"][gruppe] = true
@@ -8726,7 +8809,7 @@ func _blut_bild(dt: float) -> void:
 		_stopp["blut_naeher"] = false
 		return
 	if leib.is_empty():
-		leib = _ziel_koerper(_stopp["ziel"], true)
+		leib = _ziel_koerper(_stopp["ziel"])
 	var e: Array = _stopp_stelle(jetzt["haupt"], leib)
 	_stopp["blut_naeher"] = float(e[0]) < float(_stopp["blut_fern"])     # die Klinge kommt noch näher: der Aufschlag steht noch aus (Krogg: bis 0,24 s nach dem Soll-Aufschlag)
 	_stopp["blut_fern"] = e[0]
@@ -8865,7 +8948,7 @@ func waffe_stoppt(anlass: String, ziel: Variant, lands_ms: int) -> void:
 
 ## woran die Waffe hält, als [Kapseln, Zahl der Schildkapseln vorn]: der Körper, davor beim Schild der Schild, bei der Parade die Waffe.
 ## Beim Schild ohne die Arme: der Schildarm liegt an ihm, die Waffe hielte sonst am Arm statt am Schild
-func _ziel_koerper(z: Variant, fuer_blut := false) -> Array:
+func _ziel_koerper(z: Variant) -> Array:
 	var ks: Array = z.koerper()
 	if _stoss_tiefe > 0.0 or not _zweihand_schwert() or z.fighter == null or z.fighter.monster == null:
 		return ks
@@ -8902,7 +8985,7 @@ func _ziel_koerper(z: Variant, fuer_blut := false) -> Array:
 				if nl.contains("head_top") or nl.contains("jaw"):
 					continue
 				if nl.contains("kopf"):
-					out.append([c[0], c[1], (0.073 if fuer_blut else 0.022) * s, c[3]])
+					out.append([c[0], c[1], 0.022 * s, c[3]])
 					continue
 				if nl.contains("neck") or nl.contains("hals"):
 					out.append([c[0], c[1], 0.11 * s, c[3]])
@@ -8989,9 +9072,6 @@ func _ziel_halt() -> void:
 		if String(_stopp["ziel_halt"]).begins_with("Drehen") and z.tween != null and z.tween.is_running():
 			_stopp["ziel_tween"] = z.tween
 			z.tween.pause()
-	if _stopp["anlass"] == "treffer":
-		z.zittern_max = minf(z.zittern_max, 0.01)
-		_stopp["halt_zitter"] = true
 
 
 ## ein mit angehaltenes Ziel läuft weiter, wo es angehalten hat, nur wenn es noch steht und noch dieselbe Bewegung hat
@@ -9012,10 +9092,9 @@ func _ziel_weiter() -> void:
 ## die Waffe ist vom Ziel weg: es bewegt sich weiter und zittert wieder frei (nur, wenn sie selbst in ihm steckte)
 func _ziel_los() -> void:
 	_ziel_weiter()
-	if (_stopp.get("steckt", false) or _stopp.get("halt_zitter", false)) and is_instance_valid(_stopp.get("ziel")):
+	if _stopp.get("steckt", false) and is_instance_valid(_stopp.get("ziel")):
 		_stopp["ziel"].zittern_max = INF
 	_stopp.erase("steckt")
-	_stopp.erase("halt_zitter")
 
 
 ## Ende des Stopps
@@ -9224,6 +9303,8 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 	var lang: float = dt * float(tempo.get(schlag_name, 1.0))
 	var n := int(r["schritte"])
 	var vorher: Array = _waffe_kapseln(true)
+	var w_start := vorher
+	var vor_blut_pt := Vector3.INF
 	var frei_t := t0
 	var s_alt := _schichten_sichern(sk) if sk else []
 	_in_schichten += 1
@@ -9273,15 +9354,28 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 				if float(im_bild[0]) <= float((_waffen_stopp_regel().get("blut", {}) as Dictionary).get("beruehrt_m", 0.0)):
 					_stopp["blut_frei"]["haupt"] = false
 					_blut_feuern("haupt", im_bild[1])
-			_ziel_halt()     # Zucken/Treffer nicht während des Halts weglaufen lassen
 			if OS.get_environment("MESS") != "":
 				print("STOPP %s %s %s bei %.3f s, %.3f s zum Aufschlag, Abstand %.3f" % [fighter.id, schlag_name, _stopp["anlass"], anim.current_animation_position, _stopp["uhr"], float(_stopp["nah"])])
 			return
 		vorher = waffe
+		if i == n and _zweihand_schwert() and _beruehrung_gefragt() and bool(_stopp["blut_frei"].get("haupt", true)) and w_start.size() == waffe.size():
+			var b: Dictionary = _waffen_stopp_regel().get("blut", {})
+			var vor_s := float(_stopp["uhr"]) < float(r["ab_s"]) and not (_waffen_stopp_regel().get("schwung_klang_s", {}) as Dictionary).has(schlag_name)
+			if not vor_s and not b.is_empty():
+				var weg_n := 0.0
+				for k_w in waffe.size():
+					weg_n = maxf(weg_n, maxf(((waffe[k_w][0] as Vector3) - (w_start[k_w][0] as Vector3)).length(), ((waffe[k_w][1] as Vector3) - (w_start[k_w][1] as Vector3)).length()))
+				if maxf(weg_n, float(_stopp["blut_weg"].get("haupt", 0.0))) / dt >= float(b["tempo_m_s"]):
+					var m_n: Array = _stopp_stelle(waffe, _ziel_koerper(_stopp["ziel"]))
+					if float(m_n[0]) <= float(b["beruehrt_m"]):
+						vor_blut_pt = m_n[1]
 	anim.seek(t0, true, true)
 	if sk:
 		_schichten_zurueck(sk, s_alt)
 	_in_schichten -= 1
+	if vor_blut_pt != Vector3.INF:
+		_stopp["blut_frei"]["haupt"] = false
+		_blut_feuern("haupt_schwung", vor_blut_pt)
 
 
 ## wo [jetzt] im nächsten Bild steht, wenn es weitergeht wie seit [alt]

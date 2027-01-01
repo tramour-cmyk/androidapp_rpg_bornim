@@ -223,7 +223,8 @@ func stueck_reihe(g: Dictionary, kauf: bool, matt: bool) -> void:
 	if Menue.nur_stufe_fehlt(hw, g): bild.modulate.a = 0.5
 	elif not hw.kann_tragen(g): bild = LadenSchirm.mit_zeichen(bild, 42)
 	var unter: Array = [] + Menue.sperr_zeile(hw, g)
-	var werte := Beute.listen_zeile(g)
+	# K1-031: hat die Grundform eine feste Zusatzeigenschaft, steht die Wirkung in der Zeile wie in der Tasche
+	var werte := Menue.listen_zeile_b(g) if Beute.grundform(String(g["base"])).has("zusatz") else Beute.listen_zeile(g)
 	if werte != "": unter.append(Menue.punkt_zeile(Stil.txt(werte, 12, Stil.DIM), werte))   # Ring, Umhang ohne Kennwert: keine leere Zeile
 	unter.append(Menue.last_stueck(g))
 	reihe(bild, Beute.name(g), farbe_von(g), unter, preis_text(p), func(): stueck(g, kauf), matt, "" if kauf else "g:%d" % int(g["uid"]))

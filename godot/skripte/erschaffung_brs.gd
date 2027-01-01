@@ -74,6 +74,8 @@ const FERT_DE := {"Evokation": "Kampfmagie"}
 # 954 (Chef 11.11., 13:55 „1 ja“; Saetze Homer STORY-BRS-ERSCHAFFUNG.md, wortgetreu): Gedrueckthalten auf Grundwert, Volk, Herkunft
 # oder Fertigkeit zeigt Name und einen Satz im Fenster des Systemmenues (Menue.erklaer_kasten). Wirkt etwas in Kapitel 1 noch nicht
 # (Bauregel 954.1, Chef 15:15 „954a D nach Abschluss Umzug“), folgt [954.1.spaeter]; die Liste ohne Wirkung (ohne_wirkung) war die von Homer (11.11.)
+## K1-075 (Chef 01.01., 👍 454514470): beim Schmiedelehrling wirkt Schmieden schon, er flickt am Amboss vor Borins Schmiede
+const SCHMIEDEN_LEHRLING := {"de": "Waffen und Rüstung aus Metall flicken.", "en": "Mend metal weapons and armor."}
 const SPAETER := {"de": "In diesem Kapitel wirkt das noch nicht.", "en": "This has no effect yet in this chapter."}   # [954.1.spaeter]
 const ERKLAER := {
 	"wert": {   # [954.1.wert.…]
@@ -160,7 +162,9 @@ const ERKLAER := {
 static func ohne_wirkung() -> Array: return BrsHeld.e().get("ohne_wirkung", [])
 
 ## 954: der Satz zum Gedrueckthalten ([art] wert, volk, herkunft, fert), mit [954.1.spaeter], wo es noch nicht wirkt; "" ohne Satz
-static func erklaerung(art: String, k: String) -> String:
+## [herkunft] des Helden: beim Schmiedelehrling der eigene Satz zum Schmieden
+static func erklaerung(art: String, k: String, herkunft := "") -> String:
+	if art == "fert" and k == "Schmieden" and herkunft == String(Flicken.w()["herkunft"]): return tx(SCHMIEDEN_LEHRLING)
 	var d = (ERKLAER.get(art, {}) as Dictionary).get(k, null)
 	if d == null: return tx(SPAETER) if ohne_wirkung().has(k) else ""   # Bergbau: kein eigener Satz, nur die Markierung
 	return tx(d) + (" " + tx(SPAETER) if ohne_wirkung().has(k) else "")
@@ -303,7 +307,7 @@ func baue() -> void:
 			var l := txt(fert_name(String(hf[i])) + ("" if i == hf.size() - 1 else ", "), 15, Stil.TEXT, true)
 			l.autowrap_mode = TextServer.AUTOWRAP_OFF
 			l.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-			haltbar(l, fert_name(String(hf[i])), erklaerung("fert", String(hf[i])))
+			haltbar(l, fert_name(String(hf[i])), erklaerung("fert", String(hf[i]), b.herkunft))
 			fl.add_child(l)
 		hk.add_child(fl)
 	if HERKUNFT.has(b.herkunft): hk.add_child(txt(sw(tx(HERKUNFT[b.herkunft]["satz"])), 15, Stil.GOLD))
@@ -618,7 +622,7 @@ func fertigkeiten() -> void:
 					b.waehle(String(f)); baue()
 				var k := Stil.wahlfeld(fert_name(String(f)), b.wahl.has(f), tat, b.wahl.has(f) or b.kann_waehlen(String(f)))
 				k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				haltbar(k, fert_name(String(f)), erklaerung("fert", String(f)), gehalten)   # 954: auch eine nicht waehlbare erklaert sich
+				haltbar(k, fert_name(String(f)), erklaerung("fert", String(f), b.herkunft), gehalten)   # 954: auch eine nicht waehlbare erklaert sich
 				g.add_child(k)
 			passe_raster(g)   # „KRÄUTERSAMMELN“ bei großer Systemschrift: dann eine Spalte
 			for i in (g.columns - liste.size() % g.columns) % g.columns: g.add_child(luecke_breit())   # Pruefer 02.11., 14:5x: „Tiere beruhigen“ allein in seiner Gruppe war breiter

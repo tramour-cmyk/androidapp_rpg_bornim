@@ -1193,13 +1193,14 @@ static func bewaffne(m: Node3D, sk: Skeleton3D, aus: Dictionary) -> void:
 		var mi := sk.find_bone(String(um.get("knochen", "spine_02")))
 		if mi < 0: mi = bi
 		var anker := im_raum(m, sk) * sk.get_bone_global_rest(mi)
+		var k := rueckenschild_faktor(m, sk, schild)   # 431: am kleineren Volkskoerper kleiner (Sokrates 25.11., 08:08)
 		var lagen := haltung_lagen(m, sk, probe_schildpose)   # Berta-Probe (nur Messung, Vorgabe „Stehen“ wie bisher)
 		if not um.is_empty(): Umhang.fall_lagen(sk, lagen)   # das Tuch, wie es im Stehen fällt
 		if not lagen.is_empty():
 			# Mitte 29 cm unter spine_03 wie oben; die Neigung nach dem ganzen Schild: die Gerade, die hinter allem zwischen Unter- und
 			# Oberkante liegt und in der Mitte am naechsten am Ruecken ist (am Rechner Kaempfer unten 3,6 cm, oben 1,9 cm; Kleriker oben
 			# 2,6 cm, die Spitze des Drachenschilds 8 cm ueber den Oberschenkeln, das Gesaess steht 5 cm weiter ab)
-			var hh := schild_hoehe(schild) * rueckenschild_mass(m, sk)
+			var hh := schild_hoehe(schild) * k
 			# 499 (Chef 08.11., 12:41: „früher … eher am Nackenabschluss … jetzt … eher über den Arsch“): Oberkante wie alt (Dress.kt
 			# shieldOnBack) 0,045 x Koerperhoehe ueber der Schulterlinie (Schultergelenke 0,022 x Hoehe tiefer), in „Stehen“; vorher Mitte
 			# 29 cm unter spine_03 (Oberkante 1,32 m, etwa Brusthoehe)
@@ -1223,7 +1224,6 @@ static func bewaffne(m: Node3D, sk: Skeleton3D, aus: Dictionary) -> void:
 		# auf dem Umhang: das Tuch fällt unten weiter vom Rücken als oben, das Brett stand oben ab (drehteller_499: 6,5 cm); es neigt sich
 		# um seine Mitte zum Nacken (daten/umhang.json „schild“ „neigung“, Grad) und rückt danach heran wie immer
 		if not um.is_empty() and not lagen.is_empty(): t.basis = t.basis.rotated(t.basis.x.normalized(), deg_to_rad(float(um.get("neigung", 0.0))))
-		var k := rueckenschild_mass(m, sk)   # 431: am kleineren Volkskoerper kleiner (Sokrates 25.11., 08:08)
 		t.basis = t.basis * Basis.from_scale(Vector3.ONE * k)
 		# Chef 11.12., 08:22 (Build 318, Ausrüstung: „schwebt das Schild doch wieder deutlich in der Luft und nicht direkt am Rücken“):
 		# die Gerade oben liegt hinter der Wirbelsäule (|x| < 0,12), dazu 3 cm und die Wölbung des Rands; der Schild stand darum 3 bis
@@ -2238,6 +2238,19 @@ static func rueckenschild_mass(m: Node3D, sk: Skeleton3D) -> float:
 	if not tr.has("volk") or ul < 0 or ur < 0: return 1.0
 	var a := sk.get_bone_global_rest(ul).origin.distance_to(sk.get_bone_global_rest(ur).origin)
 	return clampf(a / float(SCHULTER_MENSCH.get(String(tr.get("geschlecht", "M")), 0.384)), 0.4, 1.0)
+
+## K1-041: dazu auf dem Rücken höchstens so viele Rumpflängen (Schulter bis Hüfte, Ruhe) hoch wie werte.json
+## (rueckenschild.rumpf_hoechstens); am Rumpf gemessen haben die Völker für denselben Schild dasselbe Maß, an der Körperhöhe nicht. Der
+## Turmschild reichte beim Zwerg (Schultern wie der Mensch, Faktor 1) bis an die Stiefel; an ihnen kippte er oben 28 cm vom Rücken weg
+static func rueckenschild_faktor(m: Node3D, sk: Skeleton3D, was: String) -> float:
+	var k := rueckenschild_mass(m, sk)
+	var grenze := float(BrsHeld.lade().get("rueckenschild", {}).get("rumpf_hoechstens", INF))
+	var ul := sk.find_bone("upperarm_l"); var bl := sk.find_bone("thigh_l")
+	if ul < 0 or bl < 0: return k
+	var ks := im_raum(m, sk)
+	var rumpf := (ks * sk.get_bone_global_rest(ul)).origin.y - (ks * sk.get_bone_global_rest(bl)).origin.y
+	var hs := schild_hoehe(was)
+	return k if (hs.y - hs.x) * k <= grenze * rumpf else grenze * rumpf / (hs.y - hs.x)
 
 ## Chef 11.12., 08:22: Spalt eines Rückenschilds (Lage t, Ecken im Modell, Vorderseite +Z nach hinten) zu Körper und Kleidung, entlang
 ## der Schildachse. Feld in der Schildebene zu 2 cm: je Zelle die körpernächste Schildecke gegen die schildnächste Körperecke.

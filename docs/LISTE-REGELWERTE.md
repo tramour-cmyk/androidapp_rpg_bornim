@@ -2,13 +2,13 @@
 
 Nachschlagen (969, Chef 11.11., 15:49): jede Zahl des Bornimer Rollenspielsystems, mit der das Spiel heute rechnet, je Block die Regel als Satz (`DESIGN-BRS.md`), Formel und Erläuterung, die heutige Zahl und wo sie im Spiel gelesen wird. Aus `tools/sim444/werte.json` mit `python3 tools/regelwerte.py`.
 
-**Stand:** 39 Blöcke; die Seite gehört zu `werte.json` und zum Spielcode desselben Commits (der Bau prüft den Gleichstand mit `--pruefen`).
+**Stand:** 40 Blöcke; die Seite gehört zu `werte.json` und zum Spielcode desselben Commits (der Bau prüft den Gleichstand mit `--pruefen`).
 
 - **Ändern:** nur in `werte.json` auf einem Arbeitszweig (das Spiel liest die Datei, also testet der Chef); im selben Commit das Werkzeug laufen lassen und die Seite mit committen. Wer Einfluss nehmen will, nennt Block und Wert (z. B. `ueben.bedarf_teiler`).
 - **Herkunft** je Block: N = Nachschlagewerk DESIGN-BRS.md, B = LISTE-BESTIARIUM.md 'Werte 2.0', A = Annahme (im Nachschlagewerk ohne Zahl, hier gesetzt, damit gerechnet werden kann).
 - **wirkt in:** Dateien, die den Block lesen und den Schlüssel nennen (Spielcode ohne Tests, dazu die Simulation `tools/sim444`); Pfade unter `godot/`, „Sim.“ = die Simulation `tools/sim444` liest den Wert auch; „–“ heißt: im Code nicht unter diesem Namen gefunden (oft nur Simulation, über eine Hilfsfunktion gelesen oder noch nicht gebaut).
 
-**Blöcke:** [lauf](#lauf), [kerbe](#kerbe), [held](#held), [kampf](#kampf), [proben](#proben), [gegenwirkung](#gegenwirkung), [erfahrung](#erfahrung), [ueben](#ueben), [lehrmeister](#lehrmeister), [waffen](#waffen), [schulen](#schulen), [zauber](#zauber), [handlungen](#handlungen), [ruestungen](#ruestungen), [herkuenfte](#herkuenfte), [arena](#arena), [merkmale](#merkmale), [wirtschaft](#wirtschaft), [fortschritt](#fortschritt), [erschaffung](#erschaffung), [absichten](#absichten), [rast_1046](#rast_1046), [kampftraenke](#kampftraenke), [welt](#welt), [zustaende](#zustaende), [gegenstaende](#gegenstaende), [tragkraft](#tragkraft), [anzeige](#anzeige), [schwierigkeit](#schwierigkeit), [rueckenschild](#rueckenschild), [gang_volk](#gang_volk), [zweihand_haltung](#zweihand_haltung), [sammeln_haltung](#sammeln_haltung), [absicht_zusatz](#absicht_zusatz), [fx](#fx), [pfeile](#pfeile), [monster](#monster), [kennungen](#kennungen), [monsterregeln](#monsterregeln)
+**Blöcke:** [lauf](#lauf), [kerbe](#kerbe), [held](#held), [kampf](#kampf), [proben](#proben), [gegenwirkung](#gegenwirkung), [erfahrung](#erfahrung), [ueben](#ueben), [lehrmeister](#lehrmeister), [waffen](#waffen), [schulen](#schulen), [zauber](#zauber), [handlungen](#handlungen), [ruestungen](#ruestungen), [herkuenfte](#herkuenfte), [arena](#arena), [merkmale](#merkmale), [wirtschaft](#wirtschaft), [fortschritt](#fortschritt), [erschaffung](#erschaffung), [absichten](#absichten), [rast_1046](#rast_1046), [kampftraenke](#kampftraenke), [welt](#welt), [zustaende](#zustaende), [gegenstaende](#gegenstaende), [tragkraft](#tragkraft), [anzeige](#anzeige), [schwierigkeit](#schwierigkeit), [rueckenschild](#rueckenschild), [schild_block](#schild_block), [gang_volk](#gang_volk), [zweihand_haltung](#zweihand_haltung), [sammeln_haltung](#sammeln_haltung), [absicht_zusatz](#absicht_zusatz), [fx](#fx), [pfeile](#pfeile), [monster](#monster), [kennungen](#kennungen), [monsterregeln](#monsterregeln)
 
 ## lauf
 
@@ -3629,12 +3629,28 @@ Gelesen in: `regeln/tragkraft.gd`
 
 ## rueckenschild
 
-- **Herkunft der Zahlen:** Chef 11.12., 08:22 (Build 318, Ausrüstung: Schild schwebt in der Luft, nicht direkt am Rücken): der Rückenschild rückt an Körper und Kleidung heran, bis er an der nächsten Stelle so weit (Meter, Ruhehaltung Stehen; heldfigur.gd anlegen_ruecken, Xanthippe) frei steht; negativ: er drückt so tief in Umhang und Stoff (bei 0,005 blieb er am Umhang über den Schulterblättern hängen; bei -0,02 im Bild nichts durchgestochen)
+- **Herkunft der Zahlen:** Chef 11.12., 08:22 (Build 318, Ausrüstung: Schild schwebt in der Luft, nicht direkt am Rücken): der Rückenschild rückt an Körper und Kleidung heran, bis er an der nächsten Stelle so weit (Meter, Ruhehaltung Stehen; heldfigur.gd anlegen_ruecken, Xanthippe) frei steht; negativ: er drückt so tief in Umhang und Stoff (bei 0,005 blieb er am Umhang über den Schulterblättern hängen; bei -0,02 im Bild nichts durchgestochen). rumpf_hoechstens (K1-041, Turmschild): auf dem Rücken ist ein Schild höchstens so viele Rumpflängen (Schulter bis Hüfte) hoch, höhere werden dort kleiner; Rund- und Drachenschild liegen an allen Körpern darunter (höchstens 1,56, Drachenschild an der Orkblütigen)
 - **Gelesen von:** `skripte/heldfigur.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `luft` | -0,02 | – | `skripte/heldfigur.gd` |
+| `rumpf_hoechstens` | 1,57 | – | `skripte/heldfigur.gd` |
+
+## schild_block
+
+- **Herkunft der Zahlen:** K1-041 (Bello 31.12.: der Turmschild lag in der Parade quer wie ein Brett): ein Schild, der mindestens hoch_ab mal so hoch wie breit ist, bleibt bei Block und Parade aufrecht mit der Fläche nach vorn (figur.gd _aufrecht_bild); Rundschild 0,94, Drachenschild 1,13, Turmschild 2,18. dreh_grad: so weit geht er höchstens mit der Drehung des Rumpfs mit; ein_s, aus_s: Sekunden in diese Haltung und zurück. Beim Ausweichen geht er mit dem Rumpf ganz mit und steht ausweichen_offen_grad weiter zur Schildseite (ohne geht das Schwert hindurch, gemessen), ausweichen_ein_s, ausweichen_aus_s: Sekunden dorthin und zurück
+- **Gelesen von:** `kampf/figur.gd`
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `hoch_ab` | 1,5 | – | `kampf/figur.gd` |
+| `dreh_grad` | 30 | – | `kampf/figur.gd`, `skripte/leute.gd` |
+| `ein_s` | 0,12 | – | `kampf/figur.gd` |
+| `aus_s` | 0,2 | – | `kampf/figur.gd` |
+| `ausweichen_offen_grad` | 45 | – | `kampf/figur.gd` |
+| `ausweichen_ein_s` | 0,05 | – | `kampf/figur.gd` |
+| `ausweichen_aus_s` | 0,5 | – | `kampf/figur.gd` |
 
 ## gang_volk
 
