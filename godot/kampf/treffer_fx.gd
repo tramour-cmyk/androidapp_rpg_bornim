@@ -5,7 +5,8 @@ extends RefCounted
 # nicht verstreut im Code. Szene 2: Klingenspur beim Hieb (R3 steel_slash), Blut am Getroffenen (R4 blood_hit), kritischer Treffer
 # (R7 critical_hit), Parade mit dem Schild (R7 parry_block), Luftzug beim Ausweichen (R3 dash_wind), Staub beim Aufprall des
 # Sprungs (R7 dust_impact). Farben gedämpft (kein Leuchtbunt, Gold nur wo Licht ist), ohne die Punktlichter der Pakete (am Handy
-# je Licht teuer), alles nur ab Grafikstufe Mittel (698, Grafik.kits). Die Pakete liegen nur im Bau (godot.yml, Lizenz: nie ins
+# je Licht teuer), alles nur ab Grafikstufe Mittel (698, Grafik.kits), außer den Geschossen der Zauber: die fliegen auf jeder Stufe
+# (K1-137). Die Pakete liegen nur im Bau (godot.yml, Lizenz: nie ins
 # Repo); fehlt eines, zeigt der Kampf wie bisher nichts dafür.
 
 const SPUR_SKRIPT := "res://addons/reeboo_trails/trail_3d.gd"
@@ -67,6 +68,12 @@ static func pfad(name: String) -> String:
 ## Effekte im Spiel: Schalter an und Grafikstufe ab Mittel (698: Niedrig ohne Kits)
 static func aktiv() -> bool:
 	return an and OS.get_environment("FX_AUS") == "" and Grafik.kits()
+
+
+## fliegende Zauber (Art „geschoss“) auf jeder Grafikstufe, auch Niedrig (K1-137, Chef 01.01.: „es kann ja nicht sein, dass wir auf
+## niedrig gar nichts mehr sehen, wenn ein Magier einen Angriff macht“); gespart wird dort nur am Beiwerk
+static func geschoss_aktiv() -> bool:
+	return an and OS.get_environment("FX_AUS") == ""
 
 
 ## Abwechslung (Ignaz 15.12., fx.alternativen): mit der Wahrscheinlichkeit „anteil“ ein Ersatz aus „mit“ statt [name]; sonst [name]
@@ -166,7 +173,7 @@ static func zeige(name: String, eltern: Node3D, at: Vector3, hoehe := 1.8, blick
 ## Ignaz 15.12. (Vorauswahl 51 Feuerball, 41 Feuerbolzen): ein Geschoss aus dem Combat Mega (R1, ein Knoten mit Mündung, Körper und
 ## Einschlag), gedämpft nach der Tabelle (Farben, Stärke, Größe, ohne Punktlichter); der Aufrufer ruft launch(von, nach). null ohne Paket
 static func projektil(name: String) -> Node3D:
-	if name == "" or not aktiv():
+	if name == "" or not geschoss_aktiv():
 		return null
 	var sz: PackedScene = szene(name)
 	if sz == null:
@@ -273,9 +280,12 @@ static func daempfe(name: String, fx: Node, e: Dictionary) -> void:
 			fx.color_main = Color(float(fa[1][0]), float(fa[1][1]), float(fa[1][2]))
 			fx.color_edge = Color(float(fa[2][0]), float(fa[2][1]), float(fa[2][2]))
 		fx.intensity = float(k.get("staerke", 1.0))
+	# K1-137: die Punktlichter eines Pakets leuchten nur, wo der Eintrag sie will und die Grafikstufe die gekauften Effekte zeigt;
+	# auf Niedrig fliegt das Geschoss ohne sie
+	var lichter: bool = bool(e.get("lichter", true)) and Grafik.kits()
 	var weg: Array = e.get("weg", [])
 	for n in fx.find_children("*", "", true, false):
-		if (n is Light3D and not bool(e.get("lichter", true))) or String(n.name) in weg:
+		if (n is Light3D and not lichter) or String(n.name) in weg:
 			n.get_parent().remove_child(n)
 			n.free()
 	# 438a Teil 2 (Sokrates 13.12., 08:30: das Blut des Bisses „wie eine flache, glatte rote Fläche … nicht wie Spritzer“): je Teil des

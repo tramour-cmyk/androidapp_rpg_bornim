@@ -4073,14 +4073,10 @@ Gelesen in: `kampf/treffer_fx.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `art` | geschoss | Ignaz 15.12. (Vorauswahl 41): Funkenpfeil fliegt als Feuerbolzen | – |
+| `art` | geschoss | Ignaz 15.12. (Vorauswahl 41): Funkenpfeil fliegt als Feuerbolzen; K1-137 (Chef 01.01., 20:34): in der Größe und Stärke des Pakets, mit dessen Licht | – |
 | `pfad` | res://addons/reeboo_combat/effects/projectiles/projectile_fire_bolt.tscn | – | `kampf/treffer_fx.gd` |
-| `lichter` | nein | – | `kampf/treffer_fx.gd` |
-| `groesse` | 0,6 | – | `kampf/treffer_fx.gd` |
-
-| Eintrag | staerke |
-|---|---|
-| kampf | 0,8 |
+| `lichter` | ja | – | `kampf/treffer_fx.gd` |
+| `groesse` | 1 | – | `kampf/treffer_fx.gd` |
 
 #### fx.effekte.parade_funken
 

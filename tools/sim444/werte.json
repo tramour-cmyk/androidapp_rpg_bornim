@@ -121914,12 +121914,9 @@
    "feuerbolzen": {
     "art": "geschoss",
     "pfad": "res://addons/reeboo_combat/effects/projectiles/projectile_fire_bolt.tscn",
-    "lichter": false,
-    "groesse": 0.6,
-    "kampf": {
-     "staerke": 0.8
-    },
-    "_": "Ignaz 15.12. (Vorauswahl 41): Funkenpfeil fliegt als Feuerbolzen"
+    "lichter": true,
+    "groesse": 1.0,
+    "_": "Ignaz 15.12. (Vorauswahl 41): Funkenpfeil fliegt als Feuerbolzen; K1-137 (Chef 01.01., 20:34): in der Größe und Stärke des Pakets, mit dessen Licht"
    },
    "parade_funken": {
     "art": "teilchen",

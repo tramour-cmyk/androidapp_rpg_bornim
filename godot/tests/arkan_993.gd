@@ -1,7 +1,7 @@
 # 993 (Chef 11.11., 20:47, Test 277, Probekampf Zauberlehrling: Arkanpfeil „sieht überhaupt nicht gut aus“): der Arkanpfeil fliegt
 # als ein Pfeil aus R2 Stylized Projectiles (kampf_ui.gd ARKAN_R2). Messung ohne Bild: Zauberlehrling (Magier hinter dem Wachsoldaten)
 # wirkt auf den ersten Wolf, einmal treffend, einmal daneben.
-#   mit Paket: ein Geschoss im Kampfort, keine gemalten Splitter; Start an der Stabspitze; es kommt zur Ankunftszeit (Zauber.arrives)
+#   mit Paket: ein Geschoss im Kampfort, keine gemalten Splitter; Start, wo die Figur wirkt (Figur.zauber_start, K1-137); es kommt zur Ankunftszeit (Zauber.arrives)
 #     bis auf 0,5 m an die Brust des Ziels; daneben endet die Bahn am Boden mindestens 0,3 m neben dem Ziel; der Kampfort spielt
 #     weiter (kein Fehler im Paket).
 #   ohne Paket (Rechner, Tests ohne Kaufrepo): wie bisher gemalt (ein Eintrag in ui.spells); mit ARKAN_R2=1 (godot.yml, Paket gefunden)
@@ -77,20 +77,20 @@ func _lauf() -> void:
 		var am_rumpf := INF
 		# 1018 (Lauf 373, am Rechner mit Kaufheld und Paket nachgestellt: Treffer 0,14 m): das Geschoss startet zwischen zwei Bildern
 		# an der Stabspitze, der Stab schwingt im Zauber weiter; gemessen wird der Abstand zum Weg der Spitze vom Bild davor bis danach
-		var vor_hand = by.cast_point()
+		var vor_hand = by.zauber_start("MISSILES")
 		while kf.clock_ms < bis:
 			await process_frame
 			if flug == null and ui.arkan_fluege.size() > n0:
 				flug = ui.arkan_fluege[n0]
 				am_rumpf = _am_rumpf(on, flug[2])     # im Bild des Abwurfs: danach atmet und dreht der Wolf weiter
-				var hand = by.cast_point()
+				var hand = by.zauber_start("MISSILES")
 				if hand != null:
 					var a: Vector3 = vor_hand if vor_hand != null else hand
 					var ab: Vector3 = (hand as Vector3) - a
 					var u: float = clampf((flug[1] - a).dot(ab) / ab.length_squared(), 0.0, 1.0) if ab.length_squared() > 1e-8 else 0.0
 					start_fehler = (a + ab * u).distance_to(flug[1])
 			elif flug == null:
-				vor_hand = by.cast_point()
+				vor_hand = by.zauber_start("MISSILES")
 			if flug != null and is_instance_valid(flug[0]) and flug[0] is Node3D:
 				naechst = minf(naechst, (flug[0] as Node3D).global_position.distance_to(flug[2]))
 		if flug == null:
@@ -108,7 +108,7 @@ func _lauf() -> void:
 		var ok_ziel: bool = (ziel.y < 0.15 and neben >= 0.3) if daneben else (am_rumpf <= RUMPF_M if am_rumpf != INF else ziel.distance_to(brust) < 0.6)
 		if not daneben:
 			print("  %s: Abstand zum Rumpf %s, zur geschätzten Brust %.2f m" % [art, "%.3f m" % am_rumpf if am_rumpf != INF else "ohne Gerüst", ziel.distance_to(brust)])
-		print("  %s: Start an der Stabspitze %s (%.2f m), Bahn bis %.2f m ans Ziel, Ziel %s (Höhe %.2f m, %.2f m neben dem Gegner), Schritt %.0f ms" % [
+		print("  %s: Start am Wirkort %s (%.2f m), Bahn bis %.2f m ans Ziel, Ziel %s (Höhe %.2f m, %.2f m neben dem Gegner), Schritt %.0f ms" % [
 			art, ok_start, start_fehler if start_fehler != INF else -1.0, naechst if naechst != INF else -1.0, ok_ziel, ziel.y, neben, step])
 		if not (ok_start and ok_weg and ok_ziel):
 			befunde += 1

@@ -3168,6 +3168,8 @@ func _play_say(e: Dictionary) -> void:
 		lands = int(step + los + arrives_ms)
 		if fx == "ARROW":     # Chef 10.12., 21:57: der Klang des Schusses kam vor dem Pfeil; er klingt, wenn der Pfeil die Sehne verlässt
 			pfeil_los = int(step + los)
+		elif not figures[actor].zauber_bewegung(fx).is_empty() and Figur.zauber_cast_daten(fx).is_empty():
+			pfeil_los = int(step + los)     # K1-137: ebenso der Klang des Zaubers, wenn er die Hand verlässt (zauber_cast.json „standard“)
 		busy_ms = maxi(busy_ms, figures[actor].busy_ms)     # 348.7b: Seitenschritt hin und zurück
 	# 438 (Prüfer Film 08:18: Würfelzeile, Schaden und Leiste 0:07,9, der Wolf trifft den Helden erst 0:09,7): Meldung, Würfel,
 	# Lebensleisten und Bedienfeld erst beim Aufschlag (DESIGN-ABNAHME: „Bewegung zuerst, dann eine einzige Textzeile mit Ausgang

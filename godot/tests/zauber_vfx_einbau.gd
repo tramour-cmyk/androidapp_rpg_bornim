@@ -17,9 +17,21 @@ const VfxZauberSkript = preload("res://kampf/vfx_zauber.gd")
 
 const FPS := 30.0
 const ANSATZ_MAX_M := 0.03
+const KLANG_BILDER := 2        # K1-137: so viele Bilder darf der Klang höchstens neben dem Abflug beginnen
+const START_MAX_M := 0.05      # K1-137: Startort zur Spitze oder Hand (wie arkan_993)
+const HAND_VOR_MIN := 0.25     # K1-137: so viele Körperhöhen ist die wirkende Hand beim Loslassen vor der Mitte; beim Ausholen höchstens 0,1
 const HOLD_DRIFT_MAX_M := 0.02
 
 var fehler := 0
+
+
+## hört statt des Autoloads Klang mit, rechnet aber wie das Spiel (wie tests/netz_klang.gd)
+class Zeuge extends "res://klang/klang.gd":
+	var gehoert: Array = []     # [Klang, Bild]
+	func effekt(id: String, _pegel := 0.8, _tempo := 1.0, _nr := -1) -> void:
+		gehoert.append([id, Engine.get_process_frames()])
+
+var zeuge: Zeuge
 
 
 func _initialize() -> void:
@@ -396,6 +408,95 @@ func _lauf() -> void:
 				stufe, f_t, kind, float(mt["real_start_ms"]), soll_start_real, float(mt["real_vfx_dur_ms"]), soll_vfx_real, float(mt["ansatz_m"]), float(mt["hold_drift"])
 			])
 
-	print("ZAUBERVFX %d Fehler" % fehler)
 	p.queue_free()
+	var autoload: Node = root.get_node_or_null("Klang")
+	if autoload != null:
+		root.remove_child(autoload)
+		autoload.queue_free()
+	zeuge = Zeuge.new()
+	zeuge.name = "Klang"
+	root.add_child(zeuge)
+	for volk: String in ["Mensch", "Zwerg", "Hügelvolk"]:
+		for waffe: String in ["quarterstaff", "staff", "wand", "dagger"]:
+			await _pruefe_startort(volk, waffe)
+
+	print("ZAUBERVFX %d Fehler" % fehler)
 	_sicher_quit(1 if fehler else 0)
+
+
+## K1-137 (Chef 01.01., 20:35: „wo entstehen die Zauber? … Also nicht im Nirgendwo“): jeder fliegende Zauber ohne eigenen Eintrag über
+## den echten Weg (Meldung der Regeln -> kampfort.gd -> kampf_ui.gd). Im Augenblick des Loslassens beginnt er an der Stabspitze oder
+## der wirkenden Hand (zauber_cast.json „startort“), Hand und Spitze zeigen nach vorn zum Ziel
+func _pruefe_startort(volk: String, waffe: String) -> void:
+	var st: Dictionary = Figur.zauber_cast_regel().get("standard", {})
+	var h: BrsHeld = Testmodus.probeheld("Zauberlehrling", 3, volk)
+	h.anlegen({"uid": 900, "base": waffe, "rarity": "COMMON", "ilvl": 1, "rolls": []})
+	var a: Node = preload("res://kampf/aufruf.gd").new()
+	root.add_child(a)
+	a.starte("SPINNE", h, null, "wald", "tag", 2, -1, -1, 7, Callable(), {"blende": false})
+	var kf: Variant = a.kampf
+	kf.messpause = true
+	for i: int in 40:
+		await process_frame
+	var f: Variant = kf.figures["hero"]
+	var on: Variant = kf.figures[kf.mars.fighters().filter(func(x: Variant) -> bool: return x.side == "FOES")[0].id]
+	var an_spitze: bool = String(st.get("startort", "spitze")) == "spitze" and waffe != "dagger"
+	# jeder Zauber einmal am Menschen mit jeder Waffe; bei den anderen Völkern genügt einer, Bewegung und Startort sind dieselben
+	for art: String in (["FIRE_BOLT", "MISSILES", "FIREBALL", "SACRED_FLAME"] if volk == "Mensch" else ["FIRE_BOLT"]):
+		for i: int in 150:     # der vorige Zauber ist zu Ende, er steht wieder
+			await process_frame
+			if String(f.anim.current_animation) in ["Kampfstehen", "SS_IdleCombat", "P1_IdleCombat", "Stehen"]:
+				break
+		_gut(f.zauber_los_ms < 0, "Startort %s %s %s: kein Warten mehr vom vorigen Zauber (%d ms)" % [volk, waffe, art, f.zauber_los_ms])
+		var da := {}
+		for n: Node in kf.get_children():
+			da[n.get_instance_id()] = true
+		var fluege: int = kf.ui.arkan_fluege.size()
+		kf.ui.spells.clear()
+		kf.mars.casting = art
+		kf.beats.clear()
+		kf.mars._say(art, "hero", on.fighter.id, 0, null)
+		kf.mars.casting = null
+		zeuge.gehoert.clear()
+		kf._play_say(kf.beats.pop_back().say)
+		var von := Vector3.INF
+		var vor: Array = []     # Hand und Spitze im Bild davor und danach: losgelassen wird dazwischen
+		var jetzt: Array = [f.hand_welt(String(st.get("knochen", "hand_r"))), f.cast_point()]
+		var ms := 0
+		for i: int in 120:
+			vor = jetzt
+			await process_frame
+			ms = roundi(i * 1000.0 / FPS)
+			jetzt = [f.hand_welt(String(st.get("knochen", "hand_r"))), f.cast_point()]
+			if kf.ui.arkan_fluege.size() > fluege:
+				von = kf.ui.arkan_fluege[fluege][1]
+			for n: Node in kf.get_children():
+				if not da.has(n.get_instance_id()) and n.has_node("Muzzle"):
+					von = (n.get_node("Muzzle") as Node3D).global_position
+			for s: Dictionary in kf.ui.spells:
+				if s.has("from"):
+					von = s["from"]
+			if von != Vector3.INF:
+				break
+		if von == Vector3.INF:
+			_gut(false, "Startort %s %s %s: nichts losgeflogen" % [volk, waffe, art])
+			continue
+		var ab_bild: int = Engine.get_process_frames()
+		var ziel: Vector3 = ((on.position - f.position) * Vector3(1, 0, 1)).normalized()
+		var gross: float = f.hand_welt("Head").y - f.position.y     # am Knochen: Figur.head() ist für alle Völker gleich hoch
+		var hand_vor: float = (jetzt[0] - f.position).dot(ziel) / gross
+		var spitze_vor: float = (jetzt[1] - jetzt[0]).dot(ziel)
+		var k: int = 1 if an_spitze else 0
+		var weit: float = Geometry3D.get_closest_point_to_segment(von, vor[k], jetzt[k]).distance_to(von)
+		# der Gleißstrahl fällt von oben auf das Ziel: bei ihm zählt nur die Haltung
+		_gut((art == "SACRED_FLAME" or weit <= START_MAX_M) and hand_vor >= HAND_VOR_MIN and (waffe == "dagger" or spitze_vor > 0.0),
+			"Startort %s %s %s: nach %d ms, %.3f m neben %s, Hand %.2f Körperhöhen vor, Spitze %.2f m vor der Hand" % [
+			volk, waffe, art, ms, weit, "Stabspitze" if an_spitze else "Hand", hand_vor, spitze_vor])
+		for i: int in KLANG_BILDER + 1:
+			await process_frame
+		var klang: String = zeuge._fx_klang(art)
+		var wann: Array = zeuge.gehoert.filter(func(x: Array) -> bool: return x[0] == klang).map(func(x: Array) -> int: return int(x[1]) - ab_bild)
+		_gut(wann.size() == 1 and absi(wann[0]) <= KLANG_BILDER, "Klang %s %s %s: %s einmal beim Abflug, Bilder daneben %s" % [volk, waffe, art, klang, wann])
+	a.queue_free()
+	for i: int in 5:
+		await process_frame
