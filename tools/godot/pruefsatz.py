@@ -218,6 +218,7 @@ def _satz(satz, los: str, cwd: str, rot: str):
             rc2, s2, out2, befund = lauf(name, befehl, cwd)
             if rc2 == 0:
                 zeilen.append("WACKELIG %s (nebeneinander Exit %s nach %.0f s, allein grün nach %.0f s)" % (name, rc, s, s2))   # K1-058: zeigt, ob die Zeitgrenze riss
+                zeilen += ["   rot war: " + z[:300] for z in out.splitlines() if z.strip()][-8:]     # sonst fehlt die Ursache im Protokoll
             rc, s, out = rc2, s2, out2
         if rc != 0:
             with open(rot, "a") as f:

@@ -14,7 +14,11 @@ func verlauf(s: Streuner, sek: float, weg := Vector2i(-1, -1)) -> Array:
 		if s.stutzt: r[0] = true
 		if s.jagt: r[2] = true; break
 		if rot(s):
-			if not r[1] and weg.x >= 0: spiel.held.setze(weg, "DOWN")
+			if not r[1] and weg.x >= 0:
+				spiel.held.setze(weg, "DOWN")
+				# er bleibt stehen wie in stelle(): beim Bemerken bricht er das Verweilen ab, streifte dann zufällig weiter und sah den
+				# Helden in 34 von 600 Fällen zu Recht ein zweites Mal
+				s.verweilen_bis = 1 << 40
 			r[1] = true
 	return r
 
