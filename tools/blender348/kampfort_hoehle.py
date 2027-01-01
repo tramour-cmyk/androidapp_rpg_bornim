@@ -55,6 +55,12 @@ if SPOT == 'gang':
     import kampfort_hoehle_gang
     kampfort_hoehle_gang.baue(OUT)
     raise SystemExit(0)
+if SPOT == 'teich':
+    import sys as _sys
+    _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import kampfort_hoehle_teich
+    kampfort_hoehle_teich.baue(OUT)
+    raise SystemExit(0)
 if NUR_FEUER: SPOT = 'lager'
 rnd = random.Random({'eingang': 1, 'gang': 2, 'halle': 3, 'teich': 4, 'lager': 5}[SPOT] * 507)
 

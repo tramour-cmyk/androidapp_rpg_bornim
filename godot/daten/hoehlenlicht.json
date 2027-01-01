@@ -383,143 +383,27 @@
    ]
   },
   "teich": {
-   "umgebung": [0.56, 0.58, 0.6],
-   "umgebung_staerke": 0.95,
-   "boden_ton": [0.737, 0.687, 0.737],
-   "wand_ton": [0.288, 0.288, 0.335],
+   "umgebung": [0.54, 0.57, 0.6],
+   "umgebung_staerke": 0.74,
+   "boden_ton": [0.5, 0.47, 0.44],
+   "wand_ton": [0.138, 0.142, 0.151],
    "ohne_gruen": false,
    "weg": [],
    "stuecke": [
-    {
-     "art": "pilz",
-     "aus": "teich",
-     "mitte": [4.782, 0.243, -7.409],
-     "r": 0.5,
-     "pos": [0.55, 0.001, -3.55],
-     "dreh": [0.0, 0.0, 0.0],
-     "gross": 1.5
-    },
-    {
-     "art": "pilz",
-     "aus": "teich",
-     "mitte": [6.295, 0.243, -6.598],
-     "r": 0.5,
-     "pos": [2.1, 0.0, -3.1],
-     "dreh": [0.0, 60.0, 0.0],
-     "gross": 1.3
-    },
-    {
-     "art": "stein",
-     "aus": "teich",
-     "mitte": [2.5, 0.4, 5.6],
-     "r": 1.3,
-     "pos": [-2.3, 0.001, 2.8],
-     "dreh": [0.0, 20.0, 0.0],
-     "gross": 0.6
-    },
-    {
-     "art": "pilz",
-     "aus": "teich",
-     "mitte": [6.295, 0.243, -6.598],
-     "r": 0.5,
-     "pos": [-2.6, 0.001, 2.37],
-     "dreh": [0.0, 60.0, 0.0],
-     "gross": 0.7,
-     "glut": 0.3
-    },
-    {
-     "art": "pilz",
-     "aus": "teich",
-     "mitte": [6.295, 0.243, -6.598],
-     "r": 0.5,
-     "pos": [-2.85, 0.0, 2.77],
-     "dreh": [0.0, 200.0, 0.0],
-     "gross": 0.55,
-     "glut": 0.3
-    }
+    {"art": "standfackel", "pos": [-2.6, 0, 2.45], "lang": 0.95, "achse": [1, 0, 0.5], "neigung": 20}
    ],
-   "flammen": [],
+   "flammen": [
+    {"pos": [-2.761, 1.215, 2.771], "gross": 1.9, "funken": false}
+   ],
    "lichter": [
-    {
-     "pos": [4.24, 0.843, -6.569],
-     "farbe": [0.6, 0.86, 0.9],
-     "staerke": 0.45,
-     "trifft": "beide",
-     "schatten": false,
-     "reichweite": 6.0,
-     "abfall": 1.0,
-     "flackert": false
-    },
-    {
-     "pos": [5.605, 0.843, -5.874],
-     "farbe": [0.6, 0.86, 0.9],
-     "staerke": 0.45,
-     "trifft": "beide",
-     "schatten": false,
-     "reichweite": 6.0,
-     "abfall": 1.0,
-     "flackert": false
-    },
-    {
-     "pos": [8.197, 1.142, -1.863],
-     "farbe": [0.6, 0.86, 0.9],
-     "staerke": 0.45,
-     "trifft": "beide",
-     "schatten": false,
-     "reichweite": 6.0,
-     "abfall": 1.0,
-     "flackert": false
-    },
-    {
-     "pos": [8.487, 1.273, -0.772],
-     "farbe": [0.6, 0.86, 0.9],
-     "staerke": 0.45,
-     "trifft": "beide",
-     "schatten": false,
-     "reichweite": 6.0,
-     "abfall": 1.0,
-     "flackert": false
-    },
-    {
-     "pos": [0.55, 2.201, -3.55],
-     "farbe": [0.72, 0.9, 0.96],
-     "staerke": 2.4,
-     "trifft": "figuren",
-     "schatten": false,
-     "reichweite": 12.0,
-     "abfall": 0.35,
-     "flackert": false
-    },
-    {
-     "pos": [0.95, 2.201, -3.05],
-     "farbe": [0.72, 0.9, 0.96],
-     "staerke": 4.2,
-     "trifft": "hoehle",
-     "schatten": true,
-     "reichweite": 11.0,
-     "abfall": 0.65,
-     "flackert": false
-    },
-    {
-     "pos": [-3.6, 2.001, 2.07],
-     "farbe": [0.8, 0.93, 0.96],
-     "staerke": 1.3,
-     "trifft": "figuren",
-     "schatten": false,
-     "reichweite": 5.2,
-     "abfall": 0.5,
-     "flackert": false
-    },
-    {
-     "pos": [-2.6, 2.001, 2.37],
-     "farbe": [0.8, 0.93, 0.96],
-     "staerke": 0.7,
-     "trifft": "hoehle",
-     "schatten": false,
-     "reichweite": 3.6,
-     "abfall": 0.5,
-     "flackert": false
-    }
+    {"pos": [4.4, 1.8, -7.7], "farbe": [0.62, 0.9, 0.92], "staerke": 4.4, "trifft": "hoehle", "schatten": false, "reichweite": 7.5, "abfall": 0.8, "flackert": false},
+    {"pos": [7.3, 1.4, -5.4], "farbe": [0.74, 0.72, 0.96], "staerke": 2.4, "trifft": "beide", "schatten": false, "reichweite": 7.0, "abfall": 0.9, "flackert": false},
+    {"pos": [1.9, 2.2, -3.0], "farbe": [0.74, 0.9, 0.95], "staerke": 8.0, "trifft": "figuren", "schatten": false, "reichweite": 13.0, "abfall": 0.35, "flackert": false},
+    {"pos": [2.0, 2.3, -3.0], "farbe": [0.62, 0.9, 0.92], "staerke": 2.4, "trifft": "hoehle", "schatten": true, "reichweite": 11.0, "abfall": 0.8, "flackert": false},
+    {"pos": [2.0, 2.3, -3.0], "farbe": [0.62, 0.9, 0.92], "staerke": 2.4, "trifft": "hoehle", "schatten": false, "reichweite": 11.0, "abfall": 0.7, "flackert": false},
+    {"pos": [7.3, 1.4, 1.5], "farbe": [0.62, 0.9, 0.92], "staerke": 2.4, "trifft": "beide", "schatten": false, "reichweite": 6.5, "abfall": 0.8, "flackert": false},
+    {"pos": [-3.7, 1.2, 2.5], "farbe": [1.0, 0.85, 0.66], "staerke": 1.3, "trifft": "figuren", "schatten": false, "reichweite": 5.4, "abfall": 0.5, "flackert": true},
+    {"pos": [-2.5, 1.7, 2.5], "farbe": [1.0, 0.8, 0.54], "staerke": 2.0, "trifft": "hoehle", "schatten": false, "reichweite": 6.5, "abfall": 0.7, "flackert": true}
    ],
    "pilz_glut": 0.6
   },
