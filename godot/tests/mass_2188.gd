@@ -6,6 +6,7 @@
 #         und weiteste, Reichweite = Spitze minus vorn (neu); Körper ohne Ausrüstung: wie weit er über vorn hinaus vorschießt;
 #         Winkel (Grad, 0 vorn, + links) der Spitze über alle Bilder, in denen sie vor der Form liegt
 # Aufruf: godot --headless --path godot --fixed-fps 30 -s res://tests/mass_2188.gd   (mit Kaufmodellen)
+# WAFFE=<Kennung>: nur der Held mit dieser Waffe (tools/sim444/waffe_messen.py). Ende mit Fehlercode, wenn etwas nicht gemessen ist
 extends SceneTree
 
 const Probe = preload("res://kampf/probe.gd")
@@ -20,6 +21,9 @@ const ANGRIFFE := ["Biss", "Sprungbiss", "Bisskette", "Hauer", "Hieb", "Stich", 
 	"Prankenhieb", "SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3", "Dolch_oben", "Stab_vor", "Stab_sprung", "P1_AttackA", "P1_AttackB", "P1_AttackB_tief", "P1_Stich_kurz", "P1_AttackC"]
 const MAX_PUNKTE := 3000     # Netzpunkte je Fläche (Rechenzeit); Waffen und Schilde haben weniger, ganz gezählt
 var gesehen := {}
+var formen := {}     # Schlüssel -> die in diesem Lauf gemessene Form (FORMJ)
+var nicht_gemessen := 0
+var nur_waffe := OS.get_environment("WAFFE")
 var diag := OS.get_environment("DIAG") != ""
 
 
@@ -28,6 +32,10 @@ func _initialize() -> void:
 
 
 func _lauf() -> void:
+	if nur_waffe != "":
+		await _kampf("WOLVES", held_mit(PAARE, nur_waffe), "CLERIC", 7, nur_waffe)
+		_ende()
+		return
 	var i := 0
 	var liste: Array = KAEMPFE if OS.get_environment("GEGNER") == "" else OS.get_environment("GEGNER").split(",")
 	for k in liste:
@@ -40,8 +48,25 @@ func _lauf() -> void:
 				if gesehen.keys().filter(func(x): return String(x).begins_with(pre)).size() >= int(KITS[k]):
 					break
 				await _kampf(k, PAARE[0][0], PAARE[0][1], sd)
-	print("MASS2188 %d Figuren" % gesehen.size())
-	quit(0)
+	_ende()
+
+
+func _ende() -> void:
+	print("MASS2188 %d Figuren, %d nicht gemessen" % [gesehen.size(), nicht_gemessen])
+	quit(1 if nicht_gemessen > 0 else 0)
+
+
+func _fehlt(was: String) -> void:
+	nicht_gemessen += 1
+	print("FEHLT ", was)
+
+
+## die Klasse, mit der die Waffe [waffe] gemessen wird: wie in [paare], sonst der Kämpfer
+static func held_mit(paare: Array, waffe: String) -> String:
+	for pa: Array in paare:
+		if pa.size() > 2 and pa[2] == waffe:
+			return pa[0]
+	return "FIGHTER"
 
 
 func _kampf(k: String, held: String, soeldner: String, seed := 7, waffe := "") -> void:
@@ -62,14 +87,22 @@ func _kampf(k: String, held: String, soeldner: String, seed := 7, waffe := "") -
 		await process_frame
 	var kf = p.fight
 	if kf == null:
-		print("FEHLT Kampf %s" % k)
+		_fehlt("Kampf %s" % k)
 	else:
 		for o in kf.figures.values():
 			var art := _art(o)
-			if gesehen.has(art):
+			if gesehen.has(art) or (nur_waffe != "" and o.fighter.id != "hero"):
 				continue
 			gesehen[art] = true
 			_figur(art, o)
+		if waffe != "":     # ohne Waffe in der Hand misst der Lauf nur den Körper und die Faust
+			var kh := "held:%s:%s" % [held, waffe]
+			if not formen.has(kh):
+				_fehlt("%s: keine Form, gesehen %s" % [kh, gesehen.keys()])
+			elif (formen[kh]["kampf"]["waffe"] as Array).is_empty():
+				_fehlt("%s: keine Waffe in der Hand" % kh)
+			elif (formen[kh]["angriffe"] as Dictionary).is_empty():
+				_fehlt("%s: kein Hieb" % kh)
 		kf.queue_free()
 	p.queue_free()
 	for j in 3:
@@ -215,7 +248,7 @@ func _figur(art: String, o) -> void:
 	var lo: Vector2 = kb[0]
 	var hi: Vector2 = kb[1]
 	if lo.x == INF:
-		print("FORM %s: kein Netz" % art)
+		_fehlt("FORM %s: kein Netz" % art)
 		return
 	var sx := hi.x - lo.x
 	var sz := hi.y - lo.y
@@ -232,8 +265,8 @@ func _figur(art: String, o) -> void:
 		(mit[1] as Vector2).y, (mit[0] as Vector2).x, (mit[1] as Vector2).x, heute, absf(o.scale.x)])
 	print("FORMX %s schwanz %s" % [art, schw])
 	_ruhe(art, o, nz["koerper"], vorn)
+	_formj(art, o, halt)     # zuerst die Form: die Reichweite gilt beim Aufschlag, den dieser Lauf gemessen hat
 	_angriffe(art, o, vorn)
-	_formj(art, o, halt)
 
 
 ## 2188.4 Sichtung (Chef 07.12., 17:04, Punkt 7, wolf_mess_438 „Wolf in Wolf“): die Form über alle Ruhehaltungen, der größte Umriss gilt;
@@ -299,7 +332,11 @@ func _angriffe(art: String, o, vorn: float) -> void:
 			# Zweihandwaffen (Bello 31.12.): im Spiel gilt für sie der Aufschlag der Ebene (figur.gd _ebene_angriff, form_je_art „t“), nicht
 			# die Kontaktzeit des Stabs (stab.json: sein tiefster Punkt, 0,07 bis 0,10 s später)
 			if o._zweihand_schwert() and hn in o._zwei_hiebe():
-				t_hit = float((Arena.form_figur(o.fighter)["angriffe"] as Dictionary)[hn]["t"])
+				var an: Dictionary = (formen.get(art, Arena.form_figur(o.fighter)) as Dictionary).get("angriffe", {})
+				if not an.has(hn):
+					_fehlt("%s %s: kein Aufschlag gemessen" % [art, hn])
+					continue
+				t_hit = float(an[hn]["t"])
 		elif o.bite.has(hn) or (hn == "Hauer" and o.bite.has("Biss")):
 			t_hit = float(o.bite[hn if o.bite.has(hn) else "Biss"][1])
 		elif o.hieb.size() >= 3 and hn == "Hieb":
@@ -773,4 +810,5 @@ func _formj(art: String, o, halt: String) -> void:
 			print("MAUL %s %s %.2f s: Daten %.2f m, Netz Mitte vorn %.2f (hoch %.2f), halbe Breite %.2f" % [key, hn, bt, float(o.bite[hn][0]) * s, d, h, halb])
 			form["angriffe"][hn] = {"t": snappedf(bt, 0.01), "biss": true, "ohne_weg": true, "spitze": [[d, -halb, h, d, halb, h, 0.0]], "leib": []}
 	_halte(o, halt)
+	formen[key] = form
 	print("FORMJ %s %s" % [key, JSON.stringify(form)])

@@ -5,10 +5,12 @@
 # Zeile ARME <Modell[:Kit]> <JSON>: Arme und Hände des Gegners im Stehen (form_je_art „koerper“ kennt sie nicht), je Seite Oberarm,
 # Unterarm und Hand samt Fingern als Kapsel, die alle gemessenen Augenblicke umschließt
 # Eintragen: tools/sim444/schwung_eintragen.py. Aufruf: godot --headless --path godot --fixed-fps 30 -s res://tests/schwung_mess.gd (mit Kaufmodellen)
+# WAFFE=<Kennung>: nur der Held mit dieser Waffe (tools/sim444/waffe_messen.py). Ende mit Fehlercode, wenn etwas nicht gemessen ist
 extends SceneTree
 
 const Probe = preload("res://kampf/probe.gd")
 const Arena = preload("res://regeln/arena.gd")
+const Mass = preload("res://tests/mass_2188.gd")
 const KAEMPFE := ["GOBLINS", "KOBOLDS", "SKELETONS", "WIEDERGAENGER3", "SHAMANS", "KROGG", "GRAK"]
 const PAARE := [["FIGHTER", "CLERIC"], ["ROGUE", "WIZARD"], ["WIZARD", "ROGUE"], ["FIGHTER", "CLERIC", "greatsword"], ["FIGHTER", "CLERIC", "greataxe"], ["FIGHTER", "CLERIC", "maul"]]
 const HIEBE := ["Hieb", "Hieb2", "Hieb3", "Stich"]
@@ -21,6 +23,8 @@ const ARME := ["upperarm", "lowerarm", "hand"]
 const ARME_BILDER := 8       # Augenblicke im Stehen
 const KOERPER_M := 0.0       # wie hieb_844: und geht nicht durch den eigenen Körper
 var gesehen := {}
+var nicht_gemessen := 0
+var nur_waffe := OS.get_environment("WAFFE")
 
 
 func _initialize() -> void:
@@ -29,32 +33,43 @@ func _initialize() -> void:
 
 func _lauf() -> void:
 	var liste: Array = KAEMPFE if OS.get_environment("GEGNER") == "" else OS.get_environment("GEGNER").split(",")
-	for i in PAARE.size():
-		for k: String in (liste if i == 0 else [liste[0]]):
+	var paare: Array = PAARE if nur_waffe == "" else [[Mass.held_mit(PAARE, nur_waffe), "CLERIC", nur_waffe]]
+	for i in paare.size():
+		for k: String in (liste if i == 0 and nur_waffe == "" else [liste[0]]):
 			var p: Variant = Probe.new()
-			p.hero_cls = PAARE[i][0]
-			p.merc_cls = PAARE[i][1]
+			p.hero_cls = paare[i][0]
+			p.merc_cls = paare[i][1]
 			p.foe = k
 			root.add_child(p)
 			await process_frame
-			if PAARE[i].size() > 2:
-				var h := BrsHeld.fuer_spiel("Probe", "Mensch", String(load("res://regeln/brs_kampf.gd").KLASSE_HERKUNFT[PAARE[i][0]]))
-				var b2: Dictionary = preload("res://kampf/aufruf.gd").blatt(h, {"uid": -9, "base": PAARE[i][2], "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null})
-				var bl: Dictionary = p.tables.probe[PAARE[i][0]].hero.hero.duplicate()
+			if paare[i].size() > 2:
+				var h := BrsHeld.fuer_spiel("Probe", "Mensch", String(load("res://regeln/brs_kampf.gd").KLASSE_HERKUNFT[paare[i][0]]))
+				var b2: Dictionary = preload("res://kampf/aufruf.gd").blatt(h, {"uid": -9, "base": paare[i][2], "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null})
+				var bl: Dictionary = p.tables.probe[paare[i][0]].hero.hero.duplicate()
 				bl["main"] = b2["second"]
-				p.tables.probe[PAARE[i][0]].hero.hero = bl
+				p.tables.probe[paare[i][0]].hero.hero = bl
 			p._start(7)
 			for j in 21:
 				await process_frame
-			if p.fight != null:
+			if p.fight == null:
+				_fehlt("Kampf %s" % k)
+			else:
 				for o: Variant in p.fight.figures.values():
-					_figur(o)
+					if nur_waffe == "" or o.fighter.id == "hero":
+						_figur(o)
 				p.fight.queue_free()
+			if paare[i].size() > 2 and not gesehen.has("held:%s:%s" % [paare[i][0], paare[i][2]]):
+				_fehlt("held:%s:%s: nicht im Kampf, gesehen %s" % [paare[i][0], paare[i][2], gesehen.keys()])
 			p.queue_free()
 			for j in 3:
 				await process_frame
-	print("SCHWUNGMESS %d Figuren" % gesehen.size())
-	quit(0)
+	print("SCHWUNGMESS %d Figuren, %d nicht gemessen" % [gesehen.size(), nicht_gemessen])
+	quit(1 if nicht_gemessen > 0 else 0)
+
+
+func _fehlt(was: String) -> void:
+	nicht_gemessen += 1
+	print("FEHLT ", was)
 
 
 func _lok(ks: Array, inv: Transform3D) -> Array:
@@ -79,8 +94,12 @@ func _figur(o: Variant) -> void:
 	var sk := o._find(o.model, "Skeleton3D") as Skeleton3D
 	var form: Dictionary = Arena.form_von(Arena.modell(o.fighter))
 	var namen: Array = HIEBE if gegner else (form.get("angriffe", {}) as Dictionary).keys()
+	if not gegner and namen.is_empty():
+		_fehlt("%s: kein Hieb in form_je_art" % key)
 	var aus := {}
 	for hn: String in namen:
+		if not gegner and not o.anim.has_animation(hn):
+			_fehlt("%s %s: Bewegung fehlt" % [key, hn])
 		if not o.anim.has_animation(hn) or (gegner and hn != "Hieb" and not _sauber(o, key, hn)):
 			continue
 		var bilder := []     # [t, Waffe in Welt, Leib in Welt]
@@ -91,7 +110,10 @@ func _figur(o: Variant) -> void:
 			sk.force_update_all_bone_transforms()
 			bilder.append([i * BILD_S, waffen(o), _leib(o)])
 		if (bilder[0][1] as Array).is_empty():
-			print("OHNE WAFFE %s %s" % [key, hn])
+			if gegner or o._bogen_haltung():     # Skelett und Wiedergänger haben keine benannte Waffe, der Bogen schlägt nicht
+				print("OHNE WAFFE %s %s" % [key, hn])
+			else:
+				_fehlt("%s %s: ohne Waffe" % [key, hn])
 			continue
 		var grad := 0.0
 		var auf := 0.0
@@ -184,8 +206,12 @@ func _sauber(o: Variant, key: String, hn: String) -> bool:
 	return gut
 
 
-## alles, womit er schlägt: die Waffe (figur.gd _waffe_kapseln) und die zweite in der linken Hand (Netz „Nebenhand“, Goblin mit Helm)
+## alles, womit er schlägt: die Waffe (figur.gd _waffe_kapseln) und die zweite in der linken Hand (Netz „Nebenhand“, Goblin mit Helm).
+## Zweihandwaffen ohne Spitze (waffen_stopp.json ohne_stich) wie die Form (figur.gd _hieb_bahn): zuerst die Linie vom Griff im Stiel, aus
+## der ebene.gd die Griffbahn liest, dann Blatt oder Kopf am Netz
 static func waffen(o: Variant) -> Array:
+	if o.fighter.monster == null and o._zweihand_schwert() and o._waffe_id() in (o._waffen_stopp_regel().get("ohne_stich", []) as Array):
+		return _griff_linie(o) + o._waffe_kapseln(true)
 	var out: Array = o._waffe_kapseln()
 	if o.fighter.monster != null and not out.is_empty():
 		for at: Variant in o.model.find_children("*", "BoneAttachment3D", true, false):
@@ -193,6 +219,21 @@ static func waffen(o: Variant) -> Array:
 				if mm.visible:
 					out.append(o._strecke(at.get_parent(), [at.bone_idx, at.global_transform.affine_inverse() * mm.global_transform, mm.get_aabb()], Transform3D.IDENTITY))
 	return out
+
+
+static func _griff_linie(o: Variant) -> Array:
+	var sk := o._find(o.model, "Skeleton3D") as Skeleton3D
+	return o._mit_schichten(func() -> Array:
+		var out := []
+		for at: Variant in o.find_children("*", "BoneAttachment3D", true, false):
+			var hm: Dictionary = o.klinge_halt(at)
+			if hm.is_empty():
+				continue
+			hm = hm.duplicate()
+			hm["spitze"] = (hm["griff"] as Vector3) + ((hm["spitze"] as Vector3) - (hm["griff"] as Vector3)).project(hm["achse"])
+			out.append(o._strecke(sk, [at.bone_idx, at.global_transform.affine_inverse() * (at.get_child(0) as Node3D).global_transform, hm], Transform3D.IDENTITY))
+		return out
+	, "schwung_griff")
 
 
 ## der eigene Körper mit Schild wie figur.gd _hieb_bahn: ohne die Arme
