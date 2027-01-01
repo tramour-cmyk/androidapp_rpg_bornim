@@ -1306,7 +1306,7 @@ static func _fokus_anlegen(m: Node3D, sk: Skeleton3D, fokus: String) -> void:
 	ba.set_meta("was", fokus)
 	sk.add_child(ba)
 	ba.add_child(d)
-	var ff = preload("res://kampf/feste_faust.gd").new()
+	var ff := preload("res://kampf/feste_faust.gd").new()
 	ff.name = "FokusFesteFaust"
 	ff.waffe = d
 	ff.knochen = bi

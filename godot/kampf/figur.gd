@@ -972,7 +972,7 @@ func _fokus_fest(sk: Skeleton3D, fokus_id: String) -> void:
 		return
 	for at in sk.find_children("*", "BoneAttachment3D", true, false):
 		if at.has_meta("was") and String(at.get_meta("was")) == fokus_id and at.get_child_count() > 0:
-			var ff = preload("res://kampf/feste_faust.gd").new()
+			var ff := preload("res://kampf/feste_faust.gd").new()
 			ff.name = "FokusFesteFaust"
 			ff.waffe = at.get_child(0) as Node3D
 			ff.knochen = sk.find_bone((at as BoneAttachment3D).bone_name)
