@@ -254,11 +254,23 @@ func _nachbar_und_kosten(art: String) -> void:
 		var neu: Array = await _kosten_einmal(art)
 		if k.is_empty() or float(neu[1]) < float(k[1]):
 			k = neu
-		if bool(k[0]) and float(k[1]) < 0.012:
+		if bool(k[0]) and float(k[1]) < KOSTEN_S:
 			break
-	_pruef("Kosten: %d zugleich" % int(k[5]), bool(k[0]) and float(k[1]) < 0.012,     # am Rechner 3 bis 7 ms; die Grenze fängt nur Ausreißer
+	_pruef("Kosten: %d zugleich" % int(k[5]), bool(k[0]) and float(k[1]) < KOSTEN_S,     # am Rechner 0,3 bis 0,6 ms, auch mit vier Läufen zugleich
 		"Physik je Bild %.2f ms (höchstens %.2f ms; ohne Tote %.2f ms), Skelett nachführen zusammen %.2f ms je Bild, am Rechner" % [float(k[1]) * 1000.0, float(k[2]) * 1000.0, float(k[3]) * 1000.0, float(k[4]) / 1000.0])
 
+
+## K1-058: höchstens so lange (s) rechnet die Physik im Mittel je Bild. Bis 01.01.2027 stand hier 12 ms gegen
+## Performance.TIME_PHYSICS_PROCESS; der nennt aber eine Sekunde lang das langsamste Bild, ein einziger Ruck auf dem Bauserver machte
+## den Test rot (gemessen: echt 0,3 bis 0,6 ms je Bild, derselbe Lauf im Monitor 1 bis 49 ms)
+const KOSTEN_S := 0.0025
+
+## ein Bild: so lange (s) rechnet die Physik, vom Beginn ihres Schritts bis zum Bild danach
+func _physik_s() -> float:
+	await physics_frame
+	var t0 := Time.get_ticks_usec()
+	await process_frame
+	return (Time.get_ticks_usec() - t0) / 1000000.0
 
 ## ein Kostenlauf: drei sterben im selben Bild; [liegen alle, Physik je Bild (s), höchstens (s), ohne Tote je Bild (s), Skript (µs), Anzahl]
 func _kosten_einmal(art: String) -> Array:
@@ -275,8 +287,7 @@ func _kosten_einmal(art: String) -> Array:
 	var feinde: Array = kf.figures.values().filter(func(f): return f.fighter.monster != null)
 	var ohne := 0.0
 	for i in 60:
-		await physics_frame
-		ohne += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)
+		ohne += await _physik_s()
 	for f in feinde:
 		f.tod_treffer = {"art": "nah", "anteil": 0.6, "kritisch": false, "von": f.global_position + (f.global_transform.basis.z * Vector3(1, 0, 1)).normalized() * 1.2}
 		f.die()
@@ -285,11 +296,9 @@ func _kosten_einmal(art: String) -> Array:
 	var bilder := 0
 	var liegen := false
 	while not liegen and bilder < 60 * 9:
-		await physics_frame
-		await process_frame
+		var t: float = await _physik_s()
 		liegen = feinde.all(func(f): return f.ragdoll == null or f.ragdoll.phase == "liegt")
 		if feinde.any(func(f): return f.ragdoll != null and f.ragdoll.phase == "physik"):
-			var t: float = Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)
 			mit += t
 			mit_max = maxf(mit_max, t)
 			bilder += 1
