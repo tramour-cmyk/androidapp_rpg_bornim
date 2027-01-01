@@ -2638,7 +2638,7 @@ func cast(kind: String, by: String, on: String, crit: bool, missed: bool, after_
 		step_ms = _step_aside(kind, k.figures[by], k.figures[on], after_ms, Zauber.arrives(kind))
 	var zd: Dictionary = Figur.zauber_cast_daten(kind)
 	var hat_3d_zauber: bool = not zd.is_empty() and OS.get_environment("FX_AUS") == "" and by != on and k.figures.has(by) and k.figures.has(on) and k.figures[by].kann_zauber_cast(kind)
-	if hat_3d_zauber and step_ms > 0.0:
+	if step_ms > 0.0:
 		k.figures[by].zauber_verzoegern(kind, step_ms / 1000.0)
 	after_ms += step_ms
 	if hat_3d_zauber:
@@ -2714,7 +2714,7 @@ func _geschoss_flug(name: String, kind: String, by, on, missed: bool, after_ms: 
 			return
 		var dir: Vector3 = (on.position - by.position) * Vector3(1, 0, 1)
 		dir = dir.normalized() if dir.length() > 0.01 else Vector3.ZERO
-		var hand = by.cast_point()
+		var hand = by.zauber_start(kind)
 		var von: Vector3 = hand if hand != null else by.position + Vector3.UP * (by.head().y - by.position.y) * START_UP + dir * (_girth(by) + 0.1)
 		var ziel: Vector3 = _miss_point(by, on, true) if missed else _aim_point(on, dir, von)
 		if is_instance_valid(aw):
@@ -2814,7 +2814,7 @@ func _arkan_los(by, on, missed: bool, aw: Node3D = null) -> void:
 		return
 	var dir: Vector3 = (on.position - by.position) * Vector3(1, 0, 1)
 	dir = dir.normalized() if dir.length() > 0.01 else Vector3.ZERO
-	var hand = by.cast_point()
+	var hand = by.zauber_start("MISSILES")
 	var von: Vector3 = hand if hand != null else by.position + Vector3.UP * (by.head().y - by.position.y) * START_UP + dir * (_girth(by) + 0.1)
 	var ziel: Vector3 = _miss_point(by, on, true) if missed else _aim_point(on, dir, von)
 	if is_instance_valid(aw):
@@ -3395,10 +3395,9 @@ func _step_aside(kind: String, by, on, after_ms: float, arrives_ms: float) -> fl
 	var hold := maxf(arrives_ms, 250.0) / 1000.0 + 0.15
 	if kind == "BURNING_HANDS":     # Prüfer r1: der Kegel hing am Seitenplatz, als er schon zurücktrat; er bleibt, solange er brennt
 		hold = Zauber.duration(kind) * BH_FLAME / 1000.0
-	if by.kann_zauber_cast(kind):
-		var zd: Dictionary = Figur.zauber_cast_daten(kind)
-		if not zd.is_empty():
-			hold = maxf(hold, maxf(float(zd["t_hold_s"]) - float(zd["t_start_s"]), 0.0) + float(zd["dauer_s"]))
+	var zd: Dictionary = by.zauber_bewegung(kind)
+	if not zd.is_empty():
+		hold = maxf(hold, maxf(float(zd["t_hold_s"]) - float(zd["t_start_s"]), 0.0) + float(zd["dauer_s"]))
 	var step_s := maxf(STEP_S, off.length() / STEP_V)
 	if after_ms > 0.0:
 		get_tree().create_timer(after_ms / 1000.0).timeout.connect(func(): by.side_step(off, hold, step_s))
@@ -3572,7 +3571,7 @@ func _draw_spells() -> void:
 		dir = dir.normalized() if dir.length() > 0.01 else Vector3.ZERO
 		var h_by: float = by.head().y - by.position.y
 		if not sp.has("from"):
-			var hand = by.cast_point() if flying else null
+			var hand = by.zauber_start(sp.kind) if flying else null
 			sp["from"] = hand if hand != null else by.position + Vector3.UP * h_by * (START_UP if flying else 0.55) + dir * (_girth(by) + 0.1 if flying else 0.0)
 		var a3: Vector3 = sp["from"]
 		var b3: Vector3 = _aim_point(on, dir, a3 if flying else Vector3.INF)

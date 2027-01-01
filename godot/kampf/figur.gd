@@ -4924,8 +4924,8 @@ func strike(other, e: Dictionary) -> int:
 			elif ranged and not spell and schuss != null:
 				los = int(schuss.LOS * 1000.0)
 				busy_ms = v_ms + int(schuss.DAUER * 1000.0)
-			elif spell and kann_zauber_cast(String(e.spell)):
-				var zd: Dictionary = zauber_cast_daten(String(e.spell))
+			elif spell and not zauber_bewegung(String(e.spell)).is_empty():
+				var zd: Dictionary = zauber_bewegung(String(e.spell))
 				var t_s: float = float(zd["t_start_s"])
 				var t_h: float = float(zd["t_hold_s"])
 				var t_e: float = float(zd["t_end_s"])
@@ -4960,7 +4960,7 @@ func strike(other, e: Dictionary) -> int:
 		busy_ms = int(schuss.DAUER * 1000.0)
 		return int(schuss.LOS * 1000.0)
 	if spell or ranged:
-		if spell and kann_zauber_cast(String(e.spell)):
+		if spell and not zauber_bewegung(String(e.spell)).is_empty():
 			return _zauber_cast(other, String(e.spell))
 		_schnaufen(0.6)
 		_face_klein(other.position - position)
@@ -6318,9 +6318,13 @@ static func zauber_cast_regel() -> Dictionary:
 			_zauber_fehler("parse", "zauber_cast.json ungueltig")
 			return {}
 		var d: Dictionary = j as Dictionary
-		for k: String in ["blende_s", "rueck_blende_s", "zauber"]:
+		for k: String in ["blende_s", "rueck_blende_s", "zauber", "standard"]:
 			if not d.has(k):
 				_zauber_fehler(k, "zauber_cast.json: Pflichtschluessel '%s' fehlt" % k)
+				return {}
+		for k: String in ["clip", "knochen", "startort", "t_start_s", "t_hold_s", "t_end_s", "dauer_s"]:
+			if not (d["standard"] as Dictionary).has(k):
+				_zauber_fehler("standard:%s" % k, "zauber_cast.json: Pflichtschluessel '%s' fehlt bei 'standard'" % k)
 				return {}
 		_zauber_cast_regel = d
 	return _zauber_cast_regel
@@ -6380,6 +6384,31 @@ func kann_zauber_cast(kind: String) -> bool:
 	return anim.has_animation(String(zd["clip"]))
 
 
+## K1-137: die Bewegung, mit der Held und Gefährten [kind] wirken: der eigene Eintrag, sonst „standard“ aus zauber_cast.json; leer bei
+## Gegnern, Flaschen, Pfeilen und ohne Kaufbewegungen. Vorher lief für alle ohne Eintrag „Ausholen“, die Bewegung zum Hieb, und der
+## Zauber flog im ersten Bild los, weil strike keine Zeit nannte (zauber_los_ms -1): der Stab lag da noch hinter dem Kopf
+func zauber_bewegung(kind: String) -> Dictionary:
+	if kann_zauber_cast(kind):
+		return zauber_cast_daten(kind)
+	if fighter.monster != null or not kauf or anim == null or not kind in Mars.ZAUBER_FX.values():
+		return {}
+	var st: Dictionary = zauber_cast_regel().get("standard", {})
+	return st if not st.is_empty() and anim.has_animation(String(st["clip"])) else {}
+
+
+## K1-137: wo [kind] beginnt (Welt): Stabspitze oder wirkende Hand, umschaltbar an einer Stelle (zauber_cast.json „startort“);
+## wer keinen Stab trägt, wirkt aus der Hand. Ohne Zauberbewegung wie bisher cast_point
+func zauber_start(kind: String) -> Variant:
+	var zb: Dictionary = zauber_bewegung(kind)
+	if zb.is_empty():
+		return cast_point()
+	var w: Node = model.find_child("Waffe", true, false)
+	if String(zb.get("startort", "knochen")) == "spitze" and w != null and bool(w.get_meta("stab", false)):
+		return cast_point()
+	var hand: Variant = hand_welt(String(zb["knochen"]))
+	return hand if hand != null else cast_point()
+
+
 func _setze_zauber_stab_ausweich(zd: Dictionary, aktiv: bool) -> void:
 	if model == null:
 		return
@@ -6403,7 +6432,7 @@ func _setze_zauber_stab_ausweich(zd: Dictionary, aktiv: bool) -> void:
 
 func _zauber_cast(other: Node3D, kind: String, delay_s: float = 0.0) -> int:
 	var reg: Dictionary = zauber_cast_regel()
-	var zd: Dictionary = zauber_cast_daten(kind)
+	var zd: Dictionary = zauber_bewegung(kind)
 	if reg.is_empty() or zd.is_empty():
 		return 0
 	var clip: String = String(zd["clip"])
@@ -6434,6 +6463,8 @@ func _zauber_cast(other: Node3D, kind: String, delay_s: float = 0.0) -> int:
 		anim.seek(t_start, true)
 		if pre_timer_s > 0.0:
 			await get_tree().create_timer(pre_timer_s).timeout
+		if is_instance_valid(self) and seq == _zauber_seq:
+			zauber_los_ms = -1     # K1-137: gilt nur für diesen Zauber; sonst wartete der nächste Segen oder die Heilung (ohne strike) ebenso lange
 		if not is_instance_valid(self) or down or seq != _zauber_seq or anim == null or String(anim.assigned_animation) != clip:
 			if is_instance_valid(self) and seq == _zauber_seq:
 				_setze_zauber_stab_ausweich(zd, false)
@@ -6464,7 +6495,7 @@ func _zauber_cast(other: Node3D, kind: String, delay_s: float = 0.0) -> int:
 
 
 func zauber_verzoegern(kind: String, delay_s: float) -> void:
-	if delay_s <= 0.0 or not kann_zauber_cast(kind):
+	if delay_s <= 0.0 or zauber_bewegung(kind).is_empty():
 		return
 	_zauber_cast(angriff_ziel as Node3D, kind, delay_s)
 
