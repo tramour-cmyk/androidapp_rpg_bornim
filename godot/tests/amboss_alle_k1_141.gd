@@ -318,16 +318,21 @@ func im_spiel() -> void:
 		tippe(zeilen(spiel.reparatur_schirm)[0])
 		var hinweis_bilder := 0
 		var ring_satz := ""
+		var gebucht := 0   # Bilder nach dem Fehlschlag, bis die Strafe im Spielstand steht; der Held steht dann noch am Amboss
 		for i in 3000:
 			if spiel.bratring == null: break
 			if spiel.bratring.laeuft:
 				ring_satz = spiel.bratring.satz.text
 				spiel.bratring.tippe()   # viel zu früh: daneben
 			elif ring_satz == "" and spiel.bratring.satz.visible and spiel.bratring.satz.text == HINWEIS[0]: hinweis_bilder += 1
+			elif ring_satz != "" and gebucht == 0:
+				var s0 := Spielstand.lade(Spielstand.platz)
+				gebucht = 1 if not s0.is_empty() and Flicken.gesperrt(Zustand.aus_daten(s0["zustand"]), dolch) else -1
 			await process_frame
 		print("Hinweis vor dem ersten Schlag: %.1f s" % (hinweis_bilder / 30.0))
 		pruefe("Hinweis steht so lange wie eine kurze Meldung, auch wenn er schon davor steht", hinweis_bilder / 30.0 >= float(Brs.lade()["anzeige"]["meldung_ms"]) / 1000.0 - 0.1, true)
 		pruefe("beim Schlag der Satz des Rings", ring_satz, Sprache.t(Bratring.SATZ))
+		pruefe("Strafe gespeichert, bevor der Hammer aufkommt", gebucht, 1)
 		pruefe("misslungen: Satz", DANEBEN.any(func(x: Array) -> bool: return x[0] == spiel.ui.text.text), true)
 		pruefe("misslungen: beschädigt", Abnutzung.stufe(dolch), 2)
 		spiel.ui.schliesse_text()

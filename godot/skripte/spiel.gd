@@ -3083,9 +3083,13 @@ func flicke_am_amboss(g: Dictionary) -> void:
 	await get_tree().create_timer(bereit).timeout
 	if not leicht and gelesen.time_left > 0.0: await gelesen.timeout
 	var gut := true
+	var satz := ""
 	for i in Flicken.schlaege(g):
 		if leicht: await get_tree().create_timer(float(w["leicht_s"])).timeout
 		else: gut = await bratring.lauf(Flicken.ring(hw), Flicken.fenster(hw), bahn)
+		if not gut:   # K1-141: sofort gebucht, sonst entginge der Strafe, wer jetzt die App beendet
+			satz = Flicken.fertig(zustand, hw, g, false)
+			speichere()
 		if held.feuerhaende: await get_tree().create_timer(held.feuerhaende.hiebe()).timeout
 		var kl := get_node_or_null("/root/Klang")   # drei Ambosse, nie derselbe Schlag zweimal hintereinander (Chef 31.12.)
 		klang("effekt", ["anvil", 0.8, 1.0, kl.naechste_aufnahme("anvil") if kl else -1] if gut else ["anvil_daneben", 0.7])
@@ -3093,8 +3097,9 @@ func flicke_am_amboss(g: Dictionary) -> void:
 		if not gut: break
 	bratring.halt = false
 	bratring.queue_redraw()
-	var satz := Flicken.fertig(zustand, hw, g, gut)
-	speichere()
+	if gut:
+		satz = Flicken.fertig(zustand, hw, g, true)
+		speichere()
 	zurueck.call()
 	await get_tree().create_timer(held.ruehre_aus()).timeout
 	held.nimm_auf()

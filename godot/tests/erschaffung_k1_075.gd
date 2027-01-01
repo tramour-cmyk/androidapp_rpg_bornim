@@ -136,6 +136,7 @@ func amboss_regeln() -> void:
 	# K1-141: die Saetze schicken den Helden zu Borin, er selbst sagt dort nichts (keine Rede, kein Hrmpf)
 	pruefe("am Amboss draussen spricht Borin nicht", (Flicken.GUT + Flicken.DANEBEN + Flicken.LEICHT + Flicken.ANSEHEN).any(func(t: Array) -> bool: return ["„", "“", "Hrm", "sagt Borin", "says Borin", "brummt", "grunts"].any(func(w: String) -> bool: return t[0].contains(w) or t[1].contains(w))), false)
 	var spaeter := ErschaffungBrs.tx(ErschaffungBrs.SPAETER)
+	# in der Erschaffung; im Heldenmenü liest seit K1-141 jeder den Satz des Lehrlings (tests/amboss_alle_k1_141.gd)
 	pruefe("Erklärung Schmieden: nur beim Lehrling ohne „noch nicht“", [ErschaffungBrs.erklaerung("fert", "Schmieden", "Schmiedelehrling"), ErschaffungBrs.erklaerung("fert", "Schmieden", BrsHeld.WANDERER).ends_with(spaeter), ErschaffungBrs.erklaerung("fert", "Runenkunde", "Schmiedelehrling").ends_with(spaeter)], ["Waffen und Rüstung aus Metall flicken.", true, true])
 	pruefe("Schmieden bleibt in der freien Wahl gesperrt", BrsHeld.neu("Mensch", BrsHeld.WANDERER).kann_waehlen("Schmieden"), false)
 	teile += 1
