@@ -7346,7 +7346,16 @@ func _hieb_bahn(hn: String, versatz := 0.0) -> Array:
 		# angehängten Modells; ohne Maße wie bisher längs des Netzkastens (Knauf und Parierstange zählten dort mit)
 		var hm := klinge_halt(at)
 		if not hm.is_empty():
+			# K1-038 (Chef 01.01., 10:02; 2188-regelseite.md 3a Schritt 1): Axtblatt und Hammerkopf (waffen_stopp.json ohne_stich) am
+			# Netz wie bei Gegnerwaffen; die Linie vom Griff läuft dann im Stiel, nicht schräg zur Blattecke
+			var blatt := _zweihand_schwert() and was in (_waffen_stopp_regel().get("ohne_stich", []) as Array)
+			if blatt:
+				hm = hm.duplicate()
+				hm["spitze"] = (hm["griff"] as Vector3) + ((hm["spitze"] as Vector3) - (hm["griff"] as Vector3)).project(hm["achse"])
 			klinge.append([at.bone_idx, at.global_transform.affine_inverse() * (at.get_child(0) as Node3D).global_transform, hm])
+			if blatt:
+				for mm: Variant in at.find_children("*", "MeshInstance3D", true, false):
+					klinge.append([at.bone_idx, at.global_transform.affine_inverse() * mm.global_transform, _mesh_strecken(mm, _klinge_ab(was))])
 			continue
 		for mm: Variant in at.find_children("*", "MeshInstance3D", true, false):
 			var rel: Transform3D = at.global_transform.affine_inverse() * mm.global_transform
