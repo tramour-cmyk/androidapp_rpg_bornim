@@ -7,6 +7,8 @@
 #      Linse „steht“ (kein Schlagzoom, kein Akzent), ist die Linse mindestens ANTEIL so nah wie die Kern-Rahmung des eigenen Zugs in diesem Bild (fokus_z gegen kern_z mal Kneifen);
 # (N2) in diesen Bildern stehen Handelnder und Ziel mit ihrem ganzen Kasten in der Szene;
 # (N3) Gegenprobe: mit nah_an = false (Fassung A) bleibt die Linse bei den Angriffen unter ANTEIL, der Test wäre dort rot.
+# (N4) fällt ein Gegner, fährt die Linse nicht hinaus (K1-143, Chef 01.01., 21:15: „völlig weggezoomt“): mit dem Akzent auf den Gefallenen
+#      ist das Ziel mindestens ANTEIL so nah wie ohne Akzent.
 # Zeilen „KAMERANAH …“, Exit 1 bei Fehler. Aufruf im Ordner godot: --headless --fixed-fps 30 -s res://tests/kamera_nah.gd
 # (KAMPF=KROGG nur dieser; mit Kaufmodellen, die Ersatzfiguren ohne Gerüst haben keine Kapseln)
 extends SceneTree
@@ -126,6 +128,37 @@ func _kampf(name: String) -> Array:
 	return [klein, bilder, draussen, runden, wo]
 
 
+## Ziel-Zoom der Fahrt mit dem Akzent auf einen gefallenen Goblin gegen den ohne Akzent (alle stehen wie zu Beginn)
+func _gefallen() -> float:
+	var p: Variant = Probe.new()
+	p.hero_cls = "FIGHTER"
+	p.merc_cls = "CLERIC"
+	p.foe = "GOBLINS"
+	p.ohne_soeldner = true
+	root.add_child(p)
+	await process_frame
+	p._start(7)
+	for i in 25:
+		await process_frame
+	var kf: Variant = p.fight
+	var kfd: Dictionary = Kampfort.ruhe_daten()["kamera_fahrt"]
+	var vs: Vector2 = root.get_visible_rect().size
+	var per: float = kf.base_size / vs.y
+	for id: String in ["gob2", "gob3"]:     # einer steht dicht beim Helden, die anderen sind gefallen
+		kf.figures[id].dead_at = 0
+	kf.figures["gob1"].position = kf.figures["hero"].position + Vector3(0.0, 0.0, -1.3)
+	kf.fokus = ["hero", "gob1"]
+	var ohne: float = kf._fahrt_ziel(kfd, kf.base_off, kf.scene_rect().size * per, per, vs, 0.0)[0]
+	kf._akzent_ids = ["gob3"]
+	var mit: float = kf._fahrt_ziel(kfd, kf.base_off, kf.scene_rect().size * per, per, vs, 1.0)[0]
+	p.queue_free()
+	if is_instance_valid(kf):
+		kf.queue_free()
+	for i in 5:
+		await process_frame
+	return mit / ohne
+
+
 func _lauf() -> void:
 	DisplayServer.window_set_size(Vector2i(1080, 2340))
 	root.size = Vector2i(1080, 2340)
@@ -147,5 +180,8 @@ func _lauf() -> void:
 		var b: Array = await _kampf(name)
 		_pruef(int(b[1]) >= MIN_BILDER and float(b[0]) < ANTEIL, "%s (N3) Gegenprobe ohne nah_an: %d Bilder, die Linse ist dort nur %.2f so nah wie die Kern-Rahmung" % [name, int(b[1]), float(b[0])])
 		fd["nah_an"] = nah_daten
+	fd["nah_an"] = true
+	var g: float = await _gefallen()
+	_pruef(g >= ANTEIL, "GOBLINS (N4) ein Goblin fällt: die Linse ist %.2f so nah wie ohne Akzent (mindestens %.2f)" % [g, ANTEIL])
 	print("KAMERANAH %s (%d Fehler)" % ["gut" if fehler == 0 else "FEHLER", fehler])
 	quit(1 if fehler > 0 else 0)

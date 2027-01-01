@@ -1643,6 +1643,10 @@ func _fahrt_ziel(kf: Dictionary, sc: Vector2, sz: Vector2, per: float, vs: Vecto
 	var c_ziel := a_mid
 	if not ziel_ids.is_empty():
 		var f_box_d := _fahrt_box(ziel_ids, true)
+		if f_box_d.is_empty() and nah_an:     # K1-143 (Chef 01.01., 21:15): der Akzent gilt einem Gefallenen, der zählt nicht mehr; die Linse fuhr dann ganz hinaus
+			f_box_d = _fahrt_box(fokus, true)
+			if f_box_d.is_empty():
+				f_box_d = alle
 		if not f_box_d.is_empty():
 			var f_mn: Vector2 = f_box_d.mn
 			var f_mx: Vector2 = f_box_d.mx
