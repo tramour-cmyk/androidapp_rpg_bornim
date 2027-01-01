@@ -6,6 +6,7 @@ extends SceneTree
 # die Zeile HOEHLENLICHTWELT.
 
 const KampfortS = preload("res://kampf/kampfort.gd")
+const Arena = preload("res://regeln/arena.gd")
 const EPS := 0.001
 
 var fehler := 0
@@ -31,6 +32,8 @@ func _bau(platz: String, flaggen: Dictionary, lage = null, zeit := "tag") -> Nod
 	Hoehlenlicht.baue(k, env, sonne)
 	k.set_meta("rest", env.ambient_light_color * env.ambient_light_energy)
 	return k
+
+func _in(x: float, g: Array) -> bool: return x >= float(g[0]) - EPS and x <= float(g[1]) + EPS
 
 func _lichter(k: Node3D) -> Array: return k.forest.find_children("*", "Light3D", true, false)
 
@@ -62,13 +65,41 @@ func _alles() -> void:
 	var gemessen := {}
 	(func() -> void: gemessen.merge({"funke": funke.grund, "reich": funke.licht.omni_range, "abfall": funke.licht.omni_attenuation, "hand": f.kraft})).call_deferred()
 	while gemessen.is_empty(): await process_frame
-	_pruef("Leuchtfunke leuchtet, nicht heller als in der Welt", gemessen["funke"] > float(Funke.daten()["staerke"]) and gemessen["funke"] <= float(Funke.daten()["staerke"]) * hell + EPS, "%.2f" % gemessen["funke"])
-	_pruef("Leuchtfunke reicht so weit wie in der Welt", is_equal_approx(gemessen["reich"], float(Funke.daten()["reichweite"])) and is_equal_approx(gemessen["abfall"], float(Funke.daten()["abfall"])))
-	_pruef("Handfackel leuchtet, nicht heller als in der Welt", gemessen["hand"] > 2.2 and gemessen["hand"] <= 2.2 * hell + EPS, "%.2f" % gemessen["hand"])
+	# beide Richtungen: am Boden 1 und 2,25 m vom Helden nicht heller als in der Welt und nicht viel dunkler (daten/hoehlenlicht.json
+	# welt.grenzen, am fertigen Bild bestimmt)
+	var grenzen: Dictionary = Hoehlenlicht.daten()["welt"].get("grenzen", {"funke": [1.0, 1.0], "handfackel": [1.0, 1.0], "tageslicht": [1.0, 1.0]})
+	var fd := Funke.daten()
+	_pruef("Leuchtfunke reicht so weit wie in der Welt", is_equal_approx(gemessen["reich"], float(fd["reichweite"])))
+	for m: float in [1.0, 2.25]:
+		var weg := Vector2(m, float(fd["hoehe_draussen"])).length()
+		var anteil: float = gemessen["funke"] * pow(weg, -gemessen["abfall"]) / (float(fd["staerke"]) * hell * pow(weg, -float(fd["abfall"])))
+		_pruef("Leuchtfunke, Boden bei %.2f m: weder heller noch viel dunkler als die Welt" % m, _in(anteil, grenzen["funke"]), "%.2f" % anteil)
+	_pruef("Handfackel: weder heller noch viel dunkler als die Welt", _in(gemessen["hand"] / (2.2 * hell), grenzen["handfackel"]), "%.2f" % (gemessen["hand"] / (2.2 * hell)))
 	if is_instance_valid(k): k.free()
 	# Wandfackel an: genau ein Licht, das der Welt
 	k = _bau("gang", {"wandfackel_gang": true})
 	var an := _lichter(k)
+	# Tageslicht: der Lichtfleck liegt so weit vom Startplatz des Helden wie in der Welt von ihm, und er ist weder heller noch viel dunkler
+	var start: Array = Arena.w()["start_je_platz"]["PARTY:vorn:allein"]
+	for o: Array in [["eingang", 10, 17], ["halle", 15, 9]]:
+		var lage := Hoehlenlicht.lage(Karte.lade("cave"), Vector2i(o[1], o[2]))
+		var t := _bau(o[0], {}, lage)
+		var strahlen := _lichter(t).filter(func(x: Light3D) -> bool: return x is SpotLight3D)
+		_pruef("%s: das Tageslicht der Welt ist da" % o[0], strahlen.size() == 1, str(strahlen.size()))
+		for x: SpotLight3D in strahlen:
+			var q: Dictionary = lage.filter(func(y: Dictionary) -> bool: return y["art"] == x.get_meta("welt"))[0]
+			var fleck := x.position - x.basis.z * (x.position.y / x.basis.z.y)
+			var ab := Vector2(fleck.x - start[0], fleck.z - start[1]).length()
+			_pruef("%s: Lichtfleck so weit vom Helden wie in der Welt" % o[0], absf(ab - float(q["weit"])) < 0.05, "%.2f statt %.2f m" % [ab, q["weit"]])
+			var w := Raumlicht.new()
+			w.licht(q["licht"])
+			w.nacht(0.0)
+			var hin := Raumlicht.gpos(q["licht"]["pos"]) - Raumlicht.gpos(q["licht"]["ziel"])
+			# am Boden: flacher Einfall gibt weniger Licht auf die Fläche
+			var anteil: float = x.light_energy * x.basis.z.y / (w.find_children("*", "SpotLight3D", true, false)[0].light_energy * hell * hin.normalized().y)
+			_pruef("%s: Tageslicht am Boden weder heller noch viel dunkler" % o[0], _in(anteil, grenzen["tageslicht"]), "%.2f" % anteil)
+			w.free()
+		t.free()
 	_pruef("Gang, Wandfackel an: genau ein Licht", an.size() == 1, "%d" % an.size())
 	if an.size() == 1:
 		var r := Raumlicht.new()

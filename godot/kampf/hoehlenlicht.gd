@@ -6,6 +6,7 @@ extends Node3D
 # daten/hoehlenlicht.json. Hängt am Ort (kampfort.gd forest), ersetzt die Lampen aus _build_cave und nimmt der Sonne die Höhle.
 # Die Mindesthelligkeit der Figuren (toon.gdshader fill) zählt nur bei Sonnenlicht; ohne Sonne in der Höhle leuchtet keine Figur selbst.
 
+const Arena = preload("res://regeln/arena.gd")
 const DATEI := "res://daten/hoehlenlicht.json"
 const HOEHLE_EBENE := 1 << 6      # Netz der Höhle und Requisiten
 const SCHATTEN_EBENE := 1 << 7    # Schattenwerfer der Höhle
@@ -41,12 +42,12 @@ static func daten() -> Dictionary:
 ## 28.12.: die Höhle ist fünffach belichtet (licht.gd HOEHLE_BELICHTUNG), damit Fels fern der Quellen zu sehen ist; Haut und Haar nah an
 ## Fackel und Tageslicht brannten dabei weiß aus. Nur die Figur [n] bekommt eine Grenze (daten/hoehlenlicht.json), der Raum bleibt gleich
 static var _grenze := -1.0        # einmal gelesen: Begleiter entstehen mitten im Spiel
-static func figur_grenze(n: Node) -> void:
+static func figur_grenze(n: Node, mal := 1.0) -> void:
 	if _grenze < 0.0: _grenze = daten()["karte"]["lampen_grenze"]
 	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
 		for i: int in m.mesh.get_surface_count() if m.mesh else 0:
 			var s := m.get_active_material(i) as ShaderMaterial
-			if s: s.set_shader_parameter("lampen_grenze", _grenze)
+			if s: s.set_shader_parameter("lampen_grenze", _grenze * mal)
 
 ## Die Lichtlage der Welt um Kachel [t]: je Quelle {art, weit (m vom Helden), an, licht (wie cave-info.json)}, die nächste zuerst. Nur was ohne
 ## Fels dazwischen zu sehen ist; das Lagerfeuer auch sonst, denn ein Kampfort Lager liegt immer an ihm. Leuchtfunke und Handfackel trägt
@@ -125,11 +126,13 @@ func _baue(env: Environment, sonne: DirectionalLight3D) -> void:
 ## Anteil der Helligkeit der Welt (daten „mass“) mal deren Belichtung (licht.gd), die der Kampf nicht hat
 func _mass(art: String) -> float: return float(welt["mass"][art]) * Licht.HOEHLE_BELICHTUNG
 
-## Jede Quelle der Welt, die nächste zuerst, auf einen freien Platz ihrer Art: nie näher an der Mitte, als sie in der Welt am Helden ist
-## (sonst wäre es heller als dort), sonst so nah wie möglich; liegt kein Platz so weit, der fernste. Ohne freien Platz fehlt sie
+## Jede Quelle der Welt, die nächste zuerst, auf einen freien Platz ihrer Art: nie näher am Startplatz des Helden, als sie in der Welt an
+## ihm ist (sonst wäre es heller als dort), sonst so nah wie möglich; liegt kein Platz so weit, der fernste. Ohne freien Platz fehlt sie.
+## Tageslicht fällt so weit vom Helden auf den Boden wie in der Welt (_strahl)
 func _belege(quellen_welt: Array) -> void:
 	var frei: Array = ort["plaetze"].duplicate()
-	var weit := func(p: Dictionary) -> float: return Vector2(p["pos"][0], p["pos"][2]).length()
+	var start := _start()
+	var weit := func(p: Dictionary) -> float: return Vector2(p["pos"][0], p["pos"][2]).distance_to(Vector2(start.x, start.z))
 	frei.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return weit.call(a) < weit.call(b))
 	for q: Dictionary in quellen_welt:
 		var passt := frei.filter(func(p: Dictionary) -> bool: return p["art"] == q["art"])
@@ -139,12 +142,36 @@ func _belege(quellen_welt: Array) -> void:
 		frei.erase(platz)
 		belegt.append([platz, q])
 
+## Startplatz des Helden (werte.json arena), Mitte des Lichts
+static func _start() -> Vector3:
+	var p: Array = Arena.w()["start_je_platz"]["PARTY:vorn:allein"]
+	return Vector3(p[0], 0.0, p[1])
+
+## Tageslicht [l] aus der Richtung von [platz]: der Lichtfleck liegt so weit vom Startplatz des Helden wie in der Welt ([weit] m), mit
+## derselben Größe und Helligkeit. Vom Himmel fällt es mit der Neigung der Welt; durch den Ausgang scheint es wirklich durch das Loch
+## (pos), darum flacher und länger und im selben Maß schmaler (der Kegel nimmt auf dem Weg nicht ab)
+func _strahl(platz: Dictionary, l: Dictionary, weit: float) -> void:
+	var von := _start()
+	var loch := _v(platz["pos"])
+	var eben := Vector3(loch.x, 0.0, loch.z)
+	var ziel := von + (eben - von).normalized() * weit
+	var hin := Raumlicht.gpos(l["pos"]) - Raumlicht.gpos(l["ziel"])
+	var her := loch
+	if platz["art"] == "himmel": her = ziel + (eben - ziel).normalized() * Vector2(hin.x, hin.z).length() + Vector3(0, hin.y, 0)
+	var mal := maxf(1.0, her.distance_to(ziel) / hin.length())
+	l["pos"] = _blender(her)
+	l["ziel"] = _blender(ziel)
+	if mal > 1.0:
+		l["reich"] = float(l["reich"]) * mal
+		l["winkel"] = rad_to_deg(atan(tan(deg_to_rad(float(l["winkel"]))) / mal))
+
 ## Fackel in der Hand und Leuchtfunke kommen später (figur.gd): in der Höhle laufen sie ebenso weich aus und leuchten wie in der Welt
 func _dazu(n: Node) -> void:
 	if not kf.is_ancestor_of(n): return
 	if n is OmniLight3D: (n as OmniLight3D).light_specular = 0.0
 	elif n is Funke: _funke.call_deferred(n)
 	elif n is Fackel: _handfackel.call_deferred(n)
+	elif n.get("fighter") != null: figur_grenze(n, float(daten()["welt"]["figur_grenze_mal"]))     # wie in der Welt: die Fackel brennt helle Haut und Hemden nicht aus
 
 func _handfackel(f: Fackel) -> void:
 	if not is_instance_valid(f): return
@@ -607,14 +634,16 @@ func _entfache(platz: Dictionary, q: Dictionary) -> void:
 	elif platz.has("flamme"): _flamme(platz["flamme"])
 	else: quellen.append(ort_licht)
 	l["pos"] = _blender(ort_licht)
-	if platz.has("ziel"): l["ziel"] = _blender(_v(platz["ziel"]))
+	if l["art"] == "tageslicht":
+		l["pos"] = (q["licht"] as Dictionary)["pos"]
+		_strahl(platz, l, q["weit"])
 	raum.licht(l)
 	var liste: Array = {"schein": raum.schein, "tageslicht": raum.fenster}.get(l["art"], raum.feuer)
-	liste[-1][1] = float(liste[-1][1]) * _mass(l["art"])
+	liste[-1][1] = float(liste[-1][1]) * _mass(l["art"]) * float(platz.get("staerke", 1.0))
 	if l["art"] == "tageslicht": raum.nacht(float(welt["nacht"][kf.tageszeit]))
 	var o: Light3D = liste[-1][0]
 	o.light_energy = liste[-1][1] if l["art"] != "tageslicht" else o.light_energy
-	if platz.has("ziel"): o.transform = Transform3D(Basis.looking_at(_v(platz["ziel"]) - ort_licht), ort_licht)     # raumlicht.gd richtet im Raum der Welt aus, der Ort ist gedreht
+	if l["art"] == "tageslicht": o.transform = Transform3D(Basis.looking_at(Raumlicht.gpos(l["ziel"]) - Raumlicht.gpos(l["pos"])), Raumlicht.gpos(l["pos"]))     # raumlicht.gd richtet im Raum der Welt aus, der Ort ist gedreht
 	o.light_specular = 0.0     # weich auslaufend (toon.gdshader)
 	o.light_cull_mask = 0xFFFFF & ~int(kf.LICHTEBENE_DRAUSSEN)
 	o.set_meta("welt", platz["art"])
@@ -670,6 +699,7 @@ func _funke(f: Funke) -> void:
 	var d: Dictionary = get_meta("funke")
 	f._hd = d["hoehe"]
 	f.grund *= _mass("funke")
+	f.licht.omni_attenuation *= float(d["abfall_mal"])
 	var m := f.kern.material_override as StandardMaterial3D     # ohne Tiefe, sonst zieht die Tusche einen Ring um ihn
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED

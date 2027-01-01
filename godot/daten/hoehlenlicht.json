@@ -1,5 +1,5 @@
 {
- "_": "Höhlenlicht im Kampf. Regel des Chefs vom 01.01., 19:25: Im Höhlenkampf leuchtet nur, was in der Welt leuchtet, und nicht heller als dort; ohne Licht steht der Held auch im Kampf im Dunkeln. Sie ersetzt Fassung A vom 28.12. mit ihren festen Fackeln und Feuern. Gebaut von kampf/hoehlenlicht.gd: spiel.gd übergibt beim Kampfbeginn die Lichtlage (Hoehlenlicht.lage), jede Quelle der Welt nimmt einen freien Platz ihrer Art (plaetze), nie näher an der Mitte, als sie in der Welt am Helden ist; Stärke, Reichweite und Farbe stehen nur in der Welt (cave-info.json, wandfackeln.json, raumlicht.gd). Orte in m im Raum des Kampforts (x zu den Gegnern, z quer nach rechts, y hoch), Farben 0–1, dreh in Grad. plaetze: fackel = Punkt am Fels und Richtung in den Raum (wand), Halter wie in der Welt, dunkel, wenn sie aus ist; pilz und kristall = Mitte und Umkreis r der Pilze im Netz, ungenutzte fallen weg; kamin = Lagerfeuer; ausgang, himmel = Tageslicht von pos nach ziel. weg: vorhandene Quelle aus dem Netz nehmen (sie steht unter stuecke neu). stuecke: Requisiten aus dem Netz des Orts „aus“ geschnitten (Kugel mitte, r). Jedes Licht hat eine Quelle in der Welt (tests/hoehlenlicht_quellen.gd, tests/hoehlenlicht_welt.gd).",
+ "_": "Höhlenlicht im Kampf. Regel des Chefs vom 01.01., 19:25: Im Höhlenkampf leuchtet nur, was in der Welt leuchtet, und nicht heller als dort; ohne Licht steht der Held auch im Kampf im Dunkeln. Sie ersetzt Fassung A vom 28.12. mit ihren festen Fackeln und Feuern. Gebaut von kampf/hoehlenlicht.gd: spiel.gd übergibt beim Kampfbeginn die Lichtlage (Hoehlenlicht.lage), jede Quelle der Welt nimmt einen freien Platz ihrer Art (plaetze), nie näher am Startplatz des Helden, als sie in der Welt an ihm ist; Stärke, Reichweite und Farbe stehen nur in der Welt (cave-info.json, wandfackeln.json, raumlicht.gd). Orte in m im Raum des Kampforts (x zu den Gegnern, z quer nach rechts, y hoch), Farben 0–1, dreh in Grad. plaetze: fackel = Punkt am Fels und Richtung in den Raum (wand), Halter wie in der Welt, dunkel, wenn sie aus ist; pilz und kristall = Mitte und Umkreis r der Pilze im Netz, ungenutzte fallen weg; kamin = Lagerfeuer; ausgang, himmel = Tageslicht aus der Richtung von pos; der Lichtfleck liegt so weit vom Helden wie in der Welt (_strahl), staerke gleicht am Ausgang den flacheren Einfall aus. weg: vorhandene Quelle aus dem Netz nehmen (sie steht unter stuecke neu). stuecke: Requisiten aus dem Netz des Orts „aus“ geschnitten (Kugel mitte, r). Jedes Licht hat eine Quelle in der Welt (tests/hoehlenlicht_quellen.gd, tests/hoehlenlicht_welt.gd).",
  "_karte": "Die Höhle als Karte (kampf/hoehlenlicht.gd figur_grenze): lampen_grenze bremst helle Flächen von Held und Gegnern unter einer Lampe, damit Haut, Haar und Knochen nicht ausbrennen; kleiner = dunkler, dunkle Kleidung bleibt fast gleich, Raum und Fels ohne Grenze.",
  "karte": {"lampen_grenze": 1.4},
  "wand_schnitt": {
@@ -32,10 +32,12 @@
   "vorwaerm_frames": 2
  },
  "welt": {
-  "_": "mass: Anteil der Helligkeit der Welt, den der Kampf zeigt (1 = gleich; gemessen am fertigen Bild, ergebnisse/k1_132/licht), je Art. rest: Umgebungslicht ohne jede Quelle, Farbe wie licht.gd hoehle_farbe. reichweite_m: so weit um den Helden zählt eine Quelle der Welt, wenn kein Fels dazwischen steht. schatten_hoechstens: so viele Quellen werfen Schatten, die nächste zuerst. nacht: Anteil Nacht je Tageszeit für Ausgang und Lichtschacht (raumlicht.gd nacht), draussen: Helligkeit des Walds vor dem Ausgang. kachel: Kachel der Blutzahnhöhle, deren Licht ein Ort ohne Welt zeigt (Probekampf, Testmodus).",
+  "_": "mass: Lichtstärke im Kampf je Art als Vielfaches der Welt, so gewählt, dass das fertige Bild um den Helden höchstens so hell ist wie in der Welt und nicht viel dunkler (gemessen, ergebnisse/k1_132/licht); über 1, weil der Kampfboden dunkler ist. grenzen: Licht am Boden gegen die Welt, zwischen denen das gilt (tests/hoehlenlicht_welt.gd). figur_grenze_mal: lampen_grenze der Figuren im Kampf als Vielfaches der Welt. rest: Umgebungslicht ohne jede Quelle, Farbe wie licht.gd hoehle_farbe. reichweite_m: so weit um den Helden zählt eine Quelle der Welt, wenn kein Fels dazwischen steht. schatten_hoechstens: so viele Quellen werfen Schatten, die nächste zuerst. nacht: Anteil Nacht je Tageszeit für Ausgang und Lichtschacht (raumlicht.gd nacht), draussen: Helligkeit des Walds vor dem Ausgang. kachel: Kachel der Blutzahnhöhle, deren Licht ein Ort ohne Welt zeigt (Probekampf, Testmodus).",
   "reichweite_m": 8.5,
   "schatten_hoechstens": 1,
-  "mass": {"rest": 0.3, "fackel": 1.0, "kamin": 0.6, "schein": 1.0, "tageslicht": 1.0, "handfackel": 0.55, "funke": 0.85},
+  "mass": {"rest": 0.3, "fackel": 1.0, "kamin": 0.6, "schein": 1.0, "tageslicht": 0.8, "handfackel": 0.52, "funke": 2.3},
+  "grenzen": {"funke": [1.2, 1.6], "handfackel": [0.45, 0.6], "tageslicht": [0.7, 1.0]},
+  "figur_grenze_mal": 1.5,
   "rest_farbe": [0.5, 0.56, 0.62],
   "nacht": {"tag": 0.0, "abend": 0.5, "nacht": 1.0},
   "draussen": {"tag": 1.0, "abend": 0.5, "nacht": 0.15},
@@ -64,8 +66,9 @@
   "getoent": ["erde", "boden", "laub"]
  },
  "funke": {
-  "_": "Leuchtfunke im Höhlenkampf: kleiner, damit er den Helden nicht überstrahlt; Welt und andere Kampforte wie funke.json",
-  "hoehe": 2.45,
+  "_": "Leuchtfunke im Höhlenkampf: kleiner, damit er den Helden nicht überstrahlt; abfall_mal: steiler als in der Welt, sonst wird der Boden fern vom Helden heller als dort; Welt und andere Kampforte wie funke.json",
+  "hoehe": 2.15,
+  "abfall_mal": 1.5,
   "gross": 0.5,
   "glanz": 0.8,
   "deckung": 0.9
@@ -80,7 +83,7 @@
    "weg": [],
    "stuecke": [],
    "plaetze": [
-    {"art": "ausgang", "pos": [8.9, 3.0, -6.8], "ziel": [5.3, 0.0, -3.7]},
+    {"art": "ausgang", "pos": [8.9, 3.0, -6.8], "staerke": 2.8},
     {"art": "fackel", "pos": [8.93, 1.5, 1.9], "wand": [-1.0, 0.0, 0.1]}
    ]
   },
@@ -109,7 +112,7 @@
     {"art": "fackel", "pos": [8.01, 1.5, 0.56], "wand": [-0.86, 0.0, -0.3]},
     {"art": "pilz", "pos": [6.3, 0.505, -6.7], "r": 1.2},
     {"art": "kristall", "pos": [8.8, 0.459, -2.5], "r": 1.2},
-    {"art": "himmel", "pos": [3.2, 6.5, -2.0], "ziel": [2.95, 0.0, -1.6]}
+    {"art": "himmel", "pos": [3.2, 0.0, -2.0]}
    ]
   },
   "teich": {
@@ -139,7 +142,7 @@
    ],
    "plaetze": [
     {"art": "kamin", "pos": [2.7, 0.85, -3.6], "flamme": {"pos": [2.7, 0.809, -3.6], "gross": 5.6, "funken": true}},
-    {"art": "himmel", "pos": [1.2, 6.5, -1.0], "ziel": [0.95, 0.0, -0.6]}
+    {"art": "himmel", "pos": [1.2, 0.0, -1.0]}
    ]
   }
  }
