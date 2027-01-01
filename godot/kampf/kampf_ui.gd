@@ -1527,13 +1527,14 @@ func _kerb_leiste(f: Variant, matt: bool, reach: Array) -> void:
 	var fs := sp(13)
 	var holz := HBoxContainer.new()
 	holz.add_theme_constant_override("separation", int(6 * dp))
-	var felder: Array = [] if matt else kerbe.felder(f)
-	if matt:
-		for i in maxi(1, int(f.gl.get("kerben", 3)) if not f.gl.is_empty() else 3):
-			felder.append(["frei", true])
+	var felder: Array = _kerb_laufend(f) if matt else kerbe.felder(f)
+	if not matt:     # K1-136: was mit dem Bestätigen gilt, samt Wort (die Vorschau ist dann schon geleert)
+		kerb_plan = [f.id, felder.map(func(e: Array) -> Array: return [e[0], e[1], _feld_wort(e)]),
+				maxi(0, (f.gl.get("marken", []) as Array).size() - felder.size())] if plan else []
+	_kerb_gezeigt = felder.duplicate(true)
 	var je: float = (_kasten_innen() - 6 * dp * felder.size() - 64 * dp) / maxf(1.0, float(felder.size()))
 	for e: Array in felder:
-		while fs > int(9 * dp) and font.get_string_size(kerbe.feld_wort(e), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 38 * dp > je:
+		while fs > int(9 * dp) and font.get_string_size(_feld_wort(e), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 38 * dp > je:
 			fs -= 1
 	for i in felder.size():
 		var e: Array = felder[i]
@@ -1617,10 +1618,132 @@ func _kerb_leiste(f: Variant, matt: bool, reach: Array) -> void:
 				b.ueber = clampf((Wirkzeichen.wert("knopf_tipp_dp") * dp - maxf(sicht, b.get_combined_minimum_size().y)) / 2.0, 0.0, orders.get_theme_constant("separation") / 2.0)
 
 
-## ein Feld des Kerbholzes [e] = [Art, fest]: Rahmen wie eine Kerbe am Holz, links das Zeichen, daneben das Wort; mindestens 48 dp hoch
+## K1-136 (Chef 01.01.: „unten in den Kerben steht aber frei, frei, frei. Macht ja keinen Sinn.“): die Felder, während der Kampfort
+## spielt. Zuerst gilt der bestätigte Plan, danach, was die Meldungen melden (kerbe.gd bild: je Kerbe frei, tun, tief, halt,
+## geschlagen). So steht im eigenen Zug die Handlung und im Zug der Gegner die Reaktion, die wartet (hell), neben dem Getanen.
+## MARS wird nicht gefragt, der Regelfaden rechnet schon weiter.
+var kerb_plan: Array = []     # [Kennung, Felder mit Wort, Kerben davor] der stehenden Vorschau, sonst leer
+var kerb_stand := {}     # Kennung -> {m: Marken der letzten Meldung, w: Felder [Art, fest, Wort], ab: erstes gezeigtes Feld, neu: sein Zug hat begonnen}
+var _kerb_dran := ""     # wer zuletzt am Zug war
+
+
+func _feld_wort(e: Array) -> String:
+	return String(e[2]) if e.size() > 2 else kerbe.feld_wort(e)
+
+
+func _kerb_frei(n: int) -> Array:
+	var aus := []
+	for i in n:
+		aus.append(["frei", true, kerbe.feld_wort(["frei"])])
+	return aus
+
+
+func _kerb_laufend(f: Variant) -> Array:
+	if not kerb_plan.is_empty():
+		var id := String(kerb_plan[0])
+		if not kerbe.vs.steht():     # bestätigt; steht die Vorschau noch, spielt etwas anderes (Automatik)
+			var w: Array = kerb_plan[1]
+			var ab := int(kerb_plan[2])     # ein Trank vorweg hat seine Kerbe schon geschlagen; der Plan zählt sie nicht, also auch hier nicht
+			var vor := []
+			vor.resize(ab + w.size())
+			vor.fill(Kerbbild.Kerbe.M_FREI)
+			for i in ab:
+				vor[i] = Kerbbild.Kerbe.M_GESCHLAGEN
+			kerb_stand[id] = {"m": vor, "w": _kerb_frei(ab) + w, "ab": ab, "neu": false}
+			_kerb_dran = id
+		kerb_plan = []
+	if kerb_stand.has(f.id):
+		return (kerb_stand[f.id].w as Array).slice(int(kerb_stand[f.id].ab))
+	return _kerb_frei(Kerbbild.Kerbe.zug_kerben(0))
+
+
+## die Meldung [e] schreibt die Felder fort; ändert sich das Gezeigte, baut sich die Leiste neu (nicht erst beim Aufschlag)
+func _kerb_meldung(e: Dictionary) -> void:
+	if kerbe == null or not kampfort.busy or not e.has("gl"):
+		return
+	var K := Kerbbild.Kerbe
+	var reihe: Array = e.get("queue", [])
+	var dran := String(reihe[0]) if not reihe.is_empty() else ""
+	if dran != _kerb_dran:
+		_kerb_dran = dran
+		if kerb_stand.has(dran):
+			kerb_stand[dran].neu = true
+	var cue := String(e.cue) if e.get("cue") != null else ""
+	for id: String in e.gl:
+		var marken: Array = e.gl[id].m
+		if marken.is_empty():     # noch kein eigener Zug
+			continue
+		var st: Dictionary = kerb_stand.get(id, {"m": [], "w": [], "ab": 0, "neu": true})
+		var vor: Array = st.m
+		var beginnt: bool = vor.size() != marken.size()
+		for i in mini(vor.size(), marken.size()):
+			beginnt = beginnt or (vor[i] == K.M_GESCHLAGEN and marken[i] != K.M_GESCHLAGEN)
+		# Gift, Brand und verstreichende Reaktion melden sich vor dem Zug, die Kerben sind dann noch die alten
+		beginnt = beginnt or (bool(st.neu) and dran == id and e.get("actor") == id and not e.has("status_id") and cue != "KERBE_VERSTREICHT")
+		if beginnt:
+			vor = []
+			vor.resize(marken.size())
+			vor.fill(K.M_FREI)
+			st = {"m": vor, "w": _kerb_frei(marken.size()), "ab": 0, "neu": false}
+		var w: Array = st.w
+		for i in marken.size():
+			if marken[i] == vor[i] and marken[i] != K.M_HALT:     # die Art der Reaktion kann nach dem Schlag noch wechseln
+				continue
+			var art := String(w[i][0])
+			match marken[i]:
+				K.M_HALT:
+					w[i] = [String(e.gl[id].h), false, kerbe.feld_wort([e.gl[id].h])]
+				K.M_TIEF:
+					w[i] = [Kerbbild.NACH, true, kerbe.feld_wort([Kerbbild.NACH])]
+				K.M_TUN:
+					if not art in ["schlag", "schuss", "handlung"]:
+						w[i] = _kerb_tat(id, e)
+				K.M_GESCHLAGEN:
+					if vor[i] == K.M_HALT:     # die Reaktion ist verbraucht, das Wort bleibt
+						w[i][1] = true
+					elif vor[i] == K.M_FREI and not art in ["weg", "loesen", "flucht"] and not (art == "handlung" and cue == "DRINK"):
+						w[i] = _kerb_verbraucht(dran == id, e, cue)
+		st.m = marken.duplicate()
+		kerb_stand[id] = st
+	var f: Variant = _naechster_eigener()
+	if f != null and _kerb_gezeigt != _kerb_laufend(f) and orders.get_child_count() > 0:
+		_build_orders()
+
+
+var _kerb_gezeigt: Array = []     # was die Leiste zuletzt zeigte
+
+
+## das Tun der Meldung [e]: der Name des Zaubers oder der Kampfhandlung, sonst Schuss oder Schlag wie in der Vorschau
+func _kerb_tat(id: String, e: Dictionary) -> Array:
+	var m: Variant = kampfort.mars
+	var f: Variant = m.find(id)
+	for s: String in f.zauber + f.handlungen:
+		var sk: Dictionary = m.skills[s]
+		var name: String = [sk.de, sk.en][lang]
+		if String(e.text) in [m.fmt(Mars.X.MSG72_CASTS, lang, [f.name(lang), name]), m.fmt(Mars.X.MSG72_USES, lang, [f.name(lang), name])] \
+				or (s == "H_KRAFT" and e.get("cue") == "HEAL"):
+			return ["handlung", true, name]
+	var art := "schuss" if m.gk.aktion_fern(f) == Kerbbild.Kerbe.WAFFE else "schlag"
+	return [art, true, kerbe.feld_wort([art])]
+
+
+## wofür eine Kerbe ohne Tun weg ist: Lösen, Trank, sonst Weg; nicht im eigenen Zug oder betäubt: ohne Wort
+func _kerb_verbraucht(im_zug: bool, e: Dictionary, cue: String) -> Array:
+	var m: Variant = kampfort.mars
+	if cue == "DRINK" and m.items.has(String(e.get("item", ""))):
+		var it: Dictionary = m.items[String(e.item)]
+		return ["handlung", true, String([it.de, it.en][lang])]
+	var a: Variant = m.find(String(e.actor)) if e.get("actor") != null else null
+	if not im_zug or (a != null and String(e.text) == m.fmt(Mars.ST_STUNNED, lang, [a.name(lang)])):
+		return ["", true, ""]
+	var art := "loesen" if cue == "KERBE_LOESEN" else "weg"
+	return [art, true, kerbe.feld_wort([art])]
+
+
+## ein Feld des Kerbholzes [e] = [Art, fest] oder [Art, fest, Wort]: Rahmen wie eine Kerbe am Holz, links das Zeichen, daneben das Wort; mindestens 48 dp hoch
 func _kerbfeld(e: Array, an: bool, go: Callable, fs: int) -> Button:
 	var art := String(e[0])
-	var wort: String = kerbe.feld_wort(e)
+	var wort: String = _feld_wort(e)
 	var tip: Array = _kerb_tip("tip." + ("vertiefen" if art == Kerbbild.NACH else art), []) if art in [Kerbbild.Kerbe.GEGENSCHLAG,
 			Kerbbild.Kerbe.WACHSCHUSS, Kerbbild.Kerbe.WEHR, Kerbbild.NACH] else _kerb_tip("tip.kerben", [])
 	var b := _button(wort, an, go, false, true, tip)
@@ -1999,6 +2122,7 @@ func ring_verdict(r: String) -> void:
 ## 785.12: was die Meldung nach dem Ring am Urteil ändert, solange es steht: gut, aber der Schlag verfehlt ohnehin, zeigt nur das
 ## Wort ([219.4T.gut]; der Bericht sagt „verfehlt“); die Antwort der Klasse (answer) steht darunter
 func ring_folge(e: Dictionary) -> void:
+	_kerb_meldung(e)
 	if not verdict.visible or ring_ergebnis == "":
 		return
 	var by: Variant = kampfort.mars.find(String(e.actor)) if e.get("actor") != null else null

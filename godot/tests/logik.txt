@@ -320,6 +320,7 @@ tiere_held_28
 kampftraenke_23c
 zauber_vfx_einbau
 zauber_stufen_k1_137
+kerbenfelder_k1_136
 npc_stufe4_einbau
 ratten_kampf_333
 balken_zeit_333
