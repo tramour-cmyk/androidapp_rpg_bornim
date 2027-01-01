@@ -74,7 +74,7 @@
    "hindernisse": [
     {"name": "fels", "vieleck": [[4.04, -3.64], [4.34, -3.91], [4.86, -3.99], [5.11, -3.61], [4.99, -3.19], [4.51, -2.89], [4.09, -2.99]], "weg": true, "schuss": true, "deckung": true, "versteck": false, "hoehe": 1.15},
     {"name": "fels", "vieleck": [[-1.94, -2.39], [-1.74, -2.86], [-1.46, -3.11], [-0.44, -3.26], [-0.31, -2.99], [-0.64, -2.21], [-1.16, -1.79], [-1.41, -1.81]], "weg": true, "schuss": true, "deckung": true, "versteck": true, "hoehe": 2.13},
-    {"name": "fels", "p": [-2.32, 2.8], "r": 0.61, "weg": true, "schuss": true, "deckung": true, "versteck": false, "hoehe": 1.07},
+    {"name": "fels", "vieleck": [[-2.36, 2.24], [-1.81, 2.54], [-1.89, 3.16], [-2.59, 3.34], [-2.74, 3.14], [-2.81, 2.79]], "weg": true, "schuss": true, "deckung": true, "versteck": false, "hoehe": 1.07},
     {"name": "fels", "vieleck": [[0.74, 2.49], [1.01, 2.34], [1.39, 2.34], [1.86, 2.89], [1.54, 3.41], [0.79, 3.09], [0.69, 2.84]], "weg": true, "schuss": true, "deckung": true, "versteck": false, "hoehe": 1.13},
     {"name": "feuer", "p": [1.64, -3.6], "r": 0.82, "weg": true, "schuss": false, "deckung": false, "versteck": false, "hoehe": 0.28}
    ]
