@@ -2979,7 +2979,7 @@ Gelesen in: Sim.
 | `holz` | quarterstaff, staff, wand | – | – |
 | `meisterwerk_guete` | 2 | – | – |
 | `meisterwerk_rang` | Meister | – | – |
-| `schlaege` | 0, 1, 2, 3 | – | – |
+| `schlaege` | 0, 3, 3, 3 | – | – |
 | `uebung` | 1, 2, 3 | – | Sim. |
 | `ring_ms` | 700 | – | – |
 | `ring_je_schmieden` | 20 | – | – |

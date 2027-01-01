@@ -59404,7 +59404,7 @@
    },
    "meisterwerk_guete": 2,
    "meisterwerk_rang": "Meister",
-   "schlaege": [0, 1, 2, 3],
+   "schlaege": [0, 3, 3, 3],
    "uebung": [1, 2, 3],
    "ring_ms": 700,
    "ring_je_schmieden": 20,
@@ -59414,7 +59414,7 @@
    "leicht_s": 0.7,
    "urteil_s": 0.6
   },
-  "_flicken": "K1-075 (gebilligt 11.11. 954a.3, Chef 31.12.): der Schmiedelehrling (herkunft; Chef 31.12., 20:57: nur er) flickt Metall selbst am Amboss vor Borins ausgebrannter Schmiede; tipp_dp: so nah am Amboss muss der Tipp liegen (flicken.gd, spiel.gd flicke_am_amboss), ohne Gold, je Schlag ein Ring. VORSCHLAG, Abnahme Chef offen: schlaege (Ringe nach Zustand: Makellos, Benutzt, Beschädigt, Defekt), uebung (je Rang des Stücks, einmal je Stück, nur wenn es gelingt). K1-140 (Chef 01.01., Daumen 454514483): kurze Ringe; ring_ms, fenster_ms und ihr Zuwachs je Punkt Schmieden: bei 0, 10, 24 Ring 700, 900, 1180 ms, Fenster 95, 140, 203 ms (vorher wie braten). Übernommen: geh_max_s, urteil_s wie braten und sud. metall: Werkstoffe der Rüstung im Katalog; holz: Waffen aus Holz in Gruppen aus Metall; gewicht: Art der Rüstung in wirtschaft.ausruestung (dort Rang); leicht_s: Pause vor jedem Schlag ohne Ring",
+  "_flicken": "K1-075 (gebilligt 11.11. 954a.3, Chef 31.12.): der Schmiedelehrling (herkunft; Chef 31.12., 20:57: nur er) flickt Metall selbst am Amboss vor Borins ausgebrannter Schmiede; tipp_dp: so nah am Amboss muss der Tipp liegen (flicken.gd, spiel.gd flicke_am_amboss), ohne Gold, je Schlag ein Ring. VORSCHLAG, Abnahme Chef offen: schlaege (Ringe nach Zustand: Makellos keiner, sonst immer drei wie Hammerschläge, Chef 01.01., Daumen 454514483), uebung (je Rang des Stücks, einmal je Stück, nur wenn es gelingt). K1-140 (Chef 01.01., Daumen 454514483): kurze Ringe; ring_ms, fenster_ms und ihr Zuwachs je Punkt Schmieden: bei 0, 10, 24 Ring 700, 900, 1180 ms, Fenster 95, 140, 203 ms (vorher wie braten). Übernommen: geh_max_s, urteil_s wie braten und sud. metall: Werkstoffe der Rüstung im Katalog; holz: Waffen aus Holz in Gruppen aus Metall; gewicht: Art der Rüstung in wirtschaft.ausruestung (dort Rang); leicht_s: Pause vor jedem Schlag ohne Ring",
   "knacken": {
    "fertigkeit": "Schlösser knacken",
    "dietrich_id": "lockpick",

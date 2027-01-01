@@ -116,7 +116,7 @@ func amboss_regeln() -> void:
 		var wer := BrsHeld.fuer_spiel("Ida", "Mensch", hk)
 		wer.geuebt = {"Schmieden": 30}
 		pruefe("%s: flicken nur als Schmiedelehrling, auch wenn er Schmieden geuebt hat" % hk, Flicken.kann(wer, z), hk == "Schmiedelehrling")
-	pruefe("Schlaege nach Zustand", [70.0, 40.0, 0.0].map(func(p: float) -> int: return Flicken.schlaege(ding("dagger", p))), [1, 2, 3])
+	pruefe("Schlaege nach Zustand", [70.0, 40.0, 0.0].map(func(p: float) -> int: return Flicken.schlaege(ding("dagger", p))), [3, 3, 3])
 	pruefe("Schwert zu schwer, als Geselle nicht mehr", [Flicken.zu_schwer(hw, ding("longsword")), Flicken.zu_schwer(schmied(25)[1], ding("longsword"))], [true, false])
 	pruefe("Dolch leicht erst als Geselle", [Flicken.leicht(hw, dolch), Flicken.leicht(schmied(25)[1], dolch)], [false, true])
 	# K1-140: kurze Ringe, am Anfang knackig, mit Schmieden langsamer und breiter
@@ -266,7 +266,7 @@ func im_spiel() -> void:
 				if runde == "gut": spiel.bratring.t_ms = spiel.bratring.ring_ms
 				spiel.bratring.tippe()
 			await process_frame
-		pruefe("%s: Schlaege" % runde, schlaege, 2 if runde == "gut" else 1)
+		pruefe("%s: Schlaege" % runde, schlaege, 3 if runde == "gut" else 1)
 		pruefe("%s: Zustand, Gold" % runde, [Abnutzung.punkte(dolch), z.gold], [100.0 if runde == "gut" else 40.0, 7])
 		pruefe("%s: Oberflaeche wieder da, Text steht" % runde, [spiel.ui.visible, spiel.ui.textfeld.visible], [true, true])
 		spiel.ui.schliesse_text()
