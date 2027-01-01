@@ -10,7 +10,7 @@ extends SceneTree
 # Teil A (läuft immer, auch mit KERNTEST=1 ohne Kaufmodelle): je Zweihandwaffe (Gegenstandskatalog grip_l_lokal) steht der gemessene Halbmesser
 # der Klinge in regeln/klinge.json wie beim Langschwert; ohne ihn zählt die ganze Breite samt Parierstange als Klinge
 # Grenzen (Bello 31.12.): kein Treffer über GRENZE_M zum sichtbaren Netz; Mitte und größte Lücke je Gegner nicht über denen des Langschwerts
-# (VERGLEICH, im selben Lauf gemessen, auf ganze cm); fünf Paare dürfen bis ANGENOMMEN; Zielwert LUFT_M wird je Waffe und Gegner nur gemeldet
+# (VERGLEICH, im selben Lauf gemessen, auf ganze cm); sieben Paare dürfen bis ANGENOMMEN; Zielwert LUFT_M wird je Waffe und Gegner nur gemeldet
 # Umgebung zum Eingrenzen: WAFFE, GEGNER, VOLK (Mensch:m,…), SAAT, RUNDEN; TREFF_LOG=1 druckt jeden Treffer
 # Aufruf im Ordner godot: --headless --path . --fixed-fps 30 -s res://tests/zweihand_treffer.gd -> "ZWEIHAND_TREFFER <n> Treffer, 0 Fehler"
 
@@ -30,9 +30,10 @@ const LUFT_M := 0.05         # Zielwert wie treffen_709.gd, nur gemeldet
 const GRENZE_M := 0.1
 const VERGLEICH := "longsword"
 ## Vom Chef angenommener Stand (Film 👍 454514479, als Grenze 👍 454514482, 01.01.): [Mitte, größte] der Lücken in ganzen cm, wo er über dem
-## Langschwert liegt. Nur diese fünf Paare; schlechter darf keines werden, neue Waffen gehören nicht hierher
+## Langschwert liegt. Hellebarde: 👍 454514494, 01.01. Nur diese sieben Paare; schlechter darf keines werden, neue Waffen gehören nicht hierher
 const ANGENOMMEN := {"greataxe gegen RATTE": [0, 2], "greataxe gegen SKELETT": [9, 11], "greataxe gegen WOLVES": [0, 1],
-	"greatsword gegen RATTE": [3, 8], "maul gegen RATTE": [0, 1]}
+	"greatsword gegen RATTE": [3, 8], "maul gegen RATTE": [0, 1],
+	"halberd gegen RATTE": [2, 3], "halberd gegen WOLVES": [0, 1]}
 const FENSTER := 3           # Bilder, wie treffen_709.gd
 const PUNKT_M := 0.65       # Maß des Langschwerts: 159 Treffer (Mensch m, Zwerg m, Orkblütige w), höchstens 0,64 m (gemessen 31.12.)
 const DICK_M := 0.08         # Axtblatt am Netz 0,071 m, Klinge 0,041 m; der alte Rückfall (halbe Parierstange) hatte 0,17 und 0,20 m
