@@ -2474,8 +2474,9 @@ func cast(kind: String, by: String, on: String, crit: bool, missed: bool, after_
 		_arkan_flug(k.figures[by], k.figures[on], missed, after_ms, aw)
 		return step_ms
 	# Ignaz 15.12. (Chef 14:01 „beim Feuerball musst du laufen“): Feuerzauber fliegen als Geschoss aus dem Combat Mega (R1), wenn
-	# werte.json fx.zauber einen Effekt der Art geschoss nennt und das Paket da ist; sonst malt zauber.gd wie bisher
-	var r1n: String = TrefferFx.fuer_zauber(kind) if kind != "MISSILES" else ""
+	# werte.json fx.zauber einen Effekt der Art geschoss nennt und das Paket da ist; sonst malt zauber.gd wie bisher. K1-137: auf jeder
+	# Grafikstufe (vorher nahm Niedrig diesen Weg, bekam aber kein Geschoss, und gemalt wurde auch nichts)
+	var r1n: String = TrefferFx.fuer_zauber(kind) if kind != "MISSILES" and TrefferFx.geschoss_aktiv() else ""
 	if r1n != "" and by != on and k.figures.has(by) and k.figures.has(on) and String(TrefferFx.eintrag(r1n).get("art", "")) == "geschoss" and TrefferFx.szene(r1n) != null:
 		k.fire_light(on, after_ms + Zauber.arrives(kind), Zauber.duration(kind) - Zauber.arrives(kind), kind == "FIREBALL")
 		_geschoss_flug(r1n, kind, k.figures[by], k.figures[on], missed, after_ms, aw)
