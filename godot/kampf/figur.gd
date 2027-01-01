@@ -5667,15 +5667,6 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	if weiten.size() >= 2 and von != Vector3.INF:
 		var g := rotation.y if is_nan(gier) else gier
 		vor = Vector3(sin(g), 0.0, cos(g)) * float(weiten[1 if daneben else 0])
-		if fighter.monster == null and _zweihand_schwert() and not daneben and _waffenhand() != "L" and not (vor_ebene.get("niedrig", {}) as Dictionary).is_empty():
-			var sk_2 := _find(model, "Skeleton3D") as Skeleton3D if model else null
-			var ms_2 := Tragen.faust_waffe(sk_2, "r", "einhand").basis.x.length() if sk_2 != null and sk_2.find_bone("hand_r") >= 0 and sk_2.find_bone("middle_01_r") >= 0 else 1.0
-			var vor_nied := clampf(1.14 - ms_2, 0.0, 0.14)
-			if vor_nied > 0.0 and other is Node3D:
-				var z_2d := Vector2((other as Node3D).position.x, (other as Node3D).position.z)
-				var e_2d := Vector2(von.x + vor.x, von.z + vor.z)
-				vor_nied = minf(vor_nied, maxf(0.0, e_2d.distance_to(z_2d) - 0.85))
-			vor += Vector3(sin(g), 0.0, cos(g)) * vor_nied
 		# 438a: seitlicher Versatz des Vorstoßes beim Treffer, wie die Ebene ihn rechnet (ebene.gd vorstoss „seit“)
 		var sv: Dictionary = vor_ebene.get("seit", {})
 		if not tief_wahl.is_empty():
@@ -8692,8 +8683,7 @@ func _schwung_klang_t() -> float:
 	var m: Dictionary = _waffen_stopp_regel().get("schwung_klang_s", {})
 	if m.has(schlag_name):
 		return float(m[schlag_name])
-	# Stab_sprung fällt gegen niedrige Ziele (Wolf) ab 1,30 s, zeitgleich mit landet - LANDS_MS; Schwung bei 1,20 s sichert den Vorlauf
-	return 1.20 if schlag_name == "Stab_sprung" else -1.0
+	return float((_waffen_stopp_regel().get("schwung_klang_rueckfall_s", {}) as Dictionary).get(schlag_name, -1.0))
 
 
 func schwung_rufen(fn: Callable) -> void:
@@ -8946,66 +8936,34 @@ func waffe_stoppt(anlass: String, ziel: Variant, lands_ms: int) -> void:
 		ziel.schild_fuehren(self, lands_ms)
 
 
-## woran die Waffe hält, als [Kapseln, Zahl der Schildkapseln vorn]: der Körper, davor beim Schild der Schild, bei der Parade die Waffe.
-## Beim Schild ohne die Arme: der Schildarm liegt an ihm, die Waffe hielte sonst am Arm statt am Schild
+## Körper von [z], an dem eine Zweihandwaffe hält und blutet: die Kapseln in der am Netz gemessenen Dicke (waffen_stopp.json zweihand_ziel)
 func _ziel_koerper(z: Variant) -> Array:
 	var ks: Array = z.koerper()
 	if _stoss_tiefe > 0.0 or not _zweihand_schwert() or z.fighter == null or z.fighter.monster == null:
 		return ks
-	var art := Arena.modell(z.fighter)
-	if not art in ["Skelett", "Wolf", "Riesenratte"]:
+	var teile: Array = (_waffen_stopp_regel().get("zweihand_ziel", {}) as Dictionary).get(Arena.modell(z.fighter), [])
+	if teile.is_empty():
 		return ks
 	var s := absf(z.model.global_transform.basis.get_scale().x) if z.model else 1.0
 	var out := []
 	for c: Array in ks:
+		var treffer: Array = []
 		if c.size() > 3:
 			var nl := String(c[3]).to_lower()
-			if art == "Skelett":
-				if nl == "skeletonknight_":
-					continue
-				if nl.contains("calf"):
-					out.append([c[0], c[1], 0.022 * s, c[3]])
-					continue
-				if nl.contains("foot"):
-					out.append([c[0], c[1], 0.023 * s, c[3]])
-					continue
-				if nl.contains("thigh"):
-					out.append([c[0], c[1], 0.022 * s, c[3]])
-					continue
-				if nl.contains("pelvis"):
-					out.append([c[0], c[1], 0.04 * s, c[3]])
-					continue
-				if nl.contains("neck") or nl.contains("hals"):
-					out.append([c[0], c[1], 0.04 * s, c[3]])
-					continue
-				if nl.contains("kopf"):
-					out.append([c[0], c[1], 0.06 * s, c[3]])
-					continue
-			elif art == "Wolf":
-				if nl.contains("head_top") or nl.contains("jaw"):
-					continue
-				if nl.contains("kopf"):
-					out.append([c[0], c[1], 0.022 * s, c[3]])
-					continue
-				if nl.contains("neck") or nl.contains("hals"):
-					out.append([c[0], c[1], 0.11 * s, c[3]])
-					continue
-				if nl.contains("spine"):
-					out.append([c[0], c[1], 0.15 * s, c[3]])
-					continue
-			elif art == "Riesenratte":
-				if nl.contains("root_nub") or nl.contains("tail"):
-					continue
-				if nl.contains("thigh"):
-					out.append([c[0], c[1], 0.04 * s, c[3]])
-					continue
-				if nl.contains("spine") or nl.contains("pelvis"):
-					out.append([c[0], c[1], 0.09 * s, c[3]])
-					continue
-		out.append(c)
+			for d: Array in teile:
+				var w := String(d[0])
+				if nl == w.substr(1) if w.begins_with("=") else nl.contains(w):
+					treffer = d
+					break
+		if treffer.is_empty():
+			out.append(c)
+		elif treffer[1] != null:
+			out.append([c[0], c[1], float(treffer[1]) * s, c[3]])
 	return out
 
 
+## woran die Waffe hält, als [Kapseln, Zahl der Schildkapseln vorn]: der Körper, davor beim Schild der Schild, bei der Parade die Waffe.
+## Beim Schild ohne die Arme: der Schildarm liegt an ihm, die Waffe hielte sonst am Arm statt am Schild
 func _stopp_objekte() -> Array:
 	var z: Variant = _stopp["ziel"]
 	var vorn: Array = z.schild_kapseln() if _stopp["anlass"] == "schild" else []
