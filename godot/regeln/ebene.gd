@@ -1148,11 +1148,8 @@ func wehr_am_platz(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 	return out
 
 
-static func _ziel_glieder(f: Figur, t: Figur, h: Dictionary) -> Array:
-	var gl: Array = h.get("glieder", t.form.get("glieder", []))
-	if Arena.ziel_dicke(t.modell).is_empty() or not _stoss_regel(f).is_empty():
-		return gl
-	return gl.map(func(c: Array) -> Array: return [c[0], c[1], c[2], c[3], c[4], c[5], minf(float(c[6]), 0.03)])
+static func _ziel_glieder(_f: Figur, t: Figur, h: Dictionary) -> Array:
+	return h.get("glieder", t.form.get("glieder", []))
 
 
 static func _rueck_weit(f: Figur, sr: Dictionary, ab_k: float, R: Dictionary) -> float:
