@@ -185,7 +185,7 @@ static func da(herkunft_: String = "Wachsoldat", geschlecht := "m") -> bool:
 # Auswahl aus dem Spielstand (870.4: der Held nach BRS)
 static func wahl(w: BrsHeld, z: Zustand) -> Dictionary:
 	return {"herkunft": w.herkunft if w else "Wanderer", "volk": volk_modell(w.volk) if w else "HUMAN", "aussehen": z.aussehen if z else {},
-		"ausruestung": w.ausruestung if w else {}}
+		"ausruestung": w.ausruestung if w else {}, "koecher_voll": not z.koecher.is_empty() if z else true}   # K1-120
 
 static func vorgabe(herkunft_: String, geschlecht := "m", volk := "HUMAN") -> Dictionary:
 	var v := VORGABE.duplicate()
@@ -267,15 +267,16 @@ static func baue(w: Dictionary, mats: Array) -> Node3D:
 	if sk == null:   # 680: Datei ohne Skelett (verschluesselt ohne Schluessel, beschaedigt): nichts liegen lassen, alte Figur
 		m.free()
 		return null
+	sk.set_meta("koecher_voll", bool(w.get("koecher_voll", true)))   # K1-120
 	if "--ohneheben" not in OS.get_cmdline_user_args(): sk.add_child(FigurenProbe.KopfHeben.new())   # UAL senkt den Kopf (Helfer 20:2x)
 	haltung(sk, String(w.get("volk", "HUMAN")), String(t["modell"]))
-	var umhang := bool(kl.get("umhang", false)) and Umhang.an(m, sk, String(t["modell"]))   # Rücken-Umhang (umhang.gd), nach Haltung und KopfHeben
+	var umhang := bool(kl.get("umhang", false)) and Umhang.an(m, sk, String(t["modell"]), String(kl.get("schnitt", "")))   # Rücken-Umhang (umhang.gd), nach Haltung und KopfHeben
 	Gebiet.male(m, null, 2, mats)
 	for x in mats:   # 463: Kleidung geschlossen (Innenseiten und Aermel verlieren in der Tiefe; toon.gdshader rueck, nach)
 		(x as ShaderMaterial).set_shader_parameter("rueck", RUECK)
 		(x as ShaderMaterial).set_shader_parameter("nach", NACH)
 		(x as ShaderMaterial).set_shader_parameter("innen_hell", 1.0)   # 2131: Innenseite der Kleidung in Stofffarbe (toon.gdshader)
-	if umhang: Umhang.faerbe(sk)
+	if umhang: Umhang.faerbe(sk, String(kl.get("stoff", "")))
 	Messung.teil("Haltung, Stoffe")
 	if not fertig:
 		haare(m, sk, String(t["modell"]), a, mats)
@@ -767,6 +768,7 @@ static func kleide(m: Node3D, w: Dictionary, modell: String) -> Dictionary:
 			if KOPFTEILE.has(tl): helm = String(tl)
 	var mh := []      # 2045: Kennungen der MakeHuman-Schrankteile (MH_SCHRANK)
 	var umhang := false
+	var schnitt := ["", ""]
 	for p in KLEID_PLAETZE:
 		var st = aus.get(p) if Beute.platz_an(p) else null   # Umhang ruht (held.json plaetze_aus): der Held trägt ihn nicht
 		# Rücken-Umhang (Chef 19.12., umhang.gd): statt des Umhangs der Tracht (Kleid_CLOAK) und des Schrankteils UMHANG, die über Arme
@@ -774,6 +776,7 @@ static func kleide(m: Node3D, w: Dictionary, modell: String) -> Dictionary:
 		if p == "CLOAK" and st is Dictionary and Umhang.da(modell):
 			zeig[p] = false
 			umhang = true
+			schnitt = Umhang.wahl(String(st.get("base", "")))   # K1-031: Schnitt und Stoff nennt der Gegenstand
 			continue
 		zeig[p] = st is Dictionary and teile.has(p)
 		if p == "HEAD" and helm != "":
@@ -843,7 +846,7 @@ static func kleide(m: Node3D, w: Dictionary, modell: String) -> Dictionary:
 				if bn.begins_with("unter_"): x.set_blend_shape_value(i, 1.0 if fremd_platz.has(bn.substr(6)) else 0.0)
 	var erg := {"kapuze": kap}
 	if helm != "": erg["helm"] = helm
-	if umhang: erg["umhang"] = true
+	if umhang: erg.merge({"umhang": true, "schnitt": schnitt[0], "stoff": schnitt[1]})
 	return erg
 
 # 431h Stufe 2: Teile eines Stuecks (Grundform; Einzelstuecke ueber ihre Grundform); leer (Mantel, Umhang): kleide zeigt das Teil der
@@ -1156,6 +1159,7 @@ static func bewaffne(m: Node3D, sk: Skeleton3D, aus: Dictionary) -> void:
 	# „schild“), eine Sperrebene hält das Tuch davor. Ohne Umhang bleibt alles wie abgenommen (spine_02, werte.json rueckenschild.luft)
 	var um: Dictionary = Umhang.daten().get("schild", {}) if Umhang.traegt(sk) else {}
 	var brust := im_raum(m, sk) * sk.get_bone_global_rest(bi)
+	Umhang.fuer_schild(sk, true)
 	var pts := haut_punkte(m, sk, false)
 	# 522 (Chef 04.11., 11:55: Streitkolben und Dolch angelegt, am Helden nichts): ein Dolch in der Nebenhand ist kein Schild; bis er
 	# einen eigenen Platz am Koerper hat, haengt nur ein Schild auf dem Ruecken
@@ -1231,6 +1235,7 @@ static func bewaffne(m: Node3D, sk: Skeleton3D, aus: Dictionary) -> void:
 		_haenge(m, sk, mi, anker, schild, t, "RueckenSchild")
 		if not um.is_empty(): Umhang.schild_ebene(sk, sk.get_bone_name(mi), anker, t)
 		aussen = minf(aussen, (oben.z + unten.z) * 0.5) - 0.10 - weg   # Schild mit Buckel (376.1 Lauf 2: bei 7 cm durchdrang der Buckel das Schwert)
+	Umhang.fuer_schild(sk, false)
 	# 417 Runde 6: Godot benennt den zweiten gleichnamigen Knoten „@Getragen@…“ bzw. „@Tragen@…“; „Getragen*“ fand ihn nicht, beim
 	# Wechsel der Ausruestung blieb der Schild der Paketbewegung in der Hand (Messung: zweiter Tragen-Knoten nie gefunden)
 	for alt in m.get_children():

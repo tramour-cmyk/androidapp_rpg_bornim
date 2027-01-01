@@ -112,3 +112,9 @@ for n in 1476 1478; do get "https://bigsoundbank.com/UPLOAD/mp3/$n.mp3" "bsb_$n.
 for f in cat_mewfood.wav cat_mewpurr.wav; do get "$O/$f" "$f"; done
 # Krähenrufe (kraehen.py, Chef 28.12.2026): Rabenkrähe nah 3461–3463, fern 3464, 3465 und zwei Krähen 0956 (BigSoundBank, CC0)
 for n in 3461 3462 3463 3464 3465 0956; do get "https://bigsoundbank.com/UPLOAD/flac/$n.flac" "bsb_$n.flac"; done
+# Ambossschläge (amboss.py, K1-075, Chef 31.12.2026): BigSoundBank 3590, Freesound-Vorschau 434339 und 321889, alle CC0
+get "https://bigsoundbank.com/UPLOAD/flac/3590.flac" bsb_3590.flac
+for p in 434/434339_6599148 321/321889_5503971; do
+    f="fs_$(basename "$p" | cut -d_ -f1).mp3"
+    [ -s "$f" ] || { curl -sSfL -m 120 -o "$f" "https://cdn.freesound.org/previews/$p-hq.mp3"; sleep 3; }
+done

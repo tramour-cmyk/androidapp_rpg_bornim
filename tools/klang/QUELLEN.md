@@ -412,6 +412,17 @@ Keine neue Aufnahme, nur gemischt aus Klängen, die schon im Spiel sind (alle CC
 | `netz_wurf_1–3` | `wipe_3` (1104 „Synthetic coat rubbed“), tiefer, weich an- und abschwellend | Joseph Sardin, BigSoundBank | https://bigsoundbank.com/synthetic-coat-rubbed-s1104.html |
 | `netz_treffer_1–3` | Aufschlag `loot_2` (dropLeather), Fasern `step_tallgrass_1–3` (1843), Zuziehen `wipe_3` (1104 „Synthetic coat rubbed“), jeweils tiefer gestimmt | Kenney, RPG Audio; Joseph Sardin, BigSoundBank | https://kenney.nl/assets/rpg-audio , https://bigsoundbank.com/running-in-the-tall-grass-s1843.html , https://bigsoundbank.com/synthetic-coat-rubbed-s1104.html |
 
+## Ambossschläge (31.12., `tools/klang/amboss.py`, im Spiel: `anvil_1–3`, `anvil_daneben_1`)
+
+Chef 31.12.2026, 19:33: „Vor allem brauchen wir auch ein Ambossgeräusch und am besten 3 verschiedene.“ Drei Aufnahmen von drei Ambossen, alle **CC0** („CC0 (public domain)“ bzw. „Creative Commons 0“ mit creativecommons.org/publicdomain/zero/1.0 auf der jeweiligen Quellseite), Lizenz geprüft am **31.12.2026**; Laden mit `tools/klang/holen.sh`. Tiefer gestimmt, Höhen gedämpft, Tiefen angehoben, Ausklang verkürzt; Anschlag 1 ms nach Dateibeginn; −19 LUFS (lautestes Fenster von 400 ms) in der Raumrechnung der Schenke. Keine Raumfassung im Spiel: der Amboss steht draußen vor Borins Schmiede (Chef 31.12., 20:57).
+
+| Klang im Spiel | Aufnahme(n) | Urheber, Paket | Lizenz & Prüfdatum | Quelle |
+|---|---|---|---|---|
+| `anvil_1` | 3590 „Anvil #2“, Schlag bei 8,57 s, vier Halbtöne tiefer | Pablo Bergel, BigSoundBank | CC0 (geprüft 31.12.2026) | https://bigsoundbank.com/anvil-2-s3590.html |
+| `anvil_2` | 434339 „Hammer hitting an anvil“ (Vorschau), Schlag bei 13,78 s, drei Halbtöne tiefer | draftcraft, Freesound | CC0 1.0 (geprüft 31.12.2026) | https://freesound.org/people/draftcraft/sounds/434339/ |
+| `anvil_3` | 321889 „Hammer and anvil“ (Vorschau, linker Kanal), Schlag bei 5,23 s, sechs Halbtöne tiefer | Duasun, Freesound | CC0 1.0 (geprüft 31.12.2026) | https://freesound.org/people/Duasun/sounds/321889/ |
+| `anvil_daneben_1` | 434339 „Hammer hitting an anvil“ (Vorschau), Schlag bei 7,59 s, sieben Halbtöne tiefer, Höhen ab 1,8 kHz gedämpft; Fehlschlag (Chef 31.12.: 👍 454514458) | draftcraft, Freesound | CC0 1.0 (geprüft 31.12.2026) | https://freesound.org/people/draftcraft/sounds/434339/ |
+
 ## Eigene Klänge (Synthese, keine fremde Aufnahme)
 
 Die 27 Kampfklänge `bite_1–3`, `block_1–3`, `crit_1–3`, `hit_pierce_1–3`, `hit_slash_1–3`, `hit_smash_1–3`, `miss_1–3`, `swing_1–3`, `swing_heavy_1–3` (`godot/daten/klang/sfx/*.wav`, mit Raumfassungen unter `godot/daten/klang/raum/`) sind eigene, synthetisch erzeugte Klänge und stammen aus keiner fremden Aufnahme (siehe `godot/tests/klang_test.gd`, „Kampfklang“). Nachgetragen am 26.12.2026 nach Geminis Abgleich aller Klangdateien mit dieser Liste.

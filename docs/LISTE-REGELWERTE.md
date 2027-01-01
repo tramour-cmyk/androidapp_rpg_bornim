@@ -2,13 +2,13 @@
 
 Nachschlagen (969, Chef 11.11., 15:49): jede Zahl des Bornimer Rollenspielsystems, mit der das Spiel heute rechnet, je Block die Regel als Satz (`DESIGN-BRS.md`), Formel und Erläuterung, die heutige Zahl und wo sie im Spiel gelesen wird. Aus `tools/sim444/werte.json` mit `python3 tools/regelwerte.py`.
 
-**Stand:** 38 Blöcke; die Seite gehört zu `werte.json` und zum Spielcode desselben Commits (der Bau prüft den Gleichstand mit `--pruefen`).
+**Stand:** 39 Blöcke; die Seite gehört zu `werte.json` und zum Spielcode desselben Commits (der Bau prüft den Gleichstand mit `--pruefen`).
 
 - **Ändern:** nur in `werte.json` auf einem Arbeitszweig (das Spiel liest die Datei, also testet der Chef); im selben Commit das Werkzeug laufen lassen und die Seite mit committen. Wer Einfluss nehmen will, nennt Block und Wert (z. B. `ueben.bedarf_teiler`).
 - **Herkunft** je Block: N = Nachschlagewerk DESIGN-BRS.md, B = LISTE-BESTIARIUM.md 'Werte 2.0', A = Annahme (im Nachschlagewerk ohne Zahl, hier gesetzt, damit gerechnet werden kann).
 - **wirkt in:** Dateien, die den Block lesen und den Schlüssel nennen (Spielcode ohne Tests, dazu die Simulation `tools/sim444`); Pfade unter `godot/`, „Sim.“ = die Simulation `tools/sim444` liest den Wert auch; „–“ heißt: im Code nicht unter diesem Namen gefunden (oft nur Simulation, über eine Hilfsfunktion gelesen oder noch nicht gebaut).
 
-**Blöcke:** [lauf](#lauf), [kerbe](#kerbe), [held](#held), [kampf](#kampf), [proben](#proben), [gegenwirkung](#gegenwirkung), [erfahrung](#erfahrung), [ueben](#ueben), [lehrmeister](#lehrmeister), [waffen](#waffen), [schulen](#schulen), [zauber](#zauber), [handlungen](#handlungen), [ruestungen](#ruestungen), [herkuenfte](#herkuenfte), [arena](#arena), [merkmale](#merkmale), [wirtschaft](#wirtschaft), [fortschritt](#fortschritt), [erschaffung](#erschaffung), [absichten](#absichten), [rast_1046](#rast_1046), [kampftraenke](#kampftraenke), [welt](#welt), [zustaende](#zustaende), [gegenstaende](#gegenstaende), [tragkraft](#tragkraft), [anzeige](#anzeige), [schwierigkeit](#schwierigkeit), [rueckenschild](#rueckenschild), [gang_volk](#gang_volk), [zweihand_haltung](#zweihand_haltung), [sammeln_haltung](#sammeln_haltung), [absicht_zusatz](#absicht_zusatz), [fx](#fx), [monster](#monster), [kennungen](#kennungen), [monsterregeln](#monsterregeln)
+**Blöcke:** [lauf](#lauf), [kerbe](#kerbe), [held](#held), [kampf](#kampf), [proben](#proben), [gegenwirkung](#gegenwirkung), [erfahrung](#erfahrung), [ueben](#ueben), [lehrmeister](#lehrmeister), [waffen](#waffen), [schulen](#schulen), [zauber](#zauber), [handlungen](#handlungen), [ruestungen](#ruestungen), [herkuenfte](#herkuenfte), [arena](#arena), [merkmale](#merkmale), [wirtschaft](#wirtschaft), [fortschritt](#fortschritt), [erschaffung](#erschaffung), [absichten](#absichten), [rast_1046](#rast_1046), [kampftraenke](#kampftraenke), [welt](#welt), [zustaende](#zustaende), [gegenstaende](#gegenstaende), [tragkraft](#tragkraft), [anzeige](#anzeige), [schwierigkeit](#schwierigkeit), [rueckenschild](#rueckenschild), [gang_volk](#gang_volk), [zweihand_haltung](#zweihand_haltung), [sammeln_haltung](#sammeln_haltung), [absicht_zusatz](#absicht_zusatz), [fx](#fx), [pfeile](#pfeile), [monster](#monster), [kennungen](#kennungen), [monsterregeln](#monsterregeln)
 
 ## lauf
 
@@ -447,6 +447,7 @@ Gelesen in: `regeln/mars.gd`, Sim.
 | `schule` | Schutzmagie | – | `regeln/brs_held.gd`, `regeln/kerbe.gd`, +2, Sim. |
 | `ruestung` | 2 | – | `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, +3, Sim. |
 | `kosten` | 4 | – | `regeln/kerbe.gd`, `regeln/mars.gd`, Sim. |
+| `ab` | 10 | K1-075 (Chef 31.12.): wer Schutzmagie frei wählt, kann ihn sofort | `regeln/brs_held.gd`, `regeln/mars.gd` |
 
 - **bannschild:** A: einmal je Kampf in Runde 1, Ruestung +2, Abzug mit Schutzmagie als Fertigkeit
 
@@ -2488,7 +2489,7 @@ Gelesen in: `regeln/kerbe.gd`, `regeln/mars.gd`, Sim.
 - **Regel** (`DESIGN-BRS.md` „10. Herstellen und Sammeln“): Fleisch, Fell, Knochen, Sehnen, Zähne – erlegte Tiere – Jagd (Zerlegen nach dem Sieg; ohne Jagd weniger und schlechtere Teile, nie nichts)
 - **Regel** (`DESIGN-BRS.md` „11. Ausrüstung: Seltenheit, Abnutzung und Reparatur“): am Kampfende verliert jedes angelegte Stück, das laut Katalog abnutzt, 4 Punkte × Stufenfaktor (stärkster Gegner) × Güte (Schlecht 1,5, Normal 1, Gut 0,75, Meisterhaft 0,5): Normal gegen gleich Starke Beschädigt nach 13, Defekt nach 25 Kämpfen.
 - **Herkunft der Zahlen:** Stufe 3 (447.3): N 8 Tiere beruhigen, N 10 Zerlegen, N 11 Abnutzung und Reparatur; Gold, Beute, Preise, Startausruestung aus der alten Fassung (Monsters.kt, Items.kt, Rules.kt; Katalog 458 'alt'); alles Uebrige A
-- **Gelesen von:** `regeln/abnutzung.gd`, `regeln/ansehen.gd`, `regeln/reparatur.gd`, `skripte/spiel.gd`, `tools/sim444/sim.py`
+- **Gelesen von:** `regeln/abnutzung.gd`, `regeln/ansehen.gd`, `regeln/flicken.gd`, `regeln/reparatur.gd`, `skripte/spiel.gd`, `tools/sim444/sim.py`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -2637,8 +2638,9 @@ Gelesen in: `regeln/reparatur.gd`, `skripte/spiel.gd`, Sim.
 
 Herkunft: Startausruestung je Waffen- und Ruestungsart: Gegenstand als Kennung (Name und Ladenpreis aus dem Gegenstandskatalog, 161 Schritt 1), Material und Reparaturrang nach N 11 (A)
 
-Gelesen in: `skripte/spiel.gd`, Sim.
+Gelesen in: `regeln/flicken.gd`, `skripte/spiel.gd`, Sim.
 
+- **flicken:** K1-075: Zweihänder, Stangenwaffen, Wurfwaffen und Schwere Rüstung für den Amboss (flicken.gd), Ränge nach DESIGN-BRS.md 11
 - **holz:** A: Boegen repariert der Schmied (Geselle), N 11 nennt Boegen beim Gesellen ohne Werkstoff
 
 #### wirtschaft.ausruestung.Einhänder
@@ -2648,8 +2650,8 @@ Gelesen in: Sim.
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `kennung` | longsword | – | Sim. |
-| `material` | Metall | – | Sim. |
-| `rang` | Geselle | – | Sim. |
+| `material` | Metall | – | `regeln/flicken.gd`, Sim. |
+| `rang` | Geselle | – | `regeln/flicken.gd`, Sim. |
 
 #### wirtschaft.ausruestung.Bogen
 
@@ -2658,8 +2660,8 @@ Gelesen in: Sim.
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `kennung` | shortbow | – | Sim. |
-| `material` | Holz | – | Sim. |
-| `rang` | Geselle | – | Sim. |
+| `material` | Holz | – | `regeln/flicken.gd`, Sim. |
+| `rang` | Geselle | – | `regeln/flicken.gd`, Sim. |
 
 #### wirtschaft.ausruestung.Dolche
 
@@ -2668,8 +2670,8 @@ Gelesen in: Sim.
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `kennung` | dagger | – | Sim. |
-| `material` | Metall | – | Sim. |
-| `rang` | Anfänger | – | Sim. |
+| `material` | Metall | – | `regeln/flicken.gd`, Sim. |
+| `rang` | Anfänger | – | `regeln/flicken.gd`, Sim. |
 
 #### wirtschaft.ausruestung.Stumpfe Waffen
 
@@ -2678,8 +2680,8 @@ Gelesen in: Sim.
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `kennung` | mace | – | Sim. |
-| `material` | Metall | – | Sim. |
-| `rang` | Anfänger | – | Sim. |
+| `material` | Metall | – | `regeln/flicken.gd`, Sim. |
+| `rang` | Anfänger | – | `regeln/flicken.gd`, Sim. |
 
 #### wirtschaft.ausruestung.Mittlere Rüstung
 
@@ -2688,26 +2690,54 @@ Gelesen in: Sim.
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `kennung` | chain_shirt | – | Sim. |
-| `material` | Metall | – | Sim. |
-| `rang` | Geselle | – | Sim. |
+| `material` | Metall | – | `regeln/flicken.gd`, Sim. |
+| `rang` | Geselle | – | `regeln/flicken.gd`, Sim. |
 
 #### wirtschaft.ausruestung.Leichte Rüstung
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `kennung` | leather | – | Sim. |
-| `material` | Leder | – | Sim. |
-| `rang` | Anfänger | – | Sim. |
+| `material` | Leder | – | `regeln/flicken.gd`, Sim. |
+| `rang` | Anfänger | – | `regeln/flicken.gd`, Sim. |
 
 #### wirtschaft.ausruestung.Schild
 
-Gelesen in: Sim.
+Gelesen in: `regeln/flicken.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `kennung` | shield | – | Sim. |
-| `material` | Metall | – | Sim. |
-| `rang` | Geselle | – | Sim. |
+| `material` | Metall | – | `regeln/flicken.gd`, Sim. |
+| `rang` | Geselle | – | `regeln/flicken.gd`, Sim. |
+
+#### wirtschaft.ausruestung.Zweihänder
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `material` | Metall | – | `regeln/flicken.gd`, Sim. |
+| `rang` | Geselle | – | `regeln/flicken.gd`, Sim. |
+
+#### wirtschaft.ausruestung.Stangenwaffen
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `material` | Metall | – | `regeln/flicken.gd`, Sim. |
+| `rang` | Geselle | – | `regeln/flicken.gd`, Sim. |
+
+#### wirtschaft.ausruestung.Wurfwaffen
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `material` | Metall | – | `regeln/flicken.gd`, Sim. |
+| `rang` | Anfänger | – | `regeln/flicken.gd`, Sim. |
+
+#### wirtschaft.ausruestung.Schwere Rüstung
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `material` | Metall | – | `regeln/flicken.gd`, Sim. |
+| `rang` | Meister | – | `regeln/flicken.gd`, Sim. |
 
 #### wirtschaft.ausruestung.material_fertigkeit
 
@@ -2715,7 +2745,7 @@ Gelesen in: Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `Metall` | Schmieden | – | – |
+| `Metall` | Schmieden | – | `regeln/flicken.gd` |
 | `Leder` | Schneidern | – | – |
 | `Stoff` | Schneidern | – | – |
 | `Holz` | Schmieden | – | – |
@@ -3009,6 +3039,37 @@ Gelesen in: Sim.
 | `leicht_s` | 1,5 | – | – |
 | `urteil_s` | 0,6 | – | – |
 
+### welt.flicken
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `herkunft` | Schmiedelehrling | – | `regeln/brs_held.gd` |
+| `tipp_dp` | 36 | – | – |
+| `metall` | Eisen, Platte, Kette, Schuppe, Schiene | – | – |
+| `holz` | quarterstaff, staff, wand | – | – |
+| `meisterwerk_guete` | 2 | – | – |
+| `meisterwerk_rang` | Meister | – | – |
+| `schlaege` | 0, 1, 2, 3 | – | – |
+| `uebung` | 1, 2, 3 | – | Sim. |
+| `ring_ms` | 1000 | – | – |
+| `ring_je_schmieden` | 42 | – | – |
+| `fenster_ms` | 260 | – | – |
+| `fenster_je_schmieden` | 10 | – | – |
+| `geh_max_s` | 4 | – | – |
+| `leicht_s` | 0,7 | – | – |
+| `urteil_s` | 0,6 | – | – |
+
+#### welt.flicken.gewicht
+
+Gelesen in: `regeln/brs_held.gd`
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `MEDIUM` | Mittlere Rüstung | – | `regeln/brs_held.gd` |
+| `HEAVY` | Schwere Rüstung | – | `regeln/brs_held.gd` |
+
+- **sonst:** Leichte Rüstung
+
 ### welt.ausdauer
 
 Gelesen in: `regeln/brs_held.gd`
@@ -3029,6 +3090,14 @@ Gelesen in: `regeln/brs_held.gd`
 | `forest` | Wald | – | – |
 | `deep_forest` | Tiefer Wald | – | – |
 | `cave` | Höhle | – | – |
+
+### welt.start_waffe
+
+Gelesen in: `regeln/brs_held.gd`
+
+| Eintrag | Einhänder | Bogen | Dolche | Stangenwaffen | Stumpfe Waffen | Wurfwaffen |
+|---|---|---|---|---|---|---|
+| Wanderer | shortsword | shortbow | dagger | spear | quarterstaff | throwing_knife |
 
 ### welt.start
 
@@ -3958,6 +4027,61 @@ Gelesen in: `kampf/treffer_fx.gd`
 | parade_waffe | parade_funken | 0,5 |
 | funken | klirren | 0,5 |
 | Stumpfe Waffen/treffer | wuchtschlag | 0,5 |
+
+## pfeile
+
+- **Herkunft der Zahlen:** K1-120 (Chef 30.12., 18:02 bis 18:57: Pfeile werden gezählt, fünf Arten, die Hälfte der normalen kommt zurück). Alle Zahlen VORLÄUFIG, Chef-Abnahme offen; Vorschlag und Rechnung vom 31.12. Preise im Gegenstandskatalog (Preis des Bündels)
+- **Gelesen von:** `regeln/pfeile.gd`
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `hoechstens` | 50 | – | `regeln/pfeile.gd` |
+| `zurueck_anteil` | 0,5 | – | `regeln/pfeile.gd` |
+| `ersatz` | arrow_wood, arrow_whittled, arrow_steel, arrow_fire, arrow_poison | ist die gewählte Art verschossen, nimmt der Held die nächste aus dieser Folge | `regeln/pfeile.gd` |
+
+### pfeile.alter_stand
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `arrow_wood` | 20 | – | – |
+
+### pfeile.schnitzen
+
+Gelesen in: `regeln/pfeile.gd`
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `art` | arrow_whittled | – | – |
+| `minuten` | 120 | – | – |
+| `grund` | 5 | – | `regeln/pfeile.gd` |
+| `jagd_je` | 10 | – | `regeln/pfeile.gd` |
+| `hoechstens` | 10 | – | `regeln/pfeile.gd` |
+
+### pfeile.start
+
+| Eintrag | arrow_wood |
+|---|---|
+| Jägerkind | 20 |
+
+### pfeile.beute
+
+Gelesen in: `regeln/pfeile.gd`
+
+| Eintrag | arrow_wood |
+|---|---|
+| goblin_archer | 0,5, 3 |
+
+### pfeile.arten
+
+Gelesen in: `regeln/pfeile.gd`
+
+| Eintrag | gruppe | schaden | ruestung | zurueck | buendel | zustand | runden |
+|---|---|---|---|---|---|---|---|
+| arrow_whittled | Bogen | 0,8 | 1 | ja |  |  |  |
+| arrow_wood | Bogen | 1 | 1 | ja | 20 |  |  |
+| arrow_steel | Bogen | 1,15 | 0,5 | ja | 10 |  |  |
+| arrow_poison | Bogen | 1 | 1 | nein | 5 | POISON | 3 |
+| arrow_fire | Bogen | 1 | 1 | nein | 5 | BURN | 2 |
 
 ## monster
 

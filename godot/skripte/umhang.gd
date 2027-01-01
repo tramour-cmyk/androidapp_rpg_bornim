@@ -22,8 +22,24 @@ static func daten() -> Dictionary:
 
 
 ## Netz je Tracht des Helden (held-klassen.json trachten.<modell>): Robe, Kapuze und Kutte tragen anders auf als das Kettenhemd
-static func datei(modell: String) -> String:
-	return "res://figuren/umhang_%s.bin" % modell
+## [schnitt]: Schnitt aus daten/umhang.json „schnitte“ (K1-031; gleiche Knochenketten, gleiche Maße); leer: der heutige Umhang
+static func datei(modell: String, schnitt := "") -> String:
+	return "res://figuren/umhang_%s%s.bin" % [schnitt + "_" if schnitt != "" else "", modell]
+
+
+## Tests und Filme: dieser Schnitt für jeden Umhang, auch wenn der Gegenstand keinen nennt; im Spiel nie gesetzt
+static var schnitt_probe := ""
+
+## Schnitt und Stoff, die der Gegenstand [base] nennt (Katalog: cape_schnitt, cape_textur; Einzelstücke sonst über ihre Grundform):
+## [Schnitt, Bild]. Ohne Angabe oder mit unbekanntem Schnitt ["", ""]: der heutige Umhang mit dem Bild aus „stoff“
+static func wahl(base: String) -> Array:
+	var e := Katalog.eintrag(base)
+	e = Katalog.eintrag(String(e.get("grundform", ""))).merged(e, true)
+	var s := schnitt_probe if schnitt_probe != "" else String(e.get("cape_schnitt", ""))
+	var sch: Dictionary = daten().get("schnitte", {})
+	if not sch.has(s): s = ""
+	var bild := String(e.get("cape_textur", ""))
+	return [s, bild if bild != "" else String((sch.get(s, {}) as Dictionary).get("bild", ""))]
 
 
 ## Tests des alten Wegs (Umhangteil der Tracht, Schrankteil UMHANG: gilt weiter für einen Körper ohne Rücken-Umhang) schalten den
@@ -42,9 +58,9 @@ static func traegt(sk: Skeleton3D) -> bool:
 
 ## Umhang ans Skelett: Knochen, Netze, Fall (Ruhe) und Schwingen. Nach Haltung und KopfHeben, vor Gebiet.male (die Netze werden wie
 ## die Figur gezeichnet, danach faerbe). false: Datei oder Maße fehlen
-static func an(m: Node3D, sk: Skeleton3D, modell: String) -> bool:
+static func an(m: Node3D, sk: Skeleton3D, modell: String, schnitt := "") -> bool:
 	if sk == null or not da(modell) or sk.find_bone("spine_03") < 0: return false
-	var p := datei(modell)
+	var p := datei(modell, schnitt)
 	if not _szenen.has(p): _szenen[p] = Gebiet.lade_glb(p)
 	var sz: Node3D = _szenen[p]
 	var csk := Gebiet.finde(sz, "Skeleton3D") as Skeleton3D if sz else null
@@ -72,6 +88,7 @@ static func an(m: Node3D, sk: Skeleton3D, modell: String) -> bool:
 		mi.skin = skin
 		sk.add_child(mi)
 		mi.skeleton = NodePath("..")
+		if schnitt != "" and n == "Cape_Ruecken": mi.set_meta("sitz", _heutiges(modell))
 	var ma: Dictionary = daten()["masse"][modell]
 	var fall := Fall.new()
 	fall.name = "CapeDrape"
@@ -80,6 +97,8 @@ static func an(m: Node3D, sk: Skeleton3D, modell: String) -> bool:
 	fall.steife = float((daten().get("feder", {}) as Dictionary).get("steife", 1.0))
 	fall.schwere = float((daten().get("feder", {}) as Dictionary).get("schwere", 0.0))
 	fall.gs = float(ma.get("gs", 1.0))
+	# ein Schnitt, der länger ist als der heutige Umhang, reicht unter die Ketten hinaus: um so viel weicht er der Ferse früher aus
+	fall.ueberhang = maxf(0.0, float((daten().get("schnitte", {}).get(schnitt, {}) as Dictionary).get("lang", 1.0)) - 1.0) * (float(ma.get("z_top", 0.0)) - float(ma.get("z_bottom", 0.0)))
 	fall.radius = float((daten().get("feder", {}) as Dictionary).get("radius", 0.01)) * float(ma.get("gs", 1.0))
 	sk.add_child(fall)
 	sk.add_child(_feder(sk, ma, daten().get("feder", {})))
@@ -189,13 +208,34 @@ static func schild_ebene(sk: Skeleton3D, knochen: String, anker: Transform3D, t:
 	sp.add_child(e)
 
 
+## Das Tuch des heutigen Umhangs: danach sitzt der Rückenschild bei jedem Schnitt (fuer_schild)
+static func _heutiges(modell: String) -> Mesh:
+	var p := datei(modell)
+	if not _szenen.has(p): _szenen[p] = Gebiet.lade_glb(p)
+	return (_szenen[p].find_child("Cape_Ruecken", true, false) as MeshInstance3D).mesh
+
+
+## Solange der Rückenschild angelegt wird (HeldFigur.bewaffne, [an]), gilt für einen Schnitt das Tuch des heutigen Umhangs: unter
+## einem kurzen Saum rutschte das Brett sonst an den Körper und drückte die Ketten, die für alle Schnitte dieselben sind
+static func fuer_schild(sk: Skeleton3D, an_: bool) -> void:
+	var t := sk.get_node_or_null("Cape_Ruecken") as MeshInstance3D
+	if t == null or not t.has_meta("sitz") or an_ == t.has_meta("eigen"): return
+	if an_:
+		t.set_meta("eigen", t.mesh)
+		t.mesh = t.get_meta("sitz")
+	else:
+		t.mesh = t.get_meta("eigen")
+		t.remove_meta("eigen")
+
+
 static func schild_weg(sk: Skeleton3D) -> void:
 	var alt := sk.get_node_or_null("CapeSpring/ShieldPlane")
 	if alt: alt.free()
 
 
 ## nach Gebiet.male: Wolle matt (nur Gold, Feuer, Magie glänzen), Kragen abgesetzt, Spangen dunkle Bronze (daten/umhang.json „stoff“)
-static func faerbe(sk: Skeleton3D) -> void:
+## [stoff]: Bild des Schnitts oder Gegenstands (wahl); leer: das des heutigen Umhangs
+static func faerbe(sk: Skeleton3D, stoff := "") -> void:
 	var st: Dictionary = daten().get("stoff", {})
 	for n in NETZE:
 		var mi := sk.get_node_or_null(String(n)) as MeshInstance3D
@@ -204,7 +244,7 @@ static func faerbe(sk: Skeleton3D) -> void:
 			var sm := mi.get_surface_override_material(i) as ShaderMaterial
 			if sm == null: continue
 			if String(n).begins_with("Cape_Spange"): sm.set_shader_parameter("tex", _farbe(st.get("spange", [1, 1, 1])))
-			else: sm.set_shader_parameter("tex", Gebiet.bild(String(st.get("bild", "weiss"))))
+			else: sm.set_shader_parameter("tex", Gebiet.bild(stoff if stoff != "" else String(st.get("bild", "weiss"))))
 			if n == "Cape_Kragen":
 				var k: Array = st.get("kragen", [1, 1, 1])
 				sm.set_shader_parameter("toenung", Vector3(float(k[0]), float(k[1]), float(k[2])))
@@ -235,6 +275,7 @@ class Fall extends SkeletonModifier3D:
 	var _bild := -1
 	var _name := ""
 	var _im_hieb := false
+	var ueberhang := 0.0           # so weit reicht der Schnitt unter die Ketten hinaus (m; der heutige Umhang: 0)
 	var duck := 0.0                # so weit gilt gerade der Fall für das geduckte Schleichen (fall.schleichen; 0: gar nicht)
 	var _geduckt := false
 	func _process_modification() -> void:
@@ -336,7 +377,7 @@ class Fall extends SkeletonModifier3D:
 			var u := duck * (1.0 - float(sl.get("rock", 1.0)))
 			er.position_offset = (l[0] as Vector3).lerp(l[2], u)
 			er.rotation_offset = (l[1] as Quaternion).slerp(l[3], u)
-		_fersen(sp, float((sl.get("ferse", [0.0, 0.0]) as Array)[0]), float((sl.get("ferse", [0.0, 0.0]) as Array)[1]) * gs * duck)
+		_fersen(sp, float((sl.get("ferse", [0.0, 0.0]) as Array)[0]), (float((sl.get("ferse", [0.0, 0.0]) as Array)[1]) * gs + ueberhang) * duck)
 		if duck <= 0.0: _schild(sk, sk.find_bone("cape_m_02"), 0.0)
 
 	## Beim geduckten Schritt hebt sich die hintere Ferse bis an den Saum: dort weicht das Tuch einer Kugel aus. Nur geduckt; bei 0 ist

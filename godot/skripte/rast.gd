@@ -115,6 +115,29 @@ static func braten(z: Zustand, hw: BrsHeld, gut: bool, zu_frueh := false) -> Str
 	var auf := z.fert_notiz()
 	return t.replace("{0}", Laden.name("roast_meat") + (" ×%d" % n if n > 1 else "")) + ("\n" + auf if auf != "" else "")
 
+# K1-120 Pfeile schnitzen am Lagerfeuer (Chef 30.12.); Zahlen werte.json „pfeile“ „schnitzen“; Texte Vorschlag vom 31.12., Abnahme offen
+const SCHNITZEN := {"de": "Pfeile schnitzen", "en": "Whittle arrows"}
+const SCHNITZEN_INFO := {"de": "%d Stunden, %d Pfeile", "en": "%d hours, %d arrows"}
+const SCHNITZEN_INFO_1 := {"de": "%d Stunden, %d Pfeil", "en": "%d hours, %d arrow"}
+static func schnitzbar(z: Zustand, hw: BrsHeld) -> int:
+	return Pfeile.schnitzbar(hw.fertigkeit("Jagd"), z.anzahl(String(Pfeile.w()["schnitzen"]["art"])), z.koecher_platz())
+
+static func schnitzen_info(z: Zustand, hw: BrsHeld) -> String:
+	if z.koecher_platz() < 1: return Sprache.t(Laden.KOECHER_VOLL)
+	var n := schnitzbar(z, hw)
+	return Sprache.t(SCHNITZEN_INFO_1 if n == 1 else SCHNITZEN_INFO) % [int(Pfeile.w()["schnitzen"]["minuten"]) / 60, n]
+
+## die Zeit vergeht, die Pfeile stecken im Koecher, Jagd ist geuebt; zurueck die Notiz („Geschnitzter Pfeil ×6“)
+static func schnitze(z: Zustand, hw: BrsHeld) -> String:
+	var n := schnitzbar(z, hw)
+	if n < 1: return schnitzen_info(z, hw)
+	var id := String(Pfeile.w()["schnitzen"]["art"])
+	vergeht(z, int(Pfeile.w()["schnitzen"]["minuten"]))
+	z.dazu(id, n)
+	z.uebe("Jagd")
+	var auf := z.fert_notiz()
+	return Laden.mit_anzahl(id, n) + ("\n" + auf if auf != "" else "")
+
 ## der naechste Wortlaut der Liste (504: nie zweimal derselbe hintereinander), gemerkt im Spielstand
 static func _wortlaut(z: Zustand, marke: String, liste: Array) -> String:
 	var i := Skript.wahl(z, marke, liste.size())

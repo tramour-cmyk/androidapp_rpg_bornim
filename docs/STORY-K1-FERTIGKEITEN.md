@@ -306,6 +306,7 @@ Bedingung: ein feindliches Tier (Wolf, Wildschwein, Riesenfledermaus) hat den He
 - Heute Schmieden und Bergbau, beides ohne Wirkung in Kapitel 1, dazu ein Kampfstab (stumpf); 959 gibt Stumpfe Waffen.
 - **Entfällt (954a.3 4 B, Chef 15:44):** Schärfen, Wetzen und Richten am Lagerfeuer; die Entwurfszeilen `[954a.1.wetzen]`, `[954a.1.richten]`, `[954a.1.geschaerft]` sind gestrichen (Git).
 - **Festgesetzt (954a.4): Flicken an Borins Amboss**, wie Abnahme 2.7 („Reparieren bei Borin“) und `DESIGN-BRS.md` 11 („selbst reparieren: Material, Werkort, Rang“). Borin flickt heute gegen Gold (`[447.4.ruf.borin.preis]`). Mit Schmieden steht daneben „Selbst flicken“: ohne Gold, mit dem Ring wie beim Knacken (je Schlag ein Ring); gelingt es, ist das Stück makellos, misslingt es, bleibt es, wie es war, und man darf es noch einmal versuchen. Was über dem Rang liegt (`DESIGN-BRS.md` 11), macht Borin; was weit darunter liegt, geht ohne Ring und übt nichts. Dazu einmal der **Auftrag Griffschalen**: wer Schmieden hat und Borin die drei Keilerhauer bringt, darf die Schalen selbst aufsetzen; der Lohn bleibt derselbe (`[356.hauer.lohn]`), auch wenn es misslingt.
+- **Gebaut (K1-075, Chef 31.12., 20:57: „Ans Haus, außenran“, schmieden „nur Leute, die halt Schmiedelehrling sind“):** Der Amboss steht im Dorf vor Borins ausgebrannter Schmiede (32/14), nicht in der Schenke. Nur die Herkunft Schmiedelehrling tippt ihn an und flickt; für alle anderen ist er ein Ding im Weg, in der freien Wahl bleibt Schmieden gesperrt. Von den Texten stehen die ohne Borin im Spiel: `geflickt` 2, `daneben` 1, `leicht` (`regeln/flicken.gd`, Zahlen `werte.json` `welt.flicken`). `knopf`, `amboss`, `zuschwer` und die übrigen Wortlaute sind nicht verbaut, die Griffschalen noch nicht.
 - **Bleibt weg:** eine Schmiede in Kapitel 1. Bei 30/13 steht Borins ausgebrannte Schmiede (Tür zu, Chef 09.12., 22:22; Frage 3 in `STORY-PLAN-K1.md` entschieden); der Amboss steht bei Borin im Gasthaus.
 
 `[954a.4.borin.knopf]` (bei Borin, nur mit Schmieden und einem Stück aus Metall, das nicht makellos ist; Leder und Stoff flickt die Fertigkeit Schneidern, in Kapitel 1 nicht wählbar) Selbst flicken (Schmieden) / EN: Mend it yourself (Smithing)
@@ -321,6 +322,11 @@ Bedingung: ein feindliches Tier (Wolf, Wildschwein, Riesenfledermaus) hat den He
 1. Der Hammer prallt ab. Das Stück bleibt, wie es war. — EN: The hammer glances off. The piece stays as it was.
 2. „Zu kalt geschlagen“, sagt Borin. „Mach's warm und noch mal.“ — EN: “Struck too cold,” says Borin. “Heat it and go again.”
 3. Daneben. Borin sagt nichts, aber er sieht hin. — EN: A miss. Borin says nothing, but he's watching.
+
+**Seit 31.12. (Chef, 20:57 und 👍 454514464)** steht der Amboss außen an der ausgebrannten Schmiede, ohne Borin. Dort gelten statt `amboss`, `knopf` und `zuschwer`:
+- Borin im Gasthaus, einmal, wenn der Schmiedelehrling Metall zu flicken hat: Hrmpf. Du hast das Handwerk gelernt? Mein Amboss steht noch draußen vor der Schmiede. Verbeul ihn mir nicht. / EN: Hrmph. You learned the trade? My anvil's still out in front of the smithy. Don't dent it.
+- Stück über dem Rang: Daran verdirbst du mehr, als du rettest. Noch. / EN: You'd ruin more than you'd save. For now.
+- nichts zu flicken: Der Amboss ist kalt. Du hast nichts, was ihn braucht. / EN: The anvil is cold. You have nothing that needs it.
 
 `[954a.4.borin.zuschwer]` (Stück über dem Rang) Hrmpf. Das ist nichts für deine Hände, noch nicht. Gib her. / EN: Hrmph. That's not for your hands, not yet. Give it here.
 

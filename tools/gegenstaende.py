@@ -35,6 +35,8 @@ AUFBAU = {
     "preis": (False, "Grundpreis in Gold (BRS, vor Ruf); 0 = unverkaeuflich; null = offen"),
     "netz": (False, "Modellnetz (455), z. B. Datei im Kaufrepo"),
     "teil": (False, "431h Stufe 2: Teile im Kleiderschrank (held_klassen.py SCHRANK_TEILE), Liste; leer = das Teil der eigenen Tracht (1569)"),
+    "cape_schnitt": (False, "K1-031: nur Umhänge: Schnitt aus godot/daten/umhang.json „schnitte“ (reise, soeldner, dieb, asche); ohne = der heutige Umhang"),
+    "cape_textur": (False, "K1-031: nur Umhänge: Stoff, wenn er vom Schnitt abweicht (Name des Bilds godot/daten/<name>.bild)"),
     "material": (False, "Material des Netzes (455); bei Sammelgut und Nahrung die Stoffart fuer die Last (werte.json tragkraft last_stoff, 2.9)"),
     "zeichen": (False, "Zeichnung/Tusche des Netzes (455)"),
     "modell": (False, "Quelle und Lizenz des Modells (LISTE-BESTAND.md)"),
@@ -48,7 +50,7 @@ AUFBAU = {
 }
 ARTEN = {
     "waffe": "Waffen", "schild": "Schilde", "ruestung": "Rüstung", "schmuck": "Schmuck", "fokus": "Zauberfokus",
-    "licht": "Licht", "einzelstueck": "Einzelstücke", "trank": "Tränke", "wurf": "Wurfgeschosse",
+    "licht": "Licht", "einzelstueck": "Einzelstücke", "trank": "Tränke", "wurf": "Wurfgeschosse", "munition": "Munition",
     "nahrung": "Nahrung", "rohstoff": "Rohstoffe", "werkzeug": "Werkzeug", "handlung": "Handlungsgegenstände",
 }
 PLAETZE = {"kopf", "oberkoerper", "arme", "beine", "umhang", "hals", "finger", "haupthand", "nebenhand", "beide_haende"}
@@ -243,7 +245,7 @@ def bezug_text(b, namen=None):
 
 def offen(g):
     return [k for k in ("stufe", "preis", "netz", "modell", "zustand", "text") if g.get(k) is None
-            and not (k in ("netz", "modell") and g["art"] in ("trank", "wurf", "nahrung", "rohstoff", "handlung"))
+            and not (k in ("netz", "modell") and g["art"] in ("trank", "wurf", "munition", "nahrung", "rohstoff", "handlung"))
             and not (k == "zustand" and g["art"] not in ("waffe", "schild", "ruestung", "werkzeug", "einzelstueck"))]
 
 

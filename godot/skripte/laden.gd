@@ -72,10 +72,20 @@ static func ding(id: String) -> Dictionary:
 
 static func name(id: String) -> String: return Sprache.t(ding(id).get("name", id))
 static func preis(id: String) -> int: return Katalog.preis(id)
-static func verkaeuflich(id: String) -> bool: return String(ding(id).get("art", "")) != "KEY" and preis(id) > 0
+static func verkaeuflich(id: String) -> bool: return not String(ding(id).get("art", "")) in ["KEY", "ARROW"] and preis(id) > 0   # K1-120: Pfeile nicht, sonst wird Schnitzen zur Goldquelle
 static func kaufpreis(hw: BrsHeld, id: String, nachlass_ := 0.0) -> int: return buy_price(hw, preis(id), nachlass_)
 static func verkaufspreis(hw: BrsHeld, id: String) -> int: return sell_price(hw, preis(id) / 2)
-static func kann_kaufen(z: Zustand, hw: BrsHeld, id: String, nachlass_ := 0.0) -> int: return z.gold / kaufpreis(hw, id, nachlass_)
+static func kann_kaufen(z: Zustand, hw: BrsHeld, id: String, nachlass_ := 0.0) -> int:
+	var n := z.gold / kaufpreis(hw, id, nachlass_)
+	return mini(n, z.koecher_platz() / Pfeile.buendel(id)) if Pfeile.ist(id) else n
+## K1-120: passt kein Buendel der Pfeilart [id] mehr in den Koecher?
+static func koecher_voll(z: Zustand, id: String) -> bool: return Pfeile.ist(id) and z.koecher_platz() < Pfeile.buendel(id)
+const KOECHER_VOLL := {"de": "Der Köcher ist voll.", "en": "The quiver is full."}   # K1-120, Vorschlag vom 31.12., Chef-Abnahme offen
+
+# K1-120, Vorschlag vom 31.12., Chef-Abnahme offen
+const PFEILE_AUF := {"de": "%d Pfeile aufgesammelt.", "en": "%d arrows recovered."}
+const PFEIL_AUF := {"de": "1 Pfeil aufgesammelt.", "en": "1 arrow recovered."}
+static func pfeile_text(n: int) -> String: return Sprache.t(PFEIL_AUF) if n == 1 else Sprache.t(PFEILE_AUF) % n
 
 static func mit_anzahl(id: String, n: int) -> String: return name(id) + (" ×%d" % n if n > 1 else "")
 
@@ -87,8 +97,10 @@ static func verkauft_name(s: Dictionary) -> String:
 func kaufe(z: Zustand, hw: BrsHeld, id: String, n: int = 1) -> String:
 	var p := kaufpreis(hw, id, nachlass) * n
 	if n < 1: return Sprache.u("nothing")
+	if Pfeile.ist(id) and z.koecher_platz() < n * Pfeile.buendel(id): return Sprache.t(KOECHER_VOLL)
 	if z.gold < p: return Sprache.u("notEnoughGold")
 	z.gold -= p
+	n *= Pfeile.buendel(id)
 	z.dazu(id, n)
 	z.uebe("Handeln")   # 471
 	if Auftraege.merkt(z, VERKAUF): z.merke(Zustand.BW_GEKAUFT, id, z.gemerkt(Zustand.BW_GEKAUFT, id) + n)   # nach dem Ueben geprueft

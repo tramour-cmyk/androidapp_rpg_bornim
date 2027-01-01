@@ -145,9 +145,11 @@ func kaufen() -> void:
 		var id := String(id_)
 		var p := Laden.kaufpreis(hw, id, laden.nachlass)
 		var unter := LadenSchirm.kurz(id, hw)   # 582: Kurzangabe wie alt (ShopScreen.kt 244), der Langtext erst im Kasten
-		unter.append(Menue.last_je(id))   # Viktor (Chef 11.12., 06:39)
+		if not Pfeile.ist(id): unter.append(Menue.last_je(id))   # Viktor (Chef 11.12., 06:39); K1-120: Pfeile ohne Last
 		if z.anzahl(id) > 0: unter.append(("Im Besitz: " if de else "Owned: ") + str(z.anzahl(id)))
-		reihe(Menue.vorrat_bild(id), Laden.name(id), farbe_ding(id) if z.gold >= p else Stil.DIM, unter, preis_text(p), func(): menge(id, true, 1))
+		var voll := Laden.koecher_voll(z, id)
+		if voll: unter.append(Sprache.t(Laden.KOECHER_VOLL))
+		reihe(Menue.vorrat_bild(id), Laden.mit_anzahl(id, Pfeile.buendel(id)), farbe_ding(id) if z.gold >= p and not voll else Stil.DIM, unter, preis_text(p), func(): menge(id, true, 1))
 	if laden.brauen or laden.nur_vorraete: return   # Morwen handelt nur mit Kraeutern und Traenken, Osric nur mit Verbänden (842)
 	luecke(8)
 	var ware := Laden.ware(z, hw)
@@ -451,6 +453,11 @@ func braukasten(r: Dictionary, n_: int, alle := false) -> void:
 	halter["kasten"] = dialog(Laden.name(aus), farbe_ding(aus), zl, [[brau, func(): sage(laden.braue_mehr(z, hw, r, n)); baue(), oft >= 1], [abbrechen(), func(): pass]])
 
 # ---------------------------------------------------------------- Kaesten
+# warum nichts geht: Koecher voll (K1-120), zu wenig Gold, nichts da
+func nicht_text(id: String, kauf: bool) -> String:
+	if kauf and Laden.koecher_voll(z, id): return Sprache.t(Laden.KOECHER_VOLL)
+	return Sprache.u("notEnoughGold") if kauf else Sprache.u("nothing")
+
 # 59.5 supplyDialog: Werte, Menge, Besitz vorher → nachher, Gold vorher → nachher; −, +, ×1, ×5, beim Verkauf Alle; der Preis folgt
 func menge(id: String, kauf: bool, n_: int, alle := false) -> void:
 	var stueck_ := Laden.kaufpreis(hw, id, laden.nachlass) if kauf else Laden.verkaufspreis(hw, id)
@@ -466,9 +473,9 @@ func menge(id: String, kauf: bool, n_: int, alle := false) -> void:
 	bild.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var zl: Array = [bild] + LadenSchirm.details(id, hw) + [
 		Stil.txt("%s: %d" % [Sprache.t(Laden.MENGE), n], 16),
-		Stil.txt(Sprache.t(Laden.BESITZ) + "%d → %d" % [z.anzahl(id), z.anzahl(id) + (n if kauf else -n)], 15, Stil.DIM),
+		Stil.txt(Sprache.t(Laden.BESITZ) + "%d → %d" % [z.anzahl(id), z.anzahl(id) + (n * Pfeile.buendel(id) if kauf else -n)], 15, Stil.DIM),
 		Stil.txt("%s: %d → %d" % [Sprache.u("gold"), z.gold, z.gold - preis if kauf else z.gold + preis], 15, Stil.DIM if most >= 1 else Spielstaende.mangel())]
-	if most < 1: zl.append(Stil.txt(Sprache.u("notEnoughGold") if kauf else Sprache.u("nothing"), 15, Spielstaende.mangel()))
+	if most < 1: zl.append(Stil.txt(nicht_text(id, kauf), 15, Spielstaende.mangel()))
 	var reihe_ := HBoxContainer.new()
 	reihe_.add_theme_constant_override("separation", int(6 * DP))
 	# 525 (ShopScreen.kt 347–349): die gewaehlte Schnellwahl bleibt markiert, „Alle“ als solche, auch wenn es 1 oder 5 sind
@@ -489,7 +496,7 @@ func menge(id: String, kauf: bool, n_: int, alle := false) -> void:
 			return
 		sage(laden.kaufe(z, hw, id, n) if kauf else laden.verkaufe(z, hw, id, n))
 		baue()
-	halter["kasten"] = dialog(Laden.name(id), farbe_ding(id), zl, [
+	halter["kasten"] = dialog(Laden.mit_anzahl(id, Pfeile.buendel(id)), farbe_ding(id), zl, [
 		["%s%s · %s" % [Sprache.u("buy") if kauf else Sprache.u("sell"), " ×%d" % n if n > 1 else "", preis_text(preis)], tu, most >= 1],
 		[abbrechen(), func(): pass]])
 
@@ -513,7 +520,7 @@ func menge_c(id: String, kauf: bool, n: int, most: int, alle := false) -> void:
 	var bild := Menue.bild_feld("ding-" + id, 48)
 	bild.name = "DingBild"
 	kopf_.add_child(bild)
-	var nm := Stil.zeile(Laden.name(id), 16, farbe_ding(id))
+	var nm := Stil.zeile(Laden.mit_anzahl(id, Pfeile.buendel(id)), 16, farbe_ding(id))   # K1-120: Pfeile im Bündel
 	nm.name = "Titel"
 	nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -523,7 +530,7 @@ func menge_c(id: String, kauf: bool, n: int, most: int, alle := false) -> void:
 	v.add_child(Spielstaende.zier())
 	for c in LadenSchirm.details(id, hw): v.add_child(c)
 	if most < 1:
-		v.add_child(Stil.txt(Sprache.u("notEnoughGold") if kauf else Sprache.u("nothing"), 15, Spielstaende.mangel()))
+		v.add_child(Stil.txt(nicht_text(id, kauf), 15, Spielstaende.mangel()))
 	else:
 		var neu_ := func(nn: int, ist_alle: bool): schleier.queue_free(); menge(id, kauf, nn, ist_alle)
 		var mr := HBoxContainer.new()
@@ -547,9 +554,9 @@ func menge_c(id: String, kauf: bool, n: int, most: int, alle := false) -> void:
 			var ia: bool = k[4]
 			wr.add_child(_seite_b(String(k[0]), bool(k[2]), (func(): neu_.call(nn, ia)) if bool(k[3]) else func(): pass, bool(k[3])))
 		v.add_child(wr)
-		v.add_child(Stil.txt(Sprache.t(Laden.BESITZ) + "%d → %d" % [z.anzahl(id), z.anzahl(id) + (n if kauf else -n)], 14, Spielstaende.ANGABE))
+		v.add_child(Stil.txt(Sprache.t(Laden.BESITZ) + "%d → %d" % [z.anzahl(id), z.anzahl(id) + (n * Pfeile.buendel(id) if kauf else -n)], 14, Spielstaende.ANGABE))
 		v.add_child(Stil.txt("%d %s → %d %s" % [z.gold, Sprache.u("gold"), z.gold - preis if kauf else z.gold + preis, Sprache.u("gold")], 14, Spielstaende.ANGABE))
-		v.add_child(Menue.last_aenderung(hw, z, Tragkraft.last_von(id) * n * (1 if kauf else -1)))   # Viktor (Chef 11.12., 06:37)
+		if not Pfeile.ist(id): v.add_child(Menue.last_aenderung(hw, z, Tragkraft.last_von(id) * n * (1 if kauf else -1)))   # Viktor (Chef 11.12., 06:37)
 	v.add_child(Spielstaende.linie())
 	var tu := func():
 		if alle and not kauf and n >= 2 and Bedienung.rueckfragen:   # 59e: alles von einem Ding verkaufen fragt noch einmal
@@ -618,7 +625,7 @@ static func details(id: String, hw: BrsHeld = null) -> Array:
 	var r: Array = [Stil.txt(Sprache.t(sel.get("name", s)), 14, Color(Menue.SELTEN.get(s, "e6ddcb")))]
 	# 944: ohne die Kurzangabe aus core (Würfeltext); 1663 (Chef 18.11., 14:17): die Kurzzeile ohne Würfel wie in der Liste, hell
 	for k in LadenSchirm.kurz(id, hw): r.append(Stil.txt(String(k), 14))
-	r.append(Stil.txt(Sprache.t(d.get("info", "")), 14, Stil.DIM))
+	if Sprache.t(d.get("info", "")) != "": r.append(Stil.txt(Sprache.t(d.get("info", "")), 14, Stil.DIM))   # K1-120: Pfeile haben noch keinen Langtext
 	return r
 
 func farbe_ding(id: String) -> Color:

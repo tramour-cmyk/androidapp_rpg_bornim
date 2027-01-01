@@ -34,6 +34,10 @@ daten/*
 # Rücken-Umhang 552 (Chef 19.12.): Zahlen und Stoffbild (Eigenbau, tools/blender348/v3/umhang_552.sh)
 !daten/umhang.json
 !daten/umhang-wolle.bild
+!daten/umhang-moor.bild
+!daten/umhang-rost.bild
+!daten/umhang-schilf.bild
+!daten/umhang-russ.bild
 # Leuchtfunke Welt und Kampfort (Chef 14.12., 10:28), Zahlen
 !daten/funke.json
 # Teiche im Kampf (Bello 28.12., 19:00), Zahlen
