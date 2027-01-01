@@ -59349,16 +59349,16 @@
   "_essen": "A: eine Mahlzeit heilt dazu 0,2 Leben je Punkt Kochen (alt: Modifikator Konstitution)",
   "braten": {
    "rang": 0,
-   "ring_ms": 1000,
-   "ring_je_kochen": 42,
-   "fenster_ms": 260,
-   "fenster_je_kochen": 10,
+   "ring_ms": 900,
+   "ring_je_kochen": 46,
+   "fenster_ms": 100,
+   "fenster_je_kochen": 9,
    "uebung": 1,
    "verlust": 1,
    "leicht_s": 1.5,
    "urteil_s": 0.6
   },
-  "_braten": "Abgenommen (Chef 28.12., 18:46: Braten willentlich; Ringtempo 29.12., Daumen 454514366; Regel DESIGN-BRS.md 8 Kochen, 966): Grundrezept Gebratenes Fleisch am Lagerfeuer (rast.gd braten). rang: Schwierigkeit des Rezepts als Rang (0 Anfaenger); liegt der Rang des Helden in Kochen darueber, kein Ring und Uebung mal ueben leicht_min. ring_ms: so lange schliesst sich der Ring bei Kochen 0, dazu ring_je_kochen je Punkt Kochen (Chef 29.12., 15:36: schnell ist schwieriger, der Ring zeigt das Koennen; 966 wie Knacken: die Fertigkeit macht ihn langsamer; 16:00: 1,5 s sind immer noch zu langsam, darum 1 s, bei Kochen 24, dem letzten Wert mit Ring, etwa 2 s statt der etwa 3 s aus 966); fenster_ms: so weit darf der Tipp daneben liegen (wie Gut im Kampf), dazu fenster_je_kochen je Punkt Kochen. Ein Ring brät alles rohe Fleisch; uebung einmal je Mahlzeit, nur wenn es gelingt; daneben verkohlen verlust Stueck, der Rest bleibt roh. leicht_s: so lange hockt er ohne Ring am Feuer; urteil_s: so lange steht der Ring nach dem Tippen",
+  "_braten": "Abgenommen (Chef 28.12., 18:46: Braten willentlich; Ringtempo 29.12., Daumen 454514366; Regel DESIGN-BRS.md 8 Kochen, 966): Grundrezept Gebratenes Fleisch am Lagerfeuer (rast.gd braten). rang: Schwierigkeit des Rezepts als Rang (0 Anfaenger); liegt der Rang des Helden in Kochen darueber, kein Ring und Uebung mal ueben leicht_min. ring_ms: so lange schliesst sich der Ring bei Kochen 0, dazu ring_je_kochen je Punkt Kochen (Chef 29.12., 15:36: schnell ist schwieriger, der Ring zeigt das Koennen; 966 wie Knacken: die Fertigkeit macht ihn langsamer; 16:00: 1,5 s sind immer noch zu langsam, darum höchstens 1 s, bei Kochen 24, dem letzten Wert mit Ring, etwa 2 s statt der etwa 3 s aus 966); fenster_ms: so weit darf der Tipp daneben liegen, dazu fenster_je_kochen je Punkt Kochen; der Ring zeigt es als Band. K1-140 (Chef 01.01., Daumen 454514483: am Anfang schwerer, ein ruhiger Ring; die Zahlen stellt er nach dem Testbuild nach): bei Kochen 0, 10, 24 Ring 900, 1360, 2004 ms, Fenster 100, 190, 316 ms, vorher 1000, 1420, 2008 und 260, 360, 500; Maß ist das leichte Schloss (1000 und 150 ms bei Können 10). Ein Ring brät alles rohe Fleisch; uebung einmal je Mahlzeit, nur wenn es gelingt; daneben verkohlen verlust Stueck, der Rest bleibt roh. leicht_s: so lange hockt er ohne Ring am Feuer; urteil_s: so lange steht der Ring nach dem Tippen",
   "sud": {
    "rezepte": {
     "potion": {
@@ -59378,10 +59378,12 @@
      "uebung": 2
     }
    },
-   "ring_ms": 1000,
-   "ring_je_alchemie": 42,
-   "fenster_ms": 260,
-   "fenster_je_alchemie": 10,
+   "ringe": 2,
+   "wechsel_s": 0.2,
+   "ring_ms": 850,
+   "ring_je_alchemie": 25,
+   "fenster_ms": 110,
+   "fenster_je_alchemie": 5,
    "perfekt_ms": 90,
    "perfekt_zweiter": 0.25,
    "kessel_felder": 3,
@@ -59389,7 +59391,7 @@
    "leicht_s": 1.5,
    "urteil_s": 0.6
   },
-  "_sud": "K1-051, Regel DESIGN-BRS.md 8 Alchemie (966, Chef 11.11., 15:58: mit Ring): der Held braut selbst an Morwens Kessel (laden.gd braue_selbst, spiel.gd braue_am_kessel). VORSCHLAG, Abnahme Chef offen: rang und uebung je Rezept (Schwierigkeit: Heiltrank und Kraeutertrank leicht, Grosser Heiltrank und Brandflasche schwer nach DESIGN-BRS.md 10; Uebung einmal je Sud, nur wenn er gelingt; liegt der Rang des Helden darueber, kein Ring und Uebung mal ueben leicht_min) und perfekt_zweiter (Chance auf einen zweiten Trank, bei perfekt dazu zu brauen_je_alchemie). Uebernommen: ring_ms, ring_je_alchemie, fenster_ms, fenster_je_alchemie, leicht_s, urteil_s wie braten (Ringtempo Chef 29.12.), perfekt_ms wie der Ring im Kampf (kampfort.gd PERFECT_MS). kessel_felder: so weit darf das Feuer mit dem Kessel vom Helden weg sein, geh_max_s: so lange darf er hingehen",
+  "_sud": "K1-051, Regel DESIGN-BRS.md 8 Alchemie (966, Chef 11.11., 15:58: mit Ring): der Held braut selbst an Morwens Kessel (laden.gd braue_selbst, spiel.gd braue_am_kessel). VORSCHLAG, Abnahme Chef offen: rang und uebung je Rezept (Schwierigkeit: Heiltrank und Kraeutertrank leicht, Grosser Heiltrank und Brandflasche schwer nach DESIGN-BRS.md 10; Uebung einmal je Sud, nur wenn er gelingt; liegt der Rang des Helden darueber, kein Ring und Uebung mal ueben leicht_min) und perfekt_zweiter (Chance auf einen zweiten Trank, bei perfekt dazu zu brauen_je_alchemie). K1-140 (Chef 01.01., Daumen 454514483): ringe abwechselnd hinein und hinaus, wechsel_s Pause dazwischen wie am Schloss, der erste Fehler verdirbt den Sud; ring_ms, fenster_ms und ihr Zuwachs je Punkt Alchemie: bei 0, 10, 24 Ring 850, 1100, 1450 ms, Fenster 110, 160, 230 ms (vorher wie braten); für perfekt zählt der letzte Ring. Uebernommen: leicht_s, urteil_s wie braten, perfekt_ms wie der Ring im Kampf (kampfort.gd PERFECT_MS). kessel_felder: so weit darf das Feuer mit dem Kessel vom Helden weg sein, geh_max_s: so lange darf er hingehen",
   "flicken": {
    "herkunft": "Schmiedelehrling",
    "tipp_dp": 36,
@@ -59404,15 +59406,15 @@
    "meisterwerk_rang": "Meister",
    "schlaege": [0, 1, 2, 3],
    "uebung": [1, 2, 3],
-   "ring_ms": 1000,
-   "ring_je_schmieden": 42,
-   "fenster_ms": 260,
-   "fenster_je_schmieden": 10,
+   "ring_ms": 700,
+   "ring_je_schmieden": 20,
+   "fenster_ms": 95,
+   "fenster_je_schmieden": 4.5,
    "geh_max_s": 4,
    "leicht_s": 0.7,
    "urteil_s": 0.6
   },
-  "_flicken": "K1-075 (gebilligt 11.11. 954a.3, Chef 31.12.): der Schmiedelehrling (herkunft; Chef 31.12., 20:57: nur er) flickt Metall selbst am Amboss vor Borins ausgebrannter Schmiede; tipp_dp: so nah am Amboss muss der Tipp liegen (flicken.gd, spiel.gd flicke_am_amboss), ohne Gold, je Schlag ein Ring. VORSCHLAG, Abnahme Chef offen: schlaege (Ringe nach Zustand: Makellos, Benutzt, Beschädigt, Defekt), uebung (je Rang des Stücks, einmal je Stück, nur wenn es gelingt). Übernommen: ring_ms, ring_je_schmieden, fenster_ms, fenster_je_schmieden, geh_max_s, urteil_s wie braten und sud. metall: Werkstoffe der Rüstung im Katalog; holz: Waffen aus Holz in Gruppen aus Metall; gewicht: Art der Rüstung in wirtschaft.ausruestung (dort Rang); leicht_s: Pause vor jedem Schlag ohne Ring",
+  "_flicken": "K1-075 (gebilligt 11.11. 954a.3, Chef 31.12.): der Schmiedelehrling (herkunft; Chef 31.12., 20:57: nur er) flickt Metall selbst am Amboss vor Borins ausgebrannter Schmiede; tipp_dp: so nah am Amboss muss der Tipp liegen (flicken.gd, spiel.gd flicke_am_amboss), ohne Gold, je Schlag ein Ring. VORSCHLAG, Abnahme Chef offen: schlaege (Ringe nach Zustand: Makellos, Benutzt, Beschädigt, Defekt), uebung (je Rang des Stücks, einmal je Stück, nur wenn es gelingt). K1-140 (Chef 01.01., Daumen 454514483): kurze Ringe; ring_ms, fenster_ms und ihr Zuwachs je Punkt Schmieden: bei 0, 10, 24 Ring 700, 900, 1180 ms, Fenster 95, 140, 203 ms (vorher wie braten). Übernommen: geh_max_s, urteil_s wie braten und sud. metall: Werkstoffe der Rüstung im Katalog; holz: Waffen aus Holz in Gruppen aus Metall; gewicht: Art der Rüstung in wirtschaft.ausruestung (dort Rang); leicht_s: Pause vor jedem Schlag ohne Ring",
   "knacken": {
    "fertigkeit": "Schlösser knacken",
    "dietrich_id": "lockpick",

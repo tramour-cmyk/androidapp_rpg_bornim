@@ -90,6 +90,11 @@ func schmied(wert: int) -> Array:
 
 func uebung(z: Zustand) -> float: return float((z.fert.get("uebung", {}) as Dictionary).get("Schmieden", 0.0))
 
+func mit(fert: String, k: int) -> BrsHeld:
+	var hw := BrsHeld.fuer_spiel("Ida", "Mensch", BrsHeld.WANDERER)
+	hw.geuebt = {fert: k}
+	return hw
+
 func amboss_regeln() -> void:
 	# Metall und Rang je Stueck
 	for x: Array in [["dagger", true, 0], ["mace", true, 0], ["throwing_knife", true, 0], ["longsword", true, 1], ["greatsword", true, 1], ["spear", true, 1],
@@ -114,7 +119,9 @@ func amboss_regeln() -> void:
 	pruefe("Schlaege nach Zustand", [70.0, 40.0, 0.0].map(func(p: float) -> int: return Flicken.schlaege(ding("dagger", p))), [1, 2, 3])
 	pruefe("Schwert zu schwer, als Geselle nicht mehr", [Flicken.zu_schwer(hw, ding("longsword")), Flicken.zu_schwer(schmied(25)[1], ding("longsword"))], [true, false])
 	pruefe("Dolch leicht erst als Geselle", [Flicken.leicht(hw, dolch), Flicken.leicht(schmied(25)[1], dolch)], [false, true])
-	pruefe("Ring und Fenster wie beim Braten, wachsen mit Schmieden", [Flicken.ring(hw), Flicken.fenster(hw)], [1420.0, 360.0])
+	# K1-140: kurze Ringe, am Anfang knackig, mit Schmieden langsamer und breiter
+	pruefe("Ring und Fenster wachsen mit Schmieden", [0, 10, 24].map(func(k: int) -> Array: return [Flicken.ring(schmied(k)[1]), Flicken.fenster(schmied(k)[1])]), [[700.0, 95.0], [900.0, 140.0], [1180.0, 203.0]])
+	pruefe("Schmieden hat die kuerzesten Ringe", [0, 10, 24].all(func(k: int) -> bool: return Flicken.ring(schmied(k)[1]) < Laden.sud_ring(mit("Alchemie", k))[0] and Laden.sud_ring(mit("Alchemie", k))[0] < Rast.braten_ring(mit("Kochen", k))), true)
 	# daneben: wie es war, keine Uebung; gelungen: makellos, eine Uebung, kein Gold
 	z.gold = 30
 	pruefe("daneben Text", Flicken.fertig(z, hw, dolch, false), "Der Hammer prallt ab. Das Stück bleibt, wie es war.")
