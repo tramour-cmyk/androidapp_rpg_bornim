@@ -60,7 +60,7 @@ func _env(n: String, d: String) -> PackedStringArray:
 func _lauf() -> void:
 	var waffen: Array = ZweiStuetzhand.lade_regeln().keys()
 	waffen.sort()
-	pruefe("greatsword" in waffen and "greataxe" in waffen and "maul" in waffen, "greatsword, greataxe oder maul fehlt unter den Zweihandwaffen (Gegenstandskatalog grip_l_lokal)")
+	pruefe("greatsword" in waffen and "greataxe" in waffen and "maul" in waffen and "halberd" in waffen, "greatsword, greataxe, maul oder halberd fehlt unter den Zweihandwaffen (Gegenstandskatalog grip_l_lokal)")
 	var hm: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string("res://regeln/klinge.json")) as Dictionary).get("halbmesser_m", {})
 	for w: String in waffen:
 		pruefe(hm.has(w) and float(hm.get(w, 0.0)) <= DICK_M, "%s: regeln/klinge.json halbmesser_m fehlt oder über %.2f m (%s)" % [w, DICK_M, hm.get(w, "–")])
