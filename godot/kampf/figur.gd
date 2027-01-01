@@ -467,7 +467,7 @@ static func eigene_haut(fi) -> bool:
 ## Kandidaten „Pro_…“ aus der UAL Pro), übertragen wie HeldFigur.bewegungen. Fehlen die Dateien (Bau ohne Kaufmodelle) oder
 ## steht ALTHELD=1, bleibt der bisherige Held (held.bin).
 const KAMPF_BEW := "res://daten/kampf-bewegungen.bin"
-const KAMPF_SCHLEIFEN := ["Kampfstehen", "P1_IdleCombat", "Pro_Sword_Idle", "SS_IdleCombat", "SS_WalkForward", "SS_RunForward", "SS_WalkBackwards", BOGEN_RUHE]
+const KAMPF_SCHLEIFEN := ["Kampfstehen", "P1_IdleCombat", "P2_IdleCombat", "P2_IdleBlock", "Pro_Sword_Idle", "SS_IdleCombat", "SS_WalkForward", "SS_RunForward", "SS_WalkBackwards", BOGEN_RUHE]
 ## 406: was held_kampf.py zu den Bewegungen misst (Tempo von Gehen und Rennen, Griff von Schild und Schwert, Aufschlag)
 const KAMPF_INFO := "res://daten/kampf-bewegungen.json"
 ## 438a: Sturz_<lage> und Auf_<lage> des Kaufhelden (sturz_kampf.py), Waffe und Schild schon beim Bau vom Körper freigerechnet
@@ -484,6 +484,53 @@ static var _wurf_regel_cache: Dictionary = {}
 ## „2 Handed Melee“), der Stab beidhändig nach vorn, die lange Seite schlägt auf; Griff, Aufschlag und Wechsel in regeln/stab.json
 const STAB_BEW := "res://daten/stab-bewegungen.bin"
 const ZAUBER_BEW := "res://daten/zauber-bewegungen.bin"
+const ZweiStuetzhand = preload("res://kampf/zwei_stuetzhand.gd")
+static var _zweihand_regel_cache: Dictionary = {}
+
+
+static func _zweihand_regeln() -> Dictionary:
+	if _zweihand_regel_cache.is_empty():
+		_zweihand_regel_cache = ZweiStuetzhand.lade_regeln()
+	return _zweihand_regel_cache
+
+
+static func _zweihand_regel(waffe_id := "") -> Dictionary:
+	if waffe_id == "":
+		return ZweiStuetzhand.lade_regel()
+	return _zweihand_regeln().get(waffe_id, {})
+
+
+func _zwei_waffen() -> Array:
+	return _zweihand_regeln().keys()
+
+
+func _zwei_aktiv_id() -> String:
+	if fighter == null or fighter.get("hero") == null:
+		return ""
+	var w: Variant = _in_hand()
+	return "" if w == null or w.get("id") == null else String(w.id)
+
+
+func _zwei_regel_aktiv() -> Dictionary:
+	return _zweihand_regel(_zwei_aktiv_id())
+
+
+func _zwei_ruhe() -> String:
+	return String(_zwei_regel_aktiv().get("ruhe", "P2_IdleCombat"))
+
+
+func _zwei_hiebe() -> Array:
+	return _zwei_regel_aktiv().get("hiebe", ["Stab_vor", "Stab_sprung"]) as Array
+
+
+func _zweihand_schwert() -> bool:
+	if not kauf or fighter.monster != null or anim == null or _schild() != "":
+		return false
+	var main := _zwei_aktiv_id()
+	if main == "" or not _zweihand_regeln().has(main):
+		return false
+	var r := _zwei_ruhe()
+	return r != "" and anim.has_animation(r)
 const ZAUBER_CAST_REGEL := "res://regeln/zauber_cast.json"
 static var _zauber_cast_regel: Dictionary = {}
 var _zauber_seq: int = 0
@@ -709,7 +756,7 @@ func _arm() -> void:
 		return
 	var main: String = _waffe_id()
 	if main != "":
-		var wm_skala := wurf_skala() if _ist_wurfwaffe_hand() else 1.0
+		var wm_skala := wurf_skala() if _ist_wurfwaffe_hand() else (_zwei_skala(sk, _waffenhand().to_lower(), main) if _waffenhand() != "L" and main in _zwei_waffen() else 1.0)
 		_hold(sk, _waffenhand(), main, GRIP_CM * CM, PALM_CM * CM, wm_skala)
 	var off: String = _schild()
 	if off != "":
@@ -871,7 +918,7 @@ func _arm_kauf(gleich := false) -> void:
 			anim.seek(0.0, true)
 		sk.force_update_all_bone_transforms()
 	var main: String = _waffe_id()
-	var wm_skala := wurf_skala() if _ist_wurfwaffe_hand() else 1.0
+	var wm_skala := wurf_skala() if _ist_wurfwaffe_hand() else (_zwei_skala(sk, _waffenhand().to_lower(), main) if _waffenhand() != "L" and main in _zwei_waffen() else 1.0)
 	if main != "" and _waffenhand() == "L":
 		_hold(sk, "L", main, GRIP_CM * CM, PALM_CM * CM, wm_skala)
 	elif main != "":
@@ -905,13 +952,38 @@ func _arm_kauf(gleich := false) -> void:
 		_idle()
 
 
+## Zweihandwaffen werden durch kleine Hände (Tragen.faust_waffe ms < 1,0, z. B. Orkblütiger:w 0,866×) nicht
+## unter Katalogmaß (1,0) geschrumpft; größere Hände behalten ihren Griffmaßstab. ZweiStuetzhand belässt
+## den Stützpunkt am Faustmaß (Tragen.faust_waffe * grip_l_lokal), sodass beide Hände am Schaft bleiben.
+func _zwei_skala(sk: Skeleton3D, s_: String, main: String, welche := "") -> float:
+	if not main in _zwei_waffen():
+		return 1.0
+	if welche == "":
+		welche = "einhand" if Tragen.gang_von(main, false) == "einhand" or not Arena.stoss_regel(main).is_empty() or main in _zwei_waffen() else ""
+	if welche == "" or sk.find_bone("hand_" + s_) < 0 or sk.find_bone("middle_01_" + s_) < 0:
+		return 1.0
+	var w_wahl := Tragen.faust_wahl(sk, s_, welche)
+	var d := Tragen.faust_daten(w_wahl)
+	if d.is_empty():
+		return 1.0
+	var hl := float(d.get("handlaenge", 0.113))
+	var lh := Tragen.faust_rahmen(sk, s_).basis.x.length()
+	if hl <= 0.001 or lh <= 0.001:
+		return 1.0
+	return maxf(1.0, hl / lh)
+
+
 ## 4.4.1 Weg 2: die Einhandwaffe (05.12.: auch der Stab) der rechten Hand in der festen Faust (kampf/feste_faust.gd); sonst wie bisher
 func _feste_faust(sk: Skeleton3D, main: String) -> void:
+	if sk.has_node("ZweiStuetzhand"):
+		var alt_z := sk.get_node("ZweiStuetzhand")
+		sk.remove_child(alt_z)
+		alt_z.queue_free()
 	if sk.has_node("FesteFaust"):
 		var alt := sk.get_node("FesteFaust")
 		sk.remove_child(alt)
 		alt.queue_free()
-	var welche := "einhand" if Tragen.gang_von(main, false) == "einhand" or not Arena.stoss_regel(main).is_empty() else ("stab" if Tragen.art_von(main) == "stab" else "")
+	var welche := "einhand" if Tragen.gang_von(main, false) == "einhand" or not Arena.stoss_regel(main).is_empty() or main in _zwei_waffen() else ("stab" if Tragen.art_von(main) == "stab" else "")
 	var s_ := "r"
 	if _waffenhand() == "L":     # 4.4.1 Bogen links: eigene feste Faust, die linke Hand gespiegelt
 		welche = "bogen" if Tragen.art_von(main) == "bogen" else ""
@@ -920,14 +992,24 @@ func _feste_faust(sk: Skeleton3D, main: String) -> void:
 		return
 	for at in sk.find_children("*", "BoneAttachment3D", true, false):
 		if at.has_meta("was") and String(at.get_meta("was")) == main and at.get_child_count() > 0:
+			var w_node := at.get_child(0) as Node3D
+			if s_ == "r" and main in _zwei_waffen():
+				var zs := ZweiStuetzhand.new()
+				zs.name = "ZweiStuetzhand"
+				zs.waffe = w_node
+				zs.modell = model
+				zs.anim = anim
+				zs.welche = welche
+				zs.regel = _zweihand_regel(main)
+				sk.add_child(zs)
 			var ff = preload("res://kampf/feste_faust.gd").new()
 			ff.name = "FesteFaust"
-			ff.waffe = at.get_child(0) as Node3D
+			ff.waffe = w_node
 			ff.knochen = sk.find_bone((at as BoneAttachment3D).bone_name)
 			ff.welche = welche
 			ff.seite = s_
 			ff.modell = model
-			ff.waffe_skala = wurf_skala() if _ist_wurfwaffe_hand() else 1.0
+			ff.waffe_skala = wurf_skala() if _ist_wurfwaffe_hand() else _zwei_skala(sk, s_, main, welche)
 			ff.alt = ff.waffe.transform
 			sk.add_child(ff)
 			return
@@ -1584,7 +1666,7 @@ func _play(name: String, blend := 0.15, ab := 0.0) -> void:
 		# Chef 20.12. (Kampfstehen ohne Schild): Hieb, Treffer und Ausweichen beginnen in der Haltung mit Schild; aus der erhobenen Klinge
 		# sprang sie mit der kurzen Blende (0,03–0,08 s). Die Paraden P1_ beginnen schon in der neuen Haltung
 		# (ebenso aus der Haltung mit Bogen)
-		if anim.current_animation == "P1_IdleCombat" and not name.begins_with("P1_") or anim.current_animation == BOGEN_RUHE and name != BOGEN_RUHE:
+		if anim.current_animation == "P1_IdleCombat" and not name.begins_with("P1_") or anim.current_animation == _zwei_ruhe() and name != _zwei_ruhe() and not name.begins_with("P2_") or anim.current_animation == BOGEN_RUHE and name != BOGEN_RUHE:
 			blend = maxf(blend, float(_parade_gegner_regel().get("held_stand_blende_s", 0.0)))
 		if name in PARTEI_GRUND and (name == BOGEN_RUHE) != (anim.current_animation == BOGEN_RUHE):     # K1-021: zwischen Sehne und Klinge
 			blend = maxf(blend, float(SchussHeld.lade().get("ruhe_blende_s", 0.0)))
@@ -1654,7 +1736,7 @@ func _play(name: String, blend := 0.15, ab := 0.0) -> void:
 ## Ruhebewegung der UAL (Idle_Loop, aus ihr Kampfstehen in kampf.py) atmet selbst zweimal in 2,5 s (Schulter 2,1 cm, Kopf 4°; gemessen
 ## 01.11.), beide Helden im Gleichtakt: in den Ruhebewegungen des Kampfs bleibt darum ihr erstes Bild stehen (_ohne_atem), das auch
 ## Anfang und Ende jeder Kampfbewegung ist, und nur die Schicht atmet.
-const ATEM_RUHE := ["Kampfstehen", "P1_IdleCombat", "Stehen", "SS_IdleCombat", BOGEN_RUHE]
+const ATEM_RUHE := ["Kampfstehen", "P1_IdleCombat", "P2_IdleCombat", "P2_IdleBlock", "Stehen", "SS_IdleCombat", BOGEN_RUHE]
 var atem = null
 
 func _atem_an() -> void:
@@ -1933,6 +2015,9 @@ func _idle(blende := -1.0) -> void:
 	if _einhand_ohne_schild():
 		_play("P1_IdleCombat", blende if blende >= 0.0 else 0.2)
 		return
+	if _zweihand_schwert():
+		_play(_zwei_ruhe(), blende if blende >= 0.0 else 0.2)
+		return
 	if _bogen_haltung():
 		_play(BOGEN_RUHE, blende if blende >= 0.0 else 0.2)
 		return
@@ -1955,7 +2040,8 @@ func _idle(blende := -1.0) -> void:
 		var z := RandomNumberGenerator.new()
 		z.seed = hash("%s/%s/%d" % [fighter.id, grund, _schleifen])
 		_schleifen += 1
-		anim.seek(_versatz_frei(grund, lang, z.randf() * lang), true)
+		var ab := _versatz_frei(grund, lang, z.randf() * lang)
+		anim.seek(_mess_stelle(grund) if bedroht() and _mess_stelle(grund) >= 0.0 else ab, true)
 
 
 ## 1006 (skelett_506 Lauf 361, 365: Stehen bei 0,38 und 0,42 s): der Zufall des Versatzes traf beim neuen Anfang der Schleife fast
@@ -1996,6 +2082,7 @@ func _versatz_frei(grund: String, lang: float, t0: float) -> float:
 func _process(_dt: float) -> void:
 	if stab_waffe != null:     # 175 C: Griff der Stabschläge mit der Bewegung
 		_stab_griff(anim.current_animation)
+	_halt_ruhe()
 	_shake()
 	_flughub()
 	if schild_faust != null:
@@ -2091,13 +2178,55 @@ func bedroht() -> bool:
 	return bedroht_bis >= 0 and _ruhe_uhr() < bedroht_bis
 
 
-func halt_fuer_hieb(ms: int) -> void:
+func halt_fuer_hieb(ms: int, auf_ms := 0) -> void:
 	bedroht_bis = _ruhe_uhr() + ms
+	var hr: Dictionary = sturz_regel.get("halt_ruhe", {})
+	_halt_ab = _ruhe_uhr() + maxi(0, auf_ms - int((float(hr.get("blende_s", 0.0)) + float(hr.get("vorlauf_s", 0.0))) * 1000.0))
 	fidget_at = 0
 	if anim and fighter.monster != null and String(anim.current_animation) in RUHE_GESTEN:
 		var grund := "Hocke" if pouncing else "Stehen"
 		if anim.has_animation(grund):
 			_play(grund, RUHE_BLENDE)
+
+
+## K1-038: die Stelle (s) der Grundschleife [grund], an der die Ebene den Körper gemessen hat (werte.json form_je_art „stelle_s“, je
+## Haltung); -1 ohne Messung: die Schleife läuft unter dem Hieb weiter wie bisher
+var _halt_ab := 0
+var _hielt := false
+func _mess_stelle(grund: String) -> float:
+	if fighter.monster == null:
+		return -1.0
+	var fo: Dictionary = Arena.form_figur(fighter)
+	for h: Dictionary in [fo] + (fo.get("haltungen", {}) as Dictionary).values():
+		if String(h.get("haltung", "")) == grund:
+			return float(h.get("stelle_s", -1.0))
+	return -1.0
+
+
+## wer Ziel eines Hiebs ist, geht vor dem Aufschlag weich an diese Stelle und bleibt dort bis zu dessen Ende; danach läuft die Schleife
+## von dort weiter (regeln/sturz.json halt_ruhe)
+func _halt_ruhe() -> void:
+	if anim == null or down or fighter.monster == null or (not _hielt and not bedroht()):
+		return
+	var grund := String(anim.current_animation)
+	if grund != ("Hocke" if pouncing else "Stehen"):
+		_hielt = false
+		return
+	if not bedroht():
+		_hielt = false
+		anim.play(grund, 0.0)
+		return
+	if _ruhe_uhr() < _halt_ab or (_hielt and anim.get_playing_speed() == 0.0):
+		return
+	var st := _mess_stelle(grund)
+	if st < 0.0:
+		return
+	if not _hielt:
+		anim.play(grund, float((sturz_regel.get("halt_ruhe", {}) as Dictionary).get("blende_s", 0.0)), 0.0)
+	else:
+		anim.play(grund, -1.0, 0.0)
+	anim.seek(st)
+	_hielt = true
 
 
 ## 900: der Körper als Ziel eines Hiebs wie koerper(), dazu die ganze Grundschleife (Hocke wendet den Kopf, Stehen blickt um) in
@@ -2443,7 +2572,7 @@ func _schritt_sync(dt: float) -> void:
 var wende := ""
 var wende_start := 0.0
 var _wende_kurve = null     # Leute.kauf_wende(anim), einmal je Figur
-const PARTEI_GRUND := ["SS_IdleCombat", "P1_IdleCombat", "Kampfstehen", "Stehen", "Pro_Sword_Idle", BOGEN_RUHE]
+const PARTEI_GRUND := ["SS_IdleCombat", "P1_IdleCombat", "P2_IdleCombat", "P2_IdleBlock", "Kampfstehen", "Stehen", "Pro_Sword_Idle", BOGEN_RUHE]
 ## 2179: Grad je Sekunde, mit denen Held und Gefährten zu einer neuen Richtung drehen (Losgehen, Ausholen): bei 30 Bildern/s 12° je Bild
 const PARTEI_DREH_DPS := 360.0
 ## 2179: so schnell dreht die Partei vor dem Losgehen mit der Drehbewegung (Spitze der weichen Wende, drehen_15894: 135°/s)
@@ -2478,9 +2607,10 @@ func _drehe_vor(dir: Vector3, t: float) -> void:
 	anim.play(n, Leute.WENDE_BLEND * (maxf(takt, 1.0) if anim.current_animation == "P1_IdleCombat" else 1.0))
 	anim.seek(0.0, true)
 	anim.speed_scale = takt
-	if _bogen_haltung():     # die angehängte Haltung begänne sonst ohne Blende (Hand 21 cm in einem Bild)
-		anim.set_blend_time(n, BOGEN_RUHE, float(_parade_gegner_regel().get("held_stand_blende_s", 0.0)))
-	for g in ([BOGEN_RUHE] if _bogen_haltung() else PARTEI_GRUND):     # 2199: endet die Wende vor dem nächsten Tun, steht er in der Grundhaltung, nicht ohne Bewegung
+	if _bogen_haltung() or _zweihand_schwert():     # die angehängte Haltung begänne sonst ohne Blende (Hand 21 cm in einem Bild)
+		var zr := BOGEN_RUHE if _bogen_haltung() else _zwei_ruhe()
+		anim.set_blend_time(n, zr, float(_parade_gegner_regel().get("held_stand_blende_s", 0.0)))
+	for g in ([BOGEN_RUHE] if _bogen_haltung() else ([_zwei_ruhe()] if _zweihand_schwert() else PARTEI_GRUND)):     # 2199: endet die Wende vor dem nächsten Tun, steht er in der Grundhaltung, nicht ohne Bewegung
 		if anim.has_animation(g):
 			anim.queue(g)
 			break
@@ -2502,14 +2632,19 @@ func _partei_blick(dt: float) -> void:
 	# K1-021: ebenso beide Arme aus der Bogenhaltung, damit der Pfeil in der Wende auf der Sehne bleibt
 	_ruhepfeil_auflegen()
 	var bogen := anim != null and String(anim.current_animation).begins_with("Drehen") and _bogen_haltung()
-	var dreht := bogen or _ss() and String(anim.current_animation).begins_with("Drehen")
+	var zwei_halt := anim != null and _zweihand_schwert() and (String(anim.current_animation).begins_with("Drehen") or gang == "zurück" and (String(anim.current_animation) == "Gehen" or String(anim.current_animation) in HeldFigur.RICHTUNG_NEU))
+	var dreht := bogen or zwei_halt or _ss() and String(anim.current_animation).begins_with("Drehen")
 	if dreht != _schild_dreht:
 		_schild_dreht = dreht
 		if not dreht and anim.current_animation == BOGEN_RUHE:     # die angehängte Haltung: die Arme liegen schon in ihr
 			_schild_ausblenden(BOGEN_RUHE, DREH_AUS_BLENDE_S)
+		elif not dreht and _zweihand_schwert() and anim.current_animation == _zwei_ruhe():
+			_schild_ausblenden(_zwei_ruhe(), DREH_AUS_BLENDE_S)
 		elif bogen:
 			_schild_halten(true, true, BOGEN_ARME, BOGEN_RUHE)
 			_arme_einblenden(float(SchussHeld.lade().get("arme_ein_s", 0.0)))
+		elif zwei_halt:
+			_schild_halten(true, true, WAFFEN_ARME, _zwei_ruhe())
 		elif dreht or (not _stich_schild_haelt and not (String(anim.current_animation).begins_with("SS_GetHit") or anim.current_animation == "Treffer")):     # das Zucken/Stich hält den Arm selbst
 			_schild_halten(dreht, true, WAFFEN_ARME)
 	elif not dreht and schild_halt != null and schild_halt.ziel_an != null:
@@ -5222,7 +5357,7 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 	busy_ms = int(t * 1000.0)
 	anlauf_ms = int(maxf(t_anlauf, 0.0) * 1000.0)
 	if other != null and other.has_method("halt_fuer_hieb") and auf >= 0.0:
-		other.halt_fuer_hieb(int((t + 0.2) * 1000.0))
+		other.halt_fuer_hieb(int((t + 0.2) * 1000.0), int(auf * 1000.0))
 	return 0 if auf < 0.0 else int(auf * 1000.0 / 0.42)
 
 
@@ -5337,7 +5472,7 @@ func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float, ya
 			nm = String(gw.name)
 			v = float(gw.m_je_s)
 		elif fighter.monster == null:
-			nm = "SS_WalkBackwards" if anim and anim.has_animation("SS_WalkBackwards") else "Gehen"
+			nm = "Gehen" if _zweihand_schwert() else ("SS_WalkBackwards" if anim and anim.has_animation("SS_WalkBackwards") else "Gehen")
 			v = _held_mps(nm) * (ANGRIFF_GANG if nm == "SS_WalkBackwards" else HELD_ZURUECK) if model != null else WALK_MPS
 		else:
 			nm = "Zurück" if weg.has("Zurück") and anim and anim.has_animation("Zurück") and not _zweibeiner() else "Gehen"
@@ -5347,6 +5482,8 @@ func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float, ya
 		var tf := float(tempo.get("Gehen", 1.0)) * (ABSETZ_TEMPO_717 if fighter.monster != null else 1.0)
 		tween.tween_callback(func() -> void:
 			gang = "zurück"
+			if _zweihand_schwert():
+				_schild_halten(true, true, WAFFEN_ARME, _zwei_ruhe())
 			if anim:
 				anim.play(nm_r, 0.15, 1.0 if vorw else -tf))
 	else:
@@ -5363,6 +5500,10 @@ func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float, ya
 			elif _ss() and anim and anim.has_animation("SS_WalkForward"):
 				nm = "SS_WalkForward"
 				k = ANGRIFF_GANG
+			elif _zweihand_schwert():
+				var gv := String(_zwei_regel_aktiv().get("gehen_vor", "Gehen_axt"))
+				if gv != "" and anim and anim.has_animation(gv):
+					nm = gv
 			v = (_held_mps(nm) if model != null else WALK_MPS) * k
 		else:
 			nm = _gangart(lang)
@@ -5490,6 +5631,11 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 					stich_nr += 1
 				else:
 					nm = String(h1[randi() % h1.size()])
+		elif _zweihand_schwert():
+			var h2: Array = _zwei_hiebe().filter(func(x: Variant) -> bool: return anim.has_animation(String(x)))
+			if not h2.is_empty():
+				nm = String(h2[stab_nr % h2.size()])
+				stab_nr += 1
 		auf = float(kampf_info.get("kontakt", {}).get(nm, HELD_AUFSCHLAG))
 		# Theo (Chef 14.12., 20:04: gegen bodennahe Gegner „von oben nach unten drauf schlagen“, Held und Gefährten; 595): gegen ein
 		# niedriges Ziel nennt die Ebene die Hiebe, deren Klinge an seinen Körper kommt, und ihren Aufschlag (ebene.gd „niedrig“).
@@ -5515,18 +5661,21 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 			var st_list: Array = _schild_stiche() if (_ss() and _ist_schild_stich_waffe()) else []
 			var eigene: Array = reicht.filter(func(x: Variant) -> bool: return (String(x).begins_with("SS_") or String(x) in st_list) if _ss() else not String(x).begins_with("SS_"))
 			var ist_st_r := (_einhand_ohne_schild() and _ist_stichwaffe()) or (_ss() and _ist_schild_nur_stich_waffe())
-			if ist_st_r:
+			var ist_zwei := _zweihand_schwert()
+			if ist_zwei:
+				eigene = reicht.filter(func(x: Variant) -> bool: return String(x) in _zwei_hiebe())
+			elif ist_st_r:
 				var st_quell: Array = EINHAND_STICHE if _einhand_ohne_schild() else st_list
 				var st_eig: Array = eigene.filter(func(x: Variant) -> bool: return String(x) in st_quell)
 				if not st_eig.is_empty():
 					eigene = st_eig
-			var aus: Array = eigene if not eigene.is_empty() else reicht
+			var aus: Array = eigene if not eigene.is_empty() else ([nm] if ist_zwei else reicht)
 			if ist_st_r:
 				nm = String(aus[(stich_nr - 1 if stich_nr > 0 else 0) % aus.size()])
 			else:
 				nm = String(aus[randi() % aus.size()])
 			auf = float(kampf_info.get("kontakt", {}).get(nm, HELD_AUFSCHLAG))     # der Aufschlag des getauschten Hiebs, nicht des gewürfelten
-		if nm in EINHAND_HIEBE:     # Aufschlag im Bild, mit dem die Ebene rechnet (werte.json form_je_art „t“)
+		if nm in EINHAND_HIEBE or (_zweihand_schwert() and nm in _zwei_hiebe()):     # Aufschlag im Bild, mit dem die Ebene rechnet (werte.json form_je_art „t“)
 			var fa: Dictionary = (Arena.form_figur(fighter).get("angriffe", {}) as Dictionary).get(nm, {})
 			auf = float(fa.get("t", auf))
 			winkel = deg_to_rad(float(fa.get("winkel", 0.0)))
@@ -5644,6 +5793,7 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	var neig_g := float((vor_ebene.get("neig", {}) as Dictionary).get(vor_nm, 0.0))
 	_stoss_tiefe = 0.0 if daneben else float((vor_ebene.get("eindring", {}) as Dictionary).get(vor_nm, 0.0))
 	_stoss_t = float(((Arena.form_figur(fighter).get("angriffe", {}) as Dictionary).get(vor_nm, {}) as Dictionary).get("t", INF)) if _stoss_tiefe > 0.0 else INF
+	_knapp_engste = _zweihand_schwert() and not daneben
 	if ist_sprung:
 		var ziel_ort := von + vor
 		var weite := Vector2(ziel_ort.x - absprung.x, ziel_ort.z - absprung.z).length()
@@ -5702,6 +5852,9 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 
 var _stoss_tiefe := 0.0     # Stoß: so tief (m) dringt die Waffe bei diesem Treffer ein, wie die Ebene es nennt (_ebene_angriff)
 var _stoss_t := INF     # Stoß: Stelle der Bewegung (s), an der die Ebene den Aufschlag rechnet (werte.json form_je_art „t“)
+# Treffer mit der Zweihandwaffe: geht sie knapp vorbei, hält sie am engsten Punkt, wenn sie in den nächsten kontakt.vorbei_s nicht näher kommt
+# (docs/regeln/2188-regelseite.md 3a, K1-037 bis K1-039)
+var _knapp_engste := false
 var _biss_halt := false     # 438a Teil 2: nach einem Biss hält er die genannte Abwehr, bis der Beißer zurück ist
 var _biss_ruck := false     # 438a Teil 2: dieser Treffer ist ein Biss mit Ruck (hurt zuckt dann nicht aus der Abwehr)
 var _neig_tw: Tween
@@ -5780,8 +5933,10 @@ func _stab() -> bool:
 func _held_mps(nm: String) -> float:
 	if nm.begins_with("SS_") and float(kampf_info.get("tempo", {}).get(nm, 0.0)) > 0.1:     # 406: aus held_kampf.py, am Fuß gemessen
 		return float(kampf_info["tempo"][nm]) * ss_f
-	var v: float = float(model.get_meta("rennen_m_je_s" if nm == "Rennen" else "gehen_m_je_s", 0.0))
-	return v if v > 0.1 else (WALK_MPS * 2.0 if nm == "Rennen" else WALK_MPS)
+	if nm == "Gehen_axt" and float(model.get_meta("gang_gehen_m_je_s", 0.0)) > 0.1:
+		return float(model.get_meta("gang_gehen_m_je_s"))
+	var v: float = float(model.get_meta("rennen_m_je_s" if nm.begins_with("Rennen") else "gehen_m_je_s", 0.0))
+	return v if v > 0.1 else (WALK_MPS * 2.0 if nm.begins_with("Rennen") else WALK_MPS)
 
 
 ## 406.2: Gehen zum Angriff so viel schneller als das Gehen des Satzes (Bewegung und Weg). 562 (Chef 04.11., 17:02: „völlig im
@@ -5968,6 +6123,10 @@ func _held_schlag(other, weiter := 0.0) -> int:
 		elif _ss() and anim.has_animation("SS_WalkForward"):
 			gn = "SS_WalkForward"
 			gf = ANGRIFF_GANG
+		elif _zweihand_schwert() and gn == "Gehen":
+			var gv_h := String(_zwei_regel_aktiv().get("gehen_vor", "Gehen_axt"))
+			if gv_h != "" and anim.has_animation(gv_h):
+				gn = gv_h
 		var von := position
 		var blick_vor: float = y_bis
 		for q in pts:
@@ -6054,7 +6213,12 @@ func _back_home(back: float, skip) -> void:
 	var way := from.distance_to(home)     # 1589.4: gerade Strecke, kein Umweg
 	# 562: mit Schild gleichmäßig (die Schritte laufen in einem Tempo; eine Kurve im Weg ließ die Füße in der Mitte gleiten)
 	var gleich := false
-	if anim and _gang_ss("Zurück") == "SS_WalkBackwards" and way > 0.2:
+	if _zweihand_schwert() and anim and anim.has_animation("Gehen") and way > 0.2:
+		gang = "zurück"
+		_schild_halten(true, true, WAFFEN_ARME, _zwei_ruhe())
+		anim.play("Gehen", 0.12, -clampf(way / back / (_held_mps("Gehen") if kauf else WALK_MPS), 1.0, WALK_MAX))
+		gleich = kauf
+	elif anim and _gang_ss("Zurück") == "SS_WalkBackwards" and way > 0.2:
 		# 406: mit Schild rückwärts wie der Satz (Schild bleibt oben), im Tempo seiner Schritte
 		anim.play("SS_WalkBackwards", 0.12, clampf(way / back / _held_mps("SS_WalkBackwards"), 1.0, WALK_MAX))
 		gleich = true
@@ -6076,7 +6240,13 @@ func _back_home(back: float, skip) -> void:
 			# PARTEI_DREH_DPS, auch wenn die Drehung dann länger dauert als der Weg
 			var t_dz := absf(rad_to_deg(dz)) / PARTEI_DREH_DPS if fighter.monster == null else minf(back, absf(rad_to_deg(dz)) / _turn_dps())
 			tween.parallel().tween_property(self, "rotation:y", rotation.y + dz, t_dz)
-	tween.tween_callback(func(): _guard(false); _face(); _idle())
+	tween.tween_callback(func() -> void:
+		gang = ""
+		if _zweihand_schwert():
+			_schild_ausblenden(_zwei_ruhe(), DREH_AUS_BLENDE_S)
+		_guard(false)
+		_face()
+		_idle())
 
 
 ## 399.2 (umweg_399: ohne Wurzelweg lief das Tier nach dem Biss gerade heim, durch den stehenden Nachbarn, bis −0,92 m): heim um
@@ -6665,6 +6835,8 @@ func _schild_halten(an: bool, ruhe := false, arme: Array = SCHILD_ARM, ruhe_nm :
 	if schild_halt == null:
 		schild_halt = ArmHold.new()
 		sk.add_child(schild_halt)
+		if sk.has_node("ZweiStuetzhand"):
+			sk.move_child(schild_halt, 0)
 	schild_halt.aus_loeschen()
 	if an:
 		schild_halt.poses.clear()
@@ -6819,7 +6991,7 @@ func _footprint() -> AABB:
 const MENSCH_KAPSELN := [["pelvis", "spine_03", 0.17], ["spine_03", "neck_01", 0.14], ["neck_01", "Head", 0.08], ["Head", "Head", 0.11],
 	["thigh_l", "calf_l", 0.08], ["thigh_r", "calf_r", 0.08], ["calf_l", "foot_l", 0.06], ["calf_r", "foot_r", 0.06],
 	["upperarm_l", "lowerarm_l", 0.06], ["upperarm_r", "lowerarm_r", 0.06], ["lowerarm_l", "hand_l", 0.05], ["lowerarm_r", "hand_r", 0.05]]
-const TIER_DICKE := [["tongue", 0.015], ["jaw", 0.04], ["ear", 0.02], ["tail", 0.04], ["pfote", 0.04], ["knee", 0.04], ["ankle", 0.035], ["leg", 0.05],
+const TIER_DICKE := [["tongue", 0.015], ["head_top", 0.02], ["jaw", 0.04], ["ear", 0.02], ["tail", 0.04], ["pfote", 0.04], ["knee", 0.04], ["ankle", 0.035], ["leg", 0.05],
 	["spine", 0.16], ["root", 0.16], ["neck", 0.11], ["kopf", 0.1], ["hals", 0.11], ["head", 0.08],
 	["thumb", 0.012], ["index", 0.012], ["middle", 0.012], ["ring", 0.012], ["pinky", 0.012], ["finger", 0.012], ["ball", 0.035], ["leaf", 0.012]]
 var _in_schichten := 0
@@ -7004,9 +7176,11 @@ func _schichten_schluessel(sk: Skeleton3D) -> Array:
 	var sd_t: float = float(sd_m.anim.current_animation_position) if sd_m != null and (sd_m.ziel_an != null or sd_m.ein_dauer > 0.0) and sd_m.anim != null else 0.0
 	var sd_st: Array = [bool(sd_m.active), sd_m.ziel_name, float(sd_m.aus_dauer), float(sd_m.aus_ab), float(sd_m.ein_dauer), sd_t] if sd_m != null else []
 	var zm_st: Array = zustand_mod.call("cache_schluessel") if zustand_mod != null and is_instance_valid(zustand_mod) else []
+	var zs_m: Variant = sk.get_node_or_null("ZweiStuetzhand")
+	var zs_st: Array = zs_m.call("cache_schluessel") if zs_m != null and is_instance_valid(zs_m) else []
 	var m_xf: Transform3D = model.global_transform if model != null else Transform3D.IDENTITY
 	return [sk.get_instance_id(), _pose_ver, _stab_zwei, anim_nm, cur_nm, f_rad, f_ax, f_act, f_auf, ff_act,
-		k_st, sh_st, a_st, n_st, kd_st, at_st, h_st, tr_st, sch_st, sd_st, zm_st, sk.global_transform, m_xf]
+		k_st, sh_st, a_st, n_st, kd_st, at_st, h_st, tr_st, sch_st, sd_st, zm_st, zs_st, sk.global_transform, m_xf]
 
 func _mit_schichten(fn: Callable, tag: String = "") -> Variant:
 	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
@@ -7135,12 +7309,17 @@ func kapseln() -> Array:
 const ZIEL_DICKE := [["spine", 0.15], ["chest", 0.14], ["belly", 0.14], ["waist", 0.13], ["pelvis", 0.15], ["body", 0.15], ["torso", 0.15],
 	["abdomen", 0.15], ["thorax", 0.12], ["neck", 0.08], ["head", 0.1], ["thigh", 0.08], ["upperarm", 0.06], ["upl", 0.05], ["upr", 0.05]]
 const KOERPER_AUS := ["axt", "waffe"]
+var _ziel_dicke: Variant = null
+var _ziel_ende: Variant = null
 const FINGER_TEILE := ["thumb", "index", "middle", "ring", "pinky", "finger"]
 func koerper() -> Array:
 	var ks: Array = kapseln()
 	if fighter.monster == null:
 		return ks
 	var s := absf(model.global_transform.basis.get_scale().x) if model else 1.0
+	if _ziel_dicke == null:
+		_ziel_dicke = Arena.ziel_dicke(Arena.modell(fighter))
+		_ziel_ende = ziel_ende(Arena.modell(fighter))
 	var out: Array = []
 	for c in ks:
 		var r: float = c[2]
@@ -7158,14 +7337,48 @@ func koerper() -> Array:
 				if nm.contains(w):
 					finger = true
 					break
-			if r <= 0.05 * s + 0.001 and not finger:
+			var netz := false
+			for d: Array in _ziel_dicke:     # am Netz gemessen (werte.json arena.ziel_dicke_je_art)
+				if nm.contains(String(d[0])):
+					r = float(d[1]) * s
+					netz = true
+					break
+			if not netz and r <= 0.05 * s + 0.001 and not finger:
 				for d in ZIEL_DICKE:
 					if nm.contains(String(d[0])):
 						r = float(d[1]) * s
 						break
 		if r >= 0.03 * s or finger:
+			if c.size() > 3 and not (_ziel_ende as Array).is_empty():
+				c = _an_haut(c, r, s, _ziel_ende)
 			out.append([c[0], c[1], r, c[3]] if c.size() > 3 else [c[0], c[1], r])     # 709: der Name für _hieb_bahn
 	return out
+
+
+## K1-038 (Regel 3a Schritt 3): wie weit (m, Maßstab 1) die sichtbare Haut über Anfang und Ende eines Knochens hinausreicht, am Netz
+## gemessen (werte.json arena.ziel_ende_je_art, Zeile ZIELENDE aus tests/mass_2188.gd): [[Teil des Namens, Anfang, Ende], …], null: nicht
+static func ziel_ende(key: String) -> Array:
+	return (Arena.w().get("ziel_ende_je_art", {}) as Dictionary).get(key, [])
+
+
+## so weit (m) rücken Anfang und Ende der Kapsel zurück, damit ihre runde Kappe (Halbmesser [r]) an der Haut endet; unter 0 vor: der
+## Knochen „Head“ von Goblin und Kobold endet am Schädelansatz, der Kopf darüber gehörte sonst nicht zum Ziel (K1-037)
+static func ziel_rueck(nm: String, r: float, s: float, enden: Array) -> Array:
+	for d: Array in enden:
+		if nm.to_lower().contains(String(d[0])):
+			return [0.0 if d[1] == null else r - float(d[1]) * s, 0.0 if d[2] == null else r - float(d[2]) * s]
+	return [0.0, 0.0]
+
+
+static func _an_haut(c: Array, r: float, s: float, enden: Array) -> Array:
+	var w := ziel_rueck(String(c[3]), r, s, enden)
+	var a: Vector3 = c[0]
+	var b: Vector3 = c[1]
+	var l := a.distance_to(b)
+	if l < 0.001 or (float(w[0]) == 0.0 and float(w[1]) == 0.0):
+		return c
+	var t0 := minf(float(w[0]) / l, 1.0)
+	return [a.lerp(b, t0), a.lerp(b, maxf(1.0 - float(w[1]) / l, t0)), c[2], c[3]]
 
 
 ## 601.1 (Chef 15.11., 11:02: der Pfeil „trifft dann unten eher in der Fußspitze, aber er zuckt oben zurück“): wo ein Geschoss
@@ -7247,7 +7460,16 @@ func _hieb_bahn(hn: String, versatz := 0.0) -> Array:
 		# angehängten Modells; ohne Maße wie bisher längs des Netzkastens (Knauf und Parierstange zählten dort mit)
 		var hm := klinge_halt(at)
 		if not hm.is_empty():
+			# K1-038 (Chef 01.01., 10:02; 2188-regelseite.md 3a Schritt 1): Axtblatt und Hammerkopf (waffen_stopp.json ohne_stich) am
+			# Netz wie bei Gegnerwaffen; die Linie vom Griff läuft dann im Stiel, nicht schräg zur Blattecke
+			var blatt := _zweihand_schwert() and was in (_waffen_stopp_regel().get("ohne_stich", []) as Array)
+			if blatt:
+				hm = hm.duplicate()
+				hm["spitze"] = (hm["griff"] as Vector3) + ((hm["spitze"] as Vector3) - (hm["griff"] as Vector3)).project(hm["achse"])
 			klinge.append([at.bone_idx, at.global_transform.affine_inverse() * (at.get_child(0) as Node3D).global_transform, hm])
+			if blatt:
+				for mm: Variant in at.find_children("*", "MeshInstance3D", true, false):
+					klinge.append([at.bone_idx, at.global_transform.affine_inverse() * mm.global_transform, _mesh_strecken(mm, _klinge_ab(was))])
 			continue
 		for mm: Variant in at.find_children("*", "MeshInstance3D", true, false):
 			var rel: Transform3D = at.global_transform.affine_inverse() * mm.global_transform
@@ -8400,14 +8622,14 @@ func parade_liste(von: Vector3) -> Array:
 		return []
 	var zwei := Tragen.art_von(main) == "stab" or (Tragen.gang_von(main, false) == "axt" and Arena.stoss_regel(main).is_empty())
 	var liste: Array
-	if zwei:
-		liste = ["P2_ParryFront", "P2_Blocked"]
+	if zwei:     # ohne P2_Blocked (Chef 01.01., 12:04: „auch die Abwehrhaltung ist falsch, weil so kann kein Mensch das halten“): Hände über Kreuz
+		liste = ["P2_ParryFront"]
 		if von != Vector3.INF:
 			var ang := parade_winkel(global_transform.basis.z, von - global_position)
 			if ang > PARADE_SEITE:
-				liste = ["P2_ParryLeft", "P2_Blocked"]
+				liste = ["P2_ParryLeft"]
 			elif ang < -PARADE_SEITE:
-				liste = ["P2_ParryRight", "P2_Blocked"]
+				liste = ["P2_ParryRight"]
 	else:
 		liste = ["P1_Blocked"] if anim.has_animation("P1_Blocked") else ["P1_IdleBlock"]     # Chef 19.12.: die starre Haltung nur als Ersatz
 	return liste.filter(func(x): return anim.has_animation(x))
@@ -8549,6 +8771,7 @@ func _parade_spielen(nm: String, vor_ms: int, k: float) -> void:
 const WAFFEN_STOPP := "res://regeln/waffen_stopp.json"
 static var waffen_stopp_regel: Dictionary = {}
 var _stopp := {}
+var klingenspur: Node3D = null     # das Band dieses Hiebs (kampfort.gd _fx_szene2)
 var _kontakt_cb: Array[Callable] = []
 var _blut_cb: Array[Callable] = []     # Auftrag 34: Blut an der Stelle und im Bild der Berührung (blut_rufen)
 var _schwung_cb := Callable()          # Klang des Schwungs nach der Bewegung des Schlags (schwung_rufen)
@@ -8580,16 +8803,23 @@ func _ohne_waffe() -> bool:
 ## (waffen_stopp.json „schwung_klang_s“: Zeit in der Bewegung des Schlags). [fn] wird gerufen, wenn der Schlag diese Zeit erreicht,
 ## mit true für Hiebe mit zwei Schwüngen („schwung_klang_dazu“: der Schwung vor der Soll-Zeit klingt danach trotzdem);
 ## steht der Schlag nicht in den Daten, bleibt es beim Klang vor der Soll-Zeit (klang.gd kampf)
+func _schwung_klang_t() -> float:
+	var m: Dictionary = _waffen_stopp_regel().get("schwung_klang_s", {})
+	if m.has(schlag_name):
+		return float(m[schlag_name])
+	return float((_waffen_stopp_regel().get("schwung_klang_rueckfall_s", {}) as Dictionary).get(schlag_name, -1.0))
+
+
 func schwung_rufen(fn: Callable) -> void:
-	if (_waffen_stopp_regel().get("schwung_klang_s", {}) as Dictionary).has(schlag_name):
+	if _schwung_klang_t() >= 0.0:
 		_schwung_cb = fn
 
 
 func _schwung_bild() -> void:
-	if anim == null or not lunging():
+	var t := _schwung_klang_t()
+	if anim == null or not lunging() or t < 0.0:
 		_schwung_cb = Callable()
-	elif String(anim.current_animation) == schlag_name \
-			and anim.current_animation_position >= float(_waffen_stopp_regel()["schwung_klang_s"].get(schlag_name, 0.0)):
+	elif String(anim.current_animation) == schlag_name and anim.current_animation_position >= t:
 		var fn := _schwung_cb
 		_schwung_cb = Callable()
 		fn.call(schlag_name in (_waffen_stopp_regel().get("schwung_klang_dazu", []) as Array))
@@ -8673,18 +8903,19 @@ func _blut_bild(dt: float) -> void:
 		for i in w.size():
 			weg = maxf(weg, maxf(((w[i][0] as Vector3) - (w_alt[i][0] as Vector3) - gang).length(), ((w[i][1] as Vector3) - (w_alt[i][1] as Vector3) - gang).length()))
 		if leib.is_empty():
-			leib = _stopp["ziel"].koerper()
+			leib = _ziel_koerper(_stopp["ziel"])
 		# gemessen wird die Stellung im Bild, nicht der Weg dazwischen: eine Klinge dreht sich im Schwung bis 2 m je Bild, die gerade
 		# Verbindung zweier Stellungen ginge durch Körper, die sie nie berührt (gemessen 24.12.: Goblin mit Helm, Hieb)
 		# das Tempo dieses oder des Bilds davor: viele Schwünge bewegen die Klinge nur jedes zweite Bild
 		var tempo_w: float = maxf(weg, float(_stopp["blut_weg"].get(gruppe, 0.0))) / dt
 		_stopp["blut_weg"][gruppe] = weg
+		var vor_schlag := _zweihand_schwert() and gruppe == "haupt" and float(_stopp["uhr"]) < float(r["ab_s"]) and not (_waffen_stopp_regel().get("schwung_klang_s", {}) as Dictionary).has(schlag_name)
 		var m: Array = _stopp_stelle(w, leib)
 		if float(m[0]) > float(b["beruehrt_m"]):
 			_stopp["blut_frei"][gruppe] = true
 		# je Waffe einmal im Schwung; die Hauptwaffe noch einmal, wo der Waffenhalt sie anhält (steht sie seitdem am Körper, ist es
 		# dieselbe Berührung)
-		elif tempo_w >= float(b["tempo_m_s"]) and bool(_stopp["blut_frei"].get(gruppe, true)):
+		elif not vor_schlag and tempo_w >= float(b["tempo_m_s"]) and bool(_stopp["blut_frei"].get(gruppe, true)):
 			_stopp["blut_frei"][gruppe] = false
 			_blut_feuern(gruppe + "_schwung", m[1])
 	# ohne Berührung: die engste Stelle der Hauptwaffe um den Aufschlag merken (ab kontakt.ab_s, das Ausholen zählt nicht)
@@ -8692,7 +8923,7 @@ func _blut_bild(dt: float) -> void:
 		_stopp["blut_naeher"] = false
 		return
 	if leib.is_empty():
-		leib = _stopp["ziel"].koerper()
+		leib = _ziel_koerper(_stopp["ziel"])
 	var e: Array = _stopp_stelle(jetzt["haupt"], leib)
 	_stopp["blut_naeher"] = float(e[0]) < float(_stopp["blut_fern"])     # die Klinge kommt noch näher: der Aufschlag steht noch aus (Krogg: bis 0,24 s nach dem Soll-Aufschlag)
 	_stopp["blut_fern"] = e[0]
@@ -8829,6 +9060,32 @@ func waffe_stoppt(anlass: String, ziel: Variant, lands_ms: int) -> void:
 		ziel.schild_fuehren(self, lands_ms)
 
 
+## Körper von [z], an dem eine Zweihandwaffe hält und blutet: die Kapseln in der am Netz gemessenen Dicke (waffen_stopp.json zweihand_ziel)
+func _ziel_koerper(z: Variant) -> Array:
+	var ks: Array = z.koerper()
+	if _stoss_tiefe > 0.0 or not _zweihand_schwert() or z.fighter == null or z.fighter.monster == null:
+		return ks
+	var teile: Array = (_waffen_stopp_regel().get("zweihand_ziel", {}) as Dictionary).get(Arena.modell(z.fighter), [])
+	if teile.is_empty():
+		return ks
+	var s := absf(z.model.global_transform.basis.get_scale().x) if z.model else 1.0
+	var out := []
+	for c: Array in ks:
+		var treffer: Array = []
+		if c.size() > 3:
+			var nl := String(c[3]).to_lower()
+			for d: Array in teile:
+				var w := String(d[0])
+				if nl == w.substr(1) if w.begins_with("=") else nl.contains(w):
+					treffer = d
+					break
+		if treffer.is_empty():
+			out.append(c)
+		elif treffer[1] != null:
+			out.append([c[0], c[1], float(treffer[1]) * s, c[3]])
+	return out
+
+
 ## woran die Waffe hält, als [Kapseln, Zahl der Schildkapseln vorn]: der Körper, davor beim Schild der Schild, bei der Parade die Waffe.
 ## Beim Schild ohne die Arme: der Schildarm liegt an ihm, die Waffe hielte sonst am Arm statt am Schild
 func _stopp_objekte() -> Array:
@@ -8837,7 +9094,8 @@ func _stopp_objekte() -> Array:
 	var n := vorn.size()
 	if _stopp["anlass"] == "parade":
 		vorn = z._waffe_kapseln(true)
-	return [vorn + (z._koerper_ohne_arme() if n > 0 else z.koerper()), n]
+	var leib: Array = z._koerper_ohne_arme() if n > 0 else _ziel_koerper(z)
+	return [vorn + leib, n]
 
 
 static func _arm_oder_finger(nm: String) -> bool:
@@ -9111,6 +9369,23 @@ func _stopp_schlag_wert(feld: String, schlag: String, vorgabe: float) -> float:
 	return vorgabe
 
 
+## ab wann (Zeit in der Bewegung) die Waffe [wogegen] zwischen [von] und [bis] näher kommt als [nah_m], -1: gar nicht. Der Schlag wird
+## dazu in [n] Schritten voraus gestellt und gemessen und steht danach wieder bei [von]
+func _kommt_naeher(von: float, bis: float, n: int, wogegen: Array, nah_m: float, sk: Skeleton3D) -> float:
+	var wann := -1.0
+	for i in range(1, n + 2):     # der letzte Schritt stellt den Schlag zurück
+		var t: float = von if i > n or wann >= 0.0 else lerpf(von, bis, float(i) / n)
+		anim.seek(t, true, true)
+		if sk:
+			_schichten_rufe_neu += 1
+			_schichten_anwenden(sk)
+		if t == von:
+			break
+		if _stopp_luecke(_waffe_kapseln(true), wogegen, 0) < nah_m:
+			wann = t
+	return wann
+
+
 ## berührt die Waffe das Objekt bis zum nächsten Bild oder kommt sie ihm knapp nahe und entfernt sich wieder, bleibt sie genau davor
 ## stehen. Der Schlag wird dazu in Schritten voraus gestellt und gemessen (Graks Axt legt bis 1 m je Bild zurück, sie wäre sonst
 ## vorbei); Ziel und Vorstoß gehen weiter wie zuletzt
@@ -9127,6 +9402,8 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 	var lang: float = dt * float(tempo.get(schlag_name, 1.0))
 	var n := int(r["schritte"])
 	var vorher: Array = _waffe_kapseln(true)
+	var w_start := vorher
+	var vor_blut_pt := Vector3.INF
 	var frei_t := t0
 	var s_alt := _schichten_sichern(sk) if sk else []
 	_in_schichten += 1
@@ -9143,6 +9420,14 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 			var nah := _stopp_luecke(_stopp_zwischen(vorher, waffe, g, gang_v * f), _stopp_zwischen(wogegen, _stopp_weiter(alt, wogegen), f), ob[1])
 			var t := minf(t0 + lang * f, ende)
 			var vorbei: bool = _stopp["anlass"] != "ausweichen" and nah > float(_stopp["nah"]) and float(_stopp["nah"]) <= float(r["knapp_m"])
+			if _knapp_engste and _stopp["anlass"] == "treffer":
+				if nah < float(_stopp.get("eng", INF)):
+					_stopp["eng"] = nah
+					_stopp["eng_t"] = t
+				vorbei = nah > float(_stopp["eng"]) and float(_stopp["eng"]) <= float(r["knapp_m"]) and t >= float(_stopp.get("eng_bis", 0.0))
+				if vorbei:
+					_stopp["eng_bis"] = _kommt_naeher(t_s, minf(t_s + float(r["vorbei_s"]), ende), n, wogegen, float(_stopp["eng"]), sk)
+					vorbei = float(_stopp["eng_bis"]) < 0.0
 			# Stoß (Chef 29.12.: die Spitze dringt sichtbar ein): beim Treffer hält die Waffe erst in der Tiefe, die die Ebene nennt,
 			# spätestens in ihrem Aufschlagbild (_stoss_t); was sie auf dem Weg dorthin streift, hält sie nicht auf
 			var stoss: bool = _stoss_tiefe > 0.0 and _stopp["anlass"] == "treffer"
@@ -9155,7 +9440,7 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 				frei_t = t
 				continue
 			anim.play(schlag_name, -1.0, 0.0)
-			anim.seek(float(_stopp["nah_t"]) if vorbei else (t if am_ziel else frei_t), true, true)
+			anim.seek(float(_stopp["eng_t"] if _knapp_engste and _stopp["anlass"] == "treffer" else _stopp["nah_t"]) if vorbei else (t if am_ziel else frei_t), true, true)
 			if sk:
 				sk.clear_bones_global_pose_override()
 				for p: Array in s_alt[1]:
@@ -9163,6 +9448,8 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 						(p[0] as Node3D).transform = p[1]
 			_in_schichten -= 1
 			_stopp["phase"] = "halt"
+			if _knapp_engste and is_instance_valid(klingenspur):     # die Klinge steht: ihr Band läuft aus, sonst knickt es an der Spitze (K1-037)
+				klingenspur.set("emitting", false)
 			var cfg_halt: Dictionary = _stopp_schlag_dict("zurueck_abprall", schlag_name)
 			_stopp["rest"] = float(cfg_halt["halt_s"]) if cfg_halt.has("halt_s") else float(r["halt_s"])
 			_ziel_halt()
@@ -9171,7 +9458,7 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 			# Bild keine Berührung, spritzt es erst, wenn eine kommt (_blut_bild), sonst am Ende des Schlags (_blut_ohne_kontakt).
 			# Steckt die Klinge seit dem ersten Schwung noch im Körper (blut_frei), ist es dieselbe Berührung
 			if _beruehrung_gefragt() and bool(_stopp["blut_frei"].get("haupt", true)):
-				var im_bild: Array = _stopp_stelle(_waffe_kapseln(true), _stopp["ziel"].koerper())
+				var im_bild: Array = _stopp_stelle(_waffe_kapseln(true), _ziel_koerper(_stopp["ziel"]))
 				if float(im_bild[0]) <= float((_waffen_stopp_regel().get("blut", {}) as Dictionary).get("beruehrt_m", 0.0)):
 					_stopp["blut_frei"]["haupt"] = false
 					_blut_feuern("haupt", im_bild[1])
@@ -9179,10 +9466,24 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 				print("STOPP %s %s %s bei %.3f s, %.3f s zum Aufschlag, Abstand %.3f" % [fighter.id, schlag_name, _stopp["anlass"], anim.current_animation_position, _stopp["uhr"], float(_stopp["nah"])])
 			return
 		vorher = waffe
+		if i == n and _zweihand_schwert() and _beruehrung_gefragt() and bool(_stopp["blut_frei"].get("haupt", true)) and w_start.size() == waffe.size():
+			var b: Dictionary = _waffen_stopp_regel().get("blut", {})
+			var vor_s := float(_stopp["uhr"]) < float(r["ab_s"]) and not (_waffen_stopp_regel().get("schwung_klang_s", {}) as Dictionary).has(schlag_name)
+			if not vor_s and not b.is_empty():
+				var weg_n := 0.0
+				for k_w in waffe.size():
+					weg_n = maxf(weg_n, maxf(((waffe[k_w][0] as Vector3) - (w_start[k_w][0] as Vector3)).length(), ((waffe[k_w][1] as Vector3) - (w_start[k_w][1] as Vector3)).length()))
+				if maxf(weg_n, float(_stopp["blut_weg"].get("haupt", 0.0))) / dt >= float(b["tempo_m_s"]):
+					var m_n: Array = _stopp_stelle(waffe, _ziel_koerper(_stopp["ziel"]))
+					if float(m_n[0]) <= float(b["beruehrt_m"]):
+						vor_blut_pt = m_n[1]
 	anim.seek(t0, true, true)
 	if sk:
 		_schichten_zurueck(sk, s_alt)
 	_in_schichten -= 1
+	if vor_blut_pt != Vector3.INF:
+		_stopp["blut_frei"]["haupt"] = false
+		_blut_feuern("haupt_schwung", vor_blut_pt)
 
 
 ## wo [jetzt] im nächsten Bild steht, wenn es weitergeht wie seit [alt]
@@ -9296,9 +9597,31 @@ static func _mesh_strecken(mm: MeshInstance3D, ab: float) -> Array:
 		b[breit] = bx1; b[ax] = by1; b[kurz] = bz1
 		return [a, b, br]
 	var out: Array = []
+	var breit_ab := float(cfg.get("breit_ab_m", 0.12))
 	var max_w := x1 - x0
 	var blatt_ab := float(cfg.get("blatt_ab_m", 0.06))
-	if max_w <= float(cfg.get("breit_ab_m", 0.12)):
+	var nur_garde := false
+	if ab > 0.0 and nb > 1 and max_w > breit_ab:
+		var w_oben := 0.0
+		for i in range(1, nb):
+			var b: Array = bins[i]
+			if b[4] > 0:
+				w_oben = maxf(w_oben, float(b[1]) - float(b[0]))
+		nur_garde = w_oben <= breit_ab
+	if nur_garde:
+		# Breite Klinge mit Parierstange am Schnittpunkt (bins[0]): Klingenmitte mit Schaft-Halbmesser statt Phantom-Querblatt
+		var zm_g := 0.5 * (z0 + z1)
+		# Krummer Stab (Goblin-Schamane): liegt die Grifflinie in keinem Abschnitt im Netz, läuft die Mitte vom ersten zum letzten (hieb_844)
+		var voll := bins.filter(func(b: Array) -> bool: return b[4] > 0)
+		var von_m := 0.0
+		var bis_m := 0.0
+		if not voll.any(func(b: Array) -> bool: return b[0] <= 0.0 and b[1] >= 0.0):
+			von_m = 0.5 * (voll[0][0] + voll[0][1])
+			bis_m = 0.5 * (voll[-1][0] + voll[-1][1])
+		var out_g: Array = [mk.call(von_m, y_min, zm_g, bis_m, y_max, zm_g, float(cfg.get("schaft_r_m", 0.02)))]
+		_mesh_kapsel_cache[key] = out_g
+		return out_g
+	if max_w <= breit_ab:
 		# Schmale Klinge (Säbel, Speer, Dolch): Strecken entlang der Mitte
 		var segs := maxi(int(cfg.get("schmal_teile", 3)), 1)
 		var r_lo := float(cfg.get("schmal_min_r_m", 0.008))
@@ -9354,8 +9677,10 @@ static func _mesh_strecken(mm: MeshInstance3D, ab: float) -> Array:
 	return out
 
 
+## Zweihandwaffen des Helden wie die der Gegner am Netz (_mesh_strecken, waffen_stopp.json kapsel_bau): der eine Halbmesser aus
+## klinge.json gilt nur für gerade, gleich breite Klingen, nicht für ein Axtblatt
 func _waffe_kapseln(nur_klinge := false) -> Array:
-	if fighter.monster == null:
+	if fighter.monster == null and not (nur_klinge and _zweihand_schwert()):
 		return _mit_schichten(func() -> Array:
 			var ks := klingen_kapseln()
 			if nur_klinge:
@@ -9641,6 +9966,8 @@ func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.
 		_pfeil_im_treffer = arme and pfeil_liegt_auf()
 		if _pfeil_im_treffer:
 			_schild_halten(true, true, BOGEN_ARME, BOGEN_RUHE)
+		elif arme and _zweihand_schwert():
+			_schild_halten(true, true, WAFFEN_ARME, _zwei_ruhe())
 		elif arme:
 			_schild_halten(true, false, WAFFEN_ARME)
 		# 2.13 Kobold (Chef 10.12., 22:19 „Ja zu 1 und 2“; 14:44 „Mehrere Variationen, was Angriff, Verteidigung, Sterben betrifft“): wer
@@ -9650,11 +9977,13 @@ func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.
 			treffer_nr += 1
 			tn = "Treffer2" if treffer_nr % 2 == 0 else "Treffer"
 		if halt != null: _dreh_ab()
-		_play(tn, DREH_AUS_BLENDE_S if _pfeil_im_treffer else 0.05)     # sonst bis 12,3 cm Hand je Bild (bogenhaltung.gd)
+		_play(tn, DREH_AUS_BLENDE_S if (_pfeil_im_treffer or _zweihand_schwert()) else 0.05)     # sonst bis 12,3 cm Hand je Bild (bogenhaltung.gd)
 		var ts: float = maxf(0.45, anim.get_animation(tn).length / float(tempo.get(tn, 1.0)) - 0.1) if tn != "Treffer" else 0.45
 		get_tree().create_timer(ts).timeout.connect(func() -> void:
 			if arme and anim.current_animation == tn and _bogen_haltung():     # weich aus den gehaltenen Armen (sonst 46 cm in einem Bild)
 				_schild_ausblenden(BOGEN_RUHE, DREH_AUS_BLENDE_S)
+			elif arme and anim.current_animation == tn and _zweihand_schwert():
+				_schild_ausblenden(_zwei_ruhe(), DREH_AUS_BLENDE_S)
 			elif arme:
 				_schild_halten(false)
 			_idle_wenn_frei())

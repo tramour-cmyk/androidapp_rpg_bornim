@@ -806,8 +806,9 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 	# Offenbach 17.12. (198 A, Entscheid Sokrates 23:41): steht ein Sturer (setzt_ab false) so nah, dass sein Schlag hinter dem Körper
 	# durchgeht (_reicht_hier), tritt er einen Schritt zurück an seinen Platz und schlägt dann (wie 193 B)
 	if rest > 0 and f.seite == "FOES" and not _stoesst(f) and trifft(f, a, t) and not _reicht_hier(f, t) and _stur_zurueck(f, t, zum):
-		n += 1
-		rest -= 1
+		# er steht jetzt, wo sein Schlag ankommt (_stur_zurueck prüft _reicht_hier); ginge er weiter, liefe er über den Platz hinaus vom
+		# Helden weg (ebene_2188, Skelett Seed 8: 1,42 auf 1,74 m; K1-037)
+		return n + 1
 	var platz := platz_finden(f, t, a)
 	var ziel := t.p if platz == Vector2.INF else platz
 	# 438a: wer nicht vorstößt, geht bis an seinen Platz (dort erreicht seine Spitze den Körper, _hinein), nicht nur in Reichweite
@@ -1149,6 +1150,18 @@ func wehr_am_platz(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 	return out
 
 
+## so weit (m) darf [f] im Hieb zurücktreten: Stoß nach seiner Regel [sr], Waffe für beide Hände nach arena.vorstoss.hieb.zweihand
+static func _rueck_weit(f: Figur, sr: Dictionary, ab_k: float, R: Dictionary) -> float:
+	if not sr.is_empty():
+		return float(sr.get("rueck_m", 0.0))
+	var base := float(R.get("rueck_m", 0.0))
+	var fkey := f.kit if f.kit != "" else f.modell
+	var wid := fkey.get_slice(":", fkey.get_slice_count(":") - 1) if fkey.contains(":") else fkey
+	if base > 0.0 and ab_k > 0.0 and String(Katalog.eintrag(wid).get("platz", "")) == "beide_haende":
+		return maxf(base, float((R.get("zweihand", {}) as Dictionary).get("rueck_m", 0.0)))
+	return base
+
+
 ## [nur_reicht]: nur die Frage, ob beim Treffer eine gemessene Bewegung ankommt (_reicht_hier); dieselbe Rechnung, sie endet bei der
 ## ersten, die ankommt, und lässt weg, was darauf keinen Einfluss hat (Ersatz „*“, daneben, Schwung). Gibt nur „reicht“
 func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool, nur_reicht := false) -> Dictionary:
@@ -1354,7 +1367,7 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool, nur_reicht :
 					erg = e7
 					seit[hn] = Vector2.from_angle(fb).orthogonal() * sm
 			# 438a Teil 2: reicht auch das nicht (oder klemmt bei w = 0 noch der Griff am Ziel) und es ist ein Hieb, tritt der Angreifer zurück
-			var rueck := 0.0 if biss or daneben or am_platz else float(sr.get("rueck_m", R.get("rueck_m", 0.0)))     # Stoß: kein geschenkter Schritt zurück
+			var rueck := 0.0 if biss or daneben or am_platz else _rueck_weit(f, sr, ab_k, R)     # Stoß: kein geschenkter Schritt zurück
 			var griff_eng: bool = erg.size() > 4 and float(erg[4]) < float(R["luft"]) - GLEICH
 			if rueck > 0.0 and (float(erg[1]) > -float(R["tief"]) + fein + GLEICH or (float(erg[0]) <= GLEICH and griff_eng)) and not seit.has(hn):
 				var e5 := _stoss(f, fb, a, biss, R, lagen[name][0], lagen[name][1], t, kt, tb, false, max_m, fein, false, 0.0, -1.0, rueck)
@@ -1721,7 +1734,11 @@ static func _griff_bahn(sw: Dictionary, t_von: float, t_bis: float, ab_k: float,
 		if t - letzt < _griff_schritt_s and absf(t - t_bis) > _griff_schritt_s:
 			continue
 		letzt = t
+		# Hat die Waffe eine Linie ohne Dicke, ist nur sie der Griff; die dicken Teile daneben sind das Blatt (Großaxt, K1-038)
+		var linie: bool = (bild[1] as Array).any(func(k: Array) -> bool: return float(k[2]) <= GLEICH)
 		for c: Array in (bild[1] as Array):
+			if linie and float(c[2]) > GLEICH:
+				continue
 			var p0: Vector3 = c[0]
 			var p1: Vector3 = c[1]
 			if p0.distance_to(p1) > GLEICH:
@@ -1881,8 +1898,10 @@ func _stoss_roh(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, l
 			var qr := ab + u * wr
 			var spr := form_bei(sp_roh, qr, fb)
 			if form_luecke(spr, leib_t) <= soll:
-				if frei_fuer(f, kapsel_bei(f, qr, fb), mit_form) and form_luecke(form_bei(leib_roh, qr, fb) + spr, andere) >= luft and form_luecke(spr, hind) >= luft:
-					return [wr, form_luecke(spr, leib_t), form_luecke(spr, schild), form_luecke(spr, waffe)]
+				var lbr := form_bei(leib_roh, qr, fb)
+				var eng_r := minf(form_luecke(lbr, leib_t + hind), form_luecke(spr, hind))
+				if eng_r >= luft and frei_fuer(f, kapsel_bei(f, qr, fb), mit_form) and form_luecke(lbr + spr, andere) >= luft:
+					return [wr, form_luecke(spr, leib_t), form_luecke(spr, schild), form_luecke(spr, waffe), eng_r]
 			wr -= fein
 	if not da:
 		w = best
@@ -1911,6 +1930,8 @@ func _stoss_roh(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, l
 	var sp := form_bei(sp_roh, ab + u * w, fb)
 	var eng_w := minf(form_luecke(lb_w, leib_t + hind), form_luecke(sp, hind))
 	if not biss and not daneben and rueck > 0.0 and w <= GLEICH and (eng_w < luft or form_luecke(sp, leib_t) > soll):
+		var zh: Dictionary = R.get("zweihand", {})
+		var luft_r := float(zh["luft_m"]) if not zh.is_empty() and rueck >= float(zh["rueck_m"]) and eng_w < -float(zh["eng_m"]) else luft
 		var wr := -fein
 		while wr >= -rueck - GLEICH:
 			var qr := ab + u * wr
@@ -1919,7 +1940,7 @@ func _stoss_roh(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, l
 				break
 			var lbr := form_bei(leib_roh, qr, fb)
 			var eng_r := minf(form_luecke(lbr, leib_t + hind), form_luecke(spr, hind))
-			if eng_r >= luft and (luft_spitze < 0.0 or form_luecke(spr, schild + waffe) >= luft_spitze) \
+			if eng_r >= luft_r and (luft_spitze < 0.0 or form_luecke(spr, schild + waffe) >= luft_spitze) \
 					and frei_fuer(f, kapsel_bei(f, qr, fb), mit_form) and form_luecke(lbr + spr, andere) >= luft:
 				return [wr, form_luecke(spr, leib_t), form_luecke(spr, schild), form_luecke(spr, waffe), eng_r]
 			wr -= fein
@@ -2363,7 +2384,7 @@ func _sync() -> void:
 			f.kit = Arena.kit_key(x)
 		if x.monster == null and key.ends_with(":longsword") and x.main_weapon() == null:
 			f.angriffe = [W()["angriffsarten"]["Faust"].merged({"name": "Faust"})]
-		f.form = _form_fuer(x) if x.monster == null else Arena.form_figur(x)
+		f.form = _form_fuer(x) if x.monster == null else _form_gegner(x)
 		f.tempo = Arena.tempo(mars, x)
 		if x.monster == null:
 			f.hoehe_ziel = float(W()["hoehe_volk"].get(mars._volk(x), f.hoehe))
@@ -2992,12 +3013,22 @@ func _schlag_in(x: RefCounted, ziel: RefCounted) -> Dictionary:
 	var t := finde(ziel.id)
 	if t == null:     # der Schlag hat das Ziel schon gefällt: seine Form am letzten Punkt
 		t = neu(ziel.id, ziel.side, _modell_key(ziel), Arena.punkt(mars, ziel), float(blicke.get(ziel.id, Arena.start_blick(mars, ziel))), [])
+	if ziel.monster != null:     # die Ansage kann seit der letzten Handlung gewechselt haben: gerechnet wird die Haltung dieser Meldung
+		t.form = _form_gegner(ziel)
 	var b := (t.p - f.p).angle() if f.p.distance_to(t.p) > GLEICH else f.blick
 	var v1 := vorstoss(f, t, b)
 	if v1.is_empty():
 		v1 = wehr_am_platz(f, t, b)
 		b = float(v1.get("blick", b))     # 438a Teil 2: der Sture zielt
 	return {"p": f.p, "b": b, "vor": v1}
+
+
+## K1-038: die Form des Gegners [x] in der Haltung, die seine Ansage zeigt (mars.intents; das Bild liest dieselbe Ansage aus der
+## Meldung, figur.gd announce)
+func _form_gegner(x: Variant) -> Dictionary:
+	var plan: Array = (mars.intents as Dictionary).get(x.id, [])
+	var wirkung: Variant = null if plan.is_empty() else (plan[0] as Dictionary).get("effect")
+	return Arena.form_haltung(Arena.kit_key(x), Arena.form_figur(x), "" if wirkung == null else String(wirkung))
 
 
 func _modell_key(x: Variant) -> String:
@@ -3352,7 +3383,8 @@ func _reicht_hier(f: Figur, t: Figur) -> bool:
 			for sm: float in sms:
 				if not ja and float(_stoss(f, fb, a, false, R, leib_t, halt, t, kt, tb, false, max_m, float(V["suche_m"]), false, sm)[1]) <= -float(R["tief"]) + float(V["suche_m"]) + GLEICH:
 					ja = true
-			if not ja and stoesst and float(R.get("rueck_m", 0.0)) > 0.0 and float(_stoss(f, fb, a, false, R, leib_t, halt, t, kt, tb, false, max_m, float(V["suche_m"]), false, 0.0, -1.0, float(R["rueck_m"]))[1]) <= -float(R["tief"]) + float(V["suche_m"]) + GLEICH:
+			var rm := _rueck_weit(f, {}, _klinge_ab(f.kit if f.kit != "" else f.modell), R)
+			if not ja and stoesst and rm > 0.0 and float(_stoss(f, fb, a, false, R, leib_t, halt, t, kt, tb, false, max_m, float(V["suche_m"]), false, 0.0, -1.0, rm)[1]) <= -float(R["tief"]) + float(V["suche_m"]) + GLEICH:
 				ja = true
 	eilt = war_eilt
 	if _reicht_merk.size() > 4000:

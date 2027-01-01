@@ -3745,7 +3745,7 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 	var tf: Variant = figures[target]
 	var gruppe := fx_waffengruppe(by)
 	if lunge_ms > 0 and fx == null and af.model != null:
-		var name := TrefferFx.fuer_monster(String(by.monster.id), "hieb") if by.monster != null else TrefferFx.fuer_waffe(gruppe, "hieb")
+		var name := TrefferFx.fuer_monster(String(by.monster.id), "hieb") if by.monster != null else TrefferFx.fuer_waffe(gruppe, "hieb", String(by.weapon().id) if by.weapon() != null else "")
 		# Ignaz 16.12. (Chef 06:44 „Goldspur nur für epische und göttliche Waffen“): fx.spur_selten nennt die Spur je Seltenheit der Waffe
 		if by.monster == null and name != "":
 			name = String((TrefferFx.tabelle().get("spur_selten", {}) as Dictionary).get(String(by.b.get("seltenheit", "COMMON")), name))
@@ -3761,7 +3761,8 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 				w.add_child(spitze)
 				var ab_s := maxi(0, lands - FX_SPUR_VOR_MS) / 1000.0
 				var dauer_s := (FX_SPUR_VOR_MS + FX_SPUR_NACH_MS) / 1000.0
-				if TrefferFx.spur(name, self, spitze, ab_s, dauer_s) == null:
+				af.klingenspur = TrefferFx.spur(name, self, spitze, ab_s, dauer_s)
+				if af.klingenspur == null:
 					spitze.queue_free()
 				else:
 					get_tree().create_timer(ab_s + dauer_s + 0.2).timeout.connect(func() -> void: if is_instance_valid(spitze): spitze.queue_free())
