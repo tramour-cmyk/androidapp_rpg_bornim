@@ -33,7 +33,7 @@ WEIT_L = 10.5                           # so weit reicht der Wald dahinter
 # Felsen im Feld: Name, a, b, rx, ry, Hoehe, Keim, Drehung, Art
 FELSEN = [
     ("hoch_links", -1.75, -3.50, 0.60, 0.52, 1.95, 5204, -0.30, "monolith"),
-    ("halb_rechts", 1.30, 2.95, 0.64, 0.50, 1.08, 4203, 0.55, "boulder"),
+    ("halb_rechts", 2.65, 3.30, 0.64, 0.50, 1.08, 4203, 0.55, "boulder"),
 ]
 FEUER = (-0.82, 2.5)
 NASS = [(3.9, -3.2, 1.5, 0.9), (-3.6, -2.7, 1.1, 0.7), (4.6, 2.6, 1.0, 0.8)]
@@ -327,7 +327,7 @@ def baue(out_dir):
 
     # 3. Wandbloecke, Felsbaenke, Saeulen, Brocken
     for w, zb, zt, br, aussen, neig, keim in [
-        (-88.0, -0.4, 4.2, 2.6, 0.55, 0.06, 1901), (-72.0, 2.4, 6.6, 2.6, 0.60, -0.05, 1902), (-37.0, 5.0, 8.0, 3.6, 0.50, 0.04, 1903), 
+        (-88.0, -0.4, 4.2, 2.6, 0.55, 0.06, 1901), (-72.0, 2.4, 6.6, 2.6, 0.60, -0.05, 1902), (-37.0, 5.0, 8.0, 3.6, 0.50, 0.04, 1903),
         (-1.0, 4.2, 7.6, 2.6, 0.55, 0.06, 1906), (10.0, -0.35, 4.2, 2.8, 0.60, -0.06, 1907), (23.0, -0.35, 4.4, 3.0, 0.70, 0.05, 1908)]:
         _h.add_wall_block(buf, math.radians(w), zb, zt, br, aussen, tilt=neig, seed=keim, col_fn=fels(0.40, 0.68), alpha=1.0)
     _g.felsbank(buf, BANK_LINKS, 1.10, 421)
