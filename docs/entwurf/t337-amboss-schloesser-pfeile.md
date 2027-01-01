@@ -29,3 +29,5 @@ Ein Weg: über Build 336 installieren und mit 337.1 anfangen, denn der neue Held
 - 337.6: probe=SPINNE2 kampfort=lichtung herkunft=Zauberlehrling pstufe=5 soeldner=Wachsoldat
 
 ## Ergebnis
+
+- **337.1** (Chef 01.01. im Chat): Streitkolben gekauft und angelegt, im Ausrüstungsbildschirm am Helden zu sehen. In Thessas Laden und im Wirtshaus nicht in der Hand, draußen schon. Kein Fehler: In Innenräumen trägt der Held keine Waffe (Vorgang 1168, Chef 31.10. „innen ausgeblendet“, Build 285 bestanden; `spiel.gd` `figur_wahl`). Das Gold reichte nicht für den Streitkolben (über 20 Gold; Chef: „wurscht“), er hat es im Testmenü ergänzt.
