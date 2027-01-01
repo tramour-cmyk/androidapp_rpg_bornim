@@ -2672,6 +2672,8 @@ Gelesen in: `regeln/abnutzung.gd`, Sim.
 
 #### wirtschaft.abnutzung.ersatz_punkte
 
+Gelesen in: `regeln/flicken.gd`
+
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `Makellos` | 100 | – | `regeln/abnutzung.gd`, Sim. |
@@ -3711,7 +3713,7 @@ Gelesen in: `regeln/tragkraft.gd`
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `schrift_hoechstens` | 1,3 | – | `skripte/stil.gd` |
-| `meldung_ms` | 1800 | – | `skripte/steuerung.gd` |
+| `meldung_ms` | 1800 | – | `skripte/spiel.gd`, `skripte/steuerung.gd` |
 | `meldung_lang_ms` | 3000 | – | `skripte/spiel.gd`, `skripte/steuerung.gd` |
 | `hinweis_zeichen_ms` | 6000 | – | `skripte/spiel.gd` |
 | `meldung_abstand_dp` | 8,917 | – | `skripte/steuerung.gd` |

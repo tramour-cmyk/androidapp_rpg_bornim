@@ -385,7 +385,7 @@ func fertigkeit_zeile(n: String, w: int) -> void:
 ## 785.2 (alt Satz je Faehigkeit, MenuScreen.kt 692): Antippen einer Fertigkeit zeigt im Erklaerfenster, was sie tut, mit demselben
 ## Satz wie in der Erschaffung ([954.1.fert.…], mit [954.1.spaeter], wo sie noch nicht wirkt)
 func erklaere_fert(n: String) -> void:
-	erklaere_zeichen(ErschaffungBrs.fert_name(n), ErschaffungBrs.erklaerung("fert", n, hw.herkunft))
+	erklaere_zeichen(ErschaffungBrs.fert_name(n), ErschaffungBrs.erklaerung("fert", n, String(Flicken.w()["herkunft"])))   # K1-141: im Spiel flickt jeder, also für alle der Satz des Lehrlings
 
 ## Heldenreiter: die drei hoechsten, darunter der Sprung zum Reiter „Fertigkeiten“
 func fertigkeiten_kurz() -> void:

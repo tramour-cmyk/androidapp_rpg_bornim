@@ -63,6 +63,14 @@ func _lauf() -> void:
 			if f == "Fallen entschärfen": pruefe(t.contains(ErschaffungBrs.tx(ErschaffungBrs.SPAETER).replace(char(0xA0), " ")), "Fallen entschärfen ohne Satz spaeter")
 			m.schliesse_erklaerung()
 			await process_frame
+	# K1-141: am Amboss flickt jeder, also kein „noch nicht“ bei Schmieden, auch ohne Lehre
+	m.hw = BrsHeld.fuer_spiel("Ida", "Mensch", BrsHeld.WANDERER)
+	m.erklaere_fert("Schmieden")
+	await process_frame
+	var es := texte(m.erklaer_fenster)
+	pruefe(es.contains("Waffen und Rüstung aus Metall flicken.") and not es.contains(ErschaffungBrs.tx(ErschaffungBrs.SPAETER).replace(char(0xA0), " ")), "Schmieden ohne Lehre: %s" % es.left(160))
+	m.schliesse_erklaerung()
+	await process_frame
 	# Gotha 23.12.: auch Antippen eines Grundwerts zeigt den Kasten unten wie Muster 326, kein Fenster ueber allem
 	m.reiter = "held"; m.baue()
 	for i in 3: await process_frame
