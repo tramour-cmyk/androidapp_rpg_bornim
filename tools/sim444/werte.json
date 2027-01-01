@@ -70652,8 +70652,8 @@
   "_reichweite_wert": "2170 Stufe 2: welcher Wert aus reichweite_je_angriff als Reichweite gilt, treffer (Spitze im Trefferbild) oder stand (Stand im Spiel beim Aufschlag); fehlt er, gilt der andere. OFFEN, Frage 2170 (f); Film in beiden Fassungen",
   "reichweite_wert": "treffer",
   "_ziel_dicke_je_art": "Bello 31.12. (nach Chef 31.12., 13:21: „trifft das Skelett überhaupt nicht“): Halbmesser der Knochen als Ziel eines Hiebs je Modell und Knochen (Teil des Namens, das erste passende Paar gilt; m beim Maßstab 1, die Figur nimmt ihn mal Maßstab), wo die Kapsel aus der allgemeinen Dicke (figur.gd TIER_DICKE, ZIEL_DICKE) vor dem sichtbaren Netz steht. Gemessen als Vorderkante des Netzes vor der Knochenachse, Median über die Höhe des Knochens und die drei Kits, Kampfhaltung; vorher ragte die Kapsel auf 1,1 bis 1,6 m Höhe 0,07 bis 0,17 m vor die Knochen. Hals und obere Rippen (neck, hals) sind mitgemessen, sonst zielte der Stoß des Speers (vorstoss.stoss ziel_anteil: das dickste Teil) auf die Kehle statt auf die Brust. Das Bild (figur.gd koerper) und die Ebene (form_je_art koerper, tests/mass_2188.gd) nehmen dieselbe Zahl",
-  "_ziel_ende_je_art": "Bello 01.01. (K1-038, Regel 3a Schritt 3): so weit (m, Maßstab 1) reicht die sichtbare Haut über Anfang und Ende des Knochens hinaus; die Figur nimmt es mal Maßstab. Ist das weniger als der Halbmesser der Kapsel, rückt das Achsende zurück, bis die runde Kappe an der Haut endet (figur.gd koerper, tests/mass_2188.gd _ziel, also form_je_art). Je Modell [Teil des Knochennamens, Anfang, Ende], null: nicht gekürzt. Gemessen am Netz, Zeile ZIELENDE aus tests/mass_2188.gd; eingetragen nur am Kopf des Wolfs, wo die Kappe bis 0,13 m vor der Haut stand",
-  "ziel_ende_je_art": {"Wolf": [["head_top", null, 0.01], ["head_jawend", null, 0.012], ["ear_01_01", 0.068, 0.061]]},
+  "_ziel_ende_je_art": "Bello 01.01. (K1-038, Regel 3a Schritt 3): so weit (m, Maßstab 1) reicht die sichtbare Haut über Anfang und Ende des Knochens hinaus; die Figur nimmt es mal Maßstab. Ist das weniger als der Halbmesser der Kapsel, rückt das Achsende zurück, ist es mehr, rückt es vor, bis die runde Kappe an der Haut endet (figur.gd koerper, tests/mass_2188.gd _ziel, also form_je_art). Je Modell [Teil des Knochennamens, Anfang, Ende], null: bleibt. Gemessen am Netz, Zeile ZIELENDE aus tests/mass_2188.gd; eingetragen am Kopf des Wolfs, wo die Kappe bis 0,13 m vor der Haut stand, und (K1-037) an Goblin und Kobold, deren Knochen Head am Schädelansatz endet: der Schädel ohne Haar und Haube, gemessen an Goblin_Kopf",
+  "ziel_ende_je_art": {"Wolf": [["head_top", null, 0.01], ["head_jawend", null, 0.012], ["ear_01_01", 0.068, 0.061]], "Goblin": [["head", null, 0.217]], "Goblin-Schamane": [["head", null, 0.212]], "Goblin-Späher": [["head", null, 0.206]], "Kobold": [["head", null, 0.17]]},
   "ziel_dicke_je_art": {
    "Wolf": [["head_jawend", 0.038]],
    "Skelett": [
@@ -73865,9 +73865,9 @@
       0.05,
       -0.06,
       0.96,
-      0.09,
-      -0.08,
-      1.02,
+      0.19,
+      -0.12,
+      1.16,
       0.11
      ],
      [
@@ -74046,9 +74046,9 @@
       0.08,
       -0.03,
       0.93,
-      0.11,
-      -0.04,
-      0.98,
+      0.2,
+      -0.06,
+      1.12,
       0.11
      ],
      [
@@ -74145,9 +74145,9 @@
       0.04,
       -0.02,
       0.99,
-      0.07,
-      -0.03,
-      1.05,
+      0.15,
+      -0.05,
+      1.19,
       0.11
      ],
      [
@@ -76245,9 +76245,9 @@
       0.02,
       -0.02,
       0.69,
-      0.04,
-      -0.04,
-      0.72,
+      0.1,
+      -0.08,
+      0.82,
       0.11
      ],
      [

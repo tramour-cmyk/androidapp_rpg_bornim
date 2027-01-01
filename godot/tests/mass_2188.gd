@@ -543,7 +543,7 @@ func _ziel(o, key: String, s: float) -> Array:
 			if q.distance_to(ks[i][0] + ab / l * lang) <= r:
 				weit = [maxf(weit[0], -lang), maxf(weit[1], lang - l)]
 		print("ZIELENDE %s %s r %.3f: Haut über den Anfang %.3f m, über das Ende %.3f m hinaus (Maßstab 1)" % [key, ks[i][2], r / s, weit[0] / s, weit[1] / s])
-		var w := Figur.ziel_rueck(ks[i][2], r, s, enden)
+		var w: Array = Figur.ziel_rueck(ks[i][2], r, s, enden).map(func(x: float) -> float: return maxf(0.0, x))     # länger als das Netz wird sie hier nie
 		var t0: float = minf(maxf(ts.min(), float(w[0]) / l), 1.0)
 		out.append([welt * (ks[i][0] + ab * t0), welt * (ks[i][0] + ab * maxf(minf(ts.max(), 1.0 - float(w[1]) / l), t0)), r])
 	return out

@@ -3761,7 +3761,8 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 				w.add_child(spitze)
 				var ab_s := maxi(0, lands - FX_SPUR_VOR_MS) / 1000.0
 				var dauer_s := (FX_SPUR_VOR_MS + FX_SPUR_NACH_MS) / 1000.0
-				if TrefferFx.spur(name, self, spitze, ab_s, dauer_s) == null:
+				af.klingenspur = TrefferFx.spur(name, self, spitze, ab_s, dauer_s)
+				if af.klingenspur == null:
 					spitze.queue_free()
 				else:
 					get_tree().create_timer(ab_s + dauer_s + 0.2).timeout.connect(func() -> void: if is_instance_valid(spitze): spitze.queue_free())
