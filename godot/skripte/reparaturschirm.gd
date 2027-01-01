@@ -20,6 +20,7 @@ var _neu := false
 var _fertig := false
 
 signal zu_schwer   # K1-075: ein graues Stueck am Amboss angetippt
+signal gesperrt    # K1-141: eines, das er schon verdorben hat
 
 func _init(hw_: BrsHeld, z_: Zustand, wer_ := "borin", selbst_ := false) -> void:
 	hw = hw_; z = z_; wer = wer_; selbst = selbst_
@@ -49,11 +50,13 @@ func baue() -> void:
 		schliesse()))
 	for g: Dictionary in a["stuecke"]:
 		if selbst:
-			zeilen.append(ReparaturSchirm.stueck_zeile(g, "", not Flicken.zu_schwer(hw, g), func():   # ueber seinem Rang: grau, der Tipp sagt warum
+			var verdorben := Flicken.gesperrt(z, g)
+			zeilen.append(ReparaturSchirm.stueck_zeile(g, "", not verdorben and not Flicken.zu_schwer(hw, g), func():   # verdorben oder ueber seinem Rang: grau, der Tipp sagt warum
 				_fertig = true
 				gewaehlt.emit(g), func():
 					_fertig = true
-					zu_schwer.emit()))
+					if verdorben: gesperrt.emit()
+					else: zu_schwer.emit()))
 			continue
 		var p := Reparatur.preis(g, wer, z)
 		zeilen.append(ReparaturSchirm.stueck_zeile(g, "%d Gold" % p if de else "%d gold" % p, z.gold >= p, func():

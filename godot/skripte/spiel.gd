@@ -3018,10 +3018,12 @@ func oeffne_reparatur(wer: String, selbst := false) -> void:
 		ebene.queue_free()
 		reparatur_schirm = null
 		flicke_am_amboss(g))
-	reparatur_schirm.zu_schwer.connect(func():
+	var grau := func(satz: Dictionary) -> void:
 		ebene.queue_free()
 		reparatur_schirm = null
-		ui.sage([{"text": Sprache.t(Flicken.ZU_SCHWER)}]))
+		ui.sage([{"text": Sprache.t(satz)}])
+	reparatur_schirm.zu_schwer.connect(grau.bind(Flicken.ZU_SCHWER))
+	reparatur_schirm.gesperrt.connect(grau.bind(Flicken.GESPERRT))
 
 ## die Kachel des Ambosses auf dieser Karte (karten.json „@“); (-1, -1) ohne
 func amboss_ort() -> Vector2i:
@@ -3030,13 +3032,13 @@ func amboss_ort() -> Vector2i:
 		if x >= 0: return Vector2i(x, y)
 	return Vector2i(-1, -1)
 
-## K1-133: steht auf [t] der Amboss, und hat der Schmiedelehrling etwas zu flicken? Ohne das kein Knopf (er bewirkte nichts)
+## K1-133: steht auf [t] der Amboss, und darf und kann der Held dort etwas flicken (K1-141)? Ohne das kein Knopf (er bewirkte nichts)
 func flickt_an(t: Vector2i) -> bool: return karte.zeichen(t) == "@" and Flicken.kann(held_werte(), zustand)
 
-## liegt der Tipp [sp] auf dem Amboss, und kann der Held dort etwas flicken?
+## liegt der Tipp [sp] auf dem Amboss? K1-141: jeder darf hin, flicken oder nur ansehen (_process)
 func amboss_bei(sp: Vector2) -> bool:
 	var f := amboss_ort()
-	if f.x < 0 or not Flicken.lehrling(held_werte()) or not (nebel == null or nebel.zeigt(f)): return false
+	if f.x < 0 or not (nebel == null or nebel.zeigt(f)): return false
 	var fuss := held.get_parent().to_global(karte.kachel_pos(f)) as Vector3
 	var oben := fuss + Vector3.UP * float(karte.kacheln["@"]["hoch_cm"]) / 100.0
 	if kamera.is_position_behind(fuss) or kamera.is_position_behind(oben): return false
@@ -3060,6 +3062,10 @@ func flicke_am_amboss(g: Dictionary) -> void:
 	add_child(ebene)
 	bratring = Bratring.new()   # deckt gleich alles ab: unterwegs lenkt niemand
 	ebene.add_child(bratring)
+	var leicht := Flicken.leicht(hw, g)
+	bratring.satz.text = Sprache.t(Flicken.HINWEIS)   # K1-141: bis zum ersten Ring, dann steht dort dessen Satz
+	bratring.satz.visible = not leicht
+	var gelesen := get_tree().create_timer(float(Brs.lade()["anzeige"]["meldung_ms"]) / 1000.0)   # so lange wie jede kurze Meldung
 	var hud := ui.visible
 	ui.visible = false
 	await _an_den_kessel(f, _amboss_platz(), float(w["geh_max_s"]))
@@ -3075,11 +3081,15 @@ func flicke_am_amboss(g: Dictionary) -> void:
 		var nah := karte.kachel_pos(f) - Basis(Vector3.UP, held.rotation.y) * Vector3(-platz.x, 0.0, platz.y)
 		create_tween().set_trans(Tween.TRANS_SINE).tween_property(held, "position", Vector3(nah.x, held.position.y, nah.z), blende)
 	await get_tree().create_timer(bereit).timeout
-	var leicht := Flicken.leicht(hw, g)
+	if not leicht and gelesen.time_left > 0.0: await gelesen.timeout
 	var gut := true
+	var satz := ""
 	for i in Flicken.schlaege(g):
 		if leicht: await get_tree().create_timer(float(w["leicht_s"])).timeout
 		else: gut = await bratring.lauf(Flicken.ring(hw), Flicken.fenster(hw), bahn)
+		if not gut:   # K1-141: sofort gebucht, sonst entginge der Strafe, wer jetzt die App beendet
+			satz = Flicken.fertig(zustand, hw, g, false)
+			speichere()
 		if held.feuerhaende: await get_tree().create_timer(held.feuerhaende.hiebe()).timeout
 		var kl := get_node_or_null("/root/Klang")   # drei Ambosse, nie derselbe Schlag zweimal hintereinander (Chef 31.12.)
 		klang("effekt", ["anvil", 0.8, 1.0, kl.naechste_aufnahme("anvil") if kl else -1] if gut else ["anvil_daneben", 0.7])
@@ -3087,8 +3097,9 @@ func flicke_am_amboss(g: Dictionary) -> void:
 		if not gut: break
 	bratring.halt = false
 	bratring.queue_redraw()
-	var satz := Flicken.fertig(zustand, hw, g, gut)
-	speichere()
+	if gut:
+		satz = Flicken.fertig(zustand, hw, g, true)
+		speichere()
 	zurueck.call()
 	await get_tree().create_timer(held.ruehre_aus()).timeout
 	held.nimm_auf()
@@ -3185,9 +3196,9 @@ func _process(dt: float) -> void:
 		if (s - held.kachel).length_squared() == 1:
 			held.drehe_zu(atan2(float(s.x - held.kachel.x), float(s.y - held.kachel.y)))   # 2199: mit Schritten
 			if karte.tuer(s) or zeichen_lesbar(s) or rast_kachel(s) != "" or kiste(s) != {} or not Wandfackeln.bei(karte, s, held.kachel).is_empty(): ui.biete_an.callv(angebot(held.kachel))
-			elif s == amboss_ort() and Flicken.lehrling(held_werte()):
+			elif s == amboss_ort():
 				if Flicken.kann(held_werte(), zustand): oeffne_reparatur("", true)
-				else: ui.sage([{"text": Sprache.t(Flicken.NICHTS)}])
+				else: ui.sage([{"text": Flicken.ansehen(held_werte(), zustand)}])
 			else: _stoesst(s)
 	if rast_ort == "" and laden == null: zustand.uhr(dt)   # 390: in Rast und Laden steht die Uhr; die Rast stellt sie selbst weiter
 	Wetter.uhr(zustand.minuten, wetter.rng)   # W3: Regen von selbst nach der Spieluhr

@@ -305,8 +305,8 @@ Bedingung: ein feindliches Tier (Wolf, Wildschwein, Riesenfledermaus) hat den He
 
 - Heute Schmieden und Bergbau, beides ohne Wirkung in Kapitel 1, dazu ein Kampfstab (stumpf); 959 gibt Stumpfe Waffen.
 - **Entfällt (954a.3 4 B, Chef 15:44):** Schärfen, Wetzen und Richten am Lagerfeuer; die Entwurfszeilen `[954a.1.wetzen]`, `[954a.1.richten]`, `[954a.1.geschaerft]` sind gestrichen (Git).
-- **Festgesetzt (954a.4): Flicken an Borins Amboss**, wie Abnahme 2.7 („Reparieren bei Borin“) und `DESIGN-BRS.md` 11 („selbst reparieren: Material, Werkort, Rang“). Borin flickt heute gegen Gold (`[447.4.ruf.borin.preis]`). Mit Schmieden steht daneben „Selbst flicken“: ohne Gold, mit dem Ring wie beim Knacken (je Schlag ein Ring); gelingt es, ist das Stück makellos, misslingt es, bleibt es, wie es war, und man darf es noch einmal versuchen. Was über dem Rang liegt (`DESIGN-BRS.md` 11), macht Borin; was weit darunter liegt, geht ohne Ring und übt nichts. Dazu einmal der **Auftrag Griffschalen**: wer Schmieden hat und Borin die drei Keilerhauer bringt, darf die Schalen selbst aufsetzen; der Lohn bleibt derselbe (`[356.hauer.lohn]`), auch wenn es misslingt.
-- **Gebaut (K1-075, Chef 31.12., 20:57: „Ans Haus, außenran“, schmieden „nur Leute, die halt Schmiedelehrling sind“):** Der Amboss steht im Dorf vor Borins ausgebrannter Schmiede (32/14), nicht in der Schenke. Nur die Herkunft Schmiedelehrling tippt ihn an und flickt; für alle anderen ist er ein Ding im Weg, in der freien Wahl bleibt Schmieden gesperrt. Von den Texten stehen die ohne Borin im Spiel: `geflickt` 2, `daneben` 1, `leicht` (`regeln/flicken.gd`, Zahlen `werte.json` `welt.flicken`). `knopf`, `amboss`, `zuschwer` und die übrigen Wortlaute sind nicht verbaut, die Griffschalen noch nicht.
+- **Festgesetzt (954a.4): Flicken an Borins Amboss**, wie Abnahme 2.7 („Reparieren bei Borin“) und `DESIGN-BRS.md` 11 („selbst reparieren: Material, Werkort, Rang“). Borin flickt heute gegen Gold (`[447.4.ruf.borin.preis]`). Mit Schmieden steht daneben „Selbst flicken“: ohne Gold, mit dem Ring wie beim Knacken (je Schlag ein Ring); gelingt es, ist das Stück makellos, misslingt es, bleibt es, wie es war, und man darf es noch einmal versuchen (ersetzt durch K1-141 unten: eine Stufe schlechter, danach nur noch Borin). Was über dem Rang liegt (`DESIGN-BRS.md` 11), macht Borin; was weit darunter liegt, geht ohne Ring und übt nichts. Dazu einmal der **Auftrag Griffschalen**: wer Schmieden hat und Borin die drei Keilerhauer bringt, darf die Schalen selbst aufsetzen; der Lohn bleibt derselbe (`[356.hauer.lohn]`), auch wenn es misslingt.
+- **Gebaut (K1-075, Chef 31.12., 20:57: „Ans Haus, außenran“, schmieden „nur Leute, die halt Schmiedelehrling sind“):** Der Amboss steht im Dorf vor Borins ausgebrannter Schmiede (32/14), nicht in der Schenke. Nur die Herkunft Schmiedelehrling tippt ihn an und flickt; für alle anderen ist er ein Ding im Weg (ersetzt durch K1-141 unten), in der freien Wahl bleibt Schmieden gesperrt. Von den Texten stehen die ohne Borin im Spiel: `geflickt` 2, `daneben` 1, `leicht` (`regeln/flicken.gd`, Zahlen `werte.json` `welt.flicken`). `knopf`, `amboss`, `zuschwer` und die übrigen Wortlaute sind nicht verbaut, die Griffschalen noch nicht.
 - **Bleibt weg:** eine Schmiede in Kapitel 1. Bei 30/13 steht Borins ausgebrannte Schmiede (Tür zu, Chef 09.12., 22:22; Frage 3 in `STORY-PLAN-K1.md` entschieden); der Amboss steht bei Borin im Gasthaus.
 
 `[954a.4.borin.knopf]` (bei Borin, nur mit Schmieden und einem Stück aus Metall, das nicht makellos ist; Leder und Stoff flickt die Fertigkeit Schneidern, in Kapitel 1 nicht wählbar) Selbst flicken (Schmieden) / EN: Mend it yourself (Smithing)
@@ -318,7 +318,7 @@ Bedingung: ein feindliches Tier (Wolf, Wildschwein, Riesenfledermaus) hat den He
 2. Du schreckst das Eisen ab. Es zischt, und es hält. — EN: You quench the iron. It hisses, and it holds.
 3. Borin brummt: „Hrmpf. Nicht schön, aber es hält.“ — EN: Borin grunts: “Hrmph. Not pretty, but it holds.”
 
-`[954a.4.borin.daneben]` (misslingt; das Stück bleibt, wie es war)
+`[954a.4.borin.daneben]` (misslingt; das Stück bleibt, wie es war; ersetzt durch K1-141 unten)
 1. Der Hammer prallt ab. Das Stück bleibt, wie es war. — EN: The hammer glances off. The piece stays as it was.
 2. „Zu kalt geschlagen“, sagt Borin. „Mach's warm und noch mal.“ — EN: “Struck too cold,” says Borin. “Heat it and go again.”
 3. Daneben. Borin sagt nichts, aber er sieht hin. — EN: A miss. Borin says nothing, but he's watching.
@@ -327,6 +327,19 @@ Bedingung: ein feindliches Tier (Wolf, Wildschwein, Riesenfledermaus) hat den He
 - Borin im Gasthaus, einmal, wenn der Schmiedelehrling Metall zu flicken hat: Hrmpf. Du hast das Handwerk gelernt? Mein Amboss steht noch draußen vor der Schmiede. Verbeul ihn mir nicht. / EN: Hrmph. You learned the trade? My anvil's still out in front of the smithy. Don't dent it.
 - Stück über dem Rang: Daran verdirbst du mehr, als du rettest. Noch. / EN: You'd ruin more than you'd save. For now.
 - nichts zu flicken: Der Amboss ist kalt. Du hast nichts, was ihn braucht. / EN: The anvil is cold. You have nothing that needs it.
+
+**K1-141, Amboss für jeden Helden (Chef 01.01., 19:26: „Jeder kann alles machen in diesem Spiel.“, 👍 454514487 und 454514490):** Der Schmiedelehrling darf sofort an den Amboss, jeder andere, sobald Borin ihm davon erzählt hat; er beginnt mit Schmieden 0 und übt bis 24. Misslingt es, auch dem Lehrling, ist das Stück eine Zustandsstufe schlechter (höchstens Defekt) und gesperrt, bis Borin es gegen Gold richtet. Wortlaute, Deutsch vom Chef angenommen, Englisch Übersetzung:
+- Ansehen, solange Borin nichts gesagt hat (kein Lehrling), nie zweimal derselbe hintereinander:
+  1. Borins Amboss. Das Haus ist verbrannt, er nicht. — EN: Borin's anvil. The house burned down. The anvil didn't.
+  2. Kaltes Eisen, voller Ruß. Borin wüsste, wie man darauf schlägt. — EN: Cold iron, thick with soot. Borin would know how to strike it.
+  3. Der Amboss hat das Feuer überstanden. Borin lässt hier bestimmt nicht jeden ran. — EN: The anvil survived the fire. Borin surely won't let just anyone near it.
+- Borin zu einem Helden ohne Lehre, einmal, sobald er Metall zu flicken hat (der Lehrling behält seinen Satz): Hrmpf. Du willst selbst ran? Mein Amboss steht noch draußen vor der Schmiede. Verbeul ihn mir nicht. / EN: Hrmph. You want to do it yourself? My anvil's still out in front of the smithy. Don't dent it.
+- Hinweis vor dem ersten Schlag: Misslingt es, wird es schlimmer. / EN: If it fails, it gets worse.
+- Misslungen, im Wechsel (statt `daneben`):
+  1. Der Hammer rutscht ab. Jetzt ist es schlimmer als vorher. Das kann nur noch Borin richten. — EN: The hammer slips. Now it's worse than before. Only Borin can put this right.
+  2. Ein Schlag zu viel, das Eisen verzieht sich. Bring es zu Borin. — EN: One blow too many, and the iron warps. Take it to Borin.
+  3. Daneben. Der Riss läuft weiter. Hier hilft nur noch Borin. — EN: A miss. The crack runs on. Only Borin can help now.
+- Gesperrtes Stück, grau in der Liste: Daran hast du genug verdorben. Das muss Borin richten. / EN: You've ruined enough of this one. Borin has to put it right.
 
 `[954a.4.borin.zuschwer]` (Stück über dem Rang) Hrmpf. Das ist nichts für deine Hände, noch nicht. Gib her. / EN: Hrmph. That's not for your hands, not yet. Give it here.
 
