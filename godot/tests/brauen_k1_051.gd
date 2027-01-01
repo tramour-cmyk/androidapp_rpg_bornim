@@ -32,7 +32,7 @@ func _lauf() -> void:
 	Sprache.lade()
 	if Sprache.aktiv() != "de": Sprache.wechsle()
 	regeln()
-	ring()
+	await ring()
 	await schirm()
 	await im_spiel()
 	print("BRAUENK1051 %d Fehler" % fehler)
@@ -87,26 +87,46 @@ func regeln() -> void:
 	pruefe("Morwen Stand", [stand(z), uebung(z)], [[2, 90, 2], 0.0])
 	# Braten: Zahlen und Gang unberührt
 	var b := Rast.braten_werte()
-	pruefe("Braten Zahlen", [b["ring_ms"], b["ring_je_kochen"], b["fenster_ms"], b["fenster_je_kochen"], b["uebung"], b["verlust"]].map(func(x: Variant) -> int: return int(x)), [1000, 42, 260, 10, 1, 1])
+	pruefe("Braten Zahlen", [b["ring_ms"], b["ring_je_kochen"], b["fenster_ms"], b["fenster_je_kochen"], b["uebung"], b["verlust"]].map(func(x: Variant) -> int: return int(x)), [900, 46, 100, 9, 1, 1])
 	z.dazu("raw_meat", 2)
 	Rast.braten(z, n[1], true)
 	pruefe("Braten uebt Kochen, nicht Alchemie", [float(z.fert["uebung"]["Kochen"]), uebung(z), z.anzahl("roast_meat")], [1.0, 0.0, 2])
 
 func ring() -> void:
 	var hw: BrsHeld = neu(0)[1]
-	pruefe("Ring und Fenster wachsen mit Alchemie", Laden.sud_ring(neu(24)[1]) > Laden.sud_ring(hw) and Laden.sud_fenster(neu(24)[1]) > Laden.sud_fenster(hw), true)
-	for fall: Array in [[0.0, "perfekt"], [-80.0, "perfekt"], [-200.0, "gut"], [200.0, "gut"], [-400.0, "daneben"], [INF, "daneben"]]:
+	# K1-140: zwei Ringe, erst hinein, dann hinaus; Zahlen bei Können 0, 10, 24
+	var je := [0, 10, 24].map(func(k: int) -> Array: return [Laden.sud_ring(neu(k)[1]), Laden.sud_fenster(neu(k)[1])])
+	pruefe("Ring und Fenster wachsen mit Alchemie", je, [[[850.0, 850.0], 110.0], [[1100.0, 1100.0], 160.0], [[1450.0, 1450.0], 230.0]])
+	for fall: Array in [[0.0, "perfekt"], [-80.0, "perfekt"], [-100.0, "gut"], [100.0, "gut"], [-200.0, "daneben"], [-400.0, "daneben"], [INF, "daneben"]]:
 		var r := Bratring.new()
 		root.add_child(r)
 		r.set_process(false)
 		var aus := []
-		r.getippt.connect(func(g: bool) -> void: aus.append(g))
-		r.lauf(Laden.sud_ring(hw), Laden.sud_fenster(hw), Vector3.INF)
+		var richtung := []
+		r.getippt.connect(func(g: bool) -> void: aus.append(g); richtung.append(r.nach_aussen))
+		var ende := []
+		var los := func() -> void: ende.append(await r.lauf(Laden.sud_ring(hw), Laden.sud_fenster(hw), Vector3.INF))
+		los.call()
+		r.t_ms = r.ring_ms
+		r.tippe()   # hinein sitzt; der zweite Ring kommt von innen
+		pruefe("nach dem ersten Ring noch nicht fertig", ende, [])
+		while not r.laeuft: await process_frame
 		while r.laeuft:
 			r._process(0.01)
 			if r.t_ms >= r.ring_ms + float(fall[0]) - 0.1: r.tippe()
-		pruefe("Ring bei %s" % fall[0], Laden.sud_guete(aus[0], r.t_ms - r.ring_ms), fall[1])
+		pruefe("Ring bei %s" % fall[0], Laden.sud_guete(ende[0], r.t_ms - r.ring_ms), fall[1])
+		pruefe("hinein, dann hinaus", [aus.size(), richtung, r.satz.text], [2, [false, true], Sprache.t(Bratring.SATZ_AUSSEN)])
 		r.queue_free()
+	# sitzt schon der erste nicht, kommt kein zweiter
+	var v := Bratring.new()
+	root.add_child(v)
+	v.set_process(false)
+	var schluss := []
+	var lauf_v := func() -> void: schluss.append(await v.lauf(Laden.sud_ring(hw), Laden.sud_fenster(hw), Vector3.INF))
+	lauf_v.call()
+	v.tippe()
+	pruefe("hinein daneben: Schluss", [schluss, v.laeuft], [[false], false])
+	v.queue_free()
 
 func schirm() -> void:
 	var n := neu(0)
@@ -161,7 +181,12 @@ func im_spiel() -> void:
 		var n: Vector2i = spiel.held.kachel - Vector2i(23, 30)
 		pruefe("Held am Kessel", absi(n.x) + absi(n.y), 1)
 		if runde == "gut":
-			spiel.bratring.t_ms = spiel.bratring.ring_ms - 150.0
+			spiel.bratring.t_ms = spiel.bratring.ring_ms - 100.0
+			spiel.bratring.tippe()
+			pruefe("nach dem ersten Ring noch nichts verbraucht", stand(z), vor)
+			while not spiel.bratring.laeuft: await process_frame
+			pruefe("der zweite Ring kommt von innen", spiel.bratring.nach_aussen, true)
+			spiel.bratring.t_ms = spiel.bratring.ring_ms - 100.0
 		spiel.bratring.tippe()
 		while spiel.bratring != null: await process_frame
 		vor = [vor[0] - 2, vor[1] - (5 if runde == "gut" else 0), z.anzahl("potion")]

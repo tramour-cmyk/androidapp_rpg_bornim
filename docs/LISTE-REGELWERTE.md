@@ -3129,10 +3129,10 @@ Gelesen in: Sim.
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `rang` | 0 | – | Sim. |
-| `ring_ms` | 1000 | – | – |
-| `ring_je_kochen` | 42 | – | – |
-| `fenster_ms` | 260 | – | – |
-| `fenster_je_kochen` | 10 | – | – |
+| `ring_ms` | 900 | – | – |
+| `ring_je_kochen` | 46 | – | – |
+| `fenster_ms` | 100 | – | – |
+| `fenster_je_kochen` | 9 | – | – |
 | `uebung` | 1 | – | Sim. |
 | `verlust` | 1 | – | – |
 | `leicht_s` | 1,5 | – | – |
@@ -3148,12 +3148,12 @@ Gelesen in: Sim.
 | `holz` | quarterstaff, staff, wand | – | – |
 | `meisterwerk_guete` | 2 | – | – |
 | `meisterwerk_rang` | Meister | – | – |
-| `schlaege` | 0, 1, 2, 3 | – | – |
+| `schlaege` | 0, 3, 3, 3 | – | – |
 | `uebung` | 1, 2, 3 | – | Sim. |
-| `ring_ms` | 1000 | – | – |
-| `ring_je_schmieden` | 42 | – | – |
-| `fenster_ms` | 260 | – | – |
-| `fenster_je_schmieden` | 10 | – | – |
+| `ring_ms` | 700 | – | – |
+| `ring_je_schmieden` | 20 | – | – |
+| `fenster_ms` | 95 | – | – |
+| `fenster_je_schmieden` | 4,5 | – | – |
 | `geh_max_s` | 4 | – | – |
 | `leicht_s` | 0,7 | – | – |
 | `urteil_s` | 0,6 | – | – |
@@ -3217,10 +3217,12 @@ Gelesen in: `regeln/brs_held.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `ring_ms` | 1000 | – | – |
-| `ring_je_alchemie` | 42 | – | – |
-| `fenster_ms` | 260 | – | – |
-| `fenster_je_alchemie` | 10 | – | – |
+| `ringe` | 2 | – | – |
+| `wechsel_s` | 0,2 | – | – |
+| `ring_ms` | 850 | – | – |
+| `ring_je_alchemie` | 25 | – | – |
+| `fenster_ms` | 110 | – | – |
+| `fenster_je_alchemie` | 5 | – | – |
 | `perfekt_ms` | 90 | – | – |
 | `perfekt_zweiter` | 0,25 | – | – |
 | `kessel_felder` | 3 | – | – |

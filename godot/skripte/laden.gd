@@ -285,7 +285,7 @@ func braue(z: Zustand, hw: BrsHeld, r: Dictionary, wurf: float = randf()) -> Str
 	return Sprache.l("brewed", [name(aus)])
 
 # ---------------------------------------------------------------- K1-051 (966, Chef 11.11., 15:58 „mit Ring“): der Held braut selbst an
-# Morwens Kessel, ein Ring (bratring.gd) fuer den ganzen Sud; Texte 972 (STORY-K1-FERTIGKEITEN.md), Zahlen werte.json „welt“ „sud“
+# Morwens Kessel, fuer den ganzen Sud ein Ring hinein und einer hinaus (bratring.gd, K1-140); Texte 972 (STORY-K1-FERTIGKEITEN.md), Zahlen werte.json „welt“ „sud“
 const SUD_KNOPF := {"de": "Brauen (Alchemie)", "en": "Brew (Alchemy)"}   # [972.brauen.knopf]
 const SUD_LASSEN := {"de": "Brauen lassen", "en": "Have it brewed"}   # [975.brauen.lassen]
 const SUD_GUT := [   # [972.brauen.gut]
@@ -303,7 +303,11 @@ static func sud_werte() -> Dictionary: return _wl()["sud"]
 static func sud_rezept(r: Dictionary) -> Dictionary: return sud_werte()["rezepte"][String(r["ergebnis"])]
 ## liegt das Rezept unter dem Rang des Helden? Dann ohne Ring und fast ohne Uebung (wie Rast.braet_leicht)
 static func sud_leicht(hw: BrsHeld, r: Dictionary) -> bool: return BrsFertigkeit.rang(hw.fertigkeit("Alchemie")) > int(sud_rezept(r)["rang"])
-static func sud_ring(hw: BrsHeld) -> float: return float(sud_werte()["ring_ms"]) + float(sud_werte()["ring_je_alchemie"]) * hw.fertigkeit("Alchemie")
+## K1-140: die Ringe eines Suds, abwechselnd hinein und hinaus (bratring.gd lauf)
+static func sud_ring(hw: BrsHeld) -> Array:
+	var r := []
+	for i in int(sud_werte()["ringe"]): r.append(float(sud_werte()["ring_ms"]) + float(sud_werte()["ring_je_alchemie"]) * hw.fertigkeit("Alchemie"))
+	return r
 static func sud_fenster(hw: BrsHeld) -> float: return float(sud_werte()["fenster_ms"]) + float(sud_werte()["fenster_je_alchemie"]) * hw.fertigkeit("Alchemie")
 ## Guete des Suds: [gut] die Antwort des Rings, [neben_ms] so weit lag der Tipp neben seinem Schluss
 static func sud_guete(gut: bool, neben_ms: float) -> String:
