@@ -2040,7 +2040,8 @@ func _idle(blende := -1.0) -> void:
 		var z := RandomNumberGenerator.new()
 		z.seed = hash("%s/%s/%d" % [fighter.id, grund, _schleifen])
 		_schleifen += 1
-		anim.seek(_versatz_frei(grund, lang, z.randf() * lang), true)
+		var ab := _versatz_frei(grund, lang, z.randf() * lang)
+		anim.seek(_mess_stelle(grund) if bedroht() and _mess_stelle(grund) >= 0.0 else ab, true)
 
 
 ## 1006 (skelett_506 Lauf 361, 365: Stehen bei 0,38 und 0,42 s): der Zufall des Versatzes traf beim neuen Anfang der Schleife fast
@@ -2081,6 +2082,7 @@ func _versatz_frei(grund: String, lang: float, t0: float) -> float:
 func _process(_dt: float) -> void:
 	if stab_waffe != null:     # 175 C: Griff der Stabschläge mit der Bewegung
 		_stab_griff(anim.current_animation)
+	_halt_ruhe()
 	_shake()
 	_flughub()
 	if schild_faust != null:
@@ -2176,13 +2178,55 @@ func bedroht() -> bool:
 	return bedroht_bis >= 0 and _ruhe_uhr() < bedroht_bis
 
 
-func halt_fuer_hieb(ms: int) -> void:
+func halt_fuer_hieb(ms: int, auf_ms := 0) -> void:
 	bedroht_bis = _ruhe_uhr() + ms
+	var hr: Dictionary = sturz_regel.get("halt_ruhe", {})
+	_halt_ab = _ruhe_uhr() + maxi(0, auf_ms - int((float(hr.get("blende_s", 0.0)) + float(hr.get("vorlauf_s", 0.0))) * 1000.0))
 	fidget_at = 0
 	if anim and fighter.monster != null and String(anim.current_animation) in RUHE_GESTEN:
 		var grund := "Hocke" if pouncing else "Stehen"
 		if anim.has_animation(grund):
 			_play(grund, RUHE_BLENDE)
+
+
+## K1-038: die Stelle (s) der Grundschleife [grund], an der die Ebene den Körper gemessen hat (werte.json form_je_art „stelle_s“, je
+## Haltung); -1 ohne Messung: die Schleife läuft unter dem Hieb weiter wie bisher
+var _halt_ab := 0
+var _hielt := false
+func _mess_stelle(grund: String) -> float:
+	if fighter.monster == null:
+		return -1.0
+	var fo: Dictionary = Arena.form_figur(fighter)
+	for h: Dictionary in [fo] + (fo.get("haltungen", {}) as Dictionary).values():
+		if String(h.get("haltung", "")) == grund:
+			return float(h.get("stelle_s", -1.0))
+	return -1.0
+
+
+## wer Ziel eines Hiebs ist, geht vor dem Aufschlag weich an diese Stelle und bleibt dort bis zu dessen Ende; danach läuft die Schleife
+## von dort weiter (regeln/sturz.json halt_ruhe)
+func _halt_ruhe() -> void:
+	if anim == null or down or fighter.monster == null or (not _hielt and not bedroht()):
+		return
+	var grund := String(anim.current_animation)
+	if grund != ("Hocke" if pouncing else "Stehen"):
+		_hielt = false
+		return
+	if not bedroht():
+		_hielt = false
+		anim.play(grund, 0.0)
+		return
+	if _ruhe_uhr() < _halt_ab or (_hielt and anim.get_playing_speed() == 0.0):
+		return
+	var st := _mess_stelle(grund)
+	if st < 0.0:
+		return
+	if not _hielt:
+		anim.play(grund, float((sturz_regel.get("halt_ruhe", {}) as Dictionary).get("blende_s", 0.0)), 0.0)
+	else:
+		anim.play(grund, -1.0, 0.0)
+	anim.seek(st)
+	_hielt = true
 
 
 ## 900: der Körper als Ziel eines Hiebs wie koerper(), dazu die ganze Grundschleife (Hocke wendet den Kopf, Stehen blickt um) in
@@ -5313,7 +5357,7 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 	busy_ms = int(t * 1000.0)
 	anlauf_ms = int(maxf(t_anlauf, 0.0) * 1000.0)
 	if other != null and other.has_method("halt_fuer_hieb") and auf >= 0.0:
-		other.halt_fuer_hieb(int((t + 0.2) * 1000.0))
+		other.halt_fuer_hieb(int((t + 0.2) * 1000.0), int(auf * 1000.0))
 	return 0 if auf < 0.0 else int(auf * 1000.0 / 0.42)
 
 
@@ -7266,6 +7310,7 @@ const ZIEL_DICKE := [["spine", 0.15], ["chest", 0.14], ["belly", 0.14], ["waist"
 	["abdomen", 0.15], ["thorax", 0.12], ["neck", 0.08], ["head", 0.1], ["thigh", 0.08], ["upperarm", 0.06], ["upl", 0.05], ["upr", 0.05]]
 const KOERPER_AUS := ["axt", "waffe"]
 var _ziel_dicke: Variant = null
+var _ziel_ende: Variant = null
 const FINGER_TEILE := ["thumb", "index", "middle", "ring", "pinky", "finger"]
 func koerper() -> Array:
 	var ks: Array = kapseln()
@@ -7274,6 +7319,7 @@ func koerper() -> Array:
 	var s := absf(model.global_transform.basis.get_scale().x) if model else 1.0
 	if _ziel_dicke == null:
 		_ziel_dicke = Arena.ziel_dicke(Arena.modell(fighter))
+		_ziel_ende = ziel_ende(Arena.modell(fighter))
 	var out: Array = []
 	for c in ks:
 		var r: float = c[2]
@@ -7303,8 +7349,35 @@ func koerper() -> Array:
 						r = float(d[1]) * s
 						break
 		if r >= 0.03 * s or finger:
+			if c.size() > 3 and not (_ziel_ende as Array).is_empty():
+				c = _an_haut(c, r, s, _ziel_ende)
 			out.append([c[0], c[1], r, c[3]] if c.size() > 3 else [c[0], c[1], r])     # 709: der Name für _hieb_bahn
 	return out
+
+
+## K1-038 (Regel 3a Schritt 3): wie weit (m, Maßstab 1) die sichtbare Haut über Anfang und Ende eines Knochens hinausreicht, am Netz
+## gemessen (werte.json arena.ziel_ende_je_art, Zeile ZIELENDE aus tests/mass_2188.gd): [[Teil des Namens, Anfang, Ende], …], null: nicht
+static func ziel_ende(key: String) -> Array:
+	return (Arena.w().get("ziel_ende_je_art", {}) as Dictionary).get(key, [])
+
+
+## so weit (m) rücken Anfang und Ende der Kapsel zurück, damit ihre runde Kappe (Halbmesser [r]) an der Haut endet
+static func ziel_rueck(nm: String, r: float, s: float, enden: Array) -> Array:
+	for d: Array in enden:
+		if nm.to_lower().contains(String(d[0])):
+			return [0.0 if d[1] == null else maxf(0.0, r - float(d[1]) * s), 0.0 if d[2] == null else maxf(0.0, r - float(d[2]) * s)]
+	return [0.0, 0.0]
+
+
+static func _an_haut(c: Array, r: float, s: float, enden: Array) -> Array:
+	var w := ziel_rueck(String(c[3]), r, s, enden)
+	var a: Vector3 = c[0]
+	var b: Vector3 = c[1]
+	var l := a.distance_to(b)
+	if l < 0.001 or float(w[0]) + float(w[1]) <= 0.0:
+		return c
+	var t0 := minf(float(w[0]) / l, 1.0)
+	return [a.lerp(b, t0), a.lerp(b, maxf(1.0 - float(w[1]) / l, t0)), c[2], c[3]]
 
 
 ## 601.1 (Chef 15.11., 11:02: der Pfeil „trifft dann unten eher in der Fußspitze, aber er zuckt oben zurück“): wo ein Geschoss

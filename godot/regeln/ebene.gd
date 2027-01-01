@@ -2384,7 +2384,7 @@ func _sync() -> void:
 			f.kit = Arena.kit_key(x)
 		if x.monster == null and key.ends_with(":longsword") and x.main_weapon() == null:
 			f.angriffe = [W()["angriffsarten"]["Faust"].merged({"name": "Faust"})]
-		f.form = _form_fuer(x) if x.monster == null else Arena.form_figur(x)
+		f.form = _form_fuer(x) if x.monster == null else _form_gegner(x)
 		f.tempo = Arena.tempo(mars, x)
 		if x.monster == null:
 			f.hoehe_ziel = float(W()["hoehe_volk"].get(mars._volk(x), f.hoehe))
@@ -3013,12 +3013,22 @@ func _schlag_in(x: RefCounted, ziel: RefCounted) -> Dictionary:
 	var t := finde(ziel.id)
 	if t == null:     # der Schlag hat das Ziel schon gefällt: seine Form am letzten Punkt
 		t = neu(ziel.id, ziel.side, _modell_key(ziel), Arena.punkt(mars, ziel), float(blicke.get(ziel.id, Arena.start_blick(mars, ziel))), [])
+	if ziel.monster != null:     # die Ansage kann seit der letzten Handlung gewechselt haben: gerechnet wird die Haltung dieser Meldung
+		t.form = _form_gegner(ziel)
 	var b := (t.p - f.p).angle() if f.p.distance_to(t.p) > GLEICH else f.blick
 	var v1 := vorstoss(f, t, b)
 	if v1.is_empty():
 		v1 = wehr_am_platz(f, t, b)
 		b = float(v1.get("blick", b))     # 438a Teil 2: der Sture zielt
 	return {"p": f.p, "b": b, "vor": v1}
+
+
+## K1-038: die Form des Gegners [x] in der Haltung, die seine Ansage zeigt (mars.intents; das Bild liest dieselbe Ansage aus der
+## Meldung, figur.gd announce)
+func _form_gegner(x: Variant) -> Dictionary:
+	var plan: Array = (mars.intents as Dictionary).get(x.id, [])
+	var wirkung: Variant = null if plan.is_empty() else (plan[0] as Dictionary).get("effect")
+	return Arena.form_haltung(Arena.kit_key(x), Arena.form_figur(x), "" if wirkung == null else String(wirkung))
 
 
 func _modell_key(x: Variant) -> String:

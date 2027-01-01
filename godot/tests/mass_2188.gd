@@ -13,6 +13,7 @@ const Probe = preload("res://kampf/probe.gd")
 const Arena = preload("res://regeln/arena.gd")
 const Aufruf = preload("res://kampf/aufruf.gd")
 const Haut = preload("res://tests/haut_438a.gd")
+const Figur = preload("res://kampf/figur.gd")
 const KAEMPFE := ["WOLVES", "RATS", "GRIMM", "SPIDER", "SCOUT", "GOBLINS", "KOBOLDS", "SHAMANS", "BOARS", "CENTIPEDES",
 	"LEECHES", "SLUGS", "BATS", "SKELETONS", "WIEDERGAENGER3", "GRABHUNDE", "KROGG", "GRAK"]
 const PAARE := [["FIGHTER", "CLERIC"], ["WIZARD", "ROGUE"], ["ROGUE", "WIZARD"], ["CLERIC", "FIGHTER"], ["ROGUE", "WIZARD", "dagger"], ["FIGHTER", "CLERIC", "spear"], ["FIGHTER", "CLERIC", "greatsword"], ["FIGHTER", "CLERIC", "greataxe"], ["FIGHTER", "CLERIC", "maul"]]
@@ -212,11 +213,13 @@ func _kasten(pts: Array) -> Array:
 	return [lo, hi]
 
 
+const MESS_STELLE_S := 0.0     # Stelle der Bewegung, an der _halte misst
+const HALTUNGEN := {"POUNCE": "Hocke"}
 func _halte(o, name: String) -> bool:
 	if o.anim == null or not o.anim.has_animation(name):
 		return false
 	o.anim.play(name, 0.0)
-	o.anim.seek(0.0, true)
+	o.anim.seek(MESS_STELLE_S, true)
 	var sk = o._find(o.model, "Skeleton3D")
 	if sk:
 		sk.force_update_all_bone_transforms()
@@ -500,11 +503,14 @@ func _ziel(o, key: String, s: float) -> Array:
 	for c in o.kapseln():
 		if c.size() > 3 and (String(c[3]).to_lower().contains("tail") or String(c[3]).to_lower().contains("schwanz")):
 			continue
-		ks.append([inv * (c[0] as Vector3), inv * (c[1] as Vector3)])
+		ks.append([inv * (c[0] as Vector3), inv * (c[1] as Vector3), String(c[3]) if c.size() > 3 else ""])
 	var je: Array = []
 	for i in ks.size():
 		je.append([])
-	for q: Vector3 in _netz(o)["koerper"]:
+	# die Haut in derselben Haltung wie die Knochen: kapseln() rechnet mit Kopfdrehung und den übrigen Schichten (figur.gd _mit_schichten)
+	var haut: Array = o._mit_schichten(func() -> Array: return _netz(o)["koerper"])
+	var enden: Array = Figur.ziel_ende(key)
+	for q: Vector3 in haut:
 		var best := -1
 		var bd := INF
 		for i in ks.size():
@@ -529,7 +535,17 @@ func _ziel(o, key: String, s: float) -> Array:
 		ds.sort()
 		var ts: Array = je[i].map(func(x): return x[1])
 		var ab: Vector3 = ks[i][1] - ks[i][0]
-		out.append([welt * (ks[i][0] + ab * ts.min()), welt * (ks[i][0] + ab * ts.max()), ds[int(ZIEL_NETZ_ANTEIL * ds.size()) - 1]])
+		var r: float = ds[int(ZIEL_NETZ_ANTEIL * ds.size()) - 1]
+		var l: float = maxf(ab.length(), 0.001)
+		var weit := [-INF, -INF]     # so weit reicht die Haut in der Dicke der Kapsel über Anfang und Ende des Knochens hinaus
+		for q: Vector3 in haut:
+			var lang: float = (q - ks[i][0]).dot(ab) / l
+			if q.distance_to(ks[i][0] + ab / l * lang) <= r:
+				weit = [maxf(weit[0], -lang), maxf(weit[1], lang - l)]
+		print("ZIELENDE %s %s r %.3f: Haut über den Anfang %.3f m, über das Ende %.3f m hinaus (Maßstab 1)" % [key, ks[i][2], r / s, weit[0] / s, weit[1] / s])
+		var w := Figur.ziel_rueck(ks[i][2], r, s, enden)
+		var t0: float = minf(maxf(ts.min(), float(w[0]) / l), 1.0)
+		out.append([welt * (ks[i][0] + ab * t0), welt * (ks[i][0] + ab * maxf(minf(ts.max(), 1.0 - float(w[1]) / l), t0)), r])
 	return out
 
 
@@ -598,6 +614,11 @@ func _formj(art: String, o, halt: String) -> void:
 				"glieder": lok.call(_glieder(o), inv), "schild": lok.call(o.schild_kapseln(), inv), "waffe": lok.call(o.klingen_kapseln() + o.stab_kapseln(), inv)}
 			if tief_an:
 				form["wehr"][nm]["tief"] = _tief(o, sk, lok, inv)
+	# K1-038: die Haltungen, die eine Ansage zeigt (figur.gd announce): derselbe Körper wie oben, in ihrer Grundschleife an derselben Stelle
+	form["stelle_s"] = MESS_STELLE_S
+	for wirkung: String in HALTUNGEN:
+		if o.fighter.monster != null and _halte(o, HALTUNGEN[wirkung]):
+			form.get_or_add("haltungen", {})[wirkung] = {"haltung": HALTUNGEN[wirkung], "koerper": lok.call(_ziel(o, key, s), inv), "stelle_s": MESS_STELLE_S}
 	_halte(o, halt)
 	for hn in FORM_ANGRIFFE:
 		if o.anim == null or not o.anim.has_animation(hn):

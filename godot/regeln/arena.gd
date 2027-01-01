@@ -204,6 +204,23 @@ static func form_figur(f: Mars.Fighter) -> Dictionary:
 	return form_schwung(kit_key(f), form_von(modell(f)))
 
 
+## K1-038: die Form [form] des Modells [key], solange es zur Ansage [wirkung] eine andere Haltung zeigt (form „haltungen“, gemessen mit
+## tests/mass_2188.gd: der Wolf hockt bei „POUNCE“): ihr Körper statt dem der Grundhaltung. Ohne Messung dieselbe Form. Gemerkt:
+## dasselbe Objekt je Form (ebene.gd _form_merk)
+static var _form_haltung := {}
+static func form_haltung(key: String, form: Dictionary, wirkung: String) -> Dictionary:
+	var h: Dictionary = (form.get("haltungen", {}) as Dictionary).get(wirkung, {})
+	if h.is_empty():
+		return form
+	var k := "%s|%s" % [key, wirkung]
+	_form_schutz.lock()
+	if not _form_haltung.has(k):
+		_form_haltung[k] = form.merged(h, true)
+	var aus: Dictionary = _form_haltung[k]
+	_form_schutz.unlock()
+	return aus
+
+
 const STICH_SCHILD_DATEI := "res://daten/stich_schild.json"
 static var _stich_schild: Dictionary = {}
 static var _stich_schild_geladen := false
