@@ -13,9 +13,36 @@ const GLEICH := 0.001     # Rechengenauigkeit, keine Spielzahl
 const LUFT := 0.05        # Rechengenauigkeit: so viel weiter als nötig geht der Weg um eine Ecke (sonst scheitert der Schritt an der Rundung)
 const ECKEN := 8          # Rechengenauigkeit: ein Kreis als Vieleck
 const RASTER := 0.5       # Rechengenauigkeit: Abstand der Zielpunkte auf einem Ausgang in m
+const NETZE := 4          # Rechenzeit, keine Spielzahl: so viele Lagen bleiben gemerkt (_netze)
 
 ## nur für die Gegenprobe des Kerntests tests/weg_rand.gd: aus stellt die Ausnahme für Wände am Start ab (im Spiel immer an)
 static var wand_ab_start := true
+
+## K1-132 (Zug der Riesenspinne stand bis 0,46 s): ein Zug sucht viele Wege durch dieselbe Lage (je Schritt, je Platz am Ziel). Ecken und
+## freie Strecken zwischen ihnen hängen nur an Breite, Rand, Sperren und Wänden; je Lage werden sie einmal gerechnet, das Ergebnis
+## bleibt gleich. Schlüssel ist die ganze Lage ("lage"); wer sucht, nimmt das Netz heraus (zwei Fäden: Regeln und Bild)
+static var _netze: Array[Dictionary] = []
+static var _netze_schutz := Mutex.new()
+
+
+static func _nimm_netz(r: float, rand: PackedVector2Array, sperren: Array, waende: Array) -> Dictionary:
+	var lage := var_to_bytes([r, rand, sperren, waende, wand_ab_start])
+	_netze_schutz.lock()
+	for i in _netze.size():
+		if _netze[i]["lage"] == lage:
+			var da: Dictionary = _netze.pop_at(i)
+			_netze_schutz.unlock()
+			return da
+	_netze_schutz.unlock()
+	return {"lage": lage, "ecken": _ecken(r, rand, sperren, waende), "frei": {}, "von": Vector2.INF, "start": {}}
+
+
+static func _gib_netz(netz: Dictionary) -> void:
+	_netze_schutz.lock()
+	_netze.push_front(netz)
+	if _netze.size() > NETZE:
+		_netze.pop_back()
+	_netze_schutz.unlock()
 
 
 static func strecke_strecke(a: Vector2, b: Vector2, c: Vector2, d: Vector2) -> float:
@@ -68,7 +95,14 @@ static func _naechster_punkt(q: Vector2, s: Dictionary) -> Vector2:
 ## (ebene.gd im_rand), ihr Punkt kann darum enger am Rand liegen als [r]; von dort fand die Suche sonst gar keinen Weg, auch
 ## keinen für den Durchbruch. Durch die Wand führt so kein Weg: erlaubt ist nur weg von ihr oder an ihr entlang
 static func frei(a: Vector2, b: Vector2, r: float, sperren: Array, waende: Array, ab_start := false, bis_ziel := false) -> bool:
+	# eine Wand neben dem um [r] geweiteten Kasten der Strecke ist weiter als [r] weg: die genaue Rechnung käme auf dasselbe
+	var lo := a.min(b) - Vector2(r, r)
+	var hi := a.max(b) + Vector2(r, r)
 	for w: Array in waende:
+		var wa: Vector2 = w[0]
+		var wb: Vector2 = w[1]
+		if (wa.x < lo.x and wb.x < lo.x) or (wa.x > hi.x and wb.x > hi.x) or (wa.y < lo.y and wb.y < lo.y) or (wa.y > hi.y and wb.y > hi.y):
+			continue
 		if strecke_strecke(a, b, w[0], w[1]) >= r - GLEICH:
 			continue
 		var okw := false
@@ -168,8 +202,21 @@ static func suche(von: Vector2, ziele: PackedVector2Array, r: float, rand: Packe
 	nach.sort_custom(func(a: Vector2, b: Vector2) -> bool: return von.distance_to(a) < von.distance_to(b))
 	if frei(von, nach[0], r, sperren, waende, true, true):
 		return PackedVector2Array([nach[0]])
+	var netz := _nimm_netz(r, rand, sperren, waende)
+	var weg := _suche_im(netz, von, ziele, r, rand, sperren, waende, ziel_draussen)
+	_gib_netz(netz)
+	return weg
+
+
+## der Weg über die Ecken von [netz] (_nimm_netz)
+static func _suche_im(netz: Dictionary, von: Vector2, ziele: PackedVector2Array, r: float, rand: PackedVector2Array, sperren: Array, waende: Array, ziel_draussen: bool) -> PackedVector2Array:
+	if netz["von"] != von:
+		netz["von"] = von
+		netz["start"] = {}
+	var frei_ecken: Dictionary = netz["frei"]
+	var frei_start: Dictionary = netz["start"]
 	var pts := PackedVector2Array([von])
-	pts.append_array(_ecken(r, rand, sperren, waende))
+	pts.append_array(netz["ecken"])
 	var erstes_ziel := pts.size()
 	for z: Vector2 in ziele:
 		if ziel_draussen or rand.size() < 3 or Geometry2D.is_point_in_polygon(z, rand):
@@ -215,8 +262,16 @@ static func suche(von: Vector2, ziele: PackedVector2Array, r: float, rand: Packe
 			var ng := g[k] + pts[k].distance_to(pts[m])
 			if ng >= g[m] - GLEICH * 0.001:
 				continue
-			if not frei(pts[k], pts[m], r, sperren, waende, k == 0, m >= erstes_ziel):
-				continue
+			if m >= erstes_ziel:
+				if not frei(pts[k], pts[m], r, sperren, waende, k == 0, true):
+					continue
+			else:
+				var merk := frei_start if k == 0 else frei_ecken
+				var strecke := Vector2i(k, m)
+				if not merk.has(strecke):
+					merk[strecke] = frei(pts[k], pts[m], r, sperren, waende, k == 0, false)
+				if not merk[strecke]:
+					continue
 			if g[m] == INF:
 				offen.append(m)
 			g[m] = ng

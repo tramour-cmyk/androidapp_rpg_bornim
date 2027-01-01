@@ -6,7 +6,7 @@ extends SceneTree
 #   sichtbar  vom Loslassen bis zur Ankunft ist in mehreren Bildern etwas da, das gezeichnet wird: ein neuer Körper mit Netz oder
 #             Teilchen im Kampfort oder gemalte Tafeln
 #   vorab     ist das Paket da, baut vorbereiten.gd das Geschoss auch auf Niedrig vor dem Kampf (kein Stocken beim ersten Zauber)
-# Ohne Paket (Rechner, Tests ohne Kaufrepo) wird gemalt; der Fehler zeigt sich nur mit Paket.
+# Ohne Paket wird gemalt, der Segen fehlt dann ganz; darum nur in godot.yml (sperrend, mit Paket), nicht in logik.txt.
 # Aufruf im Ordner godot: --headless --fixed-fps 30 -s res://tests/zauber_stufen_k1_137.gd   -> „ZAUBERSTUFEN 0 Fehler“
 
 const Probe = preload("res://kampf/probe.gd")

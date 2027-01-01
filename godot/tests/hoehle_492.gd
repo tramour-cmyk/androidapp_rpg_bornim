@@ -201,13 +201,79 @@ func _lauf() -> void:
 		await process_frame
 	pruefe(gestartet and fertig[0] and String(fertig[1]) == "WON", "Kampf in der Hoehle endet: gestartet %s, zurueck %s mit %s" % [gestartet, fertig[0], fertig[1]])
 	pruefe(spiel.visible and spiel.ui.visible and spiel.karte.id == "cave", "nach dem Kampf: Hoehle wieder zu sehen (Welt %s, Bedienung %s)" % [spiel.visible, spiel.ui.visible])
+	for e: String in ["AGAIN", "FLED", "WON"]: await belichtung_im_kampf(spiel, e)
 	# zurueck
 	var raus: Dictionary = spiel.karte.ausgang(Vector2i(10, 19))
 	pruefe(String(raus.get("ziel", {}).get("karte", "")) == "forest", "Ausgang (10, 19) in den Wald")
 	await spiel.geh_hinaus(raus)
 	for i in 5: await process_frame
 	pruefe(spiel.karte.id == "forest" and spiel.held.kachel == Vector2i(10, 1), "zurueck im Flüsterwald (10, 1): %s %s" % [spiel.karte.id, spiel.held.kachel])
+	# auch ohne Höhle kommt im Kampf nichts von der Welt zurück: Wald und Haus
+	if spiel.herde: spiel.herde.aus = true
+	await belichtung_im_kampf(spiel, "FLED")
+	var haus: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/karten.json"))["karten"]["village"]
+	for a in haus["ausgaenge"]:
+		if String(a["ziel"]["karte"]) != "inn": continue
+		spiel.betrete("inn", Vector2i(int(a["ziel"]["x"]), int(a["ziel"]["y"])), "UP")
+		break
+	for i in 5: await process_frame
+	pruefe(spiel.karte.id == "inn" and spiel.licht.innen and not spiel.licht.hoehle, "in der Schenke: %s" % spiel.karte.id)
+	await durch(spiel)
+	await belichtung_im_kampf(spiel, "FLED")
+	spiel.betrete("cave", Vector2i(10, 18), "UP")     # zuletzt: die Niederlage führt aus der Höhle fort
+	if spiel.herde: spiel.herde.aus = true
+	for i in 5: await process_frame
+	await belichtung_im_kampf(spiel, "LOST")
 	_ende()
+
+# K1-132 (Chef, t337: in der Höhle „mit 2 Fackeln schon sehr hell“): ein Kampf am Ort mit dem Ausgang [ende], in der Abenddämmerung: im
+# Kampf läuft die Uhr weiter und ändert das Ziellicht, trotzdem gelten weder Belichtung noch Umgebung der Welt; danach gelten wieder die
+# des Orts, und das Licht passt beim ersten Bild der Welt zur neuen Uhrzeit
+func belichtung_im_kampf(spiel, ende: String) -> void:
+	var welt: WorldEnvironment = spiel.licht.welt
+	spiel.zustand.minuten = 19 * 60 + 30
+	spiel.zustand.uhr_rest = 0.0
+	spiel.licht_nach_uhr(true)
+	await process_frame
+	var fall := "K1-132 %s %s" % [spiel.karte.id, ende]
+	var vorher := welt.camera_attributes
+	var umwelt := welt.environment
+	pruefe((vorher != null) == spiel.licht.hoehle and umwelt != null, "%s: vor dem Kampf belichtet nur die Hoehle laenger" % fall)
+	var fertig := [false]
+	var kf := func():
+		await spiel.kampf_im_wald(spiel.held.kachel, "WOLF")
+		fertig[0] = true
+	kf.call()
+	var im_kampf := false
+	var gewechselt := false
+	for i in 300:
+		await process_frame
+		var a: Array = spiel.get_children().filter(func(n): return n.has_method("_fertig") and n.get("kampf") != null)
+		if not a.is_empty() and a[0].kampf.is_inside_tree():
+			im_kampf = true
+			var ziel: float = spiel.licht.ziel
+			var ab := Time.get_ticks_msec()
+			while Time.get_ticks_msec() - ab < 3500:     # eine Spielminute dauert 1 s: mehrere Wechsel
+				await process_frame
+				im_kampf = im_kampf and welt.camera_attributes == null and welt.environment == null
+			gewechselt = spiel.licht.ziel > ziel
+			spiel.zustand.minuten += 45     # langer Kampf: danach ist es deutlich dunkler
+			for j in 20:
+				await process_frame
+				im_kampf = im_kampf and welt.camera_attributes == null and welt.environment == null
+			a[0]._fertig(ende)
+			break
+	pruefe(gewechselt, "%s: das Ziellicht wechselt waehrend des Kampfs" % fall)
+	pruefe(im_kampf, "%s: im Kampf gelten weder Belichtung noch Umgebung der Welt (%s, %s)" % [fall, welt.camera_attributes, welt.environment])
+	var erstes := -1.0     # Abstand des Lichts von der Uhr, sobald die Welt wieder zu sehen ist
+	for i in 1200:
+		if erstes < 0.0 and spiel.visible: erstes = absf(spiel.licht.nacht - Licht.nacht_um(spiel.zustand.minuten))
+		if fertig[0]: break
+		if spiel.ui.spricht(): spiel.ui.naechste()
+		await process_frame
+	pruefe(erstes >= 0.0 and erstes < 0.02, "%s: das Licht passt gleich nach dem Kampf zur Uhr (Abstand %.3f)" % [fall, erstes])
+	pruefe(fertig[0] and welt.environment == umwelt and (welt.camera_attributes != null) == spiel.licht.hoehle, "%s: danach gilt wieder die Belichtung des Orts (%s, %s)" % [fall, spiel.karte.id, welt.camera_attributes])
+	pruefe(spiel.licht.is_processing(), "%s: das Licht folgt wieder der Uhr" % fall)
 
 func _ende() -> void:
 	print("HOEHLE492 %d Fehler" % fehler)

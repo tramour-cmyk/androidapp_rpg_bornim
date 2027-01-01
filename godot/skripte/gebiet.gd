@@ -352,6 +352,7 @@ static func mip(t: Texture2D) -> Texture2D:
 		if alt: return alt
 	var img := t.get_image()
 	if img == null: return t
+	if not t is ImageTexture and img.has_mipmaps() and not img.is_compressed(): return t     # K1-132: schon fertig eingelesen (Halter der Wandfackel), ein zweites läge nur doppelt im Speicher
 	if img.is_compressed(): img.decompress()
 	if not img.has_mipmaps(): img.generate_mipmaps()
 	var r := t as ImageTexture
