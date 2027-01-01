@@ -941,6 +941,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	else: lage["tasche"] = pa["tasche"]   # 1020.2 B: Tasche nach der Wahl im Reiter
 	if probe.is_empty(): lage["rauch"] = zustand.anzahl(Geschichte.SMOKE_BUNDLE)   # 494 (Jerry, D4.1): Morwens Rauchbündel gegen Krogg
 	if probe.is_empty(): lage.merge({"pfeile": zustand.koecher, "pfeil": zustand.pfeil})   # K1-120 (aufruf.gd kopiert)
+	else: lage.merge({"pfeile": Pfeile.w()["probekampf"], "pfeil": ""})   # K1-138: mehrere Arten, damit der Wechsel zu sehen ist
 	if probe.is_empty(): lage["flaggen"] = zustand.flaggen   # 836: Hinweise einmal je Spielstand (Kampfort.flaggen, nicht kopiert)
 	if probe.is_empty(): lage["schwierigkeit"] = zustand.schwierigkeit_stufe()   # 39: Stufe des Helden, gilt für diesen Kampf (aufruf.gd)
 	var ort := "hoehle" if String(karte.daten.get("art", "")) == "CAVE" else "wald"   # 492: Kampforte der Hoehle (507, Jerry)
