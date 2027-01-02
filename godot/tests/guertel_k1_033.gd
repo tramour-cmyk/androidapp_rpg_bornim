@@ -3,12 +3,12 @@ extends SceneTree
 # Teil A (immer, auch ohne Kaufmodelle): an einem Kasten mit Becken und Schenkeln liegen beide Teile an (weder darin noch davor), rechts die
 #   Tasche, links die Flasche; mit Dolch in der Nebenhand ohne Flasche, ohne Kennzeichen „guertel“ nichts, zweimal gerufen nur einmal da.
 # Teil B (mit Kaufmodellen; ohne nur bei KERNTEST=1 übersprungen): fünf Trachten am Menschen, dazu Zwerg, Orkblütiger, Hügelvolk und
-#   eine Frau: beide Teile liegen an der Kleidung an und stecken nicht darin; im Stehen und Gehen geht keine Hand hindurch.
+#   zwei Frauen: beide Teile liegen an der Kleidung an und stecken nicht darin; im Stehen und Gehen geht keine Hand hindurch.
 # Aufruf: godot --headless --path godot --fixed-fps 30 -s res://tests/guertel_k1_033.gd -> „GUERTEL_K1_033 0 Fehler“
 const FIGUREN := [["Wachsoldat", "HUMAN", "m"], ["Jägerkind", "HUMAN", "m"], ["Schmiedelehrling", "HUMAN", "m"], ["Klosterschüler", "HUMAN", "m"],
-	["Zauberlehrling", "HUMAN", "m"], ["Wachsoldat", "DWARF", "m"], ["Schmiedelehrling", "HALF_ORC", "m"], ["Wachsoldat", "HALFLING", "m"], ["Jägerkind", "HUMAN", "w"]]
+	["Zauberlehrling", "HUMAN", "m"], ["Wachsoldat", "DWARF", "m"], ["Schmiedelehrling", "HALF_ORC", "m"], ["Wachsoldat", "HALFLING", "m"], ["Jägerkind", "HUMAN", "w"], ["Jägerkind", "DWARF", "w"]]
 const LUFT := 0.012    # m, so weit darf die nächste Stelle des Teils höchstens von der Kleidung weg sein
-const HAND := 0.08     # m, so nah darf ein Hand- oder Fingerknochen der Mitte eines Teils höchstens kommen
+const HAND := 0.01     # m, so weit bleibt jeder Hand- und Fingerknochen im Stehen und Gehen vom Kasten um das Teil weg (halbe Fingerdicke)
 var falsch := 0
 
 func _initialize() -> void: _lauf.call_deferred()
@@ -101,7 +101,8 @@ func teil_b() -> void:
 		var haut := Guertel._haut(m, sk, Vector2(hoch - 0.15, hoch + 0.2))
 		Guertel.an(m, sk, w)
 		var t := _teile(sk)
-		pruefe(t.size() == 2, "%s: Tasche und Flasche erwartet, da %s" % [f, t.keys()])
+		var soll := ["Flasche"] if f[0] == "Zauberlehrling" else ["Tasche", "Flasche"]   # die Magierrobe hat ihr eigenes Täschchen
+		pruefe(t.keys() == soll, "%s: %s erwartet, da %s" % [f, soll, t.keys()])
 		for n: String in t:
 			var nah := INF
 			for v in _ecken(t[n]):
@@ -126,14 +127,23 @@ func teil_b() -> void:
 				await process_frame
 				for n: String in t:
 					var arr: Array = (t[n] as MeshInstance3D).mesh.surface_get_arrays(0)
-					var mi := Vector3.ZERO
+					var lage := Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO)   # Mittel der beiden Knochen, wie die Haut
 					for j in 2:
 						var k: int = arr[Mesh.ARRAY_BONES][j]
-						mi += (sk.get_bone_global_pose(k) * sk.get_bone_global_rest(k).affine_inverse() * _mitte(t[n])) * float(arr[Mesh.ARRAY_WEIGHTS][j])
+						var g := sk.get_bone_global_pose(k) * sk.get_bone_global_rest(k).affine_inverse()
+						var a := float(arr[Mesh.ARRAY_WEIGHTS][j])
+						lage = Transform3D(Basis(lage.basis.x + g.basis.x * a, lage.basis.y + g.basis.y * a, lage.basis.z + g.basis.z * a), lage.origin + g.origin * a)
+					# Kasten in den Achsen des Teils: es ist um „vorn“ Grad um die Hüfte gedreht
+					var gerade := Basis(Vector3.UP, (1.0 if n == "Flasche" else -1.0) * deg_to_rad(Guertel.vorn(Guertel._vorlage.find_child(n, true, false).get_meta("extras"), m)))
+					var eck := Transform3D(gerade, Vector3.ZERO) * _ecken(t[n])
+					var kasten := AABB(eck[0], Vector3.ZERO)
+					for v in eck: kasten = kasten.expand(v)
 					for k in sk.get_bone_count():
 						var bn := sk.get_bone_name(k)
-						if Guertel.ARM.any(func(s: String) -> bool: return s != "arm" and bn.contains(s)): nah = minf(nah, mi.distance_to(sk.get_bone_global_pose(k).origin))
-			print("GUERTEL %s %s %s %s: nächster Handknochen %.1f cm von der Mitte eines Teils" % [f[0], f[1], f[2], bew, nah * 100.0])
+						if not Guertel.ARM.any(func(s: String) -> bool: return s != "arm" and bn.contains(s)): continue
+						var p := gerade * (lage.affine_inverse() * sk.get_bone_global_pose(k).origin)
+						nah = minf(nah, p.distance_to(p.clamp(kasten.position, kasten.end)))
+			print("GUERTEL %s %s %s %s: nächster Handknochen %.1f cm vor einem Teil" % [f[0], f[1], f[2], bew, nah * 100.0])
 			pruefe(nah > HAND, "%s %s: eine Hand geht durch ein Teil (%.1f cm)" % [f, bew, nah * 100.0])
 		m.free()
 

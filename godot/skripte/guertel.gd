@@ -45,6 +45,18 @@ static func dolch_links(tragen: Variant) -> bool:
 	var n: Variant = tragen.get("OFF_HAND")
 	return n is Dictionary and String(n.get("base", "")) == "dagger"
 
+## Passen alle Wörter von [k] auf die Figur? Wörter: Teile des Trachtnamens (DWARF, W, ROBE), Gang (bogen), sichtbare Netze der Kleidung
+static func _passt(k: String, m: Node3D) -> bool:
+	var da := Array(String(m.get_meta("tracht", "")).split("_")) + [String(m.get_meta("gang", ""))] + _stoff(m).map(func(x: Node) -> String: return String(x.name))
+	return Array(k.split(" ", false)).all(func(x: String) -> bool: return x in da)
+
+## Grad nach vorn aus der Datei: der größte passende Wert („“ gilt immer)
+static func vorn(masse: Dictionary, m: Node3D) -> float:
+	var grad := 0.0
+	for k: String in masse["vorn"]:
+		if _passt(k, m): grad = maxf(grad, float(masse["vorn"][k]))
+	return grad
+
 static func _stoff(m: Node3D) -> Array[MeshInstance3D]:
 	var aus: Array[MeshInstance3D] = []
 	for x: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
@@ -52,7 +64,7 @@ static func _stoff(m: Node3D) -> Array[MeshInstance3D]:
 	return aus
 
 static func _kleidung(m: Node3D) -> String:
-	var aus := String(m.get_meta("tracht", ""))
+	var aus := String(m.get_meta("tracht", "")) + ":" + String(m.get_meta("gang", ""))
 	for x in _stoff(m):
 		aus += "|" + String(x.name)
 		for i in x.get_blend_shape_count():
@@ -70,11 +82,12 @@ static func _baue(m: Node3D, sk: Skeleton3D) -> Dictionary:
 	var band := Vector2(INF, -INF)
 	for q: MeshInstance3D in _vorlage.find_children("*", "MeshInstance3D", true, false):
 		var masse: Dictionary = q.get_meta("extras", {})
+		if (masse["ohne"] as Array).any(func(x: String) -> bool: return _passt(x, m)): continue   # die Kleidung bringt selbst so ein Teil mit
 		var mitte := q.get_aabb().get_center()
-		var k := clampf((g.x.x + g.y.y) * 0.5, float(masse["groesse"][0]), float(masse["groesse"][1]))
-		# eigener Raum des Teils: Becken im Ursprung, um „vorn“ Grad gedreht (breite Hüfte: mehr, sonst hängen die Hände darin), die Seite des Teils ist darin ±X
-		var raum := Transform3D(Basis(Vector3.UP, -signf(mitte.x) * deg_to_rad(float(masse["vorn"]) * maxf(1.0, g.x.x))), becken)
-		var t := Transform3D(Basis.from_scale(Vector3.ONE * k), g * mitte - mitte * k)
+		var k := clampf(becken.y / q.position.y, float(masse["volk"][0]), float(masse["volk"][1])) * float(masse["groesse"])   # nach der Körpergröße (Höhe des Beckens gegen die des Menschen)
+		# eigener Raum des Teils: Becken im Ursprung, um „vorn“ Grad gedreht; die Seite des Teils ist darin ±X
+		var raum := Transform3D(Basis(Vector3.UP, -signf(mitte.x) * deg_to_rad(vorn(masse, m))), becken)
+		var t := Transform3D(Basis.from_scale(Vector3(float(masse["flach"]), 1, 1) * k), g * mitte - mitte * k)
 		lage[q] = [t, raum]
 		var kasten := t * q.get_aabb()
 		band = Vector2(minf(band.x, becken.y + kasten.position.y), maxf(band.y, becken.y + kasten.end.y))

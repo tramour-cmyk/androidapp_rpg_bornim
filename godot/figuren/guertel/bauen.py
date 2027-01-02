@@ -19,11 +19,16 @@ TEILE = {
     "Flasche": {"Gear_Trinkschlauch": SCHLAUCH, "Gear_Flaschenhals": BRONZE, "Gear_Korken": KORKEN, "Gear_Schlaufe_L": LEDER},
 }
 # Maße für guertel.gd (stehen als „extras“ an jedem Knoten)
-GROESSE = [0.80, 1.22]   # kleinste und größte Gerätegröße je Volk (build_race_gear.py GS)
-VORN = 28.0      # Grad um die Hüfte nach vorn: genau seitlich (wie im Film vom 20.12.) gingen beim Gehen die Hände durch beide Teile
+GROESSE = 0.85   # gegenüber der Vorlage
+VOLK = [0.74, 1.15]   # kleinste und größte Gerätegröße nach der Körpergröße des Volks
+FLACH = 0.75     # so dick wie dieser Anteil der Vorlage: trägt an der Seite weniger auf
+# Grad um die Hüfte nach vorn, je Figur der größte passende Wert (guertel.gd _passt): so seitlich, wie die Hände im Stehen und Gehen es
+# zulassen. Genau seitlich gingen sie hindurch; Zwerge tragen die Arme eng am Leib, Frauen haben schmalere Hüften
+VORN = {"": 10.0, "DWARF": 19.0, "HALFLING": 14.0, "W": 24.0, "DWARF W": 33.0, "HALFLING W": 38.0}
+OHNE = {"Tasche": ["ROBE Kleid_CHEST_Ausstattung", "Teil_ROBE_1"], "Flasche": []}   # die Magierrobe hat selbst ein Täschchen
 HOCH = 0.025     # m höher als dort: am Gürtel der Spieltrachten, im Rennen weiter weg vom gehobenen Schenkel
 BEIN = 0.25      # Anteil Oberschenkel: das Teil hebt sich im Rennen etwas mit dem Bein, statt darin zu verschwinden
-TIEF = 0.022     # m, so weit sitzt der Rücken der Teile im Stoff (build_race_gear.py: Tasche 0,028 halb dick, 0,022 vor der Hüfte)
+TIEF = 0.024     # m, so weit sitzt der Rücken der Teile im Stoff (build_race_gear.py: Tasche 0,028 halb dick, 0,022 vor der Hüfte)
 RUND = {"Gear_Trinkschlauch"}   # glatt schattiert, damit die Flasche nicht kantig wirkt
 ZAHL = {5121: "u1", 5123: "<u2", 5125: "<u4", 5126: "<f4"}
 BREITE = {"SCALAR": 1, "VEC3": 3, "MAT4": 16}
@@ -85,7 +90,7 @@ def main():
              "NORMAL": dazu(np.vstack(ns).astype("<f4"), "VEC3", 5126, 34962),
              "COLOR_0": dazu(np.vstack(cs).astype("<f4"), "VEC4", 5126, 34962)}
         netze.append({"name": name, "primitives": [{"attributes": a, "indices": dazu(np.concatenate(ix).astype("<u2"), "SCALAR", 5123, 34963)}]})
-        aus.append({"name": name, "mesh": len(netze) - 1, "translation": [float(x) for x in becken], "extras": {"groesse": GROESSE, "tief": TIEF, "vorn": VORN, "bein": BEIN}})
+        aus.append({"name": name, "mesh": len(netze) - 1, "translation": [float(x) for x in becken], "extras": {"groesse": GROESSE, "volk": VOLK, "flach": FLACH, "tief": TIEF, "vorn": VORN, "bein": BEIN, "ohne": OHNE[name]}})
     puffer += b"\0" * (-len(puffer) % 4)
     kopf = json.dumps({"asset": {"version": "2.0", "generator": "guertel/bauen.py"}, "scene": 0, "scenes": [{"nodes": [0, 1]}], "nodes": aus,
                        "meshes": netze, "accessors": felder, "bufferViews": sichten, "buffers": [{"byteLength": len(puffer)}]}).encode()
