@@ -2935,13 +2935,13 @@ Gelesen in: `regeln/brs_fertigkeit.gd`, `regeln/brs_held.gd`, +1
 ## absichten
 
 - **Herkunft der Zahlen:** 1049 (Sokrates 12.11.): was jede Art im MARS ansagt, als Tabelle statt Zweigen in mars.gd _pick_intent; je Eintrag [Absicht, Anzahl im Los, Bedingung]; gewuerfelt nur bei mehr als einer Absicht; Stand gleich dem Code vor 1049 (Test absicht_1049); Namen neuer Absichten von Homer (1057)
-- **Gelesen von:** `regeln/kerbe.gd`, `regeln/mars.gd`
+- **Gelesen von:** `kampf/vorbereiten.gd`, `regeln/kerbe.gd`, `regeln/mars.gd`
 
 - **bedingungen:** netz (1589.2, DESIGN-GEGNER.md 4 Rollenwechsel): die Spinne ist in der Rolle Fernkampf, ihr Ziel steht weder nah noch im Netz (arena.gd rolle_jetzt); rudel: zwei Woelfe stehen, keiner kreist schon, der Held hat gewaehlt, angreifbar; reihe: ein Gegner deckt einen anderen; nicht_versteckt: der Spaeher steht nicht im Schatten; ruf: Grak hat noch keinen gerufen und es ist ein Platz frei; halbes_leben: unter der Haelfte des Lebens
 
 ### absichten.je_art
 
-Gelesen in: `regeln/kerbe.gd`, `regeln/mars.gd`
+Gelesen in: `kampf/vorbereiten.gd`, `regeln/kerbe.gd`, +1
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|

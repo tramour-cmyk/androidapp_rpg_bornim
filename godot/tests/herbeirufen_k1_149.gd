@@ -16,6 +16,7 @@ const Wuerfel = preload("res://regeln/wuerfel.gd")
 const Kampfort = preload("res://kampf/kampfort.gd")
 const Figur = preload("res://kampf/figur.gd")
 const Aufruf = preload("res://kampf/aufruf.gd")
+const Vorbereiten = preload("res://kampf/vorbereiten.gd")
 
 const ERWARTET_PFAD := "res://addons/reeboo_vfx/pack3_effects/summon_circle.tscn"
 const ERWARTET_WEG: Array[String] = ["Flash", "Shock", "Pillar"]
@@ -53,6 +54,10 @@ func _baue_ersatz_szene() -> PackedScene:
 		pm.color = Color(0.65, 0.35, 1.0, 1.0)
 		gp.process_material = pm
 		gp.amount = 12 if kn == "Smoke" else 1
+		if kn == "Circle":
+			var plane := PlaneMesh.new()
+			plane.size = Vector2(3.8, 3.8)
+			gp.draw_pass_1 = plane
 		wurzel.add_child(gp)
 		gp.owner = wurzel
 	var ps := PackedScene.new()
@@ -262,9 +267,38 @@ func _lauf() -> void:
 			var fx_ref: WeakRef = weakref(fx_node)
 			pruefe(_zaehle_lichter(fx_node) == 0, "laufender Beschwoerungskreis hat 0 Light3D")
 			pruefe(gob_fig != null and not gob_fig.visible, "gob1 ist sofort beim Start des Kreises unsichtbar")
+			var r_kreis: float = fight._herbeirufen_radius(fx_node)
+			pruefe(r_kreis > 0.5, "Beschwoerungskreis-Radius gemessen (ist %.3f m)" % r_kreis)
+			pruefe(fight._im_herbeirufen(gob_fig) and fight._kamera_zaehlt(gob_fig), "gob1 zaehlt ab Beginn des Kreises fuer die Kamera")
+			var fbox_gob: Dictionary = fight._fahrt_box(["gob1"], false)
+			var pts_gob: Array[Vector3] = fight._herbeirufen_punkte(gob_fig, true)
+			pruefe(not fbox_gob.is_empty() and pts_gob.size() == 4, "_fahrt_box enthaelt gob1 und 4 Kreispunkte ab Start")
+			if not fbox_gob.is_empty() and pts_gob.size() == 4:
+				var fmn: Vector2 = fbox_gob.mn
+				var fmx: Vector2 = fbox_gob.mx
+				var alle_drin: bool = true
+				for qp: Vector3 in pts_gob:
+					var np: Vector2 = fight._near_of(qp)
+					if np.x < fmn.x - 1e-5 or np.x > fmx.x + 1e-5 or np.y < fmn.y - 1e-5 or np.y > fmx.y + 1e-5:
+						alle_drin = false
+				pruefe(alle_drin, "_fahrt_box deckt alle 4 Kreispunkte ab")
+			var held_fig: Figur = fight.figures.get("hero")
+			var sc0: Vector2 = fight.scene_rect().size * 0.5 * (fight.base_size / root.get_visible_rect().size.y)
+			var kern_res: Array = fight._kern_rechnen(Kampfort.kamera_daten().get("eigen", {}), held_fig, sc0) if held_fig != null else []
+			var kern_raus: Array = kern_res[2] if kern_res.size() >= 3 else ["hero"]
+			pruefe(not kern_raus.has("gob1"), "_kern_rechnen schliesst gob1 im Kreis nicht aus")
 			await _warte_bilder(30) # ~1.0 s bei 30 fps
 			pruefe(gob_fig != null and not gob_fig.visible, "gob1 bleibt bei ~1.0 s noch unsichtbar")
 			pruefe(fx_ref.get_ref() != null, "Beschwoerungskreis lebt bei ~1.0 s")
+			pruefe(fight._im_herbeirufen(gob_fig) and fight._kamera_zaehlt(gob_fig), "gob1 zaehlt bei ~1.0 s weiter fuer die Kamera")
+			var sr_mid: Rect2 = fight.scene_rect()
+			var kreis_im_bild: bool = true
+			for qp2: Vector3 in fight._herbeirufen_punkte(gob_fig):
+				var sp2: Vector2 = fight.screen_of(qp2)
+				if sp2.x < 0.0 or sp2.x > sr_mid.size.x or sp2.y < 0.0 or sp2.y > sr_mid.size.y:
+					kreis_im_bild = false
+					print("KREIS_AUSSERHALB bei ~1.0s: %s (Szene %s)" % [str(sp2), str(sr_mid.size)])
+			pruefe(kreis_im_bild, "gesamter Beschwoerungskreis liegt bei ~1.0 s (vor Erscheinen!) im Kamerabild")
 			await _warte_bilder(38) # ~2.27 s bei 30 fps
 			pruefe(gob_fig != null and gob_fig.visible, "gob1 wird nach zeige_ms (2.0 s) sichtbar")
 			pruefe(fx_ref.get_ref() != null, "Beschwoerungskreis klingt bei ~2.27 s noch aus")
@@ -272,6 +306,7 @@ func _lauf() -> void:
 			pruefe(fx_ref.get_ref() != null, "Beschwoerungskreis lebt bei ~3.13 s ueber alter 3.0s-Grenze")
 			await _warte_bilder(28) # ~4.07 s bei 30 fps
 			pruefe(fx_ref.get_ref() == null, "Beschwoerungskreis ist nach dauer_ms freigegeben")
+			pruefe(not fight._im_herbeirufen(gob_fig), "Kamera-Merker nach Ende des Kreises aufgeraeumt")
 		elif gob_fig != null:
 			pruefe(false, "gob1 ist ohne Effekt nicht im Beschwoerungskreis verborgen")
 
@@ -326,6 +361,27 @@ func _lauf() -> void:
 	var fx_e: Array[Node] = _neue_fx_knoten(fight, vorher_e)
 	pruefe(gob_aus_fig != null and gob_aus_fig.visible, "bei TrefferFx.an=false bleibt gerufener Goblin sofort sichtbar")
 	pruefe(fx_e.is_empty(), "bei TrefferFx.an=false wird kein Beschwoerungskreis erzeugt")
+
+	# F: Vorladen & Vorwaermen in vorbereiten.gd (Grak ruft -> HERBEIRUFEN, Wolf ruft nicht)
+	pruefe(Vorbereiten._kann_rufen(grak_f.monster), "vorbereiten erkennt Grak als Rufer")
+	pruefe(not Vorbereiten._kann_rufen(wolf_f.monster), "vorbereiten erkennt Wolf nicht als Rufer")
+	TrefferFx.an = true
+	var vorb: Node3D = Vorbereiten.new(fight.ui, fight)
+	fight.add_child(vorb)
+	vorb.planen()
+	var vw: int = 0
+	while not vorb.fertig() and vw < 60:
+		vorb.schritt()
+		OS.delay_msec(10)
+		vw += 1
+	if ResourceLoader.exists(ERWARTET_PFAD):
+		pruefe(vorb.plan.has("HERBEIRUFEN"), "vorbereiten plant HERBEIRUFEN fuer Grak (plan=%s)" % str(vorb.plan))
+		var sc_vorb: Node = vorb.find_child("SummonCircle", false, false)
+		pruefe(sc_vorb != null, "vorbereiten instanziiert SummonCircle unsichtbar zum Vorwaermen")
+		pruefe(not vorb.is_visible_in_tree() and not vorb.can_process(), "vorbereiten-Knoten bleibt unsichtbar und ruht")
+		pruefe(sc_vorb != null and _zaehle_lichter(sc_vorb) == 0, "vorgewaermter SummonCircle hat 0 Light3D")
+		pruefe(TrefferFx._szenen.has("herbeirufen"), "vorbereiten fuellt TrefferFx._szenen['herbeirufen']")
+	vorb.queue_free()
 
 	TrefferFx.an = alt_an
 	if _nutzt_ersatz:
