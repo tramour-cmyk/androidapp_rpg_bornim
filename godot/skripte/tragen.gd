@@ -735,11 +735,11 @@ static func armbrust_links(sk: Skeleton3D, seiten: Basis, anteil := 1.0) -> void
 	var versatz := hb * (hg.basis.orthonormalized().inverse() * (mitte - hg.origin))
 	# am Schaft so weit vorn, wie der Arm reicht
 	var A := sk.get_bone_global_pose(iu).origin
-	var weit := (sk.get_bone_rest(il).origin.length() + sk.get_bone_rest(ih).origin.length()) * 0.97
+	var weit := (sk.get_bone_rest(il).origin.length() + sk.get_bone_rest(ih).origin.length()) * float(r["reicht"])
 	var m := _v(r["mitte"])
 	var H := W * m - versatz
 	while A.distance_to(H) > weit and m.y > float(r["y_min"]):
-		m.y -= 0.01
+		m.y -= float(r["schritt_m"])
 		H = W * m - versatz
 	var e: Array = armbrust_regel()["ellbogen"]
 	armbrust_arm(sk, iu, il, ih, H, hb, (seiten * _v(e)).normalized())
@@ -770,7 +770,7 @@ func _armbrust(sk: Skeleton3D) -> void:
 	if ic < 0 or iu < 0 or il < 0 or ih < 0: return
 	# Brustrahmen wie bei den anderen Tragarten: die halbe Drehung der Brust gegen die Ruhe
 	var cr := sk.get_bone_global_rest(ic).basis.orthonormalized()
-	var R := Basis(Quaternion.IDENTITY.slerp((sk.get_bone_global_pose(ic).basis.orthonormalized() * cr.inverse()).get_rotation_quaternion(), 0.5)) * mi
+	var R := Basis(Quaternion.IDENTITY.slerp((sk.get_bone_global_pose(ic).basis.orthonormalized() * cr.inverse()).get_rotation_quaternion(), float(r["brust_anteil"]))) * mi
 	var rechts := Basis(-R.x, R.z, R.y)      # [aussen rechts, vorn, oben]
 	var y := (rechts * _v(r["schaft"])).normalized()
 	var oben := (R.y - y * R.y.dot(y)).normalized()
@@ -780,7 +780,7 @@ func _armbrust(sk: Skeleton3D) -> void:
 	var hb := ziel * T.basis.orthonormalized().inverse() * hg.basis.orthonormalized()
 	var versatz := hb * (hg.basis.orthonormalized().inverse() * (T.origin - hg.origin))
 	var gross := sk.get_bone_rest(il).origin.length() + sk.get_bone_rest(ih).origin.length()
-	var P := sk.get_bone_global_pose(iu).origin + rechts * _v(r["faust"]) * (gross / 0.5)
+	var P := sk.get_bone_global_pose(iu).origin + rechts * _v(r["faust"]) * (gross / float(r["arm_m"]))
 	# reicht der linke Arm nicht bis an den Schaft, kommt die Waffe zu ihm
 	var la := sk.get_bone_global_pose(sk.find_bone("upperarm_l")).origin
 	var l_ziel := P + ziel * (_v(armbrust_regel()["hand_l"]["mitte"]) * Vector3(1, 0, 1) + Vector3.UP * float(armbrust_regel()["hand_l"]["y_min"])) * T.basis.get_scale().y

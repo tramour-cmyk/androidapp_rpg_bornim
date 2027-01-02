@@ -239,6 +239,38 @@ func _welt(volk: String, g: String, einzel: bool) -> void:
 	m.queue_free()
 
 
+## Hauptmenü: dieselbe Haltung wie in der Welt, auch wenn die Haltung des Menüs die Hände dreht (HandSenken)
+func _menue(volk: String, g: String, einzel: bool) -> void:
+	var wer := "%s %s Hauptmenü" % [volk, g]
+	var v_id := String(HeldFigur.VOLK_MODELL.get(volk, "HUMAN"))
+	var aus := _angezogen(volk, einzel)
+	var m := HeldFigur.baue({"herkunft": "Wachsoldat", "volk": v_id, "aussehen": HeldFigur.vorgabe("Wachsoldat", g, v_id), "ausruestung": aus}, [])
+	root.add_child(m)
+	await process_frame
+	var sk := m.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var ap := m.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	for c: Node in sk.get_children():
+		if c is Tragen: c.free()
+	sk.add_child(HauptmenueHelden.HandSenken.new())
+	HauptmenueHelden.waffen_in_die_hand(m, sk, ap, aus, "Stehen", "r")
+	var t: Tragen = null
+	for c: Node in sk.get_children():
+		if c is Tragen: t = c
+	pruefe(t != null and t.waffe != null, wer + ": die Hand ist leer")
+	if t != null and t.waffe != null:
+		ap.play("Stehen")
+		ap.seek(0.3, true)
+		ap.speed_scale = 0.0
+		var e := {}
+		var fn := func() -> void:
+			if e.is_empty(): e.merge(_miss(sk, sk.global_transform.affine_inverse() * t.waffe.global_transform, _koerper(sk)))
+		sk.skeleton_updated.connect(fn)
+		for _i in 3: await process_frame
+		sk.skeleton_updated.disconnect(fn)
+		_urteil(wer, e)
+	m.queue_free()
+
+
 func _angezogen(volk: String, einzel: bool) -> Dictionary:
 	var h := BrsHeld.fuer_spiel("Probe", volk, "Wachsoldat")
 	h.ablegen("OFF_HAND")
@@ -422,5 +454,6 @@ func _lauf() -> void:
 					continue
 				await _kampf(v, g, i % 2 == 0)
 				await _welt(v, g, i % 2 == 1)
+				if (g == "w") == (VOELKER.find(v) % 2 == 1): await _menue(v, g, i % 2 == 1)
 	print("ARMBRUST_K1_045 %d Fehler" % falsch)
 	quit(1 if falsch > 0 else 0)
