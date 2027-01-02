@@ -1,0 +1,3 @@
+guertel.bin (K1-033, Gürteltasche und Trinkflasche des Helden): Eigenbau. Netze Gear_* aus docs/gemini/umhang/modelle/ausruestung_reise.glb
+(Gemini, 20.12.2026, build_cape_gear.py), umgepackt mit bauen.py; kein gekauftes Netz, kein Skelett, kein Bild. Gezeigt von skripte/guertel.gd,
+geprüft von tests/guertel_k1_033.gd.
