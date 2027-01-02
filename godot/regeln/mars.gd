@@ -408,6 +408,37 @@ class Fighter:
 		var w = weapon()
 		return w == null or not bool(w.get("two", false))
 
+	## K1-165 Nebenhand aus der Tasche (aufruf.gd nebenhand_auf): der Held, wie er jetzt ausgerüstet ist (BrsHeld, eine Abschrift; null:
+	## Söldner, Gegner, Probeblatt), und die Stücke für die Nebenhand in seinem Beutel. Beides wird beim Griff ersetzt, nie geändert:
+	## Regeln und Bild lesen in zwei Fäden. Die Welt liest danach, was zuletzt in der Hand war (spiel.gd nebenhand_aus_kampf)
+	var traeger = null
+	var beutel: Array = []
+
+	func nebenhand() -> Variant:
+		return traeger.ding("OFF_HAND") if traeger != null else null
+
+	func beutelstueck(uid: int) -> Variant:
+		for g: Dictionary in beutel:
+			if int(g["uid"]) == uid:
+				return g
+		return null
+
+	## [[Stück, wie viele davon], …]: Fackel, Schilde, Fokus; was sich in nichts unterscheidet, steht zusammen
+	func nebenhand_stuecke() -> Array:
+		var aus := []
+		var schon := {}
+		for art: String in ["LIGHT", "SHIELD", "FOCUS"] if traeger != null else []:
+			for g: Dictionary in beutel:
+				if String(Beute.grundform(String(g["base"]))["art"]) != art:
+					continue
+				var k := str([g["base"], g["rarity"], int(g["ilvl"]), Beute.guete_von(g), g.get("rolls", []), Beute.name(g), Abnutzung.punkte(g)])
+				if schon.has(k):
+					schon[k][1] += 1
+				else:
+					schon[k] = [g, 1]
+					aus.append(schon[k])
+		return aus
+
 	## Wurfwaffen (Chef 28.12., 15:46): [geworfen] je Hauptwaffe und zweiter Waffe in diesem Kampf; der Spielstand kennt nur das
 	## Bündel, darum sind nach Sieg, Flucht und Niederlage alle wieder da. wuerfe: wie viele die Waffe in der Hand noch hat, -1: keine Wurfwaffe
 	var geworfen := [0, 0]
@@ -1437,7 +1468,8 @@ func _take_log() -> Array:
 
 
 ## Plays the party figure's [o] (["attack", id], ["swap", Vector2i, draw], ["draw"], ["wait"], ["guard"],
-## ["use", skill, target or null], ["drink", item, target], ["arrow", kind]), then on until a party figure must choose again.
+## ["use", skill, target or null], ["drink", item, target], ["arrow", kind],
+## ["nebenhand", uid]), then on until a party figure must choose again.
 ## [react] func(Fighter, intent) -> reaction gives the ring for a party figure hit by an intent.
 func act(o: Array, react: Callable = Callable()) -> Array:
 	assert(outcome == "ONGOING")
@@ -1458,6 +1490,9 @@ func act(o: Array, react: Callable = Callable()) -> Array:
 		return _take_log()
 	if kerbe and o[0] == "arrow":     # K1-135: Pfeilart wechseln, der Zug geht weiter (kerbe.gd pfeil_vorweg)
 		gk.pfeil_vorweg(f, String(o[1]))
+		return _take_log()
+	if kerbe and o[0] == "nebenhand":     # K1-165: Stück [uid] aus dem Beutel in die Nebenhand, der Zug geht weiter (kerbe.gd nebenhand_vorweg)
+		gk.nebenhand_vorweg(f, int(o[1]))
 		return _take_log()
 	if kerbe and (o[0] == "swap" or o[0] == "draw"):     # 1275 (Regel 5, 10): Platztausch und Waffe wechseln, der Zug geht weiter
 		if o[0] == "swap":
@@ -2038,6 +2073,57 @@ func leere_ablegen(f: Fighter) -> void:
 			f.b.waffe_faktor = 1.0     # Güte und Zustand der Messer gelten nicht für die Fäuste
 			f.drawn = f.second != null
 		f.wechsel_sagen = f.weapon() != null
+
+
+## K1-165: der Held [f] mit [g] in der Nebenhand, ohne Wirkung: {traeger, hero, b}. Nur was die Nebenhand ändert, ist neu; die Waffe im
+## Kampfblatt bleibt, wie sie ist (leere_ablegen setzt Faustkampf)
+func nebenhand_neu(f: Fighter, g: Dictionary) -> Dictionary:
+	var tr = f.traeger.mit_nebenhand(g)
+	var h: Dictionary = (f.hero as Dictionary).duplicate()
+	h.merge(tr.nebenhand_blatt(), true)
+	h["kleid"] = tr.ausruestung.duplicate(true)
+	h["sp_max"] = tr.max_mana()     # sp_nach rechnet das Mana nach dem Kampf daran
+	h["brs"] = tr.mein_kampfblatt()
+	var b: Dictionary = BrsKampf.held(h)
+	b["waffe"] = f.b.waffe
+	b["waffe_faktor"] = f.b.waffe_faktor
+	return {"traeger": tr, "hero": h, "b": b}
+
+
+## Schutzwert jetzt und mit [g] in der Nebenhand, gerundet wie im Heldenbogen; leer ohne Stück
+func nebenhand_schutz(f: Fighter, g: Variant) -> Array:
+	if f.traeger == null or g == null:
+		return []
+	return [Brs.runde(BrsKampf.held_abzug(f.b, f.schild_in_hand())), Brs.runde(BrsKampf.held_abzug(nebenhand_neu(f, g).b, f.schild_in_hand()))]
+
+
+## K1-165: [g] aus dem Beutel in die Nebenhand, das Alte in den Beutel; die eine Stelle, an der Kampfblatt, Leben, Mana, Handlungen und
+## Beutel sich ändern. Das Bild folgt mit der Meldung (figur.gd waffe_ziehen). Leben und Mana steigen dabei nie, sie fallen höchstens auf
+## das neue Höchstmaß; was je Kampf gezählt wird (uses), zählt weiter
+var nebenhand_jetzt := ""
+func nebenhand_nehmen(f: Fighter, g: Dictionary) -> void:
+	var altes: Variant = f.nebenhand()
+	var rest: Array = f.beutel.filter(func(x: Dictionary) -> bool: return int(x["uid"]) != int(g["uid"]))
+	if altes != null:
+		rest.append(altes)
+	var neu := nebenhand_neu(f, g)
+	f.beutel = rest
+	f.traeger = neu.traeger
+	f.hero = neu.hero
+	f.max_hp += BrsKampf.leben_held(neu.b) - BrsKampf.leben_held(f.b)
+	f.b = neu.b
+	f.hp = mini(f.hp, f.max_hp)
+	var sp := f.sp
+	var mana_vorher := f.mana_vorher
+	var uses: Dictionary = f.uses.duplicate()
+	_brs_handlungen(f)
+	f.uses.merge(uses, true)
+	f.sp = clampi(sp, 0, f.max_sp)
+	f.mana_vorher = mana_vorher
+	if not f.b.schild:
+		f.schildwall = false
+	nebenhand_jetzt = String(g["base"])
+	_say(fmt(X.MSG165_NIMMT, lang, [f.name(lang), Beute.name(g, ["de", "en"][lang])]), f.id, null, 0, null, false, false, "KERBE_NEBENHAND")
 
 
 func _draw(f: Fighter) -> void:
@@ -3351,6 +3437,8 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 		e["zauber"] = zauber_treffer
 	if cue == "DRINK" and trank_jetzt != "":     # Samuel 14.12.: welcher Trank (das Bild zeigt die Flasche in seiner Farbe)
 		e["item"] = trank_jetzt
+	if cue == "KERBE_NEBENHAND":     # K1-165: was er jetzt hält (das Feld der Kerbe nennt es)
+		e["item"] = nebenhand_jetzt
 	if status_id != "":
 		e["status_id"] = status_id
 		if status_art != "":

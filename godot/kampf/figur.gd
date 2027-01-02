@@ -182,6 +182,7 @@ const AXT_IM_RAND := 0.12
 func setup(f, k) -> void:
 	fighter = f
 	kampfort = k
+	_neben_gezeigt = _neben()
 	model = _load_model()
 	add_child(model)
 	model.scale = Vector3.ONE * _scale() / ART_GROESSE.get(art(), 1.0)
@@ -1010,10 +1011,17 @@ func _bolzen_takt() -> void:
 
 ## 999: nach „Waffe wechseln“ die andere Waffe in der Hand (die Meldung der Regeln bringt „drawn“, kampfort.gd); eine zweihändige
 ## nimmt die Schildhand mit, der Schild ist weg, bis die erste wieder in der Hand ist (alt looks: gear.remove(OFF_HAND))
+## K1-165: ebenso, wenn Schild, Fackel oder Fokus in der Nebenhand gewechselt haben (mars.gd nebenhand_nehmen)
+var _neben_gezeigt: Array = []
+func _neben() -> Array:
+	return [fighter.hero.get("schild", ""), fighter.hero.get("fokus", ""), fighter.hero.get("fackel", false)] if fighter.hero != null else []
+
+
 func waffe_ziehen(an: bool) -> void:
-	if fighter.hero == null or an == gezogen:
+	if fighter.hero == null or (an == gezogen and _neben() == _neben_gezeigt):
 		return
 	gezogen = an
+	_neben_gezeigt = _neben()
 	_wurf_versteckt = false
 	_wurf_gen += 1
 	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
