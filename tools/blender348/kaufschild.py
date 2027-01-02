@@ -26,7 +26,7 @@ SCHILDE = [
     dict(kennung='shield', nr=2, paket='Omie', datei='sm_shield_kite.obj', vorn=(0, -1), oben=(2, 1), ruecken=-0.05, groesse=0.72,
          sonne=True, griff=True, griff_lage=(-0.1534, 0.0580, -0.0106), griff_achse=(0.106, 0, 0.994)),
     dict(kennung='round_shield', nr=15, paket='PolyMech', datei='open_sides_round_Shield.fbx', vorn=(2, 1), oben=(1, 1), ruecken=0.0,
-         groesse=0.60, griff=True, griff_unten=-0.025, griff_lage=(-0.1565, 0.0627, 0.0101), griff_achse=(0.149, 0, 0.989)),
+         groesse=0.60, bild='rundschild/rundschild_holz.png', griff=True, griff_unten=-0.025, griff_lage=(-0.1565, 0.0627, 0.0101), griff_achse=(0.149, 0, 0.989)),
 ]
 
 
@@ -211,6 +211,35 @@ def griffstange(o, e):
                                       uv=uv_alt is not None, farbe=farbe is not None))
 
 
+# K1-099: eigenes Holzbild des Rundschilds (Eigenbau, links Holz, rechts Eisen), Relief dazu godot/daten/relief/rundschild_holz.bild, Maße
+# in godot/daten/relief.json (Eintrag mit dem Namen des Bilds, „modell“). Der Kauf-Cache sieht nur Dateien unter tools/blender348: wer dort Maße ändert, ändert
+# auch diese Datei, sonst kommt der alte Schild aus dem Cache. Die Grundfarbe des Kaufmodells sagt nur noch, was Holz und was Eisen ist; keine Ecke
+# bewegt sich. Ohne Tangenten ausgeben: Godot rechnet sie, sonst entstehen neue Nähte und die Maße in halt.json wandern
+RELIEF = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'godot', 'daten', 'relief.json')
+
+
+def holzbild(o, pfad):
+    name = os.path.splitext(os.path.basename(pfad))[0]
+    with open(RELIEF, encoding='utf-8') as f: w = next(b['modell'] for b in json.load(f)['bilder'] if b['beginnt'] == name)
+    me = o.data
+    ca = me.color_attributes['albedo']; uv = me.uv_layers.active or me.uv_layers.new()
+    for p in me.polygons:
+        c = ca.data[p.loop_indices[0]].color; holz = c[0] > c[2] * w['holz_rot_blau']
+        for li in p.loop_indices:
+            n = me.corner_normals[li].vector; v = me.vertices[me.loops[li].vertex_index].co
+            x, z = v.x, v.z
+            if abs(n.y) <= w['kante']:     # Kante, Griff: von vorn nur ein Strich; die Tiefe rückt längs des Halbmessers ein
+                k = 1 + v.y / max((x * x + z * z) ** 0.5, w['mitte_m']); x *= k; z *= k
+            a, b = (min(max((q + w['rand_m']) / (2 * w['rand_m']), w['saum']), 1 - w['saum']) for q in (x, z))
+            uv.data[li].uv = (a * w['haelfte'] + (0.0 if holz else w['haelfte']), b)
+            t = w['innen'] if n.y > w['kante'] else 1.0
+            ca.data[li].color = (t, t, t, 1.0)
+    mat = me.materials[0]; mat.use_nodes = True; nt = mat.node_tree
+    bsdf = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
+    t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(pfad); t.image.name = name
+    nt.links.new(t.outputs['Color'], bsdf.inputs['Base Color'])
+
+
 def finde(muster):
     return kaufquelle.finde(KAUF, muster, 'SCHILD')
 
@@ -289,6 +318,7 @@ def bau(e):
         griffstange(o, e)
         neu = [v.co for v in me.vertices]
         lo = [min(v[i] for v in neu) for i in range(3)]; hi = [max(v[i] for v in neu) for i in range(3)]
+    if e.get('bild'): holzbild(o, os.path.join(os.path.dirname(os.path.abspath(__file__)), e['bild']))
     dr = sum(len(pg.vertices) - 2 for pg in me.polygons)
     if e.get('sonne'):
         o = sonne(o); me = o.data
