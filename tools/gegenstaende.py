@@ -28,7 +28,7 @@ AUFBAU = {
     "ding": (False, "Ding im Beutel (161 Schritt 1, früher texte.json dinge und sprache.gd DINGE): {folge, art POTION/BOMB/KEY/…, seltenheit, kurz, heilt_leiden}; Name und Text aus name/text"),
     "form": (False, "Ausrüstung als Grundform des BRS (161 Schritt 1, früher held.json grundformen und grundform_reihe): {folge, geschlecht, slot, art, gewicht, schadensart, finesse, fern, zweihaendig, fokus, vielseitig, reichweite, schaden, ruestung; wuerfe = Zahl im Kampf bei Waffen, die man wirft (Bündel), nach dem Kampf alle wieder da; beute: false = nicht in zufälliger Beute; zusatz = feste Zusatzeigenschaften [[Kennung, Wert]], die jedes Stück hat (beute.gd mit_fest)}; Name aus name, Preis/Stufe aus preis/stufe"),
     "wirkung": (False, "Kurzzeile der Wirkung im Laden {de, en}, {0} = Zahl aus den Regeln (161 Schritt 1, früher ladenschirm.gd KURZ)"),
-    "tragart": (False, "wie die Waffe unterwegs getragen wird: stab, schulter, bogen, armbrust (161 Schritt 1, früher tragen.gd ARTEN)"),
+    "tragart": (False, "wie die Waffe unterwegs getragen wird: stab, schulter, bogen, armbrust; Fokus in der linken Hand: buch, symbol (161 Schritt 1, früher tragen.gd ARTEN)"),
     "platz": (False, "eine aus PLAETZE oder null (nicht anlegbar)"),
     "grip_l_lokal": (False, "nur Waffen, die der Held beidhändig führt: Griffpunkt der linken Hand [x, y, z] in m ab der rechten Faust, y zur Spitze (K1-037, K1-038); Haltung, Gang und Hiebe für alle gemeinsam in werte.json zweihand_haltung"),
     "stufe": (False, "Heldenstufe ab der erhaeltlich (BRS); null = offen"),
