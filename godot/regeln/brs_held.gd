@@ -498,6 +498,14 @@ func anlegen_nebenhand(g: Dictionary) -> Array:
 	begrenze()
 	return weg
 
+## K1-167 (Chef 02.01., 21:18 „Niederlage oder Flucht, was du geworfen hast, ist weg“): [geworfen] in diesem Kampf mit Haupt- und
+## Zweitwaffe (Mars.Fighter); ist keins mehr da, ist das Stück weg. true: die Haupthand ist jetzt leer
+func wuerfe_abrechnen(geworfen: Array) -> bool:
+	if zweite != null and Beute.wuerfe_weg(zweite, int(geworfen[1])): zweite = null
+	var leer: bool = waffe() != null and Beute.wuerfe_weg(waffe(), int(geworfen[0]))
+	if leer: ablegen("MAIN_HAND")
+	return leer
+
 func ablegen(platz: String):
 	var g = ausruestung.get(platz)
 	ausruestung.erase(platz)

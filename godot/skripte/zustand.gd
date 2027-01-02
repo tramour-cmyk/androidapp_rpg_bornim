@@ -123,6 +123,7 @@ static func stueck(g: Dictionary) -> Dictionary:
 	var st := {"uid": int(g.get("uid", 0)), "base": String(g["base"]), "rarity": String(g.get("rarity", "COMMON")), "ilvl": int(g.get("ilvl", 1)),
 		"guete": int(g.get("guete", 0)), "rolls": rolls, "unique": g.get("unique"), "name_seed": int(g.get("name_seed", 0))}   # 870.6: Güte statt „plus“
 	if g.has("haltbar"): st["haltbar"] = float(g["haltbar"])   # 3.5: Zustandspunkte (Abnutzung), fehlt = 100
+	if g.has("wuerfe"): st["wuerfe"] = int(g["wuerfe"])   # K1-167: angebrochenes Bündel (Beute.wuerfe), fehlt = Katalog
 	return st
 
 func als_daten() -> Dictionary:

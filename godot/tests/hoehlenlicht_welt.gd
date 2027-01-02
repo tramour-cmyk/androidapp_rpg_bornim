@@ -123,24 +123,55 @@ func _alles() -> void:
 			var orte := {}
 			var zu_viel := []
 			var dunkle_an := []     # Wandfackeln, die brennen, obwohl der Held sie nicht angezündet hat
+			var fackel_abweich := []     # K1-164: Felder, auf denen brennende oder dunkle Fackeln im Kampf und in der Welt abweichen
+			var felder := 0
 			for y in karte.hoehe:
 				for x in karte.breite:
 					var t := Vector2i(x, y)
 					if not karte.begehbar(t): continue
+					felder += 1
 					var platz: String = KampfortS.hoehlenplatz_fuer(karte, t)
+					var welt_lage: Array = Hoehlenlicht.lage(karte, t)
 					var h := Hoehlenlicht.new()
 					h.ort = Hoehlenlicht.daten()["orte"][platz]
-					h._belege(Hoehlenlicht.lage(karte, t))
+					h._belege(welt_lage)
+					var welt_an := welt_lage.filter(func(q: Dictionary) -> bool: return q["art"] == "fackel" and q["an"]).size()
+					var welt_dunkel := welt_lage.filter(func(q: Dictionary) -> bool: return q["art"] == "fackel" and not q["an"]).size()
+					var kampf_an := h.belegt.filter(func(b: Array) -> bool: return b[1]["art"] == "fackel" and b[1]["an"]).size()
+					var kampf_dunkel := h.belegt.filter(func(b: Array) -> bool: return b[1]["art"] == "fackel" and not b[1]["an"]).size()
+					if welt_an != kampf_an or welt_dunkel != kampf_dunkel:
+						fackel_abweich.append("%s %d/%d (Welt %d/%d, Kampf %d/%d)" % [platz, x, y, welt_an, welt_dunkel, kampf_an, kampf_dunkel])
 					var arten := h.belegt.filter(func(b: Array) -> bool: return b[1]["an"]).map(func(b: Array) -> String: return b[1]["art"])
 					if arten.size() + 2 > 8: zu_viel.append(t)
 					if flaggen.is_empty() and h.belegt.any(func(b: Array) -> bool: return b[1]["an"] and b[1]["art"] == "fackel" and not b[1]["licht"].has("pos")): dunkle_an.append(t)
 					for a: String in arten: orte[platz + " " + a] = orte.get(platz + " " + a, 0) + 1
 					if arten.is_empty(): orte[platz + " dunkel"] = orte.get(platz + " dunkel", 0) + 1
 					h.free()
-			print("Kacheln je Ort und Licht, Wandfackeln %s: %s" % ["an" if flaggen.size() else "aus", orte])
+			print("Kacheln je Ort und Licht, Wandfackeln %s (%d Felder): %s" % ["an" if flaggen.size() else "aus", felder, orte])
 			_pruef("überall höchstens acht Punktlichter", zu_viel.is_empty(), str(zu_viel))
 			_pruef("keine Wandfackel brennt, die der Held nicht angezündet hat", dunkle_an.is_empty(), str(dunkle_an))
+			_pruef("überall gleich viele brennende und dunkle Fackeln im Kampf wie in der Welt (%d Felder)" % felder, fackel_abweich.is_empty(), str(fackel_abweich))
 			_pruef("Lager immer mit dem Lagerfeuer", orte.get("lager kamin", 0) > 0 and not orte.has("lager dunkel"))
+	# K1-164: Kroggs Lager am Rand (11/13): dunkler Halter ohne Licht, brennende Fackel mit Licht wie in der Welt; Mitte (16/14) ohne Halter
+	var kl := _bau("lager", {}, Hoehlenlicht.lage(Karte.lade("cave", {}), Vector2i(11, 13)))
+	var kl_h: Hoehlenlicht = kl.forest.get_node("Hoehlenlicht")
+	_pruef("Lager 11/13, Wandfackel aus: genau das Lagerfeuer, dunkler Halter ohne Flamme", _lichter(kl).size() == 1 and kl_h.get_children().filter(func(n: Node) -> bool: return String(n.name).begins_with("Halter")).size() == 1 and kl_h._wand_flammen.is_empty(), "%d Lichter" % _lichter(kl).size())
+	kl.free()
+	kl = _bau("lager", {"wandfackel_gang": true, "wandfackel_teich": true}, Hoehlenlicht.lage(Karte.lade("cave", {"wandfackel_gang": true, "wandfackel_teich": true}), Vector2i(11, 13)))
+	kl_h = kl.forest.get_node("Hoehlenlicht")
+	var kl_fackel := _lichter(kl).filter(func(x: Light3D) -> bool: return String(x.get_meta("welt", "")) == "fackel")
+	var rl := Raumlicht.new()
+	rl.licht({"art": "fackel", "pos": [0, 0, 0], "reich": fackel["licht"]["reich"], "kraft": fackel["licht"]["kraft"]})
+	var wf: OmniLight3D = rl.feuer[0][0]
+	_pruef("Lager 11/13, Wandfackel an: Lagerfeuer und Wandfackel, Halter mit Flamme", _lichter(kl).size() == 2 and kl_fackel.size() == 1 and kl_h.get_children().filter(func(n: Node) -> bool: return String(n.name).begins_with("Halter")).size() == 1 and kl_h._wand_flammen.size() == 1, "%d Lichter" % _lichter(kl).size())
+	if kl_fackel.size() == 1:
+		_pruef("Lager 11/13, Wandfackel nicht heller als in der Welt", kl_fackel[0].light_energy > 0.0 and kl_fackel[0].light_energy <= wf.light_energy * hell + EPS, "%.2f gegen %.2f" % [kl_fackel[0].light_energy, wf.light_energy * hell])
+	rl.free()
+	kl.free()
+	kl = _bau("lager", {"wandfackel_gang": true, "wandfackel_teich": true}, Hoehlenlicht.lage(Karte.lade("cave", {"wandfackel_gang": true, "wandfackel_teich": true}), Vector2i(16, 14)))
+	kl_h = kl.forest.get_node("Hoehlenlicht")
+	_pruef("Lager 16/14 (Mitte): kein Fackelhalter und keine Wandfackel-Flamme", kl_h.get_children().filter(func(n: Node) -> bool: return String(n.name).begins_with("Halter")).is_empty() and kl_h._wand_flammen.is_empty())
+	kl.free()
 	# die Welt übergibt ihre Lichtlage beim Kampfbeginn
 	_pruef("spiel.gd übergibt die Lichtlage", FileAccess.get_file_as_string("res://skripte/spiel.gd").contains('lage["licht"] = Hoehlenlicht.lage(karte, held.kachel)') and FileAccess.get_file_as_string("res://kampf/aufruf.gd").contains('kampf.lichtlage = lage.get("licht")'))
 	print("HOEHLENLICHTWELT %s, %d Fehler" % ["gut" if fehler == 0 else "FEHLER", fehler])

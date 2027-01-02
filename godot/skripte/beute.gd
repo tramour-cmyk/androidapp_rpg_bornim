@@ -21,6 +21,13 @@ static func grundform(id: String) -> Dictionary: return d_()["grundformen"][id]
 static func stufe_von(r: String) -> int: return SELTENHEIT.find(r)
 static func zusatzzahl(r: String) -> int: return int(r_()["zusatzzahl"].get(r, 0))
 static func ist_waffe(b: Dictionary) -> bool: return String(b["art"]) == "WEAPON"
+## K1-167: so oft wirft das Stück [g] je Kampf: was ihm geblieben ist („wuerfe“ am Stück, BrsHeld.wuerfe_abrechnen), ohne Angabe die Zahl
+## des Katalogs; 0: keine Wurfwaffe
+static func wuerfe(g: Dictionary) -> int: return int(g.get("wuerfe", grundform(String(g["base"])).get("wuerfe", 0)))
+## K1-167: [n] Messer des Stücks sind weg; true: es hat keins mehr
+static func wuerfe_weg(g: Dictionary, n: int) -> bool:
+	if n > 0: g["wuerfe"] = maxi(0, wuerfe(g) - n)
+	return n > 0 and int(g["wuerfe"]) == 0
 
 ## Umhang ruht (Chef 14.12., 20:24 „Ja zu Umhangplatz ausblenden, Daten bleiben.“): Plätze aus daten/held.json „plaetze_aus“ sind im
 ## Spiel ausgeblendet (kein Fach, keine Ware, keine Beute, nicht an der Figur, nicht anlegbar); Daten und Spielstände bleiben. Wieder

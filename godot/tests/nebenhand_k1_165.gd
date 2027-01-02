@@ -337,7 +337,7 @@ func _bedienung() -> void:
 	ui.refresh()
 	ok(_finde("Torch") != null and _grund("Tower Shield") == "Only from Hero Level 9." and _grund("Shield") == "Broken means useless, not lost.", "englisch: %s, %s" % [_grund("Tower Shield"), _grund("Shield")])
 	await _druecke("Torch")
-	ok(_zeilen().size() == 1 and String(_zeilen()[0]).begins_with("Into the bag: Shield. Protection "), "englische Vorschau (%s)" % [_zeilen()])
+	ok(_zeilen().size() == 1 and String(_zeilen()[0]).begins_with("Torch instead of Shield. Protection "), "englische Vorschau (%s)" % [_zeilen()])
 	await _druecke("Cancel")
 	ui.lang = 0
 	ui.refresh()
@@ -365,7 +365,7 @@ func _bedienung() -> void:
 	f = await _wahl()
 	ok(int(f.gl.kerben) == 1 and _finde("Tasche") != null and not _finde("Tasche").disabled, "nach dem Trank ist „Tasche“ noch offen")
 	await _druecke("Tasche")
-	ok(_grund("Heiltrank").begins_with("Ein Heiltrank aus deinem Vorrat.") and not _finde("Rundschild").disabled, "der zweite Trank grau mit Grund, der Rundschild nicht")
+	ok(_grund("Heiltrank").begins_with("Tränke und Wurfmittel aus deinem Vorrat.") and not _finde("Rundschild").disabled, "der zweite Trank grau mit Grund, der Rundschild nicht")
 	await _druecke("Zurück")
 	# Zweihänder: alles für die Nebenhand grau mit Grund, der Trank nicht
 	await _druecke("Wechsel")
