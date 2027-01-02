@@ -2270,6 +2270,7 @@ func system() -> void:
 	# 388 (DeviceBox, Chef 27.10., 21:58): Geraeteangaben zum Kopieren, damit Tester sie schicken koennen, wenn das Spiel ruckelt
 	luecke(10)
 	geraet_box()
+	auszug_box()
 
 # ein Zeichen getippt: tun, dann neu aufbauen, wenn das Menue noch steht (Hauptmenü und Über laden die Szene neu)
 func _tue(tut: Callable) -> void:
@@ -2428,6 +2429,18 @@ func geraet_box() -> void:
 	if geraet_auf: zeile(geraeteangaben(), 14, Stil.TEXT)   # 624: lesbar (vorher 11 sp)
 
 var geraet_auf := false
+
+# K1-156 (Chef 02.01., 16:20 und 16:30): der Auszug aus dem Spiel, nach dem Vorbild von geraet_box: zeigen, ganz lesen, kopieren.
+# Nichts wird verschickt oder gespeichert
+func auszug_box() -> void:
+	var de := Sprache.aktiv() == "de"
+	var t := Spielauszug.text(hw, z, String(ort.get("karte", ""))) if auszug_auf else ""
+	inhalt.add_child(Testmodus.test_knopf(("Auszug schließen" if de else "Hide extract") if auszug_auf else ("Auszug zeigen …" if de else "Show extract…"), func(): auszug_auf = not auszug_auf; baue()))
+	if not auszug_auf: return
+	inhalt.add_child(Testmodus.test_knopf("Auszug kopieren" if de else "Copy extract", func(): DisplayServer.clipboard_set(t); meldung("Auszug kopiert." if de else "Extract copied.")))
+	zeile(t, 14, Stil.TEXT)
+
+var auszug_auf := false
 
 
 # 352 GuideScreen wie alt: schwarz, ein Kasten, oben der Titel, je Absatz die fette Eroeffnung als Ueberschrift in Gold (16 sp),

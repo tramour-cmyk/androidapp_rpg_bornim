@@ -2,6 +2,8 @@ extends SceneTree
 # K1-156: der Auszug aus dem laufenden Spiel (skripte/spielauszug.gd). Drei Helden (neu, mitten im Kapitel, Kapitel geschafft), deutsch
 # und englisch. Der Name des Helden kommt nirgends hinein: ein eigener Name steht nicht im Text, und der Text bleibt Zeichen für Zeichen
 # gleich, wenn der Held wie ein Wort des Spiels heißt („Kraft“ steht dann nur als Grundwert da). Nichts am Spielstand ändert sich.
+# Dazu das Menü, Reiter System: Zeigen, Kopieren und Schließen unter dem Geräte-Knopf, bei Schrift 1,0 und am Deckel, in 540 Breite.
+# Bilder (ohne --headless, --resolution 540x1170): -- --bilder=<Ordner>
 # Aufruf: godot --headless --path godot -s res://tests/spielauszug.gd   Maßgeblich ist die Zeile SPIELAUSZUG.
 
 const HOECHSTENS := 12000                         # Zeichen, Feld der Testerseite (Auftrag K1-156)
@@ -61,6 +63,102 @@ func abschnitt(t: String, wort: String) -> PackedStringArray:
 	var i := t.find("\n" + Sprache.t(Spielauszug.WORT[wort]).to_upper() + "\n")
 	return t.substr(i + 1).get_slice("\n\n", 0).split("\n").slice(1) if i >= 0 else PackedStringArray()
 
+## die antippbare Zeile mit der Aufschrift [wort] im Reiter, oder null
+func knopf(m: Menue, wort: String) -> Control:
+	for l: Label in m.inhalt.find_children("*", "Label", true, false):
+		if l.text == wort:
+			var c: Node = l
+			while c != null and not c is PanelContainer: c = c.get_parent()
+			return c
+	return null
+
+func tippe(m: Menue, wort: String) -> void:
+	var k := knopf(m, wort)
+	pruefe(k != null, "Knopf „%s“ fehlt" % wort)
+	if k == null: return
+	for an: bool in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = an
+		e.position = k.size / 2
+		k.gui_input.emit(e)
+	for i in 4: await process_frame
+
+## das Feld mit dem Text [t]; die Anzeige hält die letzten Wörter mit einem festen Leerzeichen zusammen (Spielstaende.ohne_waise)
+func textzeile(m: Menue, t: String) -> Label:
+	for l: Label in m.inhalt.find_children("*", "Label", true, false):
+		if l.text.replace("\u00a0", " ") == t: return l
+	return null
+
+## nichts ragt seitlich über den Rollbereich, kein Wort ist abgeschnitten
+func passt(m: Menue, was: String) -> void:
+	var rand := m.rolle.get_global_rect()
+	pruefe(m.inhalt.size.x <= rand.size.x + 1.0, was + ": Reiter breiter als der Schirm (%.0f von %.0f)" % [m.inhalt.size.x, rand.size.x])
+	for l: Label in m.inhalt.find_children("*", "Label", true, false):
+		if not l.is_visible_in_tree(): continue
+		var k := l.get_global_rect()
+		pruefe(k.position.x >= rand.position.x - 1.0 and k.end.x <= rand.end.x + 1.0, was + ": „%s“ ragt hinaus" % l.text.left(40))
+		var f := l.get_theme_font("font")
+		for w: String in l.text.replace("\n", " ").split(" "):
+			pruefe(f.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x <= l.size.x + 1.0, was + ": „%s“ bricht im Wort" % w)
+
+func bild(ordner: String, name_: String) -> void:
+	if ordner == "": return
+	for i in 8: await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(ordner + "/" + name_ + ".png")
+	print("BILD ", name_)
+
+func menue(ordner: String) -> void:
+	root.size = Vector2i(540, 1170)
+	var deckel := Stil.schrift_vom_handy(INF)
+	var sp := Stil.SP / Stil.schriftfaktor
+	for lang: String in ["de", "en"]:
+		for fak: float in [1.0, deckel]:
+			Sprache.lang = lang
+			Stil.schriftfaktor = fak; Stil.SP = sp * fak
+			var w := "Menü %s %.1f" % [lang, fak]
+			var z := mitte()
+			var hw := held(z)
+			var m := Menue.new(hw, z)
+			m.ort = {"karte": "cave", "x": 1, "y": 1, "blick": "UP"}
+			m.reiter = "system"
+			root.add_child(m)
+			for i in 4: await process_frame
+			var vorher := JSON.stringify([z.als_daten(), hw.als_daten()])
+			var i_de := 0 if lang == "de" else 1
+			var zeigen: String = ["Auszug zeigen …", "Show extract…"][i_de]
+			var zu: String = ["Auszug schließen", "Hide extract"][i_de]
+			var kopie: String = ["Auszug kopieren", "Copy extract"][i_de]
+			var geraet := knopf(m, ["Gerät zeigen …", "Show device…"][i_de])
+			var mein := knopf(m, zeigen)
+			pruefe(geraet != null and mein != null and mein.get_index() == geraet.get_index() + 1, w + ": der Knopf steht nicht direkt beim Geräte-Knopf")
+			pruefe(knopf(m, kopie) == null, w + ": Kopieren vor dem Zeigen")
+			pruefe(mein != null and mein.size.y >= 48.0 * AktionsKnopf.DP - 1.0, w + ": Tippfläche zu niedrig")
+			passt(m, w + " zu")
+			m.rolle.scroll_vertical = int(m.inhalt.size.y)
+			await bild(ordner, "knoepfe_%s_%d" % [lang, roundi(fak * 100)])
+			await tippe(m, zeigen)
+			var soll := Spielauszug.text(hw, z, "cave")
+			var feld := textzeile(m, soll)
+			pruefe(feld != null, w + ": der Auszug steht nicht ganz im Menü")
+			pruefe(knopf(m, zeigen) == null and knopf(m, zu) != null, w + ": Aufschrift nach dem Öffnen")
+			passt(m, w + " offen")
+			if feld != null:
+				m.rolle.scroll_vertical = int(m.inhalt.size.y)
+				await bild(ordner, "auszug_ende_%s_%d" % [lang, roundi(fak * 100)])
+				m.rolle.scroll_vertical = int(knopf(m, zu).position.y)
+				await bild(ordner, "auszug_anfang_%s_%d" % [lang, roundi(fak * 100)])
+			if DisplayServer.get_name() == "headless":   # mit Fenster würde der Test die Zwischenablage des Rechners überschreiben
+				await tippe(m, kopie)
+				pruefe(m.meldung_.visible and m.meldung_.text == ["Auszug kopiert.", "Extract copied."][i_de], w + ": keine Meldung nach dem Kopieren")
+			await tippe(m, zu)
+			pruefe(textzeile(m, soll) == null and knopf(m, kopie) == null, w + ": der Auszug geht nicht zu")
+			pruefe(vorher == JSON.stringify([z.als_daten(), hw.als_daten()]), w + ": der Spielstand hat sich geändert")
+			m.queue_free()
+			await process_frame
+	Stil.schriftfaktor = 1.0; Stil.SP = sp
+
 func _initialize() -> void:
 	_lauf.call_deferred()
 
@@ -112,5 +210,9 @@ func _lauf() -> void:
 		m.weg("wolf_pelt", 1)
 		var z_f: Zustand = faelle["fertig"][0]
 		pruefe(abschnitt(Spielauszug.text(held(z_f), z_f, "temple"), "liegt") == PackedStringArray([Sprache.t(Spielauszug.WORT["keine"])]), lang + ": am Ende liegt noch etwas")
+	var ordner := ""
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--bilder="): ordner = a.trim_prefix("--bilder=")
+	await menue(ordner)
 	print("SPIELAUSZUG %d Fehler" % fehler)
 	quit(1 if fehler > 0 else 0)
