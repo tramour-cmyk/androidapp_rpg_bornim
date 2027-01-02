@@ -453,7 +453,10 @@ func _kampfort() -> void:
 	f = await _wahl()
 	ok(f.pfeilart() == "arrow_wood" and "Holzpfeil ×%d" % p["arrow_wood"] in _zeilen(), "zum Bogen gewechselt: Pfeile (%s)" % [_zeilen()])
 	var kn: Node = kf.figures["hero"].model.find_child("HeldKoecher", true, false)
-	ok(kn != null and kn.find_child("Koecher_Bolzen", true, false) == null and kn.find_child("Koecher_Pfeile", true, false).visible, "zum Bogen zeigt der Köcher nur Pfeile")
+	if kn == null and OS.get_environment("KERNTEST") == "1" and not FileAccess.file_exists(HeldFigur.KOECHER_VOLL_BIN):
+		print("übersprungen: Köcher im Bild, ohne Kaufmodelle (%s)" % HeldFigur.KOECHER_VOLL_BIN)
+	else:
+		ok(kn != null and kn.find_child("Koecher_Bolzen", true, false) == null and kn.find_child("Koecher_Pfeile", true, false).visible, "zum Bogen zeigt der Köcher nur Pfeile")
 	kf.figures["hero"].koecher_voll = true
 	for id: String in f.pfeile:
 		if Pfeile.passt(id, "Bogen"): f.pfeile[id] = 0
