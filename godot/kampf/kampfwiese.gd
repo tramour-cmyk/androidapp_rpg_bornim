@@ -71,6 +71,24 @@ static func _verdeckt(p: Vector2, zu: Dictionary, kamera: Vector2, d: Dictionary
 		if zu.has(zelle(p + schritt * (i + 1), d)): return true
 	return false
 
+## K1-145: Halmstellen je Quadratmeter im Abstand [r] von der Kampfmitte: vorn dicht, nach außen dünner, ohne Sprung
+static func dichte(r: float, u: Dictionary) -> float:
+	if r <= float(u["nah_bis"]): return u["nah"]
+	if r <= float(u["fern_ab"]): return remap(r, u["nah_bis"], u["fern_ab"], u["nah"], u["fern"])
+	return remap(r, u["fern_ab"], u["bis_m"], u["fern"], u["rand"]) if r <= float(u["bis_m"]) else 0.0
+
+## K1-145: Stellen rund um die Kampfmitte; [im_keil] sagt, wo die Wiese der Ausgangskamera schon wächst
+static func rundum(u: Dictionary, im_keil: Callable, rng: RandomNumberGenerator) -> PackedVector2Array:
+	const RING := 0.5
+	var aus := PackedVector2Array()
+	var r := 0.0
+	while r < float(u["bis_m"]):
+		for k in int(TAU * (r + RING * 0.5) * RING * dichte(r, u)):
+			var p := Vector2.from_angle(rng.randf() * TAU) * (r + rng.randf() * RING)
+			if not im_keil.call(p): aus.append(p)
+		r += RING
+	return aus
+
 ## Blumenflecken von einigen Metern; höher: eher Blumen
 static func fleck(p: Vector2) -> float:
 	return sin(p.x * 0.35 + 1.3) * sin(p.y * 0.41 + sin(p.x * 0.2))

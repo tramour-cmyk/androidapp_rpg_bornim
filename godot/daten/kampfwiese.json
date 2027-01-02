@@ -14,5 +14,16 @@
   "baum": [26.0, 28.0],
   "felsen": [0.0, 16.0],
   "steinkreis": [12.0, 14.0]
+ },
+ "_rundum": "K1-145 (Chef 02.01., 14:16): Gras auch dort, wohin die Kamera dreht; der Keil der Ausgangskamera (kampfort.gd _grass) bleibt, wie er ist. Dichte in Halmstellen je Quadratmeter nach Abstand r von der Kampfmitte: nah bis nah_bis, bis fern_ab auf fern, bis bis_m auf rand; dazwischen gleitend, damit keine Kante entsteht. bausatz_bis: Büschel und Blumen des Bausatzes, weiter weg nur unsere einfachen Halme (Bildzeit). feld: Kantenlänge der Felder, in denen Gras und Blumen gezeichnet werden; Felder außerhalb des Bilds kosten nichts.",
+ "rundum": {
+  "nah": 8.0,
+  "nah_bis": 15.0,
+  "fern": 4.0,
+  "fern_ab": 20.0,
+  "rand": 1.0,
+  "bis_m": 48.0,
+  "bausatz_bis": 36.0,
+  "feld": 12.0
  }
 }
