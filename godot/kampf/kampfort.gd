@@ -2807,7 +2807,7 @@ func _run(block: Callable) -> void:
 func order(o: Array) -> void:
 	if busy or mars.outcome != "ONGOING":
 		return
-	if mars.kerbe and (o.is_empty() or not (String(o[0]) in ["drink", "swap", "draw", "arrow"])):
+	if mars.kerbe and (o.is_empty() or not (String(o[0]) in ["drink", "swap", "draw", "arrow", "nebenhand"])):
 		var cur: Variant = mars.current()
 		if cur != null:
 			NetzFx.loese_kerbe(self, String(cur.id))

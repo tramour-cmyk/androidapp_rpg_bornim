@@ -42,7 +42,7 @@ Nachschlagen (969, Chef 11.11., 15:49): jede Zahl des Bornimer Rollenspielsystem
 | `tun_schwer` | 2 | – | `regeln/kerbe.gd` |
 | `trank` | 1 | – | `regeln/kerbe.gd` |
 | `pfeil_wechseln` | 1 | – | `kampf/kerbbild.gd`, `regeln/kerbe.gd` |
-| `nebenhand` | 1 | – | – |
+| `nebenhand` | 1 | – | `regeln/kerbe.gd` |
 | `kraft_schoepfen` | 1 | – | `regeln/kerbe.gd` |
 | `fliehen` | 3 | – | `regeln/kerbe.gd` |
 | `schwer` | Glutstrahlen, Flammenfächer, Glutkugel, Wuchtschlag, Schädelstoß, Durchschlag, Zwei auf einmal, Schildstoß | – | `regeln/kerbe.gd` |
@@ -2518,7 +2518,7 @@ Gelesen in: `regeln/mars.gd`, Sim.
 
 #### merkmale.exemplar.gruppen.waffe
 
-Gelesen in: `regeln/brs_kampf.gd`, `regeln/kerbe.gd`, Sim.
+Gelesen in: `regeln/brs_kampf.gd`, `regeln/kerbe.gd`, +1, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -2700,7 +2700,7 @@ Gelesen in: `regeln/abnutzung.gd`, Sim.
 
 #### wirtschaft.abnutzung.guete
 
-Gelesen in: `regeln/abnutzung.gd`
+Gelesen in: `regeln/abnutzung.gd`, `skripte/spiel.gd`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
