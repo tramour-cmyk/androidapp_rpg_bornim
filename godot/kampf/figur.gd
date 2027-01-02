@@ -7558,9 +7558,29 @@ static func _an_haut(c: Array, r: float, s: float, enden: Array) -> Array:
 const RUMPF_TEILE := ["spine", "chest", "belly", "waist", "body", "torso", "abdomen", "thorax", "neck", "hals", "root", "pelvis", "brust", "ruecken", "bone00"]
 const BRUST_AB := 0.45     # Mensch: von Becken zum Hals erst ab diesem Anteil (Brust, nicht Bauch)
 func treffpunkt_fern(von: Vector3) -> Vector3:
+	return _naechste_haut(_rumpf_fern(koerper()), von)
+
+
+static func _naechste_haut(rumpf: Array, von: Vector3) -> Vector3:
+	var best := Vector3.INF
+	var naechst := INF
+	for c: Array in rumpf:
+		var p := _haut_zu(c, Geometry3D.get_closest_point_to_segment(von, c[0], c[1]), von)
+		if von.distance_to(p) < naechst:
+			naechst = von.distance_to(p)
+			best = p
+	return best
+
+
+static func _haut_zu(c: Array, q: Vector3, von: Vector3) -> Vector3:
+	return q + (von - q).normalized() * float(c[2])
+
+
+## die Kapseln des Rumpfs aus [ks] (koerper) für ein Geschoss
+func _rumpf_fern(ks: Array) -> Array:
 	var rumpf: Array = []
 	if fighter.monster == null:
-		for c: Array in kapseln():
+		for c: Array in ks:
 			if float(c[2]) >= 0.13:     # MENSCH_KAPSELN: nur Becken–Brust (0,17) und Brust–Hals (0,14)
 				rumpf.append(c)
 		if rumpf.size() == 2:     # eine Strecke ab BRUST_AB von Becken zum Hals
@@ -7568,22 +7588,196 @@ func treffpunkt_fern(von: Vector3) -> Vector3:
 			var b: Vector3 = rumpf[1][1]
 			rumpf = [[a.lerp(b, BRUST_AB), b.lerp(a, 0.1), float(rumpf[1][2])]]
 	else:
-		for c: Array in koerper():
+		for c: Array in ks:
 			var nm := String(c[3]).to_lower() if c.size() > 3 else ""
 			for w: String in RUMPF_TEILE:
 				if nm.contains(w):
 					rumpf.append(c)
 					break
-	var best := Vector3.INF
-	var naechst := INF
-	for c: Array in rumpf:
-		var q: Vector3 = Geometry3D.get_closest_point_to_segment(von, c[0], c[1])
-		var d: Vector3 = von - q
-		var p: Vector3 = q + (d.normalized() * float(c[2]) if d.length() > 0.001 else Vector3.ZERO)
-		if von.distance_to(p) < naechst:
-			naechst = von.distance_to(p)
-			best = p
+	return rumpf
+
+
+## K1-045 (Chef 02.01.: die Spitze steckt im Körper, das Blut kommt genau dort; 2188-regelseite.md Abschnitt 3: ein Treffer endet am
+## Körper, am Schild vorbei): wo Pfeil oder Bolzen aus [von] steckt: {"haut": Stelle an der Oberfläche, "tief": Mitte des Körperteils
+## dahinter, dort liegt die Spitze, "dick": so tief steckt sie nach den Kapseln, "radius" des
+## Teils, "knochen", an dem er hängt, samt "lage", "am_knochen": "tief" in dessen Raum}. Erst der Rumpf, so nah wie möglich an treffpunkt_fern, dann die übrigen Teile, die dicksten zuerst; frei heißt: kein Schild liegt davor, und der Körper beginnt nicht viel früher (_vor_haut). [alt] (das letzte Ergebnis im Flug)
+## bleibt, solange es frei ist. Leer ohne Gerüst. Zahlen: waffen_stopp.json „fern“
+func einschlag_fern(von: Vector3, alt := {}) -> Dictionary:
+	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
+	if sk == null:
+		return {}
+	# die Strecke ab der Wurzel des Gerüsts (am Boden unter der Figur) ist kein Körperteil
+	var ks := koerper().filter(func(c: Array) -> bool: return c.size() <= 3 or sk.get_bone_parent(sk.get_bone_parent(sk.find_bone(String(c[3])))) >= 0)
+	var rumpf := _rumpf_fern(ks)
+	if rumpf.is_empty():
+		return {}
+	var nah := _naechste_haut(rumpf, von)
+	var rest := ks.filter(func(c: Array) -> bool: return not rumpf.any(func(x: Array) -> bool: return c == x))
+	if fighter.monster == null:     # der Rumpf des Menschen ist eine Strecke aus den ersten zwei Kapseln
+		rest = ks.filter(func(c: Array) -> bool: return float(c[2]) < 0.13)
+	var schilde := _schild_kaesten()
+	var teile := rumpf + rest
+	var regel: Dictionary = _waffen_stopp_regel()["fern"]
+	var proben := int(regel["proben"])
+	var stellen := []     # [Rumpf zuerst, Abstand oder Dicke, Teil, Anteil]
+	if not alt.is_empty() and int(alt["teil"]) < teile.size():
+		stellen.append([-1, 0.0, alt["teil"], alt["anteil"]])
+	for i in teile.size():
+		for n in proben:
+			var t := (n + 0.5) / proben     # nie am Gelenk selbst
+			var haut := _haut_zu(teile[i], (teile[i][0] as Vector3).lerp(teile[i][1], t), von)
+			stellen.append([0, haut.distance_to(nah), i, t] if i < rumpf.size() else [1, -float(teile[i][2]), i, t])
+	stellen.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or a[0] == b[0] and a[1] < b[1])
+	var wahl: Array = []
+	var vor := INF
+	for s: Array in stellen:
+		var v := _vor_haut(von, teile[s[2]], s[3], teile, schilde, float(regel["davor_anteil"]))
+		if wahl.is_empty() or v < vor:
+			wahl = s
+			vor = v
+		if v <= float(teile[s[2]][2]):
+			break
+	var c: Array = teile[wahl[2]]
+	var tief: Vector3 = (c[0] as Vector3).lerp(c[1], wahl[3])
+	var bi := sk.find_bone(_knochen_von(c, ks))
+	var lage: Array = _mit_schichten(func() -> Array: return [sk.global_transform * sk.get_bone_global_pose(bi)])
+	return {"haut": _haut_zu(c, tief, von), "tief": tief, "dick": float(c[2]) + (vor if vor < INF else 0.0), "teil": wahl[2], "anteil": wahl[3], "radius": c[2], "knochen": bi, "lage": lage[0], "am_knochen": (lage[0] as Transform3D).affine_inverse() * tief}
+
+
+## so weit (m) vor der Haut des Teils [c] (Stelle [t] seiner Strecke) geht die Bahn aus [von] schon in einen anderen Teil; 0: frei, INF: ein
+## Schild steht davor. Teile, die viel dünner sind als [c] (Beine der Spinne, Arme), zählen nicht
+func _vor_haut(von: Vector3, c: Array, t: float, teile: Array, schilde: Array, anteil: float) -> float:
+	var q: Vector3 = (c[0] as Vector3).lerp(c[1], t)
+	for s: Array in schilde:
+		if (s[1] as AABB).intersects_segment((s[0] as Transform3D) * von, (s[0] as Transform3D) * q):
+			return INF
+	var haut := _haut_zu(c, q, von)
+	var vor := 0.0
+	for o: Array in teile:
+		var r := float(o[2])
+		if o == c or r < float(c[2]) * anteil:
+			continue
+		for x: Vector3 in [o[0], o[1], Geometry3D.get_closest_points_between_segments(von, haut, o[0], o[1])[1]]:
+			var l := Geometry3D.get_closest_point_to_segment(x, von, haut)
+			var d := l.distance_to(x)
+			if d < r:
+				vor = maxf(vor, l.distance_to(haut) + sqrt(r * r - d * d))
+	return vor
+
+
+## [so tief (m) steckt eine Spitze bei [tief], die aus Richtung [r] in das gezeichnete Netz geht, Knochen der Haut dort]: für jeden
+## Körperteil nahe der Bahn geht der Strahl mit dessen Knochen (Anfang und Ende) in die Grundhaltung des Netzes zurück; es gilt nur Haut,
+## die überwiegend an diesem Knochen hängt. Höchstens [weit] vor der Spitze; [bi]: Knochen des getroffenen Teils; Tiefe 0: nichts getroffen
+func haut_tiefe(tief: Vector3, r: Vector3, bi: int, weit: float) -> Array:
+	var sk := _find(model, "Skeleton3D") as Skeleton3D
+	var vorn := tief - r * weit
+	var nah: float = _waffen_stopp_regel()["fern"]["haut_dicken"]
+	var ks := koerper()
+	var knochen := {bi: true}
+	for c: Array in ks:
+		var q := Geometry3D.get_closest_points_between_segments(vorn, tief, c[0], c[1])
+		if q[0].distance_to(q[1]) < float(c[2]) * nah:
+			knochen[sk.find_bone(_knochen_von(c, ks))] = true
+			if c.size() > 3:
+				knochen[sk.find_bone(String(c[3]))] = true
+	var lage: Dictionary = _mit_schichten(func() -> Dictionary:
+		var l := {}
+		for k: int in knochen:
+			l[k] = sk.global_transform * sk.get_bone_global_pose(k)
+		return l)
+	var best := [0.0, bi]
+	for mi: MeshInstance3D in sk.get_parent().find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null or mi.skin == null or not mi.is_visible_in_tree():
+			continue
+		var netz := _fern_netz(mi, sk)
+		for k: int in knochen:
+			if netz["netz"] == null or not netz["bind"].has(k):
+				continue
+			var nach: Transform3D = (lage[k] as Transform3D) * (netz["bind"][k][1] as Transform3D)
+			var zu := nach.affine_inverse()
+			var a := zu * vorn
+			var b := zu * tief
+			while true:     # durch fremde Haut hindurch bis zur ersten, die an diesem Knochen hängt
+				var t: Dictionary = (netz["netz"] as TriangleMesh).intersect_segment(a, b)
+				if t.is_empty():
+					break
+				if _haengt_an(netz, t["face_index"], netz["bind"][k][0]):
+					var l := (nach * (t["position"] as Vector3)).distance_to(tief)
+					if l > float(best[0]):
+						best = [l, k]
+					break
+				a = (t["position"] as Vector3) + (b - a).normalized() * a.distance_to(b) * 0.001
+				if (b - a).dot(zu.basis * r) <= 0.0:
+					break
 	return best
+
+
+var _fern_netze := {}     # Mesh -> _fern_netz
+
+
+## das Netz von [mi] zum Strahl: {"netz": TriangleMesh, "bind": {Knochen: [Nummer, Bindung]}, "flaechen": [[erstes Dreieck, Ecken, Knochen, Gewichte]]}
+func _fern_netz(mi: MeshInstance3D, sk: Skeleton3D) -> Dictionary:
+	if _fern_netze.has(mi.mesh):
+		return _fern_netze[mi.mesh]
+	var bind := {}
+	for j in mi.skin.get_bind_count():
+		var b := mi.skin.get_bind_bone(j)
+		bind[b if b >= 0 else sk.find_bone(mi.skin.get_bind_name(j))] = [j, mi.skin.get_bind_pose(j)]
+	var flaechen := []
+	var ab := 0
+	for f in mi.mesh.get_surface_count():
+		var arr := mi.mesh.surface_get_arrays(f)
+		var ecken: Variant = arr[Mesh.ARRAY_INDEX]
+		flaechen.append([ab, ecken, arr[Mesh.ARRAY_BONES], arr[Mesh.ARRAY_WEIGHTS], (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()])
+		ab += (ecken.size() if ecken != null else arr[Mesh.ARRAY_VERTEX].size()) / 3
+	_fern_netze[mi.mesh] = {"netz": mi.mesh.generate_triangle_mesh(), "bind": bind, "flaechen": flaechen}
+	return _fern_netze[mi.mesh]
+
+
+## hängt das Dreieck [nr] überwiegend an der Bindung [j]?
+static func _haengt_an(netz: Dictionary, nr: int, j: int) -> bool:
+	for i in range(netz["flaechen"].size() - 1, -1, -1):
+		var f: Array = netz["flaechen"][i]
+		if nr < int(f[0]):
+			continue
+		if f[2] == null or f[3] == null:
+			return false
+		var e: int = (nr - int(f[0])) * 3
+		if f[1] != null:
+			e = f[1][e]
+		var je: int = f[2].size() / int(f[4])
+		var w := 0.0
+		for q in je:
+			if f[2][e * je + q] == j:
+				w += f[3][e * je + q]
+		return w >= 0.5
+	return false
+
+
+## Name des Knochens, mit dem die Kapsel [c] aus koerper() geht: ihr Anfang
+func _knochen_von(c: Array, ks: Array) -> String:
+	if c.size() <= 3:
+		for i in ks.size():
+			if ks[i] == c and ks.size() == MENSCH_KAPSELN.size():
+				return String(MENSCH_KAPSELN[i][0])
+		return String(MENSCH_KAPSELN[1][0])
+	var sk := _find(model, "Skeleton3D") as Skeleton3D
+	return sk.get_bone_name(maxi(sk.get_bone_parent(sk.find_bone(String(c[3]))), 0))
+
+
+## die getragenen Schilde als Kästen: [Welt in den Raum des Kastens, Kasten]
+func _schild_kaesten() -> Array:
+	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
+	if sk == null:
+		return []
+	return _mit_schichten(func() -> Array:
+		var out: Array = []
+		for at: BoneAttachment3D in sk.find_children("*", "BoneAttachment3D", true, false):
+			for mm: MeshInstance3D in at.find_children("*", "MeshInstance3D", true, false):
+				if mm.is_visible_in_tree() and (String(mm.name) == "Schild" or String(at.get_meta("was", "")).contains("shield")):
+					out.append([(sk.global_transform * sk.get_bone_global_pose(at.bone_idx) * (at.global_transform.affine_inverse() * mm.global_transform)).affine_inverse(), mm.get_aabb()])
+		return out
+	, "schildkasten")
 
 
 ## 709: der Weg eines Angriffs [hn] im eigenen Raum (+Z zum Ziel, wie _face; [versatz]: so weit dreht die Figur beim Angriff aus der
@@ -10085,11 +10279,8 @@ static func _klinge_entdrehen(sk: Skeleton3D, ap: AnimationPlayer, fg: Variant) 
 
 
 func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.INF) -> void:
-	# 406: mit Schild erst die Abwehr (vor dem Aufschlag), die nicht hält: beim Aufschlag Treffer mit dem Schild oben. 709 (Chef
-	# 08.11., 21:36: die Angriffe sollen den Gegner treffen; t269.21, Chef 16:06: „Schild immer gehoben“): im Nahkampf nur noch gegen
-	# Geschosse; Biss und Hieb, die treffen, kommen am Schild vorbei an den Körper (Figur._bite_plan, _held_schlag)
-	if art == "fern" and blockt() and not dies and not sturz_vorweg:
-		abwehr(after_ms, art)
+	# 709 (Chef 08.11., 21:36: die Angriffe sollen den Gegner treffen), K1-045 (Chef 02.01.): was trifft, auch ein Geschoss, kommt am
+	# Schild vorbei an den Körper (einschlag_fern, _bite_plan, _held_schlag); die Abwehr mit dem Schild zeigt nur der Fehlangriff
 	if after_ms > 0:
 		await get_tree().create_timer(after_ms / 1000.0).timeout
 	if hurt_at < 0.0:

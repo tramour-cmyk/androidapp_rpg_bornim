@@ -2860,6 +2860,8 @@ const STECKT_S := 1.6
 var pfeile: Array = []
 ## (7) Teil A: steht hier ein Punkt, endet der nächste Pfeil dort in der Deckung (kampfort.gd setzt ihn vor cast)
 var deckung_ziel := Vector3.INF
+## K1-045: hier trägt der nächste Pfeil ein, wo er in den Körper geht ([Ort im Kampfort]); dort kommt das Blut (kampfort.gd)
+var einstich_ziel: Array = []
 ## gedämpft: grauweiß, halb durchsichtig, wenig Leuchten (Vorgabe hell weißblau, Energie 1,8); 623.2: Stil und Dämpfung aus
 ## werte.json fx (waffengruppe Bogen → pfeilspur)
 static func spur_r3():
@@ -2939,6 +2941,8 @@ func _pfeil_flug(by, on, missed: bool, los_ms: float, auf_ms: float, aw: Node3D 
 	p.missed = missed
 	p.deckung = deckung_ziel
 	deckung_ziel = Vector3.INF
+	p.einstich = einstich_ziel
+	einstich_ziel = []
 	p.abwehr = aw
 	p.auf_s = auf_ms / 1000.0
 	p.los_s = los_ms / 1000.0
@@ -3060,6 +3064,10 @@ class Pfeil extends Node3D:
 	var missed := false
 	var deckung := Vector3.INF     # (7) Teil A: der Pfeil steckt in der Deckung
 	var abwehr: Node3D = null     # Quakenbrück (10): Schild oder Waffe, die ihn abwehrt; er folgt ihr im Flug und steckt im Schild
+	var einstich: Array = []     # K1-045: [Stelle, an der er in den Körper geht], für das Blut
+	var stelle := {}     # K1-045: wo er beim Treffer steckt (figur.gd einschlag_fern); leer: geschätzter Punkt oder Fehlschuss
+	var richt := Vector3.ZERO     # seine Richtung am Ende der Bahn
+	var am_knochen := Transform3D.IDENTITY     # seine Lage am getroffenen Knochen
 	var lang := 0.5
 	var auf_s := 0.0
 	var los_s := 0.7
@@ -3097,12 +3105,14 @@ class Pfeil extends Node3D:
 					if not folgt:
 						_auf_sehne()
 			"flug":
-				var x := clampf((t - los_s) / flug_s, 0.0, 1.0)
+				var x := clampf((t - los_s + (0.0 if stelle.is_empty() else delta)) / flug_s, 0.0, 1.0)     # die Uhr des Treffers zählt ein Bild früher
 				if is_instance_valid(abwehr):     # der Schild hebt sich noch, während der Pfeil fliegt
 					ende = _ende_an(ui._abwehr_punkt(abwehr, von))
+				elif not stelle.is_empty():     # der Körper bewegt sich noch, während der Pfeil fliegt
+					_in_koerper()
 				var p := _ort(x)
 				var q := _ort(minf(x + 0.02, 1.0)) if x < 0.98 else p + (p - _ort(x - 0.02))
-				_stelle(p, q - p)
+				_stelle(p, q - p if stelle.is_empty() else (q - p).normalized().lerp(richt, x))     # auch aus nächster Nähe in den Körper, nicht quer
 				if x >= 1.0:
 					_landet()
 			"steckt":
@@ -3272,12 +3282,43 @@ class Pfeil extends Node3D:
 		ende = _ende_an(ende)     # Weg der Nocke: die Spitze steckt ein Fünftel tief
 		flug_s *= von.distance_to(ende) / maxf(weit, 0.1)
 		hub = weit * 0.04
+		if not missed and deckung == Vector3.INF and not is_instance_valid(abwehr) and on.has_method("einschlag_fern"):
+			_in_koerper()
+			if not stelle.is_empty():     # er steckt in dem Bild, in dem der Treffer fällt (Zauber.arrives), auch aus der Nähe
+				flug_s = ui.Zauber.arrives("ARROW") / 1000.0
 		phase = "flug"
 		visible = true
 		_stelle(von, ab if ab_s > 0.0 else ende - von)
 		if spur != null:
 			spur.clear()
 			spur.emitting = true
+
+	## K1-045: Ende der Bahn so, dass die Spitze in der Mitte des getroffenen Körperteils steckt, und der Ort, an dem er durch die Haut geht
+	func _in_koerper() -> void:
+		stelle = on.einschlag_fern(von, stelle)
+		if stelle.is_empty():
+			return
+		ziel = stelle["haut"]
+		_bahn_ende()
+		var haut: Array = on.haut_tiefe(stelle["tief"], richt, stelle["knochen"], von.distance_to(stelle["tief"]))
+		stelle["haut_knochen"] = haut[1]
+		var zu_tief: float = float(haut[0]) - float(stelle["radius"])
+		if zu_tief > 0.0:     # liegt vor dem Teil schon anderer Körper, steckt die Spitze nur so tief, wie der Teil dick ist: der Schaft bleibt sichtbar
+			stelle["tief"] = (stelle["tief"] as Vector3) - richt * zu_tief
+			stelle["am_knochen"] = (stelle["lage"] as Transform3D).affine_inverse() * (stelle["tief"] as Vector3)
+			haut[0] = stelle["radius"]
+			_bahn_ende()
+		if not einstich.is_empty():
+			einstich[0] = ui.kampfort.to_local((stelle["tief"] as Vector3) - richt * (float(haut[0]) if float(haut[0]) > 0.0 else float(stelle["dick"])))
+
+	## setzt [ende] und [richt], die Richtung des Pfeils dort: die seiner fallenden Bahn (_bahn), nicht die der Geraden
+	func _bahn_ende() -> void:
+		richt = ((stelle["tief"] as Vector3) - von - Vector3.UP * 4.0 * hub).normalized()
+		ende = (stelle["tief"] as Vector3) - richt * lang
+
+	## steckt er im Körper, geht er mit dem getroffenen Knochen
+	func _mit_knochen(sk: Skeleton3D, bi: int) -> void:
+		global_transform = sk.global_transform * sk.get_bone_global_pose(bi) * am_knochen
 
 	func _ende_an(z: Vector3) -> Vector3:
 		return z - (z - von).normalized() * lang * 0.8
@@ -3301,6 +3342,15 @@ class Pfeil extends Node3D:
 			get_parent().remove_child(self)
 			on.add_child(self)
 			global_transform = g
+			var sk := on._find(on.model, "Skeleton3D") as Skeleton3D if not stelle.is_empty() else null
+			if sk != null:
+				var erst := func() -> void:     # an der fertigen Pose dieses Bilds festmachen; er geht mit der Haut, in der er steckt
+					stelle["tief"] = sk.global_transform * sk.get_bone_global_pose(stelle["knochen"]) * (stelle["am_knochen"] as Vector3)
+					_bahn_ende()
+					_stelle(ende, richt)
+					am_knochen = (sk.global_transform * sk.get_bone_global_pose(stelle["haut_knochen"])).affine_inverse() * global_transform
+					sk.skeleton_updated.connect(_mit_knochen.bind(sk, int(stelle["haut_knochen"])))
+				sk.skeleton_updated.connect(erst, CONNECT_ONE_SHOT)
 
 
 ## K1-021: der Pfeil in der Bogenhaltung: Nocke und Sehne an den Fingern der Zughand, Schaft am Griff des Bogens

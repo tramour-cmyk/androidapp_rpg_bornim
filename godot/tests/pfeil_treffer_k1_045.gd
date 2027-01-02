@@ -1,0 +1,214 @@
+# K1-045 (Chef 02.01.: Spitze steckt im Körper, Blut genau dort; docs/regeln/2188-regelseite.md Abschnitt 3): echte Kämpfe mit Kurzbogen und
+# Armbrust, je Treffer am gezeichneten Netz der Endpose gemessen: im Bild des Einschlags und STECKT_BILDER später steckt die Spitze im
+# Körper, der Schaft geht durch keinen Schild, das Blut kommt am Eintritt, höchstens ein Bild nach dem Einschlag. Ein Fehlschuss endet wie
+# bisher am Schild oder daneben (bogenschuss_332, pfeil_601). Ziele: Gegner und der Held (Goblin-Späher schießt).
+# Aufruf: im Ordner godot mit --headless --fixed-fps 30 -s res://tests/pfeil_treffer_k1_045.gd   (Exit 0 = gut); MESS=1 zeigt jeden Treffer,
+# NUR=<Name> nur ein Ziel;
+# ohne Blut bliebe ein Treffer, den die Rüstung ganz abfängt (Regel 22, nur Funken): die Saaten des Helden haben Wunden
+extends SceneTree
+
+const Aufruf = preload("res://kampf/aufruf.gd")
+const TIEF_M := 0.01
+const BLUT_M := 0.05
+const STECKT_BILDER := 10
+const TREFFER := 2
+const BILDER := 420
+## Name, Gegnergruppe, Waffe des Helden, Volk des Helden, Ziel ist der Held, Saat
+const FAELLE := [["Goblin", "GOBLINS", "light_crossbow", "Mensch", false, 11], ["Goblin", "GOBLINS", "shortbow", "Mensch", false, 2],
+	["Kobold", "KOBOLDS", "light_crossbow", "Mensch", false, 12], ["Kobold", "KOBOLDS", "shortbow", "Mensch", false, 4],
+	["Wolf", "WOLVES", "light_crossbow", "Mensch", false, 4], ["Wolf", "WOLVES", "shortbow", "Mensch", false, 1],
+	["Ratte", "RATS", "light_crossbow", "Mensch", false, 2], ["Spinne", "SPINNE", "shortbow", "Mensch", false, 3], ["Spinne", "SPINNE", "light_crossbow", "Mensch", false, 4],
+	["Held", "SCOUTS", "longsword", "Mensch", true, 3], ["Orkblütiger", "SCOUTS", "shortbow", "Orkblütiger", true, 3]]
+
+var falsch := 0
+
+
+func _initialize() -> void:
+	_lauf.call_deferred()
+
+
+func pruefe(ok: bool, was: String) -> void:
+	if not ok:
+		falsch += 1
+		print("FEHLER " + was)
+
+
+## Dreiecke (Welt) der gehäuteten Netze von [fig] mit den Posen [posen] (Skelettraum)
+static func dreiecke(fig: Node3D, posen: Array) -> PackedVector3Array:
+	var aus := PackedVector3Array()
+	for mi: MeshInstance3D in fig.model.find_children("*", "MeshInstance3D", true, false):
+		if not mi.is_visible_in_tree() or mi.skin == null or mi.mesh == null or String(mi.name).begins_with("Cape"):
+			continue
+		var sk := mi.get_node(mi.skeleton) as Skeleton3D
+		var M: Array[Transform3D] = []
+		for i in mi.skin.get_bind_count():
+			var b := mi.skin.get_bind_bone(i)
+			if b < 0:
+				b = sk.find_bone(mi.skin.get_bind_name(i))
+			M.append(sk.global_transform * (posen[b] as Transform3D) * mi.skin.get_bind_pose(i))
+		for f in mi.mesh.get_surface_count():
+			var a := mi.mesh.surface_get_arrays(f)
+			if a[Mesh.ARRAY_BONES] == null:
+				continue
+			var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var bn: PackedInt32Array = a[Mesh.ARRAY_BONES]
+			var gw: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+			var k: int = bn.size() / v.size()
+			var o := PackedVector3Array()
+			o.resize(v.size())
+			for i in v.size():
+				var s := Vector3.ZERO
+				for j in k:
+					var w: float = gw[i * k + j]
+					if w > 0.0:
+						s += (M[bn[i * k + j]] * v[i]) * w
+				o[i] = s
+			if a[Mesh.ARRAY_INDEX] == null:
+				aus.append_array(o)
+			else:
+				for i: int in a[Mesh.ARRAY_INDEX]:
+					aus.append(o[i])
+	return aus
+
+
+static func starr(n: Node) -> PackedVector3Array:
+	var aus := PackedVector3Array()
+	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false) + ([n] if n is MeshInstance3D else []):
+		for p: Vector3 in mi.mesh.get_faces():
+			aus.append(mi.global_transform * p)
+	return aus
+
+
+## alle Schnitte der Geraden durch [spitze] in Richtung [r] ab [ab] m davor: Abstand zur Spitze (unter 0 davor), geordnet
+static func schnitte(d: PackedVector3Array, spitze: Vector3, r: Vector3, ab: float) -> Array:
+	var aus := []
+	var o := spitze - r * ab
+	for i in range(0, d.size() - 2, 3):
+		var p: Variant = Geometry3D.ray_intersects_triangle(o, r, d[i], d[i + 1], d[i + 2])
+		if p != null:
+			aus.append(o.distance_to(p) - ab)
+	aus.sort()
+	return aus
+
+
+func _messen(wer: String, p: Variant, posen: Array, spaeter: bool) -> float:
+	var r: Vector3 = -p.global_basis.z.normalized()
+	var lang: float = p.lang
+	var spitze: Vector3 = p.global_position + r * lang
+	var d := dreiecke(p.on, posen)
+	var s := schnitte(d, spitze, r, lang * 1.5)
+	var tief: float = -float(s[0]) if not s.is_empty() else -INF
+	var seiten := 0     # so viele der sechs Seiten der Spitze deckt das Netz (am Hals und an der Kapuze ist es offen)
+	for w: Vector3 in [Vector3.UP, Vector3.DOWN, Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+		if not schnitte(d, spitze, w, 0.0).is_empty():
+			seiten += 1
+	var hinten: bool = seiten >= 4
+	var schild := INF
+	for n: Node in p.on.model.find_children("Schild", "", true, false):
+		if (n as Node3D).is_visible_in_tree():
+			for x: float in schnitte(starr(n), spitze, r, lang):
+				if x < 0.0:
+					schild = minf(schild, x)
+	pruefe(tief <= lang, "%s: der ganze Schaft steckt im Körper" % wer)
+	var text := "%s%s: Spitze %.0f cm im Körper%s" % [wer, " +%d Bilder" % STECKT_BILDER if spaeter else "", tief * 100.0, "" if hinten else ", nur an %d Seiten umgeben" % seiten]
+	pruefe(tief >= TIEF_M and hinten, text)
+	pruefe(schild == INF, "%s: der Schaft geht durch den Schild" % wer)
+	if OS.get_environment("MESS") != "":
+		print("MESS " + text + (", durch den Schild" if schild < INF else ""))
+	return tief
+
+
+func _fall(f: Array) -> void:
+	var wer := "%s %s" % [f[0], "vom Späher" if f[4] else f[2]]
+	var h := BrsHeld.fuer_spiel("Probe", f[3], "Wachsoldat")
+	h.stufe = 3
+	if f[2] != "longsword":
+		h.ablegen("OFF_HAND")
+		h.anlegen({"uid": 9801, "base": f[2], "rarity": "COMMON", "ilvl": 3, "guete": 0, "rolls": [], "unique": null})
+	h.voll()
+	var vorher := root.get_children()
+	var a := Aufruf.new()
+	root.add_child(a)
+	a.starte(f[1], h, null, "wald", "tag", 2, -1, -1, f[5], Callable(), {"aussehen": HeldFigur.vorgabe("Wachsoldat", "m", String(HeldFigur.VOLK_MODELL.get(f[3], "HUMAN"))), "platz": "lichtung", "blende": false, "eroeffnung": "NORMAL"})
+	for _i in 3:
+		await process_frame
+	var kf: Variant = a.kampf
+	kf.flaggen[kf.ui.HINWEIS_KERBEN] = true
+	kf.ui.tip_schliessen()
+	for m: Variant in kf.mars.all:
+		if m.side == "PARTY":
+			m.auto = true
+	var posen := {}
+	for g: Variant in kf.figures.values():
+		var sk := g.model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+		sk.skeleton_updated.connect(func() -> void:
+			var l := []
+			for i in sk.get_bone_count():
+				l.append(sk.get_bone_global_pose(i))
+			posen[g] = l)
+	var held: Variant = kf.figures["hero"]
+	var gesehen := []
+	var offen: Array = []     # [Pfeil, Bild des Einschlags, Blutzähler vorher, Blut gekommen]
+	var treffer := 0
+	for n in BILDER:
+		await process_frame
+		if not is_instance_valid(kf):
+			break
+		for p: Variant in kf.ui.pfeile:
+			if is_instance_valid(p) and not p.missed and p.deckung == Vector3.INF and p not in gesehen and p.phase == "flug" and (p.on == held) == bool(f[4]):
+				gesehen.append(p)
+				offen.append([p, -1, int(kf.ui.bleeding.get("seed", 0)), -1])
+		for o: Array in offen.duplicate():
+			var p: Variant = o[0]
+			if not is_instance_valid(p):
+				offen.erase(o)
+				continue
+			if o[3] < 0 and int(kf.ui.bleeding.get("seed", 0)) != o[2]:
+				o[3] = n
+			if o[1] < 0 and p.phase == "steckt":
+				o[1] = n
+				treffer += 1
+				var r: Vector3 = -p.global_basis.z.normalized()
+				o.append(p.global_position + r * (float(p.lang) - maxf(_messen("%s %d" % [wer, treffer], p, posen[p.on], false), 0.0)))     # Eintritt am Netz
+			if o[1] >= 0 and n == o[1] + 1:
+				pruefe(o[3] >= 0 and absi(o[3] - o[1]) <= 1, "%s %d: Blut %s" % [wer, treffer, "fehlt" if o[3] < 0 else "%d Bilder nach dem Einschlag" % (o[3] - o[1])])
+				if o[3] >= 0:
+					var ort: Vector3 = kf.ui.bleeding.get("ort", Vector3.INF)
+					var weg: float = INF if ort == Vector3.INF else kf.to_global(ort).distance_to(o[4])
+					pruefe(weg <= BLUT_M, "%s %d: Blut %.0f cm vom Eintritt" % [wer, treffer, weg * 100.0])
+					if OS.get_environment("MESS") != "":
+						print("MESS %s %d: Blut %.0f cm vom Eintritt, %d Bilder danach" % [wer, treffer, weg * 100.0, o[3] - o[1]])
+			if o[1] >= 0 and n == o[1] + STECKT_BILDER:
+				_messen("%s %d" % [wer, treffer], p, posen[p.on], true)
+				offen.erase(o)
+		if treffer >= TREFFER and offen.is_empty():
+			break
+		if not (kf.busy or kf.playing or not kf.beats.is_empty() or kf.verhuellt):
+			kf.go_on()
+	pruefe(treffer > 0, wer + ": kein Treffer, nichts gemessen")
+	a.queue_free()
+	for c in root.get_children():
+		if c not in vorher:
+			c.queue_free()
+	for _i in 3:
+		await process_frame
+
+
+func _lauf() -> void:
+	Sprache.setze("de")
+	Sprache.lade()
+	if OS.get_environment("KERNTEST") == "1":     # Kerntest ohne gebaute Kaufmodelle (tools/godot/logik.py)
+		print("PFEIL_TREFFER_K1_045 übersprungen (KERNTEST=1)")
+		print("PFEIL_TREFFER_K1_045 0 Fehler")
+		quit(0)
+		return
+	if not FileAccess.file_exists("res://daten/held.bin") or not FileAccess.file_exists("res://daten/kampf-bewegungen.bin"):
+		pruefe(false, "Kaufmodelle fehlen (held.bin / kampf-bewegungen.bin)")
+		print("PFEIL_TREFFER_K1_045 %d Fehler" % falsch)
+		quit(1)
+		return
+	for f: Array in FAELLE:
+		if OS.get_environment("NUR") in ["", f[0]]:
+			await _fall(f)
+	print("PFEIL_TREFFER_K1_045 %d Fehler" % falsch)
+	quit(1 if falsch > 0 else 0)

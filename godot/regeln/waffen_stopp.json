@@ -51,5 +51,7 @@
    "vor_je": {"DWARF": [0.075, 0.1], "HALFLING": [0.05, 0.05], "HALF_ORC": [0.05, 0.05]}},
    "boden": {"masse": "light_crossbow", "neben_m": 0.2, "vor_m": 0.0, "hoch_m": 0.01},
   "frei": ["Ruhe_Trinken", "Tod", "Pro_Death", "Sturz_", "Auf_", "Liegen_", "Wiz_", "Hieb", "Ausholen", "Wurf"], "rumpf_je": {"Treffer": 0.4, "Ausweichen": 0.5}},
+"_fern": "K1-045: wo Pfeil und Bolzen beim Treffer stecken (kampf/figur.gd einschlag_fern): proben = so viele Stellen je Körperteil werden geprüft, ob der Weg dorthin am Schild und an anderen Körperteilen vorbei geht; davor_anteil = Teile, die weniger als so viel mal so dick sind wie das getroffene, zählen dabei nicht; haut_dicken = Körperteile, die höchstens so viele Dicken neben der Bahn liegen, werden nach der ersten Haut gefragt (Ort des Bluts)",
+"fern": {"proben": 5, "davor_anteil": 0.5, "haut_dicken": 2.0},
 "kontakt": {"ab_s": -0.18, "bis_s": 0.75, "beruehrt_m": 0.0, "knapp_m": 0.07, "vorbei_s": 0.066, "schritte": 6, "halt_s": 0.1, "frei_schritt_s": 0.005, "frei_s": 0.2, "tempo": 0.6, "zurueck_s": 0.25}
 }

@@ -3147,6 +3147,7 @@ func _play_say(e: Dictionary) -> void:
 			los = float(lunge_ms)
 		elif figures[actor].zauber_los_ms >= 0:     # Offenbach (10) C: der Zauber des Schamanen geht, wenn die Stabspitze vorn ist
 			los = float(figures[actor].zauber_los_ms)
+		ui.einstich_ziel = wm_einstich     # K1-045: der Pfeil trägt ein, wo er steckt
 		ui.deckung_ziel = _deckung_welt(e)     # (7) Teil A: der Pfeil endet in der Deckung
 		ui.abwehr_ziel = _fern_abwehr(e, actor, target) if across else null     # Quakenbrück (10): am Schild oder an der Waffe, die abwehrt
 		var wm_deckung: Vector3 = ui.deckung_ziel
@@ -3343,7 +3344,7 @@ func _play_say(e: Dictionary) -> void:
 				hit = {"by": actor, "on": target, "w": w, "t0": clock_ms, "z0": z0_, "p0": p0_}
 			if blutet:
 				var blut_ort: Vector3 = Vector3.INF
-				if fx == "THROWING_KNIFE" and not wm_einstich.is_empty() and wm_einstich[0] != Vector3.INF:
+				if not wm_einstich.is_empty() and wm_einstich[0] != Vector3.INF:
 					blut_ort = wm_einstich[0]
 				ui.bleed(actor, target, w == Wucht.CRIT or (w == Wucht.KILL and crit), gore, tg.monster.id if tg.monster != null else "", blut_ort)
 		if akt_kontakt:
@@ -3808,7 +3809,7 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 			var ort: Vector3 = brust
 			if stelle != Vector3.INF:
 				ort = to_local(stelle)
-			elif fx == "THROWING_KNIFE" and not wm_einstich.is_empty() and wm_einstich[0] != Vector3.INF:
+			elif not wm_einstich.is_empty() and wm_einstich[0] != Vector3.INF:
 				ort = wm_einstich[0]
 			for n: String in namen:
 				if mal[0] == 0 or n == blut_name:
