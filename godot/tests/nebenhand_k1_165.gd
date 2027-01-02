@@ -365,7 +365,7 @@ func _bedienung() -> void:
 	f = await _wahl()
 	ok(int(f.gl.kerben) == 1 and _finde("Tasche") != null and not _finde("Tasche").disabled, "nach dem Trank ist „Tasche“ noch offen")
 	await _druecke("Tasche")
-	ok(_grund("Heiltrank").begins_with("Ein Heiltrank aus deinem Vorrat.") and not _finde("Rundschild").disabled, "der zweite Trank grau mit Grund, der Rundschild nicht")
+	ok(_grund("Heiltrank").begins_with("Tränke und Wurfmittel aus deinem Vorrat.") and not _finde("Rundschild").disabled, "der zweite Trank grau mit Grund, der Rundschild nicht")
 	await _druecke("Zurück")
 	# Zweihänder: alles für die Nebenhand grau mit Grund, der Trank nicht
 	await _druecke("Wechsel")
