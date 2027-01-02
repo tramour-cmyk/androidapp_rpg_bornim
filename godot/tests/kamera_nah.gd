@@ -9,17 +9,22 @@
 # (N3) Gegenprobe: mit nah_an = false (Fassung A) bleibt die Linse bei den Angriffen unter ANTEIL, der Test wäre dort rot.
 # (N4) fällt ein Gegner, fährt die Linse nicht hinaus (K1-143, Chef 01.01., 21:15: „völlig weggezoomt“): mit dem Akzent auf den Gefallenen
 #      ist das Ziel mindestens ANTEIL so nah wie ohne Akzent.
+# (N5) die Linse zeigt auf den Kampf (K1-147, Chef 02.01., Build 337: nur leerer Boden im Bild): ein ganzer Kampf gegen drei Späher, alle auf
+#      Auto, mit Ausweichen und Tod; in jedem Bild steht mindestens ein Lebender ganz in der Szene, bei einer Handlung einer der Handelnden.
+#      Gemessen ist das erst, wenn dabei ein Pfeil im Schild steckte: seine leere Flugspur zog die Linse weg.
 # Zeilen „KAMERANAH …“, Exit 1 bei Fehler. Aufruf im Ordner godot: --headless --fixed-fps 30 -s res://tests/kamera_nah.gd
 # (KAMPF=KROGG nur dieser; mit Kaufmodellen, die Ersatzfiguren ohne Gerüst haben keine Kapseln)
 extends SceneTree
 
 const Probe = preload("res://kampf/probe.gd")
 const Kampfort = preload("res://kampf/kampfort.gd")
+const Aufruf = preload("res://kampf/aufruf.gd")
 const KAEMPFE := ["KROGG", "SCOUT", "GRIMM"]
 const ANTEIL := 0.85     # Linse beim Angriff gegen die Kern-Rahmung; gemessen nah ab 0,90, Fassung A höchstens 0,79
 const RUNDEN := 2
 const MIN_BILDER := 20
 const RAND_PX := 2.0
+const SPAEHER_SAATEN := [3, 4, 5]     # so viele, bis ein Pfeil im Schild steckt
 var fehler := 0
 
 
@@ -159,6 +164,52 @@ func _gefallen() -> float:
 	return mit / ohne
 
 
+## ein ganzer Kampf auf Auto: [Bilder, Bilder ohne Lebenden ganz in der Szene, Bilder mit Pfeil im Schild, Gefallene, erstes leeres Bild]
+func _wohin(saat: int) -> Array:
+	var h := BrsHeld.fuer_spiel("Probe", "Mensch", "Wachsoldat")
+	h.stufe = 6
+	h.voll()
+	var a := Aufruf.new()
+	root.add_child(a)
+	a.starte("SCOUTS", h, null, "wald", "tag", 2, -1, -1, saat, Callable(), {"platz": "lichtung", "blende": false, "eroeffnung": "NORMAL"})
+	for _i in 3:
+		await process_frame
+	var kf: Variant = a.kampf
+	kf.flaggen[kf.ui.HINWEIS_KERBEN] = true
+	kf.ui.tip_schliessen()
+	for m: Variant in kf.mars.all:
+		if m.side == "PARTY":
+			m.auto = true
+	var bilder := 0
+	var leer := 0
+	var steckt := 0
+	var wo := ""
+	var schild: Node = kf.figures["hero"].model.find_child("Schild", true, false)
+	for n in 30 * 90:
+		await process_frame
+		if kf.mars.outcome != "ONGOING":
+			break
+		if not kf.verhuellt:
+			bilder += 1
+			if kf.ui.pfeile.any(func(x: Variant) -> bool: return is_instance_valid(x) and x.get_parent() == schild):
+				steckt += 1
+			var lebt: Array = kf.figures.keys().filter(func(id: Variant) -> bool: return kf.figures[id].visible and kf.figures[id].dead_at < 0)
+			var wer: Array = lebt.filter(func(id: Variant) -> bool: return kf.fokus.has(id))
+			var szene: Rect2 = kf.scene_rect().grow(RAND_PX)
+			if not (lebt if wer.is_empty() else wer).any(func(id: Variant) -> bool: return szene.encloses(_kasten(kf, kf.figures[id]))):
+				leer += 1
+				if wo == "":
+					wo = ", erstes Bild %d: Fokus %s, Held bei %s" % [n, str(kf.fokus), str(Vector2i(kf.screen_of(kf.figures["hero"].position)))]
+		if not (kf.busy or kf.playing or not kf.beats.is_empty() or kf.verhuellt):
+			kf.go_on()
+	var tot: int = kf.figures.values().filter(func(f: Variant) -> bool: return f.dead_at >= 0).size()
+	a.queue_free()
+	kf.queue_free()
+	for _i in 5:
+		await process_frame
+	return [bilder, leer, steckt, tot, wo]
+
+
 func _lauf() -> void:
 	DisplayServer.window_set_size(Vector2i(1080, 2340))
 	root.size = Vector2i(1080, 2340)
@@ -183,5 +234,14 @@ func _lauf() -> void:
 	fd["nah_an"] = true
 	var g: float = await _gefallen()
 	_pruef(g >= ANTEIL, "GOBLINS (N4) ein Goblin fällt: die Linse ist %.2f so nah wie ohne Akzent (mindestens %.2f)" % [g, ANTEIL])
+	OS.set_environment("EROEFFNUNG", "")
+	var im_schild := 0
+	for saat: int in SPAEHER_SAATEN:
+		if not nur.is_empty() and not nur.has("SCOUTS") or im_schild > 0:
+			continue
+		var w: Array = await _wohin(saat)
+		im_schild = int(w[2])
+		_pruef(int(w[0]) >= MIN_BILDER and int(w[1]) == 0 and int(w[3]) > 0, "SCOUTS Saat %d (N5) in %d von %d Bildern steht kein Beteiligter ganz im Bild, %d gefallen, %d Bilder mit Pfeil im Schild%s" % [saat, int(w[1]), int(w[0]), int(w[3]), im_schild, String(w[4])])
+	_pruef(im_schild > 0 or not nur.is_empty() and not nur.has("SCOUTS"), "SCOUTS (N5) ein Pfeil steckte im Schild")
 	print("KAMERANAH %s (%d Fehler)" % ["gut" if fehler == 0 else "FEHLER", fehler])
 	quit(1 if fehler > 0 else 0)
