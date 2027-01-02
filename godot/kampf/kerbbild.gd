@@ -197,14 +197,14 @@ func _pfeil_zeile(f: Variant) -> Array:
 	return [[s, ZIFFER]] if s != "" else []
 
 
-## K1-165: steht der Griff in die Nebenhand, sagt eine Zeile, was dafür in die Tasche geht und was sich am Schutz ändert
+## K1-165: steht der Griff in die Nebenhand, sagt eine Zeile, was er statt wessen nimmt und was sich am Schutz ändert
 func _nebenhand_zeile() -> Array:
 	if not vs.r.has("ablegen"):
 		return []
 	var lang: int = ui.lang
 	var s := []
-	if vs.r.ablegen != null:
-		s.append(Mars.fmt(Mars.X.MSG165_ABLEGEN, lang, [Beute.name(vs.r.ablegen, ["de", "en"][lang])]))
+	if vs.r.ablegen != null and vs.r.nehmen != null:
+		s.append(Mars.fmt(Mars.X.MSG165_STATT, lang, [Beute.name(vs.r.nehmen, ["de", "en"][lang]), Beute.name(vs.r.ablegen, ["de", "en"][lang])]))
 	var sw: Array = vs.r.schutz
 	if sw.size() == 2 and sw[0] != sw[1]:
 		s.append(Mars.fmt(Mars.X.MSG165_SCHUTZ, lang, ["%d → %d" % sw]))

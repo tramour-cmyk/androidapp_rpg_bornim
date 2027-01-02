@@ -345,7 +345,7 @@ func _bedienung() -> void:
 	await _druecke("Fackel")
 	ok(ui.kerbe.vs.steht() and ui.kerbe.vs.reicht() and _worte() == ["Fackel", "frei", "frei"] and not bool(f.hero.fackel), "Vorschau: eine Kerbe, noch nichts getan (%s)" % [_worte()])
 	var z: String = String(_zeilen()[0]) if not _zeilen().is_empty() else ""
-	ok(z.begins_with("In die Tasche: Schild. Schutzwert ") and z.contains(" → "), "und was in die Tasche wandert, was sich am Schutz ändert (%s)" % z)
+	ok(z.begins_with("Fackel statt Schild. Schutzwert ") and z.contains(" → "), "und was er statt wessen nimmt, was sich am Schutz ändert (%s)" % z)
 	await _druecke("Abbrechen")
 	ok(not ui.kerbe.vs.steht() and int(f.gl.kerben) == 3 and _hand(f) == ["shield", false, ""], "Abbrechen nimmt alles zurück")
 	await _druecke("Tasche")
@@ -371,12 +371,12 @@ func _bedienung() -> void:
 	await _druecke("Wechsel")
 	await _druecke("Waffe: ")
 	f = await _wahl()
-	ok(f.zweite() and _finde("Tasche").disabled and _grund("Tasche") == "Die geführte Waffe braucht beide Hände.", "Zweihänder, Trank genommen: Tasche grau (%s)" % _grund("Tasche"))
+	ok(f.zweite() and _finde("Tasche").disabled and _grund("Tasche") == "Deine Waffe braucht beide Hände.", "Zweihänder, Trank genommen: Tasche grau (%s)" % _grund("Tasche"))
 	ok(fig._schild() == "" and not fig.fackel_frei(), "mit dem Zweihänder ist die Fackel weg")
 	f.gl.trank_genommen = false
 	ui.refresh()
 	await _druecke("Tasche")
-	ok(not _finde("Heiltrank").disabled and _grund("Rundschild") == "Die geführte Waffe braucht beide Hände.", "Tasche offen: Trank frei, Rundschild grau mit Grund (%s)" % _grund("Rundschild"))
+	ok(not _finde("Heiltrank").disabled and _grund("Rundschild") == "Deine Waffe braucht beide Hände.", "Tasche offen: Trank frei, Rundschild grau mit Grund (%s)" % _grund("Rundschild"))
 	await _druecke("Zurück")
 	f.gl.gewechselt = false
 	ui.refresh()

@@ -597,7 +597,7 @@ func rechnung(f: Variant, p: Dictionary) -> Dictionary:
 		return {"vorweg": _i("pfeil_wechseln"), "reicht": kann_pfeil_wechseln(f, String(p["pfeil"])), "weiter": true, "tun": 0}
 	if p.has("nebenhand"):     # K1-165: ebenso der Griff in die Nebenhand; dazu, was er am Schutz ändert
 		var g: Variant = f.beutelstueck(int(p["nebenhand"]))
-		return {"vorweg": _i("nebenhand"), "reicht": nebenhand_grund(f, g) == "", "weiter": true, "tun": 0, "ablegen": f.nebenhand(), "schutz": m.nebenhand_schutz(f, g)}
+		return {"vorweg": _i("nebenhand"), "reicht": nebenhand_grund(f, g) == "", "weiter": true, "tun": 0, "nehmen": g, "ablegen": f.nebenhand(), "schutz": m.nebenhand_schutz(f, g)}
 	var wechsel := _i("pfeil_wechseln") if p.has("pfeil_vor") else 0     # K1-138: erst der Pfeilwechsel, dann Weg und Schuss (held_zug)
 	kerbe = maxi(0, kerbe - wechsel)
 	var frei_ := int(f.gl.frei)
