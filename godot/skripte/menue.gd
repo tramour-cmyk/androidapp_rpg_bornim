@@ -2437,9 +2437,9 @@ var geraet_auf := false
 func auszug_box() -> void:
 	var de := Sprache.aktiv() == "de"
 	var t := Spielauszug.text(hw, z, String(ort.get("karte", ""))) if auszug_auf else ""
-	inhalt.add_child(Testmodus.test_knopf(("Auszug schließen" if de else "Hide extract") if auszug_auf else ("Auszug zeigen …" if de else "Show extract…"), func(): auszug_auf = not auszug_auf; baue()))
+	inhalt.add_child(Testmodus.test_knopf(("Spielbericht schließen" if de else "Hide game report") if auszug_auf else ("Spielbericht zeigen …" if de else "Show game report…"), func(): auszug_auf = not auszug_auf; baue()))
 	if not auszug_auf: return
-	inhalt.add_child(Testmodus.test_knopf("Auszug kopieren" if de else "Copy extract", func(): DisplayServer.clipboard_set(t); meldung("Auszug kopiert." if de else "Extract copied.")))
+	inhalt.add_child(Testmodus.test_knopf("Spielbericht kopieren" if de else "Copy game report", func(): DisplayServer.clipboard_set(t); meldung("Spielbericht kopiert." if de else "Game report copied.")))
 	zeile(t, 14, Stil.TEXT)
 
 var auszug_auf := false

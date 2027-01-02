@@ -5,7 +5,7 @@ extends RefCounted
 # aus dem Spiel; hier stehen nur die, die es noch nicht gibt (WORT). Aushänge, die der Spieler nie gesehen hat, nur als Zahl.
 
 const WORT := {
-	"titel": {"de": "Auszug aus deinem Spiel", "en": "Extract from your game"},
+	"titel": {"de": "Dein Spielbericht", "en": "Your game report"},
 	"bau": {"de": "Testbuild", "en": "Test build"},
 	"volk": {"de": "Volk", "en": "People"},
 	"herkunft": {"de": "Herkunft", "en": "Origin"},

@@ -144,9 +144,9 @@ func menue(ordner: String) -> void:
 			for i in 4: await process_frame
 			var vorher := JSON.stringify([z.als_daten(), hw.als_daten()])
 			var i_de := 0 if lang == "de" else 1
-			var zeigen: String = ["Auszug zeigen …", "Show extract…"][i_de]
-			var zu: String = ["Auszug schließen", "Hide extract"][i_de]
-			var kopie: String = ["Auszug kopieren", "Copy extract"][i_de]
+			var zeigen: String = ["Spielbericht zeigen …", "Show game report…"][i_de]
+			var zu: String = ["Spielbericht schließen", "Hide game report"][i_de]
+			var kopie: String = ["Spielbericht kopieren", "Copy game report"][i_de]
 			var geraet := knopf(m, ["Gerät zeigen …", "Show device…"][i_de])
 			var mein := knopf(m, zeigen)
 			pruefe(geraet != null and mein != null and mein.get_index() == geraet.get_index() + 1, w + ": der Knopf steht nicht direkt beim Geräte-Knopf")
@@ -170,7 +170,7 @@ func menue(ordner: String) -> void:
 				await bild(ordner, "auszug_anfang_%s_%d" % [lang, roundi(fak * 100)])
 			if DisplayServer.get_name() == "headless":   # mit Fenster würde der Test die Zwischenablage des Rechners überschreiben
 				await tippe(m, kopie)
-				pruefe(m.meldung_.visible and m.meldung_.text == ["Auszug kopiert.", "Extract copied."][i_de], w + ": keine Meldung nach dem Kopieren")
+				pruefe(m.meldung_.visible and m.meldung_.text == ["Spielbericht kopiert.", "Game report copied."][i_de], w + ": keine Meldung nach dem Kopieren")
 			await tippe(m, zu)
 			pruefe(textzeile(m, soll) == null and knopf(m, kopie) == null, w + ": der Auszug geht nicht zu")
 			pruefe(vorher == JSON.stringify([z.als_daten(), hw.als_daten()]), w + ": der Spielstand hat sich geändert")
