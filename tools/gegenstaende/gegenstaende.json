@@ -2532,13 +2532,14 @@
    },
    "art": "fokus",
    "form": {"folge": 67, "geschlecht": "M", "slot": "OFF_HAND", "art": "FOCUS", "gewicht": "NONE", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 1, "vielseitig": false, "reichweite": false},
+   "tragart": "buch",
    "platz": "nebenhand",
    "stufe": 2,
    "preis": 25,
-   "netz": null,
+   "netz": "eigenbau_waffe.py tome",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "Eigenbau Gemini (docs/gemini/waffen, keine Kaufware)",
    "bezug": [
     {
      "weg": "laden",
@@ -2567,13 +2568,14 @@
    },
    "art": "fokus",
    "form": {"folge": 68, "geschlecht": "N", "slot": "OFF_HAND", "art": "FOCUS", "gewicht": "NONE", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 1, "vielseitig": false, "reichweite": false},
+   "tragart": "symbol",
    "platz": "nebenhand",
    "stufe": 1,
    "preis": 5,
-   "netz": null,
+   "netz": "eigenbau_waffe.py holy_symbol",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "Eigenbau Gemini (docs/gemini/waffen, keine Kaufware)",
    "bezug": [
     {
      "weg": "laden",

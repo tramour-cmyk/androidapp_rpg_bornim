@@ -1302,7 +1302,7 @@ static func _fokus_anlegen(m: Node3D, sk: Skeleton3D, fokus: String) -> void:
 	var d := Halt.anlegen(sk, "faust_l", fokus, "FokusHand")     # 653: die eine Stelle für Gegenstände in der Hand
 	if d == null: return
 	Gebiet.male(d, null, 2, [])
-	var ff := preload("res://kampf/feste_faust.gd").new()
+	var ff := preload("res://kampf/buch_hand.gd").halter(fokus)     # Buch am Rücken, sonst feste Faust
 	ff.name = "FokusFesteFaust"
 	ff.waffe = d
 	ff.knochen = bi
