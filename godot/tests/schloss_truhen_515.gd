@@ -1,7 +1,7 @@
 extends SceneTree
-# K1-090: Deterministischer Test fuer 4 verschlossene Truhen ohne Fallen.
+# K1-090: Deterministischer Test fuer 5 verschlossene Truhen ohne Fallen (die fuenfte: Graks Truhe cave_4, K1-151, Chef 02.01., 16:01).
 # Prueft: ding-lockpick.bild, Dietrich-Katalog & Thessa-Kauf (unbegrenzt, 5 Gold), Startbestand Herumtreiber (2 / andere 0),
-# exakt 4 verschlossene Truhen ohne Fallen (forest_1 leicht, deep_3/deep_4/cave_2 mittel), Freischaltung Schloesser knacken,
+# exakt 5 verschlossene Truhen ohne Fallen (forest_1 leicht, deep_3/deep_4/cave_2/cave_4 mittel), Freischaltung Schloesser knacken,
 # wortgetreue Texte [954a.1.*], Bratring-Skalierung & Live-Ring, Knacken-Fehlschlag/-Erfolg/-Ohne-Dietrich/-Leicht,
 # sowie Kraft-Aufbrechen (klappt immer, 0 Uebung, 0 Dietrich, Laerm-Radius 7 Felder Manhattan in herde.gd).
 # Aufruf: godot --headless --path godot -s res://tests/schloss_truhen_515.gd
@@ -81,10 +81,10 @@ func _lauf() -> void:
 	spiel_sk.startvorrat(leer_z)
 	pruefe(leer_z.anzahl("lockpick") == 0, "Startbestand ohne brs: 0 Dietriche")
 
-	# 4. Exakt 4 verschlossene Truhen ohne Fallen in karten.json
+	# 4. Exakt 5 verschlossene Truhen ohne Fallen in karten.json
 	var karten_txt := FileAccess.get_file_as_string("res://daten/karten.json")
 	var karten_json = JSON.parse_string(karten_txt)
-	var soll_schloss := {"forest_1": 1, "deep_3": 2, "deep_4": 2, "cave_2": 2}
+	var soll_schloss := {"forest_1": 1, "deep_3": 2, "deep_4": 2, "cave_2": 2, "cave_4": 2}
 	var gefunden_schloss := {}
 	var kisten_gesamt := 0
 	var fallen_gesamt := 0
@@ -96,9 +96,9 @@ func _lauf() -> void:
 			if ki.has("falle"): fallen_gesamt += 1
 			if ki.has("schloss") and int(ki["schloss"]) > 0:
 				gefunden_schloss[String(ki["id"])] = int(ki["schloss"])
-	pruefe(kisten_gesamt == 10, "insgesamt 10 Truhen in karten.json (%d)" % kisten_gesamt)
+	pruefe(kisten_gesamt == 11, "insgesamt 11 Truhen in karten.json (%d)" % kisten_gesamt)
 	pruefe(fallen_gesamt == 0, "0 Fallen an Truhen (%d)" % fallen_gesamt)
-	pruefe(gefunden_schloss == soll_schloss, "exakt die 4 Truhen verschlossen: %s" % [gefunden_schloss])
+	pruefe(gefunden_schloss == soll_schloss, "exakt die 5 Truhen verschlossen: %s" % [gefunden_schloss])
 
 	# 5. Schloesser knacken freigeschaltet + texte.json:643 angepasst
 	pruefe(not (BrsHeld.e().get("nicht_waehlbar", []) as Array).has("Schlösser knacken"), "Schlösser knacken nicht in nicht_waehlbar")
