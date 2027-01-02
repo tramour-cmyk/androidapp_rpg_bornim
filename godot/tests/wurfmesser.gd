@@ -5,7 +5,8 @@ extends SceneTree
 # 2. Kampf: Wurfwaffe aus der Ferne, 1 Kerbe, jeder Wurf (auch Wachschuss, zwei bei „Zwei auf einmal“) nimmt ein Messer; Übung der Fertigkeit
 # 3. nach dem letzten: Rest in der Wehr (Vorschau gleich Ausführung), am nächsten Zug die andere Waffe, ohne sie die Fäuste; das kostet
 #    weder Kerbe noch den freien Waffenwechsel
-# 4. nach dem Kampf alle wieder da; ein Spielstand ohne Bündel lädt wie bisher
+# 4. K1-167 (Chef 02.01., 21:18): nach Niederlage oder Flucht fehlt, was geworfen wurde, der Rest bleibt; nach einem Sieg ist alles da,
+#    was er vorher hatte; das letzte Messer weg: das Bündel ist fort, der Platz leer. Regel allein (_danach), dann Kämpfe über spiel.gd (_welt)
 # 5. im Kampfort: der Spieler sieht vor dem Wurf, wie viele er hat; beim letzten Wurf fragt das Bild noch die Wurfwaffe ab, die neue
 #    Waffe steht erst bei der nächsten Wahl da
 # 6. die Fertigkeit wirkt: wählbar, ohne den Satz „Wirkt erst später“, nicht im Handbuchsatz
@@ -91,6 +92,7 @@ func _lauf() -> void:
 	_karte()
 	await _im_kampfort(zahl)
 	await _defekt_im_kampfort()
+	await _welt(zahl)
 	print("WURFMESSER %d Fehler" % fehler)
 	quit(0 if fehler == 0 else 1)
 
@@ -182,13 +184,173 @@ func _danach(zahl: int) -> void:
 	f.geworfen = [0, zahl]
 	f.drawn = true
 	Mars.new([f], [], tab, Wuerfel.new(1), Wuerfel.new(2), 0, false).leere_ablegen(f)
-	pruefe(f.weapon().id == "shortbow" and JSON.stringify(bh.spiel_daten()) == vorher, "leer geworfen: am Helden der Welt fehlt nichts, gleich wie der Kampf endet")
+	pruefe(f.weapon().id == "shortbow" and JSON.stringify(bh.spiel_daten()) == vorher, "leer geworfen: am Helden der Welt fehlt nichts, bis abgerechnet ist")
 	var neu: Dictionary = Aufruf.blatt(bh, bh.zweite)
-	pruefe(int(neu.second.wuerfe) == zahl, "im nächsten Kampf sind alle %d wieder da" % zahl)
+	pruefe(int(neu.second.wuerfe) == zahl, "ohne Abrechnung (Sieg) sind im nächsten Kampf alle %d wieder da" % zahl)
 	var alt: Dictionary = JSON.parse_string(vorher)
 	pruefe(BrsHeld.aus_spiel_daten(alt).zweite["base"] == MESSER, "der Spielstand behält das Bündel")
 	alt.erase("zweite")
 	pruefe(BrsHeld.aus_spiel_daten(alt).zweite == null, "ein alter Spielstand lädt wie bisher, ohne Bündel")
+	# K1-167 Abrechnung nach Niederlage oder Flucht: je Platz, einzeln gezählt
+	if not bh.has_method("wuerfe_abrechnen"):
+		pruefe(false, "K1-167: nach Niederlage oder Flucht wird abgerechnet")
+		return
+	for fall: Array in [[[0, 0], zahl, zahl], [[2, 0], zahl - 2, zahl], [[0, 2], zahl, zahl - 2], [[1, 2], zahl - 1, zahl - 2], [[zahl, 1], 0, zahl - 1], [[1, zahl], zahl - 1, 0], [[zahl, zahl], 0, 0]]:
+		bh = BrsHeld.fuer_spiel("T", "Mensch", "Jägerkind")
+		bh.anlegen(_stueck(MESSER))
+		var leer: bool = bh.call("wuerfe_abrechnen", fall[0])
+		pruefe(_rest(bh.waffe()) == fall[1] and _rest(bh.zweite) == fall[2] and leer == (fall[1] == 0), "zwei Bündel, geworfen %s: bleibt %d und %d" % fall)
+		pruefe(bh.ausruestung.has("MAIN_HAND") == (fall[1] > 0), "geworfen %s: die Haupthand ist %s" % [fall[0], "belegt" if fall[1] > 0 else "leer"])
+	# „Zwei auf einmal“: zwei Messer fehlen, mit dem einen ist es im nächsten Kampf gleich gesperrt
+	bh = BrsHeld.fuer_spiel("T", "Mensch", "Jägerkind")
+	bh.zweite = null
+	bh.anlegen(_stueck(MESSER))
+	bh.geuebt = {GRUPPE: 25}
+	var m := _kampf_von(bh, true)
+	m.act(["KERBE", {"tun": "H_ZWEI", "ziel": "g0", "haltung": Kerbe.WEHR}])
+	pruefe(m.lead().geworfen == [2, 0], "„Zwei auf einmal“ zählt zwei (%s)" % [m.lead().geworfen])
+	bh.call("wuerfe_abrechnen", m.lead().geworfen)
+	m = _kampf_von(bh, true)
+	pruefe(_rest(bh.waffe()) == zahl - 2 and m.lead().wuerfe() == zahl - 2 and "H_ZWEI" in m.moves(m.lead()) and m.blocked(m.lead(), "H_ZWEI") != null, "der nächste Kampf beginnt mit %d, „Zwei auf einmal“ ist gesperrt" % (zahl - 2))
+	_wurf(m)
+	m.leere_ablegen(m.lead())
+	pruefe(m.lead().weapon() == null and m.gk._waffe(m.lead()).gruppe == "Faustkampf", "nach dem letzten die Fäuste")
+	# leere Haupthand, Zweitwaffe im Platz: er beginnt mit den Fäusten und kann sie ziehen
+	var ohne := BrsHeld.fuer_spiel("T", "Mensch", "Jägerkind")
+	ohne.anlegen(_stueck(MESSER))
+	ohne.zweite = _stueck("longsword")
+	ohne.call("wuerfe_abrechnen", [zahl, 0])
+	m = _kampf_von(ohne, true)
+	pruefe(m.gk._waffe(m.lead()).gruppe == "Faustkampf" and m.can_draw(m.lead()), "leere Haupthand: der nächste Kampf beginnt mit den Fäusten, der Wechsel ist frei")
+	m.act(["draw"])
+	pruefe(m.lead().weapon().id == "longsword", "und zieht die Zweitwaffe")
+	# reparieren füllt nicht auf; defekt fliegt keins, also fehlt keins
+	bh.waffe()["haltbar"] = 0.0
+	m = _kampf_von(bh, true)
+	m.gk.held_schlag(m.lead(), m.by_id("g0"), Kerbe.WAFFE)
+	bh.call("wuerfe_abrechnen", m.lead().geworfen)
+	pruefe(_rest(bh.waffe()) == zahl - 2, "defekt geschlagen und verloren: es fehlt keins")
+	var z := Zustand.new()
+	z.gold = 1000
+	pruefe(Reparatur.einzeln(z, bh.waffe()) and _rest(bh.waffe()) == zahl - 2 and _kampf_von(bh, true).lead().wuerfe() == zahl - 2, "repariert: weiter %d" % (zahl - 2))
+	# Spielstand: angelegt, als Zweitwaffe und im Rucksack; ohne Angabe gilt der Katalog
+	bh.zweite = _stueck(MESSER)
+	bh.zweite["wuerfe"] = zahl - 1
+	z.beutel = [bh.waffe().duplicate(true), _stueck(MESSER)]
+	var h2 := BrsHeld.aus_spiel_daten(JSON.parse_string(JSON.stringify(bh.spiel_daten())))
+	var z2 := Zustand.aus_daten(JSON.parse_string(JSON.stringify(z.als_daten())))
+	pruefe([h2.waffe(), h2.zweite, z2.beutel[0], z2.beutel[1]].map(_rest) == [zahl - 2, zahl - 1, zahl - 2, zahl], "Speichern und Laden hält die Zahl, ohne Angabe gilt der Katalog")
+	pruefe(not z2.beutel[1].has("wuerfe"), "am vollen Bündel steht keine Zahl")
+	# Verkaufen und neu kaufen bringt keinen Gewinn, auch nicht mit dem besten Händler
+	bh.geuebt["Handeln"] = 100
+	pruefe(Laden.verkaufspreis_von(bh, bh.waffe()) <= Laden.kaufpreis_von(bh, _stueck(MESSER), 0.25), "angebrochen verkauft (%d Gold) ist nicht mehr als ein neues kostet (%d)" % [Laden.verkaufspreis_von(bh, bh.waffe()), Laden.kaufpreis_von(bh, _stueck(MESSER), 0.25)])
+
+
+## so viele Messer hat das Bündel [g] im nächsten Kampf, gelesen wie aufruf.gd; 0 ohne Bündel
+func _rest(g: Variant) -> int:
+	return int(Aufruf._waffe(BrsHeld.neu(), g).get("wuerfe", -1)) if g is Dictionary and not Abnutzung.defekt(g) else (int(g.get("wuerfe", Beute.grundform(MESSER)["wuerfe"])) if g is Dictionary else 0)
+
+
+# ---------------------------------------------------------------- K1-167: echte Kämpfe über spiel.gd
+
+func _welt(zahl: int) -> void:
+	Engine.time_scale = 30.0
+	var spiel: Variant = load("res://spiel.tscn").instantiate()
+	root.add_child(spiel)
+	current_scene = spiel
+	for i in 5: await process_frame
+	spiel.probe_saat = func() -> int: return 35
+	var hw: BrsHeld = spiel.held_werte()
+	var schwert := func() -> Dictionary: return _stueck("longsword")
+	# Messer in der Haupthand, Kampf um Kampf: Niederlage, Sieg, Flucht bis zum letzten
+	_ruesten(hw, _stueck(MESSER), schwert.call())
+	await _weltkampf(spiel, "LOST", 2, 0)
+	pruefe(_rest(hw.waffe()) == zahl - 2 and hw.zweite["base"] == "longsword", "Haupthand, Niederlage, 2 geworfen: %d da" % _rest(hw.waffe()))
+	pruefe(Abnutzung.punkte(hw.waffe()) < 100.0, "der Rest nutzt ab wie bisher")
+	await _weltkampf(spiel, "WON", 1, 0)
+	pruefe(_rest(hw.waffe()) == zahl - 2, "danach Sieg, das letzte geworfen: wieder %d da" % _rest(hw.waffe()))
+	var figur: int = spiel.held.modell.get_instance_id()
+	await _weltkampf(spiel, "FLED", 1, 0)
+	pruefe(hw.waffe() == null and hw.zweite != null and not hw.ausruestung.has("MAIN_HAND"), "danach Flucht, das letzte geworfen: die Haupthand ist leer, die Zweitwaffe bleibt")
+	pruefe(spiel.held.modell.get_instance_id() != figur, "die Figur der Welt ist neu gebaut, ohne Bündel")
+	await _weltkampf(spiel, "FLED", 0, 0)
+	pruefe(hw.waffe() == null and hw.zweite["base"] == "longsword", "der nächste Kampf beginnt ohne Hauptwaffe und endet ohne Fehler")
+	# als Zweitwaffe
+	_ruesten(hw, schwert.call(), _stueck(MESSER))
+	await _weltkampf(spiel, "FLED", 0, 2)
+	pruefe(_rest(hw.zweite) == zahl - 2 and hw.waffe()["base"] == "longsword", "Zweitwaffe, Flucht, 2 geworfen: %d da" % _rest(hw.zweite))
+	await _weltkampf(spiel, "LOST", 0, 1)
+	pruefe(hw.zweite == null and hw.waffe()["base"] == "longsword", "danach Niederlage, das letzte geworfen: der Platz Zweitwaffe ist leer")
+	# zwei Bündel
+	_ruesten(hw, _stueck(MESSER), _stueck(MESSER))
+	await _weltkampf(spiel, "FLED", 1, 2)
+	pruefe(_rest(hw.waffe()) == zahl - 1 and _rest(hw.zweite) == zahl - 2, "zwei Bündel, 1 und 2 geworfen: %d und %d da" % [_rest(hw.waffe()), _rest(hw.zweite)])
+	await _weltkampf(spiel, "ENEMY_FLED", 1, 1)
+	pruefe(_rest(hw.waffe()) == zahl - 1 and _rest(hw.zweite) == zahl - 2, "der Gegner flieht: wie vor dem Kampf, %d und %d" % [_rest(hw.waffe()), _rest(hw.zweite)])
+	# Testheld: der Spielstand bleibt, wie er ist
+	_ruesten(hw, _stueck(MESSER), null)
+	var vorher := JSON.stringify(hw.spiel_daten())
+	Testmodus.probe_waffe = MESSER
+	await _weltkampf(spiel, "FLED", 2, 0, ["Jägerkind", 3])
+	Testmodus.probe_waffe = "*"
+	pruefe(JSON.stringify(hw.spiel_daten()) == vorher, "Probekampf mit Testheld: der eigene Held ist unverändert")
+	Engine.time_scale = 1.0
+	spiel.queue_free()
+	await process_frame
+
+
+func _ruesten(hw: BrsHeld, haupt: Dictionary, zweite: Variant) -> void:
+	hw.stufe = 20
+	haupt["uid"] = 2
+	hw.ausruestung = {"MAIN_HAND": haupt}
+	hw.zweite = zweite
+	hw.voll()
+
+
+## ein Kampf der Welt mit Ausgang [ende]: erst [haupt] Würfe mit der Hauptwaffe, dann [zweite] mit der Zweitwaffe; [probe] wie spiel.gd
+func _weltkampf(spiel: Variant, ende: String, haupt: int, zweite: int, probe := []) -> void:
+	var fertig := [""]
+	var ruf := func() -> void: fertig[0] = await spiel.kampf_im_wald(spiel.held.kachel, "RUDEL", probe)
+	ruf.call()
+	var t0 := Time.get_ticks_msec()
+	while (spiel.kampf == null or spiel.kampf.mars == null) and Time.get_ticks_msec() - t0 < 20000: await process_frame
+	var k: Variant = spiel.kampf
+	if k == null:
+		pruefe(false, "%s: Kampf kommt" % ende)
+		return
+	for f: Variant in k.mars.all:
+		f.max_hp = 5000
+		f.hp = 5000
+	await _ruhig(k)
+	if k.tor != "":
+		k.go_on()
+		await _ruhig(k)
+	var h: Variant = k.mars.find("hero")
+	for i in haupt + zweite:
+		await _warte(k)
+		if i == haupt and not h.zweite():
+			k.order(["draw"])
+			await _warte(k)
+		k.order(["KERBE", {"tun": Kerbe.WAFFE, "ziel": k.mars.targets(h)[0].id, "haltung": Kerbe.WEHR}])
+		await _ruhig(k)
+	pruefe(h.geworfen == [haupt, zweite], "%s: geworfen %s" % [ende, h.geworfen])
+	h = null
+	k.mars.outcome = ende
+	k.finish()
+	k = null
+	t0 = Time.get_ticks_msec()
+	while fertig[0] == "" and Time.get_ticks_msec() - t0 < 30000:
+		await process_frame
+		if ende == "LOST": spiel.ui.weiter()
+	pruefe(fertig[0] == ende, "%s: der Kampf ist zu Ende (%s)" % [ende, fertig[0]])
+	for i in 10: await process_frame
+
+
+func _ruhig(k: Variant) -> void:
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 20000:
+		await process_frame
+		if not k.busy and not k.playing and k.beats.is_empty(): return
 
 
 ## Jägerkind mit dem Bündel als Haupt- oder zweite Waffe bei [punkte] Zustand
@@ -375,6 +537,9 @@ func _karte() -> void:
 			for base: String in ["longsword", "shortbow"]:
 				var o := _zeilen(karte.call(bh, _stueck(base)))
 				pruefe(not o.is_empty() and not " ".join(o).contains(String(f[3])), "%s (%s): %s ohne Würfe" % [karte.get_method(), f[0], base])
+			var eins := _stueck(MESSER)     # K1-167: die wahre Zahl
+			eins["wuerfe"] = 1
+			pruefe(_zeilen(karte.call(bh, eins)).has(String(f[1]).replace(str(n), "1")), "%s (%s): mit einem Messer „%s“" % [karte.get_method(), f[0], String(f[1]).replace(str(n), "1")])
 	Sprache.setze("de")
 
 

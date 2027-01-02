@@ -2763,9 +2763,9 @@ static func grundwert_text(g: Dictionary, de: bool) -> String:
 	if gw == null: return "Schaden ohne Grundwert." if de else "Damage without an attribute."
 	return ("Schaden mit %s" if de else "Damage with %s") % ErschaffungBrs.tx(ErschaffungBrs.GRUNDWERT.get(String(gw), {"de": gw, "en": gw}))
 
-# [870.14.ding.wuerfe]: Wuerfe je Kampf einer Wurfwaffe (Grundform „wuerfe“), "" sonst
+# [870.14.ding.wuerfe]: Wuerfe je Kampf einer Wurfwaffe (Beute.wuerfe), "" sonst
 static func wuerfe_text(g: Dictionary, de: bool) -> String:
-	var n := int(Beute.grundform(String(g["base"])).get("wuerfe", 0))
+	var n := Beute.wuerfe(g)
 	return ("Würfe: %d je Kampf" if de else "Throws: %d per battle") % n if n > 0 else ""
 
 # 870.7: Stueck mit einer Zahl, die die Guete aendert (Beute.kennwert)

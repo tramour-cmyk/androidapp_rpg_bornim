@@ -882,7 +882,7 @@ func kampf_im_wald(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroe
 ## K1-165: was der Held [f] im Kampf zuletzt in der Nebenhand hatte, trägt er auch in der Welt; das Alte liegt dafür im Beutel. Ein
 ## zweiter Aufruf ändert nichts mehr. Ist die Hauptwaffe zweihändig (er hatte im Kampf die einhändige gezogen), ist nach dem Kampf keine
 ## Hand frei: das Stück bleibt im Beutel
-var nebenhand_gewechselt := false     # die Figur der Welt ist noch neu zu bauen
+var nebenhand_gewechselt := false     # die Figur der Welt ist noch neu zu bauen (K1-167: auch ohne das letzte Wurfmesser)
 func nebenhand_aus_kampf(f) -> void:
 	var neu: Variant = f.nebenhand() if f != null else null
 	var hw := held_werte()
@@ -1057,6 +1057,8 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	if grafik_satz != "": ui.kurz(grafik_satz)   # 698: gesenkt, gesagt zurück in der Welt
 	if probe.is_empty():
 		nebenhand_aus_kampf(erg["held"])   # K1-165: jeder Ausgang, vor Leben, Mana und Abnutzung
+		# K1-167: vor der Abnutzung, sonst warnt sie vor einem Bündel, das weg ist
+		if erg["held"] != null and String(erg["ende"]) in ["LOST", "FLED"] and hw.wuerfe_abrechnen(erg["held"].geworfen): nebenhand_gewechselt = true
 		if nebenhand_gewechselt:
 			nebenhand_gewechselt = false
 			held_figur_neu("")
