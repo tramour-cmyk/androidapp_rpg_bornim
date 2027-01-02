@@ -107,8 +107,20 @@ static func netz(name: String) -> Mesh:
 	var p := KIT + "meshes/%s.res" % name
 	return load(p) as Mesh if ResourceLoader.exists(p) else null
 
+# K1-145: Nummern der Lagen je Feld von [feld] Metern; jedes Feld wird ein Knoten, was außerhalb des Bilds liegt, wird nicht gezeichnet.
+# feld 0: alles in einem
+static func felder(xf: Array, feld: float) -> Dictionary:
+	if feld <= 0.0: return {Vector2i.ZERO: range(xf.size())}
+	var aus := {}
+	for j in xf.size():
+		var o: Vector3 = xf[j].origin
+		var z := Vector2i((Vector2(o.x, o.z) / feld).floor())
+		if not aus.has(z): aus[z] = []
+		aus[z].append(j)
+	return aus
+
 # stellen: Fusspunkte unseres Grases; art je Stelle: 0 Wiese, 1 hohes Gras (Wald), 2 Blumenwiese. Gibt die neuen Knoten zurueck.
-static func baue(eltern: Node3D, stellen: Array[Vector3], art: PackedByteArray, dorf := false, ohne_gras := false) -> Array[MultiMeshInstance3D]:
+static func baue(eltern: Node3D, stellen: Array[Vector3], art: PackedByteArray, dorf := false, ohne_gras := false, feld := 0.0) -> Array[MultiMeshInstance3D]:
 	var rng := RandomNumberGenerator.new(); rng.seed = 804
 	var gruppen := {}
 	var wiese: Array = WIESE_VORHER if vorher else WIESE
@@ -142,23 +154,26 @@ static func baue(eltern: Node3D, stellen: Array[Vector3], art: PackedByteArray, 
 		var xf: Array = gruppen[n]
 		var m := netz(n.get_slice("#", 0))
 		if xf.is_empty() or m == null: continue
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = m
-		mm.instance_count = xf.size()
-		for j in xf.size(): mm.set_instance_transform(j, xf[j])
-		var mmi := MultiMeshInstance3D.new()
-		mmi.name = "Gras_" + n
-		mmi.multimesh = mm
-		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # wie unser Gras: empfaengt Schatten, wirft keinen
+		var haut := gras
 		if n.contains("#"):
-			mmi.material_override = blume_farbig(blumen[k % 2], Color.html(n.get_slice("#", 1))); k += 1
+			haut = blume_farbig(blumen[k % 2], Color.html(n.get_slice("#", 1))); k += 1
 		elif n.begins_with("flower"):
-			mmi.material_override = blumen[k % 2]; k += 1
-		else:
-			mmi.material_override = gras
-		eltern.add_child(mmi)
-		aus.append(mmi)
+			haut = blumen[k % 2]; k += 1
+		var je_feld := felder(xf, feld)
+		for z: Vector2i in je_feld:
+			var nummern: Array = je_feld[z]
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = m
+			mm.instance_count = nummern.size()
+			for j in nummern.size(): mm.set_instance_transform(j, xf[nummern[j]])
+			var mmi := MultiMeshInstance3D.new()
+			mmi.name = "Gras_" + n if feld <= 0.0 else "Gras_%s_%d_%d" % [n, z.x, z.y]
+			mmi.multimesh = mm
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # wie unser Gras: empfaengt Schatten, wirft keinen
+			mmi.material_override = haut
+			eltern.add_child(mmi)
+			aus.append(mmi)
 	return aus
 
 # 1205a: Blütenblätter in einer Farbe der gezeichneten Blüten (Rand etwas dunkler, innen heller), Stiel und Mitte bleiben gedämpft

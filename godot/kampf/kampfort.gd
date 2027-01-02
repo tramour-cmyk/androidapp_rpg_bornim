@@ -990,7 +990,26 @@ func _picture(name: String, fallback: Color) -> Texture2D:
 	return _plain(fallback)
 
 
-## Grasbüschel wie Toms gebiet.gd (halm.gdshader), nur wo die Kamera hinsieht und nicht auf dem Weg.
+## Ein Büschel bei [q], wenn dort Wiese ist (kein Weg, kein Stein, Flecken mit weniger Gras)
+func _halm(q: Vector2, rng: RandomNumberGenerator, mask: Image, xf: Array[Transform3D], cu: Array[Color]) -> void:
+	var mpx: float = mask.get_width() / 140.0     # Maske 140 m (kampfort_wald.py PX)
+	var px := mask.get_pixel(clampi(int((q.x + 70.0) * mpx), 0, mask.get_width() - 1), clampi(int((q.y + 70.0) * mpx), 0, mask.get_height() - 1))
+	# Prüfer Boden 1: „gleichmäßig wie ein Tapetenmuster“: Dichte schwankt in Flecken von einigen Metern
+	if sin(q.x * 0.9 + sin(q.y * 0.6) * 2.0) * sin(q.y * 0.7 + sin(q.x * 0.5) * 1.7) < rng.randf_range(-0.6, 0.6):
+		return
+	if px.g > 0.3:     # Steine (kampfort_wald.py STEIN_ORTE)
+		return
+	if px.r > 0.65 or (px.r > 0.3 and rng.randf() < 0.5):     # Rand: einzelne Büschel im Weg (ausgefranst)
+		return
+	var s := rng.randf_range(0.16, 0.34)
+	var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.75, 1.2), s))
+	xf.append(Transform3D(b, Vector3(q.x, 0.0, q.y)))
+	var g := rng.randf_range(0.85, 1.2) * (1.0 - px.b * 0.4)
+	cu.append(Color(0.95 * g, 1.0 * g, 0.85 * g, 1))
+
+
+## Grasbüschel wie Toms gebiet.gd (halm.gdshader), nicht auf dem Weg: erst der Keil der Ausgangskamera, dann rundum (K1-145), wohin
+## die Kamera drehen kann.
 func _grass() -> void:
 	if OS.get_environment("HALME") == "0":     # Prüflauf: ohne Büschel
 		return
@@ -1012,21 +1031,14 @@ func _grass() -> void:
 		var per := 11 if fwd < 30 else 4     # Chef 19:05: „bisschen mehr richtige Wiese“ (vorher 5 und 2)
 		for k in int(half * 2.0 * per * 0.5):
 			var q := cam_l + view * (fwd + rng.randf() * 0.5) + side * rng.randf_range(-half, half)
-			var mpx: float = mask.get_width() / 140.0     # Maske 140 m (kampfort_wald.py PX)
-			var px := mask.get_pixel(clampi(int((q.x + 70.0) * mpx), 0, mask.get_width() - 1), clampi(int((q.y + 70.0) * mpx), 0, mask.get_height() - 1))
-			# Prüfer Boden 1: „gleichmäßig wie ein Tapetenmuster“: Dichte schwankt in Flecken von einigen Metern
-			if sin(q.x * 0.9 + sin(q.y * 0.6) * 2.0) * sin(q.y * 0.7 + sin(q.x * 0.5) * 1.7) < rng.randf_range(-0.6, 0.6):
-				continue
-			if px.g > 0.3:     # Steine (kampfort_wald.py STEIN_ORTE)
-				continue
-			if px.r > 0.65 or (px.r > 0.3 and rng.randf() < 0.5):     # Rand: einzelne Büschel im Weg (ausgefranst)
-				continue
-			var s := rng.randf_range(0.16, 0.34)
-			var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.75, 1.2), s))
-			xf.append(Transform3D(b, Vector3(q.x, 0.0, q.y)))
-			var g := rng.randf_range(0.85, 1.2) * (1.0 - px.b * 0.4)
-			cu.append(Color(0.95 * g, 1.0 * g, 0.85 * g, 1))
+			_halm(q, rng, mask, xf, cu)
 		fwd += 0.5
+	var im_keil := xf.size()
+	var u: Dictionary = Kampfwiese.daten()["rundum"]
+	for q in Kampfwiese.rundum(u, func(p: Vector2) -> bool:
+			var v := (p - cam_l).dot(view)
+			return v >= 8.0 and v < 60.0 and absf((p - cam_l).dot(side)) <= 0.22 * v + 1.0, rng):
+		_halm(q, rng, mask, xf, cu)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for a: float in [0.0, PI * 0.5]:
@@ -1037,22 +1049,27 @@ func _grass() -> void:
 			st.set_normal(Vector3.UP)
 			st.set_uv(uv[k])
 			st.add_vertex(quad[k])
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_custom_data = true
-	mm.mesh = st.commit()
-	mm.instance_count = xf.size()
-	for i in xf.size():
-		mm.set_instance_transform(i, xf[i])
-		mm.set_instance_custom_data(i, cu[i])
-	var mmi := MultiMeshInstance3D.new()
-	mmi.multimesh = mm
-	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var halm_netz := st.commit()
+	halme = xf
 	var hm := ShaderMaterial.new()
 	hm.shader = load("res://kampf/halm.gdshader")
 	hm.set_shader_parameter("tex", _picture("halme", Color(0.34, 0.39, 0.24)))
-	mmi.material_override = hm
-	forest.add_child(mmi)
+	var je_feld := GrasBausatz.felder(xf, u["feld"])
+	for z: Vector2i in je_feld:
+		var nummern: Array = je_feld[z]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_custom_data = true
+		mm.mesh = halm_netz
+		mm.instance_count = nummern.size()
+		for i in nummern.size():
+			mm.set_instance_transform(i, xf[nummern[i]])
+			mm.set_instance_custom_data(i, cu[nummern[i]])
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.material_override = hm
+		forest.add_child(mmi)
 	halm_mat = hm
 	# 806 (Chef 09.11., 21:12: Kampforte mit den Paketen schöner): Gras und Blumen des Kits wie im Dorf (804, GrasBausatz) an den
 	# Stellen unserer Büschel, unser Gras dann aus; fehlt das Kit oder ist der Schalter aus (698), bleibt halm.gdshader
@@ -1061,13 +1078,16 @@ func _grass() -> void:
 		# Büschel daneben (der Bausatz nimmt jede dritte, so 1,5-mal so viele), und in Flecken von einigen Metern Blumenwiese (Bausatz:
 		# dort 30 % Blumen statt 1,5 %), damit sie als Gruppen zu sehen sind statt einzeln verstreut
 		var stellen: Array[Vector3] = []
+		var aussen: Array[Vector3] = []     # K1-145: rundum, eigens geordnet, damit die Blumen des Ausgangsblicks bleiben
 		var rb := RandomNumberGenerator.new()
 		rb.seed = 806
 		for i in xf.size():
 			var o: Vector3 = xf[i].origin
-			stellen.append(o)
+			if i >= im_keil and Vector2(o.x, o.z).length() > float(u["bausatz_bis"]): continue     # weit weg genügen unsere Halme
+			var wohin := stellen if i < im_keil else aussen
+			wohin.append(o)
 			if i % 2 == 0:
-				stellen.append(o + Vector3(rb.randf_range(-0.35, 0.35), 0.0, rb.randf_range(-0.35, 0.35)))
+				wohin.append(o + Vector3(rb.randf_range(-0.35, 0.35), 0.0, rb.randf_range(-0.35, 0.35)))
 		var gegner: Array[Vector2] = []
 		if mars != null:
 			for f in mars.fighters():
@@ -1075,22 +1095,29 @@ func _grass() -> void:
 		var wiese := Kampfwiese.ordne(platz, _fern_wurzel as Node3D, stellen, gegner, cam_l)
 		stellen = wiese[0]
 		var art: PackedByteArray = wiese[1]
-		kit_gras = GrasBausatz.baue(forest, stellen, art)
+		wiese = Kampfwiese.ordne(platz, _fern_wurzel as Node3D, aussen, gegner, cam_l)
+		stellen.append_array(wiese[0])
+		art.append_array(wiese[1])
+		kit_gras = GrasBausatz.baue(forest, stellen, art, false, false, u["feld"])
 		# Standbild 10.11. (Jerry, vor der Vorlage): ohne unser Gras lag zwischen den Büscheln kahler Boden, und die hellen Spitzen der
 		# Büschel standen wie Stroh im Bild: unser Gras bleibt als Grund, die Spitzen dunkler (Lichtung im Wald, nicht Sommerwiese)
+		var dunkel := {}     # je Stoff eine dunklere Fassung für alle Felder
 		for k in kit_gras:
 			var m := k.material_override as ShaderMaterial
 			if m == null or k.name.begins_with("Gras_flower"):
 				continue
-			m = m.duplicate() as ShaderMaterial
-			for f in ["tip_color", "dry_tip_color"]:
-				var c = m.get_shader_parameter(f)
-				if c is Color:
-					m.set_shader_parameter(f, (c as Color).darkened(0.35))
-			k.material_override = m
+			if not dunkel.has(m):
+				var neu := m.duplicate() as ShaderMaterial
+				for f in ["tip_color", "dry_tip_color"]:
+					var c = neu.get_shader_parameter(f)
+					if c is Color:
+						neu.set_shader_parameter(f, (c as Color).darkened(0.35))
+				dunkel[m] = neu
+			k.material_override = dunkel[m]
 
 
 var kit_gras: Array[MultiMeshInstance3D] = []
+var halme: Array[Transform3D] = []     # K1-145: Lagen unserer Büschel, für tests/wiese_rundum_k1_145.gd
 ## 806: die Kämpfer schieben das Gras des Kits beiseite (Kit: höchstens vier Schieber), die Gruppe zuerst
 func _kit_schieber() -> void:
 	if kit_gras.is_empty():
