@@ -185,7 +185,8 @@ static func da(herkunft_: String = "Wachsoldat", geschlecht := "m") -> bool:
 # Auswahl aus dem Spielstand (870.4: der Held nach BRS)
 static func wahl(w: BrsHeld, z: Zustand) -> Dictionary:
 	return {"herkunft": w.herkunft if w else "Wanderer", "volk": volk_modell(w.volk) if w else "HUMAN", "aussehen": z.aussehen if z else {},
-		"ausruestung": w.ausruestung if w else {}, "koecher_voll": Pfeile.summe(z.koecher, koecher_gruppe(w.waffe() if w else null)) > 0 if z else true}   # K1-120
+		"ausruestung": w.ausruestung if w else {}, "koecher_voll": Pfeile.summe(z.koecher, koecher_gruppe(w.waffe() if w else null)) > 0 if z else true,   # K1-120
+		"guertel": true}   # K1-033: jeder Held trägt Gürteltasche und Trinkflasche
 
 static func vorgabe(herkunft_: String, geschlecht := "m", volk := "HUMAN") -> Dictionary:
 	var v := VORGABE.duplicate()
@@ -292,6 +293,7 @@ static func baue(w: Dictionary, mats: Array) -> Node3D:
 	m.set_meta("faust_L", faust(sk, "l"))
 	Messung.teil("Bew. Rest")
 	bewaffne(m, sk, w.get("ausruestung", {}))
+	Guertel.an(m, sk, w, mats)   # K1-033: Tasche und Flasche, nur der Held („guertel“)
 	# 1140 (Chef 13.11., 14:26: Fackel ausgerüstet, im Menü nicht am Helden): mit „fackel_zeigen“ (Ausrüstung, Drehteller) hält die
 	# Figur eine Fackel aus der Nebenhand in der linken Faust wie in der Welt (fackel.gd), steht in „Stehen_Fackel“; die Welt (held.gd)
 	# baut ihre eigene, darum nur auf Wunsch. Ohne Licht: die Szene des Menüs bleibt, wie sie ist, die Flamme leuchtet selbst

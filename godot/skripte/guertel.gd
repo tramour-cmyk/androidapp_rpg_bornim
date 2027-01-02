@@ -14,7 +14,8 @@ const ARM := ["arm", "hand", "thumb", "index", "middle", "ring", "pinky"]
 static var _vorlage: Node3D
 static var _fertig := {}   # Kleidung und Form -> {Teil: Netz}; derselbe Held wird oft neu gebaut
 
-static func an(m: Node3D, sk: Skeleton3D, w: Dictionary) -> void:
+## [mats]: die Stoffe der Figur, damit die Teile mit ihr verblassen und nachts mit ihr dunkel werden
+static func an(m: Node3D, sk: Skeleton3D, w: Dictionary, mats: Array = []) -> void:
 	if m == null or sk == null: return
 	var alt := sk.get_node_or_null(KNOTEN)
 	if alt:
@@ -37,7 +38,7 @@ static func an(m: Node3D, sk: Skeleton3D, w: Dictionary) -> void:
 		x.skin = haut
 		ort.add_child(x)
 		x.skeleton = NodePath("../..")
-	Gebiet.male(ort, null, 2, [])
+	Gebiet.male(ort, null, 2, mats)
 
 ## Hängt links am Gürtel schon der Dolch der Nebenhand?
 static func dolch_links(tragen: Variant) -> bool:

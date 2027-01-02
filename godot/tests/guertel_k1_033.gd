@@ -3,10 +3,13 @@ extends SceneTree
 # Teil A (immer, auch ohne Kaufmodelle): an einem Kasten mit Becken und Schenkeln liegen beide Teile an (weder darin noch davor), rechts die
 #   Tasche, links die Flasche; mit Dolch in der Nebenhand ohne Flasche, ohne Kennzeichen „guertel“ nichts, zweimal gerufen nur einmal da.
 # Teil B (mit Kaufmodellen; ohne nur bei KERNTEST=1 übersprungen): fünf Trachten am Menschen, dazu Zwerg, Orkblütiger, Hügelvolk und
-#   zwei Frauen: beide Teile liegen an der Kleidung an und stecken nicht darin; im Stehen und Gehen geht keine Hand hindurch.
+#   zwei Frauen: beide Teile liegen an der Kleidung an und stecken nicht darin; in den Ruhen, im Gehen und Schleichen geht keine Hand hindurch.
+# Teil C (mit Kaufmodellen): auf der Karte (HeldFigur.wahl) und im Kampf trägt der Held beides einmal, auch nach Waffen- und Rüstungswechsel,
+#   Ziehen, Sturz und Tod; Dolch links: ohne Flasche; Söldner und Dorfleute nichts; die Teile färben sich mit der Figur (mats).
 # Aufruf: godot --headless --path godot --fixed-fps 30 -s res://tests/guertel_k1_033.gd -> „GUERTEL_K1_033 0 Fehler“
 const FIGUREN := [["Wachsoldat", "HUMAN", "m"], ["Jägerkind", "HUMAN", "m"], ["Schmiedelehrling", "HUMAN", "m"], ["Klosterschüler", "HUMAN", "m"],
 	["Zauberlehrling", "HUMAN", "m"], ["Wachsoldat", "DWARF", "m"], ["Schmiedelehrling", "HALF_ORC", "m"], ["Wachsoldat", "HALFLING", "m"], ["Jägerkind", "HUMAN", "w"], ["Jägerkind", "DWARF", "w"]]
+const Aufruf = preload("res://kampf/aufruf.gd")
 const LUFT := 0.012    # m, so weit darf die nächste Stelle des Teils höchstens von der Kleidung weg sein
 const HAND := 0.01     # m, so weit bleibt jeder Hand- und Fingerknochen im Stehen und Gehen vom Kasten um das Teil weg (halbe Fingerdicke)
 var falsch := 0
@@ -118,7 +121,12 @@ func teil_b() -> void:
 					break
 		var ap := Gebiet.finde(m, "AnimationPlayer") as AnimationPlayer
 		var gang := String(m.get_meta("gang", ""))
-		for bew: String in ["Stehen", "Gehen" + ("_" + gang if gang != "" else "")]:
+		Gebiet.umsehen_an(ap)
+		Gebiet.ruhe_bewegungen_an(ap, [Gebiet.GEWICHT])
+		for bew: String in Gebiet.RUHE_HELD + ["Gehen" + ("_" + gang if gang != "" else ""), HeldFigur.SCHLEICH_GANG, Held.SCHLEICH_STAND[0]]:
+			if not ap.has_animation(bew):
+				pruefe(false, "%s: Bewegung %s fehlt" % [f, bew])
+				continue
 			ap.play(bew)
 			var nah := INF
 			for i in 12:
@@ -147,10 +155,66 @@ func teil_b() -> void:
 			pruefe(nah > HAND, "%s %s: eine Hand geht durch ein Teil (%.1f cm)" % [f, bew, nah * 100.0])
 		m.free()
 
+func _stueck(b: String) -> Dictionary: return {"uid": 9100, "base": b, "rarity": "COMMON", "ilvl": 1, "rolls": []}
+
+func _einmal(m: Node, soll: Array, wo: String) -> void:
+	var da := m.find_children(Guertel.KNOTEN + "*", "", true, false).filter(func(x: Node) -> bool: return not x.is_queued_for_deletion())
+	var t: Array = da[0].get_children().map(func(x: Node) -> String: return String(x.name)) if da.size() == 1 else []
+	pruefe(da.size() == (1 if soll.size() > 0 else 0) and t == soll, "%s: %s erwartet, da %d mal %s" % [wo, soll, da.size(), t])
+
+func teil_c() -> void:
+	var beide := ["Tasche", "Flasche"]
+	var h: BrsHeld = Testmodus.probeheld("Wachsoldat", 3, "Mensch")
+	var held := Held.new(Karte.lade("village"))
+	root.add_child(held)
+	for s: Array in [["longsword", "round_shield", "", beide], ["longsword", "dagger", "", ["Tasche"]], ["shortbow", "", "robe", ["Flasche"]], ["greatsword", "", "chain_shirt", beide]]:
+		h.ausruestung["MAIN_HAND"] = _stueck(s[0])
+		h.ausruestung.erase("OFF_HAND")
+		if s[1] != "": h.ausruestung["OFF_HAND"] = _stueck(s[1])
+		if s[2] != "": h.ausruestung["CHEST"] = _stueck(s[2])
+		held.neu_figur(HeldFigur.wahl(h, null))
+		_einmal(held.modell, s[3], "Karte %s" % [s])
+		var x := held.modell.find_child("Flasche", true, false) as MeshInstance3D
+		if x: pruefe(held.mats.has(x.get_active_material(0)), "Karte: die Flasche färbt sich nicht mit der Figur")
+	held.free()
+	var p := HeldFigur.person("garrick", [])
+	if p:
+		_einmal(p, [], "Garrick")
+		p.free()
+	for dolch in [false, true]:
+		var a := Aufruf.new()
+		root.add_child(a)
+		var b: BrsHeld = Testmodus.probeheld("Wachsoldat", 3, "Mensch")
+		b.zweite = _stueck("shortbow")
+		if dolch: b.ausruestung["OFF_HAND"] = _stueck("dagger")
+		var lage := {"eroeffnung": "HERO_FIRST", "blende": false, "kampfort": "wald:lichtung", "aussehen": {"geschlecht": "m"}}
+		pruefe(a.starte("GOBLINS", b, b, "wald", "tag", 0, -1, -1, 1, Callable(), lage), "Probekampf startete nicht")
+		if a.kampf == null: continue
+		for i in 20: await process_frame
+		var fig: Variant = a.kampf.figures["hero"]
+		var soll: Array = ["Tasche"] if dolch else beide
+		_einmal(fig, soll, "Kampf")
+		for f: Variant in a.kampf.figures.values():
+			if f != fig: _einmal(f, [], "Kampf %s" % f.fighter.id)
+		var z: bool = fig.gezogen
+		for an: bool in [not z, z]:
+			fig.waffe_ziehen(an)
+			await process_frame
+			_einmal(fig, soll, "Kampf, Waffe gezogen=%s" % an)
+		fig.hurt(0, false, true)
+		for i in 30: await process_frame
+		_einmal(fig, soll, "Kampf, Treffer")
+		fig.die()
+		for i in 60: await process_frame
+		_einmal(fig, soll, "Kampf, Tod")
+		a.queue_free()
+		await process_frame
+
 func _lauf() -> void:
 	await teil_a()
 	if HeldFigur.da():
 		await teil_b()
+		await teil_c()
 	elif OS.get_environment("KERNTEST") == "1":
 		print("GUERTEL_K1_033 Teil B übersprungen (KERNTEST=1, ohne Kaufmodelle)")
 	else:
