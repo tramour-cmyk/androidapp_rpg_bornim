@@ -46,6 +46,8 @@ var ruhe_bis := -1.0                   # 397: Wechsel der Ruhebewegung (Gebiet.r
 var ruhe_liste: Array = Gebiet.RUHE     # 1044 zurueck: eigene Ruhebewegungen je Person (HeldFigur.ruhe_von)
 var ruhe_nacht: Array = Gebiet.RUHE     # 11.12.: nachts (HeldFigur.ruhe_nacht_von, daten/ruhe.json)
 var ruhe_folge: Array = []              # 11.12.: was von einer Folge (Hocken, Bodensitz) noch kommt, je [Bewegung, Dauer s]
+var kopf_warte := 0.0                   # K1-144: s bis zur nächsten Hand am Kopf (stand_anim)
+var kopf_zufall := RandomNumberGenerator.new()   # eigener, damit die übrigen Würfe der Person bleiben
 var ruhe_raus := ""                     # 11.12.: Aufstehen der laufenden Folge (Bodensitz_raus), wenn der Held stoert
 var streifen_n := 0                    # Kacheln um heim (alt wander; mit Tagesplan der des Orts)
 var drinnen := false                   # 390 (5la): an der Tuer fuer die Nacht hineingegangen: nicht zu sehen, nicht im Weg
@@ -292,6 +294,8 @@ func _init(k: Karte, d: Dictionary, h: Node3D) -> void:
 	kachel = heim
 	zufall.seed = hash(String(d["id"]))
 	warte = zufall.randf_range(0.5, 3.0)
+	kopf_zufall.seed = zufall.seed ^ 144
+	kopf_warte = kopf_zufall.randf_range(0.0, kopf_pause().y)
 
 # 390: nach der Geschichte da oder nicht (Geschichte.sichtbar)
 # 399.1 Ruf (134.1): ein goldenes „!“ mit dunklem Rand ueber dem Kopf, durch alles sichtbar, immer zur Kamera
@@ -454,6 +458,7 @@ func _bau() -> void:
 	if modell != null:
 		anim = Gebiet.finde(modell, "AnimationPlayer") as AnimationPlayer
 		if anim: Gebiet.bewegungen(anim, ["Gehen", "Rennen", "Stehen", "Fressen", "Stehen_2", "Stehen_3", "Sitzen", "Schlafen", "Wedeln"])   # 591: Rennen der Flucht; Dorfhund: Sitzen, Schlafen, Wedeln
+		Gebiet.umsehen_an(anim)   # K1-144
 		if anim:
 			anim.play("Stehen")
 			anim.seek(zufall.randf() * 2.0, true)   # nicht alle im selben Atemzug
@@ -638,6 +643,7 @@ func baue_kauf(info_datei: String) -> bool:
 		geh_anim = "Gehen_" + wg
 		gang = float(modell.get_meta("gang_gehen_m_je_s"))
 	eil_m = float(modell.get_meta("rennen_m_je_s", 0.0))   # 1086
+	Gebiet.umsehen_an(anim)   # K1-144
 	if anim:
 		anim.play("Stehen")
 		anim.seek(zufall.randf() * 2.0, true)
@@ -859,6 +865,7 @@ func _process(dt: float) -> void:
 		ziel = Vector2i(-1, -1)
 		weg.clear()
 	unterstand_pruefe(dt)   # W3
+	kopf_warte -= dt
 	# 977 (Tuffy 744): der Kampfort-Ersatz Streuner.Stub hat keine laufende Uhr, figur._ruhebewegung wartete bei 0 ewig; Grimmzahn
 	# stand darum ohne Ruhebewegung. Die Uhr läuft mit der Spielzeit (vor der Figur, die als Kind danach verarbeitet wird)
 	if monster and modell != null and "kampfort" in modell and modell.kampfort != null:
@@ -911,7 +918,7 @@ func _process(dt: float) -> void:
 		if anim.current_animation != "Gehen": anim.play("Gehen", 0.2)     # 560: wendet mit Tritten
 		anim.speed_scale = Streuner.TRITT_TEMPO
 		return
-	var soll_anim := ruhe_anim(pause)   # 11.12.: Waermen laeuft auf Stehen, Schueren auf Hocken (Arme: feuerhaende.gd)
+	var soll_anim := stand_anim(pause)   # 11.12.: Waermen laeuft auf Stehen, Schueren auf Hocken (Arme: feuerhaende.gd)
 	if feuerhaende:
 		# 11.12.: beim Spaehen die Hand erst an die Stirn, wenn er sich hingedreht hat
 		feuerhaende.pose = arme_pose(pause) if wende == "" and absf(angle_difference(rotation.y, blick)) < WENDE_AB else ""
@@ -937,6 +944,22 @@ static func ruhe_daten() -> Dictionary:
 		var j = JSON.parse_string(FileAccess.get_file_as_string("res://daten/ruhe.json"))
 		if j is Dictionary: _ruhe = j
 	return _ruhe
+
+## K1-144 (Chef 02.01., 12:03: „gerne die Dorfbewohner ab und zu mal … aber nicht regelmäßig“): Stehen_2 (Hand am Kopf) läuft je Person
+## erst nach kopf_pause Sekunden wieder, sonst dasselbe Umsehen mit hängenden Armen. Wer etwas in der Hand hält (Jorins Speer, Aldrics
+## Stab) oder die Hände vorn hat (Lyras Damenstand), fasst sich nie an den Kopf. Eine begonnene Geste läuft zu Ende
+func stand_anim(n: String) -> String:
+	var a := ruhe_anim(n)
+	if a != Gebiet.KOPFGESTE or anim == null or not anim.has_animation(Gebiet.UMSEHEN): return a
+	var cur := String(anim.current_animation)
+	if cur == Gebiet.KOPFGESTE and kopf_warte <= 0.0: kopf_warte = kopf_zufall.randf_range(kopf_pause().x, kopf_pause().y)
+	if cur in [Gebiet.KOPFGESTE, Gebiet.UMSEHEN]: return cur
+	var hand_frei := haltung == null or not haltung.dame and String(haltung.arme.get("R", "")) != "traegt"
+	return Gebiet.KOPFGESTE if hand_frei and kopf_warte <= 0.0 else Gebiet.UMSEHEN
+
+static func kopf_pause() -> Vector2:
+	var p: Array = ruhe_daten().get("kopfgeste", {}).get("pause_s", [90, 240])
+	return Vector2(float(p[0]), float(p[1]))
 
 ## 11.12.: die Bewegung, die fuer die Ruhe n laeuft (daten/ruhe.json folgen.<n>.basis, sonst n)
 static func ruhe_anim(n: String) -> String:
@@ -1912,7 +1935,7 @@ func drehe_stehend(dt: float, rate: float) -> void:
 		if spielt and not vorbei and t < anim.current_animation_length - 0.02: return
 		wende = ""
 		if absf(angle_difference(rotation.y, blick)) <= ab:
-			anim.play(ruhe_anim(pause), 0.3, ruhe_tempo(pause))   # Pruefer 11.12.: „Spaehen“ ist keine Kaufbewegung
+			anim.play(stand_anim(pause), 0.3, ruhe_tempo(pause))   # Pruefer 11.12.: „Spaehen“ ist keine Kaufbewegung
 			anim.speed_scale = 1.0
 			return
 	var rest := angle_difference(rotation.y, blick)

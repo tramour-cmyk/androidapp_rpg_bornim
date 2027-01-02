@@ -246,6 +246,47 @@ static func ruhe_naechste(anim: AnimationPlayer, jetzt: String, z: RandomNumberG
 	var n: String = da[z.randi_range(1, da.size() - 1)]
 	return [n, Leute.ruhe_laenge(anim, n)]
 
+# K1-144 (Chef 02.01., 12:03: „Ich kratze mich mal am Kopf … mit Waffe in der Hand macht gar keinen Sinn“): Stehen_2 führt die rechte Hand
+# an den Kopf. UMSEHEN ist dasselbe Umsehen (Kopf, Rumpf, Beine), die Arme ab dem Schlüsselbein hängen wie im ersten Bild von Stehen (nur
+# das, sonst liefe der Atem der UAL mit, atem_an). Danach neigte sich der Kopf 30 Grad schief in die Hand; ohne sie sah das aus wie ein
+# steifer Hals, darum bleibt nur der Blick nach beiden Seiten (bis_s), dann weich zurück ins erste Bild (ruhe.json „umsehen“).
+# Der Held sieht sich nur so um, die Leute meist (leute.gd stand_anim)
+const KOPFGESTE := "Stehen_2"
+const UMSEHEN := "Stehen_Umsehen"
+const RUHE_HELD := ["Stehen", UMSEHEN]
+static func umsehen_an(anim: AnimationPlayer) -> void:
+	if anim == null or not anim.has_animation("Stehen") or not anim.has_animation(KOPFGESTE) or anim.has_animation(UMSEHEN): return
+	var sk := finde(anim.get_node(anim.root_node), "Skeleton3D") as Skeleton3D
+	if sk == null or sk.find_bone("clavicle_l") < 0 or sk.find_bone("clavicle_r") < 0: return
+	var schultern := [sk.find_bone("clavicle_l"), sk.find_bone("clavicle_r")]
+	var steht := anim.get_animation("Stehen")
+	var a := anim.get_animation(KOPFGESTE).duplicate(true) as Animation
+	var u: Dictionary = Leute.ruhe_daten().get("umsehen", {})
+	for t in a.get_track_count():
+		if not u.is_empty(): _blick_zurueck(a, t, float(u["bis_s"]), float(u["zurueck_s"][0]), float(u["zurueck_s"][1]))
+		var b := sk.find_bone(String(a.track_get_path(t)).get_slice(":", 1))
+		while b >= 0 and b not in schultern: b = sk.get_bone_parent(b)
+		if b < 0: continue
+		var von := steht.find_track(a.track_get_path(t), a.track_get_type(t))
+		if von < 0 or steht.track_get_key_count(von) == 0: continue
+		while a.track_get_key_count(t) > 0: a.track_remove_key(t, a.track_get_key_count(t) - 1)
+		a.track_insert_key(t, 0.0, steht.track_get_key_value(von, 0))
+	anim.get_animation_library("").add_animation(UMSEHEN, a)
+
+## Spur [t] läuft bis [bis] s, hält die Pose bis [von] und geht bis [nach] weich in ihr erstes Bild zurück
+static func _blick_zurueck(a: Animation, t: int, bis: float, von: float, nach: float) -> void:
+	var dreht := a.track_get_type(t) == Animation.TYPE_ROTATION_3D
+	if (not dreht and a.track_get_type(t) != Animation.TYPE_POSITION_3D) or a.track_get_key_count(t) < 2: return
+	var erst: Variant = a.track_get_key_value(t, 0)
+	var ende: Variant = a.rotation_track_interpolate(t, bis) if dreht else a.position_track_interpolate(t, bis)
+	while a.track_get_key_count(t) > 1 and a.track_get_key_time(t, a.track_get_key_count(t) - 1) >= bis: a.track_remove_key(t, a.track_get_key_count(t) - 1)
+	a.track_insert_key(t, bis, ende)
+	const STUFEN := 8
+	for i in STUFEN + 1:
+		var k := float(i) / STUFEN
+		var w := smoothstep(0.0, 1.0, k)
+		a.track_insert_key(t, lerpf(von, nach, k), (ende as Quaternion).slerp(erst, w) if dreht else (ende as Vector3).lerp(erst, w))
+
 # 453.2 (Chef 01.11., 13:0x, Archiv 453.1: „aufs ganze Spiel übertragen … als ob die Leute halt wirklich leben“): Held und Leute atmen
 # als eigene Schicht wie Held und Soeldner im Kampfort (kampf/atem.gd, Tuffy 453.1, dieselbe Datei): ruhig, je Figur eigener Takt und
 # Versatz (seed), nach Anstrengung schneller und abklingend. Die Ruhe der UAL (Idle_Loop = Stehen) atmet selbst zweimal in 2,5 s und bei

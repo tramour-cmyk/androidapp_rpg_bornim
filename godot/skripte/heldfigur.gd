@@ -2777,7 +2777,8 @@ class Haltung extends SkeletonModifier3D:
 	# Trinken auf demselben Stand). Dazu las die Armhaltung je Person (leute.json „arme“: Bram Hand in der Seite, Osric Haende auf dem
 	# Ruecken …) nur das alte Geruest (rig.py arm_ziel), der Kaufkoerper (475) nicht mehr. Darum hier, wie der Damenstand ueber jeder
 	# Bewegung: in der Ruhe (Stehen…, Ruhe_…, Gesten) Fuesse etwa hueftbreit (GRUND_FUSS), Knie fast gestreckt (das Becken hebt sich,
-	# GRUND_STRECK); in Stehen und Stehen_2 dazu die Arme je Person (haengen, huefte, ruecken, guertel, brust; „vorn“ haengt, Chef
+	# GRUND_STRECK); in Stehen und beim Umsehen (K1-144: nicht in Stehen_2, sonst neigte sich nur der Kopf, die Hand kam nie)
+	# dazu die Arme je Person (haengen, huefte, ruecken, guertel, brust; „vorn“ haengt, Chef
 	# 13.11., 09:35: „Hände vorne, Quatsch“), sonst die Arme der Bewegung (Reden, Tresen, Trinken …). Beim Gehen blendet es aus.
 	var grund := false
 	var arme: Dictionary = {}
@@ -2790,7 +2791,7 @@ class Haltung extends SkeletonModifier3D:
 	var grund_mass := Vector3.ZERO   # Knoechel auseinander in Hueftgelenkabstaenden, Knie links/rechts gebeugt (Grad), nach dem letzten _grund
 	const GRUND_FUSS := 1.25
 	const GRUND_STRECK := 0.997   # Hueftgelenk bis Knoechel in Beinlaengen: Knie etwa 9 Grad gebeugt
-	const ARM_RUHE := ["Stehen", "Stehen_2"]
+	const ARM_RUHE := ["Stehen", Gebiet.UMSEHEN]
 	# 4.3 (Chef 08.12.: Gwenna „als würde sie gleich einen Kung-Fu-Roundkick machen … wie eine normale Dorffrau“): die Stehbewegungen
 	# der Taetigkeiten (karten.json „taetigkeiten“) aus derselben breiten UAL-Ruhe stehen ebenso im Grundstand
 	const GRUND_AUCH := ["Gesten", "Arme_Verschraenkt", "Ja_Nicken", "Kopf_Nein", "Tresen_Zeigen"]
