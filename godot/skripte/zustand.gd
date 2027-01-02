@@ -32,6 +32,10 @@ var wiederkehr := {"karte": "temple", "x": 4, "y": 4, "blick": "UP"}   # GameSta
 # 390 (Laden): Ausruestung in der Tasche (GameState.bag, Woerterbuecher wie Gear), Siege (battlesWon), schon gekaufte Ware (shopSold)
 var beutel: Array = []
 var siege := 0
+# K1-156 (Chef 02.01., 17:31 „wie viele gewonnen, wie viele verloren, gegen wen … Level gegen Level“): gezählte Kämpfe für den Spielbericht.
+# „zahl“: „Art|Heldenstufe|Gegnerstufe|Anzahl der Gegner|Schwierigkeit“ -> [gewonnen, verloren, geflohen]; „ab“: der Sieg, ab dem gezählt
+# wird, in einem Spielstand von vor der Zählung (sonst 0)
+var kaempfe := {"ab": 0, "zahl": {}}
 var schritte := 0                 # 399.1 GameState.steps
 var laden_verkauft := {}               # "Satz:uid" -> true
 var gehoert := {}                      # 399.1 Person -> Fingerabdruecke der letzten Gespraeche (GameState.heard, Ruf.gd)
@@ -124,7 +128,7 @@ static func stueck(g: Dictionary) -> Dictionary:
 func als_daten() -> Dictionary:
 	return {"name": name, "stufe": stufe(), "gold": gold, "taschen": taschen.duplicate(), "flaggen": flaggen.keys(), "minuten": minuten, "tag": tag,
 		"ausdauer": ausdauer, "atemlos": atemlos, "ausdauer_trank": ausdauer_trank, "funke": funke, "satt": satt, "lange_rast_tag": lange_rast_tag,
-		"met": met, "leiden": leiden.duplicate(), "wiederkehr": wiederkehr.duplicate(), "beutel": beutel.duplicate(true), "siege": siege, "schritte": schritte,
+		"met": met, "leiden": leiden.duplicate(), "wiederkehr": wiederkehr.duplicate(), "beutel": beutel.duplicate(true), "siege": siege, "schritte": schritte, "kaempfe": kaempfe.duplicate(true),
 		"laden_verkauft": laden_verkauft.keys(), "uid_zaehler": uid_zaehler, "gehoert": gehoert.duplicate(true), "aussehen": aussehen.duplicate(),
 		"gepflueckt": gepflueckt.duplicate(), "erspaeht": erspaeht.duplicate(), "brs": brs.duplicate(true), "fert": fert.duplicate(true), "brs_stufe": brs_stufe.duplicate(true), "gespielt_ms": gespielt_ms, "varianten": varianten.duplicate(true),
 		"erkundet": erkundet.duplicate(), "schwierigkeit": schwierigkeit, "pfeil": pfeil}.merged({} if koecher_fehlt else {"koecher": koecher.duplicate(), "koecher_kennt": koecher_kennt.duplicate()})
@@ -147,6 +151,27 @@ func uebe(f: String, menge := -1.0, gegner := -1) -> void:   # 842: menge < 0 wi
 	if s.is_empty(): return
 	fert_ev.append_array(BrsFertigkeit.uebe(s, stufe_brs(), f, gegner if gegner > 0 else stufe(), menge))
 	spiegle()
+
+## K1-156: ein Kampf ist mit [ende] (Mars.outcome) gegen [kaempfer] (Mars.all) vorbei; aufzurufen, bevor der Lohn die Heldenstufe hebt. Eine
+## Gruppe zählt einmal, unter ihrem stärksten Gegner; im Kampf Herbeigerufene zählen nicht zur Anzahl. Im Testmodus zählt nichts
+func kampf_zaehlen(ende: String, kaempfer: Array) -> void:
+	var spalte := int({"WON": 0, "ENEMY_FLED": 0, "LOST": 1, "FLED": 2}.get(ende, -1))   # ENEMY_FLED gilt wie bei [siege] als Sieg
+	if spalte < 0 or Testmodus.ist_an(): return
+	var art := ""
+	var hoechste := 0
+	var n := 0
+	for f: Variant in kaempfer:
+		if f.side != "FOES" or f.monster == null or f.called_in: continue
+		n += 1
+		var st := int(load("res://regeln/brs_kampf.gd").gegner(f.monster).get("stufe", 1))
+		if st > hoechste:
+			hoechste = st
+			art = String(f.monster.get("id", ""))
+	if n == 0: return
+	var k := "%s|%d|%d|%d|%s" % [art, stufe(), hoechste, n, schwierigkeit_stufe()]
+	var zahl: Dictionary = kaempfe["zahl"]
+	if not zahl.has(k): zahl[k] = [0, 0, 0]
+	zahl[k][spalte] += 1
 
 ## Bewaehrungsprobe ausserhalb des Kampfs bestanden (Auftraege.probe_bestanden): Decke, Erfahrung, Puffer wie nach der Kampfprobe
 ## (BrsFertigkeit.probe_bestanden); die Ereignisse sammeln sich fuer die naechste Notiz (fert_notiz)
@@ -228,6 +253,9 @@ static func aus_daten(d: Dictionary) -> Zustand:
 		z.wiederkehr = {"karte": String(w["karte"]), "x": int(w["x"]), "y": int(w["y"]), "blick": String(w.get("blick", "DOWN"))}
 	for g in d.get("beutel", []): z.beutel.append(stueck(g))
 	z.siege = int(d.get("siege", 0)); z.schritte = int(d.get("schritte", 0)); z.uid_zaehler = int(d.get("uid_zaehler", 0))
+	var gezaehlt: Dictionary = d.get("kaempfe", {"ab": z.siege + 1})   # K1-156: alter Stand ohne Zählung
+	z.kaempfe["ab"] = int(gezaehlt.get("ab", 0))
+	for k in gezaehlt.get("zahl", {}): z.kaempfe["zahl"][String(k)] = (gezaehlt["zahl"][k] as Array).map(func(x): return int(x))
 	for k in d.get("laden_verkauft", []): z.laden_verkauft[String(k)] = true
 	for k in d.get("gehoert", {}): z.gehoert[String(k)] = (d["gehoert"][k] as Array).map(func(x): return int(x))
 	for k in d.get("gepflueckt", {}): z.gepflueckt[String(k)] = int(d["gepflueckt"][k])

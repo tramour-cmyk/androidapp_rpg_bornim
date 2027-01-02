@@ -328,6 +328,8 @@ func zustaende_kurz() -> void:
 		luecke(4)
 	luecke(6)
 
+const KAMPFTEMPO := [["Ruhig", "Normal", "Schnell", "Sehr schnell"], ["Calm", "Normal", "Fast", "Very fast"]]   # 1020.2 C: das vierte nur im Testmodus
+
 # 870.14 (STORY-BRS-HELD.md „Kampfwerte“): Woerter der Kampfwerte, deutsch und englisch
 const KAMPFWERT := {"leben": ["Leben", "Life"], "mana": ["Mana", "Mana"], "ausdauer": ["Ausdauer", "Stamina"], "schutz": ["Schutzwert", "Protection"],
 	"schaden": ["Schaden", "Damage"], "krit": ["Kritisch", "Critical"]}
@@ -1930,9 +1932,11 @@ var pfeile_offen := ""   # Waffengruppe, deren Felder offen sind
 func pfeilart(gruppe := "Bogen") -> String: return Pfeile.aktuelle(z.koecher, z.pfeil, gruppe)
 
 ## Schaden mit der Waffe [g] wie in der Anzeige, bei Bogen und Armbrust mit dem Faktor der gewählten Art (im Kampf mars.gd _brs_waffe)
-func schaden_mit_pfeil(g: Variant) -> int:
-	var n := hw.schaden_mit(g)
-	var id := pfeilart(hw.gruppe_mit(g)) if g != null else ""
+func schaden_mit_pfeil(g: Variant) -> int: return Menue.schaden_gezeigt(hw, z, g)
+## dasselbe ohne offenes Menü (K1-156 Auszug)
+static func schaden_gezeigt(h: BrsHeld, zu_: Zustand, g: Variant) -> int:
+	var n := h.schaden_mit(g)
+	var id := Pfeile.aktuelle(zu_.koecher, zu_.pfeil, h.gruppe_mit(g)) if g != null else ""
 	return Brs.runde(n * float(Pfeile.art(id).get("schaden", 1.0))) if id != "" else n
 
 func pfeil_zeile(gruppe: String) -> void:
@@ -2226,7 +2230,7 @@ func system() -> void:
 	luecke(14)
 	kopf.call(t.call("Kampf", "Combat"))
 	var blut := ["Aus", "Dezent", "Deutlich"] if de else ["Off", "Subtle", "Strong"]
-	var tempo := ["Ruhig", "Normal", "Schnell", "Sehr schnell"] if de else ["Calm", "Normal", "Fast", "Very fast"]   # 1020.2 C: das vierte nur im Testmodus
+	var tempo: Array = KAMPFTEMPO[0 if de else 1]
 	ez.call(t.call("Blut", "Blood"), blut[Bedienung.blut], W, t.call("Wie viel Blut Treffer zeigen. Antippen wechselt: Aus, Dezent, Deutlich.", "How much blood hits show. Tap to change: off, subtle, strong."), spar.call(func(): Bedienung.blut = (Bedienung.blut + 1) % 3), Bedienung.blut > 0, "BLOOD")
 	ez.call(t.call("Tempo", "Pace"), tempo[Bedienung.tempo], W, t.call("Wie schnell Züge und Zeilen im Kampf ablaufen. Antippen wechselt: Ruhig, Normal, Schnell.", "How fast turns and text play out in battle. Tap to change: calm, normal, fast."), spar.call(func(): Bedienung.tempo = (Bedienung.tempo + 1) % 3), true, "TEMPO")
 	# 527 (Abgleich 512): „Kampftext“ (Antippen oder von selbst) wirkte alt nur im klassischen Kampf; im MARS laufen die Zeilen
@@ -2270,6 +2274,7 @@ func system() -> void:
 	# 388 (DeviceBox, Chef 27.10., 21:58): Geraeteangaben zum Kopieren, damit Tester sie schicken koennen, wenn das Spiel ruckelt
 	luecke(10)
 	geraet_box()
+	auszug_box()
 
 # ein Zeichen getippt: tun, dann neu aufbauen, wenn das Menue noch steht (Hauptmenü und Über laden die Szene neu)
 func _tue(tut: Callable) -> void:
@@ -2428,6 +2433,18 @@ func geraet_box() -> void:
 	if geraet_auf: zeile(geraeteangaben(), 14, Stil.TEXT)   # 624: lesbar (vorher 11 sp)
 
 var geraet_auf := false
+
+# K1-156 (Chef 02.01., 16:20 und 16:30): der Auszug aus dem Spiel, nach dem Vorbild von geraet_box: zeigen, ganz lesen, kopieren.
+# Nichts wird verschickt oder gespeichert
+func auszug_box() -> void:
+	var de := Sprache.aktiv() == "de"
+	var t := Spielauszug.text(hw, z, String(ort.get("karte", "")), ort) if auszug_auf else ""
+	inhalt.add_child(Testmodus.test_knopf(("Spielbericht schließen" if de else "Hide game report") if auszug_auf else ("Spielbericht zeigen …" if de else "Show game report…"), func(): auszug_auf = not auszug_auf; baue()))
+	if not auszug_auf: return
+	inhalt.add_child(Testmodus.test_knopf("Spielbericht kopieren" if de else "Copy game report", func(): DisplayServer.clipboard_set(t); meldung("Spielbericht kopiert." if de else "Game report copied.")))
+	zeile(t, 14, Stil.TEXT)
+
+var auszug_auf := false
 
 
 # 352 GuideScreen wie alt: schwarz, ein Kasten, oben der Titel, je Absatz die fette Eroeffnung als Ueberschrift in Gold (16 sp),

@@ -309,6 +309,7 @@ worte_erschaffung
 worte_held
 erfahrung_nach_sieg
 bewaehrung_ausserhalb
+spielauszug
 markt_saetze_43
 uvkugel_wache
 bossmusik_46
