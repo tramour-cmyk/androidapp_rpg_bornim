@@ -1,0 +1,20 @@
+name: Testerzugang
+
+# Prüft die Testerseite der Webseite mit echtem PHP. Lädt nichts hoch, braucht keine Secrets.
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - "docs/firma/webseite/**"
+      - "tools/testerzugang_test.sh"
+      - ".github/workflows/testerzugang.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tools/testerzugang_test.sh

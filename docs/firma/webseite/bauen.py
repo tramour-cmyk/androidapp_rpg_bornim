@@ -7,7 +7,7 @@ Name, Anschrift und Telefon kommen nie in Git (docs/firma/README.md), sondern be
 GitHub-Secrets BORNWIRE_INHABER, BORNWIRE_ANSCHRIFT (Zeilen mit "|" getrennt) und BORNWIRE_TELEFON (darf fehlen).
 Ohne sie bricht das Bauen ab; mit --entwurf stehen Platzhalter in «…» da (Vorschau).
 """
-import hashlib, html, os, shutil, sys
+import hashlib, html, os, secrets, shutil, sys
 from pathlib import Path
 
 HIER = Path(__file__).resolve().parent
@@ -28,9 +28,13 @@ SEITEN = [
     ("en/privacy.html", "en", "Privacy policy · BornWire TCS", "datenschutz.en.html", "datenschutz.html", ""),
 ]
 # „Tester gesucht“ (366) hängt an der Startseite; online erst, wenn der Chef es freigibt (Chefsache 142.2).
-# Der Abschnitt ist noch im alten Stil geschrieben und muss vor dem Einschalten an die neue Seite angepasst werden.
+# Dazu gehört der Testerzugang (tester.php): gemeinsames Passwort, Rückmeldung in eine Datei auf dem Webspace. Passwort und Abrufschlüssel
+# kommen beim Hochladen aus den Secrets TESTER_PASSWORT und TESTER_ABRUF, in die Seite kommen nur Prüfsummen.
 TESTER_ONLINE = False
-TESTER = {"start.de.html": "tester.de.html", "start.en.html": "tester.en.html"}
+TESTER = {"start.de.html": "tester.de.html"}     # nur deutsch, bis es englische Fragen gibt
+TESTER_SEITE = ("tester.php", "de", "Testerzugang · BornWire TCS", "testerzugang.de.html", "en/index.html", "")
+SCHLUSS = '<div class="schluss">'     # davor steht der Testeraufruf
+RUNDEN = 200000
 # Fuß: (Zeile links, Impressum, Datei, Datenschutz, Datei)
 FUSS = {"de": ("Ein Spiel von BornWire TCS · © 2026", "Impressum", "impressum.html", "Datenschutz", "datenschutz.html"),
         "en": ("A game by BornWire TCS · © 2026", "Legal notice", "en/legal.html", "Privacy policy", "en/privacy.html")}
@@ -87,11 +91,26 @@ def angaben(entwurf):
             "{{TELEFON_DE}}": tel_de, "{{TELEFON_EN}}": tel_en}
 
 
+def zugang(ziel, entwurf):
+    """zugang.php: Prüfsummen von Testerpasswort und Abrufschlüssel (pbkdf2, je Bau neues Salz)"""
+    zeilen = []
+    for name, secret in (("tester", "TESTER_PASSWORT"), ("abruf", "TESTER_ABRUF")):
+        wort = os.environ.get(secret, "").strip() or ("entwurf" if entwurf else "")
+        if not wort:
+            sys.exit("Secret fehlt: " + secret)
+        salz = secrets.token_hex(16)
+        pruef = hashlib.pbkdf2_hmac("sha256", wort.encode(), salz.encode(), RUNDEN).hex()
+        zeilen.append(f"  '{name}' => ['hash' => '{pruef}', 'salz' => '{salz}', 'runden' => {RUNDEN}],")
+    (ziel / "zugang.php").write_text("<?php\nreturn [\n" + "\n".join(zeilen) + "\n];\n", encoding="utf-8")
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     ziel = Path(sys.argv[1])
-    ersetzen = angaben("--entwurf" in sys.argv)
+    entwurf = "--entwurf" in sys.argv
+    ersetzen = angaben(entwurf)
+    tester = TESTER_ONLINE or entwurf
     if ziel.exists():
         shutil.rmtree(ziel)
     for ordner in ("bilder", "schrift"):
@@ -103,11 +122,17 @@ def main():
         shutil.copy(datei, ziel / datei.name)
     # Stand der Gestaltung in der Adresse: ohne ihn nimmt ein Handy nach einer Änderung noch die alte stil.css aus dem Zwischenspeicher
     stand = hashlib.sha256((HIER / "stil.css").read_bytes()).hexdigest()[:10]
-    for datei, lang, titel, quelle, anders, beschreibung in SEITEN:
+    if tester:
+        for datei in (HIER / "php").glob("*.php"):
+            shutil.copy(datei, ziel / datei.name)
+        zugang(ziel, entwurf)
+    for datei, lang, titel, quelle, anders, beschreibung in SEITEN + ([TESTER_SEITE] if tester else []):
         w = "../" * datei.count("/")
         inhalt = (HIER / "inhalt" / quelle).read_text(encoding="utf-8")
-        if quelle in TESTER and TESTER_ONLINE:
-            inhalt += (HIER / "inhalt" / TESTER[quelle]).read_text(encoding="utf-8")
+        if quelle in TESTER and tester:
+            aufruf = (HIER / "inhalt" / TESTER[quelle]).read_text(encoding="utf-8")
+            assert inhalt.count(SCHLUSS) == 1
+            inhalt = inhalt.replace(SCHLUSS, aufruf + "\n" + SCHLUSS)
         if lang == "de":
             umschalter = f'<b>DE</b><span>|</span><a href="{w}{anders}">EN</a>'
         else:
@@ -127,6 +152,8 @@ def main():
         seite = RAHMEN.format(lang=lang, titel=titel, w=w, stand=stand, anderslang="en" if lang == "de" else "de", beschreibung=meta,
                               anders=anders.replace("index.html", ""), inhalt=inhalt.rstrip(), fusszeile=fusszeile,
                               impressum=impressum, imdatei=imdatei, datenschutz=datenschutz, dsdatei=dsdatei)
+        if datei.endswith(".php"):
+            seite = "<?php require __DIR__ . '/testlogik.php'; ?>\n" + seite.replace("<head>", '<head>\n<meta name="robots" content="noindex">', 1)
         (ziel / datei).parent.mkdir(parents=True, exist_ok=True)
         (ziel / datei).write_text(seite, encoding="utf-8")
     print(f"gebaut: {ziel} ({len(SEITEN)} Seiten)")

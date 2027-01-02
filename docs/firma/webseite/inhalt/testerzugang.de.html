@@ -1,0 +1,71 @@
+<main class="text testseite">
+<h1>Testerzugang</h1>
+<?php if ($hinweis !== ''): ?><p class="hinweis"><?= htmlspecialchars($hinweis) ?></p><?php endif; ?>
+<?php if ($stand === 'tor'): ?>
+  <p>Hier kommen die Rückmeldungen unserer Tester an. Das Passwort steht in deiner Einladung.</p>
+  <form method="post" action="tester.php">
+    <label class="feld"><b>Passwort</b><input type="password" name="passwort" autocomplete="current-password" required></label>
+    <button class="bald" type="submit">Weiter</button>
+  </form>
+<?php else: ?>
+<?php if ($stand === 'danke'): ?><p class="hinweis gut">Danke, ist angekommen. Du kannst gleich noch etwas melden.</p><?php endif; ?>
+  <p>Schön, dass du mitspielst. Sag uns ehrlich, was hakt. Es gibt keine falschen Antworten, und du kannst jedes Feld leer lassen.</p>
+  <details class="bogen" id="fehler">
+    <summary><b>Fehler melden</b><span>Eine Minute, so oft du willst</span></summary>
+    <form method="post" action="tester.php">
+      <input type="hidden" name="marke" value="<?= htmlspecialchars($marke) ?>">
+      <input type="hidden" name="art" value="fehler">
+      <label class="feld"><b>Dein Kürzel</b><small>Denk dir einen aus und nimm immer denselben. Bitte nicht deinen echten Namen.</small><input type="text" name="kuerzel" maxlength="40"></label>
+      <fieldset class="wahl"><legend>Wo ist es passiert?</legend><div><label><input type="radio" name="ort" value="Dorf"><span>Dorf</span></label><label><input type="radio" name="ort" value="Haus"><span>Haus</span></label><label><input type="radio" name="ort" value="Flüsterwald"><span>Flüsterwald</span></label><label><input type="radio" name="ort" value="Höhle"><span>Höhle</span></label><label><input type="radio" name="ort" value="Kampf"><span>Kampf</span></label><label><input type="radio" name="ort" value="Menü"><span>Menü</span></label><label><input type="radio" name="ort" value="Laden"><span>Laden</span></label></div></fieldset>
+      <label class="feld"><b>Was hast du gerade getan?</b><textarea name="getan" rows="3" maxlength="3000"></textarea></label>
+      <label class="feld"><b>Was ist passiert?</b><textarea name="passiert" rows="3" maxlength="3000"></textarea></label>
+      <fieldset class="wahl"><legend>Wie schlimm war es?</legend><div><label><input type="radio" name="schwere" value="Absturz"><span>Absturz</span></label><label><input type="radio" name="schwere" value="Spiel hängt"><span>Spiel hängt</span></label><label><input type="radio" name="schwere" value="stört"><span>stört</span></label><label><input type="radio" name="schwere" value="Kleinigkeit"><span>Kleinigkeit</span></label></div></fieldset>
+      <fieldset class="wahl"><legend>Passiert es wieder?</legend><div><label><input type="radio" name="nochmal" value="immer"><span>immer</span></label><label><input type="radio" name="nochmal" value="manchmal"><span>manchmal</span></label><label><input type="radio" name="nochmal" value="nur einmal"><span>nur einmal</span></label><label><input type="radio" name="nochmal" value="nicht probiert"><span>nicht probiert</span></label></div></fieldset>
+      <label class="feld"><b>Geräteinfos (freiwillig)</b><small>Im Spiel: Menü, Reiter System, ganz unten „Gerät zeigen …“, dann „Kopieren“. Hier lange tippen und einfügen. Darin stehen Handymodell, Android-Version, Grafik, Bildrate und Fehlermeldungen des Spiels, nichts Persönliches.</small><textarea name="geraet" rows="4" maxlength="12000"></textarea></label>
+      <p class="klein">Du hast ein Bild vom Fehler? Schick es an <a href="mailto:{{EMAIL}}">{{EMAIL}}</a>.</p>
+      <button class="bald" type="submit">Fehler abschicken</button>
+    </form>
+  </details>
+  <details class="bogen" id="urteil">
+    <summary><b>Dein Urteil</b><span>Fünf Minuten, wenn du fertig bist oder aufhörst</span></summary>
+    <form method="post" action="tester.php">
+      <input type="hidden" name="marke" value="<?= htmlspecialchars($marke) ?>">
+      <input type="hidden" name="art" value="urteil">
+      <label class="feld"><b>Dein Kürzel</b><small>Denk dir einen aus und nimm immer denselben. Bitte nicht deinen echten Namen.</small><input type="text" name="kuerzel" maxlength="40"></label>
+      <h3>Dein Spiel</h3>
+      <fieldset class="wahl"><legend>Wie viel Erfahrung hast du mit Rollenspielen?</legend><div><label><input type="radio" name="erfahrung" value="keine"><span>keine</span></label><label><input type="radio" name="erfahrung" value="etwas"><span>etwas</span></label><label><input type="radio" name="erfahrung" value="viel"><span>viel</span></label></div></fieldset>
+      <fieldset class="wahl"><legend>Auf welcher Schwierigkeit?</legend><div><label><input type="radio" name="stufe" value="Leicht"><span>Leicht</span></label><label><input type="radio" name="stufe" value="Normal"><span>Normal</span></label><label><input type="radio" name="stufe" value="Schwer"><span>Schwer</span></label></div></fieldset>
+      <fieldset class="wahl"><legend>Wie lange hast du gespielt?</legend><div><label><input type="radio" name="zeit_gespielt" value="unter 30 Minuten"><span>unter 30 Minuten</span></label><label><input type="radio" name="zeit_gespielt" value="bis 1 Stunde"><span>bis 1 Stunde</span></label><label><input type="radio" name="zeit_gespielt" value="bis 2 Stunden"><span>bis 2 Stunden</span></label><label><input type="radio" name="zeit_gespielt" value="länger"><span>länger</span></label></div></fieldset>
+      <fieldset class="wahl"><legend>Wie weit bist du gekommen?</legend><div><label><input type="radio" name="weit" value="Dorf"><span>Dorf</span></label><label><input type="radio" name="weit" value="Flüsterwald"><span>Flüsterwald</span></label><label><input type="radio" name="weit" value="Höhle"><span>Höhle</span></label><label><input type="radio" name="weit" value="Kapitel 1 geschafft"><span>Kapitel 1 geschafft</span></label></div></fieldset>
+      <fieldset class="wahl"><legend>Wie oft ist dein Held gestorben?</legend><div><label><input type="radio" name="tode" value="nie"><span>nie</span></label><label><input type="radio" name="tode" value="1 bis 2 Mal"><span>1 bis 2 Mal</span></label><label><input type="radio" name="tode" value="3 bis 5 Mal"><span>3 bis 5 Mal</span></label><label><input type="radio" name="tode" value="öfter"><span>öfter</span></label></div></fieldset>
+      <h3>Stimmt das für dich?</h3>
+      <p class="klein">1 = gar nicht, 5 = voll und ganz</p>
+      <fieldset class="skala"><legend>Ich wusste, was ich als Nächstes tun soll.</legend><div><label><input type="radio" name="s_ziel" value="1"><span>1</span></label><label><input type="radio" name="s_ziel" value="2"><span>2</span></label><label><input type="radio" name="s_ziel" value="3"><span>3</span></label><label><input type="radio" name="s_ziel" value="4"><span>4</span></label><label><input type="radio" name="s_ziel" value="5"><span>5</span></label></div></fieldset>
+      <fieldset class="skala"><legend>Die Bedienung war leicht zu verstehen.</legend><div><label><input type="radio" name="s_bedienung" value="1"><span>1</span></label><label><input type="radio" name="s_bedienung" value="2"><span>2</span></label><label><input type="radio" name="s_bedienung" value="3"><span>3</span></label><label><input type="radio" name="s_bedienung" value="4"><span>4</span></label><label><input type="radio" name="s_bedienung" value="5"><span>5</span></label></div></fieldset>
+      <fieldset class="skala"><legend>Ich konnte alles gut lesen.</legend><div><label><input type="radio" name="s_lesbar" value="1"><span>1</span></label><label><input type="radio" name="s_lesbar" value="2"><span>2</span></label><label><input type="radio" name="s_lesbar" value="3"><span>3</span></label><label><input type="radio" name="s_lesbar" value="4"><span>4</span></label><label><input type="radio" name="s_lesbar" value="5"><span>5</span></label></div></fieldset>
+      <fieldset class="skala"><legend>Ich wusste, warum ich einen Kampf gewonnen oder verloren habe.</legend><div><label><input type="radio" name="s_kampf" value="1"><span>1</span></label><label><input type="radio" name="s_kampf" value="2"><span>2</span></label><label><input type="radio" name="s_kampf" value="3"><span>3</span></label><label><input type="radio" name="s_kampf" value="4"><span>4</span></label><label><input type="radio" name="s_kampf" value="5"><span>5</span></label></div></fieldset>
+      <fieldset class="skala"><legend>Ich wollte wissen, wie die Geschichte weitergeht.</legend><div><label><input type="radio" name="s_geschichte" value="1"><span>1</span></label><label><input type="radio" name="s_geschichte" value="2"><span>2</span></label><label><input type="radio" name="s_geschichte" value="3"><span>3</span></label><label><input type="radio" name="s_geschichte" value="4"><span>4</span></label><label><input type="radio" name="s_geschichte" value="5"><span>5</span></label></div></fieldset>
+      <fieldset class="skala"><legend>Die Welt sieht stimmungsvoll aus.</legend><div><label><input type="radio" name="s_bild" value="1"><span>1</span></label><label><input type="radio" name="s_bild" value="2"><span>2</span></label><label><input type="radio" name="s_bild" value="3"><span>3</span></label><label><input type="radio" name="s_bild" value="4"><span>4</span></label><label><input type="radio" name="s_bild" value="5"><span>5</span></label></div></fieldset>
+      <fieldset class="skala"><legend>Musik und Geräusche passen dazu.</legend><div><label><input type="radio" name="s_klang" value="1"><span>1</span></label><label><input type="radio" name="s_klang" value="2"><span>2</span></label><label><input type="radio" name="s_klang" value="3"><span>3</span></label><label><input type="radio" name="s_klang" value="4"><span>4</span></label><label><input type="radio" name="s_klang" value="5"><span>5</span></label></div></fieldset>
+      <fieldset class="skala"><legend>Das Spiel lief flüssig.</legend><div><label><input type="radio" name="s_fluessig" value="1"><span>1</span></label><label><input type="radio" name="s_fluessig" value="2"><span>2</span></label><label><input type="radio" name="s_fluessig" value="3"><span>3</span></label><label><input type="radio" name="s_fluessig" value="4"><span>4</span></label><label><input type="radio" name="s_fluessig" value="5"><span>5</span></label></div></fieldset>
+      <h3>Genau richtig?</h3>
+      <fieldset class="wahl"><legend>Das Spiel war</legend><div><label><input type="radio" name="schwierigkeit" value="zu leicht"><span>zu leicht</span></label><label><input type="radio" name="schwierigkeit" value="genau richtig"><span>genau richtig</span></label><label><input type="radio" name="schwierigkeit" value="zu schwer"><span>zu schwer</span></label></div></fieldset>
+      <fieldset class="wahl"><legend>Die Kämpfe waren</legend><div><label><input type="radio" name="kampfdauer" value="zu kurz"><span>zu kurz</span></label><label><input type="radio" name="kampfdauer" value="genau richtig"><span>genau richtig</span></label><label><input type="radio" name="kampfdauer" value="zu lang"><span>zu lang</span></label></div></fieldset>
+      <fieldset class="wahl"><legend>Wurde dein Handy heiß oder der Akku schnell leer?</legend><div><label><input type="radio" name="warm" value="nein"><span>nein</span></label><label><input type="radio" name="warm" value="etwas"><span>etwas</span></label><label><input type="radio" name="warm" value="deutlich"><span>deutlich</span></label></div></fieldset>
+      <h3>In deinen Worten</h3>
+      <label class="feld"><b>Deine ersten fünf Minuten</b><small>Was hast du gedacht? Wo hast du gestockt?</small><textarea name="anfang" rows="3" maxlength="3000"></textarea></label>
+      <label class="feld"><b>Welcher Moment ist dir im Kopf geblieben?</b><textarea name="moment" rows="3" maxlength="3000"></textarea></label>
+      <label class="feld"><b>Wo wurde es langweilig, oder wo hast du aufgehört? Warum?</b><textarea name="aufgehoert" rows="3" maxlength="3000"></textarea></label>
+      <label class="feld"><b>Wenn du eine Sache ändern dürftest: welche?</b><textarea name="aendern" rows="3" maxlength="3000"></textarea></label>
+      <label class="feld"><b>Wie würdest du das Spiel einem Freund in einem Satz beschreiben?</b><textarea name="satz" rows="2" maxlength="3000"></textarea></label>
+      <h3>Und jetzt?</h3>
+      <fieldset class="wahl"><legend>Würdest du Kapitel 2 spielen?</legend><div><label><input type="radio" name="kapitel2" value="ja"><span>ja</span></label><label><input type="radio" name="kapitel2" value="vielleicht"><span>vielleicht</span></label><label><input type="radio" name="kapitel2" value="nein"><span>nein</span></label></div></fieldset>
+      <fieldset class="wahl"><legend>Würdest du dafür auch etwas bezahlen?</legend><div><label><input type="radio" name="bezahlen" value="ja"><span>ja</span></label><label><input type="radio" name="bezahlen" value="vielleicht"><span>vielleicht</span></label><label><input type="radio" name="bezahlen" value="nein"><span>nein</span></label></div></fieldset>
+      <label class="feld"><b>Sonst noch etwas?</b><textarea name="sonst" rows="3" maxlength="3000"></textarea></label>
+      <label class="feld"><b>Geräteinfos (freiwillig)</b><small>Im Spiel: Menü, Reiter System, ganz unten „Gerät zeigen …“, dann „Kopieren“. Hier lange tippen und einfügen. Darin stehen Handymodell, Android-Version, Grafik, Bildrate und Fehlermeldungen des Spiels, nichts Persönliches.</small><textarea name="geraet" rows="4" maxlength="12000"></textarea></label>
+      <button class="bald" type="submit">Urteil abschicken</button>
+    </form>
+  </details>
+  <p class="klein">Freiwillig und ohne Namen. Wir nutzen deine Angaben nur, um das Spiel besser zu machen, und löschen sie, wenn der Test ausgewertet ist. Mehr im <a href="datenschutz.html">Datenschutz</a>.</p>
+<?php endif; ?>
+</main>
