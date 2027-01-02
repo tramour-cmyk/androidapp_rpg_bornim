@@ -3262,7 +3262,7 @@ Gelesen in: `regeln/brs_held.gd`
 
 | Eintrag | 1 | 2 |
 |---|---|---|
-| stufen | ringe 1; ring_ms 950; schneller_ms 200; fenster_ms 130; uebung 1 | ringe 2; ring_ms 800; schneller_ms 170; fenster_ms 110; uebung 2 |
+| stufen | ringe 1; ring_ms 950; schneller_ms 200; fenster_ms 130; uebung 1; kraft_ab 5 | ringe 2; ring_ms 800; schneller_ms 170; fenster_ms 110; uebung 2; kraft_ab 7 |
 
 ### welt.schleichen
 
