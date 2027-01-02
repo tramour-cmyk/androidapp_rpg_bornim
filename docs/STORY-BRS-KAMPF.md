@@ -290,3 +290,12 @@ Deutsch vom Chef freigegeben (31.12., 18:26, 👍 auf die Vorlage der zwölf Sä
 - `[k1018.grund.messer]` (Zwei auf einmal) Dafür fehlen Wurfmesser. / EN: Not enough throwing knives for this.
 - `[k1018.grund.erster_schlag]` (Stich aus dem Hinterhalt) Geht nur als erster Schlag oder gegen Überraschte. / EN: Only works as the first blow or against surprised foes.
 - `[k1018.grund.zu_nah]` (Bestätigen, Stangenwaffe zu nah am Ziel) Der Gegner ist zu nah für diesen Stoß. / EN: The foe is too close for this thrust.
+
+## Wer anfängt: erster Satz im Kampfbericht (K1-158)
+
+Deutsch vom Chef angenommen (02.01., 17:58, 👍 454514520 auf die vier Sätze), Englisch dazu übersetzt. Ganz oben im Bericht, einmal je Kampf (`mars.gd` EROEFFNUNG). Im gewöhnlichen Kampf steht nichts, ebenso, wenn der Grund nicht bekannt ist oder der Hinterhalt nicht wirkt (Elf). Wer einen Lauernden in seinem Versteck zuerst entdeckt, liest bis zu einem Chefwort auch nichts.
+
+- `[k1158.angeschlichen]` (unbemerkt herangeschlichen) Du hast dich angeschlichen. Deine Gegner verlieren ihren ersten Zug. / EN: You sneaked up on them. Your foes lose their first turn.
+- `[k1158.von_hinten]` (ohne Schleichen oder schon bemerkt, aber im Rücken des Gegners) Du kommst von hinten. Deine Gegner verlieren ihren ersten Zug. / EN: You come from behind. Your foes lose their first turn.
+- `[k1158.bemerkt]` (beim Schleichen bemerkt) Du wurdest beim Schleichen bemerkt. Kein Vorteil. / EN: You were noticed while sneaking. No advantage.
+- `[k1158.hinterhalt]` (Überfall aus dem hohen Gras oder ein Jäger im Rücken) Du bist in einen Hinterhalt geraten. Deine Gegner schlagen zuerst. / EN: You have walked into an ambush. Your foes strike first.

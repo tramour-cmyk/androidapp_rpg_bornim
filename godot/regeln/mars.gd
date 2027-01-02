@@ -27,6 +27,13 @@ static var test_erzwungen: Array = []     # was davon wirklich kam (tests/probek
 ## 399.2b (Homer [399.2b.knurrt]): die Zeile im Zug, wenn ein Jungwolf nur knurrt; gibt es im alten MARS nicht, darum nicht in mars_texte.gd
 ## Battle.kt Msg.fed (399.2, satt)
 const MSG399_FED := ["{0} ist gut gestärkt: trifft leichter und schlägt härter.", "{0} is well fed: lands blows more easily and hits harder."]     # [870.14.satt]
+## K1-158 (Chef 02.01., 👍 454514520; docs/STORY-BRS-KAMPF.md „Wer anfängt“): erster Satz im Bericht, [Eröffnung, zu der er gehört, Satz]
+const EROEFFNUNG := {
+	"ANGESCHLICHEN": ["HERO_FIRST", ["Du hast dich angeschlichen. Deine Gegner verlieren ihren ersten Zug.", "You sneaked up on them. Your foes lose their first turn."]],     # [k1158.angeschlichen]
+	"VON_HINTEN": ["HERO_FIRST", ["Du kommst von hinten. Deine Gegner verlieren ihren ersten Zug.", "You come from behind. Your foes lose their first turn."]],     # [k1158.von_hinten]
+	"BEMERKT": ["NORMAL", ["Du wurdest beim Schleichen bemerkt. Kein Vorteil.", "You were noticed while sneaking. No advantage."]],     # [k1158.bemerkt]
+	"HINTERHALT": ["AMBUSHED", ["Du bist in einen Hinterhalt geraten. Deine Gegner schlagen zuerst.", "You have walked into an ambush. Your foes strike first."]],     # [k1158.hinterhalt]
+}
 ## 870.5 (870a 8 A): Schadensarten und die Zeilen beim ersten Treffer (Homer STORY-BRS-HELD.md [870.14.schwach], [870.14.stark],
 ## [870.14.immun]; Namen [870.14.namen], englisch im Satz klein)
 const SCHADENSART := {"schnitt": ["Schnitt", "slash"], "stich": ["Stich", "pierce"], "wucht": ["Wucht", "crush"], "feuer": ["Feuer", "fire"],
@@ -525,6 +532,10 @@ var outcome := "ONGOING"
 ## 296.2: who strikes first, as on the map: "AMBUSHED" the foes before the party, "HERO_FIRST" the party first and the
 ## foes lose their first turn, else "NORMAL".
 var opening := "NORMAL"
+## K1-158: warum der Kampf so beginnt, aus der Welt (Schlüssel von EROEFFNUNG, spiel.gd setzt ihn vor dem Start); "" unbekannt, dann sagt der
+## Bericht nichts. Der Hinterhalt folgt aus opening und braucht keinen
+var eroeffnung_grund := ""
+var _eroeffnung_gesagt := false
 ## 534: wer seine Unerbittlichkeit in diesem Kampf schon gebraucht hat (alt Battle.relentlessUsed)
 var relentless_used := {}
 ## 870.5: welche Schwäche oder Stärke (Gegnerart|Schadensart) schon genannt ist
@@ -1508,6 +1519,7 @@ func start(react: Callable = Callable(), verjagen := false) -> Array:
 		outcome = "LOST"
 		return _take_log()
 	if verjagen and spaeher_zum_verjagen() != null:
+		_eroeffnungssatz()
 		_einschuechtern()
 		if outcome != "ONGOING":
 			started = true
@@ -1531,9 +1543,19 @@ func _opening() -> void:
 	eroeffnung = false
 
 
+## K1-158: wer anfängt und warum, einmal je Kampf ganz oben im Bericht; nur, wenn Grund und Eröffnung zusammenpassen
+func _eroeffnungssatz() -> void:
+	var satz: Array = EROEFFNUNG.get("HINTERHALT" if opening == "AMBUSHED" else eroeffnung_grund, [])
+	if _eroeffnung_gesagt or satz.is_empty() or satz[0] != opening:
+		return
+	_eroeffnung_gesagt = true
+	_say(satz[1][lang])
+
+
 ## Beginn in beiden Wegen (_opening, kerbe.gd beginnen): Leben zu Kampfbeginn (1567), Zeilen „außer Atem“ und „gut gestärkt“
 func _eroeffnung_zeilen() -> void:
 	started = true
+	_eroeffnungssatz()
 	for p in all:
 		if p.side == "PARTY":
 			hp_start[p.id] = p.hp
