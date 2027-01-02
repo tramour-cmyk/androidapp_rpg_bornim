@@ -166,8 +166,8 @@ static func zeige(name: String, eltern: Node3D, at: Vector3, hoehe := 1.8, blick
 	if fx.has_method("play"):
 		fx.call("play")
 	gezeigt[name] = int(gezeigt.get(name, 0)) + 1
-	var w: WeakRef = weakref(fx)     # das Paket gibt seine Effekte selbst frei (auto_free); sonst nach 3 s
-	eltern.get_tree().create_timer(3.0).timeout.connect(func() -> void: if w.get_ref() != null: w.get_ref().queue_free())
+	var w: WeakRef = weakref(fx)     # das Paket gibt seine Effekte selbst frei (auto_free); sonst nach dauer_ms (Standard 3 s)
+	eltern.get_tree().create_timer(float(e.get("dauer_ms", 3000)) / 1000.0).timeout.connect(func() -> void: if w.get_ref() != null: w.get_ref().queue_free())
 	return n
 
 

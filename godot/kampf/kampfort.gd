@@ -3024,6 +3024,7 @@ func _play_say(e: Dictionary) -> void:
 	for id in e.get("drawn", {}):     # 999
 		if figures.has(id):
 			figures[id].waffe_ziehen(bool(e.drawn[id]))
+	var rufen_ms: int = 0
 	for f in mars.fighters():
 		# called to the fight (Hilfe rufen); the rules' thread may already hold one this message does not know yet
 		if not figures.has(f.id) and e.places.has(f.id):
@@ -3041,6 +3042,7 @@ func _play_say(e: Dictionary) -> void:
 				var ef: Variant = mars._ebene().finde(String(f.id))
 				fig.rotation.y = ebene_yaw(ef.blick if ef != null else (PI if f.side == "FOES" else 0.0))
 			fern_bereit([fig])
+			rufen_ms = maxi(rufen_ms, _herbeirufen_fx(f, fig))
 	var actor = e.actor
 	var target = e.target
 	var by = mars.find(actor) if actor != null else null
@@ -3473,6 +3475,7 @@ func _play_say(e: Dictionary) -> void:
 	if by != null and by.side == "FOES":
 		for fid in figures:
 			figures[fid].zurueck_in_reihe()
+	busy_ms = maxi(busy_ms, rufen_ms)
 	if tot_ms > 0:
 		await get_tree().create_timer(maxi(SAY_MS, maxi(lunge_ms, busy_ms) - tot_ms) / 1000.0).timeout
 		return
@@ -3481,6 +3484,31 @@ func _play_say(e: Dictionary) -> void:
 	# (busy_ms, ohne das Zurechtrücken, das in den Zug des Helden auslaufen darf, F8)
 	var dauer := busy_ms if busy_ms > 0 and by != null and by.side == "FOES" else maxi(lunge_ms, busy_ms)
 	await get_tree().create_timer(maxi(NACHTRAG_MS if _nur_nachtrag(e) else SAY_MS, dauer) / 1000.0).timeout
+
+
+## K1-149: gemeinsame Regel für alle gerufenen Zweibeiner (Figur.ZWEI, keine Tiere).
+## Der Gerufene bleibt bis zeige_ms im gedämpften Beschwörungskreis unsichtbar; fehlt der Effekt, erscheint er sofort.
+func _herbeirufen_fx(f: Mars.Fighter, fig: Figur) -> int:
+	if not f.called_in or f.monster == null or not (Mars.koerper_of(f.monster) in Figur.ZWEI):
+		return 0
+	var fx_name: String = TrefferFx.fuer_anlass("herbeirufen")
+	if fx_name == "":
+		return 0
+	var hoehe: float = fig.gob_h if fig.gob_h > 0.0 else maxf(fig.head().y - fig.position.y, 0.5)
+	var fx_node: Node3D = TrefferFx.zeige(fx_name, self, fig.position, hoehe)
+	if fx_node == null:
+		return 0
+	var e_fx: Dictionary = TrefferFx.eintrag(fx_name)
+	var zeige_ms: int = int(e_fx.get("zeige_ms", 0))
+	var dauer_ms: int = int(e_fx.get("dauer_ms", 3000))
+	if zeige_ms > 0:
+		fig.visible = false
+		var wf: WeakRef = weakref(fig)
+		get_tree().create_timer(zeige_ms / 1000.0).timeout.connect(func() -> void:
+			var g: Variant = wf.get_ref()
+			if g != null and is_instance_valid(g):
+				(g as Node3D).visible = true)
+	return dauer_ms
 
 
 ## 1589.4 Rudel (DESIGN-GEGNER.md 4; Chef 26.11., 10:29 „wie weit hinten will denn der eine Wolf noch stehen? Der geht ja dann sogar

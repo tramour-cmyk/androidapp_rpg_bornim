@@ -122228,6 +122228,37 @@
    "verlangsamt": {
     "art": "teilchen",
     "pfad": "res://addons/reeboo_vfx/status_effects/chilled.tscn"
+   },
+   "herbeirufen": {
+    "_": "K1-149 (Chef 02.01., 454514526 zur Tafel Runde 2): Beschwörungskreis für alle gerufenen Zweibeiner (Figur.ZWEI, keine Tiere), gedämpft auf das warme Bernstein der Glutstrahlen, ohne Punktlichter (Höhle bleibt dunkel); zeige_ms = wann der Gerufene im Kreis sichtbar wird, dauer_ms = wann der Effekt ausläuft und freigegeben wird",
+    "art": "teilchen",
+    "pfad": "res://addons/reeboo_vfx/pack3_effects/summon_circle.tscn",
+    "lichter": false,
+    "weg": [
+     "Flash",
+     "Shock",
+     "Pillar"
+    ],
+    "grau": 1.0,
+    "ton": [
+     1.0,
+     0.88,
+     0.62
+    ],
+    "hell": 0.85,
+    "glanz": 0.38,
+    "groesse": 0.68,
+    "zeige_ms": 2000,
+    "dauer_ms": 3600,
+    "teile": {
+     "Smoke": {
+      "anzahl": 20,
+      "groesse": [
+       0.9,
+       1.4
+      ]
+     }
+    }
    }
   },
   "blut_stufe": [
@@ -122251,7 +122282,8 @@
    "parade": "parade",
    "parade_waffe": "parade_waffe",
    "ausweichen": "luftzug",
-   "streifer": "funken"
+   "streifer": "funken",
+   "herbeirufen": "herbeirufen"
   },
   "waffengruppe": {
    "Faustkampf": {},
