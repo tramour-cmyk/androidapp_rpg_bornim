@@ -575,7 +575,7 @@ func _marken_zeichnen(now: int) -> void:
 	var d: Dictionary = daten()["spuren"]
 	_zeichne_art(liste.filter(func(m): return m.kind == Spuren.PRINT), false, d, now)
 	_blut_waechst = false
-	_zeichne_art(liste.filter(func(m): return m.kind == Spuren.BLOOD), true, d, now)
+	_zeichne_art(liste.filter(func(m): return m.kind == Spuren.BLOOD) if Bedienung.blut_stufe() > 0 else [], true, d, now)   # K1-148: „Blut: Aus“ gilt auch für die Lache
 
 ## Fußspuren dunkeln den Boden (multipliziert), Blut ist Farbe auf dem Boden, beleuchtet wie er (nachts dunkel)
 func _schicht(blut_: bool, d: Dictionary) -> MultiMeshInstance3D:
@@ -609,7 +609,7 @@ func _schicht(blut_: bool, d: Dictionary) -> MultiMeshInstance3D:
 ## so hoch liegt die Spur über dem Boden des Gefallenen; K1-148: der Höhlenboden (hoehle.py) ist bis 3 cm uneben und verschluckte die Lache
 func _ueber_boden(blut_: bool, d: Dictionary) -> float:
 	if not blut_: return float(d["ueber_boden"])
-	return float(d["ueber_boden"]) + 0.002 + (float(d["blut_hoehle_hoch"]) if licht and licht.hoehle else 0.0)
+	return float(d["ueber_boden"]) + float(d["blut_ueber_spur"]) + (float(d["blut_hoehle_hoch"]) if licht and licht.hoehle else 0.0)
 
 func _zeichne_art(liste: Array, blut_: bool, d: Dictionary, now: int) -> void:
 	var mi: MultiMeshInstance3D = blutlachen if blut_ else marken

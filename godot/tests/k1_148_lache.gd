@@ -52,6 +52,9 @@ func _lauf() -> void:
 	spiel.set_script(s)
 	root.add_child(spiel)
 	for i in 5: await process_frame
+	Bedienung.lade()
+	var blut_vorher := Bedienung.blut
+	Bedienung.blut = 1
 	for b: Array in BOSSE:
 		for ende: String in ["LOST", "FLED", "ENEMY_FLED", "WON"]:
 			spiel.zustand.flaggen.erase(b[3])
@@ -81,6 +84,13 @@ func _lauf() -> void:
 			if spiel.karte.id == "cave":
 				var frei := frei_ueber_boden(spiel, mitte)
 				pruefe(frei > 0.7, "%s: die Lache liegt über dem unebenen Höhlenboden (%.0f %% frei)" % [b[1], frei * 100.0])
+	# „Blut: Aus“ (Bedienung.blut 0, menue.gd): auch die liegende Lache verschwindet; Dezent und Deutlich zeigen sie wieder
+	for stufe: int in [0, 1, 2]:
+		Bedienung.blut = stufe
+		spiel.wetter._marken_zeichnen(Time.get_ticks_msec())
+		var mi: MultiMeshInstance3D = spiel.wetter.blutlachen
+		pruefe(mi != null and mi.visible == (stufe > 0), "Blut-Einstellung %d: liegende Lache %s" % [stufe, "zu sehen" if stufe > 0 else "fort"])
+	Bedienung.blut = blut_vorher
 	print("K1_148_LACHE %s, %d Fehler" % ["gut" if fehler == 0 else "FALSCH", fehler])
 	spiel.queue_free()
 	await process_frame
