@@ -108,6 +108,61 @@
   "_quelle": "Gebiet der ersten Begegnung, wo die Karten es nicht sagen (Sokrates 10.12., 13:05 „B Ja“): Lyra wird in der Nacht der Ankunft geraubt, der Held trifft sie zuerst in der Höhle (STORY-ROTER-FADEN.md 47, 61)",
   "lyra": "cave"
  },
+ "held": {
+  "_quelle": "K1-161 (K1-033, K1-119, K1-045, K1-120): dauerhafte bzw. waffengebundene Ausrüstungsstücke des Helden am Körper (Gürteltasche, Trinkflasche, Rückenköcher); Katalogbeschreibung aus dem Spielcode",
+  "ausruestung": {
+   "guerteltasche": {
+    "name": "Gürteltasche",
+    "knoten": "Guertel/Tasche",
+    "modell": "godot/figuren/guertel/guertel.bin (Knoten „Tasche“ aus docs/gemini/umhang/modelle/ausruestung_reise.glb via godot/figuren/guertel/bauen.py:15,18; Teilnetze Gear_Guerteltasche, Gear_Taschenklappe, Gear_Taschenknopf, Gear_Schlaufe_R)",
+    "sitz": "Rechts am Gürtel (-X im Ruheraum: Blick +Z, links +X); Skin zu 75 % an pelvis und 25 % an thigh_r (bein=0.25); je Volk und Geschlecht um die Hüfte nach vorn gedreht (10° Standard, 22° Hügelvolk, 23° Zwerg, 24° Frau, 36° Zwerg Frau, 38° Hügelvolk Frau) und seitlich außen an sichtbare Kleidung/Haut geschoben (groesse=0.85, volk=[0.74, 1.15], flach=0.75, hoch=0.025 m, tief=0.024 m)",
+    "traeger": "Nur der Held (w[\"guertel\"] = true auf Karte/Drehteller via HeldFigur.wahl und im Kampf in _kaufheld bei fighter.id == \"hero\"); nicht Söldner, nicht Dorfleute, nicht Monster, nicht Charaktererschaffung und nicht Hauptmenü-Helden",
+    "sichtbar": "Immer am Helden (Karte inkl. Innenräume, Held-/Ausrüstungs-Drehteller, Kampf inkl. Waffenwechsel, Treffer und Tod), solange w[\"guertel\"] == true, Knochen pelvis und res://figuren/guertel/guertel.bin vorhanden sind; ausgeblendet nur bei Kleidung mit eigenem Täschchen (ohne=[\"ROBE Kleid_CHEST_Ausstattung\", \"Teil_ROBE_1\"], d. h. Magierrobe/Zauberlehrling)",
+    "quelle": [
+     "godot/skripte/guertel.gd:3-8,10-11,24,28-41,50-59,76-126",
+     "godot/figuren/guertel/bauen.py:1,5,15,18,22-31,93",
+     "godot/skripte/heldfigur.gd:189,296",
+     "godot/kampf/figur.gd:590,592",
+     "godot/skripte/menue.gd:223,1891",
+     "godot/skripte/erschaffung_brs.gd:638-639",
+     "godot/skripte/hauptmenue_helden.gd:571"
+    ]
+   },
+   "trinkflasche": {
+    "name": "Trinkflasche",
+    "knoten": "Guertel/Flasche",
+    "modell": "godot/figuren/guertel/guertel.bin (Knoten „Flasche“ aus docs/gemini/umhang/modelle/ausruestung_reise.glb via godot/figuren/guertel/bauen.py:15,19; Teilnetze Gear_Trinkschlauch, Gear_Flaschenhals, Gear_Korken, Gear_Schlaufe_L)",
+    "sitz": "Links am Gürtel (+X im Ruheraum: Blick +Z, links +X); Skin zu 75 % an pelvis und 25 % an thigh_l (bein=0.25); je Volk und Geschlecht um die Hüfte nach vorn gedreht (10° Standard, 22° Hügelvolk, 23° Zwerg, 24° Frau, 36° Zwerg Frau, 38° Hügelvolk Frau) und seitlich außen an sichtbare Kleidung/Haut geschoben (groesse=0.85, volk=[0.74, 1.15], flach=0.75, hoch=0.025 m, tief=0.024 m)",
+    "traeger": "Nur der Held (w[\"guertel\"] = true auf Karte/Drehteller via HeldFigur.wahl und im Kampf in _kaufheld bei fighter.id == \"hero\"); nicht Söldner, nicht Dorfleute, nicht Monster, nicht Charaktererschaffung und nicht Hauptmenü-Helden",
+    "sichtbar": "Immer am Helden (auch bei Magierrobe, ohne=[]), solange w[\"guertel\"] == true, Knochen pelvis und res://figuren/guertel/guertel.bin vorhanden sind; ausgeblendet nur, solange links ein Dolch in OFF_HAND hängt (dolch_links: base == \"dagger\" in kleid oder ausruestung; in Innenräumen entfernt spiel.gd figur_wahl die Nebenhand-Waffe, sodass die Flasche dort sichtbar bleibt)",
+    "quelle": [
+     "godot/skripte/guertel.gd:3-8,10-11,24,27-47,50-59,76-126",
+     "godot/figuren/guertel/bauen.py:1,5,15,19,22-31,93",
+     "godot/skripte/heldfigur.gd:189,296",
+     "godot/kampf/figur.gd:590,592",
+     "godot/skripte/spiel.gd:2523-2532",
+     "godot/skripte/menue.gd:223,1891",
+     "godot/skripte/erschaffung_brs.gd:638-639",
+     "godot/skripte/hauptmenue_helden.gd:571"
+    ]
+   },
+   "koecher": {
+    "name": "Rückenköcher",
+    "knoten": "HeldKoecher",
+    "modell": "godot/daten/waffen/koecher_voll.bin (Teilnetze Koecher_Korpus und Koecher_Pfeile; daneben existiert koecher_leer.bin nur mit Koecher_Korpus); bei Armbrust zusätzlich zur Laufzeit erzeugtes Netz Koecher_Bolzen (7 Bolzen aus kampf_ui.gd pfeil_koerper nach daten/koecher.json held_koecher.bolzen)",
+    "sitz": "BoneAttachment3D „HeldKoecher“ am Brustwirbelknochen spine_03; diagonal über den Rücken geneigt (hoch_dir=[-0.38, 1.0, 0.0], Öffnung oben links, Innenseite -Z zum Rücken, Schnalle/Außenseite +Z nach hinten), je Rumpf- und Schultergröße skaliert (skalierung 0.55–1.08) und in „Stehen“ an Rückenlinie, Rüstung bzw. Umhang angelegt (abstand ohne Umhang 0.008 m, mit Umhang/Robe weiter außen)",
+    "traeger": "Held (Karte, Held-/Ausrüstungs-Drehteller, Charaktererschaffung, Hauptmenü via HeldFigur.baue/bewaffne; Kampf via Figur._kaufheld/_koecher_aktualisieren), Söldner im Kampf (kauf == true und fighter.monster == null) sowie Goblin-Späher (goblin_archer, im Kampf in figur.gd mit gebeugt=true und auf der Karte via Streuner); nicht andere Monster und nicht Dorfleute (Garrick trägt separat RueckenKoecher mit res://daten/waffen/quiver.bin)",
+    "sichtbar": "Nur wenn die aktuelle Haupthandwaffe (MAIN_HAND auf Karte/Drehteller bzw. aktive Waffe _waffe_id im Kampf inkl. Waffenwechsel) Tragart „bogen“ oder „armbrust“ hat (in Innenräumen auf der Karte durch figur_wahl ausgeblendet, da MAIN_HAND entfernt wird); bei „bogen“ zeigt er Koecher_Pfeile, bei „armbrust“ Koecher_Bolzen (und blendet Koecher_Pfeile aus); Koecher_Korpus bleibt stets sichtbar, Pfeile/Bolzen nur bei koecher_voll (Pfeile.summe für koecher_gruppe „Bogen“ bzw. „Armbrust“ > 0, Standard true ohne Zustand; beim Goblin-Späher immer voll)",
+    "quelle": [
+     "godot/skripte/heldfigur.gd:188,271,295,1251-1252,1319-1321,1352-1395,1402-1487,1490-1494,2810",
+     "godot/daten/koecher.json:3-8,27-44,46-57",
+     "godot/kampf/figur.gd:592,1060,1087,1406,4739-4754",
+     "godot/skripte/spiel.gd:2516-2532",
+     "godot/kampf/kampf_ui.gd:1325-1326"
+    ]
+   }
+  }
+ },
  "leute": {
   "_quelle": "je Person (Kennung wie leute.json): hintergrund {de, en, marke}, besonderheiten {de, en}; nur freigegebene Texte (Chef), Ida; Texte Ida 10.12. (katalog-texte.md Fassung 2, jeweils Rat)",
   "aldric": {
