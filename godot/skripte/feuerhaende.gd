@@ -66,6 +66,7 @@ var gefaess := "becher"
 var trank_farbe := Color()     # Glas der Flasche (trinken.json farben je Trank)
 var zug_t := 0.0               # trinken_hand: Sekunden seit Beginn
 var guertel: Node3D = null     # die Waffe der rechten Hand: kommt beim Trinken an den Guertel und danach zurueck (held.gd trinke)
+var guertel_art := ""          # ihre Tragart (Tragen.art_von)
 var _guertel_von := Transform3D()
 
 static var _trinken := {}
@@ -409,9 +410,20 @@ func _lege_ab(sk: Skeleton3D, delta: float) -> void:
 	for a in abgelegt:
 		var von: Transform3D = a["von"]
 		var anker := a["anker"] as Node3D
-		var am := anker.global_transform if anker else (_huefte(sk, _zahl("braten_huefte_ab", 0.3), _zahl("braten_huefte_hinten", 1.0)) if ablage_flach else _huefte(sk))   # flacher: in der Hocke stach die Klinge in den Boden
+		var am := anker.global_transform if anker else am_boden(a["ding"], a["boden"]) if a["boden"] != 0.0 else (_huefte(sk, _zahl("braten_huefte_ab", 0.3), _zahl("braten_huefte_hinten", 1.0)) if ablage_flach else _huefte(sk))   # flacher: in der Hocke stach die Klinge in den Boden
 		am.basis = am.basis.orthonormalized().scaled(von.basis.get_scale())
 		(a["ding"] as Node3D).global_transform = von.interpolate_with(am, hin)
+
+## K1-045: die Armbrust steckte an der Huefte in Umhang und Guertel. Sie liegt flach neben ihm am Boden ([seite] 1 rechts, -1 links), der Schaft nach vorn, die
+## Schiene oben (waffen_stopp.json armbrust „boden“), Welt
+func am_boden(ding: Node3D, seite: float) -> Transform3D:
+	var r: Dictionary = Tragen.armbrust_regel()["boden"]
+	var k: Array = Halt.feld()[String(r["masse"])]["kasten"]   # x, y, z von, x, y, z bis
+	var gross := ding.global_basis.get_scale().y
+	var vorn := Basis(Vector3.UP, koerper.global_rotation.y) * Vector3.BACK
+	var b := Basis(vorn.cross(Vector3.DOWN), vorn, Vector3.DOWN)
+	return Transform3D(b, koerper.global_position + vorn.cross(Vector3.UP) * seite * (float(r["neben_m"]) + float(k[3]) * gross)
+		+ vorn * (float(r["vor_m"]) - (float(k[1]) + float(k[4])) * 0.5 * gross) + Vector3.UP * (float(k[5]) * gross + float(r["hoch_m"])))
 
 ## die linke Huefte, Klinge nach unten hinten (trinken.json guertel_*), Welt
 func _huefte(sk: Skeleton3D, ab := tz("guertel_ab", 0.9), hinten := tz("guertel_hinten", 0.4)) -> Transform3D:
@@ -626,6 +638,9 @@ func _an_guertel(sk: Skeleton3D) -> void:
 	if zug_t <= 0.0001 or _guertel_von == Transform3D(): _guertel_von = guertel.global_transform
 	var hin := smoothstep(0.0, tz("guertel_s", 0.35), zug_t) * (1.0 - smoothstep(tz("dauer_s", 3.0) / tz("tempo", 1.0) - tz("guertel_s", 0.35), tz("dauer_s", 3.0) / tz("tempo", 1.0), zug_t))
 	var am := _huefte(sk)
+	if guertel_art == "armbrust":   # K1-045: zu sperrig fuer den Guertel, die linke Hand nimmt sie am Griff
+		am = sk.global_transform * Tragen.faust_waffe(sk, "l")
+		_faust_links(sk, hin)
 	am.basis = am.basis.orthonormalized().scaled(_guertel_von.basis.get_scale())
 	guertel.global_transform = _guertel_von.interpolate_with(am, hin)
 
@@ -731,3 +746,12 @@ func _richte(sk: Skeleton3D, b: int, k: int, d: Vector3, a: float) -> void:
 	var q := Quaternion.IDENTITY.slerp(Quaternion(jetzt.normalized(), d.normalized()), a)
 	g.basis = Basis(q) * g.basis
 	sk.set_bone_global_pose(b, g)
+
+## die linke Hand schliesst sich mit Anteil [e] um den Griff
+func _faust_links(sk: Skeleton3D, e: float) -> void:
+	var war := {}
+	for g: Dictionary in Tragen.faust_daten(Tragen.faust_wahl(sk, "l", "einhand")).get("glieder", []):
+		var i := sk.find_bone(String(g["knochen"]) + "_l")
+		if i >= 0: war[i] = sk.get_bone_pose_rotation(i)
+	if not Tragen.faust_feste(sk, "l"): return
+	for i: int in war: sk.set_bone_pose_rotation(i, (war[i] as Quaternion).slerp(sk.get_bone_pose_rotation(i), e))

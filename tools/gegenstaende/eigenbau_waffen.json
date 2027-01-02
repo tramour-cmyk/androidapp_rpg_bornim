@@ -16,6 +16,7 @@
   "greatsword": {"datei": "waffen_zweihaender.glb"},
   "greataxe": {"datei": "waffen_grossaxt.glb"},
   "maul": {"datei": "waffen_zweihandhammer.glb"},
+  "light_crossbow": {"datei": "waffen_armbrust.glb"},
   "throwing_knife": {"datei": "waffen_wurfmesser.glb"},
   "throwing_knife_magpies": {"datei": "waffen_elstern_einzel.glb"},
   "tower_shield": {"datei": "waffen_turmschild.glb"},

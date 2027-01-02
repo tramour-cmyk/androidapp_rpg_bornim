@@ -467,7 +467,7 @@ static func eigene_haut(fi) -> bool:
 ## Kandidaten „Pro_…“ aus der UAL Pro), übertragen wie HeldFigur.bewegungen. Fehlen die Dateien (Bau ohne Kaufmodelle) oder
 ## steht ALTHELD=1, bleibt der bisherige Held (held.bin).
 const KAMPF_BEW := "res://daten/kampf-bewegungen.bin"
-const KAMPF_SCHLEIFEN := ["Kampfstehen", "P1_IdleCombat", "P2_IdleCombat", "P2_IdleBlock", "Pro_Sword_Idle", "SS_IdleCombat", "SS_WalkForward", "SS_RunForward", "SS_WalkBackwards", BOGEN_RUHE]
+const KAMPF_SCHLEIFEN := ["Kampfstehen", "P1_IdleCombat", "P2_IdleCombat", "P2_IdleBlock", "Pro_Sword_Idle", "SS_IdleCombat", "SS_WalkForward", "SS_RunForward", "SS_WalkBackwards", BOGEN_RUHE, ARMBRUST_RUHE]
 ## 406: was held_kampf.py zu den Bewegungen misst (Tempo von Gehen und Rennen, Griff von Schild und Schwert, Aufschlag)
 const KAMPF_INFO := "res://daten/kampf-bewegungen.json"
 ## 438a: Sturz_<lage> und Auf_<lage> des Kaufhelden (sturz_kampf.py), Waffe und Schild schon beim Bau vom Körper freigerechnet
@@ -646,6 +646,7 @@ func _kaufheld() -> Node3D:
 		lib.add_animation(e[1], an)
 	_angriff_gang(lib)
 	_einhand_stich_klonen(lib)
+	_armbrust_bewegung(lib, sk, pfad, f)
 	kauf = true
 	return m
 
@@ -837,7 +838,7 @@ func _handwaffe_sichtbar(zeigen: bool) -> void:
 		if at.has_meta("was") and String(at.get_meta("was")) == _wurf_hand_meta:
 			at.visible = zeigen
 
-## Kennung des Modells der Waffe in der Hand, "" ohne Waffe oder ohne Modell (die Armbrust hat noch keins)
+## Kennung des Modells der Waffe in der Hand, "" ohne Waffe oder ohne Modell
 func _waffe_id() -> String:
 	var w = _in_hand()
 	if w == null or String(w.id) == "":
@@ -862,10 +863,123 @@ func _waffe_id() -> String:
 	return String(w.id)
 
 
+## Bogen, nicht Armbrust („crossbow“ enthält „bow“, K1-045)
+static func _ist_bogen(id: String) -> bool:
+	return id.contains("bow") and not id.contains("crossbow")
+
+
 ## 999: der Bogen steht in der linken Faust (alt Dress.bow: „A bow in the left hand, standing upright“), jede andere Waffe rechts
 func _waffenhand() -> String:
 	var w = _in_hand()
-	return "L" if w != null and bool(w.ranged) and String(w.id).contains("bow") else "R"
+	return "L" if w != null and bool(w.ranged) and _ist_bogen(String(w.id)) else "R"
+
+
+## K1-045 Armbrust: die abgenommene Schussbewegung (regeln/armbrust_schuss.json), ihr erstes Bild ist die Ruhe im Kampf. In jeder anderen
+## Bewegung (Gang, Wende, Zucken, Ausweichen) hält ArmbrustHaltung die Arme in dieser Ruhe; Werte: waffen_stopp.json „armbrust“
+const ARMBRUST_RUHE := "Armbrust_ruhe"
+func _armbrust() -> bool:
+	return kauf and fighter.monster == null and anim != null and anim.has_animation(ARMBRUST_RUHE) and Tragen.art_von(_waffe_id()) == "armbrust"
+
+
+func _armbrust_bewegung(lib: AnimationLibrary, sk: Skeleton3D, pfad: String, becken: float) -> void:
+	var r := Tragen.armbrust_regel()
+	if r.is_empty() or Tragen.armbrust_bewegung().is_empty():
+		return
+	for nm: String in [String(r["schuss"]), ARMBRUST_RUHE]:
+		var an := Tragen.armbrust_animation(sk, pfad, becken, nm == ARMBRUST_RUHE)
+		an.loop_mode = Animation.LOOP_LINEAR if nm == ARMBRUST_RUHE else Animation.LOOP_NONE
+		if lib.has_animation(nm):
+			lib.remove_animation(nm)
+		lib.add_animation(nm, an)
+
+
+class ArmbrustHaltung extends ZweiStuetzhand:
+	var arme := 1.0      # Anteil der Ruhe an den Armen
+	var rumpf := 1.0
+	var links := 1.0     # Anteil der linken Hand am Schaft
+	var bild := 0.0      # Bild der Schussbewegung, 0 = Ruhe; die Haltung je Volk (ArmHold) verzöge sonst das Zielen (Orkblütiger 9 Grad)
+
+	func _process(dt: float) -> void:
+		super(dt)
+		if anim == null:
+			return
+		var r := Tragen.armbrust_regel()
+		var nm := String(anim.current_animation)
+		var frei: bool = (r["frei"] as Array).any(func(x: String) -> bool: return nm.begins_with(x))
+		var fps := float(Tragen.armbrust_bewegung()["fps"])
+		var ende := float(r["ende_s"]) * fps
+		if nm == String(r["schuss"]):
+			bild = clampf(anim.current_animation_position * fps, 0.0, ende)
+		elif bild > float(r["ziel_bild"]):     # unterbrochen: weich zurück in die Ruhe
+			bild = move_toward(bild, ende, dt * fps * float(r["zurueck_tempo"]))
+			if bild >= ende:
+				bild = 0.0
+		else:
+			bild = move_toward(bild, 0.0, dt * fps * float(r["zurueck_tempo"]))
+		var je := dt / maxf(float(r["blende_s"]), 0.01)
+		arme = move_toward(arme, 0.0 if frei else 1.0, je)
+		rumpf = move_toward(rumpf, 0.0 if frei else float((r["rumpf_je"] as Dictionary).get(nm, 1.0)), je)
+		links = move_toward(links, 0.0 if frei else 1.0, je)
+
+	func cache_schluessel() -> Array:
+		return [bool(active), arme, rumpf, links, bild]
+
+	func _process_modification() -> void:
+		var sk := get_skeleton()
+		if sk == null or modell == null:
+			return
+		Tragen.armbrust_haltung(sk, arme, rumpf, bild)
+		var b := (sk.global_transform.affine_inverse() * modell.global_transform).basis.orthonormalized()
+		Tragen.armbrust_links(sk, Basis(b.x, b.z, b.y), links)
+
+
+## K1-045: was kampf_ui.gd und kampfort.gd vom Schuss wissen wollen, wie schuss_held.gd; der Bolzen liegt auf der Schiene statt an der Zughand
+class SchussArmbrust extends SchussHeld:
+	func einrichten(f: Node3D, _ap: AnimationPlayer) -> bool:
+		var r := Tragen.armbrust_regel()
+		figur = f
+		bewegung = String(r["schuss"])
+		LOS = float(r["los_s"])
+		DAUER = float(r["ende_s"])
+		return true
+
+	func _waffe() -> Node3D:
+		return figur.model.find_child("Waffe", true, false) as Node3D if figur != null and figur.model != null else null
+
+	func pfeil_lang() -> float:
+		var w := _waffe()
+		return 0.0 if w == null else float(Tragen.armbrust_regel()["bolzen_m"]) * w.global_basis.get_scale().y
+
+	func pfeil_in_hand() -> bool:
+		return false
+
+	func sehne_zug() -> float:
+		return 0.0
+
+	func hand_welt(sk: Skeleton3D, sd: String) -> Variant:
+		var w := _waffe()
+		if not sd.to_lower().ends_with("_r") or w == null:
+			return super(sk, sd)
+		return null if t < 0.0 else w.global_transform * Tragen._v(Tragen.armbrust_regel()["nocke"])
+
+
+## der Bolzen, der in Ruhe auf der Schiene liegt; im Schuss zeigt ihn der, der losfliegt, danach legt der Held neu an (neu_s)
+var armbrust_bolzen: Node3D = null
+func _bolzen_auflegen(w: Node3D) -> void:
+	if kampfort == null or kampfort.get("ui") == null:
+		return
+	var r := Tragen.armbrust_regel()
+	armbrust_bolzen = kampfort.ui.pfeil_koerper(float(r["bolzen_m"]))
+	armbrust_bolzen.name = "Bolzen"
+	armbrust_bolzen.transform = Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Tragen._v(r["nocke"]))     # Pfeil nach -Z, Schaft nach +Y
+	w.add_child(armbrust_bolzen)
+
+
+func _bolzen_takt() -> void:
+	if armbrust_bolzen == null or not is_instance_valid(armbrust_bolzen):
+		return
+	var t: float = schuss_armbrust.t if schuss_armbrust != null else -1.0
+	armbrust_bolzen.visible = not down and (t < 0.0 or t >= float(Tragen.armbrust_regel()["neu_s"]))
 
 
 ## 999: nach „Waffe wechseln“ die andere Waffe in der Hand (die Meldung der Regeln bringt „drawn“, kampfort.gd); eine zweihändige
@@ -984,6 +1098,8 @@ func _feste_faust(sk: Skeleton3D, main: String) -> void:
 		sk.remove_child(alt)
 		alt.queue_free()
 	var welche := "einhand" if Tragen.gang_von(main, false) == "einhand" or not Arena.stoss_regel(main).is_empty() or main in _zwei_waffen() else ("stab" if Tragen.art_von(main) == "stab" else "")
+	if Tragen.art_von(main) == "armbrust":     # K1-045
+		welche = "einhand"
 	var s_ := "r"
 	if _waffenhand() == "L":     # 4.4.1 Bogen links: eigene feste Faust, die linke Hand gespiegelt
 		welche = "bogen" if Tragen.art_von(main) == "bogen" else ""
@@ -993,6 +1109,14 @@ func _feste_faust(sk: Skeleton3D, main: String) -> void:
 	for at in sk.find_children("*", "BoneAttachment3D", true, false):
 		if at.has_meta("was") and String(at.get_meta("was")) == main and at.get_child_count() > 0:
 			var w_node := at.get_child(0) as Node3D
+			if Tragen.art_von(main) == "armbrust":
+				var ah := ArmbrustHaltung.new()
+				ah.name = "ZweiStuetzhand"     # derselbe Platz vor der festen Faust, dieselbe Abfrage im Schichten-Schlüssel
+				ah.waffe = w_node
+				ah.modell = model
+				ah.anim = anim
+				sk.add_child(ah)
+				_bolzen_auflegen(w_node)
 			if s_ == "r" and main in _zwei_waffen():
 				var zs := ZweiStuetzhand.new()
 				zs.name = "ZweiStuetzhand"
@@ -1330,7 +1454,7 @@ func _hold(sk: Skeleton3D, side: String, what: String, grip := GRIP_CM * CM, pal
 			o = Vector3(0, grip * 0.35, 0) - inward * 4.0 * CM + front * 3.0 * CM     # gedreht stach die Faust durchs Brett
 		else:
 			o = Vector3(0, grip * 0.35, 0) - inward * 4.0 * CM
-	elif what.contains("bow"):
+	elif _ist_bogen(what):
 		# 348.7 Späher: Bogen ungespannt in Ruhe wie Dress.bow: aufrecht in der Faust, der obere Wurfarm 15° zum Gegner geneigt,
 		# die Sehne zum Körper
 		var up := (-down * cos(deg_to_rad(15.0)) + fwd * sin(deg_to_rad(15.0))).normalized()
@@ -1383,7 +1507,7 @@ func _hold(sk: Skeleton3D, side: String, what: String, grip := GRIP_CM * CM, pal
 		var edge := (fwd - ax * fwd.dot(ax)).normalized()
 		b = Basis(edge, ax, edge.cross(ax))
 		o = Vector3(0, grip, 0) + inward * palm
-	elif not faust.is_empty() and not what.contains("bow") and what not in STAFFS:
+	elif not faust.is_empty() and not _ist_bogen(what) and what not in STAFFS:
 		# 403 Kaufkörper: Griff im Faustloch, Klinge (Stab) längs des Faustlochs zum Daumen hin, Schneide in der Ebene mit dem Handknochen
 		var ax: Vector3 = (faust["achse"] as Vector3).normalized()
 		var edge := Vector3.UP - ax * Vector3.UP.dot(ax)
@@ -1407,7 +1531,7 @@ func _hold(sk: Skeleton3D, side: String, what: String, grip := GRIP_CM * CM, pal
 	w.transform = Transform3D(Basis(b.x * size, b.y * size, b.z * size), o)
 	# 999: der Bogen des Helden links ist seine Waffe (cast_point: der Pfeil geht vom Bogen aus); beim Späher bleibt es, wie es war
 	var ist_fokus := String(Katalog.eintrag(what).get("art", "")) == "fokus"
-	w.name = "Waffe" if side == "R" or (fighter.monster == null and what.contains("bow")) else ("Fokus" if ist_fokus else "Schild")
+	w.name = "Waffe" if side == "R" or (fighter.monster == null and _ist_bogen(what)) else ("Fokus" if ist_fokus else "Schild")
 	w.set_meta("stab", what in STAFFS or what in ["staff-schamane", "wand"])     # 348.7b: Zauber ab der Stabspitze (cast_point); 1587 Zauberstab
 	# 175 C (Chef 17.12., 08:15; Griff am Ende, Sokrates 08:16 „Punkt 1, der Griff am Ende … passen so“): in Stab_vor und Stab_sprung hält
 	# der Held den Stab wie der Satz sein Schwert (regeln/stab.json, Handrahmen wie der Schild oben), die Mitte mitte_m vor der Hand;
@@ -1666,7 +1790,7 @@ func _play(name: String, blend := 0.15, ab := 0.0) -> void:
 		# Chef 20.12. (Kampfstehen ohne Schild): Hieb, Treffer und Ausweichen beginnen in der Haltung mit Schild; aus der erhobenen Klinge
 		# sprang sie mit der kurzen Blende (0,03–0,08 s). Die Paraden P1_ beginnen schon in der neuen Haltung
 		# (ebenso aus der Haltung mit Bogen)
-		if anim.current_animation == "P1_IdleCombat" and not name.begins_with("P1_") or anim.current_animation == _zwei_ruhe() and name != _zwei_ruhe() and not name.begins_with("P2_") or anim.current_animation == BOGEN_RUHE and name != BOGEN_RUHE:
+		if anim.current_animation == "P1_IdleCombat" and not name.begins_with("P1_") or anim.current_animation == _zwei_ruhe() and name != _zwei_ruhe() and not name.begins_with("P2_") or anim.current_animation == BOGEN_RUHE and name != BOGEN_RUHE or anim.current_animation == ARMBRUST_RUHE and name != ARMBRUST_RUHE and name != String(Tragen.armbrust_regel().get("schuss", "")):
 			blend = maxf(blend, float(_parade_gegner_regel().get("held_stand_blende_s", 0.0)))
 		if name in PARTEI_GRUND and (name == BOGEN_RUHE) != (anim.current_animation == BOGEN_RUHE):     # K1-021: zwischen Sehne und Klinge
 			blend = maxf(blend, float(SchussHeld.lade().get("ruhe_blende_s", 0.0)))
@@ -1736,7 +1860,7 @@ func _play(name: String, blend := 0.15, ab := 0.0) -> void:
 ## Ruhebewegung der UAL (Idle_Loop, aus ihr Kampfstehen in kampf.py) atmet selbst zweimal in 2,5 s (Schulter 2,1 cm, Kopf 4°; gemessen
 ## 01.11.), beide Helden im Gleichtakt: in den Ruhebewegungen des Kampfs bleibt darum ihr erstes Bild stehen (_ohne_atem), das auch
 ## Anfang und Ende jeder Kampfbewegung ist, und nur die Schicht atmet.
-const ATEM_RUHE := ["Kampfstehen", "P1_IdleCombat", "P2_IdleCombat", "P2_IdleBlock", "Stehen", "SS_IdleCombat", BOGEN_RUHE]
+const ATEM_RUHE := ["Kampfstehen", "P1_IdleCombat", "P2_IdleCombat", "P2_IdleBlock", "Stehen", "SS_IdleCombat", BOGEN_RUHE, ARMBRUST_RUHE]
 var atem = null
 
 func _atem_an() -> void:
@@ -1957,7 +2081,7 @@ func _einhand_ohne_schild() -> bool:
 		return false
 	var w: Variant = _in_hand()
 	var main: String = "" if w == null or w.get("id") == null else String(w.get("id"))
-	if main == "" or Tragen.art_von(main) == "bogen" or main in Tragen.GANG_BOGEN:
+	if main == "" or Tragen.art_von(main) in ["bogen", "armbrust"] or main in Tragen.GANG_BOGEN:
 		return false
 	if Tragen.art_von(main) == "stab" or (Tragen.gang_von(main, false) == "axt" and Arena.stoss_regel(main).is_empty()):     # wer stößt, führt einhändig
 		return false
@@ -2020,6 +2144,9 @@ func _idle(blende := -1.0) -> void:
 		return
 	if _bogen_haltung():
 		_play(BOGEN_RUHE, blende if blende >= 0.0 else 0.2)
+		return
+	if _armbrust():
+		_play(ARMBRUST_RUHE, blende if blende >= 0.0 else 0.2)
 		return
 	if kauf and anim and anim.has_animation("Kampfstehen") and not _stab():
 		# 403: die Klinge liegt im Faustloch wie in kampf.py; in Stehen (UAL) zeigte sie waagerecht nach vorn auf Hüfthöhe
@@ -2097,6 +2224,7 @@ func _process(_dt: float) -> void:
 		_paw_shadow_update()
 	_schritt_sync(_dt)
 	if fighter.monster == null:
+		_bolzen_takt()
 		_koecher_griff_takt()
 		_partei_blick(_dt)
 	# 2188.4 Sichtung (wege_15894 durch: der Grabhund drehte in Ruhe zum Helden, während der nah an ihm vorbei vorstieß): kein Drehen in
@@ -2572,7 +2700,7 @@ func _schritt_sync(dt: float) -> void:
 var wende := ""
 var wende_start := 0.0
 var _wende_kurve = null     # Leute.kauf_wende(anim), einmal je Figur
-const PARTEI_GRUND := ["SS_IdleCombat", "P1_IdleCombat", "P2_IdleCombat", "P2_IdleBlock", "Kampfstehen", "Stehen", "Pro_Sword_Idle", BOGEN_RUHE]
+const PARTEI_GRUND := ["SS_IdleCombat", "P1_IdleCombat", "P2_IdleCombat", "P2_IdleBlock", "Kampfstehen", "Stehen", "Pro_Sword_Idle", BOGEN_RUHE, ARMBRUST_RUHE]
 ## 2179: Grad je Sekunde, mit denen Held und Gefährten zu einer neuen Richtung drehen (Losgehen, Ausholen): bei 30 Bildern/s 12° je Bild
 const PARTEI_DREH_DPS := 360.0
 ## 2179: so schnell dreht die Partei vor dem Losgehen mit der Drehbewegung (Spitze der weichen Wende, drehen_15894: 135°/s)
@@ -2607,10 +2735,10 @@ func _drehe_vor(dir: Vector3, t: float) -> void:
 	anim.play(n, Leute.WENDE_BLEND * (maxf(takt, 1.0) if anim.current_animation == "P1_IdleCombat" else 1.0))
 	anim.seek(0.0, true)
 	anim.speed_scale = takt
-	if _bogen_haltung() or _zweihand_schwert():     # die angehängte Haltung begänne sonst ohne Blende (Hand 21 cm in einem Bild)
-		var zr := BOGEN_RUHE if _bogen_haltung() else _zwei_ruhe()
+	if _bogen_haltung() or _zweihand_schwert() or _armbrust():     # die angehängte Haltung begänne sonst ohne Blende (Hand 21 cm in einem Bild)
+		var zr := BOGEN_RUHE if _bogen_haltung() else (ARMBRUST_RUHE if _armbrust() else _zwei_ruhe())
 		anim.set_blend_time(n, zr, float(_parade_gegner_regel().get("held_stand_blende_s", 0.0)))
-	for g in ([BOGEN_RUHE] if _bogen_haltung() else ([_zwei_ruhe()] if _zweihand_schwert() else PARTEI_GRUND)):     # 2199: endet die Wende vor dem nächsten Tun, steht er in der Grundhaltung, nicht ohne Bewegung
+	for g in ([BOGEN_RUHE] if _bogen_haltung() else ([_zwei_ruhe()] if _zweihand_schwert() else ([ARMBRUST_RUHE] if _armbrust() else PARTEI_GRUND))):     # 2199: endet die Wende vor dem nächsten Tun, steht er in der Grundhaltung, nicht ohne Bewegung
 		if anim.has_animation(g):
 			anim.queue(g)
 			break
@@ -4722,7 +4850,7 @@ func _koecher_griff_takt() -> void:
 		_play(BOGEN_RUHE, float(gd.get("aus_blende_s", 0.0)))
 
 func _schuss_fertig() -> void:
-	if schuss != null and schuss == schuss_held:     # (7) Teil B: gilt nur für diesen Schuss (der Held kann die Waffe wechseln)
+	if schuss != null and schuss in [schuss_held, schuss_armbrust]:     # (7) Teil B: gilt nur für diesen Schuss (der Held kann die Waffe wechseln)
 		schuss = null
 	_face()
 	if not _starte_koecher_griff():
@@ -4731,17 +4859,26 @@ func _schuss_fertig() -> void:
 
 ## (7) Teil B (Chef 06.12., 19:28: Schuss für Held und Söldner): Held und Gefährten auf dem Kaufkörper mit einem Bogen in der Hand
 ## schießen mit der gekauften Bewegung (schuss_held.gd, daten/schuss-bewegungen.bin). Setzt dafür [schuss] für diesen einen Angriff,
-## strike() und der Pfeil (kampf_ui.gd) gehen dann denselben Weg wie beim Späher. Armbrust nicht (Auftrag, Klärung 7). Nur Bild.
+## strike() und der Pfeil (kampf_ui.gd) gehen dann denselben Weg wie beim Späher. Armbrust: SchussArmbrust (K1-045). Nur Bild.
 var schuss_held: Node = null
+var schuss_armbrust: Node = null
 func _schuss_waehlen(spell: bool, ranged: bool) -> void:
 	if fighter.monster != null:
 		return
-	if schuss != null and schuss == schuss_held:
+	if schuss != null and schuss in [schuss_held, schuss_armbrust]:
 		schuss = null
 	if spell or not ranged or not kauf or anim == null:
 		return
 	var w: Variant = _in_hand()
-	if w == null or not String(w.id).contains("bow") or String(w.id).contains("crossbow"):
+	if _armbrust():
+		if schuss_armbrust == null:
+			schuss_armbrust = SchussArmbrust.new()
+			schuss_armbrust.name = "SchussArmbrust"
+			schuss_armbrust.einrichten(self, anim)
+			add_child(schuss_armbrust)
+		schuss = schuss_armbrust
+		return
+	if w == null or not _ist_bogen(String(w.id)):
 		return
 	if _schuss_held_da():
 		schuss = schuss_held
@@ -4951,8 +5088,8 @@ func strike(other, e: Dictionary) -> int:
 		# fliegt beim Lösen (kampf_ui.gd _pfeil_flug)
 		_schnaufen(0.6)
 		_face_klein(other.position - position)
-		var steh := BOGEN_RUHE if schuss == schuss_held and _bogen_haltung() else "Stehen"
-		if steh != BOGEN_RUHE or anim.current_animation != BOGEN_RUHE:     # schon in ihr: nochmal anspielen nahm dem Schuss die Blende
+		var steh := BOGEN_RUHE if schuss == schuss_held and _bogen_haltung() else (ARMBRUST_RUHE if schuss == schuss_armbrust and _armbrust() else "Stehen")
+		if steh == "Stehen" or anim.current_animation != steh:     # schon in ihr: nochmal anspielen nahm dem Schuss die Blende
 			_play(steh, 0.1)
 		schuss.schiessen(other.position + Vector3.UP * (other.head().y - other.position.y) * 0.7)
 		if not schuss.fertig.is_connected(_schuss_fertig):
@@ -6504,6 +6641,8 @@ func cast_point():
 	if model == null:
 		return null
 	var w := model.find_child("Waffe", true, false) as Node3D
+	if w != null and _armbrust():     # K1-045: auf der Schiene vor der Nuss, nicht der Griff
+		return w.global_transform * (Tragen._v(Tragen.armbrust_regel()["nocke"]) + Vector3.UP * float(Tragen.armbrust_regel()["bolzen_m"]) * float(Tragen.armbrust_regel()["ab_anteil"]))
 	var off := model.find_child("Schild", true, false) as Node3D
 	if off != null and off.get_meta("stab", false):     # Schamane: Stab links (Runde 4)
 		w = off
@@ -8649,7 +8788,7 @@ func parade_liste(von: Vector3) -> Array:
 	if fighter.monster != null:     # (10) 2b
 		return _parade_gegner_namen().filter(func(x: Variant) -> bool: return anim.has_animation(String(x)))
 	var main: String = _waffe_id()
-	if main == "" or Tragen.art_von(main) == "bogen" or main in Tragen.GANG_BOGEN:
+	if main == "" or Tragen.art_von(main) in ["bogen", "armbrust"] or main in Tragen.GANG_BOGEN:
 		return []
 	var zwei := Tragen.art_von(main) == "stab" or (Tragen.gang_von(main, false) == "axt" and Arena.stoss_regel(main).is_empty())
 	var liste: Array
@@ -11154,6 +11293,7 @@ func trinke(item: String) -> int:
 		waffe.top_level = true
 		waffe.global_transform = g
 		trinkhaende.guertel = waffe
+		trinkhaende.guertel_art = Tragen.art_von(main)
 		_pose_ver += 1
 	trinkhaende.pose = "trinken_hand"
 	var tp := Feuerhaende.tz("tempo", 1.0)
