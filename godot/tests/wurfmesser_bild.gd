@@ -11,6 +11,8 @@ const Mars = preload("res://regeln/mars.gd")
 const Zauber = preload("res://kampf/zauber.gd")
 const WurfmesserFx = preload("res://kampf/wurfmesser_fx.gd")
 const Figur = preload("res://kampf/figur.gd")
+const Aufruf = preload("res://kampf/aufruf.gd")
+const TrefferFx = preload("res://kampf/treffer_fx.gd")
 
 var fehler := 0
 
@@ -440,9 +442,17 @@ func _lauf() -> void:
 	pruefe(tp_unten != Vector3.INF and tp_unten.y >= 0.80, "v8 Fledermaus tiefer Schuss (y=0.3): Einschlag liegt am Rumpf (y=%.3f >= 0.80 m)" % tp_unten.y)
 	bat_fig.queue_free()
 
-	# v8 2: kampfort.gd uebergibt wm_einstich nur fuer THROWING_KNIFE an _fx_szene2 (3D-Blut) und ui.bleed (2D-Tropfen)
-	pruefe(sz2_txt.contains("elif fx == \"THROWING_KNIFE\" and not wm_einstich.is_empty()"), "v8 Blut: _fx_szene2 setzt Einstichpunkt nur fuer THROWING_KNIFE")
-	pruefe(ko_src.contains("if fx == \"THROWING_KNIFE\" and not wm_einstich.is_empty() and wm_einstich[0] != Vector3.INF:\n\t\t\t\t\tblut_ort = wm_einstich[0]"), "v8 Blut: ui.bleed setzt Einstichpunkt nur fuer THROWING_KNIFE")
+	# v8 2: das Blut sitzt am Einstich bei Wurfmesser, Pfeil und Bolzen und bei keinem anderen Angriff (Chef 02.01., 10:31: „Spitze steckt im
+	# Körper, Blut genau dort“, auch für Pfeil und Bolzen; bis dahin nur beim Wurfmesser). Gemessen im Kampf, _blut_im_kampf; dazu am
+	# Quelltext: nur der Pfeil (kampf_ui.gd) und das treffende Wurfmesser tragen einen Einstich ein
+	if OS.get_environment("KERNTEST") != "1":     # Kerntest ohne gebaute Kaufmodelle (tools/godot/logik.py)
+		await _blut_im_kampf("Wurfmesser", "throwing_knife", "", "THROWING_KNIFE", 11)
+		await _blut_im_kampf("Pfeil", "shortbow", "", "ARROW", 2)
+		await _blut_im_kampf("Bolzen", "light_crossbow", "", "ARROW", 11)
+		await _blut_im_kampf("Langschwert", "", "", "", 3)
+		await _blut_im_kampf("Funkenpfeil", "", "Z_FUNKEN", "FIRE_BOLT", 7)
+	pruefe(ko_src.count("wm_einstich[0] = ") == 1 and ko_src.count("einstich[0] = ") == 2, "v8 Blut: kampfort.gd trägt den Einstich nur beim Wurfmesser ein (sonst versetzt ihn nur einstich_nach)")
+	pruefe(ko_src.count("einstich_nach(") == 1, "v8 Blut: nur der Pfeil ruft einstich_nach")
 	pruefe(ko_src.contains("if art == \"treffer\" and not wm_einstich.is_empty():\n\t\t\twm_einstich[0] = ziel_p"), "v8 Blut: _start_wurfmesser_fx speichert realen berechne_ziel-Punkt bei treffer")
 
 	# v8 3: wurfmesser_fx.gd nutzt spur_kopf_ab aus wurf_held.json (keine harte 0.75 im Code)
@@ -452,3 +462,58 @@ func _lauf() -> void:
 
 	print("WURFMESSER_BILD_TEST fehler=%d" % fehler)
 	quit(0 if fehler == 0 else 1)
+
+
+## Ein Kampf, bis der Held zum ersten Mal Blut schlägt: [fx] Wurfmesser oder Pfeil: Blut (bleeding) und Bluteffekt genau am Einstich;
+## jeder andere Angriff: kein Einstich
+func _blut_im_kampf(was: String, waffe: String, zauber: String, fx: String, saat: int) -> void:
+	if not FileAccess.file_exists("res://daten/held.bin"):
+		pruefe(false, "v8 Blut %s: Kaufmodelle fehlen (held.bin)" % was)
+		return
+	var h := BrsHeld.fuer_spiel("Probe", "Mensch", "Magier" if zauber != "" else "Wachsoldat")
+	h.stufe = 3
+	if waffe != "":
+		h.ablegen("OFF_HAND")
+		h.anlegen({"uid": 9801, "base": waffe, "rarity": "COMMON", "ilvl": 3, "guete": 0, "rolls": [], "unique": null})
+	h.voll()
+	var a := Aufruf.new()
+	root.add_child(a)
+	a.starte("GOBLINS", h, null, "wald", "tag", 2, -1, -1, saat, Callable(), {"platz": "lichtung", "blende": false, "eroeffnung": "NORMAL"})
+	for _i in 3:
+		await process_frame
+	var kf: Variant = a.kampf
+	kf.flaggen[kf.ui.HINWEIS_KERBEN] = true
+	kf.ui.tip_schliessen()
+	for m: Variant in kf.mars.all:
+		if m.side == "PARTY":
+			m.auto = true
+			if zauber != "":
+				m.zauber = [zauber]
+	var bis := Time.get_ticks_msec() + 25000
+	var gesehen := 0
+	while Time.get_ticks_msec() < bis and gesehen == 0:
+		await process_frame
+		var b: Dictionary = kf.ui.bleeding
+		if not b.is_empty() and String(b["by"]) == "hero" and (fx == "" or kf.fx_zahl.has(fx)):
+			gesehen = int(b["seed"])
+			var ort: Vector3 = b["ort"]
+			var stellen: Array = []
+			if fx == "ARROW":
+				stellen = kf.ui.pfeile.filter(func(x: Variant) -> bool: return is_instance_valid(x) and not x.missed).map(func(x: Variant) -> Vector3: return x.einstich[0])
+			elif fx == "THROWING_KNIFE":
+				stellen = kf.find_children("WurfmesserFx*", "", true, false).map(func(x: Variant) -> Vector3: return x._ziel)
+			if fx in ["ARROW", "THROWING_KNIFE"]:
+				pruefe(ort != Vector3.INF and stellen.any(func(x: Vector3) -> bool: return x.distance_to(ort) < 0.001), "v8 Blut %s: am Einstich (%s, Einstich %s)" % [was, ort, stellen])
+				var effekt: Array = kf.get_children().filter(func(x: Node) -> bool: return x.scene_file_path == TrefferFx.pfad(TrefferFx.fuer_anlass("treffer")))
+				var mitte := float(TrefferFx.eintrag(TrefferFx.fuer_anlass("treffer")).get("mitte_y", 0.0))
+				pruefe(effekt.any(func(x: Node3D) -> bool: return (x.position + x.basis.y * mitte).distance_to(ort) < 0.001), "v8 Blut %s: der Bluteffekt sitzt am Einstich" % was)
+			elif fx == "":     # die Klinge blutet, wo sie berührt (figur.gd blut_rufen), nie über einen Einstich
+				pruefe(kf.fx_zahl.is_empty() and kf.ui.einstich_ziel.is_empty(), "v8 Blut %s: kein Einstich" % was)
+			else:
+				pruefe(ort == Vector3.INF and kf.ui.einstich_ziel[0] == Vector3.INF, "v8 Blut %s: kein Einstich (%s)" % [was, ort])
+		if not (kf.busy or kf.playing or not kf.beats.is_empty() or kf.verhuellt):
+			kf.go_on()
+	pruefe(gesehen > 0, "v8 Blut %s: Treffer mit Blut gesehen" % was)
+	a.queue_free()
+	for _i in 3:
+		await process_frame

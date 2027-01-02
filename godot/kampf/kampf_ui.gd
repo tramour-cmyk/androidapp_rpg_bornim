@@ -3263,10 +3263,8 @@ class Pfeil extends Node3D:
 		# liegt er dort erst richtig, seit schuss.gd die Hände seiner Schicht merkt (hand_welt, 25.12.)
 		if phase == "sehne" and visible:
 			von = global_position
-			var sh: Variant = by.get("schuss")
-			if sh != null and sh.has_method("pfeil_in_hand"):
-				ab = -global_transform.basis.z.normalized()
-				ab_s = float(SchussHeld.lade().get("flug_blende_s", 0.0))
+			ab = -global_transform.basis.z.normalized()     # K1-045: auch beim Späher, seit die Bahn in den Körper zielt statt auf die Brust
+			ab_s = float(SchussHeld.lade().get("flug_blende_s", 0.0))
 		else:
 			von = bogen if bogen != null else by.position + Vector3.UP * lang
 			von -= dir * lang * koerper.scale.x * 0.85     # die Nocke an der Sehne, die Spitze knapp vor dem Bogen
