@@ -1402,6 +1402,7 @@ func _arm_goblin() -> void:
 		else:
 			sch.free()
 			print("601 Schuss %s: Gerüst ohne Arme" % fighter.id)
+		HeldFigur.held_koecher(model, sk, true, true, false, true)     # K1-045 (Chef 02.01.): auch der Späher trägt seine Pfeile auf dem Rücken
 	if _gob_art() == SHAMAN:     # Augen und der Schädel am Stab glimmen grün (Eckfarbe mit Alpha 0; goblin.py, waffen.py)
 		for m in mats:
 			m.set_shader_parameter("glut", 1.8)     # Runde 1b (Prüfer 1a: nicht zu sehen) 2,5; 1c (Prüfer 1b: gelb statt grün) 1,8
@@ -4748,7 +4749,8 @@ func setze_koecher_voll(voll: bool) -> void:
 		HeldFigur.setze_koecher_voll(sk, voll)
 
 func _koecher_aktualisieren(sk: Skeleton3D, main: String) -> void:
-	HeldFigur.held_koecher(model, sk, kauf and fighter.monster == null and Tragen.art_von(main) == "bogen", koecher_voll)
+	var fern := Tragen.art_von(main)
+	HeldFigur.held_koecher(model, sk, kauf and fighter.monster == null and fern in ["bogen", "armbrust"], koecher_voll, fern == "armbrust")
 
 func _koecher_griff_daten() -> Dictionary:
 	return HeldFigur.koecher_daten().get("pfeilgriff", {})

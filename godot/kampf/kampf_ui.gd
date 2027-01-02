@@ -1323,7 +1323,7 @@ func _build_orders() -> void:
 		m.leere_ablegen(f)     # die letzte Wurfwaffe ist geworfen: die Wahl gilt schon der anderen Waffe
 		if k.figures.has(f.id):
 			if f.pfeile != null:     # K1-120: Köcher auf dem Rücken leer; ohne Zweitwaffe legt er auch den Bogen aus der Hand
-				k.figures[f.id].setze_koecher_voll(Pfeile.summe(f.pfeile, "Bogen") > 0)     # K1-121: nur die Pfeile, Bolzen trägt er nicht sichtbar
+				k.figures[f.id].setze_koecher_voll(Pfeile.summe(f.pfeile, HeldFigur.koecher_gruppe(f.weapon())) > 0)     # Pfeile oder Bolzen, je nach Waffe (K1-045)
 				if f.weapon() == null and waffe_vorher != null:
 					k.figures[f.id].gezogen = not f.drawn
 			_waffe_nachziehen(k.figures[f.id], f.drawn)

@@ -2501,7 +2501,7 @@ func im_dunkeln() -> bool:
 ## K1-120: der Koecher auf dem Ruecken zeigt, ob noch Pfeile da sind
 func koecher_zeigen() -> void:
 	var sk := Gebiet.finde(held.modell, "Skeleton3D") as Skeleton3D if held.modell else null
-	if sk != null: HeldFigur.setze_koecher_voll(sk, Pfeile.summe(zustand.koecher, "Bogen") > 0)
+	if sk != null: HeldFigur.setze_koecher_voll(sk, Pfeile.summe(zustand.koecher, HeldFigur.koecher_gruppe(werte.waffe())) > 0)
 
 ## 1168 (410, Chef 31.10., 21:17: Waffen „innen ausgeblendet“, nach 417 geblieben): in Schenke, Laden und Haus traegt die Figur keine
 ## Waffe, weder in der Haupthand noch eine Waffe in der Nebenhand (Dolch); Schild und Fackel bleiben. Die Ausruestung im Spielstand bleibt,

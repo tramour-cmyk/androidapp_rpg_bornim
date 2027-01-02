@@ -185,7 +185,7 @@ static func da(herkunft_: String = "Wachsoldat", geschlecht := "m") -> bool:
 # Auswahl aus dem Spielstand (870.4: der Held nach BRS)
 static func wahl(w: BrsHeld, z: Zustand) -> Dictionary:
 	return {"herkunft": w.herkunft if w else "Wanderer", "volk": volk_modell(w.volk) if w else "HUMAN", "aussehen": z.aussehen if z else {},
-		"ausruestung": w.ausruestung if w else {}, "koecher_voll": Pfeile.summe(z.koecher, "Bogen") > 0 if z else true}   # K1-120
+		"ausruestung": w.ausruestung if w else {}, "koecher_voll": Pfeile.summe(z.koecher, koecher_gruppe(w.waffe() if w else null)) > 0 if z else true}   # K1-120
 
 static func vorgabe(herkunft_: String, geschlecht := "m", volk := "HUMAN") -> Dictionary:
 	var v := VORGABE.duplicate()
@@ -1246,7 +1246,7 @@ static func bewaffne(m: Node3D, sk: Skeleton3D, aus: Dictionary) -> void:
 	for alt in sk.get_children():
 		if alt is Tragen: alt.free()
 	var art := Tragen.art_von(waffe)
-	held_koecher(m, sk, art == "bogen", bool(sk.get_meta("koecher_voll", true)))   # K1-119: Rueckenkoecher bei Kurz-/Langbogen
+	held_koecher(m, sk, art in ["bogen", "armbrust"], bool(sk.get_meta("koecher_voll", true)), art == "armbrust")   # K1-119, K1-045: mit Pfeilen oder Bolzen
 	var ap := Gebiet.finde(m, "AnimationPlayer") as AnimationPlayer
 	# die Fackel belegt die linke Hand wie ein Schild: den Speer führt dann die rechte allein (Bello 29.12., 12:17)
 	var fackel := neben is Dictionary and String(Beute.grundform(String(neben.get("base", ""))).get("art", "")) == "LIGHT"
@@ -1344,6 +1344,36 @@ static func _held_koecher_ecken() -> PackedVector3Array:
 	_koecher_korpus_ecken = aus
 	return aus
 
+## K1-045 (Chef 02.01.: „alle, die einen Bogen oder eine Armbrust verwenden, dann einen Köcher tragen müssen“): wessen Vorrat der Köcher zeigt
+static func koecher_gruppe(waffe: Variant) -> String:
+	var id := String(waffe.get("base", waffe.get("id", ""))) if waffe is Dictionary else ""
+	return "Armbrust" if Tragen.art_von(id) == "armbrust" else "Bogen"
+
+## die Bolzen im Köcher: derselbe Körper wie im Flug (kampf_ui.gd pfeil_koerper), Spitze unten, zu einem Netz vereint
+static var _koecher_bolzen_netz: ArrayMesh = null
+static func _koecher_bolzen() -> MeshInstance3D:
+	var n := MeshInstance3D.new()
+	n.name = "Koecher_Bolzen"
+	if _koecher_bolzen_netz == null:
+		var bk: Dictionary = _koecher_hk()["bolzen"]
+		var eins: Node3D = load("res://kampf/kampf_ui.gd").pfeil_koerper(float(Tragen.armbrust_regel()["bolzen_m"]) * float(bk["laenge"]))
+		var je := {}     # Stoff -> Netz aller Bolzen
+		for o: Array in bk["orte"]:     # [links, hinten, Neigung zur Seite, Neigung nach hinten in Grad]
+			var t := Transform3D(Basis.from_euler(Vector3(deg_to_rad(float(o[3])), 0.0, deg_to_rad(float(o[2])))) * Basis(Vector3.RIGHT, -PI / 2.0), Vector3(float(o[0]), float(bk["oben_m"]), float(o[1])))
+			for mi: MeshInstance3D in eins.find_children("*", "MeshInstance3D", true, false):
+				for f in mi.mesh.get_surface_count():
+					var stoff := mi.get_active_material(f)
+					if not je.has(stoff):
+						je[stoff] = SurfaceTool.new()
+					(je[stoff] as SurfaceTool).append_from(mi.mesh, f, t * im_raum(eins, mi))
+		eins.free()
+		_koecher_bolzen_netz = ArrayMesh.new()
+		for stoff: Material in je:
+			(je[stoff] as SurfaceTool).commit(_koecher_bolzen_netz)
+			_koecher_bolzen_netz.surface_set_material(_koecher_bolzen_netz.get_surface_count() - 1, stoff)
+	n.mesh = _koecher_bolzen_netz
+	return n
+
 static func ist_koecher_voll(sk: Skeleton3D) -> bool:
 	return true if sk == null else bool(sk.get_meta("koecher_voll", true))
 
@@ -1354,9 +1384,11 @@ static func setze_koecher_voll(sk: Skeleton3D, voll: bool) -> void:
 	var ba := sk.get_node_or_null(String(hk.get("node", "HeldKoecher")))
 	if ba == null: return
 	var pf := ba.find_child(String(hk.get("pfeile_node", "Koecher_Pfeile")), true, false) as Node3D
-	if pf: pf.visible = voll
+	var bo := ba.find_child("Koecher_Bolzen", true, false) as Node3D
+	if bo: bo.visible = voll
+	if pf: pf.visible = voll and bo == null
 
-static func held_koecher(m: Node3D, sk: Skeleton3D, an: bool, voll := true) -> void:
+static func held_koecher(m: Node3D, sk: Skeleton3D, an: bool, voll := true, bolzen := false, gebeugt := false) -> void:
 	if sk == null: return
 	sk.set_meta("koecher_voll", voll)
 	var hk := _koecher_hk()
@@ -1397,6 +1429,7 @@ static func held_koecher(m: Node3D, sk: Skeleton3D, an: bool, voll := true) -> v
 		body_pts.append_array(haut_punkte(m, sk, true, x, lagen))
 	if body_pts.is_empty(): body_pts = haut_punkte(m, sk, true, null, lagen)
 	var rk_cfg: Dictionary = hk.get("ruecken", {})
+	if gebeugt: rk_cfg = rk_cfg.merged(hk.get("ruecken_gebeugt", {}), true)     # der krumme Rücken des Goblins
 	var li := ruecken_linie(body_pts, y3 + float(rk_cfg.get("band_unten_m", 0.0)) * s_k, y3 + float(rk_cfg.get("band_oben_m", 0.0)) * s_k)
 	var steig: float = clampf(float(li[1]) * float(rk_cfg.get("steigung_faktor", 0.0)) if not li.is_empty() else 0.0, float(rk_cfg.get("steigung_min", 0.0)), float(rk_cfg.get("steigung_max", 0.0)))
 	var ist_robe := String(m.get_meta("tracht", "")).contains("ROBE")
@@ -1445,6 +1478,8 @@ static func held_koecher(m: Node3D, sk: Skeleton3D, an: bool, voll := true) -> v
 	d.transform = brust.affine_inverse() * t
 	ba.add_child(d)
 	Gebiet.male(d, null, int(hk.get("farb_modus", 2)), [])
+	if bolzen:
+		d.add_child(_koecher_bolzen())
 	setze_koecher_voll(sk, voll)
 
 # 531 (Chef 03.11., 23:42: „Garrick wie alt …: Langbogen auf dem Rücken“): was eine Person ohne Hand auf dem Rücken trägt, Modelle aus

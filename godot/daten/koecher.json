@@ -23,6 +23,13 @@
    "steigung_min": -0.05,
    "steigung_max": 0.04
   },
+  "_ruecken_gebeugt": "K1-045: Goblin-Spaeher, der Koecher folgt dem krummen Ruecken ganz; uebrige Werte aus ruecken",
+  "ruecken_gebeugt": {
+   "band_unten_m": -0.31,
+   "band_oben_m": 0.27,
+   "steigung_faktor": 1.0,
+   "steigung_max": 0.7
+  },
   "neigung_z": {
    "umhang": 0.11,
    "robe": 0.15
@@ -34,6 +41,12 @@
    "umhang_skala_m": 0.055,
    "robe_basis_m": 0.052,
    "robe_skala_m": 0.065
+  },
+  "_bolzen": "K1-045: laenge: Anteil des Bolzens im Flug (waffen_stopp.json bolzen_m); oben_m: so hoch stehen die Federn im Modell des Koechers (Rand 0.286); orte: je Bolzen [links, hinten, Neigung zur Seite, Neigung nach hinten] in m und Grad",
+  "bolzen": {
+   "laenge": 1.0,
+   "oben_m": 0.40,
+   "orte": [[0.0, 0.005, 0, 0], [0.032, 0.0, -5, 2], [-0.032, 0.002, 5, -2], [0.016, 0.026, -2, 5], [-0.017, 0.027, 3, 4], [0.014, -0.02, -3, -3], [-0.015, -0.019, 2, -4]]
   },
   "raster_m": 0.015,
   "such_radius": 1,
