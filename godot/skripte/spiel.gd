@@ -1332,7 +1332,7 @@ func oeffne_kiste(k: Dictionary) -> void:
 		var sk := Skript.new()
 		sk.say_t({}, schloss_verschlossen(stufe))
 		sk.knopf(schloss_text("knopf_knacken"), [{"art": "truhe_knacken", "kiste": k}])
-		sk.knopf(schloss_text("knopf_aufbrechen"), [{"art": "truhe_aufbrechen", "kiste": k}])
+		_knopf_aufbrechen(sk, stufe, k)
 		# K1-151: Graks Schlüssel schließt immer, auch nach Lyras Ketten (dort verbraucht, geschichte.gd), sonst hinge die Truhe an der Reihenfolge
 		if k.has("schluessel"): sk.knopf(Katalog.eintrag(String(k["schluessel"]))["name"], [{"art": "truhe_schluessel", "kiste": k}])
 		spiele(sk.befehle)
@@ -1341,10 +1341,13 @@ func oeffne_kiste(k: Dictionary) -> void:
 	if bef.is_empty(): ui.sage([{"text": Sprache.u("chestEmpty")}])
 	spiele(bef)
 
-func _gib_kisteninhalt(k: Dictionary) -> Array:
+func _gib_kisteninhalt(k: Dictionary, aufgebrochen := false) -> Array:
 	var id := "kiste:" + String(k["id"])   # GameState.openedChests
 	zustand.setze(id)
-	klang("effekt", ["chest"])
+	# K1-157 (Chef 02.01., 17:21): Aufbrechen kracht, daten/klang/sfx/krach_1 bis krach_3 im Wechsel; solange sie fehlen, der alte Klang
+	var kl := get_node_or_null("/root/Klang")
+	var nr: int = kl.naechste_aufnahme("krach") if aufgebrochen and kl else -1
+	klang("effekt", ["krach", 0.8, 1.0, nr] if nr >= 0 else ["chest"])
 	if gebiet: gebiet.truhe_oeffnen(String(k["id"]), false)
 	var bef: Array = []
 	if String(k["id"]) == Geschichte.GRAK_TRUHE: bef.append({"art": "sagen", "text": Geschichte.GRAK_TRUHE_SATZ})
@@ -1378,6 +1381,22 @@ static func knacken_fenster_ms(hw: BrsHeld, stufe: int) -> float:
 static func knackt_leicht(hw: BrsHeld, stufe: int) -> bool:
 	var fert := String(knacken_werte()["fertigkeit"])
 	return BrsFertigkeit.rang(hw.fertigkeit(fert)) > stufe - 1
+
+## K1-157 (Chef 02.01., 17:20): mit Kraft geht ein Schloss erst ab diesem Wert auf
+static func aufbrechen_ab(stufe: int) -> int: return int(knacken_stufe_daten(stufe)["kraft_ab"])
+
+const AUFBRECHEN_AB := {"de": "Aufbrechen (ab\u00a0Kraft\u00a0%d)", "en": "Force (from Strength\u00a0%d)"}   # wie „ab Stufe %d tragbar“ (menue.gd); Abnahme offen
+
+## wer zu schwach ist, sieht den Knopf grau mit der nötigen Kraft („aus“: _sperre_knoepfe, _knopf_gewaehlt)
+func _knopf_aufbrechen(sk: Skript, stufe: int, k: Dictionary) -> void:
+	var ab := aufbrechen_ab(stufe)
+	if held_werte().wert("kraft") >= ab:
+		sk.knopf(schloss_text("knopf_aufbrechen"), [{"art": "truhe_aufbrechen", "kiste": k}])
+		return
+	var text := {}
+	for s: String in AUFBRECHEN_AB: text[s] = String(AUFBRECHEN_AB[s]) % ab
+	sk.knopf(text, [])
+	sk.befehle[-1]["aus"] = true
 
 static func schloss_text(schluessel: String):
 	Sprache.lade()
@@ -1421,7 +1440,7 @@ func truhe_aufbrechen_ergebnis(k: Dictionary) -> Array:
 	var sk := Skript.new()
 	_schloss_variante(sk, zustand, "aufgebrochen")
 	var bef := sk.befehle
-	bef.append_array(_gib_kisteninhalt(k))
+	bef.append_array(_gib_kisteninhalt(k, true))
 	return bef
 
 func _knacke_truhe(k: Dictionary) -> void:
@@ -1910,6 +1929,7 @@ func weiter() -> void:
 				knopf_offen = _knopf_danach()   # 842: Knoepfe (Probe, Kaufen, 1086 Gold) stehen unter der letzten Zeile davor
 				Steuerung.knoepfe_an(e, knopf_offen)
 				zeige(e)
+				_sperre_knoepfe()
 				return
 			"flagge":
 				zustand.setze(String(c["flagge"]))
@@ -1986,7 +2006,7 @@ func weiter() -> void:
 				else:
 					_knacke_truhe(tk)
 					return
-			"truhe_aufbrechen":   # K1-090: klappt immer, erzeugt Laerm (herde.gd)
+			"truhe_aufbrechen":   # K1-090, K1-157: ab der Kraft des Schlosses, erzeugt Laerm (herde.gd)
 				var ab := truhe_aufbrechen_ergebnis(c["kiste"])
 				for i in range(ab.size() - 1, -1, -1): szene.push_front(ab[i])
 			"truhe_schluessel":   # K1-151
@@ -2024,9 +2044,29 @@ func _knopf_ausgelassen() -> void:
 	knopf_offen = []
 	ui.naechste()
 
+## K1-157: Wahlen mit „aus“ stehen grau und tun nichts (Spielstaende.knopf ohne [an]), am selben Platz und mit demselben Umbruch
+func _sperre_knoepfe() -> void:
+	if not knopf_offen.any(func(k: Dictionary) -> bool: return bool(k.get("aus", false))): return
+	var da := ui.text_knopf.find_children("*", "PanelContainer", true, false).filter(func(p: Node) -> bool: return String(p.get_meta("knopf", "")) == "haupt")
+	for i in mini(da.size(), knopf_offen.size()):
+		if not bool(knopf_offen[i].get("aus", false)): continue
+		var alt: PanelContainer = da[i]
+		var neu := Spielstaende.knopf("haupt", Sprache.t(knopf_offen[i]["knopf"]), Callable(), false, false)
+		neu.size_flags_horizontal = alt.size_flags_horizontal
+		var von := alt.find_child("Text", true, false) as Label
+		var nach := neu.find_child("Text", true, false) as Label
+		nach.autowrap_mode = von.autowrap_mode
+		nach.custom_minimum_size = von.custom_minimum_size
+		nach.size_flags_horizontal = von.size_flags_horizontal
+		nach.horizontal_alignment = von.horizontal_alignment
+		alt.add_sibling(neu)
+		alt.get_parent().remove_child(alt)
+		alt.queue_free()
+
 func _knopf_gewaehlt(nr := 0) -> void:
 	if knopf_offen.is_empty() or nr < 0 or nr >= knopf_offen.size(): return
 	var k: Dictionary = knopf_offen[nr]
+	if bool(k.get("aus", false)): return   # K1-157: grau
 	knopf_offen = []
 	var bef: Array = k.get("dann", [])
 	var auf := ""

@@ -3,7 +3,7 @@ extends SceneTree
 # Prueft: ding-lockpick.bild, Dietrich-Katalog & Thessa-Kauf (unbegrenzt, 5 Gold), Startbestand Herumtreiber (2 / andere 0),
 # exakt 5 verschlossene Truhen ohne Fallen (forest_1 leicht, deep_3/deep_4/cave_2/cave_4 mittel), Freischaltung Schloesser knacken,
 # wortgetreue Texte [954a.1.*], Bratring-Skalierung & Live-Ring, Knacken-Fehlschlag/-Erfolg/-Ohne-Dietrich/-Leicht,
-# sowie Kraft-Aufbrechen (klappt immer, 0 Uebung, 0 Dietrich, Laerm-Radius 7 Felder Manhattan in herde.gd).
+# sowie Kraft-Aufbrechen (K1-157: leicht ab Kraft 5, mittel ab 7, sonst grau, truhe_aufbrechen_k1_157; 0 Uebung, 0 Dietrich, Laerm-Radius 7 Felder Manhattan in herde.gd).
 # Aufruf: godot --headless --path godot -s res://tests/schloss_truhen_515.gd
 
 var fehler := 0
@@ -208,7 +208,7 @@ func _lauf() -> void:
 	# Oeffnen zeigt Schloss-Dialog mit 2 Knoepfen; Abbruch laesst Truhe zu
 	spiel.oeffne_kiste(k_f1)
 	pruefe(spiel.knopf_offen.size() == 2 and not spiel.zustand.has("kiste:forest_1"), "forest_1 oeffnet Schloss-Wahl mit 2 Knoepfen")
-	pruefe(String(spiel.knopf_offen[0]["knopf"]["de"]) == "Knacken (Schlösser knacken)" and String(spiel.knopf_offen[1]["knopf"]["de"]) == "Aufbrechen (Kraft)", "beide Knopf-Beschriftungen wortgetreu")
+	pruefe(String(spiel.knopf_offen[0]["knopf"]["de"]) == "Knacken (Schlösser knacken)" and String(spiel.knopf_offen[1]["knopf"]["de"]) == "Aufbrechen (ab\u00a0Kraft\u00a05)" and bool(spiel.knopf_offen[1].get("aus", false)), "Knopf-Beschriftungen: Knacken wortgetreu, Aufbrechen grau mit noetiger Kraft (Herumtreiber Kraft %d)" % spiel.held_werte().wert("kraft"))
 	spiel._knopf_ausgelassen()
 	pruefe(not spiel.zustand.has("kiste:forest_1") and spiel.zustand.anzahl("lockpick") == 2, "Nicht jetzt laesst Truhe und Dietriche unberuehrt")
 
@@ -263,13 +263,14 @@ func _lauf() -> void:
 	pruefe(spiel.zustand.has("kiste:forest_1") and b_leicht.any(func(c): return String(c["art"]) == "sagen" and String(c["text"]["de"]) == "Ein Handgriff, und es ist offen."), "leicht: [954a.1.leicht] und Truhe offen")
 	pruefe(ueb_leicht > 0.0 and ueb_leicht < 1.0, "leicht: reduzierte Uebung (%.3f)" % ueb_leicht)
 
-	# Kraft-Aufbrechen in deep_forest an deep_3 (39, 31): klappt immer, 0 Uebung, 0 Dietrich, Laerm-Radius 7 Manhattan
+	# Kraft-Aufbrechen in deep_forest an deep_3 (39, 31): mit Kraft 7 (K1-157), 0 Uebung, 0 Dietrich, Laerm-Radius 7 Manhattan
 	spiel.betrete("deep_forest", Vector2i(38, 31), "RIGHT")
 	for i in 5: await process_frame
 	while spiel.ui.spricht(): spiel.ui.weiter()
 	spiel.set_process(false)
 	spiel.zustand.fert["werte"]["Schlösser knacken"] = 0
 	spiel.zustand.fert["uebung"]["Schlösser knacken"] = 0.0
+	spiel.zustand.brs["verteilt"]["kraft"] = 7
 	spiel.werte = null
 	var k_d3: Dictionary = spiel.kiste(Vector2i(39, 31))
 	pruefe(not k_d3.is_empty() and String(k_d3["id"]) == "deep_3" and int(k_d3["schloss"]) == 2, "deep_3 geladen mit schloss=2")
@@ -285,8 +286,11 @@ func _lauf() -> void:
 
 	var lock_vor: int = spiel.zustand.anzahl("lockpick")
 	var ueb_vor_kraft := _uebung_knacken()
+	spiel.oeffne_kiste(k_d3)
+	pruefe(spiel.knopf_offen.size() == 2 and String(spiel.knopf_offen[1]["knopf"]["de"]) == "Aufbrechen (Kraft)" and not spiel.knopf_offen[1].has("aus"), "mit Kraft 7: Aufbrechen waehlbar, Beschriftung wortgetreu")
+	spiel._knopf_ausgelassen()
 	var b_kraft: Array = spiel.truhe_aufbrechen_ergebnis(k_d3)
-	pruefe(spiel.zustand.has("kiste:deep_3"), "Kraft-Aufbrechen oeffnet deep_3 immer")
+	pruefe(spiel.zustand.has("kiste:deep_3"), "Kraft-Aufbrechen oeffnet deep_3")
 	pruefe(spiel.zustand.anzahl("lockpick") == lock_vor and is_equal_approx(_uebung_knacken(), ueb_vor_kraft), "Kraft-Aufbrechen: 0 Dietrich-Verbrauch, 0 Uebung")
 	pruefe(b_kraft.any(func(c): return String(c["art"]) == "sagen" and String(c["text"]["de"]) == "Du stemmst den Deckel auf. Holz splittert, laut."), "Kraft-Aufbrechen liefert [954a.1.aufgebrochen]")
 	pruefe(b_kraft.any(func(c): return String(c["art"]) == "gold" and int(c["anzahl"]) == 120), "Kraft-Aufbrechen gibt 120 Gold aus deep_3")

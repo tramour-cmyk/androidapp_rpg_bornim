@@ -33,6 +33,10 @@ func _lauf() -> void:
 	await lies()
 	var z: Zustand = spiel.zustand
 	z.setze("cave_seen"); z.setze(Geschichte.GATE_OPEN)
+	var stark := BrsHeld.neu("Mensch", "Wachsoldat")     # K1-157: ein mittleres Schloss bricht erst ab Kraft 7 auf
+	stark.verteilt["kraft"] = 7
+	z.brs = stark.als_daten()
+	spiel.werte = null
 	spiel.betrete("cave", Vector2i(10, 6), "UP")
 	for i in 5: await process_frame
 	await lies()
