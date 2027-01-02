@@ -6,7 +6,7 @@ declare(strict_types=1);
 const GUELTIG_S = 14400;      // so lange gilt eine Anmeldung: Zeit genug zum Ausfüllen
 const TAG_MAX = 200;          // Einträge am Tag, gegen Spam
 const FELD_MAX = 3000;        // Zeichen je Textfeld
-const GERAET_MAX = 12000;     // Zeichen für die Geräteinfos
+const GERAET_MAX = 12000;     // Zeichen für Geräteinfos und Auszug
 const DATEI_MAX = 20000000;   // Byte für alle Meldungen zusammen
 const SPERRE = "<?php exit; ?>\n";   // erste Zeile der Datendatei: im Browser bleibt sie leer
 
@@ -27,7 +27,8 @@ function marke_gilt(string $m, array $zugang): bool {
 
 function feld(string $name): string {
     $w = $_POST[$name] ?? '';
-    return is_string($w) ? trim(mb_substr($w, 0, $name === 'geraet' ? GERAET_MAX : FELD_MAX)) : '';
+    if (is_array($w)) $w = implode(', ', array_filter($w, 'is_string'));     // Mehreres angekreuzt
+    return is_string($w) ? trim(mb_substr($w, 0, in_array($name, ['geraet', 'auszug'], true) ? GERAET_MAX : FELD_MAX)) : '';
 }
 
 function datei(): string {
@@ -71,9 +72,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (is_string($_POST['marke'] ?? null) && marke_gilt($_POST['marke'], $zugang)) {
         $stand = 'bogen';
         $marke = $_POST['marke'];
-        $felder = ['art', 'kuerzel', 'ort', 'getan', 'passiert', 'schwere', 'nochmal', 'geraet', 'erfahrung', 'stufe', 'zeit_gespielt', 'weit', 'tode',
-            's_ziel', 's_lesbar', 's_bedienung', 's_kampf', 's_geschichte', 's_bild', 's_klang', 's_fluessig', 'schwierigkeit', 'kampfdauer',
-            'warm', 'anfang', 'moment', 'aufgehoert', 'aendern', 'satz', 'kapitel2', 'bezahlen', 'sonst'];
+        $felder = ['art', 'kuerzel', 'build', 'ort', 'getan', 'passiert', 'erwartet', 'fehlerart', 'weiter', 'nochmal', 'auszug', 'geraet',
+            'volk', 'herkunft', 'kampfweise', 'erfahrung', 'zeit_gespielt', 'weit', 'tode', 'aufgehoert_grund', 's_ziel', 's_bedienung',
+            's_lesbar', 's_kerben', 's_kampf', 's_spass', 's_geschichte', 's_bild', 's_klang', 'stufe', 'schwierigkeit', 'kampfdauer',
+            'haerte', 'technik', 'anfang', 'gut', 'zaeh', 'verbessern', 'zuerst', 'kapitel2', 'bezahlen', 'sonst'];
         $eintrag = ['zeit' => date('Y-m-d H:i')];
         foreach ($felder as $n) {
             if (feld($n) !== '') $eintrag[$n] = feld($n);
