@@ -395,6 +395,7 @@ static func bewegungen(m: Node3D, sk: Skeleton3D, art := RENNEN, waffen_rennen :
 	var pfad := String(m.get_path_to(sk)) if sk.is_inside_tree() else str(_pfad(m, sk))
 	var k := "%s|%s|%s|%s|%s|%s|%s|%s" % [skelett_kennung(sk), pfad, im_raum(m, sk), art, waffen_rennen, "--takt_alt" in OS.get_cmdline_user_args(),
 		gang_volk_modell(String(m.get_meta("tracht", ""))), sammel_haltung_modell(String(m.get_meta("tracht", "")))]
+	m.set_meta("bew_kennung", k)
 	var teilen := OS.get_environment("BEWEGUNGEN_TEILEN") != "0"
 	if not teilen or not bew_vorlagen.has(k):
 		var neu := _bewegungen_bau(m, sk, art, waffen_rennen)
@@ -1276,6 +1277,7 @@ static func bewaffne(m: Node3D, sk: Skeleton3D, aus: Dictionary) -> void:
 			t.stange = String(p[0]) in Tragen.SCHILD_STANGE   # 4.4.1
 			sk.add_child(t)
 		m.set_meta("gang", gang)
+		gang_schultern(m, sk, ap, gang)
 		return
 	if art != "":   # 417: Stab, Axt, Bogen unterwegs in der Hand (tragen.gd)
 		var d := Gebiet.lade_glb("res://daten/waffen/%s.bin" % waffe)
@@ -2626,6 +2628,87 @@ static func rennen_mischen(a0: Animation, p0: Animation, sk: Skeleton3D, raum: T
 			var zt := Held.schritt_zeit(zp, Held.schritt_phase(za, z))
 			an.rotation_track_insert_key(nt, z, p0.rotation_track_interpolate(t, zt))
 	an.set_meta("gemischt", [ta, tp])
+	return an
+
+# K1-146 (Chef 02.01., 14:51: „Hohlbrusthette, die Schultern sind voll nach vorne gezogen“): rennen_mischen setzt die Schlüsselbeine der
+# Pakete (gegen deren eigene Brust gedreht) auf die Brust der UAL; die Schultern standen 33 bis 75 Grad vor, ohne Waffe 0 bis 4 zurück.
+# Darum im Gang der getragenen Waffe die Schlüsselbeine aus Gehen und Rennen ohne Waffe; Drehung und Schwung der Hände (Klinge, Bogen,
+# Schaft) bleiben aus dem Paket, die Ellbogen gleichen aus. Werte und was die Hände mitgehen: werte.json „gang_schulter“. Nur die Figur
+# auf der Karte: im Kampf gibt es keinen getragenen Gang, er bleibt
+static var schulter_vorrat := {}   # Bewegung, Werte und Skelett -> Bewegung
+static func gang_schultern(m: Node3D, sk: Skeleton3D, ap: AnimationPlayer, gang: String) -> void:
+	var r: Dictionary = BrsHeld.lade().get("gang_schulter", {})
+	if float(r.get("anteil", 0.0)) <= 0.0: return
+	var hw: Array = (r.get("haende", {}) as Dictionary).get(gang, [])
+	var lib := ap.get_animation_library("")
+	for wort: String in ["Gehen", "Rennen"]:
+		var n := wort + "_" + gang
+		if not lib.has_animation(n) or not lib.has_animation(wort) or lib.get_animation(n).has_meta("schulter"): continue
+		var k := "%s|%s|%s|%s" % [n, r, m.get_meta("bew_kennung", ""), lib.get_animation(n).length]
+		if not schulter_vorrat.has(k): schulter_vorrat[k] = _schultern_wie(lib.get_animation(n), lib.get_animation(wort), sk, im_raum(m, sk), r, hw)
+		lib.remove_animation(n)
+		lib.add_animation(n, (schulter_vorrat[k] as Animation).duplicate(true))
+
+static func _schultern_wie(an0: Animation, ohne: Animation, sk: Skeleton3D, raum: Transform3D, r: Dictionary, hw: Array) -> Animation:
+	var an := an0.duplicate(true) as Animation
+	an.set_meta("schulter", true)
+	var sp := _spuren(an0); var so := _spuren(ohne)
+	var arme := []
+	for s: String in ["l", "r"]:
+		var ks := ["clavicle_" + s, "upperarm_" + s, "lowerarm_" + s, "hand_" + s]
+		if ks.any(func(x: String) -> bool: return sk.find_bone(x) < 0 or not sp.get(x, {}).has("rot")) or not so.get(ks[0], {}).has("rot"): return an
+		arme.append(ks.map(func(x: String) -> int: return sk.find_bone(x)))
+	var spur := func(b: int) -> int: return int(sp[sk.get_bone_name(b)]["rot"])
+	var hand_weg := Vector3(hw[0], hw[1], hw[2]) if hw.size() == 3 else Vector3.ZERO
+	var zeiten := _bilder(an0)
+	var neu := {}
+	for z: float in zeiten:
+		for a: Array in arme:
+			var brust := knochen_lage(an0, sp, sk, raum, sk.get_bone_parent(a[0]), z)
+			var l := [brust]
+			for b: int in a: l.append((l[-1] as Transform3D) * Transform3D(Basis(an0.rotation_track_interpolate(spur.call(b), z)), sk.get_bone_rest(b).origin))
+			var u0 := (l[2] as Transform3D).origin; var e0 := (l[3] as Transform3D).origin; var h0 := (l[4] as Transform3D).origin
+			var l1 := u0.distance_to(e0); var l2 := e0.distance_to(h0)
+			var lot := brust.basis * (raum * sk.get_bone_global_rest(sk.get_bone_parent(a[0]))).basis.inverse()   # Brust gegen die Ruhe
+			var h := h0 + lot * hand_weg * (l1 + l2)
+			var weit := (l1 + l2) * float(r["arm_hoechstens"])
+			var qa := an0.rotation_track_interpolate(spur.call(a[0]), z)
+			var qo := ohne.rotation_track_interpolate(so[sk.get_bone_name(a[0])]["rot"], z * ohne.length / an0.length)
+			# so weit zurück wie im Gang ohne Waffe. Fassen beide Hände die Waffe („haende“), bleibt die Schulter gerade so weit vorn, dass der
+			# Arm bis zum Schaft reicht; sonst kommt die Hand mit, wo der Arm zu kurz ist
+			var vor := 0.0; var gut := float(r["anteil"])
+			var schulter := func(k: float) -> Vector3: return brust * (sk.get_bone_rest(a[0]).origin + Basis(qa.slerp(qo, k)) * sk.get_bone_rest(a[1]).origin)
+			if hw.size() == 3 and h.distance_to(schulter.call(gut)) > weit:
+				for i in 10:
+					var k := (vor + gut) * 0.5
+					if h.distance_to(schulter.call(k)) > weit: gut = k
+					else: vor = k
+				gut = vor
+			var q := qa.slerp(qo, gut)
+			var c := brust * Transform3D(Basis(q), sk.get_bone_rest(a[0]).origin)
+			var u: Vector3 = schulter.call(gut)
+			if hw.size() != 3:
+				h += (u - u0) * float(r["hand_mit"]) + lot * Vector3(signf(sk.get_bone_global_rest(a[1]).origin.x), 0, 0) * float(r["hand_aus"]) * (l1 + l2)
+			var v := h - u
+			var d := clampf(v.length(), absf(l1 - l2) * 1.01, weit)
+			v = v.normalized()
+			# Ellbogen in der Ebene von vorher, mit der Linie Schulter-Hand gedreht
+			var v0 := (h0 - u0).normalized()
+			var quer := Quaternion(v0, v) * (e0 - u0)
+			quer = (quer - v * quer.dot(v)).normalized()
+			var x := (l1 * l1 - l2 * l2 + d * d) / (2.0 * d)
+			var e := u + v * x + quer * sqrt(maxf(0.0, l1 * l1 - x * x))
+			var ob := Basis(Quaternion((e0 - u0).normalized(), (e - u).normalized())) * (l[2] as Transform3D).basis.orthonormalized()
+			var ub := Basis(Quaternion((h0 - e0).normalized(), (u + v * d - e).normalized())) * (l[3] as Transform3D).basis.orthonormalized()
+			var hb := (l[4] as Transform3D).basis.orthonormalized()
+			var cb := c.basis.orthonormalized()
+			for p: Array in [[a[0], q], [a[1], (cb.inverse() * ob).get_rotation_quaternion()], [a[2], (ob.inverse() * ub).get_rotation_quaternion()], [a[3], (ub.inverse() * hb).get_rotation_quaternion()]]:
+				if not neu.has(p[0]): neu[p[0]] = []
+				neu[p[0]].append(p[1])
+	for b: int in neu:
+		var t: int = spur.call(b)
+		for i in range(an.track_get_key_count(t) - 1, -1, -1): an.track_remove_key(t, i)
+		for i in zeiten.size(): an.rotation_track_insert_key(t, zeiten[i], neu[b][i])
 	return an
 
 static func _abbild(t: float, zeit: Array, neu: Array) -> float:
