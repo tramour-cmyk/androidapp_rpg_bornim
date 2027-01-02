@@ -3072,6 +3072,7 @@ class Pfeil extends Node3D:
 	var stelle := {}     # K1-045: wo er beim Treffer steckt (figur.gd einschlag_fern); leer: geschätzter Punkt oder Fehlschuss
 	var richt := Vector3.ZERO     # seine Richtung am Ende der Bahn
 	var am_knochen := Transform3D.IDENTITY     # seine Lage am getroffenen Knochen
+	var blut_bis := 0.0     # so lange (kampfort.clock_ms) geht das Blut mit dem Einstich
 	var lang := 0.5
 	var auf_s := 0.0
 	var los_s := 0.7
@@ -3357,6 +3358,12 @@ class Pfeil extends Node3D:
 	## steckt er im Körper, geht er mit dem getroffenen Knochen
 	func _mit_knochen(sk: Skeleton3D, bi: int) -> void:
 		global_transform = sk.global_transform * sk.get_bone_global_pose(bi) * am_knochen
+		_blut_mit()
+
+	## solange das Blut austritt (waffen_stopp.json fern „blut_mit_ms“), bleibt es am Einstich; danach fällt es frei
+	func _blut_mit() -> void:
+		if not einstich.is_empty() and ui.kampfort.clock_ms <= blut_bis:
+			ui.kampfort.einstich_nach(einstich, global_transform * (stelle["ein"] as Vector3))
 
 	func _ende_an(z: Vector3) -> Vector3:
 		return z - (z - von).normalized() * lang * 0.8
@@ -3382,11 +3389,15 @@ class Pfeil extends Node3D:
 			global_transform = g
 			var sk := on._find(on.model, "Skeleton3D") as Skeleton3D if not stelle.is_empty() else null
 			if sk != null:
+				if not einstich.is_empty():
+					stelle["ein"] = g.affine_inverse() * (ui.kampfort.to_global(einstich[0]) as Vector3)
+					blut_bis = ui.kampfort.clock_ms + float(Figur._waffen_stopp_regel()["fern"]["blut_mit_ms"])
 				var erst := func() -> void:     # an der fertigen Pose dieses Bilds festmachen; er geht mit der Haut, in der er steckt
 					stelle["tief"] = sk.global_transform * sk.get_bone_global_pose(stelle["knochen"]) * (stelle["am_knochen"] as Vector3)
 					_bahn_ende()
 					_stelle(ende, richt)
 					am_knochen = (sk.global_transform * sk.get_bone_global_pose(stelle["haut_knochen"])).affine_inverse() * global_transform
+					_blut_mit()
 					sk.skeleton_updated.connect(_mit_knochen.bind(sk, int(stelle["haut_knochen"])))
 				sk.skeleton_updated.connect(erst, CONNECT_ONE_SHOT)
 

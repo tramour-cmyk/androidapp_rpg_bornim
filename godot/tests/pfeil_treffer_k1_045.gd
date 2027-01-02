@@ -1,6 +1,6 @@
 # K1-045 (Chef 02.01.: Spitze steckt im Körper, Blut genau dort; docs/regeln/2188-regelseite.md Abschnitt 3): echte Kämpfe mit Kurzbogen und
 # Armbrust, je Treffer am gezeichneten Netz der Endpose gemessen: im Bild des Einschlags und STECKT_BILDER später steckt die Spitze im
-# Körper, der Schaft geht durch keinen Schild, das Blut kommt am Eintritt, höchstens ein Bild nach dem Einschlag. Ein Fehlschuss endet wie
+# Körper, der Schaft geht durch keinen Schild, das Blut kommt am Eintritt, höchstens ein Bild nach dem Einschlag, und bleibt BLUT_BILDER lang daran (der Körper springt in die Trefferbewegung). Ein Fehlschuss endet wie
 # bisher am Schild oder daneben (bogenschuss_332, pfeil_601). Ziele: Gegner und der Held (Goblin-Späher schießt).
 # Aufruf: im Ordner godot mit --headless --fixed-fps 30 -s res://tests/pfeil_treffer_k1_045.gd   (Exit 0 = gut); MESS=1 zeigt jeden Treffer,
 # NUR=<Name> nur ein Ziel;
@@ -9,9 +9,11 @@ extends SceneTree
 
 const Aufruf = preload("res://kampf/aufruf.gd")
 const Figur = preload("res://kampf/figur.gd")
+const TrefferFx = preload("res://kampf/treffer_fx.gd")
 const ABGANG_GRAD := 3.0     # Bolzen gegen die Schiene im ersten Bild des Flugs
 const TIEF_M := 0.01
 const BLUT_M := 0.05
+const BLUT_BILDER := 5     # 0,15 s bei 30 Bildern je s
 const STECKT_BILDER := 10
 const TREFFER := 2
 const BILDER := 420
@@ -246,18 +248,33 @@ func _fall(f: Array, toedlich := false) -> void:
 				pruefe(p.voll_n == (Figur._waffen_stopp_regel()["fern"]["voll_ab"] as Array).size(), "%s: beim Einschlag ist die Haut nicht voll gerechnet" % wer)
 				var r: Vector3 = -p.global_basis.z.normalized()
 				o.append(p.global_position + r * (float(p.lang) - maxf(_messen("%s %d" % [wer, treffer], p, posen[p.on], false), 0.0)))     # Eintritt am Netz
+				o.append(p.global_transform.affine_inverse() * (o[4] as Vector3))     # derselbe am Pfeil, der mit dem Knochen geht
+				o.append([])     # Abstand des Bluts zum Eintritt je Bild, in cm
 			if o[1] >= 0 and n == o[1] + 1:
 				if p.on.dead_at >= 0:
 					seiten[p.on.gespiegelt] = int(seiten.get(p.on.gespiegelt, 0)) + 1
 					if OS.get_environment("MESS") != "":
-						print("MESS %s %d: Sturz %s, Effekt %s" % [f[0], f[5], "gespiegelt" if p.on.gespiegelt else "gerade", p.einstich.slice(1).map(func(x: Variant) -> String: return "%.0f cm" % ((x as Node3D).global_position.distance_to(o[4]) * 100.0) if is_instance_valid(x) else "fort")])
+						print("MESS %s %d: Sturz %s, Effekt %s" % [f[0], f[5], "gespiegelt" if p.on.gespiegelt else "gerade", p.einstich.slice(1).map(func(x: Variant) -> String: return "%.0f cm" % ((x as Node3D).global_position.distance_to(p.global_transform * (o[5] as Vector3)) * 100.0) if is_instance_valid(x) else "fort")])
 				pruefe(o[3] >= 0 and absi(o[3] - o[1]) <= 1, "%s %d: Blut %s" % [wer, treffer, "fehlt" if o[3] < 0 else "%d Bilder nach dem Einschlag" % (o[3] - o[1])])
 				if o[3] >= 0:
 					var ort: Vector3 = kf.ui.bleeding.get("ort", Vector3.INF)
-					var weg: float = INF if ort == Vector3.INF else kf.to_global(ort).distance_to(o[4])
+					var weg: float = INF if ort == Vector3.INF else kf.to_global(ort).distance_to(p.global_transform * (o[5] as Vector3))
 					pruefe(weg <= BLUT_M, "%s %d: Blut %.0f cm vom Eintritt" % [wer, treffer, weg * 100.0])
 					if OS.get_environment("MESS") != "":
 						print("MESS %s %d: Blut %.0f cm vom Eintritt, %d Bilder danach" % [wer, treffer, weg * 100.0, o[3] - o[1]])
+			if o[1] >= 0 and n > o[1] and n <= o[1] + BLUT_BILDER and o[3] >= 0:     # Blutstoß im Bild (bleeding) und sein Effekt
+				var mitte := float(TrefferFx.eintrag(TrefferFx.fuer_anlass("treffer")).get("mitte_y", 0.0))     # so weit über seinem Ursprung sitzt der Effekt
+				var ein: Vector3 = p.global_transform * (o[5] as Vector3)
+				var ab: float = kf.to_global(kf.ui.bleeding.get("ort", Vector3.INF)).distance_to(ein)
+				for x: Variant in p.einstich.slice(1):
+					if is_instance_valid(x) and String(x.scene_file_path) == TrefferFx.pfad(TrefferFx.fuer_anlass("treffer")):
+						ab = maxf(ab, ((x as Node3D).global_position + (x as Node3D).global_basis.y * mitte).distance_to(ein))
+						# ein Tropfen in Weltlage bliebe zurück, wenn die Quelle geht
+						pruefe((x.get_node("Droplets") as GPUParticles3D).local_coords, "%s %d: die Tropfen gehen nicht mit" % [wer, treffer])
+				o[6].append(roundi(ab * 100.0))
+				pruefe(ab <= BLUT_M, "%s %d: Blut %.0f cm vom Eintritt, %d Bilder nach dem Einschlag" % [wer, treffer, ab * 100.0, n - o[1]])
+				if n == o[1] + BLUT_BILDER and OS.get_environment("MESS") != "":
+					print("MESS %s %d: Blut je Bild %s cm vom Eintritt" % [wer, treffer, o[6]])
 			if o[1] >= 0 and n == o[1] + STECKT_BILDER:
 				_messen("%s %d" % [wer, treffer], p, posen[p.on], true)
 				offen.erase(o)

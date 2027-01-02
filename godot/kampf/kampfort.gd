@@ -3838,7 +3838,9 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 				if mal[0] == 0 or n == blut_name:
 					var fx_n: Variant = TrefferFx.zeige(n, self, ort, hoehe, richt)
 					if not wm_einstich.is_empty() and fx_n is Node3D:
-						wm_einstich.append(fx_n)     # für einstich_mit
+						wm_einstich.append(fx_n)     # für einstich_nach
+						if fx == "ARROW" and n == blut_name:
+							_tropfen_mit(fx_n)
 			mal[0] += 1
 		if lunge_ms > 0 and fx == null and not _ist_biss(actor, target, lunge_ms, fx) and af.blut_rufen(fx_cb, tf):
 			pass
@@ -3882,20 +3884,33 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 			get_tree().create_timer(ab / 1000.0 + FX_LUFTZUG_MS / 1000.0 + 1.6).timeout.connect(func() -> void: if is_instance_valid(halter): halter.queue_free())
 
 
-## K1-045: [fig] springt im Bild des Einschlags um [um] (Sturz gespiegelt, 596): der Pfeil geht mit dem Knochen, Einstich, Blut und
-## Treffereffekt hier, ob sie schon da sind oder erst kommen
-func einstich_mit(fig: Node3D, um: Transform3D) -> void:
-	for p: Variant in ui.pfeile:
-		if not is_instance_valid(p) or p.on != fig or p.missed or p.phase != "steckt" or p.einstich.is_empty() or p.einstich[0] == Vector3.INF:
+## K1-045: der Einstich eines Pfeils (wm_einstich: Ort, danach die Effekte) liegt jetzt bei [welt]; Blut und Treffereffekt gehen mit,
+## ob sie schon da sind oder erst kommen
+func einstich_nach(einstich: Array, welt: Vector3) -> void:
+	var alt: Vector3 = einstich[0]
+	var neu := to_local(welt)
+	einstich[0] = neu
+	if ui.bleeding.get("ort", Vector3.INF) == alt:
+		ui.bleeding["ort"] = neu
+	for n: Variant in einstich.slice(1):
+		if is_instance_valid(n):
+			n.position += neu - alt
+
+
+## K1-045: die Tropfen von [fx] gehen mit ihm, wenn er versetzt wird (sonst blieben sie in der Luft stehen, wo sie austraten); Tempo,
+## Fall und Größe bleiben wie in Weltlage
+static func _tropfen_mit(fx: Node3D) -> void:
+	for p: GPUParticles3D in fx.find_children("*", "GPUParticles3D", true, false):
+		var m := p.process_material as ParticleProcessMaterial
+		if m == null or p.local_coords:
 			continue
-		var alt: Vector3 = p.einstich[0]
-		var neu := to_local(um * to_global(alt))
-		p.einstich[0] = neu
-		if ui.bleeding.get("ort", Vector3.INF) == alt:
-			ui.bleeding["ort"] = neu
-		for n: Variant in p.einstich.slice(1):
-			if is_instance_valid(n):
-				n.position += neu - alt
+		m = m.duplicate() as ParticleProcessMaterial
+		var b := p.global_basis
+		m.gravity = b.inverse() * m.gravity
+		m.scale_min /= b.get_scale().y
+		m.scale_max /= b.get_scale().y
+		p.process_material = m
+		p.local_coords = true
 
 
 ## 623.2: Waffengruppe des BRS (werte.json „waffen“) der Waffe in der Hand; "" bei Gegnern

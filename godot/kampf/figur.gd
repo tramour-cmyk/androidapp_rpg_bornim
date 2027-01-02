@@ -11115,11 +11115,8 @@ func sterbe_spiegeln() -> void:
 	if model == null or gespiegelt:
 		return
 	gespiegelt = true
-	var vorher := model.global_transform
 	model.rotation.y += PI
 	model.scale.z = -model.scale.z
-	if kampfort != null:
-		kampfort.einstich_mit(self, model.global_transform * vorher.affine_inverse())
 
 
 ## 566 (Chef 04.11., 17:15, Build 257: „steht in den Schatten, aber er schaut nicht aus, als würde er im Schatten stehen“): wer „In den
