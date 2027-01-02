@@ -323,7 +323,6 @@ zauber_vfx_einbau
 kerbenfelder_k1_136
 pfeilwechsel_k1_135
 bolzen_k1_121
-gegnermenue_k1_138
 npc_stufe4_einbau
 ratten_kampf_333
 balken_zeit_333

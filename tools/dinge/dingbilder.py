@@ -587,10 +587,6 @@ def rundschild(r="COMMON"):
     ton = 0.86 + 0.14 * ((bretter * 7919) % 5) / 4
     maser = 0.82 + 0.18 * gestreckt(3, 30, 71)
     holzfarbe = farbe(0x7c5634)[None, None, :] * (ton * maser)[..., None]
-    # geviertelt bemalt, zwei Viertel in stumpfem Ochsenblut, abgeschabt (Farbe ist matt)
-    viertel = ((UX - cx) * (UY - cy)) > 0
-    farbe_ab = viertel & (rauschen(10, 74, 2) > 0.22)
-    holzfarbe = np.where(farbe_ab[..., None], farbe(0x8c3024)[None, None, :] * (0.85 + 0.15 * maser)[..., None], holzfarbe)
     t_holz = Teil(holz, h0, holzfarbe, matt=0.30)
     eisen = stoff(0x8a8682, 0.14, 72, 16)
     t_rand = Teil(rand, h0 + aufblasen(rand, 0.022) * 1.3, eisen, matt=0.32)
