@@ -7,6 +7,7 @@ extends Node3D
 ## zum Ende des Kampfs, damit Shader und Pipelines geladen bleiben. Test: tests/vorbereiten_335.gd.
 
 const Mars = preload("res://regeln/mars.gd")
+const BrsKampf = preload("res://regeln/brs_kampf.gd")
 const Tafel = preload("res://kampf/tafel.gd")
 const Figur = preload("res://kampf/figur.gd")
 const NetzFx = preload("res://kampf/netz_fx.gd")
@@ -51,6 +52,21 @@ func planen() -> void:
 			var spinne: Node3D = k.figures[f.id]
 			var ziel: Node3D = k.figures[gruppe[0].id]
 			_dann(func() -> void: NetzFx.vorbereiten(k, self, spinne, ziel))
+	# K1-149: Beschwörungskreis vorladen und vorwärmen, wenn ein Gegner Hilfe rufen kann (z. B. Grak)
+	var fx_ruf: String = TrefferFx.fuer_anlass("herbeirufen")
+	var pfad_ruf: String = TrefferFx.pfad(fx_ruf) if fx_ruf != "" else ""
+	if fx_ruf != "" and pfad_ruf != "" and TrefferFx.aktiv() and ResourceLoader.exists(pfad_ruf) and feinde.any(func(f: Object) -> bool: return _kann_rufen(f.monster)):
+		plan.append("HERBEIRUFEN")
+		_szene(pfad_ruf, func(sz: PackedScene) -> void:
+			if not TrefferFx._szenen.has(fx_ruf):
+				TrefferFx._szenen[fx_ruf] = sz
+			var fx: Node = sz.instantiate()
+			if "autoplay" in fx:
+				fx.set("autoplay", false)
+			if "auto_free" in fx:
+				fx.set("auto_free", false)
+			TrefferFx.daempfe(fx_ruf, fx, TrefferFx.eintrag(fx_ruf))
+			add_child(fx))
 	# Chef 31.12., 12:04 (Testbuild 336: „ruckelt beim ersten Werfen“): Messer, Spur und Funken des Wurfs
 	for f: Object in gruppe:
 		if not plan.has("MESSER") and [f.weapon(), f.spare()].any(func(w: Variant) -> bool: return w is Dictionary and w.has("wuerfe")):
@@ -62,6 +78,22 @@ func planen() -> void:
 	for f: Object in gruppe:
 		for z: String in f.zauber:
 			_zauber(z, k.figures[f.id], k.figures[feinde[0].id])
+
+
+static func _kann_rufen(m: Variant) -> bool:
+	if m == null:
+		return false
+	var id: String = Mars.art_of(m)
+	var T: Dictionary = BrsKampf.w().get("absichten", {}).get("je_art", {})
+	var e: Variant = T.get(id, T.get("_sonst", []))
+	for _i: int in 4:
+		if e is String:
+			e = T.get(e, T.get("_sonst", []))
+	if e is Array:
+		for x: Variant in e:
+			if x is Array and not (x as Array).is_empty() and String((x as Array)[0]) == "call":
+				return true
+	return false
 
 
 func _dann(was: Callable) -> void:

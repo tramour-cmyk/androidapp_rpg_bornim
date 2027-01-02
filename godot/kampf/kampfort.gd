@@ -1332,7 +1332,7 @@ func _rand_kamera(dt: float) -> void:
 	var m := 8.0 * vs.x / 412.0
 	var need := 1.0
 	for fig in figures.values():
-		if not fig.visible or fig.dead_at >= 0:
+		if not _kamera_zaehlt(fig) or fig.dead_at >= 0:
 			continue
 		# 438 (wolf_mess_438: Wolf 1 lief nach dem Fehlbiss an den Rand, die Linse kam erst nach): wer unterwegs ist, zählt
 		# auch an den Ecken seiner Bahn, so geht die Linse schon zurück, bevor er ankommt
@@ -1382,6 +1382,12 @@ func _rand_kamera(dt: float) -> void:
 					var d2: Vector2 = (screen_of(fig.position + v + dv) - c) / rand_z
 					if absf(d2.x) > 1.0:
 						need = minf(need, (c.x - m) / absf(d2.x))
+		for qp: Vector3 in _herbeirufen_punkte(fig):
+			var d_hb: Vector2 = (screen_of(qp) - c) / rand_z
+			if absf(d_hb.x) > 1.0:
+				need = minf(need, (c.x - m) / absf(d_hb.x))
+			if absf(d_hb.y) > 1.0:
+				need = minf(need, (c.y - m) / absf(d_hb.y))
 	need = clampf(need, RAND_Z_MIN, 1.0)
 	var tau: float = float(rk["raus_s"] if need < rand_z else rk["rein_s"])
 	rand_z = lerpf(rand_z, need, 1.0 - exp(-dt_s / tau) if tau > 0.0 else 1.0)
@@ -1440,7 +1446,7 @@ func _pivot_range(p: Vector2, z: float, k: float, lo: Vector2, hi: Vector2, only
 	var mn := Vector2(-INF, -INF)
 	var mx := Vector2(INF, INF)
 	for fig in figures.values():
-		if not fig.visible or fig.down:
+		if not _kamera_zaehlt(fig) or fig.down:
 			continue
 		if only_party and fig.fighter.side != "PARTY" and fig != figures.get(hit.get("on", "")):
 			continue
@@ -1457,6 +1463,8 @@ func _pivot_range(p: Vector2, z: float, k: float, lo: Vector2, hi: Vector2, only
 				var rr: float = float(kp[2]) * cam.near / maxf(_tiefe(e), 0.01)
 				qs.append(ne - Vector2(rr, rr))
 				qs.append(ne + Vector2(rr, rr))
+		for qp: Vector3 in _herbeirufen_punkte(fig):
+			qs.append(_near_of(qp))
 		for q in qs:
 			# sichtbar bei Zoom z um c: lo ≤ c + (q - c)·z … umgestellt nach c
 			mx.x = minf(mx.x, (q.x - lo.x / z) / k)
@@ -1601,7 +1609,7 @@ func _fahrt_box(ids: Array, mit_waffen: bool) -> Dictionary:
 	var liste: Array = ids if not ids.is_empty() else figures.keys()
 	for id: Variant in liste:
 		var fig: Figur = figures.get(id)
-		if fig == null or not fig.visible or fig.dead_at >= 0:
+		if fig == null or not _kamera_zaehlt(fig) or fig.dead_at >= 0:
 			continue
 		var qs: Array = [_near_of(fig.global_position), _near_of(fig.head())]
 		for kp: Array in fig.kapseln():
@@ -1613,6 +1621,8 @@ func _fahrt_box(ids: Array, mit_waffen: bool) -> Dictionary:
 		if mit_waffen:
 			for wp: Vector3 in fig.waffen_punkte():
 				qs.append(_near_of(wp))
+		for qp: Vector3 in _herbeirufen_punkte(fig, true):
+			qs.append(_near_of(qp))
 		for q: Vector2 in qs:
 			mn = mn.min(q)
 			mx = mx.max(q)
@@ -1820,7 +1830,7 @@ func _fokus_ziel(d: Dictionary, sc: Vector2) -> Array:
 	var mx := Vector2(-INF, -INF)
 	for id: Variant in fokus:
 		var fig: Figur = figures.get(id)
-		if fig == null or not fig.visible:
+		if fig == null or not _kamera_zaehlt(fig):
 			continue
 		var qs: Array = [_near_of(fig.position), _near_of(fig.head())]
 		for kp: Array in fig.kapseln():
@@ -1831,6 +1841,8 @@ func _fokus_ziel(d: Dictionary, sc: Vector2) -> Array:
 				qs.append(ne + Vector2(rr, rr))
 		for w: Vector3 in fig.waffen_punkte():
 			qs.append(_near_of(w))
+		for qp: Vector3 in _herbeirufen_punkte(fig):
+			qs.append(_near_of(qp))
 		for q: Vector2 in qs:
 			mn = mn.min(q)
 			mx = mx.max(q)
@@ -1903,7 +1915,7 @@ func _eigen_ziel(d: Dictionary, sc: Vector2) -> Array:
 func _kern_rechnen(e: Dictionary, held: Figur, sc: Vector2) -> Array:
 	var d_nah := INF
 	for fig: Figur in figures.values():
-		if fig.visible and fig.dead_at < 0 and fig.fighter.side != "PARTY":
+		if _kamera_zaehlt(fig) and fig.dead_at < 0 and fig.fighter.side != "PARTY":
 			d_nah = minf(d_nah, Vector2(fig.position.x - held.position.x, fig.position.z - held.position.z).length())
 	var vs := get_viewport().get_visible_rect().size
 	var per := base_size / vs.y
@@ -1913,11 +1925,11 @@ func _kern_rechnen(e: Dictionary, held: Figur, sc: Vector2) -> Array:
 	var zahl := 0
 	for id: Variant in figures:
 		var fig: Figur = figures[id]
-		if not fig.visible or fig.dead_at >= 0:
+		if not _kamera_zaehlt(fig) or fig.dead_at >= 0:
 			continue
 		zahl += 1
 		var ab: float = Vector2(fig.position.x - held.position.x, fig.position.z - held.position.z).length()
-		if fig.fighter.side != "PARTY" and ab > d_nah + float(e.get("kern_m", INF)) and Arena.rollen(fig.fighter).has(String(e.get("draussen_rolle", ""))):
+		if fig.fighter.side != "PARTY" and not _im_herbeirufen(fig) and ab > d_nah + float(e.get("kern_m", INF)) and Arena.rollen(fig.fighter).has(String(e.get("draussen_rolle", ""))):
 			raus.append(id)
 			continue
 		var qs: Array = [_near_of(fig.position), _near_of(Vector3(fig.position.x, fig.head().y, fig.position.z))]
@@ -1933,6 +1945,8 @@ func _kern_rechnen(e: Dictionary, held: Figur, sc: Vector2) -> Array:
 				var rr: float = float(kp[2]) / m_per_dp(q) * (vs.x / 412.0) * per
 				qs.append(nq - Vector2(rr, rr))
 				qs.append(nq + Vector2(rr, rr))
+		for qp: Vector3 in _herbeirufen_punkte(fig):
+			qs.append(_near_of(qp))
 		for q2: Vector2 in qs:
 			mn = mn.min(q2)
 			mx = mx.max(q2)
@@ -3024,6 +3038,7 @@ func _play_say(e: Dictionary) -> void:
 	for id in e.get("drawn", {}):     # 999
 		if figures.has(id):
 			figures[id].waffe_ziehen(bool(e.drawn[id]))
+	var rufen_ms: int = 0
 	for f in mars.fighters():
 		# called to the fight (Hilfe rufen); the rules' thread may already hold one this message does not know yet
 		if not figures.has(f.id) and e.places.has(f.id):
@@ -3041,6 +3056,7 @@ func _play_say(e: Dictionary) -> void:
 				var ef: Variant = mars._ebene().finde(String(f.id))
 				fig.rotation.y = ebene_yaw(ef.blick if ef != null else (PI if f.side == "FOES" else 0.0))
 			fern_bereit([fig])
+			rufen_ms = maxi(rufen_ms, _herbeirufen_fx(f, fig))
 	var actor = e.actor
 	var target = e.target
 	var by = mars.find(actor) if actor != null else null
@@ -3473,6 +3489,7 @@ func _play_say(e: Dictionary) -> void:
 	if by != null and by.side == "FOES":
 		for fid in figures:
 			figures[fid].zurueck_in_reihe()
+	busy_ms = maxi(busy_ms, rufen_ms)
 	if tot_ms > 0:
 		await get_tree().create_timer(maxi(SAY_MS, maxi(lunge_ms, busy_ms) - tot_ms) / 1000.0).timeout
 		return
@@ -3481,6 +3498,86 @@ func _play_say(e: Dictionary) -> void:
 	# (busy_ms, ohne das Zurechtrücken, das in den Zug des Helden auslaufen darf, F8)
 	var dauer := busy_ms if busy_ms > 0 and by != null and by.side == "FOES" else maxi(lunge_ms, busy_ms)
 	await get_tree().create_timer(maxi(NACHTRAG_MS if _nur_nachtrag(e) else SAY_MS, dauer) / 1000.0).timeout
+
+
+## K1-149: gemeinsame Regel für alle gerufenen Zweibeiner (Figur.ZWEI, keine Tiere).
+## Der Gerufene bleibt bis zeige_ms im gedämpften Beschwörungskreis unsichtbar; fehlt der Effekt, erscheint er sofort.
+## Solange der Beschwörungskreis läuft, zählt ihn die Kamera samt Kreisradius mit, damit der Kreis von Anfang an ganz im Bild liegt.
+var _herbeirufen_aktiv: Dictionary = {}     # fig_id -> {"fx": WeakRef, "pos": Vector3, "r": float}
+
+func _herbeirufen_eintrag(fig: Figur) -> Dictionary:
+	if fig == null or fig.fighter == null:
+		return {}
+	var id: String = String(fig.fighter.id)
+	if not _herbeirufen_aktiv.has(id):
+		return {}
+	var d: Dictionary = _herbeirufen_aktiv[id]
+	var w: Variant = d.get("fx")
+	var obj: Variant = (w as WeakRef).get_ref() if w is WeakRef else null
+	if obj == null or not is_instance_valid(obj):
+		_herbeirufen_aktiv.erase(id)
+		return {}
+	return d
+
+
+func _im_herbeirufen(fig: Figur) -> bool:
+	return not _herbeirufen_eintrag(fig).is_empty()
+
+
+func _kamera_zaehlt(fig: Figur) -> bool:
+	return fig != null and (fig.visible or _im_herbeirufen(fig))
+
+
+func _herbeirufen_radius(fx_node: Node3D) -> float:
+	if fx_node == null:
+		return 0.0
+	var sc: float = maxf(absf(fx_node.scale.x), absf(fx_node.scale.z))
+	var kreis: GPUParticles3D = fx_node.find_child("Circle", true, false) as GPUParticles3D
+	if kreis != null and kreis.draw_pass_1 is PlaneMesh:
+		var s: Vector2 = (kreis.draw_pass_1 as PlaneMesh).size
+		return maxf(s.x, s.y) * 0.5 * sc
+	var r: float = 0.0
+	for p: Node in fx_node.find_children("*", "GPUParticles3D", true, false):
+		var gp: GPUParticles3D = p as GPUParticles3D
+		if gp.draw_pass_1 is PlaneMesh:
+			var s2: Vector2 = (gp.draw_pass_1 as PlaneMesh).size
+			r = maxf(r, maxf(s2.x, s2.y) * 0.5 * sc)
+	return r
+
+
+func _herbeirufen_punkte(fig: Figur, global := false) -> Array[Vector3]:
+	var d: Dictionary = _herbeirufen_eintrag(fig)
+	var r: float = float(d.get("r", 0.0))
+	if r <= 0.0:
+		return []
+	var c: Vector3 = d.get("pos", fig.position)
+	if global:
+		c = to_global(c)
+	return [c + Vector3(r, 0.0, 0.0), c + Vector3(-r, 0.0, 0.0), c + Vector3(0.0, 0.0, r), c + Vector3(0.0, 0.0, -r)]
+
+
+func _herbeirufen_fx(f: Mars.Fighter, fig: Figur) -> int:
+	if not f.called_in or f.monster == null or not (Mars.koerper_of(f.monster) in Figur.ZWEI):
+		return 0
+	var fx_name: String = TrefferFx.fuer_anlass("herbeirufen")
+	if fx_name == "":
+		return 0
+	var hoehe: float = fig.gob_h if fig.gob_h > 0.0 else maxf(fig.head().y - fig.position.y, 0.5)
+	var fx_node: Node3D = TrefferFx.zeige(fx_name, self, fig.position, hoehe)
+	if fx_node == null:
+		return 0
+	var e_fx: Dictionary = TrefferFx.eintrag(fx_name)
+	var zeige_ms: int = int(e_fx.get("zeige_ms", 0))
+	var dauer_ms: int = int(e_fx.get("dauer_ms", 3000))
+	_herbeirufen_aktiv[String(f.id)] = {"fx": weakref(fx_node), "pos": fig.position, "r": _herbeirufen_radius(fx_node)}
+	if zeige_ms > 0:
+		fig.visible = false
+		var wf: WeakRef = weakref(fig)
+		get_tree().create_timer(zeige_ms / 1000.0).timeout.connect(func() -> void:
+			var g: Variant = wf.get_ref()
+			if g != null and is_instance_valid(g):
+				(g as Node3D).visible = true)
+	return dauer_ms
 
 
 ## 1589.4 Rudel (DESIGN-GEGNER.md 4; Chef 26.11., 10:29 „wie weit hinten will denn der eine Wolf noch stehen? Der geht ja dann sogar

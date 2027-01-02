@@ -2937,13 +2937,13 @@ Gelesen in: `regeln/brs_fertigkeit.gd`, `regeln/brs_held.gd`, +1
 ## absichten
 
 - **Herkunft der Zahlen:** 1049 (Sokrates 12.11.): was jede Art im MARS ansagt, als Tabelle statt Zweigen in mars.gd _pick_intent; je Eintrag [Absicht, Anzahl im Los, Bedingung]; gewuerfelt nur bei mehr als einer Absicht; Stand gleich dem Code vor 1049 (Test absicht_1049); Namen neuer Absichten von Homer (1057)
-- **Gelesen von:** `regeln/kerbe.gd`, `regeln/mars.gd`
+- **Gelesen von:** `kampf/vorbereiten.gd`, `regeln/kerbe.gd`, `regeln/mars.gd`
 
 - **bedingungen:** netz (1589.2, DESIGN-GEGNER.md 4 Rollenwechsel): die Spinne ist in der Rolle Fernkampf, ihr Ziel steht weder nah noch im Netz (arena.gd rolle_jetzt); rudel: zwei Woelfe stehen, keiner kreist schon, der Held hat gewaehlt, angreifbar; reihe: ein Gegner deckt einen anderen; nicht_versteckt: der Spaeher steht nicht im Schatten; ruf: Grak hat noch keinen gerufen und es ist ein Platz frei; halbes_leben: unter der Haelfte des Lebens
 
 ### absichten.je_art
 
-Gelesen in: `regeln/kerbe.gd`, `regeln/mars.gd`
+Gelesen in: `kampf/vorbereiten.gd`, `regeln/kerbe.gd`, +1
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -3861,6 +3861,7 @@ Gelesen in: `kampf/treffer_fx.gd`
 | `parade_waffe` | parade_waffe | – | – |
 | `ausweichen` | luftzug | – | – |
 | `streifer` | funken | – | – |
+| `herbeirufen` | herbeirufen | – | – |
 
 ### fx.waffengruppe
 
@@ -4189,6 +4190,26 @@ Gelesen in: `kampf/treffer_fx.gd`
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | teile | farben (1, 0,38, 0,07), (1, 0,38, 0,07), (1, 0,38, 0,07) | farben (1, 0,25, 0,04), (0,8, 0,12, 0,02), (0,5, 0,04, 0,02) | farben (1, 0,62, 0,2), (0,95, 0,24, 0,04), (0,7, 0,12, 0,03) | farben (1, 0,45, 0,1), (0,85, 0,13, 0,03), (0,7, 0,12, 0,03) |  |  |  |  |  |  |  |  |  |  |
 | rauchspur |  |  |  |  | Wake | res://addons/reeboo_projectiles/shaders/sp_trail_mix.gdshader | 0,55 | 0,9 | 120 | -1 | 0,3, 0,6, 0,85, 1 | 0, 0,04, 0,45, 1 | (0,3, 0,14, 0,06, 0), (0,2, 0,13, 0,09, 0,85), (0,18, 0,15, 0,13, 0,58), (0,16, 0,14, 0,13, 0) | style 3; emission_energy 1; breakup 0,7; noise_along 4; scroll_speed 0,25 |
+
+#### fx.effekte.herbeirufen
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `art` | teilchen | K1-149 (Chef 02.01., 454514526 zur Tafel Runde 2): Beschwörungskreis für alle gerufenen Zweibeiner (Figur.ZWEI, keine Tiere), gedämpft auf das warme Bernstein der Glutstrahlen, ohne Punktlichter (Höhle bleibt dunkel); zeige_ms = wann der Gerufene im Kreis sichtbar wird, dauer_ms = wann der Effekt ausläuft und freigegeben wird | – |
+| `pfad` | res://addons/reeboo_vfx/pack3_effects/summon_circle.tscn | – | `kampf/treffer_fx.gd` |
+| `lichter` | nein | – | `kampf/treffer_fx.gd` |
+| `weg` | Flash, Shock, Pillar | – | `kampf/treffer_fx.gd` |
+| `grau` | 1 | – | `kampf/treffer_fx.gd` |
+| `ton` | 1, 0,88, 0,62 | – | `kampf/treffer_fx.gd` |
+| `hell` | 0,85 | – | `kampf/treffer_fx.gd` |
+| `glanz` | 0,38 | – | `kampf/treffer_fx.gd` |
+| `groesse` | 0,68 | – | `kampf/treffer_fx.gd` |
+| `zeige_ms` | 2000 | – | – |
+| `dauer_ms` | 3600 | – | `kampf/treffer_fx.gd` |
+
+| Eintrag | Smoke |
+|---|---|
+| teile | anzahl 20; groesse 0,9, 1,4 |
 
 ### fx.waffe
 
