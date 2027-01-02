@@ -463,9 +463,10 @@ static func waffen_in_die_hand(m: Node3D, sk: Skeleton3D, ap: AnimationPlayer, a
 	for alt in sk.get_children():
 		if alt is Tragen: alt.free()
 	var bogen := waffe in Tragen.GANG_BOGEN
-	var seite := "l" if bogen else (seite_fest if seite_fest != "" else hoehere_hand(sk, ap, bew))
+	var armbrust := Tragen.art_von(waffe) == "armbrust"   # K1-045: beide Hände an der Waffe wie in der Welt (tragen.gd _armbrust)
+	var seite := "r" if armbrust else "l" if bogen else (seite_fest if seite_fest != "" else hoehere_hand(sk, ap, bew))
 	var paare := []
-	if waffe != "": paare.append([waffe, "bogen" if bogen else "einhand", seite])
+	if waffe != "": paare.append([waffe, "" if armbrust else "bogen" if bogen else "einhand", seite])
 	if schild != "": paare.append([schild, "schildarm", "l"])
 	for p in paare:
 		var d := Gebiet.lade_glb("res://daten/waffen/%s.bin" % p[0])
@@ -474,7 +475,7 @@ static func waffen_in_die_hand(m: Node3D, sk: Skeleton3D, ap: AnimationPlayer, a
 		d.top_level = true
 		m.add_child(d)
 		Gebiet.male(d, null, 2, [])
-		var t := Tragen.new("", d, m, HeldFigur.faust(sk, String(p[2])))
+		var t := Tragen.new("armbrust" if String(p[1]) == "" else "", d, m, HeldFigur.faust(sk, String(p[2])))
 		t.halt = Halt.gegenstand(String(p[0]))
 		t.gang = String(p[1]); t.seite = String(p[2]); t.anim = ap
 		t.stange = String(p[0]) in Tragen.SCHILD_STANGE   # 4.4.1

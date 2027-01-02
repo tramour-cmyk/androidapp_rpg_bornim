@@ -910,12 +910,12 @@ class ArmbrustHaltung extends ZweiStuetzhand:
 		var ende := float(r["ende_s"]) * fps
 		if nm == String(r["schuss"]):
 			bild = clampf(anim.current_animation_position * fps, 0.0, ende)
-		elif bild > float(r["ziel_bild"]):     # unterbrochen: weich zurück in die Ruhe, doppelt so schnell wie im Schuss
-			bild = move_toward(bild, ende, dt * fps * 2.0)
+		elif bild > float(r["ziel_bild"]):     # unterbrochen: weich zurück in die Ruhe
+			bild = move_toward(bild, ende, dt * fps * float(r["zurueck_tempo"]))
 			if bild >= ende:
 				bild = 0.0
 		else:
-			bild = move_toward(bild, 0.0, dt * fps * 2.0)
+			bild = move_toward(bild, 0.0, dt * fps * float(r["zurueck_tempo"]))
 		var je := dt / maxf(float(r["blende_s"]), 0.01)
 		arme = move_toward(arme, 0.0 if frei else 1.0, je)
 		rumpf = move_toward(rumpf, 0.0 if frei else float((r["rumpf_je"] as Dictionary).get(nm, 1.0)), je)
@@ -6642,7 +6642,7 @@ func cast_point():
 		return null
 	var w := model.find_child("Waffe", true, false) as Node3D
 	if w != null and _armbrust():     # K1-045: auf der Schiene vor der Nuss, nicht der Griff
-		return w.global_transform * (Tragen._v(Tragen.armbrust_regel()["nocke"]) + Vector3.UP * float(Tragen.armbrust_regel()["bolzen_m"]) * 0.8)
+		return w.global_transform * (Tragen._v(Tragen.armbrust_regel()["nocke"]) + Vector3.UP * float(Tragen.armbrust_regel()["bolzen_m"]) * float(Tragen.armbrust_regel()["ab_anteil"]))
 	var off := model.find_child("Schild", true, false) as Node3D
 	if off != null and off.get_meta("stab", false):     # Schamane: Stab links (Runde 4)
 		w = off
