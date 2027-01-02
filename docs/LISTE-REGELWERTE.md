@@ -774,7 +774,7 @@ Gelesen in: `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, Sim.
 | `fern_nah_ungunst` | -25 | 1a: Fernwaffe, waehrend ein Gegner nah steht; Vorschlag die uebliche Ungunst, Endwert 1589.6 (444) | `regeln/arena.gd` |
 | `rudel_besiegt` | 0,5 | – | `regeln/arena.gd` |
 | `allein_leben` | 0,25 | – | `regeln/arena.gd` |
-| `schritt_m` | 0,7 | 2170 Stufe 1: godot/tests/abstand_2170.gd mit Kaufmodellen, Ausgabe tools/sim444/abstand_2170_mess.txt (01.12.), GANG held:FIGHTER:longsword „schritt“ (Weg je Gehschleife / 2). Als Regel offen: Frage 2170 (Schrittlänge). Regel: 0,7 m (Regelseite 2188, Chef 02.12., 13:14, Abschnitt 4) | `kampf/vorschau.gd`, `regeln/arena.gd`, +3 |
+| `schritt_m` | 0,7 | 2170 Stufe 1: godot/tests/abstand_2170.gd mit Kaufmodellen, Ausgabe tools/sim444/abstand_2170_mess.txt (01.12.), GANG held:FIGHTER:longsword „schritt“ (Weg je Gehschleife / 2). Als Regel offen: Frage 2170 (Schrittlänge). Regel: 0,7 m (Regelseite 2188, Chef 02.12., 13:14, Abschnitt 4) | `kampf/figur.gd`, `kampf/vorschau.gd`, +4 |
 | `kerbe_weg_schritte` | 3 | 2170 Stufe 2: Schritte je Kerbe für den Weg (Kerbensystem an), jede Kerbe außer einer (Rechnung Stufe 1); Name nach LISTE-GLOSSAR.md (Kerbe, nicht Glut) | `kampf/vorschau.gd`, `regeln/arena.gd`, +1 |
 | `reichweite_wert` | treffer | 2170 Stufe 2: welcher Wert aus reichweite_je_angriff als Reichweite gilt, treffer (Spitze im Trefferbild) oder stand (Stand im Spiel beim Aufschlag); fehlt er, gilt der andere. OFFEN, Frage 2170 (f); Film in beiden Fassungen | – |
 | `reichweite_art_offen` | Grabhund, Riesen-Hundertfüßer, Riesenegel, Riesenfledermaus, Riesenspinne, Wiedergänger:hemd, Wiedergänger:kette, Wiedergänger:lumpen, Wildschwein | – | – |
@@ -1796,6 +1796,10 @@ Gelesen in: `regeln/arena.gd`
 | `daneben` | 0,3 | – | – |
 | `daneben_klein` | 0,12 | – | – |
 | `klein_m` | 0,7 | – | – |
+
+| Eintrag | arten | ein_s | da_s | halt_s | los_s | maul | stelle | schritt_m | biss_tief |
+|---|---|---|---|---|---|---|---|---|---|
+| ohne_schild | Wolf, Grimmzahn | 0,3 | 0,04 | 0,3 | 0,2 | 0,6, 0,75, 0,9 | 0,25, 0,5 | 0,35, 0,3 | 0,35 |
 
 #### arena.vorstoss.hieb
 

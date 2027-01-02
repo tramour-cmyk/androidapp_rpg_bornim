@@ -95214,7 +95214,19 @@
     "luft": 0.05,
     "daneben": 0.3,
     "daneben_klein": 0.12,
-    "klein_m": 0.7
+    "klein_m": 0.7,
+    "_ohne_schild": "K1-108 (Chef 11.11., „709c A“): beißt eine dieser Arten (Name wie in form_je_art) Held oder Gefährten ohne Schild, fasst das Maul im Bild den Unterarm oder Oberschenkel, der dem Beißer am nächsten ist (figur.gd BissGriff). Zeiten in s der Bissbewegung gegen den Aufschlag: ab ein_s davor neigt sich der Hals zur Stelle, ab da_s davor sitzt das Maul, halt_s danach lässt es in los_s los; erst dann ruckt der Held (sturz.json biss_ruck). maul: Stellen im Maul, die fassen dürfen (0 Kiefergelenk, 1 Spitze), die liebste zuerst; die nächste gilt, wenn die Schnauze sonst in Rumpf oder Kopf geriete. stelle: Bereich längs Unterarm und Oberschenkel, in dem es fasst (0 oben, 1 unten). schritt_m: so weit darf der Beißer dafür kürzer [0] oder weiter [1] vorstoßen, als die Ebene nennt. biss_tief: Anteil der Dicke, um den die Zähne einsinken",
+    "ohne_schild": {
+     "arten": ["Wolf", "Grimmzahn"],
+     "ein_s": 0.3,
+     "da_s": 0.04,
+     "halt_s": 0.3,
+     "los_s": 0.2,
+     "maul": [0.6, 0.75, 0.9],
+     "stelle": [0.25, 0.5],
+     "schritt_m": [0.35, 0.3],
+     "biss_tief": 0.35
+    }
    },
    "hieb": {
     "tief": 0.02,

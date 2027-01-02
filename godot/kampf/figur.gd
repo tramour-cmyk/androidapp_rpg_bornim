@@ -5924,6 +5924,10 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 		if (not daneben or vor_nm in (vor_ebene.get("seit_immer", []) as Array)) and sv.has(vor_nm) and kampfort != null and kampfort.has_method("ebene_welt"):
 			var s3: Vector3 = kampfort.ebene_welt(sv[vor_nm]) - kampfort.ebene_welt(Vector2.ZERO)
 			vor += Vector3(s3.x, 0.0, s3.z)
+	if biss_griff != null:
+		biss_griff.nm = ""
+	if not daneben and von != Vector3.INF:
+		vor = _biss_griff_planen(other, nm, auf, von, vor, rotation.y if is_nan(gier) else gier)
 	_stoss_ziel = von + vor if von != Vector3.INF and vor.length() > 0.02 else Vector3.INF
 	var nm_a := nm
 	# K1-093: Wolf-Anspringen als echter Sprung auf den exakten Ebene-Zielpunkt (von + vor) mit Ducken, Parabelbogen und Rueckweg
@@ -6021,6 +6025,7 @@ var _stoss_t := INF     # Stoß: Stelle der Bewegung (s), an der die Ebene den A
 # (docs/regeln/2188-regelseite.md 3a, K1-037 bis K1-039)
 var _knapp_engste := false
 var _biss_halt := false     # 438a Teil 2: nach einem Biss hält er die genannte Abwehr, bis der Beißer zurück ist
+var _beisser: Variant = null     # K1-108: das Tier, dessen Biss ihn gerade trifft (BissGriff)
 var _biss_ruck := false     # 438a Teil 2: dieser Treffer ist ein Biss mit Ruck (hurt zuckt dann nicht aus der Abwehr)
 var _neig_tw: Tween
 
@@ -6036,6 +6041,7 @@ func ruckt_vom_biss(lands_ms: int, von: Vector3, beisser: Variant = null) -> voi
 	if m <= 0.0 or model == null or von == Vector3.INF:
 		return
 	_biss_ruck = true
+	_beisser = beisser
 	await get_tree().create_timer(lands_ms / 1000.0).timeout
 	if beisser != null and is_instance_valid(beisser) and beisser.has_method("schnauze_luecke"):
 		var grenze := float(d.get("kontakt_m", 0.0))
@@ -6050,6 +6056,12 @@ func ruckt_vom_biss(lands_ms: int, von: Vector3, beisser: Variant = null) -> voi
 			bis -= get_process_delta_time()
 		if is_instance_valid(beisser):
 			von = beisser.global_position
+			if beisser._fasst(self):     # K1-108: erst wenn das Maul loslässt, sonst risse er sich die Stelle aus den Zähnen
+				await get_tree().create_timer(float(beisser.biss_griff.regel["halt_s"])).timeout
+				if hurt_at < 0.0 and is_instance_valid(model):
+					model_rest = model.position - taumel_off - hub_off
+					hurt_at = kampfort.clock_ms
+					zittern_von = von
 	if liegt_lage != "" or down or not is_instance_valid(model) or stoss_off != Vector3.ZERO:
 		return
 	var weg: Vector3 = (global_position - von) * Vector3(1, 0, 1)
@@ -6074,6 +6086,208 @@ func ruckt_vom_biss(lands_ms: int, von: Vector3, beisser: Variant = null) -> voi
 	await get_tree().create_timer(float(d.get("hin_s", 0.1)) + float(d.get("halt_s", 0.3))).timeout
 	if liegt_lage == "" and not down and is_instance_valid(model) and stoss_off.is_equal_approx(lokal):
 		_stoss_tw(Vector3.ZERO, float(d.get("zurueck_s", 0.3)))
+
+
+## K1-108 (Chef 11.11., „709c A“: ohne Schild in Unterarm oder Oberschenkel): beißt ein Tier aus werte.json arena.vorstoss.biss.ohne_schild
+## einen Helden ohne Schild, fasst sein Maul die Stelle, solange die Bewegung zubeißt. Ob und wann er trifft, sagt weiter die Ebene;
+## diese Schicht führt nur Hals, Kopf und Kiefer im Bild dorthin. Sie hängt allein an der Stelle der Bewegung, nicht an Bildern
+class BissGriff extends SkeletonModifier3D:
+	const GELENKE := ["Wolf_Spine_TopSHJnt", "hals", "Wolf_Neck_02SHJnt", "kopf"]
+	const ANTEIL := [0.5, 0.9, 0.2, 0.15]     # vom Widerrist zum Kopf: er senkt ihn einmal, dann dreht je Durchgang der Hals, der Kopf knickt kaum
+	const SCHULTERN := ["Wolf_l_Clavicle_01_01SHJnt", "Wolf_r_Clavicle_01_01SHJnt"]     # bleiben stehen, sonst höben sich die Vorderpfoten
+	const DURCHGAENGE := 40
+	var figur: Node3D = null
+	var ziel: Node3D = null
+	var regel := {}
+	var nm := ""          # Bewegung, für die er gilt; leer: aus
+	var auf := 0.0        # ihr Aufschlag (s der Bewegung)
+	var stelle := ["", "", 0.0, 0.0]     # Knochen von, bis, Ort dazwischen (0 bis 1), Dicke (Halbmesser, m)
+	var maul_teil := 0.0     # Stelle im Maul, die fasst (0 Kiefergelenk, 1 Spitze)
+	var zuletzt := Vector3.INF     # letzter Ort der Stelle (Welt)
+
+	func gewicht() -> float:
+		if nm == "" or not is_instance_valid(ziel) or String(figur.anim.current_animation) != nm:
+			return 0.0
+		var t: float = figur.anim.current_animation_position - auf
+		var halt := float(regel["halt_s"])
+		return smoothstep(-float(regel["ein_s"]), -float(regel["da_s"]), t) * (1.0 - smoothstep(halt, halt + float(regel["los_s"]), t))
+
+	func ort() -> Vector3:
+		if zuletzt == Vector3.INF or not (ziel.down or ziel.liegt_lage != ""):     # fällt er, lässt das Maul dort los, wo es war
+			zuletzt = ziel.biss_stelle(stelle)
+		return zuletzt
+
+	## wo das offene Maul fasst: [Ort, Achse, Winkel des Unterkiefers]; [r]: halbe Dicke der Stelle, [teil]: Ort zwischen Gelenk und Spitze
+	static func maul_offen(gelenk: Vector3, spitze: Vector3, teil: float, r: float, hoch: Vector3) -> Array:
+		var weite := (spitze - gelenk) * teil
+		var offen := 2.0 * atan(r / maxf(weite.length(), 0.0001))
+		var quer := hoch.cross(weite).normalized()
+		return [gelenk + weite.rotated(quer, 0.5 * offen), quer, offen]
+
+	## dreht die Kette [kette] (Lagen der GELENKE), bis das Maul ([maul], im Raum des Kopfs) auf [da] liegt
+	static func fuehren(kette: Array, maul: Vector3, da: Vector3) -> void:
+		_drehen(kette, 0, maul, da)
+		for i in DURCHGAENGE:
+			if (kette[-1] * maul).distance_to(da) < 0.002 * (kette[-1] as Transform3D).basis.get_scale().x:
+				return
+			for k in range(1, kette.size()):
+				_drehen(kette, k, maul, da)
+
+	static func _drehen(kette: Array, k: int, maul: Vector3, da: Vector3) -> void:
+		var o: Vector3 = kette[k].origin
+		var a: Vector3 = (kette[-1] * maul - o).normalized()
+		var c := (da - o).normalized()
+		var ax := a.cross(c)
+		if ax.length() < 1e-6:
+			return
+		var d := Basis(ax.normalized(), a.angle_to(c) * float(ANTEIL[k]))
+		for m in range(k, kette.size()):
+			kette[m] = Transform3D(d * kette[m].basis, o + d * (kette[m].origin - o))
+
+	func _process_modification_with_delta(_delta: float) -> void:
+		var g := gewicht()
+		if g < 0.001:
+			return
+		var sk := get_skeleton()
+		var kiefer := sk.find_bone("Wolf_Head_JawSHJnt")
+		var kette := GELENKE.map(func(n: String) -> Transform3D: return sk.get_bone_global_pose(sk.find_bone(n)))
+		var schultern := SCHULTERN.map(func(n: String) -> Transform3D: return sk.get_bone_global_pose(sk.find_bone(n)))
+		var inv := sk.global_transform.affine_inverse()
+		var r := float(stelle[3]) * (1.0 - float(regel["biss_tief"])) / maxf(absf(sk.global_basis.get_scale().x), 0.0001)
+		# der Unterkiefer öffnet sich so weit, wie die Stelle dick ist; das Maul fasst in der Mitte dazwischen
+		var j := sk.get_bone_global_pose(kiefer)
+		var mo := maul_offen(j.origin, sk.get_bone_global_pose(sk.find_bone("Wolf_Head_JawEndSHJnt")).origin, maul_teil, r, inv.basis * Vector3.UP)
+		j.basis = Basis(mo[1], float(mo[2]) * g) * j.basis
+		sk.set_bone_global_pose(kiefer, j)
+		fuehren(kette, kette[-1].affine_inverse() * (mo[0] as Vector3), (mo[0] as Vector3).lerp(inv * ort(), g))
+		for i in kette.size():
+			sk.set_bone_global_pose(sk.find_bone(GELENKE[i]), kette[i])
+		for i in schultern.size():
+			sk.set_bone_global_pose(sk.find_bone(SCHULTERN[i]), schultern[i])
+
+
+const BISS_REST_M := 0.02     # so nah muss das Maul der Stelle kommen, sonst reicht der Hals nicht
+var biss_griff: BissGriff = null
+
+
+## K1-108: die Stelle [st] (BissGriff.stelle) an diesem Körper (Welt)
+func biss_stelle(st: Array) -> Vector3:
+	var sk := _find(model, "Skeleton3D") as Skeleton3D
+	return _mit_schichten(func() -> Vector3:
+		var a := sk.get_bone_global_pose(sk.find_bone(String(st[0]))).origin
+		var b := sk.get_bone_global_pose(sk.find_bone(String(st[1]))).origin
+		return sk.global_transform * a.lerp(b, float(st[2])))
+
+
+## K1-108: Lage des Knochens [name] in der Bewegung [nm] bei [t] s (Raum des Gerüsts), ohne sie abzuspielen
+func _knochen_bei(sk: Skeleton3D, nm: String, t: float, name: String) -> Transform3D:
+	var an := anim.get_animation(nm)
+	var spur := {}
+	for i in an.get_track_count():
+		spur["%s/%d" % [an.track_get_path(i).get_concatenated_subnames(), an.track_get_type(i)]] = i
+	var out := Transform3D.IDENTITY
+	var b := sk.find_bone(name)
+	while b >= 0:
+		var r := sk.get_bone_rest(b)
+		var q := r.basis.get_rotation_quaternion()
+		var s := r.basis.get_scale()
+		var o := r.origin
+		var n := sk.get_bone_name(b)
+		if spur.has("%s/%d" % [n, Animation.TYPE_ROTATION_3D]):
+			q = an.rotation_track_interpolate(spur["%s/%d" % [n, Animation.TYPE_ROTATION_3D]], t)
+		if spur.has("%s/%d" % [n, Animation.TYPE_POSITION_3D]):
+			o = an.position_track_interpolate(spur["%s/%d" % [n, Animation.TYPE_POSITION_3D]], t)
+		if spur.has("%s/%d" % [n, Animation.TYPE_SCALE_3D]):
+			s = an.scale_track_interpolate(spur["%s/%d" % [n, Animation.TYPE_SCALE_3D]], t)
+		out = Transform3D(Basis(q).scaled_local(s), o) * out
+		b = sk.get_bone_parent(b)
+	return out
+
+
+## K1-108: wählt die Stelle für den Biss [nm] und gibt den Vorstoß zurück, aus dem das Maul sie mit kaum gebeugtem Hals erreicht (höchstens
+## ohne_schild.schritt_m anders, als die Ebene nennt). Ohne Regel, mit Schild oder außer Reichweite bleibt [vor], wie er war
+func _biss_griff_planen(other: Variant, nm: String, auf: float, von: Vector3, vor: Vector3, gier: float) -> Vector3:
+	var regel: Dictionary = (Arena.w().get("vorstoss", {}).get("biss", {}) as Dictionary).get("ohne_schild", {})
+	if regel.is_empty() or not bite.has(nm) or fighter.monster == null or not Arena.modell(fighter) in (regel["arten"] as Array):
+		return vor
+	if other == null or other.fighter.monster != null or other.blockt() or other.down or other.liegt_lage != "" or not other.kauf:
+		return vor
+	var sk := _find(model, "Skeleton3D") as Skeleton3D
+	var skz := _find(other.model, "Skeleton3D") as Skeleton3D
+	if sk == null or skz == null or (BissGriff.GELENKE + BissGriff.SCHULTERN + ["Wolf_Head_JawSHJnt", "Wolf_Head_JawEndSHJnt"]).any(func(n: String) -> bool: return sk.find_bone(n) < 0):
+		return vor
+	var u := Vector3(sin(gier), 0.0, cos(gier))
+	var lage := Transform3D(Basis(Vector3.UP, gier), von + vor) * (global_transform.affine_inverse() * sk.global_transform)
+	var kette := BissGriff.GELENKE.map(func(n: String) -> Transform3D: return lage * _knochen_bei(sk, nm, auf, n))
+	var hals: Vector3 = kette[1].origin
+	var gelenk := lage * _knochen_bei(sk, nm, auf, "Wolf_Head_JawSHJnt").origin
+	var spitze := lage * _knochen_bei(sk, nm, auf, "Wolf_Head_JawEndSHJnt").origin
+	var schritt: Array = regel["schritt_m"]
+	var dick := 0.0     # halbe Dicke der Schnauze
+	for c: Array in kapseln():
+		if c.size() > 3 and String(c[3]) == "kopf":
+			dick = float(c[2])
+	var rumpf := []     # Rumpf und Kopf des Helden: [a, b, Dicke]
+	var stellen := []     # [BissGriff.stelle, Ort]
+	var welt: Node3D = get_parent_node_3d()
+	for c: Array in MENSCH_KAPSELN:
+		if skz.find_bone(String(c[0])) < 0 or skz.find_bone(String(c[1])) < 0:
+			continue
+		if String(c[0]).begins_with("lowerarm") or String(c[0]).begins_with("thigh"):
+			for f: float in [float(regel["stelle"][0]), 0.5 * (float(regel["stelle"][0]) + float(regel["stelle"][1])), float(regel["stelle"][1])]:
+				var st := [c[0], c[1], f, float(c[2])]
+				stellen.append([st, welt.to_local(other.biss_stelle(st)) - hals])
+		elif not (String(c[0]).contains("arm") or String(c[0]).begins_with("calf")):
+			rumpf.append([welt.to_local(other.biss_stelle([c[0], c[1], 0.0])) - hals, welt.to_local(other.biss_stelle([c[0], c[1], 1.0])) - hals, float(c[2]) * other.scale.y])
+	stellen.sort_custom(func(a: Array, b: Array) -> bool: return a[1].dot(u) < b[1].dot(u))
+	# zuerst der tiefste Griff, bei dem die Schnauze vor Rumpf und Kopf bleibt, darin die Stelle, die ihm am
+	# nächsten ist; geht das mit keinem, der mit der meisten Luft
+	var best := [-INF, 0.0, 0.0]     # Luft, Schritt, Stelle im Maul
+	var best_st: Array = []
+	for teil: float in regel["maul"]:
+		for x: Array in stellen:
+			if best[0] >= 0.0:
+				break
+			var mo: Array = BissGriff.maul_offen(gelenk, spitze, teil, float(x[0][3]) * (1.0 - float(regel["biss_tief"])), Vector3.UP)
+			var p: Vector3 = x[1]
+			var lang := hals.distance_to(mo[0])
+			var im_kopf: Transform3D = kette[-1].affine_inverse()
+			var w := 0.0
+			var hin := hals + p
+			var k: Array = kette
+			for i in 3:     # der Widerrist senkt den Hals mit, deshalb nähert sich der Schritt an
+				var q: Vector3 = hals + p - k[1].origin
+				var qt := q.dot(u)
+				w = clampf(qt - sqrt(maxf(lang * lang - (q - u * qt).length_squared(), 0.0)), maxf(-float(schritt[0]), -maxf(vor.dot(u), 0.0)), float(schritt[1]))
+				hin = hals + p - u * w
+				k = kette.duplicate()
+				BissGriff.fuehren(k, im_kopf * (mo[0] as Vector3), hin)
+			if (k[-1] * (im_kopf * (mo[0] as Vector3))).distance_to(hin) > BISS_REST_M:
+				continue
+			var g0: Vector3 = k[-1] * (im_kopf * gelenk) - hals
+			var g1: Vector3 = k[-1] * (im_kopf * spitze) - hals
+			var frei := 0.0
+			for r: Array in rumpf:
+				var n := Geometry3D.get_closest_points_between_segments(g0, g1, r[0] - u * w, r[1] - u * w)
+				frei = minf(frei, n[0].distance_to(n[1]) - float(r[2]) - dick)
+			if frei > best[0]:
+				best = [frei, w, teil]
+				best_st = x[0]
+	if best_st.is_empty():
+		return vor
+	if biss_griff == null:
+		biss_griff = BissGriff.new()
+		biss_griff.name = "BissGriff"
+		biss_griff.figur = self
+		sk.add_child(biss_griff)
+	biss_griff.regel = regel
+	biss_griff.ziel = other
+	biss_griff.stelle = best_st
+	biss_griff.maul_teil = best[2]
+	biss_griff.zuletzt = Vector3.INF
+	biss_griff.auf = auf
+	biss_griff.nm = nm
+	return vor + u * float(best[1])
 
 
 const VORSTOSS_ZURUECK_S := 0.25
@@ -7379,7 +7593,8 @@ func _schichten_schluessel(sk: Skeleton3D) -> Array:
 	var zs_m: Variant = sk.get_node_or_null("ZweiStuetzhand")
 	var zs_st: Array = zs_m.call("cache_schluessel") if zs_m != null and is_instance_valid(zs_m) else []
 	var m_xf: Transform3D = model.global_transform if model != null else Transform3D.IDENTITY
-	return [sk.get_instance_id(), _pose_ver, _stab_zwei, anim_nm, cur_nm, f_rad, f_ax, f_act, f_auf, ff_act,
+	var bg_st: Array = [biss_griff.gewicht(), biss_griff.ort()] if biss_griff != null and biss_griff.gewicht() > 0.0 else []
+	return [bg_st, sk.get_instance_id(), _pose_ver, _stab_zwei, anim_nm, cur_nm, f_rad, f_ax, f_act, f_auf, ff_act,
 		k_st, sh_st, a_st, n_st, kd_st, at_st, h_st, tr_st, sch_st, sd_st, zm_st, zs_st, sk.global_transform, m_xf]
 
 func _mit_schichten(fn: Callable, tag: String = "") -> Variant:
@@ -10339,6 +10554,9 @@ func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.
 		pass     # 438: unterwegs nur das Zittern; vorher spielte es Treffer, dann Stehen und glitt so 1 m weiter
 	elif flieht and tween != null and tween.is_running():
 		pass     # (5a, Prüfer 14.12.): wer rennend flieht, zittert nur; das Zucken löste das Rennen ab, er glitt ohne Beine weiter
+	elif _biss_ruck and not down and _beisser != null and is_instance_valid(_beisser) and _beisser._fasst(self):
+		_biss_ruck = false     # K1-108: gebissen ohne Schild bleibt er stehen, bis das Maul loslässt, dann zittert und ruckt er (ruckt_vom_biss)
+		hurt_at = -1.0
 	elif _ss() and not down:
 		var tn := "SS_GetHitHeavyFront" if schwer else "SS_GetHitLightFront"
 		# 438a Teil 2 (zwei Prüfer zu Film 27, Bild 1171; Sokrates 13.12., 01:37): im Zucken aus der genannten Abwehr drehte der Rumpf
@@ -11220,6 +11438,11 @@ func knocked_down(von := Vector3.INF, zu_boden := true) -> void:
 		_play("SS_GetHitHeavyFront", 0.1)
 		get_tree().create_timer(anim.get_animation("SS_GetHitHeavyFront").length - 0.1).timeout.connect(_idle_wenn_frei)
 		return
+	if fighter.monster == null and _beisser != null and is_instance_valid(_beisser) and _beisser._fasst(self):     # K1-108: erst wenn das Maul loslässt
+		await get_tree().create_timer(float(_beisser.biss_griff.regel["halt_s"])).timeout
+		if not down and liegt_lage == "":
+			hurt(0, false)
+		return
 	_play("Sturz" if anim and anim.has_animation("Sturz") else "Treffer", 0.1)
 
 
@@ -11251,6 +11474,19 @@ func sturz_dauer_ms(von: Vector3) -> int:
 	return int(s * 1000.0)
 
 
+## K1-108: beißt dieses Tier gerade einen Helden ohne Schild in Unterarm oder Oberschenkel?
+func _fasst(other: Variant) -> bool:
+	return biss_griff != null and biss_griff.nm != "" and is_same(biss_griff.ziel, other) and String(anim.current_animation) == biss_griff.nm
+
+
+## Mitte des Mauls (Welt), mit der es fasst
+func _maul_ort() -> Vector3:
+	return _mit_schichten(func() -> Vector3:
+		var sk := _find(model, "Skeleton3D") as Skeleton3D
+		return sk.global_transform * sk.get_bone_global_pose(sk.find_bone("Wolf_Head_JawSHJnt")).origin.lerp(
+				sk.get_bone_global_pose(sk.find_bone("Wolf_Head_JawEndSHJnt")).origin, biss_griff.maul_teil))
+
+
 ## kleinster Abstand von Kopf und Kiefer dieses Tiers zum Körper von [other] (m; INF ohne Kopfknochen)
 const KOPF_TEILE := ["Head", "Jaw", "Tongue", "kopf", "Fang", "fang", "Mouth", "mouth"]
 func schnauze_luecke(other: Variant) -> float:
@@ -11262,6 +11498,10 @@ func schnauze_luecke(other: Variant) -> float:
 func schnauze_kontakt(other: Variant) -> Array:
 	var best := INF
 	var punkt := Vector3.INF
+	if _fasst(other):     # K1-108: es zählt das Maul an der Stelle, die es fasst, nicht ein Streifen davor
+		var ort: Vector3 = biss_griff.ort()
+		var maul := _maul_ort()
+		return [maul.distance_to(ort) - float(biss_griff.stelle[3]), ort] if maul != Vector3.INF else [INF, ort]
 	var ziel: Array = other.koerper()
 	for w: Array in kapseln():
 		if w.size() < 4 or not KOPF_TEILE.any(func(x: String) -> bool: return String(w[3]).contains(x)):
@@ -11281,6 +11521,8 @@ func schnauze_kontakt(other: Variant) -> Array:
 ## die Spitze der Schnauze, das Ende der Kopfkapseln, das am weitesten in Richtung [richt] liegt (Welt). Nur für das Bild des Bluts;
 ## ob der Biss berührt, misst weiter schnauze_kontakt. Ohne Kopf Vector3.INF
 func schnauze_spitze(richt: Vector3) -> Vector3:
+	if biss_griff != null and biss_griff.gewicht() > 0.0:     # K1-108: das Blut kommt aus der gefassten Stelle
+		return biss_griff.ort()
 	var spitze := Vector3.INF
 	var weit := -INF
 	for w: Array in kapseln():
