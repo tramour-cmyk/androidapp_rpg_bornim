@@ -2,7 +2,7 @@ extends SceneTree
 # K1-156: der Auszug aus dem laufenden Spiel (skripte/spielauszug.gd). Drei Helden (neu, mitten im Kapitel, Kapitel geschafft), deutsch
 # und englisch. Der Name des Helden kommt nirgends hinein: ein eigener Name steht nicht im Text, und der Text bleibt Zeichen für Zeichen
 # gleich, wenn der Held wie ein Wort des Spiels heißt („Kraft“ steht dann nur als Grundwert da). Nichts am Spielstand ändert sich.
-# Dazu das Menü, Reiter System: Zeigen, Kopieren und Schließen unter dem Geräte-Knopf, bei Schrift 1,0 und am Deckel, in 540 Breite.
+# Die Kämpfe (Zustand.kampf_zaehlen) mit echten Gegnergruppen: je Stufenpaar, auch aus einem alten Spielstand. Dazu das Menü, Reiter System: Zeigen, Kopieren und Schließen unter dem Geräte-Knopf, bei Schrift 1,0 und am Deckel, in 540 Breite.
 # Bilder (ohne --headless, --resolution 540x1170): -- --bilder=<Ordner>
 # Aufruf: godot --headless --path godot -s res://tests/spielauszug.gd   Maßgeblich ist die Zeile SPIELAUSZUG.
 
@@ -40,11 +40,99 @@ func mitte() -> Zustand:
 	var z := neu("Zwerg", "Wachsoldat")
 	z.brs_stufe["stufe"] = 3
 	z.schwierigkeit = "schwer"
-	z.gold = 137; z.tag = 4; z.siege = 21; z.gespielt_ms = 5 * 3600000 + 12 * 60000
+	z.gold = 137; z.tag = 4; z.siege = 8; z.gespielt_ms = 5 * 3600000 + 12 * 60000
 	for f: String in [Geschichte.QUEST_STARTED, Geschichte.BARRIER_OPEN, Geschichte.HUNTER_MET, Geschichte.KROGG_HINT, "besucht:cave", "cave_seen",
 		"job_pelts_seen", "job_ring_seen", "job_tusks_seen", "job_pelts", "job_ring", "job_ring_done"]: z.setze(f)
 	z.dazu("wolf_pelt", 2)
+	z.schritte = 4812
+	for f: String in ["gesehen:bugbear", "gesehen:wolf", "besiegt:wolf", "gesehen:giant_spider"]: z.setze(f)
+	kaempfe(z, 1, "RUDEL", ["WON", "WON", "WON", "LOST", "FLED"], 2)
+	kaempfe(z, 2, "GOBLINS", ["WON", "WON", "ENEMY_FLED", "LOST"])
+	kaempfe(z, 2, "RATTE", ["WON", "WON"])
+	kaempfe(z, 3, "KROGG", ["LOST", "LOST", "LOST", "FLED"])
+	z.brs_stufe["stufe"] = 3
 	return z
+
+## [z] hat auf der Heldenstufe [stufe] gegen die Gruppe [gruppe] (Aufruf.gegner wie im Spiel) gekämpft, je Eintrag in [enden] einmal
+func kaempfe(z: Zustand, stufe: int, gruppe: String, enden: Array, begleiter := -1) -> Array:
+	z.stufe_brs()["stufe"] = stufe
+	var monsters := {}
+	for m: Dictionary in Tabellen.lade().monsters: monsters[m.id] = m
+	var foes: Array = load("res://kampf/aufruf.gd").gegner(gruppe, monsters, load("res://regeln/wuerfel.gd").new(7), begleiter)
+	for e: String in enden: z.kampf_zaehlen(e, foes)
+	return foes
+
+## die Zählung: Stufenpaar, Gruppe, Ausgänge, alter Spielstand, Speichern und Laden, Testmodus (ohne Sprache), dann die Zeilen im Bericht
+func zaehlung() -> void:
+	var z := neu("Mensch", "Wanderer")
+	pruefe(z.kaempfe == {"ab": 0, "zahl": {}}, "neuer Held: schon gezählt " + str(z.kaempfe))
+	var foes := kaempfe(z, 2, "GOBLINS", ["WON", "ENEMY_FLED", "LOST", "LOST", "FLED", "AGAIN", "NONE", ""])
+	var st := Brs.stufe("goblin")
+	pruefe(z.kaempfe["zahl"] == {"goblin|2|%d|3|normal" % st: [2, 2, 1]}, "Gruppe zählt nicht als ein Kampf: " + str(z.kaempfe))
+	foes[2].called_in = true   # herbeigerufen: nicht zur Anzahl
+	z.schwierigkeit = "schwer"
+	z.kampf_zaehlen("LOST", foes)
+	pruefe(z.kaempfe["zahl"].get("goblin|2|%d|2|schwer" % st) == [0, 1, 0], "Herbeigerufene oder Schwierigkeit falsch: " + str(z.kaempfe))
+	kaempfe(z, 3, "GRIMM", ["LOST"])
+	pruefe(z.kaempfe["zahl"].get("dire_wolf|3|%d|3|schwer" % Brs.stufe("dire_wolf")) == [0, 1, 0], "nicht unter dem stärksten Gegner: " + str(z.kaempfe))
+	pruefe(z.siege == 0, "die Zählung ändert die Siege")
+	# Speichern und Laden über JSON, wie der Spielstand
+	var geladen := Zustand.aus_daten(JSON.parse_string(JSON.stringify(z.als_daten())))
+	pruefe(geladen.kaempfe == z.kaempfe, "geladen anders: " + str(geladen.kaempfe))
+	geladen.kampf_zaehlen("WON", foes)
+	pruefe(geladen.kaempfe != z.kaempfe and z.als_daten()["kaempfe"] == z.kaempfe, "geladen und alt hängen zusammen")
+	# alter Spielstand ohne Zählung
+	z.siege = 21
+	var daten := z.als_daten()
+	daten.erase("kaempfe")
+	var alt := Zustand.aus_daten(JSON.parse_string(JSON.stringify(daten)))
+	pruefe(alt.kaempfe == {"ab": 22, "zahl": {}} and alt.siege == 21, "alter Stand: " + str(alt.kaempfe))
+	alt.siege += 1
+	alt.kampf_zaehlen("WON", foes)
+	alt = Zustand.aus_daten(JSON.parse_string(JSON.stringify(alt.als_daten())))
+	pruefe(int(alt.kaempfe["ab"]) == 22, "alter Stand, wieder geladen: " + str(alt.kaempfe))
+	Testmodus.lade()
+	var an := Testmodus.an
+	Testmodus.an = true
+	var vorher := str(z.kaempfe)
+	z.kampf_zaehlen("WON", foes)
+	pruefe(str(z.kaempfe) == vorher, "im Testmodus gezählt")
+	Testmodus.an = an
+	for lang: String in ["de", "en"]:
+		Sprache.lang = lang
+		var i := 0 if lang == "de" else 1
+		var n := abschnitt(Spielauszug.text(held(neu("Mensch", "Wanderer")), neu("Mensch", "Wanderer"), "village"), "kaempfe")
+		pruefe(n == PackedStringArray([["Insgesamt: 0 gewonnen, 0 verloren, 0 geflohen", "In total: 0 won, 0 lost, 0 fled"][i]]), lang + ": neuer Held " + str(n))
+		n = abschnitt(Spielauszug.text(held(alt), alt, "village"), "kaempfe")
+		pruefe(n.size() > 0 and n[0] == ["Gezählt ab Sieg 22: 1 gewonnen, 0 verloren, 0 geflohen", "Counted from victory 22: 1 won, 0 lost, 0 fled"][i], lang + ": alter Stand " + str(n))
+		var m := mitte()
+		n = abschnitt(Spielauszug.text(held(m), m, "cave"), "kaempfe")
+		var krogg := Brs.stufe("bugbear")
+		pruefe(n.size() > 1 and n[0] == ["Insgesamt: 8 gewonnen, 5 verloren, 2 geflohen", "In total: 8 won, 5 lost, 2 fled"][i], lang + ": Summe " + str(n))
+		pruefe(n.size() > 1 and n[1] == ["Verloren – %s: 3 (Stufe 3 gegen %d: 3×)", "Lost – %s: 3 (level 3 vs %d: 3×)"][i] % [Brs.name("bugbear", i), krogg], lang + ": Krogg " + str(n))
+		pruefe(n.has(["Verloren – %s: 1 (Stufe 1 gegen %d, 3 Gegner: 1×)", "Lost – %s: 1 (level 1 vs %d, 3 foes: 1×)"][i] % [Brs.name("wolf", i), Brs.stufe("wolf")]), lang + ": Rudel " + str(n))
+		pruefe(n.size() > 1 and n[-1] == ["Begegnet, nie besiegt: ", "Met, never beaten: "][i] + ["Krogg der Grobian, Riesenspinne", "Giant Spider, Krogg the Brute"][i], lang + ": nie besiegt " + str(n))
+		# mehrere Stufenpaare in einer Zeile, der Reihe nach
+		kaempfe(m, 4, "KROGG", ["LOST"])
+		n = abschnitt(Spielauszug.text(held(m), m, "cave"), "kaempfe")
+		pruefe(n.size() > 1 and n[1].ends_with(["(Stufe 3 gegen %d: 3×; Stufe 4 gegen %d: 1×)", "(level 3 vs %d: 3×; level 4 vs %d: 1×)"][i] % [krogg, krogg]), lang + ": Stufenpaare " + str(n))
+		# zwei Schwierigkeiten: je eine Zeile
+		m.schwierigkeit = "leicht"
+		kaempfe(m, 4, "KROGG", ["WON"])
+		n = abschnitt(Spielauszug.text(held(m), m, "cave"), "kaempfe")
+		pruefe(n.size() > 2 and n[1].contains(Schwierigkeit.name_stufe("leicht") + ": 1 ") and n[2].contains(Schwierigkeit.name_stufe("schwer") + ": 8 "), lang + ": Schwierigkeiten " + str(n))
+		# alle Gegner der Karte, jeder gewonnen, verloren, geflohen: alle Niederlagen stehen da, der Rest als Summe; nichts geht verloren
+		for g: String in Streuner.GRUPPE.values(): kaempfe(m, 2, g, ["WON", "LOST", "FLED"])
+		n = abschnitt(Spielauszug.text(held(m), m, "cave"), "kaempfe")
+		var verloren := 0
+		for x: String in n: verloren += int(x.begins_with(["Verloren", "Lost"][i]))
+		pruefe(verloren == Streuner.GRUPPE.size(), lang + ": Niederlagen fehlen, %d Zeilen" % verloren)
+		pruefe(Array(n).any(func(x: String) -> bool: return x.begins_with(Sprache.t(Spielauszug.WORT["rest"]))), lang + ": Rest fehlt " + str(n))
+		# nur Siege gegen alle: der Abschnitt bleibt kurz
+		var s := neu("Mensch", "Wanderer")
+		for g: String in Streuner.GRUPPE.values(): kaempfe(s, 2, g, ["WON"])
+		n = abschnitt(Spielauszug.text(held(s), s, "cave"), "kaempfe")
+		pruefe(n.size() == Spielauszug.KAMPFZEILEN, lang + ": %d Zeilen Kämpfe" % n.size())
 
 func fertig() -> Zustand:
 	var z := mitte()
@@ -158,7 +246,9 @@ func menue(ordner: String) -> void:
 			m.rolle.scroll_vertical = int(m.inhalt.size.y)
 			await bild(ordner, "knoepfe_%s_%d" % [lang, roundi(fak * 100)])
 			await tippe(m, zeigen)
-			var soll := Spielauszug.text(hw, z, "cave")
+			var soll := Spielauszug.text(hw, z, "cave", m.ort)
+			pruefe(soll.contains([", Feld 1/1\n", ", tile 1/1\n"][i_de]) and soll.contains("4812\n"), w + ": Feld oder Schritte fehlen")
+			pruefe(soll.contains("%s: %s\n" % [Sprache.t(Spielauszug.WORT["kampftempo"]), Menue.KAMPFTEMPO[i_de][Bedienung.tempo]]), w + ": Kampftempo fehlt")
 			var feld := textzeile(m, soll)
 			pruefe(feld != null, w + ": der Auszug steht nicht ganz im Menü")
 			pruefe(knopf(m, zeigen) == null and knopf(m, zu) != null, w + ": Aufschrift nach dem Öffnen")
@@ -168,6 +258,8 @@ func menue(ordner: String) -> void:
 				await bild(ordner, "auszug_ende_%s_%d" % [lang, roundi(fak * 100)])
 				m.rolle.scroll_vertical = int(knopf(m, zu).position.y)
 				await bild(ordner, "auszug_anfang_%s_%d" % [lang, roundi(fak * 100)])
+				m.rolle.scroll_vertical += int(m.rolle.size.y * 0.7)
+				await bild(ordner, "auszug_kaempfe_%s_%d" % [lang, roundi(fak * 100)])
 			if DisplayServer.get_name() == "headless":   # mit Fenster würde der Test die Zwischenablage des Rechners überschreiben
 				await tippe(m, kopie)
 				pruefe(m.meldung_.visible and m.meldung_.text == ["Spielbericht kopiert.", "Game report copied."][i_de], w + ": keine Meldung nach dem Kopieren")
@@ -229,6 +321,7 @@ func _lauf() -> void:
 		m.weg("wolf_pelt", 1)
 		var z_f: Zustand = faelle["fertig"][0]
 		pruefe(abschnitt(Spielauszug.text(held(z_f), z_f, "temple"), "liegt") == PackedStringArray([Sprache.t(Spielauszug.WORT["keine"])]), lang + ": am Ende liegt noch etwas")
+	zaehlung()
 	var ordner := ""
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--bilder="): ordner = a.trim_prefix("--bilder=")
