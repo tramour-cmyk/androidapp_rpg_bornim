@@ -20,6 +20,8 @@
   "throwing_knife": {"datei": "waffen_wurfmesser.glb"},
   "throwing_knife_magpies": {"datei": "waffen_elstern_einzel.glb"},
   "tower_shield": {"datei": "waffen_turmschild.glb"},
-  "orb": {"datei": "fokus_zauberkugel.glb"}
+  "orb": {"datei": "fokus_zauberkugel.glb"},
+  "tome": {"datei": "fokus_foliant.glb"},
+  "holy_symbol": {"datei": "fokus_heiligensymbol.glb"}
  }
 }

@@ -136,8 +136,6 @@ def pruefe(gg):
 # Waffen, Schilde und ihre Einzelstücke ohne Modellnetz, die bis zu ihrem Anschluss fehlen dürfen: Kennung -> Grund
 BAU_AUSNAHMEN = {
     "greataxe_grak": "Einzelstück mit Grundform Großaxt (greataxe): Netz greataxe-grak kennt waffen.py, der Bau legt es nicht in den Kampf (Fund 27.12., gemeldet)",
-    "tome": "Fokus: Modell-Einbau nach K1-042 (K1-043, Gemini)",
-    "holy_symbol": "Fokus: Modell-Einbau nach K1-042 (K1-044, Gemini)",
 }
 
 
