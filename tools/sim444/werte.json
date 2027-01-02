@@ -121560,6 +121560,20 @@
   "ausweichen_ein_s": 0.05,
   "ausweichen_aus_s": 0.5
  },
+ "gang_schulter": {
+  "_quelle": "Chef 02.01., 14:51 (Hohlbrust beim Gehen mit Schwert und Schild; K1-146): heldfigur.gd gang_schultern, Gehen und Rennen mit Waffe auf der Karte. anteil: so weit stehen die Schultern wie beim Gang ohne Waffe (1 ganz, 0 wie im Waffenpaket; ganz zurück streift bei Jägerkind und Wanderer der Umhang mit Schild den Körper); hand_mit: diesen Teil des Wegs der Schulter geht die Hand mit; hand_aus: so weit rückt sie nach außen, weg von Hüfte und Gürtel (Anteil der Armlänge); haende: Waffengang, in dem beide Hände die Waffe fassen: sie rücken stattdessen zusammen um [links, hoch, vor] im Brustrahmen (Anteil der Armlänge), damit der querende Unterarm vor dem Rumpf bleibt; arm_hoechstens: so weit ist der Arm höchstens gestreckt (Anteil seiner Länge), bei beiden Händen an der Waffe bleibt die Schulter sonst so weit vorn, wie der Arm braucht",
+  "anteil": 0.85,
+  "hand_mit": 0.3,
+  "hand_aus": 0.15,
+  "haende": {
+   "axt": [
+    0.25,
+    0.3,
+    0.15
+   ]
+  },
+  "arm_hoechstens": 0.98
+ },
  "gang_volk": {
   "_quelle": "Chef 10.12., 06:12 (Zwerg geht staksig): Fassungen des Gangs je Volk (heldfigur.gd gang_volk); wahl = gueltige Fassung, Vorgabe heute, bis der Chef waehlt. weit: der Oberschenkel schwingt so viel weiter (laengerer Schritt, weniger Schritte je Sekunde); tempo: Anteil am Tempo unterwegs (Gehen und Rennen)",
   "DWARF": {
