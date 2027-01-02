@@ -319,6 +319,7 @@ Gelesen in: `regeln/kerbe.gd`
 | `leicht_max` | 1,5 | – | `regeln/brs_fertigkeit.gd`, Sim. |
 | `puffer_uebung` | 15 | an der Rangdecke werden bis zu 15 Uebung gemerkt | `regeln/brs_fertigkeit.gd`, Sim. |
 | `probe_siege` | 3 | Bewaehrungsprobe: 3 Siege gegen Gegner mindestens der eigenen Stufe, in denen die Fertigkeit benutzt wurde | `regeln/brs_fertigkeit.gd`, Sim. |
+| `probe_gegner_genuegt` | 4 | ab dieser Gegnerstufe zaehlt ein Sieg immer, auch wenn der Held schon hoeher ist (Chef 02.01., Daumen 454514532; Kapitel 1: staerkster Gegner hat Stufe 6) | `regeln/brs_fertigkeit.gd`, Sim. |
 | `grundwert_schwellen` | 15, 25, 50, 75, 100 | 644a.1 B (Chef 14.11., 22:03, ersetzt 644a F grundwert_punkte 10): ein Grundwert steigt um 1, sobald die beste Fertigkeit an ihm den Wert 15, 25, 50, 75, 100 erreicht (Wert, nicht Gewinn; hoechstens +5; nur die beste je Grundwert); grundwert_von nach DESIGN-BRS.md Abschnitt 3 (1255 A), Schneidern (975a A, 1460) | `regeln/brs_held.gd` |
 
 | Eintrag | Einhänder | Zweihänder | Stangenwaffen | Stumpfe Waffen | Faustkampf | Einschüchtern | Bergbau | Schmieden | Dolche | Wurfwaffen | Bogen | Ausweichen | Schleichen | Schlösser knacken | Fallen entschärfen | Schneidern | Leichte Rüstung | Mittlere Rüstung | Schwere Rüstung | Schild | Evokation | Illusion | Beschwörung | Handeln | Alchemie | Kochen | Runenkunde | Heilkunde | Heilmagie | Schutzmagie | Überreden | Tiere beruhigen | Armbrust | Spähen | Kräutersammeln | Angeln | Jagd |

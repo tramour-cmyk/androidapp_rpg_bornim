@@ -45,6 +45,20 @@ func _lauf() -> void:
 	pruefe("Probe bestanden", arten(ev).filter(func(t): return t.begins_with("probe") or t.begins_with("rang ")), ["probe Einhänder 24", "rang Einhänder 26"])   # Puffer 15 reicht fuer zwei Punkte
 	for i in 50: BrsFertigkeit.uebe(s, h, "Einhänder", 1)
 	pruefe("niedriger Gegner zaehlt nicht", BrsFertigkeit.nach_sieg(s, h, ["Einhänder"], 0), [])
+	# K1-153 (Chef 02.01., 454514532): ab Stufe 4 zählt jeder Gegner, darunter nur die eigene Stufe; sonst wäre die Probe ab Stufe 7 zu
+	for fall: Array in [[1, 1, 1], [1, 0, 0], [3, 3, 1], [3, 2, 0], [4, 4, 1], [4, 3, 0], [5, 4, 1], [7, 4, 1], [7, 3, 0], [8, 4, 1], [8, 6, 1], [8, 3, 0]]:
+		var sp := BrsFertigkeit.neuer_stand(b.fertigkeiten())
+		sp["werte"]["Einhänder"] = 24
+		BrsFertigkeit.nach_sieg(sp, {"stufe": fall[0], "ep": 0.0, "ep_fert": 0.0}, ["Einhänder"], fall[1])
+		pruefe("Probe: Held Stufe %d, Gegner Stufe %d" % [fall[0], fall[1]], int(sp["probe"].get("Einhänder", 0)), fall[2])
+	var h7 := Brs.neuer_stand()
+	h7["stufe"] = 7
+	var s7 := BrsFertigkeit.neuer_stand(b.fertigkeiten())
+	s7["werte"]["Einhänder"] = 24
+	for i in 2: BrsFertigkeit.nach_sieg(s7, h7, ["Einhänder"], 4)
+	pruefe("zwei Siege reichen nicht", BrsFertigkeit.probe_offen(s7, "Einhänder"), true)
+	BrsFertigkeit.nach_sieg(s7, h7, ["Einhänder"], 4)
+	pruefe("Stufe 7: nach drei Siegen ist der Rang Geselle offen", [BrsFertigkeit.am_rangende(s7, "Einhänder"), BrsFertigkeit.decke(s7, "Einhänder")], [false, 49])
 	var soll := {"Einhänder": [32, 5.0, 49, 0], "Bogen": [18, 3.4, 24, 0], "Schild": [15, 2.0, 24, 0], "Mittlere Rüstung": [10, 0.0, 24, 0]}
 	for f in soll:
 		var ist := [BrsFertigkeit.wert(s, f), snappedf(float(s["uebung"].get(f, 0.0)), 0.0001), BrsFertigkeit.decke(s, f), int(s["probe"].get(f, 0))]

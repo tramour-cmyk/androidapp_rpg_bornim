@@ -183,13 +183,13 @@ class Held:
             self.uebung[name] = min(self.uebung[name], u["puffer_uebung"])
 
     def nach_sieg(self, benutzt, gegner_stufe):
-        """Bewaehrungsprobe: an der Rangdecke zaehlen Siege gegen Gegner mind. der eigenen Stufe."""
+        """Bewaehrungsprobe: an der Rangdecke zaehlen Siege gegen Gegner mind. der eigenen Stufe; ab probe_gegner_genuegt zaehlt jeder."""
         decken = self.W["held"]["rangdecken_kapitel"]
         for name in benutzt:
             d = self._decke(name)
             if self.fert.get(name, 0) < d or d >= decken[-1]:
                 continue
-            if gegner_stufe < self.stufe:
+            if gegner_stufe < min(self.stufe, self.W["ueben"]["probe_gegner_genuegt"]):
                 continue
             self.probe[name] = self.probe.get(name, 0) + 1
             if self.probe[name] >= self.W["ueben"]["probe_siege"]:
