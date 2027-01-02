@@ -319,6 +319,7 @@
   "puffer_uebung": 15,
   "_puffer": "an der Rangdecke werden bis zu 15 Uebung gemerkt",
   "probe_siege": 3,
+  "probe_gegner_genuegt": 4,
   "grundwert_schwellen": [
    15,
    25,
@@ -366,7 +367,8 @@
    "Angeln": "wahrnehmung",
    "Jagd": "wahrnehmung"
   },
-  "_probe_siege": "Bewaehrungsprobe: 3 Siege gegen Gegner mindestens der eigenen Stufe, in denen die Fertigkeit benutzt wurde"
+  "_probe_siege": "Bewaehrungsprobe: 3 Siege gegen Gegner mindestens der eigenen Stufe, in denen die Fertigkeit benutzt wurde",
+  "_probe_gegner_genuegt": "ab dieser Gegnerstufe zaehlt ein Sieg immer, auch wenn der Held schon hoeher ist (Chef 02.01., Daumen 454514532; Kapitel 1: staerkster Gegner hat Stufe 6)"
  },
  "lehrmeister": {
   "_quelle": "3.1 / 2.6 Lehrmeister-Kern Kapitel 1 (Release-Plan v3; Chef 25.12. Daumen 454514189, 454514190; Chef 27.12.). docs/STORY-LEHRMEISTER-K1.md: Einladung, sobald zwei Kernfertigkeiten des Pfads Geselle sind (erster Wert ueber der Rangdecke 24); Probe am Ende von Geselle (49, Teil 2b). Kernfertigkeiten docs/DESIGN-BRS.md 5; Morwen in Kapitel 1 Evokation und Schutzmagie (docs/STORY-K1-RELEASE.md 3)",

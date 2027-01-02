@@ -101,12 +101,12 @@ static func steige(s: Dictionary, h: Dictionary, f: String) -> Array:
 	return ev
 
 ## Nach einem Sieg gegen [gegner_stufe]: Bewaehrungsprobe fuer jede benutzte Fertigkeit am Rangende (Gegner mindestens der eigenen
-## Stufe, probe_siege Siege); bestanden oeffnet den naechsten Rang, gibt Erfahrung (25 x Heldenstufe) und setzt den Puffer um
+## Stufe, ab probe_gegner_genuegt jeder; probe_siege Siege); bestanden oeffnet den naechsten Rang, gibt Erfahrung (25 x Heldenstufe) und setzt den Puffer um
 static func nach_sieg(s: Dictionary, h: Dictionary, benutzt: Array, gegner_stufe: int) -> Array:
 	var ev := []
 	for f in benutzt:
 		f = String(f)
-		if not probe_offen(s, f) or gegner_stufe < int(h["stufe"]): continue
+		if not probe_offen(s, f) or gegner_stufe < mini(int(h["stufe"]), int(u()["probe_gegner_genuegt"])): continue
 		s["probe"][f] = int(s["probe"].get(f, 0)) + 1
 		if int(s["probe"][f]) >= int(u()["probe_siege"]): ev.append_array(probe_bestanden(s, h, f))
 	return ev
