@@ -2644,10 +2644,11 @@ const DAMEN := ["lyra"]
 # greifen, trinken. Liska klatschfreudig: reden. Lyra (Damenstand) wie bisher
 # Gwenna weint nur gelegentlich (Sokrates 13.11., 09:48: „nicht in Dauerschleife“): ein Eintrag mehrfach zaehlt mehrfach, bei ihr jede
 # vierte Ruhebewegung, sonst umsehen
-# K1-144 (Chef 02.01., 12:28/12:29): dazu Geminis Gewichtsverlagerung bei allen, Osric meist mit den Händen auf dem Rücken, Pim winkt
+# K1-144 (Chef 02.01., 12:28/12:29): dazu Geminis Gewichtsverlagerung (nicht bei Jorin und Aldric: ihr Speer oder Stab steht am Boden
+# und hüpfte mit, tragen.gd _stab; nicht bei Lyra: Damenstand), Osric meist mit den Händen auf dem Rücken, Pim winkt
 # selten (leute.gd stand_anim)
-const RUHE_JE := {"aldric": ["Stehen_2", "Gesten", Gebiet.GEWICHT], "rowena": ["Ruhe_Tresen", "Gesten", "Wischen", "Wischen", Gebiet.GEWICHT], "osric": [Gebiet.RUECKEN, Gebiet.RUECKEN, Gebiet.RUECKEN, "Ruhe_Greifen", "Stehen_2", Gebiet.GEWICHT],
-	"jorin": ["Stehen_2", Gebiet.GEWICHT], "thessa": ["Ruhe_Tresen", "Gesten", "Ruhe_Greifen", Gebiet.GEWICHT], "borin": ["Ruhe_Trinken", Gebiet.GEWICHT],
+const RUHE_JE := {"aldric": ["Stehen_2", "Gesten"], "rowena": ["Ruhe_Tresen", "Gesten", "Wischen", "Wischen", Gebiet.GEWICHT], "osric": [Gebiet.RUECKEN, Gebiet.RUECKEN, Gebiet.RUECKEN, "Ruhe_Greifen", "Stehen_2", Gebiet.GEWICHT],
+	"jorin": ["Stehen_2"], "thessa": ["Ruhe_Tresen", "Gesten", "Ruhe_Greifen", Gebiet.GEWICHT], "borin": ["Ruhe_Trinken", Gebiet.GEWICHT],
 	"garrick": ["Waermen", "Waermen", "Spaehen", "Stehen_2", "Hocken", "Ruhe_Greifen", "Ruhe_Trinken", Gebiet.GEWICHT], "morwen": ["Ruhe_Greifen", Gebiet.GEWICHT], "gwenna": ["Stehen_2", "Stehen_2", "Stehen_2", "Ruhe_Weinen", Gebiet.GEWICHT],
 	"pim": ["Ruhe_Greifen", "Gesten", "Stehen_2", Gebiet.WINKEN, Gebiet.GEWICHT], "bram": ["Ruhe_Greifen", "Ruhe_Trinken", Gebiet.GEWICHT], "liska": ["Gesten", Gebiet.GEWICHT]}
 # 11.12. (Chef 06:29, Garrick „genau eine Bewegung“; alt MapFolk.kt squatAt): Garrick spaeht oefter, hockt am Feuer (Hocken als Folge,
@@ -2794,7 +2795,8 @@ class Haltung extends SkeletonModifier3D:
 	const GRUND_FUSS := 1.25
 	const GRUND_STRECK := 0.997   # Hueftgelenk bis Knoechel in Beinlaengen: Knie etwa 9 Grad gebeugt
 	const ARM_RUHE := ["Stehen", Gebiet.UMSEHEN, Gebiet.GEWICHT, Gebiet.RUECKEN]   # Osric: so liegen die Hände ineinander
-	# K1-144: in diesen Ruhen wandert das Becken, die Füße bleiben, wo sie in Stehen standen (sonst zog die Mitte der Hüften sie mit)
+	# K1-144: in diesen Ruhen wandert das Becken, die Füße bleiben, wo sie in Stehen standen (sonst zog die Mitte der Hüften sie mit),
+	# auch solange danach in Stehen zurückgeblendet wird
 	const FUSS_FEST := [Gebiet.UMSEHEN, Gebiet.GEWICHT, Gebiet.RUECKEN, Gebiet.WINKEN]
 	var steht_s := 0.0
 	var stand_fuss := []   # Knöchel links, rechts nach 1 s Stehen, im Raum des Geruests
@@ -2834,16 +2836,18 @@ class Haltung extends SkeletonModifier3D:
 		var mitte := (hl + hr) * 0.5
 		# Ziel je Knoechel: seitlich GRUND_FUSS/2 Hueftgelenkabstaende von der Mitte, vor/zurueck halb wie in der Bewegung, Hoehe bleibt
 		var zf := []
+		if cur != "Stehen" and not cur in FUSS_FEST: stand_fuss = []
+		var fest := not stand_fuss.is_empty() and (cur != "Stehen" or steht_s <= 1.0)
 		for s in 2:
 			var f0: Vector3 = fuesse[s].origin
 			var rel := f0 - mitte
 			var seite := (1.0 if s == 0 else -1.0) * GRUND_FUSS * 0.5 * breite
 			var z: Vector3 = mitte + links * seite + vorn * (rel.dot(vorn) * 0.5)
 			z.y = f0.y
-			if cur in FUSS_FEST and not stand_fuss.is_empty(): z = stand_fuss[s]
+			if fest: z = stand_fuss[s]
 			zf.append(f0.lerp(z, w))
 		steht_s = steht_s + get_process_delta_time() if cur == "Stehen" else 0.0
-		if steht_s > 1.0 and w >= 1.0: stand_fuss = zf
+		if not fest and w >= 1.0 and (steht_s > 1.0 or cur in FUSS_FEST): stand_fuss = zf
 		# Becken so weit heben, dass das kuerzere Bein auf GRUND_STRECK gestreckt ist (nie senken)
 		var heb := INF
 		for s in 2:

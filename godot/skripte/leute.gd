@@ -960,7 +960,7 @@ func stand_anim(n: String) -> String:
 	return a if hand_frei and kopf_warte <= 0.0 else sonst
 
 static func kopf_pause() -> Vector2:
-	var p: Array = ruhe_daten().get("seltene_geste", {}).get("pause_s", [90, 240])
+	var p: Array = ruhe_daten()["seltene_geste"]["pause_s"]
 	return Vector2(float(p[0]), float(p[1]))
 
 ## 11.12.: die Bewegung, die fuer die Ruhe n laeuft (daten/ruhe.json folgen.<n>.basis, sonst n)

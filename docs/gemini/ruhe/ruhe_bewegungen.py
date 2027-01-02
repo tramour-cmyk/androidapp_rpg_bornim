@@ -18,9 +18,10 @@ import json, os, struct, sys
 import numpy as np
 
 DAUER_S = 8.0          # ein Mal links, ein Mal rechts (Geminis 4 s wirkten im Spiel wie Schunkeln)
-JE_S = 10              # Schlüssel je Sekunde
-STAERKE = 1.6          # Geminis 2,2 cm und 2,5 Grad sind aus der Spielkamera nicht zu sehen
-STAERKE_RUECKEN = 1.0
+JE_S = 15              # Schlüssel je Sekunde
+# Vielfache von Geminis Ausschlag (Becken 2,2 cm zur Seite und 2,5 Grad gekippt): Weg, Kippen von Becken und Rücken, Kopf
+STAERKE = (5.0, 3.0, 1.6)   # aus der Spielkamera zu erkennen; der Kopf dreht sonst zu weit
+STAERKE_RUECKEN = (1.0, 1.0, 1.0)
 MITTE_S = 31 / 30      # Geminis Bild 32: das Gewicht in der Mitte, dort beginnt und endet die Bewegung
 RUMPF = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head']
 ZIEL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'godot', 'figuren', 'ruhe-bewegungen.bin')
@@ -125,12 +126,12 @@ def fuesse_fest(pose, p):
 
 
 def gewicht(pose, p, t, k):
-    """Becken, Rücken und Kopf um Geminis Gewichtsverlagerung weiter, t von 0 bis DAUER_S"""
+    """Becken, Rücken und Kopf um Geminis Gewichtsverlagerung weiter (k: STAERKE), t von 0 bis DAUER_S"""
     tg = (MITTE_S + t / DAUER_S * 119 / 30)
     if tg > 120 / 30: tg -= 119 / 30
     tg = max(tg, 1 / 30)
-    for n in RUMPF: pose[n] = mal(pose[n], hoch(mal(um(wert(gew_c, n, 'rotation', MITTE_S)), wert(gew_c, n, 'rotation', tg)), k))
-    return p + (wert(gew_c, 'pelvis', 'translation', tg) - wert(gew_c, 'pelvis', 'translation', MITTE_S)) * k
+    for n in RUMPF: pose[n] = mal(pose[n], hoch(mal(um(wert(gew_c, n, 'rotation', MITTE_S)), wert(gew_c, n, 'rotation', tg)), k[2 if n in ('neck_01', 'Head') else 1]))
+    return p + (wert(gew_c, 'pelvis', 'translation', tg) - wert(gew_c, 'pelvis', 'translation', MITTE_S)) * k[0]
 
 
 def oben(c, t):

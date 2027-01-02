@@ -237,7 +237,7 @@ static func entpacke(b: PackedByteArray) -> PackedByteArray:
 # Gibt [Name, Dauer in s] der naechsten zurueck
 # 592 (Chef 05.11., 22:0x: „592 so“): Stehen_3 (Idle_Tired, vornueber gebeugt) ist keine Ruhebewegung mehr, nur noch atemlos
 # (held.gd ATEM_HALT); es bleiben Stehen und Umsehen
-const RUHE := ["Stehen", "Stehen_2", GEWICHT]
+const RUHE := ["Stehen", "Stehen_2"]
 # 1044 zurueck (Chef 13.11., 09:35): [liste] die Ruhebewegungen dieser Person (HeldFigur.ruhe_von), Stehen zuerst; ohne wie RUHE
 static func ruhe_naechste(anim: AnimationPlayer, jetzt: String, z: RandomNumberGenerator, liste: Array = RUHE) -> Array:
 	# 11.12.: eine Ruhe ohne eigene Bewegung (daten/ruhe.json „basis“, Garrick waermt die Haende) zaehlt, wenn ihre Basis da ist
@@ -273,6 +273,13 @@ static func ruhe_bewegungen_an(anim: AnimationPlayer, welche: Array) -> void:
 	if becken <= 0.0: return
 	if ruhe_vorlage == null: ruhe_vorlage = lade_glb(RUHE_BEW)
 	var quelle := finde(ruhe_vorlage, "AnimationPlayer") as AnimationPlayer
+	var sk := finde(anim.get_parent(), "Skeleton3D") as Skeleton3D
+	if sk == null: sk = finde(anim.get_parent().get_parent(), "Skeleton3D") as Skeleton3D
+	var bein := 0.0        # Beinlänge dieser Figur und der UAL: so weit wandert das Becken, sonst rutschen die Füße
+	var bein_ual := 0.0
+	for n in ["calf_l", "foot_l"]:
+		bein += sk.get_bone_rest(sk.find_bone(n)).origin.length()
+		bein_ual += (ruhe_vorlage.find_child(n, true, false) as Node3D).position.length()
 	for n: String in welche:
 		if anim.has_animation(n): continue
 		var a := quelle.get_animation(n).duplicate(true) as Animation
@@ -280,8 +287,9 @@ static func ruhe_bewegungen_an(anim: AnimationPlayer, welche: Array) -> void:
 		for t in a.get_track_count():
 			a.track_set_path(t, NodePath("%s:%s" % [pfad, String(a.track_get_path(t)).get_file()]))
 			if a.track_get_type(t) != Animation.TYPE_POSITION_3D: continue
-			var mass := becken / (a.track_get_key_value(t, 0) as Vector3).length()
-			for i in a.track_get_key_count(t): a.track_set_key_value(t, i, a.track_get_key_value(t, i) * mass)
+			var erst: Vector3 = a.track_get_key_value(t, 0)
+			for i in a.track_get_key_count(t):
+				a.track_set_key_value(t, i, erst * becken / erst.length() + (a.track_get_key_value(t, i) - erst) * bein / bein_ual)
 		anim.get_animation_library("").add_animation(n, a)
 
 static func umsehen_an(anim: AnimationPlayer) -> void:

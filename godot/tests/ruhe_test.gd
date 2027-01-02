@@ -87,7 +87,7 @@ class Messer extends RefCounted:
 		return n
 
 const FUSS_RUTSCH := 0.01  # m: Knöchel waagerecht gegen den Anfang
-const BECKEN_WEG := 0.03   # m: so weit wandert das Becken mindestens, sonst sieht man nichts
+const BECKEN_WEG := 0.07   # m: so weit wandert das Becken mindestens, sonst sieht man nichts
 class Stand extends RefCounted:
 	var sk: Skeleton3D
 	var erst := {}
@@ -117,6 +117,16 @@ func warte(s: float) -> void:
 	while s > 0.0:
 		await process_frame
 		s -= root.get_process_delta_time()
+
+# Gewichtsverlagerung eines Dorfbewohners, mitten im Ausschlag unterbrochen: die Füße stehen
+func pruefe_gewicht(l: Leute, id: String) -> void:
+	l.set_process(false)
+	l.anim.speed_scale = 1.0
+	l.anim.play("Stehen", 0.3); await warte(1.8)
+	var s := Stand.new(l.modell)
+	l.anim.play(Gebiet.GEWICHT, 0.3); await warte(2.2)
+	l.anim.play("Stehen", 0.3); await warte(1.6)
+	pruefe(s.fuss < FUSS_RUTSCH and s.becken > BECKEN_WEG * l.modell.scale.x * 0.7, "%s: Füße rutschen %.1f cm, Becken wandert %.1f cm" % [id, s.fuss * 100.0, s.becken * 100.0])
 
 func pruefe_haende() -> void:
 	var spiel = load("res://spiel.tscn").instantiate()
@@ -169,6 +179,8 @@ func pruefe_haende() -> void:
 		var s: Stand = stand[e[0]]
 		if e[0] == "Schwert und Fackel":     # mit brennender Fackel steht er nur (held.gd, Fackelhaltung)
 			pruefe(n > AM_KOPF, "Held %s: Hand zum Kopf %.2f m" % [e[0], n]); continue
+		if e[0] == "Stab":     # der Fuß des Stabs hüpfte sonst mit
+			pruefe(not e[1].anim.has_animation(Gebiet.GEWICHT), "Held Stab: keine Gewichtsverlagerung"); continue
 		pruefe(e[1].anim.current_animation == Gebiet.GEWICHT and n > float(e[3]) - NAEHER, "Held %s verlagert das Gewicht: Hand zum Kopf %.2f m" % [e[0], n])
 		pruefe(s.fuss < FUSS_RUTSCH and s.becken > BECKEN_WEG, "Held %s: Füße rutschen %.1f cm, Becken wandert %.1f cm" % [e[0], s.fuss * 100.0, s.becken * 100.0])
 	for e in helden: e[1].free()
@@ -210,11 +222,16 @@ func pruefe_haende() -> void:
 		if not e[4]: pruefe(n < AM_KOPF, "%s Kopfgeste: Hand zum Kopf %.2f m" % [e[0], n])
 	pruefe(leute.size() >= 4, "%d Leute gemessen" % leute.size())
 	pruefe(wann.size() >= 3, "Leute nicht im Gleichtakt: %s" % [wann.keys()])
+	for e in leute:
+		if e[4]: pruefe(not e[1].anim.has_animation(Gebiet.GEWICHT), "%s: am Stab keine Gewichtsverlagerung" % e[0])
+		else: await pruefe_gewicht(e[1], e[0])
 	# Osric (Chef 02.01., 12:29: „Hände hinterm Körper verschränken“): beide Hände hinter dem Becken, seine häufigste Ruhe; Pim winkt selten
 	var o: Array = HeldFigur.ruhe_von("osric")
 	for n in o: if n != Gebiet.RUECKEN: pruefe(o.count(n) < o.count(Gebiet.RUECKEN), "Osric: %s seltener als Hände auf dem Rücken" % n)
 	spiel.betrete("temple", Vector2i(-1, -1), "DOWN")
 	for i in 5: await process_frame
+	for l in spiel.leute.get_children():
+		if l is Leute and l.anim != null and l.anim.has_animation(Gebiet.GEWICHT): await pruefe_gewicht(l, String(l.daten.get("person", l.daten["id"])))
 	for l in spiel.leute.get_children():
 		if not (l is Leute) or String(l.daten.get("person", l.daten["id"])) != "osric" or l.anim == null: continue
 		l.set_process(false)
