@@ -6464,6 +6464,8 @@ func waffen_punkte() -> Array:
 		if w == null or not w.visible:
 			continue
 		for m in w.find_children("*", "MeshInstance3D", true, false):
+			if (m as MeshInstance3D).top_level:     # K1-147: die Flugspur eines Pfeils, der im Schild steckt, liegt leer im Ursprung und zog die Kamera auf leeren Boden
+				continue
 			var bb: AABB = (m as MeshInstance3D).get_aabb()
 			for i in 8:
 				out.append((m as MeshInstance3D).global_transform * bb.get_endpoint(i))
