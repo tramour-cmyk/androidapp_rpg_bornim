@@ -1326,7 +1326,7 @@ func _rand_kamera(dt: float) -> void:
 					if absf(d.y) > 1.0:
 						need = minf(need, (c.y - m) / (absf(d.y) + r0))
 		# 415 r4 (Lauf 181, G1): auch Waffe und Schild ganz im Bild
-		for q in _waffen_punkte(fig):
+		for q in fig.waffen_punkte():
 			var dw: Vector2 = (screen_of(q) - c) / rand_z
 			if absf(dw.x) > 1.0:
 				need = minf(need, (c.x - m) / absf(dw.x))
@@ -1568,24 +1568,6 @@ func _akzent_gewicht(kf: Dictionary) -> float:
 	return 0.0
 
 
-## K1-147 (Chef 02.01., Build 337: Kamera auf leerem Boden): Ecken von Waffe und Schild wie Figur.waffen_punkte, ohne Netze, die in
-## Weltlage liegen (top_level): die Flugspur eines Pfeils, der im Schild steckt, liegt leer im Ursprung, 6 cm vor der Linse, und zog die
-## Mitte Tausende Pixel weit weg
-static func _waffen_punkte(fig: Figur) -> Array:
-	var aus: Array = []
-	for nm: String in ["Waffe", "Schild"]:
-		var w := fig.model.find_child(nm, true, false) as Node3D if fig.model != null else null
-		if w == null or not w.visible:
-			continue
-		for m: MeshInstance3D in w.find_children("*", "MeshInstance3D", true, false):
-			if m.top_level:
-				continue
-			var bb := m.get_aabb()
-			for i in 8:
-				aus.append(m.global_transform * bb.get_endpoint(i))
-	return aus
-
-
 func _fahrt_box(ids: Array, mit_waffen: bool) -> Dictionary:
 	var mn := Vector2(INF, INF)
 	var mx := Vector2(-INF, -INF)
@@ -1602,7 +1584,7 @@ func _fahrt_box(ids: Array, mit_waffen: bool) -> Dictionary:
 				qs.append(ne - Vector2(rr, rr))
 				qs.append(ne + Vector2(rr, rr))
 		if mit_waffen:
-			for wp: Vector3 in _waffen_punkte(fig):
+			for wp: Vector3 in fig.waffen_punkte():
 				qs.append(_near_of(wp))
 		for q: Vector2 in qs:
 			mn = mn.min(q)
@@ -1820,7 +1802,7 @@ func _fokus_ziel(d: Dictionary, sc: Vector2) -> Array:
 				var rr: float = float(kp[2]) * cam.near / maxf(_tiefe(e), 0.01)
 				qs.append(ne - Vector2(rr, rr))
 				qs.append(ne + Vector2(rr, rr))
-		for w: Vector3 in _waffen_punkte(fig):
+		for w: Vector3 in fig.waffen_punkte():
 			qs.append(_near_of(w))
 		for q: Vector2 in qs:
 			mn = mn.min(q)
