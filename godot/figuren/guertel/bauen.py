@@ -24,7 +24,7 @@ VOLK = [0.74, 1.15]   # kleinste und größte Gerätegröße nach der Körpergr�
 FLACH = 0.75     # so dick wie dieser Anteil der Vorlage: trägt an der Seite weniger auf
 # Grad um die Hüfte nach vorn, je Figur der größte passende Wert (guertel.gd _passt): so seitlich, wie die Hände im Stehen und Gehen es
 # zulassen. Genau seitlich gingen sie hindurch; Zwerge tragen die Arme eng am Leib, Frauen haben schmalere Hüften
-VORN = {"": 10.0, "DWARF": 19.0, "HALFLING": 14.0, "W": 24.0, "DWARF W": 33.0, "HALFLING W": 38.0}
+VORN = {"": 10.0, "DWARF": 23.0, "HALFLING": 22.0, "W": 24.0, "DWARF W": 36.0, "HALFLING W": 38.0}
 OHNE = {"Tasche": ["ROBE Kleid_CHEST_Ausstattung", "Teil_ROBE_1"], "Flasche": []}   # die Magierrobe hat selbst ein Täschchen
 HOCH = 0.025     # m höher als dort: am Gürtel der Spieltrachten, im Rennen weiter weg vom gehobenen Schenkel
 BEIN = 0.25      # Anteil Oberschenkel: das Teil hebt sich im Rennen etwas mit dem Bein, statt darin zu verschwinden

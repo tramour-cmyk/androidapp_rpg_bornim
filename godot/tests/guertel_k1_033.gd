@@ -8,7 +8,8 @@ extends SceneTree
 #   Ziehen, Sturz und Tod; Dolch links: ohne Flasche; Söldner und Dorfleute nichts; die Teile färben sich mit der Figur (mats).
 # Aufruf: godot --headless --path godot --fixed-fps 30 -s res://tests/guertel_k1_033.gd -> „GUERTEL_K1_033 0 Fehler“
 const FIGUREN := [["Wachsoldat", "HUMAN", "m"], ["Jägerkind", "HUMAN", "m"], ["Schmiedelehrling", "HUMAN", "m"], ["Klosterschüler", "HUMAN", "m"],
-	["Zauberlehrling", "HUMAN", "m"], ["Wachsoldat", "DWARF", "m"], ["Schmiedelehrling", "HALF_ORC", "m"], ["Wachsoldat", "HALFLING", "m"], ["Jägerkind", "HUMAN", "w"], ["Jägerkind", "DWARF", "w"]]
+	["Zauberlehrling", "HUMAN", "m"], ["Wachsoldat", "DWARF", "m"], ["Schmiedelehrling", "HALF_ORC", "m"], ["Wachsoldat", "HALFLING", "m"], ["Jägerkind", "HUMAN", "w"], ["Jägerkind", "DWARF", "w"],
+	["Klosterschüler", "DWARF", "m"], ["Jägerkind", "HALFLING", "m"], ["Klosterschüler", "HALFLING", "m"]]   # die knappsten von 60 (fünf Völker, Mann und Frau, sechs Herkünfte; 02.01.)
 const Aufruf = preload("res://kampf/aufruf.gd")
 const LUFT := 0.012    # m, so weit darf die nächste Stelle des Teils höchstens von der Kleidung weg sein
 const HAND := 0.01     # m, so weit bleibt jeder Hand- und Fingerknochen im Stehen und Gehen vom Kasten um das Teil weg (halbe Fingerdicke)
@@ -128,6 +129,7 @@ func teil_b() -> void:
 				pruefe(false, "%s: Bewegung %s fehlt" % [f, bew])
 				continue
 			ap.play(bew)
+			ap.speed_scale = 0.0   # gemessen wird genau das gesuchte Bild, unabhängig vom Takt
 			var nah := INF
 			for i in 12:
 				ap.seek(ap.get_animation(bew).length * i / 12.0, true)
