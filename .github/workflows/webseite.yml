@@ -27,6 +27,8 @@ jobs:
           BORNWIRE_INHABER: ${{ secrets.BORNWIRE_INHABER }}
           BORNWIRE_ANSCHRIFT: ${{ secrets.BORNWIRE_ANSCHRIFT }}
           BORNWIRE_TELEFON: ${{ secrets.BORNWIRE_TELEFON }}
+          TESTER_PASSWORT: ${{ secrets.TESTER_PASSWORT }}
+          TESTER_ABRUF: ${{ secrets.TESTER_ABRUF }}
         run: python3 docs/firma/webseite/bauen.py _site
       - name: Hochladen
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
