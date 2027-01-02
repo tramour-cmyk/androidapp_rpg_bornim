@@ -424,6 +424,7 @@ zauberziel
 zweihand_k1
 zweihand_treffer
 armbrust_k1_045
+fokus_k1_043
 finte_k1_017
 guete_schlecht_k1_046
 bosslaut_k1_007
