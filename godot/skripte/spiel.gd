@@ -247,7 +247,7 @@ func betrete(id: String, t: Vector2i, blick: String) -> void:
 	if nebel: nebel.queue_free()
 	Messung.schritt("aufräumen")
 	karte = Karte.lade(id, zustand.flaggen)   # 390: Schlagbaum, Tor, Ausgaenge und Wege lesen den Spielstand
-	if t == amboss_ort(): t += Vector2i(0, 1)   # K1-075: im Dorf war seine Kachel vorher frei, ein alter Spielstand kann dort liegen
+	t = karte.ankunft(t)   # K1-075, K1-163: wo jetzt Amboss oder Truhe steht, war vorher frei; ein alter Spielstand kann dort liegen
 	zustand.setze("besucht:" + id)   # 399.1 Chronik „Die Blutzahnhöhle“ (alt GameState.explored)
 	licht.innen = String(karte.daten.get("art", "")) in ["INTERIOR", "CAVE"]   # 399.1 Grundriss; 492 die Hoehle wie ein Grundriss
 	licht.hoehle = String(karte.daten.get("art", "")) == "CAVE"

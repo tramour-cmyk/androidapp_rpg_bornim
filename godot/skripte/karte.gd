@@ -114,6 +114,28 @@ func fuesse(t: Vector2i) -> PackedVector2Array:
 
 func gemessen(t: Vector2i) -> bool: return fuesse_karte.has(t) and not begehbar(t)
 
+# K1-163: Ankunft auf [t]. Steht dort inzwischen ein Ding (alter Spielstand, neue Truhe), die naechste Kachel, von der er zu Fuss zu
+# einem Ausgang kommt, zuerst davor (unten); nicht der Ausgang selbst, sonst ginge er von allein hinaus. Tueren bleiben, wie sie sind
+func ankunft(t: Vector2i) -> Vector2i:
+	if begehbar(t) or tuer(t): return t
+	var best := t
+	var nah := INF
+	var offen: Array = ausgaenge.keys()
+	var gesehen := {}
+	for a: Vector2i in offen: gesehen[a] = true
+	while not offen.is_empty():
+		var von: Vector2i = offen.pop_back()
+		for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			var n := von + d
+			if gesehen.has(n) or not begehbar(n): continue
+			gesehen[n] = true
+			offen.append(n)
+			var weit := Vector2(n - t).length() - (0.5 if n == t + Vector2i.DOWN else 0.0)
+			if weit < nah:
+				nah = weit
+				best = n
+	return best
+
 # naechste belegte Zelle der Kachel t, die naeher als der Leib an q liegt (Vector2.INF: keine)
 func _stoesst(t: Vector2i, q: Vector2) -> Vector2:
 	var best := Vector2.INF
