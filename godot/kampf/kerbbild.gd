@@ -197,6 +197,20 @@ func _pfeil_zeile(f: Variant) -> Array:
 	return [[s, ZIFFER]] if s != "" else []
 
 
+## K1-165: steht der Griff in die Nebenhand, sagt eine Zeile, was er statt wessen nimmt und was sich am Schutz ändert
+func _nebenhand_zeile() -> Array:
+	if not vs.r.has("ablegen"):
+		return []
+	var lang: int = ui.lang
+	var s := []
+	if vs.r.ablegen != null and vs.r.nehmen != null:
+		s.append(Mars.fmt(Mars.X.MSG165_STATT, lang, [Beute.name(vs.r.nehmen, ["de", "en"][lang]), Beute.name(vs.r.ablegen, ["de", "en"][lang])]))
+	var sw: Array = vs.r.schutz
+	if sw.size() == 2 and sw[0] != sw[1]:
+		s.append(Mars.fmt(Mars.X.MSG165_SCHUTZ, lang, ["%d → %d" % sw]))
+	return [[" ".join(s), ZIFFER]] if not s.is_empty() else []
+
+
 ## „Haltung“ (7.5, statt „Abwehr“): kein Tun, alle Kerben in die gewählte Haltung (ohne Wahl: Wehr wie die alte Abwehr)
 func plan_haltung(_f) -> Dictionary:
 	var p := {"tun": Kerbe.WARTEN, "haltung": haltung if gewaehlt else Kerbe.WEHR}
@@ -962,7 +976,7 @@ func planzeilen() -> Array:
 		var aus_v := []     # Chef 15.12., 09:45 („1 Nur unten“): die Kerben stehen nur in der Leiste, keine Zeile „Lösen 1 · …“ mehr
 		if not (r.get("nachsetzen", []) as Array).is_empty() and text("warnung") != "":
 			aus_v.append([text("warnung"), ZEICHEN])
-		return aus_v + _pfeil_zeile(f)
+		return aus_v + _nebenhand_zeile() + _pfeil_zeile(f)
 	var n := int(f.gl.kerben)
 	var nahe: Array = gk.gegner().filter(func(g: Variant) -> bool: return g.standing() and gk.ab(g, f) == Kerbe.NAH)
 	var loesen := 1 if zurueck > 0 and not nahe.is_empty() and n >= Kerbe._i("loesen") else 0

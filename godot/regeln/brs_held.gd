@@ -588,6 +588,26 @@ func getragen() -> Dictionary:
 		"zweite_faktor": Abnutzung.faktor(zweite), "zweite_defekt": Abnutzung.defekt(zweite),   # Zweitwaffe: Guete mal Zustand wie die Hauptwaffe
 		"zusatz": {"schutz": bonus("AC"), "krit": bonus("CRIT"), "zauber": zauber_prozent(), "abwehr": abwehr_prozent()}}
 
+## K1-165: gehört das Stück in die Nebenhand (Fackel, Schild, Fokus)?
+static func ist_nebenhandstueck(g: Variant) -> bool: return g is Dictionary and String(grundform(String(g["base"]))["slot"]) == "OFF_HAND"
+
+## K1-165: was das Kampfblatt (aufruf.gd blatt) von der Nebenhand zeigt: Modell von Schild und Fokus, 999.1 Fackel in der linken Faust
+func nebenhand_blatt() -> Dictionary:
+	var schild_ = schild()
+	var fokus_ = fokus()
+	return {"schild": String(schild_["base"]) if schild_ != null else "", "fokus": String(fokus_["base"]) if fokus_ != null else "",
+		"fackel": ding("OFF_HAND") != null and String(grundform(String(ding("OFF_HAND")["base"])).get("art", "")) == "LIGHT"}
+
+## K1-165: derselbe Held mit [g] in der Nebenhand (null: wie er ist), für den Kampf. Er selbst bleibt unberührt, die Stücke sind dieselben.
+## Anders als anlegen() legt er dafür nie die Waffe ab: eine zweihändige bleibt Hauptwaffe, auch wenn gerade die einhändige gezogen ist
+func mit_nebenhand(g: Variant = null) -> BrsHeld:
+	var b := aus_daten(als_daten())
+	b.name = name; b.stufe = stufe; b.kapitel = kapitel; b.leben = leben; b.mana = mana
+	b.geuebt = geuebt; b.zweite = zweite
+	b.ausruestung = ausruestung.duplicate()
+	if g != null: b.ausruestung["OFF_HAND"] = g
+	return b
+
 ## Alles, was der Kampf vom Helden braucht, nach dem BRS (ersetzt aufruf.gd blatt() aus den Heldwerten). [stufe_]: Heldenstufe;
 ## [aus]: was er trägt (getragen()): {"waffe": Grundform, "" = unbewaffnet; "ruestung": Rüstung des BRS („keine“,
 ## „Leichte Rüstung“ …); "schild": Grundform des Schilds, "" = keiner; "guete": Güte der Waffe; "leistung": Faktor ihres Zustands; "ausdauer": Ausdauer}; fehlt ein

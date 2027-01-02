@@ -446,6 +446,7 @@ func schritt(dt: float) -> void:
 			if vom_heim <= 1:
 				s.heimweg = false
 				zum_krach.erase(s)
+				_merke(s)
 				s.naechst_ms = jetzt + 800
 				s.verweilen_bis = jetzt + Gang.verweile_ms(zufall)     # 744: daheim erst verweilen
 			else:

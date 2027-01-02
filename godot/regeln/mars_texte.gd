@@ -26,6 +26,14 @@ const MSG72_SWAPS = [["{0} wechselt die Reihe.", "{0} switches rows."], ["{0} ta
 const MSG120_ART = ["Keine {0} mehr. Weiter mit {1}.", "Out of {0}. Switching to {1}."]     # K1-120, Vorschlag vom 31.12., Chef-Abnahme offen
 const MSG120_LEER = ["Der Köcher ist leer.", "The quiver is empty."]
 const MSG72_DRAWS = ["{0} wechselt die Waffe: {1}.", "{0} switches weapons: {1}."]
+# K1-165 (Chef 02.01.: Fackel und Schild im Kampf aus der Tasche), neue Sätze, Chef-Abnahme offen: Zeile im Bericht, Vorschau, Tipp der Tasche
+const MSG165_NIMMT = ["{0} greift in die Tasche: {1}.", "{0} reaches into the bag: {1}."]
+const MSG165_STATT = ["{0} statt {1}.", "{0} instead of {1}."]
+const MSG165_SCHUTZ = ["Schutzwert {0}", "Protection {0}"]     # Wort wie vergleich.gd und menue.gd
+const MSG165_TIPP = ["Fackel, Schild oder Fokus in die Hand nehmen kostet eine Kerbe, nicht den Zug.", "Taking a torch, shield or focus in hand costs one notch, not your turn."]
+# warum ein Stück für die Nebenhand grau ist (kerbe.gd nebenhand_grund); „stufe“ wie menue.gd [870.14.ding.stufe], „defekt“ aus [423.zustand]
+const MSG165_GRUND = {"haende": ["Deine Waffe braucht beide Hände.", "Your weapon needs both hands."],
+	"stufe": ["Erst ab Heldenstufe {0}.", "Only from Hero Level {0}."], "defekt": ["Defekt heißt nutzlos, nicht verloren.", "Broken means useless, not lost."]}
 const MSG72_FALLS = [["{0} fällt.", "{0} falls."], ["{0} bricht zusammen.", "{0} collapses."], ["{0} rührt sich nicht mehr.", "{0} lies still."]]
 const MSG72_HEROFALLS = [["{0} bricht zusammen.", "{0} collapses."], ["{0} sinkt nieder, die Kraft ist fort.", "{0} sinks down, strength gone."], ["{0} geht zu Boden und kommt nicht mehr hoch.", "{0} goes down and does not rise."]]
 const MSG72_KNOCKEDOUT = [["{0} geht zu Boden, bewusstlos.", "{0} goes down, unconscious."], ["{0} sinkt bewusstlos nieder.", "{0} sinks down, senseless."], ["{0} bricht zusammen, ohne Bewusstsein.", "{0} collapses, out cold."]]

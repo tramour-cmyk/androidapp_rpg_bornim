@@ -1351,7 +1351,7 @@ func _build_orders() -> void:
 						_set_pick("target"), false, false, _kerb_tip("tip.angriff", Tips.ATTACK) if m.kerbe else Tips.ATTACK),     # Ida Kampftexte (Chef 09.12., 17:14): [1267.tip.angriff]
 				_button(t("Können", "Abilities"),     # [870.14.knopf.koennen]
 						 not matt and not m.moves(f).is_empty(), func(): _set_pick("skills"), false, false, Tips.SKILLS),
-				_button(t("Tasche", "Bag"), not matt and not m.bag().is_empty() and (not m.kerbe or m.gk == null or f == null or f.gl.is_empty() or m.gk.kann_trinken(f)), func(): _set_pick("bag"), false, false, _kerb_tip("tip.tasche", Tips.BAG) if m.kerbe else Tips.BAG),     # 1266: im Kerbensystem ein Trank je Zug
+				_button(t("Tasche", "Bag"), not matt and _tasche_offen(f), func(): _set_pick("bag"), false, false, _tip_tasche(f)),     # 1266: im Kerbensystem ein Trank je Zug
 				_button(t("Wechsel", "Switch"), not matt and ((m.can_swap(f) and not _allein(f)) or m.can_draw(f)), func(): _set_pick("place"), false, false, _kerb_tip("tip.wechsel", Tips.PLACE) if m.kerbe else Tips.PLACE),     # [1267.tip.wechsel]
 			]
 			var low := [_button(t("Abwehr", "Defend"), not matt, func(): k.order(["wait"]), false, true, Tips.DEFEND)]
@@ -1479,24 +1479,19 @@ func _build_orders() -> void:
 			for id in m.bag():
 				var it: Dictionary = m.items[id]
 				var item: String = id
-				var zeile := HBoxContainer.new()
-				zeile.add_theme_constant_override("separation", int(8 * dp))
-				var bild := TextureRect.new()
-				bild.texture = Kartenreiter.bild("ding-" + id)
-				bild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-				bild.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				# 1227: die gemalten Dinge (128 px, 1073) glatt wie in Tasche und Laden (menue.gd bild_feld), alte Pixelbilder (32 px) scharf
-				bild.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if bild.texture != null and bild.texture.get_width() > 32 else CanvasItem.TEXTURE_FILTER_NEAREST
-				bild.custom_minimum_size = Vector2(32, 32) * dp
-				bild.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-				zeile.add_child(bild)
 				var wurf := String(it.get("kind", "")) == "BOMB"     # 935: Wurfmittel wirft man auf einen Gegner
-				var b := _button("%s ×%d" % [[it.de, it.en][lang], int(m.potions[id])], true, func(): _set_pick("throw_at" if wurf else "drink_at", item), false, true)
-				b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-				b.clip_text = true
-				b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-				zeile.add_child(b)
-				liste.add_child(zeile)
+				# K1-165: nach dem Trank dieses Zugs bleibt die Tasche für die Nebenhand offen, Trank und Wurf sind dann grau wie bisher der Knopf
+				liste.add_child(_taschenzeile("ding-" + id, _button("%s ×%d" % [[it.de, it.en][lang], int(m.potions[id])], _trank_frei(f),
+						func(): _set_pick("throw_at" if wurf else "drink_at", item), false, true, [], _kerb_tip("tip.tasche", Tips.BAG))))
+			for x: Array in _nebenhand(f):     # K1-165: Fackel, Schilde, Fokus; erst die Vorschau, wie beim Trank
+				var g: Dictionary = x[0]
+				var sprache: String = ["de", "en"][lang]
+				var name: String = Beute.name(g, sprache)
+				if String(Beute.grundform(String(g["base"]))["art"]) == "SHIELD":     # mehrere Schilde: die Zahl sagt, welcher besser schützt
+					name += " · " + Mars.fmt(Mars.X.MSG165_SCHUTZ, lang, [Beute.schutzwert(g)])
+				var grund := _grund_nebenhand(f, g)
+				liste.add_child(_taschenzeile("stueck-%s-%s" % [g["base"], g["rarity"]], _button(name + (_anzahl(x[1]) if x[1] > 1 else ""), grund.is_empty(),
+						func(): _handlung(f, ["nebenhand", int(g["uid"])], String(Beute.grundform(String(g["base"]))[sprache])), false, true, [], grund)))
 			var rolle := ScrollContainer.new()
 			rolle.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 			rolle.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1525,6 +1520,26 @@ func _build_orders() -> void:
 			_choices(items)
 
 
+## eine Zeile der Tasche: das Bild [name] links, daneben der Knopf [b] über die ganze Breite
+func _taschenzeile(name: String, b: Button) -> HBoxContainer:
+	var zeile := HBoxContainer.new()
+	zeile.add_theme_constant_override("separation", int(8 * dp))
+	var bild := TextureRect.new()
+	bild.texture = Kartenreiter.bild(name)
+	bild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bild.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	# 1227: die gemalten Dinge (128 px, 1073) glatt wie in Tasche und Laden (menue.gd bild_feld), alte Pixelbilder (32 px) scharf
+	bild.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if bild.texture != null and bild.texture.get_width() > 32 else CanvasItem.TEXTURE_FILTER_NEAREST
+	bild.custom_minimum_size = Vector2(32, 32) * dp
+	bild.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	zeile.add_child(bild)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.clip_text = true
+	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	zeile.add_child(b)
+	return zeile
+
+
 func _anzahl(n: int) -> String:     # Wurfwaffen: wie viele noch da sind, Muster der Tasche („×3“); -1: keine Wurfwaffe
 	return " ×%d" % n if n >= 0 else ""
 
@@ -1551,8 +1566,8 @@ func _kerb_leiste(f: Variant, matt: bool, reach: Array) -> void:
 				_set_pick("target"), false, true, _kerb_tip("tip.angriff", Tips.ATTACK), steht),
 		_button(t("Können", "Abilities"), frei and not m.moves(f).is_empty(), func() -> void: _set_pick("skills"), false, true, Tips.SKILLS,
 				steht if plan else _grund_nichts(f)),
-		_button(t("Tasche", "Bag"), frei and not m.bag().is_empty() and (m.gk == null or f.gl.is_empty() or m.gk.kann_trinken(f)),
-				func() -> void: _set_pick("bag"), false, true, _kerb_tip("tip.tasche", Tips.BAG), steht if plan else _grund_tasche(f)),
+		_button(t("Tasche", "Bag"), frei and _tasche_offen(f),
+				func() -> void: _set_pick("bag"), false, true, _tip_tasche(f), steht if plan else _grund_tasche(f)),
 		_button(t("Wechsel", "Switch"), frei and ((m.can_swap(f) and not _allein(f)) or m.can_draw(f) or f.pfeilarten().size() > 1), func() -> void: _set_pick("place"), false, true,
 				_kerb_tip("tip.wechsel", Tips.PLACE), steht if plan else _grund_wechsel(f)),
 	]
@@ -1705,7 +1720,7 @@ func _kerb_meldung(e: Dictionary) -> void:
 		var vor: Array = st.m
 		# Ein Zug beginnt, wenn eine geschlagene Kerbe wieder etwas anderes ist. Sind schon in seiner ersten Meldung alle geschlagen, sagt
 		# es nur das Stichwort. Wer in der Reihe vorn steht, sagt es nicht: fällt der ziehende Gegner, rückt der Nächste sofort nach vorn
-		var beginnt: bool = vor.size() != marken.size() or (bool(st.neu) and actor == id and cue in ["KERBE_GEHEN", "KERBE_LOESEN", "KERBE_PFEIL", "DRINK"])
+		var beginnt: bool = vor.size() != marken.size() or (bool(st.neu) and actor == id and cue in ["KERBE_GEHEN", "KERBE_LOESEN", "KERBE_PFEIL", "KERBE_NEBENHAND", "DRINK"])
 		for i in mini(vor.size(), marken.size()):
 			beginnt = beginnt or (vor[i] == K.M_GESCHLAGEN and marken[i] != K.M_GESCHLAGEN)
 		if beginnt:
@@ -1731,7 +1746,7 @@ func _kerb_meldung(e: Dictionary) -> void:
 				K.M_GESCHLAGEN:
 					if vor[i] == K.M_HALT:     # die Reaktion ist verbraucht, das Wort bleibt
 						w[i][1] = true
-					elif vor[i] == K.M_FREI and not art in ["weg", "loesen", "flucht", "betaeubt"] and not (art == "handlung" and cue in ["DRINK", "KERBE_PFEIL"]):
+					elif vor[i] == K.M_FREI and not art in ["weg", "loesen", "flucht", "betaeubt"] and not (art == "handlung" and cue in ["DRINK", "KERBE_PFEIL", "KERBE_NEBENHAND"]):
 						w[i] = _kerb_verbraucht(actor == id or (dran == id and actor != ""), e, cue)
 		st.m = marken.duplicate()
 		kerb_stand[id] = st
@@ -1794,7 +1809,7 @@ func _kerb_tat(id: String, e: Dictionary) -> Array:
 	return [art, true, kerbe.feld_wort([art])]
 
 
-## wofür eine Kerbe ohne Tun weg ist: Lösen, Trank, Pfeilwechsel, sonst Weg; nicht im eigenen Zug: ohne Wort
+## wofür eine Kerbe ohne Tun weg ist: Lösen, Trank, Pfeilwechsel, Griff in die Nebenhand, sonst Weg; nicht im eigenen Zug: ohne Wort
 func _kerb_verbraucht(im_zug: bool, e: Dictionary, cue: String) -> Array:
 	var m: Variant = kampfort.mars
 	if cue == "DRINK" and m.items.has(String(e.get("item", ""))):
@@ -1802,6 +1817,8 @@ func _kerb_verbraucht(im_zug: bool, e: Dictionary, cue: String) -> Array:
 		return ["handlung", true, String([it.de, it.en][lang])]
 	if cue == "KERBE_PFEIL":
 		return ["handlung", true, t("Wechsel", "Switch")]
+	if cue == "KERBE_NEBENHAND":
+		return ["handlung", true, String(Beute.grundform(String(e.item))[["de", "en"][lang]])]
 	if not im_zug:
 		return ["", true, ""]
 	var art := "loesen" if cue == "KERBE_LOESEN" else "weg"
@@ -1902,7 +1919,41 @@ func _grund_nichts(f: Variant) -> Array:
 
 ## warum die Tasche zu ist: nichts darin, was jetzt geht, sonst der Trank dieses Zugs oder keine Kerbe (beides sagt der Satz der Tasche)
 func _grund_tasche(f: Variant) -> Array:
-	return _grund("tasche_leer") if kampfort.mars.bag().is_empty() else _kerb_tip("tip.tasche", Tips.BAG)
+	var neben: Array = _nebenhand(f)
+	if not kampfort.mars.bag().is_empty() and (neben.is_empty() or int(f.gl.kerben) > 0 and _grund_nebenhand(f, neben[0][0]).is_empty()):
+		return _kerb_tip("tip.tasche", Tips.BAG)
+	return _grund("tasche_leer") if neben.is_empty() else _grund_nebenhand(f, neben[0][0])
+
+
+## K1-165: ist in der Tasche etwas, das jetzt geht: Trank oder Wurf (einer je Zug) oder ein Stück für die Nebenhand?
+func _tasche_offen(f: Variant) -> bool:
+	return not kampfort.mars.bag().is_empty() and _trank_frei(f) or _nebenhand(f).any(func(x: Array) -> bool: return _grund_nebenhand(f, x[0]).is_empty())
+
+
+func _trank_frei(f: Variant) -> bool:     # 1266: im Kerbensystem ein Trank je Zug
+	var m: Variant = kampfort.mars
+	return not m.kerbe or m.gk == null or f == null or f.gl.is_empty() or m.gk.kann_trinken(f)
+
+
+## K1-165: [[Stück, Anzahl], …] für die Nebenhand; nur beim Helden mit Beutel und nur im Kerbensystem, sonst kostete es nichts
+func _nebenhand(f: Variant) -> Array:
+	var m: Variant = kampfort.mars
+	return f.nebenhand_stuecke() if m.kerbe and m.gk != null and f != null and not f.gl.is_empty() else []
+
+
+## warum [g] jetzt nicht in die Nebenhand geht (kerbe.gd nebenhand_grund) als [de, en]; leer: es geht
+func _grund_nebenhand(f: Variant, g: Dictionary) -> Array:
+	var warum: String = kampfort.mars.gk.nebenhand_grund(f, g)
+	if warum == "":
+		return []
+	if not Mars.X.MSG165_GRUND.has(warum):
+		return _grund("keine_kerbe")
+	return [0, 1].map(func(l: int) -> String: return Mars.fmt(Mars.X.MSG165_GRUND[warum], l, [int(g["ilvl"])]))
+
+
+func _tip_tasche(f: Variant) -> Array:
+	var tip: Array = _kerb_tip("tip.tasche", Tips.BAG) if kampfort.mars.kerbe else Tips.BAG
+	return [0, 1].map(func(l: int) -> String: return tip[l] + " " + Mars.X.MSG165_TIPP[l]) if not _nebenhand(f).is_empty() else tip
 
 
 ## warum Handlung oder Zauber [s] grau ist: der Grund aus den Regeln (mars.gd blocked); wo er nur „Kein Ziel in Sicht.“ oder bei
