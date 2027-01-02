@@ -1487,11 +1487,14 @@ func _build_orders() -> void:
 				var g: Dictionary = x[0]
 				var sprache: String = ["de", "en"][lang]
 				var name: String = Beute.name(g, sprache)
+				var zahl: String = _anzahl(x[1]) if x[1] > 1 else ""
+				var wert := ""
 				if String(Beute.grundform(String(g["base"]))["art"]) == "SHIELD":     # mehrere Schilde: die Zahl sagt, welcher besser schützt
-					name += " · " + Mars.fmt(Mars.X.MSG165_SCHUTZ, lang, [Beute.schutzwert(g)])
+					wert = Mars.fmt(Mars.X.MSG165_SCHUTZ, lang, [Beute.schutzwert(g)]) + zahl
+					zahl = ""
 				var grund := _grund_nebenhand(f, g)
-				liste.add_child(_taschenzeile("stueck-%s-%s" % [g["base"], g["rarity"]], _button(name + (_anzahl(x[1]) if x[1] > 1 else ""), grund.is_empty(),
-						func(): _handlung(f, ["nebenhand", int(g["uid"])], String(Beute.grundform(String(g["base"]))[sprache])), false, true, [], grund)))
+				liste.add_child(_taschenzeile("stueck-%s-%s" % [g["base"], g["rarity"]], _button(name + zahl, grund.is_empty(),
+						func(): _handlung(f, ["nebenhand", int(g["uid"])], String(Beute.grundform(String(g["base"]))[sprache])), false, true, [], grund), wert))
 			var rolle := ScrollContainer.new()
 			rolle.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 			rolle.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1521,7 +1524,8 @@ func _build_orders() -> void:
 
 
 ## eine Zeile der Tasche: das Bild [name] links, daneben der Knopf [b] über die ganze Breite
-func _taschenzeile(name: String, b: Button) -> HBoxContainer:
+## [wert] (K1-166: „Schutzwert 5“, bei mehreren „×2“) steht rechts und bleibt ganz lesbar, gekürzt wird der Name (Muster Laden: Name mit …, Wert rechts)
+func _taschenzeile(name: String, b: Button, wert := "") -> HBoxContainer:
 	var zeile := HBoxContainer.new()
 	zeile.add_theme_constant_override("separation", int(8 * dp))
 	var bild := TextureRect.new()
@@ -1536,6 +1540,24 @@ func _taschenzeile(name: String, b: Button) -> HBoxContainer:
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.clip_text = true
 	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	wert = wert.strip_edges().to_upper()
+	if wert != "":
+		var l := Label.new()
+		l.text = wert
+		l.add_theme_font_override("font", b.get_theme_font("font"))
+		l.add_theme_font_size_override("font_size", b.get_theme_font_size("font_size"))
+		l.add_theme_color_override("font_color", b.get_theme_color("font_disabled_color" if b.disabled else "font_color"))
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		l.offset_right = -6 * dp
+		b.add_child(l)
+		var breit := b.get_theme_font("font").get_string_size(wert, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x + 18 * dp
+		for art: String in ["normal", "hover", "pressed", "disabled"]:     # so viel Platz lässt der Name rechts
+			var kasten: StyleBox = b.get_theme_stylebox(art).duplicate()
+			kasten.content_margin_right = breit
+			b.add_theme_stylebox_override(art, kasten)
 	zeile.add_child(b)
 	return zeile
 
@@ -4671,7 +4693,7 @@ func _rand_marken_setzen(sr: Rect2) -> void:
 	rand_marken.clear()
 	marken_placed.clear()
 	var rm: Dictionary = ANSAGEN.get("randmarke", {})
-	if not k.fokus.is_empty() or not bool(rm.get("an", false)):
+	if not k.fokus.is_empty() or not bool(rm.get("an", false)) or (k.mars.outcome != "ONGOING" and not k.busy):     # K1-166: nach dem Ende keine
 		return
 	var fs := sp(14)
 	var rand: float = float(rm.get("rand_dp", 0.0)) * dp
