@@ -181,6 +181,10 @@ func baue_figur() -> void:
 		faust_achse = fa["achse"] if fa["achse"] is Vector3 else Vector3(fa["achse"][0], fa["achse"][1], fa["achse"][2])
 	anim = Gebiet.finde(modell, "AnimationPlayer") as AnimationPlayer
 	if anim: Gebiet.bewegungen(anim, ["Gehen", "Stehen", "Rennen", "Gehen_Fackel", "Stehen_Fackel", "Rennen_Fackel", "Stehen_2", "Stehen_3", "Stehen_2_Fackel", "Stehen_3_Fackel"])
+	# am aufgestellten Stab dreht sich nur der Kopf, keine Gewichtsverlagerung: sein Fuß hüpfte sonst mit (tragen.gd _stab)
+	var am_stab := modell.find_children("*", "", true, false).any(func(t): return t is Tragen and t.art == "stab")
+	Gebiet.umsehen_an(anim, am_stab)   # K1-144
+	if kauf and not am_stab: Gebiet.ruhe_bewegungen_an(anim, [Gebiet.GEWICHT])
 	gang_s = float(anim.get_animation(HeldFigur.SCHLEICH_GANG).get_meta("m_je_s", 0.0)) if anim and anim.has_animation(HeldFigur.SCHLEICH_GANG) else 0.0
 	if anim: baue_aus(anim)   # 416.4: RennenAus… fuer das Auslaufen
 	if anim and kauf:
@@ -970,7 +974,7 @@ func _process(dt: float) -> void:
 		if moving: ruhe = "Stehen"; ruhe_bis = -1.0
 		elif ruhe_bis < 0.0: ruhe_bis = zeit + anim.get_animation("Stehen").length * ruhe_zufall.randi_range(2, 4)
 		elif zeit >= ruhe_bis:
-			var r := Gebiet.ruhe_naechste(anim, ruhe, ruhe_zufall)
+			var r := Gebiet.ruhe_naechste(anim, ruhe, ruhe_zufall, Gebiet.RUHE_HELD)
 			ruhe = r[0]; ruhe_bis = zeit + float(r[1])
 		var want := ("Rennen" if rennt else "Gehen") if moving else (MUEDE if atemlos and anim.has_animation(MUEDE) else ruhe)   # 592
 		var mit := moving and waffengang != "" and anim.has_animation(want + "_" + waffengang) and (gang_w if not rennt else renn_w) > 0.01
