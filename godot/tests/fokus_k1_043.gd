@@ -5,7 +5,7 @@ extends SceneTree
 #   Teil B (mit Kaufmodellen; bei KERNTEST=1 übersprungen): Gegenstand sichtbar an hand_l, kein Schild daneben; die Hand liegt an
 #     (Foliant: Fingerspitzen vor dem einen, Daumen vor dem anderen Deckel; Symbol: Griff in der Faust); die Strecke durch die Mitte
 #     des Gegenstands trifft in Ruhe, Zauber, Stehen, Gehen, Rennen weder Kleidung noch Umhang; mit gezogenem Zweihänder ist er weg,
-#     mit gezogenem Dolch und nach dem Zurückwechseln wieder da
+#     nach dem Zurückwechseln wieder da, mit gezogenem Dolch (Mensch, Mann) bleibt er
 # Aufruf im Ordner godot: --headless --fixed-fps 30 -s res://tests/fokus_k1_043.gd -> „FOKUS_K1_043 n Fehler“; VOLK=Zwerg schränkt ein
 
 const Aufruf = preload("res://kampf/aufruf.gd")
@@ -82,7 +82,8 @@ func _figur(volk: String, g: String, fokus: String) -> void:
 	h.anlegen(_stueck(9800, "longsword"))
 	h.anlegen(_stueck(9801, fokus))
 	h.voll()
-	for zweite: String in ["greatsword", "dagger"]:
+	for zweite: String in (["greatsword", "dagger"] if volk == "Mensch" and g == "m" else ["greatsword"]):     # der Dolch einmal je Fokus
+		var vorher := root.get_children()
 		var a := Aufruf.new()
 		root.add_child(a)
 		h.zweite = _stueck(9802, zweite)
@@ -101,9 +102,9 @@ func _figur(volk: String, g: String, fokus: String) -> void:
 		held.waffe_ziehen(false)
 		await _w(3)
 		pruefe(_halter(held.model, fokus) != null, "%s: nach %s nicht wieder in der Hand" % [wer, zweite])
-		a.queue_free()
+		for c in root.get_children():     # der Kampf lässt einen Knoten an der Wurzel zurück, er kostet den nächsten Zeit
+			if c not in vorher: c.queue_free()
 		await _w(3)
-		if g == "w": break     # der Wechsel hängt nicht am Geschlecht
 	var m := HeldFigur.baue({"herkunft": her, "volk": v_id, "aussehen": HeldFigur.vorgabe(her, g, v_id), "ausruestung": h.ausruestung}, [])
 	root.add_child(m)
 	await _w(2)
