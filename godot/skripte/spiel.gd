@@ -1384,10 +1384,11 @@ func truhe_knacken_ergebnis(k: Dictionary, gut: bool, leicht := false) -> Array:
 	var sk := Skript.new()
 	if not gut:
 		zustand.weg(String(cfg["dietrich_id"]), 1)
+		zustand.uebe(String(cfg["fertigkeit"]), float(st["uebung"]) * float(cfg["fehlversuch_uebung_faktor"]))
 		_schloss_variante(sk, zustand, "gebrochen")
 		return sk.befehle
 	var menge := float(st["uebung"]) * (float(cfg["leicht_uebung_faktor"]) if leicht else 1.0)
-	zustand.uebe(String(cfg["fertigkeit"]), menge, int(karte.daten.get("stufe", 1)))
+	zustand.uebe(String(cfg["fertigkeit"]), menge)   # K1-154 (Chef 02.01., 16:16): Schloss und Fertigkeit zählen, nicht Gebiet und Heldenstufe
 	if leicht: sk.say_t({}, schloss_text("leicht"))
 	else: _schloss_variante(sk, zustand, "offen")
 	var bef := sk.befehle

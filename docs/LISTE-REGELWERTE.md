@@ -3251,6 +3251,7 @@ Gelesen in: `regeln/brs_held.gd`
 | `fenster_je_gewandtheit` | 2 | – | – |
 | `gewandtheit_ab` | 3 | – | – |
 | `leicht_uebung_faktor` | 0,1 | – | – |
+| `fehlversuch_uebung_faktor` | 0,5 | – | – |
 | `urteil_s` | 0,6 | – | – |
 | `wechsel_s` | 0,2 | – | – |
 | `kraft_laerm_felder` | 7 | – | – |
