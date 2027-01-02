@@ -12,6 +12,9 @@ Alle Aufnahmen stehen unter **CC0 1.0** (gemeinfrei, kommerzielle Nutzung erlaub
 | `chest_1` | metalLatch + creak1 | Kenney, RPG Audio | https://kenney.nl/assets/rpg-audio |
 | `chest_2` | wooded_box_open | rubberduck, 100 CC0 SFX | https://opengameart.org/content/100-cc0-sfx |
 | `chest_3` | keyhole-lockbox-unlock-01 + wood_squeak_01 | vehicle, Fantasy Accessory SFX Library; rubberduck, 100 CC0 metal and wood SFX | https://opengameart.org/content/fantasy-accessory-sfx-library , https://opengameart.org/content/100-cc0-metal-and-wood-sfx |
+| `krach_1` (K1-159, Truhe aufbrechen, −18,8 LUFS; Chef 👍 454514528) | metal_slam_01 + crack07 + metal_spring_02 | rubberduck, 100 CC0 metal and wood SFX und 75 CC0 breaking, falling, hit sfx; Independent.nu (via qubodup), 35 wooden cracks/hits/destructions | https://opengameart.org/content/100-cc0-metal-and-wood-sfx , https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx , https://opengameart.org/content/35-wooden-crackshitsdestructions |
+| `krach_2` (−19,0 LUFS) | lock_open_01 + crack09 + wood_breaking_01 + bfh1_metal_hit_02 | wie `krach_1` | wie `krach_1` |
+| `krach_3` (−18,9 LUFS; alle drei: Lizenz geprüft 02.01.2027, nur geschnitten und gemischt; `raum/cave` mit der Rechnung aus `raum.py`, verschlossene Truhen stehen nur im Freien und in der Höhle) | crack10 + wood_slam_04 + crack08 + bfh1_breaking_01 + metal_falling_02 | wie `krach_1` | wie `krach_1` |
 | `door_1, door_3` | qubodup-DoorOpen03, -07 | qubodup, Door Open, Door Close Set | https://opengameart.org/content/door-open-door-close-set |
 | `door_2` | doorOpen_1 | Kenney, RPG Audio | https://kenney.nl/assets/rpg-audio |
 | `chains_1–3` (1144, `tools/klang/ketten.py`, nach `godot/daten/klang/sfx`; Lizenz geprüft 13.11.2026) | chain_01, chain_02, chain_03 | rubberduck, 80 CC0 RPG SFX | https://opengameart.org/content/80-cc0-rpg-sfx |
