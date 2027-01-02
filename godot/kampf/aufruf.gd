@@ -197,17 +197,21 @@ static func probe_gepaeck() -> Array:
 ## 870.4: der Held (BrsHeld) als MARS-Blatt: Name, Volk und Herkunft für die Figur, Stufe, Mana, Waffen in der Hand, Schild, dazu
 ## das Kampfblatt nach BRS („brs“, BrsHeld.kampfblatt, Schritt 2); [zweite]: die Ersatzwaffe (ersatzwaffe)
 static func blatt(h, zweite = null) -> Dictionary:
-	var schild = h.schild()
-	var fokus = h.fokus()
-	return {"name": h.name, "race": HeldFigur.volk_modell(h.volk), "herkunft": h.herkunft, "level": h.stufe,
+	var d := {"name": h.name, "race": HeldFigur.volk_modell(h.volk), "herkunft": h.herkunft, "level": h.stufe,
 		"sp": h.mana, "sp_max": h.max_mana(), "skills": [], "main": _waffe(h, h.waffe()), "second": _waffe(h, zweite) if zweite != null else null,
-		"schild": String(schild["base"]) if schild != null else "",   # 406: Modell in der Hand (figur.gd)
-		"fokus": String(fokus["base"]) if fokus != null else "",   # K1-042: Fokus in der linken Faust (figur.gd)
-		# 999.1: Fackel in der Nebenhand, im Kampf in der linken Faust (figur.gd _fackel_kauf)
-		"fackel": h.ding("OFF_HAND") != null and String(Beute.grundform(String(h.ding("OFF_HAND")["base"])).get("art", "")) == "LIGHT",
 		# 870.6: Lebensraub, Schadensminderung, Standhaftigkeit, Gift-/Blutungs-/Betäubungschance der alten Ausrüstung entfallen
 		# (nicht in der Liste DESIGN-BRS.md 11); was die Ausrüstung nach BRS gibt, steht im Kampfblatt „brs“ („zusatz“)
 		"brs_ruestung": h.ruestung(), "brs": h.mein_kampfblatt()}
+	d.merge(h.nebenhand_blatt())   # 406 Schild, K1-042 Fokus, 999.1 Fackel: Modelle in der linken Hand (figur.gd)
+	return d
+
+
+## K1-165: was der Held [h] im Kampf in die Nebenhand nehmen kann: die Stücke aus seinem Beutel, dazu er selbst mit dem Geübten
+## [geuebt] für das neue Kampfblatt (mars.gd nebenhand_neu). Ohne diesen Aufruf (Söldner, Probeblätter) steht nichts in der Tasche
+static func nebenhand_auf(f, h: BrsHeld, beutel: Array, geuebt: Dictionary) -> void:
+	f.traeger = h.mit_nebenhand()
+	f.traeger.geuebt = geuebt
+	f.beutel = beutel.filter(BrsHeld.ist_nebenhandstueck)
 
 
 static func _waffe(h, w) -> Dictionary:
@@ -249,6 +253,7 @@ func starte(gegner_: String, held, soeldner = null, ort := "wald", tageszeit := 
 	if not (held is Dictionary):
 		# 870.4: der Held nach BRS, wie er ist (Stufe, was er trägt), Geübtes aus zustand.fert (471)
 		party[0].hero["brs"] = held.kampfblatt(held.stufe, held.getragen(), lage.get("brs_fert", held.geuebt))
+		if lage.has("beutel"): nebenhand_auf(party[0], held, lage.beutel, lage.get("brs_fert", held.geuebt))     # K1-165 (Zustand.beutel)
 	elif not (lage.get("brs", {}) as Dictionary).is_empty():
 		# 870.2 (LISTE-UMZUG-BRS.md Schritt 2): ein fertiges Blatt mit dem Helden nach BRS aus dem Spielstand (zustand.brs)
 		var hb: Dictionary = party[0].hero

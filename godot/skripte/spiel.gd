@@ -879,6 +879,31 @@ func kampf_im_wald(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroe
 		herde.schonzeit = 3
 	return ergebnis
 
+## K1-165: was der Held [f] im Kampf zuletzt in der Nebenhand hatte, trägt er auch in der Welt; das Alte liegt dafür im Beutel. Ein
+## zweiter Aufruf ändert nichts mehr. Ist die Hauptwaffe zweihändig (er hatte im Kampf die einhändige gezogen), ist nach dem Kampf keine
+## Hand frei: das Stück bleibt im Beutel
+var nebenhand_gewechselt := false     # die Figur der Welt ist noch neu zu bauen
+func nebenhand_aus_kampf(f) -> void:
+	var neu: Variant = f.nebenhand() if f != null else null
+	var hw := held_werte()
+	var alt: Variant = hw.ding("OFF_HAND")
+	if neu == null or (alt != null and int(alt["uid"]) == int(neu["uid"])): return
+	if hw.waffe() != null and bool(BrsHeld.grundform(String(hw.waffe()["base"]))["zweihaendig"]): return
+	for i in zustand.beutel.size():
+		if int(zustand.beutel[i]["uid"]) != int(neu["uid"]): continue
+		var g: Dictionary = zustand.beutel[i]
+		zustand.beutel.remove_at(i)
+		if alt != null: zustand.beutel.append(alt)
+		hw.ausruestung["OFF_HAND"] = g
+		hw.begrenze()
+		nebenhand_gewechselt = true
+		return
+
+## K1-165: im Probekampf mit Testheld liegt je Art ein schlichtes Stück in der Tasche, damit der Griff in die Nebenhand zu sehen ist
+func probe_nebenhand() -> Array:
+	var ids := ["torch", "shield", "round_shield", "holy_symbol"]
+	return ids.map(func(id: String) -> Dictionary: return {"uid": -101 - ids.find(id), "base": id, "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "name_seed": 0})
+
 func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeffnung := "", nr := 0, spielprobe := false, begleiter := -1) -> String:
 	# 1020.2 B: Held, Söldner, Leben, Tasche und Tageszeit des Probekampfs nach der Wahl im Reiter Test (Testmodus.probe_aufbau)
 	var pa: Dictionary = {} if probe.is_empty() else Testmodus.probe_aufbau(String(probe[0]), int(probe[1]), zustand.name)
@@ -916,6 +941,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	# Einzelstueck (Beute.kampfbeute). [m]: der MARS des Kampfs (kampfort.gd _done)
 	var beute := func(m) -> Array:
 		var w := KotlinZufall.new(randi())
+		if probe.is_empty(): nebenhand_aus_kampf(m.find("hero"))   # K1-165: vor den Warnungen im Siegfenster (Abnutzung.sieg_zeilen liest werte)
 		var besiegt: Array = m.all.filter(func(f): return f.side == "FOES" and f.monster != null and not f.called_in and not f.get("verjagt") and not f.get("vor_feuer")).map(func(f): return String(f.monster.get("id", "")))
 		if besiegt.is_empty() or m.kein_lohn:     # 915: das Rudel floh vor dem Feuer, keiner erlegt: keine Beute
 			return []
@@ -933,6 +959,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	# Chef 14.12., 10:28: der Leuchtfunke leuchtet auch im Kampf (figur.gd _funke_kampf); Chef 15.12., 09:43 (Build 329, Lage
 	# „Kampfwölfe“): „wenn ich ihn vorher habe, sollte ich ihn im Kampf auch haben“, also auch im Probekampf mit Testheld
 	lage["funke"] = zustand.funke
+	lage["beutel"] = zustand.beutel if probe.is_empty() else probe_nebenhand()   # K1-165: Fackel, Schilde und Fokus für die Nebenhand (aufruf.gd)
 	# 1211 (Chef 17.11., 23:56): Grad der Dunkelheit wie in der Welt, nicht die Uhrzeit; wählt der Probekampf die Tageszeit selbst,
 	# gilt die des Kampforts (funke.json kampf_dunkel)
 	if probe.is_empty() or String(pa.get("zeit", "")) == "": lage["funke_dunkel"] = 1.0 if held.in_hoehle else held.nacht_k
@@ -1029,6 +1056,11 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	visible = true; ui.visible = true
 	if grafik_satz != "": ui.kurz(grafik_satz)   # 698: gesenkt, gesagt zurück in der Welt
 	if probe.is_empty():
+		nebenhand_aus_kampf(erg["held"])   # K1-165: jeder Ausgang, vor Leben, Mana und Abnutzung
+		if nebenhand_gewechselt:
+			nebenhand_gewechselt = false
+			held_figur_neu("")
+			fackel_neu()
 		for id in tasche:   # 532, 935: getrunken oder geworfen (fehlt ein Ding in der Tasche des Kampfs, ist nichts verbraucht)
 			var rest := int((erg["rest"] as Dictionary).get(id, tasche[id]))
 			if rest < int(tasche[id]): zustand.weg(id, int(tasche[id]) - rest)

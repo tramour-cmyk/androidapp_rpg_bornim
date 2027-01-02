@@ -595,6 +595,9 @@ func rechnung(f: Variant, p: Dictionary) -> Dictionary:
 	var kerbe := int(f.gl.kerben)
 	if p.has("pfeil"):     # K1-135: der Pfeilwechsel geht vorweg wie ein Trank, der Zug geht weiter
 		return {"vorweg": _i("pfeil_wechseln"), "reicht": kann_pfeil_wechseln(f, String(p["pfeil"])), "weiter": true, "tun": 0}
+	if p.has("nebenhand"):     # K1-165: ebenso der Griff in die Nebenhand; dazu, was er am Schutz ändert
+		var g: Variant = f.beutelstueck(int(p["nebenhand"]))
+		return {"vorweg": _i("nebenhand"), "reicht": nebenhand_grund(f, g) == "", "weiter": true, "tun": 0, "ablegen": f.nebenhand(), "schutz": m.nebenhand_schutz(f, g)}
 	var wechsel := _i("pfeil_wechseln") if p.has("pfeil_vor") else 0     # K1-138: erst der Pfeilwechsel, dann Weg und Schuss (held_zug)
 	kerbe = maxi(0, kerbe - wechsel)
 	var frei_ := int(f.gl.frei)
@@ -1182,6 +1185,8 @@ func plan_aus(f, o: Array) -> Dictionary:
 			return {"tun": WARTEN, "tausch": o[1], "haltung": AUTO}
 		"arrow":     # K1-135: nur für die Vorschau (rechnung), ausgeführt wird er vorweg (pfeil_vorweg)
 			return {"tun": WARTEN, "pfeil": String(o[1])}
+		"nebenhand":     # K1-165: nur für die Vorschau, ausgeführt wird er vorweg (nebenhand_vorweg)
+			return {"tun": WARTEN, "nebenhand": int(o[1])}
 		"draw":     # 1275: über mars.act geht der Wechsel vorweg (waffe_vorweg); hier nur, falls ein Plan ihn trägt
 			waffe_vorweg(f)
 			return {"tun": WARTEN, "haltung": AUTO}
@@ -1271,6 +1276,31 @@ func pfeil_vorweg(f: RefCounted, id: String) -> bool:
 	_marke(f, M_FREI, M_GESCHLAGEN, _i("pfeil_wechseln"))
 	f.pfeil = id
 	m._say("", f.id, null, 0, null, false, false, "KERBE_PFEIL")
+	return true
+
+
+## K1-165 (Chef 02.01.: „Oder hole ich mir die aus der Tasche? Die dürfte ich auch nur nehmen können, wenn ich keinen Zweihänder habe.“):
+## warum [f] das Stück [g] aus seinem Beutel jetzt nicht in die Nebenhand nehmen kann; "": er kann. Maß für die freie Hand ist
+## schild_in_hand (alle Bögen und Armbrüste sind zweihändig, so auch figur.gd fackel_frei). So oft, wie Kerben da sind
+func nebenhand_grund(f: RefCounted, g: Variant) -> String:
+	if f.traeger == null or g == null:
+		return "fehlt"
+	if not f.schild_in_hand():
+		return "haende"
+	if not f.traeger.kann_tragen(g):
+		return "stufe"
+	if Abnutzung.defekt(g):
+		return "defekt"
+	return "" if int(f.gl.kerben) >= _i("nebenhand") else "kerbe"
+
+
+func nebenhand_vorweg(f: RefCounted, uid: int) -> bool:
+	var g: Variant = f.beutelstueck(uid)
+	if nebenhand_grund(f, g) != "":
+		return false
+	f.gl.kerben = int(f.gl.kerben) - _i("nebenhand")
+	_marke(f, M_FREI, M_GESCHLAGEN, _i("nebenhand"))
+	m.nebenhand_nehmen(f, g)
 	return true
 
 
