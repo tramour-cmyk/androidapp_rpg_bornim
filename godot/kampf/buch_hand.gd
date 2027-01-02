@@ -9,6 +9,7 @@ const Faust := preload("res://kampf/feste_faust.gd")
 const FINGER := ["index", "middle", "ring", "pinky"]
 
 var _netz := PackedVector3Array()     # Dreiecke des Buchs im Raum des Modells
+var _dicken := {}     # schon gemessene Dicken: das Buch ändert sich nicht, gesucht wird nur beim ersten Bild. Je Seite nur zwei Stellen: am Rücken (0) und auf dem Deckel
 
 ## Der Halter für [id] in der linken Hand: Buch am Rücken oder feste Faust. Steht im Katalog eine „tragart“, geht der Oberarm so weit
 ## nach außen wie unterwegs mit dem Schild (Tragen.schild_abspreiz), sonst stecken Buch und Symbol im Gehen und Stehen in Rock und Bein
@@ -88,8 +89,11 @@ func _lies_netz() -> void:
 
 ## wie weit das Buch [x] vor dem Rücken zur Seite [vz] reicht (Modell)
 func _dicke(x: float, vz: float) -> float:
+	var wo := Vector2(signf(x), vz)
+	if _dicken.has(wo): return _dicken[wo]
 	var weit := 0.0
 	for i in range(0, _netz.size() - 2, 3):
 		var p: Variant = Geometry3D.ray_intersects_triangle(Vector3(x, 0, 0), Vector3(0, 0, vz), _netz[i], _netz[i + 1], _netz[i + 2])
 		if p != null: weit = maxf(weit, absf((p as Vector3).z))
+	_dicken[wo] = weit
 	return weit
