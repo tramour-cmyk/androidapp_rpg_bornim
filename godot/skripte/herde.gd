@@ -65,6 +65,7 @@ func _zeige(d: Dictionary) -> Streuner:
 	s.verweilen_bis = jetzt
 	add_child(s)
 	liste.append(s)
+	if d.has("krach"): zum_krach[s] = (d["krach"] as Dictionary).duplicate()     # der Held war kurz fort: er kommt weiter
 	for i in maxi(0, s.begleiter):
 		s.gefolge.append(Begleiter.neu(s, i, self))
 		add_child(s.gefolge[i])
@@ -188,8 +189,10 @@ func neu(schon: Array) -> Dictionary:
 
 # ---------------------------------------------------------------- wie updateRoamers
 func frei(p: Vector2i, ohne: Streuner = null) -> bool:
-	if not karte.begehbar(p) or not karte.ausgang(p).is_empty() or not sicher(p).is_empty(): return false
-	if ohne != null and not ohne.jagt and not ohne.heimweg and not ohne.flieht and _braucht_frei(ohne.art) and not nachbarn_frei(p): return false
+	if not karte.begehbar(p) or not karte.ausgang(p).is_empty(): return false
+	var z := sicher(p)
+	if not z.is_empty() and (z.has("text") or not zum_krach.has(ohne)): return false
+	if ohne != null and not ohne.jagt and not ohne.heimweg and not ohne.flieht and not zum_krach.has(ohne) and _braucht_frei(ohne.art) and not nachbarn_frei(p): return false
 	if p == spiel.held.kachel: return false
 	for s in liste:
 		if s == ohne: continue
@@ -220,32 +223,132 @@ func sieht_weit(s: Streuner) -> int:
 
 const FOLGT := 7     # Kacheln: weiter weg gibt er die Jagd auf
 
-## K1-090: lautes Geräusch (z. B. Truhe mit Kraft aufbrechen) weckt alle nicht-wandernden Gegner im Manhattan-Radius [radius],
-## sofern kein Schutzort schützt und sie nicht gerade ruhig/im Frieden sind. Gibt die alarmierten Streuner zurück.
+## K1-157 (Chef 02.01., 17:54 und 19:25): Streuner -> {"ort", "ziele", "sucht", "ab"}; wen ein Krach geholt hat. Er läuft bis zur Truhe, auch am Heimkreis
+## vorbei, und merkt unterwegs und dort wie jeder; sucht: 0 unterwegs, 1 steht und schaut, 2 geht eine Runde, 3 schaut noch einmal, 4 geht
+## heim. ab: wo seine Jagd begann, von dort zählt ihre Grenze statt vom Heim. Durch einen Schutzort, an dem keiner den Helden abschirmt
+## (an den Ausgängen), geht er hindurch: einer liegt in der einzigen Lücke zu forest_1, sonst käme dort nie einer hin. ziele: das Feld, von
+## dem aus der Held sie aufbrach, oder das nächste dazu (deep_3 steht zwischen zwei Wegen, auf der anderen Seite käme er nie zu ihm), sonst jedes daneben
+var zum_krach := {}
+var _krach_netz: AStarGrid2D = null
+
+## Lautes Geräusch an [ort] (Truhe mit Kraft aufgebrochen): der nächste Gegner, höchstens [radius] Felder Laufweg, kommt nachsehen; wer nie
+## jagt, in Ruhe ist oder schon jagt, kommt nicht, Bosse nie. Steht der Held am Schutzort, keiner. Ergebnis: wer kommt (einer oder keiner)
 func laerm(ort: Vector2i, radius: int) -> Array:
-	var geweckt: Array = []
-	if aus or beachten_nicht or jetzt < frieden_bis or radius < 0: return geweckt
-	var h: Vector2i = spiel.held.kachel if spiel.held != null else ort
-	if not sicher(h).is_empty(): return geweckt
+	if aus or beachten_nicht or jetzt < frieden_bis or radius < 0: return []
+	if not sicher(spiel.held.kachel if spiel.held != null else ort).is_empty(): return []
+	var ziele := _neben(ort)
+	if spiel.held != null and maxi(absi(spiel.held.kachel.x - ort.x), absi(spiel.held.kachel.y - ort.y)) <= 1:     # auch schräg davor
+		var seite := _weg(spiel.held.kachel, ziele)
+		if not seite.is_empty(): ziele = [seite[-1]]
+	var wer: Streuner = null
+	var nah := radius + 1
 	for s in liste:
-		if s.temper() == "WANDERER" or s.jagt or s.flieht: continue
-		if jetzt < s.ruhig_bis: continue
-		var dist := absi(s.kachel.x - ort.x) + absi(s.kachel.y - ort.y)
-		if dist > radius: continue
-		if not sicher(s.kachel).is_empty(): continue
-		if s.gang != null: s.brich_ab(jetzt)
-		s.jagt = true
-		s.heimweg = false
-		s.auf(jetzt)
-		s.blick = _richtung(ort - s.kachel)
-		s.alarm_bis = jetzt + 800
-		s.naechst_ms = jetzt + 500
-		geweckt.append(s)
-	if not geweckt.is_empty():
-		var nah := radius
-		for s in geweckt: nah = mini(nah, absi(s.kachel.x - ort.x) + absi(s.kachel.y - ort.y))
-		spiel.klang("effekt", ["alert", 0.8 * _gehoert(nah)])
-	return geweckt
+		if s.temper() == "WANDERER" or Schleichen.wachsam(s.art) or s.jagt or s.flieht or jetzt < s.ruhig_bis: continue
+		var w := _weg_zu(s, ziele, false)
+		if w.is_empty() or w.size() - 1 >= nah: continue
+		wer = s
+		nah = w.size() - 1
+	if wer == null: return []
+	zum_krach[wer] = {"ort": ort, "ziele": ziele, "sucht": 0, "ab": wer.kachel}
+	wer.heimweg = false
+	wer.auf(jetzt)
+	wer.blick = _richtung(ort - wer.kachel)
+	wer.alarm_bis = jetzt + 800
+	wer.naechst_ms = jetzt + 500
+	_merke(wer)
+	spiel.klang("effekt", ["alert", 0.8 * _gehoert(nah)])
+	return [wer]
+
+func _neben(p: Vector2i) -> Array[Vector2i]: return [p + Vector2i.DOWN, p + Vector2i.LEFT, p + Vector2i.RIGHT, p + Vector2i.UP]
+
+## der kürzeste Weg von s auf eines der Felder [ziele], nie durch Ausgang, Leute oder ein bewachtes Feuer; [herum]: auch um die anderen Monster
+## und den Helden. Leer: es gibt keinen
+func _weg_zu(s: Streuner, ziele: Array[Vector2i], herum: bool) -> Array[Vector2i]:
+	_krach_netz_da()
+	var belegt: Array[Vector2i] = []
+	for l in spiel.leute.get_children():
+		if l is Leute and (herum or not l.kachel in ziele): belegt.append(l.kachel)     # steht einer auf dem Ziel, hält er davor
+	if herum:
+		belegt.append(spiel.held.kachel)
+		for o in liste: belegt.append(o.kachel)
+	belegt = belegt.filter(func(p: Vector2i) -> bool: return _krach_netz.is_in_boundsv(p) and p != s.kachel and not _krach_netz.is_point_solid(p))
+	for p in belegt: _krach_netz.set_point_solid(p, true)
+	var best := _weg(s.kachel, ziele)
+	for p in belegt: _krach_netz.set_point_solid(p, false)
+	return best
+
+func _weg(von: Vector2i, ziele: Array[Vector2i]) -> Array[Vector2i]:
+	_krach_netz_da()
+	var best: Array[Vector2i] = []
+	for z in ziele:
+		if not _krach_netz.is_in_boundsv(z) or _krach_netz.is_point_solid(z): continue
+		var w := _krach_netz.get_id_path(von, z)
+		if not w.is_empty() and (best.is_empty() or w.size() < best.size()): best = w
+	return best
+
+func _krach_netz_da() -> void:
+	if _krach_netz != null: return
+	_krach_netz = AStarGrid2D.new()
+	_krach_netz.region = Rect2i(0, 0, karte.breite, karte.hoehe)
+	_krach_netz.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	_krach_netz.update()
+	for y in karte.hoehe:
+		for x in karte.breite:
+			var p := Vector2i(x, y)
+			_krach_netz.set_point_solid(p, not karte.begehbar(p) or not karte.ausgang(p).is_empty() or sicher(p).has("text"))
+
+## wen der Krach geholt hat, ein Stück weiter: hin, schauen, eine Runde um die Stelle, schauen, heim
+func _geh_zum_krach(s: Streuner) -> void:
+	var k: Dictionary = zum_krach[s]
+	var ort: Vector2i = k["ort"]
+	var w: Array[Vector2i] = []
+	if k["sucht"] == 0:
+		w = _weg_zu(s, k["ziele"], true)
+		if w.is_empty(): w = _weg_zu(s, k["ziele"], false)     # zugestellt: so weit es geht, dort wartet er auf Platz
+		var fehlt := w.size() - 1
+		w = Gang.bis_belegt(w, _frei_fuer(s), w.size())
+		if w.size() < 2:
+			if fehlt < 0 or fehlt > 2: s.naechst_ms = jetzt + 250
+			else:     # er ist da, oder vor der Truhe steht schon jemand
+				k["sucht"] = 1
+				_schau_am_krach(s, ort)
+	elif k["sucht"] == 1:
+		k["sucht"] = 2
+		w = Gang.streife(s.kachel, s.gedreht, ort, 3, _frei_fuer(s), zufall)
+	elif k["sucht"] == 2:
+		k["sucht"] = 3
+		_schau_am_krach(s, ort)
+	else:
+		_krach_vorbei(s)
+	if w.size() < 2: return
+	s.geh_gang(w, jetzt, _ms_kachel(w, _jagd_ms(s) if k["sucht"] == 0 else 420))
+	s.naechst_ms = jetzt + 250
+
+func _schau_am_krach(s: Streuner, ort: Vector2i) -> void:
+	s.blick = _richtung(ort - s.kachel)
+	s.naechst_ms = jetzt + int(BrsHeld.welt()["verfolgen"]["aufgeben_ms"])
+
+func _krach_vorbei(s: Streuner) -> void:
+	if not zum_krach.has(s): return
+	zum_krach[s]["sucht"] = 4
+	s.heimweg = true
+
+## Ein Geholter kommt an Wänden vorbei, hinter denen der Held nah und doch weit zu laufen ist: er gäbe die Jagd gleich wieder auf und
+## käme nie an. Darum jagt er nur, wen er in FOLGT Feldern Laufweg erreicht
+func _erreicht(s: Streuner, h: Vector2i) -> bool:
+	var w := _weg_zu(s, _neben(h), true)
+	return not w.is_empty() and w.size() - 1 <= FOLGT
+
+## Jagd eines Geholten: er kommt von weit her, oft stehen Wände dazwischen, darum auf dem Weg statt in Luftlinie. false: kein Weg
+func _jagt_auf_weg(s: Streuner, h: Vector2i) -> bool:
+	var w := _weg_zu(s, _neben(h), true)
+	if w.size() < 2: return false
+	var v := w[1] - s.kachel
+	for d: Vector2i in [Vector2i(v.x, 0), Vector2i(0, v.y)]:
+		if d == Vector2i.ZERO or not _geh(s, d, _jagd_ms(s)): continue
+		s.naechst_ms = s.bewegt_ms + s.schritt_ms + 40
+		return true
+	return false
 
 ## der Held ist den Monstern dieser Karte weit überlegen: sie meiden ihn
 func _stark() -> bool: return spiel.held_werte().stufe >= int(karte.daten.get("stufe", 1)) + 5
@@ -270,6 +373,8 @@ func schritt(dt: float) -> void:
 		if jetzt < s.schaut_bis: _sieht_nach(s, hp)
 		s.zeichne(jetzt, dt, hp)     # 1007: hp fuer den Ruhelaut
 		var ahnt := _horche(s, dt, hp, am_schutz.is_empty())     # Schleichen: true, solange er den Helden nicht bemerkt hat
+		var geholt := zum_krach.has(s)
+		if geholt and not s.jagt and s.verdacht < 1.0 and jetzt < s.alarm_bis: s.ausruf.modulate = Stil.TEXT     # weißes „!“: er ahnt etwas, entdeckt hat er noch keinen
 		# Held laeuft in ein Monster (Game.move: roamerAt): er greift an, von hinten zuerst; ein Lauerer in seinem Versteck auch
 		if s.position.distance_to(hp) < 0.8 and not (bewacht and s.jagt) and (s.gang != null or jetzt >= s.bewegt_ms + s.schritt_ms / 2):
 			_los(s, eroeffnung(s))
@@ -282,20 +387,23 @@ func schritt(dt: float) -> void:
 					s.naechst_ms = jetzt + 250
 					var dg := absi(s.kachel.x - h.x) + absi(s.kachel.y - h.y)
 					var rg: bool = aus or beachten_nicht or jetzt < s.ruhig_bis or jetzt < frieden_bis
-					var sg := am_schutz.is_empty() and dg <= sieht_weit(s) and not ahnt
-					if not rg and ((stark and not ahnt and dg <= 4 and am_schutz.is_empty()) or (not stark and s.temper() == "JAEGER" and sg)):
+					var sg: bool = am_schutz.is_empty() and dg <= sieht_weit(s) and not ahnt and (not geholt or _erreicht(s, h))
+					if not rg and ((stark and not ahnt and dg <= 4 and am_schutz.is_empty()) or (not stark and (s.temper() == "JAEGER" or geholt) and sg)):
 						s.brich_ab(jetzt)
+				if geholt: _merke(s)     # geht der Held jetzt fort, steht er später dort, wo er war
 				continue
 			s.naechst_ms = maxi(s.naechst_ms, jetzt)
 		if jetzt < s.naechst_ms: continue
 		var dist := absi(s.kachel.x - h.x) + absi(s.kachel.y - h.y)
-		var vom_heim := absi(s.kachel.x - s.heim.x) + absi(s.kachel.y - s.heim.y)
+		var mitte: Vector2i = zum_krach[s]["ab"] if geholt and not s.heimweg else s.heim
+		var vom_heim := absi(s.kachel.x - mitte.x) + absi(s.kachel.y - mitte.y)
 		var ruhig: bool = aus or beachten_nicht or jetzt < s.ruhig_bis or jetzt < frieden_bis
 		s.flieht = false
 		var angst := stark and not ahnt                                                   # schwache Monster meiden einen viel staerkeren Helden
-		var sieht := am_schutz.is_empty() and dist <= sieht_weit(s) and not ahnt
+		var sieht: bool = am_schutz.is_empty() and dist <= sieht_weit(s) and not ahnt and (not geholt or s.jagt or _erreicht(s, h))
 		if not ruhig and angst and dist <= 4 and am_schutz.is_empty():
 			s.jagt = false
+			_krach_vorbei(s)
 			s.flieht = true
 			s.auf(jetzt)
 			_auf(s, h, true, 360)
@@ -304,7 +412,8 @@ func schritt(dt: float) -> void:
 			elif not ruhig and _ans_feuer(s, am_schutz, h): continue
 			if not am_schutz.is_empty() or ruhig or dist > FOLGT or vom_heim > 9:
 				s.jagt = false
-				s.heimweg = true
+				if not geholt: s.heimweg = true
+				elif zum_krach[s]["sucht"] > 0: _krach_vorbei(s)     # sonst erst noch bis zur Truhe
 				s.folgt_bis = 0
 				if not am_schutz.is_empty() and dist <= FOLGT:
 					if bewacht: gemeldet.emit(Sprache.t(am_schutz["text"]))
@@ -319,10 +428,11 @@ func schritt(dt: float) -> void:
 				s.blick = h - s.kachel
 				_los(s, "AMBUSHED" if hinten else "NORMAL")
 				return
-			else:
+			elif not geholt or not _jagt_auf_weg(s, h):
 				_auf(s, h, false, _jagd_ms(s))
 		elif not ruhig and not angst and s.temper() != "WANDERER" and sieht and not s.heimweg:
 			s.jagt = true
+			if geholt: zum_krach[s]["ab"] = s.kachel
 			s.ertappt = spiel.held.schleicht and not Schleichen.wachsam(s.art)
 			if s.ertappt: bemerkt.emit(s)
 			s.auf(jetzt)
@@ -330,14 +440,17 @@ func schritt(dt: float) -> void:
 			s.alarm_bis = jetzt + 800
 			s.naechst_ms = jetzt + 500
 			spiel.klang("effekt", ["alert", 0.8 * _gehoert(dist)])
+		elif geholt and not s.heimweg:
+			_geh_zum_krach(s)
 		elif s.heimweg:
 			if vom_heim <= 1:
 				s.heimweg = false
+				zum_krach.erase(s)
 				s.naechst_ms = jetzt + 800
 				s.verweilen_bis = jetzt + Gang.verweile_ms(zufall)     # 744: daheim erst verweilen
 			else:
 				# 744: heim als Bogen um Hindernisse (karte.weg, schraeg erlaubt), bis zur ersten belegten Kachel; sonst Schritt fuer Schritt
-				var w := Gang.bis_belegt(karte.weg(s.kachel, s.heim), _frei_fuer(s), 6)
+				var w := Gang.bis_belegt(_weg_zu(s, [s.heim], true) if geholt else karte.weg(s.kachel, s.heim), _frei_fuer(s), 6)
 				if w.size() >= 2:
 					s.geh_gang(w, jetzt, _ms_kachel(w, 420))
 					s.naechst_ms = jetzt + 250
@@ -480,7 +593,7 @@ func _felder(a: Vector3, b: Vector3) -> float: return Vector2(a.x - b.x, a.z - b
 ## wenn er schleicht und nicht bemerkt ist
 func eroeffnung(s: Streuner) -> String:
 	if spiel.held.schleicht and Schleichen.wachsam(s.art): return "NORMAL"
-	if erschlichen(s) or s.blick == _held_blick() or (s.temper() == "LAUERER" and not s.jagt): return "HERO_FIRST"
+	if erschlichen(s) or s.blick == _held_blick() or (s.temper() == "LAUERER" and not s.jagt and not zum_krach.has(s)): return "HERO_FIRST"
 	return "NORMAL"
 
 ## K1-158: warum der Kampf so beginnt (Schlüssel von mars.gd EROEFFNUNG); "" nichts zu sagen, den Hinterhalt kennt der Kampf selbst
@@ -618,7 +731,7 @@ func _auf(s: Streuner, ziel: Vector2i, weg: bool, ms: int) -> void:
 
 func _geh(s: Streuner, d: Vector2i, ms: int) -> bool:
 	var n := s.kachel + d
-	if not frei(n): return false
+	if not frei(n, s): return false
 	s.von = s.kachel
 	s.kachel = n
 	s.bewegt_ms = jetzt + s.wende_ms(d)     # 560: weite Wende erst auf der Stelle (Roamers.step)
@@ -721,6 +834,7 @@ func _exit_tree() -> void:
 
 ## Gefolge und Stellvertreter fort
 func _raeume(s: Streuner) -> void:
+	zum_krach.erase(s)
 	for b in s.gefolge:
 		_leib_von.erase(b)
 		b.queue_free()
@@ -990,7 +1104,9 @@ func greife_an(s: Streuner) -> void:
 
 func _merke(s: Streuner) -> void:
 	var i := liste.find(s)
-	if i >= 0 and i < bestand[karte.id].size(): bestand[karte.id][i] = s.als_daten()
+	if i < 0 or i >= bestand[karte.id].size(): return
+	bestand[karte.id][i] = s.als_daten()
+	if zum_krach.has(s): bestand[karte.id][i]["krach"] = zum_krach[s].duplicate()
 
 func _los(s: Streuner, eroeffnung: String) -> void:
 	if aus: return
@@ -1013,6 +1129,7 @@ func nach_kampf(s: Streuner, ende: String) -> void:
 		_raeume(s)
 	else:
 		s.jagt = false
+		_krach_vorbei(s)
 		s.heimweg = true
 		s.ruhig_bis = jetzt + Streuner.FLED_CALM_MS
 		s.gang = null     # 744: ein Gang vor dem Kampf geht nicht weiter
