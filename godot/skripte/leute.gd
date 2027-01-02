@@ -46,7 +46,7 @@ var ruhe_bis := -1.0                   # 397: Wechsel der Ruhebewegung (Gebiet.r
 var ruhe_liste: Array = Gebiet.RUHE     # 1044 zurueck: eigene Ruhebewegungen je Person (HeldFigur.ruhe_von)
 var ruhe_nacht: Array = Gebiet.RUHE     # 11.12.: nachts (HeldFigur.ruhe_nacht_von, daten/ruhe.json)
 var ruhe_folge: Array = []              # 11.12.: was von einer Folge (Hocken, Bodensitz) noch kommt, je [Bewegung, Dauer s]
-var kopf_warte := 0.0                   # K1-144: s bis zur nächsten Hand am Kopf (stand_anim)
+var kopf_warte := 0.0                   # K1-144: s bis zur nächsten seltenen Geste (stand_anim)
 var kopf_zufall := RandomNumberGenerator.new()   # eigener, damit die übrigen Würfe der Person bleiben
 var ruhe_raus := ""                     # 11.12.: Aufstehen der laufenden Folge (Bodensitz_raus), wenn der Held stoert
 var streifen_n := 0                    # Kacheln um heim (alt wander; mit Tagesplan der des Orts)
@@ -644,6 +644,7 @@ func baue_kauf(info_datei: String) -> bool:
 		gang = float(modell.get_meta("gang_gehen_m_je_s"))
 	eil_m = float(modell.get_meta("rennen_m_je_s", 0.0))   # 1086
 	Gebiet.umsehen_an(anim)   # K1-144
+	Gebiet.ruhe_bewegungen_an(anim, [Gebiet.GEWICHT, Gebiet.RUECKEN, Gebiet.WINKEN].filter(func(n): return n in ruhe_liste))
 	if anim:
 		anim.play("Stehen")
 		anim.seek(zufall.randf() * 2.0, true)
@@ -946,19 +947,20 @@ static func ruhe_daten() -> Dictionary:
 	return _ruhe
 
 ## K1-144 (Chef 02.01., 12:03: „gerne die Dorfbewohner ab und zu mal … aber nicht regelmäßig“): Stehen_2 (Hand am Kopf) läuft je Person
-## erst nach kopf_pause Sekunden wieder, sonst dasselbe Umsehen mit hängenden Armen. Wer etwas in der Hand hält (Jorins Speer, Aldrics
-## Stab) oder die Hände vorn hat (Lyras Damenstand), fasst sich nie an den Kopf. Eine begonnene Geste läuft zu Ende
+## erst nach kopf_pause Sekunden wieder, sonst dasselbe Umsehen mit hängenden Armen; ebenso Pims Winken, sonst verlagert er das Gewicht.
+## Wer etwas in der Hand hält (Jorins Speer, Aldrics Stab) oder die Hände vorn hat (Lyras Damenstand), fasst sich nie an den Kopf. Eine begonnene Geste läuft zu Ende
 func stand_anim(n: String) -> String:
 	var a := ruhe_anim(n)
-	if a != Gebiet.KOPFGESTE or anim == null or not anim.has_animation(Gebiet.UMSEHEN): return a
+	var sonst: String = {Gebiet.KOPFGESTE: Gebiet.UMSEHEN, Gebiet.WINKEN: Gebiet.GEWICHT}.get(a, "")
+	if sonst == "" or anim == null or not anim.has_animation(sonst): return a
 	var cur := String(anim.current_animation)
-	if cur == Gebiet.KOPFGESTE and kopf_warte <= 0.0: kopf_warte = kopf_zufall.randf_range(kopf_pause().x, kopf_pause().y)
-	if cur in [Gebiet.KOPFGESTE, Gebiet.UMSEHEN]: return cur
+	if cur == a and kopf_warte <= 0.0: kopf_warte = kopf_zufall.randf_range(kopf_pause().x, kopf_pause().y)
+	if cur in [a, sonst]: return cur
 	var hand_frei := haltung == null or not haltung.dame and String(haltung.arme.get("R", "")) != "traegt"
-	return Gebiet.KOPFGESTE if hand_frei and kopf_warte <= 0.0 else Gebiet.UMSEHEN
+	return a if hand_frei and kopf_warte <= 0.0 else sonst
 
 static func kopf_pause() -> Vector2:
-	var p: Array = ruhe_daten().get("kopfgeste", {}).get("pause_s", [90, 240])
+	var p: Array = ruhe_daten().get("seltene_geste", {}).get("pause_s", [90, 240])
 	return Vector2(float(p[0]), float(p[1]))
 
 ## 11.12.: die Bewegung, die fuer die Ruhe n laeuft (daten/ruhe.json folgen.<n>.basis, sonst n)

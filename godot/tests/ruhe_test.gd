@@ -38,7 +38,7 @@ func _lauf() -> void:
 	var nur := spieler(["Stehen"])
 	if Gebiet.ruhe_naechste(nur, "Stehen", z)[0] != "Stehen": fehler += 1; print("FEHLER ohne Kauf")
 	# 1044 zurueck (Chef 13.11., 09:35): je Person eigene Ruhebewegungen, keine zwei gleich, nie Muede, jede kommt vor
-	var alle := spieler(["Stehen", "Stehen_2", "Stehen_3", "Gesten", "Ruhe_Tresen", "Ruhe_Trinken", "Ruhe_Weinen", "Ruhe_Greifen", "Hocken", "Waermen", "Spaehen"])   # Hocken: Garrick (11.12.)
+	var alle := spieler(["Stehen", "Stehen_2", "Stehen_3", "Gesten", "Ruhe_Tresen", "Ruhe_Trinken", "Ruhe_Weinen", "Ruhe_Greifen", "Hocken", "Waermen", "Spaehen", Gebiet.GEWICHT, Gebiet.RUECKEN, Gebiet.WINKEN])   # Hocken: Garrick (11.12.)
 	var mengen := {}
 	for id in HeldFigur.RUHE_JE:
 		var l: Array = HeldFigur.ruhe_von(id)
@@ -86,6 +86,29 @@ class Messer extends RefCounted:
 		nah = INF
 		return n
 
+const FUSS_RUTSCH := 0.01  # m: Knöchel waagerecht gegen den Anfang
+const BECKEN_WEG := 0.03   # m: so weit wandert das Becken mindestens, sonst sieht man nichts
+class Stand extends RefCounted:
+	var sk: Skeleton3D
+	var erst := {}
+	var fuss := 0.0
+	var becken := 0.0
+	var haende := Vector2.ZERO   # die vordere Hand hinter dem Becken, Hände auseinander (m), in der fertigen Pose
+	func _init(m: Node) -> void:
+		sk = Gebiet.finde(m, "Skeleton3D") as Skeleton3D
+		sk.skeleton_updated.connect(miss)
+	func ort(n: String) -> Vector3: return sk.global_basis * sk.get_bone_global_pose(sk.find_bone(n)).origin
+	func miss() -> void:
+		for n in ["foot_l", "foot_r", "pelvis"]:
+			var o := ort(n)
+			if not erst.has(n): erst[n] = o
+			var weg := Vector2(o.x - erst[n].x, o.z - erst[n].z).length()
+			if n == "pelvis": becken = maxf(becken, weg)
+			else: fuss = maxf(fuss, weg)
+		var vorn := (ort("ball_l") - ort("foot_l")).normalized() + (ort("ball_r") - ort("foot_r")).normalized()
+		vorn = Vector3(vorn.x, 0.0, vorn.z).normalized()
+		haende = Vector2(minf((ort("pelvis") - ort("hand_l")).dot(vorn), (ort("pelvis") - ort("hand_r")).dot(vorn)), ort("hand_l").distance_to(ort("hand_r")))
+
 func pruefe(ok: bool, was: String) -> void:
 	if not ok: fehler += 1
 	print(("ok " if ok else "FEHLER ") + was)
@@ -120,7 +143,7 @@ func pruefe_haende() -> void:
 	for e in helden:
 		e[3] = e[2].seit()
 		if e[0] == GEGENPROBE: e[1].ruhe = Gebiet.KOPFGESTE
-		else: e[1].ruhe_bis = 0.0       # jetzt zieht er seine nächste Ruhebewegung
+		else: e[1].ruhe = Gebiet.UMSEHEN
 	await warte(4.4)
 	for e in helden:
 		var h: Held = e[1]
@@ -130,6 +153,24 @@ func pruefe_haende() -> void:
 			continue
 		pruefe(h.ruhe == Gebiet.UMSEHEN, "Held %s sieht sich um (%s, %s)" % [e[0], h.ruhe, h.anim.current_animation])
 		pruefe(n > AM_KOPF and n > float(e[3]) - NAEHER, "Held %s: Hand zum Kopf %.2f m, im Stehen %.2f m" % [e[0], n, e[3]])
+	# Gewichtsverlagerung: die Hände bleiben bei der Waffe, die Füße stehen, das Becken wandert
+	for e in helden:
+		if e[0] == GEGENPROBE: continue
+		e[1].ruhe = "Stehen"; e[1].ruhe_bis = 1e9
+	await warte(1.6)
+	var stand := {}
+	for e in helden:
+		if e[0] == GEGENPROBE: continue
+		e[2].seit(); stand[e[0]] = Stand.new(e[1].modell); e[1].ruhe = Gebiet.GEWICHT
+	await warte(8.0)
+	for e in helden:
+		if e[0] == GEGENPROBE: continue
+		var n: float = e[2].seit()
+		var s: Stand = stand[e[0]]
+		if e[0] == "Schwert und Fackel":     # mit brennender Fackel steht er nur (held.gd, Fackelhaltung)
+			pruefe(n > AM_KOPF, "Held %s: Hand zum Kopf %.2f m" % [e[0], n]); continue
+		pruefe(e[1].anim.current_animation == Gebiet.GEWICHT and n > float(e[3]) - NAEHER, "Held %s verlagert das Gewicht: Hand zum Kopf %.2f m" % [e[0], n])
+		pruefe(s.fuss < FUSS_RUTSCH and s.becken > BECKEN_WEG, "Held %s: Füße rutschen %.1f cm, Becken wandert %.1f cm" % [e[0], s.fuss * 100.0, s.becken * 100.0])
 	for e in helden: e[1].free()
 	# Leute: fällig macht sie die Geste einmal, danach lange nicht; wer etwas in der Hand hält, nie; nicht im Gleichtakt
 	var p := Leute.kopf_pause()
@@ -169,5 +210,20 @@ func pruefe_haende() -> void:
 		if not e[4]: pruefe(n < AM_KOPF, "%s Kopfgeste: Hand zum Kopf %.2f m" % [e[0], n])
 	pruefe(leute.size() >= 4, "%d Leute gemessen" % leute.size())
 	pruefe(wann.size() >= 3, "Leute nicht im Gleichtakt: %s" % [wann.keys()])
+	# Osric (Chef 02.01., 12:29: „Hände hinterm Körper verschränken“): beide Hände hinter dem Becken, seine häufigste Ruhe; Pim winkt selten
+	var o: Array = HeldFigur.ruhe_von("osric")
+	for n in o: if n != Gebiet.RUECKEN: pruefe(o.count(n) < o.count(Gebiet.RUECKEN), "Osric: %s seltener als Hände auf dem Rücken" % n)
+	spiel.betrete("temple", Vector2i(-1, -1), "DOWN")
+	for i in 5: await process_frame
+	for l in spiel.leute.get_children():
+		if not (l is Leute) or String(l.daten.get("person", l.daten["id"])) != "osric" or l.anim == null: continue
+		l.set_process(false)
+		l.anim.play("Stehen"); await warte(1.6)
+		l.anim.play(Gebiet.RUECKEN, 0.5); await warte(1.0)
+		var s := Stand.new(l.modell); await warte(1.5)
+		pruefe(s.haende.x > 0.08 and s.haende.y < 0.2, "Osric: Hände %.0f cm hinter dem Becken, %.0f cm auseinander" % [s.haende.x * 100.0, s.haende.y * 100.0])
+		pruefe(s.fuss < FUSS_RUTSCH, "Osric: Füße rutschen %.1f cm" % (s.fuss * 100.0))
+		leute.append(["osric"])
+	pruefe(leute[-1][0] == "osric", "Osric gemessen")
 	spiel.queue_free()
 	for i in 3: await process_frame

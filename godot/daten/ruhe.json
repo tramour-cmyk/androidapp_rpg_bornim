@@ -9,8 +9,8 @@
 			3.7
 		]
 	},
-	"kopfgeste": {
-		"_": "K1-144 (Chef 02.01.): Stehen_2 (Hand am Kopf) der Leute: pause_s Sekunden je Person dazwischen von bis, sonst sehen sie sich mit haengenden Armen um (leute.gd stand_anim). Der Held und wer etwas in der Hand haelt nie",
+	"seltene_geste": {
+		"_": "K1-144 (Chef 02.01.): Stehen_2 (Hand am Kopf) und Ruhe_Winken der Leute: pause_s Sekunden je Person dazwischen von bis, sonst sehen sie sich mit haengenden Armen um oder verlagern das Gewicht (leute.gd stand_anim). Der Held und wer etwas in der Hand haelt nie",
 		"pause_s": [
 			90,
 			240

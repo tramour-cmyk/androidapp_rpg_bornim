@@ -237,7 +237,7 @@ static func entpacke(b: PackedByteArray) -> PackedByteArray:
 # Gibt [Name, Dauer in s] der naechsten zurueck
 # 592 (Chef 05.11., 22:0x: „592 so“): Stehen_3 (Idle_Tired, vornueber gebeugt) ist keine Ruhebewegung mehr, nur noch atemlos
 # (held.gd ATEM_HALT); es bleiben Stehen und Umsehen
-const RUHE := ["Stehen", "Stehen_2"]
+const RUHE := ["Stehen", "Stehen_2", GEWICHT]
 # 1044 zurueck (Chef 13.11., 09:35): [liste] die Ruhebewegungen dieser Person (HeldFigur.ruhe_von), Stehen zuerst; ohne wie RUHE
 static func ruhe_naechste(anim: AnimationPlayer, jetzt: String, z: RandomNumberGenerator, liste: Array = RUHE) -> Array:
 	# 11.12.: eine Ruhe ohne eigene Bewegung (daten/ruhe.json „basis“, Garrick waermt die Haende) zaehlt, wenn ihre Basis da ist
@@ -253,7 +253,37 @@ static func ruhe_naechste(anim: AnimationPlayer, jetzt: String, z: RandomNumberG
 # Der Held sieht sich nur so um, die Leute meist (leute.gd stand_anim)
 const KOPFGESTE := "Stehen_2"
 const UMSEHEN := "Stehen_Umsehen"
-const RUHE_HELD := ["Stehen", UMSEHEN]
+# Geminis ruhige Stände (Chef 02.01., 12:28: „Gewichtsverlagerung … soll einfach nur ergänzen, was da ist“), auf die Füße von Stehen gesetzt
+# (docs/gemini/ruhe/ruhe_bewegungen.py, Eigenbau); nur am Kaufkörper, die anderen Modelle ruhen anders
+const RUHE_BEW := "res://figuren/ruhe-bewegungen.bin"
+const GEWICHT := "Stehen_Gewicht"
+const RUECKEN := "Stehen_Ruecken"   # Osric; mit etwas in der Hand nie
+const WINKEN := "Ruhe_Winken"
+const RUHE_HELD := ["Stehen", UMSEHEN, GEWICHT]
+static var ruhe_vorlage: Node3D = null
+static func ruhe_bewegungen_an(anim: AnimationPlayer, welche: Array) -> void:
+	if anim == null or not anim.has_animation("Stehen"): return
+	var steht := anim.get_animation("Stehen")
+	var pfad := ""
+	var becken := 0.0      # Höhe des Beckens im Stehen: die Bewegung gilt am Maß der UAL
+	for t in steht.get_track_count():
+		if String(steht.track_get_path(t)).get_slice(":", 1) != "pelvis" or steht.track_get_type(t) != Animation.TYPE_POSITION_3D: continue
+		pfad = String(steht.track_get_path(t)).get_slice(":", 0)
+		becken = (steht.track_get_key_value(t, 0) as Vector3).length()
+	if becken <= 0.0: return
+	if ruhe_vorlage == null: ruhe_vorlage = lade_glb(RUHE_BEW)
+	var quelle := finde(ruhe_vorlage, "AnimationPlayer") as AnimationPlayer
+	for n: String in welche:
+		if anim.has_animation(n): continue
+		var a := quelle.get_animation(n).duplicate(true) as Animation
+		a.loop_mode = Animation.LOOP_LINEAR
+		for t in a.get_track_count():
+			a.track_set_path(t, NodePath("%s:%s" % [pfad, String(a.track_get_path(t)).get_file()]))
+			if a.track_get_type(t) != Animation.TYPE_POSITION_3D: continue
+			var mass := becken / (a.track_get_key_value(t, 0) as Vector3).length()
+			for i in a.track_get_key_count(t): a.track_set_key_value(t, i, a.track_get_key_value(t, i) * mass)
+		anim.get_animation_library("").add_animation(n, a)
+
 static func umsehen_an(anim: AnimationPlayer) -> void:
 	if anim == null or not anim.has_animation("Stehen") or not anim.has_animation(KOPFGESTE) or anim.has_animation(UMSEHEN): return
 	var sk := finde(anim.get_node(anim.root_node), "Skeleton3D") as Skeleton3D
