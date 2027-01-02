@@ -4,18 +4,37 @@ extends RefCounted
 # „pfeile“, Namen und Preis des Bündels im Gegenstandskatalog (art „munition“). Kein eigenes Treffersystem: die Art ändert nur Faktoren
 # desselben Schusses (mars.gd _brs_waffe, kerbe.gd held_schlag) und gibt nach dem Treffer einen vorhandenen Zustand. Jede Art nennt
 # ihre Waffengruppe: ein Pfeil passt nie zur Armbrust. Gegenprobe: tests/pfeile.gd
+# K1-121 (Chef 30.12., 18:50 und 18:56: getrennt kaufen und verwalten): Bolzen sind weitere Einträge derselben Daten für die Gruppe
+# Armbrust; „wie“ nennt den Pfeil, dessen Zahlen gelten. Gegenprobe: tests/bolzen_k1_121.gd
 
 static func w() -> Dictionary: return Brs.lade()["pfeile"]
-static func arten() -> Array: return (w()["arten"] as Dictionary).keys()
+static func alle() -> Array: return (w()["arten"] as Dictionary).keys()
+## die Arten für die Waffengruppe [gruppe] in der Folge der Daten, ohne Angabe die Pfeile
+static func arten(gruppe := "Bogen") -> Array: return alle().filter(func(id: String) -> bool: return passt(id, gruppe))
+## die Waffengruppen, die Munition zählen, in der Folge der Daten
+static func gruppen() -> Array:
+	var out := []
+	for id: String in alle():
+		if not gruppe_von(id) in out: out.append(gruppe_von(id))
+	return out
 static func ist(id: String) -> bool: return (w()["arten"] as Dictionary).has(id)
-static func art(id: String) -> Dictionary: return w()["arten"].get(id, {})
+## die Regel der Art [id]; was ein Bolzen nicht selbst nennt, gilt wie bei seinem Pfeil
+static func art(id: String) -> Dictionary:
+	var a: Dictionary = w()["arten"].get(id, {})
+	return a.merged(w()["arten"][a["wie"]]) if a.has("wie") else a
+static func gruppe_von(id: String) -> String: return String((w()["arten"] as Dictionary).get(id, {}).get("gruppe", ""))
+## dieselbe Art für die Waffengruppe [gruppe]: zum Holzpfeil der Holzbolzen; "" ohne
+static func fuer(id: String, gruppe: String) -> String:
+	for a: String in arten(gruppe):
+		if a == id or String(w()["arten"][a].get("wie", "")) == id: return a
+	return ""
 static func hoechstens() -> int: return int(w()["hoechstens"])
 
 ## braucht die Waffengruppe [gruppe] Munition, die gezählt wird?
 static func braucht(gruppe: String) -> bool:
-	return arten().any(func(id: String) -> bool: return passt(id, gruppe))
+	return not arten(gruppe).is_empty()
 
-static func passt(id: String, gruppe: String) -> bool: return String(art(id).get("gruppe", "")) == gruppe
+static func passt(id: String, gruppe: String) -> bool: return ist(id) and gruppe_von(id) == gruppe
 
 ## wie viele Stück aus [vorrat] zu [gruppe] passen
 static func summe(vorrat: Dictionary, gruppe: String) -> int:
@@ -24,15 +43,23 @@ static func summe(vorrat: Dictionary, gruppe: String) -> int:
 		if passt(id, gruppe): n += int(vorrat[id])
 	return n
 
-## die Art, die von [vorrat] geschossen wird: die gewählte [wahl], solange sie reicht, sonst die nächste der Folge „ersatz“; "" ohne
+## K1-121: [wahl] sind die gewählten Arten, je Waffengruppe höchstens eine, mit Komma getrennt („arrow_steel,bolt_wood“); jede Art in
+## [neu] ersetzt nur die ihrer Gruppe
+static func waehle(wahl: String, neu: String) -> String:
+	var aus := Array(wahl.split(",", false))
+	for id: String in neu.split(",", false):
+		aus = aus.filter(func(a: String) -> bool: return gruppe_von(a) != gruppe_von(id)) + [id]
+	return ",".join(PackedStringArray(aus))
+
+## die Art, die von [vorrat] geschossen wird: die gewählte aus [wahl], solange sie reicht, sonst die nächste der Folge „ersatz“; "" ohne
 static func aktuelle(vorrat: Dictionary, wahl: String, gruppe: String) -> String:
-	for id: String in [wahl] + (w()["ersatz"] as Array):
+	for id: String in Array(wahl.split(",", false)) + (w()["ersatz"] as Array).map(func(a: String) -> String: return fuer(a, gruppe)):
 		if passt(id, gruppe) and int(vorrat.get(id, 0)) > 0: return id
 	return ""
 
 ## K1-135: die Arten in [vorrat], die zu [gruppe] passen und von denen noch etwas da ist, in der Folge der Daten
 static func vorhanden(vorrat: Dictionary, gruppe: String) -> Array:
-	return arten().filter(func(id: String) -> bool: return passt(id, gruppe) and int(vorrat.get(id, 0)) > 0)
+	return arten(gruppe).filter(func(id: String) -> bool: return int(vorrat.get(id, 0)) > 0)
 
 ## Anzeigename der Art aus dem Gegenstandskatalog, [lang] 0 deutsch, 1 englisch
 static func anzeige(id: String, lang: int) -> String: return String(Katalog.eintrag(id)["name"][["de", "en"][lang]])

@@ -4694,6 +4694,190 @@
    ],
    "zustand": false,
    "text": null
+  },
+  {
+   "id": "bolt_whittled",
+   "name": {
+    "de": "Geschnitzter Bolzen",
+    "en": "Whittled Bolt"
+   },
+   "art": "munition",
+   "ding": {
+    "folge": 35,
+    "art": "ARROW",
+    "seltenheit": "COMMON",
+    "keine": {
+     "de": "geschnitzten Bolzen",
+     "en": "whittled bolts"
+    },
+    "mit": {
+     "de": "geschnitzten Bolzen",
+     "en": "whittled bolts"
+    }
+   },
+   "platz": null,
+   "stufe": 1,
+   "preis": 0,
+   "netz": null,
+   "material": null,
+   "zeichen": null,
+   "modell": null,
+   "bezug": [
+    {
+     "weg": "herstellen",
+     "wo": "Lagerfeuer"
+    }
+   ],
+   "zustand": false,
+   "text": null
+  },
+  {
+   "id": "bolt_wood",
+   "name": {
+    "de": "Holzbolzen",
+    "en": "Wooden Bolt"
+   },
+   "art": "munition",
+   "ding": {
+    "folge": 36,
+    "art": "ARROW",
+    "seltenheit": "COMMON",
+    "keine": {
+     "de": "Holzbolzen",
+     "en": "wooden bolts"
+    },
+    "mit": {
+     "de": "Holzbolzen",
+     "en": "wooden bolts"
+    }
+   },
+   "platz": null,
+   "stufe": 1,
+   "preis": 10,
+   "netz": null,
+   "material": null,
+   "zeichen": null,
+   "modell": null,
+   "bezug": [
+    {
+     "weg": "laden",
+     "wo": "Thessa"
+    },
+    {
+     "weg": "beute",
+     "wo": "Goblin"
+    }
+   ],
+   "zustand": false,
+   "text": null
+  },
+  {
+   "id": "bolt_steel",
+   "name": {
+    "de": "Bolzen mit Stahlspitze",
+    "en": "Steel-Tipped Bolt"
+   },
+   "art": "munition",
+   "ding": {
+    "folge": 37,
+    "art": "ARROW",
+    "seltenheit": "COMMON",
+    "keine": {
+     "de": "Bolzen mit Stahlspitze",
+     "en": "steel-tipped bolts"
+    },
+    "mit": {
+     "de": "Bolzen mit Stahlspitze",
+     "en": "steel-tipped bolts"
+    }
+   },
+   "platz": null,
+   "stufe": 1,
+   "preis": 15,
+   "netz": null,
+   "material": null,
+   "zeichen": null,
+   "modell": null,
+   "bezug": [
+    {
+     "weg": "laden",
+     "wo": "Thessa"
+    }
+   ],
+   "zustand": false,
+   "text": null
+  },
+  {
+   "id": "bolt_poison",
+   "name": {
+    "de": "Giftbolzen",
+    "en": "Poison Bolt"
+   },
+   "art": "munition",
+   "ding": {
+    "folge": 38,
+    "art": "ARROW",
+    "seltenheit": "COMMON",
+    "keine": {
+     "de": "Giftbolzen",
+     "en": "poison bolts"
+    },
+    "mit": {
+     "de": "Giftbolzen",
+     "en": "poison bolts"
+    }
+   },
+   "platz": null,
+   "stufe": 1,
+   "preis": 20,
+   "netz": null,
+   "material": null,
+   "zeichen": null,
+   "modell": null,
+   "bezug": [
+    {
+     "weg": "laden",
+     "wo": "Thessa"
+    }
+   ],
+   "zustand": false,
+   "text": null
+  },
+  {
+   "id": "bolt_fire",
+   "name": {
+    "de": "Brandbolzen",
+    "en": "Fire Bolt"
+   },
+   "art": "munition",
+   "ding": {
+    "folge": 39,
+    "art": "ARROW",
+    "seltenheit": "COMMON",
+    "keine": {
+     "de": "Brandbolzen",
+     "en": "fire bolts"
+    },
+    "mit": {
+     "de": "Brandbolzen",
+     "en": "fire bolts"
+    }
+   },
+   "platz": null,
+   "stufe": 1,
+   "preis": 25,
+   "netz": null,
+   "material": null,
+   "zeichen": null,
+   "modell": null,
+   "bezug": [
+    {
+     "weg": "laden",
+     "wo": "Thessa"
+    }
+   ],
+   "zustand": false,
+   "text": null
   }
  ]
 }

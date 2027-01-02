@@ -2,7 +2,7 @@
 
 Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (458). Ändern nur in der Datendatei, dann das Werkzeug laufen lassen und beides committen. Werte „alt“ stammen aus der alten Fassung (SRD) und gelten nicht für das Bornimer Rollenspielsystem; „–“ heißt noch offen. Wer füllt: Jerry Stufe, Preis, Zustand, Beute (458.2); Tom Netz, Modell, Läden (458.3); Homer Namen und Texte (458.4).
 
-**Stand:** 130 Gegenstände, davon 118 vollständig; Waffen 22, Schilde 3, Rüstung 40, Schmuck 4, Zauberfokus 3, Licht 1, Einzelstücke 16, Tränke 8, Wurfgeschosse 2, Munition 5, Nahrung 1, Rohstoffe 14, Werkzeug 3, Handlungsgegenstände 8.
+**Stand:** 135 Gegenstände, davon 118 vollständig; Waffen 22, Schilde 3, Rüstung 40, Schmuck 4, Zauberfokus 3, Licht 1, Einzelstücke 16, Tränke 8, Wurfgeschosse 2, Munition 10, Nahrung 1, Rohstoffe 14, Werkzeug 3, Handlungsgegenstände 8.
 
 **Güte** (je Fundstück, nicht je Gegenstand): Normal: Wirkung × 1, Preis × 1; Gut: Wirkung × 1,15, Preis × 1,5; Meisterhaft: Wirkung × 1,3, Preis × 2,5. Händler verkaufen Normal; in Kapitel 1 bringt gewöhnliche Beute höchstens Gut. Einzelstücke haben ihre feste Güte.
 
@@ -152,7 +152,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `alchemist_fire` | Brandflasche | – | 1 | 30 | – | Laden Thessa; Herstellen Morwen (1× Spinnendrüse, 5 Gold); Beute Goblin; Beute Goblin-Späher; Beute Kobold | – |
 | `holy_water` | Weihwasser | – | 1 | 25 | – | Laden Thessa; Laden Morwen; Beute Skelett; Beute Wiedergänger; Beute Grabhund | – |
 
-### Munition (5)
+### Munition (10)
 
 | Kennung | Name | Platz | Stufe | Preis | Modell | Bezug | offen |
 |---|---|---|---|---|---|---|---|
@@ -161,6 +161,11 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `arrow_steel` | Pfeil mit Stahlspitze | – | 1 | 15 | – | Laden Thessa | text |
 | `arrow_poison` | Giftpfeil | – | 1 | 20 | – | Laden Thessa | text |
 | `arrow_fire` | Brandpfeil | – | 1 | 25 | – | Laden Thessa | text |
+| `bolt_whittled` | Geschnitzter Bolzen | – | 1 | 0 | – | Herstellen Lagerfeuer | text |
+| `bolt_wood` | Holzbolzen | – | 1 | 10 | – | Laden Thessa; Beute Goblin | text |
+| `bolt_steel` | Bolzen mit Stahlspitze | – | 1 | 15 | – | Laden Thessa | text |
+| `bolt_poison` | Giftbolzen | – | 1 | 20 | – | Laden Thessa | text |
+| `bolt_fire` | Brandbolzen | – | 1 | 25 | – | Laden Thessa | text |
 
 ### Nahrung (1)
 
@@ -212,7 +217,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 
 ### Laden
 
-- **Thessa:** Kapuze, Stirnreif, Lederkappe, Helm, Topfhelm, Robe, Lederrüstung, Nietenleder, Wams, Magierjacke, Kettenhemd, Schuppenpanzer, Brustplatte, Halbplatte, Kettenpanzer, Schienenpanzer, Plattenpanzer, Armwickel, Stulpenärmel, Weite Ärmel, Lederhandschuhe, Armschienen, Panzerhandschuhe, Beinkleider, Reithose, Gelehrtenhose, Pilgerhose, Lederstiefel, Kettenbeinlinge, Beinschienen, Umhang, Mantel, Dolch, Kurzschwert, Krummsäbel, Handbeil, Streitkolben, Speer, Kampfstab, Rapier, Langschwert, Streitaxt, Morgenstern, Kriegshammer, Zauberstab, Zweihänder, Großaxt, Zweihandhammer, Hellebarde, Magierstab, Kurzbogen, Langbogen, Armbrust, Wurfmesser, Reiseumhang, Söldnerumhang, Späherumhang, Amulett, Talisman, Ring, Siegelring, Schild, Rundschild, Turmschild, Fackel, Zauberkugel, Foliant, Heiligensymbol, Heiltrank, Großer Heiltrank, Kostbarer Heiltrank, Kräutertrank, Verband, Ausdauertrank, Leuchtfunke, Brandflasche, Weihwasser, Reparaturset, Dietrich, Holzpfeil, Pfeil mit Stahlspitze, Giftpfeil, Brandpfeil
+- **Thessa:** Kapuze, Stirnreif, Lederkappe, Helm, Topfhelm, Robe, Lederrüstung, Nietenleder, Wams, Magierjacke, Kettenhemd, Schuppenpanzer, Brustplatte, Halbplatte, Kettenpanzer, Schienenpanzer, Plattenpanzer, Armwickel, Stulpenärmel, Weite Ärmel, Lederhandschuhe, Armschienen, Panzerhandschuhe, Beinkleider, Reithose, Gelehrtenhose, Pilgerhose, Lederstiefel, Kettenbeinlinge, Beinschienen, Umhang, Mantel, Dolch, Kurzschwert, Krummsäbel, Handbeil, Streitkolben, Speer, Kampfstab, Rapier, Langschwert, Streitaxt, Morgenstern, Kriegshammer, Zauberstab, Zweihänder, Großaxt, Zweihandhammer, Hellebarde, Magierstab, Kurzbogen, Langbogen, Armbrust, Wurfmesser, Reiseumhang, Söldnerumhang, Späherumhang, Amulett, Talisman, Ring, Siegelring, Schild, Rundschild, Turmschild, Fackel, Zauberkugel, Foliant, Heiligensymbol, Heiltrank, Großer Heiltrank, Kostbarer Heiltrank, Kräutertrank, Verband, Ausdauertrank, Leuchtfunke, Brandflasche, Weihwasser, Reparaturset, Dietrich, Holzpfeil, Pfeil mit Stahlspitze, Giftpfeil, Brandpfeil, Holzbolzen, Bolzen mit Stahlspitze, Giftbolzen, Brandbolzen
 - **Morwen:** Heiltrank, Großer Heiltrank, Kräutertrank, Ausdauertrank, Weihwasser, Felshaut, Berserkertrank
 - **Osric:** Verband
 
@@ -229,7 +234,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 - **Riesen-Hundertfüßer:** Heiltrank
 - **Riesenfledermaus:** Heiltrank, Fledermausflügel
 - **Riesenegel:** Heiltrank
-- **Goblin:** Heiltrank, Brandflasche
+- **Goblin:** Heiltrank, Brandflasche, Holzbolzen
 - **Goblin-Späher:** Heiltrank, Brandflasche, Holzpfeil
 - **Goblin-Schamane:** Heiltrank, Großer Heiltrank
 - **Kobold:** Heiltrank, Brandflasche
@@ -242,7 +247,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 ### Herstellen
 
 - **Morwen:** Heiltrank, Großer Heiltrank, Kräutertrank, Brandflasche
-- **Lagerfeuer:** Gebratenes Fleisch, Geschnitzter Pfeil
+- **Lagerfeuer:** Gebratenes Fleisch, Geschnitzter Pfeil, Geschnitzter Bolzen
 
 ### Sammeln
 
