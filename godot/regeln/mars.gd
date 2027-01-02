@@ -1461,7 +1461,13 @@ func set_autopilot(on: bool, hp = null) -> bool:
 	return autopilot
 
 
+## K1-166: was die Gegner für die neue Runde vorhaben, steht fest, wenn die Gruppe wählt. Trug es noch keine Meldung, zeigte das Bild die
+## Ansage von vorher („Hieb“ statt „Schwerer Hieb“); dann geht es mit einem Stichwort ohne Zeile an das Bild
+var _ansagen_gezeigt: Variant = null
+
 func _take_log() -> Array:
+	if kerbe and outcome == "ONGOING" and listener.is_valid() and not quick_run and _ansagen_gezeigt != intents:
+		_say("", null, null, 0, null, false, false, "KERBE_ANSAGE")
 	var out := _log
 	_log = []
 	return out
@@ -1477,11 +1483,7 @@ func act(o: Array, react: Callable = Callable()) -> Array:
 	assert(f.side == "PARTY" and f.standing())
 	chosen = true
 	leere_ablegen(f)
-	if not f.pfeil_sagen.is_empty():     # K1-120
-		var alt := String(f.pfeil_sagen[0])
-		var neu := String(f.pfeil_sagen[1])
-		f.pfeil_sagen = []
-		_say(X.MSG120_LEER[lang] if neu == "" else fmt(X.MSG120_ART, lang, [Pfeile.name_form(alt, "keine", lang), Pfeile.name_form(neu, "mit", lang)]), f.id)
+	pfeil_ansagen(f)
 	if f.wechsel_sagen:
 		f.wechsel_sagen = false
 		_say(fmt(X.MSG72_DRAWS, lang, [f.name(lang), f.weapon()[["de", "en"][lang]]]), f.id)
@@ -2049,6 +2051,16 @@ func from_back(f: Fighter) -> bool:
 ## Battle.fedBonus: +1, wenn der Held satt in den Kampf ging (nur der Held, nicht der Söldner)
 func _fed(f: Fighter) -> int:
 	return 1 if fed and f == lead() else 0
+
+
+## K1-120: ist die eingelegte Pfeilart aus, sagt der Bericht es einmal: zu Beginn des nächsten Zugs (act), beim Wachschuss gleich (K1-166)
+func pfeil_ansagen(f: Fighter) -> void:
+	if f.pfeil_sagen.is_empty():
+		return
+	var alt := String(f.pfeil_sagen[0])
+	var neu := String(f.pfeil_sagen[1])
+	f.pfeil_sagen = []
+	_say(X.MSG120_LEER[lang] if neu == "" else fmt(X.MSG120_ART, lang, [Pfeile.name_form(alt, "keine", lang), Pfeile.name_form(neu, "mit", lang)]), f.id)
 
 
 ## Wurfwaffen: ist die letzte geworfen, greift [f] zu Beginn seines nächsten Zugs zur anderen Waffe, ohne sie zu den Fäusten; das
@@ -3484,6 +3496,7 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 		e["gl"] = gk.bild()
 	_log.append(e)
 	if not quick_run and listener.is_valid():
+		_ansagen_gezeigt = e.intents
 		listener.call(e)
 
 

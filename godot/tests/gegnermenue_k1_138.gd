@@ -1,6 +1,8 @@
 extends SceneTree
 # K1-138 (Chef 01.01., 👍 454514489, 454514491): Menü am Gegner. Teil 1: die gezeigte Schadensspanne gegen echte Treffer über viele
 # Saaten; Teil 2 echter Kampfort mit echten Tipps: Kreise, Zeile, gesperrt mit Grund, Pfeilwechsel und Schuss in einem Plan, Rand.
+# K1-166: das Angriffsmenü steht beim Ziel, das am Helden bei ihm (Chef 02.01.); kein „kommst nicht heran“ gegen den eigenen Plan; der
+# Wachschuss nennt die neue Pfeilart; nach dem Kampf keine Kerbzeichen; die Ansagen im Bild sind die, die gelten.
 # Aufruf im Ordner godot: --headless --fixed-fps 30 -s res://tests/gegnermenue_k1_138.gd -> „GEGNERMENUE_K1_138 0 Fehler“
 
 const Aufruf = preload("res://kampf/aufruf.gd")
@@ -50,6 +52,10 @@ func _lauf() -> void:
 	await _zauberer()
 	await _bogen()
 	await _gefaehrte()
+	await _am_ziel()
+	await _nicht_heran()
+	await _wachschuss()
+	await _zu_ende()
 	print("GEGNERMENUE_K1_138 %d Fehler" % fehler)
 	quit(1 if fehler > 0 else 0)
 
@@ -234,6 +240,7 @@ func _sprache(l: int) -> void:
 
 
 func _ende(a: Variant) -> void:
+	kf.queue_free()     # der Kampfort hängt an der Wurzel: sonst zeichnet und hört er unter dem nächsten weiter
 	kf = null
 	a.queue_free()
 	for i in 5: await process_frame
@@ -296,13 +303,16 @@ func _zeile() -> Array:
 	return kb.gegner_zeile().map(func(t: Array) -> String: return str(t[0]))
 
 
-## die Kreise: groß genug, im freien Bild, keiner auf einem anderen, auf Ansage, Balken, Gegner oder Schalter
+## die Kreise: groß genug, im freien Bild, keiner auf einem anderen oder auf einem Schalter. K1-166, Chef 02.01., 21:00: „das, was verdeckt
+## wird, ist ja kein Problem. Ich kann es ja jederzeit ausblenden, das Kontextmenü.“ Darum zählen Ansage, Balken und Gegner hier nicht
+## mehr; dafür prüft _am_ziel, dass das Menü beim Ziel steht
 func _lage_pruefen(wo: String, n: int) -> void:
 	var auf := []
 	var dp: float = ui.dp
 	var bild: Vector2 = root.get_visible_rect().size
 	var rs: Array = kb.gegner_rects.values()
-	var sperren: Array = kb.vs.belegt() + kf.mars.gk.gegner().filter(func(x: Variant) -> bool: return x.standing()).map(kb._umriss)
+	var sperren: Array = [ui.karte_rect, ui.tempo_rect, ui.dice_rect, ui.hilfe_rect].filter(func(q: Rect2) -> bool: return q.has_area())
+	if ui.schnell_knopf.is_visible_in_tree(): sperren.append(ui.schnell_knopf.get_global_rect())
 	for i in rs.size():
 		var q: Rect2 = rs[i]
 		var c := q.get_center()
@@ -446,3 +456,164 @@ func _gefaehrte() -> void:
 	await _warte(10)
 	ok(f.sp == mana - 4, "bestätigt: 4 Mana weg")
 	await _ende(a)
+
+
+# ---------------------------------------------------------------- 3. K1-166
+
+## jeder Kreis näher am Ziel als am Helden und höchstens so weit weg, wie der Bogen reicht; [luft]: so weit wandert das Bild, bevor er neu sucht
+func _nah_am_ziel(wo: String, f: Variant, g: Variant) -> bool:
+	var dp: float = ui.dp
+	var luft := 14.0 * dp
+	var bild := Rect2(0, 0, root.get_visible_rect().size.x, root.get_visible_rect().size.y - ui.panel_height())
+	var ziel: Vector2 = (kb._mitte_mass(g)[0] as Vector2).clamp(bild.position, bild.end)
+	var held: Vector2 = kb._mitte_mass(f)[0]
+	var auf := []
+	var rs: Array = kb.gegner_rects.values()
+	if rs.is_empty(): auf.append("kein Menü")
+	for i in rs.size():
+		var c: Vector2 = (rs[i] as Rect2).get_center()
+		if c.distance_to(held) + luft < c.distance_to(ziel): auf.append("Kreis %d beim Helden (%d dp, Ziel %d dp, die beiden %d dp auseinander)" % [i, c.distance_to(held) / dp, c.distance_to(ziel) / dp, held.distance_to(ziel) / dp])
+		if c.distance_to(ziel) > 250.0 * dp: auf.append("Kreis %d weit weg (%d dp)" % [i, c.distance_to(ziel) / dp])
+		if not bild.grow(-23 * dp).has_point(c): auf.append("Kreis %d außerhalb" % i)
+		for j in i:
+			if c.distance_to((rs[j] as Rect2).get_center()) < 48 * dp: auf.append("%d auf %d" % [i, j])
+	if not auf.is_empty(): ok(false, "%s: %s" % [wo, auf])
+	return auf.is_empty()
+
+
+## die Ansagen, die das Bild zeigt, sind die, nach denen die Gegner handeln
+func _ansagen_gleich() -> bool:
+	return kf.mars.intents.keys().all(func(id: String) -> bool: return kf.shown.intents.has(id) and kf.shown.intents[id][0].name == kf.mars.intents[id][0].name)
+
+
+func _am_ziel() -> void:
+	var n := 0
+	var gut := 0
+	var held_gut := 0
+	var held_n := 0
+	var veraltet := []
+	for lage: Array in [["GOBLINS", "Zauberlehrling", "Wachsoldat", "halle", 3], ["WOLVES", "Zauberlehrling", "Wachsoldat", "gang", 2], ["RUDEL", "Wachsoldat", "Zauberlehrling", "halle", 1],
+			["GRAK", "Zauberlehrling", "Wachsoldat", "halle", 1], ["SCOUTS", "Jägerkind", "Wachsoldat", "gang", 1]]     # Spinnen: _zauberer:
+		var a: Variant = await _starte(lage[0], lage[1], lage[2], {"platz": lage[3]})
+		for runde: int in lage[4]:     # Gegner, Held, Gefährte, Platz, Züge
+			var f: Variant = await _wahl()
+			if f == null: break
+			if not _ansagen_gleich(): veraltet.append("%s Zug %d" % [lage[0], runde + 1])
+			if lage[1] == "Zauberlehrling": f.zauber = ALLE.duplicate()
+			await _warte(25)
+			for dreh: float in [0.0, 60.0, -60.0]:     # gedreht und wieder zurück
+				if dreh != 0.0:
+					kf.kamera_drehen(dreh)
+					await _warte(8)
+				for g: Variant in kf.mars.gk.gegner().filter(func(x: Variant) -> bool: return x.standing()):
+					kb.vs.tipp(f, kb.plan(f, g.id), g.id)     # wie der Tipp auf ihn; steht ein anderer davor, träfe der Finger den
+					await _warte(6)
+					n += 1
+					if _nah_am_ziel("%s, %s, Zug %d, gedreht %d, %s" % [lage[0], lage[1], runde + 1, dreh, g.id], f, g): gut += 1
+					kb.abbrechen(f)
+					await _warte(2)
+					if not kb.gegner_rects.is_empty(): ok(false, "nach „Abbrechen“ steht das Menü noch da")
+			await _warte(6)
+			kb.offen = true     # die Reaktionen bleiben beim Helden
+			ui.refresh()
+			await _warte(4)
+			held_n += 1
+			var m0: Array = kb._mitte_mass(f)
+			if kb.gegner_rects.is_empty() and not kb.symbol_rects.is_empty() and kb.symbol_rects.values().all(func(q: Rect2) -> bool: return q.get_center().distance_to(m0[0]) < 200.0 * ui.dp): held_gut += 1
+			kb.offen = false
+			ui.refresh()
+			await _warte(2)
+			kf.order(["wait"])
+			await _warte(2)
+		await _ende(a)
+	ok(n >= 50 and gut == n, "das Angriffsmenü steht beim Ziel, nicht beim Helden (%d von %d Lagen)" % [gut, n])
+	ok(held_n >= 8 and held_gut == held_n, "die Reaktionen stehen beim Helden (%d von %d)" % [held_gut, held_n])
+	ok(veraltet.is_empty(), "die Ansagen im Bild sind die geltenden %s" % [veraltet])
+
+
+## mit echten Tipps: Gegner, daneben, Held
+func _handgriffe(f: Variant, g: Variant) -> void:
+	await _gegner(g)
+	ok(not kb.gegner_rects.is_empty() and kb.symbol_rects.is_empty(), "Tipp auf den Gegner: Menü am Gegner")
+	await _druecke("Abbrechen")
+	ok(kb.gegner_rects.is_empty() and not kb.vs.steht(), "„Abbrechen“ blendet es aus, alle Schilder sind frei")
+	await _gegner(g)
+	var sr: Rect2 = kf.scene_rect()
+	var frei := sr.position + sr.size * Vector2(0.5, 0.8)     # Boden neben allen Figuren
+	await _tippe(frei)
+	ok(kb.gegner_rects.is_empty(), "ein Tipp daneben auf den Boden blendet es aus")
+	kb.abbrechen(f)
+	await _warte(2)
+	await _tippe(kb._mitte_mass(f)[0])
+	ok(not kb.symbol_rects.is_empty() and kb.gegner_rects.is_empty(), "Tipp auf den Helden: Reaktionen am Helden")
+	await _tippe(kb._mitte_mass(f)[0])
+
+
+## der Satz „… ist hinter …, du kommst nicht heran.“ steht nur da, wenn der Plan es wirklich nicht schafft
+func _nicht_heran() -> void:
+	var a: Variant = await _starte("GOBLINS", "Wachsoldat", "Wachsoldat", {"platz": "halle"})
+	var f: Variant = await _wahl()
+	if f == null:
+		await _ende(a)
+		return
+	await _warte(40)
+	await _handgriffe(f, kf.mars.gk.gegner()[0])
+	var satz := String(kb.text("nicht_heran")).split("}")[-1].strip_edges()
+	var heran := 0
+	var falsch := []
+	for runde in 3:
+		for g: Variant in kf.mars.gk.gegner().filter(func(x: Variant) -> bool: return x.standing()):
+			ui.log_line("-")
+			kb.vs.leeren()
+			await _gegner(g)
+			if kb.vs.marke != g.id or kf.mars.targets(f).has(g): continue
+			var da := str(ui.lines[-1]).contains(satz)
+			var schafft: bool = int(kb.vs.r.get("tun", 0)) > 0 or bool(kb.vs.r.get("zu_nah", false))
+			if schafft: heran += 1
+			if da and schafft: falsch.append(g.id)
+			kb.abbrechen(f)
+		kf.order(["wait"])
+		f = await _wahl()
+		if f == null: break
+		await _warte(20)
+	ok(heran > 0 and falsch.is_empty(), "kein „%s“, wenn der Plan heranführt und zuschlägt (%d Lagen) %s" % [satz, heran, falsch])
+	await _ende(a)
+
+
+## der Wachschuss mit dem letzten Holzpfeil sagt wie der Schuss im eigenen Zug, womit es weitergeht
+func _wachschuss() -> void:
+	var x := {"herkunft": "Jägerkind", "waffe": "shortbow", "gegner": "wolf", "tun": Kerbe.WAFFE, "pfeil": HOLZ}
+	var gefunden := false
+	var texte := []
+	for saat in 40:
+		var m := _regelkampf(x, saat)
+		var h := m.lead()
+		h.pfeile = {HOLZ: 1, STAHL: 9}
+		h.zauber = []     # sonst wirkt der Wachschuss einen Zauber
+		h.gl.haltung = Kerbe.WACHSCHUSS
+		h.gl.bereit = 1
+		m._take_log()
+		m.gk._wachschuss(h, m.by_id("g0"))
+		texte = m._take_log().map(func(e: Dictionary) -> String: return String(e.text))
+		if int(h.pfeile.get(HOLZ, 0)) > 0: continue
+		gefunden = texte.any(func(t: String) -> bool: return t.contains("mehr. Weiter mit"))
+		break
+	ok(gefunden, "Wachschuss mit dem letzten Pfeil: „Keine … mehr. Weiter mit …“ (%s)" % [texte])
+
+
+## nach dem letzten Schlag: keine Kerben, Haltungspfeile und Randmarken mehr, auch nicht an den Gefährten
+func _zu_ende() -> void:
+	for sieg: bool in [true, false]:
+		var a: Variant = await _starte("WOLF2", "Wachsoldat", "Wachsoldat", {"platz": "halle"})
+		if await _wahl() == null:
+			await _ende(a)
+			return
+		await _warte(20)
+		kf.mars.test_end(sieg)
+		for i in 300:
+			if not kf.busy and kf.beats.is_empty(): break
+			await _warte(1)
+		ui.overlay.queue_redraw()
+		await _warte(4)
+		ok(kb.holz_rects.is_empty() and ui.rand_marken.is_empty(), "%s: keine Kerbzeichen mehr im Bild (%d)" % ["Sieg" if sieg else "Niederlage", kb.holz_rects.size()])
+		await _ende(a)

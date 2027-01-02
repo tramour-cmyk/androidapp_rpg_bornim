@@ -366,6 +366,11 @@ var _oben: Array = []     # Plätze dieses Bilds für zeichnen_oben: [Bildpunkt,
 var _holz: Array = []     # je Figur die Bildpunkte ihrer Plätze (die Goldlinie des Kerbholzes)
 var _versatz: Dictionary = {}        # Kennung -> Schirm-Versatz (dp-Klemme, ohne die Kamera wegzurücken)
 
+## K1-166: der Kampf ist aus und alles gezeigt (wie „ended“ in kampf_ui.gd _draw_overlay): keine Kerben und Haltungszeichen mehr
+func _zu_ende() -> bool:
+	return _m().outcome != "ONGOING" and not _k().busy
+
+
 ## Je Bild aus kampf_ui._draw_overlay vor dem Bau der Ringe: Stand der Plätze, frische Schnitte (mit Klang), Glanz der Waffe
 func zeichnen(sr: Rect2) -> void:
 	var k: Variant = _k()
@@ -374,7 +379,7 @@ func zeichnen(sr: Rect2) -> void:
 	_holz.clear()
 	_versatz.clear()
 	holz_rects.clear()
-	if not m.kerbe or m.gk == null:
+	if not m.kerbe or m.gk == null or _zu_ende():
 		return
 	var t := _jetzt()
 	var wer = waehlender()
@@ -443,7 +448,7 @@ func zeichnen(sr: Rect2) -> void:
 func zeichnen_oben(sr: Rect2) -> void:
 	symbol_rects.clear()
 	var m = _m()
-	if not m.kerbe or m.gk == null:
+	if not m.kerbe or m.gk == null or _zu_ende():
 		return
 	var t := _jetzt()
 	var o: CanvasItem = ui.overlay
@@ -1153,7 +1158,9 @@ func tippen(p: Vector2) -> bool:
 			return vs.tipp(f, plan(f, g.id), g.id)
 		# Kampf lesbar (Chef 09.12., 14:15): ein Tipp auf einen Gegner, an den der Held nicht herankommt, sagt, wer davor steht;
 		# 322.6 (Chef 14.12., 20:10): dazu die Vorschau wie beim Platz neben ihm (so weit heran wie möglich, Rest in der Haltung)
-		var vorn0 = _davor(f, g)
+		# K1-166: führt der Plan um den Vorderen herum und schlägt zu, steht der Satz nicht da; reicht es nur für den Weg, bleibt er
+		var r: Dictionary = m.gk.rechnung(f, plan(f, g.id))
+		var vorn0 = _davor(f, g) if not m._ebene_an() or not bool(r.get("zu_nah", false)) and (not bool(r.get("heran", true)) or bool(r.get("ohne_tun", false))) else null
 		if vorn0 != null:
 			ui.log_line(text("nicht_heran").replace("{ziel}", g.name(ui.lang)).replace("{vorn}", vorn0.name(ui.lang)))
 		if m._ebene_an():
@@ -1306,7 +1313,7 @@ func _symbol(f, art: String) -> void:
 ## „welche Schadensrange habe ich denn?“): steht die Vorschau eines Angriffs, liegen um den Gegner im Bogen die Waffe und die
 ## Angriffszauber als Kreise; was das gewählte kostet und trifft, steht in einer festen Zeile über den Lebensbalken
 const MANA := Color("#6EA5F0")
-const MENUE_RADIUS := [90, 150, 260]     # Abstand vom Gegner in dp: nah, weiter weg, zur Not (Bedienmaß wie MENUE_DP, keine Spielzahl)
+const MENUE_RADIUS := [90, 150]     # Abstand vom Gegner in dp: nah, höchstens (Bedienmaß wie MENUE_DP, keine Spielzahl)
 const LISTE_MS := 500
 const ZEILE_DP := 26.0     # feste Höhe einer Zeile des Menüs unten
 ## Linien der Zauberzeichen im Maß 1 um die Mitte: [Linien, Punkte]
@@ -1580,9 +1587,14 @@ func _umriss(x: Variant) -> Rect2:
 	return Rect2(ui._foot(fig) - Vector2(halb, h), Vector2(halb * 2.0, h * 1.1))
 
 
-## die Mitten der [n] Kreise um den Gegner [g]: derselbe Bogen wie am Helden, gedreht und notfalls weiter weg, bis keiner eine Ansage,
-## einen Balken, einen Gegner, die Geisterfigur oder einen Schalter verdeckt und alle im freien Bild liegen; die Gruppe nur, wenn es
-## nicht anders geht. Einmal gesucht, dann fest, bis der Gegner im Bild wandert (Kamera)
+const BEIM_HELDEN := 20000.0     # teurer als alles, was ein Bogen verdecken kann
+
+## die Mitten der [n] Kreise um den Gegner [g]: derselbe Bogen wie am Helden, immer am Ziel (K1-166, Chef 02.01.: „Das Kontextmenü sollte
+## natürlich immer am Ziel sein und nicht am Helden selbst, aber das, was verdeckt wird, ist ja kein Problem“): er dreht sich und rückt
+## höchstens bis MENUE_RADIUS[1] hinaus, um nicht beim Helden zu liegen und möglichst wenig zu verdecken (Ansagen, Gegner,
+## Geisterfigur, Weg). Geht so kein Bogen (Bildrand, Held dicht davor), liegen die Kreise einzeln auf den nächsten freien Plätzen um
+## das Ziel. Schalter und Bildrand bleiben immer frei.
+## Einmal gesucht, dann fest, bis der Gegner im Bild wandert (Kamera)
 func _gegner_mitten(sr: Rect2, f: Variant, g: Variant, n: int) -> Array:
 	var dp: float = ui.dp
 	var c0: Vector2 = _mitte_mass(g)[0]
@@ -1591,44 +1603,87 @@ func _gegner_mitten(sr: Rect2, f: Variant, g: Variant, n: int) -> Array:
 	var key := "%s %s %d %d %s %s" % [f.id, g.id, int(_m().gk.runde), n, vs.karte, frei.size.round()]
 	if not _gegner_ort.is_empty() and _gegner_ort[0] == key and (_gegner_ort[1] as Vector2).distance_to(c0) < 12.0 * dp:
 		return _gegner_ort[2]
+	var innen := frei.grow(-27 * dp)
+	var schalter: Array = [ui.karte_rect, ui.tempo_rect, ui.dice_rect, ui.hilfe_rect, ui.win_rect, ui.lose_rect]     # sie nähmen dem Kreis den Tipp
+	if ui.schnell_knopf != null and ui.schnell_knopf.is_visible_in_tree():
+		schalter.append(ui.schnell_knopf.get_global_rect())
 	var sperren: Array = vs.belegt()
 	for x: Variant in _m().gk.gegner():
 		if x.standing():
 			sperren.append(_umriss(x))
-	var pfad: PackedVector2Array = vs.r.get("pfad", PackedVector2Array())
-	if pfad.size() > 1 and not vs.karte and _k().figures.has(f.id):
-		var c: Vector2 = vs.bild_von(pfad[pfad.size() - 1])
-		var h: float = ui._tall(_k().figures[f.id])
-		sperren.append(Rect2(c.x - h * 0.16, c.y - h, h * 0.32, h * 1.06))
-	sperren = sperren.filter(func(q: Rect2) -> bool: return q.has_area())
 	var gruppe: Array = _m().fighters().filter(func(x: Variant) -> bool: return x.side == "PARTY" and x.standing()).map(_umriss)
+	var weg := PackedVector2Array()
+	if not vs.karte and _k().figures.has(f.id):
+		for q: Vector2 in vs.r.get("pfad", PackedVector2Array()):
+			weg.append(vs.bild_von(q))
+		if weg.size() > 1:
+			var h: float = ui._tall(_k().figures[f.id])
+			sperren.append(Rect2(weg[-1].x - h * 0.16, weg[-1].y - h, h * 0.32, h * 1.06))
+	var mitte := c0.clamp(innen.position, innen.end)     # steht der Gegner außerhalb des Bilds, liegen sie am Rand neben ihm
+	var wer: Vector2 = _mitte_mass(f)[0]
+	var da := func(q: Rect2) -> bool: return q.has_area()
+	schalter = schalter.filter(da)
+	sperren = sperren.filter(da)
+	var auf := func(c: Vector2, q: Rect2, rand: float) -> bool: return c.distance_to(c.clamp(q.position, q.end)) < rand * dp
+	var preis := func(c: Vector2) -> float:     # was ein Kreis bei [c] verdeckt; INF: dort geht keiner
+		if not innen.has_point(c) or schalter.any(func(q: Rect2) -> bool: return auf.call(c, q, 26.0)):
+			return INF
+		var k := BEIM_HELDEN if c.distance_to(wer) < c.distance_to(mitte) else 0.0     # näher am Helden als am Ziel
+		for q: Rect2 in sperren:
+			k += 1000.0 if auf.call(c, q, 26.0) else 0.0
+		for q: Rect2 in gruppe:
+			k += 25.0 if auf.call(c, q, 24.0) else 0.0
+		for i in range(1, weg.size()):
+			if c.distance_to(Geometry2D.get_closest_point_to_segment(c, weg[i - 1], weg[i])) < 26.0 * dp:
+				return k + 1000.0
+		return k
 	var schritt := 36.0 if n > 4 else 45.0
-	var wunsch := 20.0 if c0.x <= frei.get_center().x else 160.0     # zur Seite mit mehr Platz
+	var wunsch := 20.0 if mitte.x <= frei.get_center().x else 160.0     # zur Seite mit mehr Platz
+	var schief := func(grad: float) -> float: return absf(rad_to_deg(angle_difference(deg_to_rad(wunsch), deg_to_rad(grad))))
 	var best := []
 	var kosten := INF
-	for stufe in 2:
-		if kosten < 1000.0:     # frei: näher ist besser
-			break
-		for rad in range(MENUE_RADIUS[stufe], MENUE_RADIUS[stufe + 1] + 1, 5):
-			for dreh in range(0, 360, 6):
-				var k: float = (rad - MENUE_RADIUS[0]) * 2.0 + absf(rad_to_deg(angle_difference(deg_to_rad(wunsch), deg_to_rad(dreh))))
-				var mitten := []
-				for i in n:
-					if k >= kosten:
-						break
-					var w: float = deg_to_rad(dreh + (i - (n - 1) * 0.5) * schritt * (float(MENUE_RADIUS[0]) / rad))
-					var c := c0 + Vector2(cos(w), sin(w)) * rad * dp
-					mitten.append(c)
-					if not frei.grow(-27 * dp).has_point(c):
-						k = INF
-					for q: Rect2 in sperren:
-						k += 1000.0 if c.distance_to(c.clamp(q.position, q.end)) < 26 * dp else 0.0
-					for q: Rect2 in gruppe:
-						k += 25.0 if c.distance_to(c.clamp(q.position, q.end)) < 24 * dp else 0.0
-				if k < kosten:
-					kosten = k
-					best = mitten
+	for rad in range(MENUE_RADIUS[0], MENUE_RADIUS[1] + 1, 10):
+		for dreh in range(0, 360, 6):
+			var k: float = (rad - MENUE_RADIUS[0]) * 2.0 + schief.call(dreh)
+			var mitten := []
+			for i in n:
+				if k >= kosten:
+					break
+				var w: float = deg_to_rad(dreh + (i - (n - 1) * 0.5) * schritt * (float(MENUE_RADIUS[0]) / rad))
+				var c := mitte + Vector2(cos(w), sin(w)) * rad * dp
+				mitten.append(c)
+				k += preis.call(c)
+			if k < kosten:
+				kosten = k
+				best = mitten
+	if kosten >= BEIM_HELDEN:
+		best = _einzeln(mitte, n, preis, schief)
 	if n > 1 and not best.is_empty() and best[0].y > best[-1].y:     # von oben nach unten wie am Helden
 		best.reverse()
 	_gegner_ort = [key, c0, best]
 	return best
+
+
+## die [n] nächsten Plätze um [mitte], auf denen ein Kreis geht ([preis] kleiner INF) und die einander nicht überlappen, der Reihe nach
+## herum, beginnend hinter der größten Lücke; verdeckt wird, was dort steht
+func _einzeln(mitte: Vector2, n: int, preis: Callable, schief: Callable) -> Array:
+	var plaetze := []
+	for rad in range(50, 301, 10):
+		for dreh in range(0, 360, 9):
+			var c: Vector2 = mitte + Vector2.from_angle(deg_to_rad(dreh)) * rad * ui.dp
+			if preis.call(c) < INF:
+				plaetze.append([rad * 2.0 + schief.call(dreh) * 0.2 + (1000.0 if preis.call(c) >= BEIM_HELDEN else 0.0), c])
+	plaetze.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	var aus := []
+	for e: Array in plaetze:
+		if aus.size() < n and aus.all(func(c: Vector2) -> bool: return c.distance_to(e[1]) >= 50.0 * ui.dp):
+			aus.append(e[1])
+	aus.sort_custom(func(a: Vector2, b: Vector2) -> bool: return (a - mitte).angle() < (b - mitte).angle())
+	var ab := 0
+	var weit := -1.0
+	for i in aus.size():
+		var l := fposmod((aus[i] - mitte).angle() - (aus[i - 1] - mitte).angle(), TAU)
+		if l > weit:
+			weit = l
+			ab = i
+	return aus.slice(ab) + aus.slice(0, ab)

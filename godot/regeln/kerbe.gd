@@ -2089,7 +2089,9 @@ func _wachschuss(f, g) -> void:
 		_antwort("wachschuss", f, g, f, g)
 		m._say("", f.id, g.id, 0, null, true, false, "KERBE_WACHSCHUSS")
 		var fa := aktion_fern(f)
+		m.pfeil_ansagen(f)     # K1-166: was der Schuss davor aufgebraucht hat, steht vor diesem im Bericht
 		held_schlag(f, g, fa, 0.0, antwort_faktor(float(f.b.fert.get(_fert_von(f, fa), 0))), true)
+		m.pfeil_ansagen(f)
 		if int(f.gl.bereit) > 0 and m.outcome == "ONGOING" and haltung_mit(f, WACHSCHUSS) == WEHR:     # die letzte Wurfwaffe flog als Wachschuss
 			f.gl.haltung = WEHR
 			m._say("", f.id, null, 0, null, false, false, "KERBE_HALTUNG_" + WEHR.to_upper())

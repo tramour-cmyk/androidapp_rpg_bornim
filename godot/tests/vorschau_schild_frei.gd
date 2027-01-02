@@ -97,8 +97,8 @@ func _pruefe(kf: Variant, wo: String) -> void:
 	for tun: String in ui.kerbe.gegner_rects:
 		var c: Vector2 = (ui.kerbe.gegner_rects[tun] as Rect2).get_center()
 		var liegt := func(q: Rect2) -> bool: return c.distance_to(c.clamp(q.position, q.end)) < 24 * dp
-		if (ui.sign_rects as Array).any(liegt) or (ui.name_rects.values() as Array).any(liegt) or (ui.balken_of.values() as Array).any(func(p: Vector2) -> bool: return liegt.call(Rect2(p, Vector2(44, 4) * dp))):
-			auf.append("Kreis %s auf Ansage, Name oder Balken" % tun)
+		# K1-166: Kreis auf Ansage, Name oder Balken ist erlaubt (Chef 02.01., 21:00: „das, was verdeckt wird, ist ja kein Problem. Ich
+		# kann es ja jederzeit ausblenden, das Kontextmenü.“); das Menü steht dafür immer beim Ziel (gegnermenue_k1_138)
 		if c.y - 24 * dp < ui.turns_bottom or c.y + 24 * dp > root.get_visible_rect().size.y - float(ui.panel_height()) or c.x < 24 * dp or c.x > root.get_visible_rect().size.x - 24 * dp:
 			auf.append("Kreis %s außerhalb" % tun)
 		if kr.has_area() and liegt.call(kr):
