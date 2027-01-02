@@ -20,7 +20,7 @@ import numpy as np
 DAUER_S = 8.0          # ein Mal links, ein Mal rechts (Geminis 4 s wirkten im Spiel wie Schunkeln)
 JE_S = 15              # Schlüssel je Sekunde
 # Vielfache von Geminis Ausschlag (Becken 2,2 cm zur Seite und 2,5 Grad gekippt): Weg, Kippen von Becken und Rücken, Kopf
-STAERKE = (5.0, 3.0, 1.6)   # aus der Spielkamera zu erkennen; der Kopf dreht sonst zu weit
+STAERKE = (3.3, 2.0, 1.6)   # aus der Spielkamera zu erkennen; der Kopf dreht sonst zu weit
 STAERKE_RUECKEN = (1.0, 1.0, 1.0)
 MITTE_S = 31 / 30      # Geminis Bild 32: das Gewicht in der Mitte, dort beginnt und endet die Bewegung
 RUMPF = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head']
@@ -110,6 +110,9 @@ def rahmen(a, pol):
 
 
 def fuesse_fest(pose, p):
+    # „Stehen“ hat im Spiel keine Spur für spine_01 (Ruhelage, beim Laden verworfen; je Person steht er anders): hier bewegt er sich auch
+    # nicht, seine Drehung macht spine_02 mit. Sonst sprang der Kopf beim Wechsel um 3 cm
+    pose['spine_02'] = mal(mal(um(STEH['spine_01']), pose['spine_01']), pose['spine_02']); pose['spine_01'] = STEH['spine_01']
     for s in 'lr':
         (h0, t0), (k0, c0), (f0, fq) = bein(STEH, STEH_P, s)
         huefte = p + dreh(pose['pelvis'], versatz['thigh_' + s])

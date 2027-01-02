@@ -265,8 +265,10 @@ static func ruhe_bewegungen_an(anim: AnimationPlayer, welche: Array) -> void:
 	if anim == null or not anim.has_animation("Stehen"): return
 	var steht := anim.get_animation("Stehen")
 	var pfad := ""
+	var dreht := {}        # Knochen, die in Stehen eine Drehspur haben
 	var becken := 0.0      # Höhe des Beckens im Stehen: die Bewegung gilt am Maß der UAL
 	for t in steht.get_track_count():
+		if steht.track_get_type(t) == Animation.TYPE_ROTATION_3D: dreht[String(steht.track_get_path(t)).get_slice(":", 1)] = true
 		if String(steht.track_get_path(t)).get_slice(":", 1) != "pelvis" or steht.track_get_type(t) != Animation.TYPE_POSITION_3D: continue
 		pfad = String(steht.track_get_path(t)).get_slice(":", 0)
 		becken = (steht.track_get_key_value(t, 0) as Vector3).length()
@@ -284,7 +286,10 @@ static func ruhe_bewegungen_an(anim: AnimationPlayer, welche: Array) -> void:
 		if anim.has_animation(n): continue
 		var a := quelle.get_animation(n).duplicate(true) as Animation
 		a.loop_mode = Animation.LOOP_LINEAR
-		for t in a.get_track_count():
+		for t in range(a.get_track_count() - 1, -1, -1):
+			if a.track_get_type(t) == Animation.TYPE_ROTATION_3D and not dreht.has(String(a.track_get_path(t)).get_file()):
+				a.remove_track(t)     # dreht in Stehen nicht mit (spine_01), sonst springt er beim Wechsel
+				continue
 			a.track_set_path(t, NodePath("%s:%s" % [pfad, String(a.track_get_path(t)).get_file()]))
 			if a.track_get_type(t) != Animation.TYPE_POSITION_3D: continue
 			var erst: Vector3 = a.track_get_key_value(t, 0)

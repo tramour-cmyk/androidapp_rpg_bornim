@@ -87,12 +87,15 @@ class Messer extends RefCounted:
 		return n
 
 const FUSS_RUTSCH := 0.01  # m: Knöchel waagerecht gegen den Anfang
+const KOPF_RUCK := 0.02    # m je Bild (beim Wechsel sprang er 3 cm)
 const BECKEN_WEG := 0.07   # m: so weit wandert das Becken mindestens, sonst sieht man nichts
 class Stand extends RefCounted:
 	var sk: Skeleton3D
 	var erst := {}
 	var fuss := 0.0
 	var becken := 0.0
+	var kopf := Vector3.INF
+	var ruck := 0.0      # m je Bild: so weit springt der Kopf höchstens
 	var haende := Vector2.ZERO   # die vordere Hand hinter dem Becken, Hände auseinander (m), in der fertigen Pose
 	func _init(m: Node) -> void:
 		sk = Gebiet.finde(m, "Skeleton3D") as Skeleton3D
@@ -105,6 +108,8 @@ class Stand extends RefCounted:
 			var weg := Vector2(o.x - erst[n].x, o.z - erst[n].z).length()
 			if n == "pelvis": becken = maxf(becken, weg)
 			else: fuss = maxf(fuss, weg)
+		if kopf != Vector3.INF: ruck = maxf(ruck, kopf.distance_to(ort("Head")))
+		kopf = ort("Head")
 		var vorn := (ort("ball_l") - ort("foot_l")).normalized() + (ort("ball_r") - ort("foot_r")).normalized()
 		vorn = Vector3(vorn.x, 0.0, vorn.z).normalized()
 		haende = Vector2(minf((ort("pelvis") - ort("hand_l")).dot(vorn), (ort("pelvis") - ort("hand_r")).dot(vorn)), ort("hand_l").distance_to(ort("hand_r")))
@@ -126,6 +131,7 @@ func pruefe_gewicht(l: Leute, id: String) -> void:
 	var s := Stand.new(l.modell)
 	l.anim.play(Gebiet.GEWICHT, 0.3); await warte(2.2)
 	l.anim.play("Stehen", 0.3); await warte(1.6)
+	pruefe(s.ruck < KOPF_RUCK, "%s: Kopf höchstens %.1f cm je Bild" % [id, s.ruck * 100.0])
 	pruefe(s.fuss < FUSS_RUTSCH and s.becken > BECKEN_WEG * l.modell.scale.x * 0.7, "%s: Füße rutschen %.1f cm, Becken wandert %.1f cm" % [id, s.fuss * 100.0, s.becken * 100.0])
 
 func pruefe_haende() -> void:
