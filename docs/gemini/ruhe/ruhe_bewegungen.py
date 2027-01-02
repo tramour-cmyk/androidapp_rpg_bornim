@@ -9,7 +9,7 @@ Quellen (Werkstatt, nicht im Repo; Gerüst der UAL, 65 Knochen):
 Geminis Füße stehen hüftbreit, das Spiel steht weiter; beim Überblenden rutschten sie. Darum bleiben die Füße genau auf denen von Stehen,
 die Beine werden dazu gerechnet (zwei Gelenke, Knie in ihrer Ebene). Atem kommt im Spiel als eigene Schicht (Gebiet.atem_an), der
 der Stände bleibt weg.
-  Stehen_Gewicht  Stehen, dazu Becken, Rücken und Kopf aus Stand_Neutral_Gewicht; Arme wie Stehen (die Waffe bleibt, wo sie ist)
+  Stehen_Gewicht  Stehen, dazu Becken, Rücken und Kopf aus Stand_Neutral_Gewicht; die Hände gehen mit der Hüfte mit (Waffe)
   Stehen_Ruecken  Oberkörper aus Stand_Haende_Ruecken, dazu dieselbe Gewichtsverlagerung
   Ruhe_Winken     Oberkörper aus Geste_Winken
 Aufruf: python3 docs/gemini/ruhe/ruhe_bewegungen.py <ruhe_anims> <UAL1_Standard.glb>
@@ -22,6 +22,7 @@ JE_S = 15              # Schlüssel je Sekunde
 # Vielfache von Geminis Ausschlag (Becken 2,2 cm zur Seite und 2,5 Grad gekippt): Weg, Kippen von Becken und Rücken, Kopf
 STAERKE = (3.3, 2.0, 1.6)   # aus der Spielkamera zu erkennen; der Kopf dreht sonst zu weit
 STAERKE_RUECKEN = (1.0, 1.0, 1.0)
+ARM_FREI = 0.04         # m, so viel weiter außen bleibt die Hand, wenn der Körper ganz zur anderen Seite geht (ihr Bein bleibt stehen)
 MITTE_S = 31 / 30      # Geminis Bild 32: das Gewicht in der Mitte, dort beginnt und endet die Bewegung
 RUMPF = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head']
 ZIEL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'godot', 'figuren', 'ruhe-bewegungen.bin')
@@ -144,8 +145,32 @@ def oben(c, t):
     return pose
 
 
+def lage(pose, p, n):
+    """Ort und Drehung des Knochens n in der Lage von root"""
+    if n == 'pelvis': return p, pose[n]
+    ort, q = lage(pose, p, U.n[U.vater[U.id[n]]]['name'])
+    return ort + dreh(q, versatz[n]), mal(q, pose[n])
+
+
+def haende_mit(pose, p):
+    """Jede Hand bleibt so weit neben ihrer Hüfte wie in Stehen: der Arm schwenkt im Schultergelenk mit. Sonst zog der
+    Rumpf die Waffenhand über das stehende Bein, und die Waffe stak beim Ausschlag bis 7 cm im Oberschenkel"""
+    for s in 'lr':
+        arm, hand, huefte = 'upperarm_' + s, 'hand_' + s, 'thigh_' + s
+        ziel = lage(pose, p, huefte)[0] + lage(STEH, STEH_P, hand)[0] - lage(STEH, STEH_P, huefte)[0]
+        aussen = norm(lage(STEH, STEH_P, huefte)[0] - lage(STEH, STEH_P, 'thigh_' + ('r' if s == 'l' else 'l'))[0])
+        ziel = ziel + aussen * ARM_FREI * (max(0.0, -(p - STEH_P).dot(aussen)) / WEG_MAX) ** 2
+        schulter, q = lage(pose, p, arm)
+        a, b = norm(lage(pose, p, hand)[0] - schulter), norm(ziel - schulter)
+        pose[arm] = mal(mal(pose[arm], um(q)), mal(norm(np.append(np.cross(a, b), 1 + a.dot(b))), q))
+    return pose
+
+
+WEG_MAX = max(np.linalg.norm(gewicht(dict(STEH), STEH_P, t, STAERKE) - STEH_P) for t in np.linspace(0, DAUER_S, 121))
+
+
 def stehen_gewicht(t):
-    pose = dict(STEH); p = gewicht(pose, STEH_P, t, STAERKE); return fuesse_fest(pose, p), p
+    pose = dict(STEH); p = gewicht(pose, STEH_P, t, STAERKE); return haende_mit(fuesse_fest(pose, p), p), p
 def stehen_ruecken(t):
     pose = oben(rue_c, 1 / 30); p = gewicht(pose, STEH_P, t, STAERKE_RUECKEN); return fuesse_fest(pose, p), p
 def ruhe_winken(t): return fuesse_fest(oben(win_c, t), STEH_P), STEH_P

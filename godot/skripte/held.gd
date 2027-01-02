@@ -181,9 +181,9 @@ func baue_figur() -> void:
 		faust_achse = fa["achse"] if fa["achse"] is Vector3 else Vector3(fa["achse"][0], fa["achse"][1], fa["achse"][2])
 	anim = Gebiet.finde(modell, "AnimationPlayer") as AnimationPlayer
 	if anim: Gebiet.bewegungen(anim, ["Gehen", "Stehen", "Rennen", "Gehen_Fackel", "Stehen_Fackel", "Rennen_Fackel", "Stehen_2", "Stehen_3", "Stehen_2_Fackel", "Stehen_3_Fackel"])
-	Gebiet.umsehen_an(anim)   # K1-144
-	# am aufgestellten Stab nicht: sein Fuß hüpfte mit (tragen.gd _stab)
+	# am aufgestellten Stab dreht sich nur der Kopf, keine Gewichtsverlagerung: sein Fuß hüpfte sonst mit (tragen.gd _stab)
 	var am_stab := modell.find_children("*", "", true, false).any(func(t): return t is Tragen and t.art == "stab")
+	Gebiet.umsehen_an(anim, am_stab)   # K1-144
 	if kauf and not am_stab: Gebiet.ruhe_bewegungen_an(anim, [Gebiet.GEWICHT])
 	gang_s = float(anim.get_animation(HeldFigur.SCHLEICH_GANG).get_meta("m_je_s", 0.0)) if anim and anim.has_animation(HeldFigur.SCHLEICH_GANG) else 0.0
 	if anim: baue_aus(anim)   # 416.4: RennenAus… fuer das Auslaufen

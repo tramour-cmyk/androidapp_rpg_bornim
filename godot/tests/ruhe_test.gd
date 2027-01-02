@@ -73,10 +73,14 @@ const TEILE := ["hand_l", "hand_r", "middle_03_l", "middle_03_r"]
 class Messer extends RefCounted:
 	var sk: Skeleton3D
 	var nah := INF
+	var stab: Tragen
+	var hub := 0.0       # m: so hoch hebt sich der Fuß des Stabs
 	func _init(m: Node) -> void:
 		sk = Gebiet.finde(m, "Skeleton3D") as Skeleton3D
+		for c in sk.get_children(): if c is Tragen and c.art == "stab": stab = c
 		sk.skeleton_updated.connect(miss)
 	func miss() -> void:
+		if stab != null: hub = maxf(hub, stab.stab_fuss.y - stab.modell.global_position.y)
 		var k := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("Head")).origin
 		for n in TEILE:
 			var b := sk.find_bone(n)
@@ -89,11 +93,15 @@ class Messer extends RefCounted:
 const FUSS_RUTSCH := 0.01  # m: Knöchel waagerecht gegen den Anfang
 const KOPF_RUCK := 0.02    # m je Bild (beim Wechsel sprang er 3 cm)
 const BECKEN_WEG := 0.07   # m: so weit wandert das Becken mindestens, sonst sieht man nichts
+const STAB_HUB := 0.01     # m
+const BEIN_NAEHER := 0.02  # m: so viel näher als am Anfang darf die Waffenhand ihrem Bein kommen, sonst steckt die Waffe darin
 class Stand extends RefCounted:
 	var sk: Skeleton3D
 	var erst := {}
 	var fuss := 0.0
 	var becken := 0.0
+	var bein := INF      # m: rechte Hand zum rechten Ober- und Unterschenkel
+	var bein_erst := -1.0
 	var kopf := Vector3.INF
 	var ruck := 0.0      # m je Bild: so weit springt der Kopf höchstens
 	var haende := Vector2.ZERO   # die vordere Hand hinter dem Becken, Hände auseinander (m), in der fertigen Pose
@@ -108,6 +116,11 @@ class Stand extends RefCounted:
 			var weg := Vector2(o.x - erst[n].x, o.z - erst[n].z).length()
 			if n == "pelvis": becken = maxf(becken, weg)
 			else: fuss = maxf(fuss, weg)
+		var h := ort("hand_r")
+		var d := INF
+		for k in [["thigh_r", "calf_r"], ["calf_r", "foot_r"]]: d = minf(d, h.distance_to(Geometry3D.get_closest_point_to_segment(h, ort(k[0]), ort(k[1]))))
+		if bein_erst < 0.0: bein_erst = d
+		bein = minf(bein, d)
 		if kopf != Vector3.INF: ruck = maxf(ruck, kopf.distance_to(ort("Head")))
 		kopf = ort("Head")
 		var vorn := (ort("ball_l") - ort("foot_l")).normalized() + (ort("ball_r") - ort("foot_r")).normalized()
@@ -157,7 +170,7 @@ func pruefe_haende() -> void:
 	for e in helden: e[2].seit()
 	await warte(1.0)
 	for e in helden:
-		e[3] = e[2].seit()
+		e[3] = e[2].seit(); e[2].hub = 0.0
 		if e[0] == GEGENPROBE: e[1].ruhe = Gebiet.KOPFGESTE
 		else: e[1].ruhe = Gebiet.UMSEHEN
 	await warte(4.4)
@@ -169,6 +182,7 @@ func pruefe_haende() -> void:
 			continue
 		pruefe(h.ruhe == Gebiet.UMSEHEN, "Held %s sieht sich um (%s, %s)" % [e[0], h.ruhe, h.anim.current_animation])
 		pruefe(n > AM_KOPF and n > float(e[3]) - NAEHER, "Held %s: Hand zum Kopf %.2f m, im Stehen %.2f m" % [e[0], n, e[3]])
+		if e[0] == "Stab": pruefe(e[2].stab != null and e[2].hub < STAB_HUB, "Held Stab: sein Fuß hebt sich beim Umsehen %.1f cm" % (e[2].hub * 100.0))
 	# Gewichtsverlagerung: die Hände bleiben bei der Waffe, die Füße stehen, das Becken wandert
 	for e in helden:
 		if e[0] == GEGENPROBE: continue
@@ -188,6 +202,7 @@ func pruefe_haende() -> void:
 		if e[0] == "Stab":     # der Fuß des Stabs hüpfte sonst mit
 			pruefe(not e[1].anim.has_animation(Gebiet.GEWICHT), "Held Stab: keine Gewichtsverlagerung"); continue
 		pruefe(e[1].anim.current_animation == Gebiet.GEWICHT and n > float(e[3]) - NAEHER, "Held %s verlagert das Gewicht: Hand zum Kopf %.2f m" % [e[0], n])
+		pruefe(s.bein > s.bein_erst - BEIN_NAEHER, "Held %s: Waffenhand zum Bein %.1f cm, im Stehen %.1f cm" % [e[0], s.bein * 100.0, s.bein_erst * 100.0])
 		pruefe(s.fuss < FUSS_RUTSCH and s.becken > BECKEN_WEG, "Held %s: Füße rutschen %.1f cm, Becken wandert %.1f cm" % [e[0], s.fuss * 100.0, s.becken * 100.0])
 	for e in helden: e[1].free()
 	# Leute: fällig macht sie die Geste einmal, danach lange nicht; wer etwas in der Hand hält, nie; nicht im Gleichtakt

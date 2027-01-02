@@ -297,19 +297,20 @@ static func ruhe_bewegungen_an(anim: AnimationPlayer, welche: Array) -> void:
 				a.track_set_key_value(t, i, erst * becken / erst.length() + (a.track_get_key_value(t, i) - erst) * bein / bein_ual)
 		anim.get_animation_library("").add_animation(n, a)
 
-static func umsehen_an(anim: AnimationPlayer) -> void:
+static func umsehen_an(anim: AnimationPlayer, nur_kopf := false) -> void:
 	if anim == null or not anim.has_animation("Stehen") or not anim.has_animation(KOPFGESTE) or anim.has_animation(UMSEHEN): return
 	var sk := finde(anim.get_node(anim.root_node), "Skeleton3D") as Skeleton3D
 	if sk == null or sk.find_bone("clavicle_l") < 0 or sk.find_bone("clavicle_r") < 0: return
 	var schultern := [sk.find_bone("clavicle_l"), sk.find_bone("clavicle_r")]
+	var hals := sk.find_bone("neck_01")     # nur_kopf: alles andere steht (am Stab, sein Fuß hüpfte mit)
 	var steht := anim.get_animation("Stehen")
 	var a := anim.get_animation(KOPFGESTE).duplicate(true) as Animation
 	var u: Dictionary = Leute.ruhe_daten().get("umsehen", {})
 	for t in a.get_track_count():
 		if not u.is_empty(): _blick_zurueck(a, t, float(u["bis_s"]), float(u["zurueck_s"][0]), float(u["zurueck_s"][1]))
 		var b := sk.find_bone(String(a.track_get_path(t)).get_slice(":", 1))
-		while b >= 0 and b not in schultern: b = sk.get_bone_parent(b)
-		if b < 0: continue
+		while b >= 0 and b not in schultern and b != hals: b = sk.get_bone_parent(b)
+		if b == hals or (b < 0 and not nur_kopf): continue
 		var von := steht.find_track(a.track_get_path(t), a.track_get_type(t))
 		if von < 0 or steht.track_get_key_count(von) == 0: continue
 		while a.track_get_key_count(t) > 0: a.track_remove_key(t, a.track_get_key_count(t) - 1)
