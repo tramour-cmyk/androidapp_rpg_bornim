@@ -77,15 +77,26 @@ static func kaufpreis(hw: BrsHeld, id: String, nachlass_ := 0.0) -> int: return 
 static func verkaufspreis(hw: BrsHeld, id: String) -> int: return sell_price(hw, preis(id) / 2)
 static func kann_kaufen(z: Zustand, hw: BrsHeld, id: String, nachlass_ := 0.0) -> int:
 	var n := z.gold / kaufpreis(hw, id, nachlass_)
-	return mini(n, z.koecher_platz() / Pfeile.buendel(id)) if Pfeile.ist(id) else n
+	return mini(n, z.koecher_platz(Pfeile.gruppe_von(id)) / Pfeile.buendel(id)) if Pfeile.ist(id) else n
 ## K1-120: passt kein Buendel der Pfeilart [id] mehr in den Koecher?
-static func koecher_voll(z: Zustand, id: String) -> bool: return Pfeile.ist(id) and z.koecher_platz() < Pfeile.buendel(id)
+static func koecher_voll(z: Zustand, id: String) -> bool: return Pfeile.ist(id) and z.koecher_platz(Pfeile.gruppe_von(id)) < Pfeile.buendel(id)
 const KOECHER_VOLL := {"de": "Der Köcher ist voll.", "en": "The quiver is full."}   # K1-120, Vorschlag vom 31.12., Chef-Abnahme offen
 
 # K1-120, Vorschlag vom 31.12., Chef-Abnahme offen
 const PFEILE_AUF := {"de": "%d Pfeile aufgesammelt.", "en": "%d arrows recovered."}
 const PFEIL_AUF := {"de": "1 Pfeil aufgesammelt.", "en": "1 arrow recovered."}
 static func pfeile_text(n: int) -> String: return Sprache.t(PFEIL_AUF) if n == 1 else Sprache.t(PFEILE_AUF) % n
+const BOLZEN_AUF := {"de": "%d Bolzen aufgesammelt.", "en": "%d bolts recovered."}   # K1-121
+const BOLZEN_AUF_1 := {"de": "1 Bolzen aufgesammelt.", "en": "1 bolt recovered."}
+static func bolzen_text(n: int) -> String: return Sprache.t(BOLZEN_AUF_1) if n == 1 else Sprache.t(BOLZEN_AUF) % n
+## K1-121: was nach dem Sieg wieder da ist ([wieder]: Art -> Zahl, Pfeile.zurueck), Pfeile und Bolzen je in einer Zeile
+static func aufgesammelt(wieder: Dictionary) -> String:
+	var aus := PackedStringArray()
+	var p := Pfeile.summe(wieder, "Bogen")
+	var b := Pfeile.summe(wieder, "Armbrust")
+	if p > 0: aus.append(pfeile_text(p))
+	if b > 0: aus.append(bolzen_text(b))
+	return "\n".join(aus)
 
 static func mit_anzahl(id: String, n: int) -> String: return name(id) + (" ×%d" % n if n > 1 else "")
 
@@ -97,7 +108,7 @@ static func verkauft_name(s: Dictionary) -> String:
 func kaufe(z: Zustand, hw: BrsHeld, id: String, n: int = 1) -> String:
 	var p := kaufpreis(hw, id, nachlass) * n
 	if n < 1: return Sprache.u("nothing")
-	if Pfeile.ist(id) and z.koecher_platz() < n * Pfeile.buendel(id): return Sprache.t(KOECHER_VOLL)
+	if Pfeile.ist(id) and z.koecher_platz(Pfeile.gruppe_von(id)) < n * Pfeile.buendel(id): return Sprache.t(KOECHER_VOLL)
 	if z.gold < p: return Sprache.u("notEnoughGold")
 	z.gold -= p
 	n *= Pfeile.buendel(id)

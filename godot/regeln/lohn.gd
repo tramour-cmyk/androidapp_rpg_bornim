@@ -102,6 +102,8 @@ static func reward(mars, stand: Dictionary, dice, gebiet := "", gear := [], prob
 		if hero.pfeile != null:     # K1-120: Pfeile des Schützen, nur wenn der Held einen Köcher führt (nicht im Probekampf)
 			var pb := Pfeile.beute(String(m.get("id", "")))
 			for id: String in pb:
+				if not Pfeile.passt(id, "Bogen") and not hero.fuehrt(Pfeile.gruppe_von(id)):     # K1-121: Bolzen nur, wer eine Armbrust führt
+					continue
 				if dice.chance(float(pb[id][0]) * halb):
 					for i in int(pb[id][1]):
 						items.append(id)
@@ -141,7 +143,7 @@ static func reward(mars, stand: Dictionary, dice, gebiet := "", gear := [], prob
 	for it in items:
 		if not Pfeile.ist(it):
 			lines.append(_f(LOOT, lang, [[mars.items[it].de, mars.items[it].en][lang]]))
-	for it: String in Pfeile.arten():     # K1-120: Pfeile derselben Art in einer Zeile, „Beute: Holzpfeil ×3!“
+	for it: String in Pfeile.alle():     # K1-120: Pfeile derselben Art in einer Zeile, „Beute: Holzpfeil ×3!“
 		if it in items:
 			lines.append(_f(LOOT, lang, ["%s ×%d" % [Katalog.eintrag(it)["name"][["de", "en"][lang]], items.count(it)]]))
 	for g in gear:

@@ -407,8 +407,10 @@ class Fighter:
 
 	## K1-120 Pfeile (regeln/pfeile.gd): Vorrat im Köcher je Art (null: ohne Zählen, Gegner und Söldner), die gewählte Art,
 	## was in diesem Kampf verschossen ist, und der Wechsel der Art, den act noch ansagt ([alt, neu]; neu "": Köcher leer)
+	## K1-121: Bolzen liegen im selben Vorrat; [pfeil] merkt je Waffe eine Wahl, eine neue ersetzt nur die ihrer Waffe (Pfeile.waehle)
 	var pfeile: Variant = null
-	var pfeil := ""
+	var pfeil := "":
+		set(id): pfeil = Pfeile.waehle(pfeil, id)
 	var verschossen := {}
 	var pfeil_sagen: Array = []
 
@@ -440,9 +442,13 @@ class Fighter:
 		verschossen[id] = int(verschossen.get(id, 0)) + 1
 		pfeil = id
 		if int(pfeile[id]) == 0:
-			pfeil = pfeilart()
-			pfeil_sagen = [id, pfeil]
+			pfeil_sagen = [id, pfeilart()]
 		return Pfeile.art(id)
+
+	## K1-121: führt er in diesem Kampf eine Waffe der Gruppe [gruppe], auch wenn sie leer weggelegt ist (leere_ablegen)?
+	var abgelegt: Array = []
+	func fuehrt(gruppe: String) -> bool:
+		return gruppe in abgelegt or main_weapon() != null and BrsKampf.waffe_held(b, main_weapon()) == gruppe or second != null and BrsKampf.waffe_held(b, second, true) == gruppe
 
 	## hat die andere Waffe etwas zu verschießen (oder braucht nichts)?
 	func kann_ziehen() -> bool:
@@ -1995,6 +2001,7 @@ func leere_ablegen(f: Fighter) -> void:
 	if f == null or f.hero == null:
 		return
 	while f.wuerfe() == 0:
+		f.abgelegt.append(BrsKampf.waffe_held(f.b, f.weapon(), f.zweite()))
 		if f.nutzt_pfeile(f.weapon(), f.zweite()) and f.kann_ziehen():     # K1-120: der Bogen bleibt sein Bogen, nur der Köcher ist leer
 			f.drawn = not f.drawn
 		elif f.zweite():

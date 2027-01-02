@@ -119,19 +119,26 @@ static func braten(z: Zustand, hw: BrsHeld, gut: bool, zu_frueh := false) -> Str
 const SCHNITZEN := {"de": "Pfeile schnitzen", "en": "Whittle arrows"}
 const SCHNITZEN_INFO := {"de": "%d Stunden, %d Pfeile", "en": "%d hours, %d arrows"}
 const SCHNITZEN_INFO_1 := {"de": "%d Stunden, %d Pfeil", "en": "%d hours, %d arrow"}
-static func schnitzbar(z: Zustand, hw: BrsHeld) -> int:
-	return Pfeile.schnitzbar(hw.fertigkeit("Jagd"), z.anzahl(String(Pfeile.w()["schnitzen"]["art"])), z.koecher_platz())
+# K1-121: dasselbe fuer die Armbrust ([gruppe] wie in werte.json „pfeile“); Einzahl und Mehrzahl sind auf Deutsch gleich
+const SCHNITZEN_B := {"de": "Bolzen schnitzen", "en": "Whittle bolts"}
+const SCHNITZEN_B_INFO := {"de": "%d Stunden, %d Bolzen", "en": "%d hours, %d bolts"}
+const SCHNITZEN_B_INFO_1 := {"de": "%d Stunden, %d Bolzen", "en": "%d hours, %d bolt"}
+static func schnitzen_text(gruppe: String) -> Dictionary: return SCHNITZEN_B if gruppe == "Armbrust" else SCHNITZEN
+static func schnitz_art(gruppe: String) -> String: return Pfeile.fuer(String(Pfeile.w()["schnitzen"]["art"]), gruppe)
+static func schnitzbar(z: Zustand, hw: BrsHeld, gruppe := "Bogen") -> int:
+	return Pfeile.schnitzbar(hw.fertigkeit("Jagd"), z.anzahl(schnitz_art(gruppe)), z.koecher_platz(gruppe))
 
-static func schnitzen_info(z: Zustand, hw: BrsHeld) -> String:
-	if z.koecher_platz() < 1: return Sprache.t(Laden.KOECHER_VOLL)
-	var n := schnitzbar(z, hw)
-	return Sprache.t(SCHNITZEN_INFO_1 if n == 1 else SCHNITZEN_INFO) % [int(Pfeile.w()["schnitzen"]["minuten"]) / 60, n]
+static func schnitzen_info(z: Zustand, hw: BrsHeld, gruppe := "Bogen") -> String:
+	if z.koecher_platz(gruppe) < 1: return Sprache.t(Laden.KOECHER_VOLL)
+	var n := schnitzbar(z, hw, gruppe)
+	var worte: Array = [SCHNITZEN_B_INFO_1, SCHNITZEN_B_INFO] if gruppe == "Armbrust" else [SCHNITZEN_INFO_1, SCHNITZEN_INFO]
+	return Sprache.t(worte[0 if n == 1 else 1]) % [int(Pfeile.w()["schnitzen"]["minuten"]) / 60, n]
 
 ## die Zeit vergeht, die Pfeile stecken im Koecher, Jagd ist geuebt; zurueck die Notiz („Geschnitzter Pfeil ×6“)
-static func schnitze(z: Zustand, hw: BrsHeld) -> String:
-	var n := schnitzbar(z, hw)
-	if n < 1: return schnitzen_info(z, hw)
-	var id := String(Pfeile.w()["schnitzen"]["art"])
+static func schnitze(z: Zustand, hw: BrsHeld, gruppe := "Bogen") -> String:
+	var n := schnitzbar(z, hw, gruppe)
+	if n < 1: return schnitzen_info(z, hw, gruppe)
+	var id := schnitz_art(gruppe)
 	vergeht(z, int(Pfeile.w()["schnitzen"]["minuten"]))
 	z.dazu(id, n)
 	z.uebe("Jagd")

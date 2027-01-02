@@ -467,7 +467,7 @@ static func eigene_haut(fi) -> bool:
 ## Kandidaten „Pro_…“ aus der UAL Pro), übertragen wie HeldFigur.bewegungen. Fehlen die Dateien (Bau ohne Kaufmodelle) oder
 ## steht ALTHELD=1, bleibt der bisherige Held (held.bin).
 const KAMPF_BEW := "res://daten/kampf-bewegungen.bin"
-const KAMPF_SCHLEIFEN := ["Kampfstehen", "P1_IdleCombat", "P2_IdleCombat", "P2_IdleBlock", "Pro_Sword_Idle", "SS_IdleCombat", "SS_WalkForward", "SS_RunForward", "SS_WalkBackwards", BOGEN_RUHE]
+const KAMPF_SCHLEIFEN := ["Kampfstehen", "P1_IdleCombat", "P2_IdleCombat", "P2_IdleBlock", "Pro_Sword_Idle", "SS_IdleCombat", "SS_WalkForward", "SS_RunForward", "SS_WalkBackwards", BOGEN_RUHE, ARMBRUST_RUHE]
 ## 406: was held_kampf.py zu den Bewegungen misst (Tempo von Gehen und Rennen, Griff von Schild und Schwert, Aufschlag)
 const KAMPF_INFO := "res://daten/kampf-bewegungen.json"
 ## 438a: Sturz_<lage> und Auf_<lage> des Kaufhelden (sturz_kampf.py), Waffe und Schild schon beim Bau vom Körper freigerechnet
@@ -646,6 +646,7 @@ func _kaufheld() -> Node3D:
 		lib.add_animation(e[1], an)
 	_angriff_gang(lib)
 	_einhand_stich_klonen(lib)
+	_armbrust_bewegung(lib, sk, pfad, f)
 	kauf = true
 	return m
 
@@ -837,7 +838,7 @@ func _handwaffe_sichtbar(zeigen: bool) -> void:
 		if at.has_meta("was") and String(at.get_meta("was")) == _wurf_hand_meta:
 			at.visible = zeigen
 
-## Kennung des Modells der Waffe in der Hand, "" ohne Waffe oder ohne Modell (die Armbrust hat noch keins)
+## Kennung des Modells der Waffe in der Hand, "" ohne Waffe oder ohne Modell
 func _waffe_id() -> String:
 	var w = _in_hand()
 	if w == null or String(w.id) == "":
@@ -862,10 +863,148 @@ func _waffe_id() -> String:
 	return String(w.id)
 
 
+## Bogen, nicht Armbrust („crossbow“ enthält „bow“, K1-045)
+static func _ist_bogen(id: String) -> bool:
+	return id.contains("bow") and not id.contains("crossbow")
+
+
 ## 999: der Bogen steht in der linken Faust (alt Dress.bow: „A bow in the left hand, standing upright“), jede andere Waffe rechts
 func _waffenhand() -> String:
 	var w = _in_hand()
-	return "L" if w != null and bool(w.ranged) and String(w.id).contains("bow") else "R"
+	return "L" if w != null and bool(w.ranged) and _ist_bogen(String(w.id)) else "R"
+
+
+## K1-045 Armbrust: die abgenommene Schussbewegung (regeln/armbrust_schuss.json), ihr erstes Bild ist die Ruhe im Kampf. In jeder anderen
+## Bewegung (Gang, Wende, Zucken, Ausweichen) hält ArmbrustHaltung die Arme in dieser Ruhe; Werte: waffen_stopp.json „armbrust“
+const ARMBRUST_RUHE := "Armbrust_ruhe"
+func _armbrust() -> bool:
+	return kauf and fighter.monster == null and anim != null and anim.has_animation(ARMBRUST_RUHE) and Tragen.art_von(_waffe_id()) == "armbrust"
+
+
+func _armbrust_bewegung(lib: AnimationLibrary, sk: Skeleton3D, pfad: String, becken: float) -> void:
+	var r := Tragen.armbrust_regel()
+	if r.is_empty() or Tragen.armbrust_bewegung().is_empty():
+		return
+	for nm: String in [String(r["schuss"]), ARMBRUST_RUHE]:
+		var an := Tragen.armbrust_animation(sk, pfad, becken, nm == ARMBRUST_RUHE)
+		an.loop_mode = Animation.LOOP_LINEAR if nm == ARMBRUST_RUHE else Animation.LOOP_NONE
+		if lib.has_animation(nm):
+			lib.remove_animation(nm)
+		lib.add_animation(nm, an)
+
+
+class ArmbrustHaltung extends ZweiStuetzhand:
+	var arme := 1.0      # Anteil der Ruhe an den Armen
+	var rumpf := 1.0
+	var links := 1.0     # Anteil der linken Hand am Schaft
+	var bild := 0.0      # Bild der Schussbewegung, 0 = Ruhe; die Haltung je Volk (ArmHold) verzöge sonst das Zielen (Orkblütiger 9 Grad)
+
+	func _process(dt: float) -> void:
+		super(dt)
+		if anim == null:
+			return
+		var r := Tragen.armbrust_regel()
+		var nm := String(anim.current_animation)
+		var frei: bool = (r["frei"] as Array).any(func(x: String) -> bool: return nm.begins_with(x))
+		var fps := float(Tragen.armbrust_bewegung()["fps"])
+		var ende := float(r["ende_s"]) * fps
+		if nm == String(r["schuss"]):
+			bild = clampf(anim.current_animation_position * fps, 0.0, ende)
+		elif bild > float(r["ziel_bild"]):     # unterbrochen: weich zurück in die Ruhe
+			bild = move_toward(bild, ende, dt * fps * float(r["zurueck_tempo"]))
+			if bild >= ende:
+				bild = 0.0
+		else:
+			bild = move_toward(bild, 0.0, dt * fps * float(r["zurueck_tempo"]))
+		var je := dt / maxf(float(r["blende_s"]), 0.01)
+		arme = move_toward(arme, 0.0 if frei else 1.0, je)
+		rumpf = move_toward(rumpf, 0.0 if frei else float((r["rumpf_je"] as Dictionary).get(nm, 1.0)), je)
+		links = move_toward(links, 0.0 if frei else 1.0, je)
+
+	func cache_schluessel() -> Array:
+		return [bool(active), arme, rumpf, links, bild]
+
+	func _process_modification() -> void:
+		var sk := get_skeleton()
+		if sk == null or modell == null:
+			return
+		Tragen.armbrust_haltung(sk, arme, rumpf, bild)
+		var b := (sk.global_transform.affine_inverse() * modell.global_transform).basis.orthonormalized()
+		Tragen.armbrust_links(sk, Basis(b.x, b.z, b.y), links)
+		if links <= 0.0:
+			return
+		# die Finger um den Schaft wie an jeder Zweihandwaffe (ZweiStuetzhand), am Griffpunkt der Armbrust
+		if regel.is_empty():
+			regel = lade_regel().merged(Tragen.armbrust_regel()["griff_l"], true)
+		var vorher := {}
+		if links < 1.0:
+			for i in sk.get_bone_count():
+				vorher[i] = sk.get_bone_pose_rotation(i)
+		# am Schaft nur so weit vorn, wie der linke Arm reicht: sonst zöge ZweiStuetzhand die Waffe mit dem rechten Arm heran,
+		# der Kolben läge im Körper
+		_grip_l_gelesen = true
+		_grip_l_cache = Tragen._v(regel["grip_l_lokal"])
+		var hl: Dictionary = Tragen.armbrust_regel()["hand_l"]
+		var w := Tragen.faust_waffe(sk, "r", welche)
+		var faust := Tragen._v(Tragen.faust_daten(welche)["waffe_ursprung"]) * Tragen.faust_rahmen(sk, "l").basis.x.length()
+		var gelenk := w.basis.orthonormalized() * Vector3(faust.x, 0.0, absf(faust.z))     # vom Griffpunkt zum Handgelenk: Finger quer, Hand darunter
+		var schulter := sk.get_bone_global_pose(sk.find_bone("upperarm_l")).origin
+		var weit := (sk.get_bone_rest(sk.find_bone("lowerarm_l")).origin.length() + sk.get_bone_rest(sk.find_bone("hand_l")).origin.length()) * float(regel["max_arm_anteil"])
+		while schulter.distance_to(w * _grip_l_cache + gelenk) > weit and _grip_l_cache.y > float(regel["y_min"]):
+			_grip_l_cache.y -= float(hl["hand_schritt_m"])
+		super()
+		Tragen.faust_feste(sk, "l", String(regel["faust"]))     # der Schaft ist dicker als ein Schwertgriff
+		for i: int in vorher:
+			sk.set_bone_pose_rotation(i, (vorher[i] as Quaternion).slerp(sk.get_bone_pose_rotation(i), links))
+
+
+## K1-045: was kampf_ui.gd und kampfort.gd vom Schuss wissen wollen, wie schuss_held.gd; der Bolzen liegt auf der Schiene statt an der Zughand
+class SchussArmbrust extends SchussHeld:
+	func einrichten(f: Node3D, _ap: AnimationPlayer) -> bool:
+		var r := Tragen.armbrust_regel()
+		figur = f
+		bewegung = String(r["schuss"])
+		LOS = float(r["los_s"])
+		DAUER = float(r["ende_s"])
+		return true
+
+	func _waffe() -> Node3D:
+		return figur.model.find_child("Waffe", true, false) as Node3D if figur != null and figur.model != null else null
+
+	func pfeil_lang() -> float:
+		var w := _waffe()
+		return 0.0 if w == null else float(Tragen.armbrust_regel()["bolzen_m"]) * w.global_basis.get_scale().y
+
+	func pfeil_in_hand() -> bool:
+		return false
+
+	func sehne_zug() -> float:
+		return 0.0
+
+	func hand_welt(sk: Skeleton3D, sd: String) -> Variant:
+		var w := _waffe()
+		if not sd.to_lower().ends_with("_r") or w == null:
+			return super(sk, sd)
+		return null if t < 0.0 else w.global_transform * Tragen._v(Tragen.armbrust_regel()["nocke"])
+
+
+## der Bolzen, der in Ruhe auf der Schiene liegt; im Schuss zeigt ihn der, der losfliegt, danach legt der Held neu an (neu_s)
+var armbrust_bolzen: Node3D = null
+func _bolzen_auflegen(w: Node3D) -> void:
+	if kampfort == null or kampfort.get("ui") == null:
+		return
+	var r := Tragen.armbrust_regel()
+	armbrust_bolzen = kampfort.ui.pfeil_koerper(float(r["bolzen_m"]))
+	armbrust_bolzen.name = "Bolzen"
+	armbrust_bolzen.transform = Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Tragen._v(r["nocke"]))     # Pfeil nach -Z, Schaft nach +Y
+	w.add_child(armbrust_bolzen)
+
+
+func _bolzen_takt() -> void:
+	if armbrust_bolzen == null or not is_instance_valid(armbrust_bolzen):
+		return
+	var t: float = schuss_armbrust.t if schuss_armbrust != null else -1.0
+	armbrust_bolzen.visible = not down and (t < 0.0 or t >= float(Tragen.armbrust_regel()["neu_s"]))
 
 
 ## 999: nach „Waffe wechseln“ die andere Waffe in der Hand (die Meldung der Regeln bringt „drawn“, kampfort.gd); eine zweihändige
@@ -984,6 +1123,8 @@ func _feste_faust(sk: Skeleton3D, main: String) -> void:
 		sk.remove_child(alt)
 		alt.queue_free()
 	var welche := "einhand" if Tragen.gang_von(main, false) == "einhand" or not Arena.stoss_regel(main).is_empty() or main in _zwei_waffen() else ("stab" if Tragen.art_von(main) == "stab" else "")
+	if Tragen.art_von(main) == "armbrust":     # K1-045
+		welche = "einhand"
 	var s_ := "r"
 	if _waffenhand() == "L":     # 4.4.1 Bogen links: eigene feste Faust, die linke Hand gespiegelt
 		welche = "bogen" if Tragen.art_von(main) == "bogen" else ""
@@ -993,6 +1134,14 @@ func _feste_faust(sk: Skeleton3D, main: String) -> void:
 	for at in sk.find_children("*", "BoneAttachment3D", true, false):
 		if at.has_meta("was") and String(at.get_meta("was")) == main and at.get_child_count() > 0:
 			var w_node := at.get_child(0) as Node3D
+			if Tragen.art_von(main) == "armbrust":
+				var ah := ArmbrustHaltung.new()
+				ah.name = "ZweiStuetzhand"     # derselbe Platz vor der festen Faust, dieselbe Abfrage im Schichten-Schlüssel
+				ah.waffe = w_node
+				ah.modell = model
+				ah.anim = anim
+				sk.add_child(ah)
+				_bolzen_auflegen(w_node)
 			if s_ == "r" and main in _zwei_waffen():
 				var zs := ZweiStuetzhand.new()
 				zs.name = "ZweiStuetzhand"
@@ -1054,7 +1203,7 @@ func _fokus_fest(sk: Skeleton3D, fokus_id: String) -> void:
 		return
 	for at in sk.find_children("*", "BoneAttachment3D", true, false):
 		if at.has_meta("was") and String(at.get_meta("was")) == fokus_id and at.get_child_count() > 0:
-			var ff := preload("res://kampf/feste_faust.gd").new()
+			var ff := preload("res://kampf/buch_hand.gd").halter(fokus_id)     # Buch am Rücken, sonst feste Faust
 			ff.name = "FokusFesteFaust"
 			ff.waffe = at.get_child(0) as Node3D
 			ff.knochen = sk.find_bone((at as BoneAttachment3D).bone_name)
@@ -1253,6 +1402,7 @@ func _arm_goblin() -> void:
 		else:
 			sch.free()
 			print("601 Schuss %s: Gerüst ohne Arme" % fighter.id)
+		HeldFigur.held_koecher(model, sk, true, true, false, true)     # K1-045 (Chef 02.01.): auch der Späher trägt seine Pfeile auf dem Rücken
 	if _gob_art() == SHAMAN:     # Augen und der Schädel am Stab glimmen grün (Eckfarbe mit Alpha 0; goblin.py, waffen.py)
 		for m in mats:
 			m.set_shader_parameter("glut", 1.8)     # Runde 1b (Prüfer 1a: nicht zu sehen) 2,5; 1c (Prüfer 1b: gelb statt grün) 1,8
@@ -1330,7 +1480,7 @@ func _hold(sk: Skeleton3D, side: String, what: String, grip := GRIP_CM * CM, pal
 			o = Vector3(0, grip * 0.35, 0) - inward * 4.0 * CM + front * 3.0 * CM     # gedreht stach die Faust durchs Brett
 		else:
 			o = Vector3(0, grip * 0.35, 0) - inward * 4.0 * CM
-	elif what.contains("bow"):
+	elif _ist_bogen(what):
 		# 348.7 Späher: Bogen ungespannt in Ruhe wie Dress.bow: aufrecht in der Faust, der obere Wurfarm 15° zum Gegner geneigt,
 		# die Sehne zum Körper
 		var up := (-down * cos(deg_to_rad(15.0)) + fwd * sin(deg_to_rad(15.0))).normalized()
@@ -1383,7 +1533,7 @@ func _hold(sk: Skeleton3D, side: String, what: String, grip := GRIP_CM * CM, pal
 		var edge := (fwd - ax * fwd.dot(ax)).normalized()
 		b = Basis(edge, ax, edge.cross(ax))
 		o = Vector3(0, grip, 0) + inward * palm
-	elif not faust.is_empty() and not what.contains("bow") and what not in STAFFS:
+	elif not faust.is_empty() and not _ist_bogen(what) and what not in STAFFS:
 		# 403 Kaufkörper: Griff im Faustloch, Klinge (Stab) längs des Faustlochs zum Daumen hin, Schneide in der Ebene mit dem Handknochen
 		var ax: Vector3 = (faust["achse"] as Vector3).normalized()
 		var edge := Vector3.UP - ax * Vector3.UP.dot(ax)
@@ -1407,7 +1557,7 @@ func _hold(sk: Skeleton3D, side: String, what: String, grip := GRIP_CM * CM, pal
 	w.transform = Transform3D(Basis(b.x * size, b.y * size, b.z * size), o)
 	# 999: der Bogen des Helden links ist seine Waffe (cast_point: der Pfeil geht vom Bogen aus); beim Späher bleibt es, wie es war
 	var ist_fokus := String(Katalog.eintrag(what).get("art", "")) == "fokus"
-	w.name = "Waffe" if side == "R" or (fighter.monster == null and what.contains("bow")) else ("Fokus" if ist_fokus else "Schild")
+	w.name = "Waffe" if side == "R" or (fighter.monster == null and _ist_bogen(what)) else ("Fokus" if ist_fokus else "Schild")
 	w.set_meta("stab", what in STAFFS or what in ["staff-schamane", "wand"])     # 348.7b: Zauber ab der Stabspitze (cast_point); 1587 Zauberstab
 	# 175 C (Chef 17.12., 08:15; Griff am Ende, Sokrates 08:16 „Punkt 1, der Griff am Ende … passen so“): in Stab_vor und Stab_sprung hält
 	# der Held den Stab wie der Satz sein Schwert (regeln/stab.json, Handrahmen wie der Schild oben), die Mitte mitte_m vor der Hand;
@@ -1666,7 +1816,7 @@ func _play(name: String, blend := 0.15, ab := 0.0) -> void:
 		# Chef 20.12. (Kampfstehen ohne Schild): Hieb, Treffer und Ausweichen beginnen in der Haltung mit Schild; aus der erhobenen Klinge
 		# sprang sie mit der kurzen Blende (0,03–0,08 s). Die Paraden P1_ beginnen schon in der neuen Haltung
 		# (ebenso aus der Haltung mit Bogen)
-		if anim.current_animation == "P1_IdleCombat" and not name.begins_with("P1_") or anim.current_animation == _zwei_ruhe() and name != _zwei_ruhe() and not name.begins_with("P2_") or anim.current_animation == BOGEN_RUHE and name != BOGEN_RUHE:
+		if anim.current_animation == "P1_IdleCombat" and not name.begins_with("P1_") or anim.current_animation == _zwei_ruhe() and name != _zwei_ruhe() and not name.begins_with("P2_") or anim.current_animation == BOGEN_RUHE and name != BOGEN_RUHE or anim.current_animation == ARMBRUST_RUHE and name != ARMBRUST_RUHE and name != String(Tragen.armbrust_regel().get("schuss", "")):
 			blend = maxf(blend, float(_parade_gegner_regel().get("held_stand_blende_s", 0.0)))
 		if name in PARTEI_GRUND and (name == BOGEN_RUHE) != (anim.current_animation == BOGEN_RUHE):     # K1-021: zwischen Sehne und Klinge
 			blend = maxf(blend, float(SchussHeld.lade().get("ruhe_blende_s", 0.0)))
@@ -1736,7 +1886,7 @@ func _play(name: String, blend := 0.15, ab := 0.0) -> void:
 ## Ruhebewegung der UAL (Idle_Loop, aus ihr Kampfstehen in kampf.py) atmet selbst zweimal in 2,5 s (Schulter 2,1 cm, Kopf 4°; gemessen
 ## 01.11.), beide Helden im Gleichtakt: in den Ruhebewegungen des Kampfs bleibt darum ihr erstes Bild stehen (_ohne_atem), das auch
 ## Anfang und Ende jeder Kampfbewegung ist, und nur die Schicht atmet.
-const ATEM_RUHE := ["Kampfstehen", "P1_IdleCombat", "P2_IdleCombat", "P2_IdleBlock", "Stehen", "SS_IdleCombat", BOGEN_RUHE]
+const ATEM_RUHE := ["Kampfstehen", "P1_IdleCombat", "P2_IdleCombat", "P2_IdleBlock", "Stehen", "SS_IdleCombat", BOGEN_RUHE, ARMBRUST_RUHE]
 var atem = null
 
 func _atem_an() -> void:
@@ -1957,7 +2107,7 @@ func _einhand_ohne_schild() -> bool:
 		return false
 	var w: Variant = _in_hand()
 	var main: String = "" if w == null or w.get("id") == null else String(w.get("id"))
-	if main == "" or Tragen.art_von(main) == "bogen" or main in Tragen.GANG_BOGEN:
+	if main == "" or Tragen.art_von(main) in ["bogen", "armbrust"] or main in Tragen.GANG_BOGEN:
 		return false
 	if Tragen.art_von(main) == "stab" or (Tragen.gang_von(main, false) == "axt" and Arena.stoss_regel(main).is_empty()):     # wer stößt, führt einhändig
 		return false
@@ -2020,6 +2170,9 @@ func _idle(blende := -1.0) -> void:
 		return
 	if _bogen_haltung():
 		_play(BOGEN_RUHE, blende if blende >= 0.0 else 0.2)
+		return
+	if _armbrust():
+		_play(ARMBRUST_RUHE, blende if blende >= 0.0 else 0.2)
 		return
 	if kauf and anim and anim.has_animation("Kampfstehen") and not _stab():
 		# 403: die Klinge liegt im Faustloch wie in kampf.py; in Stehen (UAL) zeigte sie waagerecht nach vorn auf Hüfthöhe
@@ -2097,6 +2250,7 @@ func _process(_dt: float) -> void:
 		_paw_shadow_update()
 	_schritt_sync(_dt)
 	if fighter.monster == null:
+		_bolzen_takt()
 		_koecher_griff_takt()
 		_partei_blick(_dt)
 	# 2188.4 Sichtung (wege_15894 durch: der Grabhund drehte in Ruhe zum Helden, während der nah an ihm vorbei vorstieß): kein Drehen in
@@ -2572,7 +2726,7 @@ func _schritt_sync(dt: float) -> void:
 var wende := ""
 var wende_start := 0.0
 var _wende_kurve = null     # Leute.kauf_wende(anim), einmal je Figur
-const PARTEI_GRUND := ["SS_IdleCombat", "P1_IdleCombat", "P2_IdleCombat", "P2_IdleBlock", "Kampfstehen", "Stehen", "Pro_Sword_Idle", BOGEN_RUHE]
+const PARTEI_GRUND := ["SS_IdleCombat", "P1_IdleCombat", "P2_IdleCombat", "P2_IdleBlock", "Kampfstehen", "Stehen", "Pro_Sword_Idle", BOGEN_RUHE, ARMBRUST_RUHE]
 ## 2179: Grad je Sekunde, mit denen Held und Gefährten zu einer neuen Richtung drehen (Losgehen, Ausholen): bei 30 Bildern/s 12° je Bild
 const PARTEI_DREH_DPS := 360.0
 ## 2179: so schnell dreht die Partei vor dem Losgehen mit der Drehbewegung (Spitze der weichen Wende, drehen_15894: 135°/s)
@@ -2607,10 +2761,10 @@ func _drehe_vor(dir: Vector3, t: float) -> void:
 	anim.play(n, Leute.WENDE_BLEND * (maxf(takt, 1.0) if anim.current_animation == "P1_IdleCombat" else 1.0))
 	anim.seek(0.0, true)
 	anim.speed_scale = takt
-	if _bogen_haltung() or _zweihand_schwert():     # die angehängte Haltung begänne sonst ohne Blende (Hand 21 cm in einem Bild)
-		var zr := BOGEN_RUHE if _bogen_haltung() else _zwei_ruhe()
+	if _bogen_haltung() or _zweihand_schwert() or _armbrust():     # die angehängte Haltung begänne sonst ohne Blende (Hand 21 cm in einem Bild)
+		var zr := BOGEN_RUHE if _bogen_haltung() else (ARMBRUST_RUHE if _armbrust() else _zwei_ruhe())
 		anim.set_blend_time(n, zr, float(_parade_gegner_regel().get("held_stand_blende_s", 0.0)))
-	for g in ([BOGEN_RUHE] if _bogen_haltung() else ([_zwei_ruhe()] if _zweihand_schwert() else PARTEI_GRUND)):     # 2199: endet die Wende vor dem nächsten Tun, steht er in der Grundhaltung, nicht ohne Bewegung
+	for g in ([BOGEN_RUHE] if _bogen_haltung() else ([_zwei_ruhe()] if _zweihand_schwert() else ([ARMBRUST_RUHE] if _armbrust() else PARTEI_GRUND))):     # 2199: endet die Wende vor dem nächsten Tun, steht er in der Grundhaltung, nicht ohne Bewegung
 		if anim.has_animation(g):
 			anim.queue(g)
 			break
@@ -4595,7 +4749,8 @@ func setze_koecher_voll(voll: bool) -> void:
 		HeldFigur.setze_koecher_voll(sk, voll)
 
 func _koecher_aktualisieren(sk: Skeleton3D, main: String) -> void:
-	HeldFigur.held_koecher(model, sk, kauf and fighter.monster == null and Tragen.art_von(main) == "bogen", koecher_voll)
+	var fern := Tragen.art_von(main)
+	HeldFigur.held_koecher(model, sk, kauf and fighter.monster == null and fern in ["bogen", "armbrust"], koecher_voll, fern == "armbrust")
 
 func _koecher_griff_daten() -> Dictionary:
 	return HeldFigur.koecher_daten().get("pfeilgriff", {})
@@ -4722,7 +4877,7 @@ func _koecher_griff_takt() -> void:
 		_play(BOGEN_RUHE, float(gd.get("aus_blende_s", 0.0)))
 
 func _schuss_fertig() -> void:
-	if schuss != null and schuss == schuss_held:     # (7) Teil B: gilt nur für diesen Schuss (der Held kann die Waffe wechseln)
+	if schuss != null and schuss in [schuss_held, schuss_armbrust]:     # (7) Teil B: gilt nur für diesen Schuss (der Held kann die Waffe wechseln)
 		schuss = null
 	_face()
 	if not _starte_koecher_griff():
@@ -4731,17 +4886,26 @@ func _schuss_fertig() -> void:
 
 ## (7) Teil B (Chef 06.12., 19:28: Schuss für Held und Söldner): Held und Gefährten auf dem Kaufkörper mit einem Bogen in der Hand
 ## schießen mit der gekauften Bewegung (schuss_held.gd, daten/schuss-bewegungen.bin). Setzt dafür [schuss] für diesen einen Angriff,
-## strike() und der Pfeil (kampf_ui.gd) gehen dann denselben Weg wie beim Späher. Armbrust nicht (Auftrag, Klärung 7). Nur Bild.
+## strike() und der Pfeil (kampf_ui.gd) gehen dann denselben Weg wie beim Späher. Armbrust: SchussArmbrust (K1-045). Nur Bild.
 var schuss_held: Node = null
+var schuss_armbrust: Node = null
 func _schuss_waehlen(spell: bool, ranged: bool) -> void:
 	if fighter.monster != null:
 		return
-	if schuss != null and schuss == schuss_held:
+	if schuss != null and schuss in [schuss_held, schuss_armbrust]:
 		schuss = null
 	if spell or not ranged or not kauf or anim == null:
 		return
 	var w: Variant = _in_hand()
-	if w == null or not String(w.id).contains("bow") or String(w.id).contains("crossbow"):
+	if _armbrust():
+		if schuss_armbrust == null:
+			schuss_armbrust = SchussArmbrust.new()
+			schuss_armbrust.name = "SchussArmbrust"
+			schuss_armbrust.einrichten(self, anim)
+			add_child(schuss_armbrust)
+		schuss = schuss_armbrust
+		return
+	if w == null or not _ist_bogen(String(w.id)):
 		return
 	if _schuss_held_da():
 		schuss = schuss_held
@@ -4951,8 +5115,8 @@ func strike(other, e: Dictionary) -> int:
 		# fliegt beim Lösen (kampf_ui.gd _pfeil_flug)
 		_schnaufen(0.6)
 		_face_klein(other.position - position)
-		var steh := BOGEN_RUHE if schuss == schuss_held and _bogen_haltung() else "Stehen"
-		if steh != BOGEN_RUHE or anim.current_animation != BOGEN_RUHE:     # schon in ihr: nochmal anspielen nahm dem Schuss die Blende
+		var steh := BOGEN_RUHE if schuss == schuss_held and _bogen_haltung() else (ARMBRUST_RUHE if schuss == schuss_armbrust and _armbrust() else "Stehen")
+		if steh == "Stehen" or anim.current_animation != steh:     # schon in ihr: nochmal anspielen nahm dem Schuss die Blende
 			_play(steh, 0.1)
 		schuss.schiessen(other.position + Vector3.UP * (other.head().y - other.position.y) * 0.7)
 		if not schuss.fertig.is_connected(_schuss_fertig):
@@ -6504,6 +6668,8 @@ func cast_point():
 	if model == null:
 		return null
 	var w := model.find_child("Waffe", true, false) as Node3D
+	if w != null and _armbrust():     # K1-045: auf der Schiene vor der Nuss, nicht der Griff
+		return w.global_transform * (Tragen._v(Tragen.armbrust_regel()["nocke"]) + Vector3.UP * float(Tragen.armbrust_regel()["bolzen_m"]) * float(Tragen.armbrust_regel()["ab_anteil"]))
 	var off := model.find_child("Schild", true, false) as Node3D
 	if off != null and off.get_meta("stab", false):     # Schamane: Stab links (Runde 4)
 		w = off
@@ -7419,9 +7585,29 @@ static func _an_haut(c: Array, r: float, s: float, enden: Array) -> Array:
 const RUMPF_TEILE := ["spine", "chest", "belly", "waist", "body", "torso", "abdomen", "thorax", "neck", "hals", "root", "pelvis", "brust", "ruecken", "bone00"]
 const BRUST_AB := 0.45     # Mensch: von Becken zum Hals erst ab diesem Anteil (Brust, nicht Bauch)
 func treffpunkt_fern(von: Vector3) -> Vector3:
+	return _naechste_haut(_rumpf_fern(koerper()), von)
+
+
+static func _naechste_haut(rumpf: Array, von: Vector3) -> Vector3:
+	var best := Vector3.INF
+	var naechst := INF
+	for c: Array in rumpf:
+		var p := _haut_zu(c, Geometry3D.get_closest_point_to_segment(von, c[0], c[1]), von)
+		if von.distance_to(p) < naechst:
+			naechst = von.distance_to(p)
+			best = p
+	return best
+
+
+static func _haut_zu(c: Array, q: Vector3, von: Vector3) -> Vector3:
+	return q + (von - q).normalized() * float(c[2])
+
+
+## die Kapseln des Rumpfs aus [ks] (koerper) für ein Geschoss
+func _rumpf_fern(ks: Array) -> Array:
 	var rumpf: Array = []
 	if fighter.monster == null:
-		for c: Array in kapseln():
+		for c: Array in ks:
 			if float(c[2]) >= 0.13:     # MENSCH_KAPSELN: nur Becken–Brust (0,17) und Brust–Hals (0,14)
 				rumpf.append(c)
 		if rumpf.size() == 2:     # eine Strecke ab BRUST_AB von Becken zum Hals
@@ -7429,22 +7615,208 @@ func treffpunkt_fern(von: Vector3) -> Vector3:
 			var b: Vector3 = rumpf[1][1]
 			rumpf = [[a.lerp(b, BRUST_AB), b.lerp(a, 0.1), float(rumpf[1][2])]]
 	else:
-		for c: Array in koerper():
+		for c: Array in ks:
 			var nm := String(c[3]).to_lower() if c.size() > 3 else ""
 			for w: String in RUMPF_TEILE:
 				if nm.contains(w):
 					rumpf.append(c)
 					break
-	var best := Vector3.INF
-	var naechst := INF
-	for c: Array in rumpf:
-		var q: Vector3 = Geometry3D.get_closest_point_to_segment(von, c[0], c[1])
-		var d: Vector3 = von - q
-		var p: Vector3 = q + (d.normalized() * float(c[2]) if d.length() > 0.001 else Vector3.ZERO)
-		if von.distance_to(p) < naechst:
-			naechst = von.distance_to(p)
-			best = p
+	return rumpf
+
+
+## K1-045 (Chef 02.01.: die Spitze steckt im Körper, das Blut kommt genau dort; 2188-regelseite.md Abschnitt 3: ein Treffer endet am
+## Körper, am Schild vorbei): wo Pfeil oder Bolzen aus [von] steckt: {"haut": Stelle an der Oberfläche, "tief": Mitte des Körperteils
+## dahinter, dort liegt die Spitze, "dick": so tief steckt sie nach den Kapseln, "radius" des
+## Teils, "knochen", an dem er hängt, samt "lage", "am_knochen": "tief" in dessen Raum}. Erst der Rumpf, so nah wie möglich an treffpunkt_fern, dann die übrigen Teile, die dicksten zuerst; frei heißt: kein Schild liegt davor, und der Körper beginnt nicht viel früher (_vor_haut). [alt] (das letzte Ergebnis im Flug)
+## bleibt, solange es frei ist. Leer ohne Gerüst. Zahlen: waffen_stopp.json „fern“
+func einschlag_fern(von: Vector3, alt := {}) -> Dictionary:
+	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
+	if sk == null:
+		return {}
+	# die Strecke ab der Wurzel des Gerüsts (am Boden unter der Figur) ist kein Körperteil
+	var ks := koerper().filter(func(c: Array) -> bool: return c.size() <= 3 or sk.get_bone_parent(sk.get_bone_parent(sk.find_bone(String(c[3])))) >= 0)
+	var rumpf := _rumpf_fern(ks)
+	if rumpf.is_empty():
+		return {}
+	var nah := _naechste_haut(rumpf, von)
+	var rest := ks.filter(func(c: Array) -> bool: return not rumpf.any(func(x: Array) -> bool: return c == x))
+	if fighter.monster == null:     # der Rumpf des Menschen ist eine Strecke aus den ersten zwei Kapseln
+		rest = ks.filter(func(c: Array) -> bool: return float(c[2]) < 0.13)
+	var schilde := _schild_kaesten()
+	var teile := rumpf + rest
+	var regel: Dictionary = _waffen_stopp_regel()["fern"]
+	var proben := int(regel["proben"])
+	var stellen := []     # [Rumpf zuerst, Abstand oder Dicke, Teil, Anteil]
+	if not alt.is_empty() and int(alt["teil"]) < teile.size():
+		stellen.append([-1, 0.0, alt["teil"], alt["anteil"]])
+	for i in teile.size():
+		for n in proben:
+			var t := (n + 0.5) / proben     # nie am Gelenk selbst
+			var haut := _haut_zu(teile[i], (teile[i][0] as Vector3).lerp(teile[i][1], t), von)
+			stellen.append([0, haut.distance_to(nah), i, t] if i < rumpf.size() else [1, -float(teile[i][2]), i, t])
+	stellen.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or a[0] == b[0] and a[1] < b[1])
+	var wahl: Array = []
+	var vor := INF
+	for s: Array in stellen:
+		var v := _vor_haut(von, teile[s[2]], s[3], teile, schilde, float(regel["davor_anteil"]))
+		if wahl.is_empty() or v < vor:
+			wahl = s
+			vor = v
+		if v <= float(teile[s[2]][2]):
+			break
+	var c: Array = teile[wahl[2]]
+	var tief: Vector3 = (c[0] as Vector3).lerp(c[1], wahl[3])
+	var bi := sk.find_bone(_knochen_von(c, ks))
+	var lage: Array = _mit_schichten(func() -> Array: return [sk.global_transform * sk.get_bone_global_pose(bi)])
+	return {"haut": _haut_zu(c, tief, von), "tief": tief, "dick": float(c[2]) + (vor if vor < INF else 0.0), "teil": wahl[2], "anteil": wahl[3], "radius": c[2], "knochen": bi, "lage": lage[0], "am_knochen": (lage[0] as Transform3D).affine_inverse() * tief}
+
+
+## so weit (m) vor der Haut des Teils [c] (Stelle [t] seiner Strecke) geht die Bahn aus [von] schon in einen anderen Teil; 0: frei, INF: ein
+## Schild steht davor. Teile, die viel dünner sind als [c] (Beine der Spinne, Arme), zählen nicht
+func _vor_haut(von: Vector3, c: Array, t: float, teile: Array, schilde: Array, anteil: float) -> float:
+	var q: Vector3 = (c[0] as Vector3).lerp(c[1], t)
+	for s: Array in schilde:
+		if (s[1] as AABB).intersects_segment((s[0] as Transform3D) * von, (s[0] as Transform3D) * q):
+			return INF
+	var haut := _haut_zu(c, q, von)
+	var vor := 0.0
+	for o: Array in teile:
+		var r := float(o[2])
+		if o == c or r < float(c[2]) * anteil:
+			continue
+		for x: Vector3 in [o[0], o[1], Geometry3D.get_closest_points_between_segments(von, haut, o[0], o[1])[1]]:
+			var l := Geometry3D.get_closest_point_to_segment(x, von, haut)
+			var d := l.distance_to(x)
+			if d < r:
+				vor = maxf(vor, l.distance_to(haut) + sqrt(r * r - d * d))
+	return vor
+
+
+## [so tief (m) steckt eine Spitze bei [tief], die aus Richtung [r] in das gezeichnete Netz geht, Knochen der Haut dort]: für jeden
+## Körperteil nahe der Bahn geht der Strahl mit dessen Knochen (Anfang und Ende) in die Grundhaltung des Netzes zurück; es gilt nur Haut,
+## die überwiegend an diesem Knochen hängt. Höchstens [weit] vor der Spitze; [bi]: Knochen des getroffenen Teils; Tiefe 0: nichts getroffen
+func haut_tiefe(tief: Vector3, r: Vector3, bi: int, weit: float) -> Array:
+	var sk := _find(model, "Skeleton3D") as Skeleton3D
+	var vorn := tief - r * weit
+	var nah: float = _waffen_stopp_regel()["fern"]["haut_dicken"]
+	var ks := koerper()
+	var knochen := {bi: true}
+	for c: Array in ks:
+		var q := Geometry3D.get_closest_points_between_segments(vorn, tief, c[0], c[1])
+		if q[0].distance_to(q[1]) < float(c[2]) * nah:
+			knochen[sk.find_bone(_knochen_von(c, ks))] = true
+			if c.size() > 3:
+				knochen[sk.find_bone(String(c[3]))] = true
+	var lage: Dictionary = _mit_schichten(func() -> Dictionary:
+		var l := {}
+		for k: int in knochen:
+			l[k] = sk.global_transform * sk.get_bone_global_pose(k)
+		return l)
+	var best := [0.0, bi]
+	for mi: MeshInstance3D in sk.get_parent().find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null or mi.skin == null or not mi.is_visible_in_tree():
+			continue
+		var netz := _fern_netz(mi, sk)
+		for k: int in knochen:
+			if netz["netz"] == null or not netz["bind"].has(k):
+				continue
+			var nach: Transform3D = (lage[k] as Transform3D) * (netz["bind"][k][1] as Transform3D)
+			var zu := nach.affine_inverse()
+			var a := zu * vorn
+			var b := zu * tief
+			while true:     # durch fremde Haut hindurch bis zur ersten, die an diesem Knochen hängt
+				var t: Dictionary = (netz["netz"] as TriangleMesh).intersect_segment(a, b)
+				if t.is_empty():
+					break
+				if _haengt_an(netz, t["face_index"], netz["bind"][k][0]):
+					var l := (nach * (t["position"] as Vector3)).distance_to(tief)
+					if l > float(best[0]):
+						best = [l, k]
+					break
+				a = (t["position"] as Vector3) + (b - a).normalized() * a.distance_to(b) * 0.001
+				if (b - a).dot(zu.basis * r) <= 0.0:
+					break
 	return best
+
+
+## liest die Netze dieser Figur für Geschosse im Voraus (kampfort.gd fern_bereit)
+func fern_netze_lesen() -> void:
+	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
+	if sk == null:
+		return
+	for mi: MeshInstance3D in sk.get_parent().find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh != null and mi.skin != null and mi.is_visible_in_tree():
+			_fern_netz(mi, sk)
+
+
+## das Netz von [mi] zum Strahl: {"netz": TriangleMesh, "bind": {Knochen: [Nummer, Bindung]}, "flaechen": [[erstes Dreieck, Ecken, Knochen, Gewichte]]}
+func _fern_netz(mi: MeshInstance3D, sk: Skeleton3D) -> Dictionary:
+	var netze: Dictionary = kampfort.fern_netze
+	var wer := [mi.mesh, mi.skin]
+	if netze.has(wer):
+		return netze[wer]
+	var bind := {}
+	for j in mi.skin.get_bind_count():
+		var b := mi.skin.get_bind_bone(j)
+		bind[b if b >= 0 else sk.find_bone(mi.skin.get_bind_name(j))] = [j, mi.skin.get_bind_pose(j)]
+	var flaechen := []
+	var ab := 0
+	for f in mi.mesh.get_surface_count():
+		var arr := mi.mesh.surface_get_arrays(f)
+		var ecken: Variant = arr[Mesh.ARRAY_INDEX]
+		flaechen.append([ab, ecken, arr[Mesh.ARRAY_BONES], arr[Mesh.ARRAY_WEIGHTS], (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()])
+		ab += (ecken.size() if ecken != null else arr[Mesh.ARRAY_VERTEX].size()) / 3
+	netze[wer] = {"netz": mi.mesh.generate_triangle_mesh(), "bind": bind, "flaechen": flaechen}
+	return netze[wer]
+
+
+## hängt das Dreieck [nr] an keiner anderen Bindung mehr als an [j]?
+static func _haengt_an(netz: Dictionary, nr: int, j: int) -> bool:
+	for i in range(netz["flaechen"].size() - 1, -1, -1):
+		var f: Array = netz["flaechen"][i]
+		if nr < int(f[0]):
+			continue
+		if f[2] == null or f[3] == null:
+			return false
+		var e: int = (nr - int(f[0])) * 3
+		if f[1] != null:
+			e = f[1][e]
+		var je: int = f[2].size() / int(f[4])
+		var w := 0.0
+		var sonst := 0.0
+		for q in je:
+			if f[2][e * je + q] == j:
+				w += f[3][e * je + q]
+			else:
+				sonst = maxf(sonst, f[3][e * je + q])
+		return w > 0.0 and w >= sonst     # an den Übergängen hat kein Knochen die Hälfte
+	return false
+
+
+## Name des Knochens, mit dem die Kapsel [c] aus koerper() geht: ihr Anfang
+func _knochen_von(c: Array, ks: Array) -> String:
+	if c.size() <= 3:
+		for i in ks.size():
+			if ks[i] == c and ks.size() == MENSCH_KAPSELN.size():
+				return String(MENSCH_KAPSELN[i][0])
+		return String(MENSCH_KAPSELN[1][0])
+	var sk := _find(model, "Skeleton3D") as Skeleton3D
+	return sk.get_bone_name(maxi(sk.get_bone_parent(sk.find_bone(String(c[3]))), 0))
+
+
+## die getragenen Schilde als Kästen: [Welt in den Raum des Kastens, Kasten]
+func _schild_kaesten() -> Array:
+	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
+	if sk == null:
+		return []
+	return _mit_schichten(func() -> Array:
+		var out: Array = []
+		for at: BoneAttachment3D in sk.find_children("*", "BoneAttachment3D", true, false):
+			for mm: MeshInstance3D in at.find_children("*", "MeshInstance3D", true, false):
+				if mm.is_visible_in_tree() and (String(mm.name) == "Schild" or String(at.get_meta("was", "")).contains("shield")):
+					out.append([(sk.global_transform * sk.get_bone_global_pose(at.bone_idx) * (at.global_transform.affine_inverse() * mm.global_transform)).affine_inverse(), mm.get_aabb()])
+		return out
+	, "schildkasten")
 
 
 ## 709: der Weg eines Angriffs [hn] im eigenen Raum (+Z zum Ziel, wie _face; [versatz]: so weit dreht die Figur beim Angriff aus der
@@ -8649,7 +9021,7 @@ func parade_liste(von: Vector3) -> Array:
 	if fighter.monster != null:     # (10) 2b
 		return _parade_gegner_namen().filter(func(x: Variant) -> bool: return anim.has_animation(String(x)))
 	var main: String = _waffe_id()
-	if main == "" or Tragen.art_von(main) == "bogen" or main in Tragen.GANG_BOGEN:
+	if main == "" or Tragen.art_von(main) in ["bogen", "armbrust"] or main in Tragen.GANG_BOGEN:
 		return []
 	var zwei := Tragen.art_von(main) == "stab" or (Tragen.gang_von(main, false) == "axt" and Arena.stoss_regel(main).is_empty())
 	var liste: Array
@@ -9946,11 +10318,8 @@ static func _klinge_entdrehen(sk: Skeleton3D, ap: AnimationPlayer, fg: Variant) 
 
 
 func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.INF) -> void:
-	# 406: mit Schild erst die Abwehr (vor dem Aufschlag), die nicht hält: beim Aufschlag Treffer mit dem Schild oben. 709 (Chef
-	# 08.11., 21:36: die Angriffe sollen den Gegner treffen; t269.21, Chef 16:06: „Schild immer gehoben“): im Nahkampf nur noch gegen
-	# Geschosse; Biss und Hieb, die treffen, kommen am Schild vorbei an den Körper (Figur._bite_plan, _held_schlag)
-	if art == "fern" and blockt() and not dies and not sturz_vorweg:
-		abwehr(after_ms, art)
+	# 709 (Chef 08.11., 21:36: die Angriffe sollen den Gegner treffen), K1-045 (Chef 02.01.): was trifft, auch ein Geschoss, kommt am
+	# Schild vorbei an den Körper (einschlag_fern, _bite_plan, _held_schlag); die Abwehr mit dem Schild zeigt nur der Fehlangriff
 	if after_ms > 0:
 		await get_tree().create_timer(after_ms / 1000.0).timeout
 	if hurt_at < 0.0:
@@ -11154,6 +11523,7 @@ func trinke(item: String) -> int:
 		waffe.top_level = true
 		waffe.global_transform = g
 		trinkhaende.guertel = waffe
+		trinkhaende.guertel_art = Tragen.art_von(main)
 		_pose_ver += 1
 	trinkhaende.pose = "trinken_hand"
 	var tp := Feuerhaende.tz("tempo", 1.0)

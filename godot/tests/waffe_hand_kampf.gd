@@ -8,16 +8,15 @@ extends SceneTree
 # Braucht die gebauten Modelle (kampf/daten), läuft darum wie waffen_522 nur am Bauserver (godot.yml), nicht im Kerntest (logik.txt).
 # EINZEL: Einzelstücke mit einer dieser Grundformen (Chef 27.12.: „alle Waffen müssen den gleichen qualitativen Stand haben“;
 # „Morgenröte“ ist ein Fund in Kapitel 1): der Spielheld legt das Stück an, die Figur führt das Modell der Grundform.
-# SPAETER (nur mit WAFFEHAND_SPAETER=1): Einzelstücke, deren Grundform Zweihandwaffe oder Armbrust ist (Gemini). Der Speer und sein
-# Einzelstück sind seit 30.12. angeschlossen (Stoß über die Ebene, tests/stich_ebene.gd).
-# Nicht geprüft: wie die Waffe aussieht und ob der Griff in der Faust sitzt (Kampfbilder), Zweihandwaffen, Hellebarde, Armbrust.
+# Die Armbrust und „Nachtwache“ sind seit K1-045 angeschlossen (Haltung und Schuss: tests/armbrust_k1_045.gd), der Speer und sein
+# Einzelstück seit 30.12. angeschlossen (Stoß über die Ebene, tests/stich_ebene.gd).
+# Nicht geprüft: wie die Waffe aussieht und ob der Griff in der Faust sitzt (Kampfbilder), Zweihandwaffen, Hellebarde.
 # Aufruf im Ordner godot: --headless -s res://tests/waffe_hand_kampf.gd -> „WAFFEHAND n Fehler“ (Exit 0 bei 0);
 # WAFFEHAND_NUR=mace,spear schränkt ein.
 
 const WAFFEN := ["longsword", "rapier", "warhammer"]
 const ANSCHLUSS := ["mace", "battleaxe", "morningstar", "spear", "greatsword", "greataxe"]
-const EINZEL := ["mace_of_dawn", "longsword_oakford", "spear_wolf", "greatsword_nameless"]     # Klinge von Bornim: Gegenprobe, Grundform mit altem Modell
-const SPAETER := ["crossbow_nightwatch"]
+const EINZEL := ["mace_of_dawn", "longsword_oakford", "spear_wolf", "greatsword_nameless", "crossbow_nightwatch"]     # Klinge von Bornim: Gegenprobe, Grundform mit altem Modell
 const WARTEN_MS := 30000
 
 var fehler := 0
@@ -62,12 +61,12 @@ func _lauf() -> void:
 	Testmodus.geladen = true
 	var vorher := root.get_children()     # Autoloads
 	var nur := OS.get_environment("WAFFEHAND_NUR").split(",", false)
-	var alle: Array = WAFFEN + ANSCHLUSS + EINZEL + (SPAETER if OS.get_environment("WAFFEHAND_SPAETER") != "" else [])
+	var alle: Array = WAFFEN + ANSCHLUSS + EINZEL
 	for stueck: String in alle:
 		if not nur.is_empty() and not nur.has(stueck): continue
 		var einzel := not Beute.einzelstueck(stueck).is_empty()
 		var w := String(Beute.einzelstueck(stueck)["grundform"]) if einzel else stueck
-		if (EINZEL + SPAETER).has(stueck) and stueck != "spear" and not einzel:
+		if EINZEL.has(stueck) and stueck != "spear" and not einzel:
 			pruefe(false, "%s: kein Einzelstück im Katalog" % stueck)
 			continue
 		var lage := {"probe": "GOBLINS", "kerben": "", "kampfort": "lichtung", "held": "spiel", "vorraete": ""} if einzel \

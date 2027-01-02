@@ -3783,7 +3783,7 @@ Gelesen in: `regeln/tragkraft.gd`
 | `pol_vorn` | -0,55 | – | `kampf/zwei_stuetzhand.gd` |
 | `pol_links` | 0,6 | – | `kampf/zwei_stuetzhand.gd` |
 | `pol_oben` | -0,55 | – | `kampf/zwei_stuetzhand.gd` |
-| `max_arm_anteil` | 0,9 | – | `kampf/zwei_stuetzhand.gd` |
+| `max_arm_anteil` | 0,9 | – | `kampf/figur.gd`, `kampf/zwei_stuetzhand.gd`, +1 |
 | `schluesselbein_max_grad` | 18 | – | `kampf/zwei_stuetzhand.gd` |
 | `einziehen_reserve_m` | 0,04 | – | `kampf/zwei_stuetzhand.gd` |
 | `ik_schritte` | 6 | – | `kampf/zwei_stuetzhand.gd` |
@@ -4232,6 +4232,9 @@ Gelesen in: `regeln/pfeile.gd`
 | `arrow_wood` | 14 | – | – |
 | `arrow_steel` | 6 | – | – |
 | `arrow_fire` | 5 | – | – |
+| `bolt_wood` | 14 | – | – |
+| `bolt_steel` | 6 | – | – |
+| `bolt_fire` | 5 | – | – |
 
 ### pfeile.start
 
@@ -4243,21 +4246,34 @@ Gelesen in: `regeln/pfeile.gd`
 
 Gelesen in: `regeln/pfeile.gd`
 
-| Eintrag | arrow_wood |
-|---|---|
-| goblin_archer | 0,5, 3 |
+#### pfeile.beute.goblin_archer
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `arrow_wood` | 0,5, 3 | – | – |
+
+#### pfeile.beute.goblin
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `bolt_wood` | 0,5, 3 | – | – |
 
 ### pfeile.arten
 
 Gelesen in: `regeln/pfeile.gd`
 
-| Eintrag | gruppe | schaden | ruestung | zurueck | buendel | zustand | runden |
-|---|---|---|---|---|---|---|---|
-| arrow_whittled | Bogen | 0,8 | 1 | ja |  |  |  |
-| arrow_wood | Bogen | 1 | 1 | ja | 20 |  |  |
-| arrow_steel | Bogen | 1,15 | 0,5 | ja | 10 |  |  |
-| arrow_poison | Bogen | 1 | 1 | nein | 5 | POISON | 3 |
-| arrow_fire | Bogen | 1 | 1 | nein | 5 | BURN | 2 |
+| Eintrag | gruppe | schaden | ruestung | zurueck | buendel | zustand | runden | wie |
+|---|---|---|---|---|---|---|---|---|
+| arrow_whittled | Bogen | 0,8 | 1 | ja |  |  |  |  |
+| arrow_wood | Bogen | 1 | 1 | ja | 20 |  |  |  |
+| arrow_steel | Bogen | 1,15 | 0,5 | ja | 10 |  |  |  |
+| arrow_poison | Bogen | 1 | 1 | nein | 5 | POISON | 3 |  |
+| arrow_fire | Bogen | 1 | 1 | nein | 5 | BURN | 2 |  |
+| bolt_whittled | Armbrust |  |  |  |  |  |  | arrow_whittled |
+| bolt_wood | Armbrust |  |  |  |  |  |  | arrow_wood |
+| bolt_steel | Armbrust |  |  |  |  |  |  | arrow_steel |
+| bolt_poison | Armbrust |  |  |  |  |  |  | arrow_poison |
+| bolt_fire | Armbrust |  |  |  |  |  |  | arrow_fire |
 
 ## monster
 

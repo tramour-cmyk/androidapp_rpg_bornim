@@ -1034,9 +1034,11 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 		var funke_held = erg.get("held")
 		if funke_held != null and funke_held.hero != null and bool(funke_held.hero.get("funke", false)): zustand.funke = true
 	if probe.is_empty() and bool(erg.get("rauch", false)) and zustand.anzahl(Geschichte.SMOKE_BUNDLE) > 0: zustand.weg(Geschichte.SMOKE_BUNDLE, 1)   # 494: geworfen
-	var pfeile_da := 0   # K1-120: verschossen, nach dem Sieg zum Teil aufgesammelt
+	var pfeile_da := {}   # K1-120: verschossen, nach dem Sieg zum Teil aufgesammelt
 	if probe.is_empty() and erg["held"] != null:
-		pfeile_da = zustand.pfeile_abrechnen(erg["held"].verschossen, String(erg["ende"]) in ["WON", "ENEMY_FLED"])
+		var sieg := String(erg["ende"]) in ["WON", "ENEMY_FLED"]
+		zustand.pfeile_abrechnen(erg["held"].verschossen, sieg)
+		if sieg: pfeile_da = Pfeile.zurueck(erg["held"].verschossen)
 		koecher_zeigen()
 	var lohn: Dictionary = erg["lohn"]
 	var ende := [String(erg["ende"])]
@@ -1086,7 +1088,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	held.setze(zurueck, blick_nach)
 	kamera.springe()
 	await abblenden(0.0)
-	if pfeile_da > 0: gestiegen = Laden.pfeile_text(pfeile_da) + ("\n" + gestiegen if gestiegen != "" else "")   # K1-120
+	if not pfeile_da.is_empty(): gestiegen = Laden.aufgesammelt(pfeile_da) + ("\n" + gestiegen if gestiegen != "" else "")   # K1-120
 	if gestiegen != "": ui.kurz(gestiegen)   # 471: „Bogen ↑ 12“, wenn die Welt wieder zu sehen ist
 	# 3.5: Warnungen zur Abnutzung; im Kampf einer Szene (Grimmzahn) vor deren naechster Zeile
 	if not warn.is_empty() and not Abnutzung.gezeigt:   # 3.5: schon im Siegfenster gezeigt, dann kein Textkasten
@@ -2499,7 +2501,7 @@ func im_dunkeln() -> bool:
 ## K1-120: der Koecher auf dem Ruecken zeigt, ob noch Pfeile da sind
 func koecher_zeigen() -> void:
 	var sk := Gebiet.finde(held.modell, "Skeleton3D") as Skeleton3D if held.modell else null
-	if sk != null: HeldFigur.setze_koecher_voll(sk, not zustand.koecher.is_empty())
+	if sk != null: HeldFigur.setze_koecher_voll(sk, Pfeile.summe(zustand.koecher, HeldFigur.koecher_gruppe(werte.waffe())) > 0)
 
 ## 1168 (410, Chef 31.10., 21:17: Waffen „innen ausgeblendet“, nach 417 geblieben): in Schenke, Laden und Haus traegt die Figur keine
 ## Waffe, weder in der Haupthand noch eine Waffe in der Nebenhand (Dolch); Schild und Fackel bleiben. Die Ausruestung im Spielstand bleibt,
@@ -2601,8 +2603,9 @@ func zeige_rast() -> void:
 		k.append({"text": Sprache.r("long"), "info": Sprache.r("longDoes" if lang_ok else "longDone"), "an": lang_ok, "id": "lang"})
 		if z.anzahl("raw_meat") > 0:   # [972.kochen.knopf]
 			k.append({"text": Sprache.r("roastButton"), "info": "%d× %s" % [z.anzahl("raw_meat"), Laden.name("raw_meat")], "id": "braten"})
-		if z.hat_bogen(held_werte()):   # K1-120
-			k.append({"text": Sprache.t(Rast.SCHNITZEN), "info": Rast.schnitzen_info(z, held_werte()), "an": Rast.schnitzbar(z, held_werte()) > 0, "id": "schnitzen"})
+		for gruppe: String in Pfeile.gruppen():   # K1-120; K1-121: je Waffe
+			if z.hat_waffe(held_werte(), gruppe):
+				k.append({"text": Sprache.t(Rast.schnitzen_text(gruppe)), "info": Rast.schnitzen_info(z, held_werte(), gruppe), "an": Rast.schnitzbar(z, held_werte(), gruppe) > 0, "id": "schnitzen:" + gruppe})
 		if z.anzahl("roast_meat") > 0:   # Chef 28.12., 18:46: „wenn man isst, wäre die Aktion ja auch ganz schön“
 			k.append({"text": "Essen" if Sprache.aktiv() == "de" else "Eat", "id": "essen",   # wie der Knopf in der Tasche (menue.gd)
 				"info": " · ".join(["%d× %s" % [z.anzahl("roast_meat"), Laden.name("roast_meat")]] + LadenSchirm.kurz("roast_meat", held_werte()))})
@@ -2622,7 +2625,7 @@ func zeige_rast() -> void:
 # 549 in 557 (Archiv 05.11., 08:18: „557 wie gebaut“): die Rast im Stil B (rastfeld.gd) statt der allgemeinen Wahl; je Wahl Name und
 # Dauer oder Preis aus dem Text („Kurze Rast · 1 Stunde“), was sie bringt, und ein Zeichen wie in den Bildern 557 (Uhr, Mond, Krug,
 # Keule, Bett); Gold als kleine Angabe unter dem Titel, Rowenas Satz darunter, an der Theke das Wirtshausschild
-const RAST_ZEICHEN := {"kurz": "CLOCK", "lang": "MOON", "met": "MUG", "fleisch": "MEAT", "braten": "REST", "essen": "MEAT", "schnitzen": "CLOCK"}
+const RAST_ZEICHEN := {"kurz": "CLOCK", "lang": "MOON", "met": "MUG", "fleisch": "MEAT", "braten": "REST", "essen": "MEAT"}
 var rast_feld: Rastfeld
 
 func zeige_rastfeld(titel: String, zeilen_: Array, k: Array) -> void:
@@ -2675,8 +2678,8 @@ func _rast_wahl(id: String) -> void:
 			if ass: await iss_am_feuer()
 			else: zeige_rast()
 			return
-		"schnitzen":
-			await schnitze_am_feuer()
+		"schnitzen:Bogen", "schnitzen:Armbrust":
+			await schnitze_am_feuer(id.get_slice(":", 1))
 			return
 		"kurz", "lang":
 			await raste(id)
@@ -2684,12 +2687,12 @@ func _rast_wahl(id: String) -> void:
 	if id != "" and zustand.gold != gold: klang("tat", ["muenzen"])   # Met, Fleisch
 
 ## K1-120: Pfeile schnitzen, die Zeit vergeht unter der Blende wie bei der Rast; danach wieder das Rastfeld mit dem Ergebnis
-func schnitze_am_feuer() -> void:
+func schnitze_am_feuer(gruppe: String) -> void:
 	rast_feld_zu()
 	ui.schliesse_wahl()
 	await abblenden(1.0)
-	await _rast_worte(Sprache.t(Rast.SCHNITZEN), Sprache.r("hourGone"))
-	rast_notiz = Rast.schnitze(zustand, held_werte())
+	await _rast_worte(Sprache.t(Rast.schnitzen_text(gruppe)), Sprache.r("hourGone"))
+	rast_notiz = Rast.schnitze(zustand, held_werte(), gruppe)
 	stufe_abgleichen()
 	koecher_zeigen()
 	licht_nach_uhr(true)

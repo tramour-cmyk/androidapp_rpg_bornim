@@ -248,6 +248,7 @@ func _ready() -> void:
 	if mars._ebene_an():
 		for fig: Variant in figures.values():
 			mars.arena_punkte[fig.fighter.id] = stelle_fest[fig.fighter.id][1]
+	fern_bereit(figures.values())
 	_umriss_messen.call_deferred()
 	get_viewport().size_changed.connect(_fit_camera)
 	_fit_camera()
@@ -288,6 +289,27 @@ func _ready() -> void:
 		ui.refresh()
 		return
 	_run(func(): mars.start(_react))
+
+
+## K1-045: Netze der Figuren für den Einschlag von Pfeil und Bolzen ([Mesh, Skin] → Figur._fern_netz), gleiche Gegner teilen sie. Das Lesen
+## dauert am Handy spürbar: darum beim Aufstellen (vor dem Kampf hinter der Blende), nur gegen wen jemand schießt oder nach einem
+## Waffenwechsel schießen kann; wer später dazukommt, bei seinem Aufstellen
+var fern_netze := {}
+func fern_bereit(neue: Array) -> void:
+	for fig: Variant in figures.values():
+		var f: Variant = fig.fighter
+		if not (_schiesst(f, f.weapon()) or _schiesst(f, f.spare())):
+			continue
+		for ziel: Variant in figures.values():
+			if ziel.fighter.side != f.side and (ziel in neue or fig in neue):
+				ziel.fern_netze_lesen()
+
+
+## Pfeil oder Bolzen aus dieser Waffe (wie _fx_of „ARROW“), nicht Wurfmesser und nicht das Netz der Spinne
+func _schiesst(f: Variant, w: Variant) -> bool:
+	if Mars.hat_merkmal(f.monster, "netz") or (w is Dictionary and w.has("wuerfe")):
+		return false
+	return bool(w.ranged) if w != null else f.ranged()
 
 
 ## 841: die Wahl zu Kampfbeginn; [verjagen] wahr: erst die Probe auf Einschüchtern (Mars.start), sonst gleich der Kampf
@@ -2991,6 +3013,7 @@ func _play_say(e: Dictionary) -> void:
 			if mars._ebene_an():
 				var ef: Variant = mars._ebene().finde(String(f.id))
 				fig.rotation.y = ebene_yaw(ef.blick if ef != null else (PI if f.side == "FOES" else 0.0))
+			fern_bereit([fig])
 	var actor = e.actor
 	var target = e.target
 	var by = mars.find(actor) if actor != null else null
@@ -3147,6 +3170,7 @@ func _play_say(e: Dictionary) -> void:
 			los = float(lunge_ms)
 		elif figures[actor].zauber_los_ms >= 0:     # Offenbach (10) C: der Zauber des Schamanen geht, wenn die Stabspitze vorn ist
 			los = float(figures[actor].zauber_los_ms)
+		ui.einstich_ziel = wm_einstich     # K1-045: der Pfeil trägt ein, wo er steckt
 		ui.deckung_ziel = _deckung_welt(e)     # (7) Teil A: der Pfeil endet in der Deckung
 		ui.abwehr_ziel = _fern_abwehr(e, actor, target) if across else null     # Quakenbrück (10): am Schild oder an der Waffe, die abwehrt
 		var wm_deckung: Vector3 = ui.deckung_ziel
@@ -3343,7 +3367,7 @@ func _play_say(e: Dictionary) -> void:
 				hit = {"by": actor, "on": target, "w": w, "t0": clock_ms, "z0": z0_, "p0": p0_}
 			if blutet:
 				var blut_ort: Vector3 = Vector3.INF
-				if fx == "THROWING_KNIFE" and not wm_einstich.is_empty() and wm_einstich[0] != Vector3.INF:
+				if not wm_einstich.is_empty() and wm_einstich[0] != Vector3.INF:
 					blut_ort = wm_einstich[0]
 				ui.bleed(actor, target, w == Wucht.CRIT or (w == Wucht.KILL and crit), gore, tg.monster.id if tg.monster != null else "", blut_ort)
 		if akt_kontakt:
@@ -3808,11 +3832,15 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 			var ort: Vector3 = brust
 			if stelle != Vector3.INF:
 				ort = to_local(stelle)
-			elif fx == "THROWING_KNIFE" and not wm_einstich.is_empty() and wm_einstich[0] != Vector3.INF:
+			elif not wm_einstich.is_empty() and wm_einstich[0] != Vector3.INF:
 				ort = wm_einstich[0]
 			for n: String in namen:
 				if mal[0] == 0 or n == blut_name:
-					TrefferFx.zeige(n, self, ort, hoehe, richt)
+					var fx_n: Variant = TrefferFx.zeige(n, self, ort, hoehe, richt)
+					if not wm_einstich.is_empty() and fx_n is Node3D:
+						wm_einstich.append(fx_n)     # für einstich_nach
+						if fx == "ARROW" and n == blut_name:
+							_tropfen_mit(fx_n)
 			mal[0] += 1
 		if lunge_ms > 0 and fx == null and not _ist_biss(actor, target, lunge_ms, fx) and af.blut_rufen(fx_cb, tf):
 			pass
@@ -3854,6 +3882,35 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 			halter.queue_free()
 		else:
 			get_tree().create_timer(ab / 1000.0 + FX_LUFTZUG_MS / 1000.0 + 1.6).timeout.connect(func() -> void: if is_instance_valid(halter): halter.queue_free())
+
+
+## K1-045: der Einstich eines Pfeils (wm_einstich: Ort, danach die Effekte) liegt jetzt bei [welt]; Blut und Treffereffekt gehen mit,
+## ob sie schon da sind oder erst kommen
+func einstich_nach(einstich: Array, welt: Vector3) -> void:
+	var alt: Vector3 = einstich[0]
+	var neu := to_local(welt)
+	einstich[0] = neu
+	if ui.bleeding.get("ort", Vector3.INF) == alt:
+		ui.bleeding["ort"] = neu
+	for n: Variant in einstich.slice(1):
+		if is_instance_valid(n):
+			n.position += neu - alt
+
+
+## K1-045: die Tropfen von [fx] gehen mit ihm, wenn er versetzt wird (sonst blieben sie in der Luft stehen, wo sie austraten); Tempo,
+## Fall und Größe bleiben wie in Weltlage
+static func _tropfen_mit(fx: Node3D) -> void:
+	for p: GPUParticles3D in fx.find_children("*", "GPUParticles3D", true, false):
+		var m := p.process_material as ParticleProcessMaterial
+		if m == null or p.local_coords:
+			continue
+		m = m.duplicate() as ParticleProcessMaterial
+		var b := p.global_basis
+		m.gravity = b.inverse() * m.gravity
+		m.scale_min /= b.get_scale().y
+		m.scale_max /= b.get_scale().y
+		p.process_material = m
+		p.local_coords = true
 
 
 ## 623.2: Waffengruppe des BRS (werte.json „waffen“) der Waffe in der Hand; "" bei Gegnern

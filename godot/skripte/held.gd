@@ -224,6 +224,7 @@ func trinke(id: String) -> float:
 	for t in Gebiet.finde(modell, "Skeleton3D").get_children():
 		if t is Tragen and t.seite == "r" and t.waffe != null:
 			feuerhaende.guertel = t.waffe
+			feuerhaende.guertel_art = t.art
 			t.active = false
 			trage_weg = t
 	feuerhaende.pose = "trinken_hand"
@@ -531,7 +532,7 @@ func ruehre_aus() -> float:
 	sammeln_bis = zeit + dauer
 	return dauer
 
-## die Haende frei: Waffe der Rechten an die Huefte, Bogen auf den Ruecken (feuerhaende.gd abgelegt); der Schild haengt schon dort
+## die Haende frei: Waffe der Rechten an die Huefte (die Armbrust neben ihn auf den Boden), Bogen auf den Ruecken (feuerhaende.gd abgelegt); der Schild haengt schon dort
 ## [hockt] false (Essen im Stehen): nur die Rechte, der Bogen bleibt in der Linken
 func _lege_ab(hockt := true) -> void:
 	var sk := Gebiet.finde(modell, "Skeleton3D") as Skeleton3D
@@ -548,8 +549,25 @@ func _lege_ab(hockt := true) -> void:
 			anker = ba.get_child(0) as Node3D
 			anker.visible = false   # nur der Platz; der Bogen selbst kommt aus der Hand dorthin
 		t.active = false
-		feuerhaende.abgelegt.append({"ding": t.waffe, "von": t.waffe.global_transform, "anker": anker, "tragen": t})
+		feuerhaende.abgelegt.append({"ding": t.waffe, "von": t.waffe.global_transform, "anker": anker, "tragen": t, "boden": _boden_seite(t.waffe) if t.art == "armbrust" else 0.0})
 	feuerhaende.ablegen = true
+
+## K1-045: wo die Armbrust am Boden Platz hat: rechts von ihm (1), sonst links (-1), nicht in Wand, Feuer oder Leuten
+func _boden_seite(waffe: Node3D) -> float:
+	var k: Array = Halt.feld()[String(Tragen.armbrust_regel()["boden"]["masse"])]["kasten"]
+	var best := 1.0
+	var meist := -1
+	for seite: float in [1.0, -1.0]:
+		var ort := feuerhaende.am_boden(waffe, seite)
+		ort.basis = ort.basis.scaled(waffe.global_basis.get_scale())
+		var n := 0
+		for x: float in [k[0], 0.0, k[3]]:
+			for y: float in [k[1], 0.0, k[4]]:
+				if frei((get_parent() as Node3D).to_local(ort * Vector3(x, y, 0.0))): n += 1
+		if n > meist:
+			meist = n
+			best = seite
+	return best
 
 ## steht er wieder: Waffe und Bogen zurueck in der Hand
 func nimm_auf() -> void:

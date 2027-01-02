@@ -122338,7 +122338,7 @@
    "arrow_fire",
    "arrow_poison"
   ],
-  "_alter_stand": "Spielstände von vor den Pfeilen: einmal so viele, wenn der Held einen Bogen besitzt",
+  "_alter_stand": "Spielstände von vor den Pfeilen: einmal so viele, wenn der Held einen Bogen besitzt; K1-121: ebenso viele Bolzen für eine Armbrust",
   "alter_stand": {
    "arrow_wood": 20
   },
@@ -122354,7 +122354,10 @@
   "probekampf": {
    "arrow_wood": 14,
    "arrow_steel": 6,
-   "arrow_fire": 5
+   "arrow_fire": 5,
+   "bolt_wood": 14,
+   "bolt_steel": 6,
+   "bolt_fire": 5
   },
   "_start": "Pfeile im Köcher eines neuen Helden je Herkunft (spiel.gd startvorrat)",
   "start": {
@@ -122362,16 +122365,22 @@
     "arrow_wood": 20
    }
   },
-  "_beute": "Pfeile, die ein Gegner als Beute lässt: Art: [Chance, Anzahl]. Stand nicht im Vorschlag vom 31.12.; hier gesetzt, weil der Späher mit dem Bogen schießt",
+  "_beute": "Pfeile, die ein Gegner als Beute lässt: Art: [Chance, Anzahl]. Stand nicht im Vorschlag vom 31.12.; hier gesetzt, weil der Späher mit dem Bogen schießt. K1-121: Bolzen mit denselben Zahlen beim Goblin, nur für einen Helden mit Armbrust (lohn.gd); kein Gegner schießt damit, Chef-Abnahme offen",
   "beute": {
    "goblin_archer": {
     "arrow_wood": [
      0.5,
      3
     ]
+   },
+   "goblin": {
+    "bolt_wood": [
+     0.5,
+     3
+    ]
    }
   },
-  "_arten": "gruppe: Waffengruppe, zu der die Art passt; schaden: Faktor auf (Waffe x Güte x Abnutzung + Grundwert); ruestung: Anteil der Rüstung des Ziels, der zählt; zustand, runden: Wirkung beim Treffer (Stärke in zustaende); zurueck: nach dem Sieg wieder aufzusammeln; buendel: Stück je Kauf",
+  "_arten": "gruppe: Waffengruppe, zu der die Art passt; wie: Art, deren Zahlen gelten, soweit hier keine eigenen stehen (K1-121: Bolzen wie ihr Pfeil, auch in ersatz, alter_stand und schnitzen; die Obergrenze zählt je Gruppe für sich); schaden: Faktor auf (Waffe x Güte x Abnutzung + Grundwert); ruestung: Anteil der Rüstung des Ziels, der zählt; zustand, runden: Wirkung beim Treffer (Stärke in zustaende); zurueck: nach dem Sieg wieder aufzusammeln; buendel: Stück je Kauf",
   "arten": {
    "arrow_whittled": {
     "gruppe": "Bogen",
@@ -122410,6 +122419,26 @@
     "runden": 2,
     "zurueck": false,
     "buendel": 5
+   },
+   "bolt_whittled": {
+    "gruppe": "Armbrust",
+    "wie": "arrow_whittled"
+   },
+   "bolt_wood": {
+    "gruppe": "Armbrust",
+    "wie": "arrow_wood"
+   },
+   "bolt_steel": {
+    "gruppe": "Armbrust",
+    "wie": "arrow_steel"
+   },
+   "bolt_poison": {
+    "gruppe": "Armbrust",
+    "wie": "arrow_poison"
+   },
+   "bolt_fire": {
+    "gruppe": "Armbrust",
+    "wie": "arrow_fire"
    }
   }
  }

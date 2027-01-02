@@ -1892,7 +1892,8 @@ func ausruestung() -> void:
 			t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			puppe.add_child(t)
 	inhalt.add_child(puppe)
-	if z.hat_bogen(hw): pfeil_zeile()   # K1-120
+	for gruppe: String in Pfeile.gruppen():   # K1-120; K1-121: je Waffe eine Zeile
+		if z.hat_waffe(hw, gruppe): pfeil_zeile(gruppe)
 	luecke(10)
 	inhalt.add_child(Spielstaende.linie())   # Leitfaden „Grund und Rahmen“: Zwischenüberschrift durch schlichte Linie getrennt (Nacht 22.12., Chef)
 	zeile(("Kampfwerte" if de else "Combat stats").to_upper(), 14, Stil.GOLD).add_theme_font_override("font", Stil.variante(3.0))
@@ -1921,33 +1922,36 @@ func ausruestung() -> void:
 const PFEILE_WORT := {"de": "Pfeile", "en": "Arrows"}
 const PFEIL_TIPPEN := {"de": "Tippen: Pfeilart wählen", "en": "Tap to choose arrows"}
 const KOECHER_LEER := {"de": "Köcher leer", "en": "Quiver empty"}
-var pfeile_offen := false
+const BOLZEN_WORT := {"de": "Bolzen", "en": "Bolts"}   # K1-121
+const BOLZEN_TIPPEN := {"de": "Tippen: Bolzenart wählen", "en": "Tap to choose bolts"}
+var pfeile_offen := ""   # Waffengruppe, deren Felder offen sind
 
-## die Art, die der Held jetzt verschiesst; "" bei leerem Köcher
-func pfeilart() -> String:
-	for id: String in Pfeile.arten(): return Pfeile.aktuelle(z.koecher, z.pfeil, String(Pfeile.art(id)["gruppe"]))
-	return ""
+## die Art, die der Held mit einer Waffe der Gruppe [gruppe] jetzt verschiesst; "" ohne Vorrat
+func pfeilart(gruppe := "Bogen") -> String: return Pfeile.aktuelle(z.koecher, z.pfeil, gruppe)
 
-## Schaden mit der Waffe [g] wie in der Anzeige, beim Bogen mit dem Faktor der gewählten Pfeilart (im Kampf mars.gd _brs_waffe)
+## Schaden mit der Waffe [g] wie in der Anzeige, bei Bogen und Armbrust mit dem Faktor der gewählten Art (im Kampf mars.gd _brs_waffe)
 func schaden_mit_pfeil(g: Variant) -> int:
-	var id := pfeilart()
 	var n := hw.schaden_mit(g)
-	return Brs.runde(n * float(Pfeile.art(id).get("schaden", 1.0))) if g != null and Pfeile.passt(id, hw.gruppe_mit(g)) else n
+	var id := pfeilart(hw.gruppe_mit(g)) if g != null else ""
+	return Brs.runde(n * float(Pfeile.art(id).get("schaden", 1.0))) if id != "" else n
 
-func pfeil_zeile() -> void:
-	var id := pfeilart()
+func pfeil_zeile(gruppe: String) -> void:
+	var id := pfeilart(gruppe)
+	var bolzen := gruppe == "Armbrust"
+	var wort := Sprache.t(BOLZEN_WORT if bolzen else PFEILE_WORT)
 	var h := HBoxContainer.new()
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.custom_minimum_size.y = 48 * DP
 	h.add_theme_constant_override("separation", int(10 * DP))
-	h.add_child(Menue.vorrat_bild(id if id != "" else String(Pfeile.w()["ersatz"][0])))
+	h.add_child(Menue.vorrat_bild(id if id != "" else Pfeile.fuer(String(Pfeile.w()["ersatz"][0]), gruppe)))
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 0)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	v.add_child(Stil.txt("%s: %s" % [Sprache.t(PFEILE_WORT), Laden.name(id)] if id != "" else Sprache.t(KOECHER_LEER), 15, Stil.TEXT if id != "" else Spielstaende.mangel()))
-	if id != "": v.add_child(Stil.txt(Sprache.t(PFEIL_TIPPEN), 13, Stil.DIM))
+	var leer := "%s: %s" % [wort, Sprache.t(KOECHER_LEER)] if bolzen else Sprache.t(KOECHER_LEER)   # bei zwei Waffen muss klar sein, was fehlt
+	v.add_child(Stil.txt("%s: %s" % [wort, Laden.name(id)] if id != "" else leer, 15, Stil.TEXT if id != "" else Spielstaende.mangel()))
+	if id != "": v.add_child(Stil.txt(Sprache.t(BOLZEN_TIPPEN if bolzen else PFEIL_TIPPEN), 13, Stil.DIM))
 	h.add_child(v)
 	var n := Stil.zeile(str(z.anzahl(id) if id != "" else 0), 15, Stil.BRIGHT)
 	n.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1956,14 +1960,14 @@ func pfeil_zeile() -> void:
 	if id == "":   # nichts zu wählen: nur die Auskunft
 		inhalt.add_child(h)
 		return
-	h.add_child(Bestiarium._winkel(pfeile_offen, DP))
-	var k := Spielstaende.tippbar(h, func(): pfeile_offen = not pfeile_offen; baue())
-	k.name = "Pfeilzeile"
+	h.add_child(Bestiarium._winkel(pfeile_offen == gruppe, DP))
+	var k := Spielstaende.tippbar(h, func(): pfeile_offen = "" if pfeile_offen == gruppe else gruppe; baue())
+	k.name = "Bolzenzeile" if bolzen else "Pfeilzeile"
 	inhalt.add_child(k)
-	if not pfeile_offen: return
+	if pfeile_offen != gruppe: return
 	var r := HBoxContainer.new()
 	r.add_theme_constant_override("separation", int(4 * DP))
-	for a: String in Pfeile.arten(): r.add_child(pfeil_feld(a, a == id))
+	for a: String in Pfeile.arten(gruppe): r.add_child(pfeil_feld(a, a == id))
 	inhalt.add_child(r)
 
 func pfeil_feld(id: String, gewaehlt: bool) -> Control:
@@ -1985,7 +1989,7 @@ func pfeil_feld(id: String, gewaehlt: bool) -> Control:
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
 	p.add_child(v)
-	if n > 0: tippbar(p, func(): z.pfeil = id; speichern.emit(); baue())
+	if n > 0: tippbar(p, func(): z.pfeil = Pfeile.waehle(z.pfeil, id); speichern.emit(); baue())
 	return p
 
 func wert_zeile(wort: String, wert: String) -> void:

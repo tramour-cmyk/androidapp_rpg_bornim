@@ -1685,6 +1685,57 @@ for _art in SCHNITTE:
     STUECKE[_art] = (lambda r="COMMON", _a=_art: umhangschnitt(_a, r))
 
 
+# K1-121: die fünf Bolzen der Armbrust, in Lage und Farben der Pfeilbilder (ding-arrow_*.bild), aber kurz und dick mit zwei Lederfahnen
+# statt Federn. Je Art: Spitze, Schaft
+BOLZEN = {"whittled": (0xc08a50, 0x7a5230), "wood": (0x6a6662, 0x8a5a30), "steel": (0xd4dae2, 0x8a5a30),
+          "poison": (0x7aa044, 0x8a5a30), "fire": (0x6a6662, 0x8a5a30)}
+
+
+def bolzen(art):
+    spitze, holz = BOLZEN[art]
+    p0, p1 = (0.23, 0.77), (0.82, 0.18)
+    s, q, d, lang = achse(p0, p1)
+    bei = lambda t, v=0.0: (p0[0] + d[0] * t - d[1] * v, p0[1] + d[1] * t + d[0] * v)
+    ab = lang * (0.66 if art != "whittled" else 0.72)          # hier beginnt die Spitze
+    teile, striche = [], []
+    leder = stoff(0xa89880, 0.2, 150, 12)
+    for v in (-1, 1):                                          # Lederfahnen, hinten gerade, vorn schräg
+        fahne = vieleck([bei(0.03, v * 0.03), bei(0.02, v * 0.125), bei(0.17, v * 0.125), bei(0.29, v * 0.04)])
+        teile.append(Teil(fahne, aufblasen(fahne, 0.02) * 0.5, leder * (1.0 if v < 0 else 0.85), matt=0.55, linie=0.9))
+        striche += [strich([bei(0.07 + 0.04 * k, v * 0.055), bei(0.04 + 0.04 * k, v * 0.115)], 0.5, 0.6) for k in range(4)]
+    breit = 0.048 + (0.003 * np.sin(s * 40) + 0.002 * np.sin(s * 77 + 1) if art == "whittled" else 0)
+    schaft = (s >= 0) & (s <= ab + 0.01) & (np.abs(q) <= breit)
+    maser = farbe(holz)[None, None, :] * (0.82 + 0.18 * gestreckt(34, 3, 151, 45))[..., None]
+    teile.append(Teil(schaft, aufblasen(schaft, 0.048) * 0.9, maser, matt=0.45))
+    if art == "whittled":                                      # ganz aus Holz: helle Kerben, die Spitze nur angeschnitten
+        kerben = [ellipse(*bei(t, v), 0.036, 0.013, -0.95) for t, v in ((0.37, 0.018), (0.45, -0.020), (0.53, 0.014))]
+        for k in kerben:
+            teile.append(Teil(k & schaft, aufblasen(schaft, 0.048) + 2, farbe(0xc89a62), matt=0.4, linie=0.4))
+        kopf = vieleck([bei(ab, -0.050), bei(lang * 0.97), bei(ab, 0.050)])
+    else:                                                      # vierkantige Bolzenspitze
+        kopf = vieleck([bei(ab - 0.01, -0.046), bei(ab + 0.07, -0.098), bei(lang), bei(ab + 0.07, 0.098), bei(ab - 0.01, 0.046)])
+    seite = np.where((q < 0)[..., None], farbe(spitze) * 1.0, farbe(spitze) * 0.72)
+    teile.append(Teil(kopf, np.clip(1 - np.abs(q) / 0.1, 0, 1) * 0.02 * S, seite, matt=0.85))
+    for t in (0.30, ab - 0.02):                               # Wicklung hinter den Fahnen und an der Spitze
+        band = (np.abs(s - t) < 0.018) & (np.abs(q) <= 0.056)
+        teile.append(Teil(band, aufblasen(band, 0.04) + 8, farbe(0xb4a078)[None, None, :] * (0.8 + 0.2 * (np.sin(s * 380) > 0))[..., None], matt=0.36, linie=0.7))
+    if art == "poison":
+        tx, ty = bei(ab + 0.085, 0.150)
+        tropfen = kreis(tx, ty + 0.025, 0.040) | vieleck([(tx - 0.033, ty + 0.005), (tx, ty - 0.070), (tx + 0.033, ty + 0.005)])
+        teile.append(Teil(tropfen, aufblasen(tropfen, 0.03), farbe(0x9ad04c), matt=0.9, linie=0.8))
+    if art == "fire":
+        fx, fy = bei(ab + 0.055)
+        for r, ton in ((1.25, (200, 62, 14)), (0.85, (246, 138, 30)), (0.48, (255, 222, 130))):
+            zug = [(0, -0.20), (0.035, -0.11), (0.075, -0.13), (0.085, 0.0), (0.06, 0.075), (0, 0.10), (-0.06, 0.075), (-0.085, 0.0), (-0.05, -0.06), (-0.03, -0.12)]
+            flamme = nd.gaussian_filter(vieleck([(fx + x * r, fy + 0.03 * (1 - r) + y * r) for x, y in zug]).astype(float), 5) > 0.5
+            teile.append(Teil(flamme, np.zeros((S, S)), np.zeros(3), leucht=np.broadcast_to(np.array(ton, float), (S, S, 3)), linie=0.0, matt=0.0))
+    return male(teile, striche, saat=152)
+
+
+for _n in BOLZEN:
+    DINGE["ding-bolt_" + _n] = (lambda _n=_n: bolzen(_n))
+
+
 def alle():
     for name, f in DINGE.items():
         yield name, f

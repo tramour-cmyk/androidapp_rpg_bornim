@@ -193,7 +193,7 @@ func _stand() -> void:
 	var alt := z.als_daten()
 	alt.erase("koecher")
 	alt.erase("pfeil")
-	for fall: Array in [["angelegt", true], ["Zweitwaffe", true], ["Rucksack", true], ["Armbrust", false], ["ohne", false]]:
+	for fall: Array in [["angelegt", true], ["Zweitwaffe", true], ["Rucksack", true], ["Armbrust", true], ["ohne", false]]:
 		var h := BrsHeld.fuer_spiel("T", "Mensch", "Wachsoldat")
 		var a := Zustand.aus_daten(JSON.parse_string(JSON.stringify(alt)))
 		match fall[0]:
@@ -204,6 +204,7 @@ func _stand() -> void:
 		var vorher := Zustand.aus_daten(a.als_daten())     # noch einmal gespeichert, bevor nachgetragen ist: gilt weiter als alt
 		a.koecher_nachtragen(h)
 		var soll: Dictionary = Pfeile.w()["alter_stand"] if fall[1] else {}
+		if fall[0] == "Armbrust": soll = {"bolt_wood": soll[HOLZ]}     # K1-121: seit es Bolzen gibt, ebenso viele davon und keine Pfeile
 		pruefe(a.koecher.size() == soll.size() and soll.keys().all(func(k: String) -> bool: return a.anzahl(k) == int(soll[k])) and vorher.koecher_fehlt, "alter Stand, Bogen %s: %s" % [fall[0], str(a.koecher)])
 		a.koecher.clear()
 		var wieder := Zustand.aus_daten(JSON.parse_string(JSON.stringify(a.als_daten())))
