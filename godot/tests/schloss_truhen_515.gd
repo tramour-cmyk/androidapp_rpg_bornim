@@ -1,7 +1,7 @@
 extends SceneTree
-# K1-090: Deterministischer Test fuer 4 verschlossene Truhen ohne Fallen.
+# K1-090: Deterministischer Test fuer 5 verschlossene Truhen ohne Fallen (die fuenfte: Graks Truhe cave_4, K1-151, Chef 02.01., 16:01).
 # Prueft: ding-lockpick.bild, Dietrich-Katalog & Thessa-Kauf (unbegrenzt, 5 Gold), Startbestand Herumtreiber (2 / andere 0),
-# exakt 4 verschlossene Truhen ohne Fallen (forest_1 leicht, deep_3/deep_4/cave_2 mittel), Freischaltung Schloesser knacken,
+# exakt 5 verschlossene Truhen ohne Fallen (forest_1 leicht, deep_3/deep_4/cave_2/cave_4 mittel), Freischaltung Schloesser knacken,
 # wortgetreue Texte [954a.1.*], Bratring-Skalierung & Live-Ring, Knacken-Fehlschlag/-Erfolg/-Ohne-Dietrich/-Leicht,
 # sowie Kraft-Aufbrechen (klappt immer, 0 Uebung, 0 Dietrich, Laerm-Radius 7 Felder Manhattan in herde.gd).
 # Aufruf: godot --headless --path godot -s res://tests/schloss_truhen_515.gd
@@ -81,10 +81,10 @@ func _lauf() -> void:
 	spiel_sk.startvorrat(leer_z)
 	pruefe(leer_z.anzahl("lockpick") == 0, "Startbestand ohne brs: 0 Dietriche")
 
-	# 4. Exakt 4 verschlossene Truhen ohne Fallen in karten.json
+	# 4. Exakt 5 verschlossene Truhen ohne Fallen in karten.json
 	var karten_txt := FileAccess.get_file_as_string("res://daten/karten.json")
 	var karten_json = JSON.parse_string(karten_txt)
-	var soll_schloss := {"forest_1": 1, "deep_3": 2, "deep_4": 2, "cave_2": 2}
+	var soll_schloss := {"forest_1": 1, "deep_3": 2, "deep_4": 2, "cave_2": 2, "cave_4": 2}
 	var gefunden_schloss := {}
 	var kisten_gesamt := 0
 	var fallen_gesamt := 0
@@ -96,9 +96,9 @@ func _lauf() -> void:
 			if ki.has("falle"): fallen_gesamt += 1
 			if ki.has("schloss") and int(ki["schloss"]) > 0:
 				gefunden_schloss[String(ki["id"])] = int(ki["schloss"])
-	pruefe(kisten_gesamt == 10, "insgesamt 10 Truhen in karten.json (%d)" % kisten_gesamt)
+	pruefe(kisten_gesamt == 11, "insgesamt 11 Truhen in karten.json (%d)" % kisten_gesamt)
 	pruefe(fallen_gesamt == 0, "0 Fallen an Truhen (%d)" % fallen_gesamt)
-	pruefe(gefunden_schloss == soll_schloss, "exakt die 4 Truhen verschlossen: %s" % [gefunden_schloss])
+	pruefe(gefunden_schloss == soll_schloss, "exakt die 5 Truhen verschlossen: %s" % [gefunden_schloss])
 
 	# 5. Schloesser knacken freigeschaltet + texte.json:643 angepasst
 	pruefe(not (BrsHeld.e().get("nicht_waehlbar", []) as Array).has("Schlösser knacken"), "Schlösser knacken nicht in nicht_waehlbar")
@@ -220,10 +220,11 @@ func _lauf() -> void:
 	pruefe(not spiel.zustand.has("kiste:forest_1") and is_equal_approx(_uebung_knacken(), ueb_0) and String(spiel.ui.text.text) == "Ohne Dietrich kommst du hier nicht weiter.", "ohne Dietrich: kein Knacken, Text [954a.1.kein] (%s)" % spiel.ui.text.text)
 	while spiel.ui.spricht(): spiel.ui.naechste()
 
-	# Mit 2 Dietrichen: Fehlschlag bricht 1 Dietrich, 0 Uebung, Truhe zu
+	var uebt_1 := float(spiel.knacken_stufe_daten(1)["uebung"]); var uebt_2 := float(spiel.knacken_stufe_daten(2)["uebung"])
+	# Mit 2 Dietrichen: Fehlschlag bricht 1 Dietrich, uebt halb (K1-154, Chef 02.01., 16:16), Truhe zu
 	spiel.zustand.dazu("lockpick", 2)
 	var b_fail: Array = spiel.truhe_knacken_ergebnis(k_f1, false, false)
-	pruefe(spiel.zustand.anzahl("lockpick") == 1 and not spiel.zustand.has("kiste:forest_1") and is_equal_approx(_uebung_knacken(), ueb_0), "Fehlschlag: 1 Dietrich gebrochen, 0 Uebung, Truhe zu")
+	pruefe(spiel.zustand.anzahl("lockpick") == 1 and not spiel.zustand.has("kiste:forest_1") and is_equal_approx(_uebung_knacken(), ueb_0 + 0.5 * uebt_1), "Fehlschlag: 1 Dietrich gebrochen, halbe Uebung (%.2f), Truhe zu" % (_uebung_knacken() - ueb_0))
 	pruefe(b_fail.any(func(c): return String(c["art"]) == "sagen" and String(c["text"]["de"]) == "Knack. Der Dietrich ist hin."), "Fehlschlag liefert [954a.1.gebrochen]")
 
 	# Erfolg: Dietrich bleibt, Uebung steigt, Truhe offen + Beute
@@ -232,6 +233,26 @@ func _lauf() -> void:
 	pruefe(b_ok.any(func(c): return String(c["art"]) == "sagen" and String(c["text"]["de"]) == "Ein Klicken, und der Deckel gibt nach."), "Erfolg liefert [954a.1.offen]")
 	pruefe(b_ok.any(func(c): return String(c["art"]) == "geben"), "Erfolg gibt Truheninhalt")
 	pruefe(spiel.zustand.fertigkeiten_stand()["bekannt"].has("Schlösser knacken"), "Schlösser knacken in fert.bekannt")
+
+	# K1-154: nur Schloss und Fertigkeit zaehlen, nicht Gebiet und Heldenstufe: auch mit Stufe 7 uebt ein Schloss voll, und ein mittleres
+	# bringt von 0 auf 1
+	var stufe_vor: int = spiel.zustand.brs_stufe["stufe"]
+	for hs: int in [1, 7]:
+		spiel.zustand.brs_stufe["stufe"] = hs
+		for f: Array in [[1, true, uebt_1], [1, false, 0.5 * uebt_1], [2, true, uebt_2], [2, false, 0.5 * uebt_2]]:
+			spiel.zustand.fert["werte"]["Schlösser knacken"] = 10; spiel.zustand.fert["uebung"]["Schlösser knacken"] = 0.0
+			spiel.zustand.dazu("lockpick", 1)
+			spiel.zustand.flaggen.erase("kiste:forest_1")
+			var kopie: Dictionary = k_f1.duplicate(); kopie["schloss"] = f[0]
+			spiel.truhe_knacken_ergebnis(kopie, f[1], false)
+			var ueb := float(spiel.zustand.fert["uebung"]["Schlösser knacken"])
+			pruefe(is_equal_approx(ueb, f[2]), "Heldenstufe %d, Schloss %d, %s: Uebung %.2f (soll %.2f)" % [hs, f[0], "offen" if f[1] else "gebrochen", ueb, f[2]])
+	spiel.zustand.fert["werte"]["Schlösser knacken"] = 0; spiel.zustand.fert["uebung"]["Schlösser knacken"] = 0.0
+	spiel.zustand.flaggen.erase("kiste:forest_1")
+	var mittel: Dictionary = k_f1.duplicate(); mittel["schloss"] = 2
+	spiel.truhe_knacken_ergebnis(mittel, true, false)
+	pruefe(int(spiel.zustand.fert["werte"]["Schlösser knacken"]) == 1, "ein mittleres Schloss hebt von 0 auf 1, auch mit Heldenstufe 7")
+	spiel.zustand.brs_stufe["stufe"] = stufe_vor
 
 	# Leicht-Zweig (Rang > 0 -> forest_1 ohne Ring, Uebung * 0,1)
 	spiel.zustand.flaggen.erase("kiste:forest_1")

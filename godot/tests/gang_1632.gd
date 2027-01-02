@@ -8,6 +8,21 @@ extends "res://tests/drehteller_film_499.gd"
 const WAFFEN := ["", "longsword", "shortsword", "dagger", "scimitar", "handaxe", "quarterstaff", "staff", "shortbow", "longbow", "rapier", "warhammer", "mace", "battleaxe", "morningstar", "spear", "greatsword", "greataxe"]   # Streitkolben, Streitaxt, Morgenstern: Geminis Stufe 2 (27.12.); Speer als Stoßwaffe über die Ebene (30.12.); Zweihand-Grossschwert K1-037 (31.12.); Zweihand-Grossaxt K1-038 (31.12.)
 const GLEITEN_MAX := 0.10
 const SCHRITTE_MAX := {"Gehen": 3.4, "Rennen": 3.0}   # Messung 18.11.: Gehen 3,08, Rennen 2,40 je Gangart
+const SCHULTER_MAX := {"": 10.0, "axt": 35.0}   # K1-146 (Chef 02.01.: „Hohlbrust“): Grad, die eine Schulter mit Waffe im Mittel weiter vorn steht als ohne (vorher 33 bis 76); beidhändig greift der linke Arm quer
+
+func _schulter(an: Animation, sk: Skeleton3D, raum: Transform3D, s: String) -> float:   # Grad vor der Ruhe, Mittel über den Schritt
+	var sp := HeldFigur._spuren(an)
+	var b := sk.find_bone("upperarm_" + s); var c := sk.get_bone_parent(b); var brust := sk.get_bone_parent(c)
+	var ruhe := raum * sk.get_bone_global_rest(brust)
+	var summe := 0.0
+	for i in 16:
+		var z := an.length * i / 16.0
+		var lage := HeldFigur.knochen_lage(an, sp, sk, raum, brust, z)
+		var ort := HeldFigur.knochen_lage(an, sp, sk, raum, b, z).origin - HeldFigur.knochen_lage(an, sp, sk, raum, c, z).origin
+		var v := ruhe.basis * (lage.basis.inverse() * ort)
+		var v0 := raum.basis * (sk.get_bone_global_rest(b).origin - sk.get_bone_global_rest(c).origin)
+		summe += rad_to_deg(atan2(v.z, absf(v.x)) - atan2(v0.z, absf(v0.x)))
+	return summe / 16.0
 
 func _lauf() -> void:
 	Sprache.lade()
@@ -50,6 +65,11 @@ func _lauf() -> void:
 			geprueft += 1
 			print("GANG1632 %-12s %-16s %.2f m/s (Spiel %.2f): Gleiten %+.0f %%  %.2f Schritte/s  Schritt %.2f m%s" % [
 				base if base != "" else "(ohne)", n, v, ziel, 100.0 * gl, sps, v / sps, "" if ok_g and ok_s else "  <- FEHLER"])
+			if gang != "" and n.ends_with("_" + gang):
+				for s in ["l", "r"]:
+					var vor := _schulter(an, sk, HeldFigur.im_raum(modell, sk), s) - _schulter(anim.get_animation(art), sk, HeldFigur.im_raum(modell, sk), s)
+					print("GANG1632 %-12s %-16s Schulter %s %+.0f Grad gegen ohne Waffe" % [base, n, s, vor])
+					if vor > float(SCHULTER_MAX.get(gang, SCHULTER_MAX[""])): fehler += 1; print("FEHLER %s %s: Schulter %s %.0f Grad vor dem Gang ohne Waffe" % [base, n, s, vor])
 			if not ok_g: fehler += 1; print("FEHLER %s %s: Fuß gleitet %+.0f %% (höchstens %.0f %%)" % [base, n, 100.0 * gl, 100.0 * GLEITEN_MAX])
 			if not ok_s: fehler += 1; print("FEHLER %s %s: %.2f Schritte/s, trippelt (höchstens %.1f)" % [base, n, sps, SCHRITTE_MAX[art]])
 		modell.queue_free()

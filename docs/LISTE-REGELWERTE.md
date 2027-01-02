@@ -2,13 +2,13 @@
 
 Nachschlagen (969, Chef 11.11., 15:49): jede Zahl des Bornimer Rollenspielsystems, mit der das Spiel heute rechnet, je Block die Regel als Satz (`DESIGN-BRS.md`), Formel und Erläuterung, die heutige Zahl und wo sie im Spiel gelesen wird. Aus `tools/sim444/werte.json` mit `python3 tools/regelwerte.py`.
 
-**Stand:** 40 Blöcke; die Seite gehört zu `werte.json` und zum Spielcode desselben Commits (der Bau prüft den Gleichstand mit `--pruefen`).
+**Stand:** 41 Blöcke; die Seite gehört zu `werte.json` und zum Spielcode desselben Commits (der Bau prüft den Gleichstand mit `--pruefen`).
 
 - **Ändern:** nur in `werte.json` auf einem Arbeitszweig (das Spiel liest die Datei, also testet der Chef); im selben Commit das Werkzeug laufen lassen und die Seite mit committen. Wer Einfluss nehmen will, nennt Block und Wert (z. B. `ueben.bedarf_teiler`).
 - **Herkunft** je Block: N = Nachschlagewerk DESIGN-BRS.md, B = LISTE-BESTIARIUM.md 'Werte 2.0', A = Annahme (im Nachschlagewerk ohne Zahl, hier gesetzt, damit gerechnet werden kann).
 - **wirkt in:** Dateien, die den Block lesen und den Schlüssel nennen (Spielcode ohne Tests, dazu die Simulation `tools/sim444`); Pfade unter `godot/`, „Sim.“ = die Simulation `tools/sim444` liest den Wert auch; „–“ heißt: im Code nicht unter diesem Namen gefunden (oft nur Simulation, über eine Hilfsfunktion gelesen oder noch nicht gebaut).
 
-**Blöcke:** [lauf](#lauf), [kerbe](#kerbe), [held](#held), [kampf](#kampf), [proben](#proben), [gegenwirkung](#gegenwirkung), [erfahrung](#erfahrung), [ueben](#ueben), [lehrmeister](#lehrmeister), [waffen](#waffen), [schulen](#schulen), [zauber](#zauber), [handlungen](#handlungen), [ruestungen](#ruestungen), [herkuenfte](#herkuenfte), [arena](#arena), [merkmale](#merkmale), [wirtschaft](#wirtschaft), [fortschritt](#fortschritt), [erschaffung](#erschaffung), [absichten](#absichten), [rast_1046](#rast_1046), [kampftraenke](#kampftraenke), [welt](#welt), [zustaende](#zustaende), [gegenstaende](#gegenstaende), [tragkraft](#tragkraft), [anzeige](#anzeige), [schwierigkeit](#schwierigkeit), [rueckenschild](#rueckenschild), [schild_block](#schild_block), [gang_volk](#gang_volk), [zweihand_haltung](#zweihand_haltung), [sammeln_haltung](#sammeln_haltung), [absicht_zusatz](#absicht_zusatz), [fx](#fx), [pfeile](#pfeile), [monster](#monster), [kennungen](#kennungen), [monsterregeln](#monsterregeln)
+**Blöcke:** [lauf](#lauf), [kerbe](#kerbe), [held](#held), [kampf](#kampf), [proben](#proben), [gegenwirkung](#gegenwirkung), [erfahrung](#erfahrung), [ueben](#ueben), [lehrmeister](#lehrmeister), [waffen](#waffen), [schulen](#schulen), [zauber](#zauber), [handlungen](#handlungen), [ruestungen](#ruestungen), [herkuenfte](#herkuenfte), [arena](#arena), [merkmale](#merkmale), [wirtschaft](#wirtschaft), [fortschritt](#fortschritt), [erschaffung](#erschaffung), [absichten](#absichten), [rast_1046](#rast_1046), [kampftraenke](#kampftraenke), [welt](#welt), [zustaende](#zustaende), [gegenstaende](#gegenstaende), [tragkraft](#tragkraft), [anzeige](#anzeige), [schwierigkeit](#schwierigkeit), [rueckenschild](#rueckenschild), [schild_block](#schild_block), [gang_schulter](#gang_schulter), [gang_volk](#gang_volk), [zweihand_haltung](#zweihand_haltung), [sammeln_haltung](#sammeln_haltung), [absicht_zusatz](#absicht_zusatz), [fx](#fx), [pfeile](#pfeile), [monster](#monster), [kennungen](#kennungen), [monsterregeln](#monsterregeln)
 
 ## lauf
 
@@ -3251,6 +3251,7 @@ Gelesen in: `regeln/brs_held.gd`
 | `fenster_je_gewandtheit` | 2 | – | – |
 | `gewandtheit_ab` | 3 | – | – |
 | `leicht_uebung_faktor` | 0,1 | – | – |
+| `fehlversuch_uebung_faktor` | 0,5 | – | – |
 | `urteil_s` | 0,6 | – | – |
 | `wechsel_s` | 0,2 | – | – |
 | `kraft_laerm_felder` | 7 | – | – |
@@ -3758,6 +3759,22 @@ Gelesen in: `regeln/tragkraft.gd`
 | `ausweichen_offen_grad` | 45 | – | `kampf/figur.gd` |
 | `ausweichen_ein_s` | 0,05 | – | `kampf/figur.gd` |
 | `ausweichen_aus_s` | 0,5 | – | `kampf/figur.gd` |
+
+## gang_schulter
+
+- **Herkunft der Zahlen:** Chef 02.01., 14:51 (Hohlbrust beim Gehen mit Schwert und Schild; K1-146): heldfigur.gd gang_schultern, Gehen und Rennen mit Waffe auf der Karte. anteil: so weit stehen die Schultern wie beim Gang ohne Waffe (1 ganz, 0 wie im Waffenpaket; ganz zurück streift bei Jägerkind und Wanderer der Umhang mit Schild den Körper); hand_mit: diesen Teil des Wegs der Schulter geht die Hand mit; hand_aus: so weit rückt sie nach außen, weg von Hüfte und Gürtel (Anteil der Armlänge); haende: Waffengang, in dem beide Hände die Waffe fassen: sie rücken stattdessen zusammen um [links, hoch, vor] im Brustrahmen (Anteil der Armlänge), damit der querende Unterarm vor dem Rumpf bleibt; arm_hoechstens: so weit ist der Arm höchstens gestreckt (Anteil seiner Länge), bei beiden Händen an der Waffe bleibt die Schulter sonst so weit vorn, wie der Arm braucht
+- **Gelesen von:** `skripte/heldfigur.gd`
+
+| Wert | heute | Formel, Erläuterung | wirkt in |
+|---|---|---|---|
+| `anteil` | 0,85 | – | `skripte/heldfigur.gd` |
+| `hand_mit` | 0,3 | – | `skripte/heldfigur.gd` |
+| `hand_aus` | 0,15 | – | `skripte/heldfigur.gd` |
+| `arm_hoechstens` | 0,98 | – | `skripte/heldfigur.gd` |
+
+| Eintrag | axt |
+|---|---|
+| haende | 0,25, 0,3, 0,15 |
 
 ## gang_volk
 

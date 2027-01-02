@@ -1252,6 +1252,9 @@ func _szenenkampf(monster: String, flagge: String) -> void:
 	im_kampf = true
 	held.halt(); held.haende_frei(); held.richtung = Vector3.ZERO
 	blick_nach = held.blick()
+	var gegner: Leute = null
+	for l in leute.get_children():
+		if l is Leute and l.da and String(l.daten.get("aussehen", "")) == "monster:" + monster: gegner = l
 	var ende := await kampf_im_wald(held.kachel, String(Streuner.GRUPPE[monster]))
 	blick_nach = "DOWN"
 	im_kampf = false
@@ -1262,6 +1265,7 @@ func _szenenkampf(monster: String, flagge: String) -> void:
 		zustand.setze(flagge)
 		flaggen_neu()
 	sichtbar_neu()
+	if ende == "WON" and is_instance_valid(gegner): wetter.blut(gegner.global_position, gegner.get_instance_id())   # K1-148: wie herde.gd nach_kampf
 	weiter()
 
 # ---------------------------------------------------------------- 490 Truhen (Tile.CHEST, Game.openChest): einmal je Truhe, Inhalt aus der Karte
@@ -1301,12 +1305,17 @@ func oeffne_kiste(k: Dictionary) -> void:
 	if zustand.has(id):
 		ui.sage([{"text": Sprache.u("chestEmpty")}])
 		return
+	if String(k["id"]) == Geschichte.GRAK_TRUHE and not zustand.has(Geschichte.GRAK_DEFEATED):   # K1-151: wer an Grak vorbei ist und zugreift
+		spiele(Geschichte.gespraech("grak", zustand))
+		return
 	var stufe := int(k.get("schloss", 0))
 	if stufe > 0:
 		var sk := Skript.new()
 		sk.say_t({}, schloss_verschlossen(stufe))
 		sk.knopf(schloss_text("knopf_knacken"), [{"art": "truhe_knacken", "kiste": k}])
 		sk.knopf(schloss_text("knopf_aufbrechen"), [{"art": "truhe_aufbrechen", "kiste": k}])
+		# K1-151: Graks Schlüssel schließt immer, auch nach Lyras Ketten (dort verbraucht, geschichte.gd), sonst hinge die Truhe an der Reihenfolge
+		if k.has("schluessel"): sk.knopf(Katalog.eintrag(String(k["schluessel"]))["name"], [{"art": "truhe_schluessel", "kiste": k}])
 		spiele(sk.befehle)
 		return
 	var bef := _gib_kisteninhalt(k)
@@ -1319,6 +1328,7 @@ func _gib_kisteninhalt(k: Dictionary) -> Array:
 	klang("effekt", ["chest"])
 	if gebiet: gebiet.truhe_oeffnen(String(k["id"]), false)
 	var bef: Array = []
+	if String(k["id"]) == Geschichte.GRAK_TRUHE: bef.append({"art": "sagen", "text": Geschichte.GRAK_TRUHE_SATZ})
 	if k.has("ding"):
 		var ding := String(k["ding"])
 		if ding == Geschichte.CLASS_WEAPON: ding = Geschichte.truhen_waffe(held_werte().fertigkeiten_jetzt())   # 632, 870.4: nach der stärksten Fertigkeit
@@ -1374,10 +1384,11 @@ func truhe_knacken_ergebnis(k: Dictionary, gut: bool, leicht := false) -> Array:
 	var sk := Skript.new()
 	if not gut:
 		zustand.weg(String(cfg["dietrich_id"]), 1)
+		zustand.uebe(String(cfg["fertigkeit"]), float(st["uebung"]) * float(cfg["fehlversuch_uebung_faktor"]))
 		_schloss_variante(sk, zustand, "gebrochen")
 		return sk.befehle
 	var menge := float(st["uebung"]) * (float(cfg["leicht_uebung_faktor"]) if leicht else 1.0)
-	zustand.uebe(String(cfg["fertigkeit"]), menge, int(karte.daten.get("stufe", 1)))
+	zustand.uebe(String(cfg["fertigkeit"]), menge)   # K1-154 (Chef 02.01., 16:16): Schloss und Fertigkeit zählen, nicht Gebiet und Heldenstufe
 	if leicht: sk.say_t({}, schloss_text("leicht"))
 	else: _schloss_variante(sk, zustand, "offen")
 	var bef := sk.befehle
@@ -1959,6 +1970,9 @@ func weiter() -> void:
 			"truhe_aufbrechen":   # K1-090: klappt immer, erzeugt Laerm (herde.gd)
 				var ab := truhe_aufbrechen_ergebnis(c["kiste"])
 				for i in range(ab.size() - 1, -1, -1): szene.push_front(ab[i])
+			"truhe_schluessel":   # K1-151
+				var au := _gib_kisteninhalt(c["kiste"])
+				for i in range(au.size() - 1, -1, -1): szene.push_front(au[i])
 			_:
 				# Kampf (Jerry 348.7): in Kotlin wartet die Szene dort; bis er
 				# gebaut ist, endet sie hier, damit nichts danach (Flaggen, Saetze) ohne das Ereignis geschieht (Pruefer)

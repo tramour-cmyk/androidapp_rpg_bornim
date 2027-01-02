@@ -1,13 +1,13 @@
 extends SceneTree
-# K1-123: Aufklappbare Truhendeckel fuer alle 10 Truhen (3 Fluesterwald, 4 Tiefwald, 3 Blutzahnhoehle).
+# K1-123: Aufklappbare Truhendeckel fuer alle 11 Truhen (3 Fluesterwald, 4 Tiefwald, 4 Blutzahnhoehle; cave_4 Graks Truhe, K1-151).
 # Teil A (laeuft immer, auch in logik.txt ohne gebaute Kartenmodelle):
 #   - truhendeckel.json vorhanden und gueltig (offen_grad, dauer_s)
-#   - exakt 10 Truhen in karten.json (forest=3, deep_forest=4, cave=3)
+#   - exakt 11 Truhen in karten.json (forest=3, deep_forest=4, cave=4)
 #   - dorf.py und hoehle.py bauen Truhe_Deckel_<c>_<r> hohl/dunkel mit Scharnier-Ursprung und Z-Drehung (inkl. Schaedel am Deckel)
-#   - Gebiet.truhen() / truhe_oeffnen() an allen 10 Truhen-Attrappen (zu, sanftes Aufklappen, Save/Load kiste:<id> direkt offen)
+#   - Gebiet.truhen() / truhe_oeffnen() an allen 11 Truhen-Attrappen (zu, sanftes Aufklappen, Save/Load kiste:<id> direkt offen)
 #   - spiel.tscn: Gwennas Ring in schon geoeffneter Truhe cave_3 bleibt antippbar (angebot OPEN, Ring-Fund funktioniert, danach weiter OPEN/leer)
 # Teil B (sperrend im CI mit forest.bin, deep_forest.bin, cave.bin; ohne Daten nur bei KERNTEST=1 ueberspringbar):
-#   - prueft alle 10 echten Truhe_Deckel_<c>_<r>-Netze aus den GLBs (vorhanden, Scharnier hinten, Drehung nach hinten-oben, Hohlraum vorhanden)
+#   - prueft alle 11 echten Truhe_Deckel_<c>_<r>-Netze aus den GLBs (vorhanden, Scharnier hinten, Drehung nach hinten-oben, Hohlraum vorhanden)
 # Aufruf: godot --headless --path godot -s res://tests/truhendeckel_k1_123.gd -> "TRUHENDECKEL_K1_123 0 Fehler ..."
 
 var fehler := 0
@@ -46,7 +46,7 @@ func _teil_a() -> Array:
 	pruefe(offen_grad >= 70.0 and offen_grad <= 135.0, "offen_grad im sinnvollen Bereich (%.1f)" % offen_grad)
 	pruefe(dauer_s >= 0.25 and dauer_s <= 1.2, "dauer_s passend zum Oeffnen-Klang (%.2f s)" % dauer_s)
 
-	# 2. Exakt 10 Truhen in karten.json
+	# 2. Exakt 11 Truhen in karten.json
 	var karten_j: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/karten.json"))["karten"]
 	var alle_truhen := []
 	var je_karte := {}
@@ -55,8 +55,8 @@ func _teil_a() -> Array:
 		je_karte[kid] = ks.size()
 		for k in ks:
 			alle_truhen.append({"karte": kid, "kiste": k})
-	pruefe(alle_truhen.size() == 10, "exakt 10 Truhen in karten.json (%d)" % alle_truhen.size())
-	pruefe(je_karte == {"forest": 3, "deep_forest": 4, "cave": 3}, "Verteilung forest=3, deep_forest=4, cave=3: %s" % [je_karte])
+	pruefe(alle_truhen.size() == 11, "exakt 11 Truhen in karten.json (%d)" % alle_truhen.size())
+	pruefe(je_karte == {"forest": 3, "deep_forest": 4, "cave": 4}, "Verteilung forest=3, deep_forest=4, cave=4: %s" % [je_karte])
 
 	# 3. Bauskript-Checks (dorf.py & hoehle.py)
 	var dorf_py := FileAccess.get_file_as_string("res://../tools/blender348/v3/dorf.py")
@@ -68,7 +68,7 @@ func _teil_a() -> Array:
 		pruefe(hoehle_py.contains("'Truhe_Deckel_%d_%d'") and hoehle_py.contains("L.LOKAL = True") and hoehle_py.contains("L.ROT = a"), "hoehle.py baut Truhe_Deckel_<c>_<r> lokal mit Scharnier-Ursprung und Z-Drehung")
 		pruefe(hoehle_py.contains("klumpen(L, ML @ sp,") and hoehle_py.contains("innen = sc(HOLZ_D, 0.72 * hz)"), "hoehle.py haengt Schaedel an den Deckel und kleidet innen dunkel aus")
 
-	# 4. Attrappen-Test fuer ALLE 10 Truhen (geschlossen, sanftes Aufklappen, Save/Load kiste:<id>)
+	# 4. Attrappen-Test fuer ALLE 11 Truhen (geschlossen, sanftes Aufklappen, Save/Load kiste:<id>)
 	for kid in ["forest", "deep_forest", "cave"]:
 		var flaggen := {}
 		var k := Karte.lade(kid, flaggen)

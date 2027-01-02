@@ -1650,7 +1650,7 @@
       "stufe": 3,
       "zeilen": [
         "XXXXXXXXXXXXXXXXXXXXXX",
-        "XXXXXXti_______tXXXXXX",
+        "XXXXXXti_C_____tXXXXXX",
         "XXXXXX________j_XXXXXX",
         "XXXXXXi________iXXXXXX",
         "XXXXXXXXXX__XXXXXXXXXX",
@@ -1704,7 +1704,17 @@
       "kisten": [
         {"id":"cave_1","x":3,"y":8,"ding":"greater_potion","anzahl":2,"gold":0},
         {"id":"cave_2","x":18,"y":8,"ding":"@gear:RARE","anzahl":1,"gold":0,"schloss":2},
-        {"id":"cave_3","x":4,"y":14,"ding":"@class_weapon","anzahl":1,"gold":0}
+        {"id":"cave_3","x":4,"y":14,"ding":"@class_weapon","anzahl":1,"gold":0},
+        {
+          "id": "cave_4",
+          "x": 9,
+          "y": 1,
+          "ding": "@gear:VERY_RARE",
+          "anzahl": 1,
+          "gold": 120,
+          "schloss": 2,
+          "schluessel": "grak_key"
+        }
       ],
       "schilder": [],
       "haeuser": [],
@@ -1722,6 +1732,7 @@
         "_": "gemessen mit tools/blender348/v3/fuesse.py am gebauten Ort (cave.bin); nicht von Hand aendern",
         "6,1": "ffffffffffffffffffffffffffffffffffff",
         "7,1": "fbce04e80ff03f87f87fc7f8ff8ff01e0000",
+        "9,1": "ff00000003fc3fc3fc3fc3fc3fc000000000",
         "15,1": "ffffffffffffffffffffffffffffffffffff",
         "6,3": "8008008301fcbfebfebfebfeffeff8f10f31",
         "15,3": "0010000401fe3ff3ff7ff7ff3ff3ff1ff03f",

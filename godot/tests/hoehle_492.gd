@@ -174,9 +174,9 @@ func _lauf() -> void:
 	else: print("Hinweis: ohne Modell bugbear (494, Jerry) kein Krogg und kein Schluessel")
 	# Truhen, Monster
 	var kisten := 0
-	for t in [Vector2i(3, 8), Vector2i(18, 8), Vector2i(4, 14)]:
+	for t in [Vector2i(3, 8), Vector2i(18, 8), Vector2i(4, 14), Vector2i(9, 1)]:
 		if not spiel.kiste(t).is_empty(): kisten += 1
-	pruefe(kisten == 3, "drei Truhen: %d" % kisten)
+	pruefe(kisten == 4, "vier Truhen: %d" % kisten)
 	var h: Herde = spiel.herde
 	pruefe(h != null and h.liste.size() >= 1 and h.liste.size() <= 6, "Monster der Hoehle (alt 6, ohne Modell weniger): %d" % (h.liste.size() if h else -1))
 	# 1104 (Chef 13.11., 09:09, t281.11): ein Kampf in der Hoehle endet, danach ist die Welt wieder zu sehen (vorher brach

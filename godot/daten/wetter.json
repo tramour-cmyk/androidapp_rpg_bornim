@@ -227,6 +227,8 @@
     "blut_laeuft_s": 6.0,
     "blut_anfang": 0.15,
     "ueber_boden": 0.012,
+    "blut_ueber_spur": 0.002,
+    "blut_hoehle_hoch": 0.02,
     "leute_weit": 12.0
   },
   "stufen": {
