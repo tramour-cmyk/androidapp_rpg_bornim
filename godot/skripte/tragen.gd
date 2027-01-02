@@ -739,7 +739,7 @@ static func armbrust_links(sk: Skeleton3D, seiten: Basis, anteil := 1.0) -> void
 	var m := _v(r["mitte"])
 	var H := W * m - versatz
 	while A.distance_to(H) > weit and m.y > float(r["y_min"]):
-		m.y -= float(r["schritt_m"])
+		m.y -= float(r["hand_schritt_m"])
 		H = W * m - versatz
 	var e: Array = armbrust_regel()["ellbogen"]
 	armbrust_arm(sk, iu, il, ih, H, hb, (seiten * _v(e)).normalized())

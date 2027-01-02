@@ -236,19 +236,12 @@ func _welt(volk: String, g: String, einzel: bool) -> void:
 		_urteil("%s %s %.1f" % [wer, s[0], s[1]], aus)
 		if OS.get_environment("STOFF") != "": print("STOFF %s %s %.1f: %.3f" % [wer, s[0], s[1], aus.get("stoff", -1.0)])
 		pruefe(float(aus.get("stoff", 1.0)) < STOFF_M, "%s %s %.1f: Schaft %.1f cm unter der Kleidung" % [wer, s[0], s[1], float(aus.get("stoff", 1.0)) * 100.0])
+	if (g == "w") == (VOELKER.find(volk) % 2 == 1): await _menue("%s %s Hauptmenü" % [volk, g], m, sk, ap, _angezogen(volk, einzel))
 	m.queue_free()
 
 
 ## Hauptmenü: dieselbe Haltung wie in der Welt, auch wenn die Haltung des Menüs die Hände dreht (HandSenken)
-func _menue(volk: String, g: String, einzel: bool) -> void:
-	var wer := "%s %s Hauptmenü" % [volk, g]
-	var v_id := String(HeldFigur.VOLK_MODELL.get(volk, "HUMAN"))
-	var aus := _angezogen(volk, einzel)
-	var m := HeldFigur.baue({"herkunft": "Wachsoldat", "volk": v_id, "aussehen": HeldFigur.vorgabe("Wachsoldat", g, v_id), "ausruestung": aus}, [])
-	root.add_child(m)
-	await process_frame
-	var sk := m.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-	var ap := m.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+func _menue(wer: String, m: Node3D, sk: Skeleton3D, ap: AnimationPlayer, aus: Dictionary) -> void:
 	for c: Node in sk.get_children():
 		if c is Tragen: c.free()
 	sk.add_child(HauptmenueHelden.HandSenken.new())
@@ -268,7 +261,6 @@ func _menue(volk: String, g: String, einzel: bool) -> void:
 		for _i in 3: await process_frame
 		sk.skeleton_updated.disconnect(fn)
 		_urteil(wer, e)
-	m.queue_free()
 
 
 func _angezogen(volk: String, einzel: bool) -> Dictionary:
@@ -452,8 +444,10 @@ func _lauf() -> void:
 				i += 1
 				if OS.get_environment("VOLK") != "" and OS.get_environment("VOLK") != v:
 					continue
+				var vorher := root.get_children()
 				await _kampf(v, g, i % 2 == 0)
+				for c in root.get_children():     # der Kampf lässt einen Knoten an der Wurzel zurück, er kostet den nächsten Zeit
+					if c not in vorher: c.queue_free()
 				await _welt(v, g, i % 2 == 1)
-				if (g == "w") == (VOELKER.find(v) % 2 == 1): await _menue(v, g, i % 2 == 1)
 	print("ARMBRUST_K1_045 %d Fehler" % falsch)
 	quit(1 if falsch > 0 else 0)
