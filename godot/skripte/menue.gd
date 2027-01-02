@@ -1930,9 +1930,11 @@ var pfeile_offen := ""   # Waffengruppe, deren Felder offen sind
 func pfeilart(gruppe := "Bogen") -> String: return Pfeile.aktuelle(z.koecher, z.pfeil, gruppe)
 
 ## Schaden mit der Waffe [g] wie in der Anzeige, bei Bogen und Armbrust mit dem Faktor der gewählten Art (im Kampf mars.gd _brs_waffe)
-func schaden_mit_pfeil(g: Variant) -> int:
-	var n := hw.schaden_mit(g)
-	var id := pfeilart(hw.gruppe_mit(g)) if g != null else ""
+func schaden_mit_pfeil(g: Variant) -> int: return Menue.schaden_gezeigt(hw, z, g)
+## dasselbe ohne offenes Menü (K1-156 Auszug)
+static func schaden_gezeigt(h: BrsHeld, zu_: Zustand, g: Variant) -> int:
+	var n := h.schaden_mit(g)
+	var id := Pfeile.aktuelle(zu_.koecher, zu_.pfeil, h.gruppe_mit(g)) if g != null else ""
 	return Brs.runde(n * float(Pfeile.art(id).get("schaden", 1.0))) if id != "" else n
 
 func pfeil_zeile(gruppe: String) -> void:

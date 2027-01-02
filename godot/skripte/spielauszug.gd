@@ -73,6 +73,11 @@ static func _lage(hw: BrsHeld, z: Zustand, karte: String) -> Array[String]:
 	r.append(_paar(_w("tag"), z.tag))
 	r.append(Spielstaende.gespielt(z.gespielt_ms, de))
 	r.append(_paar(_w("siege"), z.siege))
+	# Leben, Schutzwert und Schaden mit der Haupthand: Wörter und Zahlen des Heldenblatts (Menue.held)
+	r.append(_paar(Sprache.u("hp"), "%d / %d" % [hw.leben, hw.max_leben()]))
+	var i := 0 if de else 1
+	r.append(_paar(String(Menue.KAMPFWERT["schutz"][i]), hw.schutzwert()))
+	r.append(_paar(String(Menue.KAMPFWERT["schaden"][i]), Menue.schaden_gezeigt(hw, z, hw.waffe())))
 	return r
 
 static func _ortsname(karte: String) -> String:

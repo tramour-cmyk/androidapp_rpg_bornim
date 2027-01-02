@@ -102,6 +102,23 @@ func passt(m: Menue, was: String) -> void:
 		for w: String in l.text.replace("\n", " ").split(" "):
 			pruefe(f.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x <= l.size.x + 1.0, was + ": „%s“ bricht im Wort" % w)
 
+## Leben, Schutzwert, Schaden im Auszug wie im Reiter „Held“ gezeigt
+func heldenblatt(m: Menue, was: String) -> void:
+	var da := PackedStringArray()
+	m.hw.leben -= 3   # verletzt: jetzt und höchstens sind verschieden
+	var t := Spielauszug.text(m.hw, m.z, "cave")
+	m.reiter = "held"; m.baue()
+	for l: Label in m.inhalt.find_children("*", "Label", true, false): da.append(l.text.replace("\u00a0", " "))
+	var blatt := "\n".join(da)
+	for k: String in ["schutz", "schaden"]:
+		var wort := String(Menue.KAMPFWERT[k][0 if Sprache.aktiv() == "de" else 1])
+		var treffer := RegEx.create_from_string("(?m)^%s: (\\d+)$" % wort).search(t)
+		pruefe(treffer != null and blatt.contains("%s %s " % [wort, treffer.get_string(1)]), was + ": %s nicht wie im Heldenblatt" % wort)
+	var leben := RegEx.create_from_string("(?m)^%s: (\\d+ / \\d+)$" % Sprache.u("hp")).search(t)
+	pruefe(leben != null and da.has(leben.get_string(1)), was + ": Leben nicht wie im Heldenblatt")
+	m.hw.leben += 3
+	m.reiter = "system"; m.baue()
+
 func bild(ordner: String, name_: String) -> void:
 	if ordner == "": return
 	for i in 8: await process_frame
@@ -136,6 +153,8 @@ func menue(ordner: String) -> void:
 			pruefe(knopf(m, kopie) == null, w + ": Kopieren vor dem Zeigen")
 			pruefe(mein != null and mein.size.y >= 48.0 * AktionsKnopf.DP - 1.0, w + ": Tippfläche zu niedrig")
 			passt(m, w + " zu")
+			heldenblatt(m, w)
+			for i in 4: await process_frame
 			m.rolle.scroll_vertical = int(m.inhalt.size.y)
 			await bild(ordner, "knoepfe_%s_%d" % [lang, roundi(fak * 100)])
 			await tippe(m, zeigen)
