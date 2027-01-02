@@ -931,6 +931,31 @@ class ArmbrustHaltung extends ZweiStuetzhand:
 		Tragen.armbrust_haltung(sk, arme, rumpf, bild)
 		var b := (sk.global_transform.affine_inverse() * modell.global_transform).basis.orthonormalized()
 		Tragen.armbrust_links(sk, Basis(b.x, b.z, b.y), links)
+		if links <= 0.0:
+			return
+		# die Finger um den Schaft wie an jeder Zweihandwaffe (ZweiStuetzhand), am Griffpunkt der Armbrust
+		if regel.is_empty():
+			regel = lade_regel().merged(Tragen.armbrust_regel()["griff_l"], true)
+		var vorher := {}
+		if links < 1.0:
+			for i in sk.get_bone_count():
+				vorher[i] = sk.get_bone_pose_rotation(i)
+		# am Schaft nur so weit vorn, wie der linke Arm reicht: sonst zöge ZweiStuetzhand die Waffe mit dem rechten Arm heran,
+		# der Kolben läge im Körper
+		_grip_l_gelesen = true
+		_grip_l_cache = Tragen._v(regel["grip_l_lokal"])
+		var hl: Dictionary = Tragen.armbrust_regel()["hand_l"]
+		var w := Tragen.faust_waffe(sk, "r", welche)
+		var faust := Tragen._v(Tragen.faust_daten(welche)["waffe_ursprung"]) * Tragen.faust_rahmen(sk, "l").basis.x.length()
+		var gelenk := w.basis.orthonormalized() * Vector3(faust.x, 0.0, absf(faust.z))     # vom Griffpunkt zum Handgelenk: Finger quer, Hand darunter
+		var schulter := sk.get_bone_global_pose(sk.find_bone("upperarm_l")).origin
+		var weit := (sk.get_bone_rest(sk.find_bone("lowerarm_l")).origin.length() + sk.get_bone_rest(sk.find_bone("hand_l")).origin.length()) * float(regel["max_arm_anteil"])
+		while schulter.distance_to(w * _grip_l_cache + gelenk) > weit and _grip_l_cache.y > float(regel["y_min"]):
+			_grip_l_cache.y -= float(hl["hand_schritt_m"])
+		super()
+		Tragen.faust_feste(sk, "l", String(regel["faust"]))     # der Schaft ist dicker als ein Schwertgriff
+		for i: int in vorher:
+			sk.set_bone_pose_rotation(i, (vorher[i] as Quaternion).slerp(sk.get_bone_pose_rotation(i), links))
 
 
 ## K1-045: was kampf_ui.gd und kampfort.gd vom Schuss wissen wollen, wie schuss_held.gd; der Bolzen liegt auf der Schiene statt an der Zughand
