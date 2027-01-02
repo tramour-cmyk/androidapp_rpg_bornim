@@ -337,7 +337,7 @@ func _bedienung() -> void:
 	ui.refresh()
 	ok(_finde("Torch") != null and _grund("Tower Shield") == "Only from Hero Level 9." and _grund("Shield") == "Broken means useless, not lost.", "englisch: %s, %s" % [_grund("Tower Shield"), _grund("Shield")])
 	await _druecke("Torch")
-	ok(_zeilen().size() == 1 and String(_zeilen()[0]).begins_with("Into the bag: Shield. Protection "), "englische Vorschau (%s)" % [_zeilen()])
+	ok(_zeilen().size() == 1 and String(_zeilen()[0]).begins_with("Torch instead of Shield. Protection "), "englische Vorschau (%s)" % [_zeilen()])
 	await _druecke("Cancel")
 	ui.lang = 0
 	ui.refresh()
