@@ -1252,6 +1252,9 @@ func _szenenkampf(monster: String, flagge: String) -> void:
 	im_kampf = true
 	held.halt(); held.haende_frei(); held.richtung = Vector3.ZERO
 	blick_nach = held.blick()
+	var gegner: Leute = null
+	for l in leute.get_children():
+		if l is Leute and l.da and String(l.daten.get("aussehen", "")) == "monster:" + monster: gegner = l
 	var ende := await kampf_im_wald(held.kachel, String(Streuner.GRUPPE[monster]))
 	blick_nach = "DOWN"
 	im_kampf = false
@@ -1262,6 +1265,7 @@ func _szenenkampf(monster: String, flagge: String) -> void:
 		zustand.setze(flagge)
 		flaggen_neu()
 	sichtbar_neu()
+	if ende == "WON" and is_instance_valid(gegner): wetter.blut(gegner.global_position, gegner.get_instance_id())   # K1-148: wie herde.gd nach_kampf
 	weiter()
 
 # ---------------------------------------------------------------- 490 Truhen (Tile.CHEST, Game.openChest): einmal je Truhe, Inhalt aus der Karte
