@@ -26,6 +26,8 @@ const CHAPTER1_LEVEL_CAP := 6
 const SMOKE_BUNDLE := "smoke_bundle"
 const SMOKE_DUE := "smoke_due"   # 1160, 427.2a: gegen Krogg mit Rauch verloren, Morwen bindet beim nächsten Besuch ein neues Bündel
 const CLASS_WEAPON := "@class_weapon"
+const GRAK_TRUHE := "cave_4"   # K1-151 (Chef 02.01., 16:01): Graks Truhe in seiner Halle
+const GRAK_TRUHE_SATZ := {"de": "Gold, sauber gezählt, in grauen Beuteln. Der Lohn für jede Seele.", "en": "Gold, neatly counted, in gray pouches. The price of every soul."}   # [954a.1.grak.truhe]
 ## 632, 870.4 (STORY-BRS-HELD.md „Die Truhe in der Blutzahnhöhle“): die Truhe cave_3 gibt die Waffe zur stärksten Waffenfertigkeit
 ## des Helden, eine Magieschule darüber den Glutstab oder Morgenröte; bei Gleichstand gewinnt, was in TRUHE_FOLGE zuerst kommt.
 ## Gruppen ohne eigenes Stück geben die nächststärkere mit Stück.

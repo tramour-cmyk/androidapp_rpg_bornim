@@ -391,6 +391,7 @@ hoehlenlicht_quellen
 hoehlenlicht_welt
 k1_117_hoehle_glanz
 k1_148_lache
+k1_151_truhe
 kampfzustand_532
 kartennebel_505
 katalog_test
