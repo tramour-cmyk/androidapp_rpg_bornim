@@ -135,7 +135,7 @@ def pruefe(gg):
 # Chef 27.12. („Figurenkatalog, Gegenständekatalog ist das Maß aller Dinge. … das muss alles an einer Stelle zentral stehen.“):
 # Waffen, Schilde und ihre Einzelstücke ohne Modellnetz, die bis zu ihrem Anschluss fehlen dürfen: Kennung -> Grund
 BAU_AUSNAHMEN = {
-    "greataxe_grak": "Einzelstück mit Grundform Großaxt (greataxe): Netz greataxe-grak kennt waffen.py, der Bau legt es nicht in den Kampf (Fund 27.12., gemeldet)",
+    "greataxe_grak": "Einzelstück mit Grundform Großaxt (greataxe): Netz greataxe-grak kennt waffen.py, godot.yml legt es aber weder in die Welt- (dinge=) noch in die Kampf-Bauliste (for w in …); im Spiel lädt der Held über die Grundform greataxe.bin",
 }
 
 
@@ -173,20 +173,26 @@ def bau(gg):
     welt |= {v["traegt"] for k, v in leute.items() if k != "_liesmich" and isinstance(v, dict) and v.get("traegt")}
     if not kampf or not welt:
         fehler.append("godot.yml: Bauliste für Kampf („for w in …“) oder Welt (dinge=…) nicht gefunden")
+    if "eigenbau_waffe.py godot/daten/waffen godot/kampf/daten" not in yml:
+        fehler.append("godot.yml: Aufruf von eigenbau_waffe.py (Welt und Kampf) nicht gefunden")
     genannt, blender = set(), set()
     for g in gg:
         form = nach_id.get(g.get("grundform"), g)
-        if form.get("art") not in ("waffe", "schild", "fokus"):
+        handplatz = form.get("platz") in ("haupthand", "nebenhand", "beide_haende") or (form.get("form") or {}).get("slot") in ("MAIN_HAND", "OFF_HAND")
+        if form.get("art") not in ("waffe", "schild", "fokus") and not (handplatz and form.get("art") != "licht"):
             continue
         k, netz = g.get("id"), g.get("netz")
         hier = []
-        if netz is None:
+        if not netz:
             hier.append(f"{k}: ohne Modellnetz (netz leer), im Kampf bleibt die Hand leer")
-        elif netz.startswith("eigenbau_waffe.py "):
-            genannt.add(_kennung(netz))
-            if _kennung(netz) not in eigenbau:
+        elif isinstance(netz, str) and netz.startswith("eigenbau_waffe.py "):
+            n = _kennung(netz)
+            genannt.add(n)
+            if n not in eigenbau:
                 hier.append(f"{k}: Netz „{netz}“ hat keine Datei in eigenbau_waffen.json dateien")
-        elif netz.startswith("waffen.py "):
+            if not g.get("grundform") and n != k:
+                hier.append(f"{k}: Grundform-Netz „{netz}“ baut „{n}.bin“, Godot lädt aber „{k}.bin“")
+        elif isinstance(netz, str) and netz.startswith("waffen.py "):
             n = _kennung(netz)
             if n not in kinds:
                 hier.append(f"{k}: Netz „{netz}“ kennt waffen.py nicht (KINDS)")
@@ -194,8 +200,12 @@ def bau(gg):
                 hier.append(f"{k}: Netz „{netz}“ fehlt in der Kampf-Bauliste (godot.yml „for w in …“)")
             if n not in welt:
                 hier.append(f"{k}: Netz „{netz}“ fehlt in der Welt-Bauliste (godot.yml dinge=…)")
+            if not g.get("grundform") and n != k:
+                hier.append(f"{k}: Grundform-Netz „{netz}“ baut „{n}.bin“, Godot lädt aber „{k}.bin“")
             if not hier:
                 blender.add(n)
+        else:
+            hier.append(f"{k}: Modellnetz „{netz}“ baut kein Modell (weder waffen.py noch eigenbau_waffe.py)")
         if k not in BAU_AUSNAHMEN:
             fehler += hier
         elif not hier:
