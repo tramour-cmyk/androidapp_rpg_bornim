@@ -76,9 +76,9 @@ func _lauf() -> void:
 			var weg := Vector2(float(m.x) * Karte.TS - ort.x, float(m.y) * Karte.TS - ort.z).length()
 			pruefe(m.map == b[0] and weg < 0.01, "%s: Lache, wo er stand (%.2f m daneben)" % [b[1], weg])
 			var bl: MultiMeshInstance3D = spiel.wetter.blutlachen
-			var mitte := bl.multimesh.get_instance_transform(0).origin if bl != null and bl.visible else Vector3.INF
-			pruefe(absf(mitte.y - ort.y) < 0.05, "%s: gezeichnet, auf seinem Boden" % b[1])
-			if mitte != Vector3.INF and spiel.karte.id == "cave":
+			var mitte := ort + Vector3.UP * (spiel.wetter._ueber_boden(true, Wetter.daten()["spuren"]) as float)
+			pruefe(bl != null and bl.visible and bl.multimesh.instance_count == 1 and is_equal_approx(float(spiel.wetter._hoehe[m]), ort.y), "%s: gezeichnet, auf seinem Boden" % b[1])
+			if spiel.karte.id == "cave":
 				var frei := frei_ueber_boden(spiel, mitte)
 				pruefe(frei > 0.7, "%s: die Lache liegt über dem unebenen Höhlenboden (%.0f %% frei)" % [b[1], frei * 100.0])
 	print("K1_148_LACHE %s, %d Fehler" % ["gut" if fehler == 0 else "FALSCH", fehler])

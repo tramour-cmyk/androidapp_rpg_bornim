@@ -606,6 +606,11 @@ func _schicht(blut_: bool, d: Dictionary) -> MultiMeshInstance3D:
 	add_child(mi)
 	return mi
 
+## so hoch liegt die Spur über dem Boden des Gefallenen; K1-148: der Höhlenboden (hoehle.py) ist bis 3 cm uneben und verschluckte die Lache
+func _ueber_boden(blut_: bool, d: Dictionary) -> float:
+	if not blut_: return float(d["ueber_boden"])
+	return float(d["ueber_boden"]) + 0.002 + (float(d["blut_hoehle_hoch"]) if licht and licht.hoehle else 0.0)
+
 func _zeichne_art(liste: Array, blut_: bool, d: Dictionary, now: int) -> void:
 	var mi: MultiMeshInstance3D = blutlachen if blut_ else marken
 	if liste.is_empty():
@@ -618,7 +623,6 @@ func _zeichne_art(liste: Array, blut_: bool, d: Dictionary, now: int) -> void:
 	var mm := mi.multimesh
 	mm.instance_count = liste.size()
 	var fuss: Array = d["fuss"]; var bl: Array = d["blut"]
-	var ueber := float(d["ueber_boden"])
 	for i in liste.size():
 		var m = liste[i]
 		var y: float = float(_hoehe.get(m, held.global_position.y))
@@ -634,7 +638,7 @@ func _zeichne_art(liste: Array, blut_: bool, d: Dictionary, now: int) -> void:
 			gross = Vector3(g, 1.0, g * z.randf_range(0.7, 1.0))
 			dreh = z.randf() * TAU
 		var b := Basis(Vector3.UP, dreh) * Basis.from_scale(gross)
-		mm.set_instance_transform(i, Transform3D(b, Vector3(float(m.x) * Karte.TS, y + ueber + (0.002 if blut_ else 0.0), float(m.y) * Karte.TS)))
+		mm.set_instance_transform(i, Transform3D(b, Vector3(float(m.x) * Karte.TS, y + _ueber_boden(blut_, d), float(m.y) * Karte.TS)))
 		var deck: float = m.alpha(now) * float(d["blut_deckung"] if blut_ else d["fuss_deckung"])
 		var trocken := clampf(m.age(now) / float(d["blut_trocknet"]), 0.0, 1.0)
 		mm.set_instance_custom_data(i, Color(1.0 if blut_ else 0.0, deck, trocken, z.randf()))
