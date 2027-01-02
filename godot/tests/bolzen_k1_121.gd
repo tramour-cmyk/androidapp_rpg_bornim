@@ -452,11 +452,17 @@ func _kampfort() -> void:
 	await _druecke("Waffe: ")
 	f = await _wahl()
 	ok(f.pfeilart() == "arrow_wood" and "Holzpfeil ×%d" % p["arrow_wood"] in _zeilen(), "zum Bogen gewechselt: Pfeile (%s)" % [_zeilen()])
+	var kn: Node = kf.figures["hero"].model.find_child("HeldKoecher", true, false)
+	ok(kn != null and kn.find_child("Koecher_Bolzen", true, false) == null and kn.find_child("Koecher_Pfeile", true, false).visible, "zum Bogen zeigt der Köcher nur Pfeile")
 	kf.figures["hero"].koecher_voll = true
 	for id: String in f.pfeile:
 		if Pfeile.passt(id, "Bogen"): f.pfeile[id] = 0
 	kf.ui.refresh()
-	ok(not kf.figures["hero"].koecher_voll, "der Köcher auf dem Rücken ist ohne Pfeile leer, auch wenn Bolzen da sind")
+	# Chef 02.01., 12:30: der Köcher gehört auch zur Armbrust und zeigt den Vorrat der Waffe in der Hand
+	ok(Tragen.art_von(String(f.weapon().id)) == "armbrust" and kf.figures["hero"].koecher_voll, "ohne Pfeile nimmt er die Armbrust, der Köcher zeigt die Bolzen")
+	for id: String in f.pfeile: f.pfeile[id] = 0
+	kf.ui.refresh()
+	ok(not kf.figures["hero"].koecher_voll, "ohne Bolzen und Pfeile ist der Köcher leer")
 	kf = null
 	a.queue_free()
 	for i in 5: await process_frame

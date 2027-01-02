@@ -2935,6 +2935,7 @@ func _pfeil_flug(by, on, missed: bool, los_ms: float, auf_ms: float, aw: Node3D 
 		p.lang = sh.pfeil_lang()
 	p.koerper = pfeil_koerper(p.lang)
 	p.add_child(p.koerper)
+	p.bolzen = sh is Figur.SchussArmbrust
 	p.ui = self
 	p.by = by
 	p.on = on
@@ -3065,6 +3066,9 @@ class Pfeil extends Node3D:
 	var deckung := Vector3.INF     # (7) Teil A: der Pfeil steckt in der Deckung
 	var abwehr: Node3D = null     # Quakenbrück (10): Schild oder Waffe, die ihn abwehrt; er folgt ihr im Flug und steckt im Schild
 	var einstich: Array = []     # K1-045: [Stelle, an der er in den Körper geht], für das Blut
+	var bolzen := false     # K1-045: er verlässt die Schiene in ihrer Richtung und fällt dann (_bolzen_hub)
+	var voll_n := 0     # so viele Marken des Flugs (waffen_stopp.json fern „voll_ab“) sind voll gerechnet
+	var knochen_voll := Transform3D.IDENTITY     # der getroffene Knochen bei der letzten vollen Rechnung
 	var stelle := {}     # K1-045: wo er beim Treffer steckt (figur.gd einschlag_fern); leer: geschätzter Punkt oder Fehlschuss
 	var richt := Vector3.ZERO     # seine Richtung am Ende der Bahn
 	var am_knochen := Transform3D.IDENTITY     # seine Lage am getroffenen Knochen
@@ -3108,8 +3112,17 @@ class Pfeil extends Node3D:
 				var x := clampf((t - los_s + (0.0 if stelle.is_empty() else delta)) / flug_s, 0.0, 1.0)     # die Uhr des Treffers zählt ein Bild früher
 				if is_instance_valid(abwehr):     # der Schild hebt sich noch, während der Pfeil fliegt
 					ende = _ende_an(ui._abwehr_punkt(abwehr, von))
+					_bolzen_hub()
 				elif not stelle.is_empty():     # der Körper bewegt sich noch, während der Pfeil fliegt
-					_in_koerper()
+					var marken: Array = Figur._waffen_stopp_regel()["fern"]["voll_ab"]
+					var voll := false     # die Haut kostet am Handy zu viel für jedes Bild: voll nur an den Marken
+					while voll_n < marken.size() and x >= float(marken[voll_n]):
+						voll_n += 1
+						voll = true
+					if voll:
+						_in_koerper()
+					else:
+						_mitlaufen()
 				var p := _ort(x)
 				var q := _ort(minf(x + 0.02, 1.0)) if x < 0.98 else p + (p - _ort(x - 0.02))
 				_stelle(p, q - p if stelle.is_empty() else (q - p).normalized().lerp(richt, x))     # auch aus nächster Nähe in den Körper, nicht quer
@@ -3286,9 +3299,10 @@ class Pfeil extends Node3D:
 			_in_koerper()
 			if not stelle.is_empty():     # er steckt in dem Bild, in dem der Treffer fällt (Zauber.arrives), auch aus der Nähe
 				flug_s = ui.Zauber.arrives("ARROW") / 1000.0
+		_bolzen_hub()
 		phase = "flug"
 		visible = true
-		_stelle(von, ab if ab_s > 0.0 else ende - von)
+		_stelle(von, ab if ab_s > 0.0 else ende - von + Vector3.UP * 4.0 * hub if bolzen else ende - von)
 		if spur != null:
 			spur.clear()
 			spur.emitting = true
@@ -3310,11 +3324,35 @@ class Pfeil extends Node3D:
 			_bahn_ende()
 		if not einstich.is_empty():
 			einstich[0] = ui.kampfort.to_local((stelle["tief"] as Vector3) - richt * (float(haut[0]) if float(haut[0]) > 0.0 else float(stelle["dick"])))
+		knochen_voll = _knochen_jetzt()
+
+	func _knochen_jetzt() -> Transform3D:
+		var sk := on._find(on.model, "Skeleton3D") as Skeleton3D
+		return sk.global_transform * sk.get_bone_global_pose(int(stelle["knochen"]))
+
+	## zwischen zwei vollen Rechnungen: die Stelle geht mit ihrem Knochen
+	func _mitlaufen() -> void:
+		var jetzt := _knochen_jetzt()
+		var um := jetzt * knochen_voll.affine_inverse()
+		knochen_voll = jetzt
+		stelle["tief"] = um * (stelle["tief"] as Vector3)
+		ziel = um * ziel
+		if not einstich.is_empty() and einstich[0] != Vector3.INF:
+			einstich[0] = ui.kampfort.to_local(um * (ui.kampfort.to_global(einstich[0]) as Vector3))
+		_bahn_ende()
+
+	## der Bolzen beginnt waagerecht wie die Schiene: die Bahn (_bahn) steigt am Anfang mit ende.y - von.y + 4 hub, also 0; liegt das Ziel
+	## höher, fliegt er gerade hin
+	func _bolzen_hub() -> void:
+		if bolzen:
+			hub = maxf((von.y - ende.y) / 4.0, 0.0)
 
 	## setzt [ende] und [richt], die Richtung des Pfeils dort: die seiner fallenden Bahn (_bahn), nicht die der Geraden
 	func _bahn_ende() -> void:
-		richt = ((stelle["tief"] as Vector3) - von - Vector3.UP * 4.0 * hub).normalized()
-		ende = (stelle["tief"] as Vector3) - richt * lang
+		for _i in (4 if bolzen else 1):     # beim Bolzen hängen Richtung und Scheitel voneinander ab
+			richt = ((stelle["tief"] as Vector3) - von - Vector3.UP * 4.0 * hub).normalized()
+			ende = (stelle["tief"] as Vector3) - richt * lang
+			_bolzen_hub()
 
 	## steckt er im Körper, geht er mit dem getroffenen Knochen
 	func _mit_knochen(sk: Skeleton3D, bi: int) -> void:

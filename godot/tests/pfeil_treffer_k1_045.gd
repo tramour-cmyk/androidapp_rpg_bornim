@@ -8,6 +8,8 @@
 extends SceneTree
 
 const Aufruf = preload("res://kampf/aufruf.gd")
+const Figur = preload("res://kampf/figur.gd")
+const ABGANG_GRAD := 3.0     # Bolzen gegen die Schiene im ersten Bild des Flugs
 const TIEF_M := 0.01
 const BLUT_M := 0.05
 const STECKT_BILDER := 10
@@ -216,7 +218,20 @@ func _fall(f: Array, toedlich := false) -> void:
 					var t0 := Time.get_ticks_usec()
 					for _k in 40:
 						p._in_koerper()
-					print("MESS %s: %.2f ms je Bild im Flug" % [wer, (Time.get_ticks_usec() - t0) / 40000.0])
+					var voll := (Time.get_ticks_usec() - t0) / 40000.0
+					t0 = Time.get_ticks_usec()
+					for _k in 40:
+						p._mitlaufen()
+					var mit := (Time.get_ticks_usec() - t0) / 40000.0
+					var marken: int = Figur._waffen_stopp_regel()["fern"]["voll_ab"].size()
+					print("MESS %s: teuerstes Flugbild %.2f ms, sonst %.3f ms, je Schuss %.1f ms (bei 60 Bildern je s)" % [wer, voll, mit, voll * (1 + marken) + mit * (p.flug_s * 60.0 - marken)])
+				if p.bolzen:     # er verlässt die Schiene in ihrer Richtung und fällt dann; liegt das Ziel höher, gerade hin
+					var w0 := p.by.model.find_child("Waffe", true, false) as Node3D
+					var los: Vector3 = p._bahn(0.01) - p._bahn(0.0)
+					var hoeher: float = rad_to_deg(asin(los.normalized().y) - asin(w0.global_basis.y.normalized().y))
+					if OS.get_environment("MESS") != "":
+						print("MESS %s: Abgang %.1f Grad über der Schiene, am Ende %.1f Grad fallend" % [wer, hoeher, -rad_to_deg(asin(p.richt.normalized().y))])
+					pruefe(absf(hoeher) <= ABGANG_GRAD or p.hub == 0.0, "%s: der Bolzen verlässt die Schiene %.1f Grad schräg" % [wer, hoeher])
 				offen.append([p, -1, int(kf.ui.bleeding.get("seed", 0)), -1])
 		for o: Array in offen.duplicate():
 			var p: Variant = o[0]
@@ -228,6 +243,7 @@ func _fall(f: Array, toedlich := false) -> void:
 			if o[1] < 0 and p.phase == "steckt":
 				o[1] = n
 				treffer += 1
+				pruefe(p.voll_n == (Figur._waffen_stopp_regel()["fern"]["voll_ab"] as Array).size(), "%s: beim Einschlag ist die Haut nicht voll gerechnet" % wer)
 				var r: Vector3 = -p.global_basis.z.normalized()
 				o.append(p.global_position + r * (float(p.lang) - maxf(_messen("%s %d" % [wer, treffer], p, posen[p.on], false), 0.0)))     # Eintritt am Netz
 			if o[1] >= 0 and n == o[1] + 1:

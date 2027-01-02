@@ -762,6 +762,24 @@ static func armbrust_arm(sk: Skeleton3D, iu: int, il: int, ih: int, H: Vector3, 
 	_zeige(sk, il, ih, A + dir * dist)
 	sk.set_bone_pose_rotation(ih, (sk.get_bone_global_pose(il).basis.orthonormalized().inverse() * hb).get_rotation_quaternion())
 
+## die linke Hand schliesst sich um den Schaft wie im Kampf (figur.gd ArmbrustHaltung, „griff_l“): Loch der Faust auf dem Schaft, so
+## weit vorn, wie der Arm reicht
+static func _armbrust_greifen(sk: Skeleton3D, seiten: Basis) -> void:
+	var iu := sk.find_bone("upperarm_l"); var il := sk.find_bone("lowerarm_l"); var ih := sk.find_bone("hand_l")
+	if iu < 0 or il < 0 or ih < 0 or faust_daten("einhand").is_empty(): return
+	var g: Dictionary = armbrust_regel()["griff_l"]
+	var W := faust_waffe(sk, "r", "einhand")
+	var L := faust_waffe(sk, "l", "einhand")
+	var hg := sk.get_bone_global_pose(ih)
+	var hb := _richte(hg.basis.orthonormalized(), L.basis.y.normalized(), W.basis.y.normalized())
+	var versatz := hb * (hg.basis.orthonormalized().inverse() * (L.origin - hg.origin))
+	var A := sk.get_bone_global_pose(iu).origin
+	var weit := (sk.get_bone_rest(il).origin.length() + sk.get_bone_rest(ih).origin.length()) * float(g["max_arm_anteil"])
+	var p := _v(g["grip_l_lokal"])
+	while A.distance_to(W * p - versatz) > weit and p.y > float(g["y_min"]): p.y -= float(armbrust_regel()["hand_l"]["hand_schritt_m"])
+	armbrust_arm(sk, iu, il, ih, W * p - versatz, hb, (seiten * _v(armbrust_regel()["ellbogen"])).normalized())
+	faust_feste(sk, "l", String(g["faust"]))
+
 ## unterwegs: rechte Faust vor dem Bauch, die Spitze schraeg nach unten zur anderen Seite, die linke Hand unter dem Schaft
 func _armbrust(sk: Skeleton3D) -> void:
 	var r: Dictionary = armbrust_regel()["unterwegs"]
@@ -798,6 +816,7 @@ func _armbrust(sk: Skeleton3D) -> void:
 	if flach.length() > reicht: P += flach.normalized() * (flach.length() - reicht)
 	armbrust_arm(sk, iu, il, ih, P - versatz, hb, (rechts * _v(armbrust_regel()["ellbogen"])).normalized())
 	armbrust_links(sk, Basis(R.x, R.z, R.y))
+	_armbrust_greifen(sk, Basis(R.x, R.z, R.y))
 	faust_feste(sk, "r", "einhand")
 	if merken:
 		posen.resize(sk.get_bone_count())

@@ -7770,7 +7770,7 @@ func _fern_netz(mi: MeshInstance3D, sk: Skeleton3D) -> Dictionary:
 	return netze[wer]
 
 
-## hängt das Dreieck [nr] überwiegend an der Bindung [j]?
+## hängt das Dreieck [nr] an keiner anderen Bindung mehr als an [j]?
 static func _haengt_an(netz: Dictionary, nr: int, j: int) -> bool:
 	for i in range(netz["flaechen"].size() - 1, -1, -1):
 		var f: Array = netz["flaechen"][i]
@@ -7783,10 +7783,13 @@ static func _haengt_an(netz: Dictionary, nr: int, j: int) -> bool:
 			e = f[1][e]
 		var je: int = f[2].size() / int(f[4])
 		var w := 0.0
+		var sonst := 0.0
 		for q in je:
 			if f[2][e * je + q] == j:
 				w += f[3][e * je + q]
-		return w >= 0.5
+			else:
+				sonst = maxf(sonst, f[3][e * je + q])
+		return w > 0.0 and w >= sonst     # an den Übergängen hat kein Knochen die Hälfte
 	return false
 
 

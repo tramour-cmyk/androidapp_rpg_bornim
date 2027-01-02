@@ -1,7 +1,7 @@
 extends SceneTree
 # K1-045 (Chef 01.01., 13:00): Armbrust und „Nachtwache“ liegen im Kampf und in der Welt sichtbar in den Händen.
 #   Teil A (läuft immer, auch im Kerntest ohne Kaufmodelle): Katalog nennt Netz und Tragart, die Bewegung ist vollständig, die Armbrust
-#     geht nie den Weg des Bogens (Hand, Gang, Köcher), Werte unverändert
+#     geht nie den Weg des Bogens (Hand, Gang, Griff in den Köcher), Werte unverändert
 #   Teil B (sperrend im CI mit Kaufmodellen; bei KERNTEST=1 übersprungen), alle Völker, beide Geschlechter:
 #     Kampf: rechte Faust am Griff, linke Hand unter dem Schaft in Ruhe, Zielen, Lösen, Rückstoß, Gehen, Rennen, Drehen, Treffer,
 #     Ausweichen; Waffe nicht in Kopf und Rumpf, nicht im Boden; im Zielen liegt der Schaft waagerecht nach vorn, die Schiene oben;
@@ -148,7 +148,7 @@ func _kampf(volk: String, g: String, einzel: bool) -> void:
 	var sk := held.model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	var w := held.model.find_child("Waffe", true, false) as Node3D
 	pruefe(w != null, wer + ": die Hand im Kampf ist leer")
-	pruefe(sk.get_node_or_null("HeldKoecher") == null, wer + ": Köcher mit Pfeilen an der Armbrust")
+	_koecher(sk, wer)
 	if w == null:
 		a.queue_free()
 		return
@@ -202,6 +202,19 @@ func _kampf(volk: String, g: String, einzel: bool) -> void:
 		await process_frame
 
 
+## Chef 02.01., 12:30: auch zur Armbrust gehört der Köcher, mit Bolzen statt Pfeilen; ohne Bolzen ist er leer
+func _koecher(sk: Skeleton3D, wer: String) -> void:
+	var k := sk.get_node_or_null("HeldKoecher")
+	pruefe(k != null, wer + ": kein Köcher an der Armbrust")
+	if k == null: return
+	var bo := k.find_child("Koecher_Bolzen", true, false) as Node3D
+	var pf := k.find_child("Koecher_Pfeile", true, false) as Node3D
+	pruefe(bo != null and bo.visible and not pf.visible, wer + ": im Köcher sind nicht Bolzen statt Pfeile")
+	HeldFigur.setze_koecher_voll(sk, false)
+	pruefe(bo != null and not bo.visible and not pf.visible, wer + ": der leere Köcher zeigt noch Bolzen oder Pfeile")
+	HeldFigur.setze_koecher_voll(sk, true)
+
+
 func _welt(volk: String, g: String, einzel: bool) -> void:
 	var wer := "%s %s Welt" % [volk, g]
 	var v_id := String(HeldFigur.VOLK_MODELL.get(volk, "HUMAN"))
@@ -213,7 +226,7 @@ func _welt(volk: String, g: String, einzel: bool) -> void:
 	for c in sk.get_children():
 		if c is Tragen: t = c
 	pruefe(t != null and t.waffe != null and t.art == "armbrust", wer + ": die Hand in der Welt ist leer")
-	pruefe(sk.get_node_or_null("HeldKoecher") == null, wer + ": Köcher an der Armbrust")
+	_koecher(sk, wer)
 	if t == null or t.art != "armbrust":
 		m.queue_free()
 		return
