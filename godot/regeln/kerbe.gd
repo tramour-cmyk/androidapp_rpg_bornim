@@ -2313,9 +2313,12 @@ func gegner_zug() -> void:
 				_auf_fern(g, f)
 				kerbe -= _i("schritt")
 			var andere := gegner().filter(func(x): return x != g)
-			if p.art == "heilen" and not andere.is_empty():
-				var a = andere[0]
-				for x in andere:
+			# K1-150 (Kampfbericht des Chefs 02.01.: „heilt …: +0 Leben“): fiel der Verletzte seit der Ansage oder heilte ihn ein anderer
+			# schon voll, heilt er keinen Unverletzten, sondern greift unten an
+			var verletzt := andere.filter(func(x): return x.hp < x.max_hp)
+			if p.art == "heilen" and not verletzt.is_empty():
+				var a = verletzt[0]
+				for x in verletzt:
 					if float(x.hp) / x.max_hp < float(a.hp) / a.max_hp:
 						a = x
 				var n := mini(a.max_hp - a.hp, int(P["schamane_heilung"]))

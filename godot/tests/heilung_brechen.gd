@@ -4,6 +4,8 @@
 # Dazu der Tipp je Ansage wortgleich aus docs/STORY-BRS-KAMPF.md: Grak heilt sich, der Schamane heilt oder stärkt einen anderen.
 # Und der Name (Fund Testbuild 335): gebrochen wird, was angesagt war. „Netz werfen“, „Anspringen“, „Prankenhieb“ hießen im Bericht
 # „Schwerer Hieb“. Gegen die Ansage gehalten, wie planen() sie stellt, über viele Runden je Gruppe.
+# Und K1-150 (Kampfbericht des Chefs 02.01.: „Goblin-Schamane 2 heilt Goblin-Schamane 3: +0 Leben.“): ist beim Zug niemand mehr
+# verletzt, heilt der Schamane nicht, sondern greift an; ein anderer Verletzter bekommt die Heilung wie bisher.
 # Aufruf: godot --headless --path godot -s res://tests/heilung_brechen.gd
 extends SceneTree
 
@@ -95,6 +97,33 @@ func _namen(gruppe: String, abstand := -1) -> Dictionary:
 	return e
 
 
+## Drei Schamanen, [leben] je Schamane (0: fällt nach der Ansage), die in [heiler] haben den Wundsegen angesagt; ein Gegnerzug:
+## [Heilungen „wer>wen“, Angriffe je Kennung, Zeilen mit +0]
+func _wundsegen(leben: Array, heiler: Array) -> Dictionary:
+	var m := _kampf("SHAMANS")
+	var gs: Array = m.gk.gegner()
+	for i in gs.size():
+		gs[i].hp = int(leben[i]) if int(leben[i]) > 0 else 1
+		gs[i].gl.chance = 1.0
+		gs[i].gl.plan = {"gross": false, "art": "heilen" if i in heiler else "stab", "zeigt_gross": false, "ziel": "hero"}
+	for i in gs.size():
+		if int(leben[i]) == 0:
+			m._hurt(gs[i], 1, "hero", "x")
+	m._log.clear()
+	m.gk.gegner_zug()
+	var e := {"heilt": [], "greift": [], "leer": 0}
+	for z: Dictionary in m._log:
+		for i in gs.size():
+			if z.actor != gs[i].id:
+				continue
+			if str(z.cue) == "HEAL":
+				e.heilt.append("%d>%d" % [i, gs.map(func(g: Mars.Fighter) -> String: return g.id).find(z.target)])
+				e.leer += int(String(z.text).contains("+0"))
+			elif z.target == "hero" and z.roll != null:
+				e.greift.append(i)
+	return e
+
+
 func _lauf() -> void:
 	tab = Tabellen.lade()
 	var grenze := roundi(100.0 * float(Brs.lade()["kerbe"]["taumeln_anteil"])) if (Brs.lade()["kerbe"] as Dictionary).has("taumeln_anteil") else 20
@@ -104,6 +133,12 @@ func _lauf() -> void:
 		var bricht := _zug(f[0], f[1], grenze)
 		_ok(bricht.plan == "gebrochen" and not bricht.heilt, "%s: %d von 100 brechen, die Heilung bleibt aus" % [f[2], grenze])
 		_ok(_sagt(bricht, "Kraft sammeln"), "%s: Zeile „Kraft sammeln vereitelt“" % f[2])
+	var tot := _wundsegen([100, 100, 0], [0])
+	_ok(tot.heilt == [] and tot.leer == 0 and 0 in tot.greift, "Wundsegen, der Verletzte fällt vorher: keine Heilung, er greift an %s" % tot)
+	var voll := _wundsegen([100, 100, 97], [0, 1])
+	_ok(voll.heilt == ["0>2"] and voll.leer == 0 and 1 in voll.greift, "Wundsegen, ein anderer heilte ihn schon voll: der Zweite greift an %s" % voll)
+	var anderer := _wundsegen([100, 90, 0], [0])
+	_ok(anderer.heilt == ["0>1"] and anderer.leer == 0, "Wundsegen, ein anderer ist noch verletzt: der wird geheilt %s" % anderer)
 	var ruf := _zug("GRAK", "rufen", grenze)
 	_ok(ruf.plan == "rufen" and ruf.zahl == 3, "Hilfe rufen bricht nicht")
 	_ok(_zug("GRAK", "schlag", grenze).plan == "schlag", "kleiner Schlag bricht nicht")
