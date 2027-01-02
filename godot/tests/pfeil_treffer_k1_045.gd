@@ -17,7 +17,9 @@ const BILDER := 420
 const FAELLE := [["Goblin", "GOBLINS", "light_crossbow", "Mensch", false, 11], ["Goblin", "GOBLINS", "shortbow", "Mensch", false, 2],
 	["Kobold", "KOBOLDS", "light_crossbow", "Mensch", false, 12], ["Kobold", "KOBOLDS", "shortbow", "Mensch", false, 4],
 	["Wolf", "WOLVES", "light_crossbow", "Mensch", false, 4], ["Wolf", "WOLVES", "shortbow", "Mensch", false, 1],
-	["Ratte", "RATS", "light_crossbow", "Mensch", false, 2], ["Spinne", "SPINNE", "shortbow", "Mensch", false, 3], ["Spinne", "SPINNE", "light_crossbow", "Mensch", false, 4],
+	["Ratte", "RATS", "light_crossbow", "Mensch", false, 2],
+	["Ratte", "RATS", "shortbow", "Mensch", false, 24], ["Ratte", "RATS", "shortbow", "Mensch", false, 24], ["Ratte", "RATS", "shortbow", "Mensch", false, 24],     # tödlicher Treffer: der Sturz wird sonst jedes zweite Mal gespiegelt, weg vom Blut
+	["Spinne", "SPINNE", "shortbow", "Mensch", false, 3], ["Spinne", "SPINNE", "light_crossbow", "Mensch", false, 4],
 	["Held", "SCOUTS", "longsword", "Mensch", true, 3], ["Orkblütiger", "SCOUTS", "shortbow", "Orkblütiger", true, 3]]
 
 var falsch := 0
@@ -118,6 +120,50 @@ func _messen(wer: String, p: Variant, posen: Array, spaeter: bool) -> float:
 	return tief
 
 
+## Netze für den Einschlag: ohne Bogen und Armbrust keines; wer erst im Kampf auftaucht, bringt seines beim Aufstellen mit
+func _aufstellen(waffe: String, spaeter: bool) -> void:
+	var h := BrsHeld.fuer_spiel("Probe", "Mensch", "Wachsoldat")
+	if waffe != "longsword":
+		h.ablegen("OFF_HAND")
+		h.anlegen({"uid": 9801, "base": waffe, "rarity": "COMMON", "ilvl": 3, "guete": 0, "rolls": [], "unique": null})
+	h.voll()
+	var vorher := root.get_children()
+	var a := Aufruf.new()
+	root.add_child(a)
+	a.starte("WOLVES", h, null, "wald", "tag", 2, -1, -1, 4, Callable(), {"aussehen": HeldFigur.vorgabe("Wachsoldat", "m", "HUMAN"), "platz": "lichtung", "blende": false, "eroeffnung": "NORMAL"})
+	for _i in 3:
+		await process_frame
+	var kf: Variant = a.kampf
+	if not spaeter:
+		pruefe(kf.fern_netze.is_empty(), "ohne Fernwaffe %d Netze gelesen" % kf.fern_netze.size())
+	else:
+		kf.flaggen[kf.ui.HINWEIS_KERBEN] = true
+		kf.ui.tip_schliessen()
+		for m: Variant in kf.mars.all:
+			if m.side == "PARTY":
+				m.auto = true
+		for id: Variant in kf.figures.keys():     # alle Gegner fehlen noch, die nächste Meldung stellt sie auf wie Gerufene
+			if kf.figures[id].fighter.side == "FOES":
+				kf.figures[id].queue_free()
+				kf.figures.erase(id)
+		kf.fern_netze.clear()
+		var da := false
+		for _i in 240:
+			await process_frame
+			da = kf.figures.values().any(func(x: Variant) -> bool: return x.fighter.side == "FOES")
+			if da:
+				break
+			if not (kf.busy or kf.playing or not kf.beats.is_empty() or kf.verhuellt):
+				kf.go_on()
+		pruefe(da and not kf.fern_netze.is_empty(), "später aufgestellt: %s" % ("sein Netz ist nicht gelesen" if da else "kein Gegner kam"))
+	a.queue_free()
+	for c in root.get_children():
+		if c not in vorher:
+			c.queue_free()
+	for _i in 3:
+		await process_frame
+
+
 func _fall(f: Array) -> void:
 	var wer := "%s %s" % [f[0], "vom Späher" if f[4] else f[2]]
 	var h := BrsHeld.fuer_spiel("Probe", f[3], "Wachsoldat")
@@ -138,6 +184,8 @@ func _fall(f: Array) -> void:
 	for m: Variant in kf.mars.all:
 		if m.side == "PARTY":
 			m.auto = true
+	var gelesen: int = kf.fern_netze.size()     # beim Aufstellen, vor dem ersten Zug
+	pruefe(gelesen > 0, wer + ": die Netze sind vor Kampfbeginn nicht gelesen")
 	var posen := {}
 	for g: Variant in kf.figures.values():
 		var sk := g.model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
@@ -186,6 +234,8 @@ func _fall(f: Array) -> void:
 		if not (kf.busy or kf.playing or not kf.beats.is_empty() or kf.verhuellt):
 			kf.go_on()
 	pruefe(treffer > 0, wer + ": kein Treffer, nichts gemessen")
+	if is_instance_valid(kf):
+		pruefe(kf.fern_netze.size() == gelesen, "%s: %d Netze erst im Kampf gelesen" % [wer, kf.fern_netze.size() - gelesen])
 	a.queue_free()
 	for c in root.get_children():
 		if c not in vorher:
@@ -210,5 +260,8 @@ func _lauf() -> void:
 	for f: Array in FAELLE:
 		if OS.get_environment("NUR") in ["", f[0]]:
 			await _fall(f)
+	if OS.get_environment("NUR") == "":
+		await _aufstellen("longsword", false)
+		await _aufstellen("light_crossbow", true)
 	print("PFEIL_TREFFER_K1_045 %d Fehler" % falsch)
 	quit(1 if falsch > 0 else 0)

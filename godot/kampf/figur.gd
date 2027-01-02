@@ -7712,13 +7712,22 @@ func haut_tiefe(tief: Vector3, r: Vector3, bi: int, weit: float) -> Array:
 	return best
 
 
-var _fern_netze := {}     # Mesh -> _fern_netz
+## liest die Netze dieser Figur für Geschosse im Voraus (kampfort.gd fern_bereit)
+func fern_netze_lesen() -> void:
+	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
+	if sk == null:
+		return
+	for mi: MeshInstance3D in sk.get_parent().find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh != null and mi.skin != null and mi.is_visible_in_tree():
+			_fern_netz(mi, sk)
 
 
 ## das Netz von [mi] zum Strahl: {"netz": TriangleMesh, "bind": {Knochen: [Nummer, Bindung]}, "flaechen": [[erstes Dreieck, Ecken, Knochen, Gewichte]]}
 func _fern_netz(mi: MeshInstance3D, sk: Skeleton3D) -> Dictionary:
-	if _fern_netze.has(mi.mesh):
-		return _fern_netze[mi.mesh]
+	var netze: Dictionary = kampfort.fern_netze
+	var wer := [mi.mesh, mi.skin]
+	if netze.has(wer):
+		return netze[wer]
 	var bind := {}
 	for j in mi.skin.get_bind_count():
 		var b := mi.skin.get_bind_bone(j)
@@ -7730,8 +7739,8 @@ func _fern_netz(mi: MeshInstance3D, sk: Skeleton3D) -> Dictionary:
 		var ecken: Variant = arr[Mesh.ARRAY_INDEX]
 		flaechen.append([ab, ecken, arr[Mesh.ARRAY_BONES], arr[Mesh.ARRAY_WEIGHTS], (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()])
 		ab += (ecken.size() if ecken != null else arr[Mesh.ARRAY_VERTEX].size()) / 3
-	_fern_netze[mi.mesh] = {"netz": mi.mesh.generate_triangle_mesh(), "bind": bind, "flaechen": flaechen}
-	return _fern_netze[mi.mesh]
+	netze[wer] = {"netz": mi.mesh.generate_triangle_mesh(), "bind": bind, "flaechen": flaechen}
+	return netze[wer]
 
 
 ## hängt das Dreieck [nr] überwiegend an der Bindung [j]?
@@ -10783,7 +10792,7 @@ func die() -> void:
 				if ragdoll_nie and tod_treffer.has("von"):     # Film 1215: gebacken in dieselbe Richtung wie der mit Physik daneben
 					nm = _tod_zur_richtung(alle, ((global_position - tod_treffer.von) * Vector3(1, 0, 1)).normalized())
 					tod_name = nm
-				elif randf() < 0.5 and not _haelt_etwas(): sterbe_spiegeln()
+				elif randf() < 0.5 and not _haelt_etwas() and not _geschoss_steckt(): sterbe_spiegeln()
 				_waffe_faellt()
 			var ausweich_dy: float = _tod_ausweich_winkel(nm)
 			if absf(ausweich_dy) > 0.01:
@@ -11069,6 +11078,12 @@ func kit_name() -> String:
 const TOD_BLEND := 0.25
 var gespiegelt := false
 var tod_name := "Tod"     # 596: die gewählte Sterbebewegung (sterbe_ms)
+
+## K1-045: steckt Pfeil oder Bolzen in ihm? Gespiegelt spränge der Körper samt Geschoss im Bild des Einschlags bis 30 cm zur Seite, weg vom Blut
+func _geschoss_steckt() -> bool:
+	return kampfort != null and kampfort.ui.pfeile.any(func(p: Variant) -> bool:
+		return is_instance_valid(p) and p.on == self and not p.missed and p.phase == "steckt")
+
 
 ## 596: spiegelt die Figur quer zur Blickrichtung (Modell um 180° gedreht und längs gespiegelt, so bleibt scale.x die Größe, die
 ## figur.gd an mehreren Stellen liest); Godot kehrt die Flächen gespiegelter Netze selbst um

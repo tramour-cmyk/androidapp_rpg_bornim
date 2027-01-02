@@ -248,6 +248,7 @@ func _ready() -> void:
 	if mars._ebene_an():
 		for fig: Variant in figures.values():
 			mars.arena_punkte[fig.fighter.id] = stelle_fest[fig.fighter.id][1]
+	fern_bereit(figures.values())
 	_umriss_messen.call_deferred()
 	get_viewport().size_changed.connect(_fit_camera)
 	_fit_camera()
@@ -288,6 +289,27 @@ func _ready() -> void:
 		ui.refresh()
 		return
 	_run(func(): mars.start(_react))
+
+
+## K1-045: Netze der Figuren für den Einschlag von Pfeil und Bolzen ([Mesh, Skin] → Figur._fern_netz), gleiche Gegner teilen sie. Das Lesen
+## dauert am Handy spürbar: darum beim Aufstellen (vor dem Kampf hinter der Blende), nur gegen wen jemand schießt oder nach einem
+## Waffenwechsel schießen kann; wer später dazukommt, bei seinem Aufstellen
+var fern_netze := {}
+func fern_bereit(neue: Array) -> void:
+	for fig: Variant in figures.values():
+		var f: Variant = fig.fighter
+		if not (_schiesst(f, f.weapon()) or _schiesst(f, f.spare())):
+			continue
+		for ziel: Variant in figures.values():
+			if ziel.fighter.side != f.side and (ziel in neue or fig in neue):
+				ziel.fern_netze_lesen()
+
+
+## Pfeil oder Bolzen aus dieser Waffe (wie _fx_of „ARROW“), nicht Wurfmesser und nicht das Netz der Spinne
+func _schiesst(f: Variant, w: Variant) -> bool:
+	if Mars.hat_merkmal(f.monster, "netz") or (w is Dictionary and w.has("wuerfe")):
+		return false
+	return bool(w.ranged) if w != null else f.ranged()
 
 
 ## 841: die Wahl zu Kampfbeginn; [verjagen] wahr: erst die Probe auf Einschüchtern (Mars.start), sonst gleich der Kampf
@@ -2991,6 +3013,7 @@ func _play_say(e: Dictionary) -> void:
 			if mars._ebene_an():
 				var ef: Variant = mars._ebene().finde(String(f.id))
 				fig.rotation.y = ebene_yaw(ef.blick if ef != null else (PI if f.side == "FOES" else 0.0))
+			fern_bereit([fig])
 	var actor = e.actor
 	var target = e.target
 	var by = mars.find(actor) if actor != null else null
