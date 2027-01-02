@@ -2758,7 +2758,7 @@ Gelesen in: Sim.
 
 #### wirtschaft.ausruestung.Bogen
 
-Gelesen in: Sim.
+Gelesen in: `skripte/spiel.gd`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|

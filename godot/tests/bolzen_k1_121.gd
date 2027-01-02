@@ -18,7 +18,7 @@ const Aufruf = preload("res://kampf/aufruf.gd")
 const Lohn = preload("res://regeln/lohn.gd")
 const PAARE := {"bolt_whittled": "arrow_whittled", "bolt_wood": "arrow_wood", "bolt_steel": "arrow_steel", "bolt_poison": "arrow_poison", "bolt_fire": "arrow_fire"}
 const NAMEN := {"bolt_whittled": ["Geschnitzter Bolzen", "Whittled Bolt"], "bolt_wood": ["Holzbolzen", "Wooden Bolt"], "bolt_steel": ["Bolzen mit Stahlspitze", "Steel-Tipped Bolt"],
-	"bolt_poison": ["Giftbolzen", "Poison Bolt"], "bolt_fire": ["Brandbolzen", "Fire Bolt"]}
+	"bolt_poison": ["Giftbolzen", "Poison Bolt"], "bolt_fire": ["Brandbolzen", "Flaming Bolt"]}
 const ARMBRUST := "light_crossbow"
 const BOGEN := "shortbow"
 const HOLZ := "bolt_wood"

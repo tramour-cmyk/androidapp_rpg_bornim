@@ -185,7 +185,7 @@ static func da(herkunft_: String = "Wachsoldat", geschlecht := "m") -> bool:
 # Auswahl aus dem Spielstand (870.4: der Held nach BRS)
 static func wahl(w: BrsHeld, z: Zustand) -> Dictionary:
 	return {"herkunft": w.herkunft if w else "Wanderer", "volk": volk_modell(w.volk) if w else "HUMAN", "aussehen": z.aussehen if z else {},
-		"ausruestung": w.ausruestung if w else {}, "koecher_voll": not z.koecher.is_empty() if z else true}   # K1-120
+		"ausruestung": w.ausruestung if w else {}, "koecher_voll": Pfeile.summe(z.koecher, "Bogen") > 0 if z else true}   # K1-120
 
 static func vorgabe(herkunft_: String, geschlecht := "m", volk := "HUMAN") -> Dictionary:
 	var v := VORGABE.duplicate()

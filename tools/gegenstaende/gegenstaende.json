@@ -4847,7 +4847,7 @@
    "id": "bolt_fire",
    "name": {
     "de": "Brandbolzen",
-    "en": "Fire Bolt"
+    "en": "Flaming Bolt"
    },
    "art": "munition",
    "ding": {
@@ -4856,11 +4856,11 @@
     "seltenheit": "COMMON",
     "keine": {
      "de": "Brandbolzen",
-     "en": "fire bolts"
+     "en": "flaming bolts"
     },
     "mit": {
      "de": "Brandbolzen",
-     "en": "fire bolts"
+     "en": "flaming bolts"
     }
    },
    "platz": null,
