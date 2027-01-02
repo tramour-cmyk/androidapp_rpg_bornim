@@ -17,7 +17,17 @@ Schleichen mit Schleichtaste und Hinterhalt, Bosse wachsamer (E 55, E 47); Späh
 
 ## 1b. Chefwort 28.12., 18:43, zur Schleichtaste
 
-„Also die Schleichtaste ist super, aber wenn ich andere Aktionen ausführen kann, da muss ich das schon auch noch können, wie pflücken. Es nützt nichts, wenn da mein Schleichen unterbrochen ist. … Die Renntaste gibt es eh nicht mehr, die haben wir abgeschafft, dachte ich. … Also, wenn dann nur Schleichen, und die muss zusätzlich da sein, wenn ich die Fähigkeit habe. Die muss immer da sein, neben den ansonsten einzublendenden Aktionsknopf. … es braucht eine feste Position aus meiner Sicht.“ Wer die Taste hat (Chef 28.12., 20:10): „Alle Helden können schleifen verbessern.“, berichtigt: „Schleichen....“ Also jeder Held (`schleichen.gd` `hat`), und jeder wird durch gelungenes Anschleichen mit Sieg besser.
+„Also die Schleichtaste ist super, aber wenn ich andere Aktionen ausführen kann, da muss ich das schon auch noch können, wie pflücken. Es nützt nichts, wenn da mein Schleichen unterbrochen ist. … Die Renntaste gibt es eh nicht mehr, die haben wir abgeschafft, dachte ich. … Also, wenn dann nur Schleichen, und die muss zusätzlich da sein, wenn ich die Fähigkeit habe. Die muss immer da sein, neben den ansonsten einzublendenden Aktionsknopf. … es braucht eine feste Position aus meiner Sicht.“ Wer die Taste hat (Chef 28.12., 20:10): „Alle Helden können schleifen verbessern.“, berichtigt: „Schleichen....“ Also jeder Held (`schleichen.gd` `hat`), und jeder wird durch Üben besser (1c). *(Ersetzt: „durch gelungenes Anschleichen mit Sieg“, durch Chef 28.12., 22:40.)*
+
+## 1c. Wie Schleichen geübt wird (Chef 28.12., 22:40, und 02.01., 18:00)
+
+Chef 28.12., 22:40: „Ja, unbemerktes Herankommen zählt, Fehlschlag auch ein wenig“. Chef 02.01., 18:00 (Daumen 454514521, K1-160): schon in Kapitel 1; wer unbemerkt bis direkt neben einen Gegner schleicht, hat sofort so viel geübt wie beim gelungenen Anschleichen, auch ohne Kampf; je Gegner einmal, bis er neu erscheint.
+
+- **Gelungen** (`werte.json` `schleichen.uebung`): Er geht geduckt und unbemerkt auf ein Nachbarfeld des Gegners oder eines seiner Begleiter (nicht schräg), oder er greift unbemerkt aus dem Schleichen an. Das zählt sofort, gleich wie ein Kampf ausgeht.
+- **Bemerkt** (`uebung_bemerkt`): Ein Gegner entdeckt den Schleichenden. Ein bloßes Aufhorchen zählt nicht.
+- **Je Gegner einmal:** Was zuerst kommt, gilt. Der Angriff danach oder ein späteres Entdecken übt nicht noch einmal (`spiel.gd` `schleichen_geuebt`, `streuner.gd` `geuebt`).
+- **Zählt ohne Angriff nicht:** sich erst neben dem Gegner zu ducken; Bosse (wachsam); und solange der Gegner ihn gar nicht entdecken kann (am Schutzort, kurz nach Kampf oder Flucht, auf seinem Heimweg, wenn er selbst flieht).
+- **Bewährungsprobe** (bei 24 und 49): unverändert nur mit einem Sieg nach gelungenem Anschleichen.
 
 ## 2. Last macht laut (Plan 2.8, Chef 10.12., 07:32)
 

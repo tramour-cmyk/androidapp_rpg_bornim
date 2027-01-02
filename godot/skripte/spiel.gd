@@ -1178,10 +1178,23 @@ func schleichen_geuebt(wer: Streuner, gelungen: bool) -> void:
 	zustand.uebe(Schleichen.FERTIGKEIT, float(Schleichen.werte()["uebung" if gelungen else "uebung_bemerkt"]), gs)
 	stufe_abgleichen()
 
-func _schleichen_bemerkt(wer: Streuner) -> void:
-	schleichen_geuebt(wer, false)
+func _schleichen_bemerkt(wer: Streuner) -> void: _schleichen_geuebt_jetzt(wer, false)
+
+func _schleichen_geuebt_jetzt(wer: Streuner, gelungen: bool) -> void:
+	schleichen_geuebt(wer, gelungen)
 	var auf := zustand.fert_notiz()
 	if auf != "": ui.kurz(auf)
+
+## K1-160 (Chef 02.01., 18:00): Wer unbemerkt bis direkt neben einen Gegner schleicht, hat sofort geübt, auch ohne Kampf. Daneben heißt
+## wie beim Angriff (monster_vorn) ein Nachbarfeld, auch das eines Begleiters; dazwischen ist nichts, was verdecken könnte. Er muss gehen:
+## sich erst daneben zu ducken zählt nicht. Ebenso wenig zählt, wo ihn gerade keiner entdecken könnte (herde.gd _horche)
+func _schleichen_daneben() -> void:
+	if herde == null or not held.schleicht or not held.geht() or herde.aus or Herde.beachten_nicht or herde.jetzt < herde.frieden_bis \
+			or not herde.sicher(held.kachel).is_empty(): return
+	for d in NACHBARN:
+		var s := herde.bei(held.kachel + d)
+		if s == null or s.geuebt or s.heimweg or s.flieht or herde.jetzt < s.ruhig_bis or not herde.erschlichen(s): continue
+		_schleichen_geuebt_jetzt(s, true)
 
 ## die Schleichtaste: um- oder mit einem Satz nicht einschalten
 func schleichen_um() -> void:
@@ -1222,6 +1235,7 @@ func _schleichen_takt() -> void:
 	ui.schleichen_da(Schleichen.hat(held_werte()), herde != null)
 	if held.schleicht and (herde == null or im_kampf or kampf_laeuft or rast_ort != "" or laden != null
 			or Schleichen.hindernis(held_werte(), zustand) != ""): schleichen_aus()
+	_schleichen_daneben()
 
 # ---------------------------------------------------------------- 490 Kampf mit einem Monster der Karte (Game.engage, startBattle, endBattle)
 # Die Welt ruht im Kampf; danach steht der Held, wo er stand, mit seinem Blick; das Monster ist nach dem Sieg fort (herde.gd)
