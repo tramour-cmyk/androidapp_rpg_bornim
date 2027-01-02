@@ -2758,7 +2758,7 @@ Gelesen in: Sim.
 
 #### wirtschaft.ausruestung.Bogen
 
-Gelesen in: `skripte/spiel.gd`, Sim.
+Gelesen in: Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -3783,7 +3783,7 @@ Gelesen in: `regeln/tragkraft.gd`
 | `pol_vorn` | -0,55 | – | `kampf/zwei_stuetzhand.gd` |
 | `pol_links` | 0,6 | – | `kampf/zwei_stuetzhand.gd` |
 | `pol_oben` | -0,55 | – | `kampf/zwei_stuetzhand.gd` |
-| `max_arm_anteil` | 0,9 | – | `kampf/zwei_stuetzhand.gd` |
+| `max_arm_anteil` | 0,9 | – | `kampf/figur.gd`, `kampf/zwei_stuetzhand.gd`, +1 |
 | `schluesselbein_max_grad` | 18 | – | `kampf/zwei_stuetzhand.gd` |
 | `einziehen_reserve_m` | 0,04 | – | `kampf/zwei_stuetzhand.gd` |
 | `ik_schritte` | 6 | – | `kampf/zwei_stuetzhand.gd` |
