@@ -293,9 +293,10 @@ Deutsch vom Chef freigegeben (31.12., 18:26, 👍 auf die Vorlage der zwölf Sä
 
 ## Wer anfängt: erster Satz im Kampfbericht (K1-158)
 
-Deutsch vom Chef angenommen (02.01., 17:58, 👍 454514520 auf die vier Sätze), Englisch dazu übersetzt. Ganz oben im Bericht, einmal je Kampf (`mars.gd` EROEFFNUNG). Im gewöhnlichen Kampf steht nichts, ebenso, wenn der Grund nicht bekannt ist oder der Hinterhalt nicht wirkt (Elf). Wer einen Lauernden in seinem Versteck zuerst entdeckt, liest bis zu einem Chefwort auch nichts.
+Deutsch vom Chef angenommen (02.01., 17:58, 👍 454514520 auf die vier Sätze), Englisch dazu übersetzt. Ganz oben im Bericht, einmal je Kampf (`mars.gd` EROEFFNUNG). Im gewöhnlichen Kampf steht nichts, ebenso, wenn der Grund nicht bekannt ist oder der Hinterhalt nicht wirkt (Elf).
 
 - `[k1158.angeschlichen]` (unbemerkt herangeschlichen) Du hast dich angeschlichen. Deine Gegner verlieren ihren ersten Zug. / EN: You sneaked up on them. Your foes lose their first turn.
 - `[k1158.von_hinten]` (ohne Schleichen oder schon bemerkt, aber im Rücken des Gegners) Du kommst von hinten. Deine Gegner verlieren ihren ersten Zug. / EN: You come from behind. Your foes lose their first turn.
+- `[k1158.lauerer]` (einen Lauernden in seinem Versteck zuerst entdeckt; Chef 02.01., 18:36, 👍 454514527) Du hast das Versteck entdeckt. Deine Gegner verlieren ihren ersten Zug. / EN: You found the hiding place. Your foes lose their first turn.
 - `[k1158.bemerkt]` (beim Schleichen bemerkt) Du wurdest beim Schleichen bemerkt. Kein Vorteil. / EN: You were noticed while sneaking. No advantage.
 - `[k1158.hinterhalt]` (Überfall aus dem hohen Gras oder ein Jäger im Rücken) Du bist in einen Hinterhalt geraten. Deine Gegner schlagen zuerst. / EN: You have walked into an ambush. Your foes strike first.

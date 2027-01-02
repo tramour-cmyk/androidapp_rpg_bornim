@@ -1,8 +1,8 @@
 extends SceneTree
-# K1-158 (Chef 02.01., 17:21; Wortlaut 👍 454514520): Der erste Satz im Kampfbericht sagt, wer anfängt und warum (mars.gd EROEFFNUNG,
+# K1-158 (Chef 02.01., 17:21; Wortlaut 👍 454514520 und 454514527): Der erste Satz im Kampfbericht sagt, wer anfängt und warum (mars.gd EROEFFNUNG,
 # Quelle docs/STORY-BRS-KAMPF.md „Wer anfängt“). Den Grund gibt die Welt (mars.eroeffnung_grund); der Hinterhalt folgt aus mars.opening.
-# (1) Die vier Sätze wörtlich, de und en, genau einmal und als erste Zeile, mit und ohne Kerben, auch vor „außer Atem“ und „gut gestärkt“.
-# (2) Keine neue Zeile: gewöhnlicher Kampf, Held zuerst ohne Grund (Reiter Test), Lauernder (sein Satz ist noch nicht abgenommen), Elf im
+# (1) Die fünf Sätze wörtlich, de und en, genau einmal und als erste Zeile, mit und ohne Kerben, auch vor „außer Atem“ und „gut gestärkt“.
+# (2) Keine neue Zeile: gewöhnlicher Kampf, Held zuerst ohne Grund (Reiter Test), Elf im
 #     Hinterhalt (ihn überrascht keiner), Grund und Eröffnung passen nicht zusammen. (3) Auch bei „Schnell“ und „Verjag den Späher“.
 # (4) Was der Satz sagt, geschieht: Überraschte setzen aus, im Hinterhalt schlagen die Gegner zuerst. (5) Im echten Kampf steht er oben im
 #     Bericht. (6) Quelle und Spiel gleich. (7) Die Welt nennt den richtigen Grund, und er kommt im echten Kampf an.
@@ -16,6 +16,7 @@ const Wuerfel = preload("res://regeln/wuerfel.gd")
 const SATZ := {
 	"ANGESCHLICHEN": ["Du hast dich angeschlichen. Deine Gegner verlieren ihren ersten Zug.", "You sneaked up on them. Your foes lose their first turn."],
 	"VON_HINTEN": ["Du kommst von hinten. Deine Gegner verlieren ihren ersten Zug.", "You come from behind. Your foes lose their first turn."],
+	"LAUERER": ["Du hast das Versteck entdeckt. Deine Gegner verlieren ihren ersten Zug.", "You found the hiding place. Your foes lose their first turn."],
 	"BEMERKT": ["Du wurdest beim Schleichen bemerkt. Kein Vorteil.", "You were noticed while sneaking. No advantage."],
 	"HINTERHALT": ["Du bist in einen Hinterhalt geraten. Deine Gegner schlagen zuerst.", "You have walked into an ambush. Your foes strike first."],
 }
@@ -23,7 +24,7 @@ const SATZ := {
 const FAELLE := [
 	["ANGESCHLICHEN", "HERO_FIRST", "ANGESCHLICHEN"], ["VON_HINTEN", "HERO_FIRST", "VON_HINTEN"], ["BEMERKT", "NORMAL", "BEMERKT"],
 	["", "AMBUSHED", "HINTERHALT"], ["BEMERKT", "AMBUSHED", "HINTERHALT"],
-	["", "NORMAL", ""], ["", "HERO_FIRST", ""], ["LAUERER", "HERO_FIRST", ""], ["ANGESCHLICHEN", "NORMAL", ""], ["BEMERKT", "HERO_FIRST", ""],
+	["", "NORMAL", ""], ["", "HERO_FIRST", ""], ["LAUERER", "HERO_FIRST", "LAUERER"], ["ANGESCHLICHEN", "NORMAL", ""], ["BEMERKT", "HERO_FIRST", ""],
 ]
 
 var fehler := 0

@@ -31,6 +31,7 @@ const MSG399_FED := ["{0} ist gut gestärkt: trifft leichter und schlägt härte
 const EROEFFNUNG := {
 	"ANGESCHLICHEN": ["HERO_FIRST", ["Du hast dich angeschlichen. Deine Gegner verlieren ihren ersten Zug.", "You sneaked up on them. Your foes lose their first turn."]],     # [k1158.angeschlichen]
 	"VON_HINTEN": ["HERO_FIRST", ["Du kommst von hinten. Deine Gegner verlieren ihren ersten Zug.", "You come from behind. Your foes lose their first turn."]],     # [k1158.von_hinten]
+	"LAUERER": ["HERO_FIRST", ["Du hast das Versteck entdeckt. Deine Gegner verlieren ihren ersten Zug.", "You found the hiding place. Your foes lose their first turn."]],     # [k1158.lauerer]
 	"BEMERKT": ["NORMAL", ["Du wurdest beim Schleichen bemerkt. Kein Vorteil.", "You were noticed while sneaking. No advantage."]],     # [k1158.bemerkt]
 	"HINTERHALT": ["AMBUSHED", ["Du bist in einen Hinterhalt geraten. Deine Gegner schlagen zuerst.", "You have walked into an ambush. Your foes strike first."]],     # [k1158.hinterhalt]
 }
