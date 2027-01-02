@@ -3,7 +3,7 @@ extends SceneTree
 # Prueft: ding-lockpick.bild, Dietrich-Katalog & Thessa-Kauf (unbegrenzt, 5 Gold), Startbestand Herumtreiber (2 / andere 0),
 # exakt 5 verschlossene Truhen ohne Fallen (forest_1 leicht, deep_3/deep_4/cave_2/cave_4 mittel), Freischaltung Schloesser knacken,
 # wortgetreue Texte [954a.1.*], Bratring-Skalierung & Live-Ring, Knacken-Fehlschlag/-Erfolg/-Ohne-Dietrich/-Leicht,
-# sowie Kraft-Aufbrechen (K1-157: leicht ab Kraft 5, mittel ab 7, sonst grau, truhe_aufbrechen_k1_157; 0 Uebung, 0 Dietrich, Laerm-Radius 7 Felder Manhattan in herde.gd).
+# sowie Kraft-Aufbrechen (K1-157: leicht ab Kraft 5, mittel ab 7, sonst grau, truhe_aufbrechen_k1_157; 0 Uebung, 0 Dietrich, Krach holt den naechsten Gegner, 25 Felder Laufweg, herde.gd).
 # Aufruf: godot --headless --path godot -s res://tests/schloss_truhen_515.gd
 
 var fehler := 0
@@ -124,7 +124,7 @@ func _lauf() -> void:
 
 	# 7. Zahlen & Ring-Skalierung (werte.json welt.knacken)
 	var kw: Dictionary = spiel_sk.knacken_werte()
-	pruefe(int(kw["kraft_laerm_felder"]) == 7, "kraft_laerm_felder = 7")
+	pruefe(int(kw["kraft_laerm_felder"]) == 25, "kraft_laerm_felder = 25")
 	pruefe(int(spiel_sk.knacken_stufe_daten(1)["ringe"]) == 1 and int(spiel_sk.knacken_stufe_daten(2)["ringe"]) == 2, "Zuhaltungen: leicht=1, mittel=2")
 	var h0 := BrsHeld.neu("Mensch", "Wachsoldat")
 	h0.verteilt["gewandtheit"] = 3; h0.mensch_frei = "kraft"; h0.geuebt = {"Schlösser knacken": 0}
@@ -183,7 +183,7 @@ func _lauf() -> void:
 	pruefe(erg_ring == [true, false, false, true], "Ring nach aussen: Treffer im Fenster")
 	br.queue_free()
 
-	# 8. Spielablauf: forest_1 (Knacken, kein Dietrich, Fehlschlag, Erfolg, leicht) & deep_3 (Kraft + Laerm 7 Felder)
+	# 8. Spielablauf: forest_1 (Knacken, kein Dietrich, Fehlschlag, Erfolg, leicht) & deep_3 (Kraft + Krach)
 	spiel = load("res://spiel.tscn").instantiate()
 	root.add_child(spiel)
 	for i in 5: await process_frame
@@ -263,7 +263,7 @@ func _lauf() -> void:
 	pruefe(spiel.zustand.has("kiste:forest_1") and b_leicht.any(func(c): return String(c["art"]) == "sagen" and String(c["text"]["de"]) == "Ein Handgriff, und es ist offen."), "leicht: [954a.1.leicht] und Truhe offen")
 	pruefe(ueb_leicht > 0.0 and ueb_leicht < 1.0, "leicht: reduzierte Uebung (%.3f)" % ueb_leicht)
 
-	# Kraft-Aufbrechen in deep_forest an deep_3 (39, 31): mit Kraft 7 (K1-157), 0 Uebung, 0 Dietrich, Laerm-Radius 7 Manhattan
+	# Kraft-Aufbrechen in deep_forest an deep_3 (39, 31): mit Kraft 7 (K1-157), 0 Uebung, 0 Dietrich, Krach 25 Felder Laufweg
 	spiel.betrete("deep_forest", Vector2i(38, 31), "RIGHT")
 	for i in 5: await process_frame
 	while spiel.ui.spricht(): spiel.ui.weiter()
@@ -294,17 +294,14 @@ func _lauf() -> void:
 	pruefe(spiel.zustand.anzahl("lockpick") == lock_vor and is_equal_approx(_uebung_knacken(), ueb_vor_kraft), "Kraft-Aufbrechen: 0 Dietrich-Verbrauch, 0 Uebung")
 	pruefe(b_kraft.any(func(c): return String(c["art"]) == "sagen" and String(c["text"]["de"]) == "Du stemmst den Deckel auf. Holz splittert, laut."), "Kraft-Aufbrechen liefert [954a.1.aufgebrochen]")
 	pruefe(b_kraft.any(func(c): return String(c["art"]) == "gold" and int(c["anzahl"]) == 120), "Kraft-Aufbrechen gibt 120 Gold aus deep_3")
-	pruefe(s_j7.jagt, "Laerm-Radius 7: Jaeger auf Manhattan-Distanz 7 wird angelockt")
-	pruefe(s_l5.jagt, "Laerm-Radius 7: Lauerer auf Manhattan-Distanz 5 wird angelockt")
-	pruefe(not s_j8.jagt, "Laerm-Radius 7: Jaeger auf Manhattan-Distanz 8 bleibt ruhig")
-	pruefe(not s_w3.jagt, "Laerm-Radius 7: Wanderer auf Manhattan-Distanz 3 bleibt ruhig")
+	pruefe(h.zum_krach.keys() == [s_l5] or h.zum_krach.keys() == [s_j7], "K1-157: nur der naechste Gegner nach Laufweg kommt, Wanderer nie")
 
 	# Schutzort sperrt Alarmierung
 	s_j8.kachel = Vector2i(38, 30); s_j8.jagt = false
 	spiel.held.setze(Vector2i(21, 21), "DOWN") # Morwens Feuer (schutz)
 	pruefe(not h.sicher(spiel.held.kachel).is_empty(), "Morwens Feuer ist Schutzkreis")
-	var w_schutz := h.laerm(Vector2i(39, 31), 7)
-	pruefe(w_schutz.is_empty() and not s_j8.jagt, "Schutzkreis verhindert Laerm-Alarmierung")
+	var w_schutz := h.laerm(Vector2i(39, 31), 25)
+	pruefe(w_schutz.is_empty() and not h.zum_krach.has(s_j8), "Schutzkreis verhindert Laerm-Alarmierung")
 
 	if fehler == 0:
 		print("SCHLOSS_TRUHEN_515 gut (0 Fehler)")

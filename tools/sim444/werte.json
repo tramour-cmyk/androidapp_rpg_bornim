@@ -120970,7 +120970,7 @@
    "fehlversuch_uebung_faktor": 0.5,
    "urteil_s": 0.6,
    "wechsel_s": 0.2,
-   "kraft_laerm_felder": 7,
+   "kraft_laerm_felder": 25,
    "stufen": {
     "1": {
      "ringe": 1,
@@ -120990,7 +120990,7 @@
     }
    }
   },
-  "_knacken": "K1-154 (Chef 02.01., 16:16): Übung nur nach Schloss und Fertigkeit, nicht nach Gebiet und Heldenstufe; ein Fehlversuch übt halb (fehlversuch_uebung_faktor). K1-090 (Chef Daumen 454514405, Bello 30.12., 15:10): Vier verschlossene Truhen ohne Fallen (forest_1 leicht = Stufe 1; deep_3, deep_4, cave_2 mittel = Stufe 2), beide ab Anfaenger (Rang 0) per Bratring knackbar. Chef 30.12., 23:18, 23:21 (Testbuild 336: „Deutlich schneller und schwerer“, „Das schafft ein Zweijähriger“) und 23:23 („das probieren wir einfach aus“): je Zuhaltung (ringe) ein Ring hinein und einer von innen nach außen; der neue Herumtreiber (10 Punkte, Gewandtheit 8) hat leicht 0,8 s und 150 ms je Seite, mittel 0,68 s und 130 ms. Chef 01.01., 17:42 (Testbuild 337: „darf ruhig noch schneller laufen, wenn Fertigkeit niedrig“): schneller_ms zieht der Ring bis zu schneller_bis Punkten ab, danach gleichmäßig weniger, ab schneller_unter nichts mehr. +5 ms Ringzeit und +1 ms Fenster je Punkt Schlösser knacken, +2 ms Fenster je Punkt Gewandtheit über 3; wechsel_s: Pause zwischen hinein und hinaus, urteil_s nach jeder Zuhaltung. Unter dem Rang (Rang > Stufe - 1) oeffnet ohne Ring mit uebung x 0,1. K1-157 (Chef 02.01., 17:20, Daumen 454514519): Aufbrechen mit Kraft geht ab kraft_ab des Schlosses (leicht 5, mittel 7, Endwert samt Volk und Ausruestung), darunter ist der Knopf grau; es gelingt dann sicher (0 Uebung, 0 Dietrich-Verbrauch) und weckt Gegner in herde.gd im Manhattan-Radius 7.",
+  "_knacken": "K1-154 (Chef 02.01., 16:16): Übung nur nach Schloss und Fertigkeit, nicht nach Gebiet und Heldenstufe; ein Fehlversuch übt halb (fehlversuch_uebung_faktor). K1-090 (Chef Daumen 454514405, Bello 30.12., 15:10): Vier verschlossene Truhen ohne Fallen (forest_1 leicht = Stufe 1; deep_3, deep_4, cave_2 mittel = Stufe 2), beide ab Anfaenger (Rang 0) per Bratring knackbar. Chef 30.12., 23:18, 23:21 (Testbuild 336: „Deutlich schneller und schwerer“, „Das schafft ein Zweijähriger“) und 23:23 („das probieren wir einfach aus“): je Zuhaltung (ringe) ein Ring hinein und einer von innen nach außen; der neue Herumtreiber (10 Punkte, Gewandtheit 8) hat leicht 0,8 s und 150 ms je Seite, mittel 0,68 s und 130 ms. Chef 01.01., 17:42 (Testbuild 337: „darf ruhig noch schneller laufen, wenn Fertigkeit niedrig“): schneller_ms zieht der Ring bis zu schneller_bis Punkten ab, danach gleichmäßig weniger, ab schneller_unter nichts mehr. +5 ms Ringzeit und +1 ms Fenster je Punkt Schlösser knacken, +2 ms Fenster je Punkt Gewandtheit über 3; wechsel_s: Pause zwischen hinein und hinaus, urteil_s nach jeder Zuhaltung. Unter dem Rang (Rang > Stufe - 1) oeffnet ohne Ring mit uebung x 0,1. K1-157 (Chef 02.01., 17:20, Daumen 454514519): Aufbrechen mit Kraft geht ab kraft_ab des Schlosses (leicht 5, mittel 7, Endwert samt Volk und Ausruestung), darunter ist der Knopf grau; es gelingt dann sicher (0 Uebung, 0 Dietrich-Verbrauch) und holt den nächsten Gegner aus bis zu kraft_laerm_felder Feldern Laufweg bis zur Truhe (herde.gd laerm; Chef 02.01., 19:25).",
   "ausdauer": {
    "sekunden": 6,
    "je_punkt": 0.5,

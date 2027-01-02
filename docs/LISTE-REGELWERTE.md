@@ -3260,7 +3260,7 @@ Gelesen in: `regeln/brs_held.gd`
 | `fehlversuch_uebung_faktor` | 0,5 | – | – |
 | `urteil_s` | 0,6 | – | – |
 | `wechsel_s` | 0,2 | – | – |
-| `kraft_laerm_felder` | 7 | – | – |
+| `kraft_laerm_felder` | 25 | – | – |
 
 | Eintrag | 1 | 2 |
 |---|---|---|
