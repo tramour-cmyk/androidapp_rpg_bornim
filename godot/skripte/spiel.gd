@@ -902,6 +902,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 			erg["rest"] = aufruf.kampf.mars.potions.duplicate()
 			erg["held"] = aufruf.kampf.mars.find("hero")     # 532: ZP, Verbrauchtes, Zustände nach dem Kampf
 			erg["rauch"] = aufruf.kampf.mars.smoke_thrown     # 494: Morwens Rauchbündel geworfen (Battle.smokeBundle nimmt es weg)
+			if not probekampf: zustand.kampf_zaehlen(String(o), aufruf.kampf.mars.all)     # K1-156: für den Spielbericht, vor dem Lohn
 		erg["ende"] = String(o))
 	held.halt(); held.haende_frei(); held.richtung = Vector3.ZERO
 	# die Welt ruht unsichtbar; Kamera und Umgebung des Kampforts gelten (sonst zeichnet unsere Kamera, unsere Umgebung zuerst)
