@@ -5,7 +5,8 @@ extends SceneTree
 # (2) Keine neue Zeile: gewöhnlicher Kampf, Held zuerst ohne Grund (Reiter Test), Lauernder (sein Satz ist noch nicht abgenommen), Elf im
 #     Hinterhalt (ihn überrascht keiner), Grund und Eröffnung passen nicht zusammen. (3) Auch bei „Schnell“ und „Verjag den Späher“.
 # (4) Was der Satz sagt, geschieht: Überraschte setzen aus, im Hinterhalt schlagen die Gegner zuerst. (5) Im echten Kampf steht er oben im
-#     Bericht. (6) Quelle und Spiel gleich.
+#     Bericht. (6) Quelle und Spiel gleich. (7) Die Welt nennt den richtigen Grund, und er kommt im echten Kampf an.
+# Ohne gebaute Modelle überspringt (7) nur der Kerntest (KERNTEST=1).
 # Aufruf im Ordner godot: --headless -s res://tests/eroeffnung_bericht_k1_158.gd   -> „EROEFFNUNG_BERICHT_K1_158 0 Fehler“
 # Bilder: BILD=<Ordner>, ohne --headless, --rendering-method mobile --resolution 540x1170 (Schrift 100 und 130 %)
 
@@ -140,6 +141,85 @@ func _im_kampf(grund: String, opening: String, soll: String, l: int, name_ := ""
 	Sprache.setze("de")
 
 
+## (7) Gegner auf der Gebietskarte, der Held daneben: [Fall, Art, Blick des Gegners, schleicht, Lage, Grund]; nur der letzte kämpft wirklich
+const WELT := """extends "res://skripte/spiel.gd"
+var gruende := []
+var echt := false
+func kampf_im_wald(z: Vector2i, g := "RUDEL", p: Array = [], e := "", n := 0, s := false, b := -1) -> String:
+	gruende.append(eroeffnung_grund)
+	if echt: return await super(z, g, p, e, n, s, b)
+	await get_tree().process_frame
+	return "FLED"
+"""
+func _welt() -> void:
+	if not ["forest", "deep_forest", "village"].all(func(k: String) -> bool: return FileAccess.file_exists("res://daten/" + Gebiet.datei(k) + ".bin")):
+		if OS.get_environment("KERNTEST") == "1":
+			print("ohne gebaute Modelle: Welt nicht geprüft")
+		else:
+			_pruef(false, "die gebauten Modelle fehlen; überspringen darf nur der Kerntest (KERNTEST=1)")
+		return
+	var spiel: Variant = load("res://spiel.tscn").instantiate()
+	var skript := GDScript.new()
+	skript.source_code = WELT
+	_pruef(skript.reload() == OK, "Ersatz für den Kampf")
+	spiel.set_script(skript)
+	root.add_child(spiel)
+	for i in 5: await process_frame
+	spiel.held_werte().geuebt[Schleichen.FERTIGKEIT] = 10
+	spiel.betrete("forest", Vector2i(16, 9), "DOWN")
+	for i in 5: await process_frame
+	while spiel.ui.spricht(): spiel.ui.weiter()
+	spiel.set_process(false)
+	var h: Herde = spiel.herde
+	var seite := Vector2i(1, 0)
+	var gleich := Vector2i(0, 1)     # wie der Held blickt
+	for f: Array in [["unbemerkt von der Seite", "goblin", seite, true, "", "ANGESCHLICHEN"], ["unbemerkt von hinten", "goblin", gleich, true, "", "ANGESCHLICHEN"],
+			["aufrecht von hinten", "goblin", gleich, false, "", "VON_HINTEN"], ["bemerkt, aber von hinten", "goblin", gleich, true, "verdacht", "VON_HINTEN"],
+			["beim Schleichen bemerkt", "goblin", seite, true, "verdacht", "BEMERKT"], ["beim Schleichen bemerkt und gejagt", "goblin", seite, true, "ertappt", "BEMERKT"],
+			["ertappt, dann aufgestanden", "goblin", seite, false, "ertappt", "BEMERKT"], ["aufrecht gesehen, dann geduckt", "goblin", seite, true, "jagt", ""],
+			["aufrecht von der Seite", "goblin", seite, false, "", ""], ["Lauernder im Versteck", "ochre_jelly", seite, false, "", "LAUERER"],
+			["Boss, der nichts bemerkt hat", "dire_wolf", seite, true, "", ""], ["im echten Kampf", "goblin", seite, true, "", "ANGESCHLICHEN"]]:
+		for s: Variant in h.liste: h._raeume(s)
+		h.liste.clear()
+		spiel.gruende.clear()
+		spiel.echt = f[0] == "im echten Kampf"
+		var d := {"art": f[1], "kachel": Vector2i(15, 9), "heim": Vector2i(15, 9), "blick": f[2], "nr": 1, "begleiter": 0, "aufmerksam": 1.0}
+		Herde.bestand[spiel.karte.id] = [d]
+		var s: Streuner = h._zeige(d)
+		spiel.held.setze(Vector2i(15, 8), "DOWN")
+		spiel.held.rotation.y = 0.0
+		if spiel.held.schleicht: spiel.schleichen_aus()
+		if f[4] == "ertappt" or f[4] == "jagt":     # die echte Jagd aus der Herde, der Held steht zwei Felder vor ihm
+			s.blick = Vector2i(0, -1)
+			spiel.held.setze(Vector2i(15, 7), "DOWN")
+			if f[4] == "ertappt": spiel.schleichen_an()
+			h.frieden_bis = 0
+			for i in 200:
+				if s.jagt: break
+				h.schritt(0.05)
+			_pruef(s.jagt, "%s: er jagt" % f[0])
+			s.blick = f[2]
+		elif f[4] == "verdacht":
+			s.verdacht = 1.0
+		if f[3] != spiel.held.schleicht:
+			if f[3]: spiel.schleichen_an()
+			else: spiel.schleichen_aus()
+		h.greife_an(s)
+		_pruef(spiel.gruende == [f[5]], "Welt, %s: %s" % [f[0], spiel.gruende])
+		if spiel.echt:
+			var auf: Variant = null
+			for i in 600:
+				await process_frame
+				for c: Node in spiel.get_children():
+					if c.get_script() == Aufruf: auf = c
+				if auf != null and auf.kampf != null and auf.kampf.ui != null and not auf.kampf.ui.lines.is_empty(): break
+			_steht(auf.kampf.ui.lines if auf != null and auf.kampf != null and auf.kampf.ui != null else [], f[5], 0, "Welt, im echten Kampf")
+			break
+		for i in 5: await process_frame
+		if spiel.eroeffnung_grund != "":
+			_pruef(false, "nach dem Kampf ist der Grund vergessen")
+
+
 func _bild(name_: String) -> void:
 	await RenderingServer.frame_post_draw
 	print("Bild %s %s" % [name_, error_string(root.get_texture().get_image().save_png("%s/%s.png" % [OS.get_environment("BILD"), name_]))])
@@ -162,5 +242,6 @@ func _lauf() -> void:
 	await _im_kampf("ANGESCHLICHEN", "HERO_FIRST", "ANGESCHLICHEN", 0)
 	await _im_kampf("", "AMBUSHED", "HINTERHALT", 1)
 	await _im_kampf("", "NORMAL", "", 0)
+	await _welt()
 	print("EROEFFNUNG_BERICHT_K1_158 %d Fehler" % fehler)
 	quit(1 if fehler else 0)

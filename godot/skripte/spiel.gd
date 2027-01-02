@@ -966,6 +966,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	var gestartet: bool = aufruf.starte(gegner, hw, soeldner, ort, zeit, zustand.anzahl("potion") if probe.is_empty() else 2, -1, -1, int(probe_saat.call()) if probe_saat.is_valid() else -1, beute, lage)
 	# 399.3 (Jerry): Kampfmusik wie alt (300 ms), nach der Blende. 4.6 (Erfurt, Chef 22.12.: „folgt der Empfehlung“): mit einem Boss
 	# die Bossmusik (klang.gd kampfmusik); den MARS mit den Gegnern baut aufruf.starte ohne await, also im selben Bild wie bisher
+	if gestartet and aufruf.kampf != null and aufruf.kampf.mars != null: aufruf.kampf.mars.eroeffnung_grund = eroeffnung_grund     # K1-158
 	if gestartet and aufruf.kampf != null and aufruf.kampf.mars != null: klang("kampfmusik", [aufruf.kampf.mars])
 	else: klang("spiele_szene", ["BATTLE"])
 	# 1020.2 B: nach dem Probekampf „Nochmal“ mit derselben Wahl (Kampfort.again_fn, wie kampf/probe.gd) und „Zurück zum Testmenü“
@@ -1167,6 +1168,7 @@ func grundwerte_notiz(vorher: Dictionary) -> String:
 
 # ---------------------------------------------------------------- Schleichen (schleichen.gd)
 var angeschlichen := false     # der Kampf, der gerade beginnt, war ein gelungenes Anschleichen (zaehlt fuer die Bewaehrungsprobe)
+var eroeffnung_grund := ""     # K1-158: warum er so beginnt, für den ersten Satz im Bericht (herde.gd eroeffnung_grund)
 
 ## Chef 28.12., 22:40: „Ja, unbemerktes Herankommen zählt, Fehlschlag auch ein wenig“: Schleichen uebt sofort, gleich wie der Kampf
 ## ausgeht, gelungen mit „uebung“, bemerkt mit „uebung_bemerkt“ (werte.json schleichen). Jeder Gegner zaehlt einmal, bis er neu erscheint
@@ -1243,6 +1245,7 @@ func _kampf_auf_karte(monster: String, eroeffnung: String, wer: Streuner) -> voi
 	if im_kampf or not Streuner.GRUPPE.has(monster): return
 	im_kampf = true
 	angeschlichen = herde != null and herde.erschlichen(wer)
+	eroeffnung_grund = herde.eroeffnung_grund(wer, eroeffnung) if herde != null else ""     # vor schleichen_aus
 	# bemerkt, aber er stiess an ihn, bevor die Jagd begann: auch das ist ein Fehlschlag
 	if angeschlichen or (wer != null and held.schleicht and not wer.jagt and not Schleichen.wachsam(wer.art)): schleichen_geuebt(wer, angeschlichen)
 	schleichen_aus()
@@ -1253,6 +1256,7 @@ func _kampf_auf_karte(monster: String, eroeffnung: String, wer: Streuner) -> voi
 	var ende := await kampf_im_wald(held.kachel, String(Streuner.GRUPPE[monster]), [], eroeffnung, wer.nr if wer != null else 0, false, wer.begleiter if wer != null else -1)
 	blick_nach = "DOWN"
 	angeschlichen = false
+	eroeffnung_grund = ""
 	var auf := zustand.fert_notiz()     # „Schleichen ↑ 11“, wenn sie nicht schon in der Notiz des Siegs stand
 	if auf != "": ui.kurz(auf)
 	if herde and karte.id == hier: herde.nach_kampf(wer, ende)

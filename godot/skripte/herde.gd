@@ -323,7 +323,8 @@ func schritt(dt: float) -> void:
 				_auf(s, h, false, _jagd_ms(s))
 		elif not ruhig and not angst and s.temper() != "WANDERER" and sieht and not s.heimweg:
 			s.jagt = true
-			if spiel.held.schleicht and not Schleichen.wachsam(s.art): bemerkt.emit(s)
+			s.ertappt = spiel.held.schleicht and not Schleichen.wachsam(s.art)
+			if s.ertappt: bemerkt.emit(s)
 			s.auf(jetzt)
 			s.blick = _richtung(h - s.kachel)     # 560: bemerkt den Helden und wendet sich ihm zu, bevor es losgeht
 			s.alarm_bis = jetzt + 800
@@ -481,6 +482,15 @@ func eroeffnung(s: Streuner) -> String:
 	if spiel.held.schleicht and Schleichen.wachsam(s.art): return "NORMAL"
 	if erschlichen(s) or s.blick == _held_blick() or (s.temper() == "LAUERER" and not s.jagt): return "HERO_FIRST"
 	return "NORMAL"
+
+## K1-158: warum der Kampf so beginnt (Schlüssel von mars.gd EROEFFNUNG); "" nichts zu sagen, den Hinterhalt kennt der Kampf selbst
+func eroeffnung_grund(s: Streuner, art: String) -> String:
+	if s == null: return ""
+	if art == "HERO_FIRST":
+		if erschlichen(s): return "ANGESCHLICHEN"
+		return "VON_HINTEN" if s.blick == _held_blick() else "LAUERER"
+	if art == "NORMAL" and (s.ertappt if s.jagt else spiel.held.schleicht and not Schleichen.wachsam(s.art)): return "BEMERKT"
+	return ""
 
 func erschlichen(s: Streuner) -> bool:
 	return s != null and spiel.held.schleicht and not s.jagt and s.verdacht < 1.0 and not s.weiss_es and not Schleichen.wachsam(s.art)

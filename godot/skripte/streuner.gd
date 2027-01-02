@@ -84,6 +84,7 @@ var folgt_weg: Array[Vector2i] = []
 var ruhig_bis := 0
 var verdacht := 0.0               # schleichen.gd: 0 ahnt nichts, 1 hat den schleichenden Helden bemerkt
 var stutzt := false               # sieht ihn gerade
+var ertappt := false              # K1-158: die laufende Jagd begann, weil er den geduckten Helden bemerkte (herde.gd eroeffnung_grund)
 var weiss_es := false             # hat ihn bemerkt und jagt nicht (herde.gd _horche), bis er ihn vergessen hat
 var herz_ab := 0
 
