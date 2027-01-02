@@ -493,7 +493,7 @@ func _am_ziel() -> void:
 	var held_n := 0
 	var veraltet := []
 	for lage: Array in [["GOBLINS", "Zauberlehrling", "Wachsoldat", "halle", 3], ["WOLVES", "Zauberlehrling", "Wachsoldat", "gang", 2], ["RUDEL", "Wachsoldat", "Zauberlehrling", "halle", 1],
-			["GRAK", "Zauberlehrling", "Wachsoldat", "halle", 1], ["SCOUTS", "Jägerkind", "Wachsoldat", "gang", 1]]     # Spinnen: _zauberer:
+			["GRAK", "Zauberlehrling", "Wachsoldat", "halle", 1], ["SCOUTS", "Jägerkind", "Wachsoldat", "gang", 1]]:     # Spinnen: _zauberer
 		var a: Variant = await _starte(lage[0], lage[1], lage[2], {"platz": lage[3]})
 		for runde: int in lage[4]:     # Gegner, Held, Gefährte, Platz, Züge
 			var f: Variant = await _wahl()
