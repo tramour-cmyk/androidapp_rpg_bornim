@@ -5,6 +5,8 @@ extends SceneTree
 #   Teil B (sperrend im CI mit Kaufmodellen; bei KERNTEST=1 übersprungen), alle Völker, beide Geschlechter:
 #     Kampf: rechte Faust am Griff, linke Hand unter dem Schaft in Ruhe, Zielen, Lösen, Rückstoß, Gehen, Rennen, Drehen, Treffer,
 #     Ausweichen; Waffe nicht in Kopf und Rumpf, nicht im Boden; im Zielen liegt der Schaft waagerecht nach vorn, die Schiene oben;
+#     Feuer (je Volk eine Figur, im Spiel): beim Hocken, Essen und Rühren liegt sie flach neben ihm am Boden, frei von Körper, Kleidung,
+#     Umhang und Feuer, danach ist sie wieder in der Hand; beim Trinken (Welt und Kampf) hält sie die linke Hand, nicht im Körper
 #     Welt: dasselbe im Stehen, Gehen, Rennen; echter Schuss: der Bolzen fliegt zur Zeit los_s, danach steht er wieder in der Ruhe
 # Aufruf im Ordner godot: --headless --fixed-fps 30 -s res://tests/armbrust_k1_045.gd -> „ARMBRUST_K1_045 n Fehler“; VOLK=Zwerg schränkt ein
 
@@ -18,6 +20,10 @@ const HAND_L_M := 0.02       # Mitte der linken Hand zu ihrem Platz am Schaft
 const LUFT_M := -0.005       # so tief darf der Schaft in eine Kapsel von Kopf und Rumpf (wie zweihand_k1.gd)
 const KOLBEN_M := -0.03      # der Kolben (hinter dem Griff) liegt im Anschlag an der Schulter an
 const STOFF_M := 0.0         # die Mitte des Schafts liegt in der Welt vor der Kleidung
+const BODEN_LUFT_M := 0.05   # am Boden so weit weg von Körper, Kleidung und Umhang
+const BODEN_M := Vector2(0.0, 0.03)   # tiefste Stelle über dem Boden
+const FEUER_M := 0.55        # so weit weg von der Mitte der Feuerstelle
+const TRINK_LUFT_M := 0.0    # beim Trinken: Ecken von Rumpf, Beinen und Umhang zur Oberfläche von Schaft und Bogen
 const ZIEL_GRAD := 8.0       # Zielen: Schaft gegen vorn
 
 var falsch := 0
@@ -183,6 +189,14 @@ func _kampf(volk: String, g: String, einzel: bool) -> void:
 		for _i in 10:
 			await process_frame
 		pruefe(String(held.anim.current_animation) == "Armbrust_ruhe", "%s: nach dem Schuss %s" % [wer, held.anim.current_animation])
+	held.trinke("potion")
+	var rumpf := _stoff(held.model, sk, RUMPF, true)
+	var frei := INF
+	for nr in 3:
+		for _i in 15: await process_frame
+		_trinkt("%s Trinken Kampf %d" % [wer, nr], await _lage(sk, w, rumpf))
+		frei = minf(frei, sk.get_bone_global_pose(sk.find_bone("hand_r")).origin.distance_to(sk.get_bone_global_pose(sk.find_bone("Head")).origin))
+	pruefe(frei < 0.35, "%s Trinken Kampf: die rechte Hand kommt nur bis %.2f m an den Kopf" % [wer, frei])
 	a.queue_free()
 	for _f in 3:
 		await process_frame
@@ -233,10 +247,10 @@ func _angezogen(volk: String, einzel: bool) -> Dictionary:
 
 
 ## Ecken von Rumpf und Kleidung, die vor allem an Becken und Wirbeln hängen: [Ort, [Knochen, Bindung, Gewicht] ...]
-func _stoff(m: Node3D, sk: Skeleton3D) -> Array:
+func _stoff(m: Node3D, sk: Skeleton3D, an := ["pelvis", "spine_01", "spine_02", "spine_03"], umhang := false) -> Array:
 	var aus := []
 	for mi: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
-		if not mi.visible or mi.skin == null or String(mi.name).begins_with("Cape"): continue
+		if not mi.visible or mi.skin == null or (String(mi.name).begins_with("Cape") and not umhang): continue
 		var bind := []
 		for i in mi.skin.get_bind_count():
 			var bi := mi.skin.get_bind_bone(i)
@@ -246,7 +260,7 @@ func _stoff(m: Node3D, sk: Skeleton3D) -> Array:
 			if arr[Mesh.ARRAY_BONES] == null: continue
 			var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 			var k: int = (arr[Mesh.ARRAY_BONES] as PackedInt32Array).size() / maxi(1, vs.size())
-			for i in vs.size():
+			for i in range(0, vs.size(), maxi(1, vs.size() / 1000) if umhang else 1):     # _luft misst mit Abstand, dafür reichen etwa 1000 Ecken je Netz
 				var l := []
 				var rumpf := 0.0
 				for j in k:
@@ -254,7 +268,7 @@ func _stoff(m: Node3D, sk: Skeleton3D) -> Array:
 					if w <= 0.01: continue
 					var b: int = arr[Mesh.ARRAY_BONES][i * k + j]
 					l.append([bind[b], mi.skin.get_bind_pose(b), w])
-					if sk.get_bone_name(bind[b]) in ["pelvis", "spine_01", "spine_02", "spine_03"]: rumpf += w
+					if an.is_empty() or String(mi.name).begins_with("Cape") or sk.get_bone_name(bind[b]) in an: rumpf += w
 				if rumpf > 0.6: aus.append([vs[i], l])
 	return aus
 
@@ -272,6 +286,99 @@ func _im_stoff(sk: Skeleton3D, W: Transform3D, stoff: Array, vorn: Vector3) -> f
 			var a := d.dot(vorn)
 			if (d - vorn * a).length() < 0.03: tief = maxf(tief, a)
 	return tief
+
+
+## kleinster Abstand der Ecken [stoff] zur Oberfläche von Schaft und Bogen, in m (Welt); negativ: darin
+func _luft(sk: Skeleton3D, W: Transform3D, stoff: Array) -> float:
+	var lage := {}
+	var g := W.basis.get_scale().y
+	var teile := [[Vector3(0, -0.16, 0), Vector3(0, 0.62, 0), 0.025], [Vector3(0, 0.45, 0), Vector3(0.36, 0.34, 0), 0.012], [Vector3(0, 0.45, 0), Vector3(-0.36, 0.34, 0), 0.012]]
+	var aus := INF
+	for e: Array in stoff:
+		var v := Vector3.ZERO
+		for k: Array in e[1]:
+			if not lage.has(k[0]): lage[k[0]] = sk.global_transform * sk.get_bone_global_pose(k[0])
+			v += ((lage[k[0]] as Transform3D) * ((k[1] as Transform3D) * (e[0] as Vector3))) * float(k[2])
+		for t: Array in teile:
+			aus = minf(aus, Geometry3D.get_closest_point_to_segment(v, W * (t[0] as Vector3), W * (t[1] as Vector3)).distance_to(v) - float(t[2]) * g)
+	return aus
+
+
+## Lage der Waffe im fertigen Bild, gegen die Ecken [stoff]
+func _lage(sk: Skeleton3D, w: Node3D, stoff: Array) -> Dictionary:
+	var aus := {}
+	var fn := func() -> void:
+		if aus.is_empty():
+			aus["luft"] = _luft(sk, w.global_transform, stoff)
+			aus["W"] = w.global_transform
+			aus["rechts"] = Tragen.faust_waffe(sk, "r", "einhand").origin.distance_to(sk.global_transform.affine_inverse() * w.global_position)
+			aus["hand"] = (sk.global_transform * ((sk.get_bone_global_pose(sk.find_bone("index_01_l")).origin + sk.get_bone_global_pose(sk.find_bone("pinky_01_l")).origin) * 0.5)).distance_to(w.global_position)
+	sk.skeleton_updated.connect(fn)
+	for _i in 3: await process_frame
+	sk.skeleton_updated.disconnect(fn)
+	return aus
+
+
+func _am_boden(wer: String, held: Node3D, e: Dictionary, feuer: Vector3) -> void:
+	var W: Transform3D = e["W"]
+	var k: Array = Halt.feld()[WAFFE]["kasten"]
+	var tief := INF
+	var nah := INF
+	for i in 8:
+		var q := W * Vector3(k[0 if i & 1 else 3], k[1 if i & 2 else 4], k[2 if i & 4 else 5])
+		tief = minf(tief, q.y - held.global_position.y)
+	for q: Vector3 in PUNKTE: nah = minf(nah, Vector2((W * q).x - feuer.x, (W * q).z - feuer.z).length())
+	if OS.get_environment("MESS") != "": print("MESS %s Luft %.3f Boden %.3f Feuer %.3f" % [wer, e["luft"], tief, nah])
+	pruefe(float(e["luft"]) >= BODEN_LUFT_M, "%s: Armbrust %.1f cm neben Körper, Kleidung und Umhang" % [wer, float(e["luft"]) * 100.0])
+	pruefe(tief >= BODEN_M.x and tief <= BODEN_M.y, "%s: Armbrust %.1f cm über dem Boden" % [wer, tief * 100.0])
+	pruefe(nah >= FEUER_M, "%s: Armbrust %.2f m neben der Feuerstelle" % [wer, nah])
+
+
+func _trinkt(wer: String, e: Dictionary) -> void:
+	if OS.get_environment("MESS") != "": print("MESS %s Luft %.3f Hand %.3f" % [wer, e["luft"], e["hand"]])
+	pruefe(float(e["luft"]) >= TRINK_LUFT_M, "%s: Armbrust %.1f cm in Körper, Kleidung oder Umhang" % [wer, -float(e["luft"]) * 100.0])
+	pruefe(float(e["hand"]) <= 0.08, "%s: Armbrust %.2f m neben der linken Hand" % [wer, e["hand"]])
+
+const RUMPF := ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "Head", "thigh_l", "thigh_r", "calf_l", "calf_r", "foot_l", "foot_r"]
+
+
+## am Feuer im Wald, am Kessel stehend und beim Trinken, mit Umhang
+func _feuer(spiel: Node, volk: String, g: String, einzel: bool) -> void:
+	var v_id := String(HeldFigur.VOLK_MODELL.get(volk, "HUMAN"))
+	var h: Node3D = spiel.held
+	h.neu_figur({"herkunft": "Wachsoldat", "volk": v_id, "aussehen": HeldFigur.vorgabe("Wachsoldat", g, v_id), "ausruestung": _angezogen(volk, einzel)})
+	h.setze(Vector2i(10, 9), "RIGHT")
+	for _i in 15: await process_frame
+	var sk := Gebiet.finde(h.modell, "Skeleton3D") as Skeleton3D
+	var t: Tragen = null
+	for c in sk.get_children():
+		if c is Tragen and c.art == "armbrust": t = c
+	pruefe(t != null, "%s %s Feuer: keine Armbrust in der Hand" % [volk, g])
+	if t == null: return
+	var alles := _stoff(h.modell, sk, [], true)
+	pruefe(h.modell.find_children("Cape*", "MeshInstance3D", true, false).any(func(c: Node) -> bool: return c.visible), "%s %s Feuer: kein Umhang" % [volk, g])
+	var ort: Vector3 = spiel.feuer_ort()
+	pruefe(ort != Vector3.INF, "keine Feuerstelle neben dem Helden")
+	for was: String in ["Hocke", "Essen", "Rühren"]:
+		match was:
+			"Hocke": h.hocke(ort, spiel._brat_ort(ort))
+			"Essen": h.iss()
+			_: h.ruehre(ort + Vector3.UP * float(Leute.ruhe_daten()["arme"]["ruehren_hoch_m"]))
+		for _i in 75 if was == "Hocke" else 30: await process_frame
+		_am_boden("%s %s %s" % [volk, g, was], h, await _lage(sk, t.waffe, alles), ort)
+		if was == "Essen":
+			for _i in 120: await process_frame
+		else:
+			h.steh_auf() if was == "Hocke" else h.ruehre_aus()
+			for _i in 75: await process_frame
+		pruefe(float((await _lage(sk, t.waffe, []))["rechts"]) <= HAND_R_M, "%s %s %s: danach nicht in der Hand" % [volk, g, was])
+	var rumpf := _stoff(h.modell, sk, RUMPF, true)
+	h.trinke("potion")
+	for n in 3:
+		for _i in 15: await process_frame
+		_trinkt("%s %s Trinken Welt %d" % [volk, g, n], await _lage(sk, t.waffe, rumpf))
+	for _i in 90: await process_frame
+	pruefe(float((await _lage(sk, t.waffe, []))["rechts"]) <= HAND_R_M, "%s %s Trinken Welt: danach nicht in der Hand" % [volk, g])
 
 
 ## Kopf, Rumpf und Beine als Kapseln im Skelettraum, Dicke nach Kopfhöhe und Schulterbreite des Körpers (figur.gd MENSCH_KAPSELN hat
@@ -298,6 +405,15 @@ func _lauf() -> void:
 	elif not FileAccess.file_exists("res://daten/held.bin") or not FileAccess.file_exists("res://daten/kampf-bewegungen.bin"):
 		pruefe(false, "Kaufmodelle fehlen (held.bin / kampf-bewegungen.bin)")
 	elif falsch == 0 or OS.get_environment("TEILB") != "":
+		var spiel: Node = load("res://spiel.tscn").instantiate()
+		root.add_child(spiel)
+		for _f in 5: await process_frame
+		spiel.betrete("forest", Vector2i(10, 9), "RIGHT")
+		for _f in 5: await process_frame
+		if spiel.herde: spiel.herde.aus = true
+		for n in VOELKER.size():
+			if OS.get_environment("VOLK") in ["", VOELKER[n]]: await _feuer(spiel, VOELKER[n], "w" if n % 2 else "m", n % 2 == 1)
+		spiel.queue_free()
 		var i := 0
 		for v: String in VOELKER:
 			for g: String in ["m", "w"]:

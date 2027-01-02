@@ -11293,6 +11293,7 @@ func trinke(item: String) -> int:
 		waffe.top_level = true
 		waffe.global_transform = g
 		trinkhaende.guertel = waffe
+		trinkhaende.guertel_art = Tragen.art_von(main)
 		_pose_ver += 1
 	trinkhaende.pose = "trinken_hand"
 	var tp := Feuerhaende.tz("tempo", 1.0)
