@@ -1055,10 +1055,13 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	kamera.make_current()
 	visible = true; ui.visible = true
 	if grafik_satz != "": ui.kurz(grafik_satz)   # 698: gesenkt, gesagt zurück in der Welt
+	var messer_weg := 0   # K1-167: nach Niederlage oder Flucht verlorene Wurfmesser
 	if probe.is_empty():
 		nebenhand_aus_kampf(erg["held"])   # K1-165: jeder Ausgang, vor Leben, Mana und Abnutzung
 		# K1-167: vor der Abnutzung, sonst warnt sie vor einem Bündel, das weg ist
-		if erg["held"] != null and String(erg["ende"]) in ["LOST", "FLED"] and hw.wuerfe_abrechnen(erg["held"].geworfen): nebenhand_gewechselt = true
+		if erg["held"] != null and String(erg["ende"]) in ["LOST", "FLED"]:
+			messer_weg = int(erg["held"].geworfen[0]) + int(erg["held"].geworfen[1])
+			if hw.wuerfe_abrechnen(erg["held"].geworfen): nebenhand_gewechselt = true
 		if nebenhand_gewechselt:
 			nebenhand_gewechselt = false
 			held_figur_neu("")
@@ -1097,6 +1100,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	if gegner_stufe > 0:
 		for x in Abnutzung.nach_kampf(hw, gegner_stufe, zustand.stufe()): warn.append(Abnutzung.warnung(String(x[0]), x[1]))
 	if ende[0] == "LOST":
+		if messer_weg > 0: warn.push_front({"text": Laden.messer_weg(messer_weg)})
 		Rast.vergeht(zustand, 4 * 60)   # Game.DEATH_HOURS
 		hw.voll()   # 532: Hero.restoreFully (Leben, Mana)
 		var wk: Dictionary = zustand.wiederkehr
@@ -1125,6 +1129,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	kamera.springe()
 	await abblenden(0.0)
 	if not pfeile_da.is_empty(): gestiegen = Laden.aufgesammelt(pfeile_da) + ("\n" + gestiegen if gestiegen != "" else "")   # K1-120
+	if messer_weg > 0: gestiegen = Sprache.t(Laden.messer_weg(messer_weg)) + ("\n" + gestiegen if gestiegen != "" else "")   # K1-167
 	if gestiegen != "": ui.kurz(gestiegen)   # 471: „Bogen ↑ 12“, wenn die Welt wieder zu sehen ist
 	# 3.5: Warnungen zur Abnutzung; im Kampf einer Szene (Grimmzahn) vor deren naechster Zeile
 	if not warn.is_empty() and not Abnutzung.gezeigt:   # 3.5: schon im Siegfenster gezeigt, dann kein Textkasten

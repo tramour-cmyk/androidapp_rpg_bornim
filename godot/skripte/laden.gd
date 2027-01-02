@@ -89,6 +89,8 @@ static func pfeile_text(n: int) -> String: return Sprache.t(PFEIL_AUF) if n == 1
 const BOLZEN_AUF := {"de": "%d Bolzen aufgesammelt.", "en": "%d bolts recovered."}   # K1-121
 const BOLZEN_AUF_1 := {"de": "1 Bolzen aufgesammelt.", "en": "1 bolt recovered."}
 static func bolzen_text(n: int) -> String: return Sprache.t(BOLZEN_AUF_1) if n == 1 else Sprache.t(BOLZEN_AUF) % n
+## K1-167 (Chef 👍 454514541): [n] Wurfmesser nach Niederlage oder Flucht verloren
+static func messer_weg(n: int) -> Dictionary: return {"de": "%d Wurfmesser verloren." % n, "en": "1 throwing knife lost." if n == 1 else "%d throwing knives lost." % n}
 ## K1-121: was nach dem Sieg wieder da ist ([wieder]: Art -> Zahl, Pfeile.zurueck), Pfeile und Bolzen je in einer Zeile
 static func aufgesammelt(wieder: Dictionary) -> String:
 	var aus := PackedStringArray()

@@ -338,11 +338,22 @@ func _weltkampf(spiel: Variant, ende: String, haupt: int, zweite: int, probe := 
 	k.mars.outcome = ende
 	k.finish()
 	k = null
+	var gesagt := ""     # K1-167: was die Welt nach dem Kampf sagt, Textkasten und Notiz
+	if spiel.ui.notiz_feld != null: spiel.ui.notiz_feld.find_children("*", "Label", true, false)[0].text = ""
 	t0 = Time.get_ticks_msec()
 	while fertig[0] == "" and Time.get_ticks_msec() - t0 < 30000:
 		await process_frame
-		if ende == "LOST": spiel.ui.weiter()
+		if ende == "LOST":
+			gesagt += spiel.ui.text.text
+			spiel.ui.weiter()
 	pruefe(fertig[0] == ende, "%s: der Kampf ist zu Ende (%s)" % [ende, fertig[0]])
+	while ende == "LOST" and spiel.ui.spricht() and Time.get_ticks_msec() - t0 < 30000:
+		gesagt += spiel.ui.text.text
+		spiel.ui.weiter()
+		await process_frame
+	if spiel.ui.notiz_feld != null: gesagt += spiel.ui.notiz_feld.find_children("*", "Label", true, false)[0].text
+	var weg: int = haupt + zweite if ende in ["LOST", "FLED"] and probe.is_empty() else 0
+	pruefe(gesagt.contains("%d Wurfmesser verloren." % weg) if weg > 0 else not gesagt.contains("Wurfmesser verloren"), "%s: Hinweis für %d verlorene Messer" % [ende, weg])
 	for i in 10: await process_frame
 
 
