@@ -1,82 +1,45 @@
 extends SceneTree
-## K1-149 (Stufe 1 Standbilder): Erscheinen des gerufenen Goblins in Graks Halle.
-## Zeigt 3 gedaempfte Paketeffekte (summon_circle, teleport, smoke_poof) ueber die
-## vorhandene Daempfung TrefferFx.daempfe() und werte.json-Struktur fx jeweils neben
-## den Glutstrahlen (VfxZauber) am selben Ort aus der Spielkamera.
-## Aufruf im gestagten godot-Ordner (Vulkan mobile, 540x1170, --fixed-fps 30):
-##   godot --rendering-driver vulkan --rendering-method mobile --resolution 540x1170 --fixed-fps 30 -s res://probe/herbeirufen_k1_149.gd
+## K1-149 (Stufe 1 Standbilder, Runde 2): Beschwoerungskreis in Graks Halle.
+## Rendert in voller Aufloesung 1080x2340 (SubViewport), stimmt ausschliesslich den
+## Beschwoerungskreis ueber TrefferFx.daempfe() (0 Lichter, Hoehle bleibt dunkel) auf
+## das warme Bernstein der Glutstrahlen ab und speichert 4 identische scharfe Ausschnitte
+## (Kreis, Erscheinen, Ausklingen, Glutstrahlen) samt 2x2-Tafel ohne Nummern/englische Namen.
+## Aufruf im gestagten godot-Ordner (Vulkan mobile, --fixed-fps 30):
+##   godot --rendering-driver vulkan --rendering-method mobile --resolution 540x540 --fixed-fps 30 -s res://probe/herbeirufen_k1_149.gd
 
 const Mars = preload("res://regeln/mars.gd")
 const Wuerfel = preload("res://regeln/wuerfel.gd")
 const Kampfort = preload("res://kampf/kampfort.gd")
 const Figur = preload("res://kampf/figur.gd")
 const Aufruf = preload("res://kampf/aufruf.gd")
-const Signatur = preload("res://kampf/signatur.gd")
 const VfxZauberSkript = preload("res://kampf/vfx_zauber.gd")
 
 const AUS_STANDARD := "C:/Bornim/ergebnisse/k1_149"
+const RENDER_GROESSE := Vector2i(1080, 2340)
 const GOBLIN_HOEHE_M := 1.08
+const KREIS_RADIUS_M := 0.85
 
-## 3 gedaempfte Kandidaten (Maß: Glutstrahlen & Flammenfaecher, kein Neon/Leuchtbunt, 0 Lichter)
-const KANDIDATEN: Array[Dictionary] = [
-	{
-		"id": "summon_circle",
-		"titel": "1. Beschwörungskreis (summon_circle)",
-		"pfad": "res://addons/reeboo_vfx/pack3_effects/summon_circle.tscn",
-		"zeit_s": 2.08,
-		"fx": {
-			"art": "teilchen",
-			"pfad": "res://addons/reeboo_vfx/pack3_effects/summon_circle.tscn",
-			"lichter": false,
-			"weg": ["Flash", "Shock", "Pillar"],
-			"grau": 1.0,
-			"ton": [1.0, 0.64, 0.20],
-			"hell": 0.85,
-			"glanz": 0.36,
-			"groesse": 0.64,
-			"teile": {
-				"Smoke": {"anzahl": 20, "groesse": [0.9, 1.4]}
-			}
-		}
-	},
-	{
-		"id": "teleport",
-		"titel": "2. Lichtsäule (teleport)",
-		"pfad": "res://addons/reeboo_vfx/effects/teleport.tscn",
-		"zeit_s": 0.50,
-		"fx": {
-			"art": "teilchen",
-			"pfad": "res://addons/reeboo_vfx/effects/teleport.tscn",
-			"lichter": false,
-			"weg": ["Flare"],
-			"grau": 1.0,
-			"ton": [1.0, 0.54, 0.15],
-			"hell": 0.72,
-			"glanz": 0.28,
-			"groesse": 0.62
-		}
-	},
-	{
-		"id": "smoke_poof",
-		"titel": "3. Rauch & Glutring (smoke_poof)",
-		"pfad": "res://addons/reeboo_vfx/effects/smoke_poof.tscn",
-		"zeit_s": 0.09,
-		"fx": {
-			"art": "teilchen",
-			"pfad": "res://addons/reeboo_vfx/effects/smoke_poof.tscn",
-			"lichter": false,
-			"weg": ["Stars"],
-			"grau": 0.60,
-			"ton": [1.0, 0.58, 0.20],
-			"hell": 0.72,
-			"glanz": 0.65,
-			"groesse": 0.75,
-			"teile": {
-				"Puffs": {"anzahl": 18, "groesse": [0.85, 1.30]}
-			}
-		}
+## Zeitpunkte des durchlaufenden Beschwoerungskreises (in Kampfsekunden)
+const T_KREIS_S := 1.00
+const T_GOBLIN_ZEIGEN_S := 2.00
+const T_ERSCHEINEN_S := 2.12
+const T_AUSKLINGEN_S := 2.80
+
+const SUMMON_PFAD := "res://addons/reeboo_vfx/pack3_effects/summon_circle.tscn"
+const SUMMON_FX: Dictionary = {
+	"art": "teilchen",
+	"pfad": SUMMON_PFAD,
+	"lichter": false,
+	"weg": ["Flash", "Shock", "Pillar"],
+	"grau": 1.0,
+	"ton": [1.0, 0.88, 0.62],
+	"hell": 0.85,
+	"glanz": 0.38,
+	"groesse": 0.68,
+	"teile": {
+		"Smoke": {"anzahl": 20, "groesse": [0.9, 1.4]}
 	}
-]
+}
 
 
 func _initialize() -> void:
@@ -88,8 +51,7 @@ func _warte_bilder(n: int) -> void:
 		await process_frame
 
 
-func _warte_kampfzeit(fight: Node, sekunden: float) -> void:
-	var ziel_ms: float = float(fight.clock_ms) + sekunden * 1000.0
+func _warte_kampfzeit(fight: Node, ziel_ms: float) -> void:
 	var schutz := 0
 	while float(fight.clock_ms) < ziel_ms and schutz < 600:
 		schutz += 1
@@ -127,28 +89,73 @@ func _goblin_rufen(fight: Node) -> Variant:
 	return fig
 
 
-func _verdeckt_pruefen(fight: Node, hero_fig: Figur, gob_fig: Figur) -> void:
+func _berechne_ausschnitt(fight: Node, hero_fig: Figur, grak_fig: Figur, gob_fig: Figur) -> Rect2i:
+	var punkte: Array[Vector3] = [
+		gob_fig.global_position,
+		gob_fig.global_position + Vector3(0.0, 1.25, 0.0),
+		gob_fig.global_position + Vector3(KREIS_RADIUS_M, 0.0, 0.0),
+		gob_fig.global_position + Vector3(-KREIS_RADIUS_M, 0.0, 0.0),
+		gob_fig.global_position + Vector3(0.0, 0.0, KREIS_RADIUS_M),
+		gob_fig.global_position + Vector3(0.0, 0.0, -KREIS_RADIUS_M),
+	]
+	if grak_fig != null:
+		punkte.append(grak_fig.global_position)
+		punkte.append(grak_fig.global_position + Vector3(0.0, 2.55, 0.0))
+
+	var min_x := float(RENDER_GROESSE.x)
+	var min_y := float(RENDER_GROESSE.y)
+	var max_x := 0.0
+	var max_y := 0.0
+	for p: Vector3 in punkte:
+		var s: Vector2 = fight.screen_of(p)
+		min_x = minf(min_x, s.x)
+		min_y = minf(min_y, s.y)
+		max_x = maxf(max_x, s.x)
+		max_y = maxf(max_y, s.y)
+
+	# Links Raum fuer die einfallenden Glutstrahlen, oben Platz fuer Graks Axtkopf und Wandfackeln (kein Schwarz-Rand)
+	var x0 := int(floor(min_x - 140.0))
+	var x1 := int(ceil(max_x + 36.0))
+	var y0 := int(floor(min_y - 165.0))
+	var y1 := int(ceil(max_y + 42.0))
+
+	# Auf ein kompaktes, ausgewogenes Seitenverhaeltnis bringen (ohne Grak oder den Kreis abzuschneiden)
+	var breite := clampi(x1 - x0, 580, RENDER_GROESSE.x)
+	var hoehe := clampi(y1 - y0, 600, RENDER_GROESSE.y)
+	x0 = clampi(x0, 0, RENDER_GROESSE.x - breite)
+	y0 = clampi(y0, 0, RENDER_GROESSE.y - hoehe)
+
 	var hs: Vector2 = fight.screen_of(hero_fig.global_position + Vector3(0.0, 0.85, 0.0))
 	var gs: Vector2 = fight.screen_of(gob_fig.global_position + Vector3(0.0, 0.55, 0.0))
-	var ab: float = hs.distance_to(gs)
-	print("KAMERA_CHECK vp=%s hero_pos=%s gob_pos=%s hero_px=%s gob_px=%s abstand_px=%.1f" % [
-		root.get_visible_rect().size,
-		hero_fig.global_position.snapped(Vector3.ONE * 0.01),
-		gob_fig.global_position.snapped(Vector3.ONE * 0.01),
-		hs.round(), gs.round(), ab
+	print("KAMERA_CHECK vp=%s hero_px=%s gob_px=%s abstand_px=%.1f ausschnitt=(%d,%d,%d,%d)" % [
+		RENDER_GROESSE, hs.round(), gs.round(), hs.distance_to(gs), x0, y0, breite, hoehe
 	])
+	return Rect2i(x0, y0, breite, hoehe)
 
 
-func _tafel_bauen(aus_dir: String, vergleich_bild: Image, eintraege: Array[Dictionary]) -> void:
-	var spalte_w := 540
-	var spalte_h := 1170
-	var kopf_h := 64
-	var zeile_titel_h := 46
+func _speichere_ausschnitt(sv: SubViewport, ausschnitt: Rect2i, pfad: String) -> Image:
+	var voll: Image = sv.get_texture().get_image()
+	print("VOLLBILD_GROESSE %s -> %s" % [pfad.get_file(), voll.get_size()])
+	var teil: Image = voll.get_region(ausschnitt)
+	teil.save_png(pfad)
+	print("BILD_GESPEICHERT %s %s" % [pfad, teil.get_size()])
+	return teil
+
+
+func _tafel_bauen(aus_dir: String, eintraege: Array[Dictionary]) -> void:
+	if eintraege.size() != 4:
+		print("FEHLER_K1_149 Tafel braucht genau 4 Bilder")
+		return
+	var erst: Image = eintraege[0]["bild"] as Image
+	var kachel_w := erst.get_width()
+	var kachel_h := erst.get_height()
+	var kopf_h := 58
+	var beschrift_h := 44
 	var luecke := 16
 	var rand := 24
-	var gesamt_w := rand * 2 + spalte_w * 2 + luecke
-	var zeile_h := zeile_titel_h + spalte_h
-	var gesamt_h := rand * 2 + kopf_h + eintraege.size() * zeile_h + (eintraege.size() - 1) * luecke
+	var zelle_h := beschrift_h + kachel_h
+	var gesamt_w := rand * 2 + kachel_w * 2 + luecke
+	var gesamt_h := rand * 2 + kopf_h + 10 + zelle_h * 2 + luecke
 
 	var sv := SubViewport.new()
 	sv.size = Vector2i(gesamt_w, gesamt_h)
@@ -156,7 +163,7 @@ func _tafel_bauen(aus_dir: String, vergleich_bild: Image, eintraege: Array[Dicti
 	root.add_child(sv)
 
 	var bg := ColorRect.new()
-	bg.color = Color(0.08, 0.075, 0.07)
+	bg.color = Color(0.06, 0.055, 0.05)
 	bg.size = Vector2(gesamt_w, gesamt_h)
 	sv.add_child(bg)
 
@@ -165,47 +172,49 @@ func _tafel_bauen(aus_dir: String, vergleich_bild: Image, eintraege: Array[Dicti
 		schrift.load_dynamic_font("res://kampf/schrift/alegreya_regular.ttf")
 
 	var kopf := Label.new()
-	kopf.text = "K1-149 Herbeirufen (Graks Halle) — Entwurf vs. Glutstrahlen am selben Ort"
+	kopf.text = "Beschwörungskreis und Glutstrahlen"
 	kopf.position = Vector2(rand, rand)
 	kopf.size = Vector2(gesamt_w - rand * 2, kopf_h)
 	kopf.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	kopf.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	if schrift.data.size() > 0:
 		kopf.add_theme_font_override("font", schrift)
-	kopf.add_theme_font_size_override("font_size", 32)
-	kopf.add_theme_color_override("font_color", Color(0.92, 0.80, 0.45))
+	kopf.add_theme_font_size_override("font_size", 34)
+	kopf.add_theme_color_override("font_color", Color(0.85, 0.74, 0.51))
 	sv.add_child(kopf)
 
-	var tex_vgl := ImageTexture.create_from_image(vergleich_bild)
 	for i: int in eintraege.size():
 		var ent: Dictionary = eintraege[i]
-		var y0 := rand + kopf_h + i * (zeile_h + luecke)
-		for col: int in 2:
-			var x0 := rand + col * (spalte_w + luecke)
-			var lb := Label.new()
-			lb.text = String(ent["titel"]) if col == 0 else "Vergleich: Glutstrahlen (am selben Ort)"
-			lb.position = Vector2(x0, y0)
-			lb.size = Vector2(spalte_w, zeile_titel_h)
-			lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			lb.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			if schrift.data.size() > 0:
-				lb.add_theme_font_override("font", schrift)
-			lb.add_theme_font_size_override("font_size", 24)
-			lb.add_theme_color_override("font_color", Color(0.95, 0.92, 0.86) if col == 0 else Color(0.95, 0.72, 0.42))
-			sv.add_child(lb)
+		var col := i % 2
+		var row := int(i / 2.0)
+		var x0 := rand + col * (kachel_w + luecke)
+		var y0 := rand + kopf_h + 10 + row * (zelle_h + luecke)
 
-			var tr := TextureRect.new()
-			tr.texture = ImageTexture.create_from_image(ent["bild"] as Image) if col == 0 else tex_vgl
-			tr.position = Vector2(x0, y0 + zeile_titel_h)
-			tr.size = Vector2(spalte_w, spalte_h)
-			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-			sv.add_child(tr)
+		var lb := Label.new()
+		lb.text = String(ent["titel"])
+		lb.position = Vector2(x0, y0)
+		lb.size = Vector2(kachel_w, beschrift_h)
+		lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lb.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		if schrift.data.size() > 0:
+			lb.add_theme_font_override("font", schrift)
+		lb.add_theme_font_size_override("font_size", 26)
+		lb.add_theme_color_override("font_color", Color(0.95, 0.78, 0.45) if i == 3 else Color(0.90, 0.87, 0.80))
+		sv.add_child(lb)
+
+		var tr := TextureRect.new()
+		tr.texture = ImageTexture.create_from_image(ent["bild"] as Image)
+		tr.position = Vector2(x0, y0 + beschrift_h)
+		tr.size = Vector2(kachel_w, kachel_h)
+		tr.stretch_mode = TextureRect.STRETCH_KEEP
+		sv.add_child(tr)
 
 	await _warte_bilder(3)
 	await RenderingServer.frame_post_draw
-	var tafel_pfad := "%s/tafel_effekte_mit_glutstrahlen.png" % aus_dir
-	sv.get_texture().get_image().save_png(tafel_pfad)
-	print("TAFEL_GESPEICHERT ", tafel_pfad)
+	var tafel_pfad := "%s/tafel_beschwoerungskreis.png" % aus_dir
+	var tafel_img: Image = sv.get_texture().get_image()
+	tafel_img.save_png(tafel_pfad)
+	print("TAFEL_GESPEICHERT %s %s" % [tafel_pfad, tafel_img.get_size()])
 	sv.queue_free()
 
 
@@ -241,7 +250,17 @@ func _lauf() -> void:
 		quit(1)
 		return
 
-	root.add_child(fight)
+	# Native 1080x2340 Offscreen-Renderflaeche, unabhaengig von der Windows-Fensterhoehe
+	var sv_szene := SubViewport.new()
+	sv_szene.size = RENDER_GROESSE
+	sv_szene.own_world_3d = true
+	sv_szene.transparent_bg = false
+	sv_szene.scaling_3d_scale = 1.0
+	sv_szene.msaa_3d = root.msaa_3d
+	sv_szene.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(sv_szene)
+	sv_szene.add_child(fight)
+
 	await _warte_bilder(6)
 	if fight._ink_mats.is_empty():
 		print("FEHLER_K1_149 Tusche fehlt in Graks Halle")
@@ -252,99 +271,105 @@ func _lauf() -> void:
 	if fight.ui != null:
 		fight.ui.visible = false
 
-	var gob_fig: Variant = _goblin_rufen(fight)
-	if gob_fig == null:
+	var gob_fig_v: Variant = _goblin_rufen(fight)
+	if gob_fig_v == null:
 		print("FEHLER_K1_149 Goblin konnte nicht gerufen werden")
 		quit(1)
 		return
+	var gob_fig: Figur = gob_fig_v as Figur
 	var hero_fig: Figur = fight.figures.get("hero")
+	var grak_fig: Figur = fight.figures.get("grak")
 	if hero_fig == null:
 		print("FEHLER_K1_149 Held fehlt")
 		quit(1)
 		return
 
-	# Auf Wunsch des Chefs/Bello: Kamera & Ausleuchtung sauber einschwingen
 	await _warte_bilder(15)
-	_verdeckt_pruefen(fight, hero_fig, gob_fig as Figur)
+	var ausschnitt: Rect2i = _berechne_ausschnitt(fight, hero_fig, grak_fig, gob_fig)
 
 	if DisplayServer.get_name() == "headless":
-		for k_cfg: Dictionary in KANDIDATEN:
-			var fx_e: Dictionary = k_cfg["fx"]
-			var sz_t: PackedScene = load(String(k_cfg["pfad"])) as PackedScene
-			if sz_t != null:
-				var inst := sz_t.instantiate()
-				TrefferFx.daempfe(String(k_cfg["id"]), inst, fx_e)
-				print("TROCKEN_CHECK %s lichter=%d" % [k_cfg["id"], _zaehle_lichter(inst)])
-				inst.free()
+		var sz_t: PackedScene = load(SUMMON_PFAD) as PackedScene
+		if sz_t != null:
+			var inst := sz_t.instantiate()
+			TrefferFx.daempfe("summon_circle", inst, SUMMON_FX)
+			print("TROCKEN_CHECK summon_circle lichter=%d" % _zaehle_lichter(inst))
+			inst.free()
 		print("K1_149_HEADLESS_OK")
 		quit(0)
 		return
 
-	# 1. Vergleichsbild: Glutstrahlen (VfxZauber Kind.RAYS) am selben Ort (auf den gerufenen Goblin)
+	if not ResourceLoader.exists(SUMMON_PFAD):
+		print("FEHLER_K1_149 Paket fehlt: ", SUMMON_PFAD)
+		quit(1)
+		return
+
+	# 1. Durchlaufender Beschwoerungskreis in drei Augenblicken (Hoehle bleibt dunkel, 0 Lichter)
+	if hero_fig.anim and hero_fig.anim.has_animation("Stehen"):
+		hero_fig.anim.play("Stehen", 0.0)
+
+	var sz: PackedScene = load(SUMMON_PFAD) as PackedScene
+	var fx_node: Node = sz.instantiate()
+	TrefferFx.daempfe("summon_circle", fx_node, SUMMON_FX)
+	print("BESCHWOERUNGSKREIS lichter_nach_daempfe=%d" % _zaehle_lichter(fx_node))
+	if "auto_free" in fx_node:
+		fx_node.set("auto_free", false)
+
+	gob_fig.visible = false
+	var start_ms: float = float(fight.clock_ms)
+	fight.add_child(fx_node)
+	var fx3 := fx_node as Node3D
+	fx3.position = gob_fig.position
+	fx3.scale = Vector3.ONE * float(SUMMON_FX.get("groesse", 1.0)) * clampf(GOBLIN_HOEHE_M / 1.8, 0.5, 2.0)
+
+	# (a) Kreis leer
+	await _warte_kampfzeit(fight, start_ms + T_KREIS_S * 1000.0)
+	await RenderingServer.frame_post_draw
+	var bild_kreis: Image = _speichere_ausschnitt(sv_szene, ausschnitt, "%s/a_kreis.png" % aus_dir)
+
+	# (b) Goblin erscheint im aktiven Kreis
+	await _warte_kampfzeit(fight, start_ms + T_GOBLIN_ZEIGEN_S * 1000.0)
+	gob_fig.visible = true
+	await _warte_kampfzeit(fight, start_ms + T_ERSCHEINEN_S * 1000.0)
+	await RenderingServer.frame_post_draw
+	var bild_erscheinen: Image = _speichere_ausschnitt(sv_szene, ausschnitt, "%s/b_erscheinen.png" % aus_dir)
+
+	# (c) Effekt verklingt, Goblin steht frei
+	await _warte_kampfzeit(fight, start_ms + T_AUSKLINGEN_S * 1000.0)
+	await RenderingServer.frame_post_draw
+	var bild_ausklingen: Image = _speichere_ausschnitt(sv_szene, ausschnitt, "%s/c_ausklingen.png" % aus_dir)
+
+	fx_node.queue_free()
+	await _warte_bilder(6)
+
+	# (d) Glutstrahlen am selben Ort im identischen Ausschnitt zum direkten Farbvergleich
 	if hero_fig.anim and hero_fig.anim.has_animation("Wiz_Cast02"):
 		hero_fig.anim.play("Wiz_Cast02", 0.0)
 		hero_fig.anim.seek(2.9667, true)
 		hero_fig.anim.pause()
-	await _warte_bilder(2)
+	await _warte_bilder(3)
 
 	var zd: Dictionary = Figur.zauber_cast_daten("RAYS")
 	var hand: Variant = hero_fig.hand_welt(String(zd.get("knochen", "hand_r")))
 	if hand == null:
 		hand = hero_fig.cast_point()
 	var von: Vector3 = hand as Vector3 if hand != null else hero_fig.global_position + Vector3(0.0, 1.15, 0.0)
-	var ziel: Vector3 = (gob_fig as Figur).global_position + Vector3(0.0, 0.56, 0.0)
+	var ziel: Vector3 = gob_fig.global_position + Vector3(0.0, 0.56, 0.0)
 	var vfx_rays: Node3D = VfxZauberSkript.new()
 	fight.add_child(vfx_rays)
 	vfx_rays.setup(VfxZauberSkript.Kind.RAYS, von, ziel, 149 * 7919, float(zd["dauer_s"]), float(zd["arrive_share"]), 0.0, hero_fig.position.y)
 	vfx_rays.set_progress(0.45)
 	vfx_rays.orient_billboards(fight.cam)
-	await _warte_bilder(2)
+	await _warte_bilder(3)
 	await RenderingServer.frame_post_draw
-	var rays_img: Image = root.get_texture().get_image()
-	var rays_pfad := "%s/01_glutstrahlen_vergleich.png" % aus_dir
-	rays_img.save_png(rays_pfad)
-	print("BILD_GESPEICHERT ", rays_pfad)
+	var bild_glutstrahlen: Image = _speichere_ausschnitt(sv_szene, ausschnitt, "%s/d_glutstrahlen.png" % aus_dir)
 	vfx_rays.queue_free()
 
-	# Held wieder in ruhige Kampfhaltung fuer die Beschwoerungseffekte
-	if hero_fig.anim and hero_fig.anim.has_animation("Stehen"):
-		hero_fig.anim.play("Stehen", 0.0)
-	await _warte_bilder(3)
-
-	# 2. Die 3 gedaempften Paket-Effekte ueber TrefferFx.daempfe() am selben Goblin-Ort
-	var gesammelt: Array[Dictionary] = []
-	for idx: int in KANDIDATEN.size():
-		var k_cfg: Dictionary = KANDIDATEN[idx]
-		var fx_id := String(k_cfg["id"])
-		var fx_pfad := String(k_cfg["pfad"])
-		var fx_e: Dictionary = k_cfg["fx"]
-		if not ResourceLoader.exists(fx_pfad):
-			print("FEHLER_K1_149 Paket fehlt: ", fx_pfad)
-			quit(1)
-			return
-		var sz: PackedScene = load(fx_pfad) as PackedScene
-		var fx_node: Node = sz.instantiate()
-		TrefferFx.daempfe(fx_id, fx_node, fx_e)
-		var lichter_rest := _zaehle_lichter(fx_node)
-		print("KANDIDAT %s lichter_nach_daempfe=%d" % [fx_id, lichter_rest])
-		if "auto_free" in fx_node:
-			fx_node.set("auto_free", false)
-		fight.add_child(fx_node)
-		var fx3 := fx_node as Node3D
-		fx3.position = (gob_fig as Figur).position
-		fx3.scale = Vector3.ONE * float(fx_e.get("groesse", 1.0)) * clampf(GOBLIN_HOEHE_M / 1.8, 0.5, 2.0)
-
-		await _warte_kampfzeit(fight, float(k_cfg["zeit_s"]))
-		await RenderingServer.frame_post_draw
-		var bild: Image = root.get_texture().get_image()
-		var einzel_pfad := "%s/%02d_%s_gedaempft.png" % [aus_dir, idx + 2, fx_id]
-		bild.save_png(einzel_pfad)
-		print("BILD_GESPEICHERT ", einzel_pfad)
-		gesammelt.append({"titel": k_cfg["titel"], "bild": bild})
-
-		fx_node.queue_free()
-		await _warte_bilder(3)
-
-	await _tafel_bauen(aus_dir, rays_img, gesammelt)
+	await _tafel_bauen(aus_dir, [
+		{"titel": "Kreis", "bild": bild_kreis},
+		{"titel": "Erscheinen", "bild": bild_erscheinen},
+		{"titel": "Ausklingen", "bild": bild_ausklingen},
+		{"titel": "Glutstrahlen", "bild": bild_glutstrahlen},
+	])
+	sv_szene.queue_free()
 	print("K1_149_FERTIG")
 	quit(0)
