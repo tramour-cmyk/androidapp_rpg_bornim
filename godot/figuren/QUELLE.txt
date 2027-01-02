@@ -21,3 +21,6 @@ umhang_<Tracht>.bin (552, Rücken-Umhang des Helden, je Tracht des Helden: 50): 
 im Skript tools/blender348/v3/umhang_552.py (Aufruf umhang_552.sh, nach der Vorarbeit von Gemini, probe_umhang 552); der gebaute Held wird dabei nur
 vermessen, in der Datei liegen kein gekauftes Netz und kein gekauftes Skelett (nur der Knochenname spine_03 als Anker). Stoffbild daten/umhang-wolle.bild:
 eigenes Bild (Gemini, tex_wache_schiefer.png der Vorarbeit). Zahlen: daten/umhang.json. Prüfung: tests/umhang_552.gd.
+ruhe-bewegungen.bin (K1-144, ruhige Stände: Gewichtsverlagerung, Hände auf dem Rücken, Winken): Eigenbau, nur Gerüst und Bewegungen, kein Netz,
+nichts Gekauftes. Bewegungen von Gemini (probe_umhang/ruhe_anims, bornim_ruhe_anims_v1.glb und bornim_alltag_anims_v8.glb), Füße und Grundpose aus
+Idle_Loop der UAL1_Standard.glb (Universal Animation Library, Quaternius, CC0); gebaut mit docs/gemini/ruhe/ruhe_bewegungen.py. Prüfung: tests/ruhe_test.gd.
