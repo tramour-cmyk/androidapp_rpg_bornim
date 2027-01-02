@@ -3836,7 +3836,9 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 				ort = wm_einstich[0]
 			for n: String in namen:
 				if mal[0] == 0 or n == blut_name:
-					TrefferFx.zeige(n, self, ort, hoehe, richt)
+					var fx_n: Variant = TrefferFx.zeige(n, self, ort, hoehe, richt)
+					if not wm_einstich.is_empty() and fx_n is Node3D:
+						wm_einstich.append(fx_n)     # für einstich_mit
 			mal[0] += 1
 		if lunge_ms > 0 and fx == null and not _ist_biss(actor, target, lunge_ms, fx) and af.blut_rufen(fx_cb, tf):
 			pass
@@ -3878,6 +3880,22 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 			halter.queue_free()
 		else:
 			get_tree().create_timer(ab / 1000.0 + FX_LUFTZUG_MS / 1000.0 + 1.6).timeout.connect(func() -> void: if is_instance_valid(halter): halter.queue_free())
+
+
+## K1-045: [fig] springt im Bild des Einschlags um [um] (Sturz gespiegelt, 596): der Pfeil geht mit dem Knochen, Einstich, Blut und
+## Treffereffekt hier, ob sie schon da sind oder erst kommen
+func einstich_mit(fig: Node3D, um: Transform3D) -> void:
+	for p: Variant in ui.pfeile:
+		if not is_instance_valid(p) or p.on != fig or p.missed or p.phase != "steckt" or p.einstich.is_empty() or p.einstich[0] == Vector3.INF:
+			continue
+		var alt: Vector3 = p.einstich[0]
+		var neu := to_local(um * to_global(alt))
+		p.einstich[0] = neu
+		if ui.bleeding.get("ort", Vector3.INF) == alt:
+			ui.bleeding["ort"] = neu
+		for n: Variant in p.einstich.slice(1):
+			if is_instance_valid(n):
+				n.position += neu - alt
 
 
 ## 623.2: Waffengruppe des BRS (werte.json „waffen“) der Waffe in der Hand; "" bei Gegnern

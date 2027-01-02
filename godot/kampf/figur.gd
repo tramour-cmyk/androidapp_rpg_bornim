@@ -10792,7 +10792,7 @@ func die() -> void:
 				if ragdoll_nie and tod_treffer.has("von"):     # Film 1215: gebacken in dieselbe Richtung wie der mit Physik daneben
 					nm = _tod_zur_richtung(alle, ((global_position - tod_treffer.von) * Vector3(1, 0, 1)).normalized())
 					tod_name = nm
-				elif randf() < 0.5 and not _haelt_etwas() and not _geschoss_steckt(): sterbe_spiegeln()
+				elif randf() < 0.5 and not _haelt_etwas(): sterbe_spiegeln()
 				_waffe_faellt()
 			var ausweich_dy: float = _tod_ausweich_winkel(nm)
 			if absf(ausweich_dy) > 0.01:
@@ -11079,20 +11079,17 @@ const TOD_BLEND := 0.25
 var gespiegelt := false
 var tod_name := "Tod"     # 596: die gewählte Sterbebewegung (sterbe_ms)
 
-## K1-045: steckt Pfeil oder Bolzen in ihm? Gespiegelt spränge der Körper samt Geschoss im Bild des Einschlags bis 30 cm zur Seite, weg vom Blut
-func _geschoss_steckt() -> bool:
-	return kampfort != null and kampfort.ui.pfeile.any(func(p: Variant) -> bool:
-		return is_instance_valid(p) and p.on == self and not p.missed and p.phase == "steckt")
-
-
 ## 596: spiegelt die Figur quer zur Blickrichtung (Modell um 180° gedreht und längs gespiegelt, so bleibt scale.x die Größe, die
 ## figur.gd an mehreren Stellen liest); Godot kehrt die Flächen gespiegelter Netze selbst um
 func sterbe_spiegeln() -> void:
 	if model == null or gespiegelt:
 		return
 	gespiegelt = true
+	var vorher := model.global_transform
 	model.rotation.y += PI
 	model.scale.z = -model.scale.z
+	if kampfort != null:
+		kampfort.einstich_mit(self, model.global_transform * vorher.affine_inverse())
 
 
 ## 566 (Chef 04.11., 17:15, Build 257: „steht in den Schatten, aber er schaut nicht aus, als würde er im Schatten stehen“): wer „In den

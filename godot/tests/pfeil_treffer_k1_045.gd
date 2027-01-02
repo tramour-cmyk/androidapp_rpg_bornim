@@ -18,11 +18,16 @@ const FAELLE := [["Goblin", "GOBLINS", "light_crossbow", "Mensch", false, 11], [
 	["Kobold", "KOBOLDS", "light_crossbow", "Mensch", false, 12], ["Kobold", "KOBOLDS", "shortbow", "Mensch", false, 4],
 	["Wolf", "WOLVES", "light_crossbow", "Mensch", false, 4], ["Wolf", "WOLVES", "shortbow", "Mensch", false, 1],
 	["Ratte", "RATS", "light_crossbow", "Mensch", false, 2],
-	["Ratte", "RATS", "shortbow", "Mensch", false, 24], ["Ratte", "RATS", "shortbow", "Mensch", false, 24], ["Ratte", "RATS", "shortbow", "Mensch", false, 24],     # tödlicher Treffer: der Sturz wird sonst jedes zweite Mal gespiegelt, weg vom Blut
-	["Spinne", "SPINNE", "shortbow", "Mensch", false, 3], ["Spinne", "SPINNE", "light_crossbow", "Mensch", false, 4],
+	["Spinne", "SPINNE", "shortbow", "Mensch", false, 3], ["Spinne", "SPINNE", "light_crossbow", "Mensch", false, 4], ["Fledermaus", "FLEDERMAUS", "light_crossbow", "Mensch", false, 1],
 	["Held", "SCOUTS", "longsword", "Mensch", true, 3], ["Orkblütiger", "SCOUTS", "shortbow", "Orkblütiger", true, 3]]
 
+## Tödliche Schüsse: der Sturz wird jedes zweite Mal gespiegelt (596), noch im Bild des Einschlags. So oft, bis beide Seiten da waren
+const STURZ := [["Ratte", "RATS", "shortbow", "Mensch", false, 24], ["Ratte", "RATS", "shortbow", "Mensch", false, 22], ["Wolf", "WOLVES", "light_crossbow", "Mensch", false, 4],
+	["Wolf", "WOLVES", "shortbow", "Mensch", false, 1], ["Spinne", "SPINNE", "shortbow", "Mensch", false, 3]]
+const STURZ_MAX := 20
+
 var falsch := 0
+var seiten := {}     # gespiegelt gestürzt ja/nein -> wie oft gemessen
 
 
 func _initialize() -> void:
@@ -164,7 +169,7 @@ func _aufstellen(waffe: String, spaeter: bool) -> void:
 		await process_frame
 
 
-func _fall(f: Array) -> void:
+func _fall(f: Array, toedlich := false) -> void:
 	var wer := "%s %s" % [f[0], "vom Späher" if f[4] else f[2]]
 	var h := BrsHeld.fuer_spiel("Probe", f[3], "Wachsoldat")
 	h.stufe = 3
@@ -184,6 +189,8 @@ func _fall(f: Array) -> void:
 	for m: Variant in kf.mars.all:
 		if m.side == "PARTY":
 			m.auto = true
+		elif toedlich:
+			m.hp = 1
 	var gelesen: int = kf.fern_netze.size()     # beim Aufstellen, vor dem ersten Zug
 	pruefe(gelesen > 0, wer + ": die Netze sind vor Kampfbeginn nicht gelesen")
 	var posen := {}
@@ -205,6 +212,11 @@ func _fall(f: Array) -> void:
 		for p: Variant in kf.ui.pfeile:
 			if is_instance_valid(p) and not p.missed and p.deckung == Vector3.INF and p not in gesehen and p.phase == "flug" and (p.on == held) == bool(f[4]):
 				gesehen.append(p)
+				if OS.get_environment("MESS") != "":
+					var t0 := Time.get_ticks_usec()
+					for _k in 40:
+						p._in_koerper()
+					print("MESS %s: %.2f ms je Bild im Flug" % [wer, (Time.get_ticks_usec() - t0) / 40000.0])
 				offen.append([p, -1, int(kf.ui.bleeding.get("seed", 0)), -1])
 		for o: Array in offen.duplicate():
 			var p: Variant = o[0]
@@ -219,6 +231,10 @@ func _fall(f: Array) -> void:
 				var r: Vector3 = -p.global_basis.z.normalized()
 				o.append(p.global_position + r * (float(p.lang) - maxf(_messen("%s %d" % [wer, treffer], p, posen[p.on], false), 0.0)))     # Eintritt am Netz
 			if o[1] >= 0 and n == o[1] + 1:
+				if p.on.dead_at >= 0:
+					seiten[p.on.gespiegelt] = int(seiten.get(p.on.gespiegelt, 0)) + 1
+					if OS.get_environment("MESS") != "":
+						print("MESS %s %d: Sturz %s, Effekt %s" % [f[0], f[5], "gespiegelt" if p.on.gespiegelt else "gerade", p.einstich.slice(1).map(func(x: Variant) -> String: return "%.0f cm" % ((x as Node3D).global_position.distance_to(o[4]) * 100.0) if is_instance_valid(x) else "fort")])
 				pruefe(o[3] >= 0 and absi(o[3] - o[1]) <= 1, "%s %d: Blut %s" % [wer, treffer, "fehlt" if o[3] < 0 else "%d Bilder nach dem Einschlag" % (o[3] - o[1])])
 				if o[3] >= 0:
 					var ort: Vector3 = kf.ui.bleeding.get("ort", Vector3.INF)
@@ -244,7 +260,76 @@ func _fall(f: Array) -> void:
 		await process_frame
 
 
+## Ziel oder Kampf verschwindet, während der Pfeil fliegt: er vergeht, nichts greift ins Leere. [was]: ziel, kampfort, gefallen
+func _weg_im_flug(was: String) -> void:
+	var h := BrsHeld.fuer_spiel("Probe", "Mensch", "Wachsoldat")
+	h.stufe = 3
+	h.ablegen("OFF_HAND")
+	h.anlegen({"uid": 9801, "base": "light_crossbow", "rarity": "COMMON", "ilvl": 3, "guete": 0, "rolls": [], "unique": null})
+	h.voll()
+	var vorher := root.get_children()
+	var a := Aufruf.new()
+	root.add_child(a)
+	a.starte("WOLVES", h, null, "wald", "tag", 2, -1, -1, 4, Callable(), {"aussehen": HeldFigur.vorgabe("Wachsoldat", "m", "HUMAN"), "platz": "lichtung", "blende": false, "eroeffnung": "NORMAL"})
+	for _i in 3:
+		await process_frame
+	var kf: Variant = a.kampf
+	kf.flaggen[kf.ui.HINWEIS_KERBEN] = true
+	kf.ui.tip_schliessen()
+	for m: Variant in kf.mars.all:
+		if m.side == "PARTY":
+			m.auto = true
+	var p: Variant = null
+	for _i in 240:
+		await process_frame
+		for x: Variant in kf.ui.pfeile:
+			if is_instance_valid(x) and x.phase == "flug" and not x.stelle.is_empty():
+				p = x
+		if p != null:
+			break
+		if not (kf.busy or kf.playing or not kf.beats.is_empty() or kf.verhuellt):
+			kf.go_on()
+	pruefe(p != null, was + ": kein Pfeil im Flug")
+	if p != null:
+		for _i in 3:
+			await process_frame
+		var alt := fehler.zahl
+		match was:
+			"ziel":     # im Spiel bleibt jede Figur bis zum Ende des Kampfs; darum steht hier der Kampf, nur der Pfeil läuft
+				kf.process_mode = Node.PROCESS_MODE_DISABLED
+				p.process_mode = Node.PROCESS_MODE_ALWAYS
+				p.on.free()
+			"kampfort":
+				kf.get_parent().remove_child(kf)
+				kf.queue_free()
+			"gefallen":
+				p.on.die()
+		var steckte := false
+		for _i in 40:
+			await process_frame
+			steckte = steckte or is_instance_valid(p) and p.phase == "steckt"
+		pruefe(steckte if was == "gefallen" else not is_instance_valid(p), "%s: der Pfeil %s" % [was, "steckt nicht" if was == "gefallen" else "ist noch da"])
+		pruefe(fehler.zahl == alt, "%s: %d Skriptfehler" % [was, fehler.zahl - alt])
+	a.queue_free()
+	for c in root.get_children():
+		if c not in vorher:
+			c.queue_free()
+	for _i in 3:
+		await process_frame
+
+
+class Fehlerzaehler extends Logger:
+	var zahl := 0
+	func _log_error(_f: String, _d: String, _z: int, _c: String, _r: String, _n: bool, art: int, _b: Array[ScriptBacktrace]) -> void:
+		if art == ERROR_TYPE_SCRIPT:
+			zahl += 1
+
+
+var fehler := Fehlerzaehler.new()
+
+
 func _lauf() -> void:
+	OS.add_logger(fehler)
 	Sprache.setze("de")
 	Sprache.lade()
 	if OS.get_environment("KERNTEST") == "1":     # Kerntest ohne gebaute Kaufmodelle (tools/godot/logik.py)
@@ -260,8 +345,16 @@ func _lauf() -> void:
 	for f: Array in FAELLE:
 		if OS.get_environment("NUR") in ["", f[0]]:
 			await _fall(f)
+	for k in STURZ_MAX:
+		if OS.get_environment("NUR") == "" and (k < STURZ.size() or seiten.size() < 2):
+			await _fall(STURZ[k % STURZ.size()], true)
+	pruefe(OS.get_environment("NUR") != "" or seiten.size() == 2, "nur eine Seite des Sturzes gesehen: %s" % seiten)
 	if OS.get_environment("NUR") == "":
 		await _aufstellen("longsword", false)
 		await _aufstellen("light_crossbow", true)
+		for was: String in ["ziel", "kampfort", "gefallen"]:
+			await _weg_im_flug(was)
+	pruefe(fehler.zahl == 0, "%d Skriptfehler" % fehler.zahl)
+	OS.remove_logger(fehler)
 	print("PFEIL_TREFFER_K1_045 %d Fehler" % falsch)
 	quit(1 if falsch > 0 else 0)
